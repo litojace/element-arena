@@ -758,8 +758,12 @@ seven Raid pages and the Spire page. Seven things showed up; all are fixed:
 - Nine fish names were wider than their card in the Fish book; they are
   shorter now.
 
-Not seen on screen: the changed lines inside a fight (the goal line, two
-battle hints, the sandstorm tip) and the server's replies.
+Seen in a fight at 667×375, on `claude/native-words` at `068da609`: the goal
+line in 1v1, 2v2 and free-for-all, the sandstorm tip, the Rush line, a Spire
+floor, and each boss's court with its warning line. Every raid and Spire
+warning also passes a width check there; nothing is cut.
+
+Not seen on screen: the server's replies and the two battle hints.
 
 ## The website
 
