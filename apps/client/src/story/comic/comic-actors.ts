@@ -11,7 +11,7 @@ import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
 import { lowestBob } from "../../animation/rig";
 import type { Mood, SkinLook } from "../../creature-design";
-import { isGuest, type ComicSpeaker } from "./cast";
+import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Facing, ThingInHand } from "./comic-types";
 import type { Stance } from "./figure-box";
@@ -50,11 +50,17 @@ export interface PoseOrder {
   asleep?: boolean;
 }
 
-/** `order` in the champion's own look: what its skin is sized by. */
-export const inOwnLook = (order: PoseOrder): PoseOrder => ({
-  ...order,
-  skin: null,
-});
+/**
+ * What `order` is sized and stood by, when its own picture holds more than
+ * its body: a champion in a skin by its own look, and a guest that draws its
+ * own shadow without the light that casts it.
+ */
+export function measuredAs(order: PoseOrder): PoseOrder | undefined {
+  if (order.skin) return { ...order, skin: null };
+  if (order.light && hasOwnShadow(order.who))
+    return { ...order, light: undefined };
+  return undefined;
+}
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -191,8 +197,8 @@ export interface PaintedPose {
   /**
    * Where the figure itself does (figure-box.ts): what a panel's spot sizes
    * and stands on the ground, a still and its live rig alike. In a skin it
-   * is the champion's own look's in this pose (comic-rig-game.ts): a tall
-   * hat or a halo makes nobody smaller, nor a flame left at home bigger.
+   * is the champion's own look's in this pose (measuredAs): a tall hat or a
+   * halo makes nobody smaller, nor a flame left at home bigger.
    */
   figure: PoseBox;
   /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
