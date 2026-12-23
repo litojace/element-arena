@@ -5,6 +5,11 @@
  * without sunglasses. Then on, to the wall of light at the garden's gate.
  */
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "../comic-types";
+import { GARDEN_BOXES } from "../scenery/mirror-garden-places";
+import { FRAME } from "../scenery/vale-frame";
+
+/** A height in the frame, in percent of the panel. */
+const tall = (h: number) => (h / FRAME.h) * 100;
 
 /** On its back, its head to the left, eyes shut, going up and down. */
 const SUNBARA: ComicActor = {
@@ -97,6 +102,13 @@ const lonely: ComicPanel = {
     to: { x: 0, y: 0, zoom: 1.01 },
     ms: 5200,
   },
+  props: [
+    ...WATER,
+    {
+      picture: "mirror-garden-hover-shade",
+      spot: { x: 23, bottom: 13, height: tall(GARDEN_BOXES.hoverShade.h) },
+    },
+  ],
   actors: [
     // Out over the water to see.
     {
@@ -162,9 +174,9 @@ const thePlan: ComicPanel = {
       pose: "idle",
       facing: "left",
       glasses: { pair: "gold" },
-      spot: { x: 61, bottom: 8, height: 37 },
+      spot: { x: 69, bottom: 8, height: 37 },
     },
-    { ...YOU, facing: "left", spot: { x: 84, bottom: 14, height: 42 } },
+    { ...YOU, facing: "left", spot: { x: 88, bottom: 14, height: 42 } },
   ],
   props: [
     // The puddle it stands in.
@@ -182,25 +194,25 @@ const thePlan: ComicPanel = {
     {
       who: "sunbara",
       line: "story.ch5.pond.sitNextToIt",
-      left: 4,
-      right: 40,
+      left: 3,
+      right: 38,
       top: 1,
       at: 1100,
     },
     {
       who: "lumoth",
       line: "story.ch5.pond.wholePlan",
-      left: 62,
+      left: 64,
       right: 3,
-      top: 10,
+      top: 9,
       at: 2700,
     },
     {
       who: "sunbara",
       line: "story.ch5.pond.goodPlan",
-      left: 4,
+      left: 3,
       right: 42,
-      top: 23,
+      top: 25,
       at: 4000,
     },
   ],

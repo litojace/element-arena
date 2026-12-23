@@ -92,7 +92,7 @@ const taDaa: ComicPanel = {
   // Low on the empty frame, then out to the crowd.
   camera: {
     from: { x: -7, y: -8, zoom: 1.26 },
-    to: { x: 0, y: 2, zoom: 1.05 },
+    to: { x: 0, y: 2.4, zoom: 1.05 },
     at: 900,
     ms: 1500,
   },
@@ -102,7 +102,12 @@ const taDaa: ComicPanel = {
     { at: 700, cue: "crowdGasp" },
   ],
   actors: [
-    { ...HALCYRA, pose: "victory", fall: { at: 300, ms: 320 } },
+    {
+      ...HALCYRA,
+      pose: "victory",
+      spot: { x: 57.3, bottom: 20, height: 32 },
+      fall: { at: 300, ms: 320 },
+    },
     { ...LUMOTH, spot: { x: 14, bottom: 11, height: 35 } },
     { ...YOU, spot: { x: 29, bottom: 16, height: 38 } },
     // It has turned its back on you, pen and all.
@@ -133,24 +138,24 @@ const taDaa: ComicPanel = {
       who: "gilt",
       line: "story.ch5.photo.theHalcyra",
       left: 2,
-      right: 57,
+      right: 58,
       top: 3,
       at: 1500,
     },
     {
       who: "halcyra",
       line: "story.ch5.photo.sorryImLate",
-      left: 45,
-      right: 2,
-      top: 3,
+      left: 43,
+      right: 1,
+      top: 2,
       at: 3500,
     },
     {
       who: "halcyra",
       line: "quips.halcyra.reach",
-      left: 45,
-      right: 2,
-      top: 20,
+      left: 43,
+      right: 1,
+      top: 19,
       at: 5400,
     },
   ],
@@ -229,8 +234,6 @@ const theFlash: ComicPanel = {
   },
   props: [CAMERA_AT, { ...BULB, motion: undefined }],
   actors: [
-    HALCYRA,
-    { ...GILT, facing: "right", spot: { x: 9, bottom: 7, height: 30 } },
     {
       ...LUMOTH,
       facing: "left",

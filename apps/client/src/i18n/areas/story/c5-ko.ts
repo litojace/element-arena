@@ -189,7 +189,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.turnedItUp":
     "그래서 빛을 키웠어요. 끝까지. 아무도 못 쳐다보게요.",
   "story.ch5.gray.oneNeverDid":
-    "Six colors came back. One never did. So I couldn't turn it down.",
+    "여섯 색은 돌아왔어요. 하나만 안 돌아왔죠. 그래서 빛을 줄일 수 없었어요.",
   "story.ch5.gray.favoriteRock":
     "회색도 색이에요. 제가 제일 좋아하는 돌 색이거든요.",
   "story.ch5.gray.yourRock": "…제일 좋아하는 ‘돌’이요?",
@@ -221,7 +221,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.samePolishDarling": "같은 거예요, 자기.",
   "story.ch5.dusk.thankYou": "…고마워요. 부리 말이에요.",
   "story.ch5.dusk.iconic": "…레전드.",
-  "story.ch5.dusk.onePhoto": "Prismell? 저기… 혹시… 사진 한 장만요?",
+  "story.ch5.dusk.onePhoto":
+    "Prismell? 필름을 하나 더 찾았어요. 저기… 혹시… 사진 한 장만요?",
   "story.ch5.dusk.onePhotoThen": "자기. …딱 한 장이에요.",
   "story.ch5.dusk.cameOut": "사진은 아주 예쁘게 나왔어요. 특히 그 회색이요.",
   "story.ch5.dusk.note": "솔~",
@@ -270,14 +271,14 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-t6": "Prismell을 만나기 전에, Halcyra는 나를 알고 싶대요.",
   "story.why.c5-s2": "Trinket의 퍼레이드에서 이겨 Halcyra의 렌즈를 되찾아요.",
   "story.why.c5-t8": "Prismell은 빛을 줄이지도, 이유를 말하지도 않아요.",
-  "story.name.c5-t1": "Ooh, Shiny",
-  "story.name.c5-t2": "The Glare",
-  "story.name.c5-t3": "The Mirror Garden",
-  "story.name.c5-t4": "Spotlight",
-  "story.name.c5-t5": "Prism Lances",
-  "story.name.c5-t6": "From Very Far Away",
-  "story.name.c5-t8": "Main Character",
-  "story.name.c5-s2": "Costume Change",
+  "story.name.c5-t1": "와, 반짝반짝",
+  "story.name.c5-t2": "섬광",
+  "story.name.c5-t3": "거울 정원",
+  "story.name.c5-t4": "스포트라이트",
+  "story.name.c5-t5": "프리즘 창",
+  "story.name.c5-t6": "아주 먼 곳에서",
+  "story.name.c5-t8": "주인공은 나야 나",
+  "story.name.c5-s2": "의상 체인지",
   "story.sofar.c5.one":
     "Prismell은 눈부신 빛으로 회색 줄을 가렸어요. 참 예쁜데 말이에요.",
   "story.sofar.c5.two":

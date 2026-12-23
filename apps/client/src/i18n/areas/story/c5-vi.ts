@@ -33,7 +33,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.goodNoon":
     "Chào buổi tối. Hay trưa nhỉ? Bà là Madame Sunny. Bà luôn quay về phía mặt trời.",
   "story.ch5.opening.ourKeeper":
-    "Kia không phải mặt trời đâu con. Đó là Prismell, Thú Giữ Nốt của vùng này.",
+    "Kia đâu phải mặt trời, con. Đó là Prismell, Thú Giữ Nốt ở đây.",
   "story.ch5.opening.noteOfLight": "Prismell giữ nốt của ánh sáng.",
   "story.ch5.opening.allTheWayUp":
     "Một đêm nọ, Prismell tự bật sáng hết cỡ. Không ai biết vì sao.",
@@ -79,7 +79,7 @@ const lines: Lines<typeof storyC5> = {
     "Từ đây ánh sáng như bức tường. Xoay mấy tấm gương trong vườn là nó rẽ hướng.",
   "story.ch5.pond.oneProblem":
     "Khổ nỗi Echo của mình cứ thấy gương là đứng ngắm. Tụi nó còn ở trong đó hết.",
-  "story.ch5.pond.canYou": "Còn bạn, thấy gương mà đi tiếp nổi không?",
+  "story.ch5.pond.canYou": "Bạn thì sao?",
   "story.ch5.pond.howMany": "Có mấy đứa?",
   "story.ch5.pond.oohAMirror": "…Ồ, cái gương.",
   "story.ch5.mirrors.aRainbow": "Cầu vồng kìa! Mấy tuần rồi mới có lại đó!",
@@ -202,7 +202,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.turnedItUp":
     "Nên ta bật sáng lên. Hết cỡ. Để không ai nhìn được nữa.",
   "story.ch5.gray.oneNeverDid":
-    "Six colors came back. One never did. So I couldn't turn it down.",
+    "Sáu màu đã trở lại. Một màu thì không. Nên ta đâu dám giảm sáng.",
   "story.ch5.gray.favoriteRock":
     "Xám cũng là màu mà. Màu cục đá mình thích nhất đó.",
   "story.ch5.gray.yourRock": "…CỤC ĐÁ cưng thích nhất á?",
@@ -236,7 +236,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.thankYou": "…Cảm ơn. Vì đã dạy mình đánh bóng mỏ.",
   "story.ch5.dusk.iconic": "…Đỉnh ghê.",
   "story.ch5.dusk.onePhoto":
-    "Prismell ơi? Cho tụi mình… nếu được thì… chụp chung một tấm nha?",
+    "Prismell ơi? Mình tìm được thêm cuộn phim. Hay là… tụi mình chụp một tấm nha?",
   "story.ch5.dusk.onePhotoThen": "Cưng à. …MỘT tấm thôi.",
   "story.ch5.dusk.cameOut": "Tấm hình đẹp tuyệt. Đẹp nhất là sọc xám.",
   "story.ch5.dusk.note": "SON~",
@@ -292,14 +292,14 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-s2":
     "Thắng buổi diễu hành của Trinket, lấy lại thấu kính cho Halcyra.",
   "story.why.c5-t8": "Prismell không chịu giảm sáng, mà cũng không nói vì sao.",
-  "story.name.c5-t1": "Ooh, Shiny",
-  "story.name.c5-t2": "The Glare",
-  "story.name.c5-t3": "The Mirror Garden",
-  "story.name.c5-t4": "Spotlight",
-  "story.name.c5-t5": "Prism Lances",
-  "story.name.c5-t6": "From Very Far Away",
-  "story.name.c5-t8": "Main Character",
-  "story.name.c5-s2": "Costume Change",
+  "story.name.c5-t1": "Ồ, Lấp Lánh",
+  "story.name.c5-t2": "Chói Lòa",
+  "story.name.c5-t3": "Vườn Gương",
+  "story.name.c5-t4": "Đèn Sân Khấu",
+  "story.name.c5-t5": "Giáo Lăng Kính",
+  "story.name.c5-t6": "Từ Rất Xa",
+  "story.name.c5-t8": "Nhân Vật Chính",
+  "story.name.c5-s2": "Thay Trang Phục",
   "story.sofar.c5.one":
     "Prismell sáng chói lên để không ai thấy sọc xám. Mà sọc đó đẹp lắm.",
   "story.sofar.c5.two":

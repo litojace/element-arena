@@ -209,6 +209,41 @@ export function floatLap(c: Ctx) {
 }
 
 /**
+ * The shade of somebody in the air, on the water: soft, darkest in the
+ * middle, and broken by the ripples that cross it.
+ */
+export function hoverShade(c: Ctx) {
+  const { w, h } = GARDEN_BOXES.hoverShade;
+  const cx = w / 2,
+    cy = h / 2;
+  castShade(
+    c,
+    (g) => {
+      g.beginPath();
+      g.ellipse(cx, cy, w * 0.31, h * 0.27, 0, 0, TAU);
+      g.fill();
+    },
+    11,
+  );
+  // [from the middle, down, half its length, how strong]
+  for (const [dx, dy, half, a] of [
+    [-34, -20, 26, 0.5],
+    [30, -9, 38, 0.65],
+    [-46, 4, 34, 0.7],
+    [22, 17, 30, 0.55],
+    [-14, 29, 20, 0.4],
+  ]) {
+    c.beginPath();
+    c.moveTo(cx + dx - half, cy + dy);
+    c.quadraticCurveTo(cx + dx, cy + dy + 5, cx + dx + half, cy + dy);
+    c.strokeStyle = css(PROM.waterLit, a);
+    c.lineWidth = pen(4);
+    c.lineCap = "round";
+    c.stroke();
+  }
+}
+
+/**
  * The soap-bubble ring a popped Echo leaves lying on the water: thin colors
  * running into each other round it, a few drops still beside it.
  */

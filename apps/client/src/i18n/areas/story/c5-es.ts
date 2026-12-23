@@ -201,7 +201,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.turnedItUp":
     "Así que subí la luz. Al máximo. Para que nadie pudiera mirar.",
   "story.ch5.gray.oneNeverDid":
-    "Six colors came back. One never did. So I couldn't turn it down.",
+    "Seis colores volvieron. Uno no. Por eso no podía bajar la luz.",
   "story.ch5.gray.favoriteRock":
     "El gris es un color. Es el de mi piedra favorita.",
   "story.ch5.gray.yourRock": "…¿Tu PIEDRA favorita?",
@@ -236,7 +236,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.samePolishDarling": "La misma, cariño.",
   "story.ch5.dusk.thankYou": "…Gracias. Por el pico.",
   "story.ch5.dusk.iconic": "…Icónico.",
-  "story.ch5.dusk.onePhoto": "¿Prismell? ¿Podríamos… sería posible… una foto?",
+  "story.ch5.dusk.onePhoto":
+    "¿Prismell? Encontré otro rollo. ¿Podríamos… sería posible… una foto?",
   "story.ch5.dusk.onePhotoThen": "Cariño. …UNA foto.",
   "story.ch5.dusk.cameOut": "La foto salió preciosa. Sobre todo el gris.",
   "story.ch5.dusk.note": "SOL~",
@@ -292,14 +293,14 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-s2":
     "Gana el desfile de Trinket y la lente vuelve con Halcyra.",
   "story.why.c5-t8": "Prismell no quiere bajar la luz ni decir por qué.",
-  "story.name.c5-t1": "Ooh, Shiny",
-  "story.name.c5-t2": "The Glare",
-  "story.name.c5-t3": "The Mirror Garden",
-  "story.name.c5-t4": "Spotlight",
-  "story.name.c5-t5": "Prism Lances",
-  "story.name.c5-t6": "From Very Far Away",
-  "story.name.c5-t8": "Main Character",
-  "story.name.c5-s2": "Costume Change",
+  "story.name.c5-t1": "Ay, cómo brilla",
+  "story.name.c5-t2": "El destello",
+  "story.name.c5-t3": "El jardín de los espejos",
+  "story.name.c5-t4": "Bajo el reflector",
+  "story.name.c5-t5": "Lanzas de prisma",
+  "story.name.c5-t6": "Desde muy, muy lejos",
+  "story.name.c5-t8": "Energía de protagonista",
+  "story.name.c5-s2": "Cambio de vestuario",
   "story.sofar.c5.one":
     "Prismell brilló muchísimo para esconder su franja gris. Y es preciosa.",
   "story.sofar.c5.two":

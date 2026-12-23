@@ -28,14 +28,14 @@ const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "idle",
   facing: "left",
-  spot: { x: 70, bottom: 19, height: 38 },
+  spot: { x: 87, bottom: 13, height: 38 },
 };
 
 /** A height in the frame, in percent of the panel. */
 const tall = (h: number) => (h / FRAME.h) * 100;
 const COLUMN: ComicProp = {
   picture: "lancers-court-column",
-  spot: { x: 87, bottom: 15.5, height: tall(COURT_COLUMN.h) },
+  spot: { x: 67, bottom: 15.5, height: tall(COURT_COLUMN.h) },
 };
 const LUMOTH: ComicActor = {
   who: "lumoth",
@@ -43,9 +43,9 @@ const LUMOTH: ComicActor = {
   facing: "left",
   glasses: { pair: "gold" },
   spot: {
-    x: 87,
+    x: 67,
     bottom: 15.5 + tall(COURT_COLUMN.h - COURT_COLUMN.top) - 0.8,
-    height: 21,
+    height: 18.5,
   },
 };
 
@@ -62,7 +62,7 @@ const yuzu: ComicPanel = {
   ms: 4600,
   camera: {
     from: { x: 66, y: 1, zoom: 2.4 },
-    to: { x: 58, y: 0, zoom: 2.15 },
+    to: { x: 57, y: 0, zoom: 2.15 },
     ms: 4400,
   },
   actors: [SUNBARA],
@@ -114,8 +114,8 @@ const twiceNow: ComicPanel = {
     {
       who: "halcyra",
       line: "story.ch5.court.mainCharacter",
-      left: 24,
-      right: 22,
+      left: 40,
+      right: 2,
       top: 19,
       at: 3900,
     },
@@ -129,16 +129,16 @@ const meABit: ComicPanel = {
   ms: 3800,
   camera: {
     from: { x: 0, y: 3, zoom: 1.06 },
-    to: { x: -12, y: 4, zoom: 1.25 },
+    to: { x: -10, y: -2, zoom: 1.2 },
     ms: 900,
   },
   actors: [
     SUNBARA,
-    { ...YOU, tag: undefined },
+    YOU,
     { ...LUMOTH, mood: "happy" },
     {
       ...HALCYRA,
-      turns: [{ at: 1900, facing: "right" }],
+      turns: [{ at: 1900, facing: "down" }],
       moods: [{ at: 1900, mood: "focus" }],
     },
   ],
@@ -147,17 +147,17 @@ const meABit: ComicPanel = {
     {
       who: "lumoth",
       line: "story.ch5.court.meABit",
-      left: 56,
-      right: 2,
+      left: 28,
+      right: 30,
       top: 2,
       at: 1000,
     },
     {
       who: "halcyra",
       line: "story.ch5.court.itWasNot",
-      left: 34,
-      right: 38,
-      top: 18,
+      left: 72,
+      right: 2,
+      top: 12,
       at: 2300,
     },
   ],

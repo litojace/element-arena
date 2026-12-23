@@ -13,6 +13,8 @@ export const GARDEN_BOXES = {
   /** Who floats in the pond: their shade and rings, and the water over their edge. */
   floatRings: { x: 1420, y: 425, w: 760, h: 400 },
   floatLap: { x: 1610, y: 696, w: 440, h: 80 },
+  /** Under whoever flies over the water. */
+  hoverShade: { x: 0, y: 0, w: 320, h: 130 },
   /** What a popped Echo leaves on the water. */
   echoRing: { x: 0, y: 0, w: 300, h: 112 },
   /** Lily pads along the foot of the pond. */

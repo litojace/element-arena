@@ -195,7 +195,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.turnedItUp":
     "だから光を強くしたの。全開に。誰にも、何も見えないように。",
   "story.ch5.gray.oneNeverDid":
-    "Six colors came back. One never did. So I couldn't turn it down.",
+    "六色は戻ったの。一色だけ、戻らなかった。だから、光を弱められなかった。",
   "story.ch5.gray.favoriteRock": "灰色だって色だよ。いちばん好きな石の色。",
   "story.ch5.gray.yourRock": "…好きな、石？",
   "story.ch5.gray.veryGoodRock": "すごく、いい石なんだよ。",
@@ -226,7 +226,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.samePolishDarling": "同じつや出しよ、ダーリン。",
   "story.ch5.dusk.thankYou": "…ありがとう。くちばしのこと。",
   "story.ch5.dusk.iconic": "…伝説ね。",
-  "story.ch5.dusk.onePhoto": "Prismell？あの…もし、よかったら…写真、一枚だけ？",
+  "story.ch5.dusk.onePhoto":
+    "Prismell？フィルムがもう一本あったよ。あの…もしよかったら…一枚だけ？",
   "story.ch5.dusk.onePhotoThen": "ダーリン。…一枚だけよ。",
   "story.ch5.dusk.cameOut":
     "写真は、とてもきれいに撮れた。とくに、灰色のところが。",
@@ -279,14 +280,14 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-t6": "Prismellに会う前に、Halcyraはきみのことを知りたい。",
   "story.why.c5-s2": "Trinketのパレードで勝って、Halcyraのレンズを取り戻そう。",
   "story.why.c5-t8": "Prismellは光を弱めない。わけも言わない。",
-  "story.name.c5-t1": "Ooh, Shiny",
-  "story.name.c5-t2": "The Glare",
-  "story.name.c5-t3": "The Mirror Garden",
-  "story.name.c5-t4": "Spotlight",
-  "story.name.c5-t5": "Prism Lances",
-  "story.name.c5-t6": "From Very Far Away",
-  "story.name.c5-t8": "Main Character",
-  "story.name.c5-s2": "Costume Change",
+  "story.name.c5-t1": "わぁ、キラキラ",
+  "story.name.c5-t2": "まぶしい光",
+  "story.name.c5-t3": "鏡の庭",
+  "story.name.c5-t4": "スポットライト",
+  "story.name.c5-t5": "プリズムランス",
+  "story.name.c5-t6": "ずっと遠くから",
+  "story.name.c5-t8": "主役オーラ全開",
+  "story.name.c5-s2": "衣装チェンジ",
   "story.sofar.c5.one":
     "Prismellは、灰色のすじを隠したくて光っていた。とてもきれいなのに。",
   "story.sofar.c5.two":

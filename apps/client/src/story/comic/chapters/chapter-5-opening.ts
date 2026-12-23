@@ -313,7 +313,7 @@ const YOU_BY_THE_DOOR: ComicActor = {
   facing: "left",
   tag: true,
   glasses: { pair: "coral" },
-  spot: { x: 84, bottom: 14, height: 44 },
+  spot: { x: 89, bottom: 14, height: 44 },
 };
 
 const madameSunny: ComicPanel = {
@@ -361,12 +361,12 @@ const nobodyKnowsWhy: ComicPanel = {
   width: 1,
   ms: 6600,
   camera: {
-    from: { x: 5, y: 0, zoom: 1.16 },
-    to: { x: 6, y: 0, zoom: 1.2 },
+    from: { x: 2, y: 0, zoom: 1.12 },
+    to: { x: 1, y: 0, zoom: 1.16 },
     ms: 6200,
   },
   actors: [
-    { ...YOU_BY_THE_DOOR, spot: { x: 78, bottom: 20, height: 38 } },
+    { ...YOU_BY_THE_DOOR, spot: { x: 86, bottom: 19, height: 38 } },
     {
       ...MADAME_SUNNY,
       turns: [
