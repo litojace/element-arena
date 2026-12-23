@@ -70,4 +70,5 @@
 {"run":"ascendant-3:nightfall:low:solo","frames":94,"drawn":{"today":39.94,"now":43.24,"more":2.72,"second":[48.07,49.82],"slow":[55.35,57.05]},"code":{"today":4.2,"now":4.63,"more":0.43,"second":[4.74,4.95],"slow":[6.07,6.1]},"memory":[25.8,27.3]}
 {"run":"rope-crowd:link-beam:high","frames":183,"drawn":{"today":147.36,"now":145.66,"more":-1.62,"second":[180.51,178.31],"slow":[192.85,190.9]},"code":{"today":31.69,"now":32.02,"more":0.37,"second":[40.25,40.78],"slow":[45.5,46.93]},"memory":[24,26.1]}
 {"run":"overload-crowd:mirror-charge:high:7-10","frames":90,"drawn":{"today":119.24,"now":119.16,"more":-0.1,"second":[129.48,130.7],"slow":[152.1,161.8]},"code":{"today":30.27,"now":31.03,"more":1.16,"second":[32.74,33.56],"slow":[40.65,40.9]},"memory":[24,26.1]}
+{"note":"FINAL: bosses d05bbf05e + Boss skills 5dded5371"}
 {"run":"no-shade:snoozaku:whale-song:low:solo:skills","frames":163,"drawn":{"today":26.25,"now":23.44,"more":-3.42,"second":[30.08,30.42],"slow":[38.4,36.55]},"code":{"today":3.42,"now":3.63,"more":0.21,"second":[3.71,3.85],"slow":[4.75,4.9]},"memory":[30.6,39.4]}
