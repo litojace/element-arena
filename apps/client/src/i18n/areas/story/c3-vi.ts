@@ -150,6 +150,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.guard":
     "Bạn canh cửa\u00a0sổ giùm mình được không? Một lúc thôi.",
   "story.ch3.wick.thanks": "Đèn sáng rồi! Cảm ơn bạn. Giờ mình đỡ sợ rồi.",
+  "story.ch3.wickLit.title": "Đỡ Sợ Rồi",
   "story.ch3.teahouse.title": "Suỵt",
   "story.ch3.teahouse.which": "Trận nào? Mình hỏi về Inkpurr mà!",
   "story.ch3.teahouse.hush":

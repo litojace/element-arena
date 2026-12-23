@@ -133,6 +133,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.imWick": "저는 Wick이에요. 등불지기죠.",
   "story.ch3.wick.guard": "창문 좀 지켜 줄래요? 잠깐이면 돼요.",
   "story.ch3.wick.thanks": "불이 켜졌어요! 고마워요. 이제 덜 무서워요.",
+  "story.ch3.wickLit.title": "이제 덜 무서워요",
   "story.ch3.teahouse.title": "쉿",
   "story.ch3.teahouse.which": "무슨 결말이요? Inkpurr 얘길 물었는데요!",
   "story.ch3.teahouse.hush": "네. 그리고 쉿. 찻집 규칙이에요.",
