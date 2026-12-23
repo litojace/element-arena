@@ -95,3 +95,24 @@ Not this list's to change:
 Looked at and right as it is: the stone idol, a plain carving,
 is still Tidelotl's likeness; ending-03 to 07, the new
 Tidelotl's gills are longer and pass behind Glacelle and Tidefin.
+
+## Chapter 3: Inkwell Gardens
+
+Heads: chapter 3 `5906c080d`, champions `751605dde`, bosses `b1452621f`. 68 pages.
+
+| Page                                                                    | What was wrong on the new body                                                                                                           | The change                                                                                                                      | For  |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| shadow-01 to 08                                                         | Inkpurr's shadow in the lantern's light was a solid black cat: the new one is one flat shape, today's fades along its length             | half as deep (`shadowDepth`, `cast/inkpurr-rig.ts`)                                                                             | 2.0  |
+| shadow-01 to 08                                                         | a shadow that dark was measured as part of the cat, which stood smaller and off its friends' line to make up for it                      | never as solid as a body on either design; Inkpurr stands on the row's line at its own size, with no correction                 | Both |
+| opening-03, maze-03, teahouse-01, yard-01 to 03, the clue with the cats | the far copies on the wall and hedges were the old cat                                                                                   | painted from the new design (`paint/gardens-copies.ts`)                                                                         | 2.0  |
+| opening-05, row-03, roof-05 to 08, shadow-01 to 07                      | the lantern Duskveil holds, sets down and hangs up was the old one                                                                       | the new lantern, in its own palette (`paint/duskveil-lantern.ts`)                                                               | 2.0  |
+| gardener-01 and every page it has given its lantern away                | a glow stayed under the empty crook                                                                                                      | the light goes with the lantern (`cast/empty-hands.ts`)                                                                         | 2.0  |
+| every page with Duskveil, and every other champion that floats          | its picture was measured halfway through its bob, so it sank through its line and hid its own shadow; the new, rounder hem hid all of it | a floating champion's picture is taken at its lowest (`lowestBob`, `animation/rig.ts`): it bobs over its line, never through it | Both |
+
+Looked at and right as it is: feet at 3x on every page at 667x375; Shadopus'
+eight lanterns; the shadow on the workshop's wall; the topiary cats; Mystowl at
+its table; the "Chapter 4" card. The words never lower Duskveil's hood, so the
+conflict docs/champions-2-0-comic.md names is already gone.
+
+`paint/gardens-copies.ts` and `paint/duskveil-lantern.ts` draw the 2.0 designs
+only: the pictures wait for 2.0 with them.

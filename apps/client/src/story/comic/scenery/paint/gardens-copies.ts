@@ -1,17 +1,17 @@
 /**
- * Inkpurr's copies in the dark garden: the raid boss's own pieces and pose
- * (boss-inkpurr.ts), painted by moonlight. The ink body goes violet and
- * dim, a thin moonlit rim keeps it off the dark behind it, and the eyes and
- * the grin glow as they are.
+ * Inkpurr's copies in the dark garden: the raid boss as the game draws it
+ * anew (boss-redesign/inkpurr) in its own pose, painted by moonlight. The ink
+ * body goes violet and dim, a thin moonlit rim keeps it off the dark behind
+ * it, and the eyes, the grin and the moon on its tail glow as they are.
  */
 import {
-  drawPlacements,
   inkPlacements,
   inkPose,
   type InkCue,
   type Placement,
 } from "../../../../boss-inkpurr";
-import { MOUTHP, buildInkPieces } from "../../../../boss-inkpurr-paint";
+import { drawStill } from "../../../../boss-redesign/kit/still";
+import { bossRedesignOf } from "../../../../boss-redesign/registry";
 import { copyBox, type CopyPlace } from "../gardens-copies";
 import { css, ink, mix, rng, type Ctx } from "./brush";
 import { GARDEN } from "./gardens-palette";
@@ -35,28 +35,30 @@ const CALM: InkCue = {
 /** How far off its perch it hovers: nearly sitting (the raid's is 94). */
 const PERCHED = 62;
 
-/** This small and far, the raid's own grin is a dot: how much wider it is. */
-const GRIN = 2;
+/** Canvas px to a raid px: about what the design's pieces are painted at. */
+const PIECE_DENSITY = 2;
 
-/** The mouth `GRIN` times as wide, on its own middle (not the face's). */
-function widened(p: Placement): Placement {
-  const mouth = MOUTHP[Number(p.piece.split("_")[1])];
-  const tall = 1 + (GRIN - 1) * 0.7;
-  const dx = -mouth.x * (GRIN - 1) * p.sx,
-    dy = -mouth.y * (tall - 1) * p.sy;
+/** The design the game draws it in, and what it is painted from. */
+function inkpurr() {
+  const design = bossRedesignOf("gloomshade");
+  if (!design)
+    throw new Error(
+      "gardens-copies: Inkpurr has no new design here; paint with VISUAL_CAST=polished",
+    );
+  // No ink runs off a still one: a drop would hang in the air for good.
   return {
-    ...p,
-    x: p.x + dx * Math.cos(p.rot) - dy * Math.sin(p.rot),
-    y: p.y + dx * Math.sin(p.rot) + dy * Math.cos(p.rot),
-    sx: p.sx * GRIN,
-    sy: p.sy * tall,
+    build: { ...design.build, runs: undefined },
+    specs: design.pieces(),
   };
 }
+type Inkpurr = ReturnType<typeof inkpurr>;
 
-const isFace = (p: Placement) =>
-  p.piece.startsWith("eyes_") || p.piece.startsWith("mouth_");
+/** What keeps its own colours by night: its eyes, its grin, its moon. */
+const shines = ({ key }: Placement) =>
+  key === "eyes" || key === "mouth" || key === "moon";
 
-function pieces(place: CopyPlace) {
+/** One copy's images at rest on its perch, back to front. */
+function pieces(place: CopyPlace, { build }: Inkpurr) {
   const pose = {
     ...inkPose(CALM),
     h: PERCHED,
@@ -65,12 +67,12 @@ function pieces(place: CopyPlace) {
     al: place.paws,
     ar: place.paws,
   };
-  return inkPlacements(pose, {
-    facing: place.facing,
-    phase: 1,
-    clock: 0,
-    cheap: true,
-  }).placements.map((p) => (p.piece.startsWith("mouth_") ? widened(p) : p));
+  build.temper?.settle(pose, CALM);
+  return inkPlacements(
+    pose,
+    { facing: place.facing, phase: 1, clock: 0, cheap: true },
+    build,
+  ).placements.sort((a, b) => a.z - b.z);
 }
 
 /** A canvas of the painter's size and scale, drawn on by `draw`. */
@@ -85,45 +87,43 @@ function sheet(c: Ctx, draw: (g: Ctx) => void) {
   return canvas;
 }
 
-type Atlas = NonNullable<ReturnType<typeof buildInkPieces>>;
-
-function atlasFor(placed: readonly Placement[]) {
-  const atlas = buildInkPieces(new Set(placed.map((p) => p.piece)));
-  if (!atlas) throw new Error("gardens-copies: no ink pieces painted");
-  return atlas;
-}
-
 /** One copy, to its box's top left corner. */
 export const paintCopy = (place: CopyPlace) => (c: Ctx) => {
-  const placed = pieces(place);
-  inked(c, place, placed, atlasFor(placed));
+  const { w, h } = copyBox(place);
+  c.drawImage(painted(c, place, inkpurr()), 0, 0, w, h);
 };
 
 /** Many copies at once, each at its place in the frame, in the list's order. */
 export const paintCrowd = (places: readonly CopyPlace[]) => (c: Ctx) => {
-  const placed = places.map(pieces);
-  const atlas = atlasFor(placed.flat());
-  places.forEach((place, i) => {
+  const cat = inkpurr();
+  for (const place of places) {
     const { x, y, w, h } = copyBox(place);
-    const k = c.getTransform().a;
-    const own = c.canvas.ownerDocument.createElement("canvas");
-    own.width = Math.ceil(w * k);
-    own.height = Math.ceil(h * k);
-    const g = own.getContext("2d");
-    if (!g) throw new Error("gardens-copies: no 2D context");
-    g.setTransform(k, 0, 0, k, 0, 0);
-    inked(g, place, placed[i], atlas);
-    c.drawImage(own, x, y, own.width / k, own.height / k);
-  });
+    c.drawImage(painted(c, place, cat), x, y, w, h);
+  }
 };
 
+/**
+ * A copy on a canvas of its own, as big as its pieces are painted, for the
+ * scene to shrink whole: a piece shrunk on its own takes in the edge of the
+ * next one on their sheet, a hairline beside it.
+ */
+function painted(c: Ctx, place: CopyPlace, cat: Inkpurr) {
+  const { w, h } = copyBox(place);
+  const k = PIECE_DENSITY / place.size;
+  const own = c.canvas.ownerDocument.createElement("canvas");
+  own.width = Math.round(w * k);
+  own.height = Math.round(h * k);
+  const g = own.getContext("2d");
+  if (!g) throw new Error("gardens-copies: no 2D context");
+  g.setTransform(own.width / w, 0, 0, own.height / h, 0, 0);
+  inked(g, place, cat);
+  c.imageSmoothingQuality = "high";
+  return own;
+}
+
 /** A copy by moonlight, to the top left corner of `c`. */
-function inked(
-  c: Ctx,
-  place: CopyPlace,
-  placed: readonly Placement[],
-  atlas: Atlas,
-) {
+function inked(c: Ctx, place: CopyPlace, cat: Inkpurr) {
+  const placed = pieces(place, cat);
   const { x, y, w, h } = copyBox(place);
   const draw = (g: Ctx, some: Placement[], dx = 0, dy = 0) => {
     g.save();
@@ -132,14 +132,15 @@ function inked(
     g.translate(mx, my);
     g.rotate(place.tilt ?? 0);
     g.translate(-mx, -my);
-    drawPlacements(
-      g,
-      atlas,
-      some,
-      place.x - x + dx,
-      place.y - y + dy,
-      place.size,
-    );
+    const at = {
+      x: place.x - x + dx,
+      y: place.y - y + dy,
+      k: place.size,
+    };
+    drawStill(g, cat.specs, some, at);
+    // Its big pieces are cut in cells that meet edge to edge: once more over
+    // themselves, or a hairline shows where they do.
+    drawStill(g, cat.specs, some, at);
     g.restore();
   };
   const fill = (g: Ctx, colour: string, op: GlobalCompositeOperation) => {
@@ -168,7 +169,7 @@ function inked(
     g.globalAlpha = 0.85;
     g.drawImage(rim, 0, 0, w, h);
     g.globalAlpha = 1;
-    draw(g, placed.filter(isFace));
+    draw(g, placed.filter(shines));
   });
   c.drawImage(whole, 0, 0, w, h);
   if (place.nest) nest(c, place.x - x, place.y - y, place.size);

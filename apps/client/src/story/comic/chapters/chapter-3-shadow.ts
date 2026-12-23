@@ -5,7 +5,7 @@
  * and the yard gives back its note. Panel 11 is the quiet one: no joke, no
  * lettered sound. Panel 13a has no words: something in the dark hums back.
  */
-import type { Comic, ComicActor, ComicPanel, PanelSpot } from "../comic-types";
+import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
@@ -15,18 +15,7 @@ const inkpurr = {
   pose: "sit",
   light: 0.75,
   noShadow: true,
-  // (Its picture's lowest pixels: onTheLine puts its body on the row's line.)
-  on: "its own shadow",
 } satisfies Partial<ComicActor>;
-
-/** Its spot with its body on the line at `bottom`: its box holds the shadow it
- *  lies in too, which reaches this share of its height below the body. */
-const UNDER_IT = 0.19;
-const onTheLine = (x: number, bottom: number, height: number): PanelSpot => ({
-  x,
-  bottom: bottom - UNDER_IT * height,
-  height,
-});
 
 /** Where that lantern hangs, percent of the panel: everybody else in its
  *  light has one shadow too, away from it. A copy has none. */
@@ -79,7 +68,7 @@ const FRIENDS: ComicActor[] = [
     facing: "down",
     mood: "normal",
     beats: [{ at: 3000, pose: "blink" }],
-    spot: onTheLine(HOME, FRONT, 21),
+    spot: { x: HOME, bottom: FRONT, height: 17 },
   },
   {
     who: "shadopus",
@@ -123,7 +112,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               ...inkpurr,
               facing: "down",
               mood: "hurt",
-              spot: onTheLine(42, 18, 20.5),
+              spot: { x: 42, bottom: 18, height: 16.6 },
             },
             {
               who: "duskveil",
@@ -183,7 +172,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               mood: "hurt",
               beats: [{ at: 3400, pose: "blink" }],
-              spot: { x: 42, bottom: 14.5, height: 23 },
+              spot: { x: 42, bottom: 18.9, height: 18.6 },
             },
           ],
           cues: [{ at: 0, cue: "flame", volume: 0.5 }],
@@ -238,7 +227,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               moods: [{ at: 3200, mood: "normal" }],
               mood: "hurt",
-              spot: onTheLine(42, 18, 21),
+              spot: { x: 42, bottom: 18, height: 17 },
             },
             {
               who: "duskveil",
@@ -388,7 +377,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               mood: "normal",
               moods: [{ at: 1900, mood: "happy" }],
-              spot: onTheLine(HOME, FRONT, 21),
+              spot: { x: HOME, bottom: FRONT, height: 17 },
             },
           ],
           cues: [{ at: 600, cue: "pops", semitones: -4, volume: 0.7 }],

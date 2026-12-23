@@ -8,9 +8,9 @@
  *   the end of it; `-lit`: Duskveil's lantern behind it;
  *   `gardens-held-lantern`: that lantern, held up under its chin.
  */
-import { css, hex, rng, tone, type Ctx, type RGB } from "./brush";
-import { duskveilLantern, OWN, OWN_FLAME } from "./duskveil-lantern";
-import { rod, type Pt } from "./gardens-build";
+import { css, rng, tone, type Ctx, type RGB } from "./brush";
+import { duskveilLantern, OWN_FLAME } from "./duskveil-lantern";
+import type { Pt } from "./gardens-build";
 import { stoneLantern } from "./gardens-lanterns";
 import { grown, sprigs } from "./gardens-leaves";
 import { GARDEN } from "./gardens-palette";
@@ -214,14 +214,9 @@ const HELD: ScenePicture = {
   w: 200,
   h: 200,
   paint(c) {
-    const s = 5;
-    c.lineCap = "round";
-    c.beginPath();
-    c.arc(100, 38, 4 * s, Math.PI, 0);
-    rod(c, 2 * s, css(hex(OWN.dark)));
     duskveilLantern(
       c,
-      { x: 100, y: 46, s },
+      { x: 100, y: 20, s: 4.4 },
       { ...OWN_FLAME, throws: GARDEN.amber, air: 1 },
     );
   },

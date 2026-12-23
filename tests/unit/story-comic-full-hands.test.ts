@@ -1,9 +1,12 @@
 // The 2.0 Tidefin holds a fin-blade, and in chapter 2 it carries the royal
 // order in the same hand: the blade lay over the order and hid its seal.
 import { afterEach, describe, expect, it } from "vitest";
+import { rigAssets } from "../../apps/client/src/animation/assets";
+import { duskveilPolished } from "../../apps/client/src/champion-redesign/plush/duskveil";
 import { tidefinPolished } from "../../apps/client/src/champion-redesign/plush/tidefin";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { championAssets } from "../../apps/client/src/story/comic/cast/champion";
+import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
 import { drawingOf } from "../../apps/client/src/story/comic/cast/redrawn-assets";
 import {
   ORDER_ON_CHEST,
@@ -48,5 +51,27 @@ describe("a champion whose hands are full", () => {
     useRedesign("tidefin", tidefinPolished);
     const mine = orderFor({ ...tidefin, who: "you", has: ORDER_ON_CHEST }, you);
     expect(mine.emptyHands).toBeFalsy();
+  });
+});
+
+// Its lantern hung on the Yard's post, and its light still glowed under the
+// bare hook of its crook.
+describe("the 2.0 Duskveil without its lantern", () => {
+  afterEach(() => useRedesign("duskveil", null));
+
+  it("has no light left on its crook, only the cord", () => {
+    useRedesign("duskveil", duskveilPolished);
+    const crook = (of: ReturnType<typeof rigAssets>) => {
+      const tail = of.find((a) => a.key.includes("duskveil-down-tail"));
+      if (!tail) throw new Error("no crook among Duskveil's parts");
+      return drawingOf(tail);
+    };
+    const own = crook(rigAssets("duskveil")),
+      empty = crook(emptyHandedAssets("duskveil"));
+    const [, cord] = /data-light="1"[^>]*\/>(<path\b[^>]*\/>)/.exec(own) ?? [];
+    expect(cord).toBeTruthy();
+    expect(empty).toContain(cord);
+    expect(empty).not.toContain("data-light");
+    expect(empty).not.toContain("data-held");
   });
 });

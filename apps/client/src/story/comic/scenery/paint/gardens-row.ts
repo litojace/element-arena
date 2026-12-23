@@ -225,12 +225,12 @@ function behind(c: Ctx) {
  * Duskveil's lantern set down on the cobbles (panel 4), the only light in
  * the street: the lantern is a picture over its light, as in the Yard.
  */
-const SET_DOWN = { x: ROW_LAMP.lantern.x + 60, y: 742, s: 3 };
+const SET_DOWN = { x: ROW_LAMP.lantern.x + 60, y: 727, s: 2.2 };
 const setDown: Lamp = {
   x: SET_DOWN.x,
-  y: SET_DOWN.y + 30,
+  y: SET_DOWN.y + 46,
   reach: 520,
-  pool: { x: SET_DOWN.x, y: SET_DOWN.y + 68, rx: 430, ry: 74 },
+  pool: { x: SET_DOWN.x, y: SET_DOWN.y + 83, rx: 430, ry: 74 },
   power: 1,
   halo: 170,
   shine: () => {},

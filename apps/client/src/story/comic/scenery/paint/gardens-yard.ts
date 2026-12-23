@@ -330,31 +330,28 @@ function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
  * warm, as it has been all night; its flame is the champion's own teal, and
  * turns amber once it hangs there (`hungWarm`, faded in by the comic).
  */
-const HUNG = { x: POSTS[0].x + 64, y: POSTS[0].y - 100, s: 1.5 };
+const HUNG = { x: POSTS[0].x + 64, y: POSTS[0].y - 104, s: 1.1 };
 /** The post's lower rim (lanternPost), where the arm is clamped on. */
 const RIM = { x: POSTS[0].x + 27, y: POSTS[0].y - 114 };
 
 function hungLantern(g: Ctx, flame: LanternFlame) {
-  const { x, s } = HUNG;
+  const { x } = HUNG;
   const frame = css(hex(OWN.dark));
   g.lineCap = "round";
   g.beginPath();
   g.moveTo(RIM.x, RIM.y);
   g.lineTo(RIM.x + 10, RIM.y);
   g.quadraticCurveTo(x, RIM.y - 1, x, RIM.y + 9);
-  rod(g, 2.4 * s, frame);
-  // The clamp round the rim; the ring the lantern hangs by.
+  rod(g, 3.6, frame);
+  // The clamp round the rim.
   g.fillStyle = frame;
   g.fillRect(RIM.x - 5, RIM.y - 7, 9, 14);
-  g.beginPath();
-  g.arc(x, RIM.y + 11, 2.6 * s, 0, Math.PI * 2);
-  rod(g, 1.3 * s, frame);
   duskveilLantern(g, HUNG, flame);
 }
 
 const hung: Lamp = {
   x: HUNG.x,
-  y: HUNG.y + 15,
+  y: HUNG.y + 23,
   reach: 720,
   pool: { x: HUNG.x + 24, y: POSTS[0].y + 40, rx: 640, ry: 128 },
   power: 1.05,
