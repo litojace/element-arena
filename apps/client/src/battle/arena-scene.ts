@@ -74,6 +74,7 @@ import {
   state,
   watching,
 } from "../app/app-state";
+import { BattleLoweredNotice } from "./lowered-notice";
 import type { CourtId } from "../arena-courts";
 import type { GroundTextures } from "../court-paint/ground-textures";
 import type { PaintJob } from "../court-paint/jobs";
@@ -244,6 +245,7 @@ import {
   renderScale,
   reportBattlePerf,
   reportBattleLoad,
+  toast,
 } from "./scene-deps";
 
 /*
@@ -1362,6 +1364,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * Feed live-play frame times to the quality governor (never menus, hidden
    * tabs or rounds not being played) and apply its decoration knobs.
    */
+  private readonly lowered = new BattleLoweredNotice();
   private applyBattleQuality(now: number) {
     const live =
       state?.phase === "playing" &&
@@ -1375,8 +1378,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // 17 Nov 2026); the Plaza measures itself.
     if (live) {
       netMeter.frame(performance.now());
-      battleQuality.frame(now);
-    } else battleQuality.pause();
+      const before = battleQuality.current();
+      if (battleQuality.frame(now)) this.lowered.changed(before);
+    } else {
+      battleQuality.pause();
+      if (state?.phase !== "playing" && !document.hidden)
+        this.lowered.atBreak(battleQuality.current(), toast);
+    }
     const fx = kit.fxFor(this);
     const raid = state?.raid;
     battlePerf.frame(

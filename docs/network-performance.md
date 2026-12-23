@@ -2289,6 +2289,13 @@ software renderer (`PERF_QUALITY=low PERF_SKIN=goldmend
 PERF_PET=pet-quillpup-cometking`, `battle-performance.spec.ts`). A player who
 wears neither pays nothing.
 
+**Auto says so.** When Auto lowers the level by itself, one line tells the
+player (`battle/lowered-notice.ts`, `plaza/auto-low.ts`; in the Plaza under the
+header, clear of your fighter): a fight's at its next break, never over live
+play, and not if the level has gone back up by then; the Plaza's at once. How Auto
+chooses is unchanged. Settings' notes for Auto, Low and Reduce motion say what
+stays; phones have no room for them and don't show them.
+
 `tests/visual/still-cosmetics.spec.ts` checks that you and a friend wear
 them at Low, also when graphics drop while the Lobby is open, that yours are
 there when the curtain lifts, also on a phone too busy to be idle or slow
@@ -2296,8 +2303,9 @@ to decode, that a swipe paints nothing until it stops, and that no skin's
 effects, ultimate, Aura, Entrance or Victory reaches the picture's edge.
 Reduce motion: `tests/unit/still-piece.test.ts`, `rig-still.test.ts`,
 `plaza-still.test.ts`, `mythic-still.test.ts`. A fight at Low:
-`tests/visual/own-cosmetics-low.spec.ts`, `own-first.test.ts`. Pictures of
-every screen at every level: `scripts/cosmetic-levels/`.
+`tests/visual/own-cosmetics-low.spec.ts`, `own-first.test.ts`; Auto's line:
+`auto-lowered.test.ts`. Pictures of every screen at every level:
+`scripts/cosmetic-levels/`.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 

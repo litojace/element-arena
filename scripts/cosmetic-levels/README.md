@@ -16,6 +16,8 @@ OUT=/tmp/shots npx playwright test --config scripts/cosmetic-levels/playwright.c
   the Plaza, on a clock that is stepped.
 - `swipe-cost.spec.ts`: what swiping through the Lobby's fighters costs at
   Low with the CPU slowed 6 times (prints the long tasks; no pictures).
+- `notices.spec.ts`: the line when Auto turns the graphics down (a fight's
+  break, the Plaza) and Settings' notes, in every language (`LANGS=vi,es`).
 - `player.ts`: who wears what.
 
 Choose with `SCREENS=lobby,pick`, `LEVELS=low,reduced`, `CHAMPION`, `SKIN`,
