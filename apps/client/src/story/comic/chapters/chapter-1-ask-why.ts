@@ -91,7 +91,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
             {
               text: "BONK!",
               x: 73,
-              bottom: 54,
+              bottom: 64,
               tilt: -7,
               size: "loud",
               at: 1900,

@@ -4,7 +4,7 @@
  * layer, so the gate never slips in its arch as the camera moves.
  *
  * Where to stand (backdrop.ts): Eye line about 44, seen head on. The wall's
- * foot and the gate's step 30 to 28, the mailbox's post 21, the pillar's
+ * foot and the gate's step 30 to 28, the mailbox's post 22, the pillar's
  * foot 18, in the middle of its ring of stones (25 to 13). The cast: 10
  * to 17, over the ring's near stones or beside it.
  */
