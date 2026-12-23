@@ -1,5 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
+import type { Follow } from "../fx-kits";
+import { followRun } from "./run";
 
 /**
  * Charges in flight (Burrow Rush, Landslide), so the contact (playImpact) can
@@ -14,6 +16,8 @@ export interface Charge {
   /** How far along it goes: its range, less once it has hit. */
   stop: number;
   hit: boolean;
+  /** How far along whoever it hit stood. */
+  metAt?: number;
   born: number;
 }
 const charges: Charge[] = [];
@@ -38,6 +42,24 @@ export function startCharge(
   charges.push(charge);
   if (charges.length > 16) charges.shift();
   return charge;
+}
+
+/**
+ * How far along `charge` its fighter is drawn, so its earth never runs ahead
+ * of them nor stops short, and how long ago it came to its end (0 while it
+ * runs). Called with each frame's time in seconds since the cast.
+ */
+export function chargeRun(charge: Charge, a: Ability, follow?: Follow) {
+  const cos = Math.cos(charge.angle),
+    sin = Math.sin(charge.angle),
+    run = followRun(a, { x: charge.x, y: charge.y }, charge.angle, follow);
+  let head = 0;
+  return (t: number) => {
+    const { end, after } = run(t, charge.hit),
+      ran = (end.x - charge.x) * cos + (end.y - charge.y) * sin;
+    head = Math.max(head, Math.min(charge.stop, ran));
+    return { head, after };
+  };
 }
 
 /** Where a charge has got to by now, going at `speed`. */
@@ -74,6 +96,7 @@ export function stopCharge(
   if (!best) return undefined;
   const { charge, along } = best;
   charge.hit = true;
+  charge.metAt = along;
   charge.stop = Math.max(0, Math.min(charge.stop, along - 34));
   return charge.angle;
 }

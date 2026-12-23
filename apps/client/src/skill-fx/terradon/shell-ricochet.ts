@@ -193,48 +193,48 @@ function roll(
   fx.shake(100, 0.004);
   shot(total, (k) => {
     const ms = k * total,
-      { end: now, after } = run(ms / 1000);
-    if (after === 0) {
-      const dx = now.x - last.x,
-        dy = now.y - last.y;
-      if (Math.hypot(dx, dy) >= STRIDE) {
-        const dir = Math.atan2(dy, dx),
-          turned = Math.atan2(Math.sin(dir - heading), Math.cos(dir - heading));
-        if (Math.abs(turned) > TURN && ms - wall > 120) {
-          wall = ms;
-          leg++;
-          sinceWall = 0;
-          path.push({ ...foot(last), ms, leg, deep: 1 });
-          // Its rim met the wall, half a shell ahead of where it turned.
-          chipped(
-            fx,
-            {
-              x: last.x + Math.cos(heading) * 26,
-              y: last.y + Math.sin(heading) * 26,
-            },
-            dir,
-            tones,
-            shot,
-          );
-        }
-        heading = dir;
-        // As many as it went past, however long the frame.
-        const n = Math.floor(Math.hypot(dx, dy) / STRIDE),
-          was = last;
-        for (let i = 1; i <= n; i++) {
-          last = {
-            x: was.x + Math.cos(dir) * STRIDE * i,
-            y: was.y + Math.sin(dir) * STRIDE * i,
-          };
-          sinceWall += STRIDE;
-          path.push({
-            ...foot(last),
-            ms,
-            leg,
-            deep: 1 - smoothstep(0, DIGS, sinceWall),
-          });
-        }
+      { end: now, after } = run(ms / 1000),
+      dx = now.x - last.x,
+      dy = now.y - last.y;
+    if (Math.hypot(dx, dy) >= STRIDE) {
+      const dir = Math.atan2(dy, dx),
+        turned = Math.atan2(Math.sin(dir - heading), Math.cos(dir - heading));
+      if (Math.abs(turned) > TURN && ms - wall > 120) {
+        wall = ms;
+        leg++;
+        sinceWall = 0;
+        path.push({ ...foot(last), ms, leg, deep: 1 });
+        // Its rim met the wall, half a shell ahead of where it turned.
+        chipped(
+          fx,
+          {
+            x: last.x + Math.cos(heading) * 26,
+            y: last.y + Math.sin(heading) * 26,
+          },
+          dir,
+          tones,
+          shot,
+        );
       }
+      heading = dir;
+      // As many as it went past, however long the frame.
+      const n = Math.floor(Math.hypot(dx, dy) / STRIDE),
+        was = last;
+      for (let i = 1; i <= n; i++) {
+        last = {
+          x: was.x + Math.cos(dir) * STRIDE * i,
+          y: was.y + Math.sin(dir) * STRIDE * i,
+        };
+        sinceWall += STRIDE;
+        path.push({
+          ...foot(last),
+          ms,
+          leg,
+          deep: 1 - smoothstep(0, DIGS, sinceWall),
+        });
+      }
+    }
+    if (after === 0) {
       fx.trail(`shell-grit${Math.round(first.x)}`, 0.045, () =>
         rocks(fx, now.x, now.y + FEET, 1, [40, 130], [110, 240], {
           angle: heading + Math.PI,

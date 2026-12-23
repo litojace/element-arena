@@ -2,9 +2,9 @@ import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
-import { startCharge, stopCharge } from "../../fx-bits/charges";
+import { chargeRun, startCharge, stopCharge } from "../../fx-bits/charges";
 import { dust, rocks } from "../../fx-bits/earth";
-import { RUN_LATE, followRun } from "../../fx-bits/run";
+import { RUN_LATE } from "../../fx-bits/run";
 import { heap, soilOf, tuft, turfOf } from "../../fx-bits/soil";
 import { roughStone, type StoneTones } from "../../fx-bits/stone";
 import { fxFor, type Fx } from "../../fx-engine";
@@ -102,27 +102,19 @@ function burrow(
     cos = Math.cos(angle),
     sin = Math.sin(angle),
     charge = startCharge(scene, a, x, y, angle),
-    run = followRun(a, { x, y }, angle, follow),
+    run = chargeRun(charge, a, follow),
     lasts = a.range / Math.max(1, a.speed) + RUN_LATE + LIES,
     from = { x, y: y + FEET - 5 },
     made: number[] = [],
     back = { angle: angle + Math.PI, spread: 0.8 };
   rocks(fx, x, y, 7, [100, 240], [120, 280], { ...back, size: [2.2, 4.5] });
   dust(fx, x, y, 4, [60, 170], { ...back, size: [9, 15] });
-  let head = 0,
-    ended = false;
   shot(lasts * 1000, (k) => {
-    const t = k * lasts;
-    if (!ended) {
-      // As far as Wombolder is drawn, so the ridge never runs ahead of it.
-      const { end, after } = run(t),
-        ran = (end.x - x) * cos + (end.y - y) * sin;
-      head = Math.max(head, Math.min(charge.stop, ran));
-      while (made.length * STEP <= head - 12) made.push(t);
-      if (charge.hit || after > 0 || head >= charge.stop) ended = true;
-    }
+    const t = k * lasts,
+      { head, after } = run(t);
+    while (made.length * STEP <= head - 12) made.push(t);
     ridge(fx, from, angle, made, t, tones, turf);
-    if (ended || fx.reduced) return;
+    if (after > 0 || fx.reduced) return;
     // The earth it pushes, breaking up round its front.
     const nose = {
       x: from.x + cos * (head + 14),
