@@ -19,6 +19,22 @@ turn, step and bubble over) on either cast; its header says how to run it.
 A page asked for too early shows faults that are not there (a Keeper that has
 not turned yet, a tail to where somebody will be): wait for `motionEnds`.
 
+## Look here first when the new resting arms land
+
+About 12 champions get new resting arms (all but Mystowl, Duskveil, Glacelle,
+Halcyra, Shadopus and Mossloth). On these pages one of them holds, reaches,
+waves or sits, so its arms matter most. Read from the comics' data; "you" can
+be any champion, so your pages need a look in several. The list changes with
+the comics, and has no chapter 6 or 7 yet.
+
+| Chapter | Holds a thing                                                                                                                                                         | Reaches or waves                                                                 | Sits, arms in its lap                                                                                                                                                                                              |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1       | you: opening-02, acorn-05, goodWhile-07; Wombolder: planB-02                                                                                                          | Pangrove: sprout-01                                                              | Terradon: planA-01 to 03, 07, canyon-01, goodWhile-06, oneNight-02, 05; Wombolder: planA-01 to 03, planC-03, askWhy-01 to 03, goodWhile-06, oneNight-05; Pangrove: planC-03; you: planA-02, planC-03, goodWhile-06 |
+| 2       | you: opening-03 to 07; Tidefin: opening-07 to 09, pearls-01 to 04, wreck-01 to 06, reeds-01 to 04, stuck-01 to 03, marsh-01 to 04, practice-01, ending-01, 03, 04, 10 | none                                                                             | Tidefin: pearls-01, ending-03 to 06; you: ice-01 to 04, ending-03, 04, 06                                                                                                                                          |
+| 3       | none                                                                                                                                                                  | you: workshop-01                                                                 | Tidefin: boat-01 to 04; you: roof-05, 06                                                                                                                                                                           |
+| 4       | Astrabun, Auralynx, Tidefin, Wombolder, you: evening-01 to 10                                                                                                         | Astrabun: opening-05, morning-03, 04; all five: evening-11; Auralynx: evening-12 | Auralynx: opening-07 to 10, evening-01 to 10; Astrabun: roof-01, morning-05, 06, evening-01 to 10; Tidefin: evening-01 to 08; Wombolder: evening-01 to 05; you: roof-01, nest-01, evening-01 to 10                 |
+| 5       | none of these champions                                                                                                                                               | Sunbara: photo-05                                                                | Lumoth: dojo-01 to 03; Sunbara: pond-04, shade-01, 02, 06, atrium-04 to 06, gray-04 to 06, 09, dusk-07, night-04                                                                                                   |
+
 ## Chapter 5: Prism Promenade
 
 Heads: chapter 5 `3c7520838` (its pages looked at on `a39801d65`), champions `751605dde`, bosses `b1452621f`.
