@@ -22,7 +22,7 @@ on the two halves and the ultimates together.
 `compare-1` to `compare-6`: five moments of each ultimate, 58af34d15 above, the
 first trial below.
 
-`drake`: Sunfire Pillar's drake at 0.60, 0.64, 0.68 and 0.72 s, before the
+`drake`: Sunfire Pillar's drake at 0.60, 0.64, 0.68 and 0.76 s, before the
 third commit above, after it below. `flame-feet-a` and `flames-moths-a`: the
 flames and moths today on the left, with claude/skills-upgrade-a on the right.
 
