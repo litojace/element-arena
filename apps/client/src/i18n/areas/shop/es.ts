@@ -12,13 +12,13 @@ const lines: Lines<typeof shop> = {
   "shop.preview.kind.victory": "Final",
   "shop.preview.kind.title": "Título",
   "shop.preview.kind.item": "Objeto",
-  "shop.preview.newLook": "Un look nuevo para {champion}",
+  "shop.preview.newLook": "Un estilo nuevo para {champion}",
   "shop.preview.you": "Tú",
   "shop.preview.underName": "Así se ve bajo tu nombre",
   "shop.preview.close": "Cerrar",
   "shop.preview.compare": "Comparar original",
-  "shop.preview.showSelected": "Ver look elegido",
-  "shop.preview.original": "{name} con su look original",
+  "shop.preview.showSelected": "Ver estilo elegido",
+  "shop.preview.original": "{name} con su estilo original",
   "shop.petBadge.pet": "Mascota",
   "shop.petBadge.label": "Su mascota: {pet}",
   "shop.petBadge.labelSkin": "Su mascota: {skin}, {pet} {rarity}",
@@ -614,10 +614,10 @@ const lines: Lines<typeof shop> = {
     "Grietas de amatista brillante; pilares de cristal y sismos",
   "shop.skin.terradon-tank-mk2": "Tanque Mk II",
   "shop.skin.terradon-tank-mk2.text":
-    "Blindaje oliva, una antena radar por brote y luces naranjas",
+    "Blindaje oliva, una antena radar en lugar del brote y luces naranjas",
   "shop.skin.terradon-world-shell": "Baluarte Obsidiana",
   "shop.skin.terradon-world-shell.text":
-    "Cuernos de carnero, cristales de obsidiana por brote y caparazón con púas",
+    "Cuernos de carnero, cristales de obsidiana en lugar del brote y caparazón con púas",
   "shop.skin.duskveil-ember": "Brasa",
   "shop.skin.duskveil-ember.text": "Llama naranja, capucha carbón",
   "shop.skin.duskveil-ghost-white": "Blanco Fantasma",
@@ -689,7 +689,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.glacelle-water-lily": "Nenúfar",
   "shop.skin.glacelle-water-lily.text":
     "Rosa pétalo con flor de loto; el impulso esparce pétalos",
-  "shop.skin.glacelle-snow-globe": "Bola de Nieve",
+  "shop.skin.glacelle-snow-globe": "Esfera de Nieve",
   "shop.skin.glacelle-snow-globe.text":
     "Nieve que flota en un cuerpo de cristal; el impulso deja copos de nieve",
   "shop.skin.glacelle-deep-glow": "Brillo Abisal",
@@ -739,7 +739,7 @@ const lines: Lines<typeof shop> = {
     "Un girasol, habilidades doradas y un destello",
   "shop.skin.sunbara-solar-mech": "Mecha Solar",
   "shop.skin.sunbara-solar-mech.text":
-    "Placas canela, antena radar por yuzu y núcleo solar turquesa",
+    "Placas canela, antena radar en lugar del yuzu y núcleo solar turquesa",
   "shop.skin.sunbara-daybreak": "Templario Eclipse",
   "shop.skin.sunbara-daybreak.text":
     "Un sol negro con corona de hojas donde iba el yuzu",
@@ -749,7 +749,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.astrabun-sakura-mochi.text": "Rosa cereza y blanco",
   "shop.skin.astrabun-matcha": "Matcha",
   "shop.skin.astrabun-matcha.text": "Verde matcha y crema",
-  "shop.skin.astrabun-mochi-maker": "Mochero",
+  "shop.skin.astrabun-mochi-maker": "Maestro Mochi",
   "shop.skin.astrabun-mochi-maker.text":
     "Banda torcida para machacar mochi; el impulso lanza confeti",
   "shop.skin.astrabun-clover": "Trébol",
@@ -876,7 +876,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.festival-aura": "Aura de Farolillos",
   "shop.look.festival-aura.text": "Farolillos de papel flotando",
   "shop.look.festival-entrance": "Entrada Petardo",
-  "shop.look.festival-entrance.text": "Llega con el truene de un cohete",
+  "shop.look.festival-entrance.text": "Llega con un estallido de petardos",
   "shop.look.festival-frame": "Marco de Borlas",
   "shop.look.festival-frame.text": "Un borde de nudos y borlas",
   "shop.look.festival-victory": "Final Fuegos Artificiales",
@@ -895,8 +895,9 @@ const lines: Lines<typeof shop> = {
   "shop.look.winter-entrance.text": "Llega en una ráfaga de nieve",
   "shop.look.winter-frame": "Marco Carámbano",
   "shop.look.winter-frame.text": "Un borde de carámbanos",
-  "shop.look.winter-victory": "Final Bola de Nieve",
-  "shop.look.winter-victory.text": "Una bola de nieve se agita a tu alrededor",
+  "shop.look.winter-victory": "Final Esfera de Nieve",
+  "shop.look.winter-victory.text":
+    "Una esfera de nieve se agita a tu alrededor",
   "shop.look.seaside-aura": "Aura de Caracolas",
   "shop.look.seaside-aura.text":
     "Caracolas y estrellas de mar giran en un aro de espuma",
@@ -1002,7 +1003,7 @@ const lines: Lines<typeof shop> = {
     "Laureles de cristal de todos los colores alrededor de un escudo dorado",
   "shop.reward.element-master-frame": "Marco Maestro Elemental",
   "shop.reward.element-master-frame.text":
-    "Una corona prismática con las ocho gemas elementales",
+    "Una corona prismática con gemas elementales",
   "shop.reward.season-aurora-frame": "Marco Senderos Aurora",
   "shop.reward.season-frame.text":
     "Un escudo iluminado con los colores de esta temporada",
@@ -1047,9 +1048,9 @@ const lines: Lines<typeof shop> = {
   "shop.reward.arcade-frame": "Marco Arcade",
   "shop.reward.arcade-frame.text":
     "Tubos de neón, cuadrícula synthwave y un joystick: consigue las ocho skins Arcade",
-  "shop.reward.weekend-cup-frame": "Marco de la Copa de Finde",
+  "shop.reward.weekend-cup-frame": "Marco de la Copa del Finde",
   "shop.reward.weekend-cup-frame.text":
-    "Laureles dorados, un lazo rojo y la Copa arriba: gana una Copa de Finde",
+    "Laureles dorados, un lazo rojo y la Copa arriba: gana una Copa del Finde",
   "shop.reward.founder-frame": "Marco Fundador",
   "shop.reward.founder-frame.text":
     "Índigo de medianoche y platino, una gema angular con un corazón. Ayudaste a construir este juego y se nota",
@@ -1059,7 +1060,7 @@ const lines: Lines<typeof shop> = {
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",
-  "shop.arcade.ultimate-overload": "Sobrecarga de Definitivas",
+  "shop.arcade.ultimate-overload": "Definitivas al Máximo",
 
   "shop.pet.pet-sproutling-classic.text": "Recién salido del semillero.",
   "shop.pet.pet-quillpup-classic.text": "Mucho ladrido, poca mordida.",
@@ -1145,7 +1146,7 @@ const lines: Lines<typeof shop> = {
     "Juró proteger a un solo luchador. A ti.",
   "shop.pet.pet-quillpup-party": "Perrito Fiestero",
   "shop.pet.pet-quillpup-party.text":
-    "Se arregló para una fiesta a la que nadie lo invitó.",
+    "Siempre listo para la fiesta, lo inviten o no.",
   "shop.pet.pet-quillpup-dj": "DJ Púas",
   "shop.pet.pet-quillpup-dj.text": "Suelta el beat. También suelta snacks.",
   "shop.pet.pet-quillpup-super": "Superperrito",

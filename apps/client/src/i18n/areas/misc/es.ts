@@ -57,7 +57,7 @@ const lines: Lines<typeof misc> = {
   "misc.fs.nowButton": "Pantalla completa ya",
   "misc.fs.title": "¿Pantalla completa?",
   "misc.fs.intro":
-    "Agrega TussleTails a tu pantalla de inicio. Se abrirá como una app, sin barra de direcciones ni botones del navegador ocupando espacio, y arrancará más rápido la próxima vez.",
+    "Agrega TussleTails a tu pantalla de inicio. Se abrirá como una app, sin barra de direcciones ni botones del navegador quitando espacio, y arrancará más rápido la próxima vez.",
   "misc.fs.oneTap": "Tu navegador lo hace con un toque:",
   "misc.fs.iphoneNote":
     "En iPhone, los navegadores solo ocultan sus barras en las apps de la pantalla de inicio, así que esta es la forma de jugar a pantalla completa.",
@@ -103,8 +103,8 @@ const lines: Lines<typeof misc> = {
   "misc.invite.accepting": "Aceptando…",
 
   "misc.rank.unrankedLabel": "Tu rango: sin rango",
-  "misc.rank.placing": "Clasificatoria {n}/{of}",
-  "misc.rank.placingLabel": "Partidas clasificatorias: {n} de {of} jugadas",
+  "misc.rank.placing": "Clasificación {n}/{of}",
+  "misc.rank.placingLabel": "Partidas de clasificación: {n} de {of} jugadas",
   "misc.rank.label": "Tu rango: {rank}",
   "misc.rank.labelShield": "Tu rango: {rank}. Escudo listo",
   "misc.rank.shieldHeld": "Tu escudo aguantó: sigues en {tier}.",
@@ -155,7 +155,7 @@ const lines: Lines<typeof misc> = {
   "misc.iphoneApp.kicker": "Ya disponible",
   "misc.iphoneApp.title": "¡La app ya llegó!",
   "misc.iphoneApp.text":
-    "TussleTails para iPhone y iPad está gratis en la App Store. Entra con tu cuenta y tu progreso va contigo. ¿Juegas como invitado? Guarda tu cuenta primero.",
+    "TussleTails para iPhone y iPad es gratis en la App Store. Entra con tu cuenta y tu progreso va contigo. ¿Juegas como invitado? Guarda tu cuenta primero.",
   "misc.iphoneApp.get": "Bajar la app",
   "misc.iphoneApp.notNow": "Ahora no",
 
@@ -195,6 +195,7 @@ const lines: Lines<typeof misc> = {
   "misc.photo.pick": "Elige una foto (un archivo de imagen).",
   "misc.photo.big": "Esa foto pasa de 10 MB. Elige una más pequeña.",
   "misc.photo.open": "No se pudo abrir esa foto. Prueba con otra.",
-  "misc.photo.small": "No se pudo hacer esa foto tan pequeña. Prueba con otra.",
+  "misc.photo.small":
+    "No se pudo reducir lo suficiente esa foto. Prueba con otra.",
 };
 export default lines;

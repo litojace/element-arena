@@ -29,11 +29,11 @@ const lines: Lines<typeof match> = {
     "Esperando a que los demás elijan · Siguiente ronda en {seconds}",
   "match.watch.bannerTouch": "Viendo la sala {code} · ⚙ para salir",
   "match.watch.bannerKeys": "Viendo la sala {code} · Esc para salir",
-  "match.watch.raidReady": "Los raiders se están preparando",
+  "match.watch.raidReady": "El equipo del raid se está preparando",
   "match.watch.raidVs": "{names} contra {boss}",
-  "match.watch.raidRites": "Los raiders eligen ritos",
+  "match.watch.raidRites": "El equipo del raid está eligiendo ritos",
   "match.watch.nextPhase": "Siguiente fase en {seconds}",
-  "match.watch.raidWon": "¡{boss} derrotado!",
+  "match.watch.raidWon": "¡Vencieron a {boss}!",
   "match.watch.raidLost": "{boss} sigue en pie",
   "match.watch.revives": "{n} reanimaciones",
   "match.watch.playersReady": "Los jugadores se están preparando",
@@ -74,7 +74,7 @@ const lines: Lines<typeof match> = {
   "match.eyebrow": "{mode} · {place}",
   "match.mode.ffaPlayers": "Todos contra todos · {n} jugadores",
   "match.mode.bot": "1v1 vs Bot",
-  "match.brief.arcade": "{tip} · No cambia tu puntuación",
+  "match.brief.arcade": "{tip} · No cambia tus puntos",
   "match.brief.touch": "Joystick para moverte · apunta al rival más cercano",
   "match.brief.waiting": "Esperando a los demás · {ready}/{total} listos",
   "match.brief.revealing": "Revelando a los luchadores…",
@@ -90,7 +90,7 @@ const lines: Lines<typeof match> = {
   "match.result.loss": "Una pelea digna.",
   "match.result.opponent": "Rival",
   "match.result.arcade":
-    "Arcade semanal · XP y progreso de misiones · Tu puntuación PvP va aparte.",
+    "Arcade semanal · XP y progreso de misiones · Los puntos PvP van aparte.",
   "match.coach.streak": "{n} derrotas seguidas.",
   "match.coach.practice": "Unos minutos en Práctica solo pueden ayudar.",
   "match.coach.easier":
@@ -135,7 +135,7 @@ const lines: Lines<typeof match> = {
     "Presiónalo antes de que se llene el medidor para cargar una habilidad EX (cuesta {cost}% del medidor): tu siguiente habilidad pega {damage}% más fuerte y {radius}% más amplio.",
   "match.phase.lobby": "SALA",
   "match.phase.briefing": "PREPARACIÓN",
-  "match.phase.countdown": "CUENTA ATRÁS",
+  "match.phase.countdown": "CUENTA REGRESIVA",
   "match.phase.playing": "EN JUEGO",
   "match.phase.intermission": "DESCANSO",
   "match.phase.paused": "EN PAUSA",
@@ -151,17 +151,17 @@ const lines: Lines<typeof match> = {
     "Cuatro fogones se encienden por parejas cada 8 segundos (brillan antes). Salta o apártate para no quemarte.",
   "match.arena.shifting-ruins.name": "Caja de Juguetes",
   "match.arena.shifting-ruins.tip":
-    "La caja de juguetes del centro sube 7 segundos y se hunde 5. Tiembla antes, así que la cobertura va y viene.",
+    "La caja de juguetes del centro sube 7 segundos y se hunde 5. Si tiembla, está por volver a subir.",
   "match.arena.crystal-hollow.name": "Gruta de Cristal",
   "match.arena.crystal-hollow.tip":
     "Aquí no hay trampas, solo pilares de cristal en X. Cada esquina es un escondite… también para ellos.",
   "match.arena.neon-rooftop.name": "Azotea Neón",
   "match.arena.neon-rooftop.tip":
-    "Dos rieles eléctricos dan descargas por turnos cada 4 segundos (brillan antes). Salta o apártate, o te quedas paralizado un ratito.",
+    "Dos rieles eléctricos dan descargas por turnos cada 4 segundos (brillan antes). Salta o apártate, o te paralizan un ratito.",
   "match.arena.frostbite-lake.name": "Lago Escarcha",
   "match.arena.frostbite-lake.tip":
     "El lago helado del centro resbala: ahí patinas, así que gira con tiempo. Las rocas de hielo te cubren.",
-  "match.arena.sandstorm-canyon.name": "Cañón Tormenta",
+  "match.arena.sandstorm-canyon.name": "Cañón de Arena",
   "match.arena.sandstorm-canyon.tip":
     "Dos franjas de arena soplan por turnos, cada una a un lado. Antes se levanta polvo: sal, salta o déjate llevar.",
 };

@@ -49,7 +49,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.appleReveal": "¿Te registraste con Apple?",
   "welcome.auth.apple": "Continuar con Apple",
   "welcome.auth.unavailable":
-    "Ahorita no se puede iniciar sesión. Intenta más tarde.",
+    "Ahora no se puede iniciar sesión. Intenta más tarde.",
   "welcome.auth.signingIn": "Iniciando sesión…",
   "welcome.auth.appleFailed": "No se pudo iniciar sesión con Apple.",
   "welcome.auth.guest.wait": "Preparando tu pase de invitado…",
@@ -79,7 +79,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.block.kicker": "Bloquear jugador",
   "welcome.block.title": "¿Bloquear a {name}?",
   "welcome.block.friends": "Amigos",
-  "welcome.block.friendsWhat": "Se elimina, con sus solicitudes",
+  "welcome.block.friendsWhat": "Sale de tu lista, y se borran sus solicitudes",
   "welcome.block.requests": "Solicitudes e invitaciones",
   "welcome.block.requestsWhat": "Ya no te puede mandar ninguna",
   "welcome.block.plaza": "la Plaza",
@@ -89,7 +89,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.block.confirm": "Bloquear",
   "welcome.photo.needAccount": "Crea una cuenta para usar tu propia foto.",
   "welcome.photo.saveFailed": "No se pudo guardar esa foto.",
-  "welcome.avatar.pick": "Elige un avatar de la biblioteca.",
+  "welcome.avatar.pick": "Elige un avatar de la galería.",
   "welcome.photoReport.kicker": "Reportar una foto",
   "welcome.photoReport.title": "¿Reportar la foto de {name}?",
   "welcome.photoReport.what": "Qué pasa",
@@ -107,7 +107,7 @@ const lines: Lines<typeof welcome> = {
     "Los niveles y temporadas aún no están disponibles.",
   "welcome.missions.unavailable": "Las misiones aún no están disponibles.",
   "welcome.accounts.unavailable": "Las cuentas no están disponibles.",
-  "welcome.records.failed": "Ahorita no se pudieron cargar tus récords.",
+  "welcome.records.failed": "No se pudieron cargar tus récords.",
   "welcome.ranks.failed": "No se pudo cargar la clasificación.",
   "welcome.ranks.friendsFailed":
     "No se pudieron cargar los rangos de tus amigos.",
@@ -158,11 +158,11 @@ const lines: Lines<typeof welcome> = {
     "+{got} Fragmentos del Vacío · {fighter} {have}/{need}: Mítico listo para desbloquear",
   "welcome.rival.beat": "¡Venciste a un rival! +{coins} monedas",
   "welcome.cup.points": "+{got} puntos de Copa · {points} este finde",
-  "welcome.cup.prize": "Copa de Finde: #{place} · +{coins} monedas",
+  "welcome.cup.prize": "Copa del Finde: #{place} · +{coins} monedas",
   "welcome.cup.prizeShards":
-    "Copa de Finde: #{place} · +{coins} monedas, +{shards} Fragmentos del Vacío",
+    "Copa del Finde: #{place} · +{coins} monedas, +{shards} Fragmentos del Vacío",
   "welcome.cup.prizeChampion":
-    "¡Ganaste la Copa de Finde! +{coins} monedas, +{shards} Fragmentos del Vacío y el marco de la Copa es tuyo",
+    "¡Ganaste la Copa del Finde! +{coins} monedas, +{shards} Fragmentos del Vacío y el marco de la Copa es tuyo",
   "welcome.bounty.claimed": "Recompensa cobrada: +{coins} monedas",
   "welcome.bounty.onYou":
     "¡{wins} victorias seguidas! Hay recompensa por ti: {coins} monedas",
@@ -180,7 +180,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.wear.hint":
     "Cragmuff te da una entrada. Póntela en el Vestidor.",
   "welcome.guide.lead":
-    "Unos minutos para ver lo que trae el juego. En el orden que quieras; sáltate los que quieras.",
+    "Unos minutos para ver lo que trae el juego. Ve en el orden que prefieras y sáltate lo que quieras.",
   "welcome.guide.leadDone":
     "Todo listo: ya probaste todo lo que un jugador nuevo necesita. ¡A divertirse!",
   "welcome.guide.done": "Hecho",
@@ -188,7 +188,8 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.goAria": "{step}: ir",
   "welcome.guide.opensAt": "Se abre en el nivel {level}",
   "welcome.guide.footDone": "{count} de {total} hechos",
-  "welcome.guide.footHidden": "{count} de {total} hechos · oculta en el Lobby",
+  "welcome.guide.footHidden":
+    "{count} de {total} hechos · guía oculta en el Lobby",
   "welcome.guide.hide": "Ocultar guía",
   "welcome.guide.show": "Mostrar en el Lobby",
   "welcome.guide.complete": "Primeros pasos completos. ¡A jugar!",
@@ -296,12 +297,12 @@ const lines: Lines<typeof welcome> = {
     "El camino de la temporada: juega para subir sus tiers y desbloquear marcos y premios.",
   "welcome.help.ranks.title": "Rangos",
   "welcome.help.ranks.text":
-    "Las partidas contra otros jugadores cambian tu puntuación. Sube de Sprout a Legend: el título de cada rango es tuyo para siempre.",
+    "Las partidas contra otros jugadores cambian tus puntos. Sube de Sprout a Legend: el título de cada rango es tuyo para siempre.",
   "welcome.help.shop.title": "Tienda y Vestidor",
   "welcome.help.shop.text":
-    "Gasta monedas en skins y looks. Ponte lo que tengas, premios de raid incluidos, en el Vestidor.",
+    "Gasta monedas en skins y estilos. Ponte lo que tengas, premios de raid incluidos, en el Vestidor.",
   "welcome.help.social": "Plaza y amigos",
-  "welcome.help.social.lead": "Jueguen juntos, o nomás pasen el rato.",
+  "welcome.help.social.lead": "Jueguen juntos, o solo pasen el rato.",
   "welcome.help.plaza.title": "La Plaza",
   "welcome.help.plaza.text":
     "Pasea con otros jugadores, usa gestos y chatea. Plaza Hoy tiene misioncitas diarias (un gol, una vuelta, atrapar orbes que caen) que dan monedas.",

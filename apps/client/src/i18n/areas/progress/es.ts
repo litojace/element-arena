@@ -25,7 +25,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.change": "Cambiar esta misión: {mission}",
   "progress.missions.howTo": "Cómo completarla: {mission}",
   "progress.missions.saveNote":
-    "Termina la partida o el raid para guardar tu progreso. El modo de prueba en solitario no cuenta.",
+    "Termina la partida o el raid para guardar tu progreso. La Práctica solo no cuenta.",
   "progress.missions.rowLabel": "{mission}: {n} de {target}. Cómo completarla",
   "progress.missions.progress": "Progreso: {mission}",
   "progress.missions.withOthers": "En equipo",
@@ -121,11 +121,11 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.raid-clear.as":
     "Elige Raid de jefe con {champions} y derrota a un jefe. Cuentan los raids en solitario y en grupo. Las derrotas no cuentan.",
   "progress.missionHelp.revives":
-    "Juega un raid con aliados. Quédate cerca de un aliado caído para llenar su barra de reanimación. Cada reanimación completada en la que ayudaste cuenta, aunque otro aliado también ayude. Revivirte tú solo en solitario no cuenta.",
+    "Juega un raid con aliados. Quédate cerca de un aliado caído para llenar su barra de reanimación. Cada reanimación completada en la que ayudaste cuenta, aunque otro aliado también ayude. Tu autorreanimación en solitario no cuenta.",
   "progress.missionHelp.raid-peril3":
     "Elige Raid de jefe y derrota al jefe. Cuentan los raids en solitario o en grupo.",
   "progress.missionHelp.raid-flawless":
-    "Derrota a un jefe de raid sin que nadie del grupo caiga en toda la partida. Puedes hacerlo en solitario. Recibir daño está bien; que te revivan no recupera la partida perfecta.",
+    "Derrota a un jefe de raid sin que nadie del grupo caiga en toda la partida. Puedes hacerlo en solitario. Recibir daño está bien; que te reanimen no recupera la partida perfecta.",
   "progress.missionHelp.feat":
     "Gana un raid cumpliendo la hazaña especial de ese jefe. Los retos de abajo se completan en una sola partida.",
   "progress.missionHelp.hard-bot-win":
@@ -222,7 +222,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "Ojo al cielo",
   "progress.journey.arcade.motto.ultimate-overload": "Suelta tu definitiva",
   "progress.journey.arcade.crown-chase.text":
-    "Persigue la colina que se mueve. Mantenla sin rivales 18 segundos o noquea al otro lado.",
+    "Persigue el círculo dorado que se mueve. Mantenlo sin rivales 18 segundos o noquea al otro lado.",
   "progress.journey.arcade.crown-chase.tip":
     "El círculo dorado se mueve cada 15 segundos. Llega primero y defiende tu espacio.",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -236,7 +236,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.move": "Haz tu jugada",
   "progress.journey.arcade.way": "Juega a tu modo",
   "progress.journey.arcade.wayText":
-    "Reta a la IA, comparte un código 1v1 privado o trae a tres amigos para un 2v2. El arcade da XP y progreso de metas semanales. Tu puntuación PvP va aparte.",
+    "Reta a la IA, comparte un código 1v1 privado o trae a tres amigos para un 2v2. El arcade da XP y progreso de metas semanales. Tus puntos PvP van aparte.",
   "progress.journey.arcade.footNote": "Suma XP y metas semanales",
   "progress.journey.arcade.duel": "1v1 privado",
   "progress.journey.arcade.teams": "2v2 privado",
@@ -278,7 +278,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.stageLabel": "Escenario de mascota",
   "progress.pets.inSkin": "{pet} con {skin}",
   "progress.pets.state.following": "Te sigue",
-  "progress.pets.state.itsLook": "Su look",
+  "progress.pets.state.itsLook": "Su estilo",
   "progress.pets.state.owned": "Tuyo",
   "progress.pets.state.preview": "Vista previa",
   "progress.pets.awake": "Despierto · {time}",
@@ -306,7 +306,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "Poder de {pet}",
   "progress.pets.wakeGroup": "Despierta su poder",
   "progress.pets.fair":
-    "Los poderes funcionan contra bots, jefes y la Spire, y los bots traen una mascota de la misma especie. Contra personas, tu mascota solo te hace compañía. Tu mascota sigue siendo tuya cuando su poder duerme; los aspectos son tuyos para siempre.",
+    "Los poderes funcionan contra bots, jefes y la Spire, y los bots traen una mascota de la misma especie. Contra personas, tu mascota solo te hace compañía. Tu mascota sigue siendo tuya cuando su poder duerme; las skins son tuyas para siempre.",
   "progress.pets.power.mend": "Sanar",
   "progress.pets.power.mend.text":
     "Cuando te golpean: 10% de probabilidad de curar 5% de tu vida.",
@@ -322,20 +322,20 @@ const lines: Lines<typeof progress> = {
     "Las mascotas necesitan la última actualización de la base de datos. Inténtalo pronto.",
   "progress.pets.retry": "Reintentar",
   "progress.pets.group": "Mascotas",
-  "progress.pets.skins": "Aspectos de {pet}",
+  "progress.pets.skins": "Skins de {pet}",
   "progress.pets.ownedCount": "{have}/{total} tuyos",
   "progress.pets.foot.title": "Mascotas",
   "progress.pets.foot.note": "Un compañero a tu lado en batalla.",
   "progress.pets.buy": "Comprar",
   "progress.pets.needMore": "Te faltan {n} monedas",
   "progress.pets.testing": "Prueba: las compras no gastan monedas",
-  "progress.pets.skinForGood": "Aspecto de {pet} · tuyo para siempre",
+  "progress.pets.skinForGood": "Skin de {pet} · tuya para siempre",
   "progress.pets.earnCoins": "Ganar monedas",
   "progress.pets.wakePlan":
     "Despierta a {pet} con un plan de arriba para llevarlo",
   "progress.pets.wakeFree": "Despierta a {pet} gratis arriba para llevarlo",
   "progress.pets.following": "{pet} te sigue",
-  "progress.pets.takeInto": "Lleva a {pet} a la batalla con este aspecto",
+  "progress.pets.takeInto": "Lleva a {pet} a la batalla con esta skin",
   "progress.pets.putAway": "Guardar",
   "progress.pets.takeAlong": "Llevar",
   "progress.pets.mine": "Tus mascotas",
@@ -350,6 +350,6 @@ const lines: Lines<typeof progress> = {
   "progress.pets.moreSkins": "{n} más por coleccionar",
   "progress.pets.wear": "Poner",
   "progress.pets.wearNote": "{pet} se lo pone al instante",
-  "progress.pets.dressIn": "¡Tuyo! Vístelo a {pet} en Mis mascotas",
+  "progress.pets.dressIn": "¡Tuyo! Pónselo a {pet} en Mis mascotas",
 };
 export default lines;

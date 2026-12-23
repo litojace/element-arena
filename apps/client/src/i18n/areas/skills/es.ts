@@ -49,7 +49,7 @@ const lines: Lines<typeof skills> = {
   // Tidefin
   "skills.role.tidefin": "Asesino ágil",
   "skills.bio.tidefin":
-    "Un ajolote duelista con faja de río. El luchador más rápido: pica, se escabulle, se regenera y remata.",
+    "Un ajolote duelista con banda de río. El luchador más rápido: pica, se escabulle, se regenera y remata.",
   "skills.name.tide-needle": "Aguja de Marea",
   "skills.text.tide-needle": "Un chorro de agua rápido.",
   "skills.name.gill-siphon": "Sifón Branquial",
@@ -248,7 +248,7 @@ const lines: Lines<typeof skills> = {
     "Un martín pescador que concentra aura en un pico de cristal. El mayor alcance de la arena y el cuerpo más frágil.",
   "skills.name.aura-quill": "Pluma de Aura",
   "skills.text.aura-quill":
-    "Una pluma rápida y de largo alcance: hasta 50% más de daño entre más lejos vuela.",
+    "Una pluma rápida y de largo alcance: hasta 50% más de daño cuanto más lejos vuela.",
   "skills.name.pinning-quill": "Pluma Ancla",
   "skills.text.pinning-quill":
     "Una pluma pesada que amarra a su objetivo por 1.4 segundos: no puede alejarse mucho de donde recibió el golpe.",
@@ -382,7 +382,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.seed-spit": "Escupe una semilla dura.",
   "skills.name.seedling": "Brote",
   "skills.text.seedling":
-    "Planta una semilla donde apuntas (hasta 3). El primer enemigo que la pise recibe daño y queda Enraizado, más entre más haya crecido.",
+    "Planta una semilla donde apuntas (hasta 3). El primer enemigo que la pise recibe daño y queda Enraizado, más cuanto más haya crecido.",
   "skills.name.sloth-time": "Hora Perezosa",
   "skills.text.sloth-time":
     "Una burbuja donde apuntas por 3 segundos: los enemigos y sus disparos dentro van a un tercio de su velocidad.",

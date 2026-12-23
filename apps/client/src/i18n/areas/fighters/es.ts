@@ -46,8 +46,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.mastery.progress": "Progreso de maestría",
   "fighters.mastery.foot": "Maestría · {label}",
 
-  "fighters.range.long": "Distancia",
-  "fighters.range.close": "Melee",
+  "fighters.range.long": "Lejos",
+  "fighters.range.close": "Cerca",
   "fighters.range.any": "Todos",
   "fighters.stat.health": "Vida",
   "fighters.stat.speed": "Velocidad",
@@ -159,7 +159,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.today": "Hoy",
   "fighters.section.mythic": "Salón Mítico",
   "fighters.section.mythicShort": "Mítico",
-  "fighters.section.collections": "Packs",
+  "fighters.section.collections": "Colecciones",
   "fighters.section.pets": "Mascotas",
   "fighters.slot.champion": "Skin",
   "fighters.slot.aura": "Aura",
@@ -181,7 +181,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.bossRewardOf": "Premio de jefe · {boss}",
   "fighters.item.collectionReward": "Premio de colección · {collection}",
   "fighters.item.journeyReward": "Premio de la Travesía",
-  "fighters.item.cupReward": "Premio de la Copa de Finde · 1.er puesto",
+  "fighters.item.cupReward": "Premio de la Copa del Finde · 1.er puesto",
   "fighters.item.founderReward": "Pack Fundador · ¡gracias!",
   "fighters.item.storyReward": "Premio del modo Historia",
 
@@ -240,7 +240,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.set.skins": "{n} skins, una por luchador",
   "fighters.set.pieces": "{n} piezas para todos",
   "fighters.set.ownedOf": "{have}/{all} tuyos",
-  "fighters.set.owned": "{note} · {have} tuyos",
+  "fighters.set.owned": "{note} · tienes {have}",
   "fighters.set.complete": "Completo",
   "fighters.order": "Orden",
   "fighters.order.rarest": "Más raros",
@@ -259,7 +259,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "Luchador",
   "fighters.noSkins.title": "Aún sin skins",
   "fighters.noSkins.text":
-    "{name} aún no tiene skins en la Tienda. Los efectos de los Packs le quedan a todos.",
+    "{name} aún no tiene skins en la Tienda. Los efectos de las Colecciones le quedan a todos.",
   "fighters.skinSets": "Sets de skins",
   "fighters.skinSets.note":
     "Todos con un mismo diseño · 20% menos en las skins que no tienes",
@@ -300,7 +300,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.guide.pvpValue": "{win} por victoria, {loss} por derrota",
   "fighters.guide.golden": "Hora Dorada (vie–dom, 6–9 PM PT)",
   "fighters.guide.goldenValue": "Las partidas dan {n}×",
-  "fighters.guide.bounty": "Cortar la recompensa de una racha",
+  "fighters.guide.bounty": "Cobrar la recompensa por una racha",
   "fighters.guide.bountyValue": "Hasta {n}",
   "fighters.guide.mastery": "Maestría {silver}, {gold}, {crystal}",
   "fighters.guide.todayValue":
@@ -327,7 +327,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.seeNew": "Ver lo nuevo",
   "fighters.wardrobe.openShop": "Abrir la Tienda →",
   "fighters.wardrobe.skins": "Skins de {fighter}",
-  "fighters.wardrobe.owned": "{n} tuyos",
+  "fighters.wardrobe.owned": "Tienes {n}",
   "fighters.wardrobe.emptyRaid":
     "Compra piezas en la Tienda o gánalas a los jefes de raid.",
   "fighters.wardrobe.empty": "Compra piezas en la Tienda para ponértelas aquí.",

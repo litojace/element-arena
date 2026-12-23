@@ -81,7 +81,7 @@ const lines: Lines<typeof settings> = {
   "settings.report.button": "Reportar",
 
   "settings.profile.guestNote":
-    "Juegas como invitado: tu tarjeta de jugador puede guardar tu progreso en un email.",
+    "Juegas sin cuenta: en tu tarjeta de jugador puedes vincular tu progreso a tu email.",
   "settings.profile.note":
     "Tu nombre, marco, títulos y cuenta están en tu tarjeta de jugador.",
   "settings.profile.button": "Mi tarjeta",
