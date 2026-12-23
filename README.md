@@ -1,12 +1,28 @@
 # Match reports
 
-Newest report: 2026-12-22 18:53 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-23 09:07 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-23 09:07**, pyranda against voltkit (bot, normal) (match `sw31y3`):
+  - 1 hit(s) landed while you were drawn over 24 px away (largest 31 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
+  - Wi-Fi held the phone's inputs 25.6 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+  - old build 4925826 (the newest is bc4f436): the phone still runs a cached game. Close it fully and open it again.
+- **2026-12-23 09:05**, pyranda against mystowl (bot, easy) (match `t6pq7p`):
+  - Wi-Fi held the phone's inputs 20.8 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+  - old build 4925826 (the newest is bc4f436): the phone still runs a cached game. Close it fully and open it again.
+- **2026-12-23 05:00**, pyranda against coilemur (bot, easy) (match `k3yccp`):
+  - 2 hit(s) landed while you were drawn over 24 px away (largest 180 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
+  - Wi-Fi held the phone's inputs 183.6 times a minute (up to 6 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-23 04:52**, pyranda against prismatail (raid boss) (match `8uoohy`):
+  - Wi-Fi held the phone's inputs 165.4 times a minute (up to 5 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-23 04:45**, pyranda against prismatail (raid boss) (match `prgf21`):
+  - 1 hit(s) landed while you were drawn over 24 px away (largest 25 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
+  - Wi-Fi held the phone's inputs 310.4 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-23 04:44**, pyranda against tidefin (bot, easy) (match `vh0ai6`):
+  - Wi-Fi held the phone's inputs 163.1 times a minute (up to 9 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-22 18:53**, glacelle against auralynx (bot, easy) (match `yhpqh2`):
   - Wi-Fi held the phone's inputs 126.3 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-  - old build 1957671 (the newest is cc2e167): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-22 18:35**, pyranda against duskveil (bot, easy) (match `yv6cil`):
   - Wi-Fi held the phone's inputs 26.1 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-22 18:32**, pyranda against duskveil (bot, easy) (match `r0t866`):
@@ -145,20 +161,17 @@ Newest report: 2026-12-22 18:53 UTC. From the game server's log (`scripts/perf/e
   - 45.8 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 31 shadopus shadopus`.
   - 7 hit(s) landed while you were drawn over 24 px away (largest 390 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 133.2 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-17 03:07**, pyranda against halcyra (bot, hard) (match `9rwdwf`):
-  - Wi-Fi held the phone's inputs 192.3 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-17 03:02**, pyranda against grumblecrag (raid boss) (match `c3v995`):
-  - Wi-Fi held the phone's inputs 264.6 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-17 03:00**, pyranda against cindrake (bot, hard) (match `joedpi`):
-  - 4 hit(s) landed while you were drawn over 24 px away (largest 61 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 398.5 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-16 19:17**, shadopus against grumblecrag (raid boss) (match `cwgoe4`):
-  - Wi-Fi held the phone's inputs 69.1 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 09:07 | `sw31y3` | duel vs bot | pyranda | voltkit (bot, normal) | 68 ms 🟢 (86) | 87 ms | 0.1% | 16.9/min (max 86 px), ⚠️ 2.3 unexplained | ⚠️ 1 (max 31 px) | 98 ms | 59.9 | 1.2% | high (auto) | android, 8 cores, 8 GB, 60 Hz | 4925826 |
+| 2026-12-23 09:05 | `t6pq7p` | duel vs bot | pyranda | mystowl (bot, easy) | 66 ms 🟢 (93) | 86 ms | 0.0% | 14.7/min (max 70 px), ⚠️ 0.9 unexplained | 0 | 96 ms | 59.5 | 3.3% | low (auto) | android, 8 cores, 8 GB, 60 Hz | 4925826 |
+| 2026-12-23 05:00 | `k3yccp` | duel vs bot | pyranda | coilemur (bot, easy) | 79 ms 🟢 (93) | 95 ms | 0.6% | 32.9/min (max 222 px), ⚠️ 2.3 unexplained | ⚠️ 2 (max 180 px) | 100 ms | 58.8 | 0.0% | high (auto) | ios, 8 cores, 63 Hz | bc4f436 |
+| 2026-12-23 04:52 | `8uoohy` | raid | pyranda | prismatail (raid boss) | 72 ms 🟢 (90) | 98 ms | 0.4% | 0/min | 0 | 95 ms | 58.8 | 0.0% | high (auto) | ios, 8 cores, 63 Hz | bc4f436 |
+| 2026-12-23 04:45 | `prgf21` | raid | pyranda | prismatail (raid boss) | 75 ms 🟢 (90) | 61 ms | 0.4% | 0/min | ⚠️ 1 (max 25 px) | 106 ms | 58.8 | 0.0% | high (auto) | ios, 8 cores, 63 Hz | bc4f436 |
+| 2026-12-23 04:44 | `vh0ai6` | duel vs bot | pyranda | tidefin (bot, easy) | 75 ms 🟢 (102) | 91 ms | 1.0% | 24/min (max 65 px) | 0 | 129 ms | 58.8 | 0.1% | high (auto) | ios, 8 cores, 63 Hz | bc4f436 |
 | 2026-12-22 18:53 | `yhpqh2` | duel vs bot | glacelle | auralynx (bot, easy) | 84 ms 🟡 (96) | 90 ms | 0.0% | 28.7/min (max 126 px) | 0 | 0 ms | 58.8 | 0.4% | high (auto) | ios, 4 cores, 59 Hz | 1957671 |
 | 2026-12-22 18:35 | `yv6cil` | duel vs bot | pyranda | duskveil (bot, easy) | 53 ms 🟢 (76) | 63 ms | 0.0% | 8.7/min (max 20 px) | 0 | 66 ms | 58.8 | 0.0% | high (auto) | ios, 8 cores, 63 Hz | cc2e167 |
 | 2026-12-22 18:32 | `r0t866` | duel vs bot | pyranda | duskveil (bot, easy) | 54 ms 🟢 (79) | 56 ms | 0.0% | 8/min (max 65 px) | 0 | 66 ms | 58.8 | 0.0% | high (auto) | ios, 8 cores, 63 Hz | cc2e167 |
@@ -203,17 +216,12 @@ Newest report: 2026-12-22 18:53 UTC. From the game server's log (`scripts/perf/e
 | 2026-12-17 03:37 | `9p47om` | teams vs bot | shadopus | terradon, terradon, auralynx (bot, hard) | 61 ms 🟢 (66) | 70 ms | 0.0% | 51.5/min (max 218 px) | ⚠️ 3 (max 149 px) | 95 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
 | 2026-12-17 03:36 | `63tmh1` | teams vs bot | shadopus | terradon, terradon, auralynx (bot, hard) | 62 ms 🟢 (65) | 79 ms | 0.0% | 38.9/min (max 300 px), ⚠️ 0.8 unexplained | ⚠️ 6 (max 128 px) | 93 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
 | 2026-12-17 03:33 | `posdm3` | duel vs bot | shadopus | shadopus (bot, hard) | 61 ms 🟢 (71) | 80 ms | 0.0% | 125.1/min (max 380 px), ⚠️ 45.8 unexplained | ⚠️ 7 (max 390 px) | 97 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
-| 2026-12-17 03:07 | `9rwdwf` | duel vs bot | pyranda | halcyra (bot, hard) | 82 ms 🟡 (90) | 92 ms | 0.0% | 18.9/min (max 65 px) | 0 | 100 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
-| 2026-12-17 03:02 | `c3v995` | raid | pyranda | grumblecrag (raid boss) | 82 ms 🟡 (86) | 89 ms | 0.1% | 0/min | 0 | 94 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
-| 2026-12-17 03:00 | `joedpi` | duel vs bot | pyranda | cindrake (bot, hard) | 76 ms 🟢 (135) | 77 ms | 0.0% | 18.2/min (max 90 px) | ⚠️ 4 (max 61 px) | 103 ms | 58.8 | 0.1% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
-| 2026-12-16 19:23 | `7fvrau` | duel vs bot | shadopus | sunbara (bot, normal) | 54 ms 🟢 (56) | 60 ms | 0.0% | 53.1/min (max 96 px) | 0 | 69 ms | 58.8 | 0.1% | high (auto) | ios, 4 cores, 59 Hz | a0fb52f |
-| 2026-12-16 19:21 | `rvaqpv` | duel vs bot | shadopus | sunbara (bot, normal) | 54 ms 🟢 (57) | 53 ms | 0.0% | 41/min (max 89 px) | 0 | 65 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | a0fb52f |
-| 2026-12-16 19:17 | `cwgoe4` | raid | shadopus | grumblecrag (raid boss) | 54 ms 🟢 (56) | 49 ms | 0.0% | 0/min | 0 | 63 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | a0fb52f |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | 6 | 6 | 72 ms | 79 ms | 87 ms | 14.7 | 98 ms | 58.8 | 0.0% | 0 |
 | 2026-12-22 | 16 | 16 | 89 ms | 105 ms | 116 ms | 25.8 | 133 ms | 59.9 | 1.2% | 0 |
 | 2026-12-21 | 14 | 14 | 113 ms | 186 ms | 122 ms | 28.8 | 147 ms | 59.9 | 1.4% | 1 ping timeout |
 | 2026-12-20 | 9 | 7 | 71 ms | 86 ms | 96 ms | 23.6 | 106 ms | 59.9 | 0.2% | 1 client namespace disconnect |
