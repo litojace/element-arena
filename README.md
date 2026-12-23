@@ -18,3 +18,13 @@ Never merged. The code is on `claude/reward-auras` (9ea68f9). "Before" is
   - `match-three-moments.webp`: after, 3x, at three moments of the turn on the
     light and the dark court
   - `lobby-667x375.webp`: before | after, real size and 3x
+
+## 5-two-changed (commit 3cc0e82)
+
+Aurora Trails and Ember Festival after the last two changes; their rows in
+the older sheets are out of date.
+
+- `match-whole-turn.webp`: a whole turn (nine seconds) in six moments, on
+  three courts, High, at 3x, on Voltkit.
+- `lobby-667x375.webp`: the Lobby, before and after, real size and 3x.
+- `cards-667x375.webp`: the item cards.
