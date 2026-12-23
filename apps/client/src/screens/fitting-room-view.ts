@@ -248,6 +248,10 @@ export function fitView(
   };
 }
 
+/** The deal of the day's words under its name: whose it is, then what it does. */
+export const dealNote = (item: FitItem) =>
+  `${item.source} · ${item.description}`;
+
 /** Anything you can own or wear, with where it comes from. */
 export interface FitItem {
   id: string;
@@ -1174,8 +1178,7 @@ function todayBody(view: FitView, d: FitData) {
       : p.shards
         ? shardPrice(p.shards.need)
         : price(p.price, p.was);
-    const skin = CHAMPION_SKIN_BY_ID[deal];
-    featured = `<button type="button" class="fit-deal" data-ui-item="${esc(deal)}" data-slot="${esc(item.slot)}" data-rarity="${rarityOf(deal)}" aria-pressed="${view.selected === deal}"><span class="fit-deal-art">${pictureOf(deal, view, d, `fit-deal-${deal}`)}</span><span class="fit-deal-text"><span class="fit-row">${rarityTag(rarityOf(deal))}${tag(t("fighters.deal.off"), "sale")}<span class="fit-deal-timer">${timer(t("fighters.deal.ends", { time: countdown }))}</span></span><b class="fit-deal-name">${esc(item.name)}</b><small class="ui-note">${esc(`${skin ? t("fighters.item.skinOf", { name: CHARACTERS[skin.champion].name }) : item.source} · ${item.description}`)}</small><span class="fit-deal-price">${cost}</span></span></button>`;
+    featured = `<button type="button" class="fit-deal" data-ui-item="${esc(deal)}" data-slot="${esc(item.slot)}" data-rarity="${rarityOf(deal)}" aria-pressed="${view.selected === deal}"><span class="fit-deal-art">${pictureOf(deal, view, d, `fit-deal-${deal}`)}</span><span class="fit-deal-text"><span class="fit-row">${rarityTag(rarityOf(deal))}${tag(t("fighters.deal.off"), "sale")}<span class="fit-deal-timer">${timer(t("fighters.deal.ends", { time: countdown }))}</span></span><b class="fit-deal-name">${esc(item.name)}</b><small class="ui-note">${esc(dealNote(item))}</small><span class="fit-deal-price">${cost}</span></span></button>`;
   }
   const picks = featured ? known.filter((id) => id !== deal) : known;
   const bundles = ALL_BUNDLES.filter(

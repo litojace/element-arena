@@ -505,22 +505,21 @@
   gap: 6px;
   align-content: center;
   min-width: 0;
+  container-type: inline-size;
 }
-.fit-deal-text .ui-note {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+/* The deal's name and words are never cut: they wrap, the name in letters
+   as big as its column has room for, and the card grows with them. The
+   rows leave room for a mark under one letter and two over the next
+   (NGHỆ NHÂN ĐÀN BẦU keeps its name in every language). */
 .fit-deal-name {
+  --deal-name: var(--fs-h1);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: var(--fs-h1);
-  line-height: 1;
+  font-size: min(var(--deal-name), 14cqi);
+  line-height: 1.5;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 .fit-deal-price {
   font-size: calc(26px * var(--text-scale, 1));
@@ -791,7 +790,6 @@
 /* One-line names clip their overflow; give Vietnamese marks above and
    below (Liền Chị Quan Họ) room inside the clip without moving the line. */
 .ui-tile-name,
-.fit-deal-name,
 .fit-slot b,
 .fit-foot-text .ui-h {
   padding-block: 0.14em 0.12em;
@@ -835,8 +833,9 @@
 
 /* ------------------------------------------------- phones, sideways */
 @media (max-width: 1300px) {
+  /* On a tablet the picture gives way before the words do. */
   .fit-deal {
-    grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-columns: min(190px, 32%) minmax(0, 1fr);
   }
   .fit-deal-art {
     height: 128px;
@@ -995,7 +994,7 @@
     display: none;
   }
   .fit-deal-name {
-    font-size: calc(22px * var(--text-scale, 1));
+    --deal-name: calc(22px * var(--text-scale, 1));
   }
   .fit-deal-price {
     font-size: calc(18px * var(--text-scale, 1));
