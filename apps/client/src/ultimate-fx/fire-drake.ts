@@ -21,6 +21,8 @@ const TAU = Math.PI * 2;
 /** Its length, as a share of the whole climb. */
 const LONG = 0.62;
 const JOINTS = 46;
+/** Two joints that turn more than this fold (the cosine between their ways). */
+const FOLD = 0.9;
 
 interface Joint {
   x: number;
@@ -56,9 +58,11 @@ function joints(path: DrakePath, head: number): Joint[] {
       ...p,
       nx: (p.x - q.x) / l,
       ny: (p.y - q.y) / l,
-      // A neck, a body, a tail drawn out thin.
+      // A neck, a body, a tail drawn out to a point.
       half:
-        13 * (0.72 + 0.28 * smoothstep(0, 0.16, back)) * (1 - back) ** 0.72 + 1,
+        13 * (0.72 + 0.28 * smoothstep(0, 0.16, back)) * (1 - back) ** 0.72 +
+        1 -
+        back,
     });
   }
   return all;
@@ -77,24 +81,49 @@ export function fireDrake(
   if (alpha <= 0 || head <= 0) return;
   const all = joints(path, head),
     mine = (j: Joint) => (half === "before" ? j.front > -0.12 : j.front <= 0),
+    // A length that crosses from one half to the other is drawn in both, or
+    // its body would be cut through there.
+    lies = (a: Joint, b: Joint) =>
+      half === "before"
+        ? Math.max(a.front, b.front) > 0
+        : Math.min(a.front, b.front) <= 0,
     side = (j: Joint, out: number) => ({
       x: j.x - j.ny * out * size,
       y: j.y + j.nx * out * size,
     });
+  // Where it folds back sharply its lengths end square: the turn is rounded.
+  const folds = (a: Joint, b: Joint) => a.nx * b.nx + a.ny * b.ny < FOLD;
+  const turned = (color: number, grow = 0) => {
+    g.fillStyle(color, alpha);
+    for (let i = 0; i + 1 < all.length; i++) {
+      const [a, b] = [all[i], all[i + 1]];
+      if (!lies(a, b) || !folds(a, b)) continue;
+      for (const j of [a, b])
+        g.fillEllipse(
+          j.x,
+          j.y,
+          2 * (j.half + grow) * size,
+          2 * (j.half + grow) * size,
+          16,
+        );
+    }
+  };
   // It winds one way only, so one side is its back all along: the upper one
   // in front of the column. Behind it only its dark flank shows.
   const strip = (color: number, from: number, to: number, grow = 0) => {
     g.fillStyle(color, alpha);
+    // The outline thins with the tail, or it would end blunt.
+    const edge = (j: Joint) => grow * Math.min(1, j.half / 3);
     for (let i = 0; i + 1 < all.length; i++) {
       const a = all[i],
         b = all[i + 1];
-      if (!mine(a) || !mine(b)) continue;
+      if (!lies(a, b)) continue;
       g.fillPoints(
         [
-          side(a, a.half * from + grow),
-          side(b, b.half * from + grow),
-          side(b, b.half * to - grow),
-          side(a, a.half * to - grow),
+          side(a, a.half * from + edge(a)),
+          side(b, b.half * from + edge(b)),
+          side(b, b.half * to - edge(b)),
+          side(a, a.half * to - edge(a)),
         ],
         true,
       );
@@ -128,8 +157,11 @@ export function fireDrake(
       tip.y,
     );
   }
+  const flank = half === "before" ? FIRE.deep : 0xa82a14;
   strip(FIRE.ink, 1, -1, 3);
-  strip(half === "before" ? FIRE.deep : 0xa82a14, 1, -1);
+  turned(FIRE.ink, 3);
+  strip(flank, 1, -1);
+  turned(flank);
   if (half === "before") {
     strip(FIRE.body, 0.82, 0.1);
     strip(FIRE.pale, -0.42, -0.94);
