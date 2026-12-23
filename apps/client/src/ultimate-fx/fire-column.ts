@@ -1,4 +1,4 @@
-import { BandShape } from "../band-shape";
+import { BandShape } from "../graphics-list/band-shape";
 import { hash, type G } from "../fx-kits";
 import { FIRE, flameTongue } from "./flames";
 

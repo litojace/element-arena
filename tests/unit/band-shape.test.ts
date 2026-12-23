@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { BandShape } from "../../apps/client/src/band-shape";
+import { BandShape } from "../../apps/client/src/graphics-list/band-shape";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
 import { setStillCutter } from "../../apps/client/src/graphics-list/stills";
 import { TransformMatrix, phaserLib, pipeline } from "./phaser-pipeline";

@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
-import { BandShape } from "../band-shape";
+import { BandShape } from "../graphics-list/band-shape";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,

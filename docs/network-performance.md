@@ -2210,6 +2210,37 @@ let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
 (a rig's tiers: a halo's picture over the halo's layer and under the
 pet's, a side's pictures in the order they were placed).
 
+### 31. What a drawn shape costs the processor (22 Dec 2026)
+
+Skill effects are Phaser Graphics: lists of commands that `graphics-render.ts`
+turns into triangles every frame. With a big ultimate on the court that is most of
+a busy frame: working out points, asking whether a path is convex, cutting it
+into triangles, and writing each triangle through a chain of calls. Three
+things make it cheap without any change to an effect's code:
+
+- **Vertices go straight into the buffer** (`graphics-list/vertices.ts`): the
+  same ones Phaser writes, to the byte (`tests/unit/graphics-vertices.test.ts`
+  holds the two together).
+- **A filled ellipse or circle is one command**, not a path of points.
+- **Convex or not** is answered without angles, and a dot up to 3 pixels of
+  radius is an octagon.
+
+An effect's code chooses the other two:
+
+- **What stands still: `StillDrawings`** (`graphics-list/still-drawings.ts`). A thing that
+  looks the same frame after frame (a hedge, a drift, a scorch mark) is cut
+  once and then only put in place: `stills.put(g, name, x, y, alpha, draw)`.
+  The name must say everything its look depends on but its place and alpha.
+  Things that change size are drawn once too, with `wider` and `higher`, if
+  they have no lines (a line would grow with them).
+- **What is long between two edges: `BandShape`** (`graphics-list/band-shape.ts`). A
+  ribbon, a tongue of fire, a vine, a band of light: `begin()`, `add()` a
+  station at a time, `fill(g)`. As a path it isn't convex, and has to be cut
+  into triangles anew each frame.
+
+Both draw the plain way where Phaser's own renderer reads the list (its
+Canvas renderer, or another version of Phaser).
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The

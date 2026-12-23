@@ -2,7 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
-import { StillDrawings } from "../still-drawings";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,

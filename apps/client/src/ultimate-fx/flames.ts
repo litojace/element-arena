@@ -1,4 +1,4 @@
-import { BandShape } from "../band-shape";
+import { BandShape } from "../graphics-list/band-shape";
 import type { G } from "../fx-kits";
 
 /**
