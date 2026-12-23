@@ -13,8 +13,9 @@ import {
 } from "../fx-kits";
 import { WATER, crown } from "../fx-bits/water";
 import { StillDrawings } from "../graphics-list/still-drawings";
-import { breakingWave, onLane, type Lane } from "./breaking-wave";
+import { breakingWave } from "./breaking-wave";
 import { drawnMemory } from "./drawn-memory";
+import { onLane, type Lane } from "./lane";
 import { SQ } from "./solids";
 
 /**

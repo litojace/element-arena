@@ -2,7 +2,7 @@ import { mixColour } from "../animation/colour-cycle";
 import type { Fx } from "../fx-engine";
 import { hash, type G } from "../fx-kits";
 import { WATER } from "../fx-bits/water";
-import type { Pt } from "./solids";
+import { onLane, type Lane } from "./lane";
 
 /**
  * A breaking wave for Tidefin's ultimate: a wall of water with a dark back, a
@@ -10,20 +10,6 @@ import type { Pt } from "./solids";
  * front. It is a real solid, cut in slices along the wall, so it looks right
  * whichever way it rolls. Tools only.
  */
-/** A lane it rolls along. */
-export interface Lane {
-  x: number;
-  y: number;
-  angle: number;
-  /** Half its width. */
-  half: number;
-}
-/** A spot `along` the lane and `across` it, on the floor. */
-export const onLane = (l: Lane, along: number, across: number): Pt => ({
-  x: l.x + Math.cos(l.angle) * along - Math.sin(l.angle) * across,
-  y: l.y + Math.sin(l.angle) * along + Math.cos(l.angle) * across,
-});
-
 export interface WavePose {
   /** Where its foot is along the lane. */
   front: number;
