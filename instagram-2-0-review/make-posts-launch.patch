@@ -1,5 +1,5 @@
 diff --git a/scripts/instagram/make-posts.mjs b/scripts/instagram/make-posts.mjs
-index 7b1ae212..dd73f94c 100644
+index 7b1ae212..c1c1085b 100644
 --- a/scripts/instagram/make-posts.mjs
 +++ b/scripts/instagram/make-posts.mjs
 @@ -36,12 +36,16 @@ import {
@@ -117,7 +117,7 @@ index 7b1ae212..dd73f94c 100644
  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
  .tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
  .tile img { width: 100%; height: 100%; object-fit: contain; }
-@@ -448,6 +489,45 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
+@@ -448,6 +489,47 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
    );
  }
  
@@ -131,9 +131,11 @@ index 7b1ae212..dd73f94c 100644
 +  const cell = small ? 180 : (912 - 3 * across) / 4;
 +  const cells = RAID_BOSS_ORDER.map((id) => {
 +    const b = RAID_BOSSES[id];
-+    // A deeper shade of its own colour where the boss is that colour too
-+    // (the yellow Storm Twin on a yellow tile).
-+    const tile = id === "storm-twins" ? `color-mix(in oklab, ${b.color}, #000 30%)` : b.color;
++    // The Storm Twins are yellow and blue: on their own yellow the yellow
++    // twin vanished, so their tile takes their arena's stormy slate (the
++    // Conductor Ring's floor, raid-floors.ts), where both twins stand out.
++    const STORM_SLATE = "#3c5169";
++    const tile = id === "storm-twins" ? STORM_SLATE : b.color;
 +    return `<figure style="--tile:${tile};--word:${b.color}"><span class="tile"><img src="${url(`instagram-clips/bosses/${id}.png`)}"></span><figcaption>${b.name}<small>${b.element}</small></figcaption></figure>`;
 +  }).join("");
 +  return (
@@ -163,7 +165,7 @@ index 7b1ae212..dd73f94c 100644
  /** A champion as the Lobby shows one: its name huge behind it, its kit below. */
  function championPost(post, size) {
    const c = champ(post.champion);
-@@ -496,7 +576,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
+@@ -496,7 +578,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
    const hero =
      size === "story"
        ? `.hero { inset: auto; right: 10px; top: 330px; width: 600px; height: 600px; }`
@@ -172,7 +174,7 @@ index 7b1ae212..dd73f94c 100644
    return (
      back +
      flow(size, head, ``, `<ul>${moves}</ul>`, css + hero) +
-@@ -1185,6 +1265,7 @@ const LAYOUTS = {
+@@ -1185,6 +1267,7 @@ const LAYOUTS = {
    art: artPost,
    shot: shotPost,
    roster: rosterPost,

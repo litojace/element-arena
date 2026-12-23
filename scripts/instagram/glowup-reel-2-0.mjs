@@ -40,6 +40,9 @@ const BEAT = 3;
 const GRID = 4;
 const END = 2.5;
 const FADE = 0.6;
+/** How long the new look takes to come in over today's (GLOWUP_SWAP, s):
+ * shorter keeps the two faces from showing through each other. */
+const SWAP = Number(process.env.GLOWUP_SWAP ?? 0.35);
 const LENGTH = FEATURED.length * BEAT + GRID + END;
 
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -62,7 +65,13 @@ for d in sorted(os.listdir(root)):
     ys, xs = np.nonzero(a > 128)
     # The ground is the bottom of the shadow (faint), under a floating one.
     ground = int(np.nonzero(a > 24)[0].max())
-    out[d] = {"feet": ground, "mid": int((xs.min() + xs.max()) / 2)}
+    # The highest any frame reaches (ears, feathers, a jump): so a big
+    # figure can be kept clear of the name plate.
+    top = min(
+        int(np.nonzero(np.asarray(Image.open(os.path.join(root, d, f)))[..., 3] > 24)[0].min())
+        for f in sorted(os.listdir(os.path.join(root, d))) if f[:3].isdigit()
+    )
+    out[d] = {"feet": ground, "mid": int((xs.min() + xs.max()) / 2), "top": top}
 print(json.dumps(out))`, path.join(ROOT, "instagram-clips/glowup-live")], { encoding: "utf8" }),
 );
 const clipFrames = (id, look) =>
@@ -97,6 +106,19 @@ const figure = (clip, src, x, k, extra = "") =>
   `<img class="fig" style="${place(clip, x, k)}${extra}" src="${src}">`;
 /** Big: about 60% of the width (a figure is about 700 of the clip's 1400). */
 const BIG = 0.9;
+/** The lowest a big figure's top may come: under the name plate and its
+ * element, with air (owner's clearance rule; Mystowl's feather). */
+const CLEAR = 500;
+/** A champion's big size: BIG, or less if its tallest frame (either look)
+ * would reach CLEAR. Both looks share it, so they stay one size. */
+const bigFor = (id) =>
+  Math.min(
+    BIG,
+    ...["today", "new"].map((look) => {
+      const { feet, top } = ANCHORS[`${id}-${look}`];
+      return (FEET - CLEAR) / (feet - top);
+    }),
+  );
 const SMALL = 0.36;
 
 const CSS = `
@@ -116,9 +138,9 @@ h1 { position: absolute; left: 84px; right: 140px; margin: 0; font: 400 108px/1.
 .plate span { display: block; transform: skewX(10deg); font: 400 120px/1.1 Anton; text-transform: uppercase; color: var(--el); }
 .say { position: absolute; left: 84px; right: 140px; margin: 0; font: 400 96px/1.12 Anton; text-transform: uppercase; color: var(--ink); }
 .label { position: absolute; top: ${FEET + 24}px; text-align: center; font: 400 46px/1.1 Anton; text-transform: uppercase; color: var(--ink); transform: translateX(-50%); white-space: nowrap; }
-.grid { position: absolute; left: 84px; right: 140px; top: 400px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 16px; }
-.grid img { width: 100%; height: 172px; object-fit: contain; object-position: center bottom; }
-.play { position: absolute; left: 84px; top: 1060px; background: #ffd65b; padding: 18px 56px; transform: skewX(-10deg); box-shadow: 10px 10px 0 var(--hot); }
+.grid { position: absolute; left: 60px; right: 120px; top: 380px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 0; }
+.grid img { width: 100%; height: 188px; object-fit: contain; object-position: center bottom; }
+.play { position: absolute; left: 84px; top: 740px; background: #ffd65b; padding: 18px 56px; transform: skewX(-10deg); box-shadow: 10px 10px 0 var(--hot); }
 .play span { display: block; transform: skewX(10deg); font: 400 64px/1.1 Anton; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 p { position: absolute; left: 84px; right: 140px; margin: 0; font: 600 44px/1.3 Archivo; color: #d8d8de; }
 `;
@@ -130,21 +152,22 @@ function beat(id, t, first) {
   const c = champ(id);
   const n = Math.round(t * FPS);
   const swap = first ? 1.0 : 0.8; // when the new look starts coming in
-  const into = rise(t, swap); // 0 → 1 over FADE
-  const corner = rise(t, swap + FADE, 0.4); // then the old one, small
+  const into = rise(t, swap, SWAP); // 0 → 1 over SWAP
+  const corner = rise(t, swap + SWAP, 0.4); // then the old one, small
   // The new look's recording: idle until the swap ends, then its Victory.
   const v = victoryAt(id, "new");
-  const nNew = t < swap + FADE ? idleFrame(id, "new", n) : v + Math.round((t - swap - FADE) * FPS);
+  const nNew = t < swap + SWAP ? idleFrame(id, "new", n) : v + Math.round((t - swap - SWAP) * FPS);
   const nOld = idleFrame(id, "today", n);
+  const big = first ? BIG : bigFor(id);
   const X = 625; // the big figure's middle, clear of the corner
   const CX = 195; // the corner's
-  const oldBig = figure(`${id}-today`, frameUrl(id, "today", nOld), X, BIG, `opacity:${1 - into}`);
+  const oldBig = figure(`${id}-today`, frameUrl(id, "today", nOld), X, big, `opacity:${1 - into}`);
   const oldSmall = figure(`${id}-today`, frameUrl(id, "today", nOld), CX, SMALL, `opacity:${0.7 * corner};filter:saturate(.6)`);
-  const fresh = figure(`${id}-new`, frameUrl(id, "new", nNew), X, BIG, `opacity:${into}`);
+  const fresh = figure(`${id}-new`, frameUrl(id, "new", nNew), X, big, `opacity:${into}`);
   // The sweep: a soft light band across the new figure only (masked to it).
   const src = frameUrl(id, "new", nNew);
   const sweep = into > 0 && into < 1
-    ? `<div class="sweep" style="${place(`${id}-new`, X, BIG)}-webkit-mask-image:url('${src}');mask-image:url('${src}');background-position:${100 - 100 * into}% 0;opacity:${Math.sin(Math.PI * into) * 0.8}"></div>`
+    ? `<div class="sweep" style="${place(`${id}-new`, X, big)}-webkit-mask-image:url('${src}');mask-image:url('${src}');background-position:${100 - 100 * into}% 0;opacity:${Math.sin(Math.PI * into) * 0.8}"></div>`
     : "";
   const words = first
     ? `<h1 style="top:250px">Same squad.</h1><h1 style="top:371px;color:var(--ink);opacity:${rise(t, swap + 0.2)}">New glow-up.</h1>`
@@ -171,15 +194,16 @@ function frame(t) {
     const cells = ids
       .map((id, k) => `<img style="opacity:${rise(t, g0 + 0.3 + Math.floor(k / 3) * 0.35, 0.5)}" src="${url(`instagram-clips/glowup/${id}-new.png`)}">`)
       .join("");
-    parts.push(`<div class="layer" style="opacity:${rise(t, g0)}"><div class="layer ink"></div><h1 style="top:250px;font-size:96px">All ${ids.length} got a glow-up.</h1><div class="grid">${cells}</div><p style="top:1460px;opacity:${rise(t, g0 + 2.4)}">Even Mossloth woke up for this.</p></div>`);
+    parts.push(`<div class="layer" style="opacity:${rise(t, g0)}"><div class="layer ink"></div><h1 style="top:250px;font-size:84px;opacity:${1 - rise(t, g0 + 2.3, 0.4)}">All ${ids.length} got a glow-up.</h1><h1 style="top:250px;font-size:84px;opacity:${rise(t, g0 + 2.5, 0.4)}">Even Mossloth woke up.</h1><div class="grid">${cells}</div></div>`);
   }
   // Where to play.
   const e0 = g0 + GRID;
   if (t >= e0)
     parts.push(`<div class="layer" style="opacity:${rise(t, e0)}"><div class="layer ink"></div>${LOGO}
-<h1 style="top:640px">Pick your main.</h1>
-<p style="top:800px">Free on the App Store and in your browser.</p>
-<div class="play"><span>Play free · link in bio</span></div></div>`);
+<h1 style="top:470px">Pick your main.</h1>
+<p style="top:620px">Free on the App Store and in your browser.</p>
+<div class="play"><span>Play free · link in bio</span></div>
+${FEATURED.map((id, i) => figure(`${id}-new`, frameUrl(id, "new", idleFrame(id, "new", Math.round(t * FPS) + i * 9)), 165 + i * 182, 0.25)).join("")}</div>`);
   return `<!doctype html><meta charset="utf-8"><style>${CSS}</style>${parts.join("")}`;
 }
 
@@ -198,13 +222,14 @@ async function shoot(t, file) {
 // Every word in the Reel's own fonts (one frame of each card).
 const STILLS = {
   "1-open-old": 0.5,
-  "2-open-sweep": 1.3,
+  "2-open-swap": 1.0 + SWAP / 2,
   "3-open-victory": 2.4,
   "4-mystowl-old": BEAT + 0.6,
   "5-mystowl-new": BEAT + 2.6,
-  "6-duskveil-new": 4 * BEAT + 2.5,
-  "7-all-18": FEATURED.length * BEAT + 3.2,
-  "8-end": LENGTH - 0.3,
+  "6-duskveil-new": 4 * BEAT + 2.0,
+  "7-all-18": FEATURED.length * BEAT + 2.0,
+  "8-mossloth": FEATURED.length * BEAT + 3.6,
+  "9-end": LENGTH - 0.3,
 };
 for (const [name, t] of Object.entries(STILLS)) {
   writeFileSync(sheet, frame(t));
