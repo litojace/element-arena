@@ -11,6 +11,10 @@ import {
   TIDEWYRM,
   type RaidWarning,
 } from "../../../packages/shared/src/raid";
+import {
+  islandReach,
+  standsInRing,
+} from "../../../packages/shared/src/raid-safe-place";
 import type { RaidBossCue } from "./raid-boss-motion";
 import {
   beginMapFrame,
@@ -270,7 +274,10 @@ export function drawLagoon(
     // Under High Tide, show how full each island is (two fit).
     if (flooded && r.partySize > 1 && !isl.sunk) {
       const on = state.players.filter(
-        (pl) => !pl.raidBoss && pl.hp > 0 && Math.hypot(pl.x - x, pl.y - y) < R,
+        (pl) =>
+          !pl.raidBoss &&
+          pl.hp > 0 &&
+          standsInRing(pl, isl, isl.radius + islandReach(r, t)),
       ).length;
       for (let s = 0; s < TIDEWYRM.islandCapacity; s++)
         L.put(s < on ? "pipOn" : "pipOff", x - 9 + s * 18, y - R - 16);
@@ -336,7 +343,7 @@ function drawHighTideWarning(
           add: true,
           a: 0.45 + 0.4 * pulse,
         });
-      // The exact ring at R + 10.
+      // The exact ring: an island holds a raider out to its outer edge.
       L.put(lagoonName.gold(R), island.x, island.y, { a: 0.6 + 0.4 * pulse });
       L.put(
         "chevron",

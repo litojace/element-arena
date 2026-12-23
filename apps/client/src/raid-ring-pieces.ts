@@ -10,6 +10,7 @@
  * gradients and seeded strokes, painted once into an atlas
  * (raid-piece-stage.ts). Pure layout helpers follow the table.
  */
+import { SAFE_RING } from "../../../packages/shared/src/raid-safe-place";
 import type { Ctx, PieceDef } from "./raid-piece-stage";
 
 type Rng = () => number;
@@ -433,28 +434,30 @@ export const PAD = { w: 150, h: 150, r: 58 };
 function drawPadPlate(c: Ctx) {
   const r = rng(58),
     cx = 75,
-    cy = 75;
+    cy = 75,
+    // as far as the pad takes a charge away
+    lip = PAD.r + SAFE_RING.polarityPad;
   // the plate sits in a cut in the floor: soft shadow around and below
   soft(c, cx + 2, cy + 4, 70, 70, [
     [0.78, "rgba(4,8,18,0.55)"],
     [0.9, "rgba(4,8,18,0.22)"],
     [1, "rgba(4,8,18,0)"],
   ]);
-  // copper bezel 53 → 63
+  // copper bezel, 53 out to its lip
   let g = c.createLinearGradient(cx - 60, cy - 60, cx + 60, cy + 60);
   g.addColorStop(0, "#ffcf98");
   g.addColorStop(0.3, "#c77a45");
   g.addColorStop(0.65, "#7a3d22");
   g.addColorStop(1, "#4f7fa6");
   c.fillStyle = g;
-  circ(c, cx, cy, 63);
+  circ(c, cx, cy, lip);
   c.fill();
   c.save();
   c.beginPath();
-  c.arc(cx, cy, 63, 0, TAU);
+  c.arc(cx, cy, lip, 0, TAU);
   c.arc(cx, cy, 53, 0, TAU, true);
   c.clip();
-  hammered(c, r, cx - 63, cy - 63, 126, 126, 380);
+  hammered(c, r, cx - lip, cy - lip, lip * 2, lip * 2, 380);
   for (let i = 0; i < 22; i++) {
     const a = r() * TAU,
       rr = 54 + r() * 8;

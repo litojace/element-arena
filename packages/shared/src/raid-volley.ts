@@ -1,6 +1,7 @@
 import { RULES, blocked, normalize, type Fighter } from "./index.js";
 import { EMBERWING as E } from "./raid-emberwing.js";
 import { ASCENDANT_LUMIWICK } from "./raid-ascendant.js";
+import { SAFE_RING, standsInRing } from "./raid-safe-place.js";
 import type { RaidWarning } from "./raid.js";
 
 type Point = { x: number; y: number };
@@ -103,17 +104,22 @@ export function lumiSegment(p: Point, a: Point, b: Point) {
 
 /**
  * Is a raider standing at (x, y) sheltered from a Snuffing Gale (inside a
- * brazier's ring)? `pad` past the raider's own radius shrinks the ring
- * (the safe-spot rule's margin); at RULES.radius it is the landing's test.
+ * brazier's ring, by its middle or its feet: raid-safe-place.ts)? The ring
+ * round the flame it blows at (`aimed`) is drawn wider, and holds as far.
+ * `pad` past the raider's own radius shrinks the rings (the safe-spot rule's
+ * margin); at RULES.radius it is the landing's test.
  */
 export function lumiSheltered(
   braziers: readonly Point[],
   x: number,
   y: number,
   pad: number = RULES.radius,
+  aimed?: number,
 ) {
   const ring = E.brazierRadius - Math.max(0, pad - RULES.radius);
-  return braziers.some((b) => Math.hypot(x - b.x, y - b.y) <= ring);
+  return braziers.some((b, i) =>
+    standsInRing({ x, y }, b, ring + (i === aimed ? SAFE_RING.heldFlame : 0)),
+  );
 }
 
 /**
@@ -134,7 +140,7 @@ export function lumiShapeHits(
   if (w.kind === "snuff-gale")
     return (
       lumiSegment({ x, y }, w, { x: w.tx, y: w.ty }) < w.radius + pad &&
-      !lumiSheltered(braziers, x, y, pad)
+      !lumiSheltered(braziers, x, y, pad, w.brazier)
     );
   if (w.kind === "bound-wicks")
     return (w.braziers ?? []).some((i) => {

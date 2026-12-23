@@ -8,13 +8,21 @@
  * Pure Canvas 2D: each drawer takes (ctx, k), with ctx already scaled to
  * world units around the piece's anchor (k = texels per unit). Gameplay
  * edges keep their exact radii: the island's walkable edge at R (78, or 92
- * with Spring Tide), the High Tide ring at R + 10 and the over-capacity ring
- * at R + 3.
+ * with Spring Tide), the High Tide ring's outer edge SAFE_RING.highTide past
+ * it (as far as the island then holds a raider) and the over-capacity ring at
+ * R + 3.
  */
 import { TIDEWYRM } from "../../../packages/shared/src/raid";
+import {
+  ringLine,
+  SAFE_RING,
+} from "../../../packages/shared/src/raid-safe-place";
 import type { Ctx, MapPiece } from "./raid-map-atlas";
 
 const TAU = Math.PI * 2;
+/** High Tide's gold ring, past the island's edge: how wide, and where it runs. */
+const GOLD_WIDE = 4,
+  GOLD_LINE = ringLine(SAFE_RING.highTide, GOLD_WIDE);
 type Pt = [number, number];
 type Stops = [number, string][];
 
@@ -1057,13 +1065,13 @@ export function lagoonPieces(R: number): MapPiece[] {
       );
     }
   add(N.gold(R), 2 * R + 30, 2 * R + 30, (c) =>
-    drawRing(c, R + 10, 4, "#ffd65b", "rgba(70,40,0,0.45)"),
+    drawRing(c, R + GOLD_LINE, GOLD_WIDE, "#ffd65b", "rgba(70,40,0,0.45)"),
   );
   add(
     N.goldGlow(R),
     2 * R + 56,
     2 * R + 56,
-    (c) => drawRingGlow(c, R + 10, "255,214,91"),
+    (c) => drawRingGlow(c, R + GOLD_LINE, "255,214,91"),
     {
       res: 0.5,
     },

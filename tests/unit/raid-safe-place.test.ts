@@ -10,6 +10,7 @@ import {
   blankInput,
   type CharacterId,
   type Fighter,
+  type Snapshot,
 } from "@arena/shared";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import {
@@ -17,9 +18,17 @@ import {
   EMBERWING,
   STORM_TWINS,
   type RaidBossId,
+  type RaidWarning,
 } from "../../packages/shared/src/raid";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import {
+  ISLAND_RADII,
+  lagoonName,
+  lagoonPieces,
+} from "../../apps/client/src/raid-lagoon-pieces";
+import { ascendantLumiwickCue } from "../../apps/client/src/ascendant-lumiwick-art";
+import {
+  SAFE_RING,
   standsIn,
   standsInRing,
 } from "../../packages/shared/src/raid-safe-place";
@@ -91,19 +100,6 @@ describe("a place that keeps a raider safe", () => {
         if (inside(x, y)) expect(standsIn({ x, y }, inside)).toBe(true);
   });
 
-  it("Tidelotl: an island in High Tide", () =>
-    expectSafeByFeet(() => {
-      const a = raid("tidewyrm", { phase: 2 });
-      const [island] = a.raid.islands;
-      return {
-        p: a.heroes()[0],
-        ring: island,
-        strike: () => {
-          a.raid.floodUntil = a.time + 1;
-          a.stepFlood(DT, a.boss());
-        },
-      };
-    }));
   // The app counts a full island's raiders by their middles, so one who stands
   // there by its feet alone may take a free slot, never somebody else's.
   for (const [name, order] of [
@@ -233,20 +229,212 @@ describe("a place that keeps a raider safe", () => {
       expect(lit[0]).toBeGreaterThan(0);
       expect(lit[1]).toBe(0);
     });
+});
 
-  it("Storm Twins: the pad that takes a charge away", () => {
-    const cancelled = [4, -4].map((inside) => {
+/**
+ * Four rings are drawn a little outside of the place's own circle. What is
+ * drawn as safe is safe: from the top and the side to the line's outer edge at
+ * the feet, and from below by the middle, as far as the line again.
+ */
+describe("a ring drawn round a safe place holds as far as its line", () => {
+  const { fighterFeet } = WORLD_ART;
+  /** A raider `inside` px within the edge at `side` of a ring. */
+  const SIDES: Record<
+    string,
+    (ring: Ring, inside: number) => { x: number; y: number }
+  > = {
+    top: ({ x, y, radius }, inside) => ({
+      x,
+      y: y - radius + inside - fighterFeet,
+    }),
+    side: ({ x, y, radius }, inside) => ({
+      x: x + radius - inside,
+      y: y - fighterFeet,
+    }),
+    bottom: ({ x, y, radius }, inside) => ({ x, y: y + radius - inside }),
+  };
+  /** Holds just inside of the ring, and not just outside. */
+  const expectEdge = (
+    side: string,
+    holds: (at: (ring: Ring) => { x: number; y: number }) => boolean,
+  ) =>
+    expect(
+      [1, -1].map((inside) => holds((ring) => SIDES[side](ring, inside))),
+    ).toEqual([true, false]);
+  const sides = Object.keys(SIDES);
+
+  it.each(sides)("Tidelotl's gold ring in High Tide, %s", (side) =>
+    expectEdge(side, (at) => {
+      const a = raid("tidewyrm", { phase: 2 });
+      const [island] = a.raid.islands,
+        [p] = a.heroes();
+      const ring = { ...island, radius: island.radius + SAFE_RING.highTide };
+      Object.assign(p, at(ring));
+      // Out of High Tide no ring is drawn, and the island is its own size.
+      expect(a.onIsland(p)).toBe(false);
+      a.raid.floodUntil = a.time + 1;
+      a.stepFlood(DT, a.boss());
+      return hurt(p) === 0;
+    }),
+  );
+  it("a full island still pushes the third raider clear of its ring", () => {
+    for (const from of [0, 1, 2, 3, 4, 5, 6, 7]) {
+      const a = raid("tidewyrm", { phase: 2, size: 3 });
+      const [island] = a.raid.islands,
+        way = (from * Math.PI) / 4;
+      for (const [i, p] of a.heroes().entries()) {
+        const far = i === 2 ? 30 : 4 * i;
+        Object.assign(p, {
+          x: island.x + Math.cos(way) * far,
+          y: island.y + Math.sin(way) * far,
+        });
+        a.time += 1;
+        a.trackIslands();
+      }
+      a.raid.floodUntil = a.time + 1;
+      a.stepFlood(DT, a.boss());
+      expect(a.heroes().map((p: Fighter) => a.onIsland(p))).toEqual([
+        true,
+        true,
+        false,
+      ]);
+    }
+  });
+
+  const gale = (a: any, brazier?: number) => {
+    const [b] = a.raid.braziers;
+    return {
+      id: 1,
+      kind: "snuff-gale",
+      brazier,
+      ...{ x: b.x - 300, y: b.y, tx: b.x + 300, ty: b.y },
+      ...{ radius: 200, at: a.time },
+    };
+  };
+  it.each(sides)(
+    "Snuffing Gale's ring round the flame it blows at, %s",
+    (side) =>
+      expectEdge(side, (at) => {
+        const a = raid("emberwing", { ascendant: true, phase: 2 });
+        const [b] = a.raid.braziers,
+          [p] = a.heroes(),
+          w = gale(a, 0);
+        b.litUntil = a.time + 20;
+        a.raid.warnings = [w];
+        Object.assign(
+          p,
+          at({ ...b, radius: EMBERWING.brazierRadius + SAFE_RING.heldFlame }),
+        );
+        a.resolveWarning(w, a.boss());
+        const held = b.litUntil > a.time;
+        // Whoever holds the flame is sheltered there too.
+        expect(hurt(p) === 0).toBe(held);
+        return held;
+      }),
+  );
+  it.each(sides)(
+    "a ring it does not blow at shelters to its own edge, %s",
+    (side) =>
+      expectEdge(side, (at) => {
+        const a = raid("emberwing", { ascendant: true, phase: 2 });
+        const [b] = a.raid.braziers,
+          [p] = a.heroes(),
+          w = gale(a);
+        a.raid.warnings = [w];
+        Object.assign(p, at({ ...b, radius: EMBERWING.brazierRadius }));
+        a.resolveWarning(w, a.boss());
+        return hurt(p) === 0;
+      }),
+  );
+  it.each(sides)("Bound Wicks' gold ring, %s", (side) =>
+    expectEdge(side, (at) => {
+      const a = raid("emberwing", { ascendant: true, phase: 2, size: 2 });
+      const [b, c] = a.raid.braziers,
+        [p, q] = a.heroes();
+      const w = {
+        ...{ id: 1, kind: "bound-wicks", x: 800, y: 400, tx: 800, ty: 400 },
+        ...{ radius: 100, at: a.time + 9, startedAt: a.time },
+        braziers: [0, 1],
+      };
+      Object.assign(q, { x: c.x, y: c.y });
+      const spot = at({
+        ...b,
+        radius: EMBERWING.brazierRadius + SAFE_RING.boundWick,
+      });
+      for (let i = 0; i < 6; i++) {
+        a.raid.warnings = [w];
+        Object.assign(p, spot, { vx: 0, vy: 0 });
+        a.tick(DT);
+        a.nextAttack = Infinity;
+      }
+      return a.raid.braziers[0].progress > 0;
+    }),
+  );
+  it.each(sides)("the Storm Twins' pad, to the lip of its bezel, %s", (side) =>
+    expectEdge(side, (at) => {
       const a = raid("storm-twins");
       const [p] = a.heroes();
       a.startAttack("polarity", p);
-      feetInsideTop(
+      Object.assign(
         p,
-        { ...a.raid.polarityPad, radius: STORM_TWINS.polarity.padRadius },
-        inside,
+        at({
+          ...a.raid.polarityPad,
+          radius: STORM_TWINS.polarity.padRadius + SAFE_RING.polarityPad,
+        }),
       );
       a.polarity();
       return !!a.raid.polarities[0].cancelled;
-    });
-    expect(cancelled).toEqual([true, false]);
+    }),
+  );
+
+  it("the app's Lumiwick callout says so where the server does", () => {
+    const at = { x: 800, y: 450 },
+      brazier = { ...at, litUntil: 0, progress: 0 };
+    const cue = (w: object, dx: number) => {
+      const state = {
+        time: 1,
+        players: [{ id: "p1", hp: 100, x: at.x + dx, y: at.y - 21 }],
+        raid: {
+          ...{ boss: "emberwing", variant: "ascendant" },
+          ...{ braziers: [brazier], warnings: [w] },
+        },
+      } as unknown as Snapshot;
+      return ascendantLumiwickCue(state, "p1", w as RaidWarning);
+    };
+    const edge = EMBERWING.brazierRadius,
+      gale = { kind: "snuff-gale", brazier: 0, at: 3 },
+      wick = { kind: "bound-wicks", braziers: [0], at: 2 };
+    for (const [w, reach] of [
+      [gale, SAFE_RING.heldFlame],
+      [wick, SAFE_RING.boundWick],
+    ] as const) {
+      const inside = cue(w, edge + reach - 1);
+      expect(inside).toBe(cue(w, 0));
+      expect(inside).not.toBe(cue(w, edge + reach + 1));
+    }
+  });
+  it("the gold ring in High Tide ends where the island stops holding", () => {
+    const widest = (R: number) => {
+      const piece = lagoonPieces(R).find((p) => p.name === lagoonName.gold(R))!;
+      let edge = 0,
+        r = 0;
+      const pen = {
+        lineWidth: 0,
+        strokeStyle: "",
+        beginPath() {},
+        arc(_x: number, _y: number, radius: number) {
+          r = radius;
+        },
+        stroke() {
+          // The dark under-line is the gold line's outline, not the ring.
+          if (this.strokeStyle.startsWith("#"))
+            edge = Math.max(edge, r + this.lineWidth / 2);
+        },
+      };
+      piece.draw(pen as unknown as CanvasRenderingContext2D, 1);
+      return edge;
+    };
+    for (const R of ISLAND_RADII)
+      expect(widest(R)).toBe(R + SAFE_RING.highTide);
   });
 });
