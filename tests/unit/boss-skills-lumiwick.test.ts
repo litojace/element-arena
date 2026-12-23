@@ -56,13 +56,36 @@ const draw = (
     view?: { x: number; y: number; width: number; height: number };
   } = {},
 ) => {
-  const flat: Flat = { circles: [], boxes: [], rings: [], pens: [], lines: [] };
+  const flat: Flat = {
+    circles: [],
+    boxes: [],
+    rings: [],
+    pens: [],
+    lines: [],
+    triangles: [],
+  };
   const { low = false, ...rest } = more;
   const placed = pictured(low, { boss: "emberwing", flat, raid, ...rest }, go);
   return { flat, placed };
 };
 const named = (all: readonly PicturePlace[], name: string) =>
   all.filter((p) => p.frame.startsWith(name));
+/** What flat wax covers about (x, y): how near, how far, and how much paint. */
+function covered({ triangles }: Flat, x: number, y: number) {
+  const far = triangles!.flat().map((p) => Math.hypot(p.x - x, p.y - y));
+  return {
+    from: Math.min(...far),
+    to: Math.max(...far),
+    paint: triangles!.reduce(
+      (sum, [a, b, c]) =>
+        sum +
+        Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2,
+      0,
+    ),
+  };
+}
+/** The seal's wax is solid this far out at its narrowest, as painted (px). */
+const SEAL_SOLID = 40.7;
 /** Half across, as it is drawn (px). */
 const half = (p: PicturePlace) =>
   ((cells as unknown as Record<string, number[]>)[p.frame][2] / 2) * p.scaleX;
@@ -334,9 +357,8 @@ describe("what it stands up", () => {
     expect(falling(true)).toBeLessThan(falling(false) * 0.85);
   });
   it("keeps the stamped seal whole, on top of the wax that fills its circle", () => {
-    const flat = { circles: [], boxes: [], ground: [] } as Flat;
     for (const age of [0.05, 0.5, 0.9]) {
-      const { placed } = draw({}, (s) =>
+      const { placed, flat } = draw({}, (s) =>
         drawSealBreak(s, {
           cast: cast("heat-mark", { x: 700, y: 500, radius: 140 }),
           age,
@@ -349,17 +371,41 @@ describe("what it stands up", () => {
       expect(seals[0].alpha).toBeGreaterThan(0.3);
       // Over its flood (fx.ground), under wax that still burns.
       expect(seals[0].depth).toBeCloseTo(LEFT_BEHIND, 6);
+      expect(covered(flat, 700, 500).to).toBeCloseTo(140, 1);
     }
-    pictured(false, { boss: "emberwing", flat }, (s) =>
-      drawSealBreak(s, {
-        cast: cast("heat-mark", { x: 700, y: 500, radius: 140 }),
-        age: 0.05,
-        landed: 9.95,
-        kept: {},
-      }),
-    );
-    expect(flat.ground).toContainEqual({ x: 700, y: 500, r: 140 });
   });
+  it.each([
+    ["High", false],
+    ["Low", true],
+  ])(
+    "paints its wax once on %s, with no floor showing round the seal",
+    (_, low) => {
+      for (const age of [0, 0.1, 0.4]) {
+        const { placed, flat } = draw(
+            {},
+            (s) =>
+              drawSealBreak(s, {
+                cast: cast("heat-mark", { x: 700, y: 500, radius: 140 }),
+                age,
+                landed: 10 - age,
+                kept: {},
+              }),
+            { low },
+          ),
+          { from, paint } = covered(flat, 700, 500),
+          [seal] = named(placed, "seal"),
+          density = (cells as unknown as Record<string, number[]>)[
+            seal.frame
+          ][6];
+        expect(from).toBeLessThan(SEAL_SOLID * seal.scaleX * density);
+        // A frame takes as long as the floor it paints: whole rounds under each
+        // other made its slowest frames 40 % slower.
+        expect(paint / (Math.PI * (140 ** 2 - from ** 2))).toBeLessThan(1.02);
+        expect(flat.circles).toEqual([]);
+        expect(flat.rings).toEqual([]);
+      }
+    },
+  );
   it("breaks the seal with half the pictures at Low, over all of the same circle", () => {
     const broken = (low: boolean) => {
       const { placed, flat } = draw(
@@ -373,7 +419,7 @@ describe("what it stands up", () => {
           }),
         { low },
       );
-      expect(flat.circles).toContainEqual({ x: 700, y: 500, r: 140 });
+      expect(covered(flat, 700, 500).to).toBeCloseTo(140, 1);
       return {
         flames: named(placed, "flame").length,
         seal: named(placed, "seal")[0].scaleX,

@@ -58,7 +58,13 @@ const twins = [{ id: "raid-boss" }, { id: "raid-crackle" }],
   crackle = { id: "raid-crackle", raidBoss: true, hp: 1, x: 1100, y: 450 };
 /** What a drawing puts up at one level, and what it covers on the floor. */
 function shown(low: boolean, { raid, ...rest }: Look, draw: Draw) {
-  const flat: Flat = { circles: [], boxes: [], rings: [], shapes: [] },
+  const flat: Flat = {
+      circles: [],
+      boxes: [],
+      rings: [],
+      shapes: [],
+      triangles: [],
+    },
     placed = pictured(
       low,
       {
@@ -526,6 +532,10 @@ describe("Overload", () => {
         } as never),
       );
       for (const r of flat.rings!) expect(r.r).toBeLessThanOrEqual(170);
+      for (const p of flat.triangles!.flat())
+        expect(Math.hypot(p.x - 800, p.y - 450)).toBeLessThanOrEqual(172);
+      // Stroked lines were three times today's vertices in its last second.
+      expect(flat.rings).toEqual([]);
     }
   });
   it("leaves nothing but a cold scorch after half a second", () => {

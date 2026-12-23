@@ -11,6 +11,7 @@ import { blend, clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import { LEFT_BEHIND, type Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
 import { bow } from "../kit/round";
+import { drawBand } from "../kit/band";
 import { drawBeads, drawFlame } from "./lantern";
 import { LANTERN } from "./palette";
 
@@ -26,7 +27,9 @@ const SEAL = {
 /** It softens and spreads by this much before it goes. */
 const SPREADS = { full: 0.1, low: 0.05 };
 /** The flames along the rim: how many, and how big. */
-const RIM = { full: { count: 8, size: 1 }, low: { count: 4, size: 0.8 } };
+const RIM = { full: { count: 6, size: 1.1 }, low: { count: 3, size: 0.9 } };
+/** Drops of wax it throws up. */
+const DROPS = { full: 6, low: 0 };
 /** The candle's top as painted, tall and burnt down (px). */
 const CANDLE = { tall: 68, burnt: 12 };
 
@@ -66,13 +69,15 @@ export function sealWarning(stage: Stage, w: RaidWarning) {
   if (left > 0 && left <= 3 && grows > 0.5)
     stage.fx.essential(() => digit(stage.fx.g, left, x + 36, y - 24, 28, 1));
 }
-/** A round of wax with a wavering edge, `wave` px in and out of `r`. */
-const puddle = (x: number, y: number, r: number, wave: number, seed: number) =>
-  Array.from({ length: 40 }, (_, i) => {
-    const a = (i / 40) * TAU,
-      R = r + wave * (Math.sin(a * 5 + seed) + 0.6 * Math.sin(a * 9 - seed));
-    return { x: x + Math.cos(a) * R, y: y + Math.sin(a) * R };
-  });
+/** Where light lies on it: how far out (of its radius), from and to (turns). */
+const SHINES = [
+  [0.92, 0.52, 0.72],
+  [0.92, 0.75, 0.79],
+];
+/** Its dark edge and its round lip (px), and where the seal hides it (of R). */
+const EDGE = 5,
+  LIP = 7,
+  UNDER_SEAL = 0.3;
 /** Wax that has set: dull and cold. */
 const COLD = 0x5d5149;
 /**
@@ -84,21 +89,18 @@ function drawMelted(stage: Stage, c: BossCast, set: number, left: number) {
     { x, y, radius: R } = c,
     [deep, body, bright, light] = LANTERN.melt,
     cool = (color: number) => blend(color, COLD, set * 0.85);
-  // One layer over all of it, then its dark edge and its round lip as lines:
-  // whole rounds under each other were most of what a frame of it took.
-  g.fillStyle(cool(body), left).fillCircle(x, y, R);
-  g.lineStyle(5, cool(deep), left).strokeCircle(x, y, R - 2.5);
-  g.lineStyle(9, cool(bright), left).strokePoints(
-    puddle(x, y, R - 8.5, 0.8, c.id),
-    true,
-  );
-  for (const [r, from, to] of [
-    [R - 8, 0.52, 0.72],
-    [R - 8, 0.75, 0.79],
-    [R * 0.72, 0.55, 0.65],
-  ]) {
+  // Three rings side by side, each a hair over the next: what a frame of it
+  // takes is the floor it covers, so nothing is painted twice, nor under the
+  // seal. Low has no lip.
+  const lip = stage.low ? 0 : LIP,
+    ring = (from: number, to: number, color: number) =>
+      drawBand(stage, x, y, (from + to) / 2, to - from, cool(color), left, g);
+  ring(R * UNDER_SEAL, R - EDGE - lip + 0.6, body);
+  if (lip) ring(R - EDGE - lip, R - EDGE + 0.6, bright);
+  ring(R - EDGE, R, deep);
+  for (const [r, from, to] of stage.low ? SHINES.slice(0, 1) : SHINES) {
     g.lineStyle(3.4, cool(light), 0.95 * left);
-    bow(g, x, y, r, from * TAU, to * TAU);
+    bow(g, x, y, R * r, from * TAU, to * TAU);
   }
 }
 export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
@@ -141,7 +143,7 @@ export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
     c.x,
     c.y,
     60,
-    stage.low ? 5 : 12,
+    DROPS[grade],
     [60, 190],
     [190, 360],
     c.id,

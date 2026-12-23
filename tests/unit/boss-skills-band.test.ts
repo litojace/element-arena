@@ -57,6 +57,25 @@ describe("a see-through ring on the floor", () => {
     // Two triangles a piece; it took 192 at any size past 330 px.
     expect(pieces(400, 48).length).toBeLessThanOrEqual(132);
   });
+  it("goes on the pen it is given", () => {
+    const drawn = { given: 0, floor: 0 },
+      pen = (name: keyof typeof drawn) => {
+        const g = { fillStyle: () => g, fillTriangle: () => drawn[name]++ };
+        return g;
+      };
+    drawBand(
+      { fx: { floorSolid: pen("floor") }, sees: () => true } as never,
+      300,
+      200,
+      100,
+      20,
+      0x201c4a,
+      1,
+      pen("given") as never,
+    );
+    expect(drawn.floor).toBe(0);
+    expect(drawn.given).toBeGreaterThan(0);
+  });
   it("is a full disc while it is too small to have a hole", () => {
     expect(total(pieces(10, 60)) / (Math.PI * 40 ** 2)).toBeGreaterThan(0.98);
   });

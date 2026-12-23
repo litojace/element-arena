@@ -11,7 +11,10 @@ import {
   drawDrops,
   throwDrops,
 } from "../../apps/client/src/boss-skills/inkpurr/ink";
-import { drawLunge } from "../../apps/client/src/boss-skills/inkpurr/lunge";
+import {
+  drawLunge,
+  toWall,
+} from "../../apps/client/src/boss-skills/inkpurr/lunge";
 import { drawMoment } from "../../apps/client/src/boss-skills/inkpurr/moments";
 import {
   drawNight,
@@ -122,6 +125,36 @@ describe("each attack fills the area that hits", () => {
         expect(wide).toBeLessThanOrEqual(2 * 40 + 4);
         expect(wide).toBeGreaterThan(2 * 40 * 0.8);
       }
+    }
+  });
+  it("the lunge's ink stops at the foot of the wall, whichever way it goes", () => {
+    for (const [name, x, y, angle] of [
+      ["right", 1300, 450, 0],
+      ["left", 300, 450, Math.PI],
+      ["up", 800, 230, -Math.PI / 2],
+      ["down", 800, 680, Math.PI / 2],
+    ] as const) {
+      const hit = landing("lunge", 0.3, {
+          x,
+          y,
+          tx: x + Math.cos(angle) * 700,
+          ty: y + Math.sin(angle) * 700,
+          angle,
+          radius: 40,
+        }),
+        far = named(
+          pictured(false, { boss }, (stage) => drawLunge(stage, hit)),
+          "stroke",
+        ).map(({ frame, scaleX, ...p }) => {
+          const reach = (sheet[frame][2] * scaleX) / 2;
+          return (
+            (p.x - x) * Math.cos(angle) + (p.y - y) * Math.sin(angle) + reach
+          );
+        }),
+        wall = toWall(x, y, Math.cos(angle), Math.sin(angle));
+      expect(wall, name).toBeLessThan(400);
+      expect(Math.max(...far), name).toBeGreaterThan(wall * 0.94);
+      expect(Math.max(...far), name).toBeLessThan(wall + 12);
     }
   });
   it("hands slap the tiles that grab, also after the board turned over", () => {

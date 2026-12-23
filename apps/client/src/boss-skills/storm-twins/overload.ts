@@ -5,7 +5,8 @@ import type { Landing } from "../kit/landings";
 import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
-import { bow } from "../kit/round";
+import { drawBand } from "../kit/band";
+import { bow, dot } from "../kit/round";
 import { drawJump, drawSparks } from "./current";
 import { STORM } from "./palette";
 import { TWIN_FEET } from "./twins";
@@ -62,7 +63,7 @@ function drawHoop(stage: Stage, c: Cast, r: number, age: number) {
     [9, STORM.copper[1]],
     [5, STORM.copper[2]],
   ])
-    g.lineStyle(width, color, left).strokeCircle(c.x, c.y, r - 5);
+    drawBand(stage, c.x, c.y, r - 5, width, color, left);
   g.lineStyle(3, STORM.copper[3], left);
   bow(g, c.x, c.y, r - 7, TAU * 0.46, TAU * 0.82);
 }
@@ -72,9 +73,15 @@ function drawRinging(stage: Stage, c: Cast, age: number) {
     const k = clamp((age - late) / 0.3),
       show = smooth(k * 5) * (1 - k);
     if (show > 0.01)
-      stage.fx.floorSolid
-        .lineStyle(5, STORM.copper[3], 0.9 * show)
-        .strokeCircle(c.x, c.y, c.radius * (0.3 + 0.68 * easeOut(k)));
+      drawBand(
+        stage,
+        c.x,
+        c.y,
+        c.radius * (0.3 + 0.68 * easeOut(k)),
+        5,
+        STORM.copper[3],
+        0.9 * show,
+      );
   }
 }
 /** Short arcs jump from the inner hoop to the outer, all the way round. */
@@ -111,20 +118,16 @@ function drawScorch(stage: Stage, c: Cast, age: number) {
     [17, STORM.line, 0.45],
     [6, STORM.copper[0], 0.9],
   ])
-    g.lineStyle(width, color, alpha * show).strokeCircle(
-      c.x,
-      c.y,
-      c.radius - 16,
-    );
+    drawBand(stage, c.x, c.y, c.radius - 16, width, color, alpha * show);
   // Drops of it, set hard.
   for (let i = 0; i < 22; i++) {
     const a = (i / 22) * TAU + hash(c.id + i) * 0.2,
       r = c.radius - 16 + (hash(i * 5 + 1) - 0.5) * 20;
-    g.fillStyle(STORM.copper[1], 0.85 * show).fillCircle(
-      c.x + Math.cos(a) * r,
-      c.y + Math.sin(a) * r,
-      1.6 + 2.2 * hash(i * 3),
-    );
+    dot(g, STORM.copper[1], 0.85 * show, {
+      x: c.x + Math.cos(a) * r,
+      y: c.y + Math.sin(a) * r,
+      r: 1.6 + 2.2 * hash(i * 3),
+    });
   }
 }
 /** The overload's warning is today's own: its copper glows at the feet. */

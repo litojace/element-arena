@@ -1,7 +1,8 @@
 // A wide ring laid on the floor. Phaser strokes a circle as thick lines, end
 // over end: see-through, each joint shows as a dark seam across the ring. This
 // one is cut into pieces that meet and never lie on each other, and leaves
-// out those that are off screen: most of a ring that has run far.
+// out those that are off screen: most of a ring that has run far. It is also
+// far lighter: a stroked line has a joint at each of its points.
 import { TAU } from "./motion";
 import { sidesOf } from "./round";
 import type { Stage } from "./stage";
@@ -18,9 +19,10 @@ export function drawBand(
   wide: number,
   color: number,
   alpha: number,
+  /** The floor layer it goes on. */
+  g = stage.fx.floorSolid,
 ) {
-  const g = stage.fx.floorSolid,
-    inner = Math.max(0, middle - wide / 2),
+  const inner = Math.max(0, middle - wide / 2),
     outer = middle + wide / 2,
     mid = (inner + outer) / 2,
     pieces = Math.max(LEAST, sidesOf(outer, TAU, STRAY)),

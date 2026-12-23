@@ -1,9 +1,11 @@
 // How long an attack's frames take, with today's drawing and with the new one,
 // by turns in one page: from one page to the next the machine's own time
 // differs by more than most attacks do.
-//   npx tsx scripts/boss-skills/frame-time.ts <recording.json> <skill> [level] [from-to]
+//   npx tsx scripts/boss-skills/frame-time.ts <recording.json> <skill> [level] [from-to] [--turns=2]
 // `from-to` times only those seconds of the recording; the ones before are
 // played once, so what they leave behind is there.
+// More turns, less noise: with 2, its slowest frames differ by some 8 % from
+// one run to the next.
 // The numbers are this machine's: only the two of a pair can be compared, and
 // only with nothing else running.
 import { readFileSync } from "node:fs";
@@ -11,12 +13,16 @@ import { FPS, RaidPlayer, type Level, type Recording } from "./raid-player";
 
 const SIZE = { width: 844, height: 390, scale: 1 };
 /** Each frame is drawn so many times each way; its middle time counts. */
-const TURNS = 2,
+const TURNS = Number(
+    process.argv.find((a) => a.startsWith("--turns="))?.split("=")[1] ?? 2,
+  ),
   TIMES = 4;
 /** One frame in so many is timed; those between are only played. */
 const EVERY = 3;
 
-const [file, skill, level = "low", seconds] = process.argv.slice(2);
+const [file, skill, level = "low", seconds] = process.argv
+  .slice(2)
+  .filter((a) => !a.startsWith("--"));
 if (!file || !skill)
   throw Error("frame-time.ts <recording.json> <skill> [level] [from-to]");
 const recording = JSON.parse(readFileSync(file, "utf8")) as Recording,

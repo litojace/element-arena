@@ -1,5 +1,6 @@
 // The Ink Lunge: one stroke of a wet brush down the lane, led by a
 // cat of ink with its claws out, that dries and is gone.
+import { RULES } from "@arena/shared";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
@@ -15,6 +16,16 @@ const STROKE = { long: 190, count: 4 };
 /** From its chest to the tips of its claws (px). */
 const CLAWS = 60;
 
+/** How far from (x, y) a run toward (ux, uy) meets the court's wall (px). */
+export function toWall(x: number, y: number, ux: number, uy: number) {
+  const along = (at: number, way: number, end: number) =>
+    way > 0 ? (end - at) / way : way < 0 ? -at / way : Infinity;
+  return Math.max(
+    0,
+    Math.min(along(x, ux, RULES.width), along(y, uy, RULES.height)),
+  );
+}
+
 /** Ink wells up under whoever will lunge. */
 export function lungeWarning(stage: Stage, w: RaidWarning) {
   const start = w.startedAt ?? w.at - 1.2,
@@ -23,10 +34,14 @@ export function lungeWarning(stage: Stage, w: RaidWarning) {
 }
 export function drawLunge(stage: Stage, hit: Landing) {
   const { cast, age } = hit,
-    long = Math.hypot(cast.tx - cast.x, cast.ty - cast.y),
     ux = Math.cos(cast.angle),
     uy = Math.sin(cast.angle),
-    head = long * clamp(age / RACE),
+    lane = Math.hypot(cast.tx - cast.x, cast.ty - cast.y),
+    // Ink lies on the floor: it stops at the foot of the wall, though what
+    // hurts runs on. The cat keeps its speed, so it is there the sooner.
+    long = Math.min(lane, toWall(cast.x, cast.y, ux, uy)),
+    stops = (RACE * long) / Math.max(1, lane),
+    head = Math.min(long, (lane * age) / RACE),
     left = leftOf(age, clearsAt(hit, stage.state)),
     n = clamp(Math.round(long / STROKE.long), 1, STROKE.count),
     each = long / n;
@@ -59,7 +74,7 @@ export function drawLunge(stage: Stage, hit: Landing) {
           },
         );
   }
-  const melt = smooth((age - RACE - 0.06) / 0.22);
+  const melt = smooth((age - stops - 0.06) / 0.22);
   if (melt < 1)
     stage.put(
       `reach-${Math.floor(age * 20) % 2}`,
@@ -77,7 +92,7 @@ export function drawLunge(stage: Stage, hit: Landing) {
     stage,
     cast.x + ux * (long - 26),
     cast.y + uy * (long - 26) + 10,
-    (age - RACE) / 0.45,
+    (age - stops) / 0.45,
     cast.id,
     { scale: 0.85 },
   );
@@ -90,7 +105,7 @@ export function drawLunge(stage: Stage, hit: Landing) {
       stage,
       cast.x + ux * at - uy * side,
       cast.y + uy * at + ux * side + 6,
-      (age - (at / long) * RACE - 0.02) / 0.34,
+      (age - (at / long) * stops - 0.02) / 0.34,
       s,
       { scale: 0.42 + 0.14 * hash(s + 1) },
     );
