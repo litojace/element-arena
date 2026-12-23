@@ -22,3 +22,17 @@ Not posted, not scheduled. Launch posts wait for the owner's yes.
 - TikTok cover 3 on the 2.0 cast: `npx tsx scripts/instagram/tiktok-covers-2-0.ts`
   with `COVERS=3-mythical-skin`. Covers 1 and 2 sit on a real fight and wait for
   the moves' final head, as the battle frames do.
+
+## Set 3: the raid bosses (31-raid-bosses)
+
+1. Start the harness with the 2.0 cast on port 4291 (as above).
+2. `VISUAL_PORT=4291 npx tsx scripts/instagram/boss-cutouts-2-0.ts`
+   draws each boss with the game's own boss painters (front, at rest), once
+   on black and once on white, and cuts it out with its shadow
+   (`boss-matte.py`) into `instagram-clips/bosses/<id>.png`.
+3. `LAUNCH_2_0=1 POSTS=31 PW_CHROMIUM=… npx tsx scripts/instagram/make-posts.mjs`
+   (with `make-posts-launch.patch` applied).
+
+Numbers and names come from the code: `RAID_BOSS_ORDER.length` (7),
+`RAID_BOSSES[id].name / element / color`, and `MODE_SIZE.raid - 1` friends (3).
+`boss-tiles-3x.png`: every tile at 3x, nearest-neighbour.
