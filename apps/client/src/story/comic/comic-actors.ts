@@ -32,6 +32,8 @@ export interface PoseOrder {
   silhouette?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
+  /** The side an arm holds on at (ComicActor.grips). */
+  grips?: 1 | -1;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
   /** It bears something up at the panel's end (ComicActor.bears). */
@@ -69,6 +71,7 @@ export const poseKey = (p: PoseOrder) =>
     p.emptyHands ? "empty-handed" : "",
     p.silhouette ? "silhouette" : "",
     p.light ?? "",
+    p.grips ?? "",
     p.crest ?? "",
     p.bears ? "bears" : "",
     p.mood ?? "",
