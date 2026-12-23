@@ -389,10 +389,10 @@ Halcyra holds it up to the glare, then looks at you.
 
 Down the street, three long beams sweep over the Lancer's Court.
 
-| Key                            | Who     | English                                                        | Mark |
-| ------------------------------ | ------- | -------------------------------------------------------------- | ---- |
-| `story.ch5.picture.doingYou`   | Sunbara | Halcyra? Somebody down there is doing you. With bigger lights. | new  |
-| `story.ch5.picture.anEchoOfMe` | Halcyra | An Echo of ME? With Prismell's lances? Without asking?!        | new  |
+| Key                            | Who     | English                                                          | Mark |
+| ------------------------------ | ------- | ---------------------------------------------------------------- | ---- |
+| `story.ch5.picture.doingYou`   | Sunbara | Halcyra? Somebody down there is doing you. With bigger lights.   | new  |
+| `story.ch5.picture.anEchoOfMe` | Halcyra | An Echo of ME? With Prismell's lances of light? Without asking?! | new  |
 
 ### `they-pick-things-up` · **NEW**
 

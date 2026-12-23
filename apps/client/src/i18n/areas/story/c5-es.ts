@@ -150,7 +150,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.shade.nobodyCanLook":
     "…No brilla para presumir. Brilla para que nadie pueda mirar.",
   "story.ch5.shade.allAlone":
-    "Y dejé a Prismell en esto a solas. Por semanas. …Vamos.",
+    "Y dejé que Prismell lo hiciera a solas. Por semanas. …Vamos.",
   "story.ch5.doorstep.thatsMine":
     "Esa lente es mía. Con ella me reviso el pico al pulirlo.",
   "story.ch5.doorstep.findersKeepers":
@@ -162,7 +162,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.doorstep.howMany": "…¿Cuántos trajes?",
   "story.ch5.doorstep.allOfThem": "TODOS.",
   "story.ch5.window.aDeal":
-    "¡La mejor función en semanas! Toma. Pero me quedo tus lentes de sol.",
+    "¡La mejor función en semanas! Toma. Pero me quedo con tus lentes de sol.",
   "story.ch5.window.theKingfisher":
     "¿Ves ese vitral? El martín pescador soy yo. El vidrio lo pulió Prismell.",
   "story.ch5.window.shine":
@@ -177,16 +177,16 @@ const lines: Lines<typeof storyC5> = {
     "Así que pasen: no vi a nadie. La verdad, no veo nada.",
   "story.ch5.atrium.cantSee": "No veo absolutamente nada.",
   "story.ch5.atrium.bestDay": "Yo tampoco. El mejor día de mi vida.",
-  "story.ch5.atrium.veryWarm": "Das mucho calorcito. Qué rico.",
+  "story.ch5.atrium.veryWarm": "Das un calorcito muy agradable.",
   "story.ch5.atrium.broughtAYuzu": "Te traje un yuzu. Está tostado.",
   "story.ch5.atrium.noPhotos": "Cariño. Nada de fotos.",
   "story.ch5.atrium.inMyLight": "Y tú… estás justo en medio de MI luz.",
   "story.ch5.atrium.aLittle":
-    "Ya nadie puede más de sueño. ¿Podrías bajar la luz un poquito?",
+    "Todo el mundo se cae de sueño. ¿Podrías bajar la luz un poquito?",
   "story.ch5.atrium.letYouSee": "¿Bajarla? ¿Para que todos VEAN?",
   "story.ch5.atrium.seeWhat": "¿Que veamos qué, Prismell?",
   "story.ch5.atrium.showGoesOn":
-    "…Nada. Una estrella nunca BAJA su luz, cariño. El show continúa.",
+    "…Nada. Una estrella nunca BAJA su luz, cariño. El show debe continuar.",
   "story.ch5.atrium.soWeTussle":
     "No nos va a decir. Entonces, un amistoso. Así se oyen las notas.",
   "story.ch5.atrium.focus": "Lumoth. Enfoque.",

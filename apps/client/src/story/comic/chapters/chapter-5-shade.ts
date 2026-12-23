@@ -293,8 +293,9 @@ const comeOn: ComicPanel = {
     {
       who: "halcyra",
       line: "story.ch5.shade.allAlone",
-      left: 26,
-      right: 12,
+      // Over where it lands, clear of its hop from the bench.
+      left: 44,
+      right: 2,
       top: 4,
       at: 900,
     },
