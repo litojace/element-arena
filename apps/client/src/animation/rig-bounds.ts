@@ -1,4 +1,4 @@
-import { RIG_BOUNDS } from "./rig-bounds.data";
+import { RIG_BOUNDS } from "./rig-bounds.polished.data";
 import type { Facing } from "./controller";
 import type { Part } from "./assets";
 

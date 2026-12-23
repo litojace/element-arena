@@ -35,6 +35,7 @@ import { goldmendHead } from "./skins/goldmend-heads";
 import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
+import "./champion-redesign/adopted";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
 import { layRedesign } from "./champion-redesign/draw";
 import { usedDefs } from "./champion-redesign/used-defs";

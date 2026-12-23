@@ -175,14 +175,24 @@ export interface Redesign {
   groundDrop?: number;
 }
 
-const active = new Map<CharacterId, Redesign>();
-
-/** Draw `id` in this design from now on (null: the game's own drawing). */
-export function useRedesign(id: CharacterId, design: Redesign | null) {
-  if (design) active.set(id, design);
-  else active.delete(id);
+type Cast = Partial<Record<CharacterId, Redesign>>;
+/** The game's own designs since 2.0 (adopted.ts), read when first asked for. */
+let adoptedCast: () => Cast = () => ({});
+export function adoptRedesigns(cast: () => Cast) {
+  adoptedCast = cast;
 }
-export const redesignOf = (id: CharacterId) => active.get(id);
+/** What a script asked for instead; null: the drawing from before 2.0. */
+const active = new Map<CharacterId, Redesign | null>();
+
+/** Draw `id` in this design from now on (null: the drawing from before 2.0). */
+export function useRedesign(id: CharacterId, design: Redesign | null) {
+  active.set(id, design);
+}
+/** The game's own design draws `id`: its crops are measured (rig-bounds.ts). */
+export const drawsAdopted = (id: CharacterId) =>
+  !active.has(id) && adoptedCast()[id] !== undefined;
+export const redesignOf = (id: CharacterId): Redesign | undefined =>
+  (active.has(id) ? active.get(id) : adoptedCast()[id]) ?? undefined;
 /** The arms a champion has a raised drawing of: one that holds something stays. */
 export function raisedArmsOf(id: CharacterId): ("armL" | "armR")[] {
   const design = redesignOf(id);

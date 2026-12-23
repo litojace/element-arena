@@ -1,6 +1,6 @@
-// The one switch for the bosses' redesign. Nothing is registered, so the
-// game draws today's bosses; a boss drawn anew is put here by its id (the
-// ids are the old names: packages/shared/src/raid-roster.ts).
+// Which drawing each raid boss has, by its id (the ids are the old names:
+// packages/shared/src/raid-roster.ts). The game registers the 2.0 designs in
+// adopted.ts; a script puts another in place, or null for today's.
 import type { CragmuffDesign } from "./cragmuff/design";
 import type { InkpurrDesign } from "./inkpurr/design";
 import type { LumiwickDesign } from "./lumiwick/design";

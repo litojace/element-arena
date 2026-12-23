@@ -17,6 +17,7 @@ import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
 import {
   raisedArmsOf,
+  drawsAdopted,
   redesignBox,
   redesignOf,
   redesignPivot,
@@ -113,9 +114,10 @@ function box(
   joint: readonly number[],
 ) {
   const key = id + skinSuffix(id, look);
-  let drawn = redesignOf(id)
-    ? redesignBox(key, dir, part)
-    : measuredBox(key, dir, part);
+  let drawn =
+    redesignOf(id) && !drawsAdopted(id)
+      ? redesignBox(key, dir, part)
+      : measuredBox(key, dir, part);
   if (drawn === undefined) {
     if (!unmeasured.has(key)) {
       unmeasured.add(key);

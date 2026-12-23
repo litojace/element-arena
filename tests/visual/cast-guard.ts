@@ -6,7 +6,8 @@ import type { Plugin } from "vite";
 /** The cast this run asks for ("": today's champions). */
 export const VISUAL_CAST = process.env.VISUAL_CAST ?? "";
 
-const LOOKUP = "export const redesignOf = (id: CharacterId) => active.get(id);";
+const LOOKUP = `export const redesignOf = (id: CharacterId): Redesign | undefined =>
+  (active.has(id) ? active.get(id) : adoptedCast()[id]) ?? undefined;`;
 /** The registry, throwing where a run on `cast` would draw today's champion. */
 export function guardedRegistry(source: string, cast: string) {
   if (!source.includes(LOOKUP))
@@ -14,7 +15,7 @@ export function guardedRegistry(source: string, cast: string) {
   return source.replace(
     LOOKUP,
     `export const redesignOf = (id: CharacterId) => {
-  const design = active.get(id);
+  const design = active.get(id) ?? undefined;
   if (!design && (globalThis as any).__redesign !== "today")
     throw new Error(\`VISUAL_CAST=${cast}, but this page draws today's \${id}: call showAskedCast(page) (tests/visual/cast.ts)\`);
   return design;

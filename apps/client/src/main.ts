@@ -1,5 +1,6 @@
 import "./zod-jitless";
 import "./gpu-check";
+import "./boss-redesign/adopted";
 import { BattleQualityGovernor } from "./battle-quality";
 import {
   BattlePerfMeter,
