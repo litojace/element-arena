@@ -1,5 +1,6 @@
 // The twins' own moments: a high five for a new chapter, sparks knocked off
 // them, and a flat battery with its springs out when one goes down.
+import { STAND_STEP } from "../../fx-engine";
 import type { Moment, MomentKind } from "../kit/moments";
 import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
@@ -73,12 +74,9 @@ function chapter(stage: Stage, m: Moment) {
   if (since <= 0) return;
   const spark = 1 - smooth((since - 0.08) / 0.32);
   if (spark > 0.01)
-    drawStar(
-      stage.fx.solid,
-      x,
-      y - up - 8,
-      mix(26, 74, easeOut(since / 0.14)),
-      spark,
+    // Behind the hands, all round them: over them it would white them out.
+    stage.stand(y - STAND_STEP, (g) =>
+      drawStar(g, x, y - up - 8, mix(40, 96, easeOut(since / 0.14)), spark),
     );
   drawSparks(
     stage,

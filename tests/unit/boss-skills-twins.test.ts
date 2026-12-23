@@ -5,6 +5,7 @@ import {
   ASCENDANT_STORM_TWINS as A,
   STORM_TWINS as S,
 } from "../../packages/shared/src/raid";
+import { STAND_STEP } from "../../apps/client/src/fx-engine";
 import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import sheet from "../../apps/client/src/boss-skills/sheets/storm-twins.json";
 import { layCable } from "../../apps/client/src/boss-skills/storm-twins/cable";
@@ -26,7 +27,10 @@ import {
   hoopsNow,
   twinSignAt,
 } from "../../apps/client/src/boss-skills/storm-twins/mirror";
-import { meetingPlace } from "../../apps/client/src/boss-skills/storm-twins/moments";
+import {
+  drawMoment,
+  meetingPlace,
+} from "../../apps/client/src/boss-skills/storm-twins/moments";
 import {
   drawPolarity,
   halvesNow,
@@ -43,7 +47,7 @@ import {
   BELL_HALF,
   bellOf,
 } from "../../apps/client/src/boss-skills/storm-twins/twins";
-import { cast, type Flat, pictured } from "./boss-skills-stage";
+import { cast, depthAt, type Flat, pictured } from "./boss-skills-stage";
 
 type Look = Parameters<typeof pictured>[1];
 type Draw = Parameters<typeof pictured>[2];
@@ -323,6 +327,30 @@ describe("A new chapter", () => {
     expect(close.y - close.up).toBeGreaterThan(100);
     const apart = meetingPlace({ x: 600, y: 300 }, { x: 1000, y: 300 });
     expect(apart.up).toBe(66);
+  });
+  it("sparks behind the two hands, never over them", () => {
+    const stood: number[] = [];
+    const { placed } = shown(false, {}, (s) => {
+      const stand = s.stand.bind(s);
+      s.stand = (y, draw) => {
+        stood.push(y);
+        stand(y, draw);
+      };
+      drawMoment(s, {
+        kind: "chapter",
+        age: 0.6,
+        landed: 9.4,
+        x: 0,
+        y: 0,
+        seed: 3,
+      });
+    });
+    const hands = placed.filter((p) => p.frame.startsWith("hand-"));
+    expect(hands).toHaveLength(2);
+    // A layer stands on the nearest step: a whole one back is always behind.
+    expect(stood).toHaveLength(1);
+    for (const hand of hands)
+      expect(depthAt(stood[0] - 21 + STAND_STEP / 2)).toBeLessThan(hand.depth!);
   });
 });
 
