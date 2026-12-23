@@ -325,7 +325,7 @@ export const CHAPTER_5_PHOTO: Comic = {
   place: { before: "c5-t4" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.photo.title",
   pages: [
     { id: "autograph", panels: [autograph] },
     { id: "ta-daa", panels: [taDaa] },

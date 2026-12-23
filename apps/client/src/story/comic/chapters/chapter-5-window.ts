@@ -151,7 +151,7 @@ export const CHAPTER_5_WINDOW: Comic = {
   place: { after: "c5-s2" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.window.title",
   pages: [
     { id: "a-deal", panels: [aDeal] },
     { id: "the-kingfisher", panels: [theKingfisher] },

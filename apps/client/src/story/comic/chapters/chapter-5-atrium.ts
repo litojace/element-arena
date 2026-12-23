@@ -496,7 +496,7 @@ export const CHAPTER_5_ATRIUM: Comic = {
   place: { before: "c5-t8" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.atrium.title",
   pages: [
     { id: "sir-gleam", panels: [sirGleam] },
     { id: "it-sounded-sad", panels: [itSoundedSad] },

@@ -45,6 +45,7 @@ const lines: Lines<typeof storyC5> = {
     "그쪽도 반짝반짝하네요! 큰 빛 보러 가요? 저도요! 길은 제가 알아요.",
   "story.ch5.opening.newOnes": "처음 만나면 먼저 대련 한판이죠? 맞죠.",
   "story.ch5.opening.whoImFlyingWith": "그래야 같이 날 친구의 음이 들리거든요.",
+  "story.ch5.dojo.title": "수면등",
   "story.ch5.dojo.flyWithMe":
     "좋아요! 그쪽, 보기보다 밝네요. 저랑 같이 날아도 돼요.",
   "story.ch5.dojo.wontTurnDown":
@@ -61,6 +62,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.notWorried": "깨어 있어요. 그냥 걱정이 안 될 뿐이에요.",
   "story.ch5.dojo.aBitWorried":
     "전 좀 걱정돼요. 빛이 이렇게 세면 공격이 더 아프거든요.",
+  "story.ch5.pond.title": "반품 불가",
   "story.ch5.pond.almostGotUp":
     "Sunbara예요. 고마워요. 하마터면 일어날 뻔했어요.",
   "story.ch5.pond.whereAreYours": "선글라스는요?",
@@ -77,6 +79,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.canYou": "그쪽은 안 홀릴 자신 있어요?",
   "story.ch5.pond.howMany": "몇이나 있어요?",
   "story.ch5.pond.oohAMirror": "…와, 거울이다.",
+  "story.ch5.mirrors.title": "아무도 안 물어봤어요",
   "story.ch5.mirrors.aRainbow": "무지개다! 몇 주 만이에요!",
   "story.ch5.mirrors.oneGrayStripe": "…왜 한 줄만 회색이에요?",
   "story.ch5.mirrors.hush": "쉿, 우리 꽃잎. 그 얘기는 안 하는 거예요.",
@@ -91,6 +94,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.walkThrough": "거울이 돌아갔어요. 이제 지나갈 수 있어요.",
   "story.ch5.mirrors.photoBooth":
     "어디로요? 길이 꽉 찼어요. 저거… 사진 부스예요?",
+  "story.ch5.photo.title": "마지막 사진 한 장",
   "story.ch5.photo.autograph": "Snoozaku를 깨운 분이죠! 사인 좀 해 줄래요?",
   "story.ch5.photo.theHalcyra": "HALCYRA다! 진짜 그 HALCYRA! 사인은 됐어요!",
   "story.ch5.photo.sorryImLate": "늦어서 미안해요. 딴 데서 레전드 찍고 왔어요.",
@@ -101,6 +105,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "참고로 걔는 에코예요. 전 여기 있어요.",
   "story.ch5.photo.lastOneStanding":
     "다들 제 사진에 끼어들었네요. 좋아요. 끝까지 서 있는 쪽이 찍혀요.",
+  "story.ch5.picture.title": "주인공 뺏기 1회",
   "story.ch5.picture.allWhite": "나온다… 나온다… 어… 새하얘요.",
   "story.ch5.picture.iLookGreat": "저 잘 나왔네요.",
   "story.ch5.picture.notOnePhoto":
@@ -115,6 +120,7 @@ const lines: Lines<typeof storyC5> = {
     "키퍼의 빛 속에 너무 오래 있었네요. 에코는 이것저것 잘 배우거든요.",
   "story.ch5.picture.illWatch":
     "길을 막고 있네요. 그쪽이 상대해요. 전 저쪽에서 구경할게요.",
+  "story.ch5.court.title": "주인공 뺏기 2회",
   "story.ch5.court.toasted": "아까 그 빛줄기에 유자가 구워졌어요.",
   "story.ch5.court.yuzusFine": "괜찮아요. 또 자라거든요. 구운 것도 맛있고요.",
   "story.ch5.court.twiceNow":
@@ -126,6 +132,7 @@ const lines: Lines<typeof storyC5> = {
     "저도 Prismell을 보러 가요. 그 전에 그쪽이 누군지 알고 싶어요.",
   "story.ch5.court.duelMe":
     "그러니까 저랑 일대일로 대련해요. 제 방식으로, 아주 멀리서요.",
+  "story.ch5.shade.title": "매일 광내요",
   "story.ch5.shade.letsSayIWon":
     "제가 이긴 걸로 하죠. …안 돼요? 네, 그쪽이 이겼어요. Gilt한텐 비밀이에요.",
   "story.ch5.shade.polishedDaily":
@@ -141,6 +148,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.shade.nobodyCanLook":
     "…자랑하는 게 아니네요. 아무도 못 보게 빛나는 거예요.",
   "story.ch5.shade.allAlone": "Prismell을 혼자 뒀네요. 몇 주나. …가요.",
+  "story.ch5.doorstep.title": "주운 쪽이 임자",
   "story.ch5.doorstep.thatsMine":
     "그 렌즈 제 거예요. 부리 광낼 때 그걸로 들여다봐요.",
   "story.ch5.doorstep.findersKeepers":
@@ -151,6 +159,7 @@ const lines: Lines<typeof storyC5> = {
     "의상 퍼레이드요! 라운드마다 옷을 갈아입고 딴 인물이 되는 거예요!",
   "story.ch5.doorstep.howMany": "…의상은 몇 벌인데요?",
   "story.ch5.doorstep.allOfThem": "전부 다요.",
+  "story.ch5.window.title": "물총새",
   "story.ch5.window.aDeal":
     "몇 주 만에 최고의 공연이었어요! 약속은 지켜요. 대신 선글라스는 제 거예요.",
   "story.ch5.window.theKingfisher":
@@ -158,6 +167,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.window.shine":
     "이 렌즈도 줬어요. “어차피 다들 볼 거면, 반짝여 봐요”라면서요.",
   "story.ch5.window.obviously": "그때 고맙다고 안 했어요. “당연하죠”라고 했죠.",
+  "story.ch5.atrium.title": "사진은 안 돼요, 자기",
   "story.ch5.atrium.halt":
     "멈춰라! 몇 주째 이 빛을 지켜 왔다. 넷이 보이는구나. 반짝이는 점들도.",
   "story.ch5.atrium.overHere": "저희 여기 있는데요.",
@@ -180,6 +190,7 @@ const lines: Lines<typeof storyC5> = {
     "말을 안 해 주네요. 그럼 대련이에요. 그래야 Prismell의 음이 들리죠.",
   "story.ch5.atrium.focus": "Lumoth. 집중.",
   "story.ch5.atrium.imFocusing": "집중하고 있어요. 저 빛에요. 그게 문제죠.",
+  "story.ch5.gray.title": "아주 좋은 돌",
   "story.ch5.gray.dontLook": "자기… 보지 마요.",
   "story.ch5.gray.prettiest": "와. 이게 제일 예뻐요.",
   "story.ch5.gray.ifAnyoneSaw":
@@ -209,6 +220,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.thatsIt":
     "그게 틀린 음이네요. Prismell을 회색으로 만든 거예요.",
   "story.ch5.gray.findIt": "그럼 우리가 찾아내요. 또 뭘 망치기 전에요.",
+  "story.ch5.dusk.title": "최고의 파티",
   "story.ch5.dusk.basket":
     "선글라스는 바구니에요! 최고의 파티였어요. 이제 자러 가요!",
   "story.ch5.dusk.aLeft":
@@ -230,6 +242,7 @@ const lines: Lines<typeof storyC5> = {
     "어두워졌어요. 다들 어둠 색깔이 참 곱다고 했어요.",
   "story.ch5.noteBack":
     "“솔”의 키퍼가 자기 음을 되찾았어요. 이제 다섯. 둘이 남았어요.",
+  "story.ch5.night.title": "일단 자요",
   "story.ch5.night.inMyEyes":
     "틀린 음이 어디로 갔는지는 못 봤어요, 자기. 제 빛에 눈이 부셔서요.",
   "story.ch5.night.askTheOne":

@@ -307,7 +307,7 @@ export const CHAPTER_5_SHADE: Comic = {
   place: { after: "c5-t6" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.shade.title",
   pages: [
     { id: "bench", panels: [bench] },
     { id: "polished-daily", panels: [polishedDaily] },

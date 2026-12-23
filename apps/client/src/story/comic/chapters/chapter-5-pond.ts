@@ -331,7 +331,7 @@ export const CHAPTER_5_POND: Comic = {
   place: { after: "c5-t2" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.pond.title",
   pages: [
     { id: "friend", panels: [friend] },
     { id: "lonely", panels: [lonely] },

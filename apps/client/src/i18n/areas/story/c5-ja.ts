@@ -46,6 +46,7 @@ const lines: Lines<typeof storyC5> = {
     "はじめましての時は、まず手合わせ、だよね？だよね。",
   "story.ch5.opening.whoImFlyingWith":
     "そうすれば、誰といっしょに飛ぶのか、音でわかるんだ。",
+  "story.ch5.dojo.title": "常夜灯",
   "story.ch5.dojo.flyWithMe":
     "よし！見た目より、ずっと明るいね。いっしょに飛んでいいよ。",
   "story.ch5.dojo.wontTurnDown":
@@ -63,6 +64,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.notWorried": "起きてるよ。心配してないだけ。",
   "story.ch5.dojo.aBitWorried":
     "こっちは、ちょっと心配。光がこんなに強いと、当たった時すごく痛いの。",
+  "story.ch5.pond.title": "返品不可",
   "story.ch5.pond.almostGotUp":
     "Sunbaraだよ。ありがと。もうちょっとで、立ち上がるところだった。",
   "story.ch5.pond.whereAreYours": "サングラスは？",
@@ -78,6 +80,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.canYou": "きみは平気？",
   "story.ch5.pond.howMany": "何人いるの？",
   "story.ch5.pond.oohAMirror": "…わぁ、鏡。",
+  "story.ch5.mirrors.title": "誰も聞かなかった",
   "story.ch5.mirrors.aRainbow": "虹だ！何週間ぶりだろう！",
   "story.ch5.mirrors.oneGrayStripe": "…なんで、一本だけ灰色なの？",
   "story.ch5.mirrors.hush": "しーっ、いい子ね。その話はしないの。",
@@ -91,6 +94,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.walkThrough": "鏡が回ったよ。通れるね。",
   "story.ch5.mirrors.photoBooth":
     "どこを？通りは人でいっぱい。あれって…写真を撮るところ？",
+  "story.ch5.photo.title": "あと一枚",
   "story.ch5.photo.autograph": "Snoozakuを起こした子だよね！サインもらえる？",
   "story.ch5.photo.theHalcyra":
     "HALCYRAだ！あのHALCYRAだ！サインはもういいや！",
@@ -103,6 +107,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "ちなみに、それ、エコーだよ。本物はこっち。",
   "story.ch5.photo.lastOneStanding":
     "全員、写りこんでるよ。じゃあ勝負だ。最後まで立ってた子が写る。",
+  "story.ch5.picture.title": "見せ場どろぼう、一回目",
   "story.ch5.picture.allWhite": "出てくるよ…出てくるよ…あれ…真っ白。",
   "story.ch5.picture.iLookGreat": "いい写りだね、わたし。",
   "story.ch5.picture.notOnePhoto":
@@ -117,6 +122,7 @@ const lines: Lines<typeof storyC5> = {
     "キーパーの光を長く浴びすぎたんだね。エコーは、すぐ覚えちゃうから。",
   "story.ch5.picture.illWatch":
     "道をふさいでるね。どうぞ、行ってきて。見ててあげる。あっちから。",
+  "story.ch5.court.title": "見せ場どろぼう、二回目",
   "story.ch5.court.toasted": "さっきの光線で、ゆずが焼けちゃった。",
   "story.ch5.court.yuzusFine":
     "平気。また生えてくるし。焼きゆずも、いいものだよ。",
@@ -129,6 +135,7 @@ const lines: Lines<typeof storyC5> = {
     "わたしもPrismellに会いに行く。その前に、きみがどんな子か知りたい。",
   "story.ch5.court.duelMe":
     "だから手合わせしよう。わたしのやり方で。うんと遠くから。",
+  "story.ch5.shade.title": "毎日磨いてる",
   "story.ch5.shade.letsSayIWon":
     "わたしの勝ちってことで。…だめ？わかった、きみの勝ち。Giltには内緒ね。",
   "story.ch5.shade.polishedDaily":
@@ -145,6 +152,7 @@ const lines: Lines<typeof storyC5> = {
     "…見せびらかしてるんじゃない。誰にも見られないようにしてるんだ。",
   "story.ch5.shade.allAlone":
     "それを、ひとりで抱えさせてた。何週間も。…行こう。",
+  "story.ch5.doorstep.title": "拾ったもん勝ち",
   "story.ch5.doorstep.thatsMine":
     "そのレンズ、わたしのだよ。くちばしを磨く時、それで見るんだ。",
   "story.ch5.doorstep.findersKeepers":
@@ -155,6 +163,7 @@ const lines: Lines<typeof storyC5> = {
     "仮装パレード！ラウンドごとに、みんな別の誰かになるの！",
   "story.ch5.doorstep.howMany": "…衣装は、どれを着るの？",
   "story.ch5.doorstep.allOfThem": "ぜんぶ。",
+  "story.ch5.window.title": "カワセミ",
   "story.ch5.window.aDeal":
     "最高のショーだった！約束は約束。でも、サングラスはもらっとくね。",
   "story.ch5.window.theKingfisher":
@@ -163,6 +172,7 @@ const lines: Lines<typeof storyC5> = {
     "このレンズもくれた。「どうせ見られるなら、輝きなさい」って。",
   "story.ch5.window.obviously":
     "あの日、ありがとうって言わなかった。「当然でしょ」って言ったんだ。",
+  "story.ch5.atrium.title": "撮影は禁止よ、ダーリン",
   "story.ch5.atrium.halt":
     "止まれ！この光を何週間も守ってきた。四人見えるぞ。あと、チカチカも。",
   "story.ch5.atrium.overHere": "こっちだよ。",
@@ -186,6 +196,7 @@ const lines: Lines<typeof storyC5> = {
     "話してくれないなら、手合わせだ。そうやって、相手の音を聞くんだから。",
   "story.ch5.atrium.focus": "Lumoth。集中。",
   "story.ch5.atrium.imFocusing": "集中してるよ。あの光に。だから困ってるの。",
+  "story.ch5.gray.title": "すごくいい石",
   "story.ch5.gray.dontLook": "ダーリン…見ないで。",
   "story.ch5.gray.prettiest": "わぁ。これが、いちばんきれい。",
   "story.ch5.gray.ifAnyoneSaw":
@@ -215,6 +226,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.thatsIt":
     "あの夜の歌が、まちがった音だ。Prismellを灰色にした犯人だよ。",
   "story.ch5.gray.findIt": "なら、見つけよう。ほかの何かを台なしにされる前に。",
+  "story.ch5.dusk.title": "最高のパーティー",
   "story.ch5.dusk.basket":
     "サングラスはかごへどうぞ！最高のパーティーだったね。さあ、寝よう！",
   "story.ch5.dusk.aLeft": "ああ、楽になった。左も向けるってこと、忘れてたわ。",
@@ -236,6 +248,7 @@ const lines: Lines<typeof storyC5> = {
     "日が暮れた。暗い色もきれいだねと、みんなが言った。",
   "story.ch5.noteBack":
     "「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。",
+  "story.ch5.night.title": "まずは寝なさい",
   "story.ch5.night.inMyEyes":
     "あの音がどこへ行ったかは見てないの、ダーリン。自分の光がまぶしくて。",
   "story.ch5.night.askTheOne":

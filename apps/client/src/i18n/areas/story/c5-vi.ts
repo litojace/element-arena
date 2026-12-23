@@ -49,6 +49,7 @@ const lines: Lines<typeof storyC5> = {
     "Mà mới gặp thì phải giao lưu một trận trước chứ ha? Ừ, đúng rồi.",
   "story.ch5.opening.whoImFlyingWith":
     "Có vậy mình mới nghe ra mình đang bay cùng ai.",
+  "story.ch5.dojo.title": "Cái Đèn Ngủ",
   "story.ch5.dojo.flyWithMe":
     "Được đó! Bạn tỏa\u00a0sáng hơn mình tưởng. Cho bạn bay cùng.",
   "story.ch5.dojo.wontTurnDown":
@@ -67,6 +68,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.notWorried": "Mình có ngủ đâu. Chỉ là mình không lo thôi.",
   "story.ch5.dojo.aBitWorried":
     "Mình thì hơi lo. Sáng cỡ này, trúng đòn nào cũng rát hơn.",
+  "story.ch5.pond.title": "Không Đổi Trả",
   "story.ch5.pond.almostGotUp":
     "Mình là Sunbara. Cảm ơn nha. Suýt nữa là mình phải đứng dậy rồi.",
   "story.ch5.pond.whereAreYours": "Sao bạn không đeo kính râm?",
@@ -83,6 +85,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.canYou": "Bạn thì sao?",
   "story.ch5.pond.howMany": "Có mấy đứa?",
   "story.ch5.pond.oohAMirror": "…Ồ, cái gương.",
+  "story.ch5.mirrors.title": "Chưa Ai Hỏi Cả",
   "story.ch5.mirrors.aRainbow": "Cầu vồng kìa! Mấy tuần rồi mới có lại đó!",
   "story.ch5.mirrors.oneGrayStripe": "…Sao có một sọc màu xám vậy?",
   "story.ch5.mirrors.hush": "Suỵt, con. Chuyện đó đừng nhắc tới.",
@@ -96,6 +99,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.walkThrough": "Gương xoay rồi. Mình đi qua được rồi.",
   "story.ch5.mirrors.photoBooth":
     "Đi đâu được? Đường chật cứng người. Đó là… chỗ chụp hình hả?",
+  "story.ch5.photo.title": "Còn Một Tấm Hình",
   "story.ch5.photo.autograph":
     "Bạn là người đánh\u00a0thức Snoozaku đúng không? Cho mình xin chữ ký nha!",
   "story.ch5.photo.theHalcyra":
@@ -109,6 +113,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "Khoan, đứa đó là Echo. Mình ở đằng này nè.",
   "story.ch5.photo.lastOneStanding":
     "Mọi người chen hết vào hình của mình rồi. Được. Ai trụ lại cuối cùng thì chụp.",
+  "story.ch5.picture.title": "Một Lần Rồi Đó",
   "story.ch5.picture.allWhite": "Hình ra rồi… ra rồi nè… Ủa… trắng tinh.",
   "story.ch5.picture.iLookGreat": "Mình lên hình đẹp ghê.",
   "story.ch5.picture.notOnePhoto":
@@ -123,6 +128,7 @@ const lines: Lines<typeof storyC5> = {
     "Nó đứng trong ánh sáng của Thú Giữ Nốt lâu quá. Echo bắt chước lẹ lắm.",
   "story.ch5.picture.illWatch":
     "Nó chắn đường rồi. Bạn lên đấu đi. Mình đứng đằng kia coi.",
+  "story.ch5.court.title": "Hai Lần Rồi Đó",
   "story.ch5.court.toasted": "Có tia sáng nướng luôn quả yuzu của mình rồi.",
   "story.ch5.court.yuzusFine":
     "Không sao. Nó mọc lại hoài mà. Với lại nướng lên cũng ngon.",
@@ -135,6 +141,7 @@ const lines: Lines<typeof storyC5> = {
     "Mình cũng đi gặp Prismell. Mình muốn biết ai sẽ cùng mình vào đó.",
   "story.ch5.court.duelMe":
     "Vậy đấu với mình đi. Theo kiểu của mình. Từ thật xa.",
+  "story.ch5.shade.title": "Đánh Bóng Mỗi Ngày",
   "story.ch5.shade.letsSayIWon":
     "Coi như mình thắng nha. …Không hả? Thôi được, bạn thắng. Đừng kể Gilt nghe.",
   "story.ch5.shade.polishedDaily":
@@ -151,6 +158,7 @@ const lines: Lines<typeof storyC5> = {
     "…Prismell không hề khoe. Sáng chói vậy là để không ai nhìn được.",
   "story.ch5.shade.allAlone":
     "Vậy mà mình để Prismell một mình. Suốt mấy tuần. …Đi thôi.",
+  "story.ch5.doorstep.title": "Ai Nhặt Được Thì Giữ",
   "story.ch5.doorstep.thatsMine":
     "Khoan, thấu\u00a0kính đó của mình! Mình hay soi nó để đánh bóng mỏ.",
   "story.ch5.doorstep.findersKeepers":
@@ -161,6 +169,7 @@ const lines: Lines<typeof storyC5> = {
     "Diễu hành hóa trang! Mỗi hiệp, ai cũng hóa thành người khác!",
   "story.ch5.doorstep.howMany": "…Bao nhiêu bộ đồ?",
   "story.ch5.doorstep.allOfThem": "TẤT CẢ.",
+  "story.ch5.window.title": "Chim Bói Cá",
   "story.ch5.window.aDeal":
     "Diễn hay nhất mấy tuần nay! Nè, trả thấu kính. Nhưng kính râm mình giữ.",
   "story.ch5.window.theKingfisher":
@@ -169,6 +178,7 @@ const lines: Lines<typeof storyC5> = {
     "Thấu kính này cũng là Prismell cho. Còn dặn: người\u00a0ta đã nhìn thì cứ tỏa sáng.",
   "story.ch5.window.obviously":
     "Hôm đó mình không nói cảm ơn. Mình nói “tất nhiên rồi”.",
+  "story.ch5.atrium.title": "Cấm Chụp Hình, Cưng À",
   "story.ch5.atrium.halt":
     "Đứng lại! Ta canh ánh\u00a0sáng này mấy tuần rồi. Ta thấy bốn vị… và cả đống đốm.",
   "story.ch5.atrium.overHere": "Tụi mình ở đằng này mà.",
@@ -194,6 +204,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.atrium.focus": "Lumoth. Tập trung.",
   "story.ch5.atrium.imFocusing":
     "Mình ĐANG tập\u00a0trung mà. Tập trung vào ánh\u00a0sáng đó, mới khổ.",
+  "story.ch5.gray.title": "Cục Đá Đẹp Lắm",
   "story.ch5.gray.dontLook": "Cưng ơi… đừng nhìn.",
   "story.ch5.gray.prettiest": "Ồ. Sọc đó là đẹp nhất luôn.",
   "story.ch5.gray.ifAnyoneSaw":
@@ -223,6 +234,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.thatsIt": "Đó chính là nốt sai. Nó làm Prismell hóa xám.",
   "story.ch5.gray.findIt":
     "Vậy thì phải tìm cho ra nó, trước khi nó làm hỏng thêm thứ gì.",
+  "story.ch5.dusk.title": "Bữa Tiệc Vui Nhất",
   "story.ch5.dusk.basket":
     "Bỏ kính râm vô giỏ nha! Tiệc này vui nhất từ trước tới giờ. Giờ thì đi ngủ!",
   "story.ch5.dusk.aLeft":
@@ -245,6 +257,7 @@ const lines: Lines<typeof storyC5> = {
     "Trời tối. Ai cũng nói chưa thấy đêm nào có màu đẹp như vậy.",
   "story.ch5.noteBack":
     "Thú Giữ Nốt SON đã đúng nốt trở lại. Được năm rồi. Còn hai.",
+  "story.ch5.night.title": "Ngủ Một Giấc Đã",
   "story.ch5.night.inMyEyes":
     "Ta không thấy nốt sai đi đâu, cưng à. Đèn của ta làm chính ta chói mắt.",
   "story.ch5.night.askTheOne":

@@ -498,7 +498,7 @@ export const CHAPTER_5_GRAY: Comic = {
   place: { after: "c5-t8" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.gray.title",
   pages: [
     { id: "dont-look", panels: [dontLook] },
     { id: "if-anyone-saw", panels: [ifAnyoneSaw] },

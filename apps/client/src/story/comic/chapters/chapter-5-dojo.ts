@@ -294,7 +294,7 @@ export const CHAPTER_5_DOJO: Comic = {
   place: { after: "c5-t1" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.dojo.title",
   pages: [
     { id: "fly-with-me", panels: [flyWithMe] },
     { id: "night-light", panels: [nightLight] },
