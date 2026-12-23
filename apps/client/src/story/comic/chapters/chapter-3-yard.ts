@@ -40,7 +40,7 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...inkpurr,
               facing: "right",
-              spot: { x: 18, bottom: 20, height: 25 },
+              spot: { x: 24, bottom: 20, height: 25 },
             },
             {
               ...inkpurr,
@@ -50,7 +50,7 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...inkpurr,
               facing: "left",
-              spot: { x: 82, bottom: 20, height: 25 },
+              spot: { x: 76, bottom: 20, height: 25 },
             },
             // One more, bigger, in the middle.
             {
@@ -61,17 +61,17 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...fromBehind,
               who: "you",
-              spot: { x: 28, bottom: -7, height: 34 },
+              spot: { x: 31, bottom: -7, height: 34 },
             },
             {
               ...fromBehind,
               who: "duskveil",
-              spot: { x: 40, bottom: -7, height: 34 },
+              spot: { x: 42, bottom: -7, height: 34 },
             },
             {
               ...fromBehind,
               who: "shadopus",
-              spot: { x: 69, bottom: -7, height: 32 },
+              spot: { x: 67, bottom: -7, height: 32 },
             },
           ],
           sounds: [
