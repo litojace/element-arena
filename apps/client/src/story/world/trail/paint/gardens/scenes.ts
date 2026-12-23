@@ -28,13 +28,12 @@ export const GARDENS_SCENES = {
     far("rowHouse", 181, 14, 1, "houses"),
     tree("cherry", -180, 26, 1.05),
     tree("evergreen", 172, 110, 1),
-    tree("cherry", 214, 150, 0.9),
+    tree("cherry", 181, 196, 0.86),
     before("shrub", 170),
     before("shrub", -150, 18, 0.85),
   ],
   // Roofs over the quay, where Duskveil keeps watch.
   quayRoofs: [
-    far("rowboat", -350, 14, 1),
     lantern(-134),
     far("tallHouse", -181, 16, 1, "houses"),
     far("tallHouse", 181, 14, 1, "houses"),
@@ -43,7 +42,7 @@ export const GARDENS_SCENES = {
     tree("cherry", -170, 150, 1),
     before("shrub", 160),
     before("shrub", 205, 20, 0.8),
-    before("lilyPond", -166, 56),
+    before("lilyPond", -181, 56),
   ],
   // The hedge maze: a corner of it each side, a cat cut from the green in
   // its ways; one of the two has a cat on its hedge that is not green.

@@ -7,10 +7,11 @@
  * (vale/shapes.ts) and draws them at the same size (vale/draw.ts).
  */
 import { GARDENS_SHAPES, type GardensKind } from "./gardens/shapes";
+import { PEAKS_SHAPES, type PeaksKind } from "./peaks/shapes";
 import { SHALLOWS_SHAPES, type ShallowsKind } from "./shallows/shapes";
 import { VALE_SHAPES, type ValeKind } from "./vale/shapes";
 
-export type PropKind = ValeKind | ShallowsKind | GardensKind;
+export type PropKind = ValeKind | ShallowsKind | GardensKind | PeaksKind;
 
 export interface PropShape {
   /** Width and height at size 1, in painting units. */
@@ -29,6 +30,8 @@ export interface PropShape {
   flat?: boolean;
   /** A run of wall: its shadow is a strip along its foot. */
   long?: boolean;
+  /** Its painter lays its own shade: it takes no contact shadow here. */
+  shaded?: boolean;
   /**
    * How deep its footprint is on the ground at size 1 (half its depth,
    * seen from the camera), for a building whose foot is its front edge:
@@ -41,4 +44,5 @@ export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
   ...VALE_SHAPES,
   ...SHALLOWS_SHAPES,
   ...GARDENS_SHAPES,
+  ...PEAKS_SHAPES,
 };

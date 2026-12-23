@@ -38,6 +38,10 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   way (`night.ts`, as the comic does). What burns hands its lamps to the
   `burner` it stands with (`stand.ts`); a comic house carries its own from
   the sheet it is painted on (`gardens/lit-art.ts`).
+- `trail/paint/peaks/`: Candlewax Peaks (chapter 6), at dusk: `zones.ts`
+  says where each stop's own land runs, so the ground (`cover.ts`), the
+  road and what rises behind them (`slopes.ts`, `wish-wall.ts`) all change
+  at the same places; `high-steps.ts` and `terrace.ts` are its built things.
 - `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
   on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'

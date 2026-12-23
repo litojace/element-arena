@@ -11,6 +11,7 @@ import type { Burner, Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
 import type { Placement } from "./trail-placement";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
+import { PEAKS_DRAW } from "./peaks/draw";
 import { SHALLOWS_DRAW } from "./shallows/draw";
 import { VALE_DRAW } from "./vale/draw";
 
@@ -18,6 +19,7 @@ const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...VALE_DRAW,
   ...SHALLOWS_DRAW,
   ...GARDENS_DRAW,
+  ...PEAKS_DRAW,
 };
 
 const stand = (p: Placement, burner?: Burner): Stand => ({
@@ -34,8 +36,9 @@ const stand = (p: Placement, burner?: Burner): Stand => ({
 export function contactShadows(c: Ctx, placements: readonly Placement[]) {
   castShade(c, (s) => {
     for (const p of placements) {
-      if (PROP_SHAPES[p.kind].flat) continue;
-      if (PROP_SHAPES[p.kind].long) {
+      const shape = PROP_SHAPES[p.kind];
+      if (shape.flat || shape.shaded) continue;
+      if (shape.long) {
         s.fillRect(p.box.x0, p.y - 3, p.box.x1 - p.box.x0, 3 + 9 * p.k);
         continue;
       }
@@ -43,7 +46,7 @@ export function contactShadows(c: Ctx, placements: readonly Placement[]) {
       // Longer the farther off: the sun is low, the ground recedes.
       const reach = 1 + hazeAt(p.y) * 1.5;
       // A building with a footprint (the Coliseum) shades round its own.
-      const depth = (PROP_SHAPES[p.kind].footDepth ?? 0) * p.k;
+      const depth = (shape.footDepth ?? 0) * p.k;
       s.beginPath();
       s.ellipse(
         p.x + w * 0.3 * reach,

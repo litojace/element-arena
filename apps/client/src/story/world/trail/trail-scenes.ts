@@ -73,7 +73,25 @@ export type TrailSceneId =
   /** The way up to the Yard: its wall, copies on it. */
   | "yardWall"
   /** The Keeper's lair: the Lantern Yard's gate, Inkpurr on its roof. */
-  | "lanternYard";
+  | "lanternYard"
+  /** Hearthhollow, its hearths out. */
+  | "hearthhollow"
+  /** Sandstorm Canyon's stacked pillars. */
+  | "redCanyon"
+  /** The same canyon under a rain of embers. */
+  | "emberRain"
+  /** The Wish Wall, hung with paper lanterns. */
+  | "wishWall"
+  /** The village square, its first hearth alight. */
+  | "firstHearth"
+  /** The chestnut grove, the count laid out in rows. */
+  | "chestnutGrove"
+  /** The festival's old fire ring on the High Steps. */
+  | "brazierRing"
+  /** The broad stair under the Terrace. */
+  | "terraceStair"
+  /** The Keeper's lair: the Sky Terrace, its three braziers cold. */
+  | "skyTerrace";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -105,6 +123,15 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c3-t5": "teahouse",
   "c3-t7": "yardWall",
   "c3-t8": "lanternYard",
+  "ch6.opening": "hearthhollow",
+  "c6-t1": "redCanyon",
+  "c6-t2": "emberRain",
+  "c6-s1": "wishWall",
+  "c6-t4": "firstHearth",
+  "c6-s2": "chestnutGrove",
+  "c6-t5": "brazierRing",
+  "c6-t7": "terraceStair",
+  "c6-t8": "skyTerrace",
 };
 
 /** The scene a stop sits in. */
