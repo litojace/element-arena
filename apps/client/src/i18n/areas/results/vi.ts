@@ -6,8 +6,7 @@ const lines: Lines<typeof results> = {
   "results.rewards.aria": "Trận này bạn nhận được gì",
   "results.pending.noXp":
     "Chưa có XP · chơi thật sự ít nhất 20 giây mới được tính nha.",
-  "results.pending.unavailable":
-    "Chưa lưu được XP. Kiểm tra kết nối và bản cập nhật cơ sở dữ liệu nha.",
+  "results.pending.unavailable": "Chưa lưu được XP. Kiểm tra mạng nha.",
   "results.pending.updating": "Đang cập nhật XP…",
   "results.list.separator": ", ",
 
