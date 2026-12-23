@@ -67,7 +67,7 @@ export const storyC5 = {
     "…There's no dark. So nobody needs me. So I look at lamps.",
   "story.ch5.dojo.soPretty": "And that one's SO pretty.",
   "story.ch5.dojo.echoes":
-    "Echoes! Leftovers from old tussles. They love anything that shines.",
+    "Echoes! Copies left over from old tussles. They love anything that shines.",
   "story.ch5.dojo.wakeItUp":
     "And somebody's floating in the middle. Should we wake it up?",
   "story.ch5.dojo.notWorried": "I'm awake. I'm just not worried.",

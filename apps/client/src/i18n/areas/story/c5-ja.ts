@@ -57,7 +57,7 @@ const lines: Lines<typeof storyC5> = {
     "…でも、もう暗くならない。わたしの出番がないの。だからランプを見てるの。",
   "story.ch5.dojo.soPretty": "しかも、あの光、すっっごくきれいなの。",
   "story.ch5.dojo.echoes":
-    "エコーだ！前の手合わせのあとに残ったやつ。光るものが大好きなの。",
+    "エコーだ！前の手合わせが残した分身。光るものが大好きなの。",
   "story.ch5.dojo.wakeItUp":
     "しかも、まん中に誰か浮いてる。起こしたほうがいい？",
   "story.ch5.dojo.notWorried": "起きてるよ。心配してないだけ。",

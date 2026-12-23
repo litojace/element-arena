@@ -58,7 +58,7 @@ const lines: Lines<typeof storyC5> = {
     "…Ya no hay oscuridad. Nadie me necesita. Por eso miro lámparas.",
   "story.ch5.dojo.soPretty": "Y esa de allá es TAN bonita.",
   "story.ch5.dojo.echoes":
-    "¡Ecos! Son lo que dejan los amistosos. Les encanta todo lo que brilla.",
+    "¡Ecos! Son copias que dejan los amistosos. Les encanta todo lo que brilla.",
   "story.ch5.dojo.wakeItUp":
     "Y hay alguien flotando en medio. ¿Estará durmiendo?",
   "story.ch5.dojo.notWorried": "No duermo. Es que no me preocupo.",

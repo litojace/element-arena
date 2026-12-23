@@ -60,7 +60,7 @@ const lines: Lines<typeof storyC5> = {
     "…Mà giờ đâu còn bóng tối. Không ai cần mình. Nên mình ngắm đèn.",
   "story.ch5.dojo.soPretty": "Mà cái ánh sáng kia thì ĐẸP ơi là đẹp.",
   "story.ch5.dojo.echoes":
-    "Echo kìa! Mấy trận giao lưu cũ để lại đó. Cái gì phát sáng là tụi nó mê.",
+    "Echo kìa! Bản sao mấy trận cũ để lại đó. Cái gì phát sáng là tụi nó mê.",
   "story.ch5.dojo.wakeItUp":
     "Mà có ai đang nổi ở giữa ao kìa. Mình gọi dậy không?",
   "story.ch5.dojo.notWorried": "Mình có ngủ đâu. Chỉ là mình không lo thôi.",

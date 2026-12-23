@@ -44,7 +44,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.nightLight": "我可是小夜灯。“怕黑吗？有我在。”",
   "story.ch5.dojo.noDark": "……可现在没有黑夜，就没人需要我了。所以我就去看灯。",
   "story.ch5.dojo.soPretty": "而且那道光，真的太、太、太好看了。",
-  "story.ch5.dojo.echoes": "是回响！以前切磋留下来的。会发光的它们都喜欢。",
+  "story.ch5.dojo.echoes": "是回响！以前切磋留下来的分身。会发光的它们都喜欢。",
   "story.ch5.dojo.wakeItUp": "中间还漂着一位。要不要叫醒它？",
   "story.ch5.dojo.notWorried": "我醒着呢。就是不担心。",
   "story.ch5.dojo.aBitWorried": "我有点担心。光这么强，中招会更疼。",

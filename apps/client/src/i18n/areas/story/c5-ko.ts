@@ -56,7 +56,7 @@ const lines: Lines<typeof storyC5> = {
     "…근데 어둠이 없어요. 아무도 제가 필요 없죠. 그래서 램프만 봐요.",
   "story.ch5.dojo.soPretty": "게다가 저 빛은 진짜 너무너무 예뻐요.",
   "story.ch5.dojo.echoes":
-    "에코다! 예전 대련에서 남은 애들이에요. 빛나는 건 다 좋아해요.",
+    "에코다! 예전 대련이 남긴 분신이에요. 빛나는 건 다 좋아해요.",
   "story.ch5.dojo.wakeItUp": "근데 한가운데 누가 떠 있어요. 깨워야 할까요?",
   "story.ch5.dojo.notWorried": "깨어 있어요. 그냥 걱정이 안 될 뿐이에요.",
   "story.ch5.dojo.aBitWorried":
