@@ -16,6 +16,13 @@ export const warned = (state: Snapshot) =>
   state.raid!.warnings.some((w) => w.at > state.time);
 
 /**
+ * A hit's own warning can still stand on the frame it lands: what covers the
+ * whole court waits for it to go, or it would be covered twice.
+ */
+export const stillWarned = (state: Snapshot, cast: { id: number }) =>
+  state.raid!.warnings.some((w) => w.id === cast.id);
+
+/**
  * The age at which what this hit left starts to go, having struck at age
  * `from`: earlier once the next warning is on the floor, and never later again.
  */

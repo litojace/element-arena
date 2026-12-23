@@ -13,22 +13,34 @@ over, and is held to 0.15 and 0.08 like any other attack, with one exception:
 Inkpurr's opens by casting its signature, Mirror Split, so it is held
 to the signature's 0.30 and 0.15. It can't be lighter than the split it shows.
 
+**Flat color** is every plain fill on the court, dark or white, however thin, in
+screens (the highest frame): the dark that Thunder Snore lays, the cloud of
+Dream Tide and Nightfall's night are there and in no other column. Its ceiling
+is about 1.25 screens for as long as an attack lasts and 1.5 for under 0.3 s,
+and never more at Low than at High. That is a judgment, not a measurement on a
+weak phone.
+
+Cragmuff, Tidelotl, Inkpurr and Snoozaku are measured on their new bodies
+(Bosses 2.0), whose anger levels add light of their own: it is in the new
+numbers, not in today's. The clear lane and the closing ring are measured on
+today's body.
+
 ## Cragmuff
 
-| Attack                | High                      | Medium                    | Low                       |
-| --------------------- | ------------------------- | ------------------------- | ------------------------- |
-| Ground Slam ★         | 0.69 / 0.38 → 0.24 / 0.20 | 0.69 / 0.38 → 0.24 / 0.20 | 0.37 / 0.21 → 0.08 / 0.07 |
-| Mountain Charge       | 0.46 / 0.24 → 0.10 / 0.06 | 0.46 / 0.24 → 0.10 / 0.06 | 0.25 / 0.13 → 0.05 / 0.03 |
-| Rock Volley           | 0.41 / 0.06 → 0.06 / 0.05 | 0.41 / 0.06 → 0.06 / 0.05 | 0.20 / 0.04 → 0.04 / 0.04 |
-| Falling Debris        | 0.22 / 0.11 → 0.05 / 0.03 | 0.22 / 0.11 → 0.05 / 0.03 | 0.11 / 0.06 → 0.04 / 0.02 |
-| Chasing Eruption      | 0.24 / 0.03 → 0.05 / 0.03 | 0.24 / 0.03 → 0.05 / 0.03 | 0.12 / 0.03 → 0.03 / 0.02 |
-| Shared Meteor         | 0.60 / 0.30 → 0.07 / 0.05 | 0.59 / 0.30 → 0.07 / 0.05 | 0.30 / 0.15 → 0.06 / 0.04 |
-| New chapter           | 0.62 / 0.05 → 0.10 / 0.07 | 0.62 / 0.06 → 0.10 / 0.07 | 0.31 / 0.05 → 0.04 / 0.03 |
-| Beaten                | 0.17 / 0.13 → 0.10 / 0.08 | 0.16 / 0.14 → 0.09 / 0.07 | 0.10 / 0.08 → 0.06 / 0.05 |
-| Avalanche (Ascendant) | 0.71 / 0.42 → 0.11 / 0.08 | 0.72 / 0.42 → 0.11 / 0.08 | 0.40 / 0.24 → 0.07 / 0.06 |
-| Avalanche, clear lane | 0.18 / 0.15 → 0.09 / 0.07 | 0.17 / 0.15 → 0.09 / 0.07 | 0.10 / 0.09 → 0.07 / 0.06 |
-| Closing ring of fire  | 0.06 / 0.05 → 0.03 / 0.03 | 0.06 / 0.05 → 0.03 / 0.03 | 0.06 / 0.04 → 0.01 / 0.01 |
-| Twin Slam (Ascendant) | 0.65 / 0.43 → 0.29 / 0.24 | 0.65 / 0.43 → 0.30 / 0.24 | 0.34 / 0.23 → 0.10 / 0.09 |
+| Attack                | High                      | Medium                    | Low                       | Flat color, High |
+| --------------------- | ------------------------- | ------------------------- | ------------------------- | ---------------- |
+| Ground Slam ★         | 0.69 / 0.38 → 0.24 / 0.20 | 0.69 / 0.38 → 0.24 / 0.20 | 0.37 / 0.21 → 0.08 / 0.07 | 0.20 → 0.27      |
+| Mountain Charge       | 0.46 / 0.24 → 0.10 / 0.06 | 0.46 / 0.24 → 0.10 / 0.06 | 0.25 / 0.13 → 0.05 / 0.03 | 0.14 → 0.13      |
+| Rock Volley           | 0.41 / 0.06 → 0.09 / 0.05 | 0.41 / 0.06 → 0.09 / 0.05 | 0.20 / 0.04 → 0.04 / 0.04 | 0.14 → 0.21      |
+| Falling Debris        | 0.22 / 0.11 → 0.03 / 0.03 | 0.22 / 0.11 → 0.03 / 0.03 | 0.11 / 0.06 → 0.03 / 0.02 | 0.07 → 0.09      |
+| Chasing Eruption      | 0.24 / 0.03 → 0.04 / 0.03 | 0.24 / 0.03 → 0.04 / 0.03 | 0.12 / 0.03 → 0.02 / 0.02 | 0.05 → 0.07      |
+| Shared Meteor         | 0.60 / 0.30 → 0.07 / 0.05 | 0.59 / 0.30 → 0.07 / 0.05 | 0.30 / 0.15 → 0.06 / 0.04 | 0.07 → 0.07      |
+| New chapter           | 0.62 / 0.05 → 0.10 / 0.07 | 0.62 / 0.06 → 0.10 / 0.07 | 0.31 / 0.05 → 0.04 / 0.03 | 0.03 → 0.10      |
+| Beaten                | 0.17 / 0.13 → 0.10 / 0.08 | 0.16 / 0.14 → 0.09 / 0.07 | 0.10 / 0.08 → 0.06 / 0.05 | 0.04 → 0.02      |
+| Avalanche (Ascendant) | 0.71 / 0.42 → 0.11 / 0.08 | 0.72 / 0.42 → 0.11 / 0.08 | 0.40 / 0.24 → 0.07 / 0.06 | 0.14 → 0.13      |
+| Avalanche, clear lane | 0.18 / 0.15 → 0.09 / 0.07 | 0.17 / 0.15 → 0.09 / 0.07 | 0.10 / 0.09 → 0.07 / 0.06 | –                |
+| Closing ring of fire  | 0.06 / 0.05 → 0.03 / 0.03 | 0.06 / 0.05 → 0.03 / 0.03 | 0.06 / 0.04 → 0.01 / 0.01 | –                |
+| Twin Slam (Ascendant) | 0.65 / 0.43 → 0.30 / 0.24 | 0.65 / 0.43 → 0.30 / 0.24 | 0.34 / 0.23 → 0.10 / 0.09 | 0.25 → 0.33      |
 
 Today's Rock Volley peak is a single frame: a run that also took pictures
 missed it and read 0.13. Its heaviest second, the eruption's and the new
@@ -48,20 +60,20 @@ picture (about 2 screens at High), and the bosses' attacks hardly show in it:
 
 ## Tidelotl
 
-| Attack                       | High                      | Medium                    | Low                       |
-| ---------------------------- | ------------------------- | ------------------------- | ------------------------- |
-| Dive & Surface ★, tail sweep | 0.09 / 0.06 → 0.22 / 0.17 | 0.08 / 0.04 → 0.22 / 0.17 | 0.08 / 0.04 → 0.15 / 0.06 |
-| Tidal Wave, high             | 0.03 / 0.02 → 0.16 / 0.16 | 0.03 / 0.02 → 0.16 / 0.16 | 0.02 / 0.01 → 0.10 / 0.10 |
-| Tidal Wave, low              | 0.03 / 0.02 → 0.10 / 0.09 | 0.03 / 0.02 → 0.09 / 0.09 | 0.02 / 0.01 → 0.09 / 0.09 |
-| Bubble Barrage               | 0.14 / 0.09 → 0.02 / 0.01 | 0.14 / 0.07 → 0.01 / 0.01 | 0.14 / 0.07 → 0.01 / 0.01 |
-| High Tide                    | 0.02 / 0.01 → 0.15 / 0.08 | 0.02 / 0.01 → 0.15 / 0.08 | 0.02 / 0.01 → 0.09 / 0.04 |
-| Undertow                     | 0.03 / 0.02 → 0.11 / 0.10 | 0.03 / 0.01 → 0.10 / 0.09 | 0.03 / 0.01 → 0.06 / 0.05 |
-| Bubble prison                | 0.02 / 0.01 → 0.02 / 0.01 | 0.02 / 0.01 → 0.02 / 0.01 | 0.02 / 0.01 → 0.02 / 0.01 |
-| An island sinks              | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.03 / 0.01 |
-| New chapter                  | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 |
-| Beaten                       | 0.06 / 0.03 → 0.07 / 0.04 | 0.04 / 0.02 → 0.05 / 0.02 | 0.03 / 0.02 → 0.04 / 0.02 |
-| Breaker Wall (Ascendant)     | 0.06 / 0.04 → 0.12 / 0.12 | 0.06 / 0.04 → 0.12 / 0.12 | 0.06 / 0.04 → 0.09 / 0.09 |
-| Geyser Line (Ascendant)      | 0.11 / 0.08 → 0.11 / 0.08 | 0.09 / 0.07 → 0.11 / 0.08 | 0.08 / 0.07 → 0.08 / 0.06 |
+| Attack                       | High                      | Medium                    | Low                       | Flat color, High |
+| ---------------------------- | ------------------------- | ------------------------- | ------------------------- | ---------------- |
+| Dive & Surface ★, tail sweep | 0.09 / 0.06 → 0.22 / 0.17 | 0.08 / 0.04 → 0.22 / 0.17 | 0.08 / 0.04 → 0.15 / 0.06 | 0.05 → 0.10      |
+| Tidal Wave, high             | 0.03 / 0.02 → 0.16 / 0.16 | 0.03 / 0.02 → 0.16 / 0.16 | 0.02 / 0.01 → 0.10 / 0.10 | 0.13 → 0.02      |
+| Tidal Wave, low              | 0.03 / 0.02 → 0.10 / 0.09 | 0.03 / 0.02 → 0.10 / 0.09 | 0.02 / 0.01 → 0.09 / 0.09 | 0.11 → 0.07      |
+| Bubble Barrage               | 0.14 / 0.09 → 0.02 / 0.01 | 0.14 / 0.07 → 0.02 / 0.01 | 0.14 / 0.07 → 0.01 / 0.01 | 0.07 → 0.06      |
+| High Tide                    | 0.02 / 0.01 → 0.15 / 0.08 | 0.02 / 0.01 → 0.15 / 0.08 | 0.02 / 0.01 → 0.09 / 0.04 | 0.01 → 0.01      |
+| Undertow                     | 0.03 / 0.02 → 0.11 / 0.10 | 0.03 / 0.01 → 0.10 / 0.09 | 0.03 / 0.01 → 0.06 / 0.05 | 0.17 → 0.01      |
+| Bubble prison                | 0.02 / 0.01 → 0.02 / 0.01 | 0.02 / 0.01 → 0.02 / 0.01 | 0.02 / 0.01 → 0.02 / 0.01 | 0.02 → 0.02      |
+| An island sinks              | 0.00 / 0.00 → 0.00 / 0.00 | 0.00 / 0.00 → 0.00 / 0.00 | 0.00 / 0.00 → 0.00 / 0.00 | 0.01 → 0.04      |
+| New chapter                  | 0.00 / 0.00 → 0.12 / 0.07 | 0.00 / 0.00 → 0.12 / 0.07 | 0.00 / 0.00 → 0.07 / 0.04 | 0.01 → 0.01      |
+| Beaten                       | 0.06 / 0.03 → 0.07 / 0.03 | 0.04 / 0.02 → 0.04 / 0.02 | 0.03 / 0.02 → 0.04 / 0.02 | 0.02 → 0.03      |
+| Breaker Wall (Ascendant)     | 0.06 / 0.04 → 0.12 / 0.12 | 0.06 / 0.04 → 0.12 / 0.12 | 0.06 / 0.04 → 0.09 / 0.09 | 0.90 → 0.90      |
+| Geyser Line (Ascendant)      | 0.11 / 0.08 → 0.11 / 0.08 | 0.09 / 0.07 → 0.11 / 0.08 | 0.08 / 0.07 → 0.08 / 0.06 | 0.09 → 0.13      |
 
 A wall of water must fill the strip that hits, so these stay over the ordinary
 ceiling: the high wave (0.16), and at Low the high wave (0.10), the low wave
@@ -81,23 +93,22 @@ With four raiders all casting:
 
 ## Inkpurr
 
-| Attack                      | High                      | Medium                    | Low                       |
-| --------------------------- | ------------------------- | ------------------------- | ------------------------- |
-| Shadow Lunge                | 0.03 / 0.02 → 0.09 / 0.06 | 0.03 / 0.02 → 0.08 / 0.06 | 0.02 / 0.02 → 0.08 / 0.06 |
-| Grasping Hands              | 0.04 / 0.02 → 0.15 / 0.12 | 0.03 / 0.02 → 0.15 / 0.12 | 0.03 / 0.02 → 0.06 / 0.05 |
-| Lantern Snuff               | 0.11 / 0.07 → 0.02 / 0.01 | 0.10 / 0.07 → 0.02 / 0.01 | 0.10 / 0.06 → 0.01 / 0.01 |
-| Creeping Curse              | 0.07 / 0.04 → 0.04 / 0.03 | 0.07 / 0.04 → 0.04 / 0.03 | 0.07 / 0.04 → 0.03 / 0.03 |
-| Mirror Split ★              | 0.07 / 0.04 → 0.18 / 0.15 | 0.07 / 0.04 → 0.20 / 0.16 | 0.07 / 0.04 → 0.13 / 0.11 |
-| Nightmare Pulse             | 0.15 / 0.10 → 0.11 / 0.05 | 0.15 / 0.09 → 0.11 / 0.05 | 0.14 / 0.09 → 0.08 / 0.04 |
-| New chapter, with its split | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.14 / 0.12 |
-| Beaten                      | 0.06 / 0.03 → 0.10 / 0.08 | 0.04 / 0.02 → 0.09 / 0.07 | 0.03 / 0.02 → 0.07 / 0.06 |
-| Nightfall (Ascendant)       | 0.02 / 0.02 → 0.09 / 0.08 | 0.02 / 0.02 → 0.09 / 0.08 | 0.02 / 0.02 → 0.07 / 0.07 |
-| Shade Pounce (Ascendant)    | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.03 |
+| Attack                      | High                      | Medium                    | Low                       | Flat color, High |
+| --------------------------- | ------------------------- | ------------------------- | ------------------------- | ---------------- |
+| Shadow Lunge                | 0.03 / 0.02 → 0.09 / 0.07 | 0.03 / 0.02 → 0.09 / 0.06 | 0.02 / 0.02 → 0.08 / 0.06 | 0.07 → 0.04      |
+| Grasping Hands              | 0.04 / 0.02 → 0.15 / 0.12 | 0.03 / 0.02 → 0.15 / 0.12 | 0.03 / 0.02 → 0.06 / 0.05 | 0.83 → 0.81      |
+| Lantern Snuff               | 0.11 / 0.07 → 0.02 / 0.02 | 0.10 / 0.07 → 0.02 / 0.01 | 0.10 / 0.06 → 0.01 / 0.01 | 0.02 → 0.05      |
+| Creeping Curse              | 0.07 / 0.04 → 0.04 / 0.03 | 0.07 / 0.04 → 0.04 / 0.03 | 0.07 / 0.04 → 0.03 / 0.03 | 0.05 → 0.07      |
+| Mirror Split ★              | 0.07 / 0.04 → 0.18 / 0.15 | 0.07 / 0.04 → 0.20 / 0.16 | 0.07 / 0.04 → 0.13 / 0.11 | 0.02 → 0.02      |
+| Nightmare Pulse             | 0.15 / 0.10 → 0.11 / 0.05 | 0.15 / 0.09 → 0.11 / 0.05 | 0.14 / 0.09 → 0.08 / 0.03 | 0.18 → 0.18      |
+| New chapter, with its split | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.14 / 0.12 | 0.02 → 0.01      |
+| Beaten                      | 0.06 / 0.03 → 0.10 / 0.08 | 0.04 / 0.02 → 0.09 / 0.07 | 0.03 / 0.02 → 0.07 / 0.06 | 0.02 → 0.02      |
+| Nightfall (Ascendant)       | 0.02 / 0.02 → 0.09 / 0.08 | 0.02 / 0.02 → 0.09 / 0.08 | 0.02 / 0.02 → 0.07 / 0.06 | 1.41 → 1.12      |
+| Shade Pounce (Ascendant)    | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.03 | 0.17 → 0.20      |
 
 A new chapter opens with a Mirror Split, so it is held to the signature's
 ceiling. Grasping Hands strikes 1.2 times as large at High and Medium and keeps
-its size at Low. Nightfall's flat dark over the yard isn't in these numbers: they count glow,
-smoke and pictures.
+its size at Low.
 
 With four raiders all casting (Nightfall and the split a little before they
 were last made lighter):
@@ -117,25 +128,19 @@ were last made lighter):
 | Attack                 | High                      | Medium                    | Low                       | Flat color, High |
 | ---------------------- | ------------------------- | ------------------------- | ------------------------- | ---------------- |
 | Lullaby                | 0.01 / 0.00 → 0.04 / 0.04 | 0.01 / 0.00 → 0.04 / 0.04 | 0.01 / 0.00 → 0.02 / 0.02 | 0.01 → 0.22      |
-| Trunk Slam             | 0.07 / 0.04 → 0.02 / 0.01 | 0.07 / 0.04 → 0.02 / 0.01 | 0.05 / 0.03 → 0.01 / 0.01 | 0.08 → 0.15      |
-| Dream Bubbles          | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.01 → 0.01      |
-| Falling Stars          | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.08 / 0.05 | 0.09 → 0.16      |
-| Whale Song ★           | 0.10 / 0.01 → 0.26 / 0.23 | 0.10 / 0.01 → 0.26 / 0.23 | 0.10 / 0.01 → 0.12 / 0.11 | 0.06 → 2.20      |
-| Dream solved           | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.03 / 0.01 | 0.01 → 0.02      |
+| Trunk Slam             | 0.07 / 0.04 → 0.02 / 0.01 | 0.07 / 0.04 → 0.02 / 0.01 | 0.05 / 0.03 → 0.01 / 0.01 | 0.08 → 0.11      |
+| Dream Bubbles          | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.01 → 0.00      |
+| Falling Stars          | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.08 / 0.04 | 0.09 → 0.15      |
+| Thunder Snore ★        | 0.10 / 0.01 → 0.26 / 0.23 | 0.10 / 0.01 → 0.26 / 0.23 | 0.10 / 0.01 → 0.12 / 0.11 | 0.06 → 0.78      |
+| Dream solved           | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.03 / 0.01 | 0.01 → 0.01      |
 | Nightmare              | 0.08 / 0.04 → 0.11 / 0.04 | 0.08 / 0.04 → 0.11 / 0.04 | 0.08 / 0.04 → 0.07 / 0.02 | 0.01 → 0.04      |
-| New chapter            | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.07 / 0.04 | 0.02 → 0.01      |
-| Beaten                 | 0.08 / 0.06 → 0.07 / 0.06 | 0.07 / 0.05 → 0.07 / 0.06 | 0.06 / 0.05 → 0.04 / 0.04 | 0.02 → 0.02      |
-| Dream Tide (Ascendant) | 0.00 / 0.00 → 0.12 / 0.09 | 0.00 / 0.00 → 0.12 / 0.09 | 0.00 / 0.00 → 0.06 / 0.05 | 0.94 → 1.99      |
+| New chapter            | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.07 / 0.05 | 0.02 → 0.01      |
+| Beaten                 | 0.08 / 0.06 → 0.07 / 0.06 | 0.07 / 0.05 → 0.06 / 0.05 | 0.06 / 0.05 → 0.05 / 0.04 | 0.02 → 0.02      |
+| Dream Tide (Ascendant) | 0.00 / 0.00 → 0.12 / 0.10 | 0.00 / 0.00 → 0.12 / 0.10 | 0.00 / 0.00 → 0.07 / 0.05 | 0.94 → 1.33      |
 
 Thunder Snore is the signature: 0.30 at High and Medium and 0.15 at Low are its
 ceilings. A new chapter and Dream Tide have nothing to be compared with today.
 Falling Stars is at the 0.15 of the other attacks for the moment it lands.
-
-**Flat color** is every plain fill on the court, dark or white, however thin, in
-screens: the dark that Thunder Snore lays and the cloud of Dream Tide are there
-and in no other column. Its ceiling is about 1.25 screens for as long as an
-attack lasts and 1.5 for under 0.3 s at High, and never more at Low than at
-High. That is a judgment, not a measurement on a weak phone.
 
 The Lullaby's stave is as wide as what hits: the server hits from 22 px inside
 each ring to 22 px outside of it (`SOMNARA.lullaby.width`, `raid-somnara.ts`),

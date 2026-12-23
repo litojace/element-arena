@@ -5,6 +5,7 @@ import {
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
 import { TIDE_AWAKE_COLOR, tideBand } from "../../ascendant-snoozaku-art";
+import { stillWarned } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
@@ -86,6 +87,8 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
     awake = (kept.awake ??= awakePad(stage)),
     { pads } = ASCENDANT_SNOOZAKU,
     over = smooth(age / 0.24) * (1 - smooth((age - 0.4) / 0.7));
+  // (Which pad it was is only told as it lands: noted above, before it waits.)
+  if (stillWarned(stage.state, hit.cast)) return;
   shade(
     stage,
     { ...(awake ?? { x: 800, y: 450 }), radius: awake ? R : 0.5 },

@@ -5,6 +5,7 @@ import {
   lanternRadius,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
+import { stillWarned } from "../kit/aftermath";
 import { closeIn } from "../kit/edges";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth } from "../kit/motion";
@@ -84,16 +85,14 @@ function stars(stage: Stage, alpha: number, lit: readonly Lit[]) {
 }
 /** Falls on the whole yard at once, holds a beat, then lifts. */
 export function drawNight(stage: Stage, { age, cast, warning }: Landing) {
-  const { lanterns = [], trait, warnings = [] } = stage.state.raid!,
+  const { lanterns = [], trait } = stage.state.raid!,
     radius = lanternRadius(trait),
     lamps = lanterns.filter((l) => l.lit).map(({ x, y }) => ({ x, y, radius })),
     pools = warning?.pools ?? [],
     lit = [...pools, ...lamps],
     dark = smooth(age / 0.07) * (1 - smooth((age - 0.4) / 0.65)),
     { ground, floorSolid } = stage.fx;
-  // The dark takes over from its warning at once: both would cover the yard
-  // twice, and the warning can still stand on the frame of the hit.
-  if (dark < 0.02 || warnings.some((w) => w.id === cast.id)) return;
+  if (dark < 0.02 || stillWarned(stage.state, cast)) return;
   // It lies on the paving, wall to wall, under the lanterns' own light: that
   // shines on in it, to the edge the yard draws for it.
   ground.fillStyle(INK.body[0], DARK * dark).fillRect(0, 0, 1600, 900);

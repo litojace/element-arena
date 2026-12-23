@@ -281,6 +281,25 @@ describe("Dream Tide", () => {
   ];
   const withEvents = (stage: Stage) =>
     Object.assign(stage.state, { events }) && stage;
+  it("waits for the warning's own dark to be gone before the tide comes", () => {
+    const drawn = (warnings: object[]) =>
+      pictured(false, { boss, warnings }, (stage) =>
+        drawTide(stage, landing("dream-tide", 0.2, { radius: 0 }) as never),
+      ).length;
+    expect(drawn([warning("dream-tide", { id: 7, at: 10 })])).toBe(0);
+    expect(drawn([])).toBeGreaterThan(0);
+  });
+  it("notes the pad that stayed awake even while it waits", () => {
+    const hit = landing("dream-tide", 0.03, { radius: 0 }) as never;
+    pictured(
+      false,
+      { boss, warnings: [warning("dream-tide", { id: 7, at: 10 })] },
+      (stage) => drawTide(withEvents(stage), hit),
+    );
+    expect((hit as { kept: object }).kept).toMatchObject({
+      awake: { x: 520, y: 620 },
+    });
+  });
   it("says nothing of the waking pad while it rolls in", () => {
     const rolling = (told: boolean) =>
       pictured(false, { boss }, (stage) =>
