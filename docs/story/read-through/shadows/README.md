@@ -6,11 +6,11 @@ For LEAD (23 Dec 2026). Real comic pages, still. Nothing here is on a chapter br
 
 A patch holds the shared drawing and that chapter's own data. Apply it with `git apply` on the commit named; each was applied there and gives exactly the files that were checked. Every head below has the shared comic head f690c8d2f (purple Echoes, smiling villagers). Chapter 5 already holds the first cut, so its patch is only what came after.
 
-The shared head's last commit (3f67cdf9d) is in every branch now. Chapters 2 to 7 have merged their patches; compared with the checked trees, their shadows are the same. Chapter 1 and the finale still have theirs to take (13:30 UTC, 23 Dec).
+The shared head's last commit (3f67cdf9d) is in every branch now. Chapters 1 to 7 have merged their patches; for chapters 2 to 7, compared with the checked trees, their shadows are the same. The finale still has its own to take (14:15 UTC, 23 Dec).
 
 | Patch             | On                                          | Story and comic unit tests | Comics read whole                       |
 | ----------------- | ------------------------------------------- | -------------------------- | --------------------------------------- |
-| `chapter-1.patch` | `claude/story-ch1-panels` at 33164b8f8      | all pass                   | pass                                    |
+| `chapter-1.patch` | `claude/story-ch1-panels` at 33164b8f8      | all pass                   | pass; merged by its session (2a8855c40) |
 | `chapter-2.patch` | `claude/story-chapter-2-next` at 371f48f98  | all pass                   | pass; merged by its session (fbc9c826e) |
 | `chapter-3.patch` | `claude/story-chapter-3` at 8b8161eb2       | 5 fail                     | pass; merged by its session (9cd6809c7) |
 | `chapter-4.patch` | `claude/story-chapter-4` at bd0ff0d4d       | 6 fail                     | pass; merged by its session (28773d1bb) |
@@ -21,7 +21,7 @@ The shared head's last commit (3f67cdf9d) is in every branch now. Chapters 2 to 
 
 The tests that fail are of the trail, the stage catalog and the painters: work each branch still waits for. For chapters 3, 4 and the finale the same ones fail on the head named, without the patch.
 
-**`sitters.patch`, for every branch that already took its patch** (chapters 2 to 7 and the 2.0 cast): a champion that floats comes down to sit, so its picture no longer waits for a bob it doesn't have. Without it `tests/visual/story-comic-skins.spec.ts` fails for a sitting Auralynx in Goldmend and Nova Vanguard, whose cape hangs 3.0 under its feet (limit 2.5). It applies on all seven heads (14:00 UTC, 23 Dec). `chapter-1.patch` and `finale.patch` already hold it. Checked on chapter 6 and the finale: all 18 champions pass, and so does the whole cast's shadow check on the finale. Found by the sessions of chapters 6 and 7.
+**`sitters.patch`, for every branch that already took its patch** (chapters 1 to 7 and the 2.0 cast): a champion that floats comes down to sit, so its picture no longer waits for a bob it doesn't have. Without it `tests/visual/story-comic-skins.spec.ts` fails for a sitting Auralynx in Goldmend and Nova Vanguard: at that moment one of the crystals that circle it goes by under its foot (3.0, limit 2.5). With it, chapter 1's exemption for those two skins (e048c12fe) isn't needed and should go, so the limit still guards their capes. `finale.patch` already holds it. Checked on chapters 1 and 6 and the finale: all 18 champions pass, on chapter 1 without the exemption. The whole cast's shadow check passes on chapter 1 and the finale. Found by the sessions of chapters 6 and 7; chapter 1's saw that it was a crystal.
 
 **Comics read whole:** every page in English at 667x375 and Vietnamese at 852x393. The whole cast's check (front, side, back; on the floor and up on a thing) passes on the branches of chapters 5 and 7 and the finale, which between them have everybody. It was not run again on the other branches after the last change to how feet are read.
 
@@ -59,3 +59,5 @@ It stands at 27 %, where the paving begins (about 28.5 %). The far half of its s
 
 - `chapter-1-villagers.webp`: every page of chapter 1 with Plod, Acorn, Sir Prickle, Coach Cocoa or Cragmuff, their feet at 3x, with the shadows as they are now.
 - `six-pages-667.webp`, `six-pages-1440.webp`: before on the left, after on the right. `feet-3x-667.webp`: the same at the feet. `echoes-3x.webp`: chapter 3's Echoes on the roof.
+
+`up-on-chapters-1-7-852.webp`, `walks-chapter-1-852.webp`, `walks-chapter-7-852.webp`: the same two chapters at 852x393, the size of a phone with the Dynamic Island. Every walk and everyone up on something: the shadow is under the feet on each, as at 844x390. The two empty tiles are again the Echoes on the stair before they land.
