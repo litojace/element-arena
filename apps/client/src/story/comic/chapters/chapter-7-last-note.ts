@@ -194,7 +194,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
       ],
     },
     {
-      // Side by side, over everyone.
+      // Side by side, over everyone. Auralynx comes up for what it came to town
+      // to hear (chapter-7-listen.ts): it is there when something answers.
       id: "listen-now",
       panels: [
         {
@@ -227,6 +228,14 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "up",
               spot: { x: 61, bottom: 14, height: 21 },
+            },
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              walkIn: { from: 34, ms: 2200 },
+              spot: { x: 72, bottom: 14, height: 24 },
             },
           ],
           bubbles: [

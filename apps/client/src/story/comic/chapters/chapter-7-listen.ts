@@ -116,7 +116,7 @@ export const CHAPTER_7_LISTEN: Comic = {
       id: "holding-on",
       panels: [
         {
-          backdrop: "coilworks-street-close",
+          backdrop: "coilworks-street-out-close",
           width: 1,
           ms: 4600,
           camera: {
@@ -167,7 +167,7 @@ export const CHAPTER_7_LISTEN: Comic = {
       id: "no-idea",
       panels: [
         {
-          backdrop: "coilworks-street-close",
+          backdrop: "coilworks-street-out-close",
           width: 1,
           ms: 2800,
           camera: {
@@ -342,7 +342,7 @@ export const CHAPTER_7_LISTEN: Comic = {
       id: "last-of-seven",
       panels: [
         {
-          backdrop: "ring-storm-close",
+          backdrop: "switchyard-close",
           width: 1,
           ms: 5600,
           cues: [
@@ -390,7 +390,7 @@ export const CHAPTER_7_LISTEN: Comic = {
       id: "two-short",
       panels: [
         {
-          backdrop: "ring-storm-close",
+          backdrop: "switchyard-close",
           width: 1,
           ms: 3800,
           cues: [{ at: 100, cue: "current", volume: 0.4 }],
@@ -435,7 +435,7 @@ export const CHAPTER_7_LISTEN: Comic = {
       id: "missing-word",
       panels: [
         {
-          backdrop: "ring-storm-close",
+          backdrop: "switchyard-close",
           width: 0.62,
           ms: 4600,
           cues: [
@@ -485,7 +485,7 @@ export const CHAPTER_7_LISTEN: Comic = {
           ],
         },
         {
-          backdrop: "ring-storm-close",
+          backdrop: "switchyard-close",
           width: 0.38,
           ms: 2600,
           cues: [{ at: 100, cue: "current", volume: 0.3 }],

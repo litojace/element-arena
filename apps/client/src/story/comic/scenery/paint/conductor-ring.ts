@@ -13,6 +13,7 @@ import {
 } from "../../../../world-art/conductor-ring-parts";
 import { FRAME, HORIZON } from "../vale-frame";
 import { bloom, css, fbm, ink, mix, pen, type Ctx, type RGB } from "./brush";
+import { closeBy } from "./coilworks-close";
 import { plate, slab, stormShade, underfoot } from "./coilworks-form";
 import { layer, leftPiece } from "./coilworks-frame";
 import { cut } from "./cut-picture";
@@ -27,8 +28,8 @@ import {
   switchLever,
 } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
-import { deckClose, south, stair } from "./conductor-ring-south";
-import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { south, stair } from "./conductor-ring-south";
+import type { ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -288,6 +289,7 @@ export const CONDUCTOR_RING_SET = {
   id: "conductor-ring",
   soft: {
     "ring-top-soft": { from: "ring-top", blur: 9 },
+    "ring-lower-soft": { from: "ring-lower", blur: 9 },
     "ring-south-soft": { from: "ring-south", blur: 9 },
   },
   pictures: {
@@ -297,7 +299,8 @@ export const CONDUCTOR_RING_SET = {
     "ring-cap": cut(RING_CAP, nearCap),
     "ring-south": layer(south, { opaque: true }),
     "ring-stair": layer(stair),
-    "ring-deck-close": { ...layer(deckClose), scale: DEN_SCALE / 2 },
+    // Someone from the chest up on that stair's deck: its floor under them.
+    "ring-deck-close": closeBy(stair, 2.3),
     "ring-coil": leftPiece(NEAR_COIL.w, NEAR_COIL.h, nearCoil(true)),
     "ring-coil-still": leftPiece(NEAR_COIL.w, NEAR_COIL.h, nearCoil(false)),
     "ring-lever": leftPiece(460, 540, leverPiece),

@@ -7,7 +7,7 @@ import { FRAME, HORIZON } from "../vale-frame";
 import { bloom, type Ctx } from "./brush";
 import { house, type House } from "./coilworks-houses";
 import { ringFromAfar } from "./coilworks-machines";
-import { COIL } from "./coilworks-palette";
+import { COIL, powered, type Power } from "./coilworks-palette";
 import { lightning, rainCurtains, skyDome, stormClouds } from "./coilworks-sky";
 
 const { w: W, h: H } = FRAME;
@@ -15,7 +15,7 @@ const HY = H * HORIZON;
 /** The Ring in this sky: the middle of its deck's near edge, its width. */
 export const SKY_RING = { x: W * 0.52, y: HY - 118, w: 330 } as const;
 
-export function townSky(c: Ctx) {
+export function townSky(c: Ctx, power: Power) {
   skyDome(c, HY, "storm");
   stormClouds(c, HY, "storm");
   rainCurtains(c, HY * 0.5, HY + 20);
@@ -30,7 +30,7 @@ export function townSky(c: Ctx) {
     w: 5,
   });
   ringFromAfar(c, SKY_RING.x, SKY_RING.y, SKY_RING.w, 0.34);
-  townRoofs(c, (h) => h.side === "west");
+  townRoofs(c, (h) => powered(power, h.side));
 }
 
 /** The town's rooftops along the horizon, `lit` where someone has power. */

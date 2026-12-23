@@ -20,11 +20,13 @@ export const COILWORKS_SET = {
     "coilworks-out": layer((c) => wideTown(c, "none")),
     "coilworks-whole": layer((c) => wideTown(c, "both")),
     "coilworks-wire": layer(wideWire),
-    "coilworks-sky": layer(townSky, { opaque: true }),
+    "coilworks-sky": layer((c) => townSky(c, "west"), { opaque: true }),
+    "coilworks-sky-out": layer((c) => townSky(c, "none"), { opaque: true }),
   },
   soft: {
     "coilworks-far-soft": { from: "coilworks-far", blur: 9 },
     "coilworks-far-clear-soft": { from: "coilworks-far-clear", blur: 9 },
     "coilworks-sky-soft": { from: "coilworks-sky", blur: 9 },
+    "coilworks-sky-out-soft": { from: "coilworks-sky-out", blur: 9 },
   },
 } satisfies ScenerySet;

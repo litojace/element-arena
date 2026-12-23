@@ -114,11 +114,11 @@ export const COILWORKS_BACKDROPS = {
     floor: STREET,
     light: "moon",
   },
-  /** The same street once the storm is over. */
+  /** The same street once the storm is over, both its sides lit. */
   "coilworks-street-clear": {
     layers: {
       far: [{ picture: "coilworks-far-clear" }],
-      mid: [{ picture: "coilworks-street" }],
+      mid: [{ picture: "coilworks-street-whole" }],
       near: [{ picture: "coilworks-basket", anchor: "left" }],
     },
     ground: "painted",
@@ -134,9 +134,22 @@ export const COILWORKS_BACKDROPS = {
     floor: STREET,
     light: "moon",
   },
-  /** Up from the street: the rooftops, the Ring and the storm over them. */
+  /** The same once the whole town is out: no window, no lamp. */
+  "coilworks-street-out-close": {
+    layers: {
+      far: [{ picture: "coilworks-sky-out-soft" }],
+      mid: [{ picture: "coilworks-street-out-close" }],
+    },
+    ground: "painted",
+    floor: STREET,
+    light: "moon",
+  },
+  /** Up from the street, the town out: the rooftops, the Ring, the storm. */
   "coilworks-sky": {
-    layers: { far: STORM, mid: [{ picture: "coilworks-rooftops" }] },
+    layers: {
+      far: [{ picture: "coilworks-sky-out" }],
+      mid: [{ picture: "coilworks-rooftops" }],
+    },
     ground: "none",
     light: "moon",
   },

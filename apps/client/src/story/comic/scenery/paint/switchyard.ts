@@ -267,4 +267,5 @@ export const SWITCHYARD_SET = {
     "magnet-bucket": leftPiece(610, 500, nearBucket),
     "coilworks-rain": layer(rain),
   },
+  soft: { "switchyard-soft": { from: "switchyard", blur: 9 } },
 } satisfies ScenerySet;

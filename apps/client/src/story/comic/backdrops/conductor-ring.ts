@@ -88,6 +88,16 @@ export const CONDUCTOR_RING_BACKDROPS = {
     floor: LOWER,
     light: "moon",
   },
+  /** Close on a face there: the lower deck out of focus. */
+  "ring-lower-close": {
+    layers: {
+      far: [{ picture: "coilworks-far-soft" }],
+      mid: [{ picture: "ring-lower-soft" }],
+    },
+    ground: "painted",
+    floor: LOWER,
+    light: "moon",
+  },
   /** The top while the Twins argue: every coil live. */
   "ring-storm": {
     layers: {
