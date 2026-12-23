@@ -527,7 +527,7 @@ export const NIGHT: ComicPage[] = [
         actors: [
           {
             ...AT_THE_OARS,
-            holds: [{ at: 300, pose: "wave" }],
+            // It turns and waits: its own wave is a lunge, too big for a boat.
             moods: [{ at: 400, mood: "happy" }],
           },
           { ...IN_TO_ITS_CHIN, mood: "hurt" },

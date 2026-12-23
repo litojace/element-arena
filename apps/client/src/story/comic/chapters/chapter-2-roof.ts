@@ -114,8 +114,8 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
         width: 1,
         ms: 4000,
         camera: {
-          from: { x: -11, y: 13, zoom: 1.36 },
-          to: { x: -11, y: 11, zoom: 1.34 },
+          from: { x: -11, y: 12, zoom: 1.31 },
+          to: { x: -11, y: 11, zoom: 1.29 },
           ms: 4000,
         },
         actors: [
