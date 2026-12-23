@@ -46,7 +46,7 @@ export interface FrameCost {
   pictures: number;
   /**
    * What lies over the court in one layer, in screens: flat color
-   * (flat-cover.ts), and the part in view of a picture wider than the view.
+   * (flat-cover.ts), and the part in view of a picture over half the view or more.
    */
   flat: number;
   draws: number;
@@ -234,7 +234,7 @@ export class RaidPlayer {
         if (
           o.visible &&
           o.texture?.key?.startsWith("boss-skills-") &&
-          o.displayWidth * o.displayHeight > sight.width * sight.height
+          o.displayWidth * o.displayHeight > (sight.width * sight.height) / 2
         ) {
           pictures -= (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
           const box = o.getBounds(),
