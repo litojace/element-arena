@@ -11,3 +11,6 @@ Data only, never merged. Nothing here is live.
 - `trials/sheet-aurora.jpg`, `trials/sheet-lumiwick.jpg`: today | our own
   trial with the 2.0 bodies, whole and zoomed in. `trials/trial-*.png`: full size.
   `trials/code/`: how they were made (a sketch, not production code).
+- `final/`: every finished picture on the champions' final drawings (607a13b5d):
+  `posters-*`, `thumbs-*` (the 97 looks), `portraits`, `dens`, `dens-close`,
+  `painting-references`, `avatars`. The other `skins/` sheets are earlier rounds.
