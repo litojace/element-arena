@@ -10,6 +10,7 @@ import {
   drawMossCount,
   drawPlates,
 } from "../../apps/client/src/battle/passive-marks";
+import { drawCarriedGems } from "../../apps/client/src/battle/rush-gems";
 import {
   BATTLE_GROUND_FLAT,
   footprintScale,
@@ -153,5 +154,38 @@ describe("the counters under the feet", () => {
       expect(all.x).toBeCloseTo(at.x, 6);
       expect(all.top).toBeGreaterThan(edge);
     }
+  });
+
+  // Over the head, the health bar hid them (22 Dec).
+  it.each([
+    ["voltkit", undefined],
+    ["pangrove", (g: any, at: any) => drawPlates(g, at, PLATES.max)],
+    ["mossloth", (g: any, at: any) => drawMossCount(g, at, MOSS.max)],
+  ])("carried gems sit clear of the ring and of %s's counter", (id, own) => {
+    for (const [echo, ring] of [
+      [false, 80],
+      [true, 88],
+    ] as const)
+      for (const gems of [1, 3, 9]) {
+        const at = { x: 700, feetY: 420, echo };
+        const counter = recorder(),
+          carried = recorder();
+        own?.(counter.g, at);
+        drawCarriedGems(
+          carried.g,
+          { id: "me", allied: () => true },
+          { id: "me", character: id, statuses: [], gems } as any,
+          at,
+        );
+        expect(carried.shapes).toHaveLength(Math.min(gems, 6));
+        const row = extent(carried.shapes.flatMap((s) => s.points));
+        expect(row.x).toBeCloseTo(at.x, 6);
+        expect(row.right - row.left).toBeLessThan(ring);
+        expect(row.top).toBeGreaterThan(at.feetY + groundHeight(ring) / 2);
+        if (own)
+          expect(row.top).toBeGreaterThan(
+            extent(counter.shapes.flatMap((s) => s.points)).bottom,
+          );
+      }
   });
 });
