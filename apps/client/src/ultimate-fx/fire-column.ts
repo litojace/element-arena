@@ -36,31 +36,58 @@ function lick(h: number, time: number, seed: number) {
   );
 }
 
-const whole = new BandShape();
-/** Fill the whole shape at `share` of its width, foot to top. */
-function fillWhole(
-  g: G,
-  look: ColumnLook,
-  share: number,
-  seed: number,
-  grow = 0,
-) {
+/** One tone of the column: its colour, its share of the width, its licks. */
+interface Tone {
+  color: number;
+  share: number;
+  seed: number;
+  /** How far it stands out past its own sides. */
+  grow: number;
+}
+const TONES: readonly Tone[] = [
+  { color: FIRE.ink, share: 1, seed: 0.13, grow: 3.5 },
+  { color: FIRE.deep, share: 1, seed: 0.13, grow: 0 },
+  { color: FIRE.body, share: 0.76, seed: 0.34, grow: 0 },
+  { color: FIRE.gold, share: 0.48, seed: 0.71, grow: 0 },
+  { color: FIRE.pale, share: 0.2, seed: 0.05, grow: 0 },
+];
+/** How far a tone runs on under the next one, so no floor shows between. */
+const UNDER = 1.5;
+
+/** Where a tone's two sides are, at height `h` of `high`. */
+function sidesAt(look: ColumnLook, tone: Tone, h: number, high: number) {
+  // It spreads where it stands on the floor and opens toward the sky.
+  const skirt = 0.3 * Math.exp(-h / 30),
+    w = look.wide * tone.share * (0.8 + skirt + 0.22 * (h / high)),
+    mid = look.x + look.wide * 0.09 * Math.sin(h / 78 - look.time / 170);
+  return {
+    left: mid - w * (1 + lick(h, look.time, tone.seed)) - tone.grow,
+    right: mid + w * (1 + lick(h, look.time, tone.seed + 0.47)) + tone.grow,
+  };
+}
+
+const whole = new BandShape(),
+  leftSide = new BandShape(),
+  rightSide = new BandShape();
+/**
+ * Fill a tone, foot to top. Where it is solid and `over` is laid on it, only
+ * its two sides are drawn: what `over` hides is never painted.
+ */
+function fillTone(g: G, look: ColumnLook, tone: Tone, over?: Tone) {
   const high = look.foot - look.top,
     n = Math.max(2, Math.ceil(high / (look.rich ? SLICE : SLICE * 2)));
   whole.begin();
+  leftSide.begin();
+  rightSide.begin();
   for (let i = 0; i <= n; i++) {
     const h = (high * i) / n,
-      // It spreads where it stands on the floor and opens toward the sky.
-      skirt = 0.3 * Math.exp(-h / 30),
-      w = look.wide * share * (0.8 + skirt + 0.22 * (i / n)),
-      mid = look.x + look.wide * 0.09 * Math.sin(h / 78 - look.time / 170),
       y = look.foot - h,
-      left = mid - w * (1 + lick(h, look.time, seed)) - grow,
-      right = mid + w * (1 + lick(h, look.time, seed + 0.47)) + grow;
+      { left, right } = sidesAt(look, tone, h, high);
     // A round foot, so it stands in the floor and not on a line.
-    if (i === 0)
+    if (i === 0) {
       for (const k of [0.5, 0.25]) {
-        const down = y + look.wide * share * 0.3 * Math.sin(k * Math.PI) - grow;
+        const down =
+          y + look.wide * tone.share * 0.3 * Math.sin(k * Math.PI) - tone.grow;
         whole.add(
           left + (right - left) * k,
           down,
@@ -68,9 +95,18 @@ function fillWhole(
           down,
         );
       }
-    whole.add(left, y, right, y);
+      whole.add(left, y, right, y);
+    }
+    if (over) {
+      const hides = sidesAt(look, over, h, high);
+      leftSide.add(left, y, Math.max(left, hides.left + UNDER), y);
+      rightSide.add(Math.min(right, hides.right - UNDER), y, right, y);
+    } else if (i > 0) whole.add(left, y, right, y);
   }
   whole.fill(g);
+  if (!over) return;
+  leftSide.fill(g);
+  rightSide.fill(g);
 }
 
 const flick = new BandShape();
@@ -110,15 +146,11 @@ function braid(
 
 export function fireColumn(g: G, look: ColumnLook, alpha = 1) {
   if (look.foot - look.top < 4 || look.wide < 1 || alpha <= 0) return;
-  const layer = (color: number, share: number, seed: number, grow = 0) => {
-    g.fillStyle(color, alpha);
-    fillWhole(g, look, share, seed, grow);
-  };
-  layer(FIRE.ink, 1, 0.13, 3.5);
-  layer(FIRE.deep, 1, 0.13);
-  layer(FIRE.body, 0.76, 0.34);
-  layer(FIRE.gold, 0.48, 0.71);
-  layer(FIRE.pale, 0.2, 0.05);
+  TONES.forEach((tone, i) => {
+    g.fillStyle(tone.color, alpha);
+    // Seen through, every tone counts, all the way across.
+    fillTone(g, look, tone, alpha === 1 ? TONES[i + 1] : undefined);
+  });
   const braids = look.rich ? 4 : 1;
   for (let i = 0; i < braids; i++) {
     const phase = i / braids + 0.06 * hash(i),

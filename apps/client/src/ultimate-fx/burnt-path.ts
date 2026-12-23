@@ -4,7 +4,7 @@ import type { Zone } from "@arena/shared";
 import type { Fx } from "../fx-engine";
 import { TAU, hash } from "../fx-kits";
 import { FIRE } from "./flames";
-import { rounded } from "./rounded";
+import { rounded, thinned } from "./rounded";
 import { SQ, onRing, type Pt } from "./solids";
 
 /** The burns Sunfire Pillar leaves in the floor where it has stood. */
@@ -22,6 +22,8 @@ const BURNT = 2400,
   GLOWS = 900;
 /** How many thin layers a burn is laid in. */
 const SOOT = 7;
+/** What nobody sees missing from a burn's soft edge (world units). */
+const UNSEEN = 0.2;
 
 export function walked(path: BurntSpot[], z: Zone, now: number) {
   const last = path[path.length - 1];
@@ -43,15 +45,18 @@ interface Burn {
 function burnAt(at: Pt, wide: number, seed: number, leaves: number): Burn {
   // Every layer is torn its own way, so no two edges run side by side.
   const torn = (share: number, layer: number, n = 11) =>
-    rounded(
-      Array.from({ length: n }, (_, i) =>
-        onRing(
-          0,
-          0,
-          wide * share * (0.55 + 0.75 * hash(seed + layer * 31 + i * 3.7)),
-          ((i + 0.5 * hash(seed + layer * 7)) / n) * TAU,
+    thinned(
+      rounded(
+        Array.from({ length: n }, (_, i) =>
+          onRing(
+            0,
+            0,
+            wide * share * (0.55 + 0.75 * hash(seed + layer * 31 + i * 3.7)),
+            ((i + 0.5 * hash(seed + layer * 7)) / n) * TAU,
+          ),
         ),
       ),
+      UNSEEN,
     );
   return {
     at,

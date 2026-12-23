@@ -1,4 +1,5 @@
 import { mixColour } from "../animation/colour-cycle";
+import { BandShape } from "../graphics-list/band-shape";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import type { Fx } from "../fx-engine";
 import { TAU, hash, type G } from "../fx-kits";
@@ -11,7 +12,7 @@ const INK = 0x3a1408,
   CRUST = 0x4a2016,
   LAVA = 0xff6a1c;
 
-const lava = new StillDrawings<string>(12);
+const lava = new StillDrawings<string>(24);
 /**
  * The floor it stands on: melted inside, crusting toward the edge. It only
  * changes shape while it cools.
@@ -30,19 +31,32 @@ export function lavaFloor(
   const g = fx.floorSolid,
     plates = fx.lavish ? 9 : 5;
   if (hot > 0 && hot < 1)
-    meltedFloor(g, x, y, r * grown, hot, plates, alpha, seed);
+    meltedFloor(g, x, y, r * grown, hot, plates, alpha, seed, alpha === 1);
   else
     lava.put(
       g,
-      `${seed} ${r} ${hot} ${plates}`,
+      // Seen through, its pools lie on each other; solid, side by side.
+      `${seed} ${r} ${hot} ${plates} ${alpha === 1}`,
       x,
       y,
       alpha,
-      (g, alpha) => meltedFloor(g, 0, 0, r, hot, plates, alpha, seed),
+      (g, own) => meltedFloor(g, 0, 0, r, hot, plates, own, seed, alpha === 1),
       grown,
       grown,
     );
 }
+/** One pool of the melted floor: its share of the radius, and how deep the
+ * bays in its shore are. */
+interface Pool {
+  share: number;
+  bay: number;
+  tone: number;
+  alpha: number;
+}
+/** Points round a shore, and how much of a pool runs on under the next. */
+const SHORE = 26,
+  UNDER = 0.94;
+const ring = new BandShape();
 function meltedFloor(
   g: G,
   x: number,
@@ -52,32 +66,55 @@ function meltedFloor(
   plates: number,
   alpha: number,
   seed: number,
+  /** It is drawn solid: what a pool hides need not be painted. */
+  solid: boolean,
 ) {
-  const n = 26,
-    // A shore with bays in it, never out past the edge that burns.
-    pool = (share: number, bay: number) =>
-      Array.from({ length: n }, (_, i) =>
-        onRing(
-          x,
-          y,
-          r * share * (1 - bay * hash(seed + (i % n) * 3.1)),
-          (i / n) * TAU,
-        ),
+  // Never out past the edge that burns, and each inside the one under it.
+  const pools: Pool[] = [
+      { share: 0.98, bay: 0.05, tone: CRUST, alpha: 0.88 },
+      {
+        share: 0.86,
+        bay: 0.16,
+        tone: mixColour(0x7a2410, FIRE.deep, hot),
+        alpha: 1,
+      },
+      {
+        share: 0.66,
+        bay: 0.24,
+        tone: mixColour(0x8a2c10, LAVA, hot),
+        alpha: 1,
+      },
+    ],
+    shore = ({ share, bay }: Pool, i: number, inward = 1) =>
+      onRing(
+        x,
+        y,
+        r * share * inward * (1 - bay * hash(seed + (i % SHORE) * 3.1)),
+        (i / SHORE) * TAU,
       );
-  g.fillStyle(CRUST, 0.88 * alpha).fillPoints(pool(0.98, 0.05), true);
-  g.fillStyle(mixColour(0x7a2410, FIRE.deep, hot), alpha).fillPoints(
-    pool(0.86, 0.16),
-    true,
-  );
-  g.fillStyle(mixColour(0x8a2c10, LAVA, hot), alpha).fillPoints(
-    pool(0.66, 0.24),
-    true,
-  );
   if (hot > 0.3)
-    g.fillStyle(FIRE.gold, (alpha * (hot - 0.3)) / 0.7).fillPoints(
-      pool(0.42, 0.34),
-      true,
-    );
+    pools.push({
+      share: 0.42,
+      bay: 0.34,
+      tone: FIRE.gold,
+      alpha: (hot - 0.3) / 0.7,
+    });
+  pools.forEach((pool, n) => {
+    const over = pools[n + 1];
+    g.fillStyle(pool.tone, pool.alpha * alpha);
+    if (!solid || over?.alpha !== 1) {
+      const points = Array.from({ length: SHORE }, (_, i) => shore(pool, i));
+      g.fillPoints(points, true);
+      return;
+    }
+    ring.begin();
+    for (let i = 0; i <= SHORE; i++) {
+      const p = shore(pool, i),
+        q = shore(over, i, UNDER);
+      ring.add(p.x, p.y, q.x, q.y);
+    }
+    ring.fill(g);
+  });
   // Plates of crust adrift on it; as it cools they grow and close.
   for (let i = 0; i < plates; i++) {
     const a = (i / 9) * TAU + hash(seed + i) * 0.8,
