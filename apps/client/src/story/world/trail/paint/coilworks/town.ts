@@ -48,7 +48,7 @@ const HEAPS = [
  * It is ahead all the way from the street to the yards; by the time the
  * road reaches its wall (ring-wall.ts) the wall itself stands before it.
  */
-const RING = { x: 1430, y: HORIZON_Y - 66, w: 220 } as const;
+const RING = { x: 1430, y: HORIZON_Y - 40, w: 220 } as const;
 const BOLTS = [
   { side: "west", seed: 34, from: [560, 30], to: [500, HORIZON_Y - 20] },
   { side: "east", seed: 23, from: [2790, 40], to: [2870, HORIZON_Y - 20] },
