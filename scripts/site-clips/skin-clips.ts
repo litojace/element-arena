@@ -25,6 +25,8 @@ export const TALL: Record<string, Partial<typeof CUT>> = {
   astrabun: { cy: 0.331, side: 0.9 },
   // One look: Sunbara's Mythical raises an eclipse over its head.
   "sunbara-daybreak": { cy: 0.331, side: 0.9 },
+  // Its victory's white ribbons whirl over its ears.
+  "mystowl-arirang": { cy: 0.315, side: 0.96 },
 };
 
 export type Action = "entrance" | "victory" | "ultimate";
