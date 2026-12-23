@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { showAskedCast } from "./cast";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
 import { RACERS } from "../../apps/client/src/skins/modern-racing";
 import {
@@ -25,14 +26,13 @@ import {
 //   any view (owner, 9 Dec: a sombrero sat halfway down the head in profile,
 //   bare scalp between its narrow crown and its brim).
 
-/** `cast` draws the redesigned champions in place of today's. */
-async function open(page: Page, cast: "today" | "polished" = "today") {
+/** `cast` names the champions drawn; without it, the ones the run asks for. */
+async function open(page: Page, cast?: "polished") {
   await page.route("**/costume-fit-page", (r) =>
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/costume-fit-page");
-  // Said even for today's: each of its tests names the cast it measures
-  // (cast-guard.ts).
+  if (!cast) return showAskedCast(page);
   await page.evaluate(async (cast) => {
     Object.assign(window, { __redesign: cast });
     await import("/redesign.ts" as string);

@@ -2,6 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart, Mood } from "../creature-design";
 import type { Palette } from "../creature-palette";
+import { REAR_ARMS_MIRRORED } from "../creature-profile";
 
 /**
  * DEMO ONLY: redesigned champions that can stand in for the ones players
@@ -226,14 +227,25 @@ export function redesignBox(
   return own === undefined ? REDESIGN_BOX : own;
 }
 
-/** A redesigned champion's own joint for a part, if it moved. */
+const OTHER_ARM: Partial<Record<CreaturePart, CreaturePart>> = {
+  armL: "armR",
+  armR: "armL",
+};
+/**
+ * A redesigned champion's own joint for a part, if it moved. Arms that change
+ * sides from behind (REAR_ARMS_MIRRORED) take the other shoulder there.
+ */
 export function redesignPivot(
   id: CharacterId,
   dir: Facing,
   part: CreaturePart,
 ): [number, number] | undefined {
+  const shoulder =
+    dir === "up" && REAR_ARMS_MIRRORED.has(id) ? OTHER_ARM[part] : undefined;
   const joint =
-    redesignOf(id)?.pivots?.[dir === "right" ? "left" : dir]?.[part];
+    redesignOf(id)?.pivots?.[dir === "right" ? "left" : dir]?.[
+      shoulder ?? part
+    ];
   if (!joint) return undefined;
   return dir === "right" ? [200 - joint[0], joint[1]] : [...joint];
 }

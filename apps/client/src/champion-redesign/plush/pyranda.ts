@@ -77,7 +77,14 @@ interface Build {
   /** Eyes: how far from the middle, how low, how big. */
   eye: { out: number; side: number; dy: number; w: number; h: number };
   /** The ear on the viewer's right, and how far it moves in profile. */
-  ear: { edge: string; inner: string; far: number; near: number };
+  ear: {
+    edge: string;
+    /** Where its base closes, deep behind the head: a sway opens no gap. */
+    root: string;
+    inner: string;
+    far: number;
+    near: number;
+  };
   /** Where the muzzle sits under the eyes, and its size. */
   muzzle: { y: number; rx: number; ry: number };
   figure: Figure;
@@ -93,6 +100,7 @@ const BUILD: Build = {
   eye: { out: 21, side: 78, dy: 1, w: 9.4, h: 11 },
   ear: {
     edge: "M118 68Q123 38 143 29Q153 24.6 155 45Q154 66 138 80",
+    root: "L124 88L112 84",
     inner: "M127 66Q131 46 143 39Q147.6 36.6 148 49Q146 62 135 73Z",
     far: -45,
     near: -16,
@@ -176,9 +184,9 @@ const ear = (
   place: (d: string) => string,
   back = false,
 ) => {
-  const edge = place(b.ear.edge);
+  const edge = place(`${b.ear.edge}${b.ear.root}Z`);
   return k.form(
-    `${edge}Z`,
+    edge,
     back ? t.fur.mid : t.white,
     back
       ? line(edge, t.white, 9)

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { showAskedCast } from "./cast";
+import { expect, test, type Page } from "@playwright/test";
+import { showAskedCast, VISUAL_CAST } from "./cast";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
@@ -31,6 +31,45 @@ function expectPropUpright(r: any, what: string) {
     ((side ? r.propArm.sideSwing : undefined) ?? r.propArm.swing) + 1e-6,
   );
 }
+/** Toes drawn as strokes hang off the body's edge: not a joint to hold. */
+const STROKE_LEGS = new Set(["mystowl", "halcyra"]);
+const STATES = [
+  "walk",
+  "run",
+  "basic",
+  "skill0",
+  "skill1",
+  "skill2",
+  "skill3",
+  "dash",
+  "jump",
+  "hurt",
+  "defeat",
+  "victory",
+  "wave",
+  "blink",
+];
+const PHASES = [0.06, 0.22, 0.4, 0.7, 0.92];
+/** The review stage, on a page of its own. */
+async function openReview(page: Page, canvas: boolean, group: number) {
+  await page.route("**/champion-review", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: '<body style="margin:0;background:#10182b"></body>',
+    }),
+  );
+  await page.goto("/champion-review");
+  await showAskedCast(page);
+  await page.evaluate(
+    async ([canvas, group]) => {
+      const { reviewChampions } = await import("/champion-rigs.ts");
+      const review = ((window as any).review = reviewChampions(canvas, group));
+      await review.loaded;
+      review.pose("idle", true);
+    },
+    [canvas, group] as const,
+  );
+}
 const SKINNED = {
   rare: new Set(
     CHAMPION_SKINS.filter((s) => s.rarity === "rare").map((s) => s.champion),
@@ -53,35 +92,18 @@ for (const canvas of [false, true])
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.setViewportSize({ width: 1440, height: 2080 });
-      await page.route("**/champion-review", (r) =>
-        r.fulfill({
-          contentType: "text/html",
-          body: '<body style="margin:0;background:#10182b"></body>',
-        }),
-      );
-      await page.goto("/champion-review");
-      await showAskedCast(page);
-      await page.evaluate(
-        async ([canvas, group]) => {
-          const { reviewChampions } = await import("/champion-rigs.ts");
-          const review = ((window as any).review = reviewChampions(
-            canvas,
-            group,
-          ));
-          await review.loaded;
-          review.pose("idle", true);
-        },
-        [canvas, group] as const,
-      );
+      await openReview(page, canvas, group);
       const audit = () => page.evaluate(() => (window as any).review.audit());
       const rest = await audit();
       // Three articulated views (left, right, back) per champion in the group.
       expect(rest).toHaveLength(
         3 * FIGHTER_IDS.slice(group * 8, group * 8 + 8).length,
       );
-      const coverage = await page.evaluate(() =>
-        (window as any).review.coverage(),
-      );
+      // The game's champions are painted right on their joints. The 2.0 ones
+      // hide a limb's root behind the body: the next test judges theirs.
+      const coverage = VISUAL_CAST
+        ? []
+        : await page.evaluate(() => (window as any).review.coverage());
       for (const joint of coverage) {
         const name = `${joint.id} ${joint.dir} ${joint.part}`;
         expect(
@@ -91,23 +113,8 @@ for (const canvas of [false, true])
         expect(joint.torso, `${name}: torso underlap`).toBeGreaterThan(190);
       }
       let moved = false;
-      for (const state of [
-        "walk",
-        "run",
-        "basic",
-        "skill0",
-        "skill1",
-        "skill2",
-        "skill3",
-        "dash",
-        "jump",
-        "hurt",
-        "defeat",
-        "victory",
-        "wave",
-        "blink",
-      ]) {
-        for (const phase of [0.06, 0.22, 0.4, 0.7, 0.92]) {
+      for (const state of STATES) {
+        for (const phase of PHASES) {
           await page.evaluate(
             ({ state, phase }) =>
               (window as any).review.pose(state, false, phase),
@@ -228,3 +235,37 @@ for (const canvas of [false, true])
       );
       expect(errors).toEqual([]);
     });
+
+// In both casts, and whatever a joint is hidden behind. The least of any limb
+// in any pose: 46 px² today (Duskveil's tail), 19 for the 2.0 champions
+// (Terradon's tail). An arm turned about the wrong shoulder leaves 0 (Tidefin
+// and Astrabun from behind, 23 Dec 2026).
+for (const group of [0, 1, 2])
+  test(`every limb stays on the body in every pose, part ${group + 1}`, async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    await openReview(page, true, group);
+    const loose = await page.evaluate(
+      ([states, phases, strokeLegs]) => {
+        const { review } = window as any;
+        const out: string[] = [];
+        for (const state of states)
+          for (const phase of phases) {
+            review.pose(state, false, phase);
+            for (const { id, dir, limbs } of review.seams())
+              for (const [limb, shared] of Object.entries<number>(limbs))
+                if (
+                  shared <= 15 &&
+                  !(limb.startsWith("leg") && strokeLegs.includes(id))
+                )
+                  out.push(
+                    `${id} ${dir} ${limb}, ${state} ${phase}: ${shared}`,
+                  );
+          }
+        return out;
+      },
+      [STATES, PHASES, [...STROKE_LEGS]] as const,
+    );
+    expect(loose).toEqual([]);
+  });
