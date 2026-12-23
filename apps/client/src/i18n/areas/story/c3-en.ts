@@ -20,7 +20,7 @@ export const storyC3 = {
     "It's gone wrong. Two are back in tune. Five to go.",
   // Opening · Previously, page 2
   "story.ch3.previously":
-    "Last time: the tide came home. An old note said a gardener once fixed the Hum.",
+    "Last time: the tide came home. An old letter said a gardener once fixed the Hum.",
   "story.ch3.before.rowed":
     "The gardens across the water went dark. You rowed over to find the gardener.",
   // Opening · the jetty
