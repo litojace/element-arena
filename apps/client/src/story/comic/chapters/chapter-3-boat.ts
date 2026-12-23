@@ -201,8 +201,8 @@ export const CHAPTER_3_BOAT: Comic = {
             {
               who: "duskveil",
               line: "story.ch3.boat.aGardener",
-              left: 48,
-              right: 9,
+              left: 42,
+              right: 24,
               top: 14,
               at: 2100,
             },
@@ -233,9 +233,9 @@ export const CHAPTER_3_BOAT: Comic = {
             {
               who: "tidefin",
               line: "story.ch3.boat.keepLooking",
-              left: 40,
-              right: 14,
-              top: 8,
+              left: 22,
+              right: 46,
+              top: 6,
               at: 600,
             },
           ],
