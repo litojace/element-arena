@@ -1,5 +1,5 @@
 diff --git a/scripts/instagram/make-posts.mjs b/scripts/instagram/make-posts.mjs
-index 7b1ae212..21e60bd5 100644
+index 7b1ae212..a17db534 100644
 --- a/scripts/instagram/make-posts.mjs
 +++ b/scripts/instagram/make-posts.mjs
 @@ -54,6 +54,8 @@ const OUT = path.join(ROOT, "instagram");
@@ -55,7 +55,7 @@ index 7b1ae212..21e60bd5 100644
    const small = size === "square";
    const story = size === "story";
 -  const cell = story ? 140 : small ? 112 : 136;
-+  const cell = LAUNCH ? (story ? 158 : small ? 118 : 150) : story ? 140 : small ? 112 : 136;
++  const cell = LAUNCH ? (story ? 145 : small ? 118 : 145) : story ? 140 : small ? 112 : 136;
    // Two per element, in the game's element order (as the Fighters screen).
    const order = Object.keys(EL);
    const cells = Object.keys(CHARACTERS)
@@ -64,8 +64,8 @@ index 7b1ae212..21e60bd5 100644
  p { color: #d8d8de; }
  .play { background: var(--el); } .play span { color: var(--ink); }
 -.grid { display: grid; grid-template-columns: repeat(6, ${cell}px); gap: ${story ? "26px 12px" : small ? "4px 18px" : "16px 12px"}; }
-+.grid { display: grid; grid-template-columns: repeat(6, ${cell}px); gap: ${story ? "26px 12px" : small ? "4px 18px" : "16px 12px"}; ${LAUNCH && !small ? `gap: ${story ? "30px 8px" : "18px 8px"}; margin-left: -${(6 * cell + 40 - 912) / 2}px;` : ""} }
-+${LAUNCH && !small ? "h1 { font-size: 92px; }" : ""}
++.grid { display: grid; grid-template-columns: repeat(6, ${cell}px); gap: ${story ? "26px 12px" : small ? "4px 18px" : "16px 12px"}; ${LAUNCH && !small ? `gap: ${story ? "30px 8px" : "18px 8px"};` : ""} }
++${LAUNCH && !small ? "h1 { font-size: 92px; line-height: 1.12; } .tile img { box-sizing: border-box; padding: 12px 6px 2px; }" : ""}
  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
  .tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
  .tile img { width: 100%; height: 100%; object-fit: contain; }
