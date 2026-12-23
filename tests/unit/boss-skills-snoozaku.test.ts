@@ -582,8 +582,12 @@ describe("Dream Tide", () => {
           const p = drawn[i],
             // Its top, as the picture is turned: out into the court.
             up = { x: Math.sin(p.rotation!), y: -Math.cos(p.rotation!) };
-          expect(p.x).toBeCloseTo((from.x + to.x) / 2);
-          expect(p.y).toBeCloseTo((from.y + to.y) / 2);
+          // On the sheet's edge, its foot just under it.
+          const x = p.x - (from.x + to.x) / 2,
+            y = p.y - (from.y + to.y) / 2;
+          expect(x * ny - y * nx).toBeCloseTo(0);
+          expect(x * nx + y * ny).toBeLessThanOrEqual(0);
+          expect(x * nx + y * ny).toBeGreaterThan(-3);
           expect(up.x).toBeCloseTo(nx);
           expect(up.y).toBeCloseTo(ny);
           const { length } = billowPicture(long, nx, ny);
@@ -600,11 +604,15 @@ describe("Dream Tide", () => {
     expect(tideComes(0, true).alpha).toBe(0);
     for (const calm of [true, false])
       expect(tideComes(0.125, calm)).toEqual({ alpha: 1, grown: 1 });
-    // Nothing half seen lies on anything half seen.
-    for (const { x, y } of tideFront(tideBand(0), 3, false, 0).map(
-      (b) => b.from,
-    ))
-      expect(Math.min(x, 1600 - x, y, 900 - y)).toBeCloseTo(0);
+    // Flat, it lies along the edges: no billow cuts across a corner.
+    for (const low of [true, false])
+      for (const { from, to } of tideFront(tideBand(0), 3, low, 0)) {
+        for (const { x, y } of [from, to])
+          expect(Math.min(x, 1600 - x, y, 900 - y)).toBeCloseTo(0);
+        expect(
+          Math.min(Math.abs(from.x - to.x), Math.abs(from.y - to.y)),
+        ).toBeCloseTo(0);
+      }
   });
   it("keeps the fold behind its front whole, on the sheet", () => {
     for (const k of [0.55, 0.8, 1])
