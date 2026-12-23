@@ -213,7 +213,7 @@ export const FINALE_OPENING: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              spot: { x: 16.5, bottom: 13, height: 27 },
+              spot: { x: 16.5, bottom: 13, height: 25 },
               // Round to the crowd, to tell them.
               turns: [{ at: 2500, facing: "left" }],
               beats: [{ at: 2800, pose: "basic" }],

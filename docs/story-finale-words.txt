@@ -34,7 +34,7 @@ en: My sprout's pointing down now.
 en: I know I said don't mind it. …Maybe mind it.
 == c8.opening · echoes
 = story.finale.hateNoise | Shadopus
-en: Echoes. They hate noise. We're eighteen people “sneaking”.
+en: Echoes, left by our old tussles. They hate noise. We're eighteen, “sneaking”.
 = story.finale.wasWhispering | Cindrake
 en: I WAS WHISPERING!
 == c8.tunnel · whispering

@@ -52,7 +52,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.pointsDown": "제 새싹이 이제 아래를 가리켜요.",
   "story.finale.maybeMind": "신경 쓰지 말라고 했는데… 신경 쓰는 게 좋겠어요.",
   "story.finale.hateNoise":
-    "에코예요. 시끄러운 걸 싫어해요. 근데 우린 열여덟이서 “살금살금” 가죠.",
+    "옛 대련이 남긴 에코예요. 시끄러운 걸 싫어하는데, 우린 열여덟이서 “살금살금”.",
   "story.finale.wasWhispering": "속삭인 건데요!",
   "story.finale.nowWhispering": "…알았어요. 이제 진짜 속삭이는 거예요.",
   "story.finale.meFirst": "제가 먼저예요! 작고, 맵고, 첫 번째!",

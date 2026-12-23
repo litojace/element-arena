@@ -99,15 +99,15 @@ const THE_HUNT: readonly Standing[] = [
   ["wombolder", 25.7, HALL_ROW.far, 27],
   ["mystowl", 56.9, HALL_ROW.far, 27],
   ["halcyra", 58.7, HALL_ROW.far, 27],
-  ["pangrove", 69, HALL_ROW.far, 27],
+  ["pangrove", 69.8, HALL_ROW.far, 27],
   ["voltkit", 76.6, HALL_ROW.far, 27],
   ["sunbara", 79, HALL_ROW.far, 27],
   ["duskveil", 39.2, HALL_ROW.back, 33],
-  ["coilemur", 61.2, HALL_ROW.back, 33],
-  ["shadopus", 71.8, HALL_ROW.back, 33],
+  ["coilemur", 60.7, HALL_ROW.back, 33],
+  ["shadopus", 72.4, HALL_ROW.back, 33],
   ["pyranda", 36.4, HALL_ROW.mid, 39],
   ["you", 50, HALL_ROW.mid, 40],
-  ["cindrake", 64.2, HALL_ROW.mid, 39],
+  ["cindrake", 65, HALL_ROW.mid, 39],
 ];
 const lit = (x: number): ComicActor["facing"] =>
   x < 47 ? "right" : x > 53 ? "left" : "down";

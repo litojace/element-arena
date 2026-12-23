@@ -58,7 +58,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.maybeMind":
     "Yo dije que no le hicieran caso. …Mejor sí háganle caso.",
   "story.finale.hateNoise":
-    "Ecos. Odian el ruido. Y somos dieciocho “de puntitas”.",
+    "Ecos de viejos amistosos. Odian el ruido. Y somos dieciocho “de puntitas”.",
   "story.finale.wasWhispering": "¡ESTABA SUSURRANDO!",
   "story.finale.nowWhispering": "…Bueno. AHORA sí estoy susurrando.",
   "story.finale.meFirst": "¡Yo primero! ¡Poca altura, mucho picante!",

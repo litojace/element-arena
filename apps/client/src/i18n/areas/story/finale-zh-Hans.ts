@@ -50,7 +50,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.pointsDown": "我的小芽现在直直地指着下面。",
   "story.finale.maybeMind": "我说过别管它。……还是管一下吧。",
   "story.finale.hateNoise":
-    "是回响。它们讨厌吵闹。可我们有十八个在“踮着脚”走。",
+    "是以前切磋留下的回响，最讨厌吵。可我们有十八个在“踮着脚”走。",
   "story.finale.wasWhispering": "我刚才是小声说的！",
   "story.finale.nowWhispering": "……好吧。现在才是小声说。",
   "story.finale.meFirst": "我先来！个头小，脾气辣，冲第一！",

@@ -193,7 +193,7 @@ const holdingItsRoof = {
       who: "cragmuff",
       pose: "sit",
       facing: "right",
-      spot: { x: 24, bottom: HALL_ROW.near, height: 62 },
+      spot: { x: 29, bottom: HALL_ROW.near, height: 58 },
     },
     {
       who: "fawnfare",
@@ -201,19 +201,19 @@ const holdingItsRoof = {
       facing: "left",
       mood: "hurt",
       moods: [{ at: 3400, mood: "normal" }],
-      spot: { x: 54, bottom: HALL_ROW.near, height: 32 },
+      spot: { x: 57, bottom: HALL_ROW.near, height: 32 },
     },
     {
       who: "you",
       pose: "idle",
       facing: "left",
-      spot: { x: 63, bottom: HALL_ROW.near, height: 50 },
+      spot: { x: 66, bottom: HALL_ROW.near, height: 50 },
     },
     {
       who: "wombolder",
       pose: "idle",
       facing: "left",
-      spot: { x: 85, bottom: HALL_ROW.near, height: 50 },
+      spot: { x: 87, bottom: HALL_ROW.near, height: 50 },
     },
   ],
   bubbles: [

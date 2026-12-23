@@ -58,7 +58,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.maybeMind":
     "気にしないでって言ったけど…気にしたほうがいいかも。",
   "story.finale.hateNoise":
-    "エコーだ。うるさいのが嫌いなんだよ。こっちは18人で「忍び足」。",
+    "前の手合わせが残したエコーだ。うるさいのが嫌い。こっちは18人で「忍び足」。",
   "story.finale.wasWhispering": "ささやいてたのに！",
   "story.finale.nowWhispering": "…わかった。今度こそ、ささやいてる。",
   "story.finale.meFirst": "オレが先！小さくて、ピリ辛で、一番乗り！",
@@ -174,7 +174,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.doCarries": "ド〜",
   "story.finale.stoppedWincing":
     "あちこちで、いっせいに、みんなのしかめっ面が消えた。",
-  "story.finale.whoseChair": "ああ。あのいす、この子のだったんだ。",
+  "story.finale.whoseChair": "ああ。あれ、この子のいすか。",
   "story.finale.nobodyMove":
     "誰も動かないで。足の上で寝ちゃった。もう、ここに住むね。",
   "story.finale.whoKeepsAura":

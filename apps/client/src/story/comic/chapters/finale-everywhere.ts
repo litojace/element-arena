@@ -120,25 +120,27 @@ export const EVERYWHERE: readonly ComicPage[] = [
         },
         actors: [
           {
-            who: "amp",
+            // (On the left: what it says is over the drum, and the green chair
+            // it means stays in sight, in every language.)
+            who: "spike",
             pose: "idle",
             facing: "right",
             spot: { x: 54.5, bottom: 22.5, height: 28 },
           },
           {
-            who: "spike",
+            who: "amp",
             pose: "idle",
             facing: "left",
             spot: { x: 90, bottom: 22.5, height: 28 },
           },
         ],
-        sounds: carries(12, 54),
+        sounds: carries(80, 56),
         bubbles: [
           {
             who: "spike",
             line: "story.finale.whoseChair",
-            left: 60,
-            right: 1,
+            left: 1,
+            right: 55,
             top: 14,
             at: 1700,
           },

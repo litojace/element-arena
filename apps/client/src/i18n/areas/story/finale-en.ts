@@ -57,7 +57,7 @@ export const storyFinale = {
   "story.finale.pointsDown": "My sprout's pointing down now.",
   "story.finale.maybeMind": "I know I said don't mind it. …Maybe mind it.",
   "story.finale.hateNoise":
-    "Echoes. They hate noise. We're eighteen people “sneaking”.",
+    "Echoes, left by our old tussles. They hate noise. We're eighteen, “sneaking”.",
   "story.finale.wasWhispering": "I WAS WHISPERING!",
   "story.finale.nowWhispering": "…Okay. NOW I'm whispering.",
   "story.finale.meFirst": "Me first! Small, spicy, first!",

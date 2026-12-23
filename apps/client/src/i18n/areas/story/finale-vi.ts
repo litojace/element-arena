@@ -58,7 +58,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.pointsDown": "Cái mầm của mình giờ chỉ thẳng xuống đất.",
   "story.finale.maybeMind": "Hồi đó mình nói đừng để ý nó. …Chắc là nên để ý.",
   "story.finale.hateNoise":
-    "Echo kìa. Tụi nó ghét ồn. Mà tụi mình “rón rén” tới mười tám người.",
+    "Echo từ mấy trận cũ kìa. Tụi nó ghét ồn. Mà mình “rón rén” tới mười tám người.",
   "story.finale.wasWhispering": "MÌNH NÓI THẦM MÀ!",
   "story.finale.nowWhispering": "…Được rồi. GIỜ mình mới nói thầm nè.",
   "story.finale.meFirst": "Mình xuống trước! Nhỏ mà cay, nên được xuống trước!",
