@@ -5,6 +5,21 @@ import type { storyC2 } from "./c2-en";
 const lines: Lines<typeof storyC2> = {
   "story.ch2.kicker": "Chương 2",
   "story.ch2.title": "Lúc Triều Rút",
+  // Each comic's own, in the order they come.
+  "story.ch2.pearls.title": "Bắn Bi",
+  "story.ch2.wreck.title": "Tất Nhiên Là Một Mình",
+  "story.ch2.roof.title": "Nguyên Cả Hạm Đội",
+  "story.ch2.roofClear.title": "Dọn Xong Rồi",
+  "story.ch2.slide.title": "Ui, Lỡ Tay Rồi",
+  "story.ch2.rules.title": "Luật Là Vậy",
+  "story.ch2.ice.title": "Đừng Nói Puddle Nha",
+  "story.ch2.reeds.title": "Chỉ Là Đám Rêu",
+  "story.ch2.came.title": "Trễ Còn Hơn Không",
+  "story.ch2.stuck.title": "Một Đứa Bất Lịch Sự",
+  "story.ch2.marsh.title": "Nói Lại Chậm Chút Đi",
+  "story.ch2.practice.title": "Con Đường Đóng Băng",
+  "story.ch2.idol.title": "Lệnh Hoàng Gia",
+  "story.ch2.ending.title": "Ai Ở Lại",
   "story.ch2.before.hum":
     "Bảy Thú\u00a0Giữ\u00a0Nốt cùng gìn giữ Tiếng\u00a0Ngân, bài hát ẩn trong mọi thứ.",
   "story.ch2.before.count":
@@ -201,8 +216,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t1": "Theo kịp Tidefin, không thì bạn ấy đi một mình.",
   "story.why.c2-t2":
     "Đá quý là ngọc trai của cô Coral. Gom kẻo nước hay Echo lấy mất.",
-  "story.why.c2-s2":
-    "Tàu của Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi.",
+  "story.why.c2-s2": "Tàu của Barnacle ở trên nóc nhà. Mời tụi Echo xuống đi.",
   "story.why.c2-t3": "Tụi Echo cưỡi sóng ập tới. Mọi thứ đều nhanh hơn.",
   "story.why.c2-t4":
     "Ai thắng thì được trượt trước. Glacelle cũng muốn trượt trước.",
