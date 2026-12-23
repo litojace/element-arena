@@ -411,12 +411,12 @@
   :root[data-ui="poster"]:lang(vi) .fit-stage-info {
     --name-row: 1.38;
   }
+  :root[data-ui="poster"] .fit-room .fit-stage-info > .fit-stage-name,
+  :root[data-ui="poster"] .fit-room .fit-grid .ui-tile > .ui-tile-name,
   :root[data-ui="poster"]
-    :is(
-      .fit-stage-info > .fit-stage-name,
-      .fit-grid .ui-tile > .ui-tile-name,
-      .fit-room:not([data-fit-mode="wardrobe"]) .fit-foot-text > .ui-h
-    ) {
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .fit-foot-text
+    > .ui-h {
     display: block;
     overflow: visible;
     white-space: normal;
