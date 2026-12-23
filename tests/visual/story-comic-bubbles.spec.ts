@@ -157,6 +157,7 @@ const BUBBLES: Comic = {
         { id: "no", line: BRING_IT },
       ],
     },
+    page("answered", cast("wombolder"), wombolder({ line: EVERYONE })),
   ],
 };
 const PHONE: Size = { width: 667, height: 375, phone: true };
@@ -326,17 +327,29 @@ test("replies come once the last bubble is up, or at a tap, and their room is ke
     expect(await asked()).toEqual({ ...before, up: [true, true], said: 1 });
     await page.locator(".story-comic .sc-pages").click();
     await expect(comic).toHaveAttribute("data-page", "asks");
-    // Reduce motion: at once.
+    // Reduce motion: they wait as long.
     await page.keyboard.press("Escape");
     await askReducedMotion(page, true);
     await openOver(page, BUBBLES);
     await turnTo(page, "asks");
-    const waits = await comic.evaluate((layer) =>
-      [...layer.querySelectorAll(".sc-reply")].map(
-        (r) => getComputedStyle(r).animationDelay,
-      ),
-    );
-    expect(waits).toEqual(["0s", "0.26s"]);
+    const waits = () =>
+      comic.evaluate((layer) =>
+        [...layer.querySelectorAll(".sc-reply")].map((r) =>
+          parseFloat(getComputedStyle(r).animationDelay),
+        ),
+      );
+    const last = LAST_AT / 1000 + 0.34;
+    expect(await waits()).toEqual([
+      expect.closeTo(last),
+      expect.closeTo(last + 0.26),
+    ]);
+    // Answered before: at once.
+    await page.locator(".story-comic .sc-pages").click();
+    await page.locator(".sc-reply").first().click();
+    await expect(comic).toHaveAttribute("data-page", "answered");
+    await page.locator(".sc-back").click();
+    await expect(comic).toHaveAttribute("data-page", "asks");
+    expect(await waits()).toEqual([0, 0.26]);
   } finally {
     await context.close();
   }
@@ -406,6 +419,7 @@ test("a name shows at a speaker's first line, and is read on every one", async (
       "Acorn",
       "Wombolder",
       "Mayor Plod",
+      "Wombolder",
       "Wombolder",
       "Wombolder",
       "Wombolder",
