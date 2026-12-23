@@ -15,54 +15,56 @@ const HUNT: ComicActor[] = [
     who: "mystowl",
     pose: "idle",
     mood: "focus",
-    spot: { x: 5.5, bottom: 21, height: 20 },
+    spot: { x: 5, bottom: 24, height: 20 },
   },
   {
     who: "auralynx",
     pose: "idle",
     mood: "happy",
-    spot: { x: 13, bottom: 21, height: 20 },
+    spot: { x: 12, bottom: 24, height: 20 },
   },
-  { who: "halcyra", pose: "idle", spot: { x: 20.4, bottom: 20.5, height: 20 } },
-  { who: "lumoth", pose: "idle", spot: { x: 28.1, bottom: 21, height: 19.5 } },
-  { who: "tidefin", pose: "idle", spot: { x: 37.4, bottom: 20, height: 20.5 } },
+  { who: "halcyra", pose: "idle", spot: { x: 19, bottom: 24, height: 20 } },
+  { who: "lumoth", pose: "idle", spot: { x: 26.5, bottom: 24, height: 19.5 } },
+  { who: "tidefin", pose: "idle", spot: { x: 35.4, bottom: 24, height: 20.5 } },
   {
     who: "you",
     pose: "idle",
     facing: "right",
     tag: true,
-    spot: { x: 48, bottom: 20, height: 22 },
+    spot: { x: 45.5, bottom: 24, height: 21.5 },
   },
   {
     who: "wombolder",
     pose: "idle",
     facing: "right",
-    spot: { x: 59, bottom: 20, height: 21 },
+    spot: { x: 55.5, bottom: 24, height: 21 },
   },
   {
     who: "coilemur",
     pose: "idle",
     facing: "right",
-    spot: { x: 67.5, bottom: 20.5, height: 21 },
+    spot: { x: 63.7, bottom: 24, height: 21 },
   },
   {
     who: "voltkit",
     pose: "idle",
     facing: "right",
-    spot: { x: 74.3, bottom: 20.5, height: 18.5 },
+    spot: { x: 70, bottom: 24, height: 18.5 },
   },
   {
     who: "pyranda",
     pose: "idle",
     facing: "right",
     mood: "hurt",
-    spot: { x: 82, bottom: 19.5, height: 20.5 },
+    layer: "mid",
+    spot: { x: 69.6, bottom: 16.9, height: 20.5 },
   },
   {
     who: "cindrake",
     pose: "walk",
     facing: "right",
-    spot: { x: 90.5, bottom: 14, height: 22 },
+    layer: "mid",
+    spot: { x: 74, bottom: 9.8, height: 22 },
   },
 ];
 export const CHAPTER_7_LAST_NOTE: Comic = {
@@ -211,19 +213,19 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 33, bottom: 14, height: 22 },
+              spot: { x: 33, bottom: 14, height: 24 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "up",
-              spot: { x: 51, bottom: 14, height: 22 },
+              spot: { x: 51, bottom: 14, height: 24 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "up",
-              spot: { x: 61, bottom: 14, height: 19.5 },
+              spot: { x: 61, bottom: 14, height: 21 },
             },
           ],
           bubbles: [
@@ -346,25 +348,25 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 38, bottom: 16, height: 24 },
+              spot: { x: 38, bottom: 14, height: 24 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "right",
-              spot: { x: 49, bottom: 16, height: 24 },
+              spot: { x: 49, bottom: 14, height: 24 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 59, bottom: 16, height: 21 },
+              spot: { x: 59, bottom: 14, height: 21 },
             },
             {
               who: "auralynx",
               pose: "idle",
               facing: "right",
-              spot: { x: 70, bottom: 16, height: 24 },
+              spot: { x: 70, bottom: 14, height: 24 },
             },
           ],
           sounds: [
@@ -525,6 +527,11 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           width: 1,
           ms: 4800,
           cues: [{ at: 1800, cue: "breeze", volume: 0.6 }],
+          camera: {
+            from: { x: 0, y: -25, zoom: 1.7 },
+            to: { x: 0, y: -25.5, zoom: 1.74 },
+            ms: 4800,
+          },
           actors: [
             {
               who: "crackle",
@@ -532,14 +539,14 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               facing: "left",
               mood: "focus",
               noShadow: true,
-              spot: { x: 62, bottom: 17, height: 39 },
+              spot: { x: 57, bottom: 17, height: 24 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 32, bottom: 15, height: 44 },
+              spot: { x: 39.5, bottom: 14, height: 24 },
             },
           ],
           bubbles: [
@@ -596,8 +603,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ms: 5000,
           cues: [{ at: 200, cue: "breeze", volume: 0.5 }],
           camera: {
-            from: { x: 0, y: 0, zoom: 1.04 },
-            to: { x: 0, y: 0, zoom: 1.08 },
+            from: { x: 0, y: -12, zoom: 1.76 },
+            to: { x: 0, y: -12.5, zoom: 1.8 },
             ms: 5000,
           },
           actors: [
@@ -606,21 +613,21 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 28, bottom: 15, height: 37 },
+              spot: { x: 38, bottom: 24, height: 21 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 48, bottom: 15, height: 37 },
+              spot: { x: 49, bottom: 24, height: 21.5 },
             },
             {
               who: "auralynx",
               pose: "idle",
               facing: "left",
               mood: "focus",
-              spot: { x: 69, bottom: 15, height: 35 },
+              spot: { x: 60.5, bottom: 24, height: 20 },
             },
           ],
           bubbles: [
@@ -649,7 +656,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
       id: "the-hunt",
       panels: [
         {
-          backdrop: "ring-stair",
+          backdrop: "ring-stair-close",
           width: 0.38,
           ms: 2600,
           cues: [{ at: 300, cue: "patter", volume: 0.6 }],
@@ -686,8 +693,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ms: 4400,
           cues: [{ at: 300, cue: "patter", volume: 0.4 }],
           camera: {
-            from: { x: 0, y: 0, zoom: 1.04 },
-            to: { x: 0, y: 0, zoom: 1.07 },
+            from: { x: 0, y: -12, zoom: 1.76 },
+            to: { x: 0, y: -12.5, zoom: 1.8 },
             ms: 4400,
           },
           actors: [
@@ -697,14 +704,14 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               facing: "right",
               mood: "focus",
               moods: [{ at: 2400, mood: "happy" }],
-              spot: { x: 30, bottom: 15, height: 38 },
+              spot: { x: 39, bottom: 24, height: 20.5 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 68, bottom: 15, height: 37 },
+              spot: { x: 60, bottom: 24, height: 21.5 },
             },
           ],
           bubbles: [
@@ -730,8 +737,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ms: 5200,
           cues: [{ at: 300, cue: "patter", volume: 0.7 }],
           camera: {
-            from: { x: 0, y: 0, zoom: 1.04 },
-            to: { x: 0, y: 0, zoom: 1.07 },
+            from: { x: 0, y: -12, zoom: 1.76 },
+            to: { x: 0, y: -12.5, zoom: 1.8 },
             ms: 5200,
           },
           actors: [
@@ -740,14 +747,14 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 30, bottom: 15, height: 38 },
+              spot: { x: 39, bottom: 24, height: 20.5 },
             },
             {
               who: "cindrake",
               pose: "walk",
               facing: "right",
               mood: "focus",
-              spot: { x: 72, bottom: 14, height: 42 },
+              spot: { x: 62, bottom: 24, height: 22 },
             },
           ],
           bubbles: [
@@ -770,7 +777,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ],
         },
         {
-          backdrop: "ring-stair",
+          backdrop: "ring-stair-close",
           width: 0.34,
           ms: 2800,
           cues: [{ at: 300, cue: "breeze", volume: 0.5 }],
@@ -812,14 +819,14 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ms: 3800,
           cues: [{ at: 200, cue: "breeze", volume: 0.4 }],
           camera: {
-            from: { x: 0, y: 0, zoom: 1.04 },
-            to: { x: 0, y: 0, zoom: 1.07 },
+            from: { x: 0, y: -12, zoom: 1.76 },
+            to: { x: 0, y: -12.5, zoom: 1.8 },
             ms: 3800,
           },
           props: [
             {
               picture: "dawn-tea",
-              spot: { x: 60, bottom: 14, height: 14 },
+              spot: { x: 55.4, bottom: 23.4, height: 7.8 },
               front: true,
             },
           ],
@@ -829,14 +836,14 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 30, bottom: 15, height: 33 },
+              spot: { x: 39, bottom: 24, height: 18.5 },
             },
             {
               who: "mystowl",
               pose: "idle",
               facing: "left",
               mood: "normal",
-              spot: { x: 72, bottom: 15, height: 36 },
+              spot: { x: 62, bottom: 24, height: 20 },
             },
           ],
           bubbles: [
@@ -851,7 +858,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ],
         },
         {
-          backdrop: "ring-stair",
+          backdrop: "ring-stair-close",
           width: 0.46,
           ms: 3200,
           camera: {

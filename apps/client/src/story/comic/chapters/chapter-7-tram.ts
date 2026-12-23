@@ -208,7 +208,7 @@ export const CHAPTER_7_TRAM: Comic = {
               pose: "idle",
               facing: "left",
               rise: { at: 2500, ms: 300 },
-              spot: { x: 72, bottom: 15, height: 34 },
+              spot: { x: 72, bottom: 14, height: 34 },
             },
           ],
           sounds: [
@@ -292,7 +292,7 @@ export const CHAPTER_7_TRAM: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              spot: { x: 72, bottom: 15, height: 34 },
+              spot: { x: 72, bottom: 14, height: 34 },
             },
           ],
           bubbles: [
@@ -358,7 +358,7 @@ export const CHAPTER_7_TRAM: Comic = {
               facing: "left",
               mood: "normal",
               moods: [{ at: 2700, mood: "happy" }],
-              spot: { x: 72, bottom: 15, height: 34 },
+              spot: { x: 72, bottom: 14, height: 34 },
             },
           ],
           bubbles: [
@@ -421,7 +421,7 @@ export const CHAPTER_7_TRAM: Comic = {
               who: "tidefin",
               pose: "idle",
               facing: "left",
-              spot: { x: 72, bottom: 15, height: 34 },
+              spot: { x: 72, bottom: 14, height: 34 },
             },
           ],
           sounds: [
@@ -475,14 +475,14 @@ export const CHAPTER_7_TRAM: Comic = {
           width: 1,
           ms: 1800,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.06 },
-            to: { x: 0, y: 0, zoom: 1.1 },
+            from: { x: 0, y: -13, zoom: 1.28 },
+            to: { x: 0, y: -13.5, zoom: 1.3 },
             ms: 1800,
           },
           props: [
             {
               picture: "coilworks-tram",
-              spot: { x: 82, bottom: 22, height: 52 },
+              spot: { x: 80, bottom: 17, height: 52 },
             },
           ],
           actors: [
@@ -492,14 +492,14 @@ export const CHAPTER_7_TRAM: Comic = {
               facing: "left",
               mood: "normal",
               tilt: -7,
-              spot: { x: 60, bottom: 20, height: 36 },
+              spot: { x: 57.5, bottom: 17, height: 31 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 30, bottom: 15, height: 46 },
+              spot: { x: 34.5, bottom: 12, height: 36 },
             },
           ],
           bubbles: [
@@ -528,14 +528,14 @@ export const CHAPTER_7_TRAM: Comic = {
           width: 1,
           ms: 2400,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.1 },
-            to: { x: -6, y: 1, zoom: 1.24 },
+            from: { x: 0, y: -13.5, zoom: 1.3 },
+            to: { x: -6, y: -14, zoom: 1.42 },
             ms: 1200,
           },
           props: [
             {
               picture: "coilworks-tram",
-              spot: { x: 82, bottom: 22, height: 52 },
+              spot: { x: 80, bottom: 17, height: 52 },
             },
           ],
           actors: [
@@ -545,13 +545,13 @@ export const CHAPTER_7_TRAM: Comic = {
               facing: "left",
               mood: "focus",
               moods: [{ at: 1300, mood: "happy" }],
-              spot: { x: 60, bottom: 20, height: 36 },
+              spot: { x: 57.5, bottom: 17, height: 31 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
-              spot: { x: 30, bottom: 15, height: 46 },
+              spot: { x: 34.5, bottom: 12, height: 36 },
             },
           ],
           bubbles: [

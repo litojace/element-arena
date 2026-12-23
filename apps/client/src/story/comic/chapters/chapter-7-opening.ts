@@ -367,7 +367,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 26, bottom: 13, height: 34 },
+              spot: { x: 26, bottom: 14, height: 34 },
             },
             {
               who: "coilemur",
@@ -597,8 +597,8 @@ export const CHAPTER_7_OPENING: Comic = {
           width: 1,
           ms: 900,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.04 },
-            to: { x: 0, y: 0, zoom: 1.06 },
+            from: { x: 0, y: -12, zoom: 1.25 },
+            to: { x: 0, y: -12, zoom: 1.27 },
             ms: 900,
           },
           actors: [
@@ -606,20 +606,20 @@ export const CHAPTER_7_OPENING: Comic = {
               who: "coilemur",
               pose: "idle",
               facing: "left",
-              spot: { x: 58, bottom: 20, height: 32 },
+              spot: { x: 56, bottom: 18, height: 31 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "left",
-              spot: { x: 64, bottom: 20, height: 28 },
+              spot: { x: 61.8, bottom: 18, height: 27 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 30, bottom: 18, height: 42 },
+              spot: { x: 34, bottom: 11, height: 37.5 },
             },
           ],
         },
@@ -638,8 +638,8 @@ export const CHAPTER_7_OPENING: Comic = {
           width: 1,
           ms: 2400,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.14 },
-            to: { x: -6, y: 1, zoom: 1.3 },
+            from: { x: 0, y: -12, zoom: 1.27 },
+            to: { x: -6, y: -12, zoom: 1.42 },
             ms: 1200,
           },
           actors: [
@@ -648,20 +648,20 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 58, bottom: 20, height: 32 },
+              spot: { x: 56, bottom: 18, height: 31 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              spot: { x: 64, bottom: 20, height: 28 },
+              spot: { x: 61.8, bottom: 18, height: 27 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
-              spot: { x: 30, bottom: 14, height: 44 },
+              spot: { x: 34, bottom: 11, height: 37.5 },
             },
           ],
           bubbles: [

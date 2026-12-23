@@ -36,7 +36,7 @@ export const CHAPTER_7_ROOF: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 22, bottom: 13, height: 34 },
+              spot: { x: 22, bottom: 14, height: 34 },
             },
             {
               who: "coilemur",
@@ -203,7 +203,7 @@ export const CHAPTER_7_ROOF: Comic = {
               facing: "left",
               mood: "focus",
               echo: true,
-              spot: { x: 62, bottom: 19, height: 31 },
+              spot: { x: 62, bottom: 19, height: 28 },
               comes: { at: 2300, ms: 500 },
             },
             {
@@ -212,7 +212,7 @@ export const CHAPTER_7_ROOF: Comic = {
               facing: "left",
               mood: "focus",
               echo: true,
-              spot: { x: 76, bottom: 16, height: 29 },
+              spot: { x: 76, bottom: 19, height: 25 },
               comes: { at: 2600, ms: 500 },
             },
             {
@@ -221,7 +221,7 @@ export const CHAPTER_7_ROOF: Comic = {
               facing: "left",
               mood: "focus",
               echo: true,
-              spot: { x: 90, bottom: 19, height: 31 },
+              spot: { x: 90, bottom: 19, height: 28 },
               comes: { at: 2900, ms: 500 },
             },
           ],

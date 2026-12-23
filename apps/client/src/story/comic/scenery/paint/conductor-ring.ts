@@ -27,8 +27,8 @@ import {
   switchLever,
 } from "./coilworks-machines";
 import { COIL } from "./coilworks-palette";
-import { south, stair } from "./conductor-ring-south";
-import type { ScenerySet } from "./scene-picture";
+import { deckClose, south, stair } from "./conductor-ring-south";
+import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -286,7 +286,10 @@ const leverPiece = (c: Ctx) => {
 
 export const CONDUCTOR_RING_SET = {
   id: "conductor-ring",
-  soft: { "ring-top-soft": { from: "ring-top", blur: 9 } },
+  soft: {
+    "ring-top-soft": { from: "ring-top", blur: 9 },
+    "ring-south-soft": { from: "ring-south", blur: 9 },
+  },
   pictures: {
     "ring-top": layer(top),
     "ring-top-live": layer(topLive),
@@ -294,6 +297,7 @@ export const CONDUCTOR_RING_SET = {
     "ring-cap": cut(RING_CAP, nearCap),
     "ring-south": layer(south, { opaque: true }),
     "ring-stair": layer(stair),
+    "ring-deck-close": { ...layer(deckClose), scale: DEN_SCALE / 2 },
     "ring-coil": leftPiece(NEAR_COIL.w, NEAR_COIL.h, nearCoil(true)),
     "ring-coil-still": leftPiece(NEAR_COIL.w, NEAR_COIL.h, nearCoil(false)),
     "ring-lever": leftPiece(460, 540, leverPiece),

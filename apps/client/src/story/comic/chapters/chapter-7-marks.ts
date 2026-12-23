@@ -34,7 +34,7 @@ export const CHAPTER_7_MARKS: Comic = {
               pose: "idle",
               facing: "right",
               mood: "normal",
-              spot: { x: 26, bottom: 15, height: 29 },
+              spot: { x: 26, bottom: 14, height: 29 },
             },
             {
               who: "you",
@@ -129,7 +129,7 @@ export const CHAPTER_7_MARKS: Comic = {
               facing: "left",
               mood: "focus",
               echo: true,
-              spot: { x: 77, bottom: 17, height: 52 },
+              spot: { x: 77, bottom: 14, height: 53 },
             },
           ],
           bubbles: [

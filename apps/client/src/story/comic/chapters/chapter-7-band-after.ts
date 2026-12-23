@@ -34,7 +34,7 @@ export const CHAPTER_7_BAND_AFTER: Comic = {
               pose: "idle",
               mood: "happy",
               beats: [{ at: 300, pose: "victory" }],
-              spot: { x: 30, bottom: 16, height: 36 },
+              spot: { x: 30, bottom: 14, height: 36 },
             },
             {
               who: "you",
@@ -49,7 +49,7 @@ export const CHAPTER_7_BAND_AFTER: Comic = {
               facing: "left",
               mood: "happy",
               beats: [{ at: 2900, pose: "wave" }],
-              spot: { x: 70, bottom: 16, height: 36 },
+              spot: { x: 70, bottom: 14, height: 36 },
             },
           ],
           bubbles: [

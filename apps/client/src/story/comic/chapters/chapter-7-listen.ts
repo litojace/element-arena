@@ -289,8 +289,8 @@ export const CHAPTER_7_LISTEN: Comic = {
             { at: 1350, cue: "grumble", volume: 0.4 },
           ],
           camera: {
-            from: { x: 2, y: 8, zoom: 1.18 },
-            to: { x: 2, y: 10, zoom: 1.21 },
+            from: { x: 2, y: 3, zoom: 1.18 },
+            to: { x: 2, y: 4, zoom: 1.21 },
             ms: 2600,
           },
           actors: [
@@ -306,19 +306,19 @@ export const CHAPTER_7_LISTEN: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 54, bottom: 28, height: 28 },
+              spot: { x: 54, bottom: 22, height: 25 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "left",
-              spot: { x: 65, bottom: 28.5, height: 28 },
+              spot: { x: 64, bottom: 22, height: 25 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "left",
-              spot: { x: 73.5, bottom: 28.5, height: 25 },
+              spot: { x: 71.5, bottom: 22, height: 22 },
             },
           ],
           bubbles: [
