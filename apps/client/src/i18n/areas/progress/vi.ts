@@ -39,7 +39,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "Còn {n} lượt đổi",
   "progress.missions.changesLeft.other": "Còn {n} lượt đổi",
   "progress.missions.caps":
-    "Xu hôm nay: phá đảo raid {raids}/{raidCap} lượt có xu, trận với người chơi {pvp}/{pvpCap} lượt có xu. Trận với bot vẫn tính nhiệm vụ; chỉ có xu khi bot vào thay trong Ghép trận nhanh (+{win} mỗi trận thắng, tối đa {cap} trận mỗi ngày).",
+    "Xu hôm nay: phá đảo raid {raids}/{raidCap} lượt có xu, trận với người chơi {pvp}/{pvpCap} lượt có xu. Trận với bot vẫn tính nhiệm vụ; chỉ có xu khi bot vào thay trong Đấu nhanh (+{win} mỗi trận thắng, tối đa {cap} trận mỗi ngày).",
   "progress.missions.pay":
     "Xu và XP về túi ngay khi xong nhiệm vụ. Làm đủ {total} nhiệm vụ mỗi ngày: ngày thứ {days} được thêm +{bonus}.",
   "progress.missions.payAllDone":
@@ -80,12 +80,12 @@ const lines: Lines<typeof progress> = {
   "progress.mission.raid-play-1": "Đánh xong 1 raid, thắng thua đều được",
   "progress.mission.minutes-10": "Chơi 10 phút",
   "progress.mission.pvp-wins-2": "Thắng 2 trận với người chơi",
-  "progress.mission.daily-1": "Phá đảo 1 raid với Voltkit hoặc Auralynx",
+  "progress.mission.daily-1": "Phá đảo 1 raid bằng Voltkit hoặc Auralynx",
   "progress.mission.revives-3": "Hồi sinh giúp 3 đồng đội trong raid",
-  "progress.mission.earth-water": "Thắng 1 trận với Terradon hoặc Tidefin",
-  "progress.mission.fire-light": "Thắng 1 trận với Cindrake hoặc Lumoth",
-  "progress.mission.electric-aura": "Thắng 1 trận với Voltkit hoặc Auralynx",
-  "progress.mission.psychic-shadow": "Thắng 1 trận với Mystowl hoặc Duskveil",
+  "progress.mission.earth-water": "Thắng 1 trận bằng Terradon hoặc Tidefin",
+  "progress.mission.fire-light": "Thắng 1 trận bằng Cindrake hoặc Lumoth",
+  "progress.mission.electric-aura": "Thắng 1 trận bằng Voltkit hoặc Auralynx",
+  "progress.mission.psychic-shadow": "Thắng 1 trận bằng Mystowl hoặc Duskveil",
   "progress.mission.hard-bot": "Hạ 1 bot Khó",
   "progress.mission.bot-wins-3": "Thắng 3 trận với bot",
   "progress.mission.raids-2": "Phá đảo 2 raid",
@@ -189,16 +189,16 @@ const lines: Lines<typeof progress> = {
   "progress.journey.goal.arcade": "Đánh xong 3 trận arcade tuần",
   "progress.journey.titleName": "Danh hiệu: {title}",
   "progress.journey.level": "Cấp {level}",
-  "progress.journey.levelRoad": "Đường cấp độ",
+  "progress.journey.levelRoad": "Lộ trình cấp độ",
   "progress.journey.coinsEveryLevel": "+{coins} xu mỗi cấp",
   "progress.journey.levelStep": "Cấp {level} → {next}",
   "progress.journey.max": "Tối đa",
   "progress.journey.levelProgress": "Tiến độ cấp {level}",
   "progress.journey.allLevelRewards": "Quà mọi cấp đều là của bạn rồi.",
-  "progress.journey.seasonRoad": "Đường mùa",
+  "progress.journey.seasonRoad": "Lộ trình mùa",
   "progress.journey.seasonRoadNote":
     "{tiers} bậc · {cosmetics} món trang trí · bậc nào cũng có {coins} xu",
-  "progress.journey.seasonRoadLabel": "Đường mùa, bậc {tier} trên {tiers}",
+  "progress.journey.seasonRoadLabel": "Lộ trình mùa, bậc {tier} trên {tiers}",
   "progress.journey.weeklyGoals": "Mục tiêu tuần",
   "progress.journey.goalXpEach": "+{xp} XP mỗi cái",
   "progress.journey.resetsIn": "Làm mới sau {time}",
@@ -221,7 +221,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "Ngó lên trời nha",
   "progress.journey.arcade.motto.ultimate-overload": "Xả tuyệt chiêu",
   "progress.journey.arcade.crown-chase.text":
-    "Đuổi theo vùng đồi di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.",
+    "Đuổi theo vòng vàng đang di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.",
   "progress.journey.arcade.crown-chase.tip":
     "Vòng vàng đổi chỗ mỗi 15 giây. Tới trước rồi giữ chặt chỗ của mình.",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -229,7 +229,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.meteor-mayhem.tip":
     "Né khỏi vòng đỏ. Thiên thạch trúng ai cũng đau, nên tận dụng để ép đối thủ.",
   "progress.journey.arcade.ultimate-overload.text":
-    "Tuyệt chiêu nạp nhanh gấp bốn. Quả cầu năng lượng và hiệp ngắn giữ nhịp luôn căng.",
+    "Tuyệt chiêu nạp nhanh gấp bốn. Ngọc năng lượng và hiệp ngắn giữ nhịp luôn căng.",
   "progress.journey.arcade.ultimate-overload.tip":
     "Hai bên đều xả tuyệt chiêu liên tục. Giữ lướt để né mấy đòn lớn.",
   "progress.journey.arcade.move": "Tới lượt bạn",
@@ -305,7 +305,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "Năng lực của {pet}",
   "progress.pets.wakeGroup": "Đánh thức năng lực",
   "progress.pets.fair":
-    "Năng lực có tác dụng khi đánh bot, boss và Tháp, và bot cũng dắt theo một bé cùng loài. Đấu với người thì bé chỉ đi chơi cùng thôi. Năng lực ngủ thì bé vẫn là của bạn; skin là của bạn mãi mãi.",
+    "Năng lực có tác dụng khi đánh bot, boss và Spire, và bot cũng dắt theo một bé cùng loài. Đấu với người thì bé chỉ đi chơi cùng thôi. Năng lực ngủ thì bé vẫn là của bạn; skin là của bạn mãi mãi.",
   "progress.pets.power.mend": "Hồi phục",
   "progress.pets.power.mend.text": "Khi bạn trúng đòn: 10% cơ hội hồi 5% máu.",
   "progress.pets.power.thorns": "Gai nhọn",
@@ -337,7 +337,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.takeAlong": "Dẫn theo",
   "progress.pets.mine": "Thú cưng của bạn",
   "progress.pets.yoursAlready":
-    "{pet} là của bạn rồi! Gia hạn ở Pet của bạn nha.",
+    "{pet} là của bạn rồi! Gia hạn ở Thú cưng của bạn nha.",
   "progress.pets.renewGroup": "Gia hạn năng lực",
   "progress.pets.none.title": "Chưa có pet nào",
   "progress.pets.none.text":
@@ -348,6 +348,6 @@ const lines: Lines<typeof progress> = {
   "progress.pets.moreSkins": "Còn {n} skin để sưu tầm",
   "progress.pets.wear": "Mặc",
   "progress.pets.wearNote": "{pet} thay skin này ngay",
-  "progress.pets.dressIn": "Của bạn rồi! Thay cho {pet} ở Pet của bạn",
+  "progress.pets.dressIn": "Của bạn rồi! Thay cho {pet} ở Thú cưng của bạn",
 };
 export default lines;
