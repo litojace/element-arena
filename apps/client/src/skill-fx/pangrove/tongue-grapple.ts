@@ -19,12 +19,17 @@ import { plateHit } from "./plate";
  */
 const FEET = WORLD_ART.fighterFeet;
 const PINK = { ink: 0x5c1c33, shade: 0xc65578, flesh: 0xf78fb0, wet: 0xffe3ec };
+/** The dark inside of its open mouth. */
+const GULLET = 0x2c0a1c;
 /** Out by this moment, then pulled in (seconds). */
 const OUT = 0.1;
 /** Slurped back in this long when it caught nothing (seconds). */
 const BACK = 0.2;
 /** How far ahead of its middle its mouth is. */
 const SNOUT = 24;
+/** Half its width where it leaves the throat, and how far on it is full (px). */
+const ROOT = 1.4;
+const FULL = 13;
 
 /** Who is casting it, told by the cast: the beam only says from where. */
 interface Caster {
@@ -44,26 +49,63 @@ const opens = (
   at?: Follow,
 ) => void casters.set(scene, { at, x, y });
 
-/** The tongue from mouth to pad: thick at the root, a wet light along it. */
+/** The open mouth it comes out of, dark round its root: the nose stays clear. */
+const gape = (g: G, at: Pt, alpha: number) =>
+  g
+    .fillStyle(PINK.ink, alpha)
+    .fillEllipse(at.x, at.y + 1.2, 10.4, 7.6)
+    .fillStyle(GULLET, alpha)
+    .fillEllipse(at.x, at.y + 1.2, 8.2, 5.6);
+
+/**
+ * The tongue from mouth to pad, a wet light along it: narrow and round where
+ * it leaves the throat, soon at its full width, slimmest halfway.
+ */
 function tongue(g: G, from: Pt, to: Pt, bend: number, alpha: number) {
   const dx = to.x - from.x,
     dy = to.y - from.y,
     long = Math.hypot(dx, dy) || 1,
+    way = Math.atan2(dy, dx),
     nx = -dy / long,
     ny = dx / long,
-    n = 12,
-    mid = Array.from({ length: n + 1 }, (_, i) => {
-      const t = i / n,
+    // Closer together over the first of it, where it widens.
+    along = [
+      ...[0, 3, 6, 9].map((px) => Math.min(px, long / 3)),
+      ...Array.from({ length: 11 }, (_, i) => {
+        const near = Math.min(FULL, long / 2);
+        return near + ((long - near) * i) / 10;
+      }),
+    ],
+    mid = along.map((px) => {
+      const t = px / long,
         // A wave while it is thrown, gone once it is taut.
-        off = Math.sin(t * Math.PI * 2) * bend;
-      return { x: from.x + dx * t + nx * off, y: from.y + dy * t + ny * off };
+        off = Math.sin(t * Math.PI * 2) * bend,
+        full = smoothstep(0, FULL, px);
+      return {
+        x: from.x + dx * t + nx * off,
+        y: from.y + dy * t + ny * off,
+        half: ROOT + (6.4 - 2.6 * Math.sin(t * Math.PI) - ROOT) * full,
+        // Its outline is as fine as it is, at the root.
+        edge: 0.4 + 0.6 * full,
+      };
     }),
     side = (s: number, grow: number) =>
-      mid.map((p, i) => {
-        const w = s * (6.4 - 2.6 * Math.sin((i / n) * Math.PI) + grow);
-        return { x: p.x + nx * w, y: p.y + ny * w };
+      mid.map(({ x, y, half, edge }) => {
+        const w = s * Math.max(0, half + grow * edge);
+        return { x: x + nx * w, y: y + ny * w };
       }),
-    ribbon = (grow: number) => [...side(1, grow), ...side(-1, grow).reverse()],
+    // Rounded off behind, from its far side about to the near one.
+    root = (grow: number) =>
+      [0.25, 0.5, 0.75].map((turn) => {
+        const at = way - Math.PI * (0.5 + turn),
+          r = ROOT + grow * mid[0].edge;
+        return { x: from.x + Math.cos(at) * r, y: from.y + Math.sin(at) * r };
+      }),
+    ribbon = (grow: number) => [
+      ...side(1, grow),
+      ...side(-1, grow).reverse(),
+      ...root(grow),
+    ],
     // Its lit side is the upper one.
     up = ny < 0 ? 1 : -1;
   g.fillStyle(PINK.ink, alpha).fillPoints(ribbon(2), true);
@@ -73,7 +115,7 @@ function tongue(g: G, from: Pt, to: Pt, bend: number, alpha: number) {
     true,
   );
   g.lineStyle(1.8, PINK.wet, 0.9 * alpha).strokePoints(
-    side(up, -2.4).slice(1, -1),
+    side(up, -2.4).slice(3, -1),
     false,
   );
 }
@@ -153,6 +195,7 @@ function lick(
     end = { x: tx, y: ty - 12 };
   // The least of it left out since it landed: what is swallowed stays so.
   let landed = false,
+    begun = false,
     unswallowed = Infinity,
     was: Pt = { x, y };
   shot(lasts * 1000, (k) => {
@@ -163,7 +206,8 @@ function lick(
       step = { x: drawn.x - was.x, y: drawn.y - was.y },
       stepped = (p: Pt) => ({ x: p.x + step.x, y: p.y + step.y }),
       body = stepped(drawn),
-      looks = at?.looks?.() ?? facing(way),
+      // Last drawn before the cast turned it: it starts out facing its aim.
+      looks = (begun && at?.looks?.()) || facing(way),
       mouth = stepped(
         landmark(
           at,
@@ -188,6 +232,7 @@ function lick(
       left = Math.min(ahead(mouth), ahead(body) - SNOUT),
       stuck = missed ? 0 : pop(clamp01((t - OUT * 0.9) / 0.08));
     was = { x: drawn.x, y: drawn.y };
+    begun = true;
     if (t >= OUT) unswallowed = Math.min(unswallowed, left);
     // Swallowed as Pangrove gets there, never seen through its face.
     const alpha =
@@ -206,13 +251,10 @@ function lick(
       alpha,
     );
     // It comes out from behind the snout, but for one turned to the camera.
-    tongue(
-      fx.stand(looks === "down" ? inFrontOf(body.y) : inBackOf(body.y)),
-      mouth,
-      tip,
-      9 * (1 - clamp01(t / (OUT * 1.5))),
-      alpha,
-    );
+    const over = looks === "down",
+      layer = fx.stand(over ? inFrontOf(body.y) : inBackOf(body.y));
+    if (over) gape(layer, mouth, alpha);
+    tongue(layer, mouth, tip, 9 * (1 - clamp01(t / (OUT * 1.5))), alpha);
     pad(
       fx.stand(inFrontOf(looks === "up" ? ty : Math.max(body.y, ty))),
       tip,

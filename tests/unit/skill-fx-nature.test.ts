@@ -158,7 +158,7 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
 
   /** The tongue's root and its layer, hauled `step` a frame at 45° down-left. */
   const hauled = (looks: Facing, step: number) => {
-    const { scene, outlines } = stage(),
+    const { scene, outlines, ellipses } = stage(),
       a = move("pangrove", "tongue-grapple"),
       stand = vi.spyOn(fxFor(scene), "stand"),
       where = { ...AT },
@@ -169,7 +169,9 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
       args = [scene, a, AT.x, AT.y] as const,
       color = colorOf("pangrove");
     pangroveFx["tongue-grapple"].cast!(...args, 0, color, shotAt(), at);
-    let from = 0;
+    let from = 0,
+      mouthsFrom = 0,
+      first = NaN;
     pangroveFx["tongue-grapple"].beam!(
       ...args,
       AT.x - 141,
@@ -177,17 +179,29 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
       color,
       (_ms, draw) => {
         draw(0.3);
+        first = stand.mock.calls[0][0] - where.y;
         where.x -= step;
         where.y += step;
         from = outlines.length;
+        mouthsFrom = ellipses.length;
         stand.mockClear();
         draw(0.4);
       },
     );
-    // After its shade on the floor: the tongue, down one side and back.
+    // After its shade on the floor: the tongue, down one side, back up the
+    // other, and three points round behind its root.
     const tongue = outlines.slice(from)[1],
-      root = [tongue[0], tongue.at(-1)!];
+      root = [tongue[0], tongue.at(-4)!],
+      sides = (tongue.length - 3) / 2,
+      wide = Array.from({ length: sides }, (_, i) => {
+        const [a, b] = [tongue[i], tongue[2 * sides - 1 - i]];
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      });
     return {
+      wide,
+      /** The open mouth, drawn before it. */
+      mouths: ellipses.length - mouthsFrom,
+      first,
       depth: stand.mock.calls[0][0] - where.y,
       x: (root[0].x + root[1].x) / 2 - where.x,
       y: (root[0].y + root[1].y) / 2 - where.y,
@@ -198,6 +212,19 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     expect(hauled("left", 0).depth).toBeLessThan(0);
     expect(hauled("up", 0).depth).toBeLessThan(0);
     expect(hauled("down", 0).depth).toBeGreaterThan(0);
+  });
+
+  it("starts out facing its aim, whichever way it faced before", () => {
+    const aimed = hauled("left", 0).first;
+    expect(hauled("up", 0).first).toBe(aimed);
+    expect(hauled("down", 0).first).toBe(aimed);
+  });
+
+  it("leaves an open mouth narrow and round, then widens", () => {
+    const { wide, mouths } = hauled("down", 0);
+    expect(wide[0]).toBeLessThan(Math.max(...wide) * 0.4);
+    // In profile the snout hides where it starts.
+    expect(mouths).toBeGreaterThan(hauled("left", 0).mouths);
   });
 
   it("keeps the tongue's root at the mouth while it is hauled in", () => {
