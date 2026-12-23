@@ -4,6 +4,7 @@
  * with their drawing and motion notes).
  */
 import type { Comic, ComicPage } from "../comic-types";
+import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
 import type { PictureTiming } from "../timed-picture";
 import { CHAPTER_2_ENDING } from "./chapter-2-ending";
@@ -23,7 +24,7 @@ const BOW = { x: -19, up: -5 };
 const LANTERN = { x: 47, bottom: -23, height: 82 };
 const PHFF = { at: 1000, ms: 600 };
 
-const HEDGE = { x: 18, bottom: 7, height: 51 };
+const HEDGE = { x: 18, bottom: 9.3, height: 48.7 };
 
 /** Panel 3b, Duskveil close up; which of the two you get is your reply's. */
 const close = (
@@ -43,7 +44,7 @@ const close = (
           who: "duskveil",
           pose: "idle",
           facing: "down",
-          noShadow: true,
+          noShadow: "cut off",
           spot: { x: 31, bottom: -30, height: 112 },
           ...face,
         },
@@ -71,9 +72,15 @@ export const CHAPTER_3_OPENING: Comic = {
   kicker: "story.ch3.kicker",
   title: "story.ch3.title",
   pages: [
-    // Panel 0 · "Previously": the garden across the water, gone dark · 3 s.
+    // Panel 0 · "Previously", two pages: the Hum so far; then last time, the
+    // garden across the water, gone dark.
+    humSoFar({
+      tuned: 2,
+      lines: ["story.ch3.before.hum", "story.ch3.before.count"],
+    }),
     previously(CHAPTER_2_ENDING, "went-dark", {
       caption: "story.ch3.previously",
+      then: ["story.ch3.before.rowed"],
     }),
     {
       // Panel 1 · establishing · high angle, down to the boat · 6 s.
@@ -112,7 +119,7 @@ export const CHAPTER_3_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "normal",
-              noShadow: true,
+              noShadow: "behind a thing",
               spot: { x: 16.5, bottom: 9.5, height: 20 },
               begins: { x: GLIDE.from },
               legs: [{ at: 0, ms: GLIDE.ms, to: { x: 0 } }],
@@ -205,7 +212,7 @@ export const CHAPTER_3_OPENING: Comic = {
               pose: "idle",
               facing: "down",
               mood: "happy",
-              noShadow: true,
+              noShadow: "a copy",
               beats: [{ at: PHFF.at - 280, pose: "skill0" }],
               spot: { x: 47, bottom: 41, height: 25 },
             },
@@ -214,23 +221,23 @@ export const CHAPTER_3_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              noShadow: true,
-              spot: { x: 80, bottom: 4, height: 34 },
+              noShadow: "a copy",
+              spot: { x: 80, bottom: -3, height: 42 },
             },
             {
               who: "inkpurrCopy",
               pose: "idle",
               facing: "down",
               mood: "happy",
-              noShadow: true,
-              spot: { x: 94, bottom: -12, height: 46 },
+              noShadow: "a copy",
+              spot: { x: 94, bottom: -3, height: 46 },
             },
             {
               // Over your shoulder: only the top of your head.
               who: "you",
               pose: "idle",
               facing: "up",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 9, bottom: -84, height: 118 },
             },
           ],
@@ -308,15 +315,15 @@ export const CHAPTER_3_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              noShadow: true,
-              spot: { x: 7, bottom: 49, height: 21 },
+              noShadow: "a copy",
+              spot: { x: 7, bottom: 53, height: 21 },
             },
             {
               who: "duskveil",
               pose: "idle",
               facing: "down",
               mood: "focus",
-              noShadow: true,
+              noShadow: "behind a thing",
               emptyHands: true,
               has: {
                 picture: "gardens-held-lantern",
@@ -324,7 +331,9 @@ export const CHAPTER_3_OPENING: Comic = {
                 up: 2,
                 width: 34,
               },
-              begins: { up: -37 },
+              // Not there before it leaps: its hem swings out under the hedge.
+              comes: { at: 700, ms: 100 },
+              begins: { up: -30 },
               legs: [{ at: 800, ms: 600, to: { up: 0 } }],
               beats: [{ at: 1400, pose: "skill0" }],
               moods: [{ at: 2300, mood: "happy" }],
@@ -333,10 +342,10 @@ export const CHAPTER_3_OPENING: Comic = {
             {
               who: "inkpurrCopy",
               pose: "victory",
-              facing: "left",
+              facing: "right",
               mood: "happy",
-              noShadow: true,
-              spot: { x: 47.5, bottom: 53, height: 17 },
+              noShadow: "a copy",
+              spot: { x: 20, bottom: 53, height: 19 },
             },
             {
               who: "you",
@@ -351,7 +360,7 @@ export const CHAPTER_3_OPENING: Comic = {
             {
               text: { line: "story.ch3.opening.boo" },
               x: 7,
-              bottom: 74,
+              bottom: 78,
               tilt: -8,
               size: "loud",
               at: 1400,
@@ -394,7 +403,7 @@ export const CHAPTER_3_OPENING: Comic = {
               who: "you",
               pose: "idle",
               facing: "up",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 24, bottom: -62, height: 132 },
             },
           ],

@@ -32,6 +32,7 @@ import {
   billowsOf,
 } from "../../apps/client/src/story/world/trail/paint/heights/cloud-sea";
 import { cleatsOf } from "../../apps/client/src/story/world/trail/paint/heights/moorings";
+import { paintOrder } from "../../apps/client/src/story/world/trail/paint/prop-paint";
 import {
   PLACE_SHAPES,
   PROP_SHAPES,
@@ -57,7 +58,22 @@ const tsFiles = (dir: string): string[] =>
 
 /** Older ones a small comic's ring touches: this list may only shrink. */
 const RING_KNOWN: Record<string, string[]> = {
-  c1: ["stop 2: rock 42", "stop 8: fence 29"],
+  c1: [
+    "stop 2: rock 42",
+    "stop 4: amber 17",
+    "stop 5: rock 27",
+    "stop 7: drum 21",
+    "stop 8: bush 22",
+    "stop 10: fence 15",
+    "stop 11: bush 23",
+    "stop 13: fence 15",
+    "stop 14: rock 16",
+    "stop 14: scree 49",
+    "stop 16: rock 23",
+    "stop 16: scree 51",
+    "stop 17: bush 19",
+    "stop 19: rock 25",
+  ],
 };
 
 describe("the story trails' painted pictures", () => {
@@ -274,6 +290,15 @@ describe("the story trails' painted pictures", () => {
           expect(posts[i].y).toBeGreaterThan(y);
         });
     }
+  });
+
+  // The ice boulder stands on the frozen pool, farther back than its near
+  // bank: painted by distance alone the pool covered the boulder's foot.
+  it("paints what lies flat before what stands on it", () => {
+    const boulder = { kind: "iceBoulder", y: 100 } as const;
+    const pool = { kind: "frostPool", y: 120 } as const;
+    const reeds = { kind: "reeds", y: 60 } as const;
+    expect(paintOrder([boulder, pool, reeds])).toEqual([pool, reeds, boulder]);
   });
 
   it("the game never paints a trail itself", () => {

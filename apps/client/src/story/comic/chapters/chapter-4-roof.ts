@@ -2,6 +2,7 @@
  * Chapter 4, panel 5: a pillow roof, after the first stage. You caught
  * Astrabun, and Zest's dream has leaked: it comes down on the only bridge.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicPanel } from "../comic-types";
 import { atTheCrossing, zestAsleep } from "./chapter-4-crossing";
 
@@ -20,7 +21,7 @@ const inTheWay = {
       pose: "wave",
       at: 0.35,
       layer: "mid",
-      noShadow: true,
+      noShadow: "in a dream",
       afloat: true,
       spot: { x: 51.3, bottom: 21, height: 34 },
     },
@@ -30,7 +31,7 @@ const inTheWay = {
       facing: "right",
       mood: "happy",
       layer: "mid",
-      spot: { x: 36.6, bottom: 17.4, height: 21 },
+      spot: { x: 36.6, bottom: HEIGHTS_GROUND.crossing, height: 21 },
     },
     {
       who: "you",
@@ -38,7 +39,7 @@ const inTheWay = {
       facing: "right",
       mood: "normal",
       layer: "mid",
-      spot: { x: 33, bottom: 16.2, height: 21 },
+      spot: { x: 33, bottom: HEIGHTS_GROUND.crossing, height: 21 },
     },
     {
       who: "mystowl",
@@ -46,7 +47,7 @@ const inTheWay = {
       facing: "right",
       mood: "normal",
       layer: "mid",
-      spot: { x: 40.2, bottom: 17.8, height: 21 },
+      spot: { x: 40.2, bottom: HEIGHTS_GROUND.crossing, height: 21 },
     },
   ],
   props: [
@@ -103,6 +104,7 @@ export const CHAPTER_4_ROOF: Comic = {
               asleep: true,
               layer: "mid",
               tilt: 80,
+              on: "the dock, far below",
               spot: { x: 38.6, bottom: 9.7, height: 5.8 },
             },
             {
@@ -111,7 +113,7 @@ export const CHAPTER_4_ROOF: Comic = {
               pose: "wave",
               at: 0.35,
               layer: "mid",
-              noShadow: true,
+              noShadow: "in a dream",
               afloat: true,
               spot: { x: 48.8, bottom: 52, height: 34 },
             },
@@ -120,7 +122,7 @@ export const CHAPTER_4_ROOF: Comic = {
               pose: "sit",
               mood: "happy",
               layer: "mid",
-              spot: { x: 46, bottom: 13.8, height: 21 },
+              spot: { x: 46, bottom: HEIGHTS_GROUND.roof, height: 21 },
             },
             {
               who: "you",
@@ -128,7 +130,7 @@ export const CHAPTER_4_ROOF: Comic = {
               facing: "left",
               mood: "normal",
               layer: "mid",
-              spot: { x: 51, bottom: 13.8, height: 21 },
+              spot: { x: 51, bottom: HEIGHTS_GROUND.roof, height: 21 },
             },
             {
               // Asleep on the ridge beside you; awake for a word; asleep.
@@ -139,7 +141,7 @@ export const CHAPTER_4_ROOF: Comic = {
                 { at: 2000, mood: "normal" },
                 { at: 3500, mood: "happy" },
               ],
-              spot: { x: 57.2, bottom: 12.8, height: 20 },
+              spot: { x: 57.2, bottom: HEIGHTS_GROUND.roof, height: 20 },
             },
           ],
           props: [
@@ -205,7 +207,7 @@ export const CHAPTER_4_ROOF: Comic = {
       panels: [
         {
           ...inTheWay,
-          ms: 5000,
+          ms: 3400,
           cues: [
             { at: 300, cue: "wobble", volume: 0.6 },
             { at: 100, cue: "breeze", volume: 0.5 },
@@ -213,7 +215,7 @@ export const CHAPTER_4_ROOF: Comic = {
           camera: {
             from: { x: 2, y: 3, zoom: 1.12 },
             to: AT_THE_BRIDGE,
-            ms: 4600,
+            ms: 3200,
           },
           bubbles: [
             {
@@ -225,39 +227,40 @@ export const CHAPTER_4_ROOF: Comic = {
               top: 3,
               at: 500,
             },
-            {
-              who: "mystowl",
-              line: "story.ch4.roof.itLeaked",
-              left: 3,
-              right: 56,
-              top: 27,
-              at: 2000,
-            },
           ],
         },
       ],
     },
     {
-      // No way round it.
+      // Whose it is, and no way round it.
       id: "on-the-bridge",
       panels: [
         {
           ...inTheWay,
-          ms: 4200,
-          cues: [{ at: 1400, cue: "creak", volume: 0.5 }],
+          ms: 5600,
+          cues: [{ at: 3300, cue: "creak", volume: 0.5 }],
           camera: {
             from: AT_THE_BRIDGE,
             to: { x: 6, y: -5, zoom: 1.42 },
-            ms: 3000,
+            at: 2400,
+            ms: 2600,
           },
           bubbles: [
+            {
+              who: "mystowl",
+              line: "story.ch4.roof.itLeaked",
+              left: 3,
+              right: 58,
+              top: 4,
+              at: 500,
+            },
             {
               who: "mystowl",
               line: "story.ch4.roof.onTheBridge",
               left: 3,
               right: 58,
-              top: 10,
-              at: 700,
+              top: 24,
+              at: 2700,
             },
           ],
         },

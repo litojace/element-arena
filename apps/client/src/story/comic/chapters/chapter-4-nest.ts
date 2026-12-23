@@ -3,6 +3,7 @@
  * is done; then the Nest, still in the dark, before the Keeper. Snoozaku asleep over the party, one more bad dream leaking out of it; then
  * Mystowl says how it wakes, and the player says yes.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicActor, PictureProp } from "../comic-types";
 
 /** On its bed (heights-nest.ts BED), asleep. */
@@ -10,6 +11,7 @@ const asleep: ComicActor = {
   who: "snoozaku",
   pose: "sit",
   facing: "down",
+  on: "the bed",
   spot: { x: 50, bottom: 36.2, height: 34 },
 };
 /** Its nightmares, out and back: behind it, and one over the bed's edge. */
@@ -36,9 +38,9 @@ const lookingUp = { pose: "idle", facing: "up", mood: "normal" } as const;
 const BOWL_HEIGHT = 7;
 
 /** Panel 10: over Mystowl's shoulder, on you and Astrabun. */
-const OVER_ITS_SHOULDER = { x: 15, y: -21, zoom: 1.5 };
+const OVER_ITS_SHOULDER = { x: 15, y: -25, zoom: 1.5 };
 /** Mystowl, the one whose shoulder it is. */
-const inFront = { x: 27.5, bottom: -11, height: 48 };
+const inFront = { x: 27.5, bottom: -13.7, height: 48 };
 const byTheStairs: ComicActor[] = [
   { ...asleep },
   {
@@ -46,7 +48,7 @@ const byTheStairs: ComicActor[] = [
     pose: "idle",
     facing: "left",
     mood: "normal",
-    spot: { x: 53, bottom: 4, height: 24 },
+    spot: { x: 53, bottom: HEIGHTS_GROUND.nestLanding, height: 24 },
   },
   {
     who: "astrabun",
@@ -55,13 +57,17 @@ const byTheStairs: ComicActor[] = [
     mood: "normal",
     moods: [{ at: 2700, mood: "happy" }],
     beats: [{ at: 2800, pose: "victory" }],
-    spot: { x: 63, bottom: 4, height: 24 },
+    spot: { x: 63, bottom: HEIGHTS_GROUND.nestLanding, height: 24 },
   },
 ];
 const itsBowl: PictureProp = {
   picture: "heights-mochi-bowl",
   front: true,
-  spot: { x: 69.5, bottom: 3, height: BOWL_HEIGHT },
+  spot: {
+    x: 69.5,
+    bottom: HEIGHTS_GROUND.nestLanding - 1.2,
+    height: BOWL_HEIGHT,
+  },
 };
 
 export const CHAPTER_4_NEST: Comic = {
@@ -72,12 +78,12 @@ export const CHAPTER_4_NEST: Comic = {
   title: "story.ch4.nest.title",
   pages: [
     {
-      // On the bridge, at the end of the night: a bowl of round mochi, and
+      // On the bridge, at the end of the night, the sky already paling: a bowl of round mochi, and
       // somebody who sat still.
       id: "done",
       panels: [
         {
-          backdrop: "heights-bridge",
+          backdrop: "heights-bridge-first-light",
           width: 1,
           ms: 4000,
           cues: [
@@ -95,14 +101,16 @@ export const CHAPTER_4_NEST: Comic = {
               pose: "sit",
               facing: "right",
               mood: "happy",
-              spot: { x: 70, bottom: 18.4, height: 21 },
+              spot: { x: 74.4, bottom: HEIGHTS_GROUND.bridgeFar, height: 21 },
             },
             {
               who: "astrabun",
-              pose: "victory",
+              // One hop for joy, and down again beside you.
+              pose: "idle",
+              beats: [{ at: 300, pose: "victory" }],
               facing: "down",
               mood: "happy",
-              spot: { x: 77, bottom: 18.6, height: 25 },
+              spot: { x: 81, bottom: HEIGHTS_GROUND.bridgeFar, height: 25 },
             },
           ],
           props: [
@@ -113,7 +121,7 @@ export const CHAPTER_4_NEST: Comic = {
             {
               picture: "heights-mochi-bowl",
               front: true,
-              spot: { x: 81.6, bottom: 15.6, height: 8 },
+              spot: { x: 84.8, bottom: 15.6, height: 8 },
             },
           ],
           bubbles: [
@@ -145,7 +153,7 @@ export const CHAPTER_4_NEST: Comic = {
           ],
           camera: {
             from: { x: 0, y: -25, zoom: 1.5 },
-            to: { x: 0, y: 18, zoom: 1.38 },
+            to: { x: 0, y: 23, zoom: 1.48 },
             at: 1400,
             ms: 2100,
           },
@@ -155,17 +163,17 @@ export const CHAPTER_4_NEST: Comic = {
               who: "you",
               ...lookingUp,
               walkIn: { from: -3, ms: 1400 },
-              spot: { x: 47, bottom: 4, height: 22 },
+              spot: { x: 47, bottom: HEIGHTS_GROUND.nestLanding, height: 22 },
             },
             {
               who: "astrabun",
               ...lookingUp,
-              spot: { x: 57, bottom: 3.4, height: 22 },
+              spot: { x: 57, bottom: HEIGHTS_GROUND.nestLanding, height: 22 },
             },
             {
               who: "mystowl",
               ...lookingUp,
-              spot: { x: 38, bottom: 3.4, height: 22 },
+              spot: { x: 38, bottom: HEIGHTS_GROUND.nestLanding, height: 22 },
             },
           ],
           props: [
@@ -173,7 +181,11 @@ export const CHAPTER_4_NEST: Comic = {
             {
               picture: "heights-mochi-bowl",
               front: true,
-              spot: { x: 63, bottom: 2.6, height: BOWL_HEIGHT },
+              spot: {
+                x: 63,
+                bottom: HEIGHTS_GROUND.nestLanding - 1.2,
+                height: BOWL_HEIGHT,
+              },
             },
           ],
           sounds: [
@@ -203,6 +215,7 @@ export const CHAPTER_4_NEST: Comic = {
             {
               who: "snoozaku",
               line: "story.ch4.nest.oneMore",
+              voice: "whisper",
               left: 20,
               right: 20,
               top: 4,
@@ -211,6 +224,7 @@ export const CHAPTER_4_NEST: Comic = {
             {
               who: "snoozaku",
               line: "story.ch4.nest.theyCanRest",
+              voice: "whisper",
               left: 20,
               right: 20,
               top: 17,
@@ -240,6 +254,7 @@ export const CHAPTER_4_NEST: Comic = {
             {
               who: "snoozaku",
               line: "story.ch4.nest.getOut",
+              voice: "whisper",
               left: 14,
               right: 14,
               top: 4,
@@ -269,7 +284,7 @@ export const CHAPTER_4_NEST: Comic = {
               who: "mystowl",
               pose: "idle",
               facing: "up",
-              noShadow: true,
+              noShadow: "cut off",
               beats: [{ at: 1700, pose: "basic" }],
               spot: inFront,
             },
@@ -319,7 +334,7 @@ export const CHAPTER_4_NEST: Comic = {
           ms: 4600,
           camera: {
             from: OVER_ITS_SHOULDER,
-            to: { ...OVER_ITS_SHOULDER, y: -17, zoom: 1.56 },
+            to: { ...OVER_ITS_SHOULDER, y: -27, zoom: 1.56 },
             ms: 2400,
           },
           actors: [
@@ -333,7 +348,7 @@ export const CHAPTER_4_NEST: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              noShadow: true,
+              noShadow: "cut off",
               spot: inFront,
             },
           ],

@@ -3,6 +3,7 @@
  * docs/story/chapter-4.md on claude/story-design (section 10, "Opening",
  * with its drawing and motion notes).
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicActor, PictureProp } from "../comic-types";
 import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
@@ -17,7 +18,7 @@ const SKYE: ComicActor = {
   facing: "right",
   layer: "mid",
   tilt: 11,
-  spot: { x: 31.4, bottom: 18.6, height: 21 },
+  spot: { x: 31.4, bottom: HEIGHTS_GROUND.deck, height: 21 },
 };
 /** Its logbook, open on the barrel behind it, and a pencil at work. */
 const WRITING_ITSELF: PictureProp[] = [
@@ -82,7 +83,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "mid",
               tilt: -15,
-              spot: { x: 35, bottom: 23.4, height: 11.5 },
+              spot: { x: 35, bottom: 24.6, height: 11.5 },
             },
             {
               // Mid-sweep: its broom is in the picture, behind it.
@@ -91,7 +92,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "mid",
               tilt: 17,
-              spot: { x: 41.8, bottom: 26.4, height: 11 },
+              spot: { x: 41.8, bottom: 24.6, height: 11 },
             },
             {
               // On the way home from the Observatory.
@@ -109,6 +110,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "near",
               tilt: 15,
+              on: "the crate",
               spot: { x: 33, bottom: 17.1, height: 14 },
             },
           ],
@@ -202,7 +204,8 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "happy",
               layer: "mid",
               tilt: 180,
-              noShadow: true,
+              noShadow: "hanging",
+              on: "the mast's yard",
               spot: { x: 68.7, bottom: 54.9, height: 21 },
             },
             {
@@ -212,6 +215,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "happy",
               moods: [{ at: 3200, mood: "normal" }],
               tilt: 90,
+              on: "the coil of rope",
               spot: { x: 47.2, bottom: 21.5, height: 21 },
             },
             {
@@ -222,8 +226,9 @@ export const CHAPTER_4_OPENING: Comic = {
               tilt: 180,
               // Its mallet away from its bubble's tail.
               mirrored: true,
-              noShadow: true,
+              noShadow: "in the air",
               fall: { at: 1150, ms: 450 },
+              on: "you",
               spot: { x: 46.5, bottom: 32, height: 44 },
             },
           ],
@@ -231,8 +236,8 @@ export const CHAPTER_4_OPENING: Comic = {
             {
               text: "Zzz",
               layer: "mid",
-              x: 70.7,
-              bottom: 65,
+              x: 65,
+              bottom: 43,
               tilt: -8,
               size: "soft",
               at: 800,
@@ -297,7 +302,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "normal",
               layer: "mid",
               reach: { by: -1.2, at: 900 },
-              spot: { x: 41.5, bottom: 15.5, height: 22 },
+              spot: { x: 40.6, bottom: HEIGHTS_GROUND.deck, height: 22 },
             },
           ],
           props: WRITING_ITSELF,
@@ -336,10 +341,12 @@ export const CHAPTER_4_OPENING: Comic = {
               words: {
                 line: "story.ch4.opening.logbook",
                 at: 900,
-                left: 53,
-                top: 25,
-                width: 28,
-                height: 36,
+                // On the paper, whose right edge leans in at the top, and
+                // three lines in every language.
+                left: 52,
+                top: 28,
+                width: 25.5,
+                height: 26,
               },
             },
             {

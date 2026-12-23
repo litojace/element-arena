@@ -43,6 +43,11 @@
 :root[data-ui="poster"] .wm-sofar .wm-stamp {
   flex: none;
 }
+/* One note, one colour: the row's over it, not the won stamp's gold. */
+:root[data-ui="poster"] .wm-sofar .wm-stamp.is-got {
+  background: var(--k);
+  box-shadow: none;
+}
 :root[data-ui="poster"] .wm-sofar p {
   margin: 2px 0 0;
   color: var(--paper);

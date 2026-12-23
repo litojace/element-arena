@@ -10,7 +10,7 @@ const inkpurr = {
   who: "inkpurr",
   pose: "idle",
   mood: "happy",
-  noShadow: true,
+  noShadow: "a copy",
 } satisfies Partial<ComicActor>;
 
 /** You and your friends from behind, looking up at them. */
@@ -40,38 +40,38 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...inkpurr,
               facing: "right",
-              spot: { x: 18, bottom: 20, height: 25 },
+              spot: { x: 23, bottom: 20, height: 25 },
             },
             {
               ...inkpurr,
               facing: "right",
-              spot: { x: 37, bottom: 27, height: 19 },
+              spot: { x: 37, bottom: 27, height: 17 },
             },
             {
               ...inkpurr,
               facing: "left",
-              spot: { x: 82, bottom: 20, height: 25 },
+              spot: { x: 76, bottom: 20, height: 25 },
             },
             // One more, bigger, in the middle.
             {
               ...inkpurr,
               facing: "down",
-              spot: { x: 54, bottom: 21, height: 40 },
+              spot: { x: 54, bottom: 20, height: 40 },
             },
             {
               ...fromBehind,
               who: "you",
-              spot: { x: 28, bottom: -7, height: 34 },
+              spot: { x: 33.5, bottom: -7, height: 34 },
             },
             {
               ...fromBehind,
               who: "duskveil",
-              spot: { x: 40, bottom: -9, height: 34 },
+              spot: { x: 43.5, bottom: -7, height: 34 },
             },
             {
               ...fromBehind,
               who: "shadopus",
-              spot: { x: 69, bottom: -7, height: 32 },
+              spot: { x: 67, bottom: -7, height: 32 },
             },
           ],
           sounds: [
@@ -129,6 +129,69 @@ export const CHAPTER_3_YARD: Comic = {
       ],
     },
     {
+      // Close · from in front of you: what to do about it, very quietly.
+      id: "shine-the-light",
+      panels: [
+        {
+          backdrop: "gardens-yard-crowd",
+          width: 1,
+          ms: 6200,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.24 },
+            to: { x: 0, y: 0, zoom: 1.24 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 35, bottom: 21.5, height: 35 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              turns: [{ at: 2900, facing: "right" }],
+              spot: { x: 53, bottom: 21.5, height: 37 },
+            },
+            {
+              who: "duskveil",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [{ at: 3200, pose: "basic" }],
+              spot: { x: 70, bottom: 21.5, height: 38 },
+            },
+          ],
+          cues: [{ at: 3200, cue: "lanternCreak", volume: 0.7 }],
+          bubbles: [
+            {
+              who: "shadopus",
+              line: "story.ch3.yard.shineTheLight",
+              voice: "whisper",
+              left: 14,
+              right: 48,
+              top: 10,
+              at: 500,
+            },
+            {
+              // Why the Yard is lit, and what its Keeper's last phase does.
+              who: "duskveil",
+              line: "story.ch3.yard.litWhatICould",
+              voice: "whisper",
+              left: 58,
+              right: 4,
+              top: 10,
+              at: 3100,
+            },
+          ],
+        },
+      ],
+    },
+    {
       id: "boo",
       panels: [
         {
@@ -137,8 +200,8 @@ export const CHAPTER_3_YARD: Comic = {
           width: 1,
           ms: 3800,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.24 },
-            to: { x: 0, y: 0, zoom: 1.24 },
+            from: { x: 0, y: -9, zoom: 1.24 },
+            to: { x: 0, y: -9, zoom: 1.24 },
             ms: 3000,
           },
           actors: [
@@ -162,23 +225,12 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...inkpurr,
               facing: "left",
-              spot: { x: 64, bottom: 14, height: 34 },
+              spot: { x: 64, bottom: 12, height: 34 },
             },
             {
               ...inkpurr,
               facing: "left",
-              spot: { x: 81, bottom: 18, height: 30 },
-            },
-          ],
-          sounds: [
-            {
-              text: { line: "story.ch3.yard.booLetters" },
-              x: 47,
-              bottom: 60,
-              tilt: -6,
-              size: "soft",
-              at: 400,
-              until: 1900,
+              spot: { x: 81, bottom: 12, height: 31 },
             },
           ],
           cues: [

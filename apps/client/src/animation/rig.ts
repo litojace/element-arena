@@ -69,6 +69,7 @@ import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
   drawCollectionVictory,
+  hasOwnFinale,
   playCollectionEntrance,
 } from "../skins/collection-fx";
 
@@ -139,10 +140,34 @@ const HEAD_TOP_ART = 55;
 const HOVER_LIFT = 6;
 /** How much higher Auralynx floats as it meditates, idle, rig units. */
 const MEDITATE_LIFT = 5;
+/** How many ms a floating champion's bob takes for one radian. */
+const BOB_PACE: Partial<Record<CharacterId, number>> = {
+  lumoth: 310,
+  duskveil: 260,
+};
+const bobPace = (character: CharacterId) => BOB_PACE[character] ?? 520;
 /** A floating champion's slow bob about its hover, rig units. */
-function hoverBob(character: CharacterId, now: number) {
-  if (character === "lumoth") return Math.sin(now / 310) * 1.8;
-  return Math.sin(now / (character === "duskveil" ? 260 : 520)) * 3;
+const hoverBob = (character: CharacterId, now: number) =>
+  Math.sin(now / bobPace(character)) * (character === "lumoth" ? 1.8 : 3);
+/** Whether it hovers in this state: a floating champion comes down to the
+ *  ground to sit, and when it is out. */
+const hoversIn = (character: CharacterId, state: AnimationState) =>
+  HOVERING.includes(character) && state !== "defeat" && state !== "sit";
+/**
+ * The first moment from `now` on when `character`'s bob brings it nearest the
+ * ground: what a picture of it is stood by, so that it never sinks through
+ * its line. `now` itself for one on the ground.
+ */
+export function lowestBob(
+  character: CharacterId,
+  state: AnimationState,
+  now: number,
+) {
+  if (!hoversIn(character, state)) return now;
+  const turn = 2 * Math.PI,
+    lowest = 1.5 * Math.PI,
+    at = now / bobPace(character);
+  return (at + ((((lowest - at) % turn) + turn) % turn)) * bobPace(character);
 }
 /** Rockslide Flex victory: how high the rock pile lifts the fighter (rig units). */
 const ROCK_PILE = 24;
@@ -220,6 +245,13 @@ export function addParticle<T extends { held?: boolean }>(
 /** Where a layer drawn in world coordinates stands. */
 const WORLD: Point = { x: 0, y: 0 };
 
+/** When a fighter blinks next: every three to seven seconds. */
+const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
+/** When one just come on screen first tilts its head. */
+const firstTilt = (now: number) => now + 4000 + Math.random() * 3000;
+/** A fighter not drawn for this long comes on screen anew. */
+const UNSEEN_MS = 1000;
+
 export class FighterRig {
   readonly controller = new AnimationController();
   readonly root: Phaser.GameObjects.Container;
@@ -258,6 +290,9 @@ export class FighterRig {
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
   private restLift = 0;
+  /** How far off the ground its move has it this frame, rig units, a
+   *  floating champion's steady hover left out. */
+  lift = 0;
   private lastProgress = 0;
   /** The champion's own move last frame, and how far into it (seconds). */
   private moveState: AnimationState = "idle";
@@ -340,8 +375,8 @@ export class FighterRig {
       this.images.set(part, image);
       this.root.add(image);
     }
-    this.blinkAt = scene.time.now + 3000 + Math.random() * 4000;
-    this.tiltAt = scene.time.now + 4000 + Math.random() * 3000;
+    this.blinkAt = nextBlink(scene.time.now);
+    this.tiltAt = firstTilt(scene.time.now);
   }
   /** The layer of a part in a facing, from the set the rig was given. */
   /**
@@ -525,6 +560,12 @@ export class FighterRig {
     const blend = this.lastRender
       ? 1 - Math.exp(-Math.max(0, now - this.lastRender) / 35)
       : 1;
+    // A blink that fell due while it wasn't drawn is not owed as it shows: a
+    // comic's page made ahead opened on shut eyes, every time.
+    if (now - this.lastRender > UNSEEN_MS) {
+      this.blinkAt = nextBlink(now);
+      this.tiltAt = firstTilt(now);
+    }
     this.lastRender = now;
     // The caller sets the scale before each render; keep it as the base.
     if (this.root.scaleX !== this.setX || this.root.scaleY !== this.setY) {
@@ -658,7 +699,7 @@ export class FighterRig {
       eyes.setTexture(eyesKey);
     if (now >= this.blinkAt) {
       this.blinkUntil = now + 125;
-      this.blinkAt = now + 3000 + Math.random() * 4000;
+      this.blinkAt = nextBlink(now);
     }
     const canBlink = mood === "normal" || mood === "focus";
     eyes.setScale(
@@ -685,9 +726,7 @@ export class FighterRig {
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
     this.restLift =
-      floats && !reduced && state !== "defeat" && state !== "sit"
-        ? HOVER_LIFT
-        : 0;
+      !reduced && hoversIn(this.character, state) ? HOVER_LIFT : 0;
     if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
     if (moving && !reduced) {
       const stride =
@@ -966,7 +1005,7 @@ export class FighterRig {
     // its own action (Rockslide Flex) replaces the champion's victory move.
     const ownMove =
       state === "wave"
-        ? pose.plain
+        ? pose.noEffects
           ? plainWave
           : ENTRANCES[this.character]
         : state === "victory" && pose.look?.victory !== "rockslide-flex"
@@ -1233,6 +1272,7 @@ export class FighterRig {
       sx = 1;
       sy = 1;
     }
+    this.lift = Math.max(0, -offsetY - this.restLift);
     // ---- Root: squash/stretch about the feet, and the pose offsets.
     const scaleX = this.baseX * sx,
       scaleY = this.baseY * sy;
@@ -1827,7 +1867,12 @@ export class FighterRig {
         shape: "star",
       });
     }
-    if (state === "victory" && t < 1.2 && this.chance(18, dt)) {
+    if (
+      state === "victory" &&
+      t < 1.2 &&
+      !hasOwnFinale(pose.look?.victory) &&
+      this.chance(18, dt)
+    ) {
       const a = Math.random() * Math.PI * 2;
       this.emit({
         x: x + Math.cos(a) * 10 * sc,
@@ -1843,7 +1888,7 @@ export class FighterRig {
       });
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
-    if (art && !pose.plain) {
+    if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
       const fx: FxContext = {
         g,
@@ -1896,7 +1941,7 @@ export class FighterRig {
       state === "wave" &&
       this.fxState !== "wave" &&
       pose.look?.entrance &&
-      !pose.plain
+      !pose.noEffects
     )
       playCollectionEntrance(
         (p) => this.emit({ ...p, held: true }),
@@ -1909,9 +1954,19 @@ export class FighterRig {
       );
     // An entrance that draws as well (Rainbow's arch), behind the fighter;
     // what lies on the ground's near half (a season's ring) in front of it.
-    if (state === "wave" && pose.look?.entrance && !pose.plain)
-      drawCollectionEntrance(under, pose.look.entrance, x, floor, sc, t, g);
-    if (state === "victory" && pose.look?.victory && !pose.plain)
+    if (state === "wave" && pose.look?.entrance && !pose.noEffects)
+      drawCollectionEntrance(
+        under,
+        pose.look.entrance,
+        x,
+        floor,
+        sc,
+        t,
+        g,
+        this.groundFlat,
+        pose.plain,
+      );
+    if (state === "victory" && pose.look?.victory && !pose.noEffects)
       drawCollectionVictory(
         g,
         under,
@@ -1924,6 +1979,8 @@ export class FighterRig {
         t,
         dt,
         this.fxState !== "victory",
+        this.groundFlat,
+        pose.plain,
       );
     this.fxState = state;
     // ---- Update and draw particles.
@@ -1963,7 +2020,7 @@ export class FighterRig {
         fade *= Math.max(0, Math.min(1, room / 28));
         if (fade <= 0) continue;
       }
-      drawAnyParticle(p.behind ? under : g, p, fade);
+      drawAnyParticle(p.behind ? under : g, p, fade, pose.softPuffs);
     }
     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat")

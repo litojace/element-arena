@@ -69,20 +69,26 @@ export const storyC4 = {
   "story.ch4.field.smallAgain":
     "Phew. Small again. I couldn't hop. I just… thudded.",
   // S1's own stop (panel 6a): the lost dreams.
+  "story.ch4.captain.wayUp":
+    "The way up goes through the Observatory. Come on!",
   "story.ch4.edge.title": "Don't Look Down",
+  "story.ch4.edge.dew":
+    "At the edge of town, Dew looks after everyone's good dreams.",
   "story.ch4.edge.goodDreams": "The good dreams are—",
   "story.ch4.edge.gettingAway": "—getting away. So sorry. I'm usually up.",
   "story.ch4.edge.echoesToo":
-    "And the Echoes are chasing them. Could you bring them back?",
+    "And Echoes are chasing them. The copies our old tussles leave.",
+  "story.ch4.edge.bringBack": "Can you bring the dreams back?",
   "story.ch4.edge.dontLook": "Don't look down. I always look down.",
   "story.ch4.edge.allFive":
-    "All five! This one's mine. It's about a bigger net.",
+    "All five! This one's mine. It's about waking up on time.",
   "story.ch4.dome.foresee": "I foresee a star. On you. In three.",
-  "story.ch4.dome.isThatWhat": "Is that what Mystowl's like when it's awake?",
+  "story.ch4.dome.isThatWhat": "Is that what Mystowl's like awake?",
   "story.ch4.dome.theStars":
-    "It's an Echo, and it learned Snoozaku's falling stars. Keep moving!",
+    "…No. It's an Echo. It learned Snoozaku's falling stars. Keep moving!",
   // After T5 (panel 7): the Observatory.
   "story.ch4.dome.title": "Nice View",
+  "story.ch4.dome.nebulaSlept": "Professor Nebula slept through all of it.",
   "story.ch4.dome.niceView": "…Huh. Nice view.",
   "story.ch4.dome.otherMallet": "I left my other mallet there.",
   "story.ch4.dome.anyway": "Anyway!",
@@ -92,6 +98,8 @@ export const storyC4 = {
     "I know what you'll do next, too. Prove me wrong. Please.",
   // After T6 (panel 8): the bridge, the mortar.
   "story.ch4.bridge.title": "Didn't See That Coming",
+  "story.ch4.bridge.lastBridge":
+    "That night, on the last bridge before Snoozaku's nest.",
   "story.ch4.bridge.didntSee": "I didn't see that coming. Annoying. Wonderful.",
   "story.ch4.bridge.whosTheGardener": "Who's the gardener?",
   "story.ch4.bridge.whatDidYouSee": "What did you see in the tea?",
@@ -110,6 +118,8 @@ export const storyC4 = {
     "And nobody's ever brought Snoozaku anything nice.",
   "story.ch4.bridge.guardMortar":
     "So I'm making mochi. All night. Will you guard my mortar?",
+  "story.ch4.bridge.nightmares":
+    "I foresee nightmares. They smelled the mochi. All of them.",
   "story.ch4.bridge.done": "Done! I sat still ALL NIGHT. Don't tell anyone.",
   // Before T8 (panels 9 to 10a): the Nest, the Dreamer, your reply.
   "story.ch4.nest.title": "One More Bad Dream",
@@ -146,12 +156,17 @@ export const storyC4 = {
     "Don't worry about the wobbly bit. The village sits on it in shifts.",
   "story.ch4.morning.gotHungry": "I waited for the airship. Then I got hungry.",
   "story.ch4.morning.note": "FA~",
+  // Its own page after the note: the seven lights, the fourth catching.
+  "story.ch4.noteBack":
+    "FA's Keeper is back in tune. Four so far. Three to go.",
   "story.ch4.morning.restingEyes":
     "Everyone woke up at once. Everyone said they'd only been resting their eyes.",
   "story.ch4.morning.finishedBoo":
     "In the gardens, Duskveil finished its “Boo”. Nobody was there.",
   // The cliffhanger (panels 15 and 16): the wrong note, home.
-  "story.ch4.evening.title": "The Wrong Note",
+  "story.ch4.evening.title": "Four Clues",
+  "story.ch4.evening.thatNight":
+    "That night, everyone shared what they'd heard. What's making the Hum go wrong?",
   "story.ch4.evening.notMountain": "Old Cragmuff said it wasn't the mountain.",
   "story.ch4.evening.notSea": "Tidelotl said it wasn't the sea.",
   "story.ch4.evening.hidesBetter":
@@ -177,7 +192,7 @@ export const storyC4 = {
   "story.ch4.evening.midnightSun":
     "…It's midnight. Why is it sunny over there?",
   "story.ch4.evening.missedABeat":
-    "Back at the Plaza, where nothing ever goes wrong, the fountain missed a beat.",
+    "Home at the Plaza, where nothing ever goes wrong, the fountain missed a beat.",
 
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
@@ -207,10 +222,22 @@ export const storyC4 = {
   "story.why.c4-t7": "Keep the nightmares off the mochi. All night.",
   "story.why.c4-t8":
     "Walk through its dream. Lead your friends. Mind the snack.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Wear Snoozaku down. When it dreams, step on the runes in order. Your friends follow.",
 
   // The chapter in two lines, for the Notebook's "So far" (story/world/so-far.ts).
   "story.sofar.c4.one":
     "Four Keepers, and all four said “it's not me”. So it's something else.",
   "story.sofar.c4.two":
     "We call it the wrong note. We're going to find it. Mystowl went quiet.",
+  // Each stage's name, on its briefing's first line.
+  "story.name.c4-t1": "Blink",
+  "story.name.c4-t2": "A Dream of Power",
+  "story.name.c4-t4": "A Dream of Being Big",
+  "story.name.c4-t5": "Falling Stars",
+  "story.name.c4-t6": "The Seer",
+  "story.name.c4-t7": "Pound Through the Night",
+  "story.name.c4-t8": "What the Dream-Eater Dreams",
+  "story.name.c4-s1": "Five Lost Dreams",
 };

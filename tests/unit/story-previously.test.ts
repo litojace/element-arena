@@ -61,19 +61,25 @@ describe('"Previously"', () => {
   // Chapter 3 opened on Tidefin where the page began, looking away, not a
   // few steps on and turned back to wait for you (22 Dec).
   it("shows each where its legs took it, looking its last way", () => {
-    const read = CHAPTER_2_ENDING.pages.find((p) => p.id === "went-dark")!
-      .panels[0].actors;
-    const was = read.find((a) => a.who === "tidefin")!;
-    const now = previously(CHAPTER_2_ENDING, "went-dark", {
-      caption,
-    }).panels[0].actors.find((a) => a.who === "tidefin")!;
-    expect(was.legs!.at(-1)!.to.x).toBeGreaterThan(0);
-    expect(now.spot).toEqual({
-      ...was.spot,
-      x: was.spot.x + was.legs!.at(-1)!.to.x!,
-    });
-    expect(now.facing).toBe(was.turns!.at(-1)!.facing);
-    expect(now.facing).not.toBe(was.facing);
+    const [page] = CHAPTER_1_GOOD_WHILE.pages;
+    const [panel] = page.panels;
+    const spot = { x: 40, bottom: 10, height: 30 };
+    const actors = [
+      {
+        ...panel.actors[0],
+        facing: "right" as const,
+        spot,
+        legs: [{ at: 500, ms: 800, to: { x: 7 }, gait: "walk" as const }],
+        turns: [{ at: 1500, facing: "left" as const }],
+      },
+    ];
+    const comic: Comic = {
+      ...CHAPTER_1_GOOD_WHILE,
+      pages: [{ ...page, panels: [{ ...panel, actors }] }],
+    };
+    const [now] = previously(comic, page.id, { caption }).panels[0].actors;
+    expect(now.spot).toEqual({ ...spot, x: 47 });
+    expect(now.facing).toBe("left");
   });
 
   it("has nobody who had left, and whoever nodded off asleep", () => {
@@ -136,6 +142,61 @@ describe('"Previously"', () => {
       { picture: "well-bucket", spot },
       { rock: 3, spot },
     ]);
+  });
+
+  it("a thing handed over in it is in the hands it ended in", () => {
+    const [page] = CHAPTER_1_GOOD_WHILE.pages;
+    const [panel] = page.panels;
+    const has = { picture: "shallows-order", x: 0, up: 20, width: 20 } as const;
+    const [actor] = panel.actors;
+    const comic: Comic = {
+      ...CHAPTER_1_GOOD_WHILE,
+      pages: [
+        {
+          ...page,
+          panels: [
+            {
+              ...panel,
+              actors: [
+                { ...actor, has: { ...has, until: 900 } },
+                { ...actor, has: { ...has, from: 900 } },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const [gave, took] = previously(comic, page.id, { caption }).panels[0]
+      .actors;
+    expect(gave.has).toBeUndefined();
+    // It is there from the still's first moment, not handed over again.
+    expect(took.has).toEqual({ ...has, from: undefined });
+  });
+
+  it("keeps the words written in it when asked, there from the start", () => {
+    const recap = { caption, written: true } as const;
+    const page = previously(CHAPTER_1_ONE_NIGHT, "royal-order", recap);
+    const words = page.panels[0].props!.flatMap((p) =>
+      "picture" in p && p.words ? [p.words] : [],
+    );
+    expect(words).toHaveLength(1);
+    expect(words[0].at).toBe(0);
+  });
+
+  it("leaves out the one picture it is told to, and says if there is none", () => {
+    const pictures = (without?: string) =>
+      previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
+        caption,
+        without,
+      }).panels[0].props!.flatMap((p) => ("picture" in p ? [p.picture] : []));
+    const all = pictures();
+    expect(all).toContain("well-bucket");
+    expect(pictures("well-bucket")).toEqual(
+      all.filter((p) => p !== "well-bucket"),
+    );
+    expect(() => pictures("no-such-thing")).toThrow(
+      /ch1\.oneNight.*royal-order.*no-such-thing/,
+    );
   });
 
   it("says which comic lacks the page it was asked for", () => {

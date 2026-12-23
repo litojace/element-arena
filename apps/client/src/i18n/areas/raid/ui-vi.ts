@@ -403,7 +403,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.holdLight": "Giữ đường sáng: {n}/2s",
   "raid.cue.splitLightAll": "Tách Sáng — nối cả hai đường trong 3 giây!",
   "raid.cue.relay":
-    "Chuyền giếng trời → người raid → gương → tim. Đánh gương để xoay.",
+    "Chuyền giếng trời → người raid → gương → tim. Bấm Xoay gương để xoay.",
   "raid.cue.chargeLocked": "Cú húc đã khóa — tránh khỏi làn!",
   "raid.cue.chargeYouTeach": "Bạn bị nhắm — dụ cú húc vào cột!",
   "raid.cue.chargeYou": "Bạn bị nhắm — dụ cú húc đi!",
@@ -636,7 +636,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.tip.emberwing":
     "Thắp cả ba lư cùng lúc để kéo Lumiwick xuống. Solo thì lửa cháy lâu hơn. Tản ra khi có Dấu Nhiệt và để dành Tuyệt chiêu cho lúc tim lộ.",
   "raid.tip.prismatail":
-    "Đứng trong vòng giếng trời, nối tới các cột gương và đánh gương để xoay mũi tên. Để dành Tuyệt chiêu cho lúc tim lộ.",
+    "Đứng trong vòng giếng trời, nối tới các cột gương rồi bấm Xoay gương để xoay mũi tên. Để dành Tuyệt chiêu cho lúc tim lộ.",
   "raid.tip.somnara":
     "Báo rune, rồi bước lên các ô theo thứ tự. Nhảy qua vòng và chọc Bong Bóng Mơ trước khi ba lớp Buồn Ngủ ru bạn ngủ luôn.",
   "raid.tip.gloomshade.later":

@@ -16,8 +16,8 @@ export interface Strip {
   dir?: "down" | "right" | "left" | "up";
   skin?: SkinLook | null;
   reduced?: boolean;
-  /** Only the champion, none of its own show (AnimationPose.plain). */
-  plain?: boolean;
+  /** Only the champion, none of its own show (AnimationPose.noEffects). */
+  noEffects?: boolean;
   /** How long a triggered state lasts (ms). */
   ms?: number;
 }
@@ -113,7 +113,7 @@ export function championMoves(
               greet: c.strip.move === "wave",
               victory: c.strip.move === "victory",
               sit: c.strip.move === "sit",
-              plain: c.strip.plain,
+              noEffects: c.strip.noEffects,
             },
             c.x,
             c.y,

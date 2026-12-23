@@ -3,29 +3,31 @@
  * sleeps on, a winner. Then the Sheep Field: Lavender has lost count, and
  * Lotus' dream has come down over the path.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicActor, PictureProp } from "../comic-types";
 import { atTheCrossing, zestAsleep } from "./chapter-4-crossing";
 
 /** The dream: its two pictures and who is dreamt of rise and sink as one. */
 const DREAM = { x: 64.7, bottom: 20, height: 71 } as const;
 
+/** Leaning on its crook, asleep, and counting all the same. */
+export const lavenderAsleep: ComicActor = {
+  who: "lavender",
+  pose: "idle",
+  asleep: true,
+  layer: "mid",
+  tilt: -9,
+  spot: { x: 41, bottom: HEIGHTS_GROUND.fieldBack, height: 19 },
+};
 const inTheField: ComicActor[] = [
-  {
-    // Leaning on its crook, asleep, and counting all the same.
-    who: "lavender",
-    pose: "idle",
-    asleep: true,
-    layer: "mid",
-    tilt: -9,
-    spot: { x: 41, bottom: 13.6, height: 19 },
-  },
+  lavenderAsleep,
   {
     // Afloat on a pond that isn't there.
     who: "lotus",
     pose: "idle",
     asleep: true,
     layer: "mid",
-    noShadow: true,
+    noShadow: "in the water",
     afloat: true,
     spot: { x: 50.8, bottom: 16.4, height: 18 },
   },
@@ -34,7 +36,7 @@ const inTheField: ComicActor[] = [
     who: "lotus",
     pose: "idle",
     layer: "mid",
-    noShadow: true,
+    noShadow: "in a dream",
     afloat: true,
     spot: { x: 67.2, bottom: 28.6, height: 37 },
   },
@@ -94,7 +96,7 @@ export const CHAPTER_4_FIELD: Comic = {
               facing: "left",
               mood: "happy",
               layer: "mid",
-              spot: { x: 34.6, bottom: 17.4, height: 21 },
+              spot: { x: 34.6, bottom: HEIGHTS_GROUND.crossing, height: 21 },
             },
             {
               who: "you",
@@ -102,7 +104,7 @@ export const CHAPTER_4_FIELD: Comic = {
               facing: "left",
               mood: "happy",
               layer: "mid",
-              spot: { x: 38.4, bottom: 16.4, height: 21 },
+              spot: { x: 38.4, bottom: HEIGHTS_GROUND.crossing, height: 21 },
             },
           ],
           props: [
@@ -136,7 +138,7 @@ export const CHAPTER_4_FIELD: Comic = {
           // into, over its shoulder.
           backdrop: "heights-field",
           width: 1,
-          ms: 4200,
+          ms: 5400,
           // "A sheep's sleepy bleat."
           cues: [{ at: 250, cue: "bleat" }],
           camera: {
@@ -163,6 +165,16 @@ export const CHAPTER_4_FIELD: Comic = {
               top: 32,
               at: 2000,
             },
+            {
+              who: "lotus",
+              // The big one.
+              from: 2,
+              line: "story.ch4.field.taller",
+              left: 66,
+              right: 1,
+              top: 3,
+              at: 3800,
+            },
           ],
         },
       ],
@@ -174,13 +186,13 @@ export const CHAPTER_4_FIELD: Comic = {
         {
           backdrop: "heights-field",
           width: 1,
-          ms: 6000,
-          cues: [{ at: 4600, cue: "wobble", volume: 0.5 }],
-          engulf: { at: 4600 },
+          ms: 5000,
+          cues: [{ at: 3600, cue: "wobble", volume: 0.5 }],
+          engulf: { at: 3600 },
           camera: {
             from: NEARER,
             to: { x: -10, y: -1, zoom: 1.25 },
-            ms: 4600,
+            ms: 3600,
           },
           actors: [
             ...inTheField,
@@ -190,7 +202,7 @@ export const CHAPTER_4_FIELD: Comic = {
               facing: "right",
               mood: "normal",
               layer: "mid",
-              spot: { x: 54.6, bottom: 12, height: 21 },
+              spot: { x: 54.6, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
             },
             {
               who: "astrabun",
@@ -198,28 +210,18 @@ export const CHAPTER_4_FIELD: Comic = {
               facing: "right",
               mood: "happy",
               layer: "mid",
-              spot: { x: 58.4, bottom: 13, height: 21 },
+              spot: { x: 58.4, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
             },
           ],
           props: itsDream,
           bubbles: [
             {
-              who: "lotus",
-              // The big one.
-              from: 2,
-              line: "story.ch4.field.taller",
-              left: 20,
-              right: 38,
-              top: 4,
-              at: 500,
-            },
-            {
               who: "astrabun",
               line: "story.ch4.field.beBig",
-              left: 4,
-              right: 50,
-              top: 34,
-              at: 2400,
+              left: 16,
+              right: 48,
+              top: 16,
+              at: 700,
             },
           ],
         },

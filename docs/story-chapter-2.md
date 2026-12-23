@@ -22,34 +22,37 @@ this chapter alone.
 ## Balance
 
 Share of games won, `scripts/balance/story-stages.ts`, 22 Dec, with bots in
-the player's seat turning through every champion: 36 games a cell (72 for
-T3, T4 and T8). Easy and Normal stand for a newer player, the human-like bot
-and Hard for a skilled one.
+the player's seat turning through every champion. Easy and Normal stand for
+a newer player, the human-like bot and Hard for a skilled one. The trail:
+72 games a cell. The Encores: 144, half of them new games after the numbers
+were set. Every run is on the data-only branch claude/story-chapter-2-data.
 
-| Stage                    | Easy | Normal | Human-like | Hard | Encore: human-like | Encore: Hard |
-| ------------------------ | ---: | -----: | ---------: | ---: | -----------------: | -----------: |
-| T1 Tidefin               |  42% |   100% |       100% | 100% |                46% |          46% |
-| T2 with Glacelle         |  50% |    67% |        97% |  97% |                 8% |          25% |
-| T3 the slide, waves      |  43% |    68% |       100% | 100% |                83% |          83% |
-| T4 on the ice, three-way |  53% |    79% |       100% |  99% |                60% |          67% |
-| T5 the marsh, a captain  |  78% |    78% |       100% | 100% |                92% |         100% |
-| T8 the Keeper            |  99% |    99% |       100% | 100% |                64% |          64% |
-| S1 with Mossloth         |  28% |    64% |        92% |  86% |                46% |          17% |
-| S2 orbs, waves           |  56% |    81% |       100% | 100% |                88% |          88% |
+| Stage                    | Easy | Normal | Human-like | Hard | Encore's own number | Encore: human-like | Encore: Hard |
+| ------------------------ | ---: | -----: | ---------: | ---: | ------------------- | -----------------: | -----------: |
+| T1 Tidefin               |  43% |    90% |       100% | 100% | ×0.8                |                68% |          71% |
+| T2 with Glacelle         |  47% |    69% |        99% |  89% | ×0.6                |                61% |          65% |
+| T3 the slide, waves      |  50% |    78% |       100% | 100% | ×1.15               |                58% |          58% |
+| T4 on the ice, three-way |  53% |    79% |       100% |  99% | ×1.1                |                66% |          61% |
+| T5 the marsh, a captain  |  86% |    82% |       100% | 100% | ×1.7                |                61% |          56% |
+| T8 the Keeper            | 100% |    99% |        99% | 100% | hits ×1.5           |                67% |          65% |
+| S1 with Mossloth         |  40% |    54% |        92% |  89% | ×0.75               |                63% |          65% |
+| S2 orbs, waves           |  57% |    79% |       100% | 100% | ×1.4                |                62% |          72% |
 
-- **T3's third star** (each wave within 32 s) is won by 4%, 14%, 61% and
-  53%: a goal for later, not for a first clear.
+- **T3's third star** (each wave within 32 s) is won by 8%, 8%, 70% and
+  60%: a goal for later, not for a first clear.
 - **T4's third fighter** is Pangrove: with the earlier one the stage was
   far harder for a new player.
-- **T8** lasts from 136 s (human-like) to 177 s (Easy). The phase can be
+- **T8** lasts from 137 s (human-like) to 178 s (Easy). The phase can be
   lost and starts again, and eases after three lost goes, so nobody is
   stuck on it.
-- **Two Encores have a number of their own**, for the human-like bot to win
-  55–70% (the lead, 22 Dec); before, it won 85% (T8) and 81% (T4). In T8's
+- **Every Encore has a number of its own**, for the human-like bot to win
+  55–70% (the lead, 22 Dec). Before, it won from 8% (T2) to 92% (T5). In T8's
   Tidelotl hits 1.5 times as hard (`ENCORE_DAMAGE`), and a win still takes
-  288 s: at ×3 health in place of ×2 it won half too, but in 419 s, and
-  attacks a fifth sooner changed nothing (22 of 24). In T4's both foes have
-  1.1 times their health (`encoreHealth`). No single hit of Tidelotl's takes
+  291 s (the easy bot's: 369 s): at ×3 health in place of ×2 it won half
+  too, but in 419 s, and attacks a fifth sooner changed nothing (22 of 24).
+  In the others the foes have so many times their own health (`inEncore` in
+  `chapters/c2.ts`), and their hits stay as they are: the hardest (S2's
+  seedling) takes 29% of a full-health fighter's health. No single hit of Tidelotl's takes
   a full-health fighter down there. Counted whole, before the game caps a
   hit at the health left, the hardest is the dive at its last step of rage:
   100.4, 76% of the lightest champion's health (132), after 1.9 s of

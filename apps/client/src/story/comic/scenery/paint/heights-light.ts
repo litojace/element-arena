@@ -137,6 +137,28 @@ export const NIGHT: HeightsLight = {
   lamps: 1,
 };
 
+/** The night's end: the same moon, and the east paling under it. */
+export const FIRST_LIGHT: HeightsLight = {
+  ...NIGHT,
+  sky: [
+    [0, hex("#191a49")],
+    [0.35, hex("#302e70")],
+    [0.62, hex("#5f5599")],
+    [0.82, hex("#ab7faa")],
+    [1, hex("#f2b9a4")],
+  ],
+  glow: hex("#e79f9a"),
+  glowCore: hex("#ffcfae"),
+  glowAt: [0.8, 0.6],
+  stars: 0.4,
+  moon: 0.8,
+  haze: hex("#8a74ae"),
+  cloudLit: hex("#dcb9d2"),
+  cloud: hex("#9080c0"),
+  cloudShade: hex("#5d539a"),
+  cloudDeep: hex("#3a3371"),
+};
+
 export const DAWN: HeightsLight = {
   side: 1,
   sky: [

@@ -1,7 +1,8 @@
 /**
- * Chapter 3, panel 5a of docs/story/chapter-3.md on claude/story-design,
- * the side road's own stop: the lamplighter in a doorway, its lantern out,
- * not moving at all.
+ * The side road's own stop (docs/story/chapter-3.md, panel 5a, on
+ * claude/story-design): the lamplighter in a doorway, its lantern out, not
+ * moving at all; what a lit window draws at night; and, its window guarded,
+ * the lantern catching.
  */
 import type { Comic } from "../comic-types";
 
@@ -30,14 +31,16 @@ export const CHAPTER_3_WICK: Comic = {
               who: "wick",
               pose: "idle",
               facing: "down",
-              spot: { x: 50, bottom: 16.5, height: 42 },
+              on: "the doorstep",
+              spot: { x: 50, bottom: 18.5, height: 41 },
             },
             {
               // Holding on to its side.
               who: "glim",
               pose: "idle",
               facing: "left",
-              spot: { x: 57, bottom: 14.5, height: 25 },
+              on: "the doorstep",
+              spot: { x: 57, bottom: 18.5, height: 24 },
             },
           ],
           cues: [{ at: 3200, cue: "swallow" }],
@@ -57,6 +60,160 @@ export const CHAPTER_3_WICK: Comic = {
               right: 56,
               top: 20,
               at: 2200,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Wide · eye level: one window, and what it draws.
+      id: "lit-window",
+      panels: [
+        {
+          backdrop: "gardens-row-window",
+          width: 1,
+          ms: 5600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1 },
+            to: { x: 0, y: -1, zoom: 1.07 },
+            ms: 4200,
+          },
+          actors: [
+            {
+              who: "duskveil",
+              pose: "walk",
+              facing: "right",
+              echo: "dense",
+              begins: { x: -14 },
+              legs: [{ at: 1200, ms: 3000, to: { x: 0 } }],
+              spot: { x: 53, bottom: 22, height: 21 },
+            },
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "left",
+              echo: "dense",
+              begins: { x: 12 },
+              legs: [{ at: 1500, ms: 3000, to: { x: 0 } }],
+              spot: { x: 74, bottom: 22, height: 20 },
+            },
+            {
+              who: "mystowl",
+              pose: "idle",
+              facing: "left",
+              echo: "dense",
+              begins: { x: 9, up: 4 },
+              legs: [{ at: 1900, ms: 2900, to: { x: 0, up: 0 } }],
+              spot: { x: 86, bottom: 22, height: 21 },
+            },
+            {
+              who: "wick",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 26, bottom: 7, height: 38 },
+            },
+            {
+              who: "glim",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 10, bottom: 7, height: 24 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wick",
+              line: "story.ch3.wick.kettle",
+              left: 3,
+              right: 66,
+              top: 5,
+              at: 700,
+            },
+            {
+              who: "wick",
+              line: "story.ch3.wick.guard",
+              left: 28,
+              right: 42,
+              top: 12,
+              at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * S1's reaction: the window held, its lantern catches, and Wick says thanks.
+ * What Wick has to say about lanterns, a player who skips S1 hears too, after T4
+ * (chapter-3-teahouse.ts).
+ */
+export const CHAPTER_3_WICK_LIT: Comic = {
+  id: "ch3.wick-lit",
+  place: { after: "c3-s1" },
+  element: "shadow",
+  kicker: "story.ch3.kicker",
+  title: "story.ch3.wick.title",
+  pages: [
+    {
+      id: "catches",
+      panels: [
+        {
+          backdrop: "gardens-doorway-lit",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1 },
+            to: { x: 0, y: -2, zoom: 1.1 },
+            ms: 3000,
+          },
+          actors: [
+            {
+              who: "wick",
+              pose: "idle",
+              facing: "down",
+              leaves: { at: 900, ms: 700 },
+              on: "the doorstep",
+              spot: { x: 50, bottom: 18.5, height: 41 },
+            },
+            {
+              who: "wickLit",
+              pose: "idle",
+              facing: "down",
+              mood: "happy",
+              comes: { at: 900, ms: 700 },
+              on: "the doorstep",
+              spot: { x: 50, bottom: 18.5, height: 41 },
+            },
+            {
+              who: "glim",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              holds: [{ at: 1900, pose: "victory" }],
+              on: "the doorstep",
+              spot: { x: 57, bottom: 18.5, height: 24 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 33, bottom: 14, height: 38 },
+            },
+          ],
+          cues: [
+            { at: 800, cue: "lanternCatch" },
+            { at: 1500, cue: "flame", volume: 0.6 },
+          ],
+          bubbles: [
+            {
+              who: "wickLit",
+              line: "story.ch3.wick.thanks",
+              left: 62.5,
+              right: 3.5,
+              top: 5,
+              at: 2300,
             },
           ],
         },

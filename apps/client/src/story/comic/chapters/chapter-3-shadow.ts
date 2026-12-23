@@ -5,7 +5,8 @@
  * and the yard gives back its note. Panel 11 is the quiet one: no joke, no
  * lettered sound. Panel 13a has no words: something in the dark hums back.
  */
-import type { Comic, ComicActor } from "../comic-types";
+import type { Comic, ComicActor, ComicPanel } from "../comic-types";
+import { noteBack } from "../hum-so-far";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
 /** The real one, in the hung lantern's light: the only one with a shadow. */
@@ -13,25 +14,78 @@ const inkpurr = {
   who: "inkpurr",
   pose: "sit",
   light: 0.75,
-  noShadow: true,
+  noShadow: "painted",
 } satisfies Partial<ComicActor>;
 
 /** Where that lantern hangs, percent of the panel: everybody else in its
  *  light has one shadow too, away from it. A copy has none. */
 const LANTERN = 32;
 
-/** One of the three copies out of its shadow, `at` ms on. */
-const copy = (x: number, bottom: number, at: number): ComicActor => ({
+/** The two rows of panel 12: the friends round the real one, and the copies
+ *  behind them, before the back post's foot. */
+const FRONT = 15;
+const BACK = 24;
+/** Where the real one stands in it. */
+const HOME = 40;
+
+/** One of the three copies: out of its shadow, `at` ms on, or there already. */
+const copy = (x: number, at?: number): ComicActor => ({
   who: "inkpurrCopy",
   pose: "idle",
   facing: "left",
   mood: "happy",
-  noShadow: true,
-  comes: { at, ms: 260 },
-  begins: { up: -6 },
-  legs: [{ at, ms: 300, to: { up: 0 } }],
-  spot: { x, bottom, height: 17 },
+  noShadow: "a copy",
+  ...(at !== undefined && {
+    comes: { at, ms: 260 },
+    begins: { up: -6 },
+    legs: [{ at, ms: 300, to: { up: 0 } }],
+  }),
+  spot: { x, bottom: BACK, height: 15 },
 });
+
+/** One of them again, going home: into the real one's shadow, `at` ms on. */
+const goesHome = (x: number, at: number): ComicActor => ({
+  ...copy(HOME),
+  spot: { ...copy(HOME).spot, bottom: FRONT },
+  begins: { x: x - HOME, up: BACK - FRONT },
+  legs: [{ at, ms: 900, to: { x: 0, up: 0 } }],
+  leaves: { at: at + 450, ms: 450 },
+});
+
+/** Panel 12's shot and who stands in it, for the two pages it takes. */
+const AT_ITS_FEET = {
+  backdrop: "gardens-yard-hung",
+  width: 1,
+  camera: {
+    from: { x: 0, y: -3, zoom: 1.25 },
+    to: { x: 0, y: -3, zoom: 1.25 },
+    ms: 4000,
+  },
+} satisfies Partial<ComicPanel>;
+const FRIENDS: ComicActor[] = [
+  {
+    ...inkpurr,
+    facing: "down",
+    mood: "normal",
+    beats: [{ at: 3000, pose: "blink" }],
+    spot: { x: HOME, bottom: FRONT, height: 17 },
+  },
+  {
+    who: "shadopus",
+    lamp: LANTERN,
+    pose: "idle",
+    facing: "right",
+    spot: { x: 21, bottom: FRONT, height: 32 },
+  },
+  {
+    who: "duskveil",
+    lamp: LANTERN,
+    pose: "idle",
+    facing: "left",
+    emptyHands: true,
+    spot: { x: 79, bottom: FRONT, height: 34 },
+  },
+];
 
 export const CHAPTER_3_SHADOW: Comic = {
   id: "ch3.shadow",
@@ -58,7 +112,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               ...inkpurr,
               facing: "down",
               mood: "hurt",
-              spot: { x: 42, bottom: 18, height: 20.5 },
+              spot: { x: 42, bottom: 18, height: 16.6 },
             },
             {
               who: "duskveil",
@@ -74,7 +128,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 68, bottom: 14, height: 34 },
+              spot: { x: 68, bottom: 18, height: 33 },
             },
             {
               who: "shadopus",
@@ -89,10 +143,66 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               who: "inkpurr",
               line: "story.ch3.shadow.whichWasI",
+              voice: "whisper",
               left: 14,
               right: 50,
               top: 24,
               at: 1600,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Close · eye level: what happened to it, in its own small words.
+      id: "a-spare-me",
+      panels: [
+        {
+          backdrop: "gardens-yard-hung",
+          width: 1,
+          ms: 6400,
+          camera: {
+            from: { x: 6, y: -8, zoom: 1.36 },
+            to: { x: 6, y: -9, zoom: 1.42 },
+            ms: 6000,
+          },
+          actors: [
+            {
+              ...inkpurr,
+              facing: "down",
+              mood: "hurt",
+              beats: [{ at: 3400, pose: "blink" }],
+              spot: { x: 42, bottom: 18.9, height: 18.6 },
+            },
+          ],
+          cues: [{ at: 0, cue: "flame", volume: 0.5 }],
+          bubbles: [
+            {
+              who: "inkpurr",
+              line: "story.ch3.shadow.runny",
+              voice: "whisper",
+              left: 44,
+              right: 3,
+              top: 4,
+              at: 500,
+            },
+            {
+              who: "inkpurr",
+              line: "story.ch3.shadow.spareMe",
+              voice: "whisper",
+              left: 44,
+              right: 3,
+              top: 21,
+              at: 2100,
+            },
+            {
+              who: "inkpurr",
+              line: "story.ch3.shadow.lightsOut",
+              voice: "whisper",
+              left: 44,
+              right: 3,
+              top: 39,
+              at: 4000,
             },
           ],
         },
@@ -117,7 +227,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               moods: [{ at: 3200, mood: "normal" }],
               mood: "hurt",
-              spot: { x: 42, bottom: 18, height: 21 },
+              spot: { x: 42, bottom: 18, height: 17 },
             },
             {
               who: "duskveil",
@@ -125,7 +235,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               pose: "sit",
               facing: "right",
               emptyHands: true,
-              spot: { x: 26, bottom: 16, height: 28 },
+              spot: { x: 26, bottom: 18, height: 28 },
             },
           ],
           cues: [{ at: 0, cue: "flame", volume: 0.6 }],
@@ -153,46 +263,44 @@ export const CHAPTER_3_SHADOW: Comic = {
       ],
     },
     {
+      // Medium · eye level: Shadopus asks the one with eyes everywhere.
+      id: "eyes-everywhere",
+      panels: [
+        {
+          ...AT_ITS_FEET,
+          ms: 4600,
+          actors: [copy(50, 200), copy(59, 500), copy(68, 800), ...FRIENDS],
+          cues: [{ at: 200, cue: "pops" }],
+          bubbles: [
+            {
+              who: "shadopus",
+              line: "story.ch3.shadow.whatMakes",
+              left: 14,
+              right: 50,
+              top: 2,
+              at: 1200,
+            },
+            {
+              who: "inkpurrCopy",
+              from: 2,
+              line: "story.ch3.shadow.looked",
+              left: 58,
+              right: 18,
+              top: 14,
+              at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Panel 12 · the same: one sentence between the three of them.
       id: "hides-better",
       panels: [
         {
-          // Panel 12 · medium · eye level · 4 s.
-          backdrop: "gardens-yard-hung",
-          width: 1,
-          ms: 4400,
-          camera: {
-            from: { x: 0, y: -3, zoom: 1.25 },
-            to: { x: 0, y: -3, zoom: 1.25 },
-            ms: 4000,
-          },
-          actors: [
-            copy(51, 30.5, 200),
-            copy(61, 31.5, 500),
-            copy(71, 30.5, 800),
-            {
-              ...inkpurr,
-              facing: "down",
-              mood: "normal",
-              beats: [{ at: 3000, pose: "blink" }],
-              spot: { x: 40, bottom: 17, height: 21 },
-            },
-            {
-              who: "duskveil",
-              lamp: LANTERN,
-              pose: "idle",
-              facing: "right",
-              emptyHands: true,
-              spot: { x: 21, bottom: 15, height: 34 },
-            },
-            {
-              who: "shadopus",
-              lamp: LANTERN,
-              pose: "idle",
-              facing: "left",
-              spot: { x: 82, bottom: 13, height: 33 },
-            },
-          ],
-          cues: [{ at: 200, cue: "pops" }],
+          ...AT_ITS_FEET,
+          ms: 4000,
+          actors: [copy(50), copy(59), copy(68), ...FRIENDS],
           bubbles: [
             {
               who: "inkpurrCopy",
@@ -200,8 +308,8 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.whatever",
               left: 24,
               right: 51,
-              top: 15,
-              at: 1100,
+              top: 20,
+              at: 500,
             },
             {
               who: "inkpurrCopy",
@@ -209,8 +317,8 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.hidesBetter",
               left: 50,
               right: 26,
-              top: 4,
-              at: 1900,
+              top: 9,
+              at: 1500,
             },
             {
               who: "inkpurrCopy",
@@ -218,8 +326,70 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.veryGood",
               left: 75,
               right: 2,
-              top: 15,
-              at: 2700,
+              top: 20,
+              at: 2500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The same: what the three of them were for.
+      id: "no-need-to-hide",
+      panels: [
+        {
+          ...AT_ITS_FEET,
+          ms: 3000,
+          actors: [copy(50), copy(59), copy(68), ...FRIENDS],
+          bubbles: [
+            {
+              who: "inkpurrCopy",
+              from: 1,
+              line: "story.ch3.shadow.noNeedToHide",
+              left: 46,
+              right: 20,
+              top: 12,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Close · eye level: back into its shadow, one by one. One Inkpurr.
+      id: "one-inkpurr",
+      panels: [
+        {
+          backdrop: "gardens-yard-hung",
+          width: 1,
+          ms: 4600,
+          camera: {
+            from: { x: 0, y: -3, zoom: 1.25 },
+            to: { x: 7, y: -12, zoom: 1.5 },
+            ms: 3600,
+          },
+          actors: [
+            goesHome(50, 600),
+            goesHome(59, 1000),
+            goesHome(68, 1400),
+            {
+              ...inkpurr,
+              facing: "down",
+              mood: "normal",
+              moods: [{ at: 1900, mood: "happy" }],
+              spot: { x: HOME, bottom: FRONT, height: 17 },
+            },
+          ],
+          cues: [{ at: 600, cue: "pops", semitones: -4, volume: 0.7 }],
+          bubbles: [
+            {
+              who: "inkpurr",
+              line: "story.ch3.shadow.meNow",
+              voice: "whisper",
+              left: 26,
+              right: 44,
+              top: 16,
+              at: 2300,
             },
           ],
         },
@@ -261,9 +431,10 @@ export const CHAPTER_3_SHADOW: Comic = {
               who: "inkpurr",
               pose: "idle",
               facing: "down",
-              light: 0.5,
-              noShadow: true,
-              spot: { x: 35, bottom: 72, height: 9.5 },
+              // (No `light`: that shadow lies on a floor, and would run down
+              // the wall's face.)
+              on: "the garden's wall",
+              spot: { x: 35, bottom: 72, height: 14 },
             },
           ],
           sounds: [
@@ -297,6 +468,7 @@ export const CHAPTER_3_SHADOW: Comic = {
         },
       ],
     },
+    noteBack({ tuned: 3, line: "story.ch3.noteBack" }),
     {
       id: "in-the-dark",
       panels: [
@@ -310,7 +482,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               text: { line: "story.ch3.note.mi" },
               x: 46,
-              bottom: 84,
+              bottom: 70,
               tilt: -4,
               size: "soft",
               at: 300,

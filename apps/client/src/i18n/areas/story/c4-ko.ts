@@ -8,7 +8,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.before.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
   "story.ch4.before.count":
-    "지금은 어긋나 있어요. 키퍼 셋이 자기 음을 찾았는데도 별로 나아지지 않아요.",
+    "지금은 어긋나 있어요. 키퍼 셋이 자기 음을 되찾았는데도 별로 나아지지 않아요.",
   "story.ch4.previously":
     "지난 이야기: 등불이 다시 켜졌어요. 그리고 다들 스르르 잠들었어요.",
   "story.ch4.before.mystowlSaw":
@@ -41,7 +41,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.itLeaked":
     "…Zest의 꿈이 새어 나왔네요. 저 안에선 다들 궁극기가 준비돼 있어요.",
   "story.ch4.roof.onTheBridge":
-    "게다가 우리 다리 위에 떡하니 앉았네요. 그러니 뚫고 가요.",
+    "게다가 하필 우리가 건널 다리에 앉았네요. 그러니 뚫고 가요.",
   "story.ch4.field.title": "또 까먹었어요",
   "story.ch4.field.popped":
     "펑! Zest가 이겼어요. 꿈속에서요. 저 웃는 얼굴 봐요.",
@@ -53,20 +53,24 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "말똥말똥",
   "story.ch4.field.smallAgain":
     "휴, 다시 작아졌다. 아깐 뛰질 못하고 그냥… 쿵쿵거렸어요.",
+  "story.ch4.captain.wayUp": "올라가려면 천문대를 지나야 해요. 가요!",
   "story.ch4.edge.title": "아래 보지 마요",
+  "story.ch4.edge.dew": "마을 끝에서는 Dew가 모두의 좋은 꿈을 돌봐요.",
   "story.ch4.edge.goodDreams": "좋은 꿈들이—",
   "story.ch4.edge.gettingAway":
     "—도망가요. 미안해요. 원래는 일찍 일어나는데요.",
   "story.ch4.edge.echoesToo":
-    "게다가 에코들이 쫓고 있어요. 데려와 줄 수 있어요?",
+    "게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 복제본들이요.",
+  "story.ch4.edge.bringBack": "꿈들을 데려와 줄 수 있어요?",
   "story.ch4.edge.dontLook": "아래 보지 마요. 저는 맨날 보지만요.",
   "story.ch4.edge.allFive":
-    "다섯 개 다 있네요! 이건 제 꿈이에요. 더 큰 그물 꿈이죠.",
+    "다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠.",
   "story.ch4.dome.foresee": "별이 보여요. 그쪽 머리 위에. 3초 뒤에.",
-  "story.ch4.dome.isThatWhat": "Mystowl이 깨어 있으면 저런 모습이군요.",
+  "story.ch4.dome.isThatWhat": "Mystowl은 깨어 있으면 저런 모습이에요?",
   "story.ch4.dome.theStars":
-    "저건 에코예요. Snoozaku의 별똥별을 배웠네요. 계속 움직여요!",
+    "…아니네요. 저건 에코예요. Snoozaku의 별똥별을 배웠어요. 계속 움직여요!",
   "story.ch4.dome.title": "경치 좋네요",
+  "story.ch4.dome.nebulaSlept": "Nebula 교수는 내내 자느라 아무것도 몰라요.",
   "story.ch4.dome.niceView": "…와. 경치 좋네요.",
   "story.ch4.dome.otherMallet": "절굿공이가 하나 더 있는데, 저기 두고 왔어요.",
   "story.ch4.dome.anyway": "아무튼요!",
@@ -75,6 +79,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.proveMeWrong":
     "그쪽이 다음에 뭘 할지도 알아요. 제가 틀렸다는 걸 보여 줘요. 제발요.",
   "story.ch4.bridge.title": "이건 못 봤어요",
+  "story.ch4.bridge.lastBridge":
+    "그날 밤, Snoozaku의 둥지로 가는 마지막 다리에서.",
   "story.ch4.bridge.didntSee": "그건 못 내다봤어요. 분해요. 근데 멋져요.",
   "story.ch4.bridge.whosTheGardener": "정원사는 누구예요?",
   "story.ch4.bridge.whatDidYouSee": "찻잔 속에서 뭘 봤어요?",
@@ -94,6 +100,8 @@ const lines: Lines<typeof storyC4> = {
     "그리고 아무도 Snoozaku한테 좋은 걸 갖다준 적이 없어요.",
   "story.ch4.bridge.guardMortar":
     "그래서 떡을 만들 거예요. 밤새요. 절구 좀 지켜 줄래요?",
+  "story.ch4.bridge.nightmares":
+    "악몽이 몰려오는 게 보여요. 떡 냄새를 맡았네요. 전부 다요.",
   "story.ch4.bridge.done":
     "다 됐다! 밤새 가만히 있었어요! 아무한테도 말하지 마요.",
   "story.ch4.nest.title": "악몽 하나만 더",
@@ -128,11 +136,15 @@ const lines: Lines<typeof storyC4> = {
     "흔들리는 자리는 걱정 마. 마을에서 교대로 앉아 있어.",
   "story.ch4.morning.gotHungry": "비행선을 기다렸어요. 그러다 배가 고파졌고요.",
   "story.ch4.morning.note": "파~",
+  "story.ch4.noteBack":
+    "“파”의 키퍼가 자기 음을 되찾았어요. 이제 넷. 셋이 남았어요.",
   "story.ch4.morning.restingEyes":
     "모두 한꺼번에 깼어요. 다들 눈만 잠깐 감고 있었대요.",
   "story.ch4.morning.finishedBoo":
     "정원에서는 Duskveil이 “왁”을 끝까지 했어요. 아무도 없었지만요.",
-  "story.ch4.evening.title": "틀린 음",
+  "story.ch4.evening.title": "네 가지 단서",
+  "story.ch4.evening.thatNight":
+    "그날 밤, 다들 들은 얘기를 모았어요. 울림은 왜 어긋난 걸까요?",
   "story.ch4.evening.notMountain": "Cragmuff는 산 때문이 아니랬어.",
   "story.ch4.evening.notSea": "Tidelotl은 바다 때문이 아니랬어요.",
   "story.ch4.evening.hidesBetter":
@@ -156,7 +168,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "몇 주째 아무도 못 잔 곳부터요.",
   "story.ch4.evening.midnightSun": "…지금 한밤중이잖아. 저긴 왜 해가 쨍쨍해?",
   "story.ch4.evening.missedABeat":
-    "아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.",
+    "모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "여기 Snoozaku는 거의 두 배로 아프게 때려요. 코인은 없고 영광뿐.",
@@ -176,12 +188,23 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-s1": "좋은 꿈 다섯 개가 떨어졌어요. 데려와요.",
   "story.why.c4-t5":
     "이 Mystowl은 말똥말똥 깨어 있어요. 게다가 별까지 떨어뜨려요.",
-  "story.why.c4-t6": "Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요.",
+  "story.why.c4-t6": "Mystowl은 내가 뭘 할지 다 알아요. 그러니 다른 걸 해요.",
   "story.why.c4-t7": "악몽이 떡에 손대지 못하게 해요. 밤새요.",
   "story.why.c4-t8": "꿈속을 걸어요. 친구들을 이끌고요. 간식도 잘 챙겨요.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Snoozaku를 지치게 해요. 꿈을 꾸면 룬을 순서대로 밟아요. 친구들이 따라와요.",
   "story.sofar.c4.one":
     "키퍼 넷이 모두 “나는 아니야”라고 했어요. 그러니 다른 무언가예요.",
   "story.sofar.c4.two":
     "그걸 틀린 음이라고 부르기로 했어요. 찾으러 갈 거예요. Mystowl은 말이 없어졌어요.",
+  "story.name.c4-t1": "깜빡",
+  "story.name.c4-t2": "강해지는 꿈",
+  "story.name.c4-t4": "커다래지는 꿈",
+  "story.name.c4-t5": "별똥별",
+  "story.name.c4-t6": "앞날을 보는 눈",
+  "story.name.c4-t7": "밤새 떡방아",
+  "story.name.c4-t8": "꿈 먹는 맥은 무슨 꿈을 꿀까요",
+  "story.name.c4-s1": "길 잃은 꿈 다섯 개",
 };
 export default lines;

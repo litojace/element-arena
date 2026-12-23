@@ -4,6 +4,7 @@
  * rather sleep. Then Astrabun, alone with its mortar and the moon, keeps its
  * promise and explains.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type {
   Comic,
   ComicActor,
@@ -29,6 +30,8 @@ const alone: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
+  on: "its log",
+  onWide: 0.4,
   spot: { x: 82.7, bottom: 28, height: 24 },
 };
 /** Over the bridge, Mystowl still in sight, Astrabun far down it. */
@@ -40,12 +43,14 @@ const you: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
-  spot: { x: 43, bottom: 20.4, height: 24 },
+  spot: { x: 43, bottom: HEIGHTS_GROUND.bridgeNear, height: 24 },
 };
 const mystowl: ComicActor = {
   who: "mystowl",
   pose: "sit",
   mood: "normal",
+  on: "the bridge's post",
+  onWide: 0.26,
   spot: onItsPost,
 };
 const atThePost = {
@@ -57,8 +62,27 @@ const atThePost = {
 /** Beside its mortar: you have come over, and it looks up. */
 const youByIt: ComicActor = {
   ...you,
-  spot: { x: 71.6, bottom: 21, height: 24 },
+  spot: { x: 74.4, bottom: HEIGHTS_GROUND.bridgeFar, height: 24 },
 };
+/** Nightmares up out of the clouds, one after another, and they stay. */
+const nightmare = (
+  x: number,
+  bottom: number,
+  height: number,
+  at: number,
+): PictureProp => ({
+  picture: "heights-nightmare-small",
+  spot: { x, bottom, height },
+  afloat: true,
+  at,
+  over: 700,
+  slide: { from: { x: -1.5, y: 9 }, at, ms: 1300, asLeg: true },
+});
+const NIGHTMARES = [
+  nightmare(56.5, 27, 13, 300),
+  nightmare(61, 39, 15, 1100),
+  nightmare(65.5, 28, 12, 1900),
+];
 const UNDER_THE_MOON = { x: -20, y: 4.5, zoom: 1.4 };
 
 export const CHAPTER_4_BRIDGE: Comic = {
@@ -89,6 +113,8 @@ export const CHAPTER_4_BRIDGE: Comic = {
             },
             alone,
           ],
+          caption: "story.ch4.bridge.lastBridge",
+          captionAt: 100,
           bubbles: [
             {
               who: "mystowl",
@@ -139,7 +165,8 @@ export const CHAPTER_4_BRIDGE: Comic = {
           ms: 4000,
           camera: {
             from: ON_THE_POST,
-            to: { x: 2, y: 0, zoom: 1.6 },
+            // (No further right: Astrabun is alone just past the edge.)
+            to: { x: 4, y: 0, zoom: 1.6 },
             at: 400,
             ms: 2800,
           },
@@ -198,7 +225,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
             to: UNDER_THE_MOON,
             ms: 4200,
           },
-          actors: [{ ...youByIt, walkIn: { from: -4, ms: 1300 } }, alone],
+          actors: [{ ...youByIt, walkIn: { from: -2.5, ms: 1300 } }, alone],
           bubbles: [
             {
               who: "astrabun",
@@ -221,12 +248,12 @@ export const CHAPTER_4_BRIDGE: Comic = {
       ],
     },
     {
-      // Down from the moon to the mortar.
+      // Down from the moon to the mortar: why, and what it takes.
       id: "to-make-mochi",
       panels: [
         {
           ...atThePost,
-          ms: 3600,
+          ms: 4600,
           camera: {
             from: UNDER_THE_MOON,
             to: { x: -30, y: -4, zoom: 1.7 },
@@ -237,11 +264,19 @@ export const CHAPTER_4_BRIDGE: Comic = {
           bubbles: [
             {
               who: "astrabun",
-              line: "story.ch4.bridge.toMakeMochi",
+              line: "story.ch4.bridge.anythingNice",
               left: 4,
-              right: 34,
-              top: 8,
-              at: 900,
+              right: 50,
+              top: 3,
+              at: 700,
+            },
+            {
+              who: "astrabun",
+              line: "story.ch4.bridge.toMakeMochi",
+              left: 40,
+              right: 12,
+              top: 6,
+              at: 2300,
             },
           ],
         },
@@ -287,19 +322,62 @@ export const CHAPTER_4_BRIDGE: Comic = {
           bubbles: [
             {
               who: "astrabun",
-              line: "story.ch4.bridge.anythingNice",
-              left: 30,
-              right: 8,
-              top: 3,
-              at: 1100,
-            },
-            {
-              who: "astrabun",
               line: "story.ch4.bridge.guardMortar",
               left: 30,
               right: 8,
-              top: 17,
-              at: 2300,
+              top: 8,
+              at: 1100,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // What it is guarded from: they come up out of the clouds, by the
+      // bridge, and Mystowl saw them first.
+      id: "they-smelled-it",
+      panels: [
+        {
+          backdrop: "heights-bridge",
+          width: 1,
+          ms: 5000,
+          cues: [
+            { at: 200, cue: "breeze" },
+            { at: 700, cue: "pound", volume: 0.7 },
+          ],
+          camera: {
+            from: { x: -20, y: 5, zoom: 1.4 },
+            to: OVER_THE_BRIDGE,
+            ms: 2200,
+          },
+          actors: [
+            { ...mystowl, moods: [{ at: 400, mood: "focus" }] },
+            { ...youByIt, facing: "left" },
+            {
+              ...alone,
+              facing: "down",
+              pounds: [700],
+              // Then it looks up from the mortar, at what Mystowl sees.
+              turns: [{ at: 1700, facing: "left" }],
+            },
+          ],
+          props: [
+            ...NIGHTMARES,
+            itsLog,
+            {
+              picture: "heights-mortar-struck",
+              spot: MORTAR_SPOT,
+              struck: { picture: "heights-mochi-heap", at: [700], foot: 41 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "mystowl",
+              line: "story.ch4.bridge.nightmares",
+              left: 30,
+              right: 34,
+              top: 5,
+              at: 900,
             },
           ],
         },

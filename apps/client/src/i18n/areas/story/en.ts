@@ -15,19 +15,19 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
-import { storyC1SoFar } from "./c1-sofar";
-import { storyC1Why } from "./c1-why";
 import { storyC2 } from "./c2-en";
 import { storyC3 } from "./c3-en";
 import { storyC4 } from "./c4-en";
+import { storyC3SoFar } from "./c3-sofar";
+import { storyC3Why } from "./c3-why";
 
 export const story = {
   ...storyC1,
-  ...storyC1Why,
-  ...storyC1SoFar,
   ...storyC2,
   ...storyC3,
   ...storyC4,
+  ...storyC3Why,
+  ...storyC3SoFar,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",
@@ -145,6 +145,6 @@ export const story = {
   "story.goal.roundElements": "Win rounds as {n} different elements",
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
   "story.goal.escortAbove.fawnfare": "Keep it above {pct}% health",
-  "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
+  "story.goal.dodgeBorrowed": "Never get hit by the captain's borrowed move",
   "story.goal.championOf": "Win as {names}",
 };

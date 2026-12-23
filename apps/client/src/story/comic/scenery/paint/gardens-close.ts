@@ -8,22 +8,11 @@
  *   the end of it; `-lit`: Duskveil's lantern behind it;
  *   `gardens-held-lantern`: that lantern, held up under its chin.
  */
-import {
-  clamp01,
-  css,
-  fbm,
-  hex,
-  ink,
-  mix,
-  rng,
-  tone,
-  trace,
-  type Ctx,
-  type RGB,
-} from "./brush";
+import { css, hex, rng, tone, type Ctx, type RGB } from "./brush";
 import { duskveilLantern, OWN, OWN_FLAME } from "./duskveil-lantern";
 import { rod, type Pt } from "./gardens-build";
 import { stoneLantern } from "./gardens-lanterns";
+import { grown, sprigs } from "./gardens-leaves";
 import { GARDEN } from "./gardens-palette";
 import { tuft } from "./gardens-plants";
 import {
@@ -66,101 +55,74 @@ const FLAME: ScenePicture = {
   },
 };
 
-/** The hedge's top at its left end, its right end, and how deep it is. */
-const HEDGE = { left: -20, right: 1700, top: 90, back: 44, foot: 452 };
+/** The hedge's front, its left end clear of the picture's edge, and how deep it is. */
+const HEDGE = { left: 44, right: 1700, top: 90, back: 44, foot: 452 };
 
-/** One leaf of a hedge near the eye, `s` long, its midrib a lighter line. */
-function leaf(c: Ctx, x: number, y: number, s: number, a: number, col: RGB) {
-  c.save();
-  c.translate(x, y);
-  c.rotate(a);
-  c.beginPath();
-  c.moveTo(-s / 2, 0);
-  c.quadraticCurveTo(-s * 0.05, -s * 0.36, s / 2, 0);
-  c.quadraticCurveTo(-s * 0.05, s * 0.36, -s / 2, 0);
-  c.fillStyle = css(col);
-  c.fill();
-  ink(c, 0.9, 0.38);
-  c.beginPath();
-  c.moveTo(-s * 0.42, 0);
-  c.lineTo(s * 0.32, 0);
-  rod(c, 1.3, css(tone(col, 0.22), 0.5));
-  c.restore();
+/** How far its end, cut square, goes back from us. */
+const END = 70;
+
+/** Its foot line at `x`, going back round the corner past its front end. */
+const footAt = (x: number) =>
+  HEDGE.foot - Math.max(0, ((x - HEDGE.right) / END) * HEDGE.back);
+
+/** Its own dark on the ground: deepest under the leaves, gone by the path. */
+function hedgeShade(c: Ctx) {
+  const { left, right } = HEDGE;
+  for (const [below, blur, a] of [
+    [38, 15, 0.5],
+    [14, 6, 0.75],
+  ] as const) {
+    c.save();
+    c.filter = `blur(${blur}px)`;
+    c.beginPath();
+    c.moveTo(left, HEDGE.foot - 40);
+    c.lineTo(left + 6, HEDGE.foot + below);
+    c.lineTo(right, HEDGE.foot + below);
+    c.lineTo(right + END + below * 0.6, footAt(right + END) + below * 0.5);
+    c.lineTo(right + END, footAt(right + END) - 40);
+    c.closePath();
+    c.fillStyle = css(tone(GARDEN.hedgeDeep, -0.6), a);
+    c.fill();
+    c.restore();
+  }
 }
 
-/** `pts` grown over with leaves, `light` from 0 at its foot to 1. */
-function grown(
-  c: Ctx,
-  pts: readonly Pt[],
-  seed: number,
-  size: number,
-  light: (v: number) => number,
-) {
-  const xs = pts.map((p) => p[0]),
-    ys = pts.map((p) => p[1]);
-  const [x0, y0] = [Math.min(...xs), Math.min(...ys)],
-    [w, h] = [Math.max(...xs) - x0, Math.max(...ys) - y0];
-  trace(c, pts);
-  c.fillStyle = css(tone(GARDEN.hedgeDeep, -0.35));
-  c.fill();
-  c.save();
-  trace(c, pts);
-  c.clip();
-  const r = rng(seed);
-  // Three coats, the deepest first: what shows between leaves is leaves.
-  for (const [coat, dim] of [
-    [0, -0.42],
-    [1, -0.16],
-    [2, 0],
-  ] as const) {
-    const step = size * (coat === 2 ? 0.72 : 0.62);
-    for (let y = y0 - step; y < y0 + h + step; y += step)
-      for (let x = x0 - step; x < x0 + w + step; x += step) {
-        if (coat === 2 && r() < 0.22) continue;
-        const [px, py] = [x + (r() - 0.5) * size, y + (r() - 0.5) * size];
-        const clump = fbm(px / 120, py / 90, seed + 3, 3) - 0.5;
-        const l = clamp01(
-          light((py - y0) / h) + clump * 0.9 + (r() - 0.5) * 0.24,
+/**
+ * Its foot in the grass, where the shears don't reach: low leaves past the
+ * line, then grass in clumps, dark in its shade and lighter where it leans out.
+ */
+function hedgeFoot(c: Ctx) {
+  const { left, right, foot } = HEDGE;
+  const corner: Pt = [right + END - 6, footAt(right + END) + 2];
+  sprigs(c, [left, foot + 4], [right, foot + 4], 26, 31, GARDEN.hedgeDeep);
+  sprigs(c, [right, foot + 4], corner, 24, 33, GARDEN.hedgeDeep);
+  const r = rng(21);
+  for (const { gap, down, size, light } of [
+    { gap: 26, down: 3, size: 24, light: 0.1 },
+    { gap: 95, down: 9, size: 34, light: 0.4 },
+  ])
+    for (let x = left; x < right + END; x += gap * (0.4 + r() * 1.6))
+      for (let i = 0, n = 1 + Math.floor(r() * 4); i < n; i++) {
+        const at = Math.min(
+          Math.max(x + (r() - 0.5) * 46, left + 8),
+          right + END - 18,
         );
-        const col =
-          l < 0.45
-            ? mix(GARDEN.hedgeDeep, GARDEN.hedge, l / 0.45)
-            : mix(GARDEN.hedge, GARDEN.hedgeLit, (l - 0.45) / 0.55);
-        leaf(
+        tuft(
           c,
-          px,
-          py,
-          size * (0.75 + r() * 0.5),
-          -0.9 + (r() - 0.5) * 2.4,
-          tone(col, dim),
+          at,
+          footAt(at) + down + r() * 8,
+          size * (0.5 + r() * 0.8),
+          Math.floor(r() * 999),
+          light * (0.5 + r()),
         );
       }
-  }
-  c.restore();
-}
-
-/** Sprigs past a clipped edge from `a` to `b`, so it isn't a ruled line. */
-function sprigs(c: Ctx, a: Pt, b: Pt, size: number, seed: number, light: RGB) {
-  const r = rng(seed);
-  const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / (size * 0.42));
-  for (let i = 0; i <= n; i++) {
-    const t = (i + r() * 0.8) / n;
-    leaf(
-      c,
-      a[0] + (b[0] - a[0]) * t,
-      a[1] + (b[1] - a[1]) * t + (r() - 0.6) * size * 0.5,
-      size * (0.7 + r() * 0.45),
-      -Math.PI / 2 + (r() - 0.5) * 2.1,
-      tone(light, (r() - 0.6) * 0.4),
-    );
-  }
 }
 
 function hedge(c: Ctx) {
   const { left, right, top, back, foot } = HEDGE;
-  // Its end is cut square and turns away from us.
-  const [dx, dy] = [70, back];
+  const [dx, dy] = [END, back];
   const at = (x: number, y: number): Pt => [x, y];
+  hedgeShade(c);
   grown(
     c,
     [
@@ -201,6 +163,7 @@ function hedge(c: Ctx) {
     () => 0.82,
   );
   sprigs(c, at(left, top), at(right, top + 4), 27, 7, GARDEN.hedgeLit);
+  sprigs(c, at(left + 4, top + 12), at(left + 4, foot), 24, 41, GARDEN.hedge);
   sprigs(
     c,
     at(right + dx - 4, top - dy + 8),
@@ -209,15 +172,11 @@ function hedge(c: Ctx) {
     15,
     GARDEN.hedgeDeep,
   );
-  // Grass against its foot, where the shears don't reach.
-  const r = rng(21);
-  for (let x = left; x < right + dx; x += 34) {
-    const y = foot + 4 - Math.max(0, ((x - right) / dx) * dy);
-    tuft(c, x + r() * 20, y + r() * 8, 20 + r() * 12, Math.floor(r() * 99));
-  }
+  hedgeFoot(c);
 }
 
-const PICTURE = { w: 1840, h: 470 };
+/** Room under its foot for its shade on the path. */
+const PICTURE = { w: 1840, h: 520 };
 /** Duskveil's lantern, low behind the hedge: only its light shows. */
 const BEHIND: Lamp = {
   x: 1280,

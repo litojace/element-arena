@@ -20,37 +20,90 @@ export interface PixelBox {
   bottom: number;
 }
 
-/** One solid piece from the pixel `first`, its pixels ticked off `open`. */
-function pieceFrom(
-  open: Uint8Array,
-  width: number,
-  first: number,
-  stack: Int32Array,
-) {
-  const box = { left: width, top: Infinity, right: 0, bottom: 0 };
-  let size = 0,
-    depth = 0;
-  const visit = (i: number) => {
-    if (!open[i]) return;
-    open[i] = 0;
-    stack[depth++] = i;
+/** How a figure stands: where its feet meet the ground, and its body. */
+export interface Stance {
+  /** From its feet's left to their right, in the picture. */
+  left: number;
+  right: number;
+  /** Its body's middle, by weight: what is over the ground under it in the air. */
+  middle: number;
+  /** How wide its body is on average, its ears, wings and tail counted in. */
+  breadth: number;
+  /** Its body near the ground, left to right: a shell or a belly over its feet. */
+  low: { left: number; right: number };
+}
+/** What is this near its lowest point, a share of its height, is its feet:
+ *  the higher up, the less. */
+const FEET_SHARE = 0.08;
+/** And this near, its body near the ground. */
+const LOW_SHARE = 0.35;
+
+/** Solid pixels that touch, side by side or one over the other. */
+interface Piece {
+  box: PixelBox;
+  size: number;
+  /** The piece it turned out to be part of. */
+  partOf?: Piece;
+}
+/** A stretch of solid pixels in one row. */
+interface Run {
+  left: number;
+  right: number;
+  piece: Piece;
+}
+
+const wholeOf = (piece: Piece): Piece => {
+  while (piece.partOf) piece = piece.partOf;
+  return piece;
+};
+
+/** `a` and `b` touch: one piece from now on. */
+function join(a: Piece, b: Piece) {
+  const [into, from] = [wholeOf(a), wholeOf(b)];
+  if (into === from) return;
+  from.partOf = into;
+  into.size += from.size;
+  into.box = {
+    left: Math.min(into.box.left, from.box.left),
+    right: Math.max(into.box.right, from.box.right),
+    top: Math.min(into.box.top, from.box.top),
+    bottom: Math.max(into.box.bottom, from.box.bottom),
   };
-  visit(first);
-  while (depth) {
-    const i = stack[--depth],
-      x = i % width,
-      y = (i - x) / width;
-    size++;
-    box.left = Math.min(box.left, x);
-    box.right = Math.max(box.right, x + 1);
-    box.top = Math.min(box.top, y);
-    box.bottom = Math.max(box.bottom, y + 1);
-    if (x) visit(i - 1);
-    if (x < width - 1) visit(i + 1);
-    if (y) visit(i - width);
-    if (i + width < open.length) visit(i + width);
+}
+
+/** The solid runs of row `y`, from the left, each a piece so far. */
+function runsOf(data: Uint8ClampedArray, width: number, y: number) {
+  const runs: Run[] = [];
+  const alpha = y * width * 4 + 3;
+  for (let x = 0; x < width; x++) {
+    if (data[alpha + x * 4] < SOLID_ALPHA) continue;
+    const left = x;
+    while (x < width && data[alpha + x * 4] >= SOLID_ALPHA) x++;
+    const box = { left, right: x, top: y, bottom: y + 1 };
+    runs.push({ left, right: x, piece: { box, size: x - left } });
   }
-  return { size, box };
+  return runs;
+}
+
+/**
+ * A picture's solid pieces, found row by row, a run at a time: a comic with
+ * a crowd measures a hundred million pixels as it opens, most of them empty.
+ */
+function solidPieces(data: Uint8ClampedArray, width: number) {
+  const pieces: Piece[] = [];
+  let above: Run[] = [];
+  for (let y = 0; y * width * 4 < data.length; y++) {
+    const runs = runsOf(data, width, y);
+    let first = 0;
+    for (const { left, right, piece } of runs) {
+      while (first < above.length && above[first].right <= left) first++;
+      for (let i = first; i < above.length && above[i].left < right; i++)
+        join(above[i].piece, piece);
+      pieces.push(piece);
+    }
+    above = runs;
+  }
+  return pieces.filter((piece) => !piece.partOf);
 }
 
 /**
@@ -61,13 +114,7 @@ export function figureBox(
   data: Uint8ClampedArray,
   width: number,
 ): PixelBox | undefined {
-  const open = new Uint8Array(data.length / 4);
-  for (let i = 0; i < open.length; i++)
-    open[i] = data[i * 4 + 3] >= SOLID_ALPHA ? 1 : 0;
-  const stack = new Int32Array(open.length);
-  const pieces: ReturnType<typeof pieceFrom>[] = [];
-  for (let i = 0; i < open.length; i++)
-    if (open[i]) pieces.push(pieceFrom(open, width, i, stack));
+  const pieces = solidPieces(data, width);
   if (!pieces.length) return undefined;
   const body = Math.max(...pieces.map((p) => p.size));
   const own = pieces
@@ -78,5 +125,66 @@ export function figureBox(
     top: Math.min(...own.map((b) => b.top)),
     right: Math.max(...own.map((b) => b.right)),
     bottom: Math.max(...own.map((b) => b.bottom)),
+  };
+}
+
+/** Where the solid pixels of rows `from` to `to` lie: their middle, and how
+ *  far each side an even row of them would reach. (A lone toe, a staff's tip
+ *  or a tail hardly moves it.) `counts`: how much a row's pixels count. */
+function spanOf(
+  data: Uint8ClampedArray,
+  width: number,
+  { left, right }: PixelBox,
+  from: number,
+  to: number,
+  counts: (y: number) => number = () => 1,
+) {
+  let count = 0,
+    sum = 0,
+    squares = 0;
+  for (let y = from; y < to; y++) {
+    const each = counts(y);
+    for (let x = left; x < right; x++) {
+      if (data[(y * width + x) * 4 + 3] < SOLID_ALPHA) continue;
+      count += each;
+      sum += each * (x + 0.5);
+      squares += each * (x + 0.5) ** 2;
+    }
+  }
+  const middle = sum / count;
+  const half = Math.sqrt(3 * Math.max(0, squares / count - middle ** 2));
+  return { count, middle, left: middle - half, right: middle + half };
+}
+
+/** How the figure in `box` of a picture's RGBA `data` stands, in pixels. */
+export function stanceOf(
+  data: Uint8ClampedArray,
+  width: number,
+  box: PixelBox,
+): Stance {
+  const tall = box.bottom - box.top;
+  const lowest = (share: number, counts?: (y: number) => number) =>
+    spanOf(
+      data,
+      width,
+      box,
+      Math.floor(box.bottom - Math.max(1, tall * share)),
+      box.bottom,
+      counts,
+    );
+  const body = spanOf(data, width, box, box.top, box.bottom);
+  // (All or nothing by height, one wing's tip a hair under the other took
+  // the whole shadow to its side: Mystowl, 23 Dec.)
+  const deep = Math.max(1, tall * FEET_SHARE);
+  const feet = lowest(FEET_SHARE, (y) =>
+    Math.max(0, 1 - (box.bottom - 1 - y) / deep),
+  );
+  const low = lowest(LOW_SHARE);
+  return {
+    left: feet.left,
+    right: feet.right,
+    middle: body.middle,
+    breadth: body.count / tall,
+    low: { left: low.left, right: low.right },
   };
 }

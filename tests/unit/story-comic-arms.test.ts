@@ -89,6 +89,10 @@ describe("a mallet brought down", () => {
 
   it("rises and drops over several frames, never half its hop in one", () => {
     const hop = -(at(pounding.pounds[0] - 110).dy ?? 0);
+    // (Its shadow knows: as high as it hops, in percent of the panel.)
+    expect(at(pounding.pounds[0] - 110).aloft).toBeCloseTo(
+      hop * pounding.spot.height,
+    );
     expect(largestStep(pounding, (f) => f.dy, 0, 3000)).toBeLessThan(hop / 2);
   });
 

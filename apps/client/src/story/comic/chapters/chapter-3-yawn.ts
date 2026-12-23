@@ -5,15 +5,31 @@
  * next. (What Mystowl sees is never drawn, and its light is the lamp's
  * amber, never green.)
  */
+import { nextChapterPage } from "../comic-caption";
 import type { Comic, ComicActor } from "../comic-types";
 
 const mystowl: ComicActor = {
   who: "mystowl",
   pose: "idle",
   facing: "down",
-  noShadow: true,
-  spot: { x: 50, bottom: -18, height: 92 },
+  noShadow: "cut off",
+  spot: { x: 50, bottom: -22, height: 92 },
 };
+
+/** Somebody outside, small in the doorway: they can't hear a thing. */
+const outside = (
+  who: ComicActor["who"],
+  facing: ComicActor["facing"],
+  x: number,
+  height: number,
+): ComicActor => ({
+  who,
+  pose: "idle",
+  facing,
+  mood: "happy",
+  on: "the door's sill",
+  spot: { x, bottom: 29, height },
+});
 
 /** Somebody in the street who nods off on their feet, `at` ms on. */
 const drowsy = (
@@ -31,16 +47,45 @@ export const CHAPTER_3_YAWN: Comic = {
   title: "story.ch3.yawn.title",
   pages: [
     {
-      // Panel 14 · close, then its cup from above · 5 s, on two pages.
-      id: "in-its-cup",
+      // Panel 14 · wide first: an empty teahouse, everybody else outside.
+      id: "alone",
       panels: [
         {
-          backdrop: "gardens-teahouse-close",
+          backdrop: "gardens-teahouse",
           width: 1,
-          ms: 1500,
-          actors: [{ ...mystowl, asleep: true }],
-          cues: [{ at: 500, cue: "cup" }],
+          ms: 3400,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1 },
+            to: { x: 0, y: 0, zoom: 1.1 },
+            ms: 3000,
+          },
+          props: [
+            {
+              picture: "gardens-table",
+              front: true,
+              spot: { x: 46, bottom: 5, height: 30 },
+            },
+          ],
+          actors: [
+            outside("duskveil", "right", 77.5, 19),
+            outside("glim", "left", 81.5, 11),
+            outside("shadopus", "left", 85, 17),
+            {
+              who: "mystowl",
+              pose: "idle",
+              facing: "down",
+              asleep: true,
+              spot: { x: 46, bottom: 20, height: 45 },
+            },
+          ],
+          cues: [{ at: 900, cue: "cup", volume: 0.6 }],
         },
+      ],
+    },
+    {
+      // Its cup from above; then what it makes of what is in it.
+      id: "in-its-cup",
+      panels: [
         {
           backdrop: "gardens-cup",
           width: 1,
@@ -51,6 +96,22 @@ export const CHAPTER_3_YAWN: Comic = {
             ms: 1500,
           },
           actors: [],
+        },
+        {
+          backdrop: "gardens-teahouse-close",
+          width: 1,
+          ms: 2400,
+          actors: [mystowl],
+          bubbles: [
+            {
+              who: "mystowl",
+              line: "story.ch3.yawn.thereYouAre",
+              left: 6,
+              right: 6,
+              top: 4,
+              at: 700,
+            },
+          ],
         },
       ],
     },
@@ -115,11 +176,11 @@ export const CHAPTER_3_YAWN: Comic = {
           ],
           actors: [
             // Its paw at its actual door.
-            drowsy("ash", "left", 1500, { x: 20, bottom: 20, height: 24 }),
-            drowsy("oldPlum", "down", 1900, { x: 32, bottom: 18, height: 25 }),
-            drowsy("matcha", "left", 2300, { x: 43, bottom: 16, height: 23 }),
-            drowsy("glim", "left", 2900, { x: 80, bottom: 17, height: 22 }),
-            drowsy("wickLit", "left", 3300, { x: 91, bottom: 20, height: 26 }),
+            drowsy("ash", "left", 1500, { x: 20, bottom: 14, height: 24 }),
+            drowsy("oldPlum", "down", 1900, { x: 32, bottom: 14, height: 25 }),
+            drowsy("matcha", "left", 2300, { x: 43, bottom: 14, height: 23 }),
+            drowsy("glim", "left", 2900, { x: 80, bottom: 14, height: 22 }),
+            drowsy("wickLit", "left", 3300, { x: 91, bottom: 14, height: 26 }),
             {
               ...drowsy("duskveil", "right", 2700, {
                 x: 69,
@@ -132,7 +193,7 @@ export const CHAPTER_3_YAWN: Comic = {
               // Last of all.
               ...drowsy("you", "down", 4800, {
                 x: 55,
-                bottom: 13,
+                bottom: 14,
                 height: 37,
               }),
               tag: true,
@@ -177,32 +238,16 @@ export const CHAPTER_3_YAWN: Comic = {
         },
       ],
     },
-    {
-      // What comes next: chapter 4's Keeper, only its shape.
-      id: "next",
-      panels: [
+    // What comes next: chapter 4's Keeper, only its shape.
+    nextChapterPage(4, {
+      element: "psychic",
+      cues: [{ at: 200, cue: "snore", volume: 0.7 }],
+      props: [
         {
-          backdrop: "close",
-          element: "psychic",
-          width: 1,
-          ms: 2500,
-          cues: [{ at: 200, cue: "snore", volume: 0.7 }],
-          camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.08 },
-            ms: 2500,
-          },
-          props: [
-            {
-              picture: "snoozaku-shape",
-              spot: { x: 50, bottom: 6, height: 72 },
-            },
-          ],
-          actors: [],
-          caption: "story.ch3.yawn.next",
-          captionAt: 500,
+          picture: "snoozaku-shape",
+          spot: { x: 50, bottom: 6, height: 72 },
         },
       ],
-    },
+    }),
   ],
 };

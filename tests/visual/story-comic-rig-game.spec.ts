@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { ComicRigGame as RigGame } from "../../apps/client/src/story/comic/comic-rig-game";
-import type { Comic } from "../../apps/client/src/story/comic/comic-types";
+import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
+import type {
+  Comic,
+  ComicPanel,
+} from "../../apps/client/src/story/comic/comic-types";
 import type { ComicYou } from "../../apps/client/src/story/comic/comic-stage";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
@@ -26,21 +30,22 @@ interface LiveGame {
   scene: { children: { list: Drawn[] } };
 }
 
-/** Load comic `id`'s cast into a rig game, left at `window.rigGame`. */
-async function bootRigs(page: Page, id: string) {
+/** Most px a rig unit the figures are painted at here. */
+const FULL = 3;
+
+/** Load the comic's cast into a rig game, left at `window.rigGame`. */
+async function bootRigs(page: Page, comic: Comic) {
   await page.goto("/");
   await page.evaluate(
-    async ({ src, id, you }) => {
-      const [{ COMICS }, { ordersOf }, { ComicRigGame }] = await Promise.all([
-        import(/* @vite-ignore */ `/@fs${src}comics.ts`),
+    async ({ src, comic, you, full }) => {
+      const [{ ordersOf }, { ComicRigGame }] = await Promise.all([
         import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
         import(/* @vite-ignore */ `/@fs${src}comic-rig-game.ts`),
       ]);
-      const comic = COMICS.find((c: { id: string }) => c.id === id);
       (window as unknown as { rigGame: RigGame }).rigGame =
-        await ComicRigGame.boot(ordersOf(comic, you), 3);
+        await ComicRigGame.boot(ordersOf(comic, you), full);
     },
-    { src: SRC, id, you: YOU },
+    { src: SRC, comic, you: YOU, full: FULL },
   );
 }
 
@@ -49,10 +54,11 @@ async function bootRigs(page: Page, id: string) {
 // holds. Art that spills over its cell lands in the next one, and that
 // figure is drawn small (chapter 7: the Twins' feet halved Coilemur). So no
 // picture may reach its cell's edge: neither the one that spills nor the one
-// it lands on.
-for (const { id } of COMICS)
-  test(`every figure of ${id} fits its cell`, async ({ page }) => {
-    await bootRigs(page, id);
+// it lands on. And each is painted from as many pixels as it fills where it
+// stands biggest (painted-size.ts), or it is blurred there.
+for (const comic of COMICS)
+  test(`every figure of ${comic.id} fits its cell, sharp`, async ({ page }) => {
+    await bootRigs(page, comic);
     const reaching = await page.evaluate(async (src) => {
       const { roomOf } = await import(
         /* @vite-ignore */ `/@fs${src}cast/index.ts`
@@ -72,6 +78,29 @@ for (const { id } of COMICS)
         .map(([key, { picture: box }]) => `${key} ${JSON.stringify(box)}`);
     }, SRC);
     expect(reaching).toEqual([]);
+    const blurred = await page.evaluate(
+      async ({ src, comic, you, full }) => {
+        const [{ ordersOf }, { poseKey }, { paintedSizes }] = await Promise.all(
+          ["comic-stage", "comic-actors", "painted-size"].map(
+            (file) => import(/* @vite-ignore */ `/@fs${src}${file}.ts`),
+          ),
+        );
+        const { rigGame } = window as unknown as { rigGame: RigGame };
+        const orders: PoseOrder[] = ordersOf(comic, you);
+        const sizes = paintedSizes(orders, full);
+        const stills = rigGame.paintStills();
+        return orders.flatMap((o) => {
+          const { figure } = stills.get(poseKey(o))!;
+          const fills = (o.tall! * full * 100) / (figure.bottom - figure.top);
+          const size = sizes.get(o.who);
+          return size >= Math.min(full, fills) - 1e-6
+            ? []
+            : [`${poseKey(o)}: painted at ${size}, fills ${fills}`];
+        });
+      },
+      { src: SRC, comic, you: YOU, full: FULL },
+    );
+    expect(blurred).toEqual([]);
   });
 
 // A figure whose art was never asked for is drawn in Phaser's placeholder,
@@ -127,6 +156,10 @@ for (const { id } of COMICS)
 // Each part of a figure is drawn from a copy near the size it stands at
 // (animation/shrunk-texture.ts), made as its panel first plays. A panel that
 // plays again, after Back, starts from those copies: same figures, same place.
+// Both plays run on one clock, frame by frame: a flame or a tail hangs on a
+// spring and sways by when its panel began, so two plays begun a moment apart
+// and jumped to their end differ by the sway alone. Both have the same luck,
+// or one blinks, tilts its head or throws a spark where the other doesn't.
 for (const { id } of COMICS)
   test(`the figures of ${id} stand where they stood when a panel plays again`, async ({
     page,
@@ -146,11 +179,22 @@ for (const { id } of COMICS)
         const node = document.createElement("div");
         node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
         document.body.append(node);
-        const now = performance.now() + 60_000;
+        const BEGINS = 60_000,
+          FRAME = 40;
+        let clock = BEGINS;
+        performance.now = () => clock;
+        Math.random = () => 0.5;
+        /** Whether the panel has a live cast, now at its first moment. */
+        const plays = (panel: ComicPanel) => {
+          clock = BEGINS;
+          return stage.play(panel, node, false);
+        };
         /** The panel's columns and rows with something drawn, at its end. */
         const drawn = (ms: number) => {
-          rigs.playing.start = now - ms;
-          rigs.game.step(now, 16);
+          while (clock < BEGINS + ms) {
+            clock += FRAME;
+            rigs.game.step(clock, FRAME);
+          }
           const { width, height } = rigs.game.canvas;
           const d = rigs.game.canvas
             .getContext("2d")!
@@ -164,9 +208,9 @@ for (const { id } of COMICS)
         for (const page of comic.pages)
           for (const [i, panel] of page.panels.entries()) {
             const ms = motionEnds(panel) + 1000;
-            if (!stage.play(panel, node, false)) continue;
+            if (!plays(panel)) continue;
             const first = drawn(ms);
-            stage.play(panel, node, false);
+            plays(panel);
             const again = drawn(ms);
             let all = 0,
               off = 0;
@@ -186,3 +230,95 @@ for (const { id } of COMICS)
     );
     expect(moved).toEqual([]);
   });
+// Waking the game draws a frame at once, and the browser stamps the frame
+// after it with a moment earlier: a panel's clock ran back as it opened, and
+// Halcyra's head, looking about from before its cheer began, stayed in the
+// panel's corner to the end (chapter 5's photo spot, 22 Dec).
+test("a frame stamped before the last one leaves every figure whole", async ({
+  page,
+}) => {
+  /** What is drawn: a figure's parts lie in containers. */
+  interface Drawn {
+    x: number;
+    y: number;
+    rotation: number;
+    texture?: { key: string };
+    list?: Drawn[];
+  }
+  /** The live game inside the stage, which hands it to nobody. */
+  interface Live {
+    playing: { start: number };
+    game: { step(now: number, delta: number): void };
+    scene: { children: { list: Drawn[] } };
+  }
+  await page.goto("/");
+  const lost = await page.evaluate(
+    async ({ src, you }) => {
+      const [{ CHAPTER_1_OPENING }, { ComicStage }] = await Promise.all([
+        import(/* @vite-ignore */ `/@fs${src}chapters/chapter-1-opening.ts`),
+        import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
+      ]);
+      const cheer = {
+        ...CHAPTER_1_OPENING.pages[0].panels[0],
+        actors: [
+          {
+            who: "halcyra",
+            pose: "victory",
+            spot: { x: 50, bottom: 10, height: 40 },
+          },
+        ],
+      };
+      const stage = await ComicStage.open(
+        { ...CHAPTER_1_OPENING, pages: [{ id: "cheer", panels: [cheer] }] },
+        you,
+      );
+      const { rigs } = stage as unknown as { rigs?: Live };
+      if (!rigs) throw new Error("the cheer: its cast didn't paint");
+      const node = document.createElement("div");
+      node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
+      document.body.append(node);
+      stage.play(cheer, node, false);
+      const { start } = rigs.playing;
+      for (const ms of [10, -60, 20, 40]) rigs.game.step(start + ms, 16);
+      const drawn = [...rigs.scene.children.list];
+      const found: string[] = [];
+      for (const thing of drawn) {
+        drawn.push(...(thing.list ?? []));
+        if (![thing.x, thing.y, thing.rotation].every(Number.isFinite))
+          found.push(thing.texture?.key ?? "a drawing");
+      }
+      stage.close();
+      return found;
+    },
+    { src: SRC, you: YOU },
+  );
+  expect(lost).toEqual([]);
+});
+
+// Mystowl tilts its head now and then, and a rig plans the first time as it
+// is made. A still is drawn at second 5 of its clock: once a cast loaded in
+// under a second, some of its stills were caught mid-tilt (23 Dec).
+test("no still is caught in a head tilt", async ({ page }) => {
+  await page.goto("/");
+  const [soon, late] = await page.evaluate(async () => {
+    const path = "/comic-figures.ts";
+    const { comicFigures } = (await import(
+      /* @vite-ignore */ path
+    )) as typeof import("./harness/comic-figures");
+    const { random } = Math;
+    const seen = [];
+    try {
+      // (The first loads the game's code: only then is a cast quick.)
+      for (const luck of [0.999, 0, 0.999]) {
+        Math.random = () => luck;
+        seen.push(
+          await comicFigures([{ who: "mystowl", skin: null, pose: "idle" }]),
+        );
+      }
+    } finally {
+      Math.random = random;
+    }
+    return seen.slice(1);
+  });
+  expect(soon).toEqual(late);
+});

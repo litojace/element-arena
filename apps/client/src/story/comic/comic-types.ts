@@ -34,6 +34,18 @@ export interface PanelSpot {
   bottom: number;
   /** Height, of the panel's height. */
   height: number;
+  /**
+   * How wide it is drawn, in percent of the panel's width, if not as wide
+   * as its picture's shape makes it: a thing held between two figures
+   * reaches both at every panel shape (the Storm Twins' ribbon).
+   */
+  width?: number;
+  /**
+   * How far in from each end of `width` it stops, in percent of the panel's
+   * height: with `width` the distance between the two that hold it, how far
+   * their arms reach toward each other (spot-width.ts).
+   */
+  inset?: number;
 }
 
 /** Which way a figure looks (ComicActor.facing). */
@@ -69,7 +81,41 @@ export interface ThingInHand {
   tilt?: number;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /**
+   * It is handed over in the panel: in its hands only from, or until, this
+   * many ms (none: all along). A still shows whose it is in the end.
+   */
+  from?: number;
+  until?: number;
+  /** It takes the hands of who has it: what a champion's own look holds is
+   *  put away meanwhile, or that would lie over it. Not "you" (your skin). */
+  fillsHands?: true;
 }
+
+/** Why a figure has no shadow on the ground under it. */
+export type NoShadow =
+  /** Its feet are out of the frame. */
+  | "cut off"
+  /** Up in the air, no ground under it in the picture. */
+  | "in the air"
+  | "in the water"
+  /** In or behind a thing that hides its feet: a boat, a sill, a hammock. */
+  | "behind a thing"
+  /** Inside a dream's bubble, or a vision. */
+  | "in a dream"
+  /** It hangs from something, or holds on up a wall. */
+  | "hanging"
+  /** A shadow lies flat, and what it stands on tips. */
+  | "the ground tips"
+  /** One of Inkpurr: its copies have none, and until its own is found (chapter
+   *  3) nobody can tell which it is. */
+  | "a copy"
+  /** Your shadow has left you, and is up on a wall (chapter 3). */
+  | "left behind"
+  /** The backdrop or a prop paints its shadow already. */
+  | "painted"
+  /** So much light that nothing has one (chapter 5's Atrium, all white). */
+  | "all light";
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */
 export type SceneryLayer = Extract<LayerName, "mid" | "near">;
@@ -97,6 +143,11 @@ export interface ComicActor {
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
   light?: number;
+  /**
+   * One arm holds on to something at its right on screen (1) or its left
+   * (-1), whichever way it faces: a Storm Twin its end of their ribbon.
+   */
+  grips?: 1 | -1;
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;
@@ -164,8 +215,25 @@ export interface ComicActor {
    * hard to its side, and a hop with it. Astrabun, seen from the front.
    */
   pounds?: readonly number[];
-  /** No long morning shadow on the ground (a close-up, a figure cut off). */
-  noShadow?: boolean;
+  /**
+   * It bears something up: its forehead to the ground, straining, shaking
+   * with what shakes under it (Cragmuff). It looks up at each of `lifts`,
+   * for that long, and goes back down. Only guests drawn for it.
+   */
+  bears?: { lifts?: { at: number; ms: number }[] };
+  /**
+   * What it is up on, or that it is in the air, if its feet are meant to be
+   * off the floor's line: "the step", "the bench", "the air". Everyone else
+   * in a row stands on one line (tests/visual/comic-feet.ts).
+   */
+  on?: string;
+  /**
+   * How wide the top of that thing is, in the figure's heights, if it is
+   * narrower than the figure (a post): the shadow stays on it.
+   */
+  onWide?: number;
+  /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
+  noShadow?: NoShadow | true;
   /**
    * A lamp behind it, `lamp` percent across the panel: the figure throws its
    * own shape along the ground, away from it (cast-shadow.ts). Only for one
@@ -194,36 +262,75 @@ export interface ComicActor {
    */
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
+  /**
+   * Turned over by this many degrees about its own middle, as one figure,
+   * whatever it does: washed up on its head, or (180) its own reflection.
+   */
+  turned?: number;
   /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
   comes?: { at: number; ms: number };
   leaves?: { at: number; ms: number };
-  /** An off-key Echo: see-through, as one figure. */
-  echo?: boolean;
+  /**
+   * An Echo: see-through, as one figure, in the violet it has in a fight
+   * (figure-wash.ts). "dense": less see-through, before a wall whose lines
+   * would cross its face.
+   */
+  echo?: boolean | "dense";
+  /**
+   * Somebody's copy of it that is no Echo (Inkpurr's, chapter 3):
+   * see-through, in its own colours.
+   */
+  copy?: boolean;
   /** Only its shape, dark: a shadow on a wall that moves by itself. */
   silhouette?: boolean;
+  /** Without its skin's smoke and sparks: on a white page they read as dirt. */
+  noEffects?: boolean;
 }
 
+/**
+ * How a line is said, shown by its bubble (bubbles/voices.ts): plain speech,
+ * a shout's burst, a whisper's broken line, a small voice (shy, shaky, a
+ * sigh) in a thinner one, or a Keeper's double line.
+ */
+export type BubbleVoice = "speech" | "shout" | "whisper" | "small" | "grand";
+
+/** A side of the panel. */
+export type PanelEdge = "top" | "bottom" | "left" | "right";
+
 export interface ComicBubble {
-  /** Who speaks: its name tag takes its element's colour. */
+  /** Who speaks. */
   who: ComicSpeaker;
   /**
    * Which of the panel's actors it is, by its place in their list, where
-   * several are the same one (Inkpurr's copies, a word each).
+   * several are the same one (Inkpurr's copies, a word each). Without it
+   * the real one speaks, not an Echo of them.
    */
   from?: number;
+  /** Who says it with them, in one breath: the bubble has a tail to each. */
+  with?: ComicSpeaker;
   /** The line, in every language (i18n areas: story, or quips for a † line). */
   line: MessageKey;
+  /** How it is said. Without it: speech, or grand for a Keeper. */
+  voice?: BubbleVoice;
   /**
-   * The area it may take: left and right edges and top, in percent of the
-   * panel. The bubble is as wide as its words within it, near its speaker,
-   * its tail pointing at the speaker (comic-bubbles.ts). Two in a row by
-   * one speaker are joined: the second's `top` then follows the first's.
+   * Its speaker is outside the panel, past this edge: its tail leaves by it.
+   * (Without it, someone who isn't in the panel is past the nearer side.)
+   */
+  offstage?: PanelEdge;
+  /**
+   * About where it goes: left and right edges and top, in percent of the
+   * panel. A wish, not a box: the bubble is shaped round its words and
+   * placed near here where it covers no face, its tail at its speaker
+   * (bubbles/placement.ts). One speaker's second in a row is joined to the
+   * first wherever that is.
    */
   left: number;
   right: number;
   top: number;
   /** When it pops in, ms from the panel's start (with motion). */
   at?: number;
+  /** When it goes again, ms, while its panel plays on. */
+  until?: number;
 }
 
 /**
@@ -244,8 +351,9 @@ export interface ComicSound {
   at?: number;
   /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
   tinted?: boolean;
-  /** It drifts up and fades after landing (a hum, a snore), once. */
-  drift?: boolean;
+  /** It drifts up and fades after landing (a hum, a snore), once; or down,
+   *  smaller and smaller (a hum into a well). */
+  drift?: boolean | "down";
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
   /** At `until` it only dims, and trembles there: a word that never finishes. */
@@ -281,9 +389,9 @@ export interface PictureProp extends PropPlace, PictureTiming {
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
-   * on the water, a bucket swings on its rope, a sleeper
-   * stirs, a sleep bubble at a nose swells and shrinks with its breath,
-   * a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade
+   * on the water, a bucket swings on its rope, pebbles hop on ground that
+   * hums, a column tips over to its `tilt`, a sleeper stirs, a sleep bubble at a nose swells and shrinks with its breath,
+   * a whirl lying flat turns, a lost dream sinks, sparks fade
    * out, a far light brightens and stays, a jet of water dips low and rises again,
    * falling water thins out and runs again, a pencil writes by itself
    * (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
@@ -296,11 +404,12 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "shiver"
       | "bob"
       | "swing"
+      | "hop"
+      | "tip"
       | "stir"
       | "snooze"
       | "whirl"
       | "sink"
-      | "pop"
       | "seep"
       | "fade"
       | "eaten"

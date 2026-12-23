@@ -44,7 +44,7 @@ const lines: Lines<typeof storyC4> = {
     "…Zestの夢だ。もれてきてる。あの中なら、誰でも必殺技がすぐ使える。",
   "story.ch4.roof.onTheBridge":
     "しかも、橋の真ん中に居座ってる。だから、中を通っていこう。",
-  "story.ch4.field.title": "またわからない",
+  "story.ch4.field.title": "何匹だっけ？",
   "story.ch4.field.popped": "ポン！Zestの勝ち。夢の中でね。見て、あの笑顔。",
   "story.ch4.field.counting": "三百十二匹、三百—",
   "story.ch4.field.lostCount": "—ああ、またわからなくなっちゃった。",
@@ -53,20 +53,24 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "ぱっちり",
   "story.ch4.field.smallAgain":
     "ふう、小さくなった。さっきは跳ねられなくて、ただ…ドスンって。",
+  "story.ch4.captain.wayUp": "上へ行くには、天文台の中を通るんだよ。行こう！",
   "story.ch4.edge.title": "下は見ないで",
+  "story.ch4.edge.dew": "町のはずれで、Dewはみんなのいい夢の番をしている。",
   "story.ch4.edge.goodDreams": "いい夢がみんな—",
   "story.ch4.edge.gettingAway": "—逃げちゃう。ごめんね。いつもは早起きなの。",
   "story.ch4.edge.echoesToo":
-    "しかもエコーが追いかけてるの。連れ戻してきてくれる？",
+    "しかもエコーが追いかけてるの。ほら、手合わせのあとに残るコピー。",
+  "story.ch4.edge.bringBack": "夢を連れ戻してきてくれる？",
   "story.ch4.edge.dontLook":
     "下は見ないで。…って言いながら、いつも見ちゃうんだけど。",
   "story.ch4.edge.allFive":
-    "五つぜんぶ！これ、わたしの。もっと大きな網の夢なんだ。",
+    "五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。",
   "story.ch4.dome.foresee": "星が見える。きみの上に。三秒後。",
   "story.ch4.dome.isThatWhat": "起きてるときのMystowlって、あんな感じ？",
   "story.ch4.dome.theStars":
-    "あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！",
+    "…ちがう。あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！",
   "story.ch4.dome.title": "いい眺め",
+  "story.ch4.dome.nebulaSlept": "Nebula教授は、ずっと眠ったままだった。",
   "story.ch4.dome.niceView": "…へえ。いい眺め。",
   "story.ch4.dome.otherMallet": "もう一本の杵、あそこに置いてきちゃった。",
   "story.ch4.dome.anyway": "それはさておき！",
@@ -75,6 +79,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.proveMeWrong":
     "次にきみが何をするかも知ってる。その予想、はずしてみせて。お願い。",
   "story.ch4.bridge.title": "これは見えなかった",
+  "story.ch4.bridge.lastBridge": "その夜。Snoozakuの巣の手前、最後の橋の上。",
   "story.ch4.bridge.didntSee": "今のは見えなかった。くやしい。すばらしい。",
   "story.ch4.bridge.whosTheGardener": "庭師って、誰？",
   "story.ch4.bridge.whatDidYouSee": "お茶の中に、何が見えたの？",
@@ -92,6 +97,8 @@ const lines: Lines<typeof storyC4> = {
     "それに、Snoozakuにいいものをあげた子、今まで誰もいないの。",
   "story.ch4.bridge.guardMortar":
     "だからおもちをつくの。ひと晩じゅう。臼、守ってくれる？",
+  "story.ch4.bridge.nightmares":
+    "悪い夢が来るのが見える。おもちの匂いに気づいたんだ。ひとつ残らず。",
   "story.ch4.bridge.done":
     "できた！ひと晩じゅう、じっとしてたんだよ！誰にも言わないでね。",
   "story.ch4.nest.title": "悪い夢、もうひとつ",
@@ -127,11 +134,15 @@ const lines: Lines<typeof storyC4> = {
     "揺れるところなら心配いらない。村のみんなが交代で座ってる。",
   "story.ch4.morning.gotHungry": "飛行船を待ってた。そしたら、おなかがすいた。",
   "story.ch4.morning.note": "ファ〜",
+  "story.ch4.noteBack":
+    "「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。",
   "story.ch4.morning.restingEyes":
     "みんな一斉に目を覚ました。全員、目を休めてただけだと言った。",
   "story.ch4.morning.finishedBoo":
     "庭ではDuskveilが「ばあっ」を言い終えた。もう、誰もいなかった。",
-  "story.ch4.evening.title": "まちがった音",
+  "story.ch4.evening.title": "四つの手がかり",
+  "story.ch4.evening.thatNight":
+    "その夜、みんなで聞いた話を持ち寄った。ひびきがずれるのは、何のせい？",
   "story.ch4.evening.notMountain": "Cragmuffは、山のせいじゃないって言ってた。",
   "story.ch4.evening.notSea": "Tidelotlは、海のせいじゃないって。",
   "story.ch4.evening.hidesBetter":
@@ -156,7 +167,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun":
     "…今、真夜中だよね。なんであっちだけ、お日さまが出てるんだ？",
   "story.ch4.evening.missedABeat":
-    "いつもは平和なプラザで、噴水が一拍とばした。",
+    "帰ってきたプラザ。いつもは平和なのに、噴水が一拍だけ止まった。",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "ここのSnoozakuは、攻撃が2倍近く強い。コインなし、名誉だけ。",
@@ -179,9 +190,20 @@ const lines: Lines<typeof storyC4> = {
     "Mystowlは、きみの次の手を知ってる。なら、別のことをしよう。",
   "story.why.c4-t7": "悪い夢を、おもちに近づけないで。ひと晩じゅう。",
   "story.why.c4-t8": "夢の中を進もう。仲間を連れて。おやつも守って。",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Snoozakuを弱らせよう。夢を見たら、ルーンを順番に踏もう。仲間がついてくるよ。",
   "story.sofar.c4.one":
     "会ったキーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。",
   "story.sofar.c4.two":
     "それを「まちがった音」と呼ぶ。見つけに行く。Mystowlは、黙ってしまった。",
+  "story.name.c4-t1": "まばたき",
+  "story.name.c4-t2": "強くなる夢",
+  "story.name.c4-t4": "大きくなる夢",
+  "story.name.c4-t5": "流れ星",
+  "story.name.c4-t6": "お見通し",
+  "story.name.c4-t7": "ひと晩じゅう、ぺったん",
+  "story.name.c4-t8": "夢食いは、なんの夢を見る？",
+  "story.name.c4-s1": "迷子の夢、五つ",
 };
 export default lines;

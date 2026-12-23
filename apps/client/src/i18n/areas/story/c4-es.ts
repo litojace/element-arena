@@ -56,27 +56,36 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "Bien despierto",
   "story.ch4.field.smallAgain":
     "Uf. Tamaño normal. No podía saltar. Solo hacía… pum.",
+  "story.ch4.captain.wayUp":
+    "Para subir hay que cruzar el observatorio. ¡Vamos!",
   "story.ch4.edge.title": "No mires abajo",
+  "story.ch4.edge.dew":
+    "Al borde del pueblo, Dew cuida los sueños bonitos de todos.",
   "story.ch4.edge.goodDreams": "Los sueños bonitos se—",
   "story.ch4.edge.gettingAway": "—están escapando. Perdón. Yo siempre madrugo.",
   "story.ch4.edge.echoesToo":
-    "Y los Ecos los persiguen. ¿Podrías traerlos de vuelta?",
+    "Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos.",
+  "story.ch4.edge.bringBack": "¿Me ayudas a traer los sueños de vuelta?",
   "story.ch4.edge.dontLook": "No mires abajo. Yo siempre miro abajo.",
   "story.ch4.edge.allFive":
-    "¡Los cinco! Este es mío. Trata de una red más grande.",
+    "¡Los cinco! Este es mío: sueño que me despierto a tiempo.",
   "story.ch4.dome.foresee": "Preveo una estrella. Sobre ti. En tres.",
   "story.ch4.dome.isThatWhat": "¿Así es Mystowl cuando no duerme?",
   "story.ch4.dome.theStars":
-    "Es un Eco, y aprendió la lluvia de estrellas de Snoozaku. ¡No pares!",
+    "…No. Es un Eco. Aprendió la lluvia de estrellas de Snoozaku. ¡No pares!",
   "story.ch4.dome.title": "Bonita vista",
+  "story.ch4.dome.nebulaSlept":
+    "Profe Nebula ni se enteró: durmió todo el rato.",
   "story.ch4.dome.niceView": "…Vaya. Bonita vista.",
   "story.ch4.dome.otherMallet": "Dejé allá mi otro mazo.",
   "story.ch4.dome.anyway": "¡En fin!",
   "story.ch4.dome.thatWasMe":
     "Así me pongo cuando lo veo todo. Hasta yo me caigo mal.",
   "story.ch4.dome.proveMeWrong":
-    "También sé lo que harás ahora. Demuéstrame que no. Por favor.",
+    "También sé lo que harás ahora. Demuéstrame que me equivoco. Por favor.",
   "story.ch4.bridge.title": "Eso no lo vio venir",
+  "story.ch4.bridge.lastBridge":
+    "Esa noche, en el último puente antes del nido de Snoozaku.",
   "story.ch4.bridge.didntSee":
     "Eso no lo vi venir. Qué fastidio. Qué maravilla.",
   "story.ch4.bridge.whosTheGardener": "¿Quién es el jardinero?",
@@ -95,6 +104,7 @@ const lines: Lines<typeof storyC4> = {
     "Y nadie le ha llevado nunca nada rico a Snoozaku.",
   "story.ch4.bridge.guardMortar":
     "Así que voy a hacer mochi. Toda la noche. ¿Me cuidas el mortero?",
+  "story.ch4.bridge.nightmares": "Preveo pesadillas. Olieron el mochi. Todas.",
   "story.ch4.bridge.done":
     "¡Listo! No me moví en TODA LA NOCHE. No le cuentes a nadie.",
   "story.ch4.nest.title": "Una pesadilla más",
@@ -131,11 +141,15 @@ const lines: Lines<typeof storyC4> = {
     "¿La parte que tiembla? La aldea se turna para sentarse ahí.",
   "story.ch4.morning.gotHungry": "Esperé el dirigible. Luego me dio hambre.",
   "story.ch4.morning.note": "FA~",
+  "story.ch4.noteBack":
+    "El Guardián del FA volvió a afinar. Van cuatro. Faltan tres.",
   "story.ch4.morning.restingEyes":
     "Todos despertaron a la vez. Todos dijeron que solo descansaban los ojos.",
   "story.ch4.morning.finishedBoo":
     "En los jardines, Duskveil terminó su “Bu”. Ya no había nadie.",
-  "story.ch4.evening.title": "La nota equivocada",
+  "story.ch4.evening.title": "Cuatro pistas",
+  "story.ch4.evening.thatNight":
+    "Esa noche, cada quien contó lo que oyó. ¿Qué hace que el Son desafine?",
   "story.ch4.evening.notMountain":
     "El viejo Cragmuff dijo que no era la montaña.",
   "story.ch4.evening.notSea": "Tidelotl dijo que no era el mar.",
@@ -161,7 +175,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "Por donde nadie ha dormido en semanas.",
   "story.ch4.evening.midnightSun": "…Es medianoche. ¿Por qué hay sol allá?",
   "story.ch4.evening.missedABeat":
-    "Y en la Plaza, donde nunca falla nada, la fuente perdió un compás.",
+    "Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió un compás.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "Aquí Snoozaku pega casi el doble. Sin monedas, pura gloria.",
@@ -183,15 +197,25 @@ const lines: Lines<typeof storyC4> = {
     "Alguien pequeño sueña en grande. El camino pasa justo por ahí.",
   "story.why.c4-s1":
     "Cinco sueños bonitos se cayeron por la borda. Tráelos de vuelta.",
-  "story.why.c4-t5":
-    "Este Eco de Mystowl no tiene nada de sueño, y te está tirando estrellas.",
+  "story.why.c4-t5": "Este Eco de Mystowl no tiene sueño y te lanza estrellas.",
   "story.why.c4-t6": "Mystowl sabe lo que harás. Haz otra cosa.",
   "story.why.c4-t7": "Que las pesadillas no toquen el mochi. En toda la noche.",
   "story.why.c4-t8":
     "Cruza el sueño de Snoozaku. Guía a tus amigos. Y cuida el mochi.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Cansa a Snoozaku. Cuando sueñe, pisa las runas en orden. Tus amigos te seguirán.",
   "story.sofar.c4.one":
     "Cuatro Guardianes, y los cuatro dijeron “no soy yo”. Entonces es otra cosa.",
   "story.sofar.c4.two":
     "Le decimos la nota equivocada. Vamos a buscarla. Mystowl se quedó en silencio.",
+  "story.name.c4-t1": "Parpadeo",
+  "story.name.c4-t2": "Un sueño de poder",
+  "story.name.c4-t4": "El sueño de ser grande",
+  "story.name.c4-t5": "Lluvia de estrellas",
+  "story.name.c4-t6": "Quien todo lo ve",
+  "story.name.c4-t7": "Mochi toda la noche",
+  "story.name.c4-t8": "Con qué sueña el comesueños",
+  "story.name.c4-s1": "Cinco sueños perdidos",
 };
 export default lines;

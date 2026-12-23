@@ -12,7 +12,7 @@ pictures have to be painted again when a champion's drawing changes.
 | T8 on screen                      | `apps/client/src/story/keepers/snoozaku*.ts`                                                                          |
 | Words in six languages            | `apps/client/src/i18n/areas/story/c4-*.ts`                                                                            |
 | The comic                         | `chapters/chapter-4-*.ts`, a file per stop on the trail                                                               |
-| Backdrops and things in the scene | `scenery/paint/heights*.ts` and `backdrops/heights.ts`                                                                |
+| Backdrops and things in the scene | `scenery/paint/dozy-heights.ts` (its views in `heights-*.ts`) and `backdrops/dozy-heights.ts`                         |
 | The Plaza by its fountain         | `scenery/paint/plaza*.ts` and `backdrops/plaza-fountain.ts` (shared: chapters 5 and 7 and the finale)                 |
 | The four clues over the mortar    | `scenery/paint/clues.ts`: a dream bubble for each of chapters 1 to 4, by those chapters' own brushes                  |
 | Who lives there                   | `cast/heights-residents.ts` (pets the game has) and `cast/snoozaku*.ts` (the raid's own drawing)                      |
@@ -46,7 +46,7 @@ from the raid's own drawing): paint it again if Prismell's drawing changes.
 
 ## Where its comics stop
 
-Eleven stops: the opening; after T1 (roof), T2 (field), T4 (`ch4.captain`),
+Eleven stops, 68 pages: the opening; after T1 (roof), T2 (field), T4 (`ch4.captain`),
 T5 (dome), T6 (bridge) and T7 (Nest); before and after S1 (edge); after T8
 the morning and the evening. The evening's hunt, the pages round the mortar,
 is in `chapter-4-table.ts`; the opening's dock is in `chapter-4-dock.ts`, and
@@ -89,20 +89,59 @@ in 7 of 936 fights at x0.75, when both ultimates land together. Some champions
 find it harder: Pangrove won 1 of 20 in the human-like bot's hands.
 
 T8, the Keeper: on the trail (x2.6 health) Easy, Normal and the human-like bot
-won 36 of 36 each, in 165, 157 and 131 s, nearly always with all three stars:
+won 36 of 36 each, in 167, 157 and 138 s, 86 to 92% of them with the third star:
 bots read every dream right, so this says how long it takes, not how hard it is
-for a person. Watch it once people play. Its Encore has numbers of its own (`SNOOZAKU`,
+for a person.
+
+A person misreads and takes a while to read. With `STORY_DREAM_ERRORS`
+(`scripts/balance/dream-errors.ts`) the player's bot reads each new dream for
+2.5 s and has a chance of a wrong pad at every rune. On the trail, 72 games each
+(23 Dec 2026), wins and in brackets the third star (every dream right the first
+time):
+
+| Wrong step at a rune | 0%        | 5%        | 10%       | 20%      | 30%      |
+| -------------------- | --------- | --------- | --------- | -------- | -------- |
+| Easy                 | 96% (69%) | 92% (36%) | 86% (15%) | 67% (8%) | 46% (1%) |
+| Normal               | 99% (83%) | 90% (36%) | 81% (22%) | 60% (6%) | 36% (1%) |
+
+So the third star is a real goal and stays, and a careless player can lose: the
+danger is the nightmare a wrong step brings, about three a game at 20%. The bots
+have no such chance of missing a jump or a warning beyond their level's own, and
+the mistake rate is a guess until people play.
+
+Its Encore has numbers of its own (`SNOOZAKU`,
 `keepers/snoozaku.ts`): x2.5 health, and hits 1.9 times as hard, as health alone
 beat nobody (at x1.7 Easy won 54 of 54).
 
 | T8's Encore | Easy  | Normal | Human-like | Hard  |
 | ----------- | ----- | ------ | ---------- | ----- |
-| Games       | 36    | 36     | 108        | 36    |
-| Wins        | 53%   | 67%    | 60%        | 69%   |
-| Median win  | 376 s | 340 s  | 288 s      | 284 s |
+| Games       | 36    | 36     | 36         | 36    |
+| Wins        | 50%   | 72%    | 78%        | 78%   |
+| Third star  | 28%   | 44%    | 67%        | 56%   |
+| Win time    | 384 s | 354 s  | 293 s      | 307 s |
 
-Its hardest hit is the tail: 73% of an Astrabun (54 games, every champion three
-times). It warns for 1.25 s, and about 80 px of walking leaves it. A failed
+(Both measured 23 Dec 2026: no raid trait on the trail, a random one in the
+Encore, as `story-keeper.ts` gives them.)
+
+**To change when `main` comes in:** #1607 lowers the health each extra raider adds
+to Snoozaku from 1,000 to 650, and gives a party 10 s for a dream instead of 9.
+The Encore counts two people, so it gets easier; the trail counts one and stays
+the same (215 of 216 wins, 159 s, both ways). Then set `encore` to 3.5, which
+wins as often as today's x2.5. Measured on a trial merge with main 09d92f3a3
+(23 Dec 2026, `STORY_SEED=50000`, 432 games each), wins and win time:
+
+| Encore health   | Easy        | Normal      | Human-like  | Hard        |
+| --------------- | ----------- | ----------- | ----------- | ----------- |
+| x2.5, before    | not run     | not run     | 69% (297 s) | 69% (303 s) |
+| x3.0, after     | not run     | not run     | 79% (299 s) | 77% (305 s) |
+| **x3.5, after** | 53% (423 s) | 59% (399 s) | 68% (341 s) | 69% (344 s) |
+| x3.7, after     | 47% (443 s) | 56% (418 s) | 69% (359 s) | 64% (367 s) |
+
+At x3.5 the hardest hit was 93% of a full bar, never all of it. The fight is
+about 40 s longer than before.
+
+Its hardest hit is the tail: 73% of an Astrabun, 79% with the first step of
+rage. It warns for 1.25 s, and about 80 px of walking leaves it. A failed
 dream's nightmare hits as hard and can't be walked out of (64% seen); its 13 s
 to answer are the warning. Rage starts at 300 s and adds 8% a step; at the
 fourth, from 390 s, the tail would take 96% of an Astrabun, never all of it
@@ -119,7 +158,31 @@ of it), `cotton` (one heap: at a post's foot, in a dream, seen from above) and
 `wisp` (the run a stone's foot sinks in). The comic asks for `loose: 1`, which
 makes crests uneven: a panel shows them larger than the trail does, where an
 even crest reads as a string of beads. After a change, look at dusk
-(`heights-far`), night (`heights-night`) and dawn (`heights-dawn`).
+(`heights-dusk`), night (`heights-night`), its end (`heights-first-light`) and
+dawn (`heights-dawn`).
+
+## Where feet go, and who looks at whom
+
+`backdrops/dozy-heights-ground.ts` holds one line of feet per place, read off
+the pictures' perspective, with what it stands clear of. Everyone in a row
+takes the same line, "you" too; a new page reads its number from there. A
+figure higher up is up on something and says what (`on: "the bed"`): the rope
+coil, the crate, the perch post, the log, the ship, the bed, the telescope's
+stand. `backdrops/dozy-heights-floors.ts` says where each floor ends and what
+stands on it. The shared feet check (`tests/visual/comic-feet.ts`, run on every
+page) holds both.
+
+- **The Nest has no railing in front** (the owner, 22 Dec: the group stood on
+  top of the balcony). It runs round the back and the sides and ends at a lamp
+  post each side; the clear strip between the bed and the front edge is where
+  the group sits. `clue-nest` is a small copy of the same picture.
+- **The airship's near side is a picture of its own**, `heights-hull`, drawn
+  over the feet of who is aboard (pages 48 to 50).
+- **Listeners look at who speaks.** Round the table `round({ who, then })` in
+  `chapter-4-table.ts` turns everybody; elsewhere it is `facing` and `turns`.
+  Three look elsewhere on purpose: Astrabun over the edge at the dreams (22),
+  Mystowl away from the table when Auralynx says what is at stake (58), and
+  "you" at your own paw (63).
 
 ## The fountain
 
@@ -148,7 +211,7 @@ is the one out of the top bowl. A new colour is a line in `JETS`
 | actor `asleep`                   | a pet's eyes closed in soft curves                                      |
 | actor `blinkOff`                 | gone in a blink, as Astrabun's Moon Hop leaves                          |
 | prop `motion: "whirl"`           | a whirl lying flat turns                                                |
-| prop `motion: "sink"`, `"pop"`   | a lost dream sinks; a bubble pops                                       |
+| prop `motion: "sink"`            | a lost dream sinks                                                      |
 | prop `motion: "seep"`, `"fade"`  | a wisp leaks out and back; sparks go out                                |
 | prop `motion: "eaten"`           | a bite is taken (`via`) and goes to a mouth (`to`)                      |
 | prop `motion: "brighten"`        | a far light comes up slowly, and stays                                  |

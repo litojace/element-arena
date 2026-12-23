@@ -19,6 +19,9 @@
 //     wheel or the mouse moving), which robots that only render never do.
 //     /iphone/ is the exception: it moves on to the App Store in a second, and
 //     the person who opened it already tapped a link to get there;
+//   - a tap on a link to the App Store (the badge, Get the app) counts as a
+//     visit to /iphone/ from this site, as when those links went through that
+//     page: the same line on the stats page, and nothing more is sent;
 //   - the admins' own devices: opening /stats/ marks the device
 //     ("ea-visit-skip"), and its visits stop counting.
 (() => {
@@ -42,7 +45,11 @@
     if (localStorage.getItem("ea-visit-skip") === "1") return;
   } catch {}
 
-  const count = () => {
+  const SHORT_LINK = "/iphone/";
+  const APP_STORE = "https://apps.apple.com/";
+
+  /** Where this page's visit came from. */
+  const cameFrom = () => {
     const clean = (s) =>
       String(s || "")
         .toLowerCase()
@@ -59,7 +66,10 @@
         source = ours(from) ? "internal" : clean(from);
       } catch {}
     }
+    return source;
+  };
 
+  const count = (path, source) => {
     // The day in the game's time zone, as the database counts it.
     const today = new Intl.DateTimeFormat("en-CA", {
       timeZone: "America/Los_Angeles",
@@ -77,17 +87,24 @@
       method: "POST",
       headers,
       body: JSON.stringify({
-        p_path: location.pathname.toLowerCase().slice(0, 64),
+        p_path: path.toLowerCase().slice(0, 64),
         p_source: source,
         p_new_today: newToday,
       }),
       credentials: "omit",
-      // A page that moves on at once (/iphone/) still sends it.
+      // A page that moves on at once (/iphone/, a link's tap) still sends it.
       keepalive: true,
     }).catch(() => {});
   };
 
-  if (/^\/iphone(\/|$)/i.test(location.pathname)) return count();
+  if (/^\/iphone(\/|$)/i.test(location.pathname))
+    return count(location.pathname, cameFrom());
+
+  // On its way to the App Store. (Not on /iphone/ itself, counted above.)
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest?.("a[href]");
+    if (link?.href.startsWith(APP_STORE)) count(SHORT_LINK, "internal");
+  });
 
   // The first sign of a person counts the page, once. Not "scroll": opening
   // a link to a section (/#champions) scrolls the page with nobody there.
@@ -101,7 +118,7 @@
   const opts = { capture: true, passive: true };
   const once = () => {
     for (const e of SIGNS) removeEventListener(e, once, opts);
-    count();
+    count(location.pathname, cameFrom());
   };
   for (const e of SIGNS) addEventListener(e, once, opts);
 })();

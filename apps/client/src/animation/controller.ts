@@ -60,6 +60,8 @@ export interface AnimationPose {
   skin?: { skin: string; stage?: number } | null;
   /** Extra Mythical ambient particles allowed (at most two living fighters). */
   ambient?: boolean;
+  /** Low graphics: entrances and finales without their extras. */
+  plain?: boolean;
   hp: number;
   speed: number;
   angle: number;
@@ -84,7 +86,12 @@ export interface AnimationPose {
    * Only the champion and what it wears, none of its skin's effects: a
    * shadow on a wall (a story comic).
    */
-  plain?: boolean;
+  noEffects?: boolean;
+  /**
+   * Seen close (a story comic): a puff of smoke or dust has a soft edge. At a
+   * fight's size a flat disc looks the same, and costs a phone less.
+   */
+  softPuffs?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
   /** Asleep where it stands: its eyes stay shut (a story comic). */

@@ -110,6 +110,23 @@
   padding-top: 0.3em;
   margin-top: -0.25em;
 }
+/* Missions' on a phone: higher, or the head's cream line covers the dots
+   under NHIỆM VỤ and it reads NHIÊM VU. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]:lang(vi)
+    .missions-sheet
+    .ui-panel-head
+    .ui-heading
+    > .ui-title {
+    top: -0.19em;
+  }
+  /* And 4 px more masthead: 44 px holds the two lines but not the tilde of
+     MỖI NGÀY over them, which the panel's top edge cut flat (22 Dec 2026).
+     Close follows --head-h to the new middle. */
+  :root[data-ui="poster"]:lang(vi) .missions-sheet .ui-panel-head {
+    --head-h: 48px;
+  }
+}
 /* Under a kicker, with no room taken: a little more. */
 :root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-card > b,
 :root[data-ui="poster"]:lang(vi) .pm-name {

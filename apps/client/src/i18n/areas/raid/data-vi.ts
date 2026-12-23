@@ -27,9 +27,9 @@ const lines: Lines<typeof raidData> = {
     "Vòng khép quanh điểm đánh dấu. Đi qua khe xanh ngọc hoặc lướt ra ngoài.",
   "raid.attack.light-relay": "Chuyền Sáng",
   "raid.attack.light-relay.summary":
-    "Nối giếng trời → người raid → gương → tim. Đánh gương để xoay mũi tên.",
+    "Nối giếng trời → người raid → gương → tim. Bấm Xoay gương để xoay mũi tên.",
   "raid.attack.light-relay.tip":
-    "Đứng giữa giếng trời và một tấm gương. Đánh gương để xoay 45°. Dẫn ánh sáng vào tim. Giữ chuỗi nối liền 1,2 giây (solo 1 giây, 2 giây ở giai đoạn cuối); ở giai đoạn cuối, đội cần nối cả hai đường trong 3 giây. Gương đã chuyền sáng sẽ nhấp nháy và xoay sau mỗi lần tim lộ.",
+    "Đứng giữa giếng trời và một tấm gương. Đứng cạnh gương, bấm Xoay gương để xoay 45°. Dẫn ánh sáng vào tim. Giữ chuỗi nối liền 1,2 giây (solo 1 giây, 2 giây ở giai đoạn cuối); ở giai đoạn cuối, đội cần nối cả hai đường trong 3 giây. Gương đã chuyền sáng sẽ nhấp nháy và xoay sau mỗi lần tim lộ.",
   "raid.attack.dive-bomb": "Bổ Nhào",
   "raid.attack.dive-bomb.summary":
     "Một làn đã khóa báo cú bổ nhào. Bước ngang ra; tránh vệt lửa.",
@@ -376,7 +376,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.prismatail.1.objective":
     "Dẫn ánh giếng trời qua gương vào trái tim có khiên.",
   "raid.chapter.prismatail.1.detail":
-    "Đứng trong vòng giếng trời để nhận tia sáng. Ánh sáng đi tối đa 6 m giữa người raid và cột gương, và 5,2 m vào tim. Đánh gương để xoay mũi tên 45°. Giữ chuỗi 1,2 giây (solo 1 giây) là khiên vỡ 5 giây. Mang ánh sáng mất 6 máu mỗi giây, và giáo nhắm vào người đang mang nó. Khi tim khép lại, gương đã chuyền sáng nhấp nháy rồi xoay.",
+    "Đứng trong vòng giếng trời để nhận tia sáng. Ánh sáng đi tối đa 6 m giữa người raid và cột gương, và 5,2 m vào tim. Đứng cạnh gương, bấm Xoay gương để xoay mũi tên 45°. Giữ chuỗi 1,2 giây (solo 1 giây) là khiên vỡ 5 giây. Mang ánh sáng mất 6 máu mỗi giây, và giáo nhắm vào người đang mang nó. Khi tim khép lại, gương đã chuyền sáng nhấp nháy rồi xoay.",
   "raid.chapter.prismatail.2": "Chính Ngọ",
   "raid.chapter.prismatail.2.objective":
     "Theo làn phản chiếu. Thoát qua khe hào quang.",

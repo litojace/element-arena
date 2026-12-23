@@ -11,8 +11,10 @@
  * data: only the trail's painting reads it.
  *
  * Chapter 1's places are Stonewool Vale's (docs/story/03-chapter-1.md on
- * claude/story-design, "The region" and "Main quests"); chapter 4's are
- * Dozy Heights' (docs/story/chapter-4.md there).
+ * claude/story-design, "The region" and "Main quests"); chapter 2's are
+ * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
+ * Gardens' (docs/story/chapter-3.md), chapter 4's Dozy Heights'
+ * (docs/story/chapter-4.md there).
  */
 
 /** A place a stop can sit in. */
@@ -37,6 +39,42 @@ export type TrailSceneId =
   | "coliseum"
   /** Open grass, for a stop with no place of its own. */
   | "meadow"
+  /** Driftdock: houses on stilts where the ladder comes down. */
+  | "driftdock"
+  /** The lily pans under the boardwalk (Tidefin). */
+  | "lilyPans"
+  /** The Flats at low tide, pearls left out on them. */
+  | "pearlFlats"
+  /** The Pearl Bakery, a rowboat on its roof. */
+  | "bakery"
+  /** The current at the turn of the tide. */
+  | "current"
+  /** The Wreck, and Glacelle's slide frozen beside it. */
+  | "wreck"
+  /** The Reed Marsh (Mossloth, asleep). */
+  | "marsh"
+  /** The frozen pool, the causeway's first ruins. */
+  | "frostPool"
+  /** The Keeper's lair: Tidelotl's idol on its steps, at the Lagoon. */
+  | "idolSteps"
+  /** The jetty Tidefin's boat lands at. */
+  | "jetty"
+  /** The first roofs over the quay (Duskveil). */
+  | "quayRoofs"
+  /** The hedge maze: cats' eyes, topiary cats. */
+  | "maze"
+  /** Teahouse Row: Wick the lamplighter's door, lanterns on their cords. */
+  | "teahouseRow"
+  /** The tall roofs, a copy of Inkpurr up on one. */
+  | "highRoofs"
+  /** The Lantern Workshop, its lanterns out to dry. */
+  | "workshop"
+  /** The teahouse by the lily pond and its bridge. */
+  | "teahouse"
+  /** The way up to the Yard: its wall, copies on it. */
+  | "yardWall"
+  /** The Keeper's lair: the Lantern Yard's gate, Inkpurr on its roof. */
+  | "lanternYard"
   /** The dock at Pillow Port, the airship moored off it. */
   | "airDock"
   /** Pillow Port's street: round houses under pillow roofs. */
@@ -68,6 +106,24 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c1-t6": "canyon",
   "c1-t7": "gate",
   "c1-t8": "coliseum",
+  "ch2.opening": "driftdock",
+  "c2-t1": "lilyPans",
+  "c2-t2": "pearlFlats",
+  "c2-s2": "bakery",
+  "c2-t3": "current",
+  "c2-t4": "wreck",
+  "c2-s1": "marsh",
+  "c2-t5": "frostPool",
+  "c2-t8": "idolSteps",
+  "ch3.opening": "jetty",
+  "c3-t1": "quayRoofs",
+  "c3-t2": "maze",
+  "c3-s1": "teahouseRow",
+  "c3-t4": "highRoofs",
+  "c3-s2": "workshop",
+  "c3-t5": "teahouse",
+  "c3-t7": "yardWall",
+  "c3-t8": "lanternYard",
   "ch4.opening": "airDock",
   "c4-t1": "pillowPort",
   "c4-t2": "bridgeStone",

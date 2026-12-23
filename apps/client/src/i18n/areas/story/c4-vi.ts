@@ -35,50 +35,59 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.anyway":
     "Mà thôi! Chớp mắt là mất dấu mình. Theo nghĩa đen.",
   "story.ch4.opening.catchMe": "Bắt được mình thì mình kể cho nghe!",
-  "story.ch4.roof.title": "Rỉ Ra Rồi",
+  "story.ch4.roof.title": "Tràn Ra Rồi",
   "story.ch4.roof.caughtMe":
     "Được rồi, bạn bắt được mình. Lát nữa mình kể. Hứa đó.",
   "story.ch4.roof.except": "Mọi chuyện mình đều thấy trước rồi. Chỉ trừ—",
   "story.ch4.roof.myNap": "—giấc ngủ này. Khò…",
   "story.ch4.roof.strongest": "…mạnh nhất… khắp bầu trời…",
   "story.ch4.roof.itLeaked":
-    "…Giấc mơ của Zest rỉ ra đó. Trong đó ai cũng có sẵn tuyệt chiêu.",
+    "…Giấc mơ của Zest tràn ra ngoài đó. Trong đó ai cũng có sẵn tuyệt chiêu.",
   "story.ch4.roof.onTheBridge":
-    "Mà nó nằm chắn ngay trên cầu. Nên mình phải đi xuyên qua.",
+    "Mà nó nằm chắn ngay trên cầu. Nên tụi mình phải đi xuyên qua.",
   "story.ch4.field.title": "Lại Đếm Lộn",
   "story.ch4.field.popped":
     "Bụp! Zest thắng rồi. Trong mơ thôi. Nhìn bạn ấy cười kìa.",
-  "story.ch4.field.counting": "Ba trăm mười hai, ba trăm mười—",
+  "story.ch4.field.counting":
+    "Ba\u00a0trăm\u00a0mười\u00a0hai, ba\u00a0trăm\u00a0mười—",
   "story.ch4.field.lostCount": "—trời ơi, lại đếm lộn nữa rồi.",
   "story.ch4.field.taller": "…nhìn nè… mình cao hơn cả cái tháp…",
   "story.ch4.field.beBig":
     "Giấc mơ của em nhỏ đó. Trong đó ai cũng khổng lồ. Vào thôi!",
-  "story.ch4.captain.title": "Wide Awake",
+  "story.ch4.captain.title": "Tỉnh Như Sáo",
   "story.ch4.field.smallAgain":
     "Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… RẦM bước đó.",
+  "story.ch4.captain.wayUp":
+    "Muốn lên trên thì phải đi xuyên\u00a0qua đài thiên văn. Đi nào!",
   "story.ch4.edge.title": "Đừng Nhìn Xuống",
-  "story.ch4.edge.goodDreams": "Mấy giấc mơ đẹp—",
+  "story.ch4.edge.dew":
+    "Ở rìa thị trấn, Dew trông nom giấc mơ đẹp của mọi người.",
+  "story.ch4.edge.goodDreams": "Mấy giấc\u00a0mơ đẹp—",
   "story.ch4.edge.gettingAway":
     "—bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên.",
   "story.ch4.edge.echoesToo":
-    "Tụi Echo còn đang đuổi theo nữa. Bạn mang mấy giấc mơ đó về giùm nha?",
-  "story.ch4.edge.dontLook": "Đừng nhìn xuống. Mình thì lúc nào cũng nhìn.",
+    "Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao do trận giao lưu cũ để lại đó.",
+  "story.ch4.edge.bringBack": "Bạn mang mấy giấc mơ về giùm mình nha?",
+  "story.ch4.edge.dontLook":
+    "Đừng nhìn xuống. Mình thì lúc\u00a0nào cũng nhìn.",
   "story.ch4.edge.allFive":
-    "Đủ năm cái rồi! Cái này là giấc mơ của mình nè. Mơ thấy cái lưới to hơn.",
-  "story.ch4.dome.foresee":
-    "Mình thấy trước một ngôi sao. Rơi trúng bạn. Ba giây nữa.",
+    "Đủ năm giấc mơ! Giấc này của mình. Mơ thấy mình dậy đúng giờ.",
+  "story.ch4.dome.foresee": "Mình thấy sao sắp rơi trúng bạn. Ba giây nữa.",
   "story.ch4.dome.isThatWhat": "Mystowl lúc tỉnh là như vậy đó hả?",
   "story.ch4.dome.theStars":
-    "Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!",
+    "…Không phải. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!",
   "story.ch4.dome.title": "Đẹp Ghê",
+  "story.ch4.dome.nebulaSlept": "Giáo sư Nebula ngủ say, chẳng hay biết gì.",
   "story.ch4.dome.niceView": "…Ồ. Cảnh đẹp ghê.",
-  "story.ch4.dome.otherMallet": "Mình để quên cái chày kia ở trên đó.",
+  "story.ch4.dome.otherMallet": "Mình còn một cái chày nữa, để quên ở trên đó.",
   "story.ch4.dome.anyway": "Mà thôi!",
   "story.ch4.dome.thatWasMe":
     "Đứa hồi nãy là mình đó, cái gì cũng thấy. Chính mình còn thấy mình phiền.",
   "story.ch4.dome.proveMeWrong":
     "Bạn sắp làm gì mình cũng biết luôn. Chứng minh là mình sai đi. Làm ơn.",
   "story.ch4.bridge.title": "Cái Này Thì Không Thấy Trước",
+  "story.ch4.bridge.lastBridge":
+    "Đêm đó, trên cây cầu cuối cùng trước tổ của Snoozaku.",
   "story.ch4.bridge.didntSee":
     "Cú đó mình không thấy trước. Bực ghê. Mà tuyệt ghê.",
   "story.ch4.bridge.whosTheGardener": "Người làm vườn là ai?",
@@ -88,7 +97,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.doItWrong":
     "…Nói ra thì bạn sẽ làm sai. Mình thấy trước rồi.",
   "story.ch4.bridge.goAndAsk":
-    "Mình không thấy được vì sao Astrabun cứ nhảy đi hoài. Bạn hỏi thử đi.",
+    "Mình không thấy được vì\u00a0sao Astrabun cứ nhảy đi hoài. Bạn hỏi thử đi.",
   "story.ch4.bridge.home":
     "Mình hứa sẽ kể mà. Vậy nè. Nhà mình đó. Ở trên kia.",
   "story.ch4.bridge.sitStill":
@@ -96,17 +105,19 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.toMakeMochi":
     "Nhưng muốn làm mochi thì phải có người chịu ngồi yên.",
   "story.ch4.bridge.anythingNice":
-    "Mà chưa từng có ai mang cho Snoozaku món gì ngon hết.",
+    "Mà chưa ai mang cho Snoozaku món gì ngon hết.",
   "story.ch4.bridge.guardMortar":
     "Nên mình sẽ giã mochi. Suốt đêm. Bạn canh cối giùm mình nha?",
+  "story.ch4.bridge.nightmares":
+    "Mình thấy ác mộng kéo tới. Tụi nó đánh hơi được mùi mochi rồi. Cả bầy luôn.",
   "story.ch4.bridge.done":
-    "Xong! Mình ngồi yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha.",
+    "Xong! Mình ngồi\u00a0yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha.",
   "story.ch4.nest.title": "Thêm Một Ác Mộng",
   "story.ch4.nest.oneMore": "ưm… thêm một… ác mộng nữa…",
   "story.ch4.nest.theyCanRest": "…rồi thôi… để mọi người… được ngủ ngon…",
   "story.ch4.nest.getOut": "…không dậy được… ta mà dậy… là chúng thoát ra hết…",
   "story.ch4.nest.walksThrough":
-    "Phải có ai đó đi xuyên qua giấc mơ thì Snoozaku mới tỉnh.",
+    "Phải có ai đi qua giấc mơ, Snoozaku mới tỉnh.",
   "story.ch4.nest.theDreamer":
     "Giấc mơ đó mình không nhìn vào được. Nên bạn dẫn đường. Bạn là Người Mơ.",
   "story.ch4.nest.bringMochi": "Mình mang mochi theo!",
@@ -123,49 +134,53 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.tryThis": "Ăn thử đi. Bánh mochi đó.",
   "story.ch4.morning.justNice": "Không có ý gì đâu. Chỉ là món ngon thôi.",
   "story.ch4.morning.firstInWeeks":
-    "Suốt mấy tuần, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng.",
+    "Mấy tuần rồi, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng.",
   "story.ch4.morning.nobodys":
-    "Có một giấc mơ cứ bám lấy ta hoài. Nó không phải của ai hết.",
-  "story.ch4.morning.loudWrong": "Rất ồn. Rất sai.",
+    "Có một giấc\u00a0mơ cứ bám lấy ta. Không phải của ai hết.",
+  "story.ch4.morning.loudWrong": "Ồn. Sai.",
   "story.ch4.morning.itHid": "Ta vừa nhai là nó trốn mất.",
   "story.ch4.morning.smelledMochi":
     "Ở tận Thung Lũng mà tui còn nghe mùi mochi. Nên tui đào lên. À, bay lên.",
   "story.ch4.morning.inShifts":
-    "Chỗ bị rung thì khỏi lo. Dân làng đang thay phiên nhau ngồi lên.",
+    "Chỗ bị rung thì khỏi lo. Dân làng đang thay\u00a0phiên nhau ngồi lên.",
   "story.ch4.morning.gotHungry": "Mình đợi tàu bay. Đợi một hồi thì đói.",
-  "story.ch4.morning.note": "FA~",
+  "story.ch4.morning.note": "PHA~",
+  "story.ch4.noteBack":
+    "Thú Giữ Nốt PHA đã đúng nốt trở lại. Được bốn rồi. Còn ba.",
   "story.ch4.morning.restingEyes":
     "Mọi người tỉnh dậy cùng lúc. Ai cũng nói mình chỉ nhắm mắt một chút thôi.",
   "story.ch4.morning.finishedBoo":
     "Ở khu vườn, Duskveil hù cho xong tiếng “Hù”. Chẳng còn ai ở đó.",
-  "story.ch4.evening.title": "Nốt Sai",
+  "story.ch4.evening.title": "Bốn Manh Mối",
+  "story.ch4.evening.thatNight":
+    "Đêm đó, cả nhóm kể lại những gì đã nghe. Cái gì làm Tiếng Ngân bị lệch?",
   "story.ch4.evening.notMountain": "Bác Cragmuff nói không phải tại ngọn núi.",
   "story.ch4.evening.notSea": "Tidelotl nói không phải tại biển.",
   "story.ch4.evening.hidesBetter":
     "Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo.",
   "story.ch4.evening.inMyMouth":
-    "Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất.",
+    "Còn ta từng ngậm nó trong miệng. Ồn.\u00a0Sai. Rồi nó trốn mất.",
   "story.ch4.evening.notAKeeper":
     "Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác.",
   "story.ch4.evening.gettingWorse": "Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao?",
   "story.ch4.evening.hearNothing":
-    "Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.",
+    "Thì tới một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.",
   "story.ch4.evening.nothingAtAll": "…Không nghe gì hết? Một chút cũng không?",
   "story.ch4.evening.weFindIt":
-    "Có thứ gì đó đi khắp nơi làm Tiếng Ngân lệch. Vậy tụi mình đi tìm nó.",
+    "Có thứ gì đó đi khắp\u00a0nơi làm Tiếng Ngân lệch. Vậy tụi mình đi tìm nó.",
   "story.ch4.evening.weStopIt": "Và ngăn nó lại.",
   "story.ch4.evening.outThere":
     "Bài hát nào cũng có nốt nhạc. Ngoài kia có một nốt bị sai.",
   "story.ch4.evening.theWrongNote": "…Nốt sai.",
   "story.ch4.evening.youIn": "Mystowl? Bạn cũng đi chứ?",
-  "story.ch4.evening.somebodyShould": "…Mình sẽ đi. Cũng nên có người đi.",
-  "story.ch4.evening.whereStart": "Vậy bắt đầu từ đâu?",
+  "story.ch4.evening.somebodyShould": "…Mình sẽ đi. Phải có ai đó đi chứ.",
+  "story.ch4.evening.whereStart": "Vậy bắt\u00a0đầu từ đâu?",
   "story.ch4.evening.nobodysSlept":
     "Bắt đầu từ nơi mấy tuần nay không ai ngủ được.",
   "story.ch4.evening.midnightSun":
     "…Nửa đêm rồi mà. Sao bên kia lại nắng chang chang vậy?",
   "story.ch4.evening.missedABeat":
-    "Còn ở Plaza, nơi chưa bao giờ có gì trục trặc, đài phun nước lỡ một nhịp.",
+    "Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "Snoozaku ở đây đánh đau gần gấp đôi. Không có xu, chỉ có danh.",
@@ -190,9 +205,20 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t7": "Đừng để ác mộng đụng vào mochi. Suốt cả đêm.",
   "story.why.c4-t8":
     "Đi xuyên giấc mơ của Snoozaku. Dẫn bạn bè theo. Nhớ giữ đồ ăn.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Làm Snoozaku đuối sức. Khi bạn ấy mơ, giẫm rune đúng thứ tự, cả nhóm sẽ theo sau.",
   "story.sofar.c4.one":
     "Bốn Thú Giữ Nốt đều nói “không phải tại ta”. Vậy là do một thứ khác.",
   "story.sofar.c4.two":
     "Cả nhóm gọi nó là nốt sai, và sẽ đi tìm nó. Còn Mystowl thì im lặng.",
+  "story.name.c4-t1": "Chớp Mắt",
+  "story.name.c4-t2": "Mơ Mình Mạnh Nhất",
+  "story.name.c4-t4": "Mơ Mình To Đùng",
+  "story.name.c4-t5": "Sao Rơi",
+  "story.name.c4-t6": "Nhà Tiên Tri",
+  "story.name.c4-t7": "Giã Mochi Suốt Đêm",
+  "story.name.c4-t8": "Kẻ Ăn Giấc Mơ Thì Mơ Thấy Gì?",
+  "story.name.c4-s1": "Năm Giấc Mơ Đi Lạc",
 };
 export default lines;

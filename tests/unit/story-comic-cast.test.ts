@@ -2,17 +2,17 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
-import { GUESTS } from "../../apps/client/src/story/comic/cast";
+import { GUESTS, faceOf } from "../../apps/client/src/story/comic/cast";
 import {
   cragmuffBody,
   hornLight,
 } from "../../apps/client/src/story/comic/cast/cragmuff-rig";
-import { throughCamera } from "../../apps/client/src/story/comic/comic-bubbles";
 import {
   actorFrame,
   cameraOf,
   crestAt,
   motionEnds,
+  throughCamera,
 } from "../../apps/client/src/story/comic/comic-timing";
 import {
   heldMove,
@@ -24,6 +24,8 @@ import { orderFor } from "../../apps/client/src/story/comic/comic-stage";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
+import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
 
 vi.mock("phaser", () => ({ default: {} }));
 
@@ -37,6 +39,35 @@ const panels = COMICS.flatMap((comic) =>
 );
 
 describe("a comic's figures", () => {
+  // Sir Prickle, 22 Dec: its spear went lower than its feet, so it stood on
+  // the spear, floating over its own shadow. A figure stands on its lowest
+  // solid point (figure-box.ts).
+  it("has nothing in a guest's hand reach lower than its feet", () => {
+    /** The pets' ground, in their art's 100 units (pets/pet-art.ts), and as
+     *  much under it as a picture's clear edge takes. */
+    const GROUND = 92,
+      EDGE = 2.5;
+    const sizes = new Map(
+      SCENERY_SETS.flatMap((set) =>
+        Object.entries<{ w: number; h: number }>(set.pictures),
+      ),
+    );
+    let held = 0;
+    for (const [id, guest] of Object.entries<Guest>(GUESTS))
+      for (const { picture, on, at } of guest.carries ?? []) {
+        if (!on) continue; // round the whole figure: a bubble it floats in
+        const { w, h } = sizes.get(picture)!;
+        for (const [view, place] of Object.entries(at)) {
+          held++;
+          expect(
+            place.y + (place.w * h) / w,
+            `${id}'s ${picture}, ${view}`,
+          ).toBeLessThan(GROUND + EDGE);
+        }
+      }
+    expect(held).toBeGreaterThan(0);
+  });
+
   // The sprout's panel, 22 Dec: the camera tilted up and "YOU" slid off the
   // panel's foot. Chapter 2's pearls: cut in half until the camera drew back.
   it("keeps each name under a fighter inside the panel, first shot to last", () => {
@@ -92,6 +123,15 @@ describe("a comic's figures", () => {
       }
   });
 
+  // The teahouse, 23 Dec: someone new in the cast moved Duskveil's place in
+  // the list, and its words' tail went to Old Plum.
+  it("points each bubble that names its actor at the one who speaks", () => {
+    for (const { at, panel } of panels)
+      for (const b of panel.bubbles ?? [])
+        if (b.from !== undefined)
+          expect(panel.actors[b.from]?.who, `${at}: ${b.line}`).toBe(b.who);
+  });
+
   it("has no guest that no panel draws", () => {
     const drawn = new Set(
       panels.flatMap((p) => p.panel.actors.map((a) => a.who)),
@@ -128,6 +168,19 @@ describe("a crest that bends (Pangrove's sprout)", () => {
   it("keeps its panel playing until the last tug is over", () => {
     const panel = { width: 1, ms: 100, backdrop: "columns", actors: [sprout] };
     expect(motionEnds(panel as never)).toBeGreaterThanOrEqual(2420);
+  });
+});
+
+describe("a tail to Snoozaku", () => {
+  it("from its side stops at its cheek's edge, not at its eye", () => {
+    // Its face was marked on a narrower head: a tail ran on to its eye.
+    const { right } = faceOf({
+      who: "snoozaku",
+      pose: "idle",
+      facing: "down",
+      spot: { x: 50, bottom: 36, height: 24 },
+    })!;
+    expect(right).toBeGreaterThanOrEqual(0.95);
   });
 });
 

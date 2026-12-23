@@ -74,6 +74,12 @@ export interface StoryRoomPlan {
   spireZone?: number;
   /** The Keeper's raid. */
   boss?: RaidBossId;
+  /**
+   * The Keeper's raid rolls its luck, as any raid does (a random trait, a
+   * Gilded boss now and then): in an Encore only. On the trail a Keeper is
+   * the same fight, under the same name, at every try.
+   */
+  rolls: boolean;
   /** The arcade rule of an arcade room. */
   arcade?: ArcadeId;
   /** The room's match rules: the stage's own, nothing else. */
@@ -176,6 +182,7 @@ export function storyRoomPlan(
     encore,
     room: "match",
     mode: MODE[kind],
+    rolls: encore && kind === "keeper",
     mutators,
     rounds: stage.rounds ?? null,
     noUltimate: rules.some((r) => r.kind === "no-ultimate"),

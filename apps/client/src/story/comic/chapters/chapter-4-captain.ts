@@ -3,7 +3,9 @@
  * small again; and up in the dome a second Mystowl, huge and see-through,
  * reads its stars over the real one, which has nodded off on you.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
+import { lavenderAsleep } from "./chapter-4-field";
 
 /** On the floor under the stand, looking up. */
 const lookingUp = (who: ComicActor["who"], x: number): ComicActor => ({
@@ -11,7 +13,7 @@ const lookingUp = (who: ComicActor["who"], x: number): ComicActor => ({
   pose: "idle",
   facing: "right",
   mood: "normal",
-  spot: { x, bottom: 4, height: 26 },
+  spot: { x, bottom: HEIGHTS_GROUND.observatory, height: 26 },
 });
 /** The Echo of it, reading its chart up on the stand. */
 const itsEcho: ComicActor = {
@@ -19,42 +21,46 @@ const itsEcho: ComicActor = {
   pose: "idle",
   facing: "down",
   mood: "focus",
-  echo: true,
+  echo: "dense",
   afloat: true,
-  noShadow: true,
-  spot: { x: 58, bottom: 33.5, height: 34.5 },
+  noShadow: "behind a thing",
+  spot: { x: 65, bottom: 36, height: 34.5 },
 };
-const inTheDome = {
-  backdrop: "heights-observatory",
-  width: 1,
-  actors: [
-    itsEcho,
-    {
-      who: "nebula",
-      pose: "idle",
-      asleep: true,
-      facing: "right",
-      layer: "mid",
-      spot: { x: 37.4, bottom: 6.4, height: 17 },
-    },
-    lookingUp("astrabun", 25),
-    lookingUp("you", 16.6),
-    {
-      // The real one, its head on your shoulder.
-      ...lookingUp("mystowl", 10.2),
-      asleep: true,
-      tilt: 13,
-    },
-  ],
-  props: [
-    {
-      picture: "heights-star-chart",
-      front: true,
-      afloat: true,
-      spot: { x: 58, bottom: 31.5, height: 17.5 },
-    },
-  ],
-} satisfies Partial<ComicPanel>;
+/** Everyone under the dome; Astrabun may do something of its own. */
+const inTheDome = (astrabun: Partial<ComicActor> = {}) =>
+  ({
+    backdrop: "heights-observatory" as const,
+    width: 1,
+    actors: [
+      itsEcho,
+      {
+        who: "nebula",
+        pose: "idle",
+        asleep: true,
+        facing: "right",
+        layer: "mid",
+        spot: { x: 37.4, bottom: HEIGHTS_GROUND.observatory, height: 17 },
+      },
+      { ...lookingUp("astrabun", 22.4), ...astrabun },
+      lookingUp("you", 14.8),
+      {
+        // The real one, its head on your shoulder.
+        // (Leaning, it stands on one claw's tip: a hair lower.)
+        ...lookingUp("mystowl", 8.4),
+        spot: { x: 8.4, bottom: HEIGHTS_GROUND.observatory - 0.4, height: 26 },
+        asleep: true,
+        tilt: 13,
+      },
+    ],
+    props: [
+      {
+        picture: "heights-star-chart",
+        front: true,
+        afloat: true,
+        spot: { x: 65, bottom: 34, height: 17.5 },
+      },
+    ],
+  }) satisfies Partial<ComicPanel>;
 
 export const CHAPTER_4_CAPTAIN: Comic = {
   id: "ch4.captain",
@@ -64,7 +70,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
   title: "story.ch4.captain.title",
   pages: [
     {
-      // Out of the dream, in the field; Lotus sleeps on.
+      // Out of the dream, in the field; Lavender and Lotus sleep on.
       id: "small-again",
       panels: [
         {
@@ -81,12 +87,13 @@ export const CHAPTER_4_CAPTAIN: Comic = {
             ms: 3400,
           },
           actors: [
+            lavenderAsleep,
             {
               who: "lotus",
               pose: "idle",
               asleep: true,
               layer: "mid",
-              noShadow: true,
+              noShadow: "in the water",
               afloat: true,
               spot: { x: 50.8, bottom: 16.4, height: 18 },
             },
@@ -96,14 +103,14 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               facing: "right",
               mood: "happy",
               beats: [{ at: 800, pose: "jump" }],
-              spot: { x: 57.6, bottom: 8, height: 24 },
+              spot: { x: 57.6, bottom: HEIGHTS_GROUND.fieldFront, height: 24 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               mood: "normal",
-              spot: { x: 66, bottom: 6.5, height: 24 },
+              spot: { x: 66, bottom: HEIGHTS_GROUND.fieldFront, height: 24 },
             },
           ],
           props: [
@@ -117,10 +124,18 @@ export const CHAPTER_4_CAPTAIN: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.field.smallAgain",
-              left: 40,
-              right: 6,
-              top: 8,
+              left: 14,
+              right: 44,
+              top: 5,
               at: 900,
+            },
+            {
+              who: "astrabun",
+              line: "story.ch4.captain.wayUp",
+              left: 44,
+              right: 6,
+              top: 22,
+              at: 3000,
             },
           ],
         },
@@ -131,8 +146,8 @@ export const CHAPTER_4_CAPTAIN: Comic = {
       id: "on-you-in-three",
       panels: [
         {
-          ...inTheDome,
-          ms: 6000,
+          ...inTheDome(),
+          ms: 4400,
           cues: [
             { at: 200, cue: "snore", volume: 0.3 },
             { at: 1500, cue: "chime", volume: 0.4 },
@@ -148,30 +163,28 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               who: "mystowl",
               from: 0,
               line: "story.ch4.dome.foresee",
-              left: 34,
+              left: 60,
               right: 2,
-              top: 2,
+              top: 4,
               at: 1900,
-            },
-            {
-              who: "astrabun",
-              line: "story.ch4.dome.isThatWhat",
-              left: 4,
-              right: 60,
-              top: 33,
-              at: 3800,
             },
           ],
         },
       ],
     },
     {
-      // What it is, and what to do about it.
+      // Is that Mystowl? What it is, and what to do about it.
       id: "keep-moving",
       panels: [
         {
-          ...inTheDome,
-          ms: 4600,
+          // It asks, looks back at the real one, asleep, and answers itself.
+          ...inTheDome({
+            turns: [
+              { at: 2000, facing: "left" },
+              { at: 3200, facing: "right" },
+            ],
+          }),
+          ms: 7000,
           camera: {
             from: { x: 8, y: -8, zoom: 1.24 },
             to: { x: 18.5, y: -15, zoom: 1.38 },
@@ -180,11 +193,19 @@ export const CHAPTER_4_CAPTAIN: Comic = {
           bubbles: [
             {
               who: "astrabun",
-              line: "story.ch4.dome.theStars",
+              line: "story.ch4.dome.isThatWhat",
               left: 3,
               right: 50,
-              top: 12,
+              top: 5,
               at: 500,
+            },
+            {
+              who: "astrabun",
+              line: "story.ch4.dome.theStars",
+              left: 3,
+              right: 44,
+              top: 24,
+              at: 3500,
             },
           ],
         },

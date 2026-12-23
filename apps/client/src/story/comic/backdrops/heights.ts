@@ -1,156 +1,23 @@
 /**
- * Dozy Heights (chapter 4; painted by scenery/paint/heights.ts):
+ * The Vale from the top of the tallest column (scenery/paint/heights.ts).
  *
- * - far: the dusk sky with its stars and crescent moon, the sea of cloud,
- *   and the Cloud Deck high over the town, Snoozaku's nest of cushions on it
- *   under a gilded crescent;
- * - middle: the floating stones: Pillow Port and its dock, the Sheep Field,
- *   the Observatory, the rope bridges and the marble steps between them;
- * - near: the rail of the airship you wake on.
- *
- * heights-deck is that airship's own deck, over the same sky: the wheel,
- * the mast, the coil of rope you sleep on, the balloon's belly on top.
- * heights-dock is Pillow Port's dock at standing height, its end under the
- * moon; Auralynx's stone across the gap is a prop, heights-perch.
- * heights-roof is a pillow roof's crown over the port, looking away from
- * the Deck (so its sky is its own, heights-sky), with room above for a
- * dream to drift by (the props heights-dream-in and heights-dream).
- * heights-crossing is the way on from the port at dusk: the rope bridge,
- * where Zest's dream comes down.
- * heights-field is the Sheep Field up close under the same sky.
- * heights-observatory is the inside of the dome, its slit open on a sky of
- * its own (heights-slit-sky); heights-eyepiece is what its telescope shows,
- * the moon.
- * heights-bridge is the bridge to the Nest at night, under the moon.
- * heights-nest is the Nest, by night and at dawn; heights-balcony is its
- * balcony at dawn, the airship at it and the town behind, and
- * heights-lookout the same balcony at night (the light on the horizon is a
- * prop, heights-glare: it brightens).
- * heights-edge is the end of the port's turf from above, nothing past it but
- * the sea of cloud (the whirl in it is a prop, heights-whirl: it turns).
+ * No floor of its own: the land is far below (eye line 44). The cast stands
+ * on the column's top, the panel's own prop, a round of stone with its
+ * middle at about 24.
  */
 import type { Backdrop } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
 
 export const HEIGHTS_BACKDROPS = {
-  "heights-wide": {
+  heights: {
     layers: {
-      far: [{ picture: "heights-far" }],
-      mid: [{ picture: "heights-mid" }],
-      near: [{ picture: "heights-rail", anchor: "left" }],
+      far: [
+        { picture: "heights-far" },
+        { picture: "vale-clouds", anchor: "top", motion: "drift" },
+        { picture: "vale-birds", anchor: "flock", motion: "glide" },
+      ],
     },
     ground: "painted",
-    light: "dusk",
-    sun: "left",
-  },
-  "heights-dock": {
-    layers: {
-      far: [{ picture: "heights-far" }],
-      mid: [{ picture: "heights-dock" }],
-    },
-    ground: "painted",
-    light: "dusk",
-    sun: "left",
-  },
-  "heights-roof": {
-    layers: {
-      far: [{ picture: "heights-sky" }],
-      mid: [{ picture: "heights-roof" }],
-    },
-    ground: "painted",
-    light: "dusk",
-    sun: "left",
-  },
-  "heights-crossing": {
-    layers: {
-      far: [{ picture: "heights-sky" }],
-      mid: [{ picture: "heights-crossing" }],
-    },
-    ground: "painted",
-    light: "dusk",
-    sun: "left",
-  },
-  "heights-eyepiece": {
-    layers: { mid: [{ picture: "heights-eyepiece" }] },
-    ground: "painted",
-    light: "moon",
-  },
-  "heights-field": {
-    layers: {
-      far: [{ picture: "heights-sky" }],
-      mid: [{ picture: "heights-field" }],
-    },
-    ground: "painted",
-    light: "dusk",
-    sun: "left",
-  },
-  "heights-observatory": {
-    layers: {
-      far: [{ picture: "heights-slit-sky" }],
-      mid: [{ picture: "heights-observatory" }],
-    },
-    ground: "painted",
-    light: "dusk",
-    sun: "left",
-  },
-  "heights-bridge": {
-    layers: {
-      far: [{ picture: "heights-night" }],
-      mid: [{ picture: "heights-bridge" }],
-    },
-    ground: "painted",
-    light: "moon",
-    sun: "right",
-  },
-  "heights-nest": {
-    layers: {
-      far: [{ picture: "heights-night" }],
-      mid: [{ picture: "heights-nest" }],
-    },
-    ground: "painted",
-    light: "moon",
-    sun: "right",
-  },
-  "heights-nest-dawn": {
-    layers: {
-      far: [{ picture: "heights-dawn" }],
-      mid: [{ picture: "heights-nest-dawn" }],
-    },
-    ground: "painted",
-    sun: "right",
-  },
-  "heights-balcony": {
-    layers: {
-      far: [{ picture: "heights-dawn" }, { picture: "heights-town-dawn" }],
-      mid: [{ picture: "heights-balcony" }],
-    },
-    ground: "painted",
-    sun: "right",
-  },
-  "heights-lookout": {
-    layers: {
-      far: [{ picture: "heights-night" }],
-      mid: [{ picture: "heights-lookout" }],
-    },
-    ground: "painted",
-    light: "moon",
-    sun: "right",
-  },
-  "heights-edge": {
-    layers: {
-      far: [{ picture: "heights-below" }],
-      mid: [{ picture: "heights-edge" }],
-    },
-    ground: "painted",
-    light: "dusk",
-    sun: "left",
-  },
-  "heights-deck": {
-    layers: {
-      far: [{ picture: "heights-far" }],
-      mid: [{ picture: "heights-deck" }],
-    },
-    ground: "painted",
-    light: "dusk",
-    sun: "left",
+    shadows: LOW_LEFT,
   },
 } satisfies Record<string, Backdrop>;

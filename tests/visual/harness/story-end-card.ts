@@ -9,13 +9,7 @@ import { setOpenChapters } from "../../../apps/client/src/story/next-chapter";
 
 export function openEndCard(next: number, open: boolean) {
   setOpenChapters(open ? [next] : []);
-  const page = nextChapterPage(next, {
-    backdrop: "close",
-    element: "shadow",
-    width: 1,
-    ms: 2500,
-    actors: [],
-  });
+  const page = nextChapterPage(next, { element: "shadow" });
   void openComic(
     { ...CHAPTER_1_OPENING, pages: [page] },
     { champion: "voltkit", skin: null },

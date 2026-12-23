@@ -9,13 +9,13 @@
  */
 import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
+import { lowestBob } from "../../animation/rig";
 import type { Mood, SkinLook } from "../../creature-design";
-import { isGuest, type ComicSpeaker } from "./cast";
+import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Arms } from "./comic-timing";
 import type { Facing, ThingInHand } from "./comic-types";
-import type { SheetCell } from "./still-sheet";
-import { figureBox, type PixelBox } from "./figure-box";
+import type { Stance } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -24,6 +24,8 @@ export interface PoseOrder {
   pose: AnimationState;
   at: number;
   facing: Facing;
+  /** How tall it stands at its biggest, 1 as the panel (painted-size.ts). */
+  tall?: number;
   /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
   turnsFrom?: readonly Facing[];
   shell: boolean;
@@ -31,16 +33,22 @@ export interface PoseOrder {
   emptyHands?: boolean;
   /** Only its shape (ComicActor.silhouette). */
   silhouette?: boolean;
+  /** Without its skin's effects (ComicActor.noEffects). */
+  noEffects?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
   tilt?: number;
   /** Left for right (ComicActor.mirrored). */
   mirrored?: boolean;
+  /** The side an arm holds on at (ComicActor.grips). */
+  grips?: 1 | -1;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
   /** Its arms at the panel's end, if one is held out to the last. */
   arms?: Arms;
+  /** It bears something up at the panel's end (ComicActor.bears). */
+  bears?: boolean;
   /** What it has with it (ComicActor.has). */
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
@@ -49,11 +57,21 @@ export interface PoseOrder {
   asleep?: boolean;
 }
 
-/** `order` in the champion's own look: what its skin is sized by. */
+/** Whether it draws its own shadow, which is no part of its body. */
+const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
+
+/**
+ * `order` with nothing but its body: what it is sized by. A champion in its
+ * own look, not a skin's; a guest without the light that gives it a shadow.
+ */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
+  light: inItsLight(order) ? undefined : order.light,
 });
+/** Whether its picture holds more than what it is sized by. */
+export const hasMoreOn = (order: PoseOrder) =>
+  !!order.skin || inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -73,12 +91,14 @@ export const poseKey = (p: PoseOrder) =>
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
     p.silhouette ? "silhouette" : "",
+    p.noEffects ? "no-effects" : "",
     p.light ?? "",
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",
-    p.asleep ? "asleep" : "",
+    p.grips ?? "",
     p.crest ?? "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
+    p.bears ? "bears" : "",
     p.mood ?? "",
     p.asleep ? "asleep" : "",
     p.has ? JSON.stringify(p.has) : "",
@@ -119,8 +139,6 @@ const HELD: readonly AnimationState[] = [
 ];
 /** How long a triggered move plays, ms. */
 export const TRIGGER_MS = 700;
-/** Pixels of empty room kept round a trimmed figure. */
-const TRIM_ROOM = 6;
 
 /** Most pixels per rig unit. */
 export const MAX_ZOOM = 6;
@@ -193,77 +211,12 @@ export interface PaintedPose {
   /**
    * Where the figure itself does (figure-box.ts): what a panel's spot sizes
    * and stands on the ground, a still and its live rig alike. In a skin it
-   * is the champion's own look's in this pose (comic-rig-game.ts): a tall
-   * hat or a halo makes nobody smaller, nor a flame left at home bigger.
+   * is the champion's own look's in this pose (inOwnLook): a tall hat or a
+   * halo makes nobody smaller, nor a flame left at home bigger.
    */
   figure: PoseBox;
-}
-
-/** The figure cut out of its cell, trimmed to its drawing. */
-export function cutOut(
-  source: HTMLCanvasElement,
-  cell: SheetCell,
-  zoom: number,
-): PaintedPose {
-  const wide = (cell.left + cell.right) * zoom,
-    tall = (cell.top + cell.bottom) * zoom;
-  const whole = document.createElement("canvas");
-  whole.width = wide;
-  whole.height = tall;
-  const g = whole.getContext("2d", { willReadFrequently: true });
-  if (!g)
-    throw new Error(
-      `comic-actors: no 2D context for a ${wide}×${tall} px cell`,
-    );
-  const [sx, sy] = [cell.x * zoom, cell.y * zoom];
-  g.drawImage(source, sx, sy, wide, tall, 0, 0, wide, tall);
-  const d = g.getImageData(0, 0, wide, tall).data;
-  let x0 = wide,
-    y0 = tall,
-    x1 = -1,
-    y1 = -1;
-  for (let y = 0; y < tall; y++)
-    for (let x = 0; x < wide; x++)
-      if (d[(y * wide + x) * 4 + 3] > 8) {
-        if (x < x0) x0 = x;
-        if (x > x1) x1 = x;
-        if (y < y0) y0 = y;
-        if (y > y1) y1 = y;
-      }
-  const body = figureBox(d, wide);
-  if (x1 < 0 || !body) throw new Error("comic-actors: the pose drew no figure");
-  x0 = Math.max(0, x0 - TRIM_ROOM);
-  y0 = Math.max(0, y0 - TRIM_ROOM);
-  x1 = Math.min(wide - 1, x1 + TRIM_ROOM);
-  y1 = Math.min(tall - 1, y1 + TRIM_ROOM);
-  const out = document.createElement("canvas");
-  out.width = x1 - x0 + 1;
-  out.height = y1 - y0 + 1;
-  out
-    .getContext("2d")!
-    .drawImage(
-      whole,
-      x0,
-      y0,
-      out.width,
-      out.height,
-      0,
-      0,
-      out.width,
-      out.height,
-    );
-  whole.width = whole.height = 0;
-  const roundAnchor = (b: PixelBox): PoseBox => ({
-    left: b.left / zoom - cell.left,
-    right: b.right / zoom - cell.left,
-    top: b.top / zoom - cell.top,
-    bottom: b.bottom / zoom - cell.top,
-  });
-  return {
-    canvas: out,
-    picture: roundAnchor({ left: x0, top: y0, right: x1 + 1, bottom: y1 + 1 }),
-    figure: roundAnchor(body),
-  };
+  /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
+  stance: Stance;
 }
 
 /** Whether the rig plays this move from its pose flags, not trigger(). */
@@ -305,8 +258,17 @@ export function poseFor(
     // No skin ring on the painted road: at the fight's perspective it sat
     // too wide on the ground (owner, 18 Dec).
     skinGround: false,
-    plain: order.silhouette,
+    noEffects: order.silhouette || order.noEffects,
+    softPuffs: true,
   };
+}
+
+/** When a still's pose starts and ends: one that floats ends it at its lowest,
+ *  so that in its panel it bobs over its line, never through it. */
+function heldFor({ who, at, pose }: PoseOrder) {
+  const soonest = 5000 + at * 1000;
+  const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
+  return { start: end - at * 1000, end };
 }
 
 /** Hold each rig still `at` seconds into its pose, as its own frames would. */
@@ -316,9 +278,8 @@ export function holdStill(
   x: number,
   y: number,
 ) {
-  const start = 5000;
+  const { start, end } = heldFor(order);
   if (!heldMove(order.pose)) rig.trigger(order.pose, start, TRIGGER_MS);
-  const end = start + order.at * 1000;
   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
     rig.render(
       {
@@ -328,6 +289,7 @@ export function holdStill(
         mood: order.mood,
         crest: order.crest,
         arms: order.arms,
+        bears: order.bears ? 1 : undefined,
         asleep: order.asleep,
       },
       x,

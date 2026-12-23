@@ -6,8 +6,10 @@
  * the low western sun and longer farther off.
  */
 import { castShade, type Ctx } from "../../../comic/scenery/paint/brush";
+import { GARDENS_DRAW } from "./gardens/draw";
 import { HEIGHTS_DRAW } from "./heights/draw";
-import type { Stand } from "./stand";
+import { SHALLOWS_DRAW } from "./shallows/draw";
+import type { Burner, Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
 import type { Placement } from "./trail-placement";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
@@ -15,16 +17,19 @@ import { VALE_DRAW } from "./vale/draw";
 
 const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...VALE_DRAW,
+  ...SHALLOWS_DRAW,
+  ...GARDENS_DRAW,
   ...HEIGHTS_DRAW,
 };
 
-const stand = (p: Placement): Stand => ({
+const stand = (p: Placement, burner?: Burner): Stand => ({
   x: p.x,
   y: p.y,
   k: p.k,
   seed: p.seed,
   haze: hazeAt(p.y),
   flip: p.flip,
+  burner,
 });
 
 /** Where it meets the ground: under its middle, or its foot off to a side. */
@@ -42,8 +47,8 @@ export function footShades(
 ) {
   cast(c, (s) => {
     for (const p of placements) {
-      const { flat, long, backdrop, foot = 0.86 } = PROP_SHAPES[p.kind];
-      if (flat || long || backdrop) continue;
+      const { flat, long, backdrop, shaded, foot = 0.86 } = PROP_SHAPES[p.kind];
+      if (flat || long || backdrop || shaded) continue;
       const w = ((p.box.x1 - p.box.x0) / 2) * foot;
       s.beginPath();
       s.ellipse(
@@ -68,8 +73,9 @@ export function contactShadows(
 ) {
   cast(c, (s) => {
     for (const p of placements) {
-      if (PROP_SHAPES[p.kind].flat) continue;
-      if (PROP_SHAPES[p.kind].long) {
+      const shape = PROP_SHAPES[p.kind];
+      if (shape.flat || shape.shaded) continue;
+      if (shape.long) {
         s.fillRect(p.box.x0, p.y - 3, p.box.x1 - p.box.x0, 3 + 9 * p.k);
         continue;
       }
@@ -77,7 +83,7 @@ export function contactShadows(
       // Longer the farther off: the sun is low, the ground recedes.
       const reach = 1 + hazeAt(p.y) * 1.5;
       // A building with a footprint (the Coliseum) shades round its own.
-      const depth = (PROP_SHAPES[p.kind].footDepth ?? 0) * p.k;
+      const depth = (shape.footDepth ?? 0) * p.k;
       s.beginPath();
       s.ellipse(
         footX(p) + w * 0.3 * reach,
@@ -93,8 +99,23 @@ export function contactShadows(
   });
 }
 
-/** Every prop, farthest first. */
-export function paintProps(c: Ctx, placements: readonly Placement[]) {
-  for (const p of [...placements].sort((a, b) => a.y - b.y))
-    DRAW[p.kind](c, stand(p));
+/**
+ * The order things are painted in: what lies flat on the ground first, so a
+ * thing can stand on it (the boulder on the frozen pool), then the rest,
+ * farthest first.
+ */
+export function paintOrder<T extends Pick<Placement, "kind" | "y">>(
+  placements: readonly T[],
+): T[] {
+  const standing = (p: T) => (PROP_SHAPES[p.kind].flat ? 0 : 1);
+  return [...placements].sort((a, b) => standing(a) - standing(b) || a.y - b.y);
+}
+
+/** Every prop, in that order, its lamps (if any) handed to `burner`. */
+export function paintProps(
+  c: Ctx,
+  placements: readonly Placement[],
+  burner?: Burner,
+) {
+  for (const p of paintOrder(placements)) DRAW[p.kind](c, stand(p, burner));
 }

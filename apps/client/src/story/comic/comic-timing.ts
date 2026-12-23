@@ -14,6 +14,7 @@ import type {
   ComicActor,
   ComicPanel,
   Facing,
+  ThingInHand,
 } from "./comic-types";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
@@ -43,6 +44,19 @@ export const easeInOut = (k: number) => {
   const t = Math.min(1, Math.max(0, k));
   return t * t * (3 - 2 * t);
 };
+/**
+ * Where a point of the picture (px from the panel's top left, before the
+ * camera) shows on a panel of `width` by `height` px at `shot`: the camera
+ * zooms about the panel's middle, then slides (story.css, .sc-shot).
+ */
+export const throughCamera = (
+  point: { x: number; y: number },
+  { width, height }: { width: number; height: number },
+  shot: CameraShot,
+) => ({
+  x: width / 2 + (point.x - width / 2) * shot.zoom + (shot.x / 100) * width,
+  y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
+});
 
 /** Ease out: quick start, gentle landing. */
 export const easeOut = (k: number) =>
@@ -89,25 +103,53 @@ export function motionEnds(panel: ComicPanel) {
       if (s) ends.push(s.at + s.ms);
     if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const t of a.turns ?? []) ends.push(t.at);
+    if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
     for (const at of a.pounds ?? []) ends.push(at + POUND.press + POUND.lift);
+    for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
-  for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
+  for (const b of panel.bubbles ?? [])
+    ends.push((b.until ?? b.at ?? 0) + BUBBLE_MS);
   if (panel.caption || panel.nextChapter)
     ends.push((panel.captionAt ?? 0) + 300);
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
   return Math.max(...ends);
 }
 
-/** A figure this high up (percent of the panel) has half its shadow left. */
-const SHADE_HALF_UP = 14;
+/** How long a bubble takes to come in, ms (story.css; motionEnds). */
+const BUBBLE_MS = 340;
+/** When the last of the panel's bubbles is up, ms. */
+export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
+  Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
 
-/** How big and dark its shadow is with it `aloft` over the ground, 0 to 1. */
-export const shadeNear = (aloft: number) => 1 / (1 + aloft / SHADE_HALF_UP);
+/** With a figure this high up (percent of the panel), its shadow is half as
+ *  dark, and that much higher, twice as wide. */
+const SHADE_HALF_DARK = 14,
+  SHADE_TWICE_WIDE = 40;
+
+/** A hop's: it draws in by at most this share, half of that at HOP_HALF of
+ *  the figure's height, where it is also half as dark. */
+const HOP_DRAWS_IN = 0.5,
+  HOP_HALF = 0.2;
+
+/**
+ * What is left of a figure's shadow with it `aloft` over the ground and
+ * `alpha` of it showing: how big, and how dark. The higher, the wider and the
+ * paler. It pales more slowly than the figure fades, or that of an Echo,
+ * which is always see-through, is lost on a dark floor. In a `hop` (its own
+ * move's, in figure heights) it draws in under the feet and pales with them.
+ */
+export function shadeLeft(aloft: number, alpha: number, hop = 0) {
+  const off = hop / (hop + HOP_HALF);
+  return {
+    size: (1 + aloft / SHADE_TWICE_WIDE) * (1 - HOP_DRAWS_IN * off),
+    dark: (Math.sqrt(alpha) / (1 + aloft / SHADE_HALF_DARK)) * (1 - off),
+  };
+}
 
 /** Where a live actor is `ms` into its panel. */
 export interface ActorFrame {
@@ -132,6 +174,23 @@ export interface ActorFrame {
   crest?: number;
   /** How far its arms are held out now, if the data says so. */
   arms?: Arms;
+  /** How far down it is, bearing something up, 0 to 1 (ComicActor.bears). */
+  bears?: number;
+}
+
+/** How long looking up from what it bears, or going back down, takes, ms. */
+const BOW_MS = 420;
+
+/** How far down an actor is under what it bears at `ms`, 0 (up) to 1. */
+export function bearsAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.bears) return undefined;
+  let up = 0;
+  for (const lift of a.bears.lifts ?? []) {
+    const since = (ms - lift.at) / BOW_MS,
+      left = (lift.at + lift.ms + BOW_MS - ms) / BOW_MS;
+    up = Math.max(up, Math.min(1, since, left));
+  }
+  return 1 - up * up * (3 - 2 * up);
 }
 
 /** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
@@ -237,6 +296,10 @@ export function heldAt(a: ComicActor, ms: number): AnimationState {
   return pose;
 }
 
+/** Whether a thing is in its hands `ms` into the panel (it may be handed on). */
+export const inHand = ({ from = 0, until }: ThingInHand, ms = Infinity) =>
+  ms >= from && (until === undefined || ms < until);
+
 /** Which way an actor looks at `ms`: its last turn by then, or its first way. */
 export function facingAt(a: ComicActor, ms: number): Facing {
   let facing = a.facing ?? "down";
@@ -247,17 +310,28 @@ export function facingAt(a: ComicActor, ms: number): Facing {
 /** Which way an actor looks once its panel has played (what its still shows). */
 export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
-/** How see-through an Echo is. */
-export const ECHO_ALPHA = 0.58;
+/** How much of an Echo shows: enough to stand there, the wall still through. */
+export const ECHO_ALPHA = 0.72;
+/** One before a busy wall: more, so the wall's lines don't cross its face. */
+export const DENSE_ECHO_ALPHA = 0.9;
+/** How much of a copy that is no Echo shows. */
+export const COPY_ALPHA = 0.65;
 /** How dark a silhouette lies on its wall. */
 const SILHOUETTE_ALPHA = 0.66;
+
+/** How much of an actor shows when all of it is there. */
+function ownAlpha(a: ComicActor) {
+  if (a.echo) return a.echo === "dense" ? DENSE_ECHO_ALPHA : ECHO_ALPHA;
+  if (a.copy) return COPY_ALPHA;
+  return a.silhouette ? SILHOUETTE_ALPHA : 1;
+}
 
 /** How much of an actor shows at `ms`: it comes, it leaves, it is an Echo. */
 export function alphaAt(a: ComicActor, ms: number): number {
   const part = (s: { at: number; ms: number }) =>
     Math.min(1, Math.max(0, (ms - s.at) / s.ms));
   return (
-    (a.echo ? ECHO_ALPHA : a.silhouette ? SILHOUETTE_ALPHA : 1) *
+    ownAlpha(a) *
     (a.comes ? part(a.comes) : 1) *
     (a.leaves ? 1 - part(a.leaves) : 1)
   );
@@ -332,6 +406,7 @@ export function actorFrame(
     asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
     arms: armsAt(a, ms, still),
+    bears: bearsAt(a, still ? Infinity : ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =
@@ -369,12 +444,15 @@ export function actorFrame(
   if (a.fall) {
     const k = Math.min(1, Math.max(0, (ms - a.fall.at) / a.fall.ms));
     // From just over the panel's top, as a thing falls: slowly, then fast.
-    const high = (100 - a.spot.bottom) / a.spot.height;
-    frame.dy = -high * (1 - k * k);
+    const high = (100 - a.spot.bottom) * (1 - k * k);
+    frame.dy -= high / a.spot.height;
+    frame.aloft += high;
     frame.alpha = ms < a.fall.at ? 0 : 1;
   }
   if (a.pounds) {
-    frame.dy -= poundAt(a, ms).up;
+    const { up } = poundAt(a, ms);
+    frame.dy -= up;
+    frame.aloft += up * a.spot.height;
   }
   if (a.blinkOff)
     frame.alpha = Math.max(

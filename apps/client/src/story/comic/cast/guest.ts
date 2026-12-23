@@ -14,6 +14,7 @@ import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 import type { Arms } from "../comic-timing";
 import type { Room } from "../still-sheet";
+import type { Carried } from "./carried";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -28,6 +29,12 @@ export interface RigFrame {
   crest?: number;
   /** How far its arms are held out (champions). */
   arms?: Arms;
+  /** How far into its panel, ms; none in a still, which shows the end. */
+  ms?: number;
+  /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
+  wide?: number;
+  /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
+  bears?: number;
   /** Its eyes closed in sleep (champions and pets). */
   asleep?: boolean;
 }
@@ -54,6 +61,11 @@ export interface ComicRig {
    */
   parts?: readonly RigPart[];
   /**
+   * How far its move has it off the ground just now, rig units (a cheer's
+   * bounce): its shadow draws in with it. A figure that never hops has none.
+   */
+  readonly lift?: number;
+  /**
    * Puts `image` under its near arm, over its body, and returns true (a
    * figure with no such arm: false). An image under the arm is placed from
    * its anchor, in rig units, and goes where the body goes.
@@ -79,6 +91,14 @@ export type RigMaker = (
   order: PoseOrder,
 ) => ComicRig;
 
+/** A box on a figure, in shares of its width and height from its top left. */
+export interface FaceSpot {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 export interface Guest {
   /**
    * Its name on its bubbles: a proper name, the same in every language, or
@@ -87,15 +107,29 @@ export interface Guest {
   name: string | { line: MessageKey };
   /** The element whose colour its name tag takes (lowercase, --el-*). */
   element: string;
-  /** How much wider than a champion it stands, for its shadow on the ground. */
-  girth?: number;
+  /**
+   * Where its face is, seen from the front and looking left, when that
+   * isn't at its top: a bubble's tail goes there (bubbles/panel-map.ts).
+   */
+  face?: { front: FaceSpot; side: FaceSpot };
+  /** A thing, with no face to keep clear (the Storm Twins' ribbon). */
+  faceless?: true;
+  /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
+  keeper?: true;
   /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
    * a long shadow.
    */
   room?: Partial<Room>;
+  /**
+   * In a `light` it draws its shadow itself: it is sized and stood by its
+   * body, measured in none (comic-actors.ts inOwnLook).
+   */
+  ownShadow?: true;
   /** The painted pictures it always has with it (carried.ts). */
   pictures?: readonly string[];
+  /** What it carries, and where on it (carried.ts). */
+  carries?: readonly Carried[];
   /** Fetch and paint its art, before the comic opens. */
   prepare(): Promise<RigMaker>;
 }

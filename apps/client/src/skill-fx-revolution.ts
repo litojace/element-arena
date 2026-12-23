@@ -10,6 +10,7 @@ import {
   type G,
   type Shot,
 } from "./fx-kits";
+import { burstReach, flareReach, noteFlare } from "./ultimate-fx/flare-reach";
 /**
  * The skill revolution's moves (docs/skill-revolution.md), wave A: River
  * Dash and the court-wide Riptide Wave (Tidefin), Ball Lightning's zaps and
@@ -1058,11 +1059,11 @@ const flareCast: NonNullable<FxKit["cast"]>[string] = (
  */
 function flare(g: G, z: Zone, progress: number, now: number) {
   const fx = fxFor(g.scene),
-    a = z.ability,
     c = z.color,
     k = lifeOf(z, progress),
-    burst = a.explosion ?? 160,
+    burst = flareReach(z),
     y = z.y - 70 - Math.sin(now / 300) * 4;
+  noteFlare(g.scene, z);
   fx.essential(() => {
     fx.floor
       .lineStyle(2, c, 0.45)
@@ -1142,7 +1143,7 @@ function flareBurst(
   shot: Shot,
 ) {
   const fx = fxFor(scene),
-    r = a.explosion ?? 160;
+    r = burstReach(scene, a, x, y);
   fx.burst({
     x,
     y: y - 20,

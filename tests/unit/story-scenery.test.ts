@@ -17,11 +17,11 @@ import {
   BACKDROPS,
   BACKDROP_FILES,
 } from "../../apps/client/src/story/comic/backdrops";
+import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
-import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
-import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
@@ -149,7 +149,7 @@ describe("the story comic's painted scenery", () => {
       CLIENT + "themes/poster/story-scenery.css",
       "utf8",
     );
-    for (const kind of ["wobble", "shiver", "swing"]) {
+    for (const kind of ["wobble", "shiver", "swing", "hop", "tip"]) {
       const [, frames = ""] =
         css.match(
           new RegExp(`@keyframes sc-prop-${kind} \\{([\\s\\S]*?)\\n\\}`),

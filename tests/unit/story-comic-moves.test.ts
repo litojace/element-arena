@@ -2,6 +2,7 @@
 // fade, and pictures that come, slide in and go (docs/story-comics.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { CHARACTERS } from "@arena/shared";
 import {
   facingsOf,
   uniquePoses,
@@ -11,15 +12,19 @@ import {
   poseKey,
 } from "../../apps/client/src/story/comic/comic-actors";
 import {
+  COPY_ALPHA,
+  DENSE_ECHO_ALPHA,
   ECHO_ALPHA,
   actorFrame,
   alphaAt,
   asleepAt,
   facingAt,
   finalFacing,
+  inHand,
   motionEnds,
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
+import { washOf } from "../../apps/client/src/story/comic/figure-wash";
 import type {
   ComicActor,
   ComicPanel,
@@ -36,6 +41,23 @@ const frames = (a: ComicActor, still = false) => {
 };
 
 describe("a figure's legs", () => {
+  // Its still stands at its spot, and is what a page fades out with: two that
+  // slid down a wave were back on its crest for a moment (23 Dec). It starts
+  // off its spot with `begins`, and its legs bring it there.
+  it("end at its spot, in every comic", () => {
+    const astray = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap((panel) =>
+          panel.actors
+            .map((a) => ({ who: a.who, ...wayAt(a, Infinity) }))
+            .filter(({ x, up }) => Math.abs(x) > 0.01 || Math.abs(up) > 0.01)
+            .map(({ who, x, up }) => `${c.id} ${p.id}: ${who} ${x}, ${up}`),
+        ),
+      ),
+    );
+    expect(astray).toEqual([]);
+  });
+
   // Panel 12: it walks two steps away, stops, comes back and sits.
   const leaver: ComicActor = {
     who: "tidefin",
@@ -126,6 +148,14 @@ describe("how a figure shows and looks", () => {
     expect(alphaAt(echo, Infinity)).toBe(ECHO_ALPHA);
   });
 
+  it("an Echo before a busy wall shows more, in the same violet, and is still not whole", () => {
+    const dense: ComicActor = { ...echo, echo: "dense" };
+    expect(alphaAt(dense, Infinity)).toBe(DENSE_ECHO_ALPHA);
+    expect(DENSE_ECHO_ALPHA).toBeGreaterThan(ECHO_ALPHA);
+    expect(DENSE_ECHO_ALPHA).toBeLessThan(1);
+    expect(washOf(dense)).toEqual(washOf(echo));
+  });
+
   it("nods off when its time comes, and its still sleeps", () => {
     const nods: ComicActor = {
       who: "duskveil",
@@ -147,7 +177,8 @@ describe("how a figure shows and looks", () => {
       silhouette: true,
       spot: SPOT,
     };
-    expect(alphaAt(shade, 0)).toBeGreaterThan(ECHO_ALPHA);
+    // (Dark enough to be a shape on its own.)
+    expect(alphaAt(shade, 0)).toBeGreaterThan(0.6);
     expect(alphaAt(shade, 0)).toBeLessThan(1);
     const order = {
       who: "voltkit",
@@ -242,6 +273,43 @@ describe("a picture that comes, slides and goes", () => {
   });
 });
 
+describe("a thing handed over in a panel", () => {
+  const PANEL: ComicPanel = {
+    backdrop: "arena-day",
+    width: 1,
+    ms: 2000,
+    actors: [],
+  };
+  const thing = { picture: "shallows-order", x: 0, up: 20, width: 20 } as const;
+
+  it("is in one pair of hands at a time, in a still in the last", () => {
+    const gave = { ...thing, until: 900 },
+      took = { ...thing, from: 900 };
+    for (const ms of [0, 899, 900, 5000])
+      expect([ms, inHand(gave, ms), inHand(took, ms)]).toEqual([
+        ms,
+        ms < 900,
+        ms >= 900,
+      ]);
+    expect([inHand(gave), inHand(took), inHand(thing)]).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it("keeps its panel playing until it is", () => {
+    const late = (has: ComicActor["has"]) =>
+      motionEnds({
+        ...PANEL,
+        actors: [{ who: "tidefin", pose: "idle", spot: SPOT, has }],
+      });
+    expect(late(thing)).toBe(2000);
+    expect(late({ ...thing, until: 2600 })).toBe(2600);
+    expect(late({ ...thing, from: 2700 })).toBe(2700);
+  });
+});
+
 describe("the poses a comic paints", () => {
   const facingUs = {
     who: "pyranda",
@@ -265,5 +333,54 @@ describe("the poses a comic paints", () => {
       expect(poses).toHaveLength(1);
       expect(facingsOf(poses[0]).toSorted()).toEqual(["down", "left", "up"]);
     }
+  });
+});
+
+describe("the wash over a figure", () => {
+  /** A colour's red, green and blue: "rgb(86, 55, 184)". */
+  const parts = (color: string) => color.match(/\d+/g)!.map(Number);
+
+  it("lays violet over an Echo, and lets its face and clothes through", () => {
+    const { color, alpha } = washOf({ who: "wombolder", echo: true })!;
+    const [red, green, blue] = parts(color);
+    expect(blue).toBeGreaterThan(red!);
+    expect(red).toBeGreaterThan(green!);
+    // (At 0.42 a pink champion's stayed pink and a teal one's teal; at 0.72
+    // the faces went flat: chapter 3's pages, 23 Dec.)
+    expect(alpha).toBeGreaterThan(0.5);
+    expect(alpha).toBeLessThan(0.7);
+  });
+  it("makes every champion's Echo violet, a green one's too", () => {
+    // One plain violet left Pangrove's gray and Lumoth's slate blue (LEAD,
+    // 23 Dec): green is violet's opposite, and shows through.
+    for (const { id, color: own } of Object.values(CHARACTERS)) {
+      const { color, alpha } = washOf({ who: id, echo: true })!;
+      const [red, green, blue] = parts(color).map(
+        (over, i) => over * alpha + ((own >> (16 - 8 * i)) & 255) * (1 - alpha),
+      );
+      const violet = (red! + blue!) / 2 - green!;
+      expect(violet, `${id}'s Echo: red and blue over green`).toBeGreaterThan(
+        45,
+      );
+    }
+  });
+  it("leaves a copy that is no Echo in its own colours, see-through", () => {
+    // Inkpurr's, chapter 3: a player must not take it for an Echo.
+    const copy: ComicActor = {
+      who: "shadopus",
+      pose: "idle",
+      copy: true,
+      spot: SPOT,
+    };
+    expect(washOf(copy)).toBeUndefined();
+    expect(alphaAt(copy, Infinity)).toBe(COPY_ALPHA);
+    expect(COPY_ALPHA).toBeLessThan(1);
+  });
+  it("leaves only a silhouette's shape, and everyone else as they are", () => {
+    expect(washOf({ who: "wombolder", silhouette: true })).toEqual({
+      color: "#000",
+      alpha: 1,
+    });
+    expect(washOf({ who: "wombolder" })).toBeUndefined();
   });
 });

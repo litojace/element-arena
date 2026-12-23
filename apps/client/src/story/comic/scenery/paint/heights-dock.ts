@@ -2,7 +2,7 @@
  * Pillow Port's dock at standing height (chapter 4, panels 3 and 4): the
  * street comes in on the left, its boards run out over the cloud and end
  * under the moon, on posts that go down into it. The sky, the sea of cloud
- * and the Nest are heights-far's; Auralynx's stone, across the gap, is a
+ * and the Nest are heights-dusk's; Auralynx's stone, across the gap, is a
  * picture of its own (it bobs). By one perspective (heights-view.ts).
  */
 import { FRAME } from "../vale-frame";

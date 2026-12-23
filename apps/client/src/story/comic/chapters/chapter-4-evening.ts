@@ -4,6 +4,7 @@
  * out, a white light that doesn't set; something in the dark, trying its new
  * note; and home, where the fountain misses a beat.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import { fountain } from "../backdrops/plaza-fountain";
 import { HUM_IN_THE_DARK } from "../cues/notes";
 import type { Comic, ComicPanel } from "../comic-types";
@@ -17,6 +18,7 @@ import {
   notAKeeper,
   notTheMountain,
   notTheSea,
+  everySong,
   theWrongNote,
   weFindIt,
 } from "./chapter-4-table";
@@ -39,14 +41,16 @@ const nobodysSlept: ComicPanel = {
       pose: "idle",
       facing: "right",
       mood: "normal",
-      spot: { x: 35, bottom: 9, height: 26 },
+      spot: { x: 38, bottom: HEIGHTS_GROUND.balcony, height: 26 },
     },
     {
       who: "auralynx",
       pose: "idle",
-      facing: "right",
+      facing: "left",
       mood: "happy",
-      spot: { x: 46, bottom: 10, height: 26 },
+      // Its answer is out there, over the rail.
+      turns: [{ at: 1250, facing: "right" }],
+      spot: { x: 49, bottom: HEIGHTS_GROUND.balcony, height: 26 },
       reach: { by: -1.4, at: 1300 },
     },
   ],
@@ -84,11 +88,16 @@ const midnightSun: ComicPanel = {
   ms: 3200,
   cues: [{ at: 0, cue: "breeze", volume: 0.6 }],
   camera: {
-    from: { x: -6, y: -16, zoom: 1.6 },
-    to: { x: -10, y: -20, zoom: 1.8 },
+    from: { x: -6, y: -24, zoom: 1.6 },
+    to: { x: -10, y: -30, zoom: 1.8 },
     ms: 3000,
   },
-  actors: nobodysSlept.actors.map((a) => ({ ...a, reach: undefined })),
+  actors: nobodysSlept.actors.map((a) => ({
+    ...a,
+    facing: "right" as const,
+    turns: undefined,
+    reach: undefined,
+  })),
   props: nobodysSlept.props?.map((p) => ({ ...p, motion: undefined })),
   bubbles: [
     {
@@ -124,7 +133,7 @@ const inTheDark: ComicPanel = {
       tilt: 0,
       size: "soft",
       at: 400,
-      until: 1250,
+      until: 1050,
     },
     {
       text: "mm~",
@@ -133,7 +142,7 @@ const inTheDark: ComicPanel = {
       tilt: 3,
       size: "soft",
       at: 1400,
-      until: 2200,
+      until: 2050,
     },
     {
       text: "m",
@@ -181,7 +190,7 @@ const missedABeat: ComicPanel = {
       pose: "idle",
       facing: "left",
       mood: "happy",
-      spot: { x: 21, bottom: 20, height: 19 },
+      spot: { x: 21, bottom: HEIGHTS_GROUND.plaza, height: 19 },
       walkIn: { from: 16, ms: 6000 },
     },
     {
@@ -189,19 +198,20 @@ const missedABeat: ComicPanel = {
       pose: "idle",
       facing: "right",
       mood: "happy",
-      spot: { x: 70, bottom: 22, height: 19 },
+      spot: { x: 70, bottom: HEIGHTS_GROUND.plaza, height: 19 },
     },
     {
       who: "voltkit",
       pose: "idle",
       facing: "left",
       mood: "happy",
-      spot: { x: 77, bottom: 21.5, height: 19 },
+      spot: { x: 77, bottom: HEIGHTS_GROUND.plaza, height: 19 },
     },
     {
       // At the rim, its back to the water, then it looks round and up.
       who: "sleeper",
       pose: "idle",
+      on: "the fountain's rim",
       spot: { x: 43.6, bottom: 17.8, height: 10 },
       beats: [{ at: 3400, pose: "jump" }],
     },
@@ -225,6 +235,7 @@ export const CHAPTER_4_EVENING: Comic = {
     { id: "hear-nothing", panels: [hearNothing] },
     { id: "nothing-at-all", panels: [nothingAtAll] },
     { id: "we-find-it", panels: [weFindIt] },
+    { id: "every-song", panels: [everySong] },
     { id: "the-wrong-note", panels: [theWrongNote] },
     { id: "are-you-in", panels: [areYouIn] },
     { id: "nobodys-slept", panels: [nobodysSlept] },

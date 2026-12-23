@@ -20,14 +20,29 @@ export function panelCaption(
   return panel.caption && { text: words(panel.caption), line: panel.caption };
 }
 
+/** The last page's panel in every chapter: close, and slowly closer. */
+const NEXT_PANEL = {
+  backdrop: "close",
+  width: 1,
+  ms: 2500,
+  camera: {
+    from: { x: 0, y: 0, zoom: 1.02 },
+    to: { x: 0, y: 0, zoom: 1.08 },
+    ms: 2500,
+  },
+  actors: [],
+  captionAt: 500,
+} satisfies ComicPanel;
+
 /**
- * A chapter's last page, the same in every chapter: what comes next, over
- * the panel the chapter paints for it (its Keeper's shape, say).
+ * A chapter's last page, the same in every chapter: what comes next. The
+ * chapter gives only its own of the panel: the next one's `element`, its
+ * Keeper's shape (`props`) and a sound (`cues`).
  */
 export const nextChapterPage = (
   chapter: number,
-  panel: Omit<ComicPanel, "caption" | "nextChapter">,
+  own: Partial<Omit<ComicPanel, "caption" | "nextChapter">> = {},
 ): ComicPage => ({
   id: "next",
-  panels: [{ captionAt: 500, ...panel, nextChapter: chapter }],
+  panels: [{ ...NEXT_PANEL, ...own, nextChapter: chapter }],
 });

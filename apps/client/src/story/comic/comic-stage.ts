@@ -19,6 +19,8 @@ import {
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
+import { isGuest } from "./cast";
+import { holdsSomething } from "./cast/holds-something";
 import { ComicRigGame } from "./comic-rig-game";
 import type { ComicBackdrop } from "./backdrops";
 import {
@@ -38,6 +40,7 @@ import {
   finalMood,
   finalPose,
 } from "./comic-timing";
+import { closestIn } from "./painted-size";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
@@ -49,8 +52,17 @@ export interface ComicYou {
 /** Every pose a comic's panels show, for the player `you`. */
 export const ordersOf = (comic: Comic, you: ComicYou) =>
   comic.pages.flatMap((p) =>
-    p.panels.flatMap((panel) => panel.actors.map((a) => orderFor(a, you))),
+    p.panels.flatMap((panel) =>
+      panel.actors.map((a) => ({
+        ...orderFor(a, you),
+        tall: closestIn(panel, a),
+      })),
+    ),
   );
+
+/** Whether what it has takes the hands its own look holds something in. */
+const putsAway = ({ who, has }: ComicActor) =>
+  !!has?.fillsHands && who !== "you" && !isGuest(who) && holdsSomething(who);
 
 /** Each actor as a pose order: "you" becomes your champion and skin. */
 export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
@@ -66,14 +78,17 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
       ...a.turns.map((turn) => turn.facing),
     ],
     shell: a.shell ?? false,
-    emptyHands: a.emptyHands,
+    emptyHands: a.emptyHands || putsAway(a),
     silhouette: a.silhouette,
+    noEffects: a.noEffects,
     light: a.light,
     tilt: a.tilt,
     mirrored: a.mirrored,
+    grips: a.grips,
     has: a.has,
     crest: a.crest?.lean,
     arms: armsAtRest(a),
+    bears: !!a.bears,
     mood: finalMood(a),
     asleep: asleepAt(a, Infinity),
   };

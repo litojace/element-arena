@@ -41,14 +41,28 @@ const [, STAR_Z] = ground(W / 2, HY + 232);
 const starReach = (a: number) =>
   78 * (0.36 + 0.64 * ((Math.cos(a * 5) + 1) / 2) ** 1.3);
 
-/** The plaza at (x, y): paving in rings, the star, sand blown over both, not a drop on it. */
+/** The plaza at (x, y): its stones, a little lighter as they come nearer. */
 function pavingAt(x: number, y: number): [number, number, number, number] {
   const [X, Z] = ground(x, y);
-  const u = X,
-    v = (Z - STAR_Z) * 0.62;
+  const near = clamp01((y - WALL.foot) / (H - WALL.foot));
+  return courtStone(X, (Z - STAR_Z) * 0.62, near, Z);
+}
+
+/**
+ * The plaza's stones at (u, v) from its star's middle, in the Flats' units:
+ * paving in rings, the star, sand blown over both, not a drop on it. `near`
+ * (0 to 1): how close to the eye. Seen from anywhere (shallows-practice.ts
+ * looks down on it).
+ */
+export function courtStone(
+  u: number,
+  v: number,
+  near: number,
+  Z = v / 0.62 + STAR_Z,
+): [number, number, number, number] {
+  const X = u;
   const r = Math.hypot(u, v),
     a = Math.atan2(u, v);
-  const near = clamp01((y - WALL.foot) / (H - WALL.foot));
   // Rings of slabs, each ring's joints turned from the last one's.
   const ring = Math.floor(r / 30);
   const inRing = r / 30 - ring;
