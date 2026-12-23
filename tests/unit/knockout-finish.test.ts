@@ -18,6 +18,8 @@ import {
   finishSounds,
 } from "../../apps/client/src/battle/knockout-finish";
 import { matchSounds } from "../../apps/client/src/battle-music";
+import { DUCKS } from "../../apps/client/src/game-audio/mix-bus";
+import type { FinishSoundId } from "../../apps/client/src/sounds/sound-files";
 import { circleRound } from "../../apps/client/src/animation/ink-circle";
 import type { Fx } from "../../apps/client/src/fx-engine";
 import {
@@ -447,4 +449,13 @@ it("a finish's sound: quieter while others fight, and from its side", () => {
   expect(small.volume).toBeLessThan(full.volume);
   expect(small.priority).toBe(1);
   expect(full.pan).toBeGreaterThan(0);
+});
+it("a finish keeps its level under the ultimate that knocked them out", () => {
+  // (Only the small sounds make way for an ultimate; mix-bus.ts.)
+  expect(Object.keys(DUCKS.ultimate)).toEqual(["small", "hold"]);
+  for (const sound of Object.keys(FINISH_RECIPES) as FinishSoundId[])
+    for (const small of [false, true])
+      expect(finishCall(sound, { x: 0, y: 0 }, {}, small).lane, sound).toBe(
+        "skills",
+      );
 });
