@@ -45,6 +45,6 @@ const lines: Lines<typeof storystickers> = {
     "4장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 간식 포함, 낮잠은 선택",
   "storystickers.pack.stickers-finale": "높은음 스티커",
   "storystickers.pack.stickers-finale.text":
-    "마지막 장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 누군지 알죠? 스포 금지",
+    "최종장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 누군지 알죠? 스포 금지",
 };
 export default lines;

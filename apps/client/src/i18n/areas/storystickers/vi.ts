@@ -46,6 +46,6 @@ const lines: Lines<typeof storystickers> = {
     "Bốn gương mặt từ truyện chương 4, dùng khi chat, trong trận và ở Plaza. Có kèm đồ ăn vặt, ngủ thì tuỳ",
   "storystickers.pack.stickers-finale": "Sticker Nốt Cao",
   "storystickers.pack.stickers-finale.text":
-    "Bốn gương mặt từ truyện chương cuối, dùng khi chat, trong trận và ở Plaza. Biết là ai rồi đó. Cấm spoil",
+    "Bốn gương mặt từ truyện Đoạn Kết, dùng khi chat, trong trận và ở Plaza. Biết là ai rồi đó. Cấm spoil",
 };
 export default lines;
