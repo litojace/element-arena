@@ -180,7 +180,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.nobodyMove":
     "Đừng ai nhúc nhích. Bé ngủ trên chân mình rồi. Giờ mình ở đây luôn.",
   "story.finale.whoKeepsAura": "Tám nốt. Chín nguyên tố. Vậy ai giữ Hào Quang?",
-  "story.finale.neverANote": "Không ai hết. Hào Quang chưa bao\u00a0giờ là một nốt.",
+  "story.finale.neverANote":
+    "Không ai hết. Hào Quang chưa bao\u00a0giờ là một nốt.",
   "story.finale.twoNotesMeet": "Đó là thứ mình nghe được khi hai nốt gặp nhau.",
   "story.finale.sinceHello":
     "Từ lời chào đầu\u00a0tiên tới giờ, bạn vẫn luôn tạo ra nó đó.",
