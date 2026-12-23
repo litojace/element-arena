@@ -2,6 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Redesign } from "../registry";
 import { castHandsOf, seatsOf, type ArmRest } from "./arm-rest";
 import { POLISHED } from "./index";
+import { HANGING } from "./limb-motion";
 
 /**
  * DEMO ONLY (the owner, 23 Dec: too many of the new champions fold their paws
@@ -103,9 +104,9 @@ const TRIALS = {
         spine: [
           [115, 124, 9],
           [129, 131, 9.6],
-          [137, 144, 9.4],
-          [139, 156, 11],
-          [137, 164, 8.4],
+          [136.6, 142.6, 9.4],
+          [138.4, 153, 10.6],
+          [136.6, 160.4, 8.2],
         ],
         wrist: 0.6,
         claws: 6,
@@ -114,9 +115,9 @@ const TRIALS = {
         spine: [
           [104, 124, 9],
           [101, 135, 9.8],
-          [96, 146, 9.4],
-          [90, 157, 11],
-          [87, 164, 8.4],
+          [96.6, 144.6, 9.2],
+          [91.4, 153.6, 10.6],
+          [88.8, 160, 8.2],
         ],
         wrist: 0.6,
         claws: 6,
@@ -124,10 +125,10 @@ const TRIALS = {
       far: {
         spine: [
           [90, 125, 9],
-          [80, 134, 9.4],
-          [73, 146, 9],
-          [70, 157, 10.4],
-          [68, 163, 8],
+          [81, 133, 8.8],
+          [75, 143, 8.4],
+          [71, 151, 9.4],
+          [69, 156.6, 7.6],
         ],
         wrist: 0.6,
         claws: 6,
@@ -170,15 +171,32 @@ const TRIALS = {
 } satisfies Record<string, Trial>;
 export type ArmTrial = keyof typeof TRIALS;
 
-/** The four champions, their arms resting as `trial` has them. */
+/** Its joints, the far arm's in profile where that arm grows. */
+function jointsWith({ pivots }: Redesign, { far }: ArmRest) {
+  if (!far) return pivots;
+  const [[x, y]] = far.spine;
+  return {
+    ...pivots,
+    left: { ...pivots?.left, armL: [x, y] },
+  } satisfies Redesign["pivots"];
+}
+
+/**
+ * The four champions, their arms resting as `trial` has them. `oneDrawing`:
+ * the resting arm is the raised one too, with no drawing of its own.
+ */
 export function trialCast(
   trial: ArmTrial,
+  oneDrawing = false,
 ): Partial<Record<CharacterId, Redesign>> {
   return Object.fromEntries(
     Object.entries(TRIALS[trial] as Trial).map(([id, rest]) => {
       const design = POLISHED[id as CharacterId]!;
       const turned: Redesign = {
         ...design,
+        ...HANGING,
+        raisedArms: oneDrawing ? undefined : true,
+        pivots: jointsWith(design, rest),
         armSeat: seatsOf(rest),
         castHand: castHandsOf(rest),
         draw: (ctx) => design.draw({ ...ctx, rest }),

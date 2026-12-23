@@ -23,6 +23,10 @@ const VERSIONS = [
   { cast: "polished", name: "2.0 now" },
   { cast: "arms-down", name: "A: arms down" },
   { cast: "arms-own", name: "B: its own pose" },
+  // ONE=1: does a hanging arm serve as the raised one too?
+  ...(process.env.ONE
+    ? [{ cast: "arms-down-one", name: "A, one drawing" } as const]
+    : []),
 ] as const;
 /** Casts last as long as in a match (input/controls.ts, castDuration). */
 const STEPS: (FilmStep & { label: string })[] = [

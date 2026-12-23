@@ -9,6 +9,11 @@ export interface Fight {
   cast: CharacterId[];
   /** What they wear, in the cast's order (the first wins), at its last stage. */
   skins?: { name: string; ids: string[] };
+  /**
+   * They stand in a row from here on, clear of the court's props and the
+   * controls, and look at the player, to the left and away: no fight.
+   */
+  standing?: { x: number; y: number };
 }
 /** A pale court and a dark one. */
 export const COURTS = {
@@ -40,6 +45,32 @@ export const GOLDMEND: Fight[] = FIGHTS.map((fight) => ({
   ...fight,
   skins: { name: "goldmend", ids: fight.cast.map((id) => `${id}-goldmend`) },
 }));
+/**
+ * The four of the arm trial (plush/arm-trial.ts) at rest, bare and dressed.
+ * The player, who looks where the page's own input aims, stands apart.
+ */
+const ARM_CAST: CharacterId[] = [
+  "sunbara",
+  "voltkit",
+  "cindrake",
+  "terradon",
+  "lumoth",
+];
+const ROW: Record<keyof typeof COURTS, NonNullable<Fight["standing"]>> = {
+  "frostbite-lake": { x: 780, y: 800 },
+  "lantern-yard": { x: 700, y: 560 },
+};
+export const ARM_TRIAL: Fight[] = Object.entries(ROW).flatMap(([court, row]) =>
+  [undefined, "goldmend", "wa-no-kokoro"].map((name) => ({
+    mode: "teams" as const,
+    court,
+    cast: ARM_CAST,
+    standing: row,
+    ...(name && {
+      skins: { name, ids: ARM_CAST.map((id) => `${id}-${name}`) },
+    }),
+  })),
+);
 /** What each fighter of a fight wears. */
 export const looksOf = ({ cast, skins }: Fight): RigLook[] =>
   cast.map((id, i) => {
