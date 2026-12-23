@@ -208,7 +208,7 @@ The Arcade frame's "all eight" is right: that set has eight skins.
 | en       | Chase the moving gold circle. Hold it uncontested for 18 seconds, or knock out the other side.   |
 | vi       | Đuổi theo vòng tròn vàng di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.      |
 | es       | Persigue el círculo dorado que se mueve. Mantenlo sin rivales 18 segundos o noquea al otro lado. |
-| zh-Hans  | 追着会移动的金色圆圈跑。无人争夺地守住18秒，或者击倒对面。                                       |
+| zh-Hans  | 金圈会移动，追着它跑！没人来抢时守满18秒，或者击倒对面。                                         |
 | ja       | 動く金色の円を追いかけよう。誰にも邪魔されずに18秒キープするか、相手チームを倒してね。           |
 | ko       | 움직이는 금색 원을 쫓아가세요. 상대의 방해 없이 18초 동안 차지하거나, 상대편을 쓰러뜨리면 돼요.  |
 
@@ -266,7 +266,7 @@ The Arcade frame's "all eight" is right: that set has eight skins.
 | -------- | ------------- | ----------------------------------- |
 | vi       | Gần           | Hỗ trợ                              |
 | es       | Corta         | Apoyo                               |
-| zh-Hans  | 近程          | 辅助                                |
+| zh-Hans  | 近战          | 辅助                                |
 | ja       | 近距離        | サポート                            |
 | ko       | 근거리        | 서포터                              |
 
@@ -289,7 +289,7 @@ The Arcade frame's "all eight" is right: that set has eight skins.
 | en       | Feat: three times in one run, ground Lumiwick within 20 seconds of takeoff               | Feat: three times in one run, shatter the shield within 8 seconds of the light coming on      |
 | vi       | Kỳ tích: trong một trận, ba lần kéo Lumiwick xuống trong vòng 20 giây sau khi cất cánh   | Kỳ tích: trong một trận, ba lần phá khiên trong vòng 8 giây từ lúc tia nắng chiếu xuống       |
 | es       | Hazaña: tres veces en una partida, derriba a Lumiwick a menos de 20 segundos de despegar | Hazaña: tres veces en una partida, rompe el escudo a menos de 8 segundos de encenderse la luz |
-| zh-Hans  | 壮举：一局里 3 次在 Lumiwick 起飞后 20 秒内把它打落                                      | 壮举：一局里 3 次在阳光亮起后 8 秒内打碎护盾                                                  |
+| zh-Hans  | 壮举：一场团本里 3 次在 Lumiwick 起飞后 20 秒内把它打落                                  | 壮举：一场团本里 3 次在阳光亮起后 8 秒内打碎护盾                                              |
 | ja       | 偉業：1回の挑戦で、離陸から20秒以内にLumiwickを3回落とす                                 | 偉業：1回の挑戦で、光が差してから8秒以内にシールドを3回砕く                                   |
 | ko       | 업적: 한 번의 도전에서 이륙 20초 안에 Lumiwick 3번 떨어뜨리기                            | 업적: 한 번의 도전에서 빛이 켜지고 8초 안에 보호막 3번 깨기                                   |
 
@@ -316,7 +316,7 @@ Vietnamese at 667×375.
 | en       | Ground it three times to keep the heart open.          |
 | vi       | Kéo nó xuống ba lần để giữ tim mở.                     |
 | es       | Derríbalo tres veces para mantener el corazón abierto. |
-| zh-Hans  | 打落三次，让心脏保持打开。                             |
+| zh-Hans  | 打落三次，让心脏一直暴露。                             |
 | ja       | 3回落として心臓を開いたままにしよう。                  |
 | ko       | 세 번 떨어뜨려서 심장을 열어 둬요.                     |
 
@@ -353,7 +353,7 @@ The line is longer than today's: look at the how-to card at 667×375.
 | en       | Your player card, once earned          |
 | vi       | Thẻ người chơi, khi đã nhận            |
 | es       | Tu tarjeta de jugador, cuando lo ganes |
-| zh-Hans  | 获得后在玩家名片里                     |
+| zh-Hans  | 获得后显示在玩家名片上                 |
 | ja       | 獲得後、プロフィールで                 |
 | ko       | 획득 후 플레이어 카드에서              |
 
@@ -373,9 +373,20 @@ Japanese keeps プロフィール: that is what its player card is called.
 | en       | Training target    |
 | vi       | Bia tập            |
 | es       | Blanco de práctica |
-| zh-Hans  | 训练靶子           |
+| zh-Hans  | 训练靶             |
 | ja       | 練習用の的         |
 | ko       | 연습용 과녁        |
+
+## Each language's own lines, once its two readers agree
+
+The pull request takes these branches' game and website files.
+
+| Language | Settled at                            | Look at it on a screen first                                                             |
+| -------- | ------------------------------------- | ---------------------------------------------------------------------------------------- |
+| zh-Hans  | `d64b6820` on `claude/native-read-zh` | the Spire's long boss texts, the Ascendant raid details, the Plaza, the server's replies |
+
+At 667×375 in Chinese the Getting started heading (新手指引) loses its last
+pixels to the line under it, on main too: a layout fix, not a word.
 
 ## Account 2's, not in this pull request
 
