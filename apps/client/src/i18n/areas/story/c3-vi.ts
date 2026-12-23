@@ -1,12 +1,12 @@
 /** Vietnamese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
-import { c3ToTranslate } from "./c3-to-translate";
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
+  "story.win.c3-t8":
+    "Khi tối om, tìm Inkpurr nào có bóng. Đừng đánh, cứ đứng cạnh bạn ấy trong vùng sáng.",
   "story.ch3.gardener.title": "Người Làm Vườn",
   "story.ch3.teahouse.hintTitle": "Một Gợi Ý",
   "story.ch3.workshop.backOnTitle": "Gắn Lại Rồi",
@@ -166,7 +166,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.oh": "…Ồ.",
   "story.ch3.roof.aBit": "Hơi thôi hả?!",
   "story.ch3.roof.lamplighter":
-    "Nhìn kìa. Người thắp đèn làm sáng lại được mấy cái rồi.",
+    "Nhìn kìa. Mấy cái đèn lồng sáng lại rồi, nhờ người thắp đèn đó.",
   "story.ch3.roof.lostOnce":
     "Có lần mình bị lạc trong mê cung. Mình thắp đèn này lên, đợi có ai tới.",
   "story.ch3.yard.title": "Đứa Nào?",

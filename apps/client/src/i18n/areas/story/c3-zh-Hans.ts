@@ -1,12 +1,11 @@
 /** Simplified Chinese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
-import { c3ToTranslate } from "./c3-to-translate";
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
+  "story.win.c3-t8": "天黑下来后，找到有影子的那只。别打它。陪它站在光里。",
   "story.ch3.gardener.title": "园丁",
   "story.ch3.teahouse.hintTitle": "一个提示",
   "story.ch3.workshop.backOnTitle": "装回去了",

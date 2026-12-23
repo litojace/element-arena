@@ -1,12 +1,12 @@
 /** Japanese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
-import { c3ToTranslate } from "./c3-to-translate";
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
+  "story.win.c3-t8":
+    "暗くなったら、影のある子を探そう。たたかないで。灯りの中で、そばにいてあげよう。",
   "story.ch3.gardener.title": "庭師",
   "story.ch3.teahouse.hintTitle": "ヒントをひとつ",
   "story.ch3.workshop.backOnTitle": "元どおり",
@@ -152,7 +152,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.bitScary": "ちょっとこわかったよ。",
   "story.ch3.roof.oh": "…あ。",
   "story.ch3.roof.aBit": "ちょっとだけ？！",
-  "story.ch3.roof.lamplighter": "見て。あかり係が、またいくつか灯してくれた。",
+  "story.ch3.roof.lamplighter":
+    "見て。あかり係が、ランタンをまたいくつか灯してくれた。",
   "story.ch3.roof.lostOnce":
     "前に迷路で迷子になってね。これを灯して、誰か来るのを待ってたんだ。",
   "story.ch3.yard.title": "どれ？",

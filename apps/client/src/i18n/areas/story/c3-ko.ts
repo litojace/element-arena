@@ -1,12 +1,12 @@
 /** Korean: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
-import { c3ToTranslate } from "./c3-to-translate";
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
+  "story.win.c3-t8":
+    "어두워지면 그림자 있는 쪽을 찾아요. 때리지 말고, 빛 안에서 곁에 있어 줘요.",
   "story.ch3.gardener.title": "정원사",
   "story.ch3.teahouse.hintTitle": "힌트 하나",
   "story.ch3.workshop.backOnTitle": "다시 붙었다",
@@ -147,7 +147,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.bitScary": "조금은 무서웠어요.",
   "story.ch3.roof.oh": "…아.",
   "story.ch3.roof.aBit": "조금요?!",
-  "story.ch3.roof.lamplighter": "봐요. 등불지기가 몇 개를 다시 켰어요.",
+  "story.ch3.roof.lamplighter": "봐요. 등불지기가 등불을 몇 개 다시 켰어요.",
   "story.ch3.roof.lostOnce":
     "전에 미로에서 길을 잃었어요. 이걸 켜고 누가 오길 기다렸죠.",
   "story.ch3.yard.title": "어느 쪽?",
