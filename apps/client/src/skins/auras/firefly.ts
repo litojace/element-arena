@@ -212,13 +212,13 @@ function firefly(s: AuraStage, i: number, a: number) {
     shape(g, part(middle, u, 7.4, 2.9), WING, 0.92);
   };
   wing(1);
-  shape(g, part(tail, way, 6.6 * long + 1.2, 5.4, ROUND.large), BUG.ink);
+  shape(g, part(tail, way, 6.6 * long + 2.2, 6.4, ROUND.large), BUG.ink);
   shape(g, part(tail, way, 5.6 * long + 1, 4.3, ROUND.large), LAMP.edge);
   shape(g, part(tail, way, 5 * long + 0.8, 3.7, ROUND.large), LAMP.base, lamp);
   shape(g, part(on(-5.6), way, 2.6 * long, 1.8), LAMP.heart, lamp);
-  shape(g, part(on(2.6), way, 5.2 * long, 4.2), BUG.ink);
+  shape(g, part(on(2.6), way, 5.6 * long, 5), BUG.ink);
   shape(g, part(on(2.6), way, 4.2 * long, 3.1), BUG.base);
-  shape(g, part(on(7.4), way, 3.2, 3), BUG.ink);
+  shape(g, part(on(7.4), way, 4, 3.8), BUG.ink);
   shape(g, part(on(7.4), way, 2.2, 2), BUG.head);
   wing(-1);
 }

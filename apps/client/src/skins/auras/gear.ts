@@ -194,7 +194,9 @@ const cut = (grow: number) => {
   };
 };
 const METAL = cut(0),
-  INK = cut(1.4);
+  /** Dark enough round it to tell it from the wheel, brass on brass. */
+  LINE = 2.4,
+  INK = cut(LINE);
 /** Light on the upper half of a face, shade low down: from `from` round. */
 const crescent = (from: number, k0: number, k1: number) =>
   [k1, k0].map((k) => line((b) => cutAt(b, COG.r * k), from, from + 2.4, 3));
@@ -237,7 +239,7 @@ function cog(g: G, s: AuraStage, a: number, spin: number, m: Metal) {
     for (const tooth of of.teeth) shape(g, tooth.map(turned), tone);
   };
   // Its thickness: the barrel, then each tooth's flanks and top.
-  const [ink, metal] = [ends(1.4), ends(0)];
+  const [ink, metal] = [ends(LINE), ends(0)];
   strip(g, ink, ink.map(far), m.ink);
   strip(g, metal, metal.map(far), m.deep);
   for (const tooth of METAL.teeth) {

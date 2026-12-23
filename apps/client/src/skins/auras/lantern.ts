@@ -49,7 +49,9 @@ const rib = (k: number, grow = 0): Corner[] =>
     k * (BODY.w + grow) * Math.sqrt(1 - v * v * 0.86),
     v * (BODY.h + grow),
   ]);
-const INK = [...rib(-1, 1.4), ...rib(1, 1.4).reverse()];
+/** Dark lines wide enough to stand out from a wooden court at this size. */
+const LINE = 2.4;
+const INK = [...rib(-1, LINE), ...rib(1, LINE).reverse()];
 /** The panels between the ribs, from the left: darker toward the sides, the
  *  flame bright in the middle. */
 const GORES = [
@@ -66,7 +68,7 @@ const box = (w: number, y0: number, y1: number, by = 0): Corner[] => [
   [-w - by, y1 + by],
 ];
 const CAPS = [box(5.6, -10.6, -7.6), box(5.6, 7.6, 10.4)];
-const CAPS_INK = [box(5.6, -10.6, -7.6, 1.2), box(5.6, 7.6, 10.4, 1.2)];
+const CAPS_INK = [box(5.6, -10.6, -7.6, LINE), box(5.6, 7.6, 10.4, LINE)];
 /** How far the tassel's end hangs under the lantern's middle. */
 const HANG = 24;
 
@@ -93,10 +95,10 @@ function lantern(g: G, p: Pt, i: number, k: number, lean: number) {
     g,
     at(
       [
-        [-2.4, 13.6],
-        [2.4, 13.6],
-        [4.1, HANG + 1],
-        [-4.1, HANG + 1],
+        [-1.4 - LINE, 14],
+        [1.4 + LINE, 14],
+        [2.9 + LINE, HANG + LINE],
+        [-2.9 - LINE, HANG + LINE],
       ],
       tail,
     ),
