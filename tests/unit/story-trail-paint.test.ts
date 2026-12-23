@@ -155,7 +155,7 @@ describe("the story trails' painted pictures", () => {
 
       it("keep each scene inside its own span, apart from its neighbours'", () => {
         for (const p of placements) {
-          const span = sceneSpan(frame, p.stop, PROP_SHAPES[p.kind].between);
+          const span = sceneSpan(frame, p.stop, p.between);
           expect(
             p.box.x0,
             `${frame.ids[p.stop]} ${p.kind}`,
@@ -206,6 +206,24 @@ describe("the story trails' painted pictures", () => {
               );
           }
         expect(HIDE_CAP.group).toBeLessThanOrEqual(0.2);
+        expect(bad).toEqual([]);
+      });
+
+      // Trees stood right behind roofs in chapters 3 and 4, as if they grew
+      // out of them (23 Dec). A hedge may hide the foot of a trunk, no more.
+      it("grow nothing out of the top of a building", () => {
+        const FOOT = 0.2;
+        const bad = placements.flatMap((back) =>
+          placements
+            .filter(({ kind, y, box }) => {
+              const { landmark, flat } = PROP_SHAPES[kind];
+              if (!landmark || flat || y <= back.y) return false;
+              if (back.x <= box.x0 || back.x >= box.x1) return false;
+              const hidden = (back.y - box.y0) / (back.box.y1 - back.box.y0);
+              return hidden > FOOT;
+            })
+            .map((front) => `${back.scene}: ${back.kind} behind ${front.kind}`),
+        );
         expect(bad).toEqual([]);
       });
 
