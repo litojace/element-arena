@@ -1,0 +1,28 @@
+// Every bubble's lines as they are drawn, for looking at where words break.
+import { test } from "@playwright/test";
+import { appendFileSync } from "node:fs";
+import { openComic, showWholePage, stepOnce, type Size } from "./comic-reading";
+const ids = "opening canyon wall grove wishes wishesSafe square oldRing ring steps terrace landing promise festival fortySeven".split(" ");
+for (const run of (process.env.RUNS ?? "vi:667x375").split(","))
+  for (const id of ids)
+    test(`${run} ${id}`, async ({ browser }) => {
+      test.setTimeout(400_000);
+      const [lang, wh] = run.split(":");
+      const [width, height] = wh.split("x").map(Number);
+      const size: Size = { width, height, phone: width < 1000, ...(width > 800 && width < 1000 ? { inset: { left: 59, right: 59, top: 0, bottom: 21 } } : {}) } as Size;
+      const { page, context } = await openComic(browser, `ch6.${id}`, lang as never, size, {});
+      for (let n = 0; n < 40; n++) {
+        await showWholePage(page);
+        const at = await page.locator(".story-comic").getAttribute("data-page");
+        const all = await page.evaluate(() =>
+          [...document.querySelectorAll(".story-comic .sc-page.is-current .sc-words")].map((w) =>
+            [...w.querySelectorAll(".sc-line")].map((l) => l.textContent).join(" / ")));
+        for (const words of all) appendFileSync(process.env.OUT!, `${wh}\t${id}\t${at}\t${words}\n`);
+        const reply = page.locator(".story-comic .sc-reply");
+        if (await reply.count()) await reply.first().click();
+        else if (await page.locator(".story-comic .sc-next").isVisible())
+          await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+        if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
+      }
+      await context.close();
+    });

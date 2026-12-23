@@ -158,3 +158,16 @@ The shadows session's patch for chapter 6, on `770cd2cf7`. Pictures in `shadows/
 - `all-pages-0.webp` to `all-pages-5.webp`: all 93 pages with the new shadows.
 - `chair-before-after-3x.webp`: Granny Maple's chair had a thin smudge under one rocker; its shade now touches under both and falls to the right. (`all-pages` shows it before.)
 - `skull-before-after-3x.webp`: the skull in the canyon's sand peeped out behind Pyranda's tail; Pyranda stands a little further right.
+
+## Last fixes (23 Dec)
+
+Pictures in `last-fixes/`, 667x375.
+
+- `soup-before-after-3x.webp`: the tail of "What for? Soup?" lay on Lumiwick's flame. On desktop three more terrace pages (where-it-hides, hide-in-the-sky, your-flame) still touch it: `aim` on claude/story-on-new-cast (54fd28baf) is the fix for all of them.
+- `wax-tail-before-after-3x.webp`: your tail was cut by the panel's edge.
+- `zip-runs-4x.webp`: Zip's shadow runs along with Zip.
+- `go-on-ahead-vi-es-zh.webp`: Cindrake sends you on ahead alone.
+- `vietnamese-opening-steps-terrace.webp`: no word split over two lines.
+
+Tools: `tools/zz-lines.spec.ts.txt` (copy to tests/visual as zz-lines.spec.ts; OUT, RUNS=vi:667x375) writes every bubble's lines; `breaks.py` lists the breaks; `hold.py <lines.tsv> <c6-vi.ts> [--write]` holds the compounds in its list.
+Red unit tests left, all waiting for chapters 2 to 5 and the trails: story-briefing-line, story-catalog, story-comic-cast (2: chapter 3's opening, Tidelotl), story-hum-lights, story-scenery, story-trail-paint (3), story-why, story-win.
