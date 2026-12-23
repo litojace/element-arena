@@ -1,8 +1,31 @@
 /** What every comic of chapter 2, "Tide's Out", has in common. */
+import type { MessageKey } from "../../../i18n";
 import type { Comic, ComicPage, ComicPlace, ThingInHand } from "../comic-types";
 
+/**
+ * Each comic's own title, in the order they come: over its pages, on its stop
+ * and in the Notebook's list, before it is read. So none gives its page away.
+ */
+const TITLES = {
+  opening: "story.ch2.title",
+  pearls: "story.ch2.pearls.title",
+  wreck: "story.ch2.wreck.title",
+  roof: "story.ch2.roof.title",
+  "roof-clear": "story.ch2.roofClear.title",
+  slide: "story.ch2.slide.title",
+  rules: "story.ch2.rules.title",
+  ice: "story.ch2.ice.title",
+  reeds: "story.ch2.reeds.title",
+  came: "story.ch2.came.title",
+  stuck: "story.ch2.stuck.title",
+  marsh: "story.ch2.marsh.title",
+  practice: "story.ch2.practice.title",
+  idol: "story.ch2.idol.title",
+  ending: "story.ch2.ending.title",
+} satisfies Record<string, MessageKey>;
+
 export const chapter2 = (
-  id: string,
+  id: keyof typeof TITLES,
   place: ComicPlace,
   pages: ComicPage[],
 ): Comic => ({
@@ -10,7 +33,7 @@ export const chapter2 = (
   place,
   element: "water",
   kicker: "story.ch2.kicker",
-  title: "story.ch2.title",
+  title: TITLES[id],
   pages,
 });
 

@@ -5,6 +5,21 @@ import type { storyC2 } from "./c2-en";
 const lines: Lines<typeof storyC2> = {
   "story.ch2.kicker": "Capítulo 2",
   "story.ch2.title": "Cuando baja la marea",
+  // Each comic's own, in the order they come.
+  "story.ch2.pearls.title": "A las canicas",
+  "story.ch2.wreck.title": "Por mi cuenta",
+  "story.ch2.roof.title": "La flota completa",
+  "story.ch2.roofClear.title": "Todo despejado",
+  "story.ch2.slide.title": "Ups",
+  "story.ch2.rules.title": "Son las reglas",
+  "story.ch2.ice.title": "No le digas a Puddle",
+  "story.ch2.reeds.title": "Solo es musgo",
+  "story.ch2.came.title": "Más vale tarde",
+  "story.ch2.stuck.title": "Pésimos modales",
+  "story.ch2.marsh.title": "Dilo más despacio",
+  "story.ch2.practice.title": "El camino de hielo",
+  "story.ch2.idol.title": "Por orden de la Corona",
+  "story.ch2.ending.title": "Quién se queda",
   "story.ch2.before.hum":
     "Siete Guardianes sostienen el Son, la canción de fondo del mundo.",
   "story.ch2.before.count":
@@ -189,7 +204,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t2":
     "Las gemas son perlas de Coral. Gánales a la marea y a los Ecos.",
   "story.why.c2-s2":
-    "El barco del capitán está en un techo, con dos Ecos. Sácalos.",
+    "El barco del capitán está en un techo, con Ecos a bordo. Sácalos.",
   "story.why.c2-t3":
     "Los Ecos llegan montados en la marea. Todo va más rápido.",
   "story.why.c2-t4": "Quien gane baja primero. Glacelle quiere bajar primero.",

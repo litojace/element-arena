@@ -5,6 +5,21 @@ import type { storyC2 } from "./c2-en";
 const lines: Lines<typeof storyC2> = {
   "story.ch2.kicker": "第2章",
   "story.ch2.title": "潮が引くとき",
+  // Each comic's own, in the order they come.
+  "story.ch2.pearls.title": "ビー玉遊び",
+  "story.ch2.wreck.title": "当然、ひとりで",
+  "story.ch2.roof.title": "全艦隊",
+  "story.ch2.roofClear.title": "片づきました",
+  "story.ch2.slide.title": "おっと",
+  "story.ch2.rules.title": "それがルール",
+  "story.ch2.ice.title": "Puddleには内緒",
+  "story.ch2.reeds.title": "ただのコケ",
+  "story.ch2.came.title": "やっと来た",
+  "story.ch2.stuck.title": "ずいぶん失礼な誰かさん",
+  "story.ch2.marsh.title": "もうちょっとゆっくり",
+  "story.ch2.practice.title": "氷の道",
+  "story.ch2.idol.title": "王の命令である",
+  "story.ch2.ending.title": "残るのは、誰？",
   "story.ch2.before.hum":
     "七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。",
   "story.ch2.before.count":
@@ -184,7 +199,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t1": "Tidefinについていこう。でないと、ひとりで行っちゃう。",
   "story.why.c2-t2": "ジェムはCoralの真珠！潮とエコーより先に集めよう。",
   "story.why.c2-s2":
-    "屋根の上のBarnacle船長の船に、エコーがふたり。どいてもらおう。",
+    "屋根の上のBarnacle船長の船に、エコーがいる。どいてもらおう。",
   "story.why.c2-t3": "エコーが潮に乗ってやってくる。何もかもが速くなる。",
   "story.why.c2-t4": "勝ったほうが先にすべる。Glacelleも先にすべりたい。",
   "story.why.c2-s1":
