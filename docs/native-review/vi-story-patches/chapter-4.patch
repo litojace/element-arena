@@ -1,0 +1,56 @@
+diff --git a/apps/client/src/i18n/areas/story/c4-vi.ts b/apps/client/src/i18n/areas/story/c4-vi.ts
+index 5932bea2..457e21ee 100644
+--- a/apps/client/src/i18n/areas/story/c4-vi.ts
++++ b/apps/client/src/i18n/areas/story/c4-vi.ts
+@@ -35,16 +35,16 @@ const lines: Lines<typeof storyC4> = {
+   "story.ch4.opening.anyway":
+     "Mà thôi! Chớp mắt là mất dấu mình. Theo nghĩa đen.",
+   "story.ch4.opening.catchMe": "Bắt được mình thì mình kể cho nghe!",
+-  "story.ch4.roof.title": "Rỉ Ra Rồi",
++  "story.ch4.roof.title": "Tràn Ra Rồi",
+   "story.ch4.roof.caughtMe":
+     "Được rồi, bạn bắt được mình. Lát nữa mình kể. Hứa đó.",
+   "story.ch4.roof.except": "Mọi chuyện mình đều thấy trước rồi. Chỉ trừ—",
+   "story.ch4.roof.myNap": "—giấc ngủ này. Khò…",
+   "story.ch4.roof.strongest": "…mạnh nhất… khắp bầu trời…",
+   "story.ch4.roof.itLeaked":
+-    "…Giấc mơ của Zest rỉ ra đó. Trong đó ai cũng có sẵn tuyệt chiêu.",
++    "…Giấc mơ của Zest tràn ra ngoài đó. Trong đó ai cũng có sẵn tuyệt chiêu.",
+   "story.ch4.roof.onTheBridge":
+-    "Mà nó nằm chắn ngay trên cầu. Nên mình phải đi xuyên qua.",
++    "Mà nó nằm chắn ngay trên cầu. Nên tụi mình phải đi xuyên qua.",
+   "story.ch4.field.title": "Lại Đếm Lộn",
+   "story.ch4.field.popped":
+     "Bụp! Zest thắng rồi. Trong mơ thôi. Nhìn bạn ấy cười kìa.",
+@@ -65,11 +65,11 @@ const lines: Lines<typeof storyC4> = {
+   "story.ch4.edge.gettingAway":
+     "—bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên.",
+   "story.ch4.edge.echoesToo":
+-    "Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó.",
++    "Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao do trận giao lưu cũ để lại đó.",
+   "story.ch4.edge.bringBack": "Bạn mang mấy giấc mơ về giùm mình nha?",
+   "story.ch4.edge.dontLook": "Đừng nhìn xuống. Mình thì lúc nào cũng nhìn.",
+   "story.ch4.edge.allFive":
+-    "Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ.",
++    "Đủ năm giấc mơ! Giấc này của mình. Mơ thấy mình dậy đúng giờ.",
+   "story.ch4.dome.foresee": "Mình thấy sao sắp rơi trúng bạn. Ba giây nữa.",
+   "story.ch4.dome.isThatWhat": "Mystowl lúc tỉnh là như vậy đó hả?",
+   "story.ch4.dome.theStars":
+@@ -132,7 +132,7 @@ const lines: Lines<typeof storyC4> = {
+   "story.ch4.morning.tryThis": "Ăn thử đi. Bánh mochi đó.",
+   "story.ch4.morning.justNice": "Không có ý gì đâu. Chỉ là món ngon thôi.",
+   "story.ch4.morning.firstInWeeks":
+-    "Suốt mấy tuần, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng.",
++    "Mấy tuần rồi, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng.",
+   "story.ch4.morning.nobodys":
+     "Có một giấc mơ cứ bám lấy ta. Không phải của ai hết.",
+   "story.ch4.morning.loudWrong": "Ồn. Sai.",
+@@ -162,7 +162,7 @@ const lines: Lines<typeof storyC4> = {
+     "Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác.",
+   "story.ch4.evening.gettingWorse": "Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao?",
+   "story.ch4.evening.hearNothing":
+-    "Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.",
++    "Thì tới một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.",
+   "story.ch4.evening.nothingAtAll": "…Không nghe gì hết? Một chút cũng không?",
+   "story.ch4.evening.weFindIt":
+     "Có thứ gì đó đi khắp nơi làm Tiếng Ngân lệch. Vậy tụi mình đi tìm nó.",

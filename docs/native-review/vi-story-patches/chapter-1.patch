@@ -1,0 +1,77 @@
+diff --git a/apps/client/src/i18n/areas/story/c1-vi.ts b/apps/client/src/i18n/areas/story/c1-vi.ts
+index 4c60eaa4..e2ba68ad 100644
+--- a/apps/client/src/i18n/areas/story/c1-vi.ts
++++ b/apps/client/src/i18n/areas/story/c1-vi.ts
+@@ -34,7 +34,7 @@ const lines: Lines<typeof storyC1> = {
+     "Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.",
+   "story.ch1.planA.itNaps": "Phải, tảng đá hồi nãy đó. Cụ hay ngủ lắm.",
+   "story.ch1.planA.theKeeper":
+-    "Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy.",
++    "Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột là núi đúng tông, làng dậy.",
+   "story.ch1.planA.thisWeek":
+     "Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống.",
+   "story.ch1.planA.wonky":
+diff --git a/apps/client/src/i18n/areas/story/vi.ts b/apps/client/src/i18n/areas/story/vi.ts
+index b230545c..b1345603 100644
+--- a/apps/client/src/i18n/areas/story/vi.ts
++++ b/apps/client/src/i18n/areas/story/vi.ts
+@@ -16,7 +16,7 @@ const lines: Lines<typeof story> = {
+   "story.title.ally": "Đồng minh",
+   "story.echo.name": "Echo {name}",
+   "story.rule.noUltimate":
+-    "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
++    "Màn này không dùng tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
+ 
+   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",
+   "story.stage.main": "Màn {n}",
+@@ -37,19 +37,20 @@ const lines: Lines<typeof story> = {
+   "story.result.leave": "Rời đi",
+   "story.result.stars": "{n}/3 sao",
+   "story.goal.clear": "Qua màn",
+-  "story.goal.under": "Thắng trong dưới {s} giây",
+-  "story.goal.lastWaveUnder": "Dọn đợt cuối trong dưới {s} giây",
+-  "story.goal.eachWaveUnder": "Dọn mỗi đợt trong dưới {s} giây",
++  "story.goal.under": "Thắng trong vòng {s} giây",
++  "story.goal.lastWaveUnder": "Dọn đợt cuối trong vòng {s} giây",
++  "story.goal.eachWaveUnder": "Dọn mỗi đợt trong vòng {s} giây",
+   "story.goal.noDown": "Không lần nào bị hạ",
+   "story.goal.teamNoDown": "Không ai bên bạn bị hạ",
+   "story.goal.allyNoDown": "Giữ {names} không bị hạ",
+   "story.goal.everyRound": "Thắng mọi hiệp",
+-  "story.goal.roundAbove": "Thắng một hiệp với trên {pct}% máu",
++  "story.goal.roundAbove": "Thắng một hiệp khi còn trên {pct}% máu",
+   "story.goal.roundFromBelow": "Thắng một hiệp khi còn dưới {pct}% máu",
+   "story.goal.allKos": "Tự tay hạ hết đối thủ trong một hiệp",
+-  "story.goal.roundsOnCircle": "Thắng mọi hiệp bằng giữ vòng",
+-  "story.goal.ultimate": "Trúng tuyệt chiêu ×{n}",
+-  "story.goal.teamUltimates": "Thắng một hiệp mà cả đội đều trúng tuyệt chiêu",
++  "story.goal.roundsOnCircle": "Thắng mọi hiệp bằng cách giữ vòng",
++  "story.goal.ultimate": "Tung trúng tuyệt chiêu ×{n}",
++  "story.goal.teamUltimates":
++    "Thắng một hiệp mà cả đội đều tung trúng tuyệt chiêu",
+   "story.goal.noUltimate": "Thắng mà không dùng tuyệt chiêu",
+   "story.goal.hazardHits.one": "Dính bẫy sân tối đa 1 lần",
+   "story.goal.hazardHits.other": "Dính bẫy sân tối đa {n} lần",
+diff --git a/apps/client/src/i18n/areas/storymap/vi.ts b/apps/client/src/i18n/areas/storymap/vi.ts
+index fa6302ca..9967c37f 100644
+--- a/apps/client/src/i18n/areas/storymap/vi.ts
++++ b/apps/client/src/i18n/areas/storymap/vi.ts
+@@ -38,7 +38,8 @@ const lines: Lines<typeof storymap> = {
+   "storymap.locked.soon": "Sắp ra mắt",
+   "storymap.locked.date": "Ra mắt {date}",
+   "storymap.locked.update": "Chương này cần bản mới",
+-  "storymap.offline": "Không tải được sao của bạn. Đang hiện bản đồ mới tinh.",
++  "storymap.offline":
++    "Không tải được sao của bạn. Bản đồ tạm thời chưa có sao.",
+ 
+   "storymap.comic": "Truyện tranh",
+   "storymap.comic.line": "Mọi chuyện bắt đầu từ đây. Lấy bịch snack đi.",
+@@ -51,7 +52,7 @@ const lines: Lines<typeof storymap> = {
+   "storymap.kind.elite": "Tinh anh",
+   "storymap.kind.keeper": "Thú Giữ Nốt",
+   "storymap.play": "Chơi",
+-  "storymap.locked.stage": "Qua màn trước nó đã",
++  "storymap.locked.stage": "Qua màn trước đã",
+   "storymap.goals": "Ba ngôi sao",
+   "storymap.reward": "Lần đầu qua màn",
+   "storymap.reward.paid": "Lần đầu qua màn · đã nhận",

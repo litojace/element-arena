@@ -1,0 +1,22 @@
+diff --git a/apps/client/src/i18n/areas/story/c5-vi.ts b/apps/client/src/i18n/areas/story/c5-vi.ts
+index 698b4528..c0dfe60a 100644
+--- a/apps/client/src/i18n/areas/story/c5-vi.ts
++++ b/apps/client/src/i18n/areas/story/c5-vi.ts
+@@ -137,7 +137,7 @@ const lines: Lines<typeof storyC5> = {
+   "story.ch5.shade.letsSayIWon":
+     "Coi như mình thắng nha. …Không hả? Thôi được, bạn thắng. Đừng kể Gilt nghe.",
+   "story.ch5.shade.polishedDaily":
+-    "Mỏ pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không?",
++    "Cái mỏ pha lê này ngày nào mình cũng đánh bóng. Bạn biết ai dạy mình không?",
+   "story.ch5.shade.wholeShell":
+     "Prismell đó. Prismell đánh bóng nguyên cái vỏ. Không sót ngày nào.",
+   "story.ch5.shade.scaredOfASmudge":
+@@ -293,7 +293,7 @@ const lines: Lines<typeof storyC5> = {
+     "Thắng buổi diễu hành của Trinket, lấy lại thấu kính cho Halcyra.",
+   "story.why.c5-t8": "Prismell không chịu giảm sáng, mà cũng không nói vì sao.",
+   "story.win.c5-t8":
+-    "Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.",
++    "Chuyền tia nắng tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.",
+   "story.name.c5-t1": "Ồ, Lấp Lánh",
+   "story.name.c5-t2": "Chói Lòa",
+   "story.name.c5-t3": "Vườn Gương",

@@ -1,0 +1,13 @@
+diff --git a/apps/client/src/i18n/areas/story/c7-vi.ts b/apps/client/src/i18n/areas/story/c7-vi.ts
+index 49a0cf84..71fc8c5c 100644
+--- a/apps/client/src/i18n/areas/story/c7-vi.ts
++++ b/apps/client/src/i18n/areas/story/c7-vi.ts
+@@ -79,7 +79,7 @@ const lines: Lines<typeof storyC7> = {
+   "story.ch7.listen.twoShort":
+     "Bảy nốt nhạc, mà có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hết hả?",
+   "story.ch7.listen.lastWord":
+-    "Mà có đủ bảy nốt đi nữa, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.",
++    "Mà dù đủ bảy nốt đi nữa, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.",
+   "story.ch7.listen.whatWord": "Vậy chữ đó là chữ gì?!",
+   "story.ch7.listen.hopedYouKnew": "…Mình đang mong bạn biết đó.",
+   "story.ch7.listen.ifItRuns":

@@ -1,0 +1,22 @@
+diff --git a/apps/client/src/i18n/areas/story/c2-vi.ts b/apps/client/src/i18n/areas/story/c2-vi.ts
+index 5fe5c342..2b93dbe1 100644
+--- a/apps/client/src/i18n/areas/story/c2-vi.ts
++++ b/apps/client/src/i18n/areas/story/c2-vi.ts
+@@ -116,7 +116,7 @@ const lines: Lines<typeof storyC2> = {
+   "story.ch2.marsh.nowTwo": "…Khoan. Sao giờ thành hai đứa?",
+   "story.ch2.marsh.see": "THẤY CHƯA?\nCÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN.",
+   "story.ch2.marsh.leftTwo":
+-    "Giao lưu xong là có Echo ở lại. Trận này để lại hai đứa. Tidelotl đúng một nửa.",
++    "Giao lưu xong là Echo ở lại. Trận này để lại hai đứa. Tidelotl nói đúng một nửa.",
+   "story.ch2.practice.iceRoad":
+     "Glacelle đóng băng mặt nước thành con đường tới đền của Tidelotl.",
+   "story.ch2.practice.halt":
+@@ -174,7 +174,7 @@ const lines: Lines<typeof storyC2> = {
+   "story.keeper.atPeace": "{title} · YÊN LÒNG RỒI",
+   "story.encore.c2-t8": "Tidelotl đánh đau hơn 50%.",
+   "story.win.c2-t8":
+-    "Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng của bạn mình, và của nhà vua.",
++    "Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng để cứu đồng đội và nhà vua.",
+   "story.keeper.kingsBubble": "Bong bóng của vua: mỗi bạn đánh ba cái!",
+   "story.line.c2TidefinHoldStill":
+     "Tidefin: Bấm đánh liên tục đi! Mình tới đây!",
