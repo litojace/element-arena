@@ -34,6 +34,7 @@ import {
   type Mood,
   type SkinLook,
 } from "../creature-design";
+import { frontPartOrder } from "../creature-part-order";
 import { profilePartOrder, REAR_ARMS_MIRRORED } from "../creature-profile";
 import {
   EMOTE_MOODS,
@@ -61,22 +62,10 @@ const FACE: readonly CreaturePart[] = [
   "flame",
   "hat",
 ];
-/** Front-view drawing order: the sprite's own (creature-design.ts). */
-const ORDER: readonly CreaturePart[] = [
-  "tail",
-  "wings",
-  "backpiece",
-  "legL",
-  "legR",
-  "body",
-  "armL",
-  "armR",
-  "earFar",
-  "head",
-  "ears",
-  "eyes",
-  "flame",
-  "hat",
+/** Front-view drawing order: the sprite's own (creature-part-order.ts), but
+ *  with the scarf last, over the head's pictures, which are painted as one. */
+export const frontOrder = (id: CharacterId): readonly CreaturePart[] => [
+  ...frontPartOrder(id).filter((part) => part !== "scarf"),
   "scarf",
 ];
 
@@ -354,7 +343,9 @@ export function plazaRig(
       raisedSvg = rising.length
         ? creatureSvgRenderer(id, view, "normal", look, flat, "raised")
         : null;
-    for (const part of view === "down" ? ORDER : profilePartOrder(view, id)) {
+    for (const part of view === "down"
+      ? frontOrder(id)
+      : profilePartOrder(view, id)) {
       if (!have.has(part)) continue;
       const l = partLayout(id, part, view, look);
       const pieces = (part === "wings" && wingArms(rig, l.box)) || [

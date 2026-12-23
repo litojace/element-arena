@@ -14,11 +14,13 @@ import {
   type Arm,
   type ArmPose,
 } from "../../apps/client/src/plaza/plaza-arms";
+import { frontPartOrder } from "../../apps/client/src/creature-part-order";
 import {
   EMOTE_MOVES,
   emotePose,
   restPose,
 } from "../../apps/client/src/plaza/plaza-emote-moves";
+import { frontOrder } from "../../apps/client/src/plaza/plaza-rig";
 import { gaitPose } from "../../apps/client/src/plaza/plaza-gait";
 import { rodHand } from "../../apps/client/src/plaza/plaza-rod-hand";
 import type { PlazaView } from "../../apps/client/src/plaza/plaza-view";
@@ -152,6 +154,18 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     ]);
     expect(cut("mystowl", "up")).toBeNull();
     expect(cut("lumoth", "down")).toBeNull();
+  });
+
+  it("draws a champion's parts in the game's own order, the scarf last", () => {
+    for (const id of IDS) {
+      const order = frontOrder(id),
+        own = frontPartOrder(id);
+      expect(order.at(-1), id).toBe("scarf");
+      expect(order.slice(0, -1), id).toEqual(own.filter((p) => p !== "scarf"));
+    }
+    // Mystowl's cape hangs behind the wings that are its arms.
+    const mystowl = frontOrder("mystowl");
+    expect(mystowl.indexOf("backpiece")).toBeLessThan(mystowl.indexOf("wings"));
   });
 
   it("holds the fishing rod in the free paw, clear of the head", () => {
