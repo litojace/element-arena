@@ -175,7 +175,8 @@ An Echo (`echo: true` on its actor) is see-through and violet, as the one a
 player then fights (`figure-wash.ts`), whoever it copies: a green champion's
 violet has its green taken out, or it would look gray. Somebody's copy that is
 no Echo (Inkpurr's, chapter 3) takes `copy: true` instead: see-through, in its
-own colours.
+own colours. `echo: "dense"` shows more of an Echo, for one before a busy wall
+whose lines would cross its face.
 
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
 for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
@@ -259,7 +260,8 @@ pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
 `crest` bends a champion's crest and tugs it, `bears` puts Cragmuff's forehead
 to the ground under its mountain (`lifts`: when it looks up from it).
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
-lantern hangs on a post).
+lantern hangs on a post). A thing in hand with `fillsHands` (`has`) does the
+same for a champion whose own look holds something, which would lie over it.
 
 ## Things in a panel
 
