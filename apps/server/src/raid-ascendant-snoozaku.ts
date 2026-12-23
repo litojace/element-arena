@@ -264,7 +264,7 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
       if (!this.snoozeAscendant()) return super.dreamSeconds();
       const solo = this.raid.partySize === 1;
       if (this.twinMode) return solo ? A.twin.soloSeconds : A.twin.seconds;
-      return solo ? A.solo.seconds : super.dreamSeconds();
+      return solo ? A.solo.seconds : A.dreamSeconds;
     }
     /**
      * A new dream; in a Twin Dream a second Dreamer shares it (a raider

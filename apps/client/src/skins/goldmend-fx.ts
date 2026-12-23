@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
+import { BLADE_LENGTH, crescentBlade } from "./crescent-blade";
 import { fxGroundY, groundFlat, groundRing } from "./fx-ground";
 import {
   ELEMENT_LIGHT,
@@ -11,6 +12,7 @@ import {
 import { ringSize, type RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
+import { span } from "./fx-timing";
 
 /**
  * The Goldmend Mythicals' effects (proposal, draft 4), drawn like the Void
@@ -59,9 +61,6 @@ const GILT = hex(GLAZE.gilt),
   INK = hex(GLAZE.ink),
   SHADE = hex(GLAZE.shade);
 const ease = (k: number) => 1 - (1 - k) * (1 - k);
-const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
-/** 0 → 1 over [a, b] of a moment's progress. */
-const span = (k: number, a: number, b: number) => clamp01((k - a) / (b - a));
 /** 0 → 1 → 0 over [a, b]. */
 const bump = (k: number, a: number, b: number) =>
   Math.sin(span(k, a, b) * Math.PI);
@@ -827,17 +826,16 @@ function ultimate(
       const sweep = ease(span(k, 0.05, 0.6));
       const a = -Math.PI / 2 + sweep * Math.PI * 2;
       const fade = 1 - span(k, 0.6, 1);
-      for (let j = 0; j < 7; j++) {
-        const aj = a - j * 0.16;
-        if (aj < -Math.PI / 2) break;
-        const p = onGround(ctx, aj, R),
-          q = onGround(ctx, aj, R * 0.7);
-        const layer = p.front ? ctx.g : ctx.under;
-        layer
-          .lineStyle((9 - j) * sc, j ? color : hot, (1 - j / 7) * fade)
-          .lineBetween(q.x, q.y, p.x, p.y);
-      }
+      // The ring first: the blade runs along it, over it.
       fadingRing(ctx, R * 2, color, 0.8 * bump(k, 0.05, 1), 4 * sc);
+      // It grows out of the point it starts from, then sweeps whole.
+      const length = Math.min(BLADE_LENGTH, sweep * Math.PI * 2);
+      for (const piece of crescentBlade(a, length, R, (angle, r) =>
+        onGround(ctx, angle, r),
+      ))
+        (piece.front ? ctx.g : ctx.under)
+          .fillStyle(piece.core ? hot : color, piece.alpha * fade)
+          .fillPoints(piece.points, true);
       const e = bump(k, 0.1, 0.9);
       if (e > 0) {
         const cy = ctx.y - 38 * sc;

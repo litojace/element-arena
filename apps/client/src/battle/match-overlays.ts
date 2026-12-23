@@ -56,7 +56,9 @@ import { shareResult } from "../share-card";
 import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
 import { renderStoryResults } from "../story/story-results";
+import { fighterName } from "./fighter-name";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
+import { knockoutPaused } from "./knockout-pause";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
 import { resultSerial } from "./battle-state";
 import type { BattleHudDeps as Deps } from "../main";
@@ -159,6 +161,14 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
   // the same .countdown-card, so the full-screen rules apply to both. The
   // Reveal is the players' briefing; watchers have their own.
   const player = !!myId || !watching;
+  // A knockout ended play: the court stays in view first (knockout-pause.ts).
+  if (knockoutPaused()) {
+    setHudHidden($("spectate"), true);
+    setOverlayMarks(overlay, {});
+    setOverlayMarkup(overlay, "");
+    overlay.style.pointerEvents = "none";
+    return;
+  }
   // Solo test mode starts straight away, with no briefing to load behind:
   // its own cover until this device has the arena, so the court and the
   // fighters never pop in (arenaLoading gives up after its cap).
@@ -262,7 +272,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
         const waiting = delay === "wait";
         const c = CHARACTERS[p.character];
         const you = p.id === myId;
-        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(elementName(c.element))} · ${escape(fighterRole(c))}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
+        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(elementName(c.element))} · ${escape(fighterRole(c))}</span><small class="rv-player" title="${escape(fighterName(p))}">${escape(fighterName(p))}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(fighterName(p))}</small></div>` : ""}</div>`;
       };
       const mine = (p: Fighter) => teamOf(p) === teamOf(me);
       const youFirst = (list: Fighter[]) =>

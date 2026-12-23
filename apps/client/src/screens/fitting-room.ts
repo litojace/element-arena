@@ -23,7 +23,7 @@ import {
   stageSideRoom,
   stageSideZoom,
 } from "../shop-preview-layout";
-import { DRAWN_ENTRANCES } from "../skins/collection-fx";
+import { sceneRoom } from "../skins/collection-fx";
 import {
   cartArt,
   cartBill,
@@ -410,12 +410,6 @@ export function openFittingRoom(
       if (frame.getAttribute(name) !== nextFrame.getAttribute(name))
         frame.setAttribute(name, nextFrame.getAttribute(name) ?? "");
     frame.dataset.tier = now.dataset.tier;
-    const stars = frame.querySelector(":scope > .frame-stars");
-    const nextStars = nextFrame.querySelector(":scope > .frame-stars");
-    if (!stars?.isEqualNode(nextStars)) {
-      stars?.remove();
-      if (nextStars) frame.append(nextStars.cloneNode(true));
-    }
     old.replaceWith(now.cloneNode(true));
   }
   /**
@@ -434,26 +428,26 @@ export function openFittingRoom(
     // A phone's band for Entrance and Victory (--fit-drop), as the rig reads it.
     const band = fitDrop(host);
     const action = host.dataset.previewAction ?? "idle";
-    // A drawn entrance as wide as the stage zooms the camera out (the rig's
+    // A drawn scene as wide as the stage zooms the camera out (the rig's
     // own camera: shop-preview.ts sideZoom).
-    let entrance: string | undefined;
+    let look: { entrance?: string; victory?: string };
     try {
-      entrance = JSON.parse(
+      look = JSON.parse(
         decodeURIComponent(host.dataset.previewLook ?? "%7B%7D"),
-      ).entrance;
+      );
     } catch {
-      entrance = undefined;
+      look = {};
     }
+    const scene = sceneRoom(action, look);
     const box = previewViewBox(
       action,
       Math.max(1, Math.round((SHOP_PREVIEW.width * height) / width)),
       (band * SHOP_PREVIEW.width) / width,
       stageSideZoom(
         stageSideRoom(host, host.closest(".fit-stage")),
-        action === "entrance" && entrance
-          ? (DRAWN_ENTRANCES[entrance]?.reach.w ?? 0) / 2
-          : 0,
+        scene.half,
       ),
+      scene.top,
     );
     host
       .querySelectorAll(":scope > .stage-light, .shop-preview-fallback > svg")

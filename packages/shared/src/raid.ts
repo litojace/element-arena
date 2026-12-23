@@ -9,7 +9,7 @@ export * from "./raid-prismatail.js";
 import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
-import { inMeters } from "./units.js";
+import { inMeters, meters } from "./units.js";
 import {
   ASCENDANT_CRAGMUFF_CHAPTERS,
   ASCENDANT_INKPURR_CHAPTERS,
@@ -341,9 +341,9 @@ export const RAID_ATTACKS: Record<
     name: "Light Relay",
     view: "court",
     answer: "mirrors",
-    tip: "Stand between the skylight and a mirror. Hit mirrors to rotate them 45\u00b0. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
+    tip: "Stand between the skylight and a mirror. Press Turn mirror beside one to turn it 45\u00b0. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
     summary:
-      "Connect skylight \u2192 raider \u2192 mirrors \u2192 heart. Hit a mirror to turn its arrow.",
+      "Connect skylight \u2192 raider \u2192 mirrors \u2192 heart. Press Turn mirror to turn an arrow.",
   },
   "dive-bomb": {
     name: "Dive Bomb",
@@ -368,7 +368,7 @@ export const RAID_ATTACKS: Record<
   },
   "scorched-earth": {
     name: "Scorched Earth",
-    tip: "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's Undertow puts out the patches along its current.",
+    tip: "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's River Dash puts out the patches it crosses.",
     summary: "Fire patches grow over time. Ground the boss to shrink them.",
   },
   "heat-mark": {
@@ -824,6 +824,19 @@ export const TIDEWYRM = {
   /** Voltkit's Static Lance on a stranded Tidewyrm (water conducts). */
   lanceStagger: 15,
 } as const;
+/** How long High Tide lasts (s): longer for a Spring Tide Tidelotl. */
+export const highTideSeconds = (trait: RaidTrait | undefined) =>
+  trait === "spring-tide"
+    ? TIDEWYRM.highTide.springSeconds
+    : TIDEWYRM.highTide.seconds;
+/** How far High Tide's water is in at `time`: 0 as it starts to hurt, 1 (all in) 0.6 s later. */
+export const highTideRise = (
+  { floodUntil = 0, trait }: Pick<RaidState, "floodUntil" | "trait">,
+  time: number,
+) => {
+  const since = time - (floodUntil - highTideSeconds(trait));
+  return Math.min(1, Math.max(0, since / 0.6));
+};
 /**
  * Gloomshade's numbers (docs/raid-roster-design.md §5.2). Damage is before
  * the Peril multiplier.
@@ -832,9 +845,10 @@ export const GLOOMSHADE = {
   id: "gloomshade",
   // The internal id stays "gloomshade" (stats, progress, database rows); players see Inkpurr.
   name: "Inkpurr",
-  // Finding the real one costs a solo raider more time than a party, so
-  // more of its health comes with each extra raider than for the others.
-  health: { base: 1050, perExtraPlayer: 1000, gilded: 1.12 },
+  // Finding the real one costs a solo raider more time than a party, so its
+  // base is low. Each extra raider brings as much as keeps a pair's share at
+  // a solo raider's, never above it (tests/unit/raid-party-health.test.ts).
+  health: { base: 1050, perExtraPlayer: 730, gilded: 1.12 },
   perilDamage: [1, 1, 1.25, 1.5],
   cadence: { normal: 4.8, restless: 4.4, finalPhase: 0.85 },
   /** The Lantern Yard's four lanterns and how far their light reaches. */
@@ -1324,7 +1338,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
       name: "Dawn",
       objective: "Carry skylight through mirrors into the shielded heart.",
       detail: inMeters(
-        "Stand within the skylight ring to take the beam. Light travels up to 300px between raiders and mirror posts, and 260px into the heart. Hit a mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
+        "Stand within the skylight ring to take the beam. Light travels up to 300px between raiders and mirror posts, and 260px into the heart. Beside a mirror, press Turn mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
       ),
     },
     {
@@ -1355,7 +1369,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
     },
     {
       name: "Blazing Sky",
-      objective: "Ground it twice to keep the heart open.",
+      objective: "Ground it three times to keep the heart open.",
       detail:
         "Team braziers stay lit for 3.5 seconds (4.5 for a pair), while solo keeps the longer timer. Dives turn and come back. Fire spreads faster. Bring Lumiwick down three times this chapter and it stays grounded and exposed for 20 seconds. Fireproof halves lighting time and reduces floor-fire damage by 50%.",
     },
@@ -1578,7 +1592,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "entrance",
     name: "Lightning-strike entrance",
-    description: "Arrive between twin bolts of yellow and blue light",
+    description: "Fizz and Crackle turn a skipping rope of lightning for you",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1715,7 +1729,7 @@ export const RAID_REWARDS: RaidReward[] = [
     slot: "victory",
     name: "Feather Fall",
     description: "Fiery feathers fan out and drift gently around you",
-    goal: "Feat: ground Lumiwick within 20 seconds of takeoff three times",
+    goal: "Feat: three times in one run, ground Lumiwick within 20 seconds of takeoff",
     rule: { kind: "feat" },
   },
   {
@@ -1780,7 +1794,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "prismatail",
     slot: "entrance",
     name: "Sunburst entrance",
-    description: "Arrive in a burst of golden rays",
+    description: "A prism turns a sunbeam into a rainbow at your feet",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1817,7 +1831,7 @@ export const RAID_REWARDS: RaidReward[] = [
     slot: "victory",
     name: "Rainbow Fan",
     description: "A fan of rainbow crystal shards blooms behind you",
-    goal: "Feat: shatter the shield within 8 seconds three times",
+    goal: "Feat: three times in one run, shatter the shield within 8 seconds of the light coming on",
     rule: { kind: "feat" },
   },
   {
@@ -1880,7 +1894,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "grumblecrag",
     slot: "entrance",
     name: "Mountainborn entrance",
-    description: "Arrive in a burst of pebbles each round",
+    description: "A big stone hand pops up and waves each round",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -2133,7 +2147,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "gloomshade",
     slot: "victory",
     name: "Crescent Bow",
-    description: "A crescent moon rises behind you as you take a bow",
+    description: "An inky cat rides in on a crescent moon and takes a bow",
     goal: "Feat: nobody hits a copy all run",
     rule: { kind: "feat" },
   },
@@ -2241,7 +2255,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "somnara",
     slot: "victory",
     name: "Sweet Dreams",
-    description: "A little dream baku drifts through a starry cloud behind you",
+    description: "A little dream baku naps on a starry cloud behind you",
     goal: "Feat: solve a dream and finish with no wrong runes or timeouts",
     rule: { kind: "feat" },
   },
@@ -2505,7 +2519,7 @@ export function riteGrowth(rite: RaidRite): string | undefined {
     percent
       ? `${Math.round(v * 1000) / 10}%`
       : rite === "polished"
-        ? `${v}px`
+        ? meters(v)
         : String(v);
   return values.map(show).join(" → ");
 }
@@ -2809,6 +2823,8 @@ export interface RaidState {
   permanentGround?: boolean;
   takeoffAt?: number;
   mirrors?: import("./raid-prismatail.js").PrismMirror[];
+  /** Each raider's last Turn mirror tap the mirrors' angles already carry. */
+  mirrorTurns?: Record<string, number>;
   lightLinks?: import("./raid-prismatail.js").LightLink[];
   /** Ascendant Prismell: where the skylights shine now (an Eclipse moves them; none: the raid's). */
   lightSources?: import("./raid-prismatail.js").LightPoint[];

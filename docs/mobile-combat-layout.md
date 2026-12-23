@@ -59,19 +59,38 @@ about 83 mm, with its base some 20–25 mm outside the glass. A fold's px per
 inch are its panel's divided by its usual pixel ratio.
 
 **A boss's own two buttons** (Prismell's Turn mirror and Look away) stand
-outside every other, so in a fight that has them (`touch.setPair`) the pad
-takes half the growth and they keep a phone's size, each in a gap outside
-Dash: Look away, the urgent one, nearer, by the ultimate; Turn mirror by the
-target button (`pairArc` in `mobile-input.ts`). Their names are above them,
-where the court is free. On a phone they stay in a row left of the target
-button. Distances as above, in mm, before → now:
+outside every other, in the same place on every screen (owner, 22 Dec 2026):
+each in a gap outside Dash, Look away, the urgent one, nearer, by the
+ultimate; Turn mirror by the target button (`pairArc` in `mobile-input.ts`).
+Their names are above them, where the court is free. In a fight that has them
+(`touch.setPair`) a bigger screen's pad takes half the growth and they keep a
+phone's size. A squat screen (under 360 px tall) or a compact cluster has no
+room for that, so there they stay in a row left of the target button
+(`pairSlot`). Distances as above, in mm, before → now:
 
-| Screen     | Look away | Turn mirror |
-| ---------- | --------- | ----------- |
-| Pixel Fold | 51 → 46   | 56 → 50     |
-| iPad mini  | 45 → 42   | 50 → 45     |
-| iPad 11    | 56 → 53   | 62 → 57     |
-| iPad 13    | 56 → 53   | 62 → 58     |
+| Screen         | Look away | Turn mirror |
+| -------------- | --------- | ----------- |
+| iPhone 667×375 | 41 → 35   | 45 → 38     |
+| iPhone 844×390 | 43 → 37   | 48 → 40     |
+| iPhone 932×430 | 47 → 41   | 52 → 44     |
+| Pixel Fold     | 51 → 46   | 56 → 50     |
+| iPad mini      | 45 → 42   | 50 → 45     |
+| iPad 11        | 56 → 53   | 62 → 57     |
+| iPad 13        | 56 → 53   | 62 → 58     |
+
+**What they show** (`prismatail-controls.ts`, Poster's `battle-hud.css`): the
+court's crystal with arrows round it, in the blue of a thing you stand next
+to and use (`--pz-act`), and Glare's eye struck out, in a warning's amber
+(`--sev-warn`).
+
+| State                        | Look                                              |
+| ---------------------------- | ------------------------------------------------- |
+| At rest                      | An ink disc, its color on the ring                |
+| By a mirror / Glare winds up | The color fills it; Glare's ring counts down      |
+| Glare's last third           | Look away turns red (`GLARE_LATE`), as Glare does |
+| Held                         | Cream (chosen), a little smaller                  |
+
+Each state also differs in shape or brightness, so it reads without color.
 
 **The screen can change mid-fight** (a fold opened, an iPad turned, a Split
 View dragged): the controls are laid out again once. A finger the browser

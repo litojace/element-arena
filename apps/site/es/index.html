@@ -15,7 +15,7 @@
     </title>
     <meta
       name="description"
-      content="Batallas de criaturas en tiempo real con tus amigos: 18 criaturas originales, 9 elementos, duelos, 2v2, todos contra todos y jefes de raid. Gratis en tu navegador."
+      content="Batallas de criaturas en tiempo real con tus amigos: 18 criaturas originales, 9 elementos, duelos, 2v2, todos contra todos y jefes de raid. Gratis en la App Store y en tu navegador."
     />
     <link rel="canonical" href="https://tussletails.com/es/" />
     <!-- alternates:start -->
@@ -49,7 +49,7 @@
     />
     <meta
       property="og:description"
-      content="18 criaturas originales, 9 elementos, duelos en vivo, peleas en equipo y jefes de raid. Gratis en tu navegador."
+      content="18 criaturas originales, 9 elementos, duelos en vivo, peleas en equipo y jefes de raid. Gratis en la App Store y en tu navegador."
     />
     <meta property="og:url" content="https://tussletails.com/es/" />
     <meta property="og:image" content="https://tussletails.com/og.jpg" />
@@ -66,7 +66,7 @@
     />
     <meta
       name="twitter:description"
-      content="18 criaturas originales, 9 elementos, duelos en vivo, peleas en equipo y jefes de raid. Gratis en tu navegador."
+      content="18 criaturas originales, 9 elementos, duelos en vivo, peleas en equipo y jefes de raid. Gratis en la App Store y en tu navegador."
     />
     <meta name="twitter:image" content="https://tussletails.com/og.jpg" />
 
@@ -97,6 +97,7 @@
     <link rel="stylesheet" href="../polish.css" />
     <link rel="stylesheet" href="../lang.css" />
     <script src="../lang.js"></script>
+    <script src="../device.js"></script>
     <script src="../site.js" defer></script>
     <script src="../backdrop.js" defer></script>
     <script src="../count-up.js" defer></script>
@@ -109,9 +110,10 @@
         "name": "TussleTails",
         "url": "https://tussletails.com/",
         "image": "https://tussletails.com/og.jpg",
-        "description": "Real-time creature battles in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
+        "installUrl": "https://apps.apple.com/app/id6834571864",
+        "description": "Real-time creature battles on iPhone, iPad and in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
         "genre": ["Action", "Fighting", "Multiplayer"],
-        "gamePlatform": ["Web browser"],
+        "gamePlatform": ["Web browser", "iOS", "iPadOS"],
         "playMode": ["MultiPlayer", "SinglePlayer"],
         "applicationCategory": "Game",
         "operatingSystem": "Any",
@@ -142,14 +144,25 @@
           <span>TussleTails</span>
         </a>
         <nav class="nav" aria-label="Secciones">
-          <a href="#champions">Campeones</a>
+          <a href="#champions">Luchadores</a>
           <a href="#play">Modos</a>
           <a href="#shop">Tienda</a>
           <a href="#mobile">Celular</a>
           <a class="nav-wide" href="/account/">Cuenta</a>
         </nav>
-        <a class="btn btn-play btn-sm" href="https://play.tussletails.com/"
+        <!-- The bar's one gold button: the App Store on an iPhone or iPad,
+             the game itself everywhere else (device.js). -->
+        <a
+          class="btn btn-play btn-sm"
+          href="https://play.tussletails.com/"
+          data-not-ios
           >Jugar ya</a
+        >
+        <a
+          class="btn btn-play btn-sm"
+          href="https://apps.apple.com/app/id6834571864"
+          data-ios
+          >Consigue la app</a
         >
       </div>
     </header>
@@ -547,7 +560,7 @@
             </div>
           </div>
           <p class="stickers">
-            <span class="sticker">Gratis para jugar</span>
+            <span class="sticker">Juega gratis</span>
           </p>
         </div>
         <div class="hero-in">
@@ -569,25 +582,46 @@
             2v2, raids y la Spire.
           </p>
           <div class="cta">
-            <a class="btn btn-play" href="https://play.tussletails.com/"
+            <!-- Each device's way in first (device.js): the badge on an
+                 iPhone or iPad, Play now elsewhere with the badge beside it. -->
+            <a
+              class="btn btn-play"
+              href="https://play.tussletails.com/"
+              data-not-ios
               >Jugar ya
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
+            <!-- Apple's official badge, its file unchanged, the page's only
+                 one (docs/website.md, "The iPhone and iPad app").
+                 site-i18n.ts puts in each language's own. -->
+            <a
+              class="store-badge"
+              href="https://apps.apple.com/app/id6834571864"
+              ><img
+                src="../badges/app-store-es.svg"
+                alt="Descárgalo en el App Store"
+                width="120"
+                height="40"
+            /></a>
             <a
               class="btn btn-ghost"
-              href="#champions"
-              data-not-ios
-              data-not-android
-              >Campeones</a
+              href="https://play.tussletails.com/"
+              data-ios
+              >Juega en tu navegador</a
             >
-            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
-                 of Meet the champions. -->
-            <a class="btn btn-ghost" href="/iphone/" data-ios hidden
-              >Consigue la app</a
-            >
-            <a class="btn btn-ghost" href="#android-install" data-android hidden
+            <a class="btn btn-ghost" href="#android-install" data-android
               >App Android</a
             >
+            <!-- On a computer with room for it (site.css): the badge's link
+                 for the phone in the reader's hand (tools/app-qr.ts). -->
+            <p class="app-qr" data-not-ios data-not-android>
+              <img
+                src="../img/app-qr.svg"
+                alt="Código QR a TussleTails en la App Store"
+                width="41"
+                height="41"
+              /><span>Escanéalo con tu iPhone o iPad</span>
+            </p>
           </div>
         </div>
         <!-- What's new, each pointing at where the page shows it (site.js
@@ -604,17 +638,17 @@
           </ul>
         </div>
         <p class="fine">
-          Gratis en tu navegador en celular, tablet o computadora, sin descargar
-          nada. Siempre llegan cosas nuevas, y tu progreso sigue siendo tuyo en
-          cada actualización.
+          Gratis en la App Store para iPhone y iPad, y en tu navegador en
+          cualquier otro dispositivo. Siempre llegan cosas nuevas, y tu progreso
+          sigue siendo tuyo en cada actualización.
         </p>
       </section>
 
       <section class="band" id="champions" aria-labelledby="champions-title">
         <div class="wrap">
           <header class="head" data-n="01">
-            <p class="eyebrow">Los campeones</p>
-            <h2 id="champions-title">2 campeones por elemento</h2>
+            <p class="eyebrow">Los luchadores</p>
+            <h2 id="champions-title">2 luchadores por elemento</h2>
             <p class="sub">
               Cada uno trae un ataque básico, 3 habilidades y una definitiva,
               más impulso y salto. Tócalos en el Lobby y te contestan. Elige uno
@@ -634,7 +668,7 @@
               data-filter="all"
               aria-pressed="true"
             >
-              Todas
+              Todos
             </button>
             <button
               type="button"
@@ -720,7 +754,7 @@
             <!-- chips:end -->
           </div>
           <div class="select">
-            <ul class="roster" aria-label="Elige un campeón">
+            <ul class="roster" aria-label="Elige un luchador">
               <!-- roster:start -->
               <li
                 class="mon"
@@ -1169,7 +1203,7 @@
                       type="button"
                       class="champ-step"
                       data-step="-1"
-                      aria-label="Campeón anterior"
+                      aria-label="Luchador anterior"
                     >
                       &lsaquo;
                     </button>
@@ -1178,14 +1212,17 @@
                       type="button"
                       class="champ-step"
                       data-step="1"
-                      aria-label="Siguiente campeón"
+                      aria-label="Siguiente luchador"
                     >
                       &rsaquo;
                     </button>
                   </div>
                 </div>
                 <div class="champ-info">
-                  <p class="champ-el" id="champ-el"></p>
+                  <p class="champ-tags">
+                    <span class="champ-el" id="champ-el"></span>
+                    <span class="champ-range" id="champ-range"></span>
+                  </p>
                   <h3 class="champ-name" id="champ-name"></h3>
                   <p class="champ-role" id="champ-role"></p>
                   <p class="champ-desc" id="champ-desc"></p>
@@ -1250,7 +1287,7 @@
             </h2>
             <p class="sub">
               Todo empieza en JUGAR: entra en Solo y llegan bots cuando la fila
-              está tranquila, o cambia a Grupo y trae a tu banda.
+              está tranquila, o cambia a Grupo y trae a tus amigos.
             </p>
           </header>
           <div class="ways">
@@ -1306,7 +1343,7 @@
                 tabindex="-1"
                 data-tabs="ways"
               >
-                <span>Copa de Finde</span><span class="tab-new">Nuevo</span>
+                <span>Copa del Finde</span><span class="tab-new">Nuevo</span>
               </button>
               <button
                 type="button"
@@ -1342,7 +1379,7 @@
                 tabindex="-1"
                 data-tabs="ways"
               >
-                <span>la Plaza</span></button
+                <span>Plaza</span></button
               ><!-- way-tabs:end -->
             </div>
             <div
@@ -1480,7 +1517,7 @@
               hidden
             >
               <div class="cup-board">
-                <p class="cup-k" aria-hidden="true">Copa de Finde</p>
+                <p class="cup-k" aria-hidden="true">Copa del Finde</p>
                 <figure class="cup-frame">
                   <span class="cup-face"
                     ><img
@@ -1510,8 +1547,8 @@
                     decoding="async"
                   />
                   <figcaption class="vh">
-                    Marco de la Copa de Finde: laureles dorados, una cinta roja
-                    y la Copa arriba: gana una Copa de Finde
+                    Marco de la Copa del Finde: laureles dorados, una cinta roja
+                    y la Copa arriba: gana una Copa del Finde
                   </figcaption>
                 </figure>
                 <ol class="cup-rows" aria-hidden="true">
@@ -1522,15 +1559,15 @@
               </div>
               <div class="way-tx">
                 <p class="count">Hora Dorada</p>
-                <h3>Copa de Finde</h3>
+                <h3>Copa del Finde</h3>
                 <p>
                   Cada partida contra jugadores reales en la Hora Dorada (vie,
                   sáb y dom, de 6 a 9 PM hora del Pacífico) cuenta para la tabla
                   del finde: 3 puntos por victoria, 1 por derrota. Juega 3 para
                   entrar a la tabla, el top 10 sale en Rangos y el #1 se lleva
-                  el título Campeón del Finde más el marco de la Copa de Finde:
+                  el título Campeón del Finde más el marco de la Copa del Finde:
                   laureles dorados, una cinta roja y la Copa arriba. Solo la
-                  Copa lo da, así que, en serio, es icónico.
+                  Copa lo da y, la verdad, es icónico.
                 </p>
               </div>
             </div>
@@ -1585,7 +1622,7 @@
                     <div class="raid-tx">
                       <p class="raid-when">
                         <span class="start-tag">Empieza aquí</span>Tierra · 13
-                        recompensas
+                        premios
                       </p>
                       <p
                         class="stars"
@@ -1597,10 +1634,10 @@
                       <h3>Cragmuff</h3>
                       <p class="epithet">El carnero de cuernos de cristal</p>
                       <p class="blurb">
-                        Un carnero de montaña gruñón y cabezota con lana de
-                        piedra musgosa y cuernos rizados de cristal ámbar
-                        brillante. Lleva sus embestidas contra los pilares para
-                        marearlo y golpea el núcleo de cristal de su pecho.
+                        Un carnero de montaña gruñón y terco con lana de piedra
+                        musgosa y cuernos rizados de cristal ámbar brillante.
+                        Lleva sus embestidas contra los pilares para marearlo y
+                        golpea el núcleo de cristal de su pecho.
                       </p>
                       <div class="beat">
                         <span>Cómo superarlo</span>
@@ -1641,7 +1678,7 @@
                       />
                     </picture>
                     <div class="raid-tx">
-                      <p class="raid-when">Agua · 11 recompensas</p>
+                      <p class="raid-when">Agua · 11 premios</p>
                       <p
                         class="stars"
                         role="img"
@@ -1654,8 +1691,8 @@
                       <p class="blurb">
                         Un ajolote travieso que se cree el señor de las mareas,
                         con una perla en la frente. Atrae su zambullida a
-                        tierra, compartid las islas cuando suba la marea y sacad
-                        a vuestros amigos de las burbujas.
+                        tierra, comparte las islas cuando suba la marea y saca a
+                        tus amigos de las burbujas.
                       </p>
                       <div class="beat">
                         <span>Cómo superarlo</span>
@@ -1696,7 +1733,7 @@
                       />
                     </picture>
                     <div class="raid-tx">
-                      <p class="raid-when">Sombra · 11 recompensas</p>
+                      <p class="raid-when">Sombra · 11 premios</p>
                       <p
                         class="stars"
                         role="img"
@@ -1705,12 +1742,12 @@
                         ★★<span>☆</span>
                       </p>
                       <h3>Inkpurr</h3>
-                      <p class="epithet">Luces fuera</p>
+                      <p class="epithet">Se apagan las luces</p>
                       <p class="blurb">
                         Un duende redondito de tinta viva con orejas de gato y
                         cola de luna creciente. Mantén los faroles encendidos,
-                        encuentra al real entre sus copias y separaos cuando
-                        avance la maldición.
+                        encuentra al real entre sus copias y aléjate de los
+                        demás cuando avance la maldición.
                       </p>
                       <div class="beat">
                         <span>Cómo superarlo</span>
@@ -1751,7 +1788,7 @@
                       />
                     </picture>
                     <div class="raid-tx">
-                      <p class="raid-when">Psíquico · 11 recompensas</p>
+                      <p class="raid-when">Psíquico · 11 premios</p>
                       <p
                         class="stars"
                         role="img"
@@ -1807,7 +1844,7 @@
                       />
                     </picture>
                     <div class="raid-tx">
-                      <p class="raid-when">Luz · 11 recompensas</p>
+                      <p class="raid-when">Luz · 11 premios</p>
                       <p
                         class="stars"
                         role="img"
@@ -1820,7 +1857,7 @@
                       <p class="blurb">
                         Un caracol presumido y brillante con caparazón en
                         espiral de cristal prisma que parte la luz en arcoíris.
-                        Su corazón brilla en la espiral tras un escudo: pasad el
+                        Su corazón brilla en la espiral tras un escudo: pasen el
                         rayo de sol de jugador en jugador hasta el corazón para
                         romper el escudo.
                       </p>
@@ -1863,7 +1900,7 @@
                       />
                     </picture>
                     <div class="raid-tx">
-                      <p class="raid-when">Fuego · 11 recompensas</p>
+                      <p class="raid-when">Fuego · 11 premios</p>
                       <p
                         class="stars"
                         role="img"
@@ -1917,7 +1954,7 @@
                       />
                     </picture>
                     <div class="raid-tx">
-                      <p class="raid-when">Eléctrico · 11 recompensas</p>
+                      <p class="raid-when">Eléctrico · 11 premios</p>
                       <p
                         class="stars"
                         role="img"
@@ -1929,8 +1966,8 @@
                       <p class="epithet">Fizz y Crackle</p>
                       <p class="blurb">
                         Dos medusas de trueno flotantes unidas por una cinta
-                        chisporroteante. Emparejaos con cargas opuestas y
-                        derribad a los dos antes de que uno reviva al otro.
+                        chisporroteante. Emparéjense con cargas opuestas y
+                        derriben a los dos antes de que uno reviva al otro.
                       </p>
                       <div class="beat">
                         <span>Cómo superarlo</span>
@@ -2136,8 +2173,8 @@
                 <h3>La Spire</h3>
                 <p data-i18n="block">
                   <span data-count="7">7</span> zonas de 10 pisos cada una, con
-                  un élite a la mitad y un jefe en la cima. Escala solo o con tu
-                  banda, hasta 4.
+                  un élite a la mitad y un jefe en la cima. Escala por tu cuenta
+                  o con tus amigos, hasta 4.
                 </p>
               </div>
             </div>
@@ -2150,9 +2187,9 @@
             >
               <p class="way-intro">
                 Entre partidas, todos se juntan en la Plaza: corre, saluda,
-                baila, choca los cinco con tus amigos y toca a cualquiera para
-                agregarlo o invitarlo a tu grupo. El día y la noche siguen tu
-                propio reloj.
+                baila, choca los cinco con tus amigos y toca el personaje de
+                quien quieras para agregarlo o invitarlo a tu grupo. El día y la
+                noche siguen tu propio reloj.
               </p>
               <div class="plaza-show">
                 <div class="plaza-stage">
@@ -2226,7 +2263,7 @@
                     </picture>
                     <figcaption>
                       <b>Pasarela</b
-                      ><span>Presume tu aspecto y junta ovaciones</span>
+                      ><span>Presume tu skin y junta ovaciones</span>
                     </figcaption>
                   </figure>
                   <figure
@@ -2650,8 +2687,8 @@
             <h2 id="shop-title">Entra como leyenda</h2>
             <p class="sub">
               Skins con su propia entrada y victoria, una mascota compañera y
-              una guarida que llamar hogar. Pruébate lo que quieras primero en
-              el probador: cada pieza es puro estilo, nunca poder extra.
+              una guarida a la que llamar hogar. Pruébate lo que quieras primero
+              en el probador: cada pieza es puro estilo, nunca poder extra.
             </p>
           </header>
           <div class="tabs shop-tabs" role="tablist" aria-label="La Tienda">
@@ -2678,7 +2715,7 @@
               tabindex="-1"
               data-tabs="shop"
             >
-              <span>Sets de tradición</span>
+              <span>Sets de herencia</span>
             </button>
             <button
               type="button"
@@ -2802,7 +2839,7 @@
                       poster="../img/skins/pyranda-nova-vanguard.webp"
                       width="720"
                       height="720"
-                      aria-label="Médico Ceniza en el probador del juego, haciendo su victoria"
+                      aria-label="Médico Ceniza en el probador del juego, celebrando su victoria"
                     >
                       <source
                         src="../media/skins/pyranda-nova-vanguard.mp4"
@@ -2868,7 +2905,7 @@
                       poster="../img/skins/voltkit-sky-pirates.webp"
                       width="720"
                       height="720"
-                      aria-label="Corsario Tormenta en el probador del juego, haciendo su victoria"
+                      aria-label="Corsario Tormenta en el probador del juego, celebrando su victoria"
                     >
                       <source
                         src="../media/skins/voltkit-sky-pirates.mp4"
@@ -2935,7 +2972,7 @@
                       poster="../img/skins/sunbara-sun-dynasty.webp"
                       width="720"
                       height="720"
-                      aria-label="Soberano Solar en el probador del juego, haciendo su victoria"
+                      aria-label="Soberano Solar en el probador del juego, celebrando su victoria"
                     >
                       <source
                         src="../media/skins/sunbara-sun-dynasty.mp4"
@@ -3271,7 +3308,7 @@
                       poster="../img/skins/halcyra-hon-viet.webp"
                       width="720"
                       height="720"
-                      aria-label="Chim Lạc Đông Sơn en el probador del juego, haciendo su victoria"
+                      aria-label="Chim Lạc Đông Sơn en el probador del juego, celebrando su victoria"
                     >
                       <source
                         src="../media/skins/halcyra-hon-viet.mp4"
@@ -3315,7 +3352,7 @@
                     </p>
                     <p class="spot-note">
                       Herencia vietnamita, hecha con amor: 18 figuras, 1 para
-                      cada campeón, cada una con su propia historia.
+                      cada luchador, cada una con su propia historia.
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3341,7 +3378,7 @@
                       poster="../img/skins/auralynx-wa-no-kokoro.webp"
                       width="720"
                       height="720"
-                      aria-label="Maneki Neko en el probador del juego, haciendo su victoria"
+                      aria-label="Maneki Neko en el probador del juego, celebrando su victoria"
                     >
                       <source
                         src="../media/skins/auralynx-wa-no-kokoro.mp4"
@@ -3386,7 +3423,7 @@
                     </p>
                     <p class="spot-note">
                       Herencia japonesa, hecha con amor: 18 figuras, 1 para cada
-                      campeón, cada una con su propia historia.
+                      luchador, cada una con su propia historia.
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3412,7 +3449,7 @@
                       poster="../img/skins/mystowl-arirang.webp"
                       width="720"
                       height="720"
-                      aria-label="Seonbi en el probador del juego, haciendo su victoria"
+                      aria-label="Seonbi en el probador del juego, celebrando su victoria"
                     >
                       <source
                         src="../media/skins/mystowl-arirang.mp4"
@@ -3456,7 +3493,7 @@
                     </p>
                     <p class="spot-note">
                       Herencia coreana, hecha con amor: 18 figuras, 1 para cada
-                      campeón, cada una con su propia historia.
+                      luchador, cada una con su propia historia.
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3482,7 +3519,7 @@
                       poster="../img/skins/cindrake-hua-yun.webp"
                       width="720"
                       height="720"
-                      aria-label="Wu Long en el probador del juego, haciendo su victoria"
+                      aria-label="Wu Long en el probador del juego, celebrando su victoria"
                     >
                       <source
                         src="../media/skins/cindrake-hua-yun.mp4"
@@ -3527,7 +3564,7 @@
                     </p>
                     <p class="spot-note">
                       Herencia china, hecha con amor: 18 figuras, 1 para cada
-                      campeón, cada una con su propia historia.
+                      luchador, cada una con su propia historia.
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3553,7 +3590,7 @@
                       poster="../img/skins/coilemur-alma-mexicana.webp"
                       width="720"
                       height="720"
-                      aria-label="Luchador en el probador del juego, haciendo su victoria"
+                      aria-label="Luchador en el probador del juego, celebrando su victoria"
                     >
                       <source
                         src="../media/skins/coilemur-alma-mexicana.mp4"
@@ -3598,7 +3635,7 @@
                     </p>
                     <p class="spot-note">
                       Herencia mexicana, hecha con amor: 18 figuras, 1 para cada
-                      campeón, cada una con su propia historia.
+                      luchador, cada una con su propia historia.
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3611,7 +3648,7 @@
               <div
                 class="shop-picks shop-picks-5"
                 role="tablist"
-                aria-label="Sets de tradición"
+                aria-label="Sets de herencia"
               >
                 <button
                   type="button"
@@ -3722,11 +3759,11 @@
               <div class="extra-tx">
                 <h3>Una mascota a tu lado</h3>
                 <p>
-                  Una compañerita sigue a tu campeón a la batalla y por la
+                  Una compañerita sigue a tu luchador a la batalla y por la
                   Plaza, se une a tus emotes y baila cuando tu equipo gana una
-                  ronda. 3 especies, 63 looks para vestirla y un día gratis para
-                  probar cada uno. Un look Mítico trae su propia entrada, aura y
-                  movimiento estrella.
+                  ronda. 3 especies, 63 skins para vestirla y un día gratis para
+                  probar cada una. Una skin Mítica trae su propia entrada, aura
+                  y movimiento estrella.
                 </p>
                 <p class="extra-note">
                   Los poderes funcionan contra bots, jefes y la Spire, y los
@@ -3768,7 +3805,7 @@
                     <figcaption>
                       <b>Sproutling</b
                       ><span
-                        >Un brotecito que te tararea de vuelta a la vida. Poder:
+                        >Un brotecito que te cura tarareando. Poder:
                         Sanar.</span
                       >
                     </figcaption>
@@ -3806,8 +3843,8 @@
                     <figcaption>
                       <b>Quillpup</b
                       ><span
-                        >Un cachorrito espinoso que muerde por ti. Poder:
-                        Púas.</span
+                        >Un cachorrito espinoso que devuelve los golpes por ti.
+                        Poder: Púas.</span
                       >
                     </figcaption>
                   </figure>
@@ -3924,9 +3961,9 @@
               <div class="extra-tx">
                 <h3>Una guarida propia</h3>
                 <p>
-                  Elige el cuarto donde se relaja tu Lobby. 8 guaridas: 3
-                  gratis, 2 que se desbloquean al subir de nivel y 3 más en la
-                  Tienda. Tu grupo se junta en la guarida del líder.
+                  Elige el cuarto de tu Lobby. 8 guaridas: 3 gratis, 3 que se
+                  desbloquean al subir de nivel y 2 más en la Tienda. Tu grupo
+                  se junta en la guarida del líder.
                 </p>
               </div>
               <div class="plaza-show den-show">
@@ -4127,7 +4164,7 @@
                       />
                     </picture>
                     <figcaption>
-                      <b>Cabaña nevada</b><span>En la Tienda</span>
+                      <b>Cabaña nevada</b><span>Se abre en el nivel 15</span>
                     </figcaption>
                   </figure>
                   <figure
@@ -4360,22 +4397,32 @@
               <h2 class="lines-marks" id="mobile-title">¡La app ya salió!</h2>
               <p class="sub">
                 Hecho para celulares en horizontal, con controles pensados para
-                tus pulgares. TussleTails para iPhone y iPad está gratis en la
-                App Store: misma cuenta, mismo progreso. En Android, instálalo
+                tus pulgares. TussleTails para iPhone y iPad es gratis en la App
+                Store: misma cuenta, mismo progreso. En Android, instálalo
                 directo desde Chrome: sin tienda y sin esperas.
               </p>
             </header>
             <div class="cta">
-              <a class="btn btn-play" href="https://play.tussletails.com/"
-                >Juega en tu navegador</a
+              <!-- Gold is this device's main way in, as in the hero. -->
+              <a
+                class="btn btn-play"
+                href="https://apps.apple.com/app/id6834571864"
+                data-ios
+                >Consigue la app</a
               >
-              <!-- On an Android phone only (site.js). An iPhone has the App
-                   Store badge below. -->
               <a
                 class="btn btn-ghost"
-                href="#android-install"
-                data-android
-                hidden
+                href="https://play.tussletails.com/"
+                data-ios
+                >Juega en tu navegador</a
+              >
+              <a
+                class="btn btn-play"
+                href="https://play.tussletails.com/"
+                data-not-ios
+                >Juega en tu navegador</a
+              >
+              <a class="btn btn-ghost" href="#android-install" data-android
                 >Instalar en Android</a
               >
             </div>
@@ -4444,9 +4491,9 @@
               />
             </figure>
             <ul class="stores" aria-label="Consigue la app">
-              <!-- On the App Store since 21 Dec 2026: Apple's official badge,
-                   its file unchanged (docs/website.md, "The iPhone and iPad
-                   app"). site-i18n.ts puts in each language's own. -->
+              <!-- On the App Store since 21 Dec 2026. A link in words: Apple
+                   allows one badge to a layout, and the hero has it
+                   (docs/website.md, "The iPhone and iPad app"). -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4458,16 +4505,12 @@
                 />
                 <span class="store-k">Ya disponible</span
                 ><span class="store-n is-apple">iPhone</span
-                ><a
-                  class="store-badge"
-                  href="https://apps.apple.com/app/id6834571864"
-                  ><img
-                    src="../badges/app-store-es.svg"
-                    alt="Descárgalo en el App Store"
-                    width="120"
-                    height="40"
-                    loading="lazy"
-                /></a>
+                ><span class="store-d" data-i18n="block"
+                  >Consíguela
+                  <a href="https://apps.apple.com/app/id6834571864"
+                    >en la App Store</a
+                  >, gratis para iPhone y iPad</span
+                >
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
                    as a web app (docs/mobile-pwa.md), so two steps, no store. -->
@@ -4485,8 +4528,7 @@
                 ><span class="store-d" data-i18n="block"
                   >Abre
                   <a href="https://play.tussletails.com/">el juego en Chrome</a
-                  >, toca el menú de tres puntos y luego Instalar
-                  aplicación</span
+                  >, toca el menú de tres puntos y luego Instalar app</span
                 >
               </li>
             </ul>
@@ -4594,10 +4636,7 @@
         "Rare": "Raro",
         "Common": "Común",
         "casting its ultimate at Stage III": "lanzando su definitiva en la Etapa III",
-        "playing its victory": "haciendo su victoria",
-        "Close": "Cerrar",
-        "Mid": "Media",
-        "Long": "Larga",
+        "playing its victory": "celebrando su victoria",
         "Basic": "Básico",
         "Skill {n}": "Habilidad {n}",
         "Ultimate": "Definitiva",
@@ -4607,14 +4646,14 @@
         "Charges from the ultimate meter": "Se carga con la barra de definitiva",
         "{name} in {skin}, {plays}": "{name} con {skin}, {plays}",
         "in the game's fitting room": "en el probador del juego",
-        "{name}, the Classic look, playing its entrance and then its victory": "{name}, el look Clásico, haciendo su entrada y luego su victoria",
+        "{name}, the Classic look, playing its entrance and then its victory": "{name}, el estilo Clásico, haciendo su entrada y luego celebrando su victoria",
         "Classic": "Clásico",
         "Health": "Vida",
         "Speed": "Velocidad",
-        "Reach": "Alcance",
+        "Basic DPS": "DPS básico",
         "Passive: {text}": "Pasiva: {text}",
         "Ult": "Ulti",
-        "Showing {shown} of {total} skins · see them all in the Shop": "Mostrando {shown} de {total} skins · velas todas en la Tienda"
+        "Showing {shown} of {total} skins · see them all in the Shop": "Mostrando {shown} de {total} skins · míralas todas en la Tienda"
       }
     </script>
   </body>

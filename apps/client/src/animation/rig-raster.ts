@@ -24,20 +24,29 @@
  * The pixels are painted again when the page is shown after being hidden:
  * Safari may let a canvas's pixels go meanwhile (rig-health.ts), and the
  * SVG image, kept beside them, never loses its picture.
+ *
+ * And they are painted again finer when the stage grows past what they were
+ * painted for (`sharpen`): a turned iPad, a window made wider, a graphics
+ * level picked again. They used to keep the size of the first load, and a
+ * stage twice as wide then showed them stretched (22 Dec 2026).
  */
 import type Phaser from "phaser";
 import { onShown } from "../app/lifecycle";
 import { handOver, type BakedSprite } from "../plaza/plaza-sprite";
-import { artWidths } from "./assets";
+import { artWidths, type RigAsset } from "./assets";
+import { sizedRigSvg } from "./rig-textures";
 
 /** What Phaser's canvas renderer draws a texture from (TextureSource). */
 interface PartSource {
   image: CanvasImageSource;
   width: number;
   height: number;
+  /** Texture pixels per art unit (rig.ts sizes its images by it). */
+  resolution: number;
 }
 /** A part kept as pixels: its drawing, and the pixels it is drawn from. */
 interface PaintedPart {
+  texture: Phaser.Textures.Texture;
   source: PartSource;
   svg: HTMLImageElement;
   pixels: BakedSprite;
@@ -78,6 +87,24 @@ function paint(part: PaintedPart) {
   });
 }
 
+/** A drawing decoded and ready to paint. */
+async function decoded(url: string) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
+/** A stage's rig parts, kept as pixels. */
+export interface RigPixels {
+  /**
+   * Paint these parts again at `scale` texture pixels per art unit, those
+   * painted coarser: one after the other, each swapped in place, so the rig
+   * on show keeps its pose and never blinks. A newer call ends an older one.
+   */
+  sharpen(assets: readonly RigAsset[], scale: number): Promise<void>;
+}
+
 /**
  * Keep this scene's rig part textures as pixels from now on (a scene drawn
  * by the canvas renderer: see above). Only rig parts (the keys
@@ -85,7 +112,7 @@ function paint(part: PaintedPart) {
  * painted ahead (fighter-prepaint.ts) is a canvas already. Ends with the
  * scene.
  */
-export function keepRigPartsAsPixels(scene: Phaser.Scene) {
+export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
   const parts = new Map<string, PaintedPart>();
   const added = (key: string, texture: Phaser.Textures.Texture) => {
     if (!artWidths.has(key)) return;
@@ -93,6 +120,7 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene) {
     const svg = source?.image;
     if (!source || !(svg instanceof HTMLImageElement)) return;
     const part: PaintedPart = {
+      texture,
       source,
       svg,
       pixels: svg as unknown as BakedSprite,
@@ -120,4 +148,37 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene) {
     stopShown();
     for (const key of [...parts.keys()]) removed(key);
   });
+  let run = 0;
+  return {
+    async sharpen(assets, scale) {
+      const mine = ++run;
+      for (const { key, url, width, height } of assets) {
+        const part = parts.get(key),
+          w = Math.round(width * scale),
+          h = Math.round(height * scale);
+        if (!part || part.source.width >= w) continue;
+        const sized = sizedRigSvg(url, w, h);
+        if (!sized) continue;
+        let svg: HTMLImageElement;
+        try {
+          svg = await decoded(sized);
+        } catch (error) {
+          console.warn(
+            `rig-raster: ${key} did not decode at ${w}×${h}; it stays at ${part.source.width}×${part.source.height}`,
+            error,
+          );
+          continue;
+        }
+        // Meanwhile a newer call may have begun, or the part have gone.
+        if (mine !== run) return;
+        if (parts.get(key) !== part) continue;
+        part.svg = svg;
+        part.source.width = w;
+        part.source.height = h;
+        part.source.resolution = w / width;
+        part.texture.get().setSize(w, h);
+        paint(part);
+      }
+    },
+  };
 }

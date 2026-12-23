@@ -155,7 +155,7 @@ export const SPIRE_ZONES: Record<number, SpireZone> = {
     ascendantMoves: ["eclipse", "umbral-prism"],
     bossName: "Prismell",
     bossLead:
-      "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, hit a mirror to turn it, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings.",
+      "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, turn the mirrors with Turn mirror, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings.",
     bossReads:
       "Halos close over the spot you usually dodge to, standing still to attack draws a Prism Lance, a Prism Lance may curl into a Halo Crush (shown in full), and it hunts whoever kneels to revive.",
     // Light (Lumoth, Sunbara: Lumoth's Radiant Flare fans the sunbeam out in
@@ -273,9 +273,9 @@ export const SPIRE_ELITE_MECHANICS = {
   dive: {
     attack: "dive-bomb",
     boss: "Lumiwick",
-    name: "ember dive",
+    name: "Dive Bomb",
     hint: "the captain locks a red lane through you and dives down it: step out of the lane before it goes",
-    cue: "Ember Dive — step out of the red lane!",
+    cue: "Dive Bomb — step out of the red lane!",
   },
   // The captain marks every raider + or − (as the twins' Polarity does,
   // on the raid's warning clock): stand by a teammate of the opposite sign
@@ -1179,7 +1179,7 @@ export const SPIRE_FLOORS: Record<number, SpireFloor> = {
     zone: 6,
     kind: "elite",
     name: "The Diving Ring",
-    description: "Echo Captain Cindrake · reinforcements and an ember dive",
+    description: "Echo Captain Cindrake · reinforcements and a Dive Bomb",
     waves: [],
     elite: {
       captain: e("cindrake", "front"),

@@ -25,6 +25,7 @@ import {
   watching,
 } from "../app/app-state";
 import { battleMusic } from "../battle-music";
+import { fighterName } from "./fighter-name";
 import {
   arenaLoading,
   arenaProgress,
@@ -38,6 +39,7 @@ import {
   setSoloBriefing,
   soloBriefing,
 } from "./battle-state";
+import { matchRecordings } from "./match-recordings";
 import { SKILL_ACTIONS } from "../controls";
 import { arenaName } from "../court-names";
 import {
@@ -61,6 +63,7 @@ import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
 import { storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
+import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
 
 /*
@@ -130,6 +133,7 @@ export function bindBattleHud(deps: Deps) {
     accountsUI,
   } = deps);
   bindMatchOverlays(deps, renderBattle);
+  bindKnockoutPause(renderBattle);
 }
 
 /** Last known "ultimate ready" state, for the ready sound. */
@@ -146,6 +150,8 @@ export function renderBattle() {
   if (state) {
     audio.setTheme(battleMusic(state, myId));
     audio.countdown(state.phase, state.remaining);
+    // (In its briefing the loading screen asks, after the songs.)
+    if (state.phase !== "briefing") void matchRecordings(audio, state);
   }
   if (!document.body.classList.contains("battle-active")) {
     document.body.classList.add("battle-active");
@@ -262,7 +268,7 @@ export function renderBattle() {
       '<div class="timer-wrap"><span id="round-label"></span><strong id="timer">03:00</strong><span id="phase-label"></span></div>';
     // Each fighter's name and score (empty where the mode keeps none).
     const fighter = (p: Fighter, i: number) =>
-      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}${p.id === myId ? " me" : ""}` : isFfa() && p.id === myId ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16)}"><b>${escape(p.name)}</b><strong id="score-${i}"></strong></div>`;
+      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}${p.id === myId ? " me" : ""}` : isFfa() && p.id === myId ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16)}"><b>${escape(fighterName(p))}</b><strong id="score-${i}"></strong></div>`;
     const fighters = hudOrder.map(fighter);
     // The badge holds each side in a group of the same width, so the clock
     // sits in the middle whatever the names' lengths.
@@ -355,12 +361,16 @@ export function renderBattle() {
               ? HUD.ring
               : liveText
       : hudPhase(state.phase);
-  setHudText($("phase-label"), phaseText);
-  // The badge says only what changes the fight (ring, overtime, a rule).
-  const quietPhase =
-    badge && state.phase === "playing" && phaseText === liveText;
-  if ($("phase-label").hidden !== quietPhase)
-    $("phase-label").hidden = quietPhase;
+  // While a knockout is still being shown (knockout-pause.ts) the badge stays
+  // as play left it: a line more would move the camera, which keeps under it.
+  if (!knockoutPaused()) {
+    setHudText($("phase-label"), phaseText);
+    // The badge says only what changes the fight (ring, overtime, a rule).
+    const quietPhase =
+      badge && state.phase === "playing" && phaseText === liveText;
+    if ($("phase-label").hidden !== quietPhase)
+      $("phase-label").hidden = quietPhase;
+  }
   // How urgent the clock is (themes/poster/severity.css): "ring" while the
   // ring closes (a warning: stay inside), "low" in a round's last 10 seconds
   // (danger). Written through hud-dom: only when it changes.

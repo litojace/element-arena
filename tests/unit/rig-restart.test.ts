@@ -96,23 +96,25 @@ function stage(entrance: string) {
   return { rig, play, burst, rewind: () => (now = 0) };
 }
 
+/** The one entrance that still bursts into particles: the others are drawn. */
+const BURSTS = "rainbow-entrance";
+
 describe("a replayed entrance bursts again", () => {
-  for (const entrance of ["borealis-entrance", "rainbow-entrance"])
-    it(entrance, () => {
-      const s = stage(entrance);
-      s.play(32);
-      const first = s.burst();
-      expect(first).toBeGreaterThan(0);
-      // Pressed again a second and a half in, mid-greeting.
-      s.play(1500);
-      s.rewind();
-      s.rig.restart();
-      s.play(32);
-      expect(s.burst()).toBe(first);
-    });
+  it("throws its stars anew", () => {
+    const s = stage(BURSTS);
+    s.play(32);
+    const first = s.burst();
+    expect(first).toBeGreaterThan(0);
+    // Pressed again a second and a half in, mid-greeting.
+    s.play(1500);
+    s.rewind();
+    s.rig.restart();
+    s.play(32);
+    expect(s.burst()).toBe(first);
+  });
 
   it("restarts the greeting itself, not just its clock", () => {
-    const s = stage("borealis-entrance");
+    const s = stage(BURSTS);
     s.play(1500);
     s.rewind();
     // What the stage did before: the controller alone. No new burst.
@@ -127,7 +129,7 @@ describe("a replayed entrance bursts again", () => {
   });
 
   it("clears the last play's particles", () => {
-    const s = stage("borealis-entrance");
+    const s = stage(BURSTS);
     s.play(200);
     s.rig.restart();
     expect((s.rig as any).particles).toHaveLength(0);

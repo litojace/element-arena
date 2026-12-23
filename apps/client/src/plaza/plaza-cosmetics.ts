@@ -44,7 +44,6 @@ import {
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../skins/collection-fx";
-import { rigEntrance, rigVictory } from "../skins/rig-piece-fx";
 import { wornArt } from "../skins/skin-art";
 import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
@@ -426,8 +425,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   // Its far side and soft light, behind the fighter as the rest of `back`.
   plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloBack, gfx(to)));
   if (greeting && b.entrance) {
-    const rig = rigEntrance(emit, b.entrance, x, ground, sc);
-    playCollectionEntrance(emit, b.entrance, x, floor, sc, rig);
+    playCollectionEntrance(emit, b.entrance, x, floor, sc);
     s.greetAt = o.now;
   }
   // An entrance that draws (Rainbow's arch), behind the fighter: like a
@@ -464,7 +462,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       t,
       dt,
       celebrating,
-    ) || rigVictory(s.back, b.victory, x, ground, sc, t);
+    );
   for (const p of s.particles) stepParticle(p, dt);
   for (let i = s.particles.length - 1; i >= 0; i--)
     if (s.particles[i].age >= s.particles[i].life) s.particles.splice(i, 1);
