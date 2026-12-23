@@ -102,6 +102,20 @@ body. Six moments (`.webp`) and a clip at real speed (`.mp4`, no sound) of each.
   `round-2-small-phone.webp`: 667×375. `other-screens.webp`: the first round
   at 852×393 and on a desktop, not filmed again since.
 
+## Snoozaku, every attack: `snoozaku/`
+
+Dream cloud, down and stars of felt. Made like the others: the same recorded
+fight and instants, High, 844×390, today's body.
+
+- `before-after.webp`: every attack on one sheet, two instants each.
+- `whale-song` ★ (Thunder Snore): storm cloud rolls round one clear eye, which
+  is the Quiet Zone; the cloud breaks into white puffs as it ends.
+- `lullaby`, `tail-splash` (Trunk Slam), `dream-bubbles`, `falling-stars`: the
+  ordinary attacks. `dream-solved`, `nightmare`: the rune puzzle, right and
+  wrong. `new-chapter`, `defeat`. `ascendant-dream-tide`.
+- `close-up.webp`: 3×. `low-medium-reduced.webp`: High at 667×375, then
+  Medium, Low and Reduce motion at 844×390.
+
 ## Pilot, first round: two directions for a signature attack
 
 Left to right: today, A, B. The same recorded fight and the same instants, in
