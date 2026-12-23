@@ -88,15 +88,15 @@ export const SPOTLIGHT_EXTRA: Clip[] = [
     item,
     actions: ["victory"] as Action[],
   })),
-  // A victory for every fighter, shown on Voltkit: it fills the sky above
-  // the fighter, so its square is cut wider and higher.
+  // A victory for every fighter, shown on Voltkit: a lake under the northern
+  // lights as wide as the stage, so its square is cut just inside its border.
   {
     name: "borealis-victory",
     champion: "voltkit",
     item: "borealis-victory",
     section: "collections",
     actions: ["victory"],
-    cut: { cy: 0.33, side: 1 },
+    cut: { cy: 0.35, side: 0.98 },
   },
 ];
 

@@ -771,6 +771,7 @@ it as `PHONE_DUEL` (the App Store's calmer duel when it is missing).
   and heritage picks) is cut from the end of its first action, where every
   action settles back into the stance, not from the poster: a victory's
   poster caught some mid-move (Hua Yun's Cindrake crouched).
+  A victory sold on its own (Sky-curtain) shows its scene, the poster's frame.
   `make-skin-clips.py --thumbs` cuts them from the recorded frames.
 - **Pets and Dens on a wide screen** (900 px and up): the picks stand under
   the words, so the left column has no empty band, and the picture beside

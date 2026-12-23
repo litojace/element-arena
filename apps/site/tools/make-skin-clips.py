@@ -44,10 +44,18 @@ POSTER_AT = {"victory": 1.0, "ultimate": 0.9, "entrance": 2.6}
 THUMB_FROM_END = 6
 
 
-def standing(name: str) -> Image.Image:
+def poster_at(seg: dict) -> int:
+    """The poster's frame, counted from the start of its action."""
+    return min(seg["length"] - 1, round(POSTER_AT[seg["action"]] * FPS))
+
+
+def thumb_still(name: str) -> Image.Image:
+    """A look's thumbnail shows it standing; a victory sold on its own, its scene."""
     src = FRAMES / name
-    seg = json.loads((src / "meta.json").read_text())["segments"][0]
-    at = seg["start"] + seg["length"] - THUMB_FROM_END
+    meta = json.loads((src / "meta.json").read_text())
+    seg = meta["segments"][0]
+    sells_scene = meta.get("section") == "collections"
+    at = seg["start"] + (poster_at(seg) if sells_scene else seg["length"] - THUMB_FROM_END)
     return Image.fromarray(load(src, at, SIZE).astype(np.uint8))
 
 
@@ -100,10 +108,9 @@ def make(name: str):
     encode(loop, mp4)
     img = SITE / "img/skins"
     img.mkdir(parents=True, exist_ok=True)
-    at = min(segments[0]["length"] - 1, round(POSTER_AT[segments[0]["action"]] * FPS))
-    still = Image.fromarray(np.clip(loop[at], 0, 255).astype(np.uint8))
+    still = Image.fromarray(np.clip(loop[poster_at(segments[0])], 0, 255).astype(np.uint8))
     still.save(img / f"{name}.webp", "WEBP", quality=80, method=6)
-    thumb(standing(name), img / f"{name}-thumb.webp")
+    thumb(thumb_still(name), img / f"{name}-thumb.webp")
     kb = lambda p: p.stat().st_size // 1024
     print(f"{name}: {length} frames ({length / FPS:.2f} s), {kb(mp4)} KB")
     return mp4.stat().st_size
@@ -123,7 +130,7 @@ def main():
         img = SITE / "img/skins"
         posters = [p for p in sorted(img.glob("*.webp")) if not p.stem.endswith("-thumb")]
         for p in posters:
-            thumb(standing(p.stem), img / f"{p.stem}-thumb.webp")
+            thumb(thumb_still(p.stem), img / f"{p.stem}-thumb.webp")
         print(f"{len(posters)} thumbnails at {THUMB} px")
         return
     if not FRAMES.is_dir():
