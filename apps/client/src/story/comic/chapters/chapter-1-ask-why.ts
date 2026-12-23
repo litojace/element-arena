@@ -299,16 +299,17 @@ export const CHAPTER_1_ASK_WHY: Comic = {
             {
               who: "terradon",
               line: "story.ch1.askWhy.onceBefore",
-              left: 3,
-              right: 52,
-              top: 7,
+              // Both clear of the flower on its head.
+              left: 1,
+              right: 62,
+              top: 5,
               at: 400,
             },
             {
               who: "terradon",
               line: "story.ch1.askWhy.planted",
-              left: 54,
-              right: 3,
+              left: 58,
+              right: 2,
               top: 7,
               at: 3000,
             },

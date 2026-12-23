@@ -48,3 +48,26 @@ The pictures are painted with the 2.0 designs on
 (`VISUAL_CAST=polished npx playwright test --config scripts/story-paint/playwright.config.ts`):
 painted without, the light and the two cards go back to today's bosses. The
 paintings' hash does not see that switch, so look at them after painting.
+
+## Chapter 1: Stonewool Vale
+
+Heads: chapter 1 `f690c8d2f`, champions `751605dde`, bosses `b1452621f`. 78 pages.
+
+| Page                          | What was wrong on the new body                                                                                    | The change                                                                                             | For  |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---- |
+| opening-01, 02, 06; the trail | the boulder Terradon sleeps as had nothing of the new shell                                                       | the garden it carries grows on top: moss, a mushroom, a crystal, its two flowers (`boulder-garden.ts`) | 2.0  |
+| goodWhile-01 to 10            | lying down, Cragmuff balanced on the point of its new coat, no hoof in sight                                      | the new body comes down less and its legs stay out of the wool (`LYING`, `cast/cragmuff-rig.ts`)       | 2.0  |
+| oneNight-15                   | the "Chapter 2" card was the old Tidelotl                                                                         | drawn from the new design (`paint/keeper-shape.ts`)                                                    | 2.0  |
+| every page with Cragmuff      | with `claude/bosses-2-0` merged, TODAY's Cragmuff no longer matched its shipped painting: the whole cast was gone | the Keepers' records painted again (`scripts/keeper-paint`), in the same merge as the bosses           | Both |
+| askWhy-04, 05                 | the bubble and its tail lay on Terradon's flower                                                                  | the bubbles stand to its side                                                                          | Both |
+| oneNight-01                   | the acorn's "mm~" was hidden behind Mayor Plod's bubble                                                           | it hums under the acorn                                                                                | Both |
+| acorn-01                      | two "mm~" lay on each other                                                                                       | one above the other                                                                                    | Both |
+
+Looked at and right as it is: feet at 3x on every page at 667x375; the hole
+Wombolder bursts from and the rubble it stands on; the Echoes in their holes;
+the card in your paws; Cragmuff's horns on the pillar. On goodWhile-05 and 06
+the three sit against the new, wider Cragmuff: it reads as a huddle, so it
+stays. Nothing in this chapter's words describes an old body.
+
+`keeper-shape.ts` draws all three cards that were left on the old bosses:
+Tidelotl's here, Inkpurr's (chapter 2's last page) and Snoozaku's (chapter 3's).
