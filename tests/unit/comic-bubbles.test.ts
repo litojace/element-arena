@@ -96,6 +96,15 @@ describe("where a bubble's words break", () => {
     expect(piecesOf("我有三个梦", "zh-Hans").join("|")).not.toMatch(/三\|个/u);
   });
 
+  // Chapter 2's ending and tea bell, 23 Dec: 王室有 / 令：, 下午茶的 / 钟，.
+  it("keeps a lone Chinese sign and its mark with the words it ends", () => {
+    const lineStarts = (text: string) => piecesOf(text, "zh-Hans").join("|");
+    expect(lineStarts("……王室有令：对不起。")).not.toContain("|令");
+    expect(lineStarts("我一敲下午茶的钟，潮水就涨上来。")).not.toContain("|钟");
+    // One that is a sentence of its own still may.
+    expect(lineStarts("别动！停！")).toContain("|停！");
+  });
+
   it("starts a line with a new sentence where that costs little", () => {
     expect(broken("Hmph. Go somewhere else.", 2)[0]).toBe("Hmph.");
   });

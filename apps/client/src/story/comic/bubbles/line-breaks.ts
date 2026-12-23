@@ -34,6 +34,11 @@ const LEANS_ON: Record<string, RegExp> = {
 const NUMBER = /[\d一二三四五六七八九十百千万何几两数]$/u;
 const COUNTED = /^(?:\p{Script=Han}|[一二三四五六七八九十百千万]+)$/u;
 
+/** One Chinese sign and its mark (令：, 钟，) don't start a line, cut off
+ *  from the words they end (王室有令). */
+const LONE_END = /^\p{Script=Han}[、。，．！？!?…—：；]+$/u;
+const ENDS_IN_MARK = /[\p{P}\s]$/u;
+
 /** The smallest runs of text a line may start or end with. */
 export function piecesOf(text: string, locale: string): string[] {
   const back = LEANS_BACK[locale];
@@ -61,6 +66,10 @@ export function piecesOf(text: string, locale: string): string[] {
     if (joins) out[out.length - 1] = last + segment;
     else out.push(segment);
   }
+  if (locale === "zh-Hans")
+    for (let i = out.length - 1; i > 0; i--)
+      if (LONE_END.test(out[i]) && !ENDS_IN_MARK.test(out[i - 1]))
+        out.splice(i - 1, 2, out[i - 1] + out[i]);
   // A pause with nothing after it stays with the words before.
   if (out.length > 1 && ONLY_MARKS.test(out.at(-1)!)) {
     const pause = out.pop()!;
