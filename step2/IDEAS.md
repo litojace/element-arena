@@ -31,7 +31,7 @@ to earn stay as they are, and each idea shows what its description says.
 | Sandcastle, Rare | A castle with two towers and a flag; cracks run down it and it slumps to a heap of sand | castle | **crumble down** | sand |
 | Bubble, Rare | One big soap bubble with you in it dips, wobbles and pops into drops that fall | sphere | **bob and pop** | clear, rainbow rim |
 | Smoke-bomb, Rare | Thick rolling smoke hides you, then a gust with leaves blows it off to one side | low cloud bank | **billow, blow aside** | slate, green leaves |
-| Comet arrival, Rare | A comet with a long tail dives in from the upper right, hits beside you and skids into a trail of golden stars across the floor | long diagonal, then a floor streak | **dive and skid** | gold |
+| Comet arrival, Rare | A rock falls beside you and shatters; the golden star inside ploughs a hot furrow past your feet and sticks, and small stars pop up along it | rock, furrow, cut star | **plough and stick** | gold |
 | Firecracker, Epic | Two strings of red firecrackers hang at your sides; the fuse runs down them, each cracker pops in turn, red paper drifts down | two hanging strings | **fuse runs down** | red |
 | Flurry, Epic | A funnel of snow spins round you, behind and in front, and drops into a soft drift with two footprints | funnel, then a snowdrift | **whirl** | ice white |
 | Wind-up, Epic | A brass key as big as you in the floor behind you turns three clicks, cogs mesh at its foot, steam jets out sideways | big key | **ratchet, click by click** | brass |
@@ -48,10 +48,10 @@ to earn stay as they are, and each idea shows what its description says.
 | Lightning-strike, Rare | *Keep* | two jellies, two bolts | **strike** | yellow, blue |
 | Shadowstep, Rare | *Keep* | ink pool, cat, lanterns | **spread and peek** | ink |
 | Sunburst, Rare | Keep the prism, beside the head where it is seen; the rays fan out over the floor in gold first, then the five colours | prism and fan | **bend and fan** | gold |
-| Firefall, Rare | The lantern opens over your shoulder and glowing feathers rock down round you, each to a soft ember on the floor | feathers, one lantern | **flutter, side to side** | warm orange |
-| Mountainborn, Rare | The floor heaves, a slab tips up behind you and pebbles hop off it | tilted slab | **heave up** | stone, amber |
-| Riptide, Rare | You burst up through a round splash: a crown of water stands up all round, curls out and falls as drops | splash crown | **erupt upward** | teal |
-| Dreamdrift, Rare | You come down sitting on a cloud; it settles, squashes and lets out dream bubbles | cloud under you | **float down** | lavender |
+| Firefall, Rare | A sky lantern folded of feathers opens like a flower; the feathers rock down to the floor and glow out together | lantern, then long feathers | **unfold, then flutter** | warm orange |
+| Mountainborn, Rare | A stone fist punches up beside you, opens, throws a handful of pebbles, waves, and sinks whole | standing hand | **punch, throw, wave** | stone, amber |
+| Riptide, Rare | You burst up through a splash that flares out like a crown with a bead on each point; the beads fall outside | flared crown | **burst and flare** | teal |
+| Dreamdrift, Rare | A cloud in a nightcap comes down asleep round your feet, breathes, blows dream bubbles, wakes and floats off | cloud with a face and cap | **breathe and drift** | lavender |
 
 ## Victories (26)
 
