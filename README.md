@@ -46,3 +46,5 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `57-trail-c3-three-points-3x.jpg`: Inkpurr on the gate, a green cat and a stone lantern, enlarged about 3x from the painting: before (aa8e50838, left), after (5a776f86f, middle), the dark picture (right).
 - `58-trail-c6-667.jpg`: chapter 6's eight stages on the real map at 667x375, English, at claude/story-trail-c6 89f6db111.
 - `59-trail-c6-stops-3x.jpg`: its nine stops without the map's controls, made as 29, enlarged.
+- `60-trail-finale-dim.jpg`: the finale's trail, the painting itself (its chapter isn't in the catalog, so no map controls), west to east in three rows, until First Tussle is won; first draft at claude/story-trail-finale ab328f920.
+- `61-trail-finale-lit.jpg`: the same once it is won.
