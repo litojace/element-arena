@@ -7,6 +7,7 @@ import {
   POKED_QUIPS,
   type Quip,
 } from "../../apps/client/src/lobby-quips";
+import { bubbleMarkup } from "../../apps/client/src/lobby/bubble-phrases";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
@@ -59,11 +60,29 @@ async function measureAll(page: Page, lines: string[]) {
       copy.style.left = "50%";
       real.parentElement!.append(copy);
       const st = getComputedStyle(copy);
-      const out = lines.map((line) => {
-        copy.textContent = line;
+      const room =
+        parseFloat(st.maxWidth) -
+        parseFloat(st.paddingLeft) -
+        parseFloat(st.paddingRight) -
+        2 * parseFloat(st.borderLeftWidth);
+      /** The clauses on two rows though one would hold them. */
+      const brokenIn = (el: HTMLElement) =>
+        Array.from(el.querySelectorAll<HTMLElement>(".lobby-phrase"))
+          .filter((phrase) => {
+            const tall = phrase.getBoundingClientRect().height;
+            phrase.style.whiteSpace = "nowrap";
+            const { height, width } = phrase.getBoundingClientRect();
+            phrase.style.whiteSpace = "";
+            return tall > height + 2 && width <= room;
+          })
+          .map((phrase) => phrase.textContent);
+      const out = lines.map(({ line, markup }) => {
+        // As the game fills it (lobby/bubble-phrases.ts).
+        copy.innerHTML = markup;
         const r = copy.getBoundingClientRect();
         return {
           line,
+          broken: brokenIn(copy),
           lines: Math.round(
             (r.height -
               parseFloat(st.paddingTop) -
@@ -77,7 +96,10 @@ async function measureAll(page: Page, lines: string[]) {
       copy.remove();
       return out.sort((a, b) => b.lines - a.lines || b.width - a.width);
     },
-    { s: bubble, lines },
+    {
+      s: bubble,
+      lines: lines.map((line) => ({ line, markup: bubbleMarkup(line) })),
+    },
   );
 }
 
@@ -163,6 +185,14 @@ for (const lang of LANGS)
           all.filter((m) => m.lines > 2 || !m.whole),
           "lines over two rows or cut",
         ).toEqual([]);
+
+        // Without spaces a browser breaks a line anywhere: a clause that fits
+        // a row stays on one ("加载|中", "席とっといた|よ", "안 |졸았어요").
+        if (["zh-Hans", "ja", "ko"].includes(lang))
+          expect(
+            all.flatMap((m) => m.broken),
+            "clauses broken over two rows",
+          ).toEqual([]);
 
         // The line that takes the most room, said by the game: its champion
         // on the stage, Math.random pinned for the tap's own click.
