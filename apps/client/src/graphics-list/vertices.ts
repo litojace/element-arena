@@ -2,10 +2,10 @@ import type Phaser from "phaser";
 import { STRIDE } from "./path-points";
 
 /**
- * Filled and stroked paths written straight into the vertex buffer of
- * Phaser 3.90's MultiPipeline: the vertices its batchFillPath and
- * batchStrokePath write, to the byte, and flushed at the same ones, without
- * a chain of calls for every triangle
+ * Shapes written straight into the vertex buffer of
+ * Phaser 3.90's MultiPipeline: the vertices its batchFillPath,
+ * batchStrokePath, batchFillTriangle and batchFillRect write, to the byte,
+ * and flushed at the same ones, without a chain of calls for every triangle
  * (tests/unit/graphics-vertices.test.ts holds the two together).
  */
 
@@ -44,6 +44,7 @@ function written(pipeline: ShapePipeline, vertices: number) {
   batch.count = pipeline.vertexCount - batch.start;
 }
 
+/** One triangle of the fill's colours, where it is on the screen. */
 function triangle(
   pipeline: ShapePipeline,
   x0: number,
@@ -148,9 +149,57 @@ export function fillCut(
   }
 }
 
-/** A quad of the line's colours: top left, bottom left, bottom right, top right. */
+/** A triangle with its corners in the layer's own space. */
+export function fillTriangle(
+  pipeline: ShapePipeline,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  { a, b, c, d, e, f }: Matrix,
+) {
+  triangle(
+    pipeline,
+    x0 * a + y0 * c + e,
+    x0 * b + y0 * d + f,
+    x1 * a + y1 * c + e,
+    x1 * b + y1 * d + f,
+    x2 * a + y2 * c + e,
+    x2 * b + y2 * d + f,
+  );
+}
+
+/** A box in the layer's own space. */
+export function fillRect(
+  pipeline: ShapePipeline,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  { a, b, c, d, e, f }: Matrix,
+) {
+  const xw = x + width,
+    yh = y + height;
+  quad(
+    pipeline,
+    pipeline.fillTint,
+    x * a + y * c + e,
+    x * b + y * d + f,
+    x * a + yh * c + e,
+    x * b + yh * d + f,
+    xw * a + yh * c + e,
+    xw * b + yh * d + f,
+    xw * a + y * c + e,
+    xw * b + y * d + f,
+  );
+}
+
+/** A quad: top left, bottom left, bottom right, top right. */
 function quad(
   pipeline: ShapePipeline,
+  tint: Tint,
   x0: number,
   y0: number,
   x1: number,
@@ -163,7 +212,6 @@ function quad(
   const unit = room(pipeline, 6),
     f32 = pipeline.vertexViewF32,
     u32 = pipeline.vertexViewU32,
-    tint = pipeline.strokeTint,
     at = pipeline.vertexCount * VERTEX;
   f32[at] = f32[at + 21] = x0;
   f32[at + 1] = f32[at + 22] = y0;
@@ -210,6 +258,7 @@ export function strokePath(
   m: Matrix,
 ) {
   const { a, b, c, d, e, f } = m,
+    tint = pipeline.strokeTint,
     joins = lineWidth > 2,
     last = from + (length - 1) * STRIDE;
   // The first segment's start and the last one's end, to join at.
@@ -246,10 +295,10 @@ export function strokePath(
       trY = (bx + bl0) * b + (by + bl1) * d + f,
       tlX = (ax + al0) * a + (ay + al1) * c + e,
       tlY = (ax + al0) * b + (ay + al1) * d + f;
-    quad(pipeline, tlX, tlY, blX, blY, brX, brY, trX, trY);
+    quad(pipeline, tint, tlX, tlY, blX, blY, brX, brY, trX, trY);
     if (!joins) continue;
     if (i > from && ended)
-      quad(pipeline, tlX, tlY, blX, blY, ex0, ey0, ex1, ey1);
+      quad(pipeline, tint, tlX, tlY, blX, blY, ex0, ey0, ex1, ey1);
     else {
       sx0 = tlX;
       sy0 = tlY;
@@ -258,7 +307,7 @@ export function strokePath(
       started = true;
     }
     if (!open && i === last - STRIDE && started)
-      quad(pipeline, brX, brY, trX, trY, sx0, sy0, sx1, sy1);
+      quad(pipeline, tint, brX, brY, trX, trY, sx0, sy0, sx1, sy1);
     else {
       ex0 = brX;
       ey0 = brY;
