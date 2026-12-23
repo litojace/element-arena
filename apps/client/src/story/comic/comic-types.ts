@@ -456,8 +456,10 @@ export interface ComicPanel {
    * Rings going out from a point (percent of the panel, up from its
    * bottom), one in each Keeper's colour, then coming back as one,
    * green; the panel's frame turns the same green (story-last-note.css).
+   * The first goes out at `at` ms, as the note sounds: a panel that opens
+   * out of its fight, where the note began, opens there.
    */
-  rings?: { x: number; bottom: number };
+  rings?: { x: number; bottom: number; at: number };
   /**
    * Two of its cast touch: `from`, facing left, reaches `on`, facing right,
    * `deep` into its outline (percent of the panel's height), with the part
@@ -465,7 +467,7 @@ export interface ComicPanel {
    * Both name the same `spot.x`: they meet there, measured from how each is
    * painted (comic-touch.ts), so no champion's shape needs a number here.
    * They meet at `at` ms: what comes before is the way there, which a panel
-   * that opens out of its fight, or holds still, leaves out
+   * that holds still, or opens out of its fight, leaves out
    * (comic-timing.ts opensAt).
    */
   touch?: {

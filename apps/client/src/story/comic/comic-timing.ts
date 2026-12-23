@@ -93,14 +93,18 @@ const picturesOf = (panel: ComicPanel): PictureTiming[] => [
 ];
 
 /**
- * How far into its panel it opens, ms: past the way to a touch, when what
- * came before was just seen in the fight (`carried`), or nothing in it moves
- * (`still`).
+ * How far into its panel it opens, ms: past the way to a touch, when nothing
+ * in it moves (`still`); past the touch too, on the note it made, when both
+ * were just seen in the fight (`carried`).
  */
 export const opensAt = (
-  { touch }: ComicPanel,
+  { touch, rings }: ComicPanel,
   { carried, still }: { carried: boolean; still: boolean },
-) => (carried || still ? (touch?.at ?? 0) : 0);
+) => {
+  const touched = touch?.at ?? 0;
+  if (carried) return rings?.at ?? touched;
+  return still ? touched : 0;
+};
 
 /** When everything in the panel has started and landed (its motion ends). */
 export function motionEnds(panel: ComicPanel) {

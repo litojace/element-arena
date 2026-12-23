@@ -16,11 +16,12 @@ import { WHAT_AURA_IS } from "./finale-aura";
 import { EVERYWHERE } from "./finale-everywhere";
 import { DIRT_IN_MY_EYE, WHAT_DO_WE_CALL_IT } from "./finale-name";
 
-/** It walks this long, then bows: everything answers when its brow lands. */
+/** It walks this long, then bows: its brow lands with a little "bonk.". */
 const WALK_MS = 1500;
 const TOUCH = WALK_MS + BOW_MS;
-/** The note is lettered once "bonk." is read and gone. */
-const DO_AT = TOUCH + 700;
+/** A held beat, "bonk." going; then everything answers at once: the note, its
+ *  name, the first ring, the coat. */
+const DO_AT = TOUCH + 650;
 
 export const FINALE_BUMP: Comic = {
   id: "c8.bump",
@@ -33,18 +34,21 @@ export const FINALE_BUMP: Comic = {
       id: "note",
       panels: [
         {
-          // Panel 17 · full bleed · low angle · 6.3 s from the touch.
+          // Panel 17 · full bleed · low angle · 6.3 s from the note.
           backdrop: "meet",
           width: 1,
-          ms: TOUCH + 6300,
-          cues: [{ at: TOUCH, cue: "eighthNote", carried: true }],
+          ms: DO_AT + 6300,
+          cues: [
+            { at: TOUCH, cue: "bonk", volume: 0.7, carried: true },
+            { at: DO_AT, cue: "eighthNote", carried: true },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },
-            ms: TOUCH + 6300,
+            ms: DO_AT + 6300,
           },
-          shake: { at: TOUCH, strength: "light" },
-          rings: { x: 40, bottom: 28 },
+          shake: { at: DO_AT, strength: "light" },
+          rings: { x: 40, bottom: 28, at: DO_AT },
           touch: {
             at: TOUCH,
             from: "fawnfare",
@@ -71,7 +75,7 @@ export const FINALE_BUMP: Comic = {
               at: 0,
               stays: true,
               mood: "normal",
-              moods: [{ at: TOUCH, mood: "happy" }],
+              moods: [{ at: DO_AT, mood: "happy" }],
               facing: "left",
               begins: { x: 26 },
               // It stops with its nose just off you: the last step is the bow.
@@ -79,7 +83,7 @@ export const FINALE_BUMP: Comic = {
                 { at: 0, ms: WALK_MS, to: { x: 4 }, gait: "walk" },
                 { at: WALK_MS, ms: BOW_MS, to: { x: 0 } },
               ],
-              changes: { at: TOUCH + 300, ms: 1600 },
+              changes: { at: DO_AT, ms: 1600 },
               shade: { aside: 0.16, width: 0.9 },
               spot: { x: 40, bottom: 9.5, height: 39.5 },
             },

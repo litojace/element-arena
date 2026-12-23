@@ -15,21 +15,22 @@ import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 
 const panel = FINALE_BUMP.pages[0].panels[0];
 const touch = panel.touch!.at!;
+const note = panel.rings!.at;
 const fawnfare = panel.actors.find((a) => a.who === "fawnfare")!;
 
 describe("the bump's panel", () => {
-  it("plays the way there when read again; out of its fight or still, it opens on the touch", () => {
+  it("plays the way there when read again; still, it opens on the touch; out of its fight, on the note", () => {
     expect(opensAt(panel, { carried: false, still: false })).toBe(0);
-    expect(opensAt(panel, { carried: true, still: false })).toBe(touch);
+    expect(opensAt(panel, { carried: true, still: false })).toBe(note);
     expect(opensAt(panel, { carried: false, still: true })).toBe(touch);
   });
 
   it("opens any other panel at its start", () => {
-    const { touch: _, ...other } = panel;
+    const { touch: _, rings: __, ...other } = panel;
     expect(opensAt(other, { carried: true, still: true })).toBe(0);
   });
 
-  it("has Fawnfare at you, bowed, just as the note sounds", () => {
+  it("has Fawnfare at you, bowed, at the touch", () => {
     const held = () => true;
     const at = (ms: number) => actorFrame(fawnfare, ms, ms - 16, held);
     expect(at(0).dx).toBeGreaterThan(0.2);
@@ -37,10 +38,20 @@ describe("the bump's panel", () => {
     // Its walk ends a bow before the touch.
     expect(at(touch - BOW_MS - 1).held).toBe("walk");
     expect(at(touch - BOW_MS).held).toBe("basic");
-    expect(panel.cues!.map((c) => c.at)).toEqual([touch]);
-    // "bonk." at the touch; DO! is lettered once that has gone
-    // (finale-words.test.ts).
-    expect(panel.sounds!.map((s) => s.at)).toEqual([touch, touch + 700]);
+  });
+});
+
+describe("the bump's panel, in order", () => {
+  it('knocks and says "bonk." at the touch, then holds a beat', () => {
+    expect(panel.cues![0]).toMatchObject({ at: touch, cue: "bonk" });
+    expect(panel.sounds![0]).toMatchObject({ at: touch, text: "bonk." });
+    expect(note - touch).toBeGreaterThanOrEqual(500);
+  });
+
+  it("starts the note, its name and the first ring together", () => {
+    expect(panel.cues![1]).toMatchObject({ at: note, cue: "eighthNote" });
+    expect(panel.sounds![1].at).toBe(note);
+    expect(fawnfare.changes!.at).toBe(note);
   });
 });
 
@@ -92,15 +103,17 @@ describe("the sounds of a panel that opens on its touch", () => {
     new ComicCues(audio).play(panel, how);
     return { now: [...sounds], sounds };
   };
-  it("play the note at once when still, on the touch when it moves", () => {
+  it("play the knock at once when still, on the touch when it moves, and then the note", () => {
     expect(heard({ from: touch }).now).toHaveLength(2);
     const moving = heard();
     expect(moving.now).toHaveLength(1);
     vi.advanceTimersByTime(touch);
     expect(moving.sounds).toHaveLength(2);
+    vi.advanceTimersByTime(note - touch);
+    expect(moving.sounds).toHaveLength(3);
   });
   it("leave a note that is sounding already alone", () => {
-    const { sounds } = heard({ carried: true, from: touch });
+    const { sounds } = heard({ carried: true, from: note });
     vi.advanceTimersByTime(10_000);
     expect(sounds).toHaveLength(0);
   });

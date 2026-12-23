@@ -59,11 +59,11 @@
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-rings > i {
   transform: scale(calc(0.16 + var(--i) * 0.1));
   animation: sc-ring-light 1500ms ease-out
-    calc(var(--touch-at) + var(--i) * 80ms) both;
+    calc(var(--rings-at) + var(--i) * 80ms) both;
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-rings > i.is-one {
   transform: scale(0.3);
-  animation: sc-ring-light 2200ms ease-in-out calc(var(--touch-at) + 1200ms)
+  animation: sc-ring-light 2200ms ease-in-out calc(var(--rings-at) + 1200ms)
     both;
 }
 @keyframes sc-ring-light {
@@ -81,7 +81,7 @@
   .sc-rings
   > i {
   animation: sc-ring-out 1500ms cubic-bezier(0.2, 0.6, 0.4, 1)
-    calc(var(--touch-at) + var(--i) * 110ms) both;
+    calc(var(--rings-at) + var(--i) * 110ms) both;
 }
 :root[data-ui="poster"]
   .story-comic.is-moving
@@ -89,7 +89,7 @@
   .sc-rings
   > i.is-one {
   animation: sc-ring-back 1500ms cubic-bezier(0.5, 0, 0.4, 1)
-    calc(var(--touch-at) + 1300ms) both;
+    calc(var(--rings-at) + 1300ms) both;
 }
 @keyframes sc-ring-out {
   from {
@@ -127,7 +127,7 @@
 /* The page's frame fills with the note's green. */
 :root[data-ui="poster"] .story-comic .sc-panel.has-rings.is-shown {
   border-color: var(--el-nature);
-  animation: sc-frame-green 700ms ease-out var(--touch-at) both;
+  animation: sc-frame-green 700ms ease-out var(--rings-at) both;
 }
 @keyframes sc-frame-green {
   from {

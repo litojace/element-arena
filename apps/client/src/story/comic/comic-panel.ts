@@ -111,6 +111,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (isFaceless(a.who)) figure.dataset.faceless = "";
     if (a.echo) figure.dataset.echo = "";
     figure.dataset.pose = a.pose;
+    if (a.on) figure.dataset.on = a.on;
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     figure.classList.toggle("is-faded", !!a.faded);
     if (a.haze !== undefined) {

@@ -124,8 +124,11 @@ With Reduce motion the view cross-fades to the whole hall at 0.6 s
 (`story/finale/cross-fade.ts`). The room rings on for 3 s
 (`FIRST_TUSSLE.note`), so its results never show before the page;
 `story-shot.test.ts` holds the two together. Opened out of the fight, the page
-leaves out "bonk.", which the fight has lettered (`ComicSound.carried`), as it
-leaves out the note's sound; opened from the map it has both.
+opens on the note, not on the touch (`opensAt`): it leaves out "bonk.", which
+the fight has lettered (`ComicSound.carried`), and the note's sound, which is
+still ringing. Opened from the map it has both, in order: at the touch only
+"bonk." and its knock; 0.65 s held; then the note, DO!, the first ring and the
+coat on the same frame.
 
 ## Panel 17: the note
 
