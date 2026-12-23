@@ -847,7 +847,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           sounds: [
             {
               text: "hmmm…",
-              x: 26,
+              // Clear of its fleece to the end of the push in.
+              x: 23,
               bottom: 8,
               tilt: -3,
               size: "soft",
