@@ -60,3 +60,8 @@ d05a8a33, and their drawings have not changed since.
 - `<aura>-18-champions.webp`: each on all 18 champions from three sides, 2x.
 - `ember-candles-before-after.webp`: the candles before (top) and after
   (bottom): no flame touches a snout now.
+
+**Older candles:** `cards-667x375.webp`, `fight-and-menus-one-size.webp`,
+`silhouettes-all-28.webp` and the ember pictures in `2-pilots/` and `3-raids/`
+were taken before 4f268c68, so the ember aura's tall candles stand higher there
+than in the game. Its current look is in `7-new-shadow/`.
