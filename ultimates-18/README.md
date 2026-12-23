@@ -16,7 +16,7 @@ Done by hand:
 - `ultimate-fx/flare-reach.ts` goes: `radiant-flare.ts` does its job.
 
 Sound patches: claude/skill-sounds-v2 f64b54650, `mind-maze-walls.patch`, then
-`three-ultimates.patch` (only after the owner's yes). Both apply with `git am`
+`three-ultimates.patch` (approved). Both apply with `git am`
 on the two halves and the ultimates together.
 
 `compare-1` to `compare-6`: five moments of each ultimate, 58af34d15 above, the
