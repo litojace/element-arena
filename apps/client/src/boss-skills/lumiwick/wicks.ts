@@ -47,6 +47,10 @@ export function along(a: Point, b: Point, at: number): Point {
     y: mix(a.y, b.y, k) + SAG * 4 * at * (1 - at),
   };
 }
+/** How wide the plait is with its outline (px). */
+const PLAIT_EDGE = 18;
+/** Where its outline bends as it sags. */
+const BAND = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1];
 const STRANDS = [LANTERN.wax[0], LANTERN.wax[1], LANTERN.wax[2]];
 function drawPlait(
   stage: Stage,
@@ -74,8 +78,11 @@ function drawPlait(
     points: strand((i / 3) * TAU),
   }));
   if (lines[0].points.length < 2) return;
-  g.lineStyle(10.5, LANTERN.line, 0.95);
-  for (const { points } of lines) g.strokePoints(points);
+  // One band behind all three is their outline: three wide wavy ones, over
+  // three long wicks, took longer to draw than all the rest of it.
+  g.lineStyle(PLAIT_EDGE, LANTERN.line, 0.95).strokePoints(
+    BAND.map((u) => along(a, b, mix(from, to, u))),
+  );
   for (const { color, points } of lines)
     g.lineStyle(5.4, color, 1).strokePoints(points);
 }
