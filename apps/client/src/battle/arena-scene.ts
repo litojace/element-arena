@@ -43,6 +43,7 @@ import {
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
 import { AllyBearings } from "../ally-bearings";
+import { fighterName } from "./fighter-name";
 import {
   ANSWER_REACH,
   AnswerBearing,
@@ -3541,7 +3542,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       updateNameplate(
         label,
         // A bounty on them (3+ wins in a row against people): its flame.
-        p.streak && p.streak >= 3 ? `${p.name} 🔥${p.streak}` : p.name,
+        p.streak && p.streak >= 3 ? `${p.name} 🔥${p.streak}` : fighterName(p),
         p.title,
         p.titleColor,
         p.id === myId,

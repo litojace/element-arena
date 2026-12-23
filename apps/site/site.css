@@ -3574,10 +3574,13 @@ a.btn-play:focus-visible::before {
   text-transform: uppercase;
   color: var(--dim);
 }
+/* A name wider than its panel wraps (Japanese has no spaces to break at:
+   スパークダート ran past the edge at 667 px). */
 .move-name {
   margin: 0;
   font-size: 1.9rem;
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 .move-desc {
   color: var(--paper);

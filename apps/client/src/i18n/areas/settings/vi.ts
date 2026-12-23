@@ -29,7 +29,7 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.high": "Cao",
   "settings.graphics.low": "Thấp",
   "settings.graphics.note.high":
-    "Plaza full topping: thú nhỏ dạo chơi, đèn đêm lung linh, nét căng trên màn hình xịn.",
+    "Plaza sống động nhất: thú nhỏ dạo chơi, đèn đêm lung linh, nét căng trên màn hình xịn.",
   "settings.graphics.note.low":
     "Vẫn đủ đòn, cảnh báo, đồ bạn mặc. Bớt độ nét, tia sáng, cảnh Plaza.",
   "settings.graphics.note.auto":
@@ -52,7 +52,7 @@ const lines: Lines<typeof settings> = {
   "settings.fullscreen.unavailable":
     "Trình duyệt này không hỗ trợ toàn màn hình.",
   "settings.install": "Màn hình chính",
-  "settings.install.note": "Thêm game vào: mở lên y như app, full màn hình.",
+  "settings.install.note": "Thêm game vào: mở lên y như app, toàn màn hình.",
 
   "settings.language": "Ngôn ngữ",
   "settings.language.note": "Game nói tiếng của bạn luôn.",
@@ -105,7 +105,7 @@ const lines: Lines<typeof settings> = {
 
   "settings.leave.room": "Rời phòng",
   "settings.leave.raid": "Rời raid",
-  "settings.leave.raidTeam": "Đồng đội sẽ chiến tiếp không có bạn",
+  "settings.leave.raidTeam": "Đồng đội sẽ đánh tiếp mà không có bạn",
   "settings.leave.raidEnds": "Lượt này sẽ kết thúc",
   "settings.leave.match": "Rời trận",
   "settings.leave.matchCost": "Bị tính là thua",

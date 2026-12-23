@@ -6,7 +6,8 @@
  * - `raid.chapter.<boss>.<n>` (.objective, .detail), and the Ascendant
  *   forms' under `raid.chapter.ascendant.<boss>.<n>`;
  * - `raid.perk.<boss>.<fighter>`: a fighter's trick against a boss, its
- *   skill's name under `raid.skill.<name as a slug>`;
+ *   skill's name the skill button's own (`skills.name.*`), and
+ *   `raid.skill.<name as a slug>` only for what isn't one skill;
  * - `raid.reward.<id>` (.description, .goal): the rewards; a goal most
  *   bosses share ("5 clears") is `raid.goal.*` in ui-en.ts;
  * - `raid.trait.<id>` and `raid.rite.<id>` (.text).
@@ -62,7 +63,7 @@ export const raidData = {
   "raid.attack.scorched-earth.summary":
     "Fire patches grow over time. Ground the boss to shrink them.",
   "raid.attack.scorched-earth.tip":
-    "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's Undertow puts out the patches along its current.",
+    "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's River Dash puts out the patches it crosses.",
   "raid.attack.heat-mark": "Heat Mark",
   "raid.attack.heat-mark.summary":
     "A blast follows you for 3 seconds. Spread out, then stay clear of other marked raiders.",
@@ -414,7 +415,7 @@ export const raidData = {
     "Stand on a brazier for 2 seconds. Team flames last 5 seconds; solo flames last 11 seconds. Once two burn, Lumiwick rains fire on the last one: light it from its clear side. Grounding exposes Lumiwick for 5 seconds and shrinks fire patches. Melee can't hit it in the air; ranged damage is halved. Spread out for Heat Marks.",
   "raid.chapter.emberwing.3": "Blazing Sky",
   "raid.chapter.emberwing.3.objective":
-    "Ground it twice to keep the heart open.",
+    "Ground it three times to keep the heart open.",
   "raid.chapter.emberwing.3.detail":
     "Team braziers stay lit for 3.5 seconds (4.5 for a pair), while solo keeps the longer timer. Dives turn and come back. Fire spreads faster. Bring Lumiwick down three times this chapter and it stays grounded and exposed for 20 seconds. Fireproof halves lighting time and reduces floor-fire damage by 50%.",
   "raid.chapter.storm-twins.1": "Spark",
@@ -646,51 +647,11 @@ export const raidData = {
     "Braced, you stop Twin Rush completely and add 15 stagger to that twin.",
   "raid.perk.storm-twins.pangrove":
     "Underground (Tunnel), Polarity can't touch you.",
-  "raid.skill.facet-guard": "Facet Guard",
-  "raid.skill.wing-cloak": "Wing Cloak",
   "raid.skill.stone-shell": "Stone shell",
-  "raid.skill.kindle": "Kindle",
-  "raid.skill.magnet-lash": "Magnet Lash",
-  "raid.skill.warm-spring": "Warm Spring",
-  "raid.skill.mochi-pound": "Mochi Pound",
   "raid.skill.burrow-rush-and-landslide": "Burrow Rush and Landslide",
-  "raid.skill.tunnel": "Tunnel",
-  "raid.skill.static-lance": "Static Lance",
-  "raid.skill.magma-leap": "Magma Leap",
-  "raid.skill.tide-double": "Tide Double",
-  "raid.skill.aftershock": "Aftershock",
-  "raid.skill.chestnut-storm": "Chestnut Storm",
-  "raid.skill.frost-bloom": "Frost Bloom",
-  "raid.skill.tongue-grapple": "Tongue Grapple",
-  "raid.skill.seedling": "Seedling",
-  "raid.skill.lightning-rod": "Lightning Rod",
-  "raid.skill.radiant-flare": "Radiant Flare",
-  "raid.skill.third-eye-ray": "Third-Eye Ray",
-  "raid.skill.haunted-lantern": "Haunted Lantern",
-  "raid.skill.chestnut-mortar": "Chestnut Mortar",
   "raid.skill.warm-spring-and-sunlink": "Warm Spring and Sunlink",
-  "raid.skill.landslide": "Landslide",
-  "raid.skill.ink-cloud": "Ink Cloud",
-  "raid.skill.crest-flare": "Crest Flare",
-  "raid.skill.mind-maze": "Mind Maze",
-  "raid.skill.shade-crawl": "Shade Crawl",
-  "raid.skill.moon-hop": "Moon Hop",
-  "raid.skill.sloth-time": "Sloth Time",
-  "raid.skill.sunfire-pillar": "Sunfire Pillar",
-  "raid.skill.wraith-hunt": "Wraith Hunt",
-  "raid.skill.skyline-lance": "Skyline Lance",
-  "raid.skill.ink-jet": "Ink Jet",
-  "raid.skill.heat-cracks": "Heat Cracks",
-  "raid.skill.river-dash": "River Dash",
-  "raid.skill.wing-dust": "Wing Dust",
   "raid.skill.aura-quill-and-focus-shot": "Aura Quill and Focus Shot",
-  "raid.skill.full-moon": "Full Moon",
-  "raid.skill.overgrowth": "Overgrowth",
   "raid.skill.electric-affinity": "Electric affinity",
-  "raid.skill.shell-up": "Shell Up",
-  "raid.skill.electromagnet": "Electromagnet",
-  "raid.skill.focus-shot": "Focus Shot",
-  "raid.skill.grudge-thump": "Grudge Thump",
   "raid.reward.stormsplitter": "Stormsplitter",
   "raid.reward.static-colors": "Static Charge",
   "raid.reward.thundercell": "Thundercell",
@@ -730,7 +691,7 @@ export const raidData = {
   "raid.reward.feather-fall.description":
     "Fiery feathers fan out and drift gently around you",
   "raid.reward.feather-fall.goal":
-    "Feat: ground Lumiwick within 20 seconds of takeoff three times",
+    "Feat: three times in one run, ground Lumiwick within 20 seconds of takeoff",
   "raid.reward.flashfire": "Flashfire",
   "raid.reward.lone-phoenix": "Lone Wick",
   "raid.reward.torchbearer": "Torchbearer",
@@ -751,7 +712,7 @@ export const raidData = {
   "raid.reward.rainbow-fan.description":
     "A fan of rainbow crystal shards blooms behind you",
   "raid.reward.rainbow-fan.goal":
-    "Feat: shatter the shield within 8 seconds three times",
+    "Feat: three times in one run, shatter the shield within 8 seconds of the light coming on",
   "raid.reward.sunbeam-sprint": "Sunbeam Sprint",
   "raid.reward.lone-sun": "Lone Sun",
   "raid.reward.lightkeeper": "Lightkeeper",
@@ -817,7 +778,7 @@ export const raidData = {
     "Fireflies of lantern light circle beneath you",
   "raid.reward.crescent-bow": "Crescent Bow",
   "raid.reward.crescent-bow.description":
-    "A crescent moon rises behind you as you take a bow",
+    "An inky cat rides in on a crescent moon and takes a bow",
   "raid.reward.crescent-bow.goal": "Feat: nobody hits a copy all run",
   "raid.reward.moonrunner": "Moonrunner",
   "raid.reward.lone-lantern": "Lone Lantern",
@@ -840,7 +801,7 @@ export const raidData = {
     "Floating musical notes circle beneath your fighter",
   "raid.reward.sweet-dreams": "Sweet Dreams",
   "raid.reward.sweet-dreams.description":
-    "A little dream baku drifts through a starry cloud behind you",
+    "A little dream baku naps on a starry cloud behind you",
   "raid.reward.sweet-dreams.goal":
     "Feat: solve a dream and finish with no wrong runes or timeouts",
   "raid.reward.daydream-dash": "Daydream Dash",
