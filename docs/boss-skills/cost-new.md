@@ -61,32 +61,80 @@ chapter a boss chains a second attack on to many of the first, so these numbers
 are higher than the tables' below. The dice are the same every run
 (`scripts/repeatable-dice.ts`), and so are the numbers.
 
-The limits are in `boss-effect-limits.ts`: 0.15 at High and 0.08 at Low, 0.30 and
-0.15 for the signature, 1.25 of flat color. These go over them **and** over what
-the drawing before cost, so each is held to what it measures and about a
-twentieth more (cover at its highest, **today → new**):
+The limits are in `boss-effect-limits.ts` (the LEAD, 23 Dec):
 
-| Attack                                 | High            | Low             |
-| -------------------------------------- | --------------- | --------------- |
-| Tidelotl: Dive ★, with geysers         | 0.09 → 0.24     | 0.08 → **0.17** |
-| Tidelotl: High Tide, with the dive ★   | 0.10 → 0.23     | 0.10 → **0.17** |
-| Tidelotl: Undertow, with waves         | 0.06 → 0.14     | 0.05 → **0.12** |
-| Tidelotl: Breaker Wall, with geysers   | 0.11 → **0.16** | 0.10 → **0.12** |
-| Inkpurr: Mirror Split ★                | 0.07 → 0.25     | 0.07 → **0.17** |
-| Inkpurr: Grasping Hands                | 0.06 → **0.18** | 0.04 → 0.07     |
-| Inkpurr: Nightfall, with the pounce    | 0.04 → **0.16** | 0.04 → **0.15** |
-| Inkpurr: Shade Pounce, with the hands  | 0.06 → **0.16** | 0.04 → **0.11** |
-| Snoozaku: Dream Tide (agreed)          | 0.01 → **0.25** | 0.01 → **0.14** |
-| Lumiwick: Dive Bomb, twice             | 0.08 → 0.09     | 0.04 → **0.09** |
-| Lumiwick: Ember Rain (Chapter 6)       | 0.04 → 0.10     | 0.02 → **0.09** |
-| Lumiwick: Scorched Earth               | 0.02 → **0.20** | 0.02 → 0.05     |
-| Lumiwick: Heat Mark, three marks       | 0.13 → **0.19** | 0.07 → **0.12** |
-| Lumiwick: Snuffing Gale, with the rain | 0.03 → 0.09     | 0.03 → **0.08** |
-| Lumiwick: Bound Wicks                  | 0.07 → **0.18** | 0.07 → **0.13** |
+- **Low is for old phones, so its limits are firm:** 0.10 for an ordinary
+  attack, 0.15 for the boss's signature and for one it chains the signature on
+  to (High Tide runs into the Dive).
+- **High and Medium:** 0.15 and 0.30. In this fight an ordinary attack may reach
+  0.20 where its frames take no longer than today's, within 5% (`FULL`: Mountain
+  Charge, Avalanche, Bubble Barrage, Breaker Wall, Shade Pounce).
+- **Named exceptions at High:** Ground Slam 0.33 and Twin Slam 0.27, under half
+  of what the drawing before them covered, and no slower; Dream Tide 0.275, and
+  0.15 at Low (below, under Snoozaku).
+- **Flat color:** 1.25.
 
-Bold is over its ceiling. Cragmuff, Mirror Charge and a few more are over a
-ceiling too, but cost less than today's do. The most flat color is Nightfall's,
-1.15 (today's 1.16).
+What was over them was made lighter in this order: glow on decoration, soft
+layers under a shape, second copies of particles. A warning's shape, edge and
+time never changed (cover at its highest, **first drawing → now**):
+
+| Attack                               | High        | Low         |
+| ------------------------------------ | ----------- | ----------- |
+| Cragmuff: Twin Slam                  | 0.26        | 0.10 → 0.08 |
+| Tidelotl: Dive ★, with geysers       | 0.24        | 0.17 → 0.14 |
+| Tidelotl: High Tide, with the dive ★ | 0.23        | 0.17 → 0.14 |
+| Tidelotl: Tidal Wave                 | under 0.15  | 0.12 → 0.10 |
+| Tidelotl: Undertow, with waves       | 0.14        | 0.12 → 0.10 |
+| Tidelotl: Breaker Wall, with geysers | 0.16        | 0.12 → 0.10 |
+| Inkpurr: Mirror Split ★              | 0.25        | 0.18 → 0.15 |
+| Inkpurr: Grasping Hands              | 0.18 → 0.15 | 0.07        |
+| Inkpurr: Nightmare Pulse             | under 0.15  | 0.13 → 0.10 |
+| Inkpurr: Nightfall, with the pounce  | 0.16 → 0.15 | 0.15 → 0.07 |
+| Inkpurr: Shade Pounce, with hands    | 0.15        | 0.11 → 0.09 |
+| Prismell: Mirror Charge              | 0.17 → 0.13 | under 0.10  |
+| Lumiwick: Heat Mark, three marks     | 0.19 → 0.15 | 0.12 → 0.09 |
+| Lumiwick: Bound Wicks, three bowls   | 0.17 → 0.14 | 0.12 → 0.09 |
+
+Bound Wicks binds three bowls in the last chapter when none is lit. This fight
+once cast it with one lit, so its first numbers were for two.
+
+### Their time
+
+Milliseconds a frame in this same fight, four raiders, today's bodies, **today →
+new** (`scripts/boss-skills/frame-time.ts`). Two runs of the same drawing differ
+by up to about 5%; what is over that is in bold.
+
+| Attack                   | High, median          | High, slowest 5%       | Medium, median        | Medium, slowest 5%     | Low, median           | Low, slowest 5%        |
+| ------------------------ | --------------------- | ---------------------- | --------------------- | ---------------------- | --------------------- | ---------------------- |
+| Ground Slam ★            | 18.7 → 19.3 (+3%)     | 24.1 → 24.5 (+2%)      | 19.0 → 18.6 (−2%)     | 25.7 → 25.1 (−2%)      | 24.4 → 24.3 (−0%)     | 30.4 → 31.7 (+4%)      |
+| Twin Slam                | 19.5 → 19.5 (+0%)     | 24.8 → 24.4 (−2%)      | 22.5 → 21.7 (−4%)     | 29.3 → 28.5 (−3%)      | 22.5 → 22.1 (−2%)     | **25.6 → 26.9 (+5%)**  |
+| Mountain Charge          | 16.5 → 16.4 (−1%)     | 21.4 → 17.7 (−17%)     | 19.0 → 18.4 (−3%)     | 26.4 → 22.3 (−16%)     | 18.4 → 18.4 (+0%)     | 21.2 → 20.9 (−1%)      |
+| Avalanche                | 15.9 → 16.3 (+2%)     | 21.4 → 17.6 (−18%)     | 20.3 → 19.2 (−5%)     | 25.3 → 21.6 (−15%)     | 21.3 → 21.2 (−0%)     | 25.2 → 22.9 (−9%)      |
+| Dive ★                   | –                     | –                      | –                     | –                      | 17.7 → 18.1 (+2%)     | 19.8 → 20.2 (+2%)      |
+| High Tide                | –                     | –                      | –                     | –                      | 28.8 → 28.5 (−1%)     | 34.9 → 36.0 (+3%)      |
+| Tidal Wave               | –                     | –                      | –                     | –                      | 19.8 → 18.9 (−4%)     | 25.0 → 24.2 (−3%)      |
+| Undertow                 | –                     | –                      | –                     | –                      | 21.7 → 19.4 (−11%)    | 25.7 → 21.7 (−16%)     |
+| Bubble Barrage           | 19.9 → 19.9 (+0%)     | 23.5 → 24.0 (+2%)      | 24.5 → 24.7 (+1%)     | 29.3 → 28.6 (−2%)      | 19.8 → 18.8 (−5%)     | 25.0 → 24.3 (−3%)      |
+| Breaker Wall             | 22.2 → 22.7 (+2%)     | 26.5 → 26.5 (+0%)      | 25.9 → 26.2 (+1%)     | 30.8 → 31.2 (+1%)      | 20.5 → 21.1 (+3%)     | 25.0 → 24.0 (−4%)      |
+| Mirror Split ★           | –                     | –                      | –                     | –                      | 18.0 → 17.9 (−1%)     | 20.3 → 19.9 (−2%)      |
+| Grasping Hands           | 18.7 → 19.3 (+3%)     | 28.6 → 22.7 (−21%)     | 22.1 → 23.1 (+4%)     | 36.3 → 28.0 (−23%)     | 18.4 → 19.3 (+5%)     | 27.2 → 24.4 (−10%)     |
+| Nightmare Pulse          | –                     | –                      | –                     | –                      | 34.7 → 34.8 (+0%)     | **40.1 → 42.5 (+6%)**  |
+| Nightfall                | 31.0 → 32.2 (+4%)     | 35.9 → 37.7 (+5%)      | 28.9 → 30.3 (+5%)     | **36.4 → 38.4 (+6%)**  | 27.5 → 28.5 (+4%)     | **31.8 → 34.3 (+8%)**  |
+| Shade Pounce             | 32.7 → 29.2 (−11%)    | 35.1 → 31.2 (−11%)     | 38.6 → 34.5 (−11%)    | 45.3 → 40.3 (−11%)     | 31.5 → 29.8 (−5%)     | 35.2 → 35.9 (+2%)      |
+| Mirror Charge            | **15.3 → 16.1 (+5%)** | **19.1 → 23.7 (+24%)** | 18.1 → 18.6 (+3%)     | **21.4 → 24.3 (+14%)** | **15.5 → 16.6 (+7%)** | 20.9 → 20.4 (−2%)      |
+| Heat Mark                | **16.6 → 17.5 (+5%)** | **18.5 → 25.2 (+36%)** | **20.4 → 21.8 (+7%)** | **22.6 → 28.0 (+24%)** | **18.9 → 20.1 (+6%)** | **22.0 → 26.5 (+20%)** |
+| Bound Wicks, three bowls | 19.3 → 20.2 (+5%)     | **21.5 → 22.9 (+6%)**  | 18.4 → 19.2 (+4%)     | 21.0 → 21.3 (+1%)      | 18.0 → 18.6 (+3%)     | 20.2 → 20.3 (+0%)      |
+
+Ground Slam was timed three times at High: the median +3%, −2% and −7%, the
+slowest frames +2%, −2% and +4%, so no slower than today's.
+
+**Still slower than today's:** Heat Mark at every level and Mirror Charge at High
+and Medium, on the frames where they strike: melted wax and glass that today's
+drawing doesn't have. Nightfall and Nightmare Pulse at Low are over by a little.
+All four are inside the 0.15 (0.10 at Low) that needs no time to be met.
+
+What makes a frame slow is mostly the pens: large flat rounds on top of each
+other and long wide strokes, more than glow or pictures.
 
 Thunder Snore's dark is one still picture over the court, whose size follows its
 Quiet Zone: it counts as flat color in every chapter, however small it is there
