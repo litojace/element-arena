@@ -10,6 +10,8 @@ import {
 } from "./modern-designs";
 import type { Tint } from "./fashion-art";
 import { curveThrough, hatOn } from "./head-fit";
+import { redesignOf } from "../champion-redesign/registry";
+import { FAR_SHOULDER, sideKnot } from "./one-side";
 
 /**
  * Sky Pirates, redrawn: every champion holds its own post on the ship (an
@@ -171,6 +173,91 @@ export const sailorCap = (k: Kit) => ({
   y: k.ht + 6,
   tilt: k.side ? 0 : k.back ? -12 : 12,
 });
+/** Wombolder's anchor, from its ring to its crown: over the right shoulder. */
+export function anchorLine(k: Kit): [number, number, number, number] {
+  if (k.back) return [k.R + 4, k.T - 16, k.L + 12, k.B + 2];
+  if (!k.side) return [k.hx - 56, k.T - 20, k.C - 10, k.B + 4];
+  const s = -k.side;
+  return redesignOf(k.id)
+    ? [k.C + s * 62, k.T - 38, k.C + s * 8, k.B + 4]
+    : [k.C + s * 34, k.T - 8, k.C + s * 14, k.B + 6];
+}
+const ANCHOR_LIGHT = "#9fe2ff";
+/**
+ * What the Jungle Corsair has at its hips: the machete at its right, the
+ * firefly jar at its left. A redesigned body wears both itself, and in
+ * profile (its left side to us) the machete is on the far hip, half behind it.
+ */
+export function jungleHips(k: Kit) {
+  const worn = !!redesignOf(k.id),
+    far = worn && !!k.side,
+    part = worn ? ("body" as const) : ("flame" as const);
+  const x = k.back
+    ? k.R + 6
+    : far
+      ? (k.side < 0 ? k.L : k.R) + k.side * 2
+      : k.side
+        ? k.C - k.side * 4
+        : k.L - 6;
+  return {
+    y: k.B - 6,
+    machete: {
+      part: far ? FAR_SHOULDER : part,
+      under: far,
+      x,
+      lean: k.back ? 1 : far ? k.side : k.side ? -k.side : -1,
+    },
+    jar: {
+      part,
+      x: k.back ? k.L - 8 : k.side ? k.C - k.side * 14 : k.R + 8,
+    },
+  };
+}
+/** The warden's anchor on `anchorLine`: iron, its ring and chain lit. */
+export function wardenAnchor(k: Kit) {
+  const glowC = ANCHOR_LIGHT,
+    [x0, y0, x1, y1] = anchorLine(k);
+  const ang = Math.atan2(y1 - y0, x1 - x0),
+    px = -Math.sin(ang),
+    py = Math.cos(ang);
+  return (
+    k.line(`M${x0} ${y0}L${x1} ${y1}`, "#5a6270", 4.2) +
+    k.line(
+      `M${x0 + (x1 - x0) * 0.15 + px * 9} ${y0 + (y1 - y0) * 0.15 + py * 9}L${x0 + (x1 - x0) * 0.15 - px * 9} ${y0 + (y1 - y0) * 0.15 - py * 9}`,
+      "#5a6270",
+      3.4,
+    ) +
+    k.path(
+      `M${x1 + px * 14} ${y1 + py * 14 - 6}Q${x1 + (x1 - x0) * 0.12} ${y1 + (y1 - y0) * 0.12 + 4} ${x1 - px * 14} ${y1 - py * 14 - 6}`,
+      "none",
+      "#5a6270",
+      3.8,
+    ) +
+    k.lume(
+      "pulse",
+      `<circle cx="${x0}" cy="${y0}" r="5" fill="none" stroke="${glowC}" stroke-width="2.4"/>`,
+      0,
+      glowC,
+    ) +
+    [0.3, 0.5, 0.7]
+      .map((t, i) =>
+        k.lume(
+          "chase",
+          k.circle(
+            x0 + (x1 - x0) * t + px * 4,
+            y0 + (y1 - y0) * t + py * 4,
+            1.5,
+            glowC,
+            "none",
+            0,
+          ),
+          i + 1,
+          glowC,
+        ),
+      )
+      .join("")
+  );
+}
 /** A dome that fits the head (a cap's crown): the same from every side. */
 function dome(
   k: Kit,
@@ -203,15 +290,13 @@ function headBand(
 }
 /**
  * A knot tied at the back of the head with two tails: peeking past the
- * head's left edge from the front, at the back of the head in profile, in
- * the middle from behind.
+ * head's left edge from the front, at the back of the head in profile, and
+ * on that same side from behind (one-side.ts).
  */
 function backKnot(k: Kit, y: number, w: number, fill: string) {
   const x = k.hx + k.side * 2;
-  const kx = tiedRound(k, y, [x - w, x + w]).at(
-    k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4,
-  );
-  const d = k.back ? 1 : k.side ? -k.side : 1;
+  const { x: at, s: d } = sideKnot(k, x, { front: w - 4, behind: w - 2 });
+  const kx = tiedRound(k, y, [x - w, x + w]).at(at);
   const tails =
     k.path(
       `M${kx} ${y + 4}Q${kx + d * 8} ${y + 10} ${kx + d * 6} ${y + 22}L${kx + d * 1} ${y + 18}Z`,
@@ -1755,57 +1840,14 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
   // ring glows, its chain lit link by link.
   wombolder(k) {
     const navy = "#1f2a48",
-      oil = "#f2c14e",
-      glowC = "#9fe2ff";
-    const anchor = (x0: number, y0: number, x1: number, y1: number) => {
-      const ang = Math.atan2(y1 - y0, x1 - x0),
-        px = -Math.sin(ang),
-        py = Math.cos(ang);
-      return (
-        k.line(`M${x0} ${y0}L${x1} ${y1}`, "#5a6270", 4.2) +
-        k.line(
-          `M${x0 + (x1 - x0) * 0.15 + px * 9} ${y0 + (y1 - y0) * 0.15 + py * 9}L${x0 + (x1 - x0) * 0.15 - px * 9} ${y0 + (y1 - y0) * 0.15 - py * 9}`,
-          "#5a6270",
-          3.4,
-        ) +
-        k.path(
-          `M${x1 + px * 14} ${y1 + py * 14 - 6}Q${x1 + (x1 - x0) * 0.12} ${y1 + (y1 - y0) * 0.12 + 4} ${x1 - px * 14} ${y1 - py * 14 - 6}`,
-          "none",
-          "#5a6270",
-          3.8,
-        ) +
-        k.lume(
-          "pulse",
-          `<circle cx="${x0}" cy="${y0}" r="5" fill="none" stroke="${glowC}" stroke-width="2.4"/>`,
-          0,
-          glowC,
-        ) +
-        [0.3, 0.5, 0.7]
-          .map((t, i) =>
-            k.lume(
-              "chase",
-              k.circle(
-                x0 + (x1 - x0) * t + px * 4,
-                y0 + (y1 - y0) * t + py * 4,
-                1.5,
-                glowC,
-                "none",
-                0,
-              ),
-              i + 1,
-              glowC,
-            ),
-          )
-          .join("")
-      );
-    };
+      oil = "#f2c14e";
     if (k.back) {
       backUnder(
         k,
         navy,
         k.line(`M${k.C} ${k.T + 18}V${k.B + 2}`, "#14203f", 1.4),
       );
-      k.put("scarf", anchor(k.R + 4, k.T - 16, k.L + 12, k.B + 2));
+      k.put("scarf", wardenAnchor(k));
     } else {
       const c = cx(k);
       k.put(
@@ -1838,16 +1880,14 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
                     ),
                 )
                 .join(""),
-        ) + belt(k, "#2f3f6a", glowC),
+        ) + belt(k, "#2f3f6a", ANCHOR_LIGHT),
       );
       // The anchor behind the back, its ring above the right shoulder.
-      // In profile it lies across the back, over the shell.
-      if (k.side)
-        k.put(
-          "body",
-          anchor(k.C - k.side * 34, k.T - 8, k.C - k.side * 14, k.B + 6),
-        );
-      else k.put("body", anchor(k.hx - 56, k.T - 20, k.C - 10, k.B + 4), true);
+      // In profile it lies across the back, over the shell, on today's
+      // champion; a redesigned one's is on the far shoulder, drawn whole
+      // behind the shell by its details (legend-details-pirates.ts).
+      if (!(k.side && redesignOf(k.id)))
+        k.put("body", wardenAnchor(k), !k.side);
     }
     // The sou'wester: a rounded crown and a brim that runs long at the back,
     // up on the head, clear of the eyes.
@@ -1931,12 +1971,12 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
       );
     }
     // The machete at its right hip, the firefly jar at its left.
-    const mx = k.back ? k.R + 6 : k.side ? k.C - k.side * 4 : k.L - 6,
-      jx = k.back ? k.L - 8 : k.side ? k.C - k.side * 14 : k.R + 8,
-      y = k.B - 6;
-    const md = k.back ? 1 : k.side ? -k.side : -1;
+    const { machete, jar, y } = jungleHips(k);
+    const mx = machete.x,
+      md = machete.lean,
+      jx = jar.x;
     k.put(
-      "flame",
+      machete.part,
       k.rect(mx - 2, y - 10, 4, 9, 1.5, "#5a3a22", k.ink, 0.6) +
         k.path(
           `M${mx - 2.5} ${y - 1}L${mx + 2.5} ${y - 1}Q${mx + md * 8} ${y + 12} ${mx + md * 2} ${y + 20}Q${mx - md * 1} ${y + 10} ${mx - 2.5} ${y - 1}Z`,
@@ -1944,9 +1984,10 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
           k.ink,
           0.7,
         ),
+      machete.under,
     );
     k.put(
-      "flame",
+      jar.part,
       k.rect(jx - 5, y - 6, 10, 12, 3, "#bfe8d0aa", k.ink, 0.8) +
         k.rect(jx - 4, y - 8, 8, 3, 1, "#8a6a3a", k.ink, 0.5) +
         k.lume(
@@ -1961,7 +2002,7 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     // The bandana, a hibiscus at the knot.
     const bx = k.hx + k.side * 2,
       by = k.ht + 11;
-    const kx = k.back ? bx : k.side ? bx - k.side * 34 : bx + 33;
+    const { x: kx } = sideKnot(k, bx, { front: 33, behind: 34 });
     const hib =
       Array.from({ length: 5 }, (_, j) => {
         const a = (j / 5) * Math.PI * 2;
@@ -1989,7 +2030,8 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
           )
           .join("") +
         backKnot(k, by + 1, 36, leaf) +
-        hib,
+        // On a redesigned head it is over the ear (legend-details-pirates.ts).
+        (redesignOf(k.id) ? "" : hib),
     );
   },
   // Hammock Pirate: a drooping striped stocking cap whose pom glows like a

@@ -3,6 +3,7 @@ import { redesignOf } from "../champion-redesign/registry";
 import { holdingPaw } from "./arm-seat";
 import { capeHem, capeInProfile } from "./hero-cape";
 import { addDetails, putInMalletPaw, type Details } from "./legend-details";
+import { turnedRound } from "./one-side";
 import type { Kit } from "./modern-designs";
 
 /**
@@ -238,7 +239,8 @@ const HERO: Details = {
     const tails = (x: number, y: number, s: number) =>
       k.path(`M${x} ${y}Q${x + s * 14} ${y - 8} ${x + s * 30} ${y - 2}Q${x + s * 38} ${y + 2} ${x + s * 46} ${y - 4}L${x + s * 42} ${y + 4}Q${x + s * 32} ${y + 9} ${x + s * 24} ${y + 5}Q${x + s * 12} ${y + 2} ${x} ${y + 7}Z`, red, k.ink, 1) +
       k.path(`M${x} ${y + 5}Q${x + s * 12} ${y + 6} ${x + s * 24} ${y + 14}L${x + s * 20} ${y + 19}Q${x + s * 10} ${y + 12} ${x} ${y + 11}Z`, "#b8242c", k.ink, 0.9);
-    if (k.back) k.put("scarf", tails(k.C + 6, k.T - 2, 1));
+    const s = turnedRound(k) ? -1 : 1;
+    if (k.back) k.put("scarf", tails(k.C + s * 6, k.T - 2, s));
     else k.put("body", k.side ? tails(k.C - k.side * 4, k.T - 1, -k.side) : tails(k.C + 8, k.T - 1, 1), true);
   },
   // Solar Flare: its cape ends in tongues of fire.
@@ -324,7 +326,8 @@ const HERO: Details = {
       k.lume("pulse", k.line(`M${x} ${y}V${y - r + 4}M${x} ${y}L${x + r * 0.5} ${y + r * 0.2}`, "#5fe0ff", 1.8), 3, "#5fe0ff") +
       k.circle(x, y, 1.4, "#a8823a", k.ink, 0.5);
     const pendulum = (x: number, y: number) => k.line(`M${x} ${y}v8`, "#a8823a", 1.2) + k.circle(x, y + 10, 2.6, "#c8a050", k.ink, 0.6);
-    if (k.back) k.put("scarf", pendulum(k.C, k.T + 30) + clock(k.C, k.T + 14, 15));
+    if (turnedRound(k)) k.put("scarf", clock(k.C - k.W - 14, k.T + 6, 14));
+    else if (k.back) k.put("scarf", pendulum(k.C, k.T + 30) + clock(k.C, k.T + 14, 15));
     else if (k.side) k.put("body", clock(k.C - k.side * (k.W + 6), k.T + 8, 14), true);
     else k.put("body", clock(k.C + k.W + 14, k.T + 6, 14), true);
   },

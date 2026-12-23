@@ -6,10 +6,12 @@ import {
   malletHead,
   lanternSpot,
   bladeLine,
+  bladeUnseen,
   type Details,
 } from "./legend-details";
 // Registers the costumes these details are drawn over.
 import {
+  hexShieldSpot,
   riptideVisor,
   putStaffLamp,
   stoneCirclet,
@@ -330,14 +332,8 @@ const DETAILS: Details = {
         )
       );
     };
-    k.put(
-      "body",
-      k.back
-        ? shield(k.C + 42, k.B - 12, 1)
-        : k.side
-          ? shield(k.C - k.side * 22, k.B - 6, 0.75)
-          : shield(k.C - 42, k.B - 12, 1),
-    );
+    const { part, x, y, z } = hexShieldSpot(k);
+    k.put(part, shield(x, y, z));
     const base = k.ht + 9;
     // Facets on a shard: a ridge of light and a shaded far half.
     const facet = (x: number, tall: number, lean: number) =>
@@ -1353,7 +1349,7 @@ DETAILS.astrabun = (k) => {
 const ownRiptide = DETAILS.tidefin;
 DETAILS.tidefin = (k) => {
   ownRiptide?.(k);
-  if (k.back) return;
+  if (bladeUnseen(k)) return;
   const { hx, hy, tx, ty } = bladeLine(k);
   const len = Math.hypot(tx - hx, ty - hy),
     ux = (tx - hx) / len,

@@ -129,6 +129,19 @@ Level with today: one cast's own rounds differ by 2 to 34%.
   `scripts/skins/headwear-audit.ts` (scalp above a hat's brim: 111 of 2,016 views are
   worse than today, most of them the Abyssal helmet).
 
+### Where a costume's pieces go in each view
+
+- **One side of the body in every view.** What is on one side in front is on the other side
+  of the picture from behind (`skins/one-side.ts`; costumes that draw a piece the same both
+  ways are listed in `skins/one-side-costumes.ts`). `redesign-one-side.test.ts` looks for the
+  rest on every costume, with its exceptions named.
+- **The far shoulder.** What a champion carries on its right goes on `FAR_SHOULDER` in profile:
+  behind the body, the near arm, a near wing and a shell (`redesign-far-shoulder.test.ts`).
+- **Long lines stay on one part.** Veins, glowing cracks and circuit traces are drawn on each
+  part (`skins/line-prints.ts`), under its outline and what is set in it.
+- What a body itself has on one side (Duskveil's hood tip, the sprouts, Glacelle's tuft) keeps
+  its place on the picture from behind.
+
 ### Goldmend on the new bodies
 
 Goldmend has no costume of its own to refit: it gilds the champion's own shapes. It
