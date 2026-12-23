@@ -25,6 +25,26 @@ Cragmuff, Tidelotl, Inkpurr, Snoozaku and the Storm Twins are measured on their 
 numbers, not in today's. The clear lane and the closing ring are measured on
 today's body.
 
+## Memory
+
+Everything a raid holds in textures, in MB (`scripts/boss-skills/memory.ts`),
+**today → new**, on today's bodies: the court, the raiders, the boss and its
+attacks, at the most each recorded fight comes to. The aim is 40 or less on
+Low.
+
+| Boss        | High        | Medium      | Low         |
+| ----------- | ----------- | ----------- | ----------- |
+| Cragmuff    | 25.2 → 29.7 | 25.2 → 27.8 | 25.2 → 26.4 |
+| Tidelotl    | 30.5 → 51.9 | 30.5 → 42.6 | 30.5 → 35.9 |
+| Inkpurr     | 26.5 → 32.6 | 26.5 → 30.0 | 26.5 → 28.1 |
+| Snoozaku    | 29.9 → 32.7 | 29.9 → 31.4 | 29.9 → 30.6 |
+| Prismell    | 26.0 → 27.2 | 26.0 → 26.7 | 26.0 → 26.3 |
+| Lumiwick    | 25.5 → 30.5 | 25.5 → 28.3 | 25.5 → 26.7 |
+| Storm Twins | 22.6 → 24.7 | 22.6 → 23.8 | 22.6 → 23.1 |
+
+The attacks' sheets are held at their full size at High, three quarters of each
+side at Medium and half at Low (`kit/sheet-size.ts`).
+
 ## Cragmuff
 
 | Attack                | High                      | Medium                    | Low                       | Flat color, High |
