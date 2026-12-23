@@ -2,7 +2,6 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeIn, easeOut, hash, mix, pop, span } from "../fx-timing";
 import {
   billow,
-  curveAt,
   cutStar,
   disc,
   limb,
@@ -53,8 +52,6 @@ interface Friend {
   fur: number;
   shade: number;
   lit: number;
-  /** A tabby's bands across the arm. */
-  bands: boolean;
 }
 const PAD = 0xfff4dc;
 const BEAR: Friend = {
@@ -66,7 +63,6 @@ const BEAR: Friend = {
   fur: 0x5eead4,
   shade: 0x1f9c8b,
   lit: 0xc9fff4,
-  bands: false,
 };
 const CAT: Friend = {
   back: 1,
@@ -77,7 +73,6 @@ const CAT: Friend = {
   fur: 0xff8fa8,
   shade: 0xd14c6d,
   lit: 0xffdbe4,
-  bands: true,
 };
 const GOLD = { base: 0xffd65b, shade: 0xc98a1e, lit: 0xfff3c4 };
 
@@ -146,9 +141,8 @@ function arm(g: G, s: Stage, f: Friend, pose: Pose, a: number, plain: boolean) {
       y: mix(base.y, pose.wrist.y, 0.46),
     },
     line = [base, elbow, pose.wrist],
-    /** Fur: the edge stands up in small tufts. */
-    half = (k: number) =>
-      (mix(11, 8, k) + (plain ? 0 : 1.1 * Math.abs(Math.sin(k * 15)))) * ARM,
+    /** Smooth down its length: marks across it read as seams at the bend. */
+    half = (k: number) => mix(11.5, 8.5, k) * ARM,
     skin = (from: number, wide: number) =>
       limb(
         line.map((p) => ({ x: p.x + from, y: p.y })),
@@ -158,29 +152,6 @@ function arm(g: G, s: Stage, f: Friend, pose: Pose, a: number, plain: boolean) {
   solidShape(g, skin(0, 1), f.shade, INK, 2.2 * s.u, a);
   g.fillStyle(f.fur, a).fillPoints(skin(-1.3, 0.76), true);
   if (!plain) g.fillStyle(f.lit, 0.75 * a).fillPoints(skin(-3.6, 0.16), true);
-  if (f.bands && !plain)
-    for (const from of [0.3, 0.47, 0.64]) {
-      const p = curveAt(line, from),
-        q = curveAt(line, from + 0.05),
-        r = half(from) * 0.94,
-        turn = Math.atan2(q.y - p.y, q.x - p.x),
-        side = (across: number, up: number) =>
-          s.at({
-            x: p.x - Math.sin(turn) * across * r + Math.cos(turn) * up,
-            y: p.y + Math.cos(turn) * across * r + Math.sin(turn) * up,
-          });
-      // From the arm's back, thinning out to a point past its middle.
-      g.fillStyle(f.shade, 0.85 * a).fillPoints(
-        [
-          side(1, -2.6),
-          side(0.3, -1),
-          side(-0.35, 1.6),
-          side(0.3, 2),
-          side(1, 2.6),
-        ],
-        true,
-      );
-    }
   // Its friendship bracelet: three gold beads across the wrist.
   const l = Math.hypot(pose.wrist.x - elbow.x, pose.wrist.y - elbow.y) || 1,
     along = {

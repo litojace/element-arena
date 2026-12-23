@@ -158,6 +158,25 @@ const titleOverLine = (page: Page) =>
     return head.bottom - 3 - (baseline + below);
   });
 
+/** How far the bonus's coin and number sit off the middle of its words, in
+ * px, on the line over the missions ("1/3 done · all 3: 50"). */
+const bonusOffWords = (page: Page) =>
+  page
+    .locator(".missions-sum > span")
+    .first()
+    .evaluate((line) => {
+      const middle = (r: DOMRect) => r.top + r.height / 2;
+      const words = document.createRange();
+      words.selectNodeContents(line.querySelector("b")!);
+      const price = line.querySelector(".ui-price")!;
+      const at = middle(words.getBoundingClientRect());
+      return ["svg", "span:not(.sr-only)"].map((part) =>
+        Math.abs(
+          middle(price.querySelector(part)!.getBoundingClientRect()) - at,
+        ),
+      );
+    });
+
 for (const lang of LANGS)
   for (const size of SIZES)
     test(`Missions, Journey and Pets in ${lang} fit at ${label(size)}`, async ({
@@ -248,6 +267,10 @@ for (const lang of LANGS)
         expect
           .soft(await titleOverLine(page), "the title clears the head's line")
           .toBeGreaterThanOrEqual(2);
+        for (const off of await bonusOffWords(page))
+          expect
+            .soft(off, "the bonus is centered on its words")
+            .toBeLessThanOrEqual(0.75);
         await expectMarksWhole(page, name("missions"));
         await snap(page, info, name("missions"));
         await page.click('[data-mission-help="3"]');
