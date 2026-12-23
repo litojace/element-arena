@@ -20,9 +20,9 @@ const IRON = { ink: WRAITH.ink, dark: 0x2c2440, mid: 0x4d4169, lit: 0x9a8cc4 };
 /** The post grows out of the floor. At the end its flame goes out first, then
  * the whole lantern fades as it stands (seconds). */
 const GROWS = 0.22,
-  DARK_BY = 0.24,
-  FADES = 0.26,
-  FLAME_OUT = 0.42;
+  DARK_BY = 0.13,
+  FADES = 0.18,
+  FLAME_OUT = 0.28;
 const HIGH = 62;
 
 /** The post's line from its foot, up and over into the hook, `up` 0 to 1. */
