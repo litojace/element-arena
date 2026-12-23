@@ -28,6 +28,30 @@ with it (`apps/server/src`, `packages/shared/src`) touches only Prismell's
 mirrors, High Tide's timing and Cragmuff's lines: nothing chapter 6 fights
 with, so they were not measured again.
 
+## Visual checks
+
+| Specs                                                                    | At          | Result                                                                                                                      |
+| ------------------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| the story group                                                          | `37ebb33b7` | 428 passed, 2 failed: `ch3.opening` (chapter 3's branch has it), and a `ch6.wall` case fixed in `d5bff5d0d` and green since |
+| the raid group                                                           | `37ebb33b7` | 151 passed                                                                                                                  |
+| `story-why`                                                              | `37ebb33b7` | 246 passed, then the container restarted on the last; the last group ran again, 24 passed                                   |
+| `story-chapter-6-briefing`, `story-a-place-to-land`                      | `d71719c4e` | 59 passed                                                                                                                   |
+| every page of chapter 6 read through, `story-comic-rig-game`, on the end | `91fc1fa6a` | 84 passed                                                                                                                   |
+
+## Where everybody stands
+
+`docs/story-chapter-6.md` has each backdrop's eye line, open floor and the foot
+of what stands on it. `comics/feet/` has the group pages with a line under each
+row at three sizes, and eight pages before and now. Kept on purpose:
+
+- `opening / one-question`: "you" stands at 9, alone and without the tag. The
+  open ground in the wide view ends at 10; above that is a cliff.
+- `ring / nine`, `did-nine` and `oldRing / not-it`: 28 and 40, more than 7 above
+  the front row. That floor is seen from higher up, and they stand in the
+  middle of the ring and at its far side, smaller by as much.
+- `wall`, first three pages: Cindrake stands on a rock.
+- `promise / argument`: Pyranda is cut at the head, looking at the storm.
+
 ## Changes to shared comic files
 
 - `comic-actors.ts`: `facingsOf`, `uniquePoses` (a figure that turns was drawn
