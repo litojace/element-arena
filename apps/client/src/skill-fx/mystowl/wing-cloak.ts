@@ -5,6 +5,7 @@ import { flutter } from "../../fx-bits/feather";
 import { landmark } from "../../fx-bits/landmarks";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
+import { BandShape } from "../../graphics-list/band-shape";
 import { clamp01, mix, pop } from "../../skins/fx-timing";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import { MIND } from "../../ultimate-fx/mind-maze";
@@ -90,46 +91,61 @@ const DROP: Profile = (u) =>
     ? Math.sqrt(1 - ((0.34 - u) / 0.34) ** 2)
     : 1 - ((u - 0.34) / 0.66) ** 1.7;
 
+/** How many steps a shape is drawn in along its middle line. */
+const STEPS = 16;
+/** A middle line's points, each with the way across it (a unit long). */
+type Spine = readonly { x: number; y: number; nx: number; ny: number }[];
+
+function spineOf([root, bend, tip]: Curve): Spine {
+  const line = Array.from({ length: STEPS + 1 }, (_, i) => {
+    const u = along(i / STEPS),
+      v = 1 - u;
+    return {
+      x: v * v * root.x + 2 * v * u * bend.x + u * u * tip.x,
+      y: v * v * root.y + 2 * v * u * bend.y + u * u * tip.y,
+    };
+  });
+  return line.map((p, i) => {
+    const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(STEPS, i + 1)]],
+      long = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return { ...p, nx: -(b.y - a.y) / long, ny: (b.x - a.x) / long };
+  });
+}
+
+/** Written over by each shape in turn: no path to cut up every frame. */
+const band = new BandShape();
 /**
- * The part of a shape bent along `curve` between two lines along it: `from`
- * and `to` are -1 its upper edge to 1 its lower one, `grow` px past it, and
+ * The part of a shape round `spine` between two lines along it: `from` and
+ * `to` are -1 its upper edge to 1 its lower one, `grow` px past it, and
  * `point` px past its end.
  */
 function vane(
-  [root, bend, tip]: Curve,
+  spine: Spine,
   half: number,
   wide: Profile,
   from = -1,
   to = 1,
   grow = 0,
   point = 0,
-): Pt[] {
-  const n = 16,
-    spine = Array.from({ length: n + 1 }, (_, i) => {
-      const u = along(i / n),
-        v = 1 - u;
-      return {
-        x: v * v * root.x + 2 * v * u * bend.x + u * u * tip.x,
-        y: v * v * root.y + 2 * v * u * bend.y + u * u * tip.y,
-      };
-    }),
-    row = (s: number) =>
-      spine.map((p, i) => {
-        const [a, b] = [spine[Math.max(0, i - 1)], spine[Math.min(n, i + 1)]],
-          long = Math.hypot(b.x - a.x, b.y - a.y) || 1,
-          w = s * (half * wide(along(i / n)) + grow);
-        return {
-          x: p.x - ((b.y - a.y) / long) * w,
-          y: p.y + ((b.x - a.x) / long) * w,
-        };
-      });
-  const [before, end] = spine.slice(-2),
-    past = point / (Math.hypot(end.x - before.x, end.y - before.y) || 1),
-    apex = {
-      x: end.x + (end.x - before.x) * past,
-      y: end.y + (end.y - before.y) * past,
-    };
-  return [...row(from), apex, ...row(to).reverse()];
+): BandShape {
+  band.begin();
+  spine.forEach((p, i) => {
+    const w = half * wide(along(i / STEPS)) + grow;
+    band.add(
+      p.x + p.nx * from * w,
+      p.y + p.ny * from * w,
+      p.x + p.nx * to * w,
+      p.y + p.ny * to * w,
+    );
+  });
+  if (point > 0) {
+    const [before, end] = spine.slice(-2),
+      past = point / (Math.hypot(end.x - before.x, end.y - before.y) || 1),
+      x = end.x + (end.x - before.x) * past,
+      y = end.y + (end.y - before.y) * past;
+    band.add(x, y, x, y);
+  }
+  return band;
 }
 
 /**
@@ -144,30 +160,24 @@ function feather(
   alpha: number,
 ) {
   const wide: Profile = (u) => mix(ROUND(u), POINTED(u), sharp),
-    part = (from: number, to: number) => vane(curve, HALF, wide, from, to);
-  g.fillStyle(MIND.ink, alpha).fillPoints(
-    vane(curve, HALF, wide, -1, 1, 1.6, 3.2 * sharp),
-    true,
-  );
-  g.fillStyle(tone, alpha).fillPoints(part(-1, 1), true);
-  g.fillStyle(mixColour(tone, MIND.pale, 0.45), alpha).fillPoints(
-    part(-1, -0.35),
-    true,
-  );
+    spine = spineOf(curve);
+  g.fillStyle(MIND.ink, alpha);
+  vane(spine, HALF, wide, -1, 1, 1.6, 3.2 * sharp).fill(g);
+  g.fillStyle(tone, alpha);
+  vane(spine, HALF, wide).fill(g);
+  g.fillStyle(mixColour(tone, MIND.pale, 0.45), alpha);
+  vane(spine, HALF, wide, -1, -0.35).fill(g);
 }
 
 /** A covert: one smooth shape, inked all round, lit from above. */
 function covert(g: G, curve: Curve, half: number, tone: number, alpha: number) {
-  g.lineStyle(3.4, MIND.ink, alpha).strokePoints(
-    vane(curve, half, DROP),
-    true,
-    true,
-  );
-  g.fillStyle(tone, alpha).fillPoints(vane(curve, half, DROP), true);
-  g.fillStyle(mixColour(tone, MIND.pale, 0.5), alpha).fillPoints(
-    vane(curve, half, DROP, -1, -0.45),
-    true,
-  );
+  const spine = spineOf(curve),
+    whole = vane(spine, half, DROP);
+  g.lineStyle(3.4, MIND.ink, alpha).strokePoints(whole.outline(), true, true);
+  g.fillStyle(tone, alpha);
+  whole.fill(g);
+  g.fillStyle(mixColour(tone, MIND.pale, 0.5), alpha);
+  vane(spine, half, DROP, -1, -0.45).fill(g);
 }
 
 /** The false eye on a wing: rings of ink, gold and pale round a dark heart. */

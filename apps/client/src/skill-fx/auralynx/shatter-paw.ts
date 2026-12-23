@@ -2,6 +2,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { shard } from "../../fx-bits/crystal";
 import { fxFor } from "../../fx-engine";
 import { TAU, hash, type G } from "../../fx-kits";
+import { BandShape } from "../../graphics-list/band-shape";
 import type { CrystalTones } from "../../ultimate-fx/crystal";
 import { SQ, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
@@ -122,17 +123,20 @@ function jagged(from: Pt, to: Pt, jog: number, seed: number): Pt[] {
   });
 }
 
+/** A gap in the floor: its two lips, from where it starts to its end. */
+type Gap = readonly (readonly [Pt, Pt])[];
 /** A gap along `line`, `wide` where it starts and closing toward its end. */
-function gap(line: Pt[], wide: number, ends = 0): Pt[] {
+function gap(line: Pt[], wide: number, ends = 0): Gap {
   const [a, b] = [line[0], line[line.length - 1]],
     long = Math.hypot(b.x - a.x, b.y - a.y) || 1,
-    [nx, ny] = [-(b.y - a.y) / long, (b.x - a.x) / long],
-    side = (s: number) =>
-      line.map((p, i) => {
-        const w = s * (wide + (ends - wide) * (i / (line.length - 1)));
-        return { x: p.x + nx * w, y: p.y + ny * w };
-      });
-  return [...side(1), ...side(-1).reverse()];
+    [nx, ny] = [-(b.y - a.y) / long, (b.x - a.x) / long];
+  return line.map((p, i) => {
+    const w = wide + (ends - wide) * (i / (line.length - 1));
+    return [
+      { x: p.x + nx * w, y: p.y + ny * w },
+      { x: p.x - nx * w, y: p.y - ny * w },
+    ];
+  });
 }
 
 /**
@@ -146,7 +150,7 @@ function brokenFloor(
   reach: (way: number) => number,
   from: number,
   seed: number,
-): Pt[][] {
+): Gap[] {
   const spot = (way: number, d: number): Pt => ({
       x: at.x + Math.cos(way) * d,
       y: at.y + Math.sin(way) * d * SQ,
@@ -184,15 +188,21 @@ function brokenFloor(
 /** Where the splinters start: this far behind the paw's middle, px. */
 const HEEL = 32;
 
+/** Written over by each gap in turn: no path to cut up every frame. */
+const band = new BandShape();
 /** Those gaps, dark, their near lips catching her crystal's light. */
-function cracks(g: G, gaps: Pt[][], color: number, alpha: number) {
-  const light = facetTones(color, 1).lit;
-  for (const pts of gaps)
-    g.fillStyle(light, 0.9 * alpha).fillPoints(
-      pts.map((p) => ({ x: p.x + 1.2, y: p.y + 2.2 })),
-      true,
-    );
-  for (const pts of gaps) g.fillStyle(INK, alpha).fillPoints(pts, true);
+function cracks(g: G, gaps: Gap[], color: number, alpha: number) {
+  const fill = (dx: number, dy: number) => {
+    for (const lips of gaps) {
+      band.begin();
+      for (const [a, b] of lips) band.add(a.x, a.y, b.x, b.y);
+      band.fill(g, dx, dy);
+    }
+  };
+  g.fillStyle(facetTones(color, 1).lit, 0.9 * alpha);
+  fill(1.2, 2.2);
+  g.fillStyle(INK, alpha);
+  fill(0, 0);
 }
 
 const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
