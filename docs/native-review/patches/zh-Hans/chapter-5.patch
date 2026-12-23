@@ -1,0 +1,70 @@
+diff --git a/apps/client/src/i18n/areas/story/c5-zh-Hans.ts b/apps/client/src/i18n/areas/story/c5-zh-Hans.ts
+index 3dcac2a..f344395 100644
+--- a/apps/client/src/i18n/areas/story/c5-zh-Hans.ts
++++ b/apps/client/src/i18n/areas/story/c5-zh-Hans.ts
+@@ -44,7 +44,7 @@ const lines: Lines<typeof storyC5> = {
+   "story.ch5.dojo.nightLight": "我可是小夜灯。“怕黑吗？有我在。”",
+   "story.ch5.dojo.noDark": "……可现在没有黑夜，就没人需要我了。所以我就去看灯。",
+   "story.ch5.dojo.soPretty": "而且那道光，真的太、太、太好看了。",
+-  "story.ch5.dojo.echoes": "是回响！以前切磋留下来的分身。会发光的它们都喜欢。",
++  "story.ch5.dojo.echoes": "是回响！以前切磋留下来的残影。会发光的它们都喜欢。",
+   "story.ch5.dojo.wakeItUp": "中间还漂着一位。要不要叫醒它？",
+   "story.ch5.dojo.notWorried": "我醒着呢。就是不担心。",
+   "story.ch5.dojo.aBitWorried": "我有点担心。光这么强，中招会更疼。",
+@@ -65,7 +65,7 @@ const lines: Lines<typeof storyC5> = {
+   "story.ch5.mirrors.aRainbow": "彩虹！好几个星期没见过了！",
+   "story.ch5.mirrors.oneGrayStripe": "……怎么有一道是灰色的？",
+   "story.ch5.mirrors.hush": "嘘，小花瓣。这事咱们不提。",
+-  "story.ch5.mirrors.youSaid": "可您说过，没人知道它为什么不肯调暗。",
++  "story.ch5.mirrors.youSaid": "可你说过，没人知道它为什么不肯调暗。",
+   "story.ch5.mirrors.nobodyAsked": "……因为谁也没去问过它，小花瓣。",
+   "story.ch5.mirrors.thatNight":
+     "那天夜里，Prismell照在墙上的彩虹灰了。整条都灰了，就一秒。",
+@@ -107,8 +107,7 @@ const lines: Lines<typeof storyC5> = {
+     "就当是我赢了。……不行？好吧，你赢了。别告诉Gilt。",
+   "story.ch5.shade.polishedDaily": "水晶鸟喙，天天抛光。你知道是谁教我的吗？",
+   "story.ch5.shade.wholeShell": "Prismell。它抛光的是一整个壳。天天如此。",
+-  "story.ch5.shade.scaredOfASmudge":
+-    "天天擦成这样……准是怕被谁看见哪怕一点污渍。",
++  "story.ch5.shade.scaredOfASmudge": "天天擦成这样……准是生怕谁看见一丁点污渍。",
+   "story.ch5.shade.grayStripe": "我看见彩虹有一道是灰的。",
+   "story.ch5.shade.whatKind": "什么样的污渍？",
+   "story.ch5.shade.aGrayOne": "灰色的！树篱上那道灰！那就是污渍！",
+@@ -119,14 +118,15 @@ const lines: Lines<typeof storyC5> = {
+   "story.ch5.doorstep.findersKeepers":
+     "谁捡到归谁！我是Trinket，亮晶晶的都归我。",
+   "story.ch5.doorstep.unless": "除非……有表演看。我都好几个星期没看过表演了。",
+-  "story.ch5.doorstep.parade": "换装游行！每一回合，大家都变成别人！",
++  "story.ch5.doorstep.parade": "换装游行！每一局，大家都变成别人！",
+   "story.ch5.doorstep.howMany": "……要换几套衣服？",
+-  "story.ch5.doorstep.allOfThem": "每一套。",
+-  "story.ch5.window.aDeal": "几个星期来最棒的表演！说话算话。不过墨镜归我了。",
++  "story.ch5.doorstep.allOfThem": "全都换！",
++  "story.ch5.window.aDeal":
++    "几个星期来最棒的表演！说话算话，镜片还你。不过墨镜归我了。",
+   "story.ch5.window.theKingfisher":
+     "看见那扇窗了吗？上面的翠鸟就是我。玻璃是Prismell亲自磨的。",
+   "story.ch5.window.shine":
+-    "这块镜片也是它送的。它说：既然都看着你，那就亮给大家看。",
++    "这块镜片也是它送的。它说：既然大家都看着你，那就亮给他们看。",
+   "story.ch5.window.obviously": "那天我没说谢谢。我只说了句“那当然”。",
+   "story.ch5.atrium.halt":
+     "站住！我守着这道光好几个星期了。我看见四位，还有好多光斑。",
+@@ -212,7 +212,7 @@ const lines: Lines<typeof storyC5> = {
+   "story.line.c5WontDim":
+     "Prismell停不下来！大家接力，把它的光传到大窗户那儿！",
+   "story.line.c5NotLooking": "Lumoth：不看。不看。稳住。",
+-  "story.line.c5Again": "Halcyra：没中。瞄准，呼吸，再来。",
++  "story.line.c5Again": "Halcyra：没打中。瞄准，深呼吸，再来。",
+   "story.line.c5Dims": "Prismell 暗了下来。",
+   "story.why.c5-t1": "Lumoth以为你是盏灯。切磋一场，打个招呼吧。",
+   "story.why.c5-t2": "两个回响想抢Sunbara的池塘。Sunbara一点也不急。",
+@@ -229,7 +229,7 @@ const lines: Lines<typeof storyC5> = {
+   "story.name.c5-t3": "镜子花园",
+   "story.name.c5-t4": "聚光灯下",
+   "story.name.c5-t5": "棱镜长枪",
+-  "story.name.c5-t6": "来自很远的地方",
++  "story.name.c5-t6": "隔着老远",
+   "story.name.c5-t8": "主角光环",
+   "story.name.c5-s2": "换装时间",
+   "story.sofar.c5.one":

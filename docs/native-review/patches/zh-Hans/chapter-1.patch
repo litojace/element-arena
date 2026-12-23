@@ -1,0 +1,48 @@
+diff --git a/apps/client/src/i18n/areas/story/c1-zh-Hans.ts b/apps/client/src/i18n/areas/story/c1-zh-Hans.ts
+index 29fae69..e4f9582 100644
+--- a/apps/client/src/i18n/areas/story/c1-zh-Hans.ts
++++ b/apps/client/src/i18n/areas/story/c1-zh-Hans.ts
+@@ -44,12 +44,12 @@ const lines: Lines<typeof storyC1> = {
+   "story.ch1.shh.anEcho":
+     "哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。",
+   "story.ch1.shh.onlyACopy":
+-    "它只是个分身。长得像我，打起来也像我，可它不是我。",
++    "它只是个残影。长得像我，打起来也像我，可它不是我。",
+   "story.ch1.shh.gotLoose":
+     "共鸣跑调了，它们就到处乱跑。赢它们一场，就安静了。",
+ 
+   // Why stage 2's fight happens, on its card: for who skips the comics.
+-  "story.why.c1-t2": "回响是英雄的紫色分身。动静小点，不然地道会塌！",
++  "story.why.c1-t2": "回响是英雄的紫色残影。动静小点，不然地道会塌！",
+ 
+   // After stage 2.
+   "story.ch1.planB.title": "B计划",
+@@ -95,7 +95,7 @@ const lines: Lines<typeof storyC1> = {
+   "story.ch1.coach.title": "回响的故事",
+   "story.ch1.coach.notMonsters": "回响？它们可不是怪物。",
+   "story.ch1.coach.spire":
+-    "每场切磋，远处那座Spire都会跟着响。有时候，那声音就一直停不下来。",
++    "每场切磋，远处那座尖塔都会跟着响。有时候，那声音就一直停不下来。",
+   "story.ch1.coach.stillGoing": "那就是回响：有的切磋太精彩，到今天还在响。",
+ 
+   // The side stage's page before, and after.
+@@ -128,7 +128,7 @@ const lines: Lines<typeof storyC1> = {
+   "story.ch1.askWhy.plantedWhat": "种了什么？！",
+ 
+   // Before stage 7.
+-  "story.ch1.knock.title": "老规矩敲门",
++  "story.ch1.knock.title": "按老规矩敲门",
+   "story.ch1.knock.halt": "站住！谁都不许进。不过也没人出来过。我有点担心了。",
+   "story.ch1.knock.oldKnock": "大门只认老规矩：守住圆圈，直到柱子响起来。",
+   "story.ch1.knock.turns": "那两个回响也想进去。它们还插队！",
+@@ -177,8 +177,8 @@ const lines: Lines<typeof storyC1> = {
+   "story.ch1.oneNight.hundredYears": "这口井干了一百年，怎么会冒出海水？",
+   "story.ch1.oneNight.whosRoyal": "……哪来的王室？",
+   "story.ch1.oneNight.downAgain": "那天夜里，小Acorn又对着井哼了起来。",
+-  "story.ch1.oneNight.hummedBack": "这一次，井里哼着歌回应了。",
+-  "story.ch1.oneNight.next": "第2章 · 退潮 · 敬请期待",
++  "story.ch1.oneNight.hummedBack": "这一次，井里传来了回应的哼唱声。",
++  "story.ch1.oneNight.next": "第2章 · 退潮的时候 · 敬请期待",
+   "story.ch1.goodbye.notOnlyOurs":
+     "这边掉石头，那边井里冒海水。看来跑调的，不止我们这一个音。",
+   "story.ch1.goodbye.staying":

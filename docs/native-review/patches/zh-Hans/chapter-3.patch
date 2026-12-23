@@ -1,0 +1,33 @@
+diff --git a/apps/client/src/i18n/areas/story/c3-zh-Hans.ts b/apps/client/src/i18n/areas/story/c3-zh-Hans.ts
+index c5b5cb3..2f69a81 100644
+--- a/apps/client/src/i18n/areas/story/c3-zh-Hans.ts
++++ b/apps/client/src/i18n/areas/story/c3-zh-Hans.ts
+@@ -25,7 +25,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
+   "story.ch3.row.findIt":
+     "现在它变出了一堆分身。找到真正的那只，灯就能亮回来。",
+   "story.ch3.row.heardOfYou": "原来让大山坐下的就是你啊。",
+-  "story.ch3.row.witnesses": "我是Shadopus。八只手，零个目击者。",
++  "story.ch3.row.witnesses": "我是Shadopus。八只手，零目击者。",
+   "story.ch3.row.game": "分身们想玩游戏：把大家的脸换来换去，猜猜哪个是你。",
+   "story.ch3.gardener.stay": "跟紧我的灯光，这迷宫里谁都会迷路。",
+   "story.ch3.gardener.evenTheMaze": "连迷宫自己都会。",
+@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
+   "story.ch3.gardener.forgets": "那位老园丁种完东西，就忘了种在哪儿。",
+   "story.ch3.gardener.favorite":
+     "这些猫是给Inkpurr修的。它已经认不出自己最喜欢哪只了。",
+-  "story.ch3.gardener.meAgain": "呼，我又是我了。",
++  "story.ch3.gardener.meAgain": "呼，我变回自己了。",
+   "story.ch3.gardener.oneInTheMaze": "你在找园丁？迷宫里就有一位。走吧！",
+   "story.ch3.maze.smudging": "看那个分身，边缘在晕开。",
+   "story.ch3.maze.notFun": "我躲起来是为了好玩。Inkpurr可不是在玩。",
+@@ -164,8 +164,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
+   "story.keeper.light.stay": "待在光里，别打有影子的那个。",
+   "story.keeper.light.back": "回到光里来！",
+   "story.ch3.twin.duskveil": "哇。……哦，是我自己。",
+-  "story.ch3.twin.shadopus": "八只手，十六只手。零个目击者。",
+-  "story.rule.random.c3": "分身们替你选英雄，每回合换一个！",
++  "story.ch3.twin.shadopus": "八只手，十六只手。零目击者。",
++  "story.rule.random.c3": "分身们替你选英雄，每局换一个！",
+   "story.rule.noUltimate.c3": "茶馆规矩：不许放大招。嘘！",
+   "story.line.c3LanternUp": "Duskveil：灯笼挂好了。找影子。",
+   "story.line.c3Gone": "Shadopus：刚才还在。现在不见咯。",

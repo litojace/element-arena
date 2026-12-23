@@ -1,0 +1,26 @@
+diff --git a/apps/client/src/i18n/areas/story/finale-zh-Hans.ts b/apps/client/src/i18n/areas/story/finale-zh-Hans.ts
+index 4e8b91d..5208c3d 100644
+--- a/apps/client/src/i18n/areas/story/finale-zh-Hans.ts
++++ b/apps/client/src/i18n/areas/story/finale-zh-Hans.ts
+@@ -11,7 +11,7 @@ const lines: Lines<typeof storyFinale> = {
+   "story.line.finaleNoteLa": "守在圈里，顶着风走。",
+   "story.line.finaleNoteTi": "趁带子最亮的时候打Fizz。",
+   "story.line.finaleHid": "Cindrake：它躲起来了。没关系。再来。轻一点。",
+-  "story.line.finaleAim": "Halcyra：瞄准，呼吸，等…等…就是现在。",
++  "story.line.finaleAim": "Halcyra：瞄准，深呼吸，等……等……就是现在。",
+   "story.line.finaleHoldStill": "Wombolder：你站着别动也行啊。这是礼貌。",
+   "story.line.finaleTakesTwo": "Auralynx：得两个一起，才会响。",
+   "story.line.finaleDraw": "切磋：平局。",
+diff --git a/apps/client/src/i18n/areas/storymap/zh-Hans.ts b/apps/client/src/i18n/areas/storymap/zh-Hans.ts
+index ace791f..b65f55a 100644
+--- a/apps/client/src/i18n/areas/storymap/zh-Hans.ts
++++ b/apps/client/src/i18n/areas/storymap/zh-Hans.ts
+@@ -54,7 +54,7 @@ const lines: Lines<typeof storymap> = {
+   "storymap.kind.elite": "精英",
+   "storymap.kind.keeper": "守音兽",
+   "storymap.kind.medley": "七个音",
+-  "storymap.kind.first-tussle": "第一次过招",
++  "storymap.kind.first-tussle": "第一次切磋",
+   "storymap.play": "开打",
+   "storymap.locked.stage": "先通关前一关",
+   "storymap.goals": "三颗星",

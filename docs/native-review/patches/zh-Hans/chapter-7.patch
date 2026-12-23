@@ -1,0 +1,40 @@
+diff --git a/apps/client/src/i18n/areas/story/c7-zh-Hans.ts b/apps/client/src/i18n/areas/story/c7-zh-Hans.ts
+index f861d07..e120029 100644
+--- a/apps/client/src/i18n/areas/story/c7-zh-Hans.ts
++++ b/apps/client/src/i18n/areas/story/c7-zh-Hans.ts
+@@ -50,7 +50,7 @@ const lines: Lines<typeof storyC7> = {
+   "story.ch7.roof.together": "行吧。一起走。我们三个。快！",
+   "story.ch7.roof.myFur": "我的毛全竖起来了。准没好事。",
+   "story.ch7.roof.wakesEchoes":
+-    "电涌来了！它会唤醒回响，就是切磋后留下的那些分身。",
++    "电涌来了！它会唤醒回响，就是切磋后留下的那些残影。",
+   "story.ch7.roof.everyOne": "全醒了，还个个满电。谁跟谁都不是一伙的！",
+   "story.ch7.listen.title": "听",
+   "story.ch7.listen.wentDark": "回响“啵”的一声全没了。接着，整个镇子一片漆黑。",
+@@ -152,7 +152,7 @@ const lines: Lines<typeof storyC7> = {
+   "story.ch7.answer.neitherWereYou": "……你也没有。",
+   "story.ch7.answer.notApart": "原来我们不是在往两边拉。",
+   "story.ch7.answer.nextNote": "我们是一起朝下一个音拉。",
+-  "story.ch7.answer.rangFirst": "不过是我先响的！",
++  "story.ch7.answer.rangFirst": "先响的可是我！",
+   "story.ch7.answer.didNot": "……才不是。",
+   "story.ch7.answer.didSo": "就是！",
+   "story.ch7.answer.tailLetGo": "风暴停了。我的尾巴松开了。",
+@@ -161,7 +161,7 @@ const lines: Lines<typeof storyC7> = {
+   "story.ch7.answer.catch": "Crackle！接住！",
+   "story.ch7.answer.missedThis": "……接住了。……好久没这么玩了。",
+   "story.ch7.answer.bothHalves":
+-    "两半镇子同时亮了灯。袜子要凑成双，恐怕还得等等。",
++    "镇子两边同时亮了灯。袜子要凑成双，恐怕还得等等。",
+   "story.ch7.answer.aPair": "孩子，送你的。一只正，一只负。这才是一双。",
+   "story.ch7.answer.haveToHold": "不用一模一样。能牵住彼此就行。",
+   "story.ch7.lastNote.title": "最后一个音",
+@@ -188,7 +188,7 @@ const lines: Lines<typeof storyC7> = {
+   "story.ch7.lastNote.lookedBack": "……你刚才回头看了。看你来时的那条路。",
+   "story.ch7.lastNote.goBack": "……那我们就回去。",
+   "story.ch7.lastNote.byDawn":
+-    "那一声，大家都听见了。天亮时，追错音的人全到了导电环。",
++    "那一声，大家都听见了。天亮时，一路追着错音的伙伴们全到了导电环。",
+   "story.ch7.lastNote.whereIsIt": "那它在哪儿？",
+   "story.ch7.lastNote.downThere": "在下面很远的地方。沿着我们来时的路往回走。",
+   "story.ch7.lastNote.snuffIt": "那就去把它弄灭。",
