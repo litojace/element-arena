@@ -4,10 +4,11 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
+import { lightPool } from "../../fx-bits/light-pool";
 import { ribbon } from "../../fx-bits/ribbon";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { hold } from "../../ultimate-fx/held";
-import { SQ, footShade, type Pt } from "../../ultimate-fx/solids";
+import { footShade, type Pt } from "../../ultimate-fx/solids";
 import { WRAITH } from "../../ultimate-fx/wraith-figure";
 import type { MoveFx } from "../move";
 import { coldFlame, coldOf, soot } from "./cold-flame";
@@ -178,20 +179,11 @@ function hangs(fx: Fx, z: Zone, progress: number, gone: number) {
     breath = 1 + 0.03 * Math.sin(seconds * 2.6);
   // How far it sees: pale light on the floor, stronger towards its foot. It
   // goes with the flame.
-  for (const [share, a] of [
-    [1, 0.045],
-    [0.66, 0.045],
-    [0.34, 0.06],
-  ])
-    fx.floorSolid
-      .fillStyle(tones.flame, a * alpha * lit)
-      .fillEllipse(
-        x,
-        y,
-        reach * 2 * share * (share < 1 ? breath : 1),
-        reach * 2 * SQ * share * (share < 1 ? breath : 1),
-        64,
-      );
+  lightPool(fx.floorSolid, x, y, tones.flame, [
+    { r: reach, alpha: 0.045 * alpha * lit },
+    { r: reach * 0.66 * breath, alpha: 0.045 * alpha * lit },
+    { r: reach * 0.34 * breath, alpha: 0.06 * alpha * lit },
+  ]);
   fx.essential(() =>
     floorEdge(
       fx,

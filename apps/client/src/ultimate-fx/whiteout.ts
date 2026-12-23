@@ -9,6 +9,7 @@ import { StillDrawings } from "../graphics-list/still-drawings";
 import { clearOfFighters } from "./fighter-spots";
 import { hold, type Moment } from "./held";
 import { keepFew } from "./keep-few";
+import { laidOver } from "./laid-over";
 import { SQ, floorRing, landingOf, leaf, onRing, type Pt } from "./solids";
 
 /**
@@ -35,11 +36,18 @@ const MELTS = 0.8;
 const stills = new StillDrawings<string>(100);
 const HERE: Pt = { x: 0, y: 0 };
 
-const DRIFT_STEPS = 12;
 const body = new BandShape(),
   back = new BandShape();
 /** One lump of snow, piled by a wind from the left: long lee, steep front. */
-function drift(g: G, foot: Pt, w: number, h: number, alpha: number) {
+function drift(
+  g: G,
+  foot: Pt,
+  w: number,
+  h: number,
+  alpha: number,
+  /** In how many stretches, end to end. */
+  steps: number,
+) {
   if (h < 1 || alpha <= 0) return;
   const crest = (k: number) => Math.sin(Math.PI * k ** 1.35) ** 0.8,
     at = (k: number) => foot.x + (k - 0.5) * w,
@@ -47,8 +55,8 @@ function drift(g: G, foot: Pt, w: number, h: number, alpha: number) {
     deep = w * 0.13 * Math.min(1, h / 9),
     fillBody = (higher: number, lower: number) => {
       body.begin();
-      for (let i = 0; i <= DRIFT_STEPS; i++) {
-        const k = i / DRIFT_STEPS,
+      for (let i = 0; i <= steps; i++) {
+        const k = i / steps,
           a = k * Math.PI;
         body.add(
           at(k),
@@ -65,9 +73,9 @@ function drift(g: G, foot: Pt, w: number, h: number, alpha: number) {
   fillBody(0, 0);
   // Its sunlit back, up to the crest.
   back.begin();
-  for (let i = 0; i <= DRIFT_STEPS; i++) {
-    const over = 0.02 + (0.78 * i) / DRIFT_STEPS,
-      under = 0.02 + (0.7 * i) / DRIFT_STEPS;
+  for (let i = 0; i <= steps; i++) {
+    const over = 0.02 + (0.78 * i) / steps,
+      under = 0.02 + (0.7 * i) / steps;
     back.add(
       at(over),
       foot.y - crest(over) * h,
@@ -167,7 +175,9 @@ const rimOf = (id: number) =>
       );
     }),
   );
-const snow = new BandShape();
+const snow = new BandShape(),
+  /** Its shade, where that shows past it. */
+  rimShade = new BandShape();
 
 /**
  * The snow lying on the floor: blown in from the edge, deepest on the far
@@ -184,15 +194,18 @@ function lying(fx: Fx, z: Zone, cover: number) {
 function snowfield(g: G, at: Pt, z: Zone, cover: number) {
   const r = z.radius * 0.97,
     rim = rimOf(z.id),
-    fillSnow = (more: number, lower: number) => {
-      snow.begin();
-      for (let i = 0; i <= RIM; i++) {
-        const a = (i / RIM) * TAU,
-          out = onRing(at.x, at.y, r, a),
-          in_ = onRing(at.x, at.y, r * (1 - (rim[i] + more) * cover), a);
-        snow.add(out.x, out.y, in_.x, in_.y + lower);
-      }
-      snow.fill(g);
+    shade = { color: SHADE, alpha: 0.8 * cover },
+    white = laidOver({ color: SNOW, alpha: 0.9 * cover }, shade),
+    /** `more` further in than the snow, and `lower`. */
+    inner = (i: number, more: number, lower: number) => {
+      const p = onRing(
+        at.x,
+        at.y,
+        r * (1 - (rim[i] + more) * cover),
+        (i / RIM) * TAU,
+      );
+      p.y += lower;
+      return p;
     };
   g.fillStyle(DEEP, 0.34 * cover).fillEllipse(
     at.x,
@@ -201,10 +214,17 @@ function snowfield(g: G, at: Pt, z: Zone, cover: number) {
     r * 2 * SQ,
     64,
   );
-  g.fillStyle(SHADE, 0.8 * cover);
-  fillSnow(0.025, 2);
-  g.fillStyle(SNOW, 0.9 * cover);
-  fillSnow(0, 0);
+  snow.begin();
+  rimShade.begin();
+  for (let i = 0; i <= RIM; i++) {
+    const out = onRing(at.x, at.y, r, (i / RIM) * TAU),
+      edge = inner(i, 0, 0),
+      past = inner(i, 0.025, 2);
+    snow.add(out.x, out.y, edge.x, edge.y);
+    rimShade.add(edge.x, edge.y, past.x, past.y);
+  }
+  rimShade.fill(g.fillStyle(shade.color, shade.alpha));
+  snow.fill(g.fillStyle(white.color, white.alpha));
 }
 
 const shape = new BandShape();
@@ -425,6 +445,8 @@ function standing(fx: Fx, z: Zone, storm: Storm) {
 /** What stands there, the furthest first. */
 function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
   const count = lavish ? 26 : 19,
+    // As round as each level's sharpness shows.
+    steps = lavish ? 12 : 8,
     flowers = lavish ? 11 : 7,
     things: Thing[] = [];
   for (let i = 0; i < count; i++) {
@@ -432,7 +454,7 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
       lee = 0.5 + 0.5 * Math.cos(a),
       w = ((r * TAU) / 26) * (1.05 + 0.5 * hash(i * 7 + id)),
       h = 8 + 15 * lee + 5 * hash(i * 5),
-      name = `drift ${w} ${h}`;
+      name = `drift ${w} ${h} ${steps}`;
     things.push({
       off: onRing(0, 0, r * (0.93 + 0.04 * hash(i * 3)), a),
       draw: (fx, foot, { piled, left }) =>
@@ -442,7 +464,7 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
           foot,
           { share: piled * left, alpha: left },
           1,
-          (g, foot, share, alpha) => drift(g, foot, w, h * share, alpha),
+          (g, foot, share, alpha) => drift(g, foot, w, h * share, alpha, steps),
         ),
     });
   }
