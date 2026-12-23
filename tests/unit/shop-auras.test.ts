@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { convexPath } from "../../apps/client/src/graphics-render";
+import { flips } from "./aura-picture";
 import {
   CARD_FLAT,
   drawShopAura,
@@ -155,6 +156,13 @@ describe.each(IDS)("%s", (id) => {
       last = now;
     }
   });
+
+  // Long enough for a piece of every aura to pass the side and the front.
+  it.each([0.2, 0.65])(
+    "never flips: on a floor of %s what changes, moves there",
+    (flat) => expect(flips(id, flat, 1200)).toEqual([]),
+    60_000,
+  );
 
   it("stands still under Reduce motion, whole", () => {
     const at = (now: number) => {

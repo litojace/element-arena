@@ -1,4 +1,4 @@
-import { hash, mix, span } from "../fx-timing";
+import { hash, mix, span, lerpColor } from "../fx-timing";
 import {
   HALVES,
   layerAt,
@@ -239,7 +239,8 @@ function petal(s: AuraStage, i: number, turn: number) {
       3.4,
       w,
     ),
-    tumble > 0 ? c.lit : BLOOM[0].base,
+    // One side of it, then the other, as it rolls over.
+    lerpColor(BLOOM[0].base, c.lit, span(tumble, -0.35, 0.35)),
     shown,
   );
 }

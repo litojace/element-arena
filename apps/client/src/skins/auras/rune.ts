@@ -1,4 +1,4 @@
-import { lerpColor } from "../fx-timing";
+import { lerpColor, mix, span } from "../fx-timing";
 import {
   glint,
   laid,
@@ -109,10 +109,17 @@ const arc = (r: number, by = 0) =>
   );
 const EDGE = {
   ink: [arc(TILE.from - 1.4, 1.4), arc(TILE.to + 1.4, 1.4)],
-  middle: arc((TILE.from + TILE.to) / 2, 1.4),
   inner: arc(TILE.from),
   outer: arc(TILE.to),
   gold: [arc(TILE.to - 3.4), arc(TILE.to - 0.4)],
+};
+
+/** What of an arc's wall is turned to the camera, from its line on the
+ *  screen: piece by piece, so it comes round the tile's side from nothing. */
+const turned = (top: Pt[], out: boolean) => {
+  const seen = (p?: Pt, q?: Pt) => !!p && !!q && p.x > q.x === out;
+  return (_: Pt, i: number) =>
+    seen(top[i - 1], top[i]) || seen(top[i], top[i + 1]);
 };
 
 function tile(s: AuraStage, i: number, a: number, light: number, up: number) {
@@ -122,26 +129,36 @@ function tile(s: AuraStage, i: number, a: number, light: number, up: number) {
     top = laid(s, turn, up + TILE.thick),
     foot = laid(s, turn, up),
     floor = laid(s, turn, -2.5);
-  // The side turned to the camera: the outer one in front, the inner behind.
-  const near = nearness(a) > 0,
-    side = near ? EDGE.outer : EDGE.inner,
-    [inner, outer] = EDGE.ink,
-    rim = near ? outer : inner;
-  // Only what shows past the tile, of its shadow and of its walls.
+  const [inner, outer] = EDGE.ink;
+  /** The wall under an arc, as much of it as shows. */
+  const wall = (rim: Pt[], out: boolean, tone: number) => {
+    const shown = turned(rim.map(top), out);
+    strip(g, rim.map(top).filter(shown), rim.map(foot).filter(shown), tone);
+  };
+  // Of its shadow, less and less of the half the tile stands over.
+  const toward = nearness(a),
+    hidden = 0.5 * span(Math.abs(toward), 0.1, 0.6),
+    /** Along the tile, `k` of the way from its inner edge to its outer. */
+    along = (k: number) =>
+      inner.map((p, j) =>
+        floor({ x: mix(p.x, outer[j].x, k), y: mix(p.y, outer[j].y, k) }),
+      );
   strip(
     g,
-    (near ? EDGE.middle : inner).map(floor),
-    (near ? outer : EDGE.middle).map(floor),
+    along(toward > 0 ? hidden : 0),
+    along(toward > 0 ? 1 : 1 - hidden),
     SHADE,
     0.3,
   );
-  strip(g, rim.map(top), rim.map(foot), STONE.ink);
+  wall(inner, false, STONE.ink);
+  wall(outer, true, STONE.ink);
   for (const end of [0, inner.length - 1]) {
-    const wall = [inner[end], outer[end]];
-    strip(g, wall.map(top), wall.map(foot), STONE.ink);
+    const side = [inner[end], outer[end]];
+    strip(g, side.map(top), side.map(foot), STONE.ink);
   }
   strip(g, inner.map(top), outer.map(top), STONE.ink);
-  strip(g, side.map(top), side.map(foot), STONE.side);
+  wall(EDGE.inner, false, STONE.side);
+  wall(EDGE.outer, true, STONE.side);
   // Lighter on the light's side of the ring.
   const lit = 0.5 + 0.5 * Math.cos(a - 1.25 * Math.PI);
   strip(

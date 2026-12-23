@@ -1,3 +1,4 @@
+import { span } from "../fx-timing";
 import {
   floorShade,
   glint,
@@ -32,6 +33,9 @@ const DOUGH = { ink: 0x6b3413, shade: 0xc07a35, base: 0xeab068, lit: 0xf9d9a0 };
 const GLAZE = { ink: 0xb4306f, shade: 0xef63a2, base: 0xff86ba, lit: 0xffc3de };
 const SUGAR = [0xffe14d, 0x57c8ff, 0xffffff, 0x7be36a, 0xb27bff, 0xff5a5a];
 const SPRINKLES = 22;
+/** Half a sprinkle's length along the ring, as a part of its turn: one that
+ *  reaches the near half is drawn on it, or the dough there cuts it off. */
+const REACH = 5 / RING.r;
 const deg = Math.PI / 180;
 
 /** A point on its skin: `a` round the fighter, `f` round the dough (0 the
@@ -67,8 +71,10 @@ function sprinkle(g: G, s: AuraStage, i: number, a: number) {
   // camera sees them too; no two neighbors alike.
   const f = (30 + ((i * 37) % 108)) * deg,
     lean = i * 2.4,
-    c = SUGAR[i % SUGAR.length];
-  if (f < edge(s, a) + 0.12 || f > edge(s, a) + Math.PI - 0.12) return;
+    c = SUGAR[i % SUGAR.length],
+    // Gone before it turns out of sight.
+    past = f - edge(s, a),
+    shown = span(Math.min(past, Math.PI - past), 0.1, 0.3);
   // Along the ring and across it, on the glaze.
   const end = (way: number, side: number): Pt => {
     const along = Math.cos(lean) * 4.6 * way - Math.sin(lean) * 1.9 * side,
@@ -78,8 +84,8 @@ function sprinkle(g: G, s: AuraStage, i: number, a: number) {
   // Two edges, not a shape: near the dough's own edge they cross.
   const sides = [-1, 1].map((side) => [end(-1, side), end(1, side)]),
     under = sides.map((of) => of.map((p) => ({ x: p.x + 0.7, y: p.y + 1.5 })));
-  strip(g, under[0], under[1], GLAZE.ink, 0.55);
-  strip(g, sides[0], sides[1], c);
+  strip(g, under[0], under[1], GLAZE.ink, 0.55 * shown);
+  strip(g, sides[0], sides[1], c, shown);
 }
 
 /** Where the dough turns from its lit side to its underside. */
@@ -187,7 +193,7 @@ export function drawSprinkle(s: AuraStage) {
     top(g, s);
     for (let i = 0; i < SPRINKLES; i++) {
       const a = (((i / SPRINKLES) * TAU + turn) % TAU) + (i % 2) * 0.09;
-      if (Math.sin(a) > 0 === near) sprinkle(g, s, i, a);
+      if (Math.sin(a) > -REACH === near) sprinkle(g, s, i, a);
     }
     if (s.lavish && !s.reduced && near) {
       // A gleam on the glaze, coming and going at the light's side.

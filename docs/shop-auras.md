@@ -49,7 +49,10 @@ Lobby, the Wardrobe, the Shop and its cards.
 - **Nothing hangs from a chin.** In profile a head sticks out over the ring.
   What hangs in the air (Lantern) keeps a gap to every champion's measured
   head, from every side (`HEADS` in `tests/unit/aura-shapes.ts`).
-- **Seamless.** Everything repeats without a jump, and fades in and out.
+- **Seamless.** Everything repeats without a jump, and fades in and out. A
+  piece that passes the fighter's side changes layer, side and shading there:
+  let each come from nothing, never all at once. The test follows every change
+  down to the moment it happens in (`flips`, `tests/unit/aura-picture.ts`).
 - **Richer with rarity.** An aura carries its own richness: the shared rarity
   flourish (`tier-fx.ts`) is not laid over it.
 - **Low** keeps the object and drops the extras (`lavish`). **Reduce motion**

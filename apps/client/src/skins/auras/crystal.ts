@@ -97,12 +97,13 @@ function cluster(s: AuraStage, i: number, a: number) {
     lean = mix(12, 5, near);
   const stand = (b: number, r: number, h: number, out: number, w: number) =>
     prism(g, spot(s, b, r), spot(s, b, r + out, h), w, c);
-  // A small one leans against it on each side, the nearer one before it.
+  // A small one stands close on each side, the nearer one before it. They
+  // change places right in front, so there they must not overlap it.
   const small = (b: number, k: number, w: number) =>
       stand(b, 46, tall * k, lean * 0.7, w),
     beside = [
-      () => small(a - 0.2, 0.5, 3.6),
-      () => s.lavish && small(a + 0.19, 0.4, 3.2),
+      () => small(a - 0.235, 0.5, 3.6),
+      () => s.lavish && small(a + 0.225, 0.4, 3.2),
     ];
   if (Math.cos(a) < 0) beside.reverse();
   // Turning from the right round the front to the left, the first is farther.
