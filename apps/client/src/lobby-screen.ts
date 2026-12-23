@@ -737,7 +737,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       if (el.hidden || (!withInvite && el.id === "lobby-invite")) continue;
       const r = el.getBoundingClientRect();
       if (r.width)
-        at.set(el, { x: r.left + r.width / 2, y: r.bottom, h: r.height });
+        // Its middle, which the glide scales about.
+        at.set(el, {
+          x: r.left + r.width / 2,
+          y: r.top + r.height / 2,
+          h: r.height,
+        });
     }
     return at;
   };
