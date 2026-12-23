@@ -14,6 +14,7 @@ import {
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
 import { expectMarksWhole } from "./marks-cut";
+import { colorOf, tokenColors } from "./css-color";
 
 // Winning with friends (docs/party-wins.md): the card on Missions, the
 // results' line for each answer the server can give, and a prize handed over
@@ -104,8 +105,23 @@ for (const lang of LANGS)
       expect(await cut(page, ".party-card")).toEqual([]);
       await snap(page, info, `party-card-${lang}`);
       await card.locator("[data-party-rewards]").click();
-      await expect(card.locator(".party-reward")).toHaveCount(7);
+      // The next one heads the list; the six others are under it.
+      await expect(card.locator(".party-reward")).toHaveCount(6);
       await expect(card.locator(".party-reward.is-done")).toHaveCount(1);
+      const token = await tokenColors(page, [
+        "--r-rare",
+        "--r-epic",
+        "--tx-ok",
+      ]);
+      const done = ".party-reward.is-done";
+      for (const [selector, color] of [
+        [".party-next .party-reward-name", token["--r-epic"]],
+        [".party-next .party-reward-name svg", token["--r-epic"]],
+        [`${done} .party-reward-name`, token["--r-rare"]],
+        [`${done} .ui-num`, token["--tx-ok"]],
+        [`${done} .party-reward-count svg`, token["--tx-ok"]],
+      ] as const)
+        expect(await colorOf(page, selector), selector).toEqual(color);
       await card.locator(".party-rewards").scrollIntoViewIfNeeded();
       expect(await cut(page, ".party-card")).toEqual([]);
       await expectMarksWhole(page, ".party-card");

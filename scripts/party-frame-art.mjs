@@ -1,14 +1,10 @@
 // The Besties frame's pictures (wins with a friend on 7 different days:
-// docs/party-wins.md), in two directions for the owner to choose from.
+// docs/party-wins.md): a woven friendship bracelet, teal and coral stripes in
+// V's, gold beads on it, and two charms cheek to cheek on top, a little bear
+// and a little cat (the High Five finale's paws are theirs).
 //
-//  A "bracelet": a woven friendship bracelet, teal and coral stripes in V's,
-//    gold beads on it, and two charms cheek to cheek on top: a little bear
-//    and a little cat.
-//  B "twin stars": a night band wound with a ribbon, small studs between its
-//    turns, and two stars leaning on each other, tied with one bow.
-//
-// scripts/frame-art.mjs writes the chosen one to
-// frames/collection-besties-*.svg. Still, like every frame. Frame art:
+// scripts/frame-art.mjs writes them to frames/collection-besties-*.svg.
+// Still, like every frame. Frame art:
 // viewBox -70 -70 140 140, the portrait disc is r = 50.
 
 /** The two friends' colors, and what holds them together. */
@@ -21,10 +17,6 @@ export const BESTIES = {
   creamDeep: "#e0c79a",
   gold: "#ffd65b",
   goldDeep: "#c98a1e",
-  sky: "#8fd3ff",
-  skyDeep: "#3f8fd0",
-  night: "#2f3b73",
-  nightLit: "#5263b0",
 };
 const INK = "#0d0d0f";
 const R = (d) => (d * Math.PI) / 180;
@@ -49,8 +41,6 @@ function bead(r, a, size, c, deep) {
     `<circle cx='${f(x - size * 0.34)}' cy='${f(y - size * 0.4)}' r='${f(size * 0.22)}' fill='#fff'/>`
   );
 }
-
-// ------------------------------------------------------------ A: bracelet
 
 /**
  * One woven stitch: a slanted lozenge from the band's middle to its edge.
@@ -134,69 +124,5 @@ export function braceletCrest(c = BESTIES) {
   b += charm(-10.4, 7, bearEars, c.teal, c.tealDeep, "#ff8fa8");
   b += charm(10.4, -7, catEars, c.coral, c.coralDeep, "#e2446a");
   b += `<circle cy='11.6' r='4.6' fill='${c.goldDeep}' stroke='${INK}' stroke-width='1.6'/><circle cx='-.5' cy='11' r='3.2' fill='${c.gold}'/><circle cx='-1.5' cy='9.9' r='.9' fill='#fff'/>`;
-  return svg(b, CREST_BOX);
-}
-
-// ---------------------------------------------------------- B: twin stars
-
-/** A plump star: its five points rounded, r the tip. */
-function star(r, inner = 0.56) {
-  const p = Array.from({ length: 10 }, (_, i) =>
-    pt(i % 2 ? r * inner : r, -90 + i * 36),
-  );
-  const mid = (a, b, k) => [
-    f(a[0] + (b[0] - a[0]) * k),
-    f(a[1] + (b[1] - a[1]) * k),
-  ];
-  let d = "";
-  for (let i = 0; i < 10; i += 2) {
-    const tip = p[i],
-      before = p[(i + 9) % 10],
-      after = p[i + 1];
-    d += `${i ? "L" : "M"}${mid(tip, before, 0.34).join(" ")}Q${tip.join(" ")} ${mid(tip, after, 0.34).join(" ")}L${after.join(" ")}`;
-  }
-  return d + "Z";
-}
-
-export function twinStarsRing(c = BESTIES) {
-  let b =
-    band(12.6) +
-    `<circle r='55' fill='none' stroke='${c.night}' stroke-width='9.6'/>` +
-    `<circle r='58.4' fill='none' stroke='${c.nightLit}' stroke-width='1.3' opacity='.9'/>`;
-  // One ribbon wound round the band, coral outside and its shade folding under.
-  const turns = 12,
-    step = 360 / turns;
-  for (let i = 0; i < turns; i++) {
-    const a = i * step + 6,
-      w = 9.5,
-      lean = 7;
-    b +=
-      `<path d='M${at(48.4, a)}L${at(61.6, a + lean)}A61.6 61.6 0 0 1 ${at(61.6, a + lean + w)}L${at(48.4, a + w)}A48.4 48.4 0 0 0 ${at(48.4, a)}Z' fill='${c.coral}' stroke='${INK}' stroke-width='1.1' stroke-linejoin='round'/>` +
-      `<path d='M${at(49.6, a + w * 0.75)}L${at(60.4, a + lean + w * 0.75)}' stroke='${c.coralDeep}' stroke-width='1.8'/>` +
-      `<path d='M${at(50, a + w * 0.28)}L${at(60, a + lean + w * 0.28)}' stroke='#ffe0e7' stroke-width='1.1' stroke-linecap='round'/>`;
-    // A stud in the night between two turns, gold and sky in turn.
-    const [x, y] = pt(55, a + lean / 2 + w / 2 + step / 2);
-    b += `<path transform='translate(${x} ${y}) rotate(${f(a + step / 2 + 98)})' d='${star(3.9)}' fill='${i % 2 ? c.gold : c.sky}' stroke='${INK}' stroke-width='.8' stroke-linejoin='round'/>`;
-  }
-  return svg(b);
-}
-
-export function twinStarsCrest(c = BESTIES) {
-  const one = (x, turn, fill, deep, cheek) =>
-    `<g transform='translate(${x} -5) rotate(${turn})'>` +
-    `<path d='${star(16)}' fill='${deep}' stroke='${INK}' stroke-width='1.9' stroke-linejoin='round'/>` +
-    `<path transform='translate(-.5 -.9)' d='${star(13)}' fill='${fill}'/>` +
-    `<path d='M-2.6 -9.4L-1 -12' stroke='#fff' stroke-width='1.6' stroke-linecap='round'/>` +
-    `${face(0, 0.6, cheek)}</g>`;
-  let b =
-    one(-11.6, -10, c.sky, c.skyDeep, "#ff8fa8") +
-    one(11.6, 10, c.gold, c.goldDeep, "#ff8f6b");
-  // The bow that ties them: two loops, two tails, a knot.
-  for (const s of [-1, 1])
-    b +=
-      `<path d='M${s} 12L${s * 9} 20.6L${s * 4.4} 20.4L${s * 2} 14Z' fill='${c.coralDeep}' stroke='${INK}' stroke-width='1.3' stroke-linejoin='round'/>` +
-      `<path d='M0 11.4Q${s * 5} 4.4 ${s * 12} 6.6Q${s * 14} 11.6 ${s * 12} 15.6Q${s * 5} 17.6 0 11.4Z' fill='${c.coral}' stroke='${INK}' stroke-width='1.5' stroke-linejoin='round'/>` +
-      `<path d='M${s * 4} 11.2L${s * 9} 9.8' stroke='#ffe0e7' stroke-width='1.2' stroke-linecap='round'/>`;
-  b += `<rect x='-3.1' y='8.2' width='6.2' height='6.8' rx='2.4' fill='${c.coral}' stroke='${INK}' stroke-width='1.5'/>`;
   return svg(b, CREST_BOX);
 }

@@ -60,27 +60,59 @@
   text-align: left;
   cursor: pointer;
 }
+/* What it gives: the name in its rarity's color behind its icon, how far it
+   is in cream. */
 :root[data-ui="poster"] .party-next-top {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
 }
+:root[data-ui="poster"] .party-next-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 5px;
+}
+:root[data-ui="poster"] .party-reward-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--r);
+  font: 700 var(--fs-small) / 1.25 var(--font-body);
+}
+:root[data-ui="poster"] .party-reward-name svg {
+  flex: none;
+  color: inherit;
+  width: 18px;
+  height: 18px;
+}
+:root[data-ui="poster"] .party-card .ui-num {
+  color: var(--paper);
+  font-weight: 800;
+}
+:root[data-ui="poster"] .party-next > small {
+  color: var(--ui-dim);
+  font-size: var(--fs-micro);
+  font-weight: 400;
+  line-height: 1.3;
+}
+:root[data-ui="poster"] .party-next[aria-expanded="false"] > small {
+  display: none;
+}
 /* It opens the list: the look's drawn chevron, turned up while it is open. */
-:root[data-ui="poster"] .party-next-top > span:first-child::after {
+:root[data-ui="poster"] .party-next-name::after {
   content: "";
-  display: inline-block;
   width: 9px;
   height: 9px;
-  margin-left: 8px;
+  margin-left: 3px;
   background: currentColor;
   clip-path: var(--bare-chevron);
   transform: rotate(-90deg);
 }
 :root[data-ui="poster"]
   .party-next[aria-expanded="true"]
-  .party-next-top
-  > span:first-child::after {
+  .party-next-name::after {
   transform: rotate(90deg);
 }
 :root[data-ui="poster"] .party-next .ui-bar {
@@ -111,26 +143,34 @@
   padding: 6px 0;
   border-top: 1px solid var(--ink-3);
 }
-:root[data-ui="poster"] .party-reward > span:first-child {
+/* The goals line up under the names, past the icon. */
+:root[data-ui="poster"] .party-reward-text {
   display: grid;
   gap: 1px;
 }
-:root[data-ui="poster"] .party-reward b {
-  color: var(--ui-text);
-  font: 700 var(--fs-small) / 1.25 var(--font-body);
-}
 :root[data-ui="poster"] .party-reward small {
+  padding-left: 24px;
   color: var(--ui-dim);
   font-size: var(--fs-micro);
   line-height: 1.3;
 }
-:root[data-ui="poster"] .party-reward > .party-reward-got {
-  display: grid;
-  color: var(--sev-ok);
+:root[data-ui="poster"] .party-reward-count {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
-:root[data-ui="poster"] .party-reward-got svg {
+/* Earned: its tick and count in the green of "done", its goal steps back. */
+:root[data-ui="poster"]
+  .party-reward.is-done
+  :is(.party-reward-count svg, .ui-num) {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .party-reward-count svg {
   width: 18px;
   height: 18px;
+}
+:root[data-ui="poster"] .party-reward.is-done small {
+  color: var(--ui-faint);
 }
 @media (max-height: 500px) {
   :root[data-ui="poster"] .party-card {

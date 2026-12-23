@@ -6,10 +6,11 @@ import {
 } from "../../packages/shared/src/party-wins";
 import { JOURNEY_ITEM_BY_ID } from "../../packages/shared/src/journey";
 import { titleKnown } from "../../packages/shared/src/title-tier";
+import { partyCard } from "../../apps/client/src/party/party-card";
 import {
   nextPartyReward,
-  partyCard,
-} from "../../apps/client/src/party/party-card";
+  otherPartyRewards,
+} from "../../apps/client/src/party/party-reward-list";
 import { partyWinNote } from "../../apps/client/src/party/party-win-note";
 import { partyReveals } from "../../apps/client/src/party/party-reward-words";
 import {
@@ -56,6 +57,30 @@ describe("what winning with friends shows", () => {
         }),
       ),
     ).toBe("Squad Goals");
+  });
+
+  it("lists the others once, the earned ones last, each in its rarity's color", () => {
+    const p = progress({ days: 6, friends: 2, bosses: ["1"] });
+    const list = otherPartyRewards(p);
+    const rows = list.split("<li ").slice(1);
+    expect(rows).toHaveLength(PARTY_WIN_REWARDS.length - 1);
+    expect(nameOf(p)).toBe("besties-frame");
+    expect(list).not.toContain("Besties frame");
+    expect(rows.map((r) => r.includes("is-done"))).toEqual([
+      ...[false, false, false, false],
+      ...[true, true],
+    ]);
+    const row = (name: string) => rows.find((r) => r.includes(name))!;
+    expect(row("Better Together")).toMatch(/data-rarity="rare".*Earned.*1\/1/);
+    expect(row("Dream Team")).toMatch(
+      /data-rarity="legendary".*data-icon="leaderboard".*1\/7/,
+    );
+    expect(row("High Five")).toMatch(
+      /data-rarity="epic".*data-icon="sparkle".*6\/15/,
+    );
+    expect(partyCard(p, true)).toMatch(
+      /party-next-name">Next: <b [^>]*data-rarity="epic".*data-icon="frame".*Besties frame.*6\/7/,
+    );
   });
 
   it("offers today's coins until they are won", () => {
