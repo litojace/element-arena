@@ -51,7 +51,7 @@ interface Anchors {
 /** The step a scene has already lettered (its own start). */
 const lettered = new WeakMap<Fx, number>();
 /** Where the words stand: over the two of you, clear of your name and health. */
-const WORD_ABOVE = { bonk: 150, note: 150 };
+const WORD_ABOVE = { bonk: 150, note: 143 };
 
 export function drawTussle(
   frame: BodyFrame,
