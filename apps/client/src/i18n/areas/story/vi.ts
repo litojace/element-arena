@@ -49,7 +49,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "Tuyệt chiêu nạp nhanh gấp bốn.",
 
   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",
-  "story.result.kickerFinale": "Cốt truyện · Chương cuối · {stage}",
+  "story.result.kickerFinale": "Cốt truyện · {finale} · {stage}",
   "story.stage.main": "Màn {n}",
   "story.stage.side": "Màn phụ {n}",
   "story.stage.encore": "{stage} · Encore",

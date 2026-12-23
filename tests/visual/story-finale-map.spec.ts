@@ -1,0 +1,118 @@
+import { expect, test } from "@playwright/test";
+import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
+import { buildStoryState } from "../../packages/shared/src/story/progress";
+import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { FINALE_COMICS } from "../helpers/finale-comics";
+import { settle, snap } from "./helpers";
+import { openStoryMap, pickStop } from "./story-trail-open";
+import { layoutProblems } from "./ui-measure";
+
+/*
+ * The finale on the world map, on its trail and in the Notebook: it goes by
+ * its name on every card, never by a number, and its comics by their own
+ * titles. It stands in the catalog here until it is there itself.
+ */
+const LAST = "finale-t5";
+const all = [STORY_CHAPTERS[0]!, FINALE_CHAPTER];
+const won = all.flatMap((c) => c.stages.map(({ id }) => id));
+const STATE = (() => {
+  const state = buildStoryState(
+    {
+      stages: won.map((id) => ({
+        id,
+        stars: 3,
+        encore: false,
+        bestSeconds: 90,
+        clears: 1,
+      })),
+      claims: won.map((id) => `stage:${id}`),
+    },
+    all.map((c) => ({ chapter: c.id, released: true })),
+    STORY_CONTENT,
+    all,
+  );
+  // The chapters between aren't in this build, and it waits for the last.
+  return {
+    ...state,
+    chapters: state.chapters.map((c) => ({
+      ...c,
+      open: true,
+      stages: c.stages.map((s) => ({ ...s, open: true })),
+    })),
+  };
+})();
+
+for (const { id: lang } of LOCALES)
+  test(`the finale goes by its name on the map (${lang})`, async ({
+    browser,
+  }, info) => {
+    const page = await browser.newPage({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = await openStoryMap(page, lang, STATE, {
+      ready: () =>
+        page.evaluate(
+          async ([path, chapter, comics]) => {
+            const harness = await import(/* @vite-ignore */ path);
+            harness.addChapters([chapter], {});
+            harness.addComics(comics);
+          },
+          ["/story-chapters.ts", FINALE_CHAPTER, FINALE_COMICS] as const,
+        ),
+    });
+    const words = MESSAGES[lang];
+    const label = words["story.finale.kicker"];
+    const looks = async (what: string) => {
+      await settle(page);
+      await snap(page, info, `finale-${what}-${lang}`);
+      await expect(page.locator(".wm-screen")).not.toContainText("undefined");
+      expect(await layoutProblems(page, { phone: true }), what).toEqual([]);
+    };
+
+    await page.click('[data-wm-region="8"]');
+    await expect(page.locator(".wm-card .wm-kick")).toHaveText(label);
+    await expect(page.locator(".wm-card .wm-card-title")).toHaveText(
+      words["story.finale.title"],
+    );
+    // Its stars stand lowest on the map: whole, clear of the screen's edge.
+    const room = await page
+      .locator('.wm-map [data-wm-region="8"] .wm-count')
+      .evaluate((e) => innerHeight - e.getBoundingClientRect().bottom);
+    expect(room, "room under its stars").toBeGreaterThanOrEqual(4);
+    await looks("region");
+
+    await page.click("[data-wm-tab='notebook']");
+    const told = page.locator('[data-sofar="finale"]');
+    await expect(told.locator(".wm-sub")).toHaveText(label);
+    await expect(told.locator(".wm-card-title")).toHaveText(
+      words["story.finale.title"],
+    );
+    await looks("sofar");
+    await page.click('.wm-chips [data-wm-region="8"]');
+    await expect(page.locator(".wm-comics li > span")).toHaveText(
+      FINALE_COMICS.map((c) => words[c.title]),
+    );
+    await looks("notebook");
+
+    await page.click("[data-wm-tab='map']");
+    await page.click("[data-wm-trail]");
+    await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
+      timeout: 15_000,
+    });
+    await pickStop(page, LAST);
+    await expect(page.locator(".wm-card.is-stop .wm-kick")).toHaveText(label);
+    await looks("stage");
+    await page.click(".wm-card.is-stop .wm-prize.is-title");
+    await expect(page.locator(".item-preview .ip-kicker")).toHaveText(label);
+    await settle(page);
+    await snap(page, info, `finale-prize-${lang}`);
+    await page.click(".item-preview [data-ip-close]");
+    await page.click('[data-wm-chest="5"]');
+    await expect(page.locator(".wm-card.is-chest .wm-kick")).toHaveText(label);
+    await looks("chest");
+    expect(errors).toEqual([]);
+  });

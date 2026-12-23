@@ -21,8 +21,9 @@ import {
   type CharacterId,
 } from "../../../../../packages/shared/src/index";
 import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
+import type { StoryChapter } from "../../../../../packages/shared/src/story/types";
 import { fighterAvatar } from "../../fighter-art";
-import { locale, t, type MessageKey } from "../../i18n";
+import { locale, t } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
 import { RAID_SPLASH } from "../../raid-splash-art";
 import { spireLandmarkArt } from "./spire-landmark";
@@ -52,6 +53,7 @@ import {
   stageButtons,
   withEncore,
 } from "./encore";
+import { chapterLabel, chapterName } from "./chapter-label";
 import { chestBarMarkup, chestCard, pickedChest } from "./chest-bar";
 import { noteOf, regionName } from "./region-words";
 import { rewardBits, rewardBlock } from "./reward-view";
@@ -71,8 +73,6 @@ const pips = (bits: number, after = "") =>
 const count = (n: number, of: number) =>
   `<span class="wm-count">${star(true)}<span>${n} / ${of}</span></span>`;
 
-const elementName = (element: string) =>
-  t(`fighters.element.${element.toLowerCase()}` as MessageKey);
 const elementToken = (element: string) => `var(--el-${element.toLowerCase()})`;
 const keeperColor = (c: RegionCard) =>
   c.region.keeper ? RAID_BOSSES[c.region.keeper].color : "var(--ink-3)";
@@ -185,7 +185,7 @@ function worldMap(cards: readonly RegionCard[], view: WorldView) {
 function regionCardMarkup(c: RegionCard, read: ReadonlySet<string>) {
   const s = c.status;
   if (s.kind !== "open")
-    return `<aside class="wm-card is-locked" style="--wm-edge:${keeperColor(c)}">${c.region.keeper ? `<small class="wm-kick">${esc(t("storymap.chapter", { n: c.region.order, element: elementName(RAID_BOSSES[c.region.keeper].element) }))}</small>` : ""}<h3 class="wm-card-title">${esc(regionName(c.region.order))}</h3><div class="wm-card-keeper"><span class="wm-disc" style="--k:${keeperColor(c)}">${discArt(c, false)}</span><p class="wm-locked-line"><span>${esc(lockedLine(c))}</span></p></div></aside>`;
+    return `<aside class="wm-card is-locked" style="--wm-edge:${keeperColor(c)}">${c.region.keeper ? `<small class="wm-kick">${esc(chapterLabel({ ...c.region, element: RAID_BOSSES[c.region.keeper].element }))}</small>` : ""}<h3 class="wm-card-title">${esc(regionName(c.region.order))}</h3><div class="wm-card-keeper"><span class="wm-disc" style="--k:${keeperColor(c)}">${discArt(c, false)}</span><p class="wm-locked-line"><span>${esc(lockedLine(c))}</span></p></div></aside>`;
   const { chapter, state } = s;
   const stops = trailStops(chapter, state, read);
   const next = nextStop(stops);
@@ -195,7 +195,7 @@ function regionCardMarkup(c: RegionCard, read: ReadonlySet<string>) {
       ? t("storymap.comic")
       : stageLabel(next.stage.id, false)
     : "";
-  return `<aside class="wm-card" style="--wm-edge:${elementToken(chapter.element)}"><small class="wm-kick">${esc(t("storymap.chapter", { n: chapter.order, element: elementName(chapter.element) }))}</small><h3 class="wm-card-title">${esc(t(`story.ch${chapter.order}.title` as MessageKey))}</h3><div class="wm-leads">${chapter.leads.map((id) => `<span class="wm-face">${fighterAvatar(id, `wm-lead-${id}`)}</span>`).join("")}<span>${esc(t("storymap.leads", { names: names(chapter.leads) }))}</span></div><ul class="wm-rows"><li><span>${esc(t("storymap.stars"))}</span>${count(c.stars, c.most)}</li></ul><div class="wm-next">${next ? `<span>${esc(t("storymap.next"))}</span><b>${esc(nextName)}</b>` : `<span>${esc(t("storymap.done"))}</span>`}</div><div class="wm-acts"><button type="button" class="ui-btn wm-stages" data-wm-trail="${chapter.order}"><span>${esc(t("storymap.stages"))}</span></button>${next ? `<button type="button" class="ui-btn is-primary" data-wm-go="${esc(stopId(next))}"><span>${esc(t(fresh ? "storymap.start" : "storymap.continue"))}</span></button>` : ""}</div></aside>`;
+  return `<aside class="wm-card" style="--wm-edge:${elementToken(chapter.element)}"><small class="wm-kick">${esc(chapterLabel(chapter))}</small><h3 class="wm-card-title">${esc(chapterName(chapter))}</h3><div class="wm-leads">${chapter.leads.map((id) => `<span class="wm-face">${fighterAvatar(id, `wm-lead-${id}`)}</span>`).join("")}<span>${esc(t("storymap.leads", { names: names(chapter.leads) }))}</span></div><ul class="wm-rows"><li><span>${esc(t("storymap.stars"))}</span>${count(c.stars, c.most)}</li></ul><div class="wm-next">${next ? `<span>${esc(t("storymap.next"))}</span><b>${esc(nextName)}</b>` : `<span>${esc(t("storymap.done"))}</span>`}</div><div class="wm-acts"><button type="button" class="ui-btn wm-stages" data-wm-trail="${chapter.order}"><span>${esc(t("storymap.stages"))}</span></button>${next ? `<button type="button" class="ui-btn is-primary" data-wm-go="${esc(stopId(next))}"><span>${esc(t(fresh ? "storymap.start" : "storymap.continue"))}</span></button>` : ""}</div></aside>`;
 }
 
 /* ------------------------------------------------------------ the trail */
@@ -235,18 +235,16 @@ function stopMarkup(
 }
 
 /** The picked stop's card: a stage's goals, reward and Play; a comic's Read. */
-const chapterLine = (element: string, chapterOrder: number) =>
-  t("storymap.chapter", { n: chapterOrder, element: elementName(element) });
 /** A card's kicker: the chapter and its element. */
-const cardKick = (element: string, chapterOrder: number) =>
-  `<small class="wm-kick">${esc(chapterLine(element, chapterOrder))}</small>`;
+const cardKick = (chapter: StoryChapter) =>
+  `<small class="wm-kick">${esc(chapterLabel(chapter))}</small>`;
 /** A card's top edge in the chapter's element colour. */
 const cardEdge = (element: string) =>
   `style="--wm-edge:${elementToken(element)}"`;
 
-function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
-  const kick = cardKick(element, chapterOrder);
-  const edge = cardEdge(element);
+function stopCard(stop: TrailStop, chapter: StoryChapter) {
+  const kick = cardKick(chapter);
+  const edge = cardEdge(chapter.element);
   const locked = `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.locked.stage"))}</span></p>`;
   if (stop.kind === "comic") {
     const comic = comicById(stop.id);
@@ -323,7 +321,7 @@ function notebook(
   const row = `<div class="wm-chips" role="group">${told.length ? soFarChip(telling) : ""}${chips}</div>`;
   if (telling) {
     const page = soFarPage(told, {
-      kick: (c) => chapterLine(c.element, c.order),
+      kick: chapterLabel,
       color: (c) => elementToken(c.element),
     });
     return `<div class="wm-book" data-wm-place="notebook">${row}<div class="wm-book-page">${page}</div></div>`;
@@ -364,11 +362,11 @@ export function worldMarkup(
       ? chestCard(
           chest,
           picked.status.state,
-          cardKick(chapter.element, chapter.order),
+          cardKick(chapter),
           cardEdge(chapter.element),
         )
       : stop
-        ? stopCard(stop, chapter.element, chapter.order)
+        ? stopCard(stop, chapter)
         : "";
     body = `<div class="wm-body">${trailMarkup({ stops, picked: chest ? null : stop ? stopId(stop) : null, token: nextStop(stops), chapter, champion: o.champion ?? chapter.leads[0], stop: stopMarkup })}${card}${chestBarMarkup(chapter, picked.status.state, view.stop)}</div>`;
   } else

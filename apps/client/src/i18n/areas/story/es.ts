@@ -53,7 +53,7 @@ const lines: Lines<typeof story> = {
     "Las definitivas cargan cuatro veces más rápido.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
-  "story.result.kickerFinale": "Historia · El final · {stage}",
+  "story.result.kickerFinale": "Historia · {finale} · {stage}",
   "story.stage.main": "Fase {n}",
   "story.stage.side": "Fase extra {n}",
   "story.stage.encore": "{stage} · Encore",
@@ -136,7 +136,7 @@ const lines: Lines<typeof story> = {
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
   "story.goal.noNoteMissed": "No falles ni una nota",
   "story.goal.bumpBack": "Devuelve el topetazo antes de medio segundo",
-  "story.goal.landsUnder": "Recibe su topetazo en menos de {s} s",
+  "story.goal.landsUnder": "Recibe su topetazo en menos de {s}\u00a0s",
   "story.goal.championOf": "Gana con {names}",
 };
 export default lines;

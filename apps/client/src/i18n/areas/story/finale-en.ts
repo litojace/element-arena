@@ -34,7 +34,7 @@ export const storyFinale = {
   "story.octave.bark.crackle": "…Now.",
   "story.notes.label": "The eight notes",
   "story.notes.sound": "Sound the last note: {note}",
-  "story.finale.kicker": "The finale",
+  "story.finale.kicker": "Finale",
   "story.finale.title": "The Eighth Note",
   // Each comic after the first has its own. It shows on the map before its
   // page is read, and over every page: it never says who the eighth note is.

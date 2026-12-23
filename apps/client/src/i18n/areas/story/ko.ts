@@ -49,7 +49,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "궁극기가 네 배 빨리 차요.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
-  "story.result.kickerFinale": "스토리 · 최종장 · {stage}",
+  "story.result.kickerFinale": "스토리 · {finale} · {stage}",
   "story.stage.main": "스테이지 {n}",
   "story.stage.side": "서브 스테이지 {n}",
   "story.stage.encore": "{stage} · 앙코르",

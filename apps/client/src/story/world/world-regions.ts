@@ -31,7 +31,7 @@ export const WORLD_REGIONS: readonly WorldRegion[] = [
   { order: 5, keeper: "prismatail", at: [64, 16] },
   { order: 6, keeper: "emberwing", at: [86, 33] },
   { order: 7, keeper: "storm-twins", at: [89, 68] },
-  { order: 8, keeper: null, at: [68, 84] },
+  { order: 8, keeper: null, at: [68, 80] },
 ];
 
 /** Where the trail starts: the Plaza, at the bottom of the map. */

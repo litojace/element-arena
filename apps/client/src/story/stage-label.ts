@@ -3,6 +3,12 @@ import { storyStage } from "../../../../packages/shared/src/story/catalog";
 import { t, translated } from "../i18n";
 import { esc } from "../ui/components";
 
+/**
+ * What the one chapter without a Keeper, and so without a number, is called
+ * everywhere: on the map, its cards, its prizes, its fights and its comics.
+ */
+export const finaleLabel = () => t("story.finale.kicker");
+
 /** "Stage 2", "Side stage 1", with " · Encore" for an Encore. */
 export function stageLabel(stageId: string, encore: boolean) {
   const found = storyStage(stageId);
@@ -23,13 +29,13 @@ export function stageLabel(stageId: string, encore: boolean) {
 
 /**
  * "Story · Chapter 1 · Stage 2": the small line over a stage's cards. The
- * one chapter without a Keeper is the finale, and has no number.
+ * finale goes by its name.
  */
 export function stageKicker(stageId: string, encore: boolean) {
   const chapter = storyStage(stageId)?.chapter;
   const stage = stageLabel(stageId, encore);
   return chapter?.keeper === null
-    ? t("story.result.kickerFinale", { stage })
+    ? t("story.result.kickerFinale", { finale: finaleLabel(), stage })
     : t("story.result.kicker", { chapter: chapter?.order ?? 1, stage });
 }
 /**

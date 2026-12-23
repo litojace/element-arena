@@ -49,7 +49,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "必殺技が4倍速くたまる。",
 
   "story.result.kicker": "ストーリー · 第{chapter}章 · {stage}",
-  "story.result.kickerFinale": "ストーリー · 最終章 · {stage}",
+  "story.result.kickerFinale": "ストーリー · {finale} · {stage}",
   "story.stage.main": "ステージ{n}",
   "story.stage.side": "サブステージ{n}",
   "story.stage.encore": "{stage} · アンコール",

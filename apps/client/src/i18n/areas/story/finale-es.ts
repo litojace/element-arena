@@ -34,7 +34,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.octave.bark.crackle": "…Ya.",
   "story.notes.label": "Las ocho notas",
   "story.notes.sound": "Toca la última nota: {note}",
-  "story.finale.kicker": "Final",
+  "story.finale.kicker": "El final",
   "story.finale.title": "La octava nota",
   "story.finale.tunnel.title": "Los Ecos antiguos",
   "story.finale.reveal.title": "La nota equivocada",

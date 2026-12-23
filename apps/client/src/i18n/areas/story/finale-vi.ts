@@ -34,7 +34,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.octave.bark.crackle": "…Bây giờ.",
   "story.notes.label": "Tám nốt nhạc",
   "story.notes.sound": "Ngân nốt cuối cùng: {note}",
-  "story.finale.kicker": "Chương cuối",
+  "story.finale.kicker": "Đoạn Kết",
   "story.finale.title": "Nốt Thứ Tám",
   "story.finale.tunnel.title": "Hai Echo Xưa",
   "story.finale.reveal.title": "Nốt Sai",

@@ -68,7 +68,7 @@ export const story = {
 
   // A story stage's results (story/story-results.ts) and its star goals (story/story-goal-words.ts).
   "story.result.kicker": "Story · Chapter {chapter} · {stage}",
-  "story.result.kickerFinale": "Story · Finale · {stage}",
+  "story.result.kickerFinale": "Story · {finale} · {stage}",
   "story.stage.main": "Stage {n}",
   "story.stage.side": "Side stage {n}",
   "story.stage.encore": "{stage} · Encore",
