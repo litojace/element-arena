@@ -45,7 +45,7 @@ export const board = async (
   title: string,
   rows: readonly (readonly [string, string])[],
   sizes: readonly number[],
-  wrapper = "",
+  { levels = LEVELS, wrapper = "" } = {},
 ) =>
   page.evaluate(
     async ([module, avatar, title, rows, sizes, levels, wrapper]) => {

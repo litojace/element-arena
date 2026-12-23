@@ -60,10 +60,6 @@ body.lobby-active #account-profile:has(.portrait-frame) {
     0 0 0 1px #ffd76a,
     0 0 8px #ffcf4a99;
 }
-/* A still glow: an animated filter repaints the portrait every frame. */
-.portrait-frame.is-legendary-frame {
-  filter: drop-shadow(0 0 6px #ffcf4add) saturate(1.2);
-}
 .account-avatar .portrait-frame .frame-stars {
   font-size: calc(7px * var(--text-scale, 1));
   bottom: -24%;

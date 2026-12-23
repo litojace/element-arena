@@ -23,6 +23,32 @@ test("every frame at every star level", async ({ browser }) => {
   await context.close();
 });
 
+for (const [name, attribute, value] of [
+  ["low", "uiEffects", "light"],
+  ["reduced", "motion", "reduced"],
+] as const)
+  test(`every frame with the ${name} switch on`, async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1600, height: 900 },
+      deviceScaleFactor: 2,
+    });
+    const page = await context.newPage();
+    await openLobby(page);
+    await page.evaluate(
+      ([key, value]) => {
+        document.documentElement.dataset[key] = value;
+      },
+      [attribute, value],
+    );
+    await board(page, `The ${name} switch`, CHOSEN, [112, 32], {
+      wrapper: "ip-worn-frame",
+    });
+    await page
+      .locator("#frame-board")
+      .screenshot({ path: `${OUT}/${NAME}-${name}.png` });
+    await context.close();
+  });
+
 test("the Lobby header at a phone's size", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 844, height: 390 },

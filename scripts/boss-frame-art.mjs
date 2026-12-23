@@ -1,4 +1,7 @@
 import { writeFileSync } from "node:fs";
+import { conqueror } from "./boss-frames/conqueror.mjs";
+import { frameCss, quietCss, sharedCss } from "./boss-frames/css.mjs";
+import { reef } from "./boss-frames/reef.mjs";
 import { frameFiles } from "./frame-files.mjs";
 // Generates apps/client/src/boss-frames.css: the seven raid boss portrait
 // frames, each drawn as its own SVG (apps/client/src/frames/, frame-files.mjs)
@@ -159,157 +162,6 @@ function fireBowl() {
       `<circle cx='-8' cy='-5' r='2' fill='#ff5a1f'/><circle cx='-2' cy='-5.5' r='2.2' fill='#ffc93c'/><circle cx='5' cy='-5' r='2' fill='#ff7a1f'/><circle cx='10' cy='-5.4' r='1.6' fill='#ff5a1f'/>` +
       `<path d='M-9 6 L-12 13 M9 6 L12 13 M0 6 V13' stroke='#3b2010' stroke-width='2.2' stroke-linecap='round'/>`,
     "-17 -31 34 45",
-  );
-}
-
-// ── Conqueror (Grumblecrag): heavy carved stone blocks with molten rock
-// glowing through the seams, a keystone rune on top.
-function conqueror() {
-  seed = 31;
-  let b = `<path d='${band(61, 49)}' fill-rule='evenodd' fill='#ff7a1a'/>`;
-  b += `<path d='${band(58, 52)}' fill-rule='evenodd' fill='#ffd36b' opacity='.8'/>`;
-  const greys = ["#8a7b69", "#7a6b5a", "#958571", "#6f6151"];
-  const n = 12;
-  for (let i = 0; i < n; i++) {
-    const a0 = (i * 360) / n - 90 + 1.6;
-    const a1 = ((i + 1) * 360) / n - 90 - 1.6;
-    const big = i % 3 === 0;
-    const ro = big ? 64.5 : 61 + rnd() * 1.4;
-    const ri = 49 + rnd() * 0.6;
-    const outer = polar(() => ro, a0, a1, 3);
-    const inner = polar(() => ri, a0, a1, 3).reverse();
-    // Chipped corners.
-    outer[0] = pt(ro - 1.6, a0);
-    outer[outer.length - 1] = pt(ro - 1.2, a1);
-    b += `<path d='${pathOf([...outer, ...inner])}' fill='${big ? "#9a8a75" : greys[i % 4]}' stroke='#3a2f25' stroke-width='1' stroke-linejoin='round'/>`;
-    b += `<path d='${pathOf(
-      polar(() => ro - 1.3, a0 + 2, a1 - 2, 3),
-      false,
-    )}' fill='none' stroke='#c9b89e' stroke-width='1' opacity='.7'/>`;
-    b += `<path d='${pathOf(
-      polar(() => ri + 1, a0 + 2, a1 - 2, 3),
-      false,
-    )}' fill='none' stroke='#3a2f25' stroke-width='1' opacity='.55'/>`;
-    // A lava crack in some blocks.
-    if (i % 4 === 2) {
-      const m = (a0 + a1) / 2;
-      const c = [
-        pt(ri + 1, m - 4),
-        pt(54, m + 1),
-        pt(56.5, m - 2),
-        pt(ro - 1.5, m + 3),
-      ];
-      b += `<path d='${pathOf(c, false)}' fill='none' stroke='#ff7a1a' stroke-width='1.3' stroke-linejoin='round'/>`;
-      b += `<path d='${pathOf(c, false)}' fill='none' stroke='#ffe08a' stroke-width='.5'/>`;
-    }
-  }
-  // Keystone rune.
-  b += `<path d='M-4 -59 L0 -54 L4 -59 M0 -54 V-50.5' fill='none' stroke='#ffb23a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/>`;
-  return svg(b);
-}
-// Ornament: a molten core gem set in a stone mount.
-function coreGem() {
-  return svg(
-    `<path d='M-13 4 L-9 -6 H9 L13 4 L9 12 H-9Z' fill='#7a6b5a' stroke='#3a2f25' stroke-width='1.2' stroke-linejoin='round'/>` +
-      `<path d='M0 -12 L9 0 L0 13 L-9 0Z' fill='#ff8a1f' stroke='#5a2a08' stroke-width='1.1' stroke-linejoin='round'/>` +
-      `<path d='M0 -12 L4 0 L0 13 L-4 0Z' fill='#ffc04a'/>` +
-      `<path d='M-9 0 H9' stroke='#a8460c' stroke-width='.7'/>` +
-      `<path d='M-2 -7 L-5 -1' stroke='#fff6d0' stroke-width='1.4' stroke-linecap='round'/>`,
-    "-14 -13 28 27",
-  );
-}
-
-// ── Reef (Tidewyrm): a deep-sea water ring with a curling foam crest,
-// coral branches growing from the lower sides, bubbles rising.
-function reef() {
-  seed = 43;
-  let b = `<defs><linearGradient id='sea' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4fd8e6'/><stop offset='1' stop-color='#0b4f6b'/></linearGradient></defs>`;
-  const coral = (a, size, c, dark) => {
-    const [x, y] = pt(57, a);
-    const rot = a + 90;
-    const s = size;
-    const br = (x1, y1, x2, y2, w) =>
-      `<path d='M${f(x1 * s)} ${f(y1 * s)} L${f(x2 * s)} ${f(y2 * s)}' stroke='${c}' stroke-width='${f(w * s)}' stroke-linecap='round'/>`;
-    return (
-      `<g transform='translate(${x} ${y}) rotate(${f(rot)})'>` +
-      [
-        [0, 0, 0, -12, 3.2],
-        [0, -5, -5, -10, 2.4],
-        [-5, -10, -6, -15, 1.8],
-        [-5, -10, -9, -12, 1.6],
-        [0, -8, 5, -13, 2.2],
-        [5, -13, 4, -17, 1.6],
-        [5, -13, 9, -15, 1.4],
-        [0, -12, 1, -16, 1.8],
-      ]
-        .map(([x1, y1, x2, y2, w]) =>
-          br(x1, y1, x2, y2, w + 1.2).replace(c, dark),
-        )
-        .join("") +
-      [
-        [0, 0, 0, -12, 3.2],
-        [0, -5, -5, -10, 2.4],
-        [-5, -10, -6, -15, 1.8],
-        [-5, -10, -9, -12, 1.6],
-        [0, -8, 5, -13, 2.2],
-        [5, -13, 4, -17, 1.6],
-        [5, -13, 9, -15, 1.4],
-        [0, -12, 1, -16, 1.8],
-      ]
-        .map(([x1, y1, x2, y2, w]) => br(x1, y1, x2, y2, w))
-        .join("") +
-      `</g>`
-    );
-  };
-  // Coral behind the ring.
-  b += coral(140, 1.15, "#ff7f9e", "#a8284f");
-  b += coral(160, 0.85, "#ffb36b", "#a8541f");
-  b += coral(40, 1.15, "#ff7f9e", "#a8284f");
-  b += coral(20, 0.85, "#c58bff", "#5e2fa8");
-  // Kelp fronds on the sides.
-  for (const [a, dir] of [
-    [185, -1],
-    [355, 1],
-  ]) {
-    const [x, y] = pt(58, a);
-    b += `<path d='M${x} ${y} q${4 * dir} -6 0 -12 q${-4 * dir} -6 0 -12' fill='none' stroke='#2f9a5a' stroke-width='2.4' stroke-linecap='round' transform='rotate(${dir * 8} ${x} ${y})'/>`;
-  }
-  b += `<path d='${band(60, 49.5)}' fill-rule='evenodd' fill='url(#sea)' stroke='#06364a' stroke-width='1.1'/>`;
-  // Rolling waves inside the band.
-  const wave = [];
-  for (let a = 0; a <= 360; a += 3)
-    wave.push(pt(55 + 2 * Math.sin(R(a * 8)), a));
-  b += `<path d='${pathOf(wave, false)}' fill='none' stroke='#bff6ff' stroke-width='1' opacity='.7'/>`;
-  // Foam crest curling over the top half.
-  for (let a = 196; a <= 344; a += 16) {
-    const [x, y] = pt(60, a);
-    const [cx, cy] = pt(66, a + 6);
-    const [ex, ey] = pt(61.5, a + 12);
-    b += `<path d='M${x} ${y} Q${cx} ${cy} ${ex} ${ey}' fill='none' stroke='#e6fbff' stroke-width='2.2' stroke-linecap='round'/>`;
-    const [dx, dy] = pt(63.2, a + 9);
-    b += `<circle cx='${dx}' cy='${dy}' r='.9' fill='#ffffff'/>`;
-  }
-  b += `<circle r='50.2' fill='none' stroke='#9ff0ff' stroke-width='1'/>`;
-  // Bubbles rising on the right.
-  for (let i = 0; i < 7; i++) {
-    const a = 290 + rnd() * 50;
-    const [x, y] = pt(63 + rnd() * 5, a);
-    b += `<circle cx='${x}' cy='${y}' r='${f(0.9 + rnd() * 1.3)}' fill='none' stroke='#dffaff' stroke-width='.6'/>`;
-  }
-  return svg(b);
-}
-// Ornament: an open clam shell holding a pearl.
-function clamPearl() {
-  let ribs = "";
-  for (let k = -3; k <= 3; k++)
-    ribs += `<path d='M0 10 L${k * 4.2} ${f(-1 + Math.abs(k) * 0.8)}' stroke='#c95f7f' stroke-width='.7'/>`;
-  return svg(
-    `<path d='M-15 0 Q-14 -13 0 -14 Q14 -13 15 0 Z' fill='#ffc9d6' stroke='#a8284f' stroke-width='1.1'/>` +
-      `<path d='M-15 0 Q-12 11 0 11 Q12 11 15 0 Q0 4 -15 0Z' fill='#ffb0c4' stroke='#a8284f' stroke-width='1.1'/>` +
-      ribs +
-      `<circle cy='-1' r='6' fill='#fbf7ff' stroke='#b7a8d6' stroke-width='.8'/>` +
-      `<circle cx='-2' cy='-3' r='2' fill='#ffffff'/>`,
-    "-16 -15 32 27",
   );
 }
 
@@ -517,30 +369,6 @@ const frames = [
     disc: "radial-gradient(circle at 50% 90%, #5a2410, #1a1012 70%)",
   },
   {
-    id: "conqueror",
-    note: "Conqueror (Grumblecrag): heavy carved stone blocks, molten rock glowing through the seams, a keystone rune and a molten core gem.",
-    ring: conqueror(),
-    orn: coreGem(),
-    place:
-      "bottom: -17%; left: 50%; width: 24%; height: 24%; transform: translateX(-50%);",
-    anim: "frame-pulse 2.6s ease-in-out infinite alternate",
-    tier: ["#ff8a1f", "#ffe08a", "#8a7b69", "#ffb23a"],
-    glow: "#ff8a1faa",
-    disc: "radial-gradient(circle at 50% 40%, #3a3128, #15110e 85%)",
-  },
-  {
-    id: "reef",
-    note: "Reef (Tidewyrm): a deep-sea water ring with a curling foam crest, coral and kelp, rising bubbles and a clam holding a pearl.",
-    ring: reef(),
-    orn: clamPearl(),
-    place:
-      "bottom: -18%; left: 50%; width: 28%; height: 24%; transform: translateX(-50%);",
-    anim: "frame-bob 3s ease-in-out infinite alternate",
-    tier: ["#4fd8e6", "#e6fbff", "#ff7f9e", "#1f8fa6"],
-    glow: "#4fd8e6aa",
-    disc: "radial-gradient(circle at 50% 30%, #1d5f7a, #071b2c 85%)",
-  },
-  {
     id: "crescent",
     note: "Crescent (Gloomshade): a starry night band ringed in gold, ghostly shadow wisps curling off it and a golden moon on top.",
     ring: crescentFrame(),
@@ -577,7 +405,12 @@ const frames = [
   },
 ];
 
-const ids = frames.map((x) => `[data-cosmetic="${x.id}"]`).join(", ");
+/** The frames that grow with their stars (boss-frames/). */
+const growing = [conqueror, reef];
+
+const ids = [...frames, ...growing]
+  .map((x) => `[data-cosmetic="${x.id}"]`)
+  .join(", ");
 const all = `.raid-cosmetic-preview:is(${ids})`;
 let css = `/* Raid boss portrait frames. Each boss has its own silhouette, palette and
    ornament, and its rarity edge and halo take that boss's colours
@@ -690,6 +523,9 @@ ${sel}::after {
 }
 `;
 }
+css += sharedCss(growing.map((x) => x.id));
+for (const x of growing) css += frameCss(x, pictures.url);
+css += quietCss();
 // The gold accent is a design token (ui/tokens.css): write it as one, as
 // the stylesheet does (the pictures, in their own files, keep their colours).
 const tokens = (text) =>
