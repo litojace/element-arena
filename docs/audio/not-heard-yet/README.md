@@ -8,10 +8,12 @@ takes), three were in none of the videos the owner approved:
   with it, at the game's own level (-17, under the cast's -14.6). Waits for the
   owner. The picture is `claude/skills-upgrade-a` at 96f5e9650; the sound is
   `claude/for-1-1-sounds`, unchanged.
-- **Seedling stepped on half-grown** (`mossloth/seed-snap-2`): waits for the
-  owner; its clip follows.
+- **Seedling stepped on half-grown** (`mossloth/seed-snap-2`):
+  `seedling-half-grown.mp4`, 3.2 s: it grows at 0.6 s and is stepped on at
+  0.87 s. Waits for the owner. The picture is `claude/skills-upgrade-c` at
+  29a2f1a47, the sound `claude/for-1-1-sounds`, unchanged.
 - **Wraith Hunt taking somebody** (`duskveil/wraith-reap`): approved on 22 Dec
   in `../wraith-reap/wraith-hunt.mp4`.
 
 A second take of Burrow Rush's bump (`wombolder/rush-bump-2`) was not in a
-clip either; the first take was.
+clip either; the first take was. It plays second in `seedling-half-grown.mp4`.
