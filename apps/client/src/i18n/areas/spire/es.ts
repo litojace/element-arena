@@ -149,7 +149,7 @@ const lines: Lines<typeof spire> = {
   "spire.brief.bossLabel": "Preparación del piso de jefe",
   "spire.brief.lead":
     "Los Ecos son copias sombrías de los luchadores, con todas sus habilidades. Fíjate cuándo cargan sus ataques, como en una partida, y vence cada oleada para abrir la escalera.",
-  "spire.brief.bossLead": "La cima de {zone}: {lead}",
+  "spire.brief.bossLead": "{zone}, en la cima: {lead}",
   "spire.brief.newAttacks": "Ataques nuevos",
   "spire.brief.readsYou": "Te lee.",
   "spire.brief.blessingsFight":
