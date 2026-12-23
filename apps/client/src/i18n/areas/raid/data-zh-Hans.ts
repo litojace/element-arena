@@ -607,7 +607,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.cragbound": "缚岩者",
   "raid.reward.cragstone": "活岩",
   "raid.reward.mountainborn": "山之子登场",
-  "raid.reward.mountainborn.description": "每局在碎石迸发中登场",
+  "raid.reward.mountainborn.description": "每回合在碎石迸发中登场",
   "raid.reward.mountain-conqueror": "征山者",
   "raid.reward.conqueror": "征服者头像框",
   "raid.reward.conqueror.description": "雕刻石头像框，中间有发光核心",
