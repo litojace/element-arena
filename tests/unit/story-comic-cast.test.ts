@@ -12,6 +12,7 @@ import {
   actorFrame,
   cameraOf,
   crestAt,
+  facingAt,
   motionEnds,
 } from "../../apps/client/src/story/comic/comic-timing";
 import {
@@ -256,6 +257,23 @@ describe("a champion with nothing in its hands", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors)
         if (a.emptyHands) expect(a.who, at).not.toBe("you");
+  });
+});
+
+describe("Halcyra's determined look", () => {
+  // In profile the game draws that brow up on its gem. Its own look from the
+  // side has a stern brow already.
+  it("is asked for only while it faces you", () => {
+    for (const { at, panel } of panels)
+      for (const a of panel.actors) {
+        if (a.who !== "halcyra") continue;
+        const asked = [
+          ...(a.mood ? [{ at: 0, mood: a.mood }] : []),
+          ...(a.moods ?? []),
+        ];
+        for (const m of asked)
+          if (m.mood === "focus") expect(facingAt(a, m.at), at).toBe("down");
+      }
   });
 });
 

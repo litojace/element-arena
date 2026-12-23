@@ -282,7 +282,7 @@ const lastOneStanding: ComicPanel = {
     },
     {
       ...HALCYRA,
-      mood: "focus",
+      moods: [{ at: 4400, mood: "focus" }],
       turns: [
         { at: 1200, facing: "left" },
         { at: 4400, facing: "down" },

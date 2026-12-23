@@ -175,7 +175,7 @@ const duelMe: ComicPanel = {
   },
   actors: [
     { ...YOU, spot: { x: 34, bottom: 13, height: 43 } },
-    { ...HALCYRA, mood: "focus", spot: { x: 66, bottom: 9, height: 42 } },
+    { ...HALCYRA, spot: { x: 66, bottom: 9, height: 42 } },
   ],
   bubbles: [
     {

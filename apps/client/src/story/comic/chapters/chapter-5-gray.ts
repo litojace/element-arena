@@ -43,7 +43,6 @@ const dontLook: ComicPanel = {
       begins: { x: -11 },
       legs: [{ at: 2900, ms: 900, to: { x: 0 }, gait: "walk" }],
       facing: "right",
-      mood: "focus",
       spot: { x: 33.5, bottom: 25, height: 30 },
     },
     {
@@ -468,7 +467,6 @@ const findIt: ComicPanel = {
     {
       ...HALCYRA,
       facing: "right",
-      mood: "focus",
       spot: { x: 36, bottom: 12, height: 40 },
     },
     { ...YOU, spot: { x: 66, bottom: 15, height: 39 } },

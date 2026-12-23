@@ -52,7 +52,7 @@ const sirGleam: ComicPanel = {
   ms: 7200,
   camera: {
     // It halts a palm; then the four of you, where it isn't looking.
-    from: { x: 62, y: -60, zoom: 2.25 },
+    from: { x: 68, y: -66, zoom: 2.4 },
     to: { x: 0, y: -1, zoom: 1.03 },
     at: 1300,
     ms: 1200,
