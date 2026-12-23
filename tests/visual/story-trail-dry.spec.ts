@@ -8,59 +8,68 @@ import {
 } from "../../apps/client/src/story/world/world-model";
 import { wayLayout } from "../../apps/client/src/story/world/trail/trail-way";
 
-// The Shallows' trail crosses a tide, so every stop needs road under it in
-// the painting. The causeway once ended at the Keeper, and the comic after
-// it hung over open water (23 Dec).
+// Every stop needs road under it in its trail's painting. Chapter 2's
+// causeway once ended at the Keeper, and the comic after it hung over open
+// water (23 Dec).
 
-const PICTURE = fileURLToPath(
-  new URL(
-    "../../apps/client/src/story/world/trail/painted/trail-c2-ground.webp",
-    import.meta.url,
-  ),
-);
+/** Whether a patch's mean colour is the chapter's road, not its ground. */
+const ROADS: Record<
+  string,
+  (red: number, green: number, blue: number) => boolean
+> = {
+  // Planks and stone are warm; the tide is blue.
+  c2: (red, _green, blue) => red >= blue,
+};
 
-test("chapter 2's stops all stand on the road, never on water", async ({
-  page,
-}) => {
-  const chapter = STORY_CHAPTERS.find((c) => c.id === "c2")!;
-  const [state] = freshStoryState([chapter]).chapters;
-  const stops = trailStops(chapter, state, new Set());
-  const layout = wayLayout(stops);
-  expect(layout.spots.length).toBeGreaterThan(layout.keeper + 1);
-  const wet = await page.evaluate(
-    async ({ src, spots, width }) => {
-      const image = new Image();
-      image.src = src;
-      await image.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const c = canvas.getContext("2d", { willReadFrequently: true })!;
-      c.drawImage(image, 0, 0);
-      const scale = image.width / width;
-      return spots.flatMap(([x, y], i) => {
+for (const [id, isRoad] of Object.entries(ROADS))
+  test(`${id}'s stops all stand on the road`, async ({ page }) => {
+    const chapter = STORY_CHAPTERS.find((c) => c.id === id)!;
+    const [state] = freshStoryState([chapter]).chapters;
+    const layout = wayLayout(trailStops(chapter, state, new Set()));
+    expect(layout.spots.length).toBeGreaterThan(layout.keeper + 1);
+    const picture = readFileSync(
+      fileURLToPath(
+        new URL(
+          `../../apps/client/src/story/world/trail/painted/trail-${id}-ground.webp`,
+          import.meta.url,
+        ),
+      ),
+    );
+    const colours = await page.evaluate(
+      async ({ src, spots, width }) => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const c = canvas.getContext("2d", { willReadFrequently: true })!;
+        c.drawImage(image, 0, 0);
+        const scale = image.width / width;
         const side = 24;
-        const { data } = c.getImageData(
-          Math.round(x * scale) - side / 2,
-          Math.round(y * scale) - side / 2,
-          side,
-          side,
-        );
-        let red = 0,
-          blue = 0;
-        for (let p = 0; p < data.length; p += 4) {
-          red += data[p];
-          blue += data[p + 2];
-        }
-        // Planks and stone are warm; the tide is blue.
-        return blue > red ? [`stop ${i}`] : [];
-      });
-    },
-    {
-      src: `data:image/webp;base64,${readFileSync(PICTURE).toString("base64")}`,
-      spots: layout.spots.map(([x, y]) => [x, y] as const),
-      width: layout.width,
-    },
-  );
-  expect(wet).toEqual([]);
-});
+        return spots.map(([x, y]) => {
+          const { data } = c.getImageData(
+            Math.round(x * scale) - side / 2,
+            Math.round(y * scale) - side / 2,
+            side,
+            side,
+          );
+          const sum = [0, 0, 0];
+          data.forEach((value, p) => {
+            if (p % 4 < 3) sum[p % 4] += value;
+          });
+          return sum.map((n) => Math.round(n / side ** 2));
+        });
+      },
+      {
+        src: `data:image/webp;base64,${picture.toString("base64")}`,
+        spots: layout.spots.map(([x, y]) => [x, y] as const),
+        width: layout.width,
+      },
+    );
+    expect(
+      colours.flatMap(([red, green, blue], i) =>
+        isRoad(red, green, blue) ? [] : [`stop ${i}: ${red},${green},${blue}`],
+      ),
+    ).toEqual([]);
+  });
