@@ -347,7 +347,7 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "pyranda",
               pose: "sit",
-              facing: "down",
+              facing: "right",
               mood: "happy",
               spot: { x: 58.5, bottom: 14, height: 38 },
             },
@@ -391,7 +391,7 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "pyranda",
               pose: "sit",
-              facing: "down",
+              facing: "right",
               mood: "happy",
               spot: { x: 58.5, bottom: 14, height: 38 },
             },
@@ -549,7 +549,6 @@ export const CHAPTER_6_LANDING: Comic = {
               who: "puff",
               pose: "idle",
               facing: "right",
-              mood: "happy",
               spot: { x: 22, bottom: 13, height: 22 },
             },
             CINDRAKE_TYING,
@@ -604,7 +603,6 @@ export const CHAPTER_6_LANDING: Comic = {
               who: "puff",
               pose: "idle",
               facing: "right",
-              mood: "happy",
               spot: { x: 22, bottom: 13, height: 22 },
             },
             CINDRAKE_TYING,

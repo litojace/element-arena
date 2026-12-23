@@ -417,6 +417,18 @@ function chair(c: Ctx, light: PeaksLight) {
   bar(c, [94, 304], [320, 306], 16, light, 0.1);
 }
 
+/** The other way about: what faces left faces right. */
+const facingRight = (paint: (c: Ctx) => void) => (c: Ctx) => {
+  c.save();
+  c.translate(CHAIR.w, 0);
+  c.scale(-1, 1);
+  paint(c);
+  c.restore();
+};
+
+const chairNear = (c: Ctx) => chairSide(c, 0, 0, DAWN, 0.06);
+const chairFar = (c: Ctx) => chair(c, DAWN);
+
 const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
   w: W,
   h: H,
@@ -433,10 +445,9 @@ export const WISH_WALL_SET = {
     "wish-wall-dawn-far": big((c) => far(c, DAWN), true),
     "wish-wall-dawn": big((c) => wall(c, DAWN)),
     "wish-wall-bare": big((c) => wall(c, DAWN, false)),
-    "wish-wall-chair": { ...CHAIR, paint: (c) => chair(c, DAWN) },
-    "wish-wall-chair-near": {
-      ...CHAIR,
-      paint: (c) => chairSide(c, 0, 0, DAWN, 0.06),
-    },
+    "wish-wall-chair": { ...CHAIR, paint: chairFar },
+    "wish-wall-chair-near": { ...CHAIR, paint: chairNear },
+    "wish-wall-chair-right": { ...CHAIR, paint: facingRight(chairFar) },
+    "wish-wall-chair-right-near": { ...CHAIR, paint: facingRight(chairNear) },
   },
 } satisfies ScenerySet;
