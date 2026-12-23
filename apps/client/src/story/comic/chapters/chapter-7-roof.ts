@@ -203,7 +203,7 @@ export const CHAPTER_7_ROOF: Comic = {
               facing: "left",
               mood: "focus",
               echo: true,
-              spot: { x: 62, bottom: 19, height: 28 },
+              spot: { x: 62, bottom: 20.5, height: 26.6 },
               comes: { at: 2300, ms: 500 },
             },
             {
@@ -212,7 +212,7 @@ export const CHAPTER_7_ROOF: Comic = {
               facing: "left",
               mood: "focus",
               echo: true,
-              spot: { x: 76, bottom: 19, height: 25 },
+              spot: { x: 76, bottom: 20.5, height: 23.6 },
               comes: { at: 2600, ms: 500 },
             },
             {
@@ -221,7 +221,7 @@ export const CHAPTER_7_ROOF: Comic = {
               facing: "left",
               mood: "focus",
               echo: true,
-              spot: { x: 90, bottom: 19, height: 28 },
+              spot: { x: 90, bottom: 20.5, height: 26.6 },
               comes: { at: 2900, ms: 500 },
             },
           ],

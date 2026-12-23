@@ -227,7 +227,7 @@ export const CHAPTER_7_BAND: Comic = {
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              spot: { x: 76, bottom: 8, height: 41 },
+              spot: { x: 76, bottom: 9.5, height: 39 },
             },
           ],
           bubbles: [

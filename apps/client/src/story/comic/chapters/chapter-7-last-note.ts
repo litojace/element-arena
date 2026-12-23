@@ -528,8 +528,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ms: 4800,
           cues: [{ at: 1800, cue: "breeze", volume: 0.6 }],
           camera: {
-            from: { x: 0, y: -23, zoom: 1.5 },
-            to: { x: 0, y: -24, zoom: 1.54 },
+            from: { x: 0, y: -22.7, zoom: 1.5 },
+            to: { x: 0, y: -23.4, zoom: 1.54 },
             ms: 4800,
           },
           actors: [
@@ -539,7 +539,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               facing: "left",
               mood: "focus",
               noShadow: true,
-              spot: { x: 57, bottom: 17, height: 24 },
+              spot: { x: 57, bottom: 18.3, height: 23 },
             },
             {
               who: "you",
@@ -603,8 +603,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ms: 5000,
           cues: [{ at: 200, cue: "breeze", volume: 0.5 }],
           camera: {
-            from: { x: 0, y: -15, zoom: 1.76 },
-            to: { x: 0, y: -15.5, zoom: 1.8 },
+            from: { x: 0, y: -14.5, zoom: 1.76 },
+            to: { x: 0, y: -15, zoom: 1.8 },
             ms: 5000,
           },
           actors: [
@@ -693,8 +693,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ms: 4400,
           cues: [{ at: 300, cue: "patter", volume: 0.4 }],
           camera: {
-            from: { x: 0, y: -15, zoom: 1.76 },
-            to: { x: 0, y: -15.5, zoom: 1.8 },
+            from: { x: 0, y: -14.5, zoom: 1.76 },
+            to: { x: 0, y: -15, zoom: 1.8 },
             ms: 4400,
           },
           actors: [

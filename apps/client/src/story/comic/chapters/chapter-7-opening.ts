@@ -619,7 +619,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 34, bottom: 12, height: 36.3 },
+              spot: { x: 34, bottom: 13, height: 35.1 },
             },
           ],
         },
@@ -661,7 +661,7 @@ export const CHAPTER_7_OPENING: Comic = {
               who: "you",
               pose: "idle",
               facing: "up",
-              spot: { x: 34, bottom: 12, height: 36.3 },
+              spot: { x: 34, bottom: 13, height: 35.1 },
             },
           ],
           bubbles: [
