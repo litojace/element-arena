@@ -16,3 +16,5 @@ Also:
 - `shadopus/cloud-with-fighters.png`: Ink Cloud on the enemy's screen with that player, its ally and Shadopus's ally standing in it.
 - `duskveil/shade-crawl-mitten.png`: Shade Crawl's shadow mitten at 4x, and in a strip at real size and 2x.
 - `duskveil/lantern-ending.png`: Haunted Lantern's ending: the flame goes out, then the lamp fades at its full size.
+- `<champion>/<champion>-skins.png`: the four moves with no skin, Goldmend, the Mythical and Wa no Kokoro (Mossloth also Grand Prix, a white skill colour).
+- `four-at-once/light.png`, `four-at-once/dark-low.png`: two 2v2 fights where all four cast at once; light court on High, dark court on Low.
