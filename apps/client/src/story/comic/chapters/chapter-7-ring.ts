@@ -127,19 +127,19 @@ export const CHAPTER_7_RING: Comic = {
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 42, bottom: 14, height: 24 },
+              spot: { x: 42, bottom: 17.5, height: 24 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "up",
-              spot: { x: 52, bottom: 14, height: 24 },
+              spot: { x: 52, bottom: 17.5, height: 24 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "up",
-              spot: { x: 61, bottom: 14, height: 21 },
+              spot: { x: 61, bottom: 17.5, height: 21 },
             },
           ],
           sounds: [

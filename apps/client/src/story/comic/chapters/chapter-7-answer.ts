@@ -193,19 +193,19 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 33, bottom: 14, height: 24 },
+              spot: { x: 33, bottom: 17.5, height: 24 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "up",
-              spot: { x: 51, bottom: 14, height: 24 },
+              spot: { x: 51, bottom: 17.5, height: 24 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "up",
-              spot: { x: 61, bottom: 14, height: 21 },
+              spot: { x: 61, bottom: 17.5, height: 21 },
             },
           ],
           bubbles: [
@@ -396,7 +396,7 @@ export const CHAPTER_7_ANSWER: Comic = {
           props: [
             {
               picture: "lightning-ball",
-              spot: { x: 61.5, bottom: 47, height: 17 },
+              spot: { x: 61.5, bottom: 50, height: 17 },
               slide: { from: { x: -22, y: 3 }, at: 700, ms: 800 },
             },
           ],
@@ -407,7 +407,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               mood: "happy",
               on: "the air",
               noShadow: "hanging",
-              spot: { x: 50, bottom: 41.5, height: 8, width: 40, inset: 10 },
+              spot: { x: 50, bottom: 44.5, height: 8, width: 40, inset: 10 },
             },
             {
               who: "fizz",
@@ -418,7 +418,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               floats: 14,
               grips: 1,
               beats: [{ at: 700, pose: "basic" }],
-              spot: { x: 30, bottom: 34, height: 31 },
+              spot: { x: 30, bottom: 37, height: 31 },
             },
             {
               who: "crackle",
@@ -429,28 +429,28 @@ export const CHAPTER_7_ANSWER: Comic = {
               moods: [{ at: 1700, mood: "happy" }],
               floats: 14,
               grips: -1,
-              spot: { x: 70, bottom: 34, height: 31 },
+              spot: { x: 70, bottom: 37, height: 31 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 44, bottom: 14, height: 24 },
+              spot: { x: 44, bottom: 17.5, height: 24 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "up",
               mood: "happy",
-              spot: { x: 54, bottom: 14, height: 24 },
+              spot: { x: 54, bottom: 17.5, height: 24 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "up",
               mood: "happy",
-              spot: { x: 63, bottom: 14, height: 21 },
+              spot: { x: 63, bottom: 17.5, height: 21 },
             },
           ],
           bubbles: [
