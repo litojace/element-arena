@@ -1,0 +1,35 @@
+1. Your shot misses: ink in your eye TODAY the hit        picture   0.50  sound   0.51  off +0.010  loudest -16.5
+1. Your shot misses: ink in your eye NEW   the hit        picture   2.40  sound   2.41  off +0.010  loudest -19.3
+2. Ambush: you hit from hiding       TODAY the hit        picture   4.30  sound   4.31  off +0.010  loudest -11.3
+2. Ambush: you hit from hiding       NEW   the hit        picture   6.20  sound   6.21  off +0.010  loudest -10.8
+3. Your EX is ready to go            TODAY press          picture   8.10  sound   8.11  off +0.010  loudest -16.5
+3. Your EX is ready to go            NEW   press          picture   9.90  sound   9.91  off +0.010  loudest -22.9
+4. A teammate goes down              NEW   falls          picture  11.70  sound  11.71  off +0.010  loudest -21.1
+5. The floor starts to close in      NEW   ring appears   picture  13.23  sound  13.21  off -0.018  loudest -17.7
+6. Storm Twins: Crackle falls        NEW   falls / up     picture  16.00  sound  16.01  off +0.010  loudest -11.8
+7. Storm Twins: Crackle gets up      NEW   falls / up     picture  18.23  sound  18.25  off +0.012  loudest -20.7
+8. Cragmuff charges, then turns back TODAY warning drawn  picture  20.27  sound  20.27  off +0.008  loudest  -5.2
+8. Cragmuff charges, then turns back TODAY warning drawn  picture  22.57  sound  22.57  off +0.003  loudest  -6.1
+8. Cragmuff charges, then turns back NEW   warning drawn  picture  26.27  sound  26.27  off +0.008  loudest -11.7
+8. Cragmuff charges, then turns back NEW   warning drawn  picture  28.57  sound  28.58  off +0.013  loudest -12.0
+9. Inkpurr's lantern: long warning   TODAY warning drawn  picture  32.27  sound  32.27  off +0.008  loudest  -9.2
+9. In its last chapter: short warnin TODAY warning drawn  picture  35.10  sound  35.10  off +0.005  loudest  -9.6
+9. Inkpurr's lantern: long warning   NEW   warning drawn  picture  37.47  sound  37.48  off +0.008  loudest -14.3
+9. In its last chapter: short warnin NEW   warning drawn  picture  40.30  sound  40.31  off +0.010  loudest -14.3
+10. Prismell's light, 1 to 6         NEW   light 1        picture  42.67  sound  42.67  off +0.008  loudest -21.5
+10. Prismell's light, 1 to 6         NEW   light 2        picture  43.17  sound  43.17  off +0.008  loudest -21.7
+10. Prismell's light, 1 to 6         NEW   light 3        picture  43.67  sound  43.67  off +0.008  loudest -21.7
+10. Prismell's light, 1 to 6         NEW   light 4        picture  44.17  sound  44.17  off +0.008  loudest -21.1
+10. Prismell's light, 1 to 6         NEW   light 5        picture  44.67  sound  44.67  off +0.008  loudest -21.0
+10. Prismell's light, 1 to 6         NEW   light 6        picture  45.17  sound  45.17  off +0.008  loudest -20.9
+11. Snoozaku's dream steps, 1 to 6   TODAY step 1         picture  47.07  sound  47.08  off +0.013  loudest -17.5
+11. Snoozaku's dream steps, 1 to 6   TODAY step 2         picture  47.57  sound  47.58  off +0.013  loudest -18.1
+11. Snoozaku's dream steps, 1 to 6   TODAY step 3         picture  48.07  sound  48.08  off +0.013  loudest -17.5
+11. Snoozaku's dream steps, 1 to 6   TODAY step 4         picture  48.57  sound  48.58  off +0.013  loudest -18.0
+11. Snoozaku's dream steps, 1 to 6   TODAY step 5         picture  49.07  sound  49.08  off +0.013  loudest -17.6
+11. Snoozaku's dream steps, 1 to 6   NEW   step 1         picture  51.47  sound  51.48  off +0.008  loudest -20.1
+11. Snoozaku's dream steps, 1 to 6   NEW   step 2         picture  51.97  sound  51.98  off +0.008  loudest -19.5
+11. Snoozaku's dream steps, 1 to 6   NEW   step 3         picture  52.47  sound  52.48  off +0.013  loudest -19.2
+11. Snoozaku's dream steps, 1 to 6   NEW   step 4         picture  52.97  sound  52.98  off +0.008  loudest -17.7
+11. Snoozaku's dream steps, 1 to 6   NEW   step 5         picture  53.47  sound  53.48  off +0.013  loudest -18.4
+worst 0.018333333333334423 length 55.38

@@ -1,0 +1,13 @@
+game/fight land take, loudest 50ms, energy (relative to its level): [('1', -1.0, -13.4), ('2', -0.9, -12.9), ('3', -1.8, -14.7)] spread 0.9 1.8
+game/courts pond take, loudest 50ms, energy (relative to its level): [('1', -3.4, -15.4), ('2', -3.3, -15.5), ('3', -3.0, -14.9)] spread 0.4 0.6
+game/courts rails take, loudest 50ms, energy (relative to its level): [('1', -1.7, -13.7), ('2', -1.6, -13.8), ('3', -1.7, -13.6)] spread 0.1 0.2
+game/courts gust take, loudest 50ms, energy (relative to its level): [('1', 0.4, -7.5), ('2', 0.5, -7.9)] spread 0.1 0.4
+game/cragmuff debris-hit take, loudest 50ms, energy (relative to its level): [('1', -1.0, -13.9), ('2', -1.8, -14.7), ('3', 0.3, -12.5)] spread 2.1 2.2
+game/inkpurr lunge-hit take, loudest 50ms, energy (relative to its level): [('1', -3.3, -14.0), ('2', -2.9, -14.8), ('3', -3.3, -13.5)] spread 0.4 1.3
+game/inkpurr copy take, loudest 50ms, energy (relative to its level): [('1', -2.8, -15.2), ('2', -2.4, -14.8), ('3', -3.2, -15.4)] spread 0.8 0.6
+game/inkpurr pounce-hit take, loudest 50ms, energy (relative to its level): [('1', -3.5, -15.6), ('2', -3.5, -15.7), ('3', -3.1, -14.9)] spread 0.4 0.8
+game/snoozaku ring take, loudest 50ms, energy (relative to its level): [('1', -2.3, -13.7), ('2', -1.9, -13.3), ('3', -2.9, -14.2)] spread 1.0 0.9
+game/snoozaku pop take, loudest 50ms, energy (relative to its level): [('1', -1.2, -14.2), ('2', -1.8, -14.8), ('3', -1.9, -14.9)] spread 0.7 0.7
+game/twins chain-hit take, loudest 50ms, energy (relative to its level): [('1', -1.3, -12.5), ('2', -1.3, -12.6)] spread 0.0 0.1
+skills/mossloth seed-snap take, loudest 50ms, energy (relative to its level): [('1', 0.9, -10.3), ('2', 1.2, -9.4), ('3', 2.4, -7.9)] spread 1.5 2.4
+skills/wombolder rush-bump take, loudest 50ms, energy (relative to its level): [('1', -1.7, -14.5), ('2', -1.5, -14.3)] spread 0.2 0.2
