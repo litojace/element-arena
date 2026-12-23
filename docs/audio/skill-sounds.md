@@ -365,13 +365,13 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
 
 #### Lumoth
 
-| Skill         | Sounds, seconds after the press                                             | Bed: starts, ends against its skill |
-| ------------- | --------------------------------------------------------------------------- | ----------------------------------- |
-| Glint         | glint 0.00                                                                  | –                                   |
-| Wing Dust     | dust-flap 0.00                                                              | –                                   |
-| Eyespot Flash | eye-pwing 0.00                                                              | –                                   |
-| Kindle        | kindle-light 0.00; kindle-flutter (bed) 0.00; kindle-dim 5.03               | +13 ms, -30 ms                      |
-| Radiant Flare | flare-flutter 0.00; flare-open 0.37; flare-hum (bed) 0.37; flare-bloom 2.40 | +10 ms, -28 ms                      |
+| Skill         | Sounds, seconds after the press                                                | Bed: starts, ends against its skill |
+| ------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
+| Glint         | glint 0.00                                                                     | –                                   |
+| Wing Dust     | dust-flap 0.00                                                                 | –                                   |
+| Eyespot Flash | eye-pwing 0.00                                                                 | –                                   |
+| Kindle        | kindle-light 0.00; kindle-flutter (bed) 0.00; kindle-dim 5.03                  | +13 ms, -30 ms                      |
+| Radiant Flare | flare-flutter 0.00; flare-open 0.37; flare-lantern (bed) 0.37; flare-tear 2.40 | +15 ms, -28 ms                      |
 
 #### Mystowl
 

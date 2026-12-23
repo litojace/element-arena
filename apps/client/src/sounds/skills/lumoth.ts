@@ -15,7 +15,7 @@ export const LUMOTH_SHEET = {
     "kindle-dim": { at: 4.6239, length: 0.3844, db: -8.3 },
     "flare-flutter": { at: 5.0983, length: 0.343, db: -8.3 },
     "flare-open": { at: 5.5313, length: 0.742, db: -8.1 },
-    "flare-hum": { at: 6.4333, length: 1.2, db: -6.0, loop: true },
-    "flare-bloom": { at: 7.7933, length: 0.7817, db: -9.5 },
+    "flare-lantern": { at: 6.4333, length: 1.88, db: -8.1, loop: true },
+    "flare-tear": { at: 8.4733, length: 0.8, db: -9.3 },
   },
 } satisfies SoundSheet;

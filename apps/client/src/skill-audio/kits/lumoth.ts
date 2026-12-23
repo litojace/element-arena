@@ -36,13 +36,13 @@ export const LUMOTH_SOUNDS: ChampionSounds = {
       windUp: { clips: ["flare-flutter"], db: LEVEL.windUp },
       cast: { clips: ["flare-open"], db: LEVEL.ultimate },
       bed: {
-        clip: "flare-hum",
+        clip: "flare-lantern",
         db: LEVEL.ultimateBed,
         while: "zone",
         rise: 0.3,
         fall: 0.06,
       },
-      shots: { burst: { clips: ["flare-bloom"], db: LEVEL.ultimate } },
+      shots: { burst: { clips: ["flare-tear"], db: LEVEL.ultimate + 2 } },
     },
   },
 };
