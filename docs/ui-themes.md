@@ -557,6 +557,25 @@ game was yellow):
     and a mastery tier's name on the result (`--rw-mark`, `sheets.css`).
     Elements and rarities keep their own colours, and warnings keep
     severity's amber with its sign.
+  - **Color on words and icons, not on fields** (owner, 22 Dec 2026). The
+    owner asked for a livelier Poster, was shown two full-color looks
+    (colored bands and section worlds, colored tiles behind icons) and
+    chose neither: "thôi t thấy cũng hơi rối, giữ như cũ đi, nói chung màu
+    sắc cho text với icon chủ yếu thôi" (a bit cluttered; keep it as it
+    was; color mainly for words and icons). So Poster's backgrounds,
+    panels, cards and layout stay, and color goes on a word or an icon
+    where it tells the player something. This replaces one rule only, the
+    5 Dec one that asked for a lively color on every tile of a set and a
+    colorful backdrop; the fields Poster has keep theirs (the PLAY mode
+    cards, red for leaving, gold for the main action, cream for what is
+    chosen). Since then: Missions' clock is
+    the time blue, a finished mission's count and tick green; the result's
+    XP mark is blue and its Rank mark your rank's color; a friend you can
+    join reads green; what you wear in the Wardrobe is in its rarity's
+    color, and "Equipped" has a green tick. The Lobby's six menu icons
+    stay cream: the owner looked at them and said so the same day ("Phần
+    icon bên trái lobby màu trắng ok rồi").
+    Color is never the only sign: each keeps its word, number or shape.
   - A new word that means one of these takes its token, not a new colour;
     a sixth meaning is a change to this list first.
     `tests/visual/poster-text-colour.spec.ts` holds the palette to AA and

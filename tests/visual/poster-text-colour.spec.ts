@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { colorOf, tokenColors } from "./css-color";
 import { hubMenu, openHub, skipTour, snap } from "./helpers";
 
 // Text colour (owner, 28-29 Nov 2026: "more colour in text than plain
@@ -13,40 +14,17 @@ import { hubMenu, openHub, skipTour, snap } from "./helpers";
 
 const MEANINGS = ["coin", "hot", "ok", "new", "time"] as const;
 
-/** Every colour in the page resolved to RGB through a canvas: Poster's
- * computed colours can come back as oklch(). */
-const resolver = () => {
-  const ctx = document.createElement("canvas").getContext("2d", {
-    willReadFrequently: true,
-  })!;
-  return (css: string) => {
-    ctx.clearRect(0, 0, 1, 1);
-    ctx.fillStyle = "#000";
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3));
-  };
-};
-
-const tokens = (page: Page) =>
-  page.evaluate(
-    ([meanings, resolve]) => {
-      const rgb = new Function(`return (${resolve})`)()();
-      const root = getComputedStyle(document.documentElement);
-      const v = (name: string) => rgb(root.getPropertyValue(name).trim());
-      const out: Record<string, number[]> = {
-        ink: v("--ink"),
-        ink3: v("--ink-3"),
-        paper: v("--paper"),
-      };
-      for (const m of meanings as string[]) {
-        out[m] = v(`--tx-${m}`);
-        out[`${m}-paper`] = v(`--tx-${m}-paper`);
-      }
-      return out;
-    },
-    [MEANINGS as unknown as string[], resolver.toString()] as const,
+/** The palette, by meaning, its twins and what they stand on. */
+async function tokens(page: Page) {
+  const names = MEANINGS.flatMap((m) => [`--tx-${m}`, `--tx-${m}-paper`]);
+  const v = await tokenColors(page, ["--ink-3", "--paper", ...names]);
+  return Object.fromEntries(
+    Object.entries(v).map(([name, rgb]) => [
+      name === "--ink-3" ? "ink3" : name.replace(/^--(tx-)?/, ""),
+      rgb,
+    ]),
   );
+}
 
 const lum = (c: number[]) => {
   const f = (v: number) => {
@@ -112,15 +90,7 @@ test("Poster's text colours: AA on ink and, as their twins, on cream; each where
     // Five distinct meanings, not one colour twice.
     expect(new Set(MEANINGS.map((m) => t[m].join())).size).toBe(5);
 
-    const colourOf = (sel: string) =>
-      page.evaluate(
-        ([sel, resolve]) => {
-          const rgb = new Function(`return (${resolve})`)()();
-          const el = document.querySelector(sel);
-          return el ? rgb(getComputedStyle(el).color) : null;
-        },
-        [sel, resolver.toString()] as const,
-      );
+    const colourOf = (sel: string) => colorOf(page, sel);
 
     // The Lobby: the balance stands bare on the always-light element colour,
     // its number the coin's gold in a 2 px ink outline (owner, 4 Dec: "X2";
