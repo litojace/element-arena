@@ -1,6 +1,6 @@
 /**
  * Pillarfoot's square in the morning (chapter 1, panel 15): six stone
- * houses round a paved square, doors open, the Coliseum close behind with
+ * houses round a paved square, doors open, the Coliseum far behind with
  * its great gate open. `square-far` (sky, mesas, the Coliseum),
  * `square-mid` (the square), `square-pillar` (the Humming Pillar, cracked
  * and mended with amber, on its own so it can shiver when it is bonked)

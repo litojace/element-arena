@@ -215,6 +215,70 @@ export const CHAPTER_1_PLAN_A: Comic = {
       ],
     },
     {
+      // Who was that? You look, and it is asleep again.
+      id: "it-naps",
+      panels: [
+        {
+          backdrop: "vale-medium",
+          width: 1,
+          ms: 3600,
+          cues: [
+            { at: 300, cue: "snore", volume: 0.7 },
+            { at: 2500, cue: "snore", volume: 0.7 },
+          ],
+          camera: {
+            from: { x: -2, y: 0, zoom: 1.12 },
+            to: { x: -5, y: 0, zoom: 1.2 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "terradon",
+              pose: "sit",
+              mood: "happy",
+              asleep: true,
+              spot: { x: 75, bottom: 15, height: 42 },
+            },
+            {
+              who: "wombolder",
+              pose: "sit",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 48, bottom: 14, height: 40 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 26, bottom: 19, height: 34 },
+            },
+          ],
+          sounds: [
+            {
+              text: "Zzz",
+              x: 84,
+              bottom: 58,
+              tilt: 8,
+              size: "soft",
+              at: 300,
+              drift: true,
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.planA.itNaps",
+              left: 26,
+              right: 30,
+              top: 8,
+              at: 700,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // Told by Wombolder from the corner of its own memory: how every
       // morning goes, the bonk, the shutters flying open.
       id: "every-morning",
@@ -477,6 +541,53 @@ export const CHAPTER_1_PLAN_A: Comic = {
               right: 3,
               top: 12,
               at: 1900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // What they want from it, and you are asked along. Both replies go.
+      id: "coming-with-me",
+      replies: [
+        { id: "in", line: "story.ch1.planA.imIn" },
+        { id: "plan-b", line: "story.ch1.planA.isThereB" },
+      ],
+      panels: [
+        {
+          backdrop: "vale-wide",
+          width: 1,
+          ms: 3600,
+          cues: [{ at: 200, cue: "breeze", volume: 0.8 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.1 },
+            to: { x: -1, y: 0, zoom: 1.16 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "left",
+              moods: [{ at: 2000, mood: "happy" }],
+              spot: { x: 56, bottom: 15, height: 42 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 30, bottom: 17, height: 36 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.planA.goal",
+              left: 40,
+              right: 4,
+              top: 8,
+              at: 400,
             },
           ],
         },

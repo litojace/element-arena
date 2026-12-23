@@ -16,6 +16,7 @@ import { SHALLOWS_NIGHT_SET } from "./shallows-night";
 import { SHALLOWS_PRACTICE_SET } from "./shallows-practice";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
 import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
+import { ARENA_PILLAR_SET } from "./arena-pillar";
 import { ARENA_SET } from "./arena";
 import { BELONGINGS_SET } from "./belongings";
 import { BOARD_SET } from "./board";
@@ -59,6 +60,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   TIDELOTL_SHAPE_SET,
   HUM_SET,
   INKPURR_SHAPE_SET,
+  ARENA_PILLAR_SET,
   BELONGINGS_SET,
   BOARD_SET,
   CANYON_SET,

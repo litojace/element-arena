@@ -20,7 +20,6 @@ import { WELL_BACKDROPS } from "./well";
 
 /** The files, apart, so a test can see no two use one name. */
 export const BACKDROP_FILES = [
-  HUM_BACKDROPS,
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
   CANYON_BACKDROPS,
@@ -28,6 +27,7 @@ export const BACKDROP_FILES = [
   GATE_BACKDROPS,
   HEIGHTS_BACKDROPS,
   HOLLOW_BACKDROPS,
+  HUM_BACKDROPS,
   PLAIN_BACKDROPS,
   SPIRE_VIEW_BACKDROPS,
   SQUARE_BACKDROPS,

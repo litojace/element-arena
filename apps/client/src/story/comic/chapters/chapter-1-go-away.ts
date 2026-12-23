@@ -12,7 +12,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
   title: "story.ch1.goAway.title",
   pages: [
     {
-      // No words. From the gate: Cragmuff, small, its forehead to the ground,
+      // From the gate: Cragmuff, small, its horns to a pillar,
       // shaking. It looks up; rocks fall; it pushes down again.
       id: "alone",
       panels: [
@@ -53,6 +53,21 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             },
           ],
           props: [
+            // Its picture is wide: the pillar is on its right.
+            {
+              picture: "arena-pillar",
+              spot: { x: 48, bottom: 16, height: 65 },
+            },
+            {
+              picture: "pebbles-a",
+              spot: { x: 36, bottom: 9, height: 9 },
+              motion: { kind: "hop", at: 900 },
+            },
+            {
+              picture: "pebbles-c",
+              spot: { x: 74, bottom: 8, height: 9 },
+              motion: { kind: "hop", at: 1250 },
+            },
             {
               picture: "rubble-fall",
               spot: { x: 26, bottom: 18, height: 40 },
@@ -74,13 +89,15 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             {
               who: "cragmuff",
               pose: "idle",
-              facing: "left",
+              facing: "right",
               mood: "focus",
-              light: 0.5,
+              light: 0.85,
               bears: { lifts: [{ at: 1900, ms: 500 }] },
-              spot: { x: 50, bottom: 17, height: 34 },
+              spot: { x: 48, bottom: 17, height: 40 },
             },
           ],
+          caption: "story.ch1.goAway.holding",
+          captionAt: 700,
         },
       ],
     },
