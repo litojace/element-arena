@@ -49,7 +49,7 @@ const lines: Lines<typeof storyC1> = {
     "共鸣跑调了，它们就到处乱跑。赢它们一场，就安静了。",
 
   // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2": "回响是英雄的透明分身。动静小点，不然地道会塌！",
+  "story.why.c1-t2": "回响是英雄的紫色分身。动静小点，不然地道会塌！",
 
   // After stage 2.
   "story.ch1.planB.title": "B计划",

@@ -60,7 +60,7 @@ const lines: Lines<typeof storyC1> = {
 
   // Why stage 2's fight happens, on its card: for who skips the comics.
   "story.why.c1-t2":
-    "Echo là bản sao trong suốt của tướng. Đánh khẽ, kẻo sập hầm!",
+    "Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm!",
 
   // After stage 2.
   "story.ch1.planB.title": "Kế Hoạch B",

@@ -60,8 +60,7 @@ const lines: Lines<typeof storyC1> = {
     "ひびきがずれて、あちこちに出てきたんだ。一回勝てば、おとなしくなるよ。",
 
   // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2":
-    "エコーは透きとおった分身。静かに戦わないと、天井が落ちる！",
+  "story.why.c1-t2": "エコーは紫色の分身。静かに戦わないと、天井が落ちる！",
 
   // After stage 2.
   "story.ch1.planB.title": "プランB",

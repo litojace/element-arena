@@ -63,7 +63,7 @@ export const storyC1 = {
 
   // Why stage 2's fight happens, on its card: for who skips the comics.
   "story.why.c1-t2":
-    "Echoes are see-through copies of us. Quiet, or the roof falls!",
+    "Echoes are purple copies of us. Quiet, or the roof falls!",
 
   // After stage 2.
   "story.ch1.planB.title": "Plan B",

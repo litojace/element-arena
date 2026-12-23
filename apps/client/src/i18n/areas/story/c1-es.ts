@@ -61,7 +61,7 @@ const lines: Lines<typeof storyC1> = {
 
   // Why stage 2's fight happens, on its card: for who skips the comics.
   "story.why.c1-t2":
-    "Los Ecos son copias transparentes. Sin ruido, o se cae el techo.",
+    "Los Ecos son copias moradas. Sin ruido, o se cae el techo.",
 
   // After stage 2.
   "story.ch1.planB.title": "Plan B",

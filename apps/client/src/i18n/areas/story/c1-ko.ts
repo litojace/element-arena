@@ -58,7 +58,7 @@ const lines: Lines<typeof storyC1> = {
 
   // Why stage 2's fight happens, on its card: for who skips the comics.
   "story.why.c1-t2":
-    "에코는 투명한 분신이에요. 조용히 싸워요. 천장이 무너져요!",
+    "에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요!",
 
   // After stage 2.
   "story.ch1.planB.title": "플랜 B",
