@@ -172,6 +172,8 @@ export interface SkinArt {
    * kerchief...) come off, and the skin's armour takes their place.
    */
   replaces?: CreaturePart[];
+  /** The same for a redesigned champion only (champion-redesign/). */
+  replacesRedesigned?: CreaturePart[];
   /**
    * The colours of a champion's held weapon (Astrabun's mochi mallet: its
    * wooden handle and head), so a skin re-forges it. Its band takes the
@@ -2058,6 +2060,8 @@ export const SKIN_ART: Record<string, SkinArt> = {
     },
     pattern: { kind: "veins", color: "#fff0a8", opacity: 0.8 },
     accessories: ["stem"],
+    // Its stem grows where the body's sprout does.
+    replacesRedesigned: ["flame"],
     trail: { kind: "coin", colors: [0xffd65b, 0xffb02e] },
     skill: 0xffc93d,
     detail: "glint",

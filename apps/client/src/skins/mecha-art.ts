@@ -3,6 +3,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { profileFaceOrder } from "../creature-profile";
+import { redesignOf } from "../champion-redesign/registry";
 import { type Palette } from "./skin-art";
 
 /**
@@ -70,6 +71,7 @@ export function mechaSvg(
   const back = dir === "up";
   const spec = MECHA[id];
   const c = p.glow;
+  const redesigned = !!redesignOf(id);
   switch (piece) {
     case "mecha-helm": {
       // On the head itself where the champion's own crest sits behind it (Cindrake).
@@ -87,7 +89,7 @@ export function mechaSvg(
     case "mecha-core":
       return [["scarf", core(spec.neck ?? 124, side, back, c, p)]];
     case "mecha-pack":
-      return [["wings", pack(side, back, c, p, spec.neck ?? 124)]];
+      return [["wings", pack(side, back, c, p, spec.neck ?? 124, redesigned)]];
   }
 }
 
@@ -237,9 +239,13 @@ function pack(
   c: string,
   p: Palette,
   neck: number,
+  redesigned: boolean,
 ) {
   const y0 = neck - 4,
     y1 = neck + 30;
+  // The painted stripe's round ends stop inside the shell's outline; on
+  // today's champions they show past it.
+  const inset = redesigned ? 2.2 : 0;
   const thruster = (x: number, w: number) =>
     shape(
       `M${pt(x - w, y0 + 4)}Q${pt(x, y0 - 4)} ${pt(x + w, y0 + 4)}L${pt(x + w, y1)}L${pt(x - w, y1)}Z`,
@@ -252,7 +258,7 @@ function pack(
       1.2,
     ) +
     neon(`M${pt(x - w + 2, y1 + 4)}H${n(x + w - 2)}`, c, 1) +
-    line(`M${pt(x - w, y0 + 14)}H${n(x + w)}`, p.mid, 3);
+    line(`M${pt(x - w + inset, y0 + 14)}H${n(x + w - inset)}`, p.mid, 3);
   if (back)
     return (
       thruster(100 - 25, 7) +

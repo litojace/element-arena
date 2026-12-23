@@ -1264,7 +1264,7 @@ export function creatureLayers(
     feeling: moodEye,
     solid: !!art?.solid,
     skin: look?.skin ?? null,
-    replaced: art?.replaces ?? [],
+    replaced: [...(art?.replaces ?? []), ...(art?.replacesRedesigned ?? [])],
     crowned: !!art?.mythic,
     arms,
     sleeve: sleeveOf(id, art, p),

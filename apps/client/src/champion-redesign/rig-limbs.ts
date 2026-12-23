@@ -125,6 +125,16 @@ export function settleTail(
     most = turn > 0 ? tailDrop : tailLift;
   if (most) tail.rotation = most * Math.tanh(tail.rotation / most);
 }
+
+/** How far a costume's piece on the scarf layer may turn on the body (radians). */
+const SEWN_SWING = 0.07;
+/**
+ * A costume's cape, pack or collar shares the layer of the champion's own
+ * scarf, which swings freely: worn on the back, it only gives a little.
+ */
+export function sewOn(scarf: Pick<Limb, "rotation">) {
+  scarf.rotation = SEWN_SWING * Math.tanh(scarf.rotation / SEWN_SWING);
+}
 /** Wings open no wider than the design lets them (Redesign.wingSpread). */
 export function foldWings(
   { wingSpread }: Redesign,

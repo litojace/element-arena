@@ -1,4 +1,5 @@
 import { mark, type MarkKind } from "../art/marks";
+import type { RedesignView } from "./registry";
 /**
  * Drawing helpers for the redesigned champions: shapes with a form (a fill,
  * shading clipped inside it, then its outline), softly cut stone, ribbons
@@ -57,6 +58,13 @@ export const group = (art: string, transform: string) =>
 /** The same art mirrored about x = 100. */
 export const mirrored = (art: string) =>
   group(art, "translate(200 0) scale(-1 1)");
+
+/**
+ * A part the body has on one side only (a sprout's long leaf): drawn as from
+ * the front, it changes sides in the picture seen from behind.
+ */
+export const onItsSide = (art: string, dir: RedesignView) =>
+  dir === "up" ? mirrored(art) : art;
 
 /**
  * A path mirrored about x = 100 in its own numbers (absolute M, L, Q, C, Z

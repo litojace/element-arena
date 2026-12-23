@@ -10,6 +10,7 @@ import {
   path,
   stone,
   type Pt,
+  onItsSide,
 } from "../kit";
 import { leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
@@ -188,7 +189,7 @@ const boulder = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
     ) +
     mark(line(b.cracks, t.p.dark, 2.2, 0.5), "seam") +
     (dir === "up"
-      ? sprig(t, 128, 101)
+      ? onItsSide(sprig(t, 128, 101), dir)
       : dir === "left"
         ? sprig(t, 153, 90)
         : sprig(t, 141, 101)) +
@@ -358,7 +359,7 @@ export const wombolderPolished: Redesign = {
         eyes: back ? "" : side ? look(80) : look(77) + look(123),
         flame: replaced.includes("flame")
           ? ""
-          : pebble(k, t, back ? 88 : side ? 104 : 112),
+          : onItsSide(pebble(k, t, side ? 104 : 112), dir),
         scarf: back ? "" : belt(k, t, side),
       },
       defs: k.take(),

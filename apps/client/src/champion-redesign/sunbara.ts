@@ -1,9 +1,23 @@
 import { mixHex } from "../champion-markings";
-import { airLight, definitions, dot, flat, line, oval, path } from "./kit";
+import {
+  airLight,
+  definitions,
+  dot,
+  flat,
+  line,
+  onItsSide,
+  oval,
+  path,
+} from "./kit";
 import { jointsOf } from "./plush/joints";
 import { LOW_FORWARD, softly } from "./plush/limb-motion";
 import { raisedArms } from "./plush/raised-arm";
-import type { Layers, Redesign, RedesignContext } from "./registry";
+import type {
+  Layers,
+  Redesign,
+  RedesignContext,
+  RedesignView,
+} from "./registry";
 import {
   SUNBARA_CUT,
   SUNBARA_GIRTH,
@@ -41,7 +55,8 @@ const ticks = (t: Tones, d: string) => line(d, t.deep, 1.7, 0.42);
 
 // ----------------------------------------------------------------------- Sun
 /** The yuzu: a fruit that is a sun, short soft rays all round it. */
-function sun(k: Kit, t: Tones, x = 100) {
+function sun(k: Kit, t: Tones, dir: RedesignView) {
+  const x = dir === "left" ? 99 : 100;
   // It rests on the crown: no ray under it, and its foot on the fur.
   const y = 41.5,
     r = 14;
@@ -95,15 +110,18 @@ function sun(k: Kit, t: Tones, x = 100) {
       3,
       0.85,
     ) +
-    path(
-      `M${x + 1} ${y - 12.5}Q${x + 6} ${y - 25} ${x + 20} ${y - 22}Q${x + 15} ${y - 10} ${x + 1} ${y - 12.5}Z`,
-      "#7cc46a",
-    ) +
-    line(
-      `M${x + 4} ${y - 14}Q${x + 10} ${y - 19} ${x + 15} ${y - 20}`,
-      "#3f8a45",
-      1.4,
-      0.8,
+    onItsSide(
+      path(
+        `M${x + 1} ${y - 12.5}Q${x + 6} ${y - 25} ${x + 20} ${y - 22}Q${x + 15} ${y - 10} ${x + 1} ${y - 12.5}Z`,
+        "#7cc46a",
+      ) +
+        line(
+          `M${x + 4} ${y - 14}Q${x + 10} ${y - 19} ${x + 15} ${y - 20}`,
+          "#3f8a45",
+          1.4,
+          0.8,
+        ),
+      dir,
     )
   );
 }
@@ -401,7 +419,7 @@ export const sunbaraRedesign: Redesign = {
         ears: ear(k, t, 118, 61, 1),
         head: headSide(k, t),
         eyes: eye(85, ctx.palette.glow, 8.8, 11),
-        flame: sun(k, t, 99),
+        flame: sun(k, t, dir),
       };
     } else {
       const back = dir === "up";
@@ -434,7 +452,7 @@ export const sunbaraRedesign: Redesign = {
           ? ""
           : eye(72.5, ctx.palette.glow, 7.6, 10) +
             eye(127.5, ctx.palette.glow, 7.6, 10),
-        flame: sun(k, t),
+        flame: sun(k, t, dir),
         scarf: back
           ? towelLoop(
               "M64 111Q100 124 136 111L139 126Q100 143 61 126Z",

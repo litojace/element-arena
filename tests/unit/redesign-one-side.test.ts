@@ -2,7 +2,9 @@ import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import { REDESIGN_HEAD_SHAPE } from "../../apps/client/src/champion-redesign/head-shape";
 import {
+  creatureLayers,
   creatureSvg,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
@@ -18,11 +20,9 @@ import { sameSideBehind } from "./one-sided-pieces";
 const IDS = Object.keys(POLISHED) as CharacterId[];
 
 /** Same side of the picture from behind, and right: why, and which paints. */
+const MOSS = "a white flower on the moss of its shoulders and of its back";
 const GLINTS = "stars and glints strewn over it, a set with no side of its own";
 const EMBROIDERY = "one flower of a row sewn right across";
-const HOOD =
-  "worn on the slope of the hood, whose tip leans one way in every view";
-const MOSS = "a flower of its own moss";
 const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "sunbara-goldmend": [GLINTS, "#fbfaf6"],
   "sunbara-hon-viet": ["one blossom of a full tray", "#ffd84a"],
@@ -58,10 +58,13 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "lumoth-starlight-idol": [GLINTS, "#fff3a8"],
   "mystowl-sun-dynasty": [GLINTS, "#fff3a8"],
   "terradon-arirang": ["a fleck of moss on speckled stone", "#9ae07a"],
-  "duskveil-abyssal-expedition": [HOOD, "#35596c", "#c4e4df", "#220e3b"],
+  "duskveil-alma-mexicana": [
+    "a row of marigolds right across the brim",
+    "#ff9a1a",
+    "#ffc04a",
+  ],
   "duskveil-astral-court": [GLINTS, "#e6c46a"],
   "duskveil-goldmend": [GLINTS, "#f0d68a"],
-  "duskveil-sky-pirates": [HOOD, "#24302e", "#7dffc8"],
   "duskveil-stars-stripes": ["a glint", "#ffffff"],
   "astrabun-stars-stripes": ["the light on the hat", "#5a5a7a"],
   "astrabun-wa-no-kokoro": ["ears of wheat printed on the robe", "#e8d08a"],
@@ -76,6 +79,18 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "mossloth-alma-mexicana": [MOSS, "#ffffff"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
+};
+
+/** The same for the bodies themselves: marks and lights, not parts. */
+const BODY_FINE: Partial<Record<CharacterId, string[]>> = {
+  // A pair each: fur at the cheeks, socks, the light at the hips.
+  auralynx: ["#d1f6ff", "#90b0ff", "#ffffff"],
+  // A star of its own on each face of the hood.
+  duskveil: ["#a2f3ec"],
+  // The shade on the side away from the light.
+  sunbara: ["#ca8e59"],
+  // The light on its head.
+  tidefin: ["#ffffff"],
 };
 
 const draw = (id: CharacterId, dir: "down" | "up", skin: string | null) =>
@@ -109,5 +124,53 @@ describe("a thing worn on one side", () => {
       if (found.length) wrong[skin] = found;
     }
     expect(wrong).toEqual({});
+  });
+
+  // Body parts leaning to one side: [where they show in front, from behind].
+  it.each([
+    ["pangrove", "its sprout's long leaf", "flame"],
+    ["mossloth", "its sprout and flowers", "flame"],
+    ["terradon", "its sprout's leaves", "flame"],
+    ["glacelle", "its cap of snow", "flame"],
+    ["wombolder", "the pebble it keeps on its head", "flame"],
+  ] as const)("%s: %s changes sides from behind", (id, _, layer) => {
+    useRedesign(id, POLISHED[id]!);
+    const own = (dir: "down" | "up") =>
+      creatureLayers(id, dir)
+        .layers[layer].replace(/url\([^)]*\)/g, "url()")
+        .replace(/^<g transform="matrix[^>]*>/, "");
+    const turned = '<g transform="translate(200 0) scale(-1 1)">';
+    expect(own("down")).not.toContain(turned);
+    expect(own("up")).toBe(`${turned}${own("down")}</g>`);
+  });
+
+  it("the bare bodies have nothing on the same side from behind", () => {
+    const wrong: Record<string, string[]> = {};
+    for (const id of IDS) {
+      useRedesign(id, POLISHED[id]!);
+      const found = sameSideBehind(
+        { front: draw(id, "down", null), back: draw(id, "up", null) },
+        { front: "", back: "" },
+      ).filter((piece) => !BODY_FINE[id]?.includes(piece.split("@")[0]));
+      if (found.length) wrong[id] = found;
+    }
+    expect(wrong).toEqual({});
+  });
+
+  it("Duskveil's hood leans the other way from behind", () => {
+    const { down, up } = REDESIGN_HEAD_SHAPE.duskveil;
+    const tip = ({ rows }: typeof down) => {
+      const [l, r] = rows.split(" ")[1]!.split(",").map(Number);
+      return (l! + r!) / 2;
+    };
+    expect(tip(down)).toBeGreaterThan(106);
+    expect(tip(up)).toBeCloseTo(200 - tip(down), 0);
+  });
+
+  it("Shadopus's mask is knotted on the side its ends blow from", () => {
+    useRedesign("shadopus", POLISHED.shadopus!);
+    const back = creatureLayers("shadopus", "up").layers.head;
+    const knot = [...back.matchAll(/<ellipse cx="([\d.]+)" cy="97"/g)];
+    expect(knot.map(([, x]) => Number(x) > 130)).toEqual([true]);
   });
 });

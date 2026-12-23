@@ -1,7 +1,7 @@
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
-import { definitions, dot, flat, line, oval, path } from "../kit";
+import { definitions, dot, flat, line, onItsSide, oval, path } from "../kit";
 import { flower, leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
@@ -313,7 +313,9 @@ export const terradonPolished: Redesign = {
         wings: shell(k, t, dir, skin),
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(78) : look(79) + look(121),
-        flame: replaced.includes("flame") ? "" : sprout(t, side ? 97 : 100),
+        flame: replaced.includes("flame")
+          ? ""
+          : onItsSide(sprout(t, side ? 97 : 100), dir),
       },
       defs: k.take(),
     };

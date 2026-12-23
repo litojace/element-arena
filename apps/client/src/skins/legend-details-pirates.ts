@@ -550,7 +550,9 @@ const DETAILS: Details = {
       w = k.side ? 34 : 44,
       x = k.hx + k.side * 3,
       green = "#7dffc8",
-      bone = "#efe8d4";
+      bone = "#efe8d4",
+      // The hat's own tilt (modern-pirates.ts).
+      tilt = turnedRound(k) ? -6 : 6;
     // The ragged plume, behind the crown, trailing off the back (to the
     // head's left from the front).
     const strands = (ax: number, ay: number, d: number) =>
@@ -585,7 +587,7 @@ const DETAILS: Details = {
           chain([x - 26, y - 14], [x - 4, y - 4], [x + 22, y - 12], 9),
         )
       : rot(
-          6,
+          tilt,
           x,
           y,
           chain(
@@ -611,7 +613,7 @@ const DETAILS: Details = {
     const wisps = k.side
       ? profile(k, x, wisp(x - 44, y - 30, 1, 2))
       : rot(
-          6,
+          tilt,
           x,
           y,
           wisp(x - w + 2, y - h * 0.75, 1, 2) +

@@ -11,7 +11,7 @@ import {
 import type { Tint } from "./fashion-art";
 import { curveThrough, hatOn } from "./head-fit";
 import { redesignOf } from "../champion-redesign/registry";
-import { FAR_SHOULDER, sideKnot } from "./one-side";
+import { FAR_SHOULDER, sideKnot, turnedRound } from "./one-side";
 
 /**
  * Sky Pirates, redrawn: every champion holds its own post on the ship (an
@@ -690,7 +690,7 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     const y = k.ht + 44;
     k.put(
       "flame",
-      `<g opacity=".94">${tricorne(k, y, k.side ? 34 : 44, "#24302e", "#4f7a6e", k.side ? 0 : 6)}</g>` +
+      `<g opacity=".94">${tricorne(k, y, k.side ? 34 : 44, "#24302e", "#4f7a6e", k.side ? 0 : turnedRound(k) ? -6 : 6)}</g>` +
         (k.back
           ? ""
           : profile(

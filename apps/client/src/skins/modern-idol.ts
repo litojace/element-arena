@@ -382,7 +382,8 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
     }
     // The straw hat, a hibiscus on its band glowing at its heart.
     k.put("flame", hatShape(k, { depth: 7.5, rise: 15, taper: 0.93, round: 3, brim: 17 }, "#edd592", "#e2c476", (hat) => {
-      const [fx, fy] = hat.on(4.6, k.side ? k.side * 0.5 : -0.62);
+      // On its left in front too, where a redesigned one's profile has it.
+      const [fx, fy] = hat.on(4.6, k.side ? k.side * 0.5 : redesignOf(k.id) ? 0.62 : -0.62);
       return k.path(hat.band(2, 7), "#d8263a", k.ink, 0.6) +
         (k.back ? "" : blossom(fx, fy, 7, "#ff5a8a") + k.lume("pulse", k.circle(fx, fy, 2.4, GOLD, "none", 0), 0, "#fff3a8"));
     }));

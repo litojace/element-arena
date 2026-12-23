@@ -388,6 +388,59 @@ function taiyaki(k: Kit) {
   );
 }
 
+/**
+ * Two stalks of pampas grass tucked by the ear, leaning clear of it: each
+ * plume is a fluffy tail that arches over at its tip, built of tufts over one
+ * edge of ink, so it reads at battle size.
+ */
+function pampas(k: Kit, x: number, y: number) {
+  const away = -k.side || 1;
+  const stalk = (foot: number, tall: number, arch: number) => {
+    const x0 = x + away * foot;
+    // Along the stalk (0 at its foot, 1 at the tip): it bows outward.
+    const at = (t: number): [number, number] => [
+      x0 + away * arch * t ** 2.4,
+      y + 5 - tall * (t - 0.12 * t ** 4),
+    ];
+    const through = (from: number, to: number) =>
+      `M${[0, 1, 2, 3, 4, 5]
+        .map((i) =>
+          at(from + ((to - from) * i) / 5)
+            .map(f)
+            .join(" "),
+        )
+        .join("L")}`;
+    const tufts = [0.42, 0.53, 0.64, 0.75, 0.86, 0.96].map((t, i) => {
+      const [tx, ty] = at(t),
+        [ax, ay] = at(t + 0.05),
+        turn = (Math.atan2(ay - ty, ax - tx) * 180) / Math.PI,
+        wide = [2.6, 3.8, 4.6, 4.6, 3.8, 2.6][i];
+      return `<ellipse cx="${f(tx)}" cy="${f(ty)}" rx="5.4" ry="${wide}" transform="rotate(${f(turn)} ${f(tx)} ${f(ty)})"/>`;
+    });
+    // Fine hairs that lie along the plume.
+    const hairs = [
+      [0.46, 0.66, 0],
+      [0.62, 0.86, 1.9],
+      [0.6, 0.82, -1.9],
+      [0.8, 0.98, 0.4],
+    ]
+      .map(([from, to, beside]) => {
+        const [ax, ay] = at(from),
+          [bx, by] = at(to);
+        return `M${f(ax + beside)} ${f(ay)}L${f(bx + beside * 0.6)} ${f(by)}`;
+      })
+      .join("");
+    return (
+      k.line(through(0, 0.5), k.ink, 2.8) +
+      k.line(through(0, 0.5), "#b89a4a", 1.5) +
+      `<g data-plume="1" fill="${k.ink}" stroke="${k.ink}" stroke-width="2">${tufts.join("")}</g>` +
+      `<g fill="#fbf3dc" stroke="none">${tufts.join("")}</g>` +
+      k.line(hairs, "#d9bf86", 0.9)
+    );
+  };
+  return stalk(4, 36, 22) + stalk(0, 48, 11);
+}
+
 export const WA: Record<CharacterId, Design> = {
   // Raiju, the thunder beast: a storm-indigo haori with a running
   // lightning fret that lights in a run, a storm-cloud headband with a gold
@@ -562,7 +615,8 @@ export const WA: Record<CharacterId, Design> = {
     // fluttering out behind (to the side from the front).
     const x = hx(k),
       y = k.ht + 6;
-    const d = k.side ? k.side : -1; // the way the carp's head points
+    // The way the carp's head points: seen from behind, the other way.
+    const d = k.side || (turnedRound(k) ? 1 : -1);
     const len = k.side ? 30 : 36;
     const head = x + d * len,
       tail = x - d * (len - 4);
@@ -606,7 +660,7 @@ export const WA: Record<CharacterId, Design> = {
       k.circle(head - d * 9.8, y - 3.8, 0.8, "#ffffff", "none", 0);
     k.put(
       "flame",
-      k.back
+      k.back && !turnedRound(k)
         ? k.path(
             `M${x - 26} ${y + 6}Q${x} ${y - 20} ${x + 26} ${y + 6}Q${x} ${y + 12} ${x - 26} ${y + 6}Z`,
             red,
@@ -1725,12 +1779,15 @@ export const WA: Record<CharacterId, Design> = {
     }
     const x = hx(k) + (k.side ? -k.side * 16 : 26),
       y = k.ht + 14;
-    k.put(
-      "flame",
-      `<g transform="translate(${x} ${y}) scale(1.6) translate(${-x} ${-y})">` +
-        grass(x - 4, y + 6) +
-        "</g>",
-    );
+    // In profile further forward, clear of the moon.
+    if (redesignOf(k.id)) k.put("flame", pampas(k, x + k.side * 14, y));
+    else
+      k.put(
+        "flame",
+        `<g transform="translate(${x} ${y}) scale(1.6) translate(${-x} ${-y})">` +
+          grass(x - 4, y + 6) +
+          "</g>",
+      );
   },
   // Daruma, the lucky roly-poly: a round crimson hood framing the face with
   // a gold border, gold cloud swirls on the chest where a daruma's beard

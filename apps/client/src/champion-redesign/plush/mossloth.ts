@@ -10,6 +10,7 @@ import {
   mirroredStrokes,
   oval,
   path,
+  onItsSide,
 } from "../kit";
 import { mosslothSleeves } from "../mossloth-dress";
 import { flower, leaf } from "../plants";
@@ -326,7 +327,9 @@ export const mosslothPolished: Redesign = {
         earFar: "",
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(82) : look(78) + look(122),
-        flame: replaced.includes("flame") ? "" : crown(k, t, side ? 102 : 100),
+        flame: replaced.includes("flame")
+          ? ""
+          : onItsSide(crown(k, t, side ? 102 : 100), dir),
       },
       defs: k.take(),
     };
