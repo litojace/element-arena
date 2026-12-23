@@ -94,7 +94,7 @@ const lines: Lines<typeof players> = {
   "players.titles.off": "称号已摘下。",
 
   "players.journey": "旅程",
-  "players.journey.tier": "第 {tier} / {tiers} 阶 · {theme}",
+  "players.journey.tier": "第 {tier} 阶 / {tiers} · {theme}",
   "players.journey.note": "等级和赛季之路",
   "players.journey.progress": "距下一级的进度",
   "players.ranked": "段位",

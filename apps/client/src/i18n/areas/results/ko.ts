@@ -63,7 +63,7 @@ const lines: Lines<typeof results> = {
   "results.coins.gain": "+{n}코인",
 
   "results.levelup.title": "레벨 {level}",
-  "results.levelup.unlocked": "잠금 해제: {list}",
+  "results.levelup.unlocked": "해금: {list}",
   "results.source.level": "레벨 {level} 보상",
   "results.source.season": "시즌 티어 {tier} 보상",
 

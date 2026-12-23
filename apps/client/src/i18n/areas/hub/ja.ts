@@ -50,7 +50,7 @@ const lines: Lines<typeof hub> = {
     "仲間だけ＝3人乱戦、キャラは自分で選ぶ。ボットで埋める＝ボットが1人入って4人に！",
   "hub.modes.roulette": "ルーレット",
   "hub.modes.roulette.line":
-    "選ばなくてOK：毎ラウンドキャラがランダム。すぐ試合へ！",
+    "選ばなくてOK：キャラは毎ラウンドランダム。すぐ試合へ！",
   "hub.modes.tag.1v1": "1v1",
   "hub.modes.tag.2v2": "2v2",
   "hub.modes.tag.4": "4人",

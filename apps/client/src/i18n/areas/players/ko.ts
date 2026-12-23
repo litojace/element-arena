@@ -349,7 +349,7 @@ const lines: Lines<typeof players> = {
   "players.ranks.you": "나",
   "players.ranks.road": "랭크 로드, 높은 티어부터",
   "players.ranks.road.tier": "티어",
-  "players.ranks.road.from": "시작 점수",
+  "players.ranks.road.from": "점수",
   "players.ranks.road.steps": "단계",
   "players.ranks.road.sr": "{rating}점부터.",
   "players.ranks.road.srYou": "내 티어, {step}단계. {rating}점부터.",

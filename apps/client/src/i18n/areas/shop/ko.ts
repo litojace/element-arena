@@ -64,17 +64,17 @@ const lines: Lines<typeof shop> = {
   "shop.collection.abyssal-expedition.skinText":
     "잠수복, 유리 바이저, 캐릭터별 심해 장비",
   "shop.collection.nova-vanguard.skinText":
-    "오리지널 히어로 슈트와 장비, 전용 이펙트, 전용 히어로 착지와 승리 연출",
+    "오리지널 히어로 슈트와 장비, 전용 이펙트, 전용 히어로 착지와 피날레",
   "shop.collection.sky-pirates.skinText":
-    "하늘 해적 선장 삼각모와 코트, 전용 이펙트, 닻 내리는 등장과 보물 승리 연출",
+    "하늘 해적 선장 삼각모와 코트, 전용 이펙트, 닻 내리는 등장과 보물 피날레",
   "shop.collection.hon-viet.skinText":
-    "베트남 전통을 담은 의상과 이야기 소품, 빛나는 자수, 청동북 등장과 등불 승리 연출",
+    "베트남 전통을 담은 의상과 이야기 소품, 빛나는 자수, 청동북 등장과 등불 피날레",
   "shop.collection.hero-squad.skinText":
     "능력이 보이는 오리지널 히어로 슈트, 빛나는 가슴 엠블럼, 빛나는 장비",
   "shop.collection.neon-campus.skinText":
     "캐릭터마다 다른 동아리, 동아리 소품과 빛나는 포인트",
   "shop.collection.stars-stripes.skinText":
-    "미국 감성 의상에 빛나는 디테일, 명예의 거리 등장과 불꽃놀이 승리 연출",
+    "미국 감성 의상에 빛나는 디테일, 명예의 거리 등장과 불꽃놀이 피날레",
   "shop.collection.starlight-idol.skinText":
     "캐릭터마다 다른 무대, 시퀸과 큐빅, 의상에 어울리는 무대 조명과 별 궤적",
   "shop.collection.rainy-day.skinText":
@@ -82,15 +82,15 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "팀 컬러 레이싱 슈트, 빛나는 레이스 번호, 전용 헤드기어와 타이어 연기",
   "shop.collection.sun-dynasty.skinText":
-    "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 날개 달린 일출 승리 연출",
+    "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 날개 달린 일출 피날레",
   "shop.collection.wa-no-kokoro.skinText":
-    "이야기 속 소품을 든 일본 전통 풀코스튬 캐릭터, 빛나는 등불과 자수, 등불 고리 착지와 불꽃놀이 승리 연출",
+    "이야기 속 소품을 든 일본 전통 풀코스튬 캐릭터, 빛나는 등불과 자수, 등불 고리 착지와 불꽃놀이 피날레",
   "shop.collection.arirang.skinText":
-    "이야기 속 소품을 든 한복 차림의 한국 전통 캐릭터, 빛나는 노리개나 청사초롱, 보자기 착지와 상모 리본 승리 연출",
+    "이야기 속 소품을 든 한복 차림의 한국 전통 캐릭터, 빛나는 노리개나 청사초롱, 보자기 착지와 상모 리본 피날레",
   "shop.collection.hua-yun.skinText":
-    "이야기 속 소품을 든 중국 전통 풀코스튬 캐릭터, 빛나는 중국 매듭이나 등불, 전지 공예 착지와 비단 용 승리 연출",
+    "이야기 속 소품을 든 중국 전통 풀코스튬 캐릭터, 빛나는 중국 매듭이나 등불, 전지 공예 착지와 비단 용 피날레",
   "shop.collection.alma-mexicana.skinText":
-    "이야기 속 소품을 든 멕시코 전통 풀코스튬 캐릭터, 빛나는 자수와 파펠 피카도, 금잔화 착지와 파펠 피카도 승리 연출",
+    "이야기 속 소품을 든 멕시코 전통 풀코스튬 캐릭터, 빛나는 자수와 파펠 피카도, 금잔화 착지와 파펠 피카도 피날레",
   "shop.collection.goldmend.skinText":
     "금 테를 두르고 오히려 더 예뻐진 하얀 도자기: 소품까지 도자기와 금으로 새로, 각성 II엔 몸 일부가 천사처럼, III엔 금빛이 반짝",
 

@@ -613,7 +613,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.wombolder-quick-burrow": "빠른 굴착",
   "skills.rite.wombolder-quick-burrow.text": "굴착 돌진 쿨타임 9초 → 6.5초.",
   "skills.rite.wombolder-avalanche": "눈사태",
-  "skills.rite.wombolder-avalanche.text": "산사태의 분출이 35% 넓어져요.",
+  "skills.rite.wombolder-avalanche.text": "산사태의 폭발 범위가 35% 넓어져요.",
   "skills.rite.shadopus-thick-ink": "진한 먹물",
   "skills.rite.shadopus-thick-ink.text": "먹물 분사 실명이 0.7초 대신 1.1초.",
   "skills.rite.shadopus-sharp-ink": "날카로운 먹물",
