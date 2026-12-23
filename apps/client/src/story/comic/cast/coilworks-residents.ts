@@ -1,0 +1,11 @@
+/**
+ * Coilworks' residents (docs/story/chapter-7.md, "Who lives here"): each is
+ * a pet's body in a look of the Shop's.
+ */
+import type { Guest } from "./guest";
+import { villager } from "./villagers";
+
+export const COILWORKS_RESIDENTS = {
+  spike: villager("DJ Spike", "electric", "pet-quillpup-dj"),
+  amp: villager("Amp", "electric", "pet-quillpup-rockstar"),
+} satisfies Record<string, Guest>;

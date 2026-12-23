@@ -181,6 +181,41 @@ function auraRing(c: Ctx) {
   c.globalAlpha = 1;
 }
 
+const CUSHION = { w: 216, h: 90 } as const;
+const CUSHION_LIT: RGB = [166, 214, 142],
+  CUSHION_SHADE: RGB = [86, 142, 88];
+
+/** Somebody's small cushion, plump, a button in its middle. */
+function cushion(c: Ctx) {
+  const shape = () => {
+    c.beginPath();
+    c.moveTo(12, 26);
+    c.bezierCurveTo(60, 6, 156, 6, 204, 26);
+    c.bezierCurveTo(196, 44, 198, 58, 206, 74);
+    c.bezierCurveTo(150, 90, 66, 90, 10, 74);
+    c.bezierCurveTo(18, 58, 20, 44, 12, 26);
+    c.closePath();
+  };
+  shape();
+  grain(c, { x: 0, y: 0, w: 216, h: 90 }, 2, (_x, y) =>
+    mix(CUSHION_LIT, CUSHION_SHADE, Math.min(1, Math.max(0, (y - 14) / 66))),
+  );
+  shape();
+  ink(c, 5, 0.85);
+  // The button, and the folds it pulls.
+  c.beginPath();
+  c.moveTo(66, 40);
+  c.quadraticCurveTo(88, 44, 100, 42);
+  c.moveTo(150, 40);
+  c.quadraticCurveTo(128, 44, 116, 42);
+  ink(c, 3.4, 0.6);
+  c.beginPath();
+  c.ellipse(108, 42, 8, 5.5, 0, 0, Math.PI * 2);
+  c.fillStyle = css(CUSHION_SHADE);
+  c.fill();
+  ink(c, 3.4, 0.8);
+}
+
 export const ROOTS_THINGS_SET = {
   id: "roots-things",
   pictures: {
@@ -189,6 +224,7 @@ export const ROOTS_THINGS_SET = {
     "sprout-leaf": { ...SPROUT_LEAF, paint: sproutLeaf },
     "hall-mochi": { ...MOCHI, paint: mochi },
     "gray-dream": { ...DREAM, paint: dream },
+    "buzz-cushion": { ...CUSHION, paint: cushion },
     "aura-ring": { ...AURA, paint: auraRing },
   },
 } satisfies ScenerySet;

@@ -6,6 +6,7 @@ import type { Backdrop } from "./backdrop";
 import { ARENA_BACKDROPS } from "./arena";
 import { CAMP_BACKDROPS } from "./camp";
 import { CANYON_BACKDROPS } from "./canyon";
+import { COILWORKS_BACKDROPS } from "./coilworks";
 import { COLUMNS_BACKDROPS } from "./columns";
 import { GATE_BACKDROPS } from "./gate";
 import { HEIGHTS_BACKDROPS } from "./heights";
@@ -24,6 +25,7 @@ export const BACKDROP_FILES = [
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
   CANYON_BACKDROPS,
+  COILWORKS_BACKDROPS,
   COLUMNS_BACKDROPS,
   GATE_BACKDROPS,
   HEIGHTS_BACKDROPS,
@@ -42,6 +44,7 @@ const ALL = {
   ...ARENA_BACKDROPS,
   ...CAMP_BACKDROPS,
   ...CANYON_BACKDROPS,
+  ...COILWORKS_BACKDROPS,
   ...COLUMNS_BACKDROPS,
   ...GATE_BACKDROPS,
   ...HEIGHTS_BACKDROPS,

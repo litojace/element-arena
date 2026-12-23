@@ -17,6 +17,7 @@ import {
   facingAt,
   finalFacing,
   motionEnds,
+  stillAlpha,
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
 import type {
@@ -111,6 +112,22 @@ describe("a figure's legs", () => {
 });
 
 describe("how a figure shows and looks", () => {
+  it("a still leaves out who has gone, unless its going is the panel", () => {
+    const leaves = { at: 900, ms: 400 };
+    const gone: ComicActor = {
+      who: "tidefin",
+      pose: "sit",
+      spot: SPOT,
+      leaves,
+    };
+    expect(stillAlpha(gone)).toBe(0);
+    const there = { ...gone, leaves: { ...leaves, stillThere: true as const } };
+    expect(stillAlpha(there)).toBe(1);
+    // It still goes while its panel plays.
+    expect(alphaAt(there, 1300)).toBe(0);
+    // One of a layer goes by its picture's timing, not twice.
+    expect(stillAlpha({ ...gone, layer: "mid" })).toBe(1);
+  });
   const echo: ComicActor = {
     who: "tidefin",
     pose: "idle",

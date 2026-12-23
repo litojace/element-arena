@@ -29,6 +29,7 @@ import { BOARD_SET } from "./board";
 import { CAMP_SET } from "./camp";
 import { CANYON_SET } from "./canyon";
 import { CARD_SET } from "./card";
+import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
 import { COLUMNS_SET } from "./columns";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
@@ -61,6 +62,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SHALLOWS_COURT_SET,
   SHALLOWS_NIGHT_SET,
   SHALLOWS_THINGS_SET,
+  COILWORKS_FLOOR_SET,
   COLUMNS_SET,
   CAMP_SET,
   HOLLOW_SET,

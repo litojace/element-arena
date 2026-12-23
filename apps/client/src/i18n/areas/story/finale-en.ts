@@ -153,6 +153,10 @@ export const storyFinale = {
   "story.finale.needsAnEntrance": "It needs an entrance, darling. A fanfare.",
   "story.finale.itsAFawn": "…It's a fawn.",
   "story.finale.fanFawnFawnfare": "FAN! FAWN! FAWNFARE!",
+  "story.finale.doCarries": "DO~",
+  "story.finale.stoppedWincing":
+    "Everywhere, all at once, everybody stopped wincing.",
+  "story.finale.whoseChair": "Ohhh. So THAT'S whose chair that is.",
   "story.finale.nobodyMove":
     "Nobody move. It's asleep on my foot. I live here now.",
   "story.finale.whoKeepsAura": "Eight notes. Nine elements. So who keeps Aura?",

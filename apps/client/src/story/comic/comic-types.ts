@@ -234,9 +234,12 @@ export interface ComicActor {
     at: number;
     ms: number;
   };
-  /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
+  /**
+   * It fades in, or away, at `at` for `ms`. A still has it if it stays, or
+   * with `stillThere`, where its going is all the panel is about.
+   */
   comes?: { at: number; ms: number };
-  leaves?: { at: number; ms: number };
+  leaves?: { at: number; ms: number; stillThere?: true };
   /**
    * An off-key Echo: see-through, as one figure. "old": one so old that it is
    * nearly solid again, so whoever it was reads against what is behind it.

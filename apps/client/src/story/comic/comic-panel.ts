@@ -18,7 +18,7 @@ import { faceOf, girthOf, isFaceless, shadowAside } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
-import { alphaAt, arrivesAt, cameraOf, shadeNear } from "./comic-timing";
+import { arrivesAt, cameraOf, shadeNear, stillAlpha } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
   LAYER_DEPTH,
@@ -58,8 +58,7 @@ const THROWN_WIDTH = 0.4;
 
 function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const painted = cast.pose(a);
-  // How it is once its panel has played; in a layer its timing sees to it.
-  const still = a.layer ? { ...a, comes: undefined, leaves: undefined } : a;
+  const seen = stillAlpha(a);
   const out: HTMLElement[] = [];
   // A soft shadow on the ground, centred under the feet (the picture's
   // foot is at spot.bottom), on every panel that shows the ground.
@@ -94,7 +93,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     shade.dataset.actor = String(index);
     const near = shadeNear(a.floats ?? 0);
     shade.style.scale = String(near);
-    shade.style.opacity = String(alphaAt(still, Infinity) * near);
+    shade.style.opacity = String(seen * near);
   }
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot, a.into?.bottom);
@@ -112,7 +111,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
       figure.classList.add("is-hazy");
       figure.style.setProperty("--haze", String(a.haze));
     }
-    figure.style.opacity = String(alphaAt(still, Infinity));
+    figure.style.opacity = String(seen);
     if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
     out.push(figure);
   }

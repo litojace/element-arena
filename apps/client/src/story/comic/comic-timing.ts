@@ -245,6 +245,18 @@ export function alphaAt(a: ComicActor, ms: number): number {
   );
 }
 
+/** How much of an actor its still shows: how it is once its panel has played.
+ *  (Somebody of a layer comes and goes by its picture's own timing.) */
+export const stillAlpha = (a: ComicActor): number =>
+  alphaAt(
+    {
+      ...a,
+      comes: a.layer ? undefined : a.comes,
+      leaves: a.layer || a.leaves?.stillThere ? undefined : a.leaves,
+    },
+    Infinity,
+  );
+
 /** Where its legs have taken an actor by `ms`, from its spot, in percent. */
 export function wayAt(a: ComicActor, ms: number) {
   const way = {

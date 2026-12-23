@@ -14,6 +14,13 @@ its chapter owns it.
 | Lumiwick    | `claude/story-chapter-6` 7c2ba37be                     | `cast/lumiwick-rig.ts`, `cast/lumiwick-pose.ts`, `boss-lumiwick-rig.ts`, `boss-lumiwick.ts`, `animation/shrunk-atlas.ts` |
 | Storm Twins | `claude/story-chapter-7` f7f16706b                     | `cast/storm-twins-rig.ts`, `boss-vector-twins-rig.ts`, `boss-vector-twins.ts`                                            |
 
+Panel 19 also shows chapter 7's works floor and two of its band
+(`claude/story-chapter-7` 4e485219c): `scenery/paint/coilworks-*.ts` (eight
+files) and `scenery/painted/coilworks-floor.*`, byte for byte. Not copies, and
+theirs to take whole when it merges: `cast/coilworks-residents.ts` (only DJ
+Spike and Amp) and `backdrops/coilworks.ts` (keep `coilworks-eighth-chair`,
+the finale's own).
+
 Cragmuff and Tidelotl came with chapters 1 and 2.
 
 Not copies: `cast/inkpurr.ts`, `snoozaku.ts`, `prismell.ts`, `lumiwick.ts` and

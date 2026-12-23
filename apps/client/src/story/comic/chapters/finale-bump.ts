@@ -13,6 +13,7 @@
 import { BOW_MS } from "../cast/fawnfare-moves";
 import type { Comic } from "../comic-types";
 import { WHAT_AURA_IS } from "./finale-aura";
+import { EVERYWHERE } from "./finale-everywhere";
 import { DIRT_IN_MY_EYE, WHAT_DO_WE_CALL_IT } from "./finale-name";
 
 /** It walks this long, then bows: everything answers when its brow lands. */
@@ -107,6 +108,7 @@ export const FINALE_BUMP: Comic = {
     },
     DIRT_IN_MY_EYE,
     ...WHAT_DO_WE_CALL_IT,
+    ...EVERYWHERE,
     ...WHAT_AURA_IS,
   ],
 };
