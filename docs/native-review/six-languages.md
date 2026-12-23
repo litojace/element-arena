@@ -40,5 +40,5 @@ skills, Lobby lines and website card) are the Chinese reader's.
 | `server.story.noEncore`  | 这一关没有返场。                            | An Encore is 返场                                       |
 | `server.story.encore`    | 先拿满三颗星，才能挑战返场。                | As above                                                |
 | `quips.halcyra.patience` | 瞄准，深呼吸，等……等……就是现在。            | 呼吸 alone isn't an instruction                         |
-| `storymap.*` (15 lines)  | in `../story/read-through/shared-words.txt` | 返场, 切磋, 组队, 剧情模式, 哆来咪                      |
+| `storymap.*` (14 lines)  | in `../story/read-through/shared-words.txt` | 返场, 切磋, 组队, 剧情模式, 哆来咪                      |
 | the Spire in Chinese     | 尖塔                                        | Chapter 1 says 尖塔; the game says Spire, 尖塔 and 高塔 |

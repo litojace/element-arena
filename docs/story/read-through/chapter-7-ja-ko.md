@@ -58,7 +58,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Auntie Rinse | _same_ | だれかが上のリングまで行って、仲直りさせてあげないとね。 | _same_ | 누가 저 위 링까지 올라가서 둘을 화해시켜야 한단다. |
+| Auntie Rinse | _same_ | だれかが町の上のリングまで行って、仲直りさせてあげないとね。 | _same_ | 누가 마을 위 저 링까지 올라가서 둘을 화해시켜야 한단다. |
 | Auntie Rinse | _same_ | 電車は止まってるから、車庫の屋根を通ってね。くつ下、なくさないように。 | _same_ | 전차가 멈췄으니 차고 지붕을 가로질러 가렴. 양말 꼭 붙들고. |
 
 ### Before stage T1 · Two Hearts, One Storm · thwack
@@ -169,7 +169,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Voltkit | _same_ | 属性は九つあるのに、音は七つ。ふたつ足りない。…変だよね？ | _same_ | 음은 일곱. 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요? |
+| Voltkit | _same_ | わたしたちの属性は九つ。なのに音は七つ。ふたつ足りない。…変だよね？ | _same_ | 음은 일곱, 우리 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요? |
 
 ### After stage T2 · Listen · missing-word
 
@@ -344,7 +344,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Coilemur | _same_ | あのレバーで、リングへの階段に明かりがつく。守ってるのはエコー隊長ふたり。 | _same_ | 저 레버를 당기면 링으로 가는 계단이 켜져요. 에코 대장 둘이 지키고 있어요. |
+| Coilemur | _same_ | あのレバーで、リングへの階段に明かりがつく。守ってるのは最強のエコーふたり。 | _same_ | 저 레버를 당기면 링으로 가는 계단이 켜져요. 제일 센 에코 둘이 지켜요. |
 | Coilemur | _same_ | きみとふたりで行こう。同時に倒せたら、もっといい。 | _same_ | 저랑 둘이 가요. 동시에 쓰러뜨리면 더 좋고요. |
 | Voltkit | _same_ | ここで待ってるよ。どうせ、しっぽから離れられないし。 | _same_ | 전 바로 여기 있을게요. 어차피 못 떨어지니까요. |
 

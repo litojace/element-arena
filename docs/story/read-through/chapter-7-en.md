@@ -58,7 +58,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Auntie Rinse | _same_ | Somebody has to go up to the Ring and settle them. |
+| Auntie Rinse | _same_ | Somebody has to go up to the Ring, high over town, and settle them. |
 | Auntie Rinse | _same_ | The tram's dead, so cut across the depot roof. And hold on to your socks. |
 
 ### Before stage T1 · Two Hearts, One Storm · thwack
@@ -169,7 +169,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Voltkit | _same_ | Seven notes. Nine elements. That's two short. …Is it just me? |
+| Voltkit | _same_ | Seven notes, but we come in nine elements. That's two short. …Is it just me? |
 
 ### After stage T2 · Listen · missing-word
 
@@ -344,7 +344,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Coilemur | _same_ | That lever lights the stair to the Ring. Two Echo Captains have it. |
+| Coilemur | _same_ | That lever lights the stair to the Ring. The two strongest Echoes have it. |
 | Coilemur | _same_ | You and me. If we drop them at the same time, even better. |
 | Voltkit | _same_ | I'll be right here. Obviously. |
 

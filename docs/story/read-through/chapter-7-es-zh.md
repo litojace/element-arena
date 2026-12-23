@@ -58,7 +58,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Auntie Rinse | _same_ | Alguien tiene que subir a ese Anillo y poner paz. | _same_ | 得有人到上面的导电环去，给它们劝劝架。 |
+| Auntie Rinse | _same_ | Alguien tiene que subir al Anillo, allá en lo alto, y poner paz. | _same_ | 得有人到镇子上空的导电环去，给它们劝劝架。 |
 | Auntie Rinse | _same_ | El tranvía no anda. Ve por el techo de la cochera. Y cuida tus calcetines. | _same_ | 电车停了，你就从电车库的屋顶翻过去。自己的袜子可要抓牢哦。 |
 
 ### Before stage T1 · Two Hearts, One Storm · thwack
@@ -169,7 +169,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Voltkit | _same_ | Siete notas para nueve elementos. Faltan dos. …¿Nadie más lo nota? | _same_ | 元素有九种，音却只有七个。少了两个。……就我觉得怪吗？ |
+| Voltkit | _same_ | Siete notas, pero somos de nueve elementos. Faltan dos. …¿Nadie más lo nota? | _same_ | 我们有九种元素，音却只有七个。少了两个。……就我觉得怪吗？ |
 
 ### After stage T2 · Listen · missing-word
 
@@ -344,7 +344,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Coilemur | _same_ | Esa palanca enciende la escalera al Anillo. La tienen dos Capitanes Eco. | _same_ | 那根拉杆能点亮通往导电环的楼梯。有两个回响队长守着。 |
+| Coilemur | _same_ | Esa palanca enciende la escalera al Anillo. La tienen los dos Ecos más fuertes. | _same_ | 那根拉杆能点亮通往导电环的楼梯。最强的两个回响守着它。 |
 | Coilemur | _same_ | Tú y yo. Y si los tumbamos al mismo tiempo, mejor. | _same_ | 你和我上。要是能同时放倒它们，就更好了。 |
 | Voltkit | _same_ | Yo me quedo justo aquí. Obviamente. | _same_ | 我就待在这儿。还能去哪儿。 |
 

@@ -121,12 +121,12 @@ ja: ひびきがずれてから、ずっとけんかしてるのよ。
 ko: 울림이 어긋난 뒤로 내내 싸우고 있단다.
 == Before stage T1 · Two Hearts, One Storm · way-up
 = story.ch7.opening.settleThem | Auntie Rinse
-en: Somebody has to go up to the Ring and settle them.
-vi: Phải có ai lên Vòng Dẫn Điện trên kia giảng hòa cho hai đứa nó.
-es: Alguien tiene que subir a ese Anillo y poner paz.
-zh: 得有人到上面的导电环去，给它们劝劝架。
-ja: だれかが上のリングまで行って、仲直りさせてあげないとね。
-ko: 누가 저 위 링까지 올라가서 둘을 화해시켜야 한단다.
+en: Somebody has to go up to the Ring, high over town, and settle them.
+vi: Phải có ai lên Vòng Dẫn Điện, tuốt trên cao kia, giảng hòa cho hai đứa nó.
+es: Alguien tiene que subir al Anillo, allá en lo alto, y poner paz.
+zh: 得有人到镇子上空的导电环去，给它们劝劝架。
+ja: だれかが町の上のリングまで行って、仲直りさせてあげないとね。
+ko: 누가 마을 위 저 링까지 올라가서 둘을 화해시켜야 한단다.
 = story.ch7.opening.acrossTheRoof | Auntie Rinse
 en: The tram's dead, so cut across the depot roof. And hold on to your socks.
 vi: Tàu điện hỏng rồi, con băng qua mái trạm tàu đi. Nhớ giữ chặt đôi vớ nha.
@@ -354,12 +354,12 @@ ja: あれは七つの音の、最後のひとつ。ふたりそろって鳴ら�
 ko: 저게 일곱 음 중 마지막이에요. 둘이 함께 울려야만 소리가 나요.
 == After stage T2 · Listen · two-short
 = story.ch7.listen.twoShort | Voltkit
-en: Seven notes. Nine elements. That's two short. …Is it just me?
-vi: Bảy nốt nhạc, mà có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hết hả?
-es: Siete notas para nueve elementos. Faltan dos. …¿Nadie más lo nota?
-zh: 元素有九种，音却只有七个。少了两个。……就我觉得怪吗？
-ja: 属性は九つあるのに、音は七つ。ふたつ足りない。…変だよね？
-ko: 음은 일곱. 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요?
+en: Seven notes, but we come in nine elements. That's two short. …Is it just me?
+vi: Bảy nốt, mà tụi mình có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hả?
+es: Siete notas, pero somos de nueve elementos. Faltan dos. …¿Nadie más lo nota?
+zh: 我们有九种元素，音却只有七个。少了两个。……就我觉得怪吗？
+ja: わたしたちの属性は九つ。なのに音は七つ。ふたつ足りない。…変だよね？
+ko: 음은 일곱, 우리 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요?
 == After stage T2 · Listen · missing-word
 = story.ch7.listen.lastWord | Auralynx
 en: And even then, the Hum's a sentence missing its last word.
@@ -729,12 +729,12 @@ ja: ひびきがずれてからは来ない。でも明かりはつけてる。�
 ko: 울림이 어긋난 뒤론 안 놀아요. 그래도 불은 켜 둬요. 혹시 모르니까요.
 == After stage T5 · Two Whole Minutes · last-switch
 = story.ch7.yard.thatLever | Coilemur
-en: That lever lights the stair to the Ring. Two Echo Captains have it.
-vi: Cần gạt kia bật đèn cầu thang lên Vòng Dẫn Điện. Hai Đội trưởng Echo đang giữ.
-es: Esa palanca enciende la escalera al Anillo. La tienen dos Capitanes Eco.
-zh: 那根拉杆能点亮通往导电环的楼梯。有两个回响队长守着。
-ja: あのレバーで、リングへの階段に明かりがつく。守ってるのはエコー隊長ふたり。
-ko: 저 레버를 당기면 링으로 가는 계단이 켜져요. 에코 대장 둘이 지키고 있어요.
+en: That lever lights the stair to the Ring. The two strongest Echoes have it.
+vi: Cần gạt kia bật đèn cầu thang lên Vòng Dẫn Điện. Hai Echo mạnh nhất đang giữ.
+es: Esa palanca enciende la escalera al Anillo. La tienen los dos Ecos más fuertes.
+zh: 那根拉杆能点亮通往导电环的楼梯。最强的两个回响守着它。
+ja: あのレバーで、リングへの階段に明かりがつく。守ってるのは最強のエコーふたり。
+ko: 저 레버를 당기면 링으로 가는 계단이 켜져요. 제일 센 에코 둘이 지켜요.
 = story.ch7.yard.sameTime | Coilemur
 en: You and me. If we drop them at the same time, even better.
 vi: Mình với bạn lo vụ này. Hạ hai đứa cùng lúc thì càng tốt.

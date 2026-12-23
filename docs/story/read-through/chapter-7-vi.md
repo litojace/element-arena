@@ -58,7 +58,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Auntie Rinse | _same_ | Phải có ai lên Vòng Dẫn Điện trên kia giảng hòa cho hai đứa nó. |
+| Auntie Rinse | _same_ | Phải có ai lên Vòng Dẫn Điện, tuốt trên cao kia, giảng hòa cho hai đứa nó. |
 | Auntie Rinse | _same_ | Tàu điện hỏng rồi, con băng qua mái trạm tàu đi. Nhớ giữ chặt đôi vớ nha. |
 
 ### Before stage T1 · Two Hearts, One Storm · thwack
@@ -169,7 +169,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Voltkit | _same_ | Bảy nốt nhạc, mà có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hết hả? |
+| Voltkit | _same_ | Bảy nốt, mà tụi mình có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hả? |
 
 ### After stage T2 · Listen · missing-word
 
@@ -344,7 +344,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coilemur | _same_ | Cần gạt kia bật đèn cầu thang lên Vòng Dẫn Điện. Hai Đội trưởng Echo đang giữ. |
+| Coilemur | _same_ | Cần gạt kia bật đèn cầu thang lên Vòng Dẫn Điện. Hai Echo mạnh nhất đang giữ. |
 | Coilemur | _same_ | Mình với bạn lo vụ này. Hạ hai đứa cùng lúc thì càng tốt. |
 | Voltkit | _same_ | Mình ở ngay đây. Chứ còn đi đâu được. |
 
