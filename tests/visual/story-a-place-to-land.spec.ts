@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { A_PLACE_TO_LAND as P } from "../../packages/shared/src/story/a-place-to-land";
 import {
   createRoom,
@@ -27,18 +27,12 @@ const SIZES = [
   { name: "ipad", width: 1180, height: 820, phone: true },
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
-const READS: Record<string, { bar: string; opens: string; lands: string }> = {
-  es: {
-    bar: "PARPADEA",
-    opens: "No aterriza si no hay dónde aterrizar.",
-    lands: "Lumiwick aterriza.",
-  },
-  vi: {
-    bar: "CHẬP CHỜN",
-    opens: "Nó không đáp nếu chẳng có chỗ đáp.",
-    lands: "Lumiwick đáp xuống.",
-  },
-};
+/** What the bar and the subtitle say, in the game's own words. */
+const said = (lang: Locale) => ({
+  bar: MESSAGES[lang]["story.keeper.flickering"].replace("{title} · ", ""),
+  opens: MESSAGES[lang]["story.line.c6NowhereToLand"],
+  lands: MESSAGES[lang]["story.line.c6Lands"],
+});
 /** Yours: the left ring, and a spot outside every ring. */
 const MINE = P.rings[1];
 const AWAY = { x: 760, y: 700 };
@@ -282,9 +276,9 @@ for (const lang of ["es", "vi"] as const)
         // It waits for you, and the arrow says where.
         await play(page, "never", 4, AWAY);
         let r = await reads(page);
-        expect(r.title).toContain(READS[lang]!.bar);
+        expect(r.title).toContain(said(lang).bar);
         expect(r).toMatchObject({
-          cue: READS[lang]!.opens,
+          cue: said(lang).opens,
           cueCut: false,
           count: "0/12",
           arrow: true,
@@ -318,7 +312,7 @@ for (const lang of ["es", "vi"] as const)
         await play(page, "never", 2.5);
         await snap(page, info, shot("tail"));
         await play(page, "over", 6);
-        expect((await reads(page)).cue).toBe(READS[lang]!.lands);
+        expect((await reads(page)).cue).toBe(said(lang).lands);
         await snap(page, info, shot("lands"));
         expect(errors).toEqual([]);
       } finally {
