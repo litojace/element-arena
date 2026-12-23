@@ -336,7 +336,7 @@ export const sunbaraRedesign: Redesign = {
   limbSwing: (turn, { lateral }) =>
     lateral ? softly(turn, LOW_FORWARD) : turn,
   armReach: { slide: 5, length: 1.35 },
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   // Clear of the fringe, which lies over the face.
   lowBrow: 2.8,
   // The rig's joints, on the shoulders and hips of this body.

@@ -8,10 +8,12 @@ import { bodyOf, furOf, headOf } from "./base";
 import { moss } from "./garden";
 import { matte } from "./materials";
 import { blush, type Kit } from "./soft";
-import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
+import { ownArms } from "./own-arms";
+import { ARM_POSES } from "./arm-poses";
+import { HANGING } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { raisedArms } from "./raised-arm";
+import { RAISED_NAILS, raisedArms } from "./raised-arm";
+import { roundClaws } from "./arm-rest";
 
 /**
  * Terradon, polished: the sleepy tortoise boy who gardens on his own shell:
@@ -262,11 +264,9 @@ export const terradonPolished: Redesign = {
     glow: "#8ed066",
     accent: "#7e6a55",
   },
-  ...PAWS,
-  raisedArms: true,
+  ...ownArms(ARM_POSES.terradon, HANGING, { tail: [122, 159] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  pivots: jointsOf({ tail: [122, 159] }),
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
@@ -286,6 +286,7 @@ export const terradonPolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          rest: ARM_POSES.terradon,
           marks: { down: plastron(100), left: plastron(80) },
           onArm: {
             left: back ? "" : pauldron(k, t, 75, 126, "stoneL"),
@@ -298,6 +299,7 @@ export const terradonPolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            under: roundClaws(RAISED_NAILS, t.fur, "horn"),
             worn: back ? "" : pauldron(k, t, 0, 0, "stone"),
           })),
         tail: back

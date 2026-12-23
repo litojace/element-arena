@@ -228,7 +228,6 @@ export const auralynxPolished: Redesign = {
     accent: "#262d5c",
   },
   ...LOW_PAWS,
-  raisedArms: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   // Its gauntlets: where a skin's cuffs go round the same wrists.

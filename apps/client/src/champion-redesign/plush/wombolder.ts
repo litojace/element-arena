@@ -14,13 +14,15 @@ import {
 import { leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { bodyOf, claws, furOf, glossyNose, headOf, napeTicks } from "./base";
+import { bodyOf, furOf, glossyNose, headOf, napeTicks } from "./base";
 import { moss } from "./garden";
 import { matte, metal, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
-import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
-import { RAISED_CLAWS, raisedArms, IN_PAWS } from "./raised-arm";
+import { ownArms } from "./own-arms";
+import { ARM_POSES } from "./arm-poses";
+import { HANGING } from "./limb-motion";
+import { RAISED_NAILS, raisedArms } from "./raised-arm";
+import { roundClaws } from "./arm-rest";
 
 /**
  * Wombolder, polished: the stubborn wombat with a boulder on its back. The
@@ -313,37 +315,29 @@ export const wombolderPolished: Redesign = {
     glow: "#96cf62",
     accent: "#939099",
   },
-  ...PAWS,
+  ...ownArms(ARM_POSES.wombolder, HANGING),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  raisedArms: true,
-  armSeat: IN_PAWS,
-  pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 6.6, 9);
-    const dig = (d: string) => claws(d, palette.dark);
     return {
       layers: {
         ...bodyOf(k, dir, {
           sleeve,
           fur: t.fur,
           belly: t.belly,
-          onArm: {
-            left: dig("M91 151l2.4 3.6M87 153.4l1.2 4.2M82 154l-.2 4.2"),
-            right: dig("M109 151l-2.4 3.6M113 153.4l-1.2 4.2M118 154l.2 4.2"),
-            side: dig("M79 149.6l-3.8 2.4M82.6 153l-2.8 3.6M88 154l-1 4.2"),
-          },
+          rest: ARM_POSES.wombolder,
         }),
         ...(arms === "raised" &&
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.belly,
             sleeve,
-            under: dig(RAISED_CLAWS),
+            under: roundClaws(RAISED_NAILS, t.fur, "horn"),
           })),
         wings: boulder(k, t, dir, skin),
         earFar: side

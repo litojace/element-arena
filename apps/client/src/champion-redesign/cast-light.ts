@@ -1,3 +1,5 @@
+import type { CreaturePart } from "../creature-design";
+import type { RaisedArms } from "./rig-limbs";
 import type { CastHand, Redesign, RedesignView } from "./registry";
 
 /** What it draws with: a rig's effects, or a test's record of them. */
@@ -16,6 +18,39 @@ export const SOFT_PAW: Record<RedesignView, CastHand> = {
 /** Where a redesigned champion casts from in a view. */
 export const castingHand = (design: Redesign, view: RedesignView): CastHand =>
   design.castHand?.[view] ?? SOFT_PAW[view];
+const OTHER_HAND: Partial<Record<CreaturePart, CreaturePart>> = {
+  armL: "armR",
+  armR: "armL",
+};
+/** The hands its light starts between: one, or both when both rise. */
+export function castingHands(design: Redesign, view: RedesignView): CastHand[] {
+  const hand = castingHand(design, view),
+    other = hand.both && OTHER_HAND[hand.part];
+  const across = ([x, y]: Point): Point => [200 - x, y];
+  return other
+    ? [
+        hand,
+        {
+          part: other,
+          at: across(hand.at),
+          raised: hand.raised && across(hand.raised),
+        },
+      ]
+    : [hand];
+}
+/** Where a hand is in the drawing its arm shows now. */
+export const handAt = (
+  { part, at, raised }: CastHand,
+  arms: RaisedArms,
+): Point =>
+  ((part === "armL" || part === "armR") && arms[part] && raised) || at;
+/** The point in the middle of some. */
+export const midpoint = (
+  points: readonly { x: number; y: number }[],
+): Point => [
+  points.reduce((sum, { x }) => sum + x, 0) / points.length,
+  points.reduce((sum, { y }) => sum + y, 0) / points.length,
+];
 /** A hand coming out from behind the body takes its light over in this far. */
 const COMING_OUT = 3;
 /**

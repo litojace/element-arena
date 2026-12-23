@@ -17,10 +17,11 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, lampLight, type Kit } from "./soft";
-import { jointsOf } from "./joints";
+import { ownArms } from "./own-arms";
+import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { LOW_PAWS } from "./limb-motion";
-import { IN_PAWS, raisedArms } from "./raised-arm";
+import { HANGING_LOW } from "./limb-motion";
+import { raisedArms } from "./raised-arm";
 
 /**
  * Voltkit, polished: the storm glider with its goggles up, wings lit by
@@ -295,6 +296,7 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
   );
 };
 
+const ARMS = ownArms(ARM_POSES.voltkit, HANGING_LOW, { tail: [106, 157] });
 export const voltkitPolished: Redesign = {
   palette: {
     light: "#fff5d2",
@@ -303,18 +305,16 @@ export const voltkitPolished: Redesign = {
     glow: "#7ff3ff",
     accent: "#27a5c9",
   },
-  ...LOW_PAWS,
-  raisedArms: true,
+  ...ARMS,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  // Over its forearm, in front of the pale wing: a string of firecrackers
-  // would be lost on the jacket.
+  // A string of firecrackers hangs over its forearm: from the paw it would
+  // reach the floor, and be lost on the jacket.
   armSeat: {
-    ...IN_PAWS,
-    down: { ...IN_PAWS.down!, rest: [122, 139], over: true },
+    ...ARMS.armSeat,
+    down: { ...ARMS.armSeat!.down!, rest: [135, 139], over: true },
   },
   lowLid: 3,
-  pivots: jointsOf({ tail: [106, 157] }),
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
@@ -326,6 +326,7 @@ export const voltkitPolished: Redesign = {
           fur: t.fur,
           belly: t.cream,
           sleeve,
+          rest: ARM_POSES.voltkit,
           marks: { up: line("M100 120V166", t.stripe, 9, 0.5) },
         }),
         ...(arms === "raised" &&

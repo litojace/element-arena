@@ -4,13 +4,15 @@ import { alongSpine, definitions, dot, flat, line, path } from "../kit";
 import { tailOf } from "../limbs";
 import { leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
-import { bodyOf, claws, furOf, glossyNose, headFrom, HEADS } from "./base";
+import { bodyOf, furOf, glossyNose, headFrom, HEADS } from "./base";
 import type { Spine } from "./materials";
 import { blush, type Kit } from "./soft";
-import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
+import { ownArms } from "./own-arms";
+import { ARM_POSES } from "./arm-poses";
+import { HANGING } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { IN_PAWS, RAISED_CLAWS, raisedArms } from "./raised-arm";
+import { RAISED_NAILS, raisedArms } from "./raised-arm";
+import { roundClaws } from "./arm-rest";
 
 /**
  * Pangrove, polished: the pangolin whose coat is living leaves. They lie in
@@ -281,37 +283,29 @@ export const pangrovePolished: Redesign = {
     glow: "#ffd05e",
     accent: "#3f9350",
   },
-  ...PAWS,
+  ...ownArms(ARM_POSES.pangrove, HANGING, { tail: [116, 152] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  raisedArms: true,
-  armSeat: IN_PAWS,
-  pivots: jointsOf({ tail: [116, 152] }),
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 9.4, 11.2);
-    const dig = (d: string) => claws(d, palette.dark);
     return {
       layers: {
         ...bodyOf(k, dir, {
           sleeve,
           fur: t.fur,
           belly: t.belly,
-          onArm: {
-            left: dig("M91 151l2.6 4.6M86.6 153.6l1.6 5M81.6 154l0 5"),
-            right: dig("M109 151l-2.6 4.6M113.4 153.6l-1.6 5M118.4 154l0 5"),
-            side: dig("M79 149.6l-4.6 2.8M82.6 153l-3.4 4.4M88 154l-1.2 5"),
-          },
+          rest: ARM_POSES.pangrove,
         }),
         ...(arms === "raised" &&
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.belly,
             sleeve,
-            under: dig(RAISED_CLAWS),
+            under: roundClaws(RAISED_NAILS, t.fur, "ivory"),
           })),
         tail: tail(k, t),
         wings: back ? mantle(t) : side ? mantleSide(t) : mantleFront(t),

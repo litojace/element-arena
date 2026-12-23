@@ -494,10 +494,10 @@ function raisedArmAssets(
   look: SkinLook | null,
   directions: readonly Facing[],
 ): RigAsset[] {
-  const arms = raisedArmsOf(id);
-  if (!arms.length) return [];
   const suffix = skinSuffix(id, look);
   return directions.flatMap((dir) => {
+    const arms = raisedArmsOf(id, dir);
+    if (!arms.length) return [];
     const render = creatureSvgRenderer(
       id,
       dir,

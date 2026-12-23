@@ -24,13 +24,19 @@
  * The pixels are painted again when the page is shown after being hidden:
  * Safari may let a canvas's pixels go meanwhile (rig-health.ts), and the
  * SVG image, kept beside them, never loses its picture.
+ *
+ * And they are painted again finer when the stage grows past what they were
+ * painted for (`sharpen`): a turned iPad, a window made wider, a graphics
+ * level picked again. They used to keep the size of the first load, and a
+ * stage twice as wide then showed them stretched (22 Dec 2026).
  */
 import type Phaser from "phaser";
 import { onShown } from "../app/lifecycle";
 import type { BakedSprite } from "../plaza/plaza-sprite";
 import { addCanvasTexture } from "../canvas-texture";
-import { artWidths } from "./assets";
+import { artWidths, type RigAsset } from "./assets";
 import type { SheetCell } from "./part-sheet";
+import { sizedRigSvg } from "./rig-textures";
 import { drawAtShare, type DrawnSource } from "./shrunk-texture";
 
 /** A part kept as pixels: its drawing, and its pixels at their full size. */
@@ -132,6 +138,14 @@ function paint(part: PaintedPart, canvas = painted(part)) {
   });
 }
 
+/** A drawing decoded and ready to paint. */
+async function decoded(url: string) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
 /** Under this many texture px an art unit, textureResolution reads 1. */
 const LEAST_RESOLUTION = 1.1;
 
@@ -147,6 +161,12 @@ export interface RigPixels {
    * part here is left alone.
    */
   setShare(key: string, share: number): void;
+  /**
+   * Paint these parts again at `scale` texture pixels per art unit, those
+   * painted coarser: one after the other, each swapped in place, so the rig
+   * on show keeps its pose and never blinks. A newer call ends an older one.
+   */
+  sharpen(assets: readonly RigAsset[], scale: number): Promise<void>;
 }
 
 /**
@@ -195,6 +215,7 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
     stopShown();
     for (const key of [...parts.keys()]) removed(key);
   });
+  let run = 0;
   return {
     add(key, sheet, cell) {
       const { width, height } = cell;
@@ -223,6 +244,39 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
       if (next === part.share) return;
       part.share = next;
       show(part);
+    },
+    async sharpen(assets, scale) {
+      const mine = ++run;
+      for (const { key, url, width, height } of assets) {
+        const part = parts.get(key),
+          w = Math.round(width * scale),
+          h = Math.round(height * scale);
+        if (!part || part.width >= w) continue;
+        const sized = sizedRigSvg(url, w, h);
+        if (!sized) continue;
+        let svg: HTMLImageElement;
+        try {
+          svg = await decoded(sized);
+        } catch (error) {
+          console.warn(
+            `rig-raster: ${key} did not decode at ${w}×${h}; it stays at ${part.width}×${part.height}`,
+            error,
+          );
+          continue;
+        }
+        // Meanwhile a newer call may have begun, or the part have gone.
+        if (mine !== run) return;
+        if (parts.get(key) !== part) continue;
+        part.svg = svg;
+        part.cell = undefined;
+        part.width = w;
+        part.height = h;
+        part.source.width = w;
+        part.source.height = h;
+        part.source.resolution = w / width;
+        part.texture.get().setSize(w, h);
+        paint(part);
+      }
     },
   };
 }

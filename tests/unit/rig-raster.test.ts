@@ -264,4 +264,86 @@ describe("a canvas-drawn stage keeps its rig parts as pixels", () => {
     expect(textures.count("removetexture")).toBe(0);
     expect(page.count("visibilitychange")).toBe(0);
   });
+
+  describe("painted finer when its stage grows", () => {
+    const SVG = `data:image/svg+xml;base64,${btoa('<svg width="60" height="45"><path d="M0 0"/></svg>')}`;
+    const asset = { key: KEY, url: SVG, width: 60, height: 45 } as never;
+    let decode: (image: FakeImage & { src: string }) => Promise<void>;
+    beforeEach(() => {
+      decode = async () => {};
+      vi.stubGlobal(
+        "Image",
+        class extends FakeImage {
+          src = "";
+          constructor() {
+            super("finer");
+          }
+          decode() {
+            return decode(this);
+          }
+        },
+      );
+    });
+
+    it("paints the drawing again at the new size, in the same texture", async () => {
+      const { textures, pixels } = stage();
+      const t = texture(new FakeImage("head"));
+      textures.emit("addtexture", KEY, t);
+      await flush();
+      const done = pixels.sharpen([asset], 5);
+      await done;
+      expect(canvases).toHaveLength(2);
+      expect(canvases[1]).toMatchObject({ width: 300, height: 225 });
+      expect(canvases[1].drawn[0]).toMatchObject({ w: 300, h: 225 });
+      // Decoded at that size, never the old picture stretched.
+      const drawn = canvases[1].drawn[0].image as { name: string; src: string };
+      expect(drawn.name).toBe("finer");
+      expect(atob(drawn.src.split(",")[1])).toContain('width="300px"');
+      // The rig's image keeps its size: more pixels an art unit, no more.
+      expect(t.source[0]).toMatchObject({
+        width: 300,
+        height: 225,
+        resolution: 5,
+      });
+      expect(t.frame).toEqual({ width: 300, height: 225 });
+      expect(bitmaps[0].closed).toBe(true);
+    });
+
+    it("leaves alone a part as fine already, and never paints coarser", async () => {
+      const { textures, pixels } = stage();
+      const t = texture(new FakeImage("head"), 300, 225);
+      textures.emit("addtexture", KEY, t);
+      await pixels.sharpen([asset], 5);
+      await pixels.sharpen([asset], 2);
+      expect(canvases).toHaveLength(1);
+    });
+
+    it("drops a finer picture nobody wants any more", async () => {
+      const { textures, pixels } = stage();
+      const t = texture(new FakeImage("head"));
+      textures.emit("addtexture", KEY, t);
+      let arrive!: () => void;
+      decode = () => new Promise((done) => (arrive = done));
+      // The look was let go while its picture decoded.
+      const gone = pixels.sharpen([asset], 5);
+      textures.emit("removetexture", KEY);
+      arrive();
+      await gone;
+      expect(canvases).toHaveLength(1);
+    });
+
+    it("keeps the part it has when the finer one will not decode, and says so", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { textures, pixels } = stage();
+      const t = texture(new FakeImage("head"));
+      textures.emit("addtexture", KEY, t);
+      decode = () => Promise.reject(new Error("no memory"));
+      await pixels.sharpen([asset], 5);
+      expect(t.source[0]).toMatchObject({ width: 120, resolution: 1 });
+      expect(warn.mock.calls[0][0]).toContain(
+        `${KEY} did not decode at 300×225`,
+      );
+      warn.mockRestore();
+    });
+  });
 });

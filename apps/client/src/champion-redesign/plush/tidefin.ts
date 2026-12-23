@@ -5,7 +5,8 @@ import { bodyOf, furOf, headOf } from "./base";
 import { matte, metal } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
+import { ONE_HANGS } from "./limb-motion";
+import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { raisedArms } from "./raised-arm";
 
@@ -314,8 +315,7 @@ export const tidefinPolished: Redesign = {
     glow: "#ff86b0",
     accent: "#27386f",
   },
-  ...PAWS,
-  raisedArms: true,
+  ...ONE_HANGS,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   propArm: {
@@ -357,6 +357,7 @@ export const tidefinPolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          rest: ARM_POSES.tidefin,
           held,
           marks: {
             up: [

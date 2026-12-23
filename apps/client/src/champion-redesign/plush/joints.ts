@@ -6,7 +6,7 @@ type Point = readonly [number, number];
  * right, or facing left in profile). The rig turns each layer about its
  * joint, so a joint off the shoulder swings the arm away from the body.
  */
-interface Roots {
+export interface Roots {
   arm?: Point;
   leg?: Point;
   tail?: Point;

@@ -1,5 +1,5 @@
 import type { Facing } from "../animation/controller";
-import type { Redesign } from "./registry";
+import { isLateral, type Redesign } from "./registry";
 
 /** What the rig's image of an arm lets a pose change. */
 interface Limb {
@@ -8,7 +8,6 @@ interface Limb {
   scaleY: number;
 }
 type Arms = Record<"armL" | "armR", Limb>;
-const isLateral = (dir: Facing) => dir === "left" || dir === "right";
 
 /** The game's arm pose, turned into what this design's limbs do with it. */
 export function swingLimbs(
@@ -59,8 +58,8 @@ const REACH_FROM = 0.4,
  * Where the drawing of a raised arm takes over, and where it gives way again
  * (radians): apart, so an arm that hovers there doesn't flicker.
  */
-const RAISED_AT = 0.62,
-  LOWERED_AT = 0.46;
+export const RAISED_AT = 0.62;
+const LOWERED_AT = 0.46;
 /** Its length as it takes over: the paw is where the resting arm's was. */
 const RAISED_FROM = 0.84;
 /** Which arms show the drawing made for being raised. */
