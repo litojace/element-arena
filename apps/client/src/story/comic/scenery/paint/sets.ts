@@ -14,6 +14,7 @@ import { ROOTS_THINGS_SET } from "./roots-things";
 import { ROOTS_TUNNEL_SET } from "./roots-tunnel";
 import type { ScenerySet } from "./scene-picture";
 import { HUM_SET } from "./hum-lights";
+import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { SHALLOWS_SET } from "./shallows";
 import { SHALLOWS_COURT_SET } from "./shallows-court";
 import { SHALLOWS_DOCK_SET } from "./shallows-dock";
@@ -21,6 +22,7 @@ import { SHALLOWS_DUSK_SET } from "./shallows-dusk";
 import { SHALLOWS_EVENING_SET } from "./shallows-evening";
 import { SHALLOWS_MARSH_SET } from "./shallows-marsh";
 import { SHALLOWS_NIGHT_SET } from "./shallows-night";
+import { SHALLOWS_PRACTICE_SET } from "./shallows-practice";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
 import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { ARENA_PILLAR_SET } from "./arena-pillar";
@@ -28,10 +30,17 @@ import { ARENA_SET } from "./arena";
 import { BELONGINGS_SET } from "./belongings";
 import { BOARD_SET } from "./board";
 import { CAMP_SET } from "./camp";
+import { CLUES_SET } from "./clues";
 import { CANYON_SET } from "./canyon";
 import { CARD_SET } from "./card";
 import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
 import { COLUMNS_SET } from "./columns";
+import { GARDENS_SET } from "./gardens";
+import { DOZY_HEIGHTS_SET } from "./dozy-heights";
+import { HOLLOW_SET } from "./hollow";
+import { PLAZA_SET } from "./plaza";
+import { PRISMELL_SHAPE_SET } from "./prismell-shape";
+import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
 import { MAP_NIGHT_SET } from "./map-night";
@@ -39,17 +48,14 @@ import { FINALE_GOODBYES_SET } from "./finale-goodbyes";
 import { GATE_SET } from "./gate";
 import { HEIGHTS_SET } from "./heights";
 import { HOLES_SET } from "./holes";
-import { HOLLOW_SET } from "./hollow";
 import { LANDING_SET } from "./landing";
 import { PEBBLES_SET } from "./pebbles";
-import { PLAZA_SET } from "./plaza";
 import { PLAZA_EVENING_SET } from "./plaza-evening";
 import { RUBBLE_SET } from "./rubble";
 import { SEVEN_CARDS_SET } from "./seven-cards";
 import { SHUTTERS_SET } from "./shutters";
 import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
-import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { VALE_NIGHT_SET } from "./vale-night";
@@ -65,7 +71,9 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SHALLOWS_MARSH_SET,
   SHALLOWS_EVENING_SET,
   SHALLOWS_COURT_SET,
+  SHALLOWS_PRACTICE_SET,
   SHALLOWS_NIGHT_SET,
+  GARDENS_SET,
   SHALLOWS_THINGS_SET,
   COILWORKS_FLOOR_SET,
   COLUMNS_SET,
@@ -84,8 +92,13 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   ROOTS_THEN_SET,
   ROOTS_THINGS_SET,
   SQUARE_SET,
-  INKPURR_SHAPE_SET,
+  PLAZA_SET,
+  DOZY_HEIGHTS_SET,
+  CLUES_SET,
   TIDELOTL_SHAPE_SET,
+  SNOOZAKU_SHAPE_SET,
+  INKPURR_SHAPE_SET,
+  PRISMELL_SHAPE_SET,
   ARENA_PILLAR_SET,
   BELONGINGS_SET,
   BOARD_SET,
@@ -100,7 +113,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   HOLES_SET,
   LANDING_SET,
   PEBBLES_SET,
-  PLAZA_SET,
   PLAZA_EVENING_SET,
   RUBBLE_SET,
   SEVEN_CARDS_SET,

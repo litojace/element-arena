@@ -8,6 +8,8 @@ import { CAMP_BACKDROPS } from "./camp";
 import { CANYON_BACKDROPS } from "./canyon";
 import { COILWORKS_BACKDROPS } from "./coilworks";
 import { COLUMNS_BACKDROPS } from "./columns";
+import { DOZY_HEIGHTS_BACKDROPS } from "./dozy-heights";
+import { GARDENS_BACKDROPS } from "./gardens";
 import { GATE_BACKDROPS } from "./gate";
 import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
@@ -29,9 +31,11 @@ export const BACKDROP_FILES = [
   CANYON_BACKDROPS,
   COILWORKS_BACKDROPS,
   COLUMNS_BACKDROPS,
+  DOZY_HEIGHTS_BACKDROPS,
+  GARDENS_BACKDROPS,
+  HOLLOW_BACKDROPS,
   GATE_BACKDROPS,
   HEIGHTS_BACKDROPS,
-  HOLLOW_BACKDROPS,
   HUM_BACKDROPS,
   MAP_BACKDROPS,
   PLAIN_BACKDROPS,
@@ -50,6 +54,8 @@ const ALL = {
   ...CANYON_BACKDROPS,
   ...COILWORKS_BACKDROPS,
   ...COLUMNS_BACKDROPS,
+  ...DOZY_HEIGHTS_BACKDROPS,
+  ...GARDENS_BACKDROPS,
   ...GATE_BACKDROPS,
   ...HEIGHTS_BACKDROPS,
   ...HOLLOW_BACKDROPS,

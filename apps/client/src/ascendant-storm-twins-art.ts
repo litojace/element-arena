@@ -25,8 +25,8 @@ import { RULES, type Snapshot } from "@arena/shared";
 import {
   ASCENDANT_STORM_TWINS as A,
   STORM_TWINS as S,
+  mirrorSign,
   type RaidWarning,
-  type StormMirror,
 } from "../../../packages/shared/src/raid";
 import type { Fx } from "./fx-engine";
 import type { BossCast } from "./boss-performance";
@@ -74,12 +74,6 @@ export const RAIDER_SIGN = { x: 46, y: -34, r: 21 };
  */
 const MARK_DEPTH = 2.95;
 
-/** A raider's sign right now (alone, it flips at flipAt). */
-export function mirrorSign(m: StormMirror, id: string, now: number) {
-  const s = m.signs.find((x) => x.playerId === id)?.sign;
-  if (s === undefined) return undefined;
-  return m.flipAt !== undefined && now >= m.flipAt ? (-s as 1 | -1) : s;
-}
 /** The twin `myId`'s hits discharge in a Mirror Charge (still charged), if any. */
 export function mirrorTwinFor(state: Snapshot, myId: string) {
   const r = state.raid;

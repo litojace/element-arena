@@ -7,9 +7,8 @@
    Colour (CLAUDE.md, rules 2 and 3): the kicker "Story" and the rays wear
    --mode-story, as the Story tile on PLAY does. Gold is Continue, Start,
    Play and Read, the stars and the coins. Cream is what is chosen (the
-   region's or stop's ring, the switch). Each region wears its Keeper's
-   roster colour (RAID_BOSSES[id].color), with its note beside it; a
-   chapter's card its element's (--el-*). Words are ink or cream. */
+   region's or stop's ring, the switch). A region, its Keeper's note and a
+   chapter's card all wear the Keeper's element (--el-*). Words are ink or cream. */
 :root[data-ui="poster"] .wm-screen {
   --rs: var(--mode-story);
   --wm-card-w: 236px;
@@ -712,16 +711,17 @@
   }
 }
 /* A small phone held sideways: eight name plates don't fit round the
-   Spire, so a locked region shows its art and note only; the card beside
-   the map names the one picked. The finale has no name to show, and stands
-   lowest: its stars take the room. */
+   Spire, so each region has one line under its art: the chosen one its
+   name (the card beside the map counts its stars), the others their
+   stars. */
 @media (max-height: 420px) and (max-width: 900px) {
-  :root[data-ui="poster"] .wm-region:is(.is-locked, .is-finale) .wm-name {
+  :root[data-ui="poster"] .wm-region:not(.is-picked) .wm-name,
+  :root[data-ui="poster"] .wm-region.is-picked .wm-count {
     display: none;
   }
-  /* Clear of the ring round it when it is picked (7 px). */
-  :root[data-ui="poster"] .wm-region.is-finale .wm-count {
-    margin-top: 8px;
+  :root[data-ui="poster"] .wm-region.is-picked .wm-name {
+    max-width: none;
+    white-space: nowrap;
   }
 }
 /* A desktop: the same map, larger (mobile landscape is the size it is

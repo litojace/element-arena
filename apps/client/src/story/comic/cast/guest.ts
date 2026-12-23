@@ -12,6 +12,7 @@ import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
+import type { Arms } from "../comic-timing";
 import type { Room } from "../still-sheet";
 import type { Carried } from "./carried";
 
@@ -30,12 +31,18 @@ export interface RigFrame {
   lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How far its arms are held out (champions). */
+  arms?: Arms;
+  /** How far into its panel, ms; none in a still, which shows the end. */
+  ms?: number;
   /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
   wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
   /** Its eyes closed in sleep (champions, pets, Fawnfare). */
   asleep?: boolean;
+  /** Nothing flies off it at random (AnimationPose.noSparks, champions). */
+  noSparks?: boolean;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */
@@ -73,14 +80,16 @@ export interface ComicRig {
   destroy(): void;
 }
 
+/** A figure's middle over its feet, in rig units: what it turns about. */
+export const FIGURE_MIDDLE = 45;
+/** An order's tilt in radians. */
+export const tiltOf = (order: PoseOrder) => ((order.tilt ?? 0) * Math.PI) / 180;
+
 export interface RigPart {
   key: string;
   painted: number;
   setShare(share: number): void;
 }
-
-/** An order's tilt in radians. */
-export const tiltOf = (order: PoseOrder) => ((order.tilt ?? 0) * Math.PI) / 180;
 
 /** Makes a figure in a scene, over those of a lower `depth`. */
 export type RigMaker = (
@@ -119,6 +128,11 @@ export interface Guest {
    * a long shadow.
    */
   room?: Partial<Room>;
+  /**
+   * In a `light` it draws its shadow itself: it is sized and stood by its
+   * body, measured in none (comic-actors.ts inOwnLook).
+   */
+  ownShadow?: true;
   /** The painted pictures it always has with it (carried.ts). */
   pictures?: readonly string[];
   /** What it carries, and where on it (carried.ts). */

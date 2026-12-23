@@ -122,7 +122,9 @@ describe("where a bubble's words break", () => {
       "、|お日さまが",
     );
     expect(cut("何でもお見通しのわたし。", "ja")).toContain("|お見通しの");
-    expect(cut("那边就闻到麻糬香了", "zh-Hans")).toContain("麻糬");
+    expect(cut("那边就闻到麻薯香了", "zh-Hans")).toContain("麻薯");
+    expect(cut("以前切磋留下来的残影", "zh-Hans")).toContain("残影");
+    expect(cut("村里人正轮班坐在上面", "zh-Hans")).toContain("轮班");
     expect(cut("却再也听不见对方的音。", "zh-Hans")).toContain("|听不见|");
     // Another word before 不见 stays apart, and a lost child whole.
     expect(cut("现在不见咯。", "zh-Hans")).toBe("现在|不见咯。");

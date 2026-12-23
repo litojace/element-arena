@@ -6,7 +6,7 @@
 import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
 import type { ComicProp, ComicPuff, PictureProp } from "./comic-types";
-import { el, placed } from "./panel-nodes";
+import { el, placed, setAfloat } from "./panel-nodes";
 import { timed } from "./timed-picture";
 
 /** Finds a prop's painted picture: undefined where it has none. */
@@ -52,6 +52,24 @@ function running(
   return box;
 }
 
+/** What is struck in a box gives way for a moment (PictureProp.struck). */
+function struck(
+  picture: HTMLElement,
+  over: HTMLCanvasElement | undefined,
+  { at, foot }: NonNullable<PictureProp["struck"]>,
+  source: HTMLCanvasElement,
+) {
+  const box = boxOf(picture, source);
+  if (over) box.append(copyOver(over, "is-round"));
+  box.style.setProperty("--foot", `${foot}%`);
+  // One animation a blow, each from its own moment.
+  box.style.setProperty(
+    "--blows",
+    at.map((ms) => `sc-prop-struck 0.62s ease-in ${ms}ms`).join(", "),
+  );
+  return box;
+}
+
 /**
  * A prop, set to come, move and go, with its words lettered on it. The
  * outermost element says it is in front: the live cast goes in under it
@@ -73,7 +91,18 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   if (p.motion) classes.push(`is-${p.motion.kind}`);
   const picture = placed(source, classes.join(" "), p.spot, p.tilt);
   picture.dataset.picture = p.picture;
+  if (p.afloat) setAfloat(picture, p.spot);
   if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
+  for (const stop of ["via", "to"] as const) {
+    const spot = p.motion?.[stop];
+    if (!spot) continue;
+    picture.style.setProperty(`--${stop}-x`, `${spot.x * 100}%`);
+    picture.style.setProperty(`--${stop}-y`, `${spot.y * 100}%`);
+  }
+  if (p.struck) {
+    const over = painted?.({ picture: p.struck.picture, spot: p.spot });
+    return [struck(picture, over, p.struck, source)];
+  }
   if (p.runs) {
     const over = painted?.({ picture: p.runs.picture, spot: p.spot });
     return [running(picture, over, p.runs, source)];

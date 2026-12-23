@@ -263,6 +263,22 @@ to the ground under its mountain (`lifts`: when it looks up from it).
 lantern hangs on a post). A thing in hand with `fillsHands` (`has`) does the
 same for a champion whose own look holds something, which would lie over it.
 
+`asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
+on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
+a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
+for all, so a silhouette of "you" may wave. `lamp` is where a lamp
+behind a figure stands, in percent of the panel: the figure throws a soft
+shadow of its own shape, away from the lamp (`cast-shadow.ts`). Only for one
+that stays where it stands.
+
+A figure that needs more room round it than a champion does (a long cast
+shadow) says so in its guest's `room`: every still is painted on one sheet
+(`still-sheet.ts`), and what reaches past its cell shows in its neighbour's
+picture. A pet guest may take other `colors` than its look's
+(`villagers.ts`). Where one guest stands in a panel more than once
+(Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
+among the panel's actors.
+
 ## Where the cast stands
 
 Feet in one row share one line; a row behind is at least 4 % higher, and
@@ -313,9 +329,14 @@ story's own name on its last page.
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
   place. `front` puts it over the cast; `motion` moves it once or a few
   times (`wobble`, `shiver`, `bob`, `swing`, `hop`; `tip` leans it over to its
-  `tilt`); `slide` brings it in, faster and faster with `falls`; `words` letters a line on it
-  in the player's language, never in the picture.
+  `tilt`); `words` letters a line on it in the player's language, never in the
+  picture. `at` and `until` say when it comes and goes, `slide` brings it in
+  from the side (faster and faster with `falls`), and an actor named `aboard`
+  rides it with the same easing (the boat). A sound `ofMotion` is dropped with
+  Reduce motion, whose panel stands still.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
+- **`front`** on a piece of a layer puts it before who stands in that layer
+  (`layer: "mid"`): the side of the boat they sit in.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
 - **`light: "dim"`** on a backdrop makes the caption cream.
@@ -335,6 +356,50 @@ story's own name on its last page.
   yourself.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
+
+## Things that come and go
+
+All times are ms from the panel's start. With Reduce motion everything is
+where it ends up, at once.
+
+**A picture**, a prop or a backdrop's piece alike (`timed-picture.ts`):
+
+| Field            | What it does                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`, `until`    | It fades in, and out, over `over` ms (600 if not given).                                                                                                          |
+| `slide`          | It comes to its place from `from`. `asLeg: true` gives it the pace of an actor's leg, so a boat and who sits in it move as one: the same `at`, `ms` and distance. |
+| `grow`           | It grows to its size from a point (`about`), or runs out over the ground from one: `from: { x: 0.2, y: 1 }` changes only its width.                               |
+| `always`         | Its fades are the story itself (lanterns going out): they play with Reduce motion too.                                                                            |
+| `front` (a prop) | Over the cast. It may be timed as well.                                                                                                                           |
+| `rung` (a piece) | A bell: it swings from its `hook` and settles.                                                                                                                    |
+
+**A figure** (`ComicActor`):
+
+- `legs` take it off its spot, each to a place counted from the spot:
+  `walk`, `run`, or no gait (it slides, it floats); `up` and `leap` lift it
+  while its shadow stays on the ground. `begins` is where it starts.
+- `turns` change the way it looks. Every way it looks is painted before the
+  comic opens (`facingsOf`), so a new way to change it goes through there.
+- `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
+- `floats` lifts it off its shadow for the whole panel.
+- `has` puts a painted thing in its hand or under its arm (`tucked`). Two
+  figures hand it over with the same time: `until` on one, `from` on the
+  other.
+- `turned` turns it over about its own middle, as one figure: washed up on
+  its head, or (180, with `echo`) its own picture in the water.
+- `layer: "mid"` or `"near"` stands it in that layer's picture, so it keeps
+  its place in the scene at every panel shape. It keeps its still pose.
+- A name tag doesn't walk with its figure: tag "you" only where it stands.
+
+**Words and sounds.** A sound's `until` fades it out, for one that must be
+gone before the words. A `\n` breaks its line, in every language's own
+place. A bubble that would cover words said earlier moves down clear of
+them, but never onto its speaker's head: if two lines and a head don't fit,
+move the figure or split the page. `darkSky` on a backdrop makes its
+captions cream.
+
+`tests/unit/story-comic-moves.test.ts` holds the figures' side,
+`tests/visual/story-comic-timed.spec.ts` the pictures'.
 
 ## Shadows
 
@@ -404,13 +469,61 @@ cues: [
 A comic's recordings load when it opens, all its panels' cues name and no
 others (`comicRecordings`): nothing to list by hand.
 
+## Someone in the scenery
+
+An actor's spot is a part of the **panel**, and a panel's shape changes with
+the screen: a figure put "on the street" at 667×375 stands off it on a
+desktop. Someone who belongs to a place in the picture (asleep in a street,
+on a crate) says which layer they stand in, and their spot is then a part
+of **that layer's picture**:
+
+```ts
+{ who: "dew", pose: "wave", at: 0.3, asleep: true, tilt: -15,
+  layer: "mid", spot: { x: 35, bottom: 23.4, height: 11.5 } }
+```
+
+They keep their still, breathe slowly, and move with the layer. A painted thing that moves takes `layer` too
+(`motion: { kind: "stir", at: 2000 }`, a sheep turning in its sleep).
+
+## Lying down, upside down, dropping in
+
+`tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
+asleep on its feet, 90 lies on its side, 180 hangs upside down. A skin's
+effects (a halo, sparks) turn with it (`FighterRig.turn`). Its spot is the
+turned figure's: its lowest point, and its height as it lies. Give one in
+the air or on a thing `noShadow`. A bubble points at an upside-down
+speaker's cheek, on the bubble's own side.
+
+`fall: { at, ms }` drops an actor in from over the panel, faster and
+faster, landing at `at + ms`: put the landing's sound, lettering and shake
+there. With Reduce motion it is simply there from the landing on.
+
+A camera with an `at` holds its first shot until then ("holds, then pushes
+in"). A bubble's tail aims where its speaker is **at the end**, so on a big
+push in let the bubble pop in once the camera is most of the way there.
+Rigs are drawn sharp for a zoom up to 2.
+
+## Asleep
+
+`asleep: true` closes a pet's eyes in soft curves (`cast/closed-eyes.ts`),
+in every look and view; lean it well over too (`tilt` 14 or so), or at phone
+size it only looks pleased. The `heights-bubble` picture with
+`motion: { kind: "snooze", at }` is the bubble at its nose (its neck is the
+picture's upper left), and a small "z" with a `layer` stays by its sleeper
+at every size: over one sleeper at a time.
+
+A place with a low sun says which side it is on (`sun: "left"` in its
+backdrop): the cast's shades then reach away from it, as the painted ones
+do.
+
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
 drift up and fade (`drift: true`), or sink away from you (`drift: "down"`, a
 hum into a well). One that doesn't drift stays: keep two apart. The letters
-are the same in every language:
-`text: "KRUMP!"`. For the few that are written in each (a note's name, a
+are the same in every language: `text: "KRUMP!"`. `until` takes one away again
+before a bubble needs its place, and `tinted` gives it the scene's element
+colour. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
 
 Their ink edge is an SVG outline under each line (`story/lettering.ts`,

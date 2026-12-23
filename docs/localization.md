@@ -31,7 +31,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Updates, full screen help, invitations, sharing, Credits (`misc`)                               | translated |
 | Spire (climb, floors, blessings, briefings, battle HUD line, results)                           | translated |
 | PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)                   | translated |
-| Story mode (behind its flag): comics (`story.*`), the world map and Notebook (`storymap.*`)     | translated |
+| Story mode (behind its flag): chapters 1 and 5 (`story.*`), the map and Notebook (`storymap.*`) | translated |
 | The age gate's statements, account deletion messages                                            | English    |
 | Privacy policy, terms, store listings                                                           | English    |
 
@@ -281,7 +281,7 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
 | The Hum (story)          | Tiếng Ngân                  | el Son                               | 共鸣               | ひびき                         | 울림                 |
 | The wrong note (story)   | Nốt sai                     | la nota equivocada                   | 错音               | まちがった音                   | 틀린 음              |
-| Encore (story)           | Encore                      | Encore                               | Encore             | アンコール                     | 앙코르               |
+| Encore (story)           | Encore                      | Encore                               | 返场               | アンコール                     | 앙코르               |
 | Echo (Spire, story)      | Echo                        | Eco                                  | 回响               | エコー                         | 에코                 |
 | Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
 | Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |

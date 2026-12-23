@@ -119,8 +119,8 @@ const KEEPERS: readonly ComicActor[] = [
 
 const FRIENDS: readonly ComicActor[] = [
   // The left of the square, far row then near: each far one in a gap.
-  round("sunbara", -2.6, "far", "right"),
-  round("duskveil", 2.4, "far", "right"),
+  round("sunbara", 1, "far", "right"),
+  round("duskveil", 4.8, "far", "right"),
   round("pangrove", 8.5, "far", "right"),
   round("astrabun", 14.8, "far", "right"),
   round("mystowl", 21.2, "far", "right"),

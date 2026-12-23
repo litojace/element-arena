@@ -88,6 +88,11 @@ export interface AnimationPose {
    */
   noEffects?: boolean;
   /**
+   * Nothing flies off it: no spark, ember or dust, which come at random. A
+   * comic's still that its figure is measured by (comic-actors.ts).
+   */
+  noSparks?: boolean;
+  /**
    * Seen close (a story comic): a puff of smoke or dust has a soft edge. At a
    * fight's size a flat disc looks the same, and costs a phone less.
    */
@@ -103,6 +108,13 @@ export interface AnimationPose {
    * the viewer's right over 0 (a story comic).
    */
   crest?: number;
+  /**
+   * How far the near arm swings out with what it holds, radians, over its
+   * pose (a story comic: Astrabun holds its mallet out to someone).
+   */
+  reach?: number;
+  /** The same of its other arm, whose paw holds nothing of its own. */
+  offer?: number;
   /** Shell Up: pulled into the shell, so only the shell shows. */
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */

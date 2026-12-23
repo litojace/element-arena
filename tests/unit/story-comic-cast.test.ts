@@ -2,7 +2,7 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
-import { GUESTS } from "../../apps/client/src/story/comic/cast";
+import { GUESTS, faceOf } from "../../apps/client/src/story/comic/cast";
 import {
   cragmuffBody,
   hornLight,
@@ -82,14 +82,16 @@ describe("a comic's figures", () => {
         if (!a.tag) continue;
         const { from, to } = cameraOf(panel);
         for (const [shot, camera] of Object.entries({ from, to })) {
-          const foot = throughCamera(
-            {
-              x: a.spot.x,
-              y: 100 - Math.max(4.5, a.spot.bottom - UNDER_FEET),
-            },
-            { width: 100, height: 100 },
-            camera,
-          );
+          const shown = (y: number) =>
+            throughCamera(
+              { x: a.spot.x, y },
+              { width: 100, height: 100 },
+              camera,
+            );
+          // A camera on its way down from the sky hasn't come to them yet:
+          // not even their head is in (chapter 3's first panel).
+          if (shown(100 - a.spot.bottom - a.spot.height).y >= 100) continue;
+          const foot = shown(100 - Math.max(4.5, a.spot.bottom - UNDER_FEET));
           expect
             .soft(foot.y, `${at}: ${a.who}'s name, ${shot}`)
             .toBeLessThan(99.5);
@@ -112,7 +114,8 @@ describe("a comic's figures", () => {
   it('asks "you", who may be anyone in any skin, for no entrance or finale', () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
-        if (a.who !== "you") continue;
+        // (A silhouette's wave is one plain wave: animation/plain-wave.ts.)
+        if (a.who !== "you" || a.silhouette) continue;
         const moves = [
           a.pose,
           ...[...(a.holds ?? []), ...(a.beats ?? [])].map((m) => m.pose),
@@ -120,6 +123,15 @@ describe("a comic's figures", () => {
         for (const move of ["wave", "victory"])
           expect(moves, `${at}`).not.toContain(move);
       }
+  });
+
+  // The teahouse, 23 Dec: someone new in the cast moved Duskveil's place in
+  // the list, and its words' tail went to Old Plum.
+  it("points each bubble that names its actor at the one who speaks", () => {
+    for (const { at, panel } of panels)
+      for (const b of panel.bubbles ?? [])
+        if (b.from !== undefined)
+          expect(panel.actors[b.from]?.who, `${at}: ${b.line}`).toBe(b.who);
   });
 
   it("has no guest that no panel draws", () => {
@@ -158,6 +170,19 @@ describe("a crest that bends (Pangrove's sprout)", () => {
   it("keeps its panel playing until the last tug is over", () => {
     const panel = { width: 1, ms: 100, backdrop: "columns", actors: [sprout] };
     expect(motionEnds(panel as never)).toBeGreaterThanOrEqual(2420);
+  });
+});
+
+describe("a tail to Snoozaku", () => {
+  it("from its side stops at its cheek's edge, not at its eye", () => {
+    // Its face was marked on a narrower head: a tail ran on to its eye.
+    const { right } = faceOf({
+      who: "snoozaku",
+      pose: "idle",
+      facing: "down",
+      spot: { x: 50, bottom: 36, height: 24 },
+    })!;
+    expect(right).toBeGreaterThanOrEqual(0.95);
   });
 });
 

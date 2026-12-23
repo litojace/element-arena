@@ -51,6 +51,9 @@ export interface ScenePiece extends PictureTiming {
    * scene at every panel size, which a prop (placed by the panel) can't.
    */
   box?: SceneBox;
+  /** In front of who stands in its layer (ComicActor.layer): the side of the
+   *  boat they sit in. */
+  front?: true;
 }
 
 /** A place in the frame: its left and top, its size, in the frame's units. */
@@ -100,34 +103,6 @@ export interface FloorThing {
   /** How high it reaches, if it is low: whoever's feet are above that is
    *  behind it (a nest, a root lying on the floor). */
   top?: number;
-}
-
-/**
- * A place's perspective, read off its picture before anyone is placed in it
- * (owner, 22 Dec: "phân tích khung cảnh ... trước khi đặt nhân vật"). Heights
- * are in percent of the panel, from its foot, as an actor's spot is.
- *
- * Feet go on the open floor, under `wall`. The nearer the bigger: a figure's
- * height goes with how far its feet lie under `eye`. comic-feet.ts (the
- * visual tests) holds every panel to these notes.
- */
-export interface Floor {
-  /** Its eye line: where its floor's lines meet. */
-  eye: number;
-  /** Where the floor ends: the foot of the wall, the hedge, the water. */
-  wall: number;
-  /** What stands on it. */
-  things?: readonly FloorThing[];
-}
-
-/** A pillar, a pot, a step, a bench: what no figure may stand inside. */
-export interface FloorThing {
-  what: string;
-  /** From its left to its right, in the frame's units. */
-  from: number;
-  to: number;
-  /** Where it meets the floor: whoever stands before it has its feet lower. */
-  foot: number;
 }
 
 /** A place on the floor: `x` in the frame's units, `up` in percent of the

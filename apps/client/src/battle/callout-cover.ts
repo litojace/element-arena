@@ -67,5 +67,8 @@ export const behindCallout = (line: CalloutBox | null, plate: Plate) =>
 /** How much of a plate shows: a fallen fighter's is dim, one behind the
  * line fades (the fade itself is the theme's, battle-hud.css). `shown`: how
  * much a story's own words over the court leave of it, 0 to 1. */
-export const plateOpacity = (alive: boolean, behind: boolean, shown = 1) =>
-  behind ? `${Number(BEHIND) * shown}` : `${(alive ? 1 : 0.4) * shown}`;
+export function plateOpacity(alive: boolean, behind: boolean, shown = 1) {
+  const whole = behind ? Number(BEHIND) : alive ? 1 : 0.4;
+  // (In hundredths: a plate fading in or out is written only as it changes.)
+  return String(Math.round(whole * shown * 100) / 100);
+}

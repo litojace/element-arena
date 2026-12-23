@@ -22,9 +22,12 @@
  * STORY_KEEPER_OVERRIDE (e.g. {"health":1.5}) for the Keeper stage's;
  * STORY_ESCORT_OVERRIDE (e.g. {"fawnfare":{"health":200}}) for who is guarded;
  * STORY_STAGE_OVERRIDE (JSON, stage id to fields, e.g.
- * {"c1-t3":{"foes":[…]}}) tries other rows for a stage.
+ * {"c1-t3":{"foes":[…]}}) tries other rows for a stage; and
+ * STORY_DREAM_ERRORS (JSON, {"errs":0.1,"reads":2.5}) has the player's bot
+ * read Snoozaku's dreams (c4-t8) as a person might (dream-errors.ts).
  */
 import { FIGHTER_IDS, fullHealthOf } from "../../packages/shared/src/index.ts";
+import { rng } from "../../apps/client/src/world-art/kit.ts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog.ts";
 import type { StoryChapter } from "../../packages/shared/src/story/types.ts";
 import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale.ts";
@@ -35,12 +38,14 @@ import {
 import { STORY_ESCORTS } from "../../packages/shared/src/story/escort.ts";
 import { storyRoomPlan } from "../../packages/shared/src/story/room-plan.ts";
 import { BotBrain, type BotLevel } from "../../apps/server/src/bot.ts";
+import type { RaidArena } from "../../apps/server/src/raid.ts";
 import {
   createStoryRoom,
   seatStory,
   storyRoomBuilt,
   type StoryRoom,
 } from "../../apps/server/src/story/story-room.ts";
+import { erringDreamer, type DreamErrors } from "./dream-errors.ts";
 
 (STORY_CHAPTERS as StoryChapter[]).push(FINALE_CHAPTER);
 
@@ -62,6 +67,9 @@ const escorts = JSON.parse(process.env.STORY_ESCORT_OVERRIDE ?? "{}") as Record<
 >;
 for (const [id, row] of Object.entries(STORY_ESCORTS))
   Object.assign(row, escorts[id]);
+const dreamErrors = JSON.parse(
+  process.env.STORY_DREAM_ERRORS ?? "null",
+) as DreamErrors | null;
 const rows = JSON.parse(process.env.STORY_STAGE_OVERRIDE ?? "{}") as Record<
   string,
   object
@@ -96,7 +104,10 @@ for (const chapter of STORY_CHAPTERS)
       onAlly = 0,
       onPlayer = 0,
       hitAlly = 0,
-      hitPlayer = 0;
+      hitPlayer = 0,
+      downs = 0,
+      dreams = 0,
+      mistakes = 0;
     const stars = [0, 0, 0];
     const bursts: number[] = [];
     const hardest: HardestHit = { share: 0, by: "" };
@@ -112,12 +123,14 @@ for (const chapter of STORY_CHAPTERS)
         seed,
       );
       arena.bots.set("P", new BotBrain("P", level, seed * 7 + 3));
+      if (dreamErrors) erringDreamer(arena, "P", dreamErrors, rng(seed));
       countHitsWhole(arena);
       arena.start();
       arena.acknowledgeInstructions("P");
       const me = arena.players.find((p) => p.id === "P")!;
       const full = fullHealthOf(me, arena.mode, arena.players.length);
-      let seen = 0;
+      let seen = 0,
+        stands = true;
       const guarded = arena.players.find((p) =>
         p.id.startsWith("story-escort"),
       );
@@ -132,6 +145,8 @@ for (const chapter of STORY_CHAPTERS)
           if (lately.length > 30) lately.shift();
           burst = Math.max(burst, Math.max(...lately) - guarded.hp);
         }
+        if (stands && me.hp <= 0) downs++;
+        stands = me.hp > 0;
         const fresh = arena.events.filter((e) => e.id > seen);
         seen = fresh.at(-1)?.id ?? seen;
         for (const e of fresh)
@@ -180,6 +195,10 @@ for (const chapter of STORY_CHAPTERS)
             ` (${me.statuses.map((x) => x.kind).join(", ") || "no statuses"})`,
         );
       }
+      const { dreamsSolved = 0, dreamMistakes = 0 } =
+        (arena as Partial<Pick<RaidArena, "raid">>).raid ?? {};
+      dreams += dreamsSolved;
+      mistakes += dreamMistakes;
       if (run.facts.won) {
         wins++;
         winSeconds += run.facts.seconds;
@@ -197,6 +216,10 @@ for (const chapter of STORY_CHAPTERS)
           ? `guarded one's worst second: ${Math.round(bursts.sort((a, b) => a - b)[bursts.length >> 1])} health in a middling game, ${Math.round(bursts.at(-1)!)} at worst`
           : "",
         unfinished ? `unfinished ${unfinished}` : "",
+        `the player down ${(downs / games).toFixed(1)} times a game`,
+        dreams + mistakes
+          ? `dreams a game ${(dreams / games).toFixed(1)} solved, ${(mistakes / games).toFixed(1)} lost`
+          : "",
         onAlly + onPlayer
           ? `foes after an ally ${Math.round((100 * onAlly) / (onAlly + onPlayer))}% of the time (ally:player ${(onAlly / Math.max(1, onPlayer)).toFixed(2)}), damage ally:player ${(hitAlly / Math.max(1, hitPlayer)).toFixed(2)}`
           : "",

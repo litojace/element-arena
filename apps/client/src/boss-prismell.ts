@@ -691,6 +691,46 @@ export const prismellRestCue = (exposed = false): PrismellCue => ({
   deadAge: 0,
 });
 let guideUrls: Partial<Record<"calm" | "exposed", string>> = {};
+type Placed = ReturnType<typeof prismellPlacements>["images"];
+
+/** Paint `pieces` onto a canvas, `k` px to a rig px, the floor under it at
+ *  (`cx`, `cy`): only the pieces they show, at the picture's own scale. */
+function drawPlaced(
+  ctx: CanvasRenderingContext2D,
+  pieces: Placed,
+  cx: number,
+  cy: number,
+  k: number,
+) {
+  const frames = paintPrismellPieces(
+    [...new Set(pieces.map((p) => p.piece))],
+    k * PRISMELL_SCALE * 1.25,
+  ) as Record<string, PrismellFrame & { canvas: HTMLCanvasElement }>;
+  for (const p of pieces) {
+    const f = frames[p.piece];
+    if (!f) continue;
+    ctx.save();
+    ctx.globalAlpha = clamp(p.alpha);
+    if (p.glow) ctx.globalCompositeOperation = "lighter";
+    ctx.translate(cx + p.x * k, cy + p.y * k);
+    ctx.rotate(p.rot);
+    ctx.scale((p.sx * k) / f.q, (p.sy * k) / f.q);
+    ctx.drawImage(f.canvas, -f.ox * f.q, -f.oy * f.q);
+    ctx.restore();
+  }
+}
+
+/** Prismell at rest at three-quarter, without its glows: its shape. */
+export function drawPrismellStill(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  k: number,
+) {
+  const placed = prismellPlacements(prismellPose(prismellRestCue(false)), 1, 1);
+  drawPlaced(ctx, placed.images, cx, cy, k);
+}
+
 /**
  * Prismell as an image URL for the briefing diagrams (drawn once per look),
  * at three-quarter; `exposed` opens its heart. Empty outside a browser.
@@ -711,29 +751,12 @@ export function prismellGuideImage(exposed = false, paint = true) {
     typeof document.createElement === "function"
   ) {
     try {
-      // only the pieces this pose shows, at the picture's own scale
-      const all = [...placed.images, ...placed.glows];
-      const frames = paintPrismellPieces(
-        [...new Set(all.map((p) => p.piece))],
-        k * PRISMELL_SCALE * 1.25,
-      ) as Record<string, PrismellFrame & { canvas: HTMLCanvasElement }>;
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (ctx) {
-        for (const p of all) {
-          const f = frames[p.piece];
-          if (!f) continue;
-          ctx.save();
-          ctx.globalAlpha = clamp(p.alpha);
-          if (p.glow) ctx.globalCompositeOperation = "lighter";
-          ctx.translate(cx + p.x * k, cy + p.y * k);
-          ctx.rotate(p.rot);
-          ctx.scale((p.sx * k) / f.q, (p.sy * k) / f.q);
-          ctx.drawImage(f.canvas, -f.ox * f.q, -f.oy * f.q);
-          ctx.restore();
-        }
+        drawPlaced(ctx, [...placed.images, ...placed.glows], cx, cy, k);
         guideUrls[key] = canvas.toDataURL("image/png");
       }
     } catch {

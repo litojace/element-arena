@@ -76,7 +76,13 @@ export async function openComic(
   {
     musicOff = false,
     before,
-  }: { musicOff?: boolean; before?: () => void } = {},
+    saved = {},
+  }: {
+    musicOff?: boolean;
+    before?: () => void;
+    /** The phone's saved settings (localStorage) as the game starts. */
+    saved?: Readonly<Record<string, string>>;
+  } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -90,6 +96,10 @@ export async function openComic(
   if (musicOff)
     await page.addInitScript(() => localStorage.setItem("arena-music", "0"));
   if (before) await page.addInitScript(before);
+  await page.addInitScript((settings) => {
+    for (const [key, value] of Object.entries(settings))
+      localStorage.setItem(key, value);
+  }, saved);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
   await openOver(page, comic);
@@ -294,7 +304,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       // "TÚ" read "TU", 19 Dec).
       for (const tag of panel.querySelectorAll<HTMLElement>(".sc-you")) {
         const fig = panel.querySelector<HTMLCanvasElement>(
-          '.sc-actor[data-who="you"]',
+          '.sc-actor[data-who="you"]:not(.is-silhouette)',
         );
         if (fig) {
           // The painted feet: the last row with solid pixels.
@@ -342,13 +352,19 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         }
       }
       // A caption clear of the things pinned up under it. (Not of a part of
-      // the scenery, whose picture is mostly air: the fountain's tiers.)
-      for (const c of panel.querySelectorAll(".sc-caption")) {
+      // the scenery, whose picture is mostly air: the fountain's tiers. One
+      // that is on its way out by then is not under it either: chapter 3's
+      // yawn rolls past first.)
+      const ms = (e: HTMLElement, name: string, none: number) =>
+        parseFloat(e.style.getPropertyValue(name)) || none;
+      for (const c of panel.querySelectorAll<HTMLElement>(".sc-caption")) {
         const range = document.createRange();
         range.selectNodeContents(c);
         const a = range.getBoundingClientRect();
         for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
           if (p.closest(".sc-layer")) continue;
+          const timed = p.closest<HTMLElement>(".sc-timed") ?? p;
+          if (ms(timed, "--go", Infinity) <= ms(c, "--at", 0)) continue;
           const d = R(p);
           if (
             a.left < d.right + 3 &&
@@ -376,8 +392,9 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
 /**
  * Your fighter's shadow, on every shown panel where its feet are in frame:
  * there, centred under the feet (owner, 18 Dec: only the shadow under your
- * fighter, no skin ring). The feet are found in the picture's own pixels:
- * its sparks and the clear room round it reach further than the body.
+ * fighter, no skin ring), unless the panel says it has none (lying down,
+ * afloat). The feet are found in the picture's own pixels: its sparks and
+ * the clear room round it reach further than the body.
  */
 export function shadowProblems(page: Page) {
   return page.evaluate(() => {
@@ -435,18 +452,23 @@ export function shadowProblems(page: Page) {
     );
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
+      // (Not a shadow of you on a wall.)
       const you = panel.querySelector<HTMLCanvasElement>(
-        '.sc-actor[data-who="you"]',
+        '.sc-actor[data-who="you"]:not(.is-silhouette)',
       );
-      if (!you) return;
+      if (!you || you.dataset.noShadow !== undefined) return;
       const body = bodyOf(you);
       if (body.foot > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
       if (!shade) {
-        // A panel with no shadow at all means it: its ground tips.
-        if (panel.querySelector(".sc-shade"))
+        // Not where it has walked off by itself, up a wall; and a panel with
+        // no shadow at all means it: its ground tips.
+        if (
+          panel.querySelector(".sc-shade") &&
+          !panel.querySelector('.is-silhouette[data-who="you"]')
+        )
           out.push(`panel ${i}: no shadow under you`);
         return;
       }

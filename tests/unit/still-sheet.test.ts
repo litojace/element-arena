@@ -6,6 +6,7 @@ import {
   splitSheets,
 } from "../../apps/client/src/story/comic/still-sheet";
 import { MAX_ZOOM } from "../../apps/client/src/story/comic/comic-actors";
+import { roomOf } from "../../apps/client/src/story/comic/cast";
 
 const box = (c: {
   x: number;
@@ -42,6 +43,12 @@ describe("the sheet a comic's stills are painted on", () => {
           a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0,
         ).toBe(true);
     });
+  });
+  it("holds the shadow a lantern gives Inkpurr, and a copy has none", () => {
+    // (Its shadow lay in Duskveil's picture beside it: Duskveil floated.)
+    expect(roomOf({ who: "inkpurr" }).right).toBeGreaterThan(ROOM.right);
+    expect(roomOf({ who: "inkpurrCopy" }).right).toBe(ROOM.right);
+    expect(roomOf({ who: "duskveil" })).toEqual(ROOM);
   });
 
   it("splits a comic's stills so no sheet passes an iPhone's canvas", () => {

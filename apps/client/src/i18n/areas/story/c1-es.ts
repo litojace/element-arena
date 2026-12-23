@@ -256,7 +256,26 @@ const lines: Lines<typeof storyC1> = {
   "story.line.terradonBlocks": "Terradon: Mm. Déjamelo a mí.",
   "story.line.wombolderRams": "Wombolder: ¡Ese pilar es mío!",
 
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1":
     "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c1-t1": "Wombolder te está saludando. Así saluda.",
+  "story.why.c1-t3":
+    "Saca a los Ecos de los hoyos de Pangrove y trepa a la columna.",
+  "story.why.c1-t4": "Muéstrale a Coach Cocoa que sabes pelear en equipo.",
+  "story.why.c1-s2": "Quítale el título del campamento al Eco de Wombolder.",
+  "story.why.c1-t5": "Cruza el cañón con Pangrove. Cuidado con las rocas.",
+  "story.why.c1-t7":
+    "Defiende el círculo hasta que el pilar cante. Aquí se toca así.",
+  "story.why.c1-t8": "Entra al círculo y ayuda a sostener la montaña.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c1-t8":
+    "Haz que Cragmuff choque con los pilares. Cuando deje de pelear, entra al círculo.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c1.one":
+    "Cragmuff sostenía la montaña sin ayuda. Ahora tiene compañía.",
+  "story.sofar.c1.two":
+    "El Son volvió a desafinar, y no es culpa de Cragmuff. ¿Entonces de quién?",
 };
 export default lines;

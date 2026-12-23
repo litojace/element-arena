@@ -7,6 +7,7 @@ import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import { quipWidth } from "../../apps/client/src/lobby-quips";
 import {
   COMICS,
+  comicById,
   COMIC_LINE_MAX,
   comicLines,
 } from "../../apps/client/src/story/comic/comics";
@@ -30,14 +31,19 @@ import {
   actorFrame,
   finalMood,
   moodAt,
+  motionEnds,
   cameraOf,
   panelMs,
   readingMs,
   shotCovers,
 } from "../../apps/client/src/story/comic/comic-timing";
-import { GUESTS } from "../../apps/client/src/story/comic/cast";
+import { isGuest } from "../../apps/client/src/story/comic/cast";
+import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
-import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+import type {
+  ComicActor,
+  ComicPanel,
+} from "../../apps/client/src/story/comic/comic-types";
 import { FINALE_COMICS } from "../helpers/finale-comics";
 
 /** Every comic, those that wait for their stages included. */
@@ -46,6 +52,8 @@ const READ = [...COMICS, ...FINALE_COMICS];
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.
 
+/** A champion, or a guest with a file in cast/. */
+const isSpeaker = (who: string) => who in CHARACTERS || isGuest(who);
 /** The opening's page of this id. */
 const pageOf = (id: string) => comic.pages.find((p) => p.id === id)!;
 
@@ -127,8 +135,6 @@ describe("reading a comic", () => {
 });
 
 describe("the comics' data", () => {
-  /** A champion, or a guest (story/comic/cast/). */
-  const known = (who: string) => who in CHARACTERS || who in GUESTS;
   it("every line is in all six languages and fits three lines of a panel", () => {
     for (const c of READ) {
       const keys = [c.kicker, c.title, ...comicLines(c)];
@@ -142,6 +148,20 @@ describe("the comics' data", () => {
           ).toBeLessThanOrEqual(COMIC_LINE_MAX);
         }
     }
+  });
+  it("has a title of its own for each comic of a chapter, in every language", () => {
+    // The Notebook lists a chapter's comics by title: fifteen rows with the
+    // same words can't be told apart.
+    const shared = STORY_CHAPTERS.flatMap(({ id }) => {
+      const comics = COMICS.filter((c) => c.id.startsWith(`ch${id.slice(1)}.`));
+      return LOCALES.flatMap(({ id: lang }) => {
+        const titles = comics.map((c) => MESSAGES[lang][c.title]);
+        return titles
+          .filter((title, i) => titles.indexOf(title) !== i)
+          .map((title) => `${id} ${lang}: "${title}"`);
+      });
+    });
+    expect(shared).toEqual([]);
   });
   it("is whole: speakers, pages, replies and sizes", () => {
     for (const c of READ) {
@@ -162,9 +182,11 @@ describe("the comics' data", () => {
           expect(panel.width, `${c.id} ${page.id}`).toBeGreaterThan(0);
           for (const a of panel.actors)
             if (a.who !== "you")
-              expect(known(a.who), `${c.id} ${page.id} ${a.who}`).toBe(true);
+              expect(isSpeaker(a.who), `${c.id} ${page.id} ${a.who}`).toBe(
+                true,
+              );
           for (const b of panel.bubbles ?? []) {
-            expect(known(b.who), `${c.id} ${b.line}`).toBe(true);
+            expect(isSpeaker(b.who), `${c.id} ${b.line}`).toBe(true);
             expect(b.left + b.right, `${c.id} ${b.line}`).toBeLessThan(100);
           }
         }
@@ -214,6 +236,32 @@ describe("the comics' data", () => {
 
 describe("a panel playing (motion comic)", () => {
   const panels = READ.flatMap((c) => c.pages.flatMap((p) => p.panels));
+  it("whoever stands in the scenery stands in a picture it has, inside it", () => {
+    for (const panel of panels)
+      for (const it of [...panel.actors, ...(panel.props ?? [])]) {
+        if (!("layer" in it) || !it.layer) continue;
+        const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
+        expect(
+          BACKDROPS[panel.backdrop].layers[it.layer]?.length,
+          where,
+        ).toBeGreaterThan(0);
+        const { x, bottom, height } = it.spot;
+        expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
+        expect(bottom + height, where).toBeLessThan(100);
+      }
+  });
+  it("a sound that stays by someone in the scenery has a picture to lie in", () => {
+    for (const panel of panels)
+      for (const s of panel.sounds ?? []) {
+        if (!s.layer) continue;
+        const where = `${panel.backdrop}, ${s.layer}: ${JSON.stringify(s.text)}`;
+        expect(
+          BACKDROPS[panel.backdrop].layers[s.layer]?.length,
+          where,
+        ).toBeGreaterThan(0);
+        expect(Math.min(s.x, 100 - s.x, s.bottom), where).toBeGreaterThan(0);
+      }
+  });
   it("every camera keeps its panel covered, start and end", () => {
     for (const panel of panels) {
       const cam = cameraOf(panel);
@@ -316,6 +364,78 @@ describe("a panel playing (motion comic)", () => {
       alpha: 1,
       dy: 0,
     });
+  });
+
+  it("drops a figure in from over the panel, faster and faster", () => {
+    const faller: ComicActor = {
+      who: "astrabun",
+      pose: "idle",
+      spot: { x: 50, bottom: 30, height: 40 },
+      fall: { at: 1000, ms: 400 },
+    };
+    const at = (ms: number, still = false) =>
+      actorFrame(faller, ms, ms - 16, heldMove, still);
+    expect(at(900).alpha).toBe(0);
+    // Its lowest point starts on the panel's top edge.
+    expect(at(1000)).toMatchObject({ alpha: 1, dy: -(100 - 30) / 40 });
+    // Its shadow knows how high it is: faint at first, whole as it lands.
+    expect(at(1000).aloft).toBe(100 - 30);
+    expect(at(1400).aloft).toBeCloseTo(0);
+    const first = at(1200).dy - at(1000).dy,
+      second = at(1400).dy - at(1200).dy;
+    expect(second).toBeGreaterThan(first * 2);
+    expect(at(1400).dy).toBeCloseTo(0);
+    expect(at(5000).dy).toBeCloseTo(0);
+    // Reduce motion: it is there from its landing on, never on its way.
+    expect(at(1399, true)).toMatchObject({ alpha: 0, dy: 0 });
+    expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
+  });
+
+  it("blinks a figure off where it stands, fading, and keeps it with Reduce motion", () => {
+    const hopper: ComicActor = {
+      who: "astrabun",
+      pose: "idle",
+      spot: { x: 50, bottom: 20, height: 30 },
+      blinkOff: { at: 1000 },
+    };
+    const at = (ms: number, still = false) =>
+      actorFrame(hopper, ms, ms - 16, heldMove, still);
+    expect(at(999)).toMatchObject({ dx: 0, alpha: 1, speed: 0 });
+    expect(at(1100)).toMatchObject({ dx: 0, alpha: 0.5 });
+    expect(at(1200)).toMatchObject({ dx: 0, alpha: 0 });
+    expect(at(9000)).toMatchObject({ dx: 0, alpha: 0 });
+    // Its words still point at it: it never leaves.
+    expect(at(9000, true)).toMatchObject({ dx: 0, alpha: 1 });
+  });
+
+  it("counts a camera that starts late, and a fall, as motion to wait for", () => {
+    const panel: ComicPanel = {
+      backdrop: "heights-deck",
+      width: 1,
+      ms: 1000,
+      camera: {
+        from: { x: 0, y: 0, zoom: 1 },
+        to: { x: 0, y: 0, zoom: 2 },
+        ms: 1500,
+        at: 2400,
+      },
+      actors: [],
+    };
+    expect(motionEnds(panel)).toBe(3900);
+    expect(
+      motionEnds({
+        ...panel,
+        camera: undefined,
+        actors: [
+          {
+            who: "astrabun",
+            pose: "idle",
+            spot: { x: 50, bottom: 30, height: 40 },
+            fall: { at: 1000, ms: 400 },
+          },
+        ],
+      }),
+    ).toBe(1400);
   });
   it("Auto waits for the words to be read, longer for a longer line", () => {
     expect(readingMs("Bring it.")).toBeLessThan(
@@ -482,6 +602,20 @@ describe("the comic's sounds", () => {
     expect(cues.map(([at]) => at)).toEqual(
       [...cues.map(([at]) => at)].sort((a, b) => a - b),
     );
+  });
+  it("Reduce motion drops only the sound of a motion it doesn't show", async () => {
+    const { panelCues } =
+      await import("../../apps/client/src/story/comic/comic-cues");
+    // Chapter 3's boat glides in to its oars; with Reduce motion it is there.
+    const panel = comicById("ch3.opening")!.pages.find(
+      (p) => p.id === "gardens",
+    )!.panels[0];
+    const names = (moving: boolean) =>
+      panelCues(panel, { moving }).map(([, cue]) => cue);
+    const oars = panel.cues!.filter((c) => c.ofMotion).map((c) => c.cue);
+    expect(oars).toHaveLength(1);
+    expect(names(true)).toContain(oars[0]);
+    expect(names(false)).toEqual(names(true).filter((c) => c !== oars[0]));
   });
   it("a cue can be tuned and stopped: a Keeper's FA, a hum cut off", async () => {
     const { panelCues } =

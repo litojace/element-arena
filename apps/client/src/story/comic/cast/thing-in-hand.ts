@@ -6,6 +6,7 @@
 import type Phaser from "phaser";
 import { addCanvasTexture } from "../../../canvas-texture";
 import { drawAtShare } from "../../../animation/shrunk-texture";
+import { inHand } from "../comic-timing";
 import type { ThingInHand } from "../comic-types";
 import type { ComicRig, RigMaker } from "./guest";
 
@@ -68,6 +69,7 @@ export const withThing =
         // It changes sides with the figure, never mirrored itself.
         const side = frame.order.facing === "left" ? -1 : 1;
         image.setRotation((side * (thing.tilt ?? 0) * Math.PI) / 180);
+        image.setVisible(inHand(thing, frame.ms));
         const grown = thing.grows ? frame.changed : 1;
         const size = (thing.width / picture.width) * grown;
         if (thing.tucked && rig.underArm?.(image))

@@ -9,6 +9,7 @@ import {
   type PetSkin,
 } from "../../../../../../packages/shared/src/pets";
 import type { AnimationState } from "../../../animation/controller";
+import { turnAbout } from "../../../animation/turn-about";
 import { addCanvasTexture } from "../../../canvas-texture";
 import { PET_VIEWS, type PetView } from "../../../pets/pet-art";
 import {
@@ -34,7 +35,13 @@ import { canvasOf } from "../scenery/picture-canvas";
 import { loadPictures } from "../scenery/pictures";
 import type { Carried } from "./carried";
 import { closedEyes, type Closed } from "./closed-eyes";
-import type { ComicRig, RigMaker, RigPart } from "./guest";
+import {
+  FIGURE_MIDDLE,
+  tiltOf,
+  type ComicRig,
+  type RigMaker,
+  type RigPart,
+} from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: a villager stands small in its panel. */
@@ -61,6 +68,9 @@ const TRICKS: Partial<Record<AnimationState, PetTrick>> = {
   victory: "dance",
   jump: "hop",
 };
+
+/** A pet with its feet on the ground, no hop, lean or squash. */
+const STANDING = { lift: 0, tilt: 0, sx: 1, sy: 1 };
 
 /** A pet's part, or something it carries: `loose`, on no part of it. */
 type GuestPart = PetPart & { loose?: boolean; turn?: number };
@@ -148,6 +158,7 @@ class PetGuest implements ComicRig {
       held,
       speed,
       mood,
+      ms,
       asleep = false,
     }: Parameters<ComicRig["render"]>[0],
     x: number,
@@ -193,9 +204,11 @@ class PetGuest implements ComicRig {
       });
     for (const { on, held } of this.carries)
       if (on && held) Object.assign(this.anim.pose[on], held);
-    const pose = trick
-      ? trickPose(trick, p, now / 1000)
-      : { lift: 0, tilt: 0, sx: 1, sy: 1 };
+    // A still stands on the ground as it does the trick: the panel stands
+    // the figure by it, and one measured in the air would come down as far
+    // under its spot when it lands (23 Dec: Coral waved off the boardwalk).
+    const pose =
+      trick && ms !== undefined ? trickPose(trick, p, now / 1000) : STANDING;
     this.place(pose, closed);
     this.lift = pose.lift;
     const adrift = this.floats
@@ -205,6 +218,9 @@ class PetGuest implements ComicRig {
       .setPosition(x, y + adrift * scale)
       .setScale(scale)
       .setAlpha(alpha);
+    const tilt = tiltOf(order);
+    if (tilt)
+      turnAbout(this.root, { x, y }, { x, y: y - FIGURE_MIDDLE * scale }, tilt);
   }
   /** Each part by its joint's matrix, back to front (as pet-follow.ts). */
   private place(

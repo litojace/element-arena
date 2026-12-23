@@ -32,6 +32,7 @@ import {
 } from "./comic-backdrops";
 import { canvasOf } from "./scenery/picture-canvas";
 import {
+  armsAtRest,
   cameraOf,
   facingAt,
   finalFacing,
@@ -87,10 +88,13 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     // One of a layer that leans in its panel leans as a picture (comic-panel.ts).
     lean: a.layer && a.leans ? undefined : a.lean,
     changed: !!a.changes,
+    tilt: a.tilt,
+    mirrored: a.mirrored,
     grips: a.grips,
     has: a.has,
     crest: a.crest?.lean,
     crestBent: a.crest?.bent,
+    arms: armsAtRest(a),
     bears: !!a.bears,
     mood: finalMood(a),
     asleep: asleepAt(a, Infinity),
@@ -124,6 +128,11 @@ export class ComicStage {
   /** Whether the camera moves, layers slide and words ramp in. */
   get moving() {
     return !reducedMotion();
+  }
+
+  /** Whether the cast changes pose: without it (Low graphics) it holds its last. */
+  get castLive() {
+    return this.rigs !== undefined;
   }
 
   /**

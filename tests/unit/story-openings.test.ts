@@ -7,7 +7,10 @@ import {
   openingDue,
   openingHeard,
 } from "../../apps/client/src/story/openings/opening-heard";
-import { STAGE_OPENINGS } from "../../apps/client/src/story/openings/openings";
+import {
+  STAGE_OPENINGS,
+  TWIN_LINES,
+} from "../../apps/client/src/story/openings/openings";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { FINALE_OPENINGS } from "../../apps/client/src/story/openings/finale-openings";
 import { storyStage } from "../../packages/shared/src/story/catalog";
@@ -57,5 +60,29 @@ describe("a stage's own opening", () => {
     expect(stages.map((id) => FINALE_OPENINGS[id]!.standsFor)).toEqual(
       stages.map((_, i) => comicBefore(i)),
     );
+  });
+
+  it("ends on the twin line for the champion who meets itself, no one else", () => {
+    const twin = TWIN_LINES["c3-t1"]!;
+    const own = STAGE_OPENINGS["c3-t1"]!.lines;
+    expect(openingDue("c3-t1", "duskveil")!.lines).toEqual([...own, twin]);
+    expect(openingDue("c3-t1", "voltkit")!.lines).toEqual(own);
+    // Its comic just read: the twin line is new all the same.
+    comicClosed("ch3.opening", false);
+    expect(openingDue("c3-t1", "duskveil")!.lines).toEqual([twin]);
+    expect(openingDue("c3-t1", "voltkit")).toBeUndefined();
+    openingHeard("c3-t1");
+    expect(openingDue("c3-t1", "duskveil")).toBeUndefined();
+  });
+
+  it("gives a twin line only where that champion can be met", () => {
+    for (const [id, twin] of Object.entries(TWIN_LINES)) {
+      const stage = storyStage(id)!.stage;
+      const met = [
+        ...stage.foes.map((f) => ("champion" in f ? f.champion : undefined)),
+        ...(stage.allies ?? []),
+      ];
+      expect(met, id).toContain(twin!.who);
+    }
   });
 });

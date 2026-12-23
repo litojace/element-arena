@@ -59,8 +59,10 @@ export interface Hem {
 /** Every standing figure's feet, by panel shown. */
 export function standingFeet(page: Page) {
   return page.evaluate((frameWidth) => {
-    /** The lowest row of solid pixels, as a share of the picture. */
+    /** The lowest row of solid pixels, as a share of the picture; one that
+     *  draws its own dark shadow says where its body ends over it. */
     const lowest = (figure: HTMLCanvasElement) => {
+      if (figure.dataset.feet) return Number(figure.dataset.feet);
       const { width, height } = figure;
       const px = figure
         .getContext("2d")!

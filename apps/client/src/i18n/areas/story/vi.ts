@@ -2,16 +2,18 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
 import c2 from "./c2-vi";
-import { storyC1SoFar } from "./c1-sofar";
-import { storyC1Why } from "./c1-why";
+import c3 from "./c3-vi";
+import c4 from "./c4-vi";
+import c5 from "./c5-vi";
 import type { story } from "./en";
 import finale from "./finale-vi";
 
 const lines: Lines<typeof story> = {
   ...c1,
-  ...storyC1Why,
-  ...storyC1SoFar,
   ...c2,
+  ...c3,
+  ...c4,
+  ...c5,
   ...finale,
 
   "story.comic.label": "Cốt truyện",
@@ -35,7 +37,7 @@ const lines: Lines<typeof story> = {
     "Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
   "story.brief.waves.other":
     "{n} đợt Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
-  "story.rule.noUltimate": "Màn này không tuyệt chiêu.",
+  "story.rule.noUltimate": "Màn này không dùng tuyệt chiêu.",
   "story.rule.turbo": "Chiêu hồi nhanh gấp đôi.",
   "story.rule.glass": "Đòn nào cũng đau hơn 50%.",
   "story.rule.orbs": "Ngọc rơi nhiều gấp đôi.",
@@ -44,7 +46,7 @@ const lines: Lines<typeof story> = {
   "story.rule.speed": "Ai cũng chạy nhanh hơn hẳn.",
   "story.rule.giants": "Ai cũng to đùng. Tầm đánh vẫn như cũ.",
   "story.rule.rush": "Nhặt đá quý rồi mang về nhà.",
-  "story.rule.crown-chase": "Giữ một mình vòng tròn di động để thắng hiệp.",
+  "story.rule.crown-chase": "Một mình giữ vòng tròn di động để thắng hiệp.",
   "story.rule.meteor-mayhem": "Sao đang rơi. Né mấy vòng tròn báo trước nha!",
   "story.rule.ultimate-overload": "Tuyệt chiêu nạp nhanh gấp bốn.",
 
@@ -55,8 +57,8 @@ const lines: Lines<typeof story> = {
   "story.stage.encore": "{stage} · Encore",
   "story.result.cleared": "Qua màn!",
   "story.result.lost": "Chưa được lần này.",
-  "story.result.saving": "Đang lưu sao…",
-  "story.result.saved": "Đã lưu sao.",
+  "story.result.saving": "Đang lưu sao của bạn…",
+  "story.result.saved": "Đã lưu sao của bạn.",
   "story.result.lostNote": "Không mất gì đâu. Lúc nào chơi lại cũng được.",
   "story.result.unavailable":
     "Lần này chưa lưu được sao. Thắng lại để giữ nhé.",
@@ -68,25 +70,26 @@ const lines: Lines<typeof story> = {
   "story.result.leave": "Rời đi",
   "story.result.stars": "{n}/3 sao",
   "story.goal.clear": "Qua màn",
-  "story.goal.under": "Thắng trong dưới {s} giây",
-  "story.goal.lastWaveUnder": "Dọn đợt cuối trong dưới {s} giây",
-  "story.goal.eachWaveUnder": "Dọn mỗi đợt trong dưới {s} giây",
+  "story.goal.under": "Thắng trong vòng {s} giây",
+  "story.goal.lastWaveUnder": "Dọn đợt cuối trong vòng {s} giây",
+  "story.goal.eachWaveUnder": "Dọn mỗi đợt trong vòng {s} giây",
   "story.goal.noDown": "Không lần nào bị hạ",
   "story.goal.teamNoDown": "Không ai bên bạn bị hạ",
   "story.goal.allyNoDown": "Giữ {names} không bị hạ",
   "story.goal.everyRound": "Thắng mọi hiệp",
-  "story.goal.roundAbove": "Thắng một hiệp với trên {pct}% máu",
-  "story.goal.roundFromBelow": "Thắng một hiệp khi còn dưới {pct}% máu",
+  "story.goal.roundAbove": "Thắng một hiệp khi còn trên {pct}% máu",
+  "story.goal.roundFromBelow": "Thắng một hiệp sau khi tụt dưới {pct}% máu",
   "story.goal.allKos": "Tự tay hạ hết đối thủ trong một hiệp",
-  "story.goal.roundsOnCircle": "Thắng mọi hiệp bằng giữ vòng",
-  "story.goal.ultimate": "Trúng tuyệt chiêu ×{n}",
-  "story.goal.teamUltimates": "Thắng một hiệp mà cả đội đều trúng tuyệt chiêu",
+  "story.goal.roundsOnCircle": "Thắng mọi hiệp nhờ giữ vòng tròn",
+  "story.goal.ultimate": "Tung tuyệt chiêu trúng đích ×{n}",
+  "story.goal.teamUltimates":
+    "Thắng một hiệp mà cả đội đều tung tuyệt chiêu trúng đích",
   "story.goal.noUltimate": "Thắng mà không dùng tuyệt chiêu",
   "story.goal.hazardHits.one": "Dính bẫy sân tối đa 1 lần",
   "story.goal.hazardHits.other": "Dính bẫy sân tối đa {n} lần",
   "story.goal.hazardNone": "Không dính bẫy sân lần nào",
   "story.goal.hazardOnEnemy": "Cho đối thủ dính bẫy sân ×{n}",
-  "story.goal.pillars.grumblecrag": "Dụ cú húc vào {n} cột",
+  "story.goal.pillars.grumblecrag": "Dụ Cragmuff húc vào {n} cột",
   "story.goal.pillars.tidewyrm": "Cho Tidelotl mắc cạn trên đảo ×{n}",
   "story.goal.pillars.gloomshade": "Tự thắp lại đèn ×{n}",
   "story.goal.pillars.somnara": "Tự bước đúng rune ×{n}",
@@ -95,13 +98,13 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "Hóa giải dấu phân cực của bạn ×{n}",
   "story.goal.feat.grumblecrag": "Mọi cú húc đều trúng cột (3+ cú)",
   "story.goal.feat.tidewyrm": "Cho Tidelotl mắc cạn 4 lần",
-  "story.goal.feat.gloomshade": "Không ai đánh trúng bản sao",
+  "story.goal.feat.gloomshade": "Không tự tay đánh trúng bản sao",
   "story.goal.feat.somnara": "Giải một giấc mơ, không sai rune hay hết giờ",
   "story.goal.feat.prismatail": "Phá khiên trong 8 giây, 3 lần",
   "story.goal.feat.emberwing":
     "Kéo Lumiwick xuống trong 20 giây sau khi cất cánh, 3 lần",
   "story.goal.feat.storm-twins": "Hạ cả hai đứa cách nhau không quá 2 giây",
-  "story.goal.firstTry": "Vượt chiêu cuối của Thú Giữ Nốt ngay lần đầu",
+  "story.goal.firstTry": "Vượt thử thách cuối của Thú Giữ Nốt ngay lần đầu",
   "story.goal.answer.bubbles": "Bắn vỡ bong bóng của đội trưởng ×{n}",
   "story.goal.answer.polarity": "Hóa giải phân cực cạnh đồng đội ×{n}",
   "story.goal.answer.dive": "Đánh trúng đội trưởng ngay sau cú bổ nhào ×{n}",
@@ -112,18 +115,18 @@ const lines: Lines<typeof story> = {
   "story.goal.skillHitsRound.one": "Thắng một hiệp, dính {skill} tối đa 1 lần",
   "story.goal.skillHitsRound.other":
     "Thắng một hiệp, dính {skill} tối đa {n} lần",
-  "story.goal.bankGems": "Tự cất {n} ngọc trong một hiệp",
+  "story.goal.bankGems": "Tự cất {n} viên đá quý trong một hiệp",
   "story.goal.bankGemsKept":
-    "Tự cất {n} ngọc trong một hiệp, không rớt viên nào",
+    "Tự cất {n} viên đá quý trong một hiệp, không rớt viên nào",
   "story.goal.orbs": "Nhặt {n} viên ngọc",
   "story.goal.orbsRound": "Nhặt {n} viên ngọc trong một hiệp",
   "story.goal.noDash": "Thắng mà không lướt",
   "story.goal.noDashRound": "Thắng một hiệp mà không lướt",
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
-  "story.goal.roundElements": "Thắng hiệp bằng {n} hệ khác nhau",
+  "story.goal.roundElements": "Thắng {n} hiệp, mỗi hiệp một hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
   "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
-  "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
+  "story.goal.dodgeBorrowed": "Không dính chiêu mượn của đội trưởng",
   "story.goal.noNoteMissed": "Không trật nốt nào",
   "story.goal.bumpBack": "Húc chào lại trong nửa giây sau cú húc của bạn ấy",
   "story.goal.landsUnder": "Ăn một cú húc trong vòng {s} giây",

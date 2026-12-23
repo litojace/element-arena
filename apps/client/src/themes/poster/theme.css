@@ -65,6 +65,7 @@
 @import "./story.css";
 @import "./story-scenery.css";
 @import "./story-lamp.css";
+@import "./story-blink.css";
 @import "./story-battle.css";
 @import "./story-notes.css";
 @import "./story-last-note.css";
@@ -74,6 +75,7 @@
 @import "./story-map.css";
 @import "./story-encore.css";
 @import "./story-stars.css";
+@import "./story-reveal.css";
 @import "./story-why.css";
 @import "./story-sofar.css";
 @import "./story-trail.css";

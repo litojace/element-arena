@@ -3,34 +3,15 @@
  * size 1 (its width and height in painting units, standing on its foot at
  * the picture's foot), whether it is a landmark that must stay in view, and
  * whether it may stand behind a stop (the Keeper's building). Pure: the
- * placement and its test read these; prop-paint.ts draws each kind at the
- * same size.
+ * placement and its test read these. Each place keeps its own kinds
+ * (vale/shapes.ts) and draws them at the same size (vale/draw.ts).
  */
+import { GARDENS_SHAPES, type GardensKind } from "./gardens/shapes";
+import { HEIGHTS_SHAPES, type HeightsKind } from "./heights/shapes";
+import { SHALLOWS_SHAPES, type ShallowsKind } from "./shallows/shapes";
+import { VALE_SHAPES, type ValeKind } from "./vale/shapes";
 
-export type PropKind =
-  | "pine"
-  | "bush"
-  | "rock"
-  | "scree"
-  | "flowers"
-  | "signpost"
-  | "boulder"
-  | "cottage"
-  | "well"
-  | "windmill"
-  | "sheep"
-  | "tunnel"
-  | "cart"
-  | "amber"
-  | "column"
-  | "brokenColumn"
-  | "drum"
-  | "tent"
-  | "dummy"
-  | "fence"
-  | "cliff"
-  | "bannerPost"
-  | "coliseum";
+export type PropKind = ValeKind | ShallowsKind | GardensKind | HeightsKind;
 
 export interface PropShape {
   /** Width and height at size 1, in painting units. */
@@ -41,6 +22,23 @@ export interface PropShape {
   /** May stand behind a stop, farther off (the Keeper's lair). */
   backdrop?: boolean;
   /**
+   * Stands between two stops, on both scenes' ground: it may cross out of
+   * its own scene's span, never into anything of the neighbour's.
+   */
+  between?: boolean;
+  /** Lies in the ground (a pool): it casts no shadow. */
+  flat?: boolean;
+  /** How much of its width meets the ground (a house's walls under its
+   *  eaves, a tree's trunk), 0..1; nearly all of it by default. */
+  foot?: number;
+  /** How far east of its middle that is at size 1 (a lamp's post, to one
+   *  side of its arm); west once it is turned round. */
+  footAt?: number;
+  /** A run of wall: its shadow is a strip along its foot. */
+  long?: boolean;
+  /** Its painter lays its own shade: it takes no contact shadow here. */
+  shaded?: boolean;
+  /**
    * How deep its footprint is on the ground at size 1 (half its depth,
    * seen from the camera), for a building whose foot is its front edge:
    * its contact shadow lies round the whole footprint.
@@ -48,30 +46,15 @@ export interface PropShape {
   footDepth?: number;
 }
 
-export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = {
-  pine: { w: 92, h: 210 },
-  bush: { w: 52, h: 34 },
-  rock: { w: 44, h: 30 },
-  scree: { w: 26, h: 16 },
-  flowers: { w: 24, h: 14 },
-  signpost: { w: 70, h: 130 },
-  boulder: { w: 200, h: 104, landmark: true },
-  cottage: { w: 110, h: 100, landmark: true },
-  well: { w: 74, h: 96 },
-  windmill: { w: 100, h: 130 },
-  sheep: { w: 40, h: 28 },
-  tunnel: { w: 190, h: 120, landmark: true },
-  cart: { w: 96, h: 52 },
-  amber: { w: 34, h: 40 },
-  column: { w: 58, h: 230, landmark: true },
-  brokenColumn: { w: 58, h: 160, landmark: true },
-  drum: { w: 56, h: 30 },
-  tent: { w: 118, h: 124, landmark: true },
-  dummy: { w: 60, h: 110 },
-  fence: { w: 110, h: 34 },
-  cliff: { w: 190, h: 190, landmark: true },
-  bannerPost: { w: 44, h: 200, landmark: true },
-  // props/coliseum.ts: the podium's width; from its foot to the banners
-  // on the far rim.
-  coliseum: { w: 472, h: 268, landmark: true, backdrop: true, footDepth: 60 },
-};
+/** Every place's kinds. A name belongs to one place only: they are merged. */
+export const PLACE_SHAPES = [
+  VALE_SHAPES,
+  SHALLOWS_SHAPES,
+  GARDENS_SHAPES,
+  HEIGHTS_SHAPES,
+] as const;
+
+export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = Object.assign(
+  {},
+  ...PLACE_SHAPES,
+);

@@ -7,6 +7,12 @@ export const SNOOZAKU_GUEST = {
     name: "Snoozaku",
     element: "psychic",
     keeper: true,
+    // Under its nightcap: what a tail goes to, never the bobble. From the
+    // front as far as its cheek's edge, or a tail from there ends at its eye.
+    face: {
+      front: { left: 0.2, right: 0.98, top: 0.3, bottom: 0.76 },
+      side: { left: 0, right: 0.58, top: 0.3, bottom: 0.7 },
+    },
     prepare: async () =>
       (
         await withKeeperArt("snoozaku", import("./snoozaku-rig"))

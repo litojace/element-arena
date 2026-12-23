@@ -47,6 +47,7 @@ export function propPicturesFor(comic: Comic): string[] {
         .flatMap((p) => [
           propPicture(p),
           "runs" in p ? p.runs?.picture : undefined,
+          "struck" in p ? p.struck?.picture : undefined,
         ])
         .filter((name) => name !== undefined),
     ),
@@ -119,6 +120,7 @@ export function layerPieces(
     if (piece.across !== undefined)
       img.style.setProperty("--across", `${piece.across}%`);
     img.dataset.picture = piece.picture;
+    if (piece.front) img.dataset.front = "";
     if (piece.box) Object.assign(img.style, boxStyle(piece.box));
     if (piece.rung) {
       const { at, hook } = piece.rung;
@@ -131,7 +133,7 @@ export function layerPieces(
 
 /**
  * Put a layer's pictures in its slot, under whoever stands in it
- * (ComicActor.layer): their box takes the first picture's shape and place,
+ * (ComicActor.layer), but for one in front of them (ScenePiece.front): their box takes the first picture's shape and place,
  * so their spots are parts of the picture. Without a picture they are left
  * out: nobody stands in the air.
  */
@@ -155,5 +157,10 @@ export function fillLayer(slot: HTMLElement | null, pieces: HTMLElement[]) {
         .filter((name) => /^is-(centre|left)$/.test(name)),
     );
   }
-  slot.replaceChildren(...pieces, ...(figures && ground ? [figures] : []));
+  const inFront = (piece: HTMLElement) => piece.dataset.front !== undefined;
+  slot.replaceChildren(
+    ...pieces.filter((piece) => !inFront(piece)),
+    ...(figures && ground ? [figures] : []),
+    ...pieces.filter(inFront),
+  );
 }

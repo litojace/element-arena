@@ -250,6 +250,24 @@ const lines: Lines<typeof storyC1> = {
   "story.line.terradonBlocks": "Terradon：うむ。わしに任せい。",
   "story.line.wombolderRams": "Wombolder：あの柱はオレの！",
 
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1": "ここでは必殺技なし。しーっ、山を起こさないで。",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c1-t1": "Wombolder流のあいさつは、まず手合わせ。",
+  "story.why.c1-t3": "Pangroveの十二個の穴からエコーを追い出して、柱に登ろう。",
+  "story.why.c1-t4": "仲間と戦えるところを、Coach Cocoaに見せよう。",
+  "story.why.c1-s2":
+    "キャンプの王者はWombolderのエコー。負けなしの相手に、勝ってみせよう。",
+  "story.why.c1-t5": "Pangroveと峡谷を駆け抜けよう。落石に注意。",
+  "story.why.c1-t7":
+    "柱が鳴るまで輪の中に立とう。ここでは、これがノックの代わり。",
+  "story.why.c1-t8": "輪の中に入って、いっしょに山を支えよう。",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c1-t8":
+    "柱にぶつけて弱らせよう。Cragmuffが戦いをやめたら、その輪の中へ。",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c1.one": "Cragmuffはひとりで山を支えていた。今は仲間がいる。",
+  "story.sofar.c1.two":
+    "ひびきがまたずれた。Cragmuffのせいじゃない。じゃあ、誰のせい？",
 };
 export default lines;

@@ -12,6 +12,7 @@ import {
 } from "../creature-profile";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
+import { turnAbout, type Point } from "./turn-about";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { expressionFor, squashFor } from "./expression";
 import {
@@ -65,6 +66,7 @@ import {
 } from "../skins/skin-fx";
 import { approach, eased } from "./presence-fade";
 import { strokeGroundRing } from "../skins/fx-ground";
+import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
@@ -169,8 +171,6 @@ export function lowestBob(
     at = now / bobPace(character);
   return (at + ((((lowest - at) % turn) + turn) % turn)) * bobPace(character);
 }
-/** Rockslide Flex victory: how high the rock pile lifts the fighter (rig units). */
-const ROCK_PILE = 24;
 /**
  * Near-paw props that stand upright from the paw, above the shoulder:
  * Astrabun's mallet (and each skin's re-forged mallet or wand). The prop is
@@ -242,6 +242,9 @@ export function addParticle<T extends { held?: boolean }>(
   list.push(p);
 }
 
+/** Where a layer drawn in world coordinates stands. */
+const WORLD: Point = { x: 0, y: 0 };
+
 /** When a fighter blinks next: every three to seven seconds. */
 const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
 /** When one just come on screen first tilts its head. */
@@ -265,6 +268,8 @@ export class FighterRig {
   /** Spring state (angle, angular velocity) per follow-through part. */
   private springs = new Map<Part, { a: number; v: number }>();
   private particles: Particle[] = [];
+  /** AnimationPose.noSparks, of the pose it draws. */
+  private noSparks = false;
   private lastX = NaN;
   private lastY = NaN;
   private velocityX = 0;
@@ -274,7 +279,7 @@ export class FighterRig {
   /** Rockslide Flex: pile height this frame (rig units) and the last time seen. */
   private pile = 0;
   private pileT = 0;
-  /** Drawn under the fighter (the victory rock pile). */
+  /** Drawn under the fighter. */
   private under: Phaser.GameObjects.Graphics;
   /**
    * A Mythical's ring pictures and the layers over them, on a stage (drawn
@@ -435,6 +440,17 @@ export class FighterRig {
       over: depth + RIG_TIER.front,
     });
   }
+  /**
+   * Turn the whole fighter, just rendered, by `angle` radians about a point
+   * of the world: its body and every effect layer with it (a comic's
+   * sleeper lying down, a halo still round its head). After each render().
+   */
+  turn(pivot: Point, angle: number) {
+    turnAbout(this.root, this.root, pivot, angle);
+    for (const layer of [this.under, this.halo, this.effects])
+      turnAbout(layer, WORLD, pivot, angle);
+    this.rings?.turn(pivot, angle);
+  }
   destroy() {
     this.root.destroy(true);
     this.effects.destroy();
@@ -461,6 +477,7 @@ export class FighterRig {
     this.particles = [];
   }
   private emit(p: Omit<Particle, "age">) {
+    if (this.noSparks) return;
     addParticle(this.particles, { ...p, age: 0 }, MAX_PARTICLES);
   }
   /** Spawn on average `rate` particles a second. */
@@ -541,6 +558,7 @@ export class FighterRig {
         image.rotation - (part === "body" ? 0 : this.carriedRotation),
       );
     this.wear(pose.skin);
+    this.noSparks = !!pose.noSparks;
     const dt = this.lastRender
       ? Math.min(0.05, Math.max(0, now - this.lastRender) / 1000)
       : 0;
@@ -1081,9 +1099,7 @@ export class FighterRig {
     this.pileT = flexing ? t : 0;
     this.pile = 0;
     if (flexing) {
-      const rise = Math.min(1, t / 0.35);
-      const sink = t > 2.6 ? Math.max(0, 1 - (t - 2.6) / 0.4) : 1;
-      this.pile = ROCK_PILE * (1 - (1 - rise) ** 3) * sink;
+      this.pile = pileHeight(t);
       offsetX = 0;
       offsetY -= this.pile;
       if (t > 0.4 && t < 2.6) {
@@ -1128,6 +1144,15 @@ export class FighterRig {
           prop + UPRIGHT_PROP_ARM[this.character]!.swing,
           2 * inner - armR.rotation,
         );
+    }
+    if (pose.reach) armR.rotation += pose.reach;
+    if (pose.offer) {
+      armL.rotation += pose.offer;
+      // Out from its side it would leave the body: its shoulder goes in and
+      // up under the cheek with it, and stays covered.
+      const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
+      armL.x += 5 * out;
+      armL.y -= 2 * out;
     }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
@@ -1321,7 +1346,6 @@ export class FighterRig {
     this.halo.clear();
     this.rings?.begin();
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
-    if (this.pile > 0) this.drawPile(x, ground);
     if (reduced) {
       this.particles.length = 0;
       // The ultimate being ready is a signal in play: it shows with less
@@ -1513,58 +1537,6 @@ export class FighterRig {
       0xffffff,
       0.35 * lit,
       1.5,
-    );
-  }
-  /** The Rockslide Flex pile: chunky stones stacked on the ground at
-   * `ground`, under the fighter's feet. */
-  private drawPile(x: number, ground: number) {
-    const g = this.under,
-      sc = this.baseX,
-      base = ground,
-      h = this.pile * sc,
-      w = 30 * sc;
-    const stones: [number, number, number, number, number][] = [
-      // x offset, y (0 = ground, 1 = top), width, height, colour
-      [-0.62, 0.12, 0.62, 0.42, 0x6f6152],
-      [0.6, 0.1, 0.6, 0.4, 0x7c6d5d],
-      [-0.05, 0.05, 0.8, 0.5, 0x8a7a68],
-      [-0.32, 0.55, 0.58, 0.42, 0x9b8a75],
-      [0.34, 0.6, 0.55, 0.4, 0x8a7a68],
-      [0.0, 0.92, 0.66, 0.34, 0xa99782],
-    ];
-    g.fillStyle(0x000000, 0.25).fillEllipse(x, base + 2 * sc, w * 2.3, 9 * sc);
-    for (const [ox, oy, sw, sh, color] of stones) {
-      const cx = x + ox * w,
-        cy = base - oy * h,
-        rw = sw * w,
-        rh = Math.max(2, sh * h);
-      g.fillStyle(color, 1).fillRoundedRect(
-        cx - rw / 2,
-        cy - rh / 2,
-        rw,
-        rh,
-        Math.min(rw, rh) * 0.35,
-      );
-      g.lineStyle(1.5 * sc, 0x3d342b, 0.9).strokeRoundedRect(
-        cx - rw / 2,
-        cy - rh / 2,
-        rw,
-        rh,
-        Math.min(rw, rh) * 0.35,
-      );
-      g.fillStyle(0xffffff, 0.12).fillRect(
-        cx - rw * 0.3,
-        cy - rh * 0.4,
-        rw * 0.35,
-        Math.max(1, rh * 0.15),
-      );
-    }
-    // A thin amber glint.
-    g.lineStyle(1.4 * sc, 0xffc46b, 0.8).lineBetween(
-      x - 6 * sc,
-      base - h * 0.55,
-      x + 2 * sc,
-      base - h * 0.35,
     );
   }
 

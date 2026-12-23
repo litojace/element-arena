@@ -2,7 +2,7 @@
 
 Each saved sound is mono 44.1 kHz, peak -1 dBFS, a 5 ms ramp at each end so
 it never clicks, then AAC .m4a at 96 kbps (ffmpeg). Its level in the game is
-its gain in apps/client/src/sounds/files/, fitted by measure.spec.ts.
+its gain in apps/client/src/sounds/files/, fitted by measure-levels.spec.ts.
 Needs numpy, librosa and soundfile."""
 import os
 import subprocess

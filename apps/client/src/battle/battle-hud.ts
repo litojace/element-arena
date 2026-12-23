@@ -40,6 +40,7 @@ import {
   setSoloBriefing,
   soloBriefing,
 } from "./battle-state";
+import { matchRecordings } from "./match-recordings";
 import { SKILL_ACTIONS } from "../controls";
 import { arenaName } from "../court-names";
 import {
@@ -161,6 +162,8 @@ export function renderBattle() {
   if (state) {
     audio.setTheme(battleMusic(state, myId));
     audio.countdown(state.phase, state.remaining);
+    // (In its briefing the loading screen asks, after the songs.)
+    if (state.phase !== "briefing") void matchRecordings(audio, state);
   }
   if (!document.body.classList.contains("battle-active")) {
     document.body.classList.add("battle-active");

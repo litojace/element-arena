@@ -6,6 +6,7 @@ import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
 import { STORY_ESCORT_NAMES } from "../../packages/shared/src/story/names";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { stageWhy } from "../../apps/client/src/story/stage-why";
+import { storyWordIds } from "../helpers/story-words";
 
 const PREFIX = "story.why.";
 // The finale's lines are written; its chapter is still a draft.
@@ -17,9 +18,9 @@ describe("why a stage's fight happens", () => {
   it("is said for every stage, in a line of at most 80 characters", () => {
     for (const [lang, lines] of Object.entries(MESSAGES)) {
       const said = Object.entries(lines).filter(([k]) => k.startsWith(PREFIX));
-      expect(said.map(([k]) => k.slice(PREFIX.length)).sort(), lang).toEqual(
-        [...stages].sort(),
-      );
+      const { inGame, early } = storyWordIds(lines, PREFIX);
+      const finale = early.filter((id) => id.startsWith("finale-"));
+      expect([...inGame, ...finale].sort(), lang).toEqual([...stages].sort());
       for (const [key, line] of said)
         expect(line.length, `${lang} ${key}`).toBeLessThanOrEqual(80);
     }

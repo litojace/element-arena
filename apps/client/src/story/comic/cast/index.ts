@@ -8,6 +8,8 @@ import { CRAGMUFF_GUEST } from "./cragmuff";
 import { FAWNFARE_GUEST } from "./fawnfare";
 import { COILWORKS_RESIDENTS } from "./coilworks-residents";
 import { DRIFTDOCK } from "./driftdock";
+import { GARDENS_PEOPLE } from "./gardens-people";
+import { HEIGHTS_RESIDENTS } from "./heights-residents";
 import type { FaceSpot, Guest } from "./guest";
 import { INKPURR_GUESTS } from "./inkpurr";
 import { LUMIWICK_GUEST } from "./lumiwick";
@@ -32,6 +34,8 @@ export const GUESTS = {
   ...STORM_TWINS,
   ...DRIFTDOCK,
   ...COILWORKS_RESIDENTS,
+  ...GARDENS_PEOPLE,
+  ...HEIGHTS_RESIDENTS,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */
@@ -58,6 +62,13 @@ export function isFaceless(who: string): boolean {
   if (!isGuest(who)) return false;
   const { faceless }: Guest = GUESTS[who];
   return faceless === true;
+}
+
+/** Whether someone draws its own shadow in a light (cast/guest.ts). */
+export function hasOwnShadow(who: string): boolean {
+  if (!isGuest(who)) return false;
+  const { ownShadow }: Guest = GUESTS[who];
+  return ownShadow === true;
 }
 
 /** Where someone's face is once their panel has played, unless it is at their

@@ -10,6 +10,7 @@ import {
 } from "../../../../packages/shared/src/index";
 import { neededFighters, type FighterLook } from "../animation/fighter-loading";
 import { reducedMotion, state } from "../app/app-state";
+import { courtClock } from "./court-clock";
 import { fighterSkillColor } from "../skins/skin-art";
 import { ECHO_SKILL_COLOR } from "../spire-art";
 import { windChevrons } from "../wind-band";
@@ -64,6 +65,13 @@ export function sceneLooks(s: Snapshot): FighterLook[] {
     })),
   ];
 }
+/**
+ * The champions whose skill sounds a battle needs, each once: those whose art
+ * it draws, so a climb's Echoes have theirs decoded before the fight too.
+ */
+export const soundedChampions = (s: Snapshot) => [
+  ...new Set(sceneLooks(s).map((look) => look.character)),
+];
 /** A fighter's skill colour: a worn skin's, or the Echoes' violet. */
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
@@ -87,9 +95,7 @@ export function fighterDepth(y: number) {
 export const ARENA_BACKGROUND = "#142746";
 /** Seconds into the live round on the server's clock (-1 when not live). */
 export function arenaClock() {
-  return state?.phase === "playing"
-    ? state.time - (state.hazardClock ?? 0)
-    : -1;
+  return state ? courtClock(state) : -1;
 }
 /** The moving parts of an arena: the shifting block and hazard telegraphs. */
 /**

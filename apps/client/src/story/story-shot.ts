@@ -112,7 +112,8 @@ export class StoryShot {
 
   view(
     view: CameraView,
-    screen: { width: number; height: number; hudBottom?: number },
+    screen: { width: number; height: number },
+    hudBottom: number | undefined,
     state: Snapshot | undefined,
     where: (id: string) => At | undefined,
     delta: number,
@@ -155,7 +156,7 @@ export class StoryShot {
     const hall = raidCameraView(
       screen.width,
       screen.height,
-      screen.hudBottom,
+      hudBottom,
       HALL_SPAN,
     );
     if (!reduced) return goOut(close, hall, smooth(out / HALL_AWAKES.out));

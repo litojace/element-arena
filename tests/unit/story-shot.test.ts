@@ -72,7 +72,7 @@ describe("a story scene's closer shot", () => {
   it("opens close, then eases out to the fight's own view", () => {
     const shot = new StoryShot(() => {});
     const at = (step: string, delta = 16) =>
-      shot.view(view, screen, room(step), where, delta, false).zoomX;
+      shot.view(view, screen, undefined, room(step), where, delta, false).zoomX;
     const close = at("hush");
     expect(close).toBeGreaterThan(view.zoomX * 1.5);
     let was = close;
@@ -101,16 +101,18 @@ describe("a story scene's closer shot", () => {
   it("has no closer shot at all with Reduce motion", () => {
     const still = new StoryShot(() => {});
     for (const step of ["hush", "look", "heel"])
-      expect(still.view(view, screen, room(step), where, 16, true)).toEqual(
-        view,
-      );
+      expect(
+        still.view(view, screen, undefined, room(step), where, 16, true),
+      ).toEqual(view);
     const shot = new StoryShot(() => {});
     const told = {
       ...room("hush"),
       story: { tussle: { step: "bonk", since: 0, misses: 0 } },
     } as unknown as Snapshot;
     for (let i = 0; i < 5; i++)
-      expect(shot.view(view, screen, told, where, 300, true)).toEqual(view);
+      expect(
+        shot.view(view, screen, undefined, told, where, 300, true),
+      ).toEqual(view);
   });
 
   const tussle = (step: string) =>
@@ -123,7 +125,7 @@ describe("a story scene's closer shot", () => {
   it("holds on the touch, then goes out to the whole hall without a jump", () => {
     const shot = new StoryShot(() => expect.unreachable());
     const at = (step: string, delta = 16) =>
-      shot.view(view, screen, tussle(step), where, delta, false);
+      shot.view(view, screen, undefined, tussle(step), where, delta, false);
     for (let i = 0; i < 60; i++) at("bonk");
     const close = at("bonk");
     let was = close;
@@ -150,7 +152,7 @@ describe("a story scene's closer shot", () => {
     let fades = 0;
     const shot = new StoryShot(() => fades++);
     const at = (delta: number) =>
-      shot.view(view, screen, tussle("note"), where, delta, true);
+      shot.view(view, screen, undefined, tussle("note"), where, delta, true);
     expect(at(HALL_AWAKES.hold * 1000 - 10)).toEqual(view);
     expect(fades).toBe(0);
     expect(at(20)).toEqual(view);

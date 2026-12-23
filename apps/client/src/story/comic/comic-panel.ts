@@ -14,7 +14,7 @@
  */
 import { noteTone } from "../octave/note-colours";
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { faceOf, isFaceless } from "./cast";
+import { faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
@@ -32,8 +32,15 @@ import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
 import { layOver, washOf } from "./figure-wash";
 import { letter } from "../lettering";
+import { blink, leaveAt } from "./panel-blink";
 import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";
-import { el, placedFigure, restShade } from "./panel-nodes";
+import {
+  el,
+  feetShare,
+  placedFigure,
+  restShade,
+  setAfloat,
+} from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import { lampNode, lampVars } from "./panel-lamp";
 import { thrownNode } from "./panel-shades";
@@ -95,8 +102,12 @@ function shadows(
         }),
       );
     shade.dataset.who = a.who;
+    if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
     if (stand.up) shade.dataset.on = a.on;
     if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
+    // (On a thing that bobs, it bobs too: a stone in the sky.)
+    if (stand.up && a.afloat)
+      setAfloat(shade, { height: parseFloat(shade.style.height) });
     // (Its live figure takes it along as it goes: comic-rig-game.ts.)
     shade.dataset.actor = String(index);
     restShade(shade, a);
@@ -116,13 +127,18 @@ function layWash(figure: HTMLCanvasElement, a: ComicActor) {
 
 function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const painted = cast.pose(a);
+  if (!painted) return [];
   const out: HTMLElement[] = [];
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot, a.into?.bottom);
+    const figure = placedFigure(painted, "sc-actor", a.spot, {
+      ground: a.into?.bottom,
+      turned: a.turned,
+    });
     if (place.light === "lanterns" && !a.silhouette)
       lightStill(figure, painted, a.spot);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
+    if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
     if (isFaceless(a.who)) figure.dataset.faceless = "";
@@ -138,9 +154,15 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
       figure.classList.add("is-hazy");
       figure.style.setProperty("--haze", String(a.haze));
     }
+    if (a.afloat) setAfloat(figure, a.spot);
+    if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
+    // (Its picture's lowest part is its shadow, not its feet.)
+    if (a.light && hasOwnShadow(a.who))
+      figure.dataset.feet = String(feetShare(painted));
     figure.style.opacity = String(stillAlpha(a));
     out.push(figure);
   }
+  if (a.blinkOff) out.push(blink(a.spot, a.blinkOff.at));
   if (a.tag) {
     const tag = el("span", "sc-you", {
       left: `${a.spot.x}%`,
@@ -192,6 +214,8 @@ const timingOf = ({
     ms: leans.ms,
   },
 });
+/** The scenery layer a prop is part of, if any. */
+const layerOf = (p: ComicProp) => ("picture" in p ? p.layer : undefined);
 
 function sound(s: ComicSound) {
   const node = el("span", `sc-sound is-${s.size}`, {
@@ -216,9 +240,6 @@ function sound(s: ComicSound) {
   return node;
 }
 
-/** The scenery layer a prop is part of, if any. */
-const layerOf = (p: ComicProp) => ("picture" in p ? p.layer : undefined);
-
 /** Whoever stands in a layer, or before them all: no shadow over anyone. */
 function castNodes(panel: ComicPanel, cast: PanelCast, layer?: LayerName) {
   const here = panel.actors.flatMap((a, i) =>
@@ -240,7 +261,8 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
   });
   const people = castNodes(panel, cast, name);
   const things = (panel.props ?? []).filter((p) => layerOf(p) === name);
-  if (people.length || things.length) {
+  const sounds = (panel.sounds ?? []).filter((s) => s.layer === name);
+  if (people.length || things.length || sounds.length) {
     // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
     const figures = el("div", "sc-figures");
     for (const p of things)
@@ -248,6 +270,7 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
     figures.append(...people);
     for (const p of things)
       if (isFront(p)) figures.append(...propNodes(p, cast.prop));
+    for (const s of sounds) figures.append(sound(s));
     slot.append(figures);
   }
   return slot;
@@ -309,8 +332,10 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   }
   shake.append(shot);
   figure.append(shake);
+  if (panel.engulf)
+    figure.append(el("div", "sc-engulf", { "--at": `${panel.engulf.at}ms` }));
   // Words never shake: lettered sound, bubbles and caption sit over it.
-  for (const s of panel.sounds ?? []) figure.append(sound(s));
+  for (const s of panel.sounds ?? []) if (!s.layer) figure.append(sound(s));
   figure.append(...bubblesLayer(panel.bubbles));
   if (panel.heading) {
     const heading = el("p", "sc-finale-title", {
@@ -324,6 +349,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   if (words) {
     const caption = el("figcaption", "sc-caption", {
       "--at": `${panel.captionAt ?? 0}ms`,
+      ...(panel.captionLeft && { "--left": `${panel.captionLeft}%` }),
     });
     caption.textContent = words.text;
     caption.dataset.line = words.line;

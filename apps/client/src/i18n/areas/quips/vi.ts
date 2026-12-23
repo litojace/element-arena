@@ -94,7 +94,7 @@ const lines: Lines<typeof quips> = {
   "quips.tidefin.smile": "Axolotl lúc nào cũng cười, đánh cũng cười.",
   "quips.tidefin.sash": "Đai này đẹp không? Hàng sông tặng đó.",
   "quips.tidefin.dry": "Trên này khô quá. Ai xịt nước giùm với.",
-  "quips.tidefin.duel": "Đấu tay đôi đi. Sòng phẳng. Mà nhanh nha.",
+  "quips.tidefin.duel": "Đấu\u00a0tay\u00a0đôi đi. Sòng phẳng. Mà nhanh nha.",
   "quips.tidefin.slippery": "Không bắt được đâu. Mình trơn mà.",
   "quips.tidefin.pink": "Màu hồng là màu quyền lực. Hỏi bảng điểm đi.",
 
@@ -144,7 +144,8 @@ const lines: Lines<typeof quips> = {
   "quips.mystowl.float": "Mình đâu có nhảy. Mình lơ lửng sang chảnh.",
   "quips.mystowl.blink": "Chớp. Chớp. Chớp. Ừ, cả ba mắt đều xài được.",
   "quips.mystowl.nightOwl": "Cú đêm chính hiệu. Giờ cao điểm tới rồi.",
-  "quips.mystowl.spoilers": "Không nói trước đâu, mà trận này kết đẹp.",
+  "quips.mystowl.spoilers":
+    "Không nói\u00a0trước\u00a0đâu, mà trận\u00a0này kết đẹp.",
   "quips.mystowl.headTurn": "Mình xoay đầu được một vòng. Đừng hỏi.",
   "quips.mystowl.bigThoughts": "Khoan. Não to đang tải ý tưởng.",
   "quips.mystowl.noBlindSpots": "Ba con mắt, không góc chết.",

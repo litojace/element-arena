@@ -1,21 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
-import { storyC1 } from "../../apps/client/src/i18n/areas/story/c1-en";
-import esWords from "../../apps/client/src/i18n/areas/story/c1-es";
-import viWords from "../../apps/client/src/i18n/areas/story/c1-vi";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
-import {
-  createRoom,
-  exposeBattleGame,
-  openHub,
-  openPlayPanel,
-  pushUntilBattle,
-  snap,
-} from "./helpers";
+import { snap } from "./helpers";
 import { expectNoFontFallback } from "./font-fallback";
 import { expectMarksWhole } from "./marks-cut";
-import { ISLAND, setInsets } from "./ui-measure";
+import {
+  KEEPER_SIZES as SIZES,
+  openKeeper,
+  reads,
+  run,
+} from "./story-keeper-page";
 
 /*
  * Chapter 1's Keeper phase, "Hold the Mountain" (story/keeper-phase.ts),
@@ -25,71 +20,17 @@ import { ISLAND, setInsets } from "./ui-measure";
  * circle (three pips lit: theirs and the boss's own), and after two goes
  * without you the green answer arrow points at it, on every screen.
  */
-const SIZES = [
-  { name: "667x375", width: 667, height: 375, phone: true },
-  { name: "844x390", width: 844, height: 390, phone: true },
-  { name: "852x393", width: 852, height: 393, phone: true, island: true },
-  { name: "desktop", width: 1440, height: 900, phone: false },
-];
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
-/** The bar's title while it holds, by language. */
-const HOLDING = { en: "HOLDING", es: "SOSTENIENDO", vi: "ĐANG GẮNG ĐỠ" };
-/** The story's own words, by language: a new wording needs no change here. */
-const WORDS = { en: storyC1, es: esWords, vi: viWords };
 /**
- * What each language's bar and callout read: the allies' nudge after one go
- * without you (Terradon), then after two (Wombolder).
+ * What a language's bar and callout read, from the chapter's own words: the
+ * allies' nudge after one go without you, then after two.
  */
-const wordsFor = (lang: keyof typeof WORDS) => ({
-  holding: HOLDING[lang],
-  again: WORDS[lang]["story.line.roomForOne"],
-  againTwice: WORDS[lang]["story.line.comingOrWhat"],
+const reading = (lang: Locale) => ({
+  holding: MESSAGES[lang]["story.keeper.holding"].replace("{title} · ", ""),
+  again: MESSAGES[lang]["story.line.roomForOne"],
+  againTwice: MESSAGES[lang]["story.line.comingOrWhat"],
 });
-
-/** The raid scene, then the Keeper's story room in its place. */
-async function openKeeper(
-  page: Page,
-  size: (typeof SIZES)[number],
-  lang: Locale,
-  { boss, stage } = { boss: "grumblecrag", stage: "c1-t8" },
-) {
-  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
-  await exposeBattleGame(page, "__keeperGame");
-  const errors = await openHub(page);
-  await page.evaluate((boss) => {
-    const w = window as any;
-    w.__room("raid", { boss });
-    // The harness starts the raid already in play, where the server
-    // refuses the Lobby fighter the client sends on entering ("browse").
-    const reply = w.__reply;
-    w.__reply = (ev: string, data: unknown) =>
-      ev === "browse" ? { ok: true } : reply(ev, data);
-  }, boss);
-  await openPlayPanel(page);
-  await createRoom(page);
-  await pushUntilBattle(page);
-  if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(async (stage) => {
-    const w = window as any;
-    const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
-    w.__keeper = createStoryKeeperDemo(
-      (w.__raidArena?.serial ?? 0) + 1000,
-      stage,
-    );
-    w.__keeper.snapshot();
-  }, stage);
-  return errors;
-}
-
-/** Run the room on, a few drawn frames after. */
-async function run(page: Page, seconds: number, at?: { x: number; y: number }) {
-  await page.evaluate(
-    ([seconds, at]) => (window as any).__keeper.step(seconds, at),
-    [seconds, at] as const,
-  );
-  await page.waitForTimeout(300);
-}
 
 /** Into the phase, then `goes` landings without you, the next circle up with both allies in it. */
 async function toGoes(page: Page, goes: number) {
@@ -177,51 +118,6 @@ function underHud(page: Page) {
   });
 }
 
-/** What the HUD and the arrow show. */
-function reads(page: Page) {
-  return page.evaluate(() => {
-    const text = (sel: string) =>
-      document.querySelector<HTMLElement>(sel)?.textContent ?? "";
-    const cue = document.querySelector<HTMLElement>('[data-hud="cue"]');
-    const mark = document.querySelector<HTMLElement>(".answer-bearing");
-    return {
-      title: text('[data-hud="title"]'),
-      cue: cue?.textContent ?? "",
-      cueCut: cue ? cue.scrollWidth > cue.clientWidth + 1 : true,
-      arrow: mark
-        ? {
-            shown: !mark.hidden,
-            opacity: Number(getComputedStyle(mark).opacity),
-            color: getComputedStyle(mark.querySelector("span")!, "::before")
-              .borderLeftColor,
-            // Which way it points, and the way from it to the circle.
-            ...(() => {
-              const arrow = mark.querySelector("span")!,
-                m = new DOMMatrix(getComputedStyle(arrow).transform),
-                r = arrow.getBoundingClientRect();
-              const w = window as any,
-                k = w.__keeper.arena,
-                circle = k.raid.warnings.find((q: any) => q.kind === "share");
-              const v =
-                  w.__keeperGame.scene.getScene("arena").cameras.main.worldView,
-                game = document.getElementById("game")!.getBoundingClientRect();
-              if (!circle) return { turned: 0, toCircle: 0 };
-              const cx = game.left + ((circle.x - v.x) / v.width) * game.width,
-                cy = game.top + ((circle.y - v.y) / v.height) * game.height;
-              return {
-                turned: Math.atan2(m.b, m.a),
-                toCircle: Math.atan2(
-                  cy - (r.top + r.height / 2),
-                  cx - (r.left + r.width / 2),
-                ),
-              };
-            })(),
-          }
-        : null,
-    };
-  });
-}
-
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
     test(`Hold the Mountain: HOLDING, the pips and the answer arrow (${lang} at ${size.name})`, async ({
@@ -239,8 +135,8 @@ for (const lang of ["es", "vi"] as const)
         // One go without you: no arrow yet (the allies look at you).
         await toGoes(page, 1);
         let r = await reads(page);
-        expect(r.title).toContain(wordsFor(lang).holding);
-        expect(r.cue).toBe(wordsFor(lang).again);
+        expect(r.title).toContain(reading(lang).holding);
+        expect(r.cue).toBe(reading(lang).again);
         expect(r.arrow?.shown ?? false).toBe(false);
         await snap(page, info, `story-keeper-1-${lang}-${size.name}`);
         // Two goes: the green arrow points at the circle, on every screen.
@@ -249,7 +145,7 @@ for (const lang of ["es", "vi"] as const)
           .poll(async () => (await reads(page)).arrow?.opacity ?? 0)
           .toBe(1);
         r = await reads(page);
-        expect(r.cue).toBe(wordsFor(lang).againTwice);
+        expect(r.cue).toBe(reading(lang).againTwice);
         expect(r.arrow).toMatchObject({
           shown: true,
           color: "rgb(62, 224, 122)",
@@ -696,10 +592,11 @@ for (const lang of ["es", "vi"] as const)
  * nine pips stay clear of the raid HUD even at the reef line, the callout
  * says whom to pop, and it ends on the fifth island with nobody beaten.
  */
-const RESCUE = {
-  es: { panicking: "EN PÁNICO", king: "La burbuja del rey: ¡tres golpes" },
-  vi: { panicking: "HOẢNG LOẠN", king: "Bong bóng của vua: mỗi đứa ba đòn!" },
-} as const;
+const rescueWords = (lang: Locale) => ({
+  // "{title} · PANICKING": the word after the Keeper's own name.
+  panicking: MESSAGES[lang]["story.keeper.panicking"].split(" · ")[1],
+  king: MESSAGES[lang]["story.keeper.kingsBubble"],
+});
 
 /** The king's pips and the friends' plates that sit under the raid HUD's words. */
 function rescueUnderHud(page: Page) {
@@ -748,7 +645,9 @@ for (const lang of ["es", "vi"] as const)
         const name = (step: string) => `rescue-${step}-${lang}-${size.name}`;
         await page.evaluate(() => (window as any).__keeper.hold());
         await run(page, 0.8, at);
-        expect((await reads(page)).title).toContain(RESCUE[lang].panicking);
+        expect((await reads(page)).title).toContain(
+          rescueWords(lang).panicking,
+        );
         await snap(page, info, name("ebb"));
         await run(page, 5, at);
         const sealed = () =>
@@ -785,7 +684,7 @@ for (const lang of ["es", "vi"] as const)
         });
         await run(page, 3.3, at);
         const r = await reads(page);
-        expect(r.cue).toContain(RESCUE[lang].king);
+        expect(r.cue).toContain(rescueWords(lang).king);
         expect(r.cueCut).toBe(false);
         expect((await rescueUnderHud(page)).plates).toBe(0);
         await expectMarksWhole(page, name("king"));

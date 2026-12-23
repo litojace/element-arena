@@ -94,6 +94,12 @@ export interface ThingInHand {
   /** It grows out of its left foot as its figure changes (ComicActor.changes):
    *  a leaf that opens. */
   grows?: true;
+  /**
+   * It is handed over in the panel: in its hands only from, or until, this
+   * many ms (none: all along). A still shows whose it is in the end.
+   */
+  from?: number;
+  until?: number;
   /** It takes the hands of who has it: what a champion's own look holds is
    *  put away meanwhile, or that would lie over it. Not "you" (your skin). */
   fillsHands?: true;
@@ -114,6 +120,11 @@ export type NoShadow =
   | "hanging"
   /** A shadow lies flat, and what it stands on tips. */
   | "the ground tips"
+  /** One of Inkpurr: its copies have none, and until its own is found (chapter
+   *  3) nobody can tell which it is. */
+  | "a copy"
+  /** Your shadow has left you, and is up on a wall (chapter 3). */
+  | "left behind"
   /** The backdrop or a prop paints its shadow already. */
   | "painted"
   /** So much light that nothing has one (chapter 5's Atrium, all white). */
@@ -176,6 +187,15 @@ export interface ComicActor {
    * or asleep on their feet.
    */
   layer?: SceneryLayer;
+  /**
+   * Turned about its own middle, in degrees clockwise: leaning asleep on
+   * its feet, lying down (90), upside down (180). Its spot is then the
+   * turned figure's: its lowest point, and its height as it lies. Champions
+   * and pets.
+   */
+  tilt?: number;
+  /** Its picture left for right: what it holds is in its other hand. Champions. */
+  mirrored?: boolean;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -198,6 +218,8 @@ export interface ComicActor {
    */
   mood?: Mood;
   moods?: { at: number; mood: Mood }[];
+  /** It rises and sinks slowly, as PropPlace.afloat does: who sits on a floating thing. */
+  afloat?: boolean;
   /**
    * What grows on its head leans `lean` radians (over 0: to the viewer's
    * right), and tugs further that way at each of `tugs` ms (Pangrove's
@@ -205,6 +227,18 @@ export interface ComicActor {
    * straight down (Pangrove's, seen from the front).
    */
   crest?: { lean: number; tugs?: number[]; bent?: true };
+  /**
+   * It holds out what is in its near paw: that arm swings `by` radians from
+   * `at` ms on, and back by `until`; without one it stays out, in the still
+   * and with Reduce motion too. `free`: the other arm, whose paw holds
+   * nothing of its own. Champions, seen from the front.
+   */
+  reach?: { by: number; at: number; until?: number; free?: boolean };
+  /**
+   * It brings its mallet down at each of these ms: up beside its head, down
+   * hard to its side, and a hop with it. Astrabun, seen from the front.
+   */
+  pounds?: readonly number[];
   /**
    * It bears something up: its forehead to the ground, straining, shaking
    * with what shakes under it (Cragmuff). It looks up at each of `lifts`,
@@ -256,6 +290,14 @@ export interface ComicActor {
   floats?: number;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
+  /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
+  fall?: { at: number; ms: number };
+  /**
+   * Gone in a blink where it stands, as Astrabun's Moon Hop takes off in a
+   * fight (panel-blink.ts): its words then point at the stars it left.
+   * With Reduce motion it stays, and there are none.
+   */
+  blinkOff?: { at: number };
   /**
    * It goes about the panel: off its spot to begin with, if `begins` says
    * so, then each leg in turn (it leaps in; it walks off and comes back).
@@ -280,6 +322,11 @@ export interface ComicActor {
     at: number;
     ms: number;
   };
+  /**
+   * Turned over by this many degrees about its own middle, as one figure,
+   * whatever it does: washed up on its head, or (180) its own reflection.
+   */
+  turned?: number;
   /**
    * It fades in, or away, at `at` for `ms`. A still has it if it stays, or
    * with `stillThere`, where its going is all the panel is about.
@@ -388,6 +435,11 @@ export interface ComicSound {
   lingers?: boolean;
   /** The room already lettered it when the comic opens out of a fight. */
   carried?: boolean;
+  /**
+   * It belongs to the scenery: placed in percent of this layer's picture
+   * (its first one), so it stays by whoever sleeps there at every size.
+   */
+  layer?: SceneryLayer;
 }
 
 interface PropPlace {
@@ -395,6 +447,8 @@ interface PropPlace {
   tilt?: number;
   /** Out of focus, behind a close-up. */
   soft?: boolean;
+  /** It floats: it rises and sinks slowly by a set part of the panel, so whoever sits on it, afloat too, keeps their seat. */
+  afloat?: boolean;
 }
 
 export type PanelCueData = {
@@ -428,14 +482,44 @@ export interface PictureProp extends PropPlace, PictureTiming {
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, pebbles hop on ground that
-   * hums, a column tips over to its `tilt`, a jet of water dips low and
-   * rises again, falling water thins out and runs again (story-scenery.css).
+   * hums, a column tips over to its `tilt`, a sleeper stirs, a sleep bubble
+   * at a nose swells and shrinks with its breath, a whirl lying flat turns,
+   * a lost dream sinks, sparks fade out, a far light brightens and stays, a
+   * jet of water dips low and rises again, falling water thins out and runs
+   * again, a pencil writes by itself (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
+   * its own widths and heights from where it lies, `via` the trunk (or paw)
+   * that takes it.
    */
   motion?: {
     kind:
-      "wobble" | "shiver" | "bob" | "swing" | "hop" | "tip" | "dip" | "falter";
+      | "wobble"
+      | "shiver"
+      | "bob"
+      | "swing"
+      | "hop"
+      | "tip"
+      | "stir"
+      | "snooze"
+      | "whirl"
+      | "sink"
+      | "seep"
+      | "fade"
+      | "eaten"
+      | "brighten"
+      | "dip"
+      | "falter"
+      | "write";
     at: number;
+    to?: { x: number; y: number };
+    via?: { x: number; y: number };
   };
+  /**
+   * What is struck in it gives way at each of `at` ms, and comes back: this
+   * picture, in the same box, lies over the prop and goes for a moment
+   * (the round heap of mochi over the dented one), then swells back from
+   * its `foot`, percent down the picture.
+   */
+  struck?: { picture: string; at: readonly number[]; foot: number };
   /**
    * Words lettered on it in the player's language (a scroll): the box they
    * fill, in percent of the picture, and when they fade in.
@@ -483,8 +567,9 @@ export interface ComicPanel {
   element?: string;
   /**
    * The camera's slow move while the panel plays: from one shot to another
-   * over `ms` (a push in, a drift), from `at` ms on (0: at once). The farther layers of the backdrop move
-   * less (parallax). Still with Reduce motion.
+   * over `ms` (a push in, a drift), from `at` ms on (0: at once); it holds
+   * its first shot until then. The farther layers of the backdrop move less
+   * (parallax). Still with Reduce motion.
    */
   camera?: { from: CameraShot; to: CameraShot; ms: number; at?: number };
   /**
@@ -538,6 +623,8 @@ export interface ComicPanel {
    * shows the last.
    */
   lamp?: { from: number; to?: number; at?: number; ms?: number };
+  /** From `at` ms on a dream closes over the eye: its glass, all round the frame. */
+  engulf?: { at: number };
   /** Its share of the page's width (CSS fr). */
   width: number;
   props?: ComicProp[];
@@ -555,6 +642,11 @@ export interface ComicPanel {
   nextChapter?: number;
   /** A title in the panel's middle, large: what the whole story was. */
   heading?: { line: MessageKey; at: number };
+  /**
+   * Its words keep to the right of this, percent of the panel: past
+   * something they couldn't be read on (a striped balloon).
+   */
+  captionLeft?: number;
   /** When the caption fades in, ms from the panel's start (0: at once). */
   captionAt?: number;
   /** More lines under it, two at most, and when each fades in. */

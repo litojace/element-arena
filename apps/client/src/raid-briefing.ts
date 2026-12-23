@@ -74,8 +74,10 @@ export function raidBriefingGuide(
   boss: RaidBossId,
   character: CharacterId,
   solo: boolean,
+  /** What wins this room, where it isn't the raid's own goal (a story Keeper's). */
+  win = "",
 ) {
   const guide = bossBriefing(boss, solo);
   const goal = t("raid.brief.goal");
-  return `<section class="rc-goal" aria-label="${goal}"><span class="ui-kicker">${goal}</span><p>${guide.goal}</p></section><ol class="rc-steps" role="list">${guide.steps.map((s, i) => `<li><div class="rc-step-head"><span class="rc-step-n" aria-hidden="true">${i + 1}</span><h3>${s.title}</h3></div>${raidGuideScene(s.scene, character, boss)}<p class="rc-step-action">${s.action}</p><p class="rc-step-cue">${s.cue}</p></li>`).join("")}</ol><aside class="rc-safety"><b>${t("raid.brief.alive")}</b><p>${guide.avoid}</p></aside>`;
+  return `<section class="rc-goal" aria-label="${goal}"><span class="ui-kicker">${goal}</span><p>${win || guide.goal}</p></section><ol class="rc-steps" role="list">${guide.steps.map((s, i) => `<li><div class="rc-step-head"><span class="rc-step-n" aria-hidden="true">${i + 1}</span><h3>${s.title}</h3></div>${raidGuideScene(s.scene, character, boss)}<p class="rc-step-action">${s.action}</p><p class="rc-step-cue">${s.cue}</p></li>`).join("")}</ol><aside class="rc-safety"><b>${t("raid.brief.alive")}</b><p>${guide.avoid}</p></aside>`;
 }
