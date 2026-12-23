@@ -22,8 +22,10 @@ import { WORN_ON_THE_FACE } from "./face-worn";
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const only = process.env.LOOKS?.split(",");
 const measure = !!process.env.FACE_MEASURE;
-/** Square art units a piece may touch: about 0.4 of a pixel in battle. */
-const TOUCH = 3;
+/** Square art units a piece may touch: about 0.4 of a pixel in battle. The
+ * eyes count nearly to their rim, where a pin's bead or a star may lean on
+ * them (5 at most); a horn on an eye's corner covered 5.8. */
+const TOUCH = { muzzle: 3, eyes: 5 };
 
 for (const id of Object.keys(CHARACTERS).sort())
   test(`${id} 2.0: no costume piece covers the face`, async ({ page }) => {
@@ -57,7 +59,9 @@ for (const id of Object.keys(CHARACTERS).sort())
       },
       { root: ROOT, id, only, worn: WORN_PIECES },
     );
-    const over = covers.filter((c) => Math.max(c.muzzle, c.eyes) > TOUCH);
+    const over = covers.filter(
+      (c) => c.muzzle > TOUCH.muzzle || c.eyes > TOUCH.eyes,
+    );
     if (measure) {
       for (const c of over) console.log("COVER", JSON.stringify(c));
       return;

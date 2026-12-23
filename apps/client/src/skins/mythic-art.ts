@@ -44,6 +44,8 @@ export interface VoidKnight {
   hornAt?: [number, number];
   /** How much higher crown and horns sit on a redesigned head: off its eyes. */
   newLift?: number;
+  /** Its horns higher still, off the eyes and the lashes. */
+  newHornLift?: number;
   /** The gorget's top edge (final art units). */
   neck?: number;
   /** The cape's hem; false for no cape. */
@@ -109,6 +111,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     horns: "ram",
     hornAt: [34, 30],
     newLift: 4,
+    newHornLift: 8,
     cape: false,
     extra: "shell-spikes",
   },
@@ -204,6 +207,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     band: [22, 10],
     horns: "ram",
     hornAt: [34, 30],
+    newHornLift: 17,
     cape: 158,
   },
 };
@@ -556,7 +560,7 @@ function horns(v: View, h: { cx: number; top: number }) {
   return [-1, 1]
     .map((s) => {
       const bx = h.cx + side * 4 + s * hx * sx,
-        by = h.top + hy - liftOf(v);
+        by = h.top + hy - liftOf(v) - (v.lowHead ? (k.newHornLift ?? 0) : 0);
       const X = (d: number) => bx + s * d * sx;
       if (k.horns === "ram")
         // Curling back and down beside the head.
