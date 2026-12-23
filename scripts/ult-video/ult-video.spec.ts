@@ -45,6 +45,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "../../tests/visual/helpers";
+import { installAnimationSteps } from "../shared/step-animations";
 
 const CHAMPIONS = (process.env.CHAMPIONS ?? "voltkit,cindrake").split(",");
 /** Each champion to film, in its skin; an unknown skin would film without one. */
@@ -212,25 +213,8 @@ test("ultimate clips", async ({ browser }) => {
     const dir = join(OUT, `${name}-frames`);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    await page.evaluate(() => {
-      // The page's CSS animations follow the stepped clock too.
-      const w = window as any;
-      w.__animClock = 0;
-      w.__animStart = new WeakMap();
-      w.__stepAnimations = (ms: number) => {
-        w.__animClock += ms;
-        for (const a of document.getAnimations()) {
-          if (!w.__animStart.has(a)) {
-            w.__animStart.set(
-              a,
-              w.__animClock - ms - (Number(a.currentTime) || 0),
-            );
-            a.pause();
-          }
-          a.currentTime = w.__animClock - w.__animStart.get(a);
-        }
-      };
-    });
+    // The page's CSS animations follow the stepped clock too.
+    await page.evaluate(installAnimationSteps);
     await page.evaluate(() => ((window as any).__casts = []));
     for (let f = 0; f < FRAMES; f++) {
       await page.evaluate((f) => ((window as any).__frame = f), f);

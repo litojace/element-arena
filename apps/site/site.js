@@ -28,9 +28,8 @@
     );
   const BASE = root.dataset.base || "";
 
-  /* ---------- The phone's own way in: iPhone beta, Android install ---------- */
-  // The hero offers the TestFlight beta on an iPhone or iPad (owner, 3 Dec
-  // 2026), and on an Android phone the steps to install the game from Chrome
+  /* ---------- The phone's own way in: iPhone app, Android install ---------- */
+  // The hero offers the App Store app on an iPhone or iPad, and on an Android phone the steps to install the game from Chrome
   // (owner, 21 Dec 2026), each in place of Meet the champions; every other
   // device keeps the page as it was. iPadOS reports a Mac, so a Mac with a
   // touch screen counts as an iPad.

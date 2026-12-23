@@ -17,7 +17,7 @@
 //   - a crawler's or assistant's browser says so in its user agent: skipped;
 //   - a page counts only once someone touches it (a tap, a click, a key, a
 //     wheel or the mouse moving), which robots that only render never do.
-//     /iphone/ is the exception: it moves on to TestFlight in a second, and
+//     /iphone/ is the exception: it moves on to the App Store in a second, and
 //     the person who opened it already tapped a link to get there;
 //   - the admins' own devices: opening /stats/ marks the device
 //     ("ea-visit-skip"), and its visits stop counting.

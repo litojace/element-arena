@@ -14,31 +14,23 @@
  * and stretches, the face only moves with it, as one group.
  */
 import { nextFacing, turnToward } from "./boss-vector-grumble";
+import { running, runsNow } from "./boss-redesign/inkpurr/runs";
+import { risen } from "./boss-redesign/kit/riser";
 import {
-  ARM_POSES,
-  ASIGN,
-  ATT,
-  AZ,
-  B_BOT,
+  DEEP_BY_PHASE,
+  TODAY,
+  type InkBuild,
+  type InkPaw,
+} from "./boss-redesign/inkpurr/skeleton";
+import {
   DRIP_FRAMES,
   DRIP_L,
-  EYE_LINE,
-  EYEP,
   FACING,
-  GEMP,
-  MOON_JOIN,
-  MOON_S,
-  MOUTHP,
-  PITCH_SCREEN,
   SH,
-  TSIGN,
-  armStates,
   buildInkAtlas,
   buildInkPieces,
   makeView,
   paintedInkAtlas,
-  VIEWS,
-  yS,
 } from "./boss-inkpurr-paint";
 
 const TAU = Math.PI * 2;
@@ -73,16 +65,25 @@ export interface InkCue {
   roarAge: number;
   /** Only the real one's moon flickers. */
   flicker: boolean;
+  /** The quality level draws the extras (High and Medium). */
+  lavish?: boolean;
 }
-export type InkPaw = keyof typeof ARM_POSES;
-export type InkLook = "idle" | "glare" | "wide" | "hurt" | "dizzy" | "closed";
-export type InkMouth = "smirk" | "grin" | "o" | "wavy" | "flat";
-export type InkPose = ReturnType<typeof inkPose>;
+export type { InkPaw };
+/** "annoyed" and "feral", "sneer" and "hiss": only a design's temper asks for them. */
+export type InkLook =
+  "idle" | "glare" | "wide" | "hurt" | "dizzy" | "closed" | "annoyed" | "feral";
+export type InkMouth =
+  "smirk" | "grin" | "o" | "wavy" | "flat" | "sneer" | "hiss";
+export type InkPose = ReturnType<typeof inkPose> & {
+  /** Set by a design's temper: how far the new chapter's look has come in, whether anything moves off him, and how far his ears are laid back. */
+  turned?: number;
+  stir?: number;
+  ears?: number;
+};
 
 /** The hover (rig units from the floor to the blob's axis) when idle. */
 const HOVER = 94;
 const MOON_BY_PHASE = [0, 0.55, 0.78, 1];
-const DEEP_BY_PHASE = [0, 0, 0.42, 0.72];
 
 export function inkPose(c: InkCue) {
   const t = c.reduced ? 0.3 : c.clock;
@@ -301,6 +302,36 @@ export function inkPose(c: InkCue) {
   return P;
 }
 
+/** Seconds a set of tongues takes to climb, stand and sink again. */
+const BOIL = 2.8;
+/** A set waiting its turn has drawn in to this size, behind the body. */
+const SUNK = 0.5;
+/**
+ * The boiling ink that shows now: two sets by turns, each climbing out from
+ * behind him and sinking back; one set, still, when nothing is to move. A new
+ * chapter's rise as the last one's go down.
+ */
+function boiling(P: InkPose, clock: number, phase: number) {
+  const turned = P.turned ?? 1;
+  const chapters = [
+    { of: phase, part: turned },
+    ...(phase > 2 && turned < 0.99
+      ? [{ of: phase - 1, part: 1 - turned }]
+      : []),
+  ];
+  const up = (i: number) => {
+    const u = (clock / BOIL + i / 2) % 1;
+    return smooth(0, 0.3, u) * (1 - smooth(0.6, 0.95, u));
+  };
+  return chapters.flatMap(({ of, part }) =>
+    (P.stir ? (["a", "b"] as const) : (["a"] as const)).map((set, i) => ({
+      set,
+      of,
+      size: lerp(SUNK, 1, part * (P.stir ? up(i) : 1)),
+    })),
+  );
+}
+
 /** The facing shown (eight ways, with hysteresis) and the turn towards it. */
 export function inkTurn(
   angle: number,
@@ -352,12 +383,30 @@ const pt = (m: Mat, x: number, y: number) => ({
   y: m[1] * x + m[3] * y + m[5],
 });
 
+const turnedAbout = (
+  p: { x: number; y: number },
+  turn: number,
+  about: { x: number; y: number },
+) => ({
+  x: about.x + p.x * Math.cos(turn) - p.y * Math.sin(turn),
+  y: about.y + p.x * Math.sin(turn) + p.y * Math.cos(turn),
+});
+/** From pixels off the floor spot to the rig's units. */
+const floorUnits = (p: { x: number; y: number }) => ({
+  x: p.x / INK_SCALE,
+  y: p.y / INK_SCALE,
+});
+
 export interface InkLookOpts {
   facing: number;
   phase: number;
   clock: number;
   /** A copy: no idle drips (it must still look exactly alike otherwise). */
   cheap?: boolean;
+  /** His copies are out: ink that runs does so alike on every body. */
+  crowd?: boolean;
+  /** Nothing moves (Reduce motion). */
+  still?: boolean;
   /** The real one in light: the floor direction away from the light, and how strong. */
   shadow?: { dx: number; dy: number; alpha: number };
 }
@@ -365,11 +414,15 @@ export interface InkLookOpts {
  * Pose → every image's placement (world px, from the floor under the body),
  * and where its head, gem, eyes, mouth, moon and core are.
  */
-export function inkPlacements(P: InkPose, o: InkLookOpts) {
+export function inkPlacements(
+  P: InkPose,
+  o: InkLookOpts,
+  build: InkBuild = TODAY,
+) {
   const list: Placement[] = [];
   const F = FACING[o.facing] as { v: number; m: boolean },
     v = F.v,
-    A = ATT[v];
+    A = build.anchors[v];
   const phase = clamp(Math.round(o.phase), 1, 3);
   let order = 0;
   /** Place piece `name` with the matrix m, then translate/rotate/scale it. */
@@ -391,19 +444,25 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
   ) => {
     const alpha = (opt.alpha ?? 1) * P.alpha;
     if (alpha <= 0.01) return;
-    const f = mul(
-      mul(mul(m, T(x, y)), R(opt.rot ?? 0)),
-      S((opt.flip ? -1 : 1) * (opt.sx ?? 1), opt.sy ?? 1),
-    );
-    const sx = Math.hypot(f[0], f[1]);
+    // m · T(x, y) · R(rot) · S, worked out in place: every image of every
+    // frame comes through here.
+    const cos = Math.cos(opt.rot ?? 0),
+      sin = Math.sin(opt.rot ?? 0),
+      wide = (opt.flip ? -1 : 1) * (opt.sx ?? 1),
+      tall = opt.sy ?? 1;
+    const a = (m[0] * cos + m[2] * sin) * wide,
+      b = (m[1] * cos + m[3] * sin) * wide,
+      c = (m[2] * cos - m[0] * sin) * tall,
+      d = (m[3] * cos - m[1] * sin) * tall;
+    const sx = Math.hypot(a, b);
     list.push({
       key,
       piece: name,
-      x: f[4],
-      y: f[5],
-      rot: Math.atan2(f[1], f[0]),
+      x: m[0] * x + m[2] * y + m[4],
+      y: m[1] * x + m[3] * y + m[5],
+      rot: Math.atan2(b, a),
       sx,
-      sy: (f[0] * f[3] - f[1] * f[2]) / (sx || 1),
+      sy: (a * d - b * c) / (sx || 1),
       alpha: clamp(alpha),
       z: z + order++ * 1e-4,
       glow: opt.glow,
@@ -451,11 +510,11 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
   m = mul(m, S(INK_SCALE));
   if (F.m) m = mul(m, S(-1, 1));
   m = mul(m, T(0, P.bdy));
-  m = mul(m, R(P.pitch * PITCH_SCREEN[v] + P.brot));
-  const fwd = P.pitch * (1 - PITCH_SCREEN[v]);
+  m = mul(m, R(P.pitch * build.pitch[v] + P.brot));
+  const fwd = P.pitch * (1 - build.pitch[v]);
   const melt = P.melt,
     sm = Math.min(melt, 0.45);
-  const baseY = yS(B_BOT);
+  const baseY = build.baseY;
   const sx = P.sx * (1 + 0.5 * sm),
     sy = P.sy * (1 - Math.abs(fwd) * 0.14) * (1 - 0.6 * sm);
   const sq = (q: { x: number; y: number }) => ({
@@ -474,8 +533,9 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
     eyes: { x: number; y: number }[];
     moonGlow: number;
     paw: { x: number; y: number };
+    paws: { x: number; y: number }[];
   } = {
-    head: pt(m, 0, yS(40)),
+    head: pt(m, 0, build.headY),
     body: pt(m, 0, 0),
     base: pt(m, A.base.x, A.base.y),
     core: pt(m, 0, 0),
@@ -483,13 +543,14 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
     eyes: [],
     moonGlow: 0,
     paw: pt(m, 0, 0),
+    paws: [],
   };
   // the tail with its crescent, and the crescent's own light (it flickers on the real one only)
   const tr =
     (P.tail * 0.42 +
       Math.sin(P.t * 1.6) * 0.07 * (P.melt ? 0 : 1) -
       0.95 * melt) *
-    TSIGN[v];
+    build.tailSign[v];
   const tp = sq(A.tail),
     te = { x: A.tailEnd.x - A.tail.x, y: A.tailEnd.y - A.tail.y };
   const ca = Math.cos(tr),
@@ -499,23 +560,28 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
     y: tp.y + te.x * sa + te.y * ca,
   };
   // from the side and from ¾ behind, the tail reads best leaving from behind the body: only its swing and crescent show past the outline
-  const tz = v === 2 || v === 3 ? -999 : Math.min(A.tailZ, A.moonZ);
+  const tz = build.tailBehind[v] ? -999 : Math.min(A.tailZ, A.moonZ);
   put("tail", `tail_${v}`, m, tp.x, tp.y, tz, { rot: tr, alpha: solid });
   const hot = (MOON_BY_PHASE[phase] + 0.4 * P.moon) * P.moonFlick * solid;
   put("moon", "moonHot", m, moonAt.x, moonAt.y, tz + 0.01, {
     rot: tr,
-    sx: MOON_S,
-    sy: MOON_S,
+    sx: build.moonScale,
+    sy: build.moonScale,
     alpha: Math.min(1, hot),
     glow: true,
   });
-  const cj = { x: -MOON_JOIN.x * MOON_S, y: -MOON_JOIN.y * MOON_S };
+  const cj = {
+    x: -build.moonJoin.x * build.moonScale,
+    y: -build.moonJoin.y * build.moonScale,
+  };
   out.moon = pt(
     m,
     moonAt.x + cj.x * ca - cj.y * sa,
     moonAt.y + cj.x * sa + cj.y * ca,
   );
   out.moonGlow = hot;
+  const pawRuns: { key: string; at: { x: number; y: number }; z: number }[] =
+    [];
   // the paws
   for (const side of ["L", "R"] as const) {
     const pose = side === "L" ? P.al : P.ar,
@@ -525,9 +591,9 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
     const rot =
       ((P.lift + (side === "L" ? P.liftL : P.liftR)) * (v === 2 ? 0.1 : 0.6) +
         (side === "L" ? P.floatL : P.floatR)) *
-      (ASIGN[v] as Record<string, number>)[side];
+      build.armSign[v][side];
     const st =
-      armStates(pose) > 1 && (side === "L" ? P.flutL : P.flutR) ? 1 : 0;
+      build.armStates(pose) > 1 && (side === "L" ? P.flutL : P.flutR) ? 1 : 0;
     put(
       "paw" + side,
       `arm_${v}_${mirror ? "L" : side}_${pose}_${st}`,
@@ -535,46 +601,97 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
       sh.x,
       sh.y,
       // in profile the near paw at rest tucks against the body (a stub otherwise)
-      v === 2 && side === "R" && pose === "rest"
+      build.tuckedPaw && v === 2 && side === "R" && pose === "rest"
         ? -500
-        : (AZ[v] as Record<string, number>)[side + pose],
+        : build.armDepth[v][side + pose],
       { rot, flip: mirror, alpha: solid },
     );
+    const tip = turnedAbout(build.reach(v, side, pose), rot, sh);
     // where its left paw's tip is (the snuff's tendril grows out of it)
-    if (side === "L") {
-      const e = ARM_POSES[pose].s[0][3],
-        s0 = SH(side),
-        Vv = makeView(VIEWS[v].yaw);
-      const tip = Vv.P({ x: s0.x + e[0], y: s0.y + e[1], z: s0.z + e[2] }),
-        root = Vv.P(s0);
-      const dx = tip.x - root.x,
-        dy = tip.y - root.y,
-        c = Math.cos(rot),
-        s = Math.sin(rot);
-      out.paw = pt(m, sh.x + dx * c - dy * s, sh.y + dx * s + dy * c);
-    }
+    const paw = pt(m, tip.x, tip.y);
+    out.paws.push(paw);
+    if (side === "L") out.paw = paw;
+    if (pose === "rest")
+      pawRuns.push({
+        key: `paw${side}`,
+        at: tip,
+        z: build.armDepth[v][side + pose] + 0.02,
+      });
   }
   // the body (ears, gloss and rim baked in), the phase's dark, the hanging drips as one strip
   const bm = mul(mul(mul(m, T(0, baseY)), S(sx, sy)), T(0, -baseY));
-  put("body", `body_${v}`, bm, 0, 0, 0, { alpha: solid });
-  const deep = DEEP_BY_PHASE[phase];
+  const turned = P.turned ?? 1,
+    // Not until the chapter's dark has come all the way in.
+    deepened = turned < 1 ? null : build.deepened?.(v, phase);
+  put("body", deepened ?? `body_${v}`, bm, 0, 0, 0, { alpha: solid });
+  // the loose pieces (ears): each turns on its own joint, a moment behind the body
+  for (const [i, j] of build.joints.entries()) {
+    const piece = j.piece(v);
+    if (!piece) continue;
+    const at = pt(S(sx, sy), j.at[v].x, j.at[v].y - baseY),
+      twitch = Math.max(0, Math.sin(P.t * 1.3 + i * 2.6) - 0.93) * 14;
+    put(j.key, piece, m, at.x, at.y + baseY, j.behind[v] ? -0.5 : 0.003, {
+      rot:
+        j.sway * twitch -
+        j.give * (P.brot + P.pitch * build.pitch[v]) +
+        (j.laid?.[v].turn ?? 0) * (P.ears ?? 0),
+      sy: 1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0),
+      alpha: solid,
+    });
+  }
+  const deep = deepened
+    ? 0
+    : lerp(DEEP_BY_PHASE[phase - 1], DEEP_BY_PHASE[phase], turned);
   if (deep > 0.01)
     put("deep", `deep_${v}`, bm, 0, 0, 0.001, { alpha: deep * solid });
-  if (!o.cheap)
+  if (!o.cheap && !build.runs)
     put("hangs", `hangs_${v}_${phase}`, bm, 0, 0, 0.002, { alpha: solid });
+  if (build.temper && phase >= 2) {
+    const well = build.temper.well[v];
+    boiling(P, o.clock, phase).forEach(({ set, of, size }) => {
+      if (size > SUNK + 0.01)
+        put(
+          `boil${of}${set}`,
+          `boil_${v}_${of}${set}`,
+          bm,
+          well.x * (1 - size),
+          well.y * (1 - size),
+          -0.6,
+          { sx: size, sy: size, alpha: solid },
+        );
+    });
+  }
+  // Not off every copy: with them all out the raid is at its heaviest.
+  if (build.temper && P.stir && !o.crowd)
+    for (const r of build.temper.risers(v, phase)) {
+      const now = risen(r, o.clock);
+      if (!now) continue;
+      put(
+        r.key,
+        r.piece,
+        bm,
+        r.from.x + now.x,
+        r.from.y + now.y,
+        r.glow ? 2 : -0.55,
+        {
+          sx: now.size,
+          sy: now.size,
+          alpha: now.alpha * turned * solid,
+          glow: r.glow,
+        },
+      );
+    }
   out.base = pt(bm, A.base.x, A.base.y);
   out.body = pt(bm, 0, 0);
-  out.head = pt(bm, 0, yS(40));
+  out.head = pt(bm, 0, build.headY);
   // the face: one rigid group (eyes with blush and gem, and the mouth), moved with the squash, never squashed
   if (v <= 2 && solid > 0.05) {
-    const dy = sq({ x: 0, y: EYE_LINE }).y - EYE_LINE;
+    const dy = sq({ x: 0, y: build.eyeLine }).y - build.eyeLine;
     put("eyes", `eyes_${v}_${P.look}`, m, 0, dy, 1, { alpha: solid });
     put("mouth", `mouth_${v}_${P.mouth}`, m, 0, dy, 1.01, { alpha: solid });
-    out.eyes = EYEP[v].map((e: { x: number; y: number }) =>
-      pt(m, e.x, e.y + dy),
-    );
-    out.gem = pt(m, GEMP[v].x, GEMP[v].y + dy);
-    out.mouth = pt(m, MOUTHP[v].x, MOUTHP[v].y + 4 + dy);
+    out.eyes = build.eyes[v].map((e) => pt(m, e.x, e.y + dy));
+    out.gem = pt(m, build.gem[v].x, build.gem[v].y + dy);
+    out.mouth = pt(m, build.mouth[v].x, build.mouth[v].y + 4 + dy);
   }
   // the core, found or staggered: a gleam low on the belly
   const cc = sq(A.core);
@@ -588,8 +705,30 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
       sy: pulse,
     });
   }
+  // It stops running as he melts.
+  const runs = 1 - smooth(0, 0.12, P.melt);
+  if (build.runs && runs)
+    for (const run of runsNow(build.runs, {
+      view: v,
+      phase,
+      crowd: o.crowd,
+      hem: (p) => floorUnits(pt(bm, p.x, p.y)),
+      rest: (p) => floorUnits(pt(m, p.x, p.y)),
+      tail: {
+        key: "tail",
+        at: turnedAbout(build.runs.tail[v], tr, tp),
+        z: tz + 0.02,
+      },
+      paws: pawRuns,
+    }))
+      for (const s of running(run, o.clock, phase, o.still))
+        put(s.key, s.piece, W, s.x, s.y, s.z, {
+          sx: s.size,
+          sy: s.size,
+          alpha: s.alpha * runs,
+        });
   // falling drips: one looping frame stretched to the gap (the real one only)
-  if (!o.cheap && !P.melt && P.alpha > 0.3) {
+  if (!build.runs && !o.cheap && !P.melt && P.alpha > 0.3) {
     const n = [2, 2, 3, 5][phase];
     const f = Math.floor(o.clock * 0.75 * DRIP_FRAMES) % DRIP_FRAMES;
     const top = out.base.y + 4 * INK_SCALE,

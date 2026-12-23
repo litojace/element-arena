@@ -18,15 +18,23 @@
 import { nextFacing } from "./boss-vector-grumble";
 import { PRISM_COLORS } from "../../../packages/shared/src/raid-prismatail";
 import {
-  ATT,
   FACING,
   SHELL_GLINTS,
-  HR,
   buildPrismellAtlas,
   paintPrismellPieces,
-  eyeLayout,
-  mouthLayout,
 } from "./boss-prismell-paint";
+import {
+  moved,
+  mul,
+  scaled,
+  turned,
+  type Affine,
+} from "./boss-redesign/kit/affine";
+import {
+  TODAY,
+  type Phase,
+  type PrismellBuild,
+} from "./boss-redesign/prismell/skeleton";
 
 const TAU = Math.PI * 2;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -43,8 +51,26 @@ const after = (age: number, dur: number) =>
 export const PRISMELL_SCALE = 0.86;
 
 export type PrismellLook =
-  "idle" | "glare" | "wide" | "hurt" | "dizzy" | "closed";
-export type PrismellMouth = "smile" | "smirk" | "open" | "o" | "wavy" | "flat";
+  | "idle"
+  | "glare"
+  | "wide"
+  | "hurt"
+  | "dizzy"
+  | "closed"
+  // a redesign's, set by its temper
+  | "annoyed"
+  | "furious";
+export type PrismellMouth =
+  | "smile"
+  | "smirk"
+  | "open"
+  | "o"
+  | "wavy"
+  | "flat"
+  // a redesign's, set by its temper
+  | "pout"
+  | "snarl"
+  | "roar";
 
 /** What the battle tells the rig each frame (all cosmetic). */
 export interface PrismellCue {
@@ -71,8 +97,18 @@ export interface PrismellCue {
   prismHot?: number;
   /** Mirrors are flashing before a scramble. */
   scramble?: boolean;
+  /** The graphics level draws extras (a redesign's; off on Low). */
+  lavish?: boolean;
 }
-export type PrismellPose = ReturnType<typeof prismellPose>;
+export type PrismellPose = ReturnType<typeof prismellPose> & {
+  /** Set by a redesign's temper: how far into this chapter's it is (0-1),
+   * how much of that shows now, and whether its extras move. */
+  turned?: number;
+  /** A redesign's gilded one has a shell of gold. */
+  gilt?: boolean;
+  rage?: number;
+  stir?: boolean;
+};
 
 export function prismellPose(c: PrismellCue) {
   const t = c.reduced ? 0.4 : c.clock;
@@ -306,26 +342,7 @@ export interface PrismellPlacement {
   glow?: boolean;
   tint?: number;
 }
-type Mat = [number, number, number, number, number, number];
-const mul = (m: Mat, n: Mat): Mat => [
-  m[0] * n[0] + m[2] * n[1],
-  m[1] * n[0] + m[3] * n[1],
-  m[0] * n[2] + m[2] * n[3],
-  m[1] * n[2] + m[3] * n[3],
-  m[0] * n[4] + m[2] * n[5] + m[4],
-  m[1] * n[4] + m[3] * n[5] + m[5],
-];
-const T = (x: number, y: number): Mat => [1, 0, 0, 1, x, y];
-const R = (a: number): Mat => [
-  Math.cos(a),
-  Math.sin(a),
-  -Math.sin(a),
-  Math.cos(a),
-  0,
-  0,
-];
-const S = (x: number, y = x): Mat => [x, 0, 0, y, 0, 0];
-const pt = (m: Mat, x: number, y: number) => ({
+const pt = (m: Affine, x: number, y: number) => ({
   x: m[0] * x + m[2] * y + m[4],
   y: m[1] * x + m[3] * y + m[5],
 });
@@ -345,17 +362,18 @@ export function prismellPlacements(
   P: PrismellPose,
   facing: number,
   phaseIn: number,
+  build: PrismellBuild = TODAY,
 ) {
-  const phase = clamp(Math.round(phaseIn), 1, 3);
+  const phase = clamp(Math.round(phaseIn), 1, 3) as Phase;
   const F = FACING[((facing % 8) + 8) % 8],
     v = F.v,
-    A = ATT[v];
+    A = build.at[v];
   const list: PrismellPlacement[] = [];
   let order = 0;
   const put = (
     key: string,
     piece: string,
-    m: Mat,
+    m: Affine,
     x: number,
     y: number,
     z: number,
@@ -370,7 +388,10 @@ export function prismellPlacements(
   ) => {
     const alpha = (o.alpha ?? 1) * P.alpha;
     if (alpha <= 0.01) return;
-    const f = mul(mul(mul(m, T(x, y)), R(o.rot ?? 0)), S(o.sx ?? 1, o.sy ?? 1));
+    const f = mul(
+      mul(mul(m, moved(x, y)), turned(o.rot ?? 0)),
+      scaled(o.sx ?? 1, o.sy ?? 1),
+    );
     const sx = Math.hypot(f[0], f[1]);
     list.push({
       key,
@@ -387,17 +408,17 @@ export function prismellPlacements(
     });
   };
   // the creature's frame: world scale, mirrored for the far facings
-  let m: Mat = S(PRISMELL_SCALE);
-  if (F.m) m = mul(m, S(-1, 1));
-  m = mul(m, R(P.lean));
+  let m: Affine = scaled(PRISMELL_SCALE);
+  if (F.m) m = mul(m, scaled(-1, 1));
+  m = mul(m, turned(P.lean));
   const sq = (q: Pt) => ({ x: q.x * P.sx, y: q.y * P.sy });
-  const body = mul(m, S(P.sx, P.sy));
+  const body = mul(m, scaled(P.sx, P.sy));
   const back = v >= 3;
   const tuck = P.tuck;
   // ── the shell: on the back, lifted and tilted; the dim shell fades in when beaten ──
   const sc = sq(A.shell);
   const srot = P.srot * (v === 0 || v === 4 ? 0.35 : 1);
-  const shellM = mul(mul(m, T(sc.x, sc.y - P.lift)), R(srot));
+  const shellM = mul(mul(m, moved(sc.x, sc.y - P.lift)), turned(srot));
   const shellZ = 10;
   // ── the head: rides on the body (moved by its squash, never squashed) ──
   const hBase = sq(A.head);
@@ -405,9 +426,20 @@ export function prismellPlacements(
     x: lerp(hBase.x + P.hx * (v === 0 || v === 4 ? 0 : 1), sc.x, tuck * 0.55),
     y: lerp(hBase.y + P.hy, sc.y + 26, tuck * 0.6),
   };
-  const headM = mul(mul(m, T(headAt.x, headAt.y)), R(P.hrot));
+  const headM = mul(mul(m, moved(headAt.x, headAt.y)), turned(P.hrot));
   const headZ = A.headFront ? 20 : 0;
   const headAlpha = 1 - smooth(0.25, 0.85, tuck);
+  // its shade stays on the floor, whatever way it leans
+  if (build.ground)
+    put(
+      "ground",
+      build.ground(v),
+      scaled(PRISMELL_SCALE * (F.m ? -1 : 1), PRISMELL_SCALE),
+      0,
+      0,
+      -10,
+      { sx: P.sx },
+    );
   // the body (the foot and neck)
   // (the dim body lies under the lit one, so the fade never shows the floor through)
   if (P.dim > 0.01)
@@ -427,7 +459,7 @@ export function prismellPlacements(
   // which antenna is nearer: the one on the side turned to the camera
   const nearAnt = A.ants[0].z > A.ants[1].z ? 0 : 1;
   ant(1 - nearAnt, headZ - 0.5);
-  put("head", tuck > 0.5 ? "headD" : `head_${v}`, headM, 0, 0, headZ, {
+  put("head", tuck > 0.5 ? build.headDim(v) : `head_${v}`, headM, 0, 0, headZ, {
     alpha: headAlpha,
   });
   if (!back && headAlpha > 0.02) {
@@ -455,10 +487,17 @@ export function prismellPlacements(
           0.75 * P.hotGlow,
         )
       : undefined;
-  put("shell", `shell_${v}_${phase}`, shellM, 0, 0, shellZ, {
+  put("shell", build.shell(v, phase, P), shellM, 0, 0, shellZ, {
     alpha: 1 - P.dim * 0.999,
     tint: hotTint,
   });
+  for (const p of build.onShell?.(v, P, phase) ?? [])
+    put(p.key, p.piece, shellM, 0, 0, shellZ + (p.behind ? -0.02 : 0.05), {
+      alpha: p.alpha * (1 - P.dim),
+      tint: p.own ? undefined : hotTint,
+      sx: p.size ?? 1,
+      sy: p.size ?? 1,
+    });
   // the heart in the coil's eye: shielded, or open and blazing
   const coreL = { x: A.core.x - A.shell.x, y: A.core.y - A.shell.y };
   if (P.dim < 0.99) {
@@ -475,7 +514,7 @@ export function prismellPlacements(
         sy: P.open > 0.5 ? 1.35 : 1,
       },
     );
-    if (P.open < 0.5)
+    if (P.open < 0.5 && !build.heartShielded)
       put("shield", "shield", shellM, coreL.x, coreL.y, shellZ + 0.2, {
         alpha: 0.9 * (1 - P.dim),
       });
@@ -492,7 +531,7 @@ export function prismellPlacements(
     piece = "glow",
     rot = 0,
   ) =>
-    put(key, piece, S(1), at.x, at.y, 30, {
+    put(key, piece, scaled(1), at.x, at.y, 30, {
       sx: r / 32,
       sy: r / 32,
       alpha,
@@ -502,7 +541,7 @@ export function prismellPlacements(
     });
   const pulse = 0.5 + 0.5 * Math.sin(P.t * 3.1);
   // the heart's light (gentle when shielded, bright when open)
-  if (P.dim < 0.95)
+  if (P.dim < 0.95 && (!build.ownShine || P.open || P.charge > 0.02))
     glow(
       "coreGlow",
       core,
@@ -533,7 +572,7 @@ export function prismellPlacements(
       put(
         `ray${i}`,
         "ray",
-        S(1),
+        scaled(1),
         shellMid.x + Math.sin(a) * r,
         shellMid.y - Math.cos(a) * r,
         31,
@@ -575,12 +614,12 @@ export function prismellPlacements(
   for (const [i, a] of A.ants.entries()) {
     const rot = a.rot + (i === 0 ? P.antL : P.antR);
     const tip = pt(
-      mul(headM, mul(T(a.x, a.y), R(rot))),
+      mul(headM, mul(moved(a.x, a.y), turned(rot))),
       0,
-      -(37 * a.len * antLen),
+      -(build.feeler * a.len * antLen),
     );
     beads.push(tip);
-    if (phase >= 2 && headAlpha > 0.5)
+    if (phase >= 2 && headAlpha > 0.5 && !build.ownShine)
       glow(`bead${i}`, tip, 5 + 1.5 * phase, 0.22 + 0.06 * phase, 0xffd8f4);
   }
   // dizzy stars round the head
@@ -591,7 +630,7 @@ export function prismellPlacements(
       put(
         `star${i}`,
         "star",
-        S(1),
+        scaled(1),
         headPt.x + Math.cos(a) * 42 * PRISMELL_SCALE,
         headPt.y - 44 * PRISMELL_SCALE + Math.sin(a) * 9,
         40,
@@ -607,22 +646,18 @@ export function prismellPlacements(
     mirrored: F.m,
     head: headPt,
     /** The head's radius with a margin: the face box effects keep clear of. */
-    headR: (HR + 4) * PRISMELL_SCALE,
+    headR: (build.headR + 4) * PRISMELL_SCALE,
     heart: core,
     shell: shellMid,
     shellTop: pt(shellM, 0, A.shellTop),
     beads,
     eyes: face
-      ? (EYE_POINTS[v] ?? []).map((e) => pt(headM, e.x, e.y))
+      ? (build.eyes[v] ?? []).map((e) => pt(headM, e.x, e.y))
       : ([] as Pt[]),
-    mouth: face ? pt(headM, MOUTH_POINTS[v].x, MOUTH_POINTS[v].y) : undefined,
+    mouth: face ? pt(headM, build.mouth[v].x, build.mouth[v].y) : undefined,
     scale: G,
   };
 }
-const EYE_POINTS = [0, 1, 2].map((v) =>
-  (eyeLayout(v) as { x: number; y: number }[]).map((e) => ({ x: e.x, y: e.y })),
-);
-const MOUTH_POINTS = [0, 1, 2].map((v) => mouthLayout(v) as Pt);
 
 // ════════════════════════ the atlas, the guide picture ════════════════════════
 export interface PrismellFrame {

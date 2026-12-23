@@ -1,5 +1,8 @@
 # App Store Connect: everything to fill in
 
+**Live since 21 Dec 2026** (version 1.0):
+https://apps.apple.com/app/id6834571864
+
 The listing for the first App Store release of TussleTails (iPhone and
 iPad), ready to paste, with each field's length beside it. Written 8 Dec
 2026 from the code on `main` and Apple's pages as they read that day.

@@ -450,6 +450,8 @@ thiết kế phong cảnh ... Thêm vào docs luôn đi"). Read
 - textured materials and haze;
 - no words in a picture;
 - nothing in front of the fighters;
+- nothing odd or against nature: at 3x, what holds each thing up, where
+  each string and path ends, which way each shadow falls (owner, 21 Dec);
 - composited motion;
 - checking before the owner sees it.
 

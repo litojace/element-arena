@@ -6,6 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <!-- Safari on an iPhone or iPad offers the app itself (Apple's Smart App
+         Banner). The website only: the game has its own offer
+         (apps/client/src/iphone-app-offer.ts). -->
+    <meta name="apple-itunes-app" content="app-id=6834571864" />
     <title>TussleTails: real-time creature battles in your browser</title>
     <meta
       name="description"
@@ -568,7 +572,7 @@
             <!-- On an iPhone or iPad, or an Android phone (site.js), in place
                  of Meet the champions. -->
             <a class="btn btn-ghost" href="/iphone/" data-ios hidden
-              >iPhone beta</a
+              >Get the app</a
             >
             <a class="btn btn-ghost" href="#android-install" data-android hidden
               >Android app</a
@@ -4315,13 +4319,12 @@
           <div class="app-tx">
             <header class="head" data-n="04">
               <p class="eyebrow">Mobile</p>
-              <h2 id="mobile-title">Now in beta on iPhone</h2>
+              <h2 id="mobile-title">The app is out!</h2>
               <p class="sub">
                 Made for phones held sideways, with controls made for thumbs.
-                TussleTails for iPhone is in beta on TestFlight, Apple's app for
-                testing new apps: hop in, play it as an app and tell us what to
-                fix. On Android, install it straight from Chrome: no store, no
-                wait.
+                TussleTails for iPhone and iPad is free on the App Store: same
+                account, same progress. On Android, install it straight from
+                Chrome: no store, no wait.
               </p>
             </header>
             <div class="cta">
@@ -4331,11 +4334,11 @@
               <a
                 class="btn btn-ghost"
                 href="/iphone/"
-                id="iphone-beta"
+                id="iphone-app"
                 data-not-android
-                >Join the iPhone beta</a
+                >Get the app</a
               >
-              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
+              <!-- On an Android phone (site.js), in place of the iPhone app. -->
               <a
                 class="btn btn-ghost"
                 href="#android-install"
@@ -4409,7 +4412,10 @@
               />
             </figure>
             <ul class="stores" aria-label="Get the app">
-              <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
+              <!-- On the App Store since 21 Dec 2026. A plain link in our own
+                   card until Apple's official badge takes its place: never an
+                   Apple logo of our own (docs/website.md, "The iPhone and
+                   iPad app"). -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4419,12 +4425,12 @@
                   height="56"
                   loading="lazy"
                 />
-                <span class="store-k">Beta on TestFlight</span
-                ><span class="store-n">iPhone</span
+                <span class="store-k">Out now</span
+                ><span class="store-n is-apple">iPhone</span
                 ><span class="store-d" data-i18n="block"
-                  >Install TestFlight from the App Store, then
-                  <a href="https://testflight.apple.com/join/u7fQjwz3"
-                    >join the beta</a
+                  >Free:
+                  <a href="https://apps.apple.com/app/id6834571864"
+                    >get it on the App Store</a
                   ></span
                 >
               </li>

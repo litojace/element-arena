@@ -19,6 +19,7 @@ export const LANGUAGE_NAMES: Record<"en" | SiteLocale, string> = {
 export const KEEP_ENGLISH = new Set([
   "TussleTails",
   "TussleTails: Creature Battles",
+  "iPhone",
   "Instagram",
   "privacy@tussletails.com",
   "© 2026 TussleTails. All creatures, art and names are original to the game.",
