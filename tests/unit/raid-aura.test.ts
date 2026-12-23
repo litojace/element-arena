@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { drawCollectionAuraBase } from "../../apps/client/src/skins/collection-fx";
+import { AURAS } from "../../apps/client/src/skins/auras";
 import { RAID_AURA_IDS } from "../../apps/client/src/skins/raid-aura-fx";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 
@@ -63,7 +64,8 @@ describe("raid auras", () => {
   });
 
   it("each stays light: little fill a frame, and a bounded number of calls", () => {
-    for (const id of raid) {
+    // The redrawn ones are held to their rarity's cost (shop-auras.test.ts).
+    for (const id of raid.filter((id) => !(id in AURAS))) {
       let area = 0,
         calls = 0,
         frames = 0;

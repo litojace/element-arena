@@ -146,11 +146,11 @@ const babyRays = (grow: number, turn: number): Corner[][] =>
 function baby(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
-    r = mix(11.5, 10 * passerSize(s), near),
+    r = mix(11.5, 9.5 * passerSize(s), near),
     p = spot(
       s,
       a,
-      51,
+      48.5,
       mix(35, 17 * passerSize(s), near) + 2.4 * swing(s, 3600, i / 3),
     ),
     sway = 0.16 * swing(s, 5200, i / 3),
