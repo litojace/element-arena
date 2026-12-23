@@ -13,7 +13,7 @@ import type { Locale } from "../../apps/client/src/i18n/all";
 import { motionEnds } from "../../apps/client/src/story/comic/comic-timing";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { openLobby, settle, skipTour, snap } from "./helpers";
-import { layoutProblems, setInsets, type Insets } from "./ui-measure";
+import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 import { bubbleProblems } from "./comic-bubble-problems";
 import { hiddenOnTheWay } from "./comic-on-the-way";
@@ -28,6 +28,19 @@ export type Size = {
 };
 export const label = (s: Size) =>
   `${s.width}x${s.height}${s.inset ? "-island" : ""}`;
+
+const SMALLEST: Size = { width: 667, height: 375, phone: true };
+/** How every comic is read: in all six languages at the smallest phone, then
+ *  in the two longest headings' languages on a phone with an island and a
+ *  desktop. */
+export const COMIC_RUNS: { lang: Locale; size: Size }[] = [
+  ...(["en", "vi", "es", "zh-Hans", "ja", "ko"] as const).map((lang) => ({
+    lang,
+    size: SMALLEST,
+  })),
+  { lang: "vi", size: { width: 852, height: 393, phone: true, inset: ISLAND } },
+  { lang: "es", size: { width: 1440, height: 900, phone: false } },
+];
 
 /** Open a comic over what is on the page: one of the game's by its id, or
  *  one a test wrote. */
