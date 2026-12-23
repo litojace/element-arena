@@ -6,6 +6,8 @@
  * that row: the files there are what the painted trails are made from
  * (scripts/trail-paint/inputs.mjs).
  */
+import { FINALE_AURA, FINALE_ENTRANCE, FINALE_TITLE } from "../../journey.js";
+import { FIRST_NOTE } from "../../pets.js";
 import { STORY_YOU } from "../types.js";
 import type { StoryChapter, StoryReward, StoryStage } from "../types.js";
 
@@ -125,8 +127,9 @@ export const FINALE_T4: StoryStage = {
 };
 
 /**
- * T5, First Tussle: you and Fawnfare on the open floor. Its three items
- * join `firstClear` with the migration that makes them.
+ * T5, First Tussle: you and Fawnfare on the open floor. Its prizes are the
+ * whole story's (docs/story-rewards.md, "The finale"); the migration that
+ * makes them must be in before the finale is released.
  */
 export const FINALE_T5: StoryStage = {
   id: "finale-t5",
@@ -146,7 +149,11 @@ export const FINALE_T5: StoryStage = {
     coins: 100,
     xp: 100,
     shards: 2,
-    titles: [{ id: "Eighth Note", since: SINCE }],
+    titles: [{ id: FINALE_TITLE, since: SINCE }],
+    items: [FINALE_AURA, FINALE_ENTRANCE, FIRST_NOTE].map(({ id }) => ({
+      id,
+      since: SINCE,
+    })),
   },
   since: SINCE,
 };
