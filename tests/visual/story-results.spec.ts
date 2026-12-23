@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import es from "../../apps/client/src/i18n/areas/story/es";
+import vi from "../../apps/client/src/i18n/areas/story/vi";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import { expectNoFontFallback } from "./font-fallback";
@@ -29,25 +31,8 @@ const SIZES = [
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
 
-const WORDS: Record<
-  string,
-  { cleared: string; lost: string; saving: string; saved: string; goal: string }
-> = {
-  es: {
-    cleared: "¡Fase superada!",
-    lost: "Esta vez no.",
-    saving: "Guardando tus estrellas…",
-    saved: "Estrellas guardadas.",
-    goal: "Gana todas las rondas",
-  },
-  vi: {
-    cleared: "Qua màn!",
-    lost: "Chưa được lần này.",
-    saving: "Đang lưu sao…",
-    saved: "Đã lưu sao.",
-    goal: "Thắng mọi hiệp",
-  },
-};
+/** The sheet's words, by language, from the game's own. */
+const WORDS = { es, vi };
 
 /** The room `mode`, entered as the story stage `stageId`. */
 async function openStage(
@@ -185,11 +170,11 @@ for (const lang of ["es", "vi"] as const)
       );
       // Before the server's answer: the goals, unlit, and the stars saving.
       let look = await read(page);
-      expect(look.heading).toBe(WORDS[lang].cleared);
-      expect(look.save).toBe(WORDS[lang].saving);
+      expect(look.heading).toBe(WORDS[lang]["story.result.cleared"]);
+      expect(look.save).toBe(WORDS[lang]["story.result.saving"]);
       expect(look.matchSheet).toBe(false);
       expect(look.goals).toHaveLength(3);
-      expect(look.goals[1]).toBe(WORDS[lang].goal);
+      expect(look.goals[1]).toBe(WORDS[lang]["story.goal.everyRound"]);
       // A win always earns the first star: lit before the server says.
       expect(look.lit).toEqual([true, false, false]);
       // Saved: the clear and "every round" (the second star, new), the pay.
@@ -202,7 +187,7 @@ for (const lang of ["es", "vi"] as const)
         recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
       });
       await expect(overlay.locator(".story-save")).toHaveText(
-        WORDS[lang].saved,
+        WORDS[lang]["story.result.saved"],
       );
       await settle(page);
       look = await read(page);
@@ -298,7 +283,7 @@ for (const lang of ["es", "vi"] as const)
     const overlay = page.locator("#arena-overlay .story-sheet");
     await expect(overlay).toHaveClass(/\bis-defeat\b/);
     const look = await read(page);
-    expect(look.heading).toBe(WORDS[lang].lost);
+    expect(look.heading).toBe(WORDS[lang]["story.result.lost"]);
     expect(look.lit).toEqual([false, false, false]);
     expect(look.pay).toBe("");
     expect(await layoutProblems(page, { phone: true })).toEqual([]);

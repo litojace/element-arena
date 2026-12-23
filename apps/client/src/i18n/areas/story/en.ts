@@ -30,7 +30,7 @@ export const story = {
   "story.title.ally": "Ally",
   "story.echo.name": "{name} Echo",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
-  "story.rule.noUltimate": "No ultimates here. Shh, don't wake the mountain.",
+  "story.rule.noUltimate": "No ultimates here.",
 
   // A story stage's results (story/story-results.ts) and its star goals (story/story-goal-words.ts).
   "story.result.kicker": "Story · Chapter {chapter} · {stage}",
@@ -72,6 +72,6 @@ export const story = {
   "story.goal.hazardNone": "Never get hit by the hazard",
   "story.goal.hazardOnEnemy": "Hit foes with the hazard ×{n}",
   "story.goal.pillars": "Bait the charge into {n} pillars",
-  "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
+  "story.goal.dodgeBorrowed": "Never get hit by the captain's borrowed move",
   "story.goal.championOf": "Win as {names}",
 };

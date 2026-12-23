@@ -15,14 +15,13 @@ const lines: Lines<typeof story> = {
 
   "story.title.ally": "Aliado",
   "story.echo.name": "Eco de {name}",
-  "story.rule.noUltimate":
-    "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
+  "story.rule.noUltimate": "Aquí no hay definitivas.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
-  "story.stage.main": "Fase {n}",
-  "story.stage.side": "Fase extra {n}",
+  "story.stage.main": "Etapa {n}",
+  "story.stage.side": "Etapa extra {n}",
   "story.stage.encore": "{stage} · Encore",
-  "story.result.cleared": "¡Fase superada!",
+  "story.result.cleared": "¡Etapa superada!",
   "story.result.lost": "Esta vez no.",
   "story.result.saving": "Guardando tus estrellas…",
   "story.result.saved": "Estrellas guardadas.",
@@ -36,7 +35,7 @@ const lines: Lines<typeof story> = {
   "story.result.again": "Jugar otra vez",
   "story.result.leave": "Salir",
   "story.result.stars": "{n} de 3 estrellas",
-  "story.goal.clear": "Supera la fase",
+  "story.goal.clear": "Supera la etapa",
   "story.goal.under": "Gana en menos de {s} s",
   "story.goal.lastWaveUnder": "Limpia la última oleada en menos de {s} s",
   "story.goal.eachWaveUnder": "Limpia cada oleada en menos de {s} s",
@@ -45,7 +44,7 @@ const lines: Lines<typeof story> = {
   "story.goal.allyNoDown": "Que {names} no caiga",
   "story.goal.everyRound": "Gana todas las rondas",
   "story.goal.roundAbove": "Gana una ronda con más del {pct}% de vida",
-  "story.goal.roundFromBelow": "Gana una ronda con menos del {pct}% de vida",
+  "story.goal.roundFromBelow": "Gana una ronda tras bajar del {pct}% de vida",
   "story.goal.allKos": "Noquea tú a todos en una ronda",
   "story.goal.roundsOnCircle": "Gana cada ronda en el círculo",
   "story.goal.ultimate": "Acierta tu definitiva ×{n}",
@@ -57,7 +56,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardNone": "Que la trampa no te dé nunca",
   "story.goal.hazardOnEnemy": "Que la trampa le dé al rival ×{n}",
   "story.goal.pillars": "Atrae la embestida a {n} pilares",
-  "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
+  "story.goal.dodgeBorrowed": "Que no te dé el golpe prestado del capitán",
   "story.goal.championOf": "Gana con {names}",
 };
 export default lines;

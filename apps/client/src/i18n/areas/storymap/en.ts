@@ -43,7 +43,8 @@ export const storymap = {
   "storymap.locked.soon": "Coming soon",
   "storymap.locked.date": "Out {date}",
   "storymap.locked.update": "This chapter needs the new version",
-  "storymap.offline": "Couldn't load your stars. Showing a fresh map.",
+  "storymap.offline":
+    "Couldn't load your stars. Here's the map without them for now.",
 
   // A chapter's trail: its comic and its stages, in order.
   "storymap.comic": "Comic",
