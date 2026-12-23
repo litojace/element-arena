@@ -1,0 +1,22 @@
+import { test } from "@playwright/test";
+import { openLobby } from "./helpers";
+import { appendFileSync, readFileSync, readdirSync } from "node:fs";
+const IPAD = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const D: any = { ipad13: [1376, 1032, 2, IPAD], ipad11: [1210, 834, 2, IPAD], promax: [956, 440, 3, IPHONE], iphone16: [852, 393, 3, IPHONE] };
+test.use({ launchOptions: { executablePath: process.env.PW_CHROMIUM, args: ["--headless=new", "--use-angle=vulkan", "--use-vulkan=swiftshader", "--enable-features=Vulkan", "--ignore-gpu-blocklist", "--disable-vulkan-surface", "--enable-gpu-rasterization"] } });
+const cpu = () => { let t = 0; for (const p of readdirSync("/proc")) { if (!/^\d+$/.test(p)) continue; try { const c = readFileSync(`/proc/${p}/cmdline`, "utf8"); if (!c.includes("chrom") || !/--type=(gpu-process|renderer)/.test(c)) continue; const s = readFileSync(`/proc/${p}/stat`, "utf8").split(") ")[1].split(" "); t += (Number(s[11]) + Number(s[12])) * 10; } catch {} } return t; };
+for (const d of ["ipad13", "ipad11", "promax", "iphone16"]) for (const piece of ["nova-entrance", "galaxy-victory"]) test(`cost ${d} ${piece}`, async ({ browser }) => {
+  test.setTimeout(300_000);
+  const [width, height, dpr, ua] = D[d], look = piece.endsWith("victory") ? { victory: piece } : { entrance: piece };
+  const ctx = await browser.newContext({ viewport: { width, height }, screen: { width, height }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true, userAgent: ua });
+  const page = await ctx.newPage();
+  await page.addInitScript((look) => { Object.defineProperty(Navigator.prototype, "maxTouchPoints", { get: () => 5 }); (window as any).__raids = { loadout: look, clears: 0, highestPeril: 0, bestSeconds: null, titles: [], cosmetics: Object.values(look) }; }, look);
+  await openLobby(page); await page.locator("#lobby-fighter-art.is-ready").waitFor({ timeout: 60_000 });
+  await page.addStyleTag({ content: "canvas.lobby-pet,.lobby-pet-shadow{display:none!important} .lobby-den,[class*=lobby-den]{visibility:hidden!important}" });
+  await page.waitForTimeout(5000);
+  await page.evaluate(() => { const w = window as any; w.__n = 0; w.__max = 0; w.__slow = []; const c = document.querySelector("#lobby-fighter-art > canvas") as HTMLCanvasElement, g = c.getContext("2d")!, o = g.clearRect.bind(g); let last = performance.now(); g.clearRect = (...a: any) => { w.__n++; w.__max = Math.max(w.__max, c.width * c.height); const t = performance.now(); w.__slow.push(t - last); last = t; (o as any)(...a); }; });
+  const run = async (scene: boolean) => { const out: number[][] = []; let max = 0, worst = 0; for (let k = 0; k < 3; k++) { await page.evaluate(() => { const w = window as any; w.__n = 0; w.__max = 0; w.__slow = []; }); const a = cpu(); if (scene) for (let i = 0; i < 3; i++) { await page.evaluate((m) => (window as any).__lobbyPreview.play(m, 2000), piece.endsWith("victory") ? "victory" : "wave"); await page.waitForTimeout(2000); } else await page.waitForTimeout(6000); const b = cpu(); const r = await page.evaluate(() => { const w = window as any; return { n: w.__n, max: w.__max, worst: Math.max(...w.__slow.slice(1)) }; }); out.push([(b - a) / r.n, r.n / 6]); max = Math.max(max, r.max); worst = Math.max(worst, r.worst); } const med = (i: number) => out.map((o) => o[i]).sort((x, y) => x - y)[1]; return `${med(0).toFixed(1)} ms/frame ${med(1).toFixed(0)} fps ${(max / 1e6).toFixed(2)}M px worst gap ${worst.toFixed(0)}`; };
+  const mem = await page.evaluate(() => JSON.stringify((window as any).__lobbyPreview.perf()));
+  appendFileSync(process.env.OUTF!, `${process.env.NAME} | ${d} | ${piece} | rest ${await run(false)} | scene ${await run(true)} | ${mem}\n`); await ctx.close();
+});
