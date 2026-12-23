@@ -1,8 +1,38 @@
 diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
-index 48fb0afba..8ee06a185 100644
+index 48fb0afba..0b91915c0 100644
 --- a/apps/client/src/animation/rig.ts
 +++ b/apps/client/src/animation/rig.ts
-@@ -262,6 +262,9 @@ export class FighterRig {
+@@ -139,10 +139,26 @@ const HEAD_TOP_ART = 55;
+ const HOVER_LIFT = 6;
+ /** How much higher Auralynx floats as it meditates, idle, rig units. */
+ const MEDITATE_LIFT = 5;
++/** How many ms a floating champion's bob takes for one radian. */
++const BOB_PACE: Partial<Record<CharacterId, number>> = {
++  lumoth: 310,
++  duskveil: 260,
++};
++const bobPace = (character: CharacterId) => BOB_PACE[character] ?? 520;
+ /** A floating champion's slow bob about its hover, rig units. */
+-function hoverBob(character: CharacterId, now: number) {
+-  if (character === "lumoth") return Math.sin(now / 310) * 1.8;
+-  return Math.sin(now / (character === "duskveil" ? 260 : 520)) * 3;
++const hoverBob = (character: CharacterId, now: number) =>
++  Math.sin(now / bobPace(character)) * (character === "lumoth" ? 1.8 : 3);
++/**
++ * The first moment from `now` on when `character`'s bob brings it nearest the
++ * ground: what a picture of it is stood by, so that it never sinks through
++ * its line. `now` itself for one that stands.
++ */
++export function lowestBob(character: CharacterId, now: number) {
++  if (!HOVERING.includes(character)) return now;
++  const turn = 2 * Math.PI,
++    lowest = 1.5 * Math.PI,
++    at = now / bobPace(character);
++  return (at + ((((lowest - at) % turn) + turn) % turn)) * bobPace(character);
+ }
+ /** Rockslide Flex victory: how high the rock pile lifts the fighter (rig units). */
+ const ROCK_PILE = 24;
+@@ -262,6 +278,9 @@ export class FighterRig {
    private halo: Phaser.GameObjects.Graphics;
    /** This frame's steady hover lift, rig units, its bob left out. */
    private restLift = 0;
@@ -12,7 +42,7 @@ index 48fb0afba..8ee06a185 100644
    private lastProgress = 0;
    /** The champion's own move last frame, and how far into it (seconds). */
    private moveState: AnimationState = "idle";
-@@ -1223,6 +1226,7 @@ export class FighterRig {
+@@ -1223,6 +1242,7 @@ export class FighterRig {
        sx = 1;
        sy = 1;
      }
@@ -1227,7 +1257,7 @@ index 2e7150f3e..ca00de18b 100644
              },
              CINDRAKE,
 diff --git a/apps/client/src/story/comic/chapters/chapter-6-wall.ts b/apps/client/src/story/comic/chapters/chapter-6-wall.ts
-index 3e8316d3b..190ace217 100644
+index e3622cf94..b175d9a0e 100644
 --- a/apps/client/src/story/comic/chapters/chapter-6-wall.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-6-wall.ts
 @@ -16,7 +16,7 @@ const LUMIWICK_UP_THERE: ComicActor = {
@@ -1280,10 +1310,15 @@ index 8c3673ef9..be57148a5 100644
  };
  const YOU: ComicActor = {
 diff --git a/apps/client/src/story/comic/comic-actors.ts b/apps/client/src/story/comic/comic-actors.ts
-index 4776281a9..6f1bd32f2 100644
+index 4776281a9..6bb363800 100644
 --- a/apps/client/src/story/comic/comic-actors.ts
 +++ b/apps/client/src/story/comic/comic-actors.ts
-@@ -13,6 +13,7 @@ import type { Mood, SkinLook } from "../../creature-design";
+@@ -9,10 +9,12 @@
+  */
+ import { CHARACTERS } from "@arena/shared";
+ import type { AnimationPose, AnimationState } from "../../animation/controller";
++import { lowestBob } from "../../animation/rig";
+ import type { Mood, SkinLook } from "../../creature-design";
  import { isGuest, type ComicSpeaker } from "./cast";
  import type { ComicRig, RigFrame } from "./cast/guest";
  import type { Facing, ThingInHand } from "./comic-types";
@@ -1291,7 +1326,7 @@ index 4776281a9..6f1bd32f2 100644
  
  /** One pose to paint: who, in which look, how far into which move. */
  export interface PoseOrder {
-@@ -30,6 +31,8 @@ export interface PoseOrder {
+@@ -30,6 +32,8 @@ export interface PoseOrder {
    emptyHands?: boolean;
    /** Only its shape (ComicActor.silhouette). */
    silhouette?: boolean;
@@ -1300,7 +1335,7 @@ index 4776281a9..6f1bd32f2 100644
    /** How brightly its lights burn (ComicActor.light). */
    light?: number;
    /** In a dark edge (ComicActor.edged). */
-@@ -74,6 +77,7 @@ export const poseKey = (p: PoseOrder) =>
+@@ -74,6 +78,7 @@ export const poseKey = (p: PoseOrder) =>
      p.shell ? "shell" : "",
      p.emptyHands ? "empty-handed" : "",
      p.silhouette ? "silhouette" : "",
@@ -1308,7 +1343,7 @@ index 4776281a9..6f1bd32f2 100644
      p.light ?? "",
      p.edged ? "edged" : "",
      p.grips ?? "",
-@@ -195,6 +199,8 @@ export interface PaintedPose {
+@@ -195,6 +200,8 @@ export interface PaintedPose {
     * hat or a halo makes nobody smaller, nor a flame left at home bigger.
     */
    figure: PoseBox;
@@ -1317,7 +1352,7 @@ index 4776281a9..6f1bd32f2 100644
  }
  
  /** Whether the rig plays this move from its pose flags, not trigger(). */
-@@ -229,7 +235,7 @@ export function poseFor(
+@@ -229,11 +236,19 @@ export function poseFor(
      // No skin ring on the painted road: at the fight's perspective it sat
      // too wide on the ground (owner, 18 Dec).
      skinGround: false,
@@ -1326,6 +1361,29 @@ index 4776281a9..6f1bd32f2 100644
      softPuffs: true,
    };
  }
+ 
++/** When a still's pose starts and ends: one that floats ends it at its lowest,
++ *  so that in its panel it bobs over its line, never through it. */
++function heldFor({ who, at }: PoseOrder) {
++  const soonest = 5000 + at * 1000;
++  const end = isGuest(who) ? soonest : lowestBob(who, soonest);
++  return { start: end - at * 1000, end };
++}
++
+ /** Hold each rig still `at` seconds into its pose, as its own frames would. */
+ export function holdStill(
+   rig: ComicRig,
+@@ -241,9 +256,8 @@ export function holdStill(
+   x: number,
+   y: number,
+ ) {
+-  const start = 5000;
++  const { start, end } = heldFor(order);
+   if (!heldMove(order.pose)) rig.trigger(order.pose, start, TRIGGER_MS);
+-  const end = start + order.at * 1000;
+   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
+     rig.render(
+       {
 diff --git a/apps/client/src/story/comic/comic-panel.ts b/apps/client/src/story/comic/comic-panel.ts
 index 927b765fa..89dd198ee 100644
 --- a/apps/client/src/story/comic/comic-panel.ts
@@ -1546,7 +1604,7 @@ index 164ebf74b..d22943eba 100644
      edged: a.edged,
      grips: a.grips,
 diff --git a/apps/client/src/story/comic/comic-timing.ts b/apps/client/src/story/comic/comic-timing.ts
-index fe36e4ef5..5ae56eec9 100644
+index 8460c96c9..c2188e2df 100644
 --- a/apps/client/src/story/comic/comic-timing.ts
 +++ b/apps/client/src/story/comic/comic-timing.ts
 @@ -113,11 +113,30 @@ const BUBBLE_MS = 340;
@@ -1585,7 +1643,7 @@ index fe36e4ef5..5ae56eec9 100644
  /** Where a live actor is `ms` into its panel. */
  export interface ActorFrame {
 diff --git a/apps/client/src/story/comic/comic-types.ts b/apps/client/src/story/comic/comic-types.ts
-index 3732ecf97..5619a1cfe 100644
+index 672c83f3c..151cd58bf 100644
 --- a/apps/client/src/story/comic/comic-types.ts
 +++ b/apps/client/src/story/comic/comic-types.ts
 @@ -83,6 +83,26 @@ export interface ThingInHand {
@@ -1631,7 +1689,7 @@ index 3732ecf97..5619a1cfe 100644
    /**
     * A lamp behind it, `lamp` percent across the panel: the figure throws its
     * own shape along the ground, away from it (cast-shadow.ts). Only for one
-@@ -212,6 +237,8 @@ export interface ComicActor {
+@@ -213,6 +238,8 @@ export interface ComicActor {
    copy?: boolean;
    /** Only its shape, dark: a shadow on a wall that moves by itself. */
    silhouette?: boolean;
@@ -1676,10 +1734,10 @@ index 4aad07249..09eed740b 100644
    };
  }
 diff --git a/apps/client/src/story/comic/figure-box.ts b/apps/client/src/story/comic/figure-box.ts
-index e6834071d..8a68d6fe2 100644
+index e6834071d..d78f0cdc4 100644
 --- a/apps/client/src/story/comic/figure-box.ts
 +++ b/apps/client/src/story/comic/figure-box.ts
-@@ -20,6 +20,23 @@ export interface PixelBox {
+@@ -20,6 +20,24 @@ export interface PixelBox {
    bottom: number;
  }
  
@@ -1695,39 +1753,43 @@ index e6834071d..8a68d6fe2 100644
 +  /** Its body near the ground, left to right: a shell or a belly over its feet. */
 +  low: { left: number; right: number };
 +}
-+/** What is this near its lowest point, a share of its height, is its feet. */
-+const FEET_SHARE = 0.04;
++/** What is this near its lowest point, a share of its height, is its feet:
++ *  the higher up, the less. */
++const FEET_SHARE = 0.08;
 +/** And this near, its body near the ground. */
 +const LOW_SHARE = 0.35;
 +
  /** Solid pixels that touch, side by side or one over the other. */
  interface Piece {
    box: PixelBox;
-@@ -109,3 +126,55 @@ export function figureBox(
+@@ -109,3 +127,64 @@ export function figureBox(
      bottom: Math.max(...own.map((b) => b.bottom)),
    };
  }
 +
 +/** Where the solid pixels of rows `from` to `to` lie: their middle, and how
 + *  far each side an even row of them would reach. (A lone toe, a staff's tip
-+ *  or a tail hardly moves it.) */
++ *  or a tail hardly moves it.) `counts`: how much a row's pixels count. */
 +function spanOf(
 +  data: Uint8ClampedArray,
 +  width: number,
 +  { left, right }: PixelBox,
 +  from: number,
 +  to: number,
++  counts: (y: number) => number = () => 1,
 +) {
 +  let count = 0,
 +    sum = 0,
 +    squares = 0;
-+  for (let y = from; y < to; y++)
++  for (let y = from; y < to; y++) {
++    const each = counts(y);
 +    for (let x = left; x < right; x++) {
 +      if (data[(y * width + x) * 4 + 3] < SOLID_ALPHA) continue;
-+      count++;
-+      sum += x + 0.5;
-+      squares += (x + 0.5) ** 2;
++      count += each;
++      sum += each * (x + 0.5);
++      squares += each * (x + 0.5) ** 2;
 +    }
++  }
 +  const middle = sum / count;
 +  const half = Math.sqrt(3 * Math.max(0, squares / count - middle ** 2));
 +  return { count, middle, left: middle - half, right: middle + half };
@@ -1740,17 +1802,23 @@ index e6834071d..8a68d6fe2 100644
 +  box: PixelBox,
 +): Stance {
 +  const tall = box.bottom - box.top;
-+  const lowest = (share: number) =>
++  const lowest = (share: number, counts?: (y: number) => number) =>
 +    spanOf(
 +      data,
 +      width,
 +      box,
 +      Math.floor(box.bottom - Math.max(1, tall * share)),
 +      box.bottom,
++      counts,
 +    );
 +  const body = spanOf(data, width, box, box.top, box.bottom);
-+  const feet = lowest(FEET_SHARE),
-+    low = lowest(LOW_SHARE);
++  // (All or nothing by height, one wing's tip a hair under the other took
++  // the whole shadow to its side: Mystowl, 23 Dec.)
++  const deep = Math.max(1, tall * FEET_SHARE);
++  const feet = lowest(FEET_SHARE, (y) =>
++    Math.max(0, 1 - (box.bottom - 1 - y) / deep),
++  );
++  const low = lowest(LOW_SHARE);
 +  return {
 +    left: feet.left,
 +    right: feet.right,
@@ -2161,10 +2229,10 @@ index 16a99ce75..4cf580dc9 100644
     its picture turned over at its feet and pushed away from the lamp. */
  :root[data-ui="poster"] .story-comic .sc-cast {
 diff --git a/docs/story-comics.md b/docs/story-comics.md
-index f557841d7..2c4cb8705 100644
+index c72be773b..d33eb05ba 100644
 --- a/docs/story-comics.md
 +++ b/docs/story-comics.md
-@@ -293,6 +293,38 @@ lantern hangs on a post).
+@@ -294,6 +294,38 @@ lantern hangs on a post).
  - **"You" with its name** stands at `bottom: 13` or higher, and needs room
    under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
  
@@ -2205,10 +2273,10 @@ index f557841d7..2c4cb8705 100644
  A figure's size follows the panel's height, but two figures stand apart by its
 diff --git a/tests/unit/figure-shade.test.ts b/tests/unit/figure-shade.test.ts
 new file mode 100644
-index 000000000..b80bb4d40
+index 000000000..9789e1bd1
 --- /dev/null
 +++ b/tests/unit/figure-shade.test.ts
-@@ -0,0 +1,354 @@
+@@ -0,0 +1,368 @@
 +// A figure's shadow on the ground (story/comic/figure-shade.ts). Owner, 22
 +// Dec: the figures' shadows didn't fall the way the scenery's did, and were
 +// a small faint smudge the same width from the front as from the side.
@@ -2515,6 +2583,20 @@ index 000000000..b80bb4d40
 +    expect(stance.left).toBeLessThanOrEqual(8);
 +    expect(stance.right).toBeGreaterThanOrEqual(52);
 +  });
++
++  // Mystowl's shadow lay under one wing: its tip hung a hair under the
++  // other's (23 Dec).
++  it("lies under both wings, though one hangs a little lower", () => {
++    const data = picture([10, 0, 40, 46], [10, 46, 10, 2], [40, 46, 10, 4]);
++    const { left, right } = stanceOf(data, SIZE, {
++      left: 10,
++      top: 0,
++      right: 50,
++      bottom: 50,
++    });
++    expect(left).toBeLessThan(20);
++    expect(right).toBeGreaterThan(45);
++  });
 +});
 +
 +describe("who is up on a thing", () => {
@@ -2561,6 +2643,34 @@ index 000000000..b80bb4d40
 +    expect(hops[3].dark).toBeLessThan(0.6);
 +    // (Never gone: a hop is no blink.)
 +    expect(hops[3].dark).toBeGreaterThan(0.3);
++  });
++});
+diff --git a/tests/unit/lowest-bob.test.ts b/tests/unit/lowest-bob.test.ts
+new file mode 100644
+index 000000000..2553acf8d
+--- /dev/null
++++ b/tests/unit/lowest-bob.test.ts
+@@ -0,0 +1,22 @@
++// A floating champion's picture in a comic is stood by the lowest point of its
++// bob: measured halfway, it sank through its line and hid its own shadow.
++import { describe, expect, it } from "vitest";
++import { lowestBob } from "../../apps/client/src/animation/rig";
++
++/** Each one's ms a radian, as the rig bobs it. */
++const PACES = { duskveil: 260, lumoth: 310, glacelle: 520 } as const;
++
++describe("the lowest point of a floating champion's bob", () => {
++  for (const [who, pace] of Object.entries(PACES))
++    it(`${who}'s is the next one, within a bob`, () => {
++      for (const from of [0, 5000, 5450, 7321]) {
++        const at = lowestBob(who as keyof typeof PACES, from);
++        expect(Math.sin(at / pace)).toBeCloseTo(-1, 6);
++        expect(at).toBeGreaterThanOrEqual(from);
++        expect(at).toBeLessThan(from + 2 * Math.PI * pace);
++      }
++    });
++  it("is any moment for one that stands", () => {
++    expect(lowestBob("shadopus", 5000)).toBe(5000);
 +  });
 +});
 diff --git a/tests/unit/shade-styles.test.ts b/tests/unit/shade-styles.test.ts
@@ -2709,10 +2819,10 @@ index 000000000..bea16b6f0
 +  });
 +});
 diff --git a/tests/visual/comic-reading.ts b/tests/visual/comic-reading.ts
-index 5c361e00f..f6803dbb1 100644
+index 5c361e00f..110366155 100644
 --- a/tests/visual/comic-reading.ts
 +++ b/tests/visual/comic-reading.ts
-@@ -385,20 +385,40 @@ export function shadowProblems(page: Page) {
+@@ -385,20 +385,48 @@ export function shadowProblems(page: Page) {
      const bodyOf = (you: HTMLCanvasElement) => {
        const { width, height } = you;
        const px = you.getContext("2d")!.getImageData(0, 0, width, height).data;
@@ -2732,39 +2842,47 @@ index 5c361e00f..f6803dbb1 100644
 -      const middle = (columns.findIndex(own) + columns.findLastIndex(own)) / 2;
 +      const last = rows.findLastIndex(own) + 1,
 +        tall = last - rows.findIndex(own);
-+      // Its soles: the broad parts of its lowest rows. A cape's hem hangs as
-+      // low beside them, in points.
-+      const parts: { from: number; to: number }[] = [];
-+      for (let x = 0; x < width; x++) {
-+        let solid = false;
-+        for (let y = Math.floor(last - tall * 0.02); y < last; y++)
-+          solid ||= px[(y * width + x) * 4 + 3] >= 200;
-+        if (!solid) continue;
-+        const part = parts.at(-1);
-+        if (part?.to === x) part.to++;
-+        else parts.push({ from: x, to: x + 1 });
-+      }
-+      const broadest = Math.max(...parts.map((p) => p.to - p.from));
-+      // (A foot is a tenth of its height across or more, a hem's point half
-+      // that; a bag set down beside it is broader, and stands there too.)
-+      const soles = parts.filter(
-+        (p) => p.to - p.from >= Math.min(broadest, tall * 0.07),
-+      );
-+      const across = soles.reduce((sum, p) => sum + p.to - p.from, 0);
-+      const middle =
-+        soles.reduce((sum, p) => sum + (p.to ** 2 - p.from ** 2) / 2, 0) /
-+        across;
++      /** Its soles: the broad parts of its rows up to `up` of its height from
++       *  its lowest. A cape's hem hangs as low beside them, in points. */
++      const solesIn = (up: number) => {
++        const parts: { from: number; to: number }[] = [];
++        for (let x = 0; x < width; x++) {
++          let solid = false;
++          for (let y = Math.floor(last - tall * up); y < last; y++)
++            solid ||= px[(y * width + x) * 4 + 3] >= 200;
++          if (!solid) continue;
++          const part = parts.at(-1);
++          if (part?.to === x) part.to++;
++          else parts.push({ from: x, to: x + 1 });
++        }
++        const broadest = Math.max(...parts.map((p) => p.to - p.from));
++        // (A foot is a tenth of its height across or more, a hem's point half
++        // that; a bag set down beside it is broader, and stands there too.)
++        return parts.filter(
++          (p) => p.to - p.from >= Math.min(broadest, tall * 0.07),
++        );
++      };
++      /** The middle of its soles, on the page. */
++      const middleOf = (soles: { from: number; to: number }[]) => {
++        const across = soles.reduce((sum, p) => sum + p.to - p.from, 0);
++        const middle =
++          soles.reduce((sum, p) => sum + (p.to ** 2 - p.from ** 2) / 2, 0) /
++          across;
++        return box.left + (box.width * middle) / width;
++      };
++      const soles = solesIn(0.02);
        return {
 -        foot: box.top + (box.height * (rows.findLastIndex(own) + 1)) / height,
 -        middle: box.left + (box.width * (middle + 0.5)) / width,
 +        foot: box.top + (box.height * last) / height,
-+        feet: box.left + (box.width * middle) / width,
++        // (Leaning, painted so, its back foot is a touch off the floor.)
++        feet: [middleOf(soles), middleOf(solesIn(0.04))],
 +        heel: box.left + (box.width * soles[0].from) / width,
 +        toe: box.left + (box.width * soles.at(-1)!.to) / width,
        };
      };
      const out: string[] = [];
-@@ -424,16 +444,20 @@ export function shadowProblems(page: Page) {
+@@ -424,16 +452,22 @@ export function shadowProblems(page: Page) {
          return;
        }
        const s = shade.getBoundingClientRect();
@@ -2784,7 +2902,9 @@ index 5c361e00f..f6803dbb1 100644
 +      const spans = !!shade.dataset.on && !shade.dataset.onWide;
 +      if (spans && past > s.width * 0.1)
 +        out.push(`panel ${i}: your feet ${past.toFixed(1)} px past its shadow`);
-+      const dx = s.x + s.width / 2 - body.feet;
++      const [dx] = body.feet
++        .map((feet) => s.x + s.width / 2 - feet)
++        .sort((a, b) => Math.abs(a) - Math.abs(b));
 +      // (Up on a thing it ends at the feet's line: figure-shade.ts.)
 +      const middle = shade.dataset.on ? s.bottom : s.y + s.height / 2;
 +      const dy = middle - body.foot;
@@ -2795,7 +2915,7 @@ index 5c361e00f..f6803dbb1 100644
        if (Math.abs(dy) > s.height * 0.25)
          out.push(`panel ${i}: shadow ${dy.toFixed(1)} px off your feet`);
      });
-@@ -441,16 +465,30 @@ export function shadowProblems(page: Page) {
+@@ -441,16 +475,30 @@ export function shadowProblems(page: Page) {
    });
  }
  
@@ -2830,7 +2950,7 @@ index 5c361e00f..f6803dbb1 100644
  }
 diff --git a/tests/visual/harness/comic-cast-shadows.ts b/tests/visual/harness/comic-cast-shadows.ts
 new file mode 100644
-index 000000000..fe2895859
+index 000000000..3b4763962
 --- /dev/null
 +++ b/tests/visual/harness/comic-cast-shadows.ts
 @@ -0,0 +1,123 @@
@@ -2845,11 +2965,11 @@ index 000000000..fe2895859
 +/** Whose art has no back. */
 +const NO_BACK = ["snoozaku"];
 +
-+/** Every guest with a body, and the ways round it can stand: a ribbon stands
-+ *  on nothing. */
++/** Every guest with a body, and the ways round it can stand: a ribbon, a
++ *  thing or flatter than any figure, hangs and stands on nothing. */
 +export const guestViews = () =>
 +  Object.entries(GUESTS as Record<string, Guest>)
-+    .filter(([, guest]) => !guest.faceless)
++    .filter(([, guest]) => !guest.faceless && !guest.shortest)
 +    .map(([id]) => ({
 +      id,
 +      views: VIEWS.filter((v) => v !== "up" || !NO_BACK.includes(id)),

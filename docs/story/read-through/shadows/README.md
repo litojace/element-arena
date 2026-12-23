@@ -4,22 +4,22 @@ For LEAD (23 Dec 2026). Real comic pages, still. Nothing here is on a chapter br
 
 ## The patches: one per chapter, each the whole change
 
-A patch holds the shared drawing and that chapter's own data. Apply it with `git apply` on the commit named; each was applied there and gives exactly the files that were checked. Every head below has the shared comic head f690c8d2f (purple Echoes, smiling villagers).
+A patch holds the shared drawing and that chapter's own data. Apply it with `git apply` on the commit named; each was applied there and gives exactly the files that were checked. Every head below has the shared comic head f690c8d2f (purple Echoes, smiling villagers). Chapter 5 already holds the first cut, so its patch is only what came after.
 
-| Patch             | On                                          | Story and comic unit tests      |
-| ----------------- | ------------------------------------------- | ------------------------------- |
-| `chapter-1.patch` | `claude/story-ch1-panels` at 8c6a133cc      | all pass                        |
-| `chapter-2.patch` | `claude/story-chapter-2-next` at 76ced2cdc  | all pass                        |
-| `chapter-3.patch` | `claude/story-chapter-3` at 08db3e1fb       | 4 fail, the same 4 without it   |
-| `chapter-4.patch` | `claude/story-chapter-4` at 0388c088a       | 4 fail, the same 4 without it   |
-| `chapter-5.patch` | `claude/story-chapter-5-comic` at b230d58e2 | 7 fail, the same 7 without it   |
-| `chapter-6.patch` | `claude/story-chapter-6` at 71fb62058       | 11 fail, the same 11 without it |
-| `chapter-7.patch` | `claude/story-chapter-7` at 505f95b53       | 9 fail, the same 9 without it   |
-| `finale.patch`    | `claude/story-finale` at f60fb55fc          | 13 fail, the same 13 without it |
+| Patch             | On                                          | Story and comic unit tests | Comics read whole |
+| ----------------- | ------------------------------------------- | -------------------------- | ----------------- |
+| `chapter-1.patch` | `claude/story-ch1-panels` at 9d9a83fe9      | all pass                   | running           |
+| `chapter-2.patch` | `claude/story-chapter-2-next` at 99a1520cf  | all pass                   | running           |
+| `chapter-3.patch` | `claude/story-chapter-3` at 53b07688d       | 5 fail                     | running           |
+| `chapter-4.patch` | `claude/story-chapter-4` at bcd988222       | 4 fail                     | running           |
+| `chapter-5.patch` | `claude/story-chapter-5-comic` at 9b59ac1ed | 7 fail                     | running           |
+| `chapter-6.patch` | `claude/story-chapter-6` at 48c2c9985       | 11 fail                    | pass              |
+| `chapter-7.patch` | `claude/story-chapter-7` at 8dca69bc0       | 9 fail                     | pass              |
+| `finale.patch`    | `claude/story-finale` at 39413784e          | 13 fail                    | running           |
 
 The tests that fail are of the trail, the stage catalog and the painters: work each branch still waits for.
 
-**The visual reads on these heads (English at 667x375, Vietnamese at 852x393) and the whole cast's check are running;** this file says so when they are done.
+**Comics read whole:** every page in English at 667x375 and Vietnamese at 852x393. The whole cast's check (front, side, back; on the floor and up on a thing) passes on chapter 7's branch, which has everybody but the finale's own.
 
 **For chapter 6's session:** Granny Maple's rocking chair has no shadow under it (the wish wall, the festival). It is a picture, so its shadow belongs in the picture, like the patched lantern's.
 
@@ -39,7 +39,11 @@ The tests that fail are of the trail, the stage catalog and the painters: work e
 - **As wide as the body near the ground** (LEAD's rule), read from the painted pixels, so it holds for the 2.0 cast too. Only a narrower thing under the figure cuts it.
 - **It goes with the figure.** A hop draws it in and pales it, and so does a pound. A figure falling in from above has none at first; it gathers as the figure lands. Someone gone down a hole has none.
 - **It stays under the feet on sunlit pages.** The old rules for a sun at the left or right dropped `--aside`, so shadows slid out from under the feet (the finale's `its-manners`). Those rules are gone, and `tests/unit/shade-styles.test.ts` fails if a rule drops it again.
+- **Hovering champions** (Duskveil, Mystowl, Lumoth, Glacelle, Auralynx) are pictured at the lowest point of their bob, so they rise from their line and never sink onto their shadow. This is `lowestBob`, from f88c80f8d on `claude/story-on-new-cast`; chapter 3's patch also has its lighter shadow for Inkpurr.
+- **One wing or curl hanging lower no longer pulls the shadow to its side** (Mystowl from the front, Fizz, Crackle): the feet are read from the lowest 8 % of the body, the higher up the less.
 - **The whole cast is measured** (`tests/visual/story-comic-cast-shadows.spec.ts`): every champion, Keeper and villager, front, side and back.
+
+`cast-champions-keepers.webp` and `cast-villagers.webp`: everybody on plain ground, front and side, with the shadow they have now.
 
 ## Chapter 3's gate: why the big Echo had hardly any shadow
 
