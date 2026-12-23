@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Dew | All five! This one's mine. It's about a bigger net. | All five! This one's mine. It's about waking up on time. |
+| Dew | _same_ | All five! This one's mine. It's about waking up on time. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -111,6 +111,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | title | _same_ | Nice View |
+| caption | _same_ | Professor Nebula slept through all of it. |
 | Astrabun | _same_ | …Huh. Nice view. |
 | Astrabun | _same_ | I left my other mallet there. |
 | Astrabun | _same_ | Anyway! |
@@ -224,7 +225,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| title | The Wrong Note | Four Clues |
+| title | _same_ | Four Clues |
+| caption | _same_ | That night, everyone shared what they'd heard. What's making the Hum go wrong? |
 | Wombolder | _same_ | Old Cragmuff said it wasn't the mountain. |
 | Tidefin | _same_ | Tidelotl said it wasn't the sea. |
 | Mystowl | _same_ | Inkpurr said it hides better than a hundred cats. |

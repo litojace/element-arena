@@ -78,14 +78,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Astrabun | _same_ | ふう、小さくなった。さっきは跳ねられなくて、ただ…ドスンって。 | _same_ | 휴, 다시 작아졌다. 아깐 뛰질 못하고 그냥… 쿵쿵거렸어요. |
-| Astrabun | 上への道は、天文台の中だよ。行こう！ | 上へ行くには、天文台の中を通るんだよ。行こう！ | 올라가는 길은 천문대를 지나가요. 가요! | 올라가려면 천문대를 지나야 해요. 가요! |
+| Astrabun | _same_ | 上へ行くには、天文台の中を通るんだよ。行こう！ | _same_ | 올라가려면 천문대를 지나야 해요. 가요! |
 
 ### Before side stage S1 · Don't Look Down
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | title | _same_ | 下は見ないで | _same_ | 아래 보지 마요 |
-| caption | _same_ | 町のはずれで、Dewはみんなのいい夢の番をしている。 | 마을 끝에서 Dew가 모두의 좋은 꿈을 돌봐요. | 마을 끝에서는 Dew가 모두의 좋은 꿈을 돌봐요. |
+| caption | _same_ | 町のはずれで、Dewはみんなのいい夢の番をしている。 | _same_ | 마을 끝에서는 Dew가 모두의 좋은 꿈을 돌봐요. |
 | Dew | _same_ | いい夢がみんな— | _same_ | 좋은 꿈들이— |
 | Dew | _same_ | —逃げちゃう。ごめんね。いつもは早起きなの。 | _same_ | —도망가요. 미안해요. 원래는 일찍 일어나는데요. |
 | Dew | _same_ | しかもエコーが追いかけてるの。連れ戻してきてくれる？ | _same_ | 게다가 에코들이 쫓고 있어요. 데려와 줄 수 있어요? |
@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Dew | 五つぜんぶ！これ、わたしの。もっと大きな網の夢なんだ。 | 五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。 | 다섯 개 다 있네요! 이건 제 꿈이에요. 더 큰 그물 꿈이죠. | 다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠. |
+| Dew | _same_ | 五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。 | _same_ | 다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -111,6 +111,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | title | _same_ | いい眺め | _same_ | 경치 좋네요 |
+| caption | _same_ | Nebula教授は、ずっと眠ったままだった。 | _same_ | Nebula 교수는 내내 자느라 아무것도 몰라요. |
 | Astrabun | _same_ | …へえ。いい眺め。 | _same_ | …와. 경치 좋네요. |
 | Astrabun | _same_ | もう一本の杵、あそこに置いてきちゃった。 | _same_ | 절굿공이가 하나 더 있는데, 저기 두고 왔어요. |
 | Astrabun | _same_ | それはさておき！ | _same_ | 아무튼요! |
@@ -127,7 +128,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | title | _same_ | これは見えなかった | _same_ | 이건 못 봤어요 |
-| caption | _same_ | その夜。Snoozakuの巣の手前、最後の橋の上。 | 그날 밤, Snoozaku의 둥지로 가는 마지막 다리. | 그날 밤, Snoozaku의 둥지로 가는 마지막 다리에서. |
+| caption | _same_ | その夜。Snoozakuの巣の手前、最後の橋の上。 | _same_ | 그날 밤, Snoozaku의 둥지로 가는 마지막 다리에서. |
 | Mystowl | _same_ | 今のは見えなかった。くやしい。すばらしい。 | _same_ | 그건 못 내다봤어요. 분해요. 근데 멋져요. |
 | your reply | _same_ | 庭師って、誰？ | _same_ | 정원사는 누구예요? |
 | your reply | _same_ | お茶の中に、何が見えたの？ | _same_ | 찻잔 속에서 뭘 봤어요? |
@@ -145,7 +146,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Astrabun | _same_ | でも、おもちを作るには、誰かがじっとしてなきゃ。 | _same_ | 근데 떡을 만들려면 누군가는 가만히 있어야 해요. |
 | Astrabun | _same_ | それに、Snoozakuにいいものをあげた子、今まで誰もいないの。 | _same_ | 그리고 아무도 Snoozaku한테 좋은 걸 갖다준 적이 없어요. |
 | Astrabun | _same_ | だからおもちをつくの。ひと晩じゅう。臼、守ってくれる？ | _same_ | 그래서 떡을 만들 거예요. 밤새요. 절구 좀 지켜 줄래요? |
-| Mystowl | 悪い夢が来るのが見える。おもちの匂いに気づいた。ぜんぶ。 | 悪い夢が来るのが見える。おもちの匂いに気づいたんだ。ひとつ残らず。 | 악몽이 와요. 떡 냄새를 맡았어요. 전부 다요. | 악몽이 몰려오는 게 보여요. 떡 냄새를 맡았네요. 전부 다요. |
+| Mystowl | _same_ | 悪い夢が来るのが見える。おもちの匂いに気づいたんだ。ひとつ残らず。 | _same_ | 악몽이 몰려오는 게 보여요. 떡 냄새를 맡았네요. 전부 다요. |
 
 ### After stage T7 · done (new panel)
 
@@ -224,7 +225,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| title | まちがった音 | 四つの手がかり | 틀린 음 | 네 가지 단서 |
+| title | _same_ | 四つの手がかり | _same_ | 네 가지 단서 |
+| caption | _same_ | その夜、みんなで聞いた話を持ち寄った。ひびきがずれるのは、何のせい？ | _same_ | 그날 밤, 다들 들은 얘기를 모았어요. 울림은 왜 어긋난 걸까요? |
 | Wombolder | _same_ | Cragmuffは、山のせいじゃないって言ってた。 | _same_ | Cragmuff는 산 때문이 아니랬어. |
 | Tidefin | _same_ | Tidelotlは、海のせいじゃないって。 | _same_ | Tidelotl은 바다 때문이 아니랬어요. |
 | Mystowl | _same_ | Inkpurrが言うには、それは猫百匹より隠れるのがうまい。 | _same_ | Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요. |
@@ -300,7 +302,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| goal | Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番にふもう。仲間がついてくるよ。 | Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番に踏もう。仲間がついてくるよ。 | Snoozaku의 힘을 빼요. 꿈을 꾸면 룬을 순서대로 밟아요. 친구들이 따라와요. | Snoozaku를 지치게 해요. 꿈을 꾸면 룬을 순서대로 밟아요. 친구들이 따라와요. |
+| goal | _same_ | Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番に踏もう。仲間がついてくるよ。 | _same_ | Snoozaku를 지치게 해요. 꿈을 꾸면 룬을 순서대로 밟아요. 친구들이 따라와요. |
 
 ### The stages' names, at the end of a briefing's first line
 
@@ -309,10 +311,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | まばたき | _same_ | 깜빡 |
 | name | _same_ | 強くなる夢 | _same_ | 강해지는 꿈 |
 | name | _same_ | 大きくなる夢 | _same_ | 커다래지는 꿈 |
-| name | _same_ | 迷子の夢、五つ | 잃어버린 꿈 다섯 개 | 길 잃은 꿈 다섯 개 |
+| name | _same_ | 迷子の夢、五つ | _same_ | 길 잃은 꿈 다섯 개 |
 | name | _same_ | 降ってくる星 | _same_ | 떨어지는 별 |
-| name | _same_ | お見通し | 다 보는 눈 | 앞날을 보는 눈 |
-| name | _same_ | ひと晩じゅう、ぺったん | 밤새 쿵쿵 | 밤새 떡방아 |
+| name | _same_ | お見通し | _same_ | 앞날을 보는 눈 |
+| name | _same_ | ひと晩じゅう、ぺったん | _same_ | 밤새 떡방아 |
 | name | _same_ | 夢食いは、なんの夢を見る？ | _same_ | 꿈 먹는 맥은 무슨 꿈을 꿀까요 |
 
 ### The Notebook, "So far"

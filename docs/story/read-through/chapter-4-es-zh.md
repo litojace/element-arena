@@ -78,14 +78,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Astrabun | _same_ | Uf. Tamaño normal. No podía saltar. Solo hacía… pum. | _same_ | 呼，变回小个子了。刚才我跳不起来，只能……咚咚咚地走。 |
-| Astrabun | _same_ | Para subir hay que cruzar el observatorio. ¡Vamos! | 上去的路要穿过天文台。走吧！ | 往上走，得穿过天文台。走吧！ |
+| Astrabun | _same_ | Para subir hay que cruzar el observatorio. ¡Vamos! | _same_ | 往上走，得穿过天文台。走吧！ |
 
 ### Before side stage S1 · Don't Look Down
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | title | _same_ | No mires abajo | _same_ | 别往下看 |
-| caption | _same_ | Al borde del pueblo, Dew cuida los sueños bonitos de todos. | 在镇子的边上，Dew照看着大家的好梦。 | 小镇边上，Dew照看着大家的好梦。 |
+| caption | _same_ | Al borde del pueblo, Dew cuida los sueños bonitos de todos. | _same_ | 小镇边上，Dew照看着大家的好梦。 |
 | Dew | _same_ | Los sueños bonitos se— | _same_ | 那些好梦都—— |
 | Dew | _same_ | —están escapando. Perdón. Yo siempre madrugo. | _same_ | ——飘走了。对不起。我平时起得很早的。 |
 | Dew | _same_ | Y los Ecos los persiguen. ¿Podrías traerlos de vuelta? | _same_ | 而且回响正在追它们。能帮我把好梦带回来吗？ |
@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Dew | ¡Los cinco! Este es mío. Trata de una red más grande. | ¡Los cinco! Este es mío: sueño que me despierto a tiempo. | 五个都在！这个是我的。梦见了一张更大的网。 | 五个都在！这个是我的，梦见自己准时醒来。 |
+| Dew | _same_ | ¡Los cinco! Este es mío: sueño que me despierto a tiempo. | _same_ | 五个都在！这个是我的，梦见自己准时醒来。 |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -111,6 +111,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | title | _same_ | Bonita vista | _same_ | 风景不错 |
+| caption | _same_ | Profe Nebula ni se enteró: durmió todo el rato. | _same_ | Nebula教授一直在睡，什么都不知道。 |
 | Astrabun | _same_ | …Vaya. Bonita vista. | _same_ | ……哇。风景不错。 |
 | Astrabun | _same_ | Dejé allá mi otro mazo. | _same_ | 我另一根木槌落在那儿了。 |
 | Astrabun | _same_ | ¡En fin! | _same_ | 不说这个！ |
@@ -145,7 +146,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Astrabun | _same_ | Pero el mochi no se hace a saltos. Alguien tiene que quedarse. | _same_ | 可是做麻糬，就得坐得住。 |
 | Astrabun | _same_ | Y nadie le ha llevado nunca nada rico a Snoozaku. | _same_ | 而且，从来没有谁给Snoozaku带过好吃的。 |
 | Astrabun | _same_ | Así que voy a hacer mochi. Toda la noche. ¿Me cuidas el mortero? | _same_ | 所以我要捣麻糬，捣一整晚。帮我守着石臼？ |
-| Mystowl | _same_ | Preveo pesadillas. Olieron el mochi. Todas. | 我预见到噩梦了。它们闻到麻糬了。全都闻到了。 | 我预见到噩梦。它们闻到麻糬香了。一个不落，全来了。 |
+| Mystowl | _same_ | Preveo pesadillas. Olieron el mochi. Todas. | _same_ | 我预见到噩梦。它们闻到麻糬香了。一个不落，全来了。 |
 
 ### After stage T7 · done (new panel)
 
@@ -224,7 +225,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| title | La nota equivocada | Cuatro pistas | 错音 | 四条线索 |
+| title | _same_ | Cuatro pistas | _same_ | 四条线索 |
+| caption | _same_ | Esa noche, cada quien contó lo que oyó. ¿Qué hace que el Son desafine? | _same_ | 当晚，大家说起各自听到的事。到底是什么，让共鸣跑了调？ |
 | Wombolder | _same_ | El viejo Cragmuff dijo que no era la montaña. | _same_ | 老Cragmuff说，不是山的问题。 |
 | Tidefin | _same_ | Tidelotl dijo que no era el mar. | _same_ | Tidelotl说，不是海的问题。 |
 | Mystowl | _same_ | Inkpurr dijo que eso se esconde mejor que cien gatos. | _same_ | Inkpurr说，它比一百只猫还会躲。 |
@@ -300,7 +302,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | Desgasta a Snoozaku. Cuando sueñe, pisa las runas en orden. Tus amigos te siguen. | Cansa a Snoozaku. Cuando sueñe, pisa las runas en orden. Tus amigos te seguirán. | 先消耗Snoozaku的体力。等它做梦时，按顺序踩符文，同伴会跟着你。 | 先耗光Snoozaku的力气。等它做梦时，按顺序踩符文，同伴会跟着你。 |
+| goal | _same_ | Cansa a Snoozaku. Cuando sueñe, pisa las runas en orden. Tus amigos te seguirán. | _same_ | 先耗光Snoozaku的力气。等它做梦时，按顺序踩符文，同伴会跟着你。 |
 
 ### The stages' names, at the end of a briefing's first line
 
@@ -312,7 +314,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | Cinco sueños perdidos | _same_ | 五个走丢的梦 |
 | name | _same_ | Estrellas que caen | _same_ | 星星掉下来 |
 | name | _same_ | Quien todo lo ve | _same_ | 先知 |
-| name | Mazo toda la noche | Mochi toda la noche | _same_ | 捣上一整晚 |
+| name | _same_ | Mochi toda la noche | _same_ | 捣上一整晚 |
 | name | _same_ | Con qué sueña el comesueños | _same_ | 食梦兽会做什么梦 |
 
 ### The Notebook, "So far"

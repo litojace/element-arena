@@ -321,6 +321,13 @@ es: Bonita vista
 zh: 风景不错
 ja: いい眺め
 ko: 경치 좋네요
+= story.ch4.dome.nebulaSlept | caption
+en: Professor Nebula slept through all of it.
+vi: Giáo sư Nebula ngủ say, chẳng hay biết gì.
+es: Profe Nebula ni se enteró: durmió todo el rato.
+zh: Nebula教授一直在睡，什么都不知道。
+ja: Nebula教授は、ずっと眠ったままだった。
+ko: Nebula 교수는 내내 자느라 아무것도 몰라요.
 = story.ch4.dome.niceView | Astrabun
 en: …Huh. Nice view.
 vi: …Ồ. Cảnh đẹp ghê.
@@ -677,6 +684,13 @@ es: Cuatro pistas
 zh: 四条线索
 ja: 四つの手がかり
 ko: 네 가지 단서
+= story.ch4.evening.thatNight | caption
+en: That night, everyone shared what they'd heard. What's making the Hum go wrong?
+vi: Đêm đó, cả nhóm kể lại những gì đã nghe. Cái gì làm Tiếng Ngân bị lệch?
+es: Esa noche, cada quien contó lo que oyó. ¿Qué hace que el Son desafine?
+zh: 当晚，大家说起各自听到的事。到底是什么，让共鸣跑了调？
+ja: その夜、みんなで聞いた話を持ち寄った。ひびきがずれるのは、何のせい？
+ko: 그날 밤, 다들 들은 얘기를 모았어요. 울림은 왜 어긋난 걸까요?
 = story.ch4.evening.notMountain | Wombolder
 en: Old Cragmuff said it wasn't the mountain.
 vi: Bác Cragmuff nói không phải tại ngọn núi.

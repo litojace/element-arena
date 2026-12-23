@@ -78,14 +78,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Astrabun | _same_ | Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… RẦM bước đó. |
-| Astrabun | Đường lên đi xuyên qua đài thiên văn. Đi nào! | Muốn lên trên thì phải đi xuyên qua đài thiên văn. Đi nào! |
+| Astrabun | _same_ | Muốn lên trên thì phải đi xuyên qua đài thiên văn. Đi nào! |
 
 ### Before side stage S1 · Don't Look Down
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | title | _same_ | Đừng Nhìn Xuống |
-| caption | Ở rìa thị trấn, Dew trông giữ giấc mơ đẹp của mọi người. | Ở rìa thị trấn, Dew trông nom giấc mơ đẹp của mọi người. |
+| caption | _same_ | Ở rìa thị trấn, Dew trông nom giấc mơ đẹp của mọi người. |
 | Dew | _same_ | Mấy giấc mơ đẹp— |
 | Dew | _same_ | —bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên. |
 | Dew | _same_ | Tụi Echo còn đang đuổi theo nữa. Bạn mang mấy giấc mơ đó về giùm nha? |
@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Dew | Đủ năm cái! Cái này là mình mơ có lưới to hơn. | Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ. |
+| Dew | _same_ | Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -111,8 +111,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | title | _same_ | Đẹp Ghê |
+| caption | _same_ | Giáo sư Nebula ngủ say, chẳng hay biết gì. |
 | Astrabun | _same_ | …Ồ. Cảnh đẹp ghê. |
-| Astrabun | Mình để quên cái chày kia ở trên đó. | Mình còn một cái chày nữa, để quên ở trên đó. |
+| Astrabun | _same_ | Mình còn một cái chày nữa, để quên ở trên đó. |
 | Astrabun | _same_ | Mà thôi! |
 
 ### After stage T5 · prove me wrong
@@ -145,7 +146,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Astrabun | _same_ | Nhưng muốn làm mochi thì phải có người chịu ngồi yên. |
 | Astrabun | _same_ | Mà chưa ai mang cho Snoozaku món gì ngon hết. |
 | Astrabun | _same_ | Nên mình sẽ giã mochi. Suốt đêm. Bạn canh cối giùm mình nha? |
-| Mystowl | Mình thấy trước ác mộng. Tụi nó ngửi thấy mùi mochi. Cả bầy. | Mình thấy ác mộng kéo tới. Tụi nó đánh hơi được mùi mochi rồi. Cả bầy luôn. |
+| Mystowl | _same_ | Mình thấy ác mộng kéo tới. Tụi nó đánh hơi được mùi mochi rồi. Cả bầy luôn. |
 
 ### After stage T7 · done (new panel)
 
@@ -195,7 +196,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Snoozaku | _same_ | Có một giấc mơ cứ bám lấy ta. Không phải của ai hết. |
-| Snoozaku | Rất ồn. Rất sai. | Ồn. Sai. |
+| Snoozaku | _same_ | Ồn. Sai. |
 | Snoozaku | _same_ | Ta vừa nhai là nó trốn mất. |
 
 ### After stage T8 · visitors
@@ -224,11 +225,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| title | Nốt Sai | Bốn Manh Mối |
+| title | _same_ | Bốn Manh Mối |
+| caption | _same_ | Đêm đó, cả nhóm kể lại những gì đã nghe. Cái gì làm Tiếng Ngân bị lệch? |
 | Wombolder | _same_ | Bác Cragmuff nói không phải tại ngọn núi. |
 | Tidefin | _same_ | Tidelotl nói không phải tại biển. |
 | Mystowl | _same_ | Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo. |
-| Snoozaku | Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất. | Còn ta từng ngậm nó trong miệng. Ồn. Sai. Rồi nó trốn mất. |
+| Snoozaku | Còn ta từng ngậm nó trong miệng. Ồn.\u00a0Sai. Rồi nó trốn mất. | Còn ta từng ngậm nó trong miệng. Ồn. Sai. Rồi nó trốn mất. |
 | Wombolder | _same_ | Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác. |
 
 ### Four Clues · if it gets worse (its own page)
@@ -253,7 +255,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Tidefin | _same_ | Mystowl? Bạn cũng đi chứ? |
-| Mystowl | …Mình sẽ đi. Cũng nên có người đi. | …Mình sẽ đi. Phải có ai đó đi chứ. |
+| Mystowl | _same_ | …Mình sẽ đi. Phải có ai đó đi chứ. |
 
 ### Where to start
 
@@ -300,19 +302,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | Đánh cho Snoozaku yếu đi. Khi nó mơ, giẫm rune đúng thứ tự. Bạn bè sẽ theo sau. | Làm Snoozaku đuối sức. Khi bạn ấy mơ, giẫm rune đúng thứ tự, cả nhóm sẽ theo sau. |
+| goal | _same_ | Làm Snoozaku đuối sức. Khi bạn ấy mơ, giẫm rune đúng thứ tự, cả nhóm sẽ theo sau. |
 
 ### The stages' names, at the end of a briefing's first line
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | name | _same_ | Chớp Mắt |
-| name | Giấc Mơ Siêu Mạnh | Mơ Mình Mạnh Nhất |
-| name | Giấc Mơ To Đùng | Mơ Mình To Đùng |
+| name | _same_ | Mơ Mình Mạnh Nhất |
+| name | _same_ | Mơ Mình To Đùng |
 | name | _same_ | Năm Giấc Mơ Đi Lạc |
 | name | _same_ | Sao Rơi |
-| name | Kẻ Thấy Trước | Nhà Tiên Tri |
-| name | Giã Suốt Đêm | Giã Mochi Suốt Đêm |
+| name | _same_ | Nhà Tiên Tri |
+| name | _same_ | Giã Mochi Suốt Đêm |
 | name | _same_ | Kẻ Ăn Giấc Mơ Thì Mơ Thấy Gì? |
 
 ### The Notebook, "So far"
