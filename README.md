@@ -58,3 +58,6 @@ belongs to someone shown from the waist up).
   the order it is read.
 - `zoom-3x.jpg`: nearest-neighbor crops of the hunt, the treads, the great
   stair, Old Ampere on the roof, the laundry basket in front of a tail.
+- `not-at-the-feet-three-sizes.jpg`: the pages whose picture ended right at
+  the feet, mended, from `claude/story-chapter-7` after c4353bea. The first
+  five were the lead's; "rang-first", "top" and "stuck" had the same slip.
