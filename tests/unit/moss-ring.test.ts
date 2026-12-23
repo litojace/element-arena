@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { MOSS, PLATES } from "@arena/shared";
 import { groundHeight } from "../../packages/shared/src/world-art";
+import { SHADOW_HALF } from "../../apps/client/src/battle/fighter-shadow";
 import {
   MossRing,
   type MossUnder,
-  SHADOW_HALF,
 } from "../../apps/client/src/battle/moss-ring";
 import {
   drawMossCount,
   drawPlates,
 } from "../../apps/client/src/battle/passive-marks";
 import {
-  BATTLE_GROUND_FLAT,
+  BATTLE_SHADOW_FLAT,
   footprintScale,
 } from "../../apps/client/src/ground";
 
@@ -90,7 +90,7 @@ describe("Mossloth's moss", () => {
     // Its rim, give or take a tuft.
     expect(all.right - AT.x).toBeGreaterThan(HALF);
     expect(all.right - AT.x).toBeLessThan(HALF + 8);
-    expect(all.bottom - AT.feetY).toBeGreaterThan(HALF * BATTLE_GROUND_FLAT);
+    expect(all.bottom - AT.feetY).toBeGreaterThan(HALF * BATTLE_SHADOW_FLAT);
     // Clear of the ring every fighter stands in.
     expect(all.right - AT.x).toBeLessThan(36);
     expect(all.bottom - AT.feetY).toBeLessThan(groundHeight(72) / 2 - 2);

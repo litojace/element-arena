@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { WORLD_ART } from "../../../packages/shared/src/world-art";
 
 /**
  * The ground a champion stands on: ONE rule for every view (owner, 27 Nov
@@ -11,9 +12,10 @@ import type { CharacterId } from "@arena/shared";
  * - its centre is the champion's ground point: the standard feet line,
  *   lower by `groundDrop` for the few whose art reaches below it;
  * - its width follows the champion's `footprint`;
- * - its shape comes from two sets of numbers, and only two:
- *   - BATTLE_GROUND_FLAT where the ground is seen from above: battles (PvP,
- *     raids and the Spire) and the Plaza;
+ * - its shape comes from three sets of numbers, and only three:
+ *   - BATTLE_SHADOW_FLAT in a fight (PvP, raids and the Spire): the court's
+ *     own plane, where the rings round every fighter's feet lie;
+ *   - BATTLE_GROUND_FLAT on the Plaza and under the signature scenes;
  *   - MENU_GROUND_FLAT and MENU_GROUND_WIDE on the menus' stages, seen from
  *     the front: the Lobby, the Fighters page, the Shop and Wardrobe, the
  *     menu art's own shadow (cards, the VS screen, results, the loading
@@ -21,6 +23,9 @@ import type { CharacterId } from "@arena/shared";
  *   The owner (28 Nov 2026) first had every view take the battle's shape,
  *   then found it too wide on the menus (29 Nov: "option A, 0.2, the same
  *   for the Lobby, Shop and Wardrobe; keep PvP and the Plaza at 0.375").
+ *   On 22 Dec 2026 they asked why a fighter's shadow was flatter and wider
+ *   than its aura and target ring, and chose a smaller one on the rings'
+ *   plane for fights (battle/fighter-shadow.ts); the Plaza stays as it was.
  * A champion that floats keeps the same ellipse: only its body hovers above
  * it (HOVERING in creature-design.ts).
  *
@@ -29,10 +34,16 @@ import type { CharacterId } from "@arena/shared";
  */
 
 /**
- * Height over width of a champion's shadow and aura in battle and on the
- * Plaza: the court's 48 × 18 shadow.
+ * Height over width of a champion's shadow and aura on the Plaza, of the
+ * signature scenes' ground, and what a pet's shadow in a fight is worked out
+ * from (pet-follow.ts makes it 1.6 times as deep: near the court's plane).
  */
 export const BATTLE_GROUND_FLAT = 18 / 48;
+/**
+ * Height over width of a champion's shadow, equipped aura and moss in a
+ * fight: the court's plane, as every ring on it.
+ */
+export const BATTLE_SHADOW_FLAT = WORLD_ART.groundY;
 /**
  * How dark a shadow on the Plaza's ground is: a champion's (plaza-ground-
  * marks.ts) and every still thing's and prop's (hub-art/gfx.ts `shadow`),

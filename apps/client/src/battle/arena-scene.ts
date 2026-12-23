@@ -126,8 +126,14 @@ import {
 import { frameTime } from "../frame-time";
 import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
-import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
-import { MossRing, SHADOW_HALF } from "./moss-ring";
+import {
+  BATTLE_GROUND_FLAT,
+  BATTLE_SHADOW_FLAT,
+  footprintScale,
+  groundDrop,
+} from "../ground";
+import { fighterShadow, SHADOW_ALPHA, SHADOW_HALF } from "./fighter-shadow";
+import { MossRing } from "./moss-ring";
 import { drawMossCount, drawPlates } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
 import { lowHealthNow } from "../low-health";
@@ -2812,11 +2818,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           view.fighterY *
           0.7 *
           giant;
-      g.fillStyle(0x081f19, 0.45 * shown).fillEllipse(
+      const shadow = fighterShadow(wide, jump);
+      g.fillStyle(0x081f19, SHADOW_ALPHA * shown).fillEllipse(
         x,
         feetY,
-        (2 * SHADOW_HALF - jump * 0.2) * wide,
-        (2 * SHADOW_HALF * BATTLE_GROUND_FLAT - jump * 0.1) * wide,
+        shadow.w,
+        shadow.h,
       );
       // Your own fighter low on health (low-health.ts): its ring turns a
       // thick red band. The equipped aura is drawn after, over it.
@@ -2997,7 +3004,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             _time,
             reducedMotion,
             rig.front,
-            BATTLE_GROUND_FLAT,
+            BATTLE_SHADOW_FLAT,
             0,
             // Extra layers on High and Medium only, as skills' (fx.lavish).
             kit.fxFor(this).lavish,
@@ -3372,13 +3379,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           x + skid,
           feetY,
           52,
-          52 * BATTLE_GROUND_FLAT,
+          52 * BATTLE_SHADOW_FLAT,
         );
         g.fillStyle(0xd8f4ff, 0.15).fillEllipse(
           x,
           feetY,
           44,
-          44 * BATTLE_GROUND_FLAT,
+          44 * BATTLE_SHADOW_FLAT,
         );
       }
       // Static Clamp: a crackling ring that tightens as the charge runs out.

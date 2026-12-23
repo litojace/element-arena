@@ -1,8 +1,12 @@
-import { SHADOW_HALF } from "../../apps/client/src/battle/moss-ring";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
+import { groundHeight } from "../../packages/shared/src/world-art";
+import {
+  fighterShadow,
+  SHADOW_HALF,
+} from "../../apps/client/src/battle/fighter-shadow";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import {
   liftedViewBox,
@@ -16,6 +20,7 @@ import {
 } from "../../apps/client/src/fighter-selection";
 import {
   BATTLE_GROUND_FLAT,
+  BATTLE_SHADOW_FLAT,
   FOOTPRINT,
   MENU_GROUND_FLAT,
   MENU_GROUND_WIDE,
@@ -44,7 +49,9 @@ const SRC = join(__dirname, "../../apps/client/src");
 const read = (file: string) => readFileSync(join(SRC, file), "utf8");
 
 describe("the ground a champion stands on", () => {
-  it("is the battle's shape in battle and the Plaza (48 wide to 18 high), 0.2 on the menus", () => {
+  it("is the court's own in a fight, 48 wide to 18 high on the Plaza, 0.2 on the menus", () => {
+    // The rings round every fighter's feet lie on the same plane.
+    expect(BATTLE_SHADOW_FLAT).toBe(groundHeight(1));
     expect(BATTLE_GROUND_FLAT).toBe(18 / 48);
     expect(MENU_GROUND_FLAT).toBe(0.2);
     expect(MENU_GROUND_WIDE).toBeGreaterThan(0);
@@ -59,6 +66,24 @@ describe("the ground a champion stands on", () => {
         9,
       );
     }
+  });
+  // owner, 22 Dec 2026: "Sao shadow của tướng lại được vẽ hình bầu dục dẹp và
+  // rộng hơn aura và vòng tròn mục tiêu"; of three sizes shown, the third.
+  it("is a shadow inside the fighter's ring and aura in a fight, on their plane", () => {
+    expect(2 * SHADOW_HALF).toBe(36);
+    for (const id of FIGHTER_IDS) {
+      const { w, h } = fighterShadow(footprintScale(id), 0);
+      expect(w).toBeCloseTo(36 * footprintScale(id), 9);
+      expect(h / w).toBeCloseTo(groundHeight(1), 9);
+      // The ring round every fighter's feet is 72 wide.
+      expect(w).toBeLessThan(72 * 0.65);
+    }
+  });
+  it("shrinks as a fighter leaves the ground, and keeps its shape", () => {
+    const down = fighterShadow(1, 0),
+      up = fighterShadow(1, 45);
+    expect(up.w / down.w).toBeCloseTo(39 / 48, 2);
+    expect(up.h / up.w).toBeCloseTo(down.h / down.w, 9);
   });
   it("is the same shape for every champion, floaters and standers alike", () => {
     const shapes = new Set(
@@ -140,7 +165,7 @@ describe("the ground a champion stands on", () => {
       expect(footprintScale(id)).toBeLessThanOrEqual(1.25);
     }
   });
-  it("has the battle's flatness in the Plaza, and the Shop's own shadow is the champion's ellipse", () => {
+  it("keeps its own flatness in the Plaza, and the Shop's own shadow is the champion's ellipse", () => {
     expect(PLAZA_AURA_FLAT).toBe(BATTLE_GROUND_FLAT);
     const preview = read("shop-preview.ts");
     const floor = preview.slice(
@@ -182,15 +207,18 @@ describe("the ground a champion stands on", () => {
     const battle = mainSourceText();
     expect(battle).toContain("groundDrop(p.character)");
     expect(battle).toContain("footprintScale(p.character)");
-    // Battle (PvP, raids, the Spire) keeps the court's shape and size.
-    expect(2 * SHADOW_HALF).toBe(48);
-    expect(battle).toContain("2 * SHADOW_HALF * BATTLE_GROUND_FLAT");
+    // Battle (PvP, raids, the Spire): the fighter's shadow, its equipped
+    // aura and the ice under it lie on the court's plane.
+    expect(battle).toContain("fighterShadow(wide, jump)");
+    expect(battle).toMatch(/rig\.front,\s*BATTLE_SHADOW_FLAT/);
+    expect(battle).toContain("52 * BATTLE_SHADOW_FLAT");
+    expect(battle).toContain("44 * BATTLE_SHADOW_FLAT");
     // Nothing on the ground hangs at a fixed height under the fighter
     // (Mossloth's moss and the ice glint did, 10 px off its shadow).
     expect(battle).not.toMatch(/Ellipse\(\s*x[^,;]*,\s*y [+-] \d/);
     expect(battle).not.toMatch(/MENU_GROUND|menuFootprint/);
     expect(battle).not.toMatch(/\b18 \/ 48\b/);
-    // The Plaza, seen from above like the court: the battle's ground.
+    // The Plaza keeps its own, flatter ground.
     // Its shadow and your rings come from one module (plaza-ground-marks.ts).
     expect(read("plaza/plaza-scene.ts")).toContain("drawGroundMarks(");
     const plaza = read("plaza/plaza-ground-marks.ts");

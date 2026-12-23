@@ -1,18 +1,16 @@
 import type Phaser from "phaser";
 import { MOSS } from "../../../../packages/shared/src/index";
 import { PresenceFades } from "../animation/presence-fade";
-import { BATTLE_GROUND_FLAT } from "../ground";
+import { BATTLE_SHADOW_FLAT } from "../ground";
 
 /**
  * Mossloth's moss: small soft cushions growing round the rim of its shadow,
  * three for each stack, full at five. It lies on the shadow's own ground
- * (ground.ts) and keeps inside the ring round every fighter's feet.
+ * (fighter-shadow.ts) and keeps inside the ring round every fighter's feet.
  * Drawn live: in a fight's WebGL a few triangles cost less than a picture
  * (docs/network-performance.md, section 30).
  */
 type G = Phaser.GameObjects.Graphics;
-/** Half the standard champion's shadow on a court (world pixels). */
-export const SHADOW_HALF = 24;
 interface Spot {
   x: number;
   y: number;
@@ -97,7 +95,7 @@ export class MossRing {
           x: m.x + Math.cos(t.angle) * m.halfWidth - (m.vx / speed || 0) * shed,
           y:
             m.feetY +
-            Math.sin(t.angle) * m.halfWidth * BATTLE_GROUND_FLAT -
+            Math.sin(t.angle) * m.halfWidth * BATTLE_SHADOW_FLAT -
             (m.vy / speed || 0) * shed,
         };
       tuft(g, at, t.wide * (0.45 + 0.55 * grown), t.flip, m.alpha * grown);

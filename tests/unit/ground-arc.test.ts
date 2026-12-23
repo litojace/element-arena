@@ -6,6 +6,7 @@ import {
 import {
   MENU_GROUND_FLAT,
   BATTLE_GROUND_FLAT,
+  BATTLE_SHADOW_FLAT,
 } from "../../apps/client/src/ground";
 
 // A ring drawn in two halves (far half behind the fighter, near half in
@@ -13,7 +14,11 @@ import {
 // Lobby, Shop and Wardrobe (owner, 1 Dec 2026): each half ended on a tilted
 // chord, and the two square-cut ends met in a notch.
 describe("groundHalfRing", () => {
-  for (const flat of [MENU_GROUND_FLAT, BATTLE_GROUND_FLAT]) {
+  for (const flat of [
+    MENU_GROUND_FLAT,
+    BATTLE_GROUND_FLAT,
+    BATTLE_SHADOW_FLAT,
+  ]) {
     const rx = 50,
       ry = rx * flat;
     const near = groundHalfRing(100, 40, rx, ry, true, 10);
