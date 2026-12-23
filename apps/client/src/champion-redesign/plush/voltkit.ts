@@ -246,8 +246,6 @@ const laugh = (x: number, y: number, half: number) =>
     "#4a1b1f",
     ' stroke-width="1.6"',
   ) + dot(x, y + 6.8, half * 0.6, 2.4, "#ff7d9c");
-const ringed = (t: Tones, x: number) =>
-  dot(x, 93.5, 16.5, 16.5, t.stripe, 0.24);
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up")
     return headOf(
@@ -266,9 +264,7 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
         flat(
           "M44 101Q62 100 72 110Q92 116 112 108Q106 126 80 126H44Z",
           t.cream,
-        ) +
-          ringed(t, 78) +
-          blush(k, [[101, 107]], BLUSH, [10, 6.4]),
+        ) + blush(k, [[101, 107]], BLUSH, [10, 6.4]),
       ) +
       oval(54, 101.6, 3.4, 2.8, t.p.dark) +
       laugh(66, 109, 5)
@@ -279,8 +275,6 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
       t.fur,
       "front",
       flat("M96 50H104L102.6 84Q100 89 97.4 84Z", t.stripe, 0.62) +
-        ringed(t, 79) +
-        ringed(t, 121) +
         flat(
           "M56 104Q78 108 88 104Q100 98 112 104Q122 108 144 104V128H56Z",
           t.cream,

@@ -72,3 +72,40 @@ export function drawCastLight(
     ).fillCircle(x, y, reach * (1 - step / steps));
   }
 }
+
+/** Over the body, a light reaches no further than a basic attack's: it marks
+ * the hand and leaves the costume in sight. */
+const AT_HAND = 6;
+/** Behind the body, how much wider the move's own light glows round it, and
+ * how strong it is. */
+const ROUND_BODY = 1.7,
+  ROUND_BODY_LIT = 0.75;
+
+/**
+ * A cast's light on the layers before and behind the body, `over` of it
+ * before (`lightOver`). The bigger the move, the wider it glows from behind.
+ */
+export function drawHandLight(
+  before: Brush,
+  behind: Brush,
+  hand: Point,
+  over: number,
+  light: { color: number; radius: number; lit: number; unit: number },
+) {
+  const { color, lit, unit } = light,
+    radius = light.radius * unit;
+  if (over > 0) {
+    drawCastLight(behind, hand, {
+      color,
+      radius: radius * ROUND_BODY,
+      lit: lit * over * ROUND_BODY_LIT,
+    });
+    drawCastLight(before, hand, {
+      color,
+      radius: Math.min(radius, AT_HAND * unit),
+      lit: lit * over,
+    });
+  }
+  if (over < 1)
+    drawCastLight(behind, hand, { color, radius, lit: lit * (1 - over) });
+}
