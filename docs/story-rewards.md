@@ -39,7 +39,7 @@ never sells, so players see it on others and want it:
 
 They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
 `arena_shop_items` at price 0, inactive and in no collection (migrations
-`20261221120000_story_items.sql` and `20261222130000_knockout_finishes.sql`), so the Shop never lists them and only
+`20261221120000_story_items.sql` and `20261222180000_knockout_finishes.sql`), so the Shop never lists them and only
 `arena_story_pay` hands them out. The title is a row in `arena_titles`
 (tier rare, source "story" in `title-tier.ts`). The frame's art is drawn by
 `scripts/story-frame-art.mjs` through `scripts/frame-art.mjs`; the

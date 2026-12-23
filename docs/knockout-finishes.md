@@ -48,7 +48,7 @@ the screen coming in. The hit's own freeze (about 0.1 s) counts in that time.
 ## The slot
 
 `knockout` is a slot like `entrance` and `victory` (`raid.ts` `RAID_SLOTS`),
-saved by migration `20261222130000_knockout_finishes.sql`. The Wardrobe shows
+saved by migration `20261222180000_knockout_finishes.sql`. The Wardrobe shows
 it once you own a finish, and to everyone once Story mode is out
 (`wardrobeSlots`). Tapping a finish there plays it on your fighter.
 
