@@ -162,9 +162,10 @@ and the dark band under the lines is that wide.
 | Mirror Charge (Ascendant) | 0.20 / 0.16 → 0.17 / 0.08 | 0.20 / 0.16 → 0.17 / 0.08 | 0.20 / 0.16 → 0.06 / 0.06 | 0.19 → 0.34      |
 | Short Circuit (Ascendant) | 0.03 / 0.03 → 0.04 / 0.04 | 0.03 / 0.03 → 0.04 / 0.04 | 0.03 / 0.03 → 0.04 / 0.04 | 0.03 → 0.03      |
 
-Link Beam is the only one over today's number, on High and Medium: it is the
+Link Beam is the most over today's number, on High and Medium: it is the
 signature, and the whip, its crack and the light that runs along the rope are
-the extra. Low has none of them. Mirror Charge's peak is Overload's burst.
+the extra. Low has none of them. The others over
+today's are so by 0.02 at most. Mirror Charge's peak is Overload's burst.
 
 At Low every attack is under today's number, or under 0.08 where today is.
 Most of Thunderclap's number is the Static Field cast before it, whose filings
