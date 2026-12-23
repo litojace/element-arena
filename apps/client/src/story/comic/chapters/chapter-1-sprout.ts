@@ -53,6 +53,7 @@ export const CHAPTER_1_SPROUT: Comic = {
               pose: "idle" as const,
               mood: "happy" as const,
               echo: true,
+              on: "its hole",
               noShadow: true,
               layer: "mid" as const,
               comes: { at: 900 + i * 160, ms: 700 },
@@ -65,6 +66,7 @@ export const CHAPTER_1_SPROUT: Comic = {
               crest: { lean: 0.8 },
               rise: { at: 300, ms: 320 },
               beats: [{ at: 1500, pose: "wave" }],
+              on: "its hole",
               spot: { x: 51, bottom: 6, height: 46 },
             },
             {
@@ -119,7 +121,7 @@ export const CHAPTER_1_SPROUT: Comic = {
               mood: "happy",
               // Hard east, whatever it says.
               crest: { lean: 0.8, tugs: [1700] },
-              spot: { x: 38, bottom: 13, height: 46 },
+              spot: { x: 38, bottom: 15, height: 46 },
             },
             {
               who: "you",
@@ -162,7 +164,7 @@ export const CHAPTER_1_SPROUT: Comic = {
               pose: "idle",
               mood: "happy",
               crest: { lean: 0.8, tugs: [500, 920, 2300, 2720] },
-              spot: { x: 38, bottom: 13, height: 46 },
+              spot: { x: 38, bottom: 15, height: 46 },
             },
           ],
           bubbles: [

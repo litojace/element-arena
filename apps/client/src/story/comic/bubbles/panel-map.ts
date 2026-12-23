@@ -338,12 +338,14 @@ export function mapPanel(panel: HTMLElement): PanelMap {
   const figures: Figure[] = [];
   solidsOf(pictures, grid).forEach((solid, i) => {
     const { canvas, at } = pictures[i];
-    // (Someone's shadow on a wall has no face, but it is what is looked at.)
-    const onWall = canvas.classList.contains("is-silhouette");
+    // Someone's shadow on a wall has no face, but it is what is looked at. A
+    // dark crowd in the scenery's own layer is scenery.
+    const shape = canvas.classList.contains("is-silhouette");
+    if (shape && canvas.closest(".sc-layer")) return;
     for (let y = 0; y < grid.down; y++)
       for (let x = 0; x < grid.across; x++)
-        if (solid(x, y)) grid.mark(x, y, onWall ? WEIGHT.body : WEIGHT.thing);
-    if (onWall || !canvas.classList.contains("sc-actor")) return;
+        if (solid(x, y)) grid.mark(x, y, shape ? WEIGHT.body : WEIGHT.thing);
+    if (shape || !canvas.classList.contains("sc-actor")) return;
     const figure = figureOf(canvas, at, solid, grid);
     if (figure) figures.push(figure);
   });

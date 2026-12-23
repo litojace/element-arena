@@ -34,7 +34,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.theHum":
     "这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着它打拍子。",
   "story.ch1.planA.ourNote": "七片土地，七个音。我们这儿守的是第一个：“哆”。",
-  "story.ch1.planA.itNaps": "刚才那块石头？那是Terradon。它老爱打盹。",
+  "story.ch1.planA.itNaps": "对，就是刚才那块石头。它老爱打盹。",
   "story.ch1.planA.theKeeper":
     "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。",
   "story.ch1.planA.thisWeek":
@@ -73,6 +73,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.fourSeconds": "爬上去花了一上午。下来花了四秒。",
   "story.ch1.planC.planC": "……好吧，C计划。",
   "story.ch1.planC.scout": "我先去探路。营地见！",
+  "story.ch1.planC.fillHoles": "我先把那些洞填上。峡谷见！",
 
   // Before stage 4.
   "story.ch1.acorn.title": "一个音",
@@ -190,7 +191,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodbye.followWater": "顺着水走吧。我随后就到。……别等我。",
   "story.ch1.goodbye.askWhy": "总得有人去问问为什么。",
   "story.ch1.goodbye.beachTrip": "所以……免费海边游？",
-  "story.ch1.noteBack": "“哆”的守音兽找回了音。这是第一只，还有六只。",
+  "story.ch1.noteBack":
+    "共鸣还在跑调。不过“哆”的守音兽找回了音。这是第一只，还有六只。",
 
   "story.keeper.holding": "{title} · 硬撑中",
   "story.line.notLooking": "Cragmuff背过身去，撑着整座山。",

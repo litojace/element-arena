@@ -162,13 +162,16 @@ function stalactite(
   ink(c, 1.8, 0.55);
 }
 
-/** The near crystals: x, foot, height, seed. The cast stands between them. */
+/**
+ * The near crystals: x, foot, height, seed. They stand at the wall, their
+ * feet behind the cast's, so nobody stands inside one.
+ */
 const NEAR: readonly [number, number, number, number][] = [
-  [0.215, 0.83, 330, 11],
-  [0.275, 0.88, 170, 12],
-  [0.755, 0.82, 300, 13],
-  [0.82, 0.88, 380, 14],
-  [0.695, 0.79, 120, 15],
+  [0.205, 0.765, 310, 11],
+  [0.262, 0.775, 150, 12],
+  [0.79, 0.762, 280, 13],
+  [0.843, 0.775, 350, 14],
+  [0.752, 0.775, 110, 15],
 ];
 
 function mid(c: Ctx) {

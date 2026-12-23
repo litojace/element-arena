@@ -162,6 +162,13 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               front: true,
             },
           ],
+          props: [
+            // The pillar it was holding, still behind it.
+            {
+              picture: "arena-pillar",
+              spot: { x: 26, bottom: 15, height: 72 },
+            },
+          ],
           actors: [
             {
               who: "cragmuff",
@@ -180,19 +187,19 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               who: "you",
               pose: "idle",
               facing: "up",
-              spot: { x: 89, bottom: 3, height: 43 },
+              spot: { x: 89, bottom: 2, height: 43 },
             },
             {
               who: "terradon",
               pose: "idle",
               facing: "up",
-              spot: { x: 57, bottom: 1, height: 46 },
+              spot: { x: 57, bottom: 2, height: 46 },
             },
           ],
           sounds: [
             {
               text: "SNORT",
-              x: 43,
+              x: 47,
               bottom: 52,
               tilt: 7,
               size: "loud",
@@ -246,6 +253,12 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               ms: 1300,
               blow: 90,
               front: true,
+            },
+          ],
+          props: [
+            {
+              picture: "arena-pillar",
+              spot: { x: 40, bottom: -14, height: 128 },
             },
           ],
           actors: [

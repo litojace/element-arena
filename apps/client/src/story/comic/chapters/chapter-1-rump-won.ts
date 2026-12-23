@@ -28,7 +28,7 @@ export const CHAPTER_1_RUMP_WON: Comic = {
           props: [
             {
               picture: "camp-whistle",
-              spot: { x: 25, bottom: 15.7, height: 8.7 },
+              spot: { x: 25, bottom: 16.7, height: 8.7 },
               front: true,
             },
           ],
@@ -38,7 +38,7 @@ export const CHAPTER_1_RUMP_WON: Comic = {
               pose: "idle",
               facing: "left",
               moods: [{ at: 2700, mood: "happy" }],
-              spot: { x: 70, bottom: 13, height: 40 },
+              spot: { x: 67, bottom: 13, height: 40 },
             },
             {
               who: "wombolder",
@@ -47,14 +47,14 @@ export const CHAPTER_1_RUMP_WON: Comic = {
               facing: "left",
               mood: "happy",
               leaves: { at: 3300, ms: 1000 },
-              spot: { x: 84, bottom: 15, height: 36 },
+              spot: { x: 83, bottom: 13, height: 40 },
             },
             {
               who: "you",
               pose: "idle",
               tag: true,
               mood: "happy",
-              spot: { x: 44, bottom: 13, height: 40 },
+              spot: { x: 42, bottom: 13, height: 40 },
             },
             {
               who: "cocoa",
@@ -62,7 +62,7 @@ export const CHAPTER_1_RUMP_WON: Comic = {
               facing: "right",
               mood: "happy",
               beats: [{ at: 900, pose: "basic" }],
-              spot: { x: 24, bottom: 12, height: 29 },
+              spot: { x: 24, bottom: 13, height: 29 },
             },
           ],
           bubbles: [

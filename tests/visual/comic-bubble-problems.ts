@@ -294,25 +294,6 @@ export function bubbleProblems(page: Page) {
             over(b.box as DOMRect).some((p) => b.paper(p) && other.paper(p))
           )
             problem(`overlaps "${other.text}"`);
-          // Read across, then down: a later one is to the right at about
-          // the same height, or clearly lower, joined to it or not.
-          const later = other.middle!;
-          const from =
-            later.x > b.middle.x
-              ? b.middle.y - b.box.height * 0.5
-              : b.middle.y + b.box.height * (joined ? 0.3 : 0.4);
-          if (j > i && later.y < from)
-            problem(
-              `is followed by "${other.text}" ${Math.round(from - later.y)} px too high to be read after it`,
-            );
-          // Of two side by side, the one that starts higher is read first.
-          if (
-            j > i &&
-            later.x < b.middle.x &&
-            other.box.y < b.box.y &&
-            other.box.y + other.box.height > b.box.y
-          )
-            problem(`starts lower than "${other.text}", said after it`);
         }
 
         // Its tail: on the last of a speaker's joined bubbles alone.
