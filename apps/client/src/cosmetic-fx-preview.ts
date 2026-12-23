@@ -60,11 +60,12 @@ interface Live {
 }
 /**
  * Where thumbnails keep still: the Shop and Wardrobe catalogue (the room
- * but its stage), the Raid Hub's reward cards, the Journey and the reward
- * reveal. Kept in step with the same list in cosmetic-fx.css.
+ * but its stage), the Raid Hub's reward cards, the Journey, the reward
+ * reveal and Story mode's prizes (a card's, a result sheet's). Kept in step
+ * with the same list in cosmetic-fx.css (tests/unit/still-tiles.test.ts).
  */
 const STILL_TILES =
-  ".fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal";
+  ".fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal, .wm-prizes, .story-pay";
 const isFrozen = (el: HTMLElement) => !!el.closest(STILL_TILES);
 /**
  * The moment (seconds into the effect) a catalogue tile shows: auras mid

@@ -232,7 +232,8 @@ function seedAt(t: number): Pt & { squash: number } {
 export const OCTAVE_ENTRANCE: DrawnEntrance = {
   length: LENGTH,
   still: 1.5,
-  reach: { w: 346, h: 236, feet: 0.86 },
+  // The stairs are 346 wide: room past both ends, clear of the round corners.
+  reach: { w: 404, h: 240, feet: 0.8 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
       g = under,
