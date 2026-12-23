@@ -142,7 +142,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "从好几个星期没人睡着的地方开始。",
   "story.ch4.evening.midnightSun": "……都半夜了。那边怎么是大晴天？",
   "story.ch4.evening.missedABeat":
-    "而在广场，那个从不出岔子的地方，喷泉漏了一拍。",
+    "而在大家的家，那个从不出岔子的广场，喷泉漏了一拍。",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8": "这里的Snoozaku打人疼将近一倍。没有金币，只有荣耀。",
   "story.keeper.dreaming": "{title} · 梦中",

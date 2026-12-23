@@ -178,7 +178,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun":
     "…Nửa đêm rồi mà. Sao bên kia lại nắng chang chang vậy?",
   "story.ch4.evening.missedABeat":
-    "Còn ở Plaza, nơi chưa bao giờ có gì trục trặc, đài phun nước lỡ một nhịp.",
+    "Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "Snoozaku ở đây đánh đau gần gấp đôi. Không có xu, chỉ có danh.",

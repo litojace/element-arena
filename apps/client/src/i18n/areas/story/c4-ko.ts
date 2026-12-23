@@ -168,7 +168,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "몇 주째 아무도 못 잔 곳부터요.",
   "story.ch4.evening.midnightSun": "…지금 한밤중이잖아. 저긴 왜 해가 쨍쨍해?",
   "story.ch4.evening.missedABeat":
-    "아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.",
+    "모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "여기 Snoozaku는 거의 두 배로 아프게 때려요. 코인은 없고 영광뿐.",

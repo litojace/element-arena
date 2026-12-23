@@ -192,7 +192,7 @@ export const storyC4 = {
   "story.ch4.evening.midnightSun":
     "…It's midnight. Why is it sunny over there?",
   "story.ch4.evening.missedABeat":
-    "Back at the Plaza, where nothing ever goes wrong, the fountain missed a beat.",
+    "Home at the Plaza, where nothing ever goes wrong, the fountain missed a beat.",
 
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":

@@ -175,7 +175,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "Por donde nadie ha dormido en semanas.",
   "story.ch4.evening.midnightSun": "…Es medianoche. ¿Por qué hay sol allá?",
   "story.ch4.evening.missedABeat":
-    "Y en la Plaza, donde nunca falla nada, la fuente perdió un compás.",
+    "Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió un compás.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "Aquí Snoozaku pega casi el doble. Sin monedas, pura gloria.",
