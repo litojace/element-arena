@@ -32,6 +32,8 @@ export interface Figure {
   who: string;
   /** Its place among the panel's actors, where the panel says. */
   actor: number | undefined;
+  /** An Echo of who it looks like. */
+  echo: boolean;
   mouth: Point;
   /** High on its head: where a tail goes when someone is before its mouth. */
   brow: Point;
@@ -45,6 +47,20 @@ export interface Figure {
   covers(p: Point): boolean;
   /** and the box, px, outside which it never has. */
   coversIn: FaceSpot;
+}
+
+/**
+ * Who says a bubble: the actor its data names (ComicBubble.from), else the
+ * real one of that name rather than an Echo of them, wherever each is listed.
+ */
+export function speakerIn<F extends Pick<Figure, "who" | "actor" | "echo">>(
+  figures: readonly F[],
+  who: string,
+  actor?: number,
+): F | undefined {
+  if (actor !== undefined) return figures.find((f) => f.actor === actor);
+  const named = figures.filter((f) => f.who === who);
+  return named.find((f) => !f.echo) ?? named[0];
 }
 
 export interface PanelMap {
@@ -265,6 +281,7 @@ function figureOf(
       canvas.dataset.actor === undefined
         ? undefined
         : Number(canvas.dataset.actor),
+    echo: canvas.dataset.echo !== undefined,
     faceless,
     mouth: middleOf(share(0.5), box.mouth),
     brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),

@@ -262,7 +262,8 @@ export interface ComicBubble {
   who: ComicSpeaker;
   /**
    * Which of the panel's actors it is, by its place in their list, where
-   * several are the same one (Inkpurr's copies, a word each).
+   * several are the same one (Inkpurr's copies, a word each). Without it
+   * the real one speaks, not an Echo of them.
    */
   from?: number;
   /** Who says it with them, in one breath: the bubble has a tail to each. */

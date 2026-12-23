@@ -168,7 +168,7 @@ All of these are optional:
 | `voice`    | `shout` (a burst, heavier letters), `whisper` (a broken line), `small` (shy or shaky: a thinner line), `grand` (a Keeper's double line), `speech`. Without it: `grand` for a Keeper, `speech` for anyone else. No voice makes the letters smaller. |
 | `offstage` | The speaker is outside the panel, past this edge: the tail leaves by it and the name shows.                                                                                                                                                        |
 | `with`     | Who says it with them, in one breath: a tail toward each, and both names.                                                                                                                                                                          |
-| `from`     | Which of the panel's actors, by its place in their list, when several are the same one.                                                                                                                                                            |
+| `from`     | Which of the panel's actors, by its place in their list, when several are the same one. The real one is taken before an Echo (`echo: true`) without it.                                                                                            |
 | `until`    | When the bubble fades out again while its panel plays on, ms.                                                                                                                                                                                      |
 
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
@@ -176,16 +176,34 @@ for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
 round it, so tails go to the face itself (a shellkin has one already,
 `cast/pet-face.ts`); `faceless: true` for a thing.
 
-Bubbles are placed before their page shows, never in a frame: the first
-page's as the comic opens, the others' one panel at a time while it is read.
-A panel took about 30 ms in the cloud container (22 Dec: chapter 4's, the
-slowest 172 ms, for a first page with four speakers), and about 125 ms with
-its processor slowed to a quarter (the slowest 496 ms). Not measured on a
-real phone.
+Bubbles are placed before their page shows: the first page's as the comic
+opens, the others' one panel at a time while it is read, in slices of about
+6 ms (`bubbles/in-slices.ts`) so the page that plays keeps its frames. Most
+panels take under 100 ms in the cloud container. One the quick search finds
+no good way for is searched wider and takes a few hundred (22 Dec; 95 slices
+in 100 stayed under 12 ms with its processor slowed to a quarter). Not
+measured on a real phone.
+
+**How much one panel holds** (667×375, Spanish and Vietnamese, measured
+22 Dec with one to seven bubbles of 40, 60 and 80 characters):
+
+- Comfortably: four bubbles of up to 60 characters each, or three of up to 80
+  (about 240 characters in all, counted in the longest language), with at
+  most three in a row by one speaker.
+- At most: five of 60. It reads, but the panel is full of paper.
+- More than that: split it into two pages (or two panels). Nothing turns the
+  page by itself, and a bubble that goes (`until`) keeps its room.
+- Whoever speaks first stands left of who answers. The other way round the
+  first bubble has to be fitted over the second, and its tail is long.
+
+A page's replies come once its last bubble is up (or at a tap, which brings
+the whole page up at once), so nobody answers a line not said yet. Their
+room is kept till then, and it is the same with Reduce motion. On a page
+answered before they are there at once.
 
 **Every comic in the list is read by a test**, in six languages at 667×375
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
-words whole and inside their paper, each tail at its own speaker, no face
+words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name, bubbles in reading order
 (`tests/visual/comic-bubble-problems.ts` measures them from what is drawn).
 A new comic needs no test of its own for that. Every kind of bubble, how it
