@@ -132,6 +132,54 @@ describe("battle input deadlines", () => {
     clock.stop();
   });
 
+  it("sends overdue steps at the next frame while the browser holds timers back", () => {
+    // 80 ms frames; Chromium wakes the timer about every second one.
+    const h = timerHarness();
+    const at: number[] = [];
+    const clock = new BattleInputClock(
+      () => at.push(h.timers.now()),
+      () => true,
+      30,
+      h.timers,
+    );
+    clock.sync();
+    for (let frame = 1; frame <= 25; frame++) {
+      h.stall(80);
+      clock.frame();
+      if (frame % 2 === 0) h.advance(h.timers.now());
+    }
+    // Two seconds: every step is sent, none later than one frame.
+    expect(at.length).toBeGreaterThanOrEqual(59);
+    expect(at.length).toBeLessThanOrEqual(60);
+    expect(
+      Math.max(...at.slice(1).map((t, i) => t - at[i])),
+    ).toBeLessThanOrEqual(80);
+  });
+
+  it("never sends a step early or twice for a frame, nor after a stop", () => {
+    const h = timerHarness();
+    let sent = 0;
+    const clock = new BattleInputClock(
+      () => sent++,
+      () => true,
+      30,
+      h.timers,
+    );
+    clock.frame();
+    expect(sent, "not started").toBe(0);
+    clock.sync();
+    for (let t = 0; t <= 1001; t++) {
+      h.advance(t);
+      clock.frame();
+      clock.frame();
+    }
+    expect(sent).toBe(30);
+    clock.stop();
+    h.stall(500);
+    clock.frame();
+    expect(sent, "stopped").toBe(30);
+  });
+
   it("revokes an already queued callback across pause and restart", () => {
     const h = timerHarness();
     let ready = true,
