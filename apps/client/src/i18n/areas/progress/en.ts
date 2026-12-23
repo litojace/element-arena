@@ -336,7 +336,7 @@ export const progress = {
   "progress.pets.loading": "Rounding up your pets…",
   "progress.pets.unavailable.title": "Pets aren't available",
   "progress.pets.unavailable.text":
-    "Pets need the latest database update. Try again soon.",
+    "Your pets are hiding. Tap “Try again” to call them back.",
   "progress.pets.retry": "Try again",
   "progress.pets.group": "Pets",
   "progress.pets.skins": "{pet} skins",
