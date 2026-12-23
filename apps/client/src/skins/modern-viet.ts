@@ -633,7 +633,8 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
       );
     }
     // The moon behind the head, glowing softly between the ears.
-    if (!k.back) {
+    // From behind it is the nearest thing of all, over a redesigned head.
+    if (!k.back || redesignOf(k.id)) {
       // Behind the head (backdropBehindHead: past its back in profile), on
       // the wings layer, which Astrabun has no wings on.
       const { x, y, mark } = backdropBehindHead(k, k.ht - 20, 24);

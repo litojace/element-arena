@@ -5,7 +5,7 @@ import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns } from "./antenna-hang";
 import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
 import { rabbitLantern } from "./hung-lights";
-import { legendDetails, lanternSpot, lotusSpot, type Details } from "./legend-details";
+import { bladeUnseen, legendDetails, lanternSpot, lotusSpot, type Details } from "./legend-details";
 // Registers the costumes these details are drawn over.
 import "./modern-viet-legend";
 
@@ -176,7 +176,7 @@ const DETAILS: Details = {
     // Silk ties down the sides of the head, off the face.
     if (!k.side) hat += [-1, 1].map((s) => k.path(`M${x + s * w * 0.9} ${y + 3}Q${x + s * w * 1.04} ${y + 22} ${x + s * w * 0.98} ${y + 36}`, "none", "#2f7fb8", 1.6)).join("");
     k.put("flame", hat);
-    if (k.back) return;
+    if (bladeUnseen(k)) return;
     const { x: bx, y: by } = lotusSpot(k);
     const petal = (s: number, len: number, fill: string) => k.path(`M${bx} ${by + 4}Q${bx + s * 12} ${by} ${bx + s * len} ${by - 8}Q${bx + s * 3} ${by - 2} ${bx} ${by + 4}Z`, fill, k.ink, 0.5);
     k.put("armR", `<g transform="translate(${bx} ${by}) scale(1.7) translate(${-bx} ${-by})">` +
@@ -576,7 +576,7 @@ const DETAILS: Details = {
   // with a jade bead between the ears, and the rabbit lantern's face, its
   // gold cloud and paper fringe.
   astrabun(k) {
-    if (!k.back) {
+    if (!k.back || redesignOf(k.id)) {
       const mx = k.hx - (k.side ? k.side * 18 : 0),
         my = k.ht - 20;
       // Cây đa: a trunk and spreading crown on the moon's face, where it

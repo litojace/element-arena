@@ -1,6 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { rabbitLantern } from "./hung-lights";
-import { lotusSpot } from "./legend-details";
+import { bladeUnseen, lotusSpot } from "./legend-details";
 import { DESIGNS, type Design, type Kit } from "./modern-designs";
 import "./modern-viet";
 
@@ -80,7 +80,7 @@ export const VIET_LEGEND: Partial<Record<CharacterId, Design>> = {
   // Hoa Đăng: the fin-blade becomes a lotus lamp held up, its flame glowing.
   tidefin(k) {
     epic("tidefin", k);
-    if (k.back) return;
+    if (bladeUnseen(k)) return;
     const { x: bx, y: by } = lotusSpot(k);
     const flip = "";
     k.put("armR", `<g${flip} transform="translate(${bx} ${by}) scale(1.7) translate(${-bx} ${-by})">` + [-1, -0.5, 0, 0.5, 1].map((s) => k.path(`M${bx} ${by + 4}Q${bx + s * 12} ${by} ${bx + s * 7} ${by - 8}Q${bx + s * 3} ${by - 2} ${bx} ${by + 4}Z`, "#ff9ac0", k.ink, 0.6)).join("") +

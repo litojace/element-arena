@@ -238,6 +238,8 @@ export function poleSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   // Its middle 12 past the head: most of an item about 30 wide shows.
   return { x: overShoulder(k, { side: 30, front: 64 }, s, y - 4, 12), y, s, part };
 }
+/** In profile, the middle of what is worn on the back, `out` past the body's edge. */
+export const onBackX = (k: Pick<Kit, "side" | "L" | "R">, out: number) => (k.side < 0 ? k.R + out : k.L - out);
 /**
  * Where a sword slung across the back has its hilt (Terradon, Hồn Việt):
  * over the left shoulder, clear of the shell's crystal on the right. `s` is

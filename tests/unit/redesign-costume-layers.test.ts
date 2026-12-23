@@ -38,7 +38,11 @@ describe("costumes on the redesigned champions", () => {
       useRedesign(id, POLISHED[id]!);
       expect(part(id, skin, "left", top)).not.toContain(piece);
       expect(part(id, skin, "left", "head")).toContain(piece);
-      expect(part(id, skin, "down", top), "in front").toContain(piece);
+      // Pangrove's ears are over its head from the front too.
+      expect(
+        part(id, skin, "down", id === "pangrove" ? "head" : top),
+        "in front",
+      ).toContain(piece);
     },
   );
 
@@ -81,5 +85,83 @@ describe("costumes on the redesigned champions", () => {
     useRedesign("cindrake", POLISHED.cindrake!);
     expect(arms()).toEqual([]);
     expect(part("cindrake", "volcano-forge", "down", "body")).toContain(crack);
+  });
+
+  it.each([
+    ["hero-squad", "skin-modern-hero"],
+    ["sky-pirates", "skin-modern-pirates"],
+    ["sun-dynasty", "skin-modern-sun"],
+    ["grand-prix", "skin-modern-racing"],
+  ] as const)("pangrove, %s: its band is under both ears", (skin, piece) => {
+    expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
+      piece,
+    );
+    useRedesign("pangrove", POLISHED.pangrove!);
+    expect(part("pangrove", skin, "down", "head")).toContain(piece);
+  });
+
+  it("Pangrove's hibiscus stays over the ear it is tucked by", () => {
+    const petal = "#ff5a8a";
+    useRedesign("pangrove", POLISHED.pangrove!);
+    for (const dir of ["down", "left"] as const) {
+      expect(part("pangrove", "sky-pirates", dir, "flame")).toContain(petal);
+      expect(part("pangrove", "sky-pirates", dir, "head")).not.toContain(petal);
+    }
+  });
+
+  it.each([
+    ["astrabun", "hon-viet", "#ffe08a"],
+    ["astrabun", "wa-no-kokoro", "#fff3c4"],
+  ] as const)(
+    "%s, %s: the moon behind its head is seen from behind",
+    (id, skin, moon) => {
+      const disc = () =>
+        part(id, skin, "up", "wings")
+          .split("<circle")
+          .some((c) => c.includes("data-backdrop") && c.includes(moon));
+      expect(disc(), "today").toBe(false);
+      useRedesign(id, POLISHED[id]!);
+      expect(disc()).toBe(true);
+    },
+  );
+
+  it.each([
+    ["starlight-idol", "#d79a4e", "the ukulele"],
+    ["hua-yun", "#c8a060", "the tea basket"],
+  ] as const)(
+    "pangrove, %s (%s): %s is on its back in profile",
+    (skin, own) => {
+      expect(part("pangrove", skin, "left", "wings"), "today").not.toContain(
+        own,
+      );
+      useRedesign("pangrove", POLISHED.pangrove!);
+      expect(part("pangrove", skin, "left", "wings")).toContain(own);
+    },
+  );
+
+  it("Tidefin's flower crown is of flowers in profile too", () => {
+    const petals = () =>
+      part("tidefin", "alma-mexicana", "left", "flame").split("<circle").length;
+    const today = petals();
+    useRedesign("tidefin", POLISHED.tidefin!);
+    expect(petals()).toBeGreaterThan(today * 4);
+  });
+
+  it("Pangrove's parasol is on its pole in every view", () => {
+    useRedesign("pangrove", POLISHED.pangrove!);
+    for (const [dir, layer] of [
+      ["down", "body"],
+      ["left", "body"],
+      ["up", "scarf"],
+    ] as const) {
+      const prop = part("pangrove", "wa-no-kokoro", dir, layer).split(
+        'data-prop="pole"',
+      )[1]!;
+      const [, y] = /L[\d.]+ ([\d.]+)" fill="none" stroke="#7a5a3a"/.exec(
+        prop,
+      )!;
+      const [, rim] = /M[\d.]+ ([\d.]+)Q[^"]*" fill="#d8283e"/.exec(prop)!;
+      expect(Number(y), dir).toBeLessThan(Number(rim));
+    }
   });
 });

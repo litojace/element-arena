@@ -1,3 +1,4 @@
+import { redesignOf } from "../champion-redesign/registry";
 import { turnedRound } from "./one-side";
 import { fullHeadwear } from "./full-headwear";
 import { tiedRound } from "./head-stretch";
@@ -7,6 +8,7 @@ import {
   DESIGNS,
   backUnder,
   onPole,
+  poleSpot,
   overShoulder,
   putUnder,
   slungProp,
@@ -1702,7 +1704,8 @@ export const WA: Record<CharacterId, Design> = {
           ),
       );
     }
-    if (!k.back) {
+    // From behind it is the nearest thing of all, over a redesigned head.
+    if (!k.back || redesignOf(k.id)) {
       // Behind the head, past its back in profile (backdropBehindHead).
       const { x: mx, y: my, mark } = backdropBehindHead(k, k.ht - 18, 15);
       k.put(
@@ -1980,6 +1983,13 @@ export const WA: Record<CharacterId, Design> = {
     // The parasol: a red canopy, its ribs and a tip, on a pole over the shoulder.
     onPole(k, (px, py) => {
       const r = 26;
+      // The pole goes on up to the canopy (onPole ends it at a hung thing).
+      const { s } = poleSpot(k);
+      const [ex, ey] = [px - s * 2, py + 9];
+      const slope = (ex - k.C - s * 12) / (ey - k.B + 6);
+      const neck = redesignOf(k.id)
+        ? k.line(`M${ex} ${ey}L${f(ex - slope * 9)} ${py}`, "#7a5a3a", 2.2)
+        : "";
       const ribs = [-0.8, -0.4, 0, 0.4, 0.8]
         .map(
           (u) =>
@@ -1987,6 +1997,7 @@ export const WA: Record<CharacterId, Design> = {
         )
         .join("");
       return (
+        neck +
         k.path(
           `M${px - r} ${py + 4}Q${px} ${py - 24} ${px + r} ${py + 4}Q${px} ${py} ${px - r} ${py + 4}Z`,
           "#d8283e",

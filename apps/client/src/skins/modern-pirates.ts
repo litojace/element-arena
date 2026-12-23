@@ -11,7 +11,7 @@ import {
 import type { Tint } from "./fashion-art";
 import { curveThrough, hatOn } from "./head-fit";
 import { redesignOf } from "../champion-redesign/registry";
-import { sideKnot } from "./one-side";
+import { FAR_SHOULDER, sideKnot } from "./one-side";
 
 /**
  * Sky Pirates, redrawn: every champion holds its own post on the ship (an
@@ -183,6 +183,36 @@ export function anchorLine(k: Kit): [number, number, number, number] {
     : [k.C + s * 34, k.T - 8, k.C + s * 14, k.B + 6];
 }
 const ANCHOR_LIGHT = "#9fe2ff";
+/**
+ * What the Jungle Corsair has at its hips: the machete at its right, the
+ * firefly jar at its left. A redesigned body wears both itself, and in
+ * profile (its left side to us) the machete is on the far hip, half behind it.
+ */
+export function jungleHips(k: Kit) {
+  const worn = !!redesignOf(k.id),
+    far = worn && !!k.side,
+    part = worn ? ("body" as const) : ("flame" as const);
+  const x = k.back
+    ? k.R + 6
+    : far
+      ? (k.side < 0 ? k.L : k.R) + k.side * 2
+      : k.side
+        ? k.C - k.side * 4
+        : k.L - 6;
+  return {
+    y: k.B - 6,
+    machete: {
+      part: far ? FAR_SHOULDER : part,
+      under: far,
+      x,
+      lean: k.back ? 1 : far ? k.side : k.side ? -k.side : -1,
+    },
+    jar: {
+      part,
+      x: k.back ? k.L - 8 : k.side ? k.C - k.side * 14 : k.R + 8,
+    },
+  };
+}
 /** The warden's anchor on `anchorLine`: iron, its ring and chain lit. */
 export function wardenAnchor(k: Kit) {
   const glowC = ANCHOR_LIGHT,
@@ -1941,12 +1971,12 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
       );
     }
     // The machete at its right hip, the firefly jar at its left.
-    const mx = k.back ? k.R + 6 : k.side ? k.C - k.side * 4 : k.L - 6,
-      jx = k.back ? k.L - 8 : k.side ? k.C - k.side * 14 : k.R + 8,
-      y = k.B - 6;
-    const md = k.back ? 1 : k.side ? -k.side : -1;
+    const { machete, jar, y } = jungleHips(k);
+    const mx = machete.x,
+      md = machete.lean,
+      jx = jar.x;
     k.put(
-      "flame",
+      machete.part,
       k.rect(mx - 2, y - 10, 4, 9, 1.5, "#5a3a22", k.ink, 0.6) +
         k.path(
           `M${mx - 2.5} ${y - 1}L${mx + 2.5} ${y - 1}Q${mx + md * 8} ${y + 12} ${mx + md * 2} ${y + 20}Q${mx - md * 1} ${y + 10} ${mx - 2.5} ${y - 1}Z`,
@@ -1954,9 +1984,10 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
           k.ink,
           0.7,
         ),
+      machete.under,
     );
     k.put(
-      "flame",
+      jar.part,
       k.rect(jx - 5, y - 6, 10, 12, 3, "#bfe8d0aa", k.ink, 0.8) +
         k.rect(jx - 4, y - 8, 8, 3, 1, "#8a6a3a", k.ink, 0.5) +
         k.lume(
@@ -1999,7 +2030,8 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
           )
           .join("") +
         backKnot(k, by + 1, 36, leaf) +
-        hib,
+        // On a redesigned head it is over the ear (legend-details-pirates.ts).
+        (redesignOf(k.id) ? "" : hib),
     );
   },
   // Hammock Pirate: a drooping striped stocking cap whose pom glows like a

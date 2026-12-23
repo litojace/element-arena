@@ -1,3 +1,4 @@
+import { overEar } from "./band-round-ear";
 import { redesignOf } from "../champion-redesign/registry";
 import { tiedRound } from "./head-stretch";
 import { FAR_SHOULDER, sideKnot, turnedRound } from "./one-side";
@@ -7,6 +8,7 @@ import {
   malletHead,
   lanternSpot,
   bladeLine,
+  bladeUnseen,
   type Details,
 } from "./legend-details";
 import type { Kit } from "./modern-designs";
@@ -16,6 +18,7 @@ import {
   krakenHat,
   lookoutLantern,
   anchorLine,
+  jungleHips,
   sailorCap,
   wardenAnchor,
 } from "./modern-pirates";
@@ -1943,12 +1946,16 @@ const DETAILS: Details = {
       k.circle(kx, by - 2, 1.6, "#ffd65b", "none", 0) +
       k.line(`M${kx} ${by - 2}l${d * 4} -5`, "#ffd65b", 0.8) +
       k.circle(kx + d * 4.4, by - 7.4, 1, "#ff3a3a", "none", 0);
-    let head =
+    const tucked =
       monstera +
       bloom(kx - d * 5, by + 3.5, 2.2, "#ff9a3a") +
       hib +
       k.line(`M${kx + d * 2} ${by + 8}V${by + 12}`, "#8a6a3a", 0.7) +
       gem(k, kx + d * 2, by + 13.6, 1.5, "#2fbf7a");
+    // By the ear, over it; the band itself goes round the head under it.
+    const overIt = redesignOf(k.id);
+    if (overIt) k.put("flame", overEar(tucked));
+    let head = overIt ? "" : tucked;
     if (!k.back) {
       const ox = k.side ? bx + k.side * 26 : bx,
         oy = k.side ? by + 3.4 : by;
@@ -1965,12 +1972,12 @@ const DETAILS: Details = {
     }
     k.put("flame", head);
     // The machete and the jar.
-    const mx = k.back ? k.R + 6 : k.side ? k.C - k.side * 4 : k.L - 6,
-      jx = k.back ? k.L - 8 : k.side ? k.C - k.side * 14 : k.R + 8,
-      y = k.B - 6;
-    const md = k.back ? 1 : k.side ? -k.side : -1;
+    const { machete, jar, y } = jungleHips(k);
+    const mx = machete.x,
+      md = machete.lean,
+      jx = jar.x;
     k.put(
-      "flame",
+      machete.part,
       [-8, -5.5, -3]
         .map((o) =>
           k.line(
@@ -1991,9 +1998,10 @@ const DETAILS: Details = {
         k.circle(mx + md * 2.6, y + 6, 0.8, "#5fae4a", "none", 0) +
         k.circle(mx + md * 3.8, y + 10.5, 0.8, "#5fae4a", "none", 0) +
         glint(k, mx + md * 5, y + 9, 1.6, 6),
+      machete.under,
     );
     k.put(
-      "flame",
+      jar.part,
       k.rect(jx - 4.6, y - 5.6, 9.2, 1.6, 0.6, GOLD, GOLD_DARK, 0.4) +
         k.line(`M${jx - 4.6} ${y - 3}H${jx + 4.6}`, "#c8a26a", 1.1) +
         k.path(`M${jx + 4} ${y - 3}l3 4l-1.4 0.4Z`, "#c8a26a", k.ink, 0.4) +
@@ -2182,7 +2190,7 @@ DETAILS.astrabun = (k) => {
 const ownCutlass = DETAILS.tidefin;
 DETAILS.tidefin = (k) => {
   ownCutlass?.(k);
-  if (k.back) return;
+  if (bladeUnseen(k)) return;
   const { hx, hy, tx, ty } = bladeLine(k);
   const len = Math.hypot(tx - hx, ty - hy),
     ux = (tx - hx) / len,

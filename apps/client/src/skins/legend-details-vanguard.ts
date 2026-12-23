@@ -6,6 +6,7 @@ import {
   malletHead,
   lanternSpot,
   bladeLine,
+  bladeUnseen,
   type Details,
 } from "./legend-details";
 // Registers the costumes these details are drawn over.
@@ -1348,7 +1349,7 @@ DETAILS.astrabun = (k) => {
 const ownRiptide = DETAILS.tidefin;
 DETAILS.tidefin = (k) => {
   ownRiptide?.(k);
-  if (k.back) return;
+  if (bladeUnseen(k)) return;
   const { hx, hy, tx, ty } = bladeLine(k);
   const len = Math.hypot(tx - hx, ty - hy),
     ux = (tx - hx) / len,

@@ -1,5 +1,6 @@
+import { redesignOf } from "../champion-redesign/registry";
 import type { CharacterId } from "@arena/shared";
-import { DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
+import { DESIGNS, backUnder, hatShape, onBackX, torso, type Design, type Kit } from "./modern-designs";
 import { tiedBand } from "./tied-band";
 
 /**
@@ -358,15 +359,22 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
       const u = i / 6;
       return blossom(c - w + u * 2 * w, y + Math.sin(u * Math.PI) * 9, 3.6, [PINK, "#fff6f0", "#ffb347"][i % 3]);
     }).join("");
+    // The ukulele hangs across the back, its neck up over a shoulder.
+    const ukulele = (ux: number) => {
+      const uy = k.T + 22;
+      return k.line(`M${ux + 4} ${uy - 8}L${ux + 20} ${uy - 34}`, "#7a4a24", 3.4) + k.rect(ux + 17, uy - 41, 7, 8, 1.5, "#5a3418", k.ink, 0.5) +
+        k.path(`M${ux - 9} ${uy - 6}Q${ux - 14} ${uy + 2} ${ux - 10} ${uy + 9}Q${ux} ${uy + 16} ${ux + 9} ${uy + 8}Q${ux + 13} ${uy} ${ux + 6} ${uy - 9}Q${ux - 2} ${uy - 12} ${ux - 9} ${uy - 6}Z`, "#d79a4e", k.ink, 0.8) +
+        k.circle(ux - 1, uy + 2, 3, "#3a2010", "none", 0);
+    };
+    // In profile it is seen from its edge, on the scales.
+    if (k.side && redesignOf(k.id)) {
+      const x = onBackX(k, 9);
+      k.put("wings", `<g transform="translate(${x} 0) scale(${-k.side * 0.55} 1) translate(${-x} 0)">${ukulele(x)}</g>`);
+    }
     if (k.back) {
-      // The ukulele hangs across the back, its neck up over a shoulder.
-      const ux = k.C,
-        uy = k.T + 22;
       // The shirt under the leaf scales; the ukulele hangs over them.
       backUnder(k, shirt);
-      k.put("scarf", k.line(`M${ux + 4} ${uy - 8}L${ux + 20} ${uy - 34}`, "#7a4a24", 3.4) + k.rect(ux + 17, uy - 41, 7, 8, 1.5, "#5a3418", k.ink, 0.5) +
-        k.path(`M${ux - 9} ${uy - 6}Q${ux - 14} ${uy + 2} ${ux - 10} ${uy + 9}Q${ux} ${uy + 16} ${ux + 9} ${uy + 8}Q${ux + 13} ${uy} ${ux + 6} ${uy - 9}Q${ux - 2} ${uy - 12} ${ux - 9} ${uy - 6}Z`, "#d79a4e", k.ink, 0.8) +
-        k.circle(ux - 1, uy + 2, 3, "#3a2010", "none", 0));
+      k.put("scarf", ukulele(k.C));
     } else {
       const c = cx(k);
       const leaves = [0, 1, 2, 3].map((i) => k.path(`M${k.L + 4 + i * 12} ${k.T + 14 + (i % 2) * 8}q5 -5 9 0q-4 5 -9 0Z`, "#eafff2", "none", 0)).join("");
