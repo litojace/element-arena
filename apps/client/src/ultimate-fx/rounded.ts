@@ -14,13 +14,39 @@ export function rounded(pts: Pt[], passes = 2): Pt[] {
   return out;
 }
 
-/** How far `p` is from the line through `a` and `b`. */
-function offLine(p: Pt, a: Pt, b: Pt) {
-  const dx = b.x - a.x,
+/**
+ * Marks in `keep` the points of `line` it can't do without between `from`
+ * and `to`: the furthest from the straight way, if it is further than
+ * `most`, and so on either side of it (Douglas-Peucker).
+ */
+function markNeeded(
+  line: Pt[],
+  from: number,
+  to: number,
+  most: number,
+  keep: Uint8Array,
+) {
+  // Its last point is its first again.
+  const n = line.length,
+    a = line[from],
+    b = line[to % n],
+    dx = b.x - a.x,
     dy = b.y - a.y,
-    long = Math.hypot(dx, dy);
-  if (long === 0) return Math.hypot(p.x - a.x, p.y - a.y);
-  return Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) / long;
+    long = Math.sqrt(dx * dx + dy * dy);
+  let far = 0,
+    furthest = most;
+  for (let i = from + 1; i < to; i++) {
+    const px = line[i].x - a.x,
+      py = line[i].y - a.y,
+      off = long
+        ? Math.abs(px * dy - py * dx) / long
+        : Math.sqrt(px * px + py * py);
+    if (off > furthest) [furthest, far] = [off, i];
+  }
+  if (!far) return;
+  keep[far] = 1;
+  markNeeded(line, from, far, most, keep);
+  markNeeded(line, far, to, most, keep);
 }
 
 /**
@@ -29,14 +55,9 @@ function offLine(p: Pt, a: Pt, b: Pt) {
  * off has many of them, and each is one more triangle.
  */
 export function thinned(pts: Pt[], most: number): Pt[] {
-  const kept = [pts[0]];
-  let from = 0;
-  for (let to = 2; to <= pts.length; to++) {
-    const end = pts[to % pts.length],
-      skipped = pts.slice(from + 1, to);
-    if (skipped.every((p) => offLine(p, pts[from], end) <= most)) continue;
-    from = to - 1;
-    kept.push(pts[from]);
-  }
+  const keep = new Uint8Array(pts.length);
+  keep[0] = 1;
+  markNeeded(pts, 0, pts.length, most, keep);
+  const kept = pts.filter((_, i) => keep[i]);
   return kept.length < 3 ? pts : kept;
 }

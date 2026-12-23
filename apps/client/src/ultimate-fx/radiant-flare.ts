@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { BandShape } from "../graphics-list/band-shape";
+import { SmoothLine } from "../graphics-list/smooth-line";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,
@@ -59,6 +60,7 @@ function aimSpot(
   return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
 }
 
+const line = new SmoothLine();
 /** The outer edge, where the pull begins: short dashes turning inward. */
 function pullEdge(
   fx: Fx,
@@ -76,11 +78,11 @@ function pullEdge(
         x: x + Math.cos(a + k) * r * d,
         y: y + Math.sin(a + k) * r * d * SQ,
       });
-    const dash = [0, 0.25, 0.5, 0.75, 1].map((q) =>
-      p(0.19 * q, 1 - 0.04 * q * q),
+    line.through(
+      [0, 0.25, 0.5, 0.75, 1].map((q) => p(0.19 * q, 1 - 0.04 * q * q)),
     );
-    fx.floorSolid.lineStyle(6, INK, 0.35 * alpha).strokePoints(dash);
-    fx.floorSolid.lineStyle(3.2, color, alpha).strokePoints(dash);
+    line.fill(fx.floorSolid.fillStyle(INK, 0.35 * alpha), 6);
+    line.fill(fx.floorSolid.fillStyle(color, alpha), 3.2);
   }
 }
 
@@ -373,7 +375,7 @@ function lure(g: G, z: Zone, progress: number, now: number) {
           p(-0.04, 5),
           p(-0.034, -3),
         ];
-      fx.floorSolid.lineStyle(3.4, INK, 0.7).strokePoints(scale, true);
+      line.through(scale).fill(fx.floorSolid.fillStyle(INK, 0.7), 3.4, true);
       fx.floorSolid.fillStyle(SUN, 0.6 + k * 0.4).fillPoints(scale, true);
     }
   });

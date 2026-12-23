@@ -30,20 +30,34 @@ export class SmoothLine {
     this.xy[this.size++] = y;
   }
 
-  /** Draw it `width` wide, in the layer's fill style (not its line's). */
-  fill(g: G, width: number) {
+  /** Start over, through these points. */
+  through(points: readonly { x: number; y: number }[]) {
+    this.begin();
+    for (const p of points) this.add(p.x, p.y);
+    return this;
+  }
+
+  /** Draw it `width` wide, in the layer's fill style (not its line's).
+   * `closed`: from its last point back to its first. */
+  fill(g: G, width: number, closed = false) {
     const { xy, size, band } = this,
-      half = width / 2;
+      half = width / 2,
+      // Closed, it comes round to its first point again.
+      end = closed ? size + 2 : size;
+    if (size < 4) return;
     band.begin();
     // Across the stretch before the point, one long.
     let ax = 0,
       ay = 0;
-    for (let i = 0; i < size; i += 2) {
+    // Closed, the stretch into its first point comes first.
+    for (let k = closed ? -2 : 0; k < end; k += 2) {
+      const i = (k + size) % size,
+        next = closed ? (i + 2) % size : i + 2;
       let bx = ax,
         by = ay;
-      if (i + 2 < size) {
-        const dx = xy[i + 2] - xy[i],
-          dy = xy[i + 3] - xy[i + 1],
+      if (next < size) {
+        const dx = xy[next] - xy[i],
+          dy = xy[next + 1] - xy[i + 1],
           long = Math.sqrt(dx * dx + dy * dy);
         // Two points in one place: it goes on as it was heading.
         if (long > 1e-9) {
@@ -55,6 +69,7 @@ export class SmoothLine {
         ax = bx;
         ay = by;
       }
+      if (k < 0) continue;
       // Between the two stretches, as far out as their edges meet.
       const mx = ax + bx,
         my = ay + by,
