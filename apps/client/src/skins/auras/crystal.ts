@@ -1,12 +1,12 @@
 import { hash, mix } from "../fx-timing";
 import {
+  LEAST_FLAT,
   cutAt,
   laid,
   TAU,
   glint,
   layerAt,
   nearness,
-  passerSize,
   passing,
   shape,
   SHADE,
@@ -87,7 +87,7 @@ function prism(g: G, foot: Pt, top: Pt, w: number, c: (typeof CUT)[number]) {
 
 /** Low in front, tall behind, no two alike. */
 const height = (s: AuraStage, i: number, near: number) =>
-  mix(34, 18.5 * passerSize(s), near) * (0.88 + 0.24 * hash(i + 3));
+  mix(34, 12.6, near) * (0.88 + 0.24 * hash(i + 3));
 function cluster(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     c = CUT[i % 2],
@@ -95,8 +95,14 @@ function cluster(s: AuraStage, i: number, a: number) {
     tall = height(s, i, near),
     // Leaning at the camera, they would look cut short.
     lean = mix(12, 5, near);
-  const stand = (b: number, r: number, h: number, out: number, w: number) =>
-    prism(g, spot(s, b, r), spot(s, b, r + out, h), w, c);
+  const stand = (b: number, r: number, h: number, out: number, w: number) => {
+    const foot = spot(s, b, r),
+      top = {
+        x: foot.x + Math.cos(b) * out,
+        y: foot.y + Math.sin(b) * out * LEAST_FLAT - h,
+      };
+    prism(g, foot, top, w, c);
+  };
   // A small one stands close on each side, the nearer one before it. They
   // change places right in front, so there they must not overlap it.
   const small = (b: number, k: number, w: number) =>

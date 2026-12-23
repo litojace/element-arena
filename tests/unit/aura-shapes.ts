@@ -25,7 +25,7 @@ export const FLOORS = [0.2, 18 / 48, 0.65];
 
 /** A Graphics that knows only what an aura may call in a match. Anything else
  *  is a line or a shape the renderer has to work out itself. */
-function layer(front: boolean, drawn: Drawn[]) {
+export function layer(front: boolean, drawn: Drawn[]) {
   let alpha = 1;
   const g: Record<string, unknown> = {
     ...TRIANGLES,

@@ -8,7 +8,7 @@ import {
   drawShopAura,
   SHOP_AURAS,
 } from "../../apps/client/src/skins/auras";
-import { AURA_ROOM } from "../../apps/client/src/skins/auras/aura-kit";
+import { AURA_ROOM, type G } from "../../apps/client/src/skins/auras/aura-kit";
 import { drawCollectionAuraBase } from "../../apps/client/src/skins/collection-fx";
 import {
   area,
@@ -16,14 +16,18 @@ import {
   FLOORS,
   HEADS,
   hidesFeet,
+  layer,
   likeness,
   reach,
   silhouette,
+  type Drawn,
 } from "./aura-shapes";
 import { costMeter } from "./fx-cost";
 
 /** Shapes an aura fills as convex that aren't. */
 const notConvex = vi.hoisted(() => [] as string[]);
+/** Where what goes round the fighter is drawn instead, while it is measured. */
+const passers = vi.hoisted(() => ({ layer: undefined as G | undefined }));
 vi.mock("../../apps/client/src/skins/auras/aura-kit", async (original) => {
   const kit =
     await original<
@@ -31,6 +35,8 @@ vi.mock("../../apps/client/src/skins/auras/aura-kit", async (original) => {
     >();
   return {
     ...kit,
+    layerAt: (...at: Parameters<typeof kit.layerAt>) =>
+      passers.layer ?? kit.layerAt(...at),
     shape: (...args: Parameters<typeof kit.shape>) => {
       const [, pts, color] = args;
       if (pts.length > 2 && !convexPath(pts as never, pts.length))
@@ -91,6 +97,19 @@ it("no lantern hangs from a chin: a gap to every champion's head, all round", ()
   expect([...touching]).toEqual([]);
 });
 
+it("the doughnut is as thick on every floor", () => {
+  // Where it reaches farthest to a side, the floor adds nothing to its height.
+  const heights = FLOORS.map((flat) => {
+    const corners = drawnBy("candy-aura", { flat })
+      .filter((d) => d.alpha >= 1)
+      .flatMap(({ at }) =>
+        [0, 2, 4].map((i) => ({ x: at[i], up: -at[i + 1] })),
+      );
+    return corners.reduce((far, p) => (p.x > far.x ? p : far)).up;
+  });
+  for (const up of heights) expect(up).toBeCloseTo(heights[0], 0);
+});
+
 /** Each aura's shapes that aren't convex. Looked for before any test: a part
  *  that keeps its shape (still-part.ts) shows it only the first time. */
 const CONCAVE = new Map(
@@ -130,6 +149,35 @@ describe.each(IDS)("%s", (id) => {
       .map((on) => ({ ...on, hidden: hidesFeet(drawnBy(id, on)) }))
       .filter(({ hidden }) => hidden > most);
     expect(over).toEqual([]);
+  });
+
+  it("is as large in the menus, on the Plaza and in a match", () => {
+    /** The sides of each triangle of what goes round: its size and shape. */
+    const sides = (flat: number, t: number) => {
+      const drawn: Drawn[] = [];
+      passers.layer = layer(true, drawn);
+      drawnBy(id, { flat, t });
+      passers.layer = undefined;
+      return (
+        drawn
+          // The light it throws lies on the floor.
+          .filter((d) => d.alpha >= 0.3)
+          .flatMap(({ at: [ax, ay, bx, by, cx, cy] }) => [
+            bx - ax,
+            by - ay,
+            cx - ax,
+            cy - ay,
+          ])
+      );
+    };
+    for (let t = 0; t < 9000; t += 450) {
+      const [menus, ...others] = FLOORS.map((flat) => sides(flat, t));
+      for (const other of others) {
+        expect(other.length).toBe(menus.length);
+        const off = Math.max(0, ...other.map((v, i) => Math.abs(v - menus[i])));
+        expect(off, `at ${t} ms`).toBeLessThan(0.001);
+      }
+    }
   });
 
   it("passes behind the fighter and in front of it", () => {

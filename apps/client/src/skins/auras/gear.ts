@@ -8,7 +8,8 @@ import {
   line,
   loop,
   passing,
-  passerSize,
+  LEAST_FLAT,
+  PASSER,
   shape,
   spot,
   spread,
@@ -208,18 +209,18 @@ const HUB = hub(0.48, 5),
 /** A cog standing on the rim at `a`, its axle toward the fighter. */
 function cog(g: G, s: AuraStage, a: number, spin: number, m: Metal) {
   const { r, tooth, out } = COG,
-    k = passerSize(s),
+    k = PASSER,
     [ca, sa] = [Math.cos(a), Math.sin(a)],
     [cs, ss] = [Math.cos(spin), Math.sin(spin)],
     // The face turned to the camera: outside in front, inside at the back.
     half = (sa > 0 ? COG.half : -COG.half) * k,
     o = spot(s, a, out + half, WHEEL.thick + (r + tooth * 0.4) * k),
     /** From the near face to the far one. */
-    deep = { x: -2 * half * ca, y: -2 * half * sa * s.flat },
+    deep = { x: -2 * half * ca, y: -2 * half * sa * LEAST_FLAT },
     /** A place on the near face, stood up. */
     stand = (p: Pt): Pt => ({
       x: o.x - sa * p.x * k,
-      y: o.y + (ca * p.x * s.flat - p.y) * k,
+      y: o.y + (ca * p.x * LEAST_FLAT - p.y) * k,
     }),
     turned = (p: Pt): Pt =>
       stand({ x: p.x * cs - p.y * ss, y: p.x * ss + p.y * cs }),

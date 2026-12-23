@@ -3,7 +3,7 @@ import {
   glow,
   layerAt,
   nearness,
-  passerSize,
+  PASSER,
   put,
   shape,
   spread,
@@ -176,7 +176,7 @@ export function drawLantern(s: AuraStage) {
     glow(s.back, onWay(s, a, 0), 24, LIGHT, 0.95 * flame, s.flat);
   for (const { i, a, near, flame } of all) {
     // Just off the floor; at the sides, clear of every head, some rise.
-    const k = mix(0.62, 0.86, near) * passerSize(s),
+    const k = mix(0.62, 0.86, near) * PASSER,
       up =
         1.7 +
         (i % 2 ? 11 : 5) * Math.cos(a) ** 8 +
