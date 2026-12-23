@@ -1,9 +1,9 @@
 # Basics and skills: sounds for their new pictures
 
 Only the moves whose new picture shows something the approved sound lacks.
-The approved sound stays, nothing is louder at its peak, and each addition
-waits for the owner's yes, unless its section says it has it. "Hear them" below
-has the clips, "Picture against sound" the times.
+The approved sound stays, and nothing is louder at its peak (Kindle by 0.2 dB).
+The owner has approved every addition here, on 22 Dec; each section says with
+which words. "Hear them" below has the clips, "Picture against sound" the times.
 
 ## Terradon (`terradon.mp4`, `terradon.patch`)
 
@@ -52,6 +52,9 @@ picture already has its sound, on time:
   with the last of the fog.
 
 ## Coilemur (`coilemur.patch`)
+
+Approved by the owner on 22 Dec ("duyệt hết các tiếng mới trong bốn clip
+này").
 
 Picture: `claude/skills-upgrade-a` at eeb6e0ec2; Static Clamp at 9cd59b1c0.
 
@@ -117,7 +120,7 @@ Picture: `claude/skills-upgrade-c` at af147ef65.
 Approved by the owner on 22 Dec (Ghostfire and Haunted Lantern).
 
 Picture: `claude/skills-upgrade-c` at 29a2f1a47; Shade Crawl, in
-`shade-crawl.patch`, still waits for the owner.
+`shade-crawl.patch`, was approved the same day with the four last clips.
 
 - **Ghostfire:** each of the three little ghosts goes "poof" into a cloud
   wherever it lands, on somebody or not. A miss had no landing sound. Two that
@@ -134,6 +137,9 @@ Picture: `claude/skills-upgrade-c` at 29a2f1a47; Shade Crawl, in
 
 ## Cindrake (`cindrake.patch`)
 
+Approved by the owner on 22 Dec ("duyệt hết các tiếng mới trong bốn clip
+này").
+
 Picture: `claude/skills-upgrade-a` at 9cd59b1c0; the clip shows 96f5e9650,
 where the endings fade at full size.
 
@@ -143,6 +149,9 @@ where the endings fade at full size.
   snap, the flames puff with their hits and the cracks spit at each pulse.
 
 ## Lumoth (`lumoth.patch`)
+
+Approved by the owner on 22 Dec ("duyệt hết các tiếng mới trong bốn clip
+này").
 
 Picture: `claude/skills-upgrade-a` at 9cd59b1c0; the clip shows 96f5e9650,
 where the endings fade at full size.
@@ -156,6 +165,9 @@ where the endings fade at full size.
 
 ## Halcyra (`halcyra.patch`)
 
+Approved by the owner on 22 Dec ("duyệt hết các tiếng mới trong bốn clip
+này").
+
 Picture: `claude/skills-upgrade-b` at 11ff8b3ea.
 
 - **Focus Shot:** its needle of glass splits 0.1 s after the shot, and the
@@ -167,6 +179,9 @@ Picture: `claude/skills-upgrade-b` at 11ff8b3ea.
 
 ## Pangrove (`pangrove.patch`)
 
+Approved by the owner on 22 Dec ("duyệt hết các tiếng mới trong bốn clip
+này").
+
 Picture: `claude/skills-upgrade-c` at af147ef65.
 
 - **Scale Shrapnel:** the plates rustle down and stick in the floor 0.09 s
@@ -177,6 +192,9 @@ Picture: `claude/skills-upgrade-c` at af147ef65.
 
 ## Shadopus (`shadopus.patch`)
 
+Approved by the owner on 22 Dec ("duyệt hết các tiếng mới trong bốn clip
+này").
+
 Picture: `claude/skills-upgrade-c` at af147ef65; Ink Cloud with its eyes at
 29a2f1a47.
 
@@ -186,6 +204,9 @@ Picture: `claude/skills-upgrade-c` at af147ef65; Ink Cloud with its eyes at
   as Shadopus is hidden, past the cloud, as before.
 
 ## Sunbara (`sunbara.patch`)
+
+Approved by the owner on 22 Dec ("duyệt hết các tiếng mới trong bốn clip
+này").
 
 Picture: `claude/skills-upgrade-a` at 96f5e9650; Sunseed and Yuzu Toss at
 9cd59b1c0.
@@ -221,7 +242,7 @@ Approved clips, each move with the approved sound, then the new one:
 `terradon-voltkit-tidefin.mp4` (26.4 s), `wombolder-auralynx.mp4` (17 s) and
 `mossloth-duskveil.mp4` (16.8 s).
 
-Waiting for the owner, the new sound only, each move on nobody and on a hit
+Also approved, the new sound only, each move on nobody and on a hit
 where the new sound plays, to its last piece:
 
 - `cindrake-coilemur-lumoth-sunbara.mp4` (15.8 s): Magma Leap, Static Clamp
