@@ -496,6 +496,17 @@ game was yellow):
     `tests/visual/plaza-interact-blue.spec.ts` checks each spot's colour,
     that its label shows whole, its size and that it stays clear of Dash
     and Jump, in English, Vietnamese and Spanish.
+  - **A raider's signals** (Stack, Revive, Bait) keep one colour each, as
+    tokens in `tokens.css`: `--ping-stack` (the gold of the circle a team
+    stacks in), `--ping-revive` (green, as the ring round a downed raider)
+    and `--ping-bait` (a warning's amber). The badge is HTML over the name
+    plates (`battle/raid-ping-badges.ts`, `raid-pings.css`), never drawn in
+    the canvas, where names and pillars cover it; `raid-pings.spec.ts` checks
+    it is whole, off the names and off everyone's face.
+    The line under the boss bar says it in words while it is up, in place of
+    any hint (`hint()` in `raid-presentation.ts`); only an attack's own line
+    keeps the place. Wrap a new boss's hints the same way:
+    `raid-signal-line.test.ts` checks every boss, chapter and attack.
 - **Mode colours** (owner, 5 Dec 2026: the tiles under PLAY's modes were
   "too randomly coloured, not fitting each mode"; one thing, one colour,
   everywhere). Each way to play has one colour, as a token in `tokens.css`.

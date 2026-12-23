@@ -1,5 +1,7 @@
+import type Phaser from "phaser";
 import { describe, expect, it } from "vitest";
 import type { Fighter } from "../../packages/shared/src/index";
+import { drawCarriedGems } from "../../apps/client/src/battle/rush-gems";
 import {
   hiddenFrom,
   linkedPair,
@@ -37,6 +39,23 @@ describe("a fighter in stealth on screen", () => {
     expect(
       linkedPair(me, [fighter("me", 0), fighter("ally", 80, true)]),
     ).toBeDefined();
+  });
+
+  it("has no gems drawn over it on its enemies' screens", () => {
+    const over = (p: Fighter) => {
+      const at: number[] = [],
+        g = {
+          fillStyle: () => g,
+          fillPoints: (points: { x: number }[]) => (at.push(points[0].x), g),
+        };
+      drawCarriedGems(g as unknown as Phaser.GameObjects.Graphics, me, [
+        { ...p, gems: 2 },
+      ]);
+      return at.length;
+    };
+    expect(over(fighter("foe", 0))).toBe(2);
+    expect(over(fighter("foe", 0, true))).toBe(0);
+    expect(over(fighter("ally", 0, true))).toBe(2);
   });
 
   it("links only two living partners near each other", () => {

@@ -162,6 +162,23 @@ export const landingOf = (
   return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
 };
 
+/** A leaf's outline: how far along it, and how far to its side. */
+const leafEdge = (stem: number) =>
+  [
+    [0, -stem],
+    [0.18, -0.82],
+    [0.45, -1],
+    [0.8, -0.6],
+    [1, 0],
+    [0.8, 0.6],
+    [0.45, 1],
+    [0.18, 0.82],
+    [0, stem],
+  ] as const;
+const LEAF_EDGE = leafEdge(0.7);
+/** Written over by each leaf: hundreds are drawn a frame (fillPoints copies). */
+const leafPoints: Pt[] = LEAF_EDGE.map(() => ({ x: 0, y: 0 }));
+
 /** A leaf, a feather: broad in the middle, from its foot to its tip. */
 export function leaf(
   g: G,
@@ -176,22 +193,12 @@ export function leaf(
   const dx = tip.x - base.x,
     dy = tip.y - base.y,
     long = Math.max(1, Math.hypot(dx, dy)),
-    at = (along: number, side: number) => ({
-      x: base.x + dx * along - (dy / long) * side * half,
-      y: base.y + dy * along + (dx / long) * side * half,
-    });
-  g.fillStyle(color, alpha).fillPoints(
-    [
-      at(0, -stem),
-      at(0.18, -0.82),
-      at(0.45, -1),
-      at(0.8, -0.6),
-      tip,
-      at(0.8, 0.6),
-      at(0.45, 1),
-      at(0.18, 0.82),
-      at(0, stem),
-    ],
-    true,
-  );
+    edge = stem === 0.7 ? LEAF_EDGE : leafEdge(stem);
+  for (let i = 0; i < edge.length; i++) {
+    const [along, side] = edge[i],
+      p = leafPoints[i];
+    p.x = base.x + dx * along - (dy / long) * side * half;
+    p.y = base.y + dy * along + (dx / long) * side * half;
+  }
+  g.fillStyle(color, alpha).fillPoints(leafPoints, true);
 }
