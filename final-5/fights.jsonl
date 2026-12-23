@@ -133,4 +133,6 @@
 {"run":"wicks3:bound-wicks:high:solo:3-7","frames":120,"drawn":{"today":33.02,"now":33.72,"more":0.34,"second":[36.88,35.56],"slow":[44.2,44.3]},"code":{"today":5.95,"now":6.15,"more":0.14,"second":[6.63,6.39],"slow":[10.2,9.9]},"memory":[24.7,29.3]}
 {"run":"wicks3:bound-wicks:low:3-7","frames":120,"drawn":{"today":33.83,"now":33.45,"more":-0.09,"second":[35.46,35.24],"slow":[45.2,43.6]},"code":{"today":7.27,"now":7.25,"more":0.02,"second":[8.08,7.87],"slow":[12.8,11.3]},"memory":[26.8,27.7]}
 {"run":"wicks3:bound-wicks:high:3-7","frames":120,"drawn":{"today":30.43,"now":31.38,"more":0.7,"second":[31.32,33.38],"slow":[39.5,41.9]},"code":{"today":6.56,"now":6.74,"more":0.08,"second":[6.99,7.17],"slow":[8.8,8.3]},"memory":[26.8,31.4]}
+{"note":"FINAL 3: bosses d05bbf05e + Boss skills 0062724f5"}
+{"run":"tidelotl:dive:low:solo","frames":223,"drawn":{"today":22.76,"now":23.4,"more":0.36,"second":[25.17,26.46],"slow":[31.8,31.9]},"code":{"today":4.54,"now":4.69,"more":0.15,"second":[5.59,5.55],"slow":[6.5,6.8]},"memory":[29.8,33.7]}
 {"run":"no-shade:snoozaku:whale-song:low:solo:skills","frames":163,"drawn":{"today":26.25,"now":23.44,"more":-3.42,"second":[30.08,30.42],"slow":[38.4,36.55]},"code":{"today":3.42,"now":3.63,"more":0.21,"second":[3.71,3.85],"slow":[4.75,4.9]},"memory":[30.6,39.4]}
