@@ -25,7 +25,7 @@ About 12 champions get new resting arms (all but Mystowl, Duskveil, Glacelle,
 Halcyra, Shadopus and Mossloth). On these pages one of them holds, reaches,
 waves or sits, so its arms matter most. Read from the comics' data; "you" can
 be any champion, so your pages need a look in several. The list changes with
-the comics, and has no chapter 6 or 7 yet.
+the comics, and has no chapter 7 yet.
 
 | Chapter | Holds a thing                                                                                                                                                         | Reaches or waves                                                                 | Sits, arms in its lap                                                                                                                                                                                              |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -34,6 +34,7 @@ the comics, and has no chapter 6 or 7 yet.
 | 3       | none                                                                                                                                                                  | you: workshop-01                                                                 | Tidefin: boat-01 to 04; you: roof-05, 06                                                                                                                                                                           |
 | 4       | Astrabun, Auralynx, Tidefin, Wombolder, you: evening-01 to 10                                                                                                         | Astrabun: opening-05, morning-03, 04; all five: evening-11; Auralynx: evening-12 | Auralynx: opening-07 to 10, evening-01 to 10; Astrabun: roof-01, morning-05, 06, evening-01 to 10; Tidefin: evening-01 to 08; Wombolder: evening-01 to 05; you: roof-01, nest-01, evening-01 to 10                 |
 | 5       | none of these champions                                                                                                                                               | Sunbara: photo-05                                                                | Lumoth: dojo-01 to 03; Sunbara: pond-04, shade-01, 02, 06, atrium-04 to 06, gray-04 to 06, 09, dusk-07, night-04                                                                                                   |
+| 6       | Pyranda: festival-04 (the chestnut), promise-04, 05 (the string); Cindrake: landing-10 to 12 (the string)                                                             | none                                                                             | Pyranda: canyon-01, 03, wall-06, 07, grove-01, 02, fortySeven-01, 02, steps-01 to 03, landing-06, 07; Cindrake: steps-01 to 03; Lumoth: wall-06 to 08                                                              |
 
 ## Chapter 5: Prism Promenade
 
@@ -157,3 +158,27 @@ Looked at and right as it is: feet and shadows at 3x on every page at 667x375
 a crescent and a gem now, no third eye, so nothing there has to shut); it hanging
 from the mast; Snoozaku's trunk by Astrabun's cheek; the "Chapter 5" card, which
 shows the new Prismell already. The words describe no old body.
+
+## Chapter 6: Come Down
+
+Heads: chapter 6 `48c2c9985`, champions `751605dde`, bosses `f0273f3c8`. 94 pages.
+
+| Page                                                                            | What was wrong on the new body                                                                                                                         | The change                                                                                                                                               | For  |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| every page of opening, canyon, wall, steps, terrace, landing, festival, promise | the comic never opened: Lumiwick's comic rig read today's page of pieces, not the design's                                                             | it draws from the page of whichever design is on, and waits for it (`cast/lumiwick-rig.ts`); the same wait for the Storm Twins                           | 2.0  |
+| the same pages                                                                  | a hair line across Lumiwick's body, dark where it is far off: a large piece is kept in several cells, and the canvas renderer softens each cell's edge | on the canvas renderer a piece's cells are put together again (`boss-redesign/kit/whole-pieces.ts`), for all seven bosses; fights (WebGL) draw as before | 2.0  |
+| landing-08, terrace-01, 02, 04                                                  | a bubble's tail lay on Lumiwick's flame, which the page talks of                                                                                       | the tail comes down beside the flame (`cast/lumiwick.ts`, `aim`)                                                                                         | Both |
+| canyon-04                                                                       | the bubble's tail ended on Lumiwick's eye on today's body                                                                                              | the same `aim`; seen on the 2.0 body only                                                                                                                | Both |
+| wall-04                                                                         | the ember floated by Pyranda's ear, far from the tail it likes                                                                                         | nearer, straight over the tail's flame                                                                                                                   | 2.0  |
+| square-03                                                                       | your tail and its orb were cut by the panel's edge (today too)                                                                                         | you stand 2 farther in                                                                                                                                   | Both |
+| square-01                                                                       | Zip was already out of the panel, its shadow left behind                                                                                               | it runs in from outside, its shadow with it                                                                                                              | Both |
+| the last page                                                                   | the "Chapter 7" card showed the old twins                                                                                                              | its shape is made from the 2.0 twins, ribbon and all                                                                                                     | 2.0  |
+
+Waiting for the new resting arms: festival-04 (Pyranda's chestnut stands beyond its
+paw), and the strings held on landing-10 to 12 and promise-04, 05.
+
+Looked at and right as it is: feet and shadows at 3x on every page at 667x375
+(256 figures, in the air and on the chair, stairs and rock too); the string
+from Lumiwick's tassel; Pyranda in the woodpile; the echoes; Granny Maple's
+chair. Lumiwick's body is about 15% smaller than today's at the same height,
+since its flame and tassel count in it: left so. The words describe no old body.

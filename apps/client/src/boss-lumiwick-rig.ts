@@ -96,10 +96,20 @@ export const queueAtlas = (scene: Phaser.Scene) => {
   const page = designPage();
   if (page) queuePage(scene, page);
 };
+/** The texture it is drawn from now, and how finely each piece of it was
+ *  painted (atlas px a raid unit), for a comic that draws it far smaller. */
+export function lumiwickPage(scene: Phaser.Scene) {
+  const { key, find, names } = sheetOf(scene);
+  return {
+    key,
+    pieces: names.map((name) => ({ name, q: find(name)!.q })),
+  };
+}
 /** A piece on a page: its density, and where in it its own (0, 0) is, 0..1. */
 type Found = Pick<AtlasFrame, "q" | "ox" | "oy">;
 interface Sheet {
   key: string;
+  names: string[];
   find(piece: string): Found | undefined;
   /** Pieces in more than one cell (a redesign's page only). */
   splits?: Splits;
@@ -108,11 +118,16 @@ function sheetOf(scene: Phaser.Scene): Sheet {
   const page = designPage();
   if (!page) {
     const frames = atlas(scene);
-    return { key: LUMI_ATLAS, find: (piece) => frames[piece] };
+    return {
+      key: LUMI_ATLAS,
+      names: Object.keys(frames),
+      find: (piece) => frames[piece],
+    };
   }
   const { frames, splits } = pageTexture(scene, page);
   return {
     key: page.key,
+    names: Object.keys(frames),
     splits,
     find(piece) {
       const f = frames[piece];

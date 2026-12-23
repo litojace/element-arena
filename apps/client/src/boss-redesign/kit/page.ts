@@ -11,6 +11,7 @@ import {
 import { addCanvasTexture } from "../../canvas-texture";
 import { paintAtlas, type Frame, type PieceSpec } from "./atlas";
 import type { Splits } from "./split";
+import { drawWhole, layWhole } from "./whole-pieces";
 
 /** Where each piece lies on a page. */
 export interface PageMap {
@@ -88,13 +89,36 @@ export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
   if (!texture) throw Error(`boss page "${key}": its texture was refused`);
   return addFrames(texture, painted);
 }
-function addFrames(
+function addFrames(texture: Phaser.Textures.Texture, page: PageMap): PageMap {
+  const map = isOnCanvas(texture) ? withWholePieces(texture, page) : page;
+  for (const [name, f] of Object.entries(map.frames))
+    if (!texture.has(name)) texture.add(name, 0, f.x, f.y, f.w, f.h);
+  ready.set(texture, map);
+  return map;
+}
+/** Phaser.CANVAS (its module is only a type here). */
+const CANVAS_RENDERER = 1;
+const isOnCanvas = (texture: Phaser.Textures.Texture) =>
+  texture.manager.game.renderer.type === CANVAS_RENDERER;
+
+/** The page with every piece in one frame, on a second picture of its texture
+ *  where it lay in several cells (whole-pieces.ts says why). */
+function withWholePieces(
   texture: Phaser.Textures.Texture,
   { frames, splits }: PageMap,
 ): PageMap {
-  for (const [name, f] of Object.entries(frames))
-    texture.add(name, 0, f.x, f.y, f.w, f.h);
-  const map = { frames, splits };
-  ready.set(texture, map);
-  return map;
+  const whole = layWhole(frames, splits);
+  const [first] = texture.source;
+  const Source = first.constructor as typeof Phaser.Textures.TextureSource;
+  texture.source.push(
+    new Source(texture, drawWhole(first.image as CanvasImageSource, whole)),
+  );
+  for (const [name, f] of Object.entries(whole.frames))
+    texture.add(name, 1, f.x, f.y, f.w, f.h);
+  const cells = new Set(Object.values(splits).flat());
+  const single = Object.entries(frames).filter(([name]) => !cells.has(name));
+  return {
+    frames: { ...Object.fromEntries(single), ...whole.frames },
+    splits: {},
+  };
 }

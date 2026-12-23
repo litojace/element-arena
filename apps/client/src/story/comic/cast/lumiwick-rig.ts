@@ -10,12 +10,10 @@ import {
   drawFramesAtShare,
   type FrameEdge,
 } from "../../../animation/shrunk-atlas";
-import { lumiwickPieces } from "../../../boss-lumiwick-paint";
 import {
-  LUMI_ATLAS,
+  lumiwickPage,
   paintLumiwick,
   prepaintLumiwick,
-  prewarmLumiwick,
 } from "../../../boss-lumiwick-rig";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker, RigPart } from "./guest";
@@ -45,10 +43,10 @@ const AT_PEACE = {
   roarAge: 99,
 } as const;
 
-/** Its pieces, by how finely each was painted (atlas px a raid unit). */
-const piecesByDetail = () => {
+/** Its page's pieces, by how finely each was painted (atlas px a raid unit). */
+const byDetail = (pieces: readonly { name: string; q: number }[]) => {
   const names = new Map<number, string[]>();
-  for (const { name, q } of lumiwickPieces())
+  for (const { name, q } of pieces)
     names.set(q, [...(names.get(q) ?? []), name]);
   return names;
 };
@@ -61,27 +59,28 @@ const edgeAt = (q: number): FrameEdge => ({
   width: (CHAMPION_OUTLINE / SIZE) * q,
 });
 
-/** What it is drawn from: its atlas, in one part a level of detail. */
-const partsIn = (scene: Phaser.Scene, isEdged = false): RigPart[] =>
-  [...piecesByDetail()].map(([q, names]) => {
+/** What it is drawn from: its page, in one part a level of detail. */
+const partsIn = (scene: Phaser.Scene, isEdged = false): RigPart[] => {
+  const { key, pieces } = lumiwickPage(scene);
+  return [...byDetail(pieces)].map(([q, names]) => {
     const edge = isEdged ? names.filter((n) => HAS_EDGE.test(n)) : [];
     const plain = names.filter((n) => !edge.includes(n));
     return {
-      key: `${LUMI_ATLAS}@${q}`,
+      key: `${key}@${q}`,
       painted: q / SIZE,
       setShare(share) {
-        const atlas = scene.textures.get(LUMI_ATLAS);
+        const atlas = scene.textures.get(key);
         drawFramesAtShare(atlas, plain, share);
         drawFramesAtShare(atlas, edge, share, edgeAt(q));
       },
     };
   });
+};
 
-/** Paint its atlas, then make rigs of it. */
+/** Have its page ready, then make rigs of it. */
 export async function prepareLumiwick(): Promise<RigMaker> {
-  prepaintLumiwick();
+  await prepaintLumiwick();
   return (scene, depth, { edged }): ComicRig => {
-    prewarmLumiwick(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const moves = new TriggeredMove();
     /** The pose it holds, the one before, and since when. */

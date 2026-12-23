@@ -250,7 +250,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 89, bottom: 13, height: 38 },
+              spot: { x: 87, bottom: 13, height: 38 },
             },
           ],
           cues: [

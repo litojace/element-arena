@@ -5,7 +5,11 @@
  */
 import type { Mood } from "../../../creature-design";
 import type { TwinIndex, TwinPose } from "../../../boss-vector-twins";
-import { paintVectorTwin, prewarmAtlas } from "../../../boss-vector-twins-rig";
+import {
+  paintVectorTwin,
+  prepaintAtlas,
+  prewarmAtlas,
+} from "../../../boss-vector-twins-rig";
 import { ANGLE } from "../comic-actors";
 import { tiltOf, type ComicRig, type RigMaker } from "./guest";
 
@@ -37,10 +41,10 @@ export const TWIN_MOODS: Record<TwinIndex, Record<Mood, Face>> = {
   },
 };
 
-/** A maker of one twin (its atlas is painted in the scene, once for both). */
-export const prepareTwin =
-  async (twin: TwinIndex): Promise<RigMaker> =>
-  (scene, depth): ComicRig => {
+/** A maker of one twin (their page is one for both, ready before the scene). */
+export async function prepareTwin(twin: TwinIndex): Promise<RigMaker> {
+  await prepaintAtlas();
+  return (scene, depth): ComicRig => {
     prewarmAtlas(scene, 1);
     const layer = scene.add.graphics().setDepth(depth);
     return {
@@ -81,3 +85,4 @@ export const prepareTwin =
       destroy: () => layer.destroy(),
     };
   };
+}

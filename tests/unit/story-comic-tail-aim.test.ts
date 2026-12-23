@@ -40,3 +40,18 @@ describe("a tail to Snoozaku", () => {
     expect(right).toBeGreaterThanOrEqual(0.95);
   });
 });
+
+describe("a tail to Lumiwick", () => {
+  it("comes down beside its flame, not over it", () => {
+    // It ended on the flame in the middle of its cap, which was hidden while
+    // they talked of whether it would go out (chapter 6, terrace, 23 Dec).
+    const { aim, right } = faceOf({
+      who: "lumiwick",
+      pose: "idle",
+      facing: "down",
+      spot: { x: 50, bottom: 20, height: 40 },
+    })!;
+    expect(Math.abs(aim! - 0.5)).toBeGreaterThan(0.1);
+    expect(aim).toBeLessThan(right);
+  });
+});
