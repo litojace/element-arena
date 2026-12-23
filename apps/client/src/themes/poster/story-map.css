@@ -567,13 +567,25 @@
 :root[data-ui="poster"] .wm-spread {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* No taller than the page: the comics scroll in their own column
+     (story/world/book-list.ts), the stamp and the chests stay in sight. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
+  min-height: 0;
 }
 :root[data-ui="poster"] .wm-page-block {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  min-height: 0;
+}
+:root[data-ui="poster"] :is(.wm-comics, .wm-sofar) {
+  /* Every row its full height: a list of limited height squeezes them. */
+  grid-auto-rows: max-content;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 :root[data-ui="poster"] .wm-stamp-block {
   align-items: flex-start;
@@ -676,6 +688,16 @@
     transform: translate(-50%, -28px);
   }
 }
+/* Phones held sideways: the Notebook's four chests whole, with room under
+   them. */
+@media (max-height: 420px) {
+  :root[data-ui="poster"] .wm-chests {
+    gap: 4px;
+  }
+  :root[data-ui="poster"] .wm-chests li {
+    min-height: 24px;
+  }
+}
 /* The smallest phones (667×375): a little less air between a card's parts. */
 @media (max-height: 380px) {
   :root[data-ui="poster"] .wm-card.is-stop {
@@ -692,6 +714,8 @@
   }
   :root[data-ui="poster"] .wm-spread {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    flex: none;
   }
 }
 /* A small phone held sideways: eight name plates don't fit round the
