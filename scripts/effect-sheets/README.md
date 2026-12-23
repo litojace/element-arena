@@ -32,9 +32,9 @@ python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
 ## Auras
 
 ```bash
-# The Shop's auras worn in a match, in the Lobby and in the Shop.
+# The Shop's auras worn in a match, in the Lobby, the Shop and the Plaza.
 ONLY=candy-aura,rune-aura COURT=neon-rooftop OUT=/tmp/new $RUN auras.spec
-SHOTS=lobby,shop WIDTH=667 HEIGHT=375 OUT=/tmp/menus $RUN auras.spec
+SHOTS=lobby,shop,plaza WIDTH=667 HEIGHT=375 OUT=/tmp/menus $RUN auras.spec
 # On other fighters and their skins, from the front, the side and the back.
 SHOTS=wearers WEARERS=wombolder,glacelle:<collection> OUT=/tmp/worn $RUN auras.spec
 # Three times as large, on every floor, as a silhouette, on Low and still.

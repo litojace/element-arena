@@ -38,7 +38,7 @@ export const AURA_LIFT = 3;
 /**
  * The piece's own ring and items, without its rarity flourish. `lavish`:
  * draw an aura's extra layers (the effects engine's switch, fx-engine.ts:
- * High and Medium); only the Founder aura has any.
+ * High and Medium): the Founder aura and the Shop's have some.
  */
 export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
   // The raid bosses' auras, in their bosses' looks (raid-aura-fx.ts).

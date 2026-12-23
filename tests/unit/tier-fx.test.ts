@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { auraFlourish, entranceFlourish } from "../../apps/client/src/skins/tier-fx";
+import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 
 function graphics() {
@@ -14,12 +15,12 @@ const auraCost = (id: string) => {
 };
 
 it("pricier and harder-won auras get grander flourishes", () => {
-  // One aura per tier: rare, epic, legendary, mythic.
-  expect(cosmeticTier("candy-aura")).toBe("rare");
-  expect(cosmeticTier("winter-aura")).toBe("epic");
-  expect(cosmeticTier("tidal-aura")).toBe("legendary");
-  expect(cosmeticTier("galaxy-aura")).toBe("mythic");
-  const costs = ["candy-aura", "winter-aura", "tidal-aura", "galaxy-aura"].map(auraCost);
+  // One earned aura per tier. The Shop's carry their own richness.
+  const costs = (["rare", "epic", "legendary", "mythic"] as const).map((tier) => {
+    const aura = REWARD_ITEMS.find((i) => i.slot === "aura" && cosmeticTier(i.id) === tier);
+    if (!aura) throw new Error(`no earned aura of the ${tier} tier to measure`);
+    return auraCost(aura.id);
+  });
   for (let i = 1; i < costs.length; i++) expect(costs[i]).toBeGreaterThan(costs[i - 1]);
   // Bounded even at the top tier.
   expect(costs[3]).toBeLessThan(120);

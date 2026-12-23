@@ -1,15 +1,15 @@
 /**
  * The Shop's auras worn (README.md, "Auras"): in a match on COURT at three
  * moments, in the Lobby, on the Shop's stage and on its card. ONLY picks some;
- * SHOTS=match,lobby,shop picks where. SHOTS=wearers: each of WEARERS
- * (champion or champion:skin) in a match from the front, the side and the
- * back.
+ * SHOTS=match,lobby,shop,plaza picks where (the Plaza: seven players at once).
+ * SHOTS=wearers: each of WEARERS (champion or champion:skin) in a match from
+ * the front, the side and the back.
  */
 import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
-import { openLobby } from "../../tests/visual/helpers";
+import { openLobby, openPlaza } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
 import { clearLane, FPS, onPage, openMatch, seat, step } from "./stage";
 
@@ -137,3 +137,58 @@ for (const where of ["lobby", "shop"].filter((w) => SHOTS.includes(w)))
       });
       await context.close();
     });
+
+/** Where the others stand in the Plaza, from you: `[x, y]` in its units, clear
+ *  of the jump pads, the lamps and the map. */
+const CROWD = [
+  [-70, -5],
+  [70, -5],
+  [-55, 70],
+  [55, 70],
+  [0, 100],
+  [-130, -100],
+  [130, -100],
+];
+if (SHOTS.includes("plaza"))
+  for (let n = 0; n < auras.length; n += CROWD.length) {
+    const group = auras.slice(n, n + CROWD.length);
+    test(`plaza: ${group.join(", ")}`, async ({ browser }) => {
+      const context = await browser.newContext({
+        viewport: VIEW,
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      await openPlaza(page);
+      await page.evaluate(
+        ({ group, spots, champions }) => {
+          const world = (window as any).__plazaWorld,
+            me = world.bodyOf("local");
+          group.forEach((aura, i) => {
+            const key = `worn-${i}`;
+            world.join(key, `acct-${key}`, {
+              name: aura.replace("-aura", ""),
+              title: null,
+              titleColor: null,
+              level: 3,
+              character: champions[i % champions.length],
+              skin: null,
+              look: { aura },
+            });
+            Object.assign(world.bodyOf(key), {
+              x: me.x + spots[i][0],
+              y: me.y + spots[i][1],
+            });
+          });
+        },
+        { group, spots: CROWD, champions: [CHAMPION, "wombolder", "glacelle"] },
+      );
+      await page.waitForTimeout(4000);
+      await page.screenshot({
+        path: join(OUT, `plaza__${n / CROWD.length + 1}__${VIEW.width}.png`),
+        animations: "allow",
+      });
+      await context.close();
+    });
+  }
