@@ -68,6 +68,37 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
     expect(Math.max(...across)).toBeGreaterThan(15);
   });
 
+  it("ends Haunted Lantern and Shade Crawl at their full size", () => {
+    const size = (pts: Pt[]) => {
+        const ys = pts.map((p) => p.y),
+          xs = pts.map((p) => p.x);
+        return (
+          Math.max(...ys) - Math.min(...ys) + Math.max(...xs) - Math.min(...xs)
+        );
+      },
+      lamp = (left: number) => {
+        const a = move("duskveil", "haunted-lantern");
+        // The post is its first outline.
+        return size(
+          zone(duskveilFx, "duskveil", a.id, a.duration - left).outlines[0],
+        );
+      },
+      hand = (k: number) => {
+        const { scene, outlines } = stage();
+        duskveilFx["shade-crawl"].impact!(
+          scene,
+          move("duskveil", "shade-crawl"),
+          AT.x,
+          AT.y,
+          colorOf("duskveil"),
+          shotAt(k),
+        );
+        return size(outlines[0]);
+      };
+    expect(lamp(0.05)).toBeCloseTo(lamp(2));
+    expect(hand(0.9)).toBeCloseTo(hand(0));
+  });
+
   it("lets the three ghosts go one behind the other, then to where they are", () => {
     const a = move("duskveil", "ghostfire"),
       ghosts = (flown: number) => {

@@ -3,6 +3,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
+import { ribbon } from "../../fx-bits/ribbon";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, footShade, type Pt } from "../../ultimate-fx/solids";
 import { WRAITH } from "../../ultimate-fx/wraith-figure";
@@ -15,9 +16,12 @@ import { coldFlame, coldOf, soot, type ColdTones } from "./cold-flame";
  * What it shoots are the paper bats that live in it (paper-bat.ts).
  */
 const IRON = { ink: WRAITH.ink, dark: 0x2c2440, mid: 0x4d4169, lit: 0x9a8cc4 };
-/** The post grows out of the floor, and folds back into it (seconds). */
+/** The post grows out of the floor. At the end its flame goes out first, then
+ * the whole lantern fades as it stands (seconds). */
 const GROWS = 0.22,
-  FOLDS = 0.4;
+  DARK_BY = 0.24,
+  FADES = 0.26,
+  FLAME_OUT = 0.42;
 const HIGH = 62;
 
 /** The post's line from its foot, up and over into the hook, `up` 0 to 1. */
@@ -154,9 +158,9 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
     { x, y } = z,
     reach = z.ability.turret?.range ?? 330,
     tones = coldOf(z.color),
-    up =
-      (fx.reduced ? 1 : pop(clamp01(age / GROWS))) * smoothstep(0, FOLDS, left),
-    alpha = clamp01(age / 0.08) * smoothstep(0, FOLDS * 0.6, left),
+    up = fx.reduced ? 1 : pop(clamp01(age / GROWS)),
+    alpha = clamp01(age / 0.08) * smoothstep(0, FADES, left),
+    lit = smoothstep(DARK_BY, FLAME_OUT, left),
     seconds = fx.reduced ? 0 : now / 1000,
     // It rocks as it is hung, then only a little.
     swing =
@@ -200,9 +204,8 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
     solid = alpha * (1 - 0.6 * covers(fx, x, y)),
     line = post(x, y, up),
     hook = line[line.length - 1];
-  at.lineStyle(7.4, IRON.ink, solid).strokePoints(line);
-  for (const p of line) at.fillStyle(IRON.ink, solid).fillCircle(p.x, p.y, 3.7);
-  at.lineStyle(4, IRON.dark, solid).strokePoints(line);
+  at.fillStyle(IRON.ink, solid).fillPoints(ribbon(line, 3.7), true);
+  at.fillStyle(IRON.dark, solid).fillPoints(ribbon(line, 2), true);
   at.lineStyle(1.5, IRON.lit, solid).strokePoints(
     line.slice(0, 6).map((p) => ({ x: p.x - 1, y: p.y - 0.4 })),
   );
@@ -211,7 +214,7 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
     y: hook.y + Math.cos(swing) * 24 * up,
   };
   if (!fx.reduced)
-    fx.glow(flameAt.x, flameAt.y - 4, 34, tones.flame, 0.3 * solid);
+    fx.glow(flameAt.x, flameAt.y - 4, 34, tones.flame, 0.3 * solid * lit);
   lantern(
     at,
     hook.x,
@@ -227,7 +230,7 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
         -Math.PI / 2 - swing,
         seconds + z.id,
         tones,
-        solid,
+        solid * lit,
       ),
     tones,
     solid,
