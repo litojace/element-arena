@@ -29,6 +29,7 @@ import { holdClampFuse } from "../skill-fx/coilemur/static-clamp";
 import { holdPin } from "../skill-fx/halcyra/pinning-quill";
 import { holdKindled } from "../skill-fx/lumoth/kindle";
 import { holdRodLine } from "../skill-fx/voltkit/rod-line";
+import { mix } from "../skins/fx-timing";
 import { krakenHold } from "../ultimate-fx/kraken-grasp";
 import { drawLeafStorm } from "../ultimate-fx/leaf-storm";
 import { drawMountain } from "../ultimate-fx/mountain-wake";
@@ -195,6 +196,9 @@ export function* playMove(
       if (effectKit.zone[a.id]) {
         // One that walks leaves its way behind it.
         if (a.kind === "steer") zone.x = TO.x + i * a.radius * 0.6;
+        // A cage closes all the way, so it breaks as it does in the fight.
+        if (a.cage)
+          zone.radius = mix(a.radius, a.cage.shrinkTo, i / (FRAMES.goes - 1));
         drawZone(
           g,
           zone,

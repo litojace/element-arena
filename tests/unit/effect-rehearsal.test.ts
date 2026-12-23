@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
+import { phaserLib } from "./phaser-pipeline";
 import { fakeScene } from "./ultimate-scene";
 
 /** A layer or sprite that takes every call, and knows when it is destroyed. */
@@ -66,11 +67,11 @@ vi.mock("../../apps/client/src/phaser-runtime", () => ({
 }));
 
 /** The battle's own scene: nothing of it but what a stand-in may borrow. */
-function battle() {
+function battle(renderer = 1) {
   const asked: string[] = [];
   const scene = new Proxy(
     {
-      sys: { game: { renderer: { type: 1 } } },
+      sys: { game: { renderer: { type: renderer } } },
       textures: { exists: () => true },
       cameras: { main: { width: 844, height: 390 } },
     } as Record<string, unknown>,
@@ -160,6 +161,66 @@ describe("effects rehearsed behind the loading screen", () => {
     // One more champion: only theirs.
     expect(frames(all.slice(0, 2))).toBeLessThan(one * 2);
   });
+
+  it.each([
+    ["High", 1],
+    ["Low", 0.35],
+  ])(
+    "leaves nothing to cut when a Crystal Cage breaks in the fight, at %s",
+    async (_name, particles) => {
+      const { EffectRehearsal } = await fresh(),
+        { setStillCutter } =
+          await import("../../apps/client/src/graphics-list/stills"),
+        { commandDrawer } =
+          await import("../../apps/client/src/graphics-list/draw-commands"),
+        { fxFor } = await import("../../apps/client/src/fx-engine"),
+        { CRYSTAL_CAGE } =
+          await import("../../apps/client/src/ultimate-fx/crystal-cage"),
+        cutUp = vi.fn(commandDrawer(phaserLib)),
+        cast = all.filter(({ champion }) => champion === "auralynx"),
+        rehearsal = new EffectRehearsal(battle(2).scene);
+      setStillCutter(phaserLib, cutUp);
+      while (!rehearsal.ready(cast, { particles })) rehearsal.step(1000);
+      expect(cutUp).toHaveBeenCalled();
+      cutUp.mockClear();
+
+      const { scene, graphics, runFrame, written } = fakeScene({
+          held: true,
+          webgl: true,
+        }),
+        fx = fxFor(scene),
+        ability = CHARACTERS.auralynx.skills.find((a) => a.cage)!,
+        born = 40;
+      Object.assign(fx, { density: particles });
+      CRYSTAL_CAGE.zone(
+        graphics(),
+        {
+          id: 42,
+          owner: "me",
+          x: 300,
+          y: 250,
+          // As last sent: a step short of closed.
+          radius: ability.cage!.shrinkTo + 1.6,
+          born,
+          until: born + ability.duration,
+          nextTick: born,
+          ability,
+          color: cast[0]!.color,
+        },
+        0.99,
+        2000,
+      );
+      let shapes = 0;
+      for (let ms = 0; ms < 1400; ms += 16) {
+        fx.time += 16;
+        runFrame(16);
+        shapes += written();
+      }
+      expect(shapes).toBeGreaterThan(500);
+      expect(cutUp).not.toHaveBeenCalled();
+      setStillCutter(phaserLib);
+    },
+  );
 
   it("goes on a slice at a time", async () => {
     const { EffectRehearsal } = await fresh(),
