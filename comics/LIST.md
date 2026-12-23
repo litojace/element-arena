@@ -1,6 +1,6 @@
 # Chapter 5's comics: every page, and where it sits
 
-Made from claude/story-chapter-5-comic at 5e17b76b8. Pages are counted through the chapter.
+Made from claude/story-chapter-5-comic at 9b59ac1ed. Pages are counted through the chapter.
 
 | Comic | On the trail | Pages | Their ids |
 | --- | --- | --- | --- |
