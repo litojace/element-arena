@@ -496,7 +496,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | _(new)_ | TI's Keepers are back in tune. That's all seven. None to go. |
+| caption | _same_ | TI's Keepers are back in tune. That's all seven. None to go. |
 
 ### After stage T8 · The Last Note · wasnt-it
 
@@ -600,37 +600,43 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| name | _(new)_ | Attached |
-| name | _(new)_ | The Surge |
-| name | _(new)_ | Power's Back |
-| name | _(new)_ | Plus and Minus |
-| name | _(new)_ | Two Captains, One Lever |
-| name | _(new)_ | So Many Stairs |
-| name | _(new)_ | Two Hearts, One Storm |
-| name | _(new)_ | Sound Check |
+| name | _same_ | Attached |
+| name | _same_ | The Surge |
+| name | _same_ | Power's Back |
+| name | _same_ | Plus and Minus |
+| name | _same_ | Two Captains, One Lever |
+| name | _same_ | So Many Stairs |
+| name | _same_ | Two Hearts, One Storm |
+| name | _same_ | Sound Check |
 
 ### Why this fight, one line on each stage card
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| card | _(new)_ | Voltkit wants to lead. Win, and you lead the way. |
-| card | _(new)_ | The surge woke every Echo in the street. Get through them. |
-| card | _(new)_ | Two Echoes sit by the tram's pole. Clear the roof and start it. |
-| card | _(new)_ | An Echo guards the way with the Twins' trick. Mind the marks. |
-| card | _(new)_ | The band's front row is all Echoes. Give it its show back. |
-| card | _(new)_ | Two Echo Captains hold the lever that lights the stair. Take it. |
-| card | _(new)_ | Every shout shakes Echoes off the Ring. Climb past them. |
-| card | _(new)_ | Fizz and Crackle can't hear each other. Get them on one beat. |
+| card | _same_ | Voltkit wants to lead. Win, and you lead the way. |
+| card | _same_ | The surge woke every Echo in the street. Get through them. |
+| card | _same_ | Two Echoes sit by the tram's pole. Clear the roof and start it. |
+| card | _same_ | An Echo guards the way with the Twins' trick. Mind the marks. |
+| card | _same_ | The band's front row is all Echoes. Give it its show back. |
+| card | _same_ | Two Echo Captains hold the lever that lights the stair. Take it. |
+| card | _same_ | Every shout shakes Echoes off the Ring. Climb past them. |
+| card | _same_ | Fizz and Crackle can't hear each other. Get them on one beat. |
 
 ### What wins the Keeper's stage, its briefing's goal
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| goal | _(new)_ | Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times. |
+| goal | _same_ | Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times. |
 
 ### The Notebook, "So far"
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Notebook | _(new)_ | Fizz and Crackle couldn't hear each other. Now they keep one beat. |
-| Notebook | _(new)_ | Something answered the seventh note. It came from where you first set out. |
+| Notebook | _same_ | Fizz and Crackle couldn't hear each other. Now they keep one beat. |
+| Notebook | _same_ | Something answered the seventh note. It came from where you first set out. |
+
+### The Encore, one line on its card
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| card | _same_ | The Twins hit 45% harder. |

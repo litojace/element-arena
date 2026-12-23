@@ -98,7 +98,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coilemur | Đã nắm là hổng buông. Bám dính chính hiệu. | Đã nắm là không buông. Bám dính chính hiệu. |
+| Coilemur | _same_ | Đã nắm là không buông. Bám dính chính hiệu. |
 
 ### After stage T1 · Attached · good-tussle
 
@@ -496,7 +496,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | _(new)_ | Thú Giữ Nốt SI đã đúng nốt trở lại. Vậy là đủ bảy. Không còn thiếu ai. |
+| caption | _same_ | Thú Giữ Nốt SI đã đúng nốt trở lại. Vậy là đủ bảy. Không còn thiếu ai. |
 
 ### After stage T8 · The Last Note · wasnt-it
 
@@ -600,37 +600,43 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| name | _(new)_ | Dính Chặt |
-| name | _(new)_ | Sóng Điện |
-| name | _(new)_ | Có Điện Rồi |
-| name | _(new)_ | Dương Và Âm |
-| name | _(new)_ | Hai Đội Trưởng, Một Cần Gạt |
-| name | _(new)_ | Nhiều Bậc Thang Quá Trời |
-| name | _(new)_ | Hai Trái Tim, Một Cơn Bão |
-| name | _(new)_ | Thử Âm Thanh |
+| name | _same_ | Dính Chặt |
+| name | _same_ | Sóng Điện |
+| name | _same_ | Có Điện Rồi |
+| name | _same_ | Dương Và Âm |
+| name | _same_ | Hai Đội Trưởng, Một Cần Gạt |
+| name | _same_ | Nhiều Bậc Thang Quá Trời |
+| name | _same_ | Hai Trái Tim, Một Cơn Bão |
+| name | _same_ | Thử Âm Thanh |
 
 ### Why this fight, one line on each stage card
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| card | _(new)_ | Voltkit muốn dẫn đường. Bạn thắng thì bạn dẫn. |
-| card | _(new)_ | Sóng điện đánh thức hết Echo trên phố. Vượt qua tụi nó đi. |
-| card | _(new)_ | Hai Echo chiếm mái trạm. Hạ tụi nó để tàu điện chạy lại. |
-| card | _(new)_ | Echo chặn đường biết chiêu của Cặp Song Sinh. Để ý dấu dương, âm. |
-| card | _(new)_ | Hàng ghế đầu toàn là Echo. Giúp ban nhạc diễn lại đi. |
-| card | _(new)_ | Hai Đội trưởng Echo giữ cần gạt bật đèn cầu thang. Giành lấy đi. |
-| card | _(new)_ | Cặp Song Sinh cứ la là Echo rớt xuống. Vượt qua mà leo lên. |
-| card | _(new)_ | Fizz với Crackle không nghe được nhau. Giúp hai đứa chung nhịp. |
+| card | _same_ | Voltkit muốn dẫn đường. Bạn thắng thì bạn dẫn. |
+| card | _same_ | Sóng điện đánh thức hết Echo trên phố. Vượt qua tụi nó đi. |
+| card | _same_ | Hai Echo chiếm mái trạm. Hạ tụi nó để tàu điện chạy lại. |
+| card | _same_ | Echo chặn đường biết chiêu của Cặp Song Sinh. Để ý dấu dương, âm. |
+| card | _same_ | Hàng ghế đầu toàn là Echo. Giúp ban nhạc diễn lại đi. |
+| card | _same_ | Hai Đội trưởng Echo giữ cần gạt bật đèn cầu thang. Giành lấy đi. |
+| card | _same_ | Cặp Song Sinh cứ la là Echo rớt xuống. Vượt qua mà leo lên. |
+| card | _same_ | Fizz với Crackle không nghe được nhau. Giúp hai đứa chung nhịp. |
 
 ### What wins the Keeper's stage, its briefing's goal
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | _(new)_ | Làm cả hai đuối sức. Rồi đánh Fizz đúng lúc dải sét sáng nhất, đủ ba lần. |
+| goal | _same_ | Làm cả hai đuối sức. Rồi đánh Fizz đúng lúc dải sét sáng nhất, đủ ba lần. |
 
 ### The Notebook, "So far"
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Notebook | _(new)_ | Fizz và Crackle từng không nghe được nhau. Giờ cả hai đã chung một nhịp. |
-| Notebook | _(new)_ | Có gì đó đáp lại nốt thứ bảy. Nó vọng tới từ nơi bạn bắt đầu chuyến đi. |
+| Notebook | _same_ | Fizz và Crackle từng không nghe được nhau. Giờ cả hai đã chung một nhịp. |
+| Notebook | _same_ | Có gì đó đáp lại nốt thứ bảy. Nó vọng tới từ nơi bạn bắt đầu chuyến đi. |
+
+### The Encore, one line on its card
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| card | _same_ | Cặp Song Sinh đánh đau hơn 45%. |

@@ -496,7 +496,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _(new)_ | Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno. | _(new)_ | “西”的守音兽找回了音。七个音都齐了，一个也不差。 |
+| caption | _same_ | Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno. | _same_ | “西”的守音兽找回了音。七个音都齐了，一个也不差。 |
 
 ### After stage T8 · The Last Note · wasnt-it
 
@@ -579,7 +579,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | Final · La Octava Nota · Muy pronto | _same_ | 终章 · 第八个音 · 敬请期待 |
+| caption | Final · La Octava Nota · Muy pronto | Final · La octava nota · Muy pronto | _same_ | 终章 · 第八个音 · 敬请期待 |
 
 ### In the fights · c7-t8, One Beat
 
@@ -600,37 +600,43 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| name | _(new)_ | Sin despegarse | _(new)_ | 黏住了 |
-| name | _(new)_ | La descarga | _(new)_ | 电涌 |
-| name | _(new)_ | Volvió la luz | _(new)_ | 来电了 |
-| name | _(new)_ | Más y menos | _(new)_ | 正与负 |
-| name | _(new)_ | Dos capitanes, una palanca | _(new)_ | 两个队长，一根拉杆 |
-| name | _(new)_ | ¡Cuántos escalones! | _(new)_ | 楼梯也太多了 |
-| name | _(new)_ | Dos corazones, una tormenta | _(new)_ | 两颗心，一场风暴 |
-| name | _(new)_ | Prueba de sonido | _(new)_ | 试音 |
+| name | _same_ | Sin despegarse | _same_ | 黏住了 |
+| name | _same_ | La descarga | _same_ | 电涌 |
+| name | _same_ | Volvió la luz | _same_ | 来电了 |
+| name | _same_ | Más y menos | _same_ | 正与负 |
+| name | _same_ | Dos capitanes, una palanca | _same_ | 两个队长，一根拉杆 |
+| name | _same_ | ¡Cuántos escalones! | _same_ | 楼梯也太多了 |
+| name | _same_ | Dos corazones, una tormenta | _same_ | 两颗心，一场风暴 |
+| name | _same_ | Prueba de sonido | _same_ | 试音 |
 
 ### Why this fight, one line on each stage card
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| card | _(new)_ | Voltkit quiere ir de guía. Si ganas, guías tú. | _(new)_ | Voltkit想带路。你赢了，就由你来带。 |
-| card | _(new)_ | La descarga despertó a todos los Ecos de la calle. Ábrete paso. | _(new)_ | 电涌唤醒了街上所有的回响。闯过去。 |
-| card | _(new)_ | Hay dos Ecos en el techo. Despéjalo y pon en marcha el tranvía. | _(new)_ | 两个回响占着车库屋顶。赶走它们，让电车重新开动。 |
-| card | _(new)_ | Un Eco cierra el paso con el truco de los Gemelos. Ojo al signo. | _(new)_ | 一个回响用双子的招数拦路。留意正负标记。 |
-| card | _(new)_ | Hay puros Ecos en primera fila. Devuélvele a la banda su show. | _(new)_ | 第一排全是回响。帮乐队把演出夺回来。 |
-| card | _(new)_ | Dos Capitanes Eco tienen la palanca de la escalera. Quítasela. | _(new)_ | 两个回响队长守着点亮楼梯的拉杆。把它拿下。 |
-| card | _(new)_ | Los Gemelos gritan y caen Ecos del Anillo. Sube abriéndote paso. | _(new)_ | 双子每吼一声，导电环上就掉下回响。闯过去，往上爬。 |
-| card | _(new)_ | Fizz y Crackle no se escuchan. Haz que vayan al mismo compás. | _(new)_ | Fizz和Crackle听不见对方。帮它们合上同一个节拍。 |
+| card | _same_ | Voltkit quiere ir de guía. Si ganas, guías tú. | _same_ | Voltkit想带路。你赢了，就由你来带。 |
+| card | _same_ | La descarga despertó a todos los Ecos de la calle. Ábrete paso. | _same_ | 电涌唤醒了街上所有的回响。闯过去。 |
+| card | _same_ | Hay dos Ecos en el techo. Despéjalo y pon en marcha el tranvía. | _same_ | 两个回响占着车库屋顶。赶走它们，让电车重新开动。 |
+| card | _same_ | Un Eco cierra el paso con el truco de los Gemelos. Ojo al signo. | _same_ | 一个回响用双子的招数拦路。留意正负标记。 |
+| card | _same_ | Hay puros Ecos en primera fila. Devuélvele a la banda su show. | _same_ | 第一排全是回响。帮乐队把演出夺回来。 |
+| card | _same_ | Dos Capitanes Eco tienen la palanca de la escalera. Quítasela. | _same_ | 两个回响队长守着点亮楼梯的拉杆。把它拿下。 |
+| card | _same_ | Los Gemelos gritan y caen Ecos del Anillo. Sube abriéndote paso. | _same_ | 双子每吼一声，导电环上就掉下回响。闯过去，往上爬。 |
+| card | _same_ | Fizz y Crackle no se escuchan. Haz que vayan al mismo compás. | _same_ | Fizz和Crackle听不见对方。帮它们合上同一个节拍。 |
 
 ### What wins the Keeper's stage, its briefing's goal
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | _(new)_ | Cansa a los dos Gemelos. Luego dale a Fizz cuando más brille su cinta, tres veces. | _(new)_ | 先耗光双子的力气。然后趁带子最亮的时候打中Fizz，一共三次。 |
+| goal | _same_ | Cansa a los dos Gemelos. Luego dale a Fizz cuando más brille su cinta, tres veces. | _same_ | 先耗光双子的力气。然后趁带子最亮的时候打中Fizz，一共三次。 |
 
 ### The Notebook, "So far"
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Notebook | _(new)_ | Fizz y Crackle no se escuchaban. Ahora llevan el mismo compás. | _(new)_ | Fizz和Crackle以前听不见对方。现在，它们合上了同一个节拍。 |
-| Notebook | _(new)_ | Algo contestó a la séptima nota. Venía de donde empezaste el viaje. | _(new)_ | 有什么回应了第七个音。声音来自你最初出发的地方。 |
+| Notebook | _same_ | Fizz y Crackle no se escuchaban. Ahora llevan el mismo compás. | _same_ | Fizz和Crackle以前听不见对方。现在，它们合上了同一个节拍。 |
+| Notebook | _same_ | Algo contestó a la séptima nota. Venía de donde empezaste el viaje. | _same_ | 有什么回应了第七个音。声音来自你最初出发的地方。 |
+
+### The Encore, one line on its card
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| card | _same_ | Los Gemelos pegan un 45% más fuerte. | _same_ | 双子的每一击伤害都多 45%。 |

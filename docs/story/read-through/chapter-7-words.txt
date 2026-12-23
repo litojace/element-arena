@@ -1078,7 +1078,7 @@ zh: 西~
 ja: シ〜
 ko: 시~
 == The count · its own page, the seven lights
-= +story.ch7.noteBack | caption
+= story.ch7.noteBack | caption
 en: TI's Keepers are back in tune. That's all seven. None to go.
 vi: Thú Giữ Nốt SI đã đúng nốt trở lại. Vậy là đủ bảy. Không còn thiếu ai.
 es: Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno.
@@ -1254,9 +1254,9 @@ ko: 돌양털 골짜기로 돌아가요. 모든 게 시작된 곳으로.
 = story.ch7.lastNote.next | caption
 en: Finale · The Eighth Note · Coming soon
 vi: Chương cuối · Nốt Thứ Tám · Sắp ra mắt
-es: Final · La Octava Nota · Muy pronto
+es: Final · La octava nota · Muy pronto
 zh: 终章 · 第八个音 · 敬请期待
-ja: 最終章 · 八番目の音 · 近日公開
+ja: 最終章 · 八つ目の音 · 近日公開
 ko: 최종장 · 여덟 번째 음 · 곧 공개
 == In the fights · c7-t8, One Beat
 = story.line.c7Together | fight line
@@ -1330,56 +1330,56 @@ zh: {title} · 不合拍
 ja: {title} · リズムばらばら
 ko: {title} · 엇박자
 == The stages' names, at the end of a briefing's first line
-= +story.name.c7-t1 | name
+= story.name.c7-t1 | name
 en: Attached
 vi: Dính Chặt
 es: Sin despegarse
 zh: 黏住了
 ja: くっつき中
 ko: 딱 붙었어요
-= +story.name.c7-t2 | name
+= story.name.c7-t2 | name
 en: The Surge
 vi: Sóng Điện
 es: La descarga
 zh: 电涌
 ja: 電気の波
 ko: 밀려오는 전기
-= +story.name.c7-t4 | name
+= story.name.c7-t4 | name
 en: Power's Back
 vi: Có Điện Rồi
 es: Volvió la luz
 zh: 来电了
 ja: 電気が戻った
 ko: 전기가 들어왔어요
-= +story.name.c7-t5 | name
+= story.name.c7-t5 | name
 en: Plus and Minus
 vi: Dương Và Âm
 es: Más y menos
 zh: 正与负
 ja: プラスとマイナス
 ko: 플러스와 마이너스
-= +story.name.c7-t6 | name
+= story.name.c7-t6 | name
 en: Two Captains, One Lever
 vi: Hai Đội Trưởng, Một Cần Gạt
 es: Dos capitanes, una palanca
 zh: 两个队长，一根拉杆
 ja: 隊長ふたり、レバーひとつ
 ko: 대장 둘, 레버 하나
-= +story.name.c7-t7 | name
+= story.name.c7-t7 | name
 en: So Many Stairs
 vi: Nhiều Bậc Thang Quá Trời
 es: ¡Cuántos escalones!
 zh: 楼梯也太多了
 ja: 階段、多すぎ
 ko: 계단이 너무 많아요
-= +story.name.c7-t8 | name
+= story.name.c7-t8 | name
 en: Two Hearts, One Storm
 vi: Hai Trái Tim, Một Cơn Bão
 es: Dos corazones, una tormenta
 zh: 两颗心，一场风暴
 ja: ふたつの心臓、ひとつの嵐
 ko: 심장 둘, 폭풍 하나
-= +story.name.c7-s2 | name
+= story.name.c7-s2 | name
 en: Sound Check
 vi: Thử Âm Thanh
 es: Prueba de sonido
@@ -1387,56 +1387,56 @@ zh: 试音
 ja: サウンドチェック
 ko: 사운드 체크
 == Why this fight, one line on each stage card
-= +story.why.c7-t1 | card
+= story.why.c7-t1 | card
 en: Voltkit wants to lead. Win, and you lead the way.
 vi: Voltkit muốn dẫn đường. Bạn thắng thì bạn dẫn.
 es: Voltkit quiere ir de guía. Si ganas, guías tú.
 zh: Voltkit想带路。你赢了，就由你来带。
 ja: Voltkitは案内役をやりたがってる。勝てば、案内役はきみ。
 ko: Voltkit이 앞장서고 싶대요. 이기면 내가 앞장서요.
-= +story.why.c7-t2 | card
+= story.why.c7-t2 | card
 en: The surge woke every Echo in the street. Get through them.
 vi: Sóng điện đánh thức hết Echo trên phố. Vượt qua tụi nó đi.
 es: La descarga despertó a todos los Ecos de la calle. Ábrete paso.
 zh: 电涌唤醒了街上所有的回响。闯过去。
 ja: 電気の波で、通りのエコーが全部起きた。突破しよう。
 ko: 밀려온 전기에 거리의 에코가 다 깨어났어요. 뚫고 가요.
-= +story.why.c7-t4 | card
+= story.why.c7-t4 | card
 en: Two Echoes sit by the tram's pole. Clear the roof and start it.
 vi: Hai Echo chiếm mái trạm. Hạ tụi nó để tàu điện chạy lại.
 es: Hay dos Ecos en el techo. Despéjalo y pon en marcha el tranvía.
 zh: 两个回响占着车库屋顶。赶走它们，让电车重新开动。
 ja: 車庫の屋根にエコーがふたり。どいてもらって、電車を動かそう。
 ko: 에코 둘이 차고 지붕에 있어요. 물리치고 전차를 움직여요.
-= +story.why.c7-t5 | card
+= story.why.c7-t5 | card
 en: An Echo guards the way with the Twins' trick. Mind the marks.
 vi: Echo chặn đường biết chiêu của Cặp Song Sinh. Để ý dấu dương, âm.
 es: Un Eco cierra el paso con el truco de los Gemelos. Ojo al signo.
 zh: 一个回响用双子的招数拦路。留意正负标记。
 ja: エコーが双子の技で道をふさいでいる。印に気をつけて。
 ko: 에코가 쌍둥이 기술로 길을 막아요. 표식을 잘 봐요.
-= +story.why.c7-s2 | card
+= story.why.c7-s2 | card
 en: The band's front row is all Echoes. Give it its show back.
 vi: Hàng ghế đầu toàn là Echo. Giúp ban nhạc diễn lại đi.
 es: Hay puros Ecos en primera fila. Devuélvele a la banda su show.
 zh: 第一排全是回响。帮乐队把演出夺回来。
 ja: 最前列はエコーだらけ。バンドのライブを取り戻そう。
 ko: 맨 앞줄이 전부 에코예요. 밴드에게 공연을 되찾아 줘요.
-= +story.why.c7-t6 | card
+= story.why.c7-t6 | card
 en: Two Echo Captains hold the lever that lights the stair. Take it.
 vi: Hai Đội trưởng Echo giữ cần gạt bật đèn cầu thang. Giành lấy đi.
 es: Dos Capitanes Eco tienen la palanca de la escalera. Quítasela.
 zh: 两个回响队长守着点亮楼梯的拉杆。把它拿下。
 ja: 階段の明かりのレバーを、エコー隊長ふたりが守っている。奪おう。
 ko: 에코 대장 둘이 계단 불을 켜는 레버를 지켜요. 빼앗아요.
-= +story.why.c7-t7 | card
+= story.why.c7-t7 | card
 en: Every shout shakes Echoes off the Ring. Climb past them.
 vi: Cặp Song Sinh cứ la là Echo rớt xuống. Vượt qua mà leo lên.
 es: Los Gemelos gritan y caen Ecos del Anillo. Sube abriéndote paso.
 zh: 双子每吼一声，导电环上就掉下回响。闯过去，往上爬。
 ja: 双子がどなると、リングからエコーが落ちてくる。倒して上ろう。
 ko: 쌍둥이가 소리치면 링에서 에코가 떨어져요. 뚫고 올라가요.
-= +story.why.c7-t8 | card
+= story.why.c7-t8 | card
 en: Fizz and Crackle can't hear each other. Get them on one beat.
 vi: Fizz với Crackle không nghe được nhau. Giúp hai đứa chung nhịp.
 es: Fizz y Crackle no se escuchan. Haz que vayan al mismo compás.
@@ -1444,7 +1444,7 @@ zh: Fizz和Crackle听不见对方。帮它们合上同一个节拍。
 ja: FizzとCrackleは、相手の音が聞こえない。拍をそろえてあげよう。
 ko: Fizz와 Crackle은 서로를 못 들어요. 한 박자로 맞춰 줘요.
 == What wins the Keeper's stage, its briefing's goal
-= +story.win.c7-t8 | goal
+= story.win.c7-t8 | goal
 en: Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times.
 vi: Làm cả hai đuối sức. Rồi đánh Fizz đúng lúc dải sét sáng nhất, đủ ba lần.
 es: Cansa a los dos Gemelos. Luego dale a Fizz cuando más brille su cinta, tres veces.
@@ -1452,17 +1452,25 @@ zh: 先耗光双子的力气。然后趁带子最亮的时候打中Fizz，一共
 ja: 双子を弱らせよう。そのあと、リボンがいちばん光った時にFizzに当てよう。3回だよ。
 ko: 쌍둥이를 지치게 해요. 그다음 리본이 제일 빛날 때 Fizz를 쳐요. 모두 세 번이요.
 == The Notebook, "So far"
-= +story.sofar.c7.one | Notebook
+= story.sofar.c7.one | Notebook
 en: Fizz and Crackle couldn't hear each other. Now they keep one beat.
 vi: Fizz và Crackle từng không nghe được nhau. Giờ cả hai đã chung một nhịp.
 es: Fizz y Crackle no se escuchaban. Ahora llevan el mismo compás.
 zh: Fizz和Crackle以前听不见对方。现在，它们合上了同一个节拍。
 ja: FizzとCrackleは、相手の音が聞こえなかった。今は、拍がそろっている。
 ko: Fizz와 Crackle은 서로를 못 들었어요. 이제는 한 박자로 울려요.
-= +story.sofar.c7.two | Notebook
+= story.sofar.c7.two | Notebook
 en: Something answered the seventh note. It came from where you first set out.
 vi: Có gì đó đáp lại nốt thứ bảy. Nó vọng tới từ nơi bạn bắt đầu chuyến đi.
 es: Algo contestó a la séptima nota. Venía de donde empezaste el viaje.
 zh: 有什么回应了第七个音。声音来自你最初出发的地方。
-ja: 七つめの音に、何かが返事をした。きみが旅を始めた場所からだった。
+ja: 七つ目の音に、何かが返事をした。きみが旅を始めた場所からだった。
 ko: 일곱 번째 음에 뭔가가 대답했어요. 내가 처음 출발한 곳에서요.
+== The Encore, one line on its card
+= story.encore.c7-t8 | card
+en: The Twins hit 45% harder.
+vi: Cặp Song Sinh đánh đau hơn 45%.
+es: Los Gemelos pegan un 45% más fuerte.
+zh: 双子的每一击伤害都多 45%。
+ja: 双子の攻撃が45%増しで痛い。
+ko: 쌍둥이의 공격이 45% 더 아파요.
