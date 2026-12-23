@@ -12,8 +12,8 @@ import { spreadPast, type Beside } from "../skins/effect-spread";
 const FADE_OUT = 200;
 /** Tapped again and again: how long after the last tap it waits, in ms. */
 const TAP_REST = 700;
-/** A scene that only brushes INVITE's ring, this share of it, leaves it. */
-const RIM = 0.1;
+/** How far into INVITE's word a scene must come (rig units): not a brush. */
+const BRUSH = 4;
 
 /** Where the fighter stands on the screen, and a rig unit's size there (px). */
 export interface StagePoint {
@@ -119,6 +119,7 @@ function leftMenu(layer: HTMLElement): Neighbour {
       return {
         side: "left",
         room: (at.x - menuRight) / at.unit,
+        low: -Infinity,
         tall: Infinity,
       };
     },
@@ -126,22 +127,28 @@ function leftMenu(layer: HTMLElement): Neighbour {
   };
 }
 
-/** INVITE: right of the fighter alone, at the row's open end in a party. */
+/**
+ * INVITE: right of the fighter alone, at the row's open end in a party. Its
+ * plus and its word are what a scene must not cover: a glow on the floor
+ * under them, or the empty rim of its round button, is no reason to go.
+ */
 function inviteSeat(layer: HTMLElement): Neighbour {
   const el = layer.querySelector<HTMLElement>("#lobby-invite")!;
   return {
     el,
     className: "is-invite-aside",
     beside(at) {
-      const box = el.querySelector(".lobby-slot")?.getBoundingClientRect();
-      if (!box?.width) return undefined;
-      const rim = box.width * RIM,
-        left = (at.x - box.right + rim) / at.unit,
-        right = (box.left + rim - at.x) / at.unit;
+      const word = el.querySelector("small")?.getBoundingClientRect();
+      if (!word?.width) return undefined;
+      const top = el.querySelector(".lobby-slot")!.getBoundingClientRect().top,
+        left = (at.x - word.right) / at.unit,
+        right = (word.left - at.x) / at.unit,
+        height = (y: number) => (at.y - y) / at.unit + WORLD_ART.fighterFeet;
       return {
         side: left > right ? "left" : "right",
-        room: Math.max(left, right),
-        tall: (at.y - box.top) / at.unit + WORLD_ART.fighterFeet,
+        room: Math.max(left, right) + BRUSH,
+        low: height(word.bottom),
+        tall: height(top),
       };
     },
     touched: (event) => el.contains(event.target as Node | null),

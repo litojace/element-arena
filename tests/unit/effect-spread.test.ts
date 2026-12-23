@@ -41,7 +41,12 @@ describe("spreadPast", () => {
 
   it("gives the time from the first step past the room to the last", () => {
     const room = 150,
-      past = spreadPast(id, { side: "left", room, tall: Infinity })!;
+      past = spreadPast(id, {
+        side: "left",
+        room,
+        low: -Infinity,
+        tall: Infinity,
+      })!;
     expect(past.from).toBeGreaterThan(0);
     for (const steps of left)
       steps.forEach((reach, step) => {
@@ -57,19 +62,36 @@ describe("spreadPast", () => {
 
   it("looks no higher than the thing beside the fighter stands", () => {
     // Wider over INVITE's head than beside it.
-    const [low] = SPREAD_ROWS,
-      high = Object.entries(EFFECT_SPREADS).find(
-        ([, { right }]) => widest(right.slice(1)) > widest([right[0]]) + 5,
+    const [, top] = SPREAD_ROWS,
+      [id, { right: rows }] = Object.entries(EFFECT_SPREADS).find(
+        ([, { right }]) =>
+          widest(right.slice(2)) > widest(right.slice(0, 2)) + 5,
       )!,
-      room = widest([high[1].right[0]]);
+      room = widest(rows.slice(0, 2));
     const past = (tall: number) =>
-      spreadPast(high[0], { side: "right", room, tall });
-    expect(past(low)).toBeUndefined();
+      spreadPast(id, { side: "right", room, low: -Infinity, tall });
+    expect(past(top)).toBeUndefined();
     expect(past(Infinity)).toBeDefined();
   });
 
+  it("leaves out what lies on the floor under it", () => {
+    const [floor] = SPREAD_ROWS,
+      [id, { right: rows }] = Object.entries(EFFECT_SPREADS).find(
+        ([, { right }]) => widest([right[0]]) > widest(right.slice(1)) + 1,
+      )!,
+      room = widest(rows.slice(1));
+    const past = (low: number) =>
+      spreadPast(id, { side: "right", room, low, tall: Infinity });
+    expect(past(floor)).toBeUndefined();
+    expect(past(0)).toBeDefined();
+  });
+
   it("gives nothing for an effect that stays clear, or none", () => {
-    const beside = { side: "right", tall: Infinity } as const;
+    const beside = {
+      side: "right",
+      low: -Infinity,
+      tall: Infinity,
+    } as const;
     expect(spreadPast(id, { ...beside, room: widest(right) })).toBeUndefined();
     expect(spreadPast(null, { ...beside, room: 0 })).toBeUndefined();
     expect(

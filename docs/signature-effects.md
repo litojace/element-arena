@@ -95,3 +95,29 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it            |
 | Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow     |
 | Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage      |
+
+## In the Lobby: what stands beside the fighter makes way
+
+A tap on the fighter in the middle can play its entrance or victory at full
+length (`lobby/fighter-move.ts`). While the scene is seen where the left menu
+or INVITE stands, that one fades out (0.2 s) and back (0.3 s) by opacity
+only, so it still takes taps and is still read out (owner, 22 Dec;
+`lobby/stage-aside.ts`, `themes/poster/lobby-stage-aside.css`). A touch, the
+pointer or the keyboard on it brings it back at once. Only a move your own
+tap started does this, never a friend's arrival.
+
+How far each scene reaches, to each side, at three heights, every tenth of a
+second, is measured from the drawings, so no frame reads the canvas or the
+layout. After drawing or redrawing an entrance or victory:
+
+```bash
+npx tsx scripts/effect-spread/write.ts && npx prettier --write apps/client/src/skins/effect-spreads.ts
+```
+
+`tests/unit/effect-spread.test.ts` fails while the table is behind, and
+`STAGE_ASIDE_ALL=1` with `tests/visual/lobby-stage-aside.spec.ts` plays every
+one against the real menu and INVITE.
+
+The fighter's line waits until its jump has landed
+(`animation/move-rise.ts` works it out from the champion's own move), so it
+never hangs over the face.

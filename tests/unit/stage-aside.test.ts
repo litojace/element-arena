@@ -6,22 +6,24 @@ import { fakeClassList } from "../helpers/class-list";
 
 const WIDE = "borealis-entrance",
   SMALL = "retro-entrance",
-  // A 667 px phone: the menu ends at 120 px, a unit is 1.6 px, and INVITE
-  // stands from 451 to 523 px, 72 px tall.
-  AT = { x: 333, y: 252, unit: 1.6 },
+  // A 667 px phone: the menu ends at 120 px, a unit is 2 px, and INVITE's
+  // word stands from 465 to 509 px, 10 px over the floor.
+  AT = { x: 333, y: 237, unit: 2 },
   EDGE = 120,
   FLOOR = AT.y + WORLD_ART.fighterFeet * AT.unit,
-  ALONE = { left: 451, right: 523, top: FLOOR - 72, width: 72 },
-  PARTY = { left: 124, right: 205, top: FLOOR - 104, width: 81 };
+  ALONE = { left: 465, right: 509, bottom: FLOOR - 10, top: FLOOR - 72 },
+  PARTY = { left: 141, right: 188, bottom: FLOOR - 35, top: FLOOR - 104 };
 const wayFor = {
   menu: spreadPast(WIDE, {
     side: "left",
     room: (AT.x - EDGE) / AT.unit,
+    low: -Infinity,
     tall: Infinity,
   })!,
   invite: spreadPast(WIDE, {
     side: "right",
-    room: (ALONE.left + ALONE.width / 10 - AT.x) / AT.unit,
+    room: (ALONE.left - AT.x) / AT.unit + 4,
+    low: 10 / AT.unit,
     tall: 72 / AT.unit,
   })!,
 };
@@ -46,10 +48,12 @@ const buttons = (parts: Record<string, unknown> = {}) => {
   return el;
 };
 
-function mount(seat: typeof ALONE | { width: 0 } = ALONE) {
-  const rail = buttons(),
+function mount(seat: typeof ALONE | null = ALONE) {
+  const word = seat ? { ...seat, width: seat.right - seat.left } : { width: 0 },
+    rail = buttons(),
     invite = buttons({
-      ".lobby-slot": { getBoundingClientRect: () => seat },
+      small: { getBoundingClientRect: () => word },
+      ".lobby-slot": { getBoundingClientRect: () => word },
     }),
     edge = {
       getBoundingClientRect: () => ({
@@ -187,16 +191,15 @@ describe("INVITE", () => {
     expect(aside("invite")).toBe(true);
   });
 
-  it("stays for a scene that only brushes its rim", () => {
-    // Candy's sweets land 74 units out, INVITE's ring starts just there.
+  it("stays for a scene that only brushes its word", () => {
     const { play, aside } = mount();
-    play("candy-entrance");
+    play("lightning-strike");
     vi.advanceTimersByTime(700);
     expect(aside("invite")).toBe(false);
   });
 
   it("is left alone in a full party, which has none", () => {
-    const { play, aside } = mount({ width: 0 });
+    const { play, aside } = mount(null);
     play(WIDE);
     vi.advanceTimersByTime(700);
     expect(aside("menu")).toBe(true);

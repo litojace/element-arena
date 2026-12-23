@@ -269,8 +269,11 @@ const inkOver = (page: Page) =>
       edge = document
         .querySelector(".lobby-menu-edge")!
         .getBoundingClientRect(),
-      seat = document
+      slot = document
         .querySelector("#lobby-invite .lobby-slot")!
+        .getBoundingClientRect(),
+      word = document
+        .querySelector("#lobby-invite small")!
         .getBoundingClientRect(),
       px = canvas.width / box.width,
       across = (x: number) =>
@@ -321,11 +324,11 @@ const inkOver = (page: Page) =>
       seen.invite.push({
         ms,
         ...inkIn(
-          // Past its rim (stage-aside.ts).
-          across(seat.left + seat.width / 10),
-          () => across(seat.right - seat.width / 10),
-          down(seat.top),
-          down(seat.bottom),
+          // Its plus and its word.
+          across(word.left),
+          () => across(word.right),
+          down(slot.top),
+          down(word.bottom),
         ),
         shown: shown("#lobby-invite"),
       });
