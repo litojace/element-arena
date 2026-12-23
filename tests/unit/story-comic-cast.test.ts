@@ -2,7 +2,7 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
-import { GUESTS, shadowAside } from "../../apps/client/src/story/comic/cast";
+import { GUESTS } from "../../apps/client/src/story/comic/cast";
 import {
   cragmuffBody,
   hornLight,
@@ -41,13 +41,6 @@ const panels = [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
 );
 
 describe("a comic's figures", () => {
-  it("has a side view's shadow under its feet, behind a long neck", () => {
-    expect(shadowAside("plod", "right")).toBeLessThan(0);
-    expect(shadowAside("plod", "left")).toBe(-shadowAside("plod", "right"));
-    expect(shadowAside("plod", "down")).toBe(0);
-    expect(shadowAside("terradon", "right")).toBe(0);
-  });
-
   // Sir Prickle, 22 Dec: its spear went lower than its feet, so it stood on
   // the spear, floating over its own shadow. A figure stands on its lowest
   // solid point (figure-box.ts).

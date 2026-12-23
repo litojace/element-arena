@@ -7,7 +7,6 @@ export const SNOOZAKU_GUEST = {
     name: "Snoozaku",
     element: "psychic",
     keeper: true,
-    girth: 2,
     prepare: async () =>
       (
         await withKeeperArt("snoozaku", import("./snoozaku-rig"))

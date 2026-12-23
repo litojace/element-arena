@@ -159,7 +159,7 @@ export const CHAPTER_1_OPENING: Comic = {
               // happy face): it snores, and says "five more minutes" in
               // its sleep. Never wide-eyed while it snores.
               mood: "happy",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 47, bottom: -40, height: 96 },
             },
             {
@@ -170,7 +170,7 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "basic",
               at: 0.2,
               facing: "right",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 4, bottom: -30, height: 80 },
               beats: [{ at: 150, pose: "basic" }],
             },
@@ -240,6 +240,8 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "victory",
               at: 0.5,
               on: "its hole's near lip",
+              // Leaping out, over the hole: nothing there to take one.
+              noShadow: "in the air",
               spot: { x: 32, bottom: 6.4, height: 47 },
               rise: { at: 300, ms: 300 },
             },
@@ -325,7 +327,7 @@ export const CHAPTER_1_OPENING: Comic = {
               who: "you",
               pose: "idle",
               facing: "up",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 22, bottom: -34, height: 92 },
             },
           ],
@@ -379,7 +381,7 @@ export const CHAPTER_1_OPENING: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 60, bottom: -30, height: 100 },
               beats: [{ at: 800, pose: "blink" }],
             },

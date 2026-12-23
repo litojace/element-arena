@@ -43,10 +43,11 @@
 }
 /* Whoever stands in the scenery (ComicActor.layer): their box lies over the
    layer's picture. They keep their still while the panel's rigs play, and
-   breathe, slowly, from the feet; the motion stops with the panel's. */
+   breathe, slowly, from the feet; the motion stops with the panel's, and
+   with Reduce motion they only stand. */
 :root[data-ui="poster"]
-  .story-comic.is-moving
-  .sc-panel.is-playing
+  .story-comic
+  .sc-panel.is-playing.is-rigged
   .sc-figures
   .sc-actor {
   visibility: visible;
@@ -315,16 +316,6 @@
   .sc-caption {
   color: var(--paper);
   text-shadow: var(--bare-word-edge);
-}
-
-/* A low sun: each shade starts under the feet and reaches away from it. */
-:root[data-ui="poster"] .story-comic .is-sun-left .sc-shade {
-  aspect-ratio: 8 / 1;
-  translate: -28% 40%;
-}
-:root[data-ui="poster"] .story-comic .is-sun-right .sc-shade {
-  aspect-ratio: 8 / 1;
-  translate: -72% 40%;
 }
 
 /* ── things that move on their own (comic-types.ts PictureProp.motion):

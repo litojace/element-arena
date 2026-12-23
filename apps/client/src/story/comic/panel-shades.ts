@@ -28,20 +28,43 @@ interface Thrower {
   /** How wide they stand, in shares of their height. */
   wide: number;
   place: Backdrop;
+  /** They stand in the place's picture: `spot` is in percent of that. */
+  inPicture?: boolean;
 }
 const throwers = new WeakMap<HTMLElement, Thrower>();
 
 /** The floor seen from the eye's height: this much as deep as it is wide. */
 const FLAT = 0.3;
 
-/** Where a dark place's light stands in a panel, px from its left and top. */
-export function lampAt(place: Backdrop, { width, height }: Size): Point {
-  const { x, bottom } = place.lamp ?? { x: 50, bottom: 0 };
+/** Where `x`, in percent of a place's picture, is in a panel: px from its left. */
+function pictureX(place: Backdrop, x: number, { width, height }: Size) {
   const across = place.layers.mid?.[0]?.across ?? 50;
   const picture = height * (FRAME.w / FRAME.h);
+  return (across / 100) * width + ((x - across) / 100) * picture;
+}
+
+/** Where a dark place's light stands in a panel, px from its left and top. */
+export function lampAt(place: Backdrop, size: Size): Point {
+  const { x, bottom } = place.lamp ?? { x: 50, bottom: 0 };
   return {
-    x: (across / 100) * width + ((x - across) / 100) * picture,
-    y: height * (1 - bottom / 100),
+    x: pictureX(place, x, size),
+    y: size.height * (1 - bottom / 100),
+  };
+}
+
+/** Where someone's feet are in a panel, `moved` px from their spot. */
+export function footAt(
+  { spot, feet, place, inPicture }: Omit<Thrower, "wide">,
+  size: Size,
+  moved = 0,
+): Point {
+  const x = inPicture
+    ? pictureX(place, spot.x, size)
+    : (spot.x / 100) * size.width;
+  const tall = (spot.height / 100) * size.height;
+  return {
+    x: x + ((spot.aside ?? 0) + feet) * tall + moved,
+    y: size.height * (1 - spot.bottom / 100),
   };
 }
 
@@ -80,13 +103,7 @@ export function aimShade(node: HTMLElement, size: Size, moved = 0) {
   const tall = (by.spot.height / 100) * size.height;
   const { turn, long, thick } = thrown(
     lampAt(by.place, size),
-    {
-      x:
-        (by.spot.x / 100) * size.width +
-        ((by.spot.aside ?? 0) + by.feet) * tall +
-        moved,
-      y: size.height * (1 - by.spot.bottom / 100),
-    },
+    footAt(by, size, moved),
     tall,
     by.wide * tall,
   );

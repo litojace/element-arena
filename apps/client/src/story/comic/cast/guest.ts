@@ -60,6 +60,11 @@ export interface ComicRig {
    */
   parts?: readonly RigPart[];
   /**
+   * How far its move has it off the ground just now, rig units (a cheer's
+   * bounce): its shadow draws in with it. A figure that never hops has none.
+   */
+  readonly lift?: number;
+  /**
    * Puts `image` under its near arm, over its body, and returns true (a
    * figure with no such arm: false). An image under the arm is placed from
    * its anchor, in rig units, and goes where the body goes.
@@ -109,13 +114,6 @@ export interface Guest {
   faceless?: true;
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
   keeper?: true;
-  /** How much wider than a champion it stands, for its shadow on the ground. */
-  girth?: number;
-  /**
-   * How far behind the middle of its picture its feet are from the side, as
-   * a share of its shadow's width: a long neck and head reach out ahead.
-   */
-  feetBehind?: number;
   /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
    * a long shadow.

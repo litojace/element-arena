@@ -64,7 +64,7 @@ export const GOING_HOME: readonly ComicPage[] = [
       }),
       keeper("lumiwick", { x: 80, bottom: 34, height: 38 }, "left", {
         on: "the air",
-        noShadow: true,
+        noShadow: "in the air",
         // Up, and away.
         legs: [{ at: 6000, ms: 1600, to: { x: 6, up: 14 } }],
       }),
@@ -159,12 +159,12 @@ export const GOING_HOME: readonly ComicPage[] = [
       ...STAYING,
       keeper("crackle", { x: 33, bottom: 44, height: 28 }, "right", {
         on: "the air",
-        noShadow: true,
+        noShadow: "in the air",
         legs: [{ at: 3600, ms: 1800, to: { up: 6 } }],
       }),
       keeper("fizz", { x: 67, bottom: 44, height: 28 }, "left", {
         on: "the air",
-        noShadow: true,
+        noShadow: "in the air",
         mood: "happy",
         legs: [{ at: 3600, ms: 1800, to: { up: 6 } }],
       }),

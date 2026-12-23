@@ -45,12 +45,8 @@ import { CastLight, type Within } from "./cast-light";
 import { aimShade } from "./panel-shades";
 import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
-import {
-  actorFrame,
-  ownAlpha,
-  shadeNear,
-  type ActorFrame,
-} from "./comic-timing";
+import { actorFrame, ownAlpha, type ActorFrame } from "./comic-timing";
+import { leaveShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
 import { paintedSizes } from "./painted-size";
 import { cutOut } from "./cut-out";
@@ -185,12 +181,15 @@ function castBox(
 }
 
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
-function followShade(shade: HTMLElement, f: ActorFrame, moved: number) {
-  // None once it goes into the ground.
-  const near = f.ground === undefined ? shadeNear(f.aloft) : 0;
+function followShade(
+  shade: HTMLElement,
+  f: ActorFrame,
+  moved: number,
+  hop: number,
+) {
   shade.style.transform = `translateX(${moved.toFixed(1)}px)`;
-  shade.style.scale = near.toFixed(3);
-  shade.style.opacity = (f.alpha * near).toFixed(3);
+  // None once it goes into the ground.
+  leaveShade(shade, f.aloft, f.ground === undefined ? f.alpha : 0, hop);
 }
 
 /** The pictures of what they have in hand, by name. */
@@ -325,8 +324,10 @@ export class ComicRigGame {
       ]),
     );
     for (const o of this.unique)
-      if (o.skin)
-        stills.get(poseKey(o))!.figure = own.get(poseKey(inOwnLook(o)))!.figure;
+      if (o.skin) {
+        const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
+        Object.assign(stills.get(poseKey(o))!, { figure, stance });
+      }
     return stills;
   }
 
@@ -545,7 +546,13 @@ export class ComicRigGame {
             ? Infinity
             : p.height * (1 - f.ground / 100) * this.density;
       }
-      if (c.shade) followShade(c.shade, f, moved);
+      if (c.shade)
+        followShade(
+          c.shade,
+          f,
+          moved,
+          (c.rig.lift ?? 0) / (figure.bottom - figure.top),
+        );
       if (c.thrown && moved !== c.moved) aimShade(c.thrown, p, moved);
       c.moved = moved;
     }

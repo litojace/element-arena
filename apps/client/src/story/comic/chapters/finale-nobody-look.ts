@@ -5,7 +5,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { ComicActor, ComicPage, Facing } from "../comic-types";
-import { HALL_ROW } from "./hall-rows";
+import { HALL_ROW, JUST_OFF } from "./hall-rows";
 
 /**
  * Those who hold the notes down, two to a pool of light where there is room
@@ -27,7 +27,6 @@ const holding = (looks?: Facing): ComicActor[] =>
     pose: "idle",
     facing: looks ?? (x < 50 ? "right" : "left"),
     layer: "mid",
-    noShadow: true,
     spot: { x, bottom: HALL_ROW.far, height: 25 },
   }));
 
@@ -49,7 +48,7 @@ const TWINS_AWAY: readonly ComicActor[] = (
   pose: "idle",
   facing: "up",
   layer: "mid",
-  noShadow: true,
+  floats: JUST_OFF,
   spot: { x, bottom: HALL_ROW.far, height: 22 },
 }));
 
@@ -110,6 +109,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             who: "crackle",
             pose: "idle",
             facing: "left",
+            floats: JUST_OFF,
             spot: { x: 77, bottom: HALL_ROW.near, height: 28 },
           },
           {

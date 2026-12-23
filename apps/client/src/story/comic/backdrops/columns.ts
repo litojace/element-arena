@@ -6,6 +6,7 @@
  * (at 11).
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
 
 /** Level ground, the colonnade's feet along it (columns.ts, the painter). */
 const FLOOR: Floor = {
@@ -30,6 +31,7 @@ export const COLUMNS_BACKDROPS = {
   columns: {
     layers: { far: FAR, mid: [{ picture: "columns-mid" }] },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "columns-dug": {
@@ -38,6 +40,7 @@ export const COLUMNS_BACKDROPS = {
       mid: [{ picture: "columns-mid" }, { picture: "columns-holes" }],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

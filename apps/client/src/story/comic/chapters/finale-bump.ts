@@ -14,7 +14,7 @@ import { BOW_MS } from "../cast/fawnfare-moves";
 import type { Comic } from "../comic-types";
 import { WHAT_AURA_IS } from "./finale-aura";
 import { EVERYWHERE } from "./finale-everywhere";
-import { BOWED_SHADE, DIRT_IN_MY_EYE, WHAT_DO_WE_CALL_IT } from "./finale-name";
+import { DIRT_IN_MY_EYE, WHAT_DO_WE_CALL_IT } from "./finale-name";
 
 /** It walks this long, then bows: its brow lands with a little "bonk.". */
 const WALK_MS = 1500;
@@ -84,7 +84,6 @@ export const FINALE_BUMP: Comic = {
                 { at: WALK_MS, ms: BOW_MS, to: { x: 0 } },
               ],
               changes: { at: DO_AT, ms: 1600 },
-              shade: BOWED_SHADE,
               spot: { x: 40, bottom: 9.5, height: 39.5 },
             },
           ],

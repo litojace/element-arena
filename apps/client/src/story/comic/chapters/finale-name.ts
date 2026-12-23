@@ -5,12 +5,10 @@
  * and what they call it.
  */
 import type { ComicActor, ComicPage } from "../comic-types";
-import { HALL_ROW } from "./hall-rows";
+import { HALL_ROW, JUST_OFF } from "./hall-rows";
 
 /** Its coat is the tuned one from the first moment on. */
 export const TUNED = { changes: { at: -1, ms: 1 } } as const;
-/** Its shadow while it bows, its head far out in front: under its hooves. */
-export const BOWED_SHADE = { aside: 0.16, width: 0.9 } as const;
 
 /** Wombolder's back: its shoulders go up and down, once. */
 const SOB = 5200;
@@ -41,7 +39,6 @@ export const DIRT_IN_MY_EYE: ComicPage = {
             grows: true,
           },
           changes: LEAF,
-          noShadow: true,
           spot: { x: 46, bottom: HALL_ROW.far, height: 28 },
         },
         {
@@ -134,7 +131,6 @@ const leansIn = (
   facing: lean > 0 ? "right" : "left",
   lean,
   layer: "mid",
-  noShadow: true,
   spot: { x, bottom: HALL_ROW.far, height },
 });
 
@@ -238,6 +234,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             who: "crackle",
             pose: "idle",
             facing: "right",
+            floats: JUST_OFF,
             spot: { x: 15, bottom: HALL_ROW.near, height: 42 },
           },
           {
@@ -246,6 +243,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             facing: "right",
             mood: "happy",
             beats: [{ at: 2600, pose: "victory" }],
+            floats: JUST_OFF,
             spot: { x: 36, bottom: HALL_ROW.near, height: 43 },
           },
         ],

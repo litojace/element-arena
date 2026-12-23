@@ -20,6 +20,7 @@
  * `root-hollow` (roots-hollow.ts), where Fawnfare hides, seen close; and
  * `root-above` (roots-above.ts), the hall looked down on.
  */
+import { FRAME } from "../scenery/vale-frame";
 import type { Backdrop, Floor } from "./backdrop";
 
 /** The hall's floor, as it is painted (scenery/roots-frame.ts HALL). */
@@ -111,8 +112,14 @@ export const ROOTS_BACKDROPS = {
     layers: {
       mid: [
         { picture: "roots-hall-then", across: 78 },
-        { picture: "roots-hall", across: 78, ...BACK_TO_NOW },
-        { picture: "roots-shade", across: 78, lamplit: true, ...BACK_TO_NOW },
+        { picture: "roots-hall", across: 78, always: true, ...BACK_TO_NOW },
+        {
+          picture: "roots-shade",
+          across: 78,
+          lamplit: true,
+          always: true,
+          ...BACK_TO_NOW,
+        },
       ],
     },
     ground: "painted",
@@ -137,6 +144,8 @@ export const ROOTS_BACKDROPS = {
     ground: "painted",
     light: "moon",
     lamp: { x: 42, bottom: 46, behind: true },
+    // Toward us, from that light.
+    shadows: { from: { x: 0.42 * FRAME.w, up: 46 }, reach: 0.6, dark: 0.45 },
   },
   "root-above": {
     layers: { mid: [{ picture: "roots-above" }] },

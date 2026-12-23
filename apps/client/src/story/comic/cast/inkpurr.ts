@@ -7,7 +7,6 @@ export const INKPURR_GUESTS = {
     name: "Inkpurr",
     element: "shadow",
     keeper: true,
-    girth: 1.2,
     // Its tail carries a moon higher than a champion's head; its shadow is
     // cast from a lantern at its side.
     room: { top: 170, right: 230, bottom: 130 },

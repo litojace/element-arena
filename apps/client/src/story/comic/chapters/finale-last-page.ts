@@ -8,7 +8,7 @@ import type { CharacterId } from "../../../../../../packages/shared/src/index";
 import { fountain } from "../backdrops/plaza-fountain";
 import type { ComicActor, ComicPage, ComicPanel } from "../comic-types";
 import { BOW_MS } from "../cast/fawnfare-moves";
-import { BOWED_SHADE, TUNED } from "./finale-name";
+import { TUNED } from "./finale-name";
 
 /** It trots the whole way, stops, wobbles, aims; and lands. */
 const TROT = { at: 1400, ms: 1600 };
@@ -115,7 +115,6 @@ const itsManners: ComicPanel = {
         { ...TROT, to: { x: 5 }, gait: "walk" },
         { at: BONK - 220, ms: 220, to: { x: 0 } },
       ],
-      shade: BOWED_SHADE,
       spot: { x: MEET, bottom: 8, height: 32 },
     },
   ],

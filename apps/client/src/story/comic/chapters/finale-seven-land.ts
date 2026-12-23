@@ -14,7 +14,7 @@ import type {
   PanelSpot,
 } from "../comic-types";
 import { inCard } from "../scenery/seven-cards";
-import { HALL_ROW } from "./hall-rows";
+import { HALL_ROW, JUST_OFF } from "./hall-rows";
 
 /** Each Keeper in its picture: how tall, and how far it leans, waiting. */
 const IN_PICTURES: readonly (readonly [
@@ -52,7 +52,7 @@ const pictured = (all: "wobble" | "tipped" | "lean"): ComicActor[] => {
       pose: "idle",
       facing: "right",
       layer: "mid",
-      noShadow: true,
+      noShadow: "in a dream",
       lean: all === "lean" ? LISTENS.lean : wobble,
       leans: {
         wobble: { at: WOBBLES.at + i * WOBBLES.each, ms: WOBBLES.ms },
@@ -324,7 +324,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             pose: "sit",
             facing: "right",
             layer: "mid",
-            noShadow: true,
+            noShadow: "in the air",
             begins: { up: CLOUD_COMES.from },
             legs: [{ at: CLOUD_COMES.at, ms: CLOUD_COMES.ms, to: { up: 0 } }],
             on: "its cloud",
@@ -365,7 +365,6 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             mood: "happy",
             ...dropped(6),
             floats: 9,
-            shade: { aside: 0, width: 0.7 },
             on: "the air",
             spot: { x: 84.5, bottom: 27, height: 21 },
           },
@@ -375,7 +374,6 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             facing: "left",
             ...dropped(6),
             floats: 9,
-            shade: { aside: 0, width: 0.7 },
             on: "the air",
             spot: { x: 92.5, bottom: 25, height: 21 },
           },
@@ -403,7 +401,6 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             ...kiteComes,
             // (A clear shadow, though it hangs high: a kite.)
             floats: 18,
-            shade: { aside: 0, width: 0.9 },
             on: "the air",
             spot: LUMIWICK,
           },
@@ -523,12 +520,14 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             pose: "idle",
             facing: "left",
             mood: "happy",
+            floats: JUST_OFF,
             spot: { x: 70, bottom: HALL_ROW.near, height: 38 },
           },
           {
             who: "crackle",
             pose: "idle",
             facing: "left",
+            floats: JUST_OFF,
             spot: { x: 87, bottom: HALL_ROW.near, height: 38 },
           },
         ],

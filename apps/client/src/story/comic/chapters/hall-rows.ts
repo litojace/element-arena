@@ -11,3 +11,7 @@
  * of them bigger alike.)
  */
 export const HALL_ROW = { near: 7, mid: 14, back: 21, far: 28 } as const;
+
+/** How high the Twins hover over their row (ComicActor.floats): never on
+ *  their curls, so their shadow lies under all of them. */
+export const JUST_OFF = 1;

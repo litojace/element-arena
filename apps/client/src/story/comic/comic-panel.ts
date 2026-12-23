@@ -14,11 +14,11 @@
  */
 import { noteTone } from "../octave/note-colours";
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { faceOf, girthOf, isFaceless, shadowAside } from "./cast";
+import { faceOf, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
-import { arrivesAt, cameraOf, shadeNear, stillAlpha } from "./comic-timing";
+import { arrivesAt, cameraOf, stillAlpha } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
   LAYER_DEPTH,
@@ -32,7 +32,8 @@ import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
 import { layOver, washOf } from "./figure-wash";
 import { letter } from "../lettering";
-import { el, placedFigure } from "./panel-nodes";
+import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";
+import { el, placedFigure, restShade } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import { lampNode, lampVars } from "./panel-lamp";
 import { thrownNode } from "./panel-shades";
@@ -57,11 +58,54 @@ export interface PanelCast {
 
 /** Lights that fall on the cast alone: their scenes are painted in them. */
 const LIGHTS_CAST = new Set<SceneLight>(["moon", "lanterns"]);
-/** The shadow under a figure, in shares of its height (story.css .sc-shade). */
-const SHADE_WIDTH = 0.45,
-  SHADE_HEIGHT = 0.09;
-/** How wide the body is that throws one. */
-const THROWN_WIDTH = 0.4;
+/** How wide a lamp's shadow leaves the feet, in shares of the body's width. */
+const THROWN_WIDTH = 0.75;
+
+/** Its shadows on the ground: what goes under every figure (figure-shade.ts). */
+function shadows(
+  a: ComicActor,
+  index: number,
+  cast: PanelCast,
+  panel: ComicPanel,
+) {
+  const place: Backdrop = BACKDROPS[panel.backdrop];
+  const { ground, shadows, groundEnds } = place;
+  const painted = cast.pose(a);
+  if (!painted) return [];
+  const out: HTMLElement[] = [];
+  if (ground !== "none" && !a.noShadow) {
+    // (A lamp's is its own.)
+    const falls = a.lamp === undefined ? shadows : undefined;
+    const stand = standOf(a, panel.width);
+    const floats = a.floats ?? 0;
+    const thrown = !!place.lamp && !place.lamp.behind && !stand.up;
+    const shade = el("span", "sc-shade", {
+      ...shadeStyle(painted, stand, floats, { shadows: falls, groundEnds }),
+      ...(thrown && { "--cast-dark": "0" }),
+    });
+    // A dark place's one light throws its cast, as strong as it burns.
+    if (thrown)
+      shade.append(
+        thrownNode({
+          spot: a.spot,
+          feet: feetAside(painted, stand, floats),
+          wide: bodyWide(painted) * THROWN_WIDTH,
+          place,
+          inPicture: !!a.layer,
+        }),
+      );
+    shade.dataset.who = a.who;
+    if (stand.up) shade.dataset.on = a.on;
+    if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
+    // (Its live figure takes it along as it goes: comic-rig-game.ts.)
+    shade.dataset.actor = String(index);
+    restShade(shade, a);
+    out.push(shade);
+  }
+  if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
+  // (It lies flat, whichever way its figure leans.)
+  return a.layer ? timed({ ...timingOf(a), tilts: undefined }, out) : out;
+}
 
 /** The wash its live figure has, over an actor's still. */
 function layWash(figure: HTMLCanvasElement, a: ComicActor) {
@@ -72,43 +116,7 @@ function layWash(figure: HTMLCanvasElement, a: ComicActor) {
 
 function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const painted = cast.pose(a);
-  const seen = stillAlpha(a);
   const out: HTMLElement[] = [];
-  // A soft shadow on the ground, centred under the feet (the picture's
-  // foot is at spot.bottom), on every panel that shows the ground.
-  if (place.ground !== "none" && !a.noShadow) {
-    const { aside, width } = a.shade ?? { aside: 0, width: SHADE_WIDTH };
-    const { x, bottom, height, aside: under = 0 } = a.spot;
-    const wide = width * girthOf(a.who);
-    const feet = aside + shadowAside(a.who, a.facing) * wide;
-    out.push(
-      el("span", "sc-shade", {
-        left: `${x}%`,
-        bottom: `${bottom - (a.floats ?? 0)}%`,
-        "--size": `${height}%`,
-        "--wide": `${wide / SHADE_HEIGHT}`,
-        "--aside": `${(100 * (under + feet)) / wide}%`,
-      }),
-    );
-    // A dark place's one light throws a longer one too.
-    if (place.lamp && !place.lamp.behind)
-      out[0].append(
-        thrownNode({
-          spot: a.spot,
-          feet,
-          wide: girthOf(a.who) * THROWN_WIDTH,
-          place,
-        }),
-      );
-  }
-  for (const shade of out) {
-    shade.dataset.who = a.who;
-    // (Its live figure takes it along as it goes: comic-rig-game.ts.)
-    shade.dataset.actor = String(index);
-    const near = shadeNear(a.floats ?? 0);
-    shade.style.scale = String(near);
-    shade.style.opacity = String(seen * near);
-  }
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot, a.into?.bottom);
     if (place.light === "lanterns" && !a.silhouette)
@@ -122,6 +130,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (a.echo || a.copy) figure.dataset.echo = "";
     if (a.echo) layWash(figure, a);
     figure.dataset.pose = a.pose;
+    if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     figure.classList.toggle("is-faded", !!a.faded);
@@ -129,8 +138,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
       figure.classList.add("is-hazy");
       figure.style.setProperty("--haze", String(a.haze));
     }
-    figure.style.opacity = String(seen);
-    if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
+    figure.style.opacity = String(stillAlpha(a));
     out.push(figure);
   }
   if (a.tag) {
@@ -161,6 +169,7 @@ const timingOf = ({
   at: comes?.at,
   until: leaves?.at,
   over: (comes ?? leaves)?.ms,
+  always: leaves?.always,
   grow: looms && {
     from: { x: looms.from, y: looms.from },
     about: looms.about,
@@ -210,22 +219,26 @@ function sound(s: ComicSound) {
 /** The scenery layer a prop is part of, if any. */
 const layerOf = (p: ComicProp) => ("picture" in p ? p.layer : undefined);
 
+/** Whoever stands in a layer, or before them all: no shadow over anyone. */
+function castNodes(panel: ComicPanel, cast: PanelCast, layer?: LayerName) {
+  const here = panel.actors.flatMap((a, i) =>
+    a.layer === layer ? [[a, i] as const] : [],
+  );
+  return [
+    ...here.flatMap(([a, i]) => shadows(a, i, cast, panel)),
+    ...here.flatMap(([a, i]) => actor(a, i, cast, BACKDROPS[panel.backdrop])),
+  ];
+}
+
 /**
  * A backdrop layer's slot, filled once the panel has its size
  * (comic-stage.ts), with whoever stands in its picture over it.
  */
-function layer(
-  name: LayerName,
-  panel: ComicPanel,
-  cast: PanelCast,
-  place: Backdrop,
-) {
+function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
   const slot = el("div", `sc-layer is-${name}`, {
     "--depth": String(LAYER_DEPTH[name]),
   });
-  const people = panel.actors.flatMap((a, i) =>
-    a.layer === name ? actor(a, i, cast, place) : [],
-  );
+  const people = castNodes(panel, cast, name);
   const things = (panel.props ?? []).filter((p) => layerOf(p) === name);
   if (people.length || things.length) {
     // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
@@ -264,7 +277,6 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
   if (light) figure.classList.add(`is-light-${light}`);
-  if (place.sun) figure.classList.add(`is-sun-${place.sun}`);
   if (darkSky) figure.classList.add("is-dark-sky");
   const shake = el("div", "sc-shake");
   if (panel.shake) {
@@ -275,7 +287,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const shot = el("div", "sc-shot");
   const layers = layersOf(panel.backdrop);
   for (const name of layers)
-    if (name !== "near") shot.append(layer(name, panel, cast, place));
+    if (name !== "near") shot.append(layer(name, panel, cast));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
   const props = (panel.props ?? []).filter((p) => !layerOf(p));
   for (const p of props)
@@ -285,10 +297,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     figure.classList.add("has-rings");
     shot.append(ringsNode(panel.rings));
   }
-  panel.actors.forEach((a, i) => {
-    if (!a.layer) shot.append(...actor(a, i, cast, place));
-  });
-  if (layers.includes("near")) shot.append(layer("near", panel, cast, place));
+  shot.append(...castNodes(panel, cast));
+  if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));

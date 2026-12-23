@@ -79,7 +79,7 @@ const beyond = (
   pose: "idle",
   facing: "right",
   layer: "far",
-  noShadow: true,
+  noShadow: "behind a thing",
   on: "the grass behind the houses",
   spot: { x, bottom: FEET.giants, height },
   ...more,
@@ -94,7 +94,7 @@ const floats = (
   pose: "idle",
   facing: "left",
   layer: "mid",
-  noShadow: true,
+  noShadow: "in the air",
   on: "the air",
   spot,
   ...more,
@@ -110,7 +110,11 @@ const KEEPERS: readonly ComicActor[] = [
   floats("crackle", { x: 41.4, bottom: 46, height: 13 }, { facing: "right" }),
   floats("fizz", { x: 64, bottom: 46, height: 13 }, { facing: "right" }),
   // In the pond, its water in front of it (THE_POND).
-  floats("tidelotl", { x: 81.6, bottom: 12.6, height: 32 }, { on: "the pond" }),
+  floats(
+    "tidelotl",
+    { x: 81.6, bottom: 12.6, height: 32 },
+    { on: "the pond", noShadow: "in the water" },
+  ),
 ];
 
 const FRIENDS: readonly ComicActor[] = [
@@ -141,9 +145,9 @@ const onTheBench = (who: CharacterId, aside: number): ComicActor => ({
   facing: who === "terradon" ? "left" : "right",
   mood: "happy",
   layer: "mid",
-  noShadow: true,
   on: "the bench",
-  spot: { x: BENCH_AT + aside, bottom: 9.5, height: 25 },
+  // (On the seat: lower down, they and their shadows hung in front of it.)
+  spot: { x: BENCH_AT + aside, bottom: 13.2, height: 25 },
 });
 
 /** You, on the fountain's edge, and a chin on your knee. */

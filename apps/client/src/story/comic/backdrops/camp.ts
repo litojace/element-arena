@@ -4,6 +4,7 @@
  * The cast stands on the ring of sand, at 9 to 15.
  */
 import type { Backdrop, Floor } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
 
 /** Up to the rope fence; the tents stand beside the sand (camp.ts, mid). */
 const FLOOR: Floor = {
@@ -27,6 +28,7 @@ export const CAMP_BACKDROPS = {
       mid: [{ picture: "camp-mid" }],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

@@ -9,10 +9,12 @@
  */
 import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
+import { lowestBob } from "../../animation/rig";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Facing, ThingInHand } from "./comic-types";
+import type { Stance } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -32,6 +34,8 @@ export interface PoseOrder {
   bareHead?: boolean;
   /** Only its shape (ComicActor.silhouette). */
   silhouette?: boolean;
+  /** Without its skin's effects (ComicActor.noEffects). */
+  noEffects?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** The side an arm holds on at (ComicActor.grips). */
@@ -83,6 +87,7 @@ export const poseKey = (p: PoseOrder) =>
     p.emptyHands ? "empty-handed" : "",
     p.bareHead ? "bare-headed" : "",
     p.silhouette ? "silhouette" : "",
+    p.noEffects ? "no-effects" : "",
     p.light ?? "",
     p.grips ?? "",
     p.crest ?? "",
@@ -206,6 +211,8 @@ export interface PaintedPose {
    * hat or a halo makes nobody smaller, nor a flame left at home bigger.
    */
   figure: PoseBox;
+  /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
+  stance: Stance;
 }
 
 /** Whether the rig plays this move from its pose flags, not trigger(). */
@@ -240,9 +247,17 @@ export function poseFor(
     // No skin ring on the painted road: at the fight's perspective it sat
     // too wide on the ground (owner, 18 Dec).
     skinGround: false,
-    noEffects: order.silhouette,
+    noEffects: order.silhouette || order.noEffects,
     softPuffs: true,
   };
+}
+
+/** When a still's pose starts and ends: one that floats ends it at its lowest,
+ *  so that in its panel it bobs over its line, never through it. */
+function heldFor({ who, at, pose }: PoseOrder) {
+  const soonest = 5000 + at * 1000;
+  const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
+  return { start: end - at * 1000, end };
 }
 
 /** Hold each rig still `at` seconds into its pose, as its own frames would. */
@@ -252,9 +267,8 @@ export function holdStill(
   x: number,
   y: number,
 ) {
-  const start = 5000;
+  const { start, end } = heldFor(order);
   if (!heldMove(order.pose)) rig.trigger(order.pose, start, TRIGGER_MS);
-  const end = start + order.at * 1000;
   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
     rig.render(
       {

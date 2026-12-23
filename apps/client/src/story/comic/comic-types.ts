@@ -99,6 +99,26 @@ export interface ThingInHand {
   fillsHands?: true;
 }
 
+/** Why a figure has no shadow on the ground under it. */
+export type NoShadow =
+  /** Its feet are out of the frame. */
+  | "cut off"
+  /** Up in the air, no ground under it in the picture. */
+  | "in the air"
+  | "in the water"
+  /** In or behind a thing that hides its feet: a boat, a sill, a hammock. */
+  | "behind a thing"
+  /** Inside a dream's bubble, or a vision. */
+  | "in a dream"
+  /** It hangs from something, or holds on up a wall. */
+  | "hanging"
+  /** A shadow lies flat, and what it stands on tips. */
+  | "the ground tips"
+  /** The backdrop or a prop paints its shadow already. */
+  | "painted"
+  /** So much light that nothing has one (chapter 5's Atrium, all white). */
+  | "all light";
+
 /** A backdrop layer someone can stand in (ComicActor.layer). */
 export type SceneryLayer = LayerName;
 
@@ -197,13 +217,13 @@ export interface ComicActor {
    * in a row stands on one line (tests/visual/comic-feet.ts).
    */
   on?: string;
-  /** No long morning shadow on the ground (a close-up, a figure cut off). */
-  noShadow?: boolean;
   /**
-   * That shadow under a figure longer than it is tall: how far right of its
-   * middle, and how wide, in shares of its height (0, SHADE_WIDTH).
+   * How wide the top of that thing is, in the figure's heights, if it is
+   * narrower than the figure (a post): the shadow stays on it.
    */
-  shade?: { aside: number; width: number };
+  onWide?: number;
+  /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
+  noShadow?: NoShadow | true;
   /**
    * It holds its move all through the panel (a headbutt that landed)
    * instead of playing it once. Only guests with one to hold.
@@ -265,7 +285,14 @@ export interface ComicActor {
    * with `stillThere`, where its going is all the panel is about.
    */
   comes?: { at: number; ms: number };
-  leaves?: { at: number; ms: number; stillThere?: true };
+  leaves?: {
+    at: number;
+    ms: number;
+    stillThere?: true;
+    /** Of a layer: its going is the story, so it plays with Reduce motion
+     *  too (PictureTiming.always). */
+    always?: true;
+  };
   /**
    * An Echo: see-through, as one figure, in the violet it has in a fight
    * (figure-wash.ts). "dense": less see-through, before a wall whose lines
@@ -277,6 +304,8 @@ export interface ComicActor {
    * see-through, in its own colours.
    */
   copy?: boolean;
+  /** Without its skin's smoke and sparks: on a white page they read as dirt. */
+  noEffects?: boolean;
 }
 
 /**

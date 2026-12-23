@@ -57,7 +57,6 @@ export const hunt = (without: readonly CharacterId[] = []): ComicActor[] =>
         layer: "mid",
         silhouette: true,
         haze,
-        noShadow: true,
         spot: { x, bottom, height },
       })),
   );

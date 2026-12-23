@@ -41,7 +41,6 @@ const sitsToListen = ([who, x, bottom, at]: (typeof RING)[number]): [
     facing: x < 44 ? "right" : x > 56 ? "left" : "down",
     layer: "mid",
     echo: true,
-    noShadow: true,
     spot: { x, bottom, height: 26 },
   } as const;
   const sits = { at, ms: 380 };
@@ -102,9 +101,8 @@ const longAgo = (who: "terradon" | "mossloth", x: number): ComicActor => ({
   mood: "dizzy",
   layer: "mid",
   faded: true,
-  noShadow: true,
   spot: { x, bottom: HALL_ROW.mid, height: 30 },
-  leaves: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over },
+  leaves: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over, always: true },
 });
 
 /** Panel 12: the seven names, one after another, and then nothing. */
@@ -139,7 +137,6 @@ const farHalf = (): ComicActor[] =>
     pose: "sit",
     facing: x < 44 ? "right" : x > 56 ? "left" : ("down" as Facing),
     layer: "mid",
-    noShadow: true,
     spot: { x, bottom, height: 23 },
   }));
 
@@ -192,7 +189,6 @@ const itIsUp = {
       pose: "sit",
       facing: "left",
       lean: 58,
-      noShadow: true,
       has: SNAIL_LYING,
       moods: [
         { at: 0, mood: "happy" },
@@ -201,6 +197,7 @@ const itIsUp = {
       begins: { x: WALKS_IN.from },
       legs: [{ at: 0, ms: WALKS_IN.ms, to: { x: 0 }, rides: true }],
       on: "Terradon's back",
+      noShadow: "behind a thing",
       spot: flatOutOn(RIDER_STOPS),
     },
   ],
@@ -282,7 +279,6 @@ export const FINALE_SEED: Comic = {
               pose: "sit",
               facing: "down",
               mood: "happy",
-              shade: { aside: 0, width: 0.6 },
               spot: { x: 56, bottom: HALL_ROW.mid, height: 28 },
             },
             {
@@ -304,7 +300,6 @@ export const FINALE_SEED: Comic = {
               holds: [{ at: 2700, pose: "sit" }],
               facing: "right",
               echo: true,
-              noShadow: true,
               spot: { x: 27.5, bottom: HALL_ROW.near, height: 44 },
             },
             {
@@ -581,7 +576,6 @@ export const FINALE_SEED: Comic = {
               pose: "sit",
               facing: "down",
               mood: "dizzy",
-              shade: { aside: 0, width: 0.6 },
               spot: { x: 53, bottom: HALL_ROW.near, height: 25 },
             },
             {

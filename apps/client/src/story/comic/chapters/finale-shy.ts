@@ -35,7 +35,6 @@ const onlooker = (who: ComicActor["who"], x: number): ComicActor => ({
   pose: "idle",
   facing: x < 50 ? "right" : "left",
   layer: "mid",
-  noShadow: true,
   spot: { x, bottom: HALL_ROW.far, height: 25 },
 });
 
@@ -209,7 +208,7 @@ export const FINALE_SHY: Comic = {
               mood: "hurt",
               moods: [{ at: TING, mood: "happy" }],
               facing: "left",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 50, bottom: -19, height: 50, aside: 0.06 },
             },
             {
@@ -220,7 +219,7 @@ export const FINALE_SHY: Comic = {
               leans: { at: TING - 900, ms: 900 },
               moods: [{ at: 600, mood: "happy" }],
               facing: "right",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 50, bottom: -3.5, height: 66, aside: -0.465 },
             },
           ],
@@ -279,14 +278,14 @@ export const FINALE_SHY: Comic = {
                 { at: 0, facing: "right" },
                 { at: 2800, facing: "left" },
               ],
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 37, bottom: -6, height: 60 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
-              noShadow: true,
+              noShadow: "cut off",
               spot: OVER_YOUR_SHOULDER.you,
             },
           ],

@@ -7,7 +7,6 @@ export const PRISMELL_GUEST = {
     name: "Prismell",
     element: "light",
     keeper: true,
-    girth: 2,
     prepare: async () =>
       (
         await withKeeperArt("prismell", import("./prismell-rig"))

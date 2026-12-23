@@ -16,7 +16,6 @@ const sitsDown = (who: OldOne, x: number, at: number): ComicActor => ({
   holds: [{ at, pose: "sit" }],
   facing: "left",
   echo: true,
-  noShadow: true,
   has: MOSS[who].side,
   spot: { x, bottom: 15, height: 34 },
 });
@@ -72,7 +71,6 @@ const crest = (): ComicActor[] =>
       layer: "mid",
       silhouette: true,
       haze,
-      noShadow: true,
       comes: BURST_IN,
       spot: { x, bottom, height },
     })),
@@ -117,7 +115,6 @@ const inTheHall = ([who, x, bottom, height]: Standing) =>
     pose: "idle",
     facing: lit(x),
     layer: "mid",
-    noShadow: true,
     spot: { x, bottom, height },
   }) as const;
 /** As they are, once the light is lower. */
@@ -209,7 +206,6 @@ const ringAndMiddle = (): ComicActor[] => {
       pose: "sit",
       facing: "down",
       mood: "dizzy",
-      noShadow: true,
       spot: { x: 53.5, bottom: 28, height: 17 },
     },
     {
@@ -288,7 +284,6 @@ const echoesComing = (): ComicActor[] =>
     facing: x < 50 ? "right" : "left",
     layer: "mid",
     echo: true,
-    noShadow: true,
     comes: { at: 1000 + i * 150, ms: 600 },
     spot: { x, bottom, height: 21 - bottom / 12 },
   })).sort((a, b) => b.spot.bottom - a.spot.bottom);
@@ -455,7 +450,7 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "down",
-              noShadow: true,
+              noShadow: "behind a thing",
               spot: { x: 50, bottom: 9, height: 68 },
               beats: [
                 // Pressing harder.
@@ -506,7 +501,7 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "up",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 50, bottom: -3, height: 37 },
             },
           ],
@@ -564,7 +559,6 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "left",
-              shade: { aside: 0.1, width: 0.5 },
               spot: { x: 55, bottom: HALL_ROW.near, height: 32 },
             },
           ],
@@ -609,7 +603,6 @@ export const FINALE_REVEAL: Comic = {
               holds: [{ at: 800, pose: "hurt" }],
               moods: [{ at: 800, mood: "hurt" }],
               facing: "right",
-              shade: { aside: -0.1, width: 0.5 },
               spot: { x: 36, bottom: HALL_ROW.near, height: 42 },
               beats: [{ at: 820, pose: "blink" }],
             },
@@ -666,7 +659,6 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "left",
-              shade: { aside: 0.1, width: 0.5 },
               spot: { x: 46, bottom: HALL_ROW.near, height: 32 },
             },
             {
@@ -720,8 +712,6 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "right",
-              // Crouched, its feet are behind its middle.
-              shade: { aside: -0.1, width: 0.5 },
               spot: { x: 36, bottom: HALL_ROW.near, height: 32 },
             },
             {
@@ -778,7 +768,6 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "down",
-              noShadow: true,
               spot: { x: 60, bottom: HALL_ROW.back, height: 34 },
             },
             {
@@ -799,7 +788,7 @@ export const FINALE_REVEAL: Comic = {
               who: "you",
               pose: "idle",
               facing: "up",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 34, bottom: -46, height: 88 },
             },
           ],
@@ -858,7 +847,6 @@ export const FINALE_REVEAL: Comic = {
                 { at: 1200, mood: "dizzy" },
               ],
               facing: "left",
-              shade: { aside: 0.1, width: 0.5 },
               spot: { x: 59, bottom: HALL_ROW.near, height: 40 },
             },
           ],

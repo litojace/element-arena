@@ -24,7 +24,6 @@ const dozing = (
   asleep: true,
   facing: x < 50 ? "right" : "left",
   layer: "mid",
-  noShadow: true,
   spot: { x, bottom: HALL_ROW.far, height },
 });
 

@@ -33,7 +33,6 @@ const old = (who: OldOne, x: number, looks: "left" | "down"): ComicActor[] => {
     who,
     pose: "sit",
     echo: true,
-    noShadow: true,
     spot: { x, bottom: 15, height: 34 },
   } as const;
   return [
@@ -49,7 +48,6 @@ const onItsFeet = (who: OldOne, x: number, at: number): ComicActor => ({
   holds: [{ at, pose: "idle" }],
   facing: "left",
   echo: true,
-  noShadow: true,
   has: MOSS[who].side,
   spot: { x, bottom: 7, height: 47 },
 });
@@ -80,7 +78,7 @@ export const FINALE_TUNNEL: Comic = {
               pose: "idle",
               facing: "right",
               spot: { x: 44, bottom: -4, height: 58 },
-              noShadow: true,
+              noShadow: "cut off",
               // It draws itself in, as small as its voice.
               lean: 5,
               leans: { at: 300, ms: 500 },
@@ -90,7 +88,7 @@ export const FINALE_TUNNEL: Comic = {
               pose: "idle",
               facing: "left",
               spot: { x: 66, bottom: -4, height: 62 },
-              noShadow: true,
+              noShadow: "cut off",
               beats: [{ at: 2100, pose: "blink" }],
             },
           ],
@@ -190,7 +188,7 @@ export const FINALE_TUNNEL: Comic = {
               on: "the hole",
               into: { bottom: HOLE.lip },
               begins: { up: 7.5 },
-              noShadow: true,
+              noShadow: "behind a thing",
               beats: [
                 { at: 150, pose: "skill2" },
                 { at: 900, pose: "basic" },
@@ -201,7 +199,7 @@ export const FINALE_TUNNEL: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "left",
-              noShadow: true,
+              noShadow: "behind a thing",
               spot: { x: 63, bottom: HOLE.lip - 38, height: 34 },
               on: "the hole",
               into: { bottom: HOLE.lip },

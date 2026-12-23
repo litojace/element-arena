@@ -1,7 +1,11 @@
 /** A dark place's one light in a comic: where it stands, and which way shadows fall from it. */
 import { describe, expect, it } from "vitest";
 import { ROOTS_BACKDROPS } from "../../apps/client/src/story/comic/backdrops/roots";
-import { lampAt, thrown } from "../../apps/client/src/story/comic/panel-shades";
+import {
+  footAt,
+  lampAt,
+  thrown,
+} from "../../apps/client/src/story/comic/panel-shades";
 import { HALL } from "../../apps/client/src/story/comic/scenery/roots-frame";
 import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 
@@ -22,6 +26,20 @@ describe("the hall's light", () => {
     const left = 0.78 * 800 - 0.78 * 260 * 4;
     expect(east.x).toBeCloseTo(left + 0.5 * 260 * 4);
     expect(east.x).toBeLessThan(400);
+  });
+});
+
+describe("who stands in the hall's picture", () => {
+  const hallEast = ROOTS_BACKDROPS["root-east"];
+  const spot = { x: 58, bottom: 28, height: 25 };
+  it("is on the same side of the light in a shot as in the picture", () => {
+    const panel = { width: 800, height: 260 };
+    const at = { spot, feet: 0, place: hallEast };
+    // 8% of the picture to the right of its light, whatever the shot shows.
+    const { x } = footAt({ ...at, inPicture: true }, panel);
+    expect(x - lampAt(hallEast, panel).x).toBeCloseTo(0.08 * 260 * 4);
+    // Before the picture a spot is in percent of the panel.
+    expect(footAt(at, panel).x).toBeCloseTo(0.58 * 800);
   });
 });
 

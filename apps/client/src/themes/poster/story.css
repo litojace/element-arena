@@ -225,23 +225,50 @@
 :root[data-ui="poster"] .story-comic .sc-panel.is-scenery {
   background: var(--paper);
 }
-/* A figure's long morning shadow on the road, pointing east (the sun is
-   low in the west, behind you). */
+/* A figure's shadow on the ground (story/comic/figure-shade.ts): its
+   contact, dark and right under the feet, and under that its cast, soft and
+   as big as its body, falling as the place's painted shadows do. Gradients,
+   no blur, so it costs nothing to move. */
+:root[data-ui="poster"] .story-comic .sc-panel {
+  /* The painters' shade (scenery/paint/brush.ts castShade), a little deeper. */
+  --shade: 26, 17, 18;
+  --contact: 0.72;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-light-moon {
+  --shade: 6, 5, 16;
+  /* Night stone is dark itself: the feet's own shadow has to beat it. */
+  --contact: 0.92;
+}
 :root[data-ui="poster"] .story-comic .sc-shade {
   position: absolute;
-  height: calc(var(--size) * 0.09);
-  aspect-ratio: var(--wide) / 1;
-  /* Centred under the feet (--aside: Guest.feetBehind, PanelSpot.aside,
-     ComicActor.shade), a little more below them than above, so the
-     feet stand on it. Dark enough to read on the brown burst ground too. */
-  translate: calc(-50% + var(--aside, 0%)) 40%;
+  /* Centered under the feet (figure-shade.ts). */
+  --across: calc(-50% + var(--aside));
+  translate: var(--across) var(--down);
   background: radial-gradient(
     closest-side,
-    rgba(13, 13, 15, 0.6),
-    rgba(13, 13, 15, 0.42) 50%,
-    rgba(13, 13, 15, 0)
+    rgba(var(--shade), calc(var(--contact) * var(--near, 1))),
+    rgba(var(--shade), calc(var(--contact) * var(--near, 1) * 0.84)) 45%,
+    rgba(var(--shade), 0)
   );
   pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-shade::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: var(--cast-size);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: var(--cast);
+  opacity: var(--cast-dark);
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--shade)),
+    rgba(var(--shade), 0.9) 38%,
+    rgba(var(--shade), 0.46) 68%,
+    rgba(var(--shade), 0)
+  );
 }
 /* The shadow a lamp behind a figure throws in front of it (cast-shadow.ts):
    its picture turned over at its feet and pushed away from the lamp. */

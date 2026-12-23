@@ -385,20 +385,48 @@ export function shadowProblems(page: Page) {
     const bodyOf = (you: HTMLCanvasElement) => {
       const { width, height } = you;
       const px = you.getContext("2d")!.getImageData(0, 0, width, height).data;
-      const rows = new Uint32Array(height),
-        columns = new Uint32Array(width);
+      const rows = new Uint32Array(height);
       for (let i = 0; i < width * height; i++)
-        if (px[i * 4 + 3] >= 200) {
-          rows[Math.floor(i / width)]++;
-          columns[i % width]++;
-        }
-      const own = (n: number, _: number, all: Uint32Array) =>
-        n >= Math.max(3, all.length * 0.04);
+        if (px[i * 4 + 3] >= 200) rows[Math.floor(i / width)]++;
+      const own = (n: number) => n >= Math.max(3, width * 0.04);
       const box = you.getBoundingClientRect();
-      const middle = (columns.findIndex(own) + columns.findLastIndex(own)) / 2;
+      const last = rows.findLastIndex(own) + 1,
+        tall = last - rows.findIndex(own);
+      /** Its soles: the broad parts of its rows up to `up` of its height from
+       *  its lowest. A cape's hem hangs as low beside them, in points. */
+      const solesIn = (up: number) => {
+        const parts: { from: number; to: number }[] = [];
+        for (let x = 0; x < width; x++) {
+          let solid = false;
+          for (let y = Math.floor(last - tall * up); y < last; y++)
+            solid ||= px[(y * width + x) * 4 + 3] >= 200;
+          if (!solid) continue;
+          const part = parts.at(-1);
+          if (part?.to === x) part.to++;
+          else parts.push({ from: x, to: x + 1 });
+        }
+        const broadest = Math.max(...parts.map((p) => p.to - p.from));
+        // (A foot is a tenth of its height across or more, a hem's point half
+        // that; a bag set down beside it is broader, and stands there too.)
+        return parts.filter(
+          (p) => p.to - p.from >= Math.min(broadest, tall * 0.07),
+        );
+      };
+      /** The middle of its soles, on the page. */
+      const middleOf = (soles: { from: number; to: number }[]) => {
+        const across = soles.reduce((sum, p) => sum + p.to - p.from, 0);
+        const middle =
+          soles.reduce((sum, p) => sum + (p.to ** 2 - p.from ** 2) / 2, 0) /
+          across;
+        return box.left + (box.width * middle) / width;
+      };
+      const soles = solesIn(0.02);
       return {
-        foot: box.top + (box.height * (rows.findLastIndex(own) + 1)) / height,
-        middle: box.left + (box.width * (middle + 0.5)) / width,
+        foot: box.top + (box.height * last) / height,
+        // (Leaning, painted so, its back foot is a touch off the floor.)
+        feet: [middleOf(soles), middleOf(solesIn(0.04))],
+        heel: box.left + (box.width * soles[0].from) / width,
+        toe: box.left + (box.width * soles.at(-1)!.to) / width,
       };
     };
     const out: string[] = [];
@@ -423,17 +451,22 @@ export function shadowProblems(page: Page) {
         return;
       }
       const s = shade.getBoundingClientRect();
-      // A low sun's shades reach away from it, 22% of their own width off the
-      // feet (story-scenery.css .is-sun-left, .is-sun-right).
-      const away = panel.classList.contains("is-sun-left")
-        ? 0.22
-        : panel.classList.contains("is-sun-right")
-          ? -0.22
-          : 0;
-      const dx = s.x + s.width * (0.5 - away) - body.middle;
-      const dy = s.y + s.height / 2 - body.foot;
-      if (Math.abs(dx) > s.width * 0.1)
-        out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);
+      // Up on a thing it is as wide as the whole low body, so the feet may lie
+      // to one side of it (sitting, turned aside), but never past its ends.
+      const past = Math.max(s.left - body.heel, body.toe - s.right);
+      const spans = !!shade.dataset.on && !shade.dataset.onWide;
+      if (spans && past > s.width * 0.1)
+        out.push(`panel ${i}: your feet ${past.toFixed(1)} px past its shadow`);
+      const [dx] = body.feet
+        .map((feet) => s.x + s.width / 2 - feet)
+        .sort((a, b) => Math.abs(a) - Math.abs(b));
+      // (Up on a thing it ends at the feet's line: figure-shade.ts.)
+      const middle = shade.dataset.on ? s.bottom : s.y + s.height / 2;
+      const dy = middle - body.foot;
+      if (!spans && Math.abs(dx) > s.width * 0.1)
+        out.push(
+          `panel ${i}: shadow ${dx.toFixed(1)} px off your feet, across`,
+        );
       if (Math.abs(dy) > s.height * 0.25)
         out.push(`panel ${i}: shadow ${dy.toFixed(1)} px off your feet`);
     });
@@ -441,16 +474,30 @@ export function shadowProblems(page: Page) {
   });
 }
 
+/** Whose shadow is too narrow for it, up on a thing (the harness says how). */
+const narrowShadows = (page: Page) =>
+  page.evaluate(async () => {
+    const path = "/comic-cast-shadows.ts";
+    const harness = (await import(
+      path
+    )) as typeof import("./harness/comic-cast-shadows");
+    return harness.narrowOnThings();
+  });
+
 /**
  * The same once the live cast is where it stays: `settle` ends the CSS, not
  * a rig still on its way (a leap onto a jetty), and its shadow goes with it.
  */
 async function restingShadows(page: Page) {
   const until = Date.now() + 10_000;
-  let found = await shadowProblems(page);
+  const look = async () => [
+    ...(await shadowProblems(page)),
+    ...(await narrowShadows(page)),
+  ];
+  let found = await look();
   while (found.length && Date.now() < until) {
     await page.waitForTimeout(250);
-    found = await shadowProblems(page);
+    found = await look();
   }
   return found;
 }

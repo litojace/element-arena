@@ -10,7 +10,6 @@ export const LUMIWICK_GUEST = {
     name: "Lumiwick",
     element: "fire",
     keeper: true,
-    girth: 1.2,
     face: { front: FACE, side: FACE },
     prepare: async () =>
       (
