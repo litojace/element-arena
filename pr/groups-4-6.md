@@ -34,7 +34,12 @@ Branch `claude/signature-effects-pictures` (never merged): `group4/`, `group5/`,
 
 ## Checks
 
-TO FILL AFTER THE MERGE WITH MAIN
+Run locally with main (d2df85ffa) merged in:
+
+- Unit and integration: 8,651 passed, 1 skipped.
+- Browser, 262 passed, none failed: 17 in the battle (`effect-budget`, `match-nothing-loads`, `match-flow-budget`, `cosmetic-displays`), 58 on the Lobby, 98 in the Shop, previews and results, 89 language checks.
+- Typecheck clean.
+- The frame-rate specs were not run again after the merge; CI runs them.
 
 ## Lane
 
