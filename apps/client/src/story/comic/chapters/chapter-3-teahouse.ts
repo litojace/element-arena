@@ -93,7 +93,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
       id: "no-luck",
       panels: [
         {
-          backdrop: "gardens-wide-copies",
+          backdrop: "gardens-wide-crowded",
           width: 1,
           ms: 4400,
           props: [

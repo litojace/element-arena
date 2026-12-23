@@ -136,7 +136,7 @@ export const CHAPTER_3_MAZE: Comic = {
       id: "echoes-on-the-roof",
       panels: [
         {
-          backdrop: "gardens-wide-copies",
+          backdrop: "gardens-wide-crowded",
           width: 1,
           ms: 4400,
           props: [
