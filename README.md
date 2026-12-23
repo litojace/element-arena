@@ -41,3 +41,7 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
   before and now (d155a971c); `eight-unchanged.webp`: the other eight on them;
   the five in the Lobby and the Shop; and three auras at 852x393 and on a
   desktop. In `9-final-shadow/` and in `clips/` these five are as before.
+- `11-words/`: the new descriptions (claude/shop-aura-words, 1cee8d826) in six
+  languages: Gear's in an item's preview at 667x375, Crystal's on the Shop's
+  deal of the day on a desktop. That branch still draws the auras as they are
+  on main; only the words are to be judged here.
