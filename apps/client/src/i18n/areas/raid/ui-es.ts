@@ -86,7 +86,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.attacks.mini": "{name}: {summary}",
   "raid.attacks.howTo": "Cómo superarlo",
   "raid.rewards.soon":
-    "Cada jefe trae sus propios títulos, aspecto, aura, entrada, marco y pose de victoria.",
+    "Cada jefe trae sus propios títulos, skin, aura, entrada, marco y pose de victoria.",
   "raid.rewards.loading": "Cargando tu progreso…",
   "raid.rewards.login": "Inicia sesión para ver tu progreso.",
   "raid.rewards.earned": "{earned} de {total} conseguidos",
@@ -101,9 +101,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.guide.chapters": "Tres capítulos",
   "raid.guide.tricks": "Trucos de luchadores",
   "raid.guide.rules.revive":
-    "Solo: una autorreanimación y el jefe con un poco menos de vida. En equipo se reaniman entre ustedes. Los raids nunca cambian tu puntuación PvP.",
+    "Solo: una autorreanimación y el jefe con un poco menos de vida. En equipo se reaniman entre ustedes. Los raids nunca cambian tus puntos PvP.",
   "raid.guide.rules.noRevive":
-    "Solo: sin reanimación contra un jefe ★★★, y el jefe con un poco menos de vida. En equipo se reaniman entre ustedes. Los raids nunca cambian tu puntuación PvP.",
+    "Solo: sin reanimación contra un jefe ★★★, y el jefe con un poco menos de vida. En equipo se reaniman entre ustedes. Los raids nunca cambian tus puntos PvP.",
 
   "raid.preview.kicker": "Premio de raid · {boss}",
   "raid.preview.everyBoss": "Todos los jefes",
@@ -145,12 +145,12 @@ const lines: Lines<typeof raidUi> = {
   "raid.goal.statLater": "Cuenta desde la próxima actualización de raids",
   "raid.goal.total": "{n}/{max} victorias sumando todos los jefes",
   "raid.next.title": "Tu próximo premio",
-  "raid.next.open": "Abre las Raids para ver tu progreso.",
+  "raid.next.open": "Abre los Raids para ver tu progreso.",
   "raid.next.loading": "Cargando tu progreso de premios…",
   "raid.next.milestone": "Tu próximo hito",
   "raid.next.allName": "Todos los premios por hitos conseguidos",
   "raid.next.allText":
-    "Prueba con otro campeón, otro jefe o una victoria más rápida.",
+    "Prueba con otro luchador, otro jefe o una victoria más rápida.",
 
   "raid.brief.kicker": "Raid de jefe · cooperativo",
   "raid.brief.name": "{boss} {trait}",
@@ -163,7 +163,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.brief.meta.soloRevive":
     "Tres fases · una pelea compartida · Solo · una autorreanimación",
   "raid.brief.meta.team":
-    "Tres fases · una pelea compartida · Equipo · párate junto a quien caiga para reanimarlo",
+    "Tres fases · una pelea compartida · Equipo · ponte junto a quien caiga para reanimarlo",
   "raid.brief.ready": "¡Listo!",
   "raid.brief.readyLabel": "Listo: empezar el raid",
   "raid.brief.waiting": "Esperando al equipo…",
@@ -172,7 +172,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.brief.loadingLabel": "Cargando la arena",
   "raid.brief.goal": "Tu objetivo",
   "raid.brief.alive": "Sigue con vida",
-  "raid.brief.tricks": "Trucos de campeones",
+  "raid.brief.tricks": "Trucos de luchadores",
   "raid.brief.trick": "{who} · {fighter}",
   "raid.brief.you": "Tú",
   "raid.solo.noRevive": "Sin reanimar en solitario a ★★★ · un KO y se acaba",
@@ -237,7 +237,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.gloomshade.3.cue":
     "Tus íconos de maldición desaparecen al recuperarte.",
   "raid.how.gloomshade.avoid":
-    "Sal de las rutas de zarpazo y de las manos de sombra. Tres maldiciones te dejan Embrujado.",
+    "Sal de las rutas de zarpazo y de las manos de sombra. Tres maldiciones te embrujan.",
   "raid.how.somnara.goal":
     "Lee la secuencia de runas y pisa las plataformas que coinciden, en orden.",
   "raid.how.somnara.1": "Lee el sueño",
@@ -251,7 +251,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.somnara.2.action":
     "Pisa la plataforma de la primera runa y luego la siguiente. Sigue el orden mostrado.",
   "raid.how.somnara.2.cue": "Cada paso correcto avanza la secuencia.",
-  "raid.how.somnara.3": "Ataca en la apertura",
+  "raid.how.somnara.3": "Ataca mientras está expuesto",
   "raid.how.somnara.3.action":
     "Completa la secuencia y usa tus habilidades más fuertes mientras Snoozaku está expuesto.",
   "raid.how.somnara.3.cue": "Repite cuando aparezca un nuevo sueño.",
@@ -271,7 +271,7 @@ const lines: Lines<typeof raidUi> = {
     "Forma una cadena: tragaluz → tú → espejos → corazón.",
   "raid.how.prismatail.3": "Ataca cuando se abra el escudo",
   "raid.how.prismatail.3.action":
-    "Usa tus habilidades más fuertes en cuanto aparezca CORAZÓN ABIERTO.",
+    "Usa tus habilidades más fuertes en cuanto aparezca CORAZÓN EXPUESTO.",
   "raid.how.prismatail.3.cue": "Reconecta la luz cuando vuelva el escudo.",
   "raid.how.prismatail.avoid":
     "Abanico: sal de la cuña con el color y los puntos del emblema. Destello: mantén Apartar vista hasta que pase.",
@@ -319,7 +319,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.storm-twins.avoid":
     "Aléjate del enlace de rayos. Sal de los círculos de explosión marcados.",
 
-  "raid.art.opening": "APERTURA: ¡ATACA!",
+  "raid.art.opening": "¡AHORA: ATACA!",
   "raid.art.pillar": "PILAR",
   "raid.art.core": "NÚCLEO ABIERTO",
   "raid.art.reviving": "REANIMANDO",
@@ -435,8 +435,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.relay":
     "Relevo tragaluz → jugador → espejos → corazón. Presiona Girar espejo para girarlos.",
   "raid.cue.chargeLocked": "¡Embestida fijada: sal del carril!",
-  "raid.cue.chargeYouTeach": "¡Va por ti: lleva la embestida contra un pilar!",
-  "raid.cue.chargeYou": "¡Va por ti: atrae la embestida!",
+  "raid.cue.chargeYouTeach":
+    "¡Viene por ti: lleva la embestida contra un pilar!",
+  "raid.cue.chargeYou": "¡Viene por ti: atrae la embestida!",
   "raid.cue.chargeTeach": "¡Va por {name}: lleva la embestida contra un pilar!",
   "raid.cue.charge": "¡Va por {name}: atrae la embestida!",
   "raid.cue.avalancheYou":
@@ -498,7 +499,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.whirlpool": "¡Se forma un remolino: aléjate del centro!",
   "raid.cue.prisonYou": "¡Una burbuja se cierra sobre ti!",
   "raid.cue.prison": "¡Una burbuja se cierra sobre {name}!",
-  "raid.cue.haunted": "¡Embrujado: ve a la luz de un farol para limpiarte!",
+  "raid.cue.haunted": "¡Te embrujaron: ve a la luz de un farol para limpiarte!",
   "raid.cue.nightfall":
     "¡Anochecer: métete en un charco de luz de luna o de farol!",
   "raid.cue.pounceYou":
@@ -561,7 +562,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.solved":
     "¡Sueño resuelto: golpea el corazón brillante de Snoozaku!",
   "raid.cue.lullaby":
-    "¡Anillos de Nana: salta! Con tres cargas de Modorra te duermes.",
+    "¡Anillos de Arrullo: salta! Con tres cargas de Modorra te duermes.",
   "raid.cue.trunk": "¡Trompazo: sal del carril marcado!",
   "raid.cue.dreamBubbles": "Revienta las Burbujas de Sueño o déjalas atrás.",
   "raid.cue.eclipse":
@@ -627,7 +628,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.buff.fireproof.unit": "velocidad en braseros",
   "raid.buff.fireproof.trigger": "Resiste el fuego · enciende braseros antes",
   "raid.buff.fireproof.second": "daño del suelo",
-  "raid.buff.polished.unit": "alcance de relevo (px)",
+  "raid.buff.polished.unit": "alcance de relevo",
   "raid.buff.polished.trigger": "Lleva la luz del sol sin quemarte",
   "raid.buff.lucid.value": "1.ª",
   "raid.buff.lucid.unit": "runa revelada",
@@ -639,7 +640,7 @@ const lines: Lines<typeof raidUi> = {
 
   "raid.paused.title": "Alguien de tu equipo se desconectó",
   "raid.paused.text": "El raid está en pausa mientras vuelve.",
-  "raid.result.won": "¡{boss} derrotado!",
+  "raid.result.won": "¡Venciste a {boss}!",
   "raid.result.lost.storm-twins": "La tormenta vuelve a formarse",
   "raid.result.lost.emberwing": "El cielo sigue ardiendo",
   "raid.result.lost.prismatail": "El corazón sigue protegido",
@@ -647,11 +648,11 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.lost.somnara": "El sueño sigue a la deriva",
   "raid.result.lost.gloomshade": "La noche continúa",
   "raid.result.lost.grumblecrag": "La montaña sigue en pie",
-  "raid.result.soloAgain": "Mismo campeón y reto · elige ritos nuevos",
+  "raid.result.soloAgain": "Mismo luchador y reto · elige ritos nuevos",
   "raid.result.teamAgain": "{n}/{all} listos · todos confirman para repetir",
   "raid.result.exit": "Volver al menú",
   "raid.result.change": "Cambiar",
-  "raid.result.changeLabel": "Cambiar de campeón o de reto",
+  "raid.result.changeLabel": "Cambiar de luchador o de reto",
   "raid.result.waiting": "Esperando…",
   "raid.result.waitingLabel": "Esperando al equipo",
   "raid.result.again": "Repetir",
@@ -681,7 +682,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.disconnected":
     "Alguien de tu equipo se desconectó. Vuelve al Lobby para completar el grupo.",
   "raid.tip.storm-twins":
-    "Baja las dos barras antes de rematar a ninguno. Junta signos de Polaridad opuestos y remata a los dos durante la cuenta atrás.",
+    "Baja las dos barras antes de rematar a ninguno. Junta signos de Polaridad opuestos y remata a los dos durante la cuenta regresiva.",
   "raid.tip.emberwing":
     "Enciende los tres braseros a la vez para derribar a Lumiwick. En solitario las llamas duran más. Sepárense con las Marcas de Calor y guarda las Definitivas para el corazón abierto.",
   "raid.tip.prismatail":
@@ -760,17 +761,17 @@ const lines: Lines<typeof raidUi> = {
   "raid.score.raider": "Jugador",
   "raid.score.damage": "Daño",
   "raid.score.damageTitle": "Daño hecho",
-  "raid.score.revives": "Rescates",
+  "raid.score.revives": "Reanimaciones",
   "raid.playHow.solo.title": "Tú contra {boss}",
   "raid.playHow.solo.health": "La vida del jefe se ajusta a una sola persona.",
   "raid.playHow.solo.revive": "Puedes reanimarte una vez si caes.",
   "raid.playHow.solo.pause": "Si pierdes la conexión, la partida te espera.",
-  "raid.playHow.party.title": "{n} de {seats} raiders",
+  "raid.playHow.party.title": "{n} de {seats} jugadores",
   "raid.playHow.party.leader":
     "Quien lidera empieza; el resto entra detrás y se prepara.",
   "raid.playHow.party.revive":
     "Quien cae se arrastra; quédate cerca para reanimarlo.",
-  "raid.playHow.party.health": "La vida del jefe crece con cada raider.",
+  "raid.playHow.party.health": "La vida del jefe crece con cada jugador.",
   "raid.brief.soloStart":
     "Ronda en solitario. Consejos leídos, cargando la arena, ¡vamos!",
   "raid.brief.starting": "Empezando…",

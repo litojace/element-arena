@@ -30,7 +30,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.light-relay.summary":
     "Conecta tragaluz → jugador → espejos → corazón. Presiona Girar espejo para girar su flecha.",
   "raid.attack.light-relay.tip":
-    "Ponte entre el tragaluz y un espejo. Junto a uno, presiona Girar espejo para girarlo 45°. Lleva la luz hasta el corazón. Mantén la cadena 1.2 segundos (1 en solitario, 2 en la fase final); en la fase final los equipos necesitan las dos rutas en 3 segundos. Los espejos que llevaron la luz parpadean y giran tras cada apertura.",
+    "Ponte entre el tragaluz y un espejo. Junto a uno, presiona Girar espejo para girarlo 45°. Lleva la luz hasta el corazón. Mantén la cadena 1.2 segundos (1 en solitario, 2 en la fase final); en la fase final los equipos necesitan las dos rutas en 3 segundos. Los espejos que llevaron la luz parpadean y giran cuando el corazón se vuelve a cerrar.",
   "raid.attack.dive-bomb": "Picada",
   "raid.attack.dive-bomb.summary":
     "Un carril fijado marca la picada. Apártate de lado y evita la estela de fuego.",
@@ -54,7 +54,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.scorched-earth.summary":
     "Las zonas de fuego crecen con el tiempo. Derriba al jefe para encogerlas.",
   "raid.attack.scorched-earth.tip":
-    "Evita las zonas de fuego que crecen. Derribar a Lumiwick encoge todo el fuego; la Ola Resaca de Tidefin apaga las zonas a lo largo de su corriente.",
+    "Evita las zonas de fuego que crecen. Derribar a Lumiwick encoge todo el fuego; el Impulso Fluvial de Tidefin apaga las zonas que cruza.",
   "raid.attack.heat-mark": "Marca de Calor",
   "raid.attack.heat-mark.summary":
     "Una explosión te sigue 3 segundos. Sepárate y aléjate de los demás marcados.",
@@ -74,7 +74,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.chain-lightning.summary":
     "Un jugador marcado inicia la cadena. Sepárense para que no salte.",
   "raid.attack.chain-lightning.tip":
-    "Sepárense más de 4 m. El rayo salta hasta tres jugadores. Voltkit lo absorbe y gana 15 de carga de Definitiva; Toma de Tierra impide que salte desde ti.",
+    "Sepárense más de 4 m. El rayo salta hasta tres jugadores. Voltkit lo absorbe y gana 15 de carga de Definitiva; A Tierra impide que salte desde ti.",
   "raid.attack.static-field": "Campo Estático",
   "raid.attack.static-field.summary":
     "Queda un campo estático en el suelo. Salta al cruzarlo.",
@@ -147,7 +147,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightfall.summary":
     "El patio se oscurece. Ponte en un charco de luna o en la luz de un farol.",
   "raid.attack.nightfall.tip":
-    "La oscuridad se traga el patio: solo los faroles encendidos y los charcos de luz de luna son seguros. Entra en uno antes de que se cierre. No se puede saltar y añade una maldición.",
+    "La oscuridad se traga el patio: solo los faroles encendidos y los charcos de luz de luna son seguros. Entra en uno antes de que se cierre. No se puede saltar y suma una maldición.",
   "raid.attack.pounce": "Zarpazo Sombrío",
   "raid.attack.pounce.summary":
     "Los cuerpos saltan por turnos. Sal de cada círculo; el último es el real.",
@@ -172,7 +172,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.bubbles.summary":
     "Un abanico de burbujas lentas. Esquívalas o reviéntalas.",
   "raid.attack.bubbles.tip":
-    "Pasa entre las burbujas lentas o reviéntalas con tus ataques. Si te da una, te quedas clavado un momento.",
+    "Pasa entre las burbujas lentas o reviéntalas con tus ataques. Si te da una, te clava un momento.",
   "raid.attack.hightide": "Marea Alta",
   "raid.attack.hightide.summary":
     "El suelo se inunda unos segundos. Ponte en una isla.",
@@ -207,7 +207,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.curse.summary":
     "Una maldición te marca. Ponte en la luz de un farol para limpiarla.",
   "raid.attack.curse.tip":
-    "Sepárense: la maldición se le pega a quien esté cerca. Con tres cargas te embruja. La luz de un farol la limpia.",
+    "Sepárense: la maldición se le pega a quien esté cerca de alguien que ya la tiene. Con tres cargas te embruja. La luz de un farol la limpia.",
   "raid.attack.split": "División Espejo",
   "raid.attack.split.summary":
     "Se divide en copias. Busca la que tiene sombra en la luz.",
@@ -217,7 +217,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.pulse.summary": "Anillos de cada copia. Salta el del real.",
   "raid.attack.pulse.tip":
     "Cada copia lanza un anillo, pero solo hace daño el del real: sáltalo. El pulso también te dice cuál es el real.",
-  "raid.attack.lullaby": "Anillos de Nana",
+  "raid.attack.lullaby": "Anillos de Arrullo",
   "raid.attack.lullaby.summary":
     "Salta los tres anillos suaves. Cada golpe suma Modorra.",
   "raid.attack.lullaby.tip":
@@ -246,7 +246,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.dream-sequence.summary":
     "Lee tu secuencia privada y pisa las plataformas en orden. En solitario tienes 13 segundos.",
   "raid.attack.dream-sequence.tip":
-    "El Soñador ve las runas en privado. Avísalas con 1–4 o los botones de runa y pisa las plataformas en orden. Sal de una plataforma antes de volver a pisarla. Una flecha hacia atrás significa leer de derecha a izquierda.",
+    "El Soñador ve las runas en privado. Anúncialas con 1–4 o los botones de runa y pisa las plataformas en orden. Sal de una plataforma antes de volver a pisarla. Una flecha hacia atrás significa leer de derecha a izquierda.",
   "raid.attack.twin-dream": "Sueño Doble",
   "raid.attack.twin-dream.summary":
     "Dos Soñadores ven la mitad de las runas cada uno. Anuncien por turnos.",
@@ -296,15 +296,15 @@ const lines: Lines<typeof raidData> = {
   "raid.info.grumblecrag.epithet": "El carnero de cuernos de cristal",
   "raid.info.grumblecrag.signature": "Haz que embista un pilar",
   "raid.info.grumblecrag.blurb":
-    "Un carnero de montaña gruñón y cabezota con lana de piedra musgosa y cuernos rizados de cristal ámbar brillante. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
+    "Un carnero de montaña gruñón y terco con lana de piedra musgosa y cuernos rizados de cristal ámbar brillante. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
   "raid.info.tidewyrm.epithet": "La marea que sube",
   "raid.info.tidewyrm.signature": "Déjalo varado en una isla",
   "raid.info.tidewyrm.blurb":
-    "Un ajolote travieso que se cree el señor de las mareas, con una perla en la frente. Atrae su zambullida a tierra, compartan las islas cuando suba la marea y saquen a sus amigos de las burbujas.",
-  "raid.info.gloomshade.epithet": "Luces fuera",
+    "Un ajolote travieso que se cree el señor de las mareas, con una perla en la frente. Atrae su zambullida a tierra, comparte las islas cuando suba la marea y saca a tus amigos de las burbujas.",
+  "raid.info.gloomshade.epithet": "Se apagan las luces",
   "raid.info.gloomshade.signature": "Encuentra al que tiene sombra",
   "raid.info.gloomshade.blurb":
-    "Un duende redondito de tinta viva con orejas de gato y cola de luna creciente. Mantén los faroles encendidos, encuentra al real entre sus copias y sepárense cuando avance la maldición.",
+    "Un duende redondito de tinta viva con orejas de gato y cola de luna creciente. Mantén los faroles encendidos, encuentra al real entre sus copias y aléjate de los demás cuando avance la maldición.",
   "raid.info.somnara.epithet": "El baku come-sueños",
   "raid.info.somnara.signature": "Pisa las runas que solo ve el Soñador",
   "raid.info.somnara.blurb":
@@ -329,7 +329,7 @@ const lines: Lines<typeof raidData> = {
     "Aprende las formas de aviso: lleva una embestida contra un pilar para exponer el núcleo y escóndete tras un pilar de la ráfaga de piedras.",
   "raid.chapter.grumblecrag.2": "Rompe la armadura",
   "raid.chapter.grumblecrag.2.objective":
-    "Rompe pilares. Júntense para los golpes compartidos.",
+    "Rompan pilares. Júntense para los golpes compartidos.",
   "raid.chapter.grumblecrag.2.detail":
     "Un segundo golpe sigue al primero, las erupciones persiguen a un jugador y un meteorito marca a otro: júntense sobre él para repartir el daño.",
   "raid.chapter.grumblecrag.3": "Corazón de la montaña",
@@ -359,17 +359,17 @@ const lines: Lines<typeof raidData> = {
     "Las Embestidas Sombrías salen de la sombra más cercana, no de Inkpurr. Las Manos Atrapadoras oscurecen medio suelo: ponte en una baldosa iluminada. Si se apaga un farol, golpéalo dos veces. Sigue golpeando a Inkpurr para llenar su barra de aturdimiento y exponer su núcleo.",
   "raid.chapter.gloomshade.2": "Medianoche",
   "raid.chapter.gloomshade.2.objective":
-    "Encuentra al real. Sepárense de las maldiciones.",
+    "Encuentren al real. Sepárense por las maldiciones.",
   "raid.chapter.gloomshade.2.detail":
     "Se divide en copias: solo el Inkpurr real proyecta sombra en la luz del farol, y su cola de luna parpadea. Golpear una copia te maldice; seis golpes seguidos al real lo exponen. La Maldición Reptante se pasa entre jugadores cercanos: la luz del farol la limpia.",
-  "raid.chapter.gloomshade.3": "Hora Bruja",
+  "raid.chapter.gloomshade.3": "La Hora de las Brujas",
   "raid.chapter.gloomshade.3.objective": "Reaviva rápido. Salta el pulso real.",
   "raid.chapter.gloomshade.3.detail":
-    "Los faroles se apagan el doble de rápido, las copias vuelven tras cada apertura y los Pulsos de Pesadilla llegan en parejas.",
+    "Los faroles se apagan el doble de rápido, las copias vuelven cuando deja de estar expuesto y los Pulsos de Pesadilla llegan en parejas.",
   "raid.chapter.somnara.1": "Siestecita",
   "raid.chapter.somnara.1.objective": "Lee el sueño. Pisa las runas en orden.",
   "raid.chapter.somnara.1.detail":
-    "Solo el Soñador ve la secuencia. Anuncia Círculo, Estrella, Luna y Ola con 1–4 o los botones de runa y pisa las plataformas en orden para exponer a Snoozaku 6 segundos. Salta los Anillos de Nana y revienta las Burbujas de Sueño. Tres cargas de Modorra te duermen; tus aliados te despiertan con un toque.",
+    "Solo el Soñador ve la secuencia. Anuncia Círculo, Estrella, Luna y Ola con 1–4 o los botones de runa y pisa las plataformas en orden para exponer a Snoozaku 6 segundos. Salta los Anillos de Arrullo y revienta las Burbujas de Sueño. Tres cargas de Modorra te duermen; tus aliados te despiertan con un toque.",
   "raid.chapter.somnara.2": "Sueño Profundo",
   "raid.chapter.somnara.2.objective":
     "Recuerda las estrellas. Sigue la Zona Tranquila.",
@@ -412,17 +412,17 @@ const lines: Lines<typeof raidData> = {
     "En equipo los braseros arden 3.5 segundos (4.5 en pareja); en solitario se mantiene el tiempo largo. Las picadas giran y vuelven. El fuego se extiende más rápido. Derriba a Lumiwick tres veces en este capítulo y se queda en el suelo, expuesto, 20 segundos. Ignífugo reduce a la mitad el encendido y un 50% el daño del fuego del suelo.",
   "raid.chapter.storm-twins.1": "Chispa",
   "raid.chapter.storm-twins.1.objective":
-    "Vigila las dos barras. Salta el enlace y sepárense de las cadenas.",
+    "Vigilen las dos barras. Salten el enlace y sepárense por las cadenas.",
   "raid.chapter.storm-twins.1.detail":
     "Fizz y Crackle tienen vida y aturdimiento separados. Reparte tu daño entre los dos. Su vida combinada abre ritos al 67% y al 33%; los golpes finales se desbloquean en Supercélula. Salta el Rayo Enlace y sal de los dos carriles de la Carga Gemela.",
   "raid.chapter.storm-twins.2": "Tormenta",
   "raid.chapter.storm-twins.2.objective":
-    "Junten signos opuestos. Sigue el rayo por los postes de cobre.",
+    "Junten signos opuestos. Sigan el rayo por los postes de cobre.",
   "raid.chapter.storm-twins.2.detail":
     "La Polaridad marca a todos 4 segundos: ponte cerca de un signo contrario para anularla. Quienes están juntos reciben el mismo signo, y signos iguales juntos reciben el doble de daño. En solitario tienes una plataforma de signo contrario. Los Campos Estáticos frenan y dañan; salta al cruzarlos. Cada gemelo se aturde por separado.",
   "raid.chapter.storm-twins.3": "Supercélula",
   "raid.chapter.storm-twins.3.objective":
-    "Bájalos a los dos y derrótalos durante la cuenta atrás.",
+    "Bájalos a los dos y derrótalos durante la cuenta regresiva.",
   "raid.chapter.storm-twins.3.detail":
     "Cuando cae un gemelo, remata al otro en 7 segundos. En solitario tienes 3 segundos más. Si se acaba el tiempo, el caído vuelve con el 50% de vida. Mantén a los dos bajos antes de dar un golpe final. En táctil, toca Fizz o Crackle para cambiar de objetivo.",
   "raid.chapter.ascendant.grumblecrag.1": "Despertar de Obsidiana",
@@ -472,14 +472,14 @@ const lines: Lines<typeof raidData> = {
     "Su ritmo se acelera. Una embestida puede hundirse en la oscuridad a medio camino y volverse un zarpazo: reacciona a lo que ves ahora. Si el real cae en la luz de un farol, proyecta sombra: golpéalo antes de que se desvanezca. Atacar sin moverte atrae un zarpazo.",
   "raid.chapter.ascendant.somnara.1": "Sueño Inquieto",
   "raid.chapter.ascendant.somnara.1.objective":
-    "Escucha la runa cuando suba la Marea Onírica. Compartan el Sueño Doble.",
+    "Escuchen el aviso cuando suba la Marea Onírica. Compartan el Sueño Doble.",
   "raid.chapter.ascendant.somnara.1.detail":
     "Una Marea Onírica inunda la cubierta: solo una plataforma sigue despierta y solo el jugador marcado sabe cuál: la anuncia y todos corren allí. En un Sueño Doble, dos Soñadores ven media secuencia cada uno: anuncien por turnos. Un Trompazo fallido te tira estrellas encima.",
   "raid.chapter.ascendant.somnara.2": "Profundidad Lúcida",
   "raid.chapter.ascendant.somnara.2.objective":
     "Anuncia rápido y claro. Ojo con el golpe que cambia.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "Un Trompazo puede convertirse a medio camino en Lluvia de Estrellas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Una Pesadilla tira estrellas sobre quien pisó mal, y una Marea Onírica que cae hace sonar nanas desde la plataforma despierta. Va por quien se agacha a reanimar.",
+    "Un Trompazo puede convertirse a medio camino en Lluvia de Estrellas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Una Pesadilla tira estrellas sobre quien pisó mal, y una Marea Onírica que cae hace sonar arrullos desde la plataforma despierta. Va por quien se agacha a reanimar.",
   "raid.chapter.ascendant.somnara.3": "Sueño Ascendido",
   "raid.chapter.ascendant.somnara.3.objective":
     "Sobrevive a los combos. No dejes de anunciar.",
@@ -502,7 +502,7 @@ const lines: Lines<typeof raidData> = {
     "Su ritmo se acelera. Los halos se cierran donde sueles esquivar, y atacar sin moverte atrae una lanza. Un Eclipse mueve los dos tragaluces: sepárense y rehagan las dos rutas en 3 segundos.",
   "raid.chapter.ascendant.emberwing.1": "Farol Ascendente",
   "raid.chapter.ascendant.emberwing.1.objective":
-    "Protege la llama cuando llegue el vendaval. Enciendan juntos las mechas unidas.",
+    "Protejan la llama cuando llegue el vendaval. Enciendan juntos las mechas unidas.",
   "raid.chapter.ascendant.emberwing.1.detail":
     "Un Vendaval Apagavelas sopla por un carril que cruza un brasero: la llama sin nadie en su anillo se apaga, y quien esté en el anillo queda protegido. Las Mechas Unidas atan dos braseros: solo prenden mientras ambos anillos tienen a alguien, antes de que se consuma la mecha.",
   "raid.chapter.ascendant.emberwing.2": "Llamas Atadas",
@@ -643,7 +643,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.storm-twins.halcyra":
     "Atraviesa al primer gemelo y también da al otro si está en la línea.",
   "raid.perk.storm-twins.wombolder":
-    "En guardia, paras del todo la Carga Gemela y sumas 15 de aturdimiento a ese gemelo.",
+    "Firme, paras del todo la Carga Gemela y sumas 15 de aturdimiento a ese gemelo.",
   "raid.perk.storm-twins.pangrove":
     "Bajo tierra (Túnel), la Polaridad no te toca.",
 
@@ -733,7 +733,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.feather-fall.description":
     "Plumas de fuego se abren en abanico y flotan suaves a tu alrededor",
   "raid.reward.feather-fall.goal":
-    "Hazaña: derriba a Lumiwick a menos de 20 segundos de despegar, tres veces",
+    "Hazaña: tres veces en una partida, derriba a Lumiwick a menos de 20 segundos de despegar",
   "raid.reward.flashfire": "Fogonazo",
   "raid.reward.lone-phoenix": "Mecha Solitaria",
   "raid.reward.torchbearer": "Portaantorchas",
@@ -752,9 +752,9 @@ const lines: Lines<typeof raidData> = {
     "Un halo dorado con cristales prisma en órbita",
   "raid.reward.rainbow-fan": "Abanico Arcoíris",
   "raid.reward.rainbow-fan.description":
-    "Un abanico de esquirlas de cristal arcoíris florece tras de ti",
+    "Un abanico de esquirlas de cristal arcoíris florece detrás de ti",
   "raid.reward.rainbow-fan.goal":
-    "Hazaña: rompe el escudo en menos de 8 segundos, tres veces",
+    "Hazaña: tres veces en una partida, rompe el escudo a menos de 8 segundos de encenderse la luz",
   "raid.reward.sunbeam-sprint": "Sprint de Sol",
   "raid.reward.lone-sun": "Sol Solitario",
   "raid.reward.lightkeeper": "Guardián de la Luz",
@@ -772,7 +772,7 @@ const lines: Lines<typeof raidData> = {
     "Un marco de piedra tallada con un núcleo brillante",
   "raid.reward.mountain-aura": "Aura de Montaña",
   "raid.reward.mountain-aura.description": "Un anillo dorado bajo tu luchador",
-  "raid.reward.rockslide-flex": "Pose Derrumbe",
+  "raid.reward.rockslide-flex": "Pose del Derrumbe",
   "raid.reward.rockslide-flex.description":
     "Salta sobre un montón de rocas que sube y saca músculo mientras rebotan las piedras",
   "raid.reward.rockslide-flex.goal":
@@ -800,7 +800,7 @@ const lines: Lines<typeof raidData> = {
     "Un anillo de agua ondulante bajo tu luchador",
   "raid.reward.splashdown": "Chapuzón",
   "raid.reward.splashdown.description":
-    "Una ola sube y rompe en una explosión de espuma tras de ti",
+    "Una ola sube y rompe en una explosión de espuma detrás de ti",
   "raid.reward.splashdown.goal":
     "Hazaña: deja varado a Tidelotl 4 veces en una partida",
   "raid.reward.flash-flood": "Inundación Repentina",
@@ -817,12 +817,12 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.nights-end": "Fin de la Noche",
   "raid.reward.crescent": "Marco Creciente",
   "raid.reward.crescent.description": "Un marco azul noche con una luna dorada",
-  "raid.reward.nightmote": "Aura Luciérnaga",
+  "raid.reward.nightmote": "Aura Mota Nocturna",
   "raid.reward.nightmote.description":
     "Luciérnagas de luz de farol giran bajo tus pies",
   "raid.reward.crescent-bow": "Reverencia Lunar",
   "raid.reward.crescent-bow.description":
-    "Una luna creciente sale tras de ti mientras haces una reverencia",
+    "Una luna creciente sale detrás de ti mientras haces una reverencia",
   "raid.reward.crescent-bow.goal":
     "Hazaña: nadie golpea una copia en toda la partida",
   "raid.reward.moonrunner": "Corredor Lunar",
@@ -843,12 +843,12 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.moonglass": "Marco Cristal Lunar",
   "raid.reward.moonglass.description":
     "Un marco lavanda cristalino con una luna creciente plateada",
-  "raid.reward.lullaby-aura": "Aura de Nana",
+  "raid.reward.lullaby-aura": "Aura de Arrullo",
   "raid.reward.lullaby-aura.description":
     "Notas musicales flotantes giran bajo tu luchador",
   "raid.reward.sweet-dreams": "Dulces Sueños",
   "raid.reward.sweet-dreams.description":
-    "Un baku soñador flota en una nube estrellada tras de ti",
+    "Un baku soñador flota en una nube estrellada detrás de ti",
   "raid.reward.sweet-dreams.goal":
     "Hazaña: resuelve un sueño y gana sin runas equivocadas ni tiempos agotados",
   "raid.reward.daydream-dash": "Sprint Soñador",
@@ -919,7 +919,7 @@ const lines: Lines<typeof raidData> = {
   "raid.trait.hollow.text":
     "Menos copias, pero la sombra del real es más tenue.",
 
-  "raid.rite.grounded": "Toma de Tierra",
+  "raid.rite.grounded": "A Tierra",
   "raid.rite.grounded.text":
     "El Rayo en Cadena no puede saltar desde ti. Fallar la Polaridad solo te hace daño normal.",
   "raid.rite.fireproof": "Ignífugo",
