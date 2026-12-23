@@ -23,6 +23,7 @@ import type {
   Figure,
   PanelMap,
 } from "../../apps/client/src/story/comic/bubbles/panel-map";
+import { finish } from "../../apps/client/src/story/comic/bubbles/in-slices";
 import { nudged } from "../../apps/client/src/story/comic/bubbles/nudge";
 import {
   aloneCost,
@@ -30,11 +31,14 @@ import {
   judge,
   trialsOf,
 } from "../../apps/client/src/story/comic/bubbles/place-costs";
-import { place } from "../../apps/client/src/story/comic/bubbles/placement";
+import { speakerIn } from "../../apps/client/src/story/comic/bubbles/panel-map";
+import type { Point } from "../../apps/client/src/story/comic/bubbles/oval";
+import { placing } from "../../apps/client/src/story/comic/bubbles/placement";
 import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
 import {
   alongTail,
   crossings,
+  tailsCross,
   tailTo,
   toHead,
 } from "../../apps/client/src/story/comic/bubbles/tail";
@@ -51,6 +55,9 @@ import type {
 
 // The story comic's bubbles (story/comic/bubbles/): the parts that need no
 // page. How they look in every panel: tests/visual/comic-bubble-problems.ts.
+
+const place = (...given: Parameters<typeof placing>) =>
+  finish(placing(...given));
 
 /** Letters all one width: enough to compare breaks by. */
 const measure = (line: string) =>
@@ -87,6 +94,15 @@ describe("where a bubble's words break", () => {
     expect(piecesOf("三百十二匹、三百—", "ja")).toContain("三百十二匹、");
     expect(piecesOf("ここ何日も", "ja").join("|")).not.toMatch(/何\|日/u);
     expect(piecesOf("我有三个梦", "zh-Hans").join("|")).not.toMatch(/三\|个/u);
+  });
+
+  // Chapter 2's ending and tea bell, 23 Dec: 王室有 / 令：, 下午茶的 / 钟，.
+  it("keeps a lone Chinese sign and its mark with the words it ends", () => {
+    const lineStarts = (text: string) => piecesOf(text, "zh-Hans").join("|");
+    expect(lineStarts("……王室有令：对不起。")).not.toContain("|令");
+    expect(lineStarts("我一敲下午茶的钟，潮水就涨上来。")).not.toContain("|钟");
+    // One that is a sentence of its own still may.
+    expect(lineStarts("别动！停！")).toContain("|停！");
   });
 
   it("starts a line with a new sentence where that costs little", () => {
@@ -286,6 +302,7 @@ function panelWith(
     return {
       who,
       actor,
+      echo: false,
       faceless: false,
       mouth: { x, y: y + r * 0.4 },
       brow: { x, y: y - r * 0.5 },
@@ -331,6 +348,45 @@ const speech = (
   name: 60,
   named: false,
   ...more,
+});
+
+describe("two tails", () => {
+  const tail = (root: Point, tip: Point) => ({
+    root,
+    tip,
+    bend: { x: (root.x + tip.x) / 2, y: (root.y + tip.y) / 2 },
+  });
+
+  it("are told apart from two that run across each other", () => {
+    const down = tail({ x: 0, y: 0 }, { x: 40, y: 60 });
+    expect(tailsCross(down, tail({ x: 40, y: 5 }, { x: 0, y: 55 }))).toBe(true);
+    expect(tailsCross(down, tail({ x: 30, y: 0 }, { x: 70, y: 60 }))).toBe(
+      false,
+    );
+    // Its line would meet the other's, but it stops short.
+    expect(tailsCross(down, tail({ x: 80, y: 0 }, { x: 50, y: 20 }))).toBe(
+      false,
+    );
+  });
+});
+
+describe("who says a bubble", () => {
+  const echo = { who: "tidefin", actor: 0, echo: true };
+  const real = { who: "tidefin", actor: 1, echo: false };
+  const coral = { who: "coral", actor: 2, echo: false };
+
+  it("is the real one, though an Echo of them is listed first", () => {
+    expect(speakerIn([echo, real, coral], "tidefin")).toBe(real);
+  });
+
+  it("is the Echo where the data says so, or where only it is there", () => {
+    expect(speakerIn([echo, real, coral], "tidefin", 0)).toBe(echo);
+    expect(speakerIn([echo, coral], "tidefin")).toBe(echo);
+  });
+
+  it("is nobody where they aren't in the panel", () => {
+    expect(speakerIn([coral], "tidefin")).toBeUndefined();
+  });
 });
 
 describe("what of a figure's picture is the figure", () => {
@@ -414,7 +470,7 @@ describe("where bubbles go", () => {
     const covers = (oval: Oval) =>
       map.figures[0].head.some((p) => holds(oval, p));
     expect(covers(body)).toBe(true);
-    const { bubbles, cost: after } = nudged(start, [said], map);
+    const { bubbles, cost: after } = finish(nudged(start, [said], map));
     expect(covers(bubbles[0])).toBe(false);
     expect(after).toBeLessThan(judge(start, [said], map).cost);
   });
@@ -451,7 +507,7 @@ describe("where bubbles go", () => {
     const outOfOrder = (first: Oval, second: Oval) =>
       Math.max(0, first.y + first.b * 0.6 - second.y);
     expect(outOfOrder(ways[0].body, ways[1].body)).toBeGreaterThan(0);
-    const { bubbles } = nudged({ ways, cost: 0 }, two, map);
+    const { bubbles } = finish(nudged({ ways, cost: 0 }, two, map));
     expect(outOfOrder(bubbles[0], bubbles[1])).toBe(0);
     // Still joined, as deep as before.
     expect(apart(bubbles[0], bubbles[1])).toBeCloseTo(-5.5, 1);
@@ -489,6 +545,29 @@ describe("where bubbles go", () => {
       close,
     );
     expect(unsure).toEqual([true, false]);
+  });
+
+  // "THUYỀN TRƯỞNG BARNACLE", chapter 2's roof, 22 Dec: it touched Bosun's
+  // bubble at 667, and left the panel at 852.
+  it("keeps a name longer than its bubble in the panel and off the next", () => {
+    const map = panelWith([]);
+    const said = (name: number) =>
+      speech(map, 0, "Aye.", { goals: [], named: true, name });
+    const small = { a: 40, b: 25 };
+    const [fit] = trialsOf(said(60));
+    const byTheEdge = (name: number) =>
+      aloneCost({ x: 60, y: 120, ...small }, fit, said(name), false, map);
+    expect(byTheEdge(150)).toBeGreaterThan(byTheEdge(60) + 500);
+    // Its name level with the middle of the one beside it.
+    const first = { x: 300, y: 88, a: 60, b: 40 };
+    const other = speech(map, 0, "First.", { goals: [] });
+    const start = { ways: [{ body: first, fit, cost: 0 }], cost: 0 };
+    const beside = (name: number) =>
+      amongCost({ x: 170, y: 120, ...small }, said(name), start, [
+        other,
+        said(name),
+      ]);
+    expect(beside(150)).toBeGreaterThan(beside(60) + 40);
   });
   it("counts a tail that stops at the feet of someone head down", () => {
     const map = panelWith([{ who: "a", x: 300, y: 190, r: 30 }]);

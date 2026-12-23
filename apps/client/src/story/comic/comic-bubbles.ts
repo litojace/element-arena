@@ -8,23 +8,25 @@
  * - panel-map.ts, figure-body.ts: what the panel shows, so nothing that
  *   matters is covered, and which of it is a figure;
  * - line-breaks.ts, body-fit.ts: the words' lines and the oval round them;
- * - placement.ts, place-costs.ts, nudge.ts: where each goes;
+ * - placement.ts, place-costs.ts, nudge.ts, in-slices.ts: where each goes;
  * - tail.ts: how its tail reaches who speaks;
  * - voices.ts, outline.ts, draw-bubbles.ts: the drawing.
  *
  * A page's bubbles are placed once, before it shows, for its size and its
  * language; the pages after it are placed one panel at a time while the
- * reader reads. Nothing here runs in a frame.
+ * reader reads, in slices short enough to leave the page its frames
+ * (in-slices.ts).
  */
 import { locale, t } from "../../i18n";
 import type { Comic, ComicBubble, ComicPanel } from "./comic-types";
 import { atRest } from "./bubbles/at-rest";
 import { drawBubbles } from "./bubbles/draw-bubbles";
+import { finish, sliceOf, type Sliced } from "./bubbles/in-slices";
 import { piecesOf } from "./bubbles/line-breaks";
 import { firstLines } from "./bubbles/names";
 import { voiceOf } from "./bubbles/panel-bubbles";
-import { mapPanel, type PanelMap } from "./bubbles/panel-map";
-import { place } from "./bubbles/placement";
+import { mapPanel, speakerIn, type PanelMap } from "./bubbles/panel-map";
+import { placing } from "./bubbles/placement";
 import type { Speech } from "./bubbles/speech";
 import type { TailGoal } from "./bubbles/tail";
 
@@ -40,6 +42,16 @@ interface SpokenPanel {
   placedFor?: string;
 }
 
+/** A panel's bubbles on their way: what is left to do, the size it is for,
+ *  and the ms it has taken. */
+interface Placing {
+  panel: SpokenPanel;
+  page: number;
+  size: string;
+  work: Sliced<void>;
+  spent: number;
+}
+
 const pen = () => document.createElement("canvas").getContext("2d")!;
 
 /** Who a bubble's tails go to, in its panel. */
@@ -49,11 +61,7 @@ function goalsOf(b: ComicBubble, map: PanelMap): TailGoal[] {
     ...(b.with ? [{ who: b.with, actor: undefined }] : []),
   ];
   return people.map(({ who, actor }) => {
-    const figure = b.offstage
-      ? undefined
-      : map.figures.find((f) =>
-          actor === undefined ? f.who === who : f.actor === actor,
-        );
+    const figure = b.offstage ? undefined : speakerIn(map.figures, who, actor);
     if (figure) return { figure };
     const left = (b.left + 100 - b.right) / 2 < 50;
     return { edge: b.offstage ?? (left ? "left" : "right") };
@@ -100,13 +108,17 @@ function speechesOf(
 }
 
 /** Place and draw one panel's bubbles. */
-function fillPanel(panel: SpokenPanel, firsts: ReadonlySet<ComicBubble>) {
+function* fillPanel(
+  panel: SpokenPanel,
+  firsts: ReadonlySet<ComicBubble>,
+): Sliced<void> {
   const map = atRest(panel.node, () => mapPanel(panel.node));
   const speeches = speechesOf(panel, map, firsts);
-  let { bubbles, unsure } = place(speeches, map);
+  yield;
+  let { bubbles, unsure } = yield* placing(speeches, map);
   // Where a tail alone doesn't say who speaks, their name shows again.
   if (unsure.some((doubt, i) => doubt && !speeches[i].named))
-    ({ bubbles } = place(
+    ({ bubbles } = yield* placing(
       speeches.map((s, i) => ({ ...s, named: s.named || unsure[i] })),
       map,
     ));
@@ -120,6 +132,7 @@ export class ComicBubbles {
   private fonts = 0;
   private current = 0;
   private next: ReturnType<typeof setTimeout> | undefined;
+  private placing: Placing | undefined;
 
   /** `pages`: the comic's pages as built, in its order. */
   constructor(
@@ -163,7 +176,7 @@ export class ComicBubbles {
       const panel = this.pages[page].find((p) => this.stale(p));
       if (!panel) continue;
       this.next = setTimeout(() => {
-        this.fill(panel, page);
+        this.goOn(this.begin(panel, page), "a slice");
         this.fillNext();
       });
       return;
@@ -176,18 +189,45 @@ export class ComicBubbles {
     panel.node.clientWidth > 0 && panel.placedFor !== this.sizeOf(panel);
 
   private fill(panel: SpokenPanel, page: number) {
-    if (!this.stale(panel)) return;
-    panel.placedFor = this.sizeOf(panel);
+    if (this.stale(panel)) this.goOn(this.begin(panel, page), "to its end");
+  }
+
+  /** The panel's placing: the one under way, if it is still for its size. */
+  private begin(panel: SpokenPanel, page: number): Placing {
+    const size = this.sizeOf(panel);
+    if (this.placing?.panel !== panel || this.placing.size !== size)
+      this.placing = {
+        panel,
+        page,
+        size,
+        work: fillPanel(panel, this.firsts),
+        spent: 0,
+      };
+    return this.placing;
+  }
+
+  /** Go on with a panel's placing. */
+  private goOn(placing: Placing, how: "to its end" | "a slice") {
+    const { panel, page, size, work } = placing;
     const start = performance.now();
+    let done = true;
     try {
-      fillPanel(panel, this.firsts);
-      // (Read by the test that holds its time: story-comic-bubbles.spec.ts.)
-      performance.measure("comic bubbles", { start });
+      if (how === "a slice") done = sliceOf(work);
+      else finish(work);
     } catch (error) {
       // (The words stay to be read, in the middle of the panel.)
       console.error(
-        `comic ${this.comic.id}, page ${this.comic.pages[page].id}, panel ${panel.node.dataset.panel} at ${panel.placedFor}: its bubbles weren't placed: ${error instanceof Error ? error.message : String(error)}`,
+        `comic ${this.comic.id}, page ${this.comic.pages[page].id}, panel ${panel.node.dataset.panel} at ${size}: its bubbles weren't placed: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
+    const duration = performance.now() - start;
+    placing.spent += duration;
+    // (Both are read by the test that holds them: story-comic-bubbles.spec.ts.)
+    if (how === "a slice")
+      performance.measure("comic bubbles slice", { start });
+    if (!done) return;
+    performance.measure("comic bubbles", { start, duration: placing.spent });
+    panel.placedFor = size;
+    this.placing = undefined;
   }
 }

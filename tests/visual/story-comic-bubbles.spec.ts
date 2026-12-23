@@ -56,6 +56,8 @@ const NO = "story.ch1.goAway.no";
 /** When the second of two comes in, and when a brief one goes. */
 const SECOND_AT = 1500;
 const UNTIL = 1200;
+/** When the last bubble of the page that asks something comes in. */
+const LAST_AT = 4000;
 
 const BUBBLES: Comic = {
   id: "test.bubbles",
@@ -106,11 +108,56 @@ const BUBBLES: Comic = {
       offstage: "left",
       line: EVERYONE,
     }),
+    // An Echo of the speaker is listed first.
+    page(
+      "beside-an-echo",
+      [
+        { ...cast("wombolder")[0], echo: true, spot: SPOTS.cragmuff },
+        ...cast("wombolder"),
+      ],
+      wombolder({ line: FACE }),
+    ),
+    // A turtle, whose head is at the other end once it has turned.
+    page(
+      "turned-round",
+      [
+        {
+          who: "plod",
+          pose: "idle",
+          facing: "right",
+          turns: [{ at: 200, facing: "left" }],
+          spot: { x: 50, bottom: 6, height: 40 },
+        },
+      ],
+      { who: "plod", line: NO },
+    ),
+    // One who goes before the panel ends.
+    page(
+      "gone",
+      [
+        ...cast("cragmuff"),
+        { ...cast("wombolder")[0], leaves: { at: 2200, ms: 100 } },
+      ],
+      wombolder({ line: BRING_IT, until: 1800 }),
+    ),
     page(
       "brief",
       cast("wombolder"),
       wombolder({ line: BRING_IT, until: UNTIL }),
     ),
+    {
+      ...page(
+        "asks",
+        cast("wombolder"),
+        wombolder({ line: FACE }),
+        wombolder({ line: EVERYONE, at: LAST_AT }),
+      ),
+      replies: [
+        { id: "yes", line: "story.ch1.opening.rockOkay" },
+        { id: "no", line: BRING_IT },
+      ],
+    },
+    page("answered", cast("wombolder"), wombolder({ line: EVERYONE })),
   ],
 };
 const PHONE: Size = { width: 667, height: 375, phone: true };
@@ -157,6 +204,43 @@ const turnTo = async (page: Page, id: string) => {
     await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
 };
 
+test("a tail goes to the real one, not their Echo, to a head that has turned, and where one stood", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(browser, BUBBLES, "en", PHONE);
+  /** Where the tail's far end is across an actor's picture: 0 its left. */
+  const across = (actor: number) =>
+    page
+      .locator(".story-comic .sc-page.is-current .sc-panel")
+      .evaluate((panel, actor) => {
+        const figure = panel
+          .querySelector(`canvas.sc-actor[data-actor="${actor}"]`)!
+          .getBoundingClientRect();
+        const tail = panel.querySelector<SVGPathElement>(".sc-tail")!;
+        const points = Array.from({ length: 200 }, (_, i) =>
+          tail.getPointAtLength((tail.getTotalLength() * i) / 199),
+        );
+        const tip = points.reduce((low, p) => (p.y > low.y ? p : low));
+        const frame = panel.getBoundingClientRect();
+        const x = tip.x + frame.x + panel.clientLeft;
+        return (x - figure.x) / figure.width;
+      }, actor);
+  try {
+    await turnTo(page, "beside-an-echo");
+    const real = await across(1);
+    expect(real).toBeGreaterThan(-0.1);
+    expect(real).toBeLessThan(1.1);
+    await turnTo(page, "turned-round");
+    expect(await across(0)).toBeLessThan(0.45);
+    await turnTo(page, "gone");
+    const stood = await across(1);
+    expect(stood).toBeGreaterThan(-0.1);
+    expect(stood).toBeLessThan(1.1);
+  } finally {
+    await context.close();
+  }
+});
+
 test("bubbles grow in softly, hand their tail on, and go", async ({
   browser,
 }) => {
@@ -190,6 +274,82 @@ test("bubbles grow in softly, hand their tail on, and go", async ({
       words: [0],
       paper: [0],
     });
+  } finally {
+    await context.close();
+  }
+});
+
+test("replies come once the last bubble is up, or at a tap, and their room is kept", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(browser, BUBBLES, "en", PHONE);
+  const comic = page.locator(".story-comic");
+  /** The replies: whether they can be pressed, and their boxes; and how much
+   *  of the last bubble shows. */
+  const asked = () =>
+    comic.evaluate((layer) => {
+      const replies = [...layer.querySelectorAll<HTMLElement>(".sc-reply")];
+      const last = [
+        ...layer.querySelectorAll(".sc-page.is-current .sc-bubble"),
+      ].at(-1)!;
+      return {
+        up: replies.map((r) => getComputedStyle(r).visibility === "visible"),
+        boxes: replies.map((r) => {
+          const { x, y, width, height } = r.getBoundingClientRect();
+          return [x, y, width, height];
+        }),
+        said: Number(getComputedStyle(last).opacity),
+      };
+    });
+  try {
+    await turnTo(page, "asks");
+    const before = await asked();
+    expect(before).toMatchObject({ up: [false, false], said: 0 });
+    // Left alone, the first comes only once all is said.
+    const first = await comic.evaluate(async (layer) => {
+      const reply = layer.querySelector(".sc-reply")!;
+      const last = [
+        ...layer.querySelectorAll(".sc-page.is-current .sc-bubble"),
+      ].at(-1)!;
+      while (getComputedStyle(reply).visibility !== "visible")
+        await new Promise(requestAnimationFrame);
+      return Number(getComputedStyle(last).opacity);
+    });
+    expect(first).toBe(1);
+    await expect.poll(async () => (await asked()).up).toEqual([true, true]);
+    expect((await asked()).boxes).toEqual(before.boxes);
+    // Come again, a tap on the page brings all of it at once, and no tap
+    // picks for the reader.
+    await page.locator(".sc-back").click();
+    await turnTo(page, "asks");
+    expect((await asked()).up).toEqual([false, false]);
+    await page.locator(".story-comic .sc-pages").click();
+    expect(await asked()).toEqual({ ...before, up: [true, true], said: 1 });
+    await page.locator(".story-comic .sc-pages").click();
+    await expect(comic).toHaveAttribute("data-page", "asks");
+    // Reduce motion: they wait as long.
+    await page.keyboard.press("Escape");
+    await askReducedMotion(page, true);
+    await openOver(page, BUBBLES);
+    await turnTo(page, "asks");
+    const waits = () =>
+      comic.evaluate((layer) =>
+        [...layer.querySelectorAll(".sc-reply")].map((r) =>
+          parseFloat(getComputedStyle(r).animationDelay),
+        ),
+      );
+    const last = LAST_AT / 1000 + 0.34;
+    expect(await waits()).toEqual([
+      expect.closeTo(last),
+      expect.closeTo(last + 0.26),
+    ]);
+    // Answered before: at once.
+    await page.locator(".story-comic .sc-pages").click();
+    await page.locator(".sc-reply").first().click();
+    await expect(comic).toHaveAttribute("data-page", "answered");
+    await page.locator(".sc-back").click();
+    await expect(comic).toHaveAttribute("data-page", "asks");
+    expect(await waits()).toEqual([0, 0.26]);
   } finally {
     await context.close();
   }
@@ -258,6 +418,12 @@ test("a name shows at a speaker's first line, and is read on every one", async (
       "Wombolder & Cragmuff",
       "Acorn",
       "Wombolder",
+      "Mayor Plod",
+      "Wombolder",
+      "Wombolder",
+      "Wombolder",
+      "Wombolder",
+      "Wombolder",
     ]);
   } finally {
     await context.close();
@@ -266,7 +432,7 @@ test("a name shows at a speaker's first line, and is read on every one", async (
 
 // Placing one panel's took about 35 ms here and up to 100 on a busy machine
 // (22 Dec); a CI runner is up to two and a half times slower.
-test("bubbles are placed quickly, once, and never while a panel plays", async ({
+test("bubbles are placed once, the pages ahead in slices that leave the page its frames", async ({
   browser,
 }) => {
   const { context, page } = await openComic(
@@ -276,10 +442,14 @@ test("bubbles are placed quickly, once, and never while a panel plays", async ({
     PHONE,
   );
   try {
-    const placed = () =>
-      page.evaluate(() =>
-        performance.getEntriesByName("comic bubbles").map((m) => m.duration),
+    const lasted = (what: string) =>
+      page.evaluate(
+        (what) => performance.getEntriesByName(what).map((m) => m.duration),
+        what,
       );
+    const placed = () => lasted("comic bubbles");
+    const middleOf = (times: number[]) =>
+      [...times].sort((a, b) => a - b)[times.length >> 1];
     const spoken = await page
       .locator(".story-comic .sc-panel:has(.sc-bubble)")
       .count();
@@ -288,8 +458,17 @@ test("bubbles are placed quickly, once, and never while a panel plays", async ({
       .toBeGreaterThanOrEqual(spoken);
     await page.waitForTimeout(500);
     const times = await placed();
-    const middle = [...times].sort((a, b) => a - b)[times.length >> 1];
-    expect(middle, `ms a panel: ${times.map(Math.round)}`).toBeLessThan(250);
+    expect(
+      middleOf(times),
+      `ms a panel: ${times.map(Math.round)}`,
+    ).toBeLessThan(250);
+    // (6 ms and the step it is in; the first page's are placed as it opens.)
+    const slices = await lasted("comic bubbles slice");
+    expect(slices.length).toBeGreaterThan(spoken);
+    expect(
+      middleOf(slices),
+      `ms a slice: ${slices.map(Math.round)}`,
+    ).toBeLessThan(40);
     for (let i = 0; i < 3; i++) {
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
       await page.waitForTimeout(700);

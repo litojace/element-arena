@@ -104,6 +104,12 @@ export function motionEnds(panel: ComicPanel) {
   return Math.max(...ends);
 }
 
+/** How long a bubble takes to come in, ms (story.css; motionEnds). */
+const BUBBLE_MS = 340;
+/** When the last of the panel's bubbles is up, ms. */
+export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
+  Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
+
 /** A figure this high up (percent of the panel) has half its shadow left. */
 const SHADE_HALF_UP = 14;
 

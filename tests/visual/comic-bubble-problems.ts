@@ -91,6 +91,7 @@ export function bubbleProblems(page: Page) {
       return {
         who: figure.dataset.who!,
         actor: figure.dataset.actor,
+        echo: figure.dataset.echo !== undefined,
         points,
         // What stands over its face: a turtle's shell.
         above: from - crown,
@@ -125,14 +126,24 @@ export function bubbleProblems(page: Page) {
           r.width,
           r.height,
         );
+      const stays = (f: HTMLElement) => Number(f.style.opacity || 1) >= 0.1;
+      // One who has gone by the panel's end, but spoke, is where it stood.
+      const spokeAndWent = ({ dataset: { who } }: HTMLElement) =>
+        bubbles.some((b) => b.dataset.who === who) &&
+        ![
+          ...panel.querySelectorAll<HTMLElement>(
+            `.sc-actor[data-who="${who}"]`,
+          ),
+        ].some(stays);
       const heads = [
         ...panel.querySelectorAll<HTMLCanvasElement>("canvas.sc-actor"),
       ]
         .filter(
           (f) =>
             !f.classList.contains("is-silhouette") &&
+            !f.classList.contains("is-faded") &&
             f.dataset.faceless === undefined &&
-            Number(f.style.opacity || 1) >= 0.1,
+            (stays(f) || spokeAndWent(f)),
         )
         .map((f) => headOf(f, panel))
         .filter((h) => h !== undefined);
@@ -195,6 +206,8 @@ export function bubbleProblems(page: Page) {
         list.length ? list.filter(inside).length / list.length : 0;
       const holds = (r: DOMRect) => (p: Point) =>
         p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+      const around = (r: DOMRect, px: number) =>
+        new DOMRect(r.x - px, r.y - px, r.width + 2 * px, r.height + 2 * px);
       /** Points all over a box, a few px apart. */
       const over = (r: DOMRect) => {
         const points: Point[] = [];
@@ -273,8 +286,8 @@ export function bubbleProblems(page: Page) {
             : b.paper;
           if (other.lines.some((l) => over(l).some(onIt)))
             problem(`covers "${other.text}"`);
-          if (other.name && over(other.name).some(b.paper))
-            problem(`covers the name over "${other.text}"`);
+          if (other.name && over(around(other.name, 1)).some(b.paper))
+            problem(`touches the name over "${other.text}"`);
           if (
             j > i &&
             !joined &&
@@ -305,11 +318,15 @@ export function bubbleProblems(page: Page) {
         // Its tail: on the last of a speaker's joined bubbles alone.
         const last = !drawn[i + 1]?.follows;
         const { who, from, with: other, offstage } = b.node.dataset;
+        // (The real one, not an Echo that looks the same.)
+        const called = (name?: string) =>
+          heads.find((h) => h.who === name && !h.echo) ??
+          heads.find((h) => h.who === name);
         const speakers = [
-          heads.find((h) =>
-            from === undefined ? h.who === who : h.actor === from,
-          ),
-          ...(other ? [heads.find((h) => h.who === other)] : []),
+          from === undefined
+            ? called(who)
+            : heads.find((h) => h.actor === from),
+          ...(other ? [called(other)] : []),
         ];
         const { tails } = b;
         if (tails.length !== (last ? speakers.length : 0))
@@ -338,6 +355,19 @@ export function bubbleProblems(page: Page) {
             if (!b.name) problem("speaks from outside with no name");
             continue;
           }
+          const crossed = drawn.find(
+            (o) =>
+              o !== b &&
+              o.tails.some((other) => {
+                const whole = other.getTotalLength();
+                for (let d = 0; d <= whole; d += 1)
+                  if (tail.isPointInFill(other.getPointAtLength(d)))
+                    return true;
+                return false;
+              }),
+          );
+          if (crossed)
+            problem(`has its tail across the tail of "${crossed.text}"`);
           const near = awayFrom(tip, own.points);
           // How far off it speaks from, its tail's way over itself left out.
           const reach = (length / 2 - own.above) / b.unit;
