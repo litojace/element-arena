@@ -256,6 +256,34 @@ describe("each attack fills the area that hits", () => {
       expect(y).toBeCloseTo(450 + Math.sin(angle) * out);
     }
   });
+  it.each([
+    ["High", false],
+    ["Low", true],
+  ] as const)(
+    "the pulse's wave is one whole ring on %s, at every moment",
+    (_, low) => {
+      for (const age of [0.1, 0.25, 0.4, 0.5, 0.6]) {
+        const arcs = named(
+          pictured(low, { boss, raid: { revealUntil: 12 } }, (stage) =>
+            drawPulse(stage, landing("pulse", age, { radius: 250 }) as never, [
+              { id: 0, x: 800, y: 450 },
+            ]),
+          ),
+          "swell",
+        );
+        expect(arcs).toHaveLength(16);
+        // Its arcs meet only as they were painted: as tall as they are wide,
+        // and grown by as much as the ring is.
+        for (const { x, y, scaleX, scaleY } of arcs) {
+          expect(scaleY).toBeCloseTo(Math.abs(scaleX!));
+          expect(Math.abs(scaleX!) / arcs[0].scaleY!).toBeCloseTo(1);
+          expect(Math.hypot(x - 800, y - 450)).toBeCloseTo(
+            Math.hypot(arcs[0].x - 800, arcs[0].y - 450),
+          );
+        }
+      }
+    },
+  );
 });
 
 describe("nothing tells the real one from its copies", () => {

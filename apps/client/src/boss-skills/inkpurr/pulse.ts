@@ -32,14 +32,11 @@ export function pulseWarning(
 const RING = { radius: 230, arcs: 16 };
 /** How far its lip leans out past where it stands, as a share of `r`. */
 const LEANS = 17 / RING.radius;
-/** The wave, whole, its lip `edge` px out: its left side mirrors its right. */
-function wave(
-  stage: Stage,
-  x: number,
-  y: number,
-  edge: number,
-  look: { tall: number; alpha: number },
-) {
+/**
+ * The wave, whole, its lip `edge` px out: its left side mirrors its right. Its
+ * arcs only meet at the height they were painted: it never squashes one.
+ */
+function wave(stage: Stage, x: number, y: number, edge: number, alpha: number) {
   // What it reaches on the floor never passes the pulse's own edge.
   const r = edge / (1 + LEANS),
     scale = r / RING.radius;
@@ -50,7 +47,7 @@ function wave(
       py = y + Math.sin(a) * r;
     if (stage.sees(px, py, 80))
       stage.put(`swell-${flip ? RING.arcs - i : i}-0`, px, py, 0, {
-        ...look,
+        alpha,
         scale,
         flip,
       });
@@ -94,14 +91,10 @@ export function drawPulse(
   if (wet > 0.01)
     stage.fx.floorSolid.fillStyle(INK.body[0], 0.4 * wet).fillCircle(x, y, r);
   band(stage, x, y, r, mix(26, 13, u), 1 - smooth((age - ROLLS) / 0.4));
-  // A wave all the way round; it drops as it reaches its edge.
+  // A wave all the way round; it sinks away as it reaches its edge.
   const falling = smooth((age - ROLLS * 0.8) / 0.3),
     left = smooth(age / 0.06) * (1 - falling);
-  if (left > 0.01)
-    wave(stage, x, y, r, {
-      tall: (stage.low ? 0.75 : 1) * (1 - 0.5 * falling),
-      alpha: left,
-    });
+  if (left > 0.01) wave(stage, x, y, r, left);
   for (const c of hit.kept.copies) {
     const v = age / 0.5;
     if (v >= 1 || !stage.sees(c.x, c.y, 130)) continue;
