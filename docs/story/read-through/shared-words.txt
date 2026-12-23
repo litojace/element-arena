@@ -711,6 +711,20 @@ es: Lo que sigue
 zh: 下一关
 ja: 次はこれ
 ko: 다음
+= storymap.nextFinale | the last page of chapter 7, once the finale is open
+en: Next: the finale · The Eighth Note
+vi: Tiếp theo: Chương cuối · Nốt Thứ Tám
+es: Sigue: el final · La octava nota
+zh: 接下来：终章 · 第八个音
+ja: 次は 最終章 · 八つ目の音
+ko: 다음: 최종장 · 여덟 번째 음
+= storymap.nextFinale.soon | the same page, before it opens
+en: Finale · The Eighth Note · Coming soon
+vi: Chương cuối · Nốt Thứ Tám · Sắp ra mắt
+es: Final · La octava nota · Muy pronto
+zh: 终章 · 第八个音 · 敬请期待
+ja: 最終章 · 八つ目の音 · 近日公開
+ko: 최종장 · 여덟 번째 음 · 곧 공개
 = storymap.book.chest | shared
 en: {n} stars
 vi: {n} sao
