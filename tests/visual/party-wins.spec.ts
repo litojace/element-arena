@@ -229,3 +229,53 @@ for (const lang of LANGS)
       await context.close();
     }
   });
+
+for (const lang of ["en", "es", "vi"] as Locale[])
+  test(`a climb's results say what the win with a friend paid in ${lang}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await open(page, lang, PROGRESS);
+      const errors = await openHub(page);
+      await page.evaluate(() =>
+        (window as any).__room("spire", { floor: 10, stage: "finished" }),
+      );
+      await openPlayPanel(page);
+      await createRoom(page);
+      const line = page.locator(".rc-card.is-results .party-note");
+      for (const outcome of ["paid", "no-friend"] as const) {
+        await page.evaluate((outcome) => {
+          const w = window as any;
+          w.__snap.raid.partyWin = Object.fromEntries(
+            w.__snap.players.map((p: { id: string }) => [
+              p.id,
+              {
+                outcome,
+                coins: outcome === "paid" ? 60 : 0,
+                titles: [],
+                items: [],
+              },
+            ]),
+          );
+          w.__push();
+        }, outcome);
+        await expect(line).toContainText(
+          MESSAGES[lang][`party.note.${outcome}`].split("{n}")[0].trim(),
+        );
+        await settle(page);
+        await expect(line).toBeInViewport({ ratio: 1 });
+        expect(await cut(page, ".party-note"), outcome).toEqual([]);
+        await expectMarksWhole(page, ".party-note");
+        await snap(page, info, `party-note-spire-${lang}-${outcome}`);
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

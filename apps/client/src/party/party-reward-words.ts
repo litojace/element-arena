@@ -11,7 +11,6 @@ import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
 import { cosmeticName, titleName } from "../cosmetic-names";
 import { t } from "../i18n";
 import type { RevealItem } from "../reward-reveal";
-import { titleColorOf } from "../title-colors";
 
 export const partyRewardName = (r: PartyReward) =>
   r.kind === "title" ? titleName(r.name) : (cosmeticName(r.id) ?? r.id);
@@ -37,7 +36,6 @@ export function partyReveals(award: PartyWinAward): RevealItem[] {
               name,
               source,
               title: r.name,
-              color: titleColorOf(r.name) ?? undefined,
             },
           ]
         : [];

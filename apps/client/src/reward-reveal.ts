@@ -149,7 +149,10 @@ export function rewardCard(
   const source = r.source
     ? `<small class="reveal-source">${escape(r.source)}</small>`
     : "";
-  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${r.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${escape(slotLabel(r.slot))}</span>${chip}<span class="reveal-art">${cardArt(r, champion)}</span><b class="reveal-name">${escape(r.name)}</b>${source}</div></div>`;
+  // A title's card takes the title's own color unless told another.
+  const color =
+    r.color ?? (r.slot === "title" ? titleColorOf(r.title ?? r.name) : null);
+  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${escape(slotLabel(r.slot))}</span>${chip}<span class="reveal-art">${cardArt(r, champion)}</span><b class="reveal-name">${escape(r.name)}</b>${source}</div></div>`;
 }
 
 /**
