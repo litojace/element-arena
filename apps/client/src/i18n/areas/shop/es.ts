@@ -1059,7 +1059,7 @@ const lines: Lines<typeof shop> = {
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",
-  "shop.arcade.ultimate-overload": "Definitivas a Tope",
+  "shop.arcade.ultimate-overload": "Sobrecarga de Definitivas",
 
   "shop.pet.pet-sproutling-classic.text": "Recién salido del semillero.",
   "shop.pet.pet-quillpup-classic.text": "Mucho ladrido, poca mordida.",
@@ -1073,7 +1073,8 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-lemon": "Limón Chispa",
   "shop.pet.pet-sproutling-lemon.text": "Soleado, ácido y con pila de sobra.",
   "shop.pet.pet-sproutling-lavender": "Lavanda Suave",
-  "shop.pet.pet-sproutling-lavender.text": "Huele tantito a campo en verano.",
+  "shop.pet.pet-sproutling-lavender.text":
+    "Huele un poquito a campo en verano.",
   "shop.pet.pet-sproutling-maple": "Arce Otoñal",
   "shop.pet.pet-sproutling-maple.text":
     "Se pone rojo cuando los días se acortan.",
@@ -1121,7 +1122,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-quillpup-cocoa.text": "Oscuro, dulce y terco.",
   "shop.pet.pet-quillpup-snowball": "Bolita de Nieve",
   "shop.pet.pet-quillpup-snowball.text":
-    "Desaparece en invierno. Reaparece por botanas.",
+    "Desaparece en invierno. Reaparece por snacks.",
   "shop.pet.pet-quillpup-ash": "Ceniza",
   "shop.pet.pet-quillpup-ash.text": "Callado, gris y siempre vigilando.",
   "shop.pet.pet-quillpup-blueberry": "Mora Azul",
@@ -1129,13 +1130,13 @@ const lines: Lines<typeof shop> = {
     "Se revolcó en un huerto de moras una vez. Se quedó.",
   "shop.pet.pet-quillpup-cinnamon": "Canela",
   "shop.pet.pet-quillpup-cinnamon.text":
-    "Cálido, picosito y medio ladrón de botanas.",
+    "Cálido, picosito y medio ladrón de snacks.",
   "shop.pet.pet-quillpup-mossy": "Musguito",
   "shop.pet.pet-quillpup-mossy.text":
     "Durmió tanto en el bosque que le salió musgo.",
   "shop.pet.pet-quillpup-bandit": "Bandido del Desierto",
   "shop.pet.pet-quillpup-bandit.text":
-    "Recorre las dunas con un paliacate polvoriento.",
+    "Recorre las dunas con un pañuelo polvoriento.",
   "shop.pet.pet-quillpup-pilot": "Piloto del Cielo",
   "shop.pet.pet-quillpup-pilot.text":
     "Goggles puestos, orejas atrás, listo para despegar.",
@@ -1146,7 +1147,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-quillpup-party.text":
     "Se arregló para una fiesta a la que nadie lo invitó.",
   "shop.pet.pet-quillpup-dj": "DJ Púas",
-  "shop.pet.pet-quillpup-dj.text": "Suelta el beat. También suelta botanas.",
+  "shop.pet.pet-quillpup-dj.text": "Suelta el beat. También suelta snacks.",
   "shop.pet.pet-quillpup-super": "Superperrito",
   "shop.pet.pet-quillpup-super.text":
     "Capa al viento. Estrellas por todos lados.",
@@ -1226,13 +1227,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.mastery": "Maestro {fighter}",
   "shop.title.tier": "Título {tier}",
   "shop.title.echo-breaker": "Rompeecos",
-  "shop.title.earthshaker-of-the-spire": "Sacudetierra de la Torre",
-  "shop.title.tidecaller-of-the-spire": "Llamamareas de la Torre",
-  "shop.title.lanternbane-of-the-spire": "Apagafaroles de la Torre",
-  "shop.title.dreambreaker-of-the-spire": "Rompesueños de la Torre",
-  "shop.title.sunbreaker-of-the-spire": "Rompesoles de la Torre",
-  "shop.title.flamebreaker-of-the-spire": "Rompellamas de la Torre",
-  "shop.title.stormbreaker-of-the-spire": "Rompetormentas de la Torre",
+  "shop.title.earthshaker-of-the-spire": "Sacudetierra de la Spire",
+  "shop.title.tidecaller-of-the-spire": "Llamamareas de la Spire",
+  "shop.title.lanternbane-of-the-spire": "Apagafaroles de la Spire",
+  "shop.title.dreambreaker-of-the-spire": "Rompesueños de la Spire",
+  "shop.title.sunbreaker-of-the-spire": "Rompesoles de la Spire",
+  "shop.title.flamebreaker-of-the-spire": "Rompellamas de la Spire",
+  "shop.title.stormbreaker-of-the-spire": "Rompetormentas de la Spire",
   "shop.title.rising-spark": "Chispa en Ascenso",
   "shop.title.arena-vanguard": "Vanguardia de la Arena",
   "shop.title.elemental-legend": "Leyenda Elemental",
@@ -1240,7 +1241,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.mythic-champion": "Campeón Mítico",
   "shop.title.ascendant": "Ascendido",
   "shop.title.element-master": "Maestro Elemental",
-  "shop.title.master-angler": "Maestro Pescador",
+  "shop.title.master-angler": "As de la Pesca",
   "shop.title.first-victory": "Primera Victoria",
   "shop.title.seasoned-brawler": "Peleador Curtido",
   "shop.title.arena-legend": "Leyenda de la Arena",
@@ -1251,7 +1252,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.bot-breaker": "Rompebots",
   "shop.title.sworn-rivals": "Rivales Jurados",
   "shop.title.elemental-master": "Amo Elemental",
-  "shop.title.good-sport": "Buen Deportista",
+  "shop.title.good-sport": "Juego Limpio",
   "shop.title.rival-slayer": "Vencerrivales",
   "shop.title.twice-mythic": "Doble Mítico",
   "shop.title.founder": "Miembro Fundador",
@@ -1288,7 +1289,7 @@ const lines: Lines<typeof shop> = {
     "Apoya el juego desde el principio y presúmelo para siempre.",
   "shop.founder.inside": "Qué trae",
   "shop.founder.coins": "{coins} monedas",
-  "shop.founder.titleLine": "Título «{title}»",
+  "shop.founder.titleLine": "Título “{title}”",
   "shop.founder.buy": "Comprar {price}",
   "shop.founder.restore": "Restaurar compras",
   "shop.founder.owned": "¡Es tuyo! Gracias por apoyar el juego.",
