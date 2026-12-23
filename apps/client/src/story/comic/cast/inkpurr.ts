@@ -10,7 +10,6 @@ const TOP = 170;
 
 const body = {
   element: "shadow",
-  girth: 1.2,
   room: { top: TOP },
 } satisfies Partial<Guest>;
 

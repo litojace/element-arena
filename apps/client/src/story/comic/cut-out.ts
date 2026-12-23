@@ -1,6 +1,6 @@
 /** A pose cut out of the sheet it was painted on (still-sheet.ts). */
 import type { PaintedPose, PoseBox } from "./comic-actors";
-import { figureBox, type PixelBox } from "./figure-box";
+import { figureBox, stanceOf, type PixelBox } from "./figure-box";
 import type { SheetCell } from "./still-sheet";
 
 /** Pixels of empty room kept round a trimmed figure. */
@@ -113,6 +113,9 @@ export function cutOut(
   if (!about || !ink || !body)
     throw new Error("cut-out: the pose drew no figure");
   const picture = withRoom(movedBy(ink, about), whole);
+  const stance = stanceOf(pixels.data, pixels.width, body);
+  const across = (x: number) =>
+    (about.left + x - whole.left) / zoom - cell.left;
   const roundAnchor = (b: PixelBox): PoseBox => ({
     left: (b.left - whole.left) / zoom - cell.left,
     right: (b.right - whole.left) / zoom - cell.left,
@@ -123,5 +126,11 @@ export function cutOut(
     canvas: copyOf(source, picture).canvas,
     picture: roundAnchor(picture),
     figure: roundAnchor(movedBy(body, about)),
+    stance: {
+      left: across(stance.left),
+      right: across(stance.right),
+      middle: across(stance.middle),
+      breadth: stance.breadth / zoom,
+    },
   };
 }

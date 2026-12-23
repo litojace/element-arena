@@ -125,13 +125,6 @@ export interface Guest {
   faceless?: true;
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
   keeper?: true;
-  /** How much wider than a champion it stands, for its shadow on the ground. */
-  girth?: number;
-  /**
-   * How far behind the middle of its picture its feet are from the side, as
-   * a share of its shadow's width: a long neck and head reach out ahead.
-   */
-  feetBehind?: number;
   /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
    * a long shadow.

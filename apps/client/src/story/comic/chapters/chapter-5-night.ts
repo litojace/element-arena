@@ -234,7 +234,7 @@ const allByItself: ComicPanel = {
       facing: "right",
       tilt: -8,
       moods: [{ at: 4400, mood: "happy" }],
-      noShadow: true,
+      noShadow: "cut off",
       // (Close: cut off well above its feet.)
       spot: { x: 35, bottom: -9, height: 68 },
     },

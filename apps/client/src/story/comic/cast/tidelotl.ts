@@ -10,7 +10,6 @@ export const TIDELOTL_GUEST = {
     element: "water",
     keeper: true,
     face: { front: FACE, side: FACE },
-    girth: 1.5,
     prepare: async () => (await import("./tidelotl-rig")).prepareTidelotl(),
   },
 } satisfies Record<string, Guest>;

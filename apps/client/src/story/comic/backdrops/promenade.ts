@@ -12,7 +12,13 @@
  */
 import { LANCE_BOX } from "../scenery/prism-lances-places";
 import { PROMENADE_BOXES } from "../scenery/promenade-places";
-import type { Backdrop, Floor, FloorThing, ScenePiece } from "./backdrop";
+import type {
+  Backdrop,
+  Floor,
+  FloorThing,
+  GroundLight,
+  ScenePiece,
+} from "./backdrop";
 
 const FAR: ScenePiece[] = [{ picture: "promenade-far" }];
 const FAR_SOFT: ScenePiece[] = [{ picture: "promenade-far-soft" }];
@@ -45,10 +51,19 @@ const STAND: Floor = {
 const STEP: FloorThing = { what: "the step", from: 1375, to: 2005, foot: 10 };
 const DOORSTEP: Floor = { eye: 44, wall: 17, things: [STEP] };
 
+/** The Glare out of the Atrium's doors at the road's end, all day. (By its
+ *  evening's lamps, and at a front door, nothing throws one to a side.) */
+const SHADOWS: GroundLight = {
+  from: { x: 1980, up: 34 },
+  reach: 0.7,
+  dark: 0.5,
+};
+
 export const PROMENADE_BACKDROPS = {
   "promenade-wide": {
     layers: { far: FAR, mid: [{ picture: "promenade-wide" }] },
     ground: "painted",
+    shadows: SHADOWS,
     floor: ROAD,
   },
   /** From under the west arch. */
@@ -59,6 +74,7 @@ export const PROMENADE_BACKDROPS = {
       near: [{ picture: "promenade-arch", box: PROMENADE_BOXES.arch }],
     },
     ground: "painted",
+    shadows: SHADOWS,
     floor: ROAD,
   },
   /** …and with room for a caption in the haze under the roof. */
@@ -72,6 +88,7 @@ export const PROMENADE_BACKDROPS = {
       near: [{ picture: "promenade-arch", box: PROMENADE_BOXES.arch }],
     },
     ground: "painted",
+    shadows: SHADOWS,
     floor: ROAD,
   },
   /** Close, behind the stall's counter. */
@@ -82,11 +99,13 @@ export const PROMENADE_BACKDROPS = {
       near: [{ picture: "promenade-counter", box: PROMENADE_BOXES.counter }],
     },
     ground: "painted",
+    shadows: SHADOWS,
   },
   /** Out of focus, behind a close shot. */
   "promenade-soft": {
     layers: { far: FAR_SOFT, mid: [WIDE_SOFT] },
     ground: "painted",
+    shadows: SHADOWS,
   },
   /** Through Halcyra's lens, at one pane of the Atrium's window. */
   "promenade-lens": {
@@ -96,6 +115,7 @@ export const PROMENADE_BACKDROPS = {
       near: [{ picture: "kingfisher-lens" }],
     },
     ground: "painted",
+    shadows: SHADOWS,
   },
   /** Prism lances over the east roofs, one after another. */
   "promenade-lances": {
@@ -104,6 +124,7 @@ export const PROMENADE_BACKDROPS = {
       mid: [{ picture: "promenade-wide" }],
     },
     ground: "painted",
+    shadows: SHADOWS,
     floor: ROAD,
   },
   "promenade-lamp": {
@@ -120,6 +141,7 @@ export const PROMENADE_BACKDROPS = {
       ],
     },
     ground: "painted",
+    shadows: SHADOWS,
     floor: {
       ...ROAD,
       things: [{ what: "the lamp", from: 1965, to: 2160, foot: 10.5 }],
@@ -134,6 +156,7 @@ export const PROMENADE_BACKDROPS = {
       ],
     },
     ground: "painted",
+    shadows: SHADOWS,
     floor: STAND,
   },
   /** Madame Sunny's doorstep, and Trinket's. */

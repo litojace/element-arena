@@ -14,6 +14,7 @@ import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Arms } from "./comic-timing";
 import type { Facing, ThingInHand, WornGlasses } from "./comic-types";
+import type { Stance } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -33,6 +34,8 @@ export interface PoseOrder {
   silhouette?: boolean;
   /** Its yuzu has a stripe burned across it (ComicActor.singed). */
   singed?: boolean;
+  /** Without its skin's effects (ComicActor.noEffects). */
+  noEffects?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
@@ -87,6 +90,7 @@ export const poseKey = (p: PoseOrder) =>
     p.emptyHands ? "empty-handed" : "",
     p.silhouette ? "silhouette" : "",
     p.singed ? "singed" : "",
+    p.noEffects ? "no-effects" : "",
     p.light ?? "",
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",
@@ -214,6 +218,8 @@ export interface PaintedPose {
    * hat or a halo makes nobody smaller, nor a flame left at home bigger.
    */
   figure: PoseBox;
+  /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
+  stance: Stance;
 }
 
 /** Whether the rig plays this move from its pose flags, not trigger(). */
@@ -255,7 +261,7 @@ export function poseFor(
     // No skin ring on the painted road: at the fight's perspective it sat
     // too wide on the ground (owner, 18 Dec).
     skinGround: false,
-    noEffects: order.silhouette,
+    noEffects: order.silhouette || order.noEffects,
     softPuffs: true,
   };
 }

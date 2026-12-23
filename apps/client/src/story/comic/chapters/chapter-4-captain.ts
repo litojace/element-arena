@@ -23,7 +23,7 @@ const itsEcho: ComicActor = {
   mood: "focus",
   echo: true,
   afloat: true,
-  noShadow: true,
+  noShadow: "behind a thing",
   spot: { x: 58, bottom: 33.5, height: 34.5 },
 };
 const inTheDome = {
@@ -91,7 +91,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               pose: "idle",
               asleep: true,
               layer: "mid",
-              noShadow: true,
+              noShadow: "in the water",
               afloat: true,
               spot: { x: 50.8, bottom: 16.4, height: 18 },
             },

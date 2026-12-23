@@ -18,7 +18,7 @@ const SUNBARA: ComicActor = {
   mood: "happy",
   tilt: -82,
   afloat: true,
-  noShadow: true,
+  noShadow: "in the water",
   spot: { x: 50, bottom: 19, height: 27 },
 };
 /** Its shade and rings, and the water over its edge (GARDEN_BOXES, of 900 high). */
@@ -115,7 +115,7 @@ const lonely: ComicPanel = {
       ...LUMOTH,
       facing: "right",
       afloat: true,
-      noShadow: true,
+      noShadow: "painted",
       on: "the air",
       spot: { x: 23, bottom: 30, height: 29 },
     },

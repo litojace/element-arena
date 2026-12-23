@@ -7,7 +7,6 @@ export const PRISMELL_GUEST = {
     name: "Prismell",
     element: "light",
     keeper: true,
-    girth: 2,
     // Under its feelers: what a tail goes to, never their tips.
     face: {
       front: { left: 0.2, right: 0.8, top: 0.39, bottom: 0.8 },

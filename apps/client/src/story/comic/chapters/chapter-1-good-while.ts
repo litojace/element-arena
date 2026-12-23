@@ -549,7 +549,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "idle",
               mood: "happy",
               facing: "left",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 93, bottom: -34, height: 82 },
             },
           ],

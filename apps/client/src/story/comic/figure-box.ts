@@ -20,6 +20,19 @@ export interface PixelBox {
   bottom: number;
 }
 
+/** How a figure stands: where its feet meet the ground, and its body. */
+export interface Stance {
+  /** From its feet's left to their right, in the picture. */
+  left: number;
+  right: number;
+  /** Its body's middle, by weight: what is over the ground under it in the air. */
+  middle: number;
+  /** How wide its body is on average, its ears, wings and tail counted in. */
+  breadth: number;
+}
+/** What is this near its lowest point, a share of its height, is its feet. */
+const FEET_SHARE = 0.04;
+
 /** Solid pixels that touch, side by side or one over the other. */
 interface Piece {
   box: PixelBox;
@@ -107,5 +120,39 @@ export function figureBox(
     top: Math.min(...own.map((b) => b.top)),
     right: Math.max(...own.map((b) => b.right)),
     bottom: Math.max(...own.map((b) => b.bottom)),
+  };
+}
+
+/** How the figure in `box` of a picture's RGBA `data` stands, in pixels. */
+export function stanceOf(
+  data: Uint8ClampedArray,
+  width: number,
+  box: PixelBox,
+): Stance {
+  const tall = box.bottom - box.top;
+  const feetFrom = Math.floor(box.bottom - Math.max(1, tall * FEET_SHARE));
+  let solid = 0,
+    across = 0,
+    feet = 0,
+    sum = 0,
+    squares = 0;
+  for (let y = box.top; y < box.bottom; y++)
+    for (let x = box.left; x < box.right; x++) {
+      if (data[(y * width + x) * 4 + 3] < SOLID_ALPHA) continue;
+      solid++;
+      across += x + 0.5;
+      if (y < feetFrom) continue;
+      feet++;
+      sum += x + 0.5;
+      squares += (x + 0.5) ** 2;
+    }
+  const standsAt = sum / feet;
+  // (An even row's half width. A lone toe or a staff's tip hardly moves it.)
+  const half = Math.sqrt(3 * Math.max(0, squares / feet - standsAt ** 2));
+  return {
+    left: standsAt - half,
+    right: standsAt + half,
+    middle: across / solid,
+    breadth: solid / tall,
   };
 }

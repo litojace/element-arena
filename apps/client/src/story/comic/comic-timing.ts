@@ -127,11 +127,23 @@ const BUBBLE_MS = 340;
 export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
   Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
 
-/** A figure this high up (percent of the panel) has half its shadow left. */
-const SHADE_HALF_UP = 14;
+/** With a figure this high up (percent of the panel), its shadow is half as
+ *  dark, and that much higher, twice as wide. */
+const SHADE_HALF_DARK = 14,
+  SHADE_TWICE_WIDE = 40;
 
-/** How big and dark its shadow is with it `aloft` over the ground, 0 to 1. */
-export const shadeNear = (aloft: number) => 1 / (1 + aloft / SHADE_HALF_UP);
+/**
+ * What is left of a figure's shadow with it `aloft` over the ground and
+ * `alpha` of it showing: how big, and how dark. The higher, the wider and the
+ * paler. It pales more slowly than the figure fades, or that of an Echo,
+ * which is always see-through, is lost on a dark floor.
+ */
+export function shadeLeft(aloft: number, alpha: number) {
+  return {
+    size: 1 + aloft / SHADE_TWICE_WIDE,
+    dark: Math.sqrt(alpha) / (1 + aloft / SHADE_HALF_DARK),
+  };
+}
 
 /** Where a live actor is `ms` into its panel. */
 export interface ActorFrame {

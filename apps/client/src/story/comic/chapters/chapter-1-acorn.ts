@@ -98,7 +98,7 @@ export const CHAPTER_1_ACORN: Comic = {
               mood: "happy",
               moods: [{ at: 1500, mood: "normal" }],
               beats: [{ at: 3000, pose: "blink" }],
-              noShadow: true,
+              noShadow: "behind a thing",
               spot: { x: 50, bottom: 53, height: 25 },
             },
           ],

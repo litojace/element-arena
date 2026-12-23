@@ -131,7 +131,6 @@ const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "idle",
   facing: "right",
-  noShadow: true,
   spot: { x: 24, bottom: 14, height: 42 },
 };
 const LUMOTH: ComicActor = {
@@ -139,22 +138,21 @@ const LUMOTH: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "happy",
-  noShadow: true,
   spot: { x: 62, bottom: 14, height: 38 },
 };
 const SUNBARA: ComicActor = {
   who: "sunbara",
   pose: "idle",
   facing: "right",
-  noShadow: true,
   spot: { x: 78, bottom: 14, height: 38 },
 };
 const YOU: ComicActor = {
   who: "you",
   pose: "idle",
+  // (A dark skin's smoke is two gray smudges on all this white.)
+  noEffects: true,
   facing: "right",
   tag: true,
-  noShadow: true,
   spot: { x: 43, bottom: 14, height: 40 },
 };
 
@@ -169,7 +167,10 @@ const noShadows: ComicPanel = {
     ms: 5400,
   },
   cues: [{ at: 0, cue: "shimmer", cutAfter: 4200 }],
-  actors: [HALCYRA, YOU, LUMOTH, SUNBARA],
+  actors: [HALCYRA, YOU, LUMOTH, SUNBARA].map((a) => ({
+    ...a,
+    noShadow: "all light" as const,
+  })),
   bubbles: [
     {
       who: "halcyra",
@@ -443,25 +444,21 @@ const focus: ComicPanel = {
     {
       ...HALCYRA,
       facing: "up",
-      noShadow: false,
       spot: { x: 18, bottom: 13.5, height: 38 },
     },
     {
       ...SUNBARA,
       facing: "up",
-      noShadow: false,
       spot: { x: 33.5, bottom: 13.5, height: 33 },
     },
     {
       ...YOU,
       facing: "up",
-      noShadow: false,
       spot: { x: 68, bottom: 13.5, height: 34 },
     },
     {
       ...LUMOTH,
       facing: "up",
-      noShadow: false,
       spot: { x: 84, bottom: 13.5, height: 36 },
     },
   ],

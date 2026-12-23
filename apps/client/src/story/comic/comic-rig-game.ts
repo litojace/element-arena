@@ -45,8 +45,8 @@ import { canvasOf } from "./scenery/picture-canvas";
 import { spotWidth } from "./spot-width";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { WholeFigure } from "./whole-figure";
-import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
-import { restShade } from "./panel-nodes";
+import { actorFrame, type ActorFrame } from "./comic-timing";
+import { leaveShade, restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
 import { paintedSizes } from "./painted-size";
 import { cutOut } from "./cut-out";
@@ -127,10 +127,8 @@ async function rigMakers(orders: readonly PoseOrder[]) {
 
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
 function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
-  const near = shadeNear(f.aloft);
   shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px)`;
-  shade.style.scale = near.toFixed(3);
-  shade.style.opacity = (f.alpha * near).toFixed(3);
+  leaveShade(shade, f.aloft, f.alpha);
 }
 
 /** The pictures of what they have in hand, by name. */
@@ -280,8 +278,10 @@ export class ComicRigGame {
       ]),
     );
     for (const o of this.unique)
-      if (hasMoreOn(o))
-        stills.get(poseKey(o))!.figure = own.get(poseKey(inOwnLook(o)))!.figure;
+      if (hasMoreOn(o)) {
+        const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
+        Object.assign(stills.get(poseKey(o))!, { figure, stance });
+      }
     return stills;
   }
 

@@ -188,7 +188,7 @@ const iveGotYou: ComicPanel = {
       pose: "idle",
       facing: "left",
       layer: "mid",
-      noShadow: true,
+      noShadow: "behind a thing",
       on: "the hammock",
       spot: { x: 57.6, bottom: 38, height: 26 },
     },

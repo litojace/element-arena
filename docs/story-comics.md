@@ -357,6 +357,31 @@ captions cream.
 `tests/unit/story-comic-moves.test.ts` holds the figures' side,
 `tests/visual/story-comic-timed.spec.ts` the pictures'.
 
+## Shadows
+
+Every figure has one, drawn for you (`figure-shade.ts`): a dark contact
+right under its feet, and a soft one as big as its body that falls the way
+the place's own painted shadows do. You say three things:
+
+- **The backdrop's light,** `shadows` (`backdrops/backdrop.ts`), read off
+  its painted shadows at 3×: what they fall away from (`"left"`, `"right"`,
+  or a point: a bright door's foot, the place under a sun ahead of us), how
+  long, how dark. `ground-lights.ts` has a low sun on either side. With no
+  clear light leave it out: the shadow lies round the feet.
+- **Where the ground stops,** `groundEnds`: a dock's end or a round
+  balcony's rim, as a few points along it, and the height of its front edge.
+  Shadows are cut there, but not those of who stands past it, on the sand. The cut
+  goes along with a figure that walks, so nobody walks up to such an end.
+- **What a figure is on,** `on: "the bench"`: only the contact then, so
+  nothing hangs over the thing's front. `onWide` if its top is narrower than
+  the figure (a post).
+
+`floats` lifts a figure off its shadow: the higher, the wider and paler.
+
+`noShadow` always gives its reason (`NoShadow` in `comic-types.ts`): `"cut
+off"`, `"behind a thing"`, `"in the air"`... `story-comic-shadows.test.ts`
+fails without one.
+
 ## Held between two figures
 
 A figure's size follows the panel's height, but two figures stand apart by its

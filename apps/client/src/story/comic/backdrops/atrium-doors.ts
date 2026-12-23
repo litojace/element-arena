@@ -3,7 +3,7 @@
  * painted by scenery/paint/atrium-doors.ts).
  */
 import { DOORS_BOX } from "../scenery/atrium-doors-places";
-import type { Backdrop, Floor } from "./backdrop";
+import type { Backdrop, Floor, GroundLight } from "./backdrop";
 
 const FLOOR: Floor = {
   eye: 44,
@@ -15,6 +15,13 @@ const FLOOR: Floor = {
     { what: "the right column", from: 2110, to: 2297, foot: 23 },
     { what: "the right pot", from: 2500, to: 2610, foot: 20.7 },
   ],
+};
+
+/** The Glare through the open doors: its pillars' and pots' fan out from them. */
+const SHADOWS: GroundLight = {
+  from: { x: 1800, up: 24.5 },
+  reach: 0.7,
+  dark: 0.5,
 };
 
 export const ATRIUM_DOORS_BACKDROPS = {
@@ -30,6 +37,7 @@ export const ATRIUM_DOORS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    shadows: SHADOWS,
     floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

@@ -410,11 +410,14 @@ const nobodyKnowsWhy: ComicPanel = {
   ],
 };
 
-/** Lumoth by the lamp, in the air: it never lands there. */
+/**
+ * Lumoth by the lamp, in the air: it never lands there. Its shadow lies on
+ * the floor you stand on (at 14).
+ */
 const LUMOTH_IN_THE_AIR: ComicActor = {
   who: "lumoth",
   pose: "idle",
-  noShadow: true,
+  floats: 12,
   afloat: true,
   on: "the air",
   spot: { x: 46, bottom: 26, height: 38 },
@@ -435,6 +438,7 @@ const aLamp: ComicPanel = {
       ...LUMOTH_IN_THE_AIR,
       // A wing's width from the glass.
       spot: { x: 48.5, bottom: 42, height: 38 },
+      floats: 28,
       facing: "right",
       mood: "focus",
       moods: [{ at: 2200, mood: "happy" }],
@@ -518,6 +522,7 @@ const shinyToo: ComicPanel = {
           begins: { up: 9 },
           legs: [{ at: 100, ms: 700, to: { up: 0 } }],
           spot: { x: 43, bottom: 14, height: 36 },
+          floats: 3,
         }
       : { ...a, spot: { x: 80, bottom: 14, height: 50 } },
   ),
@@ -543,7 +548,12 @@ const aTussleFirst: ComicPanel = {
   },
   actors: shinyToo.actors.map((a) =>
     a.who === "lumoth"
-      ? { ...a, legs: undefined, spot: { x: 43, bottom: 14, height: 36 } }
+      ? {
+          ...a,
+          legs: undefined,
+          spot: { x: 43, bottom: 14, height: 36 },
+          floats: 3,
+        }
       : a,
   ),
   bubbles: [

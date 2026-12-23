@@ -7,6 +7,7 @@
 import type { PictureProp } from "../comic-types";
 import { FRAME } from "../scenery/vale-frame";
 import type { Backdrop } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
 
 export const PLAZA_BACKDROPS = {
   "plaza-fountain": {
@@ -16,7 +17,7 @@ export const PLAZA_BACKDROPS = {
     },
     ground: "painted",
     light: "dusk",
-    sun: "left",
+    shadows: LOW_LEFT,
   },
 } satisfies Record<string, Backdrop>;
 

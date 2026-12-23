@@ -83,7 +83,7 @@ const theKingfisher: ComicPanel = {
     {
       ...HALCYRA,
       facing: "right",
-      noShadow: true,
+      noShadow: "cut off",
       spot: { x: 14, bottom: -9, height: 54 },
     },
   ],
@@ -122,7 +122,6 @@ const obviously: ComicPanel = {
     {
       ...HALCYRA,
       facing: "right",
-      noShadow: true,
       has: LENS,
       // Head down, to the lens: it has no softer look than its own brow.
       tilt: 7,
