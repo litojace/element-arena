@@ -6,6 +6,7 @@ import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
 import { drawFlame, drawScraps, hemOf } from "./lantern";
+import { LANTERN } from "./palette";
 
 export const MOMENT_LIFE: Record<MomentKind, number> = {
   chapter: 2,
@@ -54,28 +55,39 @@ function chapter(stage: Stage, m: Moment) {
     up,
   );
 }
+/** Its sky lanterns: the first from round it, the rest from all over the terrace. */
+function skyLanterns(low: boolean, grand: boolean) {
+  const own = low ? 6 : 10;
+  return Array.from({ length: grand ? 22 : own }, (_, i) =>
+    i < own
+      ? { far: [40, 70], after: i * 0.15, bright: false }
+      : // They answer it, farther and farther out.
+        { far: [130, 260], after: 0.5 + (i - own) * 0.09, bright: i % 2 > 0 },
+  );
+}
 function beaten(stage: Stage, m: Moment) {
-  const count = stage.low ? 6 : 10;
-  for (let i = 0; i < count; i++) {
+  const grand = stage.fx.lavish && !stage.calm;
+  for (const [i, { far: ring, after, bright }] of skyLanterns(
+    stage.low,
+    grand,
+  ).entries()) {
     const s = m.seed + i * 7,
-      since = m.age - 0.12 - i * 0.15;
+      since = m.age - 0.12 - after;
     if (since <= 0) continue;
     const a = ((i * 0.38) % 1) * TAU,
-      far = 40 + 70 * hash(s),
+      far = ring[0] + ring[1] * hash(s),
       up = 10 + since * (74 + 34 * hash(s + 1)),
-      size = (0.5 + 0.16 * hash(s + 2)) * easeOut(since / 0.35);
-    stage.put(
-      "lantern-0",
-      m.x + Math.cos(a) * far + Math.sin(since * 1.5 + i) * 9 + since * 12,
-      m.y + 14 + Math.sin(a) * far * 0.55,
-      up,
-      {
-        scale: size,
-        turn: Math.sin(since * 1.9 + i * 2) * 0.09,
-        alpha: smooth(since / 0.2) * (1 - smooth((m.age - 2.6) / 0.8)),
-        clear: true,
-      },
-    );
+      size = (0.5 + 0.16 * hash(s + 2)) * easeOut(since / 0.35),
+      x = m.x + Math.cos(a) * far + Math.sin(since * 1.5 + i) * 9 + since * 12,
+      y = m.y + 14 + Math.sin(a) * far * 0.55,
+      show = smooth(since / 0.2) * (1 - smooth((m.age - 2.6) / 0.8));
+    stage.put("lantern-0", x, y, up, {
+      scale: size,
+      turn: Math.sin(since * 1.9 + i * 2) * 0.09,
+      alpha: show,
+      clear: true,
+    });
+    if (bright) stage.glow(x, y - up - 14, 46, LANTERN.flame[1], 0.4 * show);
   }
   drawScraps(
     stage,
