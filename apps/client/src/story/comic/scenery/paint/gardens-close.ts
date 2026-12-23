@@ -89,7 +89,7 @@ function hedgeShade(c: Ctx) {
 
 /**
  * Its foot in the grass, where the shears don't reach: low leaves past the
- * line, then grass in two rows, the nearer one taller and further apart.
+ * line, then grass in clumps, dark in its shade and lighter where it leans out.
  */
 function hedgeFoot(c: Ctx) {
   const { left, right, foot } = HEDGE;
@@ -97,18 +97,22 @@ function hedgeFoot(c: Ctx) {
   sprigs(c, [left, foot + 4], [right, foot + 4], 26, 31, GARDEN.hedgeDeep);
   sprigs(c, [right, foot + 4], corner, 24, 33, GARDEN.hedgeDeep);
   const r = rng(21);
-  for (const { step, down, size } of [
-    { step: 13, down: 5, size: 22 },
-    { step: 29, down: 15, size: 32 },
+  for (const { gap, down, size, light } of [
+    { gap: 26, down: 3, size: 24, light: 0.1 },
+    { gap: 95, down: 9, size: 34, light: 0.4 },
   ])
-    for (let x = left; x < right + END; x += step * (0.6 + r() * 0.8))
-      tuft(
-        c,
-        x,
-        footAt(x) + down + r() * 7,
-        size * (0.7 + r() * 0.6),
-        Math.floor(r() * 999),
-      );
+    for (let x = left; x < right + END; x += gap * (0.4 + r() * 1.6))
+      for (let i = 0, n = 1 + Math.floor(r() * 4); i < n; i++) {
+        const at = x + (r() - 0.5) * 46;
+        tuft(
+          c,
+          at,
+          footAt(at) + down + r() * 8,
+          size * (0.5 + r() * 0.8),
+          Math.floor(r() * 999),
+          light * (0.5 + r()),
+        );
+      }
 }
 
 function hedge(c: Ctx) {
