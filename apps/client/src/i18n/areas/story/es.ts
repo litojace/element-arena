@@ -51,8 +51,7 @@ const lines: Lines<typeof story> = {
     "Quédate a solas en el círculo móvil para ganar la ronda.",
   "story.rule.meteor-mayhem":
     "Llueven estrellas. ¡Esquiva los círculos marcados!",
-  "story.rule.ultimate-overload":
-    "La definitiva carga 4 veces más rápido.",
+  "story.rule.ultimate-overload": "La definitiva carga 4 veces más rápido.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
   "story.stage.main": "Fase {n}",
