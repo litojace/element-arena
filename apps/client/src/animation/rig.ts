@@ -1952,7 +1952,7 @@ export class FighterRig {
         fade *= Math.max(0, Math.min(1, room / 28));
         if (fade <= 0) continue;
       }
-      drawAnyParticle(p.behind ? under : g, p, fade);
+      drawAnyParticle(p.behind ? under : g, p, fade, pose.softPuffs);
     }
     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat")
