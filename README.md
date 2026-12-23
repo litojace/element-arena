@@ -18,3 +18,8 @@ for byte the same with today's cast and with the 2.0 cast.
   Drawn by the Plaza's rig on a plain ground. The game plays emotes from the
   front only.
 - `wave/fishing-rod-18.png`: all 18 fishing on the dock, cut from the Plaza.
+
+## The other 28 Mythical skins (claude/plaza-2-0 at 4382994)
+
+- `head-back/other-28-mythicals.png`: stage 3, walking left and up, at the
+  Plaza's own size (84 px sprite), taken in the Plaza.
