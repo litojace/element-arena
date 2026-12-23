@@ -70,9 +70,9 @@ const lines: Lines<typeof battle> = {
   "battle.dream.backwards.title": "Đọc từ phải sang trái",
   "battle.dream.hidden": "bị ẩn",
   "battle.dream.seconds": "Còn {seconds} giây",
-  "battle.dream.call": "gọi",
-  "battle.dream.callGroup": "Gọi một ký hiệu cho đội",
-  "battle.dream.callRune": "Gọi {rune} ({n})",
+  "battle.dream.call": "báo",
+  "battle.dream.callGroup": "Báo một rune cho đội",
+  "battle.dream.callRune": "Báo {rune} ({n})",
 
   "battle.guide.ultReady": "TUYỆT CHIÊU SẴN SÀNG",
   "battle.guide.meter": "⅓ THANH",
@@ -83,7 +83,7 @@ const lines: Lines<typeof battle> = {
   // Rite cards: the kind of change, beside the tier.
   "battle.rite.effect.transform": "Chiêu mới",
   "battle.rite.effect.status": "Hiệu ứng mới",
-  "battle.rite.effect.damage": "Dame",
+  "battle.rite.effect.damage": "Sát thương",
   "battle.rite.effect.cooldown": "Hồi chiêu",
   "battle.rite.effect.area": "Phạm vi",
   "battle.rite.effect.reach": "Tầm & tốc độ",
