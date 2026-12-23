@@ -132,5 +132,11 @@ ceilings. A new chapter and Dream Tide have nothing to be compared with today.
 Falling Stars is at the 0.15 of the other attacks for the moment it lands.
 
 **Flat color** is every plain fill on the court, dark or white, however thin, in
-screens: the dark that Thunder Snore lays and the white of Dream Tide are there
-and in no other column.
+screens: the dark that Thunder Snore lays and the cloud of Dream Tide are there
+and in no other column. Its ceiling is about 1.25 screens for as long as an
+attack lasts and 1.5 for under 0.3 s at High, and never more at Low than at
+High. That is a judgment, not a measurement on a weak phone.
+
+The Lullaby's stave is as wide as what hits: the server hits from 22 px inside
+each ring to 22 px outside of it (`SOMNARA.lullaby.width`, `raid-somnara.ts`),
+and the dark band under the lines is that wide.

@@ -1,5 +1,6 @@
 // The shape of Snoozaku's trunk grown as long as its lane: its middle line,
 // from its face to its curled tip, and how thick it is on the way.
+import type { Grows } from "../../boss-lent-parts";
 import { clamp, mix, smooth } from "../kit/motion";
 
 export interface Lane {
@@ -23,13 +24,10 @@ export interface Node extends Point {
 export const NODES = 26;
 /** How long it is standing: a share of its lane. */
 const STANDS = 0.66;
-/** Its thickness where it is widest, its muzzle, and at the tip (px). */
-const MUZZLE = 30,
-  TIP = 17;
+/** On today's body: as wide as its muzzle, over its mouth, in smooth fur. */
+export const ON_TODAY: Grows = { root: 30, tip: 17, lower: 11, furry: false };
 /** Its everyday trunk is as thick as this there (px): what it grows from. */
 const EVERYDAY = 15;
-/** Its middle is so much lower on the face than the everyday trunk's (px). */
-const LOWER = 11;
 /** Over so much of its length it turns from face to trunk (px). */
 const LEAVES = 46;
 /** Less of it than this is no longer than its everyday trunk, which it is then. */
@@ -49,6 +47,7 @@ export function trunkLine(
   grown: number,
   fallen: number,
   sway = 0,
+  grows = ON_TODAY,
 ): Node[] {
   const dx = lane.tx - lane.x,
     dy = lane.ty - lane.y,
@@ -56,7 +55,7 @@ export function trunkLine(
     side = dx < 0 ? -1 : 1,
     step = (long * STANDS * grown) / (NODES - 1),
     full = smooth((grown - LENDS) / 0.3),
-    from = { x: root.x, y: root.y + LOWER * full };
+    from = { x: root.x, y: root.y + grows.lower * full };
   let { x, y } = from;
   return Array.from({ length: NODES }, (_, i) => {
     const s = i / (NODES - 1),
@@ -86,7 +85,7 @@ export function trunkLine(
     return {
       x: mix(x, lies.x - (dy / long) * hook, fallen),
       y: mix(y, lies.y + (dx / long) * hook, fallen),
-      r: mix(MUZZLE, TIP, s) * mix(EVERYDAY / MUZZLE, 1, full),
+      r: mix(grows.root, grows.tip, s) * mix(EVERYDAY / grows.root, 1, full),
       out: smooth((s * step * (NODES - 1)) / LEAVES),
     };
   });

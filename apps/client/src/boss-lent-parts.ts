@@ -3,11 +3,23 @@
 // there is one of it, and says where the part is rooted.
 import type Phaser from "phaser";
 
+/** What a part is like that an attack grows out of this body. */
+export interface Grows {
+  /** Its thickness where it leaves the body, and at its tip (px). */
+  root: number;
+  tip: number;
+  /** Its middle is so much lower than the everyday part's (px). */
+  lower: number;
+  /** The body has long fur, and so has the part. */
+  furry: boolean;
+}
 export interface Root {
   x: number;
   y: number;
   /** It grows on the side of the body turned away from us. */
   behind: boolean;
+  /** Said by a body that isn't today's. */
+  grows?: Grows;
 }
 interface Parts {
   /** The frame each part was last drawn by an attack. */

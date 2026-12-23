@@ -26,6 +26,7 @@ import {
   SNOOZAKU_TIP_LIGHT,
   SNOOZAKU_TRUNK,
 } from "../../apps/client/src/boss-snoozaku-rig";
+import { paintFurryTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk-fur";
 import { trunkLine } from "../../apps/client/src/boss-skills/snoozaku/trunk-line";
 import {
   drawTide,
@@ -104,6 +105,30 @@ describe("Trunk Slam", () => {
   it("leaves its eyes clear: it widens downward, over its mouth", () => {
     const root = line(1, 1)[0];
     expect(root.y - root.r).toBeGreaterThan(face.y - 22);
+  });
+  it("grows as its body says: thinner, lower and furry on the redrawn one", () => {
+    const grows = { root: 20, tip: 15, lower: 29, furry: true },
+      [today] = line(1, 1),
+      nodes = trunkLine(face, lane, 1, 1, 0, grows);
+    expect(nodes[0].r).toBe(20);
+    expect(nodes[nodes.length - 1].r).toBe(15);
+    // Its top edge is under both eyes, which are level with its root.
+    expect(nodes[0].y - nodes[0].r).toBeGreaterThan(face.y + 8);
+    expect(nodes[0].y - nodes[0].r).toBeGreaterThan(today.y - today.r);
+    // Its fur comes up out of the face's shade: no end of it to see there.
+    const alphas: number[] = [],
+      pen: object = new Proxy(
+        {},
+        {
+          get: (_, name) =>
+            name === "fillGradientStyle"
+              ? (...at: number[]) => (alphas.push(at[4]), pen)
+              : () => pen,
+        },
+      );
+    paintFurryTrunk(pen as never, nodes, false);
+    expect(alphas[0]).toBe(0);
+    expect(Math.max(...alphas)).toBe(1);
   });
   it("is still a trunk, not a wire, when it is as short as the everyday one", () => {
     const nodes = line(0.13, 1);
