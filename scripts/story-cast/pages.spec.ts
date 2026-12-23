@@ -13,7 +13,7 @@
  * LANGS=en. Each page is taken with Reduce motion, at the end of its last
  * panel: everyone where the page leaves them, looking the way it leaves them.
  */
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { Locale } from "../../apps/client/src/i18n/all";
@@ -103,7 +103,8 @@ for (const lang of LANGS)
           size,
           { still: true, before: hurryOn },
         );
-        const taken = new Set<string>();
+        const taken = new Set<string>(),
+          bare: string[] = [];
         for (const [i, reply] of readings(comic).entries()) {
           if (i) await openOver(page, comic.id);
           while (await page.locator(".story-comic:not(.is-closing)").count()) {
@@ -121,6 +122,8 @@ for (const lang of LANGS)
               const problems = await pageProblems(page, size);
               await page.screenshot({ path: `${file}.png` });
               const panels = await figuresOnPage(page);
+              const cast = comic.pages[at].panels.some((p) => p.actors?.length);
+              if (cast && !panels.some((p) => p.figures.length)) bare.push(id);
               writeFileSync(
                 `${file}.json`,
                 JSON.stringify({ comic: comic.id, page: id, problems, panels }),
@@ -131,4 +134,6 @@ for (const lang of LANGS)
           }
         }
         await context.close();
+        // (A comic whose cast didn't paint still opens, on bare scenery.)
+        expect(bare, `${comic.id}'s pages with nobody on them`).toEqual([]);
       });
