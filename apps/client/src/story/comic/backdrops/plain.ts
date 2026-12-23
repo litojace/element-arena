@@ -6,4 +6,6 @@ export const PLAIN_BACKDROPS = {
   burst: { layers: { near: [{ picture: "burst-near" }] }, ground: "strip" },
   /** A plain halftone close-up. */
   close: { layers: {}, ground: "none" },
+  /** Black, for a voice in the dark: its caption is cream. */
+  black: { layers: {}, ground: "none" },
 } satisfies Record<string, Backdrop>;

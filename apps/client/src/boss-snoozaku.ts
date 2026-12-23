@@ -82,6 +82,8 @@ export interface SnoozakuCue {
   stagger: boolean;
   /** 1 just hit, fading to 0. */
   hurt: number;
+  /** How far curled up asleep without being beaten (0–1: a story's phase). */
+  nap?: number;
   dead: boolean;
   /** Seconds since it was beaten. */
   deadAge: number;
@@ -120,6 +122,8 @@ export interface SnoozakuPose {
   /** Wisps' spin speed and how close they hug it. */
   spin: number;
   hug: number;
+  /** How much of the dream wisps round it shows (0-1). */
+  wisps: number;
   /** Lying down asleep (0-1), greyed (0-1). */
   curl: number;
   dim: number;
@@ -177,6 +181,7 @@ export function snoozakuPose(c: SnoozakuCue): SnoozakuPose {
     bubbles: 0,
     spin: 0.5,
     hug: 0,
+    wisps: 1,
     curl: 0,
     dim: 0,
     leg: legs(),
@@ -369,11 +374,12 @@ export function snoozakuPose(c: SnoozakuCue): SnoozakuPose {
     P.sy *= 1 - 0.05 * c.hurt;
     P.sx *= 1 + 0.04 * c.hurt;
   }
-  // beaten: it lies down and curls up asleep, the cap flopped over
-  if (c.dead) {
-    const d = c.reduced ? 1 : smooth(0, 1.2, c.deadAge);
+  // beaten, or napping: it lies down and curls up asleep, the cap flopped over
+  if (c.dead || c.nap) {
+    const beaten = c.reduced ? 9 : c.deadAge;
+    const d = smooth(0, 1, c.dead ? beaten / 1.2 : c.nap!);
     P.curl = d;
-    P.dim = smooth(0.4, 1.8, c.reduced ? 9 : c.deadAge);
+    P.dim = c.dead ? smooth(0.4, 1.8, beaten) : 0;
     P.bob = 0;
     P.roll = 0;
     P.pitch = 0;
@@ -381,7 +387,7 @@ export function snoozakuPose(c: SnoozakuCue): SnoozakuPose {
     P.sy = 1;
     P.nod = 0.22 * d;
     P.headUp = -6 * d;
-    P.expr = d < 0.35 && !c.reduced ? "hurt" : "closed";
+    P.expr = d >= 0.35 ? "closed" : c.dead ? "hurt" : "idle";
     P.mouth = "sleep";
     P.trunk = "rest";
     P.cap = 0.35 * d;
@@ -390,7 +396,7 @@ export function snoozakuPose(c: SnoozakuCue): SnoozakuPose {
     P.heart = 0;
     P.stars = 0;
     P.notes = P.bubbles = 0;
-    P.zz = smooth(1, 1.8, c.reduced ? 9 : c.deadAge);
+    P.zz = c.dead ? smooth(1, 1.8, beaten) : smooth(0.8, 1, c.nap!);
     P.spin = 0.25;
     P.leg = legs();
     P.lift = legs();
@@ -640,6 +646,7 @@ export function snoozakuPlacements(
     const clear = 1 - P.heart * Math.min(1, near * 3);
     const strong =
       awake *
+      P.wisps *
       lerp((0.55 + 0.35 * (1 + Math.sin(a)) * 0.5) * clear, 0.95, storm);
     const layer = Math.sin(a) < 0 || storm > 0.5 ? back : out;
     build

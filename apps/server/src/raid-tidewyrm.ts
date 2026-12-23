@@ -23,16 +23,30 @@ import {
   pullIntoUndertow,
   undertowPull,
 } from "../../../packages/shared/src/tidelotl-drift.js";
+import { inCompany } from "../../../packages/shared/src/raid-company.js";
 
 const T = TIDEWYRM;
 const W = RULES.width,
   H = RULES.height;
 /** Hits on a sealed ally count once per raider this often (seconds). */
 const POP_GAP = 0.35;
+/** How far past a bubble's own radius a swing still reaches it. */
+const SWING_REACH = 76;
 /** Glacelle's Frost Bloom keeps a stranded Tidewyrm there this much longer (s). */
 const FROST_HOLD = 2;
 /** A Mossloth seedling going off roots a stranded Tidewyrm there this much longer. */
 const ROOT_HOLD = 1;
+
+/** A story's Turning Tide: its Bubble Prisons, and the attacks between them at most. */
+const STORY_SEALS = 2;
+const STORY_SEAL_EVERY = 3;
+
+/** A raider's hits on a bubble this tick; `yank`: Magnet Lash pulls it out. */
+export interface BubblePop {
+  by: string;
+  hits: number;
+  yank?: boolean;
+}
 
 /**
  * Tidewyrm, "The Rising Tide" (docs/raid-roster-design.md §5.1). It shares
@@ -55,6 +69,10 @@ export class TidewyrmArena extends RaidArena {
   private popAt = new Map<string, number>();
   private countedShots = new Set<number>();
   private lastBasic = new Map<string, boolean>();
+  /** Whom a Bubble Prison has sealed this run, in order. */
+  private sealedLog: string[] = [];
+  /** The attack count when Turning Tide began, or last owed a story its bubble. */
+  private sealedAt = 0;
   /** When each raider stepped onto the island they're on (for High Tide). */
   private onIslandSince = new Map<string, { island: number; since: number }>();
   /** Peril 3, last chapter: when the next island sinks for good. */
@@ -103,6 +121,8 @@ export class TidewyrmArena extends RaidArena {
     this.popAt.clear();
     this.countedShots.clear();
     this.lastBasic.clear();
+    this.sealedLog = [];
+    this.sealedAt = 0;
     this.onIslandSince.clear();
     this.sinkAt = Infinity;
   }
@@ -124,14 +144,12 @@ export class TidewyrmArena extends RaidArena {
   }
   protected override onChapter() {
     const r = this.raid;
-    // Sunk islands rise again (Peril 3's lost ones stay gone).
-    for (const i of r.islands ?? []) {
-      i.cracks = 0;
-      if (!i.gone) i.sunk = false;
-    }
+    this.raiseIslands();
     this.clearAttacks();
+    this.sealedAt = this.attacks;
+    // A story stage keeps its islands: its phase needs the ground.
     this.sinkAt =
-      r.phase === 3 && r.peril >= 3
+      r.phase === 3 && r.peril >= 3 && !r.story
         ? this.time + (r.partySize === 1 ? T.soloSinkEvery : T.sinkEvery)
         : Infinity;
   }
@@ -158,6 +176,17 @@ export class TidewyrmArena extends RaidArena {
   }
 
   // ---------------------------------------------------------------- Islands
+  /** Sunk islands rise again, whole (Peril 3's lost ones stay gone). */
+  raiseIslands() {
+    for (const i of this.raid.islands ?? []) {
+      i.cracks = 0;
+      if (!i.gone) i.sunk = false;
+    }
+  }
+  /** Raiders beside each other share the islands, two on each. */
+  private inCompany() {
+    return inCompany(this.raid, this.heroes().length);
+  }
   /** Islands still above water. */
   protected dryIslands() {
     return (this.raid.islands ?? []).filter((i) => !i.sunk && !i.gone);
@@ -192,6 +221,8 @@ export class TidewyrmArena extends RaidArena {
   protected override chooseTarget(kind: RaidAttack, alive: Fighter[]) {
     if (!this.smart() || alive.length < 2)
       return super.chooseTarget(kind, alive);
+    const cued = this.cuedTarget(kind, alive);
+    if (cued) return cued;
     if (kind === "dive") {
       const log = this.strandLog;
       const repeat =
@@ -222,6 +253,29 @@ export class TidewyrmArena extends RaidArena {
       return [...alive].sort((a, b) => lonely(b) - lonely(a))[0];
     }
     return super.chooseTarget(kind, alive);
+  }
+
+  /**
+   * A story's Turning Tide seals you once and a friend once, whatever the
+   * deck deals: its phase asks for what that teaches (its cues pick whom,
+   * story/keepers/tidelotl.ts).
+   */
+  protected override decide(alive: Fighter[], overlapping: boolean) {
+    const owed =
+      this.raid.story &&
+      this.raid.phase === 2 &&
+      !overlapping &&
+      this.sealedLog.length < STORY_SEALS &&
+      this.attacks - this.sealedAt >= STORY_SEAL_EVERY &&
+      alive.length > 1;
+    if (!owed) return super.decide(alive, overlapping);
+    this.sealedAt = this.attacks;
+    const kind = "prison";
+    return {
+      kind,
+      target: this.chooseTarget(kind, alive),
+      deckIndex: -1,
+    } as const;
   }
 
   // ---------------------------------------------------------------- Attacks
@@ -524,11 +578,11 @@ export class TidewyrmArena extends RaidArena {
           startedAt: this.time,
         },
       ];
+      this.sealedLog.push(p.id);
       this.lastBasic.set(p.id, true);
-      r.message =
-        r.partySize > 1
-          ? `${p.name} is trapped! Pop the bubble: three hits.`
-          : "Trapped! Mash attack to break out.";
+      r.message = this.inCompany()
+        ? `${p.name} is trapped! Pop the bubble: three hits.`
+        : "Trapped! Mash attack to break out.";
       return;
     }
     super.resolveWarning(w, boss);
@@ -637,8 +691,14 @@ export class TidewyrmArena extends RaidArena {
     this.stepUndertow(dt, boss);
     this.stepFlood(dt, boss);
     this.stepSinking();
-    // Roots and prisons hold raiders in place (before movement this tick).
-    // The phone holds you the same way (tidelotl-drift.ts heldInput).
+    this.holdTheCaught();
+  }
+  /**
+   * Roots and prisons hold raiders in place (before movement this tick).
+   * The phone holds you the same way (tidelotl-drift.ts heldInput).
+   */
+  private holdTheCaught() {
+    const r = this.raid;
     for (const p of this.heroes()) {
       const sealed = !!r.prisons?.some((q) => q.playerId === p.id);
       if (sealed || (r.rooted?.[p.id] ?? 0) > this.time) {
@@ -725,16 +785,17 @@ export class TidewyrmArena extends RaidArena {
       )
         continue;
       // Popped by an attack.
-      if (
-        shots.some(
+      const popped =
+        shots.find(
           (pr) =>
             Math.hypot(pr.x - b.x, pr.y - b.y) <
             T.bubbles.radius + (pr.ability.radius ?? 10),
-        ) ||
-        storms.some(
+        ) ??
+        storms.find(
           (z) => Math.hypot(z.x - b.x, z.y - b.y) < z.radius + T.bubbles.radius,
-        )
-      ) {
+        );
+      if (popped) {
+        this.answered(popped.owner);
         this.event("hit", b, 0xbff6ff, 0);
         continue;
       }
@@ -758,7 +819,6 @@ export class TidewyrmArena extends RaidArena {
   private stepPrisons(dt: number, boss: Fighter) {
     const r = this.raid;
     if (!r.prisons?.length) return;
-    const storms = this.heroZones("chestnut-storm");
     for (const prison of [...r.prisons]) {
       const p = this.heroes().find((q) => q.id === prison.playerId);
       if (!p || p.hp <= 0) {
@@ -772,46 +832,11 @@ export class TidewyrmArena extends RaidArena {
       p.y = prison.y;
 
       // Teammates pop it: shots that reach it, or swings from beside it.
-      let yank: Fighter | undefined;
-      for (const pr of this.projectiles) {
-        if (
-          pr.owner === boss.id ||
-          pr.owner === p.id ||
-          this.countedShots.has(pr.id)
-        )
-          continue;
-        if (
-          Math.hypot(pr.x - prison.x, pr.y - prison.y) >
-          T.prison.radius + (pr.ability.radius ?? 10) + RULES.radius
-        )
-          continue;
-        this.countedShots.add(pr.id);
-        prison.hits += 1;
-        // Coilemur's Magnet Lash yanks the prisoner out.
-        if (pr.ability.id === "magnet-lash")
-          yank = this.heroes().find((q) => q.id === pr.owner && q.hp > 0);
-      }
-      if (
-        storms.some(
-          (z) =>
-            Math.hypot(z.x - prison.x, z.y - prison.y) <
-            z.radius + T.prison.radius,
-        )
-      )
-        prison.hits = T.prison.hits;
-      // Cindrake's Magma Leap pops it in one go, landing beside it.
-      for (const e of this.events)
-        if (
-          e.kind === "burst" &&
-          e.abilityId === "magma-leap" &&
-          e.owner !== p.id &&
-          !this.countedShots.has(e.id) &&
-          Math.hypot(e.x - prison.x, e.y - prison.y) <
-            T.prison.radius + RULES.radius + 110
-        ) {
-          this.countedShots.add(e.id);
-          prison.hits = T.prison.hits;
-        }
+      const thrown = this.thrownAt(prison, T.prison.radius, p.id);
+      for (const pop of thrown) prison.hits += pop.hits;
+      const yank = this.heroes().find(
+        (q) => q.id === thrown.filter((pop) => pop.yank).at(-1)?.by && q.hp > 0,
+      );
       if (yank) {
         this.freeFromPrison(p.id, true);
         const d = normalize(p.x - yank.x || 1, p.y - yank.y);
@@ -820,13 +845,8 @@ export class TidewyrmArena extends RaidArena {
         this.news(`${yank.name} yanks ${p.name} out of the bubble!`);
         continue;
       }
-      for (const q of this.heroes()) {
-        if (q === p || q.hp <= 0 || !q.lastInput.basic) continue;
-        if (Math.hypot(q.x - prison.x, q.y - prison.y) > 110) continue;
-        if (this.time < (this.popAt.get(q.id) ?? -1)) continue;
-        this.popAt.set(q.id, this.time + POP_GAP);
-        prison.hits++;
-      }
+      for (const pop of this.swungAt(prison, T.prison.radius, p.id))
+        prison.hits += pop.hits;
       if (prison.hits >= T.prison.hits || prison.presses >= T.prison.presses) {
         this.freeFromPrison(p.id, true);
         continue;
@@ -841,7 +861,66 @@ export class TidewyrmArena extends RaidArena {
     }
     if (this.countedShots.size > 400) this.countedShots.clear();
   }
-  private freeFromPrison(id: string, popped: boolean) {
+  /** What raiders send into a bubble from afar this tick: each shot counts once. */
+  private thrownAt(
+    at: { x: number; y: number },
+    radius: number,
+    sealedId: string,
+  ): BubblePop[] {
+    const pops: BubblePop[] = [];
+    for (const pr of this.projectiles) {
+      if (
+        pr.owner === this.raid.bossId ||
+        pr.owner === sealedId ||
+        this.countedShots.has(pr.id) ||
+        Math.hypot(pr.x - at.x, pr.y - at.y) >
+          radius + (pr.ability.radius ?? 10) + RULES.radius
+      )
+        continue;
+      this.countedShots.add(pr.id);
+      // Coilemur's Magnet Lash yanks the prisoner out.
+      const yank = pr.ability.id === "magnet-lash";
+      pops.push({ by: pr.owner, hits: 1, yank });
+    }
+    // Pyranda's Chestnut Storm pops it in one go where it lands.
+    const storm = this.heroZones("chestnut-storm").find(
+      (z) => Math.hypot(z.x - at.x, z.y - at.y) < z.radius + radius,
+    );
+    if (storm) pops.push({ by: storm.owner, hits: T.prison.hits });
+    // So does Cindrake's Magma Leap, landing beside it.
+    for (const e of this.events)
+      if (
+        e.kind === "burst" &&
+        e.abilityId === "magma-leap" &&
+        e.owner &&
+        e.owner !== sealedId &&
+        !this.countedShots.has(e.id) &&
+        Math.hypot(e.x - at.x, e.y - at.y) < radius + RULES.radius + 110
+      ) {
+        this.countedShots.add(e.id);
+        pops.push({ by: e.owner, hits: T.prison.hits });
+      }
+    return pops;
+  }
+  /** Swings from beside a bubble this tick, each raider's every POP_GAP. */
+  private swungAt(
+    at: { x: number; y: number },
+    radius: number,
+    sealedId: string,
+    swinging?: ReadonlySet<string>,
+  ): BubblePop[] {
+    const pops: BubblePop[] = [];
+    for (const q of this.heroes()) {
+      if (q.id === sealedId || q.hp <= 0) continue;
+      if (!q.lastInput.basic && !swinging?.has(q.id)) continue;
+      if (Math.hypot(q.x - at.x, q.y - at.y) > radius + SWING_REACH) continue;
+      if (this.time < (this.popAt.get(q.id) ?? -1)) continue;
+      this.popAt.set(q.id, this.time + POP_GAP);
+      pops.push({ by: q.id, hits: 1 });
+    }
+    return pops;
+  }
+  freeFromPrison(id: string, popped: boolean) {
     const r = this.raid;
     r.prisons = (r.prisons ?? []).filter((q) => q.playerId !== id);
     const p = this.players.find((q) => q.id === id);
@@ -879,7 +958,7 @@ export class TidewyrmArena extends RaidArena {
       return;
     }
     // Two fit on an island; later arrivals get pushed off (solo: no limit).
-    if (r.partySize > 1)
+    if (this.inCompany())
       for (const island of this.dryIslands()) {
         const on = this.heroes()
           .filter(
@@ -923,6 +1002,37 @@ export class TidewyrmArena extends RaidArena {
     this.events[this.events.length - 1].raidRadius = island.radius;
     this.sinkAt =
       this.time + (r.partySize === 1 ? T.soloSinkEvery : T.sinkEvery);
+  }
+
+  // ------------------------------------------------------------ For a story
+  // What its story phase and cues (story/keepers/tidelotl.ts) play with,
+  // besides what any phase may: the raid's own bubbles, on the phase's clock.
+  /** Whom a Bubble Prison has sealed this run, in order. */
+  get sealed(): readonly string[] {
+    return this.sealedLog;
+  }
+  /**
+   * The raiders' hits this tick on a bubble that holds `sealedId`. A bot's
+   * press is spent before the phase steps again (Arena.tick), and its shot
+   * at the king's bubble may land on the king first: `swinging` names the
+   * bots that press this tick.
+   */
+  popsOn(
+    at: { x: number; y: number },
+    radius: number,
+    sealedId: string,
+    swinging: ReadonlySet<string>,
+  ) {
+    return [
+      ...this.thrownAt(at, radius, sealedId),
+      ...this.swungAt(at, radius, sealedId, swinging),
+    ];
+  }
+  /** One tick of the loose bubbles, and of whoever is rooted or sealed. */
+  stepBubblesAlone(dt: number) {
+    const boss = this.boss();
+    if (boss) this.stepBubbles(dt, boss);
+    this.holdTheCaught();
   }
 
   // ------------------------------------------------------------ Damage etc.
@@ -1061,7 +1171,7 @@ export class TidewyrmArena extends RaidArena {
           (p) => p !== bot && Math.hypot(p.x - i.x, p.y - i.y) < i.radius,
         ).length;
       return this.dryIslands()
-        .filter((i) => r.partySize === 1 || crowd(i) < T.islandCapacity)
+        .filter((i) => !this.inCompany() || crowd(i) < T.islandCapacity)
         .sort(
           (a, b) =>
             Math.hypot(a.x - bot.x, a.y - bot.y) -

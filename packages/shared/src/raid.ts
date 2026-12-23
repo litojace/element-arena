@@ -1,5 +1,6 @@
 import type { RaidAnswer } from "./raid-answers.js";
 export * from "./raid-answers.js";
+import type { StoryLantern } from "./story/lantern.js";
 import { stormTwinsPattern } from "./raid-storm-twins.js";
 export * from "./raid-storm-twins.js";
 import { emberwingPattern } from "./raid-emberwing.js";
@@ -31,6 +32,8 @@ import {
 } from "./raid-ascendant.js";
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
+import type { GrayIsAColorState } from "./story/gray-is-a-color.js";
+import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
 export const RAID = {
   name: "Cragmuff",
@@ -929,7 +932,7 @@ export const GLOOMSHADE = {
   revealMark: 6,
 } as const;
 /** How far lantern light reaches this run (wider on Moonlit). */
-export const lanternRadius = (trait: string) =>
+export const lanternRadius = (trait: string | undefined) =>
   trait === "moonlit" ? GLOOMSHADE.moonlitLightRadius : GLOOMSHADE.lightRadius;
 /** Grasping Hands: is the tile at (x, y) dark for this parity? */
 export function handsTileDark(x: number, y: number, parity: number) {
@@ -2403,6 +2406,12 @@ export const raidTraitFor = (boss: RaidBossId, seed: number) => {
   const list = RAID_BOSS_TRAITS[boss] ?? RAID_BOSS_TRAITS.grumblecrag!;
   return list[seed % list.length];
 };
+/** What a raid's room says as its run starts: "Ancient Cragmuff · …". */
+export function raidOpeningLine(trait: RaidTrait | undefined, boss: string) {
+  if (!trait) return boss;
+  const { name, text } = RAID_TRAITS[trait];
+  return `${name} ${boss} · ${text}`;
+}
 export const RAID_RITES = {
   grounded: {
     name: "Grounded",
@@ -2614,14 +2623,37 @@ export interface RaidWave {
   gaps?: number[];
   gapWidth?: number;
 }
+/** A story Keeper stage's phase, as the room plays it. */
+export interface RaidStoryState {
+  /** The phase is on. */
+  holding: boolean;
+  /**
+   * The phase's goes so far that didn't win it (the client's cue for the
+   * answer arrow).
+   */
+  tries: number;
+  /**
+   * A phase with a count (pips, runes, seconds held): how far this go has
+   * come, and what wins it. The boss bar shows it.
+   */
+  done?: number;
+  of?: number;
+  /** It plays its easier setting: enough goes were lost. */
+  eased?: true;
+  /** Chapter 2's phase, "Nobody Leaves": the sea and the king's bubble. */
+  rescue?: NobodyLeavesState;
+  /** Inkpurr's phase: the one lantern (story/lantern.ts). */
+  lantern?: StoryLantern;
+  /** Chapter 5's phase, "Gray Is a Color": the light you carry to the glass. */
+  glass?: GrayIsAColorState;
+}
 export interface RaidState {
   /**
    * A story Keeper stage's phase (docs/story/04-systems.md, section 3a):
    * the boss holds (can't be hit, doesn't attack) once its health reaches
-   * the phase's line, and `tries` counts the phase's goes (the client's
-   * cue for the answer arrow). Absent in raids.
+   * the phase's line. Absent in raids.
    */
-  story?: { holding: boolean; tries: number };
+  story?: RaidStoryState;
   /** The boss entity's player id. */
   bossId: string;
   /** Which boss this raid is (Grumblecrag, …). */
@@ -2630,7 +2662,8 @@ export interface RaidState {
   variant?: RaidVariant;
   name: string;
   peril: number;
-  trait: RaidTrait;
+  /** The run's random trait; none in a story Keeper's stage. */
+  trait?: RaidTrait;
   gilded: boolean;
   phase: number;
   maxHp: number;
@@ -2700,16 +2733,25 @@ export interface RaidState {
   /** Gloomshade: the Lantern Yard's lanterns. */
   lanterns?: { x: number; y: number; lit: boolean; hits: number }[];
   /** Gloomshade's copies (the real one is the boss entity). */
-  decoys?: { id: number; x: number; y: number }[];
+  decoys?: {
+    id: number;
+    x: number;
+    y: number;
+    /** A story phase's copy coming or going: how much of it shows (0–1). */
+    fade?: number;
+    /** It is walking into the real one's shadow. */
+    home?: true;
+  }[];
   /** Creeping Curse stacks per raider, and who is Haunted until when. */
   curses?: Record<string, { stacks: number; hauntedUntil: number }>;
-  /** Short-lived light (Voltkit's Lightning Rod; `moon`: Nightfall's pools). */
+  /** Short-lived light (Voltkit's Lightning Rod; `moon`: Nightfall's pools; `carried`: the story's lantern). */
   lights?: {
     x: number;
     y: number;
     radius: number;
     until: number;
     moon?: boolean;
+    carried?: true;
   }[];
   /** The real Gloomshade is marked for everyone until this time. */
   revealUntil?: number;
@@ -2728,6 +2770,11 @@ export interface RaidState {
     partnerId?: string;
     /** Ascendant Snoozaku alone: the dream's runes fade from view at this time. */
     fadeAt?: number;
+    /**
+     * A story phase's dream (story/its-dream.ts), where a step lights once
+     * everyone has stood on it: who has, this step.
+     */
+    stood?: string[];
   };
   dreamRings?: {
     id: number;
@@ -2843,16 +2890,27 @@ export interface RaidState {
   contributions?: Record<string, RaidContribution>;
 }
 /**
- * A raider: not the boss and not one of the Spire's Echoes (team-1
- * champions). Raids filter their heroes with it, server and client alike.
+ * A raider: not the boss, not one of the Spire's Echoes (team-1 champions)
+ * and not a body that is no champion (Fawnfare). Raids filter their heroes
+ * with it, server and client alike.
  */
-export const isRaider = (p: { raidBoss?: boolean; echo?: boolean }) =>
-  !p.raidBoss && !p.echo;
+export const isRaider = (p: {
+  raidBoss?: boolean;
+  echo?: boolean;
+  body?: string;
+}) => !p.raidBoss && !p.echo && !p.body;
+/**
+ * Someone a champion's skill can hurt but never hold, carry, swap or take: a
+ * raid boss, or a body its room moves (`Fighter.body`).
+ */
+export const isAnchored = (p: { raidBoss?: boolean; body?: string }) =>
+  !!p.raidBoss || !!p.body;
 export interface RaidReceipt {
   id: string;
   boss: RaidBossId;
   peril: number;
-  trait: RaidTrait;
+  /** Every saved run has one (a story stage saves its own way). */
+  trait?: RaidTrait;
   gilded: boolean;
   /**
    * The run's Pacific date, stored on the run. The legacy solo rewards read

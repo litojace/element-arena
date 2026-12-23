@@ -36,12 +36,16 @@ const lines: Lines<typeof storymap> = {
   "storymap.done": "Capítulo superado. Ve por las estrellas que te faltan.",
   "storymap.locked.after": "Supera el capítulo {n} para abrirlo",
   "storymap.locked.soon": "Muy pronto",
+  // A comic's last page: the chapter that comes next.
+  "storymap.nextChapter": "Sigue: Capítulo {n} · {title}",
+  "storymap.nextChapter.soon": "Capítulo {n} · {title} · Muy pronto",
   "storymap.locked.date": "Llega el {date}",
   "storymap.locked.update": "Este capítulo necesita la nueva versión",
   "storymap.offline": "No cargaron tus estrellas. Te mostramos un mapa nuevo.",
 
   "storymap.comic": "Cómic",
   "storymap.comic.line": "Así empieza todo. Trae botana.",
+  "storymap.comic.next": "Lo que pasó después. Sin peleas, solo leer.",
   "storymap.comic.read": "Leer",
   "storymap.kind.duel": "Duelo",
   "storymap.kind.teams": "En equipo",
@@ -52,9 +56,16 @@ const lines: Lines<typeof storymap> = {
   "storymap.play": "Jugar",
   "storymap.locked.stage": "Supera antes la etapa anterior",
   "storymap.goals": "Tres estrellas",
+  "storymap.encore": "Encore",
+  "storymap.encore.play": "Encore",
+  "storymap.encore.opens": "Encore con 3 estrellas",
+  "storymap.encore.won": "Encore · superado",
+  "storymap.encore.line":
+    "La misma fase, mucho más difícil. Sin monedas, pura gloria.",
   "storymap.reward": "Primera vez",
   "storymap.reward.paid": "Primera vez · cobrado",
 
+  "storymap.book.sofar": "Hasta ahora",
   "storymap.book.stamp": "Sello del capítulo",
   "storymap.book.stamp.got": "Tuyo. Brillante.",
   "storymap.book.stamp.todo": "Vence al Guardián para sellar esta página",

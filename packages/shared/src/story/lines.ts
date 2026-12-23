@@ -9,9 +9,19 @@
  * key starts with its chapter ("c2Again").
  */
 import { C1_LINES } from "./lines/c1.js";
+import { C2_LINES } from "./lines/c2.js";
+import { C3_LINES } from "./lines/c3.js";
+import { C4_LINES } from "./lines/c4.js";
+import { C5_LINES } from "./lines/c5.js";
 
 /** Every chapter's lines: a new chapter adds its own here. */
-export const STORY_LINES_BY_CHAPTER = [C1_LINES] as const;
+export const STORY_LINES_BY_CHAPTER = [
+  C1_LINES,
+  C2_LINES,
+  C3_LINES,
+  C4_LINES,
+  C5_LINES,
+] as const;
 
 type AllOf<U> = (U extends unknown ? (u: U) => void : never) extends (
   all: infer A,
@@ -23,6 +33,8 @@ export const STORY_LINES = Object.assign(
   ...STORY_LINES_BY_CHAPTER,
 ) as AllOf<(typeof STORY_LINES_BY_CHAPTER)[number]>;
 export type StoryLineKey = keyof typeof STORY_LINES;
+/** A line's own words, as the server sends them. */
+export type StoryLine = (typeof STORY_LINES)[StoryLineKey];
 
 const BY_WORDS = new Map(
   (Object.entries(STORY_LINES) as [StoryLineKey, string][]).map(

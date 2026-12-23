@@ -266,8 +266,7 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
           silk,
           closure(k, c) + em(c - 2, k.T + 14),
           em(c, k.hem ? k.B : k.B + 4),
-        ) +
-          collar(k, c, silk),
+        ) + collar(k, c, silk),
       );
     }
     // The lanterns hang at the tips of the feathery antennae.

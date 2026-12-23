@@ -26,7 +26,8 @@ const COMPASS = ["NW", "NE", "SW", "SE"];
 /** Labels for the bodies, shuffled whenever the set of bodies changes. */
 let shadeLabels = new Map<string, string>();
 let shadeSet = "";
-const LETTERS = ["A", "B", "C", "D", "E", "F"];
+/** One for each body at once: the story's Encore has sixteen copies. */
+const LETTERS = [..."ABCDEFGHIJKLMNOPQ"];
 
 /** Shuffle (Fisher–Yates) with an injectable random source (tests). */
 function shuffled<T>(items: T[], random: () => number) {
@@ -110,8 +111,13 @@ export function gloomTargets(
   const r = state.raid;
   if (r?.boss !== "gloomshade") return undefined;
   const boss = state.players.find((p) => p.raidBoss && p.hp > 0);
+  // Chapter 3's phase: the one with the shadow is not to be hit, and the
+  // yard's lanterns stay out. Aim help never leads to either.
+  const holding = !!r.story?.holding;
   const bodies: { id: string; x: number; y: number }[] = [
-    ...(boss ? [{ id: `shade:${boss.id}`, x: boss.x, y: boss.y }] : []),
+    ...(boss && !holding
+      ? [{ id: `shade:${boss.id}`, x: boss.x, y: boss.y }]
+      : []),
     ...(r.decoys ?? []).map((d) => ({ id: `shade:${d.id}`, x: d.x, y: d.y })),
   ];
   // A new split (or a copy popping) hands the letters out again, at random:
@@ -137,7 +143,7 @@ export function gloomTargets(
       label: bodies.length > 1 ? shadeLabels.get(b.id)! : "Inkpurr",
     })),
     ...(r.lanterns ?? []).flatMap((l, i) =>
-      l.lit
+      l.lit || holding
         ? []
         : [
             {

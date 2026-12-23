@@ -14,9 +14,13 @@ import {
 } from "../../../apps/server/src/story/story-room";
 import type { RaidArena } from "../../../apps/server/src/raid";
 
-export function createStoryKeeperDemo(serial = 0, stageId = "c1-t8") {
+export function createStoryKeeperDemo(
+  serial = 0,
+  stageId = "c1-t8",
+  encore = false,
+) {
   const { chapter, stage } = storyStage(stageId)!;
-  const plan = storyRoomPlan(stage, false, 4242);
+  const plan = storyRoomPlan(stage, encore, 4242);
   const arena = createStoryRoom("STORY42", plan) as unknown as RaidArena;
   // The client skips events whose id it has passed (CLAUDE.md).
   arena.serial = serial;
@@ -35,7 +39,11 @@ export function createStoryKeeperDemo(serial = 0, stageId = "c1-t8") {
   arena.raid.gilded = false;
   const w = window as any;
   const emit = () => {
-    w.__snap = packSnapshot(arena.snapshot());
+    // A dream's runes go to the Dreamer alone, beside the room's state (server.ts).
+    w.__snap = packSnapshot({
+      ...arena.snapshot(),
+      raidDream: arena.dreamFor(me.id),
+    });
     w.__push?.();
   };
   /** Run the room `seconds` on, the player kept at `at` (or where they are). */

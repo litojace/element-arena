@@ -53,6 +53,16 @@ import {
   snuffBlend,
   yardPieces,
 } from "./raid-yard-pieces";
+import { keeperHolding } from "./story/keeper-phase";
+import {
+  drawStoryLantern,
+  nightOver,
+} from "./story/keepers/inkpurr-lantern-art";
+import {
+  hidingLooks,
+  meltingCopies,
+  type HidingBody,
+} from "./story/keepers/inkpurr-bodies";
 import {
   drawAscendantInkWarning,
   drawMoonPools,
@@ -97,7 +107,7 @@ class GloomMotion {
   hp = 0;
   phase = 1;
   result: unknown = null;
-  copies = new Map<number, { x: number; y: number }>();
+  copies = new Map<number, { x: number; y: number; fade?: number }>();
   exposed = false;
   seen = new Set<number>();
   hurtAt = -10;
@@ -207,8 +217,14 @@ export function drawLanternYard(
   paintYard(g, state, reduced, clock, (i) =>
     at ? at(`lantern-${i}`, lanterns[i].y + 30) : g,
   );
-  // Curses: ink wisps circle the raider, one per stack; Haunted glows.
   const low = fxFor(g.scene).density < 0.5;
+  // Chapter 3's Keeper stage: the empty posts, and the lantern to carry.
+  if (r.story && g.scene?.sys?.isActive?.()) {
+    const reach = lanternRadius(r.trait);
+    const yard = { atlas: yardAtlas(g.scene, reach), reach, low };
+    drawStoryLantern(g, state, reduced, clock, yard, at, drawnAt);
+  }
+  // Curses: ink wisps circle the raider, one per stack; Haunted glows.
   for (const raider of state.players) {
     const c = r.curses?.[raider.id];
     if (!c || raider.raidBoss || raider.hp <= 0) continue;
@@ -343,11 +359,17 @@ function paintYard(
   const na = nightAlpha(out, lanterns.length);
   const flickerT = reduced ? 0 : clock;
 
-  // Out lanterns leave a pool of dark where their light was.
-  for (const l of lanterns)
-    if (!l.lit) floor.put(A, `dark${reach}`, l.x, l.y, { alpha: 0.9 });
-  // The night at the edges: eight frames of one texture, the middle empty.
-  for (const s of nightSlices()) floor.slice(A, s.name, s.x, s.y, s.w, s.h, na);
+  // A story's own night covers the whole yard: on Low it is the only one, a
+  // flat layer in place of this one's (docs/network-performance.md).
+  const own = low ? 1 - nightOver(g, clock) : 1;
+  if (own > 0) {
+    // Out lanterns leave a pool of dark where their light was.
+    for (const l of lanterns)
+      if (!l.lit) floor.put(A, `dark${reach}`, l.x, l.y, { alpha: 0.9 * own });
+    // The night at the edges: eight frames of one texture, the middle empty.
+    for (const s of nightSlices())
+      floor.slice(A, s.name, s.x, s.y, s.w, s.h, na * own);
+  }
   // Mist drifting along the hedges, thicker as lanterns go out.
   if (!low)
     for (const b of mistBanks(clock, reduced))
@@ -386,8 +408,9 @@ function paintYard(
   // Lightning Rod's patches of light: cool white, fading out.
   for (const b of r.lights ?? []) {
     const left = b.until - t;
-    // (Nightfall's lingering pools: ascendant-inkpurr-art.ts.)
-    if (left <= 0 || b.moon) continue;
+    // (Nightfall's lingering pools: ascendant-inkpurr-art.ts; the story's
+    // lantern: inkpurr-lantern-art.ts.)
+    if (left <= 0 || b.moon || b.carried) continue;
     const fade = Math.min(1, left / 0.6);
     const pop = reduced
       ? 1
@@ -444,6 +467,8 @@ function paintYard(
           sx: s.scale,
           rot: s.rot,
         });
+      // (In a story Keeper's phase they stay out: nothing to hit.)
+      if (keeperHolding(r)) continue;
       post.put(A, "plate", x, y - 84);
       for (let h = 0; h < GLOOMSHADE.relightHits; h++) {
         const spot = pipSpot(x, y, h);
@@ -718,6 +743,8 @@ export function drawGloomshade(
   reduced: boolean,
   clock: number,
   at?: LayerAt,
+  /** Where the player's own fighter is drawn. */
+  me?: { x: number; y: number },
 ): RaidBossCue[] {
   const r = state.raid!;
   const boss = state.players.find((p) => p.raidBoss);
@@ -756,8 +783,13 @@ export function drawGloomshade(
   // divides into glossy blobs that arc out to every spot, the real one's
   // included, and each body pops up where its blob lands. Blobs leave in
   // order across the yard, never in an order that singles the real one out.
-  const now = new Map((r.decoys ?? []).map((d) => [d.id, { x: d.x, y: d.y }]));
-  const fresh = [...now.keys()].filter((id) => !m!.copies.has(id));
+  // (A story phase's copy that fades in is no split, nor a pop as it fades out.)
+  const now = new Map(
+    (r.decoys ?? []).map((d) => [d.id, { x: d.x, y: d.y, fade: d.fade }]),
+  );
+  const fresh = [...now].filter(
+    ([id, d]) => d.fade === undefined && !m!.copies.has(id),
+  );
   const split = fresh.length > 0 && live;
   if (split) {
     m.splitAt = m.time;
@@ -795,7 +827,8 @@ export function drawGloomshade(
       if (found) {
         m.bursts.push({ x: c.x, y: c.y - 40, t0: m.time, size: 1 });
         m.puff(c.x, c.y - 40, low ? 6 : 12, MOON, reduced);
-      } else m.puff(c.x, c.y - 30, 12, 0x9c7bff, reduced);
+      } else if ((c.fade ?? 1) > 0.4)
+        m.puff(c.x, c.y - 30, 12, 0x9c7bff, reduced);
   m.copies = now;
   m.exposed = exposed;
   if (boss.hp < m.hp && boss.hp > 0) {
@@ -806,7 +839,8 @@ export function drawGloomshade(
     cues.push("awaken");
     m.roarAt = m.time;
   }
-  const dead = r.result === "victory";
+  // A story's Keeper is never beaten down: it stays, curled up by its post.
+  const dead = r.result === "victory" && !keeperHolding(r);
   if (dead && m.deathAt < 0) {
     m.deathAt = m.time;
     cues.push("fall");
@@ -834,10 +868,12 @@ export function drawGloomshade(
   );
   const cast = life.action.casts[life.action.casts.length - 1];
   // Copies first, so the real one draws on top where they overlap.
-  const bodies = [
-    ...(r.decoys ?? []).map((d) => ({ x: d.x, y: d.y, real: false, id: d.id })),
+  const bodies: HidingBody[] = [
+    ...(r.decoys ?? []).map((d) => ({ ...d, real: false })),
+    ...meltingCopies(g, state, clock),
     { x: boss.x, y: boss.y, real: true, id: 0 },
   ];
+  const hiding = hidingLooks(g, state, bodies, clock, reduced, me);
   // Inkpurr's ink lunges (raid-inkpurr-fx.ts): each lane is followed while it
   // is warned; when it lands, an ink streak races down it and leaves a splat.
   const ids = new Set(r.warnings.map((w) => w.id));
@@ -919,6 +955,12 @@ export function drawGloomshade(
   const gems: { x: number; y: number }[] = [];
   for (const b of bodies) {
     const shake = b.real ? Math.sin(hurt * Math.PI * 3) * hurt * 6 * motion : 0;
+    const appear = splitAppear(
+      t - m.splitAt,
+      m.popDelay.get(b.id) ?? 0,
+      reduced,
+    );
+    const hides = hiding?.get(b.id);
     // Each body (the real one and every copy) sorts with the raiders.
     const placed = shade(at ? at(`shade-${b.id}`, b.y + 12) : g, {
       key: `shade-${b.id}`,
@@ -941,9 +983,7 @@ export function drawGloomshade(
       // Hollow trait: the real one's shadow is fainter.
       shadowAlpha: r.trait === "hollow" ? 0.22 : 0.4,
       flicker: b.real && !reduced,
-      alpha:
-        splitAppear(t - m.splitAt, m.popDelay.get(b.id) ?? 0, reduced) *
-        (b.real ? 1 : 1 - fade),
+      alpha: appear * (b.real ? 1 : 1 - fade),
       // a copy is drawn exactly alike, minus the idle drips
       cheap: !b.real,
       crowd: bodies.length > 1,
@@ -954,6 +994,8 @@ export function drawGloomshade(
       exposed: b.real && exposed,
       dead: b.real && dead,
       deadAge: dead ? t - m.deathAt : 0,
+      ...hides,
+      ...(hides && { alpha: appear * hides.alpha! }),
     });
     if (b.real && placed) m.paw = placed.paw;
     if (placed) gems.push(placed.gem);

@@ -28,8 +28,8 @@ export const CHAPTER_1_OPENING: Comic = {
       // story review "The Eighth Note", point 5; account 1's LEAD on
       // #1505): the Vale is off-key before any words. The hum, then a
       // second, sour note over the windmill; the scene flinches (a light
-      // jolt) and you flinch, then squint; only then the place's name. Why you came,
-      // and the rock, are panel 2's caption.
+      // jolt) and you flinch, then squint; only then the place's name. Why you came
+      // is the next page's caption, the rock the one after.
       id: "road",
       panels: [
         {
@@ -99,15 +99,48 @@ export const CHAPTER_1_OPENING: Comic = {
       ],
     },
     {
-      // Panel 2 on its own page, wide: its caption (why you came, ending
-      // on the rock) needs the panel's top, and Terradon's bubble sits
-      // beside its head, clear of it.
+      // Why you came (the read-through, P1): the same road, the Coliseum on
+      // the horizon before you, your snacks in hand.
+      id: "why",
+      panels: [
+        {
+          backdrop: "vale-wide",
+          width: 1,
+          ms: 3600,
+          cues: [{ at: 200, cue: "breeze", volume: 0.8 }],
+          // Toward the Coliseum, where you are looking.
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.08 },
+            to: { x: -3, y: 1, zoom: 1.14 },
+            ms: 3600,
+          },
+          // The rock of the page before is still on the road ahead of you.
+          props: [{ rock: 7, spot: { x: 77, bottom: 19, height: 45 } }],
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              mood: "happy",
+              facing: "right",
+              tag: true,
+              has: { picture: "snack-bundle", x: 32, up: -4, width: 42 },
+              walkIn: { from: -14, ms: 1500 },
+              spot: { x: 32, bottom: 20, height: 38 },
+            },
+          ],
+          caption: "story.ch1.opening.came",
+          captionAt: 500,
+        },
+      ],
+    },
+    {
+      // Panel 2 on its own page, wide: its caption (the rock) needs the
+      // panel's top, and Terradon's bubble sits beside its head, clear of it.
       id: "wake",
       panels: [
         {
           // Panel 2 · close · 3 s: the boulder wakes; it is Terradon. The
-          // caption says why you came and lands on the rock, which then
-          // talks.
+          // caption lands on the rock, which then talks.
           backdrop: "vale-close",
           width: 1,
           ms: 3000,
@@ -126,7 +159,7 @@ export const CHAPTER_1_OPENING: Comic = {
               // happy face): it snores, and says "five more minutes" in
               // its sleep. Never wide-eyed while it snores.
               mood: "happy",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 47, bottom: -40, height: 96 },
             },
             {
@@ -137,7 +170,7 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "basic",
               at: 0.2,
               facing: "right",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 4, bottom: -30, height: 80 },
               beats: [{ at: 150, pose: "basic" }],
             },
@@ -164,7 +197,7 @@ export const CHAPTER_1_OPENING: Comic = {
               at: 1400,
             },
           ],
-          caption: "story.ch1.opening.came",
+          caption: "story.ch1.opening.blocked",
         },
       ],
     },
@@ -198,23 +231,26 @@ export const CHAPTER_1_OPENING: Comic = {
             ms: 3500,
           },
           shake: { at: 300, strength: "strong", fly: true },
-          hole: { x: 32, width: 36 },
+          props: [
+            { picture: "vale-hole", spot: { x: 32, bottom: 5.4, height: 21 } },
+          ],
           actors: [
             {
               who: "wombolder",
               pose: "victory",
               at: 0.5,
-              spot: { x: 32, bottom: 12, height: 52 },
+              on: "its hole's near lip",
+              // Leaping out, over the hole: nothing there to take one.
+              noShadow: "in the air",
+              spot: { x: 32, bottom: 6.4, height: 49.4 },
               rise: { at: 300, ms: 300 },
-              // It stands in its hole, which is its mark on the ground.
-              noShadow: true,
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 80, bottom: 12, height: 31 },
+              spot: { x: 80, bottom: 13, height: 31 },
               // Knocked a step back: surprised, not hurt (big eyes).
               beats: [{ at: 600, pose: "hurt" }],
               moods: [{ at: 600, mood: "focus" }],
@@ -253,14 +289,29 @@ export const CHAPTER_1_OPENING: Comic = {
     },
     {
       // Panel 3a · medium, over your shoulder · waits for your reply.
-      // Wombolder says the story's premise once, plainly (the review's
-      // point 5), before you answer.
+      // Wombolder says the story's premise once, plainly: a note, and what a
+      // tussle is for, before you answer. Between its two lines the ground shakes a
+      // little, and nobody says a word about it (Plan A does: "Feel that?").
       id: "reply",
       panels: [
         {
           backdrop: "vale-medium",
           width: 1,
-          ms: 1200,
+          ms: 4000,
+          cues: [{ at: 2050, cue: "rumble", volume: 0.6 }],
+          shake: { at: 2000, strength: "light" },
+          props: [
+            {
+              picture: "pebbles-a",
+              spot: { x: 80, bottom: 9, height: 10 },
+              motion: { kind: "hop", at: 2000 },
+            },
+            {
+              picture: "pebbles-c",
+              spot: { x: 47, bottom: 9, height: 8 },
+              motion: { kind: "hop", at: 2080 },
+            },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -276,7 +327,7 @@ export const CHAPTER_1_OPENING: Comic = {
               who: "you",
               pose: "idle",
               facing: "up",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 22, bottom: -34, height: 92 },
             },
           ],
@@ -284,10 +335,18 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.opening.premise",
-              left: 40,
-              right: 4,
-              top: 9,
+              left: 3,
+              right: 52,
+              top: 7,
               at: 300,
+            },
+            {
+              who: "wombolder",
+              line: "story.ch1.opening.premiseBump",
+              left: 51,
+              right: 3,
+              top: 7,
+              at: 2900,
             },
           ],
         },
@@ -322,7 +381,7 @@ export const CHAPTER_1_OPENING: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 60, bottom: -30, height: 100 },
               beats: [{ at: 800, pose: "blink" }],
             },

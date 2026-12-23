@@ -9,11 +9,12 @@ import {
   PRISM_COLORS,
   type RaidWarning,
 } from "../../../packages/shared/src/raid";
-import { GLARE_LATE } from "../../../packages/shared/src/raid-prismatail";
 import { RaidBossMotion, type RaidBossCue } from "./raid-boss-motion";
 import { paintAtriumRig } from "./raid-prismatail-atrium-rig";
 import { drawAscendantPrismellWarning } from "./ascendant-prismell-art";
+import { drawGlareEye } from "./art/glare-eye";
 import type { LayerAt } from "./raid-layers";
+import { storyShine } from "./story/keepers/prismell";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
 /**
@@ -101,7 +102,9 @@ export function drawPrismatailWarning(g: G, state: Snapshot, w: RaidWarning) {
     return true;
   }
   if (w.kind === "glare") {
-    drawGlareEye(g, w, progress, state.time);
+    // Above the shell, or below it when the boss is near the top wall.
+    const y = w.y - 250 >= 70 ? w.y - 250 : w.y + 115;
+    drawGlareEye(g, w.x, y, progress, state.time);
     return true;
   }
   if (w.kind === "halo-crush") {
@@ -126,76 +129,30 @@ export function drawPrismatailWarning(g: G, state: Snapshot, w: RaidWarning) {
     return drawAscendantPrismellWarning(g, state, w);
   return w.kind === "light-relay";
 }
-/**
- * Glare's eye (owner, 24 Nov 2026: the old flat ring above the shell was
- * hard to see and often sat under the boss bar). An upright eye on a dark
- * plate opens over the wind-up, its rays grow, and the last third it pulses:
- * look away before it is wide open. Above the shell, or below it when the
- * boss is near the top wall.
- */
-function drawGlareEye(g: G, w: RaidWarning, progress: number, time: number) {
-  const x = w.x,
-    y = w.y - 250 >= 70 ? w.y - 250 : w.y + 115;
-  const late = progress > GLARE_LATE;
-  const pulse = late ? 0.5 + 0.5 * Math.sin(time * 22) : 0;
-  const W = 150,
-    open = 0.3 + 0.7 * progress,
-    H = 82 * open;
-  // the lids: an almond, opening as Glare winds up
-  const almond = (w2: number, h2: number) => {
-    const pts: { x: number; y: number }[] = [];
-    for (let i = 0; i <= 24; i++) {
-      const t = -1 + (2 * i) / 24;
-      pts.push({ x: x + (t * w2) / 2, y: y - ((1 - t * t) * h2) / 2 });
-    }
-    for (let i = 23; i >= 1; i--) {
-      const t = -1 + (2 * i) / 24;
-      pts.push({ x: x + (t * w2) / 2, y: y + ((1 - t * t) * h2) / 2 });
-    }
-    return pts;
-  };
-  // rays round it, longer as it opens
-  const rays = 14,
-    reach = 58 + progress * 46 + pulse * 10;
-  g.lineStyle(5, 0xfff3ce, 0.35 + progress * 0.5);
-  for (let i = 0; i < rays; i++) {
-    const a = (i * TAU) / rays;
-    g.lineBetween(
-      x + Math.cos(a) * 62,
-      y + Math.sin(a) * 50,
-      x + Math.cos(a) * reach * 1.15,
-      y + Math.sin(a) * reach,
-    );
-  }
-  // a dark plate so the eye reads on the bright atrium floor
-  g.fillStyle(0x1a1430, 0.62).fillEllipse(x, y, W + 34, 112);
-  g.lineStyle(4, 0xffe2ab, 0.95).strokeEllipse(x, y, W + 34, 112);
-  // the wind-up ring, filling clockwise
-  g.lineStyle(7, late ? 0xff9ab0 : 0xffd778, 1)
-    .beginPath()
-    .arc(x, y, 66, -Math.PI / 2, -Math.PI / 2 + TAU * progress, false)
-    .strokePath();
-  const lids = almond(W, H);
-  g.fillStyle(0xfff8e6, 0.95).fillPoints(lids, true);
-  g.lineStyle(5, late ? 0xff607d : 0xffcf5a, 1).strokePoints(lids, true);
-  // iris and a white-hot pupil, inside the open lids
-  const iris = Math.min(28, H / 2 - 2);
-  if (iris > 4) {
-    g.fillStyle(0xffb52e, 1).fillCircle(x, y, iris);
-    g.fillStyle(0x2a1a40, 1).fillCircle(x, y, iris * 0.55);
-    g.fillStyle(0xffffff, 0.6 + pulse * 0.4).fillCircle(
-      x,
-      y,
-      iris * (0.25 + 0.2 * progress),
-    );
-  }
-}
 const motion = new WeakMap<G, RaidBossMotion>();
 /** Where the boss was last frame, to tell when it walks. */
 const steps = new WeakMap<
   G,
   { x: number; y: number; time: number; walk: number }
 >();
+/** Its story phase: how far it is curled up, and its light, each eased (0-1). */
+const curls = new WeakMap<G, { clock: number; curl: number; light: number }>();
+function curlOf(g: G, state: Snapshot, clock: number) {
+  const shine = storyShine(state.raid!);
+  if (!shine) {
+    curls.delete(g);
+    return {};
+  }
+  const last = curls.get(g) ?? { clock, curl: 0, light: 1 };
+  const step = Math.min(0.1, Math.max(0, clock - last.clock)) / 0.8;
+  const now = {
+    clock,
+    curl: Math.min(1, last.curl + step),
+    light: shine === "dimmed" ? Math.max(0, last.light - step) : 1,
+  };
+  curls.set(g, now);
+  return { curl: now.curl, light: now.light };
+}
 /**
  * Prismell (the "prismatail" raid): the prism-shelled snail (boss-prismell.ts)
  * posed from the battle's own state. The attack being wound up (its warning)
@@ -262,6 +219,7 @@ export function drawPrismatail(
     walk: pose.dead || exposed || stagger ? 0 : walk,
     prismHot: wind?.kind === "fan-display" ? (wind.prismIndex ?? 0) : undefined,
     scramble: !!r.mirrors?.some((m) => (m.scrambleAt ?? 0) > state.time),
+    ...curlOf(g, state, clock),
   });
   if (at) {
     // where the shell and its heart are, for the attack effects (prismell-attack-fx.ts)

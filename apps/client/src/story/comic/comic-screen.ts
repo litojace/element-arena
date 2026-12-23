@@ -2,7 +2,8 @@
  * The comic screen: a story comic read page by page over whatever screen
  * opened it, as a motion comic. Tap the page (or Next, Space, Enter, →) for
  * the next panel, and a tap while a panel still plays finishes its motion
- * at once; Back (or ←) takes a step back; replies wait for a pick; Auto
+ * at once; Back (or ←) takes a step back; replies come once the last bubble
+ * is up, and wait for a pick; Auto
  * turns panels by itself once each has played and been read; hold Skip to
  * leave (Esc, or Skip pressed from the keyboard, leaves at once).
  *
@@ -14,12 +15,14 @@
  * plays what was made. Behind the story flag (story-flag.ts): no player can
  * open it yet.
  */
-import { keepBubblesFitted } from "./comic-bubbles";
+import { ComicBubbles } from "./comic-bubbles";
+import { keepFitted } from "./comic-fit";
+import { fitLettering } from "./comic-lettering";
 import { t } from "../../i18n";
-import type { Comic } from "./comic-types";
+import type { Comic, ComicPage } from "./comic-types";
 import { buildPanel } from "./comic-panel";
 import { ComicStage, type ComicYou } from "./comic-stage";
-import { motionEnds, panelMs } from "./comic-timing";
+import { bubblesUp, motionEnds, panelMs } from "./comic-timing";
 import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicMusic } from "./comic-music";
 import type { ComicAudio } from "./comic-sounds";
@@ -60,7 +63,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   const layer = document.createElement("section");
   layer.className = "story-comic";
   layer.classList.toggle("is-moving", stage.moving);
-  layer.classList.toggle("has-rigs", stage.live);
+  layer.classList.toggle("has-live-cast", stage.castLive);
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-label", t("story.comic.label"));
@@ -81,7 +84,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
       ...page.panels.map((panel, i) =>
         buildPanel(
           panel,
-          { pose: (a) => stage.still(a), prop: (rock) => stage.prop(rock) },
+          { pose: (a) => stage.still(a), prop: (p) => stage.prop(p) },
           i,
         ),
       ),
@@ -135,13 +138,13 @@ export async function openComic(
         state.shown - 1
       ];
     if (node === playing) return false;
-    playing?.classList.remove("is-live", "is-playing");
+    playing?.classList.remove("is-live", "is-playing", "is-rigged");
     playing = node;
     playedAt = performance.now();
     finished = false;
     node.classList.add("is-playing");
-    stage.play(panel, node, !stage.moving);
-    cues.play(panel);
+    node.classList.toggle("is-rigged", stage.play(panel, node, !stage.moving));
+    cues.play(panel, stage.moving);
     return true;
   };
   /** With Auto on, the next step once this panel has played and been read. */
@@ -164,19 +167,30 @@ export async function openComic(
     )
       return false;
     finished = true;
-    for (const a of playing.getAnimations({ subtree: true }))
-      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    for (const node of [playing, replies])
+      for (const a of node.getAnimations({ subtree: true }))
+        if (a.effect?.getTiming().iterations !== Infinity) a.finish();
     stage.finish();
     cues.stop();
     music.hurry();
     return true;
   };
-  /** Next: finish the playing panel's motion first, then step on. */
+  /** Next: finish the playing panel's motion first, then step on, unless a
+   *  reply is waiting to be picked. */
   const onward = () => {
-    if (!finishPlaying()) go(stepOn(comic, state));
+    if (!finishPlaying() && !waitsForReply(comic, state))
+      go(stepOn(comic, state));
   };
+  /**
+   * When the page's replies come, ms into its newest panel: once all has been
+   * said (with Reduce motion too), or at once to someone who has answered
+   * before. Till then their room is kept (story.css).
+   */
+  const repliesAt = ({ id, panels }: ComicPage) =>
+    state.picked[id] ? 0 : bubblesUp(panels[state.shown - 1]);
   const draw = () => {
     const page = comic.pages[state.page];
+    bubbles.ready(state.page);
     pages.forEach((node, i) => {
       node.classList.toggle("is-current", i === state.page);
       if (i === state.page)
@@ -188,6 +202,10 @@ export async function openComic(
     const asking = showsReplies(comic, state);
     next.hidden = asking;
     replies.hidden = !asking;
+    replies.style.setProperty(
+      "--replies-at",
+      `${asking ? repliesAt(page) : 0}ms`,
+    );
     replies.innerHTML = asking
       ? page
           .replies!.map(
@@ -211,6 +229,7 @@ export async function openComic(
     cues.close();
     music.close();
     stopFitting();
+    bubbles.close();
     // The game goes on at once; the comic fades off what is under it.
     finish({ picked: state.picked, skipped });
     const gone = () => {
@@ -262,12 +281,7 @@ export async function openComic(
     if (action === "reply")
       return go(pick(comic, state, target!.dataset.reply!));
     if (action === "next") return onward();
-    // A tap on the page goes on, unless a reply is waiting to be picked.
-    if (
-      (event.target as HTMLElement).closest(".sc-pages") &&
-      !waitsForReply(comic, state)
-    )
-      onward();
+    if ((event.target as HTMLElement).closest(".sc-pages")) onward();
   });
   // Hold Skip to leave: its block fills with cream while held (story.css);
   // let go before it fills and nothing happens.
@@ -285,8 +299,13 @@ export async function openComic(
   auto.setAttribute("aria-pressed", "false");
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
-  const stopFitting = keepBubblesFitted(layer);
+  // (The backdrops first: the bubbles keep off whoever stands in one.)
   stage.paintBackdrops(layer);
+  const bubbles = new ComicBubbles(comic, pages);
+  const stopFitting = keepFitted(layer, (why) => {
+    fitLettering(layer);
+    bubbles.refit(why);
+  });
   draw();
   next.focus({ preventScroll: true });
   return ended;

@@ -7,15 +7,27 @@
 import { FIGHTER_IDS, ARENAS, MUTATORS } from "../index.js";
 import { RAID_BOSSES } from "../raid-roster.js";
 import { CHAPTER_1 } from "./chapters/c1.js";
-import type {
-  StoryCatalog,
-  StoryChapter,
-  StoryChapterId,
-  StoryStage,
-  StoryStageId,
+import { CHAPTER_2 } from "./chapters/c2.js";
+import { CHAPTER_3 } from "./chapters/c3.js";
+import { CHAPTER_4 } from "./chapters/c4.js";
+import { CHAPTER_5 } from "./chapters/c5.js";
+import { goalProblems } from "./goal-fit.js";
+import {
+  STORY_YOU,
+  type StoryCatalog,
+  type StoryChapter,
+  type StoryChapterId,
+  type StoryStage,
+  type StoryStageId,
 } from "./types.js";
 
-export const STORY_CHAPTERS: StoryCatalog = [CHAPTER_1];
+export const STORY_CHAPTERS: StoryCatalog = [
+  CHAPTER_1,
+  CHAPTER_2,
+  CHAPTER_3,
+  CHAPTER_4,
+  CHAPTER_5,
+];
 
 /** A chapter by id, or undefined. */
 export const storyChapter = (
@@ -43,7 +55,8 @@ export const STORY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * ids well formed and unique, every stage named for its chapter, every
  * prerequisite an earlier stage of the same chapter, each side stage listed
  * after an earlier trail stage, room rules that exist, the finale a stage of
- * the chapter, three goals with "clear" first, courts, champions and
+ * the chapter, three goals with "clear" first that its room can count
+ * (goal-fit.ts), courts, champions and
  * bosses that exist, chests in rising order within the chapter's stars,
  * and versions an older app can follow (releases.ts): nothing older than
  * what holds it, no stage opening after a newer one, the finale with its
@@ -113,6 +126,7 @@ export function storyCatalogProblems(catalog: StoryCatalog): string[] {
           out.push(`${s} has no such room rule: ${rule.id}`);
       if (stage.goals.length !== 3 || stage.goals[0].kind !== "clear")
         out.push(`${s} needs three goals, "clear" first`);
+      out.push(...goalProblems(stage));
       if ("court" in stage.place && !ARENAS[stage.place.court])
         out.push(`${s} has no such court: ${stage.place.court}`);
       if ("raid" in stage.place && !RAID_BOSSES[stage.place.raid])
@@ -121,7 +135,7 @@ export function storyCatalogProblems(catalog: StoryCatalog): string[] {
         ...stage.foes.map((f) => f.champion),
         ...(stage.allies ?? []),
       ])
-        if (who && !champions.has(who))
+        if (who && who !== STORY_YOU && !champions.has(who))
           out.push(`${s} has no such champion: ${who}`);
       if (stage.since < chapter.since)
         out.push(`${s} is older (since ${stage.since}) than ${c}`);

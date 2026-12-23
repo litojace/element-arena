@@ -144,12 +144,15 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   // stage's request is refused before either is reached.
   /^Story stage 7: not a win /,
   /^Story stage 7: (its 7 room isn't built yet|the player isn't seated)$/,
+  /^Snoozaku's story needs its own raid room, not 7's /,
   /^Arcade 7: the court 7 has no court data for it$/,
   /^lookup /,
   // Purchases (iap/): the stores' answers, for the log only (a 500 to players).
   "APPLE_APP_APPLE_ID is needed for Production receipts",
   /^Google token: /,
   /^Play (purchase|acknowledge|voided purchases): HTTP /,
+  // A developer's mistake: a Keeper's phase given another boss's room.
+  /^Tidelotl's story needs its own raid room/,
   // Only an app out of step with the server sends these.
   "Instructions are not awaiting confirmation.",
 ];

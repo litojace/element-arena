@@ -86,6 +86,19 @@ function limiter(ctx: AudioContext, threshold: number) {
   node.connect(ctx.destination);
   return node;
 }
+/** The ratio a call plays at: its own pitch, and a little chance on top. */
+export const callPitch = (call: Pick<SoundCall, "pitch" | "vary">) =>
+  (call.pitch ?? 1) * (call.vary ? 0.97 + Math.random() * 0.06 : 1);
+/** How long a sound cut short takes to fall silent (s): no click. */
+const CUT_FADE = 0.05;
+/** A way into `bus` that falls silent at `at`. */
+export function cutShort(ctx: BaseAudioContext, bus: AudioNode, at: number) {
+  const gate = ctx.createGain();
+  gate.gain.setValueAtTime(1, at);
+  gate.gain.linearRampToValueAtTime(0, at + CUT_FADE);
+  gate.connect(bus);
+  return gate;
+}
 /** Sounds at once: yours always up to the first, others' up to the second. */
 const SFX_VOICES = 14;
 const SFX_VOICES_OTHERS = 9;
@@ -560,8 +573,9 @@ export class AudioManager {
       this.sfxVoices >= (call.priority === 2 ? SFX_VOICES : SFX_VOICES_OTHERS)
     )
       return;
-    const bus = this.effectsBus();
-    if (!bus) return;
+    const effects = this.effectsBus();
+    if (!effects) return;
+    const bus = call.cut ? cutShort(ctx, effects, t + call.cut) : effects;
     this.sfxLast.set(call.key, t);
     const recording = sound && this.sounds.ready(sound);
     if (recording) {
@@ -577,7 +591,7 @@ export class AudioManager {
       {
         volume: call.volume,
         pan: call.pan,
-        pitch: call.vary ? 0.97 + Math.random() * 0.06 : 1,
+        pitch: callPitch(call),
       },
       () => this.sfxVoices--,
     );
@@ -596,7 +610,7 @@ export class AudioManager {
       level = ctx.createGain(),
       pan = ctx.createStereoPanner?.();
     source.buffer = buffer;
-    if (call.vary) source.playbackRate.value = 0.97 + Math.random() * 0.06;
+    source.playbackRate.value = callPitch(call);
     level.gain.value = gain * call.volume;
     if (pan) {
       pan.pan.value = call.pan;

@@ -36,6 +36,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.done": "章クリア！取りこぼしたスターを集めに行こ。",
   "storymap.locked.after": "第{n}章をクリアで解放",
   "storymap.locked.soon": "近日公開",
+  // A comic's last page: the chapter that comes next.
+  "storymap.nextChapter": "次は 第{n}章 · {title}",
+  "storymap.nextChapter.soon": "第{n}章 · {title} · 近日公開",
   "storymap.locked.date": "{date} 公開",
   "storymap.locked.update": "この章は新しいバージョンが必要です",
   "storymap.offline":
@@ -43,6 +46,7 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.comic": "マンガ",
   "storymap.comic.line": "ぜんぶはここから。おやつ用意してね。",
+  "storymap.comic.next": "そのあとの話。バトルなし、読むだけ。",
   "storymap.comic.read": "読む",
   "storymap.kind.duel": "タイマン",
   "storymap.kind.teams": "チーム戦",
@@ -53,9 +57,16 @@ const lines: Lines<typeof storymap> = {
   "storymap.play": "プレイ",
   "storymap.locked.stage": "先に前のステージをクリアしてね",
   "storymap.goals": "スター3つ",
+  "storymap.encore": "アンコール",
+  "storymap.encore.play": "挑戦",
+  "storymap.encore.opens": "スター3つでアンコール解放",
+  "storymap.encore.won": "アンコール · クリア済み",
+  "storymap.encore.line":
+    "同じステージがずっと手ごわく。コインなし、名誉だけ。",
   "storymap.reward": "初回クリア",
   "storymap.reward.paid": "初回クリア · 受け取り済み",
 
+  "storymap.book.sofar": "ここまで",
   "storymap.book.stamp": "章のスタンプ",
   "storymap.book.stamp.got": "ゲット済み。キラキラ。",
   "storymap.book.stamp.todo": "キーパーを倒してこのページにスタンプ",

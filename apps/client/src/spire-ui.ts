@@ -5,7 +5,7 @@
  */
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
 import { readyButton } from "./briefing-ready";
-import { RAID_ATTACKS } from "../../../packages/shared/src/raid";
+import { RAID_ATTACKS, isRaider } from "../../../packages/shared/src/raid";
 import {
   SPIRE_BLESSING_IDS,
   SPIRE_FLOORS,
@@ -189,7 +189,7 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
   const r = state.raid!,
     s = r.spire!;
   const floor = SPIRE_FLOORS[s.floor];
-  const heroes = state.players.filter((p) => !p.raidBoss && !p.echo && !p.out);
+  const heroes = state.players.filter((p) => isRaider(p) && !p.out);
   let title = "",
     body = "",
     acts = "",

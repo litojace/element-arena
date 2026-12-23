@@ -1,0 +1,31 @@
+/**
+ * The Keepers whose art is shipped painted (keeper-art.ts), each added with
+ * the chapter that first draws it. (Not the Storm Twins: a few shapes,
+ * painted in no time.)
+ */
+
+interface KeeperArt {
+  /** Where its rig looks for it (boss-prepaint.ts). */
+  key: string;
+  /** Its rig's file, in apps/client/src. */
+  rig: string;
+  /** The rig's function that paints it ahead, and what for. */
+  paint: readonly [name: string, ...of: unknown[]];
+}
+
+export const KEEPER_ART = {
+  cragmuff: {
+    key: "grumblecrag:story",
+    rig: "boss-cragmuff-rig",
+    paint: ["prepaintAtlas", "story"],
+  },
+  // (Its close view: the raid paints a smaller one.)
+  prismell: {
+    key: "prismatail:close",
+    rig: "boss-prismell-rig",
+    paint: ["prepaintCloseAtlas"],
+  },
+} satisfies Record<string, KeeperArt>;
+
+export type KeeperArtId = keyof typeof KEEPER_ART;
+export const KEEPER_ART_IDS = Object.keys(KEEPER_ART) as KeeperArtId[];

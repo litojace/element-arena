@@ -1,0 +1,139 @@
+/**
+ * Who can stand in a comic besides the champions: a Keeper, a villager
+ * (03-chapter-1.md). Each is a file of its own in this folder and one line
+ * in index.ts, as the comics, backdrops and cues are.
+ *
+ * A guest draws itself with the art the game already has for it (a raid
+ * boss's rig, a pet's), posed by the same data as a champion: a move, a
+ * way to look, a face, and how brightly its lights burn.
+ */
+import type Phaser from "phaser";
+import type { AnimationState } from "../../../animation/controller";
+import type { Mood } from "../../../creature-design";
+import type { MessageKey } from "../../../i18n";
+import type { PoseOrder } from "../comic-actors";
+import type { Arms } from "../comic-timing";
+import type { Room } from "../still-sheet";
+import type { Carried } from "./carried";
+import type { CrownPlace } from "./seeing-stars";
+import type { GlassesPlace } from "./sunglasses";
+
+/** What a figure does this frame. */
+export interface RigFrame {
+  order: PoseOrder;
+  /** The move held now (a trigger plays over it, then gives way). */
+  held: AnimationState;
+  /** Rig units a second, 0 standing. */
+  speed: number;
+  /** Its face, or undefined for the one its move brings. */
+  mood: Mood | undefined;
+  /** How far its crest leans, radians (champions; a guest has none). */
+  crest?: number;
+  /** How far its arms are held out (champions). */
+  arms?: Arms;
+  /** How far the sunglasses it wears have come into view, 0 to 1 (all). */
+  worn?: number;
+  /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
+  wide?: number;
+  /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
+  bears?: number;
+  /** Its eyes closed in sleep (champions and pets). */
+  asleep?: boolean;
+  /** How far into its panel, ms; none in a still, which shows the end. */
+  ms?: number;
+}
+
+/** A figure in the comic's rig game: a champion's rig, or a guest's. */
+export interface ComicRig {
+  /** Play a move once, `ms` long, from `now`. */
+  trigger(move: AnimationState, now: number, ms: number): void;
+  /** Draw it with its anchor at (x, y), `scale` canvas px a rig unit. */
+  render(
+    frame: RigFrame,
+    x: number,
+    y: number,
+    now: number,
+    scale: number,
+    alpha: number,
+  ): void;
+  /**
+   * What it is drawn from, seen from where `order` faces: each texture, the
+   * px a rig unit it was painted at, and how to draw it from less
+   * (`share` of its size): the comic shrinks them to the figure's size, or
+   * a small figure's outlines come out in steps. A figure that has none
+   * is drawn from its art as it is.
+   */
+  parts?: readonly RigPart[];
+  /**
+   * Where sunglasses lie on it, just rendered: over its eyes, or at each
+   * edge of its head seen from behind.
+   */
+  glassesOn?(): readonly GlassesPlace[];
+  /** The top of its head, just rendered, in the container it draws in. */
+  crownOn?(): CrownPlace | undefined;
+  /**
+   * Puts `image` under its near arm, over its body, and returns true (a
+   * figure with no such arm: false). An image under the arm is placed from
+   * its anchor, in rig units, and goes where the body goes.
+   */
+  underArm?(image: Phaser.GameObjects.Image): boolean;
+  destroy(): void;
+}
+
+/** A champion's rig draws its art at half size (rig.ts): art units a rig unit. */
+export const ART_PER_RIG_UNIT = 2;
+
+/** A figure's middle over its feet, in rig units: what it turns about. */
+export const FIGURE_MIDDLE = 45;
+/** An order's tilt in radians. */
+export const tiltOf = (order: PoseOrder) => ((order.tilt ?? 0) * Math.PI) / 180;
+export interface RigPart {
+  key: string;
+  painted: number;
+  setShare(share: number): void;
+}
+
+/** Makes a figure in a scene, over those of a lower `depth`. */
+export type RigMaker = (
+  scene: Phaser.Scene,
+  depth: number,
+  order: PoseOrder,
+) => ComicRig;
+
+/** A box on a figure, in shares of its width and height from its top left. */
+export interface FaceSpot {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+export interface Guest {
+  /**
+   * Its name on its bubbles: a proper name, the same in every language, or
+   * the line it is written by ("Copy": what it is, not what it's called).
+   */
+  name: string | { line: MessageKey };
+  /** The element whose colour its name tag takes (lowercase, --el-*). */
+  element: string;
+  /**
+   * Where its face is, seen from the front and looking left, when that
+   * isn't at its top: a bubble's tail goes there (bubbles/panel-map.ts).
+   */
+  face?: { front: FaceSpot; side: FaceSpot };
+  /** A thing, with no face to keep clear (the Storm Twins' ribbon). */
+  faceless?: true;
+  /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
+  keeper?: true;
+  /**
+   * The room it needs round its feet where a champion's (ROOM) is too small:
+   * a long shadow.
+   */
+  room?: Partial<Room>;
+  /** The painted pictures it always has with it (carried.ts). */
+  pictures?: readonly string[];
+  /** What it carries, and where on it (carried.ts). */
+  carries?: readonly Carried[];
+  /** Fetch and paint its art, before the comic opens. */
+  prepare(): Promise<RigMaker>;
+}

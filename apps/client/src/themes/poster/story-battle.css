@@ -40,3 +40,49 @@
   filter: grayscale(1);
   opacity: 0.5;
 }
+
+/* A Keeper's phase that counts (raid-hud.ts): the bar is what you have done
+   of it, in the answer arrow's green, not the boss's health in red. */
+:root[data-ui="poster"]
+  body.battle-raid
+  #battle
+  #raid-hud#raid-hud
+  .raid-boss-health.is-story-count
+  > .raid-boss-fill {
+  background: var(--tx-ok);
+}
+
+/* The Dreamer's strip in chapter 4's "Its Dream" (somnara-controls.ts): no
+   rune to call, so only the four signs and the clock, in one row in the
+   middle, big enough to read at a glance. The boss bar counts the steps. */
+:root[data-ui="poster"]
+  body.battle-active.battle-raid
+  #raid-dream-panel.is-story-dream:not([hidden]) {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  grid-template-columns: auto;
+  padding: 5px 12px;
+}
+:root[data-ui="poster"] #raid-dream-panel.is-story-dream .dream-strip {
+  display: flex;
+  gap: 12px;
+}
+:root[data-ui="poster"] #raid-dream-panel.is-story-dream .dream-private-runes {
+  gap: 9px;
+}
+:root[data-ui="poster"]
+  #raid-dream-panel.is-story-dream
+  .dream-private-runes
+  i {
+  width: 22px;
+  height: 22px;
+}
+:root[data-ui="poster"] #raid-dream-panel.is-story-dream .dream-strip small {
+  display: none;
+}
+/* The mochi among them: cream, as mochi is, beside the runes' own colours. */
+:root[data-ui="poster"] #raid-dream-panel [data-rune="mochi"] {
+  color: var(--paper);
+}

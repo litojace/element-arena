@@ -276,6 +276,20 @@ export function tidelotlPieces(look: LotlLookId = "raid"): LotlPiece[] {
 // ── the pose for a battle state ──
 const VIEW_LEN = [0.95, 1.18, 1.4, 1.18, 0.95];
 
+/** A fish out of water: it hops off its belly, lands and squashes; `amount` 0–1. */
+function flop(P: LotlPose, clock: number, amount: number) {
+  if (!amount) return;
+  const cc = (clock % 0.7) / 0.7,
+    hop = Math.sin(Math.min(1, cc / 0.55) * Math.PI) * amount,
+    land = cc > 0.55 ? Math.sin(((cc - 0.55) / 0.45) * Math.PI) * amount : 0;
+  P.h += hop * 14;
+  P.sy *= 1 + hop * 0.08 - land * 0.1;
+  P.sx *= 1 - hop * 0.05 + land * 0.08;
+  P.brot += Math.sin(clock * 4.5) * 0.08 * amount;
+  P.trot += Math.sin(clock * 9) * 0.25 * amount;
+  P.hrot += Math.sin(clock * 3.3) * 0.1 * amount;
+}
+
 export interface LotlCue {
   clock: number;
   phase: number;
@@ -287,6 +301,8 @@ export interface LotlCue {
   castKind?: string;
   castAge: number;
   stranded: boolean;
+  /** Left on the sand with no sea (story chapter 2): floppy, not dizzy, no weak point. */
+  beached?: boolean;
   stagger: boolean;
   hurt: number;
   dead: boolean;
@@ -596,17 +612,28 @@ export function tidelotlPose(c: LotlCue): LotlPose {
         ease(w),
         0.4,
       );
-    } else if (m) {
-      const cc = (clock % 0.7) / 0.7,
-        hop = Math.sin(Math.min(1, cc / 0.55) * Math.PI),
-        land = cc > 0.55 ? Math.sin(((cc - 0.55) / 0.45) * Math.PI) : 0;
-      P.h += hop * 14;
-      P.sy *= 1 + hop * 0.08 - land * 0.1;
-      P.sx *= 1 - hop * 0.05 + land * 0.08;
-      P.brot += Math.sin(clock * 4.5) * 0.08;
-      P.trot += Math.sin(clock * 9) * 0.25;
-      P.hrot += Math.sin(clock * 3.3) * 0.1;
-    }
+    } else flop(P, clock, m);
+  }
+  if (c.beached && !c.dead) {
+    // belly-flat like a stranding, but only sad; spitting bubbles still shows
+    const spitting =
+      k === "bubbles" || (c.castKind === "bubbles" && c.castAge < 0.5);
+    Object.assign(P, {
+      h: 40,
+      sy: 0.88,
+      sx: 1.08,
+      legF: "splay",
+      legB: "splay",
+      tail: "flop",
+      hdy: 22,
+      expr: spitting ? "hurt" : "sad",
+      mouth: spitting ? "open" : "wavy",
+      droop: 1,
+      gillAmp: 0.5,
+      flare: 0,
+      pearl: 0.3,
+    });
+    flop(P, clock, 0.55 * m);
   }
   if (c.castKind === "slam" && c.castAge < 0.7 && !c.dead)
     toward(
@@ -1561,19 +1588,17 @@ export const LOTL_GUIDE_CROPS = {
 /** Pieces painted for the guide (tests count them: only the pose's own). */
 export const tidelotlGuideStats = { pieces: 0 };
 /**
- * Tidelotl as an image URL for the briefing diagrams (drawn once per look):
- * standing at three-quarter view, or (`exposed`) stranded belly-flat with its
- * pearl open. Empty without a canvas (outside a browser). With `paint` false
- * it only answers what is known: the briefing paints later, off its render
- * (raid-guide-sprites.ts).
+ * Draw Tidelotl standing still at three-quarter view, or (`exposed`)
+ * stranded belly-flat with its pearl open: its shadow's middle at `cx`,
+ * `cy`, `k` times its battle size, its pieces painted at `quality` pixels a
+ * unit. Returns where its pearl is. With no `ctx` it only answers that.
  */
-export function tidelotlGuideImage(exposed = false, paint = true) {
-  const width = 360,
-    height = 300,
-    k = 0.8,
-    cx = 180,
-    cy = 236;
-  const key = exposed ? "exposed" : "calm";
+export function drawTidelotlStill(
+  ctx: CanvasRenderingContext2D | null,
+  { cx, cy, k }: { cx: number; cy: number; k: number },
+  exposed = false,
+  quality = 1,
+): [number, number] {
   const P = tidelotlPose({
     clock: 0.3,
     phase: 1,
@@ -1597,10 +1622,47 @@ export function tidelotlGuideImage(exposed = false, paint = true) {
       mouth: "smirk",
     });
   const layout = tidelotlPlacements(P, 1, 1, false);
-  const core: [number, number] = [
+  const pearl: [number, number] = [
     cx + layout.pearl.x * k,
     cy + layout.pearl.y * k,
   ];
+  if (ctx) {
+    const byName = new Map(tidelotlPieces().map((p) => [p.name, p]));
+    const painted = new Map<string, Painted | null>();
+    for (const pl of layout.placements) {
+      const pc = byName.get(pl.piece);
+      if (!pc) continue;
+      if (!painted.has(pl.piece)) {
+        painted.set(pl.piece, paintPieceFull(pc, quality));
+        tidelotlGuideStats.pieces++;
+      }
+      const im = painted.get(pl.piece);
+      if (!im) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, pl.alpha);
+      ctx.translate(cx + pl.x * k, cy + pl.y * k);
+      ctx.rotate(pl.rot);
+      ctx.scale((pl.sx * k) / im.q, (pl.sy * k) / im.q);
+      ctx.drawImage(im.canvas, -im.ox, -im.oy);
+      ctx.restore();
+    }
+  }
+  return pearl;
+}
+
+/**
+ * Tidelotl as an image URL for the briefing diagrams (drawn once per look):
+ * standing at three-quarter view, or (`exposed`) stranded belly-flat with its
+ * pearl open. Empty without a canvas (outside a browser). With `paint` false
+ * it only answers what is known: the briefing paints later, off its render
+ * (raid-guide-sprites.ts).
+ */
+export function tidelotlGuideImage(exposed = false, paint = true) {
+  const width = 360,
+    height = 300,
+    place = { cx: 180, cy: 236, k: 0.8 };
+  const key = exposed ? "exposed" : "calm";
+  const core = drawTidelotlStill(null, place, exposed);
   if (
     paint &&
     !guideUrls[key] &&
@@ -1613,25 +1675,7 @@ export function tidelotlGuideImage(exposed = false, paint = true) {
       canvas.height = height;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (ctx) {
-        const byName = new Map(tidelotlPieces().map((p) => [p.name, p]));
-        const painted = new Map<string, Painted | null>();
-        for (const pl of layout.placements) {
-          const pc = byName.get(pl.piece);
-          if (!pc) continue;
-          if (!painted.has(pl.piece)) {
-            painted.set(pl.piece, paintPieceFull(pc, 1));
-            tidelotlGuideStats.pieces++;
-          }
-          const im = painted.get(pl.piece);
-          if (!im) continue;
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, pl.alpha);
-          ctx.translate(cx + pl.x * k, cy + pl.y * k);
-          ctx.rotate(pl.rot);
-          ctx.scale((pl.sx * k) / im.q, (pl.sy * k) / im.q);
-          ctx.drawImage(im.canvas, -im.ox, -im.oy);
-          ctx.restore();
-        }
+        drawTidelotlStill(ctx, place, exposed);
         guideUrls[key] = canvas.toDataURL("image/png");
       }
     } catch {
