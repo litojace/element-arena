@@ -1,0 +1,5 @@
+median 229.567 p90 329.4 max 511.733 over 360 s: 4 of 47
+c3-t8 encore (keeper) as human · wins 47/72 (65%) · win time 242 s · stars 65% / 57% / 3% · hardest hit 77% (wraith-hunt from Inkpurr on astrabun)
+median 238.767 p90 316.333 max 454.7 over 360 s: 2 of 44
+c3-t8 encore (keeper) as hard · wins 44/72 (61%) · win time 246 s · stars 61% / 58% / 1% · hardest hit 87% (wraith-hunt from Inkpurr on astrabun)
+DONE
