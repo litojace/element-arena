@@ -13,5 +13,6 @@ Also:
 - `duskveil/lantern-see-through.png`: the lantern with and without a fighter behind it.
 - `shadopus/enemy-ink-cloud.png`: Ink Cloud on the enemy's screen, before | after, both courts.
 - `stealth/`: Whiteout and Kraken Grasp on the caster's screen, with and without a hidden enemy (the red cross is drawn on the picture, not by the game), before and after the fix.
-- `duskveil/hand-and-wisp.png`: Shade Crawl's hand and Lantern Wisp's flame at 4x, and the hand in a strip.
 - `shadopus/cloud-with-fighters.png`: Ink Cloud on the enemy's screen with that player, its ally and Shadopus's ally standing in it.
+- `duskveil/shade-crawl-mitten.png`: Shade Crawl's shadow mitten at 4x, and in a strip at real size and 2x.
+- `duskveil/lantern-ending.png`: Haunted Lantern's ending: the flame goes out, then the lamp fades at its full size.
