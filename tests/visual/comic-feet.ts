@@ -13,7 +13,8 @@
  * Measured on the page as it rests, at each figure's own lowest solid pixels,
  * in percent of the panel (its camera's zoom taken out). One that is up on
  * something, or in the air, says so (`on`, comic-types.ts) and is left out;
- * so are a shadow on a wall, whoever lies down, and feet out of the frame.
+ * so are a shadow on a wall, whoever lies down or is afloat, and feet out of
+ * the frame.
  */
 import type { Page } from "@playwright/test";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
@@ -101,13 +102,17 @@ export function standingFeet(page: Page) {
         const box = figure.getBoundingClientRect();
         const foot = box.top + box.height * lowest(figure);
         const seen = box.right > frame.left && box.left < frame.right;
-        if (seen && figure.dataset.lies === undefined)
+        // (One up on something, or in the water, has its feet where that is.)
+        const { lies, on } = figure.dataset;
+        if (seen && lies === undefined && on === undefined)
           hems.push({
             who: figure.dataset.who!,
             over: (100 * (edge - foot)) / frame.height,
           });
-        if (foot > frame.bottom - 2 || figure.dataset.lies !== undefined)
-          return [];
+        const standing =
+          figure.dataset.lies === undefined &&
+          !figure.classList.contains("is-afloat");
+        if (foot > frame.bottom - 2 || !standing) return [];
         const middle = box.left + box.width / 2;
         return {
           who: figure.dataset.who!,
