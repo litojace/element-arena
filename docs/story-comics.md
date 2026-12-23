@@ -561,6 +561,33 @@ a chapter gets them for free:
 
 A real phone and Safari have not been measured.
 
+## What stays in memory
+
+Measured on 23 Dec 2026 in Chromium at 844 × 390 and 3×: the page's own
+private memory after a low-memory signal, with 50 of the 53 comics of
+chapters 1 to 4 read to their ends.
+
+| Lobby  | read once | read twice |
+| ------ | --------- | ---------- |
+| 307 MB | 427 MB    | 445 MB     |
+
+- **Don't measure it with Playwright alone.** It turns on the browser's
+  network recorder, which keeps a copy of every file the page loads: the
+  same readings then came to 317, 496 and 534 MB, and memory seemed to climb
+  with every reading. Drive Chromium over its own debugging port, without
+  `Network.enable`, and read `private_footprint_bytes` from a memory dump.
+- **About 27 MB is villagers.** They are pets, and the pet painter
+  (`parting` in `pets/pet-paint.ts`) keeps every pet it has painted until the
+  page closes. It grows with new villagers, not with readings.
+- **About 18 MB is the pictures' files,** as downloaded.
+- **No closed comic was found kept:** after 48 readings of chapter 1 one
+  Phaser game was left, and each picture was held once.
+
+LEAD left this as it is (23 Dec): the owner's phone, tried before story mode
+is turned on, decides whether it matters. If it does, start with the
+villagers: when a comic closes, let go of the pets it painted, except those
+the Lobby or the Plaza shows. A real phone and Safari have not been measured.
+
 ## Rules the owner set for every comic
 
 - Effects fade in and out. Nothing is drawn over a figure that belongs
