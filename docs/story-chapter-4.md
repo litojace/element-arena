@@ -245,8 +245,8 @@ Two notes on the shared kit, found while building chapter 6 on it:
 
 ## A reading to know about
 
-The comics' check of a shadow under your feet has twice, in many runs, read it a
-few pixels off once and right every time after. The last was "shadow 3.3 px off
-your feet" on the opening's `deck` page in English (23 Dec 2026); 16 repeats in a
-row passed. The cause isn't known. If it comes back, run the comic again before
-looking for a fault in the page, and don't widen the check's limit.
+The comics' check of a shadow under your feet now and then reads it 3 to 5 px off
+on the opening's `deck` page. The cause is in the shared comic engine (found 23
+Dec 2026): Voltkit's random tail sparks count as its body when they touch it as
+its still is painted, so it stands a little higher than its shadow. Don't widen
+the check's limit: the fix is to measure a figure without its sparks.
