@@ -52,7 +52,7 @@ export const CHAPTER_6_FORTY_SEVEN: Comic = {
               facing: "left",
               mood: "hurt",
               moods: [{ at: 5400, mood: "happy" }],
-              spot: { x: 76, bottom: 14, height: 27 },
+              spot: { x: 76, bottom: 13, height: 24 },
             },
           ],
           cues: [{ at: 1100, cue: "nut", volume: 0.6 }],
@@ -104,7 +104,7 @@ export const CHAPTER_6_FORTY_SEVEN: Comic = {
               facing: "left",
               mood: "hurt",
               moods: [{ at: 1900, mood: "happy" }],
-              spot: { x: 76, bottom: 14, height: 27 },
+              spot: { x: 76, bottom: 13, height: 24 },
             },
           ],
           bubbles: [

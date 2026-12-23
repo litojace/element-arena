@@ -30,7 +30,7 @@ const YOU_BY_THE_ROCK: ComicActor = {
   pose: "idle",
   facing: "left",
   tag: true,
-  spot: { x: 80, bottom: 14, height: 34 },
+  spot: { x: 80, bottom: 13, height: 34 },
 };
 
 export const CHAPTER_6_WALL: Comic = {
@@ -61,7 +61,7 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 53, bottom: 12, height: 34 },
+              spot: { x: 53, bottom: 13, height: 34 },
             },
             {
               ...LUMIWICK_UP_THERE,
@@ -126,7 +126,7 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              spot: { x: 53, bottom: 12, height: 34 },
+              spot: { x: 53, bottom: 13, height: 34 },
             },
             { ...CINDRAKE_ON_THE_ROCK, beats: [{ at: 500, pose: "basic" }] },
             YOU_BY_THE_ROCK,
@@ -179,7 +179,7 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 53, bottom: 12, height: 34 },
+              spot: { x: 53, bottom: 13, height: 34 },
             },
             CINDRAKE_ON_THE_ROCK,
             YOU_BY_THE_ROCK,
@@ -305,7 +305,7 @@ export const CHAPTER_6_WALL: Comic = {
               facing: "left",
               begins: { x: 30 },
               legs: [{ at: 600, ms: 3600, to: { x: 0 }, gait: "walk" }],
-              spot: { x: 20, bottom: 17, height: 21 },
+              spot: { x: 20, bottom: 20, height: 28 },
             },
           ],
           sounds: [
@@ -482,7 +482,7 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "sit",
               facing: "right",
               mood: "happy",
-              spot: { x: 42, bottom: 17, height: 28 },
+              spot: { x: 42, bottom: 14, height: 33 },
             },
             {
               who: "pyranda",
@@ -587,8 +587,8 @@ export const CHAPTER_6_WALL: Comic = {
           width: 1,
           ms: 4400,
           camera: {
-            from: { x: 0, y: -3, zoom: 1.12 },
-            to: { x: 0, y: -3, zoom: 1.18 },
+            from: { x: 0, y: -4, zoom: 1.12 },
+            to: { x: 0, y: -5.5, zoom: 1.18 },
             ms: 4400,
           },
           actors: [
@@ -607,7 +607,7 @@ export const CHAPTER_6_WALL: Comic = {
               mood: "happy",
               echo: true,
               comes: { at: 300, ms: 900 },
-              spot: { x: 76, bottom: 19, height: 24 },
+              spot: { x: 69, bottom: 20, height: 28 },
             },
             {
               who: "lumoth",
@@ -616,14 +616,14 @@ export const CHAPTER_6_WALL: Comic = {
               mood: "happy",
               echo: true,
               comes: { at: 900, ms: 900 },
-              spot: { x: 88, bottom: 19, height: 22 },
+              spot: { x: 87, bottom: 20, height: 26 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 20, bottom: 16.5, height: 36 },
+              spot: { x: 20, bottom: 14, height: 36 },
             },
           ],
           cues: [{ at: 500, cue: "copyGiggle", volume: 0.5 }],

@@ -21,7 +21,7 @@ const CINDRAKE_BY_THE_LOGS: ComicActor = {
   who: "cindrake",
   pose: "idle",
   facing: "right",
-  spot: { x: 19, bottom: 22, height: 34 },
+  spot: { x: 19, bottom: 22, height: 33 },
 };
 const YOU_BY_THE_LOGS: ComicActor = {
   who: "you",
@@ -99,8 +99,8 @@ export const CHAPTER_6_OPENING: Comic = {
           width: 1,
           ms: 4200,
           camera: {
-            from: { x: 0, y: 2, zoom: 1.1 },
-            to: { x: -7, y: 0, zoom: 1.2 },
+            from: { x: 0, y: -7.5, zoom: 1.15 },
+            to: { x: -7, y: -12, zoom: 1.24 },
             ms: 4200,
           },
           actors: [
@@ -110,14 +110,13 @@ export const CHAPTER_6_OPENING: Comic = {
               mood: "happy",
               edged: true,
               noShadow: true,
-              spot: { x: 88, bottom: 68, height: 11 },
+              spot: { x: 88, bottom: 60, height: 11 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
-              tag: true,
-              spot: { x: 57, bottom: 22, height: 30 },
+              spot: { x: 55, bottom: 9, height: 27 },
             },
           ],
           cues: [{ at: 200, cue: "rockWind", volume: 0.7 }],
@@ -146,7 +145,7 @@ export const CHAPTER_6_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 62, bottom: 15, height: 29 },
+              spot: { x: 62, bottom: 13, height: 29 },
             },
             {
               who: "cindrake",
@@ -164,7 +163,7 @@ export const CHAPTER_6_OPENING: Comic = {
               facing: "right",
               mood: "focus",
               beats: [{ at: 3200, pose: "basic" }],
-              spot: { x: 49, bottom: 9, height: 17 },
+              spot: { x: 49, bottom: 13, height: 17 },
             },
             {
               who: "you",
@@ -238,7 +237,7 @@ export const CHAPTER_6_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 54, bottom: 15, height: 29 },
+              spot: { x: 54, bottom: 13, height: 29 },
             },
             {
               who: "you",
@@ -246,7 +245,7 @@ export const CHAPTER_6_OPENING: Comic = {
               facing: "left",
               tag: true,
               beats: [{ at: 2300, pose: "blink" }],
-              spot: { x: 80, bottom: 13.5, height: 39 },
+              spot: { x: 80, bottom: 13, height: 41 },
             },
           ],
           bubbles: [
@@ -319,7 +318,7 @@ export const CHAPTER_6_OPENING: Comic = {
               who: "ladle",
               pose: "idle",
               facing: "right",
-              spot: { x: 21, bottom: 18, height: 26 },
+              spot: { x: 21, bottom: 13, height: 29 },
             },
             {
               who: "cindrake",
@@ -378,7 +377,7 @@ export const CHAPTER_6_OPENING: Comic = {
               facing: "left",
               turns: [{ at: 1500, facing: "right" }],
               mood: "hurt",
-              spot: { x: 33, bottom: 21, height: 26 },
+              spot: { x: 33, bottom: 17, height: 26 },
             },
             {
               who: "cindrake",
@@ -393,7 +392,7 @@ export const CHAPTER_6_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 74, bottom: 18, height: 37 },
+              spot: { x: 74, bottom: 17, height: 38 },
             },
           ],
           bubbles: [
@@ -436,7 +435,7 @@ export const CHAPTER_6_OPENING: Comic = {
               who: "ladle",
               pose: "idle",
               facing: "right",
-              spot: { x: 13, bottom: 15, height: 27 },
+              spot: { x: 13, bottom: 13, height: 27 },
             },
             {
               who: "cindrake",
@@ -446,7 +445,7 @@ export const CHAPTER_6_OPENING: Comic = {
               turns: [{ at: 4500, facing: "down" }],
               moods: [{ at: 4600, mood: "happy" }],
               beats: [{ at: 2300, pose: "skill1" }],
-              spot: { x: 36, bottom: 11, height: 35 },
+              spot: { x: 36, bottom: 13, height: 38 },
             },
             {
               who: "you",
@@ -510,7 +509,7 @@ export const CHAPTER_6_OPENING: Comic = {
               turns: [{ at: 2600, facing: "left" }],
               mood: "hurt",
               beats: [{ at: 2600, pose: "blink" }],
-              spot: { x: 66, bottom: 14, height: 48 },
+              spot: { x: 66, bottom: 13, height: 48 },
             },
             { ...YOU_BY_THE_LOGS, beats: [{ at: 1200, pose: "basic" }] },
           ],
@@ -560,7 +559,7 @@ export const CHAPTER_6_OPENING: Comic = {
               facing: "left",
               mood: "hurt",
               beats: [{ at: 4200, pose: "blink" }],
-              spot: { x: 66, bottom: 14, height: 48 },
+              spot: { x: 66, bottom: 13, height: 48 },
             },
             YOU_BY_THE_LOGS,
           ],

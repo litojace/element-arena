@@ -11,21 +11,21 @@ const CINDRAKE: ComicActor = {
   pose: "sit",
   facing: "right",
   mood: "happy",
-  spot: { x: 26, bottom: 13, height: 36 },
+  spot: { x: 26, bottom: 15.3, height: 36 },
 };
 const YOU: ComicActor = {
   who: "you",
   pose: "idle",
   facing: "right",
   tag: true,
-  spot: { x: 48, bottom: 13, height: 36 },
+  spot: { x: 48, bottom: 15.3, height: 36 },
 };
 const PYRANDA: ComicActor = {
   who: "pyranda",
   pose: "sit",
   facing: "right",
   mood: "focus",
-  spot: { x: 70, bottom: 13, height: 36 },
+  spot: { x: 70, bottom: 15.3, height: 36 },
 };
 
 export const CHAPTER_6_STEPS: Comic = {
@@ -173,14 +173,14 @@ export const CHAPTER_6_STEPS: Comic = {
                 { at: 3300, mood: "normal" },
                 { at: 4800, mood: "happy" },
               ],
-              spot: { x: 34, bottom: 14, height: 37 },
+              spot: { x: 34, bottom: 15.3, height: 37 },
             },
             {
               who: "pyranda",
               pose: "sit",
               facing: "left",
               mood: "focus",
-              spot: { x: 64, bottom: 14, height: 37 },
+              spot: { x: 64, bottom: 15.3, height: 37 },
             },
           ],
           bubbles: [
@@ -224,14 +224,14 @@ export const CHAPTER_6_STEPS: Comic = {
               facing: "right",
               mood: "normal",
               moods: [{ at: 2000, mood: "happy" }],
-              spot: { x: 36, bottom: 14, height: 39 },
+              spot: { x: 36, bottom: 15.3, height: 39 },
             },
             {
               who: "pyranda",
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 62, bottom: 14, height: 37 },
+              spot: { x: 62, bottom: 15.3, height: 37 },
             },
           ],
           bubbles: [

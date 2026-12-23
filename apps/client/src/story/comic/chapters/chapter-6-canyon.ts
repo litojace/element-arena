@@ -51,7 +51,7 @@ export const CHAPTER_6_CANYON: Comic = {
           ms: 3500,
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: -4, y: -3, zoom: 1.16 },
+            to: { x: -4, y: -4.5, zoom: 1.16 },
             ms: 3500,
           },
           props: [
@@ -75,7 +75,7 @@ export const CHAPTER_6_CANYON: Comic = {
               facing: "right",
               tag: true,
               beats: [{ at: 400, pose: "skill1" }],
-              spot: { x: 33, bottom: 15, height: 43 },
+              spot: { x: 33, bottom: 14, height: 43 },
             },
           ],
           cues: [
@@ -267,7 +267,7 @@ export const CHAPTER_6_CANYON: Comic = {
                 { at: 900, pose: "basic" },
                 { at: 2900, pose: "basic" },
               ],
-              spot: { x: 76, bottom: 27, height: 22 },
+              spot: { x: 74, bottom: 21, height: 27 },
             },
             {
               who: "lumoth",
@@ -276,7 +276,7 @@ export const CHAPTER_6_CANYON: Comic = {
               echo: true,
               mood: "happy",
               beats: [{ at: 1900, pose: "basic" }],
-              spot: { x: 90, bottom: 27, height: 21 },
+              spot: { x: 90, bottom: 21, height: 26 },
             },
             PYRANDA_LISTENING,
             YOU_LISTENING,

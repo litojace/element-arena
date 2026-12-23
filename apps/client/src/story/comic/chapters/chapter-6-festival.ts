@@ -34,7 +34,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               mood: "happy",
               has: { picture: "festival-bowl", x: -8, up: 56, width: 40 },
               moods: [{ at: 3800, mood: "hurt" }],
-              spot: { x: 32, bottom: 18, height: 27 },
+              spot: { x: 32, bottom: 13, height: 27 },
             },
             {
               who: "zip",
@@ -48,14 +48,14 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 66, bottom: 14, height: 22 },
+              spot: { x: 66, bottom: 13, height: 22 },
             },
             {
               who: "bellows",
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 80, bottom: 15, height: 27 },
+              spot: { x: 80, bottom: 13, height: 27 },
             },
           ],
           caption: "story.ch6.festival.everyHearth",
@@ -90,11 +90,11 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           props: [
             {
               picture: "wish-wall-chair",
-              spot: { x: 34, bottom: 6.5, height: 45 },
+              spot: { x: 34, bottom: 11.7, height: 45 },
             },
             {
               picture: "wish-wall-chair-near",
-              spot: { x: 34, bottom: 6.5, height: 45 },
+              spot: { x: 34, bottom: 11.7, height: 45 },
               front: true,
             },
           ],
@@ -105,7 +105,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 34, bottom: 25.6, height: 29 },
+              spot: { x: 34, bottom: 30.8, height: 29 },
             },
             {
               who: "lumiwick",
@@ -162,11 +162,11 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           props: [
             {
               picture: "wish-wall-chair",
-              spot: { x: 34, bottom: 6.5, height: 45 },
+              spot: { x: 34, bottom: 11.7, height: 45 },
             },
             {
               picture: "wish-wall-chair-near",
-              spot: { x: 34, bottom: 6.5, height: 45 },
+              spot: { x: 34, bottom: 11.7, height: 45 },
               front: true,
             },
           ],
@@ -177,7 +177,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 34, bottom: 25.6, height: 29 },
+              spot: { x: 34, bottom: 30.8, height: 29 },
             },
             {
               who: "lumiwick",
@@ -212,8 +212,8 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           width: 1,
           ms: 6400,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.16 },
-            to: { x: 0, y: 1, zoom: 1.24 },
+            from: { x: 0, y: -2, zoom: 1.16 },
+            to: { x: 0, y: -4, zoom: 1.24 },
             ms: 6400,
           },
           actors: [
@@ -222,7 +222,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 30, bottom: 14, height: 31 },
+              spot: { x: 30, bottom: 13, height: 31 },
             },
             {
               who: "pyranda",
@@ -305,7 +305,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              spot: { x: 24, bottom: 12, height: 38 },
+              spot: { x: 24, bottom: 13, height: 38 },
             },
             {
               who: "pyranda",
@@ -313,7 +313,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               facing: "right",
               mood: "happy",
               beats: [{ at: 600, pose: "jump" }],
-              spot: { x: 50, bottom: 12, height: 37 },
+              spot: { x: 50, bottom: 13, height: 37 },
             },
             {
               who: "you",
@@ -367,7 +367,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              spot: { x: 22, bottom: 12, height: 38 },
+              spot: { x: 22, bottom: 13, height: 38 },
             },
             {
               who: "pyranda",
@@ -375,7 +375,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               facing: "left",
               mood: "happy",
               turns: [{ at: 2300, facing: "right" }],
-              spot: { x: 48, bottom: 12, height: 37 },
+              spot: { x: 48, bottom: 13, height: 37 },
             },
             {
               who: "you",

@@ -56,14 +56,14 @@ export const CHAPTER_6_SQUARE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 45, bottom: 12, height: 40 },
+              spot: { x: 45, bottom: 13, height: 40 },
             },
             {
               who: "pyranda",
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 62, bottom: 12, height: 40 },
+              spot: { x: 62, bottom: 13, height: 40 },
             },
             {
               who: "you",
@@ -130,8 +130,8 @@ export const CHAPTER_6_SQUARE: Comic = {
           width: 1,
           ms: 4600,
           camera: {
-            from: { x: 8, y: 1, zoom: 1.16 },
-            to: { x: 9, y: 1, zoom: 1.2 },
+            from: { x: 8, y: -2, zoom: 1.16 },
+            to: { x: 9, y: -4, zoom: 1.2 },
             ms: 4600,
           },
           actors: [
@@ -141,7 +141,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               facing: "right",
               mood: "happy",
               has: { picture: "festival-bowl", x: -8, up: 56, width: 40 },
-              spot: { x: 32, bottom: 17, height: 27 },
+              spot: { x: 32, bottom: 13, height: 27 },
             },
             {
               who: "pyranda",
@@ -239,7 +239,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               mood: "happy",
               beats: [{ at: 500, pose: "skill1" }],
               turns: [{ at: 4200, facing: "right" }],
-              spot: { x: 17, bottom: 12, height: 38 },
+              spot: { x: 17, bottom: 13, height: 38 },
             },
             {
               who: "pyranda",
@@ -248,7 +248,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               mood: "focus",
               moods: [{ at: 2300, mood: "hurt" }],
               turns: [{ at: 2300, facing: "left" }],
-              spot: { x: 36, bottom: 12, height: 36 },
+              spot: { x: 36, bottom: 13, height: 36 },
             },
             {
               who: "you",
@@ -302,14 +302,14 @@ export const CHAPTER_6_SQUARE: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 40, bottom: 12, height: 38 },
+              spot: { x: 40, bottom: 13, height: 38 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 88, bottom: 13.5, height: 36 },
+              spot: { x: 88, bottom: 13, height: 36 },
             },
           ],
           cues: [{ at: 500, cue: "pyrandaSqueak" }],

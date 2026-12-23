@@ -38,7 +38,7 @@ export const CHAPTER_6_WISHES_SAFE: Comic = {
               facing: "left",
               mood: "happy",
               moods: [{ at: 2300, mood: "focus" }],
-              spot: { x: 40, bottom: 12.5, height: 31 },
+              spot: { x: 40, bottom: 13, height: 31 },
             },
             {
               who: "you",
@@ -90,7 +90,7 @@ export const CHAPTER_6_WISHES_SAFE: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 40, bottom: 12.5, height: 31 },
+              spot: { x: 40, bottom: 13, height: 31 },
             },
           ],
           bubbles: [
