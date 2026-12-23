@@ -192,7 +192,7 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t8": "夢の中を進もう。仲間を連れて。おやつも守って。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c4-t8":
-    "Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番に踏もう。仲間がついてくるよ。",
+    "Snoozakuを弱らせよう。夢を見たら、ルーンを順番に踏もう。仲間がついてくるよ。",
   "story.sofar.c4.one":
     "会ったキーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。",
   "story.sofar.c4.two":
