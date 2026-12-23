@@ -185,7 +185,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
       ],
     },
     {
-      // It holds on Mystowl, then drifts over the bridge to who it means.
+      // From Mystowl over the bridge to who it means, and then it says it.
       id: "go-and-ask",
       panels: [
         {
@@ -195,7 +195,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
           camera: {
             from: ON_THE_POST,
             to: OVER_THE_BRIDGE,
-            at: 1800,
+            at: 200,
             ms: 1700,
           },
           actors: [you, mystowl, alone],
@@ -206,7 +206,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
               left: 4,
               right: 40,
               top: 8,
-              at: 500,
+              at: 1500,
             },
           ],
         },
@@ -225,7 +225,11 @@ export const CHAPTER_4_BRIDGE: Comic = {
             to: UNDER_THE_MOON,
             ms: 4200,
           },
-          actors: [{ ...youByIt, walkIn: { from: -2.5, ms: 1300 } }, alone],
+          actors: [
+            { ...youByIt, walkIn: { from: -2.5, ms: 1300 } },
+            alone,
+            mystowl,
+          ],
           bubbles: [
             {
               who: "astrabun",
@@ -260,7 +264,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
             at: 200,
             ms: 2400,
           },
-          actors: [youByIt, { ...alone, facing: "down" }],
+          actors: [mystowl, youByIt, { ...alone, facing: "down" }],
           bubbles: [
             {
               who: "astrabun",

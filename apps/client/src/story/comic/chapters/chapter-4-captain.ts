@@ -180,15 +180,15 @@ export const CHAPTER_4_CAPTAIN: Comic = {
           // It asks, looks back at the real one, asleep, and answers itself.
           ...inTheDome({
             turns: [
-              { at: 2000, facing: "left" },
-              { at: 3200, facing: "right" },
+              { at: 3100, facing: "left" },
+              { at: 4300, facing: "right" },
             ],
           }),
-          ms: 7000,
+          ms: 8100,
           camera: {
             from: { x: 8, y: -8, zoom: 1.24 },
             to: { x: 18.5, y: -15, zoom: 1.38 },
-            ms: 3000,
+            ms: 2100,
           },
           bubbles: [
             {
@@ -197,7 +197,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               left: 3,
               right: 50,
               top: 5,
-              at: 500,
+              at: 1600,
             },
             {
               who: "astrabun",
@@ -205,7 +205,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               left: 3,
               right: 44,
               top: 24,
-              at: 3500,
+              at: 4600,
             },
           ],
         },

@@ -96,13 +96,13 @@ export const CHAPTER_4_EDGE: Comic = {
           // after the dreams.
           backdrop: "heights-edge",
           width: 1,
-          ms: 4400,
+          ms: 5400,
           cues: [{ at: 100, cue: "breeze" }],
           camera: {
             from: { x: 2, y: 12, zoom: 1.25 },
             to: OVER_THE_EDGE,
-            at: 1600,
-            ms: 2000,
+            at: 300,
+            ms: 1900,
           },
           actors: [dew, leaningOut],
           props: [whirl, ...lost, itsBell],
@@ -116,7 +116,7 @@ export const CHAPTER_4_EDGE: Comic = {
               left: 3,
               right: 62,
               top: 20,
-              at: 600,
+              at: 1700,
             },
             {
               who: "dew",
@@ -124,7 +124,7 @@ export const CHAPTER_4_EDGE: Comic = {
               left: 14,
               right: 50,
               top: 26,
-              at: 1600,
+              at: 2700,
             },
           ],
         },
@@ -137,12 +137,12 @@ export const CHAPTER_4_EDGE: Comic = {
         {
           backdrop: "heights-edge",
           width: 1,
-          ms: 6600,
+          ms: 7200,
           cues: [{ at: 100, cue: "breeze" }],
           camera: {
             from: OVER_THE_EDGE,
             to: { x: 6, y: 7, zoom: 1.35 },
-            ms: 3000,
+            ms: 2000,
           },
           actors: [...afterThem, dew, { ...leaningOut, facing: "left" }],
           props: [
@@ -166,7 +166,7 @@ export const CHAPTER_4_EDGE: Comic = {
               left: 2,
               right: 58,
               top: 4,
-              at: 500,
+              at: 1500,
             },
             {
               who: "dew",
@@ -174,7 +174,7 @@ export const CHAPTER_4_EDGE: Comic = {
               left: 14,
               right: 54,
               top: 34,
-              at: 3000,
+              at: 3600,
             },
             {
               who: "astrabun",
@@ -182,7 +182,7 @@ export const CHAPTER_4_EDGE: Comic = {
               left: 47,
               right: 3,
               top: 4,
-              at: 4700,
+              at: 5300,
             },
           ],
         },

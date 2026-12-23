@@ -290,8 +290,8 @@ export const CHAPTER_4_OPENING: Comic = {
           camera: {
             from: { x: 14, y: -6, zoom: 1.5 },
             to: { x: 28, y: -11, zoom: 1.75 },
-            at: 400,
-            ms: 2200,
+            at: 200,
+            ms: 1900,
           },
           actors: [
             SKYE,
@@ -301,7 +301,7 @@ export const CHAPTER_4_OPENING: Comic = {
               facing: "left",
               mood: "normal",
               layer: "mid",
-              reach: { by: -1.2, at: 900 },
+              reach: { by: -1.2, at: 1700 },
               spot: { x: 40.6, bottom: HEIGHTS_GROUND.deck, height: 22 },
             },
           ],
@@ -313,7 +313,7 @@ export const CHAPTER_4_OPENING: Comic = {
               left: 40,
               right: 3,
               top: 5,
-              at: 900,
+              at: 1700,
             },
           ],
         },
