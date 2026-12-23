@@ -36,3 +36,5 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `47-trail-c4-667.jpg`: chapter 4's eight stages on the real map at 667x375, English, on claude/story-trail-c4 (shot at 519c9af38; the trail is the same at c6624bdee).
 - `48-trail-c4-stops-3x.jpg`: its nine stops without the map's controls, made as 29, enlarged.
 - `49-trails-wide-3840.jpg`: the far end of chapters 1 to 4 in a 3840x1080 window: the sky reaches the right edge.
+- `50-trail-c4-trees.jpg`: chapter 4's trees beside the round houses: before (top), after (middle), and stages 1, 2, S1 and 4 on the real map at 667x375, English, at claude/story-trail-c4 2d1451df4.
+- `51-trail-c3-trees-behind-roofs.jpg`: chapter 3's trail as approved (5e4cf74f1), nothing changed: where a tree stands behind a roof (top left the workshop, top right the teahouse).
