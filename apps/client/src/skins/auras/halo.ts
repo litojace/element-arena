@@ -199,9 +199,11 @@ function snail(s: AuraStage, a: number) {
   if (away) head(g, on, k, facing);
   solidInk(g, on, GEM, SHELL_INK, 1.5);
   solidFaces(g, on, GEM, cutOf);
-  if (Math.abs(facing) > 0.12) {
+  // Seen from the end its coil is gone; it comes up softly as it turns.
+  const coil = Math.min(1, (Math.abs(facing) - 0.1) / 0.5);
+  if (coil > 0) {
     const [outer, inner] = COIL[facing < 0 ? 1 : 0];
-    strip(g, outer.map(on.at), inner.map(on.at), SHELL_INK, 0.75);
+    strip(g, outer.map(on.at), inner.map(on.at), SHELL_INK, 0.75 * coil);
   }
   if (!away) head(g, on, k, facing);
 }
