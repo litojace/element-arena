@@ -187,25 +187,25 @@ Solo Peril 3 clears from before migration 009 (when a self-revive was still poss
 
 Skin, aura, entrance, frame and **victory** are separate slots, equipped independently on a boss's Rewards tab in the Raid Hub, for all fighters. A Victory replaces your champion's own celebration when you win a round or a raid (Rockslide Flex: a pile of rocks rises under you and you flex on top while pebbles bounce away). Every reward is cosmetic: no stat bonuses, so experienced players never make the raid easier. The Bestiary lists every reward with its exact progress.
 
-### The reward entrances (remade 26 Nov)
+### The reward entrances (remade 26 Nov, redrawn 23 Dec)
 
 The owner found the bosses' reward effects outdated (26 Nov), and they were: the
 seven entrances were small particle bursts over the body, over in half a second,
 and several still showed the bosses from before their 14 Nov remake. Each now
-draws over the greeting, behind the fighter, in its boss's look
-(`apps/client/src/skins/raid-entrance-fx.ts`; ids unchanged):
-
-![The seven raid entrances, before and after](raid-entrances.jpg)
+draws over the greeting, behind the fighter, in its boss's look (ids
+unchanged). On 23 Dec they became scenes of one named object each
+([signature-effects.md](signature-effects.md); `skins/signature/`, and
+`raid-entrance-fx.ts` for Shadowstep):
 
 | Boss | Entrance | What plays |
 | --- | --- | --- |
-| Storm Twins | Lightning-strike | A gold and an ice-blue bolt strike; the two thunder-jellies bob on their crackling ribbon, then pop |
-| Lumiwick | Firefall | A sky lantern drifts down beside the fighter and flares; two little lanterns float back up |
-| Prismell | Sunburst | A sunbeam through a prism over the head fans into six rainbow beams to the floor |
-| Cragmuff | Mountainborn | The floor cracks with amber light and amber crystals thrust up behind the fighter (with the pebbles) |
-| Tidelotl | Riptide | A wave rears up, curls over and crashes into surf; a pearl floats up in a bubble and pops |
-| Inkpurr | Shadowstep | A drop of ink splats into a pool, a little ink cat with a crescent-moon tail peeks out, two lanterns light |
-| Snoozaku | Dreamdrift | Thought bubbles rise into a dream cloud beside the head (moon, stars, Z's), then it pops |
+| Storm Twins | Lightning-strike | The two thunder-jellies turn a skipping rope of lightning behind the fighter, three times |
+| Lumiwick | Firefall | A lantern of phoenix feathers opens beside the fighter; the feathers fall and lie glowing on the floor |
+| Prismell | Sunburst | A glass prism lands; a sunbeam enters it and fans out over the floor, gold, then in all its colours |
+| Cragmuff | Mountainborn | A stone hand breaks out of the floor, opens on its pebbles, waves and goes down |
+| Tidelotl | Riptide | The fighter lands in a pool; the splash stands up round it as a crown, then falls back |
+| Inkpurr | Shadowstep | A drop of ink splats into a pool; two posts of ink hold up lanterns, a little ink cat with a crescent-moon tail peeks out and sinks back |
+| Snoozaku | Dreamdrift | A sleepy cloud in a nightcap carries the fighter in, dreaming, and wakes |
 
 In a match the fighter's name and health bar sit about 100 to 140 units over the
 floor and 65 either side, and hide what settles there on a phone: what stays (a
@@ -236,30 +236,27 @@ the old ones painted (`tests/unit/raid-aura.test.ts`). In a match an aura is
 sized to the fighter's shadow, as everywhere, so on a phone it stays small; its
 items are drawn 1.3 to 1.5 times larger than before so they still read.
 
-### The reward victories (remade 26 Nov)
+### The reward victories (redrawn 22 Dec 2026)
 
-Five of the seven victories were weak or broken in a match: on a phone the
-fighter's name and health bar cover the space over its head, and Crescent
-Bow's moon, Twin Spark's pair and Sweet Dreams' baku sat there; Crescent Bow
-drew its crescent as a gold disc with a dark one over it, a black ball on the
-sand court. Each is now drawn in its boss's look
-(`apps/client/src/skins/raid-victory-fx.ts`; ids and names unchanged, as the
-database seeds the names, and their descriptions still fit), and what stays
-settles below the health bar or beside the fighter. A phone's Wardrobe stage
-is narrow, with a column of buttons over its right side, so each finale's main
-piece (the moon, the wave's curl, the baku) stands on the left:
+Each of the seven is a scene of its own out of its keeper's raid, a file each in
+`apps/client/src/skins/signature/` ([signature-effects.md](signature-effects.md)).
+Ids, names and feats are unchanged, as the database seeds the names; the
+descriptions of Sweet Dreams and Crescent Bow say what the new scenes show.
 
-![The raid victories, before and after, with a match's name and health bar](raid-victories.jpg)
-
-| Boss | Victory | Now |
+| Boss | Victory | What it is |
 | --- | --- | --- |
-| Storm Twins | Twin Spark | The thunder-jellies pop in beside the head and dance on a crackling ribbon, meet behind it in a burst of sparks, and bolts crack down beside the fighter |
-| Lumiwick | Feather Fall | Sky lanterns are let go one by one and float up; feathers of light drift down |
-| Inkpurr | Crescent Bow | Ink pools at the feet, a real crescent (one path, no dark disc) rises on the fighter's left, horns toward it, and two Lantern Yard lanterns light up and bob on its right |
-| Tidelotl | Splashdown | A wave rears up behind, curls over to the left and crashes, and its water runs out across the floor with foam on its edges; the pearl glints in it |
-| Snoozaku | Sweet Dreams | The baku in its nightcap, a little smaller, floats up on the fighter's left, not over its head |
-| Cragmuff | Rockslide Flex | The rig's rock pile and flex as before, and amber crystals burst up either side of it (clear of the pile, which the rig draws first) |
-| Prismell | Rainbow Fan | Kept |
+| Storm Twins | Twin Spark | The two jellies swim in from both sides, bump heads at the winner's shoulder in one fat spark, and bounce apart, dizzy, a thread of lightning between them |
+| Lumiwick | Feather Fall | A low, wide train of burning feathers snaps out from behind, comes loose, and glows on the floor until it burns out |
+| Inkpurr | Crescent Bow | A moon on its back rises out of a pool of ink, Inkpurr sitting on one arm and lanterns hanging from the horns, and tips over in a bow |
+| Tidelotl | Splashdown | A breaker rears up at the left, folds over behind the winner and crashes at the right; its wash leaves the pearl |
+| Snoozaku | Sweet Dreams | The baku sleeps on a cloud full of stars, a bubble on the end of its trunk swelling with each breath |
+| Cragmuff | Rockslide Flex | Slabs of rock shove up under the winner and at both sides, amber growing in the cracks; the rig lifts the winner by the pile's height, to flex on top |
+| Prismell | Rainbow Fan | Seven cut crystals, red to violet, click open like a hand of cards out of a broken stone foot |
+
+On a phone the winner's name and health bar stand over its head, and nothing of a
+finale settles there (`tests/unit/raid-victory.test.ts`). A phone's Wardrobe has a
+column of buttons over the stage's right side, so a main piece that stands to one
+side stands on the left.
 
 Every Legendary and Mythic victory also had twelve broad wedges of light
 turning behind it (`victoryFlourish` in `tier-fx.ts`), a striped fan that

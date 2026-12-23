@@ -1884,7 +1884,7 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
     "candy",
     [
       ["Sprinkle aura", "A ring of rainbow sprinkles"],
-      ["Gift-box entrance", "Pop out of a gift box"],
+      ["Gift-box entrance", "The box unwraps itself. The gift? You."],
       ["Cookie frame", "A frosted-cookie border"],
       ["Cake victory", "A confetti cake bursts behind you"],
     ],
@@ -1949,7 +1949,7 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
       ["Gear aura", "Brass gears turn around a clock face"],
       ["Wind-up entrance", "Arrive in a puff of steam and cogs"],
       ["Cog frame", "A toothed brass border with a wind-up key"],
-      ["Clock-tower victory", "A great clock strikes twelve behind you"],
+      ["Clock-tower victory", "A great clock strikes twelve beside you"],
     ],
   ],
   [
@@ -2110,7 +2110,7 @@ const LOOK_SINGLES: [
     "victory",
     0,
     "Balloon victory",
-    "Balloons float up behind you",
+    "Balloons float up beside you",
   ],
   [
     "disco-victory",

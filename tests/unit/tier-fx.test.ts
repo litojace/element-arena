@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { auraFlourish, entranceFlourish } from "../../apps/client/src/skins/tier-fx";
+import { auraFlourish } from "../../apps/client/src/skins/tier-fx";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 
 function graphics() {
@@ -19,21 +19,11 @@ it("pricier and harder-won auras get grander flourishes", () => {
   expect(cosmeticTier("winter-aura")).toBe("epic");
   expect(cosmeticTier("tidal-aura")).toBe("legendary");
   expect(cosmeticTier("galaxy-aura")).toBe("mythic");
-  const costs = ["candy-aura", "winter-aura", "tidal-aura", "galaxy-aura"].map(auraCost);
-  for (let i = 1; i < costs.length; i++) expect(costs[i]).toBeGreaterThan(costs[i - 1]);
+  const costs = ["candy-aura", "winter-aura", "tidal-aura", "galaxy-aura"].map(
+    auraCost,
+  );
+  for (let i = 1; i < costs.length; i++)
+    expect(costs[i]).toBeGreaterThan(costs[i - 1]);
   // Bounded even at the top tier.
   expect(costs[3]).toBeLessThan(120);
-});
-
-it("entrances gain shockwaves, a light pillar and prismatic sparks by tier", () => {
-  const burst = (id: string) => {
-    const shapes: string[] = [];
-    entranceFlourish((p) => shapes.push(p.shape), id, 0, 0, 1);
-    return shapes;
-  };
-  expect(burst("candy-entrance")).toEqual([]); // rare: its own burst only
-  expect(burst("winter-entrance")).toContain("shock"); // epic
-  expect(burst("winter-entrance")).not.toContain("beam");
-  expect(burst("galaxy-entrance")).toContain("beam"); // mythic
-  expect(burst("galaxy-entrance").filter((s) => s === "shock")).toHaveLength(3);
 });

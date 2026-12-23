@@ -5,7 +5,7 @@
  */
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
 import { readyButton } from "./briefing-ready";
-import { RAID_ATTACKS, isRaider } from "../../../packages/shared/src/raid";
+import { isRaider } from "../../../packages/shared/src/raid";
 import {
   SPIRE_BLESSING_IDS,
   SPIRE_FLOORS,
@@ -37,6 +37,7 @@ import {
 } from "./spire-words";
 import { coinIcon, menuIcon } from "./menu-icons";
 import { raidBriefingGuide } from "./raid-briefing";
+import { attackName, attackSummary } from "./raid-words";
 import { soloRevives } from "./raid-solo";
 import { LIVE_COUNTDOWN, LIVE_NUMBER, LIVE_SECONDS } from "./overlay";
 import { spireBlessingIcon } from "./spire-art";
@@ -95,7 +96,7 @@ export function spireFloorPlan(f: SpireFloor | undefined) {
     )
       .map(
         (k) =>
-          `<li><b>${escape(RAID_ATTACKS[k].name)}</b><span>${escape(RAID_ATTACKS[k].summary)}</span></li>`,
+          `<li><b>${escape(attackName(k))}</b><span>${escape(attackSummary(k))}</span></li>`,
       )
       .join("")}</ol>`;
   if (f.kind === "elite" && f.elite) {
@@ -128,7 +129,7 @@ export function spireFloorLine(f: SpireFloor | undefined) {
   if (f.kind === "boss")
     return ascendantNew(f).length
       ? `${ascendantOf(f)} · ${ascendantNew(f)
-          .map((k) => RAID_ATTACKS[k].name)
+          .map(attackName)
           .join(t("spire.listSep"))}`
       : ascendantOf(f);
   if (f.kind === "elite" && f.elite)
