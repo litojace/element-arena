@@ -82,9 +82,11 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     expect(top.rotation).toBeGreaterThan(0.3);
   });
 
-  it.each(IDS.filter((id) => risingArms(id, "down").includes("armL")))(
-    "%s: the paw never jumps as the drawings change over",
-    (id) => {
+  it("the paw never jumps as the drawings change over", () => {
+    // (The designs are on only inside a test, so the list is made here.)
+    const rising = IDS.filter((id) => risingArms(id, "down").includes("armL"));
+    expect(rising.length).toBeGreaterThan(10);
+    for (const id of rising)
       for (const key of Object.keys(EMOTE_MOVES)) {
         const arms = play(id, key).map((f) => f.armL);
         for (let i = 1; i < arms.length; i++) {
@@ -93,12 +95,11 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
             b = freePaw(id, arms[i]);
           expect(
             Math.hypot(a.out - b.out, a.down - b.down),
-            `${key}, frame ${i}`,
+            `${id} ${key}, frame ${i}`,
           ).toBeLessThan(16);
         }
       }
-    },
-  );
+  });
 
   it.each(IDS)("%s: the drawings never flicker", (id) => {
     for (const key of Object.keys(EMOTE_MOVES))
@@ -112,6 +113,24 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
           since = 0;
         }
       }
+  });
+
+  it("an arm that hovers where the drawings change over keeps one", () => {
+    const pose = restPose(),
+      raised = [0.8, 0.55, 0.6, 0.55, 0.65, 0.5, 0.3, 0.5, 0.55].map((armL) => {
+        pose.armL = armL;
+        return plazaArms(
+          {
+            view: "down",
+            redesign: plazaDesign("voltkit"),
+            drawn: { armL: true, armR: true },
+            holds: false,
+            mirrored: false,
+          },
+          pose,
+        ).armL.raised;
+      });
+    expect(raised).toEqual([...Array(6).fill(true), false, false, false]);
   });
 
   it.each(["astrabun", "tidefin", "duskveil"] as const)(
