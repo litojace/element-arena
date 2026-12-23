@@ -316,7 +316,8 @@ if (LAUNCH) {
         eyebrow: "Meet the champions · New look",
         title: "Same squad.",
         accent: "New glow-up.",
-        line: "All 18 got a glow-up. Who are you picking first?",
+        // glow-up kept on one line (it broke at its hyphen, 23 Dec).
+        line: `All ${Object.keys(CHARACTERS).length} got a <span style="white-space:nowrap">glow-up</span>. Who are you picking first?`,
       });
   }
 }
@@ -578,7 +579,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
   const hero =
     size === "story"
       ? `.hero { inset: auto; right: 10px; top: 330px; width: 600px; height: 600px; }`
-      : `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 200 : 150}px; width: ${LAUNCH ? 510 : 560}px; height: ${LAUNCH ? 510 : 560}px; }`;
+      : `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 226 : 150}px; width: ${LAUNCH ? 510 : 560}px; height: ${LAUNCH ? 510 : 560}px; }`;
   return (
     back +
     flow(size, head, ``, `<ul>${moves}</ul>`, css + hero) +
