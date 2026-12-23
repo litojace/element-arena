@@ -42,8 +42,8 @@ settled by the session that knows them.
   `claude/story-on-new-cast`; again after any change to a boss's rig.
 - **`claude/story-on-new-cast` changes the bosses' kit too**: on Phaser's
   canvas renderer (the comics) `kit/page.ts` puts a piece's cells back
-  together (`kit/whole-pieces.ts`); a fight, on WebGL, places what it did.
-  Read, not run here. `painted/inputs/` will conflict: take either side, then
+  together (`kit/whole-pieces.ts`); a fight, on WebGL, places what it did
+  (tried on all seven, 23 Dec: same frames, same pixels). `painted/inputs/` will conflict: take either side, then
   run `scripts/boss-redesign/pictures.ts` and commit what it writes.
 
 **Tried on 23 Dec:** main `64ad0eeb8`, Champions `d48e1a1b0` and this branch
