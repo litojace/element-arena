@@ -31,6 +31,7 @@ const alone: ComicActor = {
   facing: "right",
   mood: "normal",
   on: "its log",
+  onWide: 0.4,
   spot: { x: 82.7, bottom: 28, height: 24 },
 };
 /** Over the bridge, Mystowl still in sight, Astrabun far down it. */

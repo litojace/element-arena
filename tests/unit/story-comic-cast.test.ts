@@ -2,7 +2,7 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
-import { GUESTS } from "../../apps/client/src/story/comic/cast";
+import { GUESTS, faceOf } from "../../apps/client/src/story/comic/cast";
 import {
   cragmuffBody,
   hornLight,
@@ -174,6 +174,19 @@ describe("a crest that bends (Pangrove's sprout)", () => {
   it("keeps its panel playing until the last tug is over", () => {
     const panel = { width: 1, ms: 100, backdrop: "columns", actors: [sprout] };
     expect(motionEnds(panel as never)).toBeGreaterThanOrEqual(2420);
+  });
+});
+
+describe("a tail to Snoozaku", () => {
+  it("from its side stops at its cheek's edge, not at its eye", () => {
+    // Its face was marked on a narrower head: a tail ran on to its eye.
+    const { right } = faceOf({
+      who: "snoozaku",
+      pose: "idle",
+      facing: "down",
+      spot: { x: 50, bottom: 36, height: 24 },
+    })!;
+    expect(right).toBeGreaterThanOrEqual(0.95);
   });
 });
 
