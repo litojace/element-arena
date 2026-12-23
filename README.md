@@ -48,8 +48,10 @@ speed (`.mp4`, no sound).
   filmed again. `round-2-before-after.webp` has them on one sheet;
   `round-2-close-up.webp` is 3×. In the volley, the bare part of the cone is
   the part a pillar shelters: nothing is hit there.
-- Third round: `rock-volley`, `eruption` and `shared-meteor` once more, with
-  `round-3-close-up.webp` at 3×.
+- Third round: `shared-meteor` once more. Fourth: `rock-volley`, `eruption`,
+  `falling-debris` and `ascendant-twin-slam`, with `round-4-close-up.webp` at
+  3×, on High, Low and Reduce motion. The eruption and the debris play until
+  the last piece is gone, and show the new look only.
 - `close-*`: 3×, some also in gray.
 - `low-medium-reduced.webp`: High, Medium, Low and Reduce motion, which holds
   the new picture still and fades it in and out.
