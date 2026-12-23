@@ -4,15 +4,20 @@ import {
   ASCENDANT_SNOOZAKU,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
-import { TIDE_AWAKE_COLOR, tideBand } from "../../ascendant-snoozaku-art";
+import {
+  drawTideMarks,
+  TIDE_AWAKE_COLOR,
+  tideBand,
+  tideShows,
+} from "../../ascendant-snoozaku-art";
 import { stillWarned } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
-import { LYING, type Stage } from "../kit/stage";
+import { LYING, ON_FLOOR_DRAWING, type Stage } from "../kit/stage";
 import { drawPuff, shade } from "./clouds";
 import { DREAM } from "./palette";
 import { offRunes } from "./runes";
-import { drawTideSheet, tideFront } from "./tide-sheet";
+import { drawTideFront, drawTideSheet, tideFront } from "./tide-sheet";
 
 export const TIDE_LIFE = 1.3;
 /** How long the sheet takes to thin out once it has struck (s). */
@@ -29,34 +34,39 @@ const ROWS = 4,
 const nearPad = (awake: Awake, x: number, y: number, size: number) =>
   Math.hypot(x - awake.x, y - awake.y) < R + size;
 /** Clouds that ride the sheet, so many, and how far behind its front (px). */
-const RIDERS = { full: 13, low: 6, behind: 54 },
+const RIDERS = { full: 13, low: 6, behind: 36 },
   /** The warning's own sign at the foot of the court: nothing lies on it. */
   SIGN = { x: 800, y: 830, clear: 70 };
-/** The sheet itself is the warning's own (ascendant-snoozaku-art.ts). */
-function riders(stage: Stage, inset: number, alpha: number) {
-  const front = tideFront(inset, stage.sway, 2),
+function riders(stage: Stage, inset: number, alpha: number, depth: number) {
+  const front = tideFront(inset, stage.sway, stage.low),
     count = stage.low ? RIDERS.low : RIDERS.full;
   for (let i = 0; i < count; i++) {
     const s = 60 + i * 11,
       p = front[Math.floor(((i + 0.7 * hash(s)) / count) * front.length)],
       size = 0.55 + 0.95 * hash(s + 1) ** 2,
-      x = p.x - p.nx * RIDERS.behind,
-      y = p.y - p.ny * RIDERS.behind + 24 * size;
+      x = (p.from.x + p.to.x) / 2 - p.nx * RIDERS.behind,
+      y = (p.from.y + p.to.y) / 2 - p.ny * RIDERS.behind + 24 * size;
     if (Math.hypot(x - SIGN.x, y - SIGN.y) < SIGN.clear + 40 * size) continue;
     if (stage.sees(x, y, 80, 90))
-      drawPuff(stage, x, y, 0, s, { alpha, scale: size, depth: LYING });
+      drawPuff(stage, x, y, 0, s, { alpha, scale: size, depth });
   }
 }
+/** The sheet itself lies on the court (ascendant-snoozaku-art.ts), this on it. */
 export function tideWarning(stage: Stage, w: RaidWarning) {
-  const u = stage.progress(w);
-  riders(stage, tideBand(u), smooth(u * 5));
+  const u = stage.progress(w),
+    inset = tideBand(u);
+  drawTideFront(stage, inset, tideShows(u), LYING);
+  if (!stage.calm) riders(stage, inset, smooth(u * 5), LYING);
+  // What it asks of the raiders is never under a cloud.
+  drawTideMarks(stage.fx.floorSolid, stage.state, w, stage.calm);
 }
 /** It has arrived: the sheet thins out where it lies as the sea comes up. */
 export function drawTideSpent(stage: Stage, { age }: { age: number }) {
   const left = 1 - smooth(age / SPENT);
   if (left < 0.01) return;
-  drawTideSheet(stage.fx.floorSolid, tideBand(1), stage.sway, left, stage.low);
-  if (!stage.calm) riders(stage, tideBand(1), left);
+  drawTideSheet(stage.fx.floorSolid, tideBand(1), left, stage.low);
+  drawTideFront(stage, tideBand(1), left, ON_FLOOR_DRAWING);
+  if (!stage.calm) riders(stage, tideBand(1), left, ON_FLOOR_DRAWING);
 }
 /** The folds of the sea itself, slow curves drifting over the white. */
 function swells(stage: Stage, age: number, over: number, awake?: Awake) {

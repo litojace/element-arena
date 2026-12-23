@@ -123,12 +123,18 @@ function played(
   }
   return frames;
 }
-/** What the fight itself moves: the clouds and the dark about the storm's quiet eye. */
-const TRAVELS = /^(puff|zee|gloom)/;
+/**
+ * What the fight itself moves: the clouds and the dark about the storm's quiet
+ * eye, and the front of the tide, which comes in as today's band does.
+ */
+const TRAVELS: Partial<Record<Kind, RegExp>> = {
+  "whale-song": /^(puff|zee|gloom)/,
+  "dream-tide": /^billow/,
+};
 /** Where the pictures of a frame are and how they lie, whatever their strength. */
 const posed = (placed: PicturePlace[], kind: Kind) =>
   placed
-    .filter((p) => kind !== "whale-song" || !TRAVELS.test(p.frame))
+    .filter((p) => !TRAVELS[kind]?.test(p.frame))
     .map((p) =>
       [p.frame, p.x, p.y, p.scaleX, p.scaleY, p.rotation ?? 0]
         .map((v) => (typeof v === "number" ? v.toFixed(3) : v))

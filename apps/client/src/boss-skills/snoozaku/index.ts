@@ -63,8 +63,9 @@ const ATTACKS: Attacks = {
   // The Ascendant's.
   "dream-tide": {
     life: TIDE_LIFE,
-    // The sheet alone comes in, as far as today's band: it says how long is left.
-    still: { warning: false },
+    // It comes in as today's band does, its billows still: how far it has come
+    // says how long is left.
+    still: { warning: true },
     warning: tideWarning,
     hit: drawTide,
   },

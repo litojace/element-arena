@@ -12,7 +12,7 @@ import {
 } from "../../apps/client/src/ascendant-snoozaku-art";
 import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
-import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
+import { LYING, type Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import {
   drawDream,
   Dreams,
@@ -27,6 +27,12 @@ import {
   SNOOZAKU_TRUNK,
 } from "../../apps/client/src/boss-snoozaku-rig";
 import { DREAM } from "../../apps/client/src/boss-skills/snoozaku/palette";
+import {
+  billowPicture,
+  HIGH,
+  LENGTHS,
+} from "../../apps/client/src/boss-skills/snoozaku/billow-form";
+import SHEET from "../../apps/client/src/boss-skills/sheets/snoozaku.json";
 import { drawTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk";
 import { paintFurryTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk-fur";
 import {
@@ -39,6 +45,8 @@ import {
   tideWarning,
 } from "../../apps/client/src/boss-skills/snoozaku/tide";
 import {
+  type Billow,
+  drawTideFront,
   drawTideSheet,
   tideFront,
 } from "../../apps/client/src/boss-skills/snoozaku/tide-sheet";
@@ -465,71 +473,72 @@ describe("The Quiet Zone of a Thunder Snore", () => {
 });
 
 describe("Dream Tide", () => {
+  type Dot = { x: number; y: number };
+  const LEVELS = [
+    ["Low", true],
+    ["High", false],
+  ] as const;
+  /** The feet of the front's billows: the sheet's edge all the way round. */
+  const inside = (front: Billow[], p: Dot) => {
+    let within = false;
+    for (const { from, to } of front)
+      if (
+        from.y > p.y !== to.y > p.y &&
+        p.x < from.x + ((p.y - from.y) / (to.y - from.y)) * (to.x - from.x)
+      )
+        within = !within;
+    return within;
+  };
   it("rolls in as one sheet, its front where today's band has its edge", () => {
-    for (const k of [0.1, 0.5, 1]) {
-      const band = tideBand(k),
-        front = tideFront(band, 3, 10),
-        far = ({ x, y }: { x: number; y: number }) =>
-          Math.min(x, 1600 - x, y, 900 - y);
-      for (const p of front.filter((p) => far(p) < 200))
-        expect(Math.abs(far(p) - band)).toBeLessThan(62);
-      // About it, not short of it: as much in front as behind.
-      const middle = front.map(far).sort((a, b) => a - b)[front.length >> 1];
-      expect(Math.abs(middle - band)).toBeLessThan(16);
-      // Long billows by short ones: equal ones would be beads.
-      const long = new Map<number, number>();
-      for (const p of front) long.set(p.billow, p.long);
-      const all = [...long.values()].sort((a, b) => a - b);
-      expect(all.at(-3)! / all[2]).toBeGreaterThan(2.5);
-    }
+    for (const [, low] of LEVELS)
+      for (const k of [0.1, 0.5, 1]) {
+        const band = tideBand(k),
+          front = tideFront(band, 3, low),
+          far = ({ x, y }: Dot) => Math.min(x, 1600 - x, y, 900 - y),
+          // Along a side: a corner is rounder than the band's.
+          sides = front.filter((b) => Math.max(b.nx ** 2, b.ny ** 2) > 0.999);
+        expect(sides.length).toBeGreaterThan(front.length / 2);
+        const tops = sides.map((b) => far(b.from) + b.out);
+        for (const top of tops) expect(Math.abs(top - band)).toBeLessThan(62);
+        // About it, not short of it: as much in front as behind.
+        const reach = sides.map((b) => far(b.from) + b.out / 2);
+        const middle = reach.sort((a, b) => a - b)[reach.length >> 1];
+        expect(Math.abs(middle - band)).toBeLessThan(16);
+        // Long billows by short ones: equal ones would be beads.
+        const long = front.map((b) => b.long).sort((a, b) => a - b);
+        expect(long.at(-3)! / long[2]).toBeGreaterThan(2.2);
+      }
   });
-  it.each([
-    ["Low", true, 6],
-    ["High", false, 13],
-  ])(
+  it.each(LEVELS)(
     "is whole behind its front on %s: no gap, next to nothing laid twice",
-    (_, low, steps) => {
-      type Dot = { x: number; y: number };
+    (_, low) => {
       const side = (p: Dot, a: Dot, b: Dot) =>
         (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
       for (const k of [0, 0.15, 0.4, 0.7, 1]) {
         const inset = tideBand(k),
           boxes: number[][] = [],
           panes: Dot[][] = [];
-        let color = 0,
-          cutUp = 0;
+        let cutUp = 0;
         const pen: object = new Proxy(
           {},
           {
             get:
               (_, name) =>
               (...v: number[]) => {
-                if (name === "fillStyle") color = v[0];
                 if (name === "fillPoints") cutUp++;
-                // What is flat is the fill; the billows' shades lie on it.
                 if (name === "fillRect") boxes.push(v);
-                if (name === "fillTriangle" && color === DREAM.cloud[2])
+                if (name === "fillTriangle")
                   panes.push([0, 2, 4].map((i) => ({ x: v[i], y: v[i + 1] })));
                 return pen;
               },
           },
         );
-        drawTideSheet(pen as never, inset, 3, 1, low);
-        // A polygon of hundreds of points is cut up again every frame.
+        drawTideSheet(pen as never, inset, 1, low);
+        // Shapes cost a weak phone: a few plain ones, the front is pictures.
         expect(cutUp).toBe(0);
-        const front = tideFront(inset, 3, steps),
-          clear = (p: Dot) => {
-            let open = false;
-            front.forEach((a, i) => {
-              const b = front[(i + 1) % front.length];
-              if (
-                a.y > p.y !== b.y > p.y &&
-                p.x < a.x + ((p.y - a.y) / (b.y - a.y)) * (b.x - a.x)
-              )
-                open = !open;
-            });
-            return open;
-          };
+        expect(boxes.length).toBe(4);
+        expect(panes.length).toBeLessThan(24);
+        const front = tideFront(inset, 3, low);
         let holes = 0,
           spills = 0,
           twice = 0,
@@ -545,19 +554,72 @@ describe("Dream Tide", () => {
                   const s = [side(p, a, b), side(p, b, c), side(p, c, a)];
                   return s.every((v) => v > 0) || s.every((v) => v < 0);
                 }).length,
-              open = clear(p);
+              open = inside(front, p);
             all++;
             if (!open && !laid) holes++;
             if (open && laid) spills++;
             if (laid > 1) twice++;
           }
         expect(holes, `${k}`).toBe(0);
-        // Slivers, where a billow at a corner folds under the next one.
         expect(spills / all).toBeLessThan(0.0002);
         expect(twice / all).toBeLessThan(0.005);
       }
     },
   );
+  it.each(LEVELS)(
+    "stands a picture on every foot of its front on %s, stretched but a little",
+    (_, low) => {
+      for (const u of [0.2, 0.6, 1]) {
+        const front = tideFront(tideBand(u), 3, low),
+          drawn = pictured(low, { boss, time: 3 }, (stage) =>
+            drawTideFront(stage, tideBand(u), 1, LYING),
+          ).filter((p) => p.alpha === 1);
+        expect(drawn.length).toBe(front.length);
+        front.forEach(({ from, to, nx, ny, long, out }, i) => {
+          const p = drawn[i],
+            // Its top, as the picture is turned: out into the court.
+            up = { x: Math.sin(p.rotation!), y: -Math.cos(p.rotation!) };
+          expect(p.x).toBeCloseTo((from.x + to.x) / 2);
+          expect(p.y).toBeCloseTo((from.y + to.y) / 2);
+          expect(up.x).toBeCloseTo(nx);
+          expect(up.y).toBeCloseTo(ny);
+          const { length } = billowPicture(long, nx, ny);
+          expect(long / length).toBeGreaterThan(0.55);
+          expect(long / length).toBeLessThan(1.35);
+          expect(Math.abs(out / (HIGH * long) - 1)).toBeLessThan(0.35);
+        });
+      }
+    },
+  );
+  it("paints each side's billows with the light where that side has it", () => {
+    const names = [
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+      [1, 0],
+    ].map(([x, y]) => billowPicture(80, x, y).name);
+    expect(new Set(names).size).toBe(4);
+    for (const length of LENGTHS)
+      for (const name of [0, 1, 2, 3])
+        expect(Object.keys(SHEET)).toContain(
+          `billow${LENGTHS.indexOf(length)}-${name}`,
+        );
+  });
+  it("comes in as far under Reduce motion, its billows still", () => {
+    const at = (time: number, u: number) =>
+      pictured(false, { boss, calm: true, time }, (stage) =>
+        tideWarning(
+          stage,
+          warning("dream-tide", {
+            startedAt: time - u * 3,
+            at: time + (1 - u) * 3,
+            radius: 105,
+          }),
+        ),
+      ).map(({ frame, x, y, scaleY }) => ({ frame, x, y, scaleY }));
+    expect(at(8, 0.5)).toEqual(at(9.3, 0.5));
+    expect(at(8, 0.5)).not.toEqual(at(8, 0.8));
+  });
   it("leaves the warning's own sign clear", () => {
     for (let time = 8; time < 11; time += 0.1)
       for (const low of [true, false])
@@ -567,7 +629,9 @@ describe("Dream Tide", () => {
             warning("dream-tide", { startedAt: 8, at: 11, radius: 0 }),
           ),
         ))
-          expect(Math.hypot(p.x - 800, p.y - 830)).toBeGreaterThan(70);
+          // Its front goes under the sign; the clouds that ride on it are round.
+          if (String(p.frame).startsWith("puff"))
+            expect(Math.hypot(p.x - 800, p.y - 830)).toBeGreaterThan(70);
   });
   const events = [
     { id: 1, kind: "heal", color: TIDE_AWAKE_COLOR, x: 520, y: 620 },

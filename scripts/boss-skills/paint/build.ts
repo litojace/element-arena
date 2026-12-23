@@ -10,6 +10,7 @@ import { bubble, cell } from "./bubbles";
 import { geyser, shore, whirl, wisp } from "./lagoon";
 import { gloom, head, poof, puff } from "./dream-clouds";
 import { down, dream, note, sheep, star, zee } from "./dream-things";
+import { tideBillows } from "./tide-billows";
 import { ghost, kitten, mitt, reach } from "./ink-paws";
 import {
   climb,
@@ -116,6 +117,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [dream, 1.7],
     [sheep, 1.8],
     [down, 1.7],
+    ...tideBillows.map((b): [Sculpture, number] => [b, 1.3]),
   ],
   prismell: [
     [gem, 1.6],

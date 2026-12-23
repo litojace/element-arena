@@ -24,7 +24,7 @@ import {
 } from "../../../packages/shared/src/raid";
 import { fxFor, type Fx } from "./fx-engine";
 import { bossSkillsOf } from "./boss-skills/switch";
-import { drawTideSheet } from "./boss-skills/snoozaku/tide-sheet";
+import { drawTideSheet, tideHides } from "./boss-skills/snoozaku/tide-sheet";
 import type { BossCast } from "./boss-performance";
 
 type G = Phaser.GameObjects.Graphics;
@@ -158,6 +158,9 @@ function timer(g: G, x: number, y: number, r: number, k: number, c: number) {
 /** How far in from the court's edge the Dream Tide has come (px), by its progress. */
 export const tideBand = (k: number) => 18 + k * 130;
 
+/** How much of the redrawn sheet is there yet, by its progress. */
+export const tideShows = (k: number) => Math.min(1, k * 8);
+
 /** Ascendant Snoozaku's warnings. Returns false for kinds it doesn't draw. */
 export function drawAscendantSnoozeWarning(
   g: G,
@@ -169,30 +172,40 @@ export function drawAscendantSnoozeWarning(
   const t = state.time;
   const pulse = reduced ? 1 : 0.86 + Math.sin(t * 7) * 0.14;
   const k = progressOf(w, t);
+  const band = tideBand(k),
+    redrawn = bossSkillsOf("somnara"),
+    // Under a sheet that is all there the mist would be painted for nothing.
+    hidden = redrawn && tideShows(k) === 1 ? tideHides(band) : 0;
   // Sleep floods the deck, closing in from every edge.
-  g.fillStyle(MIST, (0.24 + 0.34 * k) * pulse).fillRect(0, 0, W, H);
-  const band = tideBand(k);
-  if (bossSkillsOf("somnara"))
-    drawTideSheet(
-      g,
-      band,
-      reduced ? 0 : t,
-      Math.min(1, k * 8),
-      fxFor(g.scene).density < 0.5,
-    );
-  else {
-    g.fillStyle(MIST, 0.5)
-      .fillRect(0, 0, W, band)
-      .fillRect(0, H - band, W, band)
-      .fillRect(0, band, band, H - band * 2)
-      .fillRect(W - band, band, band, H - band * 2);
-    g.lineStyle(3, EDGE, 0.7).strokeRect(
-      band,
-      band,
-      W - band * 2,
-      H - band * 2,
-    );
+  g.fillStyle(MIST, (0.24 + 0.34 * k) * pulse).fillRect(
+    hidden,
+    hidden,
+    W - hidden * 2,
+    H - hidden * 2,
+  );
+  if (redrawn) {
+    // Its front and the marks lie over this (boss-skills/snoozaku/tide.ts).
+    drawTideSheet(g, band, tideShows(k), fxFor(g.scene).density < 0.5);
+    return true;
   }
+  g.fillStyle(MIST, 0.5)
+    .fillRect(0, 0, W, band)
+    .fillRect(0, H - band, W, band)
+    .fillRect(0, band, band, H - band * 2)
+    .fillRect(W - band, band, band, H - band * 2);
+  g.lineStyle(3, EDGE, 0.7).strokeRect(band, band, W - band * 2, H - band * 2);
+  drawTideMarks(g, state, w, reduced);
+  return true;
+}
+/** What the Dream Tide asks of the raiders: the pads, who calls, no jumping. */
+export function drawTideMarks(
+  g: G,
+  state: Snapshot,
+  w: RaidWarning,
+  reduced: boolean,
+) {
+  const t = state.time,
+    k = progressOf(w, t);
   // Every pad may be the awake one: its ring's exact size, dashed.
   const call = tideCall(state, w);
   for (const pad of A.pads) {
@@ -214,7 +227,6 @@ export function drawAscendantSnoozeWarning(
   }
   // (bottom middle: the rune panel sits at the top, the controls at the sides)
   eclipseIcon(g, W / 2, H - 70);
-  return true;
 }
 
 /**
