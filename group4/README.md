@@ -15,6 +15,7 @@ Glacelle (pale). Dark court: Neon Rooftop, with Lumoth. One line per idea:
 | --- | --- |
 | [stills.webp](stills.webp) | each at battle size and 3x |
 | `strip-*.webp` | the "after" every 0.2 s |
+| [endings.webp](endings.webp) | the last 0.6 s of each, every 0.1 s, light court then dark |
 | [feather-speed.webp](feather-speed.webp) | Feather Fall before and after it was made cheaper to draw, 3x |
 | [two-at-once.webp](two-at-once.webp) | two players side by side with the same one |
 | [phones.webp](phones.webp) | 667×375 and 852×393 with the whole HUD (its number comes from the filming) |
@@ -25,4 +26,10 @@ sound set's renderer, which here is the match's song.
 
 **Crescent Bow was redrawn after the first look** (code 22a672308): a slim ivory hook with sharp
 horns, the left one high, soft craters, a cool inner edge and a faint halo. The cat now sits in its
-crook, and one lantern hangs from each horn. The other six are the same frames as before.
+crook, and one lantern hangs from each horn.
+
+**Endings drawn again (22 Dec, 5 PM PT; code 7958216b5).** What is solid sinks whole or fades.
+Rainbow Fan's crystals go down into the rocks, points showing to the last, then the rocks; Sweet
+Dreams' cloud and Splashdown's pearl fade at their size; Rockslide's pile goes down whole;
+Crescent Bow's moon goes under with its lantern; Twin Spark's two fade. Feather Fall is as it was.
+Both clips and the strips show these; the phone, edge and side-by-side sheets are at the best moment.

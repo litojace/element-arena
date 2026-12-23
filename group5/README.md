@@ -16,6 +16,7 @@ idea: [IDEAS.md](IDEAS.md).
 | --- | --- |
 | [stills.webp](stills.webp) | each at battle size and 3x |
 | `strip-*.webp` | the "after" every 0.2 s |
+| [endings-1.webp](endings-1.webp), [endings-2.webp](endings-2.webp) | the last 0.6 s of each, every 0.1 s, light court then dark |
 | [two-at-once.webp](two-at-once.webp) | two players side by side with the same one |
 | [phones.webp](phones.webp) | 667×375 and 852×393 with the whole HUD |
 | [edge.webp](edge.webp) | right at the court's wall |
@@ -37,4 +38,10 @@ blinks.
 **Endings (22 Dec, 2:55 PM PT).** Disco's lights go out row by row from the
 back, then the floor fades where it lies; it no longer shrinks to a tile. The
 snow globe's foot and the two firework tubes sink into the floor whole instead
-of being squashed or shrunk. The other five were right as they were.
+of being squashed or shrunk.
+
+**Endings again (22 Dec, 5 PM PT; code 7958216b5).** Looked at frame by frame, more
+were wrong than I had said. The balloons fade as they drift up instead of shrinking
+to specks; the flowers and leaves fade at their size; the clock tower's rubble
+fades; the trophy, LEVEL UP, the tubes and the globe's foot fade as the floor takes
+their last edge. Both clips show these.
