@@ -187,7 +187,7 @@ function wake(fx: Fx, l: Lane, z: Zone, front: number) {
     from = Math.max(0, front - DEEP - speed * WET),
     dry = (d: number) => (front - DEEP - d) / (speed * WET);
   if (end <= from) return;
-  wetSheet(g, l, sheet, from, end, dry);
+  wetSheet(fx, l, sheet, from, end, dry);
   for (let i = Math.floor(from / step); i * step < end; i++) {
     const d0 = Math.max(from, i * step),
       d1 = Math.min(end, (i + 1) * step),

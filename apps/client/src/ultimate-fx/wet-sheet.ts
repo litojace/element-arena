@@ -1,3 +1,4 @@
+import type { Fx } from "../fx-engine";
 import type { G } from "../fx-kits";
 import { fillQuad } from "../graphics-list/band-shape";
 import { laneInView, onLane, type Lane } from "./lane";
@@ -23,17 +24,18 @@ export const wetHalf = (l: Lane, age: number, island: number) =>
  * and its diagonal, the lane's width each, over and over.
  */
 export function wetSheet(
-  g: G,
+  fx: Fx,
   l: Lane,
   color: number,
   from: number,
   to: number,
   ageAt: (along: number) => number,
 ) {
+  const g = fx.floorSolid;
   for (let i = 0; i < PIECES; i++) {
     const d0 = from + ((to - from) * i) / PIECES,
       d1 = from + ((to - from) * (i + 1)) / PIECES;
-    if (!laneInView(g.scene, l, d0, d1)) continue;
+    if (!laneInView(fx.scene, l, d0, d1)) continue;
     const [far, near] = [d0, d1].map((d) => ({
       alpha: STRENGTH * wetAt(ageAt(d)),
       half: wetHalf(l, ageAt(d), 1),

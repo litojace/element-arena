@@ -13,7 +13,6 @@ function recorder() {
   const shapes: Shape[] = [];
   let alpha: number[] = [];
   const g: any = {
-    scene: { sys: { game: { renderer: { type: 1 } } } },
     fillStyle: (_c: number, a: number) => ((alpha = [a]), g),
     fillGradientStyle: (...a: number[]) => ((alpha = a.slice(4)), g),
     fillTriangle: (...p: number[]) => {
@@ -41,7 +40,7 @@ describe("the wet floor behind the wave", () => {
 
   it("covers the lane from end to end once, in pieces that fade into each other", () => {
     const { g, shapes } = recorder();
-    wetSheet(g, lane, 0x123456, 0, 600, age);
+    wetSheet({ scene: {}, floorSolid: g } as any, lane, 0x123456, 0, 600, age);
     expect(Math.min(...shapes.flatMap((s) => s.x))).toBeCloseTo(0);
     expect(Math.max(...shapes.flatMap((s) => s.x))).toBeCloseTo(600);
     // Two triangles a piece: the near end of one is as strong as the next's far end.
