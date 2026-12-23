@@ -592,10 +592,11 @@ for (const lang of ["es", "vi"] as const)
  * nine pips stay clear of the raid HUD even at the reef line, the callout
  * says whom to pop, and it ends on the fifth island with nobody beaten.
  */
-const RESCUE = {
-  es: { panicking: "EN PÁNICO", king: "La burbuja del rey: ¡tres golpes" },
-  vi: { panicking: "HOẢNG LOẠN", king: "Bong bóng của vua: mỗi đứa ba đòn!" },
-} as const;
+const rescueWords = (lang: Locale) => ({
+  // "{title} · PANICKING": the word after the Keeper's own name.
+  panicking: MESSAGES[lang]["story.keeper.panicking"].split(" · ")[1],
+  king: MESSAGES[lang]["story.keeper.kingsBubble"],
+});
 
 /** The king's pips and the friends' plates that sit under the raid HUD's words. */
 function rescueUnderHud(page: Page) {
@@ -644,7 +645,9 @@ for (const lang of ["es", "vi"] as const)
         const name = (step: string) => `rescue-${step}-${lang}-${size.name}`;
         await page.evaluate(() => (window as any).__keeper.hold());
         await run(page, 0.8, at);
-        expect((await reads(page)).title).toContain(RESCUE[lang].panicking);
+        expect((await reads(page)).title).toContain(
+          rescueWords(lang).panicking,
+        );
         await snap(page, info, name("ebb"));
         await run(page, 5, at);
         const sealed = () =>
@@ -681,7 +684,7 @@ for (const lang of ["es", "vi"] as const)
         });
         await run(page, 3.3, at);
         const r = await reads(page);
-        expect(r.cue).toContain(RESCUE[lang].king);
+        expect(r.cue).toContain(rescueWords(lang).king);
         expect(r.cueCut).toBe(false);
         expect((await rescueUnderHud(page)).plates).toBe(0);
         await expectMarksWhole(page, name("king"));

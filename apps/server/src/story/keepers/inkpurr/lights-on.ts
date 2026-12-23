@@ -30,11 +30,16 @@ import { LightsOnCopies } from "./copies.js";
 import { LIGHTS_ON, lightsOnSetting } from "./numbers.js";
 
 const n = LIGHTS_ON;
-const CHORUS = [
+/** What the first go opens with, each at its time (LIGHTS_ON.says). */
+const OPENING = [
   STORY_LINES.c3WhichOne,
   STORY_LINES.c3WhichOneIs,
   STORY_LINES.c3Me,
+  STORY_LINES.c3StopHitting,
+  STORY_LINES.c3YouCarry,
 ];
+/** From here on "Stop hitting" has given way to the line after it (s). */
+const STOP_GONE = n.says[4];
 /** "Shh. That's the real one." at most this often (s). */
 const SHH_EVERY = 3;
 /** Moving less than this in a tick is standing still (px). */
@@ -51,13 +56,23 @@ export interface LightsOnGo {
   post: { x: number; y: number };
 }
 
+/** What the whole phase remembers, however many goes it takes. */
+interface Told {
+  /** "Stop hitting" has come back for a player who hit it all the same. */
+  stopAgain: boolean;
+}
+
 export function lightsOn(seats: KeeperSeats): RaidStoryPhase {
+  const told: Told = { stopAgain: false };
   return phaseInGoes(seats, {
     at: n.at,
     of: n.hold,
     opens: STORY_LINES.c3WhichOne,
     again: [STORY_LINES.c3Another],
-    go: (ctx) => new Go(seats, ctx),
+    begin: () => {
+      told.stopAgain = false;
+    },
+    go: (ctx) => new Go(seats, ctx, told),
   });
 }
 
@@ -79,6 +94,7 @@ class Go implements PhaseGo, LightsOnGo {
   constructor(
     private readonly seats: KeeperSeats,
     ctx: GoContext,
+    private readonly told: Told,
   ) {
     const { arena, lost, eased } = ctx;
     this.setting = lightsOnSetting(seats.encore, eased);
@@ -122,7 +138,6 @@ class Go implements PhaseGo, LightsOnGo {
       staggerUntil: 0,
       revealUntil: 0,
     });
-    yard(ctx).heldStruckBy = undefined;
     this.copies = new LightsOnCopies(
       ctx,
       this.setting,
@@ -135,18 +150,33 @@ class Go implements PhaseGo, LightsOnGo {
     const { arena, lost } = ctx;
     const age = arena.time - this.startedAt;
     if (lost === 0)
-      while (this.said < CHORUS.length && age >= n.chorus[this.said])
-        arena.raid.message = CHORUS[this.said++];
+      while (this.said < OPENING.length && age >= n.says[this.said])
+        arena.raid.message = OPENING[this.said++];
     if (!this.copies) {
       if (age < n.dark) return;
       this.hide(ctx);
     }
+    if (!this.lantern?.hung)
+      this.stopHitting(ctx, lost > 0 || age >= STOP_GONE);
     if (!this.lantern) {
       if (age >= n.lit[lost ? 1 : 0]) this.light(ctx);
     } else if (!this.stepLantern(ctx, dt)) return;
     this.stepCopies(ctx, dt);
     const { boss } = ctx;
     if (boss) yard(ctx).stepCurses(dt, boss);
+  }
+
+  /**
+   * Until the lantern hangs nothing answers a hit on the real one, so the
+   * first after "Stop hitting" has `gone` brings the line back, once.
+   */
+  private stopHitting(ctx: GoContext, gone: boolean) {
+    const room = yard(ctx);
+    const struck = room.heldStruckBy === this.seats.playerId;
+    room.heldStruckBy = undefined;
+    if (!struck || !gone || this.told.stopAgain) return;
+    this.told.stopAgain = true;
+    ctx.arena.raid.message = STORY_LINES.c3StopHitting;
   }
 
   /** Duskveil lights its own (or whoever stands beside the player). */
@@ -161,7 +191,6 @@ class Go implements PhaseGo, LightsOnGo {
       this.player(ctx);
     if (!by) return;
     this.lantern = new CarriedLantern(arena, by, this.setting.fallen);
-    if (ctx.lost === 0) arena.raid.message = STORY_LINES.c3YouCarry;
   }
 
   /** The lantern's part of the tick. False when the go ended in it. */
@@ -183,10 +212,7 @@ class Go implements PhaseGo, LightsOnGo {
       const byPost =
         Math.hypot(me.x - this.post.x, me.y - this.post.y) < n.hangReach;
       this.still = byPost && this.stands(me) ? this.still + dt : 0;
-      if (this.still >= n.hang) {
-        lantern.hang(this.post);
-        yard(ctx).heldStruckBy = undefined;
-      }
+      if (this.still >= n.hang) lantern.hang(this.post);
     }
     this.last = { x: me.x, y: me.y };
     return true;

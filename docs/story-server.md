@@ -51,26 +51,20 @@ chapters can be built side by side. Two that add their line at the same
 place conflict in git: keep both lines, in the story's order. `<n>` is the
 chapter's number, `<keeper>` its Keeper's name (`cragmuff`).
 
-| Its own file                                             | What it holds                                                                                        | One line in                                                      |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests                                                   | `STORY_CHAPTERS`, `story/catalog.ts`                             |
-| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`                                                | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                       |
-| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers                                        | `STORY_KEEPERS`, `keepers/keepers.ts`                            |
-| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips                                     | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                        |
-| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)                                               | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                  |
-| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, its stages' and Keeper's (`story.name`, `why`, `win`, `sofar`), its fights' lines | a spread in each language's own file (`en.ts`, `vi.ts`…)         |
-| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                                                           | `COMICS`, `comic/comics.ts` ([story-comics.md](story-comics.md)) |
+| Its own file                                             | What it holds                                                                                        | One line in                                                                                                |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests                                                   | `STORY_CHAPTERS`, `story/catalog.ts`                                                                       |
+| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`                                                | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                                                                 |
+| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers                                        | `STORY_KEEPERS`, `keepers/keepers.ts`                                                                      |
+| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips                                     | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                                                                  |
+| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)                                               | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                                                            |
+| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, its stages' and Keeper's (`story.name`, `why`, `win`, `sofar`), its fights' lines | a spread in each language's own file (`en.ts`, `vi.ts`…)                                                   |
+| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                                                           | `COMICS`, `comic/comics.ts`; `COMIC_BEFORE`, `world/world-regions.ts` ([story-comics.md](story-comics.md)) |
 
 Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`
 ([story-trail.md](story-trail.md)). Regions, Keepers and notes on the world
 map are there for every chapter already.
-The trail's pictures are painted by a script
-(`npx playwright test --config scripts/trail-paint/playwright.config.ts`,
-about 12 s); one hash over every chapter's rows guards them
-(`painted/inputs.json`). Two chapters built side by side conflict there:
-after merging main in, run the script again and commit what it writes,
-never pick a side by hand.
 
 What a Keeper's file may use: the raid's own moves (`RaidStoryContext`,
 `apps/server/src/raid-story.ts`) and the allies' walking and speaking
@@ -315,9 +309,7 @@ lantern to carry) keeps it in its own file.
 - `arena_story_stages` (player, stage): star bits (only ever more), best
   time, clears;
 - a won Encore is kept on the stage's row (`encore_at`), only once the
-  stage has three stars, and pays nothing. The map offers it then, beside
-  Play (`story/world/encore.ts` in the client), with the plain line or the
-  chapter's own: `story.encore.<stage id>` in its area files, six languages;
+  stage has three stars, and pays nothing;
 - `arena_story_claims` (player, ref): one row per reward ever paid.
 
 A won stage is saved by `arena_story_record_stage` (service role only),

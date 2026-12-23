@@ -39,11 +39,16 @@ import { CHAPTER_1_ONE_NIGHT } from "./chapters/chapter-1-one-night";
 import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
 import { CHAPTER_2_PEARLS } from "./chapters/chapter-2-pearls";
 import { CHAPTER_2_WRECK } from "./chapters/chapter-2-wreck";
-import { CHAPTER_2_ROOF } from "./chapters/chapter-2-roof";
-import { CHAPTER_2_SLIDE } from "./chapters/chapter-2-slide";
+import {
+  CHAPTER_2_ROOF,
+  CHAPTER_2_ROOF_CLEAR,
+} from "./chapters/chapter-2-roof";
+import { CHAPTER_2_RULES, CHAPTER_2_SLIDE } from "./chapters/chapter-2-slide";
 import { CHAPTER_2_ICE } from "./chapters/chapter-2-ice";
-import { CHAPTER_2_REEDS } from "./chapters/chapter-2-reeds";
+import { CHAPTER_2_CAME, CHAPTER_2_REEDS } from "./chapters/chapter-2-reeds";
+import { CHAPTER_2_STUCK } from "./chapters/chapter-2-stuck";
 import { CHAPTER_2_MARSH } from "./chapters/chapter-2-marsh";
+import { CHAPTER_2_PRACTICE } from "./chapters/chapter-2-practice";
 import { CHAPTER_2_IDOL } from "./chapters/chapter-2-idol";
 import { CHAPTER_2_ENDING } from "./chapters/chapter-2-ending";
 import { CHAPTER_4_MORNING } from "./chapters/chapter-4-morning";
@@ -81,10 +86,15 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_2_PEARLS,
   CHAPTER_2_WRECK,
   CHAPTER_2_ROOF,
+  CHAPTER_2_ROOF_CLEAR,
   CHAPTER_2_SLIDE,
+  CHAPTER_2_RULES,
   CHAPTER_2_ICE,
   CHAPTER_2_REEDS,
+  CHAPTER_2_CAME,
+  CHAPTER_2_STUCK,
   CHAPTER_2_MARSH,
+  CHAPTER_2_PRACTICE,
   CHAPTER_2_IDOL,
   CHAPTER_2_ENDING,
   CHAPTER_3_OPENING,

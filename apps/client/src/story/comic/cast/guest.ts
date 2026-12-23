@@ -29,6 +29,8 @@ export interface RigFrame {
   crest?: number;
   /** How far its arms are held out (champions). */
   arms?: Arms;
+  /** How far into its panel, ms; none in a still, which shows the end. */
+  ms?: number;
   /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
   wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */

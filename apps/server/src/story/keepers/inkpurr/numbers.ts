@@ -16,8 +16,8 @@ export const LIGHTS_ON = {
   // The opening, on the first go's clock (s).
   /** The yard's four lanterns take this long to go out. */
   dark: 1,
-  /** The copies' three lines, one after the other. */
-  chorus: [0, 0.9, 1.8],
+  /** When each line is said: the copies' three, "stop hitting", "you carry it". */
+  says: [0, 0.9, 1.8, 2.5, 5],
   /** Duskveil lights its lantern, and brings it over. */
   lit: [3, 1],
 

@@ -31,7 +31,7 @@ const oldPlum: ComicActor = {
   who: "oldPlum",
   pose: "idle",
   facing: "down",
-  spot: { x: 70, bottom: 19, height: 29 },
+  spot: { x: 70, bottom: 20, height: 29 },
 };
 
 /** Duskveil, asking, on every page here, so it never leaves unseen. */
@@ -39,18 +39,18 @@ const duskveil: ComicActor = {
   who: "duskveil",
   pose: "idle",
   facing: "right",
-  spot: { x: 24, bottom: 5, height: 45 },
+  spot: { x: 24, bottom: 7, height: 45 },
 };
 /** A regular by the window; the singing sends it over to the kettle. */
 const matcha: ComicActor = {
   who: "matcha",
   pose: "idle",
   facing: "right",
-  spot: { x: 88, bottom: 21, height: 25 },
+  spot: { x: 88, bottom: 20, height: 24 },
 };
 const matchaHiding: ComicActor = {
   ...matcha,
-  spot: { x: 9, bottom: 12, height: 25 },
+  spot: { x: 12, bottom: 7, height: 28 },
 };
 
 /** One of T5's two Echoes, just inside the door, hopping as it sings from
@@ -77,8 +77,8 @@ const HOP_EVERY = 700;
 const HOPS = 5;
 /** Off key, and never at the same time. */
 const singers: ComicActor[] = [
-  singer("shadopus", 200, { x: 83, bottom: 19, height: 36 }),
-  singer("duskveil", 550, { x: 93, bottom: 17, height: 38 }),
+  singer("shadopus", 200, { x: 80.5, bottom: 20, height: 33 }),
+  singer("duskveil", 550, { x: 90.5, bottom: 20, height: 35 }),
 ];
 
 export const CHAPTER_3_TEAHOUSE: Comic = {
@@ -116,7 +116,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               facing: "down",
               mood: "happy",
               noShadow: true,
-              spot: { x, bottom: 20, height },
+              spot: { x, bottom: 18, height },
             })),
             {
               who: "shadopus",
@@ -186,7 +186,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               facing: "left",
               mood: "normal",
               beats: [{ at: 4400, pose: "blink" }],
-              spot: { x: 78, bottom: 4, height: 60 },
+              spot: { x: 78, bottom: 7, height: 60 },
             },
           ],
           cues: [
@@ -340,8 +340,8 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           width: 1,
           ms: 5200,
           camera: {
-            from: { x: 0, y: -1, zoom: 1.08 },
-            to: { x: 0, y: -1, zoom: 1.14 },
+            from: { x: 0, y: 0, zoom: 1.03 },
+            to: { x: 0, y: 0, zoom: 1.08 },
             ms: 3000,
           },
           props: tables(200),

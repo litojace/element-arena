@@ -19,6 +19,16 @@ export const KEEPER_ART = {
     rig: "boss-cragmuff-rig",
     paint: ["prepaintAtlas", "story"],
   },
+  tidelotl: {
+    key: "tidewyrm:1",
+    rig: "boss-tidelotl-rig",
+    paint: ["prepaintAtlas"],
+  },
+  inkpurr: {
+    key: "gloomshade",
+    rig: "boss-inkpurr-rig",
+    paint: ["prepaintAtlas"],
+  },
   // (Seen close, in a comic; its raid paints a smaller one.)
   snoozaku: {
     key: "somnara:close",

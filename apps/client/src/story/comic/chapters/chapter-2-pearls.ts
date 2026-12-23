@@ -1,5 +1,15 @@
 /** Chapter 2 after its first stage (T1): panel 4, Glacelle and the pearls. */
-import { chapter2 } from "./chapter-2";
+import { onSandPastDock, ROW } from "../backdrops/shallows-ground";
+import type { PictureProp } from "../comic-types";
+import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
+
+/** On the sand past the boardwalk's end, where the Echoes play. */
+const SAND = 20;
+/** What they play with. */
+const PEARLS: PictureProp = {
+  picture: "shallows-pearls",
+  spot: { x: 88, bottom: SAND + 2, height: 11 },
+};
 
 export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
   {
@@ -9,11 +19,10 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
       {
         backdrop: "shallows-bakery",
         width: 1,
-        ms: 7000,
+        ms: 5400,
         cues: [
           { at: 100, cue: "trickle" },
           { at: 2900, cue: "chime" },
-          { at: 5900, cue: "wetSteps" },
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.08 },
@@ -22,13 +31,6 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         },
         actors: [
           {
-            // At the bakery's door, flapping.
-            who: "coral",
-            pose: "wave",
-            facing: "down",
-            spot: { x: 88, bottom: 25, height: 19 },
-          },
-          {
             // Behind the sill, after a bun.
             who: "snowball",
             pose: "idle",
@@ -36,7 +38,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             begins: { up: -26 },
             legs: [{ at: 5000, ms: 500, to: { up: 0 } }],
             noShadow: true,
-            spot: { x: 11, bottom: 12, height: 26 },
+            spot: { x: 11, bottom: ROW.dock, height: 26 },
           },
           {
             who: "glacelle",
@@ -44,7 +46,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             facing: "left",
             begins: { x: 9, up: 46 },
             legs: [{ at: 0, ms: 3000, to: { x: 0, up: 0 } }],
-            spot: { x: 70, bottom: 13, height: 40 },
+            spot: { x: 70, bottom: ROW.dock, height: 40 },
           },
           {
             who: "you",
@@ -52,19 +54,17 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             facing: "left",
             tag: true,
             beats: [{ at: 500, pose: "blink" }],
-            spot: { x: 52, bottom: 14, height: 33 },
+            spot: { x: 52, bottom: ROW.dock, height: 33 },
           },
           {
-            // Dizzy on the wet planks, then up and gone.
+            // Dizzy on the wet planks, the order still in hand.
             who: "tidefin",
             pose: "sit",
             facing: "right",
             mood: "dizzy",
             moods: [{ at: 1500, mood: "happy" }],
-            holds: [{ at: 5400, pose: "idle" }],
-            turns: [{ at: 5700, facing: "left" }],
-            legs: [{ at: 5800, ms: 1200, to: { x: -60 }, gait: "run" }],
-            spot: { x: 34, bottom: 10, height: 35 },
+            has: ORDER_ON_CHEST,
+            spot: { x: 34, bottom: ROW.dock, height: 35 },
           },
         ],
         bubbles: [
@@ -78,27 +78,261 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
           },
           {
             who: "glacelle",
-            line: "quips.glacelle.summerRumor",
-            left: 48,
+            line: "story.ch2.pearls.hello",
+            left: 38,
             right: 2,
+            top: 14,
+            at: 3000,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Before anybody goes near them: what an Echo is. One proves it, with
+    // what Tidefin said a page ago.
+    id: "echoes",
+    panels: [
+      {
+        backdrop: "shallows-dock-end",
+        width: 1,
+        ms: 6000,
+        cues: [{ at: 3000, cue: "chime", volume: 0.6 }],
+        camera: {
+          from: { x: -10, y: 0, zoom: 1.24 },
+          to: { x: -13, y: 0, zoom: 1.3 },
+          ms: 4000,
+        },
+        props: [PEARLS],
+        actors: [
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            echo: true,
+            mood: "happy",
+            turns: [{ at: 2500, facing: "left" }],
+            beats: [{ at: 700, pose: "basic" }],
+            spot: { x: 77, bottom: SAND, height: onSandPastDock(36, SAND) },
+          },
+          {
+            who: "mossloth",
+            pose: "idle",
+            facing: "left",
+            echo: true,
+            mood: "happy",
+            spot: { x: 95, bottom: SAND, height: onSandPastDock(33, SAND) },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "right",
+            spot: { x: 36, bottom: ROW.dock, height: 36 },
+          },
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "normal",
+            moods: [{ at: 4400, mood: "focus" }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 52, bottom: ROW.dock, height: 36 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.pearls.echoes",
+            left: 18,
+            right: 48,
+            top: 4,
+            at: 500,
+          },
+          {
+            who: "tidefin",
+            line: "story.ch2.pearls.landCreature",
+            from: 0,
+            left: 62,
+            right: 4,
+            top: 10,
+            at: 2900,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // …and whose line that was. A page of its own: the copy comes first.
+    id: "my-line",
+    panels: [
+      {
+        backdrop: "shallows-dock-end",
+        width: 1,
+        ms: 3600,
+        cues: [{ at: 300, cue: "wetSteps", volume: 0.5 }],
+        camera: {
+          from: { x: -10, y: -4, zoom: 1.3 },
+          to: { x: -12, y: -4, zoom: 1.42 },
+          ms: 2600,
+        },
+        props: [PEARLS],
+        actors: [
+          {
+            // Pleased with itself.
+            who: "tidefin",
+            pose: "idle",
+            facing: "left",
+            echo: true,
+            mood: "happy",
+            beats: [{ at: 1900, pose: "basic" }],
+            spot: { x: 77, bottom: SAND, height: onSandPastDock(36, SAND) },
+          },
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "focus",
+            legs: [{ at: 200, ms: 500, to: { x: 0 }, gait: "run" }],
+            begins: { x: -4 },
+            has: ORDER_ON_CHEST,
+            // (Short of the post at the dock's corner: it is nearer to us.)
+            spot: { x: 52, bottom: ROW.dock, height: 36 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidefin",
+            line: "story.ch2.pearls.myLine",
+            from: 1,
+            voice: "shout",
+            left: 32,
+            right: 36,
+            top: 8,
+            at: 700,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Along at the boardwalk's end: whose pearls, and who has them.
+    id: "marbles",
+    panels: [
+      {
+        backdrop: "shallows-dock-end",
+        width: 1,
+        ms: 7600,
+        cues: [
+          { at: 900, cue: "blip", volume: 0.5 },
+          { at: 2300, cue: "blip", volume: 0.5 },
+          { at: 6100, cue: "wetSteps" },
+        ],
+        camera: {
+          from: { x: -3, y: 0, zoom: 1.08 },
+          to: { x: 0, y: 0, zoom: 1.02 },
+          ms: 2600,
+        },
+        props: [
+          PEARLS,
+          // Two on the roll, one each way, and one to be shot next.
+          {
+            picture: "shallows-pearl",
+            spot: { x: 90.5, bottom: SAND - 2.5, height: 4.6 },
+            slide: { from: { x: -9, y: 0 }, at: 500, ms: 1100, asLeg: true },
+          },
+          {
+            picture: "shallows-pearl",
+            spot: { x: 82, bottom: SAND - 4.5, height: 5 },
+            slide: { from: { x: 9, y: 0 }, at: 1900, ms: 1100, asLeg: true },
+          },
+          {
+            picture: "shallows-pearl",
+            spot: { x: 86, bottom: SAND - 5.5, height: 5 },
+          },
+        ],
+        actors: [
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            echo: true,
+            mood: "happy",
+            beats: [{ at: 400, pose: "basic" }],
+            spot: { x: 81, bottom: SAND, height: onSandPastDock(35, SAND) },
+          },
+          {
+            who: "mossloth",
+            pose: "idle",
+            facing: "left",
+            echo: true,
+            mood: "happy",
+            beats: [{ at: 1800, pose: "basic" }],
+            spot: { x: 94.5, bottom: SAND, height: onSandPastDock(33, SAND) },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "right",
+            turns: [{ at: 3900, facing: "left" }],
+            spot: { x: 42, bottom: ROW.dock, height: 35 },
+          },
+          {
+            // Between you, flapping.
+            who: "coral",
+            pose: "wave",
+            facing: "down",
+            spot: { x: 28, bottom: ROW.dock, height: 22 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            tag: true,
+            spot: { x: 11, bottom: ROW.dock, height: 33 },
+          },
+          {
+            // Still at the dock's edge, clear of what the others say, and off
+            // it before anyone else, straight for the pearls.
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "focus",
+            moods: [{ at: 6500, mood: "happy" }],
+            // (Up on the row, short of the post at the dock's corner.)
+            begins: { x: -17, up: ROW.dock - 5 },
+            legs: [
+              { at: 6100, ms: 360, to: { x: -7, up: 0 }, leap: 6 },
+              { at: 6460, ms: 260, to: { x: 0 }, gait: "run" },
+            ],
+            has: ORDER_ON_CHEST,
+            spot: { x: 69, bottom: 5, height: onSandPastDock(33, 5) },
+          },
+        ],
+        bubbles: [
+          {
+            who: "coral",
+            line: "story.ch2.pearls.marbles",
+            left: 9,
+            right: 53,
             top: 3,
-            at: 2700,
+            at: 700,
           },
           {
             who: "glacelle",
             line: "story.ch2.pearls.stillOut",
-            left: 48,
-            right: 2,
+            left: 32,
+            right: 40,
             top: 14,
             at: 4000,
           },
           {
             who: "tidefin",
             line: "story.ch2.pearls.keepUp",
-            left: 4,
-            right: 53.5,
-            top: 26,
-            at: 5800,
+            from: 5,
+            left: 52,
+            right: 4,
+            top: 27,
+            at: 6700,
           },
         ],
       },

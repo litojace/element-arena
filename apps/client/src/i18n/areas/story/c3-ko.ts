@@ -1,12 +1,12 @@
 /** Korean: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
-import { c3ToTranslate } from "./c3-to-translate";
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
+  "story.win.c3-t8":
+    "그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 멈추고, 빛을 비추며 곁에 있어요.",
   "story.ch3.gardener.title": "정원사",
   "story.ch3.teahouse.hintTitle": "힌트 하나",
   "story.ch3.workshop.backOnTitle": "다시 붙었다",
@@ -126,7 +126,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.winThemBack": "이기면 얼굴을 돌려준대요. 준비됐어요?",
   "story.ch3.maze.title": "번졌다",
   "story.ch3.maze.echoesOnRoof":
-    "지붕에 에코가 있어요! 먼저 대련하고, 안 웃는 쪽을 찾아요.",
+    "옛 대련이 남긴 에코예요. 먼저 대련하고, 그다음 안 웃는 쪽을 찾아요.",
   "story.ch3.wick.title": "등불지기",
   "story.ch3.wick.scared": "저는 등불지기예요. 어둠이 무서워요.",
   "story.ch3.wick.why": "그래서 등불지기가 됐어요.",
@@ -147,7 +147,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.bitScary": "조금은 무서웠어요.",
   "story.ch3.roof.oh": "…아.",
   "story.ch3.roof.aBit": "조금요?!",
-  "story.ch3.roof.lamplighter": "봐요. 등불지기가 몇 개를 다시 켰어요.",
+  "story.ch3.roof.lamplighter": "봐요. 등불지기가 등불을 몇 개 다시 켰어요.",
   "story.ch3.roof.lostOnce":
     "전에 미로에서 길을 잃었어요. 이걸 켜고 누가 오길 기다렸죠.",
   "story.ch3.yard.title": "어느 쪽?",
@@ -159,6 +159,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.aww": "…귀여워라.",
   "story.ch3.yard.shineTheLight":
     "대답하지 마요. 불을 비춰요. 그림자가 있는 쪽이 진짜예요.",
+  "story.ch3.yard.litWhatICould":
+    "켤 수 있는 건 다 켰어요. 그런데 자꾸 꺼지네요.",
   "story.ch3.shadow.title": "그림자는 딱 하나",
   "story.ch3.shadow.whichWasI": "…내가 어느 쪽이었지?",
   "story.ch3.shadow.copiesDont": "분신한테는 이게 없어요.",
@@ -197,6 +199,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3WhichOne": "Inkpurr: 어느 게—",
   "story.line.c3WhichOneIs": "Inkpurr: —어느 게 진짜—",
   "story.line.c3Me": "Inkpurr: —나야?",
+  "story.line.c3StopHitting":
+    "Shadopus: 다 꺼졌어요. 그만 때려요. 빛을 가져와요!",
   "story.line.c3YouCarry": "Duskveil: 이거 들어요. 무서운 역할은 제가 할게요.",
   "story.line.c3RealOne": "Shadopus: 쉿. 그쪽이 진짜예요.",
   "story.line.c3Another": "Duskveil: 하나 더 있어요. 언제나 하나 더 있어요.",
@@ -206,7 +210,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-s1": "Wick이 등을 켜는 동안 창문을 지켜요.",
   "story.why.c3-t4": "지붕에 에코가 있어요! 이긴 다음 안 웃는 고양이를 찾아요.",
   "story.why.c3-t5": "시끄러운 에코 둘. 조용한 찻집 하나. 궁극기 금지.",
-  "story.why.c3-s2": "그림자가 혼자 가 버렸어요. 가서 데려와요.",
+  "story.why.c3-s2": "그림자를 두고 왔어요. 가서 찾아와요.",
   "story.why.c3-t7": "에코가 등불 마당의 문을 막고 있어요. 밝은 칸에 서요.",
   "story.why.c3-t8": "고양이 수십 마리. 그림자는 하나. 빛을 가져가요.",
   "story.encore.c3-t8": "Inkpurr의 공격이 60% 더 아파요.",

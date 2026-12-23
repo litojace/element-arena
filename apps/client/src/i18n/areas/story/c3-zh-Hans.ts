@@ -1,12 +1,12 @@
 /** Simplified Chinese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
-import { c3ToTranslate } from "./c3-to-translate";
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
+  "story.win.c3-t8":
+    "打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。",
   "story.ch3.gardener.title": "园丁",
   "story.ch3.teahouse.hintTitle": "一个提示",
   "story.ch3.workshop.backOnTitle": "装回去了",
@@ -104,7 +104,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.thisOne": "就是这扇。我几乎能肯定。",
   "story.ch3.row.winThemBack": "赢了，它们就把脸还给我们。准备好了吗？",
   "story.ch3.maze.title": "晕开了",
-  "story.ch3.maze.echoesOnRoof": "屋顶上有回响！先切磋一场，再找那只不笑的。",
+  "story.ch3.maze.echoesOnRoof":
+    "是以前切磋留下的回响。先跟它们打一场，再找那只不笑的。",
   "story.ch3.wick.title": "点灯的",
   "story.ch3.wick.scared": "我是点灯的。我怕黑。",
   "story.ch3.wick.why": "所以我才当了点灯的。",
@@ -136,6 +137,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.boo": "哇。",
   "story.ch3.yard.aww": "……好可爱哦。",
   "story.ch3.yard.shineTheLight": "别回答。用灯照。有影子的那只才是真的。",
+  "story.ch3.yard.litWhatICould": "能点的我都点上了。可它们老是灭。",
   "story.ch3.shadow.title": "正好一个影子",
   "story.ch3.shadow.whichWasI": "……我是哪一个来着？",
   "story.ch3.shadow.copiesDont": "分身可没有这个。",
@@ -170,6 +172,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3WhichOne": "Inkpurr：哪个——",
   "story.line.c3WhichOneIs": "Inkpurr：——哪个才是——",
   "story.line.c3Me": "Inkpurr：——我？",
+  "story.line.c3StopHitting": "Shadopus：灯全灭了。停手！把灯拿来！",
   "story.line.c3YouCarry": "Duskveil：灯你来拿。吓人的事交给我。",
   "story.line.c3RealOne": "Shadopus：嘘。那个是真身。",
   "story.line.c3Another": "Duskveil：我还有一盏。我总会多带一盏。",
@@ -179,7 +182,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-s1": "守住Wick的窗户，让它把灯点上。",
   "story.why.c3-t4": "屋顶上有回响！打赢它们，再找那只不笑的猫。",
   "story.why.c3-t5": "两个吵闹的回响，一间安静的茶馆。不许放大招。",
-  "story.why.c3-s2": "你的影子自己跑了。去把它找回来。",
+  "story.why.c3-s2": "你把影子落下了。去把它找回来。",
   "story.why.c3-t7": "有个回响挡住了灯笼庭院的门。站在亮着的格子上。",
   "story.why.c3-t8": "几十只猫，一个影子。带上灯。",
   "story.encore.c3-t8": "Inkpurr 的每一击伤害都多 60%。",

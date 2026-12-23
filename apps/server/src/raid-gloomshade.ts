@@ -239,7 +239,9 @@ export class GloomshadeArena extends RaidArena {
     c.stacks = Math.min(G.curse.haunted, c.stacks + 1);
     if (c.stacks >= G.curse.haunted) {
       c.hauntedUntil = this.time + G.curse.hauntSeconds;
-      r.message = `${p.name} is Haunted! Get to lantern light.`;
+      // (As in popDecoy: a story phase's own line stays.)
+      if (!r.story?.holding)
+        r.message = `${p.name} is Haunted! Get to lantern light.`;
     }
   }
   protected cleanse(p: Fighter) {

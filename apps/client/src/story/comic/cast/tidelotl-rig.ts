@@ -34,9 +34,10 @@ const SITTING: Pose = {
   legB: "splay",
   tail: "flop",
 };
-/** Arms up, frills spread: a king being looked at. */
+/** Arms up, frills spread: a king being looked at. No paw reaches down, so
+ *  its belly is as near the ground as its paws are standing. */
 const TRIUMPHANT: Pose = {
-  h: 62,
+  h: 30,
   sy: 1.1,
   sx: 0.94,
   flare: 1,

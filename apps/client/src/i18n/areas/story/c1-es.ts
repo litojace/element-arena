@@ -248,6 +248,8 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuff se sienta.",
   "story.line.terradonBlocks": "Terradon: Mm. Déjamelo a mí.",
   "story.line.wombolderRams": "Wombolder: ¡Ese pilar es mío!",
+
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1":
     "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).

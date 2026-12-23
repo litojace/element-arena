@@ -352,7 +352,7 @@ export function weedClump(
 }
 
 /** Where a plank's seam at `x` on the deck's middle line runs at height y. */
-const seamX = (x: number, y: number) => {
+export const seamX = (x: number, y: number) => {
   const v = (y - DECK_TOP) / (DECK_FOOT - DECK_TOP) - 0.5;
   return x + (x - W / 2) * v * SPREAD;
 };

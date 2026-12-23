@@ -282,6 +282,8 @@ among the panel's actors.
   rides it with the same easing (the boat). A sound `ofMotion` is dropped with
   Reduce motion, whose panel stands still.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
+- **`front`** on a piece of a layer puts it before who stands in that layer
+  (`layer: "mid"`): the side of the boat they sit in.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
 - **`light: "dim"`** on a backdrop makes the caption cream.
@@ -327,7 +329,11 @@ where it ends up, at once.
   comic opens (`facingsOf`), so a new way to change it goes through there.
 - `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
 - `floats` lifts it off its shadow for the whole panel.
-- `has` puts a painted thing in its hand or under its arm (`tucked`).
+- `has` puts a painted thing in its hand or under its arm (`tucked`). Two
+  figures hand it over with the same time: `until` on one, `from` on the
+  other.
+- `turned` turns it over about its own middle, as one figure: washed up on
+  its head, or (180, with `echo`) its own picture in the water.
 - `layer: "mid"` or `"near"` stands it in that layer's picture, so it keeps
   its place in the scene at every panel shape. It keeps its still pose.
 - A name tag doesn't walk with its figure: tag "you" only where it stands.

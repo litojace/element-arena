@@ -19,13 +19,13 @@ import { ROOM, type Room } from "../still-sheet";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
-  ...VILLAGERS,
   ...TIDELOTL_GUEST,
   ...DRIFTDOCK,
   ...INKPURR_GUESTS,
   ...GARDENS_PEOPLE,
   ...HEIGHTS_RESIDENTS,
   ...SNOOZAKU_GUEST,
+  ...VILLAGERS,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */

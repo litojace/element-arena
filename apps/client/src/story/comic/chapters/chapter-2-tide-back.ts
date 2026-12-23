@@ -2,14 +2,18 @@
  * Chapter 2 after its Keeper (T8), its first pages: panels 11 to 13, the
  * tide out, nobody leaving, and one more go (chapter-2-ending.ts).
  */
+import { fartherBack, ROW } from "../backdrops/shallows-ground";
 import type { ComicPage } from "../comic-types";
+import { ORDER_ON_CHEST } from "./chapter-2";
 
+/** Where the friends wait on the dry court (11), well behind the two. */
+const APART = 21;
 /** Where the four of them sit on the island (12). */
 const SIT = {
-  tidefin: { x: 31, bottom: 17, height: 33 },
-  tidelotl: { x: 50, bottom: 17, height: 32 },
-  glacelle: { x: 65, bottom: 18, height: 34 },
-  you: { x: 77, bottom: 15, height: 30 },
+  tidefin: { x: 31, bottom: ROW.island, height: 33 },
+  tidelotl: { x: 50, bottom: ROW.island, height: 32 },
+  glacelle: { x: 65, bottom: ROW.island, height: 34 },
+  you: { x: 77, bottom: ROW.island, height: 30 },
 } as const;
 
 export const TIDE_BACK: ComicPage[] = [
@@ -32,14 +36,23 @@ export const TIDE_BACK: ComicPage[] = [
             who: "glacelle",
             pose: "idle",
             facing: "left",
-            spot: { x: 80, bottom: 28, height: 26 },
+            spot: {
+              x: 80,
+              bottom: APART,
+              height: fartherBack(32, ROW.court, APART),
+            },
           },
           {
             who: "tidefin",
             pose: "idle",
             facing: "right",
             mood: "normal",
-            spot: { x: 22, bottom: 24, height: 27 },
+            has: ORDER_ON_CHEST,
+            spot: {
+              x: 22,
+              bottom: APART,
+              height: fartherBack(30, ROW.court, APART),
+            },
           },
           {
             who: "tidelotl",
@@ -47,20 +60,21 @@ export const TIDE_BACK: ComicPage[] = [
             facing: "down",
             mood: "hurt",
             light: 0.05,
-            spot: { x: 50, bottom: 13, height: 30 },
+            spot: { x: 50, bottom: ROW.court, height: 30 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
             tag: true,
-            spot: { x: 73, bottom: 14, height: 28 },
+            spot: { x: 73, bottom: ROW.court, height: 28 },
           },
         ],
         bubbles: [
           {
             who: "tidelotl",
             line: "story.ch2.tide.whenOut",
+            voice: "whisper",
             left: 28,
             right: 28,
             top: 14,
@@ -69,10 +83,54 @@ export const TIDE_BACK: ComicPage[] = [
           {
             who: "tidelotl",
             line: "story.ch2.tide.everybodyLeaves",
+            voice: "whisper",
             left: 28,
             right: 28,
             top: 28,
             at: 2900,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Nearer: why it chased everybody off. The heart of the chapter.
+    id: "send-them-away",
+    panels: [
+      {
+        backdrop: "shallows-court",
+        width: 1,
+        ms: 4800,
+        cues: [{ at: 300, cue: "drip", volume: 0.5 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.14 },
+          to: { x: 0, y: 0, zoom: 1.22 },
+          ms: 4600,
+        },
+        actors: [
+          {
+            // It can't look at anybody.
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "hurt",
+            light: 0.05,
+            turns: [
+              { at: 700, facing: "left" },
+              { at: 3300, facing: "down" },
+            ],
+            spot: { x: 50, bottom: 16, height: 38 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.sendAway",
+            voice: "whisper",
+            left: 26,
+            right: 26,
+            top: 8,
+            at: 1000,
           },
         ],
       },
@@ -117,6 +175,7 @@ export const TIDE_BACK: ComicPage[] = [
             ],
             turns: [{ at: 2300, facing: "right" }],
             holds: [{ at: 3500, pose: "sit" }],
+            has: ORDER_ON_CHEST,
             spot: SIT.tidefin,
           },
           {
@@ -151,6 +210,90 @@ export const TIDE_BACK: ComicPage[] = [
     ],
   },
   {
+    // Not everybody's fault after all: a king says sorry, in his own way,
+    // and the order Tidefin carried all this way is only paper.
+    id: "sorry",
+    panels: [
+      {
+        backdrop: "shallows-island-tide",
+        width: 1,
+        ms: 7600,
+        cues: [
+          { at: 200, cue: "lap", volume: 0.8 },
+          { at: 1000, cue: "wobble", volume: 0.6 },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.02 },
+          to: { x: 0, y: 1, zoom: 1.08 },
+          ms: 5000,
+        },
+        actors: [
+          {
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "normal",
+            moods: [
+              { at: 900, mood: "focus" },
+              { at: 3300, mood: "hurt" },
+            ],
+            light: 0.4,
+            spot: SIT.tidelotl,
+          },
+          {
+            who: "tidefin",
+            pose: "sit",
+            facing: "right",
+            mood: "normal",
+            moods: [{ at: 4600, mood: "happy" }],
+            has: ORDER_ON_CHEST,
+            spot: SIT.tidefin,
+          },
+          {
+            who: "glacelle",
+            pose: "sit",
+            facing: "left",
+            beats: [{ at: 4300, pose: "blink" }],
+            spot: SIT.glacelle,
+          },
+          {
+            who: "you",
+            pose: "sit",
+            facing: "left",
+            tag: true,
+            spot: SIT.you,
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.stillWobbling",
+            left: 3,
+            right: 42,
+            top: 5,
+            at: 700,
+          },
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.sorry",
+            left: 3,
+            right: 42,
+            top: 19,
+            at: 3200,
+          },
+          {
+            who: "glacelle",
+            line: "story.ch2.tide.whatIsIt",
+            left: 62,
+            right: 2,
+            top: 24,
+            at: 5600,
+          },
+        ],
+      },
+    ],
+  },
+  {
     // Panel 13, close: it means what it says, for once.
     id: "not-the-sea",
     panels: [
@@ -170,15 +313,16 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "sit",
             facing: "right",
             noShadow: true,
-            spot: { x: 24, bottom: 2, height: 50 },
+            spot: { x: 24, bottom: 8, height: 46 },
           },
           {
             who: "tidelotl",
             pose: "sit",
             facing: "down",
-            mood: "focus",
+            // Still sorry, and worried now.
+            mood: "hurt",
             light: 0.8,
-            spot: { x: 50, bottom: 11, height: 45 },
+            spot: { x: 50, bottom: 8, height: 45 },
           },
         ],
         bubbles: [
@@ -258,35 +402,35 @@ export const TIDE_BACK: ComicPage[] = [
             who: "puddle",
             pose: "victory",
             facing: "right",
-            spot: { x: 25.5, bottom: 15, height: 17 },
+            spot: { x: 23.5, bottom: ROW.island, height: 17 },
           },
           {
             who: "flurry",
             pose: "victory",
             facing: "right",
             mood: "happy",
-            spot: { x: 33, bottom: 19, height: 19 },
+            spot: { x: 30.3, bottom: ROW.island, height: 19 },
           },
           {
             who: "tidefin",
             pose: "sit",
             facing: "right",
             mood: "happy",
-            spot: { x: 41, bottom: 16, height: 31 },
+            spot: { x: 41, bottom: ROW.island, height: 31 },
           },
           {
             who: "you",
             pose: "sit",
             facing: "right",
             tag: true,
-            spot: { x: 51, bottom: 14, height: 28 },
+            spot: { x: 51, bottom: ROW.island, height: 28 },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "right",
             beats: [{ at: 400, pose: "skill1" }],
-            spot: { x: 60, bottom: 20, height: 34 },
+            spot: { x: 60, bottom: ROW.island, height: 34 },
           },
           {
             who: "tidelotl",
