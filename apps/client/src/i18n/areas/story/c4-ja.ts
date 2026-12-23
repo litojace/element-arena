@@ -59,7 +59,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.goodDreams": "いい夢がみんな—",
   "story.ch4.edge.gettingAway": "—逃げちゃう。ごめんね。いつもは早起きなの。",
   "story.ch4.edge.echoesToo":
-    "しかもエコーが追いかけてるの。連れ戻してきてくれる？",
+    "しかもエコーが追いかけてるの。前の手合わせが残した分身だよ。",
+  "story.ch4.edge.bringThemBack": "夢を連れ戻してきてくれる？",
   "story.ch4.edge.dontLook":
     "下は見ないで。…って言いながら、いつも見ちゃうんだけど。",
   "story.ch4.edge.allFive":

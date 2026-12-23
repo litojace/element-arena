@@ -70,7 +70,7 @@ const anEcho = (
 });
 const afterThem = [
   {
-    ...anEcho("lumoth", "right", { x: 57, bottom: 42, height: 12 }),
+    ...anEcho("lumoth", "right", { x: 58, bottom: 36.5, height: 12 }),
     mood: "focus" as const,
   },
   // (Its own look from the side is stern as it is: "focus" would draw its
@@ -136,7 +136,7 @@ export const CHAPTER_4_EDGE: Comic = {
         {
           backdrop: "heights-edge",
           width: 1,
-          ms: 4800,
+          ms: 6600,
           cues: [{ at: 100, cue: "breeze" }],
           camera: {
             from: OVER_THE_EDGE,
@@ -162,10 +162,18 @@ export const CHAPTER_4_EDGE: Comic = {
             {
               who: "dew",
               line: "story.ch4.edge.echoesToo",
-              left: 3,
-              right: 56,
-              top: 27,
+              left: 2,
+              right: 58,
+              top: 4,
               at: 500,
+            },
+            {
+              who: "dew",
+              line: "story.ch4.edge.bringThemBack",
+              left: 14,
+              right: 54,
+              top: 34,
+              at: 3000,
             },
             {
               who: "astrabun",
@@ -173,7 +181,7 @@ export const CHAPTER_4_EDGE: Comic = {
               left: 47,
               right: 3,
               top: 4,
-              at: 2900,
+              at: 4700,
             },
           ],
         },
