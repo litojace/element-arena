@@ -430,7 +430,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Prismell | _same_ | Así que subí la luz. Al máximo. Para que nadie pudiera mirar. | _same_ | 所以我把光开大。开到最大。这样谁都看不清我了。 |
-| Prismell | Six colors came back. One never did. So I couldn't turn it down. | Seis colores volvieron. Uno no. Por eso no podía bajar la luz. | Six colors came back. One never did. So I couldn't turn it down. | 六种颜色回来了。有一种再也没回来。所以我不敢把光调暗。 |
+| Prismell | _same_ | Seis colores volvieron. Uno no. Por eso no podía bajar la luz. | _same_ | 六种颜色回来了。有一种再也没回来。所以我不敢把光调暗。 |
 
 ### Gray · after stage T8 · favorite-rock
 
@@ -510,7 +510,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Gilt | ¿Prismell? ¿Podríamos… sería posible… una foto? | ¿Prismell? Encontré otro rollo. ¿Podríamos… sería posible… una foto? | Prismell？能不能……可不可以……拍一张？ | Prismell？我又找到一卷胶卷。能不能……可不可以……拍一张？ |
+| Gilt | _same_ | ¿Prismell? Encontré otro rollo. ¿Podríamos… sería posible… una foto? | _same_ | Prismell？我又找到一卷胶卷。能不能……可不可以……拍一张？ |
 | Prismell | _same_ | Cariño. …UNA foto. | _same_ | 亲爱的。……就一张。 |
 
 ### Dusk · after stage T8 · the-photo
@@ -604,14 +604,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| name | Ooh, Shiny | Ay, cómo brilla | Ooh, Shiny | 哇，亮闪闪 |
-| name | The Glare | El destello | The Glare | 强光 |
-| name | The Mirror Garden | El jardín de los espejos | The Mirror Garden | 镜子花园 |
-| name | Spotlight | Bajo el reflector | Spotlight | 聚光灯下 |
-| name | Prism Lances | Lanzas de prisma | Prism Lances | 棱镜长枪 |
-| name | From Very Far Away | Desde muy, muy lejos | From Very Far Away | 来自很远的地方 |
-| name | Main Character | Energía de protagonista | Main Character | 主角光环 |
-| name | Costume Change | Cambio de vestuario | Costume Change | 换装时间 |
+| name | _same_ | Ay, cómo brilla | _same_ | 哇，亮闪闪 |
+| name | _same_ | El destello | _same_ | 强光 |
+| name | _same_ | El jardín de los espejos | _same_ | 镜子花园 |
+| name | _same_ | Bajo el reflector | _same_ | 聚光灯下 |
+| name | _same_ | Lanzas de prisma | _same_ | 棱镜长枪 |
+| name | _same_ | Desde muy, muy lejos | _same_ | 来自很远的地方 |
+| name | _same_ | Energía de protagonista | _same_ | 主角光环 |
+| name | _same_ | Cambio de vestuario | _same_ | 换装时间 |
 
 ### Stage cards · why this fight
 

@@ -339,7 +339,7 @@ ko: 문제가 하나 있어요. 제 에코들이 거울에 홀려서 아직 다 
 == Pond · after stage T2 · ooh-a-mirror
 = story.ch5.pond.canYou | your reply
 en: Can you?
-vi: Còn bạn thì đi qua nổi không?
+vi: Bạn thì sao?
 es: ¿Y tú sí puedes?
 zh: 那你走得动吗？
 ja: きみは平気？

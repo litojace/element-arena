@@ -56,7 +56,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Madame Sunny | _same_ | Chào buổi tối. Hay trưa nhỉ? Bà là Madame Sunny. Bà luôn quay về phía mặt trời. |
-| Madame Sunny | Kia không phải mặt trời đâu con. Đó là Prismell, Thú Giữ Nốt của vùng này. | Kia đâu phải mặt trời, con. Đó là Prismell, Thú Giữ Nốt ở đây. |
+| Madame Sunny | _same_ | Kia đâu phải mặt trời, con. Đó là Prismell, Thú Giữ Nốt ở đây. |
 | Madame Sunny | _same_ | Prismell giữ nốt của ánh sáng. |
 
 ### Opening · before stage T1 · nobody-knows-why
@@ -157,7 +157,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| your reply | Còn bạn, thấy gương mà đi tiếp nổi không? | Còn bạn thì đi qua nổi không? |
+| your reply | _same_ | Bạn thì sao? |
 | your reply | _same_ | Có mấy đứa? |
 | Lumoth | _same_ | …Ồ, cái gương. |
 
@@ -430,7 +430,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Prismell | _same_ | Nên ta bật sáng lên. Hết cỡ. Để không ai nhìn được nữa. |
-| Prismell | Six colors came back. One never did. So I couldn't turn it down. | Sáu màu đã trở lại. Một màu thì không. Nên ta đâu dám giảm sáng. |
+| Prismell | _same_ | Sáu màu đã trở lại. Một màu thì không. Nên ta đâu dám giảm sáng. |
 
 ### Gray · after stage T8 · favorite-rock
 
@@ -510,7 +510,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Gilt | Prismell ơi? Cho tụi mình… nếu được thì… chụp chung một tấm nha? | Prismell ơi? Mình tìm được thêm cuộn phim. Hay là… tụi mình chụp một tấm nha? |
+| Gilt | _same_ | Prismell ơi? Mình tìm được thêm cuộn phim. Hay là… tụi mình chụp một tấm nha? |
 | Prismell | _same_ | Cưng à. …MỘT tấm thôi. |
 
 ### Dusk · after stage T8 · the-photo
@@ -604,14 +604,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| name | Ooh, Shiny | Ồ, Lấp Lánh |
-| name | The Glare | Chói Lòa |
-| name | The Mirror Garden | Vườn Gương |
-| name | Spotlight | Đèn Sân Khấu |
-| name | Prism Lances | Giáo Lăng Kính |
-| name | From Very Far Away | Từ Rất Xa |
-| name | Main Character | Nhân Vật Chính |
-| name | Costume Change | Thay Trang Phục |
+| name | _same_ | Ồ, Lấp Lánh |
+| name | _same_ | Chói Lòa |
+| name | _same_ | Vườn Gương |
+| name | _same_ | Đèn Sân Khấu |
+| name | _same_ | Giáo Lăng Kính |
+| name | _same_ | Từ Rất Xa |
+| name | _same_ | Nhân Vật Chính |
+| name | _same_ | Thay Trang Phục |
 
 ### Stage cards · why this fight
 

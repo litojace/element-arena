@@ -430,7 +430,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Prismell | _same_ | だから光を強くしたの。全開に。誰にも、何も見えないように。 | _same_ | 그래서 빛을 키웠어요. 끝까지. 아무도 못 쳐다보게요. |
-| Prismell | Six colors came back. One never did. So I couldn't turn it down. | 六色は戻ったの。一色だけ、戻らなかった。だから、光を弱められなかった。 | Six colors came back. One never did. So I couldn't turn it down. | 여섯 색은 돌아왔어요. 하나만 안 돌아왔죠. 그래서 빛을 줄일 수 없었어요. |
+| Prismell | _same_ | 六色は戻ったの。一色だけ、戻らなかった。だから、光を弱められなかった。 | _same_ | 여섯 색은 돌아왔어요. 하나만 안 돌아왔죠. 그래서 빛을 줄일 수 없었어요. |
 
 ### Gray · after stage T8 · favorite-rock
 
@@ -510,7 +510,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Gilt | Prismell？あの…もし、よかったら…写真、一枚だけ？ | Prismell？フィルムがもう一本あったよ。あの…もしよかったら…一枚だけ？ | Prismell? 저기… 혹시… 사진 한 장만요? | Prismell? 필름을 하나 더 찾았어요. 저기… 혹시… 사진 한 장만요? |
+| Gilt | _same_ | Prismell？フィルムがもう一本あったよ。あの…もしよかったら…一枚だけ？ | _same_ | Prismell? 필름을 하나 더 찾았어요. 저기… 혹시… 사진 한 장만요? |
 | Prismell | _same_ | ダーリン。…一枚だけよ。 | _same_ | 자기. …딱 한 장이에요. |
 
 ### Dusk · after stage T8 · the-photo
@@ -604,14 +604,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| name | Ooh, Shiny | わぁ、キラキラ | Ooh, Shiny | 와, 반짝반짝 |
-| name | The Glare | まぶしい光 | The Glare | 섬광 |
-| name | The Mirror Garden | 鏡の庭 | The Mirror Garden | 거울 정원 |
-| name | Spotlight | スポットライト | Spotlight | 스포트라이트 |
-| name | Prism Lances | プリズムランス | Prism Lances | 프리즘 창 |
-| name | From Very Far Away | ずっと遠くから | From Very Far Away | 아주 먼 곳에서 |
-| name | Main Character | 主役オーラ全開 | Main Character | 주인공은 나야 나 |
-| name | Costume Change | 衣装チェンジ | Costume Change | 의상 체인지 |
+| name | _same_ | わぁ、キラキラ | _same_ | 와, 반짝반짝 |
+| name | _same_ | まぶしい光 | _same_ | 섬광 |
+| name | _same_ | 鏡の庭 | _same_ | 거울 정원 |
+| name | _same_ | スポットライト | _same_ | 스포트라이트 |
+| name | _same_ | プリズムランス | _same_ | 프리즘 창 |
+| name | _same_ | ずっと遠くから | _same_ | 아주 먼 곳에서 |
+| name | _same_ | 主役オーラ全開 | _same_ | 주인공은 나야 나 |
+| name | _same_ | 衣装チェンジ | _same_ | 의상 체인지 |
 
 ### Stage cards · why this fight
 
