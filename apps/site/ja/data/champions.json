@@ -74,7 +74,7 @@
    },
    {
     "id": "voltkit-sky-pirates",
-    "name": "嵐の私掠船長",
+    "name": "嵐の海賊船長",
     "rarity": "legendary"
    }
   ],
@@ -404,7 +404,7 @@
   "name": "Glacelle",
   "element": "水",
   "elementId": "water",
-  "role": "氷のコントローラー",
+  "role": "氷の足止め役",
   "description": "氷の棚からやってきた、ふわふわ浮かぶクリオネ。スローにしてからカチコチに凍らせる。本物の凍結を使える唯一のキャラ。",
   "color": "#9fe8ff",
   "health": 158,
@@ -474,7 +474,7 @@
    },
    {
     "id": "glacelle-sky-pirates",
-    "name": "霜の私掠船",
+    "name": "霜の海賊",
     "rarity": "legendary"
    }
   ],
@@ -643,7 +643,7 @@
   "element": "光",
   "elementId": "light",
   "role": "オールラウンダー",
-  "description": "光る粉をまく、もふもふの蛾。どの距離でもバランスよし。着火で押し合いをスピード勝負に変える。",
+  "description": "光る粉をまく、もふもふの蛾。どの距離でもバランスよし。着火すれば、どんな戦いもスピード勝負に。",
   "color": "#86f0c0",
   "health": 141,
   "speed": 265,
@@ -700,7 +700,7 @@
    },
    {
     "id": "lumoth-goldmend",
-    "name": "ルーメン聖遺物",
+    "name": "光の聖遺物",
     "rarity": "mythical"
    },
    {
@@ -1145,7 +1145,7 @@
    {
     "name": "鬼火",
     "icon": "ghostfire",
-    "description": "3つの鬼火が相手を焼いて照らし出す（照らし）。",
+    "description": "3つの鬼火が相手を焼いて照らし出す（照らされ中）。",
     "kind": "barrage",
     "damage": 6,
     "cooldown": 12,

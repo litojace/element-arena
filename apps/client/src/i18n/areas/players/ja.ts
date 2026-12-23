@@ -275,7 +275,7 @@ const lines: Lines<typeof players> = {
   "players.ranks.kicker": "シーズン · {season}",
   "players.ranks.kickerEnds": "シーズン · {season} · 残り{time}",
   "players.ranks.scope": "誰のランク",
-  "players.ranks.scope.road": "ロード",
+  "players.ranks.scope.road": "ランクロード",
   "players.ranks.scope.everyone": "全体",
   "players.ranks.scope.friends": "フレンド",
   "players.ranks.scope.season": "シーズン",
@@ -288,7 +288,7 @@ const lines: Lines<typeof players> = {
   "players.ranks.rules.count":
     "数えるのは他のプレイヤーとの確定した試合だけ。ボット戦や誰かが抜けた試合ではレートは変わらないよ。",
   "players.ranks.rules.road":
-    "ロードは{tiers}つのティアで、それぞれ3段階（III、II、I）。ティアに到達するとその称号とコインがもらえるよ。1回だけで、あとでレートが下がってもそのまま。称号はプロフィールで装備してね。",
+    "ランクロードは{tiers}つのティアで、それぞれ3段階（III、II、I）。ティアに到達するとその称号とコインがもらえるよ。1回だけで、あとでレートが下がってもそのまま。称号はプロフィールで装備してね。",
   "players.ranks.rules.shield":
     "新しいティアに上がると{shield}ももらえるよ。そのティアから落ちるはずの最初の負けで、ティアの最初の段階に踏みとどまれる。",
   "players.ranks.rules.shieldWord": "シールド",
@@ -309,11 +309,11 @@ const lines: Lines<typeof players> = {
   "players.cup.title": "週末カップ",
   "players.cup.live": "開催中 · 残り{time}",
   "players.cup.final": "最終順位 · 報酬配布済み",
-  "players.cup.next": "次のGolden Hourまで{time}",
+  "players.cup.next": "次のゴールデンアワーまで{time}",
   "players.cup.when":
-    "金〜日、太平洋時間の夜6〜9時（Golden Hour）：プレイヤーとの対戦は全部ポイントに！",
+    "金〜日、太平洋時間の夜6〜9時（ゴールデンアワー）：プレイヤーとの対戦は全部ポイントに！",
   "players.cup.you.none":
-    "まだポイントなし：Golden Hourにプレイヤーと戦えばランクイン！",
+    "まだポイントなし：ゴールデンアワーにプレイヤーと戦えばランクイン！",
   "players.cup.you.placing": "{points}pt · あと{n}戦で順位がつくよ",
   "players.cup.you.placed":
     "いま{place}位 · {points}pt · {coins}コインもらえる",
@@ -338,7 +338,7 @@ const lines: Lines<typeof players> = {
   "players.cup.preview.reward": "1位の報酬",
   "players.cup.preview.how": "手に入れ方",
   "players.cup.preview.howText":
-    "週末の順位で1位に：Golden Hour（金〜日、太平洋時間の夜6〜9時）にプレイヤーと{min}戦以上対戦しよう。",
+    "週末の順位で1位に：ゴールデンアワー（金〜日、太平洋時間の夜6〜9時）にプレイヤーと{min}戦以上対戦しよう。",
   "players.cup.preview.only": "ここだけ",
   "players.cup.preview.onlyText":
     "ショップでは売ってないよ：カップ王者だけが着けられる。また優勝しても、持てるのは1つだけ。",
@@ -376,9 +376,9 @@ const lines: Lines<typeof players> = {
   "players.ranks.reportPhoto": "{name}の写真。通報する",
   "players.ranks.reportThis": "この写真を通報",
   "players.ranks.yourRow": "あなたの順位",
-  "players.ranks.placing": "決定戦中 · あと{n}",
+  "players.ranks.placing": "ランク決定戦中 · あと{n}",
   "players.ranks.join": "プレイヤーに1勝すると載るよ",
-  "players.ranks.placingList": "決定戦中：{players}",
+  "players.ranks.placingList": "ランク決定戦中：{players}",
   "players.ranks.placingOne": "{name}（あと{n}）",
   "players.ranks.head.player": "プレイヤー",
   "players.ranks.head.rating": "レート",
@@ -414,9 +414,9 @@ const lines: Lines<typeof players> = {
   "players.history.again.easy": "かんたんボットと再戦",
   "players.history.again.normal": "ふつうボットと再戦",
   "players.history.again.hard": "むずかしいボットと再戦",
-  "players.history.vsBot.easy": "vs よわボット",
+  "players.history.vsBot.easy": "vs かんたんボット",
   "players.history.vsBot.normal": "vs ふつうボット",
-  "players.history.vsBot.hard": "vs つよボット",
+  "players.history.vsBot.hard": "vs むずかしいボット",
   "players.history.vs": "vs {name}",
   "players.history.vsMore": "vs {name} +{n}",
   "players.history.ago.now": "さっき",

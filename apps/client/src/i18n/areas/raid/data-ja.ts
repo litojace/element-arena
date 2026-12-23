@@ -8,14 +8,14 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.prism-lance.tip": "細い赤のレーンがロックされたら横によける。",
   "raid.attack.fan-display": "扇の舞",
   "raid.attack.fan-display.summary":
-    "番号付きの扇形が6つ出る。撃つのは紋章と同じ色だけ。",
+    "番号付きの扇形が6つ出る。発射されるのは紋章と同じ色だけ。",
   "raid.attack.fan-display.tip":
     "紋章の色と番号が同じ扇形だけが発射される。そこから出よう。",
   "raid.attack.glare": "まぶしい光",
   "raid.attack.glare.summary":
     "白い紋章が光る前に目をそらして、1.5秒の目くらましを防ごう。",
   "raid.attack.glare.tip":
-    "目の警告がたまったらボスから狙いをそらす。タッチ操作なら「目をそらす」を長押し。Mystowlのウィングクロークは中の仲間を守る。",
+    "目の警告がたまったらボスから狙いをそらす。タッチ操作なら「目をそらす」を長押し。Mystowlの翼のマントは中の仲間を守る。",
   "raid.attack.refraction": "屈折",
   "raid.attack.refraction.summary": "マークされた2本の光線から出よう。",
   "raid.attack.refraction.tip":
@@ -139,9 +139,9 @@ const lines: Lines<typeof raidData> = {
     "同時にマークされた一列3つの間欠泉が順番に噴き出す（点の数が順番）。線に沿ってじゃなく、横に出よう。",
   "raid.attack.nightfall": "夜の帳",
   "raid.attack.nightfall.summary":
-    "庭が真っ暗に。月明かりの池かランタンの光の中に立とう。",
+    "庭が真っ暗に。床の月明かりかランタンの光の中に立とう。",
   "raid.attack.nightfall.tip":
-    "闇が庭を飲み込む。安全なのは灯ったランタンと光る月明かりの池だけ。闇が閉じる前に入ろう。ジャンプでは越えられず、呪いも1つ増える。",
+    "闇が庭を飲み込む。安全なのは灯ったランタンと床の月明かりの中だけ。闇が閉じる前に入ろう。ジャンプでは越えられず、呪いも1つ増える。",
   "raid.attack.pounce": "影の飛びかかり",
   "raid.attack.pounce.summary":
     "体が順番に飛びかかる。円から出よう。最後が本物。",
@@ -157,7 +157,7 @@ const lines: Lines<typeof raidData> = {
     "波紋がついてきてロックされる。島に連れていって降りよう。",
   "raid.attack.dive.tip":
     "波紋がついてきたら島に連れていき、ロック前に降りよう。陸に浮上して座礁する。",
-  "raid.attack.wave": "大津波",
+  "raid.attack.wave": "ビッグウェーブ",
   "raid.attack.wave.summary":
     "波がアリーナを薙ぐ。低い波はジャンプ、高い波は島へ。",
   "raid.attack.wave.tip":
@@ -340,7 +340,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.gloomshade.1.objective":
     "ランタンを灯し続ける。明るいタイルに立とう。",
   "raid.chapter.gloomshade.1.detail":
-    "影の突撃はInkpurrじゃなく一番近い影から来る。影の手で床の半分が暗くなるので明るいタイルに立とう。ランタンが消えたら2回叩いて灯し直す。Inkpurrを叩き続けてスタンゲージをためるとコアが露出する。",
+    "影の突撃はInkpurrじゃなく一番近い影から来る。影の手で床の半分が暗くなるので明るいタイルに立とう。ランタンが消えたら2回叩いて灯し直す。Inkpurrを叩き続けてスタン値をためるとコアが露出する。",
   "raid.chapter.gloomshade.2": "真夜中",
   "raid.chapter.gloomshade.2.objective": "本物を見つけよう。呪いは散開。",
   "raid.chapter.gloomshade.2.detail":
@@ -416,7 +416,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.grumblecrag.2.objective":
     "素早く柱を壊す。フェイントに注意。",
   "raid.chapter.ascendant.grumblecrag.2.detail":
-    "スラムが途中で連射や噴火に変わることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。復活のためにかがんだ人を狙ってくる。連射は噴火につながる。",
+    "スラムが途中で連射や噴火に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。復活のためにかがんだ人を狙ってくる。連射は噴火につながる。",
   "raid.chapter.ascendant.grumblecrag.3": "覚醒の心臓",
   "raid.chapter.ascendant.grumblecrag.3.objective":
     "柱でコアを開く。連続攻撃を生き延びよう。",
@@ -429,9 +429,9 @@ const lines: Lines<typeof raidData> = {
     "大波の壁はジャンプで越えられない。通るときは穏やかな水のレーンか島に立とう。泡の扇や外れた潜りは間欠泉につながり、止まって攻撃すると間欠泉ラインが飛んでくる。",
   "raid.chapter.ascendant.tidewyrm.2": "光なき深海",
   "raid.chapter.ascendant.tidewyrm.2.objective":
-    "素早く座礁させる。曲がる波紋に注意。",
+    "素早く座礁させる。途中で変わる波紋に注意。",
   "raid.chapter.ascendant.tidewyrm.2.detail":
-    "潜りの波紋が沈んで間欠泉ラインに変わることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。大波の壁が通り過ぎると、足元から間欠泉が噴き出す。復活のためにかがんだ人を狙ってくる。",
+    "潜りの波紋が沈んで間欠泉ラインに変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。大波の壁が通り過ぎると、足元から間欠泉が噴き出す。復活のためにかがんだ人を狙ってくる。",
   "raid.chapter.ascendant.tidewyrm.3": "覚醒の潮",
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "座礁させよう。連続攻撃を生き延びよう。",
@@ -441,7 +441,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.gloomshade.1.objective":
     "夜の帳の前に光の中へ。飛びかかりは全部よけよう。",
   "raid.chapter.ascendant.gloomshade.1.detail":
-    "早めに分身する。夜の帳で庭が暗くなる。安全なのは灯ったランタンと月明かりの池だけで、池は今いる場所には出ない。体が順番に飛びかかり、本物は最後に着地する。突撃の最後は、追った相手への飛びかかり。",
+    "早めに分身する。夜の帳で庭が暗くなる。安全なのは灯ったランタンと床の月明かりの中だけで、月明かりは今いる場所には差さない。体が順番に飛びかかり、本物は最後に着地する。突撃の最後は、追った相手への飛びかかり。",
   "raid.chapter.ascendant.gloomshade.2": "インクの潮",
   "raid.chapter.ascendant.gloomshade.2.objective":
     "ランタンを灯し続ける。床と飛びかかりを同時に見よう。",
@@ -461,7 +461,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.2.objective":
     "速く、はっきり伝える。変化する鼻たたきつけに注意。",
   "raid.chapter.ascendant.somnara.2.detail":
-    "鼻たたきつけが途中で流れ星に変わることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。",
+    "鼻たたきつけが途中で流れ星に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。",
   "raid.chapter.ascendant.somnara.3": "覚醒の夢",
   "raid.chapter.ascendant.somnara.3.objective":
     "連続攻撃を生き延びる。合図を出し続けよう。",
@@ -474,9 +474,9 @@ const lines: Lines<typeof raidData> = {
     "日食が天窓を暗くする。日光がそこに落ち、光は別の窓から開く（最初から表示される）。影のプリズムはその人を通る光をさえぎるので、仲間か鏡が1歩離れて光を当てて浄化しよう。外れたランスはあなたのまわりに光輪を閉じる。",
   "raid.chapter.ascendant.prismatail.2": "天頂のガラス",
   "raid.chapter.ascendant.prismatail.2.objective":
-    "光を動かし続ける。曲がるランスに注意。",
+    "光を動かし続ける。途中で変わるランスに注意。",
   "raid.chapter.ascendant.prismatail.2.detail":
-    "プリズムランスが途中で光輪プレスに曲がることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。日食が着くと、古い光の中にいた人にランスが飛ぶ。光輪が閉じる間もランスが来ることがある。復活のためにかがんだ人を狙ってくる。",
+    "プリズムランスが途中で光輪プレスに変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。日食が着くと、古い光の中にいた人にランスが飛ぶ。光輪が閉じる間もランスが来ることがある。復活のためにかがんだ人を狙ってくる。",
   "raid.chapter.ascendant.prismatail.3": "覚醒のコロナ",
   "raid.chapter.ascendant.prismatail.3.objective":
     "2本のルート、動く太陽。連続攻撃を生き延びよう。",
@@ -489,9 +489,9 @@ const lines: Lines<typeof raidData> = {
     "消し風がかがり火を通るレーンに吹く。輪に誰もいない炎は消え、輪の中の人は守られる。結ばれた芯はかがり火2つをつなぐ。導火線が尽きる前に、両方の輪に人がいる間だけ火がつく。",
   "raid.chapter.ascendant.emberwing.2": "つながれた炎",
   "raid.chapter.ascendant.emberwing.2.objective":
-    "火の番はその場をキープ。曲がる急降下に注意。",
+    "火の番はその場をキープ。途中で変わる急降下に注意。",
   "raid.chapter.ascendant.emberwing.2.detail":
-    "急降下が途中で消し風に変わることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。芯に火をつけると、Lumiwickが新しい炎の1つに吹きかける。火の番は耐えて。耐えた火の番には火の粉が降る。復活のためにかがんだ人を狙ってくる。",
+    "急降下が途中で消し風に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。芯に火をつけると、Lumiwickが新しい炎の1つに吹きかける。火の番は耐えて。耐えた火の番には火の粉が降る。復活のためにかがんだ人を狙ってくる。",
   "raid.chapter.ascendant.emberwing.3": "覚醒のランタン",
   "raid.chapter.ascendant.emberwing.3.objective":
     "3本の芯、ひと呼吸。連続攻撃を生き延びよう。",
@@ -504,9 +504,9 @@ const lines: Lines<typeof raidData> = {
     "ミラーチャージでFizzは＋、Crackleは－、プレイヤーも全員＋か－にマークされる。双子を放電できるのは反対の記号だけ（同じ記号ははじかれる）。手分けして時間内に2体とも放電させないと、帯電した方がオーバーロードする。1人だと途中で記号が反転する。リンクビームはジャンプ、突進レーンは両方から出よう。",
   "raid.chapter.ascendant.storm-twins.2": "オーバーチャージ",
   "raid.chapter.ascendant.storm-twins.2.objective":
-    "ショートを分担。曲がる突進に注意。",
+    "ショートを分担。途中で変わる突進に注意。",
   "raid.chapter.ascendant.storm-twins.2.detail":
-    "ショートでリンクが過充電され、ジャンプで越えられない太い光線になる。みんなで乗って衝撃を分けないとコート全体に放電する。分けた地面は静電気になるので降りよう。2人立っているとミラーチャージ中も攻撃が続き、3人だと双子が連鎖とクラップを両方撃つ。ツインラッシュが途中でリンクビームに変わることも。新しい警告は全部表示される。復活のためにかがんだ人を狙ってくる。",
+    "ショートでリンクが過充電され、ジャンプで越えられない太い光線になる。みんなで乗って衝撃を分けないとコート全体に放電する。分けた地面は静電気になるので降りよう。2人立っているとミラーチャージ中も攻撃が続き、3人だと双子が連鎖とクラップを両方撃つ。ツインラッシュが途中でリンクビームに変わることも。新しい予告は最初から出る。復活のためにかがんだ人を狙ってくる。",
   "raid.chapter.ascendant.storm-twins.3": "覚醒の嵐",
   "raid.chapter.ascendant.storm-twins.3.objective":
     "2つの心臓、1つの嵐。連続攻撃を生き延びよう。",
@@ -553,11 +553,10 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.gloomshade.lumoth":
     "近くのランタンを灯し直して、まわりの仲間の呪いを浄化する。",
   "raid.perk.gloomshade.mystowl":
-    "分身をすり抜ける。本物のInkpurrを狙うと全員にマークされる。",
+    "分身をすり抜ける。本物のInkpurrに当てると、みんなに見える印がつく。",
   "raid.perk.gloomshade.duskveil":
-    "本物のInkpurrの近くに吊るすと、その光で6秒間チームに正体がバレる。",
-  "raid.perk.gloomshade.pyranda":
-    "消えたランタンにモルタルが落ちると灯し直す。",
+    "本物のInkpurrの近くに吊るすと、その光が6秒間、どれが本物かチーム全員に教える。",
+  "raid.perk.gloomshade.pyranda": "消えたランタンに焼き栗が落ちると灯し直す。",
   "raid.perk.gloomshade.sunbara":
     "温泉の中か、サンリンクでつながった仲間の呪いを浄化する。",
   "raid.perk.gloomshade.wombolder":
@@ -580,9 +579,9 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.prismatail.lumoth":
     "4秒間、あなたに届いた光が近くの仲間に広がる。",
   "raid.perk.prismatail.mystowl":
-    "ウィングクロークで近くの仲間をまぶしい光から守る。",
+    "翼のマントで近くの仲間をまぶしい光から守る。",
   "raid.perk.prismatail.duskveil":
-    "レイスが通過したプリズムランスの区間を飲み込む。",
+    "亡霊が通過したプリズムランスの区間を飲み込む。",
   "raid.perk.prismatail.glacelle": "氷が4秒間、陽の光をリレーする。",
   "raid.perk.prismatail.halcyra":
     "横切ったプリズムランスのレーンを全部断ち切る。",
@@ -592,7 +591,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.emberwing.tidefin": "ダッシュの通り道の炎の床と急降下の跡を消す。",
   "raid.perk.emberwing.auralynx":
     "ダイブボムを跳ね返すとLumiwickのスタン値+20。",
-  "raid.perk.emberwing.lumoth": "羽の粉が飛んでいるLumiwickにフルダメージ。",
+  "raid.perk.emberwing.lumoth": "羽の鱗粉が飛んでいるLumiwickにフルダメージ。",
   "raid.perk.emberwing.pyranda": "着弾したかがり火を灯す。",
   "raid.perk.emberwing.glacelle": "咲いた場所の炎の床と急降下の跡を消す。",
   "raid.perk.emberwing.halcyra":
@@ -606,7 +605,7 @@ const lines: Lines<typeof raidData> = {
     "リンクビームを双子に跳ね返してスタン値+20。",
   "raid.perk.storm-twins.terradon": "閉じた甲羅が極性のダメージを防ぐ。",
   "raid.perk.storm-twins.duskveil":
-    "レイスが触れた双子を相方の方へ引き寄せ、リンクビームを短くする。",
+    "亡霊が触れた双子を相方の方へ引き寄せ、リンクビームを短くする。",
   "raid.perk.storm-twins.coilemur":
     "引力にかかった双子があなたの方へ流れ、リンクビームが短くなる。",
   "raid.perk.storm-twins.halcyra":
@@ -617,9 +616,9 @@ const lines: Lines<typeof raidData> = {
     "地中にいる間（トンネル）、極性が効かない。",
 
   "raid.skill.stone-shell": "石の甲羅",
-  "raid.skill.burrow-rush-and-landslide": "潜行ラッシュと地すべり",
-  "raid.skill.warm-spring-and-sunlink": "ぬくぬく温泉とサンリンク",
-  "raid.skill.aura-quill-and-focus-shot": "オーラクイルとフォーカスショット",
+  "raid.skill.burrow-rush-and-landslide": "穴掘りラッシュと地すべり",
+  "raid.skill.warm-spring-and-sunlink": "ぽかぽか温泉とサンリンク",
+  "raid.skill.aura-quill-and-focus-shot": "オーラの羽根と集中ショット",
   "raid.skill.electric-affinity": "電気の相性",
 
   "raid.reward.stormsplitter": "嵐を裂く者",
@@ -628,7 +627,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.lightning-strike": "落雷の登場演出",
   "raid.reward.lightning-strike.description": "黄色と青の2本の光の間から登場",
   "raid.reward.eye-of-the-storm": "嵐の目",
-  "raid.reward.conductor-frame": "コンダクター枠",
+  "raid.reward.conductor-frame": "コンダクターフレーム",
   "raid.reward.conductor-frame.description": "黄色と青のアークで結ばれた銅の角",
   "raid.reward.spark-aura": "スパークオーラ",
   "raid.reward.spark-aura.description": "黄色と青の火花がキャラの足元を回る",
@@ -647,8 +646,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.firefall": "火の雨の登場演出",
   "raid.reward.firefall.description": "光る羽のシャワーの中から登場",
   "raid.reward.wingbreaker": "芯を消す者",
-  "raid.reward.brazier-frame": "かがり火枠",
-  "raid.reward.brazier-frame.description": "角が燃えるダークブロンズの枠",
+  "raid.reward.brazier-frame": "かがり火フレーム",
+  "raid.reward.brazier-frame.description": "角が燃えるダークブロンズのフレーム",
   "raid.reward.ember-aura": "エンバーオーラ",
   "raid.reward.ember-aura.description": "光る輪のまわりを温かい火の粉が漂う",
   "raid.reward.feather-fall": "フェザーフォール",
@@ -666,8 +665,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.sunburst": "サンバーストの登場演出",
   "raid.reward.sunburst.description": "金色の光線がはじける中から登場",
   "raid.reward.sunshatter": "太陽を砕く者",
-  "raid.reward.stained-glass": "ステンドグラス枠",
-  "raid.reward.stained-glass.description": "虹色クリスタルのアイコン枠",
+  "raid.reward.stained-glass": "ステンドグラスフレーム",
+  "raid.reward.stained-glass.description": "虹色クリスタルのフレーム",
   "raid.reward.halo-aura": "ヘイローオーラ",
   "raid.reward.halo-aura.description": "プリズム水晶が回る金色の光輪",
   "raid.reward.rainbow-fan": "レインボーファン",
@@ -685,8 +684,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.mountainborn": "山生まれの登場演出",
   "raid.reward.mountainborn.description": "毎ラウンド小石がはじける中から登場",
   "raid.reward.mountain-conqueror": "山の征服者",
-  "raid.reward.conqueror": "征服者枠",
-  "raid.reward.conqueror.description": "光るコアのある彫刻石のアイコン枠",
+  "raid.reward.conqueror": "征服者フレーム",
+  "raid.reward.conqueror.description": "光るコアのある彫刻石のフレーム",
   "raid.reward.mountain-aura": "マウンテンオーラ",
   "raid.reward.mountain-aura.description": "キャラの足元に金色の輪",
   "raid.reward.rockslide-flex": "岩山マッスル",
@@ -709,8 +708,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.riptide": "激流の登場演出",
   "raid.reward.riptide.description": "毎ラウンド水しぶきから飛び出す",
   "raid.reward.leviathans-bane": "リヴァイアサンの天敵",
-  "raid.reward.reef": "リーフ枠",
-  "raid.reward.reef.description": "真珠付きのサンゴのアイコン枠",
+  "raid.reward.reef": "リーフフレーム",
+  "raid.reward.reef.description": "真珠付きのサンゴのフレーム",
   "raid.reward.tidal-aura": "タイダルオーラ",
   "raid.reward.tidal-aura.description": "キャラの足元でうねる水の輪",
   "raid.reward.splashdown": "スプラッシュダウン",
@@ -725,10 +724,10 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.dusk-colors": "黄昏を歩く者",
   "raid.reward.moonlit-skin": "月下の旅人",
   "raid.reward.shadowstep": "シャドウステップの登場演出",
-  "raid.reward.shadowstep.description": "毎ラウンド影の池から現れる",
+  "raid.reward.shadowstep.description": "毎ラウンド影の中から現れる",
   "raid.reward.nights-end": "夜の終わり",
-  "raid.reward.crescent": "三日月枠",
-  "raid.reward.crescent.description": "金色の月がある夜空色のアイコン枠",
+  "raid.reward.crescent": "三日月フレーム",
+  "raid.reward.crescent.description": "金色の月がある夜空色のフレーム",
   "raid.reward.nightmote": "ホタルオーラ",
   "raid.reward.nightmote.description": "ランタンの光のホタルが足元を回る",
   "raid.reward.crescent-bow": "三日月のおじぎ",
@@ -747,9 +746,9 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.dreamdrift": "夢ただよいの登場演出",
   "raid.reward.dreamdrift.description": "きらめく夢の泡の雲に乗って登場",
   "raid.reward.lucid-legend": "明晰夢レジェンド",
-  "raid.reward.moonglass": "ムーングラス枠",
+  "raid.reward.moonglass": "ムーングラスフレーム",
   "raid.reward.moonglass.description":
-    "銀の三日月が付いたガラスのようなラベンダー枠",
+    "銀の三日月が付いたガラスのようなラベンダーフレーム",
   "raid.reward.lullaby-aura": "子守唄オーラ",
   "raid.reward.lullaby-aura.description": "ふわふわの音符がキャラの足元を回る",
   "raid.reward.sweet-dreams": "いい夢見てね",
@@ -834,7 +833,7 @@ const lines: Lines<typeof raidData> = {
   "raid.rite.sharing.text": "エネルギーを拾うと近くの仲間に必殺技ゲージ12。",
   "raid.rite.core": "コアハンター",
   "raid.rite.core.text": "露出したコアへの攻撃で、毎秒1回追加で8ダメージ。",
-  "raid.rite.rescue": "お助けにゃんこ",
+  "raid.rite.rescue": "お助け肉球",
   "raid.rite.rescue.text": "復活が35%速くなり、体力が15%多く戻る。",
   "raid.rite.courage": "最後の光",
   "raid.rite.courage.text": "体力が半分未満のとき、与えるダメージ20%アップ。",

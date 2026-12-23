@@ -301,7 +301,7 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Pets                     | Thú cưng                    | Mascotas                             | 宠物               | ペット                         | 펫                   |
 | Skin                     | skin                        | skin                                 | 皮肤               | スキン                         | 스킨                 |
 | Aura                     | Hào quang                   | Aura                                 | 光环               | オーラ                         | 오라                 |
-| Portrait frame           | Khung avatar                | Marco de retrato                     | 头像框             | アイコン枠                     | 프레임               |
+| Portrait frame           | Khung avatar                | Marco de retrato                     | 头像框             | フレーム                       | 프레임               |
 | Damage                   | Dame                        | Daño                                 | 伤害               | ダメージ                       | 피해 / 딜량          |
 | Round                    | hiệp                        | ronda                                | 局                 | ラウンド                       | 라운드               |
 | Dash                     | Lướt                        | Impulso                              | 冲刺               | ダッシュ                       | 대시                 |
