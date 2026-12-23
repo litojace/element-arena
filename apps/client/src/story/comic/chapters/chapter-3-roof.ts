@@ -7,13 +7,13 @@
  */
 import type { Comic, ComicActor, ComicPage, ComicPanel } from "../comic-types";
 
-/** Its lantern in its lap. */
+/** Its lantern stands on the tiles before it, between its hands. */
 const DUSKVEIL = {
   who: "duskveil",
   pose: "sit",
   facing: "down",
   emptyHands: true,
-  has: { picture: "gardens-held-lantern", x: 0, up: -5, width: 25 },
+  has: { picture: "gardens-held-lantern", x: 0, up: -18, width: 25 },
 } satisfies Partial<ComicActor>;
 
 const ROOF: ComicPanel["props"] = [
