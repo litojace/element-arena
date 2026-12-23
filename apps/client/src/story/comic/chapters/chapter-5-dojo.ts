@@ -177,7 +177,7 @@ const someoneInThePond: ComicPanel = {
     SUNBARA,
     {
       who: "halcyra",
-      echo: true,
+      echo: "dense",
       pose: "idle",
       facing: "right",
       noShadow: "in the water",
@@ -188,7 +188,7 @@ const someoneInThePond: ComicPanel = {
     },
     {
       who: "lumoth",
-      echo: true,
+      echo: "dense",
       pose: "idle",
       facing: "left",
       noShadow: "in the water",
