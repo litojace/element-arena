@@ -49,7 +49,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changes.other":
     "{n} cambios de misión gratis al día; cambiar una misión reinicia su progreso.",
   "progress.missions.together":
-    "Una misión marcada En equipo necesita amigos: cámbiala por una que puedas hacer solito.",
+    "Una misión marcada En equipo necesita amigos: cámbiala por una que puedas hacer por tu cuenta.",
   "progress.missions.tapHint": "Toca una misión para ver cómo completarla.",
   "progress.missions.empty.title": "Aún no hay misiones",
   "progress.missions.empty.text":
@@ -81,7 +81,7 @@ const lines: Lines<typeof progress> = {
   "progress.mission.minutes-10": "Juega 10 minutos",
   "progress.mission.pvp-wins-2": "Gana 2 partidas contra jugadores",
   "progress.mission.daily-1": "Supera un raid con Voltkit o Auralynx",
-  "progress.mission.revives-3": "Ayuda a revivir a 3 aliados en raids",
+  "progress.mission.revives-3": "Ayuda a reanimar a 3 aliados en raids",
   "progress.mission.earth-water": "Gana una partida con Terradon o Tidefin",
   "progress.mission.fire-light": "Gana una partida con Cindrake o Lumoth",
   "progress.mission.electric-aura": "Gana una partida con Voltkit o Auralynx",
@@ -89,10 +89,10 @@ const lines: Lines<typeof progress> = {
   "progress.mission.hard-bot": "Vence a un bot en Difícil",
   "progress.mission.bot-wins-3": "Gana 3 partidas contra bots",
   "progress.mission.raids-2": "Supera 2 raids",
-  "progress.mission.raid-solo-1": "Supera un raid tú solito",
+  "progress.mission.raid-solo-1": "Supera un raid por tu cuenta",
   "progress.mission.ults-8": "Usa tu definitiva 8 veces",
   "progress.mission.raid-party": "Supera un raid con un amigo",
-  "progress.mission.raid-p3": "Supera 2 raids tú solito",
+  "progress.mission.raid-p3": "Supera 2 raids por tu cuenta",
   "progress.mission.raid-flawless": "Supera un raid sin que nadie caiga",
   "progress.mission.teams-unharmed": "Gana un 2v2 sin que te noqueen",
   "progress.mission.feat-1": "Completa una hazaña de jefe",
@@ -232,7 +232,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.ultimate-overload.text":
     "Las definitivas cargan cuatro veces más rápido. Orbes de energía y rondas cortas mantienen la presión.",
   "progress.journey.arcade.ultimate-overload.tip":
-    "Espera definitivas de ambos lados. Guarda tu dash para los ataques grandes.",
+    "Espera Definitivas de ambos lados. Guarda tu impulso para los ataques grandes.",
   "progress.journey.arcade.move": "Haz tu jugada",
   "progress.journey.arcade.way": "Juega a tu modo",
   "progress.journey.arcade.wayText":
@@ -306,7 +306,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "Poder de {pet}",
   "progress.pets.wakeGroup": "Despierta su poder",
   "progress.pets.fair":
-    "Los poderes funcionan contra bots, jefes y la Torre, y los bots traen una mascota de la misma especie. Contra personas, tu mascota solo te hace compañía. Tu mascota sigue siendo tuya cuando su poder duerme; los aspectos son tuyos para siempre.",
+    "Los poderes funcionan contra bots, jefes y la Spire, y los bots traen una mascota de la misma especie. Contra personas, tu mascota solo te hace compañía. Tu mascota sigue siendo tuya cuando su poder duerme; los aspectos son tuyos para siempre.",
   "progress.pets.power.mend": "Sanar",
   "progress.pets.power.mend.text":
     "Cuando te golpean: 10% de probabilidad de curar 5% de tu vida.",
