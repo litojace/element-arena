@@ -4,7 +4,7 @@ import type { PictureProp } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
 /** On the sand past the boardwalk's end, where the Echoes play. */
-const SAND = 17;
+const SAND = 20;
 /** What they play with. */
 const PEARLS: PictureProp = {
   picture: "shallows-pearls",
