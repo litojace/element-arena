@@ -16,7 +16,7 @@ const lines: Lines<typeof results> = {
   "results.xp.from.firstWin": "Primera victoria {n}",
   "results.xp.from.missions": "Misiones {n}",
   "results.xp.from.spark": "Spark {n}",
-  "results.xp.level": "Nv. {level}",
+  "results.xp.level": "Nv {level}",
   "results.xp.progress": "{into} / {needed} XP",
   "results.xp.max": "Nivel máximo",
   "results.xp.gain": "+{n} XP",
@@ -32,7 +32,7 @@ const lines: Lines<typeof results> = {
   "results.rank.top": "El rango más alto",
   "results.rank.burst.shield": "¡Escudo!",
   "results.rank.burst.ranked": "¡Con rango!",
-  "results.rank.burst.newTier": "¡Subidón!",
+  "results.rank.burst.newTier": "¡Nuevo rango!",
   "results.rank.burst.up": "¡Ascenso!",
 
   "results.season.label": "Temporada",
@@ -98,9 +98,9 @@ const lines: Lines<typeof results> = {
 
   "results.recap.you": "tú",
   "results.recap.player": "Jugador",
-  "results.recap.dealt": "Dado",
+  "results.recap.dealt": "Hecho",
   "results.recap.dealt.title": "Daño hecho",
-  "results.recap.taken": "Sufrido",
+  "results.recap.taken": "Recibido",
   "results.recap.taken.title": "Daño recibido",
   "results.recap.kos": "KOs",
   "results.recap.kos.title": "Derribos",
@@ -129,7 +129,7 @@ const lines: Lines<typeof results> = {
   "results.coach.key.stick": "PALANCA",
   "results.coach.key.attack": "ATAQUE",
   "results.coach.key.skill": "HABILIDAD",
-  "results.coach.key.dash": "DASH",
+  "results.coach.key.dash": "IMPULSO",
   "results.coach.key.goal": "META",
   "results.coach.move.touch":
     "Arrastra el lado izquierdo de la pantalla para moverte",
@@ -138,7 +138,7 @@ const lines: Lines<typeof results> = {
   "results.coach.attack": "Ataque básico (mantén para seguir golpeando)",
   "results.coach.skill.touch": "Toca un botón de habilidad",
   "results.coach.skill": "Usa una habilidad",
-  "results.coach.dash.touch": "Toca Dash para esquivar un ataque",
+  "results.coach.dash.touch": "Toca Impulso para esquivar un ataque",
   "results.coach.dash": "Usa el impulso para esquivar un ataque",
 
   "results.gift.aria": "Regalo diario",
