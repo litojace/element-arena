@@ -47,7 +47,7 @@ const ends = (fx: Fx, w: LiveWire) => {
 };
 
 /** The copper hairs of its cut end, fanned round `way`. */
-function frayed(fx: Fx, p: Pt, way: number, long: number, alpha: number) {
+function frayed(g: G, p: Pt, way: number, long: number, alpha: number) {
   for (const [w, color] of [
     [3.6, INK],
     [1.7, COPPER.body],
@@ -55,9 +55,12 @@ function frayed(fx: Fx, p: Pt, way: number, long: number, alpha: number) {
     for (let i = -2; i <= 2; i++) {
       const a = way + i * 0.34,
         l = long * (1 - 0.12 * Math.abs(i));
-      fx.solid
-        .lineStyle(w, color, alpha)
-        .lineBetween(p.x, p.y, p.x + Math.cos(a) * l, p.y + Math.sin(a) * l);
+      g.lineStyle(w, color, alpha).lineBetween(
+        p.x,
+        p.y,
+        p.x + Math.cos(a) * l,
+        p.y + Math.sin(a) * l,
+      );
     }
 }
 
@@ -109,7 +112,7 @@ export function holdLiveWire(scene: Phaser.Scene, wire: LiveWire) {
         drawCable(behind, stretch(0.5 + cut, 1), wide, skin, alpha);
       } else drawCable(behind, stretch(0, 1), wide, skin, alpha);
       if (out >= 1) loop(fx, w, side, skin, alpha);
-      else frayed(fx, to, Math.atan2(to.y - from.y, to.x - from.x), 10, 1);
+      else frayed(behind, to, Math.atan2(to.y - from.y, to.x - from.x), 10, 1);
       // The current runs along it, more of it the tighter it is.
       if (m.gone <= 0 && out >= 1)
         liveCurrent(
@@ -151,7 +154,7 @@ function loop(
       };
     }),
     end = line[line.length - 1];
-  frayed(fx, end, side < 0 ? -0.7 : Math.PI + 0.7, 10, alpha);
+  frayed(fx.solid, end, side < 0 ? -0.7 : Math.PI + 0.7, 10, alpha);
   drawCable(fx.solid, line, 4.4, skin, alpha);
 }
 
@@ -182,7 +185,7 @@ function windup(
       };
     });
   drawCable(fx.solid, line, 5, RUBBER, show);
-  frayed(fx, line[8], angle * 0.5 - Math.PI / 4, 9, show);
+  frayed(fx.solid, line[8], angle * 0.5 - Math.PI / 4, 9, show);
 }
 
 /** Thrown: the current jumps off the plug at the tail. */

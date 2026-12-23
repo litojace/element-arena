@@ -145,13 +145,15 @@ function thrown(
         y: hand.y + Math.sin(angle) * 12,
       },
       out = ease(k),
-      alpha = fadeInOut(k, 0.08, 0.55);
+      alpha = fadeInOut(k, 0.08, 0.55),
+      // Thrown up the court it is beyond Voltkit: behind it, off its eyes.
+      g = Math.sin(angle) < 0 ? fx.stand(me.y - 2) : fx.solid;
     fx.glow(from.x, from.y, 26, color, 0.6 * alpha);
     for (const turn of [-1.5, -0.8, 0.8, 1.5]) {
       const way = angle + turn,
         far = 11 + 11 * out;
       cutBolt(
-        fx.solid,
+        g,
         {
           x: from.x + Math.cos(way) * far,
           y: from.y + Math.sin(way) * far * 0.8,

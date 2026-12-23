@@ -190,11 +190,13 @@ function tossed(
   tailKindles(scene, x, y, angle, color, shot, at);
   if (fx.reduced) return;
   shot(TOSSED, (k) => {
+    // Behind her: tossed down the court, they would cross her eyes.
+    const g = fx.stand((at?.() ?? { y }).y - 2);
     for (let i = 0; i < 5; i++) {
       const way = angle + (i - 2) * 0.16,
         far = (85 + 45 * hash(i * 3)) * k;
       charcoal(
-        fx.solid,
+        g,
         {
           x: from.x + Math.cos(way) * far,
           y: from.y + Math.sin(way) * far - 70 * 4 * k * (1 - 0.7 * k) * 0.6,

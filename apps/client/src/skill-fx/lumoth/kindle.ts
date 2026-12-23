@@ -48,7 +48,8 @@ function lights(
       opens = fx.reduced ? 1 : ease(smoothstep(0, 0.32, k)),
       folds = fx.reduced ? 0 : smoothstep(FOLDS_IN, 1, k),
       lit = smoothstep(ALIGHT - 0.16, ALIGHT, k);
-    fx.glow(me.x, me.y - 14, 66, look.gold, 0.5 * lit * (1 - folds));
+    // A little on Lumoth itself: the lit paper behind it is the light.
+    fx.glow(me.x, me.y - 14, 66, look.gold, 0.2 * lit * (1 - folds));
     paperLantern(
       fx.stand(me.y - 3),
       me.x,

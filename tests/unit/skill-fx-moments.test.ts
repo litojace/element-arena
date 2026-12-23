@@ -3,6 +3,7 @@ import { CHARACTERS } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { shotOn } from "../../apps/client/src/fx-kits";
 import { skillFxKit } from "../../apps/client/src/skill-fx";
+import { holdLiveWire } from "../../apps/client/src/skill-fx/coilemur/live-wire";
 import { flare } from "../../apps/client/src/ultimate-fx/flames";
 import { fakeScene } from "./ultimate-scene";
 
@@ -55,5 +56,41 @@ describe("Static Clamp", () => {
       expect(depths.length).toBeGreaterThan(0);
       expect(Math.max(...depths)).toBeLessThan(fighterDepth(y));
     }
+  });
+});
+
+describe("a caster's own face", () => {
+  /** How often a move drew on the layer over every fighter. */
+  function overEveryone(draw: (scene: any) => void) {
+    const { scene } = fakeScene(),
+      solid = vi.spyOn(fxFor(scene), "solid", "get");
+    draw(scene);
+    return solid.mock.calls.length;
+  }
+  const cast = (id: string, angle: number) =>
+    overEveryone((scene) => {
+      const move = Object.values(CHARACTERS)
+        .flatMap((c) => c.skills)
+        .find((a) => a.id === id)!;
+      skillFxKit.cast[id](scene, move, 0, 0, angle, 0xffd54a, shotOn(scene));
+    });
+
+  it("stays clear of Pyranda's tossed coals, whichever way they go", () => {
+    for (let way = 0; way < 8; way++)
+      expect(cast("hot-coals", (way * Math.PI) / 4)).toBe(0);
+  });
+
+  it("stays clear of Static Lance's sparks when Voltkit throws up the court", () => {
+    for (const angle of [-0.7, -Math.PI / 2, -2.4])
+      expect(cast("static-lance", angle)).toBe(0);
+  });
+
+  it("stays clear of Live Wire's end as it flies out", () => {
+    const wire = {
+      ...{ owner: "me", x: 0, y: 0 },
+      ...{ target: "foe", tx: 120, ty: 0 },
+      ...{ color: 0xffd54a, strain: 0 },
+    };
+    expect(overEveryone((scene) => holdLiveWire(scene, wire))).toBe(0);
   });
 });
