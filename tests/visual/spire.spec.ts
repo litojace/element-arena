@@ -609,6 +609,12 @@ test("floor 10: the Ascendant's briefing, the fight and zone 1 conquered", async
     await expect(results.locator(".spire-conquered")).toContainText(
       "Ascendant Cragmuff defeated",
     );
+    // Its trophy is the words' ink (it was cream on the gold sheet).
+    const trophy = await results.locator(".spire-conquered").evaluate((p) => ({
+      icon: getComputedStyle(p.querySelector("svg")!).stroke,
+      words: getComputedStyle(p.querySelector("span")!).color,
+    }));
+    expect(trophy.icon).toBe(trophy.words);
     // Floor 9's coins (35) and floor 10's (120), this climb.
     await expect(results.locator(".spire-rewards")).toContainText("155");
     await expect(results.locator(".spire-rewards")).toContainText(

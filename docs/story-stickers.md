@@ -55,8 +55,9 @@ A chapter whose data lands gives its pack in its first chest:
 - **Over a fighter's head** (`battle/sticker-pops.ts`): 44 px on the
   nameplate for 2 s, fading in and out. Drawn in the arena, on the floor
   and under all else there (fighters and their rings, danger zones, warnings
-  and effects), so it never hides one. In the
-  feed, 30 px.
+  and effects), so it never hides one. Over a raider's signal
+  (`raid-ping-badges.ts`) it stands above the badge, as a chat bubble does.
+  In the feed, 30 px.
 - **Chat** (`chat/sticker-tray.ts`): a chip leads the quick row and opens the
   tray of every sticker owned, the newest chapter first. "Pick 4 for battle" chooses the four at hand;
   a fifth pick replaces the oldest (`sticker-picks.ts`, kept on the device).

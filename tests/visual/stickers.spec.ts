@@ -111,6 +111,18 @@ const overHead = (page: Page) =>
       under: all.every((o) => isSticker(o) || o.depth < -8 || o.depth > top),
     };
   });
+/** Page px between the one sticker on show and a badge under it. */
+const gapOver = async (page: Page, badge: Locator) => {
+  const bottom = await page.evaluate(() => {
+    const scene = (window as any).__battle.scene.getScenes(true)[0],
+      view = scene.cameras.main,
+      game = document.querySelector("#game canvas")!.getBoundingClientRect();
+    const [pop] = scene.stickers.pops.values();
+    const y = pop.image.y + pop.image.displayHeight / 2 - view.worldView.y;
+    return game.top + (y / view.worldView.height) * game.height;
+  });
+  return (await badge.boundingBox())!.y - bottom;
+};
 /** Keep them half a second old while a picture is taken, until __letGo(). */
 const holdStickers = (page: Page) =>
   page.evaluate(() => {
@@ -442,6 +454,21 @@ for (const size of RAID_SIZES)
         .toEqual({ shown: 1, under: true });
       await holdStickers(page);
       await snap(page, info, `sticker-raid-${label(size)}`);
+      // Their signal comes up on the same name: the sticker stands over it.
+      await page.evaluate(() => {
+        const w = window as any,
+          s = w.__snap;
+        s.raid.pings = [
+          { id: 9000, playerId: "p2", kind: "stack", until: s.time + 600 },
+        ];
+        w.__push();
+      });
+      const badge = page.locator('.raid-ping[data-raider="p2"]');
+      await expect(badge).toHaveCSS("opacity", "1");
+      await expect
+        .poll(() => gapOver(page, badge), { message: "px over the signal" })
+        .toBeGreaterThanOrEqual(0);
+      await snap(page, info, `sticker-raid-signal-${label(size)}`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
