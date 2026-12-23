@@ -8,14 +8,14 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.before.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
   "story.ch2.before.count":
-    "지금은 어긋나 있어요. 키퍼 하나가 자기 음을 찾았어요. 여섯이 남았어요.",
+    "지금은 어긋나 있어요. 키퍼 하나가 자기 음을 되찾았어요. 여섯이 남았어요.",
   "story.ch2.before.last":
     "지난 이야기: Cragmuff가 드디어 앉았어요. 그리고 우물에서 왕실의 명이 올라왔어요.",
   "story.ch2.before.follow": "누가 보냈는지 알아보려고 짠물을 따라왔어요.",
   "story.ch2.captainBarnacle": "Barnacle 선장",
   "story.ch2.opening.place":
     "진주물 여울, 바닷가예요. 그런데 바다가 지금 자리에 없네요.",
-  "story.ch2.opening.holdOn": "좋은 오후예요. 뭐라도 꽉 잡는 게 좋을 거예요.",
+  "story.ch2.opening.holdOn": "안녕하세요. 뭐라도 꽉 잡는 게 좋을 거예요.",
   "story.ch2.opening.teaTime":
     "제가 티타임 종을 치면 밀물이 들어와요. 백 년 동안 한 번도 안 늦었죠.",
   "story.ch2.opening.cross":
@@ -47,7 +47,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.stillOut": "물이 언제 들어올지 몰라요. 같이 주워 줄래요?",
   "story.ch2.pearls.keepUp": "따라와요! 아니면 말고요! 전 괜찮아요!",
   "story.ch2.pearls.allOfThem":
-    "하나도 빠짐없이 다 있네요! 진짜 보물은 여기 있었네요. 차 마시고 가요, 꼭.",
+    "하나도 빠짐없이 다 있네요! 진짜 보물은 그쪽이에요. 차 마시고 가요, 꼭.",
   "story.ch2.pearls.offAlone":
     "진주는 끝! 이제 Tidelotl 만나러 갈게요. 혼자서요!",
   "story.ch2.wreck.theScroll":
@@ -80,7 +80,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.ice.floods":
     "그런데 자꾸 해변을 물바다로 만들어서 아무도 못 있어요.",
   "story.ch2.ice.alone":
-    "그래서 다들 떠났어요. 이제 Tidelotl 혼자예요. 하나도 안 멋져요.",
+    "그래서 다들 떠났어요. 이제 Tidelotl 혼자예요. 그건 너무 춥잖아요.",
   "story.ch2.reeds.snoring": "잠깐만요. 이 이끼… 코 골고 있어요?",
   "story.ch2.reeds.theNote":
     "이끼에 쪽지가 꽂혀 있네요. “나한테 대련 한판 빚졌네. Terradon.”",
@@ -117,7 +117,7 @@ const lines: Lines<typeof storyC2> = {
     "너희 대련 때문에 짐의 바다가 온통 흔들렸다! 그러니 모두 나가라!",
   "story.ch2.idol.familiar": "…어디서 본 얼굴인데.",
   "story.ch2.idol.tellUs": "우린 안 가요. 무슨 일인지 말해 줘요.",
-  "story.ch2.idol.myWaves": "안 가겠다고? 그럼 짐의 파도가 배웅해 주마!",
+  "story.ch2.idol.myWaves": "안 가겠다고? 그럼 짐의 파도로 배웅해 주마!",
   "story.ch2.tide.whenOut": "물이 빠지면…",
   "story.ch2.tide.everybodyLeaves": "…다들 가 버린단 말이야.",
   "story.ch2.tide.sendAway":
@@ -136,7 +136,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.tide.oneMoreGo": "왕실의 명이다: 한 번 더 탄다.",
   "story.ch2.tide.note": "레~",
   "story.ch2.noteBack":
-    "“레”의 키퍼가 자기 음을 찾았어요. 이제 둘. 다섯이 남았어요.",
+    "“레”의 키퍼가 자기 음을 되찾았어요. 이제 둘. 다섯이 남았어요.",
   "story.ch2.tide.rightOnTime":
     "그날 밀물은 딱 제시간에 왔어요. 다른 친구들도 모두요.",
   "story.ch2.night.washedIn": "병 하나가 떠밀려 왔어요. 안에 쪽지가 있어요.",
@@ -158,11 +158,11 @@ const lines: Lines<typeof storyC2> = {
   "story.keeper.atPeace": "{title} · 이제 안심",
   "story.encore.c2-t8": "Tidelotl의 공격이 50% 더 아파요.",
   "story.win.c2-t8":
-    "Tidelotl을 섬에 좌초시켜요. 그다음 친구들의 거품과 왕의 거품을 터뜨려요.",
+    "Tidelotl을 섬으로 유인해 좌초시켜요. 그다음 친구들과 왕이 갇힌 거품을 터뜨려요.",
   "story.keeper.kingsBubble": "왕의 거품 터뜨리기: 한 명당 세 번씩!",
-  "story.line.c2TidefinHoldStill": "Tidefin: 계속 공격 연타해요! 지금 가요!",
+  "story.line.c2TidefinHoldStill": "Tidefin: 공격을 계속 연타해요! 지금 가요!",
   "story.line.c2GlacelleHoldStill":
-    "Glacelle: 계속 공격 연타해요. 저한테 맡겨요.",
+    "Glacelle: 공격을 계속 연타해요. 저한테 맡겨요.",
   "story.line.c2WhichOne": "Tidefin: 누가 진짜 저게요?",
   "story.line.c2Pretty": "Glacelle: 예쁘네요. 이제 꼼짝 마요.",
   "story.line.c2TideOut": "물이 빠졌어요. 전부 다요.",

@@ -205,6 +205,9 @@
   top: calc(var(--y) * 100%);
   z-index: 2;
   width: calc(var(--dot) + 20px);
+  /* The picked stop's ring reaches 7px out (story-map.css): its stars hang
+     clear of it, and as low on every stop, so none moves when picked. */
+  gap: 10px;
   transform: translate(-50%, calc(var(--dot) / -2));
   transform-origin: 50% calc(var(--dot) / 2);
 }
@@ -236,6 +239,10 @@
 }
 :root[data-ui="poster"] .wt-view .wm-stop.is-comic.is-locked .wm-dot > svg {
   opacity: 0;
+}
+/* Its stars over the ring that breathes out from the next stop. */
+:root[data-ui="poster"] .wt-view .wm-pips {
+  position: relative;
 }
 /* A soft shadow on the ground under each stop. */
 :root[data-ui="poster"] .wt-view .wm-stop::before {

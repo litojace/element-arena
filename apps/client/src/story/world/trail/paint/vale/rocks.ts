@@ -5,7 +5,7 @@
  */
 import { fbm, type Ctx } from "../../../../comic/scenery/paint/brush";
 import { pebble } from "../../../../comic/scenery/paint/vale-props";
-import type { Stand } from "./built";
+import type { Stand } from "../stand";
 import { redRock } from "./materials";
 
 /**

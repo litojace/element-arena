@@ -33,12 +33,21 @@ const LONGEST: Partial<Record<Locale, string>> = {
   es: "Este Eco de Mystowl no tiene nada de sueño, y te está tirando estrellas.",
   vi: "Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi.",
 };
-/** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper. */
-const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8", "c4-t4"];
+/** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper; and later chapters' fullest cards. */
+const ROOMS = [
+  "c1-t1",
+  "c1-t2",
+  "c1-t5",
+  "c1-t3",
+  "c1-s2",
+  "c1-t8",
+  "c2-t2",
+  "c4-t4",
+];
 /** Those on chapter 1's trail, the map this spec opens: their cards too. */
 const CARDS = ROOMS.filter((id) => id.startsWith("c1-"));
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
-const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c4-t4"];
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c4-t4"];
 
 /** On how many lines the words of `of` stand. */
 const linesOf = (of: Locator) =>
@@ -116,21 +125,31 @@ const cardFaults = (page: Page) =>
     });
   });
 
-const CHAPTER = STORY_CHAPTERS[0]!;
-const stateOf = (stars: (id: string) => number) => {
-  const played = CHAPTER.stages.filter(({ id }) => stars(id));
+const chapterOf = (stageId: string) =>
+  STORY_CHAPTERS.find((c) => c.stages.some(({ id }) => id === stageId))!;
+/** A player in `stageId`'s chapter, the latest out, with every star before it. */
+const stateOf = (stageId: string, stars: (id: string) => number) => {
+  const { order } = chapterOf(stageId);
+  const out = STORY_CHAPTERS.filter((c) => c.order <= order);
+  const played = out
+    .flatMap((c) =>
+      c.stages.map(({ id }) => ({
+        id,
+        stars: c.order < order ? 7 : stars(id),
+      })),
+    )
+    .filter((stage) => stage.stars);
   return buildStoryState(
     {
-      stages: played.map(({ id }) => ({
-        id,
-        stars: stars(id),
+      stages: played.map((stage) => ({
+        ...stage,
         encore: false,
         bestSeconds: 90,
         clears: 1,
       })),
       claims: played.map(({ id }) => `stage:${id}`),
     },
-    [{ chapter: CHAPTER.id, released: true }],
+    out.map((c) => ({ chapter: c.id, released: true })),
     STORY_CONTENT,
     STORY_CHAPTERS,
   );
@@ -139,9 +158,9 @@ const stateOf = (stars: (id: string) => number) => {
 const VISITS = [
   {
     visit: "first",
-    stateFor: (id: string) => stateOf((s) => (s === id ? 0 : 1)),
+    stateFor: (id: string) => stateOf(id, (s) => (s === id ? 0 : 1)),
   },
-  { visit: "won", stateFor: () => stateOf(() => 7) },
+  { visit: "won", stateFor: (id: string) => stateOf(id, () => 7) },
 ];
 
 for (const size of SIZES)
@@ -213,6 +232,7 @@ for (const size of SIZES)
           });
           await openTrail(page, lang, stateFor(stageId), {
             ...size,
+            region: chapterOf(stageId).order,
             ready: () => sayWhy(page, LONGEST[lang]!),
           });
           await pickStop(page, stageId);

@@ -30,6 +30,9 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   - All of it borrows the comic's painters and palette
     (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
     like the comic's Stonewool Vale: the same light, pen and materials.
+- `trail/paint/shallows/`: Pearlwater Shallows (chapter 2): the Flats at
+  low tide, Driftdock's boardwalk turning to the Idol Causeway, and
+  Tidelotl's idol on its steps, all from the comic's Shallows painters.
 - `trail/paint/heights/`: Dozy Heights (chapter 4), at dusk: five floating
   stones over a sea of cloud (`stones.ts`, which stops each carries, as
   data), rope bridges and marble steps between them (`ways.ts`), more of
