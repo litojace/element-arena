@@ -1,0 +1,1698 @@
+{
+  "game": {
+    "hub.rooms.unranked": {
+      "today": "ランク外",
+      "new": "レート変動なし"
+    },
+    "hub.rooms.unrankedLine": {
+      "today": "カスタムルームはランク外：コインとXPはいつも通り。",
+      "new": "カスタム部屋はレート変動なし。コインとXPはいつも通り。"
+    },
+    "raid.ping.revive": {
+      "today": "復活して",
+      "new": "復活させて"
+    },
+    "raid.chapter.ascendant.tidewyrm.2.objective": {
+      "today": "素早く座礁させる。曲がる波紋に注意。",
+      "new": "素早く座礁させる。途中で変わる波紋に注意。"
+    },
+    "raid.chapter.ascendant.prismatail.2.objective": {
+      "today": "光を動かし続ける。曲がるランスに注意。",
+      "new": "光を動かし続ける。途中で変わるランスに注意。"
+    },
+    "raid.chapter.ascendant.emberwing.2.objective": {
+      "today": "火の番はその場をキープ。曲がる急降下に注意。",
+      "new": "火の番はその場をキープ。途中で変わる急降下に注意。"
+    },
+    "raid.chapter.ascendant.storm-twins.2.objective": {
+      "today": "ショートを分担。曲がる突進に注意。",
+      "new": "ショートを分担。途中で変わる突進に注意。"
+    },
+    "raid.chapter.ascendant.prismatail.2.detail": {
+      "today": "プリズムランスが途中で光輪プレスに曲がることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。日食が着くと、古い光の中にいた人にランスが飛ぶ。光輪が閉じる間もランスが来ることがある。復活のためにかがんだ人を狙ってくる。",
+      "new": "プリズムランスが途中で光輪プレスに変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。日食が着くと、古い光の中にいた人にランスが飛ぶ。光輪が閉じる間もランスが来ることがある。復活のためにかがんだ人を狙ってくる。"
+    },
+    "raid.perk.gloomshade.mystowl": {
+      "today": "分身をすり抜ける。本物のInkpurrを狙うと全員にマークされる。",
+      "new": "分身をすり抜ける。本物のInkpurrに当てると、みんなに見える印がつく。"
+    },
+    "welcome.guide.wear.hint": {
+      "today": "Cragmuffから登場演出がもらえるよ。衣装で装備してね。",
+      "new": "Cragmuffから登場演出がもらえるよ。「着替え」で装備してね。"
+    },
+    "welcome.help.shop.title": {
+      "today": "ショップと衣装",
+      "new": "ショップと着替え"
+    },
+    "welcome.help.shop.text": {
+      "today": "コインでスキンや見た目をゲット。持ってるもの（レイド報酬も）は衣装で装備してね。",
+      "new": "コインでスキンや見た目をゲット。持ってるもの（レイド報酬も）は「着替え」で装備してね。"
+    },
+    "quips.common.letsGo": {
+      "today": "行こう！あ、まずPLAY押してね。",
+      "new": "行こう！あ、まず「対戦」押してね。"
+    },
+    "server.plaza.emoteWait": {
+      "today": "エモートの間は少し待ってね。",
+      "new": "次のエモートまで少し待ってね。"
+    },
+    "server.plaza.giftWait": {
+      "today": "ギフトボックスの間は少し待ってね。",
+      "new": "次のギフトボックスまで少し待ってね。"
+    },
+    "server.raid.rune": {
+      "today": "ルーンを呼べるのは起きているドリーマーだけ。呼ぶ間隔を少しあけてね。",
+      "new": "ルーンを伝えられるのは起きているドリーマーだけ。次に伝えるまで少し待ってね。"
+    },
+    "hub.rooms.openLine": {
+      "today": "リストの誰でも入れるよ。",
+      "new": "リストを見た人なら誰でも入れるよ。"
+    },
+    "progress.journey.arcade.crown-chase.text": {
+      "today": "動く丘を追いかけよう。誰にも邪魔されずに18秒キープするか、相手チームを倒してね。",
+      "new": "動く金色の円を追いかけよう。誰にも邪魔されずに18秒キープするか、相手チームを倒してね。"
+    },
+    "plaza.event.onSub": {
+      "today": "キャッチして今日のクエストへ",
+      "new": "キャッチで今日のクエストも進むよ"
+    },
+    "fighters.slot.none.entrance": {
+      "today": "登場なし",
+      "new": "登場演出なし"
+    },
+    "fighters.slot.more.entrance": {
+      "today": "登場あと{n}個",
+      "new": "登場演出あと{n}個"
+    },
+    "shop.title.earthshaker-of-the-spire": {
+      "today": "塔の大地震わせ",
+      "new": "塔の大地ゆらし"
+    },
+    "shop.pet.pet-shellkin-sailor.text": {
+      "today": "アホイ！海は見たことない。",
+      "new": "ヨーソロー！海は見たことない。"
+    },
+    "shop.collection.moonlit-tea.skinText": {
+      "today": "打ち合わせの絹の衣、花のかんざし、結んだ帯",
+      "new": "前で合わせる絹の衣、花のかんざし、結んだ帯"
+    },
+    "shop.title.good-sport": {
+      "today": "グッドスポーツ",
+      "new": "フェアプレイヤー"
+    },
+    "skills.role.glacelle": {
+      "today": "氷のコントローラー",
+      "new": "氷の足止め役"
+    },
+    "skills.bio.lumoth": {
+      "today": "光る粉をまく、もふもふの蛾。どの距離でもバランスよし。着火で押し合いをスピード勝負に変える。",
+      "new": "光る粉をまく、もふもふの蛾。どの距離でもバランスよし。着火すれば、どんな戦いもスピード勝負に。"
+    },
+    "shop.pet.pet-quillpup-party.text": {
+      "today": "誰にも呼ばれてないパーティーにおめかし。",
+      "new": "呼ばれても呼ばれなくても、いつもパーティーの服。"
+    },
+    "shop.pet.pet-sproutling-sunflower.text": {
+      "today": "太陽みたいにあなたのほうを向く。",
+      "new": "あなたを太陽だと思って、そっちを向く。"
+    },
+    "shop.pet.pet-quillpup-knight.text": {
+      "today": "ひとりのキャラを守ると誓った。あなたを。",
+      "new": "守ると誓ったのは、ただひとり。あなたのキャラ。"
+    },
+    "shop.pet.pet-quillpup-snowball.text": {
+      "today": "冬は消える。おやつで戻ってくる。",
+      "new": "冬になると見えなくなる。おやつで戻ってくる。"
+    },
+    "raid.brief.meta.solo": {
+      "today": "3フェーズ · 1つの共闘 · ソロ",
+      "new": "3フェーズ通しで1戦 · ソロ"
+    },
+    "raid.brief.meta.soloRevive": {
+      "today": "3フェーズ · 1つの共闘 · ソロ · 自己復活1回",
+      "new": "3フェーズ通しで1戦 · ソロ · 自己復活1回"
+    },
+    "raid.brief.meta.team": {
+      "today": "3フェーズ · 1つの共闘 · チーム · 倒れた仲間のそばに立つと復活",
+      "new": "3フェーズ通しで1戦 · チーム · 倒れた仲間のそばに立つと復活"
+    },
+    "hub.modes.roulette.search": {
+      "today": "ルーレットを検索",
+      "new": "ルーレットの相手を探す"
+    },
+    "hub.quick.teamsSearch": {
+      "today": "2v2 チームを検索",
+      "new": "2v2の相手を探す"
+    },
+    "hub.quick.ffaSearch": {
+      "today": "乱戦を検索",
+      "new": "乱戦の相手を探す"
+    },
+    "hub.mode.teams.solo": {
+      "today": "ボットが補充 · 5本勝負",
+      "new": "空きはボット · 5本勝負"
+    },
+    "hub.mode.ffa.solo": {
+      "today": "ボットが補充 · 4キャラ",
+      "new": "空きはボット · 4キャラ"
+    },
+    "hub.room.watch.title": {
+      "today": "かぶりつき席",
+      "new": "特等席"
+    },
+    "hub.update.soon": {
+      "today": "アップデート:あと約{minutes} 分でサーバーが再起動。試合を終えてから更新してね。",
+      "new": "アップデート:あと約{minutes}分でサーバーが再起動。試合を終えてから更新してね。"
+    },
+    "plaza.photo.cantKeep": {
+      "today": "このブラウザでは写真を残せなかった。画像を保存を使ってね。",
+      "new": "このブラウザでは写真を残せなかった。「画像を保存」を使ってね。"
+    },
+    "plaza.album.emptyText": {
+      "today": "フォトスポットで撮って、アルバムに保存を押してね。",
+      "new": "フォトスポットで撮って、「アルバムに保存」を押してね。"
+    },
+    "plaza.album.errorText": {
+      "today": "このブラウザは写真を残せないみたい。ポラロイドの画像を保存を使ってね。",
+      "new": "このブラウザは写真を残せないみたい。ポラロイドの「画像を保存」を使ってね。"
+    },
+    "plaza.fish.hint.idle": {
+      "today": "投げるをタップして糸を垂らそう",
+      "new": "「投げる」をタップして糸を垂らそう"
+    },
+    "misc.share.failedSave": {
+      "today": "ここでは共有が開かなかったよ。画像を保存で残せるよ。",
+      "new": "ここでは共有が開かなかったよ。「画像を保存」で残せるよ。"
+    },
+    "fighters.pet.home": {
+      "today": "ペットはおうちでお留守番。連れていくを選ぶとまた一緒だよ。",
+      "new": "ペットはおうちでお留守番。「連れて行く」を選ぶとまた一緒だよ。"
+    },
+    "progress.missions.together": {
+      "today": "みんなでマークのミッションはフレンドが必要。ひとりでできるものに変更してね。",
+      "new": "「みんなで」マークのミッションはフレンドが必要。ひとりでできるものに変更してね。"
+    },
+    "progress.pets.notAdopted": {
+      "today": "未お迎え",
+      "new": "お迎え前"
+    },
+    "server.party.botsFillRoom": {
+      "today": "AIが埋めるのはパーティ自身の2v2か乱戦の部屋だけだよ。",
+      "new": "ボットで空きを埋められるのは、パーティーで開いた2v2か乱戦の部屋だけだよ。"
+    },
+    "server.db.petAhead": {
+      "today": "それだと{days}日分より先のパワーになっちゃうよ",
+      "new": "パワーは最大{days}日先までだよ"
+    },
+    "battle.rite.effect.cast": {
+      "today": "発動が速く",
+      "new": "発動スピードアップ"
+    },
+    "plaza.fish.hint.strain": {
+      "today": "ゆるめて！糸がピンピン",
+      "new": "ゆるめて！糸が切れそう"
+    },
+    "skills.combo.mossloth.text": {
+      "today": "悪い状態（ナマケタイムの中、スワップでスロー、拘束）の敵が踏んだ芽ばえは、ダメージ40%アップ。",
+      "new": "状態異常（ナマケタイムの中、スワップでスロー、拘束）の敵が踏んだ芽ばえは、ダメージ40%アップ。"
+    },
+    "skills.rite.wombolder-heavy-boomerang.text": {
+      "today": "しげみブーメランの1往路ごとのダメージ 11 → 14。",
+      "new": "しげみブーメランの行き・帰りそれぞれのダメージ 11 → 14。"
+    },
+    "skills.rite.duskveil-bright-wisp": {
+      "today": "ブライト灯",
+      "new": "明るい灯"
+    },
+    "skills.rite.lumoth-bright-glint": {
+      "today": "ブライトきらめき",
+      "new": "まぶしいきらめき"
+    },
+    "skills.rite.mystowl-deep-hush": {
+      "today": "ディープシーッ",
+      "new": "もっとシーッ"
+    },
+    "skills.rite.mystowl-deep-maze": {
+      "today": "ディープ迷宮",
+      "new": "深い迷宮"
+    },
+    "skills.rite.tidefin-deep-siphon": {
+      "today": "ディープ吸い",
+      "new": "たっぷりエラ吸い"
+    },
+    "skills.rite.halcyra-heavy-quill": {
+      "today": "ヘビー羽根",
+      "new": "重い羽根"
+    },
+    "skills.rite.shadopus-deep-ink": {
+      "today": "ディープ墨",
+      "new": "濃い墨"
+    },
+    "shop.look.steamworks-entrance.text": {
+      "today": "蒸気と歯車にまみれて登場",
+      "new": "蒸気と歯車に包まれて登場"
+    },
+    "shop.skin.shadopus-anglerlight": {
+      "today": "チョウチン・アンコウ",
+      "new": "チョウチンアンコウ"
+    },
+    "shop.skin.pyranda-afterburner": {
+      "today": "アフター・バーナー",
+      "new": "アフターバーナー"
+    },
+    "shop.skin.tidefin-grand-prix": {
+      "today": "スリップ・ストリーム",
+      "new": "スリップストリーム"
+    },
+    "shop.look.winter-victory": {
+      "today": "雪ドーム・フィナーレ",
+      "new": "スノードーム・フィナーレ"
+    },
+    "shop.skin.pyranda-afterburner.text": {
+      "today": "さび色の装甲、VフィンとシアンのA/Bバーナー",
+      "new": "さび色の装甲、Vフィンとシアンのアフターバーナー"
+    },
+    "shop.skin.voltkit-sky-pirates": {
+      "today": "嵐の私掠船長",
+      "new": "嵐の海賊船長"
+    },
+    "shop.skin.glacelle-sky-pirates": {
+      "today": "霜の私掠船",
+      "new": "霜の海賊"
+    },
+    "shop.skin.tidefin-corsair": {
+      "today": "私掠船長",
+      "new": "海賊船長"
+    },
+    "quips.common.bestTeam": {
+      "today": "キミとわたし？アリーナ最強コンビ。",
+      "new": "このコンビ、アリーナ最強でしょ。"
+    },
+    "quips.common.savedSpot": {
+      "today": "席とっといたよ。わたしのとなり。",
+      "new": "席とっといたよ。となり、おいで。"
+    },
+    "quips.poked.youWin": {
+      "today": "はいはい、キミの勝ち。…わたしも楽しい。",
+      "new": "はいはい、キミの勝ち。…こっちも楽しい。"
+    },
+    "quips.terradon.shellUp": {
+      "today": "甲羅ごもり。ノックしても留守だよ。",
+      "new": "甲羅ごもり。ノックしても留守じゃ。"
+    },
+    "quips.terradon.wasThatPoke": {
+      "today": "ん？今つついた？そよ風かと思った。",
+      "new": "ん？今つついた？そよ風かと思ったわい。"
+    },
+    "quips.terradon.comeToMe": {
+      "today": "そっちから来て。動かないから。",
+      "new": "そっちから来ておくれ。わしは動かん。"
+    },
+    "quips.terradon.didIJump": {
+      "today": "跳んだ！…よね？たぶん。",
+      "new": "跳んだ！…じゃろ？たぶん。"
+    },
+    "quips.terradon.aftershock": {
+      "today": "余震。動いたら、地面がダメって。",
+      "new": "余震じゃ。動いたら、地面がダメじゃと。"
+    },
+    "quips.terradon.yawn": {
+      "today": "ふあ〜…ごめん、アリーナが快適で。",
+      "new": "ふあ〜…すまん、アリーナが快適でのう。"
+    },
+    "quips.terradon.twoHundred": {
+      "today": "二百歳。昼寝が若さの秘訣。",
+      "new": "二百歳じゃ。昼寝が若さの秘訣。"
+    },
+    "quips.terradon.rock": {
+      "today": "痛い？いや。岩は痛くない。",
+      "new": "痛い？いや。わしは岩じゃ。"
+    },
+    "quips.terradon.speedCheck": {
+      "today": "スピード測定：カタツムリには勝てる。",
+      "new": "スピード測定：カタツムリには勝てるぞ。"
+    },
+    "quips.terradon.shellHome": {
+      "today": "甲羅はわが家。足ふいてね。",
+      "new": "甲羅はわが家じゃ。足をふいておくれ。"
+    },
+    "quips.terradon.awakeNow": {
+      "today": "起きた！さっさと勝って、また寝る。",
+      "new": "起きたぞ！さっさと勝って、また寝るんじゃ。"
+    },
+    "quips.wombolder.boomerang": {
+      "today": "しげみブーメラン！オレと同じで戻ってくる",
+      "new": "しげみブーメラン！オレと同じで戻ってくる。"
+    },
+    "hub.room.title.spire": {
+      "today": "登頂パーティー",
+      "new": "Spireパーティー"
+    },
+    "spire.seats.label": {
+      "today": "登頂パーティー",
+      "new": "Spireパーティー"
+    },
+    "spire.climbers": {
+      "today": "{n}人で登頂",
+      "new": "{n}人で挑戦"
+    },
+    "spire.card.foot": {
+      "today": "登頂 · 加護 · 報酬",
+      "new": "挑戦 · 加護 · 報酬"
+    },
+    "spire.tab.climb": {
+      "today": "登頂",
+      "new": "挑戦"
+    },
+    "spire.page.loading": {
+      "today": "登頂データを読み込み中…",
+      "new": "挑戦データを読み込み中…"
+    },
+    "spire.start.party": {
+      "today": "パーティーで登頂",
+      "new": "パーティーで挑戦"
+    },
+    "spire.start.notLeader": {
+      "today": "登頂はパーティーリーダーが始めるよ。",
+      "new": "挑戦はパーティーリーダーが始めるよ。"
+    },
+    "spire.climb.note.one": {
+      "today": "登頂{n}回 · チェックポイント{checkpoint}。プレビューしても登り始める階は変わらないよ。",
+      "new": "挑戦{n}回 · チェックポイント{checkpoint}。プレビューしても登り始める階は変わらないよ。"
+    },
+    "spire.climb.note.other": {
+      "today": "登頂{n}回 · チェックポイント{checkpoint}。プレビューしても登り始める階は変わらないよ。",
+      "new": "挑戦{n}回 · チェックポイント{checkpoint}。プレビューしても登り始める階は変わらないよ。"
+    },
+    "spire.how.blessingText": {
+      "today": "各階のあとに3つから1つ選ぼう。重ねがけできて、登頂が終わるまで続くよ。",
+      "new": "各階のあとに3つから1つ選ぼう。重ねがけできて、挑戦が終わるまで続くよ。"
+    },
+    "spire.how.savedText": {
+      "today": "クリアした階はすぐ保存されて初回クリア報酬ももらえる。あとで登頂が終わってもOK。",
+      "new": "クリアした階はすぐ保存されて初回クリア報酬ももらえる。あとで挑戦が終わってもOK。"
+    },
+    "spire.how.zone": {
+      "today": "1回の登頂で1ゾーン。",
+      "new": "1回の挑戦で1ゾーン。"
+    },
+    "spire.how.zoneText": {
+      "today": "新しい登頂は選んだゾーンの最初の階から、加護なしでスタートして、そのボスで終わるよ。ゾーンを制覇すると次が開いて、前のゾーンはいつでも登り直せる。パーティーでは全員がそのゾーンのチェックポイントを持ってる必要があるよ。",
+      "new": "新しい挑戦は選んだゾーンの最初の階から、加護なしでスタートして、そのボスで終わるよ。ゾーンを制覇すると次が開いて、前のゾーンはいつでも登り直せる。パーティーでは全員がそのゾーンのチェックポイントを持ってる必要があるよ。"
+    },
+    "spire.how.checkpointText": {
+      "today": "ゾーンのエリートを倒すと、そのゾーンを制覇するまで登頂は次の階からスタート：まず手前の階の加護を選ぶよ。パーティーは全員が倒していればそこから始まる。",
+      "new": "ゾーンのエリートを倒すと、そのゾーンを制覇するまで挑戦は次の階からスタート：まず手前の階の加護を選ぶよ。パーティーは全員が倒していればそこから始まる。"
+    },
+    "spire.blessings.note": {
+      "today": "各階のあと、登る人それぞれが3つから1つ選ぶよ。持ってる加護を選ぶと重ねがけ。加護は登頂が終わると消えるよ。",
+      "new": "各階のあと、登る人それぞれが3つから1つ選ぶよ。持ってる加護を選ぶと重ねがけ。加護は挑戦が終わると消えるよ。"
+    },
+    "spire.nudge.start": {
+      "today": "登頂をはじめよう",
+      "new": "挑戦をはじめよう"
+    },
+    "spire.brief.blessingAfter": {
+      "today": "各階のあとに{blessing}を1つ選ぼう。登頂が終わるまで重ねがけできるよ。",
+      "new": "各階のあとに{blessing}を1つ選ぼう。挑戦が終わるまで重ねがけできるよ。"
+    },
+    "spire.brief.catchUp": {
+      "today": "エリートを越えたチェックポイントからスタート：まず手前の階の{picks}を選んで、そのあと各階ごとにもう1つ。登頂が終わるまで重ねがけできるよ。",
+      "new": "エリートを越えたチェックポイントからスタート：まず手前の階の{picks}を選んで、そのあと各階ごとにもう1つ。挑戦が終わるまで重ねがけできるよ。"
+    },
+    "spire.brief.defeatEnds": {
+      "today": "負けると登頂終了。",
+      "new": "負けると挑戦終了。"
+    },
+    "spire.brief.defeatRestart": {
+      "today": "負けると登頂終了。次は{floor}階からやり直し。",
+      "new": "負けると挑戦終了。次は{floor}階からやり直し。"
+    },
+    "spire.brief.eliteCheckpoint": {
+      "today": "{floor}階のエリートを倒すと、ゾーンを制覇するまで登頂は{next}階からスタート。",
+      "new": "{floor}階のエリートを倒すと、ゾーンを制覇するまで挑戦は{next}階からスタート。"
+    },
+    "spire.brief.climbMeta": {
+      "today": "{floor}階から登頂 · {who}",
+      "new": "{floor}階から挑戦 · {who}"
+    },
+    "spire.brief.readyClimb": {
+      "today": "準備OK — 登頂スタート",
+      "new": "準備OK — 挑戦スタート"
+    },
+    "spire.paused.text": {
+      "today": "再接続するまで登頂は一時停止中。",
+      "new": "再接続するまで挑戦は一時停止中。"
+    },
+    "spire.end.saveFailed": {
+      "today": "一部の階を保存できなかったよ。登頂記録は更新されていません。",
+      "new": "一部の階を保存できなかったよ。挑戦記録は更新されていません。"
+    },
+    "spire.end.time": {
+      "today": "登頂タイム",
+      "new": "挑戦タイム"
+    },
+    "spire.end.again": {
+      "today": "{floor}階から新しく登頂 · {owed}",
+      "new": "{floor}階から新しく挑戦 · {owed}"
+    },
+    "spire.end.ready": {
+      "today": "{ready}/{total} 準備OK · 全員確認でもう一度登頂",
+      "new": "{ready}/{total} 準備OK · 全員確認でもう一度挑戦"
+    },
+    "spire.confirm.ascendant": {
+      "today": "覚醒ボス戦は自己復活なし。一度倒れたら登頂は終わり。",
+      "new": "覚醒ボス戦は自己復活なし。一度倒れたら挑戦は終わり。"
+    },
+    "raid.attack.glare.tip": {
+      "today": "目の警告がたまったらボスから狙いをそらす。タッチ操作なら「目をそらす」を長押し。Mystowlのウィングクロークは中の仲間を守る。",
+      "new": "目の警告がたまったらボスから狙いをそらす。タッチ操作なら「目をそらす」を長押し。Mystowlの翼のマントは中の仲間を守る。"
+    },
+    "raid.perk.prismatail.mystowl": {
+      "today": "ウィングクロークで近くの仲間をまぶしい光から守る。",
+      "new": "翼のマントで近くの仲間をまぶしい光から守る。"
+    },
+    "raid.skill.wing-cloak": {
+      "today": "ウィングクローク",
+      "new": "翼のマント"
+    },
+    "raid.skill.kindle": {
+      "today": "点火",
+      "new": "着火"
+    },
+    "raid.skill.magnet-lash": {
+      "today": "マグネットラッシュ",
+      "new": "マグネットウィップ"
+    },
+    "raid.skill.warm-spring": {
+      "today": "ぬくぬく温泉",
+      "new": "ぽかぽか温泉"
+    },
+    "raid.skill.warm-spring-and-sunlink": {
+      "today": "ぬくぬく温泉とサンリンク",
+      "new": "ぽかぽか温泉とサンリンク"
+    },
+    "raid.skill.burrow-rush-and-landslide": {
+      "today": "潜行ラッシュと地すべり",
+      "new": "穴掘りラッシュと地すべり"
+    },
+    "raid.skill.tide-double": {
+      "today": "タイドダブル",
+      "new": "潮の分身"
+    },
+    "raid.skill.chestnut-storm": {
+      "today": "栗ストーム",
+      "new": "焼き栗ストーム"
+    },
+    "raid.skill.frost-bloom": {
+      "today": "フロストブルーム",
+      "new": "霜の花"
+    },
+    "raid.skill.radiant-flare": {
+      "today": "ラディアントフレア",
+      "new": "光のフレア"
+    },
+    "raid.skill.haunted-lantern": {
+      "today": "おばけランタン",
+      "new": "呪いのランタン"
+    },
+    "raid.skill.chestnut-mortar": {
+      "today": "栗モルタル",
+      "new": "焼き栗砲"
+    },
+    "raid.perk.gloomshade.pyranda": {
+      "today": "消えたランタンにモルタルが落ちると灯し直す。",
+      "new": "消えたランタンに焼き栗が落ちると灯し直す。"
+    },
+    "raid.skill.ink-cloud": {
+      "today": "墨の雲",
+      "new": "墨けむり"
+    },
+    "raid.skill.crest-flare": {
+      "today": "クレストフレア",
+      "new": "トサカフレア"
+    },
+    "raid.skill.mind-maze": {
+      "today": "マインドメイズ",
+      "new": "心の迷宮"
+    },
+    "raid.skill.shade-crawl": {
+      "today": "シェイドクロール",
+      "new": "這う影"
+    },
+    "raid.skill.moon-hop": {
+      "today": "ムーンホップ",
+      "new": "月ジャンプ"
+    },
+    "raid.skill.sunfire-pillar": {
+      "today": "サンファイアピラー",
+      "new": "日輪の火柱"
+    },
+    "raid.skill.wraith-hunt": {
+      "today": "レイスハント",
+      "new": "亡霊狩り"
+    },
+    "raid.perk.prismatail.duskveil": {
+      "today": "レイスが通過したプリズムランスの区間を飲み込む。",
+      "new": "亡霊が通過したプリズムランスの区間を飲み込む。"
+    },
+    "raid.perk.storm-twins.duskveil": {
+      "today": "レイスが触れた双子を相方の方へ引き寄せ、リンクビームを短くする。",
+      "new": "亡霊が触れた双子を相方の方へ引き寄せ、リンクビームを短くする。"
+    },
+    "raid.skill.skyline-lance": {
+      "today": "スカイラインランス",
+      "new": "地平の槍"
+    },
+    "raid.skill.ink-jet": {
+      "today": "インクジェット",
+      "new": "墨ジェット"
+    },
+    "raid.skill.wing-dust": {
+      "today": "羽の粉",
+      "new": "羽の鱗粉"
+    },
+    "raid.perk.emberwing.lumoth": {
+      "today": "羽の粉が飛んでいるLumiwickにフルダメージ。",
+      "new": "羽の鱗粉が飛んでいるLumiwickにフルダメージ。"
+    },
+    "raid.skill.aura-quill-and-focus-shot": {
+      "today": "オーラクイルとフォーカスショット",
+      "new": "オーラの羽根と集中ショット"
+    },
+    "raid.skill.focus-shot": {
+      "today": "フォーカスショット",
+      "new": "集中ショット"
+    },
+    "raid.skill.grudge-thump": {
+      "today": "根に持つドスン",
+      "new": "恨みのドスン"
+    },
+    "shop.skin.mystowl-clockwork.text": {
+      "today": "真ちゅうの歯車と金の時計の針のサードアイ・レイ",
+      "new": "真ちゅうの歯車と、金の時計の針の第三の目ビーム"
+    },
+    "shop.skin.duskveil-candlelight.text": {
+      "today": "溶けたろうそくのフード。ろうそくの炎のゴーストファイア",
+      "new": "溶けたろうそくのフード。ろうそくの炎の鬼火"
+    },
+    "spire.floor.20.description": {
+      "today": "新しい攻撃：ブレイカーウォール、間欠泉ライン",
+      "new": "新しい攻撃：大波の壁、間欠泉ライン"
+    },
+    "spire.zone.1.bossReads": {
+      "today": "噴火はいつもよける場所に落ちてくるし、止まって攻撃すると踏みつけが来る。叩きつけが途中で別の攻撃に変わることも（全部表示される）。復活しようとひざをついた人を狙ってくるよ。",
+      "new": "噴火はいつもよける場所に落ちてくるし、止まって攻撃すると踏みつけが来る。スラムが途中で別の攻撃に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。"
+    },
+    "spire.zone.7.bossReads": {
+      "today": "連鎖する雷はいつもよける先に落ちるし、止まって攻撃すると雷鳴が来る。ツインラッシュがリンクビームに変わることも（全部表示される）。復活しようとひざをついた人を狙ってくるよ。",
+      "new": "チェインライトニングはいつもよける先に落ちるし、止まって攻撃するとサンダークラップが来る。ツインラッシュがリンクビームに変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。"
+    },
+    "spire.floor.25.description": {
+      "today": "エコー隊長Duskveil · 援軍とつかむ手",
+      "new": "エコー隊長Duskveil · 援軍と影の手"
+    },
+    "spire.mechanic.hands.borrowed": {
+      "today": "Inkpurrのつかむ手",
+      "new": "Inkpurrの影の手"
+    },
+    "spire.mechanic.hands.cue": {
+      "today": "つかむ手 — 明るいマスへ！",
+      "new": "影の手 — 明るいマスへ！"
+    },
+    "spire.floor.30.description": {
+      "today": "新しい攻撃：ナイトフォール、影の跳びかかり",
+      "new": "新しい攻撃：夜の帳、影の飛びかかり"
+    },
+    "spire.zone.3.bossReads": {
+      "today": "跳びかかりはいつもよける場所に落ちてきて、月明かりのたまりはそこから離れた場所に。止まって攻撃すると跳びかかりが来る。突進が闇に沈んで跳びかかりに変わることも（全部表示される）。復活しようとひざをついた人を狙ってくるよ。",
+      "new": "飛びかかりはいつもよける場所に落ちてきて、床の月明かりはそこから離れた場所に。止まって攻撃すると飛びかかりが来る。突撃が闇に沈んで飛びかかりに変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。"
+    },
+    "spire.zone.3.bossLead": {
+      "today": "進化したInkpurr。レイドのルールはそのまま（ランタンの光の影で本物を見つける、ランタンを灯し続ける、コピーは絶対叩かない）で、さらに激しく：新しい攻撃、コンボ、スキも少なめ。",
+      "new": "進化したInkpurr。レイドのルールはそのまま（ランタンの光の影で本物を見つける、ランタンを灯し続ける、分身は絶対叩かない）で、さらに激しく：新しい攻撃、コンボ、スキも少なめ。"
+    },
+    "spire.floor.40.description": {
+      "today": "新しい攻撃：ツインドリーム、ドリームタイド",
+      "new": "新しい攻撃：ツインドリーム、夢の潮"
+    },
+    "spire.zone.4.bossLead": {
+      "today": "進化したSnoozaku。レイドのルールはそのまま（夢見る人がルーンを伝える、パッドを順番に踏む、子守歌の輪を跳ぶ、眠った人を起こす）で、さらに激しく：ルーンを半分ずつ見る夢見る人が2人、見通す人だけが読めるドリームタイド（起きてるパッド1つを伝えてくれる）、コンボ、スキも少なめ。",
+      "new": "進化したSnoozaku。レイドのルールはそのまま（ドリーマーがルーンを伝える、パッドを順番に踏む、子守唄の輪を跳ぶ、眠った人を起こす）で、さらに激しく：ルーンを半分ずつ見るドリーマーが2人、予言者だけが読める夢の潮（起きてるパッド1つを伝えてくれる）、コンボ、スキも少なめ。"
+    },
+    "spire.floor.37.name": {
+      "today": "子守歌の道",
+      "new": "子守唄の道"
+    },
+    "spire.floor.50.description": {
+      "today": "新しい攻撃：日食、アンブラルプリズム",
+      "new": "新しい攻撃：日食、影のプリズム"
+    },
+    "spire.zone.5.bossLead": {
+      "today": "進化したPrismell。レイドのルールはそのまま（日光を仲間から仲間へリレー、「鏡を回す」で鏡の向きを変える、光を心臓まで運んでシールドを割る、グレアから目をそらす）で、さらに激しく：日食で天窓が動く（リレーは新しい窓からやり直し）、アンブラルプリズムは一歩そばの仲間から渡された光でしか浄化できない、コンボ、スキも少なめ。",
+      "new": "進化したPrismell。レイドのルールはそのまま（日光を仲間から仲間へリレー、「鏡を回す」で鏡の向きを変える、光を心臓まで運んでシールドを割る、まぶしい光から目をそらす）で、さらに激しく：日食で天窓が動く（リレーは新しい窓からやり直し）、影のプリズムは一歩離れた仲間から渡された光でしか浄化できない、コンボ、スキも少なめ。"
+    },
+    "battle.prism.away.title": {
+      "today": "長押しで、グレアのあいだPrismellから狙いをそらす",
+      "new": "長押しで、まぶしい光のあいだPrismellから狙いをそらす"
+    },
+    "spire.zone.5.bossReads": {
+      "today": "光輪はいつもよける先を囲んで閉じるし、止まって攻撃するとプリズムランスが来る。プリズムランスが曲がってヘイロークラッシュになることも（全部表示される）。復活しようとひざをついた人を狙ってくるよ。",
+      "new": "光輪はいつもよける先を囲んで閉じるし、止まって攻撃するとプリズムランスが来る。プリズムランスが光輪プレスに変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。"
+    },
+    "spire.floor.60.description": {
+      "today": "新しい攻撃：火消しの突風、結ばれた芯",
+      "new": "新しい攻撃：消し風、結ばれた芯"
+    },
+    "spire.zone.6.bossLead": {
+      "today": "進化したLumiwick。レイドのルールはそのまま（かがり火を3つ同時に灯して落とす、むき出しの心臓を叩く、炎の輪を跳ぶ、燃える床に入らない）で、さらに激しく：火消しの突風は誰かが輪に立っていないとかがり火を消す、結ばれた芯はつながった輪を全部守っているときだけ灯る、落とすたびにまた飛ぶ、コンボ、スキも少なめ。",
+      "new": "進化したLumiwick。レイドのルールはそのまま（かがり火を3つ同時に灯して落とす、むき出しの心臓を叩く、炎の輪を跳ぶ、燃える床に入らない）で、さらに激しく：消し風は誰かが輪に立っていないとかがり火を消す、結ばれた芯はつながった輪を全部守っているときだけ灯る、落とすたびにまた飛ぶ、コンボ、スキも少なめ。"
+    },
+    "spire.zone.6.bossReads": {
+      "today": "残り火はいつもよける先に降ってくるし、止まって攻撃すると急降下が来る。急降下が火消しの突風に変わることも（全部表示される）。復活しようとひざをついた人を狙ってくるよ。",
+      "new": "火の粉はいつもよける先に降ってくるし、止まって攻撃すると急降下が来る。急降下が消し風に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。"
+    },
+    "spire.floor.70.description": {
+      "today": "新しい攻撃：ミラーチャージ、ショートサーキット",
+      "new": "新しい攻撃：ミラーチャージ、ショート"
+    },
+    "spire.zone.7.bossLead": {
+      "today": "進化したFizzとCrackle。レイドのルールはそのまま（2本のHPをそろえて同時に倒す、リンクビームを跳ぶ、極性の印は逆の印とペアに）で、さらに激しく：ミラーチャージは逆の印でしか放電できないからパーティーは双子に分かれる、ショートサーキットはみんなでビームの上に立って分け合う、コンボ、スキも少なめ。",
+      "new": "進化したFizzとCrackle。レイドのルールはそのまま（2本のHPをそろえて同時に倒す、リンクビームを跳ぶ、極性の記号は反対の記号とペアに）で、さらに激しく：ミラーチャージは反対の記号でしか放電できないからパーティーは双子に分かれる、ショートはみんなでビームの上に立って分け合う、コンボ、スキも少なめ。"
+    },
+    "spire.floor.65.description": {
+      "today": "エコー隊長Coilemur · 援軍と極性の印",
+      "new": "エコー隊長Coilemur · 援軍と極性の記号"
+    },
+    "spire.mechanic.polarity.hint": {
+      "today": "全員に + か − の印：放電前に逆の印の仲間のそばへ（ソロなら逆のパッドへ）",
+      "new": "全員に + か − の記号：放電前に反対の記号の仲間のそばへ（ソロなら逆のパッドへ）"
+    },
+    "spire.mechanic.polarity.cue": {
+      "today": "極性 — 逆の印を探して！",
+      "new": "極性 — 反対の記号を探して！"
+    },
+    "spire.zone.2.bossLead": {
+      "today": "進化したTidelotl。レイドのルールはそのまま（ダイブを島に誘う、潮が満ちたら島を分け合う、泡を割る）で、さらに激しく：新しい攻撃、コンボ、スキも少なめ。",
+      "new": "進化したTidelotl。レイドのルールはそのまま（潜りを島に誘う、潮が満ちたら島を分け合う、泡を割る）で、さらに激しく：新しい攻撃、コンボ、スキも少なめ。"
+    },
+    "spire.zone.2.bossReads": {
+      "today": "間欠泉はいつもよける場所から噴き出すし、止まって攻撃すると間欠泉ラインが来る。ダイブが沈んで間欠泉に変わることも（全部表示される）。復活しようとひざをついた人を狙ってくるよ。",
+      "new": "間欠泉はいつもよける場所から噴き出すし、止まって攻撃すると間欠泉ラインが来る。潜りが沈んで間欠泉に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。"
+    },
+    "battle.dream.tide": {
+      "today": "目覚めのパッド：コールして",
+      "new": "起きているパッド：伝えて"
+    },
+    "battle.dream.call": {
+      "today": "コール",
+      "new": "伝える"
+    },
+    "battle.dream.callGroup": {
+      "today": "チームにルーンをコール",
+      "new": "チームにルーンを伝える"
+    },
+    "battle.dream.callRune": {
+      "today": "{rune}をコール（{n}）",
+      "new": "{rune}を伝える（{n}）"
+    },
+    "chat.refusal.calls": {
+      "today": "コールはバトル中だけだよ。",
+      "new": "合図はバトル中だけ使えるよ。"
+    },
+    "battle.twins.stagger": {
+      "today": "{name}のスタッガー",
+      "new": "{name}のスタン値"
+    },
+    "progress.mission.hard-bot": {
+      "today": "ハードのBOTに勝つ",
+      "new": "「むずかしい」のボットに勝つ"
+    },
+    "progress.mission.hard-bots-3": {
+      "today": "ハードのBOTに3回勝つ",
+      "new": "「むずかしい」のボットに3回勝つ"
+    },
+    "players.history.vsBot.easy": {
+      "today": "vs よわボット",
+      "new": "vs かんたんボット"
+    },
+    "players.history.vsBot.hard": {
+      "today": "vs つよボット",
+      "new": "vs むずかしいボット"
+    },
+    "hub.golden.title": {
+      "today": "ゴールデンアワー:金〜日曜、太平洋時間の午後6〜9時。対人戦でコインとVoid Shardsが2倍!",
+      "new": "ゴールデンアワー:金〜日曜、太平洋時間の午後6〜9時。対人戦でコインと虚空のカケラが2倍!"
+    },
+    "hub.streak.bounty": {
+      "today": "対人戦で{n}連勝。賞金首だよ:倒した人に{coins}コインと{shards} Void Shards!",
+      "new": "対人戦で{n}連勝。賞金首だよ:倒した人に{coins}コインと虚空のカケラ{shards}個!"
+    },
+    "welcome.shards.gained": {
+      "today": "+{got} Void Shards · {fighter} {have}/{need}",
+      "new": "虚空のカケラ+{got} · {fighter} {have}/{need}"
+    },
+    "welcome.shards.ready": {
+      "today": "+{got} Void Shards · {fighter} {have}/{need}：ミシック解放OK",
+      "new": "虚空のカケラ+{got} · {fighter} {have}/{need}：ミシック解放OK"
+    },
+    "welcome.cup.prizeShards": {
+      "today": "週末カップ：{place}位 · +{coins}コイン、+{shards} Void Shards",
+      "new": "週末カップ：{place}位 · +{coins}コイン、虚空のカケラ+{shards}"
+    },
+    "welcome.cup.prizeChampion": {
+      "today": "週末カップ優勝！+{coins}コイン、+{shards} Void Shards、カップのフレームもゲット！",
+      "new": "週末カップ優勝！+{coins}コイン、虚空のカケラ+{shards}、カップのフレームもゲット！"
+    },
+    "players.cup.next": {
+      "today": "次のGolden Hourまで{time}",
+      "new": "次のゴールデンアワーまで{time}"
+    },
+    "players.cup.when": {
+      "today": "金〜日、太平洋時間の夜6〜9時（Golden Hour）：プレイヤーとの対戦は全部ポイントに！",
+      "new": "金〜日、太平洋時間の夜6〜9時（ゴールデンアワー）：プレイヤーとの対戦は全部ポイントに！"
+    },
+    "players.cup.you.none": {
+      "today": "まだポイントなし：Golden Hourにプレイヤーと戦えばランクイン！",
+      "new": "まだポイントなし：ゴールデンアワーにプレイヤーと戦えばランクイン！"
+    },
+    "players.cup.preview.howText": {
+      "today": "週末の順位で1位に：Golden Hour（金〜日、太平洋時間の夜6〜9時）にプレイヤーと{min}戦以上対戦しよう。",
+      "new": "週末の順位で1位に：ゴールデンアワー（金〜日、太平洋時間の夜6〜9時）にプレイヤーと{min}戦以上対戦しよう。"
+    },
+    "fighters.skin.howShards": {
+      "today": "{name}で虚空のカケラを{n}個集める：レイド、塔、対人戦",
+      "new": "{name}で虚空のカケラを{n}個集める：レイド、Spire、対人戦"
+    },
+    "fighters.guide.spire": {
+      "today": "塔の新しい階",
+      "new": "Spireの新しい階"
+    },
+    "fighters.toast.playing": {
+      "today": "{name}で遊ぶよ。このキャラでレイド、塔、試合に出ると虚空のカケラが集まるよ。",
+      "new": "{name}で遊ぶよ。このキャラでレイド、Spire、試合に出ると虚空のカケラが集まるよ。"
+    },
+    "fighters.pet.note": {
+      "today": "残り時間は追加されるよ。パワーはボット、ボス、塔で効くよ。対人戦ではペットはついてくるだけ。",
+      "new": "残り時間は追加されるよ。パワーはボット、ボス、Spireで効くよ。対人戦ではペットはついてくるだけ。"
+    },
+    "server.account.spireSave": {
+      "today": "塔の進行を保存できなかったよ。",
+      "new": "Spireの進行を保存できなかったよ。"
+    },
+    "server.account.spireOff": {
+      "today": "塔の進行を今は読み込めないよ。",
+      "new": "Spireの進行を今は読み込めないよ。"
+    },
+    "progress.pets.fair": {
+      "today": "パワーはBOT、ボス、スパイアで効くよ。BOTも同じ種類のペットを連れてくるよ。対人戦ではペットはただの癒やし枠。パワーが眠ってもペットはずっとあなたのもの。スキンもずっとあなたのものだよ。",
+      "new": "パワーはボット、ボス、Spireで効くよ。ボットも同じ種類のペットを連れてくるよ。対人戦ではペットはただの癒やし枠。パワーが眠ってもペットはずっとあなたのもの。スキンもずっとあなたのものだよ。"
+    },
+    "shop.title.echo-breaker": {
+      "today": "残響を砕く者",
+      "new": "エコーを砕く者"
+    },
+    "shop.title.ascendant": {
+      "today": "昇華者",
+      "new": "覚醒者"
+    },
+    "fighters.section.mythic": {
+      "today": "神話の間",
+      "new": "ミシックの間"
+    },
+    "fighters.cart.shards": {
+      "today": "{name}：虚空のカケラで、神話の間へ",
+      "new": "{name}：虚空のカケラで、ミシックの間へ"
+    },
+    "fighters.section.mythicShort": {
+      "today": "神話",
+      "new": "ミシック"
+    },
+    "hub.rooms.emptyLine": {
+      "today": "一番乗りしちゃお：部屋を開けば誰でも入れるよ。クイックマッチもあるよ。",
+      "new": "一番乗りしちゃお：部屋を開けば誰でも入れるよ。クイック対戦もあるよ。"
+    },
+    "progress.missions.caps": {
+      "today": "今日のコイン：レイドクリア{raids}/{raidCap}回分、対人戦{pvp}/{pvpCap}試合分が支払い済み。BOT戦もミッションには入るけど、コインが出るのはクイックマッチの代役BOTのときだけ（1勝+{win}、1日{cap}勝まで）。",
+      "new": "今日のコイン：レイドクリア{raids}/{raidCap}回分、対人戦{pvp}/{pvpCap}試合分が支払い済み。ボット戦もミッションには入るけど、コインが出るのはクイック対戦の代役ボットのときだけ（1勝+{win}、1日{cap}勝まで）。"
+    },
+    "hub.mode.duel": {
+      "today": "1v1 デュエル",
+      "new": "1v1 決闘"
+    },
+    "hub.modes.duel": {
+      "today": "1v1 デュエル",
+      "new": "1v1 決闘"
+    },
+    "results.rank.labelPlacement": {
+      "today": "ランク · 判定戦 残り{n}",
+      "new": "ランク決定戦 残り{n}"
+    },
+    "results.records.placementLeft": {
+      "today": "判定戦 残り{n}",
+      "new": "ランク決定戦 残り{n}"
+    },
+    "hub.honor": {
+      "today": "👏 {from}がGG!名誉+1({n})",
+      "new": "👏 {from}がGG!称賛+1({n})"
+    },
+    "hub.honor.next": {
+      "today": "👏 {from}がGG!名誉+1({n})· あと{left}で{coins}コイン",
+      "new": "👏 {from}がGG!称賛+1({n})· あと{left}で{coins}コイン"
+    },
+    "fighters.item.journeyReward": {
+      "today": "ジャーニー報酬",
+      "new": "旅路の報酬"
+    },
+    "front.invite": {
+      "today": "ルーム{room}に招待されたよ。ログインかアカウント作成で参加しよう。",
+      "new": "部屋{room}に招待されたよ。ログインかアカウント作成で参加しよう。"
+    },
+    "misc.invite.room": {
+      "today": "ルームへの招待",
+      "new": "部屋への招待"
+    },
+    "misc.invite.joinRoom": {
+      "today": "ルームに参加",
+      "new": "部屋に参加"
+    },
+    "misc.invite.roomGone": {
+      "today": "ルームに入れないよ。満員か、もう始まっているかも。",
+      "new": "部屋に入れないよ。満員か、もう始まっているかも。"
+    },
+    "misc.invite.leaveFirst": {
+      "today": "参加する前に今のルームを出てね。",
+      "new": "参加する前に今の部屋を出てね。"
+    },
+    "raid.start.inRoom": {
+      "today": "先に今のルームを抜けてね。",
+      "new": "先に今の部屋を抜けてね。"
+    },
+    "misc.moved.room": {
+      "today": "ゲームが新しいバージョンになったよ：ルームをもう一度開くか参加してね。",
+      "new": "ゲームが新しいバージョンになったよ。部屋をもう一度開くか参加してね。"
+    },
+    "raid.start.room": {
+      "today": "最大{seats}人のルーム · そこでフレンドを招待",
+      "new": "最大{seats}人の部屋 · そこでフレンドを招待"
+    },
+    "server.rooms.passwordListed": {
+      "today": "パスワードを付けられるのは公開ルームだけだよ。",
+      "new": "パスワードを付けられるのは、部屋一覧に出した部屋だけだよ。"
+    },
+    "fighters.guide.raidValue": {
+      "today": "{low}–{high}、パーティで+{party}",
+      "new": "{low}–{high}、パーティーで+{party}"
+    },
+    "hub.modes.duel.line": {
+      "today": "2人パーティで真っ向勝負",
+      "new": "2人パーティーで真っ向勝負"
+    },
+    "hub.modes.ffa.party": {
+      "today": "3〜4人パーティでバトルロイヤル",
+      "new": "3〜4人パーティーで乱戦"
+    },
+    "hub.modes.blocked.solo": {
+      "today": "ソロ専用 · パーティ中は不可",
+      "new": "ソロ専用 · パーティー中は不可"
+    },
+    "hub.modes.blocked.party": {
+      "today": "{n}人パーティが必要",
+      "new": "{n}人パーティーが必要"
+    },
+    "hub.modes.roulette.party": {
+      "today": "パーティでランダムキャラ · AIは自由",
+      "new": "パーティーでランダムキャラ · ボットはお好みで"
+    },
+    "hub.modes.roulette.party4": {
+      "today": "4人パーティでランダムキャラ",
+      "new": "4人パーティーでランダムキャラ"
+    },
+    "raid.start.partySeats": {
+      "today": "{n}/{seats}席 · パーティも一緒に入るよ",
+      "new": "{n}/{seats}席 · パーティーも一緒に入るよ"
+    },
+    "raid.play.soloLocked": {
+      "today": "ソロで遊ぶにはパーティを抜けてね",
+      "new": "ソロで遊ぶにはパーティーを抜けてね"
+    },
+    "raid.play.party": {
+      "today": "パーティで",
+      "new": "パーティーで"
+    },
+    "raid.seat.member": {
+      "today": "パーティ内",
+      "new": "パーティー内"
+    },
+    "raid.party.label": {
+      "today": "レイドパーティ",
+      "new": "レイドパーティー"
+    },
+    "raid.result.disconnected": {
+      "today": "仲間の接続が切れています。ロビーに戻ってパーティを組み直そう。",
+      "new": "仲間の接続が切れています。ロビーに戻ってパーティーを組み直そう。"
+    },
+    "misc.app.outText": {
+      "today": "TussleTails {version}がApp Storeに登場。最新のファイター、スキル、修正入り。コインと進行状況はそのままだよ。",
+      "new": "TussleTails {version}がApp Storeに登場。最新のキャラ、スキル、修正入り。コインと進行状況はそのままだよ。"
+    },
+    "server.account.expired": {
+      "today": "ログインの期限が切れたよ。もう一度サインインしてね。",
+      "new": "ログインの期限が切れたよ。もう一度ログインしてね。"
+    },
+    "server.account.signIn": {
+      "today": "サインインが必要だよ。",
+      "new": "ログインが必要だよ。"
+    },
+    "server.db.notSignedIn": {
+      "today": "サインインしていないよ",
+      "new": "ログインしていないよ"
+    },
+    "progress.journey.seasonRoadNote": {
+      "today": "{tiers}ティア · コスメ{cosmetics}個 · 各ティア{coins}コイン",
+      "new": "{tiers}ティア · 見た目アイテム{cosmetics}個 · 各ティア{coins}コイン"
+    },
+    "progress.journey.seasonNote": {
+      "today": "アカウントでもらったXPはぜんぶ、このシーズンも進めるよ。報酬は自動で届いて、手に入れたコスメはずっとあなたのもの。復刻テーマでかぶったコスメは100コインになるよ。",
+      "new": "アカウントでもらったXPはぜんぶ、このシーズンも進めるよ。報酬は自動で届いて、手に入れた見た目アイテムはずっとあなたのもの。復刻テーマでかぶった見た目アイテムは100コインになるよ。"
+    },
+    "progress.journey.levelsNote": {
+      "today": "レベルごとに30コイン、レベル50から{max}までは100コイン。節目ではコスメと称号がもらえるよ。レベルで戦闘ステータスが変わることはないよ。",
+      "new": "レベルごとに30コイン、レベル50から{max}までは100コイン。節目では見た目アイテムと称号がもらえるよ。レベルで戦闘ステータスが変わることはないよ。"
+    },
+    "server.db.notEarned": {
+      "today": "そのコスメはまだ手に入れてないよ",
+      "new": "その見た目アイテムはまだ手に入れてないよ"
+    },
+    "plaza.boba.active": {
+      "today": "ボバのブーストはまだ効いてるよ",
+      "new": "タピオカブーストはまだ効いてるよ"
+    },
+    "server.story.encore": {
+      "today": "三つ星を全部取ったらアンコールに挑めるよ。",
+      "new": "スターを3つとも取ったらアンコールに挑めるよ。"
+    },
+    "server.story.signIn": {
+      "today": "ストーリーを遊ぶにはログインしてね：星がちゃんと保存されるよ。",
+      "new": "ストーリーを遊ぶにはログインしてね：スターがちゃんと保存されるよ。"
+    },
+    "hub.room.reportPhoto": {
+      "today": "この画像を報告",
+      "new": "この写真を通報"
+    },
+    "hub.report.kicker": {
+      "today": "画像を報告",
+      "new": "写真を通報"
+    },
+    "hub.report.title": {
+      "today": "{name}の画像を報告する?",
+      "new": "{name}の写真を通報する?"
+    },
+    "hub.report.done": {
+      "today": "ありがとう。画像を報告したよ。",
+      "new": "ありがとう。写真を通報したよ。"
+    },
+    "hub.room.reportPhoto.aria": {
+      "today": "{name}の画像。報告する",
+      "new": "{name}の写真。通報する"
+    },
+    "hub.report.whatNote": {
+      "today": "運営チームが確認して、ルール違反の画像は削除するよ。",
+      "new": "運営チームが確認して、ルール違反の写真は削除するよ。"
+    },
+    "hub.report.confirm": {
+      "today": "報告",
+      "new": "通報"
+    },
+    "fighters.slot.none.victory": {
+      "today": "勝利ポーズなし",
+      "new": "勝利演出なし"
+    },
+    "fighters.slot.more.victory": {
+      "today": "勝利ポーズあと{n}個",
+      "new": "勝利演出あと{n}個"
+    },
+    "results.slot.victory": {
+      "today": "勝利ポーズ",
+      "new": "勝利演出"
+    },
+    "raid.rewards.soon": {
+      "today": "ボスごとに専用の称号、スキン、オーラ、登場演出、アイコン枠、勝利ポーズがあるよ。",
+      "new": "ボスごとに専用の称号、スキン、オーラ、登場演出、フレーム、勝利演出があるよ。"
+    },
+    "shop.preview.kind.victory": {
+      "today": "フィナーレ",
+      "new": "勝利演出"
+    },
+    "progress.journey.slot.victory": {
+      "today": "フィナーレ",
+      "new": "勝利演出"
+    },
+    "results.slot.frame": {
+      "today": "アイコン枠",
+      "new": "フレーム"
+    },
+    "raid.reward.stained-glass.description": {
+      "today": "虹色クリスタルのアイコン枠",
+      "new": "虹色クリスタルのフレーム"
+    },
+    "raid.reward.conqueror.description": {
+      "today": "光るコアのある彫刻石のアイコン枠",
+      "new": "光るコアのある彫刻石のフレーム"
+    },
+    "raid.reward.reef.description": {
+      "today": "真珠付きのサンゴのアイコン枠",
+      "new": "真珠付きのサンゴのフレーム"
+    },
+    "raid.reward.crescent.description": {
+      "today": "金色の月がある夜空色のアイコン枠",
+      "new": "金色の月がある夜空色のフレーム"
+    },
+    "raid.reward.conductor-frame": {
+      "today": "コンダクター枠",
+      "new": "コンダクターフレーム"
+    },
+    "raid.reward.brazier-frame": {
+      "today": "かがり火枠",
+      "new": "かがり火フレーム"
+    },
+    "raid.reward.brazier-frame.description": {
+      "today": "角が燃えるダークブロンズの枠",
+      "new": "角が燃えるダークブロンズのフレーム"
+    },
+    "raid.reward.stained-glass": {
+      "today": "ステンドグラス枠",
+      "new": "ステンドグラスフレーム"
+    },
+    "raid.reward.conqueror": {
+      "today": "征服者枠",
+      "new": "征服者フレーム"
+    },
+    "raid.reward.reef": {
+      "today": "リーフ枠",
+      "new": "リーフフレーム"
+    },
+    "raid.reward.crescent": {
+      "today": "三日月枠",
+      "new": "三日月フレーム"
+    },
+    "raid.reward.moonglass": {
+      "today": "ムーングラス枠",
+      "new": "ムーングラスフレーム"
+    },
+    "raid.reward.moonglass.description": {
+      "today": "銀の三日月が付いたガラスのようなラベンダー枠",
+      "new": "銀の三日月が付いたガラスのようなラベンダーフレーム"
+    },
+    "hub.modes.quick.line": {
+      "today": "プレイヤーと対戦、20秒でAIに",
+      "new": "プレイヤーと対戦、20秒でボットに"
+    },
+    "hub.modes.teams.line": {
+      "today": "チームで勝負 · 空きはAI",
+      "new": "チームで勝負 · 空きはボット"
+    },
+    "hub.modes.ffa.line": {
+      "today": "全員が敵 · 空きはAI",
+      "new": "全員が敵 · 空きはボット"
+    },
+    "hub.modes.ffa.party2": {
+      "today": "2人＋AI2人でバトルロイヤル",
+      "new": "2人＋ボット2人で乱戦"
+    },
+    "hub.modes.ffa.ask.three": {
+      "today": "仲間だけ＝3人乱戦、キャラは自分で選ぶ。AIで埋める＝AIが1人入って4人に！",
+      "new": "仲間だけ＝3人乱戦、キャラは自分で選ぶ。ボットで埋める＝ボットが1人入って4人に！"
+    },
+    "hub.modes.roulette.ask.title": {
+      "today": "仲間だけ？AIも入れる？",
+      "new": "仲間だけ？ボットも入れる？"
+    },
+    "hub.modes.roulette.ask.two": {
+      "today": "仲間だけ＝1対1、毎ラウンドランダムキャラ。AIで埋める＝AIが2人入って4人乱戦！",
+      "new": "仲間だけ＝1対1、毎ラウンドランダムキャラ。ボットで埋める＝ボットが2人入って4人乱戦！"
+    },
+    "hub.modes.roulette.ask.three": {
+      "today": "仲間だけ＝3人乱戦、毎ラウンドランダムキャラ。AIで埋める＝AIが1人入って4人に！",
+      "new": "仲間だけ＝3人乱戦、毎ラウンドランダムキャラ。ボットで埋める＝ボットが1人入って4人に！"
+    },
+    "hub.modes.roulette.bots": {
+      "today": "AIで埋める",
+      "new": "ボットで埋める"
+    },
+    "hub.pick.roulette.textUs": {
+      "today": "毎ラウンド全員にランダムなキャラ。AIなし、仲間だけ！",
+      "new": "毎ラウンド全員にランダムなキャラ。ボットなし、仲間だけ！"
+    },
+    "hub.pick.roulette.text": {
+      "today": "毎ラウンド全員にランダムなキャラ。全員準備OKで空きはAIが入るよ。",
+      "new": "毎ラウンド全員にランダムなキャラ。全員準備OKで空きはボットが入るよ。"
+    },
+    "hub.quick.offer": {
+      "today": "待つ間、練習ボットと戦う？AIだから(Bot)って表示されるよ。",
+      "new": "待つ間、練習ボットと戦う？ボットだから(Bot)って表示されるよ。"
+    },
+    "progress.journey.arcade.wayText": {
+      "today": "AIに挑戦、プライベート1v1のコードを共有、またはフレンド3人と2v2。アーケードでXPとウィークリー目標が進むよ。対人戦のレートには影響しないよ。",
+      "new": "ボットに挑戦、プライベート1v1のコードを共有、またはフレンド3人と2v2。アーケードでXPとウィークリー目標が進むよ。対人戦のレートには影響しないよ。"
+    },
+    "progress.journey.arcade.bot": {
+      "today": "AIと対戦",
+      "new": "ボットと対戦"
+    },
+    "hub.modes.teams.party": {
+      "today": "パーティーは同じチーム・空きはBot",
+      "new": "パーティーは同じチーム・空きはボット"
+    },
+    "welcome.guide.bot.hint": {
+      "today": "かんたんBotとの短い試合。動いて、よけて、スキルを使おう。",
+      "new": "かんたんボットとの短い試合。動いて、よけて、スキルを使おう。"
+    },
+    "welcome.tour.play.text": {
+      "today": "「対戦」から全モードへ。ソロでもパーティーでも：クイック対戦、Bot、部屋、ボスレイド、Spire、練習。",
+      "new": "「対戦」から全モードへ。ソロでもパーティーでも：クイック対戦、ボット、部屋、ボスレイド、Spire、練習。"
+    },
+    "welcome.help.play.text": {
+      "today": "「対戦」で上のバーのモードが始まるよ。クイック対戦はほかのプレイヤーを探して、誰もいなければ練習Botを用意するよ。",
+      "new": "「対戦」で上のバーのモードが始まるよ。クイック対戦はほかのプレイヤーを探して、誰もいなければ練習ボットを用意するよ。"
+    },
+    "welcome.help.quick.text": {
+      "today": "ほかのプレイヤーと1v1。誰も探してなければ、待ってる間にBotと練習できるよ。",
+      "new": "ほかのプレイヤーと1v1。誰も探してなければ、待ってる間にボットと練習できるよ。"
+    },
+    "welcome.help.bots.text": {
+      "today": "かんたん・ふつう・むずかしいのBotと5本勝負。最初の2戦は短め：1ラウンド、次は2本先取。Bot戦でランクは変わらないよ。",
+      "new": "かんたん・ふつう・むずかしいのボットと5本勝負。最初の2戦は短め：1ラウンド、次は2本先取。ボット戦でランクは変わらないよ。"
+    },
+    "hub.pick.pet.onNote": {
+      "today": "相手側に人がいないから、パワーが効くよ。BOTも同じ種類のペットを連れてくるよ。",
+      "new": "相手側に人がいないから、パワーが効くよ。ボットも同じ種類のペットを連れてくるよ。"
+    },
+    "progress.mission.bot-wins-3": {
+      "today": "BOT戦で3勝する",
+      "new": "ボット戦で3勝する"
+    },
+    "progress.missionHelp.play": {
+      "today": "BOTかほかのプレイヤーとの試合を最後までプレイしてね。勝ち負けはどっちでもOK。BOT戦は時間の条件なし、対人戦は20秒以上続く必要があるよ。レイドはこのミッションに入らないよ。",
+      "new": "ボットかほかのプレイヤーとの試合を最後までプレイしてね。勝ち負けはどっちでもOK。ボット戦は時間の条件なし、対人戦は20秒以上続く必要があるよ。レイドはこのミッションに入らないよ。"
+    },
+    "progress.missionHelp.wins": {
+      "today": "BOTかほかのプレイヤーとの試合に最後まで戦って勝ってね。BOT戦は時間の条件なし、対人戦は20秒以上続く必要があるよ。レイドのクリアは試合の勝利に入らないよ。",
+      "new": "ボットかほかのプレイヤーとの試合に最後まで戦って勝ってね。ボット戦は時間の条件なし、対人戦は20秒以上続く必要があるよ。レイドのクリアは試合の勝利に入らないよ。"
+    },
+    "progress.missionHelp.pvp-wins": {
+      "today": "BOTがいない部屋で、ほかのプレイヤーとの試合に最後まで戦って勝ってね。試合は20秒以上必要。BOTへの勝利とレイドのクリアは入らないよ。",
+      "new": "ボットがいない部屋で、ほかのプレイヤーとの試合に最後まで戦って勝ってね。試合は20秒以上必要。ボットへの勝利とレイドのクリアは入らないよ。"
+    },
+    "progress.missionHelp.hard-bot-win": {
+      "today": "「対戦」を押して、「ソロ」タブの「AI戦」で「むずかしい」をタップ。最後まで勝ってね。試合の長さは関係なし。「かんたん」と「ふつう」のBOTは入らないよ。",
+      "new": "「対戦」を押して、「ソロ」タブの「AI戦」で「むずかしい」をタップ。最後まで勝ってね。試合の長さは関係なし。「かんたん」と「ふつう」のボットは入らないよ。"
+    },
+    "progress.missionHelp.wins-with": {
+      "today": "{champions}を選んで、BOTかほかのプレイヤーとの試合に勝ってね。BOT戦は時間の条件なし、対人戦は20秒以上必要だよ。レイドのクリアは入らないよ。",
+      "new": "{champions}を選んで、ボットかほかのプレイヤーとの試合に勝ってね。ボット戦は時間の条件なし、対人戦は20秒以上必要だよ。レイドのクリアは入らないよ。"
+    },
+    "progress.missionHelp.teams-unharmed": {
+      "today": "2v2チーム戦に最後まで勝ってね。ただし自分のキャラはどのラウンドでも倒されちゃダメ。味方は倒れてもOK。BOT戦は時間の条件なし、対人戦は20秒以上必要だよ。",
+      "new": "2v2チーム戦に最後まで勝ってね。ただし自分のキャラはどのラウンドでも倒されちゃダメ。味方は倒れてもOK。ボット戦は時間の条件なし、対人戦は20秒以上必要だよ。"
+    },
+    "progress.missionHelp.ffa-wins": {
+      "today": "乱戦を選んで、BOTなしでほかのプレイヤーと戦って最後まで勝ってね。試合は20秒以上必要。1v1と2v2の勝利は入らないよ。",
+      "new": "乱戦を選んで、ボットなしでほかのプレイヤーと戦って最後まで勝ってね。試合は20秒以上必要。1v1と2v2の勝利は入らないよ。"
+    },
+    "results.mastery.easy": {
+      "today": "{easy}BOTは熟練度に入らないよ：{normal}か{hard}でどうぞ",
+      "new": "{easy}ボットは熟練度に入らないよ：{normal}か{hard}でどうぞ"
+    },
+    "hub.drawer.bot": {
+      "today": "AIボットと対戦",
+      "new": "ボットと対戦"
+    },
+    "fighters.guide.bounty": {
+      "today": "連勝の懸賞金を止める",
+      "new": "連勝を止めた懸賞金"
+    },
+    "match.rite.roulette": {
+      "today": "キャラルーレット:次のラウンドは全員ランダムな新キャラ!",
+      "new": "キャラルーレット:次のラウンドは全員ランダムな別キャラに!"
+    },
+    "players.ranks.scope.road": {
+      "today": "ロード",
+      "new": "ランクロード"
+    },
+    "players.ranks.rules.road": {
+      "today": "ロードは{tiers}つのティアで、それぞれ3段階（III、II、I）。ティアに到達するとその称号とコインがもらえるよ。1回だけで、あとでレートが下がってもそのまま。称号はプロフィールで装備してね。",
+      "new": "ランクロードは{tiers}つのティアで、それぞれ3段階（III、II、I）。ティアに到達するとその称号とコインがもらえるよ。1回だけで、あとでレートが下がってもそのまま。称号はプロフィールで装備してね。"
+    },
+    "progress.missions.streakLabel": {
+      "today": "{days}日中{lit}日、連続ボーナス+{bonus}まであと少し",
+      "new": "連続ボーナス+{bonus}まで：{days}日中{lit}日"
+    },
+    "match.arena.shifting-ruins.tip": {
+      "today": "真ん中のおもちゃ箱は7秒出て5秒沈む。先に揺れるから、遮蔽物は出たり消えたり。",
+      "new": "真ん中のおもちゃ箱は7秒出て5秒沈む。揺れたら、もうすぐまた出てくる合図。"
+    },
+    "welcome.auth.password.placeholder": {
+      "today": "8文字",
+      "new": "8文字以上"
+    },
+    "welcome.sent.kicker.change": {
+      "today": "新しいメール",
+      "new": "新しいアドレス"
+    },
+    "welcome.sent.title.change": {
+      "today": "新しいメールを確認してね",
+      "new": "新しいアドレスを確認してね"
+    },
+    "raid.attack.fan-display.summary": {
+      "today": "番号付きの扇形が6つ出る。撃つのは紋章と同じ色だけ。",
+      "new": "番号付きの扇形が6つ出る。発射されるのは紋章と同じ色だけ。"
+    },
+    "raid.attack.nightfall.summary": {
+      "today": "庭が真っ暗に。月明かりの池かランタンの光の中に立とう。",
+      "new": "庭が真っ暗に。床の月明かりかランタンの光の中に立とう。"
+    },
+    "raid.attack.nightfall.tip": {
+      "today": "闇が庭を飲み込む。安全なのは灯ったランタンと光る月明かりの池だけ。闇が閉じる前に入ろう。ジャンプでは越えられず、呪いも1つ増える。",
+      "new": "闇が庭を飲み込む。安全なのは灯ったランタンと床の月明かりの中だけ。闇が閉じる前に入ろう。ジャンプでは越えられず、呪いも1つ増える。"
+    },
+    "raid.chapter.ascendant.gloomshade.1.detail": {
+      "today": "早めに分身する。夜の帳で庭が暗くなる。安全なのは灯ったランタンと月明かりの池だけで、池は今いる場所には出ない。体が順番に飛びかかり、本物は最後に着地する。突撃の最後は、追った相手への飛びかかり。",
+      "new": "早めに分身する。夜の帳で庭が暗くなる。安全なのは灯ったランタンと床の月明かりの中だけで、月明かりは今いる場所には差さない。体が順番に飛びかかり、本物は最後に着地する。突撃の最後は、追った相手への飛びかかり。"
+    },
+    "raid.cue.dreamerFaded": {
+      "today": "あなたがドリーマー。夢が消えた、覚えておいて。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
+      "new": "あなたがドリーマー。夢はもう見えない、思い出して。1–4で伝えて、パッドを踏もう（{step}/{length}）。"
+    },
+    "raid.cue.dreamerBackwardsFaded": {
+      "today": "あなたがドリーマー。右から左へ読んで、夢が消えた、覚えておいて。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
+      "new": "あなたがドリーマー。夢はもう見えない、思い出して。右から左の順だよ。1–4で伝えて、パッドを踏もう（{step}/{length}）。"
+    },
+    "raid.cue.revealedFaded": {
+      "today": "夢が判明。もう消えた、覚えておいて。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
+      "new": "夢が見えたけど、もう消えた。思い出して。1–4で伝えて、パッドを踏もう（{step}/{length}）。"
+    },
+    "raid.cue.revealedBackwardsFaded": {
+      "today": "夢が判明。右から左へ読んで、もう消えた、覚えておいて。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
+      "new": "夢が見えたけど、もう消えた。思い出して。右から左の順だよ。1–4で伝えて、パッドを踏もう（{step}/{length}）。"
+    },
+    "raid.attack.scorched-earth.tip": {
+      "today": "広がる炎は避けよう。Lumiwickを落とすと炎が全部縮む。Tidefinの引き潮は流れに沿って火を消す。",
+      "new": "広がる炎は避けよう。Lumiwickを落とすと炎が全部縮む。Tidefinのリバーダッシュは通り道の火を消す。"
+    },
+    "shop.reward.void-frame.text": {
+      "today": "黒鋼、紫のルーン、交差する剣。虚無の騎士16体をコンプしよう",
+      "new": "黒鋼、紫のルーン、交差する剣。虚無の騎士をコンプしよう"
+    },
+    "shop.reward.cyber-frame.text": {
+      "today": "クロームの板、ネオンの回路とVフィン。サイバーメカ16体をコンプしよう",
+      "new": "クロームの板、ネオンの回路とVフィン。サイバーメカをコンプしよう"
+    },
+    "shop.reward.element-master-frame.text": {
+      "today": "8つの属性の宝石をすべてはめた虹色の王冠",
+      "new": "属性の宝石をはめた虹色の王冠"
+    },
+    "spire.zone.4.bossReads": {
+      "today": "星はいつもよける場所に落ちてくるし、止まって攻撃すると星が来る。鼻の叩きつけが流れ星に変わることも（全部表示される）。復活しようとひざをついた人を狙ってくるよ。",
+      "new": "星はいつもよける場所に落ちてくるし、止まって攻撃すると星が来る。鼻たたきつけが流れ星に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。"
+    },
+    "raid.chapter.ascendant.grumblecrag.2.detail": {
+      "today": "スラムが途中で連射や噴火に変わることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。復活のためにかがんだ人を狙ってくる。連射は噴火につながる。",
+      "new": "スラムが途中で連射や噴火に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。復活のためにかがんだ人を狙ってくる。連射は噴火につながる。"
+    },
+    "raid.chapter.ascendant.tidewyrm.2.detail": {
+      "today": "潜りの波紋が沈んで間欠泉ラインに変わることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。大波の壁が通り過ぎると、足元から間欠泉が噴き出す。復活のためにかがんだ人を狙ってくる。",
+      "new": "潜りの波紋が沈んで間欠泉ラインに変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。大波の壁が通り過ぎると、足元から間欠泉が噴き出す。復活のためにかがんだ人を狙ってくる。"
+    },
+    "raid.chapter.ascendant.somnara.2.detail": {
+      "today": "鼻たたきつけが途中で流れ星に変わることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。",
+      "new": "鼻たたきつけが途中で流れ星に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。悪夢は踏み間違えた人に星を落とし、夢の潮が着くと起きているパッドから子守唄が響く。復活のためにかがんだ人を狙ってくる。"
+    },
+    "raid.chapter.ascendant.emberwing.2.detail": {
+      "today": "急降下が途中で消し風に変わることがある。新しい警告は全部表示されるので、今描かれているものに反応しよう。芯に火をつけると、Lumiwickが新しい炎の1つに吹きかける。火の番は耐えて。耐えた火の番には火の粉が降る。復活のためにかがんだ人を狙ってくる。",
+      "new": "急降下が途中で消し風に変わることがある。新しい予告は最初から出るので、今描かれているものに反応しよう。芯に火をつけると、Lumiwickが新しい炎の1つに吹きかける。火の番は耐えて。耐えた火の番には火の粉が降る。復活のためにかがんだ人を狙ってくる。"
+    },
+    "raid.chapter.ascendant.storm-twins.2.detail": {
+      "today": "ショートでリンクが過充電され、ジャンプで越えられない太い光線になる。みんなで乗って衝撃を分けないとコート全体に放電する。分けた地面は静電気になるので降りよう。2人立っているとミラーチャージ中も攻撃が続き、3人だと双子が連鎖とクラップを両方撃つ。ツインラッシュが途中でリンクビームに変わることも。新しい警告は全部表示される。復活のためにかがんだ人を狙ってくる。",
+      "new": "ショートでリンクが過充電され、ジャンプで越えられない太い光線になる。みんなで乗って衝撃を分けないとコート全体に放電する。分けた地面は静電気になるので降りよう。2人立っているとミラーチャージ中も攻撃が続き、3人だと双子が連鎖とクラップを両方撃つ。ツインラッシュが途中でリンクビームに変わることも。新しい予告は最初から出る。復活のためにかがんだ人を狙ってくる。"
+    },
+    "raid.rite.rescue": {
+      "today": "お助けにゃんこ",
+      "new": "お助け肉球"
+    },
+    "raid.attack.wave": {
+      "today": "大津波",
+      "new": "ビッグウェーブ"
+    },
+    "spire.floor.55.description": {
+      "today": "エコー隊長Cindrake · 援軍と残り火ダイブ",
+      "new": "エコー隊長Cindrake · 援軍とダイブボム"
+    },
+    "spire.mechanic.dive.borrowed": {
+      "today": "Lumiwickの残り火ダイブ",
+      "new": "Lumiwickのダイブボム"
+    },
+    "spire.mechanic.dive.cue": {
+      "today": "残り火ダイブ — 赤いレーンから出て！",
+      "new": "ダイブボム — 赤いレーンから出て！"
+    },
+    "hub.pick.botSeat": {
+      "today": "Bot",
+      "new": "ボット"
+    },
+    "hub.modes.room": {
+      "today": "ルーム",
+      "new": "部屋"
+    },
+    "hub.rooms.title": {
+      "today": "ルーム",
+      "new": "部屋一覧"
+    },
+    "lobby.party.listed": {
+      "today": "ルームで誰でも参加OK：{plan}。",
+      "new": "部屋一覧から誰でも参加OK：{plan}。"
+    },
+    "lobby.party.unlist": {
+      "today": "ルームから外す",
+      "new": "部屋一覧から外す"
+    },
+    "hub.rooms.partyListed": {
+      "today": "パーティーをルームに公開したよ。参加した人はここに来るよ。",
+      "new": "パーティーを部屋一覧に公開したよ。参加した人はここに来るよ。"
+    },
+    "players.ranks.placing": {
+      "today": "決定戦中 · あと{n}",
+      "new": "ランク決定戦中 · あと{n}"
+    },
+    "players.ranks.placingList": {
+      "today": "決定戦中：{players}",
+      "new": "ランク決定戦中：{players}"
+    },
+    "misc.rank.placing": {
+      "today": "ランク決定 {n}/{of}",
+      "new": "ランク決定戦 {n}/{of}"
+    },
+    "progress.mission.feat-1": {
+      "today": "ボスの実績を1つ達成",
+      "new": "ボスの偉業を1つ達成"
+    },
+    "progress.missionHelp.feat": {
+      "today": "そのボスの特別な実績を達成しながらレイドに勝ってね。下のチャレンジは1回のプレイ中に達成する必要があるよ。",
+      "new": "そのボスの特別な偉業を達成しながらレイドに勝ってね。下のチャレンジは1回のプレイ中に達成する必要があるよ。"
+    },
+    "progress.missions.saveNote": {
+      "today": "試合かレイドを最後まで終えると進み具合が保存されるよ。ソロテストモードは入らないよ。",
+      "new": "試合かレイドを最後まで終えると進み具合が保存されるよ。ソロ練習は入らないよ。"
+    },
+    "fighters.section.collections": {
+      "today": "コーデ",
+      "new": "コレクション"
+    },
+    "fighters.noSkins.text": {
+      "today": "{name}のスキンはまだショップにないよ。コーデのエフェクトは全キャラに似合うよ。",
+      "new": "{name}のスキンはまだショップにないよ。コレクションのエフェクトは全キャラに似合うよ。"
+    },
+    "spire.hud.reeling": {
+      "today": "よろめき中 · 今だ！",
+      "new": "スタン中 · 今だ！"
+    },
+    "spire.cue.reels": {
+      "today": "隊長がよろめいた — 今だ、攻撃！",
+      "new": "隊長がスタン！今だ、攻撃！"
+    },
+    "chat.mode.note.off": {
+      "today": "チャットは全部オフ。チームのレイドシグナルはアリーナに出るよ。",
+      "new": "チャットは全部オフ。チームサインはアリーナに出るよ。"
+    },
+    "server.raid.pings": {
+      "today": "ピンはレイド専用だよ。",
+      "new": "チームサインはレイド専用だよ。"
+    },
+    "plaza.fish.title": {
+      "today": "釣りマスター",
+      "new": "釣りの達人"
+    },
+    "match.hud.rushLine": {
+      "today": "ラッシュ · 所持 {gems} · 納品 {mine} · ライバル {rival} / {target}",
+      "new": "ラッシュ · 所持 {gems} · 預けた {mine} · ライバル {rival} / {target}"
+    },
+    "shop.skin.mystowl-hero-squad": {
+      "today": "第三の眼",
+      "new": "第三の目"
+    },
+    "shop.skin.mystowl-oracle.text": {
+      "today": "暗いプレート、刃の冠、閉じることのない第三の眼",
+      "new": "暗いプレート、刃の冠、閉じることのない第三の目"
+    },
+    "shop.title.mythic-champion": {
+      "today": "神話の王者",
+      "new": "ミシックの王者"
+    },
+    "shop.reward.trails-end-entrance.text": {
+      "today": "岩がドスンと落ちて割れ、もふもふの羊毛が山ほど現れ、琥珀の火花が散る。ストーンウール谷の星を全部集めた証",
+      "new": "岩がドスンと落ちて割れ、もふもふの羊毛が山ほど現れ、琥珀の火花が散る。ストーンウール谷のスターを全部集めた証"
+    },
+    "front.guest.danger.text": {
+      "today": "ログアウト、アプリやデータの削除、端末の変更で永久に消えます。誰にも戻せません、運営にもです。",
+      "new": "ログアウト、アプリやデータの削除、端末の変更で永久に消えます。運営でも元に戻せません。"
+    },
+    "hub.rooms.plan": {
+      "today": "遊ぶもの",
+      "new": "遊ぶモード"
+    },
+    "hub.toast.finishRoomFirst": {
+      "today": "先にこの部屋を終えるか出てね。",
+      "new": "先にこの部屋の試合を終えるか、部屋を出てね。"
+    },
+    "skills.combo.duskveil": {
+      "today": "照らし",
+      "new": "照らされ中"
+    },
+    "skills.text.ghostfire": {
+      "today": "3つの鬼火が相手を焼いて照らし出す（照らし）。",
+      "new": "3つの鬼火が相手を焼いて照らし出す（照らされ中）。"
+    },
+    "skills.rite.halcyra-rapid-focus": {
+      "today": "ラピッド集中",
+      "new": "すばやい集中"
+    },
+    "skills.rite.shadopus-sharp-ink": {
+      "today": "シャープ墨",
+      "new": "するどい墨"
+    },
+    "raid.cue.revealed": {
+      "today": "夢が判明。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
+      "new": "夢が見えた！1–4で伝えて、パッドを踏もう（{step}/{length}）。"
+    },
+    "raid.cue.revealedBackwards": {
+      "today": "夢が判明。右から左へ読んで。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
+      "new": "夢が見えた！右から左の順だよ。1–4で伝えて、パッドを踏もう（{step}/{length}）。"
+    },
+    "raid.cue.avalancheYou": {
+      "today": "雪崩があなたに！レーンから出て、もう入らないで！",
+      "new": "あなたに雪崩！レーンから出て、もう入らないで！"
+    },
+    "raid.cue.meteorWait": {
+      "today": "隕石があなたに！ロックされたら外へ！",
+      "new": "あなたに隕石！ロックされたら外へ！"
+    },
+    "raid.cue.meteorYou": {
+      "today": "隕石があなたに、チームを集めて！（{n}人で分担）",
+      "new": "あなたに隕石、チームを集めて！（{n}人で分担）"
+    },
+    "raid.cue.rippleYou": {
+      "today": "波紋があなたに、島へ連れていって！",
+      "new": "あなたに波紋、島へ連れていって！"
+    },
+    "raid.cue.lungeYou": {
+      "today": "影の突撃があなたに、横によけて！",
+      "new": "あなたに影の突撃、横によけて！"
+    },
+    "raid.cue.umbralAlone": {
+      "today": "影のプリズムがあなたに！天窓の光の中で浄化して！",
+      "new": "あなたに影のプリズム！天窓の光の中で浄化して！"
+    },
+    "raid.cue.umbralYou": {
+      "today": "影のプリズムがあなたに！光の中で仲間の1歩先に立って！",
+      "new": "あなたに影のプリズム！光の中で仲間の1歩先に立って！"
+    },
+    "raid.perk.gloomshade.duskveil": {
+      "today": "本物のInkpurrの近くに吊るすと、その光で6秒間チームに正体がバレる。",
+      "new": "本物のInkpurrの近くに吊るすと、その光が6秒間、どれが本物かチーム全員に教える。"
+    },
+    "raid.buff.lucid.unit": {
+      "today": "のルーンを公開",
+      "new": "のルーンが見える"
+    },
+    "raid.reward.shadowstep.description": {
+      "today": "毎ラウンド影の池から現れる",
+      "new": "毎ラウンド影の中から現れる"
+    },
+    "spire.zone.1.guide": {
+      "today": "Cragmuffのレイド、ステップごとに",
+      "new": "Cragmuffのレイドを順番に解説"
+    },
+    "spire.zone.2.guide": {
+      "today": "Tidelotlのレイド、ステップごとに",
+      "new": "Tidelotlのレイドを順番に解説"
+    },
+    "spire.zone.3.guide": {
+      "today": "Inkpurrのレイド、ステップごとに",
+      "new": "Inkpurrのレイドを順番に解説"
+    },
+    "spire.zone.4.guide": {
+      "today": "Snoozakuのレイド、ステップごとに",
+      "new": "Snoozakuのレイドを順番に解説"
+    },
+    "spire.zone.5.guide": {
+      "today": "Prismellのレイド、ステップごとに",
+      "new": "Prismellのレイドを順番に解説"
+    },
+    "spire.zone.6.guide": {
+      "today": "Lumiwickのレイド、ステップごとに",
+      "new": "Lumiwickのレイドを順番に解説"
+    },
+    "spire.zone.7.guide": {
+      "today": "Storm Twinsのレイド、ステップごとに",
+      "new": "Storm Twinsのレイドを順番に解説"
+    },
+    "shop.skin.auralynx-grand-prix": {
+      "today": "ポール・ポジション",
+      "new": "ポールポジション"
+    },
+    "shop.skin.wombolder-gold-rush": {
+      "today": "ゴールド・ラッシュ",
+      "new": "ゴールドラッシュ"
+    },
+    "shop.pet.pet-quillpup-dj.text": {
+      "today": "ビートを落とす。おやつも落とす。",
+      "new": "ビートはドロップ。おやつもぽろっ。"
+    },
+    "shop.skin.lumoth-goldmend": {
+      "today": "ルーメン聖遺物",
+      "new": "光の聖遺物"
+    },
+    "hub.ai.botTitle": {
+      "today": "AI · {level}",
+      "new": "ボット · {level}"
+    },
+    "raid.score.standIn": {
+      "today": "AIの代役",
+      "new": "ボットの代役"
+    },
+    "server.raid.pingWait": {
+      "today": "少し待ってからまたピンしてね。",
+      "new": "少し待ってから、またチームサインを送ってね。"
+    },
+    "raid.chapter.gloomshade.1.detail": {
+      "today": "影の突撃はInkpurrじゃなく一番近い影から来る。影の手で床の半分が暗くなるので明るいタイルに立とう。ランタンが消えたら2回叩いて灯し直す。Inkpurrを叩き続けてスタンゲージをためるとコアが露出する。",
+      "new": "影の突撃はInkpurrじゃなく一番近い影から来る。影の手で床の半分が暗くなるので明るいタイルに立とう。ランタンが消えたら2回叩いて灯し直す。Inkpurrを叩き続けてスタン値をためるとコアが露出する。"
+    },
+    "raid.cue.meteor": {
+      "today": "隕石が{name}に、集まって分担しよう！（{n}人で分担）",
+      "new": "{name}に隕石、集まって分担しよう！（{n}人で分担）"
+    },
+    "raid.cue.pounce": {
+      "today": "影の飛びかかりが{name}に、円に入らないで！",
+      "new": "{name}に影の飛びかかり、円に入らないで！"
+    },
+    "raid.cue.lunge": {
+      "today": "影の突撃が{name}に、レーンに入らないで！",
+      "new": "{name}に影の突撃、レーンに入らないで！"
+    },
+    "raid.cue.umbral": {
+      "today": "影のプリズムが{name}に！1歩離れて光を渡してあげて！",
+      "new": "{name}に影のプリズム！1歩離れて光を渡してあげて！"
+    }
+  },
+  "website": {
+    "Outplay your friends.": {
+      "today": "フレンドを出し抜け。",
+      "new": "フレンドに差をつけよう。"
+    },
+    "Duel, team up or take on a giant": {
+      "today": "タイマンでも、チームでも、巨大ボスにも",
+      "new": "1対1も、チーム戦も、巨大ボスも"
+    },
+    "It all starts from PLAY: go Solo and bots jump in when the queue's quiet, or flip to Party and bring your crew.": {
+      "today": "ぜんぶ「対戦」からスタート。ソロなら、人が少ないときはAIが入ってくれるよ。パーティーに切り替えれば仲間と一緒に。",
+      "new": "ぜんぶ「対戦」からスタート。ソロなら、人が少ないときはボットが入ってくれるよ。パーティーに切り替えれば仲間と一緒に。"
+    },
+    "Stick with your duo: every element pairs up for a bonus, from faster skills to healing. Bring a party of 2 or 3 and bots fill the empty seats, or open your party in Rooms so anyone can hop in.": {
+      "today": "相棒と息を合わせよう：属性の組み合わせごとにボーナスがあって、スキルが速くなったり回復したり。2〜3人パーティーなら空きはAIが埋めるよ。ルームでパーティーを公開すれば誰でも参加できる。",
+      "new": "相棒と息を合わせよう：属性の組み合わせごとにボーナスがあって、スキルが速くなったり回復したり。2〜3人パーティーなら空きはボットが埋めるよ。部屋一覧にパーティーを出せば誰でも参加できる。"
+    },
+    "Every boss has 1 trick to crack. Start with Cragmuff: beat it once and the other 6 unlock, with outfits, auras and victory poses up for grabs.": {
+      "today": "どのボスにも攻略のカギが1つある。まずはCragmuffから：1回倒せばほかの6体が解放されて、コーデやオーラ、勝利ポーズが手に入るよ。",
+      "new": "どのボスにも攻略のカギが1つある。まずはCragmuffから：1回倒せばほかの6体が解放されて、コーデやオーラ、勝利演出が手に入るよ。"
+    },
+    "A raid on Cragmuff in the game: Cragmuff slams the ground inside a ring of red as the climbers dodge": {
+      "today": "Cragmuffのレイド：赤いリングの中でCragmuffが地面を叩きつけ、挑戦者たちがかわす",
+      "new": "Cragmuffのレイド：赤いリングの中でCragmuffが地面を叩き、挑戦者たちがかわす"
+    },
+    "A raid on Storm Twins in the game: The Storm Twins raise a static field around a climber": {
+      "today": "Storm Twinsのレイド：Storm Twinsが挑戦者のまわりに電場を張る",
+      "new": "Storm Twinsのレイド：Storm Twinsが挑戦者のまわりに静電フィールドを張る"
+    },
+    "A Spire floor in the game: two climbers fire their ultimates at the floor's Echoes": {
+      "today": "Spireのフロア：2人の挑戦者がフロアのエコーに必殺技をぶつける",
+      "new": "Spireの階：2人の挑戦者がその階のエコーに必殺技をぶつける"
+    },
+    "Between matches, the Plaza is where everyone hangs: dash around, wave, dance, high-five your friends, and tap anyone to add them or invite them to your party. Day and night follow your own clock.": {
+      "today": "試合の合間はみんなプラザでまったり。走り回って、手をふって、踊って、フレンドとハイタッチ。誰かをタップすればフレンド追加やパーティーに招待もできるよ。昼と夜はあなたの時計どおり。",
+      "new": "試合の合間はみんなプラザでまったり。走り回って、手をふって、踊って、フレンドとハイタッチ。誰かをタップすればフレンド追加やパーティーに招待もできるよ。昼と夜は、あなたのいる所の時刻に合わせて変わるよ。"
+    },
+    "A polaroid from the Photo Spot: Blaze with Rin and Kai, ready to save to the album": {
+      "today": "フォトスポットのチェキ：BlazeとRinとKai、アルバムに保存する準備OK",
+      "new": "フォトスポットのポラロイド：BlazeとRinとKai、アルバムに保存する準備OK"
+    },
+    "Storm Corsair in the game's fitting room, playing its victory": {
+      "today": "ゲームの試着室で、勝利演出を見せる嵐の私掠船長",
+      "new": "ゲームの試着室で、勝利演出を見せる嵐の海賊船長"
+    },
+    "Vietnamese heritage, made with love: 18 figures, 1 for every champion, each with its own story.": {
+      "today": "ベトナムの伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。",
+      "new": "ベトナムの伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。"
+    },
+    "Japanese heritage, made with love: 18 figures, 1 for every champion, each with its own story.": {
+      "today": "日本の伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。",
+      "new": "日本の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。"
+    },
+    "Korean heritage, made with love: 18 figures, 1 for every champion, each with its own story.": {
+      "today": "韓国の伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。",
+      "new": "韓国の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。"
+    },
+    "Chinese heritage, made with love: 18 figures, 1 for every champion, each with its own story.": {
+      "today": "中国の伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。",
+      "new": "中国の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。"
+    },
+    "Mexican heritage, made with love: 18 figures, 1 for every champion, each with its own story.": {
+      "today": "メキシコの伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。",
+      "new": "メキシコの伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。"
+    },
+    "Powers work against bots, bosses and the Spire, and bots bring a pet of the same kind. Against people your pet is company only.": {
+      "today": "ペットの能力はAI戦、ボス、Spireで発動。AIも同じ種類のペットを連れてくるよ。対人戦ではペットはいっしょにいるだけ。",
+      "new": "ペットのパワーはボット戦、ボス、Spireで発動。ボットも同じ種類のペットを連れてくるよ。対人戦ではペットはいっしょにいるだけ。"
+    },
+    "A seedling sprite that hums you back to health. Power: Mend.": {
+      "today": "鼻歌で体力を回復してくれる芽の精。能力：いやし。",
+      "new": "鼻歌で体力を回復してくれる芽の精。パワー：いやし。"
+    },
+    "A prickly pup that bites back for you. Power: Thorns.": {
+      "today": "あなたのかわりにやり返してくれるトゲトゲの子犬。能力：トゲ。",
+      "new": "あなたのかわりにやり返してくれるトゲトゲの子犬。パワー：トゲ。"
+    },
+    "A tiny tortoise that takes the big blows on its shell. Power: Guard.": {
+      "today": "大きな一撃を甲羅で受け止める小さなカメ。能力：ガード。",
+      "new": "大きな一撃を甲羅で受け止める小さなカメ。パワー：ガード。"
+    },
+    "Play motion": {
+      "today": "動きを再生",
+      "new": "動きを再開"
+    },
+    "Charges from the ultimate meter": {
+      "today": "必殺技ゲージでチャージ",
+      "new": "必殺技ゲージがたまると使える"
+    }
+  }
+}
