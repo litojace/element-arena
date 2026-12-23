@@ -23,4 +23,10 @@
 {"run":"ascendant-4:dream-tide:low:solo:1-5:bodies","frames":120,"drawn":{"today":28.43,"now":28.42,"more":0.17,"second":[32.3,32.36],"slow":[40.9,39.5]},"code":{"today":4.41,"now":4.63,"more":0.19,"second":[4.63,4.9],"slow":[5.95,6.1]},"memory":[28.3,26.1]}
 {"run":"inkpurr:chapter:high:solo","frames":84,"drawn":{"today":37.49,"now":37.4,"more":-0.25,"second":[38.99,41.62],"slow":[47.05,52.15]},"code":{"today":4.62,"now":5.53,"more":0.87,"second":[5.04,6.43],"slow":[6.05,7.6]},"memory":[25.8,31.9]}
 {"note":"from here Boss skills at de3a034b1"}
+{"run":"ascendant-3:nightfall:low:solo","frames":94,"drawn":{"today":31.27,"now":34.58,"more":2.28,"second":[37.94,39.26],"slow":[43.55,44.7]},"code":{"today":3.25,"now":3.45,"more":0.18,"second":[3.4,3.69],"slow":[4.55,4.7]},"memory":[25.8,27.3]}
+{"note":"from here Boss skills at 3c635aa8d"}
+{"run":"ring-crowd:flame-ring:high","frames":168,"drawn":{"today":124.75,"now":129.14,"more":3.13,"second":[160.98,164.27],"slow":[164.73,170.37]},"code":{"today":23.35,"now":23.97,"more":0.36,"second":[32,32.46],"slow":[33.8,34.4]},"memory":[26.9,31.5]}
+{"run":"ascendant-4:dream-tide:low:solo:1-5","frames":120,"drawn":{"today":17.79,"now":22.16,"more":4.13,"second":[18.23,22.74],"slow":[20.35,23.97]},"code":{"today":2.31,"now":2.98,"more":0.63,"second":[2.44,3.12],"slow":[3.25,3.7]},"memory":[28.3,26.6]}
+{"run":"ascendant-4:dream-tide:high:solo:1-5","frames":120,"drawn":{"today":21.26,"now":32.34,"more":11.55,"second":[22.03,35.12],"slow":[26.15,43.1]},"code":{"today":2.74,"now":4.41,"more":1.64,"second":[2.88,5.04],"slow":[4.05,6.35]},"memory":[28.3,28]}
+{"note":"3c635aa8d, server restarted: every run from here is sure to be on what is on disk"}
 {"run":"no-shade:snoozaku:whale-song:low:solo:skills","frames":163,"drawn":{"today":26.25,"now":23.44,"more":-3.42,"second":[30.08,30.42],"slow":[38.4,36.55]},"code":{"today":3.42,"now":3.63,"more":0.21,"second":[3.71,3.85],"slow":[4.75,4.9]},"memory":[30.6,39.4]}
