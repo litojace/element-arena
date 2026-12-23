@@ -20,7 +20,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | _same_ | Last time: the tide came home. An old note said a gardener once fixed the Hum. |
+| caption | _same_ | Last time: the tide came home. An old letter said a gardener once fixed the Hum. |
 | caption | _same_ | The gardens across the water went dark. You rowed over to find the gardener. |
 
 ### Opening · the jetty

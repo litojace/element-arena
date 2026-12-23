@@ -25,7 +25,7 @@ ja: 今は、ずれている。二人は元の音に戻った。残りは五人�
 ko: 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 찾았어요. 다섯이 남았어요.
 == Opening · Previously, page 2
 = story.ch3.previously | caption
-en: Last time: the tide came home. An old note said a gardener once fixed the Hum.
+en: Last time: the tide came home. An old letter said a gardener once fixed the Hum.
 vi: Lần trước: nước biển đã về. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân.
 es: La vez pasada: volvió la marea. Un papel viejo: “un jardinero arregló el Son”.
 zh: 上回：潮水回家了。旧字条上说，曾有位园丁修好过共鸣。
