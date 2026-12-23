@@ -16,6 +16,6 @@ enlarged, and at 44 px), the battle menu and stickers over heads, the tray,
 
 ## Before the PR
 
-`design/` taken again on 22 Dec (PT) from da2644f7c, with main (#1607, #1598) merged in. `sticker-raid-signal-*`: a sticker over a raider's signal. New:
+`design/` taken again on 22 Dec (PT) from da2644f7c, with main (#1607, #1598) merged in. `sticker-raid-signal-*`: a sticker over a raider's signal. `sticker-pack-*`: each pack's preview at 667x375 in five languages, from 739cad44e (opened by a test, so every chapter there says Earth). New:
 `sticker-raid*-841x701-es` (an open fold) and `sticker-raid*-1210x834-es` (an
 iPad), whose touch controls are bigger now.
