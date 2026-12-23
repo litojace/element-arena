@@ -201,9 +201,10 @@ export const CHAPTER_4_NEST: Comic = {
               layer: "mid",
             },
             {
+              // Low enough that it fades out under the first bubble, not behind it.
               text: "ZZZZ…",
-              x: 14,
-              bottom: 46,
+              x: 15,
+              bottom: 36,
               tilt: -7,
               size: "loud",
               tinted: true,
@@ -302,9 +303,9 @@ export const CHAPTER_4_NEST: Comic = {
             {
               who: "mystowl",
               line: "story.ch4.nest.theDreamer",
-              left: 9,
-              right: 45,
-              top: 6,
+              left: 1,
+              right: 42,
+              top: 18,
               at: 1600,
             },
             {
