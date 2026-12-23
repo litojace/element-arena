@@ -1,4 +1,6 @@
 import type { CharacterId } from "@arena/shared";
+import { rabbitLantern } from "./hung-lights";
+import { lotusSpot } from "./legend-details";
 import { DESIGNS, type Design, type Kit } from "./modern-designs";
 import "./modern-viet";
 
@@ -18,21 +20,17 @@ export const VIET_LEGEND: Partial<Record<CharacterId, Design>> = {
   // repainted red, a lantern drawn over it); a long silk shawl and the moon.
   astrabun(k) {
     epic("astrabun", k);
-    // Where the mallet head is drawn in each view (measured from the art,
-    // final units); the left view mirrors the right.
-    const spot = k.back ? [143, 99] : k.side ? [54, 106] : [150.7, 101.5];
-    const cx = k.side < 0 ? 200 - spot[0] : spot[0],
-      cy = spot[1],
+    const { x: cx, y: cy, hung, rod } = rabbitLantern(k),
       w = 19,
       h = 17;
-    const flip = "";
-    k.put("armR", `<g${flip}>` +
+    if (rod) k.put("armR", rod, true);
+    k.put("armR", hung("<g>" +
       k.lume("pulse", `<ellipse cx="${cx}" cy="${cy}" rx="${w}" ry="${h}" fill="#e8322a" stroke="${k.ink}" stroke-width="1"/>` +
         [-0.5, 0, 0.5].map((u) => k.line(`M${cx + u * w} ${cy - h + 1}Q${cx + u * w * 1.4} ${cy} ${cx + u * w} ${cy + h - 1}`, "#b81f1a", 0.8)).join(""), 0, "#ffb347") +
       // Rabbit ears on the lantern and gold caps.
       k.path(`M${cx - 6} ${cy - h + 2}l-3 -10l6 6Z M${cx + 6} ${cy - h + 2}l3 -10l-6 6Z`, "#f4f1f8", k.ink, 0.6) +
       k.rect(cx - w * 0.6, cy - h - 1, w * 1.2, 3, 1, GOLD, GOLD_DARK, 0.5) + k.rect(cx - w * 0.6, cy + h - 2, w * 1.2, 3, 1, GOLD, GOLD_DARK, 0.5) +
-      k.line(`M${cx} ${cy + h + 1}v6`, "#e8322a", 1) + "</g>");
+      k.line(`M${cx} ${cy + h + 1}v6`, "#e8322a", 1) + "</g>"));
     // A long silk shawl over the shoulders, its ends trailing.
     if (!k.back) {
       const c = k.C + k.side * 3;
@@ -83,10 +81,7 @@ export const VIET_LEGEND: Partial<Record<CharacterId, Design>> = {
   tidefin(k) {
     epic("tidefin", k);
     if (k.back) return;
-    // The blade's tip in each view (measured; the left view mirrors the right).
-    const tip = k.side ? [84, 130] : [150, 128];
-    const bx = k.side < 0 ? 200 - tip[0] : tip[0],
-      by = tip[1];
+    const { x: bx, y: by } = lotusSpot(k);
     const flip = "";
     k.put("armR", `<g${flip} transform="translate(${bx} ${by}) scale(1.7) translate(${-bx} ${-by})">` + [-1, -0.5, 0, 0.5, 1].map((s) => k.path(`M${bx} ${by + 4}Q${bx + s * 12} ${by} ${bx + s * 7} ${by - 8}Q${bx + s * 3} ${by - 2} ${bx} ${by + 4}Z`, "#ff9ac0", k.ink, 0.6)).join("") +
       k.lume("pulse", k.path(`M${bx} ${by - 14}Q${bx + 3} ${by - 8} ${bx} ${by - 4}Q${bx - 3} ${by - 8} ${bx} ${by - 14}Z`, "#ffd84a", "#ff8a1a", 0.6), 0, "#ffb347") + "</g>");

@@ -1,3 +1,5 @@
+import { napeDrop } from "./head-stretch";
+import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -7,8 +9,16 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot, malletHead } from "./legend-details";
-import { bandFront, wrapBand } from "./head-fit";
+import { lanternSpot, malletHead } from "./legend-details";
+import { redesignOf } from "../champion-redesign/registry";
+import { fullHeadwear, type FullHeadwear } from "./full-headwear";
+import {
+  bandFront,
+  curveThrough,
+  headSpan,
+  layerX,
+  wrapBand,
+} from "./head-fit";
 
 /**
  * Sun Dynasty (Legendary): the court of a desert kingdom in gold and lapis.
@@ -59,20 +69,21 @@ type Rows = [string, string, string];
  */
 function collar(k: Kit, rows: Rows, drops = TURQ) {
   if (k.back) {
+    const nape = k.T + napeDrop(k.id);
     const band =
       k.path(
-        `M${k.C - k.W + 1} ${k.T - 1}Q${k.C} ${k.T + 9} ${k.C + k.W - 1} ${k.T - 1}L${k.C + k.W - 4} ${k.T - 5}Q${k.C} ${k.T + 3} ${k.C - k.W + 4} ${k.T - 5}Z`,
+        `M${k.C - k.W + 1} ${nape - 1}Q${k.C} ${nape + 9} ${k.C + k.W - 1} ${nape - 1}L${k.C + k.W - 4} ${nape - 5}Q${k.C} ${nape + 3} ${k.C - k.W + 4} ${nape - 5}Z`,
         rows[0],
         k.ink,
         0.8,
       ) +
       k.line(
-        `M${k.C - k.W + 3} ${k.T - 2.6}Q${k.C} ${k.T + 6} ${k.C + k.W - 3} ${k.T - 2.6}`,
+        `M${k.C - k.W + 3} ${nape - 2.6}Q${k.C} ${nape + 6} ${k.C + k.W - 3} ${nape - 2.6}`,
         rows[1],
         1.4,
       );
     // The counterweight: a keyhole of gold with a lapis inlay and a tassel.
-    const y = k.T + 4;
+    const y = nape + 4;
     const weight =
       k.line(`M${k.C} ${y}V${y + 6}`, GOLD_D, 1.4) +
       k.path(
@@ -449,7 +460,7 @@ const pleats = (k: Kit, y0: number, color: string, n = 7) =>
   k.line(
     Array.from({ length: n }, (_, i) => {
       const x = k.L + ((i + 1) / (n + 1)) * (k.R - k.L);
-      return `M${f(x)} ${y0}L${f(x + (x - k.C) * 0.12)} ${k.B + 4}`;
+      return `M${f(x)} ${y0}L${f(x + (x - k.C) * 0.12)} ${k.B + k.hem + 4}`;
     }).join(""),
     color,
     0.6,
@@ -472,13 +483,30 @@ const scales = (k: Kit, y0: number, y1: number, color: string) => {
 function band(k: Kit, y: number, _w: number, fill = GOLD, h = 5) {
   return wrapBand(k, y - 3, h, fill, GOLD_D, 0.7);
 }
+/** The turns of a turban wound round the whole head, each crossing the last. */
+const crossedFolds = (on: FullHeadwear) =>
+  [
+    [0.2, 0.62],
+    [0.45, 0.86],
+    [0.62, 0.2],
+    [0.86, 0.45],
+  ]
+    .map(([a, b]) => {
+      const points = [-0.92, -0.45, 0, 0.45, 0.92].map((u) =>
+        on.at(u, a + ((b - a) * (u + 1)) / 2),
+      );
+      return curveThrough(points);
+    })
+    .join("");
+/** How much narrower a hat's band is drawn in profile. */
+const PROFILE_BAND = 0.85;
 /**
  * A gold band round a hat or headcloth at y, w wide: it follows the hat's
  * own lower edge, not the head (a crown wider or narrower than the head).
  */
 function hatBand(k: Kit, y: number, w: number, fill = GOLD, h = 5) {
   const x = hx(k),
-    ww = k.side ? w * 0.85 : w;
+    ww = k.side ? w * PROFILE_BAND : w;
   return k.path(
     `M${x - ww} ${y + 2}Q${x} ${y - 8} ${x + ww} ${y + 2}L${x + ww - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - ww + 1} ${y + 2 + h}Z`,
     fill,
@@ -492,13 +520,27 @@ const brow = (k: Kit, y: number, _w: number) => {
   return { x, y: yy - 1 };
 };
 /**
+ * Half a headcloth's width. On a redesigned head: the head's own where the
+ * lappets hang, so that they fall outside eyes set wider apart than today's;
+ * in profile, as far as the back of the head, so that no corner stands out
+ * past it and no scalp or ear shows behind.
+ */
+function clothWidth(k: Kit, y: number, least: number) {
+  if (!redesignOf(k.id)) return least;
+  const [left, right] = headSpan(k, y + (k.side ? 2 : 8));
+  if (!k.side) return Math.max(least, (right - left) / 2);
+  return Math.abs(layerX(k, k.side < 0 ? right : left) - hx(k)) + 1;
+}
+/**
  * A striped headcloth: the cloth over the head-top in stripes, a gold brow
  * band, and from the front the two lappets falling beside the head, outside
  * the eyes; in profile one lappet behind the cheek, from behind its gathered
  * tail down the nape.
  */
-function headcloth(k: Kit, y: number, w: number, a: string, b: string) {
+function headcloth(k: Kit, y: number, least: number, a: string, b: string) {
   const x = hx(k);
+  const w = clothWidth(k, y, least);
+  const clothBand = redesignOf(k.id) ? w / PROFILE_BAND : w;
   const top = y - 30;
   const stripes = (x0: number, x1: number) => {
     let d = "";
@@ -553,7 +595,7 @@ function headcloth(k: Kit, y: number, w: number, a: string, b: string) {
       ) +
       crown +
       stripes(x - w + 6, x + w - 6) +
-      hatBand(k, y, w + 1, GOLD, 4)
+      hatBand(k, y, clothBand + 1, GOLD, 4)
     );
   return (
     lappet(-1) +
@@ -583,8 +625,31 @@ function tallCap(
     finial
   );
 }
+/** A linen hood over a redesigned head, a gold band with beads at its edge. */
+function beadedHood(k: Kit, on: FullHeadwear, linen: string, fold: string) {
+  const beads = Array.from({ length: 9 }, (_, i) => {
+    const [x, y] = on.at(-0.88 + (i * 1.76) / 8, 0);
+    const bead = k.circle(x, f(y + 1.9), 1.5, GOLD, GOLD_D, 0.4);
+    return i % 2 ? k.lume("chase", bead, i >> 1, GOLD_L) : bead;
+  }).join("");
+  return on.wrap(
+    k.path(on.outline, linen) +
+      k.line(on.round(0.4, -0.9, 0.9) + on.round(0.7, -0.85, 0.85), fold, 1.1) +
+      k.line(on.round(0.06, -0.97, 0.97), GOLD_D, 4.4) +
+      k.line(on.round(0.06, -0.97, 0.97), GOLD, 3) +
+      (k.back ? "" : beads),
+  );
+}
 /** A wrapped turban: a dome in folds, the end tucked, a jewelled brooch. */
 function turban(k: Kit, y: number, w: number, fill: string, fold: string) {
+  const full = fullHeadwear(k, { nape: 0.42, thick: 3.4 });
+  if (full)
+    return full.wrap(
+      k.path(full.outline, fill) +
+        k.line(crossedFolds(full), fold, 1.6) +
+        k.line(full.round(0.05, -0.97, 0.97), GOLD_D, 4.4) +
+        k.line(full.round(0.05, -0.97, 0.97), GOLD, 3),
+    );
   const x = hx(k),
     ww = k.side ? w * 0.9 : w;
   const dome = k.path(
@@ -638,11 +703,10 @@ function brassLamp(k: Kit) {
 }
 /** The Spice Healer's chestnut becomes a pomegranate, split to its seeds. */
 function pomegranate(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.circle(x, y + 1, 9, "#b8282e", k.ink, 1) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.circle(x, y + 1, 9, "#b8282e", k.ink, 1) +
       k.path(`M${x - 3} ${y - 8}l1 -3h4l1 3Z`, "#8a1a24", k.ink, 0.6) +
       k.path(
         `M${x - 1} ${y - 3}Q${x + 6} ${y - 2} ${x + 7} ${y + 4}Q${x + 2} ${y + 7} ${x - 1} ${y + 2}Z`,
@@ -734,7 +798,7 @@ export const SUN: Record<CharacterId, Design> = {
       backUnder(
         k,
         robe,
-        hem(k.B - 2) +
+        hem(k.B + k.hem - 2) +
           k.lume(
             "pulse",
             emblem(k, "phoenix", k.C, k.T + 22, 7, "#ffb347"),
@@ -742,7 +806,7 @@ export const SUN: Record<CharacterId, Design> = {
             "#ffb347",
           ),
       );
-    else k.put("body", torso(k, robe, hem(k.B + 1) + belt(k, GOLD, 3)));
+    else k.put("body", torso(k, robe, hem(k.B + k.hem + 1) + belt(k, GOLD, 3)));
     collar(k, [GOLD, LAPIS, TURQ]);
     pectoral(k, "phoenix", "#ffb347");
     const y = k.ht + 20,
@@ -931,6 +995,11 @@ export const SUN: Record<CharacterId, Design> = {
       const b = k.circle(f(bx), f(by), 1.5, GOLD, GOLD_D, 0.4);
       return i % 2 ? k.lume("chase", b, i >> 1, GOLD_L) : b;
     }).join("");
+    const full = fullHeadwear(k, { nape: 0.6, thick: 3 });
+    if (full) {
+      k.put("flame", beadedHood(k, full, "#e8dcc0", "#c8b890"));
+      return;
+    }
     k.put(
       "flame",
       hood +
@@ -957,7 +1026,7 @@ export const SUN: Record<CharacterId, Design> = {
       backUnder(
         k,
         LAPIS,
-        stars(9, k.T + 6, k.B - 2) +
+        stars(9, k.T + 6, k.B + k.hem - 2) +
           k.line(
             `M${k.C - 12} ${k.T + 12}L${k.C - 2} ${k.T + 20}L${k.C + 9} ${k.T + 14}L${k.C + 14} ${k.T + 26}`,
             GOLD_L,
@@ -967,7 +1036,7 @@ export const SUN: Record<CharacterId, Design> = {
     else
       k.put(
         "body",
-        torso(k, LAPIS, stars(8, k.T + 12, k.B) + belt(k, GOLD, 3)),
+        torso(k, LAPIS, stars(8, k.T + 12, k.B + k.hem) + belt(k, GOLD, 3)),
       );
     collar(k, [GOLD, LAPIS_D, TURQ]);
     pectoral(k, "dial", "#fff3a8");
@@ -1082,7 +1151,7 @@ export const SUN: Record<CharacterId, Design> = {
       backUnder(
         k,
         "#f0dcb4",
-        robeStripes(k.T, k.B + 4) +
+        robeStripes(k.T, k.B + k.hem + 4) +
           k.rect(k.C - k.W - 2, k.B - 14, 2 * k.W + 4, 6, 0, TURQ, k.ink, 0.6),
       );
     else
@@ -1091,7 +1160,7 @@ export const SUN: Record<CharacterId, Design> = {
         torso(
           k,
           "#f0dcb4",
-          robeStripes(k.T + 6, k.B + 6) +
+          robeStripes(k.T + 6, k.B + k.hem + 6) +
             k.rect(k.L - 2, k.B - 14, k.R - k.L + 4, 6, 0, TURQ, k.ink, 0.6),
         ),
       );
@@ -1103,7 +1172,7 @@ export const SUN: Record<CharacterId, Design> = {
     k.put(
       "flame",
       turban(k, y, w, "#f7ecd4", "#d8c4a0") +
-        hatBand(k, y, w, GOLD, 3) +
+        (redesignOf(k.id) ? "" : hatBand(k, y, w, GOLD, 3)) +
         (k.back
           ? ""
           : k.path(

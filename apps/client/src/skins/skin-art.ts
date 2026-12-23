@@ -1,3 +1,6 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { tiedRound } from "./head-stretch";
+import { headSeat } from "./head-seat";
 import { VANGUARD_ART, VANGUARD_DESIGNS } from "./vanguard-art";
 import { PIRATE_ART } from "./pirate-art";
 import { VIET_ART } from "./viet-art";
@@ -169,9 +172,11 @@ export interface SkinArt {
   /**
    * The colours of a champion's held weapon (Astrabun's mochi mallet: its
    * wooden handle and head), so a skin re-forges it. Its band takes the
-   * palette's glow either way.
+   * palette's glow either way. `covered` is what the skin's own piece is drawn
+   * over: a redesigned champion (champion-redesign/) leaves that out, since its
+   * mallet has another shape and would show past the piece.
    */
-  weapon?: { handle: string; head: string };
+  weapon?: { handle: string; head: string; covered?: "head" | "all" };
   /**
    * Takes off the piece the champion holds or carries (Tidefin's fin-blade,
    * Pyranda's chestnut, Duskveil's lantern body: marked data-held in its
@@ -2611,20 +2616,26 @@ export function accessorySvg(
   p: Palette,
 ): [CreaturePart, string][] {
   if (a === "vanguard")
-    return vanguardOutfit(id, dir, VANGUARD_DESIGNS[id], HEAD[id][dir]);
-  if (a === "sky-pirates") return pirateOutfit(id, dir, p, HEAD[id][dir]);
+    return vanguardOutfit(id, dir, VANGUARD_DESIGNS[id], headSeat(id, dir));
+  if (a === "sky-pirates") return pirateOutfit(id, dir, p, headSeat(id, dir));
   if (a.startsWith("modern-"))
-    return modernOutfit(a.slice(7) as ModernTheme, id, dir, p, HEAD[id][dir]);
+    return modernOutfit(
+      a.slice(7) as ModernTheme,
+      id,
+      dir,
+      p,
+      headSeat(id, dir),
+    );
   if (a.startsWith("fashion-"))
     return fashionOutfit(
       a.slice(8) as FashionCollection,
       id,
       dir,
       p,
-      HEAD[id][dir],
+      headSeat(id, dir),
     );
   if (a.startsWith("mecha-")) return mechaSvg(a as MechaPiece, id, dir, p);
-  const h = HEAD[id][dir];
+  const h = headSeat(id, dir);
   const cx = h.cx,
     top = h.top,
     back = dir === "up",
@@ -2644,6 +2655,17 @@ export function accessorySvg(
       const w = side ? 36 : 44;
       const pad = (x: number) =>
         `<ellipse cx="${x}" cy="${top + 14}" rx="9" ry="11" fill="#ffd2e4" stroke="${ink}"/>`;
+      // A redesigned head shows its near ear only in profile: one pad, at the
+      // temple, its band going over the top to the far side.
+      if (side && redesignOf(id)) {
+        const x = cx - side * 6;
+        return [
+          [
+            "flame",
+            `<path d="M${x} ${top + 30}Q${x - side * 3} ${top + 6} ${cx + side * 2} ${top - 1}" stroke="#ff8fb8" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="${x}" cy="${top + 34}" rx="10" ry="12" fill="#ffd2e4" stroke="${ink}"/>`,
+          ],
+        ];
+      }
       return [
         [
           "flame",
@@ -2662,18 +2684,24 @@ export function accessorySvg(
           `<path d="M${cx - 16} ${top + 6}Q${cx} ${top - 6} ${cx + 16} ${top + 6}Q${cx} ${top + 12} ${cx - 16} ${top + 6}Z" fill="#3a9a3a" stroke="${ink}"/><path d="M${cx} ${top}q-2 -12 6 -18" stroke="#2f7a2f" stroke-width="5" fill="none"/>`,
         ],
       ];
-    case "goggles":
+    case "goggles": {
+      const strap = (half: number, y: number, svg: string) =>
+        tiedRound({ id, side, back }, y, [cx - half, cx + half]).fit(svg);
       if (back)
         return [
           [
             "flame",
-            `<path d="M${cx - 34} ${top + 22}Q${cx} ${top + 30} ${cx + 34} ${top + 22}" stroke="#3a3a44" stroke-width="5" fill="none"/>`,
+            strap(
+              34,
+              top + 24,
+              `<path d="M${cx - 34} ${top + 22}Q${cx} ${top + 30} ${cx + 34} ${top + 22}" stroke="#3a3a44" stroke-width="5" fill="none"/>`,
+            ),
           ],
         ];
       return [
         [
           "flame",
-          `<path d="M${cx - 36} ${top + 20}Q${cx} ${top + 28} ${cx + 36} ${top + 20}" stroke="#3a3a44" stroke-width="5" fill="none"/>${[
+          `${strap(36, top + 22, `<path d="M${cx - 36} ${top + 20}Q${cx} ${top + 28} ${cx + 36} ${top + 20}" stroke="#3a3a44" stroke-width="5" fill="none"/>`)}${[
             -13, 13,
           ]
             .filter((dx) => side === 0 || dx * side > 0 || Math.abs(dx) > 10)
@@ -2684,11 +2712,13 @@ export function accessorySvg(
             .join("")}`,
         ],
       ];
+    }
     case "apron":
       if (back) return [];
       return [
         [
-          "scarf",
+          // A redesigned champion folds its arms in front: over the apron.
+          redesignOf(id) ? "body" : "scarf",
           `<path d="M${85 + side * 3} 128L${115 + side * 3} 128L${119 + side * 3} 158L${81 + side * 3} 158Z" fill="#6a4a3a" stroke="${ink}"/><path d="M${88 + side * 3} 136H${112 + side * 3}" stroke="#ffb44d" stroke-width="2"/>`,
         ],
       ];
@@ -2750,7 +2780,7 @@ function newAccessorySvg(
   dir: Facing,
   p: Palette,
 ): [CreaturePart, string][] {
-  const { cx, top } = HEAD[id][dir];
+  const { cx, top } = headSeat(id, dir);
   const back = dir === "up",
     side = dir === "left" ? -1 : dir === "right" ? 1 : 0;
   const ink = p.dark;

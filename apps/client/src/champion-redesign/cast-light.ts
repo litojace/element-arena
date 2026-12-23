@@ -1,0 +1,74 @@
+import type { CastHand, Redesign, RedesignView } from "./registry";
+
+/** What it draws with: a rig's effects, or a test's record of them. */
+interface Brush {
+  fillStyle(color: number, alpha: number): Brush;
+  fillCircle(x: number, y: number, radius: number): Brush;
+}
+type Point = readonly [x: number, y: number];
+
+/** The near paw of the soft build at rest. */
+export const SOFT_PAW: Record<RedesignView, CastHand> = {
+  down: { part: "armR", at: [112, 148] },
+  left: { part: "armR", at: [81, 147] },
+  up: { part: "armR", at: [112, 148] },
+};
+/** Where a redesigned champion casts from in a view. */
+export const castingHand = (design: Redesign, view: RedesignView): CastHand =>
+  design.castHand?.[view] ?? SOFT_PAW[view];
+/** A hand coming out from behind the body takes its light over in this far. */
+const COMING_OUT = 3;
+/**
+ * How much of a cast's light lies over the body (0..1), the rest behind it,
+ * with the hand `off` the midline (rig units).
+ */
+export function lightOver(
+  { out = Infinity }: CastHand,
+  view: RedesignView,
+  off: number,
+) {
+  if (view !== "up") return 1;
+  return Math.min(1, Math.max(0, (Math.abs(off) - out) / COMING_OUT));
+}
+
+/** The light falls off in steps this wide (game units), too fine to see. */
+const STEP = 0.75;
+/** How far it reaches, of the move's radius. */
+const REACH = 1.7;
+/** How solid its edge is, and its middle once every step is laid on it. */
+const EDGE = 0.015,
+  MIDDLE = 0.96;
+/** From this step in, the light turns from the champion's color to white. */
+const PALE_FROM = 0.2;
+
+/** A color on its way to white (0 to 1). */
+const paler = (color: number, t: number) =>
+  [16, 8, 0].reduce((sum, shift) => {
+    const part = (color >> shift) & 0xff;
+    return sum | (Math.round(part + (0xff - part) * t) << shift);
+  }, 0);
+
+/**
+ * A cast is starting: one soft light in the champion's color at its hand,
+ * in place of the pale ring and glyph in front of it. It says the same to an
+ * opponent (`radius`: the bigger the move, the bigger the light), and only
+ * fades in and out (`lit`, 0..1), with no pulse to calm.
+ */
+export function drawCastLight(
+  g: Brush,
+  [x, y]: Point,
+  { color, radius, lit }: { color: number; radius: number; lit: number },
+) {
+  const reach = radius * REACH * (0.7 + 0.3 * lit),
+    steps = Math.ceil(reach / STEP),
+    // Laid over each other, this many of these make the middle's solidity.
+    dense = 2 * (1 - (1 - MIDDLE) ** (1 / steps));
+  for (let step = 0; step < steps; step++) {
+    const inward = step / (steps - 1),
+      pale = Math.max(0, (inward - PALE_FROM) / (1 - PALE_FROM));
+    g.fillStyle(
+      paler(color, pale),
+      (EDGE + (dense - EDGE) * inward) * lit,
+    ).fillCircle(x, y, reach * (1 - step / steps));
+  }
+}

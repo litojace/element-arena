@@ -1,0 +1,258 @@
+import { backMark } from "../back-mark";
+import { mixHex } from "../../champion-markings";
+import { definitions, dot, flat, group, line, mirrored } from "../kit";
+import type { Redesign, RedesignContext, RedesignView } from "../registry";
+import { furOf, headOf } from "./base";
+import { blush, lampLight, underHead, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { FLIPPERS } from "./limb-motion";
+
+/**
+ * Glacelle, polished: the sea angel with a warm heart. The ice it is made of
+ * is clear enough to see the heart shine through, from behind too.
+ */
+const BLUSH = "#ff8fb0";
+const RING = "#43c6ff";
+type Tones = ReturnType<typeof tonesOf>;
+const tonesOf = ({ palette: p, solid }: RedesignContext) => ({
+  p,
+  fur: furOf(p, 0.42),
+  frost: mixHex(p.light, "#ffffff", 0.6),
+  warm: p.glow,
+  ember: mixHex(p.glow, "#d8451f", 0.45),
+  /** How much of the ice is there: all of it under armor. */
+  ice: (alpha: number) => (solid ? "" : ` fill-opacity="${alpha}"`),
+});
+
+// ----------------------------------------------------------------------- Snow
+/** A six-armed snow crystal. */
+const flake = (x: number, y: number, r: number, color = "#ffffff") => {
+  const arms = [0, 60, 120, 180, 240, 300]
+    .map((a) => {
+      const at = (turn: number, reach: number) => {
+        const rad = ((a + turn) * Math.PI) / 180;
+        return `${(x + Math.sin(rad) * reach).toFixed(1)} ${(y - Math.cos(rad) * reach).toFixed(1)}`;
+      };
+      return `M${x} ${y}L${at(0, r)}M${at(-26, r * 0.86)}L${at(0, r * 0.5)}L${at(26, r * 0.86)}`;
+    })
+    .join("");
+  return line(arms, color, Math.max(1.1, r * 0.17), 0.95);
+};
+
+// ---------------------------------------------------------------------- Horns
+const HORN = "M69 72Q61 48 65 27Q66 22 70 26Q83 42 88 60";
+/** An ice horn with a warm root, on the viewer's left. */
+const horn = (k: Kit, t: Tones, name: string) =>
+  k.form(
+    `${HORN}Z`,
+    k.linear(
+      name,
+      [78, 62, 68, 26],
+      [
+        [0, t.ember],
+        [0.3, t.warm],
+        [0.65, mixHex(t.warm, t.p.light, 0.45)],
+        [1, t.frost],
+      ],
+    ),
+    flat("M68 24Q77 42 79 70H100V20Z", t.ember, 0.28) +
+      line("M70 34Q69 46 75 60", "#ffffff", 3, 0.85),
+    { outline: HORN },
+  );
+
+// ----------------------------------------------------------------------- Head
+const head = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
+  if (dir === "up")
+    return headOf(
+      k,
+      t.fur,
+      "front",
+      lampLight(k, "warmth", t.warm, [100, 126, 30], 0.5) +
+        backMark("snowflake", flake(100, 88, 15, t.frost), skin),
+    );
+  const side = dir === "left";
+  const frost = (x: number, y: number) => flake(x, y, 4);
+  const smile = side ? 65 : 100;
+  return (
+    headOf(
+      k,
+      t.fur,
+      side ? "round" : "front",
+      dot(side ? 72 : 100, 114, 28, 12, t.frost, 0.6) +
+        lampLight(k, "warmth", t.warm, [side ? 90 : 100, 130, 26], 0.45) +
+        blush(
+          k,
+          side
+            ? [[99, 107]]
+            : [
+                [67, 107],
+                [133, 107],
+              ],
+          BLUSH,
+          [10, 6.4],
+        ),
+    ) +
+    (side ? frost(112, 104) : frost(68, 114) + frost(132, 114)) +
+    line(`M${smile - 5} 107.4Q${smile} 112.6 ${smile + 5} 107.4`, t.p.dark, 2.2)
+  );
+};
+/** A cap of fresh snow. */
+const snowcap = (k: Kit, t: Tones) =>
+  k.form(
+    "M83 61Q83 54 91 53.5Q95 48.6 102 50Q110 48.6 112 54Q118 55 117 60.6Q115 65 111 61.6Q108 68 104 63Q99 60.4 96 65Q92 67 90.4 62Q86 65 83 61Z",
+    k.linear(
+      "snow",
+      [0, 47, 0, 70],
+      [
+        [0, "#ffffff"],
+        [0.6, "#ffffff"],
+        [1, mixHex(t.p.light, t.p.mid, 0.55)],
+      ],
+    ),
+    "",
+  );
+
+// ---------------------------------------------------------------------- Body
+const BODY = {
+  front:
+    "M73 119Q100 110 127 119Q136 144 119 163Q107 175 102 186Q100 189 98 186Q93 175 81 163Q64 144 73 119Z",
+  side: "M78 119Q100 110 121 119Q130 144 117 163Q108 175 105 186Q103 189 101 186Q94 176 84 164Q68 146 78 119Z",
+};
+/** The heart, a small ember shining through the ice. */
+const heart = (k: Kit, t: Tones, x: number, strength: number) =>
+  flat(
+    `M${x} 152.6Q${x - 13} 144 ${x - 10.6} 136Q${x - 7} 129.6 ${x} 135.4Q${x + 7} 129.6 ${x + 10.6} 136Q${x + 13} 144 ${x} 152.6Z`,
+    k.radial(
+      "heart",
+      [x - 2, 138, 15],
+      [
+        [0, "#fff1d8"],
+        [0.4, t.warm],
+        [1, t.ember],
+      ],
+    ),
+    strength,
+  );
+/** Its light in the ice around it. */
+const heartLight = (k: Kit, t: Tones, x: number, strength: number) =>
+  lampLight(k, "heartlight", t.warm, [x, 141, 26], strength);
+const body = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
+  const side = dir === "left",
+    back = dir === "up";
+  return k.form(
+    side ? BODY.side : BODY.front,
+    k.linear(
+      "ice",
+      [84, 114, 114, 186],
+      [
+        [0, t.fur.lit],
+        [0.4, t.fur.coat],
+        [0.75, t.p.mid],
+        [1, mixHex(t.p.mid, t.p.dark, 0.3)],
+      ],
+    ),
+    line(
+      side
+        ? "M84 126Q78 146 96 168M114 126Q120 148 104 172"
+        : "M80 126Q74 146 92 168M120 126Q126 146 108 168",
+      "#ffffff",
+      3.2,
+      0.6,
+    ) +
+      (back
+        ? heartLight(k, t, 100, 0.6) +
+          backMark("heart", heart(k, t, 100, 0.6), skin)
+        : heartLight(k, t, side ? 92 : 100, 1) +
+          heart(k, t, side ? 92 : 100, 1)) +
+      line("M97 168Q99 176 100 182", "#ffffff", 2.4, 0.7) +
+      underHead(k, t.fur.deep),
+    { extra: t.ice(0.88) },
+  );
+};
+const FIN =
+  "M121 128Q138 106 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q129 149 121 141";
+/** A fin on the viewer's right: warm at its edge, clear at its root. */
+const fin = (k: Kit, t: Tones, name: string) =>
+  k.form(
+    `${FIN}Z`,
+    k.linear(
+      name,
+      [122, 136, 170, 118],
+      [
+        [0, t.fur.coat],
+        [0.4, mixHex(t.warm, t.p.light, 0.55)],
+        [1, t.warm],
+      ],
+    ),
+    line(
+      "M125 133Q144 118 163 117M126 136Q146 130 164 132M126 139Q142 141 155 144",
+      "#ffffff",
+      2.2,
+      0.75,
+    ) + line("M158 112Q170 116 168 127", t.ember, 2.4, 0.4),
+    {
+      extra: t.ice(0.86),
+      // Open at the root, where it grows out of the body.
+      outline: FIN,
+    },
+  );
+
+export const glacellePolished: Redesign = {
+  palette: {
+    light: "#f4feff",
+    mid: "#9fe3ff",
+    dark: "#1f5480",
+    glow: "#ff9a6b",
+    accent: "#d9f6ff",
+  },
+  ...FLIPPERS,
+  pivots: jointsOf({
+    arm: [122, 135],
+    side: { arm: [107, 137], farArm: [109, 125] },
+  }),
+  castHand: {
+    down: { part: "armR", at: [160, 128] },
+    left: { part: "armR", at: [106, 134] },
+    up: { part: "armR", at: [160, 128] },
+  },
+  draw(ctx) {
+    const { dir, eye, prefix, replaced } = ctx;
+    const k = definitions(prefix),
+      t = tonesOf(ctx),
+      side = dir === "left",
+      back = dir === "up";
+    const look = (x: number) => eye(x, RING, 9.4, 11.4);
+    return {
+      layers: {
+        legL: "",
+        legR: "",
+        tail: "",
+        body: body(k, t, dir, ctx.skin),
+        armL: side
+          ? group(fin(k, t, "far"), "translate(-12 -9) rotate(-12 121 134)")
+          : mirrored(fin(k, t, "finL")),
+        armR: side
+          ? group(fin(k, t, "near"), "translate(-15 2)")
+          : fin(k, t, "finR"),
+        wings:
+          flake(side ? 46 : 40, side ? 134 : 98, 7) +
+          flake(163, 84, 6) +
+          flake(158, 160, 5) +
+          flake(46, 158, 5),
+        earFar: side
+          ? group(horn(k, t, "hornN"), "translate(14 1)") +
+            group(horn(k, t, "hornF"), "translate(190 1) scale(-1 1)")
+          : horn(k, t, "hornL") + mirrored(horn(k, t, "hornR")),
+        ears: "",
+        head: head(k, t, dir, ctx.skin),
+        eyes: back ? "" : side ? look(79) : look(79) + look(121),
+        flame: replaced.includes("flame")
+          ? ""
+          : side
+            ? group(snowcap(k, t), "translate(-3 0)")
+            : snowcap(k, t),
+      },
+      defs: k.take(),
+    };
+  },
+};

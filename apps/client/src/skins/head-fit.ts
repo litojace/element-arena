@@ -1,4 +1,6 @@
 import type { Facing } from "../animation/controller";
+import { REDESIGN_HEAD_SHAPE } from "../champion-redesign/head-shape";
+import { redesignOf } from "../champion-redesign/registry";
 import { PROFILE_HEAD_WIDTH } from "../creature-profile";
 import { HEAD_ROW_STEP, HEAD_SHAPE, type HeadOutline } from "./head-shape";
 import type { Kit } from "./modern-designs";
@@ -20,7 +22,8 @@ export const kitView = (k: Pick<Kit, "side" | "back">): Facing =>
 /** The champion's head outline in the kit's view. */
 export const headOutline = (
   k: Pick<Kit, "id" | "side" | "back">,
-): HeadOutline => HEAD_SHAPE[k.id][kitView(k)];
+): HeadOutline =>
+  (redesignOf(k.id) ? REDESIGN_HEAD_SHAPE : HEAD_SHAPE)[k.id][kitView(k)];
 
 const parsed = new Map<string, [number, number][]>();
 /** The outline's [left, right] edges, every HEAD_ROW_STEP units from its top. */
@@ -35,12 +38,21 @@ function rowsOf(o: HeadOutline) {
   return rows;
 }
 
-/** The head's left and right edge at height y (art units), interpolated. */
-export function headSpan(
-  k: Pick<Kit, "id" | "side" | "back">,
-  y: number,
-): [number, number] {
-  const o = headOutline(k);
+/** The head's left and right edge at height y (art units). */
+export const headSpan = (k: Pick<Kit, "id" | "side" | "back">, y: number) =>
+  outlineSpan(headOutline(k), y);
+
+/** The height of an outline's last measured row. */
+export function outlineBottom(o: HeadOutline) {
+  let last = 0;
+  rowsOf(o).forEach(([a, b], i) => {
+    if (a || b) last = i;
+  });
+  return o.top + last * HEAD_ROW_STEP;
+}
+
+/** An outline's left and right edge at height y (art units), interpolated. */
+export function outlineSpan(o: HeadOutline, y: number): [number, number] {
   const rows = rowsOf(o);
   const t = Math.max(0, (y - o.top) / HEAD_ROW_STEP);
   const i = Math.min(Math.floor(t), rows.length - 2);
@@ -152,15 +164,8 @@ export const browLine = (k: Pick<Kit, "id" | "side" | "back">) =>
  * The head's lowest point in the kit's view (the last measured row): what
  * grows from the back (a Goldmend's wings) roots below it.
  */
-export function headBottom(k: Pick<Kit, "id" | "side" | "back">) {
-  const o = headOutline(k);
-  const rows = rowsOf(o);
-  let last = 0;
-  rows.forEach(([a, b], i) => {
-    if (a || b) last = i;
-  });
-  return o.top + last * HEAD_ROW_STEP;
-}
+export const headBottom = (k: Pick<Kit, "id" | "side" | "back">) =>
+  outlineBottom(headOutline(k));
 
 /**
  * Where a piece that rises behind the head (a lantern on a pole slung across
@@ -194,17 +199,20 @@ export function clearOfHead(
 // it rides the crown of the head and still leaves no scalp above its brim.
 
 /** How a hat's pieces go on a head layer: un-widened in profile (`layerX`), and marked as a worn hat. */
-function hatLayer(k: Pick<Kit, "side">, through: boolean) {
+function hatLayer(k: Pick<Kit, "side">, kind: "worn" | "through" | "full") {
   const m = 1 / PROFILE_HEAD_WIDTH;
   const turn = k.side
     ? ` transform="matrix(${+m.toFixed(5)} 0 0 1 ${+(100 - 100 * m).toFixed(3)} 0)"`
     : "";
   return {
-    wrap: (svg: string) =>
-      `<g data-hat="${through ? "through" : "worn"}"${turn}>${svg}</g>`,
+    wrap: (svg: string) => `<g data-hat="${kind}"${turn}>${svg}</g>`,
     drape: (svg: string) => (turn ? `<g${turn}>${svg}</g>` : svg),
   };
 }
+
+/** The same for headwear that covers the whole skull (full-headwear.ts). */
+export const overWholeSkull = (k: Pick<Kit, "side">) =>
+  hatLayer(k, "full").wrap;
 
 export interface HatOptions {
   /** How far below the skull's top the hat is pulled down: where its opening meets the head's outline. */
@@ -395,7 +403,7 @@ export function hatOn(
       [bx, by] = onBrim(v, u1);
     return `M${ax} ${ay}A${r1(w)} ${r1(w * tilt)} 0 0 ${u1 < u0 ? 1 : 0} ${bx} ${by}`;
   };
-  const { wrap, drape } = hatLayer(k, !!o.through);
+  const { wrap, drape } = hatLayer(k, o.through ? "through" : "worn");
   return {
     x: r1(x),
     y: r1(y),
@@ -496,7 +504,7 @@ export function coneOn(
     outline: `M${r1(x - w)} ${r1(y)}L${r1(x)} ${r1(top)}L${r1(x + w)} ${r1(y)}A${r1(w)} ${r1(sag)} 0 0 1 ${r1(x - w)} ${r1(y)}Z`,
     ring,
     on,
-    ...hatLayer(k, false),
+    ...hatLayer(k, "worn"),
   };
 }
 

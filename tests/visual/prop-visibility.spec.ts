@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import type { CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { creatureSvg } from "../../apps/client/src/creature-design";
@@ -31,6 +32,7 @@ test("props carried over the shoulder stay in sight in every view", async ({
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/prop-page");
+  await showAskedCast(page);
   const pictures = CHAMPION_SKINS.flatMap((s) =>
     (["down", "left", "right", "up"] as const).map((v) => ({
       key: `${s.id} ${v}`,
@@ -79,13 +81,16 @@ test("props carried over the shoulder stay in sight in every view", async ({
  * pinwheel stick started in mid-air at its belly in profile): every held
  * stick (`data-grip`, legend-details.ts `poleInHand`) has its grip inside
  * the box of the paw it is held in, the arm part's lowest shape of the
- * champion's own art, in every view.
+ * champion's own art, in every view. A redesigned arm is one outline, sleeve
+ * and cuff over it: there the grip must be on that outline, clear of the
+ * sleeve.
  */
 test("held props come out of the paw in every view", async ({ page }) => {
   await page.route("**/grip-page", (r) =>
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/grip-page");
+  await showAskedCast(page);
   const pictures = CHAMPION_SKINS.flatMap((s) =>
     (["down", "left", "right", "up"] as const).map((v) => ({
       key: `${s.id} ${v}`,
@@ -129,10 +134,25 @@ test("held props come out of the paw in every view", async ({ page }) => {
           .sort((a, b) => b.bottom - a.bottom)[0];
         const x = d.x + d.width / 2,
           y = d.y + d.height / 2;
+        const covers = (cloth: "arm" | "sleeve") => {
+          const shape = arm.querySelector<SVGGeometryElement>(
+            `path[fill*="-new-${cloth}"]`,
+          );
+          if (!shape) return null;
+          const at = new DOMPoint(x, y).matrixTransform(
+            shape.getScreenCTM()!.inverse(),
+          );
+          return shape.isPointInFill(at);
+        };
         out.push({
           key,
           inside:
-            x >= paw.left && x <= paw.right && y >= paw.top && y <= paw.bottom,
+            covers("arm") === null
+              ? x >= paw.left &&
+                x <= paw.right &&
+                y >= paw.top &&
+                y <= paw.bottom
+              : covers("arm")! && !covers("sleeve"),
         });
       }
     }

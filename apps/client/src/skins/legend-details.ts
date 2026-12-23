@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
 import { DESIGNS, slungProp, type Design, type Kit } from "./modern-designs";
 import type { ModernTheme } from "./modern-fashion";
 
@@ -32,8 +33,11 @@ export const legendDetails = addDetails;
  * The head is about 38 wide and 32 tall, so a replacement covers that box.
  */
 export function malletHead(k: { back: boolean; side: number }) {
-  const spot = k.back ? [143, 99] : k.side ? [54, 106] : [150.7, 101.5];
-  return { x: k.side < 0 ? 200 - spot[0] : spot[0], y: spot[1] };
+  const own = redesignOf("astrabun")?.propHead;
+  const spot =
+    own?.[k.back ? "up" : k.side ? "left" : "down"] ??
+    (k.back ? [143, 99] : k.side ? [146, 106] : [150.7, 101.5]);
+  return { x: k.side > 0 ? 200 - spot[0] : spot[0], y: spot[1] };
 }
 
 /**
@@ -49,6 +53,14 @@ export function inMalletFrame(
   k: { back: boolean; side: number },
   draw: (x: number) => string,
 ) {
+  const own = redesignOf("astrabun");
+  if (own?.propHead && own.propFoot) {
+    const view = k.back ? "up" : k.side ? "left" : "down";
+    const held = malletLine(own.propFoot[view], own.propHead[view], draw);
+    return k.side > 0
+      ? `<g transform="matrix(-1 0 0 1 200 0)">${held}</g>`
+      : held;
+  }
   if (k.back) return draw(140);
   if (!k.side) return draw(151);
   const lean = `<g transform="rotate(35 112 154)">${draw(112)}</g>`;
@@ -56,6 +68,30 @@ export function inMalletFrame(
     ? `<g transform="matrix(-1 0 0 1 200 0)">${lean}</g>`
     : lean;
 }
+
+/** Its foot and the middle of its head, as `draw(151)` stands upright. */
+const UPRIGHT = { foot: [151, 155], head: [158, 90] } as const;
+/** What `draw` holds, turned and sized to run from a new foot to a new head. */
+function malletLine(
+  foot: readonly [number, number],
+  head: readonly [number, number],
+  draw: (x: number) => string,
+) {
+  const line = (a: readonly number[], b: readonly number[]) => ({
+    turn: (Math.atan2(b[0] - a[0], a[1] - b[1]) * 180) / Math.PI,
+    length: Math.hypot(b[0] - a[0], b[1] - a[1]),
+  });
+  const was = line(UPRIGHT.foot, UPRIGHT.head),
+    now = line(foot, head);
+  const turn = (now.turn - was.turn).toFixed(1),
+    size = (now.length / was.length).toFixed(3);
+  return `<g transform="translate(${foot.join(" ")}) rotate(${turn}) scale(${size}) translate(-151 -155)">${draw(151)}</g>`;
+}
+/** That piece on Astrabun's arm; in a redesigned paw, the fingers over it. */
+export const putInMalletPaw = (
+  k: Pick<Kit, "back" | "side" | "put">,
+  draw: (x: number) => string,
+) => k.put("armR", inMalletFrame(k, draw), !!redesignOf("astrabun"));
 
 /**
  * Where Duskveil's lantern hangs from its crook on the tail part (final
@@ -65,17 +101,33 @@ export function inMalletFrame(
 export function lanternSpot(k: { side: number }) {
   return { x: k.side > 0 ? 31.5 : 168.5, y: 126 };
 }
+/** Today's in profile, facing left. */
+const TODAYS_BLADE = { hilt: [93, 152], tip: [101, 106] } as const;
 /**
  * Tidefin's fin-blade, held point-up in the right hand: its hilt and tip on
- * the arm part (front, and profile drawn for the right-facing view and
- * mirrored for the left). Not seen from behind.
+ * the arm part (front, and profile drawn for the left-facing view and
+ * mirrored for the right). Not seen from behind.
  */
 export function bladeLine(k: { back: boolean; side: number }) {
   if (k.side) {
-    const m = (x: number) => (k.side < 0 ? 200 - x : x);
-    return { hx: m(107), hy: 152, tx: m(99), ty: 106 };
+    const m = (x: number) => (k.side < 0 ? x : 200 - x);
+    const { hilt, tip } = redesignOf("tidefin")?.sideBlade ?? TODAYS_BLADE;
+    return { hx: m(hilt[0]), hy: hilt[1], tx: m(tip[0]), ty: tip[1] };
   }
   return { hx: 134, hy: 153, tx: 151, ty: 92 };
+}
+/**
+ * Where Hoa Đăng's lotus lamp opens: the fin-blade's tip in each view
+ * (measured; not seen from behind).
+ */
+export function lotusSpot(k: { back: boolean; side: number }) {
+  if (!k.side) return { x: 150, y: 128 };
+  if (redesignOf("tidefin")?.sideBlade) {
+    // Its candle stays under the chin of the bigger head.
+    const { tx, ty } = bladeLine(k);
+    return { x: tx + k.side * 4, y: ty + 11 };
+  }
+  return { x: k.side < 0 ? 116 : 84, y: 130 };
 }
 /**
  * Tidefin's right paw in the finished picture (the arm part's lowest shape,
@@ -92,6 +144,14 @@ const TIDEFIN_HELD = {
   // On the picture's left, past the body's outline, under the gills.
   up: { paw: [76, 155], top: [46, 110] },
 } as const;
+/** The same spot on a redesigned Tidefin, if it moved: right mirrors left. */
+function redesignedSpot(
+  view: keyof typeof TIDEFIN_HELD,
+  spot: "polePaw" | "poleTop",
+): readonly [number, number] | undefined {
+  const own = redesignOf("tidefin")?.[spot]?.[view === "right" ? "left" : view];
+  return own && view === "right" ? [200 - own[0], own[1]] : own;
+}
 /**
  * Something on a short stick in Tidefin's right paw, where its fin-blade is
  * (take the blade off with SkinArt.heldOff): its gills reach the picture's
@@ -118,7 +178,8 @@ export function poleInHand(
         ? "right"
         : "down";
   const own = (x: number) => (k.back ? 200 - x : x);
-  const { paw, top } = TIDEFIN_HELD[view];
+  const paw = redesignedSpot(view, "polePaw") ?? TIDEFIN_HELD[view].paw,
+    top = redesignedSpot(view, "poleTop") ?? TIDEFIN_HELD[view].top;
   const [gx, gy, x, y] = [own(paw[0]), paw[1], own(top[0]), top[1]];
   // The stick runs on through the fist a little, so its butt shows below.
   const len = Math.hypot(gx - x, gy - y);
@@ -133,5 +194,3 @@ export function poleInHand(
   );
   k.put("armR", slungProp(name, item(x, y)));
 }
-/** Pyranda's chestnut, in its right hand from the front. */
-export const CHESTNUT = { x: 143, y: 127 };

@@ -1,3 +1,5 @@
+import { putInPaw } from "./arm-seat";
+import { pastNewHead } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -7,7 +9,8 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot, malletHead } from "./legend-details";
+import { lanternSpot, malletHead } from "./legend-details";
+import { fullHeadwear, type FullHeadwear } from "./full-headwear";
 import {
   hatOn,
   headSpan,
@@ -45,6 +48,44 @@ const FIESTA = [PINK, MARIGOLD, TEAL, "#8a3ad8", GREEN, RED];
 
 const f = (v: number) => +v.toFixed(1);
 const cx = (k: Kit) => k.C + k.side * 3;
+/**
+ * A wrestler's hood on a redesigned head, laced up the back, flames rising
+ * from its edge in front.
+ */
+function wrestlerHood(k: Kit, on: FullHeadwear) {
+  const tongues = k.side ? 5 : 8,
+    [from, to] = k.side ? [-0.1, 0.96] : [-0.94, 0.94];
+  const u = (i: number) => from + ((to - from) * i) / tongues;
+  const flames = Array.from({ length: tongues }, (_, i) => {
+    const tip = on.at(u(i + 0.5), i % 2 ? 0.42 : 0.28);
+    return `L${tip.join(" ")}L${on.at(u(i + 1), 0.03).join(" ")}`;
+  }).join("");
+  const seam = `M${on.at(0, 0.03).join(" ")}L${on.at(0, 0.97).join(" ")}`;
+  const laces = [0.12, 0.26, 0.4, 0.54]
+    .map((v) => {
+      const [x, y] = on.at(0, v);
+      return `M${x - 5} ${y - 3}L${x + 5} ${y + 3}M${x + 5} ${y - 3}L${x - 5} ${y + 3}`;
+    })
+    .join("");
+  return on.wrap(
+    k.path(on.outline, "#d83a8a", k.ink, 0.8) +
+      k.line(k.side ? on.round(0.95, -0.7, 0.8) : seam, GOLD, 1.4) +
+      k.line(on.round(0.02, -0.98, 0.98), GOLD, 1.6) +
+      (k.back
+        ? k.line(laces, "#fff3d6", 1.4)
+        : k.lume(
+            "pulse",
+            k.path(
+              `M${on.at(from, 0.03).join(" ")}${flames}Z`,
+              MARIGOLD,
+              k.ink,
+              0.6,
+            ),
+            0,
+            "#ffc04a",
+          )),
+  );
+}
 const hx = (k: Kit) => k.hx + k.side * 2;
 const glint = (
   k: Kit,
@@ -215,11 +256,10 @@ function marigoldBasket(k: Kit) {
 }
 /** The Elotero's chestnut becomes an elote: corn on a stick, dusted red. */
 function elote(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.line(`M${x} ${y + 12}V${y + 4}`, "#e8d0a0", 1.6) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.line(`M${x} ${y + 12}V${y + 4}`, "#e8d0a0", 1.6) +
       `<ellipse cx="${x}" cy="${y - 4}" rx="5" ry="10" fill="#ffd84a" stroke="${k.ink}" stroke-width=".8"/>` +
       k.line(
         `M${x - 3} ${y - 10}h6M${x - 4} ${y - 6}h8M${x - 4} ${y - 2}h8M${x - 3} ${y + 2}h6`,
@@ -502,7 +542,7 @@ export const MEX: Record<CharacterId, Design> = {
       k.put(
         "wings",
         (k.side
-          ? [[k.C - k.side * 30, k.T - 4]]
+          ? [[pastNewHead(k, k.C - k.side * 30, k.T - 4, -k.side, 8), k.T - 4]]
           : [
               [k.L - 24, k.T - 2],
               [k.R + 24, k.T - 2],
@@ -792,6 +832,11 @@ export const MEX: Record<CharacterId, Design> = {
           k.circle(cx(k), k.B - 12.5, 2.4, RED, "none", 0) +
           glint(k, cx(k) - 3, k.B - 14, 1.4, 2),
       );
+    }
+    const full = fullHeadwear(k, { open: 4, nape: 0.72, thick: 2.8 });
+    if (full) {
+      k.put("flame", wrestlerHood(k, full));
+      return;
     }
     const x = hx(k),
       y = k.ht + 22,

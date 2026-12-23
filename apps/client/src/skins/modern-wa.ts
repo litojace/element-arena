@@ -1,3 +1,6 @@
+import { fullHeadwear } from "./full-headwear";
+import { tiedRound } from "./head-stretch";
+import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -10,7 +13,7 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot, poleInHand } from "./legend-details";
+import { lanternSpot, poleInHand } from "./legend-details";
 import {
   backdropBehindHead,
   browLine,
@@ -342,16 +345,15 @@ function chochin(k: Kit) {
 }
 /** The Taiyaki cook's chestnut becomes a fresh taiyaki, warm from the iron. */
 function taiyaki(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.path(
-      `M${x - 10} ${y + 1}Q${x - 4} ${y - 7} ${x + 5} ${y - 3}L${x + 11} ${y - 8}Q${x + 10} ${y + 1} ${x + 11} ${y + 9}L${x + 5} ${y + 4}Q${x - 4} ${y + 9} ${x - 10} ${y + 1}Z`,
-      "#d9953a",
-      WOOD_D,
-      0.9,
-    ) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.path(
+        `M${x - 10} ${y + 1}Q${x - 4} ${y - 7} ${x + 5} ${y - 3}L${x + 11} ${y - 8}Q${x + 10} ${y + 1} ${x + 11} ${y + 9}L${x + 5} ${y + 4}Q${x - 4} ${y + 9} ${x - 10} ${y + 1}Z`,
+        "#d9953a",
+        WOOD_D,
+        0.9,
+      ) +
       // Its scales, eye and fin from the iron, lit as if just cooked.
       k.line(
         `M${x - 2} ${y - 2}q2 2 0 4M${x + 1} ${y - 2.5}q2 2.5 0 5M${x - 5} ${y + 3}q4 1.6 8 0`,
@@ -407,7 +409,7 @@ export const WA: Record<CharacterId, Design> = {
       backUnder(
         k,
         coat,
-        inazuma(k, k.B - 6, GOLD) +
+        inazuma(k, k.B + k.hem - 6, GOLD) +
           cloud(k.C, k.T + 18, 1.5, "#5a6ab8") +
           k.lume("pulse", bolt(k.C + 2, k.T + 26, 1.4), 1, "#fff36a"),
       );
@@ -418,7 +420,12 @@ export const WA: Record<CharacterId, Design> = {
           k,
           coat,
           eri(k, GOLD, "#3a4a9a") +
-            k.lume("chase", inazuma(k, k.B - 6, GOLD, 1.5), 0, "#fff36a") +
+            k.lume(
+              "chase",
+              inazuma(k, k.B + k.hem - 6, GOLD, 1.5),
+              0,
+              "#fff36a",
+            ) +
             // A thunder-orb on the haori's cord, crackling.
             (k.side
               ? ""
@@ -1039,6 +1046,9 @@ export const WA: Record<CharacterId, Design> = {
     const x = hx(k),
       y = k.ht + 18,
       w = k.side ? 30 : 36;
+    // In profile the bowl covers as much of a redesigned skull as of today's.
+    const worn = (svg: string) =>
+      k.side ? tiedRound(k, y, [x - 36, x + 36]).fit(svg) : svg;
     const bowl = k.path(
       `M${x - w} ${y + 2}Q${x - w - 2} ${k.ht - 10} ${x} ${k.ht - 12}Q${x + w + 2} ${k.ht - 10} ${x + w} ${y + 2}Q${x} ${y - 6} ${x - w} ${y + 2}Z`,
       plate,
@@ -1079,20 +1089,22 @@ export const WA: Record<CharacterId, Design> = {
         })();
     k.put(
       "flame",
-      (k.side
-        ? flap(-k.side)
-        : k.back
-          ? flap(-1) + flap(1)
-          : flap(-1) + flap(1)) +
-        bowl +
-        ridges +
-        k.path(
-          `M${x - w - 1} ${y + 1}Q${x} ${y - 7} ${x + w + 1} ${y + 1}`,
-          "none",
-          GOLD,
-          1.6,
-        ) +
-        crest,
+      worn(
+        (k.side
+          ? flap(-k.side)
+          : k.back
+            ? flap(-1) + flap(1)
+            : flap(-1) + flap(1)) +
+          bowl +
+          ridges +
+          k.path(
+            `M${x - w - 1} ${y + 1}Q${x} ${y - 7} ${x + w + 1} ${y + 1}`,
+            "none",
+            GOLD,
+            1.6,
+          ) +
+          crest,
+      ),
     );
   },
   // Chochin Obake, the friendly lantern ghost: the hood folds in paper
@@ -1169,7 +1181,7 @@ export const WA: Record<CharacterId, Design> = {
       Array.from(
         { length: 7 },
         (_, i) =>
-          `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 6))} ${k.B - 12}V${k.B + 4}`,
+          `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 6))} ${k.B - 12}V${k.B + k.hem + 4}`,
       ).join(""),
       "#2a2440",
       1.2,
@@ -1178,8 +1190,16 @@ export const WA: Record<CharacterId, Design> = {
       backUnder(
         k,
         coat,
-        k.rect(k.L - 2, k.B - 12, k.R - k.L + 4, 16, 0, "#8a8aa0", "none", 0) +
-          stripes,
+        k.rect(
+          k.L - 2,
+          k.B - 12,
+          k.R - k.L + 4,
+          16 + k.hem,
+          0,
+          "#8a8aa0",
+          "none",
+          0,
+        ) + stripes,
       );
       // The wind-up key, a gold bow on a stem, its glow pulsing.
       const y = k.T + 18;
@@ -1210,7 +1230,7 @@ export const WA: Record<CharacterId, Design> = {
             k.L - 2,
             k.B - 12,
             k.R - k.L + 4,
-            16,
+            16 + k.hem,
             0,
             "#8a8aa0",
             "none",
@@ -1281,7 +1301,7 @@ export const WA: Record<CharacterId, Design> = {
       Array.from(
         { length: 6 },
         (_, i) =>
-          `M${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.T}V${k.B + 4}`,
+          `M${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.T}V${k.B + k.hem + 4}`,
       ).join(""),
       "#d8a868",
       0.8,
@@ -1435,9 +1455,18 @@ export const WA: Record<CharacterId, Design> = {
     const top = WHITE,
       hakama = INDIGO_D;
     const hak =
-      k.rect(k.L - 2, k.B - 16, k.R - k.L + 4, 22, 0, hakama, "none", 0) +
+      k.rect(
+        k.L - 2,
+        k.B - 16,
+        k.R - k.L + 4,
+        22 + k.hem,
+        0,
+        hakama,
+        "none",
+        0,
+      ) +
       k.line(
-        `M${k.L + 6} ${k.B - 14}V${k.B + 4}M${k.R - 6} ${k.B - 14}V${k.B + 4}M${k.C} ${k.B - 14}V${k.B + 4}`,
+        `M${k.L + 6} ${k.B - 14}V${k.B + k.hem + 4}M${k.R - 6} ${k.B - 14}V${k.B + k.hem + 4}M${k.C} ${k.B - 14}V${k.B + k.hem + 4}`,
         "#2a3266",
         0.8,
       );
@@ -1756,6 +1785,8 @@ export const WA: Record<CharacterId, Design> = {
     // The opening stands straight up beside the face and arches over it
     // high on the head-top, so the hood never reaches the eyes.
     const o = w - 6;
+    // On a redesigned head, which is deeper, the profile covers the skull.
+    const full = fullHeadwear(k, { open: 5, nape: 0.62, thick: 3 });
     const hood = k.back
       ? k.path(
           `M${x - w} ${y + 30}Q${x - w - 4} ${k.ht - 14} ${x} ${k.ht - 16}Q${x + w + 4} ${k.ht - 14} ${x + w} ${y + 30}Z`,
@@ -1765,36 +1796,39 @@ export const WA: Record<CharacterId, Design> = {
         ) +
         swirl(x - 8, k.ht + 6, 5) +
         swirl(x + 4, k.ht + 2, 5)
-      : k.side
-        ? k.path(
-            `M${x + k.side * 18} ${y - 6}Q${x} ${k.ht - 18} ${x - k.side * w} ${y}L${x - k.side * (w - 2)} ${y + 34}L${x - k.side * 12} ${y + 34}L${x - k.side * 12} ${y + 2}Q${x - k.side * 6} ${y - 8} ${x + k.side * 18} ${y - 6}Z`,
-            red,
-            k.ink,
-            0.9,
-          ) +
-          k.path(
-            `M${x - k.side * 12} ${y + 34}L${x - k.side * 12} ${y + 2}Q${x - k.side * 6} ${y - 8} ${x + k.side * 18} ${y - 6}`,
-            "none",
-            GOLD,
-            2,
-          )
-        : k.path(
-            `M${x - w} ${y + 34}Q${x - w - 6} ${k.ht - 16} ${x} ${k.ht - 18}Q${x + w + 6} ${k.ht - 16} ${x + w} ${y + 34}L${x + o} ${y + 34}L${x + o} ${y}Q${x + o} ${y - 12} ${x} ${y - 12}Q${x - o} ${y - 12} ${x - o} ${y}L${x - o} ${y + 34}Z`,
-            red,
-            k.ink,
-            0.9,
-          ) +
-          k.path(
-            `M${x - o} ${y + 34}L${x - o} ${y}Q${x - o} ${y - 12} ${x} ${y - 12}Q${x + o} ${y - 12} ${x + o} ${y}L${x + o} ${y + 34}`,
-            "none",
-            GOLD,
-            2,
-          ) +
-          swirl(x - 12, k.ht - 6, 4) +
-          swirl(x + 4, k.ht - 8, 4);
+      : full && k.side
+        ? k.path(full.outline, red, k.ink, 0.9) +
+          k.path(full.round(0.03), "none", GOLD, 2)
+        : k.side
+          ? k.path(
+              `M${x + k.side * 18} ${y - 6}Q${x} ${k.ht - 18} ${x - k.side * w} ${y}L${x - k.side * (w - 2)} ${y + 34}L${x - k.side * 12} ${y + 34}L${x - k.side * 12} ${y + 2}Q${x - k.side * 6} ${y - 8} ${x + k.side * 18} ${y - 6}Z`,
+              red,
+              k.ink,
+              0.9,
+            ) +
+            k.path(
+              `M${x - k.side * 12} ${y + 34}L${x - k.side * 12} ${y + 2}Q${x - k.side * 6} ${y - 8} ${x + k.side * 18} ${y - 6}`,
+              "none",
+              GOLD,
+              2,
+            )
+          : k.path(
+              `M${x - w} ${y + 34}Q${x - w - 6} ${k.ht - 16} ${x} ${k.ht - 18}Q${x + w + 6} ${k.ht - 16} ${x + w} ${y + 34}L${x + o} ${y + 34}L${x + o} ${y}Q${x + o} ${y - 12} ${x} ${y - 12}Q${x - o} ${y - 12} ${x - o} ${y}L${x - o} ${y + 34}Z`,
+              red,
+              k.ink,
+              0.9,
+            ) +
+            k.path(
+              `M${x - o} ${y + 34}L${x - o} ${y}Q${x - o} ${y - 12} ${x} ${y - 12}Q${x + o} ${y - 12} ${x + o} ${y}L${x + o} ${y + 34}`,
+              "none",
+              GOLD,
+              2,
+            ) +
+            swirl(x - 12, k.ht - 6, 4) +
+            swirl(x + 4, k.ht - 8, 4);
     k.put(
       "flame",
-      hood +
+      (full ? full.wrap(hood) : hood) +
         (k.back
           ? ""
           : glint(k, x + (k.side ? k.side * 4 : 0), k.ht - 8, 1.6, 2)),

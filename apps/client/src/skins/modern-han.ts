@@ -1,4 +1,6 @@
 import type { CharacterId } from "@arena/shared";
+import { antennaRoots } from "./antenna-hang";
+import { tiedRound } from "./head-stretch";
 import {
   DESIGNS,
   backUnder,
@@ -6,7 +8,13 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { lanternSpot, malletHead, poleInHand } from "./legend-details";
+import { redesignOf } from "../champion-redesign/registry";
+import {
+  lanternSpot,
+  malletHead,
+  poleInHand,
+  putInMalletPaw,
+} from "./legend-details";
 import { hatOn, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
@@ -133,12 +141,12 @@ function git(k: Kit, band: string, ribbon: string, tails = 18) {
 }
 /** A high chima (skirt) from just under the arms: pleats to the hem. */
 const chima = (k: Kit, fill: string, y0 = k.T + 14) =>
-  k.rect(k.L - 2, y0, k.R - k.L + 4, k.B - y0 + 6, 0, fill, "none", 0) +
+  k.rect(k.L - 2, y0, k.R - k.L + 4, k.B + k.hem - y0 + 6, 0, fill, "none", 0) +
   k.line(
     Array.from(
       { length: 6 },
       (_, i) =>
-        `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 5))} ${y0 + 3}L${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.B + 4}`,
+        `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 5))} ${y0 + 3}L${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.B + k.hem + 4}`,
     ).join(""),
     "#00000033",
     0.7,
@@ -212,6 +220,49 @@ const norigae = (
     k.ink,
     0.4,
   );
+
+/** The Buchaechum dancer's great fan of peonies, open round (x, y). */
+function peonyFan(k: Kit, x: number, y: number) {
+  const ribs = [0, 1, 2, 3, 4, 5, 6]
+    .map((i) => {
+      const a = -Math.PI + 0.25 + (i / 6) * (Math.PI - 0.5);
+      return k.line(
+        `M${x} ${y + 14}L${f(x + Math.cos(a) * 24)} ${f(y + 14 + Math.sin(a) * 24)}`,
+        "#c8a060",
+        0.6,
+      );
+    })
+    .join("");
+  return (
+    k.path(
+      `M${x} ${y + 14}L${x - 24} ${y + 10}A24 24 0 0 1 ${x + 24} ${y + 10}Z`,
+      "#ffd0e0",
+      k.ink,
+      0.8,
+    ) +
+    ribs +
+    k.path(
+      `M${x - 24} ${y + 10}A24 24 0 0 1 ${x + 24} ${y + 10}`,
+      "none",
+      "#ff6a9a",
+      3.4,
+    ) +
+    k.lume(
+      "pulse",
+      k.circle(x - 6, y - 2, 4, "#ff4a7a", k.ink, 0.5) +
+        k.circle(x + 7, y + 1, 3, "#ff8ab0", k.ink, 0.4),
+      4,
+      "#ff8ab0",
+    )
+  );
+}
+/** That fan on a slim handle, its foot in a paw at (x, 155), upright. */
+const fanOnHandle = (k: Kit, x: number) =>
+  `<g transform="rotate(6 ${x} 155)">` +
+  k.rect(x - 2.2, 96, 4.4, 59, 2, "#c8a060", k.ink, 1) +
+  peonyFan(k, x, 85) +
+  k.circle(x, 99, 2.6, GOLD, k.ink, 0.8) +
+  "</g>";
 
 export const HAN: Record<CharacterId, Design> = {
   // Sangmo, the farmers' band dancer: white hanbok with the three-coloured
@@ -504,14 +555,17 @@ export const HAN: Record<CharacterId, Design> = {
       y = k.ht + 20,
       w = k.side ? 34 : 40;
     const s = k.side ? -k.side : 1,
-      kx = k.back ? x : k.side ? x - k.side * w * 0.9 : x + w - 4;
+      tied = tiedRound(k, y + 4, [x - w, x + w]),
+      kx = tied.at(k.back ? x : k.side ? x - k.side * w * 0.9 : x + w - 4);
     k.put(
       "flame",
-      k.path(
-        `M${x - w} ${y + 2}Q${x} ${y - 7} ${x + w} ${y + 2}L${x + w - 1} ${y + 7}Q${x} ${y - 2} ${x - w + 1} ${y + 7}Z`,
-        RED,
-        k.ink,
-        0.8,
+      tied.fit(
+        k.path(
+          `M${x - w} ${y + 2}Q${x} ${y - 7} ${x + w} ${y + 2}L${x + w - 1} ${y + 7}Q${x} ${y - 2} ${x - w + 1} ${y + 7}Z`,
+          RED,
+          k.ink,
+          0.8,
+        ),
       ) +
         k.path(
           `M${kx} ${y + 3}q${s * 10} 2 ${s * 18} 12q${-s * 8} -4 ${-s * 18} -12Z`,
@@ -535,7 +589,8 @@ export const HAN: Record<CharacterId, Design> = {
       backUnder(
         k,
         "#2a3a8a",
-        chima(k, "#2a3a8a", k.T + 10) + cloudScroll(k, k.C, k.B - 8, 4, GOLD),
+        chima(k, "#2a3a8a", k.T + 10) +
+          cloudScroll(k, k.C, k.B + k.hem - 8, 4, GOLD),
       );
     else
       k.put(
@@ -546,7 +601,7 @@ export const HAN: Record<CharacterId, Design> = {
           chima(k, "#2a3a8a", k.T + 12) +
             k.rect(k.L - 2, k.T - 2, k.R - k.L + 4, 14, 0, JADE, "none", 0) +
             git(k, "#2a6a5a", RED, 14) +
-            cloudScroll(k, cx(k) + 6, k.B - 6, 4, GOLD),
+            cloudScroll(k, cx(k) + 6, k.B + k.hem - 6, 4, GOLD),
         ),
       );
     const lantern = (x: number, y: number, i: number) =>
@@ -564,12 +619,11 @@ export const HAN: Record<CharacterId, Design> = {
         RED,
         0.8,
       );
-    const y = k.ht - 4;
     k.put(
       "flame",
-      k.side
-        ? lantern(hx(k) + k.side * 6, y, 0)
-        : lantern(hx(k) - 22, y, 0) + lantern(hx(k) + 22, y, 1),
+      antennaRoots(k, k.ht - 4)
+        .map(([x, y], i) => lantern(x, y, i))
+        .join(""),
     );
   },
   // Seonbi, the Joseon scholar: a jade dopo robe tied with a blue cord, a
@@ -1185,41 +1239,12 @@ export const HAN: Record<CharacterId, Design> = {
             git(k, "#8a2a5a", PINK, 10),
         ),
       );
-    // The fan over the mallet's head.
-    const { x, y } = malletHead(k);
-    const fan = [0, 1, 2, 3, 4, 5, 6]
-      .map((i) => {
-        const a = -Math.PI + 0.25 + (i / 6) * (Math.PI - 0.5);
-        return k.line(
-          `M${x} ${y + 14}L${f(x + Math.cos(a) * 24)} ${f(y + 14 + Math.sin(a) * 24)}`,
-          "#c8a060",
-          0.6,
-        );
-      })
-      .join("");
-    k.put(
-      "armR",
-      k.path(
-        `M${x} ${y + 14}L${x - 24} ${y + 10}A24 24 0 0 1 ${x + 24} ${y + 10}Z`,
-        "#ffd0e0",
-        k.ink,
-        0.8,
-      ) +
-        fan +
-        k.path(
-          `M${x - 24} ${y + 10}A24 24 0 0 1 ${x + 24} ${y + 10}`,
-          "none",
-          "#ff6a9a",
-          3.4,
-        ) +
-        k.lume(
-          "pulse",
-          k.circle(x - 6, y - 2, 4, "#ff4a7a", k.ink, 0.5) +
-            k.circle(x + 7, y + 1, 3, "#ff8ab0", k.ink, 0.4),
-          4,
-          "#ff8ab0",
-        ),
-    );
+    // The fan over the mallet's head; a redesigned paw holds it by its handle.
+    if (redesignOf("astrabun")) putInMalletPaw(k, (x) => fanOnHandle(k, x));
+    else {
+      const { x, y } = malletHead(k);
+      k.put("armR", peonyFan(k, x, y));
+    }
     // The hwagwan: a little crown of gold with jewels on stems.
     const hx0 = hx(k),
       hy = k.ht + 6;

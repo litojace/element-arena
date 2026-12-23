@@ -1,3 +1,4 @@
+import { pastNewHead, tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, torso, type Design, type Kit } from "./modern-designs";
 import type { Tint } from "./fashion-art";
@@ -49,6 +50,35 @@ const STAR = "#fff6c8";
 const cx = (k: Kit) => k.C + k.side * 3;
 /** Which way the profile faces: +1 right, -1 left (1 from the front and back). */
 const dir = (k: Kit) => k.side || 1;
+/** Where Lumoth's staff lamp hangs: clear behind the head in profile. */
+export function staffLampSpot(k: Kit): [number, number] {
+  if (!k.side) return [k.C + (k.back ? -66 : 66), k.T - 24];
+  const y = k.T - 28;
+  return [pastNewHead(k, k.C - k.side * 58, y, -k.side, 8), y];
+}
+/** Where Halcyra's vane turns: behind the head in profile. */
+export function vaneSpot(k: Kit): [number, number] {
+  if (!k.side) return [k.C + (k.back ? -40 : 56), k.T - 14];
+  const y = k.T - 16;
+  return [pastNewHead(k, k.C - k.side * 46, y, -k.side, 11), y];
+}
+/** Terradon's stone circlet, its ends at the skull's edges. */
+export function stoneCirclet(k: Kit) {
+  const half = k.side ? 28 : k.back ? 36 : 38;
+  return tiedRound(k, k.ht + 18, [k.hx - half, k.hx + half]);
+}
+/** Sunbara's sun crown: a band round the brow, its rays standing on it. */
+export function sunCrown(k: Kit) {
+  const x = k.hx + (k.side ? -k.side * 2 : 0),
+    half = k.side ? 42 : 46;
+  return tiedRound(k, k.ht + 22, [x - half, x + half]);
+}
+/** Tidefin's visor band, tied round its head (its pods sit at the ends). */
+export function riptideVisor(k: Kit) {
+  const [back, front] = k.side ? [27, 31] : [36, 36];
+  const [left, right] = k.side < 0 ? [front, back] : [back, front];
+  return tiedRound(k, k.ht + 20, [k.hx - left, k.hx + right]);
+}
 /** Drawn once for the right-facing profile, mirrored for the left one. */
 const prof = (k: Kit, x: number, svg: string) =>
   k.side < 0
@@ -432,7 +462,11 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       k.put(
         "body",
         k.side
-          ? hammer(k.C - k.side * 30, k.T - 4, -k.side * 36)
+          ? hammer(
+              pastNewHead(k, k.C - k.side * 30, k.T - 8, -k.side, -4),
+              k.T - 4,
+              -k.side * 36,
+            )
           : hammer(k.C - 44, k.T - 4, -36),
         true,
       );
@@ -520,30 +554,56 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       );
     // A visor band across the forehead, clear of the eyes; from behind the band only.
     const y = k.ht + 14;
+    const visor = riptideVisor(k);
     if (k.back)
       k.put(
         "flame",
-        k.line(
-          `M${k.hx - 34} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 34} ${y + 6}`,
-          "#2a4a7a",
-          4,
+        visor.fit(
+          k.line(
+            `M${k.hx - 34} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 34} ${y + 6}`,
+            "#2a4a7a",
+            4,
+          ),
         ),
       );
     else if (k.side)
       k.put(
         "flame",
-        prof(
-          k,
-          k.hx,
+        visor.fit(
+          prof(
+            k,
+            k.hx,
+            k.line(
+              `M${k.hx - 26} ${y + 8}Q${k.hx + 4} ${y - 2} ${k.hx + 30} ${y + 4}`,
+              "#2a4a7a",
+              4.4,
+            ) +
+              k.lume(
+                "pulse",
+                k.line(
+                  `M${k.hx + 14} ${y + 1}L${k.hx + 30} ${y + 3}`,
+                  L.glow,
+                  2.2,
+                ),
+                0,
+                L.glow,
+              ),
+          ),
+        ),
+      );
+    else
+      k.put(
+        "flame",
+        visor.fit(
           k.line(
-            `M${k.hx - 26} ${y + 8}Q${k.hx + 4} ${y - 2} ${k.hx + 30} ${y + 4}`,
+            `M${k.hx - 36} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 36} ${y + 6}`,
             "#2a4a7a",
             4.4,
           ) +
             k.lume(
               "pulse",
               k.line(
-                `M${k.hx + 14} ${y + 1}L${k.hx + 30} ${y + 3}`,
+                `M${k.hx - 18} ${y + 1.5}Q${k.hx} ${y - 3} ${k.hx + 18} ${y + 1.5}`,
                 L.glow,
                 2.2,
               ),
@@ -551,25 +611,6 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
               L.glow,
             ),
         ),
-      );
-    else
-      k.put(
-        "flame",
-        k.line(
-          `M${k.hx - 36} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 36} ${y + 6}`,
-          "#2a4a7a",
-          4.4,
-        ) +
-          k.lume(
-            "pulse",
-            k.line(
-              `M${k.hx - 18} ${y + 1.5}Q${k.hx} ${y - 3} ${k.hx + 18} ${y + 1.5}`,
-              L.glow,
-              2.2,
-            ),
-            0,
-            L.glow,
-          ),
       );
   },
   // Prism Sentinel: a hex plate with a prism, a hex shield at its right
@@ -724,9 +765,7 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
     // behind; behind the shoulder in profile.
     // Held out clear of the head, so the lamp never covers an eye.
     // From behind it is the nearest piece (`scarf`), over the wings there.
-    if (k.back) k.put("scarf", lamp(k.C - 66, k.T - 24));
-    else if (k.side) k.put("flame", lamp(k.C - k.side * 58, k.T - 28));
-    else k.put("flame", lamp(k.C + 66, k.T - 24));
+    k.put(k.back ? "scarf" : "flame", lamp(...staffLampSpot(k)));
   },
   // Night Cartographer: a shield plate with a star compass, and a holo star
   // map floating at its right hip whose stars twinkle.
@@ -852,31 +891,58 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       !!k.back,
     );
     // The circlet: a stone band with a leaf rune on the forehead (not from behind).
-    const y = k.ht + 12;
+    const y = k.ht + 12,
+      circlet = stoneCirclet(k);
     if (k.back)
       k.put(
         "flame",
-        k.line(
-          `M${k.hx - 36} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 36} ${y + 6}`,
-          "#7a7a6a",
-          4,
+        circlet.fit(
+          k.line(
+            `M${k.hx - 36} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 36} ${y + 6}`,
+            "#7a7a6a",
+            4,
+          ),
         ),
       );
     else if (k.side)
       k.put(
         "flame",
-        prof(
-          k,
-          k.hx,
+        circlet.fit(
+          prof(
+            k,
+            k.hx,
+            k.line(
+              `M${k.hx - 28} ${y + 8}Q${k.hx} ${y - 2} ${k.hx + 28} ${y + 4}`,
+              "#7a7a6a",
+              4.4,
+            ) +
+              k.lume(
+                "pulse",
+                k.path(
+                  `M${k.hx + 22} ${y - 4}Q${k.hx + 27} ${y + 2} ${k.hx + 22} ${y + 8}Q${k.hx + 17} ${y + 2} ${k.hx + 22} ${y - 4}Z`,
+                  L.glow,
+                  k.ink,
+                  0.5,
+                ),
+                0,
+                L.glow,
+              ),
+          ),
+        ),
+      );
+    else
+      k.put(
+        "flame",
+        circlet.fit(
           k.line(
-            `M${k.hx - 28} ${y + 8}Q${k.hx} ${y - 2} ${k.hx + 28} ${y + 4}`,
+            `M${k.hx - 38} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 38} ${y + 6}`,
             "#7a7a6a",
             4.4,
           ) +
             k.lume(
               "pulse",
               k.path(
-                `M${k.hx + 22} ${y - 4}Q${k.hx + 27} ${y + 2} ${k.hx + 22} ${y + 8}Q${k.hx + 17} ${y + 2} ${k.hx + 22} ${y - 4}Z`,
+                `M${k.hx} ${y - 8}Q${k.hx + 6} ${y - 1} ${k.hx} ${y + 6}Q${k.hx - 6} ${y - 1} ${k.hx} ${y - 8}Z`,
                 L.glow,
                 k.ink,
                 0.5,
@@ -885,26 +951,6 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
               L.glow,
             ),
         ),
-      );
-    else
-      k.put(
-        "flame",
-        k.line(
-          `M${k.hx - 38} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 38} ${y + 6}`,
-          "#7a7a6a",
-          4.4,
-        ) +
-          k.lume(
-            "pulse",
-            k.path(
-              `M${k.hx} ${y - 8}Q${k.hx + 6} ${y - 1} ${k.hx} ${y + 6}Q${k.hx - 6} ${y - 1} ${k.hx} ${y - 8}Z`,
-              L.glow,
-              k.ink,
-              0.5,
-            ),
-            0,
-            L.glow,
-          ),
       );
   },
   // Echo Beacon: a cloak plate with a beacon light, and signal rings that
@@ -1041,35 +1087,43 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
     // A medic's headband: the cross on the forehead, out over the eye in
     // profile; from behind the band only.
     const by = k.ht + 16;
+    const tied = (from: number, to: number) =>
+      tiedRound(k, by + 6, [k.hx - from, k.hx + to]);
     if (k.back)
       k.put(
         "flame",
-        k.line(
-          `M${k.hx - 36} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 36} ${by + 6}`,
-          "#f4f8f8",
-          4,
+        tied(36, 36).fit(
+          k.line(
+            `M${k.hx - 36} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 36} ${by + 6}`,
+            "#f4f8f8",
+            4,
+          ),
         ),
       );
     else if (k.side)
       k.put(
         "flame",
-        prof(
-          k,
-          k.hx,
-          k.line(
-            `M${k.hx - 26} ${by + 8}Q${k.hx} ${by - 2} ${k.hx + 30} ${by + 4}`,
-            "#f4f8f8",
-            4.4,
-          ) + k.lume("pulse", plus(k.hx + 22, by + 1, 4), 4, L.glow),
+        (k.side > 0 ? tied(26, 30) : tied(30, 26)).fit(
+          prof(
+            k,
+            k.hx,
+            k.line(
+              `M${k.hx - 26} ${by + 8}Q${k.hx} ${by - 2} ${k.hx + 30} ${by + 4}`,
+              "#f4f8f8",
+              4.4,
+            ) + k.lume("pulse", plus(k.hx + 22, by + 1, 4), 4, L.glow),
+          ),
         ),
       );
     else
       k.put(
         "flame",
-        k.line(
-          `M${k.hx - 38} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 38} ${by + 6}`,
-          "#f4f8f8",
-          4.4,
+        tied(38, 38).fit(
+          k.line(
+            `M${k.hx - 38} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 38} ${by + 6}`,
+            "#f4f8f8",
+            4.4,
+          ),
         ) + k.lume("pulse", plus(k.hx, by - 1, 4.4), 4, L.glow),
       );
     const dx = k.back ? k.C - 52 : k.side ? k.hx - k.side * 40 : k.hx + 62,
@@ -1191,9 +1245,7 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
     // Over its left shoulder: viewer's right from the front, left from behind.
     const mast = (x: number, y: number) =>
       k.line(`M${x} ${y + 12}V${y + 30}`, "#5a6a8a", 2.4) + rotor(x, y);
-    if (k.back) k.put("flame", mast(k.C - 40, k.T - 14));
-    else if (k.side) k.put("flame", mast(k.C - k.side * 46, k.T - 16));
-    else k.put("flame", mast(k.C + 56, k.T - 14));
+    k.put("flame", mast(...vaneSpot(k)));
   },
   // Dawn Defender: a crown of sun rays worn round the head, lit ray by ray,
   // and a sunrise on the plate. Being a band round the head it reads the
@@ -1258,17 +1310,18 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       .join("");
     // The sun gem sits on the front of the band.
     const gemDeg = k.side ? (k.side > 0 ? 330 : 210) : 270;
-    const [gx, gy] = at(gemDeg);
+    const [gx, gy] = at(gemDeg),
+      crown = sunCrown(k);
     const gem = k.back
       ? ""
       : k.lume(
           "pulse",
-          k.circle(gx, gy + 2, 4.6, "#ff9a3a", "#b8862a", 1) +
-            k.circle(gx, gy + 2, 2, "#fff3b0", "none", 0),
+          k.circle(crown.at(gx), gy + 2, 4.6, "#ff9a3a", "#b8862a", 1) +
+            k.circle(crown.at(gx), gy + 2, 2, "#fff3b0", "none", 0),
           8,
           L.glow,
         );
-    k.put("flame", rays + band + gem);
+    k.put("flame", crown.fit(rays + band) + gem);
   },
   // Comet Strider: a shield plate with comet streaks lit in a run, a comet
   // clip on its left on the brow band (clear of its star eyes), and jet heels.

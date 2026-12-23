@@ -1,3 +1,8 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { antennaRoots } from "./antenna-hang";
+import { putInPaw } from "./arm-seat";
+import { tiedRound } from "./head-stretch";
+import { brimVeil } from "./hat-veil";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -7,7 +12,8 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, bladeLine, lanternSpot } from "./legend-details";
+import { threadedLamp } from "./hung-lights";
+import { bladeLine, lanternSpot } from "./legend-details";
 import { coneOn, headSpan, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
@@ -147,6 +153,10 @@ function band(k: Kit, y: number, _w: number, fill: string, h = 6) {
 /** The shadow puppeteer's lantern becomes the oil lamp that lights the screen. */
 function oilLamp(k: Kit) {
   const { x, y } = lanternSpot(k);
+  if (redesignOf("duskveil")) {
+    const colors = { dish: "#8a5a24", rim: GOLD_D, bright: GOLD };
+    return k.put("tail", threadedLamp(k, { x, y }, colors));
+  }
   k.put(
     "tail",
     k.path(
@@ -176,11 +186,10 @@ function oilLamp(k: Kit) {
 }
 /** The tanghulu seller's chestnut becomes a skewer of candied hawthorns. */
 function tanghulu(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.line(`M${x} ${y + 12}L${x + 3} ${y - 22}`, "#e8d0a0", 1.4) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.line(`M${x} ${y + 12}L${x + 3} ${y - 22}`, "#e8d0a0", 1.4) +
       [0, 1, 2, 3]
         .map((i) => {
           const py = y + 4 - i * 7,
@@ -247,7 +256,7 @@ export const HUA: Record<CharacterId, Design> = {
       );
       // The string hangs from its paw (the arm part, so it swings with it).
       if (k.side) k.put("body", string(cx(k) - k.side * 10, k.T + 4, 5));
-      else k.put("armR", string(CHESTNUT.x + 2, CHESTNUT.y - 8, 6));
+      else putInPaw(k, (x, y) => string(x + 2, y - 8, 6));
     }
     const x = hx(k),
       y = k.ht + 14,
@@ -342,18 +351,30 @@ export const HUA: Record<CharacterId, Design> = {
     // from the paw and a red blade with a painted dragon eye that glows.
     if (!k.back) {
       const { hx: px, hy: py, tx, ty } = bladeLine(k);
-      // Grip up at the blade's tip, the paddle's blade down past the paw.
-      const dx = px - tx,
-        dy = py - ty,
+      // Grip up at the blade's tip, the paddle's blade down past the paw;
+      // held out in front of a redesigned body, the paddle's blade leads.
+      const leads = !!k.side && !!redesignOf("tidefin");
+      const [from, to] = leads
+        ? [
+            [px, py],
+            [tx, ty],
+          ]
+        : [
+            [tx, ty],
+            [px, py],
+          ];
+      const dx = to[0] - from[0],
+        dy = to[1] - from[1],
         len = Math.hypot(dx, dy),
         ux = dx / len,
         uy = dy / len;
-      const bx = px + ux * 6,
-        by = py + uy * 6;
+      const past = leads ? -20 : 6;
+      const bx = to[0] + ux * past,
+        by = to[1] + uy * past;
       const ang = (Math.atan2(uy, ux) * 180) / Math.PI - 90;
       k.put(
         "armR",
-        k.line(`M${tx} ${ty}L${f(bx)} ${f(by)}`, WOOD, 2.4) +
+        k.line(`M${from.join(" ")}L${f(bx)} ${f(by)}`, WOOD, 2.4) +
           `<g transform="rotate(${f(ang)} ${f(bx)} ${f(by)})">` +
           k.path(
             `M${f(bx - 9)} ${f(by)}Q${f(bx)} ${f(by + 34)} ${f(bx + 9)} ${f(by)}Q${f(bx)} ${f(by - 4)} ${f(bx - 9)} ${f(by)}Z`,
@@ -453,7 +474,8 @@ export const HUA: Record<CharacterId, Design> = {
   // round red lantern on each antenna lit within, and tangyuan (sweet rice
   // balls) in a little bowl at the chest that glow warm.
   lumoth(k) {
-    const coat = "#e8823a";
+    // On a redesigned body the jacket is large: a shade the fur is not.
+    const coat = redesignOf("lumoth") ? "#b8401f" : "#e8823a";
     const plum = (x: number, y: number) =>
       [0, 1, 2, 3, 4]
         .map((i) => {
@@ -501,12 +523,11 @@ export const HUA: Record<CharacterId, Design> = {
           ),
       );
     }
-    const y = k.ht - 2;
     k.put(
       "flame",
-      k.side
-        ? lantern(k, hx(k) + k.side * 6, y, 5.4, 0)
-        : lantern(k, hx(k) - 22, y, 5.4, 0) + lantern(k, hx(k) + 22, y, 5.4, 1),
+      antennaRoots(k, k.ht - 2)
+        .map(([x, y], i) => lantern(k, x, y, 5.4, i))
+        .join(""),
     );
   },
   // Jingju, a Peking opera heroine: a crimson robe with long white water
@@ -518,7 +539,8 @@ export const HUA: Record<CharacterId, Design> = {
       backUnder(
         k,
         robe,
-        cloud(k, k.C, k.T + 16, 5, GOLD) + cloud(k, k.C - 4, k.B - 6, 4, GOLD),
+        cloud(k, k.C, k.T + 16, 5, GOLD) +
+          cloud(k, k.C - 4, k.B + k.hem - 6, 4, GOLD),
       );
     else {
       k.put(
@@ -526,7 +548,8 @@ export const HUA: Record<CharacterId, Design> = {
         torso(
           k,
           robe,
-          mandarin(k, GOLD, GOLD) + cloud(k, k.L + 10, k.B - 6, 4, GOLD),
+          mandarin(k, GOLD, GOLD) +
+            cloud(k, k.L + 10, k.B + k.hem - 6, 4, GOLD),
         ),
       );
       const sleeve = (x: number, s: number) =>
@@ -692,11 +715,13 @@ export const HUA: Record<CharacterId, Design> = {
       top = k.ht + 26;
     k.put(
       "flame",
-      k.path(
-        `M${x - 22} ${top + 4}Q${x} ${top - 8} ${x + 22} ${top + 4}L${x + 20} ${top + 9}Q${x} ${top - 2} ${x - 20} ${top + 9}Z`,
-        INK,
-        k.ink,
-        0.8,
+      tiedRound(k, top + 6, [x - 21, x + 21]).fit(
+        k.path(
+          `M${x - 22} ${top + 4}Q${x} ${top - 8} ${x + 22} ${top + 4}L${x + 20} ${top + 9}Q${x} ${top - 2} ${x - 20} ${top + 9}Z`,
+          INK,
+          k.ink,
+          0.8,
+        ),
       ),
     );
     oilLamp(k);
@@ -1068,23 +1093,21 @@ export const HUA: Record<CharacterId, Design> = {
         ),
       );
       // The ball, held in its paw (front) or at the hip (profile).
-      const bx = k.side ? cx(k) + k.side * 6 : CHESTNUT.x,
-        by = k.side ? k.B - 6 : CHESTNUT.y;
-      k.put(
-        k.side ? "body" : "armR",
+      const ball = (bx: number, by: number) =>
         k.circle(bx, by, 8, "#c8823a", k.ink, 0.8) +
-          k.lume(
-            "chase",
-            k.line(
-              `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
-              "#fff3a8",
-              0.9,
-            ),
-            1,
+        k.lume(
+          "chase",
+          k.line(
+            `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
             "#fff3a8",
-          ) +
-          k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4),
-      );
+            0.9,
+          ),
+          1,
+          "#fff3a8",
+        ) +
+        k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4);
+      if (k.side) k.put("body", ball(cx(k) + k.side * 6, k.B - 6));
+      else putInPaw(k, ball);
     }
     const x = hx(k),
       y = k.ht + 14,
@@ -1154,21 +1177,23 @@ export const HUA: Record<CharacterId, Design> = {
         "#a8884a",
         0.7,
       );
-    const veil = k.back
-      ? k.path(
-          `M${f(x - w + 6)} ${f(y + 2)}L${f(x - w + 4)} ${f(y + 30)}Q${x} ${f(y + 34)} ${f(x + w - 4)} ${f(y + 30)}L${f(x + w - 6)} ${f(y + 2)}Z`,
-          "#ffffff55",
-          "#ffffff99",
-          0.6,
-        )
-      : k.side
+    const veil =
+      brimVeil(k, cone) ??
+      (k.back
         ? k.path(
-            `M${f(x - k.side * (w - 4))} ${f(y + 1)}L${f(x - k.side * (w - 6))} ${f(y + 30)}L${f(x - k.side * 16)} ${f(y + 30)}L${f(x - k.side * 14)} ${f(y + 5)}Z`,
-            "#ffffff44",
-            "#ffffff88",
+            `M${f(x - w + 6)} ${f(y + 2)}L${f(x - w + 4)} ${f(y + 30)}Q${x} ${f(y + 34)} ${f(x + w - 4)} ${f(y + 30)}L${f(x + w - 6)} ${f(y + 2)}Z`,
+            "#ffffff55",
+            "#ffffff99",
             0.6,
           )
-        : "";
+        : k.side
+          ? k.path(
+              `M${f(x - k.side * (w - 4))} ${f(y + 1)}L${f(x - k.side * (w - 6))} ${f(y + 30)}L${f(x - k.side * 16)} ${f(y + 30)}L${f(x - k.side * 14)} ${f(y + 5)}Z`,
+              "#ffffff44",
+              "#ffffff88",
+              0.6,
+            )
+          : "");
     k.put("flame", cone.drape(veil) + cone.wrap(hat));
   },
   // Caicha, the tea picker of the terraces: an amber jacket with a green

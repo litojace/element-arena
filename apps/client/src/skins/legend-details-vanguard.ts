@@ -1,14 +1,22 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { putInPaw } from "./arm-seat";
 import type { Kit } from "./modern-designs";
 import {
   legendDetails,
   malletHead,
   lanternSpot,
   bladeLine,
-  CHESTNUT,
   type Details,
 } from "./legend-details";
 // Registers the costumes these details are drawn over.
-import { VANGUARD_LOOK } from "./modern-vanguard";
+import {
+  riptideVisor,
+  staffLampSpot,
+  stoneCirclet,
+  vaneSpot,
+  sunCrown,
+  VANGUARD_LOOK,
+} from "./modern-vanguard";
 import { bandFront, skullTop, wrapBandLine } from "./head-fit";
 
 /**
@@ -203,6 +211,7 @@ const DETAILS: Details = {
   tidefin(k) {
     const L = VANGUARD_LOOK.tidefin;
     const y = k.ht + 14;
+    const visor = riptideVisor(k);
     const pod = (x: number, yy: number) =>
       k.circle(x, yy, 3.4, STEEL, k.ink, 0.7) +
       k.lume("pulse", k.circle(x, yy, 1.5, L.glow, "none", 0), 1, L.glow);
@@ -215,8 +224,8 @@ const DETAILS: Details = {
           k.ink,
           0.8,
         ) +
-          pod(k.hx - 33, y + 6) +
-          pod(k.hx + 33, y + 6),
+          pod(visor.at(k.hx - 33), y + 6) +
+          pod(visor.at(k.hx + 33), y + 6),
       );
     else if (k.side)
       k.put(
@@ -262,8 +271,8 @@ const DETAILS: Details = {
             2,
             L.glow,
           ) +
-          pod(k.hx - 35, y + 6) +
-          pod(k.hx + 35, y + 6),
+          pod(visor.at(k.hx - 35), y + 6) +
+          pod(visor.at(k.hx + 35), y + 6),
       );
   },
   // Prism Sentinel: the hex shield cut into facets that catch the light
@@ -428,9 +437,7 @@ const DETAILS: Details = {
       k.rect(x - 2, y + 30, 4, 2.4, 0.8, GOLD, GOLD_D, 0.5) +
       k.path(`M${x} ${y + 64}l-2.4 2.6l2.4 3.4l2.4 -3.4Z`, GOLD, GOLD_D, 0.5);
     // On the lamp's own layer: from behind the nearest (`scarf`).
-    if (k.back) k.put("scarf", lamp(k.C - 66, k.T - 24));
-    else if (k.side) k.put("flame", lamp(k.C - k.side * 58, k.T - 28));
-    else k.put("flame", lamp(k.C + 66, k.T - 24));
+    k.put(k.back ? "scarf" : "flame", lamp(...staffLampSpot(k)));
   },
   // Night Cartographer: the star map gets gilt corner brackets, a faint
   // grid and a compass point, and a brass projector at the hip casting it
@@ -597,45 +604,52 @@ const DETAILS: Details = {
         "#55554a",
         0.8,
       );
+    const circlet = stoneCirclet(k);
     if (k.back)
       k.put(
         "flame",
-        notches([
-          [k.hx - 22, y + 2],
-          [k.hx - 8, y],
-          [k.hx + 8, y],
-          [k.hx + 22, y + 2],
-        ]) +
-          sprout(k.hx - 16, y - 1, -1) +
-          sprout(k.hx + 16, y - 1, 1),
+        circlet.fit(
+          notches([
+            [k.hx - 22, y + 2],
+            [k.hx - 8, y],
+            [k.hx + 8, y],
+            [k.hx + 22, y + 2],
+          ]) +
+            sprout(k.hx - 16, y - 1, -1) +
+            sprout(k.hx + 16, y - 1, 1),
+        ),
       );
     else if (k.side)
       k.put(
         "flame",
-        prof(
-          k,
-          k.hx,
-          notches([
-            [k.hx - 18, y + 4],
-            [k.hx - 4, y + 2],
-            [k.hx + 10, y + 2],
-          ]) +
-            sprout(k.hx - 8, y + 1, -1) +
-            bezel(k.hx + 22, y + 2, 7),
+        circlet.fit(
+          prof(
+            k,
+            k.hx,
+            notches([
+              [k.hx - 18, y + 4],
+              [k.hx - 4, y + 2],
+              [k.hx + 10, y + 2],
+            ]) +
+              sprout(k.hx - 8, y + 1, -1) +
+              bezel(k.hx + 22, y + 2, 7),
+          ),
         ),
       );
     else
       k.put(
         "flame",
-        notches([
-          [k.hx - 26, y + 2],
-          [k.hx - 14, y],
-          [k.hx + 14, y],
-          [k.hx + 26, y + 2],
-        ]) +
-          sprout(k.hx - 20, y - 1, -1) +
-          sprout(k.hx + 20, y - 1, 1) +
-          bezel(k.hx, y - 1, 8.5),
+        circlet.fit(
+          notches([
+            [k.hx - 26, y + 2],
+            [k.hx - 14, y],
+            [k.hx + 14, y],
+            [k.hx + 26, y + 2],
+          ]) +
+            sprout(k.hx - 20, y - 1, -1) +
+            sprout(k.hx + 20, y - 1, 1) +
+            bezel(k.hx, y - 1, 8.5),
+        ),
       );
   },
   // Echo Beacon: a steel emitter fitted to the tip of its hood, three
@@ -915,17 +929,11 @@ const DETAILS: Details = {
         GOLD,
         1.1,
       ) + k.path(k.star(x, k.T + 2.5, 1.8, 5), "#ffffff", "none");
-    if (k.back) k.put("flame", rotor(k.C - 40, k.T - 14));
+    if (k.back) k.put("flame", rotor(...vaneSpot(k)));
     else if (k.side)
-      k.put(
-        "flame",
-        rotor(k.C - k.side * 46, k.T - 16) + fringe(k.C - k.side * 2),
-      );
+      k.put("flame", rotor(...vaneSpot(k)) + fringe(k.C - k.side * 2));
     else
-      k.put(
-        "flame",
-        rotor(k.C + 56, k.T - 14) + fringe(k.L + 5) + fringe(k.R - 5),
-      );
+      k.put("flame", rotor(...vaneSpot(k)) + fringe(k.L + 5) + fringe(k.R - 5));
   },
   // Dawn Defender: the sun crown's band engraved and set with rubies
   // between its rays, a light ridge down each ray, and a sunburst round
@@ -965,7 +973,9 @@ const DETAILS: Details = {
       })
       .join("");
     const gemDeg = k.side ? (k.side > 0 ? 330 : 210) : 270;
-    const [gx, gy] = at(gemDeg);
+    const [brow, gy] = at(gemDeg),
+      crown = sunCrown(k),
+      gx = crown.at(brow);
     const burst = k.back
       ? ""
       : k.path(
@@ -979,7 +989,7 @@ const DETAILS: Details = {
           "#b8862a",
           0.5,
         );
-    k.put("flame", ridges + engrave + rubies, false);
+    k.put("flame", crown.fit(ridges + engrave + rubies), false);
     if (burst)
       k.put(
         "flame",
@@ -1155,7 +1165,8 @@ const DETAILS: Details = {
   // Briar Bastion: a circlet of two twined briars with thorns and a rose
   // bud lit on the brow; leaves and buds on its thorned pauldrons.
   pangrove(k) {
-    const y = k.ht + 16;
+    // A redesigned face has its eyes higher: the briar sits clear above them.
+    const y = k.ht + (redesignOf(k.id) ? 10 : 16);
     const bud = (x: number, yy: number, r: number, i: number) =>
       k.path(
         `M${x - r * 1.1} ${yy + r * 0.6}Q${x} ${yy + r * 1.7} ${x + r * 1.1} ${yy + r * 0.6}Z`,
@@ -1402,11 +1413,10 @@ DETAILS.tidefin = (k) => {
 const ownMedic = DETAILS.pyranda;
 DETAILS.pyranda = (k) => {
   ownMedic?.(k);
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.circle(x, y + 2, 9.5, "#e8f4f8", k.ink, 0.9) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.circle(x, y + 2, 9.5, "#e8f4f8", k.ink, 0.9) +
       k.lume(
         "pulse",
         k.path(

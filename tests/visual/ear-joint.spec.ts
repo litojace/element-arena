@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { CharacterId } from "@arena/shared";
+import { FIGHTER_IDS, type CharacterId } from "@arena/shared";
+import { VISUAL_CAST } from "./cast";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { partLayout, partsFor } from "../../apps/client/src/animation/assets";
 import {
@@ -92,6 +93,8 @@ function layers(
 async function faults(
   page: Page,
   cases: { name: string; layers: Layer[]; stalks?: boolean }[],
+  sways = SWAYS,
+  stretch = STRETCH,
 ) {
   return page.evaluate(
     async ({ cases, SWAYS, STRETCH, K, FRAME, MEASURE }) => {
@@ -121,13 +124,17 @@ async function faults(
         const images = new Map<string, HTMLImageElement>();
         // Antennae: only the stalks meet the head (data-stalk); the fronds
         // along them float on purpose.
-        const only = (svg: string) => {
+        const only = (svg: string, nth?: number) => {
           const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
           for (const el of [
             ...doc.querySelectorAll("path, circle, ellipse, rect, polygon"),
           ])
             if (!el.hasAttribute("data-stalk") && !el.closest("defs"))
               el.remove();
+          if (nth !== undefined)
+            doc
+              .querySelectorAll("[data-stalk]")
+              .forEach((el, i) => i !== nth && el.remove());
           return new XMLSerializer().serializeToString(doc);
         };
         for (const l of layers)
@@ -174,6 +181,29 @@ async function faults(
           }
         const cx = sx / n,
           cy = sy0 / n;
+        if (stalks) {
+          // Each stalk alone: its root stays on the head through the sway.
+          let seen = 0;
+          for (const l of ears) {
+            const n = l.svg.split("data-stalk").length - 1;
+            for (let i = 0; i < n; i++, seen++) {
+              images.set(l.part, await load(only(l.svg, i)));
+              for (const rot of SWAYS)
+                for (const st of STRETCH) {
+                  const e = canvas((g) => put(g, l, rot, st));
+                  let on = 0;
+                  for (let p = 3; p < e.length; p += 4)
+                    if (e[p] > 128 && h[p] > 128) on++;
+                  if (on < 6 * K * K)
+                    out.push(
+                      `${name} stalk ${i} sway ${rot} stretch ${st}: ${on} px of it on the head`,
+                    );
+                }
+            }
+            images.set(l.part, await load(only(l.svg)));
+          }
+          if (seen < 2) out.push(`${name}: ${seen} stalks found`);
+        }
         for (const rot of SWAYS)
           for (const st of STRETCH) {
             const e = canvas((g) => ears.forEach((l) => put(g, l, rot, st)));
@@ -254,8 +284,8 @@ async function faults(
     },
     {
       cases,
-      SWAYS,
-      STRETCH,
+      SWAYS: sways,
+      STRETCH: stretch,
       K,
       FRAME,
       MEASURE: !!process.env.EAR_JOINT_MEASURE,
@@ -292,4 +322,28 @@ for (const id of TUCKED)
     );
     expect(cases.length).toBeGreaterThan(40);
     expect(await faults(page, cases)).toEqual([]);
+  });
+
+// Every 2.0 champion's ears stand behind its head, so all of them are looked
+// at, as far as the rig really turns them (measured over every pose of
+// champion-animation.spec.ts, 23 Dec 2026: 0.22 rad and 1.06x for Astrabun,
+// Voltkit and Tidefin, 0.09 rad for the rest). Not Tidefin: the scallops of
+// its gills count as gaps (see the top of this file); looked at by eye.
+if (VISUAL_CAST)
+  test("every redesigned champion's ears stay joined to the head", async ({
+    page,
+  }) => {
+    test.setTimeout(600_000);
+    await page.setContent("<!doctype html><title>ears</title>");
+    const cases = FIGHTER_IDS.filter(
+      (id) => id !== "tidefin" && !TUCKED.includes(id),
+    ).flatMap((id) =>
+      DIRS.map((dir) => ({
+        name: `${id} own look ${dir}`,
+        layers: layers(id, dir, null),
+      })),
+    );
+    expect(
+      await faults(page, cases, [-0.22, -0.09, 0, 0.09, 0.22], [1, 1.06]),
+    ).toEqual([]);
   });

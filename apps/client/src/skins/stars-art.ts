@@ -29,7 +29,7 @@ export const STARS_ART: Record<string, SkinArt> = Object.fromEntries(
       // Takes off the held piece its design re-forges (legend-details).
       ...(id === "pyranda" || id === "duskveil" || id === "tidefin" ? { heldOff: true } : {}),
       // Astrabun's mallet becomes a magic wand (legend-details-stars.ts).
-      ...(id === "astrabun" ? { weapon: { handle: "#2a2a36", head: "#2a2a36" } } : {}),
+      ...(id === "astrabun" ? { weapon: { handle: "#2a2a36", head: "#2a2a36", covered: "head" } } : {}),
     } satisfies SkinArt,
   ]),
 );

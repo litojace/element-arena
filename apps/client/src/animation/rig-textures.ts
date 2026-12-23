@@ -61,3 +61,20 @@ export function textureResolution(key: string, sourceWidth: number) {
   const r = art ? sourceWidth / art : 1;
   return r < 1.1 ? 1 : r;
 }
+/**
+ * Show `key` on a rig image, turning about `origin`, mirrored or not. Phaser
+ * mirrors a frame across its raster's width, not across the narrower one a
+ * sharper texture is drawn at, so on a stage or in the comic a mirrored part
+ * landed whole widths off the body: its origin makes up the difference. In
+ * battle (resolution 1) that is nothing.
+ */
+export function showTexture(
+  image: Phaser.GameObjects.Image,
+  key: string,
+  [x, y]: readonly [number, number],
+  flipX: boolean,
+) {
+  image.setTexture(key).setFlipX(flipX);
+  const mirrored = flipX ? image.frame.source.resolution - 1 : 0;
+  image.setOrigin(x + mirrored, y);
+}

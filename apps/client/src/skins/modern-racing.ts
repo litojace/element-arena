@@ -1,4 +1,8 @@
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
+import { asideOnBack } from "./aside-on-back";
+import { fullHeadwear, type FullHeadwear } from "./full-headwear";
+import { strapEnd, tiedRound } from "./head-stretch";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
 
 /**
@@ -19,6 +23,8 @@ interface Racer {
   head: Head;
   /** Headwear sits this much higher, where the eyes are high on the head. */
   lift?: number;
+  /** This much lower on a redesigned head, where it is wide enough to hold it. */
+  lower?: number;
 }
 export const RACERS: Record<CharacterId, Racer> = {
   voltkit: { suit: "#2f6fe0", stripe: "#ffd23f", glow: "#fff3a8", number: "7", head: "cap" },
@@ -28,7 +34,7 @@ export const RACERS: Record<CharacterId, Racer> = {
   lumoth: { suit: "#1f2a44", stripe: "#7dff8a", glow: "#7dff8a", number: "9", head: "goggles" },
   mystowl: { suit: "#5a2f8a", stripe: "#ffd23f", glow: "#ffe08a", number: "22", head: "goggles" },
   terradon: { suit: "#5f6e36", stripe: "#ff9a2e", glow: "#ffd27a", number: "4", head: "goggles" },
-  duskveil: { suit: "#22222e", stripe: "#8ff5e6", glow: "#8ff5e6", number: "13", head: "goggles" },
+  duskveil: { suit: "#22222e", stripe: "#8ff5e6", glow: "#8ff5e6", number: "13", head: "goggles", lower: 13 },
   coilemur: { suit: "#ff8a1f", stripe: "#1f2a44", glow: "#7ff3ff", number: "8", head: "helmet" },
   pyranda: { suit: "#c8402f", stripe: "#f2e2a8", glow: "#ffd23f", number: "5", head: "cap" },
   glacelle: { suit: "#7fc8ff", stripe: "#ffffff", glow: "#e6fbff", number: "10", head: "helmet" },
@@ -89,6 +95,26 @@ function checker(k: Kit, x0: number, x1: number, y: number, s: number) {
   return out;
 }
 
+/**
+ * An open-face helmet on a redesigned head: its stripe runs over the crown,
+ * so in profile it follows the top; the raised visor turns on a pivot at the
+ * temple; a line in the stripe's color edges the opening.
+ */
+function racingHelmet(k: Kit, on: FullHeadwear, r: Racer) {
+  const stripe = k.side
+    ? k.line(on.round(0.93, -0.72, 0.8), r.stripe, 4.6)
+    : // Its round ends stop at the rim and at the crown.
+      k.line(`M${on.at(0, 0)[0]} ${on.at(0, 0)[1] - 2.8}V${on.at(0, 1)[1] + 3.2}`, r.stripe, 5);
+  const [from, to] = k.side ? [0.02, 0.87] : [-0.82, 0.82];
+  const [px, py] = on.at(0.02, 0.42);
+  const visor = k.back
+    ? ""
+    : k.path(on.panel(0.24, 0.66, from, to), "#3a5a8acc", k.ink, 0.8) +
+      k.line(on.round(0.5, k.side ? 0.3 : -0.6, k.side ? 0.8 : 0.1), "#ffffffaa", 1.4) +
+      (k.side ? k.circle(px, py, 3.6, r.stripe, k.ink, 0.7) : "");
+  return on.wrap(k.path(on.outline, r.suit) + stripe + visor + k.line(on.round(0.02, -0.98, 0.98), r.stripe, 2));
+}
+
 function design(id: CharacterId): Design {
   const r = RACERS[id];
   return (k) => {
@@ -107,8 +133,10 @@ function design(id: CharacterId): Design {
       const trait = BACK_TRAIT[id];
       if (trait?.kind === "shell" || trait?.kind === "rock") {
         const [, y0, , y1] = trait.box;
-        k.put("scarf", k.rect(k.C - 4, y0 + 8, 8, y1 - y0 - 16, 2, r.stripe, k.ink, 0.6) + board(k.C, y0 + (y1 - y0) * 0.45, 13));
-      } else k.put("scarf", trait ? board(k.C, k.T + 9, 10) : board(k.C, k.T + 20, 15));
+        const aside = asideOnBack(k),
+          middle = y0 + (y1 - y0) * 0.45;
+        k.put("scarf", aside ? board(k.C - aside, middle, 8.4) : k.rect(k.C - 4, y0 + 8, 8, y1 - y0 - 16, 2, r.stripe, k.ink, 0.6) + board(k.C, middle, 13));
+      } else k.put("scarf", trait ? board(k.C - asideOnBack(k), k.T + 9, 10) : board(k.C, k.T + 20, 15));
     } else {
       const c = cx(k);
       k.put("body", torso(k, r.suit,
@@ -120,9 +148,14 @@ function design(id: CharacterId): Design {
           board(c + (k.side ? k.side * 4 : 0), k.T + 17, k.side ? 9 : 11)));
     }
     const x = hx(k),
-      y = k.ht + 14 - (r.lift ?? 0);
+      y = k.ht + 14 - (r.lift ?? 0) + (redesignOf(id) ? (r.lower ?? 0) : 0);
     switch (r.head) {
       case "helmet": {
+        const full = fullHeadwear(k);
+        if (full) {
+          k.put("flame", racingHelmet(k, full, r));
+          break;
+        }
         // An open-face helmet: the shell over the head-top, ending above the
         // eyes, a stripe over the crown, the visor raised on top.
         const w = k.side ? 36 : 42;
@@ -137,9 +170,12 @@ function design(id: CharacterId): Design {
         // Aviator goggles pushed up on a padded band, above the eyes.
         const span = k.side ? 0 : 19;
         const lens = (gx: number) => k.circle(gx, y - 4, 10, "#c8b080") + k.circle(gx, y - 4, 7.4, "#3a6a8a", k.ink, 0.6) + k.lume("twinkle", k.line(`M${gx - 3} ${y - 6}L${gx - 1} ${y - 8}`, "#ffffff", 1.4), 0, "#ffffff");
-        const strap = k.back
-          ? k.line(`M${x - 44} ${y + 2}Q${x} ${y + 8} ${x + 44} ${y + 2}`, "#5a3a24", 4)
-          : k.line(k.side ? `M${x + k.side * 6} ${y - 4}Q${x - k.side * 14} ${y - 8} ${x - k.side * 30} ${y + 6}` : `M${x - 44} ${y + 2}Q${x} ${y - 10} ${x + 44} ${y + 2}`, "#5a3a24", 4);
+        // Round to the back of the head: in profile from the lens, which stays put.
+        const lensX = x + k.side * 6,
+          behind = strapEnd(k, y + 6, x - k.side * 30);
+        const strap = k.side
+          ? k.line(`M${lensX} ${y - 4}Q${(lensX + behind) / 2 - k.side * 2} ${y - 8} ${behind} ${y + 6}`, "#5a3a24", 4)
+          : tiedRound(k, y + 2, [x - 44, x + 44]).fit(k.line(`M${x - 44} ${y + 2}Q${x} ${y + (k.back ? 8 : -10)} ${x + 44} ${y + 2}`, "#5a3a24", 4));
         k.put("flame", strap + (k.back ? "" : k.side ? lens(x + k.side * 8) : lens(x - span) + lens(x + span) + k.line(`M${x - span + 8} ${y - 4}H${x + span - 8}`, "#c8b080", 2)));
         break;
       }

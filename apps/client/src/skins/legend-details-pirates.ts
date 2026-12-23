@@ -1,9 +1,11 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { tiedRound } from "./head-stretch";
+import { putInPaw } from "./arm-seat";
 import {
   legendDetails,
   malletHead,
   lanternSpot,
   bladeLine,
-  CHESTNUT,
   type Details,
 } from "./legend-details";
 import type { Kit } from "./modern-designs";
@@ -852,7 +854,9 @@ const DETAILS: Details = {
     }
     // Doubloons on the ends of the knot's tails.
     const w = 37;
-    const kx = k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4;
+    const kx = tiedRound(k, y + 1, [x - w, x + w]).at(
+      k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4,
+    );
     const d = k.back ? 1 : k.side ? -k.side : 1;
     const ky = y + 1;
     band += [
@@ -2115,44 +2119,53 @@ const ownSail = DETAILS.astrabun;
 DETAILS.astrabun = (k) => {
   ownSail?.(k);
   const { x, y } = malletHead(k);
+  // A redesigned Astrabun holds it out in front in profile: smaller, lower
+  // and further out there, clear of the muzzle.
+  const clear = k.side && redesignOf("astrabun");
+  const flown = (svg: string) =>
+    clear
+      ? `<g transform="translate(${x + k.side * 3} ${y + 5}) scale(.78) translate(${-x} ${-y})">${svg}</g>`
+      : svg;
   const d = k.side ? -k.side : 1;
   // Kept within the arm's crop: the masthead stays below the head's top.
   const top = y - 20,
     foot = y + 17;
   k.put(
     "armR",
-    k.line(`M${x} ${foot + 2}V${top - 6}`, "#6a4424", 3) +
-      k.circle(x, top - 7, 2.2, GOLD, GOLD_DARK, 0.6) +
-      k.path(
-        `M${x} ${top - 6}l${-d * 14} -4l${d * 4} 5l${-d * 4} 5Z`,
-        "#24345e",
-        k.ink,
-        0.6,
-      ) +
-      k.line(`M${x - 20} ${top}H${x + 20}`, "#6a4424", 2.4) +
-      // Both edges belly the same way, with the wind.
-      k.path(
-        `M${x - 19} ${top + 1}Q${x - 19 + 7 * d} ${y - 6} ${x - 19} ${foot}H${x + 19}Q${x + 19 + 7 * d} ${y - 6} ${x + 19} ${top + 1}Z`,
-        "#f4ecd8",
-        k.ink,
-        1,
-      ) +
-      k.line(
-        `M${x - 19} ${top + 10}Q${x} ${top + 13} ${x + 19} ${top + 10}M${x - 19} ${foot - 9}Q${x} ${foot - 6} ${x + 19} ${foot - 9}`,
-        "#d8ccb0",
-        0.8,
-      ) +
-      k.lume(
-        "pulse",
+    flown(
+      k.line(`M${x} ${foot + 2}V${top - 6}`, "#6a4424", 3) +
+        k.circle(x, top - 7, 2.2, GOLD, GOLD_DARK, 0.6) +
         k.path(
-          `M${x + 4} ${y - 9}A9.5 9.5 0 1 0 ${x + 4} ${y + 10}A7.4 7.4 0 1 1 ${x + 4} ${y - 9}Z`,
-          GOLD,
-          GOLD_DARK,
-          0.7,
+          `M${x} ${top - 6}l${-d * 14} -4l${d * 4} 5l${-d * 4} 5Z`,
+          "#24345e",
+          k.ink,
+          0.6,
+        ) +
+        k.line(`M${x - 20} ${top}H${x + 20}`, "#6a4424", 2.4) +
+        // Both edges belly the same way, with the wind.
+        k.path(
+          `M${x - 19} ${top + 1}Q${x - 19 + 7 * d} ${y - 6} ${x - 19} ${foot}H${x + 19}Q${x + 19 + 7 * d} ${y - 6} ${x + 19} ${top + 1}Z`,
+          "#f4ecd8",
+          k.ink,
+          1,
+        ) +
+        k.line(
+          `M${x - 19} ${top + 10}Q${x} ${top + 13} ${x + 19} ${top + 10}M${x - 19} ${foot - 9}Q${x} ${foot - 6} ${x + 19} ${foot - 9}`,
+          "#d8ccb0",
+          0.8,
+        ) +
+        k.lume(
+          "pulse",
+          k.path(
+            `M${x + 4} ${y - 9}A9.5 9.5 0 1 0 ${x + 4} ${y + 10}A7.4 7.4 0 1 1 ${x + 4} ${y - 9}Z`,
+            GOLD,
+            GOLD_DARK,
+            0.7,
+          ),
+          4,
+          "#fff3b0",
         ),
-        4,
-        "#fff3b0",
-      ),
+    ),
   );
 };
 
@@ -2233,11 +2246,10 @@ DETAILS.tidefin = (k) => {
 const ownBomb = DETAILS.pyranda;
 DETAILS.pyranda = (k) => {
   ownBomb?.(k);
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.circle(x, y + 1, 10, "#2a2a32", k.ink, 1) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.circle(x, y + 1, 10, "#2a2a32", k.ink, 1) +
       k.path(
         `M${x - 9.6} ${y + 1}Q${x} ${y + 5} ${x + 9.6} ${y + 1}`,
         "none",

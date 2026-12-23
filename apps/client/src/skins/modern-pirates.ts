@@ -1,3 +1,4 @@
+import { tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -104,17 +105,19 @@ function tricorne(
 function coat(k: Kit, cloth: string, trim: string, inner = SHIRT, extra = "") {
   const c = cx(k);
   const open = k.side ? 4 : 7;
+  // Its sleeves are the coat's, not the shirt's under it.
+  k.cloth = cloth;
   return torso(
     k,
     inner,
     k.path(
-      `M${k.L - 2} ${k.T - 2}H${c - open}L${c - open + 2} ${k.B + 6}H${k.L - 2}Z M${k.R + 2} ${k.T - 2}H${c + open}L${c + open - 2} ${k.B + 6}H${k.R + 2}Z`,
+      `M${k.L - 2} ${k.T - 2}H${c - open}L${c - open + 2} ${k.B + k.hem + 6}H${k.L - 2}Z M${k.R + 2} ${k.T - 2}H${c + open}L${c + open - 2} ${k.B + k.hem + 6}H${k.R + 2}Z`,
       cloth,
       k.ink,
       0.8,
     ) +
       k.line(
-        `M${c - open} ${k.T - 2}L${c - open + 2} ${k.B + 6}M${c + open} ${k.T - 2}L${c + open - 2} ${k.B + 6}`,
+        `M${c - open} ${k.T - 2}L${c - open + 2} ${k.B + k.hem + 6}M${c + open} ${k.T - 2}L${c + open - 2} ${k.B + k.hem + 6}`,
         trim,
         1.6,
       ) +
@@ -179,9 +182,11 @@ function headBand(
   fill: string,
   x = k.hx + k.side * 2,
 ) {
-  return k.path(
-    `M${x - w} ${y}Q${x} ${y - 9} ${x + w} ${y}L${x + w - 1} ${y + h}Q${x} ${y - 9 + h} ${x - w + 1} ${y + h}Z`,
-    fill,
+  return tiedRound(k, y + h / 2, [x - w, x + w]).fit(
+    k.path(
+      `M${x - w} ${y}Q${x} ${y - 9} ${x + w} ${y}L${x + w - 1} ${y + h}Q${x} ${y - 9 + h} ${x - w + 1} ${y + h}Z`,
+      fill,
+    ),
   );
 }
 /**
@@ -191,7 +196,9 @@ function headBand(
  */
 function backKnot(k: Kit, y: number, w: number, fill: string) {
   const x = k.hx + k.side * 2;
-  const kx = k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4;
+  const kx = tiedRound(k, y, [x - w, x + w]).at(
+    k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4,
+  );
   const d = k.back ? 1 : k.side ? -k.side : 1;
   const tails =
     k.path(
@@ -271,7 +278,8 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
           .map((i) =>
             k.line(`M${k.C - 12} ${k.T + 8 + i * 8}H${k.C + 12}`, GOLD, 1.4),
           )
-          .join("") + k.line(`M${k.C} ${k.B - 14}V${k.B + 2}`, "#1b2440", 1.4),
+          .join("") +
+          k.line(`M${k.C} ${k.B - 14}V${k.B + k.hem + 2}`, "#1b2440", 1.4),
       );
     else {
       const c = cx(k);

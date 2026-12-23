@@ -1,4 +1,7 @@
-import { addDetails, inMalletFrame, type Details } from "./legend-details";
+import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
+import { capeHem, capeInProfile } from "./hero-cape";
+import { addDetails, putInMalletPaw, type Details } from "./legend-details";
 import type { Kit } from "./modern-designs";
 
 /**
@@ -23,10 +26,15 @@ type View = "front" | "side" | "back";
 const sc = (x: number, y: number, s: number, svg: string) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})">${svg}</g>`;
 const poly = (pts: number[][]) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
 
+/**
+ * How much lower a redesigned champion holds a prop in profile: Sunbara's
+ * long muzzle hangs over its paws.
+ */
+const HELD_LOWER: Partial<Record<CharacterId, number>> = { sunbara: 13 };
 function held(k: Kit, draw: (x: number, y: number, f: number) => string) {
   const at = (x: number, y: number, f: number) => sc(x, y, 1.3, draw(x, y, f));
   if (k.back) k.put("scarf", at(k.C - k.W - 15, k.T + 14, -1));
-  else if (k.side) k.put("body", at(k.C + k.side * (k.W + 4), k.T + 16, k.side));
+  else if (k.side) k.put("body", at(k.C + k.side * (k.W + 4), k.T + 16 + (redesignOf(k.id) ? (HELD_LOWER[k.id] ?? 0) : 0), k.side));
   else k.put("body", at(k.C + k.W + 15, k.T + 14, 1));
 }
 function onBack(k: Kit, draw: (x: number, y: number, v: View) => string, spread = false) {
@@ -220,20 +228,22 @@ const HERO: Details = {
         return k.path(`M${x - 5} ${y}Q${x - 6} ${y + h * 0.6} ${x} ${y + h}Q${x + 6} ${y + h * 0.6} ${x + 5} ${y}Z`, "#ff6a2a", k.ink, 0.8) +
           k.lume("pulse", k.path(`M${x - 2.4} ${y}Q${x - 3} ${y + h * 0.45} ${x} ${y + h * 0.75}Q${x + 3} ${y + h * 0.45} ${x + 2.4} ${y}Z`, "#ffd84a", "none", 0), 3, "#ffd84a");
       }).join("");
-    if (k.back) k.put("scarf", flames(k.C - k.W - 6, k.C + k.W + 6, k.B + 2));
+    const hem = capeHem(k);
+    if (hem) k.put("body", flames(hem.from, hem.to, hem.y), true);
+    else if (k.back) k.put("scarf", flames(k.C - k.W - 6, k.C + k.W + 6, k.B + 2));
     else k.put("body", k.side ? flames(k.C - k.side * 2 - 14, k.C - k.side * 2 + 14, k.B) : flames(k.C - k.W - 14, k.C - k.W + 6, k.B) + flames(k.C + k.W - 6, k.C + k.W + 14, k.B), true);
   },
   // Moon Blink: the mallet comes off (SkinArt.heldOff in hero-art.ts) and
   // the paw holds a moon staff drawn along the mallet's line
-  // (inMalletFrame): a silver shaft bound in blue, a crescent cradle and a
+  // (putInMalletPaw): a silver shaft bound in blue, a crescent cradle and a
   // full moon with its craters, its rim lit.
   astrabun(k) {
-    k.put("armR", inMalletFrame(k, (x) => `<g transform="rotate(6 ${x} 155)">` +
+    putInMalletPaw(k, (x) => `<g transform="rotate(6 ${x} 155)">` +
       k.rect(x - 2, 104, 4, 52, 1.6, "#c8d0e6", k.ink, 0.9) +
       k.line(`M${x - 2} 138l4 2M${x - 2} 142l4 2M${x - 2} 146l4 2`, "#3b4f9a", 1) +
       k.path(`M${x - 12} 94Q${x - 10} 108 ${x} 109Q${x + 10} 108 ${x + 12} 94Q${x + 6} 104 ${x} 104Q${x - 6} 104 ${x - 12} 94Z`, "#c8d0e6", k.ink, 0.9) +
       k.circle(x, 88, 13, "#e8ecff", k.ink, 1.2) + k.circle(x - 4.6, 84.6, 3.2, "#c8d0f0", "none", 0) + k.circle(x + 5, 92, 2.4, "#c8d0f0", "none", 0) + k.circle(x + 4, 82, 1.6, "#c8d0f0", "none", 0) +
-      k.lume("pulse", `<circle cx="${x}" cy="88" r="11.4" fill="none" stroke="#fff6c9" stroke-width="1.6"/>`, 3, "#fff6c9") + `</g>`));
+      k.lume("pulse", `<circle cx="${x}" cy="88" r="11.4" fill="none" stroke="#fff6c9" stroke-width="1.6"/>`, 3, "#fff6c9") + `</g>`);
   },
   // Bulldozer: a giant adjustable spanner slung across its back: a jaw
   // with its worm screw, a hanging hole, a ridged rubber grip and a hazard
@@ -414,9 +424,18 @@ const CAMPUS: Details = {
   },
   // Drama Club Lead: a velvet cape lined in stage-curtain red, tasselled.
   duskveil(k) {
+    const red = "#b8202e",
+      gold = "#ffd23f",
+      hem = capeHem(k),
+      down = capeInProfile(k);
+    if (hem && down) {
+      const fringe = [0, 1, 2, 3, 4].map((i) => `M${(hem.from + ((hem.to - hem.from) * i) / 4).toFixed(1)} ${hem.y + 5}v4`).join("");
+      k.put("body", k.path(down, red, k.ink, 1.1) + k.line(fringe, gold, 1.6), true);
+      return;
+    }
     const cape = (x0: number, x1: number) =>
-      k.path(`M${x0} ${k.T - 2}Q${(x0 + x1) / 2} ${k.T - 6} ${x1} ${k.T - 2}L${x1 + 8} ${k.B + 12}Q${(x0 + x1) / 2} ${k.B + 18} ${x0 - 8} ${k.B + 12}Z`, "#b8202e", k.ink, 1.1) +
-      [0, 1, 2, 3, 4].map((i) => k.path(`M${x0 - 6 + i * ((x1 - x0 + 12) / 4)} ${k.B + 12 + Math.sin((i / 4) * Math.PI) * 5}v4`, "none", "#ffd23f", 1.6)).join("");
+      k.path(`M${x0} ${k.T - 2}Q${(x0 + x1) / 2} ${k.T - 6} ${x1} ${k.T - 2}L${x1 + 8} ${k.B + 12}Q${(x0 + x1) / 2} ${k.B + 18} ${x0 - 8} ${k.B + 12}Z`, red, k.ink, 1.1) +
+      [0, 1, 2, 3, 4].map((i) => k.path(`M${x0 - 6 + i * ((x1 - x0 + 12) / 4)} ${k.B + 12 + Math.sin((i / 4) * Math.PI) * 5}v4`, "none", gold, 1.6)).join("");
     if (k.back) k.put("scarf", cape(k.C - k.W - 2, k.C + k.W + 2));
     else k.put("body", k.side ? cape(k.C - k.side * 4 - 12, k.C - k.side * 4 + 12) : cape(k.C - k.W - 6, k.C + k.W + 6), true);
   },
@@ -505,13 +524,13 @@ const CAMPUS: Details = {
   },
   // Stargazer: the mallet comes off (SkinArt.heldOff in campus-art.ts) and
   // the paw holds a brass telescope in its place, drawn along the mallet's
-  // own line (inMalletFrame) so it turns with the paw and points at the sky
+  // own line (putInMalletPaw) so it turns with the paw and points at the sky
   // in every view: an eyepiece at the paw, a focuser, a navy tube banded in
   // brass with a little finder scope, a dew shield and a lens that glints.
   astrabun(k) {
     const brass = "#c89048",
       navy = "#2a3a7a";
-    k.put("armR", inMalletFrame(k, (x) => `<g transform="rotate(6 ${x} 155)">` +
+    putInMalletPaw(k, (x) => `<g transform="rotate(6 ${x} 155)">` +
       k.rect(x - 2.2, 140, 4.4, 13, 1, "#3a3f4a", k.ink, 0.8) +
       k.rect(x - 4, 130, 8, 10, 1.4, brass, k.ink, 0.9) + k.line(`M${x + 4} 133h2.4v4h-2.4`, "#8a5a2a", 1) +
       k.path(`M${x - 5} 131L${x - 8} 88H${x + 8}L${x + 5} 131Z`, navy, k.ink, 1.1) +
@@ -521,7 +540,7 @@ const CAMPUS: Details = {
       k.rect(x - 9.6, 76, 19.2, 13, 2, brass, k.ink, 1) + k.line(`M${x - 9.6} 80h19.2`, "#8a5a2a", 0.8) +
       `<ellipse cx="${x}" cy="76" rx="9" ry="2.8" fill="#24305e" stroke="${k.ink}" stroke-width=".9"/>` +
       `<ellipse cx="${x - 2.4}" cy="75.6" rx="3" ry="1" fill="#9fd8ff" opacity=".8"/>` +
-      k.lume("twinkle", k.path(k.star(x + 3, 73.6, 3.2, 4, 0.3), "#ffffff", "none", 0), 3, "#bfe8ff") + `</g>`));
+      k.lume("twinkle", k.path(k.star(x + 3, 73.6, 3.2, 4, 0.3), "#ffffff", "none", 0), 3, "#bfe8ff") + `</g>`);
   },
   // Garden Club Keeper: a tin watering can, its rim and base banded and
   // riveted, a leaf label, a filler cap, an arched handle with a grip, a
