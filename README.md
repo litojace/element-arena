@@ -28,3 +28,5 @@ iPad), whose touch controls are bigger now.
 ## Drafts free for the packs of chapters 5, 6 and 7 (23 Dec)
 
 `chapters-5-7/`: Lumiwick laughing, Fizz and Crackle (two), Prismell (two), Cragmuff's "dirt in my eye", Cragmuff and Inkpurr, all seven together. `drafts.patch` draws them, over 975fbd437 (`draft-finale.ts`, with the new figures in `keeper-figure.ts`).
+
+`finale/kit-three-placed-again.png`: c2-oops, c3-not-cute and c4-surprise as approved (above) and painted on the comics' new kit (below), with 30, 44 and 56 px at the bottom.
