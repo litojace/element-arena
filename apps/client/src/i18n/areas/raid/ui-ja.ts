@@ -110,7 +110,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.preview.titleWhat": "名前の下に付けられる称号",
   "raid.preview.how": "入手方法",
   "raid.preview.where": "使う場所",
-  "raid.preview.whereTitle": "入手後、プロフィールで",
+  "raid.preview.whereTitle": "獲得後、プロフィールで",
   "raid.preview.whereLook": "入手後、着替えで全キャラに",
   "raid.preview.earned": "獲得済み",
   "raid.preview.notYet": "まだ獲得していない",
@@ -200,9 +200,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.tidewyrm.3.cue.solo": "上がってくる水より高い所にいよう。",
   "raid.how.tidewyrm.3.cue.team": "1つの島に2人まで。",
   "raid.how.tidewyrm.avoid.solo":
-    "波はジャンプ。泡に閉じ込められたら通常攻撃を連打して脱出。",
+    "低い波はジャンプ、高波は島へ。泡に閉じ込められたら通常攻撃を連打して脱出。",
   "raid.how.tidewyrm.avoid.team":
-    "波はジャンプ。捕まった仲間の泡を3回叩いて助け出そう。",
+    "低い波はジャンプ、高波は島へ。捕まった仲間の泡を3回叩いて助け出そう。",
   "raid.how.gloomshade.goal":
     "ランタンを灯し続けて、本物のボスを見つけて叩こう。",
   "raid.how.gloomshade.1": "消えたランタンを灯す",
@@ -250,7 +250,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.prismatail.2.cue": "天窓 → あなた → 鏡 → 心臓とつなげよう。",
   "raid.how.prismatail.3": "シールドが開いたら攻撃",
   "raid.how.prismatail.3.action":
-    "「心臓オープン」が出たらすぐ最強の技を使おう。",
+    "「心臓むき出し」が出たらすぐ最強の技を使おう。",
   "raid.how.prismatail.3.cue": "シールドが戻ったら光をつなぎ直そう。",
   "raid.how.prismatail.avoid":
     "扇：紋章と同じ色・同じ点の数の区画から出る。まぶしい光：閃光が終わるまで「目をそらす」を長押し。",
@@ -307,7 +307,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.art.nextPost": "次の柱",
   "raid.art.turnMirror": "「鏡を回す」",
   "raid.art.glare": "閃光から目をそらす",
-  "raid.art.standInside": "中に立つ · 1.5秒",
+  "raid.art.standInside": "中に立つ · {s}秒",
   "raid.art.allLit": "3つ点灯 → 落下",
   "raid.art.spread": "爆発前に散開",
   "raid.art.twoBars": "体力ゲージは2本",
@@ -561,7 +561,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.buff.fireproof.unit": "点火速度",
   "raid.buff.fireproof.trigger": "火に強い · かがり火を早く灯す",
   "raid.buff.fireproof.second": "床ダメージ",
-  "raid.buff.polished.unit": "リレー距離（px）",
+  "raid.buff.polished.unit": "リレー距離",
   "raid.buff.polished.trigger": "日光を運んでもやけどしない",
   "raid.buff.lucid.value": "1つ目",
   "raid.buff.lucid.unit": "のルーンを公開",

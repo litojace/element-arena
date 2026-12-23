@@ -902,7 +902,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.prismatic-laurel": "棱彩月桂",
   "shop.reward.prismatic-laurel.text": "金色徽章周围环绕七彩水晶月桂",
   "shop.reward.element-master-frame": "元素大师头像框",
-  "shop.reward.element-master-frame.text": "镶满八颗元素宝石的棱彩王冠",
+  "shop.reward.element-master-frame.text": "镶着元素宝石的棱彩王冠",
   "shop.reward.season-aurora-frame": "极光之径头像框",
   "shop.reward.season-frame.text": "本赛季配色的发光徽章",
   "shop.reward.season-aurora-aura": "极光之径光环",
@@ -932,11 +932,9 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-astral-victory.text":
     "摩天轮在你身旁亮起，一颗星接一颗星",
   "shop.reward.void-frame": "虚空骑士头像框",
-  "shop.reward.void-frame.text":
-    "黑钢、紫色符文和交叉双剑：集齐全部十六款虚空骑士",
+  "shop.reward.void-frame.text": "黑钢、紫色符文和交叉双剑：集齐全部虚空骑士",
   "shop.reward.cyber-frame": "赛博机甲头像框",
-  "shop.reward.cyber-frame.text":
-    "镀铬板、霓虹电路和V型鳍：集齐全部十六款赛博机甲",
+  "shop.reward.cyber-frame.text": "镀铬板、霓虹电路和V型鳍：集齐全部赛博机甲",
   "shop.reward.arcade-frame": "街机头像框",
   "shop.reward.arcade-frame.text":
     "霓虹灯管、合成波网格和摇杆：集齐全部八款街机皮肤",

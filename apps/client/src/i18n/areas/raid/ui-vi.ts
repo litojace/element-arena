@@ -111,7 +111,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.preview.titleWhat": "Danh hiệu hiện dưới tên bạn",
   "raid.preview.how": "Cách nhận",
   "raid.preview.where": "Mặc ở đâu",
-  "raid.preview.whereTitle": "Hồ sơ của bạn, khi đã nhận",
+  "raid.preview.whereTitle": "Thẻ người chơi, khi đã nhận",
   "raid.preview.whereLook": "Tủ đồ, cho mọi tướng, khi đã nhận",
   "raid.preview.earned": "Đã nhận",
   "raid.preview.notYet": "Chưa nhận",
@@ -202,9 +202,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.tidewyrm.3.cue.solo": "Ở chỗ cao, tránh nước đang dâng.",
   "raid.how.tidewyrm.3.cue.team": "Mỗi đảo tối đa hai người.",
   "raid.how.tidewyrm.avoid.solo":
-    "Nhảy qua sóng. Bị nhốt trong bong bóng? Bấm đánh thường liên tục để thoát.",
+    "Sóng thấp thì nhảy. Sóng cao thì lên đảo. Bị nhốt trong bong bóng? Bấm đánh thường liên tục để thoát.",
   "raid.how.tidewyrm.avoid.team":
-    "Nhảy qua sóng. Đánh bong bóng nhốt đồng đội ba lần để cứu họ ra.",
+    "Sóng thấp thì nhảy. Sóng cao thì lên đảo. Đánh bong bóng nhốt đồng đội ba lần để cứu họ ra.",
   "raid.how.gloomshade.goal":
     "Giữ đèn lồng sáng để tìm và đánh đúng boss thật.",
   "raid.how.gloomshade.1": "Thắp đèn đã tắt",
@@ -314,7 +314,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.art.nextPost": "CỘT KẾ",
   "raid.art.turnMirror": "BẤM XOAY GƯƠNG",
   "raid.art.glare": "QUAY MẶT KHI CHÓI",
-  "raid.art.standInside": "ĐỨNG TRONG · 1,5s",
+  "raid.art.standInside": "ĐỨNG TRONG · {s}s",
   "raid.art.allLit": "CHÁY CẢ BA → RƠI XUỐNG",
   "raid.art.spread": "TẢN RA TRƯỚC KHI NỔ",
   "raid.art.twoBars": "HAI THANH MÁU RIÊNG",
@@ -578,7 +578,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.buff.fireproof.unit": "tốc độ thắp lư",
   "raid.buff.fireproof.trigger": "Kháng lửa · thắp lư nhanh hơn",
   "raid.buff.fireproof.second": "sát thương nền lửa",
-  "raid.buff.polished.unit": "tầm chuyền (px)",
+  "raid.buff.polished.unit": "tầm chuyền",
   "raid.buff.polished.trigger": "Mang nắng không bị bỏng",
   "raid.buff.lucid.value": "Rune 1",
   "raid.buff.lucid.unit": "được hé lộ",

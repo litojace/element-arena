@@ -359,7 +359,7 @@ const lines: Lines<typeof players> = {
     "在和玩家的对战中达到 {rating} 分。到过的段位永远是你的。",
   "players.ranks.preview.play": "和其他玩家打一场排位赛。",
   "players.ranks.preview.where": "在哪佩戴",
-  "players.ranks.preview.whereText": "获得后在玩家名片里",
+  "players.ranks.preview.whereText": "获得后显示在玩家名片上",
   "players.ranks.preview.earnedYours": "已获得 · 你的段位",
   "players.ranks.preview.locked": "尚未达到",
   "players.ranks.reportPhoto": "{name} 的照片。举报",

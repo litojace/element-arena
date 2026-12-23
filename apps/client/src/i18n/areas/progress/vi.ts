@@ -221,7 +221,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "Ngó lên trời nha",
   "progress.journey.arcade.motto.ultimate-overload": "Xả tuyệt chiêu",
   "progress.journey.arcade.crown-chase.text":
-    "Đuổi theo vùng đồi di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.",
+    "Đuổi theo vòng tròn vàng di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.",
   "progress.journey.arcade.crown-chase.tip":
     "Vòng vàng đổi chỗ mỗi 15 giây. Tới trước rồi giữ chặt chỗ của mình.",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -256,7 +256,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "Cách nhận",
   "progress.journey.preview.titleWhat": "Danh hiệu hiện dưới tên bạn",
   "progress.journey.preview.titleWhere": "Đeo ở đâu",
-  "progress.journey.preview.titleWhereText": "Trong Hồ sơ, khi đã đạt",
+  "progress.journey.preview.titleWhereText": "Thẻ người chơi, khi đã nhận",
   "progress.journey.state.wearing": "Đang dùng",
   "progress.journey.state.owned": "Trong bộ sưu tập",
   "progress.journey.state.claimable": "Đã đạt · sắp về",

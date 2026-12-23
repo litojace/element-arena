@@ -962,8 +962,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.prismatic-laurel": "虹色の月桂冠",
   "shop.reward.prismatic-laurel.text": "金の紋章を囲む全色のクリスタルの月桂樹",
   "shop.reward.element-master-frame": "属性王フレーム",
-  "shop.reward.element-master-frame.text":
-    "8つの属性の宝石をすべてはめた虹色の王冠",
+  "shop.reward.element-master-frame.text": "属性の宝石をはめた虹色の王冠",
   "shop.reward.season-aurora-frame": "極光の道・フレーム",
   "shop.reward.season-frame.text": "このシーズンの色で光る紋章",
   "shop.reward.season-aurora-aura": "極光の道オーラ",
@@ -999,10 +998,10 @@ const lines: Lines<typeof shop> = {
     "となりの観覧車に、星がひとつずつ灯っていく",
   "shop.reward.void-frame": "虚無の騎士・フレーム",
   "shop.reward.void-frame.text":
-    "黒鋼、紫のルーン、交差する剣。虚無の騎士16体をコンプしよう",
+    "黒鋼、紫のルーン、交差する剣。虚無の騎士をコンプしよう",
   "shop.reward.cyber-frame": "サイバーメカ・フレーム",
   "shop.reward.cyber-frame.text":
-    "クロームの板、ネオンの回路とVフィン。サイバーメカ16体をコンプしよう",
+    "クロームの板、ネオンの回路とVフィン。サイバーメカをコンプしよう",
   "shop.reward.arcade-frame": "アーケード・フレーム",
   "shop.reward.arcade-frame.text":
     "ネオン管、シンセウェイヴのグリッドとジョイスティック。アーケードスキン8つをコンプしよう",

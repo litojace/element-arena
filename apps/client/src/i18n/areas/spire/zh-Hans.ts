@@ -376,7 +376,7 @@ const lines: Lines<typeof spire> = {
   "spire.floor.40.description": "新招式：双生之梦、梦潮",
   "spire.floor.45.description": "回响队长 Halcyra · 援军与棱镜长枪",
   "spire.floor.50.description": "新招式：日蚀、暗影棱镜",
-  "spire.floor.55.description": "回响队长 Cindrake · 援军与余烬俯冲",
+  "spire.floor.55.description": "回响队长 Cindrake · 援军与俯冲轰炸",
   "spire.floor.60.description": "新招式：熄焰狂风、缚芯",
   "spire.floor.65.description": "回响队长 Coilemur · 援军与极性标记",
   "spire.floor.70.description": "新招式：镜像冲锋、短路",
@@ -432,10 +432,10 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.lances.hint":
     "三条红线从队长处扇形展开，其中一条对准你：发射前侧移进空隙",
   "spire.mechanic.lances.cue": "棱镜长枪——侧移躲开红线！",
-  "spire.mechanic.dive.borrowed": "Lumiwick 的余烬俯冲",
+  "spire.mechanic.dive.borrowed": "Lumiwick 的俯冲轰炸",
   "spire.mechanic.dive.hint":
     "队长锁定一条穿过你的红线并沿它俯冲：出发前离开红线",
-  "spire.mechanic.dive.cue": "余烬俯冲——离开红线！",
+  "spire.mechanic.dive.cue": "俯冲轰炸——离开红线！",
   "spire.mechanic.polarity.borrowed": "Storm Twins 的极性",
   "spire.mechanic.polarity.hint":
     "每人被标记 + 或 −：放电前站到相反符号的人旁边（单人就踩相反的踏板）",

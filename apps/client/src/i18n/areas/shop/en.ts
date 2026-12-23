@@ -1008,7 +1008,7 @@ export const shop = {
     "Crystal laurels in every color around a golden crest",
   "shop.reward.element-master-frame": "Element Master frame",
   "shop.reward.element-master-frame.text":
-    "A prismatic crown set with all eight element gems",
+    "A prismatic crown set with element gems",
   "shop.reward.season-aurora-frame": "Aurora Trails frame",
   "shop.reward.season-frame.text":
     "An illuminated crest in this season’s colors",
@@ -1046,10 +1046,10 @@ export const shop = {
     "A Ferris wheel lights up beside you, star by star",
   "shop.reward.void-frame": "Void Knight frame",
   "shop.reward.void-frame.text":
-    "Black steel, violet runes and crossed swords: collect all sixteen Void Knights",
+    "Black steel, violet runes and crossed swords: collect every Void Knight",
   "shop.reward.cyber-frame": "Cyber Mecha frame",
   "shop.reward.cyber-frame.text":
-    "Chrome plates, neon circuits and a V-fin: collect all sixteen Cyber Mechas",
+    "Chrome plates, neon circuits and a V-fin: collect every Cyber Mecha",
   "shop.reward.arcade-frame": "Arcade frame",
   "shop.reward.arcade-frame.text":
     "Neon tubes, a synthwave grid and a joystick: collect all eight Arcade skins",

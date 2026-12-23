@@ -52,7 +52,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.scorched-earth.summary":
     "炎の床がだんだん広がる。ボスを落とすと小さくなる。",
   "raid.attack.scorched-earth.tip":
-    "広がる炎は避けよう。Lumiwickを落とすと炎が全部縮む。Tidefinの引き潮は流れに沿って火を消す。",
+    "広がる炎は避けよう。Lumiwickを落とすと炎が全部縮む。Tidefinのリバーダッシュは通り道の火を消す。",
   "raid.attack.heat-mark": "ヒートマーク",
   "raid.attack.heat-mark.summary":
     "爆発が3秒ついてくる。散開して、ほかのマーク持ちから離れよう。",
@@ -389,7 +389,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.emberwing.2.detail":
     "かがり火に2秒立つ。チームの火は5秒、ソロの火は11秒もつ。2つ燃えるとLumiwickが最後の1つに火を降らせるので、空いている側から灯そう。落とすとLumiwickが5秒露出し、炎の床が縮む。飛んでいる間は近接攻撃が当たらず、遠距離ダメージは半分。ヒートマークは散開。",
   "raid.chapter.emberwing.3": "燃える空",
-  "raid.chapter.emberwing.3.objective": "2回落として心臓を開いたままにしよう。",
+  "raid.chapter.emberwing.3.objective": "3回落として心臓を開いたままにしよう。",
   "raid.chapter.emberwing.3.detail":
     "チームのかがり火は3.5秒（2人なら4.5秒）しかもたないけど、ソロは長いまま。急降下はターンして戻ってくる。火の広がりが速くなる。この章でLumiwickを3回落とすと、20秒間落ちたまま露出する。「耐火」は点火時間を半分に、床の炎のダメージを50%減らす。",
   "raid.chapter.storm-twins.1": "スパーク",
@@ -616,51 +616,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.storm-twins.pangrove":
     "地中にいる間（トンネル）、極性が効かない。",
 
-  "raid.skill.facet-guard": "ファセットガード",
-  "raid.skill.wing-cloak": "ウィングクローク",
   "raid.skill.stone-shell": "石の甲羅",
-  "raid.skill.kindle": "点火",
-  "raid.skill.magnet-lash": "マグネットラッシュ",
-  "raid.skill.warm-spring": "ぬくぬく温泉",
-  "raid.skill.mochi-pound": "もちつき",
   "raid.skill.burrow-rush-and-landslide": "潜行ラッシュと地すべり",
-  "raid.skill.tunnel": "トンネル",
-  "raid.skill.static-lance": "スタティックランス",
-  "raid.skill.magma-leap": "マグマリープ",
-  "raid.skill.tide-double": "タイドダブル",
-  "raid.skill.aftershock": "余震",
-  "raid.skill.chestnut-storm": "栗ストーム",
-  "raid.skill.frost-bloom": "フロストブルーム",
-  "raid.skill.tongue-grapple": "ベロフック",
-  "raid.skill.seedling": "芽ばえ",
-  "raid.skill.lightning-rod": "避雷針",
-  "raid.skill.radiant-flare": "ラディアントフレア",
-  "raid.skill.third-eye-ray": "第三の目ビーム",
-  "raid.skill.haunted-lantern": "おばけランタン",
-  "raid.skill.chestnut-mortar": "栗モルタル",
   "raid.skill.warm-spring-and-sunlink": "ぬくぬく温泉とサンリンク",
-  "raid.skill.landslide": "地すべり",
-  "raid.skill.ink-cloud": "墨の雲",
-  "raid.skill.crest-flare": "クレストフレア",
-  "raid.skill.mind-maze": "マインドメイズ",
-  "raid.skill.shade-crawl": "シェイドクロール",
-  "raid.skill.moon-hop": "ムーンホップ",
-  "raid.skill.sloth-time": "ナマケタイム",
-  "raid.skill.sunfire-pillar": "サンファイアピラー",
-  "raid.skill.wraith-hunt": "レイスハント",
-  "raid.skill.skyline-lance": "スカイラインランス",
-  "raid.skill.ink-jet": "インクジェット",
-  "raid.skill.heat-cracks": "ヒートクラック",
-  "raid.skill.river-dash": "リバーダッシュ",
-  "raid.skill.wing-dust": "羽の粉",
   "raid.skill.aura-quill-and-focus-shot": "オーラクイルとフォーカスショット",
-  "raid.skill.full-moon": "満月",
-  "raid.skill.overgrowth": "生い茂り",
   "raid.skill.electric-affinity": "電気の相性",
-  "raid.skill.shell-up": "甲羅ごもり",
-  "raid.skill.electromagnet": "電磁石",
-  "raid.skill.focus-shot": "フォーカスショット",
-  "raid.skill.grudge-thump": "根に持つドスン",
 
   "raid.reward.stormsplitter": "嵐を裂く者",
   "raid.reward.static-colors": "静電チャージ",
@@ -695,7 +655,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.feather-fall.description":
     "炎の羽が扇のように広がって、ふわりとあなたのまわりを舞う",
   "raid.reward.feather-fall.goal":
-    "偉業：離陸から20秒以内にLumiwickを落とすのを3回",
+    "偉業：1回の挑戦で、離陸から20秒以内にLumiwickを3回落とす",
   "raid.reward.flashfire": "フラッシュファイア",
   "raid.reward.lone-phoenix": "孤高の芯",
   "raid.reward.torchbearer": "聖火ランナー",
@@ -713,7 +673,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.rainbow-fan": "レインボーファン",
   "raid.reward.rainbow-fan.description":
     "虹色クリスタルのかけらの扇が背中に咲く",
-  "raid.reward.rainbow-fan.goal": "偉業：8秒以内にシールドを砕くのを3回",
+  "raid.reward.rainbow-fan.goal":
+    "偉業：1回の挑戦で、光が差してから8秒以内にシールドを3回砕く",
   "raid.reward.sunbeam-sprint": "サンビームスプリント",
   "raid.reward.lone-sun": "孤高の太陽",
   "raid.reward.lightkeeper": "光の番人",

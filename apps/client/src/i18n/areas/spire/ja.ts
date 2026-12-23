@@ -382,7 +382,7 @@ const lines: Lines<typeof spire> = {
   "spire.floor.40.description": "新しい攻撃：ツインドリーム、ドリームタイド",
   "spire.floor.45.description": "エコー隊長Halcyra · 援軍とプリズムランス",
   "spire.floor.50.description": "新しい攻撃：日食、アンブラルプリズム",
-  "spire.floor.55.description": "エコー隊長Cindrake · 援軍と残り火ダイブ",
+  "spire.floor.55.description": "エコー隊長Cindrake · 援軍とダイブボム",
   "spire.floor.60.description": "新しい攻撃：火消しの突風、結ばれた芯",
   "spire.floor.65.description": "エコー隊長Coilemur · 援軍と極性の印",
   "spire.floor.70.description":
@@ -441,10 +441,10 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.lances.hint":
     "隊長から赤いレーンが3本扇状に、1本はあなたに：撃たれる前に横のすき間へ",
   "spire.mechanic.lances.cue": "プリズムランス — 赤いレーンから横へ！",
-  "spire.mechanic.dive.borrowed": "Lumiwickの残り火ダイブ",
+  "spire.mechanic.dive.borrowed": "Lumiwickのダイブボム",
   "spire.mechanic.dive.hint":
     "隊長があなたを通る赤いレーンをロックして突っこんでくる：来る前にレーンから出て",
-  "spire.mechanic.dive.cue": "残り火ダイブ — 赤いレーンから出て！",
+  "spire.mechanic.dive.cue": "ダイブボム — 赤いレーンから出て！",
   "spire.mechanic.polarity.borrowed": "Storm Twinsの極性",
   "spire.mechanic.polarity.hint":
     "全員に + か − の印：放電前に逆の印の仲間のそばへ（ソロなら逆のパッドへ）",

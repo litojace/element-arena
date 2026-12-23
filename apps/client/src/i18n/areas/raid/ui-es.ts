@@ -112,7 +112,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.preview.titleWhat": "Un título para lucir bajo tu nombre",
   "raid.preview.how": "Cómo se gana",
   "raid.preview.where": "Dónde se lleva",
-  "raid.preview.whereTitle": "Tu perfil, cuando lo ganes",
+  "raid.preview.whereTitle": "Tu tarjeta de jugador, cuando lo ganes",
   "raid.preview.whereLook":
     "El Vestidor, en todos los luchadores, cuando lo ganes",
   "raid.preview.earned": "Conseguido",
@@ -215,9 +215,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.tidewyrm.3.cue.solo": "Quédate por encima del agua que sube.",
   "raid.how.tidewyrm.3.cue.team": "Máximo dos personas por isla.",
   "raid.how.tidewyrm.avoid.solo":
-    "Salta las olas. ¿Atrapado en una burbuja? Pulsa ataque básico sin parar para escapar.",
+    "Salta las olas bajas. Si son altas, sube a una isla. ¿Atrapado en una burbuja? Pulsa ataque básico sin parar para escapar.",
   "raid.how.tidewyrm.avoid.team":
-    "Salta las olas. Golpea tres veces la burbuja de un compañero atrapado para liberarle.",
+    "Salta las olas bajas. Si son altas, sube a una isla. Golpea tres veces la burbuja de un compañero atrapado para liberarle.",
   "raid.how.gloomshade.goal":
     "Mantén los faroles encendidos para encontrar y golpear al jefe real.",
   "raid.how.gloomshade.1": "Enciende un farol apagado",
@@ -271,7 +271,7 @@ const lines: Lines<typeof raidUi> = {
     "Forma una cadena: tragaluz → tú → espejos → corazón.",
   "raid.how.prismatail.3": "Ataca cuando se abra el escudo",
   "raid.how.prismatail.3.action":
-    "Usa tus habilidades más fuertes en cuanto aparezca CORAZÓN ABIERTO.",
+    "Usa tus habilidades más fuertes en cuanto aparezca CORAZÓN EXPUESTO.",
   "raid.how.prismatail.3.cue": "Reconecta la luz cuando vuelva el escudo.",
   "raid.how.prismatail.avoid":
     "Abanico: sal de la cuña con el color y los puntos del emblema. Destello: mantén Apartar vista hasta que pase.",
@@ -336,7 +336,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.art.nextPost": "SIGUIENTE POSTE",
   "raid.art.turnMirror": "USA GIRAR ESPEJO",
   "raid.art.glare": "APARTA LA VISTA",
-  "raid.art.standInside": "QUÉDATE DENTRO · 1,5 s",
+  "raid.art.standInside": "QUÉDATE DENTRO · {s} s",
   "raid.art.allLit": "LOS TRES → AL SUELO",
   "raid.art.spread": "SEPARAOS ANTES DEL BOOM",
   "raid.art.twoBars": "DOS BARRAS DE VIDA",
@@ -624,7 +624,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.buff.fireproof.unit": "velocidad en braseros",
   "raid.buff.fireproof.trigger": "Resiste el fuego · enciende braseros antes",
   "raid.buff.fireproof.second": "daño del suelo",
-  "raid.buff.polished.unit": "alcance de relevo (px)",
+  "raid.buff.polished.unit": "alcance de relevo",
   "raid.buff.polished.trigger": "Lleva la luz del sol sin quemarte",
   "raid.buff.lucid.value": "1.ª",
   "raid.buff.lucid.unit": "runa revelada",

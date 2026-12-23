@@ -53,7 +53,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.scorched-earth.summary":
     "Vũng lửa lớn dần theo thời gian. Kéo boss xuống đất để chúng nhỏ lại.",
   "raid.attack.scorched-earth.tip":
-    "Tránh các vũng lửa đang lớn. Kéo Lumiwick xuống làm mọi đám lửa nhỏ lại; Xoáy Ngầm của Tidefin dập lửa dọc dòng nước.",
+    "Tránh các vũng lửa đang lớn. Kéo Lumiwick xuống làm mọi đám lửa nhỏ lại; Lướt Sông của Tidefin dập những vũng lửa nó lướt qua.",
   "raid.attack.heat-mark": "Dấu Nhiệt",
   "raid.attack.heat-mark.summary":
     "Một vụ nổ bám theo bạn 3 giây. Tản ra, rồi tránh xa người khác bị đánh dấu.",
@@ -398,7 +398,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.emberwing.2.detail":
     "Đứng trên lư 2 giây. Lửa đi đội cháy 5 giây; lửa solo cháy 11 giây. Khi hai lư đã cháy, Lumiwick dội lửa xuống lư cuối: thắp từ phía còn trống. Kéo xuống làm Lumiwick lộ 5 giây và thu nhỏ vũng lửa. Cận chiến không đánh được khi nó bay; tầm xa chỉ gây nửa sát thương. Tản ra khi có Dấu Nhiệt.",
   "raid.chapter.emberwing.3": "Trời Rực Lửa",
-  "raid.chapter.emberwing.3.objective": "Kéo nó xuống hai lần để giữ tim mở.",
+  "raid.chapter.emberwing.3.objective": "Kéo nó xuống ba lần để giữ tim mở.",
   "raid.chapter.emberwing.3.detail":
     "Lư của đội chỉ cháy 3,5 giây (4,5 nếu đi hai người), còn solo giữ thời gian dài hơn. Cú bổ nhào quay đầu lao lại. Lửa lan nhanh hơn. Kéo Lumiwick xuống ba lần trong chương này là nó nằm đất và lộ suốt 20 giây. Kháng Lửa giảm nửa thời gian thắp và giảm 50% sát thương lửa trên sàn.",
   "raid.chapter.storm-twins.1": "Tia Lửa",
@@ -626,52 +626,12 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.storm-twins.pangrove":
     "Khi ở dưới đất (Đường Hầm), Phân Cực không chạm được bạn.",
 
-  "raid.skill.facet-guard": "Khiên Lăng Kính",
-  "raid.skill.wing-cloak": "Áo Choàng Cánh",
   "raid.skill.stone-shell": "Mai đá",
-  "raid.skill.kindle": "Nhóm Lửa",
-  "raid.skill.magnet-lash": "Roi Nam Châm",
-  "raid.skill.warm-spring": "Suối Ấm",
-  "raid.skill.mochi-pound": "Giã Mochi",
   "raid.skill.burrow-rush-and-landslide": "Đào Hầm Lao Tới và Lở Đất",
-  "raid.skill.tunnel": "Đường Hầm",
-  "raid.skill.static-lance": "Giáo Tĩnh Điện",
-  "raid.skill.magma-leap": "Nhảy Dung Nham",
-  "raid.skill.tide-double": "Bản Sao Thủy Triều",
-  "raid.skill.aftershock": "Dư Chấn",
-  "raid.skill.chestnut-storm": "Bão Hạt Dẻ",
-  "raid.skill.frost-bloom": "Hoa Băng",
-  "raid.skill.tongue-grapple": "Lưỡi Móc",
-  "raid.skill.seedling": "Mầm Non",
-  "raid.skill.lightning-rod": "Cột Thu Lôi",
-  "raid.skill.radiant-flare": "Lóa Rực Rỡ",
-  "raid.skill.third-eye-ray": "Tia Mắt Thứ Ba",
-  "raid.skill.haunted-lantern": "Đèn Ma",
-  "raid.skill.chestnut-mortar": "Pháo Hạt Dẻ",
   "raid.skill.warm-spring-and-sunlink": "Suối Ấm và Dây Nắng",
-  "raid.skill.landslide": "Lở Đất",
-  "raid.skill.ink-cloud": "Mây Mực",
-  "raid.skill.crest-flare": "Lóa Mào",
-  "raid.skill.mind-maze": "Mê Cung Trí Óc",
-  "raid.skill.shade-crawl": "Bò Trong Bóng",
-  "raid.skill.moon-hop": "Nhảy Trăng",
-  "raid.skill.sloth-time": "Giờ Lười",
-  "raid.skill.sunfire-pillar": "Cột Lửa Mặt Trời",
-  "raid.skill.wraith-hunt": "Săn Bóng Ma",
-  "raid.skill.skyline-lance": "Giáo Chân Trời",
-  "raid.skill.ink-jet": "Phun Mực",
-  "raid.skill.heat-cracks": "Vết Nứt Nhiệt",
-  "raid.skill.river-dash": "Lướt Sông",
-  "raid.skill.wing-dust": "Bụi Cánh",
   "raid.skill.aura-quill-and-focus-shot":
     "Lông Vũ Hào Quang và Phát Bắn Tập Trung",
-  "raid.skill.full-moon": "Trăng Tròn",
-  "raid.skill.overgrowth": "Mọc Um Tùm",
   "raid.skill.electric-affinity": "Thân điện",
-  "raid.skill.shell-up": "Rụt Vào Mai",
-  "raid.skill.electromagnet": "Nam Châm Điện",
-  "raid.skill.focus-shot": "Phát Bắn Tập Trung",
-  "raid.skill.grudge-thump": "Cú Đấm Thù Dai",
 
   "raid.reward.stormsplitter": "Kẻ Xé Bão",
   "raid.reward.static-colors": "Tích Điện",
@@ -711,7 +671,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.feather-fall.description":
     "Lông vũ rực lửa xòe ra rồi nhẹ nhàng trôi quanh bạn",
   "raid.reward.feather-fall.goal":
-    "Kỳ tích: kéo Lumiwick xuống trong 20 giây sau khi cất cánh, ba lần",
+    "Kỳ tích: trong một trận, ba lần kéo Lumiwick xuống trong vòng 20 giây sau khi cất cánh",
   "raid.reward.flashfire": "Lửa Chớp",
   "raid.reward.lone-phoenix": "Bấc Cô Độc",
   "raid.reward.torchbearer": "Người Cầm Đuốc",
@@ -730,7 +690,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.rainbow-fan": "Quạt Cầu Vồng",
   "raid.reward.rainbow-fan.description":
     "Một chiếc quạt mảnh pha lê cầu vồng nở sau lưng bạn",
-  "raid.reward.rainbow-fan.goal": "Kỳ tích: phá khiên trong 8 giây, ba lần",
+  "raid.reward.rainbow-fan.goal":
+    "Kỳ tích: trong một trận, ba lần phá khiên trong vòng 8 giây từ lúc tia nắng chiếu xuống",
   "raid.reward.sunbeam-sprint": "Nước Rút Tia Nắng",
   "raid.reward.lone-sun": "Mặt Trời Cô Độc",
   "raid.reward.lightkeeper": "Người Giữ Sáng",

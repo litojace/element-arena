@@ -215,7 +215,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "抬头看天",
   "progress.journey.arcade.motto.ultimate-overload": "大招拉满",
   "progress.journey.arcade.crown-chase.text":
-    "追逐会移动的山丘。无人争夺地守住18秒，或者击倒对面。",
+    "金圈会移动，追着它跑！没人来抢时守满18秒，或者击倒对面。",
   "progress.journey.arcade.crown-chase.tip":
     "金圈每15秒移动一次。抢先到位，守好你的地盘。",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -250,7 +250,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "怎么获得",
   "progress.journey.preview.titleWhat": "显示在你名字下方的称号",
   "progress.journey.preview.titleWhere": "在哪佩戴",
-  "progress.journey.preview.titleWhereText": "获得后在你的个人资料里",
+  "progress.journey.preview.titleWhereText": "获得后显示在玩家名片上",
   "progress.journey.state.wearing": "使用中",
   "progress.journey.state.owned": "已收藏",
   "progress.journey.state.claimable": "已达成 · 即将到账",

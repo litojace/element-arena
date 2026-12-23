@@ -222,7 +222,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "Ojo al cielo",
   "progress.journey.arcade.motto.ultimate-overload": "Suelta tu definitiva",
   "progress.journey.arcade.crown-chase.text":
-    "Persigue la colina que se mueve. Mantenla sin rivales 18 segundos o noquea al otro lado.",
+    "Persigue el círculo dorado que se mueve. Mantenlo sin rivales 18 segundos o noquea al otro lado.",
   "progress.journey.arcade.crown-chase.tip":
     "El círculo dorado se mueve cada 15 segundos. Llega primero y defiende tu espacio.",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -257,7 +257,8 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "Cómo ganarlo",
   "progress.journey.preview.titleWhat": "Un título para lucir bajo tu nombre",
   "progress.journey.preview.titleWhere": "Dónde lucirlo",
-  "progress.journey.preview.titleWhereText": "En tu Perfil, cuando lo consigas",
+  "progress.journey.preview.titleWhereText":
+    "Tu tarjeta de jugador, cuando lo ganes",
   "progress.journey.state.wearing": "Lo llevas puesto",
   "progress.journey.state.owned": "En tu colección",
   "progress.journey.state.claimable": "Conseguido · llega pronto",

@@ -54,7 +54,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.scorched-earth.summary":
     "Las zonas de fuego crecen con el tiempo. Derriba al jefe para encogerlas.",
   "raid.attack.scorched-earth.tip":
-    "Evita las zonas de fuego que crecen. Derribar a Lumiwick encoge todo el fuego; la Resaca de Tidefin apaga las zonas a lo largo de su corriente.",
+    "Evita las zonas de fuego que crecen. Derribar a Lumiwick encoge todo el fuego; el Impulso Fluvial de Tidefin apaga las zonas que cruza.",
   "raid.attack.heat-mark": "Marca de Calor",
   "raid.attack.heat-mark.summary":
     "Una explosión te sigue 3 segundos. Sepárate y aléjate de los demás marcados.",
@@ -407,7 +407,7 @@ const lines: Lines<typeof raidData> = {
     "Quédate 2 segundos en un brasero. En equipo las llamas duran 5 segundos; en solitario, 11. Cuando arden dos, Lumiwick lanza fuego sobre el último: enciéndelo por el lado despejado. Derribarlo expone a Lumiwick 5 segundos y encoge las zonas de fuego. El cuerpo a cuerpo no le da en el aire; el daño a distancia se reduce a la mitad. Separaos con las Marcas de Calor.",
   "raid.chapter.emberwing.3": "Cielo en Llamas",
   "raid.chapter.emberwing.3.objective":
-    "Derríbalo dos veces para mantener el corazón abierto.",
+    "Derríbalo tres veces para mantener el corazón abierto.",
   "raid.chapter.emberwing.3.detail":
     "En equipo los braseros arden 3,5 segundos (4,5 en pareja); en solitario se mantiene el tiempo largo. Los picados giran y vuelven. El fuego se extiende más rápido. Derriba a Lumiwick tres veces en este capítulo y se queda en el suelo, expuesto, 20 segundos. Ignífugo reduce a la mitad el encendido y un 50% el daño del fuego del suelo.",
   "raid.chapter.storm-twins.1": "Chispa",
@@ -647,51 +647,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.storm-twins.pangrove":
     "Bajo tierra (Túnel), la Polaridad no te toca.",
 
-  "raid.skill.facet-guard": "Guardia Faceta",
-  "raid.skill.wing-cloak": "Capa Alada",
   "raid.skill.stone-shell": "Caparazón de piedra",
-  "raid.skill.kindle": "Prender",
-  "raid.skill.magnet-lash": "Látigo Imán",
-  "raid.skill.warm-spring": "Manantial Cálido",
-  "raid.skill.mochi-pound": "Machaque Mochi",
   "raid.skill.burrow-rush-and-landslide": "Excavación Veloz y Alud",
-  "raid.skill.tunnel": "Túnel",
-  "raid.skill.static-lance": "Lanza Estática",
-  "raid.skill.magma-leap": "Salto de Magma",
-  "raid.skill.tide-double": "Doble de Marea",
-  "raid.skill.aftershock": "Réplica",
-  "raid.skill.chestnut-storm": "Tormenta de Castañas",
-  "raid.skill.frost-bloom": "Flor de Escarcha",
-  "raid.skill.tongue-grapple": "Lengua Garfio",
-  "raid.skill.seedling": "Brote",
-  "raid.skill.lightning-rod": "Pararrayos",
-  "raid.skill.radiant-flare": "Destello Radiante",
-  "raid.skill.third-eye-ray": "Rayo del Tercer Ojo",
-  "raid.skill.haunted-lantern": "Farol Embrujado",
-  "raid.skill.chestnut-mortar": "Mortero de Castañas",
   "raid.skill.warm-spring-and-sunlink": "Manantial Cálido y Enlace Solar",
-  "raid.skill.landslide": "Alud",
-  "raid.skill.ink-cloud": "Nube de Tinta",
-  "raid.skill.crest-flare": "Destello de Cresta",
-  "raid.skill.mind-maze": "Laberinto Mental",
-  "raid.skill.shade-crawl": "Reptar Sombrío",
-  "raid.skill.moon-hop": "Salto Lunar",
-  "raid.skill.sloth-time": "Hora Perezosa",
-  "raid.skill.sunfire-pillar": "Pilar Solar",
-  "raid.skill.wraith-hunt": "Caza Espectral",
-  "raid.skill.skyline-lance": "Lanza del Horizonte",
-  "raid.skill.ink-jet": "Chorro de Tinta",
-  "raid.skill.heat-cracks": "Grietas de Calor",
-  "raid.skill.river-dash": "Carrera Fluvial",
-  "raid.skill.wing-dust": "Polvo Alado",
   "raid.skill.aura-quill-and-focus-shot": "Pluma de Aura y Disparo Certero",
-  "raid.skill.full-moon": "Luna Llena",
-  "raid.skill.overgrowth": "Maleza",
   "raid.skill.electric-affinity": "Afinidad eléctrica",
-  "raid.skill.shell-up": "Al Caparazón",
-  "raid.skill.electromagnet": "Electroimán",
-  "raid.skill.focus-shot": "Disparo Certero",
-  "raid.skill.grudge-thump": "Golpe Rencoroso",
 
   "raid.reward.stormsplitter": "Partetormentas",
   "raid.reward.static-colors": "Carga Estática",
@@ -733,7 +693,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.feather-fall.description":
     "Plumas de fuego se abren en abanico y flotan suaves a tu alrededor",
   "raid.reward.feather-fall.goal":
-    "Hazaña: derriba a Lumiwick a menos de 20 segundos de despegar, tres veces",
+    "Hazaña: tres veces en una partida, derriba a Lumiwick a menos de 20 segundos de despegar",
   "raid.reward.flashfire": "Fogonazo",
   "raid.reward.lone-phoenix": "Mecha Solitaria",
   "raid.reward.torchbearer": "Portaantorchas",
@@ -754,7 +714,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.rainbow-fan.description":
     "Un abanico de esquirlas de cristal arcoíris florece tras de ti",
   "raid.reward.rainbow-fan.goal":
-    "Hazaña: rompe el escudo en menos de 8 segundos, tres veces",
+    "Hazaña: tres veces en una partida, rompe el escudo a menos de 8 segundos de encenderse la luz",
   "raid.reward.sunbeam-sprint": "Sprint de Sol",
   "raid.reward.lone-sun": "Sol Solitario",
   "raid.reward.lightkeeper": "Guardián de la Luz",

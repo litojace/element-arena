@@ -380,7 +380,7 @@ const lines: Lines<typeof spire> = {
   "spire.floor.40.description": "새 공격: 쌍둥이 꿈, 꿈의 물결",
   "spire.floor.45.description": "에코 대장 Halcyra · 지원군과 프리즘 창",
   "spire.floor.50.description": "새 공격: 일식, 그림자 프리즘",
-  "spire.floor.55.description": "에코 대장 Cindrake · 지원군과 불씨 급강하",
+  "spire.floor.55.description": "에코 대장 Cindrake · 지원군과 급강하 폭격",
   "spire.floor.60.description": "새 공격: 촛불 끄는 돌풍, 묶인 심지",
   "spire.floor.65.description": "에코 대장 Coilemur · 지원군과 극성 표식",
   "spire.floor.70.description": "새 공격: 거울 돌진, 단락",
@@ -438,10 +438,10 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.lances.hint":
     "대장에게서 빨간 줄 세 개가 부채꼴로 퍼지고 하나는 나에게: 발사 전에 옆 틈새로",
   "spire.mechanic.lances.cue": "프리즘 창 — 빨간 줄에서 옆으로!",
-  "spire.mechanic.dive.borrowed": "Lumiwick의 불씨 급강하",
+  "spire.mechanic.dive.borrowed": "Lumiwick의 급강하 폭격",
   "spire.mechanic.dive.hint":
     "대장이 나를 지나는 빨간 줄을 고정하고 그 줄로 급강하해요: 출발 전에 줄 밖으로",
-  "spire.mechanic.dive.cue": "불씨 급강하 — 빨간 줄에서 벗어나요!",
+  "spire.mechanic.dive.cue": "급강하 폭격 — 빨간 줄에서 벗어나요!",
   "spire.mechanic.polarity.borrowed": "Storm Twins의 극성",
   "spire.mechanic.polarity.hint":
     "모두 + 또는 − 표식을 받아요: 방전 전에 반대 표식 옆에 서요 (혼자면 반대 패드를 밟아요)",

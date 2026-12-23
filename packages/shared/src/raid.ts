@@ -9,7 +9,7 @@ export * from "./raid-prismatail.js";
 import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
-import { inMeters } from "./units.js";
+import { inMeters, meters } from "./units.js";
 import {
   ASCENDANT_CRAGMUFF_CHAPTERS,
   ASCENDANT_INKPURR_CHAPTERS,
@@ -368,7 +368,7 @@ export const RAID_ATTACKS: Record<
   },
   "scorched-earth": {
     name: "Scorched Earth",
-    tip: "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's Undertow puts out the patches along its current.",
+    tip: "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's River Dash puts out the patches it crosses.",
     summary: "Fire patches grow over time. Ground the boss to shrink them.",
   },
   "heat-mark": {
@@ -1369,7 +1369,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
     },
     {
       name: "Blazing Sky",
-      objective: "Ground it twice to keep the heart open.",
+      objective: "Ground it three times to keep the heart open.",
       detail:
         "Team braziers stay lit for 3.5 seconds (4.5 for a pair), while solo keeps the longer timer. Dives turn and come back. Fire spreads faster. Bring Lumiwick down three times this chapter and it stays grounded and exposed for 20 seconds. Fireproof halves lighting time and reduces floor-fire damage by 50%.",
     },
@@ -1729,7 +1729,7 @@ export const RAID_REWARDS: RaidReward[] = [
     slot: "victory",
     name: "Feather Fall",
     description: "Fiery feathers fan out and drift gently around you",
-    goal: "Feat: ground Lumiwick within 20 seconds of takeoff three times",
+    goal: "Feat: three times in one run, ground Lumiwick within 20 seconds of takeoff",
     rule: { kind: "feat" },
   },
   {
@@ -1831,7 +1831,7 @@ export const RAID_REWARDS: RaidReward[] = [
     slot: "victory",
     name: "Rainbow Fan",
     description: "A fan of rainbow crystal shards blooms behind you",
-    goal: "Feat: shatter the shield within 8 seconds three times",
+    goal: "Feat: three times in one run, shatter the shield within 8 seconds of the light coming on",
     rule: { kind: "feat" },
   },
   {
@@ -2519,7 +2519,7 @@ export function riteGrowth(rite: RaidRite): string | undefined {
     percent
       ? `${Math.round(v * 1000) / 10}%`
       : rite === "polished"
-        ? `${v}px`
+        ? meters(v)
         : String(v);
   return values.map(show).join(" → ");
 }

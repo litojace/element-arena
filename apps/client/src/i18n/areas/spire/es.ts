@@ -394,8 +394,7 @@ const lines: Lines<typeof spire> = {
   "spire.floor.45.description":
     "Capitán Eco Halcyra · refuerzos y lanzas de prisma",
   "spire.floor.50.description": "Ataques nuevos: Eclipse, Prisma Umbrío",
-  "spire.floor.55.description":
-    "Capitán Eco Cindrake · refuerzos y un picado de brasas",
+  "spire.floor.55.description": "Capitán Eco Cindrake · refuerzos y una picada",
   "spire.floor.60.description":
     "Ataques nuevos: Ráfaga Apagavelas, Mechas Unidas",
   "spire.floor.65.description":
@@ -458,10 +457,10 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.lances.hint":
     "tres carriles rojos salen del capitán en abanico, uno hacia ti: hazte a un lado hacia un hueco antes de que disparen",
   "spire.mechanic.lances.cue": "¡Lanzas de prisma, sal del carril rojo!",
-  "spire.mechanic.dive.borrowed": "el picado de brasas de Lumiwick",
+  "spire.mechanic.dive.borrowed": "la picada de Lumiwick",
   "spire.mechanic.dive.hint":
     "el capitán marca un carril rojo que pasa por ti y se lanza por él: sal del carril antes de que arranque",
-  "spire.mechanic.dive.cue": "¡Picado de brasas, sal del carril rojo!",
+  "spire.mechanic.dive.cue": "¡Picada! ¡Sal del carril rojo!",
   "spire.mechanic.polarity.borrowed": "la polaridad de los Storm Twins",
   "spire.mechanic.polarity.hint":
     "a todos les toca + o −: ponte junto a un signo contrario (si vas solo, pisa la placa contraria) antes de que descargue",

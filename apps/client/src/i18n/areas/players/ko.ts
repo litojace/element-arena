@@ -364,7 +364,7 @@ const lines: Lines<typeof players> = {
     "플레이어와의 매치에서 {rating}점 달성. 한 번 오른 티어는 계속 내 거예요.",
   "players.ranks.preview.play": "다른 플레이어와 랭크 매치 한 판.",
   "players.ranks.preview.where": "장착 위치",
-  "players.ranks.preview.whereText": "획득 후 프로필에서",
+  "players.ranks.preview.whereText": "획득 후 플레이어 카드에서",
   "players.ranks.preview.earnedYours": "획득 · 내 티어",
   "players.ranks.preview.locked": "아직 못 갔어요",
   "players.ranks.reportPhoto": "{name}의 사진. 신고하기",

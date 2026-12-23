@@ -378,7 +378,7 @@ const lines: Lines<typeof players> = {
   "players.ranks.preview.play":
     "Juega una partida competitiva contra otra persona.",
   "players.ranks.preview.where": "Dónde se usa",
-  "players.ranks.preview.whereText": "Tu perfil, cuando lo ganes",
+  "players.ranks.preview.whereText": "Tu tarjeta de jugador, cuando lo ganes",
   "players.ranks.preview.earnedYours": "Conseguido · tu nivel",
   "players.ranks.preview.locked": "Aún no llegas",
   "players.ranks.reportPhoto": "Foto de {name}. Reportarla",

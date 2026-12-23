@@ -221,7 +221,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "空に注意！",
   "progress.journey.arcade.motto.ultimate-overload": "必殺技を解き放て",
   "progress.journey.arcade.crown-chase.text":
-    "動く丘を追いかけよう。誰にも邪魔されずに18秒キープするか、相手チームを倒してね。",
+    "動く金色の円を追いかけよう。誰にも邪魔されずに18秒キープするか、相手チームを倒してね。",
   "progress.journey.arcade.crown-chase.tip":
     "金色の円は15秒ごとに動くよ。先に着いて、自分の場所を守ろう。",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -256,7 +256,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "もらい方",
   "progress.journey.preview.titleWhat": "名前の下につけられる称号",
   "progress.journey.preview.titleWhere": "つける場所",
-  "progress.journey.preview.titleWhereText": "手に入れたらプロフィールで",
+  "progress.journey.preview.titleWhereText": "獲得後、プロフィールで",
   "progress.journey.state.wearing": "装備中",
   "progress.journey.state.owned": "コレクションにあるよ",
   "progress.journey.state.claimable": "達成 · もうすぐ届くよ",

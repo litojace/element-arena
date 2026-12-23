@@ -1002,7 +1002,7 @@ const lines: Lines<typeof shop> = {
     "Laureles de cristal de todos los colores alrededor de un escudo dorado",
   "shop.reward.element-master-frame": "Marco Maestro Elemental",
   "shop.reward.element-master-frame.text":
-    "Una corona prismática con las ocho gemas elementales",
+    "Una corona prismática con gemas elementales",
   "shop.reward.season-aurora-frame": "Marco Senderos Aurora",
   "shop.reward.season-frame.text":
     "Un escudo iluminado con los colores de esta temporada",
@@ -1040,10 +1040,10 @@ const lines: Lines<typeof shop> = {
     "Una rueda de la fortuna se enciende a tu lado, estrella por estrella",
   "shop.reward.void-frame": "Marco Caballero del Vacío",
   "shop.reward.void-frame.text":
-    "Acero negro, runas violeta y espadas cruzadas: consigue los dieciséis Caballeros del Vacío",
+    "Acero negro, runas violeta y espadas cruzadas: consigue todos los Caballeros del Vacío",
   "shop.reward.cyber-frame": "Marco Cyber Mecha",
   "shop.reward.cyber-frame.text":
-    "Placas de cromo, circuitos neón y aleta en V: consigue los dieciséis Cyber Mecha",
+    "Placas de cromo, circuitos neón y aleta en V: consigue todos los Cyber Mecha",
   "shop.reward.arcade-frame": "Marco Arcade",
   "shop.reward.arcade-frame.text":
     "Tubos de neón, cuadrícula synthwave y un joystick: consigue las ocho skins Arcade",

@@ -483,7 +483,7 @@
  {
   "id": "auralynx",
   "name": "Auralynx",
-  "element": "光环",
+  "element": "灵气",
   "elementId": "aura",
   "role": "反击专家",
   "description": "水晶拳头的猞猁武僧。耐打、沉得住气，专治乱出招的对手。",
@@ -562,7 +562,7 @@
  {
   "id": "halcyra",
   "name": "Halcyra",
-  "element": "光环",
+  "element": "灵气",
   "elementId": "aura",
   "role": "射手",
   "description": "用水晶喙聚集灵光的翠鸟。竞技场射程最远，身板也最脆。",
@@ -721,7 +721,7 @@
   "name": "Sunbara",
   "element": "光",
   "elementId": "light",
-  "role": "客服",
+  "role": "辅助",
   "description": "头顶发光柚子、爱晒太阳的水豚。人见人爱；能远距离治疗队友。",
   "color": "#ffc26b",
   "health": 203,

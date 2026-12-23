@@ -111,7 +111,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.preview.titleWhat": "이름 아래에 다는 칭호",
   "raid.preview.how": "얻는 법",
   "raid.preview.where": "어디서 쓰나요",
-  "raid.preview.whereTitle": "획득 후 내 프로필에서",
+  "raid.preview.whereTitle": "획득 후 플레이어 카드에서",
   "raid.preview.whereLook": "획득 후 옷장에서, 모든 캐릭터에",
   "raid.preview.earned": "획득함",
   "raid.preview.notYet": "아직 못 얻음",
@@ -201,9 +201,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.tidewyrm.3.cue.solo": "차오르는 물보다 높은 곳에 있어요.",
   "raid.how.tidewyrm.3.cue.team": "섬 하나에 최대 두 명.",
   "raid.how.tidewyrm.avoid.solo":
-    "파도는 점프. 거품에 갇혔다면 기본 공격을 연타해서 탈출해요.",
+    "낮은 파도는 점프, 높은 파도는 섬으로. 거품에 갇혔다면 기본 공격을 연타해서 탈출해요.",
   "raid.how.tidewyrm.avoid.team":
-    "파도는 점프. 갇힌 팀원의 거품을 세 번 때려서 구해 줘요.",
+    "낮은 파도는 점프, 높은 파도는 섬으로. 갇힌 팀원의 거품을 세 번 때려서 구해 줘요.",
   "raid.how.gloomshade.goal":
     "랜턴을 계속 켜 둬야 진짜 보스를 찾아 때릴 수 있어요.",
   "raid.how.gloomshade.1": "꺼진 랜턴 켜기",
@@ -250,7 +250,7 @@ const lines: Lines<typeof raidUi> = {
     "거울 근처에 서요. 거울 돌리기로 화살표를 다음 기둥, 그다음 심장으로 향하게 해요.",
   "raid.how.prismatail.2.cue": "천창 → 나 → 거울 → 심장으로 이어요.",
   "raid.how.prismatail.3": "보호막이 열리면 공격",
-  "raid.how.prismatail.3.action": "심장 열림이 뜨자마자 가장 센 스킬을 써요.",
+  "raid.how.prismatail.3.action": "심장 노출이 뜨자마자 가장 센 스킬을 써요.",
   "raid.how.prismatail.3.cue": "보호막이 돌아오면 빛을 다시 이어요.",
   "raid.how.prismatail.avoid":
     "부채: 문장과 같은 색, 같은 점 개수의 칸에서 나가요. 섬광: 번쩍임이 끝날 때까지 눈 돌리기를 꾹 눌러요.",
@@ -309,7 +309,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.art.nextPost": "다음 기둥",
   "raid.art.turnMirror": "거울 돌리기",
   "raid.art.glare": "섬광엔 눈 돌리기",
-  "raid.art.standInside": "안에 서기 · 1.5초",
+  "raid.art.standInside": "안에 서기 · {s}초",
   "raid.art.allLit": "셋 다 켜짐 → 추락",
   "raid.art.spread": "터지기 전에 흩어지기",
   "raid.art.twoBars": "체력 바 두 개",
@@ -560,7 +560,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.buff.fireproof.unit": "화로 속도",
   "raid.buff.fireproof.trigger": "불 저항 · 화로 더 빨리 점화",
   "raid.buff.fireproof.second": "바닥 피해",
-  "raid.buff.polished.unit": "릴레이 거리(px)",
+  "raid.buff.polished.unit": "릴레이 거리",
   "raid.buff.polished.trigger": "햇빛을 들어도 안 데여요",
   "raid.buff.lucid.value": "1번째",
   "raid.buff.lucid.unit": "룬 공개",

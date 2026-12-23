@@ -979,7 +979,7 @@ const lines: Lines<typeof shop> = {
     "Nguyệt quế pha lê đủ màu quanh huy hiệu vàng",
   "shop.reward.element-master-frame": "Khung Trùm Nguyên Tố",
   "shop.reward.element-master-frame.text":
-    "Vương miện lăng kính gắn đủ tám viên ngọc nguyên tố",
+    "Vương miện lăng kính gắn những viên ngọc nguyên tố",
   "shop.reward.season-aurora-frame": "Khung Lối Cực Quang",
   "shop.reward.season-frame.text": "Huy hiệu rực sáng theo màu mùa này",
   "shop.reward.season-aurora-aura": "Hào quang Lối Cực Quang",
@@ -1017,10 +1017,10 @@ const lines: Lines<typeof shop> = {
     "Vòng đu quay sáng lên bên cạnh bạn, từng ngôi sao một",
   "shop.reward.void-frame": "Khung Hiệp Sĩ Hư Không",
   "shop.reward.void-frame.text":
-    "Thép đen, cổ tự tím và song kiếm bắt chéo: sưu tầm đủ mười sáu Hiệp Sĩ Hư Không",
+    "Thép đen, cổ tự tím và song kiếm bắt chéo: sưu tầm đủ bộ Hiệp Sĩ Hư Không",
   "shop.reward.cyber-frame": "Khung Chiến Giáp Cyber",
   "shop.reward.cyber-frame.text":
-    "Tấm crôm, mạch neon và vây chữ V: sưu tầm đủ mười sáu Chiến Giáp Cyber",
+    "Tấm crôm, mạch neon và vây chữ V: sưu tầm đủ bộ Chiến Giáp Cyber",
   "shop.reward.arcade-frame": "Khung Arcade",
   "shop.reward.arcade-frame.text":
     "Ống neon, lưới synthwave và cần điều khiển: sưu tầm đủ tám skin Arcade",

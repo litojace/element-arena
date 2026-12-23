@@ -220,7 +220,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "하늘을 조심해",
   "progress.journey.arcade.motto.ultimate-overload": "궁극기 풀파워",
   "progress.journey.arcade.crown-chase.text":
-    "움직이는 언덕을 쫓아가세요. 아무도 없이 18초 버티거나, 상대편을 쓰러뜨리면 돼요.",
+    "움직이는 금색 원을 쫓아가세요. 상대의 방해 없이 18초 동안 차지하거나, 상대편을 쓰러뜨리면 돼요.",
   "progress.journey.arcade.crown-chase.tip":
     "금색 원은 15초마다 움직여요. 먼저 도착해서 내 자리를 지키세요.",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -255,7 +255,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "얻는 법",
   "progress.journey.preview.titleWhat": "이름 아래에 다는 칭호",
   "progress.journey.preview.titleWhere": "다는 곳",
-  "progress.journey.preview.titleWhereText": "얻으면 프로필에서",
+  "progress.journey.preview.titleWhereText": "획득 후 플레이어 카드에서",
   "progress.journey.state.wearing": "착용 중",
   "progress.journey.state.owned": "컬렉션에 있어요",
   "progress.journey.state.claimable": "달성 · 곧 도착",

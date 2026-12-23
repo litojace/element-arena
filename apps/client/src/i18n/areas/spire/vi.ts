@@ -390,7 +390,7 @@ const lines: Lines<typeof spire> = {
     "Đội trưởng Echo Halcyra · quân tiếp viện và giáo lăng kính",
   "spire.floor.50.description": "Chiêu mới: Nhật Thực, Lăng Kính Bóng",
   "spire.floor.55.description":
-    "Đội trưởng Echo Cindrake · quân tiếp viện và cú bổ nhào than hồng",
+    "Đội trưởng Echo Cindrake · quân tiếp viện và cú Bổ Nhào",
   "spire.floor.60.description": "Chiêu mới: Gió Dập Lửa, Bấc Liên Kết",
   "spire.floor.65.description":
     "Đội trưởng Echo Coilemur · quân tiếp viện và dấu phân cực",
@@ -449,10 +449,10 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.lances.hint":
     "ba làn đỏ tỏa ra từ đội trưởng, một làn nhắm bạn: né ngang vào khe hở trước khi nó bắn",
   "spire.mechanic.lances.cue": "Giáo Lăng Kính — né khỏi làn đỏ!",
-  "spire.mechanic.dive.borrowed": "cú bổ nhào than hồng của Lumiwick",
+  "spire.mechanic.dive.borrowed": "cú Bổ Nhào của Lumiwick",
   "spire.mechanic.dive.hint":
     "đội trưởng khóa một làn đỏ xuyên qua bạn rồi bổ nhào theo nó: bước khỏi làn trước khi nó lao",
-  "spire.mechanic.dive.cue": "Bổ Nhào Than Hồng — bước khỏi làn đỏ!",
+  "spire.mechanic.dive.cue": "Bổ Nhào — bước khỏi làn đỏ!",
   "spire.mechanic.polarity.borrowed": "phân cực của Storm Twins",
   "spire.mechanic.polarity.hint":
     "ai cũng bị đánh dấu + hoặc −: đứng cạnh người mang dấu ngược lại (đi một mình thì bước lên ô dấu ngược) trước khi nó phóng điện",

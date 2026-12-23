@@ -945,8 +945,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.prismatic-laurel.text":
     "금빛 문장을 감싼 모든 색의 크리스탈 월계수",
   "shop.reward.element-master-frame": "원소 마스터 프레임",
-  "shop.reward.element-master-frame.text":
-    "8가지 원소 보석을 모두 박은 무지갯빛 왕관",
+  "shop.reward.element-master-frame.text": "원소 보석을 박은 무지갯빛 왕관",
   "shop.reward.season-aurora-frame": "오로라 오솔길 프레임",
   "shop.reward.season-frame.text": "이번 시즌 색으로 빛나는 문장",
   "shop.reward.season-aurora-aura": "오로라 오솔길 오라",
@@ -983,10 +982,10 @@ const lines: Lines<typeof shop> = {
     "옆에 있는 대관람차에 별이 하나씩 켜져요",
   "shop.reward.void-frame": "공허의 기사 프레임",
   "shop.reward.void-frame.text":
-    "흑강철, 보라 룬, 교차한 검. 공허의 기사 16개를 모두 모아요",
+    "흑강철, 보라 룬, 교차한 검. 공허의 기사를 모두 모아요",
   "shop.reward.cyber-frame": "사이버 메카 프레임",
   "shop.reward.cyber-frame.text":
-    "크롬 판, 네온 회로와 V핀. 사이버 메카 16개를 모두 모아요",
+    "크롬 판, 네온 회로와 V핀. 사이버 메카를 모두 모아요",
   "shop.reward.arcade-frame": "아케이드 프레임",
   "shop.reward.arcade-frame.text":
     "네온관, 신스웨이브 격자와 조이스틱. 아케이드 스킨 8개를 모두 모아요",

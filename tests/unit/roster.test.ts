@@ -15,6 +15,7 @@ import {
   type RosterData,
 } from "../../apps/client/src/screens/roster-view";
 import { attackRange } from "../../apps/client/src/fighter-selection";
+import { setLocale } from "../../apps/client/src/i18n";
 
 // The roster (UI remodel step 3): filters, sort, mastery, looks, the
 // fighter detail's tabs and the main button.
@@ -223,6 +224,19 @@ describe("the fighter detail", () => {
       looksOwned("voltkit", []).all,
     );
     expect(skins).toContain("Wearing");
+  });
+  it("names each skin in the player's language, as the Shop does", async () => {
+    await setLocale("es");
+    try {
+      const skins = rosterMarkup(
+        rosterView("cindrake", { mode: "detail", tab: "skins" }),
+        data(),
+      );
+      expect(skins).toContain("<b>Explorador Brasa</b>");
+      expect(skins).not.toContain("<b>Ember Scout</b>");
+    } finally {
+      await setLocale("en");
+    }
   });
   it("puts the fighter on the stage in its worn skin, still on Low graphics", () => {
     const high = rosterMarkup(
