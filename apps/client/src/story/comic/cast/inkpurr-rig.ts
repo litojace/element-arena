@@ -19,9 +19,11 @@ type Pose = Partial<InkPose>;
 
 /** Where the light that gives it a shadow is, from its feet: above, left. */
 const LIGHT = { x: -120, y: -70 };
-/** How dark its shadow falls in a light of 1: never as solid as a body
- *  (figure-box.ts), or it would be measured with the cat and shrink it. */
-const SHADOW_DEPTH = 0.65;
+/** How dark its shadow falls in the brightest light, 1. The raid's rig draws it
+ *  1.6 times as strong, 0.77 in all: just under what counts as a solid body
+ *  (figure-box.ts SOLID_ALPHA, 0.78), or it would be measured with the cat and
+ *  shrink it. */
+const SHADOW_DEPTH = 0.48;
 /** Its ink spreads a little in front of it: how far up that puts its foot. */
 const PUDDLE = 9;
 /** How long it takes to go from one held pose to the next. */
