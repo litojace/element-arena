@@ -381,9 +381,33 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `bubbles overlap: ${words(bubbles[i])} / ${words(bubbles[j])}`,
             );
         }
-      // They read in the order they are said: the next speaker's is lower,
-      // or to the right at about the same height (chapter 2's marsh had the
-      // answer first, 22 Dec).
+      // No name tag stands on what somebody said before it (chapter 5's
+      // white photo, 22 Dec). It may touch that bubble's 3 px edge.
+      for (const b of bubbles) {
+        const tag = b.querySelector(".sc-who");
+        if (!tag) continue;
+        const t = R(tag);
+        for (const other of bubbles)
+          if (
+            other !== b &&
+            meet(
+              t,
+              new DOMRect(
+                R(other).x,
+                R(other).y,
+                R(other).width,
+                R(other).height - 4,
+              ),
+            )
+          )
+            out.push(
+              `name tag over other words: ${words(tag)} / ${words(other)}`,
+            );
+      }
+      // They read in the order they are said: the next speaker's is to the
+      // right at about the same height, or lower; one further left waits
+      // under the whole of what it answers, or it is read first and spoils
+      // it (chapter 2's marsh, chapter 5's white photo, 22 Dec).
       for (let i = 1; i < bubbles.length; i++) {
         const [said, next] = [bubbles[i - 1], bubbles[i]] as HTMLElement[];
         if (said.dataset.who === next.dataset.who) continue;
@@ -391,7 +415,9 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
           c = R(next);
         const lower = c.top - a.top;
         const inOrder =
-          lower >= a.height / 2 || (lower > -a.height / 2 && c.left >= a.right);
+          c.top >= a.bottom - 4 ||
+          (lower >= a.height / 2 && c.left >= a.left - 4) ||
+          (lower > -a.height / 2 && c.left >= a.right);
         if (!inOrder)
           out.push(
             `read before what it answers: ${words(next)} / ${words(said)}`,
