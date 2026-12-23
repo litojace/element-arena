@@ -12,6 +12,8 @@ import prismellCells from "../sheets/prismell.json";
 import prismell from "../sheets/prismell.webp";
 import snoozakuCells from "../sheets/snoozaku.json";
 import snoozaku from "../sheets/snoozaku.webp";
+import twinsCells from "../sheets/storm-twins.json";
+import twins from "../sheets/storm-twins.webp";
 import tidelotlCells from "../sheets/tidelotl.json";
 import tidelotl from "../sheets/tidelotl.webp";
 import lagoonCells from "../sheets/tidelotl-lagoon.json";
@@ -41,6 +43,7 @@ const SHEETS: Record<RedrawnBoss, readonly Sheet[]> = {
   somnara: [sheet("snoozaku", snoozaku, snoozakuCells)],
   gloomshade: [sheet("inkpurr", inkpurr, inkpurrCells)],
   emberwing: [sheet("lumiwick", lumiwick, lumiwickCells)],
+  "storm-twins": [sheet("storm-twins", twins, twinsCells)],
 };
 /** A picture by its name: the texture it is on, and where. */
 export function pictureOf(boss: RedrawnBoss, name: string) {

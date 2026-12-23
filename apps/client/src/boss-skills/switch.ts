@@ -12,6 +12,7 @@ export type RedrawnBoss = Extract<
   | "somnara"
   | "prismatail"
   | "emberwing"
+  | "storm-twins"
 >;
 const active = new Set<RaidBossId>();
 

@@ -518,6 +518,19 @@ export function drawBossBattleEffects(
           lowGraphics(),
         ),
       );
+    // And each Ascendant twin's.
+    if (r.boss === "storm-twins" && r.variant === "ascendant" && boss.hp > 0)
+      space(g, (fx) =>
+        paintAscendantStormTwinsAura(
+          fx,
+          boss.x,
+          boss.y,
+          state.time,
+          r.phase,
+          index === 1,
+          reduced,
+        ),
+      );
     // Lumiwick has its own attack effects too (the sky-lantern demo's): from
     // the lantern itself and where each attack lands, never the shared rings
     // and spell flipbook.
@@ -589,29 +602,18 @@ export function drawBossBattleEffects(
       );
       continue;
     }
-    // Ascendant Storm Twins: each twin's aura; Mirror Charge's sparks, the
-    // Short Circuit's beam and the overload rings (once, with the first).
-    if (r.boss === "storm-twins" && r.variant === "ascendant")
-      space(g, (fx, glow) => {
-        if (boss.hp > 0)
-          paintAscendantStormTwinsAura(
-            fx,
-            boss.x,
-            boss.y,
-            state.time,
-            r.phase,
-            index === 1,
-            reduced,
-          );
-        if (index === 0)
-          drawAscendantStormTwinsFx(
-            fx,
-            glow,
-            state,
-            life.action.casts,
-            lowGraphics(),
-          );
-      });
+    // Ascendant Storm Twins: Mirror Charge's sparks, the Short Circuit's beam
+    // and the overload rings (once, with the first).
+    if (r.boss === "storm-twins" && r.variant === "ascendant" && index === 0)
+      space(g, (fx, glow) =>
+        drawAscendantStormTwinsFx(
+          fx,
+          glow,
+          state,
+          life.action.casts,
+          lowGraphics(),
+        ),
+      );
     // Tidelotl's attacks start from its mouth and land as painted water.
     if (r.boss === "tidewyrm")
       space(g, (fx, glow) =>

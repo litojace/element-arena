@@ -1,0 +1,220 @@
+// Link Beam ★: the twins' two currents twisted into one skipping rope, taut
+// from twin to twin at the height it has to be jumped. It snaps at the end.
+import {
+  STORM_TWINS as S,
+  stormBeamPoints,
+  stormTwinsPosts,
+  type RaidWarning,
+} from "../../../../../packages/shared/src/raid";
+import { easeOut, hash, mix, overshoot, smooth } from "../kit/motion";
+import type { Stage } from "../kit/stage";
+import { thrownRound } from "../kit/thrown";
+import type { Gone, Thing } from "../kit/vanished";
+import {
+  drawCord,
+  drawSparks,
+  layAlong,
+  nodesBetween,
+  type Node,
+} from "./current";
+import { STORM } from "./palette";
+import { between, CHEST, type Point } from "./twins";
+
+/** A turn of the rope as painted (px), and how many ways it is painted. */
+const TURN = 56,
+  WAYS = 4;
+/** How high it is off the floor: a raider's shins (px). */
+export const SHIN = 16;
+/** From a twin's chest, or a post's coil, down to there (px along it). */
+const DROPS = 62,
+  COIL = 34;
+/** How long it takes to pull taut, and its ends to fly back (s). */
+const TAUT = 0.2;
+export const SNAPS = 0.55;
+/** The warning's own red (raid-storm-twins-art.ts): it still hurts. */
+const DANGER = 0xff7799;
+
+export interface Rope extends Thing {
+  points: Point[];
+}
+/** The rope as it is now: one of the fight's things. */
+export function ropeNow(stage: Stage): Rope[] {
+  const beam = stage.state.raid!.stormBeam;
+  return beam
+    ? [
+        {
+          key: "rope",
+          kind: "rope",
+          ...beam.points[0],
+          radius: S.link.width,
+          points: beam.points,
+        },
+      ]
+    : [];
+}
+/** Just what it hurts: `width` each way of its line, on the floor. */
+function band(stage: Stage, points: readonly Point[], alpha: number) {
+  const g = stage.fx.floorSolid,
+    wide = S.link.width;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1],
+      b = points[i],
+      long = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+      nx = (-(b.y - a.y) / long) * wide,
+      ny = ((b.x - a.x) / long) * wide;
+    g.fillStyle(DANGER, 0.3 * alpha).fillPoints(
+      [
+        { x: a.x + nx, y: a.y + ny },
+        { x: b.x + nx, y: b.y + ny },
+        { x: b.x - nx, y: b.y - ny },
+        { x: a.x - nx, y: a.y - ny },
+      ],
+      true,
+    );
+    // Its shadow, right under it: how high it is can be told from this.
+    g.lineStyle(9, STORM.line, 0.42 * alpha).lineBetween(a.x, a.y, b.x, b.y);
+    g.lineStyle(2.5, 0xffd3dc, 0.9 * alpha)
+      .lineBetween(a.x + nx, a.y + ny, b.x + nx, b.y + ny)
+      .lineBetween(a.x - nx, a.y - ny, b.x - nx, b.y - ny);
+  }
+}
+/** The whole rope's nodes: tied at both chests, round the post between. */
+function strung(points: readonly Point[], high: number, hum: number): Node[] {
+  return points.slice(1).flatMap((b, i) => {
+    const a = points[i],
+      long = Math.hypot(b.x - a.x, b.y - a.y),
+      from = i ? COIL : CHEST,
+      to = i === points.length - 2 ? CHEST : COIL;
+    return nodesBetween(a, b, TURN, (k) => {
+      const down = Math.min(1, (k * long) / DROPS),
+        up = Math.min(1, ((1 - k) * long) / DROPS);
+      return (
+        high +
+        (from - high) * (1 - smooth(down)) +
+        (to - high) * (1 - smooth(up)) +
+        Math.sin(k * long * 0.021 + hum) * (hum ? 3 : 0)
+      );
+    }).slice(i ? 1 : 0);
+  });
+}
+const twist = (sway: number) => (i: number) =>
+  `rope-${Math.floor(sway * 9 + (i % 1)) % WAYS}`;
+
+export function ropeWarning(stage: Stage, w: RaidWarning) {
+  const points = stormBeamPoints(
+      w,
+      { x: w.tx, y: w.ty },
+      w.beamPost,
+      stormTwinsPosts(stage.state.raid!),
+    ),
+    k = stage.progress(w),
+    longs = points
+      .slice(1)
+      .map((b, i) => Math.hypot(b.x - points[i].x, b.y - points[i].y)),
+    all = longs.reduce((a, b) => a + b, 0),
+    /** The place so far along it. */
+    at = (far: number) => {
+      let i = 0;
+      while (i < longs.length - 1 && far > longs[i]) far -= longs[i++];
+      return between(points[i], points[i + 1], far / (longs[i] || 1));
+    },
+    reach = (all / 2) * smooth(k / 0.96),
+    slack = 13 * (1 - k) + 3;
+  // Each lets out its own end, slack on the floor, until the two meet.
+  for (const blue of [false, true]) {
+    const count = Math.max(2, Math.ceil(reach / 11)),
+      cord = Array.from({ length: count + 1 }, (_, i) => {
+        const far = (reach * i) / count,
+          p = at(blue ? all - far : far),
+          loose = slack * Math.min(1, far / 50),
+          wave = Math.sin(far * 0.062 + (blue ? 2 : 0) - stage.sway * 5);
+        return {
+          x: p.x + Math.cos(far * 0.03) * 2,
+          y: p.y + wave * loose * Math.min(1, (reach - far) / 24 + 0.35),
+        };
+      });
+    drawCord(stage.fx.floorSolid, cord, blue, smooth(k * 6), 8);
+  }
+}
+export function drawRope(stage: Stage, rope: Rope) {
+  const beam = stage.state.raid!.stormBeam!,
+    age = S.link.seconds - (beam.until - stage.time),
+    tight = stage.calm ? 1 : overshoot(age / TAUT),
+    show = stage.calm ? smooth(age / 0.12) : 1,
+    nodes = strung(
+      rope.points,
+      SHIN * tight,
+      stage.calm ? 0 : stage.time * 26 + 1,
+    );
+  stage.fx.essential(() => band(stage, rope.points, show));
+  layAlong(stage, nodes, TURN, twist(stage.sway), { alpha: show });
+  if (stage.calm) return;
+  // The knot in it runs from one to the other and back.
+  const long = nodes.length - 1,
+    turn = (age * 0.75) % 2,
+    far = Math.min(0.94, Math.max(0.06, turn < 1 ? turn : 2 - turn)) * long,
+    i = Math.min(long - 1, Math.floor(far)),
+    a = nodes[i],
+    b = nodes[i + 1],
+    p = between(a, b, far - i);
+  stage.put(
+    `knot-${Math.floor(stage.sway * 9) % 3}`,
+    p.x,
+    p.y,
+    mix(a.up, b.up, far - i),
+    { scale: 0.86, clear: true },
+  );
+}
+/** Snapped in its middle: each half flies back to its own twin. */
+export function drawSnapped(stage: Stage, g: Gone & Rope) {
+  const { points, age, seed } = g,
+    left = 1 - smooth((age - SNAPS * 0.5) / (SNAPS * 0.5));
+  if (stage.calm) {
+    layAlong(stage, strung(points, SHIN, 0), TURN, () => "rope-0", {
+      alpha: 1 - smooth(age / (SNAPS * 0.8)),
+    });
+    return;
+  }
+  const back = 1 - easeOut(age / SNAPS),
+    whip = Math.sin(age * 34) * 15 * back;
+  for (const end of [0, 1]) {
+    const from = points[end ? points.length - 1 : 0],
+      next = points[end ? points.length - 2 : 1],
+      // Bent round a post, it lets go of the post first.
+      to = points.length > 2 ? next : between(from, next, 0.5);
+    if (back > 0.04)
+      layAlong(
+        stage,
+        nodesBetween(
+          from,
+          between(from, to, back),
+          TURN,
+          (k) =>
+            mix(CHEST, SHIN, smooth(k * 2)) +
+            Math.sin(k * 5) * whip +
+            30 * k * (1 - back),
+        ),
+        TURN,
+        twist(age),
+        { alpha: left },
+      );
+  }
+  const middle =
+    points.length > 2 ? points[1] : between(points[0], points[1], 0.5);
+  drawSparks(
+    stage,
+    thrownRound(
+      middle.x,
+      middle.y,
+      10,
+      stage.low ? 5 : 11,
+      [90, 260],
+      [90, 230],
+      seed + Math.round(hash(seed) * 9),
+    ),
+    age,
+    SNAPS,
+    "both",
+    SHIN,
+  );
+}

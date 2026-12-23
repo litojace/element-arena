@@ -30,6 +30,8 @@ export interface Flat {
   /** Lines round, if asked for. */
   rings?: { x: number; y: number; r: number }[];
   triangles?: { x: number; y: number }[][];
+  /** Filled shapes, if asked for. */
+  shapes?: { x: number; y: number }[][];
 }
 /** The pictures `draw` puts up, with a raider (`me`) and warnings about. */
 export function pictured(
@@ -44,16 +46,23 @@ export function pictured(
     /** Reduce motion. */
     calm = false,
     time = 10,
+    /** More bodies in the fight. */
+    others = [] as object[],
   },
   draw: (stage: Stage) => void,
 ) {
   const placed: PicturePlace[] = [],
     boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450, angle: 0 },
-    marks: Record<string, (...at: number[]) => void> = {
-      fillCircle: (x, y, r) => flat.circles.push({ x, y, r }),
-      strokeCircle: (x, y, r) => flat.rings?.push({ x, y, r }),
-      fillRect: (x, y, w, h) => flat.boxes.push({ x, y, w, h }),
-      fillTriangle: (ax, ay, bx, by, cx, cy) =>
+    marks: Record<string, (...at: never[]) => void> = {
+      fillPoints: (points: { x: number; y: number }[]) =>
+        flat.shapes?.push(points),
+      fillCircle: (x: number, y: number, r: number) =>
+        flat.circles.push({ x, y, r }),
+      strokeCircle: (x: number, y: number, r: number) =>
+        flat.rings?.push({ x, y, r }),
+      fillRect: (x: number, y: number, w: number, h: number) =>
+        flat.boxes.push({ x, y, w, h }),
+      fillTriangle: (...[ax, ay, bx, by, cx, cy]: number[]) =>
         flat.triangles?.push([
           { x: ax, y: ay },
           { x: bx, y: by },
@@ -65,7 +74,7 @@ export function pictured(
       {
         get:
           (_, name) =>
-          (...at: number[]) => {
+          (...at: never[]) => {
             marks[String(name)]?.(...at);
             return ink;
           },
@@ -76,6 +85,7 @@ export function pictured(
       lavish: !low && !calm,
       reduced: calm,
       floorSolid: ink,
+      floor: ink,
       ground: ink,
       g: ink,
       solid: ink,
@@ -92,7 +102,7 @@ export function pictured(
       state(time, {
         events: [],
         raid: { seed: 1, phase: 3, pillars, warnings, ...raid },
-        players: [boss, { id: "me", hp: 100, ...me }],
+        players: [boss, { id: "me", hp: 100, ...me }, ...others],
       }),
       boss as never,
       sheet,

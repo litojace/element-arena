@@ -1,0 +1,36 @@
+// Which twin is which, and where a raider's or a twin's current is held.
+import type { Stage } from "../kit/stage";
+import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { currentOf } from "./palette";
+
+export interface Point {
+  x: number;
+  y: number;
+}
+/** How far over its ground a twin holds its current: its chest (px). */
+export const CHEST = 64;
+/** A twin's ground under its middle (px). */
+export const TWIN_FEET = 13;
+/** Over every raider and twin, under their numbers. */
+export const OVER_ALL = 2.95;
+
+/** Crackle, the blue one, comes second. */
+export const isBlue = (stage: Stage, id = stage.boss.id) =>
+  (stage.state.raid!.twins ?? []).findIndex((t) => t.id === id) === 1;
+/** What both share (the beam, the fields, a mark) is drawn with the first. */
+export const isFirst = (stage: Stage) => !isBlue(stage);
+export const ownColors = (stage: Stage) => currentOf(isBlue(stage));
+
+export const raiderAt = (stage: Stage, id: string) =>
+  stage.state.players.find((p) => p.id === id && !p.raidBoss && p.hp > 0);
+export const twinAt = (stage: Stage, id: string) =>
+  stage.state.players.find((p) => p.id === id && p.raidBoss && p.hp > 0);
+/** Where someone stands, from its middle. */
+export const feetOf = (p: Point): Point => ({
+  x: p.x,
+  y: p.y + WORLD_ART.fighterFeet,
+});
+export const between = (a: Point, b: Point, k: number): Point => ({
+  x: a.x + (b.x - a.x) * k,
+  y: a.y + (b.y - a.y) * k,
+});

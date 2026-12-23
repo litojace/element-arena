@@ -1,0 +1,319 @@
+// The Storm Twins' redrawn attacks: what they show is what hurts, every sign
+// is told by its shape, and nothing hides a raider.
+import { describe, expect, it } from "vitest";
+import {
+  ASCENDANT_STORM_TWINS as A,
+  STORM_TWINS as S,
+} from "../../packages/shared/src/raid";
+import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
+import sheet from "../../apps/client/src/boss-skills/sheets/storm-twins.json";
+import { layCable } from "../../apps/client/src/boss-skills/storm-twins/cable";
+import {
+  chainWarning,
+  drawChain,
+} from "../../apps/client/src/boss-skills/storm-twins/chain";
+import {
+  clapWarning,
+  drawClap,
+} from "../../apps/client/src/boss-skills/storm-twins/clap";
+import {
+  drawField,
+  fieldsNow,
+} from "../../apps/client/src/boss-skills/storm-twins/field";
+import {
+  drawHoops,
+  hoopsNow,
+} from "../../apps/client/src/boss-skills/storm-twins/mirror";
+import {
+  drawPolarity,
+  halvesNow,
+} from "../../apps/client/src/boss-skills/storm-twins/polarity";
+import {
+  drawRope,
+  ropeNow,
+  SHIN,
+} from "../../apps/client/src/boss-skills/storm-twins/rope";
+import { crossing } from "../../apps/client/src/boss-skills/storm-twins/rush";
+import { cast, type Flat, pictured } from "./boss-skills-stage";
+
+type Look = Parameters<typeof pictured>[1];
+type Draw = Parameters<typeof pictured>[2];
+const twins = [{ id: "raid-boss" }, { id: "raid-crackle" }],
+  crackle = { id: "raid-crackle", raidBoss: true, hp: 1, x: 1100, y: 450 };
+/** What a drawing puts up at one level, and what it covers on the floor. */
+function shown(low: boolean, { raid, ...rest }: Look, draw: Draw) {
+  const flat: Flat = { circles: [], boxes: [], rings: [], shapes: [] },
+    placed = pictured(
+      low,
+      {
+        boss: "storm-twins",
+        flat,
+        raid: { twins, ...raid },
+        others: [crackle],
+        ...rest,
+      },
+      draw,
+    );
+  return { placed, flat };
+}
+const LEVELS: [string, boolean, boolean][] = [
+  ["High", false, false],
+  ["Low", true, false],
+  ["Reduce motion", false, true],
+];
+const landed = (kind: Parameters<typeof cast>[0], age: number, more = {}) =>
+  ({ cast: cast(kind, more), age, landed: 10, kept: {} }) as Landing;
+
+describe.each(LEVELS)("on %s", (_, low, calm) => {
+  it("the rope's band is just as wide as it hurts, from twin to twin", () => {
+    const points = [
+        { x: 800, y: 450 },
+        { x: 950, y: 300 },
+        { x: 1100, y: 450 },
+      ],
+      { flat, placed } = shown(
+        low,
+        { calm, raid: { stormBeam: { points, post: 1, until: 11 } } },
+        (s) => drawRope(s, ropeNow(s)[0]),
+      );
+    expect(flat.shapes).toHaveLength(2);
+    for (const [i, [a, b, c, d]] of flat.shapes!.entries()) {
+      expect(Math.hypot(a.x - d.x, a.y - d.y)).toBeCloseTo(2 * S.link.width);
+      expect((a.x + d.x) / 2).toBeCloseTo(points[i].x);
+      expect((b.y + c.y) / 2).toBeCloseTo(points[i + 1].y);
+    }
+    // And the rope is over it, whole, wherever it can be jumped.
+    const rope = placed.filter((p) => p.frame.startsWith("rope-"));
+    expect(rope.length).toBeGreaterThanOrEqual(6);
+    for (const p of rope) expect(p.alpha).toBeGreaterThan(0.95);
+  });
+  it("a field's edge is its reach for as long as it is there", () => {
+    for (const left of [5.9, 3, 0.05]) {
+      const { flat, placed } = shown(
+        low,
+        {
+          calm,
+          raid: {
+            stormFields: [
+              {
+                id: 4,
+                x: 500,
+                y: 400,
+                radius: S.field.radius,
+                until: 10 + left,
+              },
+            ],
+          },
+        },
+        (s) => drawField(s, { ...fieldsNow(s)[0], until: 10 + left }),
+      );
+      expect(flat.circles).toEqual([{ x: 500, y: 400, r: S.field.radius }]);
+      for (const ring of flat.rings!) expect(ring.r).toBe(S.field.radius);
+      const lies = placed.find((p) => p.frame === "filings-0")!,
+        [, , width, , , , density] = sheet["filings-0"];
+      // As painted, the filings end just inside of it.
+      expect((width / 2 / density) * lies.scaleX * density).toBeLessThanOrEqual(
+        S.field.radius * 1.03,
+      );
+    }
+  });
+  it("+ and − are told by shape, not only by color", () => {
+    const { placed } = shown(
+      low,
+      {
+        calm,
+        raid: {
+          polarities: [
+            { playerId: "me", sign: 1, until: 12, cancelled: false },
+            { playerId: "p2", sign: -1, until: 12, cancelled: false },
+          ],
+        },
+        others: [crackle, { id: "p2", hp: 9, x: 300, y: 300 }],
+      },
+      (s) => drawPolarity(s, []),
+    );
+    expect(placed.map((p) => p.frame)).toEqual(["battery-0", "battery-1"]);
+  });
+});
+
+describe("the rope", () => {
+  it("is as high as a raider's shins between the twins", () => {
+    const y = 450;
+    const { placed } = shown(
+      false,
+      {
+        calm: true,
+        raid: {
+          stormBeam: {
+            points: [
+              { x: 700, y },
+              { x: 1300, y },
+            ],
+            until: 11,
+          },
+        },
+      },
+      (s) => drawRope(s, ropeNow(s)[0]),
+    );
+    const middle = placed.filter((p) => p.x > 850 && p.x < 1150);
+    expect(middle.length).toBeGreaterThan(3);
+    for (const p of middle) expect(y - p.y).toBeCloseTo(SHIN);
+  });
+});
+
+describe("Chain Lightning", () => {
+  it("hangs from the twin to the last raider it struck, at most 26 links", () => {
+    const points = [
+        { x: 300, y: 300 },
+        { x: 480, y: 300 },
+        { x: 480, y: 480 },
+      ],
+      { placed } = shown(
+        false,
+        { raid: { stormChain: { points, until: 11 } } },
+        (s) => drawChain(s, landed("chain-lightning", 0.3)),
+      ),
+      links = placed.filter((p) => p.frame.startsWith("link-"));
+    expect(links.length).toBeGreaterThan(18);
+    expect(links.length).toBeLessThanOrEqual(28);
+    for (const p of points)
+      expect(
+        Math.min(...links.map((l) => Math.hypot(l.x - p.x, l.y - (p.y - 6)))),
+      ).toBeLessThan(30);
+  });
+  it("is on its way before the hit and there when it lands", () => {
+    const w = {
+      kind: "chain-lightning",
+      id: 3,
+      startedAt: 9,
+      at: 10.02,
+      x: 300,
+      y: 450,
+      tx: 300,
+      ty: 450,
+      radius: 200,
+    };
+    const { placed } = shown(false, {}, (s) => chainWarning(s, w as never));
+    expect(Math.min(...placed.map((p) => p.x))).toBeLessThan(360);
+  });
+});
+
+describe("Thunderclap", () => {
+  it("fills its whole round the moment it lands", () => {
+    const { flat } = shown(false, {}, (s) =>
+      drawClap(s, landed("thunderclap", 0, { radius: S.clap.radius })),
+    );
+    expect(flat.circles).toContainEqual({ x: 800, y: 450, r: S.clap.radius });
+  });
+  it("never hides a raider behind a cymbal", () => {
+    const w = {
+      kind: "thunderclap",
+      id: 3,
+      startedAt: 9.4,
+      at: 10.6,
+      x: 800,
+      y: 450,
+      radius: S.clap.radius,
+    };
+    // Right behind the left one.
+    const { placed } = shown(false, { me: { x: 700, y: 390 } }, (s) =>
+      clapWarning(s, w as never),
+    );
+    expect(placed).toHaveLength(2);
+    expect(Math.min(...placed.map((p) => p.alpha!))).toBeLessThan(0.4);
+    expect(Math.max(...placed.map((p) => p.alpha!))).toBeGreaterThan(0.9);
+  });
+});
+
+describe("Polarity", () => {
+  it("only a half without its other is one that can go off", () => {
+    let held: string[] = [];
+    shown(
+      false,
+      {
+        raid: {
+          polarities: [
+            { playerId: "me", sign: 1, until: 12, cancelled: true },
+            { playerId: "p2", sign: -1, until: 12, cancelled: false },
+          ],
+        },
+        others: [crackle, { id: "p2", hp: 9, x: 300, y: 300 }],
+      },
+      (s) => {
+        held = halvesNow(s).map((h) => h.key);
+        expect(drawPolarity(s, [])).toBeUndefined();
+      },
+    );
+    expect(held).toEqual(["half-p2"]);
+  });
+});
+
+describe("Mirror Charge", () => {
+  it.each([0, 1, 4, 6])("has a hoop for each hit it needs after %i", (hits) => {
+    const { placed } = shown(
+      false,
+      {
+        raid: {
+          stormMirror: {
+            startedAt: 5,
+            until: 12,
+            signs: [],
+            twins: [{ id: "raid-boss", sign: 1, need: 6, hits }],
+          },
+        },
+      },
+      (s) => drawHoops(s, hoopsNow(s)),
+    );
+    // Its far half and its near half, each on its own side of the twin.
+    expect(placed.filter((p) => p.frame === "hoop-1")).toHaveLength(6 - hits);
+    expect(placed.filter((p) => p.frame === "hoop-0")).toHaveLength(6 - hits);
+  });
+});
+
+describe("Short Circuit", () => {
+  it.each([
+    [500, 300, 1100, 620],
+    [1100, 620, 500, 300],
+    [700, 200, 700, 700],
+  ])("lies from %i,%i to %i,%i, as broad as it counts", (x, y, tx, ty) => {
+    const { placed } = shown(false, {}, (s) =>
+        layCable(s, { x, y, tx, ty, radius: A.short.width }, 2, {}),
+      ),
+      long = Math.hypot(tx - x, ty - y);
+    // End to end, with no gap and nothing past a twin.
+    let covered = 0;
+    for (const p of placed) {
+      const [, , width] = sheet[p.frame as keyof typeof sheet] as number[];
+      covered += width * Math.abs(p.scaleX!);
+    }
+    expect(covered / long).toBeGreaterThan(0.98);
+    expect(covered / long).toBeLessThan(1.06);
+    // Gold is Fizz's end, whichever way it lies.
+    const near = placed.reduce((a, b) =>
+      Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b,
+    );
+    expect(near.frame).toBe("cable-0");
+    expect(placed.filter((p) => p.frame.startsWith("tear-"))).toHaveLength(1);
+  });
+});
+
+describe("Twin Rush", () => {
+  it("finds where two lanes cross, if they do", () => {
+    const at = crossing(
+      { x: 0, y: 0 },
+      { x: 100, y: 100 },
+      { x: 0, y: 100 },
+      { x: 100, y: 0 },
+    )!;
+    expect(at.point).toEqual({ x: 50, y: 50 });
+    expect(at.at).toBeCloseTo(Math.hypot(50, 50));
+    expect(
+      crossing(
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 0, y: 50 },
+        { x: 100, y: 50 },
+      ),
+    ).toBeUndefined();
+  });
+});

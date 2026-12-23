@@ -156,7 +156,7 @@ function tick(g: G, x: number, y: number, s: number) {
       .strokePath();
 }
 /** A row of pips centred at (x, y): `on` of `n` lit (gold), the rest hollow. */
-function pips(g: G, x: number, y: number, n: number, on: number) {
+export function pips(g: G, x: number, y: number, n: number, on: number) {
   const gap = 15;
   for (let i = 0; i < n; i++) {
     const px = x + (i - (n - 1) / 2) * gap;

@@ -1,0 +1,156 @@
+// Chain Lightning: a chain of solid links, swung round the twin and thrown at
+// its raider, on from there to the next one near.
+import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import type { Landing } from "../kit/landings";
+import { blend, clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
+import type { Stage } from "../kit/stage";
+import { type Throw, thrownRound } from "../kit/thrown";
+import { drawSparks, layAlong, type Node, nodesBetween } from "./current";
+import { STORM } from "./palette";
+import { between, CHEST, feetOf, isBlue, type Point } from "./twins";
+
+export const CHAIN_LIFE = 1.15;
+/** A link as painted, end to end, and how far apart they hang (px). */
+const LINK = 41,
+  PITCH = 29;
+/** The most links in one throw. */
+const MOST = 26;
+/** How high it flies: at a raider's chest (px). */
+const HIGH = 27;
+/** When it leaves the twin (of its wind-up), and how long each jump takes (s). */
+const LEAVES = 0.86,
+  JUMPS = 0.07;
+/** When it goes dark, and has fallen (s). */
+const DARK = 0.42,
+  DOWN = 0.62;
+
+/** Links lie flat and on edge in turn. */
+const linkOf = (blue: boolean) => (i: number) =>
+  `link-${(blue ? 2 : 0) + (i % 2)}`;
+/** Each link reaches a little into the next. */
+const REACH = LINK - 12;
+
+export function chainWarning(stage: Stage, w: RaidWarning) {
+  const k = stage.progress(w),
+    blue = isBlue(stage),
+    { x, y } = stage.boss,
+    links = Math.round((stage.low ? 6 : 9) * smooth(k / 0.6)),
+    thrown = clamp((k - LEAVES) / (1 - LEAVES));
+  // Swung round it at the chest, faster and faster.
+  const turn = stage.sway * (6 + 5 * k);
+  if (thrown < 0.5)
+    for (let i = 0; i < links; i++) {
+      const a = turn - i * 0.5;
+      stage.put(
+        linkOf(blue)(i),
+        x + Math.cos(a) * 60,
+        y + 13,
+        CHEST - Math.sin(a) * 17,
+        {
+          scale: 0.86,
+          turn: Math.atan2(Math.cos(a) * 17, -Math.sin(a) * 60),
+          alpha: smooth(k * 6) * (1 - smooth(thrown * 2)),
+          depth: Math.sin(a) > 0 ? stage.beforeBoss() : stage.behindBoss(),
+        },
+      );
+    }
+  if (thrown > 0) {
+    const from = { x, y: y + 13 },
+      to = feetOf(w);
+    throwLinks(stage, [from, between(from, to, easeOut(thrown))], blue);
+  }
+}
+function throwLinks(stage: Stage, [from, to]: [Point, Point], blue: boolean) {
+  layAlong(
+    stage,
+    nodesBetween(from, to, PITCH * 1.35, (k) => mix(CHEST, HIGH, k)),
+    REACH,
+    linkOf(blue),
+    {},
+  );
+}
+/** Who it runs through: the twin, then each raider it struck, in turn. */
+export function struck(stage: Stage, hit: Landing<{ through: Point[] }>) {
+  const { cast: c, kept } = hit,
+    chain = stage.state.raid!.stormChain;
+  return (kept.through ??= [
+    { x: stage.boss.x, y: stage.boss.y + 13 },
+    ...(chain?.points.length ? chain.points : [{ x: c.x, y: c.y }]).map(feetOf),
+  ]);
+}
+export function drawChain(
+  stage: Stage,
+  hit: Landing<{ through: Point[]; sparks: Throw[][] }>,
+) {
+  const through = struck(stage, hit),
+    { cast: c, age, kept } = hit,
+    blue = isBlue(stage),
+    longs = through
+      .slice(1)
+      .map((b, i) => Math.hypot(b.x - through[i].x, b.y - through[i].y)),
+    all = longs.reduce((a, b) => a + b, 0),
+    pitch = Math.max(PITCH, all / MOST),
+    dark = smooth((age - DARK) / 0.14),
+    fell = clamp((age - DARK) / (DOWN - DARK)),
+    // It drops and hops once.
+    high = 1 - fell ** 2 + (fell >= 1 ? hop(age - DOWN) : 0),
+    left = 1 - smooth((age - 0.72) / 0.4),
+    tint = blend(0xffffff, 0x4d5a75, dark);
+  let first = 0;
+  for (let i = 1; i < through.length; i++) {
+    const came = stage.calm ? 1 : clamp((age - (i - 1) * JUMPS) / JUMPS + 0.15);
+    if (came <= 0) break;
+    const from = i === 1 ? CHEST : HIGH,
+      shake = (1 - dark) * (stage.calm ? 0 : 3.4),
+      nodes: Node[] = nodesBetween(
+        through[i - 1],
+        between(through[i - 1], through[i], came),
+        pitch,
+        (k) =>
+          Math.max(
+            4,
+            mix(from, HIGH, smooth(k * 3)) * high +
+              Math.sin(k * 9 + age * 60) * shake,
+          ),
+      ),
+      start = first;
+    layAlong(
+      stage,
+      nodes,
+      Math.min(REACH, pitch),
+      (n) => linkOf(blue)(start + n),
+      {
+        alpha: left,
+        tint,
+      },
+    );
+    first += nodes.length - 1;
+  }
+  // The bite at each it struck.
+  kept.sparks ??= through
+    .slice(1)
+    .map((p, i) =>
+      thrownRound(
+        p.x,
+        p.y,
+        12,
+        stage.low ? 4 : 8,
+        [80, 220],
+        [110, 260],
+        c.id + i * 40,
+      ),
+    );
+  if (stage.calm) return;
+  for (const [i, sparks] of kept.sparks.entries())
+    drawSparks(stage, sparks, age - i * JUMPS, 0.55, blue, HIGH * 0.5);
+  // Its rattle, going out: a last blink here and there along it.
+  if (age > DARK && age < 0.8 && !stage.low)
+    for (let i = 1; i < through.length; i++) {
+      const p = between(through[i - 1], through[i], hash(c.id + i));
+      stage.fx.solid
+        .fillStyle(STORM.spark, 1 - smooth((age - DARK) / 0.38))
+        .fillCircle(p.x, p.y - 8, 3);
+    }
+}
+const hop = (since: number) =>
+  Math.max(0, Math.sin(clamp(since / 0.16) * (TAU / 2))) * 0.28;

@@ -12,6 +12,7 @@ import { drawLumiwickSkills } from "./lumiwick";
 import { Stage } from "./kit/stage";
 import { drawPrismellSkills } from "./prismell";
 import { drawSnoozakuSkills } from "./snoozaku";
+import { drawStormTwinsSkills } from "./storm-twins";
 import { bossSkillsOf } from "./switch";
 import { drawTidelotlSkills } from "./tidelotl";
 
@@ -22,6 +23,7 @@ const DRAWN = {
   somnara: drawSnoozakuSkills,
   prismatail: drawPrismellSkills,
   emberwing: drawLumiwickSkills,
+  "storm-twins": drawStormTwinsSkills,
 };
 
 /** The most pictures one frame of a fight shows at once. */
