@@ -16,7 +16,7 @@ import { drawPrismellSkills } from "../../apps/client/src/boss-skills/prismell";
 import { drawSnoozakuSkills } from "../../apps/client/src/boss-skills/snoozaku";
 import type { RedrawnBoss } from "../../apps/client/src/boss-skills/switch";
 import { drawTidelotlSkills } from "../../apps/client/src/boss-skills/tidelotl";
-import { cast, pictured } from "./boss-skills-stage";
+import { cast, type Flat, pictured } from "./boss-skills-stage";
 
 /*
  * Reduce motion (apps/client/src/boss-skills/kit/calm.ts): every attack shows
@@ -56,7 +56,10 @@ const BOSSES: [RedrawnBoss, typeof drawCragmuffSkills, Kind[]][] = [
   ],
 ];
 const LANDS = 10,
-  STEP = 1 / 30;
+  STEP = 1 / 30,
+  /** It holds its strike this long, and by then it is over (s after the hit). */
+  STRUCK = 0.3,
+  OVER = 0.5;
 
 /** What an attack puts up in each frame from its warning to its end. */
 function played(
@@ -76,17 +79,26 @@ function played(
       startedAt: LANDS - 1.4,
       pools: [{ x: 300, y: 300, radius: 90 }],
     },
-    frames: { time: number; placed: PicturePlace[] }[] = [];
+    frames: {
+      time: number;
+      placed: PicturePlace[];
+      glows: number[];
+      flat: Flat;
+    }[] = [];
   let engine: object | undefined;
   for (let time = LANDS - 1.4; time < LANDS + 2; time += STEP) {
     const age = time - LANDS,
       casts = age >= 0 && age < 0.85 ? [{ ...warning, age } as BossCast] : [];
+    const glows: number[] = [],
+      flat: Flat = { circles: [], boxes: [] };
     const placed = pictured(
       false,
       {
         boss,
         calm,
         time,
+        glows,
+        flat,
         warnings: age < 0 ? [warning] : [],
         me: { x: 1500, y: 860 },
         raid: { revealUntil: 99, floodUntil: 0 },
@@ -97,7 +109,7 @@ function played(
         draw(stage, follow, casts, time);
       },
     );
-    frames.push({ time, placed });
+    frames.push({ time, placed, glows, flat });
   }
   return frames;
 }
@@ -117,12 +129,13 @@ const posed = (placed: PicturePlace[], kind: Kind) =>
 for (const [boss, draw, kinds] of BOSSES)
   describe(`${boss} with Reduce motion`, () => {
     it.each(kinds)(
-      "%s holds one picture before the hit and one after",
+      "%s holds one picture before the hit, then its strike and what is left",
       (kind) => {
         const calm = played(boss, draw, kind, true);
         for (const part of [
           calm.filter((f) => f.time < LANDS),
-          calm.filter((f) => f.time >= LANDS),
+          calm.filter((f) => f.time >= LANDS && f.time < LANDS + STRUCK),
+          calm.filter((f) => f.time >= LANDS + OVER),
         ]) {
           const seen = new Set(
               part.map((f) => posed(f.placed, kind)).filter(Boolean),
@@ -137,10 +150,9 @@ for (const [boss, draw, kinds] of BOSSES)
           // It comes and goes over a few frames.
           for (const [i, now] of strength.entries())
             if (i) expect(Math.abs(now - strength[i - 1])).toBeLessThan(0.55);
-          if (part[0].time >= LANDS) {
+          if (part[0].time >= LANDS && part[0].time < LANDS + STRUCK)
             expect(Math.max(...strength)).toBeGreaterThan(0.3);
-            expect(strength.at(-1)).toBe(0);
-          }
+          if (part[0].time >= LANDS + OVER) expect(strength.at(-1)).toBe(0);
         }
       },
     );
@@ -187,4 +199,43 @@ it("holds a boss's own moment at its own best age", () => {
   hold();
   hold({ beaten: 1.25 });
   expect(ages).toEqual([STILL_MOMENT.beaten, 1.25]);
+});
+
+/*
+ * What a hit leaves is harmless, and must look it: held at its strike it would
+ * glow for a second and more, as if it still burned.
+ */
+const HOT = /^(split-[01]|star-4)$/;
+it.each([
+  { boss: "grumblecrag", draw: drawCragmuffSkills, kind: "slam" },
+  { boss: "grumblecrag", draw: drawCragmuffSkills, kind: "share" },
+  { boss: "grumblecrag", draw: drawCragmuffSkills, kind: "eruption" },
+  { boss: "grumblecrag", draw: drawCragmuffSkills, kind: "fissure" },
+  { boss: "grumblecrag", draw: drawCragmuffSkills, kind: "twin-slam" },
+  { boss: "somnara", draw: drawSnoozakuSkills, kind: "falling-stars" },
+] as const)(
+  "$kind has gone cold half a second on, with Reduce motion",
+  ({ boss, draw, kind }) => {
+    const after = played(boss, draw, kind, true).filter(
+      (f) => f.time > LANDS + OVER,
+    );
+    expect(after.flatMap((f) => f.glows).filter((a) => a > 0.02)).toEqual([]);
+    expect(
+      after.flatMap((f) => f.placed).filter((p) => HOT.test(p.frame)),
+    ).toEqual([]);
+    // Nor is the circle that hit still filled.
+    expect(
+      after.flatMap((f) => f.flat.circles).filter((c) => c.r > 100),
+    ).toEqual([]);
+    // Yet it is there to see.
+    expect(after[0].placed.length).toBeGreaterThan(0);
+  },
+);
+it("sinks the volley's boulders with Reduce motion too: no cover", () => {
+  const sunk = played("grumblecrag", drawCragmuffSkills, "volley", true)
+    .filter((f) => f.time > LANDS + OVER)
+    .flatMap((f) => f.placed)
+    .filter((p) => p.frame.startsWith("sunk"));
+  expect(sunk.length).toBeGreaterThan(0);
+  for (const p of sunk) expect(p.scaleY / p.scaleX).toBeLessThan(0.6);
 });

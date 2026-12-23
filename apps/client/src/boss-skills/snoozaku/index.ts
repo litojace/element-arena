@@ -49,7 +49,7 @@ const ATTACKS: Attacks = {
   },
   "falling-stars": {
     life: STARS_LIFE,
-    still: { warning: false, hit: 0.12 },
+    still: { warning: false, hit: 0.12, over: 0.62 },
     warning: starWarning,
     hit: drawStar,
   },

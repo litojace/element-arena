@@ -51,6 +51,7 @@ export function drawAttacks(
       stage.calm ? Math.min(life, goneBy(clearsAt(hit, stage.state))) : life,
       still?.hit ?? STILL.hit,
       draw,
+      still?.over,
     );
   }
 }

@@ -1,6 +1,6 @@
 // Reduce motion: every attack keeps its new picture, held still. It fades in
-// where it strikes, stays a moment and fades out; nothing leaps, turns or
-// spreads. What the fight itself moves (a wave, a bubble) moves as it does.
+// where it strikes, stays a moment, melts into what is left once it is over
+// (cold, dull) and fades out; nothing leaps, turns or spreads. What the fight itself moves (a wave, a bubble) moves as it does.
 import type Phaser from "phaser";
 import type { Fx } from "../../fx-engine";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
@@ -17,6 +17,8 @@ export interface Still {
   warning?: number | boolean;
   /** Of what it leaves: its age (s). `true`: it follows the fight as it goes. */
   hit?: number | boolean;
+  /** The age that shows it over: what glowed is out, what stood is down. */
+  over?: number;
 }
 export const STILL = { warning: 0.7, hit: 0.3 } as const;
 /** A boss's own moments. Hurt comes many times a second: never held. */
@@ -31,22 +33,33 @@ const COMES = 0.12,
   GOES = 0.42;
 /** A wind-up's picture gives way to its strike over this long (s). */
 const HANDS_OVER = 0.1;
+/** A strike is held this long, then gives way to what is left (s). */
+const HOLDS = 0.3,
+  MELTS = 0.2;
 
 /**
  * Draws something that happened at its age now or, under Reduce motion, held
- * at one age and faded in and out over its `life`.
+ * at one age (then at the age it is `over`), faded in and out over its `life`.
  */
-export function play<T extends { age: number }>(
+export function play<T extends { age: number; warned?: number }>(
   stage: Stage,
   it: T,
   life: number,
   held: number | boolean,
   draw: (stage: Stage, it: T) => void,
+  over?: number,
 ) {
   if (!stage.calm || held === true) return draw(stage, it);
   const show = swell(it.age, life, COMES, GOES);
-  if (held !== false && it.age < life && show > 0.01)
-    draw(stage.still(show), { ...it, age: held });
+  if (held === false || it.age >= life || show <= 0.01) return;
+  const melted = over === undefined ? 0 : clamp((it.age - HOLDS) / MELTS),
+    // The one comes up over the other before that goes: nothing shows through.
+    strike = show * (1 - smooth(melted * 2 - 1)),
+    after = show * smooth(melted * 2);
+  if (strike > 0.01) draw(stage.still(strike), { ...it, age: held });
+  // `life` already ends it early for the next warning.
+  if (after > 0.01)
+    draw(stage.still(after), { ...it, age: over!, warned: undefined });
 }
 /** One of a boss's own moments; `held` where another age tells its own best. */
 export const playMoment = (

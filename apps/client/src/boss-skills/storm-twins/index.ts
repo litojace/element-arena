@@ -59,13 +59,13 @@ const ATTACKS: Attacks = {
   },
   "twin-rush": {
     life: RUSH_LIFE,
-    still: { warning: 0.8, hit: 0.4 },
+    still: { warning: 0.8, hit: 0.4, over: 0.9 },
     warning: rushWarning,
     hit: drawRush,
   },
   "chain-lightning": {
     life: CHAIN_LIFE,
-    still: { warning: 0.7, hit: 0.3 },
+    still: { warning: 0.7, hit: 0.3, over: 0.65 },
     warning: chainWarning,
     hit: drawChain,
   },
@@ -77,21 +77,21 @@ const ATTACKS: Attacks = {
   },
   thunderclap: {
     life: CLAP_LIFE,
-    still: { warning: 0.6, hit: 0.04 },
+    still: { warning: 0.6, hit: 0.04, over: 0.5 },
     warning: clapWarning,
     hit: drawClap,
   },
   // The Ascendant's.
   "mirror-charge": {
     life: BURST_LIFE,
-    still: { warning: 0.6, hit: 0.25 },
+    still: { warning: 0.6, hit: 0.25, over: 0.5 },
     warning: overloadWarning,
     hit: drawBurst,
   },
   "short-circuit": {
     life: SHORT_LIFE,
     // Its count of who stands on it has to be live.
-    still: { warning: true, hit: 0.12 },
+    still: { warning: true, hit: 0.12, over: 0.55 },
     warning: shortWarning,
     hit: drawShort,
   },

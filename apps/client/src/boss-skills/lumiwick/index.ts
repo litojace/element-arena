@@ -42,7 +42,7 @@ const ATTACKS: Attacks = {
   },
   "wing-gust": {
     life: GUST_LIFE,
-    still: { warning: 0.8, hit: 0.3 },
+    still: { warning: 0.8, hit: 0.3, over: 0.5 },
     warning: gustWarning,
     hit: drawGust,
   },
@@ -61,20 +61,20 @@ const ATTACKS: Attacks = {
   "heat-mark": {
     life: SEAL_LIFE,
     // Its candle tells the time: it burns down as ever.
-    still: { warning: true, hit: 0.2 },
+    still: { warning: true, hit: 0.2, over: 0.8 },
     warning: sealWarning,
     hit: drawSealBreak,
   },
   // The Ascendant's.
   "snuff-gale": {
     life: GALE_LIFE,
-    still: { warning: 0.7, hit: 0.25 },
+    still: { warning: 0.7, hit: 0.25, over: 0.9 },
     warning: galeWarning,
     hit: drawGale,
   },
   "bound-wicks": {
     life: SNAP_LIFE,
-    still: { warning: true, hit: 0.1 },
+    still: { warning: true, hit: 0.1, over: 0.5 },
     warning: wicksWarning,
     hit: drawSnap,
   },

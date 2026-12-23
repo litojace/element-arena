@@ -50,6 +50,8 @@ export function pictured(
     time = 10,
     /** More bodies in the fight. */
     others = [] as object[],
+    /** How strong each light it puts up is, if asked for. */
+    glows = [] as number[],
   },
   draw: (stage: Stage) => void,
 ) {
@@ -104,7 +106,7 @@ export function pictured(
   draw(
     new Stage(
       fx as never,
-      () => {},
+      (_x, _y, _r, _color, alpha) => void glows.push(alpha),
       state(time, {
         events: [],
         raid: { seed: 1, phase: 3, pillars, warnings, ...raid },

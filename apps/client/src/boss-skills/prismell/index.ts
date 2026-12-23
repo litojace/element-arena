@@ -23,7 +23,7 @@ import {
 } from "./umbral";
 
 const LANCE = {
-  still: { warning: 0.9, hit: 0.1 },
+  still: { warning: 0.9, hit: 0.1, over: 0.7 },
   life: LANCE_LIFE,
   warning: lanceWarning,
   hit: drawLance,
@@ -33,32 +33,32 @@ const ATTACKS: Attacks = {
   refraction: LANCE,
   "fan-display": {
     life: FAN_LIFE,
-    still: { warning: 0.95, hit: 0.2 },
+    still: { warning: 0.95, hit: 0.2, over: 0.7 },
     warning: fanWarning,
     hit: drawFan,
   },
   glare: {
     life: GLARE_LIFE,
-    still: { warning: 0.95, hit: 0.12 },
+    still: { warning: 0.95, hit: 0.12, over: 0.6 },
     warning: glareWarning,
     hit: drawGlare,
   },
   "halo-crush": {
     life: HALO_LIFE,
-    still: { warning: 0.92, hit: 0.2 },
+    still: { warning: 0.92, hit: 0.2, over: 0.65 },
     warning: haloWarning,
     hit: drawHalo,
   },
   // The Ascendant's.
   eclipse: {
     life: ECLIPSE_LIFE,
-    still: { warning: 0.85, hit: 0.2 },
+    still: { warning: 0.85, hit: 0.2, over: 0.9 },
     warning: eclipseWarning,
     hit: drawEclipse,
   },
   "umbral-prism": {
     life: UMBRAL_LIFE,
-    still: { warning: 0.5, hit: 0.2 },
+    still: { warning: 0.5, hit: 0.2, over: 0.6 },
     warning: umbralWarning,
     hit: drawBurst,
   },

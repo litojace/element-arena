@@ -24,7 +24,7 @@ import { drawVolley, VOLLEY_LIFE, volleyWarning } from "./volley";
 
 const SLAM: Attack = {
   life: SLAM_LIFE,
-  still: { warning: 0.9 },
+  still: { warning: 0.9, over: 0.6 },
   warning: slamWarning,
   hit: drawSlam,
 };
@@ -34,23 +34,28 @@ const ATTACKS: Attacks = {
   charge: { life: CHARGE_LIFE, still: { hit: true }, hit: drawCharge },
   volley: {
     life: VOLLEY_LIFE,
-    still: { warning: false },
+    still: { warning: false, over: 0.8 },
     warning: volleyWarning,
     hit: drawVolley,
   },
   debris: {
     life: DEBRIS_LIFE,
-    still: { warning: 0.6 },
+    still: { warning: 0.6, over: 0.6 },
     warning: debrisWarning,
     hit: drawDebris,
   },
   eruption: {
     life: ERUPTION_LIFE,
-    still: { warning: 0.95 },
+    still: { warning: 0.95, over: 0.6 },
     warning: eruptionWarning,
     hit: drawEruption,
   },
-  share: { life: METEOR_LIFE, warning: meteorWarning, hit: drawMeteor },
+  share: {
+    life: METEOR_LIFE,
+    still: { over: 0.8 },
+    warning: meteorWarning,
+    hit: drawMeteor,
+  },
   // The Ascendant's.
   avalanche: {
     life: CHARGE_LIFE,
@@ -60,7 +65,7 @@ const ATTACKS: Attacks = {
   },
   fissure: {
     life: FISSURE_LIFE,
-    still: { warning: 0.9 },
+    still: { warning: 0.9, over: 0.6 },
     warning: fissureWarning,
     hit: drawFissure,
   },
