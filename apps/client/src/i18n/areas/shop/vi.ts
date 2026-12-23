@@ -902,7 +902,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.steamworks-frame.text": "Viền đồng răng cưa có chìa lên dây cót",
   "shop.look.steamworks-victory": "Kết màn Tháp Đồng Hồ",
   "shop.look.steamworks-victory.text":
-    "Đồng hồ lớn điểm mười hai giờ sau lưng bạn",
+    "Đồng hồ lớn điểm mười hai giờ bên cạnh bạn",
   "shop.look.borealis-aura": "Hào quang Bắc Cực Quang",
   "shop.look.borealis-aura.text": "Màn ánh sáng dâng lên quanh bạn",
   "shop.look.borealis-entrance": "Ra sân Trời Sa",
@@ -938,7 +938,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.rainbow-entrance": "Ra sân Cầu Vồng",
   "shop.look.rainbow-entrance.text": "Đáp xuống chân cầu vồng",
   "shop.look.balloon-victory": "Kết màn Bóng Bay",
-  "shop.look.balloon-victory.text": "Bóng bay bay lên sau lưng bạn",
+  "shop.look.balloon-victory.text": "Bóng bay bay lên ở hai bên bạn",
   "shop.look.disco-victory": "Kết màn Disco",
   "shop.look.disco-victory.text": "Quả cầu disco xoay và đèn quét sàn",
 

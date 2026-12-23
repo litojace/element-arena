@@ -822,7 +822,7 @@ const lines: Lines<typeof raidData> = {
     "Luciérnagas de luz de farol giran bajo tus pies",
   "raid.reward.crescent-bow": "Reverencia Lunar",
   "raid.reward.crescent-bow.description":
-    "Una luna creciente sale tras de ti mientras haces una reverencia",
+    "Un gato de tinta llega en una luna creciente y hace una reverencia",
   "raid.reward.crescent-bow.goal":
     "Hazaña: nadie golpea una copia en toda la partida",
   "raid.reward.moonrunner": "Corredor Lunar",
@@ -848,7 +848,7 @@ const lines: Lines<typeof raidData> = {
     "Notas musicales flotantes giran bajo tu luchador",
   "raid.reward.sweet-dreams": "Dulces Sueños",
   "raid.reward.sweet-dreams.description":
-    "Un baku soñador flota en una nube estrellada tras de ti",
+    "Un baku soñador duerme en una nube estrellada tras de ti",
   "raid.reward.sweet-dreams.goal":
     "Hazaña: resuelve un sueño y gana sin runas equivocadas ni tiempos agotados",
   "raid.reward.daydream-dash": "Sprint Soñador",

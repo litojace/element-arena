@@ -816,7 +816,7 @@ export const raidData = {
     "Fireflies of lantern light circle beneath you",
   "raid.reward.crescent-bow": "Crescent Bow",
   "raid.reward.crescent-bow.description":
-    "A crescent moon rises behind you as you take a bow",
+    "An inky cat rides in on a crescent moon and takes a bow",
   "raid.reward.crescent-bow.goal": "Feat: nobody hits a copy all run",
   "raid.reward.moonrunner": "Moonrunner",
   "raid.reward.lone-lantern": "Lone Lantern",
@@ -839,7 +839,7 @@ export const raidData = {
     "Floating musical notes circle beneath your fighter",
   "raid.reward.sweet-dreams": "Sweet Dreams",
   "raid.reward.sweet-dreams.description":
-    "A little dream baku drifts through a starry cloud behind you",
+    "A little dream baku naps on a starry cloud behind you",
   "raid.reward.sweet-dreams.goal":
     "Feat: solve a dream and finish with no wrong runes or timeouts",
   "raid.reward.daydream-dash": "Daydream Dash",

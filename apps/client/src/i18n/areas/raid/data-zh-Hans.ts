@@ -690,7 +690,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.nightmote": "夜萤光环",
   "raid.reward.nightmote.description": "灯笼光的萤火虫在你脚下环绕",
   "raid.reward.crescent-bow": "新月谢幕",
-  "raid.reward.crescent-bow.description": "你鞠躬时，新月在身后升起",
+  "raid.reward.crescent-bow.description": "墨猫乘着新月登场，鞠躬致意",
   "raid.reward.crescent-bow.goal": "壮举：整局没有人打到分身",
   "raid.reward.moonrunner": "追月者",
   "raid.reward.lone-lantern": "孤灯",
@@ -709,7 +709,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.lullaby-aura": "摇篮曲光环",
   "raid.reward.lullaby-aura.description": "飘浮的音符在英雄脚下环绕",
   "raid.reward.sweet-dreams": "好梦",
-  "raid.reward.sweet-dreams.description": "一只小梦貘在你身后的星云里飘过",
+  "raid.reward.sweet-dreams.description": "一只小梦貘在你身后的星云上打盹",
   "raid.reward.sweet-dreams.goal":
     "壮举：解开一个梦并通关，没有踩错符文也没有超时",
   "raid.reward.daydream-dash": "白日梦冲刺",

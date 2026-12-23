@@ -892,7 +892,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.steamworks-frame": "歯車フレーム",
   "shop.look.steamworks-frame.text": "ゼンマイ鍵付きのギザギザ真ちゅうのふち",
   "shop.look.steamworks-victory": "時計塔・フィナーレ",
-  "shop.look.steamworks-victory.text": "後ろで大時計が12時を打つ",
+  "shop.look.steamworks-victory.text": "隣で大時計が12時を打つ",
   "shop.look.borealis-aura": "北極光オーラ",
   "shop.look.borealis-aura.text": "光のカーテンがまわりに立ちのぼる",
   "shop.look.borealis-entrance": "天降り登場",
@@ -926,7 +926,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.rainbow-entrance": "虹の登場",
   "shop.look.rainbow-entrance.text": "虹のふもとに着地",
   "shop.look.balloon-victory": "風船フィナーレ",
-  "shop.look.balloon-victory.text": "後ろで風船がふわふわ上がる",
+  "shop.look.balloon-victory.text": "両側で風船がふわふわ上がる",
   "shop.look.disco-victory": "ディスコ・フィナーレ",
   "shop.look.disco-victory.text": "ミラーボールが回って光がフロアを照らす",
 

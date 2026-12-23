@@ -917,7 +917,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.steamworks-frame.text":
     "Un borde dentado de latón con llave de cuerda",
   "shop.look.steamworks-victory": "Final Torre del Reloj",
-  "shop.look.steamworks-victory.text": "Un gran reloj da las doce detrás de ti",
+  "shop.look.steamworks-victory.text": "Un gran reloj da las doce a tu lado",
   "shop.look.borealis-aura": "Aura Aurora Boreal",
   "shop.look.borealis-aura.text": "Cortinas de luz se alzan a tu alrededor",
   "shop.look.borealis-entrance": "Entrada Cielo que Cae",
@@ -958,7 +958,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.rainbow-entrance": "Entrada Arcoíris",
   "shop.look.rainbow-entrance.text": "Aterriza al pie de un arcoíris",
   "shop.look.balloon-victory": "Final Globos",
-  "shop.look.balloon-victory.text": "Globos suben detrás de ti",
+  "shop.look.balloon-victory.text": "Suben globos a ambos lados de ti",
   "shop.look.disco-victory": "Final Disco",
   "shop.look.disco-victory.text":
     "Una bola disco gira y las luces barren la pista",

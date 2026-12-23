@@ -874,7 +874,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.steamworks-frame": "톱니 프레임",
   "shop.look.steamworks-frame.text": "태엽 열쇠가 달린 톱니 황동 테두리",
   "shop.look.steamworks-victory": "시계탑 피날레",
-  "shop.look.steamworks-victory.text": "뒤에서 큰 시계가 12시를 쳐요",
+  "shop.look.steamworks-victory.text": "옆에서 큰 시계가 12시를 쳐요",
   "shop.look.borealis-aura": "북극광 오라",
   "shop.look.borealis-aura.text": "빛의 커튼이 주변에 피어올라요",
   "shop.look.borealis-entrance": "하늘에서 등장",
@@ -908,7 +908,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.rainbow-entrance": "무지개 등장",
   "shop.look.rainbow-entrance.text": "무지개 끝에 착지",
   "shop.look.balloon-victory": "풍선 피날레",
-  "shop.look.balloon-victory.text": "뒤에서 풍선이 둥실둥실",
+  "shop.look.balloon-victory.text": "양옆에서 풍선이 둥실둥실",
   "shop.look.disco-victory": "디스코 피날레",
   "shop.look.disco-victory.text": "미러볼이 돌며 무대를 비춰요",
 

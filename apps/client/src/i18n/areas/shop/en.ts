@@ -925,7 +925,7 @@ export const shop = {
     "A toothed brass border with a wind-up key",
   "shop.look.steamworks-victory": "Clock-tower victory",
   "shop.look.steamworks-victory.text":
-    "A great clock strikes twelve behind you",
+    "A great clock strikes twelve beside you",
   "shop.look.borealis-aura": "Northern-lights aura",
   "shop.look.borealis-aura.text": "Curtains of light rise around you",
   "shop.look.borealis-entrance": "Skyfall entrance",
@@ -963,7 +963,7 @@ export const shop = {
   "shop.look.rainbow-entrance": "Rainbow entrance",
   "shop.look.rainbow-entrance.text": "Land at the foot of a rainbow",
   "shop.look.balloon-victory": "Balloon victory",
-  "shop.look.balloon-victory.text": "Balloons float up behind you",
+  "shop.look.balloon-victory.text": "Balloons float up on both sides of you",
   "shop.look.disco-victory": "Disco victory",
   "shop.look.disco-victory.text":
     "A disco ball spins and lights sweep the floor",

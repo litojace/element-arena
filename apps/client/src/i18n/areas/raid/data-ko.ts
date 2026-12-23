@@ -766,7 +766,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.nightmote": "반딧불 오라",
   "raid.reward.nightmote.description": "랜턴 빛 반딧불이 발밑을 돌아요",
   "raid.reward.crescent-bow": "초승달 인사",
-  "raid.reward.crescent-bow.description": "인사하면 등 뒤로 초승달이 떠올라요",
+  "raid.reward.crescent-bow.description":
+    "잉크 고양이가 초승달을 타고 와서 인사해요",
   "raid.reward.crescent-bow.goal": "업적: 도전 중 아무도 분신을 안 치기",
   "raid.reward.moonrunner": "문러너",
   "raid.reward.lone-lantern": "고독한 랜턴",
@@ -788,7 +789,7 @@ const lines: Lines<typeof raidData> = {
     "몽글몽글 음표가 캐릭터 발밑을 돌아요",
   "raid.reward.sweet-dreams": "좋은 꿈 꿔",
   "raid.reward.sweet-dreams.description":
-    "작은 꿈 맥이 등 뒤 성운을 둥실둥실 떠다녀요",
+    "작은 꿈 맥이 등 뒤 별구름에서 새근새근 자요",
   "raid.reward.sweet-dreams.goal":
     "업적: 꿈을 풀고, 룬 실수도 시간 초과도 없이 클리어",
   "raid.reward.daydream-dash": "백일몽 대시",
