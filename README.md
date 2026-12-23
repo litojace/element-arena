@@ -75,3 +75,5 @@ From `claude/story-chapter-7`, the commits after abf72b9cd.
   ribbon ends at 3x, then the slack pages at 667, 852 and 1440.
 - `ribbon-ends-today.png`, `ribbon-ends-2-0-twins.png`: the taut pages at 667,
   852 and 1440 with today's Twins and with the 2.0 drawing (a throwaway merge).
+- `ribbon-ends-gathered-3x.png`, `ribbon-tug-both-drawings.png`: the ribbon runs
+  thin into each curl; top rows today, bottom rows the 2.0 Twins.
