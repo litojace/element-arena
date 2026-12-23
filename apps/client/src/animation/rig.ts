@@ -63,7 +63,8 @@ import {
 import { approach, eased } from "./presence-fade";
 import { StillMoment, type MomentAsked } from "./still-moment";
 import { stillPiece } from "../skins/still-piece";
-import { runUp, stillHold } from "../skins/still-skin";
+import { restOffFace, runUp, stillHold } from "../skins/still-skin";
+import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
 import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
@@ -277,6 +278,8 @@ export class FighterRig {
   private held = new Map<string, Particle[]>();
   /** Which of them it holds now. */
   private holding = "";
+  /** Its face at the moment held, which they keep off (restOffFace). */
+  private heldFace?: Box;
   private castRadius = 6;
   private ultLit = 0;
   /** Height/width of the ground plane skin rings lie on. The fitting room's
@@ -1314,7 +1317,11 @@ export class FighterRig {
       this.runningUp = true;
       runUp(draw, hold.at);
       this.runningUp = false;
-      sparks ??= this.particles.map((p) => ({ ...p, x: p.x - x, y: p.y - y }));
+      sparks ??= restOffFace(this.particles, this.heldFace).map((p) => ({
+        ...p,
+        x: p.x - x,
+        y: p.y - y,
+      }));
       this.held.set(key, sparks);
       this.effects.clear();
       this.under.clear();
@@ -1808,6 +1815,7 @@ export class FighterRig {
         groundY: ground,
         noGround: pose.skinGround === false,
       };
+      if (held) this.heldFace = faceOf(fx);
       // A stage places a Mythical's still rings as pictures (rig-rings.ts).
       fx.rings = this.rings?.sink(
         fx,

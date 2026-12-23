@@ -48,6 +48,7 @@ import {
   playCollectionEntrance,
 } from "../skins/collection-fx";
 import { wornArt, type SkinArt } from "../skins/skin-art";
+import { faceOf } from "../skins/face-guard";
 import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -381,6 +382,8 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     s.cheerFirst = false;
     if (t > PLAZA_VICTORY_S) s.cheerAt = null;
   }
+  // The view drawn, not the step's heading (plaza-view.ts).
+  const angle = plazaFxAngle(b.shown ?? b.view ?? "down", b.face ?? -1);
   const drawSkin = (
     art: SkinArt,
     now: number,
@@ -401,8 +404,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         sc,
         now,
         dt,
-        // The view drawn, not the step's heading (plaza-view.ts).
-        angle: plazaFxAngle(b.shown ?? b.view ?? "down", b.face ?? -1),
+        angle,
         moving: moving && !o.reduced,
         dashing: !!b.dash && !o.reduced,
         hurt: !!b.stun && !o.reduced,
@@ -432,6 +434,13 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         `${look}:${facing}:${!!o.full && !o.low}`,
         x,
         y,
+        faceOf({
+          headX: head.x,
+          headY: head.y,
+          standing: standing(b),
+          angle,
+          facing: b.shown ?? b.view ?? "down",
+        }),
         (now, dt, emit) =>
           drawSkin(art, now, dt, emit, { g: NONE, under: NONE }),
       );

@@ -10,7 +10,8 @@ import {
   stillPieceAlpha,
   type PieceSlot,
 } from "../skins/still-piece";
-import { runUp } from "../skins/still-skin";
+import type { Box } from "../skins/face-guard";
+import { restOffFace, runUp } from "../skins/still-skin";
 import { stepParticle, type FxParticle } from "../skins/skin-fx";
 
 type Ctx = CanvasRenderingContext2D;
@@ -21,13 +22,14 @@ type Shed = (FxParticle & { age: number })[];
 const shed = new Map<string, Shed>();
 /**
  * What a look has in the air at the moment held, at (x, y). `key`: the look
- * and the way it faces; `draw` runs the skin's effects once, `emit` taking
- * what they shed.
+ * and the way it faces; `face`: the fighter's, seen so (none from behind);
+ * `draw` runs the skin's effects once, `emit` taking what they shed.
  */
 export function heldShed(
   key: string,
   x: number,
   y: number,
+  face: Box | undefined,
   draw: (now: number, dt: number, emit: (p: FxParticle) => void) => void,
 ): Shed {
   let held = shed.get(key);
@@ -37,9 +39,12 @@ export function heldShed(
       draw(now, dt, (p) => all.push({ ...p, age: 0 }));
       for (const p of all) stepParticle(p, dt);
     });
-    held = all
-      .filter((p) => p.age < p.life)
-      .map((p) => ({ ...p, x: p.x - x, y: p.y - y }));
+    const inAir = all.filter((p) => p.age < p.life);
+    held = restOffFace(inAir, face).map((p) => ({
+      ...p,
+      x: p.x - x,
+      y: p.y - y,
+    }));
     shed.set(key, held);
   }
   return held.map((p) => ({ ...p, x: p.x + x, y: p.y + y }));

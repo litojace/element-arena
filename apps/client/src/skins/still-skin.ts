@@ -1,4 +1,6 @@
 import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
+import { discHits, type Box } from "./face-guard";
+import type { FxParticle } from "./skin-fx";
 
 /**
  * A skin's own effects held at one moment (Reduce motion everywhere, and
@@ -58,4 +60,20 @@ export function runUp(
 ) {
   for (let left = Math.round(RUN_UP_S / STEP_S); left > 0; left--)
     frame(at - left * STEP_S * 1000, STEP_S);
+}
+
+/**
+ * What a skin has in the air at the moment held, kept off the fighter's
+ * `face` (face-guard.ts `faceOf`): a spark that floats past an eye would rest
+ * on it, so it goes behind the head. Clear means a spark's own width away: the
+ * box stops at the lips.
+ */
+export function restOffFace<P extends FxParticle>(shed: P[], face?: Box): P[] {
+  if (!face) return shed;
+  return shed.map((p) => {
+    const reach = 2 * p.size * Math.max(1, p.grow ?? 1) + Math.abs(p.sway ?? 0);
+    return !p.behind && discHits(p.x, p.y, reach, face)
+      ? { ...p, behind: true }
+      : p;
+  });
 }

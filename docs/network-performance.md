@@ -2275,7 +2275,9 @@ Now nothing moves, and everything shows:
   `plaza/plaza-still.ts`).
 - A skin's effects are held at `STILL_AT_MS` (`skins/still-skin.ts`). What a
   skin sheds is run up once per look and facing, then kept, so Stage I
-  Mythicals, whose effects are only that, show them too.
+  Mythicals, whose effects are only that, show them too. Held,
+  nothing rests on the face: a scan line lies on the chest, and a spark over
+  the eyes or mouth goes behind the head (`restOffFace`).
 - A Mythical pet's aura is held the same way (`pets/mythic-still.ts`), and at
   Low too, outside a fight.
 

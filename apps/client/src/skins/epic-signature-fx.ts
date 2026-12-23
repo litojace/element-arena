@@ -8,7 +8,7 @@ import { auraTurn } from "./aura-turn";
 import { fadeInOut, riseThenThin, smoothstep } from "../animation/fade-curves";
 import { mixColour } from "../animation/colour-cycle";
 import { drawLegendProp } from "./legend-props";
-import { faceBox, faceGuard } from "./face-guard";
+import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -3575,7 +3575,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     ctx.emit({ x: ctx.x, y: ground, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: sig.c, shape: "shock" });
   }
   const { tall, body, chest } = signatureBody(ctx, ground);
-  const headR = tall * 0.28;
+  const headR = tall * HEAD_RADIUS;
   const frame: Frame = {
     ctx,
     g: ctx.g,

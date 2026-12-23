@@ -7,7 +7,8 @@ import { MENU_GROUND_FLAT, menuFootprintScale } from "../ground";
 import { drawCollectionAura } from "../skins/collection-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
 import { wornArt } from "../skins/skin-art";
-import { runUp, stillHold } from "../skins/still-skin";
+import { restOffFace, runUp, stillHold } from "../skins/still-skin";
+import { faceOf } from "../skins/face-guard";
 import {
   drawAnyParticle,
   drawSkinFx,
@@ -164,8 +165,9 @@ function paintSkin(
     for (const p of particles) stepParticle(p, dt);
   }, hold.at);
   for (const layer of layers) layer.turnOn();
-  drawSkinFx(frame(hold.at, 0), art, stage);
-  for (const p of particles)
+  const last = frame(hold.at, 0);
+  drawSkinFx(last, art, stage);
+  for (const p of restOffFace(particles, faceOf(last)))
     if (p.age < p.life)
       drawAnyParticle(p.behind ? under : g, p, 1 - p.age / p.life);
 }
