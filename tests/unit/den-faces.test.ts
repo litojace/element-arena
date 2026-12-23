@@ -3,6 +3,7 @@
 // Treehouse Tidelotl bathed with its face behind a friend's wing.
 import { describe, expect, it } from "vitest";
 import {
+  faceHidden,
   faceOf,
   mustLook,
   waysToLook,
@@ -71,6 +72,19 @@ it("a face is in its picture, and turns with it", () => {
       }
       expect(right[0] - x0).toBeCloseTo(x1 - left[2], 6);
     }
+});
+
+// The Dojo's film, 23 Dec: she turned to the right, and for eight seconds
+// her face was behind the corner of a friend's wing. Rounded off, that corner
+// left it in sight.
+it("a wing hides a face with its corner too", () => {
+  const sight = SIGHTS["667x375/4"],
+    slot = slotsOf("prismatail", ROOMS.dojo).find(
+      (s) => s.surface.kind === "floor" && Math.abs(s.x - 1080) < 6,
+    )!;
+  expect(mustLook(sight, "prismatail", slot)).toBe(-1);
+  expect(faceHidden(sight, faceOf("prismatail", slot, 1))).toBeGreaterThan(0.4);
+  expect(faceHidden(sight, faceOf("prismatail", slot, -1))).toBeLessThan(0.15);
 });
 
 it("in every den, on every stage, a friend's side is told to the stage", () => {

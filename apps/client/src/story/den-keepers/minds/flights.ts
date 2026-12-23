@@ -16,6 +16,7 @@ import {
   WELL_SEEN,
   type Sight,
 } from "../sight";
+import { looksWorn } from "../worn";
 
 /** Between two looks along a flight, units. */
 const FLIGHT_STEP = 12;
@@ -31,23 +32,30 @@ const moved = ([x0, y0, x1, y1]: Box, dx: number, dy: number): Box => [
 ];
 
 /**
- * The arc that keeps a flier in the open air all the way and out of the
- * `others` there, if one does.
+ * The arc that keeps a flier in the open air all the way, clear of every
+ * fighter's head, where it is slow enough to seem to sit, and out of the
+ * `others` there, if one does; `overHeads`: over those if it must.
  */
 export function flightTo(
   sight: Sight,
   to: Place,
   from?: Place,
   others: readonly Box[] = [],
+  overHeads = false,
 ): number | undefined {
   if (!openAir(sight, to.box)) return undefined;
   // Whoever isn't in it already may get back to it.
-  if (!from || !openAir(sight, from.box)) return BOWS[0];
+  if (!from || !openAir(sight, from.box) || looksWorn(sight, from.box))
+    return BOWS[0];
   return BOWS.find((bow) =>
     arc([from.x, from.y], [to.x, to.y], FLIGHT_STEP, bow).every(
       ({ at: [x, y] }) => {
         const box = moved(from.box, x - from.x, y - from.y);
-        return openAir(sight, box) && !others.some((o) => overlap(o, box));
+        return (
+          openAir(sight, box) &&
+          (overHeads || !looksWorn(sight, box)) &&
+          !others.some((o) => overlap(o, box))
+        );
       },
     ),
   );

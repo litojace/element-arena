@@ -15,6 +15,7 @@ import type { Leg } from "../moves/paths";
 import { rideMs } from "../moves/ride";
 import type { BodyId } from "../who";
 import {
+  boxedIn,
   choose,
   givesAt,
   illSeen,
@@ -206,6 +207,7 @@ export function createWorld({
       since: now,
       waits: 0,
       aside: false,
+      overHeads: false,
       upset: false,
       pull: undefined,
       cues: [],
@@ -254,6 +256,7 @@ export function createWorld({
       upset: false,
       stayedIn: false,
       aside: false,
+      overHeads: false,
     });
     life.pull = undefined;
     if (scoots) life.home = to;
@@ -351,6 +354,11 @@ export function createWorld({
     }
     const out = strollOf(asked, room, life);
     if (out) return send(life, life.at, out, now);
+    if (!life.overHeads && boxedIn(asked, life)) {
+      life.overHeads = true;
+      life.waits = now + WAITS;
+      return undefined;
+    }
     stay(life, now);
     return undefined;
   }

@@ -223,7 +223,8 @@ export const canGet = (
   from?: Slot,
 ) =>
   !flies(life) ||
-  flightTo(sight, to, from, inTheAir(lives, life)) !== undefined;
+  flightTo(sight, to, from, inTheAir(lives, life), life.overHeads) !==
+    undefined;
 
 /** In the air with the others so near that there is no way out past them. */
 export const boxedIn = (asked: Choices, life: Life) =>

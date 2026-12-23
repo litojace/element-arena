@@ -141,6 +141,9 @@ export function placesFor(
     );
   const costOf = (at: Places) =>
     [...at].reduce((sum, [l, s]) => sum + hidden(sight, s) + moves(l, s), 0);
+  /** How many of these have no place there. */
+  const missing = (at: Places, of: readonly Life[]) =>
+    of.filter((l) => !at.has(l)).length;
   // Only places in sight, worked out once for all the tries.
   const inSight = new Map(
     everyone
@@ -171,8 +174,9 @@ export function placesFor(
           above.push(place.takes);
       }
     }
+    // One who comes down to the floor may leave another there without.
     const bad =
-      costOf(at) + placeless.length * NO_PLACE + above.length * ON_A_HEAD;
+      costOf(at) + missing(at, everyone) * NO_PLACE + above.length * ON_A_HEAD;
     return { at, above, placeless, bad };
   }
 
@@ -188,8 +192,9 @@ export function placesFor(
     found = floor,
     least = Infinity,
     goesOn = true;
-  // No arrangement hides less than the floor by itself does.
-  const best = costOf(floor);
+  // No arrangement hides less, or has more there, than the floor by itself.
+  const atLeast = missing(floor, everyone.filter(floorOnly)),
+    best = costOf(floor) + atLeast * NO_PLACE;
   for (let i = 0; i < (goesOn ? TRIES_ON : TRIES) && least > best; i++) {
     const { at, above, placeless, bad } = roundThem(floor, turns, i < LOYAL);
     if (bad < least) {
@@ -197,7 +202,7 @@ export function placesFor(
         worse = bad + BOXED_IN * shut;
       if (worse < least) {
         [found, least] = [at, worse];
-        goesOn = placeless.length + shut > 0;
+        goesOn = missing(at, everyone) > atLeast || shut > 0;
       }
     }
     // Whoever chooses first has the best of it: whoever found nothing, or

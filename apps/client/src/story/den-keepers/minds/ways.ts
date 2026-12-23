@@ -55,7 +55,13 @@ export function wayTo(
   to: Slot,
   scoots?: true,
 ): Leg[] {
-  const bow = flightTo(sight, to, life.at, inTheAir(lives, life));
+  const bow = flightTo(
+    sight,
+    to,
+    life.at,
+    inTheAir(lives, life),
+    life.overHeads,
+  );
   return pathTo({ id: life.id, room, from: life.at, to, scoots, bow });
 }
 
@@ -170,8 +176,12 @@ export function strollOf(
       walks ? wellClear(asked, life, shown, away) : inSight(sight, shown),
       away,
     ),
-    turn = turns[Math.floor(random() * turns.length)];
-  if (!turn || !canGet(asked, life, turn, life.at)) return undefined;
+    // Any of them it can get to: from a random one on, round the list.
+    from = Math.floor(random() * turns.length),
+    turn = [...turns.slice(from), ...turns.slice(0, from)].find((t) =>
+      canGet(asked, life, t, life.at),
+    );
+  if (!turn) return undefined;
   const out = wayTo(asked, room, life, turn);
   return [...out, ...backAgain(out)];
 }

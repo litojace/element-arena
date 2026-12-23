@@ -109,7 +109,9 @@ fighters, every control and name. `sight.ts` judges places with it:
   horns too (LEAD, 23 Dec).
 - A friend may hide a part of one, never its face (`faces.ts`). At rest it
   looks to the side that is clear, in its tub or on its cloud too, which are
-  turned with it; a place where neither side is clear is none.
+  turned with it; a place where neither side is clear is none. A friend's
+  wing may fill the corner a face is at, so for faces its parts are hardly
+  rounded (`PART_SQUARE`).
 - Whoever has no such place isn't there: better seven seen well than one hat
   on somebody's head (LEAD, 23 Dec). Alone with you all eight always are. On
   phones and desktops with friends in Snoozaku is away on some stages, and
@@ -132,7 +134,9 @@ fighters, every control and name. `sight.ts` judges places with it:
 - In the air and on a wall there is room: no more than a tenth of one is
   behind an ear there, if there is any such place.
 - Fliers stay on the screen and 12 px from every control, on their way as
-  well, and out of each other's way.
+  well, and out of each other's way. They go round every head: slow as the
+  lantern is, crossing one looks like sitting on it. Only one with no other
+  way out may cross a head (`overHeads`), about one flight in a hundred.
 - What hides them is each fighter's drawn parts, measured
   (`figure-boxes.ts`), not a box round it: some have wide ears or gills.
 
@@ -385,6 +389,7 @@ when three are in (`story/den-keepers/prize.ts`).
 - `tests/unit/den-stops.test.ts`: who stops behind one that is tapped.
 - `tests/unit/den-worn.test.ts`: what looks worn, and the flame's room.
 - `tests/unit/den-faces.test.ts`: which way one looks beside a friend.
+- `tests/unit/den-flights.test.ts`: the fliers go round every head.
 - `tests/unit/den-sight.test.ts`: what hides whom, signs and feet.
 - `tests/unit/den-order.test.ts`, `den-doings.test.ts`, `den-minds.test.ts`:
   the rules those suites stand on, one at a time.

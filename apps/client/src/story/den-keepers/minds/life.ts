@@ -64,6 +64,8 @@ export interface Life {
   stayedIn?: boolean;
   /** It sits in the way of one who has waited long: off the track with it. */
   aside?: boolean;
+  /** In the air with no clear way out: it may go over a fighter's head. */
+  overHeads?: boolean;
   /** One tap too many: it goes far, and first. */
   upset: boolean;
   /** Drawn to someone, or away from it: where it goes next. */

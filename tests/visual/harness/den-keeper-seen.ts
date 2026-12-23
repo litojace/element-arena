@@ -3,7 +3,10 @@
  * are drawn on the page this moment (../den-keepers.spec.ts), judged by the
  * game's own measure of what is hidden and what looks worn.
  */
-import { faceIn } from "../../../apps/client/src/story/den-keepers/faces";
+import {
+  faceHidden,
+  faceIn,
+} from "../../../apps/client/src/story/den-keepers/faces";
 import {
   figureBoxes,
   type PageBox,
@@ -71,7 +74,7 @@ export function keepersSeen(): Seen[] {
         going: el.classList.contains("is-going"),
         shows: Number(getComputedStyle(el.querySelector(".dk-at")!).opacity),
         hidden: behindFighters(sight, box),
-        face: behindFighters(sight, faceIn(id, spread, box, way)),
+        face: faceHidden(sight, faceIn(id, spread, box, way)),
         worn: looksWorn(sight, grown(box, -BREATHES)),
       };
     });
