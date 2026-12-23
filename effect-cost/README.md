@@ -11,6 +11,8 @@
 
 `ab` is the proof that a picture is unchanged. To use it for your effect: copy the old file beside the new one (`git show HEAD:…/crystal-cage.ts > …/zz-before-crystal-cage.ts`, export what you call), import both where the spec imports its pairs, and write your cases in its list. Delete the copies after. The list there now is Cindrake's fire.
 
+**A run that was cut short leaves its Vite running, and the next run uses it, with the old code.** Before each run: `pgrep -af bin/vite`, and stop your own.
+
 Readers (`D=folder` for edge, who and inner):
 - `area.py main.jsonl ours.jsonl [id:slot]`: covered screens, peaks and vertices of each move, or its layers. Slot `2` is the third skill.
 - `edge.py main.jsonl ours.jsonl` (squad, `WHO=1 TIME=4`): fits ms = area + edges, then each file's share.
