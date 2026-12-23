@@ -66,9 +66,9 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.allFive":
     "다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠.",
   "story.ch4.dome.foresee": "별이 보여요. 그쪽 머리 위에. 3초 뒤에.",
-  "story.ch4.dome.isThatWhat": "Mystowl이 깨어 있으면 저런 모습이군요.",
+  "story.ch4.dome.isThatWhat": "Mystowl은 깨어 있으면 저런 모습이에요?",
   "story.ch4.dome.theStars":
-    "…아니네요. 저건 에코예요. Snoozaku의 별똥별을 배웠네요. 계속 움직여요!",
+    "…아니네요. 저건 에코예요. Snoozaku의 별똥별을 배웠어요. 계속 움직여요!",
   "story.ch4.dome.title": "경치 좋네요",
   "story.ch4.dome.nebulaSlept": "Nebula 교수는 내내 자느라 아무것도 몰라요.",
   "story.ch4.dome.niceView": "…와. 경치 좋네요.",

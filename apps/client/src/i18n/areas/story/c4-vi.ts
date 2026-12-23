@@ -73,7 +73,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.foresee": "Mình thấy sao sắp rơi trúng bạn. Ba giây nữa.",
   "story.ch4.dome.isThatWhat": "Mystowl lúc tỉnh là như vậy đó hả?",
   "story.ch4.dome.theStars":
-    "…Đâu có. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!",
+    "…Không phải. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!",
   "story.ch4.dome.title": "Đẹp Ghê",
   "story.ch4.dome.nebulaSlept": "Giáo sư Nebula ngủ say, chẳng hay biết gì.",
   "story.ch4.dome.niceView": "…Ồ. Cảnh đẹp ghê.",
