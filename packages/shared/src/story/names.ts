@@ -10,7 +10,7 @@ export const STORY_ALLY_TITLE = "Ally";
 
 /**
  * What the stage's escort is called (escort.ts). The finale's little one is
- * a "?": it has no name until the Keepers give it one, in the comic after
+ * a "?": it has no name until the Twins give it one, in the comic after
  * its fights (docs/story/read-through/finale.md, F9), so nothing in a fight
  * may say it.
  */

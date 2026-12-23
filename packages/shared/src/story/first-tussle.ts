@@ -7,7 +7,6 @@
 
 /** Fawnfare's seat in the room (a `Fighter` with `body: "fawnfare"`). */
 export const FAWNFARE_ID = "fawnfare";
-export const FAWNFARE_NAME = "Fawnfare";
 /** The event of your bump back: DO! sounds on it (its ability id). */
 export const TUSSLE_NOTE = "tussle-note";
 

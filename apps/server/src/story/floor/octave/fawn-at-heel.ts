@@ -7,10 +7,8 @@ import type {
   Fighter,
   Vec,
 } from "../../../../../../packages/shared/src/index.js";
-import {
-  FAWNFARE_ID,
-  FAWNFARE_NAME,
-} from "../../../../../../packages/shared/src/story/first-tussle.js";
+import { FAWNFARE_ID } from "../../../../../../packages/shared/src/story/first-tussle.js";
+import { STORY_ESCORT_NAMES } from "../../../../../../packages/shared/src/story/names.js";
 import { OCTAVE } from "../../../../../../packages/shared/src/story/octave-game.js";
 import { STORY_ESCORTS } from "../../../../../../packages/shared/src/story/escort.js";
 import { BesideWalk } from "../../walk-beside.js";
@@ -25,7 +23,12 @@ export class FawnAtHeel {
   private readonly beside = new BesideWalk(WALK.behind);
 
   constructor(private readonly c: FloorContext) {
-    this.fawn = c.seat(FAWNFARE_ID, FAWNFARE_NAME, "fawnfare", "yours");
+    this.fawn = c.seat(
+      FAWNFARE_ID,
+      STORY_ESCORT_NAMES.fawnfare,
+      "fawnfare",
+      "yours",
+    );
     this.at = { x: OCTAVE.start.x + WALK.behind, y: OCTAVE.start.y };
     this.settle();
   }

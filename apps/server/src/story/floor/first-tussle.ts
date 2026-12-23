@@ -19,12 +19,12 @@ import {
 } from "../../../../../packages/shared/src/index.js";
 import {
   FAWNFARE_ID,
-  FAWNFARE_NAME,
   FIRST_TUSSLE as T,
   TUSSLE_NOTE,
   type TussleStep,
 } from "../../../../../packages/shared/src/story/first-tussle.js";
 import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
+import { STORY_ESCORT_NAMES } from "../../../../../packages/shared/src/story/names.js";
 import { BesideWalk } from "../walk-beside.js";
 import { BasicHits } from "./basic-hits.js";
 import type { FloorContext, FloorGame } from "./floor-game.js";
@@ -74,7 +74,12 @@ class FirstTussle implements FloorGame {
 
   constructor(private readonly c: FloorContext) {
     const { arena, player } = c;
-    this.fawn = c.seat(FAWNFARE_ID, FAWNFARE_NAME, "fawnfare", "theirs");
+    this.fawn = c.seat(
+      FAWNFARE_ID,
+      STORY_ESCORT_NAMES.fawnfare,
+      "fawnfare",
+      "theirs",
+    );
     this.at = { ...T.start };
     this.fawn.hp = T.health;
     this.settle();
