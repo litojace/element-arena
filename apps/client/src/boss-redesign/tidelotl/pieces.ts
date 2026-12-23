@@ -16,7 +16,7 @@ import { FROND_BOX, UNDER_LIP, paintFrond } from "./gill";
 import { paintFreckles } from "./freckles";
 import { paintCollars } from "./gills";
 import { paintBody, paintHead } from "./head";
-import { HIP, LEG_BOX, paintLeg } from "./legs";
+import { HIP, LEG_BOX, legPiece, paintLeg } from "./legs";
 import { MOUTH_NAMES, paintMouth } from "./mouth";
 import { ABYSS, GILDED, LAGOON, type LotlLook } from "./palette";
 import { PEARL_BOX, paintPearl } from "./pearl";
@@ -175,15 +175,16 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
     paint: (c) => paintLeaf(c, m),
   });
   for (const side of [false, true])
-    add({
-      name: side ? "legSide" : "leg",
-      box: LEG_BOX,
-      q: QUALITY.leg,
-      outline,
-      paint: (c) => paintLeg(c, side, m),
-      // Its hip is one with the belly.
-      fades: [HIP],
-    });
+    for (const behind of [false, true])
+      add({
+        name: legPiece(side, behind),
+        box: LEG_BOX,
+        q: QUALITY.leg,
+        outline,
+        paint: (c) => paintLeg(c, side, m),
+        // In front of the body its hip is one with the belly.
+        fades: behind ? undefined : [HIP],
+      });
   add({
     name: "drop",
     box: [-9, -12, 9, 11],

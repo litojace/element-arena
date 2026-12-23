@@ -34,6 +34,12 @@ settled by the session that knows them.
 - **The story last:** its comics lay poses over the bodies, and its pictures of
   the Keepers are painted from them. If a chapter reaches main first, nothing
   changes but who settles its conflicts: this branch, as it merges main.
+- **Whoever joins the two paints the Keepers again in that same merge**
+  (`npx playwright test --config scripts/keeper-paint/playwright.config.ts`,
+  the story's own script). Today's drawings look as they did, but their files
+  and the record of a boss's page changed shape here (`canvas`, not `pages`):
+  an older record leaves the comics without their whole cast. Done on
+  `claude/story-on-new-cast`; again after any change to a boss's rig.
 
 `scripts/merge-lane.mjs` and CI compare a branch with `origin/main`: a PR into
 the collecting branch may be judged on all of 2.0. Check that before the first.
