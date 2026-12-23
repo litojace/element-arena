@@ -1,0 +1,220 @@
+/* Comic stickers (docs/story-stickers.md): die-cut pictures with a cream rim
+   of their own, so none sits on a white bubble. In the battle's quick chat, the
+   chat drawer's tray, the Plaza's wheel, the feed, and a
+   chapter's pack as a prize. Cream is what is chosen (the picks). */
+:root[data-ui="poster"] .sticker {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── the battle: the menu's first row, over the calls (three rows, as
+   without stickers: battle-chat.ts), in four equal columns. No taller than
+   without them, and little wider: open, it lies over the clock ── */
+:root[data-ui="poster"] .battle-chat-grid.has-stickers {
+  grid-template-columns: repeat(4, 1fr);
+}
+:root[data-ui="poster"] .battle-chat-grid.has-stickers button {
+  padding: 0 7px;
+}
+:root[data-ui="poster"]
+  .battle-chat-grid.has-stickers:not(.is-watching)
+  button.is-mute {
+  grid-column: 3 / -1;
+}
+:root[data-ui="poster"] .battle-chat-stickers {
+  grid-column: 1 / -1;
+  display: grid;
+  /* The calls' own columns, so the rows line up. */
+  grid-template-columns: subgrid;
+}
+:root[data-ui="poster"] .battle-chat-grid button.is-sticker {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+:root[data-ui="poster"] .battle-chat-grid button.is-sticker .sticker {
+  width: 42px;
+  height: 42px;
+}
+/* In a raid on a phone the menu opens under the boss's bar and the party's
+   list, right over the joystick: the stickers go two by two beside the calls,
+   so it grows no taller, and it starts at the screen's edge (its button is up
+   in the corner there, not beside it) to end short of Dash. */
+:root[data-ui="poster"]
+  body.battle-raid.touch-mode
+  .battle-chat-grid.has-stickers {
+  left: max(12px, calc(var(--safe-left, 0px) + 4px));
+  grid-template-columns: repeat(6, auto);
+}
+:root[data-ui="poster"]
+  body.battle-raid.touch-mode
+  .battle-chat-grid.has-stickers
+  button {
+  /* Spanish, the widest, stays 8 px off Dash. */
+  padding: 0 6px;
+}
+:root[data-ui="poster"]
+  body.battle-raid.touch-mode
+  .battle-chat-grid.has-stickers
+  .battle-chat-stickers {
+  grid-area: 1 / 5 / span 2 / span 2;
+  gap: 4px;
+}
+:root[data-ui="poster"]
+  body.battle-raid.touch-mode
+  .battle-chat-grid.has-stickers
+  button.is-sticker {
+  width: 48px;
+  padding: 0;
+}
+:root[data-ui="poster"] .battle-chat-say .sticker {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+}
+
+/* ── the chat drawer: the chip, the tray, a line ── */
+:root[data-ui="poster"] .chat-chip.is-stickers {
+  width: 44px;
+  padding: 1px;
+}
+:root[data-ui="poster"] .chat-chip.is-stickers[aria-expanded="true"] {
+  border-color: var(--paper);
+}
+:root[data-ui="poster"] .chat-stickers {
+  flex: none;
+  margin: 0 0 6px;
+  background: var(--ink-1);
+}
+:root[data-ui="poster"] .chat-stickers[hidden],
+:root[data-ui="poster"]
+  .chat-drawer:is(.is-typing, .is-listing)
+  .chat-stickers {
+  display: none;
+}
+:root[data-ui="poster"] .chat-stickers header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding-left: 8px;
+}
+:root[data-ui="poster"] .chat-stickers header b {
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+}
+:root[data-ui="poster"] .chat-sticker-pick {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .chat-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  /* Two rows and the top of a third: there is more to scroll to. */
+  max-height: 144px;
+  padding: 0 4px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:root[data-ui="poster"] .chat-sticker-grid button {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  padding: 2px;
+  border: 2px solid transparent;
+  background: var(--ink-2);
+  cursor: pointer;
+}
+:root[data-ui="poster"] .chat-sticker-grid button:is(:hover, :focus-visible) {
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .chat-sticker-grid button[aria-pressed="true"] {
+  border-color: var(--paper);
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .chat-sticker-grid .sticker {
+  width: 52px;
+  height: 52px;
+}
+:root[data-ui="poster"] .chat-line .sticker {
+  display: inline-block;
+  width: 56px;
+  height: 56px;
+  vertical-align: middle;
+}
+/* A pack not looked at yet: the game's "new" mark, inside the corner. */
+:root[data-ui="poster"] :is(.chat-chip.is-stickers, .chat-sticker-grid button) {
+  position: relative;
+}
+:root[data-ui="poster"]
+  :is(.chat-chip.is-stickers, .chat-sticker-grid button)
+  > .lobby-badge.is-new {
+  top: 2px;
+  right: 2px;
+  left: auto;
+}
+/* On a phone the open tray takes the typing box's place, as a keyboard
+   would, so the last line still shows whole over it. */
+@media (max-height: 480px) {
+  :root[data-ui="poster"] .chat-stickers:not([hidden]) + .chat-form {
+    display: none;
+  }
+}
+
+/* ── the Plaza: a row under the emote wheel ── */
+:root[data-ui="poster"] .plaza-layer .pz-wheel-stickers {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+:root[data-ui="poster"] .plaza-layer .pz-wheel-stickers[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-wheel .pz-wheel-stickers button {
+  position: static;
+  /* Four and their gaps: the wheel's own width, clear of Dash. */
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 2px;
+  transform: none;
+}
+
+/* ── a chapter's pack as a prize: its four faces, or "?" while secret ── */
+:root[data-ui="poster"] .sticker-pack {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  width: 44px;
+  height: 44px;
+}
+:root[data-ui="poster"] .item-preview .ip-art > .sticker-pack {
+  width: 86%;
+  height: 86%;
+}
+/* One it may not show yet (secret-packs.ts): a question mark its own height. */
+:root[data-ui="poster"] .sticker-pack.is-secret {
+  grid-template-columns: 1fr;
+  place-items: center;
+  container-type: size;
+}
+:root[data-ui="poster"] .sticker-pack.is-secret > b {
+  color: var(--paper);
+  font: 400 72cqh / 1 var(--font-display);
+}

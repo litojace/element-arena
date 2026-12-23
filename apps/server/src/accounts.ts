@@ -151,6 +151,11 @@ export interface AccountProvider {
   friendMessages?: FriendMessageStore;
   /** Devices to notify of friends' messages (migration 20261116100000). */
   pushDevices?: PushStore;
+  /**
+   * The sticker packs a player owns, by item id (stickers.ts; migration
+   * 20261222140000; service role). Fails (throws) until the migration runs.
+   */
+  stickerPacks?(playerId: string): Promise<string[]>;
   /** An honor after a match (migration 20261202130000): the receiver's
    *  honors after it, 0 when not given (a repeat, the day's cap). */
   giveHonor?(match: string, from: string, to: string): Promise<number>;
@@ -492,6 +497,15 @@ export function createAccountProvider(): AccountProvider {
       });
       if (r.error) throw new Error(r.error.message);
       return r.data === true;
+    },
+    async stickerPacks(playerId) {
+      const r = await admin().rpc("arena_sticker_packs", {
+        p_player: playerId,
+      });
+      if (r.error) throw new Error(r.error.message);
+      return Array.isArray(r.data)
+        ? r.data.filter((id): id is string => typeof id === "string")
+        : [];
     },
     async avatarOf(playerId) {
       try {

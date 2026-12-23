@@ -11,6 +11,9 @@
  *   raid's own signals button.
  * - Each feed line starts with who heard it: TEAM (a call or a phrase, the
  *   speaker's side only) or ALL (an emote, or a watcher's line).
+ * - Comic stickers (docs/story-stickers.md) are the first row for a player
+ *   who has some, in the smiling emotes' place (a sticker does their job),
+ *   so the menu keeps its three rows.
  * - Watching a room: emotes and cheers (no calls: a watcher takes no side).
  *   The players see a watcher's line in the feed, an eye before the name;
  *   "Mute others" (was "Mute rivals") hides watchers along with rivals.
@@ -28,13 +31,24 @@
  */
 import {
   CHAT_EMOTES,
+  quickKind,
   type ChatQuick,
 } from "../../../../packages/shared/src/chat";
 import { t } from "../i18n";
+import type {
+  QuickSaid,
+  Sticker,
+} from "../../../../packages/shared/src/stickers";
+import {
+  stickerElement,
+  stickerMarkup,
+  stickerName,
+} from "../story/stickers/sticker-view";
 import { quickLine } from "./quick-line";
 import type { RaidPingKind } from "../../../../packages/shared/src/raid";
 import { menuIcon } from "../menu-icons";
 import { setHudHidden } from "../hud-dom";
+import { esc } from "../ui/components";
 import { EASE_OUT, uiMotion } from "../ui/motion";
 
 interface Reply {
@@ -42,7 +56,11 @@ interface Reply {
   error?: string;
 }
 export interface BattleChatHooks {
-  send(quick: ChatQuick): Promise<Reply>;
+  send(said: QuickSaid): Promise<Reply>;
+  /** The comic stickers this player keeps at hand (up to four). */
+  stickers(): Sticker[];
+  /** This sticker over a fighter's head, drawn in the arena; null: none. */
+  overHead(fighter: string, sticker: string | null): void;
   ping(kind: RaidPingKind): void;
   /** A raid signal's label on this boss ("Island here" on Tidewyrm). */
   pingLabel(kind: RaidPingKind): string;
@@ -65,6 +83,8 @@ export interface BattleChatView {
     team: boolean,
     emote: boolean,
     watcher?: boolean,
+    /** A comic sticker, `text` its stand-in emote (stickers.ts). */
+    sticker?: string,
   ): void;
   close(): void;
 }
@@ -136,9 +156,21 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
   let sentAt = 0;
 
   function render() {
-    const chips = (watching ? WATCH : raid ? RAID : PVP).map(
+    const picks = hooks.stickers();
+    const calls = watching ? WATCH : raid ? RAID : PVP;
+    // (A raid's grid has no mute, so its emotes stay and fill its rows.)
+    const chips = (
+      picks.length && (watching || !raid)
+        ? calls.filter((q) => quickKind(q) !== "emote")
+        : calls
+    ).map(
       (q) =>
         `<button type="button"${q in CHAT_EMOTES ? ' class="is-emote"' : ""} data-battle-quick="${q}" aria-label="${q in CHAT_EMOTES ? q : label(q)}">${label(q)}</button>`,
+    );
+    // The player's own stickers first, one row of their own.
+    const stickers = picks.map(
+      ({ id, standIn }) =>
+        `<button type="button" class="is-sticker" data-battle-quick="${standIn}" data-battle-sticker="${id}" aria-label="${esc(stickerName(id))}">${stickerMarkup(id)}</button>`,
     );
     const pings =
       raid && !watching
@@ -149,8 +181,12 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
         : [];
     // In a battle it hides rivals and watchers alike; a watcher hides the
     // players' emotes. (A raid has no rivals: no button, as before.)
-
+    grid.classList.toggle("has-stickers", stickers.length > 0);
+    grid.classList.toggle("is-watching", watching);
     grid.innerHTML = [
+      ...(stickers.length
+        ? [`<div class="battle-chat-stickers">${stickers.join("")}</div>`]
+        : []),
       ...pings,
       ...chips,
       ...(raid && !watching
@@ -201,8 +237,8 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
   });
   grid.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
-    const quick = t.closest<HTMLElement>("[data-battle-quick]")?.dataset
-      .battleQuick as ChatQuick | undefined;
+    const said = t.closest<HTMLElement>("[data-battle-quick]")?.dataset;
+    const quick = said?.battleQuick as ChatQuick | undefined;
     const ping = t.closest<HTMLElement>("[data-battle-ping]")?.dataset
       .battlePing as RaidPingKind | undefined;
     if (t.closest("[data-battle-mute]")) {
@@ -220,7 +256,7 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
       const now = performance.now();
       if (now - sentAt < 1000) return;
       sentAt = now;
-      void hooks.send(quick);
+      void hooks.send({ quick, sticker: said?.battleSticker });
     } else return;
     setOpen(false);
   });
@@ -235,6 +271,7 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
     true,
   );
 
+  /** A word or an emote over a nameplate. */
   function bubble(plate: HTMLElement, text: string) {
     let b = plate.querySelector<HTMLElement>(":scope > .chat-bubble");
     if (!b) {
@@ -257,6 +294,17 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
     );
   }
 
+  /** What a fighter says, over their head: one thing at a time. */
+  function overHead(plate: HTMLElement, text: string, sticker: string | null) {
+    const fighter = plate.dataset.fighter;
+    if (fighter) hooks.overHead(fighter, sticker);
+    if (!sticker) return bubble(plate, text);
+    plate
+      .querySelector(":scope > .chat-bubble")
+      ?.getAnimations()
+      .forEach((a) => a.cancel());
+  }
+
   return {
     sync(show, isRaid, isWatcher = false) {
       // Called with every battle snapshot: nothing is written unless it
@@ -277,11 +325,12 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
       if (button.dataset.watching !== String(watching))
         button.dataset.watching = String(watching);
     },
-    receive(text, name, plate, team, emote, watcher = false) {
+    receive(text, name, plate, team, emote, watcher = false, sticker) {
       if (button.hidden) return;
       // A watcher's cheer reaches everyone; a rival's only as an emote.
       if (!team && (muted || (!emote && !watcher))) return;
-      if (plate) bubble(plate, text);
+      const picture = sticker ? stickerElement(sticker) : null;
+      if (plate) overHead(plate, text, picture ? sticker! : null);
       const li = document.createElement("li");
       const who = document.createElement("b");
       who.textContent = name;
@@ -302,7 +351,8 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
       tag.className = "battle-chat-to";
       tag.textContent = to === "all" ? "ALL" : "TEAM";
       const said = document.createElement("span");
-      said.textContent = text;
+      if (picture) said.append(picture.cloneNode());
+      else said.textContent = text;
       // The name and the words share one cell (the tags make a column).
       const body = document.createElement("span");
       body.className = "battle-chat-say";

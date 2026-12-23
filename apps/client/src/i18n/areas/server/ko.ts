@@ -221,6 +221,7 @@ const lines: Lines<typeof server> = {
   "server.push.offFailed": "알림을 끄지 못했어요. 다시 시도해 주세요.",
 
   "server.chat.nobody": "여기엔 채팅할 상대가 없어요.",
+  "server.chat.sticker": "아직 그 스티커가 없어요.",
   "server.chat.mode": "자유, 빠른 채팅, 끔 중에서 골라 주세요.",
   "server.chat.gone": "그 메시지는 사라졌어요.",
   "server.chat.own": "내가 보낸 메시지예요.",

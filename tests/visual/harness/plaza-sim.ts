@@ -149,6 +149,7 @@ const handle = (ev: string, data: any) => {
       from: { id: "11111111-1111-4111-8111-111111111111", name: "tester" },
       at: Date.now(),
       quick: data.quick,
+      ...(data.sticker ? { sticker: data.sticker } : {}),
     };
     placeLines.push(line);
     if (placeLines.length > CHAT_LIMITS.history) placeLines.shift();

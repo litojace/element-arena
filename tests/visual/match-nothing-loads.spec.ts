@@ -528,8 +528,33 @@ for (const [mode, repaired] of [
       await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
+      // Someone sends a comic sticker you don't own (docs/story-stickers.md):
+      // its picture came with the loading screen.
+      if (mode === "duel")
+        await page.evaluate(() => {
+          const w = window as any;
+          setTimeout(() => {
+            w.__sock.fire("chat", {
+              id: 1,
+              channel: "room",
+              at: Date.now(),
+              from: { id: "acct-p2", name: "Kai" },
+              fighter: "p2",
+              quick: "wave",
+              sticker: "c3-boo",
+            });
+            w.__sticker = document.querySelector<HTMLImageElement>(
+              ".battle-chat-feed img.sticker",
+            )?.naturalWidth;
+          }, 2000);
+        });
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
       const heard = await sheetsHeard(page);
+      if (mode === "duel")
+        expect(
+          await page.evaluate(() => (window as any).__sticker),
+          "the sticker's picture, ready as it is shown",
+        ).toBe(256);
       console.log(
         "NOTHING_LOADS",
         mode,

@@ -10,6 +10,7 @@ import {
   type ChatMode,
   type ChatQuick,
 } from "../../../packages/shared/src/chat.js";
+import type { QuickSaid } from "../../../packages/shared/src/stickers.js";
 import { filterChat } from "../../../packages/shared/src/chat-filter.js";
 import {
   PLAZA_EMOTES,
@@ -117,7 +118,11 @@ export class ChatHub {
   send(
     senderId: string,
     route: ChatRoute,
-    input: { text?: unknown; quick?: unknown },
+    /**
+     * `sticker`: a sticker the caller has checked the sender owns, with
+     * `quick` its stand-in (stickers.ts); an emote's rules are its rules.
+     */
+    input: { text?: unknown; quick?: unknown; sticker?: string },
   ): ChatSend {
     const sender = route.members.find((m) => m.accountId === senderId);
     if (!sender) return { ok: false, error: "You're not in this chat." };
@@ -142,7 +147,10 @@ export class ChatHub {
       if (now - pace.lastQuick < CHAT_LIMITS.quickGapMs)
         return { ok: false, error: "Wait a moment." };
       pace.lastQuick = now;
-      line = this.line(route, sender, now, { quick });
+      line = this.line(route, sender, now, {
+        quick,
+        ...(input.sticker ? { sticker: input.sticker } : {}),
+      });
     } else {
       if (this.options.freeText && !this.options.freeText())
         return {
@@ -223,7 +231,7 @@ export class ChatHub {
     route: ChatRoute,
     sender: ChatMember,
     at: number,
-    body: { text: string } | { quick: ChatQuick },
+    body: { text: string } | QuickSaid,
   ): ChatLine {
     return {
       id: this.nextId++,

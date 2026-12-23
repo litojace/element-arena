@@ -6,6 +6,7 @@
  * that row: the files there are what the painted trails are made from
  * (scripts/trail-paint/inputs.mjs).
  */
+import { stickerPackOf } from "../../stickers.js";
 import { STORY_YOU } from "../types.js";
 import type { StoryChapter, StoryReward, StoryStage } from "../types.js";
 
@@ -166,7 +167,14 @@ export const FINALE_CHAPTER: StoryChapter = {
   finale: "finale-t5",
   stages: [FINALE_T1, FINALE_T2, FINALE_T3, FINALE_T4, FINALE_T5],
   chests: [
-    { stars: 5, reward: { coins: 80 } },
+    // The last comic stickers (stickers.ts): only shown once it is won.
+    {
+      stars: 5,
+      reward: {
+        coins: 80,
+        items: [{ id: stickerPackOf("finale").item, since: SINCE }],
+      },
+    },
     { stars: 10, reward: { coins: 120 } },
     { stars: 15, reward: { coins: 200 } },
   ],
