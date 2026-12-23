@@ -36,7 +36,7 @@ Low.
 | Boss        | High        | Medium      | Low         |
 | ----------- | ----------- | ----------- | ----------- |
 | Cragmuff    | 25.2 → 29.7 | 25.2 → 27.8 | 25.2 → 26.4 |
-| Tidelotl    | 30.5 → 51.4 | 30.5 → 39.5 | 30.5 → 35.8 |
+| Tidelotl    | 30.5 → 51.7 | 30.5 → 38.8 | 30.5 → 35.8 |
 | Inkpurr     | 26.5 → 32.6 | 26.5 → 30.0 | 26.5 → 28.1 |
 | Snoozaku    | 29.9 → 32.7 | 29.9 → 31.4 | 29.9 → 30.6 |
 | Prismell    | 26.0 → 27.2 | 26.0 → 26.7 | 26.0 → 26.3 |
@@ -47,6 +47,9 @@ The attacks' sheets are held at their full size at High, three quarters of each
 side at Medium and half at Low (`kit/sheet-size.ts`). The water
 Tidelotl throws (its dive's column, its geysers, its surge) is held at half at
 Medium too.
+
+The Ascendants hold a little more, today as after. The heaviest is Tidelotl's:
+31.1 → 52.3 at High, 39.4 at Medium and 36.4 at Low.
 
 ## Cragmuff
 
