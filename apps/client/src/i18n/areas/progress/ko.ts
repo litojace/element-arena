@@ -315,7 +315,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.loading": "펫을 부르는 중…",
   "progress.pets.unavailable.title": "펫을 열 수 없어요",
   "progress.pets.unavailable.text":
-    "펫은 최신 데이터베이스 업데이트가 필요해요. 잠시 후 다시 해 보세요.",
+    "펫이 숨어 버렸어요. “다시 시도”를 눌러 불러 보세요.",
   "progress.pets.retry": "다시 시도",
   "progress.pets.group": "펫",
   "progress.pets.skins": "{pet} 스킨",

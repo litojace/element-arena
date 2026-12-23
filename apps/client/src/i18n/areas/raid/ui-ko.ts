@@ -37,8 +37,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.hall.rewardTotal": "보상 {earned}/{total}",
   "raid.hall.filters": "보스 필터",
   "raid.hall.loading": "레이드 기록 불러오는 중…",
-  "raid.hall.problem":
-    "{problem} 레이드는 그대로 플레이할 수 있어요. 보상 저장에는 데이터베이스 업데이트(마이그레이션 007–009)와 서버 저장소 설정이 필요해요.",
   "raid.hall.login": "로그인하면 클리어와 보상이 저장돼요.",
   "raid.hall.bosses": "보스",
   "raid.hall.emptyTitle": "여기 보스는 전부 클리어했어요",
