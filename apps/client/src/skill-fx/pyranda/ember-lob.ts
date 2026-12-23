@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { shotLayer } from "../../fx-bits/aimed";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
 import {
@@ -25,6 +26,7 @@ const LEAVES = 90;
 
 function flying(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
+    layer = shotLayer(fx, pr),
     a = pr.ability,
     tones = fireTones(pr.color),
     flown = a.range - (Number.isFinite(pr.remaining) ? pr.remaining : a.range),
@@ -41,7 +43,7 @@ function flying(g: G, pr: Projectile, now: number) {
   footShade(fx, pr.x, pr.y + 16, a.radius * 2, 0.9);
   // Fire streams back off it, no longer than it has flown.
   flameTail(
-    fx.solid,
+    layer,
     x - Math.cos(way) * 3,
     y - Math.sin(way) * 3,
     a.radius * 0.95,
@@ -53,7 +55,7 @@ function flying(g: G, pr: Projectile, now: number) {
   );
   fx.glow(x, y, 26, tones.body, 0.6);
   charcoal(
-    fx.solid,
+    layer,
     { x, y, r: a.radius, turn: time / 110 + pr.id, seed: pr.id },
     1.6,
     0,

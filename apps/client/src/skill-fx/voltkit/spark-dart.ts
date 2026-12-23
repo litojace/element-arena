@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
+import { shotLayer } from "../../fx-bits/aimed";
 import { landmark } from "../../fx-bits/landmarks";
 import { hash, TAU, type Follow, type G, type Shot } from "../../fx-kits";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
@@ -22,7 +23,14 @@ const LONG = 46,
 
 /** The light it leaves in the air: gold round white, to a point and to
  * nothing. Solid, so it shows on a light court as on a dark one. */
-function streak(fx: Fx, head: Pt, angle: number, long: number, color: number) {
+function streak(
+  fx: Fx,
+  g: G,
+  head: Pt,
+  angle: number,
+  long: number,
+  color: number,
+) {
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)],
     parts = fx.lavish ? 5 : 3;
   for (const [wide, tone, strength] of [
@@ -35,12 +43,10 @@ function streak(fx: Fx, head: Pt, angle: number, long: number, color: number) {
           y: head.y - sin * long * k + cos * side * (wide / 2) * (1 - k),
         }),
         [near, far] = [i / parts, (i + 1) / parts];
-      fx.solid
-        .fillStyle(tone, strength * (1 - near) ** 1.4)
-        .fillPoints(
-          [ring(near, 1), ring(far, 1), ring(far, -1), ring(near, -1)],
-          true,
-        );
+      g.fillStyle(tone, strength * (1 - near) ** 1.4).fillPoints(
+        [ring(near, 1), ring(far, 1), ring(far, -1), ring(near, -1)],
+        true,
+      );
     }
 }
 
@@ -79,6 +85,7 @@ export function flick(
 
 function dart(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
+    layer = shotLayer(fx, pr),
     angle = Math.atan2(pr.vy, pr.vx),
     // It turns over on its long axis: its width goes round, never to nothing.
     turn = Math.cos(now / 62 + pr.id * 1.9),
@@ -90,10 +97,10 @@ function dart(g: G, pr: Projectile, now: number) {
   fx.floorSolid
     .fillStyle(0x17132b, 0.2)
     .fillEllipse(x, pr.y + WORLD_ART.fighterFeet, LONG * 0.7, 7, 12);
-  streak(fx, { x, y }, angle, Math.min(STREAK, flown), pr.color);
+  streak(fx, layer, { x, y }, angle, Math.min(STREAK, flown), pr.color);
   fx.glow(x, y, 24, pr.color, 0.5);
   cutBolt(
-    fx.solid,
+    layer,
     { x, y, angle, long: LONG, wide, heart: 0.95 },
     boltTones(pr.color),
   );

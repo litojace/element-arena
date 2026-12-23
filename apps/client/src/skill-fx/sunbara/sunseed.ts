@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { shotLayer } from "../../fx-bits/aimed";
 import { TAU, ease, type G, type Shot } from "../../fx-kits";
 import { footShade, leaf, type Pt } from "../../ultimate-fx/solids";
 import { drawnByImpact, type MoveFx } from "../move";
@@ -55,6 +56,7 @@ function seed(
 
 function flying(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
+    layer = shotLayer(fx, pr),
     tones = sunTones(pr.color),
     way = Math.atan2(pr.vy, pr.vx),
     [cos, sin] = [Math.cos(way), Math.sin(way)],
@@ -64,7 +66,7 @@ function flying(g: G, pr: Projectile, now: number) {
     [15, tones.body, 0.6],
     [7, tones.pale, 0.9],
   ])
-    fx.solid
+    layer
       .fillStyle(tone, strength)
       .fillTriangle(
         pr.x - sin * (wide / 2),
@@ -75,7 +77,7 @@ function flying(g: G, pr: Projectile, now: number) {
         pr.y - sin * (LONG * 0.6 + flown),
       );
   fx.glow(pr.x, pr.y, 24, tones.gold, 0.5);
-  seed(fx.solid, pr, way, fx.reduced ? 0.5 : now / 75 + pr.id, 1);
+  seed(layer, pr, way, fx.reduced ? 0.5 : now / 75 + pr.id, 1);
 }
 
 /** A small sunflower's face, `open` 0 to 1. */

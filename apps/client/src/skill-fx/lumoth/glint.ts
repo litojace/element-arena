@@ -3,6 +3,7 @@ import type { Ability, Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { shotLayer } from "../../fx-bits/aimed";
 import { TAU, ease, hash, type G, type Shot } from "../../fx-kits";
 import type { WingLook } from "../../ultimate-fx/moth-wings";
 import { footShade, type Pt } from "../../ultimate-fx/solids";
@@ -68,6 +69,7 @@ function wingScale(
 
 function flying(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
+    layer = shotLayer(fx, pr),
     look = mothLook(pr.color),
     way = Math.atan2(pr.vy, pr.vx),
     face = fx.reduced ? 1 : Math.cos(((now + pr.id * 137) / FLIPS) * Math.PI),
@@ -79,7 +81,7 @@ function flying(g: G, pr: Projectile, now: number) {
     [9, look.wing, 0.55],
     [3.6, look.light, 0.9],
   ])
-    fx.solid
+    layer
       .fillStyle(tone, strength)
       .fillTriangle(
         pr.x - sin * (wide / 2),
@@ -90,9 +92,8 @@ function flying(g: G, pr: Projectile, now: number) {
         pr.y - sin * flown,
       );
   fx.glow(pr.x, pr.y, 22, pr.color, 0.45);
-  wingScale(fx.solid, pr, SCALE, way, face, look, 1);
-  if (!fx.reduced)
-    gleam(fx.solid, pr, smoothstep(0.8, 1, Math.abs(face)), look);
+  wingScale(layer, pr, SCALE, way, face, look, 1);
+  if (!fx.reduced) gleam(layer, pr, smoothstep(0.8, 1, Math.abs(face)), look);
 }
 
 /** The flash off it, four thin points. */

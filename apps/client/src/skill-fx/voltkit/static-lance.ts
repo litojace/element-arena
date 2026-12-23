@@ -3,6 +3,7 @@ import type { Ability, Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { aimedLayer, shotLayer } from "../../fx-bits/aimed";
 import { pawToward } from "../../fx-bits/landmarks";
 import { flightInto, noteFlight } from "../../fx-bits/flight";
 import { ease, type Follow, type G, type Shot } from "../../fx-kits";
@@ -98,6 +99,7 @@ function winding(g: G, l: Lance, now: number, front: boolean) {
 
 function flying(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
+    layer = shotLayer(fx, pr),
     angle = Math.atan2(pr.vy, pr.vx),
     l = { x: pr.x + Math.cos(angle) * 8, y: pr.y + Math.sin(angle) * 8, angle },
     clock = fx.reduced ? 0 : now;
@@ -117,9 +119,9 @@ function flying(g: G, pr: Projectile, now: number) {
     pr.color,
     0.3,
   );
-  winding(fx.solid, l, clock, false);
-  lance(fx.solid, l, boltTones(pr.color));
-  winding(fx.solid, l, clock, true);
+  winding(layer, l, clock, false);
+  lance(layer, l, boltTones(pr.color));
+  winding(layer, l, clock, true);
 }
 
 /** Thrown: bolts splay back from the paw like the petals of a flower. */
@@ -146,8 +148,7 @@ function thrown(
       },
       out = ease(k),
       alpha = fadeInOut(k, 0.08, 0.55),
-      // Thrown up the court it is beyond Voltkit: behind it, off its eyes.
-      g = Math.sin(angle) < 0 ? fx.stand(me.y - 2) : fx.solid;
+      g = aimedLayer(fx, me, angle);
     fx.glow(from.x, from.y, 26, color, 0.6 * alpha);
     for (const turn of [-1.5, -0.8, 0.8, 1.5]) {
       const way = angle + turn,

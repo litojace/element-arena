@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { shotLayer } from "../../fx-bits/aimed";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
@@ -21,6 +22,7 @@ const SIZE = 19,
 
 function flying(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
+    layer = shotLayer(fx, pr),
     tones = fruitTones(pr.color),
     way = Math.atan2(pr.vy, pr.vx),
     flown = pr.ability.range - pr.remaining,
@@ -37,11 +39,11 @@ function flying(g: G, pr: Projectile, now: number) {
     const px = pr.x - Math.cos(way) * back,
       py = y - Math.sin(way) * back + 1.2 * i + 2 * Math.sin(i * 2 + pr.id),
       r = 7 - i * 1.2;
-    fx.solid.fillStyle(tones.ink, 0.8).fillCircle(px, py, r + 1.4);
-    fx.solid.fillStyle(tones.juice, 1).fillCircle(px, py, r);
+    layer.fillStyle(tones.ink, 0.8).fillCircle(px, py, r + 1.4);
+    layer.fillStyle(tones.juice, 1).fillCircle(px, py, r);
   }
   yuzu(
-    fx.solid,
+    layer,
     pr.x,
     y,
     SIZE,

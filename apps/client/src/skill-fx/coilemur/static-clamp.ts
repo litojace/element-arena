@@ -3,6 +3,7 @@ import type { Ability } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { inBackOf } from "../../fx-bits/around";
 import {
   ARC,
   boltTones,
@@ -160,9 +161,6 @@ export function holdClampFuse(scene: Phaser.Scene, fuse: ClampFuse) {
 const JUMP = 200;
 /** It goes off: the clips are thrown wide, the current runs to the floor. */
 const GOES_OFF = 520;
-/** How far behind whoever wore them the thrown clips stand: more than half
- * the step `stand` rounds to, so they are never in front. */
-const BEHIND = 10;
 function goesOff(
   scene: Phaser.Scene,
   a: Ability,
@@ -243,7 +241,7 @@ function goesOff(
       footShade(fx, cx, y + FEET, 16, 0.8 * alpha);
       drawClip(
         // Behind anyone level with it: it flies past faces and lies at feet.
-        fx.stand(y + FEET - BEHIND),
+        fx.stand(inBackOf(y)),
         {
           ...worn(side),
           x: cx,

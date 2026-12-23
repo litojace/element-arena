@@ -3,6 +3,7 @@ import type { Ability, Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
+import { shotLayer } from "../../fx-bits/aimed";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { mothWings, type WingLook } from "../../ultimate-fx/moth-wings";
 import { footShade, type Pt } from "../../ultimate-fx/solids";
@@ -44,6 +45,7 @@ function cloud(g: G, heads: Head[], look: WingLook, alpha: number) {
 
 function moth(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
+    layer = shotLayer(fx, pr),
     look = mothLook(pr.color),
     way = Math.atan2(pr.vy, pr.vx),
     flown = pr.ability.range - pr.remaining,
@@ -54,7 +56,7 @@ function moth(g: G, pr: Projectile, now: number) {
   for (let i = TRAIL; i >= 1; i--) {
     const back = 9 + i * 11;
     if (back > flown) continue;
-    fx.solid
+    layer
       .fillStyle(i % 2 ? look.gold : look.wing, 0.75 * (1 - i / (TRAIL + 1)))
       .fillCircle(
         pr.x - cos * back + sin * 3 * Math.sin(i * 2.1 + pr.id),
@@ -64,7 +66,7 @@ function moth(g: G, pr: Projectile, now: number) {
   }
   fx.glow(pr.x, pr.y, 22, pr.color, 0.4);
   mothWings(
-    fx.solid,
+    layer,
     pr.x,
     pr.y,
     SPAN,
@@ -74,7 +76,7 @@ function moth(g: G, pr: Projectile, now: number) {
     1,
     way + Math.PI / 2,
   );
-  body(fx.solid, pr.x, pr.y, way, look);
+  body(layer, pr.x, pr.y, way, look);
 }
 /** Its body along its flight, gold and furry. */
 function body(g: G, x: number, y: number, way: number, look: WingLook) {

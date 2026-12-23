@@ -70,7 +70,7 @@ describe("a caster's own face", () => {
   const cast = (id: string, angle: number) =>
     overEveryone((scene) => {
       const move = Object.values(CHARACTERS)
-        .flatMap((c) => c.skills)
+        .flatMap((c) => [c.basic, ...c.skills])
         .find((a) => a.id === id)!;
       skillFxKit.cast[id](scene, move, 0, 0, angle, 0xffd54a, shotOn(scene));
     });
@@ -80,9 +80,36 @@ describe("a caster's own face", () => {
       expect(cast("hot-coals", (way * Math.PI) / 4)).toBe(0);
   });
 
+  it("stays clear of Coil Swipe up the court, all along its arc", () => {
+    expect(cast("coil-swipe", -Math.PI / 2)).toBe(0);
+  });
+
   it("stays clear of Static Lance's sparks when Voltkit throws up the court", () => {
     for (const angle of [-0.7, -Math.PI / 2, -2.4])
       expect(cast("static-lance", angle)).toBe(0);
+  });
+
+  it.each([
+    CHARACTERS.voltkit.basic,
+    CHARACTERS.voltkit.skills[0],
+    CHARACTERS.coilemur.skills[0],
+    CHARACTERS.pyranda.basic,
+    CHARACTERS.lumoth.basic,
+    CHARACTERS.lumoth.skills[0],
+    CHARACTERS.sunbara.basic,
+    CHARACTERS.sunbara.skills[0],
+  ])("is behind its head as $name leaves up the court", (ability) => {
+    const flown = (y: number) => ({
+      ...{ id: 3, owner: "me", ability, color: 0xffd54a },
+      ...{ x: 200, y: 300 - y, vx: 0, vy: -600 },
+      remaining: ability.range - y,
+    });
+    const fly = (y: number) =>
+      overEveryone((scene) =>
+        skillFxKit.projectile[ability.id](fxFor(scene).ground, flown(y), 5000),
+      );
+    expect(fly(30)).toBe(0);
+    expect(fly(200)).toBeGreaterThan(0);
   });
 
   it("stays clear of Live Wire's end as it flies out", () => {

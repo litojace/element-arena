@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { aimedLayer } from "../../fx-bits/aimed";
 import { INK, currentLine } from "../../fx-bits/current";
 import { liveCurrent } from "../../fx-bits/live-current";
 import type { Pt } from "../../ultimate-fx/lightning";
@@ -50,18 +51,19 @@ function swipe(
         };
       },
       tip = line(1),
-      area = 1 - smoothstep(0.3, 1, k);
+      area = 1 - smoothstep(0.3, 1, k),
+      g = aimedLayer(fx, me, head);
     fx.floorSolid
       .fillStyle(color, 0.16 * area)
       .slice(me.x, me.y, a.range, angle - spread, angle + spread)
       .fillPath();
     footShade(fx, tip.x, tip.y + WORLD_ART.fighterFeet, 17, 0.8 * alpha);
     if (!fx.reduced)
-      streak(fx.solid, me, long, head - lag, 1.1 * lag, color, alpha * area);
-    drawSpring(fx.solid, { line, turns: 7, half: [8, 13], wire: 4.4 }, alpha);
+      streak(g, me, long, head - lag, 1.1 * lag, color, alpha * area);
+    drawSpring(g, { line, turns: 7, half: [8, 13], wire: 4.4 }, alpha);
     // The current down its middle, out to the cap.
     liveCurrent(
-      fx.solid,
+      g,
       currentLine(line(0), tip, {
         now: fx.reduced ? 0 : k * LASTS,
         seed: 5,
@@ -81,9 +83,9 @@ function swipe(
       alpha,
     );
     fx.glow(tip.x, tip.y, 26, color, 0.75 * alpha);
-    fx.solid.fillStyle(INK, alpha).fillCircle(tip.x, tip.y, 10.5);
-    fx.solid.fillStyle(STEEL, alpha).fillCircle(tip.x, tip.y, 8.4);
-    fx.solid.fillStyle(WHITE, alpha).fillCircle(tip.x - 2.2, tip.y - 2.8, 3);
+    g.fillStyle(INK, alpha).fillCircle(tip.x, tip.y, 10.5);
+    g.fillStyle(STEEL, alpha).fillCircle(tip.x, tip.y, 8.4);
+    g.fillStyle(WHITE, alpha).fillCircle(tip.x - 2.2, tip.y - 2.8, 3);
   });
 }
 

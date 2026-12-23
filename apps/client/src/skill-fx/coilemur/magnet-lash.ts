@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
+import { shotLayer } from "../../fx-bits/aimed";
 import { landmark } from "../../fx-bits/landmarks";
 import { INK, currentLine } from "../../fx-bits/current";
 import { liveCurrent } from "../../fx-bits/live-current";
@@ -21,8 +22,15 @@ import { lashLane } from "./lash-lane";
 const R = 13;
 
 /** The magnet at work: the current that leaps from pole to pole. */
-function atWork(fx: Fx, at: Pt, angle: number, color: number, alpha: number) {
-  drawMagnet(fx.solid, { ...at, angle, r: R }, alpha);
+function atWork(
+  fx: Fx,
+  g: G,
+  at: Pt,
+  angle: number,
+  color: number,
+  alpha: number,
+) {
+  drawMagnet(g, { ...at, angle, r: R }, alpha);
   const pole = (side: number): Pt => ({
       x: at.x + (Math.cos(angle) * 1.5 - Math.sin(angle) * side) * R,
       y: at.y + (Math.sin(angle) * 1.5 + Math.cos(angle) * side) * R,
@@ -30,7 +38,7 @@ function atWork(fx: Fx, at: Pt, angle: number, color: number, alpha: number) {
     [a, b] = [pole(-1), pole(1)],
     now = fx.reduced ? 0 : fx.time;
   liveCurrent(
-    fx.solid,
+    g,
     currentLine(a, b, { now, seed: 11, step: 7, stray: 4 }),
     3,
     color,
@@ -111,7 +119,7 @@ function flying(g: G, pr: Projectile, now: number) {
     now,
   );
   cableOf(fx, fx.follow(pr.owner)()?.y ?? at.y, line);
-  atWork(fx, at, angle, pr.color, 1);
+  atWork(fx, shotLayer(fx, pr), at, angle, pr.color, 1);
 }
 
 /** How long it takes to reel in and go, and how far from the tail it stops:
@@ -150,7 +158,7 @@ function reeledIn(
       cable(home, bendOf(at, angle), 0, 0),
       alpha,
     );
-    atWork(fx, at, angle, color, alpha);
+    atWork(fx, fx.solid, at, angle, color, alpha);
   });
 }
 
