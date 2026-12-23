@@ -17,7 +17,9 @@ import { wakeGlint, watchGlint } from "./glint";
 import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
 import { rosterStep } from "./lobby-selection";
 import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
-import { QUIP_MOVE_MS, pickQuip, type QuipMove } from "./lobby-quips";
+import { bubbleMarkup } from "./lobby/bubble-phrases";
+import { fighterMoveMs, playedEffect } from "./lobby/fighter-move";
+import { pickQuip } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import {
   GOLDEN_HOUR,
@@ -473,13 +475,6 @@ const POSTER_FIELD: Partial<Record<string, string>> = { voltkit: "#f3e53b" };
 
 const lookData = (look: RaidLoadout | undefined) =>
   encodeURIComponent(JSON.stringify(look ?? {}));
-/** The entrance or victory a move brings with it, for a fighter in `look`. */
-const playedEffect = (move: QuipMove, look: RaidLoadout | undefined) =>
-  move === "wave"
-    ? look?.entrance
-    : move === "victory"
-      ? look?.victory
-      : undefined;
 /**
  * The one way to invite a friend from the stage (owner, 4 Dec): a single
  * INVITE beside the party's last member, on its own podium. Anyone in the
@@ -876,7 +871,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** The bubble over your fighter: a line it says. */
   const say = (text: string, ms: number) => {
     const bubble = $<HTMLOutputElement>("lobby-emote-bubble");
-    bubble.textContent = text;
+    bubble.innerHTML = bubbleMarkup(text);
     bubble.classList.add("is-line");
     bubble.hidden = false;
     // Measured at its full size: a pop still playing scales it down.
@@ -973,7 +968,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       Math.min(4200, Math.max(2600, 1600 + quip.text.length * 50)),
     );
     if (now < movingUntil || options.reduced) return;
-    const ms = QUIP_MOVE_MS[quip.move];
+    const effect = playedEffect(quip.move, centreWears),
+      ms = fighterMoveMs(quip.move, effect);
     movingUntil = now + ms;
     // Its pet joins in: a hop, a cheer once you keep poking.
     pet.play(taps.length >= 4 ? "cheer" : "hop");
@@ -981,7 +977,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     // before the rig is ready) hops.
     if (rig?.play(quip.move, ms)) {
       const at = rig.stagePoint();
-      if (at) menuAside.makeWay(playedEffect(quip.move, centreWears), at);
+      if (at) menuAside.makeWay(effect, at);
       return;
     }
     const art = $("lobby-fighter-art");

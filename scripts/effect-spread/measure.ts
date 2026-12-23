@@ -1,4 +1,4 @@
-import { QUIP_MOVE_MS } from "../../apps/client/src/lobby-quips";
+import { fighterMoveMs } from "../../apps/client/src/lobby/fighter-move";
 import { SELECTION_PREVIEW } from "../../apps/client/src/shop-preview-layout";
 import {
   drawCollectionEntrance,
@@ -6,10 +6,7 @@ import {
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import { SPREAD_STEP } from "../../apps/client/src/skins/effect-spread";
-import {
-  rigEntrance,
-  rigVictory,
-} from "../../apps/client/src/skins/rig-piece-fx";
+import { rigEntrance } from "../../apps/client/src/skins/rig-piece-fx";
 import {
   drawAnyParticle,
   stepParticle,
@@ -61,7 +58,8 @@ function seeded<T>(seed: number, run: () => T): T {
 
 /** One play on the Lobby's stage: the leftmost ink of each step, in rig units. */
 function play(slot: EffectSlot, id: string) {
-  const seconds = QUIP_MOVE_MS[slot === "entrance" ? "wave" : "victory"] / 1000,
+  const seconds =
+      fighterMoveMs(slot === "entrance" ? "wave" : "victory", id) / 1000,
     left: number[] = [];
   let particles: Particle[] = [],
     random = false;
@@ -77,7 +75,7 @@ function play(slot: EffectSlot, id: string) {
       g = r.g as never;
     if (t < seconds) {
       if (slot === "entrance") drawCollectionEntrance(g, id, 0, 0, scale, t, g);
-      else if (!rigVictory(g, id, 0, 0, scale, t))
+      else
         drawCollectionVictory(
           g,
           g,
