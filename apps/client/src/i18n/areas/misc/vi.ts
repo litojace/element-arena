@@ -120,8 +120,8 @@ const lines: Lines<typeof misc> = {
   "misc.share.lost":
     "Suýt nữa thôi! Đấu với {versus} trong TussleTails ({mine}–{best}). Phục thù với mình nha!",
   "misc.share.you": "Bạn",
-  "misc.share.stats": "{dmg} dame · {kos} KO",
-  "misc.share.statsRounds": "{rounds} hiệp · {dmg} dame · {kos} KO",
+  "misc.share.stats": "{dmg} sát thương · {kos} KO",
+  "misc.share.statsRounds": "{rounds} hiệp · {dmg} sát thương · {kos} KO",
   "misc.share.mvp": "{stats} · MVP",
   "misc.share.playFree": "Chơi miễn phí · {site}",
   "misc.share.scan": "Quét để chơi",
@@ -176,10 +176,11 @@ const lines: Lines<typeof misc> = {
   "misc.moved.room": "Game đã lên bản mới: mở hoặc vào lại phòng nha.",
   "misc.records.failed": "Chưa lưu được trận này vào hồ sơ của bạn.",
   "misc.credits.title": "Ghi công",
-  "misc.credits.tagline": "Đấu sinh vật thời gian thực từ Elemental Plaza.",
-  "misc.credits.world": "Sinh vật & thế giới",
+  "misc.credits.tagline":
+    "Tướng nguyên tố đấu thời gian thực, từ Elemental Plaza.",
+  "misc.credits.world": "Tướng & thế giới",
   "misc.credits.worldText":
-    "{n} sinh vật nguyên bản, mỗi bạn là một bộ khung vector có khớp và đổ bóng, với góc nhìn trước, sau và bên, cùng Plaza và đấu trường.",
+    "{n} tướng nguyên bản, mỗi tướng là một bộ khung vector có khớp và đổ bóng, với góc nhìn trước, sau và bên, cùng Plaza và đấu trường.",
   "misc.credits.music": "Âm nhạc",
   "misc.credits.musicText":
     "Nhạc nguyên bản chơi trên bản thu nhạc cụ từ {vcsl} và {vsco} (CC0, phạm vi công cộng).",
