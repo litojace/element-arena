@@ -54,6 +54,10 @@ pull request.
 | ko, the Spire's line on an Echo | 복제 → 복제본                               | 복제 is the act of copying; the thing is 복제본                                            |
 | ja and ko `storymap.*`          | in `../story/read-through/shared-words.txt` | 決闘, 乱戦, 手合わせ, 八つ目の音 as elsewhere in the game; Korean speaks 해요체 throughout |
 
+The Lobby's Japanese mode names change with them, so one mode has one name:
+`hub.mode.duel` and `hub.modes.duel` 1v1 決闘; `hub.modes.ffa.party`
+3〜4人パーティで乱戦; `hub.modes.ffa.party2` 2人＋AI2人で乱戦.
+
 `quips.auralynx.earTufts` stays as it is: every Lobby line writes キミ.
 
 ## Lumiwick's dive in the Spire
@@ -97,6 +101,134 @@ these three follow it.
 | ko       | 릴레이 거리       |
 
 **Before the pull request:** check that "+1.2 m" fits the rite's picture.
+
+## One skill, two names: raids and the skill button
+
+- **Files:** `apps/client/src/raid-words.ts` (`perkSkillName`) and
+  `raid.skill.*` in `apps/client/src/i18n/areas/raid/data-<language>.ts`.
+- **Today:** a raid's tricks name a skill from `raid.skill.*`, a second copy of
+  the names in `skills.name.*` that the button shows. English matches. The
+  other languages drifted apart: 15 skills in Vietnamese, 15 in Spanish, 18 in
+  Chinese, 22 in Japanese, 12 in Korean. A Vietnamese raid tip says "Khiên
+  Lăng Kính" and the button says "Khiên Mặt Ngọc", so a player can't find it.
+- **Agreed:** the button's name is the name. `perkSkillName` reads
+  `skills.name.*` and falls back to `raid.skill.*` only for the five that
+  aren't one skill (Stone shell, Electric affinity, and the three pairs joined
+  by "and"). The copied lines go, so the names can't drift again.
+- **By hand after that,** in each language: the three pairs, and the tips that
+  spell a skill's old name out:
+
+| Language | Lines that hold a name the button doesn't use                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| vi       | `raid.attack.dive-bomb.tip`, `raid.attack.link-beam.tip`, `raid.attack.volley.tip`, `raid.attack.polarity.tip`, `raid.perk.tidewyrm.mossloth`                             |
+| es       | `raid.attack.dive-bomb.tip`, `raid.attack.link-beam.tip`, `raid.attack.volley.tip`, `raid.attack.glare.tip`, `raid.perk.prismatail.mystowl`, `raid.perk.emberwing.lumoth` |
+| zh-Hans  | `raid.attack.dive-bomb.tip`, `raid.attack.link-beam.tip`, `raid.attack.volley.tip`, `raid.perk.emberwing.lumoth`                                                          |
+| ja       | `raid.attack.glare.tip`, `raid.perk.prismatail.mystowl`, `raid.perk.emberwing.lumoth`                                                                                     |
+| ko       | `raid.attack.dive-bomb.tip`, `raid.attack.link-beam.tip`, `raid.attack.volley.tip`, `raid.attack.polarity.tip`, `raid.chapter.prismatail.1.detail`                        |
+
+Pangrove's tunnel (`raid.perk.grumblecrag.pangrove`,
+`raid.perk.storm-twins.pangrove`) needs a look in vi, zh-Hans and ko: there
+the word can be the tunnel itself, not the skill. The list comes from a
+search for the old names; an inflected form can be missing.
+
+- A test goes with it: no `raid.skill.*` line for a skill that has a
+  `skills.name.*` line.
+
+## raid.attack.scorched-earth.tip
+
+- **Files:** `raid/data-<language>.ts`, and the English in
+  `packages/shared/src/raid.ts`.
+- **Today:** "Tidefin's Undertow puts out the patches". Undertow is Tidelotl's
+  attack; Tidefin has no such skill. The fight checks River Dash
+  (`raid-emberwing.ts`). Found by the second Japanese reader.
+
+| Language | New line                                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| en       | Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's River Dash puts out the patches it crosses.                  |
+| vi       | Tránh các vũng lửa đang lớn. Kéo Lumiwick xuống làm mọi đám lửa nhỏ lại; Lướt Sông của Tidefin dập những vũng lửa nó lướt qua.          |
+| es       | Evita las zonas de fuego que crecen. Derribar a Lumiwick encoge todo el fuego; el Impulso Fluvial de Tidefin apaga las zonas que cruza. |
+| zh-Hans  | 避开变大的火焰区。打落 Lumiwick 会让所有火缩小；Tidefin 的激流冲刺会扑灭沿途的火焰。                                                    |
+| ja       | 広がる炎は避けよう。Lumiwickを落とすと炎が全部縮む。Tidefinのリバーダッシュは通り道の火を消す。                                         |
+| ko       | 번지는 불을 피해요. Lumiwick을 떨어뜨리면 불이 전부 줄어들어요. Tidefin의 강물 대시는 지나간 길의 불을 꺼요.                            |
+
+## shop.reward.void-frame.text and shop.reward.cyber-frame.text
+
+- **Files:** `shop/<language>.ts`, and the English in
+  `packages/shared/src/journey.ts`.
+- **Today:** "collect all sixteen". Each set has 18 skins in the game's data,
+  and the frame comes only with every one on sale, so a player stops two short.
+- **Agreed:** no number, so a new champion can't make it wrong again.
+
+| Language | `shop.reward.void-frame.text`                                                          | `shop.reward.cyber-frame.text`                                               |
+| -------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| en       | Black steel, violet runes and crossed swords: collect every Void Knight                | Chrome plates, neon circuits and a V-fin: collect every Cyber Mecha          |
+| vi       | Thép đen, cổ tự tím và song kiếm bắt chéo: sưu tầm đủ bộ Hiệp Sĩ Hư Không              | Tấm crôm, mạch neon và vây chữ V: sưu tầm đủ bộ Chiến Giáp Cyber             |
+| es       | Acero negro, runas violeta y espadas cruzadas: consigue todos los Caballeros del Vacío | Placas de cromo, circuitos neón y aleta en V: consigue todos los Cyber Mecha |
+| zh-Hans  | 黑钢、紫色符文和交叉双剑：集齐全部虚空骑士                                             | 镀铬板、霓虹电路和V型鳍：集齐全部赛博机甲                                    |
+| ja       | 黒鋼、紫のルーン、交差する剣。虚無の騎士を全部コンプしよう                             | クロームの板、ネオンの回路とVフィン。サイバーメカを全部コンプしよう          |
+| ko       | 흑강철, 보라 룬, 교차한 검. 공허의 기사를 모두 모아요                                  | 크롬 판, 네온 회로와 V핀. 사이버 메카를 모두 모아요                          |
+
+The Arcade frame's "all eight" is right: that set has eight skins.
+
+## shop.reward.element-master-frame.text
+
+- **Files:** as above.
+- **Today:** "all eight element gems". The drawing has eight gems, and the game
+  has nine elements, so "all" is wrong. The words change, not the picture.
+
+| Language | New line                                           |
+| -------- | -------------------------------------------------- |
+| en       | A prismatic crown set with element gems            |
+| vi       | Vương miện lăng kính gắn những viên ngọc nguyên tố |
+| es       | Una corona prismática con gemas elementales        |
+| zh-Hans  | 镶着元素宝石的棱彩王冠                             |
+| ja       | 属性の宝石をはめた虹色の王冠                       |
+| ko       | 원소 보석을 박은 무지갯빛 왕관                     |
+
+## progress.journey.arcade.crown-chase.text
+
+- **Today:** "Chase the moving hill". There is no hill: it is a gold circle, as
+  the tip under it says. The other five languages say "hill" too.
+
+| Language | New line                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------ |
+| en       | Chase the moving gold circle. Hold it uncontested for 18 seconds, or knock out the other side.   |
+| vi       | Đuổi theo vòng tròn vàng di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.      |
+| es       | Persigue el círculo dorado que se mueve. Mantenlo sin rivales 18 segundos o noquea al otro lado. |
+| zh-Hans  | 追着会移动的金色圆圈跑。无人争夺地守住18秒，或者击倒对面。                                       |
+| ja       | 動く金色の円を追いかけよう。誰にも邪魔されずに18秒キープするか、相手チームを倒してね。           |
+| ko       | 움직이는 금색 원을 쫓아가세요. 상대가 없는 채로 18초 버티거나, 상대편을 쓰러뜨리면 돼요.         |
+
+## match.arena.shifting-ruins.tip
+
+- **Files:** `match/<language>.ts`, and the English in
+  `packages/shared/src/index.ts`.
+- **Today:** "It shakes first, so cover comes and goes" makes the shake the
+  reason. The shake is a warning, in the last second before the box rises
+  (`battle/scene-draw.ts`); it doesn't shake before it sinks.
+
+| Language | New line                                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------------------------- |
+| en       | The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes right before it pops back up. |
+| vi       | Hộp đồ chơi ở giữa trồi lên 7 giây rồi chìm 5 giây. Thấy nó rung là sắp trồi lên lại.                      |
+| es       | La caja de juguetes del centro sube 7 segundos y se hunde 5. Si tiembla, está por volver a subir.          |
+| zh-Hans  | 中间的玩具箱升起 7 秒、沉下 5 秒。它一抖，就是马上又要升起来了。                                           |
+| ja       | 真ん中のおもちゃ箱は7秒出て5秒沈む。揺れたら、もうすぐまた出てくる合図。                                   |
+| ko       | 가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 흔들리면 곧 다시 올라온다는 신호예요.               |
+
+## raid.hall.problem
+
+- **Today:** a player whose raid records don't load reads about "migrations
+  007–009" and "server storage configuration". That is a note for us.
+
+| Language | New line                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------------------- |
+| en       | {problem} You can still play raids. We just can't show your saved clears and rewards right now.                 |
+| vi       | {problem} Raid vẫn chơi được nha. Chỉ là lúc này chưa hiện được lượt hạ boss và phần thưởng đã lưu của bạn.     |
+| es       | {problem} Las raids se pueden jugar igual. Solo que ahora no podemos mostrar tus victorias y premios guardados. |
+| zh-Hans  | {problem} 团本照样能玩，只是暂时没法显示你保存的通关和奖励。                                                    |
+| ja       | {problem} レイドは遊べるよ。今は、保存したクリアと報酬を表示できないだけ。                                      |
+| ko       | {problem} 레이드는 그대로 플레이할 수 있어요. 지금은 저장된 클리어와 보상만 보여 줄 수 없어요.                  |
 
 ## Looked at, nothing to change
 
