@@ -45,7 +45,7 @@ const lines: Lines<typeof battle> = {
   "battle.picker.note": "選ぶとすぐに再戦スタート。",
 
   "battle.prism.turn": "鏡を回す",
-  "battle.prism.turn.title": "近くの鏡を攻撃すると45°回るよ",
+  "battle.prism.turn.title": "近くの鏡を45°回すよ。攻撃では回らないよ",
   "battle.prism.away": "目をそらす",
   "battle.prism.away.title": "長押しで、グレアのあいだPrismellから狙いをそらす",
 
