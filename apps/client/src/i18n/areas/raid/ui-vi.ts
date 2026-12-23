@@ -100,9 +100,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.guide.chapters": "Ba chương",
   "raid.guide.tricks": "Mẹo của các tướng",
   "raid.guide.rules.revive":
-    "Solo: tự hồi sinh một lần, boss bớt máu xíu. Đi nhóm thì hồi sinh cho nhau. Raid không bao giờ ảnh hưởng điểm PvP.",
+    "Solo: tự hồi sinh một lần, boss bớt máu xíu. Đi cùng tổ đội thì hồi sinh cho nhau. Raid không bao giờ ảnh hưởng điểm PvP.",
   "raid.guide.rules.noRevive":
-    "Solo: không hồi sinh khi đánh boss ★★★, boss bớt máu xíu. Đi nhóm thì hồi sinh cho nhau. Raid không bao giờ ảnh hưởng điểm PvP.",
+    "Solo: không hồi sinh khi đánh boss ★★★, boss bớt máu xíu. Đi cùng tổ đội thì hồi sinh cho nhau. Raid không bao giờ ảnh hưởng điểm PvP.",
 
   "raid.preview.kicker": "Phần thưởng raid · {boss}",
   "raid.preview.everyBoss": "Mọi boss",
@@ -385,7 +385,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.flameRing": "Vòng Lửa — nhảy khi mép lửa lan tới bạn!",
   "raid.cue.emberRain": "Mưa Than — đứng giữa các vòng đánh dấu!",
   "raid.cue.fireSpreading": "Lửa đang lan — tránh xa các vũng đang lớn!",
-  "raid.cue.updraft": "Gió Ngược — lư sẵn sàng sau {n}s. Vào vị trí!",
+  "raid.cue.updraft": "Gió Bốc — lư sẵn sàng sau {n}s. Vào vị trí!",
   "raid.cue.airborne": "Đang bay · {lit}/3 lư cháy · đứng trong vòng",
   "raid.cue.airborneGroundings":
     "Đang bay · {lit}/3 lư cháy · đứng trong vòng · rơi {n}/{max} lần",
@@ -630,7 +630,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.downs": "Bị gục",
   "raid.result.details": "Chi tiết raid",
   "raid.result.disconnected":
-    "Một đồng đội mất kết nối. Về sảnh để gom đủ đội nha.",
+    "Một đồng đội mất kết nối. Về sảnh để gom đủ tổ đội nha.",
   "raid.tip.storm-twins":
     "Hạ đều hai thanh máu trước khi kết liễu đứa nào. Ghép dấu Phân Cực ngược nhau, rồi hạ cả hai trong lúc đếm ngược.",
   "raid.tip.emberwing":

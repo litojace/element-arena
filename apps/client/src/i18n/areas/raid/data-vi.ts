@@ -839,7 +839,7 @@ const lines: Lines<typeof raidData> = {
   "raid.trait.overloaded": "Quá Tải",
   "raid.trait.overloaded.text":
     "Nhiều Vùng Tĩnh Điện hơn, nhưng mỗi đứa choáng nhanh hơn 20%.",
-  "raid.trait.updraft": "Gió Ngược",
+  "raid.trait.updraft": "Gió Bốc",
   "raid.trait.updraft.text":
     "Màn bay mở đầu dài hơn, nhưng kéo xuống làm tim lộ thêm 2 giây.",
   "raid.trait.smouldering": "Âm Ỉ",
