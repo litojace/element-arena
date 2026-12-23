@@ -17,8 +17,8 @@ import { wakeGlint, watchGlint } from "./glint";
 import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
 import { rosterStep } from "./lobby-selection";
 import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
-import { bubbleMarkup } from "./lobby/bubble-phrases";
 import { fighterMoveMs, playedEffect } from "./lobby/fighter-move";
+import { mountSpeechBubble } from "./lobby/speech-bubble";
 import { pickQuip } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import {
@@ -695,7 +695,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   showGolden();
   const goldenTimer = setInterval(showGolden, 15_000);
-  let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
   let armTimer: ReturnType<typeof setTimeout> | undefined;
   /** Put away a seat's Kick. */
   const disarm = () => {
@@ -868,78 +867,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       );
     }
   };
-  /** The bubble over your fighter: a line it says. */
-  const say = (text: string, ms: number) => {
-    const bubble = $<HTMLOutputElement>("lobby-emote-bubble");
-    bubble.innerHTML = bubbleMarkup(text);
-    bubble.classList.add("is-line");
-    bubble.hidden = false;
-    // Measured at its full size: a pop still playing scales it down.
-    bubble.classList.remove("is-popping");
-    const spot = linePlace(bubble);
-    bubble.style.top = `${spot.top}px`;
-    bubble.style.left = `${spot.left}px`;
-    bubble.style.setProperty("--tail", `${spot.tail}px`);
-    void bubble.offsetWidth;
-    bubble.classList.add("is-popping");
-    clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => (bubble.hidden = true), ms);
-  };
-  /**
-   * Where a line's bubble goes (px from the figure's top): its tail just
-   * above the fighter's head, which starts anywhere from the top of its
-   * box (tall ears, flames) to a third of the way down (a round body). The
-   * live rig says where its drawn pixels start; the still artwork (Low
-   * graphics) puts the bubble over the whole box. Never above the top bar,
-   * never out of the stage (its tail then still points at the head).
-   * Returns px from the figure's top left.
-   */
-  const linePlace = (bubble: HTMLElement) => {
-    const figure = $("lobby-fighter").getBoundingClientRect();
-    const row = layer.querySelector(".lobby-party")!.getBoundingClientRect();
-    const tail = 8;
-    const head = rig?.inkTop() ?? figure.top;
-    // Its exact width, not offsetWidth's whole pixels, and the left edge it
-    // gets from the rounded `left` below: a bubble a fraction of a pixel
-    // into the column of a top-bar box goes under that box, as it shows
-    // (#584: 0.2 px over the profile's edge, it sat 2 px under it, not 6).
-    const { width } = bubble.getBoundingClientRect(),
-      height = bubble.offsetHeight;
-    const middle = figure.left + figure.width / 2;
-    const centre =
-      figure.left +
-      Math.round(
-        Math.min(
-          Math.max(middle, row.left + width / 2 + 4),
-          row.right - width / 2 - 4,
-        ) - figure.left,
-      );
-    const left = centre - width / 2;
-    let limit =
-      (parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue(
-          "--safe-top",
-        ),
-      ) || 0) + 6;
-    for (const e of Array.from(
-      document.querySelectorAll(
-        // The party bar sits under the stage (themes/poster/lobby-party-bar.css).
-        ".hub-scenes, #account-profile, #account-coins, #home-settings",
-      ),
-    )) {
-      const r = e.getBoundingClientRect();
-      if (r.width && r.left < left + width && r.right > left)
-        limit = Math.max(limit, r.bottom + 6);
-    }
-    return {
-      top: Math.round(Math.max(limit, head - tail - height) - figure.top),
-      left: Math.round(centre - figure.left),
-      // Within the bubble's straight edge (its corners are 14 px round).
-      tail: Math.round(
-        Math.min(Math.max(middle - centre, 20 - width / 2), width / 2 - 20),
-      ),
-    };
-  };
+  const speech = mountSpeechBubble(layer, () => rig?.inkTop());
   /** The champion on the stage now. */
   let champion: CharacterId | undefined;
   /** What it wears: your look, or your leader's while they stand there. */
@@ -963,7 +891,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     taps = [...taps.filter((t) => now - t < 3000), now];
     const quip = pickQuip(champion, lastQuip, taps.length >= 4);
     lastQuip = quip.text;
-    say(
+    speech.say(
       quip.text,
       Math.min(4200, Math.max(2600, 1600 + quip.text.length * 50)),
     );
@@ -1787,7 +1715,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       pet.destroy();
       for (const seatPet of seatPets.splice(0)) seatPet?.destroy();
       for (const seat of seatRigs.splice(0)) seat?.();
-      clearTimeout(bubbleTimer);
+      speech.destroy();
       clearTimeout(hopTimer);
       menuAside.destroy();
       clearTimeout(armTimer);
