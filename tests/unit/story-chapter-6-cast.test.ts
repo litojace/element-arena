@@ -4,18 +4,8 @@ import {
   type MovePart,
   type MoveStage,
 } from "../../apps/client/src/animation/champion-moves";
-import { girthOf, shadowAside } from "../../apps/client/src/story/comic/cast";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
-
-// Auntie Ladle is a tortoise, as Mayor Plod is: a champion's shadow under her
-// reached one pair of feet and left the other on bare ground (23 Dec 2026).
-test("Auntie Ladle's shadow reaches all four feet, as Mayor Plod's does", () => {
-  expect(girthOf("ladle")).toBe(girthOf("plod"));
-  expect(girthOf("ladle")).toBeGreaterThan(2);
-  for (const facing of ["left", "right"] as const)
-    expect(shadowAside("ladle", facing)).toBe(shadowAside("plod", facing));
-});
 
 /** How far off the ground a champion's victory has it, `t` seconds in. */
 function liftAt(who: ComicActor["who"], t: number) {

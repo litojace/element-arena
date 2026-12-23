@@ -89,6 +89,40 @@ export interface FloorThing {
   foot: number;
 }
 
+/** A place on the floor: `x` in the frame's units, `up` in percent of the
+ *  panel from its foot. */
+export interface GroundPoint {
+  x: number;
+  up: number;
+}
+
+/**
+ * How a place's light throws shadows along its floor, read off its painted
+ * ones at 3x, on both sides of the picture. Its cast's shadows then fall as
+ * they do (figure-shade.ts).
+ */
+export interface GroundLight {
+  /**
+   * What the shadows fall away from: the foot of a bright door, a lamp's
+   * foot; for a sun or a window ahead of us, the point under it on the eye
+   * line. Or the side of the picture a light stands off.
+   */
+  from: GroundPoint | "left" | "right";
+  /** How long they are, in the heights of what throws them: over 1 for a low sun. */
+  reach: number;
+  /** How dark, from 0 to 1. */
+  dark: number;
+}
+
+/** Where a ground ends. Whoever stands past an end is on other ground. */
+export interface GroundEnds {
+  /** Each as points along its edge, from the farthest down to the nearest. */
+  left?: readonly GroundPoint[];
+  right?: readonly GroundPoint[];
+  /** Its front edge, in percent of the panel from its foot. */
+  front?: number;
+}
+
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
   layers: Readonly<Partial<Record<LayerName, readonly ScenePiece[]>>>;
@@ -101,6 +135,13 @@ export interface Backdrop {
   /** Its perspective, for whoever places the cast. */
   floor?: Floor;
   light?: SceneLight;
+  /**
+   * Where its ground stops, if it does in the picture (a dock's end): no
+   * shadow on it goes past.
+   */
+  groundEnds?: GroundEnds;
+  /** Its shadows. None: no light has a side, and they lie round the feet. */
+  shadows?: GroundLight;
   /** Its sky is too dark for an ink caption: cream, as at night. */
   darkSky?: boolean;
 }

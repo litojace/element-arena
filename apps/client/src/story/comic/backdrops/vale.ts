@@ -15,6 +15,7 @@
  * The cast stands on the road, at 12 to 19; nothing tall stands on it.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
 
 /** The road, up to its far edge (vale-frame.ts ROAD_TOP). */
 const FLOOR: Floor = { eye: 44, wall: 26 };
@@ -33,11 +34,13 @@ export const VALE_BACKDROPS = {
       near: [{ picture: "vale-near", anchor: "left", motion: "sway" }],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "vale-medium": {
     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "vale-close": {
@@ -46,5 +49,6 @@ export const VALE_BACKDROPS = {
       mid: [{ picture: "vale-mid-soft" }],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
   },
 } satisfies Record<string, Backdrop>;

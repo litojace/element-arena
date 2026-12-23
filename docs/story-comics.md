@@ -294,6 +294,38 @@ lantern hangs on a post).
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 
+## Shadows
+
+Every figure has one, drawn for you (`figure-shade.ts`): a dark contact
+right under its feet, and a soft one as big as its body that falls the way
+the place's own painted shadows do. You say three things:
+
+- **The backdrop's light,** `shadows` (`backdrops/backdrop.ts`), read off
+  its painted shadows at 3×: what they fall away from (`"left"`, `"right"`,
+  or a point: a bright door's foot, the place under a sun ahead of us), how
+  long, how dark. `ground-lights.ts` has a low sun on either side. With no
+  clear light leave it out: the shadow lies round the feet.
+- **Where the ground stops,** `groundEnds`: a dock's end or a round
+  balcony's rim, as a few points along it, and the height of its front edge.
+  Shadows are cut there, but not those of who stands past it, on the sand. The cut
+  goes along with a figure that walks, so nobody walks up to such an end.
+- **What a figure is on,** `on: "the bench"`: only the contact then, so
+  nothing hangs over the thing's front. It is as wide as the body near the
+  ground, so set the figure on the thing's top, not in front of it, and give
+  `onWide` where that top ends under the body (a post, a wave's crest).
+
+The widths are read from the painted figure: a new skin or a new body needs
+nothing here.
+
+`floats` lifts a figure off its shadow: the higher, the wider and paler. A
+hop draws the shadow in, and a figure that falls in brings its shadow as it
+lands: a new motion that leaves the ground adds its height to `aloft`
+(`comic-timing.ts`).
+
+`noShadow` always gives its reason (`NoShadow` in `comic-types.ts`): `"cut
+off"`, `"behind a thing"`, `"in the air"`... `story-comic-shadows.test.ts`
+fails without one.
+
 ## Held between two figures
 
 A figure's size follows the panel's height, but two figures stand apart by its
