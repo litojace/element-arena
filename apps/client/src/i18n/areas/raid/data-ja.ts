@@ -797,7 +797,7 @@ const lines: Lines<typeof raidData> = {
     "銀の三日月が付いたガラスのようなラベンダー枠",
   "raid.reward.lullaby-aura": "子守唄オーラ",
   "raid.reward.lullaby-aura.description":
-    "きみ専用のふかふか星クッション。先客は眠るひつじ3匹",
+    "キミ専用のふかふか星クッション。先客は眠るひつじ3匹",
   "raid.reward.sweet-dreams": "いい夢見てね",
   "raid.reward.sweet-dreams.description":
     "小さな夢のバクが背中の星雲をふわふわ漂う",

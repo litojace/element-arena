@@ -1011,7 +1011,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura.text":
     "Dos estrellitas dan vueltas en trineo por un sendero nevado entre pinos",
   "shop.reward.season-ember-aura.text":
-    "Un dragón de papel de feria baila meneándose a tu alrededor",
+    "Un dragón de papel de feria baila serpenteando a tu alrededor",
   "shop.reward.season-tide-aura.text":
     "Pisas una vieja carta náutica mientras un barquito navega a tu alrededor",
   "shop.reward.season-astral-aura.text":

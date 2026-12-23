@@ -976,7 +976,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-tide-aura.text":
     "古い海図の上に立つと、ちいさな帆船がまわりを航海する",
   "shop.reward.season-astral-aura.text":
-    "きみ専用のメリーゴーランド。ポニー3頭が上下しながらぐるぐる",
+    "キミ専用のメリーゴーランド。ポニー3頭が上下しながらぐるぐる",
   "shop.reward.season-aurora-entrance": "極光の道・登場",
   "shop.reward.season-aurora-entrance.text":
     "星が雪の小道を転がってきて、足もとで止まる",
