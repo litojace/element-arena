@@ -63,9 +63,12 @@ export const storyC1 = {
   "story.ch1.shh.underground":
     "Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates.",
   "story.ch1.shh.isThatMe": "…Wait, is that me? I look great.",
-  "story.ch1.shh.echoes":
-    "Oh. Echoes. Our tussles leave them behind. When the Hum's off, they get loose.",
-  "story.ch1.shh.settle": "One good tussle and they settle down.",
+  "story.ch1.shh.anEcho":
+    "Oh, that's an Echo. A big tussle leaves one behind, like a shout in a canyon.",
+  "story.ch1.shh.onlyACopy":
+    "It's only a copy. Looks like me, fights like me, isn't me.",
+  "story.ch1.shh.gotLoose":
+    "The Hum's off, so they got loose. Win one tussle and they settle down.",
 
   // After stage 2.
   "story.ch1.planB.title": "Plan B",
@@ -255,7 +258,7 @@ export const storyC1 = {
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder is saying hi. This is how it says hi.",
   "story.why.c1-t2":
-    "Echoes in the tunnel! Fight quietly, or the roof comes down.",
+    "Echoes are purple copies of us. Quiet, or the roof falls!",
   "story.why.c1-t3":
     "Clear the Echoes out of Pangrove's holes, then climb a column.",
   "story.why.c1-t4": "Show Coach Cocoa you can fight beside a friend.",

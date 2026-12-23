@@ -60,9 +60,12 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.underground":
     "じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなしね。",
   "story.ch1.shh.isThatMe": "…待って、あれオレ？かっこいいじゃん。",
-  "story.ch1.shh.echoes":
-    "ああ、エコーか。手合わせのあとに残るんだ。ひびきがずれると、あちこちに出てくる。",
-  "story.ch1.shh.settle": "手合わせすれば、おとなしくなるよ。",
+  "story.ch1.shh.anEcho":
+    "ああ、エコーか。熱い手合わせのあとに残るんだ。谷で叫んだ、こだまみたいに。",
+  "story.ch1.shh.onlyACopy":
+    "ただの分身だよ。顔も戦い方もオレそっくり。でも、オレじゃない。",
+  "story.ch1.shh.gotLoose":
+    "ひびきがずれて、あちこちに出てきたんだ。一回勝てば、おとなしくなるよ。",
 
   // After stage 2.
   "story.ch1.planB.title": "プランB",
@@ -247,7 +250,7 @@ const lines: Lines<typeof storyC1> = {
   "story.rule.noUltimate.c1": "ここでは必殺技なし。しーっ、山を起こさないで。",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder流のあいさつは、まず手合わせ。",
-  "story.why.c1-t2": "トンネルにエコーがいる。静かに戦わないと、天井が落ちる。",
+  "story.why.c1-t2": "エコーは紫色の分身。静かに戦わないと、天井が落ちる！",
   "story.why.c1-t3": "Pangroveの十二個の穴からエコーを追い出して、柱に登ろう。",
   "story.why.c1-t4": "仲間と戦えるところを、Coach Cocoaに見せよう。",
   "story.why.c1-s2":

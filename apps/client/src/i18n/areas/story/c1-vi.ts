@@ -59,9 +59,12 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.underground":
     "Vậy Kế\u00a0hoạch\u00a0A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu.",
   "story.ch1.shh.isThatMe": "…Khoan, kia là tui hả? Nhìn phong độ ghê.",
-  "story.ch1.shh.echoes":
-    "À, Echo đó. Giao lưu xong là để lại Echo. Tiếng Ngân lệch là tụi nó thoát ra.",
-  "story.ch1.shh.settle": "Giao lưu với tụi nó một trận là yên ngay.",
+  "story.ch1.shh.anEcho":
+    "À, Echo đó, tức là tiếng vang. Giao lưu thật hăng là để lại Echo.",
+  "story.ch1.shh.onlyACopy":
+    "Nó chỉ là bản sao thôi. Mặt y như tui, đánh cũng y như tui, mà không phải tui.",
+  "story.ch1.shh.gotLoose":
+    "Tiếng Ngân lệch nên tụi nó chạy lung tung. Thắng một trận là tụi nó yên ngay.",
 
   // After stage 2.
   "story.ch1.planB.title": "Kế Hoạch B",
@@ -112,7 +115,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.rule.imHere": "Cụ tới rồi. Cụ đi từ hôm qua đó. …Có lỡ gì không?",
 
   // After stage 4.
-  "story.ch1.coach.title": "Echo Là Gì?",
+  "story.ch1.coach.title": "Chuyện Về Echo",
   "story.ch1.coach.notMonsters": "Echo hả? Không phải quái vật đâu.",
   "story.ch1.coach.spire":
     "Trận giao lưu nào cũng vang tới ngọn Spire đằng kia. Có trận vang mãi.",
@@ -254,7 +257,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t1":
     "Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó.",
   "story.why.c1-t2":
-    "Trong hầm có Echo. Đánh khẽ thôi, không thì sập trần hầm.",
+    "Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm!",
   "story.why.c1-t3":
     "Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá.",
   "story.why.c1-t4": "Cho Coach Cocoa thấy bạn biết đánh cặp.",

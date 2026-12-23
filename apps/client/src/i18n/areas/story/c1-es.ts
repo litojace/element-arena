@@ -60,9 +60,12 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.underground":
     "Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas.",
   "story.ch1.shh.isThatMe": "…Espera, ¿soy yo? Me veo genial.",
-  "story.ch1.shh.echoes":
-    "Ah, son Ecos. Salen de nuestros amistosos. Si el Son desafina, se escapan.",
-  "story.ch1.shh.settle": "Un buen amistoso y se calman.",
+  "story.ch1.shh.anEcho":
+    "Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón.",
+  "story.ch1.shh.onlyACopy":
+    "Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo.",
+  "story.ch1.shh.gotLoose":
+    "El Son desafina y andan sueltos. Gánales un amistoso y se calman.",
 
   // After stage 2.
   "story.ch1.planB.title": "Plan B",
@@ -254,7 +257,7 @@ const lines: Lines<typeof storyC1> = {
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder te está saludando. Así saluda.",
   "story.why.c1-t2":
-    "Hay Ecos en el túnel. Pelea en silencio o se cae el techo.",
+    "Los Ecos son copias moradas. Sin ruido, o se cae el techo.",
   "story.why.c1-t3":
     "Saca a los Ecos de los hoyos de Pangrove y trepa a la columna.",
   "story.why.c1-t4": "Muéstrale a Coach Cocoa que sabes pelear en equipo.",
