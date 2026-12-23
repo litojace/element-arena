@@ -7,6 +7,15 @@ English, and the finale in Vietnamese. The story holds together from the first
 page to the last. What is left is below. Page numbers count every page of the
 chapter, replies included. Every proposed line is at most 80 characters.
 
+## Where it stands (15:05 UTC, 23 Dec)
+
+| What                                       | State                                                                                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Finale p26 with Reduce motion              | In (02475ff8b). Read again in English and Vietnamese: both speakers are there.                                                                         |
+| Ch6 p93, who goes north                    | In (e54cf247e), all three languages. Read again in English and Vietnamese: right.                                                                      |
+| Ch5 p5 and p14                             | In (8852c6344), all languages. Read again in English and Vietnamese: right.                                                                            |
+| "Coming soon" on the last page of ch1, ch7 | Still to take. `claude/story-kit-2` can name the finale since 1cdab4c91: chapter 1 uses `nextChapterPage(2, …)` and chapter 7 `nextChapterPage(8, …)`. |
+
 ## Must fix
 
 | Where                                                    | What a reader thinks                                                                                                                                                                                        | Suggested fix                                                                                                                                                                                                                                                                                                                                                                           |
