@@ -25,7 +25,7 @@ import {
  * Seconds: the stumps are up by 0.55; the seed lands on the first at 0.42 and
  * on the eighth at 1.12, which has sprouted by 1.4; they sink away 2.0–2.5.
  */
-const LENGTH = 2.55;
+const LENGTH = 2.5;
 const FIRST = 0.42,
   STEP = 0.1,
   LAST = FIRST + STEP * 7;
@@ -38,10 +38,10 @@ const COLOURS = [...NOTE_COLOURS, EIGHTH_COLOUR];
 /** Each stump: where it stands, four to each side of the fighter (the inner
  *  ones further back), and how high. */
 const STUMPS = [15, 27, 40, 53, 68, 83, 98, 116].map((h, i) => {
-  const x = [-148, -115, -82, -49, 47, 78, 107, 134][i];
+  const x = [-143, -112, -81, -49, 47, 78, 107, 134][i];
   return {
     x,
-    y: -11 - 10 * (1 - (x / 148) ** 2),
+    y: -11 - 10 * (1 - (x / 143) ** 2),
     w: i === 7 ? 22 : 18.5 + 1.5 * hash(i + 4),
     h,
   };
@@ -211,7 +211,7 @@ function seedAt(t: number): Pt {
     i = Math.min(7, Math.max(-1, Math.floor(k))),
     f = Math.min(1, k - i);
   if (i >= 7) return spot(7);
-  const from = i < 0 ? { x: STUMPS[0].x - 34, y: STUMPS[0].y - 78 } : spot(i),
+  const from = i < 0 ? { x: STUMPS[0].x - 16, y: STUMPS[0].y - 78 } : spot(i),
     to = spot(i + 1),
     q = i < 0 ? span(t, FIRST - 0.24, FIRST) : f,
     hop = i < 0 ? 0 : 15;
