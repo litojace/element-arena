@@ -137,22 +137,22 @@ seeded out of Today's Picks and opened with the sets; the six of 26 Nov
 nobody plays yet. Each is priced like a set's piece of the same slot and
 tier, so a single never undercuts a set:
 
-| Piece               | Slot     | Tier | Rarity   | Price | What it does                                   |
-| ------------------- | -------- | ---- | -------- | ----- | ---------------------------------------------- |
-| Firefly aura        | aura     | 0    | Rare     | 900   | Fireflies drift round you, blinking gold       |
-| Crystal aura        | aura     | 1    | Epic     | 1,440 | Violet crystals orbit you and catch the light  |
-| Bubble entrance     | entrance | 0    | Rare     | 1,000 | Float in inside a bubble that pops             |
-| Portal entrance     | entrance | 1    | Epic     | 1,600 | Step out of a swirling portal                  |
-| Laurel frame        | frame    | 0    | Rare     | 800   | A wreath of gold laurel leaves                 |
-| Crown frame         | frame    | 1    | Epic     | 1,280 | A jewelled ring under a gold crown             |
-| Trophy victory      | victory  | 0    | Epic     | 1,800 | A gold trophy rises in a shower of sparkles    |
-| Meteor victory      | victory  | 2    | Mythical | 4,500 | Meteors streak across the sky behind you       |
-| Music aura          | aura     | 0    | Rare     | 900   | Music notes bob round you to the beat          |
-| Rune aura           | aura     | 1    | Epic     | 1,440 | A circle of glowing runes turns beneath you    |
-| Smoke-bomb entrance | entrance | 0    | Rare     | 1,000 | Ninja smoke rolls out low, leaves whirl up     |
-| Rainbow entrance    | entrance | 1    | Epic     | 1,600 | A rainbow arches over you from cloud to cloud  |
-| Balloon victory     | victory  | 0    | Epic     | 1,800 | Balloons float up beside you                   |
-| Disco victory       | victory  | 1    | Epic     | 2,880 | A disco ball spins, its lights sweep the floor |
+| Piece               | Slot     | Tier | Rarity   | Price | What it does                                          |
+| ------------------- | -------- | ---- | -------- | ----- | ----------------------------------------------------- |
+| Firefly aura        | aura     | 0    | Rare     | 900   | A ring of meadow grass, mushrooms and fireflies       |
+| Crystal aura        | aura     | 1    | Epic     | 1,440 | A crown of violet and ice-blue crystals at your feet  |
+| Bubble entrance     | entrance | 0    | Rare     | 1,000 | Float in inside a bubble that pops                    |
+| Portal entrance     | entrance | 1    | Epic     | 1,600 | Step out of a swirling portal                         |
+| Laurel frame        | frame    | 0    | Rare     | 800   | A wreath of gold laurel leaves                        |
+| Crown frame         | frame    | 1    | Epic     | 1,280 | A jewelled ring under a gold crown                    |
+| Trophy victory      | victory  | 0    | Epic     | 1,800 | A gold trophy rises in a shower of sparkles           |
+| Meteor victory      | victory  | 2    | Mythical | 4,500 | Meteors streak across the sky behind you              |
+| Music aura          | aura     | 0    | Rare     | 900   | A record spins under you, notes hopping to the beat   |
+| Rune aura           | aura     | 1    | Epic     | 1,440 | Floating stone tiles, their runes lighting up in turn |
+| Smoke-bomb entrance | entrance | 0    | Rare     | 1,000 | Ninja smoke rolls out low, leaves whirl up            |
+| Rainbow entrance    | entrance | 1    | Epic     | 1,600 | A rainbow arches over you from cloud to cloud         |
+| Balloon victory     | victory  | 0    | Epic     | 1,800 | Balloons float up beside you                          |
+| Disco victory       | victory  | 1    | Epic     | 2,880 | A disco ball spins, its lights sweep the floor        |
 
 ![The eight singles on the Shop's stage](shop-new-items/singles.jpg)
 
