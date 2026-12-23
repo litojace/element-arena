@@ -104,7 +104,7 @@ function ground(c: Ctx, frame: TrailFrame) {
   if (ring) shutFlight(c, ring);
   if (stair) terraceStair(c, stair);
   if (ring) festivalRing(c, ring);
-  if (deck) skyTerrace(c, frame, deck, placements);
+  if (deck) skyTerrace(c, frame, deck);
   contactShadows(c, placements);
   paintProps(c, placements);
   const embers = zoneOf(zones, "emberRain");
