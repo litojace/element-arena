@@ -8,7 +8,8 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { UPRIGHT_PROP_ARM } from "../animation/rig";
-import type { Redesign } from "../champion-redesign/registry";
+import { PAWS, softly } from "../champion-redesign/plush/limb-motion";
+import { redesignOf, type Redesign } from "../champion-redesign/registry";
 import {
   reachLimbs,
   swingLimbs,
@@ -28,6 +29,96 @@ export interface ArmPose {
   rotation: number;
   scaleY: number;
   raised: boolean;
+}
+
+/** A raise (radians) that turns freely at first, then only `slope` as fast:
+ *  low enough to stay out from behind the head, still moving as a wave does. */
+const beside =
+  (slope: number): Raise =>
+  (raise) =>
+    raise < BESIDE_FROM ? raise : BESIDE_FROM + (raise - BESIDE_FROM) * slope;
+const BESIDE_FROM = 0.4;
+/** A paw that holds something up beside the head goes only so much higher. */
+const heldUnder =
+  (most: number): Raise =>
+  (raise) =>
+    softly(raise, most);
+type Raise = (raise: number) => number;
+/** The Plaza's own way with a champion's raised arms, from the front and back:
+ *  its free paws, and its right one if that holds something. */
+interface PlazaLimbs {
+  free?: Raise;
+  held?: Raise;
+  armReach?: Redesign["armReach"];
+}
+/**
+ * What a few champions need for a raised arm to show beside the big head (in
+ * battle a cast's light shows the gesture):
+ * - Duskveil's short sleeve, raised as high as a paw, is all behind its hood:
+ *   here it swings out to the side, under the hood's hem, and its other paw
+ *   stays on the lantern's pole.
+ * - Sunbara's paws, raised high, are behind its hair: here they stay beside it.
+ * - Mystowl has no arms, and both its wings are one drawing that only beats:
+ *   here each wing is its own piece and moves as that side's arm.
+ * - Astrabun's mallet and Tidefin's blade, held high, are behind the head.
+ */
+const PLAZA_LIMBS: Partial<Record<CharacterId, PlazaLimbs>> = {
+  duskveil: {
+    free: beside(0.4),
+    held: heldUnder(0.25),
+    armReach: { slide: 7, length: 1.55 },
+  },
+  sunbara: { free: beside(0.5) },
+  mystowl: { free: beside(0.3), armReach: { slide: 4, length: 1 } },
+  astrabun: { held: heldUnder(0.2) },
+  tidefin: { held: heldUnder(0.2) },
+};
+
+/** A champion's 2.0 design as the Plaza moves it, if it is drawn in one. */
+export function plazaDesign(id: CharacterId): Redesign | undefined {
+  const redesign = redesignOf(id),
+    own = PLAZA_LIMBS[id];
+  if (!redesign || !own) return redesign;
+  const swing = redesign.limbSwing ?? PAWS.limbSwing!;
+  return {
+    ...redesign,
+    armReach: own.armReach ?? redesign.armReach,
+    limbSwing(turn, pose) {
+      const raise = turn * pose.up,
+        limit = pose.up < 0 ? (own.held ?? own.free) : own.free;
+      return pose.lateral || raise <= 0 || !limit
+        ? swing(turn, pose)
+        : pose.up * limit(raise);
+    },
+  };
+}
+
+/** Front wings that are a champion's arms: the shoulder each turns about, on
+ *  the viewer's right (art units; the left one mirrors it). */
+const WING_SHOULDER: Partial<Record<CharacterId, readonly [number, number]>> = {
+  mystowl: [119, 122],
+};
+/** The middle of the art, which the two wings lie either side of. */
+const MIDDLE = 100;
+/** The wings' crop cut into one piece for each side, with the arm it moves as
+ *  and its joint. Null for wings that stay one piece. */
+export function wingArms(
+  {
+    id,
+    view,
+    redesign,
+  }: { id: CharacterId; view: PlazaView; redesign?: Redesign },
+  [x, y, w, h]: readonly number[],
+):
+  | { arm: Arm; box: readonly number[]; joint: readonly [number, number] }[]
+  | null {
+  const shoulder = WING_SHOULDER[id];
+  if (!redesign || !shoulder || view !== "down") return null;
+  const [sx, sy] = shoulder;
+  return [
+    { arm: "armL", box: [x, y, MIDDLE - x, h], joint: [2 * MIDDLE - sx, sy] },
+    { arm: "armR", box: [MIDDLE, y, x + w - MIDDLE, h], joint: [sx, sy] },
+  ];
 }
 
 /** The prop paw's range, for a champion that holds one (as rig.ts `propArm`). */

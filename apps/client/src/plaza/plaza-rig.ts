@@ -26,7 +26,7 @@ import {
   raisedArmFits,
   risingArms,
 } from "../animation/assets";
-import { redesignOf, type Redesign } from "../champion-redesign/registry";
+import type { Redesign } from "../champion-redesign/registry";
 import {
   creatureSvgRenderer,
   groundEllipse,
@@ -40,7 +40,14 @@ import {
   type EmoteJoint,
   type EmotePose,
 } from "./plaza-emote-moves";
-import { isArm, plazaArms, plazaProp } from "./plaza-arms";
+import {
+  isArm,
+  plazaArms,
+  plazaDesign,
+  plazaProp,
+  wingArms,
+  type Arm,
+} from "./plaza-arms";
 import { PLAZA_SPRITE_TALL } from "./plaza-cosmetics";
 import { handOver, load, spriteScale, spritesFlatOnly } from "./plaza-sprite";
 import type { PlazaView } from "./plaza-view";
@@ -75,6 +82,8 @@ const ORDER: readonly CreaturePart[] = [
 
 interface RigPart {
   part: CreaturePart;
+  /** The arm it moves as: an arm, or a wing that is one (`wingArms`). */
+  arm?: Arm;
   /** Painted, trimmed crop (null until painted, or when the part is empty). */
   image: CanvasImageSource | null;
   /** Painted (even if empty). */
@@ -291,7 +300,7 @@ export function plazaRig(
     }
     return known;
   }
-  const redesign = redesignOf(id);
+  const redesign = plazaDesign(id);
   const rig: PlazaRig = {
     id,
     view,
@@ -335,7 +344,7 @@ export function plazaRig(
     if (rig.dropped) return;
     const have = new Set(partsFor(id));
     const render = new Map<Mood, ReturnType<typeof creatureSvgRenderer>>();
-    const svgOf = (part: CreaturePart, mood: Mood, box: number[]) => {
+    const svgOf = (part: CreaturePart, mood: Mood, box: readonly number[]) => {
       let r = render.get(mood);
       if (!r)
         render.set(mood, (r = creatureSvgRenderer(id, view, mood, look, flat)));
@@ -348,66 +357,79 @@ export function plazaRig(
     for (const part of view === "down" ? ORDER : profilePartOrder(view, id)) {
       if (!have.has(part)) continue;
       const l = partLayout(id, part, view, look);
-      const [bx, by, bw, bh] = l.box;
-      const p: RigPart = {
-        part,
-        image: null,
-        done: false,
-        ix: 0,
-        iy: 0,
-        iw: 0,
-        ih: 0,
-        bx,
-        by,
-        bw,
-        bh,
-        jx: bx + l.originX * bw,
-        jy: by + l.originY * bh,
-      };
-      rig.parts.push(p);
-      const put = (d: Painted, im: HTMLImageElement | null) => {
-        p.done = true;
-        if (im) drawings.set(p, im);
-        if (d)
-          Object.assign(p, {
-            image: d.image,
-            ix: d.x,
-            iy: d.y,
-            iw: d.w,
-            ih: d.h,
-          });
-      };
-      if (part === "eyes")
-        for (const mood of moods)
-          jobs.push({
-            svg: svgOf("eyes", mood, l.box),
-            w: bw,
-            h: bh,
-            put: (d, im) => {
-              if (d) rig.eyes.set(mood, d);
-              if (im) eyeDrawings.set(mood, im);
-              if (mood === "normal") put(d, im);
-            },
-          });
-      else jobs.push({ svg: svgOf(part, "normal", l.box), w: bw, h: bh, put });
-      if (raisedSvg && isArm(part) && rising.includes(part)) {
-        const svg = raisedSvg(part, l.box.join(" "));
-        if (raisedArmFits(id, view, part, svg))
-          jobs.push({
-            svg,
-            w: bw,
-            h: bh,
-            put: (d) => {
-              if (d)
-                p.raised = {
-                  image: d.image,
-                  ix: d.x,
-                  iy: d.y,
-                  iw: d.w,
-                  ih: d.h,
-                };
-            },
-          });
+      const pieces = (part === "wings" && wingArms(rig, l.box)) || [
+        {
+          arm: isArm(part) ? part : undefined,
+          box: l.box,
+          joint: [
+            l.box[0] + l.originX * l.box[2],
+            l.box[1] + l.originY * l.box[3],
+          ] as const,
+        },
+      ];
+      for (const { arm, box, joint } of pieces) {
+        const [bx, by, bw, bh] = box;
+        const p: RigPart = {
+          part,
+          arm,
+          image: null,
+          done: false,
+          ix: 0,
+          iy: 0,
+          iw: 0,
+          ih: 0,
+          bx,
+          by,
+          bw,
+          bh,
+          jx: joint[0],
+          jy: joint[1],
+        };
+        rig.parts.push(p);
+        const put = (d: Painted, im: HTMLImageElement | null) => {
+          p.done = true;
+          if (im) drawings.set(p, im);
+          if (d)
+            Object.assign(p, {
+              image: d.image,
+              ix: d.x,
+              iy: d.y,
+              iw: d.w,
+              ih: d.h,
+            });
+        };
+        if (part === "eyes")
+          for (const mood of moods)
+            jobs.push({
+              svg: svgOf("eyes", mood, box),
+              w: bw,
+              h: bh,
+              put: (d, im) => {
+                if (d) rig.eyes.set(mood, d);
+                if (im) eyeDrawings.set(mood, im);
+                if (mood === "normal") put(d, im);
+              },
+            });
+        else jobs.push({ svg: svgOf(part, "normal", box), w: bw, h: bh, put });
+        if (raisedSvg && isArm(part) && rising.includes(part)) {
+          const svg = raisedSvg(part, box.join(" "));
+          if (raisedArmFits(id, view, part, svg))
+            jobs.push({
+              svg,
+              w: bw,
+              h: bh,
+              put: (d) => {
+                if (d)
+                  p.raised = {
+                    image: d.image,
+                    ix: d.x,
+                    iy: d.y,
+                    iw: d.w,
+                    ih: d.h,
+                  };
+              },
+            });
+        }
       }
     }
     for (const j of jobs) {
@@ -595,7 +617,7 @@ export function drawPlazaRig(
     pose,
   );
   for (const p of rig.parts) {
-    const arm = isArm(p.part) ? arms[p.part] : null,
+    const arm = p.arm ? arms[p.arm] : null,
       art = (arm?.raised && p.raised) || p;
     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : art.image;
     if (!im) continue;
