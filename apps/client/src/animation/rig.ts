@@ -184,11 +184,9 @@ interface Particle {
 
 /**
  * Add a particle to a rig's list; when it is full, the oldest one that
- * isn't part of an entrance's burst (`held`) makes room. An entrance is
- * fitted to the whole rig (ENTRANCE_BUDGET), so until 4 Dec 2026 the next
- * spark or puff a skin gave off dropped its first particles: Skyfall's
- * column of light went 0.1 s in, leaving its ribbons over a short column
- * that looked cut off (owner, 4 Dec). While only a burst's particles are
+ * isn't part of an entrance's burst (`held`) makes room. An entrance's
+ * burst may fill the whole rig, so until 4 Dec 2026 the next spark or puff
+ * a skin gave off dropped its first particles (owner, 4 Dec). While only a burst's particles are
  * left, a new one waits for room instead.
  */
 export function addParticle<T extends { held?: boolean }>(
@@ -226,7 +224,6 @@ export class FighterRig {
   private velocityX = 0;
   private velocityY = 0;
   private lastState: AnimationState = "idle";
-  private entrance = false;
   /** Rockslide Flex: pile height this frame (rig units) and the last time seen. */
   private pile = 0;
   private pileT = 0;
@@ -1114,13 +1111,6 @@ export class FighterRig {
     } else if (reduced) this.springs.clear();
     // A shell is rigid: it follows the torso, without feather flutter or wing springs.
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
-    // Mountainborn entrance: a burst of pebbles as the round's greeting starts.
-    if (
-      state === "wave" &&
-      this.lastState !== "wave" &&
-      pose.look?.entrance === "mountainborn"
-    )
-      this.entrance = true;
     this.lastState = state;
     // Keep independently animated facial parts attached to the head, including recoil/fainting.
     eyes.rotation = head.rotation;
@@ -1580,23 +1570,6 @@ export class FighterRig {
     // left from behind (the rear tail is mirrored).
     const tailX = (ax: number) =>
       dir === "right" || dir === "up" ? 200 - ax : ax;
-    if (this.entrance) {
-      this.entrance = false;
-      for (let i = 0; i < 22; i++) {
-        const a = -Math.PI * (0.1 + Math.random() * 0.8);
-        const speed = 90 + Math.random() * 150;
-        this.emit({
-          x: x + (Math.random() - 0.5) * 30 * sc,
-          y: ground,
-          vx: Math.cos(a) * speed,
-          vy: Math.sin(a) * speed - 60,
-          life: 0.8 + Math.random() * 0.4,
-          size: (2.5 + Math.random() * 2.5) * sc,
-          color: [0x8a7a68, 0xa99782, 0x6f6152, 0xffc46b][i % 4],
-          shape: "pebble",
-        });
-      }
-    }
     // ---- Signature particles.
     if (this.character === "voltkit" && this.chance(moving ? 6 : 2.5, dt)) {
       const tip = at("tail", tailX(168), 84);
@@ -1769,8 +1742,6 @@ export class FighterRig {
         x,
         floor,
         sc,
-        // The rig bursts Mountainborn's pebbles itself; add only its flourish.
-        pose.look.entrance === "mountainborn",
       );
     // An entrance that draws as well (Rainbow's arch), behind the fighter;
     // what lies on the ground's near half (a season's ring) in front of it.
