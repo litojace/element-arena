@@ -10,6 +10,7 @@ import { drawnMemory } from "./drawn-memory";
 import { foamLace, type Lace } from "./foam-lace";
 import { fillLane, laneAt, laneInView, onLane, type Lane } from "./lane";
 import { SQ } from "./solids";
+import { wetAt, wetHalf, wetSheet, wetSides } from "./wet-sheet";
 
 /**
  * Tidefin · Riptide Wave: "Two walls of water roll across the court." The
@@ -176,7 +177,7 @@ function surge(fx: Fx, l: Lane, z: Zone, front: number, time: number) {
  * the wall left it, draining. `front` runs on past the lane's end while it
  * dries.
  */
-function wake(fx: Fx, l: Lane, z: Zone, front: number, alpha: number) {
+function wake(fx: Fx, l: Lane, z: Zone, front: number) {
   const g = fx.floorSolid,
     speed = z.ability.speed,
     step = 46,
@@ -186,15 +187,15 @@ function wake(fx: Fx, l: Lane, z: Zone, front: number, alpha: number) {
     from = Math.max(0, front - DEEP - speed * WET),
     dry = (d: number) => (front - DEEP - d) / (speed * WET);
   if (end <= from) return;
+  wetSheet(g, l, sheet, from, end, dry);
   for (let i = Math.floor(from / step); i * step < end; i++) {
     const d0 = Math.max(from, i * step),
       d1 = Math.min(end, (i + 1) * step),
       age = dry((d0 + d1) / 2),
-      wet = (1 - age) ** 1.4 * alpha;
+      wet = wetAt(age);
     if (wet <= 0.02 || !laneInView(fx.scene, l, d0, d1)) continue;
-    // It drains to the middle, and leaves islands of dry floor.
-    const half = l.half * (1 - 0.1 * age - 0.05 * hash(i * 1.3 + z.id));
-    fillLane(g.fillStyle(sheet, 0.34 * wet), l, d0, d1, half);
+    const half = wetHalf(l, age, hash(i * 1.3 + z.id));
+    wetSides(g, l, sheet, d0, d1, half, dry);
     if (fx.reduced) continue;
     const lace: Lace = fx.lavish
       ? { cells: 5, step, width: 3 * (1 - 0.6 * age), seed: z.id }
@@ -210,7 +211,7 @@ const waves = drawnMemory(
     const fx = fxFor(scene),
       l = laneOf(z);
     shotOn(scene)(WET * 1000, (k) =>
-      wake(fx, l, z, z.ability.range + z.ability.speed * WET * k, 1),
+      wake(fx, l, z, z.ability.range + z.ability.speed * WET * k),
     );
   },
 );
@@ -236,7 +237,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     kept.reared = true;
     rearUp(fx, l, z.color);
   }
-  wake(fx, l, z, front, 1);
+  wake(fx, l, z, front);
   fx.essential(() => {
     // The lane still ahead of it (it crosses the whole court): jump it.
     laneMark(fx, l, front, Math.min(a.range, front + 360), z.color, 0.13, 0.9);
