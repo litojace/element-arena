@@ -72,8 +72,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp": "章のスタンプ",
   "storymap.book.stamp.got": "ゲット済み。キラキラ。",
   "storymap.book.stamp.todo": "キーパーを倒してこのページにスタンプ",
-  "storymap.book.stamp.todoFinale":
-    "物語を最後まで進めると、このページにスタンプ",
+  "storymap.book.stamp.todoFinale": "ストーリー完結でこのページにスタンプ",
   "storymap.book.chests": "スター宝箱",
   "storymap.book.chest": "スター{n}個",
   "storymap.book.chest.got": "開けた",
