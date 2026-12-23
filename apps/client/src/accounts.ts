@@ -1,7 +1,6 @@
 import { confirmAge, saidUnderAge } from "./age-gate";
 import { appleSignInHere } from "./native-app/app-platform";
 import { t, translated } from "./i18n";
-import { serverText } from "./i18n/server-text";
 import {
   isNativeApp,
   nativePlatform,
@@ -95,7 +94,6 @@ import {
   type RecentPlayer,
   progressSchema,
   friendsSchema,
-  SERVER_TIME_HEADER,
   type Friend,
   blockedListSchema,
   type BlockedPlayer,
@@ -131,7 +129,8 @@ import {
   type FriendsScreen,
 } from "./screens/friends";
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
-import { noteServerTime } from "./server-clock";
+import { problemLine } from "./net/api-problem";
+import { askApi } from "./net/api-request";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
@@ -780,9 +779,11 @@ export class AccountUI {
             forgetProfileCopy();
         }
         this.hooks.notify(
-          error instanceof Error
-            ? error.message
-            : t("welcome.auth.profileFailed"),
+          problemLine(
+            error,
+            "loading the account",
+            t("welcome.auth.profileFailed"),
+          ),
         );
       } finally {
         // No account (refused, offline, another sign-in began): nothing to
@@ -944,30 +945,7 @@ export class AccountUI {
     await this.syncSharedSession();
     // Something changes on the server: every copy may be old now.
     if (body !== undefined) this.forgetCopies();
-    const origin = import.meta.env.VITE_SERVER_URL || location.origin;
-    const sentAt = Date.now();
-    const response = await fetch(new URL(path, origin), {
-      method: body === undefined ? "GET" : "POST",
-      headers: {
-        Authorization: `Bearer ${this.session?.access_token ?? ""}`,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    noteServerTime(
-      response.headers.get(SERVER_TIME_HEADER),
-      sentAt,
-      Date.now(),
-    );
-    const value = await response.json();
-    if (!response.ok)
-      throw Object.assign(
-        new Error(serverText(value.error) ?? t("welcome.requestFailed")),
-        {
-          status: response.status,
-        },
-      );
-    return value;
+    return askApi(path, this.session?.access_token, body);
   }
   /**
    * The fighter saved with the account: shown here unless this device
@@ -1128,22 +1106,21 @@ export class AccountUI {
     if (!this.canUsePhoto()) throw new Error(t("welcome.photo.needAccount"));
     const blob = await preparePhoto(file);
     await this.syncSharedSession();
-    const origin = import.meta.env.VITE_SERVER_URL || location.origin;
-    const response = await fetch(new URL("/api/account/avatar-photo", origin), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.session?.access_token ?? ""}`,
-        "Content-Type": blob.type,
-      },
-      body: blob,
-    });
-    const reply = (await response.json().catch(() => ({}))) as {
-      avatar?: unknown;
-      error?: string;
-    };
-    if (!response.ok || !isAvatar(reply.avatar))
-      throw new Error(serverText(reply.error) ?? t("welcome.photo.saveFailed"));
-    this.avatar = reply.avatar as string;
+    let avatar: unknown;
+    try {
+      const reply = await askApi(
+        "/api/account/avatar-photo",
+        this.session?.access_token,
+        blob,
+      );
+      avatar = (reply as { avatar?: unknown } | null)?.avatar;
+    } catch (error) {
+      throw new Error(
+        problemLine(error, "saving a picture", t("welcome.photo.saveFailed")),
+      );
+    }
+    if (!isAvatar(avatar)) throw new Error(t("welcome.photo.saveFailed"));
+    this.avatar = avatar as string;
     this.syncAvatar();
     this.hooks.onChange();
   }
@@ -1839,10 +1816,11 @@ export class AccountUI {
       }
       this.raidProblem = "";
     } else if (!this.raidProgress)
-      this.raidProblem =
-        raids.reason instanceof Error
-          ? raids.reason.message
-          : t("welcome.raids.unavailable");
+      this.raidProblem = problemLine(
+        raids.reason,
+        "loading raid records",
+        t("welcome.raids.unavailable"),
+      );
     // The same list as last time stays the same array (no redraw).
     if (friends.status === "rejected") this.raidFriends ??= [];
     else if (
@@ -2037,10 +2015,11 @@ export class AccountUI {
       this.petsAt = Date.now();
       this.petsProblem = "";
     } else
-      this.petsProblem =
-        pets.reason instanceof Error
-          ? pets.reason.message
-          : t("welcome.pets.failed");
+      this.petsProblem = problemLine(
+        pets.reason,
+        "loading pets",
+        t("progress.pets.unavailable.text"),
+      );
     if (economy.status === "fulfilled") this.economy = economy.value as Economy;
     if (raids.status === "fulfilled") {
       this.fitProgress = raids.value as RaidProgress;
@@ -2049,7 +2028,11 @@ export class AccountUI {
     }
     this.fitProblem =
       economy.status === "rejected"
-        ? `${economy.reason instanceof Error ? economy.reason.message : "The Shop could not load."} The Shop needs the latest database update (migration 010).`
+        ? problemLine(
+            economy.reason,
+            "loading the Shop",
+            t("welcome.fit.shopFailed"),
+          )
         : raids.status === "rejected"
           ? t("welcome.fit.raidsFailed")
           : "";
@@ -2271,10 +2254,11 @@ export class AccountUI {
       if (this.account?.id !== accountId || !screen.isOpen) return;
       // The arcade still works before progression storage is installed.
       if (!this.economy)
-        this.journeyProblem =
-          error instanceof Error
-            ? `${error.message} Levels and seasons need the latest database update.`
-            : t("welcome.journey.unavailable");
+        this.journeyProblem = problemLine(
+          error,
+          "loading the Journey",
+          t("welcome.journey.unavailable"),
+        );
     }
     this.journeyLoading = false;
     screen.refresh();
@@ -2348,10 +2332,11 @@ export class AccountUI {
       this.renderNav();
     } catch (error) {
       if (this.account?.id !== accountId || !screen.isOpen) return;
-      this.missionsProblem =
-        error instanceof Error
-          ? `${error.message} Missions need the latest database update.`
-          : t("welcome.missions.unavailable");
+      this.missionsProblem = problemLine(
+        error,
+        "loading missions",
+        t("welcome.missions.unavailable"),
+      );
     }
     this.missionsLoading = false;
     screen.refresh();
@@ -2538,11 +2523,11 @@ export class AccountUI {
     else
       this.profileData = {
         ...this.profileData,
-        progressProblem:
-          progress.reason instanceof Error &&
-          /database needs an update/.test(progress.reason.message)
-            ? "Records, achievements and mastery switch on once the database update (migration 004) has been run."
-            : t("welcome.records.failed"),
+        progressProblem: problemLine(
+          progress.reason,
+          "loading records",
+          t("welcome.records.failed"),
+        ),
       };
     if (raids.status === "fulfilled")
       this.profileData = { ...this.profileData, raids: raids.value };
@@ -2616,10 +2601,11 @@ export class AccountUI {
           if (fresh())
             this.friendsData = {
               ...this.friendsData,
-              recentProblem:
-                error instanceof Error
-                  ? error.message
-                  : t("welcome.friends.recentFailed"),
+              recentProblem: problemLine(
+                error,
+                "loading recent players",
+                t("welcome.friends.recentFailed"),
+              ),
             };
         }
       },
@@ -2781,13 +2767,11 @@ export class AccountUI {
       if (this.account?.id !== accountId) return;
       this.friendsData = {
         ...this.friendsData,
-        problem:
-          error instanceof Error &&
-          /database needs an update/.test(error.message)
-            ? "Friends switch on once the database update (migration 005) has been run."
-            : error instanceof Error
-              ? error.message
-              : t("welcome.friends.failed"),
+        problem: problemLine(
+          error,
+          "loading friends",
+          t("welcome.friends.failed"),
+        ),
       };
     }
   }
@@ -2824,11 +2808,11 @@ export class AccountUI {
           : t("welcome.friends.sent");
     } catch (error) {
       throw new Error(
-        error instanceof Error && /database needs an update/.test(error.message)
-          ? "Friends switch on once the database update (migration 005) has been run."
-          : error instanceof Error
-            ? error.message
-            : t("welcome.friends.sendFailed"),
+        problemLine(
+          error,
+          "sending a friend request",
+          t("welcome.friends.sendFailed"),
+        ),
       );
     }
   }
@@ -2939,8 +2923,11 @@ export class AccountUI {
         if (fresh())
           this.ranksData = {
             ...this.ranksData,
-            cupProblem:
-              error instanceof Error ? error.message : t("players.cup.failed"),
+            cupProblem: problemLine(
+              error,
+              "loading the Cup",
+              t("players.cup.failed"),
+            ),
           };
       }
       return;
@@ -2960,10 +2947,11 @@ export class AccountUI {
         if (fresh())
           this.ranksData = {
             ...this.ranksData,
-            problem:
-              error instanceof Error
-                ? error.message
-                : t("welcome.ranks.failed"),
+            problem: problemLine(
+              error,
+              "loading the ranks",
+              t("welcome.ranks.failed"),
+            ),
           };
       }
     } else {
@@ -2980,10 +2968,11 @@ export class AccountUI {
         if (fresh())
           this.ranksData = {
             ...this.ranksData,
-            friendsProblem:
-              error instanceof Error
-                ? error.message
-                : t("welcome.ranks.friendsFailed"),
+            friendsProblem: problemLine(
+              error,
+              "loading friends' ranks",
+              t("welcome.ranks.friendsFailed"),
+            ),
           };
       }
     }
@@ -3028,8 +3017,11 @@ export class AccountUI {
         submit.remove();
         form.innerHTML = `<p class="report-thanks">${t("welcome.report.thanks")}</p>`;
       } catch (error) {
-        element("report-message").textContent =
-          error instanceof Error ? error.message : t("welcome.report.failed");
+        element("report-message").textContent = problemLine(
+          error,
+          "sending a report",
+          t("welcome.report.failed"),
+        );
         submit.disabled = false;
       }
     };

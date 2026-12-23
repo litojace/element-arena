@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "취소",
-  "welcome.requestFailed": "요청에 실패했어요.",
   "welcome.age.month": "월",
   "welcome.age.year": "연도",
   "welcome.age.cancel": "취소",
@@ -99,12 +98,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "고마워요. 사진을 신고했어요.",
   "welcome.party.unavailable": "지금은 파티를 쓸 수 없어요.",
   "welcome.invites.unavailable": "여기서는 초대할 수 없어요.",
-  "welcome.raids.unavailable": "레이드 기록은 아직 볼 수 없어요.",
-  "welcome.pets.failed": "펫을 불러오지 못했어요.",
+  "welcome.raids.unavailable":
+    "레이드 기록을 불러오지 못해 보스가 잠긴 것처럼 보일 수 있어요. 나갔다가 다시 들어와 보세요.",
   "welcome.fit.raidsFailed":
     "레이드 보상을 불러오지 못했어요. 닫았다가 다시 열어 보세요.",
-  "welcome.journey.unavailable": "레벨과 시즌은 아직 이용할 수 없어요.",
-  "welcome.missions.unavailable": "미션은 아직 이용할 수 없어요.",
+  "welcome.fit.shopFailed":
+    "상점 셔터가 걸렸어요. “다시 시도”를 눌러 한 번 더 밀어 주세요.",
+  "welcome.journey.unavailable":
+    "레벨과 시즌이 오다가 길을 잃었어요. 닫았다가 다시 열어 보세요.",
+  "welcome.missions.unavailable":
+    "미션이 조금 늦고 있어요. 닫았다가 다시 열어 보세요.",
   "welcome.accounts.unavailable": "지금은 계정을 이용할 수 없어요.",
   "welcome.records.failed": "지금은 기록을 불러오지 못했어요.",
   "welcome.ranks.failed": "순위를 불러오지 못했어요.",

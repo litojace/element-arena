@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "キャンセル",
-  "welcome.requestFailed": "リクエストに失敗したよ。",
   "welcome.age.month": "月",
   "welcome.age.year": "年",
   "welcome.age.cancel": "キャンセル",
@@ -98,12 +97,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "ありがとう。写真を通報したよ。",
   "welcome.party.unavailable": "パーティーは今使えないよ。",
   "welcome.invites.unavailable": "ここでは招待できないよ。",
-  "welcome.raids.unavailable": "レイドの記録はまだ使えないよ。",
-  "welcome.pets.failed": "ペットを読み込めなかったよ。",
+  "welcome.raids.unavailable":
+    "レイドの記録を読み込めなくて、ボスがロック中に見えるかも。一度出て入り直してね。",
   "welcome.fit.raidsFailed":
     "レイド報酬を読み込めなかったよ。閉じてもう一度開いてみてね。",
-  "welcome.journey.unavailable": "レベルとシーズンはまだ使えないよ。",
-  "welcome.missions.unavailable": "ミッションはまだ使えないよ。",
+  "welcome.fit.shopFailed":
+    "ショップのシャッターが引っかかったみたい。「再試行」でもう一押ししてね。",
+  "welcome.journey.unavailable":
+    "レベルとシーズンが迷子になったみたい。閉じてもう一度開いてみてね。",
+  "welcome.missions.unavailable":
+    "ミッションがちょっと遅刻してるみたい。閉じてもう一度開いてみてね。",
   "welcome.accounts.unavailable": "アカウントは今使えないよ。",
   "welcome.records.failed": "今は記録を読み込めなかったよ。",
   "welcome.ranks.failed": "ランキングを読み込めなかったよ。",

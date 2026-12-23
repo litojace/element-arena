@@ -307,7 +307,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.power.guard.text": "重击（生命的10%以上）：30%几率减半。",
   "progress.pets.loading": "正在召唤你的宠物…",
   "progress.pets.unavailable.title": "宠物暂时打不开",
-  "progress.pets.unavailable.text": "宠物需要最新的数据库更新，稍后再试吧。",
+  "progress.pets.unavailable.text": "你的宠物躲起来了，点“重试”喊它们回来。",
   "progress.pets.retry": "重试",
   "progress.pets.group": "宠物",
   "progress.pets.skins": "{pet} 皮肤",

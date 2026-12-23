@@ -1,9 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
-import { serverKey, serverText } from "../../apps/client/src/i18n/server-text";
+import {
+  isOperatorText,
+  serverKey,
+  serverText,
+} from "../../apps/client/src/i18n/server-text";
 
 // The server's messages in six languages (i18n/areas/server/, server-text.ts).
 // The server words its replies in English and the app looks each one up by
@@ -217,6 +221,25 @@ describe("serverText", () => {
       "Something new from a newer server.",
     );
     expect(serverText(undefined)).toBeUndefined();
+  });
+
+  it("keeps notes for whoever runs the server in the console", () => {
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // Every note the server has about its own setup or database…
+    const notes = messages()
+      .map((m) => m.text)
+      .filter((text) => isOperatorText(text));
+    expect(notes.length).toBeGreaterThan(8);
+    for (const note of notes) {
+      expect(serverText(note), note).toBe(en["server.any.wentWrong"]);
+      expect(log).toHaveBeenLastCalledWith(`[server] ${note}`);
+    }
+    log.mockRestore();
+    // …and none of the lines made for players.
+    const caught = Object.entries(en)
+      .filter(([k, line]) => k.startsWith("server.") && isOperatorText(line))
+      .map(([k]) => k);
+    expect(caught).toEqual([]);
   });
 
   it("carries a name or a number into the line", () => {

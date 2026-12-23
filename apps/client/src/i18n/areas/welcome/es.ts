@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "Cancelar",
-  "welcome.requestFailed": "La solicitud falló.",
   "welcome.age.month": "Mes",
   "welcome.age.year": "Año",
   "welcome.age.cancel": "Cancelar",
@@ -99,13 +98,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "Gracias. La foto fue reportada.",
   "welcome.party.unavailable": "Los grupos no están disponibles.",
   "welcome.invites.unavailable": "Aquí no se puede invitar.",
-  "welcome.raids.unavailable": "Los récords de raids aún no están disponibles.",
-  "welcome.pets.failed": "No se pudieron cargar tus mascotas.",
+  "welcome.raids.unavailable":
+    "Tus récords de raids no cargaron, así que verás jefes bloqueados. Sal y vuelve a entrar.",
   "welcome.fit.raidsFailed":
     "No se cargaron tus premios de raid. Cierra y vuelve a abrir para intentarlo.",
+  "welcome.fit.shopFailed":
+    "La persiana de la Tienda se atascó. Toca “Reintentar” y le damos otro empujón.",
   "welcome.journey.unavailable":
-    "Los niveles y temporadas aún no están disponibles.",
-  "welcome.missions.unavailable": "Las misiones aún no están disponibles.",
+    "Tus niveles y tu temporada se perdieron en el camino. Cierra y vuelve a abrir.",
+  "welcome.missions.unavailable":
+    "Tus misiones vienen con retraso. Cierra y vuelve a abrir.",
   "welcome.accounts.unavailable": "Las cuentas no están disponibles.",
   "welcome.records.failed": "Ahorita no se pudieron cargar tus récords.",
   "welcome.ranks.failed": "No se pudo cargar la clasificación.",

@@ -1273,8 +1273,6 @@ const lines: Lines<typeof shop> = {
   "shop.title.grandmaster": "Gran Maestro",
   "shop.title.international-grandmaster": "Gran Maestro Internacional",
   "shop.title.legendary-grandmaster": "Gran Maestro Legendario",
-  "shop.title.wingbreaker": "Rompealas",
-  "shop.title.lone-phoenix": "Fénix Solitario",
   "shop.title.green-thumb": "Mano Verde",
   "shop.title.master-grower": "Maestro Cultivador",
   "shop.title.harvest-legend": "Leyenda de la Cosecha",

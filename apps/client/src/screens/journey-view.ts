@@ -304,10 +304,12 @@ function levelRoad(view: JourneyView, d: JourneyData) {
 }
 
 function notice(d: JourneyData) {
-  if (d.problem)
-    return `<p class="journey-notice" role="status">${esc(d.problem)}</p>`;
-  if (d.economy && !d.economy.journey)
-    return `<p class="journey-notice" role="status">Saving player XP and seasonal rewards needs database migration 022_player_journey.sql. Weekly arcade is ready to play.</p>`;
+  // Loaded without its journey: the same as not loaded.
+  const problem =
+    d.problem ||
+    (d.economy && !d.economy.journey ? t("welcome.journey.unavailable") : "");
+  if (problem)
+    return `<p class="journey-notice" role="status">${esc(problem)}</p>`;
   return "";
 }
 

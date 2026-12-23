@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "取消",
-  "welcome.requestFailed": "请求失败了。",
   "welcome.age.month": "月",
   "welcome.age.year": "年",
   "welcome.age.cancel": "取消",
@@ -92,11 +91,12 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "谢谢，照片已举报。",
   "welcome.party.unavailable": "暂时无法组队。",
   "welcome.invites.unavailable": "这里暂时不能邀请。",
-  "welcome.raids.unavailable": "团本记录暂时还没有。",
-  "welcome.pets.failed": "宠物加载失败。",
+  "welcome.raids.unavailable":
+    "团本记录没加载出来，首领可能显示为锁定。退出再进来试试。",
   "welcome.fit.raidsFailed": "团本奖励加载失败。关掉再打开试试。",
-  "welcome.journey.unavailable": "等级和赛季暂时还没有。",
-  "welcome.missions.unavailable": "任务暂时还没有。",
+  "welcome.fit.shopFailed": "商店的卷帘门卡住了，点“重试”再推一把。",
+  "welcome.journey.unavailable": "你的等级和赛季在路上走丢了，关掉再打开试试。",
+  "welcome.missions.unavailable": "你的任务迟到了，关掉再打开试试。",
   "welcome.accounts.unavailable": "账号功能暂时不可用。",
   "welcome.records.failed": "暂时加载不了你的战绩。",
   "welcome.ranks.failed": "排行榜加载失败。",

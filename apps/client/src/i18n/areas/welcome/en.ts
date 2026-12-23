@@ -9,7 +9,6 @@
  */
 export const welcome = {
   "welcome.cancel": "Cancel",
-  "welcome.requestFailed": "That didn't work.",
 
   // The age gate: its controls only (see above).
   "welcome.age.month": "Month",
@@ -119,12 +118,16 @@ export const welcome = {
   // Screens that could not load, or a session that changed.
   "welcome.party.unavailable": "Parties aren't available.",
   "welcome.invites.unavailable": "Invites are unavailable here.",
-  "welcome.raids.unavailable": "Raid records aren't here yet.",
-  "welcome.pets.failed": "Your pets couldn't load.",
+  "welcome.raids.unavailable":
+    "Your raid records didn't load, so bosses may look locked. Leave and come back to try again.",
   "welcome.fit.raidsFailed":
     "Your raid rewards could not load. Close and reopen to try again.",
-  "welcome.journey.unavailable": "Levels and seasons aren't here yet.",
-  "welcome.missions.unavailable": "Missions aren't here yet.",
+  "welcome.fit.shopFailed":
+    "The Shop's shutters got stuck. Tap “Try again” to give them a push.",
+  "welcome.journey.unavailable":
+    "Your levels and season got lost on the way. Close this and open it again.",
+  "welcome.missions.unavailable":
+    "Your missions are running late. Close this and open it again.",
   "welcome.accounts.unavailable": "Accounts aren't available.",
   "welcome.records.failed": "Your records couldn't load right now.",
   "welcome.ranks.failed": "Couldn't load the standings.",

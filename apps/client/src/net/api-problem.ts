@@ -1,0 +1,78 @@
+import { t } from "../i18n";
+import { isOperatorText, serverText } from "../i18n/server-text";
+
+/*
+ * What a failed request to the server's /api says to the player. The raw
+ * reason (a dropped connection's "Failed to fetch", a note for whoever runs
+ * the server) goes to the console, with no player's id or data; the player
+ * reads a line in their language that says what to do.
+ */
+
+/** A failed request, worded for the player. */
+export class ApiProblem extends Error {
+  constructor(
+    /** A line for the player, in their language. */
+    message: string,
+    /**
+     * Whether the line says what went wrong ("Your login expired."). Where
+     * it can't, a screen has a better one (problemLine's `fallback`).
+     */
+    readonly specific: boolean,
+    /** The server's HTTP status, when the server itself answered. */
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = "ApiProblem";
+  }
+}
+
+const ID = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi;
+/** A path as the console may keep it: no player's id, no query. */
+const forLog = (path: string) => path.replace(/\?.*$/, "").replace(ID, ":id");
+
+/** No answer from the server: offline, or the server is away. */
+export function unreachable(path: string, cause: unknown) {
+  console.warn(`[api] ${forLog(path)}: no answer (${reasonOf(cause)})`);
+  return new ApiProblem(t("hub.toast.noResponse"), true);
+}
+
+/** An answer that isn't the server's (a proxy's error page, a cut-off reply). */
+export function unreadable(path: string, httpStatus: number) {
+  console.warn(`[api] ${forLog(path)}: HTTP ${httpStatus}, not JSON`);
+  // Without a status: callers act on one as the server's own decision (a
+  // refused purchase, a login to forget), and this isn't.
+  return new ApiProblem(t("server.any.wentWrong"), false);
+}
+
+/** The server said no, with its reason (`error`) if it gave one. */
+export function refused(path: string, status: number, said?: unknown) {
+  if (typeof said === "string" && said && !isOperatorText(said))
+    return new ApiProblem(serverText(said), true, status);
+  console.warn(
+    `[api] ${forLog(path)}: HTTP ${status} (${said || "no reason"})`,
+  );
+  return new ApiProblem(t("server.any.wentWrong"), false, status);
+}
+
+/**
+ * The line a screen shows for a failure: the server's own words when they
+ * say what went wrong, `fallback` for anything else. `doing` names the step
+ * in the console.
+ */
+export function problemLine(error: unknown, doing: string, fallback: string) {
+  if (error instanceof ApiProblem)
+    return error.specific ? error.message : fallback;
+  console.warn(`[api] ${doing} failed (${reasonOf(error)})`);
+  return fallback;
+}
+
+/** Why, for the console: a reply of another shape says where, not what it held. */
+function reasonOf(error: unknown) {
+  const issues = (error as { issues?: { path: unknown[]; code: string }[] })
+    ?.issues;
+  if (Array.isArray(issues))
+    return `reply's shape: ${issues.map((i) => `${i.path.join(".")} ${i.code}`).join(", ")}`;
+  return error instanceof Error
+    ? `${error.name}: ${error.message}`
+    : String(error);
+}

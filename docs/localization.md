@@ -200,6 +200,13 @@ What English lines must stay word for word (owner, 4 Dec 2026):
   mismatches); `tests/unit/i18n-server.test.ts` fails. To make a server
   reply friendlier, give the client a display line of its own, keyed apart
   from the server's sentence; never edit the line in place.
+- **A request that fails** (`net/api-problem.ts`): the player reads a line
+  in their language that says what to do; the raw reason goes to the
+  console, without a player's id. A screen that loads something passes its
+  own line to `problemLine(error, "loading the Shop", t("…"))` and never
+  shows `error.message` of a raw error. Notes for whoever runs the server
+  (its database, its setup) never reach a player
+  (`tests/unit/api-problem.test.ts`).
 - **Lines that mirror `packages/shared`** (skills, combos, passives, rites,
   roles, bios, skins, sets, collections, raid and Spire data): change the
   data and the line together, word for word, every number as it was

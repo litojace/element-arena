@@ -5,7 +5,7 @@ import type { results } from "./en";
 const lines: Lines<typeof results> = {
   "results.rewards.aria": "本场收获",
   "results.pending.noXp": "没拿到 XP · 至少认真对战 20 秒才算哦。",
-  "results.pending.unavailable": "XP 没存上。检查一下网络和数据库更新吧。",
+  "results.pending.unavailable": "XP 没存上，检查一下网络吧。",
   "results.pending.updating": "XP 更新中…",
   "results.list.separator": "、",
 

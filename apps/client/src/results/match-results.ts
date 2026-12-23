@@ -21,6 +21,7 @@ import { nextResultSerial, resultSerial } from "../battle/battle-state";
 import { setMastery } from "../fighter-selection";
 import { t } from "../i18n";
 import type { RecordState } from "../match-recap";
+import { problemLine } from "../net/api-problem";
 import { rankChip, rankChipKey, rankNews } from "../rank-chip";
 import { wonReveal } from "../result-rewards";
 import { showRewardReveal } from "../reward-reveal";
@@ -286,10 +287,11 @@ export async function reportMatch(matchId: string, attempt = 0) {
     if (attempt > 0 && matchRecords.get(matchId)?.status === "done") return;
     matchRecords.set(matchId, {
       status: "unavailable",
-      message:
-        error instanceof Error && /database needs an update/.test(error.message)
-          ? "Match records switch on once the database update (migration 004) has been run."
-          : t("misc.records.failed"),
+      message: problemLine(
+        error,
+        "reporting a match",
+        t("misc.records.failed"),
+      ),
     });
   }
   if (state?.phase === "finished") renderBattle();

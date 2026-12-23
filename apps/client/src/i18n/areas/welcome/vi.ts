@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "Huỷ",
-  "welcome.requestFailed": "Yêu cầu bị lỗi rồi.",
   "welcome.age.month": "Tháng",
   "welcome.age.year": "Năm",
   "welcome.age.cancel": "Huỷ",
@@ -97,12 +96,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "Cảm ơn bạn. Ảnh đã được báo cáo.",
   "welcome.party.unavailable": "Hiện chưa lập nhóm được.",
   "welcome.invites.unavailable": "Ở đây chưa mời được.",
-  "welcome.raids.unavailable": "Chưa có thành tích raid.",
-  "welcome.pets.failed": "Không tải được thú cưng của bạn.",
+  "welcome.raids.unavailable":
+    "Chưa tải được thành tích raid nên boss có thể hiện là khoá. Thoát ra rồi vào lại nha.",
   "welcome.fit.raidsFailed":
     "Không tải được phần thưởng raid. Đóng rồi mở lại để thử nha.",
-  "welcome.journey.unavailable": "Cấp độ và mùa giải chưa có.",
-  "welcome.missions.unavailable": "Nhiệm vụ chưa có.",
+  "welcome.fit.shopFailed":
+    "Cửa Shop bị kẹt rồi. Bấm “Thử lại” để đẩy lại nha.",
+  "welcome.journey.unavailable":
+    "Cấp độ và mùa giải của bạn đi lạc rồi. Đóng rồi mở lại nha.",
+  "welcome.missions.unavailable":
+    "Nhiệm vụ của bạn đến trễ rồi. Đóng rồi mở lại nha.",
   "welcome.accounts.unavailable": "Tài khoản hiện chưa dùng được.",
   "welcome.records.failed": "Giờ chưa tải được thành tích của bạn.",
   "welcome.ranks.failed": "Không tải được bảng xếp hạng.",
