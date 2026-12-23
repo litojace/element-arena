@@ -20,14 +20,14 @@ the new line.
 | Part    | Lines to change | Both readers alike | First reader's | Second reader's | Merged | Story set, six languages |
 | ------- | --------------- | ------------------ | -------------- | --------------- | ------ | ------------------------ |
 | Story   | 95              | 9                  | 20             | 51              | 0      | 15                       |
-| Game    | 377             | 105                | 168            | 75              | 22     | 7                        |
+| Game    | 378             | 104                | 168            | 75              | 22     | 9                        |
 | Website | 27              | 11                 | 9              | 5               | 2      | 0                        |
-| **All** | **499**         | **125**            | **197**        | **131**         | **24** | **22**                   |
+| **All** | **500**         | **124**            | **197**        | **131**         | **24** | **24**                   |
 
 ## Part 1: the story
 
 Three lists: part 1 of `ko.md` (35 lines), part 1 of `ko-2.md` (70 lines) and the set
-the story-languages session settled from both on `claude/story-languages` (78352875,
+the story-languages session settled from both on `claude/story-languages` (51bf6f42,
 `docs/story/read-through/*-words.txt`). The chapter sessions are already putting that set
 in, so **the set is what goes in**, and this part follows it. 63 of the lines were word for
 word the same when settled here apart from it; the rest are taken from it.
@@ -536,7 +536,7 @@ shield round Prismell's heart is 보호막, not 방패, in `story.goal.pillars.p
 Compared: part 2 of `ko.md` (86 findings, 319 lines) and part 2 of `ko-2.md` at
 f40339a8 (233 lines). "Today" is main at 636c1d02.
 
-**377 lines change, 1 proposed line stays.** 105 of them both readers wrote word for
+**378 lines change, 1 proposed line stays.** 105 of them both readers wrote word for
 word the same. The `storymap.*` lines are in part 1.
 
 ### The raid and the Spire
@@ -880,7 +880,7 @@ word the same. The `storymap.*` lines are in part 1.
 
 ### Lines that change in all six languages
 
-**six languages** · The Korean line of `six-languages.md` on `claude/story-languages` (78352875), where the English changes too. Read here as a native; the reasons are there.
+**six languages** · The Korean line of `six-languages.md` on `claude/story-languages` (51bf6f42), where the English changes too. Read here as a native; the reasons are there.
 
 - `progress.journey.arcade.crown-chase.text`
   - today: 움직이는 언덕을 쫓아가세요. 아무도 없이 18초 버티거나, 상대편을 쓰러뜨리면 돼요.
@@ -891,6 +891,12 @@ word the same. The `storymap.*` lines are in part 1.
 - `raid.how.prismatail.3.action`
   - today: 심장 열림이 뜨자마자 가장 센 스킬을 써요.
   - new: 심장 노출이 뜨자마자 가장 센 스킬을 써요.
+- `raid.reward.feather-fall.goal`
+  - today: 업적: 이륙 20초 안에 Lumiwick 떨어뜨리기 3번
+  - new: 업적: 한 번의 도전에서 이륙 20초 안에 Lumiwick 3번 떨어뜨리기
+- `raid.reward.rainbow-fan.goal`
+  - today: 업적: 8초 안에 방패 깨기 3번
+  - new: 업적: 한 번의 도전에서 빛이 켜지고 8초 안에 보호막 3번 깨기
 - `shop.reward.void-frame.text`
   - today: 흑강철, 보라 룬, 교차한 검. 공허의 기사 16개를 모두 모아요
   - new: 흑강철, 보라 룬, 교차한 검. 공허의 기사를 모두 모아요
@@ -992,9 +998,6 @@ word the same. The `storymap.*` lines are in part 1.
 - `raid.info.prismatail.blurb`
   - today: 빛을 무지개로 쪼개는 프리즘 수정 소용돌이 껍데기를 가진, 자존심 세고 반짝이는 달팽이. 심장은 방패 너머 소용돌이에서 빛나요. 햇빛을 플레이어에서 플레이어로 넘겨 심장에 닿게 하고 방패를 깨요.
   - new: 빛을 무지개로 쪼개는 프리즘 수정 소용돌이 껍데기를 가진, 자존심 세고 반짝이는 달팽이. 심장은 보호막 너머 소용돌이에서 빛나요. 햇빛을 플레이어에서 플레이어로 넘겨 심장에 닿게 하고 보호막을 깨요.
-- `raid.reward.rainbow-fan.goal`
-  - today: 업적: 8초 안에 방패 깨기 3번
-  - new: 업적: 8초 안에 보호막 깨기 3번
 - `raid.how.emberwing.goal`
   - today: 화로 세 개를 동시에 켜서 Lumiwick를 떨어뜨려요.
   - new: 화로 세 개를 동시에 켜서 Lumiwick을 떨어뜨려요.
@@ -2212,6 +2215,7 @@ Look at them at 667×375 (width: a Hangul letter counts 2):
 | `raid.cue.eclipse`                              | 52    | 63  |
 | `storymap.offline`                              | 46    | 58  |
 | `shop.collection.rainy-day.skinText`            | 45    | 54  |
+| `raid.reward.feather-fall.goal`                 | 44    | 61  |
 | `raid.trait.fractured.text`                     | 42    | 58  |
 | `raid.perk.tidewyrm.pangrove`                   | 42    | 55  |
 | `shop.collection.neon-campus.skinText`          | 42    | 51  |
@@ -2227,6 +2231,7 @@ Look at them at 667×375 (width: a Hangul letter counts 2):
 | `raid.chapter.ascendant.prismatail.2.objective` | 31    | 38  |
 | `story.goal.dodgeBorrowed`                      | 28    | 39  |
 | `plaza.toast.thanks`                            | 28    | 38  |
+| `raid.reward.rainbow-fan.goal`                  | 28    | 59  |
 | `misc.fs.apple.add`                             | 26    | 42  |
 | `server.db.petFreeDay`                          | 24    | 30  |
 | `raid.cue.splash`                               | 24    | 29  |
