@@ -48,7 +48,7 @@ const lines: Lines<typeof battle> = {
   "battle.prism.turn.title":
     "Xoay chiếc gương gần đó 45°. Đánh thường không làm nó xoay đâu",
   "battle.prism.away": "Quay mặt",
-  "battle.prism.away.title": "Giữ để ngắm tránh khỏi Prismell khi nó Chói Lòa",
+  "battle.prism.away.title": "Giữ để quay mặt khỏi Prismell khi nó Chói Lòa",
 
   "battle.twins.group": "Chọn ngắm vào bé nào",
   "battle.twins.target": "Ngắm {name}",
@@ -61,7 +61,7 @@ const lines: Lines<typeof battle> = {
   "battle.twins.health": "Máu của {name}",
   "battle.twins.stagger": "Choáng của {name}",
 
-  "battle.dream.tide": "Ô tỉnh: gọi nó",
+  "battle.dream.tide": "Ô còn thức: báo đi",
   "battle.dream.lucid": "Gợi ý mộng",
   "battle.dream.revealed": "Giấc mơ đã lộ",
   "battle.dream.half": "Nửa của bạn",
