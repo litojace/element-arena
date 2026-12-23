@@ -22,24 +22,21 @@ import { psychicKit } from "./skill-fx-psychic";
 import { earthKit } from "./skill-fx-earth";
 import { shadowKit } from "./skill-fx-shadow";
 import { natureKit } from "./skill-fx-nature";
-import { withSignatures } from "./skill-fx-signatures";
 import { revolutionKit } from "./skill-fx-revolution";
 import { moveHits, skillFxKit } from "./skill-fx";
 /** The drawings by element, for the moves not redrawn yet (skill-fx/). */
-export const elementKit = withSignatures(
-  mergeKits([
-    electricKit,
-    fireKit,
-    waterKit,
-    auraKit,
-    lightKit,
-    psychicKit,
-    earthKit,
-    shadowKit,
-    natureKit,
-    revolutionKit,
-  ]),
-);
+export const elementKit = mergeKits([
+  electricKit,
+  fireKit,
+  waterKit,
+  auraKit,
+  lightKit,
+  psychicKit,
+  earthKit,
+  shadowKit,
+  natureKit,
+  revolutionKit,
+]);
 /** New-style effects by move; anything not listed keeps its classic drawing. */
 const KIT = mergeKits([elementKit, skillFxKit]);
 /** Halcyon Rewind's dive from where Halcyra was to where it landed. */
@@ -187,38 +184,11 @@ export function drawProjectile(
   }
   const a = pr.ability,
     c = pr.color,
-    r = a.radius,
-    angle = Math.atan2(pr.vy, pr.vx),
-    t = reduced ? 0 : now / 1000,
-    seed = pr.id * 7 + Math.floor(now / 60);
-  const fallback = () => {
-    trail(g, pr, c, 0.07, r * 2.2, 0.18);
-    g.fillStyle(c, 0.3).fillCircle(pr.x, pr.y, r * 1.8);
-    g.fillStyle(c).fillCircle(pr.x, pr.y, r);
-    g.fillStyle(WHITE, 0.8).fillCircle(pr.x - r * 0.3, pr.y - r * 0.3, r * 0.4);
-  };
-  switch (a.id) {
-    case "glint":
-    case "wing-dust": {
-      const points = 5;
-      const spin = t * 3;
-      trail(g, pr, c, 0.05, r * 1.4, 0.2);
-      g.fillStyle(c, 0.25).fillCircle(pr.x, pr.y, r * 1.6);
-      g.fillStyle(c);
-      star(g, pr.x, pr.y, r * 1.25, points, spin, 0.45);
-      g.fillStyle(WHITE, 0.9);
-      star(g, pr.x, pr.y, r * 0.55, points, spin, 0.4);
-      if (!reduced && hash(seed) > 0.6)
-        g.fillStyle(WHITE, 0.8).fillCircle(
-          pr.x - Math.cos(angle) * r * 2,
-          pr.y - Math.sin(angle) * r * 2,
-          2,
-        );
-      return;
-    }
-    default:
-      fallback();
-  }
+    r = a.radius;
+  trail(g, pr, c, 0.07, r * 2.2, 0.18);
+  g.fillStyle(c, 0.3).fillCircle(pr.x, pr.y, r * 1.8);
+  g.fillStyle(c).fillCircle(pr.x, pr.y, r);
+  g.fillStyle(WHITE, 0.8).fillCircle(pr.x - r * 0.3, pr.y - r * 0.3, r * 0.4);
 }
 // ───────────────────────────── Zones ─────────────────────────────
 /** `progress` runs 0 → 1 over the zone's lifetime. */
@@ -266,23 +236,6 @@ export function drawZone(
           seed + i,
         );
       }
-      return;
-    }
-    case "heat-cracks": {
-      g.fillStyle(c, 0.1 * fade).fillCircle(z.x, z.y, r);
-      for (let i = 0; i < 6; i++) {
-        const aa = t * 7 + (i * TAU) / 6;
-        g.fillStyle(i % 2 ? 0xffd34d : c, 0.75 * fade);
-        flame(
-          g,
-          z.x + Math.cos(aa) * r * 0.78,
-          z.y + Math.sin(aa) * r * 0.78,
-          9,
-          aa + Math.PI / 2,
-          0.4,
-        );
-      }
-      g.lineStyle(2, c, 0.6 * fade).strokeCircle(z.x, z.y, r);
       return;
     }
     case "sunfire-pillar": {

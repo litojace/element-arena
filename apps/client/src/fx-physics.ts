@@ -2,7 +2,6 @@ import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
 import { REDRAWN } from "./skill-fx";
-import { SIGNED } from "./skill-fx-signatures";
 
 /**
  * A layer of real-world physics under every move's own effect: what its
@@ -19,15 +18,12 @@ import { SIGNED } from "./skill-fx-signatures";
  */
 /** Moves drawn by element that throw off their own matter. */
 export const BESPOKE: ReadonlySet<string> = new Set([
-  "ember-curtain",
-  "eyespot-flash",
   "radiant-flare",
   "wraith-hunt",
   "thunderstorm",
   "kraken-grasp",
   "crystal-cage",
   "mountain-wake",
-  "magma-leap",
   "spark-trail",
   "sunfire-pillar",
   "mind-maze",
@@ -201,7 +197,7 @@ const MATTER: Record<Element, Matter> = {
 };
 
 const matterOf = (a: Ability): Matter | undefined =>
-  BESPOKE.has(a.id) || SIGNED.has(a.id) || REDRAWN.has(a.id)
+  BESPOKE.has(a.id) || REDRAWN.has(a.id)
     ? undefined
     : MATTER[(a.element ?? "").toLowerCase() as Element];
 

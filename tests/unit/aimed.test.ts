@@ -64,6 +64,12 @@ const shot = (ability: Ability, flown: number, way: number) => ({
 });
 
 const OURS: CharacterId[] = [
+  "voltkit",
+  "coilemur",
+  "cindrake",
+  "pyranda",
+  "lumoth",
+  "sunbara",
   "tidefin",
   "glacelle",
   "auralynx",

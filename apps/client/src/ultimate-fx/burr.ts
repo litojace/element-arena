@@ -36,6 +36,7 @@ export function burr(
   r: number,
   turn: number,
   open: number,
+  alpha = 1,
 ) {
   const at = (a: number, d: number): Pt => ({
       x: x + Math.cos(a) * d,
@@ -49,10 +50,10 @@ export function burr(
           two = at(a + 0.11, r * from),
           // Those turned up to the light are pale.
           light = 0.5 - 0.5 * Math.sin(a + 0.75);
-        g.lineStyle(3, HUSK.ink, 1)
+        g.lineStyle(3, HUSK.ink, alpha)
           .lineBetween(one.x, one.y, tip.x, tip.y)
           .lineBetween(two.x, two.y, tip.x, tip.y);
-        g.fillStyle(mixColour(HUSK.mid, HUSK.spine, light), 1).fillTriangle(
+        g.fillStyle(mixColour(HUSK.mid, HUSK.spine, light), alpha).fillTriangle(
           one.x,
           one.y,
           two.x,
@@ -63,10 +64,10 @@ export function burr(
       }
     };
   spines(22, 0.85, 1.34, 0);
-  g.fillStyle(HUSK.ink, 1).fillCircle(x, y, r + 1.8);
-  g.fillStyle(HUSK.shade, 1).fillCircle(x, y, r);
-  g.fillStyle(HUSK.mid, 1).fillCircle(x - r * 0.1, y - r * 0.12, r * 0.86);
-  g.fillStyle(HUSK.lit, 1).fillCircle(x - r * 0.28, y - r * 0.32, r * 0.48);
+  g.fillStyle(HUSK.ink, alpha).fillCircle(x, y, r + 1.8);
+  g.fillStyle(HUSK.shade, alpha).fillCircle(x, y, r);
+  g.fillStyle(HUSK.mid, alpha).fillCircle(x - r * 0.1, y - r * 0.12, r * 0.86);
+  g.fillStyle(HUSK.lit, alpha).fillCircle(x - r * 0.28, y - r * 0.32, r * 0.48);
   // The four seams of the husk, with the fire showing through.
   for (const side of [0, Math.PI / 2]) {
     const a = turn + side,
@@ -84,7 +85,7 @@ export function burr(
       [0.13, FIRE.body],
       [0.07, FIRE.pale],
     ])
-      g.lineStyle(r * width * (0.7 + 1.5 * open), tone, 1).strokePoints(
+      g.lineStyle(r * width * (0.7 + 1.5 * open), tone, alpha).strokePoints(
         pts,
         false,
       );

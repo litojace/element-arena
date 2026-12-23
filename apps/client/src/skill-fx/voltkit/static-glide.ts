@@ -46,7 +46,8 @@ function pop(
     fx.essential(() => {
       const shows = fadeInOut(k, 0.12, 0.5);
       fx.floorSolid
-        .fillStyle(color, 0.13 * shows)
+        // Warm and faint: any more turns a dark court grey.
+        .fillStyle(tones.body, 0.045 * shows)
         .fillEllipse(x, y, r * 2, r * 2 * SQ, 56);
       floorEdge(fx, x, y, r, { width: 3, color, ink: INK }, 0.9 * shows);
     });

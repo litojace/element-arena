@@ -85,6 +85,82 @@ const RIMS = new Map([
 ]);
 const EYES = { upper: { x: 0.66, y: -0.38 }, lower: { x: 0.48, y: 0.42 } };
 
+/** Under this span (world pixels) every other point is enough to look round. */
+const TINY = 30;
+const halved = (shape: Pt[]) => shape.filter((_, i) => i % 2 === 0);
+const [SMALL_UPPER, SMALL_LOWER] = [halved(UPPER), halved(LOWER)];
+
+/** Puts a point of the right-hand wings in the world, for either side. */
+function placed(
+  x: number,
+  y: number,
+  span: number,
+  /** How open, and to which side (negative: the left wings). */
+  open: number,
+  flat: number,
+  turn: number,
+) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return (p: Pt): Pt => {
+    const [u, v] = [open * span * p.x, span * p.y];
+    return { x: x + u * cos - v * sin, y: y + flat * (u * sin + v * cos) };
+  };
+}
+
+/** Where the big eyespots of a pair of wings are, left and right. */
+export const wingEyes = (x: number, y: number, span: number, open: number) =>
+  [-1, 1].map((side) => placed(x, y, span, side * open, 1, 0)(EYES.upper));
+
+/** Points on the wings' edges that their veins run out to. */
+const VEINS = [UPPER, LOWER].flatMap((shape) =>
+  [0.2, 0.34, 0.48, 0.62].map((k) => shape[Math.floor(shape.length * k)]),
+);
+/**
+ * The veins alone, alight, on a breath of wing: for wings made of light that
+ * burn down. `lit` 1 is out to the edge, 0 is dark; an ember sits where each
+ * one is burning.
+ */
+export function wingVeins(
+  g: G,
+  x: number,
+  y: number,
+  span: number,
+  open: number,
+  look: WingLook,
+  lit: number,
+  alpha: number,
+) {
+  if (alpha <= 0 || open <= 0) return;
+  for (const side of [-1, 1]) {
+    const put = placed(x, y, span, side * open, 1, 0),
+      root = put({ x: 0.06, y: 0 });
+    for (const shape of [LOWER, UPPER]) {
+      const edge = shape.map(put);
+      g.fillStyle(look.wing, 0.34 * alpha).fillPoints(edge, true);
+      g.lineStyle(3, look.ink, 0.5 * alpha).strokePoints(edge, true);
+      g.lineStyle(1.5, look.wing, 0.9 * alpha).strokePoints(edge, true);
+    }
+    const run = (k: number, wide: number, color: number, strength: number) => {
+      g.lineStyle(wide, color, strength * alpha);
+      for (const v of VEINS) {
+        const tip = put({ x: v.x * k, y: v.y * k });
+        g.lineBetween(root.x, root.y, tip.x, tip.y);
+      }
+    };
+    run(0.94, 1.4, look.ink, 0.45);
+    if (lit <= 0) continue;
+    // The last of it is still past the body that stands before them.
+    const far = 0.46 + 0.48 * lit;
+    run(far, 4, look.gold, 0.85);
+    run(far, 1.6, look.light, 1);
+    for (const v of VEINS) {
+      const tip = put({ x: v.x * far, y: v.y * far });
+      g.fillStyle(look.gold, alpha).fillCircle(tip.x, tip.y, 3);
+      g.fillStyle(look.light, alpha).fillCircle(tip.x, tip.y, 1.6);
+    }
+  }
+}
+
 export interface WingLook {
   ink: number;
   /** The wing's own colour; its rim and root are mixed from it. */
@@ -93,7 +169,8 @@ export interface WingLook {
   gold: number;
 }
 
-/** The wings' colours, each wing 1 long: a few champions' and the lantern's. */
+/** The wings' colours, each wing 1 long: a few champions' and the lantern's.
+ * Still drawings are never turned, so a moth on its way is drawn anew. */
 const wings = new StillDrawings<string>(24);
 /** One wing inside its rim: dark at the edge, pale at the root. */
 function wingFill(
@@ -101,6 +178,8 @@ function wingFill(
   shape: Pt[],
   { ink, wing, light }: WingLook,
   alpha: number,
+  /** Where a point of it goes, a share of its way out. */
+  put = (p: Pt, k: number): Pt => ({ x: p.x * k, y: p.y * k }),
 ) {
   for (const [color, k] of [
     [mixColour(wing, ink, 0.35), 1],
@@ -108,14 +187,15 @@ function wingFill(
     [mixColour(wing, light, 0.6), 0.5],
   ])
     g.fillStyle(color, alpha).fillPoints(
-      shape.map((p) => ({ x: p.x * k, y: p.y * k })),
+      shape.map((p) => put(p, k)),
       true,
     );
 }
 
 /**
  * The pair round (x, y), `span` from body to tip. `open`: 0 shut to 1 flat;
- * `flat`: how much the ground's view squashes them (1 in the air).
+ * `flat`: how much the ground's view squashes them (1 in the air); `turn`:
+ * the way the moth heads, 0 up the screen.
  */
 export function mothWings(
   g: G,
@@ -126,35 +206,38 @@ export function mothWings(
   look: WingLook,
   alpha: number,
   flat = 1,
+  turn = 0,
 ) {
   if (alpha <= 0 || open <= 0) return;
   const deep = mixColour(look.wing, look.ink, 0.35),
-    own = `${look.wing} ${look.ink} ${look.light}`;
+    own = `${look.wing} ${look.ink} ${look.light}`,
+    tiny = span < TINY,
+    [lower, upper] = tiny ? [SMALL_LOWER, SMALL_UPPER] : [LOWER, UPPER];
   for (const side of [-1, 1]) {
-    const put = (p: Pt, k = 1, from: Pt = { x: 0, y: 0 }): Pt => ({
-      x: x + side * open * span * (from.x + (p.x - from.x) * k),
-      y: y + span * flat * (from.y + (p.y - from.y) * k),
-    });
+    const place = placed(x, y, span, side * open, flat, turn),
+      put = (p: Pt, k = 1) => place({ x: p.x * k, y: p.y * k });
     for (const [shape, eye] of [
-      [LOWER, EYES.lower],
-      [UPPER, EYES.upper],
+      [lower, EYES.lower],
+      [upper, EYES.upper],
     ] as const) {
-      const rim = span <= SMALL ? RIMS.get(shape)! : shape,
+      const rim = (span <= SMALL && RIMS.get(shape)) || shape,
         edge = rim.map((p) => put(p));
       g.lineStyle(Math.max(2.4, span * 0.045), look.ink, alpha).strokePoints(
         edge,
         true,
       );
-      wings.put(
-        g,
-        shape === UPPER ? `upper ${own}` : `lower ${own}`,
-        x,
-        y,
-        alpha,
-        (g, alpha) => wingFill(g, shape, look, alpha),
-        side * open * span,
-        span * flat,
-      );
+      if (turn) wingFill(g, shape, look, alpha, put);
+      else
+        wings.put(
+          g,
+          `${shape === upper ? "upper" : "lower"} ${shape.length} ${own}`,
+          x,
+          y,
+          alpha,
+          (g, alpha) => wingFill(g, shape, look, alpha),
+          side * open * span,
+          span * flat,
+        );
       // Light spots along the dark rim, when it is big enough to see them.
       if (span > 80)
         for (let i = 8; i < shape.length * 0.72; i += 4) {
@@ -167,8 +250,8 @@ export function mothWings(
         }
       const root = put({ x: 0.04, y: 0 });
       g.lineStyle(Math.max(1, span * 0.016), deep, 0.8 * alpha);
-      for (const k of [2, Math.floor(shape.length * 0.42)]) {
-        const tip = put(shape[Math.floor(shape.length * 0.3) + k], 0.84);
+      for (const k of [0.36, 0.72]) {
+        const tip = put(shape[Math.floor(shape.length * k)], 0.84);
         g.lineBetween(root.x, root.y, tip.x, tip.y);
       }
       const e = put(eye),
@@ -183,6 +266,7 @@ export function mothWings(
           e.y,
           2 * r * k * Math.max(0.3, open),
           2 * r * k * flat,
+          tiny ? 10 : 32,
         );
       g.fillStyle(0xffffff, alpha).fillCircle(
         e.x - r * 0.18 * open,

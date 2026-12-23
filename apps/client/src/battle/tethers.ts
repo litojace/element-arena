@@ -46,7 +46,7 @@ export function drawTether(
       target: held.target,
       tx: to.x,
       ty: to.y,
-      color: CHARACTERS[caster.character].color,
+      color: moveColorOf(caster),
       strain: Math.hypot(to.x - at.x, to.y - at.y) / how.yank.at,
     });
   else

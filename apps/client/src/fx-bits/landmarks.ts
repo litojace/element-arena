@@ -15,9 +15,9 @@ type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
 
 const LANDMARKS = {
   voltkit: {
-    tail: ["tail", 168, 84],
-    pawL: ["armL", 72, 136],
-    pawR: ["armR", 128, 136],
+    tail: ["tail", 159, 97, { side: [157, 111], back: [48, 122] }],
+    pawL: ["armL", 72, 150, { side: [80, 151], back: [76, 151] }],
+    pawR: ["armR", 128, 150, { side: [110, 151], back: [124, 151] }],
   },
   tidefin: {
     /** The tip of the coral blade. */
@@ -44,11 +44,19 @@ const LANDMARKS = {
     pawL: ["armL", 67, 148, { side: [76, 150], back: [72, 150] }],
     pawR: ["armR", 133, 148, { side: [111, 150], back: [128, 150] }],
   },
-  coilemur: { tail: ["tail", 165, 69] },
   // Its snout is long: seen from the side, the mouth is at the tip of it.
   pangrove: { mouth: ["head", 100, 112], snout: ["head", 55, 107] },
   duskveil: { lantern: ["tail", 180, 118] },
   shadopus: { siphon: ["head", 100, 112], hips: ["body", 100, 150] },
+  coilemur: { tail: ["tail", 165, 69, { back: [42, 69] }] },
+  cindrake: {
+    crest: ["flame", 104, 30],
+    /** The flame at the tip of its tail. */
+    tail: ["tail", 161, 118, { side: [162, 121], back: [42, 133] }],
+  },
+  /** The flame at the tip. */
+  pyranda: { tail: ["tail", 150, 92, { side: [149, 92], back: [51, 92] }] },
+  sunbara: { yuzu: ["flame", 101, 28, { side: [97, 28] }] },
 } as const satisfies Record<string, Record<string, Landmark>>;
 type Landmarks = typeof LANDMARKS;
 

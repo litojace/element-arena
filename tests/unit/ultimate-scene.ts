@@ -12,8 +12,10 @@ interface Counter {
   onUpdate: (t: { getValue(): number }) => void;
   onComplete: () => void;
 }
-function runThrough(cfg: Counter) {
-  for (const v of [0, 0.5, 1]) cfg.onUpdate({ getValue: () => v });
+/** The moments of a tween that are drawn: its start, middle and end. */
+const THROUGH = [0, 0.5, 1];
+function runThrough(cfg: Counter, moments = THROUGH) {
+  for (const v of moments) cfg.onUpdate({ getValue: () => v });
   cfg.onComplete();
 }
 /**
@@ -21,8 +23,9 @@ function runThrough(cfg: Counter) {
  * reaches, each line's ends, each filled ellipse and each filled outline. Its
  * tweens run through at once, at three moments, or never where they are
  * `held`: only what a frame draws is noted, until `runHeld` runs them through.
+ * `moments` picks others: [0] is what the first frame shows.
  */
-export function fakeScene({ held = false } = {}) {
+export function fakeScene({ held = false, moments = THROUGH } = {}) {
   const widths: number[] = [],
     arcs: number[] = [],
     lines: number[][] = [],
@@ -84,7 +87,7 @@ export function fakeScene({ held = false } = {}) {
     tweens: {
       addCounter: (cfg: Counter) => {
         if (held) waiting.push(cfg);
-        else runThrough(cfg);
+        else runThrough(cfg, moments);
       },
     },
   });

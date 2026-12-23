@@ -3165,17 +3165,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           g.fillStyle(0x7fcf6a, rootLit).fillCircle(bx + lean, by - 21, 2.6);
         }
       }
-      const empowerLit = statusLit(
-        "empower",
-        serverPlayer.statuses.some((s) => s.kind === "empower"),
+      // Kindle: the veins of its wings burn for as long as it is stronger.
+      const empower = serverPlayer.statuses.find(
+        (s) => s.kind === "empower" && s.until > serverTime,
       );
-      if (empowerLit > 0)
-        g.lineStyle(2, 0xffb347, 0.7 * empowerLit).strokeEllipse(
+      if (empower)
+        kit.holdKindled(this, {
+          owner: p.id,
           x,
-          feetY,
-          84,
-          groundHeight(84),
-        );
+          y: y - jump,
+          color: moveColorOf(serverPlayer),
+          left: empower.until - serverTime,
+        });
       if (serverPlayer.channel) {
         const cone = skillInSlot(p, serverPlayer.channel.skill);
         // Crest Flare: the flame reaches further as the breath goes on.
@@ -3342,7 +3343,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           x,
           y: y - jump,
           rod: z,
-          color: CHARACTERS[p.character].color,
+          color: moveColorOf(serverPlayer),
           live,
         });
       }

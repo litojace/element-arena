@@ -308,10 +308,11 @@ Three checks run in CI with the visual suite, and two numbers come back
 from players' phones:
 
 - **Effect budget** (`tests/visual/effect-budget.spec.ts`): every champion
-  casts its four skills and its ultimate at a still training dummy, with
-  `Math.random` seeded, and its heaviest frame is judged by the effects
-  engine's own counts (`FxFrameStats`): glow cover, smoke cover and live
-  particles. The limits are about twice the heaviest kit seen (glow 0.30
+  casts its three skills, holds its basic attack and casts its ultimate at a
+  still training dummy, with `Math.random` seeded, and its heaviest frame is
+  judged by the effects engine's own counts (`FxFrameStats`): glow cover,
+  smoke cover, live particles and the points of the shapes drawn (next item).
+  A cast whose effects were never seen fails too. The limits are about twice the heaviest kit seen (glow 0.30
   screens, smoke 0.52, particles 218), because which frame a run catches
   moves a peak by up to about 40%. `EFFECT_BUDGET_MEASURE=1` prints every
   champion's numbers. A second check, for free-for-all, has the four
@@ -321,6 +322,17 @@ from players' phones:
   limits: glow 2.6 screens and smoke 2.9 (about twice the 1.23 and 1.15
   seen), particles 700, the engine's hard cap (583 seen at most). When a
   kit measures heavier than one of the four, it takes its place.
+- **Drawn shapes** (same spec): effects drawn as solid shapes add no glow,
+  so the counts above don't see them. `FxFrameStats.points` adds up the
+  points of every shape on the effect layers, with a circle's or arc's steps
+  as the game's own renderer cuts them (`graphics-list/drawn-points.ts`); it
+  is counted only when a test or the perf overlay reads it. Limits: 40,000
+  for one kit (about twice the heaviest, Mossloth's ultimate, 19,514),
+  11,000 for one basic attack or skill (Pyranda's heaviest, 5,299) and
+  100,000 for four kits at once. The four most drawn kits (Mossloth,
+  Tidefin, Pyranda, Glacelle) have a free-for-all check of their own. To
+  lighten a move, give small shapes fewer points first: Wing Dust's
+  moths, under 30 px wide, went from 7,067 to 3,778 with no change to see.
 - **A real match** (`tests/visual/match-flow-budget.spec.ts`, at High and at
   Low): dressed fighters from the first snapshot, the briefing, then the
   fight. No fighter art may load mid-fight (512 textures before and after),

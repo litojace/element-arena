@@ -83,8 +83,23 @@ describe("a match hands every moment of a move its fighter's own colour", () => 
 
   // Frost Breath and the ring of Frost Bloom stayed blue on Glacelle's pink
   // skins: a wind-up and a held breath took the champion's colour (22 Dec).
-  it.each(["drawChannel", "drawWindup", "drawLasting"])("%s", (name) => {
+  it.each([
+    "drawChannel",
+    "drawWindup",
+    "drawLasting",
+    "holdKindled",
+    "holdRodLine",
+  ])("%s", (name) => {
     expect(call(name)).toContain("moveColorOf(serverPlayer)");
+  });
+  it("the lines a caster holds (tethers.ts)", () => {
+    const tethers = readFileSync(
+      new URL("../../apps/client/src/battle/tethers.ts", import.meta.url),
+      "utf8",
+    );
+    const colours = tethers.match(/color: [^\n]+/g) ?? [];
+    expect(colours).toHaveLength(2);
+    for (const own of colours) expect(own).toBe("color: moveColorOf(caster),");
   });
   it("holdPin: the quill standing by whoever it pins is its thrower's", () => {
     expect(call("holdPin")).toContain("moveColorOf(by)");

@@ -139,9 +139,11 @@ export function floorArc(
   width: number,
   color: number,
   alpha: number,
+  /** How far apart its points are: closer for a small arc seen near. */
+  every = 16,
 ) {
   if (alpha <= 0 || a1 - a0 < 0.01) return;
-  const n = Math.max(2, Math.ceil(((a1 - a0) * r) / 16));
+  const n = Math.max(2, Math.ceil(((a1 - a0) * r) / every));
   g.lineStyle(width, color, alpha).strokePoints(
     Array.from({ length: n + 1 }, (_, i) =>
       onRing(x, y, r, a0 + ((a1 - a0) * i) / n),

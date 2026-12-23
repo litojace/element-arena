@@ -15,7 +15,6 @@ import {
   REDRAWN,
   skillFxKit,
 } from "../../apps/client/src/skill-fx";
-import { SIGNED } from "../../apps/client/src/skill-fx-signatures";
 import { fakeScene } from "./ultimate-scene";
 
 /** The basics and skills drawn one by one (skill-fx/), a folder a champion. */
@@ -47,7 +46,7 @@ describe("moves redrawn one by one", () => {
         .map((id) => `${id} ${moment}`),
     );
     expect(left).toEqual([]);
-    expect([...SIGNED, ...BESPOKE].filter((id) => REDRAWN.has(id))).toEqual([]);
+    expect([...BESPOKE].filter((id) => REDRAWN.has(id))).toEqual([]);
   });
 
   it("is what the game plays", () => {

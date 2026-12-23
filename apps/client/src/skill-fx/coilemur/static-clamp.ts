@@ -3,6 +3,7 @@ import type { Ability } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { inBackOf } from "../../fx-bits/around";
 import {
   ARC,
   boltTones,
@@ -156,17 +157,20 @@ export function holdClampFuse(scene: Phaser.Scene, fuse: ClampFuse) {
   });
 }
 
+/** How far its current jumps to someone else when the data doesn't say. */
+const JUMP = 200;
 /** It goes off: the clips are thrown wide, the current runs to the floor. */
 const GOES_OFF = 520;
 function goesOff(
   scene: Phaser.Scene,
-  _a: Ability,
+  a: Ability,
   x: number,
   y: number,
   color: number,
   shot: Shot,
 ) {
   const fx = fxFor(scene),
+    reach = a.explosion ?? JUMP,
     tones = boltTones(color),
     seed = Math.round(x * 3 + y);
   fx.shake(120, 0.004);
@@ -188,7 +192,21 @@ function goesOff(
     });
   shot(GOES_OFF, (k) => {
     const strike = fadeInOut(Math.min(1, k / 0.6), 0.1, 0.4),
-      now = fx.reduced ? 0 : k * GOES_OFF;
+      now = fx.reduced ? 0 : k * GOES_OFF,
+      // Its first tenth of a second is its biggest.
+      kick = 1 - smoothstep(0.12, 0.34, k),
+      long = 52 + 18 * kick;
+    // As far as it can jump to someone else, there and gone.
+    fx.essential(() => {
+      const edge = fadeInOut(Math.min(1, k / 0.55), 0.12, 0.35);
+      for (const [wide, tone] of [
+        [4.2, tones.shade],
+        [1.8, tones.lit],
+      ])
+        fx.floorSolid
+          .lineStyle(wide, tone, 0.75 * edge)
+          .strokeEllipse(x, y + FEET, reach * 2, reach * 2 * SQ, 56);
+    });
     for (let i = 0; i < 5; i++) {
       const way = (i / 5) * Math.PI * 2 + (seed % 7) * 0.3,
         line = currentLine(
@@ -197,24 +215,33 @@ function goesOff(
             y: y + FEET + Math.sin(way) * 20 * SQ,
           },
           {
-            x: x + Math.cos(way) * 52,
-            y: y + FEET + Math.sin(way) * 52 * SQ,
+            x: x + Math.cos(way) * long,
+            y: y + FEET + Math.sin(way) * long * SQ,
           },
           { now, seed: seed + i * 9, step: 11, stray: 5 },
         );
       // Along the floor, under everyone.
       drawSpurs(fx.floorSolid, line, 7, tones, strike);
-      drawCurrent(fx.floorSolid, line, 3.2, tones, strike);
+      drawCurrent(
+        fx.floorSolid,
+        line,
+        3.2,
+        tones,
+        strike,
+        // Thick where it leaves the clips.
+        (along) => 1 + 1.6 * kick * (1 - along),
+      );
     }
     // Up, over and on to the floor beside them.
     const t = k * 1.5,
       fall = Math.min(0, -70 * t + 92 * t * t),
       alpha = 1 - smoothstep(0.65, 1, k);
     for (const side of [-1, 1]) {
-      const cx = x + side * (WORN_OUT + 48 * Math.min(1, t / 0.8));
+      const cx = x + side * (WORN_OUT + 66 * Math.min(1, t / 0.7));
       footShade(fx, cx, y + FEET, 16, 0.8 * alpha);
       drawClip(
-        fx.solid,
+        // Behind anyone level with it: it flies past faces and lies at feet.
+        fx.stand(inBackOf(y)),
         {
           ...worn(side),
           x: cx,

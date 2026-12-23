@@ -108,7 +108,7 @@ const lava = new StillDrawings<string>(12);
  * The floor it stands on: melted inside, crusting toward the edge. It only
  * changes shape while it cools.
  */
-function lavaFloor(
+export function lavaFloor(
   fx: Fx,
   x: number,
   y: number,
@@ -116,13 +116,23 @@ function lavaFloor(
   hot: number,
   alpha: number,
   seed: number,
+  /** How much of its size it has opened to. */
+  grown = 1,
 ) {
   const g = fx.floorSolid,
     plates = fx.lavish ? 9 : 5;
-  if (hot > 0 && hot < 1) meltedFloor(g, x, y, r, hot, plates, alpha, seed);
+  if (hot > 0 && hot < 1)
+    meltedFloor(g, x, y, r * grown, hot, plates, alpha, seed);
   else
-    lava.put(g, `${seed} ${r} ${hot} ${plates}`, x, y, alpha, (g, alpha) =>
-      meltedFloor(g, 0, 0, r, hot, plates, alpha, seed),
+    lava.put(
+      g,
+      `${seed} ${r} ${hot} ${plates}`,
+      x,
+      y,
+      alpha,
+      (g, alpha) => meltedFloor(g, 0, 0, r, hot, plates, alpha, seed),
+      grown,
+      grown,
     );
 }
 function meltedFloor(

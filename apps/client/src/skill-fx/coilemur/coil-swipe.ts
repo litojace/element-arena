@@ -2,16 +2,20 @@ import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
-import { INK } from "../../fx-bits/current";
-import { ease, hash, type Follow, type Shot } from "../../fx-kits";
+import { aimedLayer } from "../../fx-bits/aimed";
+import { INK, currentLine } from "../../fx-bits/current";
+import { liveCurrent } from "../../fx-bits/live-current";
+import type { Pt } from "../../ultimate-fx/lightning";
+import { ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { footShade } from "../../ultimate-fx/solids";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import type { HitFx, MoveFx } from "../move";
 import { COPPER, STEEL, WHITE, drawSpring } from "./hardware";
 
 /**
- * Coilemur · Coil Swipe: its tail as a copper spring. It shoots out, whips
- * across the arc with a steel cap at its tip, and snaps back short.
+ * Coilemur · Coil Swipe: its tail as a live copper spring. It shoots out,
+ * whips across the arc, its steel cap drawing a streak of light, and springs
+ * back as it fades.
  */
 const LASTS = 290,
   /** Where the spring starts, clear of the body. */
@@ -33,11 +37,11 @@ function swipe(
     const me = at?.() ?? { x, y },
       sweep = fx.reduced ? 0.5 : ease(Math.min(1, k / 0.6)),
       head = angle - spread + 2 * spread * sweep,
-      out = smoothstep(0, 0.16, k) * (1 - 0.72 * smoothstep(0.58, 0.95, k)),
+      out = smoothstep(0, 0.16, k) * (1 - 0.4 * smoothstep(0.58, 0.95, k)),
       long = FOOT + (a.range - 10 - FOOT) * out,
       // Its tip trails while it is swung.
       lag = 0.6 * (1 - smoothstep(0.45, 0.75, k)),
-      alpha = smoothstep(0, 0.08, k) * (1 - smoothstep(0.72, 1, k)),
+      alpha = smoothstep(0, 0.08, k) * (1 - smoothstep(0.64, 1, k)),
       line = (along: number) => {
         const way = head - lag * along * along,
           d = FOOT + (long - FOOT) * along;
@@ -47,17 +51,73 @@ function swipe(
         };
       },
       tip = line(1),
-      area = 1 - smoothstep(0.3, 1, k);
+      area = 1 - smoothstep(0.3, 1, k),
+      g = aimedLayer(fx, me, head);
     fx.floorSolid
       .fillStyle(color, 0.16 * area)
       .slice(me.x, me.y, a.range, angle - spread, angle + spread)
       .fillPath();
-    footShade(fx, tip.x, tip.y + WORLD_ART.fighterFeet, 13, 0.8 * alpha);
-    drawSpring(fx.solid, { line, turns: 7, half: [6.5, 10], wire: 3.4 }, alpha);
-    fx.solid.fillStyle(INK, alpha).fillCircle(tip.x, tip.y, 8);
-    fx.solid.fillStyle(STEEL, alpha).fillCircle(tip.x, tip.y, 6.2);
-    fx.solid.fillStyle(WHITE, alpha).fillCircle(tip.x - 1.8, tip.y - 2.2, 2);
+    footShade(fx, tip.x, tip.y + WORLD_ART.fighterFeet, 17, 0.8 * alpha);
+    if (!fx.reduced)
+      streak(g, me, long, head - lag, 1.1 * lag, color, alpha * area);
+    drawSpring(g, { line, turns: 7, half: [8, 13], wire: 4.4 }, alpha);
+    // The current down its middle, out to the cap.
+    liveCurrent(
+      g,
+      currentLine(line(0), tip, {
+        now: fx.reduced ? 0 : k * LASTS,
+        seed: 5,
+        step: 16,
+        stray: 5,
+      }).map((p, i, all) => {
+        // Bent with the spring.
+        const u = i / (all.length - 1),
+          on = line(u);
+        return {
+          x: on.x + (p.x - (line(0).x + (tip.x - line(0).x) * u)),
+          y: on.y + (p.y - (line(0).y + (tip.y - line(0).y) * u)),
+        };
+      }),
+      3.2,
+      color,
+      alpha,
+    );
+    fx.glow(tip.x, tip.y, 26, color, 0.75 * alpha);
+    g.fillStyle(INK, alpha).fillCircle(tip.x, tip.y, 10.5);
+    g.fillStyle(STEEL, alpha).fillCircle(tip.x, tip.y, 8.4);
+    g.fillStyle(WHITE, alpha).fillCircle(tip.x - 2.2, tip.y - 2.8, 3);
   });
+}
+
+/** The light the cap draws behind it: from nothing to its own width. */
+function streak(
+  g: G,
+  me: Pt,
+  r: number,
+  head: number,
+  long: number,
+  color: number,
+  alpha: number,
+) {
+  const n = 9,
+    at = (i: number) => {
+      const way = head - long * (1 - i / n);
+      return { x: me.x + Math.cos(way) * r, y: me.y - 4 + Math.sin(way) * r };
+    };
+  for (const [wide, tone, light] of [
+    [15, color, 0.4],
+    [9, color, 0.9],
+    [4, WHITE, 1],
+  ] as const)
+    for (let i = 1; i <= n; i++) {
+      const [p, q] = [at(i - 1), at(i)];
+      g.lineStyle((wide * i) / n, tone, ((light * i) / n) * alpha).lineBetween(
+        p.x,
+        p.y,
+        q.x,
+        q.y,
+      );
+    }
 }
 
 /** Boing: three copper rings jump off whoever it hits. */

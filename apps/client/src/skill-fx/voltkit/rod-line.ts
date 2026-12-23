@@ -6,13 +6,8 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { pawToward } from "../../fx-bits/landmarks";
 import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
-import {
-  ARC,
-  INK,
-  boltTones,
-  currentLine,
-  drawCurrent,
-} from "../../fx-bits/current";
+import { INK, currentLine } from "../../fx-bits/current";
+import { liveContact, liveCurrent } from "../../fx-bits/live-current";
 import { ROD_TOP } from "./rod";
 
 /**
@@ -69,12 +64,8 @@ export function holdRodLine(scene: Phaser.Scene, line: RodLine) {
   });
 }
 
-/** World units across: the current's own body, and the light close round it. */
-const WIDE = 6.4,
-  HALO = [
-    [24, 0.16],
-    [14, 0.34],
-  ] as const;
+/** World units across the current. */
+const WIDE = 6.4;
 
 /** One current, thick and bright: it crawls, swells of it run into the rod,
  * and it spits where it leaves the paw and where it meets the ball. */
@@ -96,53 +87,27 @@ function current(fx: Fx, l: RodLine, from: Pt, to: Pt, alpha: number) {
       alpha,
     ),
   );
-  const tones = boltTones(l.color),
-    seed = l.rod.id * 5.1,
+  const seed = l.rod.id * 5.1,
     main = currentLine(from, to, { now, seed, step: 21, stray: 9 }),
     // Behind whoever crosses it, clear of every face.
     g = fx.stand(Math.min(l.y, l.rod.y) - 2);
-  for (const [wide, light] of HALO)
-    g.lineStyle(wide, l.color, light * alpha).strokePoints(main, false);
-  drawCurrent(
+  liveCurrent(
     g,
     main,
     WIDE,
-    { ...tones, lit: 0xffffff },
+    l.color,
     alpha,
     (along) => 1 + 0.9 * Math.exp(-(((along - run) / 0.08) ** 2)),
   );
   const way = Math.atan2(to.y - from.y, to.x - from.x);
-  spits(fx, l, "paw", from, way, alpha);
-  spits(fx, l, "ball", to, way + Math.PI, alpha);
-}
-
-/** Sparks where the current goes in or comes out, round a small white star. */
-function spits(
-  fx: Fx,
-  l: RodLine,
-  end: "paw" | "ball",
-  at: Pt,
-  into: number,
-  alpha: number,
-) {
-  fx.glow(at.x, at.y, 19, l.color, 0.6 * alpha);
-  fx.solid.fillStyle(0xffffff, alpha).fillCircle(at.x, at.y, 3.6);
-  if (alpha > 0.5 && !fx.reduced)
-    fx.trail(`rod-spit${l.rod.id}-${end}`, fx.lavish ? 0.07 : 0.16, () =>
-      fx.burst({
-        x: at.x,
-        y: at.y,
-        count: 1,
-        kind: "spark",
-        color: [l.color, 0xffffff, ARC],
-        angle: into,
-        spread: 2.2,
-        speed: [90, 210],
-        up: [30, 130],
-        life: [0.18, 0.34],
-        size: [1.2, 2],
-        grav: 900,
-      }),
+  for (const [end, at, into] of [
+    ["paw", from, way],
+    ["ball", to, way + Math.PI],
+  ] as const)
+    liveContact(
+      fx,
+      { key: `rod-spit${l.rod.id}-${end}`, at, into, color: l.color },
+      alpha,
     );
 }
 
