@@ -106,7 +106,8 @@ export const CHAPTER_1_GO_AWAY: Comic = {
       id: "no",
       panels: [
         {
-          // Panel 11 · full width, low · 4 s: out from its horns.
+          // Panel 11 · full width, low · 4 s: out from its horns. Cragmuff
+          // speaks first, so it stands on the left: the answer reads after it.
           backdrop: "arena-day",
           width: 1,
           ms: 4000,
@@ -115,7 +116,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             { at: 1450, cue: "snort" },
           ],
           camera: {
-            from: { x: -8, y: 7, zoom: 1.5 },
+            from: { x: 8, y: 7, zoom: 1.5 },
             to: { x: 0, y: 0, zoom: 1.03 },
             ms: 2000,
           },
@@ -123,27 +124,27 @@ export const CHAPTER_1_GO_AWAY: Comic = {
           puffs: [
             {
               of: "dust",
-              x: 78,
+              x: 22,
               bottom: 6,
               size: 22,
               at: 0,
               ms: 2600,
-              blow: 12,
+              blow: -12,
             },
             {
               of: "dust",
-              x: 45,
+              x: 55,
               bottom: 4,
               size: 18,
               at: 200,
               ms: 2800,
-              blow: -14,
+              blow: 14,
             },
             // Out of its nose, one puff to each side.
             {
               of: "steam",
-              x: 60,
-              bottom: 32,
+              x: 27,
+              bottom: 34,
               size: 13,
               at: 1500,
               ms: 1100,
@@ -152,8 +153,8 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             },
             {
               of: "steam",
-              x: 66,
-              bottom: 32,
+              x: 33,
+              bottom: 34,
               size: 13,
               at: 2300,
               ms: 1100,
@@ -167,33 +168,33 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               pose: "idle",
               mood: "focus",
               light: 1,
-              spot: { x: 63, bottom: 7, height: 61 },
+              spot: { x: 30, bottom: 9, height: 61 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "up",
-              spot: { x: 26, bottom: 5, height: 34 },
+              spot: { x: 73, bottom: 2, height: 47 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
-              spot: { x: 13, bottom: 6, height: 31 },
+              spot: { x: 89, bottom: 3, height: 43 },
             },
             {
               who: "terradon",
               pose: "idle",
               facing: "up",
-              spot: { x: 39, bottom: 3, height: 34 },
+              spot: { x: 57, bottom: 1, height: 46 },
             },
           ],
           sounds: [
             {
               text: "SNORT",
-              x: 30,
-              bottom: 42,
-              tilt: -7,
+              x: 43,
+              bottom: 52,
+              tilt: 7,
               size: "loud",
               at: 1500,
             },
@@ -202,26 +203,68 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             {
               who: "cragmuff",
               line: "story.ch1.goAway.goAway",
-              left: 34,
-              right: 37,
+              left: 30,
+              right: 41,
               top: 6,
               at: 2200,
             },
             {
               who: "wombolder",
               line: "story.ch1.goAway.no",
-              left: 3,
-              right: 72,
-              top: 36,
+              // On the first row: the last word reads after it, not before.
+              left: 72,
+              right: 3,
+              top: 8,
               at: 3000,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Its last word, on its own: beside "Go away" it would read before
+      // the "No." it answers.
+      id: "hmph",
+      panels: [
+        {
+          backdrop: "arena-day",
+          width: 1,
+          ms: 2400,
+          cues: [{ at: 350, cue: "snort", volume: 0.6 }],
+          camera: {
+            from: { x: 0, y: -1, zoom: 1.12 },
+            to: { x: 0, y: -1, zoom: 1.2 },
+            ms: 2400,
+          },
+          puffs: [
+            {
+              of: "steam",
+              x: 53,
+              bottom: 22,
+              size: 20,
+              at: 400,
+              ms: 1300,
+              blow: 90,
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "cragmuff",
+              pose: "idle",
+              mood: "focus",
+              light: 1,
+              spot: { x: 46, bottom: -34, height: 112 },
+            },
+          ],
+          bubbles: [
             {
               who: "cragmuff",
               line: "story.ch1.hmph",
-              left: 76,
-              right: 3,
-              top: 36,
-              at: 3600,
+              left: 70,
+              right: 8,
+              top: 14,
+              at: 900,
             },
           ],
         },
