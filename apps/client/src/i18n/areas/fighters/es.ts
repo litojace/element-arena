@@ -147,7 +147,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.skin.kicker": "{name} · Skin",
   "fighters.skin.kind": "Skin",
   "fighters.skin.howShards":
-    "Junta {n} Fragmentos del Vacío con {name}: raids, la Torre y partidas contra jugadores",
+    "Junta {n} Fragmentos del Vacío con {name}: raids, la Spire y partidas contra jugadores",
   "fighters.skin.howShop": "En la Tienda, por {coins} monedas",
 
   "fighters.shop": "Tienda",
@@ -180,7 +180,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.bossReward": "Premio de jefe",
   "fighters.item.bossRewardOf": "Premio de jefe · {boss}",
   "fighters.item.collectionReward": "Premio de colección · {collection}",
-  "fighters.item.journeyReward": "Premio del Viaje",
+  "fighters.item.journeyReward": "Premio de la Travesía",
   "fighters.item.cupReward": "Premio de la Copa de Finde · 1.er puesto",
   "fighters.item.founderReward": "Pack Fundador · ¡gracias!",
   "fighters.item.storyReward": "Premio del modo Historia",
@@ -294,7 +294,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.guide.raid": "Raid superado (según las estrellas del jefe)",
   "fighters.guide.raidValue": "{low}–{high}, +{party} en grupo",
   "fighters.guide.raidTry": "Raid perdido tras un minuto",
-  "fighters.guide.spire": "Piso nuevo de la Torre",
+  "fighters.guide.spire": "Piso nuevo de la Spire",
   "fighters.guide.spireValue": "{floor}, piso de jefe {boss}",
   "fighters.guide.pvp": "Partida contra jugadores",
   "fighters.guide.pvpValue": "{win} por victoria, {loss} por derrota",
@@ -432,7 +432,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.equippedOn": "{name} equipado en {fighter}.",
   "fighters.toast.equippedAll": "{name} equipado para todos.",
   "fighters.toast.playing":
-    "Juegas con {name}. Los raids, la Torre y las partidas con este luchador juntan sus Fragmentos del Vacío.",
+    "Juegas con {name}. Los raids, la Spire y las partidas con este luchador juntan sus Fragmentos del Vacío.",
 
   "fighters.pet.trial":
     "{pet} está despierto un día, gratis. Te acompaña a la batalla.",
@@ -446,7 +446,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.pet.day": "1 día",
   "fighters.pet.days": "{n} días",
   "fighters.pet.note":
-    "El tiempo que queda se suma. Los poderes sirven contra bots, jefes y la Torre; contra personas tu mascota solo te hace compañía.",
+    "El tiempo que queda se suma. Los poderes sirven contra bots, jefes y la Spire; contra personas tu mascota solo te hace compañía.",
   "fighters.pet.awakeDay": "{pet}: {power} está despierto por un día.",
   "fighters.pet.awakeDays": "{pet}: {power} está despierto {n} días más.",
   "fighters.pet.takeAlong": "Llevarla ya",
