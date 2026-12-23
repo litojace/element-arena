@@ -255,6 +255,48 @@ to the ground under its mountain (`lifts`: when it looks up from it).
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
 lantern hangs on a post).
 
+## Where the cast stands
+
+Feet in one row share one line; a row behind is at least 4 % higher, and
+smaller. Whoever's feet are lower is nearer, and comes later in `actors`, so
+it is drawn on top. Nobody stands inside a thing.
+`tests/visual/comic-feet.ts` measures it on every page the comics' test reads.
+
+- **`floor`** on a backdrop is its perspective, read off its picture once:
+  the eye line (`eye`), where the floor ends (`wall`) and what stands on it
+  (`things`: from, to, `foot`). A low thing (a nest, a root lying on the
+  floor) also says how high it reaches, `top`: feet above that are behind it.
+- **`on`** says what somebody is up on ("the step", "the air") when their
+  feet are meant to be off their row's line.
+- **A crowd keeps its rows in one file** the pages share
+  (`chapters/hall-rows.ts`), so a cut from one page to the next moves nobody.
+- **`layer: "mid"`** puts somebody in the scenery's own percent: they stay on
+  their stone at every panel shape. Without it a spot is in percent of the
+  panel, and the scenery behind it shifts from a phone to a desktop.
+
+## More of what a figure can do
+
+| Field                | What it does                                                              |
+| -------------------- | ------------------------------------------------------------------------- |
+| `asleep`             | eyes closed on its feet, or nodding off from `at` on                      |
+| `legs`, `begins`     | goes about the panel, in real time; the last leg ends at its `spot`       |
+| `into`               | goes down a hole: nothing of it shows under the near lip                  |
+| `looms`              | a crowd as tall as it looks to someone small, then its own size           |
+| `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does |
+| `leaves.stillThere`  | the still keeps somebody whose going is what the panel is about           |
+| `echo: "old"`        | an Echo so old that it is nearly solid                                    |
+| `silhouette`, `haze` | only its shape, with that much night air before it                        |
+
+A backdrop's `sun` says from which side a low sun shines, and `lamp` is the one
+light of a dark place, drawn live over everybody (`panel-lamp.ts`). A picture
+prop with a `layer` belongs to the scenery like somebody of a layer, and
+`runs` makes it running water: a second picture fading in and out over it.
+
+A touch out of a fight has two times: `touch.at`, the knock, and `rings.at`,
+where the note, its name and the first ring start on one frame. A comic
+opening out of that fight (`carried`) opens on the second (`opensAt`,
+`comic-timing.ts`).
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
@@ -330,7 +372,6 @@ for free:
   `story-comic-rig-game.spec.ts` checks that none is blurred.
 - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
   found on a half-size copy of its cell, and measured only about there.
-
 - **The Keepers come painted** (`story/keeper-art/`). Their raids paint them
   in code behind the loading screen: about 2.5 s for all of them. A script
   runs that same painting once and saves it, every pixel kept, so the comics
