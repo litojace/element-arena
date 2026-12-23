@@ -3,12 +3,11 @@
  * docs/story/chapter-6.md on claude/story-design (section 10, "Opening"),
  * and the pages its read-through added: why you came, who is up there, and
  * what shuts the road.
- *
- * (The second page of "Previously", chapter 5's Prismell, comes with that
- * chapter's comics: previously.ts, story.ch6.previously, story.ch6.before.)
  */
 import type { Comic, ComicActor, ComicProp } from "../comic-types";
 import { humSoFar } from "../hum-so-far";
+import { previously } from "../previously";
+import { CHAPTER_5_NIGHT } from "./chapter-5-night";
 
 /** The woodpile's two pages share the heap Pyranda hides behind and the two
  * who find it. */
@@ -45,6 +44,13 @@ export const CHAPTER_6_OPENING: Comic = {
         "story.ch6.before.count",
         "story.ch6.before.hunt",
       ],
+    }),
+    // Prismell, telling you whom to ask. (A little lower than it ended: the
+    // lamps stand clear of the three lines.)
+    previously(CHAPTER_5_NIGHT, "didnt-see", {
+      caption: "story.ch6.previously",
+      then: ["story.ch6.before.yourFace", "story.ch6.before.askIt"],
+      camera: { x: 0, y: 5.5, zoom: 1.11 },
     }),
     {
       // Panel 1 · establishing · low angle · 5 s: the road in, and up.
