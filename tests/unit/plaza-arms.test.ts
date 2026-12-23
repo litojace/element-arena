@@ -14,7 +14,7 @@ import {
   type Arm,
   type ArmPose,
 } from "../../apps/client/src/plaza/plaza-arms";
-import { frontPartOrder } from "../../apps/client/src/creature-part-order";
+import { frontPartOrder } from "../../apps/client/src/art/creature-part-order";
 import {
   EMOTE_MOVES,
   emotePose,

@@ -34,7 +34,7 @@ import {
   type Mood,
   type SkinLook,
 } from "../creature-design";
-import { frontPartOrder } from "../creature-part-order";
+import { frontPartOrder } from "../art/creature-part-order";
 import { profilePartOrder, REAR_ARMS_MIRRORED } from "../creature-profile";
 import {
   EMOTE_MOODS,
@@ -62,7 +62,7 @@ const FACE: readonly CreaturePart[] = [
   "flame",
   "hat",
 ];
-/** Front-view drawing order: the sprite's own (creature-part-order.ts), but
+/** Front-view drawing order: the sprite's own (art/creature-part-order.ts), but
  *  with the scarf last, over the head's pictures, which are painted as one. */
 export const frontOrder = (id: CharacterId): readonly CreaturePart[] => [
   ...frontPartOrder(id).filter((part) => part !== "scarf"),
