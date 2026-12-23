@@ -162,7 +162,7 @@ const lines: Lines<typeof storyC1> = {
   // Before the Keeper.
   "story.ch1.goAway.title": "Đi Chỗ Khác",
   "story.ch1.goAway.holding":
-    "Cragmuff ghì sừng vào cột, giữ cho ngọn núi đứng yên. Một mình.",
+    "Cragmuff ghì sừng vào cột đá, giữ cho ngọn núi đứng yên. Một mình.",
   "story.ch1.goAway.goAway": "Hừ. Đi chỗ khác.",
   "story.ch1.goAway.no": "Không.",
   "story.ch1.hmph": "…Hừ.",
