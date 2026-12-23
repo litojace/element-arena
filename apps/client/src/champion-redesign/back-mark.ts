@@ -53,7 +53,12 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
     arirang: [0, 12],
   },
   moon: { "sky-pirates": [0, 10], "hon-viet": [0, 9], goldmend: [-5, 3] },
-  mushroom: { "hon-viet": [13, -3] },
+  mushroom: {
+    "hon-viet": [7, -3],
+    "rainy-day": [9, 0],
+    "world-shell": [9, 0],
+  },
+  crystal: { "hon-viet": null, "rainy-day": null, "world-shell": [0, -2] },
   // Under a coat or a pack only the last one's foot would peep out.
   plates: {
     wayfarer: null,

@@ -112,16 +112,18 @@ const SHELL: Record<RedesignView, ShellDrawing> = {
 };
 /** What stands in the moss, rooted in it, and the flowers on top of it. */
 const garden = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
+  // From behind, the crystal is on the side the front shows it on, and the
+  // mushroom stands with it: one on each side read as a face's two eyes.
   if (dir === "up")
     return {
       rooted:
-        grass(t, 93, 83) +
-        backMark("crystal", crystal(121, 89), skin) +
-        backMark("mushroom", mushroom(k, t, 78, 87), skin),
+        grass(t, 122, 87) +
+        backMark("crystal", crystal(77, 91), skin) +
+        backMark("mushroom", mushroom(k, t, 101, 84), skin),
       flowers:
-        flower(99, 94, PINK, 3.6) +
-        flower(133, 103, "#ffffff", 3) +
-        flower(66, 104, "#ffffff", 2.8),
+        flower(130, 101, PINK, 3.6) +
+        flower(107, 97, "#ffffff", 2.8) +
+        flower(67, 104, "#ffffff", 3),
     };
   if (dir === "left")
     return {
