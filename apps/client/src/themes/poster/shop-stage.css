@@ -487,15 +487,16 @@
 }
 /* The Shop's bar beside two buttons (Earn coins and Buy at 1024x768 left it
    70 px: the picture and the rarity ran under Earn coins): the picture goes
-   first and the name is a little smaller (CRISANTEMO on one row), then, under 96 px, all of it, as on phones (ui/phone-fit.css). The
-   stage shows the item, its name and its rarity. */
+   first and the name is a little smaller ("CHRYSANTHEMUM TEA" was cut at
+   1133x744), then, under 96 px, all of it, as on phones (ui/phone-fit.css).
+   The stage shows the item, its name and its rarity. */
 @media (min-height: 501px) {
   :root[data-ui="poster"]
     .fit-room:not([data-fit-mode="wardrobe"])
     .ui-foot-info {
     container-type: inline-size;
   }
-  @container (max-width: 180px) {
+  @container (max-width: 200px) {
     :root[data-ui="poster"]
       .fit-room:not([data-fit-mode="wardrobe"])
       .fit-foot-art {
@@ -514,6 +515,38 @@
       .fit-foot-text {
       display: none;
     }
+  }
+}
+/* Buy with too few coins is grey and casts no shadow: its block takes the
+   shadow's room, as tall as Earn coins beside it, its label in the middle. */
+@media (min-height: 501px) {
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot
+    .ui-btn.is-primary:disabled {
+    padding-inline: calc(6px + 1.1em);
+  }
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot
+    .ui-btn.is-primary:disabled::before {
+    inset: 0 4px;
+  }
+}
+/* On a small tablet two buttons leave the words no room: they share the bar. */
+@media (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot:has(> .ui-actions > .ui-btn + .ui-btn)
+    > .ui-foot-info {
+    flex: 0 0 0;
+    margin-right: calc(-1 * var(--sp-3));
+  }
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot
+    > .ui-actions:has(> .ui-btn + .ui-btn) {
+    flex: 1;
   }
 }
 /* The Wardrobe's bar on a small tablet: 74 px beside Revert and Equip, for a

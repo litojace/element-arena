@@ -73,6 +73,35 @@ const underTheButtons = (page: Page) =>
       .map((e) => e.className);
   });
 
+/** The bar's two buttons as drawn (a gold one's block is its ::before). */
+const twoButtons = (page: Page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector(
+        ".ui-panel-host:not([data-ui-parked]) > .fit-room:not([data-ui-leaving]) .ui-panel-foot",
+      )!,
+      { left } = bar.getBoundingClientRect(),
+      drawn = [...bar.querySelectorAll(".ui-actions > .ui-btn")].map((b) => {
+        const box = b.getBoundingClientRect(),
+          block = getComputedStyle(b, "::before"),
+          own = block.content !== "none";
+        return {
+          left: box.left - left - parseFloat(getComputedStyle(bar).paddingLeft),
+          width: Math.round(box.width),
+          top: box.top + (own ? parseFloat(block.top) : 0),
+          bottom: box.bottom - (own ? parseFloat(block.bottom) : 0),
+        };
+      });
+    return {
+      count: drawn.length,
+      sameSize:
+        new Set(
+          drawn.map(({ top, bottom, width }) => `${top} ${bottom} ${width}`),
+        ).size === 1,
+      /** Empty bar left of the first one. */
+      spare: Math.round(drawn[0].left),
+    };
+  });
+
 for (const { id: lang } of LOCALES)
   test(`the Wardrobe's and the Shop's names read in full on a tablet and a desktop (${lang})`, async ({
     browser,
@@ -177,6 +206,14 @@ for (const { id: lang } of LOCALES)
         await settle(page);
         const at = `shop, two buttons, ${size.width}x${size.height}`;
         expect.soft(await underTheButtons(page), at).toEqual([]);
+        const { count, sameSize, spare } = await twoButtons(page);
+        expect.soft({ count, sameSize }, at).toEqual({
+          count: 2,
+          sameSize: true,
+        });
+        // No words beside them: the two share the bar.
+        if (!(await shop.locator(".fit-foot-text").isVisible()))
+          expect.soft(spare, `${at}: empty bar`).toBeLessThanOrEqual(1);
         if (await shop.locator(".fit-foot-text").isVisible())
           expect.soft(await wordProblems(page, FOOT, words), at).toEqual([]);
         await snap(page, info, `item-words-two-buttons-${lang}-${size.width}`);

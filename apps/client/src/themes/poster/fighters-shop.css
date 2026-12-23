@@ -72,6 +72,12 @@
     display: block;
     overflow: visible;
   }
+  /* A long word (スリップストリーム) breaks in the card, not past it. */
+  :root[data-ui="poster"] .fit-deal-text {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
 }
 /* A narrow card: the words get the wider column, not the picture. */
 @media (min-height: 501px) and (max-width: 1100px) {
