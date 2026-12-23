@@ -46,6 +46,7 @@ import {
 } from "../skins/collection-fx";
 import { rigEntrance, rigVictory } from "../skins/rig-piece-fx";
 import { wornArt } from "../skins/skin-art";
+import { headBack } from "../skins/head-seat";
 import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -339,6 +340,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     if (b.sfx) b.sfx.particles.length = 0;
     return;
   }
+  const champion = knownCharacter(b.character);
   const s = state(g, b, o.now);
   if (o.reduced) {
     s.particles.length = 0;
@@ -390,6 +392,8 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         y,
         headX: head.x,
         headY: head.y,
+        // What turns behind the back clears a redesigned head, as in a match.
+        headBack: champion ? headBack(champion) : 0,
         standing: standing(b),
         sc,
         now: o.now,
