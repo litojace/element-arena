@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
@@ -59,6 +60,7 @@ for (const canvas of [false, true])
         }),
       );
       await page.goto("/champion-review");
+      await showAskedCast(page);
       await page.evaluate(
         async ([canvas, group]) => {
           const { reviewChampions } = await import("/champion-rigs.ts");

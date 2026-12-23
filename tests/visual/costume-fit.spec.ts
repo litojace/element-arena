@@ -31,7 +31,8 @@ async function open(page: Page, cast: "today" | "polished" = "today") {
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/costume-fit-page");
-  if (cast === "today") return;
+  // Said even for today's: each of its tests names the cast it measures
+  // (cast-guard.ts).
   await page.evaluate(async (cast) => {
     Object.assign(window, { __redesign: cast });
     await import("/redesign.ts" as string);

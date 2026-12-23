@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import type { CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { creatureSvg } from "../../apps/client/src/creature-design";
@@ -31,6 +32,7 @@ test("props carried over the shoulder stay in sight in every view", async ({
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/prop-page");
+  await showAskedCast(page);
   const pictures = CHAMPION_SKINS.flatMap((s) =>
     (["down", "left", "right", "up"] as const).map((v) => ({
       key: `${s.id} ${v}`,
@@ -86,6 +88,7 @@ test("held props come out of the paw in every view", async ({ page }) => {
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/grip-page");
+  await showAskedCast(page);
   const pictures = CHAMPION_SKINS.flatMap((s) =>
     (["down", "left", "right", "up"] as const).map((v) => ({
       key: `${s.id} ${v}`,
