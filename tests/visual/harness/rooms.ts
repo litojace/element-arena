@@ -11,6 +11,7 @@ export {
   ULT_SLOT,
 } from "../../../packages/shared/src/index";
 export { createRaidArena } from "../../../apps/server/src/raid-bosses";
+export { BotBrain } from "../../../apps/server/src/bot";
 import { createSpireArena } from "../../../apps/server/src/spire";
 import {
   spireRewardsOf,

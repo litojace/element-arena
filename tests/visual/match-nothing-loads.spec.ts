@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { CHARACTERS, RULES } from "../../packages/shared/src/index";
+import {
+  CHARACTERS,
+  FIGHTER_IDS,
+  RULES,
+} from "../../packages/shared/src/index";
 import { STORY_KNOCKOUTS } from "../../packages/shared/src/journey";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import {
@@ -10,6 +14,7 @@ import {
   startPractice,
   exposeBattleGame,
 } from "./helpers";
+import { hearSheets, sheetsAwaited, sheetsHeard } from "./sheets-heard";
 
 /**
  * Nothing a match needs is made or fetched once its fight has started
@@ -110,15 +115,18 @@ async function instrument(page: Page) {
   });
 }
 
-type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
+type Mode =
+  "ffa" | "duel" | "teams" | "bot" | "roulette" | "raid" | "spire" | "practice";
+/** The room each PvP mode is (a bot match: a duel; Roulette: rules on). */
+const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
 /**
  * A room of the real Arena in its briefing (a PvP mode, a raid on Cragmuff,
  * the Spire's first floor with two climbers) or a practice room, every
  * fighter with a pet, and no Shop skin.
  */
-async function openMatch(page: Page, mode: Mode) {
+async function openMatch(page: Page, mode: Mode, midFight = false) {
   await page.evaluate(
-    async ({ mode, pets, legend, oldColors, finishes }) => {
+    async ({ mode, room, midFight, pets, legend, oldColors, finishes }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -141,13 +149,13 @@ async function openMatch(page: Page, mode: Mode) {
         w.__room("raid", { boss: "grumblecrag" });
         a = m.createRaidArena("RAID42", "grumblecrag");
       } else {
-        w.__room("pvp", { mode, phase: "briefing" });
-        a = new m.Arena("PVP123", mode);
+        w.__room("pvp", { mode: room, phase: "briefing" });
+        a = new m.Arena("PVP123", room);
       }
       const champions =
         mode === "spire" || mode === "practice"
           ? []
-          : mode === "duel"
+          : room === "duel"
             ? ["voltkit", "cindrake"]
             : ["pyranda", "sunbara", "mystowl", "coilemur"];
       champions.forEach((c, i) =>
@@ -163,7 +171,14 @@ async function openMatch(page: Page, mode: Mode) {
         };
         p.pet = pets[i % pets.length];
       });
+      if (mode === "bot") a.bots.set("p2", new m.BotBrain("p2", "hard", 1234));
       if (champions.length) a.start();
+      // (Roulette's rule only now: round 1 with the fighters above.)
+      if (mode === "roulette") a.mutators.add("random");
+      if (midFight) {
+        a.phase = "playing";
+        a.deadline = a.time + 1e6;
+      }
       w.__seated = champions;
       // The boss stays in its first chapter (a chapter's own art is
       // another matter: the Storm Twins and Tidelotl repaint theirs).
@@ -174,6 +189,8 @@ async function openMatch(page: Page, mode: Mode) {
     },
     {
       mode,
+      room: ROOM[mode] ?? mode,
+      midFight,
       pets: PETS,
       legend: LEGEND,
       oldColors: OLD_COLORS,
@@ -310,6 +327,16 @@ async function loaded(page: Page, mode: Mode) {
   ).toBeEnabled({ timeout: 70_000 });
 }
 
+/** The match's champions, a climb's Echoes among them. */
+const champions = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const { players, raid } = (window as any).__arena;
+    return [
+      ...players.filter((p: any) => !p.raidBoss).map((p: any) => p.character),
+      ...(raid?.spire?.roster ?? []),
+    ];
+  });
+
 /** Everyone runs in circles, aims round the court and casts everything. */
 async function fight(page: Page, mode: Mode) {
   await page.evaluate(
@@ -341,8 +368,8 @@ async function fight(page: Page, mode: Mode) {
           }
           p.hp = Math.max(p.hp, 60);
           // The Spire's Echoes fight on their own; so does the practice
-          // target.
-          if (p.echo || p.id.startsWith("target-")) return;
+          // target, and a bot match's bot.
+          if (p.echo || p.id.startsWith("target-") || a.bots.has(p.id)) return;
           p.ult = 100;
           // Round and round, one fighter each way: every facing, soon.
           const turn = (tick / 18) * (i % 2 ? -1 : 1) + i;
@@ -489,6 +516,7 @@ for (const [mode, repaired] of [
   ["ffa"],
   ["duel"],
   ["teams"],
+  ["bot"],
   ["raid"],
   ["raid", true],
   ["spire"],
@@ -528,9 +556,15 @@ for (const [mode, repaired] of [
         if (name && r.resourceType() === "fetch") finishSounds.add(name);
       });
       await instrument(page);
+      await hearSheets(page);
       const errors = await openHub(page);
       expect([...finishSounds], "finish recordings before a match").toEqual([]);
       await openMatch(page, mode);
+      // From launch to the room, every tap had its recording.
+      const before = await sheetsHeard(page);
+      expect(before.missing.filter((name) => name !== "grumblecrag")).toEqual(
+        [],
+      );
       await loaded(page, mode);
       if (mode === "raid" || mode === "spire")
         expect([...finishSounds], "none plays here").toEqual([]);
@@ -538,12 +572,28 @@ for (const [mode, repaired] of [
         expect(finishSounds.size, "finish recordings loaded").toBeGreaterThan(
           0,
         );
+      // The loading screen has let go: all a match of this kind can play is
+      // decoded, whether or not it comes up in the fight below (a court's
+      // hazards, the round's end).
+      expect(
+        await sheetsAwaited(page, [
+          "menus",
+          "fight",
+          "courts",
+          "match",
+          ...(mode === "raid" || mode === "spire" ? ["grumblecrag"] : []),
+          ...(await champions(page)),
+        ]),
+        "recordings not ready when the loading screen lets go",
+      ).toEqual([]);
       await artLooksOver(page);
+      await sheetsHeard(page);
       if (repaired) await repairBeforeTheFight(page, repairs);
       await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
+      const heard = await sheetsHeard(page);
       console.log(
         "NOTHING_LOADS",
         mode,
@@ -556,7 +606,21 @@ for (const [mode, repaired] of [
           reads: r.made.reads.length,
           fetched: r.made.fetched,
           decodes: r.made.decodes,
+          sheets: heard,
         }),
+      );
+      expect(heard.missing, "recordings not ready in the fight").toEqual([]);
+      expect(heard.ready, "recordings the fight played").toEqual(
+        expect.arrayContaining([
+          "fight",
+          ...(mode === "raid" ? ["grumblecrag"] : []),
+          // (A bot casts when it likes, perhaps not in this fight.)
+          ...(mode === "practice"
+            ? ["pyranda"]
+            : mode === "bot"
+              ? ["voltkit"]
+              : r.seated),
+        ]),
       );
       // The room the game saw is the one seated here, from its first
       // snapshot: no other fighter's art was ever loaded. (The harness's
@@ -679,3 +743,69 @@ test("a duel opens only once its song is decoded, even when the decode is slow",
     await context.close();
   }
 });
+
+/** Champions none of whom open a match here (openMatch). */
+const NEXT = ["voltkit", "mossloth", "tidefin", "halcyra"];
+test("Roulette's next fighters have their skill sounds by the round's start", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await instrument(page);
+  await hearSheets(page);
+  await openHub(page);
+  await openMatch(page, "roulette");
+  await loaded(page, "roulette");
+  await fight(page, "roulette");
+  await page.waitForTimeout(2000);
+  // The next round, as the server starts it (simulation.ts resetRound): the
+  // new fighters are drawn as its countdown begins.
+  await page.evaluate(
+    ({ next, ids, countdown }) => {
+      const a = (window as any).__arena;
+      const random = a.random;
+      let i = 0;
+      a.random = () =>
+        (ids.indexOf(next[i++ % next.length]) + 0.5) / ids.length;
+      a.round++;
+      a.resetRound();
+      a.random = random;
+      a.phase = "countdown";
+      a.deadline = a.time + countdown;
+    },
+    { next: NEXT, ids: [...FIGHTER_IDS], countdown: RULES.countdown },
+  );
+  expect(
+    await page.evaluate(() =>
+      (window as any).__arena.players.map((p: any) => p.character),
+    ),
+  ).toEqual(NEXT);
+  await page.waitForFunction(() => (window as any).__arena.phase === "playing");
+  expect(await sheetsAwaited(page, NEXT), "not ready at the start").toEqual([]);
+  await sheetsHeard(page);
+  await page.waitForTimeout(6000);
+  const { ready, missing } = await sheetsHeard(page);
+  expect(missing, "recordings not ready in the round").toEqual([]);
+  expect(ready).toEqual(expect.arrayContaining(NEXT));
+});
+
+for (const mode of ["duel", "raid"] as const)
+  test(`a ${mode} come back to mid-fight gets its recordings`, async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await instrument(page);
+    await hearSheets(page);
+    await openHub(page);
+    // (No briefing here: the first snapshot is of the fight.)
+    await openMatch(page, mode, true);
+    await fight(page, mode);
+    const names = [
+      ...(await champions(page)),
+      ...(mode === "raid" ? ["grumblecrag"] : []),
+    ];
+    await expect
+      .poll(() => sheetsAwaited(page, names), { timeout: 15_000 })
+      .toEqual([]);
+  });
