@@ -126,5 +126,5 @@ single comic came from an earlier version and are only in the report to the LEAD
 - `before-after-en-667.webp`, `-852`, `-1440`: the eleven changed pages, before (f81f73e2d) and after, in English.
 - `languages-667-1.webp`, `-2`, `languages-852-1.webp`, `-2`: those pages and `one-is-mine` in vi, es, zh-Hans, ja, ko.
 - `marks-852-3x.webp`: ears, tail tips, bubble points and Auralynx's gem up close on the new backdrops.
-- `you-clear-of-the-rail-667.webp`, `-852`, at f18ff4203: the six pages on the Ring with everyone raised, in all six languages.
+- `you-clear-of-the-rail-667.webp`, `-852`, taken between dd66f020b and 52f69007e: the six pages on the Ring with everyone raised, in all six languages.
 - `low-graphics-667-1.webp` to `-3`, `reduce-motion-852-1.webp` to `-3`: all 90 pages in English in each of the two calmer settings.
