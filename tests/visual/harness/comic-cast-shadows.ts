@@ -9,11 +9,11 @@ export const VIEWS = ["down", "left", "up"] as const;
 /** Whose art has no back. */
 const NO_BACK = ["snoozaku"];
 
-/** Every guest with a body, and the ways round it can stand: a ribbon stands
- *  on nothing. */
+/** Every guest with a body, and the ways round it can stand: a ribbon, a
+ *  thing or flatter than any figure, hangs and stands on nothing. */
 export const guestViews = () =>
   Object.entries(GUESTS as Record<string, Guest>)
-    .filter(([, guest]) => !guest.faceless)
+    .filter(([, guest]) => !guest.faceless && !guest.shortest)
     .map(([id]) => ({
       id,
       views: VIEWS.filter((v) => v !== "up" || !NO_BACK.includes(id)),

@@ -304,6 +304,20 @@ describe("how a figure stands, by its pixels", () => {
     expect(stance.left).toBeLessThanOrEqual(8);
     expect(stance.right).toBeGreaterThanOrEqual(52);
   });
+
+  // Mystowl's shadow lay under one wing: its tip hung a hair under the
+  // other's (23 Dec).
+  it("lies under both wings, though one hangs a little lower", () => {
+    const data = picture([10, 0, 40, 46], [10, 46, 10, 2], [40, 46, 10, 4]);
+    const { left, right } = stanceOf(data, SIZE, {
+      left: 10,
+      top: 0,
+      right: 50,
+      bottom: 50,
+    });
+    expect(left).toBeLessThan(20);
+    expect(right).toBeGreaterThan(45);
+  });
 });
 
 describe("who is up on a thing", () => {

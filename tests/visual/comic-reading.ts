@@ -412,31 +412,39 @@ export function shadowProblems(page: Page) {
       const box = you.getBoundingClientRect();
       const last = rows.findLastIndex(own) + 1,
         tall = last - rows.findIndex(own);
-      // Its soles: the broad parts of its lowest rows. A cape's hem hangs as
-      // low beside them, in points.
-      const parts: { from: number; to: number }[] = [];
-      for (let x = 0; x < width; x++) {
-        let solid = false;
-        for (let y = Math.floor(last - tall * 0.02); y < last; y++)
-          solid ||= px[(y * width + x) * 4 + 3] >= 200;
-        if (!solid) continue;
-        const part = parts.at(-1);
-        if (part?.to === x) part.to++;
-        else parts.push({ from: x, to: x + 1 });
-      }
-      const broadest = Math.max(...parts.map((p) => p.to - p.from));
-      // (A foot is a tenth of its height across or more, a hem's point half
-      // that; a bag set down beside it is broader, and stands there too.)
-      const soles = parts.filter(
-        (p) => p.to - p.from >= Math.min(broadest, tall * 0.07),
-      );
-      const across = soles.reduce((sum, p) => sum + p.to - p.from, 0);
-      const middle =
-        soles.reduce((sum, p) => sum + (p.to ** 2 - p.from ** 2) / 2, 0) /
-        across;
+      /** Its soles: the broad parts of its rows up to `up` of its height from
+       *  its lowest. A cape's hem hangs as low beside them, in points. */
+      const solesIn = (up: number) => {
+        const parts: { from: number; to: number }[] = [];
+        for (let x = 0; x < width; x++) {
+          let solid = false;
+          for (let y = Math.floor(last - tall * up); y < last; y++)
+            solid ||= px[(y * width + x) * 4 + 3] >= 200;
+          if (!solid) continue;
+          const part = parts.at(-1);
+          if (part?.to === x) part.to++;
+          else parts.push({ from: x, to: x + 1 });
+        }
+        const broadest = Math.max(...parts.map((p) => p.to - p.from));
+        // (A foot is a tenth of its height across or more, a hem's point half
+        // that; a bag set down beside it is broader, and stands there too.)
+        return parts.filter(
+          (p) => p.to - p.from >= Math.min(broadest, tall * 0.07),
+        );
+      };
+      /** The middle of its soles, on the page. */
+      const middleOf = (soles: { from: number; to: number }[]) => {
+        const across = soles.reduce((sum, p) => sum + p.to - p.from, 0);
+        const middle =
+          soles.reduce((sum, p) => sum + (p.to ** 2 - p.from ** 2) / 2, 0) /
+          across;
+        return box.left + (box.width * middle) / width;
+      };
+      const soles = solesIn(0.02);
       return {
         foot: box.top + (box.height * last) / height,
-        feet: box.left + (box.width * middle) / width,
+        // (Leaning, painted so, its back foot is a touch off the floor.)
+        feet: [middleOf(soles), middleOf(solesIn(0.04))],
         heel: box.left + (box.width * soles[0].from) / width,
         toe: box.left + (box.width * soles.at(-1)!.to) / width,
       };
@@ -474,7 +482,9 @@ export function shadowProblems(page: Page) {
       const spans = !!shade.dataset.on && !shade.dataset.onWide;
       if (spans && past > s.width * 0.1)
         out.push(`panel ${i}: your feet ${past.toFixed(1)} px past its shadow`);
-      const dx = s.x + s.width / 2 - body.feet;
+      const [dx] = body.feet
+        .map((feet) => s.x + s.width / 2 - feet)
+        .sort((a, b) => Math.abs(a) - Math.abs(b));
       // (Up on a thing it ends at the feet's line: figure-shade.ts.)
       const middle = shade.dataset.on ? s.bottom : s.y + s.height / 2;
       const dy = middle - body.foot;

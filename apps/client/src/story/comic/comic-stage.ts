@@ -20,7 +20,7 @@ import {
   type PoseOrder,
 } from "./comic-actors";
 import { isGuest } from "./cast";
-import { holdsSomething } from "./cast/empty-hands";
+import { holdsSomething } from "./cast/holds-something";
 import { ComicRigGame } from "./comic-rig-game";
 import type { ComicBackdrop } from "./backdrops";
 import {
