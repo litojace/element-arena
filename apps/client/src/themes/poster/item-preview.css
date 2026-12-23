@@ -42,6 +42,7 @@
 }
 /* The item's picture fills the stage (a thumbnail's 48 px box elsewhere). */
 :root[data-ui="poster"] .item-preview .ip-art > .raid-cosmetic-preview,
+:root[data-ui="poster"] .item-preview .ip-art > .item-pet,
 :root[data-ui="poster"] .item-preview .ip-art > .skin-thumb {
   width: 86%;
   height: 86%;

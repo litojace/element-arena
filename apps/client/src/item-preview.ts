@@ -6,6 +6,7 @@ import {
   CHAMPION_SKIN_BY_ID,
   LOOK_ITEM_BY_ID,
 } from "../../../packages/shared/src/shop";
+import { PET_SKIN_BY_ID } from "../../../packages/shared/src/pets";
 import { menuIcon, type IconName as MenuIcon } from "./menu-icons";
 import { itemPicture } from "./shop-ui";
 import { fighterAvatar } from "./fighter-art";
@@ -132,6 +133,7 @@ const SLOT_KIND: Record<string, string> = {
  */
 export function itemFacts(id: string, stars = 0) {
   const skin = CHAMPION_SKIN_BY_ID[id];
+  const pet = PET_SKIN_BY_ID[id];
   const item =
     LOOK_ITEM_BY_ID[id] ??
     RAID_COSMETICS[id as keyof typeof RAID_COSMETICS] ??
@@ -140,7 +142,9 @@ export function itemFacts(id: string, stars = 0) {
   const kind = skin ? "skin" : (SLOT_KIND[slot ?? ""] ?? "item");
   return {
     name: cosmeticName(id) ?? item?.name ?? id,
-    kind: t(`shop.preview.kind.${kind}` as "shop.preview.kind.item"),
+    kind: pet
+      ? t("shop.petBadge.pet")
+      : t(`shop.preview.kind.${kind}` as "shop.preview.kind.item"),
     description:
       cosmeticText(id) ||
       (item && "description" in item ? item.description : "") ||
@@ -149,7 +153,7 @@ export function itemFacts(id: string, stars = 0) {
             champion: CHARACTERS[skin.champion].name,
           })
         : ""),
-    rarity: cosmeticTier(id, stars) as RarityName,
+    rarity: pet?.rarity ?? (cosmeticTier(id, stars) as RarityName),
   };
 }
 
