@@ -33,6 +33,13 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
 - `trail/paint/shallows/`: Pearlwater Shallows (chapter 2): the Flats at
   low tide, Driftdock's boardwalk turning to the Idol Causeway, and
   Tidelotl's idol on its steps, all from the comic's Shallows painters.
+- `trail/paint/gardens/`: Inkwell Gardens (chapter 3), by night: painted
+  once in daylight's colours, then lit by the moon and every lantern on the
+  way (`night.ts`, as the comic does). What burns hands its lamps to the
+  `burner` it stands with (`stand.ts`); a comic house carries its own from
+  the sheet it is painted on (`gardens/lit-art.ts`).
+- `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
+  on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
   hash and the stops each trail was painted for (its opening comic and its
   stages).
@@ -116,8 +123,10 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 1. Give each of its stops a place in `TRAIL_SCENES`.
 2. Make its place's folder in `trail/paint/` (as `vale/`), and name it in
    `lands.ts`. Its kinds join `trail-props.ts` and `prop-paint.ts`, its
-   scenes `scene-specs.ts`, one line each. A comic prop is painted at its
+   scenes `scene-specs.ts`, one line each; no kind may share a name
+   with another place's. A comic prop is painted at its
    own size and drawn down (`comic-prop.ts`).
-3. Name its comic's clouds in `trail-pictures.ts` (`CLOUDS`).
+3. Name what moves over its sky in `trail-pictures.ts` (`OVERHEAD`): its
+   comic's clouds, birds by day.
 4. Paint, and run the test: an item that finds no room clear of the stops
    is listed there.

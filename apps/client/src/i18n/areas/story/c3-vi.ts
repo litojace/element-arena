@@ -24,13 +24,13 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.opening.place":
     "Vườn Nghiên Mực. Đèn lồng tắt hết. Và mèo ở đâu ra mà nhiều quá.",
   "story.ch3.opening.wait":
-    "Bạn đi tìm người làm vườn đi. Mình ở lại trông thuyền, đợi bạn.",
+    "Bạn đi tìm người làm\u00a0vườn đi. Mình ở lại trông thuyền, đợi bạn.",
   "story.ch3.row.okay":
     "Thôi được. Bạn còn đáng sợ hơn mình. Mình là Duskveil. Chào bạn.",
   "story.ch3.row.oneCat":
-    "Đó là Inkpurr, Thú Giữ Nốt ở đây. Hồi trước chỉ có đúng một con mèo.",
+    "Đó là Inkpurr, Thú\u00a0Giữ\u00a0Nốt ở đây. Hồi trước chỉ có đúng một con mèo.",
   "story.ch3.row.findIt":
-    "Giờ Inkpurr tạo ra cả đống bản sao. Tìm được Inkpurr thật thì đèn sẽ sáng lại.",
+    "Giờ Inkpurr tạo\u00a0ra cả đống bản sao. Tìm được Inkpurr thật thì đèn sẽ sáng lại.",
   "story.ch3.row.heardOfYou":
     "Còn bạn là người làm cả ngọn núi chịu ngồi xuống.",
   "story.ch3.row.witnesses": "Mình là Shadopus. Tám tay, không nhân chứng.",
@@ -38,11 +38,12 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Tụi bản sao muốn chơi trò tráo mặt mọi người. Đoán xem bạn là đứa nào.",
   "story.ch3.gardener.stay":
     "Đi sát đèn của mình nha. Trong này ai cũng lạc hết.",
-  "story.ch3.gardener.evenTheMaze": "Chính cái mê cung cũng bị lạc luôn mà.",
+  "story.ch3.gardener.evenTheMaze":
+    "Chính cái mê\u00a0cung cũng bị lạc luôn mà.",
   "story.ch3.gardener.ask":
-    "Xin lỗi, bạn là người làm vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân?",
+    "Xin lỗi, bạn là người làm\u00a0vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân?",
   "story.ch3.gardener.hedges":
-    "Mình cũng là người làm vườn mà! Mình tỉa bụi cây. Đa số là hình mèo.",
+    "Mình cũng là người làm\u00a0vườn mà! Mình tỉa bụi cây. Đa số là hình mèo.",
   "story.ch3.gardener.wheelbarrow":
     "Sửa Tiếng Ngân? Xe cút kít mình còn sửa không xong. Chắc là người làm vườn già.",
   "story.ch3.gardener.forgets":
@@ -51,7 +52,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Mấy con mèo này mình tỉa tặng Inkpurr. Giờ bạn ấy hết nhớ con nào là con cưng.",
   "story.ch3.gardener.meAgain": "Phù. Mình lại là mình rồi.",
   "story.ch3.gardener.oneInTheMaze":
-    "Bạn tìm người làm vườn hả? Trong mê cung có một người. Đi thôi!",
+    "Bạn tìm người làm\u00a0vườn hả? Trong mê cung có một người. Đi thôi!",
   "story.ch3.maze.smudging": "Nhìn bản sao kia kìa. Viền nó đang nhòe ra.",
   "story.ch3.maze.notFun":
     "Mình trốn cho vui. Còn Inkpurr thì không vui chút nào.",
@@ -60,14 +61,14 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.maze.grinning":
     "Inkpurr thật sẽ không cười toe toét đâu. Cứ tìm đứa không cười.",
   "story.ch3.wick.kettle":
-    "Mình thắp đèn bằng lửa bếp được. Mà tụi Echo mê cửa sổ sáng đèn lắm.",
+    "Mình thắp đèn bằng lửa bếp được. Mà tụi Echo mê cửa\u00a0sổ sáng đèn lắm.",
   "story.ch3.wick.lostOnes":
-    "Mình thắp đèn đâu phải để thấy đường. Để ai đi lạc còn tìm được mình.",
+    "Mình thắp đèn đâu\u00a0phải để thấy đường. Để ai đi lạc còn tìm được mình.",
   "story.ch3.wick.huh": "…Ra là vậy.",
   "story.ch3.teahouse.nope":
     "Không có. Đứa nào cũng cười toe toét. Không sót đứa nào.",
   "story.ch3.teahouse.owl":
-    "Mình quen một bạn cú biết hết mọi chuyện. Chỉ là bạn ấy không chịu nói.",
+    "Mình quen một bạn\u00a0cú biết hết mọi chuyện. Chỉ là bạn ấy không chịu nói.",
   "story.ch3.teahouse.ask":
     "Mystowl! Inkpurr thật là đứa nào? Với lại, người làm vườn là ai?",
   "story.ch3.teahouse.nineDays":
@@ -77,9 +78,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.hint":
     "Yên tĩnh dễ chịu ghê. Vậy gợi ý một chút: đem theo đèn, xem ai có bóng.",
   "story.ch3.workshop.yours":
-    "Cái bóng đó của bạn hả? Bạn bỏ quên nó ở đây nè.",
+    "Cái bóng đó của bạn hả? Bạn bỏ\u00a0quên nó ở đây nè.",
   "story.ch3.workshop.wantsATussle":
-    "Nó muốn giao lưu một trận. Đương nhiên rồi. Nó là bạn mà.",
+    "Nó muốn giao\u00a0lưu một trận. Đương nhiên rồi. Nó là bạn mà.",
   "story.ch3.workshop.backOn":
     "Rồi, gắn lại rồi. …Hơi lệch một chút. Hợp với bạn đó.",
   "story.ch3.roof.properly":
@@ -87,7 +88,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.booLetters": "HÙ!",
   "story.ch3.roof.aaah": "ÁÁÁÁ!",
   "story.ch3.roof.aah": "…Á?",
-  "story.ch3.roof.kindAndBad": "…Bạn tốt bụng ghê. Mà diễn dở ghê.",
+  "story.ch3.roof.kindAndBad": "…Bạn tốt\u00a0bụng ghê. Mà diễn dở ghê.",
   "story.ch3.gate.isScary":
     "…Echo đó giống hệt mình. Mà nó đáng sợ THẬT. Sao nó làm được vậy?",
   "story.ch3.gate.hands":
@@ -111,8 +112,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Vậy cái gì làm Tiếng Ngân lệch? Chỗ nào bạn cũng có mắt mà.",
   "story.ch3.shadow.looked": "Bọn ta tìm rồi. Tìm khắp nơi.",
   "story.ch3.boat.waited": "Mình đợi. Đợi SUỐT luôn. Có ai thấy không?",
-  "story.ch3.boat.otherOar": "Mình thấy. Mình là cái mái chèo còn lại.",
-  "story.ch3.boat.didYouFind": "…Vậy có tìm được người làm vườn không?",
+  "story.ch3.boat.otherOar": "Mình thấy. Mình là cái mái\u00a0chèo còn lại.",
+  "story.ch3.boat.didYouFind": "…Vậy có tìm được người làm\u00a0vườn không?",
   "story.ch3.boat.aGardener":
     "Có một người làm vườn. Không phải người mình tìm. Mà mấy con mèo đẹp lắm.",
   "story.ch3.boat.keepLooking":
@@ -136,7 +137,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.title": "Nhầm Cửa",
   "story.ch3.row.moved":
     "Tụi bản sao dời cửa lung tung hết. Giờ không ai tìm được nhà của mình.",
-  "story.ch3.row.thisOne": "Là cửa này. Gần như chắc chắn luôn.",
+  "story.ch3.row.thisOne": "Là cửa này. Gần như chắc\u00a0chắn luôn.",
   "story.ch3.row.winThemBack":
     "Thắng là tụi nó trả mặt lại cho mình. Sẵn sàng chưa?",
   "story.ch3.maze.title": "Nhòe Rồi",
@@ -146,14 +147,15 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.scared": "Mình là người thắp đèn. Mình sợ bóng tối.",
   "story.ch3.wick.why": "Vì vậy mình mới làm người thắp đèn.",
   "story.ch3.wick.imWick": "Mình là Wick, người thắp đèn.",
-  "story.ch3.wick.guard": "Bạn canh cửa sổ giùm mình được không? Một lúc thôi.",
+  "story.ch3.wick.guard":
+    "Bạn canh cửa\u00a0sổ giùm mình được không? Một lúc thôi.",
   "story.ch3.wick.thanks": "Đèn sáng rồi! Cảm ơn bạn. Giờ mình đỡ sợ rồi.",
   "story.ch3.teahouse.title": "Suỵt",
   "story.ch3.teahouse.which": "Trận nào? Mình hỏi về Inkpurr mà!",
   "story.ch3.teahouse.hush":
     "Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà.",
   "story.ch3.teahouse.oldFights":
-    "Đó là Echo do mấy trận giao lưu cũ để lại. Không phải bản sao của Inkpurr.",
+    "Đó là Echo do mấy trận giao lưu cũ để lại. Không phải bản\u00a0sao của Inkpurr.",
   "story.ch3.workshop.title": "Bị Bỏ Quên",
   "story.ch3.workshop.goodSide":
     "Quá đáng ghê. Nó giành luôn góc mặt đẹp nhất của bạn rồi.",
@@ -166,13 +168,13 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.oh": "…Ồ.",
   "story.ch3.roof.aBit": "Hơi thôi hả?!",
   "story.ch3.roof.lamplighter":
-    "Nhìn kìa. Mấy cái đèn lồng sáng lại rồi, nhờ người thắp đèn đó.",
+    "Nhìn kìa. Mấy cái đèn\u00a0lồng sáng lại rồi, nhờ người thắp đèn đó.",
   "story.ch3.roof.lostOnce":
     "Có lần mình bị lạc trong mê cung. Mình thắp đèn này lên, đợi có ai tới.",
   "story.ch3.yard.title": "Đứa Nào?",
-  "story.ch3.yard.welcome": "Chào mừng—",
+  "story.ch3.yard.welcome": "Chào\u00a0mừng—",
   "story.ch3.yard.toThe": "—tới—",
-  "story.ch3.yard.name": "—Sân Đèn Lồng.",
+  "story.ch3.yard.name": "—Sân\u00a0Đèn\u00a0Lồng.",
   "story.ch3.yard.whichOne": "Ngươi tìm đứa nào trong bọn ta?",
   "story.ch3.yard.boo": "Hù.",
   "story.ch3.yard.aww": "…Dễ thương ghê.",
@@ -188,7 +190,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Inkpurr vẫn có bóng từ đầu tới giờ. Chỉ cần ai đó mang đèn tới.",
   "story.ch3.shadow.whatever": "Dù nó là cái gì—",
   "story.ch3.shadow.hidesBetter": "—nó trốn giỏi hơn bọn ta.",
-  "story.ch3.shadow.veryGood": "Mà bọn ta trốn giỏi lắm đó.",
+  "story.ch3.shadow.veryGood": "Mà bọn\u00a0ta trốn giỏi lắm đó.",
   "story.ch3.shadow.noNeedToHide": "Bọn ta không cần trốn nữa.",
   "story.ch3.shadow.meNow": "cảm ơn nha, mấy ta dự phòng. từ giờ ta là ta.",
   "story.ch3.note.mi": "MI~",

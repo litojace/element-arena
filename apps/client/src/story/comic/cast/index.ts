@@ -54,6 +54,13 @@ export function isFaceless(who: string): boolean {
   return faceless === true;
 }
 
+/** Whether someone draws its own shadow in a light (cast/guest.ts). */
+export function hasOwnShadow(who: string): boolean {
+  if (!isGuest(who)) return false;
+  const { ownShadow }: Guest = GUESTS[who];
+  return ownShadow === true;
+}
+
 /** Where someone's face is once their panel has played, unless it is at their
  *  top. */
 export function faceOf(actor: ComicActor): FaceSpot | undefined {

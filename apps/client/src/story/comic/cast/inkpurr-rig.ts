@@ -19,11 +19,6 @@ type Pose = Partial<InkPose>;
 
 /** Where the light that gives it a shadow is, from its feet: above, left. */
 const LIGHT = { x: -120, y: -70 };
-/** How dark its shadow falls in the brightest light, 1. The raid's rig draws it
- *  1.6 times as strong, 0.77 in all: just under what counts as a solid body
- *  (figure-box.ts SOLID_ALPHA, 0.78), or it would be measured with the cat and
- *  shrink it. */
-const SHADOW_DEPTH = 0.48;
 /** Its ink spreads a little in front of it: how far up that puts its foot. */
 const PUDDLE = 9;
 /** How long it takes to go from one held pose to the next. */
@@ -138,10 +133,7 @@ export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
           roarAge: 99,
           flicker: false,
           ...(!copy &&
-            order.light && {
-              shadow: LIGHT,
-              shadowAlpha: order.light * SHADOW_DEPTH,
-            }),
+            order.light && { shadow: LIGHT, shadowAlpha: order.light }),
           pose: blinks(clock, {
             ...between(before ?? heldPose(held), heldPose(held), t),
             ...FACES[mood ?? "normal"],
