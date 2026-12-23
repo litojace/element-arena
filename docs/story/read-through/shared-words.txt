@@ -645,7 +645,7 @@ ko: 여덟 번째 음
 en: Free-for-all
 vi: Hỗn chiến
 es: Todos contra todos
-zh: 大乱斗
+zh: 混战
 ja: 乱戦
 ko: 개인전
 = storymap.chest.got | shared

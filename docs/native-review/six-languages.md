@@ -304,6 +304,79 @@ Vietnamese at 667×375.
 - **Agreed:** it uses `rarityName()` from `apps/client/src/ui/components.ts`,
   as the Fitting Room does. No new line. A test covers it.
 
+## raid.chapter.emberwing.3.objective
+
+- **Files:** `raid/data-<language>.ts` and `packages/shared/src/raid.ts`.
+- **Today:** "Ground it twice to keep the heart open." The chapter's own detail
+  and the code (`EMBERWING.permanentGround.after`, 3) say three times. Found by
+  our Chinese reader.
+
+| Language | New line                                               |
+| -------- | ------------------------------------------------------ |
+| en       | Ground it three times to keep the heart open.          |
+| vi       | Kéo nó xuống ba lần để giữ tim mở.                     |
+| es       | Derríbalo tres veces para mantener el corazón abierto. |
+| zh-Hans  | 打落三次，让心脏保持打开。                             |
+| ja       | 3回落として心臓を開いたままにしよう。                  |
+| ko       | 세 번 떨어뜨려서 심장을 열어 둬요.                     |
+
+## raid.how.tidewyrm.avoid.solo and .team
+
+- **Today:** "Jump over waves." From chapter 2 on the waves are high, and only an
+  island saves you (`waveSpares` in `raid-tidewyrm.ts`). Found by our Chinese
+  reader.
+- **Agreed:** the first sentence of both lines changes; the bubble sentence
+  after it stays as it is.
+
+| Language | New first sentence                                   |
+| -------- | ---------------------------------------------------- |
+| en       | Jump low waves. For high ones, get on an island.     |
+| vi       | Sóng thấp thì nhảy. Sóng cao thì lên đảo.            |
+| es       | Salta las olas bajas. Si son altas, sube a una isla. |
+| zh-Hans  | 低浪跳过去，高浪就上岛。                             |
+| ja       | 低い波はジャンプ、高波は島へ。                       |
+| ko       | 낮은 파도는 점프, 높은 파도는 섬으로.                |
+
+The line is longer than today's: look at the how-to card at 667×375.
+
+## Where an earned title shows: "Your Profile"
+
+- **Keys:** `players.ranks.preview.whereText`,
+  `progress.journey.preview.titleWhereText`, `raid.preview.whereTitle`.
+- **Today:** "Your Profile, once earned", in three wordings per language. The
+  screen is called the player card (`players.card`,
+  `settings.profile.button`). Found by our Chinese reader.
+- **Agreed:** one line for all three keys.
+
+| Language | New line                               |
+| -------- | -------------------------------------- |
+| en       | Your player card, once earned          |
+| vi       | Thẻ người chơi, khi đã nhận            |
+| es       | Tu tarjeta de jugador, cuando lo ganes |
+| zh-Hans  | 获得后在玩家名片里                     |
+| ja       | 獲得後、プロフィールで                 |
+| ko       | 획득 후 플레이어 카드에서              |
+
+Japanese keeps プロフィール: that is what its player card is called.
+
+## The solo test's target
+
+- **Today:** its name is always the English "Training target", which the server
+  writes (`apps/server/src/handlers/practice.ts`). Found by our Chinese reader.
+- **Agreed:** the client shows its own line for that fighter (its id starts with
+  `target-`), so the server and older apps don't change. A new key in
+  the `battle` area; the pull request picks its name and finds each place the
+  name is drawn.
+
+| Language | New line           |
+| -------- | ------------------ |
+| en       | Training target    |
+| vi       | Bia tập            |
+| es       | Blanco de práctica |
+| zh-Hans  | 训练靶子           |
+| ja       | 練習用の的         |
+| ko       | 연습용 과녁        |
+
 ## Account 2's, not in this pull request
 
 Its session on `claude/clear-errors-and-titles` has these, in six languages:
