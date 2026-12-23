@@ -28,23 +28,18 @@ const FULL = 0.2;
 const HELD: Partial<
   Record<RaidBossId, Partial<Record<RaidAttack, Partial<Limit>>>>
 > = {
-  // Less than half of what the drawing before cost (0.70 to 0.71).
   grumblecrag: {
-    slam: { high: 0.34 },
+    // Under half of what the drawing before covered (0.68 to 0.71), and their
+    // frames take no longer than its did (docs/boss-skills/cost-new.md).
+    slam: { high: 0.33 },
     "twin-slam": { high: 0.27 },
     charge: { high: FULL },
     avalanche: { high: FULL },
   },
   tidewyrm: { bubbles: { high: FULL }, breaker: { high: FULL } },
-  gloomshade: {
-    hands: { high: FULL },
-    nightfall: { high: FULL },
-    pounce: { high: FULL },
-  },
+  gloomshade: { pounce: { high: FULL } },
   // Its front is a picture a billow, all the way round the court.
   somnara: { "dream-tide": { high: 0.275, low: 0.15 } },
-  emberwing: { "heat-mark": { high: FULL }, "bound-wicks": { high: FULL } },
-  "storm-twins": { "mirror-charge": { high: FULL } },
 };
 
 /**

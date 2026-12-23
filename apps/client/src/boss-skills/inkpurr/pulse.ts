@@ -4,6 +4,7 @@ import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { drawBand } from "../kit/band";
 import type { Landing } from "../kit/landings";
 import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
+import { ring } from "../kit/round";
 import type { Stage } from "../kit/stage";
 import type { Body } from "./bodies";
 import { drawGather, drawLick, FOOT } from "./ink";
@@ -102,8 +103,13 @@ export function drawPulse(
     if (v >= 1 || !stage.sees(c.x, c.y, 130)) continue;
     // A copy's only shivers, and drips back.
     const near = 66 + 30 * Math.sin(v * Math.PI);
+    if (stage.low) {
+      const { floorSolid: g } = stage.fx;
+      g.lineStyle(6, INK.body[1], 0.5 * (1 - v));
+      ring(g, c.x, c.y + 6, near - 3);
+      continue;
+    }
     band(stage, c.x, c.y + 6, near, 7, 0.55 * (1 - v));
-    if (stage.low) continue;
     for (let i = 0; i < 5; i++) {
       const a = ((i + 0.4) / 5) * TAU;
       drawLick(

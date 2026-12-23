@@ -12,9 +12,8 @@ const recording = bossFight(boss as RaidBossId, {
     size: 4,
     chapter: 3,
   }),
-  skills = recording.skills.filter(
-    (s) => asked === "all" || asked.split(",").includes(s.id),
-  );
+  { skills } = recording,
+  wanted = (id: string) => asked === "all" || asked.split(",").includes(id);
 const cover = (f: FrameCost) => f.glow + f.smoke + f.pictures;
 
 await RaidPlayer.open(
@@ -27,7 +26,10 @@ await RaidPlayer.open(
     for (const { id, from, to } of skills) {
       let worst = { cost: 0, line: "" };
       for (let f = Math.round(from * FPS); f < Math.round(to * FPS); f++) {
+        // The ones not asked for are played too: jumping in, everything of
+        // theirs that is still about would come up again and count.
         const cost = await raid.step(f);
+        if (!wanted(id)) continue;
         if (cover(cost) <= worst.cost) continue;
         const parts = (await raid.parts())
           .map(([name, size]) => `${name} ${size.toFixed(3)}`)
@@ -37,7 +39,7 @@ await RaidPlayer.open(
           line: `${cover(cost).toFixed(3)} at ${(f / FPS - from).toFixed(2)} s: glow ${cost.glow.toFixed(3)} (warnings ${cost.essential.toFixed(3)}), smoke ${cost.smoke.toFixed(3)}, pictures ${cost.pictures.toFixed(3)}: ${parts}`,
         };
       }
-      console.log(`${id} ${worst.line}`);
+      if (wanted(id)) console.log(`${id} ${worst.line}`);
     }
   },
 );

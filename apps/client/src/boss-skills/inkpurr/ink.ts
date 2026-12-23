@@ -209,11 +209,12 @@ export function drawGather(
     const g = stage.fx.floorSolid;
     dot(g, INK.line, 0.85 * alpha, { x: px, y: py, r: size + 1 });
     dot(g, INK.body[3], alpha, { x: px, y: py, r: size });
-    dot(g, INK.gloss, 0.8 * alpha, {
-      x: px - size * 0.3,
-      y: py - size * 0.3,
-      r: size * 0.28,
-    });
+    if (!stage.low)
+      dot(g, INK.gloss, 0.8 * alpha, {
+        x: px - size * 0.3,
+        y: py - size * 0.3,
+        r: size * 0.28,
+      });
   }
 }
 /** Which of `count` pictures shows this share of a life. */

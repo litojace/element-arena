@@ -21,12 +21,15 @@ const EDGE = { long: 320, deep: 60 };
 const DARK = 0.74;
 /** Over the stars and the dark (fx.ground). */
 const ON_TOP = 0.281;
-/** How far the light of a moonlit pool reaches in its picture (px). */
-const GLADE = 100;
+/**
+ * How far the light of a moonlit pool reaches in its picture, and a little more
+ * (px): it stays inside the line that is drawn round the pool.
+ */
+const GLADE = 103;
 /** The moon's own size in its picture (px across half). */
 const MOON = 31;
-/** Low's glade: how far its light reaches, its moon, and its ripples. */
-const PLAIN = { light: 0.8, moon: 0.41, ripples: [0.6, 0.8] };
+/** Low's glade: how far its light reaches, its moon, and its ripple. */
+const PLAIN = { light: 0.8, moon: 0.41, ripple: 0.8 };
 
 /** A round that is safe. */
 type Lit = { x: number; y: number; radius: number };
@@ -70,7 +73,7 @@ export function nightWarning(stage: Stage, w: RaidWarning) {
 /** The stars in it, the same ones every time, each with its own twinkle. */
 function stars(stage: Stage, alpha: number, lit: readonly Lit[]) {
   const g = stage.fx.floorSolid,
-    count = stage.low ? 40 : 110;
+    count = stage.low ? 24 : 80;
   for (let i = 0; i < count; i++) {
     const x = 20 + 1560 * hash(i * 3 + 1),
       y = 20 + 860 * hash(i * 3 + 2);
@@ -90,8 +93,11 @@ function plainGlade(stage: Stage, p: Lit, alpha: number) {
     p.y,
     p.radius * PLAIN.light,
   );
-  g.lineStyle(2, INK.moonlight, 0.35 * alpha);
-  for (const reach of PLAIN.ripples) g.strokeCircle(p.x, p.y, p.radius * reach);
+  g.lineStyle(2, INK.moonlight, 0.35 * alpha).strokeCircle(
+    p.x,
+    p.y,
+    p.radius * PLAIN.ripple,
+  );
   const scale = (p.radius * PLAIN.moon) / MOON;
   drawMoon(stage, p.x, p.y, scale, 1, alpha, ON_TOP);
 }
