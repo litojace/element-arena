@@ -22,8 +22,9 @@ import type { DrawnVictory } from "./victory";
  * High Five (wins with a friend on 15 days, never sold; docs/party-wins.md):
  * "Two big paws meet right beside you". A teal bear's arm and a coral cat's,
  * the two charms of the Besties frame, reach up out of a puff of cloud each,
- * swing back and clap beside the winner: the pair, its burst and its hearts
- * all stay clear of the winner, the name plate and the health bar.
+ * swing back and clap at the winner's right (the Trophy and the Clock-tower
+ * stand at the left): the pair, its burst and its hearts all stay clear of the
+ * winner, the name plate and the health bar.
  *
  * Seconds: the arms rise 0–0.34, clap at 0.5, bounce apart and rest paw to
  * paw 0.9–2.35. The burst fades, the arms sink whole into their clouds by
@@ -38,7 +39,7 @@ const LEAVE = 2.35;
 const FLOOR = 2;
 const CLOUD_LINE = -6;
 /** Where the paws meet: a step out from the winner, below the health bar. */
-const MEET: Pt = { x: -97, y: -84 };
+const MEET: Pt = { x: 97, y: -84 };
 /** The burst opens a little above it, so its points show over the paws. */
 const BURST: Pt = { x: MEET.x, y: MEET.y - 8 };
 /** The paws' size, in the units they are drawn in. */
@@ -49,7 +50,7 @@ const ARM = 0.78;
 const ARM_LENGTH = 68;
 
 interface Friend {
-  /** Which way its back is: the bear's to the left, the cat's to the right. */
+  /** Which way its back is: the bear's to the right, the cat's to the left. */
   back: -1 | 1;
   /** The wrist when the whole paw is in its cloud, raised to swing, at the clap, and bounced off. */
   under: Pt;
@@ -63,22 +64,22 @@ interface Friend {
 }
 const PAD = 0xfff4dc;
 const BEAR: Friend = {
-  back: -1,
-  under: { x: -109, y: 38 },
-  raised: { x: -113, y: -59 },
-  touch: { x: -111, y: -66 },
-  apart: { x: -113, y: -63 },
+  back: 1,
+  under: { x: 109, y: 38 },
+  raised: { x: 113, y: -59 },
+  touch: { x: 111, y: -66 },
+  apart: { x: 113, y: -63 },
   fur: 0x5eead4,
   shade: 0x1f9c8b,
   lit: 0xc9fff4,
   ink: 0x0f4a44,
 };
 const CAT: Friend = {
-  back: 1,
-  under: { x: -73, y: 38 },
-  raised: { x: -70, y: -59 },
-  touch: { x: -83, y: -66 },
-  apart: { x: -77, y: -63 },
+  back: -1,
+  under: { x: 73, y: 38 },
+  raised: { x: 70, y: -59 },
+  touch: { x: 83, y: -66 },
+  apart: { x: 77, y: -63 },
   fur: 0xff8fa8,
   shade: 0xd14c6d,
   lit: 0xffdbe4,
@@ -359,7 +360,7 @@ function confetti(g: G, s: Stage, t: number, plain: boolean) {
   for (let i = 0; i < n; i++) {
     const age = t - CLAP - 0.02 - 0.05 * hash(i + 40);
     if (age <= 0) continue;
-    const far = mix(-32, 22, (i + 0.5) / n + 0.3 * (hash(i + 11) - 0.5)),
+    const far = mix(32, -22, (i + 0.5) / n + 0.3 * (hash(i + 11) - 0.5)),
       x = MEET.x + far * (1 - Math.exp(-2.6 * age)) + Math.sin(age * 3 + i) * 3,
       y = MEET.y - 14 - mix(54, 88, hash(i + 23)) * age + 34 * age * age,
       fade =
@@ -405,7 +406,7 @@ export const HIGH_FIVE: DrawnVictory = {
     softPool(
       under,
       s,
-      { x: MEET.x + 6, y: FLOOR, w: 100, flat },
+      { x: MEET.x - 6, y: FLOOR, w: 100, flat },
       GOLD.base,
       0.6 * glow,
       plain ? 4 : 11,
