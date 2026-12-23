@@ -1,0 +1,258 @@
+import type Phaser from "phaser";
+import { STRIDE } from "./path-points";
+
+/**
+ * Filled and stroked paths written straight into the vertex buffer of
+ * Phaser 3.90's MultiPipeline: the vertices its batchFillPath and
+ * batchStrokePath write, to the byte, and flushed at the same ones, without
+ * a chain of calls for every triangle
+ * (tests/unit/graphics-vertices.test.ts holds the two together).
+ */
+
+type Matrix = Phaser.GameObjects.Components.TransformMatrix;
+interface Tint {
+  TL: number;
+  TR: number;
+  BL: number;
+  BR: number;
+}
+export type ShapePipeline = Phaser.Renderer.WebGL.Pipelines.MultiPipeline & {
+  fillTint: Tint;
+  strokeTint: Tint;
+  calcMatrix: Matrix;
+  vertexViewF32: Float32Array;
+  vertexViewU32: Uint32Array;
+  currentBatch: { start: number; count: number } | null;
+  setTexture2D: () => number;
+};
+
+/** The numbers in a vertex: x, y, u, v, texture unit, tint effect, tint. */
+const VERTEX = 7;
+/** The tint effect that paints its tint and no texture. */
+const SOLID = 2;
+
+/** Make room for `vertices` more, in an open batch: its texture unit. */
+function room(pipeline: ShapePipeline, vertices: number) {
+  if (pipeline.vertexCount + vertices > pipeline.vertexCapacity)
+    pipeline.flush();
+  return pipeline.currentBatch ? pipeline.currentUnit : pipeline.setTexture2D();
+}
+/** Take in the `vertices` just written. */
+function written(pipeline: ShapePipeline, vertices: number) {
+  pipeline.vertexCount += vertices;
+  const batch = pipeline.currentBatch!;
+  batch.count = pipeline.vertexCount - batch.start;
+}
+
+function triangle(
+  pipeline: ShapePipeline,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+) {
+  const unit = room(pipeline, 3),
+    f32 = pipeline.vertexViewF32,
+    u32 = pipeline.vertexViewU32,
+    tint = pipeline.fillTint,
+    at = pipeline.vertexCount * VERTEX;
+  f32[at] = x0;
+  f32[at + 1] = y0;
+  f32[at + 2] = 0;
+  f32[at + 3] = 0;
+  f32[at + 4] = unit;
+  f32[at + 5] = SOLID;
+  u32[at + 6] = tint.TL;
+  f32[at + 7] = x1;
+  f32[at + 8] = y1;
+  f32[at + 9] = 0;
+  f32[at + 10] = 1;
+  f32[at + 11] = unit;
+  f32[at + 12] = SOLID;
+  u32[at + 13] = tint.TR;
+  f32[at + 14] = x2;
+  f32[at + 15] = y2;
+  f32[at + 16] = 1;
+  f32[at + 17] = 1;
+  f32[at + 18] = unit;
+  f32[at + 19] = SOLID;
+  u32[at + 20] = tint.BL;
+  written(pipeline, 3);
+}
+
+/** Fill a convex path as a fan from its first point. */
+export function fillFan(
+  pipeline: ShapePipeline,
+  xyw: Float64Array,
+  from: number,
+  length: number,
+  m: Matrix,
+) {
+  const { a, b, c, d, e, f } = m,
+    end = from + length * STRIDE,
+    x0 = xyw[from] * a + xyw[from + 1] * c + e,
+    y0 = xyw[from] * b + xyw[from + 1] * d + f;
+  let i = from + STRIDE,
+    x1 = xyw[i] * a + xyw[i + 1] * c + e,
+    y1 = xyw[i] * b + xyw[i + 1] * d + f;
+  for (i += STRIDE; i < end; i += STRIDE) {
+    const x2 = xyw[i] * a + xyw[i + 1] * c + e,
+      y2 = xyw[i] * b + xyw[i + 1] * d + f;
+    triangle(pipeline, x0, y0, x1, y1, x2, y2);
+    x1 = x2;
+    y1 = y2;
+  }
+}
+
+/** Fill any path, cut into triangles by `earcut` (Phaser's own). */
+export function fillCut(
+  pipeline: ShapePipeline,
+  xyw: Float64Array,
+  from: number,
+  length: number,
+  m: Matrix,
+  earcut: (flat: number[]) => number[],
+) {
+  const { a, b, c, d, e, f } = m,
+    flat: number[] = [];
+  for (let n = 0, i = from; n < length; n++, i += STRIDE)
+    flat.push(xyw[i], xyw[i + 1]);
+  const corners = earcut(flat);
+  for (let i = 0; i < corners.length; i += 3) {
+    const p0 = corners[i] * 2,
+      p1 = corners[i + 1] * 2,
+      p2 = corners[i + 2] * 2;
+    triangle(
+      pipeline,
+      flat[p0] * a + flat[p0 + 1] * c + e,
+      flat[p0] * b + flat[p0 + 1] * d + f,
+      flat[p1] * a + flat[p1 + 1] * c + e,
+      flat[p1] * b + flat[p1 + 1] * d + f,
+      flat[p2] * a + flat[p2 + 1] * c + e,
+      flat[p2] * b + flat[p2 + 1] * d + f,
+    );
+  }
+}
+
+/** A quad of the line's colours: top left, bottom left, bottom right, top right. */
+function quad(
+  pipeline: ShapePipeline,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  x3: number,
+  y3: number,
+) {
+  const unit = room(pipeline, 6),
+    f32 = pipeline.vertexViewF32,
+    u32 = pipeline.vertexViewU32,
+    tint = pipeline.strokeTint,
+    at = pipeline.vertexCount * VERTEX;
+  f32[at] = f32[at + 21] = x0;
+  f32[at + 1] = f32[at + 22] = y0;
+  f32[at + 2] = f32[at + 23] = 0;
+  f32[at + 3] = f32[at + 24] = 0;
+  f32[at + 4] = f32[at + 25] = unit;
+  f32[at + 5] = f32[at + 26] = SOLID;
+  u32[at + 6] = u32[at + 27] = tint.TL;
+  f32[at + 7] = x1;
+  f32[at + 8] = y1;
+  f32[at + 9] = 0;
+  f32[at + 10] = 1;
+  f32[at + 11] = unit;
+  f32[at + 12] = SOLID;
+  u32[at + 13] = tint.BL;
+  f32[at + 14] = f32[at + 28] = x2;
+  f32[at + 15] = f32[at + 29] = y2;
+  f32[at + 16] = f32[at + 30] = 1;
+  f32[at + 17] = f32[at + 31] = 1;
+  f32[at + 18] = f32[at + 32] = unit;
+  f32[at + 19] = f32[at + 33] = SOLID;
+  u32[at + 20] = u32[at + 34] = tint.BR;
+  f32[at + 35] = x3;
+  f32[at + 36] = y3;
+  f32[at + 37] = 1;
+  f32[at + 38] = 0;
+  f32[at + 39] = unit;
+  f32[at + 40] = SOLID;
+  u32[at + 41] = tint.TR;
+  written(pipeline, 6);
+}
+
+/**
+ * Stroke a path: a quad for each of its segments, and one between two of
+ * them where the line is thick enough (over 2) for the corner to show.
+ */
+export function strokePath(
+  pipeline: ShapePipeline,
+  xyw: Float64Array,
+  from: number,
+  length: number,
+  lineWidth: number,
+  open: boolean,
+  m: Matrix,
+) {
+  const { a, b, c, d, e, f } = m,
+    joins = lineWidth > 2,
+    last = from + (length - 1) * STRIDE;
+  // The first segment's start and the last one's end, to join at.
+  let started = false,
+    sx0 = 0,
+    sy0 = 0,
+    sx1 = 0,
+    sy1 = 0,
+    ended = false,
+    ex0 = 0,
+    ey0 = 0,
+    ex1 = 0,
+    ey1 = 0;
+  for (let i = from; i < last; i += STRIDE) {
+    const ax = xyw[i],
+      ay = xyw[i + 1],
+      bx = xyw[i + STRIDE],
+      by = xyw[i + STRIDE + 1],
+      aw = xyw[i + 2] / 2,
+      bw = xyw[i + STRIDE + 2] / 2,
+      dx = bx - ax,
+      dy = by - ay,
+      len = Math.sqrt(dx * dx + dy * dy);
+    if (len === 0) continue;
+    const al0 = (aw * (by - ay)) / len,
+      al1 = (aw * (ax - bx)) / len,
+      bl0 = (bw * (by - ay)) / len,
+      bl1 = (bw * (ax - bx)) / len,
+      brX = (bx - bl0) * a + (by - bl1) * c + e,
+      brY = (bx - bl0) * b + (by - bl1) * d + f,
+      blX = (ax - al0) * a + (ay - al1) * c + e,
+      blY = (ax - al0) * b + (ay - al1) * d + f,
+      trX = (bx + bl0) * a + (by + bl1) * c + e,
+      trY = (bx + bl0) * b + (by + bl1) * d + f,
+      tlX = (ax + al0) * a + (ay + al1) * c + e,
+      tlY = (ax + al0) * b + (ay + al1) * d + f;
+    quad(pipeline, tlX, tlY, blX, blY, brX, brY, trX, trY);
+    if (!joins) continue;
+    if (i > from && ended)
+      quad(pipeline, tlX, tlY, blX, blY, ex0, ey0, ex1, ey1);
+    else {
+      sx0 = tlX;
+      sy0 = tlY;
+      sx1 = blX;
+      sy1 = blY;
+      started = true;
+    }
+    if (!open && i === last - STRIDE && started)
+      quad(pipeline, brX, brY, trX, trY, sx0, sy0, sx1, sy1);
+    else {
+      ex0 = brX;
+      ey0 = brY;
+      ex1 = trX;
+      ey1 = trY;
+      ended = true;
+    }
+  }
+}

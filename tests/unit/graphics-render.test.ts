@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 
 /** Just enough of Phaser for the renderer: a 2D affine matrix and tints. */
@@ -50,6 +51,8 @@ class Matrix {
   }
 }
 let calc = new Matrix();
+const require = createRequire(import.meta.url);
+const Earcut = require("phaser/src/geom/polygon/Earcut");
 vi.mock("phaser", () => ({
   default: {
     VERSION: "3.90.0",
@@ -58,27 +61,33 @@ vi.mock("phaser", () => ({
       GetCalcMatrix: () => ({ calc }),
       Graphics: { prototype: {} },
     },
+    Geom: { Polygon: { Earcut } },
     Renderer: {
       WebGL: { Utils: { getTintAppendFloatAlpha: (c: number) => c } },
     },
   },
 }));
 
-const {
-  GRAPHICS_RENDER_PHASER,
-  convexPath,
-  installGraphicsRenderer,
-  renderGraphics,
-} = await import("../../apps/client/src/graphics-render");
+const { GRAPHICS_RENDER_PHASER, installGraphicsRenderer, renderGraphics } =
+  await import("../../apps/client/src/graphics-render");
 const { COMMAND } =
   await import("../../apps/client/src/graphics-list/commands");
 const { ARC_TOLERANCE, arcSegments } =
   await import("../../apps/client/src/graphics-list/arc-segments");
+const { convexPath: convexPoints } =
+  await import("../../apps/client/src/graphics-list/convex-path");
 const { ellipsePoints, MOST_SCALE } =
   await import("../../apps/client/src/graphics-list/paths");
 const Phaser = (await import("phaser")).default as any;
 
-const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y, width: 1 }));
+const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y }));
+/** The check on a path written as the renderer has it, after another one. */
+const convexPath = (path: { x: number; y: number }[], length: number) =>
+  convexPoints(
+    Float64Array.from([...[7, 7, 1], ...path.flatMap((p) => [p.x, p.y, 1])]),
+    3,
+    length,
+  );
 
 describe("the Graphics renderer copied from Phaser", () => {
   it("is installed only on the Phaser version it was copied from", () => {
@@ -324,27 +333,45 @@ describe("convex paths", () => {
 });
 
 describe("rendering", () => {
-  /** A pipeline that records what it was asked to draw. */
+  const BYTES = 28,
+    ROOM = 6000;
+  /** A pipeline whose vertices can be read back: three to a triangle. */
   function pipeline() {
-    const tris: number[][] = [];
-    const filled: number[][][] = [];
-    const stroked: number[][][] = [];
+    const buffer = new ArrayBuffer(ROOM * BYTES),
+      batch = { start: 0, count: 0 },
+      f32 = new Float32Array(buffer);
     return {
-      tris,
-      filled,
-      stroked,
-      renderer: { pipelines: { set() {} } },
+      vertexCount: 0,
+      vertexCapacity: ROOM,
+      vertexViewF32: f32,
+      vertexViewU32: new Uint32Array(buffer),
+      currentBatch: batch,
+      currentUnit: 0,
       fillTint: { TL: 0, TR: 0, BL: 0, BR: 0 },
       strokeTint: { TL: 0, TR: 0, BL: 0, BR: 0 },
       calcMatrix: new Matrix(),
-      batchTri(_: unknown, ...v: number[]) {
-        tris.push(v.slice(0, 6));
+      /** x0, y0, x1, y1, x2, y2 of each triangle. */
+      get tris() {
+        return Array.from({ length: this.vertexCount / 3 }, (_, i) =>
+          [0, 7, 14].flatMap((v) => [f32[i * 21 + v], f32[i * 21 + v + 1]]),
+        );
       },
-      batchFillPath(path: { x: number; y: number }[]) {
-        filled.push(path.map((p) => [p.x, p.y]));
-      },
-      batchStrokePath(path: { x: number; y: number }[]) {
-        stroked.push(path.map((p) => [p.x, p.y]));
+      /** The middle of a thin line, from its first point to its last. */
+      get line() {
+        const middle = (a: number[], b: number[], from: number) => [
+          (a[from] + b[from]) / 2,
+          (a[from + 1] + b[from + 1]) / 2,
+        ];
+        const { tris } = this,
+          path: number[][] = [];
+        for (let i = 0; i < tris.length; i += 2) {
+          // Top left, bottom left, bottom right; top left, bottom right, top right.
+          const [first, second] = [tris[i], tris[i + 1]];
+          if (!i)
+            path.push([(first[0] + first[2]) / 2, (first[1] + first[3]) / 2]);
+          path.push(middle(first, second, 4));
+        }
+        return path;
       },
     };
   }
@@ -374,7 +401,6 @@ describe("rendering", () => {
     // fillCircle(100, 100, 40): BEGIN_PATH, ARC, FILL_PATH.
     const circle = [1, 0, 100, 100, 40, 0, Math.PI * 2, 0, 0, 8];
     const small = draw(circle);
-    expect(small.filled).toHaveLength(0);
     const n = arcSegments(40);
     expect(small.tris).toHaveLength(n - 1);
     expect(area(small.tris)).toBeCloseTo(Math.PI * 40 * 40, -2);
@@ -390,31 +416,25 @@ describe("rendering", () => {
   it("keeps a slice's centre and an arc's start and end exactly", () => {
     // slice(0, 0, 10, 0, PI/2): MOVE_TO centre, ARC, CLOSE_PATH, then stroke.
     const p = draw([1, 5, 0, 0, 0, 0, 0, 10, 0, Math.PI / 2, 0, 0, 2, 9]);
-    const path = p.stroked[0];
+    const path = p.line;
     expect(path[0]).toEqual([0, 0]);
     expect(path[1][0]).toBeCloseTo(10);
     expect(path[1][1]).toBeCloseTo(0);
     expect(path.at(-2)![0]).toBeCloseTo(0);
     expect(path.at(-2)![1]).toBeCloseTo(10);
-    expect(path.at(-1)).toEqual([0, 0]);
+    expect(path.at(-1)![0]).toBeCloseTo(0);
+    expect(path.at(-1)![1]).toBeCloseTo(0);
     for (const [x, y] of path.slice(1, -1))
-      expect(Math.hypot(x, y)).toBeCloseTo(10, 6);
+      expect(Math.hypot(x, y)).toBeCloseTo(10, 5);
   });
 
-  it("still fills a concave shape with Phaser's earcut", () => {
-    const l = [1, 5, 0, 0, 4, 10, 0, 4, 10, 4, 4, 4, 4, 4, 4, 10, 4, 0, 10, 8];
-    const p = draw(l);
-    expect(p.tris).toHaveLength(0);
-    expect(p.filled).toEqual([
-      [
-        [0, 0],
-        [10, 0],
-        [10, 4],
-        [4, 4],
-        [4, 10],
-        [0, 10],
-      ],
-    ]);
+  it("still cuts a concave shape with Phaser's earcut", () => {
+    const l = [0, 0, 10, 0, 10, 4, 4, 4, 4, 10, 0, 10],
+      cut: number[] = Earcut(l);
+    const list = [1, 5, 0, 0, 4, 10, 0, 4, 10, 4, 4, 4, 4, 4, 4, 10, 4, 0, 10];
+    const { tris } = draw([...list, 8]);
+    expect(tris.flat()).toEqual(cut.flatMap((p) => [l[p * 2], l[p * 2 + 1]]));
+    expect(area(tris)).toBe(64);
   });
 
   it("writes the same commands as Phaser's fillPoints and strokePoints", () => {
