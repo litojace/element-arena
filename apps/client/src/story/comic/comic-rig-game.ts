@@ -25,7 +25,8 @@ import {
   TRIGGER_MS,
   heldMove,
   holdStill,
-  measuredAs,
+  hasMoreOn,
+  inOwnLook,
   liveDensity,
   partShare,
   poseKey,
@@ -169,7 +170,7 @@ export class ComicRigGame {
     const Phaser: typeof PhaserLib = await loadPhaser();
     const unique = uniquePoses(orders);
     const sizes = paintedSizes(orders, zoom);
-    const ownLooks = uniquePoses(unique.flatMap((o) => measuredAs(o) ?? []));
+    const ownLooks = uniquePoses(unique.filter(hasMoreOn).map(inOwnLook));
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
@@ -264,12 +265,11 @@ export class ComicRigGame {
         ),
       ]),
     );
-    for (const o of this.unique) {
-      const body = measuredAs(o);
-      if (!body) continue;
-      const { figure, stance } = own.get(poseKey(body))!;
-      Object.assign(stills.get(poseKey(o))!, { figure, stance });
-    }
+    for (const o of this.unique)
+      if (hasMoreOn(o)) {
+        const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
+        Object.assign(stills.get(poseKey(o))!, { figure, stance });
+      }
     return stills;
   }
 

@@ -50,17 +50,21 @@ export interface PoseOrder {
   asleep?: boolean;
 }
 
+/** Whether it draws its own shadow, which is no part of its body. */
+const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
+
 /**
- * What `order` is sized and stood by, when its own picture holds more than
- * its body: a champion in a skin by its own look, and a guest that draws its
- * own shadow without the light that casts it.
+ * `order` with nothing but its body: what it is sized by. A champion in its
+ * own look, not a skin's; a guest without the light that gives it a shadow.
  */
-export function measuredAs(order: PoseOrder): PoseOrder | undefined {
-  if (order.skin) return { ...order, skin: null };
-  if (order.light && hasOwnShadow(order.who))
-    return { ...order, light: undefined };
-  return undefined;
-}
+export const inOwnLook = (order: PoseOrder): PoseOrder => ({
+  ...order,
+  skin: null,
+  light: inItsLight(order) ? undefined : order.light,
+});
+/** Whether its picture holds more than what it is sized by. */
+export const hasMoreOn = (order: PoseOrder) =>
+  !!order.skin || inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -197,7 +201,7 @@ export interface PaintedPose {
   /**
    * Where the figure itself does (figure-box.ts): what a panel's spot sizes
    * and stands on the ground, a still and its live rig alike. In a skin it
-   * is the champion's own look's in this pose (measuredAs): a tall hat or a
+   * is the champion's own look's in this pose (inOwnLook): a tall hat or a
    * halo makes nobody smaller, nor a flame left at home bigger.
    */
   figure: PoseBox;
