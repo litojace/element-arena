@@ -124,3 +124,17 @@ a fire was looked at in six languages at 667x375 and in English at 852x393 and
 1440x900: everyone now stands in a gap between the fires, and at the festival
 Cindrake stands clear of the hearth. On "go be brave" the hearth is wholly behind
 Cindrake's head. landing's and festival's sheets here are retaken.
+
+## Four details (23 Dec, a8678b524)
+
+`four-details/`: before and after at 3x, whole pages at 667x375 and 852x393.
+
+1. Granny Maple sits against the chair's back on both festival pages: the same
+   chair painted facing right, near and far parts. On "gently-now" you stood
+   behind the backrest; you now stand where Maple looks.
+2. Villagers' eyes are open at rest. A happy mood squashed the open eye to 12%
+   of its height for as long as it lasted (`cast/pet-guest-rig.ts`, shared).
+   `villagers-smile.patch` draws the smile as an arched line instead. Three
+   smiles wait for it: it-is-now, and Puff's on the-last-one and you-just-did.
+3. and 4. didnt-go-out and no: Pyranda sits side on, looking at Lumiwick. No cup
+   floats by the foot, and the blush stays on the face, clear of the tail.

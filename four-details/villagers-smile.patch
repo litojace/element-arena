@@ -1,0 +1,204 @@
+diff --git a/apps/client/src/story/comic/cast/closed-eyes.ts b/apps/client/src/story/comic/cast/closed-eyes.ts
+index b41ce79b3..b07cbb06a 100644
+--- a/apps/client/src/story/comic/cast/closed-eyes.ts
++++ b/apps/client/src/story/comic/cast/closed-eyes.ts
+@@ -1,8 +1,9 @@
+ /**
+- * A pet's eyes closed in sleep: a soft line sagging where each eye was, as
+- * the Sheep Field's sheep sleep (scenery/paint/heights-field.ts). Its open
+- * eyes squashed flat read as two slanted strokes (LEAD, 22 Dec), so a
+- * sleeper wears these in their place. The lines are placed from the painted
++ * A pet's eyes closed: in sleep a soft line sagging where each eye was, as
++ * the Sheep Field's sheep sleep (scenery/paint/heights-field.ts); in a smile
++ * the same line arched, as the champions' happy eyes. Its open eyes squashed
++ * flat read as slanted strokes (LEAD, 22 and 23 Dec), so a pet that sleeps
++ * or smiles wears these in their place. The lines are placed from the painted
+  * eyes, so they fit every species, look and view.
+  */
+ import type { PetPart } from "../../../pets/pet-paint";
+@@ -10,8 +11,12 @@ import type { PetPart } from "../../../pets/pet-paint";
+ /** The line's colour and its width, in the art's units. */
+ const LASH = "#33233f";
+ const LASH_WIDTH = 1.9;
+-/** How far an eye's line sags, as a part of the eye's width. */
+-const SAG = 0.42;
++/** How far an eye's line sags (or, below 0, arches), as a part of its width. */
++const SAG = { asleep: 0.42, smiling: -0.5 } as const;
++/** Where the line's two ends are, as a part of the picture's height. */
++const ENDS = { asleep: 0.56, smiling: 0.62 } as const;
++/** Why the eyes are closed. */
++export type Closed = keyof typeof SAG;
+ /** Fainter than this isn't an eye. */
+ const SEEN = 60;
+ 
+@@ -36,8 +41,14 @@ export function eyeSpans(
+   return spans;
+ }
+ 
+-/** The pet's "eyes" part, asleep: the same box, its eyes closed. */
+-export function closedEyes(eyes: PetPart): PetPart {
++/** One closed eye's line: how low its ends are, and what its middle pulls to. */
++export function lidLine(how: Closed, x0: number, x1: number, height: number) {
++  const ends = height * ENDS[how];
++  return { ends, middle: ends + (x1 - x0) * SAG[how] * 1.6 };
++}
++
++/** The pet's "eyes" part, `how` closed: the same box, a line for each eye. */
++export function closedEyes(eyes: PetPart, how: Closed): PetPart {
+   const { width, height } = eyes.image;
+   const image = document.createElement("canvas");
+   image.width = width;
+@@ -57,15 +68,10 @@ export function closedEyes(eyes: PetPart): PetPart {
+     height,
+   )) {
+     const inset = to.lineWidth / 2;
+-    const y = height * 0.56;
++    const { ends, middle } = lidLine(how, x0, x1, height);
+     to.beginPath();
+-    to.moveTo(x0 + inset, y);
+-    to.quadraticCurveTo(
+-      (x0 + x1) / 2,
+-      y + (x1 - x0) * SAG * 1.6,
+-      x1 - inset,
+-      y,
+-    );
++    to.moveTo(x0 + inset, ends);
++    to.quadraticCurveTo((x0 + x1) / 2, middle, x1 - inset, ends);
+     to.stroke();
+   }
+   return { ...eyes, image };
+diff --git a/apps/client/src/story/comic/cast/pet-guest-rig.ts b/apps/client/src/story/comic/cast/pet-guest-rig.ts
+index 53cf1e368..65a09034f 100644
+--- a/apps/client/src/story/comic/cast/pet-guest-rig.ts
++++ b/apps/client/src/story/comic/cast/pet-guest-rig.ts
+@@ -33,7 +33,7 @@ import { drawAtShare } from "../../../animation/shrunk-texture";
+ import { canvasOf } from "../scenery/picture-canvas";
+ import { loadPictures } from "../scenery/pictures";
+ import type { Carried } from "./carried";
+-import { closedEyes } from "./closed-eyes";
++import { closedEyes, type Closed } from "./closed-eyes";
+ import type { ComicRig, RigMaker, RigPart } from "./guest";
+ import { TriggeredMove } from "./triggered-move";
+ 
+@@ -46,8 +46,6 @@ const ADRIFT = { by: 2.6, ms: 2800 };
+ /** How far (radians) and how slowly it paddles there, each foot in its turn. */
+ const PADDLE = { by: 0.2, ms: 1700 };
+ const FEET_IN_TURN = ["footL", "legBR", "legBL", "footR"] as const;
+-/** How far shut its eyes are when a panel says so (a hum, a smile). */
+-const SHUT = 0.12;
+ 
+ const VIEW: Record<PoseOrder["facing"], { view: PetView; flip: boolean }> = {
+   down: { view: "front", flip: false },
+@@ -71,8 +69,11 @@ type GuestParts = Record<PetView, GuestPart[]>;
+ class PetGuest implements ComicRig {
+   readonly parts: RigPart[] = [];
+   private readonly images = new Map<GuestPart, Phaser.GameObjects.Image>();
+-  /** Each view's eyes, closed: made the first time it sleeps. */
+-  private readonly lids = new Map<GuestPart, Phaser.GameObjects.Image>();
++  /** Each view's eyes, closed: made the first time it sleeps or smiles. */
++  private readonly lids = {
++    asleep: new Map<GuestPart, Phaser.GameObjects.Image>(),
++    smiling: new Map<GuestPart, Phaser.GameObjects.Image>(),
++  } satisfies Record<Closed, unknown>;
+   /** What its textures are named by: its look and what it carries. */
+   private readonly look: string;
+   private readonly root: Phaser.GameObjects.Container;
+@@ -123,13 +124,17 @@ class PetGuest implements ComicRig {
+     });
+     return image;
+   }
+-  /** What shows of a part: itself, or for a sleeper's eyes, their lids. */
+-  private shown(part: GuestPart, asleep: boolean) {
+-    if (!asleep || part.layer !== "eyes") return this.images.get(part)!;
+-    let lids = this.lids.get(part);
++  /** What shows of a part: itself, or for eyes that are closed, their lids. */
++  private shown(part: GuestPart, closed: Closed | undefined) {
++    if (!closed || part.layer !== "eyes") return this.images.get(part)!;
++    const made = this.lids[closed];
++    let lids = made.get(part);
+     if (!lids) {
+-      lids = this.image(closedEyes(part), `${this.anim.view}-asleep`);
+-      this.lids.set(part, lids);
++      lids = this.image(
++        closedEyes(part, closed),
++        `${this.anim.view}-${closed}`,
++      );
++      made.set(part, lids);
+     }
+     return lids;
+   }
+@@ -178,8 +183,8 @@ class PetGuest implements ComicRig {
+       view,
+       look: 0,
+     });
+-    if (asleep) this.anim.pose.eyes.sy = 1;
+-    else if (mood === "happy") this.anim.pose.eyes.sy = SHUT;
++    const closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
++    if (closed) this.anim.pose.eyes.sy = 1;
+     if (this.floats)
+       FEET_IN_TURN.forEach((foot, i) => {
+         const turn = now / PADDLE.ms + i / FEET_IN_TURN.length;
+@@ -190,7 +195,7 @@ class PetGuest implements ComicRig {
+     const pose = trick
+       ? trickPose(trick, p, now / 1000)
+       : { lift: 0, tilt: 0, sx: 1, sy: 1 };
+-    this.place(pose, asleep);
++    this.place(pose, closed);
+     const adrift = this.floats
+       ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
+       : 0;
+@@ -202,7 +207,7 @@ class PetGuest implements ComicRig {
+   /** Each part by its joint's matrix, back to front (as pet-follow.ts). */
+   private place(
+     pose: { lift: number; tilt: number; sx: number; sy: number },
+-    asleep: boolean,
++    closed: Closed | undefined,
+   ) {
+     const c = Math.cos(pose.tilt),
+       s = Math.sin(pose.tilt),
+@@ -218,6 +223,8 @@ class PetGuest implements ComicRig {
+     ];
+     const mats = this.anim.matrices(this.mats);
+     for (const image of this.images.values()) image.setVisible(false);
++    for (const made of Object.values(this.lids))
++      for (const image of made.values()) image.setVisible(false);
+     let index = 0;
+     for (const part of partsInOrder(
+       this.painted[this.anim.view],
+@@ -229,7 +236,7 @@ class PetGuest implements ComicRig {
+       const d = decompose(
+         mul(bone ? mul(base, bone) : base, partMatrix(part, unit)),
+       );
+-      const image = this.shown(part, asleep);
++      const image = this.shown(part, closed);
+       image
+         .setVisible(true)
+         .setPosition(d.x, d.y)
+diff --git a/tests/unit/closed-eyes.test.ts b/tests/unit/closed-eyes.test.ts
+index 0a4155513..ea55abba6 100644
+--- a/tests/unit/closed-eyes.test.ts
++++ b/tests/unit/closed-eyes.test.ts
+@@ -1,5 +1,8 @@
+ import { describe, expect, it } from "vitest";
+-import { eyeSpans } from "../../apps/client/src/story/comic/cast/closed-eyes";
++import {
++  eyeSpans,
++  lidLine,
++} from "../../apps/client/src/story/comic/cast/closed-eyes";
+ 
+ /** A picture from rows of text: "#" painted, "." clear, "o" too faint. */
+ const alphaOf = (rows: string[]) => (x: number, y: number) =>
+@@ -24,3 +27,13 @@ describe("a sleeper's closed eyes", () => {
+     ]);
+   });
+ });
++
++describe("a closed eye's line", () => {
++  const width = 20;
++  it("sags in sleep and arches in a smile, never flat", () => {
++    const asleep = lidLine("asleep", 0, width, 40);
++    const smiling = lidLine("smiling", 0, width, 40);
++    expect(asleep.middle - asleep.ends).toBeGreaterThan(width / 2);
++    expect(smiling.ends - smiling.middle).toBeGreaterThan(width / 2);
++  });
++});
