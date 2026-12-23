@@ -621,7 +621,8 @@ export const CHAPTER_6_WALL: Comic = {
               mood: "happy",
               echo: true,
               comes: { at: 900, ms: 900 },
-              spot: { x: 87, bottom: 20, height: 26 },
+              // Between the candles and a painted pebble, which read as a shoe.
+              spot: { x: 83.5, bottom: 20, height: 26 },
             },
             {
               who: "you",
