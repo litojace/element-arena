@@ -81,6 +81,9 @@ export interface ThingInHand {
   tilt?: number;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** It takes the hands of who has it: what a champion's own look holds is
+   *  put away meanwhile, or that would lie over it. Not "you" (your skin). */
+  fillsHands?: true;
 }
 
 /** Why a figure has no shadow on the ground under it. */
