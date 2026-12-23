@@ -2,6 +2,7 @@
 // fade, and pictures that come, slide in and go (docs/story-comics.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { CHARACTERS } from "@arena/shared";
 import {
   facingsOf,
   uniquePoses,
@@ -272,20 +273,32 @@ describe("the poses a comic paints", () => {
 });
 
 describe("the wash over a figure", () => {
-  const RED = 1,
-    GREEN = 3,
-    BLUE = 5;
-  const part = (color: string, at: number) =>
-    parseInt(color.slice(at, at + 2), 16);
+  /** A colour's red, green and blue: "rgb(86, 55, 184)". */
+  const parts = (color: string) => color.match(/\d+/g)!.map(Number);
 
   it("lays violet over an Echo, and lets its face and clothes through", () => {
-    const { color, alpha } = washOf({ echo: true })!;
-    expect(part(color, BLUE)).toBeGreaterThan(part(color, RED));
-    expect(part(color, RED)).toBeGreaterThan(part(color, GREEN));
+    const { color, alpha } = washOf({ who: "wombolder", echo: true })!;
+    const [red, green, blue] = parts(color);
+    expect(blue).toBeGreaterThan(red!);
+    expect(red).toBeGreaterThan(green!);
     // (At 0.42 a pink champion's stayed pink and a teal one's teal; at 0.72
     // the faces went flat: chapter 3's pages, 23 Dec.)
     expect(alpha).toBeGreaterThan(0.5);
     expect(alpha).toBeLessThan(0.7);
+  });
+  it("makes every champion's Echo violet, a green one's too", () => {
+    // One plain violet left Pangrove's gray and Lumoth's slate blue (LEAD,
+    // 23 Dec): green is violet's opposite, and shows through.
+    for (const { id, color: own } of Object.values(CHARACTERS)) {
+      const { color, alpha } = washOf({ who: id, echo: true })!;
+      const [red, green, blue] = parts(color).map(
+        (over, i) => over * alpha + ((own >> (16 - 8 * i)) & 255) * (1 - alpha),
+      );
+      const violet = (red! + blue!) / 2 - green!;
+      expect(violet, `${id}'s Echo: red and blue over green`).toBeGreaterThan(
+        45,
+      );
+    }
   });
   it("leaves a copy that is no Echo in its own colours, see-through", () => {
     // Inkpurr's, chapter 3: a player must not take it for an Echo.
@@ -300,7 +313,10 @@ describe("the wash over a figure", () => {
     expect(COPY_ALPHA).toBeLessThan(1);
   });
   it("leaves only a silhouette's shape, and everyone else as they are", () => {
-    expect(washOf({ silhouette: true })).toEqual({ color: "#000", alpha: 1 });
-    expect(washOf({})).toBeUndefined();
+    expect(washOf({ who: "wombolder", silhouette: true })).toEqual({
+      color: "#000",
+      alpha: 1,
+    });
+    expect(washOf({ who: "wombolder" })).toBeUndefined();
   });
 });
