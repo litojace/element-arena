@@ -20,7 +20,7 @@ ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예�
 en: It's gone wrong. Two are back in tune. Five to go.
 vi: Giờ nó bị lệch. Hai Thú Giữ Nốt đã đúng nốt trở lại. Còn năm.
 es: Ahora desafina. Dos Guardianes ya volvieron a afinar. Faltan cinco.
-zh: 如今它跑调了。两只守音兽已经找回了音。还有五只。
+zh: 如今它跑调了。两只守音兽已经找回了自己的音。还有五只。
 ja: 今は、ずれている。二人は元の音に戻った。残りは五人。
 ko: 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 찾았어요. 다섯이 남았어요.
 == Opening · Previously, page 2
@@ -28,7 +28,7 @@ ko: 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 찾았어요. 다
 en: Last time: the tide came home. An old letter said a gardener once fixed the Hum.
 vi: Lần trước: nước biển đã về. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân.
 es: La vez pasada: volvió la marea. Un papel viejo: “un jardinero arregló el Son”.
-zh: 上回：潮水回家了。旧字条上说，曾有位园丁修好过共鸣。
+zh: 上回：潮水回家了。旧纸条上说，曾有位园丁修好过共鸣。
 ja: 前回：潮が帰ってきた。古いメモには、昔、庭師が「ひびき」を直したとあった。
 ko: 지난 이야기: 바닷물이 돌아왔어요. 옛날에 한 정원사가 울림을 고쳤대요.
 = story.ch3.before.rowed | caption
@@ -187,7 +187,7 @@ ko: 아까 그 바위, 저였을까요? 글쎄요.
 en: I'm Shadopus. Eight arms, zero witnesses.
 vi: Mình là Shadopus. Tám tay, không nhân chứng.
 es: Soy Shadopus. Ocho brazos, cero testigos.
-zh: 我是Shadopus。八只手，零个目击者。
+zh: 我是Shadopus。八只手，零目击者。
 ja: Shadopusだよ。腕は8本、目撃者はゼロ。
 ko: 저는 Shadopus예요. 팔은 여덟, 목격자는 없음.
 = story.ch3.row.heardOfYou | Shadopus
@@ -216,7 +216,7 @@ ko: 이기면 얼굴을 돌려준대요. 준비됐어요?
 en: Phew. I'm me again.
 vi: Phù. Mình lại là mình rồi.
 es: Uf. Ya soy yo otra vez.
-zh: 呼，我又是我了。
+zh: 呼，我变回自己了。
 ja: ふう、元の自分だ。
 ko: 휴, 제 얼굴로 돌아왔네요.
 = story.ch3.gardener.oneInTheMaze | Duskveil
@@ -323,21 +323,21 @@ ko: 옛 대련이 남긴 에코예요. 먼저 대련하고, 그다음 안 웃는
 en: The Lamplighter
 vi: Người Thắp Đèn
 es: Quien enciende los faroles
-zh: 点灯的
+zh: 点灯人
 ja: あかり係
 ko: 등불지기
 = story.ch3.wick.scared | Wick
 en: I'm the lamplighter. I'm scared of the dark.
 vi: Mình là người thắp đèn. Mình sợ bóng tối.
 es: Yo enciendo los faroles. Me da miedo la oscuridad.
-zh: 我是点灯的。我怕黑。
+zh: 我是点灯人。我怕黑。
 ja: 灯りをともす係だよ。暗いのがこわいの。
 ko: 저는 등불지기예요. 어둠이 무서워요.
 = story.ch3.wick.why | Wick
 en: That's why I'm the lamplighter.
 vi: Vì vậy mình mới làm người thắp đèn.
 es: Por eso enciendo los faroles.
-zh: 所以我才当了点灯的。
+zh: 所以我才当了点灯人。
 ja: だから、この係になったの。
 ko: 그래서 등불지기가 됐어요.
 = story.ch3.wick.kettle | Wick
@@ -366,7 +366,7 @@ ko: 불이 켜졌어요! 고마워요. 이제 덜 무서워요.
 en: I'm Wick, the lamplighter.
 vi: Mình là Wick, người thắp đèn.
 es: Soy Wick. Enciendo los faroles.
-zh: 我是Wick，点灯的。
+zh: 我是Wick，点灯人。
 ja: Wickだよ。灯りをともす係なの。
 ko: 저는 Wick이에요. 등불지기죠.
 = story.ch3.wick.lostOnes | Wick
@@ -421,12 +421,12 @@ zh: 不剧透，但这局结局很好。
 ja: ネタバレなしで言うと、いい結末だよ。
 ko: 스포 안 할게요. 근데 결말 좋아요.
 = story.ch3.teahouse.which | Duskveil
-en: Which match?
-vi: Trận nào?
-es: ¿Cuál partida?
-zh: 哪一局？
-ja: 結末って、なんの？
-ko: 무슨 결말이요?
+en: What match? I asked about Inkpurr!
+vi: Trận nào? Mình hỏi về Inkpurr mà!
+es: ¿Cuál partida? ¡Pregunté por Inkpurr!
+zh: 哪一局？我问的是Inkpurr！
+ja: なんの結末？Inkpurrのことを聞いたのに！
+ko: 무슨 결말이요? Inkpurr 얘길 물었는데요!
 = story.ch3.teahouse.hush | Mystowl
 en: Yes. Also, hush. Teahouse rules.
 vi: Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà.
@@ -576,7 +576,7 @@ ko: 조금은 무서웠어요.
 en: Look. The lamplighter's got some lanterns lit again.
 vi: Nhìn kìa. Mấy cái đèn lồng sáng lại rồi, nhờ người thắp đèn đó.
 es: Mira. Wick ya volvió a encender unos cuantos faroles.
-zh: 看，点灯的又点亮了几盏。
+zh: 看，点灯人又点亮了几盏。
 ja: 見て。あかり係が、ランタンをまたいくつか灯してくれた。
 ko: 봐요. 등불지기가 등불을 몇 개 다시 켰어요.
 = story.ch3.roof.lostOnce | Duskveil
@@ -857,7 +857,7 @@ ko: 등불이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.
 en: MI's Keeper is back in tune. Three so far. Four to go.
 vi: Thú Giữ Nốt MI đã đúng nốt trở lại. Được ba rồi. Còn bốn.
 es: El Guardián del MI volvió a afinar. Van tres. Faltan cuatro.
-zh: “咪”的守音兽找回了音。这是第三只，还有四只。
+zh: “咪”的守音兽找回了自己的音。这是第三只，还有四只。
 ja: 「ミ」のキーパーが元の音に戻った。これで三人。残りは四人。
 ko: “미”의 키퍼가 자기 음을 찾았어요. 이제 셋. 넷이 남았어요.
 == After stage T8 · the boat (new page)
@@ -994,14 +994,14 @@ ko: 왁. …어, 저네요.
 en: Eight arms, sixteen arms. Zero witnesses.
 vi: Tám tay, mười sáu tay. Không nhân chứng.
 es: Ocho brazos, dieciséis brazos. Cero testigos.
-zh: 八只手，十六只手。零个目击者。
+zh: 八只手，十六只手。零目击者。
 ja: 腕が8本、16本。目撃者はゼロ。
 ko: 팔 여덟, 팔 열여섯. 목격자는 없음.
 = story.rule.random.c3 | rule
 en: The copies pick your fighter. A new one every round!
 vi: Tụi bản sao chọn tướng cho bạn. Mỗi hiệp một tướng mới!
 es: Las copias eligen por ti. ¡Alguien distinto en cada ronda!
-zh: 分身们替你选英雄，每回合换一个！
+zh: 分身们替你选英雄，每局换一个！
 ja: 分身たちがキャラを選ぶよ。毎ラウンド交代！
 ko: 분신들이 캐릭터를 골라 줘요. 라운드마다 새로!
 = story.rule.noUltimate.c3 | rule
@@ -1128,7 +1128,7 @@ ko: 그림자 있는 하나
 en: The Lamplighter
 vi: Người Thắp Đèn
 es: Quien enciende los faroles
-zh: 点灯的
+zh: 点灯人
 ja: あかり係
 ko: 등불지기
 = story.name.c3-s2 | name
@@ -1266,6 +1266,6 @@ ko: 아직 기다리는 중
 en: Inkpurr hits 60% harder.
 vi: Inkpurr đánh đau hơn 60%.
 es: Inkpurr pega un 60% más fuerte.
-zh: Inkpurr 的每一击伤害都多 60%。
+zh: Inkpurr的每一击伤害都多 60%。
 ja: Inkpurrの攻撃が60%増しで痛い。
 ko: Inkpurr의 공격이 60% 더 아파요.

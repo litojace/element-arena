@@ -12,8 +12,8 @@ ko: 궁극기 {n}회 적중
 en: Win a round where everyone on your side lands an ultimate
 vi: Thắng một hiệp mà cả đội đều tung tuyệt chiêu trúng đích
 es: Gana una ronda en la que todo tu lado acierte una definitiva
-zh: 赢下一局，且己方每人都命中大招
-ja: 味方全員が必殺技を当てたラウンドに勝つ
+zh: 赢一局，且己方每人都命中大招
+ja: 自分も味方も全員が必殺技を当てて1ラウンド勝つ
 ko: 우리 편 모두 궁극기를 맞힌 라운드 승리
 = story.goal.firstTry | shared
 en: Beat the Keeper's last trick first try
@@ -47,7 +47,7 @@ ko: 모든 웨이브를 {s}초 안에 처치
 en: Win a round above {pct}% health
 vi: Thắng một hiệp khi còn trên {pct}% máu
 es: Gana una ronda con más del {pct}% de vida
-zh: 以 {pct}% 以上血量赢下一局
+zh: 以 {pct}% 以上血量赢一局
 ja: HP{pct}%超で1ラウンド勝つ
 ko: 체력 {pct}% 초과로 한 라운드 승리
 = story.goal.roundsOnCircle | shared
@@ -75,7 +75,7 @@ ko: 한 라운드에 보석 {n}개 직접 저장, 하나도 안 떨어뜨리기
 en: Bait the charge into {n} pillars
 vi: Dụ Cragmuff húc vào {n} cột
 es: Atrae la embestida a {n} pilares
-zh: 引冲撞撞上 {n} 根柱子
+zh: 引 Cragmuff 冲锋撞上 {n} 根石柱
 ja: 突進を柱に{n}回ぶつけさせる
 ko: 돌진을 기둥에 {n}번 부딪히게 하기
 = story.goal.pillars.gloomshade | shared
@@ -96,14 +96,14 @@ ko: 화로 직접 {n}번 켜기
 en: Win a round hit by {skill} once at most
 vi: Thắng một hiệp, dính {skill} tối đa 1 lần
 es: Gana una ronda sin que {skill} te dé más de una vez
-zh: 赢下一局，被{skill}击中最多 1 次
+zh: 赢一局，最多被{skill}击中 1 次
 ja: {skill}に当たるのは1回までで1ラウンド勝つ
 ko: {skill} 최대 1번만 맞고 한 라운드 승리
 = story.goal.skillHitsRound.other | shared
 en: Win a round hit by {skill} {n} times at most
 vi: Thắng một hiệp, dính {skill} tối đa {n} lần
 es: Gana una ronda sin que {skill} te dé más de {n} veces
-zh: 赢下一局，被{skill}击中最多 {n} 次
+zh: 赢一局，最多被{skill}击中 {n} 次
 ja: {skill}に当たるのは{n}回までで1ラウンド勝つ
 ko: {skill} 최대 {n}번만 맞고 한 라운드 승리
 = story.goal.dodgeBorrowed | shared
@@ -117,7 +117,7 @@ ko: 엘리트의 빌린 기술에 안 맞기
 en: Hit the captain right after its dive ×{n}
 vi: Đánh trúng đội trưởng ngay sau cú bổ nhào ×{n}
 es: Dale al capitán justo tras su picada ×{n}
-zh: 队长俯冲落地后立刻击中它 ×{n}
+zh: 回响队长俯冲落地后立刻击中它 ×{n}
 ja: ダイブ直後の隊長に{n}回当てる
 ko: 급강하 직후의 대장 {n}번 맞히기
 = story.goal.escortAbove.fawnfare | shared
@@ -134,6 +134,104 @@ es: Recibe su topetazo en menos de {s} s
 zh: {s} 秒内让它撞到你
 ja: {s}秒以内に当てさせてあげる
 ko: {s}초 안에 맞아 주기
+= story.goal.roundFromBelow | shared
+en: Win a round from under {pct}% health
+vi: Thắng một hiệp sau khi tụt dưới {pct}% máu
+es: Gana una ronda tras bajar del {pct}% de vida
+zh: 血量跌破 {pct}% 后赢一局
+ja: HP{pct}%未満まで減ってから1ラウンド勝つ
+ko: 체력 {pct}% 미만까지 떨어지고도 라운드 승리
+= story.goal.teamNoDown | shared
+en: Nobody on your side goes down
+vi: Không ai bên bạn bị hạ
+es: Que nadie de tu lado caiga
+zh: 己方无人倒下
+ja: 自分も味方も誰もダウンしない
+ko: 우리 편 아무도 쓰러지지 않기
+= story.goal.skillHitsRound.none | shared
+en: Win a round without getting hit by {skill}
+vi: Thắng một hiệp mà không dính {skill}
+es: Gana una ronda sin que te dé {skill}
+zh: 赢一局，且不被{skill}击中
+ja: {skill}に当たらずに1ラウンド勝つ
+ko: {skill} 안 맞고 한 라운드 승리
+= story.goal.noDashRound | shared
+en: Win a round without dashing
+vi: Thắng một hiệp mà không lướt
+es: Gana una ronda sin usar el impulso
+zh: 不用冲刺赢一局
+ja: ダッシュなしで1ラウンド勝つ
+ko: 대시 없이 한 라운드 승리
+= story.goal.roundElements | shared
+en: Win rounds as {n} different elements
+vi: Thắng {n} hiệp, mỗi hiệp một hệ khác nhau
+es: Gana {n} rondas con elementos distintos
+zh: 用 {n} 种不同元素的英雄各赢一局
+ja: 違う属性のキャラで{n}ラウンド勝つ
+ko: 서로 다른 속성으로 {n}라운드 승리
+= story.goal.hazardHits.one | shared
+en: Get hit by the hazard once at most
+vi: Dính bẫy sân tối đa 1 lần
+es: Que la trampa te dé una vez como mucho
+zh: 最多被场地陷阱击中 1 次
+ja: ステージの罠に当たるのは1回まで
+ko: 필드 함정에 최대 1번만 맞기
+= story.goal.hazardHits.other | shared
+en: Get hit by the hazard {n} times at most
+vi: Dính bẫy sân tối đa {n} lần
+es: Que la trampa te dé {n} veces como mucho
+zh: 最多被场地陷阱击中 {n} 次
+ja: ステージの罠に当たるのは{n}回まで
+ko: 필드 함정에 최대 {n}번만 맞기
+= story.goal.skillHits.one | shared
+en: Get hit by {skill} once at most
+vi: Dính {skill} tối đa 1 lần
+es: Que {skill} te dé una vez como mucho
+zh: 最多被{skill}击中 1 次
+ja: {skill}に当たるのは1回まで
+ko: {skill} 최대 1번만 맞기
+= story.goal.skillHits.other | shared
+en: Get hit by {skill} {n} times at most
+vi: Dính {skill} tối đa {n} lần
+es: Que {skill} te dé {n} veces como mucho
+zh: 最多被{skill}击中 {n} 次
+ja: {skill}に当たるのは{n}回まで
+ko: {skill} 최대 {n}번만 맞기
+= story.goal.feat.grumblecrag | shared
+en: Every charge hits a pillar (3+ charges)
+vi: Mọi cú húc đều trúng cột (3+ cú)
+es: Todas las embestidas chocan con un pilar (3 o más)
+zh: 每次冲锋都撞上石柱（至少 3 次）
+ja: 突進を全部柱にぶつける（3回以上）
+ko: 돌진을 전부 기둥에 박기 (3번 이상)
+= story.goal.pillars.prismatail | shared
+en: Pass on the sunbeam that breaks the shield ×{n}
+vi: Chuyền tia nắng phá khiên ×{n}
+es: Pasa el rayo que rompe el escudo ×{n}
+zh: 传递能破盾的阳光 ×{n}
+ja: シールドを砕く光を{n}回つなぐ
+ko: 방패를 깨는 빛 {n}번 이어 주기
+= story.goal.feat.emberwing | shared
+en: Ground Lumiwick within 20s of takeoff, 3 times
+vi: Kéo Lumiwick xuống trong 20 giây sau khi cất cánh, 3 lần
+es: Derriba a Lumiwick a menos de 20 s de despegar, 3 veces
+zh: Lumiwick 起飞后 20 秒内把它打落，共 3 次
+ja: 離陸から20秒以内にLumiwickを落とすのを3回
+ko: 이륙 20초 안에 Lumiwick 떨어뜨리기 3번
+= story.goal.feat.storm-twins | shared
+en: Beat both twins within 2s of each other
+vi: Hạ cả hai đứa cách nhau không quá 2 giây
+es: Vence a los dos gemelos con 2 s de diferencia como mucho
+zh: 2 秒内先后击败双子
+ja: 双子を2秒以内に続けて倒す
+ko: 쌍둥이를 2초 안에 연달아 쓰러뜨리기
+= story.goal.answer.bubbles | shared
+en: Pop the captain's bubbles ×{n}
+vi: Bắn vỡ bong bóng của đội trưởng ×{n}
+es: Revienta burbujas del capitán ×{n}
+zh: 戳破回响队长的泡泡 ×{n}
+ja: 隊長の泡を{n}回割る
+ko: 대장의 거품 {n}번 터뜨리기
 == Rule cards, the briefing and the result
 = story.rule.noUltimate | shared
 en: No ultimates here.
@@ -153,7 +251,7 @@ ko: 이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.
 en: Hold the moving circle alone to win the round.
 vi: Một mình giữ vòng tròn di động để thắng hiệp.
 es: Quédate a solas en el círculo móvil para ganar la ronda.
-zh: 独占移动的圆圈就能赢下这一回合。
+zh: 独占移动的圆圈就能赢下这一局。
 ja: 動く円を独り占めするとラウンド勝利。
 ko: 움직이는 원을 혼자 지키면 라운드 승리.
 = story.brief.label | shared
@@ -184,6 +282,41 @@ es: Historia · El final · {stage}
 zh: 剧情 · 终章 · {stage}
 ja: ストーリー · 最終章 · {stage}
 ko: 스토리 · 마지막 장 · {stage}
+= story.rule.crown | shared
+en: Hold the centre circle alone to win the round.
+vi: Đứng một mình trong vòng giữa sân để thắng hiệp.
+es: Quédate a solas en el círculo central para ganar la ronda.
+zh: 独占场中央的圆圈就能赢下这一局。
+ja: 真ん中の円を独り占めするとラウンド勝利。
+ko: 가운데 원을 혼자 지키면 라운드 승리.
+= story.rule.random | shared
+en: Surprise! A random fighter every round.
+vi: Bất ngờ chưa! Mỗi hiệp một tướng ngẫu nhiên.
+es: ¡Sorpresa! Un luchador al azar cada ronda.
+zh: 惊喜！每局随机换英雄。
+ja: サプライズ！毎ラウンド、ランダムなキャラ。
+ko: 깜짝! 라운드마다 랜덤 캐릭터.
+= story.brief.waves.one | shared
+en: One pack of Echoes: copies of the champions, whole kits included. Send them all packing.
+vi: Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.
+es: Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.
+zh: 一波回响：英雄的紫色残影，技能一个不少。把它们全请走。
+ja: エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。
+ko: 에코 한 무리: 캐릭터의 복제라 스킬도 전부 써요. 모두 돌려보내요.
+= story.brief.waves.other | shared
+en: {n} waves of Echoes: copies of the champions, whole kits included. Send them all packing.
+vi: {n} đợt Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.
+es: {n} oleadas de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.
+zh: {n} 波回响：英雄的紫色残影，技能一个不少。把它们全请走。
+ja: エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。
+ko: 에코 {n}웨이브: 캐릭터의 복제라 스킬도 전부 써요. 모두 돌려보내요.
+= story.stage.encore | shared
+en: {stage} · Encore
+vi: {stage} · Encore
+es: {stage} · Encore
+zh: {stage} · 返场
+ja: {stage} · アンコール
+ko: {stage} · 앙코르
 == Fight lines the chapter files don't hold
 = story.line.c5NotLooking | shared
 en: Lumoth: Not looking. Not looking. Holding.
@@ -199,6 +332,27 @@ es: Lumoth: ¡Compartir es vivir!
 zh: Lumoth：分享就是爱！
 ja: Lumoth：分け合うって、いいよね！
 ko: Lumoth: 나누면 사랑이지!
+= story.line.c5Dims | shared
+en: Prismell dims.
+vi: Prismell dịu lại.
+es: Prismell baja la luz.
+zh: Prismell暗了下来。
+ja: Prismellの光がやわらいだ。
+ko: Prismell의 빛이 잦아든다.
+= story.line.c5Again | shared
+en: Halcyra: Missed. Aim, breathe, again.
+vi: Halcyra: Trượt rồi. Ngắm, hít thở, lại nào.
+es: Halcyra: Fallaste. Apunta, respira y otra vez.
+zh: Halcyra：没打中。瞄准，深呼吸，再来。
+ja: Halcyra：外れ。狙って、息をして、もう一回。
+ko: Halcyra: 빗나갔네. 조준하고, 숨 쉬고, 다시.
+= story.ch2.captainBarnacle | shared
+en: Captain Barnacle
+vi: Thuyền trưởng Barnacle
+es: Capitán Barnacle
+zh: Barnacle船长
+ja: Barnacle 船長
+ko: Barnacle 선장
 == The world map
 = storymap.offline | shared
 en: Couldn't load your stars. Here's the map without them for now.
@@ -232,14 +386,14 @@ ko: 모든 건 여기서 시작돼. 간식 챙겨.
 en: Nowhere. Story mode only, so wear it loud.
 vi: Không đâu. Chỉ chế độ Cốt truyện có, cứ khoe thả ga.
 es: En ningún otro lado. Solo en el modo Historia, así que presúmelo.
-zh: 没有。故事模式限定，尽情炫吧。
+zh: 没有。剧情模式限定，尽情炫吧。
 ja: ムリ。ストーリー限定だから、堂々と見せびらかそ。
 ko: 없어요. 스토리 모드 한정이니 마음껏 자랑하세요.
 = storymap.kind.first-tussle | shared
 en: First tussle
 vi: Trận giao lưu đầu tiên
 es: Primera ronda
-zh: 第一次过招
+zh: 第一次切磋
 ja: はじめての一勝負
 ko: 첫 한판
 = storymap.kind.duel | shared
@@ -253,6 +407,83 @@ ko: 1:1
 en: FA
 vi: PHA
 es: FA
-zh: FA
+zh: 发
 ja: ファ
 ko: 파
+= storymap.encore | shared
+en: Encore
+vi: Encore
+es: Encore
+zh: 返场
+ja: アンコール
+ko: 앙코르
+= storymap.encore.play | shared
+en: Encore
+vi: Encore
+es: Encore
+zh: 返场
+ja: 挑戦
+ko: 앙코르
+= storymap.encore.opens | shared
+en: 3 stars open the Encore
+vi: Đủ 3 sao mở Encore
+es: Encore con 3 estrellas
+zh: 三颗星解锁返场
+ja: スター3つでアンコール解放
+ko: 별 3개면 앙코르 오픈
+= storymap.encore.won | shared
+en: Encore · cleared
+vi: Encore · đã qua
+es: Encore · superado
+zh: 返场 · 已通关
+ja: アンコール · クリア済み
+ko: 앙코르 · 클리어
+= storymap.kind.teams | shared
+en: Team fight
+vi: Đấu đội
+es: En equipo
+zh: 组队
+ja: チーム戦
+ko: 팀전
+= storymap.note.1 | shared
+en: DO
+vi: ĐÔ
+es: DO
+zh: 哆
+ja: ド
+ko: 도
+= storymap.note.2 | shared
+en: RE
+vi: RÊ
+es: RE
+zh: 来
+ja: レ
+ko: 레
+= storymap.note.3 | shared
+en: MI
+vi: MI
+es: MI
+zh: 咪
+ja: ミ
+ko: 미
+= storymap.note.5 | shared
+en: SOL
+vi: SON
+es: SOL
+zh: 索
+ja: ソ
+ko: 솔
+= storymap.note.6 | shared
+en: LA
+vi: LA
+es: LA
+zh: 拉
+ja: ラ
+ko: 라
+= storymap.note.7 | shared
+en: TI
+vi: SI
+es: SI
+zh: 西
+ja: シ
+ko: 시

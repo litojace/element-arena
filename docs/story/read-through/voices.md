@@ -23,9 +23,9 @@ decisions and the Vietnamese before and after.
 | the wrong note                 | nốt sai                          | la nota equivocada     | 错音                | まちがった音               | 틀린 음             |
 | a Keeper                       | Thú Giữ Nốt                      | Guardián               | 守音兽              | キーパー                   | 키퍼                |
 | an Echo                        | Echo                             | Eco                    | 回响                | エコー                     | 에코                |
-| what an Echo is: a purple copy | bản sao màu tím                  | copia morada           | 紫色分身            | 紫色の分身                 | 보라색 분신         |
+| what an Echo is: a purple copy | bản sao màu tím                  | copia morada           | 紫色残影            | 紫色の分身                 | 보라색 분신         |
 | out of tune                    | lệch, lệch tông                  | desafinar              | 跑调                | ずれる                     | 어긋나다            |
-| (a Keeper is) back in tune     | đúng nốt trở lại                 | volver a afinar        | 找回了音            | 元の音に戻る               | 자기 음을 찾다      |
+| (a Keeper is) back in tune     | đúng nốt trở lại                 | volver a afinar        | 找回了自己的音      | 元の音に戻る               | 자기 음을 찾다      |
 | to snuff (the wrong note)      | dập tắt                          | apagar                 | 弄灭                | 消す                       | 끄다                |
 | the gardener                   | người làm vườn                   | el jardinero           | 园丁                | 庭師                       | 정원사              |
 | lanterns                       | đèn, đèn lồng                    | faroles                | 灯笼                | ランタン, 灯り             | 랜턴, 등불          |
@@ -145,6 +145,17 @@ line; say so, and it is looked at again.
 8. **zh 共鸣** names a phenomenon rather than a song. It stays, and the line
    beside it says it is a song.
 9. **Legal and store texts stay in English.**
+10. **zh: an Echo is a 残影** (what is left when the thing has gone), never a
+    分身: that is the name of Inkpurr's copies, in the raid and in chapter 3.
+11. **zh: a round is 局,** never 回合 (a turn). A goal says 赢一局: 赢下一局 can
+    be read "win the next round". An Encore is 返场, mochi is 麻薯, and the
+    notes are 哆来咪发索拉西 on the map too.
+12. **zh: Waltz's 您 to Madame Sunny stays,** the one polite "you" in the
+    story, as her "bà" and "usted" are.
+13. **A star goal says what the fight counts** (`packages/shared/src/story/fight-facts.ts`).
+    "From under 30% health" counts a round you won after dropping that low,
+    even if you healed since; "different elements" counts rounds won, one
+    element each; "everyone on your side" includes you.
 
 ### Still open: a reader's view is welcome
 

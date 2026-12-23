@@ -103,7 +103,7 @@ ko: 플랜 C
 en: The Old Knock
 vi: Gõ Cửa Kiểu Xưa
 es: A la antigua
-zh: 老规矩敲门
+zh: 按老规矩敲门
 ja: 昔ながらのノック
 ko: 옛날식 노크
 = story.ch1.knockWon.title | title
@@ -322,7 +322,7 @@ ko: 아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에서 소리
 en: It's only a copy. Looks like me, fights like me, isn't me.
 vi: Nó chỉ là bản sao thôi. Mặt y như tui, đánh cũng y như tui, mà không phải tui.
 es: Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo.
-zh: 它只是个分身。长得像我，打起来也像我，可它不是我。
+zh: 它只是个残影。长得像我，打起来也像我，可它不是我。
 ja: ただの分身だよ。顔も戦い方もオレそっくり。でも、オレじゃない。
 ko: 그냥 분신이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야.
 = story.ch1.shh.gotLoose | Wombolder
@@ -510,7 +510,7 @@ ko: 에코요? 괴물이 아니에요.
 en: Every tussle rings the Spire, that tower over there. Some never stop ringing.
 vi: Trận giao lưu nào cũng vang tới ngọn Spire đằng kia. Có trận vang mãi.
 es: Cada amistoso hace sonar la Spire, esa torre. Y a veces el sonido no se apaga.
-zh: 每场切磋，远处那座Spire都会跟着响。有时候，那声音就一直停不下来。
+zh: 每场切磋，远处那座尖塔都会跟着响。有时候，那声音就一直停不下来。
 ja: 手合わせのたび、遠くのSpireが鳴る。たまに、その音がいつまでも鳴りやまない。
 ko: 대련할 때마다 저 멀리 Spire 탑이 울려요. 가끔은 그 소리가 멈추지 않죠.
 = story.ch1.coach.stillGoing | Coach Cocoa
@@ -931,7 +931,7 @@ ko: 그러니까… 공짜 바다 여행?
 en: The Hum still slips. But DO's Keeper is back in tune. One so far. Six to go.
 vi: Tiếng Ngân vẫn lệch. Nhưng Thú Giữ Nốt ĐÔ đã đúng nốt. Được một rồi. Còn sáu.
 es: El Son aún desafina. Pero el Guardián del DO ya no. Va uno. Faltan seis.
-zh: 共鸣还在跑调。不过“哆”的守音兽找回了音。这是第一只，还有六只。
+zh: 共鸣还在跑调。不过“哆”的守音兽找回了自己的音。这是第一只，还有六只。
 ja: ひびきはまだずれる。でも「ド」のキーパーは元の音に。これで一人。残り六人。
 ko: 울림은 아직 어긋나요. 그래도 “도”의 키퍼는 음을 찾았어요. 이제 여섯 남았어요.
 == For One Day · last pages
@@ -946,14 +946,14 @@ ko: 그날 밤, Acorn은 또 우물에 대고 흥얼거렸어요.
 en: This time, it hummed back.
 vi: Lần này, giếng ngân nga đáp lại.
 es: Esta vez, el pozo respondió tarareando.
-zh: 这一次，井里哼着歌回应了。
+zh: 这一次，井里传来了回应的哼唱声。
 ja: 今度は、井戸が歌で返事をした。
 ko: 이번에는 우물이 흥얼거리며 대답했어요.
 = story.ch1.oneNight.next | caption
 en: Chapter 2 · Tide's Out · Coming soon
 vi: Chương 2 · Lúc Triều Rút · Sắp ra mắt
 es: Capítulo 2 · Cuando baja la marea · Muy pronto
-zh: 第2章 · 退潮 · 敬请期待
+zh: 第2章 · 退潮的时候 · 敬请期待
 ja: 第2章 · 潮が引くとき · 近日公開
 ko: 2장 · 썰물 · 곧 공개
 == The Keeper fight (stage T8) and the stage rule
@@ -1103,14 +1103,14 @@ ko: Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요.
 en: Echoes are purple copies of us. Quiet, or the roof falls!
 vi: Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm!
 es: Los Ecos son copias moradas. Sin ruido, o se cae el techo.
-zh: 回响是英雄的紫色分身。动静小点，不然地道会塌！
+zh: 回响是英雄的紫色残影。动静小点，不然地道会塌！
 ja: エコーは紫色の分身。静かに戦わないと、天井が落ちる！
 ko: 에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요!
 = +story.why.c1-t3 | card
 en: Clear the Echoes out of Pangrove's twelve holes, then climb over.
 vi: Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá.
 es: Saca a los Ecos de los hoyos de Pangrove y trepa a la columna.
-zh: 请走Pangrove十二个洞里的回响，然后爬上石柱。
+zh: 把Pangrove十二个洞里的回响都请出去，然后爬上石柱。
 ja: Pangroveの十二個の穴からエコーを追い出して、柱に登ろう。
 ko: Pangrove의 구멍 열두 개에서 에코를 내보내고 기둥에 올라가요.
 = +story.why.c1-t4 | card

@@ -130,7 +130,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Suỵt |
 | Duskveil | _same_ | Mystowl! Inkpurr thật là đứa nào? Với lại, người làm vườn là ai? |
 | Mystowl | _same_ | Không nói trước đâu, mà trận này kết đẹp. |
-| Duskveil | _same_ | Trận nào? |
+| Duskveil | Trận nào? | Trận nào? Mình hỏi về Inkpurr mà! |
 | Mystowl | _same_ | Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà. |
 | Old Plum | _same_ | Già đợi ly trà này chín ngày rồi. Giờ lại còn có người hát nữa. |
 | Mystowl | Đó là Echo do mấy trận cũ để lại. Không phải bản sao của Inkpurr. | Đó là Echo do mấy trận giao lưu cũ để lại. Không phải bản sao của Inkpurr. |

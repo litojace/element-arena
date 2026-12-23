@@ -146,7 +146,7 @@ ko: 쟤네는 누구예요? 이끼까지 꼈어요!
 en: Old ones. Somebody tussled here, long before us.
 vi: Echo xưa lắm rồi. Có ai đó từng giao lưu ở đây, trước tụi mình lâu lắm.
 es: Son Ecos antiguos. Alguien tuvo un amistoso aquí mucho antes que nosotros.
-zh: 是很老的回响。早在我们之前，就有谁在这儿切磋过。
+zh: 是很老的回响。早在我们之前，就有人在这儿切磋过。
 ja: 古いエコーだよ。ずっと昔、誰かがここで手合わせしたんだ。
 ko: 오래된 에코예요. 우리보다 훨씬 전에 누가 여기서 대련했어요.
 == c8.tunnel · guarding
@@ -230,7 +230,7 @@ ko: …저를 무서워해요. 이런 건 싫어요.
 en: That's it. That's the wrong note. That's all it ever was.
 vi: Là bé đó. Nốt sai là tiếng của bé. Từ đầu tới giờ chỉ có bé thôi.
 es: Ahí está. Esa es la nota equivocada. Nunca fue nada más.
-zh: 就是它。这就是那个错音。从头到尾，就只是它。
+zh: 就是它。这就是那个错音。原来从头到尾，就是这么个小家伙。
 ja: これだよ。これが、あのまちがった音。最初から、これだけだったの。
 ko: 이거예요. 이게 그 틀린 음이에요. 처음부터 이게 다였어요.
 == c8.reveal · dont-snuff
@@ -238,7 +238,7 @@ ko: 이거예요. 이게 그 틀린 음이에요. 처음부터 이게 다였어�
 en: Lumiwick told me: don't let them snuff it. I didn't know what it meant.
 vi: Lumiwick dặn mình: đừng để ai dập tắt nốt đó. Lúc đó mình không hiểu.
 es: Lumiwick me dijo: no dejes que la apaguen. Y yo no entendí.
-zh: Lumiwick跟我说过：别让谁把它弄灭。当时我没听懂。
+zh: Lumiwick跟我说过：别让他们把它弄灭。当时我没听懂。
 ja: Lumiwickに言われたの。「あれを、消させないで」って。意味がわからなかった。
 ko: Lumiwick이 그랬어요. 아무도 그걸 못 끄게 하라고. 그땐 무슨 뜻인지 몰랐어요.
 = story.finale.nobodysSnuffing | Cindrake
@@ -562,7 +562,7 @@ ko: 울림은 망가진 게 아니에요. 음 하나가 모자란 거예요.
 en: So it isn't wrong. It's just new.
 vi: Vậy bé đâu phải nốt sai. Bé là nốt mới mà.
 es: Entonces no es una nota equivocada. Es una nota nueva.
-zh: 那它就不是错音。它只是个新的音。
+zh: 那它就不是错音。它只是新来的。
 ja: じゃあ、まちがった音じゃない。新しい音なんだ。
 ko: 그럼 틀린 음이 아니네. 그냥 새로운 음인 거야.
 == c8.seed · holding-its-roof
@@ -682,7 +682,7 @@ ko: 노래하는 게 무서우면, 자기 음을 어떻게 찾아요?
 en: Same as I did. S-somebody bumps into you, and there it is.
 vi: Giống mình hồi đó. C-có ai va trúng một cái là nghe ra nốt liền.
 es: Como me pasó a mí. A-alguien choca contigo, y ahí está.
-zh: 跟我那时候一样。有、有谁撞你一下，音就响了。
+zh: 跟我那时候一样。有、有人撞你一下，音就响了。
 ja: わたしのときと同じだよ。だ、誰かがぶつかってきて、そしたら鳴るの。
 ko: 저도 그랬어요. 누, 누가 와서 부딪히면, 바로 들려요.
 = story.finale.neverBumped | Auralynx
@@ -719,7 +719,7 @@ ko: 팅
 en: Aim, breathe, wait… wait… now.
 vi: Ngắm, thở, chờ… chờ… bây giờ!
 es: Apunta, respira, espera… espera… ¡ya!
-zh: 瞄准，呼吸，等…等…就是现在。
+zh: 瞄准，深呼吸，等……等……就是现在。
 ja: 狙って、息して、待って…待って…今！
 ko: 조준, 호흡, 대기… 대기… 지금!
 == c8.shy · your-line
@@ -1097,7 +1097,7 @@ ko: Cindrake: 숨었어요. 괜찮아요. 다시요. 더 살살.
 en: Halcyra: Aim, breathe, wait… wait… now.
 vi: Halcyra: Ngắm, thở, chờ… chờ… bây giờ!
 es: Halcyra: Apunta, respira, espera… espera… ¡ya!
-zh: Halcyra：瞄准，呼吸，等…等…就是现在。
+zh: Halcyra：瞄准，深呼吸，等……等……就是现在。
 ja: Halcyra：狙って、息して、待って…待って…今！
 ko: Halcyra: 조준, 호흡, 대기… 대기… 지금!
 = story.line.finaleHoldStill | caption in the fight
@@ -1147,7 +1147,7 @@ ko: 그거야. …잘했어.
 en: mm… and a snack after…
 vi: ưm… xong rồi ăn vặt nha…
 es: mm… y luego un bocadito…
-zh: 唔……然后吃点点心……
+zh: 唔……然后再来块点心……
 ja: んむ…終わったら、おやつ…
 ko: 음… 끝나면 간식…
 = story.octave.bark.sol | bark

@@ -66,7 +66,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Cindrake | _same_ | ¿Y ESOS quiénes son? ¡Hasta musgo tienen! | _same_ | 它们是谁？身上都长青苔了！ |
-| Auralynx | _same_ | Son Ecos antiguos. Alguien tuvo un amistoso aquí mucho antes que nosotros. | _same_ | 是很老的回响。早在我们之前，就有谁在这儿切磋过。 |
+| Auralynx | _same_ | Son Ecos antiguos. Alguien tuvo un amistoso aquí mucho antes que nosotros. | 是很老的回响。早在我们之前，就有谁在这儿切磋过。 | 是很老的回响。早在我们之前，就有人在这儿切磋过。 |
 
 ### c8.tunnel · guarding
 
@@ -112,13 +112,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _same_ | Ahí está. Esa es la nota equivocada. Nunca fue nada más. | _same_ | 就是它。这就是那个错音。从头到尾，就只是它。 |
+| Auralynx | _same_ | Ahí está. Esa es la nota equivocada. Nunca fue nada más. | 就是它。这就是那个错音。从头到尾，就只是它。 | 就是它。这就是那个错音。原来从头到尾，就是这么个小家伙。 |
 
 ### c8.reveal · dont-snuff
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Pyranda | _same_ | Lumiwick me dijo: no dejes que la apaguen. Y yo no entendí. | _same_ | Lumiwick跟我说过：别让谁把它弄灭。当时我没听懂。 |
+| Pyranda | _same_ | Lumiwick me dijo: no dejes que la apaguen. Y yo no entendí. | Lumiwick跟我说过：别让谁把它弄灭。当时我没听懂。 | Lumiwick跟我说过：别让他们把它弄灭。当时我没听懂。 |
 | Cindrake | _same_ | …Aquí nadie apaga nada. | _same_ | ……谁也不会弄灭它。 |
 
 ### c8.reveal · mystowl
@@ -242,7 +242,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Auralynx | _same_ | El Son no está roto. Le falta una nota. | _same_ | 共鸣没有坏。它只是少了一个音。 |
-| Wombolder | _same_ | Entonces no es una nota equivocada. Es una nota nueva. | _same_ | 那它就不是错音。它只是个新的音。 |
+| Wombolder | _same_ | Entonces no es una nota equivocada. Es una nota nueva. | 那它就不是错音。它只是个新的音。 | 那它就不是错音。它只是新来的。 |
 
 ### c8.seed · holding-its-roof
 
@@ -298,7 +298,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Voltkit | _same_ | ¿Y cómo encuentras tu nota si te da miedo cantar? | _same_ | 可要是不敢唱，怎么找到自己的音呢？ |
-| Pyranda | _same_ | Como me pasó a mí. A-alguien choca contigo, y ahí está. | _same_ | 跟我那时候一样。有、有谁撞你一下，音就响了。 |
+| Pyranda | _same_ | Como me pasó a mí. A-alguien choca contigo, y ahí está. | 跟我那时候一样。有、有谁撞你一下，音就响了。 | 跟我那时候一样。有、有人撞你一下，音就响了。 |
 | Auralynx | _same_ | Nunca ha chocado con nadie. | _same_ | 它还从来没跟谁撞过。 |
 
 ### c8.shy · sniper-rule
@@ -313,7 +313,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | lettered sound | _same_ | tin | _same_ | 叮 |
-| Halcyra | _same_ | Apunta, respira, espera… espera… ¡ya! | _same_ | 瞄准，呼吸，等…等…就是现在。 |
+| Halcyra | _same_ | Apunta, respira, espera… espera… ¡ya! | 瞄准，呼吸，等…等…就是现在。 | 瞄准，深呼吸，等……等……就是现在。 |
 
 ### c8.shy · your-line
 
@@ -469,7 +469,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption in the fight | _same_ | Aguanta en el círculo. Camina contra el viento. | _same_ | 守在圈里，顶着风走。 |
 | caption in the fight | _same_ | Dale a Fizz cuando más brille su cinta. | _same_ | 趁带子最亮的时候打Fizz。 |
 | caption in the fight | _same_ | Cindrake: Se escondió. No pasa nada. Otra vez. Más suave. | _same_ | Cindrake：它躲起来了。没关系。再来。轻一点。 |
-| caption in the fight | _same_ | Halcyra: Apunta, respira, espera… espera… ¡ya! | _same_ | Halcyra：瞄准，呼吸，等…等…就是现在。 |
+| caption in the fight | _same_ | Halcyra: Apunta, respira, espera… espera… ¡ya! | Halcyra：瞄准，呼吸，等…等…就是现在。 | Halcyra：瞄准，深呼吸，等……等……就是现在。 |
 | caption in the fight | _same_ | Wombolder: También puedes no moverte, ¿eh? Es de buena educación. | _same_ | Wombolder：你站着别动也行啊。这是礼貌。 |
 | caption in the fight | _same_ | Auralynx: Hacen falta dos. | _same_ | Auralynx：得两个一起，才会响。 |
 | caption in the fight | _same_ | Amistoso: empate. | _same_ | 切磋：平局。 |
@@ -481,7 +481,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | bark | _same_ | Pesa. Bien. | _same_ | 真沉。很好。 |
 | bark | _same_ | ¡Me metí A PROPÓSITO! | _same_ | 朕是故意钻进去的！ |
 | bark | _same_ | ese. …bien hecho. | _same_ | 就是那个。……干得好。 |
-| bark | _same_ | mm… y luego un bocadito… | _same_ | 唔……然后吃点点心…… |
+| bark | _same_ | mm… y luego un bocadito… | 唔……然后吃点点心…… | 唔……然后再来块点心…… |
 | bark | _same_ | No la acapares, cariño. | _same_ | 别独占呀，亲爱的。 |
 | bark | _same_ | ¡JA! ¡Sujétense! | _same_ | 哈！站稳了！ |
 | bark | _same_ | ¡YA! | _same_ | 就是现在！ |

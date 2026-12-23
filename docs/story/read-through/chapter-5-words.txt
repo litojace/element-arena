@@ -12,7 +12,7 @@ ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예�
 en: Four are back in tune.
 vi: Bốn Thú Giữ Nốt đã đúng nốt trở lại.
 es: Cuatro Guardianes ya volvieron a afinar.
-zh: 四只守音兽已经找回了音。
+zh: 四只守音兽已经找回了自己的音。
 ja: 四人は、元の音に戻った。
 ko: 키퍼 넷이 자기 음을 찾았어요.
 = story.ch5.before.hunt | caption
@@ -237,7 +237,7 @@ ko: 게다가 저 빛은 진짜 너무너무 예뻐요.
 en: Echoes! Copies left over from old tussles. They love anything that shines.
 vi: Echo kìa! Bản sao mấy trận cũ để lại đó. Cái gì phát sáng là tụi nó mê.
 es: ¡Ecos! Son copias que dejan los amistosos. Les encanta todo lo que brilla.
-zh: 是回响！以前切磋留下来的分身。会发光的它们都喜欢。
+zh: 是回响！以前切磋留下来的残影。会发光的它们都喜欢。
 ja: エコーだ！前の手合わせが残した分身。光るものが大好きなの。
 ko: 에코다! 예전 대련이 남긴 분신이에요. 빛나는 건 다 좋아해요.
 = story.ch5.dojo.wakeItUp | Lumoth
@@ -445,7 +445,7 @@ ko: HALCYRA다! 진짜 그 HALCYRA! 사인은 됐어요!
 en: Sorry I'm late. I was being iconic somewhere else.
 vi: Xin lỗi tới trễ. Nãy mình bận làm ngôi sao đỉnh nhất ở chỗ khác.
 es: Perdón por la tardanza. Andaba de ícono en otro lado.
-zh: 抱歉来晚了。刚才在别处经典着呢。
+zh: 抱歉来晚了。刚才在别处当经典呢。
 ja: 遅れてごめん。よそで伝説になってた。
 ko: 늦어서 미안해요. 딴 데서 레전드 찍고 왔어요.
 = quips.halcyra.reach | Halcyra
@@ -640,7 +640,7 @@ ko: Prismell이요. 껍데기를 통째로 광내요. 하루도 안 빠지고요
 en: Nobody does that unless they're scared of a smudge.
 vi: Không ai làm tới mức đó, trừ khi sợ người ta thấy một vết bẩn.
 es: Nadie se pule tanto si no teme que le vean una mancha.
-zh: 天天擦成这样……准是怕被谁看见哪怕一点污渍。
+zh: 天天擦成这样……准是生怕谁看见一丁点污渍。
 ja: そこまでするのは、くもりひとつがこわいからだよ。
 ko: 그렇게까지 닦는 건, 얼룩 하나라도 들킬까 봐 무서운 거예요.
 == Shade · after stage T6 · you-saw-it
@@ -708,7 +708,7 @@ ko: 공연을 보여 주면 또 모르죠. 몇 주째 한 편도 못 봤거든�
 en: A costume parade! Everybody's somebody new, every round!
 vi: Diễu hành hóa trang! Mỗi hiệp, ai cũng hóa thành người khác!
 es: ¡Un desfile de disfraces! ¡En cada ronda, cada quien es alguien nuevo!
-zh: 换装游行！每一回合，大家都变成别人！
+zh: 换装游行！每一局，大家都变成别人！
 ja: 仮装パレード！ラウンドごとに、みんな別の誰かになるの！
 ko: 의상 퍼레이드요! 라운드마다 옷을 갈아입고 딴 인물이 되는 거예요!
 == Doorstep · before side stage S2 · how-many
@@ -723,7 +723,7 @@ ko: …의상은 몇 벌인데요?
 en: ALL of them.
 vi: TẤT CẢ.
 es: TODOS.
-zh: 每一套。
+zh: 全都换！
 ja: ぜんぶ。
 ko: 전부 다요.
 == Window · after side stage S2 · a-deal
@@ -731,7 +731,7 @@ ko: 전부 다요.
 en: Best show in weeks! A deal's a deal. I'm keeping the sunglasses, though.
 vi: Diễn hay nhất mấy tuần nay! Nè, trả thấu kính. Nhưng kính râm mình giữ.
 es: ¡La mejor función en semanas! Toma. Pero me quedo con tus lentes de sol.
-zh: 几个星期来最棒的表演！说话算话。不过墨镜归我了。
+zh: 几个星期来最棒的表演！说话算话，镜片还你。不过墨镜归我了。
 ja: 最高のショーだった！約束は約束。でも、サングラスはもらっとくね。
 ko: 몇 주 만에 최고의 공연이었어요! 약속은 지켜요. 대신 선글라스는 제 거예요.
 == Window · after side stage S2 · the-kingfisher
@@ -746,7 +746,7 @@ ko: 저 창문 보여요? 물총새가 저예요. Prismell이 유리를 직접 �
 en: It gave me this lens, too. It said: if they're going to look at you, shine.
 vi: Thấu kính này cũng là Prismell cho. Còn dặn: người ta đã nhìn thì cứ tỏa sáng.
 es: También me dio esta lente. Me dijo: si te van a mirar, brilla.
-zh: 这块镜片也是它送的。它说：既然都看着你，那就亮给大家看。
+zh: 这块镜片也是它送的。它说：既然大家都看着你，那就亮给他们看。
 ja: このレンズもくれた。「どうせ見られるなら、輝きなさい」って。
 ko: 이 렌즈도 줬어요. “어차피 다들 볼 거면, 반짝여 봐요”라면서요.
 == Window · after side stage S2 · obviously
@@ -1029,7 +1029,7 @@ ko: 그게 틀린 음이네요. Prismell을 회색으로 만든 거예요.
 en: Then we find it. Before it spoils anything else.
 vi: Vậy thì phải tìm cho ra nó, trước khi nó làm hỏng thêm thứ gì.
 es: Hay que encontrarla. Antes de que arruine algo más.
-zh: 那就去找到它。别让它再毁掉别的。
+zh: 那就去把它找出来。别让它再毁掉别的。
 ja: なら、見つけよう。ほかの何かを台なしにされる前に。
 ko: 그럼 우리가 찾아내요. 또 뭘 망치기 전에요.
 == Dusk · after stage T8 · bedtime
@@ -1150,7 +1150,7 @@ ko: 어두워졌어요. 다들 어둠 색깔이 참 곱다고 했어요.
 en: SOL's Keeper is back in tune. Five so far. Two to go.
 vi: Thú Giữ Nốt SON đã đúng nốt trở lại. Được năm rồi. Còn hai.
 es: El Guardián del SOL volvió a afinar. Van cinco. Faltan dos.
-zh: “索”的守音兽找回了音。这是第五只，还有两只。
+zh: “索”的守音兽找回了自己的音。这是第五只，还有两只。
 ja: 「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。
 ko: “솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요.
 == Night · after stage T8 · didnt-see
@@ -1329,7 +1329,7 @@ ko: 프리즘 창
 en: From Very Far Away
 vi: Từ Rất Xa
 es: Desde muy, muy lejos
-zh: 来自很远的地方
+zh: 隔着老远
 ja: ずっと遠くから
 ko: 아주 먼 곳에서
 = story.name.c5-t8 | name

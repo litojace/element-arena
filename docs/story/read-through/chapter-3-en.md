@@ -130,7 +130,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Hush |
 | Duskveil | _same_ | Mystowl! Which one's the real Inkpurr? And who's the gardener? |
 | Mystowl | _same_ | No spoilers, but this match ends well. |
-| Duskveil | _same_ | Which match? |
+| Duskveil | Which match? | What match? I asked about Inkpurr! |
 | Mystowl | _same_ | Yes. Also, hush. Teahouse rules. |
 | Old Plum | _same_ | Nine days I've waited for my tea. And now there's singing. |
 | Mystowl | Those are Echoes, left by old fights. Not Inkpurr's copies. | Those are Echoes, left by old tussles. Not Inkpurr's copies. |

@@ -12,7 +12,7 @@ ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예�
 en: It's gone wrong. Three are back in tune. It isn't helping much.
 vi: Giờ nó bị lệch. Ba Thú Giữ Nốt đã đúng nốt trở lại. Mà chẳng đỡ mấy.
 es: Ahora desafina. Tres Guardianes ya volvieron a afinar. No sirve de mucho.
-zh: 如今它跑调了。三只守音兽已经找回了音，可还是没好多少。
+zh: 如今它跑调了。三只守音兽已经找回了自己的音，可还是没好多少。
 ja: 今は、ずれている。三人は元の音に戻ったのに、たいして変わらない。
 ko: 지금은 어긋나 있어요. 키퍼 셋이 자기 음을 찾았는데도 별로 나아지지 않아요.
 == Opening · Previously, page 2
@@ -100,7 +100,7 @@ ko: 우리 키퍼예요. 걔가 자는 동안엔 다들 자꾸 잠들어요. 가
 en: The Hum sounds like a sentence missing its last word.
 vi: Tiếng Ngân nghe như một câu nói bị thiếu chữ cuối.
 es: El Son suena como una frase a la que le falta la última palabra.
-zh: 共鸣听起来，像一句话少了最后一个词。
+zh: 共鸣听起来，像一句话少了最后一个字。
 ja: ひびきは、最後のひとことが抜けた文みたいに聞こえる。
 ko: 울림이 꼭 마지막 단어가 빠진 문장처럼 들려요.
 == Opening · catch me
@@ -115,7 +115,7 @@ ko: 올라가는 길은 제가 알아요! 왜 맨날 뛰냐고요? 얘기가 길
 en: Anyway! Blink and you'll miss me. Literally.
 vi: Mà thôi! Chớp mắt là mất dấu mình. Theo nghĩa đen.
 es: ¡En fin! Parpadeas y ya no estoy. Literal.
-zh: 不说这个！一眨眼我就不见了。字面意思。
+zh: 不说这个！一眨眼，我就没影了。真的没影哦。
 ja: それはさておき！まばたきしたら消えてる。文字どおり。
 ko: 아무튼요! 눈 깜빡하면 사라져요. 진짜로요.
 = story.ch4.opening.catchMe | Astrabun
@@ -266,7 +266,7 @@ ko: —도망가요. 미안해요. 원래는 일찍 일어나는데요.
 en: And Echoes are chasing them. The copies our old tussles leave.
 vi: Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao do trận giao lưu cũ để lại đó.
 es: Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos.
-zh: 而且回响正在追它们，就是以前切磋留下来的那种分身。
+zh: 而且回响正在追它们，就是以前切磋留下来的残影。
 ja: しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。
 ko: 게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 분신들이요.
 = story.ch4.edge.bringBack | Dew
@@ -454,7 +454,7 @@ ko: 가만히 있으면 그리워져요. 그래서 가만히 안 있는 거예�
 en: But somebody has to sit still to make mochi.
 vi: Nhưng muốn làm mochi thì phải có người chịu ngồi yên.
 es: Pero el mochi no se hace a saltos. Alguien tiene que quedarse.
-zh: 可是做麻糬，就得坐得住。
+zh: 可是做麻薯，就得坐得住。
 ja: でも、おもちを作るには、誰かがじっとしてなきゃ。
 ko: 근데 떡을 만들려면 누군가는 가만히 있어야 해요.
 = story.ch4.bridge.anythingNice | Astrabun
@@ -468,14 +468,14 @@ ko: 그리고 아무도 Snoozaku한테 좋은 걸 갖다준 적이 없어요.
 en: So I'm making mochi. All night. Will you guard my mortar?
 vi: Nên mình sẽ giã mochi. Suốt đêm. Bạn canh cối giùm mình nha?
 es: Así que voy a hacer mochi. Toda la noche. ¿Me cuidas el mortero?
-zh: 所以我要捣麻糬，捣一整晚。帮我守着石臼？
+zh: 所以我要捣麻薯，捣一整晚。帮我守着石臼？
 ja: だからおもちをつくの。ひと晩じゅう。臼、守ってくれる？
 ko: 그래서 떡을 만들 거예요. 밤새요. 절구 좀 지켜 줄래요?
 = story.ch4.bridge.nightmares | Mystowl
 en: I foresee nightmares. They smelled the mochi. All of them.
 vi: Mình thấy ác mộng kéo tới. Tụi nó đánh hơi được mùi mochi rồi. Cả bầy luôn.
 es: Preveo pesadillas. Olieron el mochi. Todas.
-zh: 我预见到噩梦。它们闻到麻糬香了。一个不落，全来了。
+zh: 我预见到噩梦。它们闻到麻薯香了。一个不落，全来了。
 ja: 悪い夢が来るのが見える。おもちの匂いに気づいたんだ。ひとつ残らず。
 ko: 악몽이 몰려오는 게 보여요. 떡 냄새를 맡았네요. 전부 다요.
 == After stage T7 · done (new panel)
@@ -534,7 +534,7 @@ ko: 저 꿈속은 저도 안 보여요. 그러니 앞장서요. 이번엔 그쪽
 en: I'll bring the mochi!
 vi: Mình mang mochi theo!
 es: ¡Yo llevo el mochi!
-zh: 我带麻糬！
+zh: 我带麻薯！
 ja: おもち、持ってくね！
 ko: 떡은 제가 들고 갈게요!
 = story.ch4.nest.illLead | your reply
@@ -592,7 +592,7 @@ ko: 악몽이 빠져나갔어요. 근데 작았어요. 제가 크게 만든 거�
 en: Try this. It's mochi.
 vi: Ăn thử đi. Bánh mochi đó.
 es: Prueba esto. Es mochi.
-zh: 尝尝这个，是麻糬。
+zh: 尝尝这个，是麻薯。
 ja: 食べてみて。おもちだよ。
 ko: 이거 먹어 봐요. 떡이에요.
 = story.ch4.morning.justNice | Astrabun
@@ -636,14 +636,14 @@ ko: 씹으니까 숨어 버렸어요.
 en: I smelled mochi all the way from the Vale. So I dug up. Well, flew.
 vi: Ở tận Thung Lũng mà tui còn nghe mùi mochi. Nên tui đào lên. À, bay lên.
 es: Olí el mochi desde el Valle. Así que cavé hacia arriba. Bueno, volé.
-zh: 在山谷那边就闻到麻糬香了，我就挖上来了。呃，飞上来的。
+zh: 在山谷那边就闻到麻薯香了，我就挖上来了。呃，飞上来的。
 ja: 谷までおもちの匂いがしたんだ。で、掘って上がってきた。いや、飛んできた。
 ko: 골짜기까지 떡 냄새가 나더라. 그래서 파고 올라왔지. 아니, 날아서.
 = story.ch4.morning.inShifts | Wombolder
 en: Don't worry about the wobbly bit. The village sits on it in shifts.
 vi: Chỗ bị rung thì khỏi lo. Dân làng đang thay phiên nhau ngồi lên.
 es: ¿La parte que tiembla? La aldea se turna para sentarse ahí.
-zh: 晃的那块地方别担心。村里人轮班坐着呢。
+zh: 那块会晃的地方不用担心，村里人正轮班坐在上面压着呢。
 ja: 揺れるところなら心配いらない。村のみんなが交代で座ってる。
 ko: 흔들리는 자리는 걱정 마. 마을에서 교대로 앉아 있어.
 = story.ch4.morning.gotHungry | Tidefin
@@ -680,7 +680,7 @@ ko: 정원에서는 Duskveil이 “왁”을 끝까지 했어요. 아무도 없�
 en: FA's Keeper is back in tune. Four so far. Three to go.
 vi: Thú Giữ Nốt PHA đã đúng nốt trở lại. Được bốn rồi. Còn ba.
 es: El Guardián del FA volvió a afinar. Van cuatro. Faltan tres.
-zh: “发”的守音兽找回了音。这是第四只，还有三只。
+zh: “发”的守音兽找回了自己的音。这是第四只，还有三只。
 ja: 「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。
 ko: “파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요.
 == Four Clues · four clues (new first page)
@@ -760,7 +760,7 @@ ko: …아무것도? 하나도?
 en: Something's going around making the Hum wrong. So we find it.
 vi: Có thứ gì đó đi khắp nơi làm Tiếng Ngân lệch. Vậy tụi mình đi tìm nó.
 es: Algo anda por ahí desafinando el Son. Así que hay que encontrarlo.
-zh: 有什么东西到处跑，把共鸣弄跑调了。那咱们就去找到它。
+zh: 有什么东西到处跑，把共鸣弄跑调了。那咱们就去把它找出来。
 ja: 何かがうろついて、ひびきをずらしてる。だから、見つける。
 ko: 뭔가가 돌아다니면서 울림을 망치고 있어. 그러니 우리가 찾자.
 = story.ch4.evening.weStopIt | Tidefin
@@ -848,7 +848,7 @@ ko: {title} · 꿈꾸는 중
 en: a round of mochi
 vi: một cục mochi
 es: una bolita de mochi
-zh: 一团麻糬
+zh: 一团麻薯
 ja: おもち
 ko: 떡
 = story.line.c4TooMany | Snoozaku
@@ -940,7 +940,7 @@ ko: Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요.
 en: Keep the nightmares off the mochi. All night.
 vi: Đừng để ác mộng đụng vào mochi. Suốt cả đêm.
 es: Que las pesadillas no toquen el mochi. En toda la noche.
-zh: 别让噩梦碰到麻糬。守一整晚。
+zh: 别让噩梦碰到麻薯。守一整晚。
 ja: 悪い夢を、おもちに近づけないで。ひと晩じゅう。
 ko: 악몽이 떡에 손대지 못하게 해요. 밤새요.
 = story.why.c4-t8 | card

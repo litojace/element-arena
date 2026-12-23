@@ -28,3 +28,17 @@ what a player would misread.
 
 **Before the pull request:** look at the line on the map at 667×375, in
 Spanish and Vietnamese first.
+
+## Chinese lines the story settled that live on main
+
+One word for one thing: these go in the same pull request, so the game and the
+story don't call it by two names. The mochi lines (麻糬 → 麻薯: Astrabun's
+skills, Lobby lines and website card) are the Chinese reader's.
+
+| Key                      | New line                                    | Why                                                     |
+| ------------------------ | ------------------------------------------- | ------------------------------------------------------- |
+| `server.story.noEncore`  | 这一关没有返场。                            | An Encore is 返场                                       |
+| `server.story.encore`    | 先拿满三颗星，才能挑战返场。                | As above                                                |
+| `quips.halcyra.patience` | 瞄准，深呼吸，等……等……就是现在。            | 呼吸 alone isn't an instruction                         |
+| `storymap.*` (15 lines)  | in `../story/read-through/shared-words.txt` | 返场, 切磋, 组队, 剧情模式, 哆来咪                      |
+| the Spire in Chinese     | 尖塔                                        | Chapter 1 says 尖塔; the game says Spire, 尖塔 and 高塔 |

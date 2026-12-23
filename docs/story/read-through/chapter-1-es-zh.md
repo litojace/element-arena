@@ -21,7 +21,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Mi otro yo | _same_ | 另一个我 |
 | title | Hay nuevo título | Cambio de trono | _same_ | 新冠军 |
 | title | _same_ | Plan C | _same_ | C计划 |
-| title | _same_ | A la antigua | _same_ | 老规矩敲门 |
+| title | _same_ | A la antigua | 老规矩敲门 | 按老规矩敲门 |
 | title | _same_ | Sigue calientito | _same_ | 还热着呢 |
 
 ### Opening · page 1, the valley
@@ -96,7 +96,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | El plan A va por abajo. Yo cavo, tú me sigues. Sin definitivas: hacen ruido. | 那A计划改走地下。我来挖，你跟上，谁都别放大招。 | 那A计划改走地下。我来挖，你跟上，谁都别放大招，太吵。 |
 | Wombolder | _same_ | …Espera, ¿soy yo? Me veo genial. | _same_ | ……等等，那不是我吗？真有型。 |
 | Wombolder | _same_ | Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón. | _same_ | 哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。 |
-| Wombolder | _same_ | Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo. | _same_ | 它只是个分身。长得像我，打起来也像我，可它不是我。 |
+| Wombolder | _same_ | Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo. | 它只是个分身。长得像我，打起来也像我，可它不是我。 | 它只是个残影。长得像我，打起来也像我，可它不是我。 |
 | Wombolder | El Son desafina y andan sueltos. Gánales un amistoso y se calman. | El Son desafina y los Ecos andan sueltos. Gánales un amistoso y se calman. | _same_ | 共鸣跑调了，它们就到处乱跑。赢它们一场，就安静了。 |
 
 ### New page after stage T2, Plan A lands (P4)
@@ -152,7 +152,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Coach Cocoa | _same_ | ¿Los Ecos? No son monstruos. | _same_ | 回响？它们可不是怪物。 |
-| Coach Cocoa | Cada amistoso hace sonar La Spire, esa torre. Y a veces el sonido no se apaga. | Cada amistoso hace sonar la Spire, esa torre. Y a veces el sonido no se apaga. | _same_ | 每场切磋，远处那座Spire都会跟着响。有时候，那声音就一直停不下来。 |
+| Coach Cocoa | Cada amistoso hace sonar La Spire, esa torre. Y a veces el sonido no se apaga. | Cada amistoso hace sonar la Spire, esa torre. Y a veces el sonido no se apaga. | 每场切磋，远处那座Spire都会跟着响。有时候，那声音就一直停不下来。 | 每场切磋，远处那座尖塔都会跟着响。有时候，那声音就一直停不下来。 |
 | Coach Cocoa | _same_ | Eso es un Eco: un amistoso tan bueno que todavía sigue sonando. | _same_ | 那就是回响：有的切磋太精彩，到今天还在响。 |
 
 ### New page before side stage S2, The Undefeated Rump (P8b)
@@ -285,15 +285,15 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | El Son aún desafina. Pero el Guardián del DO ya no. Va uno. Faltan seis. | _same_ | 共鸣还在跑调。不过“哆”的守音兽找回了音。这是第一只，还有六只。 |
+| caption | _same_ | El Son aún desafina. Pero el Guardián del DO ya no. Va uno. Faltan seis. | 共鸣还在跑调。不过“哆”的守音兽找回了音。这是第一只，还有六只。 | 共鸣还在跑调。不过“哆”的守音兽找回了自己的音。这是第一只，还有六只。 |
 
 ### For One Day · last pages
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Esa noche, Acorn volvió a tararearle al pozo. | _same_ | 那天夜里，小Acorn又对着井哼了起来。 |
-| caption | _same_ | Esta vez, el pozo respondió tarareando. | _same_ | 这一次，井里哼着歌回应了。 |
-| caption | Capítulo 2 · Marea baja · Muy pronto | Capítulo 2 · Cuando baja la marea · Muy pronto | _same_ | 第2章 · 退潮 · 敬请期待 |
+| caption | _same_ | Esta vez, el pozo respondió tarareando. | 这一次，井里哼着歌回应了。 | 这一次，井里传来了回应的哼唱声。 |
+| caption | Capítulo 2 · Marea baja · Muy pronto | Capítulo 2 · Cuando baja la marea · Muy pronto | 第2章 · 退潮 · 敬请期待 | 第2章 · 退潮的时候 · 敬请期待 |
 
 ### The Keeper fight (stage T8) and the stage rule
 
@@ -329,8 +329,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | card | _(new)_ | Wombolder te está saludando. Así saluda. | _(new)_ | Wombolder在跟你打招呼。它打招呼就这样。 |
-| card | _same_ | Los Ecos son copias moradas. Sin ruido, o se cae el techo. | _same_ | 回响是英雄的紫色分身。动静小点，不然地道会塌！ |
-| card | _(new)_ | Saca a los Ecos de los hoyos de Pangrove y trepa a la columna. | _(new)_ | 请走Pangrove十二个洞里的回响，然后爬上石柱。 |
+| card | _same_ | Los Ecos son copias moradas. Sin ruido, o se cae el techo. | 回响是英雄的紫色分身。动静小点，不然地道会塌！ | 回响是英雄的紫色残影。动静小点，不然地道会塌！ |
+| card | _(new)_ | Saca a los Ecos de los hoyos de Pangrove y trepa a la columna. | _(new)_ | 把Pangrove十二个洞里的回响都请出去，然后爬上石柱。 |
 | card | _(new)_ | Muéstrale a Coach Cocoa que sabes pelear en equipo. | _(new)_ | 让Coach Cocoa瞧瞧，你会跟伙伴打配合。 |
 | card | _(new)_ | Quítale el título del campamento al Eco de Wombolder. | _(new)_ | 打败Wombolder的回响，拿下营地冠军。 |
 | card | _(new)_ | Cruza el cañón con Pangrove. Cuidado con las rocas. | _(new)_ | 和Pangrove一起冲过峡谷。小心落石。 |

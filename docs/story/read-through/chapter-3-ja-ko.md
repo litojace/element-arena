@@ -130,7 +130,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | しーっ | _same_ | 쉿 |
 | Duskveil | _same_ | Mystowl！本物のInkpurrはどれ？それと、庭師って誰？ | _same_ | Mystowl! 진짜 Inkpurr는 어느 쪽이에요? 그리고 정원사는 누구예요? |
 | Mystowl | _same_ | ネタバレなしで言うと、いい結末だよ。 | _same_ | 스포 안 할게요. 근데 결말 좋아요. |
-| Duskveil | _same_ | 結末って、なんの？ | _same_ | 무슨 결말이요? |
+| Duskveil | 結末って、なんの？ | なんの結末？Inkpurrのことを聞いたのに！ | 무슨 결말이요? | 무슨 결말이요? Inkpurr 얘길 물었는데요! |
 | Mystowl | _same_ | うん。あと、しーっ。茶屋のルール。 | _same_ | 네. 그리고 쉿. 찻집 규칙이에요. |
 | Old Plum | _same_ | お茶を待って、もう九日。おまけに今度は、歌まで聞こえるよ。 | _same_ | 차를 아흐레나 기다렸는데. 이젠 노래까지 들리는구먼. |
 | Mystowl | あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。 | あれはエコー。昔の手合わせが残していったもの。Inkpurrの分身じゃないよ。 | 저건 옛 싸움이 남긴 에코예요. Inkpurr의 분신이 아니에요. | 저건 옛 대련이 남긴 에코예요. Inkpurr의 분신이 아니에요. |

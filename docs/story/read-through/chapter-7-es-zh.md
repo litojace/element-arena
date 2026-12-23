@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _same_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
-| caption | _same_ | Seis Guardianes ya volvieron a afinar. | _same_ | 六只守音兽已经找回了音。 |
+| caption | _same_ | Seis Guardianes ya volvieron a afinar. | 六只守音兽已经找回了音。 | 六只守音兽已经找回了自己的音。 |
 | caption | _same_ | En algún lugar se esconde una nota equivocada. Todos la andan cazando. | _same_ | 有个错音躲在某个地方。大家都在追它。 |
 
 ### Opening · Previously, page 2
@@ -120,7 +120,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Voltkit | _same_ | Se me erizó el pelo. Eso nunca es buena señal. | _same_ | 我的毛全竖起来了。准没好事。 |
-| Coilemur | _same_ | ¡Una descarga! Despierta a los Ecos: las copias que dejan los amistosos. | _same_ | 电涌来了！它会唤醒回响，就是切磋后留下的那些分身。 |
+| Coilemur | _same_ | ¡Una descarga! Despierta a los Ecos: las copias que dejan los amistosos. | 电涌来了！它会唤醒回响，就是切磋后留下的那些分身。 | 电涌来了！它会唤醒回响，就是切磋后留下的那些残影。 |
 | Coilemur | _same_ | Despiertan todos. Con carga completa. ¡Y es todos contra todos! | _same_ | 全醒了，还个个满电。谁跟谁都不是一伙的！ |
 
 ### After stage T2 · Listen · out
@@ -175,8 +175,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _same_ | Y aun con las siete, el Son es una frase a la que le falta la última palabra. | _same_ | 就算七个音都响，共鸣还是像一句话少了最后一个词。 |
-| Voltkit | _same_ | ¡¿Y cuál es esa palabra?! | _same_ | 那到底是哪个词？！ |
+| Auralynx | _same_ | Y aun con las siete, el Son es una frase a la que le falta la última palabra. | 就算七个音都响，共鸣还是像一句话少了最后一个词。 | 就算七个音都响，共鸣还是像一句话少了最后一个字。 |
+| Voltkit | _same_ | ¡¿Y cuál es esa palabra?! | 那到底是哪个词？！ | 那到底是哪个字？！ |
 | Auralynx | _same_ | …Esperaba que tú supieras. | _same_ | ……我还指望你知道呢。 |
 
 ### After stage T2 · Listen · to-the-tram
@@ -184,7 +184,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Auralynx | _same_ | El tranvía llega casi hasta el Anillo. Si es que anda. | _same_ | 电车几乎能一直开到导电环。前提是它开得动。 |
-| Coilemur | _same_ | Su barra se zafó del cable. Hay que ponerla de nuevo, desde el techo. | _same_ | 车顶的集电杆离开电线了。爬上车库屋顶，就能接回去。 |
+| Coilemur | _same_ | Su barra se zafó del cable. Hay que ponerla de nuevo, desde el techo. | 车顶的集电杆离开电线了。爬上车库屋顶，就能接回去。 | 车顶的集电杆脱线了。爬上车库屋顶，就能接回去。 |
 
 ### After stage T2 · Listen · one-is-mine
 
@@ -433,7 +433,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Fizz | _same_ | ¡Pero yo soné primero! | _same_ | 不过是我先响的！ |
+| Fizz | _same_ | ¡Pero yo soné primero! | 不过是我先响的！ | 先响的可是我！ |
 | Crackle | _same_ | …Claro que no. | _same_ | ……才不是。 |
 | Fizz | _same_ | ¡CLARO que sí! | _same_ | 就是！ |
 
@@ -456,7 +456,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | Las dos mitades se encendieron a la vez. Juntar los calcetines va a tardar más. | _same_ | 两半镇子同时亮了灯。袜子要凑成双，恐怕还得等等。 |
+| caption | _same_ | Las dos mitades se encendieron a la vez. Juntar los calcetines va a tardar más. | 两半镇子同时亮了灯。袜子要凑成双，恐怕还得等等。 | 镇子两边同时亮了灯。袜子要凑成双，恐怕还得等等。 |
 
 ### After stage T8 · The Next Note · a-pair
 
@@ -496,7 +496,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno. | _same_ | “西”的守音兽找回了音。七个音都齐了，一个也不差。 |
+| caption | _same_ | Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno. | “西”的守音兽找回了音。七个音都齐了，一个也不差。 | “西”的守音兽找回了自己的音。七个音都齐了，一个也不差。 |
 
 ### After stage T8 · The Last Note · wasnt-it
 
@@ -538,7 +538,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | Todos la oyeron. Al amanecer, quienes la cazaban ya estaban en el Anillo. | _same_ | 那一声，大家都听见了。天亮时，追错音的人全到了导电环。 |
+| caption | _same_ | Todos la oyeron. Al amanecer, quienes la cazaban ya estaban en el Anillo. | 那一声，大家都听见了。天亮时，追错音的人全到了导电环。 | 那一声，大家都听见了。天亮时，一路追着错音的伙伴们全到了导电环。 |
 
 ### After stage T8 · The Last Note · so-where
 
@@ -633,7 +633,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Notebook | _same_ | Fizz y Crackle no se escuchaban. Ahora llevan el mismo compás. | _same_ | Fizz和Crackle以前听不见对方。现在，它们合上了同一个节拍。 |
-| Notebook | _same_ | Algo contestó a la séptima nota. Venía de donde empezaste el viaje. | _same_ | 有什么回应了第七个音。声音来自你最初出发的地方。 |
+| Notebook | _same_ | Algo contestó a la séptima nota. Venía de donde empezaste el viaje. | 有什么回应了第七个音。声音来自你最初出发的地方。 | 有个声音回应了第七个音，就来自你最初出发的地方。 |
 
 ### The Encore, one line on its card
 

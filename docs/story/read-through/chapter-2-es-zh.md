@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _same_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
-| caption | _same_ | Ahora desafina. Un Guardián ya volvió a afinar. Faltan seis. | _same_ | 如今它跑调了。一只守音兽已经找回了音。还有六只。 |
+| caption | _same_ | Ahora desafina. Un Guardián ya volvió a afinar. Faltan seis. | 如今它跑调了。一只守音兽已经找回了音。还有六只。 | 如今它跑调了。一只守音兽已经找回了自己的音。还有六只。 |
 
 ### Opening · Previously, page 2
 
@@ -57,7 +57,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | _same_ | Bueno. Eres veloz. Para ser de tierra firme. | _same_ | 行吧，你挺快的。在陆地生物里算。 |
+| Tidefin | _same_ | Bueno. Eres veloz. Para ser de tierra firme. | 行吧，你挺快的。在陆地生物里算。 | 行吧，你挺快的。以陆地生物来说。 |
 | Glacelle | _same_ | Hola. Soy Glacelle. Eso que pasó corriendo es Tidefin. Siempre es así. | _same_ | 嗨，我是Glacelle。那是Tidefin。它一直都这样。 |
 | Glacelle | _same_ | Son Ecos. Nos copian la cara y hasta las palabras. | _same_ | 那是回响。它们会模仿我们，长相、说话都学。 |
 | Tidefin | _same_ | ¡Oye! ¡Esa frase es MÍA! | _same_ | 喂！那是我的台词！ |
@@ -79,7 +79,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _same_ | Allá la corriente está fuerte. Volví por, este… el pergamino. | _same_ | 外面水流太急了。我回来是为了，呃……拿卷轴。 |
 | Glacelle | _same_ | El pergamino lo tienes tú. | _same_ | 卷轴就在你手上呀。 |
 | Tidefin | _same_ | …Entonces volví por nada. Obviamente. | _same_ | ……那我就是没事回来一趟。当然啦。 |
-| Tidefin | _same_ | Y no me caí. Dejé ganar a la ola. | _same_ | 还有，我没摔倒。我是让那个浪赢的。 |
+| Tidefin | _same_ | Y no me caí. Dejé ganar a la ola. | 还有，我没摔倒。我是让那个浪赢的。 | 还有，我没摔倒。我是让着那个浪。 |
 | Glacelle | _same_ | Ya vuelve el agua. Y trae Ecos montados en la ola. | _same_ | 水又来了。浪头上还骑着几个回响。 |
 
 ### Before side stage S2 · the roof
@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Bosun | _same_ | ¡Techo despejado, capitán! …El barco sigue ahí arriba. | _same_ | 屋顶清空了，船长！……船还在上面。 |
-| Captain Barnacle | _same_ | Déjalo ahí. La marea lo bajará cuando esté de mejor humor. | _same_ | 先放着吧。等潮水心情好了，会把它接下来的。 |
+| Captain Barnacle | _same_ | Déjalo ahí. La marea lo bajará cuando esté de mejor humor. | 先放着吧。等潮水心情好了，会把它接下来的。 | 先放着吧。等潮水心情好了，自然会把它送下来。 |
 
 ### After stage T3 · the slide
 
@@ -129,7 +129,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Tidefin | _same_ | Espera. ¿Este musgo… está roncando? | _same_ | 等等。这团苔藓……在打呼噜？ |
-| Tidefin | Hay una nota en el musgo: “Me debes un amistoso. Terradon”. | Hay una carta en el musgo: “Me debes un amistoso. Terradon”. | _same_ | 苔藓上别着张纸条：“你还欠我一场切磋。Terradon” |
+| Tidefin | Hay una nota en el musgo: “Me debes un amistoso. Terradon”. | Hay una carta en el musgo: “Me debes un amistoso. Terradon”. | 苔藓上别着张纸条：“你还欠我一场切磋。Terradon” | 苔藓上别着张纸条：“你还欠我一场切磋。——Terradon” |
 | Mossloth | _same_ | Despiértame para la partida… o la otra. | _same_ | 开打再叫我…或者下一局再叫。 |
 | Tidefin | _same_ | Además, la marea se está comiendo tus plantitas. | _same_ | 还有，潮水要把你的小苗吞掉啦。 |
 | Mossloth | _same_ | Se arreglará solo. Las cosas crecen. | _same_ | 会自己好起来的……该长的总会长…… |
@@ -225,7 +225,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | El Guardián del RE volvió a afinar. Van dos. Faltan cinco. | _same_ | “来”的守音兽找回了音。这是第二只，还有五只。 |
+| caption | _same_ | El Guardián del RE volvió a afinar. Van dos. Faltan cinco. | “来”的守音兽找回了音。这是第二只，还有五只。 | “来”的守音兽找回了自己的音。这是第二只，还有五只。 |
 
 ### The bottle
 
@@ -254,7 +254,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Glacelle | _same_ | Vayan ustedes dos. Alguien tiene que hacerle a Tidelotl un tobogán más largo. | _same_ | 你们俩去吧。总得有谁给Tidelotl修一个更长的滑梯。 |
+| Glacelle | _same_ | Vayan ustedes dos. Alguien tiene que hacerle a Tidelotl un tobogán más largo. | 你们俩去吧。总得有谁给Tidelotl修一个更长的滑梯。 | 你们俩去吧。总得有人给Tidelotl修一个更长的滑梯。 |
 | Tidelotl | _same_ | Por orden de la Corona: ¡REGRESEN! …Por favor. | _same_ | 王室有令：一定要回来！……求你们了。 |
 | Tidefin | _same_ | …¿Vienes? | _same_ | ……一起走吗？ |
 
@@ -264,7 +264,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | label | _same_ | {title} · EN PÁNICO | _same_ | {title} · 慌成一团 |
 | label | _same_ | {title} · A SALVO | _same_ | {title} · 安心了 |
-| label | _same_ | Tidelotl pega un 50% más fuerte. | _same_ | Tidelotl 的每一击伤害都多 50%。 |
+| label | _same_ | Tidelotl pega un 50% más fuerte. | Tidelotl 的每一击伤害都多 50%。 | Tidelotl的每一击伤害都多 50%。 |
 | goal | _same_ | ¡Burbuja del rey! Denle tres golpes cada quien. | _same_ | 国王的泡泡：每人打三下！ |
 | Tidefin | Tidefin: ¡Sigue machacando ataque! ¡Ya voy! | Tidefin: ¡No dejes de atacar! ¡Ya voy! | _same_ | Tidefin：继续狂按攻击！我来啦！ |
 | Glacelle | Glacelle: Sigue machacando ataque. Yo me encargo. | Glacelle: No dejes de atacar. Yo me encargo. | _same_ | Glacelle：继续狂按攻击。交给我。 |
@@ -274,7 +274,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _same_ | Tidefin: ¡Ya salí! ¡Gracias! | _same_ | Tidefin：我出来啦！谢谢！ |
 | Glacelle | _same_ | Glacelle: Hace frío ahí adentro. Gracias. | _same_ | Glacelle：里面好冷。谢谢。 |
 | Tidefin | _same_ | Tidefin: Otra vez. Más rápido. | _same_ | Tidefin：再来。快一点。 |
-| caption | _same_ | Tidelotl deja volver la marea. | _same_ | Tidelotl 让潮水回来了。 |
+| caption | _same_ | Tidelotl deja volver la marea. | Tidelotl 让潮水回来了。 | Tidelotl让潮水回来了。 |
 
 ### The stages' names, at the end of a briefing's first line
 
@@ -306,7 +306,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | _same_ | Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey. | _same_ | 让Tidelotl搁浅在岛上。然后戳破朋友们的泡泡，还有国王的泡泡。 |
+| goal | _same_ | Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey. | 让Tidelotl搁浅在岛上。然后戳破朋友们的泡泡，还有国王的泡泡。 | 引Tidelotl扑上小岛，让它搁浅。再戳破泡泡，救出朋友和国王。 |
 
 ### The Notebook, "So far"
 

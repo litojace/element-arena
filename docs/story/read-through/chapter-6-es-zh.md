@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _same_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
-| caption | _same_ | Cinco Guardianes ya volvieron a afinar. | _same_ | 五只守音兽已经找回了音。 |
+| caption | _same_ | Cinco Guardianes ya volvieron a afinar. | 五只守音兽已经找回了音。 | 五只守音兽已经找回了自己的音。 |
 | caption | _same_ | En algún lugar se esconde una nota equivocada. Todos la andan cazando. | _same_ | 有个错音躲在某个地方。大家都在追它。 |
 
 ### Opening · Previously, page 2
@@ -24,7 +24,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | title | _same_ | Ven, baja | _same_ | 下来吧 |
-| caption | _same_ | Picos de Cera. No hay un solo fogón caliente. Algo se ríe allá arriba. | _same_ | 烛蜡峰。家家户户的炉子都是冷的。上面有什么在笑。 |
+| caption | _same_ | Picos de Cera. No hay un solo fogón caliente. Algo se ríe allá arriba. | 烛蜡峰。家家户户的炉子都是冷的。上面有什么在笑。 | 烛蜡峰。家家户户的炉子都是冷的。山顶上有个声音在笑。 |
 
 ### Before stage T1 · Come Down · Why you are here, in one line: small, under the small light
 
@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos. | _same_ | 里面还有两个回响在玩。就是切磋完会留下来的那种分身。 |
+| Cindrake | _same_ | Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos. | 里面还有两个回响在玩。就是切磋完会留下来的那种分身。 | 里面还有两个回响在玩。就是切磋完会留下来的那种残影。 |
 | Cindrake | _same_ | Ayúdame a sacarlos. Después le voy a gritar al cielo. | _same_ | 帮我把它们赶走。然后我要冲着天空大吼。 |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -415,7 +415,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | Entonces te haremos hablar. | _same_ | 那就打到你说为止。 |
+| Cindrake | _same_ | Entonces te haremos hablar. | 那就打到你说为止。 | 那就切磋到你肯说为止。 |
 
 ### Before stage T8 · What For? Soup? · then close: Pyranda steps out, and the laugh comes late
 
@@ -588,7 +588,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | El Guardián del LA volvió a afinar. Van seis. Falta uno. | _same_ | “拉”的守音兽找回了音。这是第六只，还有一只。 |
+| caption | _same_ | El Guardián del LA volvió a afinar. Van seis. Falta uno. | “拉”的守音兽找回了音。这是第六只，还有一只。 | “拉”的守音兽找回了自己的音。这是第六只，还有一只。 |
 
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 

@@ -12,7 +12,7 @@ ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예�
 en: It's gone wrong. One Keeper is back in tune. Six to go.
 vi: Giờ nó bị lệch. Một Thú Giữ Nốt đã đúng nốt trở lại. Còn sáu.
 es: Ahora desafina. Un Guardián ya volvió a afinar. Faltan seis.
-zh: 如今它跑调了。一只守音兽已经找回了音。还有六只。
+zh: 如今它跑调了。一只守音兽已经找回了自己的音。还有六只。
 ja: 今は、ずれている。一人は元の音に戻った。残りは六人。
 ko: 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 찾았어요. 여섯이 남았어요.
 == Opening · Previously, page 2
@@ -151,7 +151,7 @@ ko: …친척일지도 몰라요.
 en: Okay. You're fast. For a land creature.
 vi: Được. Bạn nhanh đó. So với dân trên cạn.
 es: Bueno. Eres veloz. Para ser de tierra firme.
-zh: 行吧，你挺快的。在陆地生物里算。
+zh: 行吧，你挺快的。以陆地生物来说。
 ja: うん。速いね。陸の生き物にしては。
 ko: 인정. 빠르네요. 육지 생물치고는요.
 = story.ch2.pearls.hello | Glacelle
@@ -237,7 +237,7 @@ ko: …그럼 그냥 돌아온 거예요. 당연하죠.
 en: And I didn't fall. I let the wave win.
 vi: Với lại mình đâu có té. Mình nhường con sóng thôi.
 es: Y no me caí. Dejé ganar a la ola.
-zh: 还有，我没摔倒。我是让那个浪赢的。
+zh: 还有，我没摔倒。我是让着那个浪。
 ja: それに、転んだんじゃない。波に勝たせてあげたんだ。
 ko: 그리고 넘어진 거 아니에요. 파도한테 져 준 거예요.
 = story.ch2.wreck.riding | Glacelle
@@ -281,7 +281,7 @@ ko: 지붕 정리 끝났습니다, 선장님! …배는 아직 위에 있지만�
 en: Leave it there. The tide will bring it down when it's in a better mood.
 vi: Cứ để đó. Khi nào thủy triều vui lại, nó sẽ đưa tàu xuống.
 es: Déjalo ahí. La marea lo bajará cuando esté de mejor humor.
-zh: 先放着吧。等潮水心情好了，会把它接下来的。
+zh: 先放着吧。等潮水心情好了，自然会把它送下来。
 ja: そのままでいい。潮の機嫌が直れば、下ろしてくれるさ。
 ko: 그냥 둬요. 밀물이 기분 풀리면 내려 줄 거예요.
 == After stage T3 · the slide
@@ -383,7 +383,7 @@ ko: 잠깐만요. 이 이끼… 코 골고 있어요?
 en: There's a letter pinned to the moss. “You owe me a tussle. Terradon.”
 vi: Có mẩu giấy ghim trên rêu: “Bạn già còn nợ tôi một trận giao lưu đó. Terradon.”
 es: Hay una carta en el musgo: “Me debes un amistoso. Terradon”.
-zh: 苔藓上别着张纸条：“你还欠我一场切磋。Terradon”
+zh: 苔藓上别着张纸条：“你还欠我一场切磋。——Terradon”
 ja: コケにメモが留めてある。「手合わせの約束、まだじゃぞ。Terradon」
 ko: 이끼에 쪽지가 꽂혀 있네요. “나한테 대련 한판 빚졌네. Terradon.”
 = quips.mossloth.wakeMe | Mossloth
@@ -681,7 +681,7 @@ ko: 그날 밀물은 딱 제시간에 왔어요. 다른 친구들도 모두요.
 en: RE's Keeper is back in tune. Two so far. Five to go.
 vi: Thú Giữ Nốt RÊ đã đúng nốt trở lại. Được hai rồi. Còn năm.
 es: El Guardián del RE volvió a afinar. Van dos. Faltan cinco.
-zh: “来”的守音兽找回了音。这是第二只，还有五只。
+zh: “来”的守音兽找回了自己的音。这是第二只，还有五只。
 ja: 「レ」のキーパーが元の音に戻った。これで二人。残りは五人。
 ko: “레”의 키퍼가 자기 음을 찾았어요. 이제 둘. 다섯이 남았어요.
 == The bottle
@@ -748,7 +748,7 @@ ko: 물 건너 잉크병 정원의 등불이 하나씩 꺼졌어요. 그러더�
 en: You two go. Somebody has to build Tidelotl a longer slide.
 vi: Hai bạn đi đi. Phải có người ở lại làm cho Tidelotl cái cầu trượt dài hơn.
 es: Vayan ustedes dos. Alguien tiene que hacerle a Tidelotl un tobogán más largo.
-zh: 你们俩去吧。总得有谁给Tidelotl修一个更长的滑梯。
+zh: 你们俩去吧。总得有人给Tidelotl修一个更长的滑梯。
 ja: ふたりで行って。わたしは残って、Tidelotlにもっと長いすべり台を作るから。
 ko: 둘이 다녀와요. 누군가는 Tidelotl한테 더 긴 미끄럼틀을 만들어 줘야죠.
 = story.ch2.night.comeBack | Tidelotl
@@ -784,7 +784,7 @@ ko: {title} · 이제 안심
 en: Tidelotl hits 50% harder.
 vi: Tidelotl đánh đau hơn 50%.
 es: Tidelotl pega un 50% más fuerte.
-zh: Tidelotl 的每一击伤害都多 50%。
+zh: Tidelotl的每一击伤害都多 50%。
 ja: Tidelotlの攻撃が50%強くなる。
 ko: Tidelotl의 공격이 50% 더 아파요.
 = story.keeper.kingsBubble | goal
@@ -854,7 +854,7 @@ ko: Tidefin: 다시요. 더 빠르게.
 en: Tidelotl lets the tide come back.
 vi: Tidelotl cho thủy triều quay về.
 es: Tidelotl deja volver la marea.
-zh: Tidelotl 让潮水回来了。
+zh: Tidelotl让潮水回来了。
 ja: Tidelotlは、潮が戻るのを許した。
 ko: Tidelotl이 바닷물을 돌아오게 해 줬어요.
 == The stages' names, at the end of a briefing's first line
@@ -976,7 +976,7 @@ ko: 왕은 모두 나가래요. 남아서 무슨 일인지 알아봐요.
 en: Lead Tidelotl's dive onto an island to strand it. Then pop your friends out, and the king.
 vi: Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng để cứu đồng đội và nhà vua.
 es: Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey.
-zh: 让Tidelotl搁浅在岛上。然后戳破朋友们的泡泡，还有国王的泡泡。
+zh: 引Tidelotl扑上小岛，让它搁浅。再戳破泡泡，救出朋友和国王。
 ja: Tidelotlを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。
 ko: Tidelotl을 섬에 좌초시켜요. 그다음 친구들의 거품과 왕의 거품을 터뜨려요.
 == The Notebook, "So far"

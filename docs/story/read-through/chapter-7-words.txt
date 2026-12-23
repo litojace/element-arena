@@ -12,7 +12,7 @@ ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예�
 en: Six are back in tune.
 vi: Sáu Thú Giữ Nốt đã đúng nốt trở lại.
 es: Seis Guardianes ya volvieron a afinar.
-zh: 六只守音兽已经找回了音。
+zh: 六只守音兽已经找回了自己的音。
 ja: 六人は、元の音に戻った。
 ko: 키퍼 여섯이 자기 음을 찾았어요.
 = story.ch7.previously.hunting | caption
@@ -252,7 +252,7 @@ ko: 털이 곤두서요. 좋은 징조일 리가 없어요.
 en: A surge! It wakes the Echoes: the copies our tussles leave behind.
 vi: Sóng điện tới kìa! Nó đánh thức Echo, mấy bản sao còn lại sau trận giao lưu.
 es: ¡Una descarga! Despierta a los Ecos: las copias que dejan los amistosos.
-zh: 电涌来了！它会唤醒回响，就是切磋后留下的那些分身。
+zh: 电涌来了！它会唤醒回响，就是切磋后留下的那些残影。
 ja: 電気の波だ！エコーが起きちゃう。手合わせのあとに残る、分身たちだよ。
 ko: 전기가 밀려와요! 에코가 깨어나요. 대련하고 나면 남는 분신들이요.
 = story.ch7.roof.everyOne | Coilemur
@@ -365,14 +365,14 @@ ko: 음은 일곱. 속성은 아홉. 두 개가 모자라요. …저만 이상�
 en: And even then, the Hum's a sentence missing its last word.
 vi: Mà dù có đủ bảy nốt, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.
 es: Y aun con las siete, el Son es una frase a la que le falta la última palabra.
-zh: 就算七个音都响，共鸣还是像一句话少了最后一个词。
+zh: 就算七个音都响，共鸣还是像一句话少了最后一个字。
 ja: 七つそろっても、ひびきはまだ、最後のひとことが出てこない感じなんだ。
 ko: 일곱이 다 울려도, 울림은 마지막 단어가 빠진 문장 같아요.
 = story.ch7.listen.whatWord | Voltkit
 en: So what's the word?!
 vi: Vậy chữ đó là chữ gì?!
 es: ¡¿Y cuál es esa palabra?!
-zh: 那到底是哪个词？！
+zh: 那到底是哪个字？！
 ja: で、そのひとことって何？！
 ko: 그래서 그 단어가 뭔데요?!
 = story.ch7.listen.hopedYouKnew | Auralynx
@@ -394,7 +394,7 @@ ko: 전차를 타면 링 근처까지 가요. 움직이기만 하면요.
 en: Its pole came off the wire. We can put it back, up on the depot roof.
 vi: Cái cần trên nóc tàu tuột khỏi dây điện rồi. Lên mái trạm gắn lại là được.
 es: Su barra se zafó del cable. Hay que ponerla de nuevo, desde el techo.
-zh: 车顶的集电杆离开电线了。爬上车库屋顶，就能接回去。
+zh: 车顶的集电杆脱线了。爬上车库屋顶，就能接回去。
 ja: ポールが電線から外れてるんだ。車庫の屋根に上がれば、戻せるよ。
 ko: 전차 막대가 전선에서 빠졌어요. 차고 지붕에 올라가면 다시 끼울 수 있어요.
 == After stage T2 · Listen · one-is-mine
@@ -947,7 +947,7 @@ ko: 둘 다 다음 음 쪽으로 당기고 있었네.
 en: I rang first, though!
 vi: Nhưng mà ta ngân trước!
 es: ¡Pero yo soné primero!
-zh: 不过是我先响的！
+zh: 先响的可是我！
 ja: でも先に鳴ったのはこっち！
 ko: 그래도 내가 먼저 울렸어!
 = story.ch7.answer.didNot | Crackle
@@ -1006,7 +1006,7 @@ ko: …받았어. …이거, 그리웠어.
 en: Both halves of town lit up at once. The socks may take longer.
 vi: Cả hai nửa phố cùng sáng đèn. Còn gom vớ cho đủ đôi thì chắc phải lâu hơn.
 es: Las dos mitades se encendieron a la vez. Juntar los calcetines va a tardar más.
-zh: 两半镇子同时亮了灯。袜子要凑成双，恐怕还得等等。
+zh: 镇子两边同时亮了灯。袜子要凑成双，恐怕还得等等。
 ja: 町の両側に、いっせいに明かりがついた。くつ下がそろうのは、もう少し先。
 ko: 마을 양쪽에 한꺼번에 불이 켜졌어요. 양말 짝 맞추기는 좀 더 걸리겠죠.
 == After stage T8 · The Next Note · a-pair
@@ -1082,7 +1082,7 @@ ko: 시~
 en: TI's Keepers are back in tune. That's all seven. None to go.
 vi: Thú Giữ Nốt SI đã đúng nốt trở lại. Vậy là đủ bảy. Không còn thiếu ai.
 es: Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno.
-zh: “西”的守音兽找回了音。七个音都齐了，一个也不差。
+zh: “西”的守音兽找回了自己的音。七个音都齐了，一个也不差。
 ja: 「シ」のキーパーが元の音に戻った。これで七つ。もう残りはない。
 ko: “시”의 키퍼가 자기 음을 찾았어요. 이제 일곱. 모두 찾았어요.
 == After stage T8 · The Last Note · wasnt-it
@@ -1172,7 +1172,7 @@ ko: …그럼 돌아가자.
 en: Everyone had heard it. By dawn, the whole hunt was at the Ring.
 vi: Ai cũng nghe thấy nốt đó. Tới rạng sáng, cả đoàn săn đã lên Vòng Dẫn Điện.
 es: Todos la oyeron. Al amanecer, quienes la cazaban ya estaban en el Anillo.
-zh: 那一声，大家都听见了。天亮时，追错音的人全到了导电环。
+zh: 那一声，大家都听见了。天亮时，一路追着错音的伙伴们全到了导电环。
 ja: あの音は、みんなに聞こえた。夜明けには、追っていた全員がリングに集まった。
 ko: 모두가 그 음을 들었어요. 날이 밝자, 쫓던 이들이 다 링에 모였어요.
 == After stage T8 · The Last Note · so-where
@@ -1463,7 +1463,7 @@ ko: Fizz와 Crackle은 서로를 못 들었어요. 이제는 한 박자로 울�
 en: Something answered the seventh note. It came from where you first set out.
 vi: Có gì đó đáp lại nốt thứ bảy. Nó vọng tới từ nơi bạn bắt đầu chuyến đi.
 es: Algo contestó a la séptima nota. Venía de donde empezaste el viaje.
-zh: 有什么回应了第七个音。声音来自你最初出发的地方。
+zh: 有个声音回应了第七个音，就来自你最初出发的地方。
 ja: 七つ目の音に、何かが返事をした。きみが旅を始めた場所からだった。
 ko: 일곱 번째 음에 뭔가가 대답했어요. 내가 처음 출발한 곳에서요.
 == The Encore, one line on its card
