@@ -19,3 +19,4 @@ Also:
 - `<champion>/<champion>-skins.png`: the four moves with no skin, Goldmend, the Mythical and Wa no Kokoro (Mossloth also Grand Prix, a white skill colour).
 - `four-at-once/light.png`, `four-at-once/dark-low.png`: two 2v2 fights where all four cast at once; light court on High, dark court on Low.
 - `after-ultimates-18.png`: moments of Mossloth and Pangrove before and after `claude/ultimates-18` was merged in. Only main's moss ring and the plate icons under the feet change.
+- `faces-before-after.png`: the caster up close, aiming eight ways, before and after no move starts on or crosses its face (Shadopus, Pangrove, Mossloth; the other three had nothing to fix).
