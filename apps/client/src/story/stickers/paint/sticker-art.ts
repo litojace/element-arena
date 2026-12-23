@@ -8,8 +8,9 @@ import type { CharacterId } from "@arena/shared";
 import { creatureSvgRenderer, type Mood } from "../../../creature-design";
 import {
   championFigures,
-  eyelessFigure,
+  figureWithout,
   type Figure,
+  type PartsOff,
   type Pose,
 } from "./champion-figure";
 import { HUM } from "../../fawnfare/dress";
@@ -115,8 +116,8 @@ function fawn(c: Ctx, f: Figure, p: KeeperPlace) {
 export interface StickerArt {
   /** The champion poses it needs, painted before it is drawn. */
   poses?: readonly Pose[];
-  /** A champion it draws its own eyes on; its picture comes after the poses. */
-  eyeless?: CharacterId;
+  /** A champion less some parts; its picture comes after the poses. */
+  partsOff?: PartsOff;
   /** Fawnfare, in this pose; its picture comes last. */
   fawn?: FawnOrder;
   draw(c: Ctx, figures: Figure[]): void;
@@ -136,7 +137,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c1-nap": {
-    eyeless: "terradon",
+    partsOff: { champion: "terradon", without: ["eyes"] },
     draw(c, [turtle]) {
       champion(c, turtle, { x: 112, top: 16, w: 284, bust: 238 }, asleep);
       marks.snore(c, 184, 82, 26);
@@ -164,7 +165,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
 
   /* ---- Chapter 2: the tide ---- */
   "c2-awkward": {
-    eyeless: "tidefin",
+    partsOff: { champion: "tidefin", without: ["eyes"] },
     draw(c, [fish]) {
       champion(c, fish, { x: 128, top: 2, w: 236, bust: 236 }, awkward);
       marks.drop(c, 212, 50, 21, 0.2);
@@ -192,10 +193,10 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c2-oops": {
-    poses: [{ champion: "glacelle", pose: "idle", at: 0.3, mood: "happy" }],
+    poses: [{ champion: "glacelle", pose: "idle", at: 0.9, mood: "happy" }],
     draw(c, [moth]) {
       // Whole: her body is small under so round a head.
-      champion(c, moth, { x: 122, top: 10, w: 172 });
+      champion(c, moth, { x: 122, top: 11, w: 165 });
       marks.drop(c, 206, 50, 21, 0.25);
     },
   },
@@ -239,9 +240,10 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c3-not-cute": {
-    poses: [{ champion: "duskveil", pose: "idle", at: 0.3, mood: "focus" }],
+    // Their lantern (their "tail" part) would show as a scrap at the hem.
+    partsOff: { champion: "duskveil", without: ["tail"], mood: "focus" },
     draw(c, [ghost]) {
-      champion(c, ghost, { x: 142, top: 18, w: 250, bust: 240 });
+      champion(c, ghost, { x: 117, top: 16, w: 344, bust: 239 });
       marks.vein(c, 208, 62, 22);
     },
   },
@@ -270,7 +272,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c4-surprise": {
     poses: [{ champion: "mystowl", pose: "idle", at: 0.3 }],
     draw(c, [owl]) {
-      champion(c, owl, { x: 122, top: 20, w: 214, bust: 240 });
+      champion(c, owl, { x: 122, top: 21.5, w: 214, bust: 240 });
       marks.bang(c, 218, 160, 66, 0.18);
     },
   },
@@ -367,7 +369,7 @@ export async function drawSticker(c: Ctx, id: string) {
   const art = STICKER_ART[id];
   if (!art) throw new Error(`sticker-art: no drawing for the sticker "${id}"`);
   const figures = await championFigures(art.poses ?? []);
-  if (art.eyeless) figures.push(await eyelessFigure(art.eyeless));
+  if (art.partsOff) figures.push(await figureWithout(art.partsOff));
   if (art.fawn) figures.push(await fawnFigure(art.fawn));
   art.draw(c, figures);
 }
@@ -384,9 +386,9 @@ export function championsShown() {
     at.moods.add(mood);
     shown.set(id, at);
   };
-  for (const [sticker, { poses, eyeless }] of Object.entries(STICKER_ART)) {
+  for (const [sticker, { poses, partsOff }] of Object.entries(STICKER_ART)) {
     for (const p of poses ?? []) add(p.champion, sticker, p.mood);
-    if (eyeless) add(eyeless, sticker);
+    if (partsOff) add(partsOff.champion, sticker, partsOff.mood);
   }
   return shown;
 }
