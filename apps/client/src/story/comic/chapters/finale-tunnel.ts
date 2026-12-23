@@ -57,7 +57,7 @@ export const FINALE_TUNNEL: Comic = {
   place: { before: "finale-t2" },
   element: "nature",
   kicker: "story.finale.kicker",
-  title: "story.finale.title",
+  title: "story.finale.tunnel.title",
   pages: [
     {
       id: "whispering",

@@ -28,7 +28,7 @@ export const FINALE_BUMP: Comic = {
   place: { after: "finale-t5" },
   element: "nature",
   kicker: "story.finale.kicker",
-  title: "story.finale.title",
+  title: "story.finale.bump.title",
   pages: [
     {
       id: "note",

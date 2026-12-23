@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import { CHARACTERS } from "../../packages/shared/src";
 import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
 import { FINALE_COMICS } from "../helpers/finale-comics";
@@ -10,6 +11,15 @@ describe("the finale's comics", () => {
   it.each(FINALE_COMICS)("$id is placed at a stage", (c) => {
     expect(stages).toContain(
       "before" in c.place ? c.place.before : c.place.after,
+    );
+  });
+
+  // The Notebook lists a chapter's comics by title alone: seven rows said
+  // "The Eighth Note" till 23 Dec.
+  it.each(LOCALES)("each has its own title ($id)", ({ id: lang }) => {
+    const titles = FINALE_COMICS.map((c) => MESSAGES[lang][c.title]);
+    expect(titles.filter((title, i) => titles.indexOf(title) !== i)).toEqual(
+      [],
     );
   });
 

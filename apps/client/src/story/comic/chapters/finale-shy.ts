@@ -43,7 +43,7 @@ export const FINALE_SHY: Comic = {
   place: { after: "finale-t4" },
   element: "nature",
   kicker: "story.finale.kicker",
-  title: "story.finale.title",
+  title: "story.finale.shy.title",
   pages: [
     ...NOBODY_LOOK,
     {

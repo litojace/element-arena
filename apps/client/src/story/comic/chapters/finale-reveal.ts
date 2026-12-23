@@ -293,7 +293,7 @@ export const FINALE_REVEAL: Comic = {
   place: { after: "finale-t2" },
   element: "nature",
   kicker: "story.finale.kicker",
-  title: "story.finale.title",
+  title: "story.finale.reveal.title",
   pages: [
     {
       id: "first-tussle",

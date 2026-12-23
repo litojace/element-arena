@@ -36,6 +36,14 @@ export const storyFinale = {
   "story.notes.sound": "Sound the last note: {note}",
   "story.finale.kicker": "The finale",
   "story.finale.title": "The Eighth Note",
+  // Each comic after the first has its own. It shows on the map before its
+  // page is read, and over every page: it never says who the eighth note is.
+  "story.finale.tunnel.title": "The Old Ones",
+  "story.finale.reveal.title": "The Wrong Note",
+  "story.finale.seed.title": "Then I Sat Down",
+  "story.finale.shy.title": "Nobody Look",
+  "story.finale.bump.title": "Hello",
+  "story.finale.evening.title": "It Sorted Itself Out",
   // Before T1: the Hum so far, and last time.
   "story.finale.previously.hum":
     "Seven Keepers hold the Hum, the song under everything.",

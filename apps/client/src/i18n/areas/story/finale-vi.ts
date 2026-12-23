@@ -36,6 +36,12 @@ const lines: Lines<typeof storyFinale> = {
   "story.notes.sound": "Ngân nốt cuối cùng: {note}",
   "story.finale.kicker": "Chương cuối",
   "story.finale.title": "Nốt Thứ Tám",
+  "story.finale.tunnel.title": "Hai Echo Xưa",
+  "story.finale.reveal.title": "Nốt Sai",
+  "story.finale.seed.title": "Rồi Mình Ngồi Xuống",
+  "story.finale.shy.title": "Cấm Ai Nhìn",
+  "story.finale.bump.title": "Xin Chào",
+  "story.finale.evening.title": "Tự Ổn Thôi",
   "story.finale.previously.hum":
     "Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.",
   "story.finale.previously.count":

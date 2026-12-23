@@ -257,7 +257,7 @@ export const FINALE_SEED: Comic = {
   place: { after: "finale-t3" },
   element: "nature",
   kicker: "story.finale.kicker",
-  title: "story.finale.title",
+  title: "story.finale.seed.title",
   pages: [
     {
       id: "sat-down",

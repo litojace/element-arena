@@ -36,6 +36,12 @@ const lines: Lines<typeof storyFinale> = {
   "story.notes.sound": "Toca la última nota: {note}",
   "story.finale.kicker": "Final",
   "story.finale.title": "La octava nota",
+  "story.finale.tunnel.title": "Los Ecos antiguos",
+  "story.finale.reveal.title": "La nota equivocada",
+  "story.finale.seed.title": "Y entonces me senté",
+  "story.finale.shy.title": "Que nadie mire",
+  "story.finale.bump.title": "Hola",
+  "story.finale.evening.title": "Se arregló solo",
   "story.finale.previously.hum":
     "Siete Guardianes sostienen el Son, la canción de fondo del mundo.",
   "story.finale.previously.count": "Los siete ya volvieron a afinar.",

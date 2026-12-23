@@ -289,7 +289,7 @@ export const FINALE_EVENING: Comic = {
   place: { after: "finale-t5" },
   element: "nature",
   kicker: "story.finale.kicker",
-  title: "story.finale.title",
+  title: "story.finale.evening.title",
   pages: [
     { id: "eight-jets", panels: [eightJets] },
     { id: "the-bench", panels: [onTheBenchTheySay] },

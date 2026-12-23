@@ -35,6 +35,12 @@ const lines: Lines<typeof storyFinale> = {
   "story.notes.sound": "마지막 음 울리기: {note}",
   "story.finale.kicker": "최종장",
   "story.finale.title": "여덟 번째 음",
+  "story.finale.tunnel.title": "오래된 에코",
+  "story.finale.reveal.title": "틀린 음",
+  "story.finale.seed.title": "그러다 잠깐 앉았죠",
+  "story.finale.shy.title": "아무도 보지 마라",
+  "story.finale.bump.title": "안녕",
+  "story.finale.evening.title": "저절로 나아졌어요",
   "story.finale.previously.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
   "story.finale.previously.count": "키퍼 일곱이 모두 자기 음을 되찾았어요.",

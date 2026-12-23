@@ -36,6 +36,12 @@ const lines: Lines<typeof storyFinale> = {
   "story.notes.sound": "最後の音を鳴らす：{note}",
   "story.finale.kicker": "最終章",
   "story.finale.title": "八つ目の音",
+  "story.finale.tunnel.title": "古いエコー",
+  "story.finale.reveal.title": "まちがった音",
+  "story.finale.seed.title": "ちょっと座ったら",
+  "story.finale.shy.title": "誰も見るでない",
+  "story.finale.bump.title": "はじめまして",
+  "story.finale.evening.title": "ひとりでに直った",
   "story.finale.previously.hum":
     "七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。",
   "story.finale.previously.count": "七人とも、元の音に戻った。",
