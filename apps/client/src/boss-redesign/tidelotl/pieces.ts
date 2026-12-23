@@ -12,7 +12,7 @@ import { paintCheeks } from "./cheeks";
 import { paintCrown } from "./crown";
 import { paintDrop } from "./drop";
 import { EYE_LOOKS, paintEyes } from "./eyes";
-import { FROND_BOX, FROND_ROOT, paintFrond } from "./gill";
+import { FROND_BOX, UNDER_LIP, paintFrond } from "./gill";
 import { paintFreckles } from "./freckles";
 import { paintCollars } from "./gills";
 import { paintBody, paintHead } from "./head";
@@ -156,7 +156,7 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
         box: FROND_BOX,
         q: QUALITY.gill,
         outline: { color: m.curls ? m.curls[1] : coral.color, width: 0.6 },
-        fades: [FROND_ROOT],
+        fades: [UNDER_LIP],
         paint: (c) => paintFrond(c, i, hot, m),
       });
   add({

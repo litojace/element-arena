@@ -51,8 +51,18 @@ export const MOUTH = {
   half: 25,
   y: (u: number) => -28 + 8 * u * u,
 };
-/** The cream saddle round its middle, its edges soft and a little ragged. */
+/** Where a hind leg melts into its haunch, seen from its side. */
+const HAUNCH = { y: JOINTS.BL.y + 16, z: JOINTS.BL.z, r: 28 };
+/**
+ * The cream saddle round its middle, its edges soft and a little ragged. It
+ * keeps clear of the haunches: under a hind leg's hip it showed inside the leg.
+ */
 export const saddle = (p: Vec) => {
-  const lean = p.z + (p.y - 60) * 0.12;
-  return smooth(9, 1, lean) * smooth(-58, -50, lean);
+  const lean = p.z + (p.y - 60) * 0.12,
+    haunch = Math.hypot(p.y - HAUNCH.y, p.z - HAUNCH.z);
+  return (
+    smooth(9, 1, lean) *
+    smooth(-58, -50, lean) *
+    smooth(HAUNCH.r - 5, HAUNCH.r + 3, haunch)
+  );
 };

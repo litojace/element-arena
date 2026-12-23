@@ -1158,6 +1158,7 @@ function oneBoss(
     f: () => {
       backFoam(head, "h");
       const hm = mul(root, mul(T(A.head.x, A.head.y + P.hdy), R(P.hrot)));
+      const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03);
       const gill = (side: LotlSide, i: LotlGill) => {
         const g = build.gill(hv, side, i)!,
           piece = P.gilt ? `${g.piece}_gilt` : g.piece;
@@ -1175,7 +1176,11 @@ function oneBoss(
           P.flare * 0.12 * g.down * (i === 0 ? 1 : i === 2 ? -1 : 0);
         const m = mul(
           hm,
-          mul(T(g.x, g.y), mul(R(rot), mul(g.base, S(1 + P.flare * 0.14)))),
+          mul(
+            // One that grows out of the skin facing us goes with it as it puffs.
+            g.over ? T(g.x * puff[0], g.y * puff[3]) : T(g.x, g.y),
+            mul(R(rot), mul(g.base, S(1 + P.flare * 0.14))),
+          ),
         );
         // calm, lit, or (as a chapter turns) lit fading in over calm
         const cut = g.over ? overCut : headCut,
@@ -1209,7 +1214,6 @@ function oneBoss(
         }
       order.sort((a, b) => a.z - b.z);
       for (const o of order) if (!o.front) gill(o.side, o.i);
-      const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03);
       // Ascendant: the crown's far half under the head, its near half over it
       if (crown) put("crownB", `crownB_${hv}`, mul(hm, puff), headCut);
       // furious, its lit head comes up through the calm one, then stands alone

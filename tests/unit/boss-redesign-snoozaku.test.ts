@@ -10,6 +10,12 @@ import {
   useBossRedesign,
 } from "../../apps/client/src/boss-redesign/registry";
 import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
+import { HIP } from "../../apps/client/src/boss-redesign/snoozaku/legs";
+import {
+  JOINTS,
+  saddle,
+} from "../../apps/client/src/boss-redesign/snoozaku/shape";
+import { vec } from "../../apps/client/src/boss-redesign/kit/view";
 import {
   AT_REST,
   MOVES,
@@ -227,5 +233,19 @@ describe("the trunk an attack draws in its place", () => {
         `facing ${facing}`,
       ).toBeLessThan(60);
     }
+  });
+});
+
+describe("Snoozaku's coat", () => {
+  it("has no cream where a hind leg melts into it: it showed inside the leg", () => {
+    const { x, y, z } = JOINTS.BL;
+    for (let turn = 0; turn < 360; turn += 15)
+      for (const r of [0, HIP.r / 2, HIP.r]) {
+        const a = (turn * Math.PI) / 180,
+          at = vec(x, y - HIP.y + Math.sin(a) * r, z + Math.cos(a) * r);
+        expect(saddle(at), `${turn}° at ${r}`).toBeLessThan(0.1);
+      }
+    // Its middle is still cream.
+    expect(saddle(vec(x, y - HIP.y, -22))).toBeGreaterThan(0.9);
   });
 });

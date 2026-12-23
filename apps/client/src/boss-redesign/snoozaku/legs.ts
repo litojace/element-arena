@@ -12,7 +12,7 @@ import { LIMB } from "./shape";
 
 export const LEG_BOX: Box = [-38, -34, 38, 60];
 /** Where it melts into the body. */
-export const HIP = { x: 0, y: -21, r: 17 };
+export const HIP = { x: 0, y: -22, r: 19, core: 0.6 };
 /** The nails, round the front of the foot (degrees from straight ahead). */
 const NAILS = [-51, -17, 17, 51].map((deg) => (deg * Math.PI) / 180);
 

@@ -3,6 +3,7 @@
 import type { InkPaw, InkSide } from "./skeleton";
 import { alpha, lerp, tone } from "../kit/color";
 import {
+  bentRibbon,
   dot,
   inside,
   line,
@@ -218,7 +219,7 @@ export function underTail(view: View, t: TailShape): Pt {
   const low = tailNodes(view, t)[9];
   return { x: low.x, y: low.y + low.w * 0.86 };
 }
-const tailNodes = (view: View, t: TailShape) =>
+export const tailNodes = (view: View, t: TailShape) =>
   tube(t.curve, view, (s) => lerp(t.thick[0], t.thick[1], Math.pow(s, 0.75)));
 /** Where along the tail gold starts to show, and where it has filled it. */
 const TAIL_GOLD: [number, number] = [0.05, 0.6];
@@ -233,7 +234,7 @@ export function paintTail(ctx: Ctx, view: View, t: TailShape, m: Materials) {
   ctx.restore();
 }
 function pourTail(ctx: Ctx, nodes: Node[], t: TailShape, m: Materials) {
-  const shape = ribbon(nodes),
+  const shape = bentRibbon(nodes),
     b = boundsOf(nodes);
   pour(ctx, shape, b, m);
   inside(ctx, shape, () => {

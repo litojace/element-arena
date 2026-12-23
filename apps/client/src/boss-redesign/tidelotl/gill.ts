@@ -23,13 +23,17 @@ const FRONDS = [
 ];
 export type Frond = 0 | 1 | 2;
 const CURLS = 34;
-/** Its root is no wider than its stem, and melts slowly into the skin: one that flared and stopped short looked like a knob laid on it. */
-const ROOT = [
-  { x: -9, y: 0.6, w: 7 },
-  { x: -4, y: 0.6, w: 7.6 },
-  { x: 2, y: 0.5, w: 7.8 },
-];
-export const FROND_ROOT = { x: -12, y: 0, r: 26, core: 0.42 };
+/** How thick its stem is where it leaves the skin. */
+const ROOT_W = 7.6;
+/**
+ * The lip of skin it comes out from under: the skin's own, painted on the
+ * head (gills.ts). The stem is cut round about it, beside the joint it turns
+ * at, so turning it opens no gap.
+ */
+export const LIP = { x: -8, y: 0, r: 15 };
+/** What the lip covers of it, to a clean edge: a little less, so no skin shows between the two as the gills flare. */
+export const UNDER_LIP = { ...LIP, r: LIP.r - 0.6, core: 0.95 };
+const ROOT = [{ x: LIP.x, y: 0, w: ROOT_W }];
 export const FROND_BOX: [number, number, number, number] = [-18, -56, 104, 48];
 /** Where a frond's tip is from its root. */
 export const frondTip = (i: Frond): Pt => ({
@@ -141,7 +145,7 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
   // The stem: fleshy, thick at its root, lit along its top.
   const nodes = Array.from({ length: 22 }, (_, n) => {
     const t = n / 21;
-    return { ...stem(t * 0.97), w: lerp(8, 1.1, Math.pow(t, 0.62)) };
+    return { ...stem(t * 0.97), w: lerp(ROOT_W, 1.1, Math.pow(t, 0.75)) };
   });
   const body = ribbon([...ROOT, ...nodes.slice(2)]);
   ctx.fillStyle = linear(ctx, { x: 0, y: -8 }, { x: 0, y: 9 }, [
@@ -150,10 +154,19 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
     [1, tone(ramp, 0.16)],
   ]);
   ctx.fill(body);
-  inside(ctx, body, () =>
-    wash(ctx, -4, 9, 20, 9, tone(ramp, 0.05, 0.5), tone(ramp, 0.05, 0)),
-  );
+  inside(ctx, body, () => {
+    wash(ctx, -4, 9, 20, 9, tone(ramp, 0.05, 0.5), tone(ramp, 0.05, 0));
+    // The lip's shade on it.
+    wash(ctx, 0, 2, 21, 15, tone(ramp, 0, 0.9), tone(ramp, 0, 0), 0, 0.35);
+  });
   line(ctx, body, tone(ramp, 0.06, 0.55), 0.9);
+  // Its outline is as strong as the body's where the two meet, and thins out.
+  ctx.strokeStyle = linear(ctx, { x: 8, y: 0 }, { x: 28, y: 0 }, [
+    [0, tone(ramp, 0, 0.95)],
+    [1, tone(ramp, 0, 0)],
+  ]);
+  ctx.lineWidth = 2;
+  ctx.stroke(body);
   line(
     ctx,
     through(nodes.slice(2, 19).map((q) => ({ x: q.x, y: q.y - q.w * 0.42 }))),
@@ -171,4 +184,11 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
       0.3,
     );
   if (hot) line(ctx, through(nodes.slice(2, 20)), alpha(m.gleam, 0.55), 1.3);
+  // The crease under the lip, as strong as the body's outline.
+  ctx.save();
+  ctx.globalCompositeOperation = "source-atop";
+  const crease = new Path2D();
+  crease.arc(LIP.x, LIP.y, LIP.r, -1, 1);
+  line(ctx, crease, m.line, 3);
+  ctx.restore();
 }

@@ -18,6 +18,10 @@ import {
   GILLS,
   byGill,
 } from "../../apps/client/src/boss-redesign/tidelotl/gills";
+import {
+  LIP,
+  UNDER_LIP,
+} from "../../apps/client/src/boss-redesign/tidelotl/gill";
 
 /** Tidelotl as the redesign places it at a moment, its temper settled. */
 function frame(
@@ -83,6 +87,39 @@ describe("Tidelotl's redesign", () => {
     // The middle of its brow, and a gill rooted out of sight, are its own skin.
     expect(byGill(0, 0, 0)).toBe(false);
     expect(byGill(0, 72, -38)).toBe(false);
+  });
+
+  it("ends its gills at the lip of skin they come out from under, not in a blur", () => {
+    for (const { name, fades } of TIDELOTL_A.pieces("raid"))
+      if (name.startsWith("gill_")) expect(fades, name).toEqual([UNDER_LIP]);
+    // Whole up to a pixel from its end, and no bare skin before the crease.
+    expect(UNDER_LIP.core).toBeGreaterThan(0.9);
+    expect(UNDER_LIP.r).toBeLessThan(LIP.r);
+  });
+
+  it("carries the gills on its skin along as its head puffs up", () => {
+    // From its side its near gills grow from the skin facing us.
+    const root = GILLS[2][1][1],
+      at = (asked: Partial<LotlCue>) => {
+        const { placements, pose } = frame(asked, 2),
+          place = (key: string) => placements.find((p) => p.key === key)!,
+          head = place("head"),
+          gill = place("gillR1"),
+          [dx, dy] = [gill.x - head.x, gill.y - head.y],
+          [c, s] = [Math.cos(-head.rot), Math.sin(-head.rot)];
+        // Where it is on the head's own drawing.
+        return {
+          puff: pose.puff,
+          x: (dx * c - dy * s) / head.sx,
+          y: (dx * s + dy * c) / head.sy,
+        };
+      };
+    const blowing = MOVES.bubbles.cue(0.55),
+      [calm, puffed] = [at({}), at(blowing)];
+    expect(puffed.puff).toBeGreaterThan(0.5);
+    expect(Math.abs(calm.x - root[0])).toBeLessThan(0.5);
+    expect(Math.abs(puffed.x - calm.x)).toBeLessThan(0.5);
+    expect(Math.abs(puffed.y - calm.y)).toBeLessThan(0.5);
   });
 
   it("stands in the water at the line it stands at today", () => {

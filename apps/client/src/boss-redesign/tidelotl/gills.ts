@@ -3,10 +3,8 @@
 import { wash, type Ctx } from "../kit/brush";
 import { tone } from "../kit/color";
 import { DEG } from "../kit/view";
+import { LIP } from "./gill";
 import type { Materials } from "./palette";
-
-/** A color at a share of its strength. */
-type Fill = (share: number) => string;
 
 /** Root on the head, the way it points (degrees, clockwise from right), its length, and whether it is before the head. */
 type Place = [x: number, y: number, way: number, long: number, front: boolean];
@@ -68,31 +66,64 @@ export const byGill = (view: number, x: number, y: number) =>
     .flat()
     .some(([gx, gy, , , front]) => front && Math.hypot(gx - x, gy - y) < 25);
 
-/** How far the skin rises round a gill's root. */
-const COLLAR = 14.5;
+/** The crease under a lip that opens along +x: thin at both its ends, which show past the gill. */
+function crease(): Path2D {
+  const p = new Path2D(),
+    end = 50 * DEG,
+    { x, r } = LIP;
+  p.arc(x, 0, r, -end, end);
+  // Back along a fuller curve through the same two ends.
+  p.quadraticCurveTo(
+    x + r * 1.54,
+    0,
+    x + r * Math.cos(end),
+    -r * Math.sin(end),
+  );
+  return p;
+}
 /**
- * Where each gill grows out of the skin facing us: the skin swells
- * softly, blushes with the gill's own coral, and lies in its shadow beyond.
- * No edge or ring: it showed as a socket.
+ * Where each gill grows out of the skin facing us: the skin rises to a lip
+ * that the gill comes out from under, lit from above, with a crease along
+ * its edge, and lies in the gill's shadow beyond. A blush melting into the
+ * skin read as a smudge, a whole ring as a socket, and a root laid over the
+ * skin as a finger stuck on.
  */
 export function paintCollars(ctx: Ctx, view: number, m: Materials) {
   ctx.save();
   ctx.globalCompositeOperation = "source-atop";
   for (const [x, y, way, , front] of GILLS[view].flat()) {
     if (!front) continue;
-    const [c, s] = [Math.cos(way * DEG), Math.sin(way * DEG)],
-      r = COLLAR,
-      spot = (dx: number, dy: number, rx: number, ry: number, paint: Fill) =>
-        wash(ctx, x + dx, y + dy, rx, ry, paint(1), paint(0), 0, 0.3);
+    const [c, s] = [Math.cos(way * DEG), Math.sin(way * DEG)];
     // Its shadow falls on the skin it lies over.
     ctx.save();
     ctx.translate(x + c * 15, y + s * 15 + 8);
     ctx.rotate(way * DEG);
     wash(ctx, 0, 0, 27, 12, tone(m.skin, 0, 0.5), tone(m.skin, 0, 0), 0, 0.2);
     ctx.restore();
-    spot(0, 2, r + 7, r + 7, (k) => tone(m.skin, 0.12, 0.5 * k));
-    spot(0, 0, r + 1, r + 1, (k) => tone(m.skin, 0.62, 0.85 * k));
-    spot(c * 8, s * 8, r + 3, r + 3, (k) => tone(m.coral, 0.5, 0.42 * k));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(way * DEG);
+    // The lip: no edge where it leaves the skin behind, only light along it
+    // above and shade below, whichever way the gill points.
+    const below = c < 0 ? -1 : 1,
+      along = (dy: number, rx: number, ry: number, level: number, k: number) =>
+        wash(
+          ctx,
+          LIP.x + LIP.r - 6.4,
+          dy * below,
+          rx,
+          ry,
+          tone(m.skin, level, k),
+          tone(m.skin, level, 0),
+          0,
+          0.25,
+        );
+    along(0, 13, 15, 0.55, 0.8);
+    along(7, 7, 8, 0.2, 0.55);
+    along(-4, 5.5, 9, 0.98, 0.75);
+    ctx.fillStyle = m.line;
+    ctx.fill(crease());
+    ctx.restore();
   }
   ctx.restore();
 }

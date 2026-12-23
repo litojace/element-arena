@@ -9,6 +9,13 @@ import {
   reachRound,
 } from "../../apps/client/src/boss-redesign/kit/hidden";
 import { withCells } from "../../apps/client/src/boss-redesign/kit/split";
+import {
+  edgesOf,
+  outerEdge,
+} from "../../apps/client/src/boss-redesign/kit/brush";
+import { VIEWS } from "../../apps/client/src/boss-redesign/kit/view";
+import { MEASURES } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
+import { tailNodes } from "../../apps/client/src/boss-redesign/inkpurr/limbs";
 
 /** A picture from rows of text: # is painted. */
 const picture = (...rows: string[]): AlphaMap => ({
@@ -124,5 +131,31 @@ describe("placing a piece in several cells", () => {
   });
   it("leaves today's bosses' placements alone", () => {
     expect(withCells(placed)).toBe(placed);
+  });
+});
+
+describe("a ribbon that bends tighter than it is wide", () => {
+  /** How many of an edge's steps turn right back on the one before. */
+  const hooks = (edge: { x: number; y: number }[]) =>
+    edge.slice(2).filter((c, i) => {
+      const [a, b] = [edge[i], edge[i + 1]],
+        [ux, uy, vx, vy] = [b.x - a.x, b.y - a.y, c.x - b.x, c.y - b.y],
+        turn = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+      return Math.abs(turn) > 0.5;
+    }).length;
+
+  it("keeps its inner edge to one corner: Inkpurr's tail showed a hook", () => {
+    for (const view of VIEWS) {
+      const nodes = tailNodes(view, MEASURES.tail);
+      for (const edge of edgesOf(nodes)) {
+        const clean = outerEdge(edge, nodes);
+        expect(hooks(clean), `view ${view.index}`).toBeLessThanOrEqual(2);
+        // Only the bend is left out: it still runs to the tip.
+        expect(clean.at(-1)).toEqual(edge.at(-1));
+      }
+    }
+    // The side view is the one that bends hardest.
+    const nodes = tailNodes(VIEWS[2], MEASURES.tail);
+    expect(Math.max(...edgesOf(nodes).map(hooks))).toBeGreaterThan(2);
   });
 });

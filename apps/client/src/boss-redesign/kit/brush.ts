@@ -75,8 +75,8 @@ export function wash(
 export interface Node extends Pt {
   w: number;
 }
-/** A closed shape round a curve with a width at every node. */
-export function ribbon(nodes: Node[]): Path2D {
+/** The two edges of a ribbon along a curve with a width at every node. */
+export function edgesOf(nodes: Node[]): [Pt[], Pt[]] {
   const left: Pt[] = [],
     right: Pt[] = [];
   nodes.forEach((n, i) => {
@@ -88,11 +88,31 @@ export function ribbon(nodes: Node[]): Path2D {
     left.push({ x: n.x + nx * n.w, y: n.y + ny * n.w });
     right.push({ x: n.x - nx * n.w, y: n.y - ny * n.w });
   });
+  return [left, right];
+}
+function closed(points: Pt[]): Path2D {
   const p = new Path2D();
-  const all = [...left, ...right.reverse()];
-  all.forEach((q, i) => (i ? p.lineTo(q.x, q.y) : p.moveTo(q.x, q.y)));
+  points.forEach((q, i) => (i ? p.lineTo(q.x, q.y) : p.moveTo(q.x, q.y)));
   p.closePath();
   return p;
+}
+/** A closed shape round a curve with a width at every node. */
+export function ribbon(nodes: Node[]): Path2D {
+  const [left, right] = edgesOf(nodes);
+  return closed([...left, ...right.reverse()]);
+}
+/**
+ * An edge without what lies inside its own ribbon: where one bends tighter
+ * than it is wide, its inner edge dips in and shows as a hook in the bend.
+ */
+export const outerEdge = (edge: Pt[], nodes: Node[]): Pt[] =>
+  edge.filter((p) =>
+    nodes.every((n) => Math.hypot(p.x - n.x, p.y - n.y) > n.w * 0.95),
+  );
+/** The same shape for a thick one that bends hard. */
+export function bentRibbon(nodes: Node[]): Path2D {
+  const [left, right] = edgesOf(nodes).map((edge) => outerEdge(edge, nodes));
+  return closed([...left, ...right.reverse()]);
 }
 /** A smooth open line through points. */
 export function through(points: Pt[]): Path2D {
