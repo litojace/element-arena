@@ -69,11 +69,11 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.problem.samePassword":
     "それは今のパスワードだよ。新しいものにしてね。",
   "welcome.auth.problem.email":
-    "このメールは使えないよ。打ち間違いを見直すか別のを使ってね。",
+    "このメールは使えないよ。入力を見直すか、別のを使ってね。",
   "welcome.auth.problem.tries":
     "試しすぎちゃったみたい。数分休んでからもう一度試してね。",
   "welcome.auth.problem.emails":
-    "メールを送りすぎたみたい。しばらく待ってからもう一度試してね。",
+    "メールの送信が多すぎるよ。しばらく待ってから、また試してね。",
   "welcome.auth.reset.needLink": "先にメールの再設定リンクを開いてね。",
   "welcome.auth.reset.done": "パスワードを更新したよ。",
   "welcome.auth.profileFailed": "プロフィールを読み込めなかったよ。",

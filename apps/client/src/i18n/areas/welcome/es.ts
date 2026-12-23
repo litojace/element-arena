@@ -59,11 +59,11 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.wait": "Un momentito…",
   "welcome.auth.created": "Cuenta creada. Ya iniciaste sesión.",
   "welcome.auth.problem.wrong":
-    "El email o la contraseña no coinciden. Revísalos e inténtalo otra vez.",
+    "Email o contraseña incorrectos. Revísalos e inténtalo otra vez.",
   "welcome.auth.problem.inUse":
     "Ese email ya tiene una cuenta. Inicia sesión o usa otro.",
   "welcome.auth.problem.weak":
-    "Contraseña fácil de adivinar. Alárgala o agrega números y símbolos.",
+    "Muy fácil de adivinar. Hazla más larga o agrega números y símbolos.",
   "welcome.auth.problem.leaked":
     "Esa contraseña se filtró en internet y no es segura. Elige otra.",
   "welcome.auth.problem.samePassword":
@@ -114,7 +114,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.party.unavailable": "Los grupos no están disponibles.",
   "welcome.invites.unavailable": "Aquí no se puede invitar.",
   "welcome.raids.unavailable":
-    "Tus récords de raids no cargaron, así que verás jefes bloqueados. Sal y vuelve a entrar.",
+    "Tus récords de raids no cargaron y quizá veas jefes bloqueados. Sal y vuelve a entrar.",
   "welcome.fit.raidsFailed":
     "No se cargaron tus premios de raid. Cierra y vuelve a abrir para intentarlo.",
   "welcome.fit.shopFailed":

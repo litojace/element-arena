@@ -68,11 +68,11 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.problem.samePassword":
     "Đây là mật khẩu bạn đang dùng. Chọn mật khẩu mới nha.",
   "welcome.auth.problem.email":
-    "Không dùng được email này. Xem lại chính tả, hoặc dùng email khác nha.",
+    "Email này không dùng được. Xem có gõ nhầm không, hoặc dùng email khác nha.",
   "welcome.auth.problem.tries":
     "Bạn thử nhiều lần quá rồi. Nghỉ tay vài phút rồi thử lại nha.",
   "welcome.auth.problem.emails":
-    "Gửi nhiều email quá rồi. Đợi một lúc rồi thử lại nha.",
+    "Bạn yêu cầu gửi email nhiều lần quá rồi. Đợi một lúc rồi thử lại nha.",
   "welcome.auth.reset.needLink":
     "Mở link khôi phục mật khẩu trong email trước nha.",
   "welcome.auth.reset.done": "Đã đổi mật khẩu.",
@@ -112,11 +112,11 @@ const lines: Lines<typeof welcome> = {
   "welcome.party.unavailable": "Hiện chưa lập nhóm được.",
   "welcome.invites.unavailable": "Ở đây chưa mời được.",
   "welcome.raids.unavailable":
-    "Chưa tải được thành tích raid nên boss có thể hiện là khoá. Thoát ra rồi vào lại nha.",
+    "Chưa tải được thành tích raid nên boss có thể trông như đang khoá. Thoát ra rồi vào lại nha.",
   "welcome.fit.raidsFailed":
     "Không tải được phần thưởng raid. Đóng rồi mở lại để thử nha.",
   "welcome.fit.shopFailed":
-    "Cửa Shop bị kẹt rồi. Bấm “Thử lại” để đẩy lại nha.",
+    "Cửa Shop bị kẹt rồi. Bấm “Thử lại” để đẩy một cái nha.",
   "welcome.journey.unavailable":
     "Cấp độ và mùa giải của bạn đi lạc rồi. Bấm “Thử lại” để gọi về nha.",
   "welcome.missions.unavailable":

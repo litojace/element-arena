@@ -73,7 +73,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.problem.tries":
     "너무 많이 시도했어요. 몇 분 쉬었다가 다시 해 보세요.",
   "welcome.auth.problem.emails":
-    "이메일을 너무 많이 보냈어요. 잠시 후 다시 해 보세요.",
+    "이메일을 연달아 너무 많이 요청했어요. 시간을 좀 두고 다시 해 보세요.",
   "welcome.auth.reset.needLink":
     "먼저 이메일의 비밀번호 복구 링크를 열어 주세요.",
   "welcome.auth.reset.done": "비밀번호를 바꿨어요.",
@@ -118,7 +118,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.fit.raidsFailed":
     "레이드 보상을 불러오지 못했어요. 닫았다가 다시 열어 보세요.",
   "welcome.fit.shopFailed":
-    "상점 셔터가 걸렸어요. “다시 시도”를 눌러 한 번 더 밀어 주세요.",
+    "상점 셔터가 걸려서 안 열려요. “다시 시도”를 눌러 힘껏 올려 주세요.",
   "welcome.journey.unavailable":
     "레벨과 시즌이 오다가 길을 잃었어요. “다시 시도”를 눌러 불러 보세요.",
   "welcome.missions.unavailable":
