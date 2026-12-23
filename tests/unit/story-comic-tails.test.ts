@@ -22,10 +22,6 @@ const POPPED = 200;
 /** How far off a tail may point when its bubble comes, in its speaker's
  *  heights. */
 const FARTHEST = 0.5;
-/** Pages from before this check, a little over it (0.52 to 0.85). This list
- *  may only shrink. */
-const KNOWN = [
-];
 
 /** The camera's shot at `ms`. */
 const shotAt = (panel: ComicPanel, ms: number) => {
@@ -73,16 +69,6 @@ describe("a bubble comes once the camera has its speaker in place", () => {
   });
 
   it("points at its speaker from the start", () => {
-    const far = tails.filter(
-      ({ where, off }) => off > FARTHEST && !KNOWN.includes(where),
-    );
-    expect(far).toEqual([]);
-  });
-
-  it("lists only pages that still need it", () => {
-    const over = tails.filter(({ off }) => off > FARTHEST);
-    expect(KNOWN.filter((page) => !over.some((t) => t.where === page))).toEqual(
-      [],
-    );
+    expect(tails.filter(({ off }) => off > FARTHEST)).toEqual([]);
   });
 });
