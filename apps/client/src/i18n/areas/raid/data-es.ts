@@ -552,7 +552,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.voltkit":
     "Los golpes a un Tidelotl varado suman aturdimiento extra.",
   "raid.perk.tidewyrm.cindrake":
-    "Aterrizar junto a una Prisión de Burbuja la revienta de una.",
+    "Aterrizar junto a una Prisión de Burbuja la revienta de un golpe.",
   "raid.perk.tidewyrm.tidefin":
     "Mientras tu doble está fuera, la onda de la zambullida lo sigue a él en vez de a ti.",
   "raid.perk.tidewyrm.terradon":

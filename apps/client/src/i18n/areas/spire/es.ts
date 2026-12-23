@@ -389,7 +389,7 @@ const lines: Lines<typeof spire> = {
     "Capitán Eco Duskveil · refuerzos y manos atrapadoras",
   "spire.floor.30.description": "Ataques nuevos: Anochecer, Zarpazo Sombrío",
   "spire.floor.35.description":
-    "Capitán Eco Mystowl · refuerzos y estrellas fugaces",
+    "Capitán Eco Mystowl · refuerzos y Lluvia de Estrellas",
   "spire.floor.40.description": "Ataques nuevos: Sueño Doble, Marea Onírica",
   "spire.floor.45.description":
     "Capitán Eco Halcyra · refuerzos y lanzas de prisma",
@@ -440,7 +440,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.hint": "te persiguen: no dejes de moverte",
   "spire.mechanic.eruption.cue":
     "¡Las erupciones te persiguen, no te detengas!",
-  "spire.mechanic.bubbles.borrowed": "las ráfagas de burbujas de Tidelotl",
+  "spire.mechanic.bubbles.borrowed": "los bombardeos de burbujas de Tidelotl",
   "spire.mechanic.bubbles.hint":
     "esquiva las burbujas lentas o reviéntalas: si te pegan, te inmovilizan",
   "spire.mechanic.bubbles.cue": "¡Vienen burbujas, esquívalas o reviéntalas!",
@@ -448,7 +448,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.hands.hint":
     "el piso se oscurece como un tablero de ajedrez: pisa una casilla iluminada antes de que las manos se cierren",
   "spire.mechanic.hands.cue": "¡Manos atrapadoras, pisa una casilla iluminada!",
-  "spire.mechanic.stars.borrowed": "las estrellas fugaces de Snoozaku",
+  "spire.mechanic.stars.borrowed": "la Lluvia de Estrellas de Snoozaku",
   "spire.mechanic.stars.hint":
     "cae un anillo de marcas con una estrella sobre ti: sal de su círculo antes de que caiga",
   "spire.mechanic.stars.cue":

@@ -81,7 +81,7 @@ const lines: Lines<typeof results> = {
   "results.reveal.later": "Después",
   "results.reveal.awesome": "¡Qué épico!",
   "results.reveal.next": "Siguiente premio",
-  "results.reveal.hint.title": "Equípalo desde tu perfil.",
+  "results.reveal.hint.title": "Equípalo desde tu tarjeta de jugador.",
   "results.reveal.hint.later": "O equípalo después en el Vestidor.",
   "results.reveal.hint.wardrobe": "Equípalo en el Vestidor.",
   "results.reveal.equipping": "Equipando…",

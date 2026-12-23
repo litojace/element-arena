@@ -44,7 +44,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.guest.placeholder": "Apodo",
   "welcome.auth.guest.aria": "Apodo de invitado (opcional)",
   "welcome.auth.guest.note":
-    "Sin email. Guarda tu cuenta luego desde tu perfil para no perder tu progreso.",
+    "Sin email. Guarda tu cuenta luego desde tu tarjeta de jugador para no perder tu progreso.",
   "welcome.auth.back": "← Volver a iniciar sesión",
   "welcome.auth.appleReveal": "¿Te registraste con Apple?",
   "welcome.auth.apple": "Continuar con Apple",
