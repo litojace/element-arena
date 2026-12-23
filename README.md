@@ -31,7 +31,7 @@ More of each, all on the new bodies:
 - `tidelotl/bubbles-1x-today-and-new.webp`: Bubble Barrage at 1×, today's on
   the left, the new one on the right, the same three instants.
 - `snoozaku/trunk-every-frame.webp`: Trunk Slam round the head, all of frames
-  44 to 70 (30 a second; the strike is frame 52), from all eight sides, then in
+  44 to 70 at 1.5× (30 a second; the strike is frame 52), from all eight sides, then in
   chapters 2 and 3.
 - `snoozaku/trunk-low-and-reduced.webp`: the same slam on Low, with Reduce
   motion, and on today's body.
