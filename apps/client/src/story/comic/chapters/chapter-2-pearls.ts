@@ -80,7 +80,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             line: "story.ch2.pearls.hello",
             left: 38,
             right: 2,
-            top: 21,
+            top: 14,
             at: 3000,
           },
         ],

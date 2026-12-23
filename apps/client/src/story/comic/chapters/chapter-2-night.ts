@@ -19,14 +19,14 @@ const LOOKING_EAST: ComicActor[] = [
     who: "glacelle",
     pose: "idle",
     facing: "right",
-    spot: { x: 28, bottom: 16, height: 29 },
+    spot: { x: 18, bottom: 13, height: 29 },
   },
   {
     who: "you",
     pose: "idle",
     facing: "right",
     tag: true,
-    spot: { x: 40, bottom: 13, height: 28 },
+    spot: { x: 34, bottom: 13, height: 28 },
   },
   {
     who: "tidefin",
@@ -414,9 +414,10 @@ export const NIGHT: ComicPage[] = [
           {
             who: "glacelle",
             line: "story.ch2.night.overThere",
-            left: 10,
-            right: 52,
-            top: 18,
+            // Left of the moon, which stays whole.
+            left: 2,
+            right: 76,
+            top: 32,
             at: 400,
           },
           {
@@ -536,9 +537,10 @@ export const NIGHT: ComicPage[] = [
           {
             who: "tidefin",
             line: "story.ch2.night.coming",
-            left: 14,
-            right: 60,
-            top: 18,
+            // By its face, under the moon, which stays whole.
+            left: 26,
+            right: 50,
+            top: 46,
             at: 500,
           },
         ],
