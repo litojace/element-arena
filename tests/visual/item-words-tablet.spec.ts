@@ -2,8 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { LOCALES } from "../../apps/client/src/i18n/all";
 import { openLobby, openWardrobe, settle, snap } from "./helpers";
 import {
+  fighterWords,
   FOOT,
   itemWords,
+  type ItemWords,
   SLOT,
   STAGE,
   TILE,
@@ -74,15 +76,15 @@ for (const { id: lang } of LOCALES)
       const words = itemWords(lang);
       const check = async (
         screen: string,
-        places: Record<string, WordPlace>,
+        places: Record<string, [WordPlace, ItemWords[]]>,
       ) => {
         for (const size of SIZES) {
           await page.setViewportSize(size);
           await settle(page);
           const at = `${screen} ${size.width}x${size.height}`;
-          for (const [name, place] of Object.entries(places))
+          for (const [name, [place, shown]] of Object.entries(places))
             expect
-              .soft(await wordProblems(page, place, words), `${at}: ${name}`)
+              .soft(await wordProblems(page, place, shown), `${at}: ${name}`)
               .toEqual([]);
           expect
             .soft(await outOfTheirTile(page), `${at}: in a tile`)
@@ -95,14 +97,19 @@ for (const { id: lang } of LOCALES)
       await openWardrobe(page);
       await page.click('.fit-room [data-fit-slot="aura"]');
       await page.click('.fit-room [data-ui-item="borealis-aura"]');
-      await check("wardrobe", { tile: TILE, slot: SLOT, stage: STAGE });
+      await check("wardrobe", {
+        tile: [TILE, words],
+        slot: [SLOT, words],
+        stage: [STAGE, words],
+        bar: [FOOT, fighterWords()],
+      });
 
       await page.click('.lobby-rail [data-lobby-action="shop"]');
       const shop = page.locator(".fit-room[data-fit-mode='shop']");
       await expect(shop).toBeVisible();
       await shop.locator("[data-ui-section='skins']").click();
       await shop.locator(".fit-grid .ui-tile[data-rarity]").first().click();
-      await check("shop", { tile: TILE, bar: FOOT });
+      await check("shop", { tile: [TILE, words], bar: [FOOT, words] });
       expect(errors).toEqual([]);
     } finally {
       await context.close();

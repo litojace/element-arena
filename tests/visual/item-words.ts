@@ -46,6 +46,15 @@ export function itemWords(lang: Locale): ItemWords[] {
   ];
 }
 
+/** The fighters' names (one spelling in every language), as words to lay out. */
+export const fighterWords = (): ItemWords[] =>
+  Object.values(CHARACTERS).map(({ id, name }) => ({
+    id,
+    name,
+    source: "",
+    text: "",
+  }));
+
 /** A place that shows an item's words. Selectors are looked up inside `card`. */
 export interface WordPlace {
   /** The box laid out once for each item. */
@@ -95,11 +104,11 @@ export const STAGE: WordPlace = {
   above: ".fit-row:first-child > *",
   line: { at: ".fit-stage-sub", words: ["source"] },
 };
-/** The Shop's action bar, beside its buttons. */
+/** The action bar, beside its buttons: the Shop's item, the Wardrobe's fighter. */
 export const FOOT: WordPlace = {
   card: ".fit-foot-text",
   name: ".ui-h",
-  above: ".ui-rarity",
+  above: ".ui-rarity, .fit-foot-count",
   apart: true,
 };
 

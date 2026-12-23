@@ -432,6 +432,16 @@
     line-height: 1.45;
   }
 }
+/* The Wardrobe's bar on a small tablet: 74 px beside Revert and Equip, for a
+   fighter's name of one word (WOMBOLDER). */
+@media (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"]
+    .fit-room[data-fit-mode="wardrobe"]
+    .fit-foot-text
+    > .ui-h {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+}
 /* A tablet's panel is too narrow for four tiles a row: at 1024x768 a tile
    was 91 px wide, under "MYTHICAL" and "Equipped". Three, as on a phone. */
 @media (min-height: 501px) and (max-width: 1200px) {
