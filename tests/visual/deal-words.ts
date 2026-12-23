@@ -42,7 +42,7 @@ export function dealWords(lang: Locale): DealWords[] {
 
 /**
  * Lays out the open Shop's deal card once more for each item, with that
- * item's words, and reads what goes wrong: a name or a line cut short, two
+ * item's words, and reads what goes wrong: a name, line or price cut short, two
  * rows of a name touching, or a name's marks touching the tags above it (the
  * letters' real height, from the font). All the cards are laid out at once:
  * one at a time took a layout of the whole Shop for each, too slow on CI.
@@ -54,6 +54,7 @@ export const dealWordProblems = (page: Page, words: DealWords[]) =>
       const copy = card.cloneNode(true) as HTMLElement,
         name = copy.querySelector<HTMLElement>(".fit-deal-name")!,
         line = copy.querySelector<HTMLElement>(".ui-note")!,
+        price = copy.querySelector<HTMLElement>(".fit-deal-price")!,
         // An empty inline-block's foot stands on the first row's baseline.
         baseline = document.createElement("span");
       baseline.style.cssText = "display:inline-block;width:0;height:0";
@@ -61,7 +62,7 @@ export const dealWordProblems = (page: Page, words: DealWords[]) =>
       copy.querySelector(".fit-deal-art")!.replaceChildren();
       name.replaceChildren(baseline, w.name);
       line.textContent = w.line;
-      return { id: w.id, copy, name, line, baseline };
+      return { id: w.id, copy, name, line, price, baseline };
     });
     card.after(...cards.map((c) => c.copy));
 
@@ -69,10 +70,16 @@ export const dealWordProblems = (page: Page, words: DealWords[]) =>
       pen = document.createElement("canvas").getContext("2d")!;
     // Ten times larger: a canvas measures ink in whole pixels.
     pen.font = `${font.fontWeight} ${parseFloat(font.fontSize) * 10}px ${font.fontFamily}`;
-    const cut = (e: HTMLElement) =>
-      e.scrollWidth > e.clientWidth + 1 ||
-      (getComputedStyle(e).overflowY !== "visible" &&
-        e.scrollHeight > e.clientHeight + 1);
+    /** Too wide for its box, or a whole row hidden below it. Letters taller
+     *  than their line reach a little past the box and are not cut. */
+    const cut = (e: HTMLElement) => {
+      const { overflowY, fontSize } = getComputedStyle(e);
+      return (
+        e.scrollWidth > e.clientWidth + 1 ||
+        (overflowY !== "visible" &&
+          e.scrollHeight > e.clientHeight + parseFloat(fontSize) * 0.8)
+      );
+    };
     /** The name's rows: where each one's ink starts and ends. */
     const rowsOf = (name: HTMLElement, baseline: HTMLElement) => {
       const text = name.lastChild as Text,
@@ -102,9 +109,10 @@ export const dealWordProblems = (page: Page, words: DealWords[]) =>
       });
     };
     const problems: string[] = [];
-    for (const { id, copy, name, line, baseline } of cards) {
+    for (const { id, copy, name, line, price, baseline } of cards) {
       if (cut(name)) problems.push(`${id}: name cut`);
       if (cut(line)) problems.push(`${id}: line cut`);
+      if (cut(price)) problems.push(`${id}: price cut`);
       const rows = rowsOf(name, baseline);
       if (rows.some((row, i) => i && row.top < rows[i - 1].bottom + 1))
         problems.push(`${id}: rows of the name touch`);

@@ -210,9 +210,9 @@ for (const size of SIZES)
 // The deal of the day reads in full whatever the deal is: at 1024x768 the
 // card cut the line of 439 of the 554 things the Shop sells and the name of
 // 327 (English, 23 Dec 2026), and at 1440x900 still 91 lines. A phone's card
-// shows no line.
+// shows no line; at 667x375 it cut 43 names in Vietnamese and 73 in Japanese.
 for (const { id: lang } of LOCALES)
-  test(`the deal's name and line read in full on a tablet and a desktop (${lang})`, async ({
+  test(`the deal's name and line read in full on a phone, a tablet and a desktop (${lang})`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
@@ -229,6 +229,9 @@ for (const { id: lang } of LOCALES)
       const errors = await openShop(page);
       const words = dealWords(lang);
       for (const size of [
+        { width: 667, height: 375 },
+        { width: 844, height: 390 },
+        { width: 852, height: 393 },
         ...SIZES,
         { width: 1366, height: 1024 },
         { width: 1440, height: 900 },
