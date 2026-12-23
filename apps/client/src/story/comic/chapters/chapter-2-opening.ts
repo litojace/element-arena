@@ -75,7 +75,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { at: 1500, ms: 3100, to: { x: 3 } },
               { at: 4600, ms: 2900, to: { x: 0 } },
             ],
-            spot: { x: 24, bottom: ROW.dock + 4, height: 30 },
+            spot: { x: 24, bottom: ROW.dock + 5, height: 30 },
             floats: 4,
           },
         ],

@@ -171,8 +171,8 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         ms: 3600,
         cues: [{ at: 300, cue: "wetSteps", volume: 0.5 }],
         camera: {
-          from: { x: -10, y: 0, zoom: 1.3 },
-          to: { x: -12, y: 0, zoom: 1.42 },
+          from: { x: -10, y: -4, zoom: 1.3 },
+          to: { x: -12, y: -4, zoom: 1.42 },
           ms: 2600,
         },
         props: [PEARLS],

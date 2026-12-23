@@ -13,7 +13,7 @@ const AT_THE_TOP: ComicActor[] = [
     facing: "right",
     tag: true,
     noShadow: true,
-    spot: { x: 58, bottom: WAVE_AT.bottom + 49, height: 26 },
+    spot: { x: 58, bottom: WAVE_AT.bottom + 48, height: 26 },
   },
   {
     who: "glacelle",
@@ -21,7 +21,7 @@ const AT_THE_TOP: ComicActor[] = [
     facing: "right",
     mood: "happy",
     noShadow: true,
-    spot: { x: 66, bottom: WAVE_AT.bottom + 47, height: 28 },
+    spot: { x: 66, bottom: WAVE_AT.bottom + 48, height: 28 },
   },
 ];
 
@@ -44,7 +44,7 @@ const slidDown = (
 });
 const [YOU, GLACELLE] = AT_THE_TOP;
 const DOWN_THE_ICE = [
-  slidDown(YOU, 750, { x: 23, up: -40 }),
+  slidDown(YOU, 750, { x: 23, up: -39 }),
   slidDown(GLACELLE, 600, { x: 27, up: -39 }),
 ];
 

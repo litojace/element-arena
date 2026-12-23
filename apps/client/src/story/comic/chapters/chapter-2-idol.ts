@@ -4,7 +4,7 @@ import type { ComicActor, PictureProp } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 
 /** On its idol's steps, the idol's frills behind its own. */
-const TIDELOTL_AT = { x: 55, bottom: 14, height: 49 } as const;
+const TIDELOTL_AT = { x: 55, bottom: 15, height: 49 } as const;
 
 /** The three of you at the foot of the frame, backs to us, Tidefin first. */
 const TINY: ComicActor[] = [
