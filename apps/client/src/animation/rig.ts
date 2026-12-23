@@ -57,9 +57,11 @@ import {
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import {
-  castingHand,
+  castingHands,
+  handAt,
   drawHandLight,
   lightOver,
+  midpoint,
 } from "../champion-redesign/cast-light";
 import { redesignOf } from "../champion-redesign/registry";
 import { closeLids } from "./closed-lids";
@@ -88,6 +90,7 @@ import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
   drawCollectionVictory,
+  hasOwnFinale,
   playCollectionEntrance,
 } from "../skins/collection-fx";
 
@@ -1823,7 +1826,12 @@ export class FighterRig {
         shape: "star",
       });
     }
-    if (state === "victory" && t < 1.2 && this.chance(18, dt)) {
+    if (
+      state === "victory" &&
+      t < 1.2 &&
+      !hasOwnFinale(pose.look?.victory) &&
+      this.chance(18, dt)
+    ) {
       const a = Math.random() * Math.PI * 2;
       this.emit({
         x: x + Math.cos(a) * 10 * sc,
@@ -1902,7 +1910,17 @@ export class FighterRig {
     // An entrance that draws as well (Rainbow's arch), behind the fighter;
     // what lies on the ground's near half (a season's ring) in front of it.
     if (state === "wave" && pose.look?.entrance)
-      drawCollectionEntrance(under, pose.look.entrance, x, floor, sc, t, g);
+      drawCollectionEntrance(
+        under,
+        pose.look.entrance,
+        x,
+        floor,
+        sc,
+        t,
+        g,
+        this.groundFlat,
+        pose.plain,
+      );
     if (state === "victory" && pose.look?.victory)
       drawCollectionVictory(
         g,
@@ -1916,6 +1934,8 @@ export class FighterRig {
         t,
         dt,
         this.fxState !== "victory",
+        this.groundFlat,
+        pose.plain,
       );
     this.fxState = state;
     // ---- Update and draw particles.
@@ -1995,14 +2015,18 @@ export class FighterRig {
     const redesign = redesignOf(this.character);
     if (this.castLit > 0 && redesign) {
       const view = dir === "right" ? "left" : dir,
-        from = castingHand(redesign, view),
-        [hx, hy] = from.at,
-        hand = at(from.part, dir === "right" ? 200 - hx : hx, hy);
+        hands = castingHands(redesign, view),
+        [x0, y0] = midpoint(
+          hands.map((hand) => {
+            const [hx, hy] = handAt(hand, this.raised);
+            return at(hand.part, dir === "right" ? 200 - hx : hx, hy);
+          }),
+        );
       drawHandLight(
         g,
         under,
-        [hand.x, hand.y],
-        lightOver(from, view, (hand.x - x) / sc),
+        [x0, y0],
+        lightOver(hands[0], view, (x0 - x) / sc),
         { color, radius: this.castRadius, lit: eased(this.castLit), unit: sc },
       );
     } else if (this.castLit > 0) {

@@ -33,24 +33,29 @@ export async function withFight(
   work: (page: Page) => Promise<void>,
   {
     crops = {},
+    graphics = "high",
     prepare,
-  }: { crops?: RedesignCrops; prepare?: (page: Page) => Promise<void> } = {},
+  }: {
+    crops?: RedesignCrops;
+    graphics?: "high" | "low";
+    prepare?: (page: Page) => Promise<void>;
+  } = {},
 ) {
   const context = await browser.newContext(PHONE);
   try {
     const page = await context.newPage();
     page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
     await page.addInitScript(
-      ({ cast, crops }) => {
+      ({ cast, crops, graphics }) => {
         Object.assign(window, { __redesign: cast, __redesignCrops: crops });
-        localStorage.setItem("ea-graphics", "high");
+        localStorage.setItem("ea-graphics", graphics);
         let seed = 0x5eed;
         Math.random = () => {
           seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
           return seed / 4294967296;
         };
       },
-      { cast, crops },
+      { cast, crops, graphics },
     );
     await exposeBattleGame(page, "__game");
     await prepare?.(page);

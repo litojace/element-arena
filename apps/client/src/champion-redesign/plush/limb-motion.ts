@@ -1,6 +1,9 @@
 import type { Redesign } from "../registry";
 
-type Motion = Pick<Redesign, "limbSwing" | "armReach" | "tailDrop">;
+type Motion = Pick<
+  Redesign,
+  "limbSwing" | "armReach" | "tailDrop" | "raisedArms"
+>;
 
 /** The plush tails are fat and lie on the floor: they swing up from it. */
 const LOW_TAIL = 0.07;
@@ -32,6 +35,7 @@ export const PAWS: Motion = {
 /** Paws under a ruff or a scarf that hides the chest's upper half. */
 export const LOW_PAWS: Motion = {
   ...PAWS,
+  raisedArms: ["down", "up"],
   limbSwing: (turn, pose) =>
     pose.lateral
       ? inProfile(turn, pose.casting, LOW_FORWARD)
@@ -43,9 +47,11 @@ const STROLL = 0.5,
 /**
  * Arms that hang down at rest. A brace that folded the paws on the belly would
  * cross these low over the feet, so it lifts them out to the sides instead;
- * they are as long as they get.
+ * they are as long as they get. From behind they only swing out: a raised palm
+ * would be hidden by what is on the back.
  */
 export const HANGING: Motion = {
+  raisedArms: ["down", "left"],
   limbSwing(turn, pose) {
     const { up, casting, lateral } = pose;
     if (lateral) return inProfile(turn, casting, casting ? STRIKE : STROLL);
@@ -53,6 +59,23 @@ export const HANGING: Motion = {
   },
   armReach: { slide: 3, length: 1.1 },
   tailDrop: LOW_TAIL,
+};
+/** The same under a ruff or a scarf: in profile the paw stays in sight. */
+export const HANGING_LOW: Motion = {
+  ...HANGING,
+  raisedArms: ["down"],
+  limbSwing: (turn, pose) =>
+    (pose.lateral ? LOW_PAWS : HANGING).limbSwing!(turn, pose),
+};
+/**
+ * One arm hangs, on the viewer's left; the other holds something, and in
+ * profile it is the one in front.
+ */
+export const ONE_HANGS: Motion = {
+  ...PAWS,
+  raisedArms: ["down"],
+  limbSwing: (turn, pose) =>
+    (pose.lateral || pose.up < 0 ? PAWS : HANGING).limbSwing!(turn, pose),
 };
 /** Folded wings: in profile a strike spreads them back, where paws reach. */
 export const WINGS: Motion = {

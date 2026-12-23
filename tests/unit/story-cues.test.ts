@@ -3,7 +3,7 @@ import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import {
   cragmuffCues,
   nudgeLine,
-} from "../../apps/server/src/raid-story-cragmuff";
+} from "../../apps/server/src/story/keepers/cragmuff";
 import type { RaidStoryContext } from "../../apps/server/src/raid-story";
 import type { Fighter } from "../../packages/shared/src/index";
 

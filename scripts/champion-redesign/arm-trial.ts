@@ -1,11 +1,13 @@
 // The three ways four champions may rest their arms (arm-trial.ts in plush/),
 // one above the other on the game's own rig: a clip, and its frames as strips.
 //   npx tsx scripts/champion-redesign/arm-trial.ts <outDir> <down|left|up> [skin collection]
+// CHAMPIONS=coilemur,pangrove films those instead, without A if it has none of theirs.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { trialCast } from "../../apps/client/src/champion-redesign/plush/arm-trial";
 import type { FilmLook, FilmStep } from "../../tests/visual/harness/rig-film";
 import { FPS, filmRig } from "./film-rig";
 import { withHarness } from "./harness";
@@ -18,10 +20,15 @@ const [, , out, side, collection] = process.argv as [
   "down" | "left" | "up",
   string | undefined,
 ];
-const IDS: CharacterId[] = ["voltkit", "cindrake", "terradon", "lumoth"];
+const IDS = (process.env.CHAMPIONS ?? "voltkit,cindrake,terradon,lumoth").split(
+  ",",
+) as CharacterId[];
+const inA = trialCast("down");
 const VERSIONS = [
   { cast: "polished", name: "2.0 now" },
-  { cast: "arms-down", name: "A: arms down" },
+  ...(IDS.every((id) => inA[id])
+    ? [{ cast: "arms-down", name: "A: arms down" } as const]
+    : []),
   { cast: "arms-own", name: "B: its own pose" },
   // ONE=1: does a hanging arm serve as the raised one too?
   ...(process.env.ONE
@@ -78,7 +85,9 @@ await withHarness(async () => {
     );
   for (const { cast, name } of VERSIONS)
     await label(join(dir, `${cast}.png`), name);
-  const stem = [side, collection].filter(Boolean).join("-");
+  const stem = [process.env.CHAMPIONS && "more", side, collection]
+    .filter(Boolean)
+    .join("-");
   const at = (i: number) =>
     `${(i % IDS.length) * CELL.width}_${Math.floor(i / IDS.length) * CELL.height}`;
   ffmpeg(

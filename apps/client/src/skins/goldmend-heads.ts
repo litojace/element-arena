@@ -256,7 +256,7 @@ const crescentGem: HeadDesign = (h) => {
   const stars = h.stage >= 2 ? halo(h, starMark(k), MYSTOWL_HALO) : {};
   // On the forehead: not seen from behind.
   if (k.back) return stars;
-  const b = boxOf(h.own, h.k.id);
+  const b = boxOf(h.own);
   const top = skullTop(k),
     brow = browLine(k);
   const [x, y] = b ? mid(b) : bandFront(k, top + (brow - top) * 0.5, 4);
@@ -325,7 +325,7 @@ const starStitch: HeadDesign = ({ k, light }) => {
  */
 const orbitSigil: HeadDesign = (h) => {
   const { k, light, hot } = h;
-  const b = boxOf(h.own, h.k.id);
+  const b = boxOf(h.own);
   if (!b) return halo(h);
   const [x, cy] = mid(b),
     r = Math.min(10.5, (b.x1 - b.x0) * 0.7),
@@ -440,7 +440,7 @@ const featherCirclet: HeadDesign = (h) => {
  */
 const gildedYuzu: HeadDesign = (h) => {
   const { k, light, hot } = h;
-  const b = boxOf(h.own, h.k.id);
+  const b = boxOf(h.own);
   const top = skullTop(k);
   const [a, bb] = headSpan(k, top + 4);
   const x = b ? mid(b)[0] : layerX(k, (a + bb) / 2),
@@ -497,7 +497,7 @@ const gildedYuzu: HeadDesign = (h) => {
 /** Pangrove's sprout, re-made as two leaf-feathers, gold and porcelain, rising from the crown. */
 const leafFeathers: HeadDesign = (h) => {
   const { k, light } = h;
-  const b = boxOf(h.own, h.k.id);
+  const b = boxOf(h.own);
   const top = skullTop(k);
   const [a, bb] = headSpan(k, top + 4);
   const x = b ? mid(b)[0] : layerX(k, (a + bb) / 2),
@@ -599,7 +599,7 @@ const moonGlow: HeadDesign = ({ k, own, light, hot, stage }) => {
     `</g>`;
   // A little smaller than its own (owner, 15 Dec: "thu nhỏ mặt trăng lại
   // chút"), the crescent and its glow together, about the crescent's middle.
-  const box = boxOf(moon, k.id);
+  const box = boxOf(moon);
   if (!box) return { flame: own };
   const [cx, cy] = mid(box).map(r1);
   const smaller = `<g transform="translate(${cx} ${cy}) scale(${MOON_SCALE}) translate(${-cx} ${-cy})">${moon}${glow}</g>`;

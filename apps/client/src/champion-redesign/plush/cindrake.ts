@@ -87,10 +87,19 @@ const wick = (k: Kit, t: Tones, x: number, y: number) =>
 
 // ----------------------------------------------------------------------- Rock
 /** A fat, blunt horn of dark rock, glowing toward its tip. */
-const horn = (k: Kit, t: Tones, place: (d: string) => string, name: string) => {
-  const d = place(
-    "M122 72Q135 67 141 54Q145 44 151 41Q157 45 154 58Q149 75 137 83Q128 87 122 80Q119 75 122 72Z",
-  );
+const HORN =
+  "M122 72Q135 67 141 54Q145 44 151 41Q157 45 154 58Q149 75 137 83Q128 87 122 80Q119 75 122 72Z";
+/** Without its foot, which the head hides: a smaller texture. */
+const HORN_FAR =
+  "M130 68Q138 63 141 54Q145 44 151 41Q157 45 154 58Q151 68 145 76H130Z";
+const horn = (
+  k: Kit,
+  t: Tones,
+  place: (d: string) => string,
+  name: string,
+  shape = HORN,
+) => {
+  const d = place(shape);
   return k.form(
     d,
     k.linear(
@@ -301,7 +310,7 @@ export const cindrakePolished: Redesign = {
   ...PAWS,
   tailLift: 0.12,
   wingSpread: 1.06,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   crestForward: 13,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
@@ -352,7 +361,10 @@ export const cindrakePolished: Redesign = {
         wings: side ? wings : wings + mirrored(wings),
         earFar: side
           ? // The far horn grows from behind the flames.
-            group(horn(k, t, shift(0), "hornFar"), "translate(-36 -9)")
+            group(
+              horn(k, t, shift(0), "hornFar", HORN_FAR),
+              "translate(-36 -9)",
+            )
           : horn(k, t, shift(0), "hornR") +
             mirrored(horn(k, t, shift(0), "hornL")),
         ears: side

@@ -18,11 +18,13 @@ import type { Snapshot } from "@arena/shared";
 import { addCanvasTexture } from "./canvas-texture";
 import { fxFor } from "./fx-engine";
 import type { LayerAt } from "./raid-layers";
+import { turnMirrorTaps } from "./battle/turn-mirror-taps";
 import {
   atriumFrame,
   atriumPieces,
   atriumRange,
   atriumSources,
+  chimeStart,
   packAtrium,
   paintAtrium,
   type Placement,
@@ -93,31 +95,30 @@ export function paintAtriumRig(
   rig.clock = clock;
   rig.frame = scene.game.loop.frame;
   const mirrors = (r.mirrors ?? []).map((m, i) => {
-    const last = rig.angles[i];
+    const last = rig.angles[i],
+      // This player's own taps show before the server's answer.
+      angle = m.angle + (turnMirrorTaps.ahead(i, r.mirrorTurns) * Math.PI) / 4;
     // a raider's hit turned it: ring the chime. A scramble (its flash just
     // ended) shows the server's own pink ring instead.
     if (
       last !== undefined &&
-      Math.abs(last - m.angle) > 0.01 &&
+      Math.abs(Math.sin((last - angle) / 2)) > 0.005 &&
       !(rig.flashing[i] && m.scrambleAt === undefined)
     )
-      rig.turnedAt[i] = clock;
-    rig.angles[i] = m.angle;
+      rig.turnedAt[i] = chimeStart(rig.turnedAt[i], clock);
+    rig.angles[i] = angle;
     rig.flashing[i] = m.scrambleAt !== undefined;
     let shown = rig.shown[i];
-    if (shown === undefined || reduced) shown = m.angle;
+    if (shown === undefined || reduced) shown = angle;
     else {
-      const d = Math.atan2(
-        Math.sin(m.angle - shown),
-        Math.cos(m.angle - shown),
-      );
+      const d = Math.atan2(Math.sin(angle - shown), Math.cos(angle - shown));
       shown += d * Math.min(1, dt * 16);
     }
     rig.shown[i] = shown;
     return {
       x: m.x,
       y: m.y,
-      angle: m.angle,
+      angle,
       shown,
       turnAge: clock - (rig.turnedAt[i] ?? -Infinity),
       scrambleAt: m.scrambleAt,

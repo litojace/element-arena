@@ -36,6 +36,7 @@ import {
 import { jointsOf } from "./joints";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { PAWS } from "./limb-motion";
+import { armIn, restingArm, wristOf } from "./arm-rest";
 import { RAISED_WRIST, raisedArms } from "./raised-arm";
 import { restingSleeves } from "./sleeve";
 
@@ -372,13 +373,13 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     accent: "#d67334",
   },
   ...PAWS,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({ tail: [106, 157], side: { tail: [112, 157] } }),
   castHand: { ...SOFT_PAW, up: { ...SOFT_PAW.up, out: 12.5 } },
   draw(ctx) {
-    const { dir, eye, prefix } = ctx;
+    const { dir, eye, prefix, rest } = ctx;
     const k = definitions(prefix),
       t = tonesOf(ctx);
     const { fur } = t;
@@ -408,6 +409,12 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
       piping: ctx.sleeve.trim,
     };
     const sleeves: Layers = sleeve ? restingSleeves(k, dir, sleeve) : {};
+    /** An arm in its own pose, its coils round the wrist. */
+    const resting = (name: "armL" | "armR") => {
+      const arm = armIn(rest!, dir, name === "armL"),
+        { x, y, angle } = wristOf(arm);
+      return restingArm(k, fur, arm, name, sleeve) + cuff(t, x, y, 7.4, angle);
+    };
     let layers: Layers;
     if (dir === "left") {
       layers = {
@@ -419,10 +426,11 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           ball(k, "body", fur, [100, 152, 36]),
           dot(80, 148, 16, 22, t.cream, 0.95) + underHead(k, fur.deep),
         ),
-        armR:
-          limb("arm", figure.arm.side) +
-          (sleeves.armR ?? "") +
-          cuff(t, ...COIL.side),
+        armR: rest
+          ? resting("armR")
+          : limb("arm", figure.arm.side) +
+            (sleeves.armR ?? "") +
+            cuff(t, ...COIL.side),
         earFar:
           ear(k, t, b, "earFar", shift(b.ear.far)) +
           ear(k, t, b, "earNear", shift(b.ear.near)),
@@ -452,8 +460,8 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           (back ? backTicks(fur.deep) : dot(100, 150, 21, 21, t.cream, 0.95)) +
             underHead(k, fur.deep),
         ),
-        armL: paw(-1),
-        armR: paw(1),
+        armL: rest ? resting("armL") : paw(-1),
+        armR: rest ? resting("armR") : paw(1),
         earFar:
           ear(k, t, b, "ear-1", sided(-1), back) +
           ear(k, t, b, "ear1", sided(1), back),

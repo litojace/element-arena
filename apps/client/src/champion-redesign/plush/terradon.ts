@@ -11,7 +11,8 @@ import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { raisedArms } from "./raised-arm";
+import { RAISED_NAILS, raisedArms } from "./raised-arm";
+import { roundClaws } from "./arm-rest";
 
 /**
  * Terradon, polished: the sleepy tortoise boy who gardens on his own shell:
@@ -263,7 +264,7 @@ export const terradonPolished: Redesign = {
     accent: "#7e6a55",
   },
   ...PAWS,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({ tail: [122, 159] }),
@@ -299,6 +300,9 @@ export const terradonPolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            under: rest?.front.claws
+              ? roundClaws(RAISED_NAILS, t.fur, rest.front.claws.tone)
+              : "",
             worn: back ? "" : pauldron(k, t, 0, 0, "stone"),
           })),
         tail: back

@@ -332,7 +332,7 @@ const pyrandaIn = (b: Build): Redesign => ({
     accent: "#fff8ec",
   },
   ...PAWS,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   armSeat: IN_PAWS,

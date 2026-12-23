@@ -17,12 +17,15 @@ export interface RestingArm {
   wrist: number;
   /** Where a sleeve ends, if a bracer has the wrist. */
   cuff?: number;
-  /** Digging claws out of its end: how long. */
-  claws?: number;
+  /** Digging claws out of its end: how long, and dark horn or pale. */
+  claws?: { long: number; tone: keyof typeof CLAW_TONES };
 }
 export interface ArmRest {
   front: RestingArm;
-  side: RestingArm;
+  /** The one on the viewer's left from the front, if it is not the same. */
+  left?: RestingArm;
+  /** The near arm in profile; none where it holds something. */
+  side?: RestingArm;
   /** The far arm in profile, where it shows past the body. */
   far?: RestingArm;
 }
@@ -31,12 +34,17 @@ const other = (spine: Spine): Spine =>
   spine.map(([x, y, half]) => [200 - x, y, half] as const);
 /** The arm at rest in a view; `left` is the one on the viewer's left. */
 export function armIn(
-  { front, side }: ArmRest,
+  { front, left: own = front, side }: ArmRest,
   dir: RedesignView,
   left = false,
 ): RestingArm {
-  if (dir === "left") return side;
-  return left ? { ...front, spine: other(front.spine) } : front;
+  if (dir === "left") {
+    if (!side) throw new Error("this arm holds something: it has no rest");
+    return side;
+  }
+  // From behind, each arm is on the other side.
+  const arm = left === (dir === "down") ? own : front;
+  return left ? { ...arm, spine: other(arm.spine) } : arm;
 }
 
 const f = (n: number) => +n.toFixed(1);
@@ -75,6 +83,17 @@ const toes = (
     .join("");
 };
 
+const CLAW_TONES = {
+  horn: ({ mid, ink }: Fur) => mixHex(mid, ink, 0.5),
+  ivory: () => "#fff3d8",
+};
+/** Short, round claws along the strokes of `d`, under the paw they grow from. */
+export const roundClaws = (
+  d: string,
+  fur: Fur,
+  tone: keyof typeof CLAW_TONES,
+) => line(d, fur.ink, 6.6) + line(d, CLAW_TONES[tone](fur), 4);
+
 /** How far toward the first bend an arm is whole. */
 const GROWN = 0.42;
 /** One arm, its paw closed, with a costume's sleeve on it. */
@@ -112,9 +131,14 @@ export function restingArm(
     ),
   );
   const shape = rounded(spine);
-  const nails = claws ? toes(spine, [-0.72, 0, 0.72], [0, claws]) : "";
   return (
-    (nails ? line(nails, fur.ink, 5.8) + line(nails, "#fff3d8", 2.8) : "") +
+    (claws
+      ? roundClaws(
+          toes(spine, [-0.68, 0, 0.68], [0, claws.long]),
+          fur,
+          claws.tone,
+        )
+      : "") +
     k.form(
       ribbon(shape),
       coat,
@@ -139,27 +163,30 @@ const pawOf = ({ spine }: RestingArm) => {
   const [{ x, y }] = alongSpine(spine, 1, [0.92, 0.92]);
   return [f(x), f(y)] as const;
 };
+/** The palm of a raised arm, as it is drawn (raised-arm.ts). */
+const PALM = { down: [113.8, 156], left: [90, 151] } as const;
 /** Where the skins' small held things go, at rest and on a raised palm. */
-export function seatsOf({ front, side }: ArmRest) {
+export function seatsOf(rest: ArmRest) {
   const seat = (arm: RestingArm, raised: ArmSeat["raised"], turn: number) => ({
     rest: framed(...pawOf(arm)),
     raised,
     turn,
   });
   return {
-    down: seat(front, [113.8, 156], 95),
-    left: seat(side, [90, 151], -90),
+    down: seat(armIn(rest, "down"), PALM.down, 95),
+    left: seat(armIn(rest, "left"), PALM.left, -90),
   };
 }
-/** Where a cast's light starts: at the paw. */
+/** Where a cast's light starts: at the paw, or between both as they rise. */
 export function castHandsOf(rest: ArmRest): Record<RedesignView, CastHand> {
-  const hand = (arm: RestingArm): CastHand => ({
+  const hand = (arm: RestingArm, raised?: ArmSeat["raised"]): CastHand => ({
     part: "armR",
     at: pawOf(arm),
+    raised,
   });
   return {
-    down: hand(rest.front),
-    left: hand(rest.side),
+    down: { ...hand(rest.front, PALM.down), both: true },
+    left: hand(armIn(rest, "left"), PALM.left),
     up: { ...hand(rest.front), out: 26 },
   };
 }

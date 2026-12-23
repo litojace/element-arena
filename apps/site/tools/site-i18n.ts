@@ -19,6 +19,7 @@ import * as prettier from "prettier";
 import path from "node:path";
 import { withHeadingLines } from "./heading-lines";
 import { MESSAGES } from "../../client/src/i18n/all";
+import { RANGE_LINE, type SiteChampion } from "./champion-data";
 import { pageText, encode } from "./page-text";
 import {
   KEEP_ENGLISH,
@@ -160,6 +161,29 @@ export function headingPreloads(lang: SiteLocale): string {
     .join("\n    ");
 }
 
+/** Apple's App Store badge on the English page: its file and its size. */
+const ENGLISH_BADGE =
+  /src="badges\/app-store-en\.svg"([^>]*?)\swidth="\d+"\s+height="\d+"/;
+
+/** The page with `lang`'s own badge. Apple draws each at its own width. */
+function withStoreBadge(html: string, lang: SiteLocale): string {
+  if (!ENGLISH_BADGE.test(html))
+    throw new Error(
+      "site-i18n: index.html no longer shows badges/app-store-en.svg with its width and height; update ENGLISH_BADGE",
+    );
+  const file = `badges/app-store-${lang}.svg`;
+  const size = read(file).match(
+    /<svg[^>]*\swidth="([\d.]+)" height="([\d.]+)"/,
+  );
+  if (!size) throw new Error(`site-i18n: ${file} has no width and height`);
+  const [width, height] = size.slice(1).map((n) => Math.round(Number(n)));
+  return html.replace(
+    ENGLISH_BADGE,
+    (_all, between) =>
+      `src="${file}"${between} width="${width}" height="${height}"`,
+  );
+}
+
 export function translatePage(
   lang: SiteLocale,
   html = read("index.html"),
@@ -187,6 +211,7 @@ export function translatePage(
       "site-i18n: index.html no longer preloads Anton's Latin half; update ENGLISH_PRELOAD",
     );
   out = out.replace(ENGLISH_PRELOAD, headingPreloads(lang));
+  out = withStoreBadge(out, lang);
   // Addresses one folder down; this page's own address and language.
   out = out
     .replace(
@@ -241,6 +266,8 @@ export function translateData(lang: SiteLocale): string {
   const cs = champions().map((c) => {
     const out: Champion = { ...c };
     for (const k of CHAMPION_TEXT) if (k in c) out[k] = tr(c[k]);
+    out.range =
+      MESSAGES[lang][RANGE_LINE[c.rangeId as SiteChampion["rangeId"]]];
     const move = (m: Champion) => {
       const o: Champion = { ...m };
       for (const k of MOVE_TEXT) if (k in m) o[k] = tr(m[k]);

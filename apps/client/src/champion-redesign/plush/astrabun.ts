@@ -222,7 +222,7 @@ export const astrabunPolished: Redesign = {
   ...PAWS,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   propArm: {
     front: 0.05,
     side: 0,
@@ -242,7 +242,7 @@ export const astrabunPolished: Redesign = {
     left: { part: "armR", at: [82, 147] },
     up: { part: "armR", at: [60, 148] },
   },
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve, rest }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left";
@@ -256,6 +256,7 @@ export const astrabunPolished: Redesign = {
       layers: {
         ...bodyOf(k, dir, {
           sleeve,
+          rest,
           fur: t.fur,
           belly: t.white,
           held,

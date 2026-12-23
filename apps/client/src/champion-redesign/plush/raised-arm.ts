@@ -17,6 +17,8 @@ const EDGE =
 export const RAISED_WRIST = 15.5;
 /** Three digging claws at the ends of the toes. */
 export const RAISED_CLAWS = "M-8.6 31v5.6M0 35.4v6M8.6 31v5.6";
+/** The same, short and round. */
+export const RAISED_NAILS = "M-8.6 31v3.6M0 35.4v3.6M8.6 31v3.6";
 
 /**
  * Where the skins' small held things go (ArmSeat): between the paws folded on

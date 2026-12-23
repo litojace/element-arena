@@ -1,8 +1,13 @@
 /** Vietnamese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
+import c1 from "./c1-vi";
+import c5 from "./c5-vi";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
+  ...c1,
+  ...c5,
+
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
   "story.comic.auto": "Tự chạy",
@@ -10,30 +15,6 @@ const lines: Lines<typeof story> = {
   "story.comic.next": "Tiếp",
   "story.comic.you": "Bạn",
 
-  "story.ch1.kicker": "Chương 1",
-  "story.ch1.title": "Núi Thì Không Nhờ Ai",
-  "story.ch1.opening.place": "Thung Lũng Len Đá.",
-  "story.ch1.opening.came":
-    "Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá.",
-  "story.ch1.opening.newOnes":
-    "Mặt mới ha. Mặt mới là phải vờn một trận. Phép lịch sự đó.",
-  "story.ch1.opening.premise":
-    "Phải đụng nhau mới nghe được nốt của nhau. Vậy đó.",
-  "story.ch1.opening.bringIt": "Chơi luôn.",
-  "story.ch1.opening.rockOkay": "…Cục đá đó có sao hông?",
-  "story.ch1.opening.itsFine":
-    "Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi.",
-
-  "story.keeper.holding": "{title} · ĐANG GỒNG",
-  "story.line.notLooking": "Nó không còn nhìn bạn nữa.",
-  "story.line.roomForOne": "Terradon: …Còn chỗ cho một đứa nữa nè.",
-  "story.line.comingOrWhat": "Wombolder: Bạn có vô hông dị?",
-  "story.line.meteorShare": "Terradon: Ừm. Nặng ghê. Chia nhau hông?",
-  "story.line.meteorSquish": "Wombolder: Vòng tròn! Chen vô hết!",
-  "story.line.scootOver": "Wombolder: Xích qua chút coi.",
-  "story.line.sitsDown": "Cragmuff ngồi xuống.",
-  "story.line.terradonBlocks": "Terradon: Ừm. Để ta.",
-  "story.line.wombolderRams": "Wombolder: Cột! Của tui!",
   "story.title.ally": "Đồng minh",
   "story.echo.name": "Echo {name}",
   "story.rule.noUltimate":

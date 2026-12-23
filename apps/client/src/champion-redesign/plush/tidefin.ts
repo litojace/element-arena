@@ -315,7 +315,7 @@ export const tidefinPolished: Redesign = {
     accent: "#27386f",
   },
   ...PAWS,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   propArm: {
@@ -339,7 +339,7 @@ export const tidefinPolished: Redesign = {
     left: { part: "armR", at: [80, 148] },
     up: { part: "armR", at: [60, 148] },
   },
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, rest }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -357,6 +357,7 @@ export const tidefinPolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          rest,
           held,
           marks: {
             up: [
