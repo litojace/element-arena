@@ -170,7 +170,8 @@ line; say so, and it is looked at again.
     every language, as in the Spire's fights. Never "the elite" in one goal
     and "the captain" in the next.
 18. **A stage named after a Keeper's attack has the attack's name in the raid**
-    (`raid.attack.*`): chapter 4's Falling Stars, chapter 5's Prism Lances. If
+    (`raid.attack.*`): chapter 4's Falling Stars, chapter 5's Prism Lances,
+    chapter 6's Dive Bomb (it was "Ember Dive", the Spire's old name). If
     the raid's name changes, the stage's does too.
 19. **es: a story stage is an "etapa",** on the map, the card and the result.
     "Fase" is a raid boss's phase (FASE 1/3), and a Keeper's.

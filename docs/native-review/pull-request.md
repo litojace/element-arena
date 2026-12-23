@@ -16,10 +16,15 @@ main was 9c8fa80f. Ask the story languages session about any line.
 | zh-Hans  | `claude/native-read-zh` d64b6820                                                       | settled between both readers                                                                                                                                                |
 | ko       | `docs/native-review/ko-agreed.md` on `claude/native-review-ko` c6e4244d, parts 2 and 3 | settled; a list, not code: 378 game lines, 27 website lines                                                                                                                 |
 | vi       | `claude/native-read-vi` 0fd81a92                                                       | settled between both readers; "sát thương" everywhere, no "dame" left. Two small fixes in code come with it, each with a test: `screens/match-history.css`, `share-card.ts` |
-| ja       | `docs/native-review/ja-agreed.md` on `claude/native-review-ja`                         | not yet: only the story part is there. Account 2's reader merges the game and website parts and names the commit on the issue (#320)                                        |
+| ja       | `docs/native-review/ja-agreed.json` on `claude/native-review-ja` 2fb02e1e              | settled between both readers; a list, not code: 401 game lines, 22 website lines, each as key, today, new                                                                   |
 
-Start with the code, es, zh-Hans, ko and vi. Japanese follows as its own
-commit. Read both commits at their source before taking them.
+All five are settled. The Korean and Japanese lists were made beside
+six-languages.md, not on top of it. In Japanese, these keys take
+six-languages.md's line and not the list's, or are only there:
+`raid.how.prismatail.3.action`, `raid.reward.feather-fall.goal`,
+`raid.reward.rainbow-fan.goal`, `raid.chapter.emberwing.3.objective`,
+`raid.how.tidewyrm.avoid.solo` and `.team` (first sentence),
+`quips.auralynx.reflect`. Read each commit at its source before taking it.
 
 ## Order of commits
 

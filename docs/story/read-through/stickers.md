@@ -6,12 +6,12 @@ the place's name in the player's language. Lines not listed here stay.
 
 ## The packs' names
 
-| Key                | vi                   | es                            | zh-Hans      | ja                       | ko               |
-| ------------------ | -------------------- | ----------------------------- | ------------ | ------------------------ | ---------------- |
-| `pack.stickers-c1` | Sticker Len Đá       | Stickers de Lanapiedra        | 岩绒谷贴纸   | ストーンウールステッカー | 돌양털 스티커    |
-| `pack.stickers-c2` | Sticker Triều Thấp   | Stickers de Marea Baja        | 退潮贴纸     | 干潮ステッカー           | 썰물 스티커      |
-| `pack.stickers-c3` | Sticker Sân Đèn Lồng | Stickers del Patio de Faroles | 灯笼庭院贴纸 | ランタン広場ステッカー   | 등불 마당 스티커 |
-| `pack.stickers-c4` | Sticker Mơ Màng      | Stickers soñolientos          | 梦乡贴纸     | ゆめうつつステッカー     | 꿈나라 스티커    |
+| Key                | vi                   | es                            | zh-Hans      | ja                   | ko               |
+| ------------------ | -------------------- | ----------------------------- | ------------ | -------------------- | ---------------- |
+| `pack.stickers-c1` | Sticker Len Đá       | Stickers de Lanapiedra        | 岩绒谷贴纸   | もこもこステッカー   | 돌양털 스티커    |
+| `pack.stickers-c2` | Sticker Triều Thấp   | Stickers de Marea Baja        | 退潮贴纸     | 干潮ステッカー       | 썰물 스티커      |
+| `pack.stickers-c3` | Sticker Sân Đèn Lồng | Stickers del Patio de Faroles | 灯笼庭院贴纸 | ランタンステッカー   | 등불 마당 스티커 |
+| `pack.stickers-c4` | Sticker Mơ Màng      | Stickers soñolientos          | 梦乡贴纸     | ゆめうつつステッカー | 꿈나라 스티커    |
 
 The names come from `storymap.region.1`, `raid.chapter.tidewyrm.1` and
 `spire.zone.3.name`; if one of them changes, its pack does too.

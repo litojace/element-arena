@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _same_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
-| caption | _same_ | Cinco Guardianes ya volvieron a afinar. | 五只守音兽已经找回了音。 | 五只守音兽已经找回了自己的音。 |
+| caption | _same_ | Cinco Guardianes ya volvieron a afinar. | _same_ | 五只守音兽已经找回了自己的音。 |
 | caption | _same_ | En algún lugar se esconde una nota equivocada. Todos la andan cazando. | _same_ | 有个错音躲在某个地方。大家都在追它。 |
 
 ### Opening · Previously, page 2
@@ -16,7 +16,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | La vez pasada: la nota huyó de la luz de Prismell. ¿Quién vio adónde fue? | _same_ | 上回：错音躲开了Prismell的光。谁看见它去哪儿了？ |
-| caption | Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada. | Ah, y conociste a un Eco con tu cara. Hizo puf. No pasa nada. | _same_ | 对了，你还遇见一个跟你长得一样的回响。它“啵”的一声就没了。没事的。 |
+| caption | _same_ | Ah, y conociste a un Eco con tu cara. Hizo puf. No pasa nada. | _same_ | 对了，你还遇见一个跟你长得一样的回响。它“啵”的一声就没了。没事的。 |
 | caption | _same_ | Prismell dijo: pregúntale a quien lo ve todo desde allá arriba. | _same_ | Prismell说，去问那个在高处什么都看得见的家伙。 |
 
 ### Before stage T1 · Come Down · the road in, and up
@@ -24,7 +24,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | title | _same_ | Ven, baja | _same_ | 下来吧 |
-| caption | _same_ | Picos de Cera. No hay un solo fogón caliente. Algo se ríe allá arriba. | 烛蜡峰。家家户户的炉子都是冷的。上面有什么在笑。 | 烛蜡峰。家家户户的炉子都是冷的。山顶上有个声音在笑。 |
+| caption | _same_ | Picos de Cera. No hay un solo fogón caliente. Algo se ríe allá arriba. | _same_ | 烛蜡峰。家家户户的炉子都是冷的。山顶上有个声音在笑。 |
 
 ### Before stage T1 · Come Down · Why you are here, in one line: small, under the small light
 
@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos. | 里面还有两个回响在玩。就是切磋完会留下来的那种分身。 | 里面还有两个回响在玩。就是切磋完会留下来的那种残影。 |
+| Cindrake | _same_ | Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos. | _same_ | 里面还有两个回响在玩。就是切磋完会留下来的那种残影。 |
 | Cindrake | _same_ | Ayúdame a sacarlos. Después le voy a gritar al cielo. | _same_ | 帮我把它们赶走。然后我要冲着天空大吼。 |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -167,7 +167,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Lumoth | En toda la noche no se rió. Mira siempre el mismo lugar. | En toda la noche no soltó ni una risa. Mira siempre el mismo lugar. | _same_ | 它一整晚都没笑，就一直盯着一个地方。 |
+| Lumoth | _same_ | En toda la noche no soltó ni una risa. Mira siempre el mismo lugar. | _same_ | 它一整晚都没笑，就一直盯着一个地方。 |
 | Lumoth | _same_ | Le pregunté qué hay ahí. Se puso a tararear hasta que me fui. | _same_ | 我问那儿有什么。它就一直哼歌，哼到我走。 |
 
 ### After stage T2 · One Small Light · Cindrake has caught up; somebody says what it means
@@ -415,7 +415,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | Entonces te haremos hablar. | 那就打到你说为止。 | 那就切磋到你肯说为止。 |
+| Cindrake | _same_ | Entonces te haremos hablar. | _same_ | 那就切磋到你肯说为止。 |
 
 ### Before stage T8 · What For? Soup? · then close: Pyranda steps out, and the laugh comes late
 
@@ -588,7 +588,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | El Guardián del LA volvió a afinar. Van seis. Falta uno. | “拉”的守音兽找回了音。这是第六只，还有一只。 | “拉”的守音兽找回了自己的音。这是第六只，还有一只。 |
+| caption | _same_ | El Guardián del LA volvió a afinar. Van seis. Falta uno. | _same_ | “拉”的守音兽找回了自己的音。这是第六只，还有一只。 |
 
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 
@@ -625,7 +625,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | fight line | _same_ | Pyranda: ¡Entrega especial! ¡Perdón! | _same_ | Pyranda：特快专递！对不起！ |
 | fight line | _same_ | Cindrake: ¿El brasero? Encendido. Obvio. | _same_ | Cindrake：火盆？点着了。还用说。 |
 | fight line | _same_ | No aterriza si no hay dónde aterrizar. | _same_ | 没有地方落脚，它就不会下来。 |
-| fight line | Cindrake: ¡Arriba esa cola! ¡Tú puedes! | Cindrake: ¡Esa llama en alto! ¡Tú puedes! | _same_ | Cindrake：尾巴翘起来！你可以的！ |
+| fight line | _same_ | Cindrake: ¡Esa llama en alto! ¡Tú puedes! | _same_ | Cindrake：尾巴翘起来！你可以的！ |
 | fight line | _same_ | Cindrake: ¡Camina CONTRA el viento! Hazme caso. | _same_ | Cindrake：顶着风走！信我。 |
 | fight line | _same_ | Cindrake: Otra vez. Ni he entrado en calor. | _same_ | Cindrake：再来。我还没热身呢。 |
 | fight line | _same_ | Lumiwick aterriza. | _same_ | Lumiwick稳稳落地了。 |
@@ -638,7 +638,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | Lluvia de brasas | _same_ | 余烬雨 |
 | name | _same_ | Brasas a casa | _same_ | 把火带回家 |
 | name | _same_ | El círculo del brasero | _same_ | 庆典的篝火圈 |
-| name | Picado de brasas en la escalera | Picada de brasas en la escalera | _same_ | 台阶前的余烬俯冲 |
+| name | Picada de brasas en la escalera | Picada en la escalera | 台阶前的余烬俯冲 | 台阶前的俯冲轰炸 |
 | name | _same_ | Ven, baja | _same_ | 下来吧 |
 | name | _same_ | Deseos sin enviar | _same_ | 还没送出的愿望 |
 | name | _same_ | Cuarenta y siete castañas | _same_ | 四十七颗栗子 |

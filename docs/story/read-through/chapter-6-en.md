@@ -638,7 +638,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | Ember Rain |
 | name | _same_ | Embers Home |
 | name | _same_ | The Brazier's Ring |
-| name | _same_ | Ember Dive at the Stair |
+| name | Ember Dive at the Stair | Dive Bomb at the Stair |
 | name | _same_ | Come Down |
 | name | _same_ | Unsent Wishes |
 | name | _same_ | Forty-Seven Chestnuts |
