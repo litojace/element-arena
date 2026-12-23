@@ -31,7 +31,7 @@ import { viewportSize } from "../viewport-size";
  * (docs/network-performance.md, section 34).
  */
 
-/** Where a rig draws the scene it wears (FighterRig.sceneLayers). */
+/** Where a rig draws the scene it wears (FighterRig.worn). */
 export interface SceneLayers {
   /** Behind the fighter: shown by the scene's canvas alone. */
   behind: Phaser.GameObjects.Graphics;
@@ -45,7 +45,7 @@ export interface FighterCanvas {
   /** Its box (CSS px), and CSS px a framing pixel. */
   box: { width: number; height: number };
   unit: number;
-  framing: { x: number; cameraY: number; width: number; height: number };
+  framing: { x: number; cameraY: number };
   /** The room it has around the framing, and the one the scene needs. */
   held: LobbyPad;
   scene: LobbyPad;
@@ -84,6 +84,11 @@ export class SceneCanvas {
       front: battleCurves(scene.add.graphics()).setDepth(depth),
     };
     camera.setScene(scene);
+    scene.events.once("destroy", () => {
+      this.clear();
+      this.layers.behind.destroy();
+      camera.destroy();
+    });
   }
 
   /**
@@ -132,13 +137,6 @@ export class SceneCanvas {
     this.canvas.remove();
     this.canvas.width = this.canvas.height = 0;
     this.canvas = undefined;
-  }
-
-  destroy() {
-    this.clear();
-    this.layers.behind.destroy();
-    this.layers.front.destroy();
-    this.camera.destroy();
   }
 
   /** The canvas on this stage, after the fighter's and under it (lobby.css). */

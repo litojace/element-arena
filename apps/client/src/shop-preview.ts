@@ -110,6 +110,7 @@ type Framing = {
   scale: number;
   cameraY: number;
 };
+/** Before a look is known: the Lobby's then fits how the fighter moves. */
 const framingFor = (placement: PreviewPlacement): Framing =>
   placement === "lobby"
     ? lobbyFraming()
@@ -145,9 +146,17 @@ export function mountShopPreview(
 ): ShopPreviewHandle {
   let selection = placement !== "shop";
   let framing: Framing = framingFor(placement);
-  /** On the Lobby's stage: the room its canvas holds around the fighter, and
-   *  whether a tap moves it. */
-  let lobby: { held: LobbyPad; moves: boolean } | undefined;
+  /** On the Lobby's stage: the room its canvas holds around the fighter,
+   *  whether a tap moves it, and the edges of that canvas and of its worn
+   *  entrance's (rig.fadeBounds, rig.worn), in the rig's world. */
+  let lobby:
+    | {
+        held: LobbyPad;
+        moves: boolean;
+        edges: ReturnType<typeof lobbyBounds>;
+        wornEdges: ReturnType<typeof lobbyBounds>;
+      }
+    | undefined;
   /** The fighter's canvas as it shows on the Lobby (scene-canvas.ts). */
   let shown: Pick<FighterCanvas, "box" | "unit" | "density"> | undefined;
   let suspended = false;
@@ -601,7 +610,12 @@ export function mountShopPreview(
       const moves = host.dataset.previewMoves !== undefined,
         stage = lobbyFraming(moves);
       framing = stage;
-      lobby = { held: stage.pad, moves };
+      lobby = {
+        held: stage.pad,
+        moves,
+        edges: lobbyBounds(stage.pad),
+        wornEdges: lobbyBounds(lobbyPad({ entrance: look.entrance }, moves)),
+      };
       host.style.setProperty("--pad-x", String(stage.pad.x));
       host.style.setProperty("--pad-top", String(stage.pad.top));
       host.style.setProperty("--pad-bottom", String(stage.pad.bottom));
@@ -861,10 +875,7 @@ export function mountShopPreview(
         new Phaser.Cameras.Scene2D.Camera(0, 0, 1, 1),
         WORN_FRONT_DEPTH,
       );
-      return {
-        ...this.wornScene.layers,
-        bounds: lobbyBounds(lobbyPad({ entrance: look.entrance }, lobby.moves)),
-      };
+      return { ...this.wornScene.layers, bounds: lobby.wornEdges };
     }
     /** Show what this frame drew of them, on their own canvas. */
     private showWornScene() {
@@ -995,7 +1006,7 @@ export function mountShopPreview(
       // Skin rings (Mythical Awakening) lie on the same floor as the aura.
       rig.groundFlat = flat;
       // The Lobby's canvas edges: particles fade out before them.
-      rig.fadeBounds = lobby && lobbyBounds(lobby.held);
+      rig.fadeBounds = lobby?.edges;
       rig.worn = this.wornLayers();
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
