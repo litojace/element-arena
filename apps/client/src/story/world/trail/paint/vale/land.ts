@@ -1,19 +1,9 @@
 /**
- * A chapter's trail as two painted layers (docs/story-trail.md):
- *
- * - far: the Vale's sky with its low western sun, the far range and the
- *   red mesas, from the comic's own painters (story/comic/scenery/paint/),
- *   lifted so the horizon sits where the trail's land begins. It drifts
- *   behind the ground as the player pans (parallax).
- * - ground: rolling hills, the plain, the road along the layout's bends
- *   (narrowing as it recedes, ending in the Keeper's paved approach), every
- *   scene's props laid along it (trail-placement.ts) farthest first with
- *   their contact shadows, then a fringe of grass along the cut. Transparent
- *   above the hills.
- *
- * The comic's wide painters span its frame (FRAME.w); a trail wider than
- * that is painted with them stretched a little, never repeated, so there
- * is no seam.
+ * Stonewool Vale's trail (land.ts says what the two layers are): the
+ * comic's sky with its low western sun, far range and red mesas, lifted so
+ * the horizon sits where the trail's land begins; rolling hills, the woolly
+ * plain, the sand road ending in the Coliseum's paved approach, and a fringe
+ * of grass along the cut.
  */
 import {
   clamp01,
@@ -24,50 +14,42 @@ import {
   mix,
   tone,
   type Ctx,
-} from "../../../comic/scenery/paint/brush";
-import { VALE } from "../../../comic/scenery/paint/palette";
+} from "../../../../comic/scenery/paint/brush";
+import { VALE } from "../../../../comic/scenery/paint/palette";
 import {
   hillRow,
   hillsOf,
   tufts,
-} from "../../../comic/scenery/paint/vale-ground";
+} from "../../../../comic/scenery/paint/vale-ground";
 import {
   farPlain,
   farRange,
   mesa,
-} from "../../../comic/scenery/paint/vale-land";
-import { bush, pineTree } from "../../../comic/scenery/paint/vale-props";
+} from "../../../../comic/scenery/paint/vale-land";
+import { bush, pineTree } from "../../../../comic/scenery/paint/vale-props";
 import {
   horizonBank,
   skyDome,
   wisps,
-} from "../../../comic/scenery/paint/vale-sky";
-import { FRAME, HORIZON } from "../../../comic/scenery/vale-frame";
-import { contactShadows, paintProps } from "./prop-paint";
-import { placeScenes } from "./trail-placement";
+} from "../../../../comic/scenery/paint/vale-sky";
+import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
+import { contactShadows, paintProps } from "../prop-paint";
+import { placeScenes } from "../trail-placement";
 import {
   SHOWN_H,
   TRAIL_H,
   TRAIL_HORIZON,
   toUnits,
   type TrailFrame,
-} from "./trail-frame";
-import { keeperApron, road } from "./trail-road";
+} from "../trail-frame";
+import { road } from "../trail-road";
+import { FAR_W, spanning, type TrailLand } from "../land";
+import { keeperApron } from "./apron";
+import { VALE_ROAD } from "./road-look";
 
 const HY = TRAIL_H * TRAIL_HORIZON;
 
-/** Run a frame-wide comic painter across `width`, stretched to fit. */
-function spanning(c: Ctx, width: number, draw: () => void) {
-  c.save();
-  c.scale(Math.max(1, width / FRAME.w), 1);
-  draw();
-  c.restore();
-}
-
-/** The far layer's width in painting units: the comic's frame. */
-export const FAR_W = FRAME.w;
-
-export function paintFar(c: Ctx) {
+function far(c: Ctx) {
   // The comic's horizon is lower than the trail's: lift the whole view.
   const lift = (HORIZON - TRAIL_HORIZON) * FRAME.h;
   c.fillStyle = css(VALE.hillMid);
@@ -111,7 +93,7 @@ function plainAcross(c: Ctx, from: number, width: number) {
   });
 }
 
-export function paintGround(c: Ctx, frame: TrailFrame) {
+function ground(c: Ctx, frame: TrailFrame) {
   const { layout, w } = frame;
   // Hills under the horizon, farthest first, pines on the far rises.
   spanning(c, w, () => {
@@ -136,7 +118,7 @@ export function paintGround(c: Ctx, frame: TrailFrame) {
   c.fillRect(lairX - 700, HY, w - (lairX - 700), TRAIL_H - HY);
   // The road ends at the last stop, the Keeper's: there it runs onto the
   // Coliseum's paved apron, up to the steps at its gate.
-  road(c, layout.bends.slice(0, -1), w, true);
+  road(c, layout.bends.slice(0, -1), w, VALE_ROAD, true);
   const lair = placements.find((p) => p.kind === "coliseum");
   if (lair)
     keeperApron(c, [lairX, lairY], { x: lair.x, footY: lair.y, k: lair.k });
@@ -145,3 +127,5 @@ export function paintGround(c: Ctx, frame: TrailFrame) {
   // A fringe of grass along the cut, below the stops' stars.
   spanning(c, w, () => tufts(c, SHOWN_H - 40, SHOWN_H + 12, 500, 11, 24));
 }
+
+export const VALE_LAND: TrailLand = { far, ground };

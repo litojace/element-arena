@@ -269,7 +269,7 @@ function wall(c: Ctx, light: PeaksLight, hung = true) {
 
 // ── props ──
 
-const CHAIR = { w: 446, h: 460 } as const;
+export const CHAIR = { w: 446, h: 460 } as const;
 /** A turned bar from a to b. */
 function bar(
   c: Ctx,
@@ -315,7 +315,7 @@ function rocker(c: Ctx, dy: number, light: PeaksLight, k: number) {
  *  the face of somebody small. */
 const ARM = { front: 232, back: 240 } as const;
 /** One side of the frame: rocker, legs, arm; `dx`, `dy` for the far one. */
-function chairSide(
+export function chairSide(
   c: Ctx,
   dx: number,
   dy: number,
@@ -402,7 +402,7 @@ function chairShade(c: Ctx, leans: 1 | -1) {
 }
 
 /** The chair, seen from its side, its back to the right; no near side. */
-function chair(c: Ctx, light: PeaksLight, leans: 1 | -1) {
+export function chair(c: Ctx, light: PeaksLight, leans: 1 | -1) {
   chairShade(c, leans);
   chairSide(c, 22, -26, light, -0.24);
   // The back: slats between a head rail and the seat.
