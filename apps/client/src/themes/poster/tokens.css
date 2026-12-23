@@ -58,6 +58,26 @@
   --bare-word-edge:
     1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink),
     0 -1px 0 var(--ink), 1px 2px 0 rgba(0, 0, 0, 0.55);
+  /* On a light scene a word needs 2 px of ink all round: wide enough to be
+     its backdrop (docs/ui-themes.md, "Bare icons"). Two rings, so a small
+     word's thin strokes leave no gaps in it. */
+  --bare-word-halo:
+    1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink),
+    0 -1px 0 var(--ink), 1px 1px 0 var(--ink), -1px -1px 0 var(--ink),
+    1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 2px 0 0 var(--ink),
+    -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink),
+    1.5px 1.5px 0 var(--ink), -1.5px -1.5px 0 var(--ink),
+    1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink);
+  /* The same for small words in a row (a raid's callout): 1.5 px, so a
+     Vietnamese mark's ink doesn't run into its neighbour's. */
+  --bare-word-rim:
+    1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink),
+    0 -1px 0 var(--ink), 0.75px 0.75px 0 var(--ink),
+    -0.75px -0.75px 0 var(--ink), 0.75px -0.75px 0 var(--ink),
+    -0.75px 0.75px 0 var(--ink), 1.5px 0 0 var(--ink), -1.5px 0 0 var(--ink),
+    0 1.5px 0 var(--ink), 0 -1.5px 0 var(--ink), 1.1px 1.1px 0 var(--ink),
+    -1.1px -1.1px 0 var(--ink), 1.1px -1.1px 0 var(--ink),
+    -1.1px 1.1px 0 var(--ink);
   /* A bare chevron (the ‹ and › that step through fighters), pointing
      left: a clip-path for a ::before filled in currentColor, mirrored for
      the right one. Drawn, not typed: Anton's ‹ is a thin mark at x-height. */

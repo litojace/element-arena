@@ -23,8 +23,12 @@ export interface RaidPartyRule {
   selfRevive: boolean;
   /** The boss's health × this (the story's shorter fight). */
   health: number;
+  /** Every hit from the boss × this, the story phase's too (1 when left out). */
+  damage?: number;
   /** Rites offered at the start (a story stage has none). */
   rites: boolean;
+  /** The run rolls its trait and a Gilded boss (a Keeper on the trail: neither). */
+  rolls: boolean;
   /** Raiders who are company: never party, pressure or self-revive. */
   companions: readonly string[];
 }
@@ -74,6 +78,13 @@ export interface RaidStoryPhase {
     bot: Fighter,
     input: Input,
   ): Input | undefined;
+  /**
+   * While it holds: how ready `by` is to go for `p` (Arena.botTargetWeight),
+   * or undefined to leave it to the room.
+   */
+  targetWeight?(p: Fighter, by?: Fighter): number | undefined;
+  /** While it holds: what a hit is worth, `amount` or its own number. */
+  hitWorth?(target: Fighter, amount: number, owner: string): number;
 }
 
 /**

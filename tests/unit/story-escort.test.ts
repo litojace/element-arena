@@ -14,6 +14,10 @@ import {
   type StoryEscortId,
 } from "../../packages/shared/src/story/escort";
 import { storyRoomPlan } from "../../packages/shared/src/story/room-plan";
+import {
+  ESCORT_OPENINGS,
+  type EscortOpening,
+} from "../../apps/server/src/story/escort-openings";
 import type { SpireArena } from "../../apps/server/src/spire";
 import { openStage, testStage } from "../helpers/story-room";
 
@@ -28,6 +32,7 @@ const echo = (champion: CharacterId, wave = 0) => ({
 function guard(
   body: StoryEscortId,
   over: Parameters<typeof openStage>[0] = {},
+  waveIn = true,
 ) {
   const room = openStage({
     kind: "waves",
@@ -42,7 +47,7 @@ function guard(
   const wait = (seconds: number) => {
     for (let i = 0; i < seconds * RULES.tick; i++) arena.tick();
   };
-  for (let i = 0; i < 300 && echoes().length < 3; i++) arena.tick();
+  for (let i = 0; waveIn && i < 300 && echoes().length < 3; i++) arena.tick();
   return { ...room, arena, escort, echoes, wait };
 }
 const apart = (a: Fighter, b: { x: number; y: number }) =>
@@ -178,18 +183,78 @@ describe("Fawnfare", () => {
     wait(2);
     arena.damage(escort, 100, echoes()[0].id);
     const hurt = escort.hp;
-    const calm = () => arena.snapshot().story?.escort?.calm;
+    const seen = () => arena.snapshot().story!.escort!;
+    expect(seen().hitAt).toBeUndefined();
+    arena.tick();
+    const hitAt = arena.time;
+    expect(seen().hitAt).toBe(hitAt);
+    const calm = () => seen().step === "calm";
     wait(follows!.calm.quiet - 0.2);
-    expect(calm()).toBeUndefined();
+    expect(calm()).toBe(false);
     expect(escort.hp).toBe(hurt);
     wait(1.2);
     expect(calm()).toBe(true);
+    // It calmed when the quiet was long enough, and says since when.
+    expect(seen().since).toBeCloseTo(hitAt + follows!.calm.quiet, 1);
     expect(escort.hp).toBeGreaterThan(hurt);
     expect(escort.hp - hurt).toBeLessThanOrEqual(follows!.calm.heals * 1.2);
     // The player walks: it stops humming.
     me.x += 30;
     arena.tick();
-    expect(calm()).toBeUndefined();
+    expect(calm()).toBe(false);
+    expect(seen().hitAt).toBe(hitAt);
+  });
+
+  it("says it follows while it walks, and stands beside a player who stops", () => {
+    const { arena, me, wait } = quiet();
+    const step = () => arena.snapshot().story!.escort!.step;
+    Object.assign(me, { x: 700, y: 450 });
+    wait(2);
+    me.x = 1000;
+    wait(0.3);
+    expect(step()).toBe("follow");
+    arena.damage(me, 1, "nobody");
+    wait(1.7);
+    expect(step()).toBe("stand");
+  });
+
+  it("holds the first wave back until its opening is done", () => {
+    const steps: number[] = [];
+    const held = 2;
+    ESCORT_OPENINGS.fawnfare = (fawn, player, now) => {
+      Object.assign(fawn, { x: player.x + 200, y: player.y });
+      let began = now;
+      return {
+        step(dt, at) {
+          if (!steps.length) began = at;
+          steps.push(dt);
+          fawn.x -= 10 * dt;
+          this.done = at - began >= held;
+        },
+        done: false,
+        snapshot: () => ({ encore: true }),
+      } as EscortOpening;
+    };
+    try {
+      const { arena, escort, echoes } = guard("fawnfare", {}, false);
+      const from = escort.x;
+      const bell = arena.time;
+      while (!echoes().length && arena.time < bell + 10) arena.tick();
+      expect(arena.time - bell).toBeGreaterThanOrEqual(held - 0.1);
+      expect(arena.time - bell).toBeLessThan(held + 2);
+      // The scene alone moved it, and spoke in the snapshot.
+      expect(steps.length).toBeGreaterThan(30);
+      // Its time runs from the bell: the countdown is in none of its steps.
+      expect(Math.max(...steps)).toBeLessThanOrEqual(1 / RULES.tick + 1e-6);
+      expect(from - escort.x).toBeGreaterThan(held * 8);
+      expect(arena.snapshot().story).toMatchObject({
+        encore: true,
+        escort: { body: "fawnfare" },
+      });
+      expect(arena.phase).toBe("playing");
+    } finally {
+      delete ESCORT_OPENINGS.fawnfare;
+    }
   });
 
   it("squeaks when it is hit, and every foe wobbles", () => {

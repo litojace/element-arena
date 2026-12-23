@@ -45,14 +45,17 @@ export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
         if (!this.instructionsReady.includes(id))
           this.instructionsReady.push(id);
     }
-    /** Every snapshot names the stage (the client's results and hush mark). */
+    /**
+     * Every snapshot names the stage (the client's results and hush mark)
+     * and its length, as a short match's does. Only the snapshot: the room's
+     * own `introRounds` stays a new player's, which pays the First Win XP.
+     */
     override snapshot(remaining = 0) {
       const s = super.snapshot(remaining);
-      if (this.story)
-        s.story = {
-          ...storySnapshot(this.story.start.plan),
-          ...this.story.view?.(),
-        };
+      if (!this.story) return s;
+      const { plan } = this.story.start;
+      s.story = { ...storySnapshot(plan), ...this.story.view?.() };
+      if (plan.rounds) s.introRounds = plan.rounds;
       return s;
     }
     override get roundsToWin() {

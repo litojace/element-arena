@@ -1,9 +1,10 @@
 /**
- * Pillarfoot's dry well, seen from over its rim (chapter 1, panels 8 and
- * 16). `well-dry`: its shaft of old stones going down to a dry bed, where
- * Acorn sits; `well-full`: the same well the next morning, brimming with
- * seawater. Each has its lip as a picture of its own (`…-lip`), in front of
- * the cast: at the bottom of the shaft, or leaning over the far side. Also
+ * Pillarfoot's well, seen from over its rim (chapter 1, panels 8 and 16),
+ * from the same place both times. `well-dry`: its shaft of old stones going
+ * down into the dark, to a dry bed; `well-full`: the same well the next
+ * morning, brimming with seawater. Who leans over it stands behind it, so
+ * the well is also a picture of its own in front of the cast
+ * (`well-dry-lip`, `well-full-lip`). Also
  * `well-bucket`, dripping on its rope, and `well-bubble`, the royal
  * bubble with a scroll in it. The scroll is blank: its words are lettered
  * over it in the player's language (docs/scenery-style.md, 5).
@@ -29,7 +30,9 @@ import {
   type RGB,
 } from "./brush";
 import { timber } from "./camp-props";
+import { NIGHT_WASH, washOver } from "./light-wash";
 import { VALE } from "./palette";
+import { SEA, bubbleFilm, bubbleShine, royalSeal } from "./royal-letter";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { masonryAt } from "./stonework";
 import { grassAt } from "./vale-ground";
@@ -51,17 +54,23 @@ interface WellView {
   bed: Oval;
   /** How wide the lip's stones are on screen. */
   lip: number;
+  /** Seawater in it, to the brim. */
+  wet: boolean;
 }
 
+/** Low in the frame: its far rim leaves room for who leans over it. */
+const MOUTH: Oval = { y: H * 0.9, rx: 1010, ry: 340 };
 const DRY: WellView = {
-  mouth: { y: H * 0.5, rx: 930, ry: 452 },
-  bed: { y: H * 0.66, rx: 440, ry: 196 },
-  lip: 150,
+  mouth: MOUTH,
+  bed: { y: H * 0.93, rx: 400, ry: 128 },
+  lip: 130,
+  wet: false,
 };
 const FULL: WellView = {
-  mouth: { y: H * 0.74, rx: 1010, ry: 400 },
-  bed: { y: H * 0.765, rx: 985, ry: 384 },
+  mouth: MOUTH,
+  bed: { y: H * 0.925, rx: 985, ry: 325 },
   lip: 130,
+  wet: true,
 };
 
 const oval = (c: Ctx, o: Oval, grow = 0) =>
@@ -71,8 +80,13 @@ const oval = (c: Ctx, o: Oval, grow = 0) =>
 const reach = (o: Oval, x: number, y: number) =>
   Math.hypot((x - CX) / o.rx, (y - o.y) / o.ry);
 
-/** The square's worn ground round the well: cobbles sunk in grass. */
+/**
+ * The square's worn ground round the well: cobbles sunk in grass. Farther
+ * off, up the frame, the light flattens it and its joints fade, so a caption
+ * reads there.
+ */
 function ground(c: Ctx) {
+  const base = mix(VALE.stone, VALE.road, 0.35);
   c.beginPath();
   c.rect(0, 0, W, H);
   grain(c, { x: 0, y: 0, w: W, h: H }, 2, (x, y) => {
@@ -80,12 +94,13 @@ function ground(c: Ctx) {
       course: 74,
       block: 96,
       seed: 61,
-      base: mix(VALE.stone, VALE.road, 0.35),
+      base,
       moss: 0.45,
     });
     const grass = grassAt(x, y, 62, 17, 0);
     const over = clamp01((fbm(x / 210, y / 130, 63, 3) - 0.43) * 6);
-    return [...mix(stones, grass, over), 255];
+    const far = clamp01(1.45 - y / (H * 0.2)) * 0.72;
+    return [...mix(mix(stones, grass, over), tone(base, 0.18), far), 255];
   });
   const r = rng(64);
   for (let i = 0; i < 70; i++)
@@ -93,8 +108,8 @@ function ground(c: Ctx) {
 }
 
 /** The shaft between the mouth and the bed, course under course. */
-function shaft(c: Ctx, view: WellView, wet: boolean) {
-  const { mouth, bed } = view;
+function shaft(c: Ctx, view: WellView) {
+  const { mouth, bed, wet } = view;
   const at = (t: number): Oval => ({
     y: mouth.y + (bed.y - mouth.y) * t,
     rx: mouth.rx + (bed.rx - mouth.rx) * t,
@@ -125,22 +140,59 @@ function shaft(c: Ctx, view: WellView, wet: boolean) {
       const a = Math.atan2((y - o.y) / o.ry, (x - CX) / o.rx);
       // Rings crowd together as they go down.
       const deep = (mouth.rx / o.rx - 1) * 620;
+      const course = wet ? 60 : 88,
+        base = mix(VALE.pebble, VALE.stone, 0.45);
       let col = masonryAt((a / Math.PI) * 1000 + 1000, deep, {
-        course: wet ? 60 : 88,
+        course,
         block: 150,
         seed: 66,
-        base: mix(VALE.pebble, VALE.stone, 0.45),
+        base,
         moss: 0.5,
       });
-      // The morning sun reaches down its east side; the west is in shade.
+      // The near wall is seen edge on: its courses, thinner than their own
+      // joints there, melt into plain stone.
+      const seen = Math.hypot(
+        (mouth.rx - bed.rx) * Math.cos(a),
+        mouth.y - bed.y + (mouth.ry - bed.ry) * Math.sin(a),
+      );
+      const each = (seen * course) / ((mouth.rx / bed.rx - 1) * 620);
+      col = mix(tone(base, -0.12), col, clamp01((each - 15) / 15));
+      // The morning sun reaches down its east side; the west is in shade,
+      // and the dry shaft is lost in the dark on its way down.
       const lit = Math.cos(a) * 0.2 + Math.sin(a) * 0.1;
-      col = tone(col, lit * (1 - t * 0.6) - t * (wet ? 0.1 : 0.5));
+      col = tone(col, lit * (1 - t * 0.6) - t * (wet ? 0.1 : 0.78));
       return [...col, 255];
     },
   );
 }
 
-/** The dry bed: cracked mud, pebbles, a few leaves, light falling on it. */
+/**
+ * Mud plates (Voronoi cells): how far a point is from the nearest split
+ * between two of them, and which plate it is on, 0 to 1.
+ */
+function plates(x: number, y: number, seed: number) {
+  const wx = x + (fbm(x * 1.7, y * 1.7, seed + 1, 2) - 0.5) * 0.35,
+    wy = y + (fbm(x * 1.7, y * 1.7, seed + 2, 2) - 0.5) * 0.35;
+  let near = 9,
+    next = 9,
+    plate = 0;
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      const cx = Math.floor(wx) + i,
+        cy = Math.floor(wy) + j;
+      const px = cx + 0.12 + hash01(cx, cy * 1.31 + seed) * 0.76,
+        py = cy + 0.12 + hash01(cy, cx * 1.73 + seed + 9) * 0.76;
+      const d = Math.hypot(wx - px, wy - py);
+      if (d < near) {
+        next = near;
+        near = d;
+        plate = hash01(cx * 2.1, cy + seed);
+      } else if (d < next) next = d;
+    }
+  return { edge: next - near, plate };
+}
+
+/** The dry bed: cracked mud, pebbles, a few leaves, in the shaft's dark. */
 function dryBed(c: Ctx, o: Oval) {
   c.beginPath();
   oval(c, o, 4);
@@ -149,12 +201,17 @@ function dryBed(c: Ctx, o: Oval) {
     { x: CX - o.rx - 6, y: o.y - o.ry - 6, w: o.rx * 2 + 12, h: o.ry * 2 + 12 },
     1.5,
     (x, y) => {
-      const crack = 1 - Math.abs(2 * fbm(x / 58, y / 26, 68, 2) - 1);
+      // Dried mud splits into plates: dark between them, their rims curled
+      // up to the light, some split wider than others.
+      const { edge, plate } = plates(x / 74, y / 40, 68);
       let col = mix(VALE.soil, VALE.road, fbm(x / 70, y / 30, 69, 3));
-      if (crack > 0.965) col = tone(col, -0.4);
+      col = tone(col, (plate - 0.5) * 0.16);
+      const gap = 0.035 + fbm(x / 130, y / 60, 72, 2) * 0.07;
+      if (edge < gap) col = tone(col, -0.5 * clamp01((gap - edge) / 0.03));
+      else if (edge < gap + 0.07) col = tone(col, 0.1);
       col = tone(col, (valueNoise(x / 2, y / 2, 70) - 0.5) * 0.16);
       const d = reach(o, x, y);
-      return [...tone(col, 0.08 - clamp01(d - 0.35) * 0.6), 255];
+      return [...tone(col, -0.2 - clamp01(d - 0.3) * 0.5), 255];
     },
   );
   const r = rng(71);
@@ -183,16 +240,12 @@ function dryBed(c: Ctx, o: Oval) {
     c.fill();
     ink(c, 1.2, 0.6);
     c.restore();
-  }
-  bloom(c, CX, o.y, o.rx * 0.9, o.ry * 1.1, VALE.sunCore, 0.34);
+  } // The dark lies on the pebbles and leaves too.
+  c.beginPath();
+  oval(c, o, 4);
+  c.fillStyle = "rgba(38, 24, 24, .4)";
+  c.fill();
 }
-
-const SEA = {
-  deep: [22, 92, 116] as RGB,
-  mid: [48, 150, 162] as RGB,
-  lit: [142, 220, 208] as RGB,
-  foam: [240, 252, 246] as RGB,
-};
 
 /** Seawater to the brim: light in a net on it, foam where it laps stone. */
 function sea(c: Ctx, o: Oval) {
@@ -241,6 +294,22 @@ function sea(c: Ctx, o: Oval) {
   }
 }
 
+/** What the well holds: its shaft, and the sea or the dry bed in it. */
+function inside(c: Ctx, view: WellView) {
+  shaft(c, view);
+  if (view.wet) sea(c, view.bed);
+  else dryBed(c, view.bed);
+}
+
+/** The whole well, its lip round its brim, in front of who stands behind. */
+const wellInFront = (view: WellView) => {
+  const stones = lip(view);
+  return (c: Ctx) => {
+    inside(c, view);
+    stones(c);
+  };
+};
+
 /** The lip: one ring of big worn stones, seen from above. */
 function lip(view: WellView) {
   const { mouth, lip: wide } = view;
@@ -288,7 +357,7 @@ function lip(view: WellView) {
   };
 }
 
-const wholeWell = (view: WellView, wet: boolean) => (c: Ctx) => {
+const wellInPlace = (view: WellView) => (c: Ctx) => {
   ground(c);
   castShade(c, (g) => {
     g.beginPath();
@@ -303,9 +372,27 @@ const wholeWell = (view: WellView, wet: boolean) => (c: Ctx) => {
     );
     g.fill();
   });
-  shaft(c, view, wet);
-  if (wet) sea(c, view.bed);
-  else dryBed(c, view.bed);
+  inside(c, view);
+};
+
+/** The brimming well by night, the moon lying on its water. */
+const wellByNight = (c: Ctx) => {
+  wellInPlace(FULL)(c);
+  washOver(c, NIGHT_WASH);
+};
+const lipByNight = (c: Ctx) => {
+  wellInFront(FULL)(c);
+  c.save();
+  c.beginPath();
+  oval(c, FULL.mouth, FULL.lip);
+  c.clip();
+  washOver(c, NIGHT_WASH);
+  c.beginPath();
+  oval(c, FULL.bed);
+  c.clip();
+  bloom(c, CX + 210, H * 0.75, 330, 120, [206, 226, 255], 0.5);
+  blob(c, CX + 210, H * 0.75, 74, 26, [244, 248, 255], 0.9);
+  c.restore();
 };
 
 const BUBBLE = { w: 640, h: 560 } as const;
@@ -314,20 +401,8 @@ const BUBBLE = { w: 640, h: 560 } as const;
 function bubble(c: Ctx) {
   const x = BUBBLE.w / 2,
     y = BUBBLE.h / 2;
-  const rx = 304,
-    ry = 266;
-  const film = (k = 1) => {
-    c.beginPath();
-    c.ellipse(x, y, rx * k, ry * k, 0, 0, Math.PI * 2);
-  };
-  film();
-  const g = c.createRadialGradient(x - 60, y - 70, 60, x, y, rx);
-  g.addColorStop(0, "rgba(255,255,255,.10)");
-  g.addColorStop(0.72, "rgba(176,236,236,.26)");
-  g.addColorStop(0.93, "rgba(214,190,246,.46)");
-  g.addColorStop(1, "rgba(255,246,214,.75)");
-  c.fillStyle = g;
-  c.fill();
+  const film = { x, y, rx: 304, ry: 266 };
+  bubbleFilm(c, film);
   // The scroll, unrolled: a sheet between two curls.
   const top = y - 118,
     foot = y + 104,
@@ -373,57 +448,8 @@ function bubble(c: Ctx) {
     c.fill();
     ink(c, 2.6, 0.85);
   }
-  // The seal: teal wax, a little crown of coral pressed in it.
-  const sy = foot + 34;
-  c.beginPath();
-  for (let k = 0; k <= 40; k++) {
-    const a = (k / 40) * Math.PI * 2;
-    const rr = 45 + Math.sin(a * 7) * 3.4 + Math.sin(a * 3 + 1) * 2;
-    c.lineTo(x + Math.cos(a) * rr, sy + Math.sin(a) * rr);
-  }
-  c.closePath();
-  const wax = c.createRadialGradient(x - 14, sy - 16, 4, x, sy, 48);
-  wax.addColorStop(0, css(SEA.lit));
-  wax.addColorStop(0.5, css(SEA.mid));
-  wax.addColorStop(1, css(SEA.deep));
-  c.fillStyle = wax;
-  c.fill();
-  ink(c, 2.8, 0.85);
-  trace(c, [
-    [x - 24, sy + 15],
-    [x - 27, sy - 13],
-    [x - 12, sy + 1],
-    [x, sy - 21],
-    [x + 12, sy + 1],
-    [x + 27, sy - 13],
-    [x + 24, sy + 15],
-  ]);
-  c.fillStyle = css([255, 206, 178]);
-  c.fill();
-  ink(c, 2.2, 0.85);
-  // The film's shine, over all of it.
-  film();
-  c.lineWidth = pen(3.4);
-  c.strokeStyle = css([72, 118, 142], 0.85);
-  c.stroke();
-  film(0.965);
-  c.lineWidth = pen(5);
-  c.strokeStyle = "rgba(255,255,255,.4)";
-  c.stroke();
-  c.lineCap = "round";
-  c.beginPath();
-  c.ellipse(x, y, rx * 0.87, ry * 0.87, 0, Math.PI * 1.12, Math.PI * 1.36);
-  c.lineWidth = pen(25.3);
-  c.strokeStyle = "rgba(255,255,255,.82)";
-  c.stroke();
-  c.beginPath();
-  c.ellipse(x, y, rx * 0.87, ry * 0.87, 0, Math.PI * 1.41, Math.PI * 1.44);
-  c.stroke();
-  c.beginPath();
-  c.ellipse(x, y, rx * 0.89, ry * 0.89, 0, Math.PI * 0.2, Math.PI * 0.36);
-  c.lineWidth = pen(12);
-  c.strokeStyle = "rgba(255,255,255,.5)";
-  c.stroke();
+  royalSeal(c, x, foot + 34);
+  bubbleShine(c, film);
 }
 
 const BUCKET = { w: 300, h: 620 } as const;
@@ -561,10 +587,12 @@ const big = { w: W, h: H, scale: DEN_SCALE } as const;
 export const WELL_SET = {
   id: "well",
   pictures: {
-    "well-dry": { ...big, opaque: true, paint: wholeWell(DRY, false) },
-    "well-dry-lip": { ...big, paint: lip(DRY) },
-    "well-full": { ...big, opaque: true, paint: wholeWell(FULL, true) },
-    "well-full-lip": { ...big, paint: lip(FULL) },
+    "well-dry": { ...big, opaque: true, paint: wellInPlace(DRY) },
+    "well-dry-lip": { ...big, paint: wellInFront(DRY) },
+    "well-full": { ...big, opaque: true, paint: wellInPlace(FULL) },
+    "well-full-lip": { ...big, paint: wellInFront(FULL) },
+    "well-night": { ...big, opaque: true, paint: wellByNight },
+    "well-night-lip": { ...big, paint: lipByNight },
     "well-bubble": { ...BUBBLE, scale: DEN_SCALE, paint: bubble },
     "well-bucket": { ...BUCKET, scale: DEN_SCALE, paint: bucket },
   },

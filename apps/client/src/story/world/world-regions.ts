@@ -30,13 +30,13 @@ export interface WorldRegion {
  */
 export const WORLD_REGIONS: readonly WorldRegion[] = [
   { order: 1, keeper: "grumblecrag", at: [17, 58] },
-  { order: 2, keeper: "tidewyrm", at: [4, 26] },
-  { order: 3, keeper: "gloomshade", at: [28.5, 8] },
-  { order: 4, keeper: "somnara", at: [54.5, 9] },
-  { order: 5, keeper: "prismatail", at: [79.5, 7] },
+  { order: 2, keeper: "tidewyrm", at: [3, 26] },
+  { order: 3, keeper: "gloomshade", at: [29.3, 8] },
+  { order: 4, keeper: "somnara", at: [56, 9] },
+  { order: 5, keeper: "prismatail", at: [81.2, 7] },
   { order: 6, keeper: "emberwing", at: [86.5, 34] },
   { order: 7, keeper: "storm-twins", at: [90.5, 68] },
-  { order: 8, keeper: null, at: [68, 84] },
+  { order: 8, keeper: null, at: [66, 84] },
 ];
 
 /** Where the trail starts: the Plaza, at the bottom of the map. */

@@ -16,12 +16,11 @@ export const ART_BOXES = {
   crabPot: { x: 10, y: 28, w: 180, h: 84 },
   reeds: { x: 10, y: 30, w: 220, h: 234 },
   reedBed: { x: 4, y: 4, w: 352, h: 282 },
-  seedling: { x: 18, y: 22, w: 110, h: 150 },
+  seedling: { x: 18, y: 2, w: 110, h: 158 },
   mooring: { x: 14, y: 26, w: 312, h: 68 },
   rowboat: { x: 14, y: 18, w: 232, h: 74 },
   wreck: { x: 70, y: 54, w: 650, h: 402 },
   anchor: { x: 46, y: 22, w: 284, h: 146 },
-  iceSlide: { x: 130, y: 10, w: 1740, h: 690 },
   iceBoulder: { x: 30, y: 34, w: 280, h: 148 },
 } as const;
 export type ArtKind = keyof typeof ART_BOXES;
@@ -39,6 +38,7 @@ export type ShallowsKind =
   | "lilyPan"
   | "tidePool"
   | "frostPool"
+  | "icePile"
   | "idolSteps";
 
 const art = (
@@ -56,16 +56,15 @@ export const SHALLOWS_SHAPES: Readonly<Record<ShallowsKind, PropShape>> = {
   boatHouse: art("boatHouse", 108, { landmark: true }),
   harborHouse: art("harborHouse", 100, { landmark: true }),
   house: art("house", 112, { landmark: true }),
-  lampPost: art("lampPost", 40),
+  lampPost: art("lampPost", 40, { shaded: true }),
   crabPot: art("crabPot", 40),
   reeds: art("reeds", 92),
   reedBed: art("reedBed", 110),
-  seedling: art("seedling", 30),
+  seedling: art("seedling", 30, { shaded: true }),
   mooring: art("mooring", 108),
-  rowboat: art("rowboat", 92),
+  rowboat: art("rowboat", 92, { shaded: true }),
   wreck: art("wreck", 214, { landmark: true, between: true }),
   anchor: art("anchor", 74),
-  iceSlide: art("iceSlide", 168, { landmark: true, between: true }),
   iceBoulder: art("iceBoulder", 74),
   crate: { w: 34, h: 32 },
   ruinColumn: { w: 40, h: 148, landmark: true },
@@ -78,6 +77,7 @@ export const SHALLOWS_SHAPES: Readonly<Record<ShallowsKind, PropShape>> = {
   lilyPan: { w: 112, h: 44, flat: true },
   tidePool: { w: 112, h: 38, flat: true },
   frostPool: { w: 112, h: 44, flat: true },
+  icePile: { w: 100, h: 106 },
   // The lowest step's width; from its foot to the frills' tips.
   idolSteps: { w: 470, h: 300, landmark: true, backdrop: true, footDepth: 12 },
 };

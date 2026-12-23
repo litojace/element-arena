@@ -4,7 +4,7 @@ import type { storymap } from "./en";
 
 const lines: Lines<typeof storymap> = {
   "storymap.kicker": "ストーリー",
-  "storymap.title": "八番目の音",
+  "storymap.title": "八つ目の音",
   "storymap.tab.map": "マップ",
   "storymap.tab.notebook": "手帳",
   "storymap.tabs": "マップか手帳",
@@ -36,26 +36,37 @@ const lines: Lines<typeof storymap> = {
   "storymap.done": "章クリア！取りこぼしたスターを集めに行こ。",
   "storymap.locked.after": "第{n}章をクリアで解放",
   "storymap.locked.soon": "近日公開",
+  // A comic's last page: the chapter that comes next.
+  "storymap.nextChapter": "次は 第{n}章 · {title}",
+  "storymap.nextChapter.soon": "第{n}章 · {title} · 近日公開",
   "storymap.locked.date": "{date} 公開",
   "storymap.locked.update": "この章は新しいバージョンが必要です",
   "storymap.offline":
-    "スターを読み込めなかったので、まっさらなマップを表示中。",
+    "スターを読み込めなかったので、今はスターなしのマップを表示中。",
 
   "storymap.comic": "マンガ",
-  "storymap.comic.line": "ぜんぶはここから。おやつ用意してね。",
+  "storymap.comic.line": "すべてはここから始まる。おやつ用意してね。",
+  "storymap.comic.next": "そのあとの話。バトルなし、読むだけ。",
   "storymap.comic.read": "読む",
-  "storymap.kind.duel": "タイマン",
+  "storymap.kind.duel": "決闘",
   "storymap.kind.teams": "チーム戦",
-  "storymap.kind.ffa": "バトルロイヤル",
+  "storymap.kind.ffa": "乱戦",
   "storymap.kind.waves": "ウェーブ",
   "storymap.kind.elite": "エリート",
   "storymap.kind.keeper": "キーパー",
   "storymap.play": "プレイ",
   "storymap.locked.stage": "先に前のステージをクリアしてね",
   "storymap.goals": "スター3つ",
+  "storymap.encore": "アンコール",
+  "storymap.encore.play": "挑戦",
+  "storymap.encore.opens": "スター3つでアンコール解放",
+  "storymap.encore.won": "アンコール · クリア済み",
+  "storymap.encore.line":
+    "同じステージがずっと手ごわく。コインなし、名誉だけ。",
   "storymap.reward": "初回クリア",
   "storymap.reward.paid": "初回クリア · 受け取り済み",
 
+  "storymap.book.sofar": "これまでのお話",
   "storymap.book.stamp": "章のスタンプ",
   "storymap.book.stamp.got": "ゲット済み。キラキラ。",
   "storymap.book.stamp.todo": "キーパーを倒してこのページにスタンプ",
@@ -70,7 +81,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.chest.count": "{n}/{of}",
   "storymap.chest.title": "スター{n}個の宝箱",
   "storymap.chest.toGo": "あとスター{n}個",
-  "storymap.chest.got": "開けた。ぜんぶキミのもの。",
+  "storymap.chest.got": "開けた。ぜんぶきみのもの。",
   "storymap.chest.holds": "中身",
   "storymap.chest.opening": "宝箱オープン · スター{n}個",
   "storymap.prize.see": "{name}を見る",
@@ -81,6 +92,6 @@ const lines: Lines<typeof storymap> = {
   "storymap.prize.notYet": "まだ持ってない",
   "storymap.prize.only": "ほかで手に入る？",
   "storymap.prize.onlyLine": "ムリ。ストーリー限定だから、堂々と見せびらかそ。",
-  "storymap.prize.what": "これは何",
+  "storymap.prize.what": "これは何？",
 };
 export default lines;

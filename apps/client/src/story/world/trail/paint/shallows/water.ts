@@ -32,19 +32,31 @@ interface Pool {
   rx: number;
   ry: number;
   seed: number;
+  /** How broken its bank is: 0 for a pool the tide has worn smooth. */
+  rough: number;
 }
 
 const poolOf = (s: Stand, kind: "lilyPan" | "tidePool" | "frostPool"): Pool => {
   const { w, h } = SHALLOWS_SHAPES[kind];
   const ry = (h * s.k) / 2;
-  return { cx: s.x, cy: s.y - ry, rx: (w * s.k) / 2, ry, seed: s.seed };
+  return {
+    cx: s.x,
+    cy: s.y - ry,
+    rx: (w * s.k) / 2,
+    ry,
+    seed: s.seed,
+    // Frozen as it ran, in tongues and bays.
+    rough: kind === "frostPool" ? 0.75 : 0,
+  };
 };
 
 /** How far the bank reaches at angle `a`, against the pool's own radii. */
 const bank = (p: Pool, a: number) =>
   0.8 +
   0.2 * fbm(Math.cos(a) * 1.4 + 3, Math.sin(a) * 1.4 + 3, p.seed, 2) * 1.6 -
-  0.06;
+  0.06 +
+  p.rough *
+    (fbm(Math.cos(a) * 2.6 + 9, Math.sin(a) * 2.6 + 9, p.seed + 2, 3) - 0.5);
 
 /** How deep (x, y) lies in the pool: 1 at its middle, 0 at the bank. */
 const depthIn = (p: Pool, x: number, y: number) => {
@@ -53,9 +65,12 @@ const depthIn = (p: Pool, x: number, y: number) => {
   return 1 - Math.hypot(dx, dy) / bank(p, Math.atan2(dy, dx));
 };
 
+/** Points round a pool's bank. */
+const EDGE = 96;
+
 function outline(c: Ctx, p: Pool, grow = 1) {
-  const pts = Array.from({ length: 48 }, (_, i) => {
-    const a = (i / 48) * Math.PI * 2;
+  const pts = Array.from({ length: EDGE }, (_, i) => {
+    const a = (i / EDGE) * Math.PI * 2;
     const r = bank(p, a) * grow;
     return [
       p.cx + Math.cos(a) * p.rx * r,
@@ -180,17 +195,46 @@ export function lilyPan(c: Ctx, s: Stand) {
   });
 }
 
-/** A pool the tide runs through: deeper, its flow drawn out in foam. */
+/** The current's lines across a pool: along and down it in shares of its
+ * half width and height, and how long each is. */
+const FLOW = [
+  [-0.3, -0.42, 0.34],
+  [0.34, -0.2, 0.42],
+  [-0.12, 0.08, 0.5],
+  [0.42, 0.34, 0.3],
+  [-0.4, 0.46, 0.26],
+] as const;
+
+/**
+ * The tide running through a pool. The pool is the Flats' own water
+ * (land.ts, FOOTING), so only its flow is drawn here: thin lines of foam
+ * bending with it, faint at both ends.
+ */
 export function tidePool(c: Ctx, s: Stand) {
-  const p = poolOf(s, "tidePool");
-  water(c, p, (deep, x, y) => {
-    let col = mix(SHALLOWS.shoal, SHALLOWS.sea, clamp01(deep * 2.4));
-    col = mix(col, SHALLOWS.seaDeep, clamp01(deep * 1.8 - 0.8) * 0.5);
-    const flow = fbm(x / 30, (y - Math.sin(x / 19) * 2) / 1.7, p.seed + 2, 3);
-    col = tone(col, (flow - 0.5) * 0.4);
-    if (flow > 0.6) col = mix(col, SHALLOWS.foam, clamp01((flow - 0.6) * 7));
-    return deep < 0.06 ? mix(col, SHALLOWS.foam, 0.6) : col;
-  });
+  const { cx, cy, rx, ry } = poolOf(s, "tidePool");
+  c.lineCap = "round";
+  c.lineWidth = pen(2.2);
+  for (const [u, v, half] of FLOW) {
+    const x = cx + u * rx,
+      y = cy + v * ry,
+      long = half * rx;
+    const g = c.createLinearGradient(x - long, 0, x + long, 0);
+    g.addColorStop(0, css(SHALLOWS.foam, 0));
+    g.addColorStop(0.45, css(SHALLOWS.foam, 0.8));
+    g.addColorStop(1, css(SHALLOWS.foam, 0));
+    c.strokeStyle = g;
+    c.beginPath();
+    c.moveTo(x - long, y + 1.2 * s.k);
+    c.bezierCurveTo(
+      x - long * 0.4,
+      y - 1.6 * s.k,
+      x + long * 0.3,
+      y + 2 * s.k,
+      x + long,
+      y - 0.8 * s.k,
+    );
+    c.stroke();
+  }
 }
 
 /** The pool Glacelle froze over, rime along its bank. */

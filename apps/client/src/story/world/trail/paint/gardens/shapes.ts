@@ -12,7 +12,7 @@ export const ART_BOXES = {
   tallHouse: { x: 0, y: 138, w: 520, h: 522 },
   workshop: { x: 0, y: 150, w: 600, h: 510 },
   teahouse: { x: 456, y: 264, w: 754, h: 228 },
-  rowboat: { x: 14, y: 18, w: 232, h: 74 },
+  mooredBoat: { x: 14, y: 18, w: 232, h: 74 },
 } as const;
 export type ArtKind = keyof typeof ART_BOXES;
 
@@ -58,7 +58,7 @@ export const GARDENS_SHAPES: Readonly<Record<GardensKind, PropShape>> = {
   workshop: art("workshop", 118, { landmark: true }),
   teahouse: art("teahouse", 216, { landmark: true, between: true }),
   bridge: { w: 172, h: 88, landmark: true, between: true, flat: true },
-  rowboat: art("rowboat", 92, { flat: true }),
+  mooredBoat: art("mooredBoat", 92, { flat: true }),
   stoneLantern: { w: 36, h: 66, landmark: true },
   lanternLine: { w: 108, h: 104 },
   topiaryCat: { w: 58, h: 74 },
@@ -74,7 +74,7 @@ export const GARDENS_SHAPES: Readonly<Record<GardensKind, PropShape>> = {
   yardWall: { w: 118, h: 92 },
   yardRun: { w: 370, h: 92, long: true },
   // The last of it, on past the picture.
-  yardEnd: { w: 470, h: 92, long: true },
+  yardEnd: { w: 834, h: 92, long: true },
   // The wall either side of the gate; to the tip of Inkpurr's ears.
   yardGate: { w: 470, h: 318, landmark: true, backdrop: true, footDepth: 10 },
 };

@@ -54,8 +54,15 @@ import {
   yardPieces,
 } from "./raid-yard-pieces";
 import { keeperHolding } from "./story/keeper-phase";
-import { drawStoryLantern } from "./story/keepers/inkpurr-lantern-art";
-import { hidingLooks, type HidingBody } from "./story/keepers/inkpurr-bodies";
+import {
+  drawStoryLantern,
+  nightOver,
+} from "./story/keepers/inkpurr-lantern-art";
+import {
+  hidingLooks,
+  meltingCopies,
+  type HidingBody,
+} from "./story/keepers/inkpurr-bodies";
 import {
   drawAscendantInkWarning,
   drawMoonPools,
@@ -352,11 +359,17 @@ function paintYard(
   const na = nightAlpha(out, lanterns.length);
   const flickerT = reduced ? 0 : clock;
 
-  // Out lanterns leave a pool of dark where their light was.
-  for (const l of lanterns)
-    if (!l.lit) floor.put(A, `dark${reach}`, l.x, l.y, { alpha: 0.9 });
-  // The night at the edges: eight frames of one texture, the middle empty.
-  for (const s of nightSlices()) floor.slice(A, s.name, s.x, s.y, s.w, s.h, na);
+  // A story's own night covers the whole yard: on Low it is the only one, a
+  // flat layer in place of this one's (docs/network-performance.md).
+  const own = low ? 1 - nightOver(g, clock) : 1;
+  if (own > 0) {
+    // Out lanterns leave a pool of dark where their light was.
+    for (const l of lanterns)
+      if (!l.lit) floor.put(A, `dark${reach}`, l.x, l.y, { alpha: 0.9 * own });
+    // The night at the edges: eight frames of one texture, the middle empty.
+    for (const s of nightSlices())
+      floor.slice(A, s.name, s.x, s.y, s.w, s.h, na * own);
+  }
   // Mist drifting along the hedges, thicker as lanterns go out.
   if (!low)
     for (const b of mistBanks(clock, reduced))
@@ -730,6 +743,8 @@ export function drawGloomshade(
   reduced: boolean,
   clock: number,
   at?: LayerAt,
+  /** Where the player's own fighter is drawn. */
+  me?: { x: number; y: number },
 ): RaidBossCue[] {
   const r = state.raid!;
   const boss = state.players.find((p) => p.raidBoss);
@@ -855,9 +870,10 @@ export function drawGloomshade(
   // Copies first, so the real one draws on top where they overlap.
   const bodies: HidingBody[] = [
     ...(r.decoys ?? []).map((d) => ({ ...d, real: false })),
+    ...meltingCopies(g, state, clock),
     { x: boss.x, y: boss.y, real: true, id: 0 },
   ];
-  const hiding = hidingLooks(g, state, bodies, clock, reduced);
+  const hiding = hidingLooks(g, state, bodies, clock, reduced, me);
   // Inkpurr's ink lunges (raid-inkpurr-fx.ts): each lane is followed while it
   // is warned; when it lands, an ink streak races down it and leaves a splat.
   const ids = new Set(r.warnings.map((w) => w.id));

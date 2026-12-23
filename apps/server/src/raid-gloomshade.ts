@@ -239,7 +239,9 @@ export class GloomshadeArena extends RaidArena {
     c.stacks = Math.min(G.curse.haunted, c.stacks + 1);
     if (c.stacks >= G.curse.haunted) {
       c.hauntedUntil = this.time + G.curse.hauntSeconds;
-      r.message = `${p.name} is Haunted! Get to lantern light.`;
+      // (As in popDecoy: a story phase's own line stays.)
+      if (!r.story?.holding)
+        r.message = `${p.name} is Haunted! Get to lantern light.`;
     }
   }
   protected cleanse(p: Fighter) {
@@ -1084,9 +1086,13 @@ export class GloomshadeArena extends RaidArena {
         Math.hypot(p.x - bot.x, p.y - bot.y) < G.curse.radius + 40,
     );
     if (cursedFriend) return go(cursedFriend.x, cursedFriend.y, true);
-    // Relight a dark lantern.
+    // Relight a dark lantern. A story's ally leaves them to the player (a
+    // star asks for it) while any still burns.
     const dark = lanternTo((x) => !x.lit);
-    if (dark && !r.warnings.length) {
+    const theirs =
+      !!this.partyRule?.companions.includes(bot.id) &&
+      !!lanternTo((x) => x.lit);
+    if (dark && !theirs && !r.warnings.length) {
       input.aimX = dark.x;
       input.aimY = dark.y;
       if (Math.hypot(dark.x - bot.x, dark.y - bot.y) > 100)

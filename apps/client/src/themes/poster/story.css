@@ -194,9 +194,20 @@
       0 / 8px 8px,
     color-mix(in oklab, var(--el) 42%, var(--paper));
 }
+:root[data-ui="poster"] .story-comic .sc-panel.is-black {
+  background: var(--ink);
+  /* A line inside the frame: its ink frame and shadow would join it, and
+     its corners read as notches. */
+  outline: 1.5px solid var(--paper);
+  outline-offset: -7px;
+}
 :root[data-ui="poster"] .story-comic :is(.sc-shake, .sc-shot, .sc-layer) {
   position: absolute;
   inset: 0;
+}
+/* What a held thing's length is measured by (spot-width.ts). */
+:root[data-ui="poster"] .story-comic .sc-shot {
+  container-type: size;
 }
 :root[data-ui="poster"] .story-comic .sc-live {
   position: absolute;
@@ -210,20 +221,64 @@
 :root[data-ui="poster"] .story-comic .sc-panel.is-scenery {
   background: var(--paper);
 }
-/* A figure's long morning shadow on the road, pointing east (the sun is
-   low in the west, behind you). */
+/* A figure's shadow on the ground (story/comic/figure-shade.ts): its
+   contact, dark and right under the feet, and under that its cast, soft and
+   as big as its body, falling as the place's painted shadows do. Gradients,
+   no blur, so it costs nothing to move. */
+:root[data-ui="poster"] .story-comic .sc-panel {
+  /* The painters' shade (scenery/paint/brush.ts castShade), a little deeper. */
+  --shade: 26, 17, 18;
+  --contact: 0.72;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-light-moon {
+  --shade: 6, 5, 16;
+  /* Night stone is dark itself: the feet's own shadow has to beat it. */
+  --contact: 0.92;
+}
 :root[data-ui="poster"] .story-comic .sc-shade {
   position: absolute;
-  height: calc(var(--size) * 0.09);
-  aspect-ratio: 5 / 1;
-  /* Centred under the feet, a little more below them than above, so the
-     feet stand on it. Dark enough to read on the brown burst ground too. */
-  translate: -50% 40%;
+  /* Centered under the feet (figure-shade.ts). */
+  --across: calc(-50% + var(--aside));
+  translate: var(--across) var(--down);
   background: radial-gradient(
     closest-side,
-    rgba(13, 13, 15, 0.6),
-    rgba(13, 13, 15, 0.42) 50%,
-    rgba(13, 13, 15, 0)
+    rgba(var(--shade), calc(var(--contact) * var(--near, 1))),
+    rgba(var(--shade), calc(var(--contact) * var(--near, 1) * 0.84)) 45%,
+    rgba(var(--shade), 0)
+  );
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-shade::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: var(--cast-size);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: var(--cast);
+  opacity: var(--cast-dark);
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--shade)),
+    rgba(var(--shade), 0.9) 38%,
+    rgba(var(--shade), 0.46) 68%,
+    rgba(var(--shade), 0)
+  );
+}
+/* The shadow a lamp behind a figure throws in front of it (cast-shadow.ts):
+   its picture turned over at its feet and pushed away from the lamp. */
+:root[data-ui="poster"] .story-comic .sc-cast {
+  position: absolute;
+  width: auto;
+  transform-origin: 50% 100%;
+  transform: matrix(
+    1,
+    0,
+    calc(var(--lean) * -1),
+    calc(var(--length) * -1),
+    0,
+    0
   );
   pointer-events: none;
 }
@@ -232,8 +287,9 @@
 }
 /* A playing panel's live rigs stand where its stills stood: its stills
    go from the start (the panel is still fading in), so no figure shows
-   twice or jumps for a frame. */
-:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-playing .sc-actor {
+   twice or jumps for a frame. With Reduce motion too: the rigs play
+   there, and only Low graphics keeps the stills (it sets no .is-rigged). */
+:root[data-ui="poster"] .story-comic .sc-panel.is-rigged .sc-actor {
   visibility: hidden;
 }
 :root[data-ui="poster"] .story-comic .sc-ground {
@@ -243,15 +299,6 @@
   background: color-mix(in oklab, var(--el) 70%, var(--ink));
   border-top: 3px solid var(--ink);
 }
-:root[data-ui="poster"] .story-comic .sc-hole {
-  position: absolute;
-  bottom: 9%;
-  aspect-ratio: 4 / 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--el) 30%, var(--ink));
-  border: 3px solid var(--ink);
-}
 /* Painted figures and props: centred on their x, standing on their foot. */
 :root[data-ui="poster"] .story-comic :is(.sc-actor, .sc-prop) {
   position: absolute;
@@ -260,16 +307,22 @@
   rotate: var(--tilt, 0deg);
   pointer-events: none;
 }
+/* Only its shape, as its live figure is drawn (whole-figure.ts). */
+:root[data-ui="poster"] .story-comic .sc-actor.is-silhouette {
+  filter: brightness(0);
+}
 
 /* ── lettered sound: cream, ink edge, the element as its hard shadow ── */
 :root[data-ui="poster"] .story-comic .sc-sound {
   position: absolute;
   padding: 6px 10px;
   rotate: var(--tilt, 0deg);
-  font: italic 900 clamp(22px, 3.7vw, 34px) / 1 var(--font-body);
+  font: italic 900 clamp(22px, 3.7vw, 34px) / var(--sound-line, 1)
+    var(--font-body);
   font-synthesis: style;
   letter-spacing: 0.01em;
-  white-space: nowrap;
+  text-align: center;
+  white-space: pre;
   color: var(--paper);
   -webkit-text-stroke: 7px var(--ink);
   paint-order: stroke fill;
@@ -281,88 +334,84 @@
   -webkit-text-stroke-width: 5px;
 }
 
-/* ── bubbles: cream, ink words, the speaker's name in its element ── */
-/* A bubble's area (its data's left, right, top); the bubble inside is as
-   wide as its words, placed near its speaker (comic-bubbles.ts). */
-:root[data-ui="poster"] .story-comic .sc-bubble-slot {
+/* In its element's own colour: a sleeper's lilac Zs. */
+:root[data-ui="poster"] .story-comic .sc-sound.is-tinted {
+  color: color-mix(in oklab, var(--el) 60%, var(--paper));
+}
+/* On black its ink edge can't be seen, and the shadow past it read as a
+   stray stroke: the words alone. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-black .sc-sound {
+  filter: none;
+}
+
+/* ── bubbles: a manga's, soft ovals round their words on near-white paper
+   in a thin pen (their shapes and places: comic/comic-bubbles.ts, which
+   sets every bubble's box and how far its ink reaches, --reach). The voice
+   is in the outline and the letters' weight, never in smaller letters. ── */
+:root[data-ui="poster"] .story-comic .sc-bubbles,
+:root[data-ui="poster"] .story-comic .sc-bubbles > svg {
   position: absolute;
-  height: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 :root[data-ui="poster"] .story-comic .sc-bubble {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: max-content;
+  display: grid;
+  place-content: center;
   margin: 0;
-  text-wrap: pretty;
-  padding: 7px 10px 8px;
-  background: var(--paper);
   color: var(--ink);
-  border: 3px solid var(--ink);
   font: 700 13px / 1.3 var(--font-body);
-  overflow-wrap: break-word;
+  text-align: center;
 }
-:root[data-ui="poster"] .story-comic .sc-bubble::before,
-:root[data-ui="poster"] .story-comic .sc-bubble::after {
-  content: "";
-  position: absolute;
-  left: var(--tail, 30%);
-  border-style: solid;
-  border-color: transparent;
-  /* Slants toward a speaker past the bubble's end, from its root. */
-  transform: skewX(var(--tail-slant, 0deg));
-  transform-origin: 50% 0;
+:root[data-ui="poster"] .story-comic .sc-bubble.is-shout {
+  font-size: 15px;
+  font-weight: 900;
 }
-:root[data-ui="poster"] .story-comic .sc-bubble::before {
-  top: 100%;
-  margin-left: calc(-1 * var(--tail-w, 12px));
-  border-width: var(--tail-len, 14px) var(--tail-w, 12px) 0;
-  border-top-color: var(--ink);
+:root[data-ui="poster"] .story-comic .sc-bubble:is(.is-whisper, .is-small) {
+  font-weight: 500;
 }
-:root[data-ui="poster"] .story-comic .sc-bubble::after {
-  /* Over the bubble's bottom border, so the tail opens into the bubble. */
-  top: calc(100% - 3px);
-  margin-left: calc(4px - var(--tail-w, 12px));
-  border-width: calc(var(--tail-len, 14px) - 3px)
-    calc(var(--tail-w, 12px) - 4px) 0;
-  border-top-color: var(--paper);
+:root[data-ui="poster"] .story-comic .sc-line {
+  display: block;
+  white-space: nowrap;
 }
-/* A later bubble from the same speaker: no tail, a link to the one before. */
-:root[data-ui="poster"] .story-comic .sc-bubble.is-follow::before,
-:root[data-ui="poster"] .story-comic .sc-bubble.is-follow::after {
-  content: none;
-}
-:root[data-ui="poster"] .story-comic .sc-bubble-link {
-  position: absolute;
-  height: 12px;
-  translate: 0 -50%;
-  background: var(--paper);
-  border-block: 3px solid var(--ink);
-  pointer-events: none;
-}
-:root[data-ui="poster"] .story-comic .sc-bubble-link.is-down {
-  width: 12px;
-  height: auto;
-  translate: -50% 0;
-  border-block: 0;
-  border-inline: 3px solid var(--ink);
-}
+/* The speaker's name in bare letters over their bubble, as "You" stands
+   under your fighter: at their first line, and where the tail alone can't
+   say who speaks. */
 :root[data-ui="poster"] .story-comic .sc-who {
   position: absolute;
-  left: -3px;
-  bottom: 100%;
-  padding: 2px 7px 1px;
-  background: var(--el);
-  color: var(--ink);
-  border: 3px solid var(--ink);
-  font: 400 11px / 1.3 var(--font-display);
+  left: 50%;
+  bottom: calc(100% + 1px + var(--reach, 0px));
+  translate: -50% 0;
+  color: var(--paper);
+  text-shadow:
+    var(--bare-word-edge),
+    0 0 3px var(--ink),
+    0 0 2px var(--ink);
+  font: 400 11px / 1.25 var(--font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
 }
-:root[data-ui="poster"] .story-comic .sc-words {
-  display: block;
+:root[data-ui="poster"] .story-comic .sc-bubble:not(.is-named) .sc-who {
+  visibility: hidden;
+}
+:root[data-ui="poster"] .story-comic .sc-part {
+  stroke-linejoin: round;
+}
+:root[data-ui="poster"] .story-comic .sc-part.is-ink {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+:root[data-ui="poster"] .story-comic .sc-part.is-paper {
+  --balloon: color-mix(in oklab, var(--paper) 28%, white);
+  fill: var(--balloon);
+  stroke: var(--balloon);
+}
+:root[data-ui="poster"] .story-comic .sc-part.is-element {
+  fill: var(--el);
+  stroke: var(--el);
 }
 
 /* ── bare words on the panel ──
@@ -379,6 +428,14 @@
   font: 400 17px / 1.35 var(--font-display);
   letter-spacing: 0.03em;
   text-align: center;
+  /* Two even lines, never a word alone on the second; Japanese, Chinese and
+     Korean break after a mark or a space, unless a clause is too long. */
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:root[data-ui="poster"] .story-comic .sc-caption-then {
+  display: block;
 }
 :root[data-ui="poster"] .story-comic .sc-you {
   /* Its line box (1.3em) ends 8px under its fighter's feet, and at least
@@ -417,13 +474,19 @@
   grid-auto-columns: minmax(0, 1fr);
   gap: 10px;
 }
-:root[data-ui="poster"] .story-comic .sc-reply {
+/* What the player says, in a comic or a stage's own opening. */
+:root[data-ui="poster"]
+  .ui-btn:is([data-comic="reply"], [data-opening="reply"]) {
   text-transform: none;
   font: 800 14px / 1.2 var(--font-body);
   letter-spacing: 0;
   --btn-tracking: 0;
+  /* A long reply (Spanish, Vietnamese, at 667) takes two even lines. */
+  white-space: normal;
+  text-wrap: balance;
 }
-:root[data-ui="poster"] .story-comic .sc-reply::before {
+:root[data-ui="poster"]
+  .ui-btn:is([data-comic="reply"], [data-opening="reply"])::before {
   content: "▸";
   margin-right: 8px;
   color: var(--gold);
@@ -441,7 +504,7 @@
 }
 
 /* Small phones held sideways: tighter type, so a three-panel page keeps
-   its bubbles to three lines (667 × 375, 03-chapter-1.md). */
+   its bubbles small (667 × 375, 03-chapter-1.md). */
 @media (max-height: 430px) {
   :root[data-ui="poster"] .story-comic {
     gap: 6px;
@@ -453,8 +516,10 @@
     gap: 10px;
   }
   :root[data-ui="poster"] .story-comic .sc-bubble {
-    padding: 5px 8px 6px;
     font-size: 12px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-bubble.is-shout {
+    font-size: 14px;
   }
   :root[data-ui="poster"] .story-comic .sc-caption {
     font-size: 15px;
@@ -493,8 +558,10 @@
     font-size: 17px;
   }
   :root[data-ui="poster"] .story-comic .sc-bubble {
-    padding: 9px 13px 10px;
     font-size: 17px;
+  }
+  :root[data-ui="poster"] .story-comic .sc-bubble.is-shout {
+    font-size: 20px;
   }
   :root[data-ui="poster"] .story-comic .sc-who {
     font-size: 14px;
@@ -582,28 +649,63 @@
   opacity: 0;
 }
 
-/* Bubbles: in order, popping from their tail (only a fade, still). */
-:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-bubble,
-:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-bubble-link {
-  animation: sc-fade 300ms ease-out var(--at) both;
+/* Bubbles: in order, growing softly out of their tail (only a fade, still);
+   one whose panel goes on without it fades out at its time. The paper is
+   there a moment before its ink and its words: ink fading in under
+   half-clear paper would flash dark. */
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  :is(.sc-part, .sc-bubble) {
+  animation-name: var(--fade, sc-ink), var(--grow, none), var(--leave, none);
+  animation-duration: 300ms, 340ms, 300ms;
+  animation-delay: var(--at), var(--at), var(--until, 0s);
+  animation-timing-function: ease-out, cubic-bezier(0.2, 1.3, 0.4, 1), ease-in;
+  animation-fill-mode: both, both, forwards;
 }
-:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-bubble {
-  transform-origin: var(--tail) 100%;
-  animation: sc-pop 340ms cubic-bezier(0.2, 1.3, 0.4, 1) var(--at) both;
+:root[data-ui="poster"] .story-comic .sc-part.is-paper {
+  --fade: sc-paper;
 }
-:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-you,
-:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-caption {
-  animation: sc-fade 300ms ease-out var(--at) both;
+:root[data-ui="poster"] .story-comic.is-moving :is(.sc-part, .sc-bubble) {
+  --grow: sc-grow;
 }
-@keyframes sc-pop {
-  from {
+:root[data-ui="poster"] .story-comic :is(.sc-part, .sc-bubble).is-brief {
+  --leave: sc-bubble-out;
+}
+/* One speaker's next bubble takes the tail over as it comes in. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-tail.is-handed {
+  animation: sc-bubble-out 160ms ease-out var(--next-at) both;
+}
+@keyframes sc-bubble-out {
+  to {
     opacity: 0;
+  }
+}
+@keyframes sc-grow {
+  from {
     transform: scale(0.86);
   }
-  to {
-    opacity: 1;
-    transform: none;
+}
+@keyframes sc-ink {
+  from,
+  30% {
+    opacity: 0;
   }
+}
+@keyframes sc-paper {
+  from {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-you,
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  :is(.sc-caption, .sc-caption-then) {
+  animation: sc-fade 300ms ease-out var(--at) both;
 }
 @keyframes sc-fade {
   from {
@@ -633,6 +735,61 @@
   .sc-sound.is-drift {
   animation: sc-drift 1900ms ease-out var(--at) both;
 }
+/* Down a well: away from you, smaller as it goes. */
+:root[data-ui="poster"] .story-comic .sc-sound.is-sinking {
+  --drift-scale: 0.55;
+  --drift-to: 44px;
+}
+/* One that is over before the words come fades out at its time. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-sound.is-brief {
+  animation:
+    sc-appear 0s var(--at) both,
+    sc-leave 300ms ease-in var(--until) forwards;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-sound.is-brief {
+  animation:
+    sc-stamp 300ms cubic-bezier(0.2, 1.2, 0.4, 1) var(--at) both,
+    sc-leave 300ms ease-in var(--until) forwards;
+}
+/* One that never finishes dims at its time instead, and trembles there. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-sound.is-lingering {
+  animation:
+    sc-appear 0s var(--at) both,
+    sc-dim 700ms ease-out var(--until) forwards;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-sound.is-lingering {
+  animation:
+    sc-stamp 300ms cubic-bezier(0.2, 1.2, 0.4, 1) var(--at) both,
+    sc-dim 700ms ease-out var(--until) forwards,
+    sc-tremble 420ms ease-in-out var(--until) 48 alternate;
+}
+@keyframes sc-dim {
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes sc-tremble {
+  from {
+    transform: translate(-0.6px, 0.4px);
+  }
+  50% {
+    transform: translate(0.7px, -0.5px);
+  }
+  to {
+    transform: translate(-0.3px, 0.7px);
+  }
+}
+@keyframes sc-leave {
+  to {
+    opacity: 0;
+  }
+}
 @keyframes sc-stamp {
   from {
     opacity: 0;
@@ -658,7 +815,8 @@
   }
   to {
     opacity: 0;
-    translate: 0 -18px;
+    scale: var(--drift-scale, 1);
+    translate: 0 var(--drift-to, -18px);
   }
 }
 
@@ -713,12 +871,20 @@
   }
 }
 
-/* The replies fade in one after the other. */
+/* The replies fade in one after the other, once the page's last bubble is up
+   (comic-screen.ts, repliesAt). Until then they keep their room, and can't be
+   pressed. */
 :root[data-ui="poster"] .story-comic .sc-reply {
-  animation: sc-fade 300ms ease-out both;
+  animation: sc-reply 300ms ease-out var(--replies-at, 0ms) both;
 }
 :root[data-ui="poster"] .story-comic .sc-reply:nth-child(2) {
-  animation-delay: 260ms;
+  animation-delay: calc(var(--replies-at, 0ms) + 260ms);
+}
+@keyframes sc-reply {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 /* Hold Skip to leave: a cream line fills along its foot while held. */

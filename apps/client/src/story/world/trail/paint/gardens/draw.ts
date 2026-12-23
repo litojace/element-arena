@@ -117,7 +117,7 @@ const ART: Readonly<
     );
   },
   teahouse: (c, burn) => teahouse(c, new OneBurn(c, burn)),
-  rowboat: (c, _burn, seed) => {
+  mooredBoat: (c, _burn, seed) => {
     rowboat(c, 130, 88, 220, { band: SHALLOWS.paintCoral, tilt: 0.05, seed });
     afloat(c, 130, 74, 74);
   },
@@ -140,11 +140,11 @@ const tree = (crown: Crown, h: number) => (c: Ctx, s: Stand) => {
 
 /** How far the wall's last stretch is drawn right of its middle, so its
  * first pillar stands where the run before it ends. */
-const YARD_PAST = 101;
+const YARD_PAST = 31;
 
 /** Tidefin's boat, afloat: tied by its bow to a post of the jetty. */
 function mooredBoat(c: Ctx, s: Stand) {
-  BORROWED.rowboat(c, s);
+  BORROWED.mooredBoat(c, s);
   const post = [s.x + 58 * s.k, s.y + 14 * s.k] as const;
   const bow = [s.x + 41 * s.k, s.y - 25 * s.k] as const;
   timberPost(c, post[0], post[1], 24 * s.k, s.seed);
@@ -187,7 +187,7 @@ export const GARDENS_DRAW: Readonly<
 > = {
   ...BORROWED,
   bridge: drumBridge,
-  rowboat: mooredBoat,
+  mooredBoat,
   roofCopy: (c, s) => {
     BORROWED.tallHouse(c, s);
     const ridge = GARDENS_SHAPES.tallHouse.h - 5;
@@ -231,6 +231,6 @@ export const GARDENS_DRAW: Readonly<
   yardPost: (c, s) => s.burner?.light(lanternPost(c, s.x, s.y, 114 * s.k)),
   yardWall: (c, s) => yardWall(c, s, 1),
   yardRun: (c, s) => yardWall(c, s, 3, 20),
-  yardEnd: (c, s) => yardWall(c, { ...s, x: s.x + YARD_PAST * s.k }, 6, 20),
+  yardEnd: (c, s) => yardWall(c, { ...s, x: s.x + YARD_PAST * s.k }, 8, 20),
   yardGate,
 };

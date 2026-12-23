@@ -83,29 +83,30 @@ const WET: Partial<Record<TrailSceneId, number>> = {
   marsh: 0.045,
 };
 
-/** What stands in water keeps a pool round its foot; a pot stands dry. */
-const FOOTING: Partial<Record<PropKind, number>> = {
-  reef: 0.42,
-  iceSlide: 0.26,
-  reeds: 0.08,
-  reedBed: 0.08,
-  seedling: -0.16,
+/**
+ * What stands in water keeps a pool round its foot: how wet, and how far it
+ * reaches to each side, in the thing's own widths.
+ */
+const FOOTING: Partial<Record<PropKind, { wet: number; reach: number }>> = {
+  reef: { wet: 0.42, reach: 0.62 },
+  reeds: { wet: 0.08, reach: 0.62 },
+  reedBed: { wet: 0.08, reach: 0.62 },
+  seedling: { wet: 0.24, reach: 1.1 },
+  ruinColumn: { wet: 0.42, reach: 1.2 },
+  ruinStump: { wet: 0.42, reach: 1.2 },
+  // The pool itself: the Flats' own water, their own shore round it.
+  tidePool: { wet: 0.5, reach: 0.52 },
 };
 
 /** The Flats' lie along this trail, for the comic's painter: `x`, `y` its. */
 function layOf(frame: TrailFrame, placements: readonly Placement[]) {
   const footings = placements.flatMap(({ kind, x, y, k }) => {
-    const wet = FOOTING[kind];
-    return wet
-      ? [
-          {
-            wet,
-            x,
-            y,
-            half: SHALLOWS_SHAPES[kind as ShallowsKind].w * k * 0.62,
-          },
-        ]
-      : [];
+    const footing = FOOTING[kind];
+    if (!footing) return [];
+    const { wet, reach } = footing;
+    const { w, h, flat } = SHALLOWS_SHAPES[kind as ShallowsKind];
+    // What lies flat has its foot at its near bank.
+    return [{ wet, x, y: flat ? y - (h * k) / 2 : y, half: w * k * reach }];
   });
   const stretch = frame.w / FRAME.w;
   const spots = frame.layout.spots.map((at) => toUnits(at));
@@ -182,7 +183,8 @@ function ground(c: Ctx, frame: TrailFrame) {
   const pool = ids.findIndex((id) => sceneOf(id) === "frostPool");
   const causeway = pool < 0 ? w : spots[pool][0] + 60;
   posts(c, frame, causeway);
-  road(c, layout.bends.slice(0, -1), w, shallowsRoad(causeway));
+  // On past the Keeper: the chapter's last comics stand there (trail-way.ts).
+  road(c, layout.bends, w, shallowsRoad(causeway));
   const steps = placements.find((p) => p.kind === "idolSteps");
   if (steps)
     terrace(

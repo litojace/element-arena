@@ -355,6 +355,20 @@
     order: -1;
   }
 }
+/* A raid's boss name over its bar: a one-line cut box at a line of 1 to
+   1.1 (12 px on a phone), which cut the marks off its capitals: "CRAGMUFF ·
+   ĐANG GỒNG" read "ĐANG GONG" at 844x390, "CAPITÁN" read "CAPITAN" at every
+   size (tests/visual/story-keeper-phase.spec.ts, story-floor.spec.ts). The
+   room is taken back above it, so the row keeps its height. */
+:root[data-ui="poster"]
+  body.battle-raid
+  #battle
+  #raid-hud#raid-hud#raid-hud
+  .raid-boss-heading
+  > b {
+  padding-top: 0.55em;
+  margin-top: -0.55em;
+}
 /* The boss's phase (or the Spire floor's wave) and its peril beside the
    name: square ink labels with cream words, as Poster's kickers, in place
    of the old look's navy pills. Never under 11 px (the small print on phones): on a phone the scaled
@@ -580,6 +594,11 @@
      recolour it without redrawing it. */
   position: relative;
   isolation: isolate;
+  /* The kit's room round the label (kit.css, 1.1em of the block on each
+     side), over the block's own inset below: "JUGAR OTRA VEZ" had 8 px on
+     its left and 3 on its right, and every label sat right of the middle. */
+  padding-left: calc(4px + 1.1em);
+  padding-right: calc(9px + 1.1em);
   background: none;
   color: var(--sheet-cta-ink, var(--gold));
   box-shadow: none;
@@ -1279,6 +1298,18 @@
 :root[data-ui="poster"] .missions-sheet .ui-panel-head .ui-kicker {
   display: block;
   white-space: nowrap;
+}
+/* On a phone the masthead is 44 px for both lines. The title's line is 1.15
+   in every language: kit.css has English at 1.35, which pushed the kicker
+   past the panel's top edge and MISSIONS onto the head's cream line. It
+   sits a little higher, midway between the two (Vietnamese:
+   vietnamese.css). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .missions-sheet .ui-panel-head .ui-title {
+    position: relative;
+    top: -0.16em;
+    line-height: 1.15;
+  }
 }
 
 /* ==========================================================================

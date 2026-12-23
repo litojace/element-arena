@@ -129,8 +129,8 @@ function plaster(
   });
 }
 
-/** Short cloths over a door, `n` of them, swaying a little out of step. */
-function cloths(
+/** Short cloths over a door, swaying a little out of step. */
+export function cloths(
   c: Ctx,
   x: number,
   y: number,
@@ -206,7 +206,7 @@ export function emptyDoorway(c: Ctx, h: House, i: number) {
 }
 
 /** The room behind a doorway at night: its floor, its far wall, a table. */
-function darkRoom(c: Ctx, x: number, y: number, w: number, h: number) {
+export function darkRoom(c: Ctx, x: number, y: number, w: number, h: number) {
   const floor = y + h * 0.7,
     foot = y + h,
     side = w * 0.16;

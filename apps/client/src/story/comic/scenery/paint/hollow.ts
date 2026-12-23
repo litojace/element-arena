@@ -11,28 +11,30 @@ import { FRAME } from "../vale-frame";
 import {
   bloom,
   clamp01,
-  css,
   fbm,
   grain,
   ink,
   mix,
-  pen,
   rng,
   tone,
-  trace,
   valueNoise,
   type Ctx,
   type RGB,
 } from "./brush";
+import {
+  CAVE_DARK,
+  CAVE_DIM,
+  crystalCluster,
+  crystalRubble,
+  rubble,
+} from "./crystals";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { roundLight } from "./stonework";
 
 const { w: W, h: H } = FRAME;
 /** Where the floor meets the back wall. */
 const FLOOR = H * 0.7;
-/** Rock with the day shut out: the Vale's red, sunk toward violet. */
-const DARK: RGB = [46, 27, 40];
-const DIM: RGB = [112, 66, 58];
 
 /** The hole in the roof, and where its light lands. */
 const SHAFT = { top: W * 0.33, foot: W * 0.45, half: 150 };
@@ -42,9 +44,11 @@ function caveAt(x: number, y: number, seed: number, light: number): RGB {
   const fold = fbm(x / 210 + y / 900, y / 330, seed, 4);
   const ledge = fbm(x / 520, y / 40 + fold * 3, seed + 1, 3);
   const crack = 1 - Math.abs(2 * fbm(x / 120, y / 210, seed + 2, 3) - 1);
-  let col = mix(DARK, DIM, clamp01(fold * 1.1 + ledge * 0.7 - 0.55));
+  let col = mix(CAVE_DARK, CAVE_DIM, clamp01(fold * 1.1 + ledge * 0.7 - 0.55));
   col = tone(col, (ledge - 0.5) * 0.35);
-  if (crack > 0.93) col = tone(col, -0.45);
+  // Cracks only where the rock is broken, and soft-edged: a fold, not a line.
+  const broken = clamp01((fbm(x / 340, y / 300, seed + 6, 2) - 0.5) * 6);
+  col = tone(col, -0.38 * broken * clamp01((crack - 0.86) / 0.14) ** 1.6);
   col = tone(col, (valueNoise(x / 2.4, y / 2.4, seed + 4) - 0.5) * 0.12);
   return mix(col, VALE.rockLit, clamp01(light) * 0.6);
 }
@@ -65,24 +69,7 @@ function far(c: Ctx) {
     const side = clamp01(Math.abs(x / W - 0.5) * 2 - 0.45);
     return [...tone(caveAt(x, y, 5, lit), -side * 0.5), 255];
   });
-  // Hanging rock along the roof, darker, its points at every length.
-  const r = rng(15);
-  for (let row = 0; row < 2; row++) {
-    const teeth: [number, number][] = [[0, -10]];
-    for (let x = 0; x < W + 60; x += 34 + r() * 62) {
-      const open = clamp01(1 - Math.abs(x - SHAFT.top) / 260);
-      const len = (40 + r() * r() * 230) * (1 - row * 0.3) * (1 - open);
-      teeth.push([x, 26 + row * 16], [x + 13 + r() * 10, 26 + len]);
-    }
-    teeth.push([W, -10]);
-    trace(c, teeth);
-    grain(c, { x: 0, y: 0, w: W, h: 330 }, 2.5, (x, y) => [
-      ...tone(caveAt(x, y, 9 + row, shaftAt(x, y) * 0.4), -0.42 + row * 0.16),
-      255,
-    ]);
-    trace(c, teeth);
-    ink(c, 2, 0.6);
-  }
+  roof(c);
   // Far crystals, small in the dark at the wall's foot.
   for (const [k, s, seed] of [
     [0.24, 60, 1],
@@ -94,115 +81,97 @@ function far(c: Ctx) {
     crystalCluster(c, W * k, FLOOR + 12, s, seed, 0.45);
 }
 
+/** How far the roof hangs down at `x`: thin round the hole in it. */
+const roofAt = (x: number) =>
+  (30 + fbm(x / 170, 4, 15, 3) * 64) *
+  clamp01(Math.abs(x - SHAFT.top) / 210 - 0.25);
+
+/** The roof: a lip of dark rock, stalactites dripping from it in two rows. */
+function roof(c: Ctx) {
+  const r = rng(15);
+  for (const [row, step, most, dark] of [
+    [0, 92, 150, 0.4],
+    [1, 178, 270, 0.12],
+  ] as const) {
+    for (let x = r() * step; x < W; x += step * (0.55 + r() * 0.9)) {
+      const len = (36 + r() * r() * most) * clamp01(roofAt(x) / 40);
+      if (len > 24)
+        stalactite(
+          c,
+          x,
+          roofAt(x) - 10,
+          len,
+          9 + len * 0.1,
+          row * 90 + x,
+          dark,
+        );
+    }
+  }
+  // The roof hangs in front of where they grow out of it.
+  c.beginPath();
+  c.moveTo(0, -10);
+  for (let x = 0; x <= W + 6; x += 6) c.lineTo(x, roofAt(x));
+  c.lineTo(W, -10);
+  c.closePath();
+  grain(c, { x: 0, y: 0, w: W, h: 110 }, 2, (x, y) => [
+    ...tone(caveAt(x, y, 9, shaftAt(x, y) * 0.4), -0.3),
+    255,
+  ]);
+}
+
 /**
- * A cluster of amber crystals growing out of (x, y), its tallest `s` high:
- * six-sided prisms fanning out, each with a lit, a clear and a dark face,
- * a pale edge and its cut tip. `dim` sinks it into the dark.
+ * One stalactite from (x, y): round, wide where it grows out of the roof,
+ * drawn out to a drip, ringed where the water has laid it down, lit on the
+ * side the shaft is.
  */
-export function crystalCluster(
+function stalactite(
   c: Ctx,
   x: number,
   y: number,
-  s: number,
+  len: number,
+  half: number,
   seed: number,
-  dim = 0,
+  dark: number,
 ) {
-  const r = rng(seed * 31 + 7);
-  const n = 6 + Math.floor(r() * 3);
-  const shards = Array.from({ length: n }, (_, i) => {
-    const out = (i / (n - 1) - 0.5) * 2;
-    return {
-      out,
-      lean: out * 0.62 + (r() - 0.5) * 0.16,
-      len: s * (1 - Math.abs(out) * 0.52) * (0.78 + r() * 0.3),
-      half: s * (0.075 + r() * 0.045),
-    };
-  }).sort((a, b) => Math.abs(b.out) - Math.abs(a.out));
-  const fade = (col: RGB) => mix(col, DARK, dim);
-  for (const { out, lean, len, half } of shards) {
-    c.save();
-    c.translate(x + out * s * 0.3, y);
-    c.rotate(lean);
-    const cut = len - half * 1.9;
-    const faces: [number, number, RGB][] = [
-      [-1, -0.38, [255, 232, 158]],
-      [-0.38, 0.45, [250, 188, 82]],
-      [0.45, 1, [184, 102, 38]],
-    ];
-    for (const [a, b, col] of faces) {
-      const face: [number, number][] = [
-        [a * half, half * 0.6],
-        [a * half * 1.08, -cut],
-        [half * 0.12, -len],
-        [b * half * 1.08, -cut],
-        [b * half, half * 0.6],
-      ];
-      trace(c, face);
-      const g = c.createLinearGradient(0, 0, 0, -len);
-      // Clear at the tip, dark where it grows out of the rock.
-      g.addColorStop(0, css(fade(tone(col, -0.5))));
-      g.addColorStop(0.35, css(fade(col)));
-      g.addColorStop(1, css(fade(tone(col, 0.35))));
-      c.fillStyle = g;
-      c.fill();
-    }
-    // A flaw inside and the light along the front edge.
+  const lit = x < SHAFT.top ? -1 : 1;
+  const wide = (t: number) =>
+    half *
+    ((1 - t) ** 1.5 * 0.86 + 0.12 * (1 - t ** 4)) *
+    (1 + (fbm(t * len * 0.05, 1, seed, 2) - 0.5) * 0.3);
+  const body = () => {
     c.beginPath();
-    c.moveTo(-half * 0.1, -cut * 0.35);
-    c.lineTo(half * 0.24, -cut * 0.62);
-    c.lineWidth = pen(Math.max(1.4, half * 0.12));
-    c.strokeStyle = css(fade([255, 240, 200]), 0.6);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(-half * 0.38, -half * 0.4);
-    c.lineTo(-half * 0.41, -cut);
-    c.stroke();
-    trace(c, [
-      [-half, half * 0.6],
-      [-half * 1.08, -cut],
-      [half * 0.12, -len],
-      [half * 1.08, -cut],
-      [half, half * 0.6],
-    ]);
-    ink(c, 2.2, 0.8);
-    c.restore();
-  }
-  // Broken rock round its root.
-  for (let i = 0; i < 8; i++)
-    rubble(
-      c,
-      x + (i / 7 - 0.5) * s * 1.05,
-      y + r() * s * 0.05,
-      s * (0.055 + r() * 0.05),
-      seed * 9 + i,
+    for (let k = 0; k <= 24; k++)
+      c.lineTo(x - wide(k / 24), y + (k / 24) * len);
+    for (let k = 24; k >= 0; k--)
+      c.lineTo(x + wide(k / 24), y + (k / 24) * len);
+    c.closePath();
+  };
+  body();
+  grain(c, { x: x - half * 1.3, y, w: half * 2.6, h: len }, 1.5, (tx, ty) => {
+    const t = clamp01((ty - y) / len);
+    const u = ((tx - x) / Math.max(1, wide(t))) * lit;
+    const ring = fbm(tx / 60, ty / 5, seed + 2, 2) - 0.5;
+    let col = tone(
+      mix(CAVE_DARK, CAVE_DIM, 0.62),
+      roundLight(u) * 0.9 + ring * 0.3,
     );
+    col = mix(col, VALE.rockLit, shaftAt(tx, ty) * 0.35);
+    return [...tone(col, -dark), 255];
+  });
+  body();
+  ink(c, 1.8, 0.55);
 }
 
-/** A lump of the cave's own dark rock, its top lit by the crystals. */
-function rubble(c: Ctx, x: number, y: number, s: number, seed: number) {
-  const r = rng(seed);
-  const pts: [number, number][] = [];
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
-    const far = s * (0.8 + r() * 0.35);
-    pts.push([x + Math.cos(a) * far, y + Math.sin(a) * far * 0.62]);
-  }
-  trace(c, pts);
-  const g = c.createLinearGradient(0, y - s * 0.7, 0, y + s * 0.6);
-  g.addColorStop(0, css(tone(mix(DIM, VALE.rockLit, 0.45), 0.1)));
-  g.addColorStop(1, css(DARK));
-  c.fillStyle = g;
-  c.fill();
-  ink(c, 1.8, 0.7);
-}
-
-/** The near crystals: x, foot, height, seed. The cast stands between them. */
+/**
+ * The near crystals: x, foot, height, seed. They stand at the wall, their
+ * feet behind the cast's, so nobody stands inside one.
+ */
 const NEAR: readonly [number, number, number, number][] = [
-  [0.215, 0.83, 330, 11],
-  [0.275, 0.88, 170, 12],
-  [0.755, 0.82, 300, 13],
-  [0.82, 0.88, 380, 14],
-  [0.695, 0.79, 120, 15],
+  [0.205, 0.765, 310, 11],
+  [0.262, 0.775, 150, 12],
+  [0.79, 0.762, 280, 13],
+  [0.843, 0.775, 350, 14],
+  [0.752, 0.775, 110, 15],
 ];
 
 function mid(c: Ctx) {
@@ -222,7 +191,7 @@ function mid(c: Ctx) {
       1 - Math.hypot((x - SHAFT.foot - 60) / 520, (y - H * 0.83) / 105),
     );
     const slab = fbm(x / 160, y / 26, 7, 4);
-    let col = mix(DARK, DIM, clamp01(slab * 1.5 - 0.3));
+    let col = mix(CAVE_DARK, CAVE_DIM, clamp01(slab * 1.5 - 0.3));
     col = tone(col, (fbm(x / 20, y / 6, 8, 3) - 0.5) * 0.4);
     col = tone(col, (valueNoise(x / 1.9, y / 1.9, 10) - 0.5) * 0.16);
     if (y - edge(x) < 9) col = tone(col, 0.1);
@@ -242,7 +211,10 @@ function mid(c: Ctx) {
   const r = rng(19);
   for (let i = 0; i < 60; i++)
     rubble(c, r() * W, H * (0.76 + r() * 0.22), 2.5 + r() * 6, 700 + i);
-  for (const [k, y, s, seed] of NEAR) crystalCluster(c, W * k, H * y, s, seed);
+  for (const [k, y, s, seed] of NEAR) {
+    crystalCluster(c, W * k, H * y, s, seed);
+    crystalRubble(c, W * k, H * y, s, seed);
+  }
 }
 
 /** Only light: the crystals' and the shaft's. See-through everywhere else. */

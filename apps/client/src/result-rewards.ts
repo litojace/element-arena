@@ -38,7 +38,7 @@ import {
 import { esc } from "./ui/components";
 import { menuIcon, type IconName } from "./menu-icons";
 import type { RevealItem } from "./reward-reveal";
-import { unlocksBetween } from "./feature-unlocks";
+import { unlockName, unlocksBetween } from "./feature-unlocks";
 import { xpAward, type XpAward } from "./adventure-ui";
 import { t, translated } from "./i18n";
 import { milestoneWords, rewardName } from "./cosmetic-names";
@@ -333,7 +333,7 @@ export function levelUpLine(a: XpAward) {
   const milestones = LEVEL_MILESTONES.filter(
     (m) => m.level > a.before && m.level <= a.after,
   ).flatMap((m) => milestoneWords(m, false));
-  const opened = unlocksBetween(a.before, a.after).map((u) => u.name);
+  const opened = unlocksBetween(a.before, a.after).map(unlockName);
   const parts = [
     t("results.coins.gain", { n: levelUpCoins(a.before, a.after) }),
     ...milestones,
@@ -428,7 +428,7 @@ export function rewardsMarkup(f: RewardFacts) {
   const pending = a
     ? ""
     : `<p class="rw-pending" role="status">${esc(f.status === "saved" && !f.eligible ? t("results.pending.noXp") : f.status === "unavailable" ? t("results.pending.unavailable") : t("results.pending.updating"))}</p>`;
-  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="${esc(t("results.rewards.aria"))}">${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${a ? levelUpLine(a) : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
+  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="${esc(t("results.rewards.aria"))}">${a ? levelUpLine(a) : ""}${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
 }
 
 /**

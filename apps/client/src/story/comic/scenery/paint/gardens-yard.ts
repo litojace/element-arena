@@ -6,11 +6,9 @@
  * four bronze lantern posts, the night garden over the wall. Seen low, so
  * the wall and what sits on it stands against the sky.
  */
-import { creaturePalette } from "../../../../creature-palette";
 import { FRAME } from "../vale-frame";
 import { PILLAR_SPAN, WALL_TOP } from "../gardens-copies";
 import {
-  bloom,
   castShade,
   clamp01,
   css,
@@ -25,8 +23,13 @@ import {
   trace,
   valueNoise,
   type Ctx,
-  type RGB,
 } from "./brush";
+import {
+  duskveilLantern,
+  OWN,
+  OWN_FLAME,
+  type LanternFlame,
+} from "./duskveil-lantern";
 import { litPaper, stoneBlock, tileRoof, type Pt, rod } from "./gardens-build";
 import { glowPoint } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
@@ -59,7 +62,7 @@ const { w: W, h: H } = FRAME;
 type Group = "posts" | "hung";
 
 /** Eye level, and the wall's foot. */
-const EYE = 520,
+export const EYE = 520,
   FOOT = 628;
 
 /** The four posts: the far pair by the wall, the near pair at the sides. */
@@ -70,13 +73,17 @@ const POSTS: readonly { x: number; y: number; h: number }[] = [
   { x: 2750, y: 790, h: 348 },
 ];
 
+/** A flagstone's side, and the world units in one step of depth. */
+export const FLAG = 300,
+  DEEP = 700;
+
 /** The flagstones: big worn squares, a course of moss between them. */
-function flags(c: Ctx) {
+export function flags(c: Ctx) {
   texture(c, 0, FOOT - 6, W, H - FOOT + 6, 1, (px, py) => {
     const z = 250 / (py - EYE),
       x = (px - W / 2) * z,
-      d = z * 700;
-    const size = 300;
+      d = z * DEEP;
+    const size = FLAG;
     const wob = (fbm(x / 60, d / 60, 11, 2) - 0.5) * 16;
     const u = x / size + 0.5,
       v = d / size;
@@ -137,7 +144,7 @@ export function niche(c: Ctx, x: number, y: number, s: number): Lamp {
 }
 
 /** The low wall: courses of stone, coping, pillars with pointed caps, ivy. */
-function wall(c: Ctx) {
+export function wall(c: Ctx) {
   const top = WALL_TOP + 26,
     rows = 4,
     rowH = (FOOT - top) / rows;
@@ -216,7 +223,7 @@ function pillar(c: Ctx, x: number, top: number) {
 }
 
 /** The trees of the garden outside, over the wall. */
-function beyond(c: Ctx) {
+export function beyond(c: Ctx) {
   for (const [x, h, seed, crown, lean] of [
     [160, 330, 1, CHERRY, 1],
     [560, 260, 2, EVERGREEN, -1],
@@ -318,8 +325,7 @@ export function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
 }
 
 /**
- * Duskveil's lantern as the champion carries it (creature-design.ts,
- * "duskveil": the case, the flame, the caps), hung on the far post at the
+ * Duskveil's lantern (duskveil-lantern.ts), hung on the far post at the
  * left by an arm: the only light once the rest are out. What it throws is
  * warm, as it has been all night; its flame is the champion's own teal, and
  * turns amber once it hangs there (`hungWarm`, faded in by the comic).
@@ -327,11 +333,9 @@ export function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
 const HUNG = { x: POSTS[0].x + 64, y: POSTS[0].y - 100, s: 1.5 };
 /** The post's lower rim (lanternPost), where the arm is clamped on. */
 const RIM = { x: POSTS[0].x + 27, y: POSTS[0].y - 114 };
-const OWN = creaturePalette.duskveil;
 
-function hungLantern(g: Ctx, flame: { glow: RGB; heart: RGB; air: number }) {
-  const { x, y, s } = HUNG;
-  const at = (dx: number, dy: number): Pt => [x + dx * s, y + dy * s];
+function hungLantern(g: Ctx, flame: LanternFlame) {
+  const { x, s } = HUNG;
   const frame = css(hex(OWN.dark));
   g.lineCap = "round";
   g.beginPath();
@@ -345,25 +349,7 @@ function hungLantern(g: Ctx, flame: { glow: RGB; heart: RGB; air: number }) {
   g.beginPath();
   g.arc(x, RIM.y + 11, 2.6 * s, 0, Math.PI * 2);
   rod(g, 1.3 * s, frame);
-  bloom(g, ...at(0, 10), 19 * s, 19 * s, flame.glow, flame.air);
-  trace(g, [at(-7, 0), at(7, 0), at(5, 20), at(-5, 20)]);
-  g.fillStyle = css(hex(OWN.accent));
-  g.fill();
-  for (const [rx, ry, dy, col] of [
-    [4.5, 7, 10, flame.glow],
-    [2, 3.5, 12, flame.heart],
-  ] as const) {
-    g.beginPath();
-    g.ellipse(...at(0, dy), rx * s, ry * s, 0, 0, Math.PI * 2);
-    g.fillStyle = css(col);
-    g.fill();
-  }
-  g.beginPath();
-  g.moveTo(...at(-8, -1));
-  g.lineTo(...at(8, -1));
-  g.moveTo(...at(-6, 21));
-  g.lineTo(...at(6, 21));
-  rod(g, 3 * s, frame);
+  duskveilLantern(g, HUNG, flame);
 }
 
 const hung: Lamp = {
@@ -379,8 +365,7 @@ const hung: Lamp = {
 };
 
 /** The lantern as it is hung up, its flame the champion's own. */
-export const hungOwn = (c: Ctx) =>
-  hungLantern(c, { glow: hex(OWN.glow), heart: hex("#ffffff"), air: 0.7 });
+export const hungOwn = (c: Ctx) => hungLantern(c, OWN_FLAME);
 
 /** The same lantern with its flame gone amber, to lie over the teal one. */
 export const hungWarm = (c: Ctx) =>

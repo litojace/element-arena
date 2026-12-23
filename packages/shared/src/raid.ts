@@ -7,7 +7,7 @@ import { emberwingPattern } from "./raid-emberwing.js";
 export * from "./raid-emberwing.js";
 import { prismatailPattern } from "./raid-prismatail.js";
 export * from "./raid-prismatail.js";
-import { somnaraPattern, type DreamRune } from "./raid-somnara.js";
+import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
 import { inMeters } from "./units.js";
@@ -32,6 +32,7 @@ import {
 } from "./raid-ascendant.js";
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
+import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
 export const RAID = {
   name: "Cragmuff",
@@ -342,9 +343,9 @@ export const RAID_ATTACKS: Record<
     name: "Light Relay",
     view: "court",
     answer: "mirrors",
-    tip: "Stand between the skylight and a mirror. Hit mirrors to rotate them 45\u00b0. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
+    tip: "Stand between the skylight and a mirror. Press Turn mirror beside one to turn it 45\u00b0. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
     summary:
-      "Connect skylight \u2192 raider \u2192 mirrors \u2192 heart. Hit a mirror to turn its arrow.",
+      "Connect skylight \u2192 raider \u2192 mirrors \u2192 heart. Press Turn mirror to turn an arrow.",
   },
   "dive-bomb": {
     name: "Dive Bomb",
@@ -602,8 +603,7 @@ export const RAID_ATTACKS: Record<
     name: "Dream Sequence",
     view: "court",
     tip: "The Dreamer sees the runes privately. Call them with 1–4 or the rune buttons, then enter the matching pads in order. Leave a pad before entering it again. A backwards arrow means read right to left.",
-    summary:
-      "Read your private sequence and step on the pads in order. Solo gives you 14 seconds.",
+    summary: `Read your private sequence and step on the pads in order. Solo gives you ${SOMNARA.sequence.soloSeconds} seconds.`,
   },
   "twin-dream": {
     name: "Twin Dream",
@@ -826,6 +826,19 @@ export const TIDEWYRM = {
   /** Voltkit's Static Lance on a stranded Tidewyrm (water conducts). */
   lanceStagger: 15,
 } as const;
+/** How long High Tide lasts (s): longer for a Spring Tide Tidelotl. */
+export const highTideSeconds = (trait: RaidTrait | undefined) =>
+  trait === "spring-tide"
+    ? TIDEWYRM.highTide.springSeconds
+    : TIDEWYRM.highTide.seconds;
+/** How far High Tide's water is in at `time`: 0 as it starts to hurt, 1 (all in) 0.6 s later. */
+export const highTideRise = (
+  { floodUntil = 0, trait }: Pick<RaidState, "floodUntil" | "trait">,
+  time: number,
+) => {
+  const since = time - (floodUntil - highTideSeconds(trait));
+  return Math.min(1, Math.max(0, since / 0.6));
+};
 /**
  * Gloomshade's numbers (docs/raid-roster-design.md §5.2). Damage is before
  * the Peril multiplier.
@@ -917,7 +930,7 @@ export const GLOOMSHADE = {
   revealMark: 6,
 } as const;
 /** How far lantern light reaches this run (wider on Moonlit). */
-export const lanternRadius = (trait: string) =>
+export const lanternRadius = (trait: string | undefined) =>
   trait === "moonlit" ? GLOOMSHADE.moonlitLightRadius : GLOOMSHADE.lightRadius;
 /** Grasping Hands: is the tile at (x, y) dark for this parity? */
 export function handsTileDark(x: number, y: number, parity: number) {
@@ -1326,7 +1339,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
       name: "Dawn",
       objective: "Carry skylight through mirrors into the shielded heart.",
       detail: inMeters(
-        "Stand within the skylight ring to take the beam. Light travels up to 300px between raiders and mirror posts, and 260px into the heart. Hit a mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
+        "Stand within the skylight ring to take the beam. Light travels up to 300px between raiders and mirror posts, and 260px into the heart. Beside a mirror, press Turn mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
       ),
     },
     {
@@ -1434,8 +1447,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
     {
       name: "Deep Sleep",
       objective: "Remember the stars. Follow the Quiet Zone.",
-      detail:
-        "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 14 seconds.",
+      detail: `Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you ${SOMNARA.sequence.soloSeconds} seconds.`,
     },
     {
       name: "Waking Dream",
@@ -2392,6 +2404,12 @@ export const raidTraitFor = (boss: RaidBossId, seed: number) => {
   const list = RAID_BOSS_TRAITS[boss] ?? RAID_BOSS_TRAITS.grumblecrag!;
   return list[seed % list.length];
 };
+/** What a raid's room says as its run starts: "Ancient Cragmuff · …". */
+export function raidOpeningLine(trait: RaidTrait | undefined, boss: string) {
+  if (!trait) return boss;
+  const { name, text } = RAID_TRAITS[trait];
+  return `${name} ${boss} · ${text}`;
+}
 export const RAID_RITES = {
   grounded: {
     name: "Grounded",
@@ -2620,6 +2638,8 @@ export interface RaidStoryState {
   of?: number;
   /** It plays its easier setting: enough goes were lost. */
   eased?: true;
+  /** Chapter 2's phase, "Nobody Leaves": the sea and the king's bubble. */
+  rescue?: NobodyLeavesState;
   /** Inkpurr's phase: the one lantern (story/lantern.ts). */
   lantern?: StoryLantern;
 }
@@ -2638,7 +2658,8 @@ export interface RaidState {
   variant?: RaidVariant;
   name: string;
   peril: number;
-  trait: RaidTrait;
+  /** The run's random trait; none in a story Keeper's stage. */
+  trait?: RaidTrait;
   gilded: boolean;
   phase: number;
   maxHp: number;
@@ -2877,7 +2898,8 @@ export interface RaidReceipt {
   id: string;
   boss: RaidBossId;
   peril: number;
-  trait: RaidTrait;
+  /** Every saved run has one (a story stage saves its own way). */
+  trait?: RaidTrait;
   gilded: boolean;
   /**
    * The run's Pacific date, stored on the run. The legacy solo rewards read

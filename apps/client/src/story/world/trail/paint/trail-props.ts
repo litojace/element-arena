@@ -29,6 +29,8 @@ export interface PropShape {
   flat?: boolean;
   /** A run of wall: its shadow is a strip along its foot. */
   long?: boolean;
+  /** Its painter lays its own shade: it takes no contact shadow here. */
+  shaded?: boolean;
   /**
    * How deep its footprint is on the ground at size 1 (half its depth,
    * seen from the camera), for a building whose foot is its front edge:

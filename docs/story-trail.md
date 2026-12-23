@@ -41,7 +41,10 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
 - `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
   on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
-  hash and the stops each trail was painted for (stages and comics).
+  hash and the stops each trail was painted for (its opening comic and its
+  stages).
+- `trail/trail-way.ts`: every other comic, a small book on the painted road
+  between two scenes; where it sits is worked out when the trail shows.
 - `trail/trail-pictures.ts`: loads and decodes them in the game.
 - `trail/trail-view.ts`, `trail-mount.ts`, `trail-pan.ts`,
   `trail-arrival.ts`: the markup, the pan, the win's animation.
@@ -93,12 +96,11 @@ npx playwright test --config scripts/trail-paint/playwright.config.ts
 ```
 
 Run it after changing a trail painter, the layout (`trail-layout.ts`), the
-scenes, a chapter's stages, its comics' places (`Comic.place`,
-[story-comics.md](story-comics.md)), or a comic painter or den brush they
-borrow, and
+scenes, a chapter's stages, or a comic painter or den brush they borrow, and
 commit `trail/painted/` in the same change:
 `tests/unit/story-trail-paint.test.ts` fails when the hash is stale.
-`TRAILS=trail-c1-ground` paints one while you work.
+`TRAILS=trail-c1-ground` paints one while you work. Adding or moving a
+comic after the opening one never needs it (`trail-way.ts`).
 
 The game never paints a trail: the world map starts decoding each open
 chapter's pictures as it opens, and a trail shows only once its pictures
@@ -121,7 +123,8 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 1. Give each of its stops a place in `TRAIL_SCENES`.
 2. Make its place's folder in `trail/paint/` (as `vale/`), and name it in
    `lands.ts`. Its kinds join `trail-props.ts` and `prop-paint.ts`, its
-   scenes `scene-specs.ts`, one line each. A comic prop is painted at its
+   scenes `scene-specs.ts`, one line each; no kind may share a name
+   with another place's. A comic prop is painted at its
    own size and drawn down (`comic-prop.ts`).
 3. Name what moves over its sky in `trail-pictures.ts` (`OVERHEAD`): its
    comic's clouds, birds by day.

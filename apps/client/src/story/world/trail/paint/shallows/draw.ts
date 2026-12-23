@@ -26,14 +26,9 @@ import { SHALLOWS } from "../../../../comic/scenery/paint/shallows-palette";
 import {
   iceBoulder,
   reeds,
-  seedling,
 } from "../../../../comic/scenery/paint/shallows-reeds";
 import { reefRock } from "../../../../comic/scenery/paint/shallows-sea";
-import {
-  rowboat,
-  stiltHouse,
-} from "../../../../comic/scenery/paint/shallows-village";
-import { slide } from "../../../../comic/scenery/paint/shallows-waves";
+import { stiltHouse } from "../../../../comic/scenery/paint/shallows-village";
 import { drawComic } from "../comic-prop";
 import type { Stand } from "../stand";
 import {
@@ -43,6 +38,15 @@ import {
   type ShallowsKind,
 } from "./shapes";
 import { pearlClam, ruin } from "./shore";
+import {
+  beachedBoat,
+  boatShade,
+  lampFoot,
+  potInTide,
+  sandBank,
+  sunkPot,
+} from "./settled";
+import { icePile } from "./ice";
 import { frostPool, lilyPan, tidePool } from "./water";
 
 /** Each borrowed prop, painted where its box (ART_BOXES) says it lies. */
@@ -65,25 +69,29 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
     ] as const)
       reeds(c, x, foot, w, h, seed + x);
   },
-  seedling: (c, seed) =>
-    seedling(c, 72, 170, 90, seed, { under: 0, water: SHALLOWS.shoal }),
+  seedling: (c, seed) => sunkPot(c, seed),
   mooring: (c) => {
     // The comic's moorings stand along its deck's far edge.
     c.translate(0, 90 - DECK_TOP);
     moorings(c, [32, 170, 308]);
   },
-  rowboat: (c, seed) =>
-    rowboat(c, 130, 88, 220, { band: SHALLOWS.paintCoral, tilt: 0.05, seed }),
+  rowboat: (c, seed) => beachedBoat(c, seed),
   wreck: (c) => wreck(c, 390, 438, 470),
   anchor: (c) => shipAnchor(c, 236, 150, 108),
-  iceSlide: slide,
   iceBoulder: (c) => iceBoulder(c, 170, 170, 256),
 };
+
+/** Room for a shade that falls well past its prop's box. */
+const ART_PADS: Partial<Record<ArtKind, number>> = { lampPost: 48 };
 
 const borrowed = (kind: ArtKind) => (c: Ctx, s: Stand) =>
   drawComic(
     c,
-    { box: ART_BOXES[kind], paint: (own) => ART[kind](own, s.seed) },
+    {
+      box: ART_BOXES[kind],
+      paint: (own) => ART[kind](own, s.seed),
+      pad: ART_PADS[kind],
+    },
     s,
     SHALLOWS_SHAPES[kind].w * s.k,
     SHALLOWS.haze,
@@ -96,6 +104,16 @@ export const SHALLOWS_DRAW: Readonly<
   Record<ShallowsKind, (c: Ctx, s: Stand) => void>
 > = {
   ...BORROWED,
+  rowboat: (c, s) => {
+    boatShade(c, s);
+    BORROWED.rowboat(c, s);
+    sandBank(c, s);
+  },
+  lampPost: (c, s) => {
+    BORROWED.lampPost(c, s);
+    lampFoot(c, s);
+  },
+  seedling: (c, s) => potInTide(c, s, BORROWED.seedling),
   crate: (c, s) => crate(c, s.x, s.y, 32 * s.k, s.seed),
   ruinColumn: (c, s) => ruin(c, s, 4),
   ruinStump: (c, s) => ruin(c, s, 2),
@@ -108,5 +126,6 @@ export const SHALLOWS_DRAW: Readonly<
   lilyPan,
   tidePool,
   frostPool,
+  icePile: (c, s) => icePile(c, s, BORROWED.iceBoulder),
   idolSteps: (c, s) => idol(c, s.x, s.y, 100 * s.k, s.haze * 0.5),
 };

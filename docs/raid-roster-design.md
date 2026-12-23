@@ -6,7 +6,7 @@ Status: **All seven bosses are implemented, including Storm Twins. Apply migrati
 
 Somnara's sequence is generated privately on the server, omitted from public and spectator snapshots, and delivered only to the Dreamer (or through Lucid/Mind Maze). Its camera keeps all four pads visible. Tests cover solo/co-op rune entry, backwards dreams, sleep/wake, champion tricks, socket privacy, reward persistence and desktop/mobile controls.
 
-Prismatail fights in the Sun Atrium. Light passes through raiders and directional mirror posts; ordinary attacks turn a mirror 45°. Solar Crown requires two team paths within three seconds, or a continuous two-second solo path. The mobile camera keeps the complete relay visible, with compact Look away and Turn mirror controls. Champion tricks, traits, Polished and eleven rewards are implemented. Lightkeeper credits one relay per participating raider when the shield breaks, never per simulation frame. The two-player final phase uses both beams too; a Radiant Flare carrier can relay both during its four-second effect. Tests cover party sizes 1–4 on all Perils, attack geometry, mirror repair by stand-ins, socket state, database permissions and reward equipping. Balance still needs human play feedback.
+Prismatail fights in the Sun Atrium. Light passes through raiders and directional mirror posts; only the Turn mirror button turns a mirror, 45° a press (owner, 22 Dec 2026: no basic attack or skill does). Solar Crown requires two team paths within three seconds, or a continuous two-second solo path. The mobile camera keeps the complete relay visible, with compact Look away and Turn mirror controls. Champion tricks, traits, Polished and eleven rewards are implemented. Lightkeeper credits one relay per participating raider when the shield breaks, never per simulation frame. The two-player final phase uses both beams too; a Radiant Flare carrier can relay both during its four-second effect. Tests cover party sizes 1–4 on all Perils, attack geometry, mirror repair by stand-ins, socket state, database permissions and reward equipping. Balance still needs human play feedback.
 
 Emberwing uses the Sky Terrace and three braziers in a triangle. Flying blocks melee and ground-only attacks; ranged damage is halved, except Lumoth’s Wing Dust, Halcyra’s Aura Quill and Focus Shot, and Astrabun’s Full Moon. A grounded window lasts six seconds (eight with Updraft); two groundings in Blazing Sky leave the heart permanently exposed. The compact HUD shows flight and brazier progress. Fireproof, eight champion tricks and eleven rewards are implemented. Stand-ins use separate brazier targets; tests walk slow Terradon parties of 1–4 through the final-phase route on every Peril. Grounding clears dive trails and shrinks growing fire patches. The Flashfire speed title uses the existing four-minute solo Peril 2 target provisionally, pending human clear times.
 
@@ -422,7 +422,7 @@ first rune of every sequence, even when you're not the Dreamer.
 **Solo version:**
 
 - You're always the Dreamer.
-- You get 14 s to step the sequence.
+- You get 13 s to step the sequence.
 - Sequences are one rune shorter than a team's.
 
 **Engine note:**
@@ -486,7 +486,7 @@ range is +60.
 
 **Solo version:**
 
-- Mirror posts are hit-to-rotate. Each hit turns a post 45°, and the posts
+- Turn mirror turns a post 45° a press (no attack does), and the posts
   plus you make the chain.
 - Split Light becomes one beam that must be held for 2 s.
 

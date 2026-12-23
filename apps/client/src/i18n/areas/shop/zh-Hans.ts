@@ -1105,12 +1105,12 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "双重神话",
   "shop.title.founder": "创始元老",
   "shop.title.cragmuff-s-bestie": "Cragmuff 的好闺蜜",
-  "shop.reward.stonewool-frame": "石绒头像框",
+  "shop.reward.stonewool-frame": "岩绒头像框",
   "shop.reward.stonewool-frame.text":
-    "严丝合缝的石块、蓬松的羊毛卷和三颗琥珀晶石，来自石绒谷。只有剧情模式才送",
+    "严丝合缝的石块、蓬松的羊毛卷和三颗琥珀晶石，来自岩绒谷。只有剧情模式才送",
   "shop.reward.trails-end-entrance": "小径尽头登场",
   "shop.reward.trails-end-entrance.text":
-    "一块巨石“咚”地落下，炸成蓬松羊毛，溅出琥珀火花。石绒谷的星星全拿满，一看就懂",
+    "一块巨石“咚”地落下，炸成蓬松羊毛，溅出琥珀火花。岩绒谷的星星全拿满，一看就懂",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",
@@ -1147,7 +1147,7 @@ const lines: Lines<typeof shop> = {
   "shop.founder.restored": "你的创始礼包已恢复。",
   "shop.founder.nothing": "此商店账号中没有创始礼包。",
   "shop.founder.failed": "无法连接商店，请稍后再试。",
-  "shop.founder.noPrice": "暂无价格",
+  "shop.founder.already": "已经买过创始礼包？在这里找回。",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "欢迎你，创始元老！",
   "shop.founder.thanks": "谢谢你这么早就来支持游戏。奖励请收好！",

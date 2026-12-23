@@ -34,8 +34,9 @@ const stand = (p: Placement, burner?: Burner): Stand => ({
 export function contactShadows(c: Ctx, placements: readonly Placement[]) {
   castShade(c, (s) => {
     for (const p of placements) {
-      if (PROP_SHAPES[p.kind].flat) continue;
-      if (PROP_SHAPES[p.kind].long) {
+      const shape = PROP_SHAPES[p.kind];
+      if (shape.flat || shape.shaded) continue;
+      if (shape.long) {
         s.fillRect(p.box.x0, p.y - 3, p.box.x1 - p.box.x0, 3 + 9 * p.k);
         continue;
       }
@@ -43,7 +44,7 @@ export function contactShadows(c: Ctx, placements: readonly Placement[]) {
       // Longer the farther off: the sun is low, the ground recedes.
       const reach = 1 + hazeAt(p.y) * 1.5;
       // A building with a footprint (the Coliseum) shades round its own.
-      const depth = (PROP_SHAPES[p.kind].footDepth ?? 0) * p.k;
+      const depth = (shape.footDepth ?? 0) * p.k;
       s.beginPath();
       s.ellipse(
         p.x + w * 0.3 * reach,
@@ -59,12 +60,23 @@ export function contactShadows(c: Ctx, placements: readonly Placement[]) {
   });
 }
 
-/** Every prop, farthest first, its lamps (if any) handed to `burner`. */
+/**
+ * The order things are painted in: what lies flat on the ground first, so a
+ * thing can stand on it (the boulder on the frozen pool), then the rest,
+ * farthest first.
+ */
+export function paintOrder<T extends Pick<Placement, "kind" | "y">>(
+  placements: readonly T[],
+): T[] {
+  const standing = (p: T) => (PROP_SHAPES[p.kind].flat ? 0 : 1);
+  return [...placements].sort((a, b) => standing(a) - standing(b) || a.y - b.y);
+}
+
+/** Every prop, in that order, its lamps (if any) handed to `burner`. */
 export function paintProps(
   c: Ctx,
   placements: readonly Placement[],
   burner?: Burner,
 ) {
-  for (const p of [...placements].sort((a, b) => a.y - b.y))
-    DRAW[p.kind](c, stand(p, burner));
+  for (const p of paintOrder(placements)) DRAW[p.kind](c, stand(p, burner));
 }

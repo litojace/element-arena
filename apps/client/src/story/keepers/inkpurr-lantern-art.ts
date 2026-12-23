@@ -5,7 +5,8 @@
  * fight's first second. Drawn with the Lantern Yard (raid-gloomshade-art.ts,
  * drawLanternYard) on its layers, from the snapshot (`raid.story.lantern`).
  *
- * The light's edge is the server's own radius. The lantern never jumps: when
+ * The light's edge is the server's own radius; past the real one it spills
+ * on, so the shadow that tells it apart (drawTell) falls on lit floor. The lantern never jumps: when
  * it changes hands, is knocked loose or is hung, it crosses over in a moment;
  * its light fades in as it is lit and out as it dies.
  */
@@ -21,6 +22,8 @@ import type { LayerAt } from "../../raid-layers";
 import { pieceAtlas, stageOn } from "../../raid-piece-stage";
 import { poolFlicker } from "../../raid-yard-pieces";
 import { keeperHolding } from "../keeper-phase";
+import { sinceWon, stepped, steppedTo } from "./inkpurr-ending";
+import { FLOOR, SHADOW, TELL_IN, shadowFall } from "./inkpurr";
 import { HOOK, LAMP_HEIGHT, lanternPieces } from "./inkpurr-lantern-pieces";
 
 type G = Phaser.GameObjects.Graphics;
@@ -32,6 +35,8 @@ const HOP = 34;
 /** Its light coming up, and dying (s). */
 const LIT_IN = 0.4;
 const OUT = 0.5;
+/** The light it falls in: how far behind the real one, and how bright. */
+const SPILL = { behind: 110, alpha: 0.95 };
 /** How it is held: this far to the side, its ring this far over the feet. */
 const HAND = { x: 32, y: 40 };
 
@@ -40,6 +45,11 @@ const NIGHT = 0x04061a;
 const DARK = 0.58;
 const DARK_IN = 1.2;
 const darkSince = new WeakMap<G, number>();
+/** How much of that night is over the yard `g` draws (0 to 1). */
+export function nightOver(g: G, clock: number) {
+  const since = darkSince.get(g);
+  return since === undefined ? 0 : smoothstep(0, DARK_IN, clock - since);
+}
 
 const ATLAS = "yard-lantern-atlas";
 const atlas = (scene: Phaser.Scene) => pieceAtlas(scene, ATLAS, lanternPieces);
@@ -165,6 +175,10 @@ export function drawStoryLantern(
     alpha: lit,
     sx: size,
   });
+  const real = state.players.find((p) => p.id === raid.bossId);
+  const won = sinceWon(g, state, clock) ?? 0;
+  if (floor && real)
+    drawTell(floor, light, steppedTo(real, stepped(won, reduced)), glow);
 
   const lamp = stageOn(
     at ? at("story-lantern", ground) : g,
@@ -195,16 +209,45 @@ export function drawStoryLantern(
   }
 }
 
+/**
+ * The one tell: the real one's long shadow, away from the lantern, on the
+ * light that spills past it. (The copies throw none.)
+ */
+function drawTell(
+  floor: NonNullable<ReturnType<typeof stageOn>>,
+  light: Point,
+  real: Point,
+  glow: number,
+) {
+  const far = Math.hypot(real.x - light.x, real.y - light.y);
+  const shown = glow * smoothstep(0, TELL_IN, GLOOMSHADE.lightRadius - far);
+  if (shown <= 0) return;
+  const fall = shadowFall(light, real),
+    long = Math.hypot(fall.x, fall.y);
+  floor.put(
+    ATLAS,
+    "spill",
+    real.x + fall.x * SPILL.behind,
+    real.y + fall.y * SPILL.behind,
+    { alpha: SPILL.alpha * shown, sy: FLOOR + 0.1, sx: 1, add: true },
+  );
+  floor.put(ATLAS, "longShadow", real.x, real.y + SHADOW.feet, {
+    alpha: shown,
+    rot: Math.atan2(fall.y, fall.x),
+    sx: long,
+    sy: FLOOR / long,
+  });
+}
+
 /** The yard goes dark as its lanterns die: the one light is the one carried. */
 function drawNight(g: G, holding: boolean, clock: number) {
   if (!holding) {
     darkSince.delete(g);
     return;
   }
-  const since = darkSince.get(g) ?? clock;
-  darkSince.set(g, since);
+  if (!darkSince.has(g)) darkSince.set(g, clock);
   stageOn(g, "arena-pieces:story-night", g.depth - 0.0008)
-    ?.lines.fillStyle(NIGHT, DARK * smoothstep(0, DARK_IN, clock - since))
+    ?.lines.fillStyle(NIGHT, DARK * nightOver(g, clock))
     .fillRect(0, 0, 1600, 900);
 }
 

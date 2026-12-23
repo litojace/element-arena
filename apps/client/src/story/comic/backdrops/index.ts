@@ -5,11 +5,16 @@
 import type { Backdrop } from "./backdrop";
 import { ARENA_BACKDROPS } from "./arena";
 import { CAMP_BACKDROPS } from "./camp";
+import { CANYON_BACKDROPS } from "./canyon";
 import { COLUMNS_BACKDROPS } from "./columns";
 import { GARDENS_BACKDROPS } from "./gardens";
+import { GATE_BACKDROPS } from "./gate";
+import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
+import { HUM_BACKDROPS } from "./hum";
 import { PLAIN_BACKDROPS } from "./plain";
 import { SHALLOWS_BACKDROPS } from "./shallows";
+import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
 import { SQUARE_BACKDROPS } from "./square";
 import { VALE_BACKDROPS } from "./vale";
 import { WELL_BACKDROPS } from "./well";
@@ -18,23 +23,33 @@ import { WELL_BACKDROPS } from "./well";
 export const BACKDROP_FILES = [
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
+  CANYON_BACKDROPS,
   COLUMNS_BACKDROPS,
   GARDENS_BACKDROPS,
   HOLLOW_BACKDROPS,
+  HUM_BACKDROPS,
+  GATE_BACKDROPS,
+  HEIGHTS_BACKDROPS,
   PLAIN_BACKDROPS,
-  SHALLOWS_BACKDROPS,
+  SPIRE_VIEW_BACKDROPS,
   SQUARE_BACKDROPS,
   VALE_BACKDROPS,
+  SHALLOWS_BACKDROPS,
   WELL_BACKDROPS,
 ] as const;
 
 const ALL = {
   ...ARENA_BACKDROPS,
   ...CAMP_BACKDROPS,
+  ...CANYON_BACKDROPS,
   ...COLUMNS_BACKDROPS,
   ...GARDENS_BACKDROPS,
+  ...GATE_BACKDROPS,
+  ...HEIGHTS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
+  ...HUM_BACKDROPS,
   ...PLAIN_BACKDROPS,
+  ...SPIRE_VIEW_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
   ...SHALLOWS_BACKDROPS,

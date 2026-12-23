@@ -15,6 +15,18 @@ export const WIDE_LIGHTS = {
 
 export const ROW_LIGHTS: SceneBox = { x: 0, y: 180, w: FRAME.w, h: 664 };
 
+/** Duskveil's lantern, set down in the street: its light, and itself. */
+export const ROW_LAMP = {
+  light: { x: 560, y: 200, w: 1320, h: 700 },
+  lantern: { x: 1160, y: 700, w: 120, h: 140 },
+} satisfies Record<string, SceneBox>;
+
+/** Wick's window, the only one lit in the street. */
+export const ROW_WINDOW: SceneBox = { x: 1520, y: 180, w: 1180, h: 720 };
+
+/** Wick's own lantern, lit again in its doorway. */
+export const DOORWAY_LIGHT: SceneBox = { x: 1000, y: 0, w: 1600, h: FRAME.h };
+
 /** What the copies have moved in Teahouse Row. */
 export const ROW_STRAYS: SceneBox = { x: 985, y: 320, w: 1140, h: 460 };
 

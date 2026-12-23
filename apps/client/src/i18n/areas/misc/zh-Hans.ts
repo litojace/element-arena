@@ -134,12 +134,12 @@ const lines: Lines<typeof misc> = {
   "misc.app.comingTitle": "更新在路上",
   "misc.app.comingText":
     "游戏有了这个版本的应用还不认识的新技能。你可以继续玩，但对战中看不到它们。新版应用很快就来。",
-  "misc.beta.kicker": "iPhone 测试版",
-  "misc.beta.title": "当应用来玩",
-  "misc.beta.text":
-    "iPhone 版 TussleTails 正在 TestFlight（Apple 用来测试新应用的 App）上公测，名额 {places} 个。同一账号，同一进度：从 App Store 安装 TestFlight，然后加入。",
-  "misc.beta.join": "加入测试",
-  "misc.beta.notNow": "以后再说",
+  "misc.iphoneApp.kicker": "现已上线",
+  "misc.iphoneApp.title": "应用来啦！",
+  "misc.iphoneApp.text":
+    "TussleTails 的 iPhone 和 iPad 版已登陆 App Store，免费下载。登录你的账号，进度跟着你走。还是游客？记得先保存账号哦。",
+  "misc.iphoneApp.get": "获取应用",
+  "misc.iphoneApp.notNow": "以后再说",
 
   "misc.appIcon.failed": "应用图标没换成：{reason}。",
   "misc.appIcon.tryAgain": "再试一次",

@@ -17,6 +17,7 @@ import type { StoryState } from "../../../../../packages/shared/src/story/progre
 import type { StoryCatalog } from "../../../../../packages/shared/src/story/types";
 import type { CharacterId } from "../../../../../packages/shared/src/index";
 import { reducedMotion } from "../../reduced-motion";
+import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
 import {
@@ -41,8 +42,8 @@ import { loadTrailPictures } from "./trail/trail-pictures";
 export interface WorldMapHooks {
   /** An authorised GET on the game server (accounts.ts `api`). */
   api: StoryApi;
-  /** Start a stage (the map has closed). */
-  play(stageId: string): void;
+  /** Start a stage, or its Encore (the map has closed). */
+  play(stageId: string, encore: boolean): void;
   /** Read a comic over the map; resolves when it is closed. */
   read(comicId: string): Promise<unknown>;
   /** Back out of the map: to PLAY when it was opened from there. */
@@ -63,6 +64,7 @@ export interface WorldMapHandle {
 const FOCUS_KEYS = [
   "data-wm-tab",
   "data-wm-region",
+  "data-wm-sofar",
   "data-wm-stop",
   "data-wm-chest",
   "data-wm-item",
@@ -70,10 +72,14 @@ const FOCUS_KEYS = [
   "data-wm-trail",
   "data-wm-go",
   "data-wm-play",
+  "data-wm-encore",
   "data-wm-read",
   "data-wm-back",
   "data-wm-leave",
 ];
+
+/** The beat between the token standing on a comic and the comic opening. */
+const REACHED_MS = 450;
 
 let current: WorldMapHandle | undefined;
 
@@ -123,6 +129,7 @@ export function openWorldMap(
     tab: o.tab ?? "map",
     region: 1,
     place: "world",
+    book: "sofar",
     stop: null,
   };
   let state: StoryState | undefined;
@@ -130,6 +137,8 @@ export function openWorldMap(
   let isOpen = true;
   let cards: RegionCard[] = [];
   let trail: TrailMount | undefined;
+  /** A comic is open over the map. */
+  let reading = false;
 
   const focusKey = () => {
     const el = document.activeElement;
@@ -210,6 +219,20 @@ export function openWorldMap(
       token: nextStop(stops),
       cover: () => cardCover(root),
     });
+    void openReached(trail);
+  }
+  /**
+   * The first time the trail leads to a comic it opens by itself, once the
+   * token stands there; from then on its marker is there to read it again.
+   * Not over something the player opened or picked meanwhile.
+   */
+  async function openReached(mount: TrailMount) {
+    await mount.settled;
+    await new Promise((done) => setTimeout(done, REACHED_MS));
+    if (!isOpen || trail !== mount || reading || openItemPreviewNow()) return;
+    const next = nextStop(stopsOfPicked());
+    if (next?.kind !== "comic" || (view.stop ?? next.id) !== next.id) return;
+    void read(next.id);
   }
   const picked = () => cards.find((c) => c.region.order === view.region);
   const stopsOfPicked = () => {
@@ -235,12 +258,15 @@ export function openWorldMap(
       hooks.onLeave?.(to);
     }
   };
-  const play = (stageId: string) => {
+  const play = (stageId: string, encore = false) => {
     close();
-    hooks.play(stageId);
+    hooks.play(stageId, encore);
   };
   const read = async (comicId: string) => {
-    await hooks.read(comicId);
+    if (reading) return;
+    reading = true;
+    const first = !comicsRead().has(comicId);
+    await hooks.read(comicId).finally(() => (reading = false));
     markComicRead(comicId);
     // On the trail, what comes after the comic is next to pick.
     const stops = stopsOfPicked();
@@ -248,6 +274,11 @@ export function openWorldMap(
     if (at >= 0 && view.tab === "map") {
       view.place = "trail";
       view.stop = stopId(stops[at + 1] ?? stops[at]);
+    }
+    // Read for the first time: the trail again, its token hopping on.
+    if (first) {
+      trail?.destroy();
+      trail = undefined;
     }
     render();
   };
@@ -309,6 +340,10 @@ export function openWorldMap(
       view.tab = tab as WorldTab;
       return render();
     }
+    if (hit("data-wm-sofar") !== null) {
+      view.book = "sofar";
+      return render();
+    }
     const region = hit("data-wm-region");
     if (region) {
       const order = Number(region);
@@ -318,6 +353,7 @@ export function openWorldMap(
         order === view.region &&
         picked()?.status.kind === "open";
       view.region = order;
+      if (view.tab === "notebook") view.book = "region";
       if (again) {
         view.place = "trail";
         view.stop = null;
@@ -351,6 +387,8 @@ export function openWorldMap(
     }
     const stage = hit("data-wm-play");
     if (stage) return play(stage);
+    const encore = hit("data-wm-encore");
+    if (encore) return play(encore, true);
     const comic = hit("data-wm-read");
     if (comic) return void read(comic);
   });
@@ -361,6 +399,9 @@ export function openWorldMap(
     state = loaded.state;
     offline = loaded.offline;
     cards = regionCards(state, catalog);
+    setOpenChapters(
+      cards.filter((c) => c.status.kind === "open").map((c) => c.region.order),
+    );
     view.region = firstRegion(cards);
     // Each open chapter's trail pictures, decoded while the world shows.
     for (const card of cards)

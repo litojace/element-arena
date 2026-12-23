@@ -16,8 +16,8 @@ export const LIGHTS_ON = {
   // The opening, on the first go's clock (s).
   /** The yard's four lanterns take this long to go out. */
   dark: 1,
-  /** The copies' three lines, one after the other. */
-  chorus: [0, 0.9, 1.8],
+  /** When each line is said: the copies' three, "stop hitting", "you carry it". */
+  says: [0, 0.9, 1.8, 2.5, 5],
   /** Duskveil lights its lantern, and brings it over. */
   lit: [3, 1],
 
@@ -40,9 +40,16 @@ export const LIGHTS_ON = {
   /** How many close in on the lantern; the others drift. */
   hunters: 3,
   hunterRing: 190,
-  /** Bodies keep this far apart, and this far from whoever has the light. */
+  /**
+   * Bodies keep this far apart, and this far from the player, the lantern,
+   * whoever has it and the real one's shadow: farther below them, where a body as tall as theirs would
+   * hide whoever stands behind it.
+   */
   apart: 105,
   clear: 140,
+  clearBelow: 175,
+  /** How far from the real one its shadow's head falls (client: SHADOW). */
+  shadow: 120,
   drift: 90,
   hunt: 150,
   /** A copy fades in and out over this long, and one that burst is back after (s). */

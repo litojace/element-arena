@@ -2,7 +2,8 @@
  * Tidefin's rowboat at Inkwell Gardens' jetty (chapter 3, panels 1 and 13),
  * from a little above, by moonlight. Two pictures of one size, one laid over
  * the other: its far side with the benches, and its near side, so whoever
- * sits in it is between the two.
+ * sits in it is between the two. A third, as tall: the rings on the water as
+ * it stops.
  */
 import {
   blob,
@@ -205,12 +206,41 @@ function nearSide(c: Ctx) {
   rail(c, near);
 }
 
-const moonlit = (daylight: (c: Ctx) => void): ScenePicture => {
-  const scene = { w: W, h: H, daylight };
-  return { w: W, h: H, paint: (c) => void paintMoonlit(c, scene) };
+/** How far past the boat, on each side, its wake's picture reaches. */
+const WAKE = 130;
+/**
+ * The rings a boat sends out as it stops, wide of the hull and broken where
+ * the lake is dark: a picture of its own, there and gone.
+ */
+function wake(c: Ctx) {
+  c.save();
+  c.translate(WAKE, 0);
+  c.lineCap = "round";
+  for (const [out, from, to, a, wide] of [
+    [44, 0.02, 0.3, 0.55, 2.4],
+    [48, 0.42, 0.8, 0.5, 2.4],
+    [70, 0.1, 0.46, 0.42, 2.2],
+    [74, 0.66, 0.97, 0.4, 2.2],
+    [100, 0.04, 0.22, 0.28, 2],
+    [104, 0.36, 0.7, 0.26, 2],
+  ] as const) {
+    const ring = waterline(out).slice(
+      Math.round(from * HALF),
+      Math.round(to * HALF) + 1,
+    );
+    path(c, ring, false);
+    rod(c, wide, css(mix(GARDEN.moonGlow, GARDEN.moon, 0.5), a));
+  }
+  c.restore();
+}
+
+const moonlit = (daylight: (c: Ctx) => void, w = W): ScenePicture => {
+  const scene = { w, h: H, daylight };
+  return { w, h: H, paint: (c) => void paintMoonlit(c, scene) };
 };
 
 export const BOAT = {
   "gardens-boat-far": moonlit(farSide),
   "gardens-boat-near": moonlit(nearSide),
+  "gardens-boat-wake": moonlit(wake, W + WAKE * 2),
 };

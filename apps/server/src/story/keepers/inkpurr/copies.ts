@@ -37,6 +37,12 @@ interface Swipe {
   w: RaidWarning;
 }
 
+/** How far a copy keeps from what must be seen, by where it stands: most below it. */
+function roomFrom(c: Point, seen: Point) {
+  const south = (c.y - seen.y) / (Math.hypot(c.x - seen.x, c.y - seen.y) || 1);
+  return n.clear + (n.clearBelow - n.clear) * Math.max(0, south);
+}
+
 export class LightsOnCopies {
   private copies: Copy[] = [];
   private swipes: Swipe[] = [];
@@ -118,9 +124,15 @@ export class LightsOnCopies {
    * This tick. `prey`: who carries the lantern, or stands in its light once
    * it hangs. `counted` (0–1): how far the count has come: that much of them
    * have turned to walk into the real one's shadow. Returns the swipes that
-   * landed on their prey, each from where it came.
+   * landed on their prey, each from where it came. `inSight`: who and what
+   * they never stand on or in front of (the player, the lantern, the shadow).
    */
-  step(dt: number, prey: Fighter | undefined, counted: number): Point[] {
+  step(
+    dt: number,
+    prey: Fighter | undefined,
+    counted: number,
+    inSight: readonly Point[],
+  ): Point[] {
     const { arena, boss } = this.ctx;
     const share = Math.min(1, counted / n.calledBy);
     const wanted = Math.round(this.setting.copies * (1 - share));
@@ -139,7 +151,7 @@ export class LightsOnCopies {
       this.call(out, out.length - wanted, boss, share);
     const landed = this.stepSwipes(prey);
     if (prey) this.aim(prey);
-    this.move(dt, prey, boss);
+    this.move(dt, prey, boss, inSight);
     this.publish();
     return landed;
   }
@@ -152,7 +164,12 @@ export class LightsOnCopies {
       for (const s of this.swipes.filter((q) => q.by === c)) this.drop(s);
     }
   }
-  private move(dt: number, prey: Point | undefined, boss: Point | undefined) {
+  private move(
+    dt: number,
+    prey: Point | undefined,
+    boss: Point | undefined,
+    inSight: readonly Point[],
+  ) {
     const swiping = new Set(this.swipes.map((s) => s.by));
     const free = this.copies.filter(
       (c) => c.called === undefined && !swiping.has(c),
@@ -181,10 +198,10 @@ export class LightsOnCopies {
     this.copies = this.copies.filter(
       (c) => c.called === undefined || c.fade > 0,
     );
-    this.spread(dt, free, prey);
+    this.spread(dt, free, inSight);
   }
-  /** They never stand in a heap, nor on top of the light's bearer. */
-  private spread(dt: number, free: Copy[], prey: Point | undefined) {
+  /** They never stand in a heap, nor on or in front of what must be seen. */
+  private spread(dt: number, free: Copy[], inSight: readonly Point[]) {
     const push = (c: Copy, from: Point, room: number) => {
       const dx = c.x - from.x,
         dy = c.y - from.y,
@@ -198,7 +215,7 @@ export class LightsOnCopies {
     for (const c of free) {
       for (const other of this.copies)
         if (other !== c && other.called === undefined) push(c, other, n.apart);
-      if (prey) push(c, prey, n.clear);
+      for (const seen of inSight) push(c, seen, roomFrom(c, seen));
       c.x = Math.max(YARD.left, Math.min(YARD.right, c.x));
       c.y = Math.max(YARD.top - 60, Math.min(YARD.bottom, c.y));
     }

@@ -2,7 +2,7 @@
 // inkpurr/), and what its allies do before it (inkpurr.ts), in Inkpurr's own
 // room: the one light is carried, lost and hung; the real one is found by
 // its shadow and must not be hit.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CHARACTERS,
   RULES,
@@ -117,6 +117,48 @@ describe("Lights On begins", () => {
     expect(arena.raid.message).toBe(STORY_LINES.c3Me);
   });
 
+  it("tells the player to stop hitting before anything else is asked of them", () => {
+    const { arena, me, wait, hold } = yard();
+    hold();
+    const [, , me3, stop, carry] = LIGHTS_ON.says;
+    wait(me3 + 0.1, me);
+    expect(arena.raid.message).toBe(STORY_LINES.c3Me);
+    wait(stop - me3, me);
+    expect(arena.raid.message).toBe(STORY_LINES.c3StopHitting);
+    wait(carry - stop, me);
+    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
+  });
+
+  it("keeps saying so to a player who hits copies until they are Haunted", () => {
+    const { arena, me, wait, hold } = yard();
+    hold();
+    wait(LIGHTS_ON.says[3] + 0.1, me);
+    for (let i = 0; i < GLOOMSHADE.curse.haunted; i++) arena.popDecoy(0, me);
+    expect(arena.raid.curses!.me.hauntedUntil).toBeGreaterThan(arena.time);
+    expect(arena.raid.message).toBe(STORY_LINES.c3StopHitting);
+  });
+
+  it("says so once more on the first hit after the line has gone", () => {
+    const { arena, me, boss, wait, hold } = yard();
+    const hit = () => {
+      arena.damage(boss, 10, "me", HIT);
+      wait(0.1, me);
+    };
+    hold();
+    const [, , , stop, carry] = LIGHTS_ON.says;
+    // While it still shows, a hit neither changes nor spends it.
+    wait(stop + 0.1, me);
+    hit();
+    wait(carry - stop, me);
+    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
+    hit();
+    expect(arena.raid.message).toBe(STORY_LINES.c3StopHitting);
+    // Once: the next hit leaves whatever is being said.
+    arena.raid.message = STORY_LINES.c3YouCarry;
+    hit();
+    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
+  });
+
   it("has Duskveil light its lantern and bring it to the player", () => {
     const { arena, me, wait, allies, lantern, hold } = yard();
     hold();
@@ -124,7 +166,6 @@ describe("Lights On begins", () => {
     const far = { x: 1100, y: 640 };
     wait(LIGHTS_ON.lit[0] + 0.1, far);
     expect(lantern()?.held).toBe("dusk");
-    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
     wait(4, far);
     expect(lantern()?.held).toBe("me");
     // Its light goes with whoever carries it.
@@ -207,8 +248,39 @@ describe("the lantern", () => {
     const away = leave(y);
     expect(lantern()?.held).toBeUndefined();
     allies();
-    wait(8, away);
+    // (Back in the player's hands, a swipe may well knock it loose again.)
+    for (let i = 0; i < 8 * RULES.tick && lantern()?.held !== "me"; i++)
+      wait(1 / RULES.tick, away);
     expect(lantern()?.held).toBe("me");
+  });
+
+  it("leaves the player in sight: no copy stands in front of them", () => {
+    const y = yard();
+    y.carry();
+    // Who has it changes nothing: with Shadopus, the hunters are on Shadopus.
+    for (const spot of [
+      { x: 760, y: 520 },
+      { x: 420, y: 420 },
+    ])
+      for (let i = 0; i < 8 * RULES.tick; i++) {
+        y.wait(1 / RULES.tick, spot);
+        if (i < 2 * RULES.tick) continue; // Time to make room at a new spot.
+        const hides = y.arena.raid.decoys!.filter(
+          (d) =>
+            Math.abs(d.x - y.me.x) < 60 && d.y > y.me.y && d.y < y.me.y + 120,
+        );
+        expect(hides, `${i} ticks at ${spot.x}`).toEqual([]);
+      }
+  });
+
+  it("lies in sight on the ground: no copy stands on it", () => {
+    const y = yard();
+    y.carry();
+    const away = leave(y);
+    y.wait(2.5, away);
+    const { x, y: down } = y.lantern()!;
+    for (const c of y.arena.raid.decoys!)
+      expect(Math.hypot(c.x - x, c.y - down)).toBeGreaterThan(100);
   });
 
   it("burns longer on the ground after three lost goes", () => {
@@ -345,6 +417,23 @@ describe("the allies, before the phase", () => {
       expect(y.arena.decoyHits, `seed ${seed}`).toBe(0);
     }
     expect(split).toBeGreaterThan(10 * RULES.tick);
+  });
+
+  // The second star: "Relight three lanterns yourself".
+  it("leave a dark lantern to the player while another burns", () => {
+    const relitWith = (burning: number) => {
+      const y = yard({ seed: 3 });
+      const relit = vi.spyOn(
+        y.arena as unknown as { relight: () => void },
+        "relight",
+      );
+      y.allies();
+      y.arena.raid.lanterns!.forEach((l, i) => (l.lit = i < burning));
+      y.wait(8, { x: 800, y: 760 });
+      return relit.mock.calls.length;
+    };
+    expect(relitWith(2)).toBe(0);
+    expect(relitWith(0)).toBeGreaterThan(0);
   });
 
   it("play their tricks on cue, each with its line", () => {

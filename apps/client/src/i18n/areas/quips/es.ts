@@ -346,7 +346,7 @@ const lines: Lines<typeof quips> = {
   "quips.mossloth.overgrowth": "¡Maleza Salvaje! La cancha pedía cambio.",
   "quips.mossloth.lazySwap": "¡Cambio Flojito! ¿Caminar? Mejor cambiamos.",
   "quips.mossloth.standStill": "Estar quieto es mi cardio. El musgo feliz.",
-  "quips.mossloth.wakeMe": "Despiértame para la partida… o la otra.",
+  "quips.mossloth.wakeMe": "Despiértame para la partida… o la siguiente.",
   "quips.mossloth.tomorrow": "Mañana gano. Hoy es para relajarse.",
   "quips.mossloth.poke": "Toque… detectado… reacciono… en… rato…",
   "quips.mossloth.snail": "Mi jardín te saluda. El caracol también.",

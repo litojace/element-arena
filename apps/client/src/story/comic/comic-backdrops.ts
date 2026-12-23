@@ -20,6 +20,7 @@ import type { Comic, ComicProp } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
 import { PAINTED_ROCKS } from "./scenery/props";
 import { FRAME } from "./scenery/vale-frame";
+import { timed } from "./timed-picture";
 
 /** The layers a backdrop has pictures in, far to near. */
 export const layersOf = (backdrop: ComicBackdrop): LayerName[] =>
@@ -92,7 +93,7 @@ export function layerPieces(
   backdrop: ComicBackdrop,
   layer: LayerName,
   pictures: ReadonlyMap<string, HTMLImageElement>,
-): HTMLImageElement[] {
+): HTMLElement[] {
   return (BACKDROPS[backdrop].layers[layer] ?? []).flatMap((piece) => {
     const source = pictures.get(piece.picture);
     if (!source) return [];
@@ -105,15 +106,47 @@ export function layerPieces(
       `is-${piece.anchor ?? "centre"}`,
       piece.motion ? `is-${piece.motion}` : "",
       piece.box ? "is-boxed" : "",
-      piece.at === undefined ? "" : "is-catching",
+      piece.rung ? "is-ringing" : "",
     ]
       .filter(Boolean)
       .join(" ");
     img.dataset.picture = piece.picture;
+    if (piece.front) img.dataset.front = "";
     if (piece.box) Object.assign(img.style, boxStyle(piece.box));
-    if (piece.at !== undefined) img.style.setProperty("--at", `${piece.at}ms`);
-    if (piece.over !== undefined)
-      img.style.setProperty("--over", `${piece.over}ms`);
-    return [img];
+    if (piece.rung) {
+      const { at, hook } = piece.rung;
+      img.style.setProperty("--ring-at", `${at}ms`);
+      img.style.setProperty("--hook", `${hook.x}% ${hook.y}%`);
+    }
+    return timed(piece, [img]);
   });
+}
+
+/**
+ * Put a layer's pictures in its slot, under whoever stands in it
+ * (ComicActor.layer), but for one in front of them (ScenePiece.front): their box takes the first picture's shape and place,
+ * so their spots are parts of the picture. Without a picture they are left
+ * out: nobody stands in the air.
+ */
+export function fillLayer(slot: HTMLElement | null, pieces: HTMLElement[]) {
+  if (!slot) return;
+  const figures = slot.querySelector<HTMLElement>(":scope > .sc-figures");
+  const [first] = pieces;
+  // (A timed picture has a box of its own: nobody stands in one.)
+  const ground = first instanceof HTMLImageElement ? first : undefined;
+  if (figures && ground) {
+    figures.style.aspectRatio = `${ground.naturalWidth} / ${ground.naturalHeight}`;
+    figures.classList.add(
+      "sc-scene",
+      ...ground.className
+        .split(" ")
+        .filter((name) => /^is-(centre|left)$/.test(name)),
+    );
+  }
+  const inFront = (piece: HTMLElement) => piece.dataset.front !== undefined;
+  slot.replaceChildren(
+    ...pieces.filter((piece) => !inFront(piece)),
+    ...(figures && ground ? [figures] : []),
+    ...pieces.filter(inFront),
+  );
 }

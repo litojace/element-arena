@@ -192,12 +192,8 @@ function daylight(c: Ctx, frame: TrailFrame, burner: Burner) {
       else tuft(c, x, y, (9 + (i % 3) * 3) * k, 900 + i);
     },
   );
-  road(
-    c,
-    layout.bends.slice(0, -1),
-    w,
-    gardensRoad(quayAt(toUnits(layout.spots[0])[1])),
-  );
+  // On past the Keeper: the chapter's last comics stand there (trail-way.ts).
+  road(c, layout.bends, w, gardensRoad(quayAt(toUnits(layout.spots[0])[1])));
   const gate = placements.find((p) => p.kind === "yardGate");
   if (gate)
     terrace(

@@ -1,17 +1,17 @@
 /**
  * Dens (owner, 4 Dec 2026; docs/lobby-dens.md): the room behind your party
  * on the Lobby's stage. You pick yours; friends in your party see the
- * leader's. Three are free, two open by level, three are bought with coins,
+ * leader's. Three are free, three open by level, two are bought with coins,
  * and the dearer a den, the more there is to see and the more it moves
  * (owner: "phòng mua được tương xứng với level và giá tiền").
  *
  * In code a den is never a "room": a room is the leader's private match room
  * (party.room, the party-room event).
  *
- * The database sells, charges and checks (migration
- * 20261205120000_lobby_dens.sql); this list is what the client shows and
- * the game server accepts, and tests/integration/lobby-dens.test.ts holds the
- * two together.
+ * The database sells, charges and checks (migrations
+ * 20261205120000_lobby_dens.sql and 20261222130000_snow_cabin_level.sql);
+ * this list is what the client shows and the game server accepts, and
+ * tests/integration/lobby-dens.test.ts holds the two together.
  */
 export const DEN_IDS = [
   "club",
@@ -51,12 +51,16 @@ export const DENS: Record<DenId, DenInfo> = {
   tree: { name: "Treehouse", unlock: { kind: "free" } },
   dojo: { name: "Dojo", unlock: { kind: "level", level: 8 } },
   beach: { name: "Beach Hut", unlock: { kind: "level", level: 15 } },
-  cabin: { name: "Snow Cabin", unlock: { kind: "coins", price: 1500 } },
+  cabin: { name: "Snow Cabin", unlock: { kind: "level", level: 15 } },
   roof: { name: "Rooftop", unlock: { kind: "coins", price: 2500 } },
   space: { name: "Space Deck", unlock: { kind: "coins", price: 3500 } },
 };
 
-/** Your dens as the server tells them: the one you chose and those you bought. */
+/**
+ * Your dens as the server tells them: the one you chose, and those that are
+ * yours: bought, or opened by your level (an app built when the Snow Cabin
+ * cost coins looks for it here).
+ */
 export interface DenState {
   den: DenId;
   owned: DenId[];
@@ -71,10 +75,12 @@ export function denStateOf(v: unknown): DenState {
   };
 }
 
-/** Whether you may stand in a den: free, your level reaches it, or you bought it. */
+/**
+ * Whether you may stand in a den: free, yours (one bought stays yours at any
+ * level, even if it opens by level now), or your level reaches it.
+ */
 export function denOpen(id: DenId, level: number, owned: readonly DenId[]) {
   const unlock = DENS[id].unlock;
-  if (unlock.kind === "free") return true;
-  if (unlock.kind === "level") return level >= unlock.level;
-  return owned.includes(id);
+  if (unlock.kind === "free" || owned.includes(id)) return true;
+  return unlock.kind === "level" && level >= unlock.level;
 }

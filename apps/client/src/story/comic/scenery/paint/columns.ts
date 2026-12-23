@@ -21,7 +21,7 @@ const HY = H * HORIZON;
 /** The paved way: flagstones laid flat, getting nearer toward the foot. */
 function paving(c: Ctx) {
   const y0 = HY + 200,
-    y1 = H - 40;
+    y1 = H + 12;
   // Its edges: worn, half under the grass.
   const side = (y: number, dir: -1 | 1) => {
     const near = (y - y0) / (y1 - y0);
@@ -58,22 +58,17 @@ function paving(c: Ctx) {
 
 function mid(c: Ctx) {
   hillRow(c, HY + 60, hillsOf(7, 14, 60), H, 14, 0.36, 7);
-  for (let i = 0; i < 8; i++)
-    pineTree(
-      c,
-      W * (0.08 + i * 0.118),
-      HY + 44,
-      50 + (i % 3) * 18,
-      70 + i,
-      0.4,
-    );
+  // Where no column would leave only a tip of one showing.
+  for (const [i, k] of [0.09, 0.262, 0.434, 0.552, 0.672, 0.85, 0.93].entries())
+    pineTree(c, W * k, HY + 44, 50 + (i % 3) * 18, 70 + i, 0.4);
   // The far row of the colonnade, pale with distance.
   for (const [k, h, broken] of [
-    [0.3, 210, false],
-    [0.36, 150, true],
-    [0.62, 130, true],
-    [0.68, 205, false],
-    [0.74, 205, false],
+    // Each clear of the near columns, which would leave a sliver of it.
+    [0.35, 205, false],
+    [0.392, 150, true],
+    [0.608, 130, true],
+    [0.65, 205, false],
+    [0.747, 205, false],
   ] as const)
     column(c, {
       x: W * k,
@@ -85,7 +80,7 @@ function mid(c: Ctx) {
       far: 0.3,
     });
   hillRow(c, HY + 142, hillsOf(5, 19, 26), H, 19, 0.12, 10);
-  plain(c, HY + 150);
+  plain(c, HY + 150, true);
   paving(c);
   tufts(c, HY + 150, H * 0.74, 700, 33, 16, 0.08);
   for (const [k, y, s, seed] of [
@@ -94,8 +89,18 @@ function mid(c: Ctx) {
     [0.87, HY + 210, 34, 53],
   ] as const)
     bush(c, W * k, y, s, seed, 0.06);
+  // Pebbles lie on the ground, so what stands on it covers them.
+  const r = rng(71);
+  for (let i = 0; i < 70; i++)
+    pebble(
+      c,
+      W * (0.2 + r() * 0.6),
+      H * (0.8 + r() * 0.18),
+      3 + r() * 5,
+      900 + i,
+    );
   // The near colonnade, both sides of the way, tall past the frame's top.
-  column(c, { x: W * 0.205, y: H * 0.86, h: 690, r: 66, seed: 3 });
+  column(c, { x: W * 0.205, y: H * 0.82, h: 654, r: 64, seed: 3 });
   column(c, {
     x: W * 0.31,
     y: H * 0.8,
@@ -113,25 +118,17 @@ function mid(c: Ctx) {
   });
   column(c, {
     x: W * 0.8,
-    y: H * 0.88,
-    h: 300,
-    r: 68,
+    y: H * 0.82,
+    h: 280,
+    r: 64,
     seed: 6,
     broken: true,
   });
-  fallenDrum(c, W * 0.625, H * 0.87, 170, 52, 7);
-  fallenDrum(c, W * 0.385, H * 0.9, 120, 46, 8);
+  // Their feet are behind the cast's, who stand from 0.83 of the height down.
+  fallenDrum(c, W * 0.252, H * 0.815, 120, 42, 8);
+  fallenDrum(c, W * 0.63, H * 0.805, 170, 46, 7);
   rock(c, W * 0.265, H * 0.885, 26, 61);
   rock(c, W * 0.745, H * 0.9, 30, 62);
-  const r = rng(71);
-  for (let i = 0; i < 70; i++)
-    pebble(
-      c,
-      W * (0.2 + r() * 0.6),
-      H * (0.8 + r() * 0.18),
-      3 + r() * 5,
-      900 + i,
-    );
   tufts(c, H * 0.9, H + 12, 900, 35, 34);
   verge(c);
 }
@@ -141,5 +138,4 @@ export const COLUMNS_SET = {
   pictures: {
     "columns-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
   },
-  soft: { "columns-mid-soft": { from: "columns-mid", blur: 5 } },
 } satisfies ScenerySet;

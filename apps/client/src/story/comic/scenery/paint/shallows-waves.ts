@@ -309,6 +309,31 @@ function lipFoam(c: Ctx) {
   }
 }
 
+/**
+ * A wave stopped by Glacelle, inside: clear blue ice at (x, y) of the wave's
+ * picture, `up` of the way from its foot (0, deep) to its top (1).
+ */
+export function clearIce(x: number, y: number, up: number): RGB {
+  const { ice, iceLit, iceDeep } = SHALLOWS;
+  const ring = flowAt(x, y);
+  const bend = Math.atan2(y - 420, x - 420);
+  let col = mix(iceDeep, ice, 0.25 + up * 0.75);
+  // The water's own ropes, stopped inside it.
+  const rope = fbm(ring / 15, bend * 2.4, 280, 3) - 0.5;
+  col =
+    rope > 0 ? mix(col, iceLit, rope * 1.1) : mix(col, iceDeep, -rope * 0.9);
+  // Broad flat facets, each with its own light.
+  const facet = hash01(
+    Math.floor((x + y * 0.6 + fbm(x / 90, y / 90, 283, 2) * 90) / 118),
+    Math.floor((y - x * 0.35 + fbm(x / 80, y / 80, 284, 2) * 90) / 96),
+  );
+  col = mix(col, facet > 0.5 ? iceLit : iceDeep, Math.abs(facet - 0.5) * 0.55);
+  // Light laid long and soft inside it, following the curl.
+  const sheen = fbm(ring / 60, bend * 1.1, 289, 2);
+  col = mix(col, SHALLOWS.foam, clamp01((sheen - 0.58) * 5) * 0.55);
+  return col;
+}
+
 /** The same wave, still: clear blue ice, its back worn smooth as a slide. */
 export function slide(c: Ctx) {
   const { ice, iceLit, iceDeep } = SHALLOWS;
@@ -317,27 +342,7 @@ export function slide(c: Ctx) {
   c.fill();
   waveOutline(c);
   grain(c, WAVE_BOX, 1, (x, y) => {
-    const ring = flowAt(x, y);
-    const bend = Math.atan2(y - 420, x - 420);
-    const up = clamp01((FOOT - y) / 560);
-    let col = mix(iceDeep, ice, 0.25 + up * 0.75);
-    // The water's own ropes, stopped inside it.
-    const rope = fbm(ring / 15, bend * 2.4, 280, 3) - 0.5;
-    col =
-      rope > 0 ? mix(col, iceLit, rope * 1.1) : mix(col, iceDeep, -rope * 0.9);
-    // Broad flat facets, each with its own light.
-    const facet = hash01(
-      Math.floor((x + y * 0.6 + fbm(x / 90, y / 90, 283, 2) * 90) / 118),
-      Math.floor((y - x * 0.35 + fbm(x / 80, y / 80, 284, 2) * 90) / 96),
-    );
-    col = mix(
-      col,
-      facet > 0.5 ? iceLit : iceDeep,
-      Math.abs(facet - 0.5) * 0.55,
-    );
-    // Light laid long and soft inside it, following the curl.
-    const sheen = fbm(ring / 60, bend * 1.1, 289, 2);
-    col = mix(col, SHALLOWS.foam, clamp01((sheen - 0.58) * 5) * 0.55);
+    let col = clearIce(x, y, clamp01((FOOT - y) / 560));
     // The slide: a smooth bright band down the whole back, starting softly
     // under the snow on the crest.
     const down = x > 560 ? y - (x > 640 ? backAt(x) : 66) : 999;

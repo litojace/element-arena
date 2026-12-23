@@ -28,7 +28,11 @@ import {
   petStageMarkup,
   petsManageView,
 } from "../../apps/client/src/screens/pets-view";
-import { petShadowSpan, petSvg } from "../../apps/client/src/pets/pet-art";
+import {
+  petShadowShape,
+  petShadowSpan,
+  petSvg,
+} from "../../apps/client/src/pets/pet-art";
 
 // The pet catalogue (packages/shared/src/pets.ts, docs/pets.md): 20 skins a
 // pet across every rarity, each rarity adding what it promises, and the
@@ -324,5 +328,27 @@ describe("the Take along toast", () => {
     expect(petFollowsLine(PET_SKIN_BY_ID["pet-quillpup-dj"])).toMatch(
       /^Quillpup tags along, in .+\.$/,
     );
+  });
+});
+
+// Owner, 22 Dec: the turtle and its shadow sat too high on the lit floor of
+// the Shop's and My Pets' stage, which was centred on its front feet.
+describe("the stage's lit floor", () => {
+  it("shares its middle and flatness with the pet's shadow", () => {
+    for (const petSpecies of PET_SPECIES_IDS) {
+      const skin = PET_SKIN_BY_ID[classicPetSkin(petSpecies)]!;
+      const { cy, rx, ry } = petShadowShape(skin);
+      const html = petStageMarkup(
+        { petSpecies },
+        { pets: null, economy: null },
+      );
+      const y = Number(/--pet-floor-y:([\d.]+)%/.exec(html)![1]);
+      const h = Number(/--pet-floor-h:([\d.]+)%/.exec(html)![1]);
+      expect(y, petSpecies).toBe(cy);
+      // The floor is 124% of the pet's box wide (pets.css).
+      expect(h / 124, petSpecies).toBeCloseTo(ry / rx, 1);
+      // The shadow lies wholly on it.
+      expect(h / 2, petSpecies).toBeGreaterThan(ry);
+    }
   });
 });

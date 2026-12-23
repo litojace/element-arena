@@ -1,0 +1,346 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { MessageKey } from "../../apps/client/src/i18n";
+import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { CHARACTERS } from "../../packages/shared/src/characters";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { buildStoryState } from "../../packages/shared/src/story/progress";
+import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { expectNoFontFallback } from "./font-fallback";
+import { settle, snap } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
+import { openStageRoom } from "./story-stage-open";
+import { openTrail, pickStop } from "./story-trail-open";
+import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
+
+/*
+ * Why a stage's fight happens (apps/client/src/story/stage-why.ts): on its
+ * map card and in each kind of room's briefing, whole, with the longest line
+ * any chapter has, and nothing at all where a stage has none.
+ */
+type Size = { name: string; width: number; height: number; inset?: Insets };
+const SIZES: Size[] = [
+  { name: "667x375", width: 667, height: 375 },
+  { name: "844x390", width: 844, height: 390 },
+  { name: "852x393-island", width: 852, height: 393, inset: ISLAND },
+  { name: "1440x900", width: 1440, height: 900 },
+];
+/**
+ * A line as long as any chapter has: in Spanish chapter 4's T5, in Vietnamese
+ * chapter 3's T2, in English a little longer than any yet.
+ */
+const LONGEST: Partial<Record<Locale, string>> = {
+  en: "There are Echoes in the tunnel. Fight quietly, or the roof comes down.",
+  es: "Este Eco de Mystowl no tiene nada de sueño, y te está tirando estrellas.",
+  vi: "Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi.",
+};
+/** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper; and each later chapter's fullest card. */
+const ROOMS = [
+  "c1-t1",
+  "c1-t2",
+  "c1-t5",
+  "c1-t3",
+  "c1-s2",
+  "c1-t8",
+  "c2-t2",
+  "c3-t2",
+];
+/** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c3-t2"];
+
+/** On how many lines the words of `of` stand. */
+const linesOf = (of: Locator) =>
+  of.evaluate((e) => {
+    const words = document.createRange();
+    words.selectNodeContents(e);
+    const tops = [...words.getClientRects()].map((r) => Math.round(r.top));
+    return new Set(tops).size;
+  });
+
+/** The briefing's first line, and on how many lines it stands. */
+const firstLine = async (page: Page) => {
+  const line = page.locator(
+    "#arena-overlay :is(.match-reveal > .eyebrow, .rc-head .ui-kicker)",
+  );
+  return { said: await line.textContent(), lines: await linesOf(line) };
+};
+
+/** Every stage says `line` (harness/story-why-lines.ts). */
+const sayWhy = (page: Page, line: string) =>
+  page.evaluate(
+    async ([path, line]) =>
+      (await import(/* @vite-ignore */ path!)).sayWhy(line),
+    ["/story-why-lines.ts", line],
+  );
+
+/** What a rated week's Reveal adds to its rule (match.brief.arcade). */
+const NO_RATING = {
+  en: "rating",
+  es: "rating",
+  vi: "xếp hạng",
+} as const;
+
+/** What a Reveal's scroller cuts, over its first line or under its last. */
+const revealCut = (page: Page) =>
+  page.evaluate(() => {
+    const box = document.querySelector(".match-reveal > .panel-scroll");
+    if (!box) return [];
+    const { top, bottom } = box.getBoundingClientRect();
+    return [...box.querySelectorAll<HTMLElement>("*")]
+      .map((e) => ({ e, r: e.getBoundingClientRect() }))
+      .filter(
+        ({ r }) => r.height && (r.top < top - 0.5 || r.bottom > bottom + 0.5),
+      )
+      .map(
+        ({ e, r }) =>
+          `${e.className || e.tagName}: ${Math.round(r.top - top)} to ${Math.round(r.bottom - bottom)}`,
+      );
+  });
+
+/**
+ * What is uneven or cut in a Reveal's row of cards: all one height on one
+ * line, each filled by its face, every role whole.
+ */
+const cardFaults = (page: Page) =>
+  page.evaluate(() => {
+    const cards = [...document.querySelectorAll<HTMLElement>(".rv-card")];
+    const box = (e: Element) => e.getBoundingClientRect();
+    const first = box(cards[0]!);
+    return cards.flatMap((card) => {
+      const at = box(card);
+      const role = card.querySelector<HTMLElement>(".rv-role")!;
+      const who = card.querySelector(".rv-player")!.textContent;
+      const out: string[] = [];
+      if (
+        Math.abs(at.top - first.top) > 0.5 ||
+        Math.abs(at.bottom - first.bottom) > 0.5
+      )
+        out.push(`${who}'s card stands ${at.top} to ${at.bottom}`);
+      if (at.bottom - box(card.querySelector(".rv-face")!).bottom > 0.5)
+        out.push(`${who}'s face ends above its card's foot`);
+      if (role.scrollHeight > role.clientHeight + 1)
+        out.push(`role cut: ${role.textContent}`);
+      return out;
+    });
+  });
+
+const chapterOf = (stageId: string) =>
+  STORY_CHAPTERS.find((c) => c.stages.some(({ id }) => id === stageId))!;
+/** A player in `stageId`'s chapter, the latest out, with every star before it. */
+const stateOf = (stageId: string, stars: (id: string) => number) => {
+  const { order } = chapterOf(stageId);
+  const out = STORY_CHAPTERS.filter((c) => c.order <= order);
+  const played = out
+    .flatMap((c) =>
+      c.stages.map(({ id }) => ({
+        id,
+        stars: c.order < order ? 7 : stars(id),
+      })),
+    )
+    .filter((stage) => stage.stars);
+  return buildStoryState(
+    {
+      stages: played.map((stage) => ({
+        ...stage,
+        encore: false,
+        bestSeconds: 90,
+        clears: 1,
+      })),
+      claims: played.map(({ id }) => `stage:${id}`),
+    },
+    out.map((c) => ({ chapter: c.id, released: true })),
+    STORY_CONTENT,
+    STORY_CHAPTERS,
+  );
+};
+/** A card at its fullest: before the first win (its whole reward to come), and with every star won (its Encore open). */
+const VISITS = [
+  {
+    visit: "first",
+    stateFor: (id: string) => stateOf(id, (s) => (s === id ? 0 : 1)),
+  },
+  { visit: "won", stateFor: (id: string) => stateOf(id, () => 7) },
+];
+
+for (const size of SIZES)
+  for (const lang of ["en", "es", "vi"] as const) {
+    for (const stageId of ROOMS)
+      test(`${stageId}'s briefing says why (${lang} at ${size.name})`, async ({
+        browser,
+      }, info) => {
+        const phone = size.width < 1000;
+        const page = await browser.newPage({
+          viewport: { width: size.width, height: size.height },
+          isMobile: phone,
+          hasTouch: phone,
+        });
+        const errors = await openStageRoom(page, stageId, lang, () =>
+          sayWhy(page, LONGEST[lang]!),
+        );
+        if (size.inset) await setInsets(page, size.inset);
+        const why = page.locator("#arena-overlay .story-why");
+        await expect(why).toHaveText(LONGEST[lang]!);
+        // A Reveal's cards have turned over: it draws itself again until then.
+        await expect(
+          page.locator("#instructions-ready, #raid-instructions"),
+        ).toBeEnabled({ timeout: 20_000 });
+        await settle(page);
+        const name = `why-${stageId}-${lang}-${size.name}`;
+        await snap(page, info, name);
+        expect(await revealCut(page)).toEqual([]);
+        // The same first line in every kind of room, ending in its name.
+        const { said, lines } = await firstLine(page);
+        const words = MESSAGES[lang];
+        expect(said).toContain(words["story.result.kicker"].split(" · ")[0]!);
+        const stageName = words[`story.name.${stageId}` as "story.name.c1-t1"];
+        expect(said!.endsWith(` · ${stageName}`), said!).toBe(true);
+        expect(lines).toBe(1);
+        if (REVEALS.includes(stageId)) {
+          await expect(page.locator(".story-stars li")).toHaveCount(3);
+          expect(await cardFaults(page)).toEqual([]);
+        }
+        // A story room has no rating, and its Keeper goes by its name.
+        await expect(page.locator("#arena-overlay")).not.toContainText(
+          NO_RATING[lang],
+        );
+        if (stageId === "c1-t8")
+          await expect(page.locator("#arena-overlay h2")).toHaveText(
+            "Cragmuff",
+          );
+        expect(
+          await layoutProblems(page, {
+            phone,
+            ...(size.inset ? { inset: size.inset } : {}),
+          }),
+        ).toEqual([]);
+        await expectNoFontFallback(page, name);
+        await expectMarksWhole(page, name);
+        expect(errors).toEqual([]);
+        await page.close();
+      });
+    for (const { visit, stateFor } of VISITS)
+      for (const stageId of ROOMS)
+        test(`${stageId}'s card says why, ${visit} (${lang} at ${size.name})`, async ({
+          browser,
+        }, info) => {
+          const phone = size.width < 1000;
+          const page = await browser.newPage({
+            viewport: { width: size.width, height: size.height },
+            isMobile: phone,
+            hasTouch: phone,
+          });
+          await openTrail(page, lang, stateFor(stageId), {
+            ...size,
+            region: chapterOf(stageId).order,
+            ready: () => sayWhy(page, LONGEST[lang]!),
+          });
+          await pickStop(page, stageId);
+          await settle(page);
+          const card = page.locator(".wm-card");
+          await expect(card.locator(".story-why")).toHaveText(LONGEST[lang]!);
+          const name = `why-map-${visit}-${stageId}-${lang}-${size.name}`;
+          await snap(page, info, name);
+          // The whole card shows, nothing of it under its buttons.
+          expect(
+            await card.evaluate((e) => e.scrollHeight - e.clientHeight),
+          ).toBeLessThanOrEqual(0);
+          await expectNoFontFallback(page, name);
+          await expectMarksWhole(page, name);
+          await page.close();
+        });
+  }
+
+for (const { id: lang } of LOCALES)
+  test(`every champion's role fits a Reveal's card (${lang})`, async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    await openStageRoom(page, "c1-t2", lang);
+    await expect(page.locator("#instructions-ready")).toBeEnabled({
+      timeout: 20_000,
+    });
+    await settle(page);
+    const roles = Object.values(CHARACTERS).map(
+      ({ id, element }) =>
+        `${MESSAGES[lang][`fighters.element.${element.toLowerCase()}` as MessageKey]} · ${MESSAGES[lang][`skills.role.${id}` as MessageKey]}`,
+    );
+    expect(roles.join()).not.toContain("undefined");
+    const cut = await page.evaluate((roles) => {
+      const role = document.querySelector<HTMLElement>(".rv-role")!;
+      return roles.filter((words) => {
+        role.textContent = words;
+        return role.scrollHeight > role.clientHeight + 1;
+      });
+    }, roles);
+    expect(cut).toEqual([]);
+    await page.close();
+  });
+
+/** The stages that say what wins them: a Keeper's, in each chapter that has one (stage-win.ts). */
+const WINS = Object.keys(MESSAGES.en)
+  .filter((key) => key.startsWith("story.win."))
+  .map((key) => key.slice("story.win.".length));
+
+for (const stageId of WINS)
+  for (const size of SIZES)
+    for (const { id: lang } of LOCALES)
+      test(`${stageId}'s briefing says what wins it (${lang} at ${size.name})`, async ({
+        browser,
+      }, info) => {
+        const phone = size.width < 1000;
+        const page = await browser.newPage({
+          viewport: { width: size.width, height: size.height },
+          isMobile: phone,
+          hasTouch: phone,
+        });
+        await openStageRoom(page, stageId, lang);
+        if (size.inset) await setInsets(page, size.inset);
+        const goal = page.locator(".rc-goal p");
+        await expect(goal).toHaveText(
+          MESSAGES[lang][`story.win.${stageId}` as "story.win.c1-t8"],
+        );
+        await settle(page);
+        const name = `win-${stageId}-${lang}-${size.name}`;
+        await snap(page, info, name);
+        expect(await linesOf(goal), "the goal is one line").toBe(1);
+        expect(
+          await layoutProblems(page, {
+            phone,
+            ...(size.inset ? { inset: size.inset } : {}),
+          }),
+        ).toEqual([]);
+        await expectNoFontFallback(page, name);
+        await expectMarksWhole(page, name);
+        await page.close();
+      });
+
+test("a Reveal with more to say than fits is cut at its foot, never over its cards", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await openStageRoom(page, "c1-t1", "en", async () => {});
+  await expect(page.locator("#instructions-ready")).toBeEnabled({
+    timeout: 20_000,
+  });
+  await settle(page);
+  const over = await page.evaluate(() => {
+    const box = document.querySelector(".match-reveal > .panel-scroll")!;
+    const line = box.querySelector(".story-why")!;
+    for (let i = 0; i < 4; i++) line.after(line.cloneNode(true));
+    const card = box.querySelector(".rv-you")!.getBoundingClientRect();
+    return {
+      full: box.scrollHeight > box.clientHeight,
+      top: card.top - box.getBoundingClientRect().top,
+    };
+  });
+  expect(over.full).toBe(true);
+  expect(over.top).toBeGreaterThanOrEqual(0);
+  await page.close();
+});
