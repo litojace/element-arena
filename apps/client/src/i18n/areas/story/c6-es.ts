@@ -9,7 +9,7 @@ const lines: Lines<typeof storyC6> = {
   "story.name.c6-t2": "Lluvia de brasas",
   "story.name.c6-t4": "Brasas a casa",
   "story.name.c6-t5": "El círculo del brasero",
-  "story.name.c6-t7": "Picado de brasas en la escalera",
+  "story.name.c6-t7": "Picada de brasas en la escalera",
   "story.name.c6-t8": "Ven, baja",
   "story.name.c6-s1": "Deseos sin enviar",
   "story.name.c6-s2": "Cuarenta y siete castañas",
@@ -35,7 +35,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.previously":
     "La vez pasada: la nota huyó de la luz de Prismell. ¿Quién vio adónde fue?",
   "story.ch6.before.yourFace":
-    "Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada.",
+    "Ah, y conociste a un Eco con tu cara. Hizo puf. No pasa nada.",
   "story.ch6.before.askIt":
     "Prismell dijo: pregúntale a quien lo ve todo desde allá arriba.",
   "story.ch6.opening.place":
