@@ -1,5 +1,6 @@
 import { hash, lerpColor, span } from "../fx-timing";
 import {
+  aloft,
   cutAt,
   glint,
   laid,
@@ -180,17 +181,17 @@ export function drawSnowflake(s: AuraStage) {
   flake(s, -turn / 6 + 0.12);
   for (const { i, a } of spread(5, turn)) {
     const behind = (1 - nearness(a)) / 2,
-      h = 11 + 22 * behind + 2.5 * swing(s, 2900, i * 0.23),
+      h = 11 + 9 * behind + 2.5 * swing(s, 2900, i * 0.23),
       // It turns on its own axis, never quite edge-on.
       wide = 0.66 + 0.34 * swing(s, 3400, i * 0.31);
-    small(layerAt(s, a), spot(s, a, 53, h), i % 2 ? 0.86 : 1.12, wide);
+    small(layerAt(s, a), aloft(s, a, 53, h), i % 2 ? 0.86 : 1.12, wide);
   }
   if (!s.lavish || s.reduced) return;
   // Snow so fine that it is gone before it lands.
   for (let i = 0; i < 6; i++) {
     const k = (s.t / 4200 + hash(i + 4)) % 1,
       a = i * 2.1 + 0.4,
-      p = spot(s, a, 36 + 18 * hash(i), (Math.sin(a) > 0 ? 16 : 52) * (1 - k));
+      p = aloft(s, a, 36 + 18 * hash(i), (Math.sin(a) > 0 ? 16 : 30) * (1 - k));
     shape(
       layerAt(s, a),
       put(p, [

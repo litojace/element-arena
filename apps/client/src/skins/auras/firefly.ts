@@ -1,5 +1,6 @@
 import { hash, mix } from "../fx-timing";
 import {
+  aloft,
   flatRing,
   floorShade,
   circle,
@@ -170,9 +171,9 @@ const oval = (
 function firefly(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
-    // Up beside the shoulders behind the fighter, over the grass in front.
-    h = mix(50, 8, near) + 3 * swing(s, 2300, i * 0.31),
-    p = spot(s, a, 51, h),
+    // Just over the grass, higher behind the fighter but under every snout.
+    h = mix(18, 8, near) + 3 * swing(s, 2300, i * 0.31),
+    p = aloft(s, a, 51, h),
     lamp = 0.62 + 0.38 * swing(s, 2800, i * 0.27),
     // It flies along the ring: sideways in front, away from us at the side.
     ahead = [-Math.sin(a), Math.cos(a) * LEAST_FLAT] as const,

@@ -160,6 +160,28 @@ export const HEADS = Object.entries(HEAD_SHAPE).flatMap(([id, views]) => {
   });
 });
 
+/** How far in from its tip a head seen from the side is a snout, or its back:
+ *  what sticks out from behind it there looks as if it touched it. */
+const SNOUT = 12;
+/** Nearer the middle than this, what is behind the fighter hides behind its
+ *  body. */
+const BODY = 26;
+/** Both ends of every head seen from the side: how low it hangs at `x`, or
+ *  Infinity where it doesn't, or where the body is in front. */
+export const SNOUTS = HEADS.filter(({ who }) => /left|right/.test(who)).flatMap(
+  ({ who, lowest }) =>
+    [-1, 1].map((side) => {
+      let tip = 0;
+      for (let x = 0; x < 90; x += 0.5)
+        if (lowest(side * x) < Infinity) tip = x;
+      const from = Math.max(BODY, tip - SNOUT);
+      return {
+        who,
+        lowest: (x: number) => (x * side < from ? Infinity : lowest(x)),
+      };
+    }),
+);
+
 /** How much of two silhouettes is the same: 1 for one and the same. */
 export function likeness(a: Set<number>, b: Set<number>) {
   let both = 0;
