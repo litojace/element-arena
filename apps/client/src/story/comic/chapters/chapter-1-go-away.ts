@@ -69,7 +69,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               motion: { kind: "hop", at: 1250 },
             },
             {
-              picture: "rubble-fall",
+              picture: "rubble-fall-day",
               spot: { x: 26, bottom: 18, height: 40 },
               at: 2150,
               over: 120,
@@ -77,7 +77,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               slide: { from: { x: 0, y: -80 }, at: 2150, ms: 640, falls: true },
             },
             {
-              picture: "rubble-fall",
+              picture: "rubble-fall-day",
               spot: { x: 76, bottom: 18, height: 40 },
               at: 2230,
               over: 120,
@@ -97,7 +97,8 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             },
           ],
           caption: "story.ch1.goAway.holding",
-          captionAt: 700,
+          // Once the stones are down: nothing falls across the words.
+          captionAt: 3300,
         },
       ],
     },
