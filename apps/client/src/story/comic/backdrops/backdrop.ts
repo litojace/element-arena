@@ -3,12 +3,11 @@
  * pictures in layers at three depths, and what ground the cast stands on.
  * Each place has its own file here; index.ts lists them.
  *
- * Beside each place is a note, "Where to stand", in percent of the panel's
- * height from its foot, as a figure's `spot.bottom` is: the eye line, where
- * the wall or the far ground ends, the lowest foot of the things that stand
- * in it, and the strip a cast can stand on. One row shares one `bottom`,
- * lower than the foot of what it stands before; whoever is further back is
- * higher, smaller by as much, and drawn first.
+ * Each says where a cast can stand: `floor` holds its perspective, and the
+ * file's note the strip its cast stands on, both in percent of the panel's
+ * height from its foot, as a figure's `spot.bottom` is. One row shares one
+ * `bottom`; whoever is further back is higher, smaller by as much, and drawn
+ * first.
  */
 import type { PictureTiming } from "../timed-picture";
 
@@ -62,6 +61,34 @@ export interface SceneBox {
  */
 export type SceneLight = "late" | "dim" | "night" | "moon";
 
+/**
+ * A place's perspective, read off its picture before anyone is placed in it
+ * (owner, 22 Dec: "phân tích khung cảnh ... trước khi đặt nhân vật"). Heights
+ * are in percent of the panel, from its foot, as an actor's spot is.
+ *
+ * Feet go on the open floor, under `wall`. The nearer the bigger: a figure's
+ * height goes with how far its feet lie under `eye`. comic-feet.ts (the
+ * visual tests) holds every panel to these notes.
+ */
+export interface Floor {
+  /** Its eye line: where its floor's lines meet. */
+  eye: number;
+  /** Where the floor ends: the foot of the wall, the hedge, the water. */
+  wall: number;
+  /** What stands on it. */
+  things?: readonly FloorThing[];
+}
+
+/** A pillar, a pot, a step, a bench: what no figure may stand inside. */
+export interface FloorThing {
+  what: string;
+  /** From its left to its right, in the frame's units. */
+  from: number;
+  to: number;
+  /** Where it meets the floor: whoever stands before it has its feet lower. */
+  foot: number;
+}
+
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
   layers: Readonly<Partial<Record<LayerName, readonly ScenePiece[]>>>;
@@ -71,6 +98,8 @@ export interface Backdrop {
    * no figure casts a shade).
    */
   ground: "painted" | "strip" | "none";
+  /** Its perspective, for whoever places the cast. */
+  floor?: Floor;
   light?: SceneLight;
   /** Its sky is too dark for an ink caption: cream, as at night. */
   darkSky?: boolean;

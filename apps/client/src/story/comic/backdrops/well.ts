@@ -4,12 +4,14 @@
  * whoever stands behind it and leans over. And the well
  * at dusk, seen from the road (scenery/paint/dusk-well.ts).
  *
- * Where to stand (backdrop.ts): By day it is seen from above: whoever leans
- * over the rim stands behind it, feet hidden, 30 and up. At dusk: eye line
- * 44, the road 26 to 10, the well's and the trees' feet 26, the water
- * along the road's far side, 26 to 18. The cast: 15 to 17.
+ * By day it is seen from above: whoever leans over the rim stands behind it,
+ * feet hidden, at 30 and up. At dusk the cast stands on the road, at 15 to
+ * 17.
  */
-import type { Backdrop } from "./backdrop";
+import type { Backdrop, Floor } from "./backdrop";
+
+/** The dusk road, up to the water that runs along its far side. */
+const FLOOR: Floor = { eye: 44, wall: 18 };
 
 export const WELL_BACKDROPS = {
   "well-dry": {
@@ -38,6 +40,7 @@ export const WELL_BACKDROPS = {
   "dusk-well": {
     layers: { mid: [{ picture: "dusk-well" }] },
     ground: "painted",
+    floor: FLOOR,
     light: "late",
   },
 } satisfies Record<string, Backdrop>;

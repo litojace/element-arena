@@ -12,11 +12,12 @@
  *
  * A close shot shows far and middle out of focus (painted so).
  *
- * Where to stand (backdrop.ts): Eye line 44. The road 26 to 10; the feet of the
- * well, the signpost and the trees 26 and up, so nothing tall stands on the
- * road. The cast: 12 to 19.
+ * The cast stands on the road, at 12 to 19; nothing tall stands on it.
  */
-import type { Backdrop, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+
+/** The road, up to its far edge (vale-frame.ts ROAD_TOP). */
+const FLOOR: Floor = { eye: 44, wall: 26 };
 
 const SKY: ScenePiece[] = [
   { picture: "vale-far" },
@@ -32,10 +33,12 @@ export const VALE_BACKDROPS = {
       near: [{ picture: "vale-near", anchor: "left", motion: "sway" }],
     },
     ground: "painted",
+    floor: FLOOR,
   },
   "vale-medium": {
     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
     ground: "painted",
+    floor: FLOOR,
   },
   "vale-close": {
     layers: {

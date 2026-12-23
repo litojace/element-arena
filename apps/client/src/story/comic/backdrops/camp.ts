@@ -1,11 +1,21 @@
 /**
  * The Gladiators' Camp and Echo Canyon's mouth (scenery/paint/camp.ts).
  *
- * Where to stand (backdrop.ts): Eye line 44. The fence's posts 23, the tents'
- * feet 17 and 18, the sword rack's 16, all outside the ring of sand (27 to
- * 2). The cast, on the sand: 9 to 15.
+ * The cast stands on the ring of sand, at 9 to 15.
  */
-import type { Backdrop } from "./backdrop";
+import type { Backdrop, Floor } from "./backdrop";
+
+/** Up to the rope fence; the tents stand beside the sand (camp.ts, mid). */
+const FLOOR: Floor = {
+  eye: 44,
+  wall: 23.5,
+  things: [
+    { what: "the barrels", from: 555, to: 695, foot: 15 },
+    { what: "the red tent", from: 695, to: 994, foot: 17 },
+    { what: "the blue tent", from: 2657, to: 2990, foot: 18 },
+    { what: "the sword rack", from: 2990, to: 3115, foot: 16 },
+  ],
+};
 
 export const CAMP_BACKDROPS = {
   camp: {
@@ -17,5 +27,6 @@ export const CAMP_BACKDROPS = {
       mid: [{ picture: "camp-mid" }],
     },
     ground: "painted",
+    floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

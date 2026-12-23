@@ -239,7 +239,7 @@ export const CHAPTER_1_OPENING: Comic = {
               who: "wombolder",
               pose: "victory",
               at: 0.5,
-              // Out of its hole, on the near lip.
+              on: "its hole's near lip",
               spot: { x: 32, bottom: 5, height: 52 },
               rise: { at: 300, ms: 300 },
             },

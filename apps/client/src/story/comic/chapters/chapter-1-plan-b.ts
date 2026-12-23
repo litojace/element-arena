@@ -245,6 +245,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
               pose: "victory",
               mood: "happy",
               noShadow: true,
+              on: "the rubble",
               spot: { x: 37, bottom: 27, height: 40 },
             },
             {

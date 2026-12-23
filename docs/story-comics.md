@@ -260,6 +260,14 @@ lantern hangs on a post).
   are whole arena entrances and finales. A mood on `idle` says it.
 - **A close panel** moves the camera to a figure (`zoom` 1.5 to 2), which
   stays where it stood, so its place comes nearer with it.
+- **Feet on one line** (owner, 22 Dec). Figures in one row share one
+  `spot.bottom`, at a height that leaves room for "you"'s name: lift the row,
+  never one figure. A second row is at least 4 % away, and smaller if it is
+  further back. Read the backdrop's `floor` first (`backdrops/backdrop.ts`: its
+  eye line, where the floor ends, the foot of each pillar), and give a new
+  backdrop one. A figure that is up on something says so (`on: "the step"`).
+  `tests/visual/comic-feet.ts` checks every page at rest; look at walks
+  yourself.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 

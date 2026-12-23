@@ -110,6 +110,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               moods: [{ at: 1200, mood: "focus" }],
               begins: { x: -3.4, up: -9 },
               legs: [{ at: 1000, ms: 1600, to: { x: 0, up: 0 } }],
+              on: "the tipping column",
               spot: { x: 18.4, bottom: 33, height: 31 },
             },
             {
@@ -121,6 +122,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               moods: [{ at: 1300, mood: "normal" }],
               begins: { x: -2.8, up: 0 },
               legs: [{ at: 1000, ms: 1600, to: { x: 0, up: 0 } }],
+              on: "the tipping column",
               spot: { x: 31.8, bottom: 23, height: 37 },
             },
             {
@@ -133,6 +135,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               moods: [{ at: 1500, mood: "normal" }],
               begins: { x: -2.4, up: 10 },
               legs: [{ at: 1000, ms: 1600, to: { x: 0, up: 0 } }],
+              on: "the tipping column",
               spot: { x: 44.4, bottom: 14, height: 36 },
             },
           ],

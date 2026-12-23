@@ -513,12 +513,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "plod",
               pose: "idle",
               noShadow: true,
+              on: "the grass behind the well",
               spot: { x: 27, bottom: 41, height: 29 },
             },
             {
               who: "wombolder",
               pose: "idle",
               noShadow: true,
+              on: "the grass behind the well",
               spot: { x: 73, bottom: 34, height: 38 },
             },
           ],
@@ -612,8 +614,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           width: 1,
           ms: 2600,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.16 },
-            to: { x: 0, y: 0, zoom: 1.22 },
+            from: { x: 0, y: 0, zoom: 1.12 },
+            to: { x: 0, y: 0, zoom: 1.17 },
             ms: 2600,
           },
           actors: [
@@ -630,7 +632,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 24, bottom: 20, height: 40 },
+              spot: { x: 24, bottom: 17.5, height: 40 },
             },
           ],
           bubbles: [

@@ -68,6 +68,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     if (isFaceless(a.who)) figure.dataset.faceless = "";
     if (a.echo) figure.dataset.echo = "";
     figure.dataset.pose = a.pose;
+    if (a.on) figure.dataset.on = a.on;
     figure.style.opacity = String(alphaAt(a, Infinity));
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));

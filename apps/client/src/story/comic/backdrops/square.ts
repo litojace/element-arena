@@ -3,12 +3,13 @@
  * (scenery/paint/shutters.ts): every house shut till the pillar rings, the
  * Coliseum's gate shut till its Keeper opens it.
  *
- * Where to stand (backdrop.ts): Eye line 44. The nearest houses' feet 26, the
- * barrel's 15 at the far left; the paving is level from 33 down. The cast:
- * 9 to 19. The Humming Pillar is a panel's own prop: its foot is given
- * there, a little higher than the feet of whoever is before it.
+ * The cast stands at 9 to 19. The Humming Pillar is a panel's own prop: its
+ * foot is given there, a little higher than the feet of whoever is before it.
  */
-import type { Backdrop, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+
+/** The paving, up to the nearest houses' feet. */
+const FLOOR: Floor = { eye: 44, wall: 26 };
 
 const FAR: ScenePiece[] = [
   { picture: "square-far" },
@@ -38,6 +39,7 @@ export const SQUARE_BACKDROPS = {
   square: {
     layers: { far: FAR, mid: [{ picture: "square-mid" }], near: [DOOR] },
     ground: "painted",
+    floor: FLOOR,
   },
   /** The week it overslept: nobody is up, and the Coliseum is shut. */
   "square-asleep": {
@@ -46,6 +48,7 @@ export const SQUARE_BACKDROPS = {
       mid: [{ picture: "square-mid" }, { picture: "square-shutters" }],
     },
     ground: "painted",
+    floor: FLOOR,
   },
   /** From a doorway, the morning the pillar rings again. */
   "square-wakes": {
@@ -55,6 +58,7 @@ export const SQUARE_BACKDROPS = {
       near: [DOOR],
     },
     ground: "painted",
+    floor: FLOOR,
   },
   /** Told, not seen: how every morning used to go. */
   "square-told": {
@@ -67,6 +71,7 @@ export const SQUARE_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: FLOOR,
   },
   /** Told, not seen: this week. */
   "square-told-asleep": {
@@ -79,5 +84,6 @@ export const SQUARE_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

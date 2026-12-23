@@ -1,15 +1,17 @@
 /**
  * Inside Echo Canyon, the Coliseum at its end (scenery/paint/canyon.ts).
  *
- * Where to stand (backdrop.ts): Eye line 44. The nearest walls' feet 26 at
- * the sides, 41 at the far end; low stones only on the ground between. The
- * cast: 12 to 17.
+ * The cast stands at 12 to 17, among low stones.
  */
-import type { Backdrop } from "./backdrop";
+import type { Backdrop, Floor } from "./backdrop";
+
+/** Between the nearest walls' feet; the way goes on to 41 between them. */
+const FLOOR: Floor = { eye: 44, wall: 26 };
 
 export const CANYON_BACKDROPS = {
   canyon: {
     layers: { mid: [{ picture: "canyon-deep" }] },
     ground: "painted",
+    floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;
