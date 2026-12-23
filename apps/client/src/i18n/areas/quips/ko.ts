@@ -289,7 +289,7 @@ const lines: Lines<typeof quips> = {
   "quips.wombolder.armoured": "등 쳐봐요. 장갑이에요. 손가락 괜찮아요?",
   "quips.wombolder.rump": "이 동네 최강 엉덩이. 무패예요.",
   "quips.wombolder.bulldoze": "A안: 밀어붙이기. B안: 더 세게.",
-  "quips.wombolder.tunnel": "인사하려고 땅굴 팠어요. 안녕.",
+  "quips.wombolder.tunnel": "인사하려고 땅굴 파고 등장! 안녕!",
   "quips.wombolder.boomerang": "덤불 부메랑! 꼭 돌아와요. 저처럼.",
   "quips.wombolder.cantJump": "방금 그거 점프예요. 웜뱃 기준으로요.",
   "quips.wombolder.landslide": "산사태! 브레이크 없어요.",

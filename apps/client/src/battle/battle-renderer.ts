@@ -2,7 +2,7 @@ import { storyScreensAllowed } from "../story/story-flag";
 import type { Snapshot } from "../../../../packages/shared/src/index";
 import { connected, myId, reducedMotion, state } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
-import { matchMusic } from "../battle-music";
+import { matchMusic, matchSounds } from "../battle-music";
 import {
   appShell,
   BUILD,
@@ -202,7 +202,7 @@ export function arenaLoading(s: Snapshot) {
     ? gameInstance
       ? "engine"
       : "kit"
-    : `${scene.loadMark(s)} ${audio.prepared(matchMusic(s))} ${audio.idle}`;
+    : `${scene.loadMark(s)} ${audio.prepared(matchMusic(s))} ${audio.idle} ${audio.soundsPrepared(matchSounds(s))}`;
   const loading = arenaWait.holds(performance.now(), mark);
   if (loading) watchArenaLoad();
   return loading;
@@ -225,6 +225,9 @@ function matchWarm(s: Snapshot) {
   // (Asked again each time is one request: a load on its way is shared,
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
+  const sounds = matchSounds(s);
+  const heard = audio.soundsPrepared(sounds);
+  if (!heard) void audio.prepareSounds(sounds);
   if (!scene.petsReady()) return false;
   // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
   if (storyScreensAllowed() && !scene.stickers.warm()) return false;
@@ -233,7 +236,7 @@ function matchWarm(s: Snapshot) {
   // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that
   // failed to load counts as ready (that fight is quiet, as on a browser
   // that can't decode AAC).
-  return tuned;
+  return tuned && heard;
 }
 let arenaLoadWatch = 0;
 /**

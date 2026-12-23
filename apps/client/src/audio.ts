@@ -1,7 +1,7 @@
 import {
   MUSIC_TRACKS,
   MusicLibrary,
-  WARM_ORDER,
+  warmOrder,
   isResultTheme,
   type MusicTheme,
 } from "./music-files";
@@ -13,6 +13,7 @@ import {
   onWindowFocus,
 } from "./app/lifecycle";
 import { playRecipe } from "./sfx";
+import { PVP_SONGS, pvpSong, turnPvpSong } from "./music/pvp-song";
 import { cueSong, type CuedSong } from "./music/song-cue";
 import {
   CUE_SOUNDS,
@@ -42,6 +43,8 @@ const MIX = 1;
  * 100% full, as before; 50% is a quarter (-12 dB), 30% -21 dB, 10% -40 dB.
  */
 export const musicLevel = (slider: number) => slider * slider;
+const isPvpSong = (theme: MusicTheme) =>
+  (PVP_SONGS as readonly MusicTheme[]).includes(theme);
 /** A player who never moved the Music slider: 50%, a quarter's level. */
 export const MUSIC_DEFAULT = 0.5;
 /**
@@ -103,8 +106,10 @@ export class AudioManager {
   private recording?: AudioBufferSourceNode;
   /** The recordings, fetched and decoded as they are about to play. */
   tracks = new MusicLibrary();
-  /** The recorded sound effects (the story's), decoded at launch. */
+  /** The recorded sound effects (the story's), as screens ask for them. */
   sounds = new SoundLibrary();
+  /** Those asked for so far (prepareSounds). */
+  private wantedSounds = new Set<SoundId>();
   private theme: MusicTheme = "lobby";
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
@@ -143,30 +148,35 @@ export class AudioManager {
    */
   private warm() {
     const ctx = this.context;
-    if (this.music <= 0) {
-      if (ctx) void this.warmSounds(ctx);
-      return;
-    }
+    if (this.music <= 0) return;
     if (!ctx) {
-      for (const theme of WARM_ORDER)
+      for (const theme of warmOrder())
         void this.tracks.fetch(theme).catch(() => {});
       return;
     }
-    // The recorded sounds come after the Lobby's song, before the others:
-    // one decode at a time (iOS's WebKit has crashed decoding several at
-    // once, music-files.ts).
-    void this.tracks
-      .load(ctx, "lobby")
-      .then(() => this.warmSounds(ctx))
-      .then(() => {
-        // (A Lobby's song that failed is asked for again by begin.)
-        for (const theme of WARM_ORDER)
-          if (theme !== "lobby") void this.tracks.load(ctx, theme);
-      });
+    void this.tracks.load(ctx, "lobby").then(() => {
+      // (A Lobby's song that failed is asked for again by begin.)
+      for (const theme of warmOrder())
+        if (theme !== "lobby") void this.tracks.load(ctx, theme);
+    });
   }
-  /** Fetch and decode the recorded sounds (once), unless the effects are off. */
-  private warmSounds(ctx: AudioContext) {
-    return this.effects > 0 ? this.sounds.load(ctx) : Promise.resolve();
+  /**
+   * Fetch and decode the recorded sounds a screen is about to play, before
+   * it shows; resolves once each is decoded or isn't coming. With the
+   * effects off, or no audio context yet, they load when that changes.
+   */
+  prepareSounds(ids: readonly SoundId[]) {
+    for (const id of ids) this.wantedSounds.add(id);
+    return this.loadSounds(ids);
+  }
+  /** Those sounds are decoded, or not coming (nothing to wait for). */
+  soundsPrepared(ids: readonly SoundId[]) {
+    return this.effects <= 0 || !this.context || this.sounds.settled(ids);
+  }
+  private loadSounds(ids: Iterable<SoundId> = this.wantedSounds) {
+    return this.context && this.effects > 0
+      ? this.sounds.load(this.context, [...ids])
+      : Promise.resolve();
   }
   /** The themes whose recordings are decoded (for the visual tests). */
   decoded() {
@@ -252,13 +262,24 @@ export class AudioManager {
     this.cued?.end();
     this.cued = undefined;
   }
+  /** A PvP match reached its result: its song's turn is over. */
+  private pvpEnded = false;
   setTheme(theme: MusicTheme) {
     if (this.theme === theme) return;
     // Back in the hub: songs that failed to load may be tried again (never
     // in a fight: nothing is fetched there).
     if (theme === "lobby") this.tracks.retryFailed();
+    if (isResultTheme(theme) && isPvpSong(this.theme)) this.pvpEnded = true;
     this.theme = theme;
     this.begin();
+    // Back in the hub after a finished PvP match: the next plays the other
+    // song, decoded now so PLAY doesn't wait for it. (Not at the result:
+    // the match on screen still asks for the song it opened with.)
+    if (theme === "lobby" && this.pvpEnded) {
+      this.pvpEnded = false;
+      turnPvpSong();
+      this.prepare([pvpSong()]);
+    }
   }
   /**
    * Start the current theme: its recording when decoded, else quiet until
@@ -504,6 +525,7 @@ export class AudioManager {
       const data = this.noise.getChannelData(0);
       for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
       this.begin();
+      void this.loadSounds();
     }
     this.updateMusicGain();
   }
@@ -703,7 +725,7 @@ export class AudioManager {
         this.resumeMusic();
       }
     } else {
-      if (value > 0 && this.context) void this.warmSounds(this.context);
+      void this.loadSounds();
       if (this.sfxBus && this.context)
         this.sfxBus.gain.setTargetAtTime(
           value * SFX_GAIN,

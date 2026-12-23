@@ -298,6 +298,8 @@ import {
   caster,
   castPredictor,
   chooseRite,
+  notePointerDown,
+  pressBegan,
   cooldownLeft,
   flashSkillButton,
   held,
@@ -404,7 +406,6 @@ import { accountHooks, bindAccountWiring } from "./app/account-wiring";
 import {
   PREDICTED_CAST_KINDS,
   abilityColor,
-  allAbilities,
   gliding,
   moundChurn,
   raidAttackKey,
@@ -729,6 +730,7 @@ document.addEventListener(
 );
 
 document.addEventListener("pointerdown", (event) => {
+  notePointerDown();
   const button = (event.target as Element).closest("button");
   if (button) {
     audio.unlock();
@@ -857,7 +859,7 @@ document.addEventListener("click", (e) => {
   const card = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(
     "[data-rite]",
   );
-  if (card?.dataset.rite) chooseRite(card.dataset.rite);
+  if (card?.dataset.rite) chooseRite(card.dataset.rite, pressBegan(e));
 });
 document.addEventListener(
   "keyup",
@@ -1478,7 +1480,6 @@ bindBattleRenderer(battleRendererDeps);
  */
 const arenaSceneDeps = {
   audio,
-  allAbilities,
   abilityColor,
   remoteFrames,
   timeline,
