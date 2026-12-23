@@ -45,6 +45,8 @@ const ribsOf = (line: readonly Node[]): Rib[] => {
       ...root,
       x: root.x - Math.cos(root.way) * root.r * far,
       y: root.y - Math.sin(root.way) * root.r * far,
+      // Rounded in, so that none of it shows past the face's own edge.
+      r: root.r * Math.sqrt(1 - far ** 2),
       seen: smooth(1 - far / INSIDE[0]),
     }));
   return [...within, ...ribs];
@@ -175,47 +177,50 @@ function grain(
       );
     }
 }
-/** A line across it, bowed by `bow` of its width, fainter over its middle. */
+/** A line across it `from` one side `to` the other, bowed by `bow` of its width. */
 function across(
   g: Phaser.GameObjects.Graphics,
   rib: Rib,
+  [from, to]: readonly [number, number],
   bow: number,
-  { wide, color, alpha }: { wide: number; color: number; alpha: number },
+  line: { wide: number; color: number; alpha: (across: number) => number },
 ) {
-  const at = (u: number) => {
-    const { x, y } = on(rib, u),
-      far = bow * rib.r * (1 - u ** 2);
-    return { x: x + Math.cos(rib.way) * far, y: y + Math.sin(rib.way) * far };
-  };
-  for (let k = 0; k < 8; k++) {
-    const [u, v] = [k / 4 - 1, (k + 1) / 4 - 1],
-      [a, b] = [at(u * 0.96), at(v * 0.96)];
+  const pieces = 8,
+    at = (k: number) => {
+      const u = mix(from, to, k / pieces),
+        { x, y } = on(rib, u),
+        far = bow * rib.r * (1 - u ** 2);
+      return { x: x + Math.cos(rib.way) * far, y: y + Math.sin(rib.way) * far };
+    };
+  for (let k = 0; k < pieces; k++) {
+    const [a, b] = [at(k), at(k + 1)];
     g.lineStyle(
-      wide,
-      color,
-      alpha * mix(0.45, 1, ((u + v) / 2) ** 2),
+      line.wide,
+      line.color,
+      line.alpha(mix(from, to, (k + 0.5) / pieces)),
     ).lineBetween(a.x, a.y, b.x, b.y);
   }
 }
-/** The soft folds of its hide, closer together toward its tip. */
+/** The soft folds of its hide: on its shaded side, gone before the lit one. */
 function folds(
   g: Phaser.GameObjects.Graphics,
   ribs: readonly Rib[],
   low: boolean,
 ) {
   for (
-    let i = INSIDE.length + 5;
+    let i = INSIDE.length + 4;
     i < ribs.length - 3;
-    i += low || i < ribs.length / 2 ? 4 : 3
+    i += low || i < ribs.length / 2 ? 3 : 2
   ) {
-    const deep = 0.3 + 0.25 * ribs[i].s;
-    across(g, ribs[i], 0.28, { wide: 2.4, color: DREAM.coat[0], alpha: deep });
-    if (!low)
-      across(g, { ...ribs[i], ...on(ribs[i + 1], 0) }, 0.28, {
-        wide: 2,
-        color: DREAM.coat[4],
-        alpha: 0.22,
-      });
+    const rib = ribs[i],
+      shaded = lightAt(rib, 1) < lightAt(rib, -1) ? 1 : -1,
+      reach = mix(0.15, 0.75, hash(i * 3)),
+      deep = 0.34 + 0.2 * rib.s;
+    across(g, rib, [0.94 * shaded, (0.94 - 2 * reach) * shaded], 0.26, {
+      wide: 2,
+      color: DREAM.coat[0],
+      alpha: (u) => deep * clamp((u * shaded - 0.94 + 2 * reach) / 0.7),
+    });
   }
 }
 /** Its round end, under the rest of it. */
@@ -275,10 +280,10 @@ export function paintFurryTrunk(
   grain(g, ribs, low);
   folds(g, ribs, low);
   // The crease where it leaves the face: its outline begins at its two ends.
-  across(g, ribs[INSIDE.length], -0.42, {
+  across(g, ribs[INSIDE.length], [-0.96, 0.96], -0.42, {
     wide: 2.4,
     color: DREAM.line,
-    alpha: 0.62,
+    alpha: (u) => mix(0.24, 0.7, u ** 2),
   });
   if (tipped) snout(g, ribs[ribs.length - 1]);
 }

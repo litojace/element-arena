@@ -44,6 +44,8 @@ const BENDS = 1.3;
 /** From its head's middle: how far its face is ahead, and its cheeks to the side (px). */
 const FACE = 40,
   CHEEK = 46;
+/** How much of its body's `lower` it needs when its face is seen in profile. */
+const IN_PROFILE = 0.7;
 /** Lying, it steers for its lane's middle so far ahead (px). */
 const AHEAD = 60;
 
@@ -139,8 +141,10 @@ export function trunkLine(
     long = Math.hypot(dx, dy) || 1,
     side = dx < 0 ? -1 : 1,
     full = smooth((grown - LENDS) / 0.3),
-    from = { x: root.x, y: root.y + grows.lower * full },
     faces = root.faces ?? Math.atan2(dy, dx),
+    // In profile its eye is behind it, not over it: it needs to be less low.
+    lower = grows.lower * mix(1, IN_PROFILE, Math.abs(Math.cos(faces))),
+    from = { x: root.x, y: root.y + lower * full },
     thick = Array.from(
       { length: NODES },
       (_, i) =>
