@@ -139,7 +139,7 @@ export const SEASON_THEMES = {
     // peach, then a plain orange, melted into the wood).
     entrance: "#ff6a1f",
     entranceCore: "#ffd23f",
-    auraText: "A paper festival dragon dances around you on its poles",
+    auraText: "A paper festival dragon wiggles and dances around you",
     entranceText: "Falling stars feed a festival bonfire behind you",
     victoryText: "A firebird rises from the coals and spreads its wings",
   },

@@ -972,7 +972,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura.text":
     "松林の雪道を、小さな星ふたつがそりでぐるぐる",
   "shop.reward.season-ember-aura.text":
-    "お祭りの紙の龍が、棒に支えられてまわりを舞う",
+    "お祭りの紙の龍が、うねうね舞いながらまわりをめぐる",
   "shop.reward.season-tide-aura.text":
     "古い海図の上に立つと、ちいさな帆船がまわりを航海する",
   "shop.reward.season-astral-aura.text":

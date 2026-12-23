@@ -911,7 +911,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura": "极光之径光环",
   "shop.reward.season-aurora-aura.text":
     "两颗小星星坐着雪橇，沿松树间的雪径绕着你滑",
-  "shop.reward.season-ember-aura.text": "节日纸龙由长杆撑着，绕着你翩翩起舞",
+  "shop.reward.season-ember-aura.text": "节日纸龙一扭一扭，绕着你翩翩起舞",
   "shop.reward.season-tide-aura.text":
     "站在古老的航海图上，一艘小帆船绕着你航行",
   "shop.reward.season-astral-aura.text":

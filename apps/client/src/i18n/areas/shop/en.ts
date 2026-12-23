@@ -1017,7 +1017,7 @@ export const shop = {
   "shop.reward.season-aurora-aura.text":
     "Two little stars sled around you on a snowy trail between the pines",
   "shop.reward.season-ember-aura.text":
-    "A paper festival dragon dances around you on its poles",
+    "A paper festival dragon wiggles and dances around you",
   "shop.reward.season-tide-aura.text":
     "You stand on an old sea chart while a tiny ship sails around you",
   "shop.reward.season-astral-aura.text":

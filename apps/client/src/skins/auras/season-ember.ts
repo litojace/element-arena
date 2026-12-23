@@ -18,7 +18,7 @@ import { standAt, type Corner3 } from "./solid";
 
 /**
  * Ember Festival (Epic, a season's): a paper festival dragon dances round the
- * fighter on its poles, its long body rolling up and down.
+ * fighter, its long body rolling up and down.
  */
 const PAPER = {
   ink: 0x6a2410,
@@ -27,7 +27,6 @@ const PAPER = {
   belly: 0xfff3d0,
   frill: 0xff7f2e,
 };
-const POLE = { ink: 0x5a3517, base: 0xe2b070 };
 const EYE = { white: 0xffffff, black: 0x3a1a10 };
 const R = 52;
 /** Its body behind the head: how many balls, and how far apart round the
@@ -101,7 +100,6 @@ const dragon = posed((g, s, a, k) => {
     // Its muzzle turns out of sight behind its head as it goes away.
     muzzle = k * Math.min(1, Math.max(0, (Math.cos(a) + 0.75) / 0.4));
   mane(15.4, PAPER.ink);
-  horns(2.6, PAPER.ink, 1);
   mane(12.8, PAPER.frill);
   bead(g, skull, 9.6 * k, PAPER.ink, { few: 12, high: 8.8 * k });
   bead(g, skull, 8.4 * k, PAPER.base, { few: 12, high: 7.6 * k });
@@ -109,6 +107,7 @@ const dragon = posed((g, s, a, k) => {
     few: 8,
     high: 3 * k,
   });
+  horns(2.9, PAPER.ink, 0.9);
   horns(1.5, PAPER.belly, 0);
   if (muzzle > 0.05 * k) {
     bead(g, snout, 5.4 * muzzle, PAPER.ink, { few: 9, high: 4.3 * muzzle });
@@ -150,11 +149,6 @@ const dragon = posed((g, s, a, k) => {
       );
 });
 
-/** A pole that carries what is at `p`. */
-function pole(g: G, foot: Pt, p: Pt) {
-  bar(g, foot, p, [1.7, 1.7], POLE.ink);
-  bar(g, foot, p, [0.8, 0.8], POLE.base);
-}
 /** The layer for what stretches from one link to the next. Its length follows
  *  the floor, so it isn't held to one size as what goes by `layerAt` is. */
 const half = (s: AuraStage, a: number) => (nearness(a) > 0 ? s.front : s.back);
@@ -176,14 +170,14 @@ export function drawSeasonEmber(s: AuraStage) {
       R,
       (mix(12.6, 10.4, (nearness(a) + 1) / 2) + 2.2 * swing(s, 2600)) * k,
     ),
+    /** Where its body goes in, behind its skull. */
+    nape = { x: head.x, y: head.y - SKULL[2] * k },
     tail = body[LINKS - 1];
   under(s, foot, 9 * k);
   for (const one of body) under(s, one.foot, one.r);
-  for (const { g, foot, p, n } of body) if (n % 3 === 2) pole(g, foot, p);
-  pole(neck, foot, head);
   // One long body: all of its ink, then all of its paper.
   const spine = (grow: number, color: number) => {
-    let from: { p: Pt; r: number; a: number } = { p: head, r: 7 * k, a };
+    let from: { p: Pt; r: number; a: number } = { p: nape, r: 5 * k, a };
     for (const to of body) {
       const wide = (r: number) => r * 0.8 + grow;
       // What joins two links lies under both: with the one farther back.

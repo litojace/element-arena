@@ -42,7 +42,7 @@ entrance, finale or frame already shows.
 | Astral          | Level 45    | Legendary | A star-gazer's brass sphere: two crossing hoops, a star riding each, over a turning dial           | `astral.ts`        |
 | Solar           | Level 80    | Mythical  | A great sun of beaten gold, three baby suns riding round it                                        | `solar.ts`         |
 | Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars on a sled                                            | `season-aurora.ts` |
-| Ember Festival  | Season      | Epic      | A paper festival dragon dancing on its poles                                                       | `season-ember.ts`  |
+| Ember Festival  | Season      | Epic      | A paper festival dragon that wiggles as it dances                                                  | `season-ember.ts`  |
 | Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                           | `season-tide.ts`   |
 | Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                        | `season-astral.ts` |
 
