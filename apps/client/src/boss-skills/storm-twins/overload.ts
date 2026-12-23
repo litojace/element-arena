@@ -15,7 +15,7 @@ type Cast = Landing["cast"];
 export const BURST_LIFE = 1.5;
 /** Where the inner hoop comes to rest, of its reach, and the arcs between. */
 const INNER = 0.66,
-  ARCS = 9;
+  ARCS = 6;
 
 /** A twin left charged: its hoops burst out to the edge of the round, all of it. */
 export function drawBurst(stage: Stage, hit: Landing<{ sparks: Throw[] }>) {
@@ -46,7 +46,7 @@ export function drawBurst(stage: Stage, hit: Landing<{ sparks: Throw[] }>) {
     c.x,
     c.y,
     50,
-    stage.low ? 7 : 16,
+    stage.low ? 7 : 11,
     [160, 380],
     [90, 300],
     c.id,
@@ -68,7 +68,7 @@ function drawHoop(stage: Stage, c: Cast, r: number, age: number) {
 }
 /** They ring: thin waves go out through them, one after the other. */
 function drawRinging(stage: Stage, c: Cast, age: number) {
-  for (const late of [0.08, 0.17, 0.26]) {
+  for (const late of [0.08, 0.2]) {
     const k = clamp((age - late) / 0.3),
       show = smooth(k * 5) * (1 - k);
     if (show > 0.01)
@@ -102,7 +102,8 @@ function drawArcs(stage: Stage, c: Cast, age: number) {
 }
 /** What it leaves: a ring burnt into the floor, copper run into it, cold. */
 function drawScorch(stage: Stage, c: Cast, age: number) {
-  const show = smooth(age / 0.2) * (1 - smooth((age - 0.95) / 0.5));
+  // It shows as the hoop on top of it goes: under it, it is only work.
+  const show = smooth((age - 0.42) / 0.3) * (1 - smooth((age - 0.95) / 0.5));
   if (show <= 0.01) return;
   const g = stage.fx.floorSolid;
   for (const [width, color, alpha] of [

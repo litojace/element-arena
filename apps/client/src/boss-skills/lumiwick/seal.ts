@@ -84,19 +84,12 @@ function drawMelted(stage: Stage, c: BossCast, set: number, left: number) {
     { x, y, radius: R } = c,
     [deep, body, bright, light] = LANTERN.melt,
     cool = (color: number) => blend(color, COLD, set * 0.85);
-  g.fillStyle(cool(deep), 0.92 * left).fillCircle(x, y, R);
-  // Its round lip, lit from the upper left; then the wax inside of it. (Only
-  // the lip is drawn: under the wax it would be one more layer of all of it.)
-  g.lineStyle(12, cool(bright), left).strokePoints(
-    puddle(x, y, R - 10, 0.8, c.id),
-    true,
-  );
-  g.fillStyle(cool(body), left).fillPoints(
-    puddle(x + 1.5, y + 2, R - 13, 1.6, c.id),
-    true,
-  );
-  g.fillStyle(cool(blend(body, bright, 0.55)), left * (1 - set)).fillPoints(
-    puddle(x, y, R * 0.6, 4, c.id + 2),
+  // One layer over all of it, then its dark edge and its round lip as lines:
+  // whole rounds under each other were most of what a frame of it took.
+  g.fillStyle(cool(body), left).fillCircle(x, y, R);
+  g.lineStyle(5, cool(deep), left).strokeCircle(x, y, R - 2.5);
+  g.lineStyle(9, cool(bright), left).strokePoints(
+    puddle(x, y, R - 8.5, 0.8, c.id),
     true,
   );
   for (const [r, from, to] of [
