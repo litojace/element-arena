@@ -3,8 +3,8 @@ import type { Lines } from "../../define";
 import type { battle } from "./en";
 
 const lines: Lines<typeof battle> = {
-  "battle.float.gems.one": "+{n} NGỌC ĐÃ CẤT",
-  "battle.float.gems.other": "+{n} NGỌC ĐÃ CẤT",
+  "battle.float.gems.one": "+{n} ĐÁ QUÝ ĐÃ CẤT",
+  "battle.float.gems.other": "+{n} ĐÁ QUÝ ĐÃ CẤT",
   "battle.float.ult": "+{n}% TUYỆT CHIÊU",
   "battle.float.combo": "COMBO {name}!",
   "battle.float.ex": "EX {name}!",
