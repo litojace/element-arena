@@ -47,3 +47,16 @@ The Lobby's name plate no longer cuts an aura's front edge. Main at ba7c8f5e
 - `built-cases.webp`: Spanish, Vietnamese, 568x320, no aura and no pet (taken
   before the lift was for auras only), the Founder's aura.
 - `lobby-plate.patch`: the change as built.
+
+## 7-new-shadow/
+
+In a match over the new battle shadow (#1616), which lays auras on the court's
+plane. The code is 4f268c68 for the ember aura; the other 13 were taken at
+d05a8a33, and their drawings have not changed since.
+
+- `courts-and-tightest-champions-3x.webp`: the 14 on a wooden, a dark and a
+  grass court (Voltkit), then on Wombolder and Mossloth (the widest),
+  Auralynx (standard size, slim) and Glacelle (hovers), on the wooden court.
+- `<aura>-18-champions.webp`: each on all 18 champions from three sides, 2x.
+- `ember-candles-before-after.webp`: the candles before (top) and after
+  (bottom): no flame touches a snout now.
