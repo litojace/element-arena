@@ -218,3 +218,13 @@ Pictures in `previously/`: the page in English at 667 and Vietnamese at 852, all
 2. 2e0ef63fc: the page, in `chapter-6-opening.ts` only. Its words are already there in six languages.
 
 Checked on that branch: types pass; the opening's figures, stills and shadow specs, 12 passed; no reading problem in six languages at three sizes. Story unit tests: 816 passed, 7 failed, the same 7 that fail on chapter 5's own head (4 trail-paint; why, win and briefing-line, which wait for other chapters' words).
+
+## When main comes in: pages at Low graphics and with Reduce motion
+
+From the LEAD (23 Dec): the shared fix bb99f677e on `claude/story-ch1-panels`. On Low graphics a figure that `leaves` was never drawn; `leaves.inStills` keeps it there until it goes. It comes with chapter 1, and so does `tests/unit/story-comic-calm.test.ts`, which lists what each comic leaves out. Run against chapter 6 as it is, that test names these:
+
+- **Low, one figure:** `ch6.square/first-hearth`, Zip. Zip runs across the page and off, and no line speaks of them; `inStills` is only for a figure that stands at its spot. So: no `inStills`, one entry on the test's list.
+- **Reduce motion, a line speaks of it: to fix.** `ch6.canyon/ember-rain`: "Lumiwick's dropping embers in the canyon again. Hot ones!", and with Reduce motion no ember is drawn. Look at it, and keep some of the embers (`always`).
+- **Reduce motion, look before listing:** `ch6.canyon/two-echoes`, `ch6.wall/say-that` and `ch6.square/first-hearth` (`festival-ember`), `ch6.steps/proper-tussle` (`high-steps-bubble`, the last of the Echo Captain). No line there names the picture.
+
+Then take pictures of these five pages at Low and with Reduce motion before the PR.
