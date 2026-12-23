@@ -7,7 +7,7 @@ import {
 } from "../../../../../packages/shared/src/raid";
 import { drawBand } from "../kit/band";
 import type { Landing } from "../kit/landings";
-import { clamp, hash, smooth, TAU } from "../kit/motion";
+import { clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
 import { drawFlame, FOOT } from "./lantern";
@@ -18,6 +18,7 @@ import {
   drawCrown,
   drawWake,
   lightWreath,
+  spreadOf,
 } from "./ring-show";
 
 export const RING_LIFE = CROWN_LIFE;
@@ -27,6 +28,8 @@ export const GUTTERS = 0.4;
 const APART = { high: 40, low: 62 };
 /** How tall they are, and how much taller some; the signature's, so the tallest. */
 const TALL = { grand: [1.6, 1.5], calm: [1.24, 0.53], low: [0.96, 0.41] };
+/** What is left of their height once the ring is wide, where they are tallest. */
+const THINNED = 0.7;
 /** High and Medium, and not under Reduce motion. */
 const grand = (stage: Stage) => stage.fx.lavish && !stage.calm;
 
@@ -71,11 +74,13 @@ function drawWreath(
       ? TALL.grand
       : stage.low
         ? TALL.low
-        : TALL.calm;
-  if (grand(stage)) lightWreath(stage, flames, high);
+        : TALL.calm,
+    spread = spreadOf(r.radius),
+    tall = grand(stage) ? mix(1, THINNED, spread) : 1;
+  if (grand(stage)) lightWreath(stage, flames, high, spread);
   for (const f of flames)
     drawFlame(stage, f.x, f.y + 6, 0, {
-      size: (least + more * hash(f.seed)) * f.size * high,
+      size: (least + more * hash(f.seed)) * f.size * high * tall,
       lean: Math.cos(f.a) * 0.46,
       seed: f.seed,
     });

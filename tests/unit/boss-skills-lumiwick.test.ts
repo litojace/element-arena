@@ -142,7 +142,7 @@ describe("the Flame Ring", () => {
       const glows: number[] = [],
         { placed } = draw(
           {},
-          (s) => drawRing(s, { x: 800, y: 450, radius: 300 }),
+          (s) => drawRing(s, { x: 800, y: 450, radius: 220 }),
           { low, glows },
         ),
         sizes = named(placed, "flame").map((p) => p.scaleX! * 1.7);
@@ -153,8 +153,29 @@ describe("the Flame Ring", () => {
     expect(Math.max(...high.sizes)).toBeGreaterThan(2.6);
     expect(Math.min(...high.sizes)).toBeGreaterThan(1.5);
     expect(Math.max(...low.sizes)).toBeLessThan(1.4);
-    expect(high.glows.length).toBeGreaterThan(8);
+    expect(high.glows.length).toBeGreaterThan(4);
     expect(low.glows).toEqual([]);
+  });
+  it("lights and covers no more of the screen as it spreads", () => {
+    const court = 1600 * 900;
+    for (const radius of [150, 220, 300, 380, 450]) {
+      const glows: { r: number }[] = [],
+        { placed } = draw(
+          {},
+          (s) => {
+            s.glow = (_x, _y, r) => void glows.push({ r });
+            drawRing(s, { x: 800, y: 450, radius });
+          },
+          { low: false },
+        ),
+        light = glows.reduce((sum, g) => sum + Math.PI * g.r ** 2, 0),
+        cover = named(placed, "flame").reduce(
+          (sum, p) => sum + (p.scaleX! * 1.7) ** 2,
+          0,
+        );
+      expect(light / court, `light at ${radius}`).toBeLessThan(0.13);
+      expect(cover, `flames at ${radius}`).toBeLessThan(150);
+    }
   });
   it("never leaves a gap in its wreath, and none of its flames jump", () => {
     draw({}, (s) => {

@@ -100,16 +100,23 @@ export function drawCrown(
     20,
   );
 }
+/**
+ * How far its fire has spread, 0 to 1: the wider the ring, the lower its
+ * flames and the smaller their light, so it covers no more of the screen.
+ */
+export const spreadOf = (radius: number) => smooth((radius - 170) / 230);
 /** The light of its flames on the floor. */
 export function lightWreath(
   stage: Stage,
   flames: readonly { x: number; y: number; size: number; seed: number }[],
   high: number,
+  spread: number,
 ) {
+  const r = mix(78, 46, spread);
   // The same ones as long as it runs, so its light never jumps.
   for (const f of flames)
-    if (hash(f.seed * 3) < 0.42)
-      stage.glow(f.x, f.y, 78, LANTERN.flame[1], 0.42 * f.size * high, true);
+    if (hash(f.seed * 3) < 0.36)
+      stage.glow(f.x, f.y, r, LANTERN.flame[1], 0.42 * f.size * high, true);
 }
 /** Embers let up where it ran, each staying where it was dropped. */
 export function drawWake(stage: Stage, { x, y, radius }: Round) {
