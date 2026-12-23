@@ -14,6 +14,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -27,11 +28,13 @@ import type { DrawnVictory } from "./victory";
  */
 const LENGTH = 3;
 
+/** The pile's height once it is up. */
+const PILE_HIGH = 24;
 /** How high the pile lifts the winner's feet at `t`, in effect units. */
 export const pileHeight = (t: number) =>
   t <= 0 || t >= LENGTH
     ? 0
-    : 24 * easeOut(span(t, 0, 0.35)) * (1 - span(t, 2.6, LENGTH));
+    : PILE_HIGH * easeOut(span(t, 0, 0.35)) * (1 - span(t, 2.6, LENGTH));
 
 const ROCK = {
   ink: 0x2f2620,
@@ -195,9 +198,12 @@ const ovalAt = (c: Pt, rx: number, ry: number): Pt[] =>
 function pile(pen: Pen, s: Stage, t: number, plain: boolean) {
   const h = pileHeight(t);
   if (h <= 0.6) return;
+  // It comes up whole and goes down whole: the floor hides what is under it.
+  const under = PILE_HIGH - h,
+    upTo = (share: number) => 6 + under - share * (PILE_HIGH + 6);
   for (const [i, [x, foot, w, tall, lean]] of PILE.entries()) {
-    const low = 6 - foot * (h + 6),
-      high = low - tall * (h + 6),
+    const low = upTo(foot),
+      high = upTo(foot + tall),
       at = (u: number, v: number) =>
         s.at({ x: x + u * w + v * lean, y: mix(low, high, v) }),
       j = (n: number) => 0.12 * (hash(i * 5 + n) - 0.5),
@@ -232,7 +238,7 @@ function pile(pen: Pen, s: Stage, t: number, plain: boolean) {
       [AMBER.lit, 1.2],
     ])
       pen.line(
-        seam.map(([x, y]) => s.at({ x, y: 6 - y * (h + 6) })),
+        seam.map(([x, y]) => s.at({ x, y: upTo(y) })),
         wide * s.u,
         tone,
         glow,
@@ -298,7 +304,9 @@ export const ROCKSLIDE: DrawnVictory = {
       const out = stands(o);
       if (out <= 0.03) continue;
       // Nothing of it shows under the floor it comes out of.
-      const pen = outOf(under, s.at({ x: 0, y: o.y + 3 }).y);
+      // Its tip fades as it goes under, so no crumbs are left.
+      const seen = faded(under, smoothstep(0.08, 0.42, out)),
+        pen = outOf(seen, s.at({ x: 0, y: o.y + 3 }).y);
       if (SIDES.includes(o)) {
         contactShadow(
           under,
@@ -307,10 +315,16 @@ export const ROCKSLIDE: DrawnVictory = {
           Math.min(1, out),
         );
         slab(pen, s, o, t, plain);
-      } else amber(under, pen, s, o, t, plain);
+      } else amber(seen, pen, s, o, t, plain);
     }
-    contactShadow(under, s, { x: 0, y: 6, w: 92 }, pileHeight(t) / 24);
-    pile(outOf(under, s.at({ x: 0, y: 7 }).y), s, t, plain);
+    const high = pileHeight(t);
+    contactShadow(under, s, { x: 0, y: 6, w: 92 }, high / PILE_HIGH);
+    pile(
+      outOf(faded(under, smoothstep(1, 8, high)), s.at({ x: 0, y: 7 }).y),
+      s,
+      t,
+      plain,
+    );
     dust(under, s, t, plain);
   },
 };

@@ -68,6 +68,8 @@ class Pixels {
     private readonly s: Stage,
     /** Whole pixels it has sunk into the floor. */
     private readonly sunk: number,
+    /** How strongly it shows. */
+    private readonly shown: number,
   ) {}
   /** A block `w` by `h` pixels, its lower left corner at (x, up). */
   block(x: number, up: number, w: number, h: number, tone: number, alpha = 1) {
@@ -77,7 +79,7 @@ class Pixels {
     const p = this.s.at({ x: x * PX, y: 6 - top * PX }),
       u = PX * this.s.u;
     this.g
-      .fillStyle(tone, alpha)
+      .fillStyle(tone, alpha * this.shown)
       .fillRect(p.x, p.y, w * u + 0.3, (top - low) * u + 0.3);
   }
   /** A picture's rows, runs of one tone in one block. */
@@ -214,12 +216,15 @@ export const LEVEL_UP: DrawnVictory = {
       shown = smoothstep(0, 0.14, t) * (1 - smoothstep(2.5, 2.94, t)),
       // In from the floor, and down into it, a whole pixel at a time.
       down = 42 * span(t, 2.4, 2.86) ** 2,
+      // The words fade as the floor takes them, so no lone line is left.
+      kept = 1 - smoothstep(18, 28, down),
       left = new Pixels(
         under,
         s,
         Math.round(down + 30 * (1 - span(t, 0, 0.16))),
+        kept,
       ),
-      right = new Pixels(under, s, Math.round(down));
+      right = new Pixels(under, s, Math.round(down), kept);
     softPool(
       under,
       s,

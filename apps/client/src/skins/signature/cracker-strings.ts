@@ -15,7 +15,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
-import { aboveFloor } from "./pens";
+import { aboveFloor, faded } from "./pens";
 
 /**
  * Firecracker: a bent bamboo pole at each side of the fighter with a string
@@ -200,8 +200,8 @@ function pops(g: G, s: Stage, o: Pole, tip: Pt, t: number, plain: boolean) {
 }
 
 /** Scraps of red paper: thrown, turning over as they fall, lying still. */
-function scraps(g: G, s: Stage, t: number, plain: boolean, flat: number) {
-  const gone = smoothstep(2.1, 2.46, t);
+function scraps(on: G, s: Stage, t: number, plain: boolean, flat: number) {
+  const g = faded(on, 1 - smoothstep(2.1, 2.46, t));
   for (const o of POLES)
     for (let j = 0; j < (plain ? 12 : 26); j++) {
       const i = j % PAIRS,
@@ -232,13 +232,12 @@ function scraps(g: G, s: Stage, t: number, plain: boolean, flat: number) {
         turn = hash(j) * 6 + (1 - k) * 9,
         // Turning over in the air; flat on the floor.
         thin = k < 1 ? 0.35 + 0.65 * Math.abs(Math.sin(q * 11 + j)) : 0.5,
-        r = mix(3.4, 5.2, hash(j + 7)) * (1 - gone),
+        r = mix(3.4, 5.2, hash(j + 7)),
         p = (u: number, v: number) => {
           const px = u * Math.cos(turn) - v * Math.sin(turn),
             py = u * Math.sin(turn) + v * Math.cos(turn);
           return s.at({ x: c.x + px * r, y: c.y + py * r * thin });
         };
-      if (r < 0.4) continue;
       solidShape(
         g,
         [p(-1, -0.6), p(0.9, -0.75), p(1, 0.6), p(-0.8, 0.7)],
@@ -281,7 +280,11 @@ export const CRACKER_STRINGS: DrawnEntrance = {
       );
     scraps(under, s, t, plain, flat);
     if (up > 0.02) {
-      const pen = aboveFloor(under, s.at({ x: 0, y: 4 }).y);
+      // The bent tips fade as they go under, so no lone hooks are left.
+      const pen = faded(
+        aboveFloor(under, s.at({ x: 0, y: 4 }).y),
+        smoothstep(0.12, 0.4, up),
+      );
       for (const o of POLES) {
         const load = 1 - span(t, o.lit, o.lit + CLIMB),
           line = poleLine(o, up, load),

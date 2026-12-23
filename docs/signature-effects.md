@@ -17,6 +17,9 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    name and the health bar stay clear, the fighter's own and everyone else's.
 4. **Three beats:** it arrives (0–0.5 s), has its best moment (0.5–1.5 s; a
    victory's by 0.9 s) and leaves with a fade. The match never waits for it.
+   What is solid sinks whole into the floor (`aboveFloor`) or fades
+   (`faded`, both in `signature/pens.ts`): it never squashes, shrinks to
+   specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
 5. **Room by tier,** width × height over the floor, in world units: Rare
    140×130, Epic 240×150, Legendary 260×160, Mythical 340×190.
 6. **Low keeps the object** and drops the extras (`plain`). Reduce motion
@@ -47,7 +50,7 @@ victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 ## Checking one
 
 - `npx vitest run tests/unit/signature-effects.test.ts
-tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
+tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 - Stills and clips from a real match: `scripts/effect-sheets/README.md`. Look
   at strips 0.2 s apart, on a light and a dark court, at High and Low.
 - An ultimate: `tests/visual/effect-budget.spec.ts` and

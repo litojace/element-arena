@@ -352,10 +352,16 @@ export const SNOW_GLOBE: DrawnVictory = {
       plain ? 3 : 6,
     );
     contactShadow(under, s, { x: 0, y: 26, w: 118 }, stand);
-    // The foot comes up out of the floor whole, and sinks back into it.
+    // The foot comes up out of the floor whole, and sinks back into it; its
+    // last edge fades.
     if (stand > 0.03)
       foot(
-        stand < 1 ? aboveFloor(under, s.at({ x: 0, y: 32 }).y) : under,
+        stand < 1
+          ? faded(
+              aboveFloor(under, s.at({ x: 0, y: 32 }).y),
+              smoothstep(0.1, 0.4, stand),
+            )
+          : under,
         s,
         (dx, dy) => at(dx, dy + (1 - stand) * DEEP),
         plain,

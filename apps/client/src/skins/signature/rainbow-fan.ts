@@ -212,7 +212,7 @@ function foot(canvas: G, s: Stage, t: number, plain: boolean) {
     up < 1
       ? faded(
           aboveFloor(canvas, s.at({ x: 0, y: 9 }).y),
-          smoothstep(0.15, 0.5, up),
+          smoothstep(0.2, 0.6, up),
         )
       : canvas;
   for (const [i, [x, y, w, h]] of ROCKS.entries()) {

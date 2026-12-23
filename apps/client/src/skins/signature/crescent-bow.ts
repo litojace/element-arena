@@ -17,6 +17,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -450,7 +451,7 @@ export const CRESCENT_BOW: DrawnVictory = {
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
-      a = Math.min(1, t * 8) * (1 - smoothstep(2.7, LENGTH, t));
+      a = Math.min(1, t * 8) * (1 - smoothstep(2.78, LENGTH, t));
     softPool(
       under,
       s,
@@ -460,10 +461,14 @@ export const CRESCENT_BOW: DrawnVictory = {
       plain ? 4 : 9,
     );
     pool(under, s, t, { flat, a, near: false });
+    // Drawn over nothing, its near half would show as it fades.
+    if (riseAt(t) <= 0.002) return;
     if (riseAt(t) > 0.02) {
       const free = moonSpace(t),
         pen = outOf(under, s.at({ x: 0, y: SURFACE + 3 }).y);
-      moon(pen, s, free, plain);
+      // Its tip fades as the ink closes over it.
+      const tip = faded(under, smoothstep(0.03, 0.2, riseAt(t)));
+      moon(outOf(tip, s.at({ x: 0, y: SURFACE + 3 }).y), s, free, plain);
       drops(under, s, free, t, plain);
       inkpurr(under, pen, s, free, t, plain);
       hung(under, s, free, t, plain);

@@ -15,7 +15,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
-import { aboveFloor } from "./pens";
+import { aboveFloor, faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -299,8 +299,12 @@ function tube(g: G, s: Stage, x: number, t: number, plain: boolean) {
       0,
     ),
     tall = 32 - 5 * kick,
-    // It rises out of the floor whole, and sinks back into it.
-    pen = up < 1 ? aboveFloor(g, s.at({ x, y: 3 }).y) : g,
+    // It rises out of the floor whole, and sinks back into it; its mouth
+    // fades as it goes under.
+    pen =
+      up < 1
+        ? faded(aboveFloor(g, s.at({ x, y: 3 }).y), smoothstep(0.2, 0.45, up))
+        : g,
     half = 8.5 + kick,
     at = (u: number, v: number) =>
       s.at({

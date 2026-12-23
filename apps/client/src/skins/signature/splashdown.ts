@@ -358,12 +358,13 @@ function wash(g: G, s: Stage, t: number, flat: number, plain: boolean) {
 
 /** What the sea leaves: Tidelotl's pearl, rolled in by the wash. */
 function pearl(g: G, s: Stage, t: number, flat: number) {
-  const here = smoothstep(1.05, 1.25, t) * (1 - smoothstep(2.65, 2.95, t));
+  const come = smoothstep(1.05, 1.25, t),
+    here = come * (1 - smoothstep(2.65, 2.95, t));
   if (here <= 0) return;
   const roll = easeOut(span(t, 1.05, 2)),
     x = mix(-18, -72, roll),
     p = s.at({ x, y: -2 }),
-    r = 7 * here * s.u;
+    r = 7 * come * s.u;
   softPool(g, s, { x: x + 1, y: 5, w: 26, flat }, SEA.ink, 0.6 * here, 5);
   g.fillStyle(0x8a5f7c, here);
   disc(g, p.x, p.y, r + 1.4 * s.u);
