@@ -1,6 +1,7 @@
 import type { Zone } from "@arena/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { Facing } from "../../apps/client/src/animation/controller";
+import type { PartViews } from "../../apps/client/src/animation/part-point";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import type { Follow } from "../../apps/client/src/fx-kits";
 import { mosslothFx } from "../../apps/client/src/skill-fx/mossloth";
@@ -124,7 +125,8 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     let x = AT.x;
     // A head seen from the side, 200 across at half size, facing right.
     const at: Follow = Object.assign(() => ({ x, y: AT.y }), {
-      part: (_part: string, ax: number, ay: number) => {
+      part: (_part: string, x0: number, y0: number, views?: PartViews) => {
+        const [ax, ay] = views?.side ?? [x0, y0];
         asked.push(ax);
         return { x: x + (100 - ax) / 2, y: AT.y + (ay - 130) / 2 };
       },
@@ -282,7 +284,8 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
       const { scene } = stage(),
         asked: number[] = [],
         at: Follow = Object.assign(() => ({ ...AT }), {
-          part: (_part: string, ax: number, ay: number) => {
+          part: (_part: string, x0: number, y0: number, views?: PartViews) => {
+            const [ax, ay] = views?.side ?? [x0, y0];
             asked.push(ay);
             return { x: AT.x + (100 - ax) / 2, y: AT.y + (ay - 130) / 2 };
           },

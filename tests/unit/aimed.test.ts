@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { CHARACTERS, type Ability, type CharacterId } from "@arena/shared";
 import { fighterDepth } from "../../apps/client/src/battle/scene-draw";
 import { aimedLayer, shotLayer } from "../../apps/client/src/fx-bits/aimed";
+import {
+  proportioned,
+  type CreaturePart,
+} from "../../apps/client/src/creature-design";
 import { inBackOf } from "../../apps/client/src/fx-bits/around";
 import { fxFor, type Fx } from "../../apps/client/src/fx-engine";
 import type { G } from "../../apps/client/src/fx-kits";
@@ -40,10 +44,11 @@ function battle() {
   // Her paws, blade and gills are close about her middle.
   const at = Object.assign(() => ME, {
     id: "me",
-    part: (_part: string, ax: number, ay: number) => ({
-      x: ME.x + (ax - 100) * 0.35,
-      y: ME.y + (ay - 118) * 0.35,
-    }),
+    // As the rig puts it: grown or drawn in with its part of the body.
+    part: (part: CreaturePart, ax: number, ay: number) => {
+      const [x, y] = proportioned(part, ax, ay);
+      return { x: ME.x + (x - 100) * 0.35, y: ME.y + (y - 118) * 0.35 };
+    },
   });
   return { scene, fx, drawn: over.drawn, at };
 }
