@@ -57,3 +57,5 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 - `24-edges-and-echo/echo-look.png`: how an Echo looks in the comics, before and now (62f292e34), in the cave and in daylight, Shadopus and Duskveil beside their own Echoes on a test page, and how an Echo looks in a real Spire fight.
 - `24-edges-and-echo/keepers-and-no-ultimates-six-languages.png`: Plan A, page 2 (Terradon says what a Keeper is) and page 9 (Wombolder says why no ultimates), in six languages at 667x375.
 - `24-edges-and-echo/echo-at-60.png`: the Echo at 60% of the wash (claude/story-echo-60): each champion beside its Echo, in the cave and in daylight, on a test page: Mystowl, Lumoth, Astrabun, Auralynx; Shadopus, Duskveil, Wombolder, Pangrove.
+- `24-edges-and-echo/echo-green-before-after.png`: Lumoth, Pangrove, Mystowl and Wombolder beside their Echoes, on a test page. The top two rows are 60% as named (cave, daylight), the bottom two with the green taken out (`claude/story-echo-green`). Wombolder's Echo is cut by the panel's edge.
+- `24-edges-and-echo/echo-green-twelve-champions.png`: the same change on twelve champions, cave and daylight.
