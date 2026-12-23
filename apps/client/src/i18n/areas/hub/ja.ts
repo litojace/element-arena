@@ -280,7 +280,7 @@ const lines: Lines<typeof hub> = {
   "hub.drawer.join": "参加",
   "hub.drawer.watch": "この部屋を観戦する",
   "hub.drawer.botLevel": "ボットの強さ",
-  "hub.drawer.bot": "ボットと対戦",
+  "hub.drawer.bot": "AIボットと対戦",
   "hub.drawer.practice": "ソロ練習モード",
   "hub.drawer.inviteLogIn": "ログインすると部屋{code}にそのまま入れるよ。",
   "hub.play.picking": "モード選び中",
