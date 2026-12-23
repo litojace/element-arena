@@ -90,10 +90,10 @@ function takeOff(
         from.x - Math.sin(back) * aside * 9,
         from.y + Math.cos(back) * aside * 9,
         wide,
-        long * streams,
+        long * (0.5 + 0.5 * streams),
         back + aside * 0.16,
         fx.time / 60 + aside * 2,
-        1,
+        streams,
         tones,
         shape,
       );

@@ -8,6 +8,7 @@ import { landmark } from "../../fx-bits/landmarks";
 import {
   fireTones,
   flameTail,
+  flare,
   type FireTones,
   type FlameShape,
 } from "../../ultimate-fx/flames";
@@ -60,8 +61,8 @@ function tongue(
   // Spread over the whole opening, no two running in one line.
   const side = ((n * 0.618) % 1) * 2 - 1,
     way = b.angle + side * Math.acos(b.a.arc ?? 0.7) * 0.88,
-    size = smoothstep(0, 0.2, u) * (1 - smoothstep(0.78, 1, u)),
-    long = (36 + 46 * u) * (0.7 + 0.6 * hash(n * 3.1)) * size,
+    { tall, alpha: burns } = flare(u, 0.2, 0.7),
+    long = (36 + 46 * u) * (0.7 + 0.6 * hash(n * 3.1)) * tall,
     // Its tip never past the reach.
     out = 22 + (b.a.range - 22 - long * 1.2) * u,
     air = (1 - Math.min(1, u / LANDS)) ** 2,
@@ -73,12 +74,12 @@ function tongue(
     fx.stand(behindWhoItBurns(fx, p, u < LANDS ? b : undefined)),
     p.x,
     p.y,
-    (8 + 11 * u) * (0.75 + 0.5 * hash(n * 7.7)) * size,
+    (8 + 11 * u) * (0.75 + 0.5 * hash(n * 7.7)) * tall,
     long,
     // Outward over the floor, its tip lifting a little as fire does.
     Math.atan2(Math.sin(way) * SQ - 0.22, Math.cos(way)),
     fx.reduced ? n : u * 5 + n * 1.9,
-    alpha,
+    alpha * burns,
     tones,
     SHAPES[n % SHAPES.length],
   );

@@ -122,9 +122,7 @@ function splits(
     littleFlower(
       fx.solid,
       { x, y },
-      fx.reduced
-        ? 1
-        : smoothstep(0, 0.28, k) * (1 - 0.4 * smoothstep(0.6, 1, k)),
+      fx.reduced ? 1 : smoothstep(0, 0.28, k),
       tones,
       left,
     );

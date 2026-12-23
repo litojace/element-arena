@@ -53,11 +53,12 @@ function lights(
       fx.stand(me.y - 3),
       me.x,
       me.y - 14 + 12 * folds,
-      50 * (1 - 0.7 * folds),
-      opens * (1 - 0.6 * folds),
+      // It folds flat as paper lanterns do, and never gets small.
+      50 * (1 - 0.12 * folds),
+      opens * (1 - 0.75 * folds),
       lit,
       tones,
-      fadeInOut(k, 0.08, fx.reduced ? 0.4 : 0.14),
+      fadeInOut(k, 0.08, fx.reduced ? 0.4 : 0.24),
     );
   });
 }

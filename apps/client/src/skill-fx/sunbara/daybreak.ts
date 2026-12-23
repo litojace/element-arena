@@ -12,12 +12,14 @@ import { sunTones, type SunTones } from "./sun-tones";
 /**
  * Sunbara · Daybreak: the sun comes up out of the floor behind it, and its
  * light opens over the ground like a sunflower: broad petals, as far as it
- * stuns. Then it sets again.
+ * stuns. Then it sets where it rose, behind its own horizon.
  */
 const LASTS = 760,
   /** The sun's radius, and the petals round the floor. */
   SUN = 47,
   PETALS = 14,
+  /** Half the length of the horizon it stands behind. */
+  HORIZON = 86,
   /** The floor under Sunbara's feet, against its middle. */
   FEET = 16;
 
@@ -92,6 +94,24 @@ function sun(
   g.fillStyle(tones.pale, 0.85 * alpha).fillPoints(disc(SUN * 0.44, -5), true);
 }
 
+/** The line it rises from and sets behind: a slit of light in the floor. */
+function horizon(fx: Fx, x: number, floor: number, tones: SunTones, k: number) {
+  const g = fx.stand(floor - FEET - 2);
+  for (const [long, half, tone] of [
+    [HORIZON, 2.9, tones.ink],
+    [HORIZON - 9, 1.5, tones.gold],
+  ])
+    leaf(
+      g,
+      { x: x - long, y: floor },
+      { x: x + long, y: floor },
+      half,
+      tone,
+      k,
+      0,
+    );
+}
+
 function breaks(
   scene: Phaser.Scene,
   a: Ability,
@@ -109,12 +129,17 @@ function breaks(
     r = a.radius;
   fx.shake(130, 0.0035);
   shot(LASTS, (k) => {
-    const out = fx.reduced ? 1 : ease(smoothstep(0, 0.2, k)),
-      shows = smoothstep(0, 0.05, k),
+    // It hits as it breaks, so the first petals are there at once.
+    const out = fx.reduced ? 1 : 0.34 + 0.66 * ease(smoothstep(0, 0.2, k)),
+      shows = 0.6 + 0.4 * smoothstep(0, 0.05, k),
       floorLeft = shows * (1 - smoothstep(0.45, 0.9, k)),
       up = fx.reduced
         ? 1
-        : ease(smoothstep(0, 0.32, k)) * (1 - smoothstep(0.66, 1, k));
+        : 0.3 +
+          0.7 * ease(smoothstep(0, 0.32, k)) -
+          // It sinks at its full size, and is dark before little of it is up.
+          0.72 * smoothstep(0.46, 0.94, k),
+      sunLeft = shows * (1 - smoothstep(0.72, 0.96, k));
     fx.essential(() => {
       petals(fx, from, r, out, tones, floorLeft);
       floorEdge(
@@ -132,8 +157,9 @@ function breaks(
         up,
         fx.reduced ? 0 : k * 0.5,
         tones,
-        shows * (1 - smoothstep(fx.reduced ? 0.6 : 0.9, 1, k)),
+        sunLeft,
       );
+      horizon(fx, from.x, from.y + FEET, tones, sunLeft);
     });
     fx.glow(from.x, from.y - 14, 76, tones.gold, 0.45 * up * floorLeft, true);
   });

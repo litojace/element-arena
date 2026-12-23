@@ -17,6 +17,7 @@ import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import {
   fireTones,
   flameTongue,
+  flare,
   type FireTones,
 } from "../../ultimate-fx/flames";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
@@ -61,10 +62,11 @@ function lobbed(
         fx.solid,
         from.x + Math.cos(up) * far,
         from.y + Math.sin(up) * far,
-        // It swells off her tail and is far off as it goes.
-        SIZE * 0.72 * smoothstep(0, 0.2, k) * (1 - smoothstep(0.6, 1, k)) + 0.5,
+        // It swells off her tail, and is gone from sight high up.
+        SIZE * 0.72 * smoothstep(0, 0.2, k),
         k * 9,
         0,
+        1 - smoothstep(0.55, 1, k),
       );
   });
 }
@@ -154,16 +156,16 @@ function land(scene: Phaser.Scene, z: Zone) {
       for (let i = 0; i < runs; i++) {
         const way = ((i + 0.6 * hash(z.id + i)) / runs) * TAU,
           p = onRing(z.x, z.y, r * (0.24 + 0.62 * ease(burn)), way),
-          up = smoothstep(0, 0.12, burn) * (1 - smoothstep(0.45, 1, burn));
+          { tall, alpha } = flare(burn, 0.12, 0.45);
         flameTongue(
           fx.stand(p.y),
           p.x,
           p.y + 4,
-          11 * up + 1,
-          (34 + 18 * hash(z.id + i * 3)) * up,
+          11 * tall + 1,
+          (34 + 18 * hash(z.id + i * 3)) * tall,
           fx.reduced ? i : burn * 6 + i * 1.7,
-          1,
-          { tones, blown: Math.cos(way) * 14 * up },
+          alpha,
+          { tones, blown: Math.cos(way) * 14 * tall },
         );
       }
     // The burr in two, falling open to either side.

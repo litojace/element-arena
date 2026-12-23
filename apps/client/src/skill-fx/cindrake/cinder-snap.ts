@@ -93,8 +93,6 @@ function fang(
 interface Bite {
   /** 1 wide open, 0 shut. */
   open: number;
-  /** How much of the teeth is left. */
-  left: number;
   heat: number;
   alpha: number;
 }
@@ -103,7 +101,7 @@ function jaw(
   me: Pt,
   a: Ability,
   angle: number,
-  { open, left, heat, alpha }: Bite,
+  { open, heat, alpha }: Bite,
   tones: FireTones,
 ) {
   const wide = Math.acos(a.arc ?? 0.35) * 0.9,
@@ -129,8 +127,8 @@ function jaw(
         g,
         {
           root,
-          tip: at(gum + a.range * row.long * left * eye, way),
-          half: Math.min(gum * share * 0.8, 17) * (0.4 + 0.6 * left),
+          tip: at(gum + a.range * row.long * eye, way),
+          half: Math.min(gum * share * 0.8, 17),
           // They curve in toward the middle of the bite.
           hook: Math.sign(u) * Math.sign(row.long) * -9,
         },
@@ -209,7 +207,6 @@ function snap(
       angle,
       {
         open: 1 - shut,
-        left: 1 - 0.55 * goes,
         heat: 1 - goes,
         alpha: smoothstep(0, 0.08, k) * (1 - goes * goes),
       },

@@ -112,7 +112,7 @@ function bursts(
       return {
         x: x + Math.cos(way) * far,
         y: y + Math.sin(way) * far * 0.8 + 7 * k * k,
-        r: (8 + 4 * hash(seed + i * 3)) * (1 - 0.35 * k),
+        r: 8 + 4 * hash(seed + i * 3),
         gold: i % 3 === 0,
       };
     });
@@ -126,7 +126,7 @@ function bursts(
         .fillCircle(
           x + Math.cos(way) * far,
           y + Math.sin(way) * far * 0.8 + 16 * k * k,
-          2.1 - k,
+          1.8,
         );
     }
   });

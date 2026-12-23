@@ -8,6 +8,7 @@ import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import {
   fireTones,
   flameTongue,
+  flare,
   type FireTones,
 } from "../../ultimate-fx/flames";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
@@ -213,7 +214,7 @@ function unrolls(
       y: y + Math.sin(angle) * ahead + FLOOR,
     };
   shot(RUNS, (k) => {
-    const up = smoothstep(0, 0.12, k) * (1 - smoothstep(0.5, 1, k));
+    const { tall, alpha } = flare(k, 0.12, 0.5);
     for (const side of [-1, 1])
       for (let i = 0; i < 4; i++) {
         const far = side * half * Math.max(0, ease(k) - i * 0.13),
@@ -226,9 +227,9 @@ function unrolls(
           p.x,
           p.y + 3,
           11 - 1.6 * i,
-          (44 - 8 * i) * up,
+          (44 - 8 * i) * tall,
           fx.reduced ? i : k * 9 + i,
-          1,
+          alpha,
           { tones },
         );
       }

@@ -115,7 +115,7 @@ export function juice(
       d = far * (0.55 + 0.45 * hash(seed + i * 3)) * (1 - (1 - k) ** 2),
       px = x + Math.cos(way) * d,
       py = y + Math.sin(way) * d * 0.82 - 90 * k * (1 - k),
-      r = (3.2 + 2.6 * hash(seed + i * 5)) * (1 - 0.4 * k);
+      r = 3 + 2.4 * hash(seed + i * 5);
     g.fillStyle(tones.ink, alpha).fillCircle(px, py, r + 1.3);
     g.fillStyle(tones.juice, alpha).fillCircle(px, py, r);
     g.fillStyle(tones.shine, alpha).fillCircle(

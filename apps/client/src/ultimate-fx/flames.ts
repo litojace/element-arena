@@ -1,4 +1,5 @@
 import { mixColour } from "../animation/colour-cycle";
+import { smoothstep } from "../animation/fade-curves";
 import type { G } from "../fx-kits";
 
 /**
@@ -118,6 +119,16 @@ function flame(
     draw(wide * w, way.long * k, { lean: lean * k, curl: curl * k });
   }
 }
+
+/**
+ * A flame that flares up and goes out: `tall`, the share of its height, and
+ * `alpha`. Up by `rises`, going from `goes`, out at `out` (in `k`'s own unit).
+ * It fades at its full height: a flame that shrank away would end as a speck.
+ */
+export const flare = (k: number, rises: number, goes: number, out = 1) => ({
+  tall: smoothstep(0, rises, k),
+  alpha: 1 - smoothstep(goes, out, k),
+});
 
 /**
  * A tongue of fire standing at (x, y); `beat` is its own time in radians, and

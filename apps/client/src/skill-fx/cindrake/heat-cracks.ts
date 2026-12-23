@@ -8,6 +8,7 @@ import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import {
   fireTones,
   flameTongue,
+  flare,
   type FireTones,
 } from "../../ultimate-fx/flames";
 import { edgeLeft, floorEdge } from "../../ultimate-fx/floor-edge";
@@ -173,8 +174,8 @@ function leftBehind(fx: Fx, path: Been[], r: number, tones: FireTones) {
 
 /** Flames spit from corners between the plates on the beat. */
 function spits(fx: Fx, z: Zone, beat: number, turn: number, tones: FireTones) {
-  const up = smoothstep(0, 0.08, beat) * (1 - smoothstep(0.14, 0.42, beat));
-  if (up <= 0) return;
+  const { tall, alpha } = flare(beat, 0.08, 0.18, 0.42);
+  if (alpha <= 0) return;
   const spots = platesNear(z.x, z.y, z.radius)
     .map(({ corners, seed }) => corners[(((seed + turn) % 6) + 6) % 6])
     .filter((p) => out(p, z) < z.radius - 12)
@@ -185,9 +186,9 @@ function spits(fx: Fx, z: Zone, beat: number, turn: number, tones: FireTones) {
       p.x,
       p.y + 2,
       6 + 4 * hash(i + turn),
-      (26 + 18 * hash(i * 3 + turn)) * up,
+      (26 + 18 * hash(i * 3 + turn)) * tall,
       fx.reduced ? i : beat * 12 + i * 2,
-      1,
+      alpha,
       { tones },
     );
 }

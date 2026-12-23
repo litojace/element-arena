@@ -3,7 +3,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import type { Follow, Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
-import { fireTones, flameTail } from "../../ultimate-fx/flames";
+import { fireTones, flameTail, flare } from "../../ultimate-fx/flames";
 import type { Pt } from "../../ultimate-fx/solids";
 
 const FLARES = 240;
@@ -28,7 +28,8 @@ export function tailKindles(
     const tip = tailTip(at, x, y),
       // Behind her, so it never covers her face.
       g = fx.stand((at?.() ?? { y }).y - 2),
-      left = smoothstep(0, 0.12, k) * (1 - smoothstep(0.4, 1, k));
+      { tall, alpha } = flare(k, 0.2, 0.4),
+      left = smoothstep(0, 0.12, k) * alpha;
     fx.glow(tip.x, tip.y - 8, 26, tones.gold, 0.7 * left);
     for (const side of [-1, 1]) {
       const far = 5 + 13 * k;
@@ -47,7 +48,7 @@ export function tailKindles(
       tip.x,
       tip.y,
       7,
-      34 * smoothstep(0, 0.2, k) * left,
+      34 * tall,
       way,
       fx.reduced ? 1 : k * 6,
       left,

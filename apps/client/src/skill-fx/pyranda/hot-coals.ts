@@ -7,6 +7,7 @@ import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import {
   fireTones,
   flameTongue,
+  flare,
   type FireTones,
 } from "../../ultimate-fx/flames";
 import { edgeLeft, floorEdge } from "../../ultimate-fx/floor-edge";
@@ -137,8 +138,8 @@ function burning(g: G, z: Zone, progress: number) {
   });
   fx.glow(z.x, z.y, z.radius * 0.75, tones.body, 0.2 + 0.2 * swell, true);
   // Low flames stand up between them on the beat, never the same ones twice.
-  const up = smoothstep(0, 0.09, beat) * (1 - smoothstep(0.16, 0.46, beat));
-  if (up > 0 && age > THROWN)
+  const { tall, alpha } = flare(beat, 0.09, 0.2, 0.46);
+  if (alpha > 0 && age > THROWN)
     for (let i = 0; i < (fx.lavish ? 8 : 4); i++) {
       const c = coals[(turn * 5 + i * 7) % coals.length];
       flameTongue(
@@ -146,9 +147,9 @@ function burning(g: G, z: Zone, progress: number) {
         c.x,
         c.y + 2,
         7,
-        (24 + 12 * hash(turn + i)) * up,
+        (24 + 12 * hash(turn + i)) * tall,
         fx.reduced ? i : beat * 11 + i * 2,
-        1,
+        alpha,
         { tones },
       );
     }

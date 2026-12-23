@@ -4,7 +4,12 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
-import { fireTones, flameTail, flameTongue } from "../../ultimate-fx/flames";
+import {
+  fireTones,
+  flameTail,
+  flameTongue,
+  flare,
+} from "../../ultimate-fx/flames";
 import { footShade } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
@@ -82,17 +87,17 @@ function breaks(
     chips = fx.lavish ? 6 : 4;
   shot(BREAKS, (k) => {
     const left = 1 - smoothstep(0.55, 1, k),
-      flare = smoothstep(0, 0.1, k) * (1 - smoothstep(0.2, 0.7, k));
-    fx.glow(x, y - 8, 34, tones.gold, 0.8 * flare);
+      { tall, alpha } = flare(k, 0.1, 0.25, 0.75);
+    fx.glow(x, y - 8, 34, tones.gold, 0.8 * tall * alpha);
     for (let i = -1; i <= 1; i++)
       flameTongue(
         fx.stand(y + 6),
         x + i * 10,
         y + 6,
         9 - 2 * Math.abs(i),
-        (40 - 13 * Math.abs(i)) * flare,
+        (40 - 13 * Math.abs(i)) * tall,
         fx.reduced ? i : k * 8 + i * 2,
-        1,
+        alpha,
         { tones },
       );
     for (let i = 0; i < chips; i++) {
