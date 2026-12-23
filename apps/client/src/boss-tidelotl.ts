@@ -59,6 +59,7 @@ import {
 } from "./boss-redesign/kit/affine";
 import { risen } from "./boss-redesign/kit/riser";
 import {
+  legDepth,
   TODAY,
   type LotlBuild,
   type LotlGill,
@@ -1121,7 +1122,7 @@ function oneBoss(
         const hp = A["leg" + fb + side];
         const pose = fb === "F" ? P.legF : P.legB === "up" ? "stand" : P.legB;
         items.push({
-          z: hp.z - 4,
+          z: legDepth(hp.z),
           f: () => {
             const { key, piece, m } = build.leg(v, side, fb, pose);
             // A redesign's feet hang clear of the water, fading in as they
@@ -1153,66 +1154,64 @@ function oneBoss(
     gillTip = { x: 0, y: 0 };
   const HF = F,
     hv = HF.v;
+  const hm = mul(root, mul(T(A.head.x, A.head.y + P.hdy), R(P.hrot)));
+  const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03);
+  const gill = (side: LotlSide, i: LotlGill) => {
+    const g = build.gill(hv, side, i)!,
+      piece = P.gilt ? `${g.piece}_gilt` : g.piece;
+    const wave =
+      Math.sin(
+        P.clock * (1.9 + P.gillAmp * 0.6) + i * 1.1 + (side === "L" ? 0 : 2.2),
+      ) *
+      0.07 *
+      P.gillAmp;
+    const rot =
+      wave +
+      P.droop * 0.45 * g.down -
+      P.flare * 0.12 * g.down * (i === 0 ? 1 : i === 2 ? -1 : 0);
+    const m = mul(
+      hm,
+      mul(
+        // One that grows out of the skin facing us goes with it as it puffs.
+        g.over ? T(g.x * puff[0], g.y * puff[3]) : T(g.x, g.y),
+        mul(R(rot), mul(g.base, S(1 + P.flare * 0.14))),
+      ),
+    );
+    // calm, lit, or (as a chapter turns) lit fading in over calm
+    const cut = g.over ? overCut : headCut,
+      // …and it melts away as its root goes down.
+      seen =
+        g.over && cut !== undefined
+          ? Math.min(1, Math.max(0, (cut - m[5]) / 24))
+          : 1;
+    if (lit < 1) put(`gill${side}${i}`, piece, m, cut, seen, g.shade);
+    if (lit > 0)
+      put(
+        lit < 1 ? `gillhot${side}${i}` : `gill${side}${i}`,
+        build.hot(piece),
+        m,
+        cut,
+        lit * seen,
+        g.shade,
+      );
+  };
+  const order: {
+    side: LotlSide;
+    i: LotlGill;
+    z: number;
+    front: boolean;
+    over?: boolean;
+  }[] = [];
+  for (const side of ["L", "R"] as const)
+    for (const i of [0, 1, 2] as const) {
+      const g = build.gill(hv, side, i);
+      if (g) order.push({ side, i, z: g.z, front: g.front, over: g.over });
+    }
+  order.sort((a, b) => a.z - b.z);
   items.push({
     z: A.head.z,
     f: () => {
       backFoam(head, "h");
-      const hm = mul(root, mul(T(A.head.x, A.head.y + P.hdy), R(P.hrot)));
-      const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03);
-      const gill = (side: LotlSide, i: LotlGill) => {
-        const g = build.gill(hv, side, i)!,
-          piece = P.gilt ? `${g.piece}_gilt` : g.piece;
-        const wave =
-          Math.sin(
-            P.clock * (1.9 + P.gillAmp * 0.6) +
-              i * 1.1 +
-              (side === "L" ? 0 : 2.2),
-          ) *
-          0.07 *
-          P.gillAmp;
-        const rot =
-          wave +
-          P.droop * 0.45 * g.down -
-          P.flare * 0.12 * g.down * (i === 0 ? 1 : i === 2 ? -1 : 0);
-        const m = mul(
-          hm,
-          mul(
-            // One that grows out of the skin facing us goes with it as it puffs.
-            g.over ? T(g.x * puff[0], g.y * puff[3]) : T(g.x, g.y),
-            mul(R(rot), mul(g.base, S(1 + P.flare * 0.14))),
-          ),
-        );
-        // calm, lit, or (as a chapter turns) lit fading in over calm
-        const cut = g.over ? overCut : headCut,
-          // …and it melts away as its root goes down.
-          seen =
-            g.over && cut !== undefined
-              ? Math.min(1, Math.max(0, (cut - m[5]) / 24))
-              : 1;
-        if (lit < 1) put(`gill${side}${i}`, piece, m, cut, seen, g.shade);
-        if (lit > 0)
-          put(
-            lit < 1 ? `gillhot${side}${i}` : `gill${side}${i}`,
-            build.hot(piece),
-            m,
-            cut,
-            lit * seen,
-            g.shade,
-          );
-      };
-      const order: {
-        side: LotlSide;
-        i: LotlGill;
-        z: number;
-        front: boolean;
-        over?: boolean;
-      }[] = [];
-      for (const side of ["L", "R"] as const)
-        for (const i of [0, 1, 2] as const) {
-          const g = build.gill(hv, side, i);
-          if (g) order.push({ side, i, z: g.z, front: g.front, over: g.over });
-        }
-      order.sort((a, b) => a.z - b.z);
       for (const o of order) if (!o.front) gill(o.side, o.i);
       // Ascendant: the crown's far half under the head, its near half over it
       if (crown) put("crownB", `crownB_${hv}`, mul(hm, puff), headCut);
@@ -1232,7 +1231,6 @@ function oneBoss(
       if (crown) put("crownF", `crownF_${hv}`, mul(hm, puff), headCut);
       for (const o of order) if (o.front && !o.over) gill(o.side, o.i);
       veil(head, "h");
-      for (const o of order) if (o.front && o.over) gill(o.side, o.i);
       const at = (x: number, y: number, o: { x: number; y: number }) => {
         o.x = hm[0] * x + hm[2] * y + hm[4];
         o.y = hm[1] * x + hm[3] * y + hm[5];
@@ -1245,6 +1243,13 @@ function oneBoss(
       pearl.y = pm[1] * gem.x + pm[3] * gem.y + pm[5];
       at(build.mouth[hv].x, build.mouth[hv].y, mouth);
       at(build.gillTip[hv].x, build.gillTip[hv].y, gillTip);
+    },
+  });
+  // What hangs out from the head toward us is nearer than the legs too.
+  items.push({
+    z: A.head.z > 0 ? Infinity : A.head.z,
+    f: () => {
+      for (const o of order) if (o.front && o.over) gill(o.side, o.i);
     },
   });
   items.sort((a, b) => a.z - b.z);
