@@ -24,81 +24,86 @@ import {
   root,
 } from "../../../../comic/scenery/paint/roots-wood";
 import { depthScale } from "../trail-camera";
+import { footAt, inUnits, litAt, standingAt } from "./place";
 import {
+  CREST,
   CUT,
+  LIP_AT,
+  MOUTH,
   ROOF_ENDS,
+  crestAt,
   edgeAt,
-  footAt,
-  inUnits,
-  litAt,
   roofAt,
-  standingAt,
-} from "./place";
+  type P,
+} from "./rim";
 
 const FROM = CUT.from;
-/** How low the cut face comes on the mouth's side: to the floor's edge. */
-const LIP_FOOT = 480;
 
 /** The cut face: from the turf down to the roof's lower edge. */
 function face(c: Ctx) {
   c.beginPath();
-  c.moveTo(ROOF_ENDS, -20);
-  for (let y = -20; y <= LIP_FOOT; y += 6) c.lineTo(edgeAt(y), y);
-  for (let x = edgeAt(LIP_FOOT) + 6; x <= ROOF_ENDS; x += 6)
-    c.lineTo(x, roofAt(x));
+  c.moveTo(ROOF_ENDS, -26);
+  for (const [x, y] of CREST) c.lineTo(x, y);
+  for (let x = LIP_AT[0] + 4; x <= ROOF_ENDS; x += 5) c.lineTo(x, roofAt(x));
   c.closePath();
 }
 
 /** Stones, and lumps of amber, in the beds: across, up, how big. */
 const BEDDED: readonly (readonly [number, number, number, boolean?])[] = [
-  [1392, 104, 15],
-  [1420, 122, 8],
-  [1478, 60, 20],
-  [1512, 74, 9],
-  [1604, 112, 14],
-  [1580, 38, 11],
-  [1668, 58, 21],
-  [1702, 72, 9],
-  [1758, 150, 12],
-  [1812, 62, 16],
-  [1540, 126, 10, true],
-  [1560, 116, 6, true],
-  [1732, 116, 9, true],
+  [1356, 246, 10],
+  [1412, 232, 15],
+  [1440, 246, 8],
+  [1500, 214, 19],
+  [1534, 228, 9],
+  [1604, 182, 14],
+  [1618, 262, 11],
+  [1690, 132, 20],
+  [1724, 146, 9],
+  [1764, 238, 13],
+  [1812, 92, 17],
+  [1880, 58, 11],
+  [1462, 262, 8, true],
+  [1566, 254, 13, true],
+  [1590, 268, 8, true],
+  [1700, 262, 15, true],
+  [1726, 278, 9, true],
+  [1838, 148, 10, true],
 ];
 
-/** Roots of the pines above, down through the soil: their lines. */
+/** Roots of the pines above, down through the soil and out of the roof:
+ *  their lines. */
 const HANGING = [
   {
     points: [
-      [1352, 18],
-      [1372, 70],
-      [1424, 92],
-      [1446, 150],
-      [1440, 214],
+      [1374, 196],
+      [1380, 226],
+      [1404, 252],
+      [1398, 288],
+      [1408, 334],
     ],
-    from: 15,
+    from: 13,
     seed: 1401,
   },
   {
     points: [
-      [1620, -20],
-      [1632, 48],
-      [1604, 100],
-      [1622, 158],
-      [1612, 226],
+      [1548, 140],
+      [1540, 178],
+      [1562, 226],
+      [1536, 276],
+      [1544, 348],
     ],
-    from: 19,
+    from: 16,
     seed: 1403,
   },
   {
     points: [
-      [1850, -20],
-      [1826, 30],
-      [1776, 92],
-      [1700, 126],
-      [1676, 204],
+      [1646, 100],
+      [1660, 148],
+      [1642, 214],
+      [1668, 262],
+      [1656, 356],
     ],
-    from: 22,
+    from: 19,
     seed: 1405,
   },
 ] as const;
@@ -107,11 +112,11 @@ export function overhead(c: Ctx) {
   face(c);
   grain(
     c,
-    { x: FROM - 20, y: -20, w: ROOF_ENDS - FROM + 40, h: 520 },
+    { x: FROM - 20, y: -26, w: ROOF_ENDS - FROM + 40, h: 420 },
     1.5,
     (x, y) => {
       // How deep under the turf, and how near the roof's edge.
-      const deep = x - edgeAt(y);
+      const deep = Math.min(x - edgeAt(y), y - crestAt(x));
       const over = roofAt(x) - y;
       const beds =
         fbm(x / 240, y / 30 + fbm(x / 120, y / 60, 1411, 3) * 2.2, 1413, 4) -
@@ -127,8 +132,8 @@ export function overhead(c: Ctx) {
         y,
       );
       // The dark soil the turf grows in, and the picture's dark top.
-      const soil = clamp01(1 - (deep - 12) / 46) * 0.55;
-      const high = clamp01(1 - y / 190) * 0.5;
+      const soil = clamp01(1 - (deep - 8) / 34) * 0.6;
+      const high = clamp01(1 - y / 130) * 0.4;
       return mix(col, ROOTS.earthDeep, Math.max(soil, high));
     },
   );
@@ -146,8 +151,8 @@ export function overhead(c: Ctx) {
 
 /** Thin roots out of the roof's edge, hanging. */
 function fringe(c: Ctx) {
-  for (let i = 0; i < 26; i++) {
-    const x = 1300 + i * 21 + hash01(i, 3) * 14;
+  for (let i = 0; i < 28; i++) {
+    const x = 1272 + i * 21 + hash01(i, 3) * 14;
     const y = roofAt(x) - 9,
       long = 16 + hash01(i, 5) * 42;
     root(
@@ -164,7 +169,7 @@ function fringe(c: Ctx) {
 
 /** The dark that gathers under the roof, before anything stands there. */
 export function underRoof(c: Ctx) {
-  for (let x = CUT.from + 60; x < 1860; x += 44)
+  for (let x = CUT.from + 60; x < 1830; x += 40)
     bloom(
       c,
       x,
@@ -176,9 +181,13 @@ export function underRoof(c: Ctx) {
     );
 }
 
-/** Turf over the cut's edge: blades by night, hanging a little over it. */
 /** Where the way goes through: no turf grows on it. */
 export type Way = readonly [from: number, to: number];
+/** How far apart along the rim its blades stand. */
+const BLADES = 1.7;
+
+/** Turf along the rim, by night: standing on the mound's back, leaning out
+ *  over the hole from the lip down. */
 export function turf(
   c: Ctx,
   foot: number,
@@ -186,11 +195,11 @@ export function turf(
   way: Way,
 ) {
   const r = rng(1451);
-  const blade = (y: number, tall: number, col: string) => {
+  const blade = ([x0, y]: P, tall: number, col: string) => {
     if (y > way[0] && y < way[1] + tall * 0.6) return;
     // On the bank it stands; along the ground's edge we look down on it.
     const size = tall * (y > 440 ? 0.72 : 1);
-    const x = edgeAt(y) + (r() - 0.35) * 8;
+    const x = x0 + (r() - 0.35) * 8;
     const lean = (r() - 0.5) * size;
     c.strokeStyle = col;
     c.lineWidth = pen(2.1 + r() * 1.6);
@@ -200,16 +209,33 @@ export function turf(
     c.quadraticCurveTo(x + lean * 0.3, y - size * 0.6, x + lean, y - size);
     c.stroke();
   };
-  for (let y = -20; y < foot; y += 1.6)
-    blade(y + r() * 4, 9 + r() * 7, green.deep);
-  for (let y = -20; y < foot; y += 2.2)
-    blade(y + r() * 4, 7 + r() * 8, green.lit);
+  const rim = along([...CREST, ...MOUTH], BLADES).filter(([, y]) => y < foot);
+  for (const at of rim) blade(at, 9 + r() * 6, green.deep);
+  for (const at of rim) if (r() < 0.7) blade(at, 7 + r() * 7, green.lit);
+}
+
+/** Points on a line, `gap` apart along it. */
+function along(line: readonly P[], gap: number): P[] {
+  const out: P[] = [];
+  let left = 0;
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = line[i - 1],
+      [bx, by] = line[i];
+    const long = Math.hypot(bx - ax, by - ay);
+    for (; left < long; left += gap)
+      out.push([
+        ax + ((bx - ax) * left) / long,
+        ay + ((by - ay) * left) / long,
+      ]);
+    left -= long;
+  }
+  return out;
 }
 /** Earth dragged out over the grass and the road at the mouth. */
 export function spill(c: Ctx, foot: number) {
   const r = rng(1461);
   for (let i = 0; i < 230; i++) {
-    const y = 440 + r() * (foot - 440);
+    const y = 430 + r() * (foot - 430);
     const out = r() ** 2.2;
     const x = edgeAt(y) + 16 - out * 66;
     const s = (0.8 + (1 - out) * r() * 4.4) * depthScale(y);
@@ -229,17 +255,21 @@ export function mouthShade(c: Ctx, foot: number) {
   for (let y = 420; y < foot + 20; y += 30)
     bloom(c, edgeAt(Math.min(y, foot)) + 14, y, 84, 40, [26, 20, 32], 0.34);
 }
-/** The line of soil right under the turf. */
+/** The dark soil right under the turf, all along the rim. */
 export function sod(c: Ctx, foot: number, way: Way) {
   c.beginPath();
-  for (const [from, to] of [
-    [-20, way[0]],
-    [way[1], foot],
-  ])
-    for (let y = from; y <= to; y += 6)
-      if (y === from) c.moveTo(edgeAt(y) + 5, y);
-      else c.lineTo(edgeAt(y) + 5, y);
-  c.strokeStyle = css(mix(ROOTS.earthDeep, [20, 16, 24], 0.4));
-  c.lineWidth = pen(16);
+  let on = false;
+  for (const [x, y] of [...CREST, ...MOUTH]) {
+    const at = [x + 4, y + 5] as const;
+    if (y > foot || (y > way[0] && y < way[1])) on = false;
+    else if (on) c.lineTo(...at);
+    else {
+      c.moveTo(...at);
+      on = true;
+    }
+  }
+  c.strokeStyle = css(mix(ROOTS.earthDeep, ROOTS.earth, 0.25));
+  c.lineWidth = pen(9);
+  c.lineJoin = "round";
   c.stroke();
 }

@@ -320,7 +320,7 @@ describe("the story trails' painted pictures", () => {
       it("keep what stands before the road clear of the small comics' rings", () => {
         const stops = wayOf(chapter);
         const bad: string[] = [];
-        wayLayout(stops).spots.forEach((at, i) => {
+        wayLayout(stops, chapter.id).spots.forEach((at, i) => {
           if (isPainted(stops, i)) return;
           const [x, y] = toUnits(at);
           for (const { kind, box } of placements) {

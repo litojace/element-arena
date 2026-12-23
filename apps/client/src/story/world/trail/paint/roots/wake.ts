@@ -1,8 +1,8 @@
 /**
- * The hall once First Tussle is won (docs/story/finale.md, "T5"): the seven
- * Keepers' colors lit round the paved floor, up the wall and along the
- * roots, and the eighth note's green over the whole hall. Only light: laid
- * over the hall as it was. And the nest, where nobody has to hide any more.
+ * The finale's hall once First Tussle is won (docs/story/finale.md, "T5"):
+ * the seven Keepers' colors run down its roots and pool on the paved floor,
+ * the eighth's green in the middle of them, and there, in that light, the
+ * nest: nobody has to hide any more.
  */
 import {
   bloom,
@@ -10,103 +10,40 @@ import {
   hex,
   mix,
   type Ctx,
-  type RGB,
 } from "../../../../comic/scenery/paint/brush";
 import { nest } from "../../../../comic/scenery/paint/roots-nest";
 import { footShade } from "../../../../comic/scenery/paint/roots-shadows";
 import { EIGHTH_TONE, NOTE_TONES } from "../../../../octave/note-colours";
-import { SHOWN_H, type TrailFrame } from "../trail-frame";
-import { COURT, inUnits, standingAt, stopX, under } from "./place";
+import { NIGHT_AT } from "./old-stair";
+import { COURT, inUnits, standingAt } from "./place";
 
-const WHITE: RGB = [255, 250, 236];
-
-/** Each note's light on the wall, DO to TI: across, up, how far. */
-const WALL: readonly (readonly [x: number, y: number, r: number])[] = [
-  [1900, 250, 190],
-  [2150, 220, 180],
-  [2392, 236, 180],
-  [2630, 210, 190],
-  [3330, 214, 200],
-  [3640, 230, 210],
-  [3980, 214, 220],
-];
-
-/** A pool of a note's color on the floor, its light standing over it. */
-function pool(c: Ctx, col: RGB, x: number, y: number, near: number) {
-  const w = 74 * near;
-  for (let k = 0; k < 7; k++)
-    bloom(
-      c,
-      x,
-      y - k * 22 * near,
-      w * (0.8 - k * 0.07),
-      34 * near,
-      col,
-      0.3 * (1 - k / 7),
-    );
-  bloom(c, x, y, w, 19 * near, col, 0.9);
-  bloom(c, x, y, w * 0.55, 10 * near, mix(col, WHITE, 0.6), 0.6);
-}
-
-/** Eight places round the paved floor; the back one is the eighth's. */
-function ring(c: Ctx) {
-  const places = NOTE_TONES.map((tone, i) => {
-    const a = -Math.PI / 2 - ((i + 1) / (NOTE_TONES.length + 1)) * Math.PI * 2;
-    return {
-      col: hex(tone),
-      x: COURT.x + Math.cos(a) * COURT.rx * 0.93,
-      y: COURT.y + Math.sin(a) * COURT.ry * 0.93,
-      near: 1 + 0.2 * Math.sin(a),
-    };
-  }).sort((p, q) => p.y - q.y);
-  for (const { col, x, y, near } of places) pool(c, col, x, y, near);
-}
-
-/** The nest: on past the last stop, across from the road. */
+/** The nest: on the paved floor, behind the way across it. */
+const NEST = { x: COURT.x, y: COURT.y - 66, w: 118 } as const;
 export function nestAt(c: Ctx) {
-  standingAt(c, stopX(5) + 418, 508, (own, x, y) => {
-    footShade(own, x, y + inUnits(6), inUnits(100), 0.75);
-    nest(own, x, y, inUnits(150));
+  standingAt(c, NEST.x, NEST.y, (own, x, y) => {
+    footShade(own, x, y + inUnits(5), inUnits(NEST.w * 0.66), 0.75);
+    nest(own, x, y, inUnits(NEST.w));
   });
 }
 
-/** Until then: the hall's own dark over it, least by the tunnel's lamp and
- *  under the Spire's foot. */
-export function asleep(c: Ctx, frame: TrailFrame) {
+/** Over the old stair the bands have met (far.ts): their light comes down. */
+export function bandsOverStair(c: Ctx) {
+  const { x, y, r } = NIGHT_AT;
   c.save();
-  under(c, frame.w);
-  c.clip();
-  c.globalCompositeOperation = "multiply";
-  const dark = c.createLinearGradient(stopX(2), 0, frame.w, 0);
-  const share = (x: number) => (x - stopX(2)) / (frame.w - stopX(2));
-  for (const [x, a] of [
-    [stopX(2), 0.1],
-    [stopX(2) + 250, 0.5],
-    [stopX(4), 0.46],
-    [stopX(5), 0.12],
-    [stopX(5) + 420, 0.4],
-    [frame.w, 0.62],
-  ] as const)
-    dark.addColorStop(share(x), css([92, 80, 128], a));
-  c.fillStyle = dark;
-  c.fillRect(0, 0, frame.w, SHOWN_H);
-  c.restore();
-}
-
-export function woken(c: Ctx, frame: TrailFrame) {
-  const green = hex(EIGHTH_TONE);
-  c.save();
-  under(c, frame.w);
-  c.clip();
   c.globalCompositeOperation = "screen";
   NOTE_TONES.forEach((tone, i) => {
-    const [x, y, r] = WALL[i];
-    bloom(c, x, y, r, r * 0.95, hex(tone), 0.56);
+    const at = x + ((i + 0.5) / NOTE_TONES.length - 0.5) * r * 1.7;
+    const fall = c.createLinearGradient(0, y - 46, 0, y + 26);
+    fall.addColorStop(0, css(hex(tone), 0));
+    fall.addColorStop(0.4, css(hex(tone), 0.5));
+    fall.addColorStop(1, css(hex(tone), 0));
+    c.filter = `blur(${2.5 * c.getTransform().a}px)`;
+    c.fillStyle = fall;
+    c.fillRect(at - 8, y - 46, 16, 72);
   });
-  // The eighth is the whole hall's, from under the Spire's foot.
-  bloom(c, stopX(5), 470, 900, 340, green, 0.26);
-  bloom(c, stopX(5), 300, 260, 170, green, 0.4);
-  bloom(c, stopX(5), 596, 330, 88, green, 0.4);
-  ring(c);
+  c.filter = "none";
+  const green = hex(EIGHTH_TONE);
+  bloom(c, x, y, r * 1.5, r, green, 0.36);
+  bloom(c, x, y - 4, r * 0.6, r * 0.34, mix(green, [255, 252, 240], 0.6), 0.4);
   c.restore();
 }

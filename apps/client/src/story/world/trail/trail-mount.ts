@@ -49,7 +49,7 @@ export function mountTrail(
     cover?: () => number;
   },
 ): TrailMount {
-  const layout = wayLayout(o.stops);
+  const layout = wayLayout(o.stops, o.chapter);
   const ids = o.stops.map(stopId);
   const still = () => reducedMotion();
   root.classList.toggle("is-still", still() || lowGraphics());

@@ -1,13 +1,12 @@
 /**
  * The ground under the finale's trail: trodden earth from the tunnel's mouth
- * to the hall's far side, and the round paved floor two of its stops stand
- * on, sunk in the earth and worn bare in the middle.
+ * to the hall's far side, with moss and crumbs where nobody treads. The paved
+ * floor on it is court.ts.
  */
 import {
   clamp01,
   fbm,
   grain,
-  hash01,
   mix,
   rng,
   type Ctx,
@@ -19,11 +18,7 @@ import { mossOf } from "../../../../comic/scenery/paint/roots-court-ground";
 import { depthScale } from "../trail-camera";
 import { SHOWN_H, type TrailFrame } from "../trail-frame";
 import {
-  COURT,
-  CUT,
-  FOOT,
   OPENS,
-  edgeAt,
   footAt,
   fromTrail,
   inUnits,
@@ -32,66 +27,10 @@ import {
   roomAt,
   standingAt,
 } from "./place";
+import { APPROACH, GATE } from "./old-stair";
+import { CUT, FOOT, edgeAt } from "./rim";
 
 const near1 = (k: number) => Math.max(-1, Math.min(1, k));
-
-/** The paving: how far out its slabs begin, and how many rings of them. */
-const RINGS = { from: 0.34, count: 4 } as const;
-/** Slabs in the innermost ring, and how many more in each next one. */
-const SLABS = { first: 11, more: 5 } as const;
-/** How far its stone has taken the earth's color. */
-const SUNK = 0.42;
-
-/** The paved floor's color at (x, y), and how much of it shows (0 to 1). */
-function pavedAt(x: number, y: number): { col: RGB; shows: number } {
-  const out = outOn(x, y);
-  if (out < RINGS.from || out > 1) return { col: ROOTS.earth, shows: 0 };
-  const deep = (out - RINGS.from) / (1 - RINGS.from);
-  const ring = Math.min(RINGS.count - 1, Math.floor(deep * RINGS.count));
-  const across = deep * RINGS.count - ring;
-  const turn =
-    Math.atan2((y - COURT.y) / COURT.ry, (x - COURT.x) / COURT.rx) /
-      (Math.PI * 2) +
-    0.5;
-  const many = SLABS.first + ring * SLABS.more;
-  const at = turn * many + (ring % 2) * 0.5;
-  const n = Math.floor(at) % many;
-  const along = at - Math.floor(at);
-  // A joint is as wide wherever it is: in units, not in parts of a slab.
-  const round = (Math.PI * 2 * out * COURT.rx * 0.66) / many;
-  const toJoint = Math.min(
-    Math.min(along, 1 - along) * round,
-    Math.min(across, 1 - across) * ((COURT.rx * 0.5) / RINGS.count),
-  );
-  const own = hash01(ring * 41 + n, 7) - 0.5;
-  const pits = fbm(x / 9, y / 6, 1311 + (n % 5), 4) - 0.5;
-  const stain = fbm(x / 60, y / 34, 1313, 3) - 0.5;
-  const buried = clamp01(
-    (fbm(x / 120, y / 62, 1317, 4) -
-      0.5 +
-      clamp01((0.46 - out) / 0.12) * 0.4 +
-      clamp01((out - 0.88) / 0.12) * 0.4) *
-      6 -
-      0.35,
-  );
-  const joint = clamp01((toJoint - 1) / 2.2);
-  const col = litAt(
-    mix(ROOTS.sand, ROOTS.earth, SUNK),
-    mix(ROOTS.barkLit, ROOTS.sand, 0.45),
-    ROOTS.sandDeep,
-    near1(own * 0.7 + pits * 0.8 + stain * 0.7 + (joint < 1 ? -0.5 : 0.05)),
-    x,
-    y,
-  );
-  return {
-    col: mix(
-      litAt(ROOTS.earthDeep, ROOTS.earth, ROOTS.earthDeep, 0, x, y),
-      col,
-      joint,
-    ),
-    shows: 1 - buried,
-  };
-}
 
 /** Trodden earth, dark along the wall's foot and where it nears the eye. */
 function earthAt(x: number, y: number): RGB {
@@ -129,31 +68,46 @@ export function caveFloor(c: Ctx, frame: TrailFrame) {
     c,
     { x: CUT.from, y: top, w: w - CUT.from, h: FOOT - top },
     1.5,
-    (x, y) => {
-      const earth = earthAt(x, y);
-      const { col, shows } = pavedAt(x, y);
-      return shows ? mix(earth, col, shows) : earth;
-    },
+    earthAt,
   );
-  mossPatches(c, w);
+  mossPatches(c);
   crumbs(c, w);
 }
 
 /** Moss where nobody treads: by the walls, and out in front. */
-function mossPatches(c: Ctx, w: number) {
+interface Tuft {
+  x: number;
+  y: number;
+  s: number;
+  k: number;
+}
+const MOSSY = { from: 1300, to: 4345 } as const;
+const tufts = (() => {
+  let kept: Tuft[] | undefined;
+  return () => (kept ??= growMoss());
+})();
+function growMoss(): Tuft[] {
   const r = rng(1335);
-  const tufts: { x: number; y: number; s: number; k: number }[] = [];
+  const out: Tuft[] = [];
   for (let i = 0; i < 80000; i++) {
-    const x = 1300 + r() * (w - 1320);
+    const x = MOSSY.from + r() * (MOSSY.to - MOSSY.from);
     const back = r() < 0.4;
     const y = back ? footAt(x) + 8 + r() * 46 : SHOWN_H - 96 + r() * 92;
     if (fbm(x / 92, y / 40, 1337, 3) < 0.69) continue;
-    if (outOn(x, y) < 0.98) continue;
-    tufts.push({ x, y, s: (1.2 + r() * 1.5) * depthScale(y), k: r() });
+    if (outOn(x, y) < 1.05 || Math.abs(x - GATE.x) < APPROACH.near + 12)
+      continue;
+    out.push({ x, y, s: (1.2 + r() * 1.5) * depthScale(y), k: r() });
   }
+  return out;
+}
+/** Where it lies thick, a place for every so many tufts: it glows a little
+ *  by itself (light.ts). */
+export const mossSpots = () => tufts().filter((_, i) => i % 90 === 0);
+
+function mossPatches(c: Ctx) {
   // The two rooms' light differs: each tuft is painted in its own.
   for (const inTheTunnel of [true, false]) {
-    const own = tufts.filter(({ x }) => x < OPENS === inTheTunnel);
+    const own = tufts().filter(({ x }) => x < OPENS === inTheTunnel);
     const at = inTheTunnel ? OPENS - 1 : OPENS + 1;
     standingAt(c, at, 0, (g) =>
       mossOf(

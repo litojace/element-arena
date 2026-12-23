@@ -10,6 +10,7 @@ import type { StoryChapterState } from "../../../../../../../packages/shared/src
 import type { StoryChapter } from "../../../../../../../packages/shared/src/story/types";
 import { stopId, trailStops } from "../../world-model";
 import { TRAIL_SHOWN, trailLayout, type TrailLayout } from "../trail-layout";
+import { TRAIL_SLOPES } from "../trail-slopes";
 import { isPainted } from "../trail-way";
 
 /** Painting units to the trail's height. */
@@ -41,7 +42,7 @@ export function trailFrame(chapter: StoryChapter): TrailFrame {
   } as unknown as StoryChapterState;
   const stops = trailStops(chapter, every, new Set());
   const ids = stops.filter((_, i) => isPainted(stops, i)).map(stopId);
-  const layout = trailLayout(ids.length);
+  const layout = trailLayout(ids.length, TRAIL_SLOPES[chapter.id]);
   return {
     chapter: chapter.id,
     ids,

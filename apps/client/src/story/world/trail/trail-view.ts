@@ -64,7 +64,7 @@ function roadMarks(layout: TrailLayout, walked: number) {
 }
 
 export function trailMarkup(p: TrailParts) {
-  const layout = wayLayout(p.stops);
+  const layout = wayLayout(p.stops, p.chapter.id);
   const { reach: walked, stars } = trailNow(p.stops, p.token);
   const pictures = trailPictureUrls(
     p.chapter.id,

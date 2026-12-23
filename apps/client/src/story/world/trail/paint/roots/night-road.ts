@@ -1,7 +1,7 @@
 /**
  * The finale's road above ground: Stonewool Vale's own land and road (vale/),
  * under the moon and the hunt's lamps (story/comic/scenery/paint/night.ts),
- * as far as the bank Pangrove dug into.
+ * as far as the mound Pangrove dug into (mound.ts).
  */
 import {
   css,
@@ -24,7 +24,8 @@ import type { Placement } from "../trail-placement";
 import { road } from "../trail-road";
 import { meadow } from "../vale/land";
 import { VALE_ROAD } from "../vale/road-look";
-import { CUT } from "./place";
+import { mound } from "./mound";
+import { CUT } from "./rim";
 
 /** How much of the day the moon leaves: as on the comic's night road
  *  (vale-night.ts), dark, with everything still to be seen. */
@@ -60,6 +61,7 @@ function daylight(
   burner: Burner,
 ) {
   meadow(c, CUT.to);
+  mound(c);
   road(c, frame.layout.bends, CUT.to, VALE_ROAD);
   contactShadows(c, placements);
   paintProps(c, placements, burner);

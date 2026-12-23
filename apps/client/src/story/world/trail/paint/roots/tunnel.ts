@@ -1,8 +1,7 @@
 /**
  * The end of Pangrove's tunnel (the finale's "Down"): packed earth lit by
- * one lamp, amber in the wall, the dark way on, and roots as thick as doors
- * where it opens into the hall. The comic's own painters
- * (roots-tunnel.ts's), in their frame.
+ * one lamp, amber in its wall, going down as it goes east. The comic's own
+ * painters (roots-hall.ts), in their frame.
  */
 import { type Ctx } from "../../../../comic/scenery/paint/brush";
 import {
@@ -10,24 +9,9 @@ import {
   wall,
   type Seam,
 } from "../../../../comic/scenery/paint/roots-hall";
-import {
-  plantedRoot,
-  rootlets,
-  spineOf,
-  type Point,
-  type RootLook,
-} from "../../../../comic/scenery/paint/roots-wood";
-import { footShade } from "../../../../comic/scenery/paint/roots-shadows";
 import { TRAIL_H } from "../trail-frame";
-import {
-  CUT,
-  OPENS,
-  inTunnel,
-  inUnits,
-  roofAt,
-  standingAt,
-  stopX,
-} from "./place";
+import { FALLS, OPENS, inTunnel, inUnits, standingAt, stopX } from "./place";
+import { CUT } from "./rim";
 
 const SEAMS: readonly Seam[] = [
   [0.3, 0.4, 0.5, 8, false],
@@ -35,13 +19,18 @@ const SEAMS: readonly Seam[] = [
   [0.2, 0.46, 0.62, 7, false],
 ];
 /** Amber by itself in the wall, across from the stop, up, how big. */
-const AMBER: readonly (readonly [number, number, number])[] = [
-  [-74, 306, 23],
-  [-46, 326, 15],
-  [-96, 334, 11],
-  [66, 294, 13],
-  [84, 312, 19],
+const AMBER: readonly (readonly [along: number, y: number, s: number])[] = [
+  [-84, 358, 22],
+  [-56, 378, 14],
+  [-104, 386, 11],
+  [96, 366, 13],
+  [116, 384, 20],
 ];
+
+/** The same, by trail x: what glows by itself down here (light.ts). */
+export const TUNNEL_AMBER = AMBER.map(
+  ([along, y, s]) => [stopX(2) + along, y, s] as const,
+);
 
 /** The wall behind it, and the old way on into the dark. */
 export function tunnelWall(c: Ctx) {
@@ -49,54 +38,13 @@ export function tunnelWall(c: Ctx) {
   c.beginPath();
   c.rect(CUT.from, 0, OPENS - CUT.from, TRAIL_H);
   c.clip();
+  // Its beds lie as its floor does, going down.
+  c.transform(1, FALLS, 0, 1, 0, -stopX(2) * FALLS);
   inTunnel(c, (own) => wall(own, SEAMS));
   c.restore();
-  AMBER.forEach(([along, y, s], i) =>
-    standingAt(c, stopX(2) + along, y, (own, px, py) =>
+  TUNNEL_AMBER.forEach(([x, y, s], i) =>
+    standingAt(c, x, y, (own, px, py) =>
       bedded(own, px, py, inUnits(s), 1501 + i, true),
     ),
   );
-}
-
-/** A root thick as a door, from the roof to the floor: across, foot, how thick. */
-interface Trunk {
-  x: number;
-  foot: number;
-  lean: number;
-  thick: number;
-  seed: number;
-}
-const TRUNKS: readonly Trunk[] = [
-  { x: stopX(2) - 172, foot: 446, lean: -22, thick: 74, seed: 811 },
-  { x: OPENS - 6, foot: 462, lean: 26, thick: 96, seed: 812 },
-];
-
-export function trunks(c: Ctx) {
-  for (const { x, foot, lean, thick, seed } of TRUNKS)
-    standingAt(c, x, foot, (own, px, py) => {
-      // Up past the roof's edge on both its sides: it never ends in the air.
-      const reach = lean * 1.6;
-      const edge = [-1, 0, 1].map((side) =>
-        roofAt(x + reach + (side * thick) / 2),
-      );
-      const top = inUnits(Math.min(...edge) - 40 - foot);
-      const by = inUnits(lean),
-        t = inUnits(thick);
-      const points: Point[] = [
-        [px + by * 1.6, py + top],
-        [px + by * 0.8, py + top * 0.62],
-        [px - by * 0.4, py + top * 0.28],
-        [px, py],
-      ];
-      const look: RootLook = {
-        from: t * 0.88,
-        to: t,
-        flare: [0.4, 0.3],
-        seed,
-        moss: 0.4,
-      };
-      footShade(own, px, py + 4, t * 1.3, 0.75);
-      rootlets(own, spineOf(points, look), 6, 80, seed);
-      plantedRoot(own, points, look, { floor: true });
-    });
 }

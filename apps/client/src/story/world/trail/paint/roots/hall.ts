@@ -1,198 +1,244 @@
 /**
- * The hall under the Coliseum, on the trail: its slabs overhead, the round
- * wall with the oldest arches in it, roots from roof to floor, the Long Root
- * down to the paved floor, and the Spire's foot over the last stop, held by
- * one root. The comic's own painters (roots-stone.ts, roots-hall.ts) in
- * their frame; what the comic's hall shows only at the end (the nest, the
- * old garden) isn't here (docs/story-trail.md).
+ * The hall under the Coliseum on the finale's trail, from far to near: the
+ * gallery in its haze, what is left of its round wall (banks of packed earth
+ * with stones and amber in them), the oldest arches standing free, the roots
+ * from roof to floor, the old stair at the end, and the slabs overhead with
+ * the night in their cracks. The Spire's foot has spire.ts.
  */
-import { bloom, trace, type Ctx } from "../../../../comic/scenery/paint/brush";
-import { wallFoot, wallTop } from "../../../../comic/scenery/roots-frame";
 import {
-  ceiling,
-  wall,
-  type Seam,
-} from "../../../../comic/scenery/paint/roots-hall";
-import {
-  beside,
-  buriedArch,
-  fallenBlock,
-  held,
-  spireFoot,
-  type OldArch,
-} from "../../../../comic/scenery/paint/roots-stone";
-import { footShade } from "../../../../comic/scenery/paint/roots-shadows";
-import {
-  drawLimbs,
-  goesIn,
-  limb,
-  plantedRoot,
-  rootlets,
-  spineOf,
-  type Point,
-  type RootLook,
-} from "../../../../comic/scenery/paint/roots-wood";
+  clamp01,
+  fbm,
+  grain,
+  ink,
+  mix,
+  type Ctx,
+} from "../../../../comic/scenery/paint/brush";
+import { bedded, ceiling } from "../../../../comic/scenery/paint/roots-hall";
+import { ROOTS } from "../../../../comic/scenery/paint/roots-palette";
+import { buriedArch } from "../../../../comic/scenery/paint/roots-stone";
+import { wallTop } from "../../../../comic/scenery/roots-frame";
 import { TRAIL_H } from "../trail-frame";
-import { OPENS, inHall } from "./place";
-
-const SEAMS: readonly Seam[] = [
-  [0.7, 0.12, 0.3, 11, false],
-  [0.42, 0.24, 0.5, 13, false],
-  [0.62, 0.45, 0.74, 14, false],
-  [0.28, 0.68, 0.95, 13, false],
-  [0.5, 0.36, 0.41, 5, true],
-  [0.36, 0.72, 0.77, 6, true],
-];
+import { farGallery, galleryMist } from "./far-gallery";
+import { COLUMNS, LONG_ROOT, TRUNKS } from "./hall-roots";
+import { cracks } from "./moonbeams";
+import { GATE, oldStair } from "./old-stair";
+import {
+  OPENS,
+  fromHall,
+  hallFoot,
+  inHall,
+  inUnits,
+  litAt,
+  standingAt,
+  toHall,
+} from "./place";
+import { paintGrownTogether, paintRoots } from "./root-paint";
+import { spire } from "./spire";
 
 /** The Coliseum's oldest arches: whole, broken, deep in the earth. */
-const ARCHES: readonly OldArch[] = [
-  { x: 872, w: 330, sunk: 0, filled: 0.4, slope: 1, seed: 1 },
-  { x: 1290, w: 300, sunk: 96, filled: 0.34, slope: -0.6, seed: 3 },
+interface Arch {
+  x: number;
+  w: number;
+  sunk: number;
+  filled: number;
+  slope: number;
+  seed: number;
+  fallen?: readonly [number, number];
+}
+const ARCHES: readonly Arch[] = [
+  { x: 2272, w: 270, sunk: 0, filled: 0.22, slope: 0.7, seed: 1 },
+  { x: 2650, w: 236, sunk: 62, filled: 0.26, slope: -0.6, seed: 3 },
   {
-    x: 2350,
-    w: 320,
+    x: 3900,
+    w: 262,
     sunk: 18,
-    fallen: [5, 8],
-    filled: 0.62,
+    filled: 0.42,
     slope: -0.9,
     seed: 2,
+    fallen: [5, 8],
   },
-  { x: 2920, w: 340, sunk: 40, filled: 0.44, slope: 0.6, seed: 4 },
 ];
 
-/** Roots far back, from the roof to the wall's foot: across, how thick. */
-const FALLS: readonly (readonly [from: number, to: number, thick: number])[] = [
-  [1070, 1084, 40],
-  [1110, 1096, 22],
-  [2094, 2084, 26],
-  [2590, 2604, 54],
-  [2636, 2620, 26],
-  [3190, 3204, 58],
-  [3400, 3384, 30],
+/** Where the wall still stands, and how high: across, up from the floor. */
+const BANKS: readonly (readonly [x: number, up: number])[] = [
+  [1700, 420],
+  [1850, 330],
+  [1940, 190],
+  [2060, 88],
+  [2140, 120],
+  [2400, 150],
+  [2470, 96],
+  [2540, 60],
+  [2780, 128],
+  [2880, 74],
+  [3015, 40],
+  [3180, 84],
+  [3300, 168],
+  [3370, 120],
+  [3580, 130],
+  [3680, 190],
+  [3780, 96],
+  [4040, 150],
+  [4140, 280],
+  [4260, 430],
+  [4400, 520],
 ];
-
-function farRoots(c: Ctx) {
-  FALLS.forEach(([from, to, thick], i) => {
-    const y0 = wallTop(from) - 18,
-      y1 = wallFoot(to) + 8;
-    const bow = i % 2 ? 24 : -26;
-    const points: Point[] = [
-      [from, y0],
-      [from + bow, y0 + (y1 - y0) * 0.35],
-      [to + bow * 0.5, y0 + (y1 - y0) * 0.7],
-      [to, y1],
-    ];
-    const look: RootLook = {
-      from: thick,
-      to: thick,
-      flare: [0.4, 0.4],
-      seed: 1601 + i,
-      far: 0.2,
-      moss: 0.2,
-    };
-    rootlets(c, spineOf(points, look), 5, 70, 1601 + i, 0.2);
-    plantedRoot(c, points, look, { roof: true, floor: true });
-  });
+function bankTop(x: number) {
+  const i = Math.max(
+    0,
+    Math.min(BANKS.length - 2, BANKS.findIndex(([bx]) => bx > x) - 1),
+  );
+  const [ax, a] = BANKS[i],
+    [bx, b] = BANKS[i + 1];
+  const t = clamp01((x - ax) / (bx - ax));
+  const up = a + (b - a) * t * t * (3 - 2 * t);
+  const broken =
+    (fbm(x / 60, 7, 1911, 4) - 0.5) * 44 + (fbm(x / 13, 3, 1913, 3) - 0.5) * 12;
+  return hallFoot(x) - up + broken * Math.min(1, up / 80);
 }
 
-/** Everything of the hall behind its floor. */
-export function hallBack(c: Ctx) {
+/** Amber in the banks, in seams, clear of what stands before it (its light
+ *  would shine through): across, up from the floor, how big. What
+ *  glows by itself down here (light.ts). */
+export const AMBER: readonly (readonly [x: number, up: number, s: number])[] = [
+  [1882, 84, 15],
+  [1908, 62, 24],
+  [1938, 40, 12],
+  [2484, 66, 15],
+  [2506, 42, 21],
+  [2792, 66, 24],
+  [2796, 32, 13],
+  [3292, 108, 28],
+  [3266, 82, 16],
+  [3322, 86, 12],
+  [3664, 118, 24],
+  [3640, 92, 14],
+  [3690, 86, 11],
+  [4146, 168, 26],
+  [4176, 138, 16],
+];
+/** Stones in them. */
+const STONES: readonly (readonly [number, number, number])[] = [
+  [1872, 262, 16],
+  [1902, 238, 10],
+  [1968, 62, 13],
+  [2130, 58, 14],
+  [2416, 118, 12],
+  [2456, 52, 9],
+  [2806, 26, 12],
+  [2836, 48, 9],
+  [3196, 40, 12],
+  [3318, 128, 15],
+  [3346, 62, 10],
+  [3598, 72, 13],
+  [3704, 142, 16],
+  [3736, 66, 10],
+  [4066, 96, 14],
+  [4176, 220, 18],
+  [4206, 176, 11],
+  [4250, 286, 15],
+];
+
+function banks(c: Ctx, width: number) {
+  c.beginPath();
+  c.moveTo(OPENS - 20, hallFoot(OPENS) + 60);
+  for (let x = OPENS - 20; x <= width; x += 4) c.lineTo(x, bankTop(x));
+  c.lineTo(width, hallFoot(width) + 60);
+  c.closePath();
+  grain(
+    c,
+    { x: OPENS - 20, y: -140, w: width - OPENS + 20, h: 640 },
+    1.5,
+    (x, y) => {
+      const deep = y - bankTop(x);
+      const beds =
+        fbm(x / 210, y / 26 + fbm(x / 120, y / 50, 1915, 3) * 2, 1917, 4) - 0.5;
+      const clods = fbm(x / 18, y / 13, 1919, 4) - 0.5;
+      const lip = Math.exp(-deep / 9) * 0.5;
+      const col = litAt(
+        ROOTS.earth,
+        ROOTS.earthLit,
+        ROOTS.earthDeep,
+        Math.max(-1, Math.min(1, beds * 1.6 + clods * 1.1 + lip - 0.08)),
+        x,
+        y,
+      );
+      return mix(
+        col,
+        ROOTS.earthDeep,
+        clamp01(1 - (hallFoot(x) - y) / 40) * 0.4,
+      );
+    },
+  );
+  c.beginPath();
+  for (let x = OPENS - 20; x <= width; x += 4) c.lineTo(x, bankTop(x));
+  ink(c, 1.8, 0.5);
+  STONES.forEach(([x, up, s], i) =>
+    standingAt(c, x, hallFoot(x) - up, (own, px, py) =>
+      bedded(own, px, py, inUnits(s), 1921 + i, false),
+    ),
+  );
+  AMBER.forEach(([x, up, s], i) =>
+    standingAt(c, x, hallFoot(x) - up, (own, px, py) =>
+      bedded(own, px, py, inUnits(s), 1951 + i, true),
+    ),
+  );
+}
+
+/** The Coliseum's floor from underneath, as far back as the hall's wall. */
+function slabs(c: Ctx, width: number) {
   c.save();
   c.beginPath();
-  c.rect(OPENS, 0, 9999, TRAIL_H);
+  c.moveTo(OPENS, -30);
+  for (let x = OPENS; x <= width; x += 8) {
+    const [own] = toHall(x, 0);
+    c.lineTo(
+      x,
+      fromHall(0, wallTop(own))[1] + (fbm(x / 26, 5, 1923, 3) - 0.5) * 12 + 6,
+    );
+  }
+  c.lineTo(width, -30);
+  c.closePath();
   c.clip();
-  inHall(c, (own) => {
-    ceiling(own);
-    wall(own, SEAMS);
-    for (const arch of ARCHES) buriedArch(own, arch);
-  });
+  inHall(c, (own) => ceiling(own));
+  cracks(c);
   c.restore();
 }
 
-/**
- * The Long Root: out of the tunnel's roof, down along the wall and onto the
- * paved floor's rim, a thinner one leaving it. In the hall's frame.
- */
-const LONG_ROOT: readonly Point[] = [
-  [330, 196],
-  [372, 300],
-  [430, 372],
-  [520, 420],
-  [600, 470],
-  [640, 548],
-  [690, 612],
-  [780, 640],
-  [858, 642],
-];
-const LEAVES: readonly Point[] = [
-  [606, 480],
-  [588, 566],
-  [560, 624],
-  [508, 662],
-];
-function longRoot(c: Ctx) {
-  footShade(c, 720, 640, 220, 0.7);
-  footShade(c, 520, 668, 90, 0.6);
-  const limbs = [
-    limb(LONG_ROOT, {
-      from: 92,
-      to: 9,
-      seed: 501,
-      moss: 0.35,
-      worn: 1,
-      holds: 3,
-    }),
-    limb(LEAVES, { from: 40, to: 5, seed: 502, moss: 0.3, grows: 60 }),
-  ];
-  rootlets(c, limbs[0].spine, 11, 66, 511);
-  drawLimbs(c, limbs);
-  for (const { spine } of limbs) {
-    const tip = spine[spine.length - 1];
-    goesIn(c, tip.x + 4, tip.y + 3, 26);
-  }
+/** Everything of the hall behind its floor. */
+export function hallBack(c: Ctx, width: number) {
+  c.save();
+  c.beginPath();
+  c.rect(OPENS, -30, width, TRAIL_H);
+  c.clip();
+  farGallery(c, width);
+  galleryMist(c, width);
+  slabs(c, width);
+  oldStair(c);
+  banksButGate(c, width);
+  for (const { x, w, ...arch } of ARCHES)
+    standingAt(c, x, hallFoot(x), (own, px) =>
+      buriedArch(own, { ...arch, x: px, w: inUnits(w), open: true }),
+    );
+  c.restore();
+}
+
+/** The banks run up to the gate's stones and on from them, never over it. */
+function banksButGate(c: Ctx, width: number) {
+  const half = GATE.w / 2 - 6;
+  c.save();
+  c.beginPath();
+  c.rect(OPENS - 20, -30, GATE.x - half - OPENS + 20, TRAIL_H);
+  c.rect(GATE.x + half, -30, width, TRAIL_H);
+  c.clip();
+  banks(c, width);
+  c.restore();
 }
 
 /** What stands on the floor by the wall, and what comes down to it. */
 export function hallRoots(c: Ctx) {
-  inHall(c, (own) => {
-    farRoots(own);
-    beside(own);
-    held(own, () => spireFoot(own));
-    for (const [x, y, s, seed] of [
-      [2396, 640, 60, 11],
-      [2470, 652, 40, 15],
-    ] as const) {
-      footShade(own, x + s * 0.1, y + 3, s * 0.95, 0.65);
-      fallenBlock(own, x, y, s, seed);
-    }
-    longRoot(own);
-  });
-}
-
-/** Where the night comes in through the roof, and falls on the stones. */
-const CRACKS = [
-  { x: 1974, wide: 16, lands: 2050, spread: 88, to: 560 },
-  { x: 2120, wide: 9, lands: 2176, spread: 56, to: 540 },
-] as const;
-/** The light from the cracks: thin, soft, only what a night sky gives. */
-export function crackLight(c: Ctx) {
-  c.save();
-  c.globalCompositeOperation = "screen";
-  c.filter = `blur(${5 * c.getTransform().a}px)`;
-  for (const { x, wide, lands, spread, to } of CRACKS) {
-    const g = c.createLinearGradient(0, 0, 0, to);
-    g.addColorStop(0, "rgba(176,190,236,0.34)");
-    g.addColorStop(0.6, "rgba(150,166,220,0.15)");
-    g.addColorStop(1, "rgba(150,166,220,0)");
-    trace(c, [
-      [x - wide / 2, -6],
-      [x + wide / 2, -6],
-      [lands + spread / 2, to],
-      [lands - spread / 2, to],
-    ]);
-    c.fillStyle = g;
-    c.fill();
-    bloom(c, lands, to - 4, spread * 0.8, spread * 0.24, [150, 166, 220], 0.24);
-  }
-  c.restore();
+  paintRoots(c, COLUMNS);
+  spire(c);
+  paintGrownTogether(c, LONG_ROOT);
+  paintRoots(c, TRUNKS);
 }
