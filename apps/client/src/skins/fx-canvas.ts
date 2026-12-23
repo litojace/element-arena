@@ -167,6 +167,11 @@ export function canvasGraphics(ctx: CanvasRenderingContext2D) {
       path = false;
       return g;
     },
+    /** A band between two edges of as many points each, as one shape: drawn
+     *  as triangles, a canvas shows the joints between them. */
+    fillStrip(one: Pt[], other: Pt[]) {
+      return g.fillPoints([...one, ...[...other].reverse()], true);
+    },
     strokeTriangle(
       x0: number,
       y0: number,
@@ -219,8 +224,10 @@ export function canvasGraphics(ctx: CanvasRenderingContext2D) {
   };
   return g as unknown as Phaser.GameObjects.Graphics;
 }
-/** The stand-in's own calls, past Phaser's: placing a painted picture. */
+/** The stand-in's own calls, past Phaser's: placing a painted picture, and a
+ *  band without joints. */
 export type CanvasGraphics = Phaser.GameObjects.Graphics & {
+  fillStrip(one: Pt[], other: Pt[]): CanvasGraphics;
   image(
     src: CanvasImageSource & { width: number; height: number },
     x: number,

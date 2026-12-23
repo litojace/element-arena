@@ -34,8 +34,13 @@ export interface Seat {
   team?: 0 | 1;
 }
 
-export async function openMatch(browser: Browser): Promise<Page> {
+/** `baseURL`: another checkout's harness (default: this one's). */
+export async function openMatch(
+  browser: Browser,
+  baseURL?: string,
+): Promise<Page> {
   const context = await browser.newContext({
+    ...(baseURL ? { baseURL } : {}),
     viewport: VIEW,
     deviceScaleFactor: 2,
     isMobile: true,
@@ -50,6 +55,14 @@ export async function openMatch(browser: Browser): Promise<Page> {
     },
     [process.env.GRAPHICS ?? "high", process.env.MOTION === "reduced"] as const,
   );
+  // Real time and what was loaded, for measuring: the page's own clock moves
+  // only in steps and knows neither.
+  await page.addInitScript(() => {
+    (window as any).__realNow = performance.now.bind(performance);
+    (window as any).__loaded = () =>
+      real("resource").map((r: PerformanceEntry) => r.name);
+    const real = performance.getEntriesByType.bind(performance);
+  });
   await exposeBattleGame(page, "__battle");
   await page.clock.install();
   await openHub(page);

@@ -1,20 +1,22 @@
 import {
+  flatRing,
   floorShade,
   glint,
   layerAt,
+  line,
   loop,
   nearness,
   passing,
   shape,
   spot,
-  spotShade,
-  standingShade,
+  strip,
   TAU,
   turnAt,
   type AuraStage,
   type G,
   type Pt,
 } from "./aura-kit";
+import { still } from "./still-part";
 
 /**
  * Gear (Epic): a clock lies on the floor, its rim a toothed brass wheel, and
@@ -35,90 +37,114 @@ const COPPER = {
   base: 0xd9774a,
   lit: 0xffbd92,
 };
-const ENAMEL = { ink: 0x3b2a1e, shade: 0xd9c9a4, base: 0xf7ecd2 };
+const ENAMEL = {
+  ink: 0x3b2a1e,
+  shade: 0xd9c9a4,
+  base: 0xf7ecd2,
+  /** In the fighter's own shadow. */
+  dark: 0xb9ae9f,
+};
 type Metal = typeof BRASS;
 
 /** The big wheel: its body, how far its teeth stand out, how thick it is. */
 const WHEEL = { r: 49, tooth: 5.5, teeth: 16, thick: 6 };
 const DIAL = 38;
+/** How far out the fighter's own shadow lies on it. */
+const STAND = 24;
 /** The small cogs: the middle of the rim they roll on, and their own size. */
 const COG = { out: 46, r: 9.5, tooth: 3.6, teeth: 8, half: 3.2 };
 /** Each cog's metal; the copper one tells them apart as they go round. */
 const COGS: Metal[] = [BRASS, COPPER, BRASS];
 
-/** The outline of a wheel: `r` out, teeth of `tooth`, `turn` round. */
-function teeth(n: number, r: number, tooth: number, turn: number) {
-  const pts: { a: number; r: number }[] = [];
-  const step = TAU / n;
-  for (let i = 0; i < n; i++)
-    // Up its flank, along its top, down again: a tooth narrows outward.
-    for (const [k, out] of [
-      [-0.27, 0],
-      [-0.17, 1],
-      [0.17, 1],
-      [0.27, 0],
-    ])
-      pts.push({ a: turn + (i + k) * step, r: r + out * tooth });
-  return pts;
-}
+/** A wheel's teeth, from where each leaves the rim round its top and back:
+ *  a tooth narrows outward. `r` out, `turn` round. */
+const teeth = (n: number, r: number, tooth: number, turn: number) =>
+  Array.from({ length: n }, (_, i) =>
+    (
+      [
+        [-0.27, -0.6],
+        [-0.17, tooth],
+        [0.17, tooth],
+        [0.27, -0.6],
+      ] as const
+    ).map(([k, out]) => ({ a: turn + ((i + k) / n) * TAU, r: r + out })),
+  );
 
+type Ring = [r0: number, r1: number, color: number, from?: number, to?: number];
+const ring = (g: G, s: AuraStage, [r0, r1, color, from, to]: Ring) =>
+  flatRing(g, s, [r0, r1], WHEEL.thick, color, {
+    from,
+    to,
+    n: to === undefined ? 24 : 8,
+  });
+/** The wheel's round body, seen under the near edge, up to the dark line its
+ *  teeth stand on. */
+function body(g: G, s: AuraStage) {
+  const { r, thick } = WHEEL,
+    side = (h: number) => line((a) => spot(s, a, r, h), 0, Math.PI, 12);
+  floorShade(s, r + WHEEL.tooth, 0.42);
+  strip(g, side(-2.4), side(-0.6), BRASS.ink);
+  strip(g, side(-0.8), side(thick), BRASS.deep);
+  ring(g, s, [r - 1, r + 1.1, BRASS.ink]);
+}
 function wheel(s: AuraStage, turn: number) {
   const g = s.back,
-    rim = teeth(WHEEL.teeth, WHEEL.r, WHEEL.tooth, turn),
-    at = (h: number, grow = 0) => rim.map((p) => spot(s, p.a, p.r + grow, h));
-  floorShade(s, WHEEL.r + WHEEL.tooth, 0.42);
-  // Its side, seen under the near edge, then its face.
-  shape(g, at(-1, 1.6), BRASS.ink);
-  shape(g, at(0.5), BRASS.deep);
-  // The near teeth's own ends catch some light: the gaps stay dark.
-  for (let i = 0; i < WHEEL.teeth; i++) {
-    const [p, q] = [rim[i * 4 + 1], rim[i * 4 + 2]];
-    if (nearness((p.a + q.a) / 2) < 0.1) continue;
-    shape(
-      g,
-      [
-        spot(s, p.a, p.r, 0.5),
-        spot(s, q.a, q.r, 0.5),
-        spot(s, q.a, q.r, WHEEL.thick),
-        spot(s, p.a, p.r, WHEEL.thick),
-      ],
-      BRASS.shade,
-    );
+    { r, thick } = WHEEL;
+  still(g, s, "gear body", body);
+  for (const tooth of teeth(WHEEL.teeth, r, WHEEL.tooth, turn)) {
+    const mid = (tooth[1].a + tooth[2].a) / 2,
+      /** Its outline, `grow` past it. */
+      grown = (h: number, grow: number) =>
+        tooth.map((p, i) =>
+          spot(
+            s,
+            p.a + (i < 2 ? -grow : grow) / r,
+            p.r + (i % 3 ? grow : 0),
+            h,
+          ),
+        );
+    const [, p, q] = tooth;
+    if (nearness(mid) > 0.1) {
+      // Its end, and the dark round it.
+      const end = (h: number, grow: number) => [
+        spot(s, p.a - grow / r, p.r + grow, h),
+        spot(s, q.a + grow / r, q.r + grow, h),
+      ];
+      strip(g, end(-2, 0.6), end(-0.4, 0.6), BRASS.ink);
+      strip(g, end(-0.4, 0), end(thick, 0), BRASS.shade);
+    }
+    shape(g, grown(thick, 1.2), BRASS.ink);
+    shape(g, grown(thick, 0), BRASS.base);
   }
-  shape(g, at(WHEEL.thick - 0.4, 0.8), BRASS.ink);
-  shape(g, at(WHEEL.thick), BRASS.base);
-  // Light on the far left of the rim, shade on the near right.
-  const arc = (r0: number, r1: number, a0: number, a1: number, n = 12) => [
-    ...Array.from({ length: n + 1 }, (_, i) =>
-      spot(s, a0 + ((a1 - a0) * i) / n, r1, WHEEL.thick),
-    ),
-    ...Array.from({ length: n + 1 }, (_, i) =>
-      spot(s, a1 - ((a1 - a0) * i) / n, r0, WHEEL.thick),
-    ),
-  ];
-  shape(g, arc(44.5, 48.5, 0.92 * Math.PI, 1.62 * Math.PI), BRASS.lit);
-  shape(g, arc(41, 48.5, -0.12 * Math.PI, 0.5 * Math.PI), BRASS.shade);
+  still(g, s, "gear face", face);
 }
 
-function dial(s: AuraStage) {
-  const g = s.back,
-    h = WHEEL.thick;
+/** The body's face, light on its far left and shade on its near right, and
+ *  the dial set in it. */
+function face(g: G, s: AuraStage) {
+  const { r, thick: h } = WHEEL;
+  ring(g, s, [DIAL, r - 0.2, BRASS.base]);
+  ring(g, s, [44.5, 48.5, BRASS.lit, 0.92 * Math.PI, 1.62 * Math.PI]);
+  ring(g, s, [41, 48.5, BRASS.shade, -0.12 * Math.PI, 0.5 * Math.PI]);
+  flatRing(g, s, [STAND, DIAL], h, ENAMEL.base);
+  shape(
+    g,
+    loop(s, () => STAND, 24, h),
+    ENAMEL.dark,
+  );
   // Sunk in the brass: its far edge throws a line of shade on it.
-  shape(
-    g,
-    loop(s, () => DIAL + 2, 28, h),
-    BRASS.ink,
-  );
-  shape(
-    g,
-    loop(s, () => DIAL, 28, h),
-    ENAMEL.shade,
-  );
-  shape(
-    g,
-    loop(s, () => DIAL - 1, 28, h).map((p) => ({ x: p.x, y: p.y + 1.4 })),
-    ENAMEL.base,
-  );
+  const sunk = (down: number) =>
+    line(
+      (a) => {
+        const p = spot(s, a, DIAL, h);
+        return { x: p.x, y: p.y + down * nearness(a) };
+      },
+      Math.PI,
+      TAU,
+      12,
+    );
+  strip(g, sunk(0), sunk(-2.6), ENAMEL.shade);
+  flatRing(g, s, [DIAL - 0.6, DIAL + 1.6], h, ENAMEL.ink);
   // Twelve hours, the quarters broad.
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU,
@@ -163,73 +189,111 @@ function hand(s: AuraStage, a: number, long: number, half: number) {
   shape(s.back, pts, 0x263a63);
 }
 
+/** A cog as cut from a sheet, round its axle: worked out once, then only
+ *  turned and stood up. `grow` past its outline: 0 its metal, more its ink. */
+const cut = (grow: number) => {
+  const { r, tooth, teeth: n } = COG,
+    at = (b: number, q: number): Pt => ({
+      x: Math.cos(b) * q,
+      y: Math.sin(b) * q,
+    }),
+    rim = teeth(n, r, tooth, 0);
+  return {
+    grow,
+    /** Its round body, out to its edge from as far in as it shows. */
+    edge: line((b) => at(b, r + grow), 0, TAU, 12),
+    inner: line((b) => at(b, r - 1), 0, TAU, 12),
+    teeth: rim.map((t) =>
+      t.map((p, i) =>
+        at(p.a + ((i < 2 ? -1 : 1) * grow) / r, p.r + (i % 3 ? grow : 0)),
+      ),
+    ),
+    /** The two ends of each tooth's top. */
+    tops: rim.map(([, p, q]) => [
+      at(p.a - grow * 0.07, r + tooth + grow),
+      at(q.a + grow * 0.07, r + tooth + grow),
+    ]),
+  };
+};
+const METAL = cut(0),
+  INK = cut(1.4);
+/** Light on the upper half of a face, shade low down: from `from` round. */
+const crescent = (from: number, k0: number, k1: number) =>
+  [k1, k0].map((k) =>
+    line(
+      (b) => ({ x: Math.cos(b) * COG.r * k, y: Math.sin(b) * COG.r * k }),
+      from,
+      from + 2.4,
+      4,
+    ),
+  );
+const LIT = crescent(0.9, 0.72, 0.98),
+  SHADED = crescent(3.9, 0.66, 0.98);
+const hub = (k: number, n: number) =>
+  Array.from({ length: n }, (_, i) => ({
+    x: Math.cos((i / n) * TAU) * COG.r * k,
+    y: Math.sin((i / n) * TAU) * COG.r * k,
+  }));
+// Five holes would be specks: one dark hub with a bright axle.
+const HUB = hub(0.46, 8),
+  AXLE = hub(0.26, 5);
+
 /** A cog standing on the rim at `a`, its axle toward the fighter. */
 function cog(g: G, s: AuraStage, a: number, spin: number, m: Metal) {
   const { r, tooth, half } = COG,
+    [ca, sa] = [Math.cos(a), Math.sin(a)],
+    [cs, ss] = [Math.cos(spin), Math.sin(spin)],
     up = WHEEL.thick + r + tooth * 0.4,
-    // On its face: `q` out from the axle at `b`; `d` along the axle.
-    at = (b: number, q: number, d: number): Pt => {
-      const along = Math.cos(b) * q,
-        p = spot(s, a, COG.out + d, up + Math.sin(b) * q);
-      return {
-        x: p.x - Math.sin(a) * along,
-        y: p.y + Math.cos(a) * along * s.flat,
+    /** Stood up `d` along the axle from its middle, turned by its spin. */
+    stand = (d: number, turned = true) => {
+      const o = spot(s, a, COG.out + d, up),
+        [c, n] = turned ? [cs, ss] : [1, 0];
+      return (p: Pt): Pt => {
+        const along = p.x * c - p.y * n;
+        return {
+          x: o.x - sa * along,
+          y: o.y + ca * along * s.flat - (p.x * n + p.y * c),
+        };
       };
     },
     // The face turned to the camera: outside in front, inside at the back.
-    face = nearness(a) > 0 ? half : -half,
-    rim = teeth(COG.teeth, r, tooth, spin),
-    wheelAt = (d: number, grow = 0) => rim.map((p) => at(p.a, p.r + grow, d)),
-    disc = (q: number, d: number, n = 12) =>
-      Array.from({ length: n }, (_, i) => at((i / n) * TAU, q, d));
-  spotShade(g, s, spot(s, a, COG.out, WHEEL.thick), 20, 0.35);
+    face = nearness(a) > 0 ? half : -half;
+  const flat = (d: number, of: typeof INK, tone: number) => {
+    const at = stand(d);
+    // The ink is a rim: the metal covers the rest.
+    if (of === INK) strip(g, of.edge.map(at), of.inner.map(at), tone);
+    else shape(g, of.edge.slice(1).map(at), tone);
+    for (const tooth of of.teeth) shape(g, tooth.map(at), tone);
+  };
   // Its thickness: the barrel between the two faces, and each tooth's top,
   // which is most of what shows when it is seen edge-on.
-  const barrel = (grow: number, tone: number) => {
+  const barrel = ({ grow, tops }: typeof INK, tone: number) => {
     const d = face * (1 + grow * 0.12),
-      up = Math.PI / 2,
-      q = r + grow;
-    shape(
-      g,
-      [at(up, q, -d), at(up, q, d), at(-up, q, d), at(-up, q, -d)],
-      tone,
-    );
-    for (let i = 0; i < COG.teeth; i++) {
-      const [b0, b1] = [rim[i * 4 + 1].a, rim[i * 4 + 2].a],
-        top = r + tooth + grow,
-        more = grow * 0.07;
-      shape(
-        g,
-        [
-          at(b0 - more, top, -d),
-          at(b1 + more, top, -d),
-          at(b1 + more, top, d),
-          at(b0 - more, top, d),
-        ],
-        tone,
-      );
-    }
+      ends = [
+        { x: 0, y: r + grow },
+        { x: 0, y: -r - grow },
+      ];
+    strip(g, ends.map(stand(-d, false)), ends.map(stand(d, false)), tone);
+    const [back, front] = [stand(-d), stand(d)];
+    for (const top of tops) strip(g, top.map(back), top.map(front), tone);
   };
-  // Seen square on, the barrel hides behind the face.
-  const side = Math.abs(Math.cos(a)) > 0.35;
-  shape(g, wheelAt(-face, 1.4), m.ink);
-  if (side) barrel(1.4, m.ink);
-  shape(g, wheelAt(face, 1.4), m.ink);
-  shape(g, wheelAt(-face), m.deep);
-  if (side) barrel(0, m.deep);
-  shape(g, wheelAt(face), m.base);
-  // Light on the upper half of the face, shade low down.
-  const crescent = (from: number, q0: number, q1: number) => [
-    ...Array.from({ length: 7 }, (_, i) => at(from + (i / 6) * 2.4, q1, face)),
-    ...Array.from({ length: 7 }, (_, i) =>
-      at(from + 2.4 - (i / 6) * 2.4, q0, face),
-    ),
-  ];
-  shape(g, crescent(0.9, r * 0.72, r * 0.98), m.lit);
-  shape(g, crescent(3.9, r * 0.66, r * 0.98), m.shade);
-  // Five holes would be specks: one dark hub with a bright axle.
-  shape(g, disc(r * 0.46, face), m.ink);
-  shape(g, disc(r * 0.26, face, 8), m.lit);
+  // Seen square on, the face hides the barrel and the back.
+  const side = Math.abs(ca) > 0.35;
+  if (side) barrel(INK, m.ink);
+  flat(face, INK, m.ink);
+  if (side) {
+    flat(-face, METAL, m.deep);
+    barrel(METAL, m.deep);
+  }
+  flat(face, METAL, m.base);
+  // The light stays where it is while the cog turns.
+  const at = stand(face, false),
+    onFace = ([one, other]: Pt[][], tone: number) =>
+      strip(g, one.map(at), other.map(at), tone);
+  onFace(LIT, m.lit);
+  onFace(SHADED, m.shade);
+  shape(g, HUB.map(at), m.ink);
+  shape(g, AXLE.map(at), m.lit);
 }
 
 export function drawGear(s: AuraStage) {
@@ -237,10 +301,8 @@ export function drawGear(s: AuraStage) {
   // The cogs go round one way; the wheel they roll on creeps the other.
   const creep = -turn / 4;
   wheel(s, creep);
-  dial(s);
   hand(s, turn * 2 - 0.5, 33, 2.2);
   hand(s, turn / 2 + 2.4, 24, 3);
-  standingShade(s, 60, 0.36);
   const places = COGS.map((m, i) => ({
     m,
     a: turn + (i / COGS.length) * TAU + 0.6,

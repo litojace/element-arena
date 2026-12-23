@@ -1,18 +1,21 @@
 import { hash, mix } from "../fx-timing";
 import {
+  blendStrip,
   floorShade,
   glint,
-  loop,
+  line,
   passing,
   shape,
   spot,
-  standingShade,
+  strip,
   swing,
   TAU,
   type AuraStage,
   type G,
   type Pt,
+  type Tone,
 } from "./aura-kit";
+import { still } from "./still-part";
 
 /**
  * Northern lights (Mythical): one unbroken curtain of light stands round the
@@ -32,12 +35,13 @@ const ICE = {
   side: 0x5fa6cc,
   base: 0xa9dcf0,
   lit: 0xe9fbff,
-  deep: 0x3d7fae,
+  heart: 0x6eaacb,
+  dark: 0x51809f,
 };
-const FLOE = { r: 55, thick: 5 };
+const FLOE = { r: 54, thick: 5 };
 
 /** The curtain's folds: columns from one end to the other. */
-const COLUMNS = 52;
+const COLUMNS = 34;
 /** Open in front: where its left end stands, and how far round it goes. */
 const START = 0.66 * Math.PI,
   ROUND = 0.84 * TAU;
@@ -48,8 +52,8 @@ interface Column {
   foot: Pt;
   /** How tall it stands. */
   tall: number;
-  /** How far along the cloth it is, 0 to 1. */
-  k: number;
+  /** Which it is along the cloth. */
+  i: number;
   /** How edge-on the cloth is here, 0 to 1: light gathers in a fold. */
   fold: number;
 }
@@ -74,7 +78,7 @@ function curtain(s: AuraStage): Column[] {
       tall = 73 * climb * ends * (1 + 0.1 * sway + 0.09 * wave * behind);
     return {
       a,
-      k,
+      i,
       foot: spot(s, bend, 52 + 5.5 * wave, FLOE.thick),
       tall,
       fold: 0.5 + 0.5 * Math.cos(k * TAU * 6 + slow + 0.6),
@@ -82,50 +86,42 @@ function curtain(s: AuraStage): Column[] {
   });
 }
 
-/** The cloth between two heights (shares of each column's own). Its upper
- *  edge breaks into streaks, each layer's its own, so the light thins out
- *  upward instead of ending in lines. */
-const cloth = (cols: Column[], low: number, high: number, seed: number) => {
-  const at = (c: Column, h: number): Pt => ({
-    x: c.foot.x,
-    y: c.foot.y - c.tall * h,
-  });
-  return [
-    ...cols.map((c) => at(c, low)),
-    ...cols
-      .map((c) =>
-        at(
-          c,
-          high *
-            (0.92 +
-              0.09 * Math.sin(c.k * TAU * 5 + seed * 2.1) +
-              0.06 * Math.sin(c.k * TAU * 9 - seed * 1.3)),
-        ),
-      )
-      .reverse(),
-  ];
-};
-
-/** Each layer of light: from `low` up to `high`, its color and strength. */
-const LAYERS: [number, number, keyof typeof LIGHT, number][] = [
-  [0.4, 1.12, "pink", 0.14],
-  [0.32, 1.02, "violet", 0.22],
-  [0.26, 0.92, "violet", 0.24],
-  [0.18, 0.81, "violet", 0.26],
-  [0.1, 0.69, "teal", 0.34],
-  [0.04, 0.56, "teal", 0.34],
-  [0, 0.42, "green", 0.44],
-  [0, 0.24, "green", 0.5],
+/** The light from the ice up: at which share of the cloth's height it has
+ *  which tone. Between them it blends, and it ends in nothing. */
+const LAYERS: [number, Tone][] = [
+  [0, [0x2fe59a, 0.92]],
+  [0.36, [0x25bfd2, 0.74]],
+  [0.68, [0x8a62ff, 0.5]],
+  [1.12, [0xff7fd8, 0]],
 ];
+
+/** A line along the cloth, `h` of the way up. The higher, the more it breaks
+ *  into streaks, each line its own. */
+const across = (cols: Column[], h: number, seed: number): Pt[] =>
+  cols.map((c) => ({
+    x: c.foot.x,
+    y: c.foot.y - c.tall * h * STREAKS[seed][c.i],
+  }));
+const STREAKS = LAYERS.map((_, seed) =>
+  Array.from({ length: COLUMNS + 1 }, (_, i) => {
+    const k = (i / COLUMNS) * TAU;
+    return (
+      1 +
+      0.12 * Math.sin(k * 5 + seed * 2.1) +
+      0.08 * Math.sin(k * 9 - seed * 1.3)
+    );
+  }),
+);
 
 /** How thick the hem's thread is: it runs out with the cloth. */
 const hem = (c: Column) => Math.min(1, c.tall / 24);
 
 function light(g: G, cols: Column[], lavish: boolean) {
   if (cols.length < 2) return;
-  LAYERS.forEach(([low, high, tone, alpha], i) => {
-    if (i || lavish) shape(g, cloth(cols, low, high, i), LIGHT[tone], alpha);
-  });
+  for (let i = 1; i < LAYERS.length; i++) {
+    const [[low, from], [high, to]] = [LAYERS[i - 1], LAYERS[i]];
+    blendStrip(g, across(cols, low, i - 1), across(cols, high, i), from, to);
+  }
   // Rays stand where the folds turn edge-on, brighter and taller.
   cols.forEach((c, i) => {
     if (c.fold < 0.72 || i === 0 || i === cols.length - 1) return;
@@ -151,68 +147,55 @@ function light(g: G, cols: Column[], lavish: boolean) {
       );
   });
   // The hem: a bright thread along the ice.
-  shape(
+  strip(
     g,
-    [
-      ...cols.map((c) => ({ x: c.foot.x, y: c.foot.y + 0.9 * hem(c) })),
-      ...cols
-        .map((c) => ({ x: c.foot.x, y: c.foot.y - 1.7 * hem(c) }))
-        .reverse(),
-    ],
+    cols.map((c) => ({ x: c.foot.x, y: c.foot.y + 0.9 * hem(c) })),
+    cols.map((c) => ({ x: c.foot.x, y: c.foot.y - 1.7 * hem(c) })),
     LIGHT.hem,
     0.95,
   );
 }
 
-function floe(s: AuraStage) {
-  const g = s.back,
-    // A broken edge, the same every frame.
-    edge = (a: number) => FLOE.r + 3.4 * hash(Math.round((a / TAU) * 15)) + 1;
+function floe(g: G, s: AuraStage) {
+  const // A broken edge, the same every frame.
+    edge = (a: number) =>
+      FLOE.r + 3.4 * hash(Math.round((a / TAU) * 15) % 15) + 1;
   floorShade(s, FLOE.r + 4, 0.36);
-  shape(
-    g,
-    loop(s, (a) => edge(a) + 1.4, 15, -1),
-    ICE.ink,
-  );
-  shape(g, loop(s, edge, 15, 0), ICE.side);
-  shape(
-    g,
-    loop(s, (a) => edge(a) + 0.4, 15, FLOE.thick),
-    ICE.lit,
-  );
-  shape(
-    g,
-    loop(s, (a) => edge(a) - 2.6, 15, FLOE.thick),
-    ICE.base,
-  );
-  shape(
-    g,
-    loop(s, (a) => edge(a) - 10, 15, FLOE.thick),
-    ICE.deep,
-    0.55,
-  );
+  const at = (grow: number, h: number, from = 0, to = TAU, n = 15) =>
+    line((a) => spot(s, a, edge(a) + grow, h), from, to, n);
+  const near = [0, (8 / 15) * TAU, 8] as const;
+  // Its thickness shows on the near side only.
+  strip(g, at(1.4, -1.4, ...near), at(1, 0, ...near), ICE.ink);
+  strip(g, at(0, -0.4, ...near), at(0, FLOE.thick, ...near), ICE.side);
+  // From its bright rim inward.
+  const far = [(7 / 15) * TAU, TAU, 8] as const;
+  strip(g, at(1.6, FLOE.thick, ...far), at(0, FLOE.thick, ...far), ICE.ink);
+  strip(g, at(0.4, FLOE.thick), at(-2.6, FLOE.thick), ICE.lit);
+  strip(g, at(-2.4, FLOE.thick), at(-10, FLOE.thick), ICE.base);
+  strip(g, at(-9.8, FLOE.thick), at(-31, FLOE.thick), ICE.heart);
+  // The fighter's own shadow in it.
+  shape(g, at(-30.6, FLOE.thick).slice(1), ICE.dark);
 }
 
 export function drawNorthernLights(s: AuraStage) {
   const cols = curtain(s);
-  floe(s);
+  still(s.back, s, "northern-lights floe", floe);
   // Its reflection: the cloth again, upside down in the ice, kept inside.
   const glow = 0.5 + 0.08 * swing(s, 4500);
-  const inside = (k: number) => (c: Column) => ({
-    x: mix(c.foot.x, s.x, k),
-    y: mix(c.foot.y, s.y - FLOE.thick, k),
-  });
-  for (const [k, tone, alpha] of [
-    [0.44, LIGHT.violet, 0.22],
-    [0.3, LIGHT.teal, 0.26],
-    [0.16, LIGHT.green, 0.4],
-  ] as const)
-    shape(
-      s.back,
-      [...cols.map(inside(0)), ...cols.map(inside(k)).reverse()],
-      tone,
-      alpha * glow * 1.6,
-    );
+  const inside = (k: number) =>
+    cols
+      .filter((_, i) => i % 2 === 0)
+      .map((c) => ({
+        x: mix(c.foot.x, s.x, k),
+        y: mix(c.foot.y, s.y - FLOE.thick, k),
+      }));
+  blendStrip(
+    s.back,
+    inside(0),
+    inside(0.3),
+    [LIGHT.green, 0.9 * glow],
+    [LIGHT.teal, 0],
+  );
   // A streak of light on the ice, and the fighter's shadow on it.
   shape(
     s.back,
@@ -225,7 +208,6 @@ export function drawNorthernLights(s: AuraStage) {
     ICE.lit,
     0.7,
   );
-  standingShade(s, 60, 0.34);
   // The curtain, cut where it comes past the fighter's sides.
   const left = cols.findIndex((c) => Math.sin(c.a) < 0),
     right = cols.findIndex((c, i) => i > left && Math.sin(c.a) > 0);

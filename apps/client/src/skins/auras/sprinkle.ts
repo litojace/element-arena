@@ -1,17 +1,20 @@
 import {
-  band,
   floorShade,
   glint,
   HALVES,
+  holeShade,
+  line,
   passing,
   shape,
   spot,
+  strip,
   TAU,
   turnAt,
   type AuraStage,
   type G,
   type Pt,
 } from "./aura-kit";
+import { still } from "./still-part";
 
 /**
  * Sprinkle (Rare): the fighter stands in the hole of a thick doughnut, pink
@@ -27,7 +30,7 @@ const RING = { r: 46, wide: 14.5, high: 10, up: 9 };
 const tall = (s: AuraStage) =>
   Math.min(1, (RING.r * s.flat) / (RING.up + RING.high));
 const DOUGH = { ink: 0x6b3413, shade: 0xc07a35, base: 0xeab068, lit: 0xf9d9a0 };
-const GLAZE = { ink: 0xb4306f, shade: 0xe9579a, base: 0xff86ba, lit: 0xffc3de };
+const GLAZE = { ink: 0xb4306f, shade: 0xef63a2, base: 0xff86ba, lit: 0xffc3de };
 const SUGAR = [0xffe14d, 0x57c8ff, 0xffffff, 0x7be36a, 0xb27bff, 0xff5a5a];
 const SPRINKLES = 22;
 const deg = Math.PI / 180;
@@ -83,110 +86,98 @@ function sprinkle(g: G, s: AuraStage, i: number, a: number) {
   shape(g, quad, c);
 }
 
+/** Where the dough turns from its lit side to its underside. */
+const UNDER = -38 * deg;
+/** Where the glaze, past its drips, curves from its side to its top. */
+const CURVE = 34;
+/** Past either edge of what the camera sees. */
+const PAST = 9;
+
+type Half = (typeof HALVES)[number];
+type Line = number | ((a: number) => number);
+/** A line along the half's ring, at `f` round the dough. */
+const along = (
+  s: AuraStage,
+  [from, to]: readonly [number, number],
+  f: Line,
+  grow = 0,
+  n = 13,
+) =>
+  line(
+    (a) => skin(s, a, seen(s, a, typeof f === "number" ? f : f(a)), grow),
+    from,
+    to,
+    n,
+  );
+
+/** The dough under the glaze. From the outer edge inward, each color beside
+ *  the last. */
+function dough(g: G, s: AuraStage, { near, from, to, ink }: Half) {
+  const at = (f: Line, grow = 0) => along(s, [from, to], f, grow);
+  strip(g, along(s, ink, -PAST, 1.7), along(s, ink, -PAST, -0.6), DOUGH.ink);
+  // Its underside shows from low down only.
+  if (near && s.flat < 0.5) strip(g, at(-PAST), at(UNDER), DOUGH.shade);
+  // As far up as the shortest drip leaves it bare.
+  strip(g, at(near ? UNDER : -PAST), at(27 * deg), DOUGH.base);
+}
+/** The glaze above its drips, and the hole's wall. */
+function top(g: G, s: AuraStage, { near, from, to, ink }: Half) {
+  const at = (f: Line, grow = 0) => along(s, [from, to], f, grow);
+  // In steps round the dough: one band from side to side would cut straight
+  // through its crown and leave a hole where the two halves meet.
+  for (const [low, high, tone] of [
+    [CURVE - 1, 86, GLAZE.base],
+    [84, 141, GLAZE.base],
+    [139, 188, near ? GLAZE.base : GLAZE.shade],
+  ])
+    strip(g, at(low * deg, 1), at(high * deg, 1), tone);
+  if (!near) {
+    // Down the hole's far wall: the glaze's edge, then dough.
+    strip(g, at(186 * deg, 0.8), at(197 * deg, 0.8), GLAZE.ink);
+    strip(g, at(196 * deg), at(PAST), DOUGH.shade);
+  }
+  // The hole's own outline.
+  const hole = (grow: number) =>
+    line(
+      (a) => skin(s, a, seen(s, a, PAST), grow * rim(a)),
+      ink[0],
+      ink[1],
+      13,
+    );
+  strip(g, hole(1.7), hole(-0.4), DOUGH.ink);
+  // Light along its crown.
+  const crown = near
+    ? ([0.62 * Math.PI, 0.95 * Math.PI] as const)
+    : ([1.04 * Math.PI, 1.62 * Math.PI] as const);
+  strip(
+    g,
+    along(s, crown, 74 * deg, 1.2, 8),
+    along(s, crown, 98 * deg, 1.2, 8),
+    GLAZE.lit,
+  );
+}
+
 export function drawSprinkle(s: AuraStage) {
   const turn = turnAt(s);
-  floorShade(s, RING.r + RING.wide + 1, 0.4);
-  for (const { near, from, to, ink } of HALVES) {
-    const g = near ? s.front : s.back,
-      n = 18,
-      part = (
-        outer: (a: number) => number,
-        inner: (a: number) => number,
-        grow = 0,
-        [a0, a1]: readonly [number, number] = [from, to],
-        steps = n,
-      ) =>
-        band(
-          (a) => skin(s, a, seen(s, a, outer(a)), grow),
-          (a) => skin(s, a, seen(s, a, inner(a)), grow * rim(a)),
-          a0,
-          a1,
-          steps,
-        );
-    const all = 9;
-    shape(
+  still(s.back, s, "sprinkle floor", (_, s) => {
+    holeShade(s, RING.r - RING.wide * 0.7);
+    floorShade(s, RING.r + RING.wide + 1, 0.4);
+  });
+  for (const half of HALVES) {
+    const { near, from, to } = half,
+      g = near ? s.front : s.back;
+    still(g, s, `sprinkle dough ${near}`, (g, s) => dough(g, s, half));
+    // The drips go round with the doughnut.
+    const drips = (more: number, grow: number) =>
+      along(s, [from, to], (a) => drip(a - turn) + more * deg, grow, 20);
+    strip(g, drips(-9, 0.8), drips(2, 0.8), GLAZE.ink);
+    strip(
       g,
-      part(
-        () => -all,
-        () => all,
-        1.7,
-        ink,
-      ),
-      DOUGH.ink,
+      drips(0, 1),
+      along(s, [from, to], CURVE * deg, 1, 20),
+      near ? GLAZE.shade : GLAZE.base,
     );
-    shape(
-      g,
-      part(
-        () => -all,
-        () => all,
-      ),
-      DOUGH.base,
-    );
-    if (near)
-      shape(
-        g,
-        part(
-          () => -all,
-          () => -38 * deg,
-        ),
-        DOUGH.shade,
-      );
-    // The glaze, its thick edge dark under it.
-    const outer = (a: number) => drip(a - turn);
-    shape(
-      g,
-      part(
-        (a) => outer(a) - 9 * deg,
-        () => 196 * deg,
-        0.6,
-        ink,
-        30,
-      ),
-      GLAZE.ink,
-    );
-    shape(
-      g,
-      part(outer, () => 188 * deg, 1, [from, to], 30),
-      GLAZE.base,
-    );
-    // Shade where it curves down, and light along its crown.
-    if (near)
-      shape(
-        g,
-        part(
-          (a) => outer(a) + 2 * deg,
-          () => 34 * deg,
-          1,
-        ),
-        GLAZE.shade,
-        0.75,
-      );
-    else
-      shape(
-        g,
-        part(
-          () => 140 * deg,
-          () => 186 * deg,
-          1,
-        ),
-        GLAZE.shade,
-        0.75,
-      );
-    const crown = near
-      ? ([0.62 * Math.PI, 0.95 * Math.PI] as const)
-      : ([1.04 * Math.PI, 1.62 * Math.PI] as const);
-    shape(
-      g,
-      part(
-        () => 74 * deg,
-        () => 98 * deg,
-        1.2,
-        crown,
-        9,
-      ),
-      GLAZE.lit,
-      0.95,
-    );
+    still(g, s, `sprinkle top ${near}`, (g, s) => top(g, s, half));
     for (let i = 0; i < SPRINKLES; i++) {
       const a = (((i / SPRINKLES) * TAU + turn) % TAU) + (i % 2) * 0.09;
       if (Math.sin(a) > 0 === near) sprinkle(g, s, i, a);

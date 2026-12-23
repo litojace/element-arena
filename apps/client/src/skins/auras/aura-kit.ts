@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { auraTurn } from "../aura-turn";
+import type { CanvasGraphics } from "../fx-canvas";
 
 /**
  * Tools the Shop's auras are drawn with (docs/shop-auras.md). Tools only: no
@@ -7,6 +8,11 @@ import { auraTurn } from "../aura-turn";
  *
  * Aura units: the fighter's shadow is 48 to each side, the ring that marks
  * its team lies at about 73, and the fighter is about 150 tall.
+ *
+ * What a match pays for is the floor painted (twice where two shapes lie on
+ * each other), the triangles and how long their edges are, and shapes that
+ * aren't convex, which are cut up anew every frame. So colors lie side by side in bands (`strip`), not as
+ * whole shapes stacked up, and what is hidden isn't drawn.
  */
 export type G = Phaser.GameObjects.Graphics;
 export type Pt = { x: number; y: number };
@@ -56,10 +62,34 @@ export const turnAt = (s: AuraStage) => auraTurn(s.t);
 export const swing = (s: AuraStage, ms: number, phase = 0) =>
   Math.sin((s.t / ms + phase) * TAU);
 
-/** A filled shape. */
+/** A convex shape as triangles: every other corner cut off, again and again.
+ *  Fat triangles draw faster than a fan's long splinters. */
+export function cutUp(g: G, pts: Pt[]) {
+  let left = pts;
+  while (left.length > 3) {
+    const n = left.length;
+    for (let i = 0; i + 1 < n; i += 2) {
+      const [p, q, r] = [left[i], left[i + 1], left[(i + 2) % n]];
+      g.fillTriangle(p.x, p.y, q.x, q.y, r.x, r.y);
+    }
+    left = left.filter((_, i) => i % 2 === 0);
+  }
+  if (left.length === 3)
+    g.fillTriangle(
+      left[0].x,
+      left[0].y,
+      left[1].x,
+      left[1].y,
+      left[2].x,
+      left[2].y,
+    );
+}
+/** A filled shape. It must be convex: a match never asks. */
 export function shape(g: G, pts: Pt[], color: number, alpha = 1) {
   if (pts.length < 3 || alpha <= 0) return;
-  g.fillStyle(color, alpha).fillPoints(pts, true);
+  g.fillStyle(color, alpha);
+  if ((g as CanvasGraphics).fillStrip) g.fillPoints(pts, true);
+  else cutUp(g, pts);
 }
 /** A closed loop on the floor (or `h` over it), `r` out at each angle. */
 export const loop = (
@@ -86,31 +116,108 @@ export const HALVES = [
   },
   { near: true, from: 0, to: Math.PI, ink: [0.03, Math.PI - 0.03] },
 ] as const;
-/** A band between two edges, from angle `from` to `to`. */
-export function band(
-  outer: (a: number) => Pt,
-  inner: (a: number) => Pt,
+/** An edge, sampled from angle `from` to `to` in `n` steps. */
+export const line = (
+  at: (a: number) => Pt,
   from: number,
   to: number,
   n: number,
-): Pt[] {
-  const side = (edge: (a: number) => Pt) =>
-    Array.from({ length: n + 1 }, (_, i) => edge(from + ((to - from) * i) / n));
-  return [...side(outer), ...side(inner).reverse()];
+): Pt[] =>
+  Array.from({ length: n + 1 }, (_, i) => at(from + ((to - from) * i) / n));
+/** The band between two edges of as many points each. */
+export function strip(g: G, one: Pt[], other: Pt[], color: number, alpha = 1) {
+  if (one.length < 2 || alpha <= 0) return;
+  g.fillStyle(color, alpha);
+  const canvas = g as CanvasGraphics;
+  if (canvas.fillStrip) {
+    canvas.fillStrip(one, other);
+    return;
+  }
+  for (let i = 1; i < one.length; i++) {
+    const [p, q, r, t] = [one[i - 1], one[i], other[i - 1], other[i]];
+    g.fillTriangle(p.x, p.y, q.x, q.y, r.x, r.y);
+    g.fillTriangle(q.x, q.y, t.x, t.y, r.x, r.y);
+  }
 }
+/** A color and how strong it is. */
+export type Tone = readonly [color: number, alpha: number];
+const between = ([c0, a0]: Tone, [c1, a1]: Tone, k: number): Tone => {
+  const at = (shift: number) => {
+    const [p, q] = [(c0 >> shift) & 255, (c1 >> shift) & 255];
+    return Math.round(p + (q - p) * k) << shift;
+  };
+  return [at(16) | at(8) | at(0), a0 + (a1 - a0) * k];
+};
+/** How many even bands stand in for a blend on a menu's canvas. */
+const BLEND = 6;
+/** A band that blends from the tone of one edge to that of the other. */
+export function blendStrip(g: G, one: Pt[], other: Pt[], from: Tone, to: Tone) {
+  if (one.length < 2) return;
+  if ((g as CanvasGraphics).fillStrip) {
+    const edge = (k: number) =>
+      one.map((p, i) => ({
+        x: p.x + (other[i].x - p.x) * k,
+        y: p.y + (other[i].y - p.y) * k,
+      }));
+    for (let i = 0; i < BLEND; i++)
+      strip(
+        g,
+        edge(i / BLEND),
+        edge((i + 1) / BLEND),
+        ...between(from, to, (i + 0.5) / BLEND),
+      );
+    return;
+  }
+  // A triangle's three corners take the style's first three tones.
+  const half = (a: Tone, b: Tone, near: Pt[], far: Pt[], step: 0 | 1) => {
+    g.fillGradientStyle(a[0], a[0], b[0], b[0], a[1], a[1], b[1], b[1]);
+    for (let i = 1; i < near.length; i++) {
+      const [p, q, r] = [near[i - 1], near[i], far[i - step]];
+      g.fillTriangle(p.x, p.y, q.x, q.y, r.x, r.y);
+    }
+  };
+  half(from, to, one, other, 1);
+  half(to, from, other, one, 0);
+}
+/** A flat ring on the floor (or `h` over it), from `r0` to `r1` out. */
+export const flatRing = (
+  g: G,
+  s: AuraStage,
+  [r0, r1]: readonly [number, number],
+  h: number,
+  color: number,
+  { from = 0, to = TAU, n = 24, alpha = 1 } = {},
+) =>
+  strip(
+    g,
+    line((a) => spot(s, a, r1, h), from, to, n),
+    line((a) => spot(s, a, r0, h), from, to, n),
+    color,
+    alpha,
+  );
 
 /** The shade a thing on the floor throws, light falling from above. */
 const SHADE = 0x17132b;
-/** A soft shadow on the floor round the fighter, `r` out. */
+/** The shadow on the floor round a thing `r` out: only what shows past
+ *  it, the near side. */
 export function floorShade(s: AuraStage, r: number, alpha = 0.3) {
-  for (const [grow, share] of [
-    [4, 0.35],
-    [0, 0.65],
-  ])
-    s.back
-      .fillStyle(SHADE, alpha * share)
-      .fillEllipse(s.x, s.y + 2, (r + grow) * 2, (r + grow) * 2 * s.flat, 28);
+  const at = (out: number, down: number) =>
+    line(
+      (a) => {
+        const p = spot(s, a, out);
+        return { x: p.x, y: p.y + down };
+      },
+      -0.25,
+      Math.PI + 0.25,
+      14,
+    );
+  strip(s.back, at(r + 3, 2), at(r - 2, 0), SHADE, alpha * 0.85);
 }
+/** The dark floor in the hole of a ring, `r` out. */
+export const holeShade = (s: AuraStage, r: number, alpha = 0.6) =>
+  void s.back
+    .fillStyle(SHADE, alpha)
+    .fillEllipse(s.x, s.y, r * 2, r * 2 * s.flat, 18);
 /** A small thing's own shadow on the floor, `w` wide. */
 export function spotShade(g: G, s: AuraStage, p: Pt, w: number, alpha = 0.3) {
   g.fillStyle(SHADE, alpha).fillEllipse(
@@ -123,10 +230,9 @@ export function spotShade(g: G, s: AuraStage, p: Pt, w: number, alpha = 0.3) {
 }
 /** The fighter's own shadow over what it stands on. */
 export function standingShade(s: AuraStage, w = 58, alpha = 0.3) {
-  for (const k of [1, 0.72])
-    s.back
-      .fillStyle(SHADE, alpha / 2)
-      .fillEllipse(s.x, s.y, w * k, w * k * s.flat, 20);
+  s.back
+    .fillStyle(SHADE, alpha * 0.8)
+    .fillEllipse(s.x, s.y, w * 0.86, w * 0.86 * s.flat, 18);
 }
 
 /** A round spot with only the corners its size needs. */
