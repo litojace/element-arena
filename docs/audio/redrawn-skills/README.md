@@ -2,7 +2,7 @@
 
 Only the moves whose new picture shows something the approved sound lacks.
 The approved sound stays, nothing is louder at its peak, and each addition
-waits for the owner's yes. The clip plays each move twice on its new picture:
+waits for the owner's yes, unless its section says it has it. The clip plays each move twice on its new picture:
 the approved sound first, then the new one.
 
 ## Terradon (`terradon.mp4`, `terradon.patch`)
@@ -76,17 +76,17 @@ ends since, at 4738984f9; nothing moved).
 
 ## Astrabun: no change
 
-Picture: `claude/skills-upgrade-b` at 60c101f44.
+Picture: `claude/skills-upgrade-b` at 407d16092.
 
-- **Mochi Pound:** the mallet is drawn landing 0.07 s (two frames) after the
-  press; the damage, the damage number and the knock are at the press. The
-  knock stays there, with the damage: a phone plays sound a little late, so a
-  later knock would trail the mallet.
-- **Mallet Bop, Sticky Mochi:** the knock and the splat are on the hit; the
-  mochi that holds only fades.
-- **Moon Hop** was not filmed: its change is look only, at the same timing.
+- **Mallet Bop, Mochi Pound:** the mallet is down on the very frame its
+  "bonk" and its knock start.
+- **Moon Hop:** the "boing" starts as it steps off the moon. It lands at once;
+  the sound's soft feet follow at 0.16 s, while the flour is still rolling out.
+- **Sticky Mochi:** the "splat" is on the frame the dough lands.
 
 ## Mossloth (`mossloth.patch`)
+
+Approved by the owner on 22 Dec (Lazy Swap).
 
 Picture: `claude/skills-upgrade-c` at af147ef65.
 
@@ -102,19 +102,25 @@ Picture: `claude/skills-upgrade-c` at af147ef65.
 
 ## Duskveil (`duskveil.patch`)
 
-Picture: `claude/skills-upgrade-c` at af147ef65. Shade Crawl and Lantern Wisp
-are being redrawn, so they are not compared yet.
+Approved by the owner on 22 Dec (Ghostfire and Haunted Lantern).
+
+Picture: `claude/skills-upgrade-c` at 29a2f1a47. Shade Crawl is still being
+redrawn, so it is not compared yet.
 
 - **Ghostfire:** each of the three little ghosts goes "poof" into a cloud
   wherever it lands, on somebody or not. A miss had no landing sound. Two that
   land in the same moment make one "poof".
 - **Haunted Lantern:** it shoots paper bats now, so three soft beats of paper
   wings follow the clink and the "oo". The creak, the flame and its going out
-  fall on their pictures.
+  fall on their pictures, the new ending too: the light is out within 0.1 s of
+  the "poof".
+- **Lantern Wisp:** no change. The puff is on the frame the wisp leaves the
+  lantern.
 
 ## Cindrake (`cindrake.patch`)
 
-Picture: `claude/skills-upgrade-a` at 9cd59b1c0.
+Picture: `claude/skills-upgrade-a` at 9cd59b1c0; the clip shows 96f5e9650,
+where the endings fade at full size.
 
 - **Magma Leap:** the slabs of crust it bends up fall back and lie, two dull
   knocks 0.3 to 0.45 s after it lands.
@@ -123,7 +129,8 @@ Picture: `claude/skills-upgrade-a` at 9cd59b1c0.
 
 ## Lumoth (`lumoth.patch`)
 
-Picture: `claude/skills-upgrade-a` at 9cd59b1c0.
+Picture: `claude/skills-upgrade-a` at 9cd59b1c0; the clip shows 96f5e9650,
+where the endings fade at full size.
 
 - **Wing Dust:** each of its five moths of powder goes up in a puff wherever
   it lands, on somebody or not. A miss had no landing sound. Those that land in
@@ -155,7 +162,8 @@ Picture: `claude/skills-upgrade-c` at af147ef65.
 
 ## Shadopus (`shadopus.patch`)
 
-Picture: `claude/skills-upgrade-c` at af147ef65.
+Picture: `claude/skills-upgrade-c` at af147ef65; Ink Cloud with its eyes at
+29a2f1a47.
 
 - **Ink Jet:** it goes "splat" into a blot wherever it lands, on somebody or
   not. A miss had no landing sound.
@@ -174,11 +182,13 @@ Picture: `claude/skills-upgrade-a` at 9cd59b1c0.
 
 ## Mystowl: no change so far
 
-Picture: `claude/skills-upgrade-b` at 4738984f9 (Hush) and 11ff8b3ea. Wing
-Cloak is being redrawn.
+Picture: `claude/skills-upgrade-b` at 4738984f9 (Hush) and 11ff8b3ea; Wing
+Cloak at 407d16092.
 
 - **Mind Dart, Third-Eye Ray:** the ray of eyes is out on the frame its sound
   starts, and the dart splits on the hit's own sound.
+- **Wing Cloak:** the two flaps are the wings spreading and folding, shut by
+  0.25 s, and the last flap opens them as the guard ends.
 - **Hush:** the push of air is on the press, as the down bursts out, and the
   "shhh" dies away while it rolls to the edge and lies down.
 
@@ -191,9 +201,9 @@ Each move with the approved sound, then the new one:
   miss.
 - `mossloth-duskveil.mp4` (16.8 s): three moves, Ghostfire on a hit and on a
   miss.
-- `cindrake-coilemur-lumoth.mp4` (19.2 s): four moves, Wing Dust on a hit and
+- `cindrake-coilemur-lumoth.mp4` (20.6 s): four moves, Wing Dust on a hit and
   on a miss.
-- `halcyra-pangrove-shadopus.mp4` (17.2 s): four moves, Pinning Quill on a
+- `halcyra-pangrove-shadopus.mp4` (17.8 s): four moves, Pinning Quill on a
   miss, Ink Jet on a hit and on a miss.
 
 ## Applying the patches
