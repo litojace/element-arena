@@ -91,7 +91,7 @@ time never changed (cover at its highest, **first drawing → now**):
 | Inkpurr: Nightmare Pulse             | under 0.15  | 0.13 → 0.10 |
 | Inkpurr: Nightfall, with the pounce  | 0.16 → 0.15 | 0.15 → 0.07 |
 | Inkpurr: Shade Pounce, with hands    | 0.15        | 0.11 → 0.09 |
-| Prismell: Mirror Charge              | 0.17 → 0.13 | under 0.10  |
+| Storm Twins: Mirror Charge           | 0.17 → 0.13 | under 0.10  |
 | Lumiwick: Heat Mark, three marks     | 0.19 → 0.15 | 0.12 → 0.09 |
 | Lumiwick: Bound Wicks, three bowls   | 0.17 → 0.14 | 0.12 → 0.09 |
 

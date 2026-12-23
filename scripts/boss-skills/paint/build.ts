@@ -40,7 +40,8 @@ import {
 import { laid, plate } from "./armor";
 import { basalt, boulder, sunk } from "./boulders";
 import { block, cluster, fire, meteor, split } from "./ore";
-import { chunk, fang, slab } from "./stone";
+import { fang } from "./fang";
+import { chunk, slab } from "./stone";
 import { column } from "./water";
 import { breakers } from "./breaker";
 import { surge } from "./surge";
