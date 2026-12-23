@@ -47,22 +47,34 @@ export function ribbonLine(
   });
 }
 
-/** In how many steps its light comes up from each end. */
-const GLOW_STEPS = 6;
+/**
+ * In how many steps its light comes up from each end. (Many faint strokes
+ * are lost: a canvas keeps 256 shades, and rounds each away.)
+ */
+const GLOW_STEPS = 4;
+/** How many of its points further on each step goes from gold to blue. */
+const TURNS = 3;
+/** How wide its light is laid, over and over: soft at its edge. */
+const GLOW_WIDTHS = [27, 20, 13];
+const GLOW_ALPHA = 0.14;
 /**
  * What its light is laid along: each half again and again, a little shorter
- * at its outer end each time, so it fades there too. (One stroke a half
- * ended in a straight edge across the backdrop.)
+ * at its outer end each time, so it fades there too, and turning from gold
+ * to blue a little further on. (One stroke a half ended in a straight edge
+ * across the backdrop, and met the other in one.)
  */
 export function glowParts(line: readonly RibbonPoint[]) {
   const middle = (line.length - 1) / 2;
-  return Array.from({ length: GLOW_STEPS }, (_, step) => [
-    { part: line.slice(step, middle + 1), color: RIBBON_COLORS.fizz },
-    {
-      part: line.slice(middle, line.length - step),
-      color: RIBBON_COLORS.crackle,
-    },
-  ]).flat();
+  return Array.from({ length: GLOW_STEPS }, (_, step) => {
+    const turn = middle + Math.round(TURNS * (step - (GLOW_STEPS - 1) / 2));
+    return [
+      { part: line.slice(step, turn + 1), color: RIBBON_COLORS.fizz },
+      {
+        part: line.slice(turn, line.length - step),
+        color: RIBBON_COLORS.crackle,
+      },
+    ];
+  }).flat();
 }
 
 function paintRibbon(
@@ -77,15 +89,13 @@ function paintRibbon(
   g.clear();
   // Its light: wide and soft first, so it fades out toward its edge.
   if (light > 0)
-    for (const [width, alpha] of [
-      [26, 0.12],
-      [17, 0.2],
-    ])
+    for (const width of GLOW_WIDTHS)
       for (const { part, color } of glowParts(line))
-        g.lineStyle(width, color, (alpha * light) / GLOW_STEPS).strokePoints(
-          part,
-          false,
-        );
+        g.lineStyle(
+          width,
+          color,
+          (GLOW_ALPHA * light) / GLOW_STEPS,
+        ).strokePoints(part, false);
   if (strained) paintFraying(g, line, light, time);
   else paintBand(g, line, { half: () => HELD, edge: EDGE, light });
 }

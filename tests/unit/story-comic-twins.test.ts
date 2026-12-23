@@ -14,6 +14,7 @@ import {
 } from "../../apps/client/src/story/comic/cast/storm-ribbon-rig";
 import { gatheredAt } from "../../apps/client/src/story/comic/cast/storm-ribbon-stroke";
 import { TWIN_MOODS } from "../../apps/client/src/story/comic/cast/storm-twins-rig";
+import { RIBBON_COLORS } from "../../apps/client/src/story/keepers/storm-twins-fx";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
 const FRAME = 1 / 60;
@@ -83,8 +84,26 @@ describe("the Storm Twins' ribbon in a comic", () => {
     expect(over(0)).toBe(1);
     for (let at = 1; at <= 10; at++)
       expect(over(at) - over(at - 1), `point ${at}`).toBeLessThan(2);
-    expect(over(10)).toBeGreaterThan(4);
+    expect(over(10)).toBeGreaterThan(2);
     expect(over(10)).toBe(over(30));
+  });
+
+  // Gold met blue in one straight cut across the light.
+  it("lights up from gold to blue little by little", () => {
+    const line = ribbonLine(0, 0);
+    const blue = line.map(
+      (_, at) =>
+        glowParts(line).filter(
+          ({ part, color }) =>
+            color === RIBBON_COLORS.crackle &&
+            part.includes(line[at]) &&
+            part.includes(line[at + 1]),
+        ).length,
+    );
+    for (let at = 1; at < 30; at++)
+      expect(blue[at] - blue[at - 1], `point ${at}`).toBeLessThan(2);
+    expect(blue[10]).toBe(0);
+    expect(blue[30]).toBeGreaterThan(2);
   });
 
   // On Crackle's side a flat end showed as a square corner past the curl.
