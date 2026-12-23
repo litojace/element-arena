@@ -69,7 +69,8 @@ export function putStaffLamp(k: Kit, lamp: (x: number, y: number) => string) {
   // Over the wing at its left: viewer's right from the front, left from
   // behind, held out clear of the head, so the lamp never covers an eye.
   // From behind it is the nearest piece (`scarf`), over the wings there.
-  if (!k.side) k.put(k.back ? "scarf" : "flame", lamp(k.C + out * 66, k.T - 24));
+  if (!k.side)
+    k.put(k.back ? "scarf" : "flame", lamp(k.C + out * 66, k.T - 24));
   else {
     const y = k.T - 28;
     k.put("flame", lamp(pastNewHead(k, k.C + out * 58, y, out, 8), y));
