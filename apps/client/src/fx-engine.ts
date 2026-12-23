@@ -370,6 +370,9 @@ export class Fx {
     this.ground.clear();
     for (const layer of this.stands) layer.clear();
     this.standing.clear();
+    // Where everyone shown stood last frame, before the scene moves them: that
+    // is where one who hides now was last seen, asked about before or not.
+    for (const id of this.drawnAt.keys()) this.follow(id)();
     this.current = this.top;
     for (const band of [this.top, ...this.bands.values()]) {
       band.g.clear();
