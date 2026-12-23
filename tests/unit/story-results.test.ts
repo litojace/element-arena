@@ -101,6 +101,26 @@ describe("star goals in words", () => {
     }
   });
 
+  it("never leaves a number's unit alone on the next row", async () => {
+    const { goalText } = await words();
+    for (const { id } of LOCALES) {
+      await setLocale(id);
+      const stages = STORY_CHAPTERS.flatMap((chapter) => chapter.stages);
+      const lines = [
+        ...EVERY_GOAL.map((goal) => goalText(goal, STAGE)),
+        ...RAID_BOSS_ORDER.map((raid) =>
+          goalText({ kind: "keeper-feat" }, { ...STAGE, place: { raid } }),
+        ),
+        ...stages.flatMap((s) => s.goals.map((goal) => goalText(goal, s))),
+      ];
+      for (const line of lines) expect(line, id).not.toMatch(/\d \S/);
+    }
+    await setLocale("es");
+    expect(goalText({ kind: "each-wave-under", seconds: 40 }, STAGE)).toMatch(
+      /40\u00a0s$/,
+    );
+  });
+
   it("says each goal of chapter 1's stages", async () => {
     const { goalText } = await words();
     const kinds = new Set(EVERY_GOAL.map((g) => g.kind));
@@ -140,10 +160,14 @@ describe("star goals in words", () => {
     const one = { kind: "hazard-hits", most: 1 } as StarGoal;
     const two = { kind: "hazard-hits", most: 2 } as StarGoal;
     expect(goalText(one, STAGE)).toBe("Get hit by the hazard once at most");
-    expect(goalText(two, STAGE)).toBe("Get hit by the hazard 2 times at most");
+    expect(goalText(two, STAGE)).toBe(
+      "Get hit by the hazard 2\u00a0times at most",
+    );
     await setLocale("es");
     expect(goalText(one, STAGE)).toBe("Que la trampa te dé una vez como mucho");
-    expect(goalText(two, STAGE)).toBe("Que la trampa te dé 2 veces como mucho");
+    expect(goalText(two, STAGE)).toBe(
+      "Que la trampa te dé 2\u00a0veces como mucho",
+    );
     // No line of any stage counts one in the plural, in any language.
     for (const { id } of LOCALES) {
       await setLocale(id);
@@ -151,7 +175,7 @@ describe("star goals in words", () => {
         for (const stage of chapter.stages)
           for (const goal of stage.goals)
             expect(goalText(goal, stage), `${id} ${stage.id}`).not.toMatch(
-              /\b1 (times|veces|pillars|pilares)\b/,
+              /\b1\s(times|veces|pillars|pilares)\b/,
             );
     }
   });
