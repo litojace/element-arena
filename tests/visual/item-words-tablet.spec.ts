@@ -7,6 +7,7 @@ import {
   itemWords,
   type ItemWords,
   SLOT,
+  smallPrint,
   STAGE,
   TILE,
   wordProblems,
@@ -53,6 +54,25 @@ const outOfTheirTile = (page: Page) =>
       .map((e) => e.textContent!.trim()),
   );
 
+/** What the bar says that runs under its buttons. */
+const underTheButtons = (page: Page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector(
+        ".ui-panel-host:not([data-ui-parked]) > .fit-room:not([data-ui-leaving]) .ui-panel-foot",
+      )!,
+      { left } = bar.querySelector(".ui-actions")!.getBoundingClientRect();
+    return [...bar.querySelectorAll(".fit-foot-art, .fit-foot-text > *")]
+      .filter((e) => {
+        const box = e.getBoundingClientRect();
+        // (A note that doesn't fit is hidden past the text's own box.)
+        const text = e.closest(".fit-foot-text")?.getBoundingClientRect();
+        return (
+          box.width && box.right > left && !(text && box.left >= text.right)
+        );
+      })
+      .map((e) => e.className);
+  });
+
 for (const { id: lang } of LOCALES)
   test(`the Wardrobe's and the Shop's names read in full on a tablet and a desktop (${lang})`, async ({
     browser,
@@ -74,9 +94,16 @@ for (const { id: lang } of LOCALES)
       );
       const errors = await openLobby(page);
       const words = itemWords(lang);
+      const textOf = (selector: string) =>
+        page
+          .locator(
+            `.ui-panel-host:not([data-ui-parked]) > .fit-room:not([data-ui-leaving]) ${selector}`,
+          )
+          .evaluate((e) => e.textContent!);
       const check = async (
         screen: string,
         places: Record<string, [WordPlace, ItemWords[]]>,
+        print: () => Promise<Record<string, string[]>>,
       ) => {
         for (const size of SIZES) {
           await page.setViewportSize(size);
@@ -89,6 +116,12 @@ for (const { id: lang } of LOCALES)
           expect
             .soft(await outOfTheirTile(page), `${at}: in a tile`)
             .toEqual([]);
+          for (const [selector, lines] of Object.entries(await print())) {
+            const { partly, whole } = await smallPrint(page, selector, lines);
+            expect.soft(partly, `${at}: ${selector} in part`).toEqual([]);
+            if (size.width >= 1366)
+              expect.soft(whole, `${at}: ${selector} shown`).toBeGreaterThan(0);
+          }
           await snap(page, info, `item-words-${screen}-${lang}-${size.width}`);
         }
         await page.setViewportSize(SIZES[0]);
@@ -97,19 +130,57 @@ for (const { id: lang } of LOCALES)
       await openWardrobe(page);
       await page.click('.fit-room [data-fit-slot="aura"]');
       await page.click('.fit-room [data-ui-item="borealis-aura"]');
-      await check("wardrobe", {
-        tile: [TILE, words],
-        slot: [SLOT, words],
-        stage: [STAGE, words],
-        bar: [FOOT, fighterWords()],
-      });
+      await check(
+        "wardrobe",
+        {
+          tile: [TILE, words],
+          slot: [SLOT, words],
+          stage: [STAGE, words],
+          bar: [FOOT, fighterWords()],
+        },
+        async () => {
+          const note = await textOf(".fit-foot-text > .ui-note"),
+            worn = words.find((w) => w.id === "borealis-aura")!.name;
+          expect(note).toContain(worn);
+          return {
+            ".fit-hint": [await textOf(".fit-hint")],
+            // One change with each item, and an outfit of many.
+            ".fit-foot-text > .ui-note": [
+              ...words.map((w) => note.replace(worn, w.name)),
+              Array(5).fill(note).join(" · "),
+            ],
+          };
+        },
+      );
 
       await page.click('.lobby-rail [data-lobby-action="shop"]');
       const shop = page.locator(".fit-room[data-fit-mode='shop']");
       await expect(shop).toBeVisible();
       await shop.locator("[data-ui-section='skins']").click();
       await shop.locator(".fit-grid .ui-tile[data-rarity]").first().click();
-      await check("shop", { tile: [TILE, words], bar: [FOOT, words] });
+      await check(
+        "shop",
+        { tile: [TILE, words], bar: [FOOT, words] },
+        async () => ({
+          ".fit-foot-text > .ui-note": [
+            await textOf(".fit-foot-text > .ui-note"),
+          ],
+        }),
+      );
+      // Not enough coins: Earn coins stands beside Buy.
+      await shop
+        .locator(".fit-grid .ui-tile[data-rarity='legendary']")
+        .first()
+        .click();
+      for (const size of SIZES) {
+        await page.setViewportSize(size);
+        await settle(page);
+        const at = `shop, two buttons, ${size.width}x${size.height}`;
+        expect.soft(await underTheButtons(page), at).toEqual([]);
+        if (await shop.locator(".fit-foot-text").isVisible())
+          expect.soft(await wordProblems(page, FOOT, words), at).toEqual([]);
+        await snap(page, info, `item-words-two-buttons-${lang}-${size.width}`);
+      }
       expect(errors).toEqual([]);
     } finally {
       await context.close();

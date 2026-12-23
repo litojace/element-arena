@@ -249,3 +249,55 @@ export const wordProblems = (
     },
     { place, words },
   );
+
+/**
+ * Small print that may be whole or hidden, never cut: which of these lines
+ * the open screen shows only in part, and how many it shows whole.
+ */
+export const smallPrint = (page: Page, selector: string, lines: string[]) =>
+  page.evaluate(
+    ({ selector, lines }) => {
+      const box = document.querySelector<HTMLElement>(
+        `.ui-panel-host:not([data-ui-parked]) > .fit-room:not([data-ui-leaving]) ${selector}`,
+      );
+      if (!box) throw new Error(`No ${selector} on the open screen`);
+      // The nearest box that hides what leaves it.
+      let clip = box;
+      while (getComputedStyle(clip).overflowX === "visible")
+        clip = clip.parentElement!;
+      const shown = [...box.childNodes],
+        range = document.createRange(),
+        partly: string[] = [];
+      let whole = 0;
+      for (const line of lines) {
+        box.textContent = line;
+        range.selectNodeContents(box);
+        const { left, right, top, bottom } = clip.getBoundingClientRect(),
+          rows = [...range.getClientRects()],
+          // Half a pixel of a row's empty edge is not a word.
+          inside = rows.filter(
+            (r) =>
+              r.left < right - 0.5 &&
+              r.right > left + 0.5 &&
+              r.top < bottom - 0.5 &&
+              r.bottom > top + 0.5,
+          );
+        if (!inside.length) continue;
+        const cut =
+          inside.length < rows.length ||
+          inside.some(
+            (r) =>
+              r.right > right + 1 ||
+              r.left < left - 1 ||
+              // The font's own height reaches a little past a tight row.
+              r.bottom > bottom + 2 ||
+              r.top < top - 2,
+          );
+        if (cut) partly.push(line);
+        else whole++;
+      }
+      box.replaceChildren(...shown);
+      return { partly, whole };
+    },
+    { selector, lines },
+  );
