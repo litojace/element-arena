@@ -328,7 +328,7 @@ export const CHAPTER_7_LISTEN: Comic = {
             {
               who: "auralynx",
               line: "quips.auralynx.earTufts",
-              left: 22,
+              left: 40,
               right: 22,
               top: 7,
               at: 700,
