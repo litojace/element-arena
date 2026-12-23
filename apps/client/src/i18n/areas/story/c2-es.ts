@@ -32,7 +32,7 @@ const lines: Lines<typeof storyC2> = {
     "Si se enfurruña, se enfurruña todo el mar. Y esta semana se nombró rey.",
   "story.ch2.opening.alone": "Yo me encargo. Por mi cuenta.",
   "story.ch2.opening.keepUpWithMe":
-    "¿Quieres venir? Entonces tendrías que seguirme el ritmo.",
+    "¿Quieres venir? Pues vas a tener que seguirme el ritmo.",
   "story.ch2.opening.related": "¿Tú y Tidelotl son familia?",
   "story.ch2.opening.fast": "Mi velocidad favorita es “rápido”.",
   "story.ch2.opening.notRelated": "No somos familia.",
@@ -137,7 +137,7 @@ const lines: Lines<typeof storyC2> = {
     "Entonces el Son hace temblar el mar. ¿Y qué hace temblar al Son?",
   "story.ch2.tide.notTheSea": "No viene del mar. El mar me lo habría dicho.",
   "story.ch2.tide.everyWave": "Le pregunté a cada ola. Todas dijeron que no.",
-  "story.ch2.tide.oneMoreGo": "Por orden de la Corona: otra bajada más.",
+  "story.ch2.tide.oneMoreGo": "Por orden de la Corona: una vez más.",
   "story.ch2.tide.note": "RE~",
   "story.ch2.noteBack":
     "El Guardián del RE volvió a afinar. Van dos. Faltan cinco.",
@@ -146,11 +146,11 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.washedIn":
     "El mar trajo una botella. Adentro hay una carta.",
   "story.ch2.night.noteToSelf":
-    "Para no olvidar: la otra vez que falló el Son, lo arregló el jardinero. Ver a—",
+    "Para no olvidar: cuando falló el Son, lo arregló el jardinero. Preguntarle al—",
   "story.ch2.night.likeItNaps":
     "Es la letra de Terradon. Se duerme hasta escribiendo.",
   "story.ch2.night.bothWays":
-    "Los pozos van en ambos sentidos. Esto vino desde el Valle.",
+    "Los pozos son de ida y vuelta. Esto vino desde el Valle.",
   "story.ch2.night.whatGardener": "¿Qué jardinero?",
   "story.ch2.night.overThere": "Ahí enfrente hay jardines.",
   "story.ch2.night.easy":
@@ -167,10 +167,9 @@ const lines: Lines<typeof storyC2> = {
   "story.win.c2-t8":
     "Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey.",
   "story.keeper.kingsBubble": "¡Burbuja del rey! Denle tres golpes cada quien.",
-  "story.line.c2TidefinHoldStill":
-    "Tidefin: ¡Sigue machacando ataque! ¡Ya voy!",
+  "story.line.c2TidefinHoldStill": "Tidefin: ¡No dejes de atacar! ¡Ya voy!",
   "story.line.c2GlacelleHoldStill":
-    "Glacelle: Sigue machacando ataque. Yo me encargo.",
+    "Glacelle: No dejes de atacar. Yo me encargo.",
   "story.line.c2WhichOne": "Tidefin: Adivina cuál soy yo.",
   "story.line.c2Pretty": "Glacelle: Qué bonito. Y ahora, sin moverse.",
   "story.line.c2TideOut": "La marea se fue. Entera.",

@@ -11,7 +11,7 @@ const onTheWall = {
   who: "you",
   pose: "idle",
   silhouette: true,
-  noShadow: true,
+  noShadow: "left behind",
 } satisfies Partial<ComicActor>;
 
 export const CHAPTER_3_WORKSHOP: Comic = {
@@ -51,7 +51,7 @@ export const CHAPTER_3_WORKSHOP: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              noShadow: true,
+              noShadow: "left behind",
               spot: { x: 74, bottom: 14, height: 45 },
             },
           ],
@@ -112,7 +112,7 @@ export const CHAPTER_3_WORKSHOP: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              noShadow: true,
+              noShadow: "left behind",
               spot: { x: 77, bottom: 17, height: 44 },
             },
           ],
@@ -165,7 +165,7 @@ export const CHAPTER_3_BACK_ON: Comic = {
               who: "you",
               pose: "idle",
               facing: "down",
-              noShadow: true,
+              noShadow: "left behind",
               tag: true,
               spot: { x: 62, bottom: 14, height: 46 },
             },

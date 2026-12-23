@@ -12,7 +12,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.before.last":
     "前回：Cragmuffがやっと座った。そして、井戸から王家のおふれが上がってきた。",
   "story.ch2.before.follow": "送り主を探して、しょっぱい水をたどってきた。",
-  "story.ch2.captainBarnacle": "Barnacle 船長",
+  "story.ch2.captainBarnacle": "Barnacle船長",
   "story.ch2.opening.place":
     "パールウォーター浅瀬、海のそば。ただいま、海は留守。",
   "story.ch2.opening.holdOn": "ごきげんよう。何かにつかまっておくといいぞ。",
@@ -40,15 +40,15 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.hello":
     "はじめまして、Glacelleだよ。あっちはTidefin。いつもあんな感じ。",
   "story.ch2.pearls.echoes":
-    "あれがエコー。こっちのまねをするの。顔も、言葉まで。",
+    "あれがエコー。こっちのまねをするの。顔だけじゃなくて、言葉まで。",
   "story.ch2.pearls.myLine": "ちょっと！それ、こっちのセリフ！",
   "story.ch2.pearls.marbles":
     "わたしの真珠！干しておいたら、エコーがビー玉遊びしてるの！",
   "story.ch2.pearls.stillOut":
-    "潮がいつ戻るかわからない。拾うの、手伝ってくれる？",
+    "潮、今にも戻ってきそう。拾うの、手伝ってくれる？",
   "story.ch2.pearls.keepUp": "ついてきて！来なくてもいいけど！平気だし！",
   "story.ch2.pearls.allOfThem":
-    "ひとつ残らずあるわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。",
+    "ひとつ残らずそろったわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。",
   "story.ch2.pearls.offAlone":
     "真珠は完了。Tidelotlに会いに行ってくる。ひとりで！",
   "story.ch2.wreck.theScroll":
@@ -172,7 +172,7 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2TidefinOut": "Tidefin：出られた！ありがと！",
   "story.line.c2GlacelleOut": "Glacelle：中、寒かった。ありがとう。",
   "story.line.c2Again": "Tidefin：もう一回。もっと速く。",
-  "story.line.c2TideBack": "Tidelotlは、潮が戻るのを許した。",
+  "story.line.c2TideBack": "Tidelotlが、潮を戻してくれた。",
   "story.name.c2-t1": "はじめまして、速いね",
   "story.name.c2-t2": "潮より先に真珠を",
   "story.name.c2-t3": "速い流れ",

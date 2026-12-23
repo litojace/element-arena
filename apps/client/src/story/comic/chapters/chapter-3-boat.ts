@@ -27,7 +27,7 @@ const tidefin = {
   who: "tidefin",
   pose: "sit",
   facing: "down",
-  noShadow: true,
+  noShadow: "behind a thing",
   on: "the boat",
   spot: { x: 27.4, bottom: 10, height: 21 },
 } satisfies ComicActor;
@@ -47,7 +47,7 @@ const shadopus = {
   who: "shadopus",
   pose: "sit",
   facing: "right",
-  noShadow: true,
+  noShadow: "behind a thing",
   on: "the boat",
   spot: { x: 19, bottom: 10, height: 20 },
 } satisfies ComicActor;

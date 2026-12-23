@@ -257,7 +257,7 @@ const lines: Lines<typeof storyC1> = {
 
   // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1":
-    "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
+    "Màn này không dùng tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1":
     "Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó.",

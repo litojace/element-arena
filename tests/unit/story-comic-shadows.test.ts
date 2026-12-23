@@ -18,8 +18,8 @@ const figures = COMICS.flatMap((comic) =>
   ),
 );
 
-/** Chapters whose `noShadow`s still have to get their reasons. */
-const UNEXPLAINED = /^ch[23]\./;
+/** Chapter 2 gets its reasons on its own branch. */
+const UNEXPLAINED = /^ch2\./;
 
 describe("a figure with no shadow", () => {
   it("says why", () => {

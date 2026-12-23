@@ -245,7 +245,8 @@ const lines: Lines<typeof storyC1> = {
   "story.line.wombolderRams": "Wombolder: 저 기둥은 내가 맡을게!",
 
   // Its stages without ultimates, on the hushed button (story/story-rules.ts).
-  "story.rule.noUltimate.c1": "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.",
+  "story.rule.noUltimate.c1":
+    "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마요.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요.",
   "story.why.c1-t3":
@@ -259,7 +260,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t8": "원 안으로 들어가 함께 산을 떠받쳐요.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
-    "Cragmuff가 기둥을 들이받게 해서 지치게 해요. 싸움을 멈추면 그 원 안으로 들어가요.",
+    "돌진을 기둥으로 유도해 지치게 해요. Cragmuff가 싸움을 멈추면 그 원 안으로 들어가요.",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c1.one":
     "Cragmuff는 혼자 산을 떠받치고 있었어요. 이제는 친구들이 함께 받쳐 줘요.",
