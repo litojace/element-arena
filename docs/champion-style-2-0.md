@@ -116,6 +116,14 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
   profile the near ones are in front. A crest rooted that low stretches little
   (`crestStretch`), or its roots come out. Round ears set on the head's edge
   (Pangrove, Mossloth) stay in front, as they are today.
+- **Ears, gills and antennae close deep behind the head** (`EAR_ROOT` in
+  `plush/base.ts`), outline and all. The rig sways and stretches them on their own (up
+  to 0.22 rad and 1.06 times), so a base cut at the head's edge, or by a clip, shows its
+  cut. `tests/visual/ear-joint.spec.ts` checks the whole cast.
+- **A joint belongs to a side of the body, not of the picture.** Where a drawing's arms
+  are mirrored from behind, each takes the other shoulder there (`redesignPivot`,
+  `tests/unit/redesign-shoulders.test.ts`): Tidefin's and Astrabun's rear arms once
+  swung clear off the back.
 - **Shading follows its part.** A gradient in drawing units goes wrong when a piece
   is drawn at the origin and moved into place: draw it where it belongs.
 - **Check film strips, not poses:** `motion-strips.ts <out> all <id>` shows every
@@ -188,8 +196,26 @@ Every skin of all 18 is worn on the new body, so each part says where it goes:
   what lives there (`aside-on-back.ts`: Wombolder's fossil, Mossloth's snail).
 - **A skin that gilds the body itself** (Goldmend) needs the drawing's shapes marked:
   docs/champions-2-0-notes.md, "Goldmend on the new bodies".
+- **Bands and headcloths keep clear of the eyes**, which sit wider apart and at other
+  heights than today's: measure from the head (`headSpan`), not from a width that suited
+  the old one. `VISUAL_CAST=polished` with `tests/visual/costume-fit.spec.ts` finds them.
 - Look at the profile first. Nearly every misfit was there: a cape or far sleeve in front
   of the chest, a hat like half a shell, a pack standing clear of the fur.
+
+## After a drawing changes
+
+Three things are measured from the drawings and go stale without a word:
+
+1. The head outlines, when a head or an eye moved:
+   `npx tsx scripts/skins/measure-heads.ts --redesign`.
+2. The crops the rig cuts the parts with, after any change (`CHAMPIONS=` for some):
+   `VISUAL_CAST=polished npx playwright test --config scripts/rig-bounds/playwright.config.ts`.
+   `tests/unit/redesign-bounds-fresh.test.ts` fails until it is done.
+3. The strips, looked at: `motion-strips.ts`, at rest and in every move.
+
+Then the visual suite on these champions: `VISUAL_CAST=polished` before the usual command
+(`tests/visual/cast.ts`). Without it the suite draws today's champions and passes for
+nothing. A spec with a page of its own calls `showAskedCast(page)`.
 
 ## Never
 

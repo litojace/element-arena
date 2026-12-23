@@ -124,6 +124,8 @@ async function faults(
         const images = new Map<string, HTMLImageElement>();
         // Antennae: only the stalks meet the head (data-stalk); the fronds
         // along them float on purpose.
+        // Drawn stalks only: a skin's pattern keeps a copy of its part as a mask.
+        const STALK = "[data-stalk]:not(mask *, clipPath *, defs *)";
         const only = (svg: string, nth?: number) => {
           const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
           for (const el of [
@@ -133,7 +135,7 @@ async function faults(
               el.remove();
           if (nth !== undefined)
             doc
-              .querySelectorAll("[data-stalk]")
+              .querySelectorAll(STALK)
               .forEach((el, i) => i !== nth && el.remove());
           return new XMLSerializer().serializeToString(doc);
         };
@@ -185,7 +187,9 @@ async function faults(
           // Each stalk alone: its root stays on the head through the sway.
           let seen = 0;
           for (const l of ears) {
-            const n = l.svg.split("data-stalk").length - 1;
+            const n = new DOMParser()
+              .parseFromString(l.svg, "image/svg+xml")
+              .querySelectorAll(STALK).length;
             for (let i = 0; i < n; i++, seen++) {
               images.set(l.part, await load(only(l.svg, i)));
               for (const rot of SWAYS)
