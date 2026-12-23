@@ -4,10 +4,10 @@
 
 - Nhánh build mới: `release/ios-1.1`
 - Commit mới: `ca940c4d988624bac3b13b8fb42ac589748d9f5b` (đã chốt)
-- Số build mới: ____________ (LEAD điền)
+- Số build mới: **579**
 
-**Đang ở đâu:** commit đã chốt, chờ bạn bấm Start Build. Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
-**Còn chờ:** số build mới. Zip ảnh đã duyệt, link ở đầu `steps-7-20.md`.
+**Đang ở đâu:** build 579 đang chạy (bắt đầu 8:04 tối 22/12, giờ PT). Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
+**Còn chờ:** build 579 xong, hiện trong TestFlight và thử đạt trên iPad, rồi mới làm bước 10. Zip ảnh đã duyệt, link ở đầu `steps-7-20.md`.
 
 ## A. Build
 

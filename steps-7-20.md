@@ -3,7 +3,7 @@
 Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước kế. Có gì khác với chữ ở đây thì dừng, chụp màn hình, báo LEAD.
 
 - Commit: `ca940c4d988624bac3b13b8fb42ac589748d9f5b`
-- Số build: ____________ (KHÔNG phải 578)
+- Số build: **579** (KHÔNG phải 578). Đang chạy, chưa xong.
 - Zip ảnh: [tải ở đây](https://github.com/litojace/element-arena/raw/0c36c3d30d16172e0723dcc212996b6d45c6cc7a/app-store-screenshots-1.1.zip) (LEAD đã duyệt, tải lên được; đừng dùng các zip tải trước đó)
 
 ## Điền trang 1.1 (chỉ lưu nháp)
@@ -16,7 +16,7 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 
 **Bước 9.** Ô **What's New in This Version**: dán nguyên file `whats-new-1.1.txt`.
 
-**Bước 10.** Mục **Build** → **(+)** → chọn đúng số build ở đầu trang → **Done**.
+**Bước 10.** Chỉ làm khi build 579 đã hiện trong TestFlight và đã thử đạt trên iPad. Mục **Build** → **(+)** → chọn **579** → **Done** → **Save**.
 
 **Bước 11.** Mục **App Review Information**:
 - Bật **Sign-in required**, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder).
