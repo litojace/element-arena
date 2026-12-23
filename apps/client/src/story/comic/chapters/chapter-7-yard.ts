@@ -142,8 +142,8 @@ export const CHAPTER_7_YARD: Comic = {
             { at: 500, cue: "rain", volume: 0.5 },
           ],
           camera: {
-            from: { x: -21, y: -6, zoom: 1.45 },
-            to: { x: -24, y: -7, zoom: 1.52 },
+            from: { x: -21, y: -8.5, zoom: 1.45 },
+            to: { x: -24, y: -10.5, zoom: 1.52 },
             ms: 5400,
           },
           actors: [
