@@ -129,7 +129,7 @@
   "ultimate": {
    "name": "Electroimán",
    "icon": "electromagnet",
-   "description": "Por 2 segundos, arrastra a todos los enemigos cercanos hacia ti y dales toques.",
+   "description": "Por 2 segundos, arrastra a todos los enemigos cercanos hacia ti y dales descargas.",
    "kind": "zone",
    "damage": 7,
    "cooldown": 20,
@@ -1241,7 +1241,7 @@
   "ultimate": {
    "name": "Agarre Kraken",
    "icon": "kraken-grasp",
-   "description": "Agarra al enemigo de enfrente y aviéntalo hacia donde apuntas. Más daño contra una pared; los enemigos donde cae reciben la mitad.",
+   "description": "Agarra al enemigo de enfrente y lánzalo hacia donde apuntas. Más daño contra una pared; los enemigos donde cae reciben la mitad.",
    "kind": "throw",
    "damage": 32,
    "cooldown": 20,
