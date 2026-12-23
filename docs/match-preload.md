@@ -99,7 +99,7 @@ percentile of a frame's script (each frame the better of two runs) goes from
 High. Textures take the same memory; the drawings kept cut take 0.2 to
 0.9 MB more. What the fight still cuts is each cast's own (a storm's ice
 flowers, a bolt's burn, lava: their shapes come from the cast's id): 27 to
-56 ms in those ten seconds, 8 ms at most in one frame.
+90 ms in those ten seconds, 19 ms at most in one frame.
 
 `tests/unit/effect-rehearsal.test.ts` holds that every drawing of
 every champion is played and that nothing is left behind;
