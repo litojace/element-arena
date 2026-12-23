@@ -13,7 +13,6 @@ import {
   spread,
   swing,
   TAU,
-  tipped,
   turnAt,
   type AuraStage,
   type Corner,
@@ -175,8 +174,7 @@ function small(g: G, p: Pt, k: number, wide: number) {
   }
 }
 
-export function drawSnowflake(stage: AuraStage) {
-  const s = tipped(stage);
+export function drawSnowflake(s: AuraStage) {
   const turn = turnAt(s);
   // It creeps against the little ones.
   flake(s, -turn / 6 + 0.12);

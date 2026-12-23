@@ -35,6 +35,8 @@ export interface Seat {
   facing?: keyof typeof FACING;
   /** Its side (default 0). */
   team?: 0 | 1;
+  /** Walks to and fro from its spot, turning round after this many seconds. */
+  stroll?: number;
 }
 
 /** `baseURL`: another checkout's harness (default: this one's). */
@@ -144,7 +146,7 @@ export async function seat(
     ? wanted
     : [...wanted, { ...FOE, dx: FOE_AT[0] - at[0]!, dy: FOE_AT[1] - at[1]! }];
   await page.evaluate(
-    async ({ seats, court, at, facing }) => {
+    async ({ seats, court, at, facing, fps }) => {
       const w = window as any;
       const m = await import("/rooms.ts" as string);
       const a = new m.Arena("PVP123", "teams");
@@ -173,6 +175,7 @@ export async function seat(
         if (ev === "input") w.__sentSeq = data?.seq ?? w.__sentSeq;
         emit?.(ev, data);
       };
+      let strolled = 0;
       w.__tick = () => {
         // The first fighter's ultimate, its aim held on the second: a slow
         // cast lands where the aim is when it ends.
@@ -189,6 +192,14 @@ export async function seat(
             ...(slot === undefined ? {} : { skill: slot }),
           });
         }
+        strolled++;
+        seats.forEach((s, i) => {
+          if (!s.stroll) return;
+          const p = a.players[i];
+          const dx = Math.floor(strolled / (s.stroll * fps)) % 2 ? -1 : 1;
+          const aim = { aimX: p.x + dx * 200, aimY: p.y };
+          a.submit(p, { ...m.blankInput(), seq: p.ack + 1, dx, ...aim });
+        });
         for (const p of a.players) p.hp = Math.max(p.hp, 100);
         a.tick();
         seats.forEach((s, i) => {
@@ -201,7 +212,7 @@ export async function seat(
         w.__push();
       };
     },
-    { seats, court, at, facing: FACING },
+    { seats, court, at, facing: FACING, fps: FPS },
   );
   // The fighters' art loads in real time.
   for (let i = 0; i < 3; i++) {

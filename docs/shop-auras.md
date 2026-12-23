@@ -42,6 +42,10 @@ Lobby, the Wardrobe, the Shop and its cards.
   0.42 on a card), and must look right from 0.2 to 0.65. What goes round is
   drawn behind the fighter on the far half and in front on the near half
   (`layerAt`), the farthest first (`spread`).
+- **The feet stay in sight.** The menus look so far along the floor that the
+  front of a ring lies at the toes. So every aura leans toward them a little
+  (`LEAST_FLAT`), and what passes in front of the fighter is smaller the
+  flatter the floor (`passerSize`), full size in a fight.
 - **Seamless.** Everything repeats without a jump, and fades in and out.
 - **Richer with rarity.** An aura carries its own richness: the shared rarity
   flourish (`tier-fx.ts`) is not laid over it.

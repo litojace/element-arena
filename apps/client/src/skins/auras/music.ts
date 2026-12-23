@@ -5,6 +5,7 @@ import {
   layerAt,
   line,
   loop,
+  passerSize,
   put,
   shape,
   spot,
@@ -140,12 +141,12 @@ const SHINE: Corner[] = [
 ];
 const HEADS = [[-2.5], [-7.6, 5.8], [-2.5]];
 
-function note(g: G, p: Pt, i: number, up: number) {
+function note(g: G, p: Pt, i: number, up: number, size: number) {
   const c = NOTES[i],
     { ink, face } = CUT[i],
     // It gives a little as it lands.
-    k = 0.96 + 0.06 * up,
-    kx = 1.02 - 0.05 * up,
+    k = (0.96 + 0.06 * up) * size,
+    kx = (1.02 - 0.05 * up) * size,
     back = { x: p.x + 1.8, y: p.y - 1.1 };
   for (const o of [back, p])
     for (const piece of ink) shape(g, put(o, piece, k, kx), c.ink);
@@ -180,6 +181,6 @@ export function drawMusic(s: AuraStage) {
       SHADE,
       0.5 - 0.15 * up,
     );
-    note(layerAt(s, a), { x: p.x, y: p.y + 1 - up * 5 }, i, up);
+    note(layerAt(s, a), { x: p.x, y: p.y + 1 - up * 5 }, i, up, passerSize(s));
   }
 }

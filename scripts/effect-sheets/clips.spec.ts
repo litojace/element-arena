@@ -1,6 +1,7 @@
 /**
  * One effect filmed frame by frame in a match (README.md, "Clips"), for
- * clip.py to join: PIECE=entrance:<id>, victory:<id> or ultimate:<champion>.
+ * clip.py to join: PIECE=entrance:<id>, victory:<id>, ultimate:<champion> or
+ * aura:<id> (on one who stands and one who walks).
  * Writes OUT/frames/0000.png on, OUT/round.json (its snapshots, for
  * scripts/pvp-video/audio.spec.ts to render the game's sound from) and
  * OUT/places.json (where the fighter stands on the page, frame by frame: the
@@ -40,6 +41,7 @@ const AT = process.env.AT?.split(",").map(Number) as
   [number, number] | undefined;
 
 const ultimate = KIND === "ultimate";
+const aura = KIND === "aura";
 const TARGET_DX = 215;
 
 function seats(): Seat[] {
@@ -55,6 +57,11 @@ function seats(): Seat[] {
       },
     ];
   const look = { [KIND]: ID };
+  if (aura)
+    return [
+      { id: "me", champion: CHAMPION, dx: 0, dy: 0, facing: "front", look },
+      { id: "f1", champion: CHAMPION, dx: -210, dy: 25, stroll: 0.6, look },
+    ];
   return ["0,0", ...BESIDE].map((spot, i) => {
     const [dx, dy] = spot.split(",").map(Number);
     return {
@@ -85,7 +92,8 @@ test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
   const snaps: unknown[] = [];
   const start = Math.round(LEAD_IN * FPS);
   for (let f = 0; f < SECONDS * FPS; f++) {
-    if (f === start)
+    // An aura is there all along: nothing starts it.
+    if (f === start && !aura)
       await (ultimate
         ? castUltimate(page)
         : startPhase(page, KIND === "entrance" ? "countdown" : "intermission"));

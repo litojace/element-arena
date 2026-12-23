@@ -2,7 +2,7 @@ import {
   TRIANGLES,
   type AuraStage,
 } from "../../apps/client/src/skins/auras/aura-kit";
-import { SHOP_AURAS } from "../../apps/client/src/skins/auras";
+import { drawShopAura } from "../../apps/client/src/skins/auras";
 
 /** One triangle an aura sends a match, round the middle of the floor. */
 export interface Drawn {
@@ -47,7 +47,7 @@ function layer(front: boolean, drawn: Drawn[]) {
 /** Everything an aura draws at `t` ms. */
 export function drawnBy(id: string, on: Partial<AuraStage> = {}): Drawn[] {
   const drawn: Drawn[] = [];
-  SHOP_AURAS[id].draw({
+  drawShopAura(id, {
     back: layer(false, drawn),
     front: layer(true, drawn),
     x: 0,
@@ -117,6 +117,19 @@ export function silhouette(drawn: Drawn[]): Set<number> {
       }
   }
   return cells;
+}
+/** How much of the feet's place (28 to each side, from 12 up to 4 down) what
+ *  is drawn in front of the fighter hides, 0 to 1. */
+export function hidesFeet(drawn: Drawn[]) {
+  const hidden = silhouette(drawn.filter((d) => d.front));
+  let on = 0,
+    all = 0;
+  for (let x = -7; x < 7; x++)
+    for (let y = -3; y < 1; y++) {
+      all++;
+      if (hidden.has(y * COLUMNS * 2 + x)) on++;
+    }
+  return on / all;
 }
 /** How much of two silhouettes is the same: 1 for one and the same. */
 export function likeness(a: Set<number>, b: Set<number>) {

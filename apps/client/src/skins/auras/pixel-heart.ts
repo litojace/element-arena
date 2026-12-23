@@ -2,6 +2,7 @@ import {
   hop,
   layerAt,
   nearness,
+  passerSize,
   put,
   shape,
   spot,
@@ -117,7 +118,7 @@ export function drawPixelHeart(s: AuraStage) {
     }
   for (const { i, a } of spread(HEARTS, turn)) {
     const up = hop(s, 2400, -i / HEARTS, 0.3),
-      k = 1 + 0.07 * nearness(a),
+      k = (1 + 0.07 * nearness(a)) * passerSize(s),
       p = spot(s, a, OUT);
     // Its shadow draws in as it leaves the floor.
     const w = (7.6 - 2.4 * up) * k;

@@ -3,6 +3,7 @@ import {
   glow,
   layerAt,
   nearness,
+  passerSize,
   put,
   shape,
   spot,
@@ -166,7 +167,7 @@ export function drawLantern(s: AuraStage) {
   for (const { i, a, near, flame } of all) {
     // Just off the floor in front, up beside the shoulders behind, and low
     // enough at the sides to pass under the chin.
-    const k = mix(1, 0.86, near),
+    const k = mix(1, 0.86, near) * passerSize(s),
       up =
         mix(i % 2 ? 29 : 20, 1.5, near ** 0.6) + 1.5 * swing(s, 3100, i * 0.29),
       p = spot(s, a, 47, up + HANG * k),

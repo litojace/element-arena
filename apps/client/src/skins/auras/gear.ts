@@ -8,12 +8,12 @@ import {
   line,
   loop,
   passing,
+  passerSize,
   shape,
   spot,
   spread,
   strip,
   TAU,
-  tipped,
   turnAt,
   type AuraStage,
   type G,
@@ -208,17 +208,18 @@ const HUB = hub(0.48, 5),
 /** A cog standing on the rim at `a`, its axle toward the fighter. */
 function cog(g: G, s: AuraStage, a: number, spin: number, m: Metal) {
   const { r, tooth, out } = COG,
+    k = passerSize(s),
     [ca, sa] = [Math.cos(a), Math.sin(a)],
     [cs, ss] = [Math.cos(spin), Math.sin(spin)],
     // The face turned to the camera: outside in front, inside at the back.
-    half = sa > 0 ? COG.half : -COG.half,
-    o = spot(s, a, out + half, WHEEL.thick + r + tooth * 0.4),
+    half = (sa > 0 ? COG.half : -COG.half) * k,
+    o = spot(s, a, out + half, WHEEL.thick + (r + tooth * 0.4) * k),
     /** From the near face to the far one. */
     deep = { x: -2 * half * ca, y: -2 * half * sa * s.flat },
     /** A place on the near face, stood up. */
     stand = (p: Pt): Pt => ({
-      x: o.x - sa * p.x,
-      y: o.y + ca * p.x * s.flat - p.y,
+      x: o.x - sa * p.x * k,
+      y: o.y + (ca * p.x * s.flat - p.y) * k,
     }),
     turned = (p: Pt): Pt =>
       stand({ x: p.x * cs - p.y * ss, y: p.x * ss + p.y * cs }),
@@ -256,8 +257,7 @@ function cog(g: G, s: AuraStage, a: number, spin: number, m: Metal) {
   shape(g, AXLE.map(turned), m.lit);
 }
 
-export function drawGear(stage: AuraStage) {
-  const s = tipped(stage);
+export function drawGear(s: AuraStage) {
   const turn = turnAt(s);
   // The cogs go round one way; the wheel they roll on creeps the other.
   const creep = -turn / 4;

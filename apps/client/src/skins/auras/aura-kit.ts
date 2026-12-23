@@ -65,13 +65,16 @@ export const turnAt = (s: AuraStage) => auraTurn(s.t);
 export const swing = (s: AuraStage, ms: number, phase = 0) =>
   Math.sin((s.t / ms + phase) * TAU);
 
-/** The menus look along the floor, where a picture lying flat would be a line:
- *  the stage for a thing that leans toward them enough to show its face. */
-const LEAST_FLAT = 0.32;
-export const tipped = (s: AuraStage): AuraStage => ({
-  ...s,
-  flat: Math.max(s.flat, LEAST_FLAT),
-});
+/** The menus look along the floor, where a picture lying flat would be a line
+ *  and what passes in front would hide the feet: every aura leans toward them
+ *  this much. */
+export const LEAST_FLAT = 0.32;
+/** How big what passes in front of the fighter is on this floor: the flatter
+ *  it lies, the nearer the front of the ring comes to the feet, and nothing
+ *  that goes by may hide them. Full size in a fight. */
+export const passerSize = ({ flat }: AuraStage) =>
+  0.68 +
+  0.32 * Math.min(1, Math.max(0, (flat - LEAST_FLAT) / (0.65 - LEAST_FLAT)));
 
 /** Phaser.WEBGL: how a match draws. */
 const WEBGL = 2;

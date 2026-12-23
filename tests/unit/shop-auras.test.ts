@@ -2,13 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { convexPath } from "../../apps/client/src/graphics-render";
-import { CARD_FLAT, SHOP_AURAS } from "../../apps/client/src/skins/auras";
+import {
+  CARD_FLAT,
+  drawShopAura,
+  SHOP_AURAS,
+} from "../../apps/client/src/skins/auras";
 import { AURA_ROOM } from "../../apps/client/src/skins/auras/aura-kit";
 import { drawCollectionAuraBase } from "../../apps/client/src/skins/collection-fx";
 import {
   area,
   drawnBy,
   FLOORS,
+  hidesFeet,
   likeness,
   reach,
   silhouette,
@@ -84,6 +89,16 @@ describe.each(IDS)("%s", (id) => {
           )
             over.push(`on the face at ${on.t} ms, floor ${on.flat}`);
     }
+    expect(over).toEqual([]);
+  });
+
+  it("leaves the feet to be seen, on every floor", () => {
+    // The menus' floor lies so flat that the front of a ring is at the toes.
+    // Sprinkle's wearer stands in the doughnut, up to the ankles.
+    const most = id === "candy-aura" ? 0.6 : 0.3;
+    const over = moments(150)
+      .map((on) => ({ ...on, hidden: hidesFeet(drawnBy(id, on)) }))
+      .filter(({ hidden }) => hidden > most);
     expect(over).toEqual([]);
   });
 
@@ -167,7 +182,7 @@ describe.each(IDS)("%s", (id) => {
     }[cosmeticTier(id) as "rare" | "epic" | "mythic"];
     for (let t = 0; t < 9000; t += 900) {
       const { g, cost } = costMeter();
-      SHOP_AURAS[id].draw({
+      drawShopAura(id, {
         back: g as never,
         front: g as never,
         x: 0,

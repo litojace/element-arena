@@ -13,7 +13,6 @@ import {
   strip,
   swing,
   TAU,
-  tipped,
   turnAt,
   cutAt,
   type AuraStage,
@@ -162,8 +161,7 @@ function tile(s: AuraStage, i: number, a: number, light: number, up: number) {
   for (const stroke of FILLED[i]) shape(g, stroke.map(top), RUNE, light);
 }
 
-export function drawRune(stage: AuraStage) {
-  const s = tipped(stage);
+export function drawRune(s: AuraStage) {
   const turn = turnAt(s);
   for (const { i, a } of spread(TILES, turn)) {
     // Brightest right in front, gone a third of the way round.

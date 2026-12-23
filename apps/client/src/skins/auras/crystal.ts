@@ -6,6 +6,7 @@ import {
   glint,
   layerAt,
   nearness,
+  passerSize,
   passing,
   shape,
   SHADE,
@@ -85,13 +86,13 @@ function prism(g: G, foot: Pt, top: Pt, w: number, c: (typeof CUT)[number]) {
 }
 
 /** Low in front, tall behind, no two alike. */
-const height = (i: number, near: number) =>
-  mix(34, 18.5, near) * (0.88 + 0.24 * hash(i + 3));
+const height = (s: AuraStage, i: number, near: number) =>
+  mix(34, 18.5 * passerSize(s), near) * (0.88 + 0.24 * hash(i + 3));
 function cluster(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     c = CUT[i % 2],
     near = (nearness(a) + 1) / 2,
-    tall = height(i, near),
+    tall = height(s, i, near),
     // Leaning at the camera, they would look cut short.
     lean = mix(12, 5, near);
   const stand = (b: number, r: number, h: number, out: number, w: number) =>
@@ -147,7 +148,7 @@ export function drawCrystal(s: AuraStage) {
     if (k > 0.01)
       glint(
         layerAt(s, a),
-        spot(s, a, 57, height(i, (nearness(a) + 1) / 2)),
+        spot(s, a, 57, height(s, i, (nearness(a) + 1) / 2)),
         9,
         k,
       );
