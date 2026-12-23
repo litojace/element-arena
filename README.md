@@ -33,3 +33,6 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `44-trail-c2-stops-3x.jpg`: its nine stops without the map's controls, made as 29, enlarged 3x.
 - `45-trail-c3-667.jpg`: chapter 3's eight stages on the real map at 667x375, English, on claude/story-trail-c3 at 5e4cf74f.
 - `46-trail-c3-stops-3x.jpg`: its nine stops without the map's controls, made as 29, enlarged: the road and the Yard's wall run on past the Keeper.
+- `47-trail-c4-667.jpg`: chapter 4's eight stages on the real map at 667x375, English, on claude/story-trail-c4 (shot at 519c9af38; the trail is the same at c6624bdee).
+- `48-trail-c4-stops-3x.jpg`: its nine stops without the map's controls, made as 29, enlarged.
+- `49-trails-wide-3840.jpg`: the far end of chapters 1 to 4 in a 3840x1080 window: the sky reaches the right edge.
