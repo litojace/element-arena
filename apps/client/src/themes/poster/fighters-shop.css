@@ -55,6 +55,34 @@
     0 0 0 2px var(--paper),
     5px 5px 0 rgba(0, 0, 0, 0.4);
 }
+/* On a tablet and a desktop its name and its line read in full, on as many
+   rows as they take. They were held to one row and two, which cut most of
+   what the Shop sells on an iPad. A phone's card shows no line. */
+@media (min-height: 501px) {
+  /* Rows far enough apart for a dot below over two marks (VỰC over THẲM).
+     The margins take that room back, but for what keeps a tall mark (ĐÈN
+     ÔNG SAO) off the tags above: tests/visual/deal-words.ts. */
+  :root[data-ui="poster"] .fit-deal-name {
+    overflow: visible;
+    white-space: normal;
+    line-height: 1.45;
+    margin-block: -0.215em -0.345em;
+  }
+  :root[data-ui="poster"] .fit-deal-text .ui-note {
+    display: block;
+    overflow: visible;
+  }
+}
+/* A narrow tablet: the words get the wider column, not the picture. */
+@media (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"] .fit-deal {
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 14px;
+  }
+  :root[data-ui="poster"] .fit-deal-name {
+    font-size: calc(28px * var(--text-scale, 1));
+  }
+}
 
 /* A collection's set: flat ink, its rarity as one thick edge on the left
    (a thin sheen and a thin outline in the rarity's colour before). */
