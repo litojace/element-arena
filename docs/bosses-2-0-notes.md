@@ -213,8 +213,17 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   its own violet they looked like paws.
 - Snoozaku's images keep the keys `trunk` and `tipglow`: the redrawn Trunk Slam
   (branch `claude/boss-skills-2-0`) hides them while its long trunk is out.
-- A gill narrows and melts into the skin, with no ring or knob at its root; the
-  skin round it stays free of freckles (`byGill`).
+- A gill comes out from under a lip of skin, with one crease and a clean edge
+  (`UNDER_LIP`, `LIP` in `tidelotl/gill.ts`; the lip is painted on the head,
+  `tidelotl/gills.ts`). Melting into the skin it read as a smudge, a whole ring
+  as a socket. A gill in front rides the head's puff; one behind the head
+  starts deeper (`BEHIND` in `tidelotl/build.ts`), or background shows between
+  its crease and the head. The skin round a gill stays free of freckles
+  (`byGill`).
+- A part may melt only into its own color. Snoozaku's cream saddle stops short
+  of its hind hips (`HAUNCH` in `snoozaku/shape.ts`): it showed inside the leg.
+- A ribbon that bends tighter than it is wide folds over itself on the inside:
+  draw it with `bentRibbon` (`kit/brush.ts`), as Inkpurr's tail is.
 - In profile the twins' faces are drawn as if turned 64 degrees, so the eye and
   the mouth stay on the bell.
 - What dries on the floor under Inkpurr lies under everything of his.
@@ -252,12 +261,19 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | Boss      | Phase 1 | Phase 2 | Phase 3 | Page today | Page now |
 | --------- | ------- | ------- | ------- | ---------- | -------- |
 | Cragmuff  | −0.12   | −0.12   | −0.02   | 5.38 MB    | 5.11 MB  |
-| Tidelotl  | −0.30   | −0.33   | −0.27   | 7.38 MB    | 6.03 MB  |
-| Inkpurr   | +0.06   | −0.03   | +0.05   | 5.98 MB    | 5.94 MB  |
+| Tidelotl  | −0.30   | −0.33   | −0.27   | 7.38 MB    | 5.97 MB  |
+| Inkpurr   | +0.06   | −0.03   | +0.05   | 5.98 MB    | 5.96 MB  |
 | Snoozaku  | −0.13   | −0.18   | −0.10   | 6.91 MB    | 4.78 MB  |
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
 | Lumiwick  | −0.19   | −0.56   | −0.45   | 5.41 MB    | 5.00 MB  |
 | The twins | −0.19   | −0.09   | −0.23   | 1.96 MB    | 1.91 MB  |
+
+Raced again on 23 December, after the last changes to them, on a machine about
+four times slower that day (so its differences read larger too): Inkpurr +0.22,
+−0.06 and +0.24 of about 6 ms, which is 4% at most; Prismell −1.21, −0.79 and
+−0.63; the twins −0.78, −0.49 and −0.96. With four copies out, Inkpurr is +0.57
+of 10.9 ms in phase 1 and lighter than today in phase 3. The gill, leg and tail
+fixes after that race add no image.
 
 Inkpurr's is the number of small pieces that move (22 images at rest for
 today's 11). Taking it away means ears that don't move on their own (0.04 ms)
@@ -281,6 +297,14 @@ does not:** the new eyes are level with its root, so a muzzle 30 px wide,
 11 px down, covers both. At 20 px (its tip 15), 29 px down, both are clear.
 Those numbers are for the new body only; today's keeps its own.
 
+Tried again at `82cd990d4`, where the trunk takes such numbers from the body.
+At the join, in `boss-snoozaku-rig.ts`, keep their `isLent` and `noteRoot`
+lines (with `faces`) and add `grows: build?.trunkGrows`; give `SnoozakuBuild`
+a `trunkGrows?: Grows`, and `snoozaku/build.ts`
+`trunkGrows: { root: 20, tip: 15, lower: 29, furry: true }`. In
+`boss-snoozaku.ts` the imports `TRUNK_AT` and `TRUNK_TIP` then go. Seen from
+eight sides in three chapters: a crease at the face, no fold, eyes clear.
+
 **Chapter 7** (`claude/story-chapter-7`). Its twins drop in: the ribbon, the
 faces, the droop and the room round them fit as they are.
 
@@ -291,15 +315,25 @@ faces, the droop and the room round them fit as they are.
   screen) or `-1`, and one front arm reaches out, its curl still at
   `TWIN_HOLD` (`boss-anchors/twin-hold.ts`) while the body bobs, in either
   drawing. The ribbon then ends at the curl, not under the bell, with no
-  `LIFT`. Spots tried in "The Ring", for the new drawing (a comic fits a
-  figure by the box of what is drawn, so today's sits a little differently):
-  visitors `{ x: 52, bottom: 41.6, height: 12, width: 40.4 }`, why-not-let-go
-  `{ x: 57, bottom: 19.8, height: 23, width: 34.1 }`, we-know
-  `{ x: 57, bottom: 23.5, height: 27, width: 38.6 }` (a touch
-  narrower: Crackle's end shows past its curl).
+  `LIFT`. Chapter 7 has it (`87e25e527`; its field `grips` reaches the rig as
+  `holds`), and one set of its own ribbon numbers fits both drawings, so none
+  change at the join.
+- Eleven more files conflict, the other bosses' rigs and placements:
+  `boss-cragmuff`, `boss-lumiwick`, `boss-snoozaku` and `boss-tidelotl` with
+  their `-rig`, `boss-inkpurr-rig`, `raid-emberwing-art`, `boss-vector-twins`.
+  Keep both sides' hooks: the comics lay a pose and looks of their own over
+  ours, and need the exports `drawTidelotlStill` and `prewarmCloseAtlas`. Only
+  the twins' two were joined by hand and tried; the rest are not.
 - A comic's scene calls `prewarmAtlas` but never `queueAtlas`, so the page is
   painted on the spot, with a console warning, instead of loading its picture.
-  Call `queueAtlas(scene)` in its `preload()` (`comic-rig-game.ts`).
+  Call `queueAtlas(scene)` in its `preload()` (`comic-rig-game.ts`). Not tried
+  yet.
+
+**The Keepers' pictures** (`claude/story-finale`). Its comics load six Keepers
+as pictures painted by `scripts/keeper-paint`, with a small hook in
+`boss-prismell-rig.ts` and `boss-snoozaku-rig.ts` (expect a conflict there).
+Once both are on main, run it again on the new drawings and commit the
+pictures; a unit test stays red until then.
 
 ## Looking at a design
 
