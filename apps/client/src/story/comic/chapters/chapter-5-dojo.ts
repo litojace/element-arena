@@ -184,7 +184,7 @@ const someoneInThePond: ComicPanel = {
       begins: { x: -5 },
       legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
       on: "the water",
-      spot: { x: 31, bottom: 24, height: 24 },
+      spot: { x: 33.5, bottom: 24, height: 24 },
     },
     {
       who: "lumoth",
@@ -195,7 +195,7 @@ const someoneInThePond: ComicPanel = {
       begins: { x: 5 },
       legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
       on: "the water",
-      spot: { x: 69, bottom: 24, height: 24 },
+      spot: { x: 66.5, bottom: 24, height: 24 },
     },
     {
       who: "you",
@@ -209,8 +209,8 @@ const someoneInThePond: ComicPanel = {
   props: [
     rings(50, 16.9, 29.6),
     lap(50, 20.5, 5.9),
-    lap(31, 21.5, 5.5),
-    lap(69, 21.5, 5.5),
+    lap(33.5, 21.5, 5.5),
+    lap(66.5, 21.5, 5.5),
   ],
   cues: [{ at: 1300, cue: "wetSteps", volume: 0.4 }],
   bubbles: [
