@@ -293,6 +293,8 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-s2":
     "Gana el desfile de Trinket y la lente vuelve con Halcyra.",
   "story.why.c5-t8": "Prismell no quiere bajar la luz ni decir por qué.",
+  "story.win.c5-t8":
+    "Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral.",
   "story.name.c5-t1": "Ay, cómo brilla",
   "story.name.c5-t2": "El destello",
   "story.name.c5-t3": "El jardín de los espejos",

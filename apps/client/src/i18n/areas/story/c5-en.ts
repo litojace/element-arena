@@ -300,6 +300,9 @@ export const storyC5 = {
   "story.why.c5-t6": "Halcyra wants to know who it's walking in with.",
   "story.why.c5-s2": "Win Trinket's parade, and Halcyra's lens goes home.",
   "story.why.c5-t8": "It won't turn down, and it won't say why.",
+  // The Keeper's goal: its shield, then the window.
+  "story.win.c5-t8":
+    "Light up Prismell's heart to break its shield. Then hold the light on the big window.",
   // Each stage's name, on its briefing's first line.
   "story.name.c5-t1": "Ooh, Shiny",
   "story.name.c5-t2": "The Glare",

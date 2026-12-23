@@ -222,6 +222,8 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-t6": "去见Prismell之前，Halcyra想先认识认识你。",
   "story.why.c5-s2": "赢下Trinket的换装游行，拿回Halcyra的镜片。",
   "story.why.c5-t8": "Prismell不肯调暗，也不肯说为什么。",
+  "story.win.c5-t8":
+    "把天窗的光引到Prismell的心脏，打破护盾。然后让光一直照着大窗户。",
   "story.name.c5-t1": "哇，亮闪闪",
   "story.name.c5-t2": "强光",
   "story.name.c5-t3": "镜子花园",

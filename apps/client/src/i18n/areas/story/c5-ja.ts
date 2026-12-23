@@ -280,6 +280,8 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-t6": "Prismellに会う前に、Halcyraはきみのことを知りたい。",
   "story.why.c5-s2": "Trinketのパレードで勝って、Halcyraのレンズを取り戻そう。",
   "story.why.c5-t8": "Prismellは光を弱めない。わけも言わない。",
+  "story.win.c5-t8":
+    "天窓の光をPrismellの心臓に届けて、シールドを壊そう。次は、大きな窓を照らし続けよう。",
   "story.name.c5-t1": "わぁ、キラキラ",
   "story.name.c5-t2": "まぶしい光",
   "story.name.c5-t3": "鏡の庭",

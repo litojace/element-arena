@@ -292,6 +292,8 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-s2":
     "Thắng buổi diễu hành của Trinket, lấy lại thấu kính cho Halcyra.",
   "story.why.c5-t8": "Prismell không chịu giảm sáng, mà cũng không nói vì sao.",
+  "story.win.c5-t8":
+    "Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.",
   "story.name.c5-t1": "Ồ, Lấp Lánh",
   "story.name.c5-t2": "Chói Lòa",
   "story.name.c5-t3": "Vườn Gương",
