@@ -175,3 +175,31 @@ today's until it bursts: 0.34 for one frame, as the strike comes over the last
 of the warning, then 0.20.
 Four raiders inside the attacks add nothing to
 these numbers.
+
+## Lumiwick
+
+| Attack                    | High                      | Medium                    | Low                       | Flat color, High |
+| ------------------------- | ------------------------- | ------------------------- | ------------------------- | ---------------- |
+| Dive Bomb                 | 0.07 / 0.05 → 0.08 / 0.06 | 0.04 / 0.03 → 0.08 / 0.06 | 0.03 / 0.02 → 0.08 / 0.06 | 0.03 → 0.02      |
+| Ember Rain (Chapter 6)    | 0.03 / 0.02 → 0.03 / 0.02 | 0.03 / 0.02 → 0.03 / 0.02 | 0.01 / 0.01 → 0.02 / 0.02 | 0.11 → 0.11      |
+| Hot Gust                  | 0.04 / 0.02 → 0.02 / 0.02 | 0.04 / 0.02 → 0.02 / 0.02 | 0.03 / 0.02 → 0.01 / 0.01 | 0.11 → 0.23      |
+| Flame Ring ★              | 0.04 / 0.02 → 0.28 / 0.24 | 0.04 / 0.02 → 0.28 / 0.24 | 0.04 / 0.02 → 0.05 / 0.05 | 0.15 → 0.27      |
+| Scorched Earth            | 0.01 / 0.01 → 0.03 / 0.03 | 0.01 / 0.01 → 0.03 / 0.03 | 0.01 / 0.01 → 0.03 / 0.02 | 0.02 → 0.01      |
+| Heat Mark                 | 0.08 / 0.05 → 0.12 / 0.09 | 0.06 / 0.04 → 0.12 / 0.09 | 0.05 / 0.03 → 0.07 / 0.06 | 0.18 → 0.39      |
+| Braziers (Chapter 6)      | 0.01 / 0.01 → 0.07 / 0.04 | 0.01 / 0.01 → 0.07 / 0.04 | 0.01 / 0.01 → 0.07 / 0.04 | 0.08 → 0.26      |
+| New chapter               | 0.02 / 0.02 → 0.06 / 0.05 | 0.02 / 0.02 → 0.06 / 0.05 | 0.02 / 0.02 → 0.05 / 0.05 | 0.02 → 0.02      |
+| Beaten                    | 0.07 / 0.05 → 0.07 / 0.06 | 0.06 / 0.04 → 0.06 / 0.06 | 0.05 / 0.04 → 0.05 / 0.04 | 0.02 → 0.02      |
+| Snuffing Gale (Ascendant) | 0.02 / 0.02 → 0.05 / 0.05 | 0.02 / 0.02 → 0.05 / 0.05 | 0.02 / 0.02 → 0.05 / 0.05 | 0.09 → 0.17      |
+| Bound Wicks (Ascendant)   | 0.07 / 0.07 → 0.14 / 0.09 | 0.07 / 0.07 → 0.14 / 0.09 | 0.07 / 0.07 → 0.08 / 0.08 | 0.09 → 0.16      |
+
+Flame Ring is the signature, and by far the most over today's number. Its flames
+and their light shrink as the ring spreads, or it would cover twice as much when
+wide. At Low it keeps the ring and small flames only.
+
+At Low every attack is at 0.08 or under. Dive Bomb and Bound Wicks sit right at
+it (0.079 and 0.081): the one for a moment as it lands in its crown, before it
+drops to 0.06; the other in its last seconds, where today's is 0.067. Ember Rain
+and the braziers are Chapter 6's own drawings, listed so the table is whole.
+Heat Mark's flat color is 0.39 for one frame, as the wax of two marks comes over
+the last of their warnings, then 0.29. Bound Wicks' peak at High and Medium is
+the fire its bowls throw up as they pop; Low has none.
