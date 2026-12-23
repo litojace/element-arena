@@ -2225,20 +2225,15 @@ things make it cheap without any change to an effect's code:
 - **Convex or not** is answered without angles, and a dot up to 3 pixels of
   radius is an octagon.
 
-An effect's code chooses the other two:
+An effect's code can choose one more: **`StillDrawings`**
+(`graphics-list/still-drawings.ts`), for what stands still. A thing that looks
+the same frame after frame (a hedge, a drift, a scorch mark) is cut once and
+then only put in place: `stills.put(g, name, x, y, alpha, draw)`. The name must
+say everything its look depends on but its place and alpha. Things that change
+size are drawn once too, with `wider` and `higher`, if they have no lines (a
+line would grow with them).
 
-- **What stands still: `StillDrawings`** (`graphics-list/still-drawings.ts`). A thing that
-  looks the same frame after frame (a hedge, a drift, a scorch mark) is cut
-  once and then only put in place: `stills.put(g, name, x, y, alpha, draw)`.
-  The name must say everything its look depends on but its place and alpha.
-  Things that change size are drawn once too, with `wider` and `higher`, if
-  they have no lines (a line would grow with them).
-- **What is long between two edges: `BandShape`** (`graphics-list/band-shape.ts`). A
-  ribbon, a tongue of fire, a vine, a band of light: `begin()`, `add()` a
-  station at a time, `fill(g)`. As a path it isn't convex, and has to be cut
-  into triangles anew each frame.
-
-Both draw the plain way where Phaser's own renderer reads the list (its
+It draws the plain way where Phaser's own renderer reads the list (its
 Canvas renderer, or another version of Phaser).
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)

@@ -259,33 +259,6 @@ export function fillRect(
   );
 }
 
-/** Fill a band: a quad from each of its stations to the next. */
-export function fillBand(
-  pipeline: ShapePipeline,
-  /** x and y of a station's one edge, then of its other. */
-  points: number[],
-  from: number,
-  stations: number,
-  { a, b, c, d, e, f }: Matrix,
-) {
-  let ux = 0,
-    uy = 0,
-    lx = 0,
-    ly = 0;
-  for (let n = 0, i = from; n < stations; n++, i += 4) {
-    const ux1 = points[i] * a + points[i + 1] * c + e,
-      uy1 = points[i] * b + points[i + 1] * d + f,
-      lx1 = points[i + 2] * a + points[i + 3] * c + e,
-      ly1 = points[i + 2] * b + points[i + 3] * d + f;
-    if (n)
-      quad(pipeline, pipeline.fillTint, ux, uy, lx, ly, lx1, ly1, ux1, uy1);
-    ux = ux1;
-    uy = uy1;
-    lx = lx1;
-    ly = ly1;
-  }
-}
-
 /** A quad: top left, bottom left, bottom right, top right. */
 function quad(
   pipeline: ShapePipeline,

@@ -26,6 +26,4 @@ export const COMMAND = {
   STILL: 100,
   /** Ours: a filled ellipse: x, y, half its width and height, its points. */
   FILL_ELLIPSE: 101,
-  /** Ours: a filled band: how many stations, then each one's two points. */
-  FILL_BAND: 102,
 } as const;

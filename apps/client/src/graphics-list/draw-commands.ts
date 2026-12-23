@@ -5,7 +5,6 @@ import { convexPath } from "./convex-path";
 import { PathPoints, STRIDE } from "./path-points";
 import { meshOf, writeMesh } from "./stills";
 import {
-  fillBand,
   fillCut,
   fillEllipse,
   fillFan,
@@ -225,12 +224,6 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
               share,
               shapeMatrix(),
             );
-          break;
-        }
-        case COMMAND.FILL_BAND: {
-          const stations = commands[++i];
-          fillBand(pipeline, commands, i + 1, stations, shapeMatrix());
-          i += stations * 4;
           break;
         }
         case COMMAND.FILL_ELLIPSE:
