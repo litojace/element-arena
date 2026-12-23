@@ -113,10 +113,11 @@ function veins(stage: TwinStage) {
 /**
  * Little bolts that leap off its skin, each fading as it reaches out: where on
  * the bell's edge one is rooted, and which way it goes from there.
+ * On the face's side none starts beside an eye or the mouth.
  */
 export const LEAPS: (Riser & { rot: number })[] = [
   { x: -35, y: -8, rot: Math.PI + 0.45 },
-  { x: 38, y: 2, rot: -0.3 },
+  { x: 36, y: 24, rot: 0.3 },
   { x: -37, y: 18, rot: Math.PI - 0.35 },
   { x: 32, y: -14, rot: -0.75 },
 ].map(({ x, y, rot }, i) => ({

@@ -187,6 +187,8 @@ describe("the twins' anger", () => {
         expect(inside, `${pre} ${key}`).toBeLessThan(8);
         expect(Math.cos(rot) * from.x, `${pre} ${key}`).toBeGreaterThan(0);
         expect(drift).toEqual({ x: 0, y: 0 });
+        // Beside an eye or the mouth it looks shot from there.
+        if (from.x > 0) expect(from.y < -10 || from.y > 20, key).toBe(true);
       }
   });
 
