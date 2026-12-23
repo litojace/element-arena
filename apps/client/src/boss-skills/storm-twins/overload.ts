@@ -5,6 +5,7 @@ import type { Landing } from "../kit/landings";
 import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
+import { bow } from "../kit/round";
 import { drawJump, drawSparks } from "./current";
 import { STORM } from "./palette";
 import { TWIN_FEET } from "./twins";
@@ -62,10 +63,8 @@ function drawHoop(stage: Stage, c: Cast, r: number, age: number) {
     [5, STORM.copper[2]],
   ])
     g.lineStyle(width, color, left).strokeCircle(c.x, c.y, r - 5);
-  g.lineStyle(3, STORM.copper[3], left)
-    .beginPath()
-    .arc(c.x, c.y, r - 7, TAU * 0.46, TAU * 0.82)
-    .strokePath();
+  g.lineStyle(3, STORM.copper[3], left);
+  bow(g, c.x, c.y, r - 7, TAU * 0.46, TAU * 0.82);
 }
 /** They ring: thin waves go out through them, one after the other. */
 function drawRinging(stage: Stage, c: Cast, age: number) {

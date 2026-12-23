@@ -2,6 +2,7 @@
 // alone (a button on top, or a flat steel foot) as much as by its color.
 import { clamp, overshoot, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
+import { bow } from "../kit/round";
 import { STORM } from "./palette";
 import { OVER_ALL } from "./twins";
 
@@ -34,11 +35,10 @@ export function countdown(
   for (const [width, ink, alpha] of [
     [8, STORM.line, 0.75],
     [4.4, color, 1],
-  ])
-    g.lineStyle(width, ink, alpha)
-      .beginPath()
-      .arc(x, y, r, -TAU / 4, -TAU / 4 + share * TAU)
-      .strokePath();
+  ]) {
+    g.lineStyle(width, ink, alpha);
+    bow(g, x, y, r, -TAU / 4, -TAU / 4 + share * TAU);
+  }
 }
 export function drawCheck(stage: Stage, x: number, y: number, size = 1) {
   const g = stage.fx.solid,

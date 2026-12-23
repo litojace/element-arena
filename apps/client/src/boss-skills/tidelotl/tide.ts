@@ -9,6 +9,7 @@ import { closeIn } from "../kit/edges";
 import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Landing } from "../kit/landings";
 import { type Stage, UNDER_PIECES } from "../kit/stage";
+import { bow } from "../kit/round";
 import { onIsland, streaks } from "./water";
 import { COURT } from "./wave";
 
@@ -100,10 +101,8 @@ function wavelets(stage: Stage, show: number) {
         lean = 0.35 * (hash(s + 5) - 0.5);
       if (!wet(x - r, y) || !wet(x + r, y) || !stage.sees(x, y, r, r)) continue;
       if (onIsland(stage, x, y, r + 14)) continue;
-      g.lineStyle(1.6 + r * 0.07, 0xf2ffff, alpha * Math.sin(life * Math.PI))
-        .beginPath()
-        .arc(x, y, r, Math.PI * (1.17 + lean), Math.PI * (1.83 + lean), false)
-        .strokePath();
+      g.lineStyle(1.6 + r * 0.07, 0xf2ffff, alpha * Math.sin(life * Math.PI));
+      bow(g, x, y, r, Math.PI * (1.17 + lean), Math.PI * (1.83 + lean));
     }
 }
 /** A length of the water's edge as painted (px), and how far it spreads. */

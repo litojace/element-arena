@@ -29,17 +29,29 @@ export interface Flat {
   boxes: { x: number; y: number; w: number; h: number }[];
   /** Those of them on fx.ground, under every mark on the floor, if asked for. */
   ground?: { x: number; y: number; r: number }[];
-  /** Lines round, if asked for. */
+  /** Circles' lines, if asked for. */
   rings?: { x: number; y: number; r: number }[];
   /** The pen each line round was drawn with, if asked for. */
   pens?: { r: number; width: number; color: number }[];
   /** Lines through points, and how strong, if asked for. */
   lines?: { points: { x: number; y: number }[]; alpha: number }[];
-  /** Curves, if asked for. */
+  /** Pieces of circles, if asked for. */
   arcs?: { x: number; y: number; r: number }[];
   triangles?: { x: number; y: number }[][];
   /** Filled shapes, if asked for. */
   shapes?: { x: number; y: number }[][];
+}
+type Place = { x: number; y: number };
+/** The circle that three places on it make. */
+function circleThrough(a: Place, b: Place, c: Place) {
+  const bx = b.x - a.x,
+    by = b.y - a.y,
+    cx = c.x - a.x,
+    cy = c.y - a.y,
+    d = 2 * (bx * cy - by * cx),
+    ux = (cy * (bx * bx + by * by) - by * (cx * cx + cy * cy)) / d,
+    uy = (bx * (cx * cx + cy * cy) - cx * (bx * bx + by * by)) / d;
+  return { x: a.x + ux, y: a.y + uy, r: Math.round(Math.hypot(ux, uy)) };
 }
 /** The pictures `draw` puts up, with a raider (`me`) and warnings about. */
 export function pictured(
@@ -64,9 +76,15 @@ export function pictured(
   },
   draw: (stage: Stage) => void,
 ) {
+  /** The line being drawn point by point. */
+  let path: Place[] = [];
   const placed: PicturePlace[] = [],
     boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450, angle: 0 },
     pen = { width: 0, color: 0, alpha: 1 },
+    strokeCircle = (x: number, y: number, r: number) => {
+      flat.rings?.push({ x, y, r });
+      flat.pens?.push({ r, width: pen.width, color: pen.color });
+    },
     marks: Record<string, (...at: never[]) => void> = {
       lineStyle: (width: number, color: number, alpha = 1) =>
         void Object.assign(pen, { width, color, alpha }),
@@ -76,11 +94,21 @@ export function pictured(
         flat.shapes?.push(points),
       fillCircle: (x: number, y: number, r: number) =>
         flat.circles.push({ x, y, r }),
-      strokeCircle: (x: number, y: number, r: number) => {
-        flat.rings?.push({ x, y, r });
-        flat.pens?.push({ r, width: pen.width, color: pen.color });
+      strokeCircle,
+      // A dot or a ring of kit/round.ts; anything longer one way is no circle.
+      fillEllipse: (x: number, y: number, w: number, h: number) =>
+        void (w === h && flat.circles.push({ x, y, r: w / 2 })),
+      strokeEllipse: (x: number, y: number, w: number, h: number) =>
+        void (w === h && strokeCircle(x, y, w / 2)),
+      beginPath: () => void (path = []),
+      moveTo: (x: number, y: number) => void path.push({ x, y }),
+      lineTo: (x: number, y: number) => void path.push({ x, y }),
+      strokePath: () => {
+        if (path.length > 2)
+          flat.arcs?.push(
+            circleThrough(path[0], path[path.length >> 1], path.at(-1)!),
+          );
       },
-      arc: (x: number, y: number, r: number) => flat.arcs?.push({ x, y, r }),
       fillRect: (x: number, y: number, w: number, h: number) =>
         flat.boxes.push({ x, y, w, h }),
       fillTriangle: (...[ax, ay, bx, by, cx, cy]: number[]) =>

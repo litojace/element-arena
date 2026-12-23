@@ -10,6 +10,7 @@ import { closeIn } from "../kit/edges";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
+import { dot } from "../kit/round";
 import { drawMoon } from "./ink";
 import { INK } from "./palette";
 
@@ -76,11 +77,7 @@ function stars(stage: Stage, alpha: number, lit: readonly Lit[]) {
     if (lit.some((l) => Math.hypot(l.x - x, l.y - y) < l.radius)) continue;
     const shine = 0.6 + 0.4 * Math.sin(stage.sway * 5 + i * 1.7),
       size = 1.6 + 3 * hash(i * 3) ** 3;
-    g.fillStyle(i % 4 ? INK.gloss : INK.moon, alpha * shine).fillCircle(
-      x,
-      y,
-      size,
-    );
+    dot(g, i % 4 ? INK.gloss : INK.moon, alpha * shine, { x, y, r: size });
   }
 }
 /** Falls on the whole yard at once, holds a beat, then lifts. */

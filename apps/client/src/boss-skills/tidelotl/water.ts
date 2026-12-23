@@ -3,6 +3,7 @@
 import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import { type Stage, UNDER_PIECES } from "../kit/stage";
 import { flight, thrownRound, type Throw } from "../kit/thrown";
+import { dot, ring } from "../kit/round";
 
 const FOAM = 0xf2ffff,
   DEEP = 0x0b4a63,
@@ -41,14 +42,14 @@ export function foamRing(
         (loose ? -wide * (1 + hash(s + 4)) : -wide * 0.8 * hash(s + 4)),
       px = x + Math.cos(a) * r,
       py = y + Math.sin(a) * r;
-    if (hash(s + 5) < 0.3)
+    if (hash(s + 5) < 0.3) {
       // A bubble: its rim, and the light on it.
-      g.lineStyle(1.3, FOAM, 0.85 * alpha * left).strokeCircle(px, py, size);
-    else
-      g.fillStyle(DEEP, 0.3 * alpha * left)
-        .fillCircle(px, py + 1.8, size)
-        .fillStyle(FOAM, 0.92 * alpha * left)
-        .fillCircle(px, py, size);
+      g.lineStyle(1.3, FOAM, 0.85 * alpha * left);
+      ring(g, px, py, size);
+    } else {
+      dot(g, DEEP, 0.3 * alpha * left, { x: px, y: py + 1.8, r: size });
+      dot(g, FOAM, 0.92 * alpha * left, { x: px, y: py, r: size });
+    }
   }
 }
 /** Whether a dry island lies within `about` px of a place. */
@@ -88,11 +89,8 @@ export function drops(
     const x = t.from.x + Math.cos(t.angle) * t.speed * age,
       y = t.from.y + Math.sin(t.angle) * t.speed * age - up,
       size = 2.2 + (t.seed % 5) * 0.5;
-    solid
-      .fillStyle(0x2a7f98, 0.8)
-      .fillCircle(x, y, size + 1)
-      .fillStyle(0xe6fbff, 1)
-      .fillCircle(x - 0.4, y - 0.5, size);
+    dot(solid, 0x2a7f98, 0.8, { x, y, r: size + 1 });
+    dot(solid, 0xe6fbff, 1, { x: x - 0.4, y: y - 0.5, r: size });
   }
 }
 /** Pearls thrown out of the water, that ring the surface where they fall. */
@@ -114,25 +112,26 @@ export function drawPearls(
     const at = flight(p, age),
       size = 4.2 + 2.6 * hash(p.seed + 6);
     if (!at.landed) {
-      const show = smooth(age / 0.06);
-      solid
-        .fillStyle(0x2a6f86, 0.8 * show)
-        .fillCircle(at.x, at.y - at.up, size + 1.1)
-        .fillStyle(SHEEN, show)
-        .fillCircle(at.x, at.y - at.up, size)
-        .fillStyle(PEARL, show)
-        .fillCircle(at.x - size * 0.14, at.y - at.up - size * 0.14, size * 0.8)
-        .fillStyle(0xffffff, show)
-        .fillCircle(at.x - size * 0.34, at.y - at.up - size * 0.36, size * 0.3);
+      const show = smooth(age / 0.06),
+        // A share of its size up and to the left, toward the light.
+        lit = (left: number, up: number, r: number) => ({
+          x: at.x - size * left,
+          y: at.y - at.up - size * up,
+          r,
+        });
+      dot(solid, 0x2a6f86, 0.8 * show, lit(0, 0, size + 1.1));
+      dot(solid, SHEEN, show, lit(0, 0, size));
+      dot(solid, PEARL, show, lit(0.14, 0.14, size * 0.8));
+      dot(solid, 0xffffff, show, lit(0.34, 0.36, size * 0.3));
       continue;
     }
     // It sinks: a ring opens where it went in.
     const down = age - (2 * p.up) / 900,
       u = down / 0.42;
-    if (u < 1)
-      floorSolid
-        .lineStyle(2.4 * (1 - u) + 0.6, FOAM, 0.85 * (1 - u))
-        .strokeCircle(at.x, at.y, 5 + 17 * easeOut(u));
+    if (u < 1) {
+      floorSolid.lineStyle(2.4 * (1 - u) + 0.6, FOAM, 0.85 * (1 - u));
+      ring(floorSolid, at.x, at.y, 5 + 17 * easeOut(u));
+    }
   }
 }
 /** The water darkening over something large that comes up under it. */
@@ -175,8 +174,8 @@ export function boil(
       size = (2.5 + 6 * hash(s + 3)) * Math.sin(life * Math.PI) * (0.4 + near),
       px = x + Math.cos(a) * r,
       py = y + Math.sin(a) * r;
-    g.fillStyle(0x2b8fa8, 0.7).fillCircle(px, py + 1.5, size);
-    g.fillStyle(FOAM, 0.9).fillCircle(px, py, size * 0.72);
+    dot(g, 0x2b8fa8, 0.7, { x: px, y: py + 1.5, r: size });
+    dot(g, FOAM, 0.9, { x: px, y: py, r: size * 0.72 });
   }
 }
 /** Which of its pictures shows this share of a splash's life. */

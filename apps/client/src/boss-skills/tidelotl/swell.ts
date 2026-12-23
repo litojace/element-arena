@@ -5,6 +5,7 @@ import type Phaser from "phaser";
 import { mixColour } from "../../animation/colour-cycle";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
+import { dot } from "../kit/round";
 import { RISE } from "./water";
 
 const WATER = {
@@ -166,16 +167,15 @@ function froth(
     [WATER.shallow, 1.8],
     [WATER.foam, 0],
   ] as const) {
-    g.fillStyle(colour, alpha);
     for (let i = 0; i < heaps; i++) {
       const t = i / heaps,
         lump = hash(own * 90 + i * 7),
         size = clamp(mix(a.up, b.up, t) / 26) * (2.6 + 2.4 * lump);
-      g.fillCircle(
-        mix(lip.x, on.x, t),
-        mix(lip.y, on.y, t) - lump + lower,
-        size,
-      );
+      dot(g, colour, alpha, {
+        x: mix(lip.x, on.x, t),
+        y: mix(lip.y, on.y, t) - lump + lower,
+        r: size,
+      });
     }
   }
 }

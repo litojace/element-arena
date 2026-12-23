@@ -9,6 +9,7 @@ import type { Landing } from "../kit/landings";
 import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
+import { bow } from "../kit/round";
 import { drawSparks, drawStar } from "./current";
 import { currentOf, STORM } from "./palette";
 import { between, isBlue, isFirst, ownColors, type Point } from "./twins";
@@ -170,12 +171,10 @@ function drawCrossing(stage: Stage, hit: Landing<Kept>, far: number) {
     left = 1 - smooth((since - 0.12) / 0.4);
   if (left <= 0.01) return;
   for (const blue of [false, true]) {
-    const from = blue ? Math.PI : 0;
-    stage.fx.floorSolid
-      .lineStyle(7 * left + 1, currentOf(blue)[2], left)
-      .beginPath()
-      .arc(x, y, 20 + 44 * easeOut(since / 0.4), from, from + TAU / 2)
-      .strokePath();
+    const from = blue ? Math.PI : 0,
+      g = stage.fx.floorSolid;
+    g.lineStyle(7 * left + 1, currentOf(blue)[2], left);
+    bow(g, x, y, 20 + 44 * easeOut(since / 0.4), from, from + TAU / 2);
   }
   drawStar(stage.fx.solid, x, y - 10, 34 * easeOut(since / 0.1), left, 0.2);
   drawSparks(

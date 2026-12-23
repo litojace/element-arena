@@ -8,6 +8,7 @@ import type { Landing } from "../kit/landings";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
+import { dot } from "../kit/round";
 import { drawPearls } from "./water";
 
 /** The radii they are painted at (scripts/boss-skills/paint/bubbles.ts). */
@@ -93,13 +94,11 @@ export function drawBlow(stage: Stage, hit: Landing<{ x: number; y: number }>) {
       far = 12 + (40 + 95 * hash(s + 1)) * easeOut(u),
       size = (2 + 4 * hash(s + 2)) * (1 - u * 0.5),
       alpha = 0.9 * (1 - u ** 2);
-    solid
-      .fillStyle(hash(s + 3) < 0.3 ? PINK : FILM, alpha)
-      .fillCircle(
-        kept.x! + Math.cos(a) * far,
-        kept.y! + Math.sin(a) * far + 26 * u * u,
-        size,
-      );
+    dot(solid, hash(s + 3) < 0.3 ? PINK : FILM, alpha, {
+      x: kept.x! + Math.cos(a) * far,
+      y: kept.y! + Math.sin(a) * far + 26 * u * u,
+      r: size,
+    });
   }
 }
 
@@ -262,20 +261,16 @@ export function drawPop(stage: Stage, g: Gone) {
   for (let i = 0; v < 1 && i < drops; i++) {
     const s = g.seed + 40 + i * 5,
       a = ((i + hash(s)) / drops) * TAU,
-      far = g.radius * (0.9 + (0.7 + 0.8 * hash(s + 1)) * easeOut(v));
-    solid
-      .fillStyle(0x2a7f98, 0.7 * (1 - v ** 3))
-      .fillCircle(
-        g.x + Math.cos(a) * far,
-        y + Math.sin(a) * far + 46 * v * v + 1,
-        (2 + 2.4 * hash(s + 2)) * (1 - 0.4 * v) + 0.8,
-      )
-      .fillStyle(FILM, 1 - v ** 3)
-      .fillCircle(
-        g.x + Math.cos(a) * far,
-        y + Math.sin(a) * far + 46 * v * v,
-        (2 + 2.4 * hash(s + 2)) * (1 - 0.4 * v),
-      );
+      far = g.radius * (0.9 + (0.7 + 0.8 * hash(s + 1)) * easeOut(v)),
+      px = g.x + Math.cos(a) * far,
+      py = y + Math.sin(a) * far + 46 * v * v,
+      size = (2 + 2.4 * hash(s + 2)) * (1 - 0.4 * v);
+    dot(solid, 0x2a7f98, 0.7 * (1 - v ** 3), {
+      x: px,
+      y: py + 1,
+      r: size + 0.8,
+    });
+    dot(solid, FILM, 1 - v ** 3, { x: px, y: py, r: size });
   }
   if (!cell)
     drawPearls(

@@ -4,6 +4,7 @@ import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { Landing } from "../kit/landings";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
+import { dot } from "../kit/round";
 import { drawStar } from "./current";
 import { STORM } from "./palette";
 import { BELL_HALF, bellOf, TWIN_FEET } from "./twins";
@@ -146,11 +147,7 @@ function dust(stage: Stage, c: Landing["cast"], age: number) {
         size = 2 + 2.6 * hash(s + 3),
         show = 1 - smooth((since - air) / (air * 0.7));
       g.fillStyle(STORM.line, 0.4 * show).fillEllipse(x, y, size * 2.4, size);
-      g.fillStyle(i % 3 ? STORM.dust : STORM.cream, show).fillCircle(
-        x,
-        y - up,
-        size,
-      );
+      dot(g, i % 3 ? STORM.dust : STORM.cream, show, { x, y: y - up, r: size });
     }
   }
 }

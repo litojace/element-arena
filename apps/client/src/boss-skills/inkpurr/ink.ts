@@ -3,6 +3,7 @@
 import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import { LYING, type Put, type Stage } from "../kit/stage";
 import { flight, thrownRound, type Throw } from "../kit/thrown";
+import { dot } from "../kit/round";
 import { INK } from "./palette";
 
 /** On Low the widest pictures are drawn a little smaller. */
@@ -205,13 +206,14 @@ export function drawGather(
       size = (2 + 3.2 * hash(s + 2)) * Math.sin(life * Math.PI),
       px = x + Math.cos(a) * far,
       py = y + Math.sin(a) * far * 0.86;
-    stage.fx.floorSolid
-      .fillStyle(INK.line, 0.85 * alpha)
-      .fillCircle(px, py, size + 1)
-      .fillStyle(INK.body[3], alpha)
-      .fillCircle(px, py, size)
-      .fillStyle(INK.gloss, 0.8 * alpha)
-      .fillCircle(px - size * 0.3, py - size * 0.3, size * 0.28);
+    const g = stage.fx.floorSolid;
+    dot(g, INK.line, 0.85 * alpha, { x: px, y: py, r: size + 1 });
+    dot(g, INK.body[3], alpha, { x: px, y: py, r: size });
+    dot(g, INK.gloss, 0.8 * alpha, {
+      x: px - size * 0.3,
+      y: py - size * 0.3,
+      r: size * 0.28,
+    });
   }
 }
 /** Which of `count` pictures shows this share of a life. */

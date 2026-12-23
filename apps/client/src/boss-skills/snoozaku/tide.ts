@@ -13,6 +13,7 @@ import { stillWarned } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
 import { LYING, ON_FLOOR_DRAWING, type Stage } from "../kit/stage";
+import { bow } from "../kit/round";
 import { drawPuff, shade } from "./clouds";
 import { DREAM } from "./palette";
 import { offRunes } from "./runes";
@@ -82,10 +83,8 @@ function swells(stage: Stage, age: number, over: number, awake?: Awake) {
       y = hash(s + 1) * 900,
       r = 26 + 46 * hash(s + 2);
     if (awake && nearPad(awake, x, y, r + 20)) continue;
-    g.lineStyle(5, DREAM.cloud[1], 0.75 * over)
-      .beginPath()
-      .arc(x, y, r, Math.PI * 1.08, Math.PI * (1.6 + 0.3 * hash(s + 3)), false)
-      .strokePath();
+    g.lineStyle(5, DREAM.cloud[1], 0.75 * over);
+    bow(g, x, y, r, Math.PI * 1.08, Math.PI * (1.6 + 0.3 * hash(s + 3)));
   }
 }
 interface Awake {

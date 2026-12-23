@@ -5,6 +5,7 @@ import type { Landing } from "../kit/landings";
 import { blend, clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
+import { dot } from "../kit/round";
 import { drawSparks, layAlong, type Node, nodesBetween } from "./current";
 import { STORM } from "./palette";
 import { between, chestOf, feetOf, isBlue, type Point } from "./twins";
@@ -171,9 +172,11 @@ export function drawChain(stage: Stage, hit: Landing<{ through: Point[] }>) {
   if (age > DARK && age < 0.8 && !stage.low)
     for (let i = 1; i < through.length; i++) {
       const p = between(through[i - 1], through[i], hash(c.id + i));
-      stage.fx.solid
-        .fillStyle(STORM.spark, 1 - smooth((age - DARK) / 0.38))
-        .fillCircle(p.x, p.y - 8, 3);
+      dot(stage.fx.solid, STORM.spark, 1 - smooth((age - DARK) / 0.38), {
+        x: p.x,
+        y: p.y - 8,
+        r: 3,
+      });
     }
 }
 const hop = (since: number) =>

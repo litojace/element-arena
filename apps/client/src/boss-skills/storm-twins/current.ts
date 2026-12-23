@@ -4,6 +4,7 @@ import type Phaser from "phaser";
 import { hash, mix, smooth } from "../kit/motion";
 import type { Put, Stage } from "../kit/stage";
 import { flight, type Throw } from "../kit/thrown";
+import { dot } from "../kit/round";
 import { currentOf, STORM } from "./palette";
 import type { Point } from "./twins";
 
@@ -132,7 +133,7 @@ export function drawSparks(
     g.lineStyle(6, STORM.line, 0.75 * show);
     g.lineBetween(tail.x, tail.y, head.x, head.y);
     g.lineStyle(3.6, body, show).lineBetween(tail.x, tail.y, head.x, head.y);
-    g.fillStyle(light, show).fillCircle(head.x, head.y, 1.9);
+    dot(g, light, show, { ...head, r: 1.9 });
   }
 }
 /** One great spark: points of light, long and short in turn. */

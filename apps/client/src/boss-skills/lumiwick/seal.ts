@@ -10,6 +10,7 @@ import type { Landing } from "../kit/landings";
 import { blend, clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import { LEFT_BEHIND, type Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
+import { bow } from "../kit/round";
 import { drawBeads, drawFlame } from "./lantern";
 import { LANTERN } from "./palette";
 
@@ -99,11 +100,10 @@ function drawMelted(stage: Stage, c: BossCast, set: number, left: number) {
     [R - 8, 0.52, 0.72],
     [R - 8, 0.75, 0.79],
     [R * 0.72, 0.55, 0.65],
-  ])
-    g.lineStyle(3.4, cool(light), 0.95 * left)
-      .beginPath()
-      .arc(x, y, r, from * TAU, to * TAU)
-      .strokePath();
+  ]) {
+    g.lineStyle(3.4, cool(light), 0.95 * left);
+    bow(g, x, y, r, from * TAU, to * TAU);
+  }
 }
 export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
   const { cast: c, age, kept } = hit,

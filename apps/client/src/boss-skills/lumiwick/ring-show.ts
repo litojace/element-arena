@@ -5,6 +5,7 @@ import { EMBERWING as E } from "../../../../../packages/shared/src/raid";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
+import { dot } from "../kit/round";
 import { drawFlame, drawScraps, FOOT } from "./lantern";
 import { LANTERN } from "./palette";
 
@@ -35,11 +36,9 @@ function ember(
   alpha: number,
 ) {
   if (alpha < 0.02 || !stage.sees(x, y - up, 10)) return;
-  stage.fx.solid
-    .fillStyle(LANTERN.flame[0], 0.7 * alpha)
-    .fillCircle(x, y - up, size + 1.8)
-    .fillStyle(LANTERN.flame[2], alpha)
-    .fillCircle(x, y - up, size);
+  const at = { x, y: y - up };
+  dot(stage.fx.solid, LANTERN.flame[0], 0.7 * alpha, { ...at, r: size + 1.8 });
+  dot(stage.fx.solid, LANTERN.flame[2], alpha, { ...at, r: size });
 }
 /** It draws breath: embers run in along the floor, and its foot grows bright. */
 export function drawBreath(stage: Stage, x: number, y: number, k: number) {

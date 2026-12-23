@@ -10,6 +10,7 @@ import { play } from "../kit/calm";
 import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { flight, REST, type Throw, thrownRound } from "../kit/thrown";
+import { bow } from "../kit/round";
 import { drawSplinters, flare, FOOT, lit, shellOf, star } from "./glass";
 import { deep, GLASS, SPECTRUM } from "./palette";
 
@@ -148,11 +149,10 @@ function rainbow(stage: Stage, age: number) {
     ground = y - 6;
   if (to - from < 0.02) return;
   stage.stand(ground, (g) => {
-    for (const [i, color] of SPECTRUM.entries())
-      g.lineStyle(band + 0.8, deep(color, 0.1), 0.9)
-        .beginPath()
-        .arc(x, y + FOOT, radius - i * band, from, to, false)
-        .strokePath();
+    for (const [i, color] of SPECTRUM.entries()) {
+      g.lineStyle(band + 0.8, deep(color, 0.1), 0.9);
+      bow(g, x, y + FOOT, radius - i * band, from, to);
+    }
   });
   for (const end of [from, to]) {
     const r = radius - band * 2.5,
