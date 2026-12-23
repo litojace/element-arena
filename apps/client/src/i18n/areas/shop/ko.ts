@@ -1193,8 +1193,6 @@ const lines: Lines<typeof shop> = {
   "shop.title.grandmaster": "그랜드마스터",
   "shop.title.international-grandmaster": "인터내셔널 그랜드마스터",
   "shop.title.legendary-grandmaster": "전설의 그랜드마스터",
-  "shop.title.wingbreaker": "날개 파괴자",
-  "shop.title.lone-phoenix": "고독한 불사조",
   "shop.title.green-thumb": "식물 금손",
   "shop.title.master-grower": "재배의 달인",
   "shop.title.harvest-legend": "수확의 전설",

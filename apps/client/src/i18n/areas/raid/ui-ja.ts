@@ -37,8 +37,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.hall.rewardTotal": "報酬 {earned}/{total}",
   "raid.hall.filters": "ボスを絞り込む",
   "raid.hall.loading": "レイド記録を読み込み中…",
-  "raid.hall.problem":
-    "{problem} レイドは遊べるよ。報酬の保存にはデータベースの更新（マイグレーション007–009）とサーバーの保存設定が必要です。",
   "raid.hall.login": "ログインするとクリアと報酬を保存できるよ。",
   "raid.hall.bosses": "ボス",
   "raid.hall.emptyTitle": "ここのボスは全部クリア済み",

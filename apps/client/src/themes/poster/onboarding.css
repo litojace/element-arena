@@ -140,6 +140,12 @@
   height: 2px;
   background: var(--ink-3);
 }
+/* Two rows at most, close together: on a 375 px screen the guest pass under
+   the message stays on the panel (login-errors.spec.ts). */
+:root[data-ui="poster"] .auth-message {
+  line-height: 1.35;
+  text-wrap: balance;
+}
 :root[data-ui="poster"] .auth-warning {
   border-radius: 0;
   border-left: 4px solid var(--hot);

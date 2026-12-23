@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "취소",
-  "welcome.requestFailed": "요청에 실패했어요.",
   "welcome.age.month": "월",
   "welcome.age.year": "연도",
   "welcome.age.cancel": "취소",
@@ -59,10 +58,25 @@ const lines: Lines<typeof welcome> = {
     "그 이름은 쓸 수 없어요. 다른 이름을 골라 주세요.",
   "welcome.auth.wait": "잠시만요…",
   "welcome.auth.created": "계정이 만들어졌어요. 로그인 완료!",
+  "welcome.auth.problem.wrong":
+    "이메일이나 비밀번호가 맞지 않아요. 둘 다 확인하고 다시 해 보세요.",
+  "welcome.auth.problem.inUse":
+    "이미 가입된 이메일이에요. 이 이메일로 로그인하거나 다른 이메일을 써 주세요.",
+  "welcome.auth.problem.weak":
+    "너무 쉬운 비밀번호예요. 더 길게 하거나 숫자와 기호를 섞어 주세요.",
+  "welcome.auth.problem.leaked":
+    "유출된 적이 있는 비밀번호라 안전하지 않아요. 다른 걸로 골라 주세요.",
+  "welcome.auth.problem.samePassword":
+    "지금 쓰는 비밀번호예요. 새 비밀번호를 골라 주세요.",
+  "welcome.auth.problem.email":
+    "쓸 수 없는 이메일이에요. 오타가 없는지 확인하거나 다른 이메일을 써 주세요.",
+  "welcome.auth.problem.tries":
+    "너무 많이 시도했어요. 몇 분 쉬었다가 다시 해 보세요.",
+  "welcome.auth.problem.emails":
+    "이메일을 연달아 너무 많이 요청했어요. 시간을 좀 두고 다시 해 보세요.",
   "welcome.auth.reset.needLink":
     "먼저 이메일의 비밀번호 복구 링크를 열어 주세요.",
   "welcome.auth.reset.done": "비밀번호를 바꿨어요.",
-  "welcome.auth.failed": "로그인하지 못했어요.",
   "welcome.auth.profileFailed": "프로필을 불러오지 못했어요.",
   "welcome.nav.shopCoins": "상점: 코인 {coins}개",
   "welcome.nav.shopUnlimited": "상점: 코인 무제한",
@@ -99,12 +113,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "고마워요. 사진을 신고했어요.",
   "welcome.party.unavailable": "지금은 파티를 쓸 수 없어요.",
   "welcome.invites.unavailable": "여기서는 초대할 수 없어요.",
-  "welcome.raids.unavailable": "레이드 기록은 아직 볼 수 없어요.",
-  "welcome.pets.failed": "펫을 불러오지 못했어요.",
+  "welcome.raids.unavailable":
+    "레이드 기록을 불러오지 못해 보스가 잠긴 것처럼 보일 수 있어요. 나갔다가 다시 들어와 보세요.",
   "welcome.fit.raidsFailed":
     "레이드 보상을 불러오지 못했어요. 닫았다가 다시 열어 보세요.",
-  "welcome.journey.unavailable": "레벨과 시즌은 아직 이용할 수 없어요.",
-  "welcome.missions.unavailable": "미션은 아직 이용할 수 없어요.",
+  "welcome.fit.shopFailed":
+    "상점 셔터가 걸려서 안 열려요. “다시 시도”를 눌러 힘껏 올려 주세요.",
+  "welcome.journey.unavailable":
+    "레벨과 시즌이 오다가 길을 잃었어요. “다시 시도”를 눌러 불러 보세요.",
+  "welcome.missions.unavailable":
+    "미션이 조금 늦고 있어요. “다시 시도”를 눌러 재촉해 보세요.",
   "welcome.accounts.unavailable": "지금은 계정을 이용할 수 없어요.",
   "welcome.records.failed": "지금은 기록을 불러오지 못했어요.",
   "welcome.ranks.failed": "순위를 불러오지 못했어요.",

@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "Huỷ",
-  "welcome.requestFailed": "Yêu cầu bị lỗi rồi.",
   "welcome.age.month": "Tháng",
   "welcome.age.year": "Năm",
   "welcome.age.cancel": "Huỷ",
@@ -58,10 +57,25 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "Tên này không được. Chọn tên khác nha.",
   "welcome.auth.wait": "Chờ xíu…",
   "welcome.auth.created": "Tạo tài khoản xong. Bạn đã đăng nhập.",
+  "welcome.auth.problem.wrong":
+    "Email hoặc mật khẩu chưa đúng. Kiểm tra lại cả hai nha.",
+  "welcome.auth.problem.inUse":
+    "Email này đã có tài khoản rồi. Đăng nhập, hoặc dùng email khác nha.",
+  "welcome.auth.problem.weak":
+    "Mật khẩu này dễ đoán quá. Đặt dài hơn, hoặc thêm số và ký hiệu nha.",
+  "welcome.auth.problem.leaked":
+    "Mật khẩu này từng bị lộ trên mạng nên không an toàn. Chọn mật khẩu khác nha.",
+  "welcome.auth.problem.samePassword":
+    "Đây là mật khẩu bạn đang dùng. Chọn mật khẩu mới nha.",
+  "welcome.auth.problem.email":
+    "Email này không dùng được. Xem có gõ nhầm không, hoặc dùng email khác nha.",
+  "welcome.auth.problem.tries":
+    "Bạn thử nhiều lần quá rồi. Nghỉ tay vài phút rồi thử lại nha.",
+  "welcome.auth.problem.emails":
+    "Bạn yêu cầu gửi email nhiều lần quá rồi. Đợi một lúc rồi thử lại nha.",
   "welcome.auth.reset.needLink":
     "Mở link khôi phục mật khẩu trong email trước nha.",
   "welcome.auth.reset.done": "Đã đổi mật khẩu.",
-  "welcome.auth.failed": "Đăng nhập không thành công.",
   "welcome.auth.profileFailed": "Không tải được hồ sơ của bạn.",
   "welcome.nav.shopCoins": "Shop: {coins} xu",
   "welcome.nav.shopUnlimited": "Shop: xu vô hạn",
@@ -97,12 +111,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "Cảm ơn bạn. Ảnh đã được báo cáo.",
   "welcome.party.unavailable": "Hiện chưa lập tổ đội được.",
   "welcome.invites.unavailable": "Ở đây chưa mời được.",
-  "welcome.raids.unavailable": "Chưa có thành tích raid.",
-  "welcome.pets.failed": "Không tải được thú cưng của bạn.",
+  "welcome.raids.unavailable":
+    "Chưa tải được thành tích raid nên boss có thể trông như đang khoá. Thoát ra rồi vào lại nha.",
   "welcome.fit.raidsFailed":
     "Không tải được phần thưởng raid. Đóng rồi mở lại để thử nha.",
-  "welcome.journey.unavailable": "Cấp độ và mùa giải chưa có.",
-  "welcome.missions.unavailable": "Nhiệm vụ chưa có.",
+  "welcome.fit.shopFailed":
+    "Cửa Shop bị kẹt rồi. Bấm “Thử lại” để đẩy một cái nha.",
+  "welcome.journey.unavailable":
+    "Cấp độ và mùa giải của bạn đi lạc rồi. Bấm “Thử lại” để gọi về nha.",
+  "welcome.missions.unavailable":
+    "Nhiệm vụ của bạn đến trễ rồi. Bấm “Thử lại” để giục tụi nó nha.",
   "welcome.accounts.unavailable": "Tài khoản hiện chưa dùng được.",
   "welcome.records.failed": "Giờ chưa tải được thành tích của bạn.",
   "welcome.ranks.failed": "Không tải được bảng xếp hạng.",

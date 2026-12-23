@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "Cancelar",
-  "welcome.requestFailed": "La solicitud falló.",
   "welcome.age.month": "Mes",
   "welcome.age.year": "Año",
   "welcome.age.cancel": "Cancelar",
@@ -31,7 +30,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.password": "Contraseña",
   "welcome.auth.newPassword": "Contraseña nueva",
   "welcome.auth.password.placeholder": "Mín. 8",
-  "welcome.auth.confirmPassword": "Confirmar contraseña",
+  "welcome.auth.confirmPassword": "Repite contraseña",
   "welcome.auth.confirmPassword.placeholder": "Repite",
   "welcome.auth.showPassword": "Mostrar contraseña",
   "welcome.auth.hidePassword": "Ocultar contraseña",
@@ -59,10 +58,25 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "Ese nombre no se permite. Elige otro, porfa.",
   "welcome.auth.wait": "Un momentito…",
   "welcome.auth.created": "Cuenta creada. Ya iniciaste sesión.",
+  "welcome.auth.problem.wrong":
+    "Email o contraseña incorrectos. Revísalos e inténtalo otra vez.",
+  "welcome.auth.problem.inUse":
+    "Ese email ya tiene una cuenta. Inicia sesión o usa otro.",
+  "welcome.auth.problem.weak":
+    "Muy fácil de adivinar. Hazla más larga o agrega números y símbolos.",
+  "welcome.auth.problem.leaked":
+    "Esa contraseña se filtró en internet y no es segura. Elige otra.",
+  "welcome.auth.problem.samePassword":
+    "Esa es la contraseña que ya tienes. Elige una nueva.",
+  "welcome.auth.problem.email":
+    "Ese email no sirve aquí. Revisa que esté bien escrito o usa otro.",
+  "welcome.auth.problem.tries":
+    "Demasiados intentos. Descansa unos minutos y prueba otra vez.",
+  "welcome.auth.problem.emails":
+    "Demasiados emails seguidos. Espera un rato y vuelve a intentarlo.",
   "welcome.auth.reset.needLink":
     "Primero abre el enlace de recuperación de tu email.",
   "welcome.auth.reset.done": "Contraseña actualizada.",
-  "welcome.auth.failed": "No se pudo iniciar sesión.",
   "welcome.auth.profileFailed": "No se pudo cargar tu perfil.",
   "welcome.nav.shopCoins": "Tienda: {coins} monedas",
   "welcome.nav.shopUnlimited": "Tienda: monedas ilimitadas",
@@ -99,13 +113,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "Gracias. La foto fue reportada.",
   "welcome.party.unavailable": "Los grupos no están disponibles.",
   "welcome.invites.unavailable": "Aquí no se puede invitar.",
-  "welcome.raids.unavailable": "Los récords de raids aún no están disponibles.",
-  "welcome.pets.failed": "No se pudieron cargar tus mascotas.",
+  "welcome.raids.unavailable":
+    "Tus récords de raids no cargaron y quizá veas jefes bloqueados. Sal y vuelve a entrar.",
   "welcome.fit.raidsFailed":
     "No se cargaron tus premios de raid. Cierra y vuelve a abrir para intentarlo.",
+  "welcome.fit.shopFailed":
+    "La persiana de la Tienda se atascó. Toca “Reintentar” y le damos otro empujón.",
   "welcome.journey.unavailable":
-    "Los niveles y temporadas aún no están disponibles.",
-  "welcome.missions.unavailable": "Las misiones aún no están disponibles.",
+    "Tus niveles y tu temporada se perdieron en el camino. Toca “Reintentar” para traerlos.",
+  "welcome.missions.unavailable":
+    "Tus misiones vienen tarde. Toca “Reintentar” para apurarlas.",
   "welcome.accounts.unavailable": "Las cuentas no están disponibles.",
   "welcome.records.failed": "No se pudieron cargar tus récords.",
   "welcome.ranks.failed": "No se pudo cargar la clasificación.",

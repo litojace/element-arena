@@ -317,7 +317,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.loading": "Đang gọi thú cưng của bạn…",
   "progress.pets.unavailable.title": "Chưa mở được Thú cưng",
   "progress.pets.unavailable.text":
-    "Thú cưng cần bản cập nhật dữ liệu mới nhất. Lát nữa thử lại nha.",
+    "Thú cưng của bạn trốn đâu mất rồi. Bấm “Thử lại” để gọi tụi nó về nha.",
   "progress.pets.retry": "Thử lại",
   "progress.pets.group": "Thú cưng",
   "progress.pets.skins": "Skin {pet}",

@@ -1211,8 +1211,6 @@ const lines: Lines<typeof shop> = {
   "shop.title.grandmaster": "グランドマスター",
   "shop.title.international-grandmaster": "国際GM",
   "shop.title.legendary-grandmaster": "伝説のグランドマスター",
-  "shop.title.wingbreaker": "翼砕き",
-  "shop.title.lone-phoenix": "孤高の不死鳥",
   "shop.title.green-thumb": "緑の指",
   "shop.title.master-grower": "栽培の達人",
   "shop.title.harvest-legend": "収穫の伝説",

@@ -5,8 +5,7 @@ import type { results } from "./en";
 const lines: Lines<typeof results> = {
   "results.rewards.aria": "この試合で獲得したもの",
   "results.pending.noXp": "XPなし · 20秒以上しっかりプレイするともらえるよ。",
-  "results.pending.unavailable":
-    "XPを保存できなかったよ。接続とデータベースの更新を確認してね。",
+  "results.pending.unavailable": "XPを保存できなかったよ。通信を確認してね。",
   "results.pending.updating": "XPを更新中…",
   "results.list.separator": "、",
 

@@ -320,7 +320,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.loading": "Cargando tus mascotas…",
   "progress.pets.unavailable.title": "Las mascotas no están disponibles",
   "progress.pets.unavailable.text":
-    "Las mascotas necesitan la última actualización de la base de datos. Inténtalo pronto.",
+    "Tus mascotas se escondieron. Toca “Reintentar” para llamarlas.",
   "progress.pets.retry": "Reintentar",
   "progress.pets.group": "Mascotas",
   "progress.pets.skins": "Skins de {pet}",
