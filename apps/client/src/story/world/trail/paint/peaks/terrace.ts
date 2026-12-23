@@ -1,6 +1,6 @@
 /**
  * The Sky Terrace, where the Peaks' road ends (story/comic/scenery/paint/
- * sky-terrace.ts): a deck of dressed basalt up four broad steps, the ritual
+ * sky-terrace.ts): a deck of dressed basalt up a flight of steps, the ritual
  * circle round the Keeper's stop, its bronze band, and the parapet with the
  * sky and the lava field past it. Everything on it is cold.
  */
@@ -32,6 +32,7 @@ import {
   stoneAt,
   type RoundFloor,
 } from "../../../../comic/scenery/paint/round-floor";
+import { cutDeck, stepsOf, type CornerSteps } from "../corner-steps";
 import type { TrailFrame } from "../trail-frame";
 import type { Placement } from "../trail-placement";
 import { planeAt } from "../trail-camera";
@@ -41,9 +42,7 @@ const BRONZE: RGB = hex("#b98a4e");
 /** The deck's far and near edges, and how high it stands over the ground. */
 const BACK = 452;
 const FRONT = 700;
-const HIGH = 40;
-const STEPS = 4;
-const STEP_W = 16;
+const HIGH = 48;
 /** The parapet, from its foot at the deck's far edge up. */
 const PARAPET = 27;
 const PIER_GAP = 262;
@@ -56,9 +55,18 @@ const CIRCLE: RoundFloor = {
 };
 const BAND = R * 0.86;
 
-/** Where the steps up to it start, and where the deck itself does. */
-export const stepsX = (z: Zone) => z.x0 - 44;
-const deckX = (z: Zone) => stepsX(z) + STEPS * STEP_W;
+/** The deck's west corner, cut back for the steps from the road. */
+const stepsAt = (z: Zone): CornerSteps => ({
+  x: z.x0 - 50,
+  deckX: z.x0 + 26,
+  landing: 534,
+  foot: z.y + 52,
+  high: HIGH,
+  n: 4,
+});
+/** Where the landing starts, and where the whole deck does. */
+export const landingX = (z: Zone) => stepsAt(z).x;
+export const deckX = (z: Zone) => stepsAt(z).deckX;
 
 /** The deck's stone at (x, y): courses of long slabs, or the circle's. */
 function slabAt(z: Zone, x: number, y: number): RGB {
@@ -105,39 +113,8 @@ const blocks = (
   ink(c, 1.5, 0.7);
 };
 
-/** The steps up from the road, seen from beside: each a tread and its end. */
-function sideSteps(c: Ctx, z: Zone) {
-  const from = stepsX(z);
-  for (let i = 1; i <= STEPS; i++) {
-    const up = (HIGH * i) / STEPS,
-      x = from + (i - 1) * STEP_W;
-    const top = BACK + HIGH - up,
-      foot = FRONT + HIGH - up;
-    c.beginPath();
-    c.rect(x, top, STEP_W, foot - top);
-    grain(c, { x, y: top, w: STEP_W, h: foot - top }, 1.3, (px, py) => {
-      // Its west edge catches the last sun.
-      const lit = clamp01(1 - (px - x) / 5) * 0.4;
-      const worn = Math.exp(-(((py + up - z.y - 6) / 46) ** 2)) * 0.2;
-      const n = fbm(px / 9, py / 22, 91 + i, 4);
-      return [
-        ...aired(
-          DUSK,
-          mix(PEAKS.stone, PEAKS.ash, 0.5),
-          0.02 + lit + worn + (n - 0.5) * 0.5,
-        ),
-        255,
-      ];
-    });
-    c.beginPath();
-    c.rect(x, top, STEP_W, foot - top);
-    ink(c, 1.5, 0.65);
-    blocks(c, { x, y: foot, w: STEP_W, h: up }, 13, 92, -0.12);
-  }
-}
-
 function parapet(c: Ctx, z: Zone, end: number) {
-  const x0 = deckX(z),
+  const x0 = landingX(z),
     top = BACK - PARAPET;
   blocks(c, { x: x0, y: top, w: end - x0 + 8, h: PARAPET }, 12, 721, 0);
   c.beginPath();
@@ -188,6 +165,43 @@ function bronzeBand(c: Ctx, z: Zone) {
   c.restore();
 }
 
+/** The steps up to the landing: dressed risers, treads worn by feet. */
+function deckSteps(c: Ctx, steps: CornerSteps) {
+  const { x, foot, landing } = steps,
+    w = steps.deckX - x;
+  peaksShade(c, (g) => g.fillRect(x + 4, foot - 5, w + 2, 12), 0.5, 5);
+  stepsOf(steps).forEach(({ riser, tread }, i) => {
+    blocks(c, riser, riser.h * 1.05, 911 + i, -0.1);
+    // Each step's nosing catches the light, a pale edge over its riser.
+    c.beginPath();
+    c.rect(x - 2, riser.y - 2, w + 2, 4);
+    c.fillStyle = css(aired(DUSK, PEAKS.ashLit, 0.1));
+    c.fill();
+    ink(c, 1.3, 0.7);
+    if (!tread) return;
+    const h = tread.h - 2;
+    c.beginPath();
+    c.rect(x, tread.y, w, h);
+    grain(c, { ...tread, h }, 1.2, (px, py) => {
+      // Pale where everyone climbs, dark under the riser behind it.
+      const worn = Math.exp(-(((px - x - w / 2) / 26) ** 2)) * 0.18;
+      const under = clamp01(1 - ((py - tread.y) / h) * 2.6) * 0.45;
+      const n = fbm(px / 30, py / 6, 921 + i, 4);
+      return [
+        ...aired(
+          DUSK,
+          mix(PEAKS.stone, PEAKS.ash, 0.5),
+          0.24 + worn - under + (n - 0.5) * 0.45,
+        ),
+        255,
+      ];
+    });
+  });
+  c.beginPath();
+  c.rect(x, landing, w, foot - landing);
+  ink(c, 1.6, 0.7);
+}
+
 /** The whole deck, from its steps to the trail's end. */
 export function skyTerrace(
   c: Ctx,
@@ -198,19 +212,22 @@ export function skyTerrace(
   const x0 = deckX(z),
     end = frame.w;
   const front = FRONT + HIGH;
-  peaksShade(
+  peaksShade(c, (g) => g.fillRect(x0 + 8, front - 6, end - x0, 18), 0.55, 6);
+  const steps = stepsAt(z),
+    west = steps.x;
+  const top = cutDeck(steps, BACK, FRONT, end);
+  trace(c, top);
+  c.closePath();
+  grain(
     c,
-    (g) => g.fillRect(stepsX(z) + 14, front - 6, end - stepsX(z), 18),
-    0.55,
-    6,
+    { x: west, y: BACK, w: end - west, h: FRONT - BACK },
+    1.3,
+    (x, y) => [...slabAt(z, x, y), 255],
   );
-  sideSteps(c, z);
-  c.beginPath();
-  c.rect(x0, BACK, end - x0, FRONT - BACK);
-  grain(c, { x: x0, y: BACK, w: end - x0, h: FRONT - BACK }, 1.3, (x, y) => [
-    ...slabAt(z, x, y),
-    255,
-  ]);
+  trace(c, top);
+  c.closePath();
+  ink(c, 1.5, 0.7);
+  deckSteps(c, steps);
   roundJoints(c, planeAt(z.x, z.y), CIRCLE);
   bronzeBand(c, z);
   blocks(c, { x: x0, y: FRONT, w: end - x0 + 8, h: HIGH }, 17, 93, -0.04);

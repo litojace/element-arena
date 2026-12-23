@@ -1,6 +1,6 @@
 /**
  * Candlewax Peaks' trail (land.ts says what the two layers are): the
- * comic's dusk over the volcanic field with its far cones; the climb from
+ * comic's dusk over the volcanic field with its far hills; the climb from
  * Hearthhollow through the red canyon, past the Wish Wall and the grove, up
  * the High Steps to the Sky Terrace. The sun is low in the west, and it is
  * a little darker toward the Terrace.
@@ -10,7 +10,6 @@ import { fallen } from "../../../../comic/scenery/paint/hearthhollow-woodpile";
 import { DUSK } from "../../../../comic/scenery/paint/peaks-light";
 import { boulder } from "../../../../comic/scenery/paint/peaks-rock";
 import {
-  farCone,
   lavaField,
   peaksDome,
   smokeBanks,
@@ -26,10 +25,11 @@ import { road } from "../trail-road";
 import { layGround } from "../laid-ground";
 import { groundAt } from "./cover";
 import { emberRain } from "./embers";
+import { farHills } from "./far-hills";
 import { festivalRing, shutFlight, terraceStair } from "./high-steps";
 import { peaksRoad } from "./road-look";
 import { farSlope, slopes, wallShade } from "./slopes";
-import { skyTerrace, stepsX } from "./terrace";
+import { deckX, landingX, skyTerrace } from "./terrace";
 import { wishWall } from "./wish-wall";
 import { coversAt, zoneOf } from "../zones";
 import { BACK_Y, peaksZones, type Cover } from "./zones";
@@ -42,30 +42,11 @@ const SMOKE = [
   [2700, 60, 700, 16],
   [3260, 128, 760, 18],
 ] as const;
-/** The cones on the horizon: across, how wide, how tall, seed, haze. */
-const CONES = [
-  [340, 620, 112, 15, 0.62],
-  [1240, 760, 138, 25, 0.58],
-  [1700, 400, 62, 29, 0.74],
-  [2480, 840, 150, 28, 0.54],
-  [3240, 560, 104, 38, 0.64],
-] as const;
-
 function far(c: Ctx) {
   peaksDome(c, DUSK, HORIZON_Y);
   smokeBanks(c, SMOKE, DUSK, 31);
-  for (const [x, w, h, seed, haze] of CONES)
-    farCone(c, { x, foot: HORIZON_Y + 8, w, h, seed, far: haze }, DUSK);
-  lavaField(
-    c,
-    TRAIL_H,
-    [
-      { from: 2280, to: 1900, seed: 3, w: 40 },
-      { from: 2940, to: 3240, seed: 5, w: 34 },
-    ],
-    DUSK,
-    HORIZON_Y,
-  );
+  farHills(c);
+  lavaField(c, TRAIL_H, [], DUSK, HORIZON_Y);
 }
 
 /** What lies about on each cover, `s` big: stones, or the grove's leaves. */
@@ -87,7 +68,7 @@ function ground(c: Ctx, frame: TrailFrame) {
     stair = zoneOf(zones, "terraceStair"),
     deck = zoneOf(zones, "skyTerrace");
   // The mount ends at the Terrace: past its parapet is only the sky.
-  const edge = deck ? stepsX(deck) + 60 : w;
+  const edge = deck ? deckX(deck) + 2 : w;
   farSlope(c, edge - 40);
   slopes(c, zones);
   if (wall) wishWall(c, wall);
@@ -112,7 +93,7 @@ function ground(c: Ctx, frame: TrailFrame) {
       placements,
       { n, seed, top: HORIZON_Y + 150 },
       (x, y, k, i) => {
-        if (deck && x > stepsX(deck) - 20) return;
+        if (deck && x > landingX(deck) - 20) return;
         const [[cover]] = coversAt(zones, x, y);
         // The second, thicker fall is the grove's leaves alone.
         if (seed === 734 ? cover === "leaves" : cover !== "leaves")
