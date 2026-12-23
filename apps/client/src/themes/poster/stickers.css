@@ -44,19 +44,33 @@
 /* In a raid on a phone the menu opens under the boss's bar and the party's
    list, right over the joystick: the stickers go two by two beside the calls,
    so it grows no taller, and it starts at the screen's edge (its button is up
-   in the corner there, not beside it) to end short of Dash. */
+   in the corner there, not beside it) and ends 8 px short of Dash: where the
+   calls' words are too long for that (Inkpurr's, Spanish), one takes two
+   lines. */
 :root[data-ui="poster"]
   body.battle-raid.touch-mode
   .battle-chat-grid.has-stickers {
-  left: max(12px, calc(var(--safe-left, 0px) + 4px));
+  --menu-left: max(12px, calc(var(--safe-left, 0px) + 4px));
+  /* The pad's own right side (.touch-pad, style.css). */
+  --pad-right: max(
+    calc(max(10px, var(--safe-right, 0px) * 0.4) + 6px),
+    calc(var(--safe-right, 0px) - 9px)
+  );
+  left: var(--menu-left);
+  box-sizing: border-box;
+  max-width: calc(
+    100vw - var(--menu-left) - var(--pad-right) - var(--dash-reach, 0px) - 9px
+  );
   grid-template-columns: repeat(6, auto);
 }
 :root[data-ui="poster"]
   body.battle-raid.touch-mode
   .battle-chat-grid.has-stickers
   button {
-  /* Spanish, the widest, stays 8 px off Dash. */
   padding: 0 6px;
+  line-height: 1.2;
+  white-space: normal;
+  text-wrap: balance;
 }
 :root[data-ui="poster"]
   body.battle-raid.touch-mode
