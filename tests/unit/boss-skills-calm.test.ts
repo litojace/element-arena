@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { RaidWarning } from "../../packages/shared/src/raid";
+import { isLent } from "../../apps/client/src/boss-lent-parts";
 import type { BossCast } from "../../apps/client/src/boss-performance";
+import { SNOOZAKU_TRUNK } from "../../apps/client/src/boss-snoozaku-rig";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
 import { drawCragmuffSkills } from "../../apps/client/src/boss-skills/cragmuff";
 import { drawInkpurrSkills } from "../../apps/client/src/boss-skills/inkpurr";
@@ -14,7 +16,10 @@ import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
 import { Vanished } from "../../apps/client/src/boss-skills/kit/vanished";
 import { drawPrismellSkills } from "../../apps/client/src/boss-skills/prismell";
 import { drawSnoozakuSkills } from "../../apps/client/src/boss-skills/snoozaku";
-import type { RedrawnBoss } from "../../apps/client/src/boss-skills/switch";
+import {
+  aimHeldAfter,
+  type RedrawnBoss,
+} from "../../apps/client/src/boss-skills/switch";
 import { drawTidelotlSkills } from "../../apps/client/src/boss-skills/tidelotl";
 import { cast, type Flat, pictured } from "./boss-skills-stage";
 
@@ -84,6 +89,8 @@ function played(
       placed: PicturePlace[];
       glows: number[];
       flat: Flat;
+      /** An attack drew Snoozaku's trunk, so its everyday one was put away. */
+      trunkLent: boolean;
     }[] = [];
   let engine: object | undefined;
   for (let time = LANDS - 1.4; time < LANDS + 2; time += STEP) {
@@ -91,6 +98,7 @@ function played(
       casts = age >= 0 && age < 0.85 ? [{ ...warning, age } as BossCast] : [];
     const glows: number[] = [],
       flat: Flat = { circles: [], boxes: [] };
+    let trunkLent = false;
     const placed = pictured(
       false,
       {
@@ -107,9 +115,10 @@ function played(
         // One engine for the whole fight, as in the game.
         engine ??= stage.fx;
         draw(stage, follow, casts, time);
+        trunkLent = isLent(stage.fx.scene, SNOOZAKU_TRUNK);
       },
     );
-    frames.push({ time, placed, glows, flat });
+    frames.push({ time, placed, glows, flat, trunkLent });
   }
   return frames;
 }
@@ -165,6 +174,17 @@ for (const [boss, draw, kinds] of BOSSES)
       expect(seen.size).toBeGreaterThan(5);
     });
   });
+
+it("has Snoozaku's own trunk back before its body turns from the lane", () => {
+  const calm = played("somnara", drawSnoozakuSkills, "tail-splash", true),
+    lentAt = (age: number) =>
+      calm.find((f) => f.time >= LANDS + age - 0.001)!.trunkLent;
+  expect(lentAt(0.2)).toBe(true);
+  for (let age = aimHeldAfter("tail-splash"); age < 1.5; age += STEP)
+    expect(lentAt(age), `${age.toFixed(2)} s after the hit`).toBe(false);
+  // While the long one is still faint, the everyday one shows: never none.
+  expect(lentAt(0)).toBe(false);
+});
 
 it("fades every pen of the engine, and nothing else about it", () => {
   const used: unknown[][] = [],

@@ -38,10 +38,12 @@ export function drawTrunk(
   fallen: number,
 ) {
   const { scene } = stage.fx,
-    lends = grown > LENDS;
+    long = grown > LENDS,
+    // Coming or going under Reduce motion, the fainter of the two gives way.
+    lends = long && stage.show >= 0.5;
   // The frame it gives its place back, the everyday one is still put away: it
   // is drawn that once more, so there is never a frame without a trunk.
-  if (!lends && !isLent(scene, SNOOZAKU_TRUNK)) return;
+  if (!long && !isLent(scene, SNOOZAKU_TRUNK)) return;
   const root = rootOf(stage),
     grows = root.grows ?? ON_TODAY,
     paint = grows.furry ? paintFurryTrunk : paintTrunk,
@@ -65,9 +67,9 @@ export function drawTrunk(
   // Fallen, it lies on the floor, under whoever it struck, and comes up over
   // its own face at the root.
   paint(stage.fx.floorSolid, line, stage.low);
-  const long = Math.hypot(lane.tx - lane.x, lane.ty - lane.y) || 1,
+  const reach = Math.hypot(lane.tx - lane.x, lane.ty - lane.y) || 1,
     over =
-      Math.ceil((LIFTS / (long * Math.max(grown, LENDS))) * (NODES - 1)) + 1;
+      Math.ceil((LIFTS / (reach * Math.max(grown, LENDS))) * (NODES - 1)) + 1;
   if (!root.behind)
     stage.stand(ground, (g) =>
       paint(g, line, stage.low, Math.min(over, line.length)),

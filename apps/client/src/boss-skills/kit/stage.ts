@@ -86,7 +86,7 @@ export class Stage {
   /** The moment a still stage is held at (kit/calm.ts). */
   private readonly heldAt?: number;
   /** How much of everything it draws shows. */
-  private readonly show: number = 1;
+  readonly show: number = 1;
   /** How many pictures it has put up this frame (shared with its still ones). */
   private readonly placed = { count: 0 };
   constructor(
