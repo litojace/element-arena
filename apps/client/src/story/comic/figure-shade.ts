@@ -3,12 +3,13 @@
  * figure's shadow must be drawn right):
  *
  * - its contact: small and dark, right under the feet, as wide as they are;
- * - its cast: soft, as big as its body, falling the way the scenery's own
- *   shadows fall (backdrops/backdrop.ts GroundLight). With no clear light it
- *   lies round about the feet.
+ * - its cast: soft, as wide as its body near the ground at least, falling the
+ *   way the scenery's own shadows fall (backdrops/backdrop.ts GroundLight).
+ *   With no clear light it lies round about the feet.
  *
  * Up on a thing (a bench, a step) there is only the contact, hardly nearer
- * than the feet's line, so nothing hangs over the thing's front edge.
+ * than the feet's line, so nothing hangs over the thing's front edge. It is
+ * as wide as the body near the ground, or as that thing's top if narrower.
  *
  * Both are gradients on one element (story.css `.sc-shade`), so moving or
  * fading it moves and fades them, and no frame costs more than that.
@@ -33,10 +34,8 @@ const PAGE_SHAPE = 2.5;
 /** The contact: past the feet each side, and its least width, in figure heights. */
 const PAST_FEET = 1.35,
   NARROWEST = 0.24;
-/** Up on a thing it is no wider than the feet: a post's top is no wider. */
-const PAST_FEET_UP = 1;
-/** But no less than a pair of feet: with one lifted, it was a dot. */
-const NARROWEST_UP = 0.16;
+/** Up on a thing it goes past the body by its faint rim, no more. */
+const PAST_BODY = 1.18;
 /** How much of it lies nearer than the feet's line: they stand on it. */
 const BELOW_FEET = 0.42;
 /** Up on a thing, a touch of it: claws on a plank have to darken it. */
@@ -142,15 +141,23 @@ const underBody = ({ middle, breadth }: Stance) => ({
 });
 
 /**
- * The contact, left to right on the figure's picture: never wider than the
- * top of the thing it is on, whatever wings hang past it (ComicActor.onWide).
+ * What the contact lies under, left to right on the figure's picture. Up on a
+ * thing, with no cast round it, that is all of the body near the ground
+ * (owner, 22 Dec: a turtle's was much too small for it).
  */
-function contactOf(stance: Stance, tall: number, stand: Stand, floats: number) {
-  const { left, right } = floats > 0 || stand.sits ? underBody(stance) : stance;
-  const middle = (left + right) / 2,
-    half = Math.min(right - left, (stand.onWide ?? Infinity) * tall) / 2;
-  return { left: middle - half, right: middle + half };
+function contactOf(stance: Stance, stand: Stand, floats: number) {
+  const feet = floats > 0 || stand.sits ? underBody(stance) : stance;
+  if (!stand.up) return feet;
+  return {
+    left: Math.min(feet.left, stance.low.left),
+    right: Math.max(feet.right, stance.low.right),
+  };
 }
+
+/** How wide a body its cast is of, in figure heights: a shell or a round
+ *  belly over its feet is wider than the whole figure is on average. */
+const bodyWide = ({ figure, stance: { breadth, low } }: PaintedPose) =>
+  Math.max(breadth, low.right - low.left) / (figure.bottom - figure.top);
 
 /** How far across an end lies at `up`: straight on past its last points. */
 function endAt(end: readonly GroundPoint[], up: number) {
@@ -214,25 +221,23 @@ function cutAlong(
 
 /** The shadow's place and shape, as `.sc-shade`'s style. */
 export function shadeStyle(
-  { figure, stance }: PaintedPose,
+  painted: PaintedPose,
   stand: Stand,
   floats: number,
   { shadows: light, groundEnds }: Ground,
 ): Record<string, string> {
+  const { figure, stance } = painted;
   const tall = figure.bottom - figure.top;
   const middle = (figure.left + figure.right) / 2;
-  const under = contactOf(stance, tall, stand, floats);
+  const under = contactOf(stance, stand, floats);
   const feet = (under.right - under.left) / tall;
   const wide = stand.up
-    ? Math.min(
-        Math.max(NARROWEST_UP, feet * PAST_FEET_UP),
-        stand.onWide ?? Infinity,
-      )
+    ? Math.min(feet * PAST_BODY, stand.onWide ?? Infinity)
     : Math.max(NARROWEST, feet * PAST_FEET);
   const flat = stand.up ? FLAT_UP : FLAT;
   const aside = ((under.left + under.right) / 2 - middle) / tall / wide;
   const cast = castEllipse(
-    stance.breadth / tall / 2,
+    bodyWide(painted) / 2,
     light ? fallOf(light, stand) : { x: 0, down: 0 },
     (light?.reach ?? 0) / (1 + floats / LEVEL_BY),
   );

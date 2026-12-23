@@ -127,9 +127,14 @@ async function rigMakers(orders: readonly PoseOrder[]) {
 }
 
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
-function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
+function followShade(
+  shade: HTMLElement,
+  f: ActorFrame,
+  width: number,
+  hop: number,
+) {
   shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px)`;
-  leaveShade(shade, f.aloft, f.alpha);
+  leaveShade(shade, f.aloft, f.alpha, hop);
 }
 
 /** The pictures of what they have in hand, by name. */
@@ -484,7 +489,13 @@ export class ComicRigGame {
         c.whole ? 1 : f.alpha,
       );
       if (c.whole) c.whole.alpha = f.alpha;
-      if (c.shade) followShade(c.shade, f, p.width);
+      if (c.shade)
+        followShade(
+          c.shade,
+          f,
+          p.width,
+          (c.rig.lift ?? 0) / (figure.bottom - figure.top),
+        );
     }
   }
 

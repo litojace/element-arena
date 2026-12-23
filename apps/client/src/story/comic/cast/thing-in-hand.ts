@@ -58,6 +58,9 @@ export const withThing =
       // Its head is where it was: what lies on it still finds it.
       glassesOn: () => rig.glassesOn?.() ?? [],
       crownOn: () => rig.crownOn?.(),
+      get lift() {
+        return rig.lift;
+      },
       trigger: (move, now, ms) => rig.trigger(move, now, ms),
       render(frame, x, y, now, scale, alpha) {
         rig.render(frame, x, y, now, scale, alpha);

@@ -75,6 +75,7 @@ function shadows(
     );
     shade.dataset.who = a.who;
     if (stand.up) shade.dataset.on = a.on;
+    if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
     // (On a thing that bobs, it bobs too: a stone in the sky.)
     if (stand.up && a.afloat)
       setAfloat(shade, { height: parseFloat(shade.style.height) });

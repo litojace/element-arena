@@ -90,6 +90,7 @@ class PetGuest implements ComicRig {
   private readonly mats: Partial<Record<PetBone, Mat>> = {};
   private readonly order: GuestPart[] = [];
   private last = 0;
+  lift = 0;
   /** Why its eyes are closed now, if they are. */
   private closed?: Closed;
   /** In a bubble: it bobs, its feet on nothing. */
@@ -207,6 +208,7 @@ class PetGuest implements ComicRig {
       ? trickPose(trick, p, now / 1000)
       : { lift: 0, tilt: 0, sx: 1, sy: 1 };
     this.place(pose);
+    this.lift = pose.lift;
     const adrift = this.floats
       ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
       : 0;

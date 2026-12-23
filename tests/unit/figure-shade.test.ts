@@ -9,9 +9,14 @@ import {
   standOf,
   type Stand,
 } from "../../apps/client/src/story/comic/figure-shade";
-import { shadeLeft } from "../../apps/client/src/story/comic/comic-timing";
-import { ECHO_ALPHA } from "../../apps/client/src/story/comic/comic-timing";
-import { stanceOf } from "../../apps/client/src/story/comic/figure-box";
+import {
+  ECHO_ALPHA,
+  shadeLeft,
+} from "../../apps/client/src/story/comic/comic-timing";
+import {
+  stanceOf,
+  type Stance,
+} from "../../apps/client/src/story/comic/figure-box";
 import type {
   GroundEnds,
   GroundLight,
@@ -77,12 +82,24 @@ describe("a cast shadow's shape", () => {
 });
 
 describe("the contact under the feet", () => {
-  const pose = (stance: PaintedPose["stance"]) =>
+  /** Its body near the ground is as wide as its feet, if `low` says nothing. */
+  type Stands = Omit<Stance, "low"> & Partial<Stance>;
+  const pose = (stance: Stands) =>
     ({
       figure: { left: -40, right: 40, top: -85, bottom: 0 },
-      stance,
+      stance: { low: stance, ...stance },
     }) as PaintedPose;
-  const style = (stance: PaintedPose["stance"], floats = 0) =>
+  /** How wide it is up on a thing, in figure heights (`at` makes it 40 tall). */
+  const wideUp = (stance: Stands, stand: Partial<Stand> = {}) => {
+    const { height, "aspect-ratio": shape } = shadeStyle(
+      pose(stance),
+      at(50, { up: true, ...stand }),
+      0,
+      {},
+    );
+    return (parseFloat(height) * Number(shape)) / 40;
+  };
+  const style = (stance: Stands, floats = 0) =>
     shadeStyle(pose(stance), at(50), floats, {});
 
   it("is as wide as the feet in this view, not as the figure's side", () => {
@@ -189,34 +206,51 @@ describe("the contact under the feet", () => {
   it("is no wider than the post it sits on", () => {
     // Mystowl: its wings hang out past the post on both sides.
     const perched = { left: -40, right: 40, middle: 0, breadth: 60 };
-    const wide = (onWide?: number) => {
-      const { height, "aspect-ratio": shape } = shadeStyle(
-        pose(perched),
-        at(50, { sits: true, up: true, onWide }),
-        0,
-        {},
-      );
-      // (In figure heights; `at` makes the figure 40 tall.)
-      return (parseFloat(height) * Number(shape)) / 40;
-    };
+    const wide = (onWide?: number) => wideUp(perched, { sits: true, onWide });
     expect(wide(0.26)).toBeCloseTo(0.26);
     expect(wide()).toBeGreaterThan(0.6);
   });
-  it("is as wide as a pair of feet with one of them lifted", () => {
-    // Halcyra, hopping on the photo stand: a dot lay under it.
-    const oneFoot = { left: -9, right: -4, middle: 0, breadth: 40 };
-    const wide = (onWide?: number) => {
-      const { height, "aspect-ratio": shape } = shadeStyle(
-        pose(oneFoot),
-        at(50, { up: true, onWide }),
-        0,
-        {},
-      );
-      return (parseFloat(height) * Number(shape)) / 40;
+  it("is as wide as the body near the ground, up on a wide thing", () => {
+    // A turtle on a doorstep: a dash between its feet, its shell far wider.
+    const turtle = {
+      left: -12,
+      right: 12,
+      middle: 0,
+      breadth: 60,
+      low: { left: -34, right: 30 },
     };
-    expect(wide()).toBeCloseTo(0.16);
+    expect(wideUp(turtle)).toBeGreaterThan(64 / 85);
+    expect(wideUp(turtle, { onWide: 0.3 })).toBeCloseTo(0.3);
+  });
+  it("lies on the floor as wide as the body near the ground", () => {
+    // Acorn: round and low, its leaf far narrower than its belly.
+    const soft = (low: number) =>
+      Number(
+        /matrix\(([^,]+)/.exec(
+          style({
+            left: -12,
+            right: 12,
+            middle: 0,
+            breadth: 40,
+            low: { left: -low, right: low },
+          })["--cast"],
+        )![1],
+      );
+    expect(soft(35)).toBeGreaterThan(70 / 85);
+    expect(soft(10)).toBeGreaterThan(40 / 85);
+  });
+  it("is as wide as the body with one foot lifted", () => {
+    // Halcyra, hopping on the photo stand: a dot lay under it.
+    const oneFoot = {
+      left: -9,
+      right: -4,
+      middle: 0,
+      breadth: 40,
+      low: { left: -14, right: 12 },
+    };
+    expect(wideUp(oneFoot)).toBeGreaterThan(26 / 85);
     // On a narrow top it still stays on it.
-    expect(wide(0.1)).toBeCloseTo(0.1);
+    expect(wideUp(oneFoot, { onWide: 0.1 })).toBeCloseTo(0.1);
   });
   it("lies under the whole of who floats, not under its lowest curl", () => {
     // Fizz, tipped over: its lowest curl is far left of its middle.
@@ -230,15 +264,19 @@ describe("the contact under the feet", () => {
 });
 
 describe("how a figure stands, by its pixels", () => {
-  it("finds the feet's span under a wider body", () => {
-    const SIZE = 60;
+  const SIZE = 60;
+  /** A picture with these boxes of it filled (left, top, width, height). */
+  const picture = (...boxes: [number, number, number, number][]) => {
     const data = new Uint8ClampedArray(SIZE * SIZE * 4);
-    const fill = (l: number, t: number, w: number, h: number) => {
-      for (let y = t; y < t + h; y++)
-        for (let x = l; x < l + w; x++) data[(y * SIZE + x) * 4 + 3] = 255;
-    };
-    fill(10, 5, 40, 40);
-    fill(20, 45, 12, 5);
+    for (const [left, top, wide, high] of boxes)
+      for (let y = top; y < top + high; y++)
+        for (let x = left; x < left + wide; x++)
+          data[(y * SIZE + x) * 4 + 3] = 255;
+    return data;
+  };
+
+  it("finds the feet's span under a wider body", () => {
+    const data = picture([10, 5, 40, 40], [20, 45, 12, 5]);
     const stance = stanceOf(data, SIZE, {
       left: 10,
       top: 5,
@@ -249,6 +287,22 @@ describe("how a figure stands, by its pixels", () => {
     expect(stance.right).toBeCloseTo(32, 0);
     expect(stance.middle).toBeCloseTo((1600 * 30 + 60 * 26) / 1660);
     expect(stance.breadth).toBeCloseTo((40 * 40 + 12 * 5) / 45);
+    // Near the ground there is body, not feet alone.
+    expect(stance.low.right - stance.low.left).toBeGreaterThan(30);
+  });
+
+  // Auntie Ladle's shadow reached one pair of feet and left the other on bare
+  // ground (chapter 6, 23 Dec).
+  it("reaches both pairs of a tortoise's feet", () => {
+    const data = picture([5, 20, 50, 20], [8, 40, 8, 10], [44, 40, 8, 10]);
+    const stance = stanceOf(data, SIZE, {
+      left: 5,
+      top: 20,
+      right: 55,
+      bottom: 50,
+    });
+    expect(stance.left).toBeLessThanOrEqual(8);
+    expect(stance.right).toBeGreaterThanOrEqual(52);
   });
 });
 
@@ -283,5 +337,18 @@ describe("what is left of a shadow", () => {
     expect(low.size).toBeGreaterThan(1);
     expect(high.dark).toBeLessThan(low.dark);
     expect(high.dark).toBeGreaterThan(0.2);
+  });
+
+  it("draws in and pales as a hop takes its figure off the ground", () => {
+    // Coral's and Puddle's cheer: the feet well up, all the shadow under them.
+    const hops = [0, 0.05, 0.1, 0.2].map((hop) => shadeLeft(0, 1, hop));
+    expect(hops[0]).toEqual({ size: 1, dark: 1 });
+    for (const [i, { size, dark }] of hops.slice(1).entries()) {
+      expect(size).toBeLessThan(hops[i].size);
+      expect(dark).toBeLessThan(hops[i].dark);
+    }
+    expect(hops[3].dark).toBeLessThan(0.6);
+    // (Never gone: a hop is no blink.)
+    expect(hops[3].dark).toBeGreaterThan(0.3);
   });
 });

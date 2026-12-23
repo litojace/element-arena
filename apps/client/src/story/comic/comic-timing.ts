@@ -131,16 +131,23 @@ export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
 const SHADE_HALF_DARK = 14,
   SHADE_TWICE_WIDE = 40;
 
+/** A hop's: it draws in by at most this share, half of that at HOP_HALF of
+ *  the figure's height, where it is also half as dark. */
+const HOP_DRAWS_IN = 0.5,
+  HOP_HALF = 0.2;
+
 /**
  * What is left of a figure's shadow with it `aloft` over the ground and
  * `alpha` of it showing: how big, and how dark. The higher, the wider and the
  * paler. It pales more slowly than the figure fades, or that of an Echo,
- * which is always see-through, is lost on a dark floor.
+ * which is always see-through, is lost on a dark floor. In a `hop` (its own
+ * move's, in figure heights) it draws in under the feet and pales with them.
  */
-export function shadeLeft(aloft: number, alpha: number) {
+export function shadeLeft(aloft: number, alpha: number, hop = 0) {
+  const off = hop / (hop + HOP_HALF);
   return {
-    size: 1 + aloft / SHADE_TWICE_WIDE,
-    dark: Math.sqrt(alpha) / (1 + aloft / SHADE_HALF_DARK),
+    size: (1 + aloft / SHADE_TWICE_WIDE) * (1 - HOP_DRAWS_IN * off),
+    dark: (Math.sqrt(alpha) / (1 + aloft / SHADE_HALF_DARK)) * (1 - off),
   };
 }
 
@@ -450,12 +457,15 @@ export function actorFrame(
   if (a.fall) {
     const k = Math.min(1, Math.max(0, (ms - a.fall.at) / a.fall.ms));
     // From just over the panel's top, as a thing falls: slowly, then fast.
-    const high = (100 - a.spot.bottom) / a.spot.height;
-    frame.dy = -high * (1 - k * k);
+    const high = (100 - a.spot.bottom) * (1 - k * k);
+    frame.dy -= high / a.spot.height;
+    frame.aloft += high;
     if (ms < a.fall.at) frame.alpha = 0;
   }
   if (a.pounds) {
-    frame.dy -= poundAt(a, ms).up;
+    const { up } = poundAt(a, ms);
+    frame.dy -= up;
+    frame.aloft += up * a.spot.height;
   }
   if (a.blinkOff)
     frame.alpha *= Math.max(
