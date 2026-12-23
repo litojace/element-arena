@@ -1,0 +1,276 @@
+From 6b37598efc955dd088af2336b793f27fd30d225f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:10:57 +0000
+Subject: [PATCH] Rockslide's still pile holds the winner up: Reduce motion and
+ Low's Wardrobe
+
+With Reduce motion the rig dropped every offset of the body, the pile's lift
+with it, so the winner stood in front of the pile. A scene now says how high
+it raises the winner (DrawnVictory.lift).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJsScFxUekxwN9ui8WE
+---
+ apps/client/src/animation/rig.ts             | 10 +++---
+ apps/client/src/art/still-piece-paint.ts     |  6 ++--
+ apps/client/src/skins/collection-fx.ts       |  2 ++
+ apps/client/src/skins/signature/rockslide.ts |  1 +
+ apps/client/src/skins/signature/victory.ts   |  2 ++
+ apps/client/src/skins/still-piece.ts         |  5 +++
+ tests/unit/rig-still.test.ts                 | 27 +++++++++++++---
+ tests/unit/still-piece-paint.test.ts         | 33 ++++++++++++++++++++
+ 8 files changed, 75 insertions(+), 11 deletions(-)
+ create mode 100644 tests/unit/still-piece-paint.test.ts
+
+diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
+index 9455491..f7a6d73 100644
+--- a/apps/client/src/animation/rig.ts
++++ b/apps/client/src/animation/rig.ts
+@@ -62,9 +62,10 @@ import {
+ } from "../skins/skin-fx";
+ import { approach, eased } from "./presence-fade";
+ import { StillMoment, type MomentAsked } from "./still-moment";
++import { stillPiece } from "../skins/still-piece";
+ import { runUp, stillHold } from "../skins/still-skin";
+ import { strokeGroundRing } from "../skins/fx-ground";
+-import { ROCKSLIDE, pileHeight } from "../skins/signature/rockslide";
++import { pileHeight } from "../skins/signature/rockslide";
+ import { riseThenThin } from "./fade-curves";
+ import {
+   drawCollectionEntrance,
+@@ -1020,7 +1021,7 @@ export class FighterRig {
+       // Still, the pile stands at its scene's own moment, and the fighter
+       // comes up onto it as it fades in.
+       this.pile = reduced
+-        ? pileHeight(ROCKSLIDE.still) * this.moment.lit
++        ? stillPiece("victory", "rockslide-flex").lift * this.moment.lit
+         : pileHeight(t);
+       offsetX = 0;
+       offsetY -= this.pile;
+@@ -1174,9 +1175,10 @@ export class FighterRig {
+       .setRotation(head.rotation)
+       .setScale(0.5);
+     if (reduced) {
+-      // Poses only: no bobbing, lunging or squashing.
++      // Poses only: no bobbing, lunging or squashing. A pile it stands on
++      // still holds it up.
+       offsetX = 0;
+-      offsetY = 0;
++      offsetY = -this.pile;
+       sx = 1;
+       sy = 1;
+     }
+diff --git a/apps/client/src/art/still-piece-paint.ts b/apps/client/src/art/still-piece-paint.ts
+index 66c20a2..1b9bae7 100644
+--- a/apps/client/src/art/still-piece-paint.ts
++++ b/apps/client/src/art/still-piece-paint.ts
+@@ -37,14 +37,16 @@ export function paintStillPiece(
+   { slot, id }: WornPiece,
+   champion: CharacterId,
+ ) {
++  const piece = stillPiece(slot, id);
+   const { x, y } = originOf(champion);
+   const [under, over] = [behind, front].map((c) => {
+     c.save();
+-    c.translate(x, y);
++    // The fighter's own picture stays put, so what it stands on goes lower.
++    c.translate(x, y + piece.lift * RIG_UNIT);
+     c.scale(RIG_UNIT, RIG_UNIT);
+     return canvasGraphics(c) as unknown as G;
+   });
+   // With all its extras: painted once, it costs no frame.
+-  stillPiece(slot, id).draw(under, over, { flat: MENU_GROUND_FLAT });
++  piece.draw(under, over, { flat: MENU_GROUND_FLAT });
+   for (const c of [behind, front]) c.restore();
+ }
+diff --git a/apps/client/src/skins/collection-fx.ts b/apps/client/src/skins/collection-fx.ts
+index d47cfca..56efc20 100644
+--- a/apps/client/src/skins/collection-fx.ts
++++ b/apps/client/src/skins/collection-fx.ts
+@@ -800,6 +800,8 @@ export const victoryReach = (id: string): EntranceReach =>
+   SIGNATURE_VICTORIES[id]?.reach ?? { w: 165, h: 118, feet: 0.82 };
+ /** The moment a finale's catalogue tile shows, if it names its own. */
+ export const victoryStill = (id: string): number | undefined => SIGNATURE_VICTORIES[id]?.still;
++/** How high a finale raises the winner's feet at `t`, in effect units. */
++export const victoryLift = (id: string, t: number): number => SIGNATURE_VICTORIES[id]?.lift?.(t) ?? 0;
+ /**
+  * The room the scene a look plays as `action` takes round the fighter, in
+  * entrance units: `half` its width to either side, `top` over the rig's
+diff --git a/apps/client/src/skins/signature/rockslide.ts b/apps/client/src/skins/signature/rockslide.ts
+index fe914f9..c7147a7 100644
+--- a/apps/client/src/skins/signature/rockslide.ts
++++ b/apps/client/src/skins/signature/rockslide.ts
+@@ -288,6 +288,7 @@ export const ROCKSLIDE: DrawnVictory = {
+   length: LENGTH,
+   still: 1,
+   reach: { w: 288, h: 150, feet: 0.49 },
++  lift: pileHeight,
+   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
+     if (t <= 0 || t >= LENGTH) return;
+     const s = stageAt(x, y, sc);
+diff --git a/apps/client/src/skins/signature/victory.ts b/apps/client/src/skins/signature/victory.ts
+index d0e4399..4b76498 100644
+--- a/apps/client/src/skins/signature/victory.ts
++++ b/apps/client/src/skins/signature/victory.ts
+@@ -12,6 +12,8 @@ export interface DrawnVictory {
+   still: number;
+   /** The room it takes, in effect units: `feet` of the way down is the origin. */
+   reach: { w: number; h: number; feet: number };
++  /** How high it raises the winner's feet, in effect units (none: it doesn't). */
++  lift?: (t: number) => number;
+   draw: (
+     under: G,
+     x: number,
+diff --git a/apps/client/src/skins/still-piece.ts b/apps/client/src/skins/still-piece.ts
+index 15c23fc..05f3ab0 100644
+--- a/apps/client/src/skins/still-piece.ts
++++ b/apps/client/src/skins/still-piece.ts
+@@ -5,6 +5,7 @@ import {
+   drawCollectionEntrance,
+   drawCollectionVictory,
+   playCollectionEntrance,
++  victoryLift,
+   victoryStill,
+ } from "./collection-fx";
+ import { eased } from "../animation/presence-fade";
+@@ -34,6 +35,8 @@ export interface StillPiece {
+    * every time: the caller moves, scales and fades its two layers.
+    */
+   draw(under: G, front: G, view: StillView): void;
++  /** How high it raises the fighter's feet, in rig units (Rockslide's pile). */
++  lift: number;
+ }
+ 
+ /** The moment held of a piece that names none (s): a burst opened but not
+@@ -103,6 +106,7 @@ function stillEntrance(id: string): StillPiece {
+     playCollectionEntrance(emit, id, 0, 0, 1, rig);
+   });
+   return {
++    lift: 0,
+     draw(under, front, { flat, plain }) {
+       drawCollectionEntrance(under, id, 0, 0, 1, at, front, flat, plain);
+       drawShed(shed, under, front);
+@@ -137,6 +141,7 @@ function stillVictory(id: string): StillPiece {
+     );
+   const shed = shedUntil(at, (t, emit) => play(NONE, NONE, t, STEP_S, emit));
+   return {
++    lift: victoryLift(id, at),
+     draw(under, front, view) {
+       play(under, front, at, 0, () => {}, view);
+       drawShed(shed, under, front);
+diff --git a/tests/unit/rig-still.test.ts b/tests/unit/rig-still.test.ts
+index 96b34d7..4057e36 100644
+--- a/tests/unit/rig-still.test.ts
++++ b/tests/unit/rig-still.test.ts
+@@ -44,11 +44,15 @@ function fight(
+   champion: CharacterId = "voltkit",
+ ) {
+   const layers: ReturnType<typeof layer>[] = [];
++  const bodies: RigImage[] = [];
+   const scene = {
+     time: { now: 0 },
+     textures: { exists: () => true },
+     add: {
+-      container: () => new RigImage(),
++      container: () => {
++        bodies.push(new RigImage());
++        return bodies.at(-1)!;
++      },
+       graphics: () => {
+         layers.push(layer());
+         return layers.at(-1)!.g;
+@@ -59,14 +63,15 @@ function fight(
+   };
+   const rig = new FighterRig(scene as any, champion, rigAssets(champion));
+   const own = layers.length;
++  const body = bodies[0];
+   let now = 16;
+   return {
+     /** Its ultimate goes off now. */
+     trigger: () => rig.trigger("skill3", now, 1300),
+-    /** Plays `ms`; what each frame showed: its own layers, and the still
+-     *  piece's strength. */
++    /** Plays `ms`; what each frame showed: its own layers, the still
++     *  piece's strength, and where the body was. */
+     play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
+-      const frames: { fx: string[]; piece: number }[] = [];
++      const frames: { fx: string[]; piece: number; y: number }[] = [];
+       for (const end = now + ms; now < end; now += 16) {
+         const full: AnimationPose = {
+           hp: 100,
+@@ -84,6 +89,7 @@ function fight(
+         frames.push({
+           fx: layers.slice(0, own).flatMap((l) => l.state.drawn),
+           piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
++          y: body.y,
+         });
+       }
+       return frames;
+@@ -107,6 +113,17 @@ describe("Reduce motion in a fight", () => {
+       expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
+   });
+ 
++  it("stands the winner on Rockslide's pile, and sets it down as it fades", () => {
++    const on = fight({ look: { victory: "rockslide-flex" }, victory: true });
++    const plain = fight({ look: { victory: "trophy-victory" }, victory: true });
++    const ys = on.play(4000).map((f) => f.y),
++      floor = plain.play(4000)[0].y;
++    expect(floor - Math.min(...ys)).toBeGreaterThan(10);
++    expect(ys.at(-1)).toBeCloseTo(floor, 5);
++    for (let i = 1; i < ys.length; i++)
++      expect(Math.abs(ys[i] - ys[i - 1])).toBeLessThan(2);
++  });
++
+   it("fades out from where it was when the fighter walks off", () => {
+     const { play } = fight({ look: { entrance: "galaxy-entrance" } });
+     expect(play(800, { greet: true }).at(-1)!.piece).toBe(1);
+@@ -149,6 +166,6 @@ describe("Reduce motion in a fight", () => {
+ 
+   it("draws nothing for a fighter who wears nothing", () => {
+     for (const f of fight({ greet: true }).play(500))
+-      expect(f).toEqual({ fx: [], piece: 0 });
++      expect(f).toMatchObject({ fx: [], piece: 0 });
+   });
+ });
+diff --git a/tests/unit/still-piece-paint.test.ts b/tests/unit/still-piece-paint.test.ts
+new file mode 100644
+index 0000000..ae7d048
+--- /dev/null
++++ b/tests/unit/still-piece-paint.test.ts
+@@ -0,0 +1,33 @@
++import { expect, it } from "vitest";
++import { paintStillPiece } from "../../apps/client/src/art/still-piece-paint";
++import { stillPiece } from "../../apps/client/src/skins/still-piece";
++
++/**
++ * art/still-piece-paint.ts: Low's Wardrobe lays a still Entrance or Victory
++ * round a fighter whose own picture stays where it is.
++ */
++
++/** Where a piece's origin was put on the canvas behind the fighter. */
++function originOf(id: string) {
++  const moved: number[][] = [];
++  const canvas = () =>
++    new Proxy({} as Record<string, unknown>, {
++      get: (own, name: string) =>
++        name in own
++          ? own[name]
++          : name === "translate"
++            ? (...at: number[]) => moved.push(at)
++            : () => ({ addColorStop() {} }),
++      set: (own, name: string, value) => ((own[name] = value), true),
++    }) as unknown as CanvasRenderingContext2D;
++  paintStillPiece(canvas(), canvas(), { slot: "victory", id }, "voltkit");
++  return moved[0];
++}
++
++it("lays what the fighter stands on as much lower as it is high", () => {
++  const lift = stillPiece("victory", "rockslide-flex").lift;
++  expect(lift).toBeGreaterThan(10);
++  const [x, y] = originOf("trophy-victory");
++  // Two art units to a rig unit.
++  expect(originOf("rockslide-flex")).toEqual([x, y + lift * 2]);
++});
+-- 
+2.43.0
+
