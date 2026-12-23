@@ -1450,6 +1450,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         this.pets.set(id, new kit.PetFollower(this, skin, id));
   }
   observeSnapshot(next: Snapshot, previous?: Snapshot) {
+    audio.observe(next, myId);
     this.requestFighters(next);
     // The match is over: tell the server how smoothly it ran here.
     if (
@@ -1703,7 +1704,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           if (input.skill !== ULT_SLOT)
             legendCast(kit.fxFor(this), local, skillColorOf(local));
           this.predictCastEffect(local, skill, input);
-        }
+        } else audio.windUp(skill.id, local.id);
         castPredictor.predict(action, now);
         battlePerf.moment("skill", now);
         if (input.skill !== ULT_SLOT && !free)
@@ -2251,9 +2252,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // A predicted cast the server never confirmed (it refused) ends early.
     const refused = castPredictor.expired(performance.now());
     if (refused.length && local)
-      for (const action of refused)
+      for (const action of refused) {
+        audio.refused(action, local.character);
         if (action !== "dash" && action !== "charge")
           this.readyRig(local)?.controller.cancel(action);
+      }
     if (!state || state.phase === "lobby") {
       this.rigs.forEach((rig) => rig.setVisible(false));
       this.pets.forEach((pet) => pet.hide());
