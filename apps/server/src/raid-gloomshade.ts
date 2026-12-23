@@ -21,7 +21,7 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid.js";
-import { standsIn } from "./raid-safe-place.js";
+import { standsIn } from "../../../packages/shared/src/raid-safe-place.js";
 
 const G = GLOOMSHADE;
 /** Hits on the real Gloomshade from one raider count at most this often. */

@@ -7,7 +7,7 @@ import {
   SLOWEST_RAIDER,
   type Point,
 } from "./raid-boss-aim.js";
-import { standsInRing } from "./raid-safe-place.js";
+import { standsInRing } from "../../../packages/shared/src/raid-safe-place.js";
 import {
   normalize,
   RULES,

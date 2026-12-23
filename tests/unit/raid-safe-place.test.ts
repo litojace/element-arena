@@ -19,7 +19,10 @@ import {
   type RaidBossId,
 } from "../../packages/shared/src/raid";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
-import { standsIn, standsInRing } from "../../apps/server/src/raid-safe-place";
+import {
+  standsIn,
+  standsInRing,
+} from "../../packages/shared/src/raid-safe-place";
 
 type Ring = { x: number; y: number; radius: number };
 const DT = 1 / 30;

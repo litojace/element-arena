@@ -1,4 +1,4 @@
-import { WORLD_ART } from "../../../packages/shared/src/world-art.js";
+import { WORLD_ART } from "./world-art.js";
 
 /**
  * Is a raider in a place that keeps it safe (an island, a pool of light, a

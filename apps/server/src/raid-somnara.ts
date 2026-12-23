@@ -25,7 +25,7 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid.js";
-import { standsInRing } from "./raid-safe-place.js";
+import { standsInRing } from "../../../packages/shared/src/raid-safe-place.js";
 const S = SOMNARA;
 /** Attacks Somnara keeps casting while a dream runs (chapter 1 / later). */
 const DREAM_SAFE_FIRST = new Set<RaidAttack>([

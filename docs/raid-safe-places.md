@@ -5,7 +5,7 @@ feet, 21 px lower (`WORLD_ART.fighterFeet`). Coming in from above, a raider
 could stand 1 to 20 px inside a safe place and still count as outside.
 
 A place that helps now holds a raider whose middle **or** feet are inside
-(`apps/server/src/raid-safe-place.ts`):
+(`packages/shared/src/raid-safe-place.ts`):
 
 - Tidelotl: the islands in High Tide, and who was on one first;
 - Inkpurr: the pools of moonlight (Nightfall), and light that cleanses;

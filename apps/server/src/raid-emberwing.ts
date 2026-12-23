@@ -1,6 +1,6 @@
 import { RaidArena } from "./raid.js";
 import { leadPoint } from "./raid-boss-aim.js";
-import { standsInRing } from "./raid-safe-place.js";
+import { standsInRing } from "../../../packages/shared/src/raid-safe-place.js";
 import { gustBlow } from "../../../packages/shared/src/raid-volley.js";
 import {
   normalize,

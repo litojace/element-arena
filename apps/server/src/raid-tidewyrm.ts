@@ -17,7 +17,7 @@ import {
   riteValue,
 } from "../../../packages/shared/src/raid.js";
 import { RaidArena, type RaidBossNumbers } from "./raid.js";
-import { standsIn } from "./raid-safe-place.js";
+import { standsIn } from "../../../packages/shared/src/raid-safe-place.js";
 import {
   driftPrison,
   heldInput,

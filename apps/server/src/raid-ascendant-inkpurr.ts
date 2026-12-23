@@ -62,7 +62,7 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid-ai.js";
-import { standsIn } from "./raid-safe-place.js";
+import { standsIn } from "../../../packages/shared/src/raid-safe-place.js";
 
 type Point = { x: number; y: number };
 type Pool = { x: number; y: number; radius: number };

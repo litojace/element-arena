@@ -63,7 +63,7 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid-ai.js";
-import { standsInRing } from "./raid-safe-place.js";
+import { standsInRing } from "../../../packages/shared/src/raid-safe-place.js";
 
 type Point = { x: number; y: number };
 const W = RULES.width,
