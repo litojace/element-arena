@@ -15,13 +15,14 @@ import { drawMeteor } from "../../apps/client/src/boss-skills/cragmuff/meteor";
 import {
   bouldersOf,
   drawVolley,
+  reachOf,
 } from "../../apps/client/src/boss-skills/cragmuff/volley";
 import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import { OBSTACLES } from "@arena/shared";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
-import { cast, pictured } from "./boss-skills-stage";
+import { cast, type Flat, pictured } from "./boss-skills-stage";
 
 const kindsAt = (
   draw: (stage: Stage, hit: never) => void,
@@ -41,22 +42,22 @@ const kindsAt = (
 
 describe("each of Cragmuff's attacks ends its own way", () => {
   it.each([
-    ["volley", drawVolley, "half"],
+    ["volley", drawVolley, "sunk"],
     ["debris", drawDebris, "block"],
     ["eruption", drawEruption, "basalt"],
-    ["share", drawMeteor, "geode"],
+    ["share", drawMeteor, "split"],
   ] as const)("%s", (kind, draw, object) => {
     const seen = kindsAt(draw, kind, 0.55);
     expect(seen).toContain(object);
     // The wreath of dust is the new chapter's alone.
-    for (const other of ["half", "block", "basalt", "geode", "slab"])
+    for (const other of ["sunk", "block", "basalt", "split", "slab"])
       if (other !== object) expect(seen).not.toContain(other);
   });
 });
 
 /** Every pillar broken: the whole cone is open. */
 const DOWN = OBSTACLES.map(() => ({ broken: true }));
-it("the volley's halves lie inside its cone", () => {
+it("the volley's rocks lie inside its cone", () => {
   for (const low of [false, true])
     for (let id = 1; id < 40; id++)
       for (const p of pictured(low, { pillars: DOWN }, (stage) =>
@@ -75,14 +76,41 @@ it("the volley's halves lie inside its cone", () => {
           kept: {},
         } as never),
       ))
-        if (p.frame!.startsWith("half")) {
+        if (p.frame!.startsWith("sunk")) {
           expect(Math.hypot(p.x - 800, p.y - 450)).toBeLessThanOrEqual(560);
-          // Over its edge by less than half of a half.
+          // Over its edge by less than half of a rock.
           const off = Math.abs(Math.atan2(p.y - 450, 800 - p.x)) - 0.45;
           expect(Math.hypot(p.x - 800, p.y - 450) * Math.sin(off)).toBeLessThan(
             24,
           );
         }
+});
+
+it("the volley marks no floor that a pillar shelters", () => {
+  const cone = { x: 1000, y: 450, tx: 500, ty: 450, radius: 560, spread: 0.45 };
+  let sheltered = 0;
+  for (let age = 0.05; age < 0.5; age += 0.05) {
+    const flat = { circles: [], boxes: [], shapes: [] } as Flat,
+      standing = OBSTACLES.map(() => ({})),
+      kept = { boulders: [], craters: [], stones: [] };
+    let reach: number[] = [];
+    pictured(false, { flat, pillars: standing }, (stage) => {
+      const w = { ...cast("volley", cone), id: 3 };
+      reach = reachOf(stage, w);
+      drawVolley(stage, { key: "3", cast: w, age, kept } as never);
+    });
+    sheltered = reach.filter((r) => r < cone.radius).length;
+    expect(flat.shapes!.length).toBeGreaterThan(4);
+    for (const p of flat.shapes!.flat()) {
+      const across = Math.atan2(p.y - 450, 1000 - p.x) / -cone.spread,
+        ray = ((across + 1) / 2) * (reach.length - 1),
+        near = [Math.floor(ray), Math.ceil(ray)].map((i) => reach[i] ?? 0);
+      expect(Math.hypot(p.x - 1000, p.y - 450)).toBeLessThanOrEqual(
+        Math.max(...near) + 1,
+      );
+    }
+  }
+  expect(sheltered).toBeGreaterThan(3);
 });
 
 it("the basalt is never above the feet of who stands in its middle", () => {

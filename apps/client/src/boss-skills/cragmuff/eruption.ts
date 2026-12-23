@@ -93,17 +93,18 @@ interface Erupted {
 }
 /** A low clump in the middle and those that stand shoulder to shoulder round it. */
 export function columnsIn(low: boolean, { cast }: Landing, seed: number) {
-  const round = low ? 6 : 7;
+  const round = low ? 4 : 5;
   return Array.from({ length: round + 1 }, (_, i) => {
     const s = seed + i * 7,
-      angle = ((i + 0.15 * hash(s)) / round) * TAU,
+      // One right in front: those beside the raider stand clear of them.
+      angle = TAU / 4 + ((i + 0.12 * hash(s)) / round) * TAU,
       far = i ? cast.radius * 0.65 : 0;
     return {
       x: cast.x + Math.cos(angle) * far,
       // The middle one is behind whoever it came up under.
       y: cast.y + (i ? Math.sin(angle) * far : 4),
       angle,
-      scale: (cast.radius / 100) * (i ? 0.68 : 0.8),
+      scale: (cast.radius / 100) * (i ? 0.84 : 0.8),
       rises: i ? 0.02 + 0.05 * hash(s + 3) : 0,
       sinks: 0.62 + 0.2 * hash(s + 4),
       seed: s,

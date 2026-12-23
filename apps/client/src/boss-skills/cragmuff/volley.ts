@@ -1,6 +1,6 @@
-// Rock Volley: a handful of great boulders fills the cone. All land as it
-// strikes, bounce once and break in halves, which lie with their pale insides
-// up. What it hits is the cone: its floor scoured, its edges chipped.
+// Rock Volley: a handful of great rocks fills the cone. All land as it
+// strikes and stay there, a third of each in the floor it broke. What it hits
+// is the cone: its floor scoured, its edges chipped, up to what a pillar hides.
 import type { BossCast } from "../../boss-performance";
 import { pillarStop } from "../../grumble-attack-fx";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
@@ -35,14 +35,8 @@ const FAR = [0.34, 0.6, 0.85],
   ACROSS = [-0.84, -0.56, -0.28, 0, 0.28, 0.56, 0.84];
 /** Any closer and one would lie on another (px). */
 const BESIDE = 90;
-/** A boulder's break in the floor (px). */
-const CRATER = 62;
-/** Its one bounce: how far on, how high (px), and how long (s). */
-const ON = 26,
-  HOP = 30,
-  BOUNCE = 0.2;
-/** How far its halves roll apart (px). */
-const APART = 27;
+/** How far the cracks round one run (px): just past the plates it tipped up. */
+const CRATER = 58;
 const aimOf = (w: Cone) => Math.atan2(w.ty - w.y, w.tx - w.x);
 
 /** Every place a boulder can reach, or where a pillar stops it. */
@@ -116,58 +110,30 @@ export function volleyWarning(stage: Stage, w: RaidWarning) {
     });
   }
 }
-/** It bounces once down the cone, or back off a pillar, and breaks in two. */
-function drawBoulder(
-  stage: Stage,
-  b: Boulder,
-  aim: number,
-  age: number,
-  fade: number,
-) {
-  const u = clamp(age / BOUNCE),
-    x = b.to.x + Math.cos(aim) * ON * u,
-    y = b.to.y + Math.sin(aim) * ON * u;
+/** It lies where it struck, sunk in the floor, and settles there. */
+function drawSunk(stage: Stage, b: Boulder, age: number, fade: number) {
   stage.fx.floorSolid
     .fillStyle(0x1c0f08, 0.34 * fade)
-    .fillEllipse(x + 6, y + 9, (84 + 30 * u) * b.scale, 46 * b.scale);
-  if (u < 1) {
-    stage.put(
-      `boulder-${rolled(b.seed + age * 12)}`,
-      x,
-      y,
-      Math.sin(u * Math.PI) * HOP,
-      { scale: b.scale },
-    );
-    return;
-  }
-  const open = easeOut((age - BOUNCE) / 0.22),
-    // They rock on their backs as they settle.
-    rocks = Math.sin(age * 19) * 0.13 * smooth((0.75 - age) / 0.45);
-  for (const side of [-1, 1])
-    stage.put(
-      `half-${side < 0 ? 0 : 1}`,
-      x + side * APART * open * b.scale,
-      y + side * 7 * open,
-      0,
-      {
-        scale: b.scale,
-        turn: side * (0.1 * open + rocks),
-        alpha: fade,
-        tint: blend(0xffffff, COLD, 0.6 * smooth((age - 0.4) / 0.4)),
-      },
-    );
+    .fillEllipse(b.to.x + 7, b.to.y + 9, 122 * b.scale, 62 * b.scale);
+  stage.put(`sunk-${b.seed % 3}`, b.to.x, b.to.y, 0, {
+    scale: b.scale,
+    tall: 1 - 0.14 * Math.exp(-age * 14) * Math.cos(age * 34),
+    alpha: fade,
+    tint: blend(0xffffff, COLD, 0.6 * smooth((age - 0.4) / 0.4)),
+  });
 }
 interface Burst {
   boulders: Boulder[];
   craters: Fracture[];
   stones: Throw[];
+  reach: number[];
 }
 export function drawVolley(stage: Stage, hit: Landing<Burst>) {
   const { cast, age, kept } = hit,
     { low } = stage;
   kept.boulders ??= bouldersOf(stage, cast);
   kept.craters ??= kept.boulders.map((b) =>
-    fracture(b.to.x, b.to.y, CRATER * (0.8 + 0.3 * b.scale), 6, 8, b.seed),
+    fracture(b.to.x, b.to.y, CRATER * (0.8 + 0.3 * b.scale), 5, 6, b.seed),
   );
   // Chips, as each one breaks.
   kept.stones ??= kept.boulders.flatMap((b) =>
@@ -181,12 +147,12 @@ export function drawVolley(stage: Stage, hit: Landing<Burst>) {
   );
   const clears = clearsAt(hit, stage.state),
     fade = leftOf(age, clears);
-  scour(stage, cast, age);
+  kept.reach ??= reachOf(stage, cast);
+  scour(stage, cast, kept.reach, age);
   for (const floor of kept.craters)
     drawBroken(stage, floor, smooth(age / 0.07), fade, age);
-  for (const b of kept.boulders)
-    drawBoulder(stage, b, aimOf(cast) + (b.stopped ? Math.PI : 0), age, fade);
-  drawStones(stage, kept.stones, age - BOUNCE, clears + 0.35 - BOUNCE, 0.6);
+  for (const b of kept.boulders) drawSunk(stage, b, age, fade);
+  drawStones(stage, kept.stones, age, clears + 0.35, 0.6);
   // A little dust where each came down, behind it.
   if (low) return;
   for (const b of kept.boulders)
@@ -202,29 +168,48 @@ export function drawVolley(stage: Stage, hit: Landing<Burst>) {
       { under: true },
     );
 }
-/** Grit driven down the cone to its very edge, and that edge chipped. */
-function scour(stage: Stage, w: Cone, age: number) {
+/** How finely the cone is looked at, from one side to the other. */
+const RAYS = 32;
+/** How far the volley gets along each ray (px): a pillar shelters the rest. */
+export function reachOf(stage: Stage, w: Cone) {
+  return Array.from({ length: RAYS + 1 }, (_, i) => {
+    const a = aimOf(w) + ((i / RAYS) * 2 - 1) * (w.spread ?? 0.45),
+      stop = pillarStop(
+        stage.state.raid!,
+        w.x,
+        w.y,
+        w.x + Math.cos(a) * w.radius,
+        w.y + Math.sin(a) * w.radius,
+      );
+    return stop ? Math.hypot(stop.x - w.x, stop.y - w.y) : w.radius;
+  });
+}
+/** A thin edge of dust runs down the cone to its end, and its edge is chipped. */
+function scour(stage: Stage, w: Cone, reach: readonly number[], age: number) {
   const g = stage.fx.floorSolid,
     aim = aimOf(w),
     spread = w.spread ?? 0.45,
     at = (r: number, k: number) => ({
       x: w.x + Math.cos(aim + k * spread) * r,
       y: w.y + Math.sin(aim + k * spread) * r,
-    });
-  const arc = (r: number) =>
-    Array.from({ length: 13 }, (_, i) => at(r, i / 6 - 1));
-  const u = age / 0.24;
-  if (u < 1) {
-    const front = w.radius * (0.3 + 0.7 * easeOut(u * 1.5));
-    for (const [deep, alpha] of [
-      [0.42, 0.2],
-      [0.2, 0.3],
-      [0.05, 0.6],
-    ])
-      g.fillStyle(0xfff0cf, alpha * (1 - smooth((u - 0.35) / 0.65))).fillPoints(
-        [...arc(front), ...arc(front * (1 - deep)).reverse()],
+    }),
+    reaches = (r: number, k: number) =>
+      r <= reach[Math.round(((clamp(k, -1, 1) + 1) / 2) * RAYS)];
+  const u = age / 0.3;
+  if (u < 1 && !stage.calm) {
+    const front = w.radius * (0.3 + 0.7 * easeOut(u * 1.4)),
+      left = 1 - smooth((u - 0.25) / 0.75);
+    for (let i = 0; i < RAYS; i++) {
+      const a = (i / RAYS) * 2 - 1,
+        b = ((i + 1) / RAYS) * 2 - 1;
+      if (!reaches(front, a) || !reaches(front, b)) continue;
+      // Ragged behind, so it is dust and not a line.
+      const deep = 7 + 13 * hash(i + w.id);
+      g.fillStyle(0xfff0cf, 0.5 * left).fillPoints(
+        [at(front, a), at(front, b), at(front - deep, (a + b) / 2)],
         true,
       );
+    }
   }
   const seen = smooth(age / 0.04) * smooth((0.9 - age) / 0.6);
   if (seen <= 0.01) return;
@@ -234,6 +219,7 @@ function scour(stage: Stage, w: Cone, age: number) {
     const k = ((i + 0.2 * hash(i)) / 18) * 2 - 1,
       wide = 0.11 * (0.5 + 0.45 * hash(i + 9)),
       deep = 5 + 6 * hash(i + 4);
+    if (!reaches(w.radius, k) || !reaches(w.radius, k + wide)) continue;
     g.fillPoints(
       [
         at(w.radius, k),
@@ -248,6 +234,7 @@ function scour(stage: Stage, w: Cone, age: number) {
       const r = w.radius * (0.12 + (0.86 * (i + 0.4 * hash(i + side))) / 12),
         long = w.radius * 0.05 * (0.6 + 0.6 * hash(i + 5)),
         deep = (4 + 5 * hash(i + 7)) / (r * spread);
+      if (!reaches(r + long, side)) continue;
       g.fillPoints(
         [
           at(r, side),

@@ -84,7 +84,7 @@ float map(vec3 w){vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s);
  float bead=length(q-tip)-(3.6+1.8*sway(s,9.)+2.2*froth(vec2(p.x,z*1.3)));
  if(bead<d){d=bead;gId=2.;}
  // Spray off the top, blown back.
- for(int i=0;i<3;i++){float n=26.+float(i)*7.,g=floor(p.x/SPAN*n+.5),gi=mod(g,n);
+ for(int i=0;i<SPRAY;i++){float n=26.+float(i)*7.,g=floor(p.x/SPAN*n+.5),gi=mod(g,n);
   vec3 r=h33(vec3(gi,float(i)*3.,5.));
   float fly=fract(r.z+uT);
   vec3 c=vec3((g+(r.x-.5)*.7)/n*SPAN,b.x-6.-26.*fly*r.y,h+1.+20.*r.x*sin(fly*3.14159)+3.*fly);
@@ -135,8 +135,11 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
  */
 const SIDE_LEAN = 0.34;
 type Way = "near" | "far" | "side";
-/** How tall each stands (px): Low's phones draw the short one, not the high. */
-const TALL = { low: 24, high: 80, short: 58 };
+/**
+ * How tall each stands (px). Low's phones draw the short one, not the high,
+ * and no spray off its top: a picture costs its whole box.
+ */
+const TALL = { low: 24, high: 80, short: 50 };
 /**
  * A stretch of a wave, its middle on the ground point: what hits runs 35 px
  * each side of it, and the foam at its foot ends exactly on the front edge.
@@ -161,6 +164,7 @@ const wave = (way: Way, height: keyof typeof TALL): Sculpture => {
     frames: [0, 1 / 3, 2 / 3].map((t) => ({ t, seed: 3 })),
     form: `
 const float H0=${tall.toFixed(1)},SPAN=${span.toFixed(1)},HALF=${(span / 2).toFixed(1)},FRONT=${front.toFixed(1)},ROUND=.33,AHEAD=1.,RAMP=8.,ALONG=${way === "side" ? "0." : "1."};
+const int SPRAY=${height === "high" ? 3 : 0};
 /** How far up the picture a px of height goes, across the wave. */
 const float SEEN=${way === "side" ? SIDE_LEAN : 0.86};
 /** Along the wave (x), the way it runs (y), up (z). */

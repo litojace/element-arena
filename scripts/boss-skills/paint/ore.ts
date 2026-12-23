@@ -1,5 +1,5 @@
 // What Cragmuff brings down and drives up: a dressed block off the roof, a
-// cluster of amber, and the meteor, which is a geode once it cracks open.
+// cluster of amber, and the meteor, whole and split.
 import { CRYSTAL } from "./crystal";
 import type { Sculpture } from "./sculptor";
 import { BROKEN, INK, STONE } from "./stone";
@@ -137,40 +137,42 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  return vec4(c,1.);}`,
 };
 
-/** It lies split in two, a geode: a thin rind of stone packed with amber. */
-export const geode: Sculpture = {
-  name: "geode",
+/**
+ * It lies split in two: a thick dark crust, molten within. The first pair is
+ * as it opens, the second when its heat has gone.
+ */
+export const split: Sculpture = {
+  name: "split",
   width: 142,
   height: 142,
   ax: 71,
   ay: 88,
   ink: INK,
   inkWidth: 1.4,
-  frames: [0, 1].map((i) => ({ t: i, seed: 71 + i * 4 })),
-  form: `${STONE}${BROKEN}${METEOR}${AMBER}
-/** Its hollow faces up and to the middle of the break. */
-vec3 local(vec3 p){p.z-=25.;p.x*=1.-2.*uT;p=even(p);p.yz=rot(-.35)*p.yz;p.xz=rot(1.02)*p.xz;return p;}
+  frames: [0, 1, 2, 3].map((i) => ({ t: i, seed: 71 + (i % 2) * 4 })),
+  form: `${STONE}${BROKEN}${METEOR}
+float side(){return 1.-2.*mod(uT,2.);}
+/** Its broken face looks up and to the middle of the break. */
+vec3 local(vec3 p){p.z-=20.;p.x*=side();p=even(p);p.yz=rot(-.3)*p.yz;p.xz=rot(.95)*p.xz;return p;}
+float cut(vec3 q){return q.x+(fbm(vec3(q.yz*.05,uSeed))-.5)*15.;}
 float map(vec3 p){
  vec3 q=local(p);
- float shell=round1(q,51.)+(fbm(q*.1)-.5)*5.;
- shell=max(shell,q.x+(fbm(q*.06+7.+uSeed)-.5)*26.);
- float d=max(shell,41.-length(q));gId=1.;
- d=min(d,max(length(q)-47.,q.x+17.));
- // Amber grown in from all round the rind, shoulder to shoulder.
- float teeth=1e3;
- for(int i=0;i<24;i++){float f=float(i),z=1.-(f+.5)/24.*.94,a=f*2.39996+uSeed,r=sqrt(max(0.,1.-z*z));
-  vec3 k=normalize(vec3(-z,cos(a)*r,sin(a)*r)),c=q-k*43.;
-  vec3 to=normalize(vec3(.45,0.,0.)-k),u=normalize(cross(to,vec3(.3,.8,.5))),w=cross(to,u);
-  teeth=min(teeth,crystal(vec3(dot(c,u),dot(c,w),dot(c,to)),7.+4.5*h11(f+2.),17.+17.*h11(f+3.)));}
- if(teeth<d){d=teeth;gId=2.;}
- return max(d*.7,-p.z);}
+ float d=round1(q,52.)+(1.-smoothstep(0.,.03,vein(q)))*2.6+(fbm(q*.12)-.5)*4.,c=cut(q);
+ // The crust stands a little proud of what it holds.
+ c+=4.*(1.-smoothstep(33.,38.,length(q.yz)));
+ gId=c>d-1.?2.:1.;
+ return max(max(d,c)*.65,-p.z);}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- vec3 q=local(p);
- // Deeper in it is richer, as if lit through.
- if(id>1.5)return vec4(amber(p,n,v)*mix(vec3(.78,.62,.5),vec3(1.),smoothstep(-34.,-8.,q.x)),1.);
- vec3 c=stone(p*.7,n)*vec3(.70,.63,.64);
- // One pale band where the rind is cut, then dark honey.
- float in1=smoothstep(41.5,42.5,length(q)),band=in1*step(length(q),46.)*step(-24.,q.x);
- c=mix(c,vec3(.93,.80,.58),band*.85*step(-.1,dot(n,v)));
- return vec4(mix(vec3(.30,.12,.03),c,in1),1.);}`,
+ vec3 q=local(p),c=stone(q*.7,n)*vec3(.60,.52,.53);
+ float cold=step(2.,uT),r=length(q.yz)+5.*(fbm(q*.08)-.5);
+ if(id<1.5)return vec4(c,1.);
+ // The break: crust, then melt that is whiter the deeper in it was.
+ float heat=1.-smoothstep(4.,40.,r);
+ vec3 melt=heat<.16?vec3(.72,.18,.04):heat<.42?vec3(.95,.40,.07):heat<.74?vec3(1.,.67,.18):vec3(1.,.92,.60);
+ // Skin already setting on it, in a few dark rafts.
+ float raft=smoothstep(.52,.56,fbm(q*.075+uSeed+4.))*(1.-smoothstep(.7,.9,heat));
+ melt=mix(melt,vec3(.34,.10,.05),raft*.8);
+ vec3 set=mix(vec3(.25,.19,.19),vec3(.40,.33,.32),smoothstep(.3,.75,fbm(q*.075+uSeed+4.)));
+ melt=mix(melt,set*(.7+.5*clamp(dot(n,LIGHT)*.5+.5,0.,1.)),cold);
+ return vec4(mix(melt,c*.9,smoothstep(38.,41.,r)),1.);}`,
 };

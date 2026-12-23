@@ -1,29 +1,25 @@
 // Shared Meteor: a boulder veined with magma gathers over its mark, lighting
-// the floor more the nearer it is, then drops. Shared or not, it splits: a
-// geode, its amber open to the sky.
+// the floor more the nearer it is, then drops. Shared or not, it splits: dark
+// crust outside, molten within, which sets as it lies there.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import { fracture, type Fracture } from "../kit/court";
 import type { Landing } from "../kit/landings";
-import { blend, clamp, easeOut, hash, mix, smooth } from "../kit/motion";
+import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound, type Throw } from "../kit/thrown";
-import {
-  breakLight,
-  COLD,
-  drawBroken,
-  drawRim,
-  drawShock,
-  drawStones,
-} from "./rock";
+import { breakLight, drawBroken, drawRim, drawShock, drawStones } from "./rock";
 
 export const METEOR_LIFE = AFTERMATH;
 /** It gathers overhead, hangs there, then falls (s). */
 const FORMS = 1.05,
   FALLS = 0.45,
   HIGH = 290;
-/** Bits of its inside. */
-const AMBER = 0xffb63d;
+/** Bits of its crust. */
+const CRUST = 0x9a8583;
+/** When the melt starts to set, and how long it takes (s). */
+const SETS = 0.25,
+  SETTING = 0.35;
 
 export function meteorWarning(stage: Stage, w: RaidWarning) {
   const left = w.at - stage.time;
@@ -60,6 +56,12 @@ export function meteorWarning(stage: Stage, w: RaidWarning) {
     alpha: formed,
   });
 }
+/** The pieces it splits into: where each comes to lie, from its middle (px). */
+const PARTS = [
+  { half: 0, x: -64, y: 20, scale: 1, turn: -0.12, extra: false },
+  { half: 1, x: 64, y: 20, scale: 1, turn: 0.12, extra: false },
+  { half: 1, x: 18, y: -56, scale: 0.6, turn: 0.5, extra: true },
+] as const;
 interface Landed {
   floor: Fracture;
   stones: Throw[];
@@ -87,25 +89,31 @@ export function drawMeteor(stage: Stage, hit: Landing<Landed>) {
   const light = breakLight(age, 0.4);
   if (light > 0.02)
     stage.glow(x, y, radius * (low ? 0.6 : 0.95), 0xffb050, 0.8 * light, true);
-  // The two halves fall open, rock on their backs, and lie there.
-  for (const side of [-1, 1]) {
-    const far = mix(20, 64, easeOut(age / 0.3)),
-      hop = Math.max(0, Math.sin((age / 0.3) * Math.PI)) * 20,
-      rocking = Math.sin(age * 17) * 0.12 * smooth((0.6 - age) / 0.5);
-    stage.put(
-      `geode-${side < 0 ? 0 : 1}`,
-      x + side * far,
-      y + 16 + 8 * hash(seed + side),
-      age < 0.3 ? hop : 0,
-      {
-        scale: 1,
-        turn: side * 0.12 + rocking,
-        tall: 1 - 0.5 * (1 - fade),
-        alpha: fade,
-        tint: blend(0xffffff, COLD, 0.8 * smooth((age - 0.35) / 0.3)),
-      },
-    );
+  // It falls open in two, which rock on their backs and lie there; a smaller
+  // piece is thrown behind. The middle is left to whoever shared it.
+  const cold = smooth((age - SETS) / SETTING),
+    opened = easeOut(age / 0.3),
+    hop = age < 0.3 ? Math.sin((age / 0.3) * Math.PI) * 20 : 0,
+    rocking = Math.sin(age * 17) * 0.12 * smooth((0.6 - age) / 0.5);
+  for (const [i, part] of PARTS.entries()) {
+    if (low && part.extra) continue;
+    const place = {
+      x: x + part.x * mix(0.3, 1, opened),
+      y: y + part.y * mix(0.3, 1, opened) + 6 * hash(seed + i),
+    };
+    // Its cold self comes up over its hot one: nothing blinks.
+    for (const [picture, seen] of [
+      [part.half, 1 - smooth((cold - 0.6) / 0.4)],
+      [part.half + 2, cold],
+    ] as const)
+      if (seen > 0.01)
+        stage.put(`split-${picture}`, place.x, place.y, hop, {
+          scale: part.scale,
+          turn: part.turn + rocking,
+          tall: 1 - 0.5 * (1 - fade),
+          alpha: seen * fade,
+        });
   }
-  // What flies out of it is what it is full of.
-  drawStones(stage, kept.stones, age, clears + 0.35, 0.62, { tint: AMBER });
+  // Chips of its crust.
+  drawStones(stage, kept.stones, age, clears + 0.35, 0.62, { tint: CRUST });
 }
