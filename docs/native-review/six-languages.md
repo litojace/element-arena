@@ -270,6 +270,40 @@ The Arcade frame's "all eight" is right: that set has eight skins.
 | ja       | 近距離        | サポート                            |
 | ko       | 근거리        | 서포터                              |
 
+## raid.reward.feather-fall.goal and raid.reward.rainbow-fan.goal
+
+- **Files:** `apps/client/src/i18n/areas/raid/data-<language>.ts` and the
+  English in `packages/shared/src/raid.ts`.
+- **Today:** "Feat: ground Lumiwick within 20 seconds of takeoff three times"
+  and "Feat: shatter the shield within 8 seconds three times". A player can
+  read both as three times over many raids. The server counts from zero each
+  raid and wants all three in one run that is won (`feat()` in
+  `raid-emberwing.ts` and `raid-prismatail.ts`). The second doesn't say 8
+  seconds from what: the clock starts when the light relay starts
+  (`lightStartedAt`). Found by our Vietnamese reader.
+- **Agreed:** "in one run", in the words Tidelotl's feat
+  (`raid.reward.splashdown.goal`) already uses.
+
+| Language | feather-fall                                                                             | rainbow-fan                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| en       | Feat: three times in one run, ground Lumiwick within 20 seconds of takeoff               | Feat: three times in one run, shatter the shield within 8 seconds of the light coming on      |
+| vi       | Kỳ tích: trong một trận, ba lần kéo Lumiwick xuống trong vòng 20 giây sau khi cất cánh   | Kỳ tích: trong một trận, ba lần phá khiên trong vòng 8 giây từ lúc tia nắng chiếu xuống       |
+| es       | Hazaña: tres veces en una partida, derriba a Lumiwick a menos de 20 segundos de despegar | Hazaña: tres veces en una partida, rompe el escudo a menos de 8 segundos de encenderse la luz |
+| zh-Hans  | 壮举：一局里 3 次在 Lumiwick 起飞后 20 秒内把它打落                                      | 壮举：一局里 3 次在阳光亮起后 8 秒内打碎护盾                                                  |
+| ja       | 偉業：1回の挑戦で、離陸から20秒以内にLumiwickを3回落とす                                 | 偉業：1回の挑戦で、光が差してから8秒以内にシールドを3回砕く                                   |
+| ko       | 업적: 한 번의 도전에서 이륙 20초 안에 Lumiwick 3번 떨어뜨리기                            | 업적: 한 번의 도전에서 빛이 켜지고 8초 안에 보호막 3번 깨기                                   |
+
+They are longer than today's: look at the raid's reward cards in Spanish and
+Vietnamese at 667×375.
+
+## The rarity on the "new reward" card
+
+- **File:** `apps/client/src/tier-chip.ts`.
+- **Today:** the chip prints `TIER_NAMES`, so "EPIC" is English in every
+  language. Found by our Vietnamese reader.
+- **Agreed:** it uses `rarityName()` from `apps/client/src/ui/components.ts`,
+  as the Fitting Room does. No new line. A test covers it.
+
 ## Account 2's, not in this pull request
 
 Its session on `claude/clear-errors-and-titles` has these, in six languages:
