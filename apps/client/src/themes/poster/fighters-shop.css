@@ -59,7 +59,7 @@
    which cut most of what the Shop sells on an iPad. The rows are far enough
    apart for a dot below over two marks (VỰC over THẲM); the margins take
    that room back, but for what keeps a tall mark (ĐÈN ÔNG SAO) off the tags
-   above: tests/visual/deal-words.ts. */
+   above: tests/visual/item-words.ts. */
 :root[data-ui="poster"] .fit-deal-name {
   overflow: visible;
   white-space: normal;

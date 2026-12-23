@@ -391,6 +391,56 @@
   }
 }
 
+/* Names read in full on a tablet and a desktop, on as many rows as they
+   take (tests/visual/item-words-tablet.spec.ts): one row on the stage cut
+   "NORTHERN-LIGHTS AURA" on every tablet. The rows are far enough apart for
+   a dot below over two marks (VỰC over THẲM); the margins take that room
+   back, but for what keeps a tall mark (ĐÈN ÔNG SAO) off the line above. */
+@media (min-height: 501px) {
+  :root[data-ui="poster"]
+    :is(
+      .fit-stage-info > .fit-stage-name,
+      .fit-grid .ui-tile > .ui-tile-name,
+      .fit-room:not([data-fit-mode="wardrobe"]) .fit-foot-text > .ui-h
+    ) {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.45;
+    padding-block: 0;
+    margin-block: 0.05em -0.25em;
+  }
+  /* Their box's own width: a long word (Japanese) breaks in it, not past
+     its edge. */
+  :root[data-ui="poster"] :is(.fit-stage-info, .fit-slot) {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  :root[data-ui="poster"] .fit-grid .ui-tile > .ui-tile-name {
+    /* A pixel more than 1.45 gives at this size. */
+    line-height: 1.55;
+    margin-block: -0.1em -0.25em;
+  }
+  :root[data-ui="poster"] .fit-grid .ui-tile-sub {
+    overflow: visible;
+    white-space: normal;
+  }
+  :root[data-ui="poster"] .fit-slot b {
+    display: block;
+    overflow: visible;
+    line-height: 1.45;
+  }
+}
+/* A tablet's panel is too narrow for four tiles a row: at 1024x768 a tile
+   was 91 px wide, under "MYTHICAL" and "Equipped". Three, as on a phone. */
+@media (min-height: 501px) and (max-width: 1200px) {
+  :root[data-ui="poster"] .fit-grid[style*="--cols:5"],
+  :root[data-ui="poster"] .fit-grid[style*="--cols:4"] {
+    --cols: 3 !important;
+  }
+}
+
 /* Words and marks that say something wear their color (docs/ui-themes.md,
    "Text colour"): what you wear, its rarity's; the tick of "Equipped", the
    word's own green. */
