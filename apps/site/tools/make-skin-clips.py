@@ -43,9 +43,10 @@ POSTER_AT = {"victory": 1.0, "ultimate": 0.9, "entrance": 2.6}
 # every action settles back into the stance, a few frames before its last.
 THUMB_FROM_END = 6
 # How much of the picture the thumbnail leaves out on each side, and less for a
-# look too tall for that: Auralynx's ear crystals and the gem hanging below it.
+# look too big for that: Auralynx's ear crystals and the gem hanging below it,
+# the rainbow under Mossloth's cloud.
 THUMB_MARGIN = 0.17
-TALL_THUMB_MARGIN = {"auralynx-goldmend": 0.15}
+BIG_THUMB_MARGIN = {"auralynx-goldmend": 0.15, "mossloth-nova-vanguard": 0.15}
 
 
 def poster_at(seg: dict) -> int:
@@ -122,7 +123,7 @@ def make(name: str):
 
 def thumb(name: str, out: Path):
     """The strip's thumbnail: the fighter itself, cut closer."""
-    m = round(SIZE * TALL_THUMB_MARGIN.get(name, THUMB_MARGIN))
+    m = round(SIZE * BIG_THUMB_MARGIN.get(name, THUMB_MARGIN))
     side = SIZE - 2 * m
     top = round(m * 0.9)
     thumb_still(name).crop((m, top, m + side, top + side)).resize(
