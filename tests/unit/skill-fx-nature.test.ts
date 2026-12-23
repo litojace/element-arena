@@ -170,19 +170,13 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
       color = colorOf("pangrove");
     pangroveFx["tongue-grapple"].cast!(...args, 0, color, shotAt(), at);
     let from = 0,
-      mouthsFrom = 0,
-      first = NaN;
+      mouthsFrom = 0;
     pangroveFx["tongue-grapple"].beam!(
       ...args,
       AT.x - 141,
       AT.y + 141,
       color,
       (_ms, draw) => {
-        // Twice before the turn is seen, as a battle may.
-        draw(0.02);
-        stand.mockClear();
-        draw(0.06);
-        first = stand.mock.calls[0][0] - where.y;
         draw(0.3);
         where.x -= step;
         where.y += step;
@@ -205,7 +199,6 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
       wide,
       /** The open mouth, drawn before it. */
       mouths: ellipses.length - mouthsFrom,
-      first,
       depth: stand.mock.calls[0][0] - where.y,
       x: (root[0].x + root[1].x) / 2 - where.x,
       y: (root[0].y + root[1].y) / 2 - where.y,
@@ -218,38 +211,35 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     expect(hauled("down", 0).depth).toBeGreaterThan(0);
   });
 
-  it("shows its tongue on the frame it is cast", () => {
+  it.each([
+    ["", 0],
+    [", though one slow frame hauled it all the way in", 90],
+  ])("shows its tongue on the frame it is cast%s", (_when, pulled) => {
     const { scene, outlines } = stage(),
-      { x, y } = AT;
-    pangroveFx["tongue-grapple"].beam!(
-      scene,
-      move("pangrove", "tongue-grapple"),
-      x,
+      { x, y } = AT,
+      args = [scene, move("pangrove", "tongue-grapple"), x, y] as const,
+      color = colorOf("pangrove");
+    pangroveFx["tongue-grapple"].cast!(...args, 0, color, shotAt(), () => ({
+      x: x + pulled,
       y,
+    }));
+    // First between two frames, wiped unseen, then on a frame.
+    pangroveFx["tongue-grapple"].beam!(
+      ...args,
       x + 90,
       y,
-      colorOf("pangrove"),
-      (_ms, draw) => draw(0),
+      color,
+      (_ms, draw) => {
+        draw(0);
+        outlines.length = 0;
+        draw(0);
+      },
     );
     const out = Math.max(...outlines.flat().map((p) => p.x)) - x;
     expect(out).toBeGreaterThan(40);
     // On its way out, or all of it at once with Reduce motion.
     if (look.reduced) expect(out).toBeGreaterThanOrEqual(90);
     else expect(out).toBeLessThan(90);
-  });
-
-  it("starts out facing its aim, whichever way it faced before", () => {
-    const aimed = hauled("left", 0).first;
-    expect(hauled("up", 0).first).toBe(aimed);
-    expect(hauled("down", 0).first).toBe(aimed);
-  });
-
-  it("lies over a face it hauls toward the camera, a frame on", () => {
-    const { speed } = move("pangrove", "tongue-grapple"),
-      { depth } = hauled("down", 0);
-    // Not over the one it caught, 141 px down the screen.
-    expect(depth).toBeGreaterThanOrEqual(Math.min(speed / 30, 138));
-    expect(depth).toBeLessThan(141);
   });
 
   it("leaves an open mouth narrow and round, then widens", () => {
@@ -260,11 +250,58 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
   });
 
   it("keeps the tongue's root at the mouth while it is hauled in", () => {
-    // It is drawn before Pangrove is moved on: a step ahead of where it was.
     const still = hauled("left", 0),
       moving = hauled("left", 14);
-    expect(moving.x - still.x).toBeCloseTo(-14);
-    expect(moving.y - still.y).toBeCloseTo(14);
+    expect(moving.x).toBeCloseTo(still.x);
+    expect(moving.y).toBeCloseTo(still.y);
+  });
+
+  it("waits for the head to be moved and turned, then licks", () => {
+    const { scene, outlines } = stage(),
+      late: (() => void)[] = [];
+    vi.spyOn(fxFor(scene), "afterFighters").mockImplementation(
+      (draw) => void late.push(draw),
+    );
+    pangroveFx["tongue-grapple"].beam!(
+      scene,
+      move("pangrove", "tongue-grapple"),
+      AT.x,
+      AT.y,
+      AT.x + 90,
+      AT.y,
+      colorOf("pangrove"),
+      shotAt(0.3),
+    );
+    expect(outlines).toEqual([]);
+    late.forEach((draw) => draw());
+    expect(outlines.length).toBeGreaterThan(0);
+  });
+
+  it("leaves by the jaw when it aims down from a head in profile", () => {
+    const from = (down: number) => {
+      const { scene } = stage(),
+        asked: number[] = [],
+        at: Follow = Object.assign(() => ({ ...AT }), {
+          part: (_part: string, ax: number, ay: number) => {
+            asked.push(ay);
+            return { x: AT.x + (100 - ax) / 2, y: AT.y + (ay - 130) / 2 };
+          },
+          looks: () => "right" as const,
+        }),
+        args = [scene, move("pangrove", "tongue-grapple"), AT.x, AT.y] as const,
+        color = colorOf("pangrove");
+      pangroveFx["tongue-grapple"].cast!(...args, 0, color, shotAt(), at);
+      pangroveFx["tongue-grapple"].beam!(
+        ...args,
+        AT.x + 140,
+        AT.y + down,
+        color,
+        shotAt(0.3),
+      );
+      return asked[0];
+    };
+    expect(from(140)).toBeGreaterThan(from(0));
+    expect(from(-140)).toBe(from(0));
   });
 
   it.each([

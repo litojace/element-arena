@@ -44,8 +44,13 @@ const LANDMARKS = {
     pawL: ["armL", 67, 148, { side: [76, 150], back: [72, 150] }],
     pawR: ["armR", 133, 148, { side: [111, 150], back: [128, 150] }],
   },
-  // Its snout is long: seen from the side, the mouth is at the tip of it.
-  pangrove: { mouth: ["head", 100, 112], snout: ["head", 55, 107] },
+  // Its snout is long: seen from the side, the mouth is at the tip of it, or
+  // on the edge of its jaw for what leaves it downward.
+  pangrove: {
+    mouth: ["head", 100, 112],
+    snout: ["head", 55, 107],
+    jaw: ["head", 54, 115],
+  },
   duskveil: { lantern: ["tail", 180, 118] },
   shadopus: { siphon: ["head", 100, 112], hips: ["body", 100, 150] },
   coilemur: { tail: ["tail", 165, 69, { back: [42, 69] }] },

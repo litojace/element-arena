@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { fakeScene } from "./ultimate-scene";
 
@@ -8,8 +8,9 @@ function battle() {
     events = {
       on: (name: string, run: (time: number) => void, on: unknown) =>
         heard.set(name, run.bind(on)),
-      once: () => undefined,
-      off: () => undefined,
+      once: (name: string, run: () => void, on: unknown) =>
+        heard.set(name, run.bind(on)),
+      off: (name: string) => heard.delete(name),
     },
     scene = new Proxy(fakeScene().scene, {
       get: (bare, key) => (key === "events" ? events : bare[key]),
@@ -26,7 +27,13 @@ function battle() {
     if (hides) unseen.add("foe");
     else unseen.delete("foe");
   };
-  return { fx, frame };
+  /** The scene moves the fighter on, effects of this frame asked for already. */
+  const move = (x: number) => void (place.x = x);
+  /** The frame's end, when the scene is done moving fighters. */
+  const end = () => heard.get("postupdate")?.(time);
+  /** The scene shuts down: the match is over. */
+  const close = () => heard.get("shutdown")!(time);
+  return { fx, frame, move, end, close };
 }
 
 describe("whom an effect stays with", () => {
@@ -47,4 +54,47 @@ describe("whom an effect stays with", () => {
     frame(400, true);
     expect(fx.follow("foe")()?.x).toBe(150);
   });
+});
+
+describe("what meets a fighter's body", () => {
+  it("is drawn where they are moved to in the same frame, once", () => {
+    const { fx, frame, move, end } = battle(),
+      seen: (number | undefined)[] = [];
+    const draw = () => void seen.push(fx.follow("foe")()?.x);
+    frame(150);
+    end();
+    // Asked for between frames: there is nothing to wait for.
+    fx.afterFighters(draw);
+    expect(seen).toEqual([150]);
+    frame(150);
+    fx.afterFighters(draw);
+    move(200);
+    expect(seen).toEqual([150]);
+    end();
+    end();
+    expect(seen).toEqual([150, 200]);
+  });
+  it("is drawn in the order it was asked for", () => {
+    const { fx, frame, end } = battle(),
+      drawn: string[] = [];
+    frame(150);
+    for (const name of ["root", "tongue", "pad"])
+      fx.afterFighters(() => void drawn.push(name));
+    end();
+    expect(drawn).toEqual(["root", "tongue", "pad"]);
+  });
+  it.each(["in the middle of a frame", "between two frames"])(
+    "is never drawn once the battle closed %s",
+    (when) => {
+      const { fx, frame, end, close } = battle(),
+        draw = vi.fn();
+      frame(150);
+      if (when === "between two frames") end();
+      else fx.afterFighters(draw);
+      close();
+      fx.afterFighters(draw);
+      end();
+      expect(draw).not.toHaveBeenCalled();
+    },
+  );
 });
