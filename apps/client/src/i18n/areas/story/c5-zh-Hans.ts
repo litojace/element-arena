@@ -39,7 +39,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.newOnes": "新来的都得先切磋一场，对吧？对。",
   "story.ch5.opening.whoImFlyingWith": "这样我才听得出，跟我一起飞的是谁。",
   "story.ch5.dojo.flyWithMe": "好！你比看上去还要亮。可以跟我一起飞。",
-  "story.ch5.dojo.wontTurnDown": "那道光就是不肯变暗。好几个星期没人睡觉了。",
+  "story.ch5.dojo.wontTurnDown": "那道光就是不肯变暗。月亮都认输了。",
   "story.ch5.dojo.palms": "连棕榈树都晒黑了。",
   "story.ch5.dojo.nightLight": "我可是小夜灯。“怕黑吗？有我在。”",
   "story.ch5.dojo.noDark": "……可现在没有黑夜，就没人需要我了。所以我就去看灯。",

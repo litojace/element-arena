@@ -21,7 +21,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.nobodysSlept":
     "Auralynx가 몇 주째 아무도 못 잔 곳부터 가랬지. 흠. 제대로 왔네.",
   "story.ch5.opening.sunglasses":
-    "한밤중에 선글라스라니. 여기 누군가는 뭔가 봤을 거예요.",
+    "한밤중에 선글라스라니. 이렇게 밝으면 누군가는 뭔가 봤을 거예요.",
   "story.ch5.opening.seesEverything":
     "저렇게 큰 빛이면 뭐든 다 보이겠죠. 틀린 음에 대해 물어봐요.",
   "story.ch5.opening.tooBright":
@@ -48,7 +48,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.flyWithMe":
     "좋아요! 그쪽, 보기보다 밝네요. 저랑 같이 날아도 돼요.",
   "story.ch5.dojo.wontTurnDown":
-    "저 빛은 도무지 안 어두워져요. 몇 주째 아무도 못 잤어요.",
+    "저 빛은 도무지 안 어두워져요. 달님도 포기했어요.",
   "story.ch5.dojo.palms": "야자수까지 새까맣게 선탠했어요.",
   "story.ch5.dojo.nightLight":
     "전 수면등이거든요. “어두운 거 무서워요? 제가 있잖아요.”",

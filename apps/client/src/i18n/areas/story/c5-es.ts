@@ -50,7 +50,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.flyWithMe":
     "¡Bien! Brillas más de lo que parece. Puedes volar conmigo.",
   "story.ch5.dojo.wontTurnDown":
-    "Esa luz no quiere bajar. Nadie duerme hace semanas.",
+    "Esa luz no quiere bajar. La luna ya se rindió.",
   "story.ch5.dojo.palms": "Hasta las palmeras se broncearon.",
   "story.ch5.dojo.nightLight":
     "Soy una lamparita de noche. “¿Miedo a la oscuridad? Aquí estoy.”",

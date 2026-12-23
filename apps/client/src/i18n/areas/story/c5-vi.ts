@@ -52,7 +52,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.flyWithMe":
     "Được đó! Bạn tỏa\u00a0sáng hơn mình tưởng. Cho bạn bay cùng.",
   "story.ch5.dojo.wontTurnDown":
-    "Ánh sáng kia không chịu giảm. Mấy tuần nay không ai ngủ được.",
+    "Ánh sáng kia không chịu giảm. Đến cả trăng cũng bỏ cuộc rồi.",
   "story.ch5.dojo.palms": "Mấy cây cọ còn rám nắng luôn.",
   "story.ch5.dojo.nightLight":
     "Mình là đèn\u00a0ngủ mà. “Sợ tối hả? Có mình đây rồi.”",

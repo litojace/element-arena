@@ -123,7 +123,7 @@ clik clik clik: the glasses go on.
 | Key                              | Who       | English                                                                     | Mark     |
 | -------------------------------- | --------- | --------------------------------------------------------------------------- | -------- |
 | `story.ch5.opening.nobodysSlept` | Wombolder | Auralynx said to start where nobody's slept in weeks. Well. Nobody's slept. | reworded |
-| `story.ch5.opening.sunglasses`   | Tidefin   | Sunglasses. At midnight. Somebody here saw something.                       | today    |
+| `story.ch5.opening.sunglasses`   | Tidefin   | Sunglasses. At midnight. With this much light, somebody saw something.      | today    |
 
 ### `ask-the-light` · **NEW**
 
@@ -199,7 +199,7 @@ The Dojo's floor. Lumoth dizzy, grinning. A tanned palm leans over the fence.
 | Key                           | Who    | English                                                   | Mark     |
 | ----------------------------- | ------ | --------------------------------------------------------- | -------- |
 | `story.ch5.dojo.flyWithMe`    | Lumoth | Okay! You're brighter than you look. You can fly with me. | new      |
-| `story.ch5.dojo.wontTurnDown` | Lumoth | It won't turn down. Nobody's slept in weeks.              | reworded |
+| `story.ch5.dojo.wontTurnDown` | Lumoth | It won't turn down. Even the moon gave up.                | reworded |
 | `story.ch5.dojo.palms`        | Lumoth | The palms have a tan.                                     | reworded |
 
 ### `night-light` · **NEW**
