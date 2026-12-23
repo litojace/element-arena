@@ -20,3 +20,4 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
   fighter shadow and with PR #1616's
 - `clips/`: one whole turn (9 s) of each in a match, today beside new, then
   the same close up; one wearer stands, one walks
+  `frames-*.webp`: six moments of each turn
