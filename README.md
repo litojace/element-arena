@@ -31,3 +31,12 @@ The fixes after LEAD's look (22 Dec, 13:11 UTC), at 667x375, 2x, from the game (
 - `ch3.shadow--thats-you-{en,vi,es}-667.png`: panel 11, final framing.
 - `ch3.yawn-vi-667x375.mp4`: the cup tipping over, moving. (Old bubbles: the films are taken again with the manga ones.)
 - `13-final-bubbles`: every page of the ten comics and their goodbyes with the final speech bubbles, in six languages at 667x375 (chapter 3 at 0c293066f), and the two pages fixed on the way.
+
+## 19-trail
+
+Chapter 3's trail in the game, in Vietnamese, on `claude/story-chapter-3` at `aa8e50838` (its trail at `5beac34ca`), from left to right.
+
+- `667-two-stages-won.webp`: 667x375, stages 1 and 2 won, stage 3 next.
+- `852-keeper-next.webp`: 852x393 with the Dynamic Island's inset, only the Keeper left.
+- `1440-all-won.webp`: 1440x900, every stage won.
+- `three-things-to-fix.webp`: close up, what the trail's painter is asked about.
