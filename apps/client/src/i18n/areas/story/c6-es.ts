@@ -265,7 +265,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.whatIsIt": "¿P-por qué? ¿Qué es?",
   "story.ch6.festival.argument": "Al norte, el cielo empezó a discutir.",
   "story.ch6.festival.goOnAhead":
-    "¡Hay problemas al norte! Adelántense. ¡Yo voy detrás!",
+    "¡Hay problemas al norte! Adelántate. ¡Ya te alcanzamos!",
   "story.ch6.festival.whoHolds": "¿Pero quién va a sujetar la cuerda?",
   "story.ch6.festival.allOfUs": "Nosotros. Todos. Ve a ser valiente, mi vida.",
   "story.keeper.flickering": "{title} · PARPADEA",
