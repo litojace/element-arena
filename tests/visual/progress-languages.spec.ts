@@ -18,6 +18,11 @@ const SIZES = [
   { width: 852, height: 393, phone: true, island: true },
   { width: 1440, height: 900, phone: false, island: false },
 ];
+/** iPads held sideways: the 11-inch and the older 9.7-inch. */
+const IPADS = [
+  { width: 1180, height: 820 },
+  { width: 1024, height: 768 },
+];
 const label = (s: (typeof SIZES)[number]) =>
   `${s.width}x${s.height}${s.island ? "-island" : ""}`;
 
@@ -133,6 +138,25 @@ async function check(
   expect(await layoutProblems(page, o), `${what}: layout`).toEqual([]);
   expect(await cut(page, root), `${what}: words cut`).toEqual([]);
 }
+
+/** The Levels tab's tiles whose parts overlap or leave the tile. */
+const tilesOverfull = (page: Page) =>
+  page.locator(".journey-prize").evaluateAll((tiles) =>
+    tiles
+      .filter((tile) => {
+        const box = tile.getBoundingClientRect();
+        const parts = Array.from(tile.children, (c) =>
+          c.getBoundingClientRect(),
+        );
+        return parts.some(
+          (p, i) =>
+            p.top < box.top ||
+            p.bottom > box.bottom + 0.5 ||
+            (i > 0 && p.top < parts[i - 1].bottom - 0.5),
+        );
+      })
+      .map((tile) => tile.querySelector("b")?.textContent),
+  );
 
 /**
  * How far the Missions title's lowest ink stays above the masthead's cream
@@ -279,6 +303,22 @@ for (const lang of LANGS)
           await check(page, ".journey-room", o, `Journey, ${tab}`);
           await expectMarksWhole(page, name(`journey-${tab}`));
           await snap(page, info, name(`journey-${tab}`));
+          // An iPad is as wide as a small desktop, its reward tiles
+          // narrower: "Marco Maestro Elemental" lost its end there.
+          if (tab === "levels" && !size.phone) {
+            for (const ipad of IPADS) {
+              await page.setViewportSize(ipad);
+              const at = `journey-levels-ipad-${ipad.width}x${ipad.height}`;
+              await check(page, ".journey-room", o, at);
+              expect(await tilesOverfull(page), `${at}: tiles`).toEqual([]);
+              await expectMarksWhole(page, name(at));
+              await snap(page, info, name(at));
+            }
+            await page.setViewportSize({
+              width: size.width,
+              height: size.height,
+            });
+          }
           if (tab === "arcade") continue;
           await room
             .locator(".journey-body")

@@ -784,10 +784,3 @@
   width: 30px;
   height: 30px;
 }
-:root[data-ui="poster"] .journey-prize.is-title b {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  white-space: normal;
-}
