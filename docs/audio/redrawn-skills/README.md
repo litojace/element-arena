@@ -85,6 +85,24 @@ Picture: `claude/skills-upgrade-b` at 60c101f44.
   mochi that holds only fades.
 - **Moon Hop** was not filmed: its change is look only, at the same timing.
 
+## Mossloth (`mossloth.patch`)
+
+Picture: `claude/skills-upgrade-c` at af147ef65. Seedling and Sloth Time are
+not compared yet: their look is not approved.
+
+- **Lazy Swap:** the big leaves the two come out of rustle open from 0.05 s
+  and flop flat by 0.25 s, under the bloop.
+- **Seed Spit:** no change. The nut's hop and roll stay silent on a hit and on
+  a miss: he spits every 0.3 s, and no champion's basic attack sounds where it
+  lands (the hit's own sound plays).
+
+## Mystowl: no change so far
+
+Picture: `claude/skills-upgrade-b` at 4738984f9. Only Hush is compared.
+
+- **Hush:** the push of air is on the press, as the down bursts out, and the
+  "shhh" dies away while it rolls to the edge and lies down.
+
 ## The joined clips
 
 Each move with the approved sound, then the new one:
@@ -92,11 +110,12 @@ Each move with the approved sound, then the new one:
 - `terradon-voltkit-tidefin.mp4` (26.4 s): four moves.
 - `wombolder-auralynx.mp4` (17 s): four moves, Prism Shot on a hit and on a
   miss.
+- `lazy-swap.mp4` (3.2 s): one move, waiting to be joined with the next ones.
 
 ## Applying the patches
 
 `git am` on `claude/for-1-1-sounds` (checked at f581e3f38), in this order:
 `mind-maze/mind-maze-walls.patch`, `redrawn-ultimates/three-ultimates.patch`,
 then in `redrawn-skills/`: `terradon.patch`, `voltkit.patch`, `tidefin.patch`,
-`wombolder.patch`, `auralynx.patch`. Each of those in `redrawn-skills/` also
-goes on alone.
+`wombolder.patch`, `auralynx.patch`, `mossloth.patch`. Each of those in
+`redrawn-skills/` also goes on alone.
