@@ -44,6 +44,8 @@ const FADES = { out: 420, in: 420 };
  * seen, and there again with them (lobby-screen.ts glide).
  */
 const RESEATS = { out: 120, in: 300 };
+/** Why it is held as it goes by a fade. */
+const FADES_OUT = "fades out";
 
 const px = (v: number) => Math.round(v * 100) / 100;
 const flies = (id: BodyId) => ALONG[id] === "fly";
@@ -89,6 +91,10 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   /** Its trip's animations: held and let go together. */
   let going: Animation[] = [];
   const holds = new Set<string>();
+  function hold(why: string) {
+    holds.add(why);
+    for (const a of going) if (a.playState === "running") a.pause();
+  }
   let trip = 0,
     gone = false;
 
@@ -331,6 +337,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     el.classList.remove("is-going");
     for (const a of going) a.cancel();
     going = [];
+    holds.delete(FADES_OUT);
     if (seat) {
       home = slot.id;
       homeWay = way;
@@ -394,7 +401,12 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
             return a.finished;
           }),
         );
-    if (!away && ms.out) await fade(1, 0, ms.out);
+    if (!away && ms.out) {
+      // Held till it is put there: what ended in the same frame as the fade
+      // would go on from there, and turn it round again.
+      hold(FADES_OUT);
+      await fade(1, 0, ms.out);
+    }
     if (off()) return false;
     setAway(!slot);
     if (!slot) return true;
@@ -409,6 +421,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   async function travel(stretches: readonly Stretch[], to: Slot, looks?: Way) {
     const mine = ++trip;
     only = undefined;
+    holds.delete(FADES_OUT);
     el.classList.add("is-going");
     const off = () => gone || mine !== trip;
     going = [];
@@ -604,10 +617,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     untilMoved,
     travelling: () => going.length > 0,
     /** Hold its trip where it is, for a reason; it goes on when none is left. */
-    hold(why: string) {
-      holds.add(why);
-      for (const a of going) if (a.playState === "running") a.pause();
-    },
+    hold,
     release(why: string) {
       if (!holds.delete(why) || holds.size) return;
       for (const a of going) if (a.playState === "paused") a.play();

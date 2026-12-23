@@ -166,7 +166,9 @@ changes again.
   friends (`reseat` in `puppet.ts`). Low graphics and Reduce motion cut to the
   new stage, so there they only fade in.
 - One in the middle of a turn as the stage changes ends it looking the way it
-  may there (`turnsTo` in `puppet.ts`).
+  may there (`turnsTo` in `puppet.ts`). It is held as it fades out, so a
+  turn that ends in the same long frame doesn't go on where it is put, and a
+  flier's visit to a friend is over there and then (`visits.ts`).
 - Nobody sets out for the next 2.5 seconds.
 - Choosing takes the frame it is done in 15 ms at the median and about 75 ms at most
   in Node on the cloud container (384 changes, eight dens). Not measured on a

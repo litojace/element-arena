@@ -176,6 +176,19 @@ export async function turnOverruled(calm: boolean) {
   return looksNow();
 }
 
+let ends = 0;
+/** The same, begun only: the test steps it on (stepped-motion.ts). */
+export function beginTurnOverruled() {
+  const { x } = at!;
+  ends = 0;
+  void puppet!.face(x - 200, x);
+  void puppet!.reseat({ ...at!, id: "elsewhere" }, 1, false).then(() => {
+    ends = looksNow();
+  });
+}
+/** Which way it looks in the end; 0 until then. */
+export const turnOverruledEnds = () => ends;
+
 const boxOf = (parts: readonly Element[]): Drawn["box"] => {
   const rects = parts
     .filter((p) => Number(getComputedStyle(p).opacity) > 0.5)

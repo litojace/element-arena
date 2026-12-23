@@ -197,6 +197,50 @@ test("a turn that a friend comes in on doesn't end behind that friend", async ({
   }
 });
 
+// The same on a slow phone: its fade and the turn may end in one long frame,
+// and the turn then went on from there (seen on a busy machine, 23 Dec).
+test("nor in frames of any length", async ({ browser }) => {
+  const { context, page, errors } = await openAt(
+    browser,
+    SIZES[0],
+    { friends: [], home: [] },
+    "en",
+    "club",
+    async (page) => {
+      await stepMotion(page);
+      await page.clock.install();
+    },
+  );
+  try {
+    await holdMotion(page);
+    for (const id of ["grumblecrag", "prismatail"])
+      for (const frame of [16, 40, 60, 90, 120, 180, 250, 400]) {
+        await page.evaluate(
+          async ([m, id, place]) => {
+            const { put, beginTurnOverruled } = (await import(m)) as Trips;
+            await put(id as Parameters<Trips["put"]>[0], place);
+            beginTurnOverruled();
+          },
+          [MODULE, id, lane(1000)] as const,
+        );
+        // Until well after the turn would have been over.
+        for (let ms = 0; ms < 1600; ms += frame) await step(page, frame);
+        expect
+          .soft(
+            await page.evaluate(
+              async (m) => ((await import(m)) as Trips).turnOverruledEnds(),
+              MODULE,
+            ),
+            `${id}, frames of ${frame} ms`,
+          )
+          .toBe(1);
+      }
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 // Friends came in as Fizz was up at another's, 23 Dec: it stayed there, or
 // was home at once and flew home again from there a second later.
 test("a visit that friends come in on is over at once", async ({ browser }) => {
