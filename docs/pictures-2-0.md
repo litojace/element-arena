@@ -80,6 +80,11 @@ and 44 px on a desktop):
 | Fine, 62                        | The other 39 champions | Same creature, marks and colors                                                         |
 |                                 | All 23 bosses          | Same creature, marks and colors                                                         |
 
+The five to redo are done, on this branch only. They are painted from the
+game's own drawing, not in ChatGPT: `scripts/avatar-art/cut.ts` cuts the
+champion out of the rig and `scripts/avatar-art/paint.py` lights it and sets
+the avatar's own background, mood and props. The other 72 stay.
+
 - **Sign-up pictures:** looked at beside the 2.0 bodies: the same creatures,
   marks and colors, already round and cute. One small difference: Tidefin's
   headband has a gem, 2.0's a shell.

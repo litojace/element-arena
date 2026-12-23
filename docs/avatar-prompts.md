@@ -143,3 +143,16 @@ Each angle is used once, so the set reads as varied side by side.
 - Side by side, each set reads as one style; no character's colours
   changed from its reference.
 - The important parts are inside the middle circle (the game crops it).
+
+## Avatars painted from the game
+
+Avatars 11, 13, 37, 39 and 65 (Glacelle, Sunbara) are not ChatGPT paintings.
+They are made from the game's own drawings, each a row of `AVATARS` in
+`scripts/avatar-art/paint.py`. To make them again after a champion changes:
+
+```bash
+npx vite --config tests/visual/vite.config.ts --port 4291 --strictPort
+npx tsx scripts/avatar-art/cut.ts <cutouts> glacelle sunbara
+python3 scripts/avatar-art/paint.py <cutouts> <out>
+python3 scripts/import-avatars.py <out>
+```
