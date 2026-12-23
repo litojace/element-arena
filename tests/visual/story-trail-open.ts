@@ -7,23 +7,25 @@ interface MapOptions {
   inset?: Insets;
   /** Before the map draws a word. */
   ready?: () => Promise<void>;
+  /** Reduce motion, on unless a test is about what moves. */
+  still?: boolean;
 }
 
-/** The world map, still (Reduce motion), as `state` has it. */
+/** The world map as `state` has it, still (Reduce motion) unless asked. */
 export async function openStoryMap(
   page: Page,
   lang: string,
   state: StoryState,
-  { inset, ready = async () => {} }: MapOptions = {},
+  { inset, ready = async () => {}, still = true }: MapOptions = {},
 ) {
   await skipTour(page);
   await page.addInitScript(
-    ({ state, lang }) => {
+    ({ state, lang, still }) => {
       (window as any).__story = state;
       localStorage.setItem("ea-locale", lang);
-      localStorage.setItem("ea-reduce-motion", "on");
+      if (still) localStorage.setItem("ea-reduce-motion", "on");
     },
-    { state, lang },
+    { state, lang, still },
   );
   const errors = await openHub(page);
   await ready();

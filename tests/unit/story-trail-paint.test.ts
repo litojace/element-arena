@@ -26,8 +26,16 @@ import {
   freshStoryState,
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
+import { SHALLOWS_SHAPES } from "../../apps/client/src/story/world/trail/paint/shallows/shapes";
+import { VALE_SHAPES } from "../../apps/client/src/story/world/trail/paint/vale/shapes";
 import { paintOrder } from "../../apps/client/src/story/world/trail/paint/prop-paint";
 import { PROP_SHAPES } from "../../apps/client/src/story/world/trail/paint/trail-props";
+import { landOf } from "../../apps/client/src/story/world/trail/paint/lands";
+import { pointOn } from "../../apps/client/src/story/world/trail/trail-layout";
+import {
+  BEFORE,
+  TRAIL_TURNS,
+} from "../../apps/client/src/story/world/trail/trail-turns";
 import { depthScale } from "../../apps/client/src/story/world/trail/paint/trail-camera";
 
 // The story trails' landscapes are painted once, by scripts/trail-paint, and
@@ -67,6 +75,9 @@ const RING_KNOWN: Record<string, string[]> = {
   ],
 };
 
+/** Half the walked line's width and a hair, in painting units
+ *  (story-trail.css). */
+const LINE_HALF = 4;
 describe("the story trails' painted pictures", () => {
   const noted = JSON.parse(readFileSync(PAINTED_DIR + "inputs.json", "utf8"));
 
@@ -86,15 +97,28 @@ describe("the story trails' painted pictures", () => {
     );
   });
 
-  it("ships a far layer and a ground for every chapter, and nothing else", () => {
+  it("ships a far layer and a ground for every chapter, those from before its place turns, and nothing else", () => {
     const made = STORY_CHAPTERS.flatMap((c) => [
       `trail-${c.id}-far.webp`,
       `trail-${c.id}-ground.webp`,
+      ...Object.keys(landOf(c.id).before ?? {}).map(
+        (layer) => `trail-${c.id}-${layer}${BEFORE}.webp`,
+      ),
     ]);
     const shipped = readdirSync(PAINTED_DIR).filter((f) => f.endsWith(".webp"));
     expect(shipped.sort()).toEqual(made.sort());
     for (const file of shipped)
       expect(statSync(PAINTED_DIR + file).size, file).toBeGreaterThan(200);
+  });
+
+  it("names the stage that turns each place with pictures from before", () => {
+    const turning = STORY_CHAPTERS.filter((c) => landOf(c.id).before);
+    expect(turning.map((c) => c.id)).toEqual(Object.keys(TRAIL_TURNS));
+    for (const c of turning)
+      expect(
+        c.stages.map((s) => s.id),
+        `${c.id}: no stage ${TRAIL_TURNS[c.id]}`,
+      ).toContain(TRAIL_TURNS[c.id]);
   });
 
   it("puts every stop of every chapter in a scene of its own place", () => {
@@ -206,6 +230,24 @@ describe("the story trails' painted pictures", () => {
         expect(bad).toEqual([]);
       });
 
+      // Trees stood right behind roofs in chapters 3 and 4, as if they grew
+      // out of them (23 Dec). A hedge may hide the foot of a trunk, no more.
+      it("grow nothing out of the top of a building", () => {
+        const FOOT = 0.2;
+        const bad = placements.flatMap((back) =>
+          placements
+            .filter(({ kind, y, box }) => {
+              const { landmark, flat } = PROP_SHAPES[kind];
+              if (!landmark || flat || y <= back.y) return false;
+              if (back.x <= box.x0 || back.x >= box.x1) return false;
+              const hidden = (back.y - box.y0) / (back.box.y1 - back.box.y0);
+              return hidden > FOOT;
+            })
+            .map((front) => `${back.scene}: ${back.kind} behind ${front.kind}`),
+        );
+        expect(bad).toEqual([]);
+      });
+
       // A selected comic's ring is as big as a stop's (72 units out on a
       // small phone): two sheep lay half under chapter 4's (22 Dec).
       it("keep what stands before the road clear of the small comics' rings", () => {
@@ -226,6 +268,26 @@ describe("the story trails' painted pictures", () => {
         expect(bad).toEqual(RING_KNOWN[chapter.id] ?? []);
       });
 
+      // The game draws the walked line along the road's middle, over the
+      // picture: it ran across the tops of the crates on the
+      // boardwalk (23 Dec).
+      it("keep what stands before the road under the line along its middle", () => {
+        const line = frame.layout.bends.flatMap((bend) =>
+          Array.from({ length: 61 }, (_, i) => toUnits(pointOn(bend, i / 60))),
+        );
+        const bad = placements.flatMap(({ kind, stop, y, box }) => {
+          const over = line
+            .filter(([x]) => x >= box.x0 && x <= box.x1)
+            .map(([, at]) => at);
+          const low = Math.max(...over);
+          if (PROP_SHAPES[kind].flat || !over.length || y <= low) return [];
+          return box.y0 < low + LINE_HALF
+            ? [`${frame.ids[stop]}: ${kind} ${Math.round(low - box.y0)}`]
+            : [];
+        });
+        expect(bad).toEqual([]);
+      });
+
       it("size everything by its depth: nearer is bigger", () => {
         for (const p of placements) {
           const own = p.k / depthScale(p.y);
@@ -235,6 +297,16 @@ describe("the story trails' painted pictures", () => {
       });
     },
   );
+
+  // The places' kinds share one table: another place's boat, named "rowboat"
+  // as the Shallows' is, took its place on chapter 2's sand (23 Dec).
+  it("no two places name a prop the same", () => {
+    const kinds = [VALE_SHAPES, SHALLOWS_SHAPES].flatMap((shapes) =>
+      Object.keys(shapes),
+    );
+    expect(kinds.filter((kind, i) => kinds.indexOf(kind) !== i)).toEqual([]);
+    expect(kinds.sort()).toEqual(Object.keys(PROP_SHAPES).sort());
+  });
 
   // The ice boulder stands on the frozen pool, farther back than its near
   // bank: painted by distance alone the pool covered the boulder's foot.
