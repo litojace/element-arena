@@ -12,9 +12,9 @@ import { HABITS, lasts } from "./habits";
 import type { KeeperHabit } from "./habits/kit";
 import { AIR_Y, depthOf } from "./moves/depth";
 import { ALONG } from "./moves/gaits";
-import { trackOf, type Point } from "./moves/paths";
+import { trackOf } from "./moves/paths";
 import { sizeAt } from "./rooms/fits";
-import { CLEAR_OF_ENDS, type Sample, type Stretch } from "./moves/ride";
+import { type Sample, type Stretch } from "./moves/ride";
 import {
   gathering,
   HORNS_MS,
@@ -37,7 +37,12 @@ const GETS_UP_EARLY = 100;
 /** On its feet on its cloud before it lies down, ms. */
 const STANDS_MS = 380;
 /** Out, and in again, where nothing moves, ms. */
-const FADES_MS = 420;
+const FADES = { out: 420, in: 420 };
+/**
+ * The same as the stage changes: gone before a friend who comes in is to be
+ * seen, and there again with them (lobby-screen.ts glide).
+ */
+const RESEATS = { out: 120, in: 300 };
 
 const px = (v: number) => Math.round(v * 100) / 100;
 const flies = (id: BodyId) => ALONG[id] === "fly";
@@ -82,8 +87,6 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     dir: 1 | -1 = 1;
   /** Its trip's animations: held and let go together. */
   let going: Animation[] = [];
-  /** The stretch it goes along just now. */
-  let on: { stretch: Stretch; move: Animation } | undefined;
   const holds = new Set<string>();
   let trip = 0,
     gone = false;
@@ -299,10 +302,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       });
     else if (way !== "hide")
       throw new Error(`den keepers: ${id} goes ${way} unseen`);
-    on = { stretch, move };
-    await move.finished.finally(() => {
-      if (on?.move === move) on = undefined;
-    });
+    await move.finished;
   }
   const facing = (s: Stretch): 1 | -1 => {
     const dx = s.samples[s.samples.length - 1].x - s.samples[0].x;
@@ -341,6 +341,41 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     viewOf(view).classList.add("is-on");
     el.style.zIndex = String(flies(id) ? AIR_Y : Math.round(slot.y));
     put(slot.x, slot.y);
+  }
+
+  /** Not on the stage: it has no place there now. */
+  let away = false;
+  function setAway(is: boolean) {
+    away = is;
+    for (const e of leaves ? [el, left] : [el])
+      e.style.display = is ? "none" : "";
+  }
+  /** Out by a fade, and in at `slot`, if there is one; false: called off. */
+  async function fades(
+    slot: Slot | undefined,
+    way: 1 | -1,
+    ms: { out: number; in: number },
+  ) {
+    const mine = ++trip,
+      off = () => gone || mine !== trip,
+      // What it leaves on the floor goes with it.
+      drawn = leaves ? [feet, left] : [feet],
+      fade = (from: number, to: number, ms: number) =>
+        Promise.all(
+          drawn.map((d) => {
+            const a = animate(d, [{ opacity: from }, { opacity: to }], ms);
+            return a.finished;
+          }),
+        );
+    if (!away && ms.out) await fade(1, 0, ms.out);
+    if (off()) return false;
+    setAway(!slot);
+    if (!slot) return true;
+    rest(slot, seat ? 1 : way);
+    // It isn't there before it is seen: the next one waits for that.
+    const there = trip;
+    await fade(0, 1, ms.in);
+    return !gone && there === trip;
   }
 
   /** The whole trip; true once it is there, false when it was called off. */
@@ -484,31 +519,8 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     id,
     rest,
     travel,
-    /**
-     * Where it is on its way along the floor; undefined at its ends, up on
-     * something, in the middle of a turn or stopped to talk: it can't just
-     * turn round there.
-     */
-    halfway(): Point | undefined {
-      if (!on || holds.size || flies(id) || on.stretch.way === "hide")
-        return undefined;
-      const { samples, ms, length } = on.stretch,
-        t = Number(on.move.currentTime ?? 0) / ms,
-        next = samples.findIndex((s) => s.t >= t);
-      if (next < 1) return undefined;
-      const [a, b] = [samples[next - 1], samples[next]],
-        k = (t - a.t) / (b.t - a.t),
-        gone = a.gone + (b.gone - a.gone) * k;
-      if (Math.min(gone, length - gone) < CLEAR_OF_ENDS) return undefined;
-      return [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k];
-    },
-    /** It goes no further on this trip: another starts from here. */
-    stopsAt([x, y]: Point) {
-      trip++;
-      for (const a of going) a.cancel();
-      going = [];
-      put(x, y);
-    },
+    /** The stage has no place for it, from the start. */
+    leaves: () => setAway(true),
     /** Turn to look at something, where it stands. */
     async face(x: number, from: number) {
       if (seat || shown !== "rest" || Math.abs(x - from) < 12) return;
@@ -518,22 +530,15 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     async fadeTo(slot?: Slot, way?: 1 | -1) {
       const turned = way ?? (slot ? dir : dir === 1 ? -1 : 1);
       // What it keeps, or what hangs on a wall, has no other side.
-      if (!slot && (seat || shown !== "rest" || turned === dir)) return;
-      const at = slot ?? here!,
-        // A flier's shade is on the floor by itself.
-        drawn = flies(id) ? [feet, left] : [feet],
-        fade = (from: number, to: number) =>
-          drawn.map((d) =>
-            animate(d, [{ opacity: from }, { opacity: to }], FADES_MS),
-          );
-      const over = (fades: Animation[]) =>
-        Promise.all(fades.map((a) => a.finished));
-      await over(fade(1, 0));
-      if (gone) return;
-      rest(at, seat ? 1 : turned);
-      // It isn't there before it is seen: the next one waits for that.
-      await over(fade(0, 1));
+      if (!slot && (seat || shown !== "rest" || turned === dir)) return true;
+      return fades(slot ?? here!, turned, FADES);
     },
+    /**
+     * The stage has changed: at another place, or nowhere, all at once. When
+     * the room itself is another in one frame (`cut`), it is nowhere first.
+     */
+    reseat: (slot: Slot | undefined, cut: boolean) =>
+      fades(slot, dir, cut ? { ...RESEATS, out: 0 } : RESEATS),
     /** Where it is for a while, between two stretches; false: called off. */
     async stays(ms: number) {
       const mine = trip;

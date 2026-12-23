@@ -9,7 +9,7 @@ const LEAD = "44444444-4444-4444-8444-444444444444", ME = "11111111-1111-4111-81
 const SEATS = [{ id: LEAD, name: "Leader", character: "tidefin", den: "club", keepers: DEN_KEEPER_IDS }, { id: ME, name: "tester", character: "voltkit" }, { id: "33333333-3333-4333-8333-333333333333", name: "Pal", character: "pyranda" }, { id: "66666666-6666-4666-8666-666666666666", name: "Bo", character: "lumoth" }];
 const env = (k: string, d: string) => process.env[k] ?? d;
 const [w, h] = env("SIZE", "667x375").split("x").map(Number);
-const seats = Number(env("SEATS", "1")), secs = Number(env("SECS", "0")), step = Number(env("STEP", "200")), lang = env("LANG_", "vi"), seed = Number(env("SEED", "5")), dpr = Number(env("DPR", "2")), tag = env("TAG", "live"), DEN = env("DEN", "club"), join = Number(env("JOIN", "-1"));
+const seats = Number(env("SEATS", "1")), secs = Number(env("SECS", "0")), step = Number(env("STEP", "200")), lang = env("LANG_", "vi"), seed = Number(env("SEED", "5")), dpr = Number(env("DPR", "2")), tag = env("TAG", "live"), DEN = env("DEN", "club"), join = Number(env("JOIN", "-1")), gone = Number(env("GONE", "-1"));
 test("live", async ({ browser }) => {
   test.setTimeout(1_500_000);
   const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: w < 1400, hasTouch: w < 1400 });
@@ -30,7 +30,7 @@ test("live", async ({ browser }) => {
   const errors = await openLobby(page); if (w === 852) await setInsets(page, ISLAND);
   page.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
   // In a party from the start: the den is another's first, so they open on this stage.
-  const party = (den: string, seated = seats) => page.evaluate((p) => (window as any).__sock.fire("party", p), { code: "PARTY9", leader: LEAD, members: SEATS.slice(0, seated).map((m, i) => (i ? m : { ...m, den })), room: null, invites: [] });
+  const party = (den: string, seated = seats) => page.evaluate((p) => { (window as any).__sock.fire("party", p); if ((window as any).__held) (window as any).__hold(); }, { code: "PARTY9", leader: LEAD, members: SEATS.slice(0, seated).map((m, i) => (i ? m : { ...m, den })), room: null, invites: [] });
   if (seats > 1) { await party(DEN === "cabin" ? "club" : "cabin"); await page.waitForTimeout(2500); await party(DEN); }
   if (process.env.CSS) await page.addStyleTag({ content: process.env.CSS });
   await page.waitForTimeout(2600);
@@ -43,12 +43,13 @@ test("live", async ({ browser }) => {
     const dir = `${process.env.KEEPER_OUT}/${tag}`; mkdirSync(dir, { recursive: true });
     const dry = !!process.env.DRY, fps = dry ? 10 : Number(env("FPS", "25")), dt = 1000 / fps, log: string[] = [];
     const taps = env("TAPS", "").split(",").filter(Boolean).map((t) => t.split(":")).map(([s, id]) => ({ frame: Math.round(Number(s) * fps), id }));
-    await holdMotion(page);
+    await holdMotion(page); await page.evaluate(() => { (window as any).__held = true; });
     const seen: unknown[] = []; const did = () => page.evaluate(() => { const w = window as any, d = w.__did ?? []; w.__did = []; return d as string[][]; }); await did();
     // Each part's corners, as drawn: what of it moved, and how far.
     const parts = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")].map((k) => [k.dataset.keeper!, { view: k.dataset.view, at: (() => { const r = k.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); })(), parts: Object.fromEntries([...k.querySelectorAll<HTMLElement>(".dk-view.is-on .dk-part")].map((p) => { const r = p.getBoundingClientRect(); return [p.dataset.part!, [r.left, r.top, r.right, r.bottom, Number(getComputedStyle(p).opacity) * 10].map((v) => Math.round(v * 10) / 10)]; })) }])));
     for (let i = 0; i < Number(process.env.CAST) * fps; i++) {
       if (i === Math.round(join * fps)) { await party(DEN, 4); log.push(`${i} FRIENDS`); }
+      if (i === Math.round(gone * fps)) { await page.evaluate(() => { (window as any).__sock.fire("party", null); (window as any).__hold(); }); log.push(`${i} FRIENDS GO`); }
       const tap = taps.find((t) => t.frame === i);
       if (tap) {
         const at = await page.evaluate((id) => { const r = document.querySelector(`#lobby-keepers .dk[data-keeper="${id}"]`)!.getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; }, tap.id);

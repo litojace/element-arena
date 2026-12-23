@@ -20,8 +20,6 @@ export interface Leg {
   ms: number;
   /** A flight's arc: 1 over the line, less than 0 under it (ride.ts). */
   bow?: number;
-  /** So many times its own speed (gaits.ts HASTE). */
-  haste?: number;
 }
 
 /** How far under its place a climber comes in. */

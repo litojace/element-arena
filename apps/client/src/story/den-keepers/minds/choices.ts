@@ -17,6 +17,8 @@ import {
   WELL_SEEN,
   type Sight,
 } from "../sight";
+import { looksWorn } from "../worn";
+import { BODIES } from "../rooms/bodies";
 import { ALONG, UP } from "../moves/gaits";
 import type { BodyId } from "../who";
 import { flightTo } from "./flights";
@@ -27,6 +29,8 @@ import { BARE, FRIEND, GIVES, NATURES, NEEDS, type Needs } from "./natures";
 export const NEAR = 190;
 /** Between two bodies at rest. */
 export const APART = 6;
+/** Between a flame and any of the others: a hand's width. */
+const FLAME_APART = 24;
 /** How much more hidden a place may be than the best there is. */
 const SLACK = 0.08;
 /** Up there one has room: no more than this of it is behind an ear. */
@@ -35,6 +39,8 @@ const A_CORNER = 0.1;
 const LEAVES_FLOOR = 0.3;
 /** This far is a real outing, units. */
 const ROAMS = 420;
+/** Nearer than this one doesn't turn round, units. */
+export const STEPS_AWAY = 15;
 /** How much it matters whom it is drawn to, against what it needs. */
 const FOND = 0.35;
 const PULLED = 2.5;
@@ -45,14 +51,10 @@ export interface Choices {
   random: Random;
 }
 
-/** The places of everyone but `me`: where they are, keep one, and mean to go. */
+/** The places of everyone but `me`: where they are, and keep one. */
 const keptBy = (lives: readonly Life[], me?: Life): Slot[] =>
   lives.flatMap((l) =>
-    l === me
-      ? l.home
-        ? [l.home]
-        : []
-      : [...new Set([l.at, l.home ?? l.at, ...(l.goal ? [l.goal] : [])])],
+    l === me ? (l.home ? [l.home] : []) : [...new Set([l.at, l.home ?? l.at])],
   );
 /** What everyone but `me` takes up. */
 export const taken = (lives: readonly Life[], me?: Life): Box[] =>
@@ -63,6 +65,14 @@ export const hiding = (sight: Sight, { box }: Slot) =>
 /** Not where one should be found: hidden, or with a fighter under its feet. */
 export const illSeen = (sight: Sight, { box, feet }: Slot) =>
   badlySeen(sight, box) || !feetShow(sight, feet);
+/** More of it behind the fighters than this, and it is hidden. */
+const HALF = 0.5;
+/** A place to be found at: in sight, its feet too, and on nobody's head. */
+export const isSeen = (sight: Sight, slot: Slot) =>
+  mayRest(sight, slot.shown) &&
+  feetShow(sight, slot.feet) &&
+  hiding(sight, slot) <= HALF &&
+  !looksWorn(sight, slot.box);
 /** The others in the air: no way goes through them. */
 export const inTheAir = (lives: readonly Life[], me: Life): Box[] =>
   lives
@@ -132,9 +142,6 @@ export function overAHead(a: Slot, b: Slot) {
     Math.min(up.box[2], down.box[2]) - Math.max(up.box[0], down.box[0]);
   return side > HAIR && down.takes[1] - up.takes[3] < HEADROOM;
 }
-/** The same, against everyone but `me`. */
-export const perched = (lives: readonly Life[], me: Life, slot: Slot) =>
-  keptBy(lives, me).some((s) => s !== me.home && overAHead(slot, s));
 const STACKED = 2;
 const HIDES = 0.3;
 
@@ -172,6 +179,14 @@ export function score(
   );
 }
 
+/** What the others take up, and the room each needs round it beside `me`. */
+const roomRound = (lives: readonly Life[], me: Life) =>
+  [me, ...lives.filter((l) => l !== me)].flatMap((l) => {
+    const flame = l !== me && (BODIES[l.id].flame ?? BODIES[me.id].flame);
+    return taken(l === me ? [me] : [l], me).map((b) =>
+      grown(b, flame ? FLAME_APART : APART),
+    );
+  });
 /** The places nobody is at, or going to, a few steps from `from`. */
 export function freeFor(
   { sight, lives }: Choices,
@@ -180,12 +195,13 @@ export function freeFor(
   steps = 40,
   slots = life.slots,
 ) {
-  const others = taken(lives, life);
+  const others = roomRound(lives, life),
+    heads = keptBy(lives, life).filter((s) => s !== life.home);
   return slots.filter(
     (s) =>
-      !perched(lives, life, s) &&
-      !others.some((b) => overlap(grown(b, APART), s.takes)) &&
       (!from || Math.abs(s.x - from.x) + Math.abs(s.y - from.y) > steps) &&
+      !others.some((b) => overlap(b, s.takes)) &&
+      !heads.some((head) => overAHead(s, head)) &&
       (!flies(life) || openAir(sight, s.box)),
   );
 }
@@ -199,6 +215,15 @@ export const canGet = (
 ) =>
   !flies(life) ||
   flightTo(sight, to, from, inTheAir(lives, life)) !== undefined;
+
+/** In the air with the others so near that there is no way out past them. */
+export const boxedIn = (asked: Choices, life: Life) =>
+  flies(life) &&
+  !freeFor(asked, life, life.at, STEPS_AWAY, life.turns).some(
+    (s) =>
+      behindFighters(asked.sight, s.box) <= WELL_SEEN &&
+      canGet(asked, life, s, life.at),
+  );
 
 /**
  * The places worth going to: under no control, and hardly more hidden
@@ -214,7 +239,7 @@ function goodOf(
   climbs = false,
 ) {
   const places = free
-      .filter((s) => mayRest(sight, s.shown) && feetShow(sight, s.feet))
+      .filter((s) => isSeen(sight, s))
       .map((slot) => ({ slot, hides: hiding(sight, slot) })),
     least = Math.min(...places.map((p) => p.hides)),
     here = from && hiding(sight, from),

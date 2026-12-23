@@ -96,14 +96,24 @@ no place and no way goes through them.
 
 ## Between the fighters
 
-`stage-boxes.ts` measures what the Lobby shows of the den once the stage
-stands still: the view, the fighters, every control and name. `sight.ts`
-judges places with it:
+`stage-boxes.ts` measures what the Lobby shows of the den: the view, the
+fighters, every control and name. `sight.ts` judges places with it:
 
 - Four can only be on the floor: they are given their places together, side
   by side, whichever way hides least of them (`minds/packing.ts`). Alone with
   you they are clear of your fighter, its ears and tail too; a party leaves
   less floor than four need, so one or two peep out from behind a friend.
+- Nobody is found with more than half of it behind a fighter, nor looks worn
+  by one (`worn.ts`): a nightcap that shows over a friend's head, someone who
+  seems to stand on it. A small gap is kept to every head, its antennae and
+  horns too (LEAD, 23 Dec).
+- Whoever has no such place isn't there: better seven seen well than one hat
+  on somebody's head (LEAD, 23 Dec). Alone with you all eight always are. On
+  phones and desktops with friends in Snoozaku is away on a few stages, and
+  Cragmuff too with four on the Roof at 1440x900; on a 4:3 tablet with
+  friends one to four of those on the floor are (`mayBeAway` in
+  `tests/unit/helpers/den-suites/seen.ts`).
+- The lantern's flame stays a hand's width off everyone (`FLAME_APART`).
 - They pass behind a fighter and never stop there. A turn round the room
   turns back in the open, nearby or in the next gap: not behind a fighter,
   off the screen or behind the menu, nor behind a Keeper at rest where there
@@ -122,39 +132,33 @@ judges places with it:
   well, and out of each other's way.
 - What hides them is each fighter's drawn parts, measured
   (`figure-boxes.ts`), not a box round it: some have wide ears or gills.
-- At an opening a fighter hides at most three fifths of anyone's drawing, on
-  every measured stage (`tests/unit/helpers/den-suites/seen.ts`). Whoever is
-  more than half hidden sets out first, within five seconds.
 
 How much is hidden is reckoned from round shapes, not boxes (`inDrawing` in
 `sight.ts`): a small body and an ear have no corners. It reads up to about
-0.1 more than the drawings' own pixels.
+0.1 more than the drawings' own pixels. The fighters are drawn as numbers once
+a stage (`shapes.ts`), and each place only looks things up there.
 
 ### Friends come in
 
-The stage shows less of the den, and some are behind the fighters now. They
-make room (`minds/making-room.ts`):
+Or go, or the screen turns: the stage shows something else of the den. In the
+very frame it changes everyone is given a place for the new stage
+(`placesFor` in `minds/opening.ts`): whoever stands well there stays, and
+whoever would be hidden, look worn or was on its way is at another place at
+once. Nobody walks out from behind anyone, and nobody is hidden or worn a
+second later (LEAD, 23 Dec). Whoever has no place is away till the stage
+changes again.
 
-1. Everyone who can only be on the floor is given a place at once, the best
-   for all together and a short way off. They keep their order along the
-   wall, and change it only where someone would be out of sight otherwise
-   and they can still get there one after another. Inkpurr goes up a wall,
-   or is given a place with them when no wall has one free where it is seen,
-   feet and all.
-2. Whoever is out for a stroll turns round where it is, or a few steps on if
-   it has only just set out (`minds/turning-back.ts`): the others would wait
-   for its way.
-3. Two at a time, the hidden first and whoever stands in another's new place
-   before that one, one and a half times as fast as they walk otherwise
-   (`HASTE` in `moves/gaits.ts`). One may follow another on the same way
-   (`minds/ways.ts`), and stops when that one is tapped.
-4. Where someone is still in the way after a few seconds, all are given
-   places anew.
-
-Replayed on 23 Dec for eight dens, fifteen changes of the stage and six
-lives each (1,721 hidden): half are out in 10 to 13 seconds, nine in ten in
-17 to 28, by den. 25 of them are still hidden after 90 seconds: 12 are
-Snoozaku, on two stages with room for three on the floor.
+- The room and the fighters glide for 0.62 s there. `stage-boxes.ts` measures
+  where they will stand, from their layout, not where they are in that frame;
+  `layer.ts` looks once more when all stands still, and finds the same (within
+  2 units, five sizes, one to four fighters, 23 Dec).
+- Those who are elsewhere fade out in 0.12 s and in again in 0.3 s, with the
+  friends (`reseat` in `puppet.ts`). Low graphics and Reduce motion cut to the
+  new stage, so there they only fade in.
+- Nobody sets out for the next 2.5 seconds.
+- Choosing takes the frame it is done in 9 ms at the median and about 50 ms at most
+  in Node on the cloud container (384 changes, eight dens). Not measured on a
+  phone.
 
 `tests/unit/fixtures/den-sights.json` holds twenty measured stages (five
 sizes, one to four fighters) that the tests have them live on. Measure again
@@ -168,7 +172,7 @@ npx playwright test --config scripts/keeper-paint/playwright.config.ts sights
 
 Whoever is drawn in front stands lower on the floor, clearly; nobody else is
 (`moves/depth.ts`). Those at rest stand on one row (`REST_Y`). Whoever goes
-along the floor goes on one track behind them all (`TRACK_Y`), on the floor
+along the floor goes on one track behind them all (`rows.track` in `rooms/types.ts`), on the floor
 itself below the skirting, a touch smaller, with its own shade; one goes at a
 time where two would meet. Whoever flies is between the two, over its own
 shade. Nobody is gone whole behind the others for more than a second.
@@ -248,8 +252,8 @@ it goes to one on the floor where the stage shows it whole (`minds/stops.ts`,
 Snoozaku's cloud stay on the floor while their Keepers are out, and nobody
 takes the place. Snoozaku stretches with one eye half open, stands up in its
 cloud, hops off the back of it and walks in its sleep; the empty cloud rises
-and falls until it hops back on and lies down. Poked too often, or hidden
-behind a party, it drifts elsewhere on the cloud instead.
+and falls until it hops back on and lies down. Poked too often, it drifts
+elsewhere on the cloud instead.
 
 Every button in the game glides to a new transform (`style.css`). A Keeper's
 doesn't (`transition: none` on `.dk`): put somewhere it is there at once, or
@@ -373,10 +377,10 @@ when three are in (`story/den-keepers/prize.ts`).
   side. Each runs every suite in `tests/unit/helpers/den-suites/` on twenty
   measured stages: the opening, getting about (in sight, under no control,
   two at a time, never two in one place, no way through anything), friends
-  coming in, nobody still for long, who is in front of whom, and Low graphics
+  coming in and going, nobody still for long, who is in front of whom, and Low graphics
   and Reduce motion.
-- `tests/unit/den-friends.test.ts`: a stroll cut short, and who stops behind
-  one that is tapped.
+- `tests/unit/den-stops.test.ts`: who stops behind one that is tapped.
+- `tests/unit/den-worn.test.ts`: what looks worn, and the flame's room.
 - `tests/unit/den-sight.test.ts`: what hides whom, signs and feet.
 - `tests/unit/den-order.test.ts`, `den-doings.test.ts`, `den-minds.test.ts`:
   the rules those suites stand on, one at a time.
@@ -393,7 +397,8 @@ when three are in (`story/den-keepers/prize.ts`).
   at five sizes, alone and in parties; they get about, one picture each in
   every frame; a tapped one keeps
   all its parts; lines in the longest languages, one bubble at a time; the
-  leader's in a party; still when asked; no layout and no restyle added to
+  leader's in a party; a second after friends come in or go nobody is behind
+  one or on a head; still when asked; no layout and no restyle added to
   the Lobby's frames.
 - `tests/visual/den-keepers-prize.spec.ts`: the den sheet's row and the
   Keeper stage's card.

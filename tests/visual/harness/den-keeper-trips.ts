@@ -5,7 +5,6 @@
  */
 import { HABITS } from "../../../apps/client/src/story/den-keepers/habits";
 import type { KeeperHabit } from "../../../apps/client/src/story/den-keepers/habits/kit";
-import { TRACK_Y } from "../../../apps/client/src/story/den-keepers/moves/depth";
 import { pathTo } from "../../../apps/client/src/story/den-keepers/moves/paths";
 import { rideOf } from "../../../apps/client/src/story/den-keepers/moves/ride";
 import { sheetReady } from "../../../apps/client/src/story/den-keepers/pictures";
@@ -48,9 +47,9 @@ function slotAt(id: BodyId, { on, x, track }: Place): Slot {
   const near = slots.reduce((a, b) =>
     Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a,
   );
-  return track
-    ? { ...near, x, y: TRACK_Y, box: bodyBox(id, near.surface, x, TRACK_Y) }
-    : near;
+  if (!track) return near;
+  const y = near.surface.rows!.track;
+  return { ...near, x, y, box: bodyBox(id, near.surface, x, y) };
 }
 
 /** Alone in the den, at a place. */

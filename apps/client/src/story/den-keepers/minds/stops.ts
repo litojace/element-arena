@@ -6,10 +6,9 @@
 import { overlap } from "../rooms/fits";
 import { onTrackOf, type Slot } from "../rooms/slots";
 import type { RoomMap } from "../rooms/types";
-import { behindFighters, mayRest, WELL_SEEN } from "../sight";
-import { freeFor, hiding, inTheAir, type Choices } from "./choices";
+import { behindFighters, WELL_SEEN } from "../sight";
+import { freeFor, hiding, inTheAir, isSeen, type Choices } from "./choices";
 import type { Life } from "./life";
-import { TOO_HIDDEN } from "./opening";
 import { inTheRow, onTrack, stoodBefore, TURNS_CLEAR } from "./ways";
 
 /** Between two places looked at, units. */
@@ -32,11 +31,11 @@ export function openTrack(
   const resting = inTheRow(lives, life),
     air = inTheAir(lives, life);
   return onTrackOf(life.id, room, floor, STEP).filter(
-    ({ box, shown }) =>
-      mayRest(sight, shown) &&
-      behindFighters(sight, box) <= SEEN_SITTING &&
-      stoodBefore(box, resting) <= TURNS_CLEAR &&
-      !air.some((b) => overlap(b, box)),
+    (slot) =>
+      isSeen(sight, slot) &&
+      behindFighters(sight, slot.box) <= SEEN_SITTING &&
+      stoodBefore(slot.box, resting) <= TURNS_CLEAR &&
+      !air.some((b) => overlap(b, slot.box)),
   );
 }
 
@@ -61,9 +60,9 @@ export function sittingPlace(
  */
 export function outOfTheWay(asked: Choices, life: Life): Slot | undefined {
   const { sight } = asked,
-    most = sight.fighters.length > 1 ? TOO_HIDDEN : WELL_SEEN;
+    most = sight.fighters.length > 1 ? 1 : WELL_SEEN;
   return freeFor(asked, life, life.at)
-    .filter((s) => s.surface.kind === "floor" && mayRest(sight, s.shown))
+    .filter((s) => s.surface.kind === "floor" && isSeen(sight, s))
     .map((slot) => ({ slot, hides: hiding(sight, slot) }))
     .reduce<{ slot?: Slot; hides: number }>(
       (a, b) => (b.hides < a.hides ? b : a),

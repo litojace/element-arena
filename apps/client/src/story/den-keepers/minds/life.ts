@@ -24,6 +24,9 @@ export interface Passing {
 }
 export interface Life {
   id: BodyId;
+  /** Every place in the room it could be at. */
+  everywhere: readonly Slot[];
+  /** Those it gets to from where it lives now. */
   slots: readonly Slot[];
   /** Where one in the air may turn round: more places than it rests at. */
   turns: readonly Slot[];
@@ -43,8 +46,6 @@ export interface Life {
   due: number;
   /** Someone was in its way: not before then. */
   waits: number;
-  /** The stage changed, and this is the place that suits everyone best. */
-  goal?: Slot;
   /** In the middle of something until then. */
   busy: number;
   /** When it does something of its own will again. */
@@ -56,15 +57,10 @@ export interface Life {
   lately: string[];
   /** Where its tub or its cloud stands, if it has one to come home to. */
   home?: Slot;
-  /**
-   * It hasn't been out since the den opened: before those who have. "hidden"
-   * is more than half behind a fighter there, and first of all.
-   */
-  yet?: "out" | "hidden";
+  /** It hasn't been out since the den opened: before those who have. */
+  stayedIn?: boolean;
   /** It sits in the way of one who has waited long: off the track with it. */
   aside?: boolean;
-  /** It is where another is to be now that friends came in. */
-  makesWay?: boolean;
   /** One tap too many: it goes far, and first. */
   upset: boolean;
   /** Drawn to someone, or away from it: where it goes next. */
@@ -92,6 +88,7 @@ export function newLife(id: BodyId, room: RoomMap, random: Random): Life {
     { grows } = NATURES[id];
   return {
     id,
+    everywhere: slots,
     slots,
     turns: ALONG[id] === "fly" ? slotsOf(id, room, true) : slots,
     needs: Object.fromEntries(

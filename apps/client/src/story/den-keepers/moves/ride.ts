@@ -106,12 +106,6 @@ const turnsBack = (way: Way, points: readonly Point[], to: Point) => {
   return (b[0] - a[0]) * (to[0] - b[0]) < 0;
 };
 
-/**
- * So far from both ends of its way it may turn back: past the hop from its
- * place, and short of the turn at the other end.
- */
-export const CLEAR_OF_ENDS = 50;
-
 /** The whole trip. */
 export function rideOf(id: BodyId, legs: readonly Leg[]): Stretch[] {
   const runs: {
@@ -119,9 +113,8 @@ export function rideOf(id: BodyId, legs: readonly Leg[]): Stretch[] {
     ms: number;
     points: Point[];
     bow?: number;
-    haste?: number;
   }[] = [];
-  for (const { way, from, to, ms, bow, haste } of legs) {
+  for (const { way, from, to, ms, bow } of legs) {
     const last = runs[runs.length - 1];
     if (
       last?.way === way &&
@@ -129,9 +122,9 @@ export function rideOf(id: BodyId, legs: readonly Leg[]): Stretch[] {
       !turnsBack(way, last.points, to)
     )
       last.points.push(to);
-    else runs.push({ way, ms, points: [from, to], bow, haste });
+    else runs.push({ way, ms, points: [from, to], bow });
   }
-  return runs.map(({ way, ms, points, bow, haste = 1 }) => {
+  return runs.map(({ way, ms, points, bow }) => {
     const step = STEP[way] ?? 12;
     if (way === "mount") {
       const { samples, length } = stretchOf(way, straight(points, step), 1);
@@ -141,7 +134,7 @@ export function rideOf(id: BodyId, legs: readonly Leg[]): Stretch[] {
       way === "fly" && points.length === 2
         ? arc(points[0], points[1], step, bow)
         : straight(points, step);
-    return stretchOf(way, trace, SPEED[id][way]! * haste);
+    return stretchOf(way, trace, SPEED[id][way]!);
   });
 }
 /** How long a trip takes, ms. */

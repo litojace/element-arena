@@ -5,10 +5,11 @@ import { onTrack } from "../../../../apps/client/src/story/den-keepers/minds/way
 import { SEEN_SITTING } from "../../../../apps/client/src/story/den-keepers/minds/stops";
 import type { Slot } from "../../../../apps/client/src/story/den-keepers/rooms/slots";
 import { WELL_SEEN } from "../../../../apps/client/src/story/den-keepers/sight";
+import type { BodyId } from "../../../../apps/client/src/story/den-keepers/who";
 import type { Den } from "../den-lives";
 
-/** Three fifths of the drawing at most. */
-const PARTY = 0.67;
+/** Half of the drawing at most. */
+const PARTY = 0.5;
 /**
  * Alone there: nobody stays under the treehouse's backpack, and what is left
  * of the floor on a screen this narrow is a little short for four.
@@ -16,6 +17,21 @@ const PARTY = 0.67;
 const CROWDED: Partial<Record<Den, Record<string, number>>> = {
   tree: { "1024x768/1": 0.42, "1440x900/1": 0.4 },
 };
+
+/**
+ * Those who may have no place on a stage: with friends in, the largest
+ * fighters leave no floor for the sleeper on some, and on a 4:3 tablet not
+ * for four (LEAD, 23 Dec: better seven seen well than one hat on a head).
+ */
+export function mayBeAway(den: Den, stage: string): readonly BodyId[] {
+  if (stage.endsWith("/1")) return [];
+  if (stage.startsWith("1024"))
+    return ["somnara", "grumblecrag", "tidewyrm", "prismatail"];
+  // Four of the largest leave the snail no gap either.
+  return den === "roof" && stage === "1440x900/4"
+    ? ["somnara", "grumblecrag"]
+    : ["somnara"];
+}
 
 export function mostHidden(den: Den, stage: string, at: Slot) {
   if (!stage.endsWith("/1")) return PARTY;

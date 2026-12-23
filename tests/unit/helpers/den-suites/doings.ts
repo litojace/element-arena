@@ -59,7 +59,7 @@ export function neverStill(den: Den) {
           }
         }
       });
-      for (const id of BODY_IDS)
+      for (const { id } of world.places())
         expect(
           did.get(id)!.size,
           `${id} does ${[...did.get(id)!]}`,

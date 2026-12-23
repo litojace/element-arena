@@ -10,7 +10,6 @@ export interface Fit<Place> {
   right: number;
   cost: number;
 }
-export type Order = "any order" | "in order";
 interface State<Who, Place> {
   right: number;
   cost: number;
@@ -37,15 +36,14 @@ function best<Who, Place>(states: State<Who, Place>[]) {
 
 /**
  * Everyone in `row` at a place, `apart` from the next; undefined: no room.
- * In whichever order costs least, or `in order`: as the row has them.
+ * In whichever order costs least.
  */
 export function packed<Who, Place>(
   row: readonly { who: Who; fits: readonly Fit<Place>[] }[],
   apart: number,
-  as: Order = "any order",
 ): Map<Who, Place> | undefined {
   let least: State<Who, Place> | undefined;
-  for (const order of as === "in order" ? [row] : orders(row)) {
+  for (const order of orders(row)) {
     let states: State<Who, Place>[] = [{ right: -Infinity, cost: 0, at: [] }];
     for (const { who, fits } of order)
       states = best(

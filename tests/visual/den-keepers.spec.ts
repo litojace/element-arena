@@ -10,6 +10,7 @@ import {
   party,
   restAll,
   SIZES,
+  type Size,
 } from "./den-keepers-stage";
 import { expectNoFontFallback } from "./font-fallback";
 import { askReducedMotion, settle, snap } from "./helpers";
@@ -21,6 +22,13 @@ import { askReducedMotion, settle, snap } from "./helpers";
 const LINES = { vi: LINES_VI, es: LINES_ES };
 /** The dens they live in so far; the others keep their map for later. */
 const LIVED_IN = ["club"] as const;
+/** Those with no place among so many fighters, on this screen. */
+const MAY_BE_AWAY = (size: Size, seats: number) =>
+  seats === 1
+    ? []
+    : size.width === 1024
+      ? ["somnara", "grumblecrag", "tidewyrm"]
+      : ["somnara"];
 const SEVEN = { friends: DEN_KEEPER_IDS, home: DEN_KEEPER_IDS };
 
 /** Each Keeper's box, and what a finger on its middle and its line hit. */
@@ -35,7 +43,6 @@ const row = (page: Page) =>
       "#lobby-journey",
       ".lobby-rail",
       "#lobby-play",
-      "#lobby-invite button",
     ]
       .flatMap((s) =>
         [...document.querySelectorAll(s)].map((e) => ({
@@ -44,8 +51,25 @@ const row = (page: Page) =>
         })),
       )
       .filter(({ c }) => c.width > 0);
+    // The open seat's sign may lie over less than half of one, never over its
+    // middle (sight.ts BEHIND_SIGN).
+    const sign = document
+      .querySelector("#lobby-invite button")!
+      .getBoundingClientRect();
+    const underSign = (r: DOMRect) =>
+      (Math.max(
+        0,
+        Math.min(r.right, sign.right) - Math.max(r.left, sign.left),
+      ) *
+        Math.max(
+          0,
+          Math.min(r.bottom, sign.bottom) - Math.max(r.top, sign.top),
+        )) /
+      (r.width * r.height);
     return [
-      ...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk"),
+      ...document.querySelectorAll<HTMLElement>(
+        '#lobby-keepers .dk:not([style*="display: none"])',
+      ),
     ].map((el) => {
       const r = el.getBoundingClientRect();
       // What its middle half shows: the room sees that much of it.
@@ -56,6 +80,7 @@ const row = (page: Page) =>
       )[0];
       return {
         id: el.dataset.keeper!,
+        underSign: underSign(r),
         w: r.width,
         h: r.height,
         onScreen:
@@ -106,17 +131,22 @@ for (const size of SIZES)
         await askReducedMotion(page, true);
         for (const seats of [1, 2, 3, 4]) {
           if (seats > 1) await party(page, seats, DEN_KEEPER_IDS, den);
-          await expect.poll(() => inDen(page)).toEqual([...BODIES]);
-          // The camera glides to its place for this many, the stage is
-          // measured once it stands still, and they find their places.
+          // The camera glides to its place for this many, and those who are
+          // elsewhere now fade in there.
           await page.waitForTimeout(1800);
           await settle(page);
+          const there = await inDen(page),
+            away = BODIES.filter((id) => !there.includes(id));
+          expect
+            .soft(MAY_BE_AWAY(size, seats), `${seats} on the stage`)
+            .toEqual(expect.arrayContaining(away));
           await snap(page, info, `den-keepers-${den}-${seats}-${label(size)}`);
           for (const k of await row(page)) {
             const at = `${k.id}, ${den}, ${seats} on the stage: ${JSON.stringify(k)}`;
             expect.soft(k.onScreen, at).toBe(true);
             expect.soft(k.own, at).toBe("itself");
             expect.soft(k.under, at).toEqual([]);
+            expect.soft(k.underSign, at).toBeLessThan(0.5);
             if (size.phone) {
               expect.soft(k.w, at).toBeGreaterThanOrEqual(44);
               expect.soft(k.h, at).toBeGreaterThanOrEqual(44);
@@ -128,6 +158,60 @@ for (const size of SIZES)
         await context.close();
       }
     });
+
+type SeenModule = typeof import("./harness/den-keeper-seen");
+/** Party changes on one screen, one after the other. */
+const PARTIES = [4, 1, 2, 3, 1] as const;
+for (const [size, graphics] of [
+  [SIZES[0], "high"],
+  [SIZES[0], "low"],
+  [SIZES[2], "high"],
+  [SIZES[4], "high"],
+] as const)
+  test(`friends come in and go: a second on, nobody is behind one or on a head (${label(size)}, ${graphics})`, async ({
+    browser,
+  }) => {
+    const { context, page, errors } = await openAt(
+      browser,
+      size,
+      SEVEN,
+      "en",
+      "club",
+      (page) =>
+        page.addInitScript(
+          (level) => localStorage.setItem("ea-graphics", level),
+          graphics,
+        ),
+    );
+    try {
+      await expect.poll(() => inDen(page)).toEqual([...BODIES]);
+      // Some are on their way as the first of them come in.
+      await page.waitForTimeout(6000);
+      for (const seats of PARTIES) {
+        if (seats === 1)
+          await page.evaluate(() => (window as any).__sock.fire("party", null));
+        else await party(page, seats, DEN_KEEPER_IDS, "club");
+        await page.waitForTimeout(1000);
+        const seen = await page.evaluate(
+          async (m) => ((await import(m)) as SeenModule).keepersSeen(),
+          "/den-keeper-seen.ts",
+        );
+        expect(seen.length).toBeGreaterThan(6);
+        for (const k of seen) {
+          const what = `${seats} on the stage: ${JSON.stringify(k)}`;
+          expect.soft(k.going, what).toBe(false);
+          expect.soft(k.shows, what).toBe(1);
+          expect.soft(k.worn, what).toBe(false);
+          expect.soft(k.hidden, what).toBeLessThanOrEqual(0.55);
+        }
+        // Long enough for some to set out again.
+        await page.waitForTimeout(3500);
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 type Watching = Window & { __pictures?: Map<string, number> };
 /**

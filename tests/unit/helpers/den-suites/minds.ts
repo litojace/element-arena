@@ -31,15 +31,7 @@ import {
   openAir,
   outOfSight,
 } from "../../../../apps/client/src/story/den-keepers/sight";
-import {
-  BODY_IDS,
-  live,
-  SIGHTS,
-  STAGES,
-  tripOf,
-  worldIn,
-  type Den,
-} from "../den-lives";
+import { live, SIGHTS, STAGES, tripOf, worldIn, type Den } from "../den-lives";
 import { mostHidden } from "./seen";
 
 const SECONDS = 300;
@@ -142,7 +134,10 @@ export function getAbout(den: Den) {
           }
       });
       // They get about; the sleeper as it likes.
-      const stays = BODY_IDS.filter((id) => id !== "somnara" && !trips.has(id));
+      const stays = world
+        .places()
+        .map((p) => p.id)
+        .filter((id) => id !== "somnara" && !trips.has(id));
       expect(stays, "never set out").toEqual([]);
     });
 

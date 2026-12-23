@@ -114,8 +114,8 @@ export function createLives(
     // Out and back is only to look the other way.
     const { from } = h.legs[0],
       stays = from[0] === h.to.x && from[1] === h.to.y;
-    await puppetOf(h.id).fadeTo(stays ? undefined : h.to);
-    if (world !== mine) return;
+    const there = await puppetOf(h.id).fadeTo(stays ? undefined : h.to);
+    if (!there || world !== mine) return;
     const next = mine.arrived(h.id, now);
     if (next) happens(next, mine);
   }
@@ -136,17 +136,6 @@ export function createLives(
         .catch(failed(`${h.id}'s trip to ${h.to.id}`));
   }
 
-  /** Whoever is called back from a stroll turns round once it is clear. */
-  function callBack(mine: World) {
-    for (const id of mine.calledBack()) {
-      const at = puppetOf(id).halfway(),
-        back = at && mine.turnsBack(id, at, now);
-      if (!back) continue;
-      puppetOf(id).stopsAt(at);
-      happens(back, mine);
-    }
-  }
-
   const covered = "covered";
   const tick = setInterval(() => {
     if (!world) return;
@@ -155,7 +144,6 @@ export function createLives(
     if (unseen) return;
     now += TICK;
     const mine = world;
-    callBack(mine);
     for (const h of mine.next(now)) happens(h, mine);
   }, TICK);
 
@@ -179,18 +167,26 @@ export function createLives(
         now,
         pace,
       });
-      puppets = world.places().map(({ id, at }) => {
-        const p = createPuppet(id, room, box);
-        p.rest(at);
+      const places = world.places();
+      puppets = ids.map((id) => {
+        const p = createPuppet(id, room, box),
+          at = places.find((place) => place.id === id)?.at;
+        if (at) p.rest(at);
+        else p.leaves();
         return p;
       });
     },
     clear,
-    /** The stage shows something else: whoever is hidden moves, first of all. */
-    sees(sight: Sight) {
+    /**
+     * The stage shows something else, all of it in one frame if `cut`:
+     * whoever would be hidden there is at another place at once.
+     */
+    changes(sight: Sight, cut: boolean) {
       if (!world) return;
-      world.sees(sight, now);
-      callBack(world);
+      for (const { id, at } of world.changes(sight, now))
+        puppetOf(id)
+          .reseat(at, cut)
+          .catch(failed(`${id}'s new place`));
     },
     /** Someone new to look at, at `x`. */
     noticed(x: number) {

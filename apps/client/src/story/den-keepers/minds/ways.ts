@@ -18,7 +18,7 @@ import {
   type Sight,
 } from "../sight";
 import type { BodyId } from "../who";
-import { canGet, freeFor, inTheAir, type Choices } from "./choices";
+import { canGet, freeFor, inTheAir, STEPS_AWAY, type Choices } from "./choices";
 import { flightTo } from "./flights";
 import type { Life, Passing } from "./life";
 
@@ -118,15 +118,11 @@ const onFoot = ({ id, at }: Life) =>
   ALONG[id] !== "fly" && (at.surface.kind === "floor" || !UP[id]);
 /** On the walkers' track itself, behind the row of those at rest (./stops.ts). */
 export const onTrack = ({ surface, y }: Slot) => y === surface.rows?.track;
-/** The boxes of those at rest in that row, of the places they keep and are to have. */
+/** The boxes of those at rest in that row, and of the places they keep. */
 export const inTheRow = (lives: readonly Life[], but: Life): Box[] =>
   lives
     .filter((l) => l !== but)
-    .flatMap(({ at, home, goal }) => [
-      at,
-      ...(home && home !== at ? [home] : []),
-      ...(goal ? [goal] : []),
-    ])
+    .flatMap(({ at, home }) => (home && home !== at ? [at, home] : [at]))
     .filter((s) => s.surface.kind === "floor" && !onTrack(s))
     .map((s) => s.box);
 /** Whether someone else on the move would meet this one, or sits in its way. */
@@ -163,7 +159,7 @@ export function strollOf(
     walks = onFoot(life),
     places = walks
       ? onItsTrack(room, life)
-      : freeFor(asked, life, life.at, 15, life.turns),
+      : freeFor(asked, life, life.at, STEPS_AWAY, life.turns),
     away = (s: Slot) => Math.abs(s.x - life.at.x),
     shown =
       behindFighters(sight, life.at.box) > HALF

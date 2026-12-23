@@ -76,11 +76,18 @@ export async function openAt(
 }
 /** All who live there: the Storm Twins are two. */
 export const BODIES = DEN_KEEPER_IDS.flatMap((id) => bodiesOf(id));
-/** Who is in the den, in the roster's order: they come in as they find places. */
+/**
+ * Who is in the den, in the roster's order. With friends in it may have no
+ * place for the largest: they aren't there then.
+ */
 export const inDen = async (page: Page) => {
   const there = await page
     .locator("#lobby-keepers .dk")
-    .evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.keeper));
+    .evaluateAll((all) =>
+      (all as HTMLElement[])
+        .filter((e) => e.style.display !== "none")
+        .map((e) => e.dataset.keeper),
+    );
   return BODIES.filter((id) => there.includes(id));
 };
 /**

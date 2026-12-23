@@ -1,7 +1,7 @@
 /**
  * What the Lobby shows of the den now, measured (docs/den-keepers.md,
- * "Between the fighters"): once after the stage has settled, never while
- * anything moves. sight.ts judges places with it.
+ * "Between the fighters"): as it changes, for where it all comes to rest,
+ * and once more when it has. sight.ts judges places with it.
  */
 import { denScale, type DenCamera } from "../../lobby-dens/camera";
 import type { Box } from "./rooms/types";
@@ -18,6 +18,44 @@ const NAMES = "#lobby-fighter-tag";
 
 /** Fliers stay this far from a control, px: 8 past its shadow. */
 const BERTH = 12;
+
+/** The seats in the party's row: each glides to its new place as a whole. */
+const SEATS = ".lobby-party > *";
+type Rect = Pick<DOMRect, "left" | "top" | "right" | "bottom">;
+
+/** Where an element is laid out on the page, whatever moves it just now. */
+function laidOut(el: HTMLElement): Rect {
+  let [left, top] = [0, 0];
+  for (
+    let e: Element | null = el;
+    e instanceof HTMLElement;
+    e = e.offsetParent
+  ) {
+    left += e.offsetLeft;
+    top += e.offsetTop;
+  }
+  const { offsetWidth: w, offsetHeight: h } = el;
+  return { left, top, right: left + w, bottom: top + h };
+}
+/**
+ * How boxes in `el` lie once its seat stands still: friends come in and all
+ * of them glide (lobby-screen.ts), and the Keepers' places are chosen for
+ * the end of it, not after it.
+ */
+function onceStill(el: Element) {
+  const seat = el.closest<HTMLElement>(SEATS);
+  if (!seat?.getAnimations().length) return (r: Rect) => r;
+  const now = seat.getBoundingClientRect(),
+    end = laidOut(seat),
+    kx = (end.right - end.left) / now.width,
+    ky = (end.bottom - end.top) / now.height;
+  return ({ left, top, right, bottom }: Rect): Rect => ({
+    left: end.left + (left - now.left) * kx,
+    right: end.left + (right - now.left) * kx,
+    top: end.top + (top - now.top) * ky,
+    bottom: end.top + (bottom - now.top) * ky,
+  });
+}
 
 /** The slanted slab under the rail, as steps: [left, top, right, bottom], px. */
 function slabSteps(stage: HTMLElement, steps = 6) {
@@ -58,24 +96,28 @@ export function measureSight(
   const s = denScale(w, h) * camera.z;
   const x = (px: number) => 800 + (px - all.left - w / 2) / s,
     y = (px: number) => 720 - (h + camera.dy - (px - all.top)) / s;
-  const inDen = (
-    r: Pick<DOMRect, "left" | "top" | "right" | "bottom">,
-  ): Box => [x(r.left), y(r.top), x(r.right), y(r.bottom)];
+  const inDen = (r: Rect): Box => [
+    x(r.left),
+    y(r.top),
+    x(r.right),
+    y(r.bottom),
+  ];
   const drawn = (r: DOMRect) => r.width > 1 && r.height > 1;
   const boxes = (selector: string): Box[] =>
     Array.from(document.querySelectorAll(selector))
-      .map((el) => el.getBoundingClientRect())
-      .filter(drawn)
-      .map(inDen);
+      .map((el) => ({ el, r: el.getBoundingClientRect() }))
+      .filter(({ r }) => drawn(r))
+      .map(({ el, r }) => inDen(onceStill(el)(r)));
   return {
     view: [x(all.left), y(all.top), x(all.right), y(all.bottom)],
     fighters: Array.from(document.querySelectorAll<HTMLElement>(FIGHTERS))
       .filter((art) => art.getBoundingClientRect().width > 1)
       .map((art) => {
-        const { left, right } = art.getBoundingClientRect();
+        const still = onceStill(art),
+          { left, right } = still(art.getBoundingClientRect());
         return {
           x: x((left + right) / 2),
-          parts: figureBoxes(art).map(inDen),
+          parts: figureBoxes(art).map((r) => inDen(still(r))),
         };
       }),
     berth: BERTH / s,
@@ -86,10 +128,15 @@ export function measureSight(
     ],
     signs: Array.from(document.querySelectorAll(SIGNS))
       .filter((el) => drawn(el.getBoundingClientRect()))
-      .map((el) => ({
-        press: inDen(el.getBoundingClientRect()),
-        words: wordsIn(el).filter(drawn).map(inDen),
-      })),
+      .map((el) => {
+        const still = onceStill(el);
+        return {
+          press: inDen(still(el.getBoundingClientRect())),
+          words: wordsIn(el)
+            .filter(drawn)
+            .map((r) => inDen(still(r))),
+        };
+      }),
   };
 }
 /** Whether two looks at the stage are the same to within a few units. */

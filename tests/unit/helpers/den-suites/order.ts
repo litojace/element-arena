@@ -13,8 +13,8 @@ import { boxOf } from "../../../../apps/client/src/story/den-keepers/rooms/fits"
 import type { Box } from "../../../../apps/client/src/story/den-keepers/rooms/types";
 import {
   behindFighters,
+  BODY_SQUARE,
   inDrawing,
-  SQUARE,
 } from "../../../../apps/client/src/story/den-keepers/sight";
 import type { BodyId } from "../../../../apps/client/src/story/den-keepers/who";
 import { live, SIGHTS, STAGES, tripOf, worldIn, type Den } from "../den-lives";
@@ -34,7 +34,7 @@ interface Seen {
 
 /** Whether a body in this box is at (x, y). */
 const isAt = (box: Box, x: number, y: number) =>
-  inDrawing(box, x, y, SQUARE.body);
+  inDrawing(box, x, y, BODY_SQUARE);
 /** How much of a body others cover, on a grid of 24 by 16. */
 function covered(box: Box, by: readonly Box[]) {
   const [l, t, r, b] = box;

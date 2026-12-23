@@ -75,6 +75,9 @@ export function mountKeepers(
   let camera: DenCamera | undefined,
     sight: Sight | undefined,
     settling: ReturnType<typeof setTimeout> | undefined,
+    nextFrame = 0,
+    /** So many fighters stood there as they last stood still. */
+    stood = 0,
     aside: ReturnType<typeof setTimeout> | undefined;
   let low = false;
   const calm = () => reducedMotion(),
@@ -83,7 +86,10 @@ export function mountKeepers(
   const unseen = () =>
     document.hidden || !!box.closest(".is-away, .is-covered");
   const lives = createLives(room, { pace, unseen });
-  const present = () => Array.from(room.querySelectorAll<HTMLElement>(".dk"));
+  const present = () =>
+    Array.from(room.querySelectorAll<HTMLElement>(".dk")).filter(
+      (el) => el.style.display !== "none",
+    );
   const stops = [
     blinking(present, () => calm() || unseen()),
     murmurs(() => (unseen() ? [] : present().map(idOf)), voice),
@@ -132,8 +138,7 @@ export function mountKeepers(
   const draw = () => {
     if (!asked || !sight) return;
     const { den, keepers } = asked,
-      // Calm, they don't walk to a new place: they are there.
-      key = `${den}:${keepers.join()}:${pace()}${calm() ? `:${JSON.stringify(sight)}` : ""}`;
+      key = `${den}:${keepers.join()}:${pace()}`;
     if (key === drawn) return;
     drawn = key;
     speech.hush();
@@ -157,23 +162,38 @@ export function mountKeepers(
       },
     );
   };
-  /** Look at the stage again, once it stands still. */
+  const look = () => {
+    if (!camera || !asked?.keepers.length || unseen()) return undefined;
+    const seen = measureSight(stage, camera);
+    if (seen && !(sight && sameSight(sight, seen))) {
+      sight = seen;
+      speech.hush();
+      // Low graphics and Reduce motion cut to the new stage.
+      lives.changes(seen, low || calm());
+    }
+    return seen;
+  };
+  /**
+   * Look at the stage again: in the very frame it changes, so nobody is left
+   * behind a friend who comes in, and once it stands still.
+   */
   const lookAgain = () => {
     clearTimeout(settling);
     settling = setTimeout(() => {
-      if (!camera || !asked?.keepers.length || unseen()) return;
-      const seen = measureSight(stage, camera);
-      if (!seen) return;
-      const before = sight;
-      if (!before || !sameSight(before, seen)) {
-        sight = seen;
-        lives.sees(seen);
-        const joined = seen.fighters[seen.fighters.length - 1];
-        if (before && joined && seen.fighters.length > before.fighters.length)
-          lives.noticed(joined.x);
-      }
+      const fighters = look()?.fighters;
       draw();
+      if (!fighters) return;
+      const joined = fighters[fighters.length - 1];
+      if (stood && fighters.length > stood) lives.noticed(joined.x);
+      stood = fighters.length;
     }, SETTLES_MS);
+    // The first time there is nobody to move yet.
+    if (!sight || nextFrame) return;
+    nextFrame = requestAnimationFrame(() => {
+      nextFrame = 0;
+      look();
+      draw();
+    });
   };
 
   // Asked for less motion in the middle of things, each is at a resting place.
@@ -184,7 +204,6 @@ export function mountKeepers(
       asked = next;
       low = next.low;
       box.classList.toggle("is-light", low);
-      draw();
       lookAgain();
     },
     aim(next) {
@@ -199,6 +218,7 @@ export function mountKeepers(
     dispose() {
       for (const stop of stops) stop();
       clearTimeout(settling);
+      cancelAnimationFrame(nextFrame);
       clearTimeout(aside);
       lives.dispose();
       reducedMotionQuery.removeEventListener("change", draw);

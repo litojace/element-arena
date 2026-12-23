@@ -13,14 +13,7 @@ import {
 import { rideMs } from "../../../../apps/client/src/story/den-keepers/moves/ride";
 import { restingView } from "../../../../apps/client/src/story/den-keepers/rooms/slots";
 import type { BodyId } from "../../../../apps/client/src/story/den-keepers/who";
-import {
-  BODY_IDS,
-  live,
-  STAGES,
-  tripOf,
-  worldIn,
-  type Den,
-} from "../den-lives";
+import { live, STAGES, tripOf, worldIn, type Den } from "../den-lives";
 
 const MINUTES = 5;
 /** Calm, a trip is a fade out and one in (puppet.ts). */
@@ -52,7 +45,7 @@ function lived(den: Den, stage: string, pace: Pace) {
     0,
     tripMs(pace),
   );
-  return { most, did };
+  return { most, did, there: world.places().map((p) => p.id) };
 }
 
 export function livesAtEveryPace(den: Den) {
@@ -60,10 +53,10 @@ export function livesAtEveryPace(den: Den) {
     it.each(["light", "calm"] as const)(
       "%s: fewer at once, and every one of them still lives",
       (pace) => {
-        const { most, did } = lived(den, stage, pace);
+        const { most, did, there } = lived(den, stage, pace);
         expect(most).toBeLessThanOrEqual(PACES[pace].acts);
         // At least once a minute or so, each of them.
-        for (const id of BODY_IDS)
+        for (const id of there)
           expect(did.get(id) ?? 0, id).toBeGreaterThanOrEqual(MINUTES - 1);
       },
     );

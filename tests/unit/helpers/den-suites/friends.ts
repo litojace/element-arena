@@ -1,73 +1,88 @@
-// Friends come in while the eight live in a den (docs/den-keepers.md,
-// "Friends come in"): whoever is behind them now comes out, and soon.
+// Friends come in, and go again, while the eight live in a den
+// (docs/den-keepers.md, "Friends come in"): in the very frame the stage
+// changes, whoever would be hidden or look worn is at another place, or not
+// there at all; and nobody is ever left behind a fighter (LEAD, 23 Dec).
 import { expect, it } from "vitest";
+import { isSeen } from "../../../../apps/client/src/story/den-keepers/minds/choices";
+import type { World } from "../../../../apps/client/src/story/den-keepers/minds/world";
 import {
-  behindFighters,
-  feetShow,
-} from "../../../../apps/client/src/story/den-keepers/sight";
-import type { BodyId } from "../../../../apps/client/src/story/den-keepers/who";
-import { live, SIGHTS, worldIn, type Den } from "../den-lives";
+  BODY_IDS,
+  live,
+  SIGHTS,
+  STAGES,
+  worldIn,
+  type Den,
+  type StageChange,
+} from "../den-lives";
+import { mayBeAway } from "./seen";
 
-/** More of one than this behind the fighters, as measured here, is out of sight. */
-const HIDDEN = 0.65;
-const COME_IN = 9000;
-const SIZES = ["667x375", "844x390", "852x393", "1024x768", "1440x900"];
+/** Between two changes, ms: long enough that some are on their way. */
+const APART_MS = 9000;
+/** Nobody sets out so soon after one, ms. */
+const TAKES_IT_IN = 1000;
+const sizeOf = (stage: string) => stage.split("/")[0];
+
+/** Alone, then every other party on this screen, and back between them. */
+const changesOn = (size: string): (StageChange & { stage: string })[] =>
+  ["2", "1", "3", "1", "4", "1", "2", "4", "3", "2", "1"].map((count, i) => {
+    const stage = `${size}/${count}`;
+    return { stage, sight: SIGHTS[stage], at: (i + 1) * APART_MS };
+  });
+
+/** Each in sight, and none of them where another is. */
+function allSeen(world: World, stage: string, what: string) {
+  const places = world.places();
+  for (const { id, at, home, going } of places) {
+    expect(going, `${id} walks, ${what}`).toBe(false);
+    for (const slot of new Set([at, home ?? at]))
+      expect(isSeen(SIGHTS[stage], slot), `${id} at ${slot.id}, ${what}`).toBe(
+        true,
+      );
+  }
+  return places;
+}
 
 export function friendsComeIn(den: Den) {
-  it(`${den}: whoever is behind the friends who come in is out in sight again`, () => {
-    let hidden = 0,
-      late = 0,
-      never = 0,
-      onAHead = 0;
-    for (const size of SIZES)
-      for (const fighters of [2, 3, 4])
-        for (const seed of [7919, 15838, 23757]) {
-          const world = worldIn(den, `${size}/1`, seed),
-            sight = SIGHTS[`${size}/${fighters}`],
-            unseen = () =>
-              world
-                .places()
-                .filter(
-                  ({ at, home, going }) =>
-                    behindFighters(sight, (home ?? at).box) > HIDDEN || going,
-                )
-                .map((p) => p.id);
-          const waiting = new Set<BodyId>();
-          let soon = 0;
-          live(
-            world,
-            99,
-            (now) => {
-              if (now < COME_IN) return;
-              if (now === COME_IN) {
-                for (const p of world.places())
-                  if (behindFighters(sight, (p.home ?? p.at).box) > HIDDEN)
-                    waiting.add(p.id);
-                hidden += waiting.size;
+  it(`${den}: as friends come in or go, nobody is behind one or on a head`, () => {
+    let changed = 0,
+      stayed = 0;
+    for (const size of new Set(STAGES.map(sizeOf)))
+      for (const seed of [7919, 15838]) {
+        const world = worldIn(den, `${size}/1`, seed),
+          changes = changesOn(size);
+        let before = new Map(world.places().map((p) => [p.id, p.at.id]));
+        live(
+          world,
+          ((changes.length + 1) * APART_MS) / 1000,
+          (now) => {
+            const last = changes.filter((c) => c.at <= now).at(-1);
+            if (last && now - last.at <= TAKES_IT_IN) {
+              const what = `${last.stage} at ${now}, seed ${seed}`,
+                places = allSeen(world, last.stage, what);
+              if (now === last.at) {
+                changed++;
+                stayed += places.filter(
+                  (p) => before.get(p.id) === p.at.id,
+                ).length;
+                // Alone there is room for them all.
+                const away = BODY_IDS.filter(
+                  (id) => !places.some((p) => p.id === id),
+                );
+                expect(mayBeAway(den, last.stage), `away, ${what}`).toEqual(
+                  expect.arrayContaining(away),
+                );
               }
-              const still = new Set(unseen());
-              for (const id of [...waiting])
-                if (!still.has(id)) waiting.delete(id);
-              if (now === COME_IN + 30_000) soon = waiting.size;
-            },
-            0,
-            undefined,
-            { at: COME_IN, sight },
-          );
-          late += soon;
-          never += waiting.size;
-          onAHead += world
-            .places()
-            .filter(
-              ({ at, going }) => !going && !feetShow(sight, at.feet),
-            ).length;
-        }
-    expect(hidden).toBeGreaterThan(50);
-    // Two at a time go, and the snail is slow.
-    expect(late / hidden, "still behind them after 30 s").toBeLessThan(0.2);
-    // On a tablet two heads leave a little less floor than four need.
-    expect(never / hidden, "still behind them after 90 s").toBeLessThan(0.1);
-    // Up on something with its feet behind a fighter, it stands on a head.
-    expect(onAHead, "standing on a fighter's head after 90 s").toBeLessThan(4);
+            }
+            before = new Map(
+              world.places().map((p) => [p.id, p.going ? "" : p.at.id]),
+            );
+          },
+          0,
+          undefined,
+          changes,
+        );
+      }
+    // Whoever stands well already mostly stays there.
+    expect(stayed / changed).toBeGreaterThan(2);
   });
 }

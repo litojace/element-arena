@@ -78,7 +78,8 @@ export const sizeAt = (y: number) =>
  * its middle there.
  */
 export const bodyBox = (id: BodyId, s: Surface, x: number, y: number) =>
-  boxOf(id, onWall(s), x, y);
+  // One that peeps out has its middle there too: puppet.ts draws it so.
+  boxOf(id, onWall(s) || s.kind === "inside", x, y);
 /** The same of one spread on a wall, or standing. */
 export function boxOf(id: BodyId, spread: boolean, x: number, y: number): Box {
   const { flat } = BODIES[id];

@@ -30,8 +30,6 @@ export const SPEED: Record<BodyId, Partial<Record<Way, number>>> = {
   fizz: { fly: 104 },
   crackle: { fly: 52 },
 };
-/** Friends came in, and it is behind them: so many times that. */
-export const HASTE = 1.5;
 /** The way each goes along the floor, or through the air. */
 export const ALONG: Record<BodyId, Way> = {
   grumblecrag: "walk",
