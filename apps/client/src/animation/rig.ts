@@ -10,6 +10,7 @@ import {
   PROFILE_FACE_PARTS,
   REAR_ARMS_MIRRORED,
 } from "../creature-profile";
+import { seenPoint, type PartViews } from "./part-point";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -206,25 +207,6 @@ export function addParticle<T extends { held?: boolean }>(
   }
   list.push(p);
 }
-
-/**
- * Where a landmark is in the art drawn facing left (`side`; facing right is
- * that turned round) and in the art seen from behind (`back`), where a
- * champion's arm or fin is not simply its front one mirrored.
- */
-export interface PartViews {
-  side?: readonly [x: number, y: number];
-  back?: readonly [x: number, y: number];
-}
-/** Parts drawn mirrored when a fighter faces right or away (partPoint). */
-const TURNS_ROUND: ReadonlySet<Part> = new Set<Part>([
-  "tail",
-  "armL",
-  "armR",
-  "legL",
-  "legR",
-  "body",
-]);
 
 export class FighterRig {
   readonly controller = new AnimationController();
@@ -1393,20 +1375,8 @@ export class FighterRig {
    */
   partPoint(part: Part, ax: number, ay: number, views?: PartViews) {
     if (!this.images.has(part) || !this.layer(this.dir, part)) return undefined;
-    const own =
-      this.dir === "up"
-        ? views?.back
-        : this.dir === "down"
-          ? undefined
-          : views?.side;
-    if (own) {
-      const x = this.dir === "right" ? 200 - own[0] : own[0];
-      return this.screenPoint(part, rigPoint(part, x, own[1]));
-    }
-    // The body is turned round to face right or away: its left is our right.
-    if (TURNS_ROUND.has(part) && (this.dir === "right" || this.dir === "up"))
-      ax = 200 - ax;
-    return this.artPoint(part, ax, ay);
+    const [x, y] = seenPoint(this.character, this.dir, part, [ax, ay], views);
+    return this.screenPoint(part, rigPoint(part, x, y));
   }
   /** A burst of bouncing pebbles from the top of the victory rock pile,
    * which stands on the ground at `ground`. */

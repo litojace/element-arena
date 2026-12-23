@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import type { Part } from "./animation/assets";
-import type { PartViews } from "./animation/rig";
+import type { PartViews } from "./animation/part-point";
 import type { Facing } from "./animation/controller";
 /**
  * Per-fighter effect kits. Each element module fills in the moves it draws;
