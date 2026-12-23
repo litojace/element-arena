@@ -169,7 +169,18 @@ export interface FxContext {
    * fights, stages and the Plaza.
    */
   noGround?: boolean;
+  /** One moment is held (still-skin.ts): what sweeps past the face rests off
+   *  it. */
+  held?: boolean;
 }
+
+/**
+ * The scan line, rig units: half its width at the middle of its sweep and
+ * how much narrower it is at the ends; and how far below the neck a still
+ * fighter wears it, across the chest. The sweep goes from the head's top to
+ * the chin, so held at any moment it would cross the face.
+ */
+const SCAN = { mid: 18, taper: 8, chest: 10 };
 
 const TRAIL_SHAPE: Record<Trail, FxShape> = {
   snow: "flake",
@@ -243,6 +254,24 @@ export function sparkle(
     .fillTriangle(x - s * 0.35, y, x + s * 0.35, y, x, y + s * 1.3)
     .fillTriangle(x, y - s * 0.35, x, y + s * 0.35, x - s * 1.3, y)
     .fillTriangle(x, y - s * 0.35, x, y + s * 0.35, x + s * 1.3, y);
+}
+
+/** The scan line at `sy`, as wide as it is `t` of its way down (0–1), and as
+ *  bright: a held one is its brightest. */
+function scanLine(ctx: FxContext, color: number, sy: number, t: number) {
+  const { g, x, sc } = ctx;
+  const w = (SCAN.mid - Math.abs(t - 0.5) * SCAN.taper) * sc;
+  const lit = ctx.held ? 1 : Math.sin(t * Math.PI);
+  for (const [width, alpha] of [
+    [4, 0.18],
+    [1.2, 0.85],
+  ])
+    g.lineStyle(width * sc, color, alpha * lit).lineBetween(
+      x - w,
+      sy,
+      x + w,
+      sy,
+    );
 }
 
 /** Epic and Mythical: a small looping detail in the skin's colour. */
@@ -324,21 +353,14 @@ function detail(ctx: FxContext, art: SkinArt) {
     case "scan": {
       // A neon scan line sweeps down the body every 1.8 s.
       const k = (now / 1800) % 1;
-      if (k < 0.45) {
+      if (ctx.held) scanLine(ctx, color, y + SCAN.chest * sc, 1);
+      else if (k < 0.45) {
         const t = k / 0.45;
-        const sy = ctx.headY - 6 * sc + t * (y - ctx.headY + 4 * sc);
-        const w = (18 - Math.abs(t - 0.5) * 8) * sc;
-        g.lineStyle(4 * sc, color, 0.18 * Math.sin(t * Math.PI)).lineBetween(
-          x - w,
-          sy,
-          x + w,
-          sy,
-        );
-        g.lineStyle(1.2 * sc, color, 0.85 * Math.sin(t * Math.PI)).lineBetween(
-          x - w,
-          sy,
-          x + w,
-          sy,
+        scanLine(
+          ctx,
+          color,
+          ctx.headY - 6 * sc + t * (y - ctx.headY + 4 * sc),
+          t,
         );
       }
       break;

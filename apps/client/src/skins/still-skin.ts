@@ -8,10 +8,10 @@ import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
  */
 
 /**
- * The moment held (ms of the effects' clock): a scan line is below the face
- * and a pulse half open, and the glint that sweeps across the head is gone,
- * which held still would be a white star stuck on the forehead (skin-fx.ts
- * `detail`).
+ * The moment held (ms of the effects' clock): a pulse is half open, and the
+ * glint that sweeps across the head is gone, which held still would be a
+ * white star stuck on the forehead (skin-fx.ts `detail`). No moment has the
+ * scan line off the face, so a still fighter wears it on the chest (`held`).
  */
 export const STILL_AT_MS = 600;
 

@@ -152,6 +152,7 @@ function paintSkin(
     ultimate: hold.casts(now, dt),
     // Low's own share: the ornaments, not the extra motes.
     ambient: false,
+    held: true,
     mount: (_part, x, y) => ({ x, y }),
     facing: "down",
     flat: MENU_GROUND_FLAT,

@@ -1313,6 +1313,7 @@ export class FighterRig {
         false,
         false,
         dir,
+        true,
       );
     const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}:${ultimate}`;
     let sparks = this.held.get(key);
@@ -1625,6 +1626,7 @@ export class FighterRig {
     attack: boolean,
     moving: boolean,
     dir: Facing,
+    held = false,
   ) {
     let g = this.effects,
       under = this.under;
@@ -1825,6 +1827,7 @@ export class FighterRig {
         knockedOut: state === "defeat" && this.fxState !== "defeat",
         ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
         ambient: pose.ambient !== false,
+        held,
         mount,
         facing: dir,
         flat: this.groundFlat,

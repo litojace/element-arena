@@ -413,6 +413,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         knockedOut: false,
         ultimate: false,
         ambient: !!o.full && !o.low,
+        held: !!o.reduced,
         mount: (_part: CreaturePart, ax: number, ay: number) =>
           artPoint(b, ax, ay),
         // The view the Plaza draws (plaza-view.ts): marks on the art sit

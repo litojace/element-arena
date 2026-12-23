@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { FighterRig } from "../../apps/client/src/animation/rig";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
@@ -140,6 +141,22 @@ describe("Reduce motion in a fight", () => {
       const frames = fight({ skin }).play(1000);
       expect(frames[0].fx.length, skin.skin).toBeGreaterThan(0);
       expect(frames.at(-1)!.fx, skin.skin).toEqual(frames[0].fx);
+    }
+  });
+
+  it("rests a scan line on the chest, not across the face", () => {
+    // The body pivot, at the neck, stands at y 200 (`play`), the feet below.
+    const { fx, y: neck } = fight({
+      skin: { skin: "voltkit-arc-unit", stage: 1 },
+    }).play(16)[0];
+    const lines = fx
+      .filter((call) => call.startsWith("lineBetween"))
+      .map((call) => JSON.parse(call.slice("lineBetween ".length)))
+      .filter(([x0, y0, x1, y1]) => y0 === y1 && x1 - x0 > 20);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const [, y] of lines) {
+      expect(y).toBeGreaterThan(neck + 2);
+      expect(y).toBeLessThan(neck + WORLD_ART.fighterFeet);
     }
   });
 
