@@ -1,0 +1,69 @@
+# 23 Dec, f690c8d2f: three comics of chapter 1 read twice, 844x390 at 3x, PSS of the whole browser.
+# FOUR RUNS WITH THE PICTURES KEPT. (Two are headed 'letgo': the patch had not applied, so they are 'kept' too.)
+# letgo
+Lobby: 936 MB browser 105, zygote 31, gpu-process 49, utility 141, renderer 610
+  ch1.opening closed, pictures held 13
+  ch1.goodWhile closed, pictures held 18
+  ch1.oneNight closed, pictures held 46
+  ch1.opening closed, pictures held 46
+  ch1.goodWhile closed, pictures held 46
+  ch1.oneNight closed, pictures held 46
+30 s after the last: 1351 MB browser 104, zygote 31, gpu-process 96, utility 138, renderer 981; held 46
+  after a tap elsewhere: held 46
+after memory pressure: 880 MB browser 105, zygote 31, gpu-process 96, utility 92, renderer 556
+# kept
+Lobby: 947 MB browser 105, zygote 32, gpu-process 48, utility 143, renderer 619
+  ch1.opening closed, pictures held 13
+  ch1.goodWhile closed, pictures held 18
+  ch1.oneNight closed, pictures held 46
+  ch1.opening closed, pictures held 46
+  ch1.goodWhile closed, pictures held 46
+  ch1.oneNight closed, pictures held 46
+30 s after the last: 1363 MB browser 105, zygote 32, gpu-process 95, utility 140, renderer 992; held 46
+  after a tap elsewhere: held 46
+after memory pressure: 887 MB browser 105, zygote 32, gpu-process 95, utility 93, renderer 563
+# kept
+Lobby: 939 MB browser 105, zygote 31, gpu-process 48, utility 141, renderer 613
+  ch1.opening closed, pictures held 13
+  ch1.goodWhile closed, pictures held 18
+  ch1.oneNight closed, pictures held 46
+  ch1.opening closed, pictures held 46
+  ch1.goodWhile closed, pictures held 46
+  ch1.oneNight closed, pictures held 46
+30 s after the last: 1368 MB browser 105, zygote 31, gpu-process 94, utility 138, renderer 1000; held 46
+  after a tap elsewhere: held 46
+after memory pressure: 893 MB browser 105, zygote 31, gpu-process 94, utility 92, renderer 570
+# letgo
+Lobby: 944 MB browser 105, zygote 31, gpu-process 48, utility 143, renderer 617
+  ch1.opening closed, pictures held 13
+  ch1.goodWhile closed, pictures held 18
+  ch1.oneNight closed, pictures held 46
+  ch1.opening closed, pictures held 46
+  ch1.goodWhile closed, pictures held 46
+  ch1.oneNight closed, pictures held 46
+30 s after the last: 1358 MB browser 105, zygote 31, gpu-process 96, utility 140, renderer 987; held 46
+  after a tap elsewhere: held 46
+after memory pressure: 879 MB browser 105, zygote 31, gpu-process 96, utility 94, renderer 554
+DONE6
+
+# TWO RUNS WITH THE PICTURES LET GO. The 12/4/36 still held are the test tool's hold on the last button it pressed.
+Lobby: 941 MB browser 105, zygote 31, gpu-process 48, utility 143, renderer 613
+  ch1.opening closed, pictures held 12
+  ch1.goodWhile closed, pictures held 4
+  ch1.oneNight closed, pictures held 36
+  ch1.opening closed, pictures held 12
+  ch1.goodWhile closed, pictures held 4
+  ch1.oneNight closed, pictures held 36
+30 s after the last: 1481 MB browser 105, zygote 31, gpu-process 93, utility 140, renderer 1112; held 36
+  after a tap elsewhere: held 36
+after memory pressure: 883 MB browser 106, zygote 31, gpu-process 93, utility 93, renderer 561
+Lobby: 938 MB browser 105, zygote 31, gpu-process 48, utility 142, renderer 612
+  ch1.opening closed, pictures held 12
+  ch1.goodWhile closed, pictures held 4
+  ch1.oneNight closed, pictures held 36
+  ch1.opening closed, pictures held 12
+  ch1.goodWhile closed, pictures held 4
+  ch1.oneNight closed, pictures held 36
+30 s after the last: 1490 MB browser 105, zygote 31, gpu-process 98, utility 139, renderer 1117; held 36
+  after a tap elsewhere: held 36
+after memory pressure: 905 MB browser 105, zygote 31, gpu-process 98, utility 92, renderer 579
