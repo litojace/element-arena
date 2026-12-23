@@ -111,14 +111,17 @@ const hush: ComicPanel = {
   ],
 };
 
-/** Alone, and small under the tall hedge. She takes a while to say it. */
+/**
+ * Close on her first, small under the tall hedge: she takes a while to say
+ * it. Then who she says it to, as the camera draws back.
+ */
 const beingKind: ComicPanel = {
   backdrop: "mirror-garden",
   width: 1,
   ms: 7600,
   camera: {
     from: { x: 14, y: -9, zoom: 1.42 },
-    to: { x: 5, y: -3, zoom: 1.12 },
+    to: { x: 2, y: -3, zoom: 1.08 },
     at: 600,
     ms: 6600,
   },
@@ -130,6 +133,8 @@ const beingKind: ComicPanel = {
       glasses: { pair: "lilac", slipped: 0.35 },
       spot: { x: 37, bottom: 10, height: 27 },
     },
+    { ...WALTZ, spot: { x: 69, bottom: 10, height: 26 } },
+    { ...YOU, tag: false, spot: { x: 84, bottom: 10, height: 37 } },
   ],
   cues: [{ at: 6600, cue: "sigh", volume: 0.7 }],
   bubbles: [

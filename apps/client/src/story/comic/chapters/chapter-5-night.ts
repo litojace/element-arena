@@ -299,6 +299,15 @@ const home: ComicPanel = {
   captionAt: 700,
 };
 
+/** Home, across the fountain from the two who watch it. */
+const YOU_HOME: ComicActor = {
+  who: "you",
+  pose: "idle",
+  facing: "left",
+  tag: true,
+  spot: { x: 86, bottom: 14, height: 37 },
+};
+
 /** At the rim, its back to us; then it looks round. */
 const ECHO: ComicActor = {
   who: "you",
@@ -325,13 +334,7 @@ const yourFace: ComicPanel = {
   },
   props: fountainByNight({ jets: TUNED, dipAt: PLIP }),
   actors: [
-    {
-      who: "you",
-      pose: "idle",
-      facing: "left",
-      tag: true,
-      spot: { x: 86, bottom: 14, height: 37 },
-    },
+    YOU_HOME,
     // (The two who talk are on the left: the moon is on the right.)
     {
       who: "tidefin",
@@ -351,7 +354,7 @@ const yourFace: ComicPanel = {
       // Nearest to us, before the fountain.
       ...ECHO,
       turns: [{ at: 1200, facing: "down" }],
-      leaves: { at: PLIP, ms: 500 },
+      leaves: { at: PLIP, ms: 500, inStills: true },
     },
   ],
   bubbles: [
@@ -406,6 +409,7 @@ const listening: ComicPanel = {
   actors: [
     { ...TIDEFIN, spot: { x: 10, bottom: 8, height: 45 } },
     { ...WOMBOLDER, spot: { x: 44, bottom: 8, height: 42 } },
+    { ...YOU_HOME, tag: false, spot: { x: 80, bottom: 8, height: 44 } },
   ],
   bubbles: [
     {
@@ -459,6 +463,7 @@ const lookedSad: ComicPanel = {
       ...TIDEFIN,
       spot: { x: 25, bottom: 14, height: 37 },
     },
+    { ...YOU_HOME, spot: { x: 82, bottom: 14, height: 37 } },
   ],
   bubbles: [
     {

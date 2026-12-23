@@ -197,6 +197,13 @@ const anEchoOfMe: ComicPanel = {
       turns: [{ at: 500, facing: "right" }],
       beats: [{ at: 900, pose: "jump" }],
     },
+    // Where YOU stood a page before; it turns round to YOU.
+    {
+      ...YOU,
+      tag: false,
+      facing: "left",
+      spot: { x: 72, bottom: 14, height: 40 },
+    },
   ],
   bubbles: [
     {

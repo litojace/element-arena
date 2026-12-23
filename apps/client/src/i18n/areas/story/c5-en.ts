@@ -60,7 +60,8 @@ export const storyC5 = {
   "story.ch5.dojo.title": "The Night-Light",
   "story.ch5.dojo.flyWithMe":
     "Okay! You're brighter than you look. You can fly with me.",
-  "story.ch5.dojo.wontTurnDown": "It won't turn down. Even the moon gave up.",
+  "story.ch5.dojo.wontTurnDown":
+    "The light won't turn down. Even the moon gave up.",
   "story.ch5.dojo.palms": "The palms have a tan.",
   "story.ch5.dojo.nightLight":
     "I'm a night-light, you know. “Scared of the dark? I've got you.”",
@@ -312,7 +313,7 @@ export const storyC5 = {
   "story.why.c5-t5": "An Echo took Halcyra's look and Prismell's lances.",
   "story.why.c5-t6": "Halcyra wants to know who it's walking in with.",
   "story.why.c5-s2": "Win Trinket's parade, and Halcyra's lens goes home.",
-  "story.why.c5-t8": "It won't turn down, and it won't say why.",
+  "story.why.c5-t8": "Prismell won't turn down, and won't say why.",
   // The Keeper's goal: its shield, then the window.
   "story.win.c5-t8":
     "Light up Prismell's heart to break its shield. Then hold the light on the big window.",

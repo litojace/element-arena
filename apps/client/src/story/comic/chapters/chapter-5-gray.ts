@@ -107,6 +107,11 @@ const YOU: ComicActor = {
   tag: true,
   spot: { x: 77, bottom: 14, height: 38 },
 };
+/** Where YOU stand while Prismell tells it all, and later is so sure. */
+const LISTENING: ComicActor = {
+  ...YOU,
+  spot: { x: 72, bottom: 14, height: 38 },
+};
 const LUMOTH: ComicActor = {
   who: "lumoth",
   pose: "idle",
@@ -130,7 +135,7 @@ const ifAnyoneSaw: ComicPanel = {
     to: { x: 12, y: -9, zoom: 1.26 },
     ms: 7000,
   },
-  actors: [{ ...prismell, spot: { x: 28, bottom: 14, height: 36 } }],
+  actors: [{ ...prismell, spot: { x: 28, bottom: 14, height: 36 } }, LISTENING],
   bubbles: [
     {
       who: "prismell",
@@ -170,6 +175,7 @@ const turnedItUp: ComicPanel = {
       tilt: -7,
       spot: { x: 26, bottom: 14, height: 38 },
     },
+    LISTENING,
   ],
   bubbles: [
     {
@@ -352,7 +358,7 @@ const somethingSang: ComicPanel = {
       mood: "focus",
       spot: { x: 30, bottom: 14, height: 35 },
     },
-    { ...YOU, spot: { x: 72, bottom: 14, height: 38 } },
+    LISTENING,
   ],
   bubbles: [
     {
@@ -392,6 +398,7 @@ const upToNoGood: ComicPanel = {
       mood: "focus",
       spot: { x: 42, bottom: 12, height: 45 },
     },
+    { ...LISTENING, tag: false, spot: { x: 73, bottom: 12, height: 41 } },
   ],
   bubbles: [
     {

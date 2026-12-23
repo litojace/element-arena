@@ -31,6 +31,7 @@ import { shadeStyle, standOf } from "./figure-shade";
 import { blink, leaveAt } from "./panel-blink";
 import {
   el,
+  fadeStill,
   feetShare,
   placedFigure,
   restShade,
@@ -123,6 +124,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     if (a.light && hasOwnShadow(a.who))
       figure.dataset.feet = String(feetShare(painted));
     figure.style.opacity = String(alphaAt(a, Infinity));
+    if (a.leaves?.inStills)
+      fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     out.push(figure);
   }

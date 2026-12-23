@@ -80,6 +80,9 @@ const nightLight: ComicPanel = {
       moods: [{ at: 2700, mood: "normal" }],
       spot: { x: 45, bottom: 18, height: 36 },
     },
+    // It tells YOU: the camera is not so close that YOU could be out of it.
+    // (No name under YOU this close: it would leave the panel.)
+    { ...YOU, tag: false, spot: { x: 71, bottom: 18, height: 38 } },
   ],
   bubbles: [
     {
