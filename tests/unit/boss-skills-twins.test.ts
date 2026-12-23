@@ -433,6 +433,26 @@ describe("Short Circuit", () => {
     expect(near.frame).toBe("cable-0");
     expect(placed.filter((p) => p.frame.startsWith("tear-"))).toHaveLength(1);
   });
+  it.each([100, 150, 205, 600])(
+    "is one whole cable before it tears, %i px long",
+    (long) => {
+      const line = { x: 700, y: 450, tx: 700 + long, ty: 450, radius: 40 },
+        { placed } = shown(false, {}, (s) => layCable(s, line, 0, {}, 0.99)),
+        ends = placed
+          .map((p) => {
+            const wide = 48 * p.scaleX! * 1.4;
+            expect(p.scaleX).toBeGreaterThan(0);
+            expect(Number.isFinite(p.scaleY)).toBe(true);
+            return [p.x - wide / 2, p.x + wide / 2];
+          })
+          .sort((a, b) => a[0] - b[0]);
+      expect(placed.every((p) => p.frame.startsWith("cable-"))).toBe(true);
+      expect(ends[0][0]).toBeCloseTo(line.x, 0);
+      for (let i = 1; i < ends.length; i++)
+        expect(ends[i][0] - ends[i - 1][1]).toBeLessThan(1);
+      expect(Math.max(...ends.map((e) => e[1]))).toBeCloseTo(line.tx, 0);
+    },
+  );
 });
 
 describe("Twin Rush", () => {

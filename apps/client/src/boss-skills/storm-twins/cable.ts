@@ -52,15 +52,23 @@ export function layCable(
         tall: thick / scale,
       });
   };
-  const ends = back ? ["cable-2", "cable-0"] : ["cable-0", "cable-2"];
-  for (let i = 0; i < count; i++) {
-    if ((i + 0.5) / count > out * 1.05) break;
-    const far = (i + 0.5) * PIECE * stretch;
-    piece(i ? "cable-1" : ends[0], far, stretch);
-    piece(i ? "cable-1" : ends[1], long - far, stretch);
+  const ends = back ? ["cable-2", "cable-0"] : ["cable-0", "cable-2"],
+    laid = (far: number) => far <= (long / 2) * out * 1.05;
+  if (side > 1)
+    for (let i = 0; i < count; i++) {
+      const far = (i + 0.5) * PIECE * stretch;
+      if (!laid(far)) break;
+      piece(i ? "cable-1" : ends[0], far, stretch);
+      piece(i ? "cable-1" : ends[1], long - far, stretch);
+    }
+  const middle = Math.min(1, long / TORN);
+  if (out >= 1) return piece(`tear-${tear}`, long / 2, middle * thick);
+  // Whole until it is all laid; then it tears.
+  for (const i of [-1, 0, 1]) {
+    const off = i * PIECE * middle;
+    if (laid(long / 2 - Math.abs(off)))
+      piece("cable-1", long / 2 + off, middle);
   }
-  if (out >= 1)
-    piece(`tear-${tear}`, long / 2, Math.min(1, long / TORN) * thick);
 }
 /** Its two long edges, at just the reach that counts. */
 function edges(stage: Stage, w: Line, color: number, alpha: number) {
