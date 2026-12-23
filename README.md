@@ -18,3 +18,8 @@ Pictures and clips of the story's finale, for review. Never merged.
     Duskveil, Kite Runner Voltkit. Taken 3 s in, bonk. already gone.
   - `sizes-and-languages.png`: the same page at five sizes, four languages,
     and with Reduce motion on.
+- `feet/`: every comic page whose figures were moved so that a row's feet are
+  on one line, before (844×390) and after (852×393), English, the page at
+  rest. A coloured line is drawn under each different height of feet (it is
+  not in the game). The seven paintings on `seven-wobbled` and
+  `tried-to-hush` hang on a rising line on purpose.
