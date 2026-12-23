@@ -28,7 +28,13 @@ import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
 import { layOver, washOf } from "./figure-wash";
 import { shadeStyle, standOf } from "./figure-shade";
-import { el, feetShare, placedFigure, restShade } from "./panel-nodes";
+import {
+  el,
+  fadeStill,
+  feetShare,
+  placedFigure,
+  restShade,
+} from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type { ComicActor, ComicPanel, ComicSound } from "./comic-types";
 
@@ -102,6 +108,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     if (a.light && hasOwnShadow(a.who))
       figure.dataset.feet = String(feetShare(painted));
     figure.style.opacity = String(alphaAt(a, Infinity));
+    if (a.leaves?.inStills)
+      fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     out.push(figure);
   }
