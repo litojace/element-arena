@@ -9,10 +9,11 @@ import { sparkle } from "./skin-fx";
 import { cycleColour } from "../animation/colour-cycle";
 
 /**
- * Rarity flourishes layered on top of each aura, so a pricier or harder-won
- * one looks grander at a glance (the idea behind prestige effects in League
- * of Legends or Fortnite's rarity tiers). Entrances and victories have none:
- * each is a scene of its own (skins/signature/).
+ * Rarity flourishes layered on top of each earned aura, so a harder-won one
+ * looks grander at a glance (the idea behind prestige effects in League of
+ * Legends or Fortnite's rarity tiers). The Shop's auras, entrances and
+ * victories have none: each is a drawing of its own (skins/auras/,
+ * skins/signature/).
  *
  *   Rare       a soft glow on the ground in the item's colour
  *   Epic       + a pulsing inner ring and rising motes
@@ -26,19 +27,6 @@ type G = Phaser.GameObjects.Graphics;
 
 /** Each piece's main and accent colours, taken from its own effect. */
 const PALETTE: Record<string, [number, number]> = {
-  "candy-aura": [0xff6fa8, 0x6fd6ff],
-  "galaxy-aura": [0xc86bff, 0x9fd8ff],
-  "retro-aura": [0xff3a5a, 0x2ff3ff],
-  "festival-aura": [0xff4f4f, 0xffd65b],
-  "garden-aura": [0xffb3cf, 0x8fe06a],
-  "winter-aura": [0xbfe8ff, 0xffffff],
-  "seaside-aura": [0xff9a76, 0x7fe0d8],
-  "steamworks-aura": [0xe0a23a, 0xffe6a6],
-  "music-aura": [0xff6fa8, 0x6fd6ff],
-  "rune-aura": [0xffd36b, 0xb48cff],
-  "borealis-aura": [0x4dffb8, 0xb48cff],
-  "firefly-aura": [0xd8ff7a, 0xfff3a0],
-  "crystal-aura": [0xb48cff, 0x8ff0ff],
   "spark-aura": [0x8edfff, 0xffe18b],
   "ember-aura": [0xff8765, 0xffd28b],
   "halo-aura": [0xffe5a0, 0xa5adff],

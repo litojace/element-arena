@@ -15,6 +15,7 @@ import { drawGoldmendFx } from "./goldmend-fx";
 import type { RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import { voidMoments } from "./void-moments-fx";
+import { lerpColor } from "./fx-timing";
 
 /**
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
@@ -84,11 +85,6 @@ export function stepParticle(p: FxParticle & { age: number }, dt: number) {
   p.y += p.vy * dt;
   p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
 }
-const lerpColor = (a: number, b: number, k: number) => {
-  const ch = (c: number, s: number) => (c >> s) & 255;
-  const mix = (s: number) => Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * k);
-  return (mix(16) << 16) | (mix(8) << 8) | mix(0);
-};
 export interface FxContext {
   /** Exact animated joint position of final accessory art coordinates. */
   mount?: (

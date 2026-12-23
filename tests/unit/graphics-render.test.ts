@@ -225,8 +225,10 @@ describe("rendering", () => {
     const tris: number[][] = [];
     const filled: number[][][] = [];
     const stroked: number[][][] = [];
+    const tints: number[] = [];
     return {
       tris,
+      tints,
       filled,
       stroked,
       renderer: { pipelines: { set() {} } },
@@ -235,6 +237,7 @@ describe("rendering", () => {
       calcMatrix: new Matrix(),
       batchTri(_: unknown, ...v: number[]) {
         tris.push(v.slice(0, 6));
+        tints.push(v[10]);
       },
       batchFillPath(path: { x: number; y: number }[]) {
         filled.push(path.map((p) => [p.x, p.y]));
@@ -311,6 +314,30 @@ describe("rendering", () => {
         [0, 10],
       ],
     ]);
+  });
+
+  it("fills each triangle of a row where it belongs, in its own color", () => {
+    // FILL_STYLE, two FILL_TRIANGLE, another FILL_STYLE and one more.
+    const p = draw(
+      [
+        ...[7, 0xff0000, 1],
+        ...[10, 0, 0, 10, 0, 0, 10],
+        ...[10, 10, 0, 10, 10, 0, 10],
+        ...[7, 0x0000ff, 1],
+        ...[10, 1, 2, 3, 4, 5, 7],
+        // What comes after a row is still read: fillCircle.
+        ...[1, 0, 100, 100, 40, 0, Math.PI * 2, 0, 0, 8],
+      ],
+      2,
+    );
+    expect(p.tris.slice(0, 3)).toEqual([
+      [0, 0, 20, 0, 0, 20],
+      [20, 0, 20, 20, 0, 20],
+      [2, 4, 6, 8, 10, 14],
+    ]);
+    expect(p.tris).toHaveLength(3 + arcSegments(80) - 1);
+    expect(p.tints[0]).toBe(p.tints[1]);
+    expect(p.tints[2]).not.toBe(p.tints[1]);
   });
 
   it("draws ellipses with the same commands as Phaser's fillEllipse", () => {
