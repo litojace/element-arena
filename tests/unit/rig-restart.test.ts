@@ -96,11 +96,8 @@ function stage(entrance: string) {
   return { rig, play, burst, rewind: () => (now = 0) };
 }
 
-/** An entrance of particles alone: the drawn scenes burst none. */
-const BURSTS = "candy-entrance";
-
 describe("a replayed entrance bursts again", () => {
-  for (const entrance of [BURSTS, "rainbow-entrance"])
+  for (const entrance of ["portal-entrance", "rainbow-entrance"])
     it(entrance, () => {
       const s = stage(entrance);
       s.play(32);
@@ -115,7 +112,7 @@ describe("a replayed entrance bursts again", () => {
     });
 
   it("restarts the greeting itself, not just its clock", () => {
-    const s = stage(BURSTS);
+    const s = stage("portal-entrance");
     s.play(1500);
     s.rewind();
     // What the stage did before: the controller alone. No new burst.
@@ -130,7 +127,7 @@ describe("a replayed entrance bursts again", () => {
   });
 
   it("clears the last play's particles", () => {
-    const s = stage(BURSTS);
+    const s = stage("portal-entrance");
     s.play(200);
     s.rig.restart();
     expect((s.rig as any).particles).toHaveLength(0);

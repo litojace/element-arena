@@ -7,11 +7,13 @@ import {
   storyCut,
   storyLeftIn,
 } from "../../apps/client/build-tools/story-cut";
+import { STORY_LINES_BY_CHAPTER } from "../../packages/shared/src/story/lines";
 
 // The iPhone app carries none of story mode's pictures, sounds or words
 // while the mode is off (apps/client/build-tools/story-cut.ts): Apple
 // reviews what is inside the app.
 const CLIENT = resolve("apps/client");
+const SHARED = resolve("packages/shared/src");
 const MEDIA = /\.(webp|png|jpe?g|svg|m4a|mp3|ogg|wav)$/;
 
 const filesIn = (dir: string) =>
@@ -42,6 +44,7 @@ async function built(cut: boolean) {
             ? `export { SOUND_FILES } from "${CLIENT}/src/sounds/sound-files.ts";
                export { ENGLISH } from "${CLIENT}/src/i18n/lines.ts";
                export { default as vi } from "${CLIENT}/src/i18n/locales/vi.ts";
+               export { STORY_LINES_BY_CHAPTER } from "${SHARED}/story/lines.ts";
                export { pictureUrl } from "${CLIENT}/src/story/comic/scenery/pictures.ts";`
             : undefined,
       },
@@ -80,6 +83,11 @@ describe("story mode's content stays out of the iPhone app", () => {
     expect(whole.code).toContain('"storymap.title"');
     expect(storyLeftIn(cut.assets)).toEqual([]);
     expect(cut.code).not.toMatch(/"storymap\.|"story\.\w/);
+    // What a story room says is in no chapter's file either.
+    const said = STORY_LINES_BY_CHAPTER.flatMap((c) => Object.values(c));
+    expect(said.length).toBeGreaterThan(0);
+    expect(said.filter((line) => !whole.code.includes(line))).toEqual([]);
+    expect(said.filter((line) => cut.code.includes(line))).toEqual([]);
     // Small sounds are written into the script: none of those either.
     const inScript = readFileSync(`${CLIENT}/src/sounds/story-turn.m4a`)
       .toString("base64")

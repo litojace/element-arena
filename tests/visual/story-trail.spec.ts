@@ -67,7 +67,7 @@ const NOW = progress(3);
 const BEFORE = (() => {
   const c1 = STORY_CHAPTERS[0];
   const state = progress(0).chapters[0];
-  const stops = trailStops(c1, state);
+  const stops = trailStops(c1, state, new Set());
   return trailNow(stops, nextStop(stops));
 })();
 
@@ -106,6 +106,34 @@ const offset = (page: Page) =>
   page
     .locator(".wt-world")
     .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
+
+/**
+ * Wait until the trail has stopped: the same offset at three readings, two
+ * frames apart or more. A glide or a drag's coast moves only when a frame is
+ * drawn, and a slow CI renderer can draw none for longer than any fixed wait
+ * (22 Dec: measured 4,182 px short of the end, 700 ms after the End key).
+ */
+async function trailStopped(page: Page) {
+  let last = NaN;
+  let same = 0;
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(
+          () =>
+            new Promise<void>((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => done())),
+            ),
+        );
+        const now = await offset(page);
+        same = now === last ? same + 1 : 0;
+        last = now;
+        return same;
+      },
+      { message: "the trail stops moving", timeout: 20_000 },
+    )
+    .toBeGreaterThanOrEqual(2);
+}
 
 /**
  * Stops (disc and stars) and the token showing over the card: none may.
@@ -171,7 +199,7 @@ for (const size of SIZES)
       // Held still before letting go: no fling, the view stays mid-trail.
       await page.waitForTimeout(200);
       await page.mouse.up();
-      await page.waitForTimeout(900);
+      await trailStopped(page);
       expect(await offset(page)).toBeLessThan(before - view!.width * 0.1);
       expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-mid-${size.name}`);
@@ -183,7 +211,7 @@ for (const size of SIZES)
       const t1 = first.locator(".wm-dot");
       await page.locator(".wt-view").focus();
       await page.keyboard.press("Home");
-      await page.waitForTimeout(700);
+      await trailStopped(page);
       const b = await t1.boundingBox();
       await page.mouse.move(b!.x + b!.width / 2, b!.y + b!.height / 2);
       await page.mouse.down();
@@ -201,7 +229,7 @@ for (const size of SIZES)
       // A tap does (back at the start: the drag may have flung the view).
       await page.locator(".wt-view").focus();
       await page.keyboard.press("Home");
-      await page.waitForTimeout(700);
+      await trailStopped(page);
       await t1.click();
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
@@ -211,7 +239,7 @@ for (const size of SIZES)
       // The end of the trail, by key.
       await page.locator(".wt-view").focus();
       await page.keyboard.press("End");
-      await page.waitForTimeout(700);
+      await trailStopped(page);
       // The end is the Keeper in the middle of what shows, not the empty
       // land past it.
       const keeper = await page

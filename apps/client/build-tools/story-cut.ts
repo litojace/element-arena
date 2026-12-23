@@ -18,6 +18,9 @@ const CONTENT = {
   picture: /\/src\/story\/.+\.(webp|png|jpe?g|svg)$/,
   sound: /\/src\/(sounds\/(.+\/)?story-[^/]+|story\/.+)\.(m4a|mp3|ogg|wav)$/,
   words: /\/src\/i18n\/areas\/story[^/]*\/[^/]+\.ts$/,
+  // The lines a story room sends, in English, a file a chapter
+  // (packages/shared/src/story/lines.ts joins them).
+  lines: /\/shared\/src\/story\/lines\/c\d+\.ts$/,
 };
 type Kind = keyof typeof CONTENT;
 
@@ -31,14 +34,22 @@ export function storyContent(id: string): Kind | undefined {
 export function storyStandIn(id: string): string | undefined {
   const kind = storyContent(id);
   if (!kind) return undefined;
-  // A picture's or sound's address: none.
-  if (kind !== "words") return `export default "";`;
-  // An area's lines: English is exported by the area's name, the other
-  // languages by default (i18n/lines.ts, i18n/locales/).
   const file = id.replace(/\?.*$/, "");
-  return basename(file) === "en.ts"
-    ? `export const ${basename(dirname(file))} = {};`
-    : `export default {};`;
+  switch (kind) {
+    // A picture's or sound's address: none.
+    case "picture":
+    case "sound":
+      return `export default "";`;
+    // An area's lines: English is exported by the area's name, the other
+    // languages by default (i18n/lines.ts, i18n/locales/).
+    case "words":
+      return basename(file) === "en.ts"
+        ? `export const ${basename(dirname(file))} = {};`
+        : `export default {};`;
+    // A chapter's lines: `C1_LINES` of lines/c1.ts.
+    case "lines":
+      return `export const ${basename(file, ".ts").toUpperCase()}_LINES = {};`;
+  }
 }
 
 /** The files of a finished build that still are story content. */

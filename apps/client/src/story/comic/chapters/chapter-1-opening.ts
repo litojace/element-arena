@@ -18,6 +18,7 @@ import type { Comic } from "../comic-types";
 
 export const CHAPTER_1_OPENING: Comic = {
   id: "ch1.opening",
+  place: { before: "c1-t1" },
   element: "earth",
   kicker: "story.ch1.kicker",
   title: "story.ch1.title",

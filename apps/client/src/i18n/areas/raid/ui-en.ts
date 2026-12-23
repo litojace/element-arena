@@ -432,7 +432,7 @@ export const raidUi = {
   "raid.cue.splitLightAll":
     "Split Light — connect both paths within 3 seconds!",
   "raid.cue.relay":
-    "Relay skylight → raider → mirrors → heart. Hit mirrors to turn them.",
+    "Relay skylight → raider → mirrors → heart. Press Turn mirror to turn them.",
   "raid.cue.chargeLocked": "Charge locked — clear the lane!",
   "raid.cue.chargeYouTeach": "You're targeted — lead the charge into a pillar!",
   "raid.cue.chargeYou": "You're targeted — bait the charge!",
@@ -680,7 +680,7 @@ export const raidUi = {
   "raid.tip.emberwing":
     "Light all three braziers together to ground Lumiwick. Solo flames last longer. Spread out for Heat Marks and save ultimates for the open heart.",
   "raid.tip.prismatail":
-    "Stand inside the skylight ring, connect to the mirror posts, and hit a mirror to turn its arrow. Save ultimates for the open heart.",
+    "Stand inside the skylight ring, connect to the mirror posts, and press Turn mirror to turn their arrows. Save ultimates for the open heart.",
   "raid.tip.somnara":
     "Call the runes, then enter their pads in order. Jump the rings and pop Dream Bubbles before three Drowsy stacks put you to sleep.",
   "raid.tip.gloomshade.later":

@@ -123,6 +123,14 @@ for (const size of SIZES)
       await expect(sheet.locator(".ui-kicker")).toHaveText(
         "Daily · new in 2 h 30 min",
       );
+      // The masthead holds both its lines: at a phone's height the English
+      // title's taller line pushed the kicker past the panel's top edge.
+      const head = await box(page, ".missions-sheet .ui-panel-head");
+      const heading = await box(page, ".missions-sheet .ui-heading");
+      expect(heading.y).toBeGreaterThanOrEqual(head.y);
+      expect(heading.y + heading.height).toBeLessThanOrEqual(
+        head.y + head.height,
+      );
       await expect(sheet.locator(".missions-sum")).toContainText("2/6 done");
       await expect(page.locator(".missions-paid")).toHaveCount(2);
       await expect(page.locator("[data-mission-change]")).toHaveCount(4);
