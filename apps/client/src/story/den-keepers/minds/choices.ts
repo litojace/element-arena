@@ -29,6 +29,8 @@ export const NEAR = 190;
 export const APART = 6;
 /** How much more hidden a place may be than the best there is. */
 const SLACK = 0.08;
+/** Up there one has room: no more than this of it is behind an ear. */
+const A_CORNER = 0.1;
 /** Who can go up a wall leaves the floor to those who can't. */
 const LEAVES_FLOOR = 0.3;
 /** This far is a real outing, units. */
@@ -223,7 +225,7 @@ function goodOf(
         ? least > 0 && here !== 0 && !climbs
           ? hides <= Math.min(most, least + slack)
           : hides === 0
-        : hides <= Math.min(most, Math.max(WELL_SEEN, least + SLACK)),
+        : hides <= Math.min(most, Math.max(A_CORNER, least + SLACK)),
     )
     .map((p) => p.slot);
 }

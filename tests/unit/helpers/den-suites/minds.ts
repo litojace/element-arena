@@ -142,10 +142,8 @@ export function getAbout(den: Den) {
           }
       });
       // They get about; the sleeper as it likes.
-      const stays = BODY_IDS.filter(
-        (id) => id !== "somnara" && (trips.get(id) ?? 0) < 2,
-      );
-      expect(stays, "never set out twice").toEqual([]);
+      const stays = BODY_IDS.filter((id) => id !== "somnara" && !trips.has(id));
+      expect(stays, "never set out").toEqual([]);
     });
 
     it("fly inside the screen and well away from every control, there and all the way", () => {

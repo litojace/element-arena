@@ -298,10 +298,10 @@ export const CABIN: RoomMap = {
     {
       id: "air-mid",
       kind: "air",
-      box: [600, 206, 1010, 440],
+      box: [536, 206, 1010, 440],
       depth: 0,
       known: "drawn",
-      why: "Free air under the mittens, warm from the fire.",
+      why: "Free air under the mittens, from the stocking to the curtain, warm from the fire.",
     },
     {
       id: "air-window",
