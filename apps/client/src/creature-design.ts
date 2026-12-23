@@ -34,7 +34,7 @@ import { eyeDepthFor, irisColour, irisDepthSvg } from "./skins/eye-depth";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
-import { creatureParts, frontPartOrder } from "./creature-part-order";
+import { creatureParts, frontPartOrder } from "./art/creature-part-order";
 import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";

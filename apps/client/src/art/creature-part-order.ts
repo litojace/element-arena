@@ -1,9 +1,9 @@
 import type { CharacterId } from "@arena/shared";
-import { redesignOf } from "./champion-redesign/registry";
-import type { CreaturePart } from "./creature-design";
+import { redesignOf } from "../champion-redesign/registry";
+import type { CreaturePart } from "../creature-design";
 
 /** A champion's parts, from back to front in the front view. The side and
- * back views' order is `profilePartOrder` (creature-profile.ts). */
+ * back views' order is `profilePartOrder` (../creature-profile.ts). */
 export const creatureParts: CreaturePart[] = [
   "tail",
   "wings",
