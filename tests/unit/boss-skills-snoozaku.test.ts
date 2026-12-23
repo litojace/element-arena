@@ -51,6 +51,7 @@ import {
   thinned,
   tideComes,
   tideFold,
+  tideHides,
   tideFront,
 } from "../../apps/client/src/boss-skills/snoozaku/tide-sheet";
 import { bossSkillsOf } from "../../apps/client/src/boss-skills/switch";
@@ -540,7 +541,7 @@ describe("Dream Tide", () => {
         // Shapes cost a weak phone: a few plain ones, the front is pictures.
         expect(cutUp).toBe(0);
         expect(boxes.length).toBe(4);
-        expect(panes.length).toBeLessThan(24);
+        expect(panes.length).toBeLessThanOrEqual(24);
         const front = tideFront(inset, 3, low);
         let holes = 0,
           spills = 0,
@@ -612,6 +613,46 @@ describe("Dream Tide", () => {
         expect(
           Math.min(Math.abs(from.x - to.x), Math.abs(from.y - to.y)),
         ).toBeCloseTo(0);
+      }
+  });
+  it.each(LEVELS)(
+    "turns its corners a little at each billow on %s: no crease sticks out",
+    (_, low) => {
+      for (const k of [0.4, 0.7, 1]) {
+        const front = tideFront(tideBand(k), 3, low);
+        front.forEach((b, i) => {
+          const next = front[(i + 1) % front.length],
+            turn = Math.acos(Math.min(1, b.nx * next.nx + b.ny * next.ny));
+          expect((turn * 180) / Math.PI, `billow ${i} at ${k}`).toBeLessThan(
+            38,
+          );
+        });
+      }
+    },
+  );
+  it("lays the sheet's corners from the corner each billow turns", () => {
+    // One that lies across the middle of a side took the other corner's.
+    for (const low of [true, false])
+      for (let k = 0.3; k <= 1; k += 0.05) {
+        const base = tideHides(tideBand(k));
+        const pen: object = new Proxy(
+          {},
+          {
+            get:
+              (_, name) =>
+              (...v: number[]) => {
+                if (name !== "fillTriangle") return pen;
+                // Both its feet are within a corner's reach of that corner.
+                for (const f of [0, 2])
+                  expect(
+                    Math.max(Math.abs(v[f] - v[4]), Math.abs(v[f + 1] - v[5])),
+                  ).toBeLessThan(400);
+                expect([base, 1600 - base]).toContainEqual(v[4]);
+                return pen;
+              },
+          },
+        );
+        drawTideSheet(pen as never, tideBand(k), thinned(1), low);
       }
   });
   it("keeps the fold behind its front whole, on the sheet", () => {

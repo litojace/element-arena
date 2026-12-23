@@ -13,8 +13,10 @@ type Pen = Phaser.GameObjects.Graphics;
 type Point = { x: number; y: number };
 const W = 1600,
   H = 900,
-  /** How round its corners are (px). */
-  CORNER = 130,
+  /** How round its corners are (px): several billows share the turn. */
+  CORNER = 210,
+  /** How long a side's two end billows are, beside about 1 for the others. */
+  END = 0.62,
   /** The billows stand on the sheet's edge, so far behind the front (px). */
   DIP = 18,
   /**
@@ -53,9 +55,10 @@ interface Billows {
   rise: number;
 }
 function startsOf(count: number, seed: number): number[] {
-  const long = Array.from(
-      { length: count },
-      (_, i) => 0.45 + 1.1 * hash((seed + i) * 3 + 5) + (i % 3 ? 0 : 0.75),
+  const long = Array.from({ length: count }, (_, i) =>
+      i === 0 || i === count - 1
+        ? END
+        : 0.45 + 1.1 * hash((seed + i) * 3 + 5) + (i % 3 ? 0 : 0.75),
     ),
     whole = long.reduce((sum, w) => sum + w, 0);
   let at = 0;
@@ -73,7 +76,7 @@ const billowsOf = (
 const FRONT = billowsOf(15, 8, 0.36),
   /** On Low fewer and longer ones, as high. */
   FRONT_LOW = billowsOf(11, 6, 0.28),
-  FOLDS = billowsOf(14, 7, 0.28, 200);
+  FOLDS = billowsOf(15, 8, 0.28, 200);
 
 /** The sides of the court clockwise: the corner each starts in, and its way. */
 const SIDES = [
@@ -169,8 +172,9 @@ export function drawTideSheet(
         from.y,
         to.x,
         to.y,
-        from.x < W / 2 ? base : W - base,
-        from.y < H / 2 ? base : H - base,
+        // It faces away from the corner it turns.
+        nx > 0 ? base : W - base,
+        ny > 0 ? base : H - base,
       );
 }
 /** The plain rectangles' edge: from there out the sheet hides the court. */
