@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Lumoth | _same_ | Okay! You're brighter than you look. You can fly with me. |
-| Lumoth | It won't turn down. Even the moon gave up. | The light won't turn down. Even the moon gave up. |
+| Lumoth | _same_ | The light won't turn down. Even the moon gave up. |
 | Lumoth | _same_ | The palms have a tan. |
 
 ### Dojo · after stage T1 · night-light
@@ -642,7 +642,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | An Echo took Halcyra's look and Prismell's lances. |
 | card | _same_ | Halcyra wants to know who it's walking in with. |
 | card | _same_ | Win Trinket's parade, and Halcyra's lens goes home. |
-| card | _same_ | It won't turn down, and it won't say why. |
+| card | _same_ | Prismell won't turn down, and won't say why. |
 
 ### What wins the Keeper's stage, its briefing's goal
 

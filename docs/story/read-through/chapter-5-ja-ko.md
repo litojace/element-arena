@@ -607,9 +607,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | 常夜灯 | _same_ | 수면등 |
 | title | _same_ | 返品不可 | _same_ | 반품 불가 |
 | title | _same_ | 誰も聞かなかった | _same_ | 아무도 안 물어봤어요 |
-| title | _same_ | あと一枚 | 한 장 남았어요 | 마지막 사진 한 장 |
-| title | _same_ | 見せ場どろぼう、一回目 | 한 번이에요 | 주인공 뺏기 1회 |
-| title | _same_ | 見せ場どろぼう、二回目 | 두 번째예요 | 주인공 뺏기 2회 |
+| title | _same_ | あと一枚 | _same_ | 마지막 사진 한 장 |
+| title | _same_ | 見せ場どろぼう、一回目 | _same_ | 주인공 뺏기 1회 |
+| title | _same_ | 見せ場どろぼう、二回目 | _same_ | 주인공 뺏기 2회 |
 | title | _same_ | 毎日磨いてる | _same_ | 매일 광내요 |
 | title | _same_ | 拾ったもん勝ち | _same_ | 주운 쪽이 임자 |
 | title | _same_ | カワセミ | _same_ | 물총새 |

@@ -607,15 +607,15 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | La lamparita de noche | _same_ | 小夜灯 |
 | title | _same_ | Sin devolución | _same_ | 不退不换 |
 | title | _same_ | Nadie preguntó | _same_ | 没人问过 |
-| title | _same_ | Queda una foto | 只剩一张 | 只剩一张照片 |
-| title | Va una | Ya va una | 抢风头，第一次 | 第一次抢风头 |
-| title | Van dos | Ya van dos | 抢风头，第二次 | 第二次抢风头 |
+| title | _same_ | Queda una foto | _same_ | 只剩一张照片 |
+| title | _same_ | Ya va una | _same_ | 第一次抢风头 |
+| title | _same_ | Ya van dos | _same_ | 第二次抢风头 |
 | title | _same_ | Pulido a diario | _same_ | 天天抛光 |
-| title | Yo lo vi primero | Lo encontré, es mío | _same_ | 谁捡到归谁 |
+| title | _same_ | Lo encontré, es mío | _same_ | 谁捡到归谁 |
 | title | _same_ | El martín pescador | _same_ | 翠鸟 |
 | title | _same_ | Nada de fotos, cariño | _same_ | 亲爱的，禁止拍照 |
 | title | _same_ | Una piedra muy buena | _same_ | 很好很好的石头 |
-| title | Qué gran fiesta | ¡Qué gran fiesta! | _same_ | 史上最棒的派对 |
+| title | _same_ | ¡Qué gran fiesta! | _same_ | 史上最棒的派对 |
 | title | _same_ | Primero, a dormir | _same_ | 先睡一觉 |
 
 ### The stages' names, at the end of a briefing's first line

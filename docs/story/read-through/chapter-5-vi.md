@@ -607,15 +607,15 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Cái Đèn Ngủ |
 | title | _same_ | Không Đổi Trả |
 | title | _same_ | Chưa Ai Hỏi Cả |
-| title | Còn Đúng Một Tấm | Còn Một Tấm Hình |
-| title | Lần Một | Một Lần Rồi Đó |
-| title | Lần Hai | Hai Lần Rồi Đó |
+| title | _same_ | Còn Một Tấm Hình |
+| title | _same_ | Một Lần Rồi Đó |
+| title | _same_ | Hai Lần Rồi Đó |
 | title | _same_ | Đánh Bóng Mỗi Ngày |
 | title | _same_ | Ai Nhặt Được Thì Giữ |
 | title | _same_ | Chim Bói Cá |
 | title | _same_ | Cấm Chụp Hình, Cưng À |
 | title | _same_ | Cục Đá Đẹp Lắm |
-| title | Tiệc Vui Nhất | Bữa Tiệc Vui Nhất |
+| title | _same_ | Bữa Tiệc Vui Nhất |
 | title | _same_ | Ngủ Một Giấc Đã |
 
 ### The stages' names, at the end of a briefing's first line

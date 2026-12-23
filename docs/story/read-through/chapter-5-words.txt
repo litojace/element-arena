@@ -1489,7 +1489,7 @@ zh: 赢下Trinket的换装游行，拿回Halcyra的镜片。
 ja: Trinketのパレードで勝って、Halcyraのレンズを取り戻そう。
 ko: Trinket의 퍼레이드에서 이겨 Halcyra의 렌즈를 되찾아요.
 = story.why.c5-t8 | card
-en: It won't turn down, and it won't say why.
+en: Prismell won't turn down, and won't say why.
 vi: Prismell không chịu giảm sáng, mà cũng không nói vì sao.
 es: Prismell no quiere bajar la luz ni decir por qué.
 zh: Prismell不肯调暗，也不肯说为什么。
