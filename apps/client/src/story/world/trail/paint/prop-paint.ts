@@ -6,6 +6,7 @@
  * the low western sun and longer farther off.
  */
 import { castShade, type Ctx } from "../../../comic/scenery/paint/brush";
+import { COILWORKS_DRAW } from "./coilworks/draw";
 import { GARDENS_DRAW } from "./gardens/draw";
 import type { Burner, Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
@@ -21,6 +22,7 @@ const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...SHALLOWS_DRAW,
   ...GARDENS_DRAW,
   ...PEAKS_DRAW,
+  ...COILWORKS_DRAW,
   ...HEIGHTS_DRAW,
 };
 

@@ -23,7 +23,7 @@ const tree = (kind: PropKind, along: number, back: number, size = 1) =>
 export const GARDENS_SCENES = {
   // The jetty: Tidefin's boat tied up, the quay's first lantern.
   jetty: [
-    far("rowboat", -350, 14, 1),
+    far("mooredBoat", -350, 14, 1),
     lantern(-140),
     far("rowHouse", 181, 14, 1, "houses"),
     tree("cherry", -180, 26, 1.05),

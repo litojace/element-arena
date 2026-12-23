@@ -34,7 +34,7 @@ import {
 } from "../../../../comic/scenery/paint/round-floor";
 import type { TrailFrame } from "../trail-frame";
 import type { Placement } from "../trail-placement";
-import { planeAt } from "./high-steps";
+import { planeAt } from "../trail-camera";
 import type { Zone } from "./zones";
 
 const BRONZE: RGB = hex("#b98a4e");

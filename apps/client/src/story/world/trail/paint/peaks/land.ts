@@ -23,14 +23,16 @@ import { HORIZON_Y } from "../trail-camera";
 import { SHOWN_H, TRAIL_H, type TrailFrame } from "../trail-frame";
 import { placeScenes } from "../trail-placement";
 import { road } from "../trail-road";
-import { layGround } from "./cover";
+import { layGround } from "../laid-ground";
+import { groundAt } from "./cover";
 import { emberRain } from "./embers";
 import { festivalRing, shutFlight, terraceStair } from "./high-steps";
 import { peaksRoad } from "./road-look";
 import { farSlope, slopes, wallShade } from "./slopes";
 import { skyTerrace, stepsX } from "./terrace";
 import { wishWall } from "./wish-wall";
-import { coversAt, zoneOf, zonesOf, type Cover } from "./zones";
+import { coversAt, zoneOf } from "../zones";
+import { BACK_Y, peaksZones, type Cover } from "./zones";
 
 /** Thin smoke over the dusk: across, down, how long, how thick. */
 const SMOKE = [
@@ -79,7 +81,7 @@ const LYING: Readonly<
 function ground(c: Ctx, frame: TrailFrame) {
   const { layout, w } = frame;
   const { placements } = placeScenes(frame);
-  const zones = zonesOf(frame);
+  const zones = peaksZones(frame);
   const wall = zoneOf(zones, "wishWall"),
     ring = zoneOf(zones, "brazierRing"),
     stair = zoneOf(zones, "terraceStair"),
@@ -89,13 +91,14 @@ function ground(c: Ctx, frame: TrailFrame) {
   farSlope(c, edge - 40);
   slopes(c, zones);
   if (wall) wishWall(c, wall);
-  layGround(c, zones, edge);
+  const laid = (x: number, y: number) => groundAt(zones, x, y);
+  layGround(c, BACK_Y, edge, laid);
   if (deck) {
     c.save();
     c.beginPath();
     c.rect(0, deck.y + 60, w, TRAIL_H);
     c.clip();
-    layGround(c, zones, w);
+    layGround(c, BACK_Y, w, laid);
     c.restore();
   }
   for (const z of [wall, stair]) if (z) wallShade(c, z.x0 + 26, z.x1 - 26);

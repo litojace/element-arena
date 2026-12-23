@@ -74,6 +74,38 @@ const RING_KNOWN: Record<string, string[]> = {
     "stop 17: bush 19",
     "stop 19: rock 25",
   ],
+  // Laid before these chapters' comics were as many as they are now; their
+  // own branches move them at their next painting.
+  c2: [
+    "stop 4: scallop 57",
+    "stop 5: mooring 12",
+    "stop 11: reeds 47",
+    "stop 11: seedling 63",
+  ],
+  c3: [
+    "stop 2: shrub 47",
+    "stop 2: shrub 40",
+    "stop 2: topiaryCat 59",
+    "stop 4: topiaryCat 25",
+    "stop 5: topiaryCat 51",
+    "stop 5: lilyPond 50",
+    "stop 6: stoneLantern 3",
+    "stop 6: lilyPond 51",
+    "stop 8: shrub 54",
+    "stop 8: lilyPond 52",
+    "stop 10: stoneLantern 9",
+    "stop 10: shrub 20",
+    "stop 10: shrub 40",
+    "stop 11: shrub 20",
+    "stop 13: shrub 36",
+    "stop 15: lilyPond 50",
+    "stop 16: lilyPond 53",
+    "stop 16: topiaryCat 59",
+    "stop 17: topiaryCat 17",
+    "stop 19: shrub 19",
+    "stop 22: topiaryCat 0",
+  ],
+  c4: ["stop 6: cloudSheep 40"],
 };
 
 describe("the story trails' painted pictures", () => {
