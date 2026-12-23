@@ -162,7 +162,7 @@ export const storyC3 = {
   "story.ch3.wick.thanks": "It's lit! Thank you. I'm less scared now.",
   // Panel 6: the teahouse.
   "story.ch3.teahouse.title": "Hush",
-  "story.ch3.teahouse.which": "Which match?",
+  "story.ch3.teahouse.which": "What match? I asked about Inkpurr!",
   "story.ch3.teahouse.hush": "Yes. Also, hush. Teahouse rules.",
   "story.ch3.teahouse.oldFights":
     "Those are Echoes, left by old tussles. Not Inkpurr's copies.",

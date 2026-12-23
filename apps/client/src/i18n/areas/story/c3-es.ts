@@ -6,7 +6,7 @@ import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.win.c3-t8":
-    "Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él.",
+    "Pégale al que tiene sombra. Si se apaga todo, no pegues: llévale luz y no te alejes.",
   "story.ch3.gardener.title": "El jardinero",
   "story.ch3.teahouse.hintTitle": "Una pista",
   "story.ch3.workshop.backOnTitle": "En su lugar",
@@ -130,7 +130,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Las copias movieron todo. Nadie encuentra su propia puerta.",
   "story.ch3.row.thisOne": "Es esta. Casi seguro.",
   "story.ch3.row.winThemBack": "Si ganamos, nos devuelven la cara. ¿Vamos?",
-  "story.ch3.maze.title": "Tinta corrida",
+  "story.ch3.maze.title": "Bordes borrosos",
   "story.ch3.maze.echoesOnRoof":
     "Ecos de algún amistoso viejo. Primero ellos. Luego, el que no sonríe.",
   "story.ch3.wick.title": "Quien enciende los faroles",
@@ -140,7 +140,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.guard": "¿Me cuidas la ventana? Solo un ratito.",
   "story.ch3.wick.thanks": "¡Encendió! Gracias. Ya me da menos miedo.",
   "story.ch3.teahouse.title": "Silencio",
-  "story.ch3.teahouse.which": "¿Cuál partida?",
+  "story.ch3.teahouse.which": "¿Cuál partida? ¡Pregunté por Inkpurr!",
   "story.ch3.teahouse.hush": "Sí. Y silencio. Reglas de la casa de té.",
   "story.ch3.teahouse.oldFights":
     "Esos son Ecos: los dejaron viejos amistosos. No son copias de Inkpurr.",

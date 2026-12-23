@@ -6,7 +6,7 @@ import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.win.c3-t8":
-    "그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 멈추고, 빛을 비추며 곁에 있어요.",
+    "그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 그만 때리고, 빛을 비추며 곁을 지켜요.",
   "story.ch3.gardener.title": "정원사",
   "story.ch3.teahouse.hintTitle": "힌트 하나",
   "story.ch3.workshop.backOnTitle": "다시 붙었다",
@@ -16,7 +16,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.before.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
   "story.ch3.before.count":
-    "지금은 어긋나 있어요. 키퍼 둘이 자기 음을 찾았어요. 다섯이 남았어요.",
+    "지금은 어긋나 있어요. 키퍼 둘이 자기 음을 되찾았어요. 다섯이 남았어요.",
   "story.ch3.previously":
     "지난 이야기: 바닷물이 돌아왔어요. 옛날에 한 정원사가 울림을 고쳤대요.",
   "story.ch3.before.rowed":
@@ -33,7 +33,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.heardOfYou": "산을 앉힌 게 그쪽이군요.",
   "story.ch3.row.witnesses": "저는 Shadopus예요. 팔은 여덟, 목격자는 없음.",
   "story.ch3.row.game":
-    "분신들이 놀재요. 모두의 얼굴을 바꿔 놓을 테니 자기를 찾아보래요.",
+    "분신들이 놀재요. 모두 얼굴을 바꿔 놓을 테니, 각자 자기를 찾아보래요.",
   "story.ch3.gardener.stay": "제 불빛 안에 있어요. 여기선 다들 길을 잃거든요.",
   "story.ch3.gardener.evenTheMaze": "미로도 길을 잃어요.",
   "story.ch3.gardener.ask":
@@ -87,7 +87,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gate.doesntAsk": "게다가 “무서웠어요?” 하고 묻지도 않죠.",
   "story.ch3.gate.lantern": "밝은 칸에 서 있어요. 랜턴은 제가 들게요.",
   "story.ch3.gate.didntRun": "끝까지 들고 있었어요. “왁”도 안 했어요.",
-  "story.ch3.gate.proud": "봤어요. 제 눈 전부로요.",
+  "story.ch3.gate.proud": "봤어요. 눈이란 눈은 다 뜨고요.",
   "story.ch3.gate.darkFirst":
     "등불 마당이 제일 먼저 어두워졌어요. 진짜 Inkpurr는 분명 거기 있어요.",
   "story.ch3.gate.bringMyLight": "그럼 제 불빛을 가져가요. 제가 앞장설게요.",
@@ -134,12 +134,13 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.guard": "창문 좀 지켜 줄래요? 잠깐이면 돼요.",
   "story.ch3.wick.thanks": "불이 켜졌어요! 고마워요. 이제 덜 무서워요.",
   "story.ch3.teahouse.title": "쉿",
-  "story.ch3.teahouse.which": "무슨 결말이요?",
+  "story.ch3.teahouse.which": "무슨 결말이요? Inkpurr 얘길 물었는데요!",
   "story.ch3.teahouse.hush": "네. 그리고 쉿. 찻집 규칙이에요.",
   "story.ch3.teahouse.oldFights":
     "저건 옛 대련이 남긴 에코예요. Inkpurr의 분신이 아니에요.",
   "story.ch3.workshop.title": "두고 간 것",
-  "story.ch3.workshop.goodSide": "너무하네요. 그쪽보다 저쪽이 더 잘 나왔어요.",
+  "story.ch3.workshop.goodSide":
+    "너무하네요. 본인보다 그림자가 더 잘 나왔어요.",
   "story.ch3.roof.title": "길 잃은 아이",
   "story.ch3.roof.never": "아무도 저를 무서워한 적이 없어요. 한 번도요.",
   "story.ch3.roof.lost": "어둠 속의 그것이 되고 싶었어요. 길 잃은 애 말고요.",
@@ -175,9 +176,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.note.mi": "미~",
   "story.ch3.note.witnesses": "팔 여덟. 랜턴 여덟. 목격자 여러분, 안녕.",
   "story.ch3.note.oneShadow":
-    "등불이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.",
+    "랜턴이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.",
   "story.ch3.noteBack":
-    "“미”의 키퍼가 자기 음을 찾았어요. 이제 셋. 넷이 남았어요.",
+    "“미”의 키퍼가 자기 음을 되찾았어요. 이제 셋. 넷이 남았어요.",
   "story.ch3.yawn.title": "말하다 말고",
   "story.ch3.yawn.notYet": "…아직은 아니에요.",
   "story.ch3.yawn.bo": "와—",
