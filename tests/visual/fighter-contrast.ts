@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /** Relative luminance (WCAG) of an sRGB colour, and the contrast of two. */
 const relLum = ([r, g, b]: number[]) => {
@@ -23,7 +23,7 @@ export const hex = (n: number) => [n >> 16, (n >> 8) & 255, n & 255];
  * whose luminance differs from the court's by 30 or more, and the
  * luminance contrast of its mean colour against the court's.
  */
-export async function fighterContrast(page: Page) {
+async function fighterContrast(page: Page) {
   return page.evaluate(async () => {
     const game = (window as any).__spireGame;
     const scene = game.scene.getScene("arena");
@@ -117,4 +117,85 @@ export async function fighterContrast(page: Page) {
       };
     });
   });
+}
+
+/** One idle sway, there and back (FighterRig.render: sin(now / 430)), ms. */
+const IDLE_CYCLE = 2 * Math.PI * 430;
+/** Readings taken over one sway. */
+const READINGS = 6;
+const mean = (values: number[]) =>
+  values.reduce((sum, v) => sum + v, 0) / values.length;
+const lum = ([r, g, b]: number[]) => 0.3 * r + 0.59 * g + 0.11 * b;
+
+/**
+ * Every fighter in view, its reading averaged over one whole idle sway: one
+ * pose alone moves the share that stands out by up to 0.03 either way.
+ * The poses are picked on the fighters' own clock (`feelClock`), so a slow
+ * runner reads the same ones. `poses` keeps each reading, for the log.
+ */
+export async function readFighters(page: Page) {
+  type Reading = Awaited<ReturnType<typeof fighterContrast>>[number];
+  const readings = new Map<string, Reading[]>();
+  const clock = () =>
+    (window as any).__spireGame.scene.getScene("arena").feelClock as number;
+  const start = await page.evaluate(clock);
+  for (let i = 0; i < READINGS; i++) {
+    await page.waitForFunction(
+      (at) =>
+        (window as any).__spireGame.scene.getScene("arena").feelClock >= at,
+      start + (i * IDLE_CYCLE) / READINGS,
+    );
+    for (const f of await fighterContrast(page))
+      if (f.n > 60) readings.set(f.id, [...(readings.get(f.id) ?? []), f]);
+  }
+  return [...readings].map(([id, all]) => {
+    const color = (of: "fighter" | "court") =>
+      [0, 1, 2].map((k) => mean(all.map((f) => f[of][k])));
+    const fighter = color("fighter"),
+      court = color("court");
+    return {
+      id: id.slice(0, 10),
+      n: Math.round(mean(all.map((f) => f.n))),
+      seen: +mean(all.map((f) => f.seen)).toFixed(3),
+      poses: all.map((f) => +f.seen.toFixed(3)),
+      contrast: +contrast(fighter, court).toFixed(2),
+      fighterLum: Math.round(lum(fighter)),
+      courtLum: Math.round(lum(court)),
+    };
+  });
+}
+
+/** The share of the hero that stands out, once it is `character` instead. */
+export async function readHeroAs(page: Page, character: string) {
+  await page.evaluate((character) => {
+    const w = window as any;
+    const hero = w.__spireArena.heroes()[0];
+    Object.assign(hero, { character, hp: hero.maxHp ?? hero.hp });
+    w.__spireStep(0);
+  }, character);
+  // Its rig is rebuilt for the new champion: read it once it shows.
+  await page.waitForFunction((character) => {
+    const rig = (window as any).__spireGame.scene
+      .getScene("arena")
+      .rigs.get("me");
+    return rig?.character === character && rig.root.visible;
+  }, character);
+  const hero = (await readFighters(page)).find((f) => f.id === "me");
+  expect(hero, `the hero as ${character} is in view`).toBeDefined();
+  return hero!.seen;
+}
+
+/**
+ * The Echoes among `fighters` stand out from the court: each one by at least
+ * `each`, and all of them together. A zone whose Echoes wear a wash
+ * (spireEchoTint) asks more of each, so a wash gone faint fails here.
+ */
+export function expectEchoesRead(
+  fighters: Awaited<ReturnType<typeof readFighters>>,
+  each = 0.58,
+) {
+  const echoes = fighters.filter((f) => f.id.startsWith("echo"));
+  expect(echoes.length).toBeGreaterThanOrEqual(1);
+  for (const f of echoes) expect(f.seen, f.id).toBeGreaterThan(each);
+  expect(mean(echoes.map((f) => f.seen))).toBeGreaterThan(0.6);
 }
