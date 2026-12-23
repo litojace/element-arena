@@ -49,7 +49,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.appleReveal": "¿Te registraste con Apple?",
   "welcome.auth.apple": "Continuar con Apple",
   "welcome.auth.unavailable":
-    "Ahorita no se puede iniciar sesión. Intenta más tarde.",
+    "Ahora no se puede iniciar sesión. Intenta más tarde.",
   "welcome.auth.signingIn": "Iniciando sesión…",
   "welcome.auth.appleFailed": "No se pudo iniciar sesión con Apple.",
   "welcome.auth.guest.wait": "Preparando tu pase de invitado…",
@@ -79,7 +79,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.block.kicker": "Bloquear jugador",
   "welcome.block.title": "¿Bloquear a {name}?",
   "welcome.block.friends": "Amigos",
-  "welcome.block.friendsWhat": "Se elimina, con sus solicitudes",
+  "welcome.block.friendsWhat": "Sale de tu lista, y se borran sus solicitudes",
   "welcome.block.requests": "Solicitudes e invitaciones",
   "welcome.block.requestsWhat": "Ya no te puede mandar ninguna",
   "welcome.block.plaza": "la Plaza",
@@ -89,7 +89,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.block.confirm": "Bloquear",
   "welcome.photo.needAccount": "Crea una cuenta para usar tu propia foto.",
   "welcome.photo.saveFailed": "No se pudo guardar esa foto.",
-  "welcome.avatar.pick": "Elige un avatar de la biblioteca.",
+  "welcome.avatar.pick": "Elige un avatar de la galería.",
   "welcome.photoReport.kicker": "Reportar una foto",
   "welcome.photoReport.title": "¿Reportar la foto de {name}?",
   "welcome.photoReport.what": "Qué pasa",
@@ -107,7 +107,7 @@ const lines: Lines<typeof welcome> = {
     "Los niveles y temporadas aún no están disponibles.",
   "welcome.missions.unavailable": "Las misiones aún no están disponibles.",
   "welcome.accounts.unavailable": "Las cuentas no están disponibles.",
-  "welcome.records.failed": "Ahorita no se pudieron cargar tus récords.",
+  "welcome.records.failed": "No se pudieron cargar tus récords.",
   "welcome.ranks.failed": "No se pudo cargar la clasificación.",
   "welcome.ranks.friendsFailed":
     "No se pudieron cargar los rangos de tus amigos.",
@@ -127,7 +127,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.friends.onlyFriends":
     "Solo los amigos pueden ver las partidas del otro.",
   "welcome.friends.incoming.one":
-    "{name} quiere ser tu amigo. Abre Amigos para responder.",
+    "{name} quiere agregarte. Abre Amigos para responder.",
   "welcome.friends.incoming.other":
     "{count} jugadores quieren ser tus amigos. Abre Amigos para responder.",
   "welcome.report.needLogin": "Inicia sesión para reportar un problema.",
@@ -152,16 +152,17 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.send": "Enviar reporte",
   "welcome.report.thanks": "¡Gracias! Tu reporte les llegó a los admins.",
   "welcome.report.failed": "No se pudo enviar el reporte.",
-  "welcome.shards.gained": "+{got} Void Shards · {fighter} {have}/{need}",
+  "welcome.shards.gained":
+    "+{got} Fragmentos del Vacío · {fighter} {have}/{need}",
   "welcome.shards.ready":
-    "+{got} Void Shards · {fighter} {have}/{need}: Mítico listo para desbloquear",
+    "+{got} Fragmentos del Vacío · {fighter} {have}/{need}: Mítico listo para desbloquear",
   "welcome.rival.beat": "¡Venciste a un rival! +{coins} monedas",
   "welcome.cup.points": "+{got} puntos de Copa · {points} este finde",
-  "welcome.cup.prize": "Copa de Finde: #{place} · +{coins} monedas",
+  "welcome.cup.prize": "Copa del Finde: #{place} · +{coins} monedas",
   "welcome.cup.prizeShards":
-    "Copa de Finde: #{place} · +{coins} monedas, +{shards} Void Shards",
+    "Copa del Finde: #{place} · +{coins} monedas, +{shards} Fragmentos del Vacío",
   "welcome.cup.prizeChampion":
-    "¡Campeón de la Copa de Finde! +{coins} monedas, +{shards} Void Shards y el marco de la Copa es tuyo",
+    "¡Ganaste la Copa del Finde! +{coins} monedas, +{shards} Fragmentos del Vacío y el marco de la Copa es tuyo",
   "welcome.bounty.claimed": "Recompensa cobrada: +{coins} monedas",
   "welcome.bounty.onYou":
     "¡{wins} victorias seguidas! Hay recompensa por ti: {coins} monedas",
@@ -174,12 +175,12 @@ const lines: Lines<typeof welcome> = {
     "Una partida cortita contra un bot Fácil. Muévete, esquiva y usa tus habilidades.",
   "welcome.guide.raid.title": "Derrota a Cragmuff",
   "welcome.guide.raid.hint":
-    "Tu primer jefe. Solito está bien: tienes un auto-revivir.",
+    "Tu primer jefe. Por tu cuenta está bien: tienes una autorreanimación.",
   "welcome.guide.wear.title": "Equipa tu primer premio",
   "welcome.guide.wear.hint":
-    "Cragmuff te da una entrada. Póntela en el Clóset.",
+    "Cragmuff te da una entrada. Póntela en el Vestidor.",
   "welcome.guide.lead":
-    "Unos minutos para ver lo que trae el juego. En el orden que quieras; sáltate los que quieras.",
+    "Unos minutos para ver lo que trae el juego. Ve en el orden que prefieras y sáltate lo que quieras.",
   "welcome.guide.leadDone":
     "Todo listo: ya probaste todo lo que un jugador nuevo necesita. ¡A divertirse!",
   "welcome.guide.done": "Hecho",
@@ -187,10 +188,11 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.goAria": "{step}: ir",
   "welcome.guide.opensAt": "Se abre en el nivel {level}",
   "welcome.guide.footDone": "{count} de {total} hechos",
-  "welcome.guide.footHidden": "{count} de {total} hechos · oculta en el Lobby",
+  "welcome.guide.footHidden":
+    "{count} de {total} hechos · guía oculta en el Lobby",
   "welcome.guide.hide": "Ocultar guía",
   "welcome.guide.show": "Mostrar en el Lobby",
-  "welcome.guide.complete": "Primeros pasos completos. ¡Estás listo!",
+  "welcome.guide.complete": "Primeros pasos completos. ¡A jugar!",
   "welcome.guide.progressToast": "Primeros pasos · {count} de {total} hechos",
   "welcome.tour.play.title": "Presiona JUGAR para pelear",
   "welcome.tour.play.text":
@@ -277,7 +279,7 @@ const lines: Lines<typeof welcome> = {
     "1v1, Equipos 2v2 o Todos contra todos (3–4 jugadores). Comparte el código de sala; tus amigos pueden unirse o ver.",
   "welcome.help.raids.title": "Raids de jefe",
   "welcome.help.raids.text":
-    "Únete en equipo (1–4 jugadores) contra un jefe gigante. Antes de pelear, cada uno elige {picks} de {offer} ritos. Quédate junto a un aliado caído para revivirlo. Los jefes más fáciles le dan un auto-revivir a quien va solo.",
+    "Únete en equipo (1–4 jugadores) contra un jefe gigante. Antes de pelear, cada uno elige {picks} de {offer} ritos. Quédate junto a un aliado caído para reanimarlo. Los jefes más fáciles le dan una autorreanimación a quien va por su cuenta.",
   "welcome.help.spire.title": "La Spire",
   "welcome.help.spire.text":
     "Una escalada, piso por piso, contra oleadas de Ecos y un jefe en la cima de cada zona. Elige una bendición tras cada piso; los pisos superados se guardan al instante.",
@@ -295,12 +297,12 @@ const lines: Lines<typeof welcome> = {
     "El camino de la temporada: juega para subir sus tiers y desbloquear marcos y premios.",
   "welcome.help.ranks.title": "Rangos",
   "welcome.help.ranks.text":
-    "Las partidas contra otros jugadores cambian tu puntuación. Sube de Sprout a Legend: el título de cada nivel es tuyo para siempre.",
-  "welcome.help.shop.title": "Tienda y Clóset",
+    "Las partidas contra otros jugadores cambian tus puntos. Sube de Sprout a Legend: el título de cada rango es tuyo para siempre.",
+  "welcome.help.shop.title": "Tienda y Vestidor",
   "welcome.help.shop.text":
-    "Gasta monedas en skins y looks. Ponte lo que tengas, premios de raid incluidos, en el Clóset.",
+    "Gasta monedas en skins y estilos. Ponte lo que tengas, premios de raid incluidos, en el Vestidor.",
   "welcome.help.social": "Plaza y amigos",
-  "welcome.help.social.lead": "Jueguen juntos, o nomás pasen el rato.",
+  "welcome.help.social.lead": "Jueguen juntos, o solo pasen el rato.",
   "welcome.help.plaza.title": "La Plaza",
   "welcome.help.plaza.text":
     "Pasea con otros jugadores, usa gestos y chatea. Plaza Hoy tiene misioncitas diarias (un gol, una vuelta, atrapar orbes que caen) que dan monedas.",
@@ -432,7 +434,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.sent.to.change": "Enviamos un enlace a",
   "welcome.sent.to.unconfirmed": "Tu cuenta espera el enlace que enviamos a",
   "welcome.sent.note.signup":
-    "Tócalo para confirmar tu cuenta y luego inicia sesión. En un móvil con la app, el enlace abre TussleTails.",
+    "Tócalo para confirmar tu cuenta y luego inicia sesión. En un celular con la app, el enlace abre TussleTails.",
   "welcome.sent.note.reset": "Tócalo para elegir una contraseña nueva.",
   "welcome.sent.note.change":
     "Tócalo para terminar el cambio. Si tu dirección anterior también recibe uno, confirma los dos. Mientras, inicia sesión con tu email actual.",

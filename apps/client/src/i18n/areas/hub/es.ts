@@ -34,7 +34,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.pvp": "Contra jugadores",
   "hub.modes.more": "Más formas de jugar",
   "hub.modes.new": "Nuevo",
-  "hub.modes.last": "Lo último",
+  "hub.modes.last": "Último jugado",
   "hub.modes.quick": "Partida rápida",
   "hub.modes.quick.line": "Un jugador, o un bot tras 20\u00a0s",
   "hub.modes.duel": "Duelo 1v1",
@@ -43,9 +43,9 @@ const lines: Lines<typeof hub> = {
   "hub.modes.teams.line": "En equipo · bots en los huecos",
   "hub.modes.teams.party": "Tu grupo en un lado · bots llenan el resto",
   "hub.modes.ffa": "Todos contra todos",
-  "hub.modes.ffa.line": "Todos contra todos · con bots",
+  "hub.modes.ffa.line": "Cada quien a lo suyo · con bots",
   "hub.modes.ffa.party": "Tu grupo de 3–4, cada quien a lo suyo",
-  "hub.modes.ffa.party2": "Vosotros dos + dos bots, cada quien a lo suyo",
+  "hub.modes.ffa.party2": "Ustedes dos + dos bots, cada quien a lo suyo",
   "hub.modes.ffa.ask.three":
     "Solo nosotros = un todos contra todos de 3, cada uno elige. Con bots = entra un bot para ser cuatro.",
   "hub.modes.roulette": "Ruleta",
@@ -132,8 +132,8 @@ const lines: Lines<typeof hub> = {
   "hub.pick.hiddenNote": "Sus luchadores se ven al empezar",
   "hub.pick.skills": "Habilidades",
   "hub.pick.fighters": "Luchadores",
-  "hub.pick.range.close": "Cuerpo a cuerpo",
-  "hub.pick.range.long": "A distancia",
+  "hub.pick.range.close": "De cerca",
+  "hub.pick.range.long": "De lejos",
   "hub.modes.roulette.party": "Tu grupo, luchadores al azar · bots opcionales",
   "hub.modes.roulette.party4": "Tu grupo de cuatro, luchadores al azar",
   "hub.modes.tag.2to4": "2–4 jugadores",
@@ -145,7 +145,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.roulette.us": "Solo nosotros",
   "hub.modes.roulette.bots": "Con bots",
   "hub.pick.roulette.textUs":
-    "Cada ronda todos reciben un luchador al azar. Sin bots: solo vuestra peña.",
+    "Cada ronda todos reciben un luchador al azar. Sin bots: solo ustedes.",
   "hub.pick.roulette.title": "Luchadores al azar",
   "hub.pick.roulette.text":
     "Cada ronda todos reciben un luchador al azar. Cuando estén listos, los bots llenan los huecos.",
@@ -175,8 +175,8 @@ const lines: Lines<typeof hub> = {
   "hub.rail.ranks": "Rangos",
   "hub.rail.friends": "Amigos",
   "hub.stage.aria": "Tu luchador",
-  "hub.stage.poke": "Pica a tu luchador",
-  "hub.stage.pokeHost": "Pica al luchador de {name}",
+  "hub.stage.poke": "Dale un toquecito a tu luchador",
+  "hub.stage.pokeHost": "Dale un toquecito al luchador de {name}",
   "hub.stage.previous": "Luchador anterior",
   "hub.stage.next": "Siguiente luchador",
   "hub.cards.aria": "Hoy",
@@ -194,10 +194,10 @@ const lines: Lines<typeof hub> = {
   "hub.seat.kick": "Sacar",
   "hub.seat.kick.aria": "Saca a {name} del grupo",
   "hub.seat.kick.title": "¿Sacar a {name} del grupo?",
-  "hub.seat.kick.seat": "Su sitio",
+  "hub.seat.kick.seat": "Su lugar",
   "hub.seat.kick.seatWhat": "Queda libre para alguien nuevo",
   "hub.seat.kick.back": "¿Puede volver?",
-  "hub.seat.kick.backWhat": "Solo si le invitas otra vez",
+  "hub.seat.kick.backWhat": "Solo con otra invitación",
   "hub.seat.kick.confirm": "Sacar",
   "hub.ready.yes": "listo",
   "hub.ready.no": "no está listo",
@@ -205,7 +205,7 @@ const lines: Lines<typeof hub> = {
   "hub.party.bar.aria":
     "Tu grupo: quién está, quién puede unirse, ronda de listos",
   "hub.party.chip.show": "Ver tu grupo ({n}/4)",
-  "hub.party.chip.hide": "Recoger tu grupo",
+  "hub.party.chip.hide": "Ocultar tu grupo",
   "hub.party.rejoin": "Volver a la sala",
   "hub.party.leave": "Salir del grupo",
   "hub.party.size": "Grupo · {n}/4",
@@ -226,7 +226,7 @@ const lines: Lines<typeof hub> = {
   "hub.party.inviteSent": "Invitación al grupo enviada.",
   "hub.party.they": "Esa persona",
   "hub.party.yourLeader": "Tu líder",
-  "hub.party.kicked": "{name} salió del grupo.",
+  "hub.party.kicked": "{name} ya no está en el grupo.",
   "hub.party.kickFailed": "No se pudo sacar a esa persona.",
   "hub.party.promoted": "{name} ahora lidera el grupo.",
   "hub.party.promoteFailed": "No se pudo pasar el liderazgo.",
@@ -252,10 +252,10 @@ const lines: Lines<typeof hub> = {
   "hub.golden.on": "Hora Dorada {times}× · {time}",
   "hub.golden.soon": "Hora Dorada en {time}",
   "hub.golden.title":
-    "Hora Dorada: de viernes a domingo, de 6 a 9 PM hora del Pacífico. Las partidas contra jugadores dan el doble de monedas y Void Shards.",
+    "Hora Dorada: de viernes a domingo, de 6 a 9 PM hora del Pacífico. Las partidas contra jugadores dan el doble de monedas y Fragmentos del Vacío.",
   "hub.streak": "Racha {n}",
   "hub.streak.bounty":
-    "{n} victorias seguidas contra jugadores. Hay recompensa por ti: {coins} monedas y {shards} Void Shards para quien te gane.",
+    "{n} victorias seguidas contra jugadores. Hay recompensa por ti: {coins} monedas y {shards} Fragmentos del Vacío para quien te gane.",
   "hub.streak.soon":
     "{n} victorias seguidas contra jugadores. Una más y habrá recompensa por ti.",
   "hub.quick.nobody": "Nadie más está en línea ahora",
@@ -277,7 +277,7 @@ const lines: Lines<typeof hub> = {
   "hub.quick.fightBot": "Pelear con bot {seconds}",
   "hub.quick.keep": "Seguir buscando",
   "hub.quick.stopped":
-    "La partida rápida se detuvo mientras el juego estaba cerrado. Presiona Jugar para buscar de nuevo.",
+    "La partida rápida se detuvo mientras el juego estaba cerrado. Presiona JUGAR para buscar de nuevo.",
   "hub.drawer.name": "Tu nombre visible",
   "hub.drawer.namePlaceholder": "Escribe tu nombre",
   "hub.drawer.code": "Código de sala",
@@ -290,7 +290,7 @@ const lines: Lines<typeof hub> = {
     "Inicia sesión para unirte a la sala {code}. Entrarás directo.",
   "hub.play.picking": "está eligiendo modo",
   "hub.play.leaderStarts":
-    "Tu líder inicia la partida. Sal del grupo para jugar solito.",
+    "Tu líder inicia la partida. Sal del grupo para jugar por tu cuenta.",
   "hub.play.partyRoom":
     "En grupo, elige una sala: 1v1, 2v2, Todos contra todos o Raid de jefe.",
   "hub.play.partyBig":
@@ -299,9 +299,9 @@ const lines: Lines<typeof hub> = {
   "hub.gift.failed": "No se pudo tomar el regalo. Intenta de nuevo.",
   "hub.gift.tomorrow": "Regalo de mañana: {gift}",
   "hub.gift.waiting": "El regalo de hoy te espera en el Lobby: {gift}",
-  "hub.honor": "👏 {from} dijo GG: +1 honor ({n})",
+  "hub.honor": "👏 {from} dijo GG: +1 aplauso ({n})",
   "hub.honor.next":
-    "👏 {from} dijo GG: +1 honor ({n}) · {left} más para {coins} monedas",
+    "👏 {from} dijo GG: +1 aplauso ({n}) · {left} más para {coins} monedas",
   "hub.honor.someone": "Un jugador",
   "hub.achievement":
     "Logro desbloqueado: {name}. Su título ya es tuyo para lucirlo.",
@@ -346,12 +346,12 @@ const lines: Lines<typeof hub> = {
   "hub.room.banner.teams": "Empieza cuando los cuatro estén listos",
   "hub.room.banner.ffa": "Todos contra todos · 3 o 4 jugadores",
   "hub.room.arcadeRules":
-    "Las reglas semanales son fijas. El rating PvP va aparte.",
+    "Las reglas semanales son fijas. Los puntos PvP van aparte.",
   "hub.room.note.spireSolo": "Una autorreanimación por piso",
   "hub.room.note.revive": "Párate cerca de tus aliados para reanimarlos",
   "hub.room.note.spireSaved": "Cada piso superado se guarda",
   "hub.room.note.raidSolo": "Una autorreanimación en solitario",
-  "hub.room.note.rating": "Aparte del rating PvP",
+  "hub.room.note.rating": "Aparte de los puntos PvP",
   "hub.room.note.duel": "La partida empieza cuando ambos estén listos.",
   "hub.room.note.ffa":
     "Gana quien llegue primero a {n} rondas. Empieza cuando todos estén listos (3 o 4 jugadores).",
@@ -375,7 +375,7 @@ const lines: Lines<typeof hub> = {
   "hub.room.menu": "Menú de la sala",
   "hub.room.aria": "Sala de {mode}",
   "hub.room.watching": "Viendo la sala {code}",
-  "hub.room.watch.title": "Asiento de primera fila",
+  "hub.room.watch.title": "Asiento en primera fila",
   "hub.room.watch.text":
     "Verás la partida en vivo en cuanto todos estén listos.",
   "hub.room.watch.who": "Viendo: {names}.",
@@ -465,7 +465,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.inParty.title": "Estás en un grupo de {n}",
   "hub.modes.inParty.line":
     "Los modos solo son para una persona. Sal del grupo para jugarlos; tus amigos siguen juntos.",
-  "hub.modes.raid.solo": "Tú solo contra un jefe",
+  "hub.modes.raid.solo": "Tú contra un jefe",
   "hub.modes.spire.party": "Súbela en equipo",
   "hub.modes.alone.title": "Primero arma tu grupo",
   "hub.modes.alone.line":
@@ -475,7 +475,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.leaveAsk.line":
     "Jugarás solo. Tus amigos siguen en el grupo sin ti.",
   "hub.pick.botSeat": "Bot",
-  "hub.pick.botSeatLine": "Entra cuando estéis listos",
+  "hub.pick.botSeatLine": "Entra cuando todos estén listos",
   "hub.pick.yourParty": "Tu grupo",
   "hub.pick.foe": "Te enfrentas a",
   "hub.pick.goodPicks": "Buenas opciones aquí",

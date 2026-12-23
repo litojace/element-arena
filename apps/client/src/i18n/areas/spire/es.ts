@@ -96,7 +96,7 @@ const lines: Lines<typeof spire> = {
   "spire.route.zone": "Zona {zone}",
   "spire.route.cleared": "{n} / {total} superados",
   "spire.route.label": "Ver un piso",
-  "spire.route.camp": "Campo",
+  "spire.route.camp": "Refugio",
   "spire.route.floor": "Piso {floor}, {kind}, {state}",
   "spire.route.floorCheckpoint":
     "Piso {floor}, {kind}, {state}, punto de control",
@@ -142,13 +142,13 @@ const lines: Lines<typeof spire> = {
   "spire.nudge.yours": "La Spire es tuya",
   "spire.nudge.best": "Récord: piso {floor}",
   "spire.nudge.start": "¡A escalar!",
-  "spire.nudge.toGo.one": "A {n} piso · récord {best}",
-  "spire.nudge.toGo.other": "A {n} pisos · récord {best}",
+  "spire.nudge.toGo.one": "Falta {n} piso · récord {best}",
+  "spire.nudge.toGo.other": "Faltan {n} pisos · récord {best}",
   "spire.nudge.title": "Piso {floor} → título",
-  "spire.brief.floorLabel": "Briefing del piso",
-  "spire.brief.bossLabel": "Briefing del piso de jefe",
+  "spire.brief.floorLabel": "Preparación del piso",
+  "spire.brief.bossLabel": "Preparación del piso de jefe",
   "spire.brief.lead":
-    "Los Ecos son copias sombrías de los luchadores, con todas sus habilidades. Lee sus preparaciones como en una partida y vence cada oleada para abrir la escalera.",
+    "Los Ecos son copias sombrías de los luchadores, con todas sus habilidades. Fíjate cuándo cargan sus ataques, como en una partida, y vence cada oleada para abrir la escalera.",
   "spire.brief.bossLead": "La cima de {zone}: {lead}",
   "spire.brief.newAttacks": "Ataques nuevos",
   "spire.brief.readsYou": "Te lee.",
@@ -176,9 +176,9 @@ const lines: Lines<typeof spire> = {
     "Vence al élite del piso {floor} y, hasta que conquistes la zona, tus escaladas empiezan desde el piso {next}.",
   "spire.brief.bossMeta": "Piso de jefe · empieza en {time} · {who}",
   "spire.brief.climbMeta": "Escalando desde el piso {floor} · {who}",
-  "spire.brief.ready": "Estoy listo",
-  "spire.brief.readyBoss": "Estoy listo — a pelear contra {boss}",
-  "spire.brief.readyClimb": "Estoy listo — empezar la escalada",
+  "spire.brief.ready": "¡Listo!",
+  "spire.brief.readyBoss": "¡Listo! A pelear contra {boss}",
+  "spire.brief.readyClimb": "¡Listo! A escalar",
   "spire.plan.wave": "Oleada {n}",
   "spire.plan.captain": "El capitán",
   "spire.plan.captainLine": "{captain} · usa {borrowed} ({hint})",
@@ -191,7 +191,7 @@ const lines: Lines<typeof spire> = {
   "spire.pick.chosen": "Bendición elegida",
   "spire.pick.label": "{heading}, sigue el piso {floor}",
   "spire.pick.labelCatchUp":
-    "{heading}, bendición de control {round} de {of}, sigue el piso {floor}",
+    "{heading}, bendición del punto de control {round} de {of}, sigue el piso {floor}",
   "spire.pick.kicker": "Sigue el piso {floor}",
   "spire.pick.kickerCatchUp": "Punto de control · bendición {round} de {of}",
   "spire.pick.timer": "Tiempo para elegir",
@@ -268,53 +268,53 @@ const lines: Lines<typeof spire> = {
   "spire.tip.top": "Piso {floor} superado: tu cima, por ahora.",
   "spire.zone.1.name": "Coliseo de Raids",
   "spire.zone.1.ascendant": "Cragmuff Ascendido",
-  "spire.zone.1.guide": "La raid de Cragmuff, paso a paso",
+  "spire.zone.1.guide": "El raid de Cragmuff, paso a paso",
   "spire.zone.1.bossLead":
-    "Cragmuff, evolucionado. Las reglas de su raid siguen igual (haz que embista contra los pilares, golpea el núcleo cuando se abra), pero más intensas: ataques nuevos, combos y menos aberturas.",
+    "Cragmuff, evolucionado. Las reglas de su raid siguen igual (haz que embista contra los pilares, golpea el núcleo cuando se abra), pero más intensas: ataques nuevos, combos y menos oportunidades de atacar.",
   "spire.zone.1.bossReads":
-    "Las erupciones caen donde sueles esquivar, quedarte quieto para atacar atrae un pisotón, un golpe puede volverse otro ataque a la mitad (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Las erupciones caen donde sueles esquivar, atacar sin moverte atrae un pisotón, un golpe puede volverse otro ataque a la mitad (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.2.name": "Laguna",
   "spire.zone.2.ascendant": "Tidelotl Ascendido",
-  "spire.zone.2.guide": "La raid de Tidelotl, paso a paso",
+  "spire.zone.2.guide": "El raid de Tidelotl, paso a paso",
   "spire.zone.2.bossLead":
-    "Tidelotl, evolucionado. Las reglas de su raid siguen igual (atrae su clavado a una isla, compartan las islas cuando sube la marea, revienta las burbujas), pero más intensas: ataques nuevos, combos y menos aberturas.",
+    "Tidelotl, evolucionado. Las reglas de su raid siguen igual (atrae su zambullida a una isla, compartan las islas cuando sube la marea, revienta las burbujas), pero más intensas: ataques nuevos, combos y menos oportunidades de atacar.",
   "spire.zone.2.bossReads":
-    "Los géiseres brotan donde sueles esquivar, quedarte quieto para atacar atrae una Línea de Géiseres, un clavado puede hundirse y volverse géiseres (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Los géiseres brotan donde sueles esquivar, atacar sin moverte atrae una Fila de Géiseres, una zambullida puede hundirse y volverse géiseres (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.3.name": "Patio de Faroles",
   "spire.zone.3.ascendant": "Inkpurr Ascendido",
-  "spire.zone.3.guide": "La raid de Inkpurr, paso a paso",
+  "spire.zone.3.guide": "El raid de Inkpurr, paso a paso",
   "spire.zone.3.bossLead":
-    "Inkpurr, evolucionado. Las reglas de su raid siguen igual (encuentra al real por su sombra bajo la luz de los faroles, mantén los faroles encendidos, nunca le pegues a una copia), pero más intensas: ataques nuevos, combos y menos aberturas.",
+    "Inkpurr, evolucionado. Las reglas de su raid siguen igual (encuentra al real por su sombra bajo la luz de los faroles, mantén los faroles encendidos, nunca le pegues a una copia), pero más intensas: ataques nuevos, combos y menos oportunidades de atacar.",
   "spire.zone.3.bossReads":
-    "Los zarpazos caen donde sueles esquivar y sus charcos de luz de luna quedan lejos de ahí, quedarte quieto para atacar atrae un zarpazo, una embestida puede hundirse en la oscuridad y volverse un zarpazo (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Los zarpazos caen donde sueles esquivar y sus charcos de luz de luna quedan lejos de ahí, atacar sin moverte atrae un zarpazo, una embestida puede hundirse en la oscuridad y volverse un zarpazo (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.4.name": "Cubierta de Nubes",
   "spire.zone.4.ascendant": "Snoozaku Ascendido",
-  "spire.zone.4.guide": "La raid de Snoozaku, paso a paso",
+  "spire.zone.4.guide": "El raid de Snoozaku, paso a paso",
   "spire.zone.4.bossLead":
-    "Snoozaku, evolucionado. Las reglas de su raid siguen igual (el Soñador canta las runas, pisa las placas en orden, salta los anillos de arrullo, despierta a quien se duerma), pero más intensas: dos Soñadores que ven la mitad de las runas cada uno, una Marea de Sueños que solo el Vidente puede leer (canta la única placa despierta), combos y menos aberturas.",
+    "Snoozaku, evolucionado. Las reglas de su raid siguen igual (el Soñador anuncia las runas, pisa las plataformas en orden, salta los anillos de arrullo, despierta a quien se duerma), pero más intensas: dos Soñadores que ven la mitad de las runas cada uno, una Marea Onírica que solo el Vidente puede leer (anuncia la única plataforma despierta), combos y menos oportunidades de atacar.",
   "spire.zone.4.bossReads":
-    "Las estrellas caen donde sueles esquivar, quedarte quieto para atacar atrae estrellas, un Trompazo puede volverse Estrellas Fugaces (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Las estrellas caen donde sueles esquivar, atacar sin moverte atrae estrellas, un Trompazo puede volverse una Lluvia de Estrellas (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.5.name": "Atrio del Sol",
   "spire.zone.5.ascendant": "Prismell Ascendido",
-  "spire.zone.5.guide": "La raid de Prismell, paso a paso",
+  "spire.zone.5.guide": "El raid de Prismell, paso a paso",
   "spire.zone.5.bossLead":
-    "Prismell, evolucionado. Las reglas de su raid siguen igual (pásense el rayo de sol de uno a otro, gira los espejos con Girar espejo, lleva la luz a su corazón para romper el escudo, aparta la vista de su Destello), pero más intensas: un Eclipse mueve el tragaluz (el relevo vuelve a empezar desde la nueva ventana), un Prisma Umbrío que solo se limpia con luz pasada por un compañero a un paso, combos y menos aberturas.",
+    "Prismell, evolucionado. Las reglas de su raid siguen igual (pásense el rayo de sol de uno a otro, gira los espejos con Girar espejo, lleva la luz a su corazón para romper el escudo, aparta la vista de su Destello), pero más intensas: un Eclipse mueve el tragaluz (el relevo vuelve a empezar desde la nueva ventana), un Prisma Umbrío que solo se limpia con luz pasada por un compañero a un paso, combos y menos oportunidades de atacar.",
   "spire.zone.5.bossReads":
-    "Los halos se cierran sobre el lugar al que sueles esquivar, quedarte quieto para atacar atrae una Lanza de Prisma, una Lanza de Prisma puede curvarse en un Aplastahalo (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Los halos se cierran sobre el lugar al que sueles esquivar, atacar sin moverte atrae una Lanza Prisma, una Lanza Prisma puede curvarse en un Halo Aplastante (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.6.name": "Terraza del Cielo",
   "spire.zone.6.ascendant": "Lumiwick Ascendido",
-  "spire.zone.6.guide": "La raid de Lumiwick, paso a paso",
+  "spire.zone.6.guide": "El raid de Lumiwick, paso a paso",
   "spire.zone.6.bossLead":
-    "Lumiwick, evolucionado. Las reglas de su raid siguen igual (enciendan los tres braseros a la vez para derribarlo, golpea su corazón expuesto, salta sus anillos de fuego, no pises el suelo en llamas), pero más intensas: una Ráfaga Apagavelas apaga un brasero si nadie está en su anillo, las Mechas Unidas atan braseros que solo prenden si cada anillo atado está ocupado, vuelve a volar tras cada derribo, combos y menos aberturas.",
+    "Lumiwick, evolucionado. Las reglas de su raid siguen igual (enciendan los tres braseros a la vez para derribarlo, golpea su corazón expuesto, salta sus anillos de fuego, no pises el suelo en llamas), pero más intensas: un Vendaval Apagavelas apaga un brasero si nadie está en su anillo, las Mechas Unidas atan braseros que solo prenden si cada anillo atado está ocupado, vuelve a volar tras cada derribo, combos y menos oportunidades de atacar.",
   "spire.zone.6.bossReads":
-    "Las brasas caen donde sueles esquivar, quedarte quieto para atacar atrae un picado, un picado puede volverse una Ráfaga Apagavelas (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Las brasas caen donde sueles esquivar, atacar sin moverte atrae una picada, una picada puede volverse un Vendaval Apagavelas (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.7.name": "Anillo Conductor",
   "spire.zone.7.ascendant": "Storm Twins Ascendidos",
-  "spire.zone.7.guide": "La raid de los Storm Twins, paso a paso",
+  "spire.zone.7.guide": "El raid de los Storm Twins, paso a paso",
   "spire.zone.7.bossLead":
-    "Fizz y Crackle, evolucionados. Las reglas de su raid siguen igual (mantén sus dos barras de vida parejas y acábalos juntos, salta el Rayo Enlace, junta signos opuestos cuando la Polaridad te marque), pero más intensas: una Carga Espejo que solo el signo contrario puede descargar, así que el grupo se divide entre los gemelos, un Cortocircuito que el grupo comparte parándose juntos sobre el rayo, combos y menos aberturas.",
+    "Fizz y Crackle, evolucionados. Las reglas de su raid siguen igual (mantén sus dos barras de vida parejas y acábalos juntos, salta el Rayo Enlace, junta signos opuestos cuando la Polaridad te marque), pero más intensas: una Carga Espejo que solo el signo contrario puede descargar, así que el grupo se divide entre los gemelos, un Cortocircuito que el grupo comparte parándose juntos sobre el rayo, combos y menos oportunidades de atacar.",
   "spire.zone.7.bossReads":
-    "Los rayos en cadena caen donde sueles esquivar, quedarte quieto para atacar atrae un Trueno, una Embestida Doble puede volverse un Rayo Enlace (se ve completo), y persiguen a quien se arrodilla para reanimar.",
+    "Los rayos en cadena caen donde sueles esquivar, atacar sin moverte atrae un Trueno, una Carga Gemela puede volverse un Rayo Enlace (se ve completo), y persiguen a quien se arrodilla para reanimar.",
   "spire.floor.1.name": "La Puerta del Eco",
   "spire.floor.2.name": "Hileras de Polvo",
   "spire.floor.3.name": "Escalones de Pizarra",
@@ -364,7 +364,7 @@ const lines: Lines<typeof spire> = {
   "spire.floor.52.name": "Escalones de Ceniza",
   "spire.floor.53.name": "Hileras de Braseros",
   "spire.floor.54.name": "Sala de Brasas",
-  "spire.floor.55.name": "El Ruedo del Picado",
+  "spire.floor.55.name": "El Ruedo de la Picada",
   "spire.floor.56.name": "Terraza de Faroles",
   "spire.floor.57.name": "Carrera del Viento Alto",
   "spire.floor.58.name": "Coro de Llamas",
@@ -380,23 +380,23 @@ const lines: Lines<typeof spire> = {
   "spire.floor.69.name": "Escalera de Tormentas",
   "spire.floor.5.description":
     "Capitán Eco Wombolder · refuerzos y ataques de erupción",
-  "spire.floor.10.description": "Ataques nuevos: Carga Avalancha, Doble Golpe",
+  "spire.floor.10.description": "Ataques nuevos: Carga Avalancha, Golpe Doble",
   "spire.floor.15.description":
     "Capitán Eco Glacelle · refuerzos y ráfagas de burbujas",
   "spire.floor.20.description":
-    "Ataques nuevos: Muro Rompeolas, Línea de Géiseres",
+    "Ataques nuevos: Muro de Olas, Fila de Géiseres",
   "spire.floor.25.description":
     "Capitán Eco Duskveil · refuerzos y manos atrapadoras",
   "spire.floor.30.description": "Ataques nuevos: Anochecer, Zarpazo Sombrío",
   "spire.floor.35.description":
     "Capitán Eco Mystowl · refuerzos y estrellas fugaces",
-  "spire.floor.40.description": "Ataques nuevos: Sueño Gemelo, Marea de Sueños",
+  "spire.floor.40.description": "Ataques nuevos: Sueño Doble, Marea Onírica",
   "spire.floor.45.description":
     "Capitán Eco Halcyra · refuerzos y lanzas de prisma",
   "spire.floor.50.description": "Ataques nuevos: Eclipse, Prisma Umbrío",
   "spire.floor.55.description": "Capitán Eco Cindrake · refuerzos y una picada",
   "spire.floor.60.description":
-    "Ataques nuevos: Ráfaga Apagavelas, Mechas Unidas",
+    "Ataques nuevos: Vendaval Apagavelas, Mechas Unidas",
   "spire.floor.65.description":
     "Capitán Eco Coilemur · refuerzos y marcas de polaridad",
   "spire.floor.70.description": "Ataques nuevos: Carga Espejo, Cortocircuito",
@@ -418,7 +418,7 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.focus.name": "Enfoque",
   "spire.blessing.focus.text": "Tus habilidades se enfrían {v} más rápido.",
   "spire.blessing.focus.tag": "Enfriamiento",
-  "spire.blessing.surge.name": "Subidón",
+  "spire.blessing.surge.name": "Carga Rápida",
   "spire.blessing.surge.text": "Carga tu definitiva {v} más rápido.",
   "spire.blessing.surge.tag": "Definitiva",
   "spire.blessing.rally.name": "Al Rescate",
@@ -442,8 +442,8 @@ const lines: Lines<typeof spire> = {
     "¡Las erupciones te persiguen, no te detengas!",
   "spire.mechanic.bubbles.borrowed": "las ráfagas de burbujas de Tidelotl",
   "spire.mechanic.bubbles.hint":
-    "esquiva las burbujas lentas o revuéntalas: si te pegan, te inmovilizan",
-  "spire.mechanic.bubbles.cue": "¡Vienen burbujas, esquívalas o revuéntalas!",
+    "esquiva las burbujas lentas o reviéntalas: si te pegan, te inmovilizan",
+  "spire.mechanic.bubbles.cue": "¡Vienen burbujas, esquívalas o reviéntalas!",
   "spire.mechanic.hands.borrowed": "las manos atrapadoras de Inkpurr",
   "spire.mechanic.hands.hint":
     "el piso se oscurece como un tablero de ajedrez: pisa una casilla iluminada antes de que las manos se cierren",
@@ -452,7 +452,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.stars.hint":
     "cae un anillo de marcas con una estrella sobre ti: sal de su círculo antes de que caiga",
   "spire.mechanic.stars.cue":
-    "¡Estrellas fugaces, sal de la estrella bajo tus pies!",
+    "¡Lluvia de Estrellas! ¡Sal de la estrella bajo tus pies!",
   "spire.mechanic.lances.borrowed": "las lanzas de prisma de Prismell",
   "spire.mechanic.lances.hint":
     "tres carriles rojos salen del capitán en abanico, uno hacia ti: hazte a un lado hacia un hueco antes de que disparen",
@@ -463,9 +463,9 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.dive.cue": "¡Picada! ¡Sal del carril rojo!",
   "spire.mechanic.polarity.borrowed": "la polaridad de los Storm Twins",
   "spire.mechanic.polarity.hint":
-    "a todos les toca + o −: ponte junto a un signo contrario (si vas solo, pisa la placa contraria) antes de que descargue",
+    "a todos les toca + o −: ponte junto a un signo contrario (si vas solo, pisa la plataforma contraria) antes de que descargue",
   "spire.mechanic.polarity.cue": "¡Polaridad, busca el signo contrario!",
-  "spire.how.solo.title": "Tú solo, piso a piso",
+  "spire.how.solo.title": "Por tu cuenta, piso a piso",
   "spire.how.party.title": "{n} de {seats} escaladores",
   "spire.how.party.elite":
     "Un grupo empieza tras un élite solo si todos lo han vencido.",
