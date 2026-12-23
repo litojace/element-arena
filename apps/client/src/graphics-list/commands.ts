@@ -19,4 +19,6 @@ export const COMMAND = {
   ROTATE: 18,
   GRADIENT_FILL_STYLE: 21,
   GRADIENT_LINE_STYLE: 22,
+  /** Ours, not Phaser's: a still drawing (stills.ts) and its id, x, y, alpha. */
+  STILL: 100,
 } as const;

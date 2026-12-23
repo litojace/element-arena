@@ -1,62 +1,21 @@
-import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import { PathPoints } from "../../apps/client/src/graphics-list/path-points";
+import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
 import {
   fillCut,
   strokePath,
-  type ShapePipeline,
 } from "../../apps/client/src/graphics-list/vertices";
+import {
+  Earcut,
+  TransformMatrix,
+  phaserLib,
+  pipeline,
+} from "./phaser-pipeline";
 
 /**
  * Phaser's own pipeline, not a stand-in: what the game writes into its vertex
  * buffer is held to what Phaser's functions write there, to the byte.
  */
-const require = createRequire(import.meta.url),
-  MultiPipeline = require("phaser/src/renderer/webgl/pipelines/MultiPipeline"),
-  TransformMatrix = require("phaser/src/gameobjects/components/TransformMatrix"),
-  Earcut = require("phaser/src/geom/polygon/Earcut");
-
-/** Small, so that paths run over its end and flush it part-way. */
-const CAPACITY = 60,
-  BYTES = 28;
-
-/** One of Phaser's pipelines without a screen, and every flush it made. */
-function pipeline() {
-  const p = Object.create(MultiPipeline.prototype),
-    buffer = new ArrayBuffer(CAPACITY * BYTES),
-    flushed: { vertices: number[]; batches: number[][] }[] = [];
-  Object.assign(p, {
-    renderer: { whiteTexture: {}, maxTextures: 16, pipelines: { set() {} } },
-    currentShader: { vertexComponentCount: 7, vertexSize: BYTES },
-    vertexCount: 0,
-    vertexCapacity: CAPACITY,
-    vertexViewF32: new Float32Array(buffer),
-    vertexViewU32: new Uint32Array(buffer),
-    calcMatrix: new TransformMatrix(),
-    fillTint: { TL: 0xff112233, TR: 0x80445566, BL: 0x40778899, BR: 1 },
-    strokeTint: { TL: 0xffaabbcc, TR: 0x80ddeeff, BL: 0x40123456, BR: 2 },
-    polygonCache: [],
-    prevQuad: [0, 0, 0, 0, 0],
-    firstQuad: [0, 0, 0, 0, 0],
-    batch: [],
-    currentBatch: null,
-    currentTexture: null,
-    currentUnit: 0,
-    flush() {
-      flushed.push({
-        vertices: [...new Uint32Array(buffer, 0, this.vertexCount * 7)],
-        batches: this.batch.map((b: any) => [b.start, b.count, b.unit]),
-      });
-      this.vertexCount = 0;
-      this.batch.length = 0;
-      this.currentBatch = null;
-      this.currentTexture = null;
-      this.currentUnit = 0;
-    },
-  });
-  return { p: p as ShapePipeline, flushed };
-}
-
 let seed = 20261223;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 /** A path anywhere, some of its points on top of each other. */
@@ -132,6 +91,41 @@ describe("shapes written straight into Phaser's vertex buffer", () => {
         new TransformMatrix(),
         view,
       );
+    }
+    ours.p.flush();
+    phasers.p.flush();
+    expect(phasers.flushed.length).toBeGreaterThan(100);
+    expect(ours.flushed).toEqual(phasers.flushed);
+  });
+
+  it("draws the same boxes and triangles as Phaser's calls for them", () => {
+    const ours = pipeline(),
+      phasers = pipeline(),
+      draw = commandDrawer(phaserLib);
+    for (let i = 0; i < 300; i++) {
+      const at = Array.from({ length: 6 }, () => random() * 300),
+        view = anyView(),
+        width = random() * 6,
+        colour = Math.floor(random() * 0xffffff),
+        tint = phaserLib.Renderer.WebGL.Utils.getTintAppendFloatAlpha(
+          colour,
+          0.5,
+        );
+      for (const t of [phasers.p.fillTint, phasers.p.strokeTint])
+        Object.assign(t, { TL: tint, TR: tint, BL: tint, BR: tint });
+      const styles = [7, colour, 0.5, 6, width, colour, 0.5];
+      draw(
+        [...styles, 3, ...at.slice(0, 4), 10, ...at, 11, ...at],
+        ours.p,
+        view,
+        1,
+      );
+      const p = phasers.p as any,
+        none = new TransformMatrix();
+      p.tempTriangle = Array.from({ length: 4 }, () => ({}));
+      p.batchFillRect(...at.slice(0, 4), none, view);
+      p.batchFillTriangle(...at, none, view);
+      p.batchStrokeTriangle(...at, width, none, view);
     }
     ours.p.flush();
     phasers.p.flush();

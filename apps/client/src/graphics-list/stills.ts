@@ -1,0 +1,142 @@
+import type Phaser from "phaser";
+import type { DrawCommands } from "./draw-commands";
+import { MOST_SCALE } from "./paths";
+import type { ShapePipeline } from "./vertices";
+
+/**
+ * Still drawings: what stands on the court without changing (a hedge, a wall
+ * of crystal, a fleck of foam that only drifts). It is cut into triangles
+ * once, where drawn anew every frame each of its shapes is worked out,
+ * checked and cut again. A layer's list then holds one command for all of
+ * it: which drawing, where, and how much of its alpha.
+ */
+
+/** A drawing cut into triangles, round its own origin. */
+interface Mesh {
+  vertices: number;
+  /** x, y of every vertex. */
+  xy: Float32Array;
+  /** u, v of every vertex. */
+  uv: Float32Array;
+  /** Colour and alpha of every vertex, as the vertex buffer holds them. */
+  tint: Uint32Array;
+}
+export interface Still {
+  readonly id: number;
+  readonly mesh: Mesh;
+}
+
+type Matrix = Phaser.GameObjects.Components.TransformMatrix;
+let cutter: { draw: DrawCommands; view: Matrix; spare: Matrix } | undefined;
+/** What cuts drawings (the installed renderer), or nothing: none can be drawn. */
+export function setStillCutter(lib: typeof Phaser, draw?: DrawCommands) {
+  const { TransformMatrix } = lib.GameObjects.Components;
+  cutter = draw && {
+    draw,
+    // As if at the sharpest scale, so that round things are round on any screen.
+    view: new TransformMatrix(MOST_SCALE, 0, 0, MOST_SCALE, 0, 0),
+    spare: new TransformMatrix(),
+  };
+}
+export const stillsDrawn = () => cutter !== undefined;
+
+/** Numbers in a vertex (vertices.ts). */
+const VERTEX = 7;
+/** A pipeline without a screen, that grows where a real one would flush. */
+class Recorder {
+  vertexCount = 0;
+  vertexCapacity = 0;
+  vertexViewF32 = new Float32Array(0);
+  vertexViewU32 = new Uint32Array(0);
+  currentUnit = 0;
+  currentBatch = { start: 0, count: 0 };
+  fillTint = { TL: 0, TR: 0, BL: 0, BR: 0 };
+  strokeTint = { TL: 0, TR: 0, BL: 0, BR: 0 };
+  constructor(readonly calcMatrix: Matrix) {}
+  flush() {
+    const from = this.vertexViewU32;
+    this.vertexCapacity = Math.max(300, this.vertexCapacity * 2);
+    this.vertexViewU32 = new Uint32Array(this.vertexCapacity * VERTEX);
+    this.vertexViewU32.set(from);
+    this.vertexViewF32 = new Float32Array(this.vertexViewU32.buffer);
+  }
+}
+
+/** Every still drawing in use, by id: gone with whoever keeps it. */
+const known = new Map<number, WeakRef<Still>>();
+const forgotten = new FinalizationRegistry<number>((id) => known.delete(id));
+let made = 0;
+
+/** Cut what `commands` draw round (0, 0) into a still drawing. */
+export function cutStill(commands: number[]): Still {
+  if (!cutter) throw new Error("cutStill: no renderer draws stills here");
+  const { draw, view, spare } = cutter,
+    into = new Recorder(spare);
+  draw(commands, into as unknown as ShapePipeline, view, 1);
+  const n = into.vertexCount,
+    mesh: Mesh = {
+      vertices: n,
+      xy: new Float32Array(n * 2),
+      uv: new Float32Array(n * 2),
+      tint: new Uint32Array(n),
+    };
+  for (let i = 0; i < n; i++) {
+    const at = i * VERTEX;
+    mesh.xy[i * 2] = into.vertexViewF32[at] / MOST_SCALE;
+    mesh.xy[i * 2 + 1] = into.vertexViewF32[at + 1] / MOST_SCALE;
+    mesh.uv[i * 2] = into.vertexViewF32[at + 2];
+    mesh.uv[i * 2 + 1] = into.vertexViewF32[at + 3];
+    mesh.tint[i] = into.vertexViewU32[at + 6];
+  }
+  const still = { id: ++made, mesh };
+  known.set(still.id, new WeakRef(still));
+  forgotten.register(still, still.id);
+  return still;
+}
+
+/** The mesh of still drawing `id`. */
+export const meshOf = (id: number) => known.get(id)?.deref()?.mesh;
+
+/** A tint with `share` of its alpha. */
+const faded = (tint: number, share: number) =>
+  ((((tint >>> 24) * share) << 24) | (tint & 0xffffff)) >>> 0;
+
+/** Write a mesh at (x, y) of the layer's own space, with `alpha` of its own. */
+export function writeMesh(
+  pipeline: ShapePipeline,
+  mesh: Mesh,
+  x: number,
+  y: number,
+  alpha: number,
+  { a, b, c, d, e, f }: Matrix,
+) {
+  const { xy, uv, tint, vertices } = mesh,
+    left = x * a + y * c + e,
+    top = x * b + y * d + f;
+  for (let done = 0; done < vertices;) {
+    // Whole triangles, as many as there is room for.
+    if (pipeline.vertexCount + 3 > pipeline.vertexCapacity) pipeline.flush();
+    const unit = pipeline.currentBatch
+        ? pipeline.currentUnit
+        : pipeline.setTexture2D(),
+      space = pipeline.vertexCapacity - pipeline.vertexCount,
+      until = Math.min(vertices, done + space - (space % 3)),
+      f32 = pipeline.vertexViewF32,
+      u32 = pipeline.vertexViewU32;
+    let at = pipeline.vertexCount * VERTEX;
+    pipeline.vertexCount += until - done;
+    for (; done < until; done++, at += VERTEX) {
+      const vx = xy[done * 2],
+        vy = xy[done * 2 + 1];
+      f32[at] = vx * a + vy * c + left;
+      f32[at + 1] = vx * b + vy * d + top;
+      f32[at + 2] = uv[done * 2];
+      f32[at + 3] = uv[done * 2 + 1];
+      f32[at + 4] = unit;
+      f32[at + 5] = 2; // Its tint and no texture.
+      u32[at + 6] = alpha === 1 ? tint[done] : faded(tint[done], alpha);
+    }
+    const batch = pipeline.currentBatch!;
+    batch.count = pipeline.vertexCount - batch.start;
+  }
+}
