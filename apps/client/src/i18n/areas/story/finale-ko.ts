@@ -167,7 +167,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.doCarries": "도~",
   "story.finale.stoppedWincing":
     "온 세상에서, 한꺼번에, 다들 찡그린 얼굴을 폈어요.",
-  "story.finale.whoseChair": "아아. 그 의자, 얘 거였구나.",
+  "story.finale.whoseChair": "아아. 여덟 번째 의자, 얘 거였구나.",
   "story.finale.nobodyMove":
     "다들 움직이지 마요. 제 발 위에서 잠들었어요. 이제 전 여기 살아요.",
   "story.finale.whoKeepsAura":

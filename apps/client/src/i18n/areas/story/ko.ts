@@ -125,7 +125,7 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "서로 다른 속성으로 {n}라운드 승리",
   "story.goal.escortAbove.mortar": "절구 체력을 끝까지 {pct}% 넘게 지키기",
   "story.goal.escortAbove.fawnfare": "그 아이 체력을 끝까지 {pct}% 넘게 지키기",
-  "story.goal.dodgeBorrowed": "대장이 빌려 쓰는 기술에 한 번도 안 맞기",
+  "story.goal.dodgeBorrowed": "엘리트의 빌린 기술에 안 맞기",
   "story.goal.noNoteMissed": "음을 하나도 놓치지 않기",
   "story.goal.bumpBack": "박치기를 받으면 0.5초 안에 되받아 주기",
   "story.goal.landsUnder": "{s}초 안에 박치기 맞아 주기",

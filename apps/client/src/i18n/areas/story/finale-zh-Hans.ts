@@ -153,7 +153,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.doCarries": "哆~",
   "story.finale.stoppedWincing":
     "到处都一样。就在同一刻，大家紧皱的眉头都松开了。",
-  "story.finale.whoseChair": "哦——原来那把椅子是它的。",
+  "story.finale.whoseChair": "哦——原来第八把椅子是给它留的。",
   "story.finale.nobodyMove": "都别动。它在我脚上睡着了。我以后就住这儿了。",
   "story.finale.whoKeepsAura": "八个音。九种元素。那灵气由谁来守？",
   "story.finale.neverANote": "谁也不用守。灵气从来就不是一个音。",

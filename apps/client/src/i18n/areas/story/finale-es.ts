@@ -177,7 +177,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.doCarries": "DO~",
   "story.finale.stoppedWincing":
     "En todas partes, a la vez, todo el mundo dejó de hacer muecas.",
-  "story.finale.whoseChair": "Ahhh. Conque ESA silla era para el bebé.",
+  "story.finale.whoseChair": "Ahhh. Conque la octava silla era para el bebé.",
   "story.finale.nobodyMove":
     "Que nadie se mueva. Se durmió en mi pie. Ahora vivo aquí.",
   "story.finale.whoKeepsAura":

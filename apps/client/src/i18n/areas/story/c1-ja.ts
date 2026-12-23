@@ -8,7 +8,7 @@ const lines: Lines<typeof storyC1> = {
   // The opening, before stage 1.
   "story.ch1.title": "山は、人に頼まない",
   "story.name.c1-t1": "やあ。",
-  "story.name.c1-t2": "山を起こすな",
+  "story.name.c1-t2": "山を起こさないで",
   "story.name.c1-t3": "柱のあいだのエコー",
   "story.name.c1-t4": "ベテランたち",
   "story.name.c1-t5": "落石ダッシュ",
@@ -261,7 +261,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t5": "Pangroveと峡谷を駆け抜けよう。落石に注意。",
   "story.why.c1-t7":
     "柱が鳴るまで輪の中に立とう。ここでは、これがノックの代わり。",
-  "story.why.c1-t8": "輪の中に入って、いっしょに山を支えよう。",
+  "story.why.c1-t8": "Cragmuffは中にひとりきり。様子を見に行こう。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "柱にぶつけて弱らせよう。Cragmuffが戦いをやめたら、その輪の中へ。",

@@ -126,7 +126,7 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "Thắng {n} hiệp, mỗi hiệp một hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
   "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
-  "story.goal.dodgeBorrowed": "Không dính chiêu mượn của đội trưởng",
+  "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.noNoteMissed": "Không trật nốt nào",
   "story.goal.bumpBack": "Húc chào lại trong nửa giây sau cú húc của bạn ấy",
   "story.goal.landsUnder": "Ăn một cú húc trong vòng {s} giây",

@@ -44,6 +44,8 @@ export const storymap = {
   // A comic's last page: the chapter that comes next.
   "storymap.nextChapter": "Next: Chapter {n} · {title}",
   "storymap.nextChapter.soon": "Chapter {n} · {title} · Coming soon",
+  "storymap.nextFinale": "Next: the finale · The Eighth Note",
+  "storymap.nextFinale.soon": "Finale · The Eighth Note · Coming soon",
   "storymap.locked.date": "Out {date}",
   "storymap.locked.update": "This chapter needs the new version",
   "storymap.offline":

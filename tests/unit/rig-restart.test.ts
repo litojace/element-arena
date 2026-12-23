@@ -101,24 +101,22 @@ function stage(entrance: string, flags: Partial<AnimationPose> = {}) {
   return { rig, play, burst, wait, blinking, rewind: () => (now = 0) };
 }
 
-/** An entrance of particles alone: the drawn scenes burst none. */
-const BURSTS = "candy-entrance";
-const BURSTING = [BURSTS, "rainbow-entrance"];
+/** The one entrance that still bursts into particles: the others are drawn. */
+const BURSTS = "rainbow-entrance";
 
 describe("a replayed entrance bursts again", () => {
-  for (const entrance of BURSTING)
-    it(entrance, () => {
-      const s = stage(entrance);
-      s.play(32);
-      const first = s.burst();
-      expect(first).toBeGreaterThan(0);
-      // Pressed again a second and a half in, mid-greeting.
-      s.play(1500);
-      s.rewind();
-      s.rig.restart();
-      s.play(32);
-      expect(s.burst()).toBe(first);
-    });
+  it("throws its stars anew", () => {
+    const s = stage(BURSTS);
+    s.play(32);
+    const first = s.burst();
+    expect(first).toBeGreaterThan(0);
+    // Pressed again a second and a half in, mid-greeting.
+    s.play(1500);
+    s.rewind();
+    s.rig.restart();
+    s.play(32);
+    expect(s.burst()).toBe(first);
+  });
 
   it("restarts the greeting itself, not just its clock", () => {
     const s = stage(BURSTS);
@@ -147,15 +145,14 @@ describe("a replayed entrance bursts again", () => {
 // story comic's silhouette (none of the skin's effects). Merged, git saw no
 // conflict, and every fighter at Low lost its entrance (22 Dec 2026).
 describe("an entrance at Low", () => {
-  for (const entrance of BURSTING)
-    it(`${entrance} still bursts; a silhouette's doesn't`, () => {
-      const low = stage(entrance, { plain: true });
-      low.play(32);
-      expect(low.burst()).toBeGreaterThan(0);
-      const silhouette = stage(entrance, { noEffects: true });
-      silhouette.play(32);
-      expect(silhouette.burst()).toBe(0);
-    });
+  it("still bursts; a silhouette's doesn't", () => {
+    const low = stage(BURSTS, { plain: true });
+    low.play(32);
+    expect(low.burst()).toBeGreaterThan(0);
+    const silhouette = stage(BURSTS, { noEffects: true });
+    silhouette.play(32);
+    expect(silhouette.burst()).toBe(0);
+  });
 });
 
 describe("a rig made ahead of being shown", () => {

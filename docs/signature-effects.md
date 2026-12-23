@@ -57,41 +57,56 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 
 ## Done
 
-| Piece                                            | Kind     | What it is                                                         |
-| ------------------------------------------------ | -------- | ------------------------------------------------------------------ |
-| Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you      |
-| Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in        |
-| Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star  |
-| Nova (`nova-entrance`)                           | entrance | gold threads draw to a bead, which opens into an eight-bladed star |
-| Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula             |
-| Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder        |
-| Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it |
-| Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float     |
-| Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                |
-| Portal (`portal-entrance`)                       | entrance | an upright door of light screws open beside you                    |
-| Firecracker (`festival-entrance`)                | entrance | red cracker strings on bamboo poles pop from the bottom up         |
-| Flurry (`winter-entrance`)                       | entrance | a whirl of snow spins down into a drift round your feet            |
-| Wind-up (`steamworks-entrance`)                  | entrance | a toy key winds two brass cogs, click by click, till steam blows   |
-| Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails               |
-| Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                  |
-| Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool       |
-| Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light           |
-| Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                 |
-| Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps        |
-| Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater       |
-| Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor    |
-| Rainbow Fan (`rainbow-fan`)                      | victory  | seven cut crystals click open out of a broken stone foot           |
-| Sweet Dreams (`sweet-dreams`)                    | victory  | a baku asleep on a cloud of stars, a bubble on its trunk           |
-| Rockslide Flex (`rockslide-flex`)                | victory  | slabs shove up under and round the winner, amber in the cracks     |
-| Twin Spark (`twin-spark`)                        | victory  | two thunder-jellies bump heads, spark, and bounce apart, dizzy     |
-| Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away   |
-| Splashdown (`splashdown`)                        | victory  | a breaker rears at the left, folds over, crashes, leaves a pearl   |
-| Crescent Bow (`crescent-bow`)                    | victory  | a cradle moon rises from ink, Inkpurr and lanterns on it, and bows |
-| Fireworks (`festival-victory`)                   | victory  | two rockets climb out of paper tubes: a red peony, a gold willow   |
-| Flower-shower (`garden-victory`)                 | victory  | whole blossoms twirl down, heap at the feet, blow away             |
-| Clock-tower (`steamworks-victory`)               | victory  | a brick clock tower grinds up; at twelve its bell rings thrice     |
-| Trophy (`trophy-victory`)                        | victory  | a gold cup with silk ribbons rises and brims with stars            |
-| Balloon (`balloon-victory`)                      | victory  | two bunches of balloons bob up, are let go and get small           |
-| Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it            |
-| Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow     |
-| Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage      |
+| Piece                                            | Kind     | What it is                                                                    |
+| ------------------------------------------------ | -------- | ----------------------------------------------------------------------------- |
+| Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you                 |
+| Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in                   |
+| Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star             |
+| Nova (`nova-entrance`)                           | entrance | gold threads draw to a bead, which opens into an eight-bladed star            |
+| Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula                        |
+| Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder                   |
+| Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it            |
+| Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float                |
+| Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                           |
+| Portal (`portal-entrance`)                       | entrance | an upright door of light screws open beside you                               |
+| Firecracker (`festival-entrance`)                | entrance | red cracker strings on bamboo poles pop from the bottom up                    |
+| Flurry (`winter-entrance`)                       | entrance | a whirl of snow spins down into a drift round your feet                       |
+| Wind-up (`steamworks-entrance`)                  | entrance | a toy key winds two brass cogs, click by click, till steam blows              |
+| Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails                          |
+| Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                             |
+| Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool                  |
+| Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light                      |
+| Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                            |
+| Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps                   |
+| Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater                  |
+| Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor               |
+| Rainbow Fan (`rainbow-fan`)                      | victory  | seven cut crystals click open out of a broken stone foot                      |
+| Sweet Dreams (`sweet-dreams`)                    | victory  | a baku asleep on a cloud of stars, a bubble on its trunk                      |
+| Rockslide Flex (`rockslide-flex`)                | victory  | slabs shove up under and round the winner, amber in the cracks                |
+| Twin Spark (`twin-spark`)                        | victory  | two thunder-jellies bump heads, spark, and bounce apart, dizzy                |
+| Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away              |
+| Splashdown (`splashdown`)                        | victory  | a breaker rears at the left, folds over, crashes, leaves a pearl              |
+| Crescent Bow (`crescent-bow`)                    | victory  | a cradle moon rises from ink, Inkpurr and lanterns on it, and bows            |
+| Fireworks (`festival-victory`)                   | victory  | two rockets climb out of paper tubes: a red peony, a gold willow              |
+| Flower-shower (`garden-victory`)                 | victory  | whole blossoms twirl down, heap at the feet, blow away                        |
+| Clock-tower (`steamworks-victory`)               | victory  | a brick clock tower grinds up; at twelve its bell rings thrice                |
+| Trophy (`trophy-victory`)                        | victory  | a gold cup with silk ribbons rises and brims with stars                       |
+| Balloon (`balloon-victory`)                      | victory  | two bunches of balloons bob up, are let go and get small                      |
+| Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it                       |
+| Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow                |
+| Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage                 |
+| Gift-box (`candy-entrance`)                      | entrance | a tied box loses its bow and lid; its front falls open flat                   |
+| Player One (`retro-entrance`)                    | entrance | an arcade cabinet stacks up in big pixels and takes a coin                    |
+| Bloom (`garden-entrance`)                        | entrance | a bud taller than you peels open into a water lily                            |
+| Sandcastle (`seaside-entrance`)                  | entrance | a bucket castle cracks and slumps; a wave takes the sand                      |
+| Bubble (`bubble-entrance`)                       | entrance | a bubble swells from a wand, closes round you and tears                       |
+| Smoke-bomb (`smoke-entrance`)                    | entrance | a bomb bursts; a log in a headband stands there, topples                      |
+| Cake (`candy-victory`)                           | victory  | three tiers drop on a stand, candles light, the lid flips                     |
+| Sunset (`seaside-victory`)                       | victory  | the sun goes down in a calm sea by a palm islet, a boat                       |
+| Comet arrival (`comet-arrival`)                  | entrance | a rock shatters; a golden star ploughs past your feet, small stars pop up     |
+| Sunburst (`sunburst`)                            | entrance | a sunbeam enters a glass prism and fans over the floor in five colours        |
+| Firefall (`firefall`)                            | entrance | a lantern folded of feathers opens like a flower; they rock down and glow out |
+| Mountainborn (`mountainborn`)                    | entrance | a stone fist punches up, opens, throws pebbles, waves and sinks               |
+| Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                 |
+| Lightning-strike (`lightning-strike`)            | entrance | two thunder-jellies turn a skipping rope of lightning behind you              |
+| Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off       |

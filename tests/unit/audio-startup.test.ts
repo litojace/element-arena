@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
+import { PVP_SONGS } from "../../apps/client/src/music/pvp-song";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
 import type {
   ClipCall,
@@ -432,6 +433,44 @@ it("cues only a song already decoded: nothing is fetched or decoded when it is d
   expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
   audio.set("music", 0.5);
   expect(audio.cueSong("raid", 9, 0.63)).toBe(true);
+});
+
+it("launch's warm-up never drops the song a match has asked for", async () => {
+  allowed = true;
+  const audio = recorded();
+  // A slow network: the Lobby's song is still coming when the raid room asks.
+  let arrive = () => {};
+  const held = new Promise<void>((resolve) => (arrive = resolve));
+  audio.tracks = new MusicLibrary(async (url) => {
+    if (url === MUSIC_TRACKS.lobby.url) await held;
+    return new TextEncoder().encode(url).buffer as ArrayBuffer;
+  });
+  audio.start();
+  await flush();
+  audio.prepare(["raid"]);
+  await flush();
+  expect(audio.decoded()).toContain("raid");
+  arrive();
+  for (let i = 0; i < 6; i++) await flush();
+  // The warm-up went on after it: the endings, but not a duel's song.
+  expect(audio.decoded()).toEqual(
+    expect.arrayContaining(["lobby", "raid", "victory"]),
+  );
+  for (const duel of PVP_SONGS) expect(audio.decoded()).not.toContain(duel);
+});
+
+it("moving the music slider in a raid keeps the raid's song", async () => {
+  allowed = true;
+  const audio = recorded();
+  audio.start();
+  for (let i = 0; i < 6; i++) await flush();
+  audio.prepare(["raid"]);
+  audio.setTheme("raid");
+  await flush();
+  expect(audio.decoded()).toContain("raid");
+  audio.set("music", 0.3);
+  for (let i = 0; i < 6; i++) await flush();
+  expect(audio.decoded()).toContain("raid");
 });
 
 /** An AudioManager whose recorded sounds are noted as they are fetched. */

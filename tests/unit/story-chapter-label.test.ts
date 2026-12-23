@@ -52,3 +52,15 @@ it("stamps the finale's DO on a colour of its own", () => {
   expect(stamp(FINALE_CHAPTER)).toContain("wm-stamp is-got is-finale");
   expect(stamp(STORY_CHAPTERS[0]!)).not.toContain("is-finale");
 });
+
+it.each(LOCALES)("gives the finale one name on every line ($id)", ({ id }) => {
+  const words = MESSAGES[id];
+  const { "story.finale.kicker": name, "story.finale.title": title } = words;
+  for (const key of [
+    "storymap.nextFinale",
+    "storymap.nextFinale.soon",
+  ] as const) {
+    expect(words[key].toLowerCase()).toContain(name.toLowerCase());
+    expect(words[key]).toContain(title);
+  }
+});

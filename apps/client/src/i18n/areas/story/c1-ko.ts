@@ -11,7 +11,7 @@ const lines: Lines<typeof storyC1> = {
   "story.name.c1-t2": "산을 깨우지 마",
   "story.name.c1-t3": "기둥 사이의 에코",
   "story.name.c1-t4": "노련한 솜씨",
-  "story.name.c1-t5": "낙석 달리기",
+  "story.name.c1-t5": "낙석 피해 달리기",
   "story.name.c1-t7": "똑똑",
   "story.name.c1-t8": "산은 부탁하지 않아요",
   "story.name.c1-s2": "무패의 엉덩이",
@@ -257,7 +257,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t5": "Pangrove와 협곡을 달려요. 떨어지는 바위 조심!",
   "story.why.c1-t7":
     "기둥이 울릴 때까지 원 안에 서 있어요. 여기선 그게 노크예요.",
-  "story.why.c1-t8": "원 안으로 들어가 함께 산을 떠받쳐요.",
+  "story.why.c1-t8": "Cragmuff가 안에 혼자 있어요. 괜찮은지 가 봐요.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "돌진을 기둥으로 유도해 지치게 해요. Cragmuff가 싸움을 멈추면 그 원 안으로 들어가요.",

@@ -111,10 +111,11 @@ it.each(JOURNEY_ITEMS.filter((i) => i.slot === "victory"))(
     expect(emit).toHaveBeenCalledTimes(opening);
   },
 );
-it("implements the Comet arrival entrance", () => {
+it("draws the Comet arrival entrance as a scene, with no burst of stars", () => {
   const emit = vi.fn();
   expect(playCollectionEntrance(emit, "comet-arrival", 0, 0, 1)).toBe(true);
-  expect(emit).toHaveBeenCalledTimes(18);
+  expect(emit).not.toHaveBeenCalled();
+  expect(SIGNATURE_ENTRANCES["comet-arrival"]).toBeTruthy();
 });
 
 // ── The Lv 55–100 rewards (docs/hub-redesign/PLAN.md decision 10). ──
