@@ -172,9 +172,10 @@ All of these are optional:
 | `until`    | When the bubble fades out again while its panel plays on, ms.                                                                                                                                                                                      |
 
 An Echo (`echo: true` on its actor) is see-through and violet, as the one a
-player then fights (`figure-wash.ts`). Somebody's copy that is no Echo
-(Inkpurr's, chapter 3) takes `copy: true` instead: see-through, in its own
-colours.
+player then fights (`figure-wash.ts`), whoever it copies: a green champion's
+violet has its green taken out, or it would look gray. Somebody's copy that is
+no Echo (Inkpurr's, chapter 3) takes `copy: true` instead: see-through, in its
+own colours.
 
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
 for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
