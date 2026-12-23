@@ -248,7 +248,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
         sounds: [
           {
             text: "POP",
-            x: 58,
+            x: 61,
             bottom: 58,
             tilt: 8,
             size: "loud",
