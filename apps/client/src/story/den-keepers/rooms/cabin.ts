@@ -45,6 +45,7 @@ export const CABIN: RoomMap = {
       name: "Stocking",
       box: [184, 233, 242, 322],
       layer: "hung",
+      cloth: true,
       not: "wool on a nail",
     },
     {
@@ -52,6 +53,7 @@ export const CABIN: RoomMap = {
       name: "Stocking",
       box: [478, 233, 536, 322],
       layer: "hung",
+      cloth: true,
       not: "wool on a nail",
     },
     {
@@ -80,6 +82,7 @@ export const CABIN: RoomMap = {
       name: "Mittens on a string",
       box: [594, 106, 1006, 202],
       layer: "hung",
+      cloth: true,
       not: "wool on a string",
     },
     {
@@ -100,6 +103,7 @@ export const CABIN: RoomMap = {
       name: "Curtain",
       box: [1015, 122, 1106, 403],
       layer: "hung",
+      cloth: true,
       offers: ["hide"],
     },
     {
@@ -107,6 +111,7 @@ export const CABIN: RoomMap = {
       name: "Curtain",
       box: [1262, 122, 1352, 403],
       layer: "hung",
+      cloth: true,
       offers: ["hide"],
     },
     {
@@ -121,6 +126,7 @@ export const CABIN: RoomMap = {
       name: "Hat and scarf on pegs",
       box: [1423, 170, 1524, 352],
       layer: "hung",
+      cloth: true,
       not: "a rail 12 deep, with wool on it",
       offers: ["soft"],
     },
@@ -177,8 +183,9 @@ export const CABIN: RoomMap = {
       id: "front",
       kind: "floor",
       rows: { track: 502, rest: 524 },
-      box: [1446, 499, 1800, 530],
-      free: [[1446, 1800]],
+      box: [1290, 499, 1800, 530],
+      free: [[1290, 1800]],
+      rests: [[1498, 1800]],
       depth: 120,
       known: "drawn",
       why: "The planks in front of the side table and the armchair; nobody stays before the cat.",
@@ -190,7 +197,7 @@ export const CABIN: RoomMap = {
       box: [-200, 498, 566, 530],
       free: [[-200, 566]],
       rests: [
-        [-200, 324],
+        [-200, 334],
         [506, 566],
       ],
       depth: 120,

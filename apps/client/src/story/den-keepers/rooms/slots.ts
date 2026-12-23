@@ -6,7 +6,7 @@
  */
 import type { BodyId } from "../who";
 import { BODIES } from "./bodies";
-import { bodyBox, overlap, restRefusal } from "./fits";
+import { bodyBox, overlap, restRefusal, WALL_FOOT } from "./fits";
 import { reachRefusal } from "./reach";
 import type { Box, Offer, RoomMap, Span, Surface } from "./types";
 
@@ -29,6 +29,11 @@ export interface Slot {
   /** What of it nobody else may be in. */
   takes: Box;
   has: readonly AtHand[];
+  /**
+   * On a raised top: its feet and the edge under them. With those behind a
+   * fighter it would seem to stand on the fighter.
+   */
+  feet?: Box;
   /** In the air before a thing on the wall, which it hides some of. */
   hides?: boolean;
 }
@@ -85,6 +90,14 @@ function points(id: BodyId, s: Surface): [number, number][] {
 export const BEHIND_A_HEAD = 26;
 const takenBy = ({ kind }: Surface, box: Box): Box =>
   kind === "top" ? [box[0], box[1], box[2], box[3] - BEHIND_A_HEAD] : box;
+
+/** Of the feet, and of the edge they stand on, units. */
+const FEET = { up: 8, edge: 22 };
+const feetOf = (id: BodyId, { kind }: Surface, x: number, y: number) => {
+  if (kind !== "top" || y >= WALL_FOOT) return undefined;
+  const half = BODIES[id].foot.w / 2;
+  return [x - half, y - FEET.up, x + half, y + FEET.edge] as const;
+};
 
 /** What someone at `box` on `s` has within reach. */
 function atHand(room: RoomMap, s: Surface, box: Box, x: number): AtHand[] {
@@ -172,14 +185,16 @@ export function onTrackOf(
     }));
 }
 
-/** Every place in `room` this Keeper could rest at. */
-export function slotsOf(id: BodyId, room: RoomMap): Slot[] {
+/** Every place in `room` this Keeper could rest at, or only turn round at. */
+export function slotsOf(id: BodyId, room: RoomMap, passing = false): Slot[] {
   return room.surfaces
     .filter((s) => s.kind !== "floor" || s.rows)
     .filter((s) => reachRefusal(id, room, s) === null)
     .flatMap((surface) =>
       (surface.kind === "inside" ? peeks(room, surface) : points(id, surface))
-        .filter(([x, y]) => restRefusal(id, room, surface, x, y) === null)
+        .filter(
+          ([x, y]) => restRefusal(id, room, surface, x, y, passing) === null,
+        )
         .map(([x, y]) => {
           const box = bodyBox(id, surface, x, y);
           return {
@@ -190,6 +205,7 @@ export function slotsOf(id: BodyId, room: RoomMap): Slot[] {
             box,
             takes: takenBy(surface, box),
             has: atHand(room, surface, box, x),
+            feet: feetOf(id, surface, x, y),
             hides: hidesOne(room, surface, box),
           };
         }),

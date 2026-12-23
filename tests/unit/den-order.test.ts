@@ -14,7 +14,11 @@ import {
 import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { boxOf } from "../../apps/client/src/story/den-keepers/rooms/fits";
 import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
-import { behindFighters } from "../../apps/client/src/story/den-keepers/sight";
+import {
+  behindFighters,
+  inDrawing,
+  SQUARE,
+} from "../../apps/client/src/story/den-keepers/sight";
 import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
 import { live, SIGHTS, STAGES, tripOf, worldOn } from "./helpers/den-lives";
 
@@ -31,11 +35,9 @@ interface Seen {
   steps: { at: number; y: number; z: number; box: Box; flies: boolean }[];
 }
 
-/** Whether a body in this box is at (x, y): it is round, without corners. */
-const isAt = ([l, t, r, b]: Box, x: number, y: number) =>
-  Math.abs((2 * x - l - r) / (r - l)) ** 3 +
-    Math.abs((2 * y - t - b) / (b - t)) ** 3 <
-  1;
+/** Whether a body in this box is at (x, y). */
+const isAt = (box: Box, x: number, y: number) =>
+  inDrawing(box, x, y, SQUARE.body);
 /** How much of a body others cover, on a grid of 24 by 16. */
 function covered(box: Box, by: readonly Box[]) {
   const [l, t, r, b] = box;

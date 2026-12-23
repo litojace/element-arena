@@ -3,6 +3,15 @@ import type { RoomMap } from "./types";
 /** The Dojo. */
 export const DOJO: RoomMap = {
   eye: 353,
+  // Between the posts, from the lattice down to the boards.
+  paperWalls: [
+    [-200, 190, -15, 394],
+    [16, 190, 284, 394],
+    [316, 190, 545, 394],
+    [1058, 190, 1180, 394],
+    [1314, 190, 1586, 394],
+    [1614, 190, 1800, 394],
+  ],
   objects: [
     {
       id: "beam",
@@ -50,6 +59,7 @@ export const DOJO: RoomMap = {
       name: "Scroll",
       box: [717, 164, 884, 386],
       layer: "hung",
+      cloth: true,
       not: "paper on a cord",
     },
     {
@@ -234,6 +244,15 @@ export const DOJO: RoomMap = {
       depth: 0,
       known: "drawn",
       why: "Paper doors: ink soaks in as a stain, and weighs nothing.",
+    },
+    {
+      id: "paper-r",
+      paper: true,
+      kind: "wall",
+      box: [1318, 192, 1552, 312],
+      depth: 0,
+      known: "drawn",
+      why: "The paper doors past the garden, over the paper lamp: ink again, and nobody else.",
     },
     {
       id: "air-left",

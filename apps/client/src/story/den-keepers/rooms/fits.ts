@@ -48,6 +48,26 @@ export function heightOf(room: RoomMap, s: Surface) {
 
 const onWall = (s: Surface) => s.kind === "wall" || s.kind === "glass";
 
+/** Between a flame and cloth: a hand's width, units. */
+const FLAME_CLEAR = 20;
+/** Whether one with a flame would be at cloth or paper here. */
+function burns(id: BodyId, room: RoomMap, box: Box) {
+  const { flame } = BODIES[id];
+  if (!flame) return false;
+  const x = (box[0] + box[2]) / 2,
+    reach = flame.w / 2 + FLAME_CLEAR,
+    near: Box = [
+      x - reach,
+      box[1] - FLAME_CLEAR,
+      x + reach,
+      box[3] + FLAME_CLEAR,
+    ];
+  return [
+    ...room.objects.filter((o) => o.cloth).map((o) => o.box),
+    ...(room.paperWalls ?? []),
+  ].some((b) => overlap(b, box) || overlap(b, near));
+}
+
 /** How much larger a body is drawn at the lane's front than at the wall. */
 const NEARER = 0.1;
 export const sizeAt = (y: number) =>
@@ -106,6 +126,8 @@ export function restRefusal(
   surface: Surface,
   x: number,
   y: number,
+  /** It only turns round there, and goes on. */
+  passing = false,
 ): string | null {
   const whole = refusal(id, room, surface);
   if (whole) return whole;
@@ -123,6 +145,9 @@ export function restRefusal(
     (o) => o.lives && o.id !== surface.on && overlap(lies, o.box),
   );
   if (first) return `someone is there: ${first.name}`;
+  if (!passing && burns(id, room, lies)) return "a flame too near cloth";
+  const worn = room.objects.find((o) => o.worn && overlap(lies, o.box));
+  if (worn) return `it would seem to wear: ${worn.name}`;
   // On the floor it stands well out from the wall, and in the air it floats
   // out there, in front of what hangs; behind a curtain it is under it.
   if (["floor", "air", "inside"].includes(surface.kind)) return null;

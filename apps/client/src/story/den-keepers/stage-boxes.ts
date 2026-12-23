@@ -9,9 +9,10 @@ import { figureBoxes } from "./figure-boxes";
 import type { Sight } from "./sight";
 
 const OFF_THE_RAIL =
-  "#account-profile, #account-coins, #chat-button, #hub-scenes, #home-settings, #lobby-journey, #lobby-guide, .lobby-play-button, .lobby-play-status, .lobby-step, .lobby-party-bar, .lobby-invite button";
+  "#account-profile, #account-coins, #chat-button, #hub-scenes, #home-settings, #lobby-journey, #lobby-guide, .lobby-play-button, .lobby-play-status, .lobby-step, .lobby-party-bar";
+const SIGNS = ".lobby-invite button";
 /** What is pressed: a bubble never covers it, and no Keeper rests under it. */
-export const CONTROLS = `.lobby-rail, ${OFF_THE_RAIL}`;
+export const CONTROLS = `.lobby-rail, ${OFF_THE_RAIL}, ${SIGNS}`;
 export const FIGHTERS = ".lobby-fighter-art, .lobby-member-art";
 const NAMES = "#lobby-fighter-tag";
 
@@ -39,6 +40,14 @@ function slabSteps(stage: HTMLElement, steps = 6) {
   }));
 }
 
+/** The words in `el` as they are drawn, without the room round them. */
+const wordsIn = (el: Element) =>
+  Array.from(el.children).map((part) => {
+    const range = document.createRange();
+    range.selectNodeContents(part);
+    return range.getBoundingClientRect();
+  });
+
 export function measureSight(
   stage: HTMLElement,
   camera: DenCamera,
@@ -52,10 +61,11 @@ export function measureSight(
   const inDen = (
     r: Pick<DOMRect, "left" | "top" | "right" | "bottom">,
   ): Box => [x(r.left), y(r.top), x(r.right), y(r.bottom)];
+  const drawn = (r: DOMRect) => r.width > 1 && r.height > 1;
   const boxes = (selector: string): Box[] =>
     Array.from(document.querySelectorAll(selector))
       .map((el) => el.getBoundingClientRect())
-      .filter((r) => r.width > 1 && r.height > 1)
+      .filter(drawn)
       .map(inDen);
   return {
     view: [x(all.left), y(all.top), x(all.right), y(all.bottom)],
@@ -74,15 +84,22 @@ export function measureSight(
       ...boxes(`${OFF_THE_RAIL}, ${NAMES}`),
       ...slabSteps(stage).map(inDen),
     ],
+    signs: Array.from(document.querySelectorAll(SIGNS))
+      .filter((el) => drawn(el.getBoundingClientRect()))
+      .map((el) => ({
+        press: inDen(el.getBoundingClientRect()),
+        words: wordsIn(el).filter(drawn).map(inDen),
+      })),
   };
 }
 /** Whether two looks at the stage are the same to within a few units. */
 export const sameSight = (a: Sight, b: Sight) => {
-  const flat = ({ view, fighters, controls }: Sight) =>
+  const flat = ({ view, fighters, controls, signs }: Sight) =>
     [
       view,
       ...fighters.flatMap(({ x, parts }) => [[x], ...parts]),
       ...controls,
+      ...signs.flatMap(({ press, words }) => [press, ...words]),
     ].flat();
   const p = flat(a),
     q = flat(b);

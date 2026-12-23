@@ -51,6 +51,7 @@ export const CLUB: RoomMap = {
       name: "Curtain",
       box: [192, 114, 302, 358],
       layer: "hung",
+      cloth: true,
       offers: ["hide"],
       edge: {
         side: 1,
@@ -71,6 +72,7 @@ export const CLUB: RoomMap = {
       name: "Curtain",
       box: [446, 114, 556, 358],
       layer: "hung",
+      cloth: true,
       offers: ["hide"],
       edge: {
         side: -1,
@@ -98,6 +100,7 @@ export const CLUB: RoomMap = {
       name: "String of flags",
       box: [572, 96, 1308, 156],
       layer: "hung",
+      cloth: true,
       not: "a cord and paper flags: they swing",
     },
     {

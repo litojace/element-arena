@@ -59,6 +59,7 @@ export const SPACE: RoomMap = {
       name: "Photo",
       box: [523, 158, 576, 226],
       layer: "flat",
+      cloth: true,
       not: "paper and tape",
     },
     {

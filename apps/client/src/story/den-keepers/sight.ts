@@ -13,11 +13,18 @@ export interface Figure {
   /** Each of its parts: ears, wings and tail too. */
   parts: readonly Box[];
 }
+export interface Sign {
+  press: Box;
+  /** The plus and the word as they are drawn. */
+  words: readonly Box[];
+}
 export interface Sight {
   view: Box;
   fighters: readonly Figure[];
   /** Controls, cards and names. */
   controls: readonly Box[];
+  /** Open seats: bare words with a wider box to press round them. */
+  signs: readonly Sign[];
   /** How far from a control whoever flies stays, on its way too. */
   berth: number;
 }
@@ -41,6 +48,8 @@ export const covered = (a: Box, b: Box) => area(shared(a, b)) / area(a);
 
 /** A control takes at most this much of its picture, and none of its middle. */
 const BEHIND_CONTROL = 0.08;
+/** A sign's empty box takes at most this much of it, and its words none. */
+const BEHIND_SIGN = 0.25;
 /** The screen's edge cuts at most this much of it: whole, but for a hair. */
 const PAST_THE_EDGE = 0.02;
 
@@ -56,24 +65,66 @@ function onceAStage<T>(of: (sight: Sight, box: Box) => T) {
   };
 }
 
+/** How far (0 to 1 and more) from a box's middle to its side `at` is. */
+const out = (from: number, to: number, at: number, square: number) =>
+  Math.abs((2 * at - from - to) / (to - from)) ** square;
+/**
+ * Whether (x, y) is in what is drawn in a box: nothing here has corners.
+ * 2 is an ellipse, more is squarer; measured on the drawings themselves
+ * (docs/den-keepers.md, "Between the fighters").
+ */
+export const inDrawing = (
+  [x0, y0, x1, y1]: Box,
+  x: number,
+  y: number,
+  square: number,
+) => out(x0, x1, x, square) + out(y0, y1, y, square) < 1;
+/** A small Keeper's body, and one part of a fighter: an ear, a wing. */
+export const SQUARE = { body: 3, part: 2.4 };
+
 /** Points looked at across a box, and as many down it. */
-const LOOKS = 12;
-/** How much of `box` is behind a fighter's drawing, 0 to 1. */
+const LOOKS = 14;
+const EACH = Array.from({ length: LOOKS }, (_, i) => (i + 0.5) / LOOKS);
+/** Those of the points in `box` that its own drawing covers, as inDrawing. */
+const ROUND = EACH.map((down) =>
+  EACH.map((across) => inDrawing([0, 0, 1, 1], across, down, SQUARE.body)),
+);
+const ALL = ROUND.flat().filter(Boolean).length;
+/** How much of the one in `box` is behind a fighter's drawing, 0 to 1. */
 export const behindFighters = onceAStage((sight, box) => {
   const [x0, y0, x1, y1] = box,
     // Parts lie over each other, so points are counted, not areas.
     over = sight.fighters
       .flatMap((f) => f.parts)
-      .filter((p) => covered(box, p) > 0);
+      .filter((p) => covered(box, p) > 0)
+      .map((p) => ({
+        across: EACH.map((k) =>
+          out(p[0], p[2], x0 + k * (x1 - x0), SQUARE.part),
+        ),
+        down: EACH.map((k) => out(p[1], p[3], y0 + k * (y1 - y0), SQUARE.part)),
+      }));
+  if (!over.length) return 0;
   let hit = 0;
-  for (let i = 0; i < LOOKS; i++)
-    for (let j = 0; j < LOOKS; j++) {
-      const x = x0 + ((i + 0.5) / LOOKS) * (x1 - x0),
-        y = y0 + ((j + 0.5) / LOOKS) * (y1 - y0);
-      if (over.some((p) => x > p[0] && x < p[2] && y > p[1] && y < p[3])) hit++;
-    }
-  return hit / LOOKS ** 2;
+  for (let j = 0; j < LOOKS; j++)
+    for (let i = 0; i < LOOKS; i++)
+      if (ROUND[j][i] && over.some((p) => p.across[i] + p.down[j] < 1)) hit++;
+  return hit / ALL;
 });
+
+/** Everything that is pressed or read. */
+const pressed = ({ controls, signs }: Sight) => [
+  ...controls,
+  ...signs.map((s) => s.press),
+];
+/** How much of `box` is under a sign's box to press, 0 to 1. */
+export const underSigns = ({ signs }: Sight, box: Box) =>
+  signs.reduce((sum, s) => sum + covered(box, s.press), 0);
+
+/** Of someone's feet on a raised top, behind a fighter at most. */
+const FEET_HIDDEN = 0.1;
+/** Whether its feet, and the edge they are on, show (rooms/slots.ts). */
+export const feetShow = (sight: Sight, feet?: Box) =>
+  !feet || behindFighters(sight, feet) <= FEET_HIDDEN;
 
 /** The middle half of a box: what a finger aims at. */
 export const middleHalf = ([x0, y0, x1, y1]: Box): Box => {
@@ -91,7 +142,9 @@ export const mayRest = onceAStage((sight, box) => {
     controls = sight.controls.reduce((sum, c) => sum + covered(box, c), 0);
   return (
     out / PAST_THE_EDGE + controls / BEHIND_CONTROL < 1 &&
-    !sight.controls.some((c) => covered(middleHalf(box), c) > 0)
+    !pressed(sight).some((c) => covered(middleHalf(box), c) > 0) &&
+    underSigns(sight, box) <= BEHIND_SIGN &&
+    !sight.signs.some((s) => s.words.some((w) => covered(box, w) > 0))
   );
 });
 /** How much of `box` the stage doesn't show: off the screen, or under a control. */
@@ -99,20 +152,23 @@ export const outOfSight = onceAStage(
   (sight, box) =>
     1 -
     covered(box, sight.view) +
-    sight.controls.reduce((sum, c) => sum + covered(box, c), 0),
+    sight.controls.reduce((sum, c) => sum + covered(box, c), 0) +
+    underSigns(sight, box),
 );
 /** Room to fly at `box`: on the screen, well away from every control. */
-export const openAir = ({ view, controls, berth }: Sight, box: Box) => {
-  const room = grown(box, berth);
+export const openAir = (sight: Sight, box: Box) => {
+  const { view, berth } = sight,
+    room = grown(box, berth);
   return (
     covered(grown(box, berth / 2), view) > 1 - 1e-6 &&
-    controls.every((c) => covered(room, c) === 0)
+    pressed(sight).every((c) => covered(room, c) === 0)
   );
 };
 
 /** Room to be at `box` for a moment, in the middle of something. */
-export const roomFor = ({ view, controls }: Sight, box: Box) =>
-  covered(box, view) > 1 - 1e-6 && !controls.some((c) => covered(box, c) > 0);
+export const roomFor = (sight: Sight, box: Box) =>
+  covered(box, sight.view) > 1 - 1e-6 &&
+  !pressed(sight).some((c) => covered(box, c) > 0);
 
 /** With no more than this behind a fighter it is well seen. */
 export const WELL_SEEN = 0.2;

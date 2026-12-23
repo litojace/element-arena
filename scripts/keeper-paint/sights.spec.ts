@@ -94,6 +94,10 @@ test("measure the stages", async ({ browser }) => {
           parts: parts.map(whole),
         })),
         controls: sight.controls.map(whole),
+        signs: sight.signs.map(({ press, words }) => ({
+          press: whole(press),
+          words: words.map(whole),
+        })),
         berth: Math.ceil(sight.berth),
       };
     }

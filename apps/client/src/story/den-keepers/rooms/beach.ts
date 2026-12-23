@@ -17,6 +17,7 @@ export const BEACH: RoomMap = {
       name: "Fishing net, floats",
       box: [20, 98, 200, 315],
       layer: "hung",
+      cloth: true,
       not: "loose net",
     },
     {

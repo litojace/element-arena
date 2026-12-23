@@ -62,6 +62,7 @@ export const ROOF: RoomMap = {
       name: "Poster",
       box: [25, 272, 72, 330],
       layer: "flat",
+      cloth: true,
       not: "paper and tape",
     },
     {

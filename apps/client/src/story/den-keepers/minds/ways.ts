@@ -14,6 +14,7 @@ import {
   grown,
   mayRest,
   outOfSight,
+  WELL_SEEN,
   type Sight,
 } from "../sight";
 import type { BodyId } from "../who";
@@ -116,9 +117,11 @@ export function strollOf(
 ): Leg[] | undefined {
   const { sight, random } = asked,
     walks = onFoot(life),
-    places = walks ? onItsTrack(room, life) : freeFor(asked, life, life.at, 15),
+    places = walks
+      ? thisSide(asked.lives, life, onItsTrack(room, life))
+      : freeFor(asked, life, life.at, 15, life.turns),
     away = (s: Slot) => Math.abs(s.x - life.at.x),
-    shown = places.filter((s) => behindFighters(sight, s.box) <= SEEN_TURNING),
+    shown = seenAt(sight, places, behindFighters(sight, life.at.box) > HALF),
     turns = within(
       STROLL,
       walks ? wellClear(asked, life, shown, away) : inSight(sight, shown),
@@ -128,6 +131,24 @@ export function strollOf(
   if (!turn || !canGet(asked, life, turn, life.at)) return undefined;
   const out = wayTo(asked, room, life, turn);
   return [...out, ...backAgain(out)];
+}
+/** Those it gets to without passing anyone who sits on the track; if any. */
+function thisSide(lives: readonly Life[], life: Life, places: readonly Slot[]) {
+  const sitters = lives.filter((l) => l !== life && !l.going && onTrack(l.at)),
+    clear = places.filter((s) => {
+      const half = (s.box[2] - s.box[0]) / 2 + ROOM,
+        from = Math.min(s.x, life.at.x) - half,
+        to = Math.max(s.x, life.at.x) + half;
+      return sitters.every(({ at }) => at.box[2] < from || at.box[0] > to);
+    });
+  return clear.length ? clear : places;
+}
+/** Where it shows as it turns; whoever is hidden comes right out, if it can. */
+function seenAt(sight: Sight, places: readonly Slot[], hides: boolean) {
+  const shows = (most: number) =>
+      places.filter((s) => behindFighters(sight, s.box) <= most),
+    out = hides ? shows(WELL_SEEN) : [];
+  return out.length ? out : shows(SEEN_TURNING);
 }
 /** How much of a body those at rest on the floor stand before, side to side. */
 export const stoodBefore = (box: Box, resting: readonly Box[]) =>

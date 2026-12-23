@@ -123,8 +123,8 @@ export const ROOM_PLANS: Partial<Record<DenId, RoomPlan>> = {
       does: "Sits in the paper lamp's light. Soaks into the paper door as an ink stain, a brush stroke with eyes; with friends in view, curls up on the folded suit.",
     },
     emberwing: {
-      home: ["air-right", 1384, 345],
-      does: "Hovers between the open door and the paper lamp, a light among lights; or before the alcove.",
+      home: ["air-alcove", 640, 330],
+      does: "Hovers before the alcove's bare plaster, a flame well clear of the paper doors and the scroll. Flies out past the red lanterns and back.",
     },
     fizz: {
       home: ["air-alcove", 528, 300],
@@ -254,7 +254,7 @@ export const ROOM_PLANS: Partial<Record<DenId, RoomPlan>> = {
       does: "In its tub near the shelf of fireflies.",
     },
     prismatail: {
-      home: ["lane", 1160],
+      home: ["lane", 1144],
       does: "Glides up to the roots and back; the fireflies' light in its shell.",
     },
     gloomshade: {

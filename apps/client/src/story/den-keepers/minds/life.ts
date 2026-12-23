@@ -6,7 +6,7 @@
 import { isFront, slotsOf, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
 import type { BodyId } from "../who";
-import { UP } from "../moves/gaits";
+import { ALONG, UP } from "../moves/gaits";
 import { NATURES, NEEDS, type Needs } from "./natures";
 
 /** An act that something calls for, at its time. */
@@ -19,6 +19,8 @@ export interface Cue {
 export interface Life {
   id: BodyId;
   slots: readonly Slot[];
+  /** Where one in the air may turn round: more places than it rests at. */
+  turns: readonly Slot[];
   needs: Needs;
   /** Where it is, or where it is going. */
   at: Slot;
@@ -42,6 +44,8 @@ export interface Life {
   lately: string[];
   /** Where its tub or its cloud stands, if it has one to come home to. */
   home?: Slot;
+  /** Found more than half hidden as the den opened: it comes out first. */
+  hidden?: boolean;
   /** One tap too many: it goes far, and first. */
   upset: boolean;
   /** Drawn to someone, or away from it: where it goes next. */
@@ -70,6 +74,7 @@ export function newLife(id: BodyId, room: RoomMap, random: Random): Life {
   return {
     id,
     slots,
+    turns: ALONG[id] === "fly" ? slotsOf(id, room, true) : slots,
     needs: Object.fromEntries(
       NEEDS.map((n) => [n, grows[n] * (0.6 + random() * 0.4)]),
     ) as Needs,

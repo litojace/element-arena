@@ -16,6 +16,7 @@ export const TREE: RoomMap = {
       name: "Treasure map",
       box: [-300, 170, -138, 302],
       layer: "flat",
+      cloth: true,
       not: "paper on a pin",
     },
     {
@@ -52,6 +53,7 @@ export const TREE: RoomMap = {
       name: "Drawing",
       box: [741, 171, 864, 268],
       layer: "flat",
+      cloth: true,
       not: "paper and tape",
     },
     {
@@ -73,6 +75,7 @@ export const TREE: RoomMap = {
       name: "Backpack",
       box: [1205, 342, 1266, 434],
       layer: "hung",
+      worn: true,
       not: "on a hook",
     },
     {

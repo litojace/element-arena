@@ -15,6 +15,8 @@ export interface KeeperBody {
   h: number;
   /** On a wall or glass, seen from above: round its middle, head up. */
   flat?: { w: number; h: number };
+  /** A flame burns this wide in its middle. */
+  flame?: { w: number };
   /** What it can be on by nature. */
   on: readonly SurfaceKind[];
   /** The highest top it gets onto (units over the floor). */
@@ -70,6 +72,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
     foot: { w: 60, d: 60 },
     w: 124,
     h: 85,
+    flame: { w: 60 },
     on: ["air"],
     climbs: ANY_HEIGHT,
   },

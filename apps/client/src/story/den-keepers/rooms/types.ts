@@ -33,6 +33,10 @@ export interface RoomObject {
   not?: string;
   /** What a Keeper may come to it for. */
   offers?: readonly Offer[];
+  /** Cloth or loose paper: a flame keeps a hand's width clear of it. */
+  cloth?: true;
+  /** It hangs where it would look worn by whoever stands before it. */
+  worn?: true;
   /** Someone lives there already: a cat, the owl, the robot. */
   lives?: true;
   /** The edge someone behind it looks out past, top to bottom, and to which side. */
@@ -101,4 +105,6 @@ export interface RoomMap {
   /** Back to front: a later one is drawn over an earlier one. */
   objects: readonly RoomObject[];
   surfaces: readonly Surface[];
+  /** Walls of paper: a flame keeps as clear of them as of cloth. */
+  paperWalls?: readonly Box[];
 }

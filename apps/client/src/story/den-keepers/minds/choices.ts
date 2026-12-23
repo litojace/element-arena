@@ -7,10 +7,13 @@ import { overlap } from "../rooms/fits";
 import { BEHIND_A_HEAD, type Slot } from "../rooms/slots";
 import type { Box } from "../rooms/types";
 import {
+  badlySeen,
   behindFighters,
+  feetShow,
   grown,
   mayRest,
   openAir,
+  underSigns,
   WELL_SEEN,
   type Sight,
 } from "../sight";
@@ -40,15 +43,24 @@ export interface Choices {
   random: Random;
 }
 
-/** What everyone but `me` takes up, where they are and where they go. */
-export const taken = (lives: readonly Life[], me?: Life): Box[] =>
+/** The places of everyone but `me`: where they are, keep one, and mean to go. */
+const keptBy = (lives: readonly Life[], me?: Life): Slot[] =>
   lives.flatMap((l) =>
     l === me
       ? l.home
-        ? [l.home.takes]
+        ? [l.home]
         : []
-      : [l.at.takes, ...(l.home && l.home !== l.at ? [l.home.takes] : [])],
+      : [...new Set([l.at, l.home ?? l.at, ...(l.goal ? [l.goal] : [])])],
   );
+/** What everyone but `me` takes up. */
+export const taken = (lives: readonly Life[], me?: Life): Box[] =>
+  keptBy(lives, me).map((s) => s.takes);
+/** How much of one here is behind something, 0 to 1. */
+export const hiding = (sight: Sight, { box }: Slot) =>
+  behindFighters(sight, box) + underSigns(sight, box);
+/** Not where one should be found: hidden, or with a fighter under its feet. */
+export const illSeen = (sight: Sight, { box, feet }: Slot) =>
+  badlySeen(sight, box) || !feetShow(sight, feet);
 /** The others in the air: no way goes through them. */
 export const inTheAir = (lives: readonly Life[], me: Life): Box[] =>
   lives
@@ -103,6 +115,24 @@ export const stacked = (box: Box, others: readonly Box[]) =>
       up = Math.max(b[1] - box[3], box[1] - b[3]);
     return side > (box[2] - box[0]) * 0.15 && Math.abs(up) < HEADROOM;
   });
+/** Outlines this far into each other, side to side, are only a hair. */
+const HAIR = 4;
+/**
+ * Whether one of the two is on a raised top right over the other's head: it
+ * would seem to stand on it. Nobody rests so.
+ */
+export function overAHead(a: Slot, b: Slot) {
+  if (!a.feet === !b.feet) return false;
+  const [up, down] = a.feet ? [a, b] : [b, a];
+  if (down.surface.kind !== "floor" && down.surface.kind !== "top")
+    return false;
+  const side =
+    Math.min(up.box[2], down.box[2]) - Math.max(up.box[0], down.box[0]);
+  return side > HAIR && down.takes[1] - up.takes[3] < HEADROOM;
+}
+/** The same, against everyone but `me`. */
+export const perched = (lives: readonly Life[], me: Life, slot: Slot) =>
+  keptBy(lives, me).some((s) => s !== me.home && overAHead(slot, s));
 const STACKED = 2;
 const HIDES = 0.3;
 
@@ -126,7 +156,7 @@ export function score(
     need +
     random() * 0.12 -
     Math.max(0, crowd - 1) * 0.35 -
-    behindFighters(sight, slot.box) * 1.5 -
+    hiding(sight, slot) * 1.5 -
     (slot.surface.kind !== "air" && stacked(slot.takes, others) ? STACKED : 0) -
     (slot.hides ? HIDES : 0) -
     (UP[life.id] && slot.surface.kind === "floor" ? LEAVES_FLOOR : 0) -
@@ -146,10 +176,12 @@ export function freeFor(
   life: Life,
   from?: Slot,
   steps = 40,
+  slots = life.slots,
 ) {
   const others = taken(lives, life);
-  return life.slots.filter(
+  return slots.filter(
     (s) =>
+      !perched(lives, life, s) &&
       !others.some((b) => overlap(grown(b, APART), s.takes)) &&
       (!from || Math.abs(s.x - from.x) + Math.abs(s.y - from.y) > steps) &&
       (!flies(life) || openAir(sight, s.box)),
@@ -180,10 +212,10 @@ function goodOf(
   climbs = false,
 ) {
   const places = free
-      .filter((s) => mayRest(sight, s.box))
-      .map((slot) => ({ slot, hides: behindFighters(sight, slot.box) })),
+      .filter((s) => mayRest(sight, s.box) && feetShow(sight, s.feet))
+      .map((slot) => ({ slot, hides: hiding(sight, slot) })),
     least = Math.min(...places.map((p) => p.hides)),
-    here = from && behindFighters(sight, from.box),
+    here = from && hiding(sight, from),
     most = here === undefined ? Infinity : Math.max(WELL_SEEN, here);
   return places
     .filter(({ slot, hides }) =>

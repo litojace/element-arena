@@ -59,6 +59,7 @@ export const LOCKER: RoomMap = {
       name: "Photo and stickers",
       box: [347, 293, 476, 392],
       layer: "flat",
+      cloth: true,
       not: "paper on a door",
     },
     {
@@ -80,6 +81,7 @@ export const LOCKER: RoomMap = {
       name: "Towel",
       box: [1249, 276, 1290, 352],
       layer: "hung",
+      cloth: true,
       not: "cloth on a hook",
     },
     {
@@ -103,6 +105,7 @@ export const LOCKER: RoomMap = {
       name: "Hook board: towel, cap, whistle",
       box: [1328, 170, 1512, 268],
       layer: "hung",
+      cloth: true,
       not: "a board on the wall, 10 deep, with cloth on it",
     },
     {
