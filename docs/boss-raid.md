@@ -240,7 +240,8 @@ items are drawn 1.3 to 1.5 times larger than before so they still read.
 
 Each of the seven is a scene of its own out of its keeper's raid, a file each in
 `apps/client/src/skins/signature/` ([signature-effects.md](signature-effects.md)).
-Ids, names, feats and descriptions are unchanged, as the database seeds the names.
+Ids, names and feats are unchanged, as the database seeds the names; the
+descriptions of Sweet Dreams and Crescent Bow say what the new scenes show.
 
 | Boss | Victory | What it is |
 | --- | --- | --- |

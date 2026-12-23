@@ -757,7 +757,7 @@ const lines: Lines<typeof raidData> = {
     "Đom đóm ánh đèn lồng bay vòng dưới chân bạn",
   "raid.reward.crescent-bow": "Cúi Chào Trăng Khuyết",
   "raid.reward.crescent-bow.description":
-    "Trăng khuyết nhô lên sau lưng khi bạn cúi chào",
+    "Mèo tinh linh mực cưỡi trăng khuyết đến cúi chào",
   "raid.reward.crescent-bow.goal":
     "Kỳ tích: cả trận không ai đánh trúng bản sao",
   "raid.reward.moonrunner": "Kẻ Chạy Trăng",
@@ -782,7 +782,7 @@ const lines: Lines<typeof raidData> = {
     "Nốt nhạc bay lượn vòng quanh dưới chân tướng",
   "raid.reward.sweet-dreams": "Mơ Đẹp Nha",
   "raid.reward.sweet-dreams.description":
-    "Một bé baku mộng mơ trôi qua đám mây đầy sao sau lưng bạn",
+    "Một bé baku mộng mơ ngủ ngon trên đám mây đầy sao sau lưng bạn",
   "raid.reward.sweet-dreams.goal":
     "Kỳ tích: giải một giấc mơ và hạ boss mà không sai rune hay hết giờ",
   "raid.reward.daydream-dash": "Nước Rút Mơ Màng",

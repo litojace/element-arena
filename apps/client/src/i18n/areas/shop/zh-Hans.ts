@@ -836,7 +836,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.steamworks-frame": "齿轮头像框",
   "shop.look.steamworks-frame.text": "带发条钥匙的黄铜齿边框",
   "shop.look.steamworks-victory": "钟楼庆祝",
-  "shop.look.steamworks-victory.text": "大钟在你身后敲响十二下",
+  "shop.look.steamworks-victory.text": "大钟在你身旁敲响十二下",
   "shop.look.borealis-aura": "北极光光环",
   "shop.look.borealis-aura.text": "光幕在你周围升起",
   "shop.look.borealis-entrance": "天降登场",
@@ -870,7 +870,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.rainbow-entrance": "彩虹登场",
   "shop.look.rainbow-entrance.text": "降落在彩虹脚下",
   "shop.look.balloon-victory": "气球庆祝",
-  "shop.look.balloon-victory.text": "气球在你身后飘起",
+  "shop.look.balloon-victory.text": "气球在你两旁飘起",
   "shop.look.disco-victory": "迪斯科庆祝",
   "shop.look.disco-victory.text": "迪斯科球旋转，灯光扫过舞池",
 

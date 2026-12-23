@@ -731,7 +731,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.nightmote": "ホタルオーラ",
   "raid.reward.nightmote.description": "ランタンの光のホタルが足元を回る",
   "raid.reward.crescent-bow": "三日月のおじぎ",
-  "raid.reward.crescent-bow.description": "おじぎをすると背中に三日月が昇る",
+  "raid.reward.crescent-bow.description":
+    "インクの猫が三日月に乗って登場、ぺこりとおじぎ",
   "raid.reward.crescent-bow.goal": "偉業：挑戦中、誰も分身を叩かない",
   "raid.reward.moonrunner": "ムーンランナー",
   "raid.reward.lone-lantern": "孤高のランタン",
@@ -753,7 +754,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.lullaby-aura.description": "ふわふわの音符がキャラの足元を回る",
   "raid.reward.sweet-dreams": "いい夢見てね",
   "raid.reward.sweet-dreams.description":
-    "小さな夢のバクが背中の星雲をふわふわ漂う",
+    "小さな夢のバクが、後ろで星の雲に乗ってすやすや",
   "raid.reward.sweet-dreams.goal":
     "偉業：夢を解いて、ルーンミスも時間切れもなしでクリア",
   "raid.reward.daydream-dash": "白昼夢ダッシュ",
