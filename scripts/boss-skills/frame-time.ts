@@ -9,7 +9,8 @@ import { FPS, RaidPlayer, type Level, type Recording } from "./raid-player";
 
 const SIZE = { width: 844, height: 390, scale: 1 };
 /** Each frame is drawn so many times each way; its middle time counts. */
-const TIMES = 7;
+const TURNS = 2,
+  TIMES = 4;
 
 const [file, skill, level = "low"] = process.argv.slice(2);
 if (!file || !skill)
@@ -34,10 +35,14 @@ await RaidPlayer.open(
     await raid.settle(from);
     for (let frame = from; frame < to; frame++) {
       const taken: [number[], number[]] = [[], []];
-      for (let i = 0; i < TIMES; i++)
+      for (let turn = 0; turn < TURNS; turn++)
         for (const anew of [0, 1]) {
           await raid.redraw(anew === 1);
-          taken[anew].push((await raid.step(frame)).ms);
+          // The first frame after a switch puts everything up again, which no
+          // fight does: it is drawn and not counted.
+          await raid.step(frame);
+          for (let i = 0; i < TIMES; i++)
+            taken[anew].push((await raid.step(frame)).ms);
         }
       today.push(middle(taken[0]));
       drawnAnew.push(middle(taken[1]));
