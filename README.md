@@ -29,7 +29,7 @@ the older sheets are out of date.
 - `lobby-667x375.webp`: the Lobby, before and after, real size and 3x.
 - `cards-667x375.webp`: the item cards.
 
-## 6-lobby-plate (a proposal, not on the code branch)
+## 6-lobby-plate (built on `claude/reward-auras`)
 
 The Lobby's name plate no longer cuts an aura's front edge. Main at ba7c8f5e
 (with #1620) merged into `claude/reward-auras`; before | after at 667x375,
@@ -38,4 +38,9 @@ The Lobby's name plate no longer cuts an aura's front edge. Main at ba7c8f5e
 - `lowest.webp`: the lowest aura (Storm Twins) on Wombolder, whom it reaches
   lowest under.
 - `tallest-with-pet.webp`: the same aura on Auralynx, with a Sproutling.
-- `lobby-plate.patch`: the change, in `themes/poster/lobby.css` only.
+  Both show the proposal's 6% lift; phones were built with less (below).
+- `feet-in-every-den.webp`: main | built at 667x375, 2x, the feet on each
+  den's rug.
+- `built-cases.webp`: Spanish, Vietnamese, 568x320, no aura and no pet, the
+  Founder's aura.
+- `lobby-plate.patch`: the change as built.
