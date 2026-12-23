@@ -42,15 +42,8 @@ import { column } from "./water";
 import { breakers } from "./breaker";
 import { surge } from "./surge";
 import { waves } from "./waves";
-import {
-  bead,
-  candle,
-  crown,
-  flame,
-  pool as waxPool,
-  pour,
-  seal,
-} from "./candle";
+import { bead, candle, crown, flame, seal } from "./candle";
+import { pool as waxPool, pour, stub } from "./burning-wax";
 import { battery, dock, spring } from "./battery";
 import { cable, cymbal, filings, hoop, tear, tuft } from "./fittings";
 import { bit, fray, hand, knot, link, rope } from "./strands";
@@ -135,6 +128,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [crown, 1.3],
     [waxPool, 1.4],
     [pour, 1.4],
+    [stub, 1.4],
     [seal, 1.4],
     [bead, 1.8],
     [dart, 1.2],

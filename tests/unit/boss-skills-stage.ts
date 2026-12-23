@@ -31,6 +31,8 @@ export interface Flat {
   ground?: { x: number; y: number; r: number }[];
   /** Lines round, if asked for. */
   rings?: { x: number; y: number; r: number }[];
+  /** The pen each line round was drawn with, if asked for. */
+  pens?: { r: number; width: number; color: number }[];
   /** Curves, if asked for. */
   arcs?: { x: number; y: number; r: number }[];
   triangles?: { x: number; y: number }[][];
@@ -54,18 +56,26 @@ export function pictured(
     others = [] as object[],
     /** How strong each light it puts up is, if asked for. */
     glows = [] as number[],
+    /** What the camera shows; all of the court without it. */
+    view = undefined as
+      { x: number; y: number; width: number; height: number } | undefined,
   },
   draw: (stage: Stage) => void,
 ) {
   const placed: PicturePlace[] = [],
     boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450, angle: 0 },
+    pen = { width: 0, color: 0 },
     marks: Record<string, (...at: never[]) => void> = {
+      lineStyle: (width: number, color: number) =>
+        void Object.assign(pen, { width, color }),
       fillPoints: (points: { x: number; y: number }[]) =>
         flat.shapes?.push(points),
       fillCircle: (x: number, y: number, r: number) =>
         flat.circles.push({ x, y, r }),
-      strokeCircle: (x: number, y: number, r: number) =>
-        flat.rings?.push({ x, y, r }),
+      strokeCircle: (x: number, y: number, r: number) => {
+        flat.rings?.push({ x, y, r });
+        flat.pens?.push({ r, ...pen });
+      },
       arc: (x: number, y: number, r: number) => flat.arcs?.push({ x, y, r }),
       fillRect: (x: number, y: number, w: number, h: number) =>
         flat.boxes.push({ x, y, w, h }),
@@ -77,18 +87,18 @@ export function pictured(
         ]),
     },
     penOf = (does: typeof marks) => {
-      const pen: object = new Proxy(
+      const pens: object = new Proxy(
         {},
         {
           get:
             (_, name) =>
             (...at: never[]) => {
               does[String(name)]?.(...at);
-              return pen;
+              return pens;
             },
         },
       );
-      return pen;
+      return pens;
     },
     ink = penOf(marks),
     ground = penOf({
@@ -100,7 +110,7 @@ export function pictured(
     }),
     fx = {
       scene: {
-        cameras: { main: { worldView: undefined } },
+        cameras: { main: { worldView: view } },
         game: { loop: { frame: 1 } },
       },
       lavish: !low && !calm,

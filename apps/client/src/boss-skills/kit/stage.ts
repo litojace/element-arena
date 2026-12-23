@@ -56,6 +56,8 @@ export const BODY_GROUND: Partial<Record<RedrawnBoss, number>> = {
 const LATER = 1e-9;
 /** How much of a picture stays where a raider stands behind it. */
 const SEE_THROUGH = 0.34;
+/** How far down the screen the words under the boss's bar reach, of its height. */
+const NOTICE = 0.13;
 /** A raider's body: half its width, and how far it stands up (px). */
 const BODY = { half: 24, tall: 58 };
 /** It starts to fade this far before it reaches a raider (px). */
@@ -169,6 +171,12 @@ export class Stage {
   /** The top of what is on screen (the court's px). */
   get top() {
     return this.fx.scene.cameras.main.worldView?.y ?? 0;
+  }
+  /** The underside of the line of words under the boss's bar (the court's px). */
+  get underNotice() {
+    return (
+      this.top + NOTICE * (this.fx.scene.cameras.main.worldView?.height ?? 0)
+    );
   }
   /** How far along a warning is, from the moment it shows (0) to its hit (1). */
   progress(w: RaidWarning) {

@@ -28,6 +28,12 @@ export const GUTTERS = 0.4;
 const APART = { high: 40, low: 62 };
 /** How tall they are, and how much taller some; the signature's, so the tallest. */
 const TALL = { grand: [1.6, 1.5], calm: [1.24, 0.53], low: [0.96, 0.41] };
+/** A flame of size 1 is this tall (px). */
+const FLAME = 58;
+/** They stand this far inside of its middle, so none hides its outer edge (px). */
+const STANDS_IN = 14;
+/** Of their height, at the far side: there they rise across the edge. */
+const FAR_SIDE = 0.68;
 /** What is left of their height once the ring is wide, where they are tallest. */
 const THINNED = 0.7;
 
@@ -53,8 +59,9 @@ export function wreath(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
       [];
   for (let i = 0; i < count; i++) {
     const a = (i / count) * TAU + 0.2,
-      x = r.x + Math.cos(a) * r.radius,
-      y = r.y + Math.sin(a) * r.radius;
+      out = Math.max(0, r.radius - STANDS_IN),
+      x = r.x + Math.cos(a) * out,
+      y = r.y + Math.sin(a) * out;
     if (!stage.sees(x, y, 30, 80)) continue;
     // The odd ones came last.
     const size = whole && i % 2 ? young : 1;
@@ -72,12 +79,19 @@ function drawWreath(
     spread = spreadOf(r.radius),
     tall = stage.grand ? mix(1, THINNED, spread) : 1;
   if (stage.grand) lightWreath(stage, flames, high, spread);
-  for (const f of flames)
+  for (const f of flames) {
+    const far = mix(1, FAR_SIDE, clamp(-Math.sin(f.a))),
+      // Never up behind the words that say when to jump.
+      room = Math.max(0, (f.y + 6 - stage.underNotice) / FLAME);
     drawFlame(stage, f.x, f.y + 6, 0, {
-      size: (least + more * hash(f.seed)) * f.size * high * tall,
-      lean: Math.cos(f.a) * 0.46,
+      size: Math.min(
+        room,
+        (least + more * hash(f.seed)) * f.size * high * tall * far,
+      ),
+      lean: Math.cos(f.a) * 0.3,
       seed: f.seed,
     });
+  }
 }
 /** Before it goes, flames are lit one by one round its foot. */
 export function ringWarning(stage: Stage, w: RaidWarning) {
@@ -144,11 +158,10 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
         running(r.x, r.y, mid, wide * 0.13, stage.calm ? 0 : stage.sway * 2),
         true,
       );
-    for (const edge of [inner, R + half]) {
-      if (!edge) continue;
-      g.lineStyle(4.5, LANTERN.line, 0.7).strokeCircle(r.x, r.y, edge);
-      g.lineStyle(2.4, LANTERN.flame[3], 1).strokeCircle(r.x, r.y, edge);
-    }
+    if (inner) g.lineStyle(3, LANTERN.line, 0.8).strokeCircle(r.x, r.y, inner);
+    // Its front is what a raider jumps: the brightest line there is.
+    g.lineStyle(11, LANTERN.flame[1], 0.55).strokeCircle(r.x, r.y, R + half);
+    g.lineStyle(5, LANTERN.flame[3], 1).strokeCircle(r.x, r.y, R + half);
   });
   if (stage.grand) drawWake(stage, { x: r.x, y: r.y, radius: R });
   drawWreath(stage, { x: r.x, y: r.y, radius: R }, 0.55 + 0.45 * grown);

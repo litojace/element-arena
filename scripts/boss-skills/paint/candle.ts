@@ -1,5 +1,5 @@
-// Lumiwick's candle: its flame, the candle itself burning down, wax in a
-// pool, in a lane and thrown up in a crown, and a seal pressed into it.
+// Lumiwick's candle: its flame, the candle itself burning down, wax thrown up
+// in a crown, and a seal pressed into it.
 import { LANTERN, LINE } from "./lantern";
 import type { Sculpture } from "./sculptor";
 
@@ -88,63 +88,6 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){float hot=1.-smoothstep(.35,.95,uT);
  // What lies inside it is the hottest.
  float in_=step(p.z,5.)*step(r,mix(34.,70.,pow(uT,.6))-3.);
  return vec4(mix(c,molten(n,v,.95-r*.009),in_*hot),1.);}`,
-};
-
-/** Wax poured on the floor, `POOL` px across half: running (0) and set (1). */
-export const pool: Sculpture = {
-  name: "pool",
-  width: 208,
-  height: 208,
-  ax: 104,
-  ay: 104,
-  ink: LINE,
-  inkWidth: 1,
-  frames: [0, 1].map((t) => ({ t, seed: 7 })),
-  form: `${LANTERN}
-float rimOf(float a){return 95.6+1.1*sin(a*5.+.6)+.7*sin(a*9.+2.);}
-float map(vec3 p){float r=length(p.xy),a=atan(p.y,p.x),R=rimOf(a);gId=1.;
- // A round lip all the way about it, and a slow swell in what lies inside.
- float lip=length(vec2(r-R+6.,p.z*1.1))-6.6;
- float skin=p.z-2.6-.5*sin(r*.12-1.+.9*sin(a*2.+.5))*smoothstep(40.,80.,r)-3.4*(noise(p*vec3(.03,.03,0.))-.5);
- return max(smin(lip,max(skin,r-R+3.),5.)*.7,-p.z);}
-vec4 paint(vec3 p,vec3 n,vec3 v,float id){float r=length(p.xy);
- vec3 m=normalize(vec3(n.xy*1.9,n.z));
- float far=r+7.*(noise(p*.07)-.5);
- // Thin folds of skin drawn round by the rim, where it begins to set; one long
- // shine lies on what is still liquid.
- float a=atan(p.y,p.x),bend=r+3.*sin(a*2.+.7)+1.6*sin(a*5.),
- fold=max(smoothstep(1.5,.7,abs(bend-75.))*smoothstep(.1,.5,sin(a*2.+.4)),smoothstep(1.2,.5,abs(bend-66.))*smoothstep(.3,.7,sin(a*3.+2.2))),
- shine=smoothstep(2.8,1.4,abs(r-50.-2.*sin(a*3.)))*smoothstep(.42,.3,abs(a-2.3));
- vec3 hot=mix(mix(molten(n,v,1.-far*.0088),MELT3,shine*.9),WAX2,fold*.8);
- vec3 c=mix(wax(m,v,0.),hot,(1.-uT)*smoothstep(86.,83.,far));
- // Set, it has a skin: duller, with a few folds in it.
- c=mix(c,c*vec3(.72,.68,.66)+vec3(.02),uT);
- return vec4(c,1.);}`,
-};
-
-/** A lane of the same wax: exactly 76 px wide, and it goes on for ever. */
-export const pour: Sculpture = {
-  name: "pour",
-  width: 120,
-  height: 92,
-  ax: 60,
-  ay: 46,
-  ink: LINE,
-  inkWidth: 1,
-  endless: true,
-  frames: [0, 1].map((t) => ({ t, seed: 9 })),
-  form: `${LANTERN}
-float map(vec3 p){float x=p.x/120.*TURN,y=abs(p.y),R=36.6+1.*sin(x*2.+(p.y>0.?1.:2.6))+.6*sin(x*5.);gId=1.;
- float lip=length(vec2(y-R+5.,p.z*1.1))-5.6;
- float skin=p.z-2.4-.7*sin(p.y*.13+1.4*sin(x)+.4*sin(x*2.));
- return max(smin(lip,max(skin,y-R+3.),5.)*.7,-p.z);}
-vec4 paint(vec3 p,vec3 n,vec3 v,float id){float x=p.x/120.*TURN;
- vec3 m=normalize(vec3(n.xy*1.9,n.z));
- float mid_=p.y+3.4*sin(x)+1.2*sin(x*2.+1.),far=abs(mid_),
- // Long threads of it, drawn out the way it was poured.
- thread=max(smoothstep(1.3,.5,abs(mid_-15.))*smoothstep(-.2,.5,sin(x+.5)),smoothstep(1.1,.4,abs(mid_+19.))*smoothstep(0.,.6,sin(x+3.4)));
- vec3 hot=mix(molten(n,v,.96-far*.023),WAX2,thread*.8);
- vec3 c=mix(wax(m,v,0.),hot,(1.-uT)*smoothstep(29.5,27.5,abs(p.y+1.2*sin(x*3.))));return vec4(mix(c,c*vec3(.72,.68,.66)+vec3(.02),uT),1.);}`,
 };
 
 /** A seal of red wax with a flame pressed into it. */

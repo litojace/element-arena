@@ -24,6 +24,7 @@ import {
 import {
   drawBurning,
   drawSet,
+  flamesOn,
   waxNow,
 } from "../../apps/client/src/boss-skills/lumiwick/wax";
 import cells from "../../apps/client/src/boss-skills/sheets/lumiwick.json";
@@ -52,9 +53,10 @@ const draw = (
     calm?: boolean;
     me?: { x: number; y: number };
     glows?: number[];
+    view?: { x: number; y: number; width: number; height: number };
   } = {},
 ) => {
-  const flat: Flat = { circles: [], boxes: [], rings: [] };
+  const flat: Flat = { circles: [], boxes: [], rings: [], pens: [] };
   const { low = false, ...rest } = more;
   const placed = pictured(low, { boss: "emberwing", flat, raid, ...rest }, go);
   return { flat, placed };
@@ -96,7 +98,7 @@ describe("wax that burns", () => {
         waxNow(s).map((w) => ({ ...w, ran: 2 })),
       ),
     );
-    const ends = named(placed, "pool-0");
+    const ends = named(placed, "stub-0");
     expect(ends.map((p) => [p.x, p.y])).toEqual([
       [300, 300],
       [900, 500],
@@ -106,6 +108,29 @@ describe("wax that burns", () => {
       reach = pours.reduce((sum, p) => sum + half(p) * 2, 0);
     expect(reach).toBeGreaterThanOrEqual(long);
     expect(reach).toBeLessThan(long * 1.06);
+  });
+  it("stands small flames on it, a few on Low, all inside its edge", () => {
+    for (const low of [false, true]) {
+      for (const [radius, count] of [
+        [60, 3],
+        [88, low ? 3 : 4],
+        [180, low ? 3 : 5],
+      ]) {
+        const [pool] = waxNow({
+            state: { time: 10, raid: { emberPatches: [patch({ radius })] } },
+          } as never),
+          flames = flamesOn(pool, low);
+        expect(flames).toHaveLength(count);
+        for (const f of flames)
+          expect(Math.hypot(f.x - pool.x, f.y - pool.y)).toBeLessThan(
+            radius * 0.7,
+          );
+      }
+      const [w] = waxNow({
+        state: { time: 10, raid: { emberTrails: [lane] } },
+      } as never);
+      expect(flamesOn(w, low)).toHaveLength(low ? 3 : 8);
+    }
   });
   it("is dull at once and gone within a second when its time is up", () => {
     const at = (age: number) =>
@@ -137,6 +162,38 @@ describe("the Flame Ring", () => {
       expect(rings).toContain(300 + E.ring.width);
     }
   });
+  it("is brightest along its front, the edge a raider jumps", () => {
+    const light = (color: number) =>
+      0.3 * (color >> 16) + 0.59 * ((color >> 8) & 255) + 0.11 * (color & 255);
+    for (const low of [false, true]) {
+      const { pens } = draw(
+          {},
+          (s) => drawRing(s, { x: 800, y: 450, radius: 300 }),
+          { low },
+        ).flat,
+        best = pens!.reduce((a, b) =>
+          light(b.color) > light(a.color) ? b : a,
+        );
+      expect(best.r).toBe(300 + E.ring.width);
+      expect(best.width).toBeGreaterThan(4);
+      const inner = pens!.filter((p) => p.r === 300 - E.ring.width);
+      for (const p of inner) expect(light(p.color)).toBeLessThan(60);
+    }
+  });
+  it("keeps its flames out from behind the words under the boss's bar", () => {
+    const view = { x: 0, y: 0, width: 1600, height: 740 },
+      words = 0.13 * view.height,
+      tips = (radius: number) =>
+        named(
+          draw({}, (s) => drawRing(s, { x: 800, y: 450, radius }), { view })
+            .placed,
+          "flame",
+        ).map((p) => p.y - p.scaleX! * 1.7 * 58);
+    for (const radius of [250, 330, 360, 400])
+      expect(Math.min(...tips(radius)), `at ${radius}`).toBeGreaterThan(
+        words - 7,
+      );
+  });
   it("stands tall on High and as before on Low, lit all the way round", () => {
     const flames = (low: boolean) => {
       const glows: number[] = [],
@@ -151,7 +208,8 @@ describe("the Flame Ring", () => {
     const high = flames(false),
       low = flames(true);
     expect(Math.max(...high.sizes)).toBeGreaterThan(2.6);
-    expect(Math.min(...high.sizes)).toBeGreaterThan(1.5);
+    // Lower at the far side, where they rise across its edge.
+    expect(Math.min(...high.sizes)).toBeGreaterThan(1.1);
     expect(Math.max(...low.sizes)).toBeLessThan(1.4);
     expect(high.glows.length).toBeGreaterThan(4);
     expect(low.glows).toEqual([]);
