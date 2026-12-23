@@ -52,12 +52,12 @@ function painted() {
   fill.mockRestore();
   return all;
 }
-/** The rounds it stands for, as the engine draws an ellipse of 64 points. */
+/** The rounds it stands for, with as many corners as it has. */
 const rounds = STEPS.map(({ r, alpha }) => ({
   alpha,
-  corners: Array.from({ length: 64 }, (_, i) => ({
-    x: AT.x + r * Math.cos((i / 64) * Math.PI * 2),
-    y: AT.y + r * SQ * Math.sin((i / 64) * Math.PI * 2),
+  corners: Array.from({ length: 32 }, (_, i) => ({
+    x: AT.x + r * Math.cos((i / 32) * Math.PI * 2),
+    y: AT.y + r * SQ * Math.sin((i / 32) * Math.PI * 2),
   })),
 }));
 const strengthAt = (shapes: ReturnType<typeof painted>, p: Pt) =>

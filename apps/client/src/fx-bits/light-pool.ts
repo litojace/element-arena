@@ -15,10 +15,11 @@ export interface PoolStep {
   r: number;
   alpha: number;
 }
-/** Enough that a pool this wide has no corners to see. */
-const CORNERS = 64;
-/** Two steps meet along every fourth corner; slivers fill the round. */
-const COARSE = 4;
+/** Light this faint shows no corners at 32. A pool's own edge has some to see
+ * up close (1.6 px in 330): draw its line over them (floorEdge). */
+const CORNERS = 32;
+/** Two steps meet along every other corner; slivers fill the round. */
+const COARSE = 2;
 
 const ring = new BandShape();
 
