@@ -1,6 +1,6 @@
-# Costumes that changed, 46c3afd92 to e7c09ef4b
+# Costumes that changed, 46c3afd92 to 24ccf742b
 
-Compared layer by layer, front, side and back, at rest. Every champion's ground shadow moved too
+Compared layer by layer, front, side and back, at rest. Every champion's ground shadow moved too (ground-line.md)
 (up or down, to sit under its feet) and lost its rim; that is not counted here.
 
 - **Whole champion** (a tip drawn inside the frame, so it shows in each costume that keeps that part): Cindrake (flame), Astrabun (ears), Auralynx (ear crystals), Glacelle (tail tip).
@@ -24,3 +24,5 @@ Compared layer by layer, front, side and back, at rest. Every champion's ground 
 - **Tidefin** (1 of 29): moontide
 - **Voltkit** (1 of 29): stormcrown
 - **Wombolder** (2 of 29): nova-vanguard, saturnine
+
+Added in 24ccf742b: the back ring of Duskveil Goldmend and Duskveil Eclipse in profile (an effect, not a layer).
