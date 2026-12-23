@@ -1,0 +1,57 @@
+From 51f5e3de7715ae0770d9f6a2e7458b98a26c9b92 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:51:19 +0000
+Subject: [PATCH] Test: a skill that throws several shots sounds at each
+ landing
+
+"a sound where it lands" assumed one landing a press. It now expects as many
+as the skill throws (`count`, and Scale Shrapnel's blades for each plate),
+and the sound at each. For the redrawn skills
+that throw several: Ghostfire, Wing Dust and Scale Shrapnel.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJp7soHLLACFSsPyYSe
+---
+ tests/unit/skill-parts.test.ts | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/tests/unit/skill-parts.test.ts b/tests/unit/skill-parts.test.ts
+index 83e8eb44a61f9b200e8b6c16d38cbf965ecedf47..7337b7eb047b57fe22c6176b94261eed014da530 100644
+--- a/tests/unit/skill-parts.test.ts
++++ b/tests/unit/skill-parts.test.ts
+@@ -1,6 +1,7 @@
+ import { describe, expect, it } from "vitest";
+ import {
+   CHARACTERS,
++  PLATES,
+   type Ability,
+   type CharacterId,
+   type Snapshot,
+@@ -95,6 +96,9 @@ const near = (found: number[], wanted: number[], within: number) => {
+   );
+ };
+ 
++/** How many shots a press throws; blades come from plates too, all of them on. */
++const shotsOf = (a: Ability) => (a.count ?? 1) + (a.perPlate ?? 0) * PLATES.max;
++
+ for (const id of CHAMPIONS)
+   describe(`${CHARACTERS[id].name}'s recorded skills`, () => {
+     const sounds = CHAMPION_SOUNDS[id];
+@@ -208,9 +212,11 @@ for (const id of CHAMPIONS)
+           `${ability.name}: a sound where it lands (%s)`,
+           (scene) => {
+             const { run, cues } = heard(id, press, scene);
+-            const lands = run.events.filter((e) => e.kind === "impact");
+-            expect(lands).toHaveLength(1);
+-            near(times(cues, "land"), [lands[0].at], START);
++            const lands = run.events
++              .filter((e) => e.kind === "impact")
++              .map((e) => e.at);
++            expect(lands).toHaveLength(shotsOf(ability));
++            near(times(cues, "land"), lands, START);
+           },
+         );
+ 
+-- 
+2.43.0
+

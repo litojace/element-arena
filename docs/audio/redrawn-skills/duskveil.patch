@@ -1,4 +1,4 @@
-From 84ed85ec2e9ff51a54987212aefda2bc530d8c59 Mon Sep 17 00:00:00 2001
+From a295d31e3189fc3d9d1ac18415a51f3938b083b4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:15:49 +0000
 Subject: [PATCH] Duskveil: Ghostfire's ghosts go "poof", and the lantern's
@@ -21,8 +21,7 @@ Claude-Session: https://claude.ai/code/session_01DkYiJp7soHLLACFSsPyYSe
  apps/client/src/sounds/skills/duskveil.ts    |  30 ++++++++++---------
  docs/audio/skill-sounds.md                   |   2 +-
  scripts/sounds/skill_sheets/duskveil.py      |  14 ++++++++-
- tests/unit/skill-parts.test.ts               |   8 +++--
- 7 files changed, 45 insertions(+), 22 deletions(-)
+ 6 files changed, 40 insertions(+), 19 deletions(-)
 
 diff --git a/apps/client/src/skill-audio/kits/duskveil.ts b/apps/client/src/skill-audio/kits/duskveil.ts
 index 992b4b55de89ae6b27af4545e677aa021461ec88..b61475a92b621052302d294b0719b21c6645da35 100644
@@ -51,7 +50,7 @@ index 992b4b55de89ae6b27af4545e677aa021461ec88..b61475a92b621052302d294b0719b21c
        cast: { clips: ["lantern-hang"], db: LEVEL.skill },
        bed: {
 diff --git a/apps/client/src/sounds/skills/CREDITS.md b/apps/client/src/sounds/skills/CREDITS.md
-index eb6a4ce594ffd0fe878faa338076dfad1cf5f2e0..ab6bcb7fc2df1c22193f7f628ff57853d22eaa37 100644
+index 7928da274836f171f7f902e80afea80ee2473fd1..dc45d0c25127b8b9ab9b2192bc70a940036db32f 100644
 --- a/apps/client/src/sounds/skills/CREDITS.md
 +++ b/apps/client/src/sounds/skills/CREDITS.md
 @@ -20,6 +20,7 @@ One file per champion holds all its clips. `scripts/sounds/bake-skills.py` makes
@@ -4049,7 +4048,7 @@ index 8a7c32da5c2ce4cf37649f6dc5e22a11320008bf..551fe45cdd9d3efc15717380ee694477
    },
  } satisfies SoundSheet;
 diff --git a/docs/audio/skill-sounds.md b/docs/audio/skill-sounds.md
-index 32aab6127d448bb4b08da63b5cd33548a1c667de..3e9a24e924de491535c881dad2635bb9cf15b928 100644
+index 3fb2b2c0925986b8ddfa4ebc4b2fbb9530850979..7a2bffaa7d386e4485bed64342fefcbc076346bb 100644
 --- a/docs/audio/skill-sounds.md
 +++ b/docs/audio/skill-sounds.md
 @@ -399,7 +399,7 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
@@ -4097,25 +4096,6 @@ index 2aec4e1ad3842f22f375ba46be827670da68afa3..a5b9231668ec5d2dad07f39d062d35fd
          ))
      # Blown out.
      sheet.once("lantern-out", mix(
-diff --git a/tests/unit/skill-parts.test.ts b/tests/unit/skill-parts.test.ts
-index 83e8eb44a61f9b200e8b6c16d38cbf965ecedf47..13c803f07130581fab5b05275115d246bf65d2a3 100644
---- a/tests/unit/skill-parts.test.ts
-+++ b/tests/unit/skill-parts.test.ts
-@@ -208,9 +208,11 @@ for (const id of CHAMPIONS)
-           `${ability.name}: a sound where it lands (%s)`,
-           (scene) => {
-             const { run, cues } = heard(id, press, scene);
--            const lands = run.events.filter((e) => e.kind === "impact");
--            expect(lands).toHaveLength(1);
--            near(times(cues, "land"), [lands[0].at], START);
-+            const lands = run.events
-+              .filter((e) => e.kind === "impact")
-+              .map((e) => e.at);
-+            expect(lands).toHaveLength(ability.count ?? 1);
-+            near(times(cues, "land"), lands, START);
-           },
-         );
- 
 -- 
 2.43.0
 

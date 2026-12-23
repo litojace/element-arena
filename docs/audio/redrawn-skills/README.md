@@ -44,11 +44,12 @@ picture already has its sound, on time:
 - **Frost Breath:** the blowing stops with the breath, then `breath-end` fades
   with the last of the fog.
 
-## Coilemur: no change so far
+## Coilemur (`coilemur.patch`)
 
-Picture: `claude/skills-upgrade-a` at eeb6e0ec2. **Static Clamp** waits for
-its bigger burst.
+Picture: `claude/skills-upgrade-a` at eeb6e0ec2; Static Clamp at 9cd59b1c0.
 
+- **Static Clamp:** the blast throws its two clips wide, and they clink where
+  they fall, 0.27 s on.
 - **Magnet Lash:** the clank and pull are its loudest moment, on the hit.
 - **Coil Swipe:** each swipe has its buzz and clank.
 - **Live Wire:** a jolt at each shock; `wire-off` twangs as the wire parts.
@@ -111,10 +112,73 @@ are being redrawn, so they are not compared yet.
   wings follow the clink and the "oo". The creak, the flame and its going out
   fall on their pictures.
 
+## Cindrake (`cindrake.patch`)
+
+Picture: `claude/skills-upgrade-a` at 9cd59b1c0.
+
+- **Magma Leap:** the slabs of crust it bends up fall back and lie, two dull
+  knocks 0.3 to 0.45 s after it lands.
+- **Cinder Snap, Crest Flare, Heat Cracks:** no change. The jaw shuts on the
+  snap, the flames puff with their hits and the cracks spit at each pulse.
+
+## Lumoth (`lumoth.patch`)
+
+Picture: `claude/skills-upgrade-a` at 9cd59b1c0.
+
+- **Wing Dust:** each of its five moths of powder goes up in a puff wherever
+  it lands, on somebody or not. A miss had no landing sound. Those that land in
+  the same moment make one puff.
+- **Kindle:** a paper lantern unfolds, lights and folds away now: a rustle at
+  each end, round the same two bells.
+- **Glint, Eyespot Flash:** no change. The wings snap open on the "pwing".
+
+## Halcyra (`halcyra.patch`)
+
+Picture: `claude/skills-upgrade-b` at 11ff8b3ea.
+
+- **Focus Shot:** its needle of glass splits 0.1 s after the shot, and the
+  pieces drop by 0.35 s.
+- **Pinning Quill:** its nib chips wherever it lands. A miss had no landing
+  sound; the "thwack" on a hit is as before.
+- **Aura Quill, Halcyon Rewind:** no change. The clock of feathers runs back
+  under the shimmer that already runs backwards.
+
+## Pangrove (`pangrove.patch`)
+
+Picture: `claude/skills-upgrade-c` at af147ef65.
+
+- **Scale Shrapnel:** the plates rustle down and stick in the floor 0.09 s
+  after they land, on somebody or not. Those that land in the same moment make
+  one knock.
+- **Scale Swipe, Tongue Grapple, Tunnel:** no change. The sods fly open on the
+  burst's own stones and leaves.
+
+## Shadopus (`shadopus.patch`)
+
+Picture: `claude/skills-upgrade-c` at af147ef65.
+
+- **Ink Jet:** it goes "splat" into a blot wherever it lands, on somebody or
+  not. A miss had no landing sound.
+- **Tentacle Lash, Ink Strike, Ink Cloud:** no change. The hush lasts as long
+  as Shadopus is hidden, past the cloud, as before.
+
+## Pyranda and Sunbara: no change so far
+
+Picture: `claude/skills-upgrade-a` at 9cd59b1c0.
+
+- **Ember Lob, Chestnut Mortar, Hot Coals, Ember Curtain:** the burr splits on
+  the pop, the coals flare after each of their pops, and the cloth falls open
+  under the "fwoom".
+- **Sunseed, Yuzu Toss:** the yuzu's splash is where it bursts. Warm Spring
+  and Daybreak are still being changed, so they are not compared yet.
+
 ## Mystowl: no change so far
 
-Picture: `claude/skills-upgrade-b` at 4738984f9. Only Hush is compared.
+Picture: `claude/skills-upgrade-b` at 4738984f9 (Hush) and 11ff8b3ea. Wing
+Cloak is being redrawn.
 
+- **Mind Dart, Third-Eye Ray:** the ray of eyes is out on the frame its sound
+  starts, and the dart splits on the hit's own sound.
 - **Hush:** the push of air is on the press, as the down bursts out, and the
   "shhh" dies away while it rolls to the edge and lies down.
 
@@ -127,11 +191,28 @@ Each move with the approved sound, then the new one:
   miss.
 - `mossloth-duskveil.mp4` (16.8 s): three moves, Ghostfire on a hit and on a
   miss.
+- `cindrake-coilemur-lumoth.mp4` (19.2 s): four moves, Wing Dust on a hit and
+  on a miss.
+- `halcyra-pangrove-shadopus.mp4` (17.2 s): four moves, Pinning Quill on a
+  miss, Ink Jet on a hit and on a miss.
 
 ## Applying the patches
 
-`git am` on `claude/for-1-1-sounds` (checked at f581e3f38), in this order:
+`git am` on `claude/for-1-1-sounds` (checked at a527818d9), in this order:
 `mind-maze/mind-maze-walls.patch`, `redrawn-ultimates/three-ultimates.patch`,
-then in `redrawn-skills/`: `terradon.patch`, `voltkit.patch`, `tidefin.patch`,
-`wombolder.patch`, `auralynx.patch`, `mossloth.patch`, `duskveil.patch`. Each
-of those in `redrawn-skills/` also goes on alone.
+then in `redrawn-skills/`: `landing-count.patch`, `terradon.patch`,
+`voltkit.patch`, `tidefin.patch`, `wombolder.patch`, `auralynx.patch`,
+`mossloth.patch`, `duskveil.patch`, `cindrake.patch`, `coilemur.patch`,
+`lumoth.patch`, `halcyra.patch`, `pangrove.patch`, `shadopus.patch`.
+
+Each of those in `redrawn-skills/` also goes on alone, except:
+
+- `coilemur.patch` and `halcyra.patch` need `mind-maze-walls.patch` and
+  `three-ultimates.patch` first: a champion's sounds are one file, and that
+  patch makes the same two files. Without it, bake the two again from their
+  sheets.
+- `duskveil.patch`, `lumoth.patch` and `pangrove.patch` need
+  `landing-count.patch` for their unit test: it teaches the test that a skill
+  can land several shots.
+- `lumoth.patch` and `radiant-flare/radiant-flare-sound.patch` both make
+  Lumoth's file: whichever goes second is baked again.
