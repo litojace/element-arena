@@ -13,6 +13,7 @@ const AT_THE_TOP: ComicActor[] = [
     facing: "right",
     tag: true,
     noShadow: true,
+    on: "the wave",
     spot: { x: 58, bottom: WAVE_AT.bottom + 48, height: 26 },
   },
   {
@@ -21,6 +22,7 @@ const AT_THE_TOP: ComicActor[] = [
     facing: "right",
     mood: "happy",
     noShadow: true,
+    on: "the wave",
     spot: { x: 66, bottom: WAVE_AT.bottom + 48, height: 28 },
   },
 ];
@@ -34,6 +36,8 @@ const slidDown = (
   ...rider,
   // Its name would come down ahead of it.
   tag: false,
+  // (It comes to rest on the sand.)
+  on: undefined,
   begins: { x: -x, up: -up },
   legs: [{ at, ms: 1300, to: { x: 0, up: 0 } }],
   spot: {
@@ -56,6 +60,7 @@ const SITTING: ComicActor[] = [
     facing: "right",
     mood: "normal",
     noShadow: true,
+    on: "the boulder",
     beats: [{ at: 1900, pose: "blink" }],
     spot: { x: 43.5, bottom: 26, height: 34 },
   },

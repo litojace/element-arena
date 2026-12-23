@@ -50,6 +50,7 @@ const practicing = (
     ...king,
     echo: true,
     turned: 180,
+    on: "the pool",
     spot: { ...king.spot, bottom: bottom - height },
   };
   return [inTheWater, king];

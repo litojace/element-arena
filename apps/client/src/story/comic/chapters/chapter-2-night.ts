@@ -91,6 +91,7 @@ const IN_TO_ITS_CHIN: ComicActor = {
   mood: "focus",
   light: 0.5,
   noShadow: true,
+  on: "the water",
   spot: { x: 41, bottom: 1, height: 35 },
 };
 const YOU_ON_THE_DOCK: ComicActor = {
@@ -156,6 +157,7 @@ export const NIGHT: ComicPage[] = [
             pose: "idle",
             facing: "down",
             noShadow: true,
+            on: "its boat",
             spot: { x: 21, bottom: 35, height: 17 },
           },
           ...EVERYBODY,

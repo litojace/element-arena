@@ -7,29 +7,86 @@
  * same at every screen size, and the camera carries figures and ground
  * alike. Only the way across changes with the panel's shape.
  *
- * The eye line is at 44 in every place (HORIZON in scenery/vale-frame.ts).
- * What there is to stand on, and the feet of the things on it. Every front
- * edge is open: ropes and rails run along the far side.
- *
- * - `dock` (shallows-wide, -low-tide, -flooded, -bakery, -stowaways,
- *   -dock-end, -evening): planks from 9.7 (their front edge) to 26 (the
- *   posts); the coil of rope 20, the huts behind 26. On the dock's end the
- *   planks stop at x 59; past them is the sand, lower by the dock's height.
- *   The post at that front corner is nearer to us than the planks: nobody's
- *   feet go past x 55 there.
- * - `wreck`: sand from 7 (the water's edge) to 30; the anchor's foot 25,
- *   the post's 25.
- * - `marsh` (also -seedlings): mud from 0 to 35; the front pots' feet 13.3
- *   and 14.4, the back pots' 23, the reeds' 25 and up.
- * - `pool`: ice from 3 to 34; the boulder's foot 13.5, its flat top 26.
- * - `road`, `throne`: paving from 7.5 (the wall's edge) to 20; water after.
- * - `court`: paving from 0 to 33; the sand heaps' feet 17, at the sides.
- * - `island`: sand from 5 to 24 in the middle, 9 to 19 at x 24 and 80.
- * - `landing` (the Idol Steps): paving from 10 to 35, the idol's lowest
- *   step 22; its left edge runs up to the right, so stand low near it.
- * - `idolTop`: stone from 0 to 20 at its sides, 24 in the middle.
+ * Every front edge is open (ropes and rails run along the far side), so the
+ * floors below say where the ground ends behind, and what stands on it. Where
+ * it ends in front: `dock` 9.7, `wreck` 7 (the water's edge), `pool` 3,
+ * `road` and `throne` 7.5 (the wall's edge), `island` 5 in the middle and 9 at
+ * its sides, `landing` 10; its left edge runs up to the right, so stand low
+ * near it. `marsh` and `court` go on past the frame, and `idolTop` rounds off
+ * from 24 in the middle to 20 at its sides.
  */
+import type { Floor, FloorThing } from "./backdrop";
+
+/** Where the lines of every ground here meet (HORIZON, scenery/vale-frame.ts). */
 const EYE_LINE = 44;
+const floor = (wall: number, things: readonly FloorThing[] = []): Floor => ({
+  eye: EYE_LINE,
+  wall,
+  things,
+});
+
+/** On the boardwalk seen close, at both its places. */
+const COIL = { what: "the coil of rope", from: 892, to: 997, foot: 19.5 };
+const CRATE = { what: "the crate", from: 455, to: 575, foot: 24 };
+const MAST = { what: "the lamp's post", from: 668, to: 700, foot: 24 };
+
+export const FLOOR = {
+  /** Seen from afar (shallows-wide, -evening): the huts' stilts are behind. */
+  dock: floor(26),
+  dockClose: floor(26, [
+    CRATE,
+    MAST,
+    { what: "the lobster pot", from: 745, to: 880, foot: 22 },
+    COIL,
+  ]),
+  /** The planks stop at 1972; past them is the sand, lower by the dock's
+   *  height. The post at that corner is nearer to us than the planks. */
+  dockEnd: floor(26, [
+    CRATE,
+    MAST,
+    COIL,
+    { what: "the corner post", from: 1972, to: 2025, foot: 1.5 },
+  ]),
+  wreck: floor(35, [
+    { what: "the Wreck", from: 400, to: 1060, foot: 31 },
+    { what: "the anchor", from: 1300, to: 1482, foot: 24.5 },
+    { what: "the post", from: 2810, to: 2870, foot: 25 },
+  ]),
+  pool: floor(34, [
+    { what: "the reeds", from: 555, to: 745, foot: 18.5 },
+    { what: "the reeds", from: 850, to: 975, foot: 25.5 },
+    { what: "the ice boulder", from: 1505, to: 1768, foot: 13.5 },
+    { what: "the reeds", from: 2655, to: 2760, foot: 24.5 },
+    { what: "the reeds", from: 2860, to: 3080, foot: 16.5 },
+  ]),
+  marsh: floor(35, [
+    { what: "the reeds", from: 400, to: 560, foot: 17 },
+    { what: "the reeds", from: 725, to: 900, foot: 25 },
+    { what: "a pot", from: 2168, to: 2240, foot: 14.2 },
+    { what: "a pot", from: 2279, to: 2336, foot: 22.8 },
+    { what: "a pot", from: 2480, to: 2560, foot: 13.3 },
+    { what: "a pot", from: 2590, to: 2652, foot: 23 },
+    { what: "the reeds", from: 2760, to: 2910, foot: 27 },
+    { what: "the reeds", from: 3060, to: 3200, foot: 17 },
+  ]),
+  /** Water after the paving. */
+  road: floor(20.5),
+  throne: floor(20.5),
+  court: floor(33.5, [
+    { what: "a heap of sand", from: 445, to: 1000, foot: 17 },
+    { what: "a heap of sand", from: 1055, to: 1355, foot: 29 },
+    { what: "a heap of sand", from: 2370, to: 2600, foot: 29.5 },
+    { what: "a heap of sand", from: 2635, to: 3200, foot: 15.5 },
+  ]),
+  island: floor(26, [
+    { what: "the reeds", from: 950, to: 1045, foot: 14.5 },
+    { what: "the reeds", from: 2555, to: 2635, foot: 16 },
+  ]),
+  landing: floor(35, [
+    { what: "the idol's steps", from: 1870, to: 2845, foot: 22 },
+  ]),
+  idolTop: floor(24),
+} as const satisfies Record<string, Floor>;
 
 /** The front row in each place: whoever stands side by side stands here. */
 export const ROW = {

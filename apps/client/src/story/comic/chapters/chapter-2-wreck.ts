@@ -10,8 +10,8 @@ const SPLASH_AT = 3100;
  *  basket, held in front, comes down on them too: this much under Coral. */
 const ON_THE_PLANKS = 16.5;
 const BASKET = 6;
-/** Where Tidefin stands out on the sand past them. */
-const ON_THE_SAND = 17;
+/** Tidefin out on the sand past them, on one line with them. */
+const ON_THE_SAND = ON_THE_PLANKS;
 /** The two who watched it come back (5). */
 const WATCHING: ComicActor[] = [
   {
@@ -69,6 +69,7 @@ const RIDERS: ComicActor[] = (
   facing: "left",
   echo: true,
   noShadow: true,
+  on: "the wave",
   comes: { at: 2000, ms: 500 },
   begins: { x: RIDE_IN },
   legs: [{ at: 2000, ms: 3000, to: { x: 0 } }],

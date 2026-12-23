@@ -20,7 +20,8 @@ import {
   LANTERN_SIZE,
 } from "../scenery/shallows-lanterns";
 import { FRAME, HORIZON } from "../scenery/vale-frame";
-import type { Backdrop, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { FLOOR } from "./shallows-ground";
 
 const CLOUDS: ScenePiece = {
   picture: "shallows-clouds",
@@ -95,14 +96,16 @@ const LANDING_ASIDE = { x: 760, y: 0, w: FRAME.w, h: FRAME.h } as const;
 const place = (
   far: readonly ScenePiece[],
   mid: string,
+  floor?: Floor,
   near?: ScenePiece,
 ): Backdrop => ({
   layers: { far, mid: [{ picture: mid }], ...(near && { near: [near] }) },
   ground: "painted",
+  ...(floor && { floor }),
 });
 
 export const SHALLOWS_BACKDROPS = {
-  "shallows-wide": place(DAY, "shallows-wide", {
+  "shallows-wide": place(DAY, "shallows-wide", FLOOR.dock, {
     picture: "shallows-ladder",
     anchor: "left",
   }),
@@ -110,6 +113,7 @@ export const SHALLOWS_BACKDROPS = {
   "shallows-low-tide": place(
     [...DAY, { picture: "shallows-ebb" }],
     "shallows-dock",
+    FLOOR.dockClose,
   ),
   // Two Echoes in the bakery's boat, its side over them (4b).
   "shallows-stowaways": {
@@ -125,20 +129,24 @@ export const SHALLOWS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: FLOOR.dockClose,
   },
   "shallows-surging": place(
     [...DAY, { picture: "shallows-ebb" }, KINGS_COLUMN, ...TIDE_ROLLS_IN],
     "shallows-dock",
+    FLOOR.dockClose,
   ),
   // After T1, the bakery's buns cooling in front (4).
   "shallows-bakery": place(
     [...DAY, { picture: "shallows-ebb" }],
     "shallows-dock",
+    FLOOR.dockClose,
     { picture: "shallows-sill", anchor: "left" },
   ),
   "shallows-flooded": place(
     [...DAY, { picture: "shallows-flood" }],
     "shallows-dock",
+    FLOOR.dockClose,
   ),
   "shallows-flooded-close": place(
     [{ picture: "shallows-far-soft" }, { picture: "shallows-flood-soft" }],
@@ -148,17 +156,18 @@ export const SHALLOWS_BACKDROPS = {
   "shallows-dock-end": place(
     [...DAY, { picture: "shallows-ebb" }],
     "shallows-dock-end",
+    FLOOR.dockEnd,
   ),
   "shallows-flats": place(DAY, "shallows-ebb"),
   // The Wreck (5, 6), the frozen pool (7), the marsh (7a, 9).
-  "shallows-wreck": place(DAY_AT_WRECK, "shallows-wreck"),
-  "shallows-pool": place(EVENING, "shallows-pool", {
+  "shallows-wreck": place(DAY_AT_WRECK, "shallows-wreck", FLOOR.wreck),
+  "shallows-pool": place(EVENING, "shallows-pool", FLOOR.pool, {
     picture: "shallows-reed",
     anchor: "left",
     motion: "sway",
   }),
-  "shallows-marsh": place(EVENING, "shallows-marsh"),
-  "shallows-seedlings": place(EVENING, "shallows-marsh", {
+  "shallows-marsh": place(EVENING, "shallows-marsh", FLOOR.marsh),
+  "shallows-seedlings": place(EVENING, "shallows-marsh", FLOOR.marsh, {
     picture: "shallows-pot",
     anchor: "left",
   }),
@@ -177,6 +186,7 @@ export const SHALLOWS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: FLOOR.road,
     darkSky: true,
   },
   // Straight down into it from the top of its wall; and near.
@@ -201,9 +211,10 @@ export const SHALLOWS_BACKDROPS = {
   "shallows-throne": place(
     [{ picture: "shallows-dusk-open" }],
     "shallows-throne",
+    FLOOR.throne,
   ),
-  "shallows-court": place(EVENING_AT_COURT, "shallows-court"),
-  "shallows-island": place(EVENING_AT_COURT, "shallows-island"),
+  "shallows-court": place(EVENING_AT_COURT, "shallows-court", FLOOR.court),
+  "shallows-island": place(EVENING_AT_COURT, "shallows-island", FLOOR.island),
   // The water comes back round it, slowly (12), and is back (13).
   "shallows-island-rising": {
     layers: {
@@ -214,6 +225,7 @@ export const SHALLOWS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: FLOOR.island,
     darkSky: true,
   },
   "shallows-island-tide": {
@@ -222,6 +234,7 @@ export const SHALLOWS_BACKDROPS = {
       mid: [{ picture: "shallows-island" }, { picture: "shallows-return" }],
     },
     ground: "painted",
+    floor: FLOOR.island,
   },
   // Driftdock with the tide in (14), and the night (15, 16).
   "shallows-evening": {
@@ -247,11 +260,16 @@ export const SHALLOWS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: FLOOR.dock,
     light: "late",
     darkSky: true,
   },
   "shallows-idol-steps": {
-    ...place([...NIGHT, ...lanternsLit()], "shallows-idol-steps"),
+    ...place(
+      [...NIGHT, ...lanternsLit()],
+      "shallows-idol-steps",
+      FLOOR.landing,
+    ),
     light: "moon",
   },
   "shallows-idol-note": {
@@ -269,12 +287,13 @@ export const SHALLOWS_BACKDROPS = {
         ...lanternsLit(NIGHT_NEAR),
       ],
       "shallows-idol-steps",
+      FLOOR.landing,
     ),
     light: "moon",
   },
   // The view east while its lanterns still burn; and as they go out.
   "shallows-idol-top-lit": {
-    ...place([...NIGHT, ...lanternsLit()], "shallows-idol-top"),
+    ...place([...NIGHT, ...lanternsLit()], "shallows-idol-top", FLOOR.idolTop),
     light: "moon",
   },
   "shallows-night-boat": {
@@ -283,10 +302,11 @@ export const SHALLOWS_BACKDROPS = {
       mid: [{ picture: "shallows-idol-steps", box: LANDING_ASIDE }],
     },
     ground: "painted",
+    floor: FLOOR.landing,
     light: "moon",
   },
   "shallows-idol-top": {
-    ...place([...NIGHT, ...LANTERNS_OUT], "shallows-idol-top"),
+    ...place([...NIGHT, ...LANTERNS_OUT], "shallows-idol-top", FLOOR.idolTop),
     light: "moon",
   },
 } satisfies Record<string, Backdrop>;
