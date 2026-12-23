@@ -286,6 +286,7 @@ export const duskveilPolished: Redesign = {
     left: { part: "armR", at: [82, 157] },
     up: { part: "armR", at: [140, 157], out: 17 },
   },
+  groundDrop: 6.1,
   draw(ctx: RedesignContext) {
     const { dir, prefix, palette } = ctx;
     const k = definitions(prefix),

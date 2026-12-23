@@ -1473,7 +1473,7 @@ export function creatureSvgRenderer(
       viewBox = profileViewBox(id, dir);
     const content = part
       ? layers[part]
-      : `<ellipse class="fighter-shadow" cx="${ground.cx}" cy="${ground.cy}" rx="${ground.rx}" ry="${ground.ry}" fill="#060d24" opacity=".25"/><g class="fighter-character">${lowerParts
+      : `<ellipse class="fighter-shadow" cx="${ground.cx}" cy="${ground.cy}" rx="${ground.rx}" ry="${ground.ry}" fill="#060d24" opacity=".25"${redesigned ? ' stroke="none"' : ""}/><g class="fighter-character">${lowerParts
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}<g class="fighter-face">${(

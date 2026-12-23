@@ -337,6 +337,7 @@ const pyrandaIn = (b: Build): Redesign => ({
   longCut: PLUSH_ROBE,
   armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
+  groundDrop: 5.1,
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),
