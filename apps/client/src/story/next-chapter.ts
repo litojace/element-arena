@@ -14,9 +14,16 @@ export function setOpenChapters(chapters: Iterable<number>) {
   open = new Set(chapters);
 }
 
+/** The finale's place after the seven chapters (world-regions.ts). */
+const FINALE = 8;
+
 export function nextChapterCaption(chapter: number) {
-  const line = open.has(chapter)
-    ? "storymap.nextChapter"
-    : "storymap.nextChapter.soon";
+  const soon = !open.has(chapter);
+  // The map keeps the finale's name to itself ("???"): these lines say it.
+  if (chapter === FINALE) {
+    const line = soon ? "storymap.nextFinale.soon" : "storymap.nextFinale";
+    return { line, text: t(line) };
+  }
+  const line = soon ? "storymap.nextChapter.soon" : "storymap.nextChapter";
   return { line, text: t(line, { n: chapter, title: chapterTitle(chapter) }) };
 }

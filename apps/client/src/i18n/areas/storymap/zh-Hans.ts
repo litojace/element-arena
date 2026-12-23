@@ -39,6 +39,8 @@ const lines: Lines<typeof storymap> = {
   // A comic's last page: the chapter that comes next.
   "storymap.nextChapter": "接下来：第{n}章 · {title}",
   "storymap.nextChapter.soon": "第{n}章 · {title} · 敬请期待",
+  "storymap.nextFinale": "接下来：终章 · 第八个音",
+  "storymap.nextFinale.soon": "终章 · 第八个音 · 敬请期待",
   "storymap.locked.date": "{date} 上线",
   "storymap.locked.update": "这一章需要更新到新版本",
   "storymap.offline": "星星没加载出来，先给你看一张全新的地图。",
