@@ -85,6 +85,16 @@ function holdLevel(level: Level) {
   put("ea-battle-ceiling", JSON.stringify({ level: "medium", at: Date.now() }));
 }
 
+/** Has the boss's attacks drawn anew, or as today. */
+const redraw = (page: Page, boss: string, on: boolean) =>
+  page.evaluate(
+    async ([file, boss, on]) => {
+      const { useBossSkills } = await import(file as string);
+      useBossSkills(boss, on);
+    },
+    [SWITCH, boss, on] as const,
+  );
+
 export class RaidPlayer {
   private constructor(
     private page: Page,
@@ -121,14 +131,7 @@ export class RaidPlayer {
         (boss) => (window as any).__room("raid", { boss }),
         recording.meta.boss,
       );
-      if (redrawn)
-        await page.evaluate(
-          async ([file, boss]) => {
-            const { useBossSkills } = await import(file);
-            useBossSkills(boss, true);
-          },
-          [SWITCH, recording.meta.boss],
-        );
+      if (redrawn) await redraw(page, recording.meta.boss, true);
       await openPlayPanel(page);
       await createRoom(page);
       // The battle loads for the raid it plays: the harness's own rolls its
@@ -191,6 +194,10 @@ export class RaidPlayer {
       w.__snap = snap;
       w.__push();
     }, this.recording.snaps[frame]);
+  }
+  /** Its attacks drawn anew from the next tick on, or as today. */
+  redraw(on: boolean) {
+    return redraw(this.page, this.recording.meta.boss, on);
   }
   /** Rests on `frame` until the camera has arrived and its art has loaded. */
   async settle(frame: number) {
