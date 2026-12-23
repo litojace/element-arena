@@ -1,0 +1,60 @@
+voltkit today 140 (-70 to 70)
+voltkit A 138 (-69 to 69)
+voltkit A, arms down 138 (-69 to 69)
+voltkit A, arms down, one drawing 138 (-69 to 69)
+voltkit A, own arms 138 (-69 to 69)
+cindrake today 133 (-61 to 72)
+cindrake A 137 (-65 to 72)
+cindrake A, arms down 137 (-65 to 72)
+cindrake A, arms down, one drawing 137 (-65 to 72)
+cindrake A, own arms 137 (-65 to 72)
+terradon today 100 (-48 to 52)
+terradon A 102 (-51 to 51)
+terradon A, arms down 102 (-51 to 51)
+terradon A, arms down, one drawing 102 (-51 to 51)
+terradon A, own arms 102 (-51 to 51)
+lumoth today 160 (-80 to 80)
+lumoth A 140 (-70 to 70)
+lumoth A, arms down 140 (-70 to 70)
+lumoth A, arms down, one drawing 140 (-70 to 70)
+lumoth A, own arms 140 (-70 to 70)
+voltkit today 126082 83 KB of SVG
+voltkit A 141402 86 KB of SVG
+voltkit A, arms down 142262 97 KB of SVG
+voltkit A, arms down, one drawing 137966 91 KB of SVG
+voltkit A, own arms 145582 102 KB of SVG
+cindrake today 131845 85 KB of SVG
+cindrake A 146253 92 KB of SVG
+cindrake A, arms down 146995 106 KB of SVG
+cindrake A, arms down, one drawing 142699 96 KB of SVG
+cindrake A, own arms 148151 106 KB of SVG
+terradon today 93755 89 KB of SVG
+terradon A 100536 71 KB of SVG
+terradon A, arms down 101096 82 KB of SVG
+terradon A, arms down, one drawing 96562 74 KB of SVG
+terradon A, own arms 107110 90 KB of SVG
+lumoth today 144851 89 KB of SVG
+lumoth A 154116 91 KB of SVG
+lumoth A, arms down 154976 102 KB of SVG
+lumoth A, arms down, one drawing 150680 96 KB of SVG
+lumoth A, own arms 157318 106 KB of SVG
+voltkit today 124619 145 KB of SVG
+voltkit A 137016 152 KB of SVG
+voltkit A, arms down 138642 169 KB of SVG
+voltkit A, arms down, one drawing 134084 159 KB of SVG
+voltkit A, own arms 142268 179 KB of SVG
+cindrake today 115083 146 KB of SVG
+cindrake A 127784 165 KB of SVG
+cindrake A, arms down 128988 186 KB of SVG
+cindrake A, arms down, one drawing 124430 171 KB of SVG
+cindrake A, own arms 130764 186 KB of SVG
+terradon today 91032 163 KB of SVG
+terradon A 94353 153 KB of SVG
+terradon A, arms down 95717 170 KB of SVG
+terradon A, arms down, one drawing 91159 158 KB of SVG
+terradon A, own arms 102529 182 KB of SVG
+lumoth today 147886 149 KB of SVG
+lumoth A 154018 174 KB of SVG
+lumoth A, arms down 155644 192 KB of SVG
+lumoth A, arms down, one drawing 151086 182 KB of SVG
+lumoth A, own arms 157964 201 KB of SVG
