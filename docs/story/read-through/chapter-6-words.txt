@@ -752,7 +752,7 @@ zh: Cindrake。那是你的回响。
 ja: Cindrake。あれ、きみのエコーだよ。
 ko: Cindrake. 저거, Cindrake 에코예요.
 = story.ch6.steps.gotTheDive | Pyranda
-en: It stood under Lumiwick too long. It's got the dive.
+en: It stood under Lumiwick too long. Now it dives at people, too.
 vi: Nó đứng dưới Lumiwick lâu quá, nên học được cú bổ nhào luôn rồi.
 es: Pasó demasiado tiempo debajo de Lumiwick. Ya aprendió a caer en picada.
 zh: 它在Lumiwick下面站得太久，连俯冲都学会了。
@@ -1364,56 +1364,56 @@ zh: Lumiwick稳稳落地了。
 ja: Lumiwickが下りてきた。
 ko: Lumiwick이 내려앉았어요.
 == The stages' names, at the end of a briefing's first line
-= +story.name.c6-t1 | name
+= story.name.c6-t1 | name
 en: Sorry, Sorry
 vi: Xin Lỗi, Xin Lỗi
 es: Perdón, perdón
 zh: 对不起，对不起
 ja: ごめんね、ごめんね
 ko: 미안해요, 미안해요
-= +story.name.c6-t2 | name
+= story.name.c6-t2 | name
 en: Ember Rain
 vi: Mưa Than
 es: Lluvia de brasas
 zh: 余烬雨
 ja: 火の粉の雨
 ko: 불씨 비
-= +story.name.c6-t4 | name
+= story.name.c6-t4 | name
 en: Embers Home
 vi: Mang Lửa Về Nhà
 es: Brasas a casa
 zh: 把火带回家
 ja: 火の粉を家まで
 ko: 불씨를 집으로
-= +story.name.c6-t5 | name
+= story.name.c6-t5 | name
 en: The Brazier's Ring
 vi: Vòng Lửa Lễ Hội
 es: El círculo del brasero
 zh: 庆典的篝火圈
 ja: お祭りの火の輪
 ko: 축제 모닥불 터
-= +story.name.c6-t7 | name
+= story.name.c6-t7 | name
 en: Ember Dive at the Stair
 vi: Bổ Nhào Than Hồng Ở Cầu Thang
 es: Picado de brasas en la escalera
 zh: 台阶前的余烬俯冲
 ja: 階段の残り火ダイブ
 ko: 계단 앞 불씨 급강하
-= +story.name.c6-t8 | name
+= story.name.c6-t8 | name
 en: Come Down
 vi: Xuống Đây Đi
 es: Ven, baja
 zh: 下来吧
 ja: おりておいで
 ko: 내려와요
-= +story.name.c6-s1 | name
+= story.name.c6-s1 | name
 en: Unsent Wishes
 vi: Điều Ước Chưa Gửi
 es: Deseos sin enviar
 zh: 还没送出的愿望
 ja: まだ届かない願い
 ko: 보내지 못한 소원
-= +story.name.c6-s2 | name
+= story.name.c6-s2 | name
 en: Forty-Seven Chestnuts
 vi: Bốn Mươi Bảy Hạt Dẻ
 es: Cuarenta y siete castañas
@@ -1421,56 +1421,56 @@ zh: 四十七颗栗子
 ja: 47この栗
 ko: 알밤 마흔일곱 개
 == Why this fight, one line on each stage card
-= +story.why.c6-t1 | card
+= story.why.c6-t1 | card
 en: Say hi to Pyranda with a tussle. It's already sorry.
 vi: Chào Pyranda bằng một trận giao lưu. Bạn ấy xin lỗi sẵn rồi.
 es: Saluda a Pyranda con un amistoso. Ya está pidiendo perdón.
 zh: 和Pyranda切磋一场，打个招呼。它已经在道歉了。
 ja: 手合わせでPyrandaにごあいさつ。もう、あやまってる。
 ko: Pyranda와 대련으로 인사해요. 벌써 미안하대요.
-= +story.why.c6-t2 | card
+= story.why.c6-t2 | card
 en: Two Echoes are playing in the ember rain. Clear them out.
 vi: Hai Echo đang giỡn trong mưa than. Mời tụi nó đi chỗ khác.
 es: Dos Ecos juegan bajo la lluvia de brasas. Sácalos de ahí.
 zh: 两个回响在余烬雨里玩。请它们离开。
 ja: 火の粉の雨の中で、エコーがふたり遊んでる。どいてもらおう。
 ko: 에코 둘이 불씨 비 속에서 놀고 있어요. 비켜 달라고 해요.
-= +story.why.c6-t4 | card
+= story.why.c6-t4 | card
 en: Carry five embers to a cold hearth. Echoes want them too.
 vi: Mang năm tàn lửa về cái bếp lạnh. Tụi Echo cũng muốn lấy.
 es: Lleva cinco brasas al fogón frío. Los Ecos también las quieren.
 zh: 把五颗火星送到冷炉子里。回响也想要。
 ja: 冷えた炉に、火の粉を五つ運ぼう。エコーもほしがってる。
 ko: 식은 화덕에 불씨 다섯 개를 날라요. 에코도 탐내고 있어요.
-= +story.why.c6-t5 | card
+= story.why.c6-t5 | card
 en: Hold the one warm spot till the wax melts. It only fits one.
 vi: Giữ chỗ ấm duy nhất cho tới khi sáp tan. Chỉ vừa một người.
 es: Aguanta en el lugar tibio y derrite la cera. No cabe nadie más.
 zh: 守住唯一暖和的地方，直到蜡化掉。只站得下一个。
 ja: ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。
 ko: 촛농이 녹을 때까지 따뜻한 자리를 지켜요. 한 명만 돼요.
-= +story.why.c6-t7 | card
+= story.why.c6-t7 | card
 en: Cindrake's own Echo blocks the stairs. It learned to dive.
 vi: Echo của Cindrake chặn cầu thang. Nó học được cú bổ nhào rồi.
 es: El Eco de Cindrake tapa la escalera. Aprendió a caer en picada.
 zh: Cindrake自己的回响堵住了台阶。它学会了俯冲。
 ja: Cindrakeのエコーが階段をふさいでる。急降下も覚えた。
 ko: Cindrake의 에코가 계단을 막고 있어요. 급강하까지 배웠어요.
-= +story.why.c6-t8 | card
+= story.why.c6-t8 | card
 en: Light the braziers, so Lumiwick has somewhere warm to land.
 vi: Thắp các lư lửa lên, để Lumiwick có chỗ ấm mà đáp xuống.
 es: Prende los braseros: un lugar tibio para que Lumiwick aterrice.
 zh: 点亮火盆，让Lumiwick有个暖和的地方落脚。
 ja: かがり火を灯して、Lumiwickが下りられる暖かい場所を作ろう。
 ko: 화로에 불을 붙여 Lumiwick이 내려앉을 따뜻한 자리를 만들어요.
-= +story.why.c6-s1 | card
+= story.why.c6-s1 | card
 en: Take the wishes down for Granny Maple. Echoes love the glow.
 vi: Gỡ điều ước xuống giúp bà Maple. Tụi Echo mê ánh sáng lắm.
 es: Baja los deseos con la abuela Maple. Su brillo atrae a los Ecos.
 zh: 帮Maple奶奶把愿望取下来。回响最爱亮光。
 ja: Mapleおばあちゃんと願いを下ろそう。光にエコーが寄ってくる。
 ko: Maple 할머니를 도와 소원을 내려요. 에코는 빛을 좋아해요.
-= +story.why.c6-s2 | card
+= story.why.c6-s2 | card
 en: Get the forty-seventh chestnut back from three Pyranda Echoes.
 vi: Lấy lại hạt dẻ thứ bốn mươi bảy từ ba Echo của Pyranda.
 es: Recupera la castaña número 47. La tienen tres Ecos de Pyranda.
@@ -1478,7 +1478,7 @@ zh: 从三个Pyranda的回响那里，拿回第四十七颗栗子。
 ja: Pyrandaのエコー三人から、47こ目の栗を取り返そう。
 ko: Pyranda의 에코 셋에게서 마흔일곱 번째 알밤을 되찾아요.
 == What wins the Keeper's stage, its briefing's goal
-= +story.win.c6-t8 | goal
+= story.win.c6-t8 | goal
 en: Wear Lumiwick down. When it flies up out of reach, hold one brazier's ring till it lands.
 vi: Làm Lumiwick đuối sức. Khi bạn ấy bay lên cao, giữ vòng một lư lửa tới khi bạn ấy đáp.
 es: Cansa a Lumiwick. Cuando vuele alto, aguanta en el círculo de un brasero hasta que baje.
@@ -1486,14 +1486,14 @@ zh: 先耗光Lumiwick的力气。等它飞高了，就守住一个火盆的圈�
 ja: Lumiwickを弱らせよう。高く飛んだら、下りてくるまで、かがり火の輪をひとつ守ろう。
 ko: Lumiwick을 지치게 해요. 높이 날아오르면, 내려앉을 때까지 화로의 원 하나를 지켜요.
 == The Notebook, "So far"
-= +story.sofar.c6.one | Notebook
+= story.sofar.c6.one | Notebook
 en: Lumiwick hid in the sky so it wouldn't go out. Now it has somewhere to land.
 vi: Lumiwick trốn trên trời vì sợ tắt lửa. Giờ thì đã có chỗ để đáp xuống rồi.
 es: Lumiwick se escondió en el cielo para no apagarse. Ya tiene dónde aterrizar.
 zh: Lumiwick躲在天上，是怕自己的火会灭。现在，它有地方落脚了。
 ja: Lumiwickは火が消えないよう、空に隠れていた。もう、下りる場所がある。
 ko: Lumiwick은 불이 꺼질까 봐 하늘에 숨었어요. 이젠 내려앉을 곳이 있어요.
-= +story.sofar.c6.two | Notebook
+= story.sofar.c6.two | Notebook
 en: The wrong note hides right below where you started. Lumiwick told only you.
 vi: Nốt sai trốn ngay bên dưới nơi bạn bắt đầu chuyến đi. Chỉ mình bạn biết.
 es: La nota equivocada está justo debajo de donde empezaste. Solo te lo dijo a ti.

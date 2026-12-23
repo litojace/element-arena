@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | Có hai Echo đang nghịch trong đó. Mấy trận giao lưu hay để lại Echo mà. | Có hai Echo đang nghịch trong đó. Mấy bản sao mà trận giao lưu để lại đó. |
+| Cindrake | _same_ | Có hai Echo đang nghịch trong đó. Mấy bản sao mà trận giao lưu để lại đó. |
 | Cindrake | _same_ | Giúp mình đuổi tụi nó đi. Rồi mình sẽ hét vào mặt bầu trời. |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show

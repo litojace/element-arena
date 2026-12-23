@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | Y ahí juegan dos Ecos. Ya sabes, los que dejan nuestros amistosos. | Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos. | 里面还有两个回响在玩。就是切磋完会留下来的那种。 | 里面还有两个回响在玩。就是切磋完会留下来的那种分身。 |
+| Cindrake | _same_ | Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos. | _same_ | 里面还有两个回响在玩。就是切磋完会留下来的那种分身。 |
 | Cindrake | _same_ | Ayúdame a sacarlos. Después le voy a gritar al cielo. | _same_ | 帮我把它们赶走。然后我要冲着天空大吼。 |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show

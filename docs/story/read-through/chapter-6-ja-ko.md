@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るやつ。 | しかもエコーがふたり遊んでる。ほら、手合わせのあとに残る分身。 | 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 애들 있잖아요. | 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 분신 있잖아요. |
+| Cindrake | _same_ | しかもエコーがふたり遊んでる。ほら、手合わせのあとに残る分身。 | _same_ | 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 분신 있잖아요. |
 | Cindrake | _same_ | 追い出すの、手伝って。そのあと空に文句を言ってやる。 | _same_ | 쫓아내는 것 좀 도와줘요. 그다음엔 하늘에 대고 소리칠 거예요. |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show

@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | And two Echoes are playing in it. You know, the ones our tussles leave behind. | And two Echoes are playing in it. You know, the copies our tussles leave. |
+| Cindrake | _same_ | And two Echoes are playing in it. You know, the copies our tussles leave. |
 | Cindrake | _same_ | Help me clear them out. Then I'm yelling at the sky. |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -357,7 +357,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Cindrake | _same_ | Stairs are open! …Who's that blocking them? Great hair. |
 | Pyranda | _same_ | Cindrake. That's your Echo. |
-| Pyranda | _same_ | It stood under Lumiwick too long. It's got the dive. |
+| Pyranda | _same_ | It stood under Lumiwick too long. Now it dives at people, too. |
 
 ### After stage T5 · Nine Seconds · It would not miss this for the world
 
