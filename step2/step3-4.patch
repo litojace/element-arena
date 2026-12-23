@@ -700,6 +700,19 @@ index 20e4866..92eceed 100644
    /** Take that toast down now, if it is still the one showing. */
    dismissToast(message: string): void;
    /** Whether the Plaza is what the player sees now: not under the
+diff --git a/apps/client/src/skins/epic-signature-fx.ts b/apps/client/src/skins/epic-signature-fx.ts
+index 6709c03..4b5d72d 100644
+--- a/apps/client/src/skins/epic-signature-fx.ts
++++ b/apps/client/src/skins/epic-signature-fx.ts
+@@ -3075,7 +3075,7 @@ const ULT_SUMMONED = new WeakSet<object>();
+ /**
+  * An ultimate's motif swells to 1.5× (its peak held to 250 ms)
+  * so it reads at battle size, then eases back to its size by 650 ms. Only
+- * with the ambient budget (not on Low), like every flourish.
++ * with the ambient budget (on Low, only yours), like every flourish.
+  */
+ export function ultBoost(ms: number) {
+   if (ms < 120) return Math.min(1.5, 0.6 + 0.9 * easeOutBack(ms / 120));
 diff --git a/apps/client/src/skins/goldmend-fx.ts b/apps/client/src/skins/goldmend-fx.ts
 index a98424a..2ea3038 100644
 --- a/apps/client/src/skins/goldmend-fx.ts
