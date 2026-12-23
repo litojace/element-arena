@@ -45,6 +45,8 @@ export function placedFigure(
   { canvas, picture, figure }: PaintedPose,
   className: string,
   spot: PanelSpot,
+  /** Degrees, about the figure's own middle. */
+  turned = 0,
 ) {
   const perUnit = spot.height / (figure.bottom - figure.top);
   const node = placed(canvas, className, {
@@ -54,5 +56,11 @@ export function placedFigure(
   });
   const middle = (figure.left + figure.right) / 2 - picture.left;
   node.style.translate = `${(-100 * middle) / (picture.right - picture.left)}% 0`;
+  if (turned) {
+    const down = (figure.top + figure.bottom) / 2 - picture.top;
+    const share = (part: number, whole: number) => `${(100 * part) / whole}%`;
+    node.style.transformOrigin = `${share(middle, picture.right - picture.left)} ${share(down, picture.bottom - picture.top)}`;
+    node.style.rotate = `${turned}deg`;
+  }
   return node;
 }

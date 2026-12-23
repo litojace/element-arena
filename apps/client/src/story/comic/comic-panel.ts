@@ -14,8 +14,8 @@
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
 import { faceOf, girthOf, isFaceless, shadowAside } from "./cast";
-import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
+import { t, type MessageKey } from "../../i18n";
 import { alphaAt, arrivesAt, cameraOf, shadeNear } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
@@ -61,7 +61,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     shade.style.opacity = String(alphaAt(a, Infinity) * near);
   }
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot, a.turned);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
     const face = faceOf(a);

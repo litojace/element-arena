@@ -83,6 +83,27 @@ previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
 It is a page (`comic/previously.ts`): the panel as it ended, its bubbles,
 lettering and motion gone, cooler and a little darker, fading in.
 
+A chapter opens on two such pages (`docs/story/read-through/arc.md` on
+`claude/story-read-through`, A4). The first is the same in every chapter:
+the seven Keepers' lights on the thread of the Hum, as many of them lit as
+are back in tune (`comic/hum-so-far.ts`; 7 is the finale's). The newest one
+catches as you look, with its Keeper's note. `lines` are the Hum, the count
+and, once the hunt is on, the wrong note:
+
+```ts
+humSoFar({
+  tuned: 2,
+  lines: ["story.ch3.before.hum", "story.ch3.before.count"],
+}),
+previously(CHAPTER_2_ENDING, "went-dark", {
+  caption: "story.ch3.previously",
+  then: ["story.ch3.before.rowed"],
+}),
+```
+
+`then` puts up to two more lines under a "Previously" caption; any panel can
+do the same with `captionThen`.
+
 ## A new sound
 
 | What                  | Where                                                          | Index                   |
@@ -249,6 +270,8 @@ among the panel's actors.
   rides it with the same easing (the boat). A sound `ofMotion` is dropped with
   Reduce motion, whose panel stands still.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
+- **`front`** on a piece of a layer puts it before who stands in that layer
+  (`layer: "mid"`): the side of the boat they sit in.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
 - **`light: "dim"`** on a backdrop makes the caption cream.
@@ -286,7 +309,11 @@ where it ends up, at once.
   comic opens (`facingsOf`), so a new way to change it goes through there.
 - `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
 - `floats` lifts it off its shadow for the whole panel.
-- `has` puts a painted thing in its hand or under its arm (`tucked`).
+- `has` puts a painted thing in its hand or under its arm (`tucked`). Two
+  figures hand it over with the same time: `until` on one, `from` on the
+  other.
+- `turned` turns it over about its own middle, as one figure: washed up on
+  its head, or (180, with `echo`) its own picture in the water.
 - `layer: "mid"` or `"near"` stands it in that layer's picture, so it keeps
   its place in the scene at every panel shape. It keeps its still pose.
 - A name tag doesn't walk with its figure: tag "you" only where it stands.

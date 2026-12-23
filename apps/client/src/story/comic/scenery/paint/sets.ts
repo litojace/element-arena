@@ -4,6 +4,8 @@
  * game: it shows the pictures.
  */
 import type { ScenerySet } from "./scene-picture";
+import { HUM_SET } from "./hum-lights";
+import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { SHALLOWS_SET } from "./shallows";
 import { SHALLOWS_COURT_SET } from "./shallows-court";
 import { SHALLOWS_DOCK_SET } from "./shallows-dock";
@@ -11,8 +13,10 @@ import { SHALLOWS_DUSK_SET } from "./shallows-dusk";
 import { SHALLOWS_EVENING_SET } from "./shallows-evening";
 import { SHALLOWS_MARSH_SET } from "./shallows-marsh";
 import { SHALLOWS_NIGHT_SET } from "./shallows-night";
+import { SHALLOWS_PRACTICE_SET } from "./shallows-practice";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
 import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
+import { ARENA_PILLAR_SET } from "./arena-pillar";
 import { ARENA_SET } from "./arena";
 import { BELONGINGS_SET } from "./belongings";
 import { BOARD_SET } from "./board";
@@ -22,7 +26,6 @@ import { CARD_SET } from "./card";
 import { COLUMNS_SET } from "./columns";
 import { GARDENS_SET } from "./gardens";
 import { HOLLOW_SET } from "./hollow";
-import { HUM_SET } from "./hum-lights";
 import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
@@ -34,7 +37,6 @@ import { RUBBLE_SET } from "./rubble";
 import { SHUTTERS_SET } from "./shutters";
 import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
-import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
@@ -48,6 +50,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SHALLOWS_MARSH_SET,
   SHALLOWS_EVENING_SET,
   SHALLOWS_COURT_SET,
+  SHALLOWS_PRACTICE_SET,
   SHALLOWS_NIGHT_SET,
   GARDENS_SET,
   SHALLOWS_THINGS_SET,
@@ -58,9 +61,10 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   HUM_SET,
   ARENA_SET,
   SQUARE_SET,
-  INKPURR_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
   SNOOZAKU_SHAPE_SET,
+  INKPURR_SHAPE_SET,
+  ARENA_PILLAR_SET,
   BELONGINGS_SET,
   BOARD_SET,
   CANYON_SET,

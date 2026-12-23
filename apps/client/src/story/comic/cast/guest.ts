@@ -26,6 +26,8 @@ export interface RigFrame {
   mood: Mood | undefined;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How far into its panel, ms; none in a still, which shows the end. */
+  ms?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
   /** Its eyes closed in sleep (champions and pets). */

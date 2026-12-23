@@ -42,25 +42,38 @@ export const hornLight = (light: number) => ({
 });
 
 /**
- * Lying down as a sheep does, its legs folded under it: `down` 0 standing
- * to 1 down.
+ * Lying down as a sheep does, its legs folded under it, its belly on the
+ * floor and spread by its weight, so only the tips of its hooves show:
+ * `down` 0 standing to 1 down.
  */
 const lying = (down: number): Partial<CragmuffPose> => ({
-  flop: 0.85 * down,
+  flop: 1.5 * down,
+  tuckF: down,
+  tuckB: down,
+  sx: 1 + 0.06 * down,
+  sy: 1 - 0.05 * down,
   foldF: down,
   foldB: down,
-  head: 0.12 * down,
+  head: 0.2 * down,
 });
 
 /**
- * Its forehead to the ground, holding the mountain still, `down` 0 to 1: its
- * front legs fold in under it, its whole body leans on its horns and shakes.
+ * Its horns against a pillar's foot, holding the mountain still, `down` 0 to
+ * 1: its head upright on its neck and tipped about 60 degrees (its muzzle on
+ * the ground was a sheep grazing), its front legs bent and spread, its hind
+ * legs straight and braced, all of it shaking.
  */
 const bearing = (down: number, time: number): Partial<CragmuffPose> => ({
-  head: 0.86 * down,
-  pitch: 0.47 * down,
-  foldF: down,
-  leg: { FL: -1.9 * down, FR: -1.8 * down, BL: 0, BR: 0 },
+  head: 0.9 * down,
+  pitch: 0.12 * down,
+  flop: 0.4 * down,
+  foldF: 0.4 * down,
+  leg: {
+    FL: 0.42 * down,
+    FR: 0.12 * down,
+    BL: -0.42 * down,
+    BR: -0.34 * down,
+  },
   brot: 0.007 * down * Math.sin(time * 34),
   bdy: 0.7 * down * Math.sin(time * 27 + 1),
 });

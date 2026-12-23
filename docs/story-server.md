@@ -65,12 +65,6 @@ Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`
 ([story-trail.md](story-trail.md)). Regions, Keepers and notes on the world
 map are there for every chapter already.
-The trail's pictures are painted by a script
-(`npx playwright test --config scripts/trail-paint/playwright.config.ts`,
-about 12 s); one hash over every chapter's rows guards them
-(`painted/inputs.json`). Two chapters built side by side conflict there:
-after merging main in, run the script again and commit what it writes,
-never pick a side by hand.
 
 What a Keeper's file may use: the raid's own moves (`RaidStoryContext`,
 `apps/server/src/raid-story.ts`) and the allies' walking and speaking
@@ -315,9 +309,7 @@ lantern to carry) keeps it in its own file.
 - `arena_story_stages` (player, stage): star bits (only ever more), best
   time, clears;
 - a won Encore is kept on the stage's row (`encore_at`), only once the
-  stage has three stars, and pays nothing. The map offers it then, beside
-  Play (`story/world/encore.ts` in the client), with the plain line or the
-  chapter's own: `story.encore.<stage id>` in its area files, six languages;
+  stage has three stars, and pays nothing;
 - `arena_story_claims` (player, ref): one row per reward ever paid.
 
 A won stage is saved by `arena_story_record_stage` (service role only),
