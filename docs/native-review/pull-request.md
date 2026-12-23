@@ -46,9 +46,9 @@ six-languages.md. The two should agree; tell the story languages session if not.
 
 Notes:
 
-- **"Close" on the website** goes away with #1625, which looks the range up by
-  its key and drops Mid and Long. If #1625 is on main first, only "Support"
-  needs a table line. If not, add both.
+- **"Close" and "Support" on the website:** a champion's words are read by the
+  game's keys. The table's "Support" is only the footer's help link. #1625
+  reads the range by its key too, and drops Mid and Long.
 - **Undertow** is Tidelotl's attack. Tidefin's skill in the tip
   (`raid.attack.scorched-earth.tip`) is River Dash.
 - **The frames** (Void Knights, Cyber Mechas, Element Master) say no number in

@@ -258,9 +258,16 @@ The Arcade frame's "all eight" is right: that set has eight skins.
 - **Today:** a champion's reach "Close" (near) shows the button's "Close"
   (shut), and the role "Support" shows the word for customer help. The tables
   hold neither, so the build takes the game's first line with the same English.
-- **Agreed:** both words go in the tables, beside "Mid" and "Long", and the
-  build fails when one English word has two translations in the game and the
-  table doesn't choose.
+- **Agreed:** a champion's words are read by the game's own keys
+  (`skills.role.*`, `skills.name.*`, `fighters.element.*`, `shop.skin.*`), so
+  they can't pick up another word with the same English. "Support" in the
+  site's tables is then the footer's link to the help page, in the words of the
+  game's `front.quick.support`. "Close" goes with #1625, which reads the range
+  by its key. The build fails when one English word has two translations in the
+  game and the table doesn't choose.
+- **Done in** `claude/native-words`, whose session found the footer's use.
+
+What a champion's page must say:
 
 | Language | Close (reach) | Support (role), as the game says it |
 | -------- | ------------- | ----------------------------------- |
