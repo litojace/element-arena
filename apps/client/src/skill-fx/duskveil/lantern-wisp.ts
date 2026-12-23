@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
+import { shotLayer } from "../../fx-bits/aimed";
 import { fxFor } from "../../fx-engine";
 import { ease, type G, type Shot } from "../../fx-kits";
 import { rounded } from "../../ultimate-fx/rounded";
@@ -78,7 +79,7 @@ function flight(g: G, pr: Projectile, now: number) {
     .fillEllipse(pr.x, pr.y + 18, r * 2, r * 0.8);
   if (!fx.reduced) fx.glow(pr.x, pr.y, r * 2.1, coldOf(pr.color).flame, 0.22);
   wisp(
-    fx.solid,
+    shotLayer(fx, pr),
     pr.x,
     pr.y,
     r,

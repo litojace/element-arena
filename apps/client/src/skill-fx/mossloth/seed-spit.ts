@@ -3,6 +3,7 @@ import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
 import { flightInto, noteFlight } from "../../fx-bits/flight";
+import { shotLayer } from "../../fx-bits/aimed";
 import { fxFor } from "../../fx-engine";
 import { TAU, ease, type G, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
@@ -70,7 +71,7 @@ function flies(g: G, pr: Projectile, now: number) {
     .fillStyle(0x17132b, 0.26)
     .fillEllipse(pr.x, pr.y + 10, r * 2, r * 0.9);
   nut(
-    fx.solid,
+    shotLayer(fx, pr),
     pr.x,
     pr.y - HIGH,
     r * 0.95,

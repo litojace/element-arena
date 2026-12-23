@@ -3,6 +3,7 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { inFrontOf } from "../../fx-bits/around";
 import { noteFlight, volleyPlace } from "../../fx-bits/flight";
+import { shotLayer } from "../../fx-bits/aimed";
 import { fxFor } from "../../fx-engine";
 import { ease, type G } from "../../fx-kits";
 import { rounded } from "../../ultimate-fx/rounded";
@@ -110,6 +111,7 @@ function flight(g: G, pr: Projectile, now: number) {
     flown = pr.ability.range - pr.remaining,
     ahead =
       (1 - volleyPlace(g.scene, pr)) * APART * (1 - smoothstep(...FANS, flown)),
+    layer = shotLayer(fx, pr),
     r = pr.ability.radius * 0.86,
     dir = Math.atan2(pr.vy, pr.vx),
     tones = coldOf(pr.color),
@@ -124,7 +126,7 @@ function flight(g: G, pr: Projectile, now: number) {
   // The fire on its head streams back, low enough to leave the next one's
   // face clear.
   coldFlame(
-    fx.solid,
+    layer,
     x - Math.cos(dir) * r * 0.5,
     y - r * (0.62 + 0.2 * Math.abs(Math.sin(dir))),
     r * 0.44,
@@ -133,7 +135,7 @@ function flight(g: G, pr: Projectile, now: number) {
     tones,
   );
   ghost(
-    fx.solid,
+    layer,
     x,
     y,
     r,

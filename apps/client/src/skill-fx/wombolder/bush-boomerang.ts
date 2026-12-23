@@ -5,6 +5,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { dust } from "../../fx-bits/earth";
 import type { StoneTones } from "../../fx-bits/stone";
 import { inFrontOf } from "../../fx-bits/around";
+import { shotLayer } from "../../fx-bits/aimed";
 import { fxFor, type Fx } from "../../fx-engine";
 import { ease, hash, type G, type Shot } from "../../fx-kits";
 import { leaf, type Pt } from "../../ultimate-fx/solids";
@@ -113,6 +114,8 @@ function flight(g: G, pr: Projectile, now: number) {
     long = r * 2.35,
     // The way it is thrown decides the way it turns.
     turn = pr.vx < 0 ? -1 : 1,
+    // Coming back it is caught in front of them, whichever way it flies.
+    layer = pr.back ? fx.solid : shotLayer(fx, pr),
     spin = (now / (fx.reduced ? 160 : 46)) * turn + pr.id;
   fx.floorSolid
     .fillStyle(0x17132b, 0.26)
@@ -125,7 +128,7 @@ function flight(g: G, pr: Projectile, now: number) {
   if (!fx.reduced)
     for (const [i, late] of [0.55, 0.95].entries())
       blade(
-        fx.solid,
+        layer,
         pr.x,
         pr.y - high,
         long,
@@ -133,7 +136,7 @@ function flight(g: G, pr: Projectile, now: number) {
         bandOf(pr.color),
         0.2 - 0.09 * i,
       );
-  blade(fx.solid, pr.x, pr.y - high, long, spin, bandOf(pr.color));
+  blade(layer, pr.x, pr.y - high, long, spin, bandOf(pr.color));
   // At the far end it cuts through the bush: once, as it turns back.
   if (pr.back) fx.trail(`bb-turn${pr.id}`, 60, () => leaves(fx, pr.x, pr.y, 6));
   else if (fx.lavish && !fx.reduced)

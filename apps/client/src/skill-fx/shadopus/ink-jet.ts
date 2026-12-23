@@ -5,6 +5,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { landmark } from "../../fx-bits/landmarks";
 import { inBackOf, inFrontOf } from "../../fx-bits/around";
 import { flightInto, noteFlight } from "../../fx-bits/flight";
+import { shotLayer } from "../../fx-bits/aimed";
 import { fxFor } from "../../fx-engine";
 import { TAU, ease, type G, type Shot } from "../../fx-kits";
 import { clamp01 } from "../../skins/fx-timing";
@@ -62,7 +63,7 @@ function flight(g: G, pr: Projectile, now: number) {
   fx.floorSolid
     .fillStyle(0x17132b, 0.24)
     .fillEllipse(pr.x - Math.cos(dir) * r, pr.y + 16, r * 3.4, r * 0.9);
-  const s = fx.solid;
+  const s = shotLayer(fx, pr);
   s.fillStyle(mixColour(INK.sheen, pr.color, 0.4), 1).fillPoints(
     slug(x, y, r, dir, seconds, 2),
     true,
