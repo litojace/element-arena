@@ -20,8 +20,8 @@ import {
 /**
  * Dreamdrift (Snoozaku): a cloud in a nightcap drifts down fast asleep and
  * settles round the fighter's feet. It snores: dream bubbles grow at its
- * mouth and float up, a moon, a star or a fish in each. One pops on its
- * nose; it wakes with a start and floats off.
+ * mouth and at its cap's tip and float up, a moon, a star or a fish in each.
+ * They pop; it wakes with a start and floats off.
  *
  * Seconds: down at 0.5, the bubbles 0.5–1.45, awake at 1.42, gone at 2.3.
  */
@@ -264,12 +264,18 @@ function nightcap(g: G, s: Stage, t: number, a: number, plain: boolean) {
   );
 }
 
-/** The dreams: when each leaves the mouth, where it floats, what is in it. */
+/**
+ * The dreams: when each leaves, from where, where it floats, what is in it.
+ * Those that go up on the left leave from the cap's tip: from the mouth they
+ * would cross the cloud's shut eye.
+ */
+const MOUTH = { x: -61, y: -14 };
+const CAP_TIP = { x: -86, y: -52 };
 const DREAMS = [
-  { at: 0.5, to: { x: -78, y: -98 }, r: 12, thing: "moon" },
-  { at: 0.66, to: { x: 68, y: -66 }, r: 14, thing: "fish" },
-  { at: 0.88, to: { x: -79, y: -42 }, r: 7.5, thing: "star" },
-  { at: 0.8, to: { x: 58, y: -100 }, r: 9, thing: "star" },
+  { at: 0.5, from: CAP_TIP, to: { x: -78, y: -98 }, r: 12, thing: "moon" },
+  { at: 0.66, from: MOUTH, to: { x: 68, y: -66 }, r: 14, thing: "fish" },
+  { at: 0.88, from: CAP_TIP, to: { x: -82, y: -82 }, r: 7.5, thing: "star" },
+  { at: 0.8, from: MOUTH, to: { x: 58, y: -100 }, r: 9, thing: "star" },
 ];
 function thing(
   g: G,
@@ -327,7 +333,6 @@ function thing(
   disc(g.fillStyle(FACE.ink, a), e.x, e.y, r * 0.075 * s.u);
 }
 function dreams(g: G, s: Stage, t: number, plain: boolean) {
-  const mouth = { x: -61, y: -14 };
   for (const [i, o] of DREAMS.entries()) {
     if (plain && i > 1) break;
     const k = span(t, o.at, o.at + 1.05),
@@ -336,8 +341,8 @@ function dreams(g: G, s: Stage, t: number, plain: boolean) {
     if (k <= 0 || gone >= 1) continue;
     const r = o.r * easeOut(Math.min(1, k * 2.4)),
       c = {
-        x: mix(mouth.x, o.to.x, easeOut(k)) + 3 * Math.sin(t * 4 + i * 2),
-        y: mix(mouth.y, o.to.y, smoothstep(0, 1, k)),
+        x: mix(o.from.x, o.to.x, easeOut(k)) + 3 * Math.sin(t * 4 + i * 2),
+        y: mix(o.from.y, o.to.y, smoothstep(0, 1, k)),
       },
       p = s.at(c);
     if (gone > 0) {

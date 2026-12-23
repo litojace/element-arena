@@ -256,8 +256,8 @@ function pebbles(under: G, front: G, s: Stage, t: number, plain: boolean) {
       y =
         mix(from.y, o.to.y, k * k * 0.75 + 0.25 * k) -
         o.high * Math.sin(Math.PI * k) -
-        o.high * 0.24 * Math.sin(Math.PI * hop1) -
-        o.high * 0.07 * Math.sin(Math.PI * hop2),
+        o.high * 0.09 * Math.sin(Math.PI * hop1) -
+        o.high * 0.03 * Math.sin(Math.PI * hop2),
       // In the air it is behind the fighter; what lies, lies in front.
       g = k < 0.95 ? under : front,
       c = { x, y: y - o.r * 0.7 },
@@ -267,14 +267,16 @@ function pebbles(under: G, front: G, s: Stage, t: number, plain: boolean) {
           r = o.r * mix(0.84, 1.1, hash(i * 9 + j));
         return s.at(spin(Math.cos(q) * r, Math.sin(q) * r * 0.86));
       }),
-      f = s.at({ x: x + 1, y: ground + 0.6 }),
+      f = s.at({ x: x + 0.8, y: ground }),
+      // Its shadow gathers and darkens as it comes down to the floor.
+      near = 1 - Math.min(1, Math.max(0, ground - y) / 26),
       hi = s.at({ x: c.x - o.r * 0.26, y: c.y - o.r * 0.3 }),
       amber = i % 4 === 1;
-    g.fillStyle(0x17132b, 0.36 * a * k).fillEllipse(
+    g.fillStyle(0x17132b, mix(0.14, 0.42, near) * a * k).fillEllipse(
       f.x,
       f.y,
-      o.r * 2.5 * s.u,
-      o.r * 0.95 * s.u,
+      o.r * mix(1.5, 2.5, near) * s.u,
+      o.r * mix(0.75, 1.2, near) * s.u,
       12,
     );
     solidShape(
