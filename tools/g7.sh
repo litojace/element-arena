@@ -1,7 +1,7 @@
 #!/bin/bash
 # g7.sh: films of the eight Shop scenes: before and after on both courts, then the checks. A film in the list isn't made again.
-S=/tmp/claude-0/s/215315732532/scratchpad; L=frostbite-lake; D=neon-rooftop; LIST=$S/clips/done7.txt; touch $LIST; NEW=4192
-G="gift:entrance:candy-entrance arcade:entrance:retro-entrance bloom:entrance:garden-entrance castle:entrance:seaside-entrance bubble:entrance:bubble-entrance smoke:entrance:smoke-entrance cake:victory:candy-victory sunset:victory:seaside-victory"
+S=/tmp/claude-0/s/215315732532/scratchpad; L=frostbite-lake; D=neon-rooftop; LIST=$S/clips/done7.txt; touch $LIST; NEW=4184
+G="arcade:entrance:retro-entrance bloom:entrance:garden-entrance castle:entrance:seaside-entrance bubble:entrance:bubble-entrance smoke:entrance:smoke-entrance cake:victory:candy-victory sunset:victory:seaside-victory gift:entrance:candy-entrance"
 pairs() { for x in $G; do n=${x%%:*}; p=${x#*:}
  echo "$n-$L-old 4183 $p $L CHAMPION=glacelle"; echo "$n-$L-new $NEW $p $L CHAMPION=glacelle"
  echo "$n-$D-old 4183 $p $D CHAMPION=lumoth"; echo "$n-$D-new $NEW $p $D CHAMPION=lumoth"; done; }
