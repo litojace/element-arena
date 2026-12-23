@@ -489,15 +489,15 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.dreamerFaded":
     "あなたがドリーマー。夢はもう見えない、思い出して。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
   "raid.cue.dreamerBackwardsFaded":
-    "あなたがドリーマー。夢はもう見えない、思い出して。右から左の順だよ。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
+    "あなたがドリーマー。夢はもう見えない、思い出して。右から左の順。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
   "raid.cue.revealed":
     "夢が見えた！1–4で伝えて、パッドを踏もう（{step}/{length}）。",
   "raid.cue.revealedBackwards":
-    "夢が見えた！右から左の順だよ。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
+    "夢が見えた！右から左の順。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
   "raid.cue.revealedFaded":
     "夢が見えたけど、もう消えた。思い出して。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
   "raid.cue.revealedBackwardsFaded":
-    "夢が見えたけど、もう消えた。思い出して。右から左の順だよ。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
+    "夢が見えたけど、もう消えた。思い出して。右から左の順。1–4で伝えて、パッドを踏もう（{step}/{length}）。",
   "raid.cue.runeCalled":
     "{rune}が伝わった、そのルーンのパッドへ（{step}/{length}）！",
   "raid.cue.listen": "ドリーマーのルーンを聞いて、順番にパッドを踏もう。",

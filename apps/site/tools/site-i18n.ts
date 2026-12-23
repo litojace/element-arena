@@ -104,6 +104,7 @@ type Champion = Record<string, unknown>;
  * each comes from (none: a line of the site's own). */
 const CHAMPION_TEXT: Record<string, string | undefined> = {
   element: "fighters.element.",
+  range: "fighters.range.",
   role: "skills.role.",
   description: "skills.bio.",
   passive: undefined,
