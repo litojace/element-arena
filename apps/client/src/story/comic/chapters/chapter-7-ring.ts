@@ -102,7 +102,7 @@ export const CHAPTER_7_RING: Comic = {
               light: 0.4,
               on: "the air",
               noShadow: "hanging",
-              spot: { x: 52, bottom: 44.2, height: 12, width: 46, inset: 11 },
+              spot: { x: 52, bottom: 42.8, height: 12, width: 46, inset: 11 },
             },
             {
               who: "fizz",
@@ -111,7 +111,7 @@ export const CHAPTER_7_RING: Comic = {
               floats: 10,
               tilt: -14,
               grips: 1,
-              spot: { x: 29, bottom: 30, height: 35.5 },
+              spot: { x: 29, bottom: 28.6, height: 35.5 },
             },
             {
               who: "crackle",
@@ -120,7 +120,7 @@ export const CHAPTER_7_RING: Comic = {
               floats: 10,
               tilt: 14,
               grips: -1,
-              spot: { x: 75, bottom: 30, height: 35.5 },
+              spot: { x: 75, bottom: 28.6, height: 35.5 },
             },
             {
               who: "you",

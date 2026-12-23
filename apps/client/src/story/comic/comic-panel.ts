@@ -84,10 +84,7 @@ function shadows(
     );
     shade.dataset.who = a.who;
     if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
-    if (a.dashOff) {
-      shade.classList.add("is-leaving");
-      shade.style.setProperty("--until", `${a.dashOff.at}ms`);
-    }
+    if (a.dashOff) leaveAt(shade, a.dashOff.at);
     if (stand.up) shade.dataset.on = a.on;
     if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
     // (On a thing that bobs, it bobs too.)
