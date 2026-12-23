@@ -99,7 +99,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.walkThrough": "Gương xoay rồi. Mình đi qua được rồi.",
   "story.ch5.mirrors.photoBooth":
     "Đi đâu được? Đường chật cứng người. Đó là… chỗ chụp hình hả?",
-  "story.ch5.photo.title": "Còn Đúng Một Tấm",
+  "story.ch5.photo.title": "Còn Một Tấm Hình",
   "story.ch5.photo.autograph":
     "Bạn là người đánh\u00a0thức Snoozaku đúng không? Cho mình xin chữ ký nha!",
   "story.ch5.photo.theHalcyra":
@@ -113,7 +113,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "Khoan, đứa đó là Echo. Mình ở đằng này nè.",
   "story.ch5.photo.lastOneStanding":
     "Mọi người chen hết vào hình của mình rồi. Được. Ai trụ lại cuối cùng thì chụp.",
-  "story.ch5.picture.title": "Lần Một",
+  "story.ch5.picture.title": "Một Lần Rồi Đó",
   "story.ch5.picture.allWhite": "Hình ra rồi… ra rồi nè… Ủa… trắng tinh.",
   "story.ch5.picture.iLookGreat": "Mình lên hình đẹp ghê.",
   "story.ch5.picture.notOnePhoto":
@@ -128,7 +128,7 @@ const lines: Lines<typeof storyC5> = {
     "Nó đứng trong ánh sáng của Thú Giữ Nốt lâu quá. Echo bắt chước lẹ lắm.",
   "story.ch5.picture.illWatch":
     "Nó chắn đường rồi. Bạn lên đấu đi. Mình đứng đằng kia coi.",
-  "story.ch5.court.title": "Lần Hai",
+  "story.ch5.court.title": "Hai Lần Rồi Đó",
   "story.ch5.court.toasted": "Có tia sáng nướng luôn quả yuzu của mình rồi.",
   "story.ch5.court.yuzusFine":
     "Không sao. Nó mọc lại hoài mà. Với lại nướng lên cũng ngon.",
@@ -234,7 +234,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.thatsIt": "Đó chính là nốt sai. Nó làm Prismell hóa xám.",
   "story.ch5.gray.findIt":
     "Vậy thì phải tìm cho ra nó, trước khi nó làm hỏng thêm thứ gì.",
-  "story.ch5.dusk.title": "Tiệc Vui Nhất",
+  "story.ch5.dusk.title": "Bữa Tiệc Vui Nhất",
   "story.ch5.dusk.basket":
     "Bỏ kính râm vô giỏ nha! Tiệc này vui nhất từ trước tới giờ. Giờ thì đi ngủ!",
   "story.ch5.dusk.aLeft":

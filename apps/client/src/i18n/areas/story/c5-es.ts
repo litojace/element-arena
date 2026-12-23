@@ -113,7 +113,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "Por cierto, ese es un Eco. Yo estoy acá.",
   "story.ch5.photo.lastOneStanding":
     "TODOS se metieron en mi foto. Bien: solo sale quien quede en pie.",
-  "story.ch5.picture.title": "Va una",
+  "story.ch5.picture.title": "Ya va una",
   "story.ch5.picture.allWhite": "Ya sale… ya sale… Salió… toda blanca.",
   "story.ch5.picture.iLookGreat": "Qué bien salí.",
   "story.ch5.picture.notOnePhoto":
@@ -128,7 +128,7 @@ const lines: Lines<typeof storyC5> = {
     "Pasó demasiado tiempo en la luz de un Guardián. Los Ecos aprenden cosas.",
   "story.ch5.picture.illWatch":
     "Nos tapa el camino. Ve tú. Yo miro. Desde allá.",
-  "story.ch5.court.title": "Van dos",
+  "story.ch5.court.title": "Ya van dos",
   "story.ch5.court.toasted": "Uno de esos rayos me tostó el yuzu.",
   "story.ch5.court.yuzusFine":
     "No pasa nada. Me crecen más. Y tostado es rico.",
@@ -158,7 +158,7 @@ const lines: Lines<typeof storyC5> = {
     "…No brilla para presumir. Brilla para que nadie pueda mirar.",
   "story.ch5.shade.allAlone":
     "Y dejé que Prismell cargara con todo sin ayuda. Por semanas. …Vamos.",
-  "story.ch5.doorstep.title": "Yo lo vi primero",
+  "story.ch5.doorstep.title": "Lo encontré, es mío",
   "story.ch5.doorstep.thatsMine":
     "Esa lente es mía. Con ella me reviso el pico al pulirlo.",
   "story.ch5.doorstep.findersKeepers":
@@ -234,7 +234,7 @@ const lines: Lines<typeof storyC5> = {
     "Entonces esa es la nota equivocada. Dejó gris a Prismell.",
   "story.ch5.gray.findIt":
     "Hay que encontrarla. Antes de que arruine algo más.",
-  "story.ch5.dusk.title": "Qué gran fiesta",
+  "story.ch5.dusk.title": "¡Qué gran fiesta!",
   "story.ch5.dusk.basket":
     "¡Lentes en la canasta, por favor! ¡Qué gran fiesta! Y ahora, ¡a dormir!",
   "story.ch5.dusk.aLeft":

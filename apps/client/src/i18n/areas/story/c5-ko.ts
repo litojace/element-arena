@@ -94,7 +94,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.walkThrough": "거울이 돌아갔어요. 이제 지나갈 수 있어요.",
   "story.ch5.mirrors.photoBooth":
     "어디로요? 길이 꽉 찼어요. 저거… 사진 부스예요?",
-  "story.ch5.photo.title": "한 장 남았어요",
+  "story.ch5.photo.title": "마지막 사진 한 장",
   "story.ch5.photo.autograph": "Snoozaku를 깨운 분이죠! 사인 좀 해 줄래요?",
   "story.ch5.photo.theHalcyra": "HALCYRA다! 진짜 그 HALCYRA! 사인은 됐어요!",
   "story.ch5.photo.sorryImLate": "늦어서 미안해요. 딴 데서 레전드 찍고 왔어요.",
@@ -105,7 +105,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "참고로 걔는 에코예요. 전 여기 있어요.",
   "story.ch5.photo.lastOneStanding":
     "다들 제 사진에 끼어들었네요. 좋아요. 끝까지 서 있는 쪽이 찍혀요.",
-  "story.ch5.picture.title": "한 번이에요",
+  "story.ch5.picture.title": "주인공 뺏기 1회",
   "story.ch5.picture.allWhite": "나온다… 나온다… 어… 새하얘요.",
   "story.ch5.picture.iLookGreat": "저 잘 나왔네요.",
   "story.ch5.picture.notOnePhoto":
@@ -120,7 +120,7 @@ const lines: Lines<typeof storyC5> = {
     "키퍼의 빛 속에 너무 오래 있었네요. 에코는 이것저것 잘 배우거든요.",
   "story.ch5.picture.illWatch":
     "길을 막고 있네요. 그쪽이 상대해요. 전 저쪽에서 구경할게요.",
-  "story.ch5.court.title": "두 번째예요",
+  "story.ch5.court.title": "주인공 뺏기 2회",
   "story.ch5.court.toasted": "아까 그 빛줄기에 유자가 구워졌어요.",
   "story.ch5.court.yuzusFine": "괜찮아요. 또 자라거든요. 구운 것도 맛있고요.",
   "story.ch5.court.twiceNow":

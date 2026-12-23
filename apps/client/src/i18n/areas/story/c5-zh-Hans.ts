@@ -76,7 +76,7 @@ const lines: Lines<typeof storyC5> = {
     "大家都看见了，却谁也没说。我们还以为这样是体贴。",
   "story.ch5.mirrors.walkThrough": "镜子转过来了。可以走了。",
   "story.ch5.mirrors.photoBooth": "往哪儿走？街上全是人。那是……拍照的地方？",
-  "story.ch5.photo.title": "只剩一张",
+  "story.ch5.photo.title": "只剩一张照片",
   "story.ch5.photo.autograph": "把Snoozaku叫醒的就是你吧！能给我签个名吗？",
   "story.ch5.photo.theHalcyra": "是HALCYRA！就是那位HALCYRA！签名不用了！",
   "story.ch5.photo.sorryImLate": "抱歉来晚了。刚才在别处当经典呢。",
@@ -86,7 +86,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "顺便说一声，那个是回响。我在这边。",
   "story.ch5.photo.lastOneStanding":
     "你们全挤进我的镜头了。行吧。谁站到最后，就拍谁。",
-  "story.ch5.picture.title": "抢风头，第一次",
+  "story.ch5.picture.title": "第一次抢风头",
   "story.ch5.picture.allWhite": "出来了……出来了……怎么……全是白的。",
   "story.ch5.picture.iLookGreat": "我真上镜。",
   "story.ch5.picture.notOnePhoto": "Prismell不把光调暗，我们一张照片都拍不成。",
@@ -98,7 +98,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.picture.pickThingsUp":
     "它在守音兽的光里待太久了。回响学东西很快。",
   "story.ch5.picture.illWatch": "它挡着路呢。你上吧。我看着。在那边看。",
-  "story.ch5.court.title": "抢风头，第二次",
+  "story.ch5.court.title": "第二次抢风头",
   "story.ch5.court.toasted": "有道光束把我的柚子烤了。",
   "story.ch5.court.yuzusFine": "没关系。还会再长的。而且烤过的也不错。",
   "story.ch5.court.twiceNow":
