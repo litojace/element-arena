@@ -104,6 +104,7 @@ export const CHAPTER_4_ROOF: Comic = {
               asleep: true,
               layer: "mid",
               tilt: 80,
+              on: "the dock, far below",
               spot: { x: 38.6, bottom: 9.7, height: 5.8 },
             },
             {

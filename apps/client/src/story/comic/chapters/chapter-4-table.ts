@@ -12,6 +12,7 @@ import type {
   ComicActor,
   ComicBubble,
   ComicPanel,
+  Facing,
   PictureProp,
   ThingInHand,
 } from "../comic-types";
@@ -34,18 +35,42 @@ const mochi: ThingInHand = {
   up: -5,
   width: 13,
 };
+/** Listeners look at who speaks; who speaks, and all of them if it is
+ *  Snoozaku, look at the middle of the table. */
+const looksAt = (who: Seat, speaker?: Seat): Facing => {
+  const to = speaker && speaker !== who ? SEATS[speaker] : 50;
+  return SEATS[who] < to ? "right" : "left";
+};
 const seated = (who: Seat, more: Partial<ComicActor> = {}): ComicActor => ({
   who,
   pose: "sit",
-  facing: SEATS[who] < 50 ? "right" : "left",
   mood: "normal",
   has: mochi,
   spot: { x: SEATS[who], bottom: HEIGHTS_GROUND.nestDeck, height: 21 },
   ...more,
 });
-/** Everyone in their seat, some of them doing something. */
-const round = (doing: Partial<Record<Seat, Partial<ComicActor>>> = {}) =>
-  (Object.keys(SEATS) as Seat[]).map((who) => seated(who, doing[who]));
+/** Who the table listens to, from the start or from `at` on. */
+interface Talk {
+  who: Seat;
+  then?: { who: Seat; at: number };
+}
+/** Everyone in their seat, some of them doing something, all of them turned
+ *  to who speaks. */
+const round = (
+  talk?: Talk,
+  doing: Partial<Record<Seat, Partial<ComicActor>>> = {},
+) =>
+  (Object.keys(SEATS) as Seat[]).map((who) => {
+    const facing = looksAt(who, talk?.who);
+    const next = talk?.then && looksAt(who, talk.then.who);
+    return seated(who, {
+      facing,
+      ...(talk?.then && next && next !== facing
+        ? { turns: [{ at: talk.then.at, facing: next }] }
+        : {}),
+      ...doing[who],
+    });
+  });
 
 /** On its bed behind them, awake and small in the evening. */
 const awake: ComicActor = {
@@ -85,8 +110,8 @@ const onTheTable: PictureProp[] = [
  */
 const CLUES = [
   { picture: "clue-mountain", x: 16, bottom: 69.5 },
-  { picture: "clue-sea", x: 35, bottom: 72 },
-  { picture: "clue-cats", x: 64.5, bottom: 72 },
+  { picture: "clue-sea", x: 35, bottom: 74.5 },
+  { picture: "clue-cats", x: 62.4, bottom: 74.5 },
   { picture: "clue-nest", x: 84, bottom: 69.5 },
 ] as const;
 const CLUE_HEIGHT = 16.5;
@@ -129,7 +154,7 @@ const firstClue = clueTold(
     top: 35,
     at: 2600,
   },
-  [awake, ...round()],
+  [awake, ...round({ who: "wombolder" })],
 );
 /** Before the first answer, the question they are all here for. */
 export const notTheMountain: ComicPanel = {
@@ -150,7 +175,7 @@ export const notTheSea = clueTold(
     top: 35,
     at: 500,
   },
-  [awake, ...round()],
+  [awake, ...round({ who: "tidefin" })],
 );
 export const hidesBetter = clueTold(
   3,
@@ -162,7 +187,7 @@ export const hidesBetter = clueTold(
     top: 35,
     at: 500,
   },
-  [awake, ...round()],
+  [awake, ...round({ who: "mystowl" })],
 );
 
 /** The fourth, from the one who had it: in to Snoozaku over the table. */
@@ -198,9 +223,12 @@ export const notAKeeper: ComicPanel = {
   actors: [
     asleep,
     // The first to stand up.
-    ...round({
-      wombolder: { holds: [{ at: 300, pose: "idle" }], mood: "focus" },
-    }),
+    ...round(
+      { who: "wombolder" },
+      {
+        wombolder: { holds: [{ at: 300, pose: "idle" }], mood: "focus" },
+      },
+    ),
   ],
   props: [...onTheTable, ...clues(4)],
   bubbles: [
@@ -229,12 +257,16 @@ export const hearNothing: ComicPanel = {
   },
   actors: [
     asleep,
-    ...round({
-      wombolder: STANDING,
-      tidefin: { mood: "focus" },
-      auralynx: { mood: "happy", moods: [{ at: 2600, mood: "normal" }] },
-      mystowl: { facing: "right" },
-    }),
+    ...round(
+      { who: "tidefin", then: { who: "auralynx", at: 2400 } },
+      {
+        wombolder: STANDING,
+        tidefin: { mood: "focus" },
+        auralynx: { mood: "happy", moods: [{ at: 2600, mood: "normal" }] },
+        // It knows more than it says, and looks away.
+        mystowl: { facing: "right", turns: undefined },
+      },
+    ),
   ],
   props: onTheTable,
   bubbles: [
@@ -267,10 +299,13 @@ export const nothingAtAll: ComicPanel = {
   },
   actors: [
     asleep,
-    ...round({
-      wombolder: { ...STANDING, mood: "normal" },
-      auralynx: { mood: "normal" },
-    }),
+    ...round(
+      { who: "wombolder" },
+      {
+        wombolder: { ...STANDING, mood: "normal" },
+        auralynx: { mood: "normal" },
+      },
+    ),
   ],
   props: onTheTable,
   bubbles: [
@@ -295,10 +330,13 @@ export const weFindIt: ComicPanel = {
   },
   actors: [
     asleep,
-    ...round({
-      wombolder: STANDING,
-      tidefin: { holds: [{ at: 2300, pose: "idle" }], mood: "focus" },
-    }),
+    ...round(
+      { who: "wombolder", then: { who: "tidefin", at: 2300 } },
+      {
+        wombolder: STANDING,
+        tidefin: { holds: [{ at: 2300, pose: "idle" }], mood: "focus" },
+      },
+    ),
   ],
   props: onTheTable,
   bubbles: [
@@ -334,11 +372,14 @@ export const everySong: ComicPanel = {
   },
   actors: [
     asleep,
-    ...round({
-      wombolder: STANDING,
-      tidefin: { pose: "idle", mood: "focus" },
-      mystowl: { mood: "happy" },
-    }),
+    ...round(
+      { who: "auralynx" },
+      {
+        wombolder: STANDING,
+        tidefin: { pose: "idle", mood: "focus" },
+        mystowl: { mood: "happy" },
+      },
+    ),
   ],
   props: onTheTable,
   bubbles: [
@@ -364,12 +405,15 @@ export const theWrongNote: ComicPanel = {
   },
   actors: [
     asleep,
-    ...round({
-      wombolder: STANDING,
-      tidefin: { pose: "idle", mood: "focus" },
-      // It looks into its tea. There is nothing in the tea.
-      mystowl: { mood: "happy", moods: [{ at: 2800, mood: "normal" }] },
-    }),
+    ...round(
+      { who: "astrabun" },
+      {
+        wombolder: STANDING,
+        tidefin: { pose: "idle", mood: "focus" },
+        // It looks into its tea. There is nothing in the tea.
+        mystowl: { mood: "happy", moods: [{ at: 2800, mood: "normal" }] },
+      },
+    ),
   ],
   props: onTheTable,
   bubbles: [
@@ -385,11 +429,11 @@ export const theWrongNote: ComicPanel = {
   ],
 };
 
-/** Up on its feet in a row with you, a paw in the air: it is in. */
+/** Up on its feet in a row with you, a paw out, turned to Mystowl: it is in. */
 const cheering = (who: Seat, x: number, by = 1.9): ComicActor => ({
   who,
   pose: "idle",
-  facing: "down",
+  facing: "right",
   mood: "happy",
   reach: { by, at: -600, free: true },
   spot: { x, bottom: HEIGHTS_GROUND.nestDeck, height: 24 },

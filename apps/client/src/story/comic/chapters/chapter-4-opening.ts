@@ -83,7 +83,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "mid",
               tilt: -15,
-              spot: { x: 35, bottom: 23.4, height: 11.5 },
+              spot: { x: 35, bottom: 24.6, height: 11.5 },
             },
             {
               // Mid-sweep: its broom is in the picture, behind it.
@@ -92,7 +92,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "mid",
               tilt: 17,
-              spot: { x: 41.8, bottom: 26.4, height: 11 },
+              spot: { x: 41.8, bottom: 24.6, height: 11 },
             },
             {
               // On the way home from the Observatory.
@@ -110,6 +110,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "near",
               tilt: 15,
+              on: "the crate",
               spot: { x: 33, bottom: 17.1, height: 14 },
             },
           ],
@@ -213,6 +214,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "happy",
               moods: [{ at: 3200, mood: "normal" }],
               tilt: 90,
+              on: "the coil of rope",
               spot: { x: 47.2, bottom: 21.5, height: 21 },
             },
             {
@@ -225,6 +227,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mirrored: true,
               noShadow: true,
               fall: { at: 1150, ms: 450 },
+              on: "you",
               spot: { x: 46.5, bottom: 32, height: 44 },
             },
           ],

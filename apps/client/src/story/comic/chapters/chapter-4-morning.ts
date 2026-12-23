@@ -164,7 +164,7 @@ const eating: ComicActor = {
   pose: "idle",
   facing: "left",
   mood: "normal",
-  spot: { x: 53.4, bottom: 36.2, height: 34 },
+  spot: { x: 53.4, bottom: HEIGHTS_GROUND.nestBed, height: 34 },
 };
 /**
  * Up on the bed's edge beside it, its mallet on the far side, so that its
@@ -175,12 +175,12 @@ const giving: ComicActor = {
   pose: "idle",
   facing: "down",
   mirrored: true,
-  spot: { x: 44.2, bottom: 34.2, height: 27 },
+  spot: { x: 44.2, bottom: HEIGHTS_GROUND.nestBed, height: 27 },
 };
 /** One mochi in the paw held out: behind it, so that the paw is round it. */
 const offered: PictureProp = {
   picture: "heights-mochi-dawn",
-  spot: { x: 47.4, bottom: 40.25, height: 3.6 },
+  spot: { x: 47.4, bottom: 40.45, height: 3.6 },
 };
 
 /** Panel 12 · close · eye level · 6 s · the quiet panel: the offer. */
@@ -257,8 +257,8 @@ const justNice: ComicPanel = {
       motion: {
         kind: "eaten",
         at: 820,
-        via: { x: 0.55, y: -1.2 },
-        to: { x: 1.15, y: -3.2 },
+        via: { x: 0.55, y: -1 },
+        to: { x: 1.15, y: -2.7 },
       },
     },
   ],
@@ -272,7 +272,15 @@ const troubled: Pick<ComicPanel, "backdrop" | "width" | "actors"> = {
   width: 1,
   actors: [
     { ...eating, mood: "hurt" },
-    { ...giving, pose: "sit", facing: "right", mood: "normal" },
+    {
+      ...giving,
+      mirrored: false,
+      pose: "sit",
+      facing: "right",
+      mood: "normal",
+      // Clear of the trunk's tip.
+      spot: { ...giving.spot, x: 42.4 },
+    },
     {
       who: "mystowl",
       pose: "idle",
@@ -352,6 +360,7 @@ const itHid: ComicPanel = {
 const aboard = {
   layer: "mid",
   noShadow: true,
+  on: "the airship",
   spot: { x: 34.6, bottom: HEIGHTS_GROUND.shipDeck, height: 24 },
 } as const satisfies Partial<ComicActor>;
 /** The ship's near side again, over whoever is aboard (heights-balcony.ts). */
@@ -375,6 +384,7 @@ const skye: ComicActor = {
   layer: "mid",
   tilt: 11,
   noShadow: true,
+  on: "the airship",
   spot: { x: 28.4, bottom: HEIGHTS_GROUND.shipDeck, height: 17 },
 };
 
@@ -458,7 +468,9 @@ const inShifts: ComicPanel = {
     {
       who: "wombolder",
       pose: "idle",
-      facing: "right",
+      // It hears Tidefin out, then has a word for its hosts.
+      facing: "left",
+      turns: [{ at: 2100, facing: "right" }],
       mood: "focus",
       moods: [{ at: 2200, mood: "happy" }],
       spot: landed.wombolder,
@@ -507,7 +519,7 @@ const theNote: ComicPanel = {
       pose: "idle",
       layer: "mid",
       noShadow: true,
-      spot: { x: 55.4, bottom: 32.6, height: 7 },
+      spot: { x: 58.8, bottom: 32.6, height: 7 },
     },
     {
       // On the port's street, its bell in its paw.
@@ -515,7 +527,7 @@ const theNote: ComicPanel = {
       pose: "idle",
       layer: "mid",
       noShadow: true,
-      spot: { x: 45.6, bottom: 33, height: 7 },
+      spot: { x: 48.4, bottom: 33, height: 7 },
     },
     {
       who: "tidefin",

@@ -18,7 +18,7 @@ const waiting: ComicActor[] = [
     facing: "right",
     mood: "normal",
     layer: "mid",
-    spot: { x: 38.2, bottom: HEIGHTS_GROUND.dock, height: 27 },
+    spot: { x: 37.2, bottom: HEIGHTS_GROUND.dock, height: 27 },
   },
   {
     who: "you",
@@ -26,7 +26,7 @@ const waiting: ComicActor[] = [
     facing: "right",
     mood: "normal",
     layer: "mid",
-    spot: { x: 43, bottom: HEIGHTS_GROUND.dock, height: 27 },
+    spot: { x: 41.6, bottom: HEIGHTS_GROUND.dock, height: 27 },
   },
 ];
 /** Eyes shut, perfectly still. */
@@ -54,7 +54,7 @@ const onItsStone = {
 
 /** Over the gap, on it. */
 const OVER_THE_GAP = { x: -13, y: 3, zoom: 1.3 };
-const CLOSER = { x: -20, y: -2, zoom: 1.4 };
+const CLOSER = { x: -17.4, y: -2, zoom: 1.4 };
 
 export const DOCK_PAGES: ComicPage[] = [
   {

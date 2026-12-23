@@ -37,13 +37,15 @@ const inTheDome = {
       asleep: true,
       facing: "right",
       layer: "mid",
-      spot: { x: 37.4, bottom: 6.4, height: 17 },
+      spot: { x: 37.4, bottom: HEIGHTS_GROUND.observatory, height: 17 },
     },
-    lookingUp("astrabun", 25),
-    lookingUp("you", 16.6),
+    lookingUp("astrabun", 22.4),
+    lookingUp("you", 14.8),
     {
       // The real one, its head on your shoulder.
-      ...lookingUp("mystowl", 10.2),
+      // (Leaning, it stands on one claw's tip: a hair lower.)
+      ...lookingUp("mystowl", 8.4),
+      spot: { x: 8.4, bottom: HEIGHTS_GROUND.observatory - 0.4, height: 26 },
       asleep: true,
       tilt: 13,
     },

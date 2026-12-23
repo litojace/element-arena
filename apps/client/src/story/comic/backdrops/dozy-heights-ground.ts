@@ -28,15 +28,18 @@ export const HEIGHTS_GROUND = {
   fieldBack: 13,
   /** heights-field, the front row: the turf's edge is at 3. */
   fieldFront: 7,
-  /** heights-observatory: the floor, 0 to 9; the wall meets it at 13. */
-  observatory: 4,
+  /** heights-observatory: the floor, 0 to 9, Professor Nebula's rug at 6;
+   *  the wall meets it at 13. */
+  observatory: 6.4,
   /** heights-bridge, this side: the path, the perch post's foot at 20. */
   bridgeNear: 20.4,
   /** heights-bridge, the mortar's side: the path. Lower down the turf ends
    *  sooner: at 21 it begins at x 71 of the panel, so nobody stands left
    *  of 74. */
   bridgeFar: 21,
-  /** heights-nest: the clear strip of floor between the bed's foot (at 27)
+  /** heights-nest: on the bed (its top is 33 to 40, 34 in front). */
+  nestBed: 34.4,
+  /** … the clear strip of floor between the bed's foot (at 27)
    *  and the open front edge (at 16 in the middle, 20 at x 21 and 79). */
   nestDeck: 22.6,
   /** … the mortar on its medallion, a little nearer than that row. */
