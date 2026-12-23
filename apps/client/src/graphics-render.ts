@@ -28,7 +28,7 @@
  * another version, on purpose).
  */
 import type Phaser from "phaser";
-import { COMMAND } from "./graphics-commands";
+import { COMMAND } from "./graphics-list/commands";
 
 /** The loaded Phaser library (it loads on demand: phaser-runtime.ts). */
 let P: typeof Phaser;

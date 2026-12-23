@@ -1,4 +1,4 @@
-import { drawnPoints } from "./fx-drawn-points";
+import { drawnPoints } from "./graphics-list/drawn-points";
 import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
@@ -171,7 +171,7 @@ export interface FxFrameStats {
   softCover: number;
   /** Radius factor the glow budget applied to decorative glows (1: none). */
   shrink: number;
-  /** Points of the shapes drawn (fx-drawn-points.ts), counted when read. */
+  /** Points of the shapes drawn (graphics-list/drawn-points.ts), counted when read. */
   readonly points: number;
 }
 type FrameWork = Omit<FxFrameStats, "points">;
