@@ -100,13 +100,12 @@ export const CHAPTER_1_PLAN_C: Comic = {
               blow: -20,
             },
           ],
-          // (No shadows: they lie flat, and this ground tips.)
           actors: [
             {
               who: "you",
               pose: "idle",
               facing: "right",
-              noShadow: true,
+              noShadow: "the ground tips",
               moods: [{ at: 1200, mood: "focus" }],
               begins: { x: -3.4, up: -9 },
               legs: [{ at: 1000, ms: 1600, to: { x: 0, up: 0 } }],
@@ -118,7 +117,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              noShadow: true,
+              noShadow: "the ground tips",
               moods: [{ at: 1300, mood: "normal" }],
               begins: { x: -2.8, up: 0 },
               legs: [{ at: 1000, ms: 1600, to: { x: 0, up: 0 } }],
@@ -130,7 +129,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              noShadow: true,
+              noShadow: "the ground tips",
               crest: { lean: 0.8 },
               moods: [{ at: 1500, mood: "normal" }],
               begins: { x: -2.4, up: 10 },

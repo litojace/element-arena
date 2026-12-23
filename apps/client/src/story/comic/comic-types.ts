@@ -86,6 +86,26 @@ export interface ThingInHand {
   fillsHands?: true;
 }
 
+/** Why a figure has no shadow on the ground under it. */
+export type NoShadow =
+  /** Its feet are out of the frame. */
+  | "cut off"
+  /** Up in the air, no ground under it in the picture. */
+  | "in the air"
+  | "in the water"
+  /** In or behind a thing that hides its feet: a boat, a sill, a hammock. */
+  | "behind a thing"
+  /** Inside a dream's bubble, or a vision. */
+  | "in a dream"
+  /** It hangs from something, or holds on up a wall. */
+  | "hanging"
+  /** A shadow lies flat, and what it stands on tips. */
+  | "the ground tips"
+  /** The backdrop or a prop paints its shadow already. */
+  | "painted"
+  /** So much light that nothing has one (chapter 5's Atrium, all white). */
+  | "all light";
+
 /** A backdrop layer someone can stand in (ComicActor.layer). */
 export type SceneryLayer = Extract<LayerName, "mid" | "near">;
 
@@ -173,8 +193,13 @@ export interface ComicActor {
    * in a row stands on one line (tests/visual/comic-feet.ts).
    */
   on?: string;
-  /** No long morning shadow on the ground (a close-up, a figure cut off). */
-  noShadow?: boolean;
+  /**
+   * How wide the top of that thing is, in the figure's heights, if it is
+   * narrower than the figure (a post): the shadow stays on it.
+   */
+  onWide?: number;
+  /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
+  noShadow?: NoShadow | true;
   /**
    * A lamp behind it, `lamp` percent across the panel: the figure throws its
    * own shape along the ground, away from it (cast-shadow.ts). Only for one
@@ -211,6 +236,8 @@ export interface ComicActor {
   copy?: boolean;
   /** Only its shape, dark: a shadow on a wall that moves by itself. */
   silhouette?: boolean;
+  /** Without its skin's smoke and sparks: on a white page they read as dirt. */
+  noEffects?: boolean;
 }
 
 /**
