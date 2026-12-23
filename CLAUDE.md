@@ -467,6 +467,26 @@ thiết kế phong cảnh ... Thêm vào docs luôn đi"). Read
 - composited motion;
 - checking before the owner sees it.
 
+## Comics: feet on one line, nobody inside a thing
+
+The owner measured a comic page with a line (22 Dec): Lumoth stood on a plant
+pot, and four friends in a row had their feet at three heights ("soi kỹ chỗ
+đứng của từng nhân vật"). In every comic panel, and any picture with figures
+on a ground:
+
+- **One row, one line.** Figures side by side share the same `spot.bottom`.
+  A different height is allowed only when it is meant to be seen: a second
+  row clearly further back (higher up the floor, drawn smaller, behind the
+  front row), somebody on a step or a rock, or in the air.
+- **Nearer covers further.** Whoever's feet are lower in the picture is
+  nearer and is drawn on top. A figure drawn in front of a pillar, a pot or
+  a bench has its feet below that thing's foot; one that stands behind it is
+  covered by it. Never feet or a shadow on the side of a thing.
+- **Check with a line.** Draw a line under the feet of each row at 3x, at
+  the camera's resting place and along any walk, at 667x375, 852x393 and
+  desktop (a backdrop can slide against the figures between shapes), and
+  look at what each foot and shadow rests on.
+
 ## Courts have no background ambience
 
 Courts have no background sound (owner, 10 Dec: "bỏ hết mấy cái tiếng
