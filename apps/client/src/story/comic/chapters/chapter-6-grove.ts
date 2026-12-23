@@ -186,7 +186,7 @@ export const CHAPTER_6_GROVE: Comic = {
             {
               text: "pff",
               x: 45,
-              bottom: 36,
+              bottom: 23,
               tilt: -6,
               size: "soft",
               at: 1950,
