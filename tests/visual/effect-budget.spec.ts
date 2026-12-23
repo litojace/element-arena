@@ -57,7 +57,18 @@ const LIMITS = {
   softCover: 1,
   /** Live particles (the engine's hard cap is 700). */
   particles: 450,
+  /**
+   * Points of the shapes drawn on the effect layers (fx-drawn-points.ts):
+   * about twice Mossloth's 19,514 of 22 Dec 2026, the heaviest ultimate.
+   */
+  points: 40_000,
 };
+/**
+ * A basic attack or a skill comes round far more often than an ultimate, so
+ * its shapes have their own limit: about twice Pyranda's 5,299, the
+ * heaviest of 22 Dec 2026.
+ */
+const MOVE_POINTS = 11_000;
 const MEASURE = !!process.env.EFFECT_BUDGET_MEASURE;
 /**
  * A skin collection every caster wears (its id after the champion's, e.g.
@@ -106,7 +117,28 @@ type Peak = {
   softCover: number;
   particles: number;
   glows: number;
+  /** Points of the shapes drawn (fx-drawn-points.ts). */
+  points: number;
 };
+/** What went over `limits`, in words. */
+const overLimits = (label: string, p: Peak, limits: Partial<Peak>) =>
+  (Object.keys(limits) as (keyof Peak)[])
+    .filter((k) => p[k] > limits[k]!)
+    .map(
+      (k) =>
+        `${label}: ${k} ${Number(p[k]).toFixed(2)} is over the limit ${limits[k]}`,
+    );
+/**
+ * The casts that drew next to nothing: the measurement missed them. The
+ * lightest move (Coilemur's Live Wire) draws 171 points.
+ */
+const unseen = (peaks: Record<string, Peak>, prefix = "") =>
+  CASTS.map((cast) => prefix + cast).filter(
+    (cast) => !(peaks[cast]?.points >= 100),
+  );
+/** One line of the printout. */
+const peakRow = (label: string, p: Peak) =>
+  `${label.padEnd(22)} glow ${p.glowCover.toFixed(2).padStart(6)} scr (${String(p.glows).padStart(3)})  smoke ${p.softCover.toFixed(2).padStart(6)} scr  particles ${String(p.particles).padStart(4)}  points ${String(p.points).padStart(5)}`;
 
 for (const [g, group] of GROUPS.entries())
   test(`every skill stays within the effect budget (group ${g + 1})`, async ({
@@ -162,11 +194,13 @@ for (const [g, group] of GROUPS.entries())
               softCover: 0,
               particles: 0,
               glows: 0,
+              points: 0,
             });
             p.glowCover = Math.max(p.glowCover, s.glowCover);
             p.softCover = Math.max(p.softCover, s.softCover);
             p.particles = Math.max(p.particles, s.particles);
             p.glows = Math.max(p.glows, s.glows);
+            p.points = Math.max(p.points, s.points);
           }
         };
       });
@@ -286,33 +320,22 @@ for (const [g, group] of GROUPS.entries())
         );
         await page.evaluate(() => ((window as any).__peaks = {}));
       }
-      const champions = Object.entries(results).filter(([k]) =>
-        group.includes(k as CharacterId),
-      );
-      const rows = Object.entries(results).map(
-        ([label, p]) =>
-          `${label.padEnd(22)} glow ${p.glowCover.toFixed(2).padStart(6)} scr (${String(p.glows).padStart(3)})  smoke ${p.softCover.toFixed(2).padStart(6)} scr  particles ${String(p.particles).padStart(4)}`,
-      );
+      const rows = Object.entries(results).map(([k, p]) => peakRow(k, p));
       console.log(`EFFECT_BUDGET group ${g + 1}\n${rows.join("\n")}`);
       if (!MEASURE) {
-        const over = champions.flatMap(([label, p]) =>
-          (Object.keys(LIMITS) as (keyof typeof LIMITS)[])
-            .filter((k) => p[k] > LIMITS[k])
-            .map(
-              (k) =>
-                `${label}: ${k} ${Number(p[k]).toFixed(2)} is over the limit ${LIMITS[k]}`,
-            ),
-        );
+        const over = Object.entries(results).flatMap(([label, p]) => {
+          if (group.includes(label as CharacterId))
+            return overLimits(label, p, LIMITS);
+          return label.endsWith("ultimate")
+            ? []
+            : overLimits(label, p, { points: MOVE_POINTS });
+        });
         expect(over, "effects heavier than any kit we ship").toEqual([]);
       }
-      // Every champion's casts drew something: the measurement saw them.
-      for (const champion of group) {
-        const p = results[champion];
-        expect(
-          (p?.glows ?? 0) + (p?.particles ?? 0),
-          `${champion}'s effects were seen`,
-        ).toBeGreaterThan(0);
-      }
+      expect(
+        group.flatMap((champion) => unseen(results, `${champion} `)),
+        "casts whose effects were never seen",
+      ).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -331,202 +354,210 @@ for (const [g, group] of GROUPS.entries())
  * When a new or reworked kit measures heavier than one of these in the
  * per-champion test, put it in their place.
  */
-const SQUAD: CharacterId[] = ["pyranda", "cindrake", "mystowl", "sunbara"];
+const SQUADS: Record<string, CharacterId[]> = {
+  "four heavy kits": ["pyranda", "cindrake", "mystowl", "sunbara"],
+  // The heaviest in shapes drawn (22 Dec 2026).
+  "the four most drawn kits": ["mossloth", "tidefin", "pyranda", "glacelle"],
+};
 /**
  * About twice the heaviest seen on 20 Nov 2026, casts spaced in effect
  * time: glow 1.03 to 1.23 screens (1.23 with the CPU slowed 4x), smoke 0.87
  * to 1.15, particles 382 to 583. Twice that is past the engine's hard cap
- * of 700 particles, so the cap is the particle limit.
+ * of 700 particles, so the cap is the particle limit. Points of shapes: 56,128
+ * on 22 Dec 2026, the four most drawn kits together.
  */
 const FFA_LIMITS = {
   glowCover: 2.6,
   softCover: 2.9,
   particles: 700,
+  points: 100_000,
 };
 
-test("four heavy kits at once stay within the free-for-all budget", async ({
-  browser,
-}) => {
-  test.setTimeout(60_000 + (CASTS.length * CAST_GAP + TAIL + 4000) * 4);
-  const context = await browser.newContext({
-    viewport: { width: 844, height: 390 },
-    deviceScaleFactor: 2,
-    isMobile: true,
-    hasTouch: true,
-  });
-  try {
-    const page = await context.newPage();
-    await instrument(page);
-    await page.addInitScript(() => {
-      try {
-        localStorage.setItem("ea-graphics", "high");
-      } catch {}
+for (const [name, squad] of Object.entries(SQUADS))
+  test(`${name} at once stay within the free-for-all budget`, async ({
+    browser,
+  }) => {
+    test.setTimeout(60_000 + (CASTS.length * CAST_GAP + TAIL + 4000) * 4);
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
     });
-    const errors = await openHub(page);
-    await page.evaluate(() =>
-      (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),
-    );
-    await openPlayPanel(page);
-    await createRoom(page);
-    await pushUntilBattle(page);
-    await page.evaluate(() => {
-      const w = window as any;
-      const game = w.__perfGame;
-      w.__peak = { glowCover: 0, softCover: 0, particles: 0, glows: 0 };
-      w.__peaks = {};
-      w.__cast = "";
-      // Unsmoothed frame time, as in the per-champion test above.
-      w.__clock = 0;
-      const step = game.loop.callback;
-      let last: number | undefined;
-      game.loop.callback = (time: number, delta: number) => {
-        if (last !== undefined) w.__clock += Math.max(0, time - last);
-        last = time;
-        step(time, delta);
-        if (!w.__cast || !w.__arenaPerf) return;
-        const s = w.__arenaPerf.fx();
-        for (const p of [
-          w.__peak,
-          (w.__peaks[w.__cast] ??= {
-            glowCover: 0,
-            softCover: 0,
-            particles: 0,
-            glows: 0,
-          }),
-        ]) {
-          p.glowCover = Math.max(p.glowCover, s.glowCover);
-          p.softCover = Math.max(p.softCover, s.softCover);
-          p.particles = Math.max(p.particles, s.particles);
-          p.glows = Math.max(p.glows, s.glows);
-        }
-      };
-    });
-    await page.evaluate(async (squad) => {
-      const w = window as any;
-      clearInterval(w.__fight);
-      const m = await import("/rooms.ts");
-      const a = new m.Arena("PVP123", "ffa");
-      a.serial = w.__arena?.serial ?? 0;
-      squad.forEach((c, i) =>
-        a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
-      );
-      a.start();
-      a.phase = "playing";
-      a.deadline = a.time + 1e6;
-      // A tight square in the middle of the court; each aims at the
-      // opposite corner, so every effect crosses the middle.
-      const spots = [
-        [650, 350],
-        [900, 350],
-        [900, 550],
-        [650, 550],
-      ];
-      a.players.forEach((p: any, i: number) => {
-        [p.x, p.y] = spots[i];
+    try {
+      const page = await context.newPage();
+      await instrument(page);
+      await page.addInitScript(() => {
+        try {
+          localStorage.setItem("ea-graphics", "high");
+        } catch {}
       });
-      w.__arena = a;
-      w.__seenCasts = [];
-      w.__pending = -2;
-      let tick = 0;
-      // The arena keeps effect time, and a cast waits for a tick (see the
-      // per-champion test).
-      const start = w.__clock;
-      w.__fight = setInterval(() => {
-        const before = tick,
-          due = Math.min(
-            tick + 8,
-            Math.floor((w.__clock - start) / (1000 / 30)) + 1,
-          );
-        while (tick < due) {
-          tick++;
-          const cast = w.__pending;
-          w.__pending = -2;
-          a.players.forEach((p: any, i: number) => {
-            p.hp = Math.max(p.hp, 500);
-            // Nobody's skill may be refused by another's stun or silence:
-            // every kit's effect must be seen.
-            p.statuses = [];
-            if (cast === -1) p.ult = 100;
-            const [x, y] = spots[(i + 2) % 4];
-            a.submit(p, {
-              ...m.blankInput(),
-              seq: p.ack + 1,
-              aimX: x,
-              aimY: y,
-              skill: cast >= 0 ? cast : cast === -1 ? m.ULT_SLOT : -1,
-              basic: !!w.__basic,
+      const errors = await openHub(page);
+      await page.evaluate(() =>
+        (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),
+      );
+      await openPlayPanel(page);
+      await createRoom(page);
+      await pushUntilBattle(page);
+      await page.evaluate(() => {
+        const w = window as any;
+        const game = w.__perfGame;
+        w.__peak = {
+          glowCover: 0,
+          softCover: 0,
+          particles: 0,
+          glows: 0,
+          points: 0,
+        };
+        w.__peaks = {};
+        w.__cast = "";
+        // Unsmoothed frame time, as in the per-champion test above.
+        w.__clock = 0;
+        const step = game.loop.callback;
+        let last: number | undefined;
+        game.loop.callback = (time: number, delta: number) => {
+          if (last !== undefined) w.__clock += Math.max(0, time - last);
+          last = time;
+          step(time, delta);
+          if (!w.__cast || !w.__arenaPerf) return;
+          const s = w.__arenaPerf.fx();
+          for (const p of [
+            w.__peak,
+            (w.__peaks[w.__cast] ??= {
+              glowCover: 0,
+              softCover: 0,
+              particles: 0,
+              glows: 0,
+              points: 0,
+            }),
+          ]) {
+            p.glowCover = Math.max(p.glowCover, s.glowCover);
+            p.softCover = Math.max(p.softCover, s.softCover);
+            p.particles = Math.max(p.particles, s.particles);
+            p.glows = Math.max(p.glows, s.glows);
+            p.points = Math.max(p.points, s.points);
+          }
+        };
+      });
+      await page.evaluate(async (squad) => {
+        const w = window as any;
+        clearInterval(w.__fight);
+        const m = await import("/rooms.ts");
+        const a = new m.Arena("PVP123", "ffa");
+        a.serial = w.__arena?.serial ?? 0;
+        squad.forEach((c, i) =>
+          a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
+        );
+        a.start();
+        a.phase = "playing";
+        a.deadline = a.time + 1e6;
+        // A tight square in the middle of the court; each aims at the
+        // opposite corner, so every effect crosses the middle.
+        const spots = [
+          [650, 350],
+          [900, 350],
+          [900, 550],
+          [650, 550],
+        ];
+        a.players.forEach((p: any, i: number) => {
+          [p.x, p.y] = spots[i];
+        });
+        w.__arena = a;
+        w.__seenCasts = [];
+        w.__pending = -2;
+        let tick = 0;
+        // The arena keeps effect time, and a cast waits for a tick (see the
+        // per-champion test).
+        const start = w.__clock;
+        w.__fight = setInterval(() => {
+          const before = tick,
+            due = Math.min(
+              tick + 8,
+              Math.floor((w.__clock - start) / (1000 / 30)) + 1,
+            );
+          while (tick < due) {
+            tick++;
+            const cast = w.__pending;
+            w.__pending = -2;
+            a.players.forEach((p: any, i: number) => {
+              p.hp = Math.max(p.hp, 500);
+              // Nobody's skill may be refused by another's stun or silence:
+              // every kit's effect must be seen.
+              p.statuses = [];
+              if (cast === -1) p.ult = 100;
+              const [x, y] = spots[(i + 2) % 4];
+              a.submit(p, {
+                ...m.blankInput(),
+                seq: p.ack + 1,
+                aimX: x,
+                aimY: y,
+                skill: cast >= 0 ? cast : cast === -1 ? m.ULT_SLOT : -1,
+                basic: !!w.__basic,
+              });
             });
-          });
-          const serial = a.serial;
-          a.tick();
-          for (const e of a.events)
-            if (e.id > serial && e.kind === "cast")
-              w.__seenCasts.push(`${e.owner}:${e.abilityId}`);
-        }
-        if (tick === before) return;
-        w.__snap = m.packSnapshot(a.snapshot());
-        w.__push();
-      }, 1000 / 30);
-    }, SQUAD);
-    // The four fighters' art loads first (not measured), and the arena runs
-    // its first ticks.
-    await effectWait(page, 4000);
-    for (const cast of CASTS) {
-      await page.evaluate(
-        ([label, slot]) => {
-          const w = window as any;
-          w.__cast = label;
-          w.__pending = slot;
-          w.__basic = label === "basic";
-        },
-        [cast, slotOf(cast)] as const,
-      );
-      await effectWait(page, CAST_GAP);
-    }
-    await effectWait(page, TAIL);
-    const castCoverage = await page.evaluate(async () => {
-      const m = await import("/rooms.ts"),
-        w = window as any;
-      return w.__arena.players.flatMap((p: any) =>
-        [m.CHARACTERS[p.character].basic, ...m.CHARACTERS[p.character].skills]
-          .map((a: any) => `${p.id}:${a.id}`)
-          .filter((id: string) => !w.__seenCasts.includes(id)),
-      );
-    });
-    expect(castCoverage, "all four fighters actually cast every move").toEqual(
-      [],
-    );
-    const { peak, peaks } = await page.evaluate(() => {
-      const w = window as any;
-      w.__cast = "";
-      clearInterval(w.__fight);
-      return {
-        peak: w.__peak as Peak,
-        peaks: w.__peaks as Record<string, Peak>,
-      };
-    });
-    const row = (label: string, p: Peak) =>
-      `${label.padEnd(22)} glow ${p.glowCover.toFixed(2).padStart(6)} scr (${String(p.glows).padStart(3)})  smoke ${p.softCover.toFixed(2).padStart(6)} scr  particles ${String(p.particles).padStart(4)}`;
-    console.log(
-      `EFFECT_BUDGET ffa ${SQUAD.join(" + ")}\n${[
-        row("all four", peak),
-        ...Object.entries(peaks).map(([k, p]) => row(`all four ${k}`, p)),
-      ].join("\n")}`,
-    );
-    if (!MEASURE)
+            const serial = a.serial;
+            a.tick();
+            for (const e of a.events)
+              if (e.id > serial && e.kind === "cast")
+                w.__seenCasts.push(`${e.owner}:${e.abilityId}`);
+          }
+          if (tick === before) return;
+          w.__snap = m.packSnapshot(a.snapshot());
+          w.__push();
+        }, 1000 / 30);
+      }, squad);
+      // The four fighters' art loads first (not measured), and the arena runs
+      // its first ticks.
+      await effectWait(page, 4000);
+      for (const cast of CASTS) {
+        await page.evaluate(
+          ([label, slot]) => {
+            const w = window as any;
+            w.__cast = label;
+            w.__pending = slot;
+            w.__basic = label === "basic";
+          },
+          [cast, slotOf(cast)] as const,
+        );
+        await effectWait(page, CAST_GAP);
+      }
+      await effectWait(page, TAIL);
+      const castCoverage = await page.evaluate(async () => {
+        const m = await import("/rooms.ts"),
+          w = window as any;
+        return w.__arena.players.flatMap((p: any) =>
+          [m.CHARACTERS[p.character].basic, ...m.CHARACTERS[p.character].skills]
+            .map((a: any) => `${p.id}:${a.id}`)
+            .filter((id: string) => !w.__seenCasts.includes(id)),
+        );
+      });
       expect(
-        (Object.keys(FFA_LIMITS) as (keyof typeof FFA_LIMITS)[])
-          .filter((k) => peak[k] > FFA_LIMITS[k])
-          .map(
-            (k) =>
-              `${k} ${Number(peak[k]).toFixed(2)} is over the limit ${FFA_LIMITS[k]}`,
-          ),
-        "four kits together heavier than the free-for-all budget",
+        castCoverage,
+        "all four fighters actually cast every move",
       ).toEqual([]);
-    // The casts were seen: more than any one kit draws alone.
-    expect(peak.particles).toBeGreaterThan(LIMITS.particles / 2);
-    expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
+      const { peak, peaks } = await page.evaluate(() => {
+        const w = window as any;
+        w.__cast = "";
+        clearInterval(w.__fight);
+        return {
+          peak: w.__peak as Peak,
+          peaks: w.__peaks as Record<string, Peak>,
+        };
+      });
+      console.log(
+        `EFFECT_BUDGET ffa ${squad.join(" + ")}\n${[
+          peakRow("all four", peak),
+          ...Object.entries(peaks).map(([k, p]) => peakRow(`all four ${k}`, p)),
+        ].join("\n")}`,
+      );
+      if (!MEASURE)
+        expect(
+          overLimits("all four", peak, FFA_LIMITS),
+          "four kits together heavier than the free-for-all budget",
+        ).toEqual([]);
+      expect(unseen(peaks), "casts whose effects were never seen").toEqual([]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
