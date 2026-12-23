@@ -52,6 +52,10 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `63-trail-finale-lit.jpg`: the same once it is won.
 - `64-trail-finale-close-2x.jpg`: the tunnel, the paved ring and the Spire's foot, enlarged 2x: before the win (left), after it (right).
 - `65-trail-c6-braziers.jpg`: chapter 6's roof on the real map, before Lumiwick is won (left) and after (right), at 667x375 and 1440x900; claude/story-trail-c6-lit 20ee6c7c0.
-- `66-trail-finale-map-667.jpg`: the finale's trail in the game at 667x375, before stage 5 is won (top) and after (bottom); claude/story-trail-finale 1838c35ac on claude/story-finale e465a9ae7.
+- `66-trail-finale-map-667.jpg`: the finale's trail in the game at 667x375, before stage 5 is won (left) and after (right); claude/story-trail-finale 0ea787a21 on claude/story-finale e465a9ae7.
 - `67-trail-finale-map-1440.jpg`: the same at 1440x900.
 - `68-trail-finale-turning.mp4`: the first look after stage 5 is won, recorded in the game at 844x390.
+- `69-trail-c2-sea-667.jpg`: chapter 2's trail in the game at 667x375, before Tidelotl is won (left) and after (right); claude/story-trail-c2-sea f1f2b5f63.
+- `70-trail-c2-sea-1440.jpg`: the same at 1440x900.
+- `71-trail-c2-turning.mp4`: the first look after Tidelotl is won, recorded in the game at 844x390.
+- `72-trail-finale-close-3x.jpg`: the finale's painting enlarged 3x: the stair before and after (top), the Spire's rubble and the tunnel's end after (bottom).
