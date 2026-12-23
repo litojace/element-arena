@@ -23,7 +23,7 @@ export const INKPURR_SOUNDS: BossSounds = {
     // Circle: tink-tink on a lantern, and its light sinks.
     snuff: {
       warning: {
-        clips: ["snuff-warn", "snuff-quick-warn"],
+        clips: ["snuff-warn"],
         db: GAME_LEVEL.warning - 1,
       },
       hit: { clips: ["snuff-hit"], db: GAME_LEVEL.moment },
