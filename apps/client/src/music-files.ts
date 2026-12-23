@@ -186,8 +186,8 @@ export class MusicLibrary {
   /**
    * Load a recording nobody has asked for yet. Never a battle track over
    * another a match already asked for: launch warms a duel's song after the
-   * Lobby's is in, and on a slow network a raid's may be ready or playing by
-   * then, and would be dropped for it.
+   * Lobby's and the fight's sounds are in, and on a slow network a raid's
+   * may be ready or playing by then, and would be dropped for it.
    */
   warm(context: BaseAudioContext, theme: MusicTheme) {
     if (isBattleTheme(theme) && this.battle && this.battle !== theme)

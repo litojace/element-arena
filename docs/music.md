@@ -130,7 +130,7 @@ No court has an ambience: no crowd, sea, forge or wind under a match, and no dru
 
 ## Sound effects
 
-Effects are synthesized, not recorded (`sfx.ts`): a recipe is up to eight short layers, each a tone or filtered noise with its own pitch and filter sweep, and nothing downloads. Each sound costs a handful of Web Audio nodes, released when it ends.
+Skills, raid bosses, hits and the story are recordings ([docs/audio/skill-sounds.md](audio/skill-sounds.md), [docs/audio/game-sounds.md](audio/game-sounds.md), and below). Every recorded sound also has a synthesized recipe, which plays when its file can't be had; the effects without a recording play their recipe always (`sfx.ts`): a recipe is up to eight short layers, each a tone or filtered noise with its own pitch and filter sweep, and nothing downloads. Each sound costs a handful of Web Audio nodes, released when it ends.
 
 ### Recorded sounds: the story's
 
@@ -148,9 +148,15 @@ The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trư�
 
   `tests/unit/story-sounds.test.ts` holds the measurements.
 
-Battle and skill sounds stay synthesized.
+### Recorded sounds: the fight's, the menus' and the bosses'
+
+Hits, moves, the countdown, the tap, a purchase, a match found, and every boss's raid, the Ascendants too (22 Dec): [docs/audio/game-sounds.md](audio/game-sounds.md). A sheet that can't be had leaves the synthesized sound.
 
 ### Skill sounds: every champion its own
+
+All 18 champions have recorded skill sounds in parts, which follow how long a skill lasts and how often it lands (owner, 22 Dec; `skill-audio/kits/`, [docs/audio/skill-sounds.md](audio/skill-sounds.md), "Sounds in parts").
+
+What follows is their stand-in: the synthesized cast a champion plays when its file couldn't be downloaded or decoded (CI's Chromium has no AAC decoder and hears only these). None of the 90 is spare, so none was deleted.
 
 Every skill has its own cast sound, written for what it does and who casts it (owner, 14 Dec: "thiết kế lại âm thanh đặc biệt của từng skill của mỗi tướng"; its design and measurements: [docs/audio/skill-sounds.md](audio/skill-sounds.md)). They live in `apps/client/src/skill-sounds/`, one sheet per champion, one recipe per ability id, built from a few instruments (`instruments.ts`: tone, noise, ping, glass, thump, crack, bubble):
 

@@ -3,7 +3,7 @@
  * recordings (sound-files.ts), each with the recipe that plays where
  * its file can't be had. They sit under the knockout's own hit.
  */
-import { heardFrom, type SoundCall, type SoundView } from "../battle-sounds";
+import { heardAt, type SoundCall, type SoundView } from "../battle-sounds";
 import type { SfxRecipe } from "../sfx";
 import { fromDb } from "../sfx-recipes";
 import type { FinishSoundId } from "./sound-files";
@@ -161,7 +161,7 @@ export function finishCall(
   view: SoundView,
   small: boolean,
 ): SoundCall {
-  const { pan, near } = heardFrom(spot, view);
+  const { pan, near } = heardAt(spot, view);
   return {
     recipe: FINISH_RECIPES[sound],
     key: `finish:${sound}`,
