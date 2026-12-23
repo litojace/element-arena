@@ -47,6 +47,8 @@ for (const lang of LANGS)
   test(`screens that couldn't load say so in ${lang}`, async ({
     browser,
   }, info) => {
+    // Seven openings of the Lobby's screens: 31 s here, and CI is slower.
+    test.setTimeout(180_000);
     const context = await browser.newContext({
       viewport: { width: 667, height: 375 },
       isMobile: true,
