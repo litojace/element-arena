@@ -22,6 +22,21 @@ float map(vec3 p){float a=strand(p,0.),b=strand(p,.5);gId=a<b?1.:2.;return min(a
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(current(n,v,id-1.),1.);}`,
 };
 
+/** Where it snapped: its last turn, the two strands sprung apart to their tips. */
+export const fray: Sculpture = {
+  ...rope,
+  name: "fray",
+  height: 56,
+  ay: 28,
+  form: `${STORM}
+float strand(vec3 p,float half_){float u=clamp((p.x+28.)/50.,0.,1.),
+  a=(p.x/56.-uT+half_)*TURN,side=cos((-.1-uT+half_)*TURN)<0.?-1.:1.,loose=smoothstep(.34,.95,u);
+ vec2 c=mix(vec2(cos(a),sin(a))*5.6,vec2(side*(3.+15.*u*u),0.),loose);
+ return max(length(p.yz-c)-mix(5.4,2.2,loose),length(vec3(p.x-20.,p.yz-c))*step(20.,p.x)-2.2)*.6;}
+float map(vec3 p){float a=strand(p,0.),b=strand(p,.5);gId=a<b?1.:2.;return min(a,b);}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(current(n,v,id-1.),1.);}`,
+};
+
 /** The knot in it: both strands tied round one white heart. */
 export const knot: Sculpture = {
   name: "knot",

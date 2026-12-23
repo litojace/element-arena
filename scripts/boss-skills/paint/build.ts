@@ -53,7 +53,7 @@ import {
 } from "./candle";
 import { battery, dock, spring } from "./battery";
 import { cable, cymbal, filings, hoop, tear, tuft } from "./fittings";
-import { hand, knot, link, rope } from "./strands";
+import { fray, hand, knot, link, rope } from "./strands";
 import { dart, lantern, scrap, snuffer, tiers } from "./paperwork";
 
 const OUT = join(
@@ -145,6 +145,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
   ],
   "storm-twins": [
     [rope, 1.6],
+    [fray, 1.6],
     [knot, 1.6],
     [link, 1.6],
     [hand, 1.5],

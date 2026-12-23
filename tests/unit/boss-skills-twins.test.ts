@@ -34,6 +34,7 @@ import {
 } from "../../apps/client/src/boss-skills/storm-twins/polarity";
 import {
   drawRope,
+  drawSnapped,
   ropeNow,
   SHIN,
 } from "../../apps/client/src/boss-skills/storm-twins/rope";
@@ -145,6 +146,22 @@ describe.each(LEVELS)("on %s", (_, low, calm) => {
 });
 
 describe("the rope", () => {
+  it("comes undone at both ends where it snaps", () => {
+    const points = [
+        { x: 700, y: 450 },
+        { x: 1300, y: 450 },
+      ],
+      snapped = { key: "rope", kind: "rope", ...points[0], radius: 22 },
+      { placed } = shown(false, {}, (s) =>
+        drawSnapped(s, { ...snapped, points, age: 0.05, seed: 1 } as never),
+      ),
+      frayed = placed.filter((p) => p.frame.startsWith("fray-")),
+      whole = placed.filter((p) => p.frame.startsWith("rope-"));
+    expect(frayed).toHaveLength(2);
+    // Each nearer the break than all the rest of its half.
+    const off = (p: { x: number }) => Math.abs(p.x - 1000);
+    for (const p of whole) expect(off(p)).toBeGreaterThan(off(frayed[0]));
+  });
   it("is as high as a raider's shins between the twins", () => {
     const y = 450;
     const { placed } = shown(

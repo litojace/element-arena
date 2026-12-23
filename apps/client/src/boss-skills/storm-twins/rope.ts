@@ -102,8 +102,7 @@ function strung(
     }).slice(i ? 1 : 0);
   });
 }
-const twist = (sway: number) => (i: number) =>
-  `rope-${Math.floor(sway * 9 + (i % 1)) % WAYS}`;
+const twist = (sway: number) => () => `rope-${Math.floor(sway * 9) % WAYS}`;
 
 export function ropeWarning(stage: Stage, w: RaidWarning) {
   const points = stormBeamPoints(
@@ -189,22 +188,26 @@ export function drawSnapped(stage: Stage, g: Gone & Rope) {
       next = points[end ? points.length - 2 : 1],
       // Bent round a post, it lets go of the post first.
       to = points.length > 2 ? next : between(from, next, 0.5);
-    if (back > 0.04)
-      layAlong(
-        stage,
-        nodesBetween(
-          from,
-          between(from, to, back),
-          TURN,
-          (k) =>
-            mix(chests[end], SHIN, smooth(k * 2)) +
-            Math.sin(k * 5) * whip +
-            30 * k * (1 - back),
-        ),
+    if (back <= 0.04) continue;
+    const nodes = nodesBetween(
+        from,
+        between(from, to, back),
         TURN,
-        twist(age),
-        { alpha: left },
-      );
+        (k) =>
+          mix(chests[end], SHIN, smooth(k * 2)) +
+          Math.sin(k * 5) * whip +
+          30 * k * (1 - back),
+      ),
+      whole = twist(age);
+    // Its last turn has come undone.
+    layAlong(
+      stage,
+      nodes,
+      TURN,
+      (i) =>
+        i === nodes.length - 2 ? whole().replace("rope", "fray") : whole(),
+      { alpha: left },
+    );
   }
   const middle =
     points.length > 2 ? points[1] : between(points[0], points[1], 0.5);
