@@ -794,7 +794,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.lullaby-aura.description": "ふわふわの音符がキャラの足元を回る",
   "raid.reward.sweet-dreams": "いい夢見てね",
   "raid.reward.sweet-dreams.description":
-    "小さな夢のバクが後ろの星の雲ですやすや",
+    "小さな夢のバクが後ろの星の雲の上ですやすや",
   "raid.reward.sweet-dreams.goal":
     "偉業：夢を解いて、ルーンミスも時間切れもなしでクリア",
   "raid.reward.daydream-dash": "白昼夢ダッシュ",

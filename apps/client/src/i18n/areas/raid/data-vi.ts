@@ -796,7 +796,7 @@ const lines: Lines<typeof raidData> = {
     "Đom đóm ánh đèn lồng bay vòng dưới chân bạn",
   "raid.reward.crescent-bow": "Cúi Chào Trăng Khuyết",
   "raid.reward.crescent-bow.description":
-    "Mèo mực cưỡi trăng khuyết đến rồi cúi chào",
+    "Chú mèo bằng mực cưỡi trăng khuyết đến rồi cúi chào",
   "raid.reward.crescent-bow.goal":
     "Kỳ tích: cả trận không ai đánh trúng bản sao",
   "raid.reward.moonrunner": "Kẻ Chạy Trăng",

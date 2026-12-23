@@ -709,7 +709,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.lullaby-aura": "摇篮曲光环",
   "raid.reward.lullaby-aura.description": "飘浮的音符在英雄脚下环绕",
   "raid.reward.sweet-dreams": "好梦",
-  "raid.reward.sweet-dreams.description": "一只小梦貘在你身后的星云上打盹",
+  "raid.reward.sweet-dreams.description":
+    "一只小梦貘趴在你身后缀满星星的云朵上打盹",
   "raid.reward.sweet-dreams.goal":
     "壮举：解开一个梦并通关，没有踩错符文也没有超时",
   "raid.reward.daydream-dash": "白日梦冲刺",
