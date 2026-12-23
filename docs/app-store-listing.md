@@ -186,8 +186,8 @@ public face.
 seven more lines in What's New, and one more sentence in the notes. A change
 of meaning in either text goes back to the owner first. They tell iPhone and
 iPad players what changed since 1.0's build (`1957671`). The 1.1 build comes
-from `main` with #1597 in it; if it is built from another commit, check this
-section again. The rest of the version page (promotional text, description,
+from `ca940c4` (#1607), where every line was checked again; if it is built from
+another commit, check this section again. The rest of the version page (promotional text, description,
 keywords, URLs) stays as in section 3.
 
 ### What's New, 1.1
