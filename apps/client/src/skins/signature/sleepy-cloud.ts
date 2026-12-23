@@ -26,7 +26,7 @@ import {
  * Seconds: down at 0.5, the bubbles 0.5–1.45, awake at 1.42, gone at 2.3.
  */
 const LENGTH = 2.35;
-const LINE = -4;
+const LINE = -7;
 const WAKES = 1.42;
 /** Drawn larger than it shows, to keep to a Rare's room. */
 const SIZE = 0.81;

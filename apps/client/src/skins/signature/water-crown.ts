@@ -59,10 +59,10 @@ function wall(
 ): Pt {
   // It leans out more and more toward its rim, as a splash does.
   const out =
-      FOOT + (40 + 7 * span(t, 0.3, 0.9)) * up ** 1.8 * Math.min(1, high * 1.4),
+      FOOT + (34 + 4 * span(t, 0.3, 0.9)) * up ** 1.8 * Math.min(1, high * 1.4),
     // The near side is lower: it must not hide the fighter.
     near = Math.max(0, Math.sin(q)),
-    tall = mix(59, 15, smoothstep(0, 0.55, near));
+    tall = mix(64, 15, smoothstep(0, 0.55, near));
   return {
     x: Math.cos(q) * out,
     y: LINE + 5 + Math.sin(q) * out * 0.46 * flat - tall * high * up,
