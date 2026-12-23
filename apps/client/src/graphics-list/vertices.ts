@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { STRIDE } from "./path-points";
 import { roundTable } from "./paths";
+import { roundCut } from "./round-cut";
 
 /**
  * Shapes written straight into the vertex buffer of
@@ -90,36 +91,40 @@ function screenRoom(points: number) {
   if (onScreen.length < points * 2) onScreen = new Float64Array(points * 4);
   return onScreen;
 }
-/** The first `n` points on the screen as a fan from the first. */
-function writeFan(pipeline: ShapePipeline, n: number) {
+/** The convex shape round the first `n` points on the screen (round-cut.ts). */
+function writeConvex(pipeline: ShapePipeline, n: number) {
   const xy = onScreen,
-    { TL, TR, BL } = pipeline.fillTint;
-  for (let i = 2; i < n;) {
+    { TL, TR, BL } = pipeline.fillTint,
+    cut = roundCut(n);
+  for (let i = 0; i < cut.length;) {
     // As many triangles as there is room for.
     const unit = room(pipeline, 3),
       f32 = pipeline.vertexViewF32,
       u32 = pipeline.vertexViewU32,
       space = pipeline.vertexCapacity - pipeline.vertexCount,
-      until = Math.min(n, i + Math.floor(space / 3)),
-      count = (until - i) * 3;
+      until = Math.min(cut.length, i + Math.floor(space / 3) * 3),
+      count = until - i;
     let at = pipeline.vertexCount * VERTEX;
-    for (; i < until; i++, at += VERTEX * 3) {
-      f32[at] = xy[0];
-      f32[at + 1] = xy[1];
+    for (; i < until; i += 3, at += VERTEX * 3) {
+      const p0 = cut[i] * 2,
+        p1 = cut[i + 1] * 2,
+        p2 = cut[i + 2] * 2;
+      f32[at] = xy[p0];
+      f32[at + 1] = xy[p0 + 1];
       f32[at + 2] = 0;
       f32[at + 3] = 0;
       f32[at + 4] = unit;
       f32[at + 5] = SOLID;
       u32[at + 6] = TL;
-      f32[at + 7] = xy[i * 2 - 2];
-      f32[at + 8] = xy[i * 2 - 1];
+      f32[at + 7] = xy[p1];
+      f32[at + 8] = xy[p1 + 1];
       f32[at + 9] = 0;
       f32[at + 10] = 1;
       f32[at + 11] = unit;
       f32[at + 12] = SOLID;
       u32[at + 13] = TR;
-      f32[at + 14] = xy[i * 2];
-      f32[at + 15] = xy[i * 2 + 1];
+      f32[at + 14] = xy[p2];
+      f32[at + 15] = xy[p2 + 1];
       f32[at + 16] = 1;
       f32[at + 17] = 1;
       f32[at + 18] = unit;
@@ -131,11 +136,10 @@ function writeFan(pipeline: ShapePipeline, n: number) {
 }
 
 /**
- * Fill a convex path as a fan from its first point. Where the path comes back
- * to that point at its end, the triangles there have no area: they are left
- * out.
+ * Fill a convex path. Where it comes back to its first point at its end, the
+ * triangles there have no area: they are left out.
  */
-export function fillFan(
+export function fillConvex(
   pipeline: ShapePipeline,
   xyw: Float64Array,
   from: number,
@@ -148,10 +152,10 @@ export function fillFan(
     xy[k * 2] = xyw[i] * a + xyw[i + 1] * c + e;
     xy[k * 2 + 1] = xyw[i] * b + xyw[i + 1] * d + f;
   }
-  writeFan(pipeline, n);
+  writeConvex(pipeline, n);
 }
 
-/** Fill an ellipse of `points` points, as a fan from its first. */
+/** Fill an ellipse of `points` points. */
 export function fillEllipse(
   pipeline: ShapePipeline,
   x: number,
@@ -171,7 +175,7 @@ export function fillEllipse(
     xy[i] = px * a + py * c + left;
     xy[i + 1] = px * b + py * d + top;
   }
-  writeFan(pipeline, points);
+  writeConvex(pipeline, points);
 }
 
 /** How many points a path has before it comes back to its first. */

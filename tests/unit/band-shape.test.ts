@@ -1,5 +1,8 @@
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { BandShape } from "../../apps/client/src/graphics-list/band-shape";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  BandShape,
+  fillQuad,
+} from "../../apps/client/src/graphics-list/band-shape";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
 import { setStillCutter } from "../../apps/client/src/graphics-list/stills";
 import { TransformMatrix, phaserLib, pipeline } from "./phaser-pipeline";
@@ -82,4 +85,41 @@ it("starts over, and takes as many stations as it is given", () => {
   g.commandBuffer.length = 0;
   long.fill(g);
   expect(g.commandBuffer, "one station is no shape").toEqual([]);
+});
+
+describe("fillQuad", () => {
+  const corners = [0, 0, 30, 4, 34, 22, -3, 18] as const,
+    [x0, y0, x1, y1, x2, y2, x3, y3] = corners;
+  /** Where the triangles of a list lie, corner by corner. */
+  const places = (list: number[]) => {
+    const { p, flushed } = pipeline();
+    draw(list, p, new TransformMatrix(2, 0, 0, 2, 30, 40), 1);
+    p.flush();
+    return flushed.flatMap(({ vertices }) => {
+      const at = new Float32Array(Uint32Array.from(vertices).buffer);
+      return Array.from({ length: at.length / 7 }, (_, i) => [
+        at[i * 7],
+        at[i * 7 + 1],
+      ]);
+    });
+  };
+
+  it("is the two triangles from its first corner to its third", () => {
+    const g = layer(2);
+    fillQuad(g, ...corners);
+    expect(places(g.commandBuffer)).toEqual(
+      places([10, x0, y0, x1, y1, x2, y2, 10, x0, y0, x2, y2, x3, y3]),
+    );
+  });
+
+  it("is two triangles where Phaser's own renderer reads the list", () => {
+    const g = layer(1);
+    g.fillTriangle = vi.fn(() => g);
+    fillQuad(g, ...corners);
+    expect(g.commandBuffer).toEqual([]);
+    expect(g.fillTriangle.mock.calls).toEqual([
+      [x0, y0, x1, y1, x2, y2],
+      [x0, y0, x2, y2, x3, y3],
+    ]);
+  });
 });

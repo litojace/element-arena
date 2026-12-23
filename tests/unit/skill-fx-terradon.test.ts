@@ -28,7 +28,7 @@ const shotAt =
   (_ms: number, draw: (k: number) => void) =>
     moments.forEach((k) => draw(k));
 
-describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
+describe.each(Object.entries(LOOKS))("Terradon with %s", (name, look) => {
   const stage = () => {
     const made = fakeScene({ held: true });
     Object.assign(fxFor(made.scene), look);
@@ -59,6 +59,46 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
     // A crack's lit lip is 3 px under it, a thrown plate 14 px over it.
     expect(Math.max(...far)).toBeLessThan(a.radius + 18);
     expect(Math.max(...far)).toBeGreaterThan(a.radius * 0.95);
+  });
+
+  it("paints a thrown plate's broken side once: stone, then the dark under it", () => {
+    const { graphics, outlines } = stage(),
+      a = move("aftershock"),
+      zone = {
+        id: 8,
+        owner: "me",
+        ability: a,
+        ...AT,
+        radius: a.radius,
+        color: 0xc79a5b,
+      } as unknown as Zone;
+    terradonFx.aftershock.zone!(graphics(), zone, 0.52, 0);
+    const sides = outlines.filter((o) => o.length === 4);
+    // A calm floor throws no plate.
+    if ("reduced" in look) return expect(sides).toEqual([]);
+    expect(sides.length).toBeGreaterThan(10);
+    for (let i = 0; i < sides.length; i += 2) {
+      const [, , right, left] = sides[i],
+        [top, across] = sides[i + 1];
+      expect([top, across]).toEqual([left, right]);
+    }
+  });
+
+  it("lights the tops of the plates it throws, but on Low", () => {
+    const { graphics, outlines } = stage(),
+      a = move("aftershock"),
+      zone = {
+        id: 9,
+        owner: "me",
+        ability: a,
+        ...AT,
+        radius: a.radius,
+        color: 0xc79a5b,
+      } as unknown as Zone;
+    terradonFx.aftershock.zone!(graphics(), zone, 0.52, 0);
+    const tops = outlines.filter((o) => o.length === 6);
+    if (name === "every effect") expect(tops).not.toEqual([]);
+    else expect(tops).toEqual([]);
   });
 
   it("ploughs the whole half circle Boulder Swipe hits, inside its reach", () => {
