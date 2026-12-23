@@ -122,7 +122,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Mystowl | _same_ | Así me pongo cuando lo veo todo. Hasta yo me caigo mal. | _same_ | 刚才那个就是我，什么都看得见。连我自己都嫌烦。 |
-| Mystowl | _same_ | También sé lo que harás ahora. Demuéstrame que no. Por favor. | _same_ | 你接下来要做什么，我也知道。让我猜错一次吧。拜托。 |
+| Mystowl | También sé lo que harás ahora. Demuéstrame que no. Por favor. | También sé lo que harás ahora. Demuéstrame que me equivoco. Por favor. | _same_ | 你接下来要做什么，我也知道。让我猜错一次吧。拜托。 |
 
 ### After stage T6 · Didn't See That Coming
 

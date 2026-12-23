@@ -45,7 +45,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Shadopus | Echoes. They hate noise. We're eighteen people “sneaking”. | Echoes, left by our old tussles. They hate noise. We're eighteen, “sneaking”. |
+| Shadopus | _same_ | Echoes, left by our old tussles. They hate noise. We're eighteen, “sneaking”. |
 | Cindrake | _same_ | I WAS WHISPERING! |
 
 ### c8.tunnel · whispering

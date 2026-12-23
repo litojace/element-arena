@@ -184,7 +184,7 @@ ko: 이긴 쪽이 앞장서기. 저랑 대련해요! 붙어 있어도 전 빨라
 = story.ch7.opening.letGo | your reply
 en: Can you let go?
 vi: Bạn buông ra được không?
-es: ¿Puedes soltar?
+es: ¿Te puedes soltar?
 zh: 你能松开吗？
 ja: 離してあげられる？
 ko: 놔줄 수 있어요?
@@ -222,7 +222,7 @@ ko: …좋아요. 그쪽도 빠르네요. 앞장서요.
 = story.ch7.roof.notMe | Coilemur
 en: It's not me. The storm charged my tail. I can't let go.
 vi: Không phải tại mình. Bão sạc điện vào đuôi mình rồi, buông không được.
-es: No soy yo. La tormenta me cargó la cola. No puedo soltar.
+es: No soy yo. La tormenta me cargó la cola. No me puedo soltar.
 zh: 不怪我。风暴给我的尾巴充了电，松不开。
 ja: わざとじゃないよ。嵐でしっぽに電気がたまって、離せないんだ。
 ko: 제 탓 아니에요. 폭풍 때문에 꼬리가 충전돼서 못 놔요.
@@ -273,7 +273,7 @@ ko: 들어 봐요
 = story.ch7.listen.wentDark | caption
 en: The Echoes popped. Then the whole town went dark.
 vi: Đám Echo nổ bụp hết. Rồi cả phố tối om.
-es: Los Ecos hicieron plop. Luego se apagó el pueblo entero.
+es: Los Ecos hicieron puf. Luego se apagó el pueblo entero.
 zh: 回响“啵”的一声全没了。接着，整个镇子一片漆黑。
 ja: エコーはぱちんと消えた。すると、町じゅうがまっ暗になった。
 ko: 에코들이 뽁 터졌어요. 그러자 온 마을이 깜깜해졌어요.

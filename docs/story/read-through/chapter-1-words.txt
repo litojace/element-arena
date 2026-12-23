@@ -88,7 +88,7 @@ ko: 또 다른 나
 = story.ch1.rumpWon.title | title
 en: New Champion
 vi: Nhà Vô Địch Mới
-es: Hay nuevo título
+es: Cambio de trono
 zh: 新冠军
 ja: 新チャンピオン
 ko: 새 챔피언
@@ -311,24 +311,24 @@ es: …Espera, ¿soy yo? Me veo genial.
 zh: ……等等，那不是我吗？真有型。
 ja: …待って、あれオレ？かっこいいじゃん。
 ko: …잠깐, 저거 나야? 멋진데.
-= story.ch1.shh.echoes | Wombolder
+= story.ch1.shh.anEcho | Wombolder
 en: Oh, that's an Echo. A big tussle leaves one behind, like a shout in a canyon.
 vi: À, Echo đó, tức là tiếng vang. Giao lưu thật hăng là để lại Echo.
 es: Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón.
 zh: 哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。
 ja: ああ、エコーか。熱い手合わせのあとに残るんだ。谷で叫んだ、こだまみたいに。
 ko: 아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에서 소리친 메아리처럼.
-= +story.ch1.shh.copy | Wombolder
+= story.ch1.shh.onlyACopy | Wombolder
 en: It's only a copy. Looks like me, fights like me, isn't me.
 vi: Nó chỉ là bản sao thôi. Mặt y như tui, đánh cũng y như tui, mà không phải tui.
 es: Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo.
 zh: 它只是个分身。长得像我，打起来也像我，可它不是我。
 ja: ただの分身だよ。顔も戦い方もオレそっくり。でも、オレじゃない。
 ko: 그냥 분신이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야.
-= story.ch1.shh.settle | Wombolder
+= story.ch1.shh.gotLoose | Wombolder
 en: The Hum's off, so they got loose. Win one tussle and they settle down.
 vi: Tiếng Ngân lệch nên tụi nó chạy lung tung. Thắng một trận là tụi nó yên ngay.
-es: El Son desafina y andan sueltos. Gánales un amistoso y se calman.
+es: El Son desafina y los Ecos andan sueltos. Gánales un amistoso y se calman.
 zh: 共鸣跑调了，它们就到处乱跑。赢它们一场，就安静了。
 ja: ひびきがずれて、あちこちに出てきたんだ。一回勝てば、おとなしくなるよ。
 ko: 울림이 어긋나서 다 뛰쳐나왔어. 대련에서 한 번 이기면 얌전해져.
@@ -1099,7 +1099,7 @@ es: Wombolder te está saludando. Así saluda.
 zh: Wombolder在跟你打招呼。它打招呼就这样。
 ja: Wombolder流のあいさつは、まず手合わせ。
 ko: Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요.
-= +story.why.c1-t2 | card
+= story.why.c1-t2 | card
 en: Echoes are purple copies of us. Quiet, or the roof falls!
 vi: Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm!
 es: Los Ecos son copias moradas. Sin ruido, o se cae el techo.

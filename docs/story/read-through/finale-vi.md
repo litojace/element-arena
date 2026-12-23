@@ -45,7 +45,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Shadopus | Echo kìa. Tụi nó ghét ồn. Mà tụi mình “rón rén” tới mười tám người. | Echo từ mấy trận cũ kìa. Tụi nó ghét ồn. Mà mình “rón rén” tới mười tám người. |
+| Shadopus | _same_ | Echo từ mấy trận cũ kìa. Tụi nó ghét ồn. Mà mình “rón rén” tới mười tám người. |
 | Cindrake | _same_ | MÌNH NÓI THẦM MÀ! |
 
 ### c8.tunnel · whispering

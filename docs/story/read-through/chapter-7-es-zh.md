@@ -91,7 +91,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| your reply | _same_ | ¿Puedes soltar? | _same_ | 你能松开吗？ |
+| your reply | ¿Puedes soltar? | ¿Te puedes soltar? | _same_ | 你能松开吗？ |
 | your reply | _same_ | Qué ternura dan ustedes dos. | _same_ | 你们俩还挺可爱的。 |
 
 ### Before stage T1 · Two Hearts, One Storm · clingy
@@ -111,7 +111,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Coilemur | _same_ | No soy yo. La tormenta me cargó la cola. No puedo soltar. | _same_ | 不怪我。风暴给我的尾巴充了电，松不开。 |
+| Coilemur | No soy yo. La tormenta me cargó la cola. No puedo soltar. | No soy yo. La tormenta me cargó la cola. No me puedo soltar. | _same_ | 不怪我。风暴给我的尾巴充了电，松不开。 |
 | Voltkit | _same_ | O sea: si los Gemelos hacen las paces, se va la tormenta y tu cola me suelta. | _same_ | 那就是风暴停了，尾巴才松。它俩不吵了，风暴才停。 |
 | Voltkit | _same_ | Está bien. Vamos en grupo, los tres. ¡Rápido! | _same_ | 行吧。一起走。我们三个。快！ |
 
@@ -128,7 +128,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | title | _same_ | Escucha | _same_ | 听 |
-| caption | _same_ | Los Ecos hicieron plop. Luego se apagó el pueblo entero. | _same_ | 回响“啵”的一声全没了。接着，整个镇子一片漆黑。 |
+| caption | Los Ecos hicieron plop. Luego se apagó el pueblo entero. | Los Ecos hicieron puf. Luego se apagó el pueblo entero. | _same_ | 回响“啵”的一声全没了。接着，整个镇子一片漆黑。 |
 
 ### After stage T2 · Listen · tug
 
@@ -579,7 +579,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | Final · La Octava Nota · Muy pronto | Final · La octava nota · Muy pronto | _same_ | 终章 · 第八个音 · 敬请期待 |
+| caption | _same_ | Final · La octava nota · Muy pronto | _same_ | 终章 · 第八个音 · 敬请期待 |
 
 ### In the fights · c7-t8, One Beat
 

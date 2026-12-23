@@ -105,7 +105,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Tỉnh Như Sáo |
 | the Echo | _same_ | Mình thấy sao sắp rơi trúng bạn. Ba giây nữa. |
 | Astrabun | _same_ | Mystowl lúc tỉnh là như vậy đó hả? |
-| Astrabun | …Đâu có. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên! | …Không phải. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên! |
+| Astrabun | _same_ | …Không phải. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên! |
 
 ### After stage T5 · Nice View
 

@@ -133,7 +133,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | Which match? |
 | Mystowl | _same_ | Yes. Also, hush. Teahouse rules. |
 | Old Plum | _same_ | Nine days I've waited for my tea. And now there's singing. |
-| Mystowl | _same_ | Those are Echoes, left by old fights. Not Inkpurr's copies. |
+| Mystowl | Those are Echoes, left by old fights. Not Inkpurr's copies. | Those are Echoes, left by old tussles. Not Inkpurr's copies. |
 | Mystowl | _same_ | Let's ask those two to leave. Quietly. No ultimates. |
 
 ### After stage T5 · one hint

@@ -677,7 +677,7 @@ ko: …자랑하는 게 아니네요. 아무도 못 보게 빛나는 거예요.
 = story.ch5.shade.allAlone | Halcyra
 en: And I let it do that alone. For weeks. …Come on.
 vi: Vậy mà mình để Prismell một mình. Suốt mấy tuần. …Đi thôi.
-es: Y dejé a Prismell en esto a solas. Por semanas. …Vamos.
+es: Y dejé que Prismell lo hiciera a solas. Por semanas. …Vamos.
 zh: 我却让它独自撑着。好几个星期。……走吧。
 ja: それを、ひとりで抱えさせてた。何週間も。…行こう。
 ko: Prismell을 혼자 뒀네요. 몇 주나. …가요.
@@ -730,7 +730,7 @@ ko: 전부 다요.
 = story.ch5.window.aDeal | Trinket
 en: Best show in weeks! A deal's a deal. I'm keeping the sunglasses, though.
 vi: Diễn hay nhất mấy tuần nay! Nè, trả thấu kính. Nhưng kính râm mình giữ.
-es: ¡La mejor función en semanas! Toma. Pero me quedo tus lentes de sol.
+es: ¡La mejor función en semanas! Toma. Pero me quedo con tus lentes de sol.
 zh: 几个星期来最棒的表演！说话算话。不过墨镜归我了。
 ja: 最高のショーだった！約束は約束。でも、サングラスはもらっとくね。
 ko: 몇 주 만에 최고의 공연이었어요! 약속은 지켜요. 대신 선글라스는 제 거예요.
@@ -806,7 +806,7 @@ ko: 저도요. 제 인생 최고의 날이에요.
 = story.ch5.atrium.veryWarm | Sunbara
 en: You're very warm. It's nice.
 vi: Bạn ấm ghê. Dễ chịu lắm.
-es: Das mucho calorcito. Qué rico.
+es: Das un calorcito muy agradable.
 zh: 你好暖和呀。真舒服。
 ja: すごくあったかいね。気持ちいい。
 ko: 엄청 따뜻하네요. 좋아요.
@@ -836,7 +836,7 @@ ko: 그리고 그쪽은… 제 조명 안에 계시네요.
 = story.ch5.atrium.aLittle | Sunbara
 en: Everybody's tired. Could you turn it down a little?
 vi: Ai cũng mệt rồi. Bạn giảm sáng một chút được không?
-es: Ya nadie puede más de sueño. ¿Podrías bajar la luz un poquito?
+es: Todo el mundo se cae de sueño. ¿Podrías bajar la luz un poquito?
 zh: 大家都累坏了。能不能调暗一点点？
 ja: みんな疲れてるの。ちょっとだけ、光を弱めてくれない？
 ko: 다들 지쳤어요. 빛을 조금만 줄여 줄래요?
@@ -858,7 +858,7 @@ ko: 뭘 보게 되는데요, Prismell?
 = story.ch5.atrium.showGoesOn | Prismell
 en: …Nothing. A star doesn't turn DOWN, darling. The show goes on.
 vi: …Không có gì. Ngôi sao không GIẢM sáng, cưng à. Màn diễn phải tiếp tục.
-es: …Nada. Una estrella nunca BAJA su luz, cariño. El show continúa.
+es: …Nada. Una estrella nunca BAJA su luz, cariño. El show debe continuar.
 zh: ……没什么。明星是不会变暗的，亲爱的。演出继续。
 ja: …何でもないわ。スターは光を弱めないの、ダーリン。ショーは続くのよ。
 ko: …아무것도 아니에요. 스타는 빛을 줄이지 않아요, 자기. 쇼는 계속돼요.

@@ -104,8 +104,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | title | _same_ | ぱっちり | _same_ | 말똥말똥 |
 | the Echo | _same_ | 星が見える。きみの上に。三秒後。 | _same_ | 별이 보여요. 그쪽 머리 위에. 3초 뒤에. |
-| Astrabun | _same_ | 起きてるときのMystowlって、あんな感じ？ | Mystowl이 깨어 있으면 저런 모습이군요. | Mystowl은 깨어 있으면 저런 모습이에요? |
-| Astrabun | _same_ | …ちがう。あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！ | …아니네요. 저건 에코예요. Snoozaku의 별똥별을 배웠네요. 계속 움직여요! | …아니네요. 저건 에코예요. Snoozaku의 별똥별을 배웠어요. 계속 움직여요! |
+| Astrabun | _same_ | 起きてるときのMystowlって、あんな感じ？ | _same_ | Mystowl은 깨어 있으면 저런 모습이에요? |
+| Astrabun | _same_ | …ちがう。あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！ | _same_ | …아니네요. 저건 에코예요. Snoozaku의 별똥별을 배웠어요. 계속 움직여요! |
 
 ### After stage T5 · Nice View
 

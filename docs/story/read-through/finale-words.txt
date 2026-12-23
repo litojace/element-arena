@@ -792,7 +792,7 @@ ko: Cindrake 2호요.
 = story.finale.needsAnEntrance | Prismell
 en: It needs an entrance, darling. A fanfare.
 vi: Bé cần một màn ra mắt chứ cưng. Phải có kèn fanfare đàng hoàng!
-es: Merece una gran entrada, cariño. Con trompetas. Una fanfare.
+es: Merece una gran entrada, cariño. Una fanfarria. Una fanfare.
 zh: 得有个隆重的登场，亲爱的。吹起号来，来段fanfare。
 ja: 登場は華やかにしなきゃ、ダーリン。ファンファーレ、fanfareよ。
 ko: 등장이 화려해야죠, 자기. 팡파르요. fanfare.

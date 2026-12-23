@@ -579,7 +579,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | 最終章 · 八番目の音 · 近日公開 | 最終章 · 八つ目の音 · 近日公開 | _same_ | 최종장 · 여덟 번째 음 · 곧 공개 |
+| caption | _same_ | 最終章 · 八つ目の音 · 近日公開 | _same_ | 최종장 · 여덟 번째 음 · 곧 공개 |
 
 ### In the fights · c7-t8, One Beat
 
@@ -633,7 +633,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Notebook | _same_ | FizzとCrackleは、相手の音が聞こえなかった。今は、拍がそろっている。 | _same_ | Fizz와 Crackle은 서로를 못 들었어요. 이제는 한 박자로 울려요. |
-| Notebook | 七つめの音に、何かが返事をした。きみが旅を始めた場所からだった。 | 七つ目の音に、何かが返事をした。きみが旅を始めた場所からだった。 | _same_ | 일곱 번째 음에 뭔가가 대답했어요. 내가 처음 출발한 곳에서요. |
+| Notebook | _same_ | 七つ目の音に、何かが返事をした。きみが旅を始めた場所からだった。 | _same_ | 일곱 번째 음에 뭔가가 대답했어요. 내가 처음 출발한 곳에서요. |
 
 ### The Encore, one line on its card
 

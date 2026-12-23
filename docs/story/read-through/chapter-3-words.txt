@@ -128,7 +128,7 @@ ko: 귀엽다니요! 저는 어둠 속의 그것이라고요!
 = story.ch3.opening.tussle | Duskveil
 en: Tussle me. I'll show you scary.
 vi: Hừm! Giao lưu với ta một trận. Ta cho ngươi biết thế nào là đáng sợ.
-es: Un amistoso conmigo. Ya verás lo que es miedo.
+es: Hagamos un amistoso. ¡A ver si así te asusto!
 zh: 来跟我切磋一场。让你见识见识什么叫吓人。
 ja: 手合わせしよう。こわいってどういうことか、見せてあげる。
 ko: 대련 한판 해요. 무서운 게 뭔지 보여 줄게요.
@@ -442,12 +442,12 @@ zh: 我这杯茶都等了九天了。这下倒好，还有人唱起歌来了。
 ja: お茶を待って、もう九日。おまけに今度は、歌まで聞こえるよ。
 ko: 차를 아흐레나 기다렸는데. 이젠 노래까지 들리는구먼.
 = story.ch3.teahouse.oldFights | Mystowl
-en: Those are Echoes, left by old fights. Not Inkpurr's copies.
-vi: Đó là Echo do mấy trận cũ để lại. Không phải bản sao của Inkpurr.
-es: Esos son Ecos, restos de peleas viejas. No son copias de Inkpurr.
-zh: 那是回响，是以前的打斗留下来的。不是Inkpurr的分身。
-ja: あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。
-ko: 저건 옛 싸움이 남긴 에코예요. Inkpurr의 분신이 아니에요.
+en: Those are Echoes, left by old tussles. Not Inkpurr's copies.
+vi: Đó là Echo do mấy trận giao lưu cũ để lại. Không phải bản sao của Inkpurr.
+es: Esos son Ecos: los dejaron viejos amistosos. No son copias de Inkpurr.
+zh: 那是回响，是以前的切磋留下来的。不是Inkpurr的分身。
+ja: あれはエコー。昔の手合わせが残していったもの。Inkpurrの分身じゃないよ。
+ko: 저건 옛 대련이 남긴 에코예요. Inkpurr의 분신이 아니에요.
 = story.ch3.teahouse.askThem | Mystowl
 en: Let's ask those two to leave. Quietly. No ultimates.
 vi: Tụi mình mời hai bạn đó đi nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu.
@@ -540,7 +540,7 @@ ko: …정말 착하네요. 연기는 정말 못하고요.
 = story.ch3.roof.title | title
 en: The Lost One
 vi: Đứa Bị Lạc
-es: Lo que se pierde
+es: Quien se perdió
 zh: 迷路的那个
 ja: まいごのほう
 ko: 길 잃은 아이
@@ -575,7 +575,7 @@ ko: 조금은 무서웠어요.
 = story.ch3.roof.lamplighter | Duskveil
 en: Look. The lamplighter's got some lanterns lit again.
 vi: Nhìn kìa. Mấy cái đèn lồng sáng lại rồi, nhờ người thắp đèn đó.
-es: Mira. Ya volvieron a encenderse unos cuantos faroles.
+es: Mira. Wick ya volvió a encender unos cuantos faroles.
 zh: 看，点灯的又点亮了几盏。
 ja: 見て。あかり係が、ランタンをまたいくつか灯してくれた。
 ko: 봐요. 등불지기가 등불을 몇 개 다시 켰어요.

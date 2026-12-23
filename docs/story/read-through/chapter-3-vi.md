@@ -133,7 +133,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | Trận nào? |
 | Mystowl | _same_ | Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà. |
 | Old Plum | _same_ | Già đợi ly trà này chín ngày rồi. Giờ lại còn có người hát nữa. |
-| Mystowl | _same_ | Đó là Echo do mấy trận cũ để lại. Không phải bản sao của Inkpurr. |
+| Mystowl | Đó là Echo do mấy trận cũ để lại. Không phải bản sao của Inkpurr. | Đó là Echo do mấy trận giao lưu cũ để lại. Không phải bản sao của Inkpurr. |
 | Mystowl | _same_ | Tụi mình mời hai bạn đó đi nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu. |
 
 ### After stage T5 · one hint

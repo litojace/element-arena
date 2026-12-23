@@ -11,7 +11,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Plan A | _same_ | A计划 |
 | title | _same_ | El brote | _same_ | 小芽 |
 | title | _same_ | Una sola nota | _same_ | 一个音 |
-| title | _same_ | Sobre los Ecos | 回响是什么 | 回响的故事 |
+| title | _same_ | Sobre los Ecos | _same_ | 回响的故事 |
 | title | _same_ | Pregunta por qué | _same_ | 问问为什么 |
 | title | _same_ | Largo de aquí | _same_ | 走开 |
 | title | _same_ | Un buen rato | _same_ | 坐了好一会儿 |
@@ -19,7 +19,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Plan B | _same_ | B计划 |
 | title | _same_ | Cuatro segundos | _same_ | 四秒 |
 | title | _same_ | Mi otro yo | _same_ | 另一个我 |
-| title | _same_ | Hay nuevo título | _same_ | 新冠军 |
+| title | Hay nuevo título | Cambio de trono | _same_ | 新冠军 |
 | title | _same_ | Plan C | _same_ | C计划 |
 | title | _same_ | A la antigua | _same_ | 老规矩敲门 |
 | title | _same_ | Sigue calientito | _same_ | 还热着呢 |
@@ -95,9 +95,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _same_ | Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas. | _same_ | 嘘，小声点！我是村长。这阵子一吵就掉石头。 |
 | Wombolder | Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | Entonces el plan A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | _same_ | 那A计划改走地下。我来挖，你跟上，谁都别放大招。 |
 | Wombolder | _same_ | …Espera, ¿soy yo? Me veo genial. | _same_ | ……等等，那不是我吗？真有型。 |
-| Wombolder | Ah, son Ecos. Salen de nuestros amistosos. Si el Son desafina, se escapan. | Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón. | 哦，是回响，切磋留下来的。共鸣一跑调，它们就全跑出来了。 | 哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。 |
-| Wombolder | _(new)_ | Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo. | _(new)_ | 它只是个分身。长得像我，打起来也像我，可它不是我。 |
-| Wombolder | Un buen amistoso y se calman. | El Son desafina y andan sueltos. Gánales un amistoso y se calman. | 好好切磋一场，它们就安静了。 | 共鸣跑调了，它们就到处乱跑。赢它们一场，就安静了。 |
+| Wombolder | _same_ | Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón. | _same_ | 哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。 |
+| Wombolder | _same_ | Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo. | _same_ | 它只是个分身。长得像我，打起来也像我，可它不是我。 |
+| Wombolder | El Son desafina y andan sueltos. Gánales un amistoso y se calman. | El Son desafina y los Ecos andan sueltos. Gánales un amistoso y se calman. | _same_ | 共鸣跑调了，它们就到处乱跑。赢它们一场，就安静了。 |
 
 ### New page after stage T2, Plan A lands (P4)
 
@@ -329,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | card | _(new)_ | Wombolder te está saludando. Así saluda. | _(new)_ | Wombolder在跟你打招呼。它打招呼就这样。 |
-| card | _(new)_ | Los Ecos son copias moradas. Sin ruido, o se cae el techo. | _(new)_ | 回响是英雄的紫色分身。动静小点，不然地道会塌！ |
+| card | _same_ | Los Ecos son copias moradas. Sin ruido, o se cae el techo. | _same_ | 回响是英雄的紫色分身。动静小点，不然地道会塌！ |
 | card | _(new)_ | Saca a los Ecos de los hoyos de Pangrove y trepa a la columna. | _(new)_ | 请走Pangrove十二个洞里的回响，然后爬上石柱。 |
 | card | _(new)_ | Muéstrale a Coach Cocoa que sabes pelear en equipo. | _(new)_ | 让Coach Cocoa瞧瞧，你会跟伙伴打配合。 |
 | card | _(new)_ | Quítale el título del campamento al Eco de Wombolder. | _(new)_ | 打败Wombolder的回响，拿下营地冠军。 |

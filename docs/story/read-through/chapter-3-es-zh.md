@@ -49,7 +49,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | your reply | _same_ | Ay, qué lindo. | _same_ | 好可爱哦。 |
 | Duskveil | _same_ | ¿En serio? …Lo dices por ser amable. | _same_ | 真的？……你是在客气吧。 |
 | Duskveil | _same_ | ¡Nada de “qué lindo”! ¡Soy lo que acecha en la oscuridad! | _same_ | 什么可爱！我可是黑暗里吓人的那个！ |
-| Duskveil | _same_ | Un amistoso conmigo. Ya verás lo que es miedo. | _same_ | 来跟我切磋一场。让你见识见识什么叫吓人。 |
+| Duskveil | Un amistoso conmigo. Ya verás lo que es miedo. | Hagamos un amistoso. ¡A ver si así te asusto! | _same_ | 来跟我切磋一场。让你见识见识什么叫吓人。 |
 
 ### After stage T1 · who all these cats are
 
@@ -133,7 +133,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | ¿Cuál partida? | _same_ | 哪一局？ |
 | Mystowl | _same_ | Sí. Y silencio. Reglas de la casa de té. | _same_ | 对。还有，嘘。茶馆规矩。 |
 | Old Plum | _same_ | Llevo nueve días esperando mi té. Y ahora, encima, cantan. | _same_ | 我这杯茶都等了九天了。这下倒好，还有人唱起歌来了。 |
-| Mystowl | _same_ | Esos son Ecos, restos de peleas viejas. No son copias de Inkpurr. | _same_ | 那是回响，是以前的打斗留下来的。不是Inkpurr的分身。 |
+| Mystowl | Esos son Ecos, restos de peleas viejas. No son copias de Inkpurr. | Esos son Ecos: los dejaron viejos amistosos. No son copias de Inkpurr. | 那是回响，是以前的打斗留下来的。不是Inkpurr的分身。 | 那是回响，是以前的切磋留下来的。不是Inkpurr的分身。 |
 | Mystowl | _same_ | Pidámosles a esos dos que se vayan. En silencio. Sin definitivas. | _same_ | 我们请那两位出去吧。轻一点。不许放大招。 |
 
 ### After stage T5 · one hint
@@ -171,12 +171,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | Lo que se pierde | _same_ | 迷路的那个 |
+| title | Lo que se pierde | Quien se perdió | _same_ | 迷路的那个 |
 | Duskveil | _same_ | Nadie me ha tenido miedo nunca. Ni una vez. | _same_ | 从来没有谁怕过我。一次都没有。 |
 | Duskveil | _same_ | Quería ser lo que acecha en la oscuridad. No quien se pierde en ella. | _same_ | 我想当黑暗里吓人的那个，不想当迷路的那个。 |
 | your reply | _same_ | Tu farol me encontró primero. | _same_ | 可你的灯笼先找到了我。 |
 | your reply | _same_ | Sí dabas un poquito de miedo. | _same_ | 你是有一点点吓人啦。 |
-| Duskveil | _same_ | Mira. Ya volvieron a encenderse unos cuantos faroles. | _same_ | 看，点灯的又点亮了几盏。 |
+| Duskveil | Mira. Ya volvieron a encenderse unos cuantos faroles. | Mira. Wick ya volvió a encender unos cuantos faroles. | _same_ | 看，点灯的又点亮了几盏。 |
 | Duskveil | _same_ | Una vez me perdí en el laberinto. Encendí este farol y esperé a alguien. | _same_ | 我有一次在迷宫里迷了路，就点上这盏灯，等着有谁来。 |
 | Duskveil | _same_ | …Ah. | _same_ | ……哦。 |
 | Duskveil | _same_ | ¡¿Un poquito?! | _same_ | 才一点点？！ |

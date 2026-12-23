@@ -367,7 +367,7 @@ ko: 그게 저예요. 뭐든 다 보는 저요. 제가 봐도 얄밉네요.
 = story.ch4.dome.proveMeWrong | Mystowl
 en: I know what you'll do next, too. Prove me wrong. Please.
 vi: Bạn sắp làm gì mình cũng biết luôn. Chứng minh là mình sai đi. Làm ơn.
-es: También sé lo que harás ahora. Demuéstrame que no. Por favor.
+es: También sé lo que harás ahora. Demuéstrame que me equivoco. Por favor.
 zh: 你接下来要做什么，我也知道。让我猜错一次吧。拜托。
 ja: 次にきみが何をするかも知ってる。その予想、はずしてみせて。お願い。
 ko: 그쪽이 다음에 뭘 할지도 알아요. 제가 틀렸다는 걸 보여 줘요. 제발요.

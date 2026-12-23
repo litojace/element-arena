@@ -133,7 +133,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | 結末って、なんの？ | _same_ | 무슨 결말이요? |
 | Mystowl | _same_ | うん。あと、しーっ。茶屋のルール。 | _same_ | 네. 그리고 쉿. 찻집 규칙이에요. |
 | Old Plum | _same_ | お茶を待って、もう九日。おまけに今度は、歌まで聞こえるよ。 | _same_ | 차를 아흐레나 기다렸는데. 이젠 노래까지 들리는구먼. |
-| Mystowl | _same_ | あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。 | _same_ | 저건 옛 싸움이 남긴 에코예요. Inkpurr의 분신이 아니에요. |
+| Mystowl | あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。 | あれはエコー。昔の手合わせが残していったもの。Inkpurrの分身じゃないよ。 | 저건 옛 싸움이 남긴 에코예요. Inkpurr의 분신이 아니에요. | 저건 옛 대련이 남긴 에코예요. Inkpurr의 분신이 아니에요. |
 | Mystowl | _same_ | あの二人に出てもらおう。静かにね。必殺技はなしで。 | _same_ | 저 둘을 내보내죠. 조용히요. 궁극기 없이. |
 
 ### After stage T5 · one hint

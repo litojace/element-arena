@@ -129,13 +129,16 @@ line; say so, and it is looked at again.
    gives it.
 3. **The naming joke keeps "fawn" and "fanfare" in English,** with the meaning
    beside them (nai con, cervatillo, 小鹿, 子鹿, 아기 사슴), because the name is
-   built from the two.
+   built from the two. Spanish, Japanese and Korean say their own word for a
+   fanfare first, then the English one.
 4. **"Seven Keepers hold the Hum, the song under everything"** is the same
    sentence in every chapter, so the finale can bring it back.
 5. **An Echo's first line in a chapter says what it is.** Chapter 3 leaves out
    "copy", because Inkpurr's own copies are something else there. Never "cái
    bóng" in Vietnamese: a shadow is how you tell the real Inkpurr.
-6. **An Echo isn't killed.** It pops, or it settles down.
+6. **An Echo isn't killed.** It pops, or it settles down. Spanish says "hizo
+   puf": "plop" there is a comic's fall in shock. What leaves an Echo is a
+   tussle, never a fight, in every language.
 7. **Lines named `quips.*` are the Lobby's,** word for word. To change one,
    change the Lobby's line and the story follows. Coilemur's "Bám dính chính
    hiệu." stays as it is.

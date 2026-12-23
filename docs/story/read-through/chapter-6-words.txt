@@ -33,7 +33,7 @@ ko: 지난 이야기: 틀린 음이 Prismell의 빛을 피해 숨었어요. 누�
 = story.ch6.before.yourFace | caption
 en: Also, you met an Echo with your face. It popped. It's fine.
 vi: À, bạn còn gặp một Echo có gương mặt y hệt bạn. Nó nổ bụp rồi. Không sao đâu.
-es: Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada.
+es: Ah, y conociste a un Eco con tu cara. Hizo puf. No pasa nada.
 zh: 对了，你还遇见一个跟你长得一样的回响。它“啵”的一声就没了。没事的。
 ja: あと、自分そっくりのエコーにも会った。ぱちんと消えた。たぶん、大丈夫。
 ko: 아, 나랑 똑같이 생긴 에코도 만났어요. 뽁 터졌고요. 괜찮아요.
@@ -1395,7 +1395,7 @@ ko: 축제 모닥불 터
 = story.name.c6-t7 | name
 en: Ember Dive at the Stair
 vi: Bổ Nhào Than Hồng Ở Cầu Thang
-es: Picado de brasas en la escalera
+es: Picada de brasas en la escalera
 zh: 台阶前的余烬俯冲
 ja: 階段の残り火ダイブ
 ko: 계단 앞 불씨 급강하

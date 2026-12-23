@@ -11,7 +11,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Kế Hoạch A |
 | title | _same_ | Cái Mầm |
 | title | _same_ | Một Nốt Nhạc |
-| title | Echo Là Gì? | Chuyện Về Echo |
+| title | _same_ | Chuyện Về Echo |
 | title | _same_ | Hãy Hỏi Vì Sao |
 | title | _same_ | Đi Chỗ Khác |
 | title | _same_ | Ngồi Với Nhau Một Lúc |
@@ -95,9 +95,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _same_ | Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó. |
 | Wombolder | Vậy Kế\u00a0hoạch\u00a0A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. |
 | Wombolder | _same_ | …Khoan, kia là tui hả? Nhìn phong độ ghê. |
-| Wombolder | À, Echo đó. Giao lưu xong là để lại Echo. Tiếng Ngân lệch là tụi nó thoát ra. | À, Echo đó, tức là tiếng vang. Giao lưu thật hăng là để lại Echo. |
-| Wombolder | _(new)_ | Nó chỉ là bản sao thôi. Mặt y như tui, đánh cũng y như tui, mà không phải tui. |
-| Wombolder | Giao lưu với tụi nó một trận là yên ngay. | Tiếng Ngân lệch nên tụi nó chạy lung tung. Thắng một trận là tụi nó yên ngay. |
+| Wombolder | _same_ | À, Echo đó, tức là tiếng vang. Giao lưu thật hăng là để lại Echo. |
+| Wombolder | _same_ | Nó chỉ là bản sao thôi. Mặt y như tui, đánh cũng y như tui, mà không phải tui. |
+| Wombolder | _same_ | Tiếng Ngân lệch nên tụi nó chạy lung tung. Thắng một trận là tụi nó yên ngay. |
 
 ### New page after stage T2, Plan A lands (P4)
 
@@ -329,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | card | _(new)_ | Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó. |
-| card | _(new)_ | Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm! |
+| card | _same_ | Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm! |
 | card | _(new)_ | Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá. |
 | card | _(new)_ | Cho Coach Cocoa thấy bạn biết đánh cặp. |
 | card | _(new)_ | Hạ Echo của Wombolder để giành ngôi vô địch của trại. |

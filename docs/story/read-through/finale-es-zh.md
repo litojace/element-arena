@@ -45,7 +45,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Shadopus | Ecos. Odian el ruido. Y somos dieciocho “de puntitas”. | Ecos de viejos amistosos. Odian el ruido. Y somos dieciocho “de puntitas”. | 是回响。它们讨厌吵闹。可我们有十八个在“踮着脚”走。 | 是以前切磋留下的回响，最讨厌吵。可我们有十八个在“踮着脚”走。 |
+| Shadopus | _same_ | Ecos de viejos amistosos. Odian el ruido. Y somos dieciocho “de puntitas”. | _same_ | 是以前切磋留下的回响，最讨厌吵。可我们有十八个在“踮着脚”走。 |
 | Cindrake | _same_ | ¡ESTABA SUSURRANDO! | _same_ | 我刚才是小声说的！ |
 
 ### c8.tunnel · whispering
@@ -343,7 +343,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | ¿Y qué nombre le ponemos? | _same_ | 那我们叫它什么好？ |
 | Cindrake | _same_ | Cindrake Dos. | _same_ | Cindrake二号。 |
-| Prismell | _same_ | Merece una gran entrada, cariño. Con trompetas. Una fanfare. | _same_ | 得有个隆重的登场，亲爱的。吹起号来，来段fanfare。 |
+| Prismell | Merece una gran entrada, cariño. Con trompetas. Una fanfare. | Merece una gran entrada, cariño. Una fanfarria. Una fanfare. | _same_ | 得有个隆重的登场，亲爱的。吹起号来，来段fanfare。 |
 
 ### c8.bump · fan-fawn-fawnfare
 

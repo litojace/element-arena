@@ -657,7 +657,7 @@ ko: 파도 하나하나에 물어봤다. 전부 아니라더군.
 = story.ch2.tide.oneMoreGo | Tidelotl
 en: By royal order: one more go.
 vi: Lệnh hoàng gia: trượt thêm một lượt nữa.
-es: Por orden de la Corona: otra bajada más.
+es: Por orden de la Corona: una vez más.
 zh: 王室有令：再滑一次。
 ja: 王の命令である：もう一回すべる。
 ko: 왕실의 명이다: 한 번 더 탄다.
@@ -709,7 +709,7 @@ ko: Terradon 글씨예요. 낮잠 자듯이 쓰거든요.
 = story.ch2.night.bothWays | Glacelle
 en: The wells run both ways. This came all the way from the Vale.
 vi: Mấy cái giếng thông với nhau. Chai này trôi từ tận Thung Lũng tới đây.
-es: Los pozos van en ambos sentidos. Esto vino desde el Valle.
+es: Los pozos son de ida y vuelta. Esto vino desde el Valle.
 zh: 井是两头通的。这瓶子是从山谷那边一路漂来的。
 ja: 井戸はどっちにも流れるからね。これ、はるばる谷から来たんだ。
 ko: 우물은 양쪽으로 통하거든요. 골짜기에서부터 떠내려온 거예요.
@@ -797,14 +797,14 @@ ko: 왕의 거품 터뜨리기: 한 명당 세 번씩!
 = story.line.c2TidefinHoldStill | Tidefin
 en: Tidefin: Keep mashing! I'm coming!
 vi: Tidefin: Bấm đánh liên tục đi! Mình tới đây!
-es: Tidefin: ¡Sigue machacando ataque! ¡Ya voy!
+es: Tidefin: ¡Sigue dándole al ataque! ¡Ya voy!
 zh: Tidefin：继续狂按攻击！我来啦！
 ja: Tidefin：攻撃連打を続けて！今行くよ！
 ko: Tidefin: 계속 공격 연타해요! 지금 가요!
 = story.line.c2GlacelleHoldStill | Glacelle
 en: Glacelle: Keep mashing. I'm on it.
 vi: Glacelle: Cứ bấm đánh tiếp đi. Để mình lo.
-es: Glacelle: Sigue machacando ataque. Yo me encargo.
+es: Glacelle: Sigue dándole al ataque. Yo me encargo.
 zh: Glacelle：继续狂按攻击。交给我。
 ja: Glacelle：攻撃連打を続けて。まかせて。
 ko: Glacelle: 계속 공격 연타해요. 저한테 맡겨요.

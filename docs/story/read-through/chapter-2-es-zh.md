@@ -212,7 +212,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Tidelotl | _same_ | Por orden de la Corona: otra bajada más. | _same_ | 王室有令：再滑一次。 |
+| Tidelotl | Por orden de la Corona: otra bajada más. | Por orden de la Corona: una vez más. | _same_ | 王室有令：再滑一次。 |
 
 ### After stage T8 · on time
 
@@ -234,7 +234,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | El mar trajo una botella. Adentro hay una nota. | _same_ | 一只瓶子漂到了岸边。里面有张纸条。 |
 | the letter | _same_ | Para no olvidar: la otra vez que falló el Son, lo arregló el jardinero. Ver a— | _same_ | 写给自己：上次共鸣跑调，是园丁修好的。去问—— |
 | Tidefin | _same_ | Es la letra de Terradon. Se duerme hasta escribiendo. | _same_ | 这是Terradon的字。写得跟打盹似的。 |
-| Glacelle | _same_ | Los pozos van en ambos sentidos. Esto vino desde el Valle. | _same_ | 井是两头通的。这瓶子是从山谷那边一路漂来的。 |
+| Glacelle | Los pozos van en ambos sentidos. Esto vino desde el Valle. | Los pozos son de ida y vuelta. Esto vino desde el Valle. | _same_ | 井是两头通的。这瓶子是从山谷那边一路漂来的。 |
 
 ### What gardener?
 
@@ -266,8 +266,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | label | _same_ | {title} · A SALVO | _same_ | {title} · 安心了 |
 | label | _same_ | Tidelotl pega un 50% más fuerte. | _same_ | Tidelotl 的每一击伤害都多 50%。 |
 | goal | _same_ | ¡Burbuja del rey! Denle tres golpes cada quien. | _same_ | 国王的泡泡：每人打三下！ |
-| Tidefin | _same_ | Tidefin: ¡Sigue machacando ataque! ¡Ya voy! | _same_ | Tidefin：继续狂按攻击！我来啦！ |
-| Glacelle | _same_ | Glacelle: Sigue machacando ataque. Yo me encargo. | _same_ | Glacelle：继续狂按攻击。交给我。 |
+| Tidefin | Tidefin: ¡Sigue machacando ataque! ¡Ya voy! | Tidefin: ¡Sigue dándole al ataque! ¡Ya voy! | _same_ | Tidefin：继续狂按攻击！我来啦！ |
+| Glacelle | Glacelle: Sigue machacando ataque. Yo me encargo. | Glacelle: Sigue dándole al ataque. Yo me encargo. | _same_ | Glacelle：继续狂按攻击。交给我。 |
 | Tidefin | _same_ | Tidefin: Adivina cuál soy yo. | _same_ | Tidefin：猜猜哪个是我。 |
 | Glacelle | _same_ | Glacelle: Qué bonito. Y ahora, sin moverse. | _same_ | Glacelle：真好看。现在，别动哦。 |
 | caption | _same_ | La marea se fue. Entera. | _same_ | 潮水退了。退得一干二净。 |
@@ -294,7 +294,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | card | _same_ | Síguele el paso a Tidefin, o se irá por su cuenta. | _same_ | 跟上Tidefin，不然它就一个人走了。 |
-| card | ¡Las gemas son las perlas de Coral! Recógelas antes que la marea o los Ecos. | Las gemas son perlas de Coral. Gánales a la marea y a los Ecos. | _same_ | 宝石就是Coral的珍珠！抢在潮水和回响前面收好。 |
+| card | _same_ | Las gemas son perlas de Coral. Gánales a la marea y a los Ecos. | _same_ | 宝石就是Coral的珍珠！抢在潮水和回响前面收好。 |
 | card | _same_ | El barco del capitán está en un techo, con dos Ecos. Sácalos. | _same_ | Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。 |
 | card | _same_ | Los Ecos llegan montados en la marea. Todo va más rápido. | _same_ | 回响骑着潮水冲过来了。一切都变快了。 |
 | card | _same_ | Quien gane baja primero. Glacelle quiere bajar primero. | _same_ | 谁赢谁先滑。Glacelle想先滑。 |

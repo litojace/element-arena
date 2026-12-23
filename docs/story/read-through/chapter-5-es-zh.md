@@ -312,7 +312,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _same_ | Y dejé a Prismell en esto a solas. Por semanas. …Vamos. | _same_ | 我却让它独自撑着。好几个星期。……走吧。 |
+| Halcyra | Y dejé a Prismell en esto a solas. Por semanas. …Vamos. | Y dejé que Prismell lo hiciera a solas. Por semanas. …Vamos. | _same_ | 我却让它独自撑着。好几个星期。……走吧。 |
 
 ### Doorstep · before side stage S2 · my-lens
 
@@ -339,7 +339,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Trinket | _same_ | ¡La mejor función en semanas! Toma. Pero me quedo tus lentes de sol. | _same_ | 几个星期来最棒的表演！说话算话。不过墨镜归我了。 |
+| Trinket | ¡La mejor función en semanas! Toma. Pero me quedo tus lentes de sol. | ¡La mejor función en semanas! Toma. Pero me quedo con tus lentes de sol. | _same_ | 几个星期来最棒的表演！说话算话。不过墨镜归我了。 |
 
 ### Window · after side stage S2 · the-kingfisher
 
@@ -379,7 +379,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Sunbara | _same_ | Das mucho calorcito. Qué rico. | _same_ | 你好暖和呀。真舒服。 |
+| Sunbara | Das mucho calorcito. Qué rico. | Das un calorcito muy agradable. | _same_ | 你好暖和呀。真舒服。 |
 | Sunbara | _same_ | Te traje un yuzu. Está tostado. | _same_ | 我给你带了柚子。烤过的。 |
 
 ### Atrium · before stage T8 · no-photos
@@ -393,7 +393,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Sunbara | _same_ | Ya nadie puede más de sueño. ¿Podrías bajar la luz un poquito? | _same_ | 大家都累坏了。能不能调暗一点点？ |
+| Sunbara | Ya nadie puede más de sueño. ¿Podrías bajar la luz un poquito? | Todo el mundo se cae de sueño. ¿Podrías bajar la luz un poquito? | _same_ | 大家都累坏了。能不能调暗一点点？ |
 | Prismell | _same_ | ¿Bajarla? ¿Para que todos VEAN? | _same_ | 调暗？好让你们全都看见？ |
 
 ### Atrium · before stage T8 · see-what
@@ -401,7 +401,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Halcyra | _same_ | ¿Que veamos qué, Prismell? | _same_ | 看见什么，Prismell？ |
-| Prismell | _same_ | …Nada. Una estrella nunca BAJA su luz, cariño. El show continúa. | _same_ | ……没什么。明星是不会变暗的，亲爱的。演出继续。 |
+| Prismell | …Nada. Una estrella nunca BAJA su luz, cariño. El show continúa. | …Nada. Una estrella nunca BAJA su luz, cariño. El show debe continuar. | _same_ | ……没什么。明星是不会变暗的，亲爱的。演出继续。 |
 
 ### Atrium · before stage T8 · focus
 

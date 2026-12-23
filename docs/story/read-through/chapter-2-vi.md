@@ -294,7 +294,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | card | _same_ | Theo kịp Tidefin, không thì bạn ấy đi một mình. |
-| card | Đá quý là ngọc của cô Coral đó! Gom trước khi nước hay tụi Echo lấy mất. | Đá quý là ngọc trai của cô Coral. Gom kẻo nước hay Echo lấy mất. |
+| card | _same_ | Đá quý là ngọc trai của cô Coral. Gom kẻo nước hay Echo lấy mất. |
 | card | _same_ | Tàu của Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi. |
 | card | _same_ | Tụi Echo cưỡi sóng ập tới. Mọi thứ đều nhanh hơn. |
 | card | _same_ | Ai thắng thì được trượt trước. Glacelle cũng muốn trượt trước. |

@@ -16,7 +16,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | La vez pasada: la nota huyó de la luz de Prismell. ¿Quién vio adónde fue? | _same_ | 上回：错音躲开了Prismell的光。谁看见它去哪儿了？ |
-| caption | _same_ | Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada. | _same_ | 对了，你还遇见一个跟你长得一样的回响。它“啵”的一声就没了。没事的。 |
+| caption | Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada. | Ah, y conociste a un Eco con tu cara. Hizo puf. No pasa nada. | _same_ | 对了，你还遇见一个跟你长得一样的回响。它“啵”的一声就没了。没事的。 |
 | caption | _same_ | Prismell dijo: pregúntale a quien lo ve todo desde allá arriba. | _same_ | Prismell说，去问那个在高处什么都看得见的家伙。 |
 
 ### Before stage T1 · Come Down · the road in, and up
@@ -638,7 +638,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | Lluvia de brasas | _same_ | 余烬雨 |
 | name | _same_ | Brasas a casa | _same_ | 把火带回家 |
 | name | _same_ | El círculo del brasero | _same_ | 庆典的篝火圈 |
-| name | _same_ | Picado de brasas en la escalera | _same_ | 台阶前的余烬俯冲 |
+| name | Picado de brasas en la escalera | Picada de brasas en la escalera | _same_ | 台阶前的余烬俯冲 |
 | name | _same_ | Ven, baja | _same_ | 下来吧 |
 | name | _same_ | Deseos sin enviar | _same_ | 还没送出的愿望 |
 | name | _same_ | Cuarenta y siete castañas | _same_ | 四十七颗栗子 |
