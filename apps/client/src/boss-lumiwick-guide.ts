@@ -10,7 +10,13 @@ import {
   paintLumiwickPiece,
   type PieceSpec,
 } from "./boss-lumiwick-paint";
-import { lumiwickPlacements, lumiwickPose } from "./boss-lumiwick";
+import {
+  lumiwickPlacements,
+  lumiwickPose,
+  type LumiCue,
+} from "./boss-lumiwick";
+import { drawStill } from "./boss-redesign/kit/still";
+import { bossRedesignOf } from "./boss-redesign/registry";
 
 let guides: Partial<Record<"calm" | "exposed", string>> = {};
 const W = 360,
@@ -31,23 +37,23 @@ export const LUMI_GUIDE_CROPS = {
 export const lumiwickGuideStats = { pieces: 0 };
 let specs: Map<string, PieceSpec> | undefined;
 
-const guidePose = (exposed: boolean) =>
-  lumiwickPose({
-    clock: 1.3,
-    phase: 1,
-    reduced: true,
-    flight: 1,
-    windup: 0,
-    castAge: 99,
-    exposed,
-    groundAge: 3,
-    takeoffAge: 99,
-    stagger: exposed,
-    hurt: 0,
-    dead: false,
-    deadAge: 0,
-    roarAge: 99,
-  });
+const guideCue = (exposed: boolean): LumiCue => ({
+  clock: 1.3,
+  phase: 1,
+  reduced: true,
+  flight: 1,
+  windup: 0,
+  castAge: 99,
+  exposed,
+  groundAge: 3,
+  takeoffAge: 99,
+  stagger: exposed,
+  hurt: 0,
+  dead: false,
+  deadAge: 0,
+  roarAge: 99,
+});
+const guidePose = (exposed: boolean) => lumiwickPose(guideCue(exposed));
 
 /** Where a look is drawn: its foot in the picture, and its size. */
 interface Place {
@@ -101,12 +107,21 @@ function drawLook(
 }
 
 /** It floating, its foot at (x, y), `k` pixels to a unit: a picture's painter draws it (story/comic/scenery/paint). */
-export const drawLumiwickStill = (
+export function drawLumiwickStill(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   k: number,
-) => drawLook(ctx, false, { x, y, k, density: Math.ceil(k) });
+) {
+  const design = bossRedesignOf("emberwing");
+  if (!design) return drawLook(ctx, false, { x, y, k, density: Math.ceil(k) });
+  const { build } = design,
+    cue = guideCue(false),
+    P = lumiwickPose(cue);
+  build.temper?.settle(P, cue);
+  const { placements } = lumiwickPlacements(P, 1, undefined, build);
+  drawStill(ctx, design.pieces(), placements, { x, y, k });
+}
 
 /** One look as a picture's URL. */
 function paintGuide(exposed: boolean) {

@@ -3,47 +3,48 @@
  * (chapter 5, before the Keeper): it stands in the middle as a shape of
  * light, and whatever is in front of it goes white.
  */
+import { canvas2d } from "../../../../app/canvas2d";
+import { drawPrismellStill } from "../../../../boss-prismell";
 import { FRAME } from "../vale-frame";
 import { bloom, css, trace, type Ctx } from "./brush";
-import { rod } from "./gardens-build";
 import { PROM } from "./promenade-palette";
 
 /** The shape's picture: a shell's dome somewhere in the light. */
 export const LIGHT_SHAPE = { w: 900, h: 800 } as const;
 
-/** Prismell's outline from the side, `grow` px fatter: shell, foot, head, antennae. */
-function outline(c: Ctx, grow: number) {
+/** Where Prismell stands in it, looking left, and how big: as it does once
+ *  the light has faded and it is there (chapter-5-atrium.ts). */
+const STANDS = { x: LIGHT_SHAPE.w / 2, foot: 698, k: 2.55 } as const;
+const LOOKS_LEFT = 6;
+
+/** A picture of its size, for its outline. */
+function surface(what: string) {
   const { w, h } = LIGHT_SHAPE;
-  const foot = h - 90,
-    x = w / 2;
-  const ball = (bx: number, by: number, rx: number, ry = rx) => {
-    c.beginPath();
-    c.ellipse(bx, by, rx + grow, ry + grow, 0, 0, Math.PI * 2);
-    c.fill();
-  };
-  ball(x + 75, foot - 225, 205, 210);
-  // The foot, long and low, to a tip behind.
-  c.beginPath();
-  c.moveTo(x - 190, foot - 95 - grow);
-  c.quadraticCurveTo(x - 170, foot + grow, x - 40, foot + grow);
-  c.lineTo(x + 270 + grow, foot + grow);
-  c.quadraticCurveTo(x + 320 + grow, foot - 30, x + 250, foot - 55 - grow);
-  c.quadraticCurveTo(x + 40, foot - 110, x - 60, foot - 190);
-  c.closePath();
-  c.fill();
-  ball(x - 195, foot - 160, 105);
-  c.lineCap = "round";
-  for (const [tx, ty] of [
-    [-235, -345],
-    [-165, -365],
-  ] as const) {
-    c.beginPath();
-    c.moveTo(x - 195, foot - 230);
-    c.quadraticCurveTo(x + tx + 14, foot - 290, x + tx, foot + ty);
-    rod(c, 22 + grow * 2, String(c.strokeStyle));
-    ball(x + tx, foot + ty, 21);
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  return { canvas, c: canvas2d(canvas, `the shape of light: ${what}`) };
+}
+
+/** The boss's own drawing, whichever it is, all in one color. */
+function inColor(boss: HTMLCanvasElement, color: string) {
+  const { canvas, c } = surface(color);
+  c.drawImage(boss, 0, 0);
+  c.globalCompositeOperation = "source-in";
+  c.fillStyle = color;
+  c.fillRect(0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+/** The outline `grow` px fatter: laid round itself in a ring. */
+function halo(c: Ctx, shape: HTMLCanvasElement, grow: number) {
+  const turns = grow ? 24 : 1;
+  for (let i = 0; i < turns; i++) {
+    const a = (i / turns) * Math.PI * 2;
+    c.drawImage(shape, Math.cos(a) * grow, Math.sin(a) * grow, ...SHAPE_SIZE);
   }
 }
+const SHAPE_SIZE = [LIGHT_SHAPE.w, LIGHT_SHAPE.h] as const;
 
 /** Prismell, too bright to look at: its outline is all there is to see. */
 export function lightShape(c: Ctx) {
@@ -67,14 +68,16 @@ export function lightShape(c: Ctx) {
     c.fill();
   }
   c.restore();
+  const boss = surface("Prismell");
+  drawPrismellStill(boss.c, STANDS.x, STANDS.foot, STANDS.k, LOOKS_LEFT);
   c.save();
   for (const [grow, blur, col, a] of [
-    [20, 12, PROM.goldLit, 0.85],
+    [9, 13, PROM.goldLit, 0.4],
     [0, 4, PROM.white, 1],
   ] as const) {
     c.filter = `blur(${blur}px)`;
-    c.fillStyle = c.strokeStyle = css(col, a);
-    outline(c, grow);
+    c.globalAlpha = a;
+    halo(c, inColor(boss.canvas, css(col)), grow);
   }
   c.restore();
 }

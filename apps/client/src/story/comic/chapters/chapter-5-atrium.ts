@@ -93,7 +93,7 @@ const itSoundedSad: ComicPanel = {
     ms: 5600,
   },
   actors: [
-    ...atTheDoors(18.2, [54, 63, 73, 84]).map((a, i) => ({
+    ...atTheDoors(18.2, [52.5, 63.5, 74, 85]).map((a, i) => ({
       ...a,
       tag: false,
       begins: { x: 22 },
@@ -210,7 +210,7 @@ const veryWarm: ComicPanel = {
       spot: { x: 70, bottom: 0, height: 96 },
       motion: { kind: "falter", at: 5300, low: 0.6 },
     },
-    { ...YUZU, spot: { x: 46, bottom: 8, height: 15 } },
+    { ...YUZU, spot: { x: 46, bottom: 8, height: 20 } },
   ],
   cues: [
     { at: 200, cue: "shellHum", volume: 0.6 },
@@ -270,7 +270,7 @@ const noPhotos: ComicPanel = {
       spot: { x: 74, bottom: 0, height: 106 },
       motion: { kind: "fade", at: 300 },
     },
-    { ...YUZU, spot: { x: 53, bottom: 12.5, height: 12 } },
+    { ...YUZU, spot: { x: 53, bottom: 12.5, height: 16 } },
   ],
   sounds: [
     {
@@ -338,7 +338,7 @@ const turnItDown: ComicPanel = {
     at: 3000,
     ms: 2600,
   },
-  props: [{ ...YUZU, spot: { x: 44, bottom: 9, height: 14 } }],
+  props: [{ ...YUZU, spot: { x: 44, bottom: 9, height: 18.5 } }],
   cues: [{ at: 4300, cue: "glassTink", volume: 0.7 }],
   actors: [
     {

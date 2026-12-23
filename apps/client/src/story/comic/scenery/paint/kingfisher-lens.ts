@@ -152,6 +152,83 @@ function branch(c: Ctx) {
   }
 }
 
+/** One of the crest's vanes: its foot's two ends, its tip, and how far each
+ *  side swells out on the way there. */
+interface Vane {
+  foot: readonly [Spot, Spot];
+  tip: Spot;
+  swell: readonly [Spot, Spot];
+}
+const CREST: readonly Vane[] = [
+  {
+    foot: [
+      [-10, -160],
+      [62, -150],
+    ],
+    tip: [22, -292],
+    swell: [
+      [-34, -218],
+      [62, -214],
+    ],
+  },
+  {
+    foot: [
+      [-58, -120],
+      [24, -160],
+    ],
+    tip: [-72, -284],
+    swell: [
+      [-104, -206],
+      [2, -226],
+    ],
+  },
+  {
+    foot: [
+      [-82, -70],
+      [-28, -150],
+    ],
+    tip: [-168, -222],
+    swell: [
+      [-142, -122],
+      [-76, -200],
+    ],
+  },
+];
+
+/** Broad glass, a lead rib up its middle and two pale spots beside it. */
+function crestVane(c: Ctx, { foot: [a, b], tip, swell: [left, right] }: Vane) {
+  piece(
+    c,
+    (g) => {
+      g.beginPath();
+      g.moveTo(...a);
+      g.quadraticCurveTo(...left, ...tip);
+      g.quadraticCurveTo(...right, ...b);
+      g.closePath();
+    },
+    GLASS.blueLit,
+    5,
+  );
+  const root: Spot = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const along = (t: number, aside: number): Spot => [
+    root[0] + (tip[0] - root[0]) * t - (tip[1] - root[1]) * aside,
+    root[1] + (tip[1] - root[1]) * t + (tip[0] - root[0]) * aside,
+  ];
+  c.beginPath();
+  c.moveTo(...root);
+  c.lineTo(...along(0.86, 0));
+  leading(c, 3.5);
+  for (const [t, aside] of [
+    [0.44, 0.13],
+    [0.6, -0.1],
+  ] as const) {
+    c.beginPath();
+    c.arc(...along(t, aside), 6.5, 0, TAU);
+    c.fillStyle = css(mix(GLASS.beak, PROM.white, 0.35));
+    c.fill();
+  }
+}
+
 /** The bird, sitting on the branch and looking right, as Halcyra does. */
 function kingfisher(c: Ctx) {
   // Tail and feet first, then the body, the wing, the head over them.
@@ -205,25 +282,8 @@ function kingfisher(c: Ctx) {
       5,
     );
   }
-  // The crest, standing up and back.
-  for (const pts of [
-    [
-      [-64, -118],
-      [-150, -176],
-      [-44, -160],
-    ],
-    [
-      [-52, -146],
-      [-108, -248],
-      [-10, -178],
-    ],
-    [
-      [-20, -168],
-      [-26, -276],
-      [34, -172],
-    ],
-  ] as const)
-    piece(c, shape(pts), GLASS.blueLit, 5);
+  // The crest, standing up and back: the far vane first.
+  for (const vane of CREST) crestVane(c, vane);
   const head = (g: Ctx) => {
     g.beginPath();
     g.arc(6, -86, 96, 0, TAU);

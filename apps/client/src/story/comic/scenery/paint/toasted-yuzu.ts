@@ -1,8 +1,10 @@
 /**
- * The yuzu Sunbara brings Prismell (chapter 5): a whole one, its skin
- * dimpled, with the brown stripe a prism lance left across it.
+ * The yuzu Sunbara brings Prismell (chapter 5): one like the one on its head
+ * (champion-redesign/sunbara.ts), a fruit that is a sun, with the brown
+ * stripe a prism lance left across it.
  */
 import {
+  bloom,
   castShade,
   clamp01,
   css,
@@ -16,17 +18,50 @@ import {
   type RGB,
 } from "./brush";
 
-export const YUZU = { w: 200, h: 200 } as const;
+export const YUZU = { w: 280, h: 264 } as const;
 const PEEL: RGB = [246, 158, 38];
 const PEEL_LIT: RGB = [255, 214, 96];
 const TOAST: RGB = [120, 64, 26];
 const LEAF: RGB = [92, 156, 62];
-const FRUIT = { x: 100, y: 118, r: 66 } as const;
+const RAY: RGB = [255, 206, 92];
+const FRUIT = { x: 140, y: 178, r: 66 } as const;
+/** Its rays, as on the head's: how many, and how far out (of its radius)
+ *  their feet, their sides and their tips are. */
+const RAYS = {
+  count: 10,
+  foot: 0.19,
+  root: 0.24,
+  side: 0.5,
+  tip: 0.76,
+} as const;
 
 const round = (c: Ctx) => {
   c.beginPath();
   c.ellipse(FRUIT.x, FRUIT.y, FRUIT.r, FRUIT.r * 0.94, 0, 0, Math.PI * 2);
 };
+
+/** Short soft rays all round it, none under: there it lies on the floor. */
+function rays(c: Ctx) {
+  const { x, y, r } = FRUIT,
+    step = (Math.PI * 2) / RAYS.count;
+  const at = (angle: number, out: number) =>
+    [x + Math.cos(angle) * (r + out), y + Math.sin(angle) * (r + out)] as const;
+  c.beginPath();
+  for (let i = 0; i < RAYS.count; i++) {
+    const a = i * step - Math.PI / 2,
+      under = Math.sin(a) > 0.7;
+    const p = (off: number, out: number) => at(a + off, under ? 0 : out * r);
+    c.lineTo(...p(-step / 2, RAYS.foot));
+    c.quadraticCurveTo(...p(-0.17, RAYS.root), ...p(-0.12, RAYS.side));
+    c.quadraticCurveTo(...p(-0.07, RAYS.tip), ...p(0, RAYS.tip));
+    c.quadraticCurveTo(...p(0.07, RAYS.tip), ...p(0.12, RAYS.side));
+    c.quadraticCurveTo(...p(0.17, RAYS.root), ...p(step / 2, RAYS.foot));
+  }
+  c.closePath();
+  c.fillStyle = css(RAY);
+  c.fill();
+  ink(c, 3);
+}
 
 export function toastedYuzu(c: Ctx) {
   const { x, y, r } = FRUIT;
@@ -35,6 +70,8 @@ export function toastedYuzu(c: Ctx) {
     g.ellipse(x, y + r * 0.92, r * 0.9, r * 0.17, 0, 0, Math.PI * 2);
     g.fill();
   });
+  bloom(c, x, y - 12, r + 60, r + 32, PEEL_LIT, 0.35);
+  rays(c);
   const dimples = rng(5);
   const pits = Array.from({ length: 46 }, () => {
     const a = dimples() * Math.PI * 2,

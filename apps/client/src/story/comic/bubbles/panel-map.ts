@@ -4,7 +4,7 @@
  * it is to cover each. Read from the panel as it stands once its camera has
  * come to rest (at-rest.ts).
  */
-import type { FaceSpot } from "../cast/guest";
+import type { FacePlace, FaceSpot } from "../cast/guest";
 import { SOLID_ALPHA } from "../figure-box";
 import { bodyOf, type Solid } from "./figure-body";
 import type { Point } from "./oval";
@@ -175,21 +175,23 @@ function rowsOf(solid: Solid, { across, down }: Grid) {
   return { first, last };
 }
 
-/** Where its head is, and how far down the figure its mouth. */
+/** Where its head is, how far down the figure its mouth, and how far along
+ *  it a tail comes down, where the figure says. */
 function headIn(
   { dataset }: HTMLCanvasElement,
   { left, right, top, bottom }: FaceSpot,
-): FaceSpot & { mouth: number } {
+): FaceSpot & { mouth: number; aim?: number } {
   const across = (share: number) => left + (right - left) * share;
   const down = (share: number) => top + (bottom - top) * share;
   if (dataset.face) {
-    const face = JSON.parse(dataset.face) as FaceSpot;
+    const face = JSON.parse(dataset.face) as FacePlace;
     return {
       left: across(face.left),
       right: across(face.right),
       top: down(face.top),
       bottom: down(face.bottom),
       mouth: down((face.top + face.bottom) / 2),
+      aim: face.aim === undefined ? undefined : across(face.aim),
     };
   }
   const head = dataset.over === undefined ? HEAD : OVER;
@@ -274,6 +276,7 @@ function figureOf(
   const reached: Solid = canvas.dataset.face
     ? (x, y) => faces.has(y * grid.across + x)
     : solid;
+  const middle = box.aim === undefined ? share(0.5) : Math.round(box.aim);
   const headBox = inPx({ left, right, top: box.top, bottom: box.bottom });
   return {
     who: canvas.dataset.who ?? "",
@@ -283,8 +286,8 @@ function figureOf(
         : Number(canvas.dataset.actor),
     echo: canvas.dataset.echo !== undefined,
     faceless,
-    mouth: middleOf(share(0.5), box.mouth),
-    brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),
+    mouth: middleOf(middle, box.mouth),
+    brow: middleOf(middle, box.top + (box.mouth - box.top) * 0.45),
     head: head.map(([x, y]) => middleOf(x, y)),
     headBox,
     coversIn: canvas.dataset.face ? headBox : inPx(boxRound(solid, grid)),

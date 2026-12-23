@@ -370,7 +370,7 @@ const nobodyKnowsWhy: ComicPanel = {
     {
       ...YOU_BY_THE_DOOR,
       tag: false,
-      spot: { x: 86, bottom: 14, height: 44 },
+      spot: { x: 83.5, bottom: 14, height: 44 },
     },
     {
       ...MADAME_SUNNY,

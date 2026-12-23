@@ -30,6 +30,8 @@ import {
   turned,
   type Affine,
 } from "./boss-redesign/kit/affine";
+import { drawStill } from "./boss-redesign/kit/still";
+import { bossRedesignOf } from "./boss-redesign/registry";
 import {
   TODAY,
   type Phase,
@@ -454,7 +456,7 @@ export function prismellPlacements(
   // its shade stays on the floor, whatever way it leans
   if (build.ground)
     put(
-      "ground",
+      FLOOR_SHADE,
       build.ground(v),
       scaled(PRISMELL_SCALE * (F.m ? -1 : 1), PRISMELL_SCALE),
       0,
@@ -756,15 +758,26 @@ function drawPlaced(
   }
 }
 
-/** Prismell at rest at three-quarter, without its glows: its shape. */
+/** The image of its shade on the floor, which is no part of its shape. */
+const FLOOR_SHADE = "ground";
+/** Prismell at rest without its glows, its shape: at three-quarter, or in
+ *  another `facing` (prismellFacing). Drawn as the game draws it now. */
 export function drawPrismellStill(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
   k: number,
+  facing = 1,
 ) {
-  const placed = prismellPlacements(prismellPose(prismellRestCue(false)), 1, 1);
-  drawPlaced(ctx, placed.images, cx, cy, k);
+  const cue = prismellRestCue(false),
+    P = prismellPose(cue),
+    design = bossRedesignOf("prismatail");
+  design?.build.temper?.settle(P, cue);
+  const images = prismellPlacements(P, facing, 1, design?.build).images.filter(
+    ({ key }) => key !== FLOOR_SHADE,
+  );
+  if (design) drawStill(ctx, design.pieces(), images, { x: cx, y: cy, k });
+  else drawPlaced(ctx, images, cx, cy, k);
 }
 
 /**

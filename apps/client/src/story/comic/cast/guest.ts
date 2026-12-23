@@ -107,6 +107,11 @@ export interface FaceSpot {
   top: number;
   bottom: number;
 }
+/** A face, and where along the figure a tail comes down to it, when what
+ *  stands on its head (a snail's feelers) is over its middle. */
+export interface FacePlace extends FaceSpot {
+  aim?: number;
+}
 
 export interface Guest {
   /**
@@ -120,7 +125,7 @@ export interface Guest {
    * Where its face is, seen from the front and looking left, when that
    * isn't at its top: a bubble's tail goes there (bubbles/panel-map.ts).
    */
-  face?: { front: FaceSpot; side: FaceSpot };
+  face?: { front: FacePlace; side: FacePlace };
   /** A thing, with no face to keep clear (the Storm Twins' ribbon). */
   faceless?: true;
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */

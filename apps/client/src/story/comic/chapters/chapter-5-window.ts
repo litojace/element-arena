@@ -17,8 +17,8 @@ const HALCYRA: ComicActor = {
  *  facing left, its handle turns.) */
 const LENS = { picture: "polish-lens", width: 25 } as const;
 const IN_WING = {
-  right: { ...LENS, tucked: true, x: 4.6, up: -5.5, tilt: 125 },
-  left: { ...LENS, tucked: true, x: 3, up: -3.5, tilt: -25 },
+  right: { ...LENS, tucked: true, x: 9, up: -10, tilt: 125 },
+  left: { ...LENS, tucked: true, x: 7, up: -9, tilt: -25 },
 } as const;
 /** When the lens goes from one to the other. */
 const HANDED_OVER = 1500;

@@ -14,8 +14,8 @@ export const CLOTH_ON_BEAK: ThingInHand = {
 /** Put down for a word: its pinch is under the near wing. */
 export const CLOTH_IN_WING: ThingInHand = {
   picture: "polish-cloth",
-  x: 0,
-  up: -5,
+  x: 7,
+  up: -8,
   width: 18,
   tilt: -25,
   tucked: true,

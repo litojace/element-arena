@@ -8,7 +8,7 @@ import { CRAGMUFF_GUEST } from "./cragmuff";
 import { DRIFTDOCK } from "./driftdock";
 import { GARDENS_PEOPLE } from "./gardens-people";
 import { HEIGHTS_RESIDENTS } from "./heights-residents";
-import type { FaceSpot, Guest } from "./guest";
+import type { FacePlace, Guest } from "./guest";
 import { INKPURR_GUESTS } from "./inkpurr";
 import { PRISMELL_GUEST } from "./prismell";
 import { PROMENADE_PEOPLE } from "./promenade-people";
@@ -58,18 +58,23 @@ export function isFaceless(who: string): boolean {
   return faceless === true;
 }
 
+/** A face's place on a figure that has turned the other way. */
+const mirrored = ({ left, right, aim, ...rows }: FacePlace): FacePlace => ({
+  ...rows,
+  left: 1 - right,
+  right: 1 - left,
+  ...(aim === undefined ? {} : { aim: 1 - aim }),
+});
+
 /** Where someone's face is once their panel has played, unless it is at their
  *  top. */
-export function faceOf(actor: ComicActor): FaceSpot | undefined {
+export function faceOf(actor: ComicActor): FacePlace | undefined {
   const { who } = actor;
   const facing = finalFacing(actor);
   if (!isGuest(who) || facing === "up") return undefined;
   const { face }: Guest = GUESTS[who];
   if (!face || facing === "down") return face?.front;
-  const { left, right, ...rows } = face.side;
-  return facing === "left"
-    ? face.side
-    : { ...rows, left: 1 - right, right: 1 - left };
+  return facing === "left" ? face.side : mirrored(face.side);
 }
 
 /** A speaker's name and element (lowercase), for its name tag. */
