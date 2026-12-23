@@ -1130,7 +1130,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.grandmaster": "特级大师",
   "shop.title.international-grandmaster": "国际特级大师",
   "shop.title.legendary-grandmaster": "传奇特级大师",
-  "shop.title.wingbreaker": "破翼者",
+  "shop.title.wingbreaker": "折翼者",
   "shop.title.lone-phoenix": "孤独凤凰",
   "shop.title.green-thumb": "园艺能手",
   "shop.title.master-grower": "种植大师",
