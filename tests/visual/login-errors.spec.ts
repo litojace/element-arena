@@ -19,14 +19,21 @@ import { layoutProblems } from "./ui-measure";
 const LOCALES_TESTED = Object.keys(MESSAGES) as (keyof typeof MESSAGES)[];
 const RAW = "Raw English from the service";
 type Step = "__signIn" | "__signUp" | "__recover" | "__guest";
-const refuse = (page: Page, step: Step, error: object) =>
+/** The service's client answers `step` with this error, a real Error. */
+const refuse = (
+  page: Page,
+  step: Step,
+  { name = "AuthApiError", ...rest }: { name?: string } & object,
+) =>
   page.evaluate(
-    ({ step, error }) =>
-      ((window as unknown as Record<string, unknown>)[step] = {
+    ({ step, message, more }) => {
+      const error = Object.assign(new Error(message), more);
+      (window as unknown as Record<string, unknown>)[step] = {
         data: { user: null, session: null },
         error,
-      }),
-    { step, error: { name: "AuthApiError", message: RAW, ...error } },
+      };
+    },
+    { step, message: RAW, more: { name, ...rest } },
   );
 
 type Words = (typeof MESSAGES)["en"];

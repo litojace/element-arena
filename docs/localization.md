@@ -207,6 +207,12 @@ What English lines must stay word for word (owner, 4 Dec 2026):
   shows `error.message` of a raw error. Notes for whoever runs the server
   (its database, its setup) never reach a player
   (`tests/unit/api-problem.test.ts`).
+- **A refused login step** (`auth/auth-problem.ts`): the login service's
+  error codes each have a line (`welcome.auth.problem.*`), two rows at most
+  on a 667×375 phone; a code without one reads the general line. A line
+  never says more than the service did: a wrong password and an unknown
+  address read the same (`tests/unit/auth-problem.test.ts`,
+  `tests/visual/login-errors.spec.ts`).
 - **Lines that mirror `packages/shared`** (skills, combos, passives, rites,
   roles, bios, skins, sets, collections, raid and Spire data): change the
   data and the line together, word for word, every number as it was
