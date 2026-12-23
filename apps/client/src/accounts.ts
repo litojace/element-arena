@@ -129,7 +129,8 @@ import {
   type FriendsScreen,
 } from "./screens/friends";
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
-import { problemLine } from "./net/api-problem";
+import { authLine } from "./auth/auth-problem";
+import { ApiProblem, problemLine } from "./net/api-problem";
 import { askApi } from "./net/api-request";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
@@ -1330,8 +1331,11 @@ export class AccountUI {
         console.warn("[apple] couldn't keep the sign-in token", reason),
       );
     } catch (error) {
-      message.textContent =
-        error instanceof Error ? error.message : t("welcome.auth.appleFailed");
+      message.textContent = authLine(
+        error,
+        "signing in with Apple",
+        t("welcome.auth.appleFailed"),
+      );
     }
   }
   /**
@@ -1343,7 +1347,7 @@ export class AccountUI {
     await this.hooks.beforeSignOut();
     const result = await this.client?.auth.signOut({ scope: "local" });
     if (result?.error && !afterDelete) {
-      this.hooks.notify(result.error.message);
+      this.hooks.notify(authLine(result.error, "signing out"));
       return;
     }
     storage.removeItem(storageKey);
@@ -1488,7 +1492,12 @@ export class AccountUI {
         provider: "apple",
         options: { redirectTo: authRedirectUrl(site, "auth-callback") },
       });
-      if (error) message.textContent = error.message;
+      if (error)
+        message.textContent = authLine(
+          error,
+          "signing in with Apple",
+          t("welcome.auth.appleFailed"),
+        );
     };
     if (appleOffered) {
       const appleButton = element<HTMLButtonElement>("auth-apple");
@@ -1528,9 +1537,7 @@ export class AccountUI {
         );
         button.disabled = false;
         if (error) {
-          message.textContent = /anonymous/i.test(error.message)
-            ? t("welcome.auth.guest.off")
-            : error.message;
+          message.textContent = authLine(error, "starting as a guest");
           return;
         }
         await this.setSession(data.session);
@@ -1627,8 +1634,7 @@ export class AccountUI {
           await this.emailSent("unconfirmed", email, resendSignup, false);
           return;
         }
-        message.textContent =
-          error instanceof Error ? error.message : t("welcome.auth.failed");
+        message.textContent = authLine(error, `the ${mode} form`);
       } finally {
         submit.disabled = false;
       }
@@ -1655,7 +1661,12 @@ export class AccountUI {
     await showEmailSent({
       kind,
       email,
-      resend: async () => (await resend()).error?.message,
+      resend: async () => {
+        const { error } = await resend();
+        return error
+          ? authLine(error, "sending an email again", t("welcome.sent.failed"))
+          : undefined;
+      },
     });
   }
   /**
@@ -1664,15 +1675,18 @@ export class AccountUI {
    */
   private async saveNewPassword(password: string, message: HTMLElement) {
     if (!this.linkReset) {
-      if (!this.session) throw new Error(t("welcome.auth.reset.needLink"));
+      if (!this.session)
+        throw new ApiProblem(t("welcome.auth.reset.needLink"), true);
       const result = await this.client!.auth.updateUser({ password });
       if (result.error) throw result.error;
     } else {
       const result = await this.linkReset(password);
       if (result === "expired") this.linkReset = undefined;
-      if (result === "expired") throw new Error(t("welcome.link.expired.text"));
-      if (result === "failed") throw new Error(t("welcome.link.failed.text"));
-      if (result !== "done") throw new Error(result.message);
+      if (result === "expired")
+        throw new ApiProblem(t("welcome.link.expired.text"), true);
+      if (result === "failed")
+        throw new ApiProblem(t("welcome.link.failed.text"), true);
+      if (result !== "done") throw new ApiProblem(result.message, true);
       this.linkReset = undefined;
     }
     message.textContent = t("welcome.auth.reset.done");
@@ -2440,7 +2454,7 @@ export class AccountUI {
             { email },
             { emailRedirectTo },
           );
-          if (error) throw new Error(error.message);
+          if (error) throw new Error(authLine(error, "changing the email"));
           // The popup says where the link went; no line under the form.
           void this.emailSent(
             this.account?.guest ? "save" : "change",

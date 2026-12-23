@@ -70,10 +70,25 @@ export const welcome = {
     "That name isn't allowed. Please choose another.",
   "welcome.auth.wait": "One sec…",
   "welcome.auth.created": "Account created! You're signed in.",
+  "welcome.auth.problem.wrong":
+    "Email or password doesn't match. Check both and try again.",
+  "welcome.auth.problem.inUse":
+    "That email already has an account. Log in with it, or use another email.",
+  "welcome.auth.problem.weak":
+    "That password is too easy to guess. Make it longer, or mix in numbers and symbols.",
+  "welcome.auth.problem.leaked":
+    "That password has shown up in a data leak, so it isn't safe. Pick a different one.",
+  "welcome.auth.problem.samePassword":
+    "That's the password you already have. Pick a new one.",
+  "welcome.auth.problem.email":
+    "That email won't work here. Check it for typos, or use another one.",
+  "welcome.auth.problem.tries":
+    "Too many tries. Take a snack break and try again in a few minutes.",
+  "welcome.auth.problem.emails":
+    "Too many emails in a row. Give it a while, then try again.",
   "welcome.auth.reset.needLink":
     "Open the password recovery link from your email first.",
   "welcome.auth.reset.done": "Password updated.",
-  "welcome.auth.failed": "Sign-in didn't work.",
   "welcome.auth.profileFailed": "Couldn't load your profile.",
 
   // The account corner.

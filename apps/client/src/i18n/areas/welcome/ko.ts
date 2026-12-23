@@ -58,10 +58,25 @@ const lines: Lines<typeof welcome> = {
     "그 이름은 쓸 수 없어요. 다른 이름을 골라 주세요.",
   "welcome.auth.wait": "잠시만요…",
   "welcome.auth.created": "계정이 만들어졌어요. 로그인 완료!",
+  "welcome.auth.problem.wrong":
+    "이메일이나 비밀번호가 맞지 않아요. 둘 다 확인하고 다시 해 보세요.",
+  "welcome.auth.problem.inUse":
+    "이미 가입된 이메일이에요. 이 이메일로 로그인하거나 다른 이메일을 써 주세요.",
+  "welcome.auth.problem.weak":
+    "너무 쉬운 비밀번호예요. 더 길게 하거나 숫자와 기호를 섞어 주세요.",
+  "welcome.auth.problem.leaked":
+    "유출된 적이 있는 비밀번호라 안전하지 않아요. 다른 걸로 골라 주세요.",
+  "welcome.auth.problem.samePassword":
+    "지금 쓰는 비밀번호예요. 새 비밀번호를 골라 주세요.",
+  "welcome.auth.problem.email":
+    "쓸 수 없는 이메일이에요. 오타가 없는지 확인하거나 다른 이메일을 써 주세요.",
+  "welcome.auth.problem.tries":
+    "너무 많이 시도했어요. 몇 분 쉬었다가 다시 해 보세요.",
+  "welcome.auth.problem.emails":
+    "이메일을 너무 많이 보냈어요. 잠시 후 다시 해 보세요.",
   "welcome.auth.reset.needLink":
     "먼저 이메일의 비밀번호 복구 링크를 열어 주세요.",
   "welcome.auth.reset.done": "비밀번호를 바꿨어요.",
-  "welcome.auth.failed": "로그인하지 못했어요.",
   "welcome.auth.profileFailed": "프로필을 불러오지 못했어요.",
   "welcome.nav.shopCoins": "상점: 코인 {coins}개",
   "welcome.nav.shopUnlimited": "상점: 코인 무제한",

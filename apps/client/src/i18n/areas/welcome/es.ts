@@ -58,10 +58,25 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "Ese nombre no se permite. Elige otro, porfa.",
   "welcome.auth.wait": "Un momentito…",
   "welcome.auth.created": "Cuenta creada. Ya iniciaste sesión.",
+  "welcome.auth.problem.wrong":
+    "El correo o la contraseña no coinciden. Revisa los dos e inténtalo otra vez.",
+  "welcome.auth.problem.inUse":
+    "Ese correo ya tiene una cuenta. Inicia sesión con él o usa otro correo.",
+  "welcome.auth.problem.weak":
+    "Esa contraseña es muy fácil de adivinar. Hazla más larga o agrega números y símbolos.",
+  "welcome.auth.problem.leaked":
+    "Esa contraseña apareció en una filtración de datos y no es segura. Elige otra.",
+  "welcome.auth.problem.samePassword":
+    "Esa es la contraseña que ya tienes. Elige una nueva.",
+  "welcome.auth.problem.email":
+    "Ese correo no sirve aquí. Revisa que esté bien escrito o usa otro.",
+  "welcome.auth.problem.tries":
+    "Demasiados intentos. Tómate un descanso y prueba otra vez en unos minutos.",
+  "welcome.auth.problem.emails":
+    "Demasiados correos seguidos. Espera un rato y vuelve a intentarlo.",
   "welcome.auth.reset.needLink":
     "Primero abre el enlace de recuperación de tu email.",
   "welcome.auth.reset.done": "Contraseña actualizada.",
-  "welcome.auth.failed": "No se pudo iniciar sesión.",
   "welcome.auth.profileFailed": "No se pudo cargar tu perfil.",
   "welcome.nav.shopCoins": "Tienda: {coins} monedas",
   "welcome.nav.shopUnlimited": "Tienda: monedas ilimitadas",

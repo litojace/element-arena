@@ -57,10 +57,25 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "Tên này không được. Chọn tên khác nha.",
   "welcome.auth.wait": "Chờ xíu…",
   "welcome.auth.created": "Tạo tài khoản xong. Bạn đã đăng nhập.",
+  "welcome.auth.problem.wrong":
+    "Email hoặc mật khẩu chưa đúng. Kiểm tra lại cả hai nha.",
+  "welcome.auth.problem.inUse":
+    "Email này đã có tài khoản rồi. Đăng nhập bằng email này, hoặc dùng email khác nha.",
+  "welcome.auth.problem.weak":
+    "Mật khẩu này dễ đoán quá. Đặt dài hơn, hoặc thêm số và ký hiệu nha.",
+  "welcome.auth.problem.leaked":
+    "Mật khẩu này từng bị lộ trên mạng nên không an toàn. Chọn mật khẩu khác nha.",
+  "welcome.auth.problem.samePassword":
+    "Đây là mật khẩu bạn đang dùng. Chọn mật khẩu mới nha.",
+  "welcome.auth.problem.email":
+    "Không dùng được email này. Xem lại có gõ sai không, hoặc dùng email khác nha.",
+  "welcome.auth.problem.tries":
+    "Bạn thử nhiều lần quá rồi. Nghỉ tay vài phút rồi thử lại nha.",
+  "welcome.auth.problem.emails":
+    "Gửi nhiều email quá rồi. Đợi một lúc rồi thử lại nha.",
   "welcome.auth.reset.needLink":
     "Mở link khôi phục mật khẩu trong email trước nha.",
   "welcome.auth.reset.done": "Đã đổi mật khẩu.",
-  "welcome.auth.failed": "Đăng nhập không thành công.",
   "welcome.auth.profileFailed": "Không tải được hồ sơ của bạn.",
   "welcome.nav.shopCoins": "Shop: {coins} xu",
   "welcome.nav.shopUnlimited": "Shop: xu vô hạn",

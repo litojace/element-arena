@@ -27,8 +27,12 @@ export class ApiProblem extends Error {
 }
 
 const ID = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi;
+const EMAIL = /[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g;
+/** Words as the console may keep them: no player's id or address. */
+const scrub = (text: string) =>
+  text.replace(ID, ":id").replace(EMAIL, ":email");
 /** A path as the console may keep it: no player's id, no query. */
-const forLog = (path: string) => path.replace(/\?.*$/, "").replace(ID, ":id");
+const forLog = (path: string) => scrub(path.replace(/\?.*$/, ""));
 
 /** No answer from the server: offline, or the server is away. */
 export function unreachable(path: string, cause: unknown) {
@@ -72,7 +76,9 @@ function reasonOf(error: unknown) {
     ?.issues;
   if (Array.isArray(issues))
     return `reply's shape: ${issues.map((i) => `${i.path.join(".")} ${i.code}`).join(", ")}`;
-  return error instanceof Error
-    ? `${error.name}: ${error.message}`
-    : String(error);
+  const { name, message, code } = (error ?? {}) as Partial<Error> & {
+    code?: unknown;
+  };
+  if (message === undefined) return scrub(String(error));
+  return scrub([name, code, message].filter(Boolean).join(": "));
 }

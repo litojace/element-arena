@@ -58,9 +58,24 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "その名前は使えないよ。別の名前にしてね。",
   "welcome.auth.wait": "ちょっと待ってね…",
   "welcome.auth.created": "アカウントができたよ。ログイン済み！",
+  "welcome.auth.problem.wrong":
+    "メールアドレスかパスワードが違うみたい。両方確認してもう一度試してね。",
+  "welcome.auth.problem.inUse":
+    "このメールアドレスはもう登録されてるよ。ログインするか、別のアドレスを使ってね。",
+  "welcome.auth.problem.weak":
+    "このパスワードは簡単すぎるよ。長くするか、数字や記号を混ぜてね。",
+  "welcome.auth.problem.leaked":
+    "このパスワードは過去に流出したことがあって危険だよ。別のものにしてね。",
+  "welcome.auth.problem.samePassword":
+    "それは今のパスワードだよ。新しいものにしてね。",
+  "welcome.auth.problem.email":
+    "このメールアドレスは使えないよ。打ち間違いを確認するか、別のアドレスを使ってね。",
+  "welcome.auth.problem.tries":
+    "試しすぎちゃったみたい。数分休んでからもう一度試してね。",
+  "welcome.auth.problem.emails":
+    "メールを送りすぎたみたい。しばらく待ってからもう一度試してね。",
   "welcome.auth.reset.needLink": "先にメールの再設定リンクを開いてね。",
   "welcome.auth.reset.done": "パスワードを更新したよ。",
-  "welcome.auth.failed": "ログインに失敗したよ。",
   "welcome.auth.profileFailed": "プロフィールを読み込めなかったよ。",
   "welcome.nav.shopCoins": "ショップ：{coins}コイン",
   "welcome.nav.shopUnlimited": "ショップ：コイン無制限",
