@@ -44,6 +44,7 @@ class Avatar:
     tilt: float = 0  # degrees, to the viewer's left
     outline: int = 0  # extra outline: the anime sets' bold line
     shading: float = 0.4
+    mood: str = ""  # the cutout's mood, if not the champion's own face
     smile: Spot | None = None  # an open mouth here, in the cutout
     gem: Spot | None = None  # shine for the jewel here
     flakes: tuple[Spot, ...] = ()
@@ -76,7 +77,8 @@ AVATARS = {
         "sunbara", (0.99, 0.88, 0.78), (0.88, 0.62, 0.56), 1.62, -26, tilt=4, shading=0.55,
     ),
     39: Avatar(
-        "sunbara", (1.0, 0.87, 0.68), (0.98, 0.66, 0.45), 1.66, -34, tilt=-4, outline=4,
+        "sunbara", (1.0, 0.87, 0.68), (0.98, 0.66, 0.45), 1.55, -4, tilt=-8, outline=4,
+        mood="happy",
     ),
     65: Avatar(
         "sunbara", (1.0, 0.86, 0.36), (0.93, 0.60, 0.06), 1.42, 6, tilt=5, outline=2,
@@ -157,6 +159,12 @@ def open_smile(color: np.ndarray, spot: Spot, ink: Color) -> np.ndarray:
     return lay(color, (0.97, 0.50, 0.55), tongue * inside)
 
 
+def chin_edge(x: np.ndarray, chin: tuple[float, float, float, float]) -> np.ndarray:
+    """How low the head reaches at each x."""
+    cx, cy, half, rise = chin
+    return cy - rise * (1 - np.sqrt(np.clip(1 - ((x - cx) / half) ** 2, 0, 1)))
+
+
 def jewel(color: np.ndarray, spot: Spot) -> np.ndarray:
     """Volume and a shine for the jewel: only where its own color is."""
     cx, cy, r = spot
@@ -172,9 +180,9 @@ def jewel(color: np.ndarray, spot: Spot) -> np.ndarray:
 
 def chin_shadow(alpha: np.ndarray, chin: tuple[float, float, float, float]) -> np.ndarray:
     """What the head throws on the body under it."""
-    cx, cy, half, rise = chin
+    cx, _, half, _ = chin
     x, y = grid(alpha.shape)
-    edge = cy - rise * (1 - np.sqrt(np.clip(1 - ((x - cx) / half) ** 2, 0, 1)))
+    edge = chin_edge(x, chin)
     below = np.clip((y - edge) / 2, 0, 1) * np.clip(1 - (y - edge) / 26, 0, 1)
     return blur(below * (np.abs(x - cx) < half), 1.5)
 
@@ -243,14 +251,14 @@ def yuzu(picture: np.ndarray, spot: Spot) -> np.ndarray:
     return lay(picture, (0.45, 0.74, 0.22), filled((SIZE, SIZE), leaf))
 
 
-def bath(picture: np.ndarray, level: float) -> np.ndarray:
-    """Warm water in front of the body, with a bright line where it meets it."""
+def bath(picture: np.ndarray, level: float, body: np.ndarray) -> np.ndarray:
+    """Warm water over the body, which shows through, with a bright waterline."""
     x, y = grid((SIZE, SIZE))
     edge = level + 5 * np.sin(x / 41) + 3 * np.sin(x / 17 + 1)
     under = np.clip((y - edge) / 1.5, 0, 1)
     deep = np.clip((y - edge) / (SIZE - level), 0, 1)[..., None]
     water = np.array((1.0, 0.80, 0.34)) * (1 - deep) + np.array((0.90, 0.54, 0.08)) * deep
-    picture = lay(picture, water, under * 0.82)
+    picture = lay(picture, water, under * (0.82 - 0.34 * body))
     crest = np.clip(1 - np.abs(y - edge) / 3.5, 0, 1)
     for drop, gain in ((44, 0.35), (92, 0.28), (146, 0.22)):
         wave = level + drop + 4 * np.sin(x / 33 + drop)
@@ -260,7 +268,8 @@ def bath(picture: np.ndarray, level: float) -> np.ndarray:
 
 def paint(avatar: Avatar, cutouts: Path) -> Image.Image:
     body = BODIES[avatar.champion]
-    color, alpha = cutout(cutouts / f"{avatar.champion}.png")
+    name = "-".join(filter(None, (avatar.champion, avatar.mood)))
+    color, alpha = cutout(cutouts / f"{name}.png")
     if avatar.smile:
         color = open_smile(color, avatar.smile, body.ink)
     color = lit(color, alpha, body, avatar)
@@ -276,7 +285,7 @@ def paint(avatar: Avatar, cutouts: Path) -> Image.Image:
         picture = lay(picture, body.ink, blur(cv2.dilate(mask, round_), 0.8))
     picture = picture * (1 - mask[..., None]) + laid
     if avatar.water is not None:
-        picture = bath(picture, avatar.water)
+        picture = bath(picture, avatar.water, mask)
     for draw, spots in ((flake, avatar.flakes), (sparkle, avatar.sparkles), (yuzu, avatar.fruit)):
         for spot in spots:
             picture = draw(picture, spot)

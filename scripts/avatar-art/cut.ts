@@ -4,7 +4,10 @@
  * pixels an art unit. scripts/avatar-art/paint.py makes the avatars of them.
  *
  *   npx vite --config tests/visual/vite.config.ts --port 4291 --strictPort
- *   npx tsx scripts/avatar-art/cut.ts <folder> glacelle sunbara
+ *   npx tsx scripts/avatar-art/cut.ts <folder> glacelle sunbara sunbara:happy
+ *
+ * A champion's name alone wears its own face; ":<mood>" one of the rig's
+ * moods (creature-design.ts), saved as <champion>-<mood>.png.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -20,14 +23,15 @@ const AT = 0.55;
  */
 const DRIFTING: Record<string, readonly string[]> = { glacelle: ["wings"] };
 
-const [folder, ...champions] = process.argv.slice(2);
-if (!folder || !champions.length)
-  throw new Error("Usage: cut.ts <folder> <champion> [<champion> ...]");
+const [folder, ...looks] = process.argv.slice(2);
+if (!folder || !looks.length)
+  throw new Error("Usage: cut.ts <folder> <champion>[:<mood>] ...");
 mkdirSync(folder, { recursive: true });
 
 const client = `/@fs${process.cwd()}/apps/client/src/`;
-const orders = champions.map((champion) => ({
-  champion,
+const orders = looks.map((look) => ({
+  champion: look.split(":")[0],
+  mood: look.split(":")[1],
   skin: null,
   pose: "idle",
   at: AT,
@@ -58,7 +62,7 @@ await withPage({ width: 844, height: 390 }, async (page) => {
     { client, orders, zoom: ZOOM, drifting: DRIFTING },
   );
   pictures.forEach((url: string, i: number) => {
-    const file = path.join(folder, `${champions[i]}.png`);
+    const file = path.join(folder, `${looks[i].replace(":", "-")}.png`);
     writeFileSync(file, Buffer.from(url.split(",")[1], "base64"));
     console.log(file);
   });

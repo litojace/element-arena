@@ -152,7 +152,7 @@ They are made from the game's own drawings, each a row of `AVATARS` in
 
 ```bash
 npx vite --config tests/visual/vite.config.ts --port 4291 --strictPort
-npx tsx scripts/avatar-art/cut.ts <cutouts> glacelle sunbara
+npx tsx scripts/avatar-art/cut.ts <cutouts> glacelle sunbara sunbara:happy
 python3 scripts/avatar-art/paint.py <cutouts> <out>
 python3 scripts/import-avatars.py <out>
 ```
