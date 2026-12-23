@@ -290,7 +290,7 @@
   "ultimate": {
    "name": "栗子风暴",
    "icon": "chestnut-storm",
-   "description": "五次栗子爆炸沿瞄准方向推进，越过墙壁：伤害、灼烧加一次推击。",
+   "description": "五次栗子爆炸沿瞄准方向推进，能越过墙壁：造成伤害、灼烧并推开敌人。",
    "kind": "creep",
    "damage": 26,
    "cooldown": 20,
@@ -450,7 +450,7 @@
   "ultimate": {
    "name": "白茫暴雪",
    "icon": "whiteout",
-   "description": "在瞄准处刮起 2.6 秒暴雪：第一阵风冰冻，之后的刺痛。",
+   "description": "在瞄准处刮起 2.6 秒暴雪：第一阵风冻住敌人，之后的风雪持续造成伤害。",
    "kind": "zone",
    "damage": 6,
    "cooldown": 20,
@@ -643,7 +643,7 @@
   "element": "光",
   "elementId": "light",
   "role": "全能战士",
-  "description": "会撒发光粉的毛茸茸小飞蛾。各种距离都能打；点燃一开，压力直接变竞速。",
+  "description": "会撒发光粉的毛茸茸小飞蛾。各种距离都能打；点燃一开，每场战斗都变成抢时间。",
   "color": "#86f0c0",
   "health": 141,
   "speed": 265,
@@ -800,7 +800,7 @@
   "element": "超能",
   "elementId": "psychic",
   "role": "高爆决斗者",
-  "description": "漂浮的三眼猫头鹰。攻击慢而沉重；用第三眼射线、让人沉默的嘘声和羽翼斗篷掌控空间。",
+  "description": "漂浮的三眼猫头鹰。攻击慢而沉重；用第三眼射线、让人放不出技能的噤声和羽翼斗篷掌控空间。",
   "color": "#ff79d2",
   "health": 138,
   "speed": 255,
@@ -824,7 +824,7 @@
     "status": "slow"
    },
    {
-    "name": "嘘声",
+    "name": "噤声",
     "icon": "hush",
     "description": "推开附近的敌人并让他们沉默：1.2 秒内无法使用技能。",
     "kind": "nova",
@@ -880,7 +880,7 @@
   "element": "超能",
   "elementId": "psychic",
   "role": "闪现决斗者",
-  "description": "拿着麻糬木槌的月兔。穿越空间跳跃，正好砸在你头顶上。",
+  "description": "拿着麻薯木槌的月兔。穿越空间跳跃，正好砸在你头顶上。",
   "color": "#d78bff",
   "health": 132,
   "speed": 262,
@@ -888,7 +888,7 @@
   "basic": {
    "name": "木槌敲敲",
    "icon": "mallet-bop",
-   "description": "用麻糬木槌敲一下。",
+   "description": "用麻薯木槌敲一下。",
    "kind": "melee",
    "damage": 14,
    "interval": 0.41
@@ -903,7 +903,7 @@
     "cooldown": 7
    },
    {
-    "name": "捣麻糬",
+    "name": "捣麻薯",
     "icon": "mochi-pound",
     "description": "三连木槌：1.4 秒内再次施放打出下一下。第三下眩晕并击退。",
     "kind": "pound",
@@ -912,9 +912,9 @@
     "status": "stun"
    },
    {
-    "name": "黏黏麻糬",
+    "name": "黏黏麻薯",
     "icon": "sticky-mochi",
-    "description": "黏糊糊的麻糬：第一个被击中的敌人被禁足 0.9 秒（无法冲刺或跳跃）。",
+    "description": "黏糊糊的麻薯：第一个被击中的敌人被禁足 0.9 秒（无法冲刺或跳跃）。",
     "kind": "projectile",
     "damage": 8,
     "cooldown": 13,
@@ -1145,7 +1145,7 @@
    {
     "name": "鬼火",
     "icon": "ghostfire",
-    "description": "三团鬼火，灼烧并照亮目标（照亮）。",
+    "description": "三团鬼火，灼烧目标并附加「照亮」。",
     "kind": "barrage",
     "damage": 6,
     "cooldown": 12,
@@ -1282,7 +1282,7 @@
   "health": 137,
   "speed": 245,
   "reach": 150,
-  "passive": "叶甲",
+  "passive": "叶片护甲",
   "basic": {
    "name": "鳞片横扫",
    "icon": "scale-swipe",
