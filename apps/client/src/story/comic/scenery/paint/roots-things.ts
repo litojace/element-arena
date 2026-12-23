@@ -1,8 +1,8 @@
 /**
  * Small things the finale's cast has about it, each a picture of its own:
  * the yuzu Sunbara lends Fawnfare, the snail that has taken Mossloth for a
- * rock, the leaf Pangrove's sprout opens; the mochi by Fawnfare's nose, its
- * last gray dream, and the ring of light where two of them touch.
+ * rock, the leaf Pangrove's sprout opens; Fawnfare's last gray dream,
+ * and the ring of light where two of them touch.
  */
 import { bloom, css, grain, ink, mix, pen, type Ctx, type RGB } from "./brush";
 import type { ScenerySet } from "./scene-picture";
@@ -121,18 +121,6 @@ function sproutLeaf(c: Ctx) {
   ink(c, 2.4, 0.5);
 }
 
-const MOCHI = { w: 150, h: 100 } as const;
-const RICE: RGB = [255, 250, 242],
-  RICE_SHADE: RGB = [226, 206, 204];
-
-function mochi(c: Ctx) {
-  ball(c, { x: 75, y: 56, rx: 66, ry: 38 }, (away) =>
-    mix(RICE, RICE_SHADE, Math.min(1, away * away)),
-  );
-  ink(c, 3.8, 0.9);
-  bloom(c, 52, 38, 20, 9, [255, 255, 255], 0.8);
-}
-
 const DREAM = { w: 220, h: 170 } as const;
 const DREAM_GRAY: RGB = [150, 148, 162],
   DREAM_LIT: RGB = [206, 204, 214];
@@ -222,7 +210,6 @@ export const ROOTS_THINGS_SET = {
     "lent-yuzu": { ...YUZU, paint: yuzu },
     "resting-snail": { ...SNAIL, paint: snail },
     "sprout-leaf": { ...SPROUT_LEAF, paint: sproutLeaf },
-    "hall-mochi": { ...MOCHI, paint: mochi },
     "gray-dream": { ...DREAM, paint: dream },
     "buzz-cushion": { ...CUSHION, paint: cushion },
     "aura-ring": { ...AURA, paint: auraRing },

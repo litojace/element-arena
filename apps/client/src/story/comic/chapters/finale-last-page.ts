@@ -57,6 +57,17 @@ const CROWD = BY_THE_FOUNTAIN.map(watching).sort(
   (a, b) => b.spot.bottom - a.spot.bottom,
 );
 
+/** And you, before them all, where they stood when it was your first hello. */
+const YOU_AMONG_THEM: ComicActor = {
+  who: "you",
+  pose: "idle",
+  facing: "left",
+  mood: "happy",
+  layer: "mid",
+  tag: true,
+  spot: { x: 59.5, bottom: 13, height: 25 },
+};
+
 const GATE_SHOT = {
   backdrop: "plaza-gate",
   width: 1,
@@ -92,6 +103,7 @@ const itsManners: ComicPanel = {
   },
   actors: [
     ...CROWD,
+    YOU_AMONG_THEM,
     {
       who: "newcomer",
       pose: "idle",

@@ -80,11 +80,6 @@ const HEAP: readonly ComicActor[] = [
     spot: { x: HEAP_AT, bottom: HALL_ROW.near, height: 29, aside: 0.16 },
   },
 ];
-const MOCHI: ComicProp = {
-  picture: "hall-mochi",
-  spot: { x: HEAP_AT, bottom: 5, height: 7, aside: -2.6 },
-  front: true,
-};
 
 /** Its last bad dream comes up off it, and is eaten. */
 const DREAM = { at: 1400, ms: 1500 };
@@ -136,7 +131,6 @@ export const WHAT_AURA_IS: readonly ComicPage[] = [
           },
         ],
         props: [
-          MOCHI,
           {
             picture: "gray-dream",
             spot: { x: HEAP_AT, bottom: 41, height: 11, aside: 2.1 },
@@ -181,7 +175,6 @@ export const WHAT_AURA_IS: readonly ComicPage[] = [
           ms: 6500,
         },
         ms: 6500,
-        props: [MOCHI],
         bubbles: [
           {
             who: "auralynx",
@@ -215,7 +208,6 @@ export const WHAT_AURA_IS: readonly ComicPage[] = [
         },
         ms: 4800,
         props: [
-          MOCHI,
           touching(-0.95, 9, 0),
           touching(1.05, 8, 1),
           touching(-0.45, 23, 2),

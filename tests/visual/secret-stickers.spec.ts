@@ -63,10 +63,11 @@ const storyKnown = async (page: Page) => {
     .toBeGreaterThan(0);
   await page.waitForTimeout(100);
 };
-/** Whether the page holds anything of the pack: a picture, a name, an id. */
+/** Whether the page holds anything of the pack: a picture, a name, an id.
+ *  ("Finale" alone is only the stop it is won at, named on everybody's map.) */
 const holdsIt = (page: Page) =>
   page.evaluate(() =>
-    /Fawnfare|High Note|finale/i.test(document.body.innerHTML),
+    /Fawnfare|High Note|finale-|-finale/i.test(document.body.innerHTML),
   );
 
 for (const viewer of VIEWERS) {
