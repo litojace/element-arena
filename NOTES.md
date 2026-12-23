@@ -150,3 +150,11 @@ On the shared comic head (`f690c8d2f`) with the Echo wash at 60% (`5ed165461`). 
 - Comic specs at `71fb62058` (before the 60% wash and the two fixes): 210 passed, 9 failed, all `ch3.opening` (this branch's older copy). After: the reading check on `ch6.wall` and `ch6.fortySeven`, English and Spanish at 667 and 844, passed.
 - Unit and integration at `71fb62058`: 9,357 passed, the same 11 failures as before, from chapters 2 to 5 and the trails.
 - Not taken alone: chapter 3's new `ch3.opening` imports chapter 2's ending; chapter 2's Spanish map fix (`292dd8bfe`) sits on a newer map layout (`2f717b840`). Both come with those chapters.
+
+## The shadows (23 Dec)
+
+The shadows session's patch for chapter 6, on `770cd2cf7`. Pictures in `shadows/`, English at 667x375.
+
+- `all-pages-0.webp` to `all-pages-5.webp`: all 93 pages with the new shadows.
+- `chair-before-after-3x.webp`: Granny Maple's chair had a thin smudge under one rocker; its shade now touches under both and falls to the right. (`all-pages` shows it before.)
+- `skull-before-after-3x.webp`: the skull in the canyon's sand peeped out behind Pyranda's tail; Pyranda stands a little further right.
