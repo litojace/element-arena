@@ -13,7 +13,7 @@ import {
   stepOnce,
   type Size,
 } from "./comic-reading";
-import { hiddenOnTheWay } from "./comic-on-the-way";
+import { hiddenOnTheWay, shotAt } from "./comic-on-the-way";
 import { askReducedMotion } from "./helpers";
 
 // The comics' speech bubbles (owner, 22 Dec: "chuyên nghiệp và gọn đẹp như
@@ -25,7 +25,7 @@ type Said = Omit<ComicBubble, "left" | "right" | "top"> &
   Partial<Pick<ComicBubble, "left" | "right" | "top">>;
 const SPOTS = {
   wombolder: { x: 20, bottom: 6, height: 34 },
-  cragmuff: { x: 52, bottom: 4, height: 44 },
+  cragmuff: { x: 52, bottom: 6, height: 44 },
   plod: { x: 82, bottom: 6, height: 26 },
 } as const;
 const cast = (...who: (keyof typeof SPOTS)[]) =>
@@ -238,6 +238,51 @@ test("a tail goes to the real one, not their Echo, to a head that has turned, an
     const stood = await across(1);
     expect(stood).toBeGreaterThan(-0.1);
     expect(stood).toBeLessThan(1.1);
+  } finally {
+    await context.close();
+  }
+});
+
+// The finale's ring, 23 Dec: with the camera guessed slower than it is, a
+// head that shows was called hidden.
+test("the check of who is hidden knows where the camera is", async ({
+  browser,
+}) => {
+  const [first] = page("pulls-back", cast("cragmuff"), {
+    who: "cragmuff",
+    line: FACE,
+  }).panels;
+  const panel = {
+    ...first,
+    camera: {
+      from: { x: 4, y: -10, zoom: 1.4 },
+      to: { x: 0, y: 0, zoom: 1 },
+      ms: 3000,
+    },
+  };
+  const comic: Comic = {
+    ...BUBBLES,
+    id: "test.camera",
+    pages: [{ id: "pulls-back", panels: [panel] }],
+  };
+  const { context, page: tab } = await openComic(browser, comic, "en", PHONE);
+  try {
+    for (const ms of [500, 1100, 2000, 3000]) {
+      await heldAt(tab, ms);
+      const real = await tab
+        .locator(".story-comic .is-current .sc-shot")
+        .evaluate((shot: HTMLElement) => {
+          const { a, e, f } = new DOMMatrix(getComputedStyle(shot).transform);
+          return {
+            zoom: a,
+            x: (e / shot.offsetWidth) * 100,
+            y: (f / shot.offsetHeight) * 100,
+          };
+        });
+      const said = shotAt(panel, ms);
+      for (const part of ["zoom", "x", "y"] as const)
+        expect(said[part], `${part} at ${ms} ms`).toBeCloseTo(real[part], 1);
+    }
   } finally {
     await context.close();
   }

@@ -41,7 +41,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.ourNote":
     "Siete regiones, siete notas. La nuestra es la primera: DO.",
   "story.ch1.planA.itNaps":
-    "¿La roca de hace rato? Es Terradon. Se la pasa durmiendo.",
+    "Sí, es la roca de hace rato. Se la pasa durmiendo.",
   "story.ch1.planA.theKeeper":
     "Cragmuff es el Guardián del DO. Con un cabezazo diario lo afina y nos despierta.",
   "story.ch1.planA.thisWeek":
@@ -49,16 +49,16 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.wonky":
     "El Son está desafinado, y Cragmuff se encerró en el Coliseo.",
   "story.ch1.planA.bulldoze":
-    "Embiste a cualquiera que se acerque. Así que plan A: entro con todo.",
+    "Embiste a cualquiera que se acerque. Así que plan\u00a0A: entro con todo.",
   "story.ch1.planA.everyPlan": "…Ese ha sido siempre tu plan…",
   "story.ch1.planA.goal":
     "Cragmuff tiene que volver a darle al pilar. ¿Vienes conmigo?",
   "story.ch1.planA.imIn": "¡Cuenta conmigo! ¡Vamos!",
-  "story.ch1.planA.isThereB": "Va. …¿Y hay un plan B?",
+  "story.ch1.planA.isThereB": "Va. …¿Y hay un plan\u00a0B?",
   "story.ch1.shh.softly":
     "Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas.",
   "story.ch1.shh.underground":
-    "Entonces el plan A va por abajo. Yo cavo, tú me sigues. Y sin definitivas.",
+    "Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas.",
   "story.ch1.shh.isThatMe": "…Espera, ¿soy yo? Me veo genial.",
   "story.ch1.shh.echoes":
     "Ah, son Ecos. Salen de nuestros amistosos. Si el Son desafina, se escapan.",
@@ -67,10 +67,10 @@ const lines: Lines<typeof storyC1> = {
   // After stage 2.
   "story.ch1.planB.title": "Plan B",
   "story.ch1.planB.fell":
-    "El plan A iba genial. Hasta que el túnel me cayó en la cabeza.",
+    "El plan\u00a0A iba genial. Hasta que el túnel me cayó en la cabeza.",
   "story.ch1.planB.quietWay": "…¿Y ese era el plan silencioso?",
   "story.ch1.planB.over":
-    "Plan B: trepamos por las columnas viejas y saltamos el muro.",
+    "Plan\u00a0B: trepamos por las columnas viejas y saltamos el muro.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "El brote",
@@ -83,12 +83,15 @@ const lines: Lines<typeof storyC1> = {
 
   // After stage 3.
   "story.ch1.planC.title": "Cuatro segundos",
-  "story.ch1.planC.see": "¿Ves? ¡El Coliseo, ahí mismo! ¡El plan B funciona!",
+  "story.ch1.planC.see":
+    "¿Ves? ¡El Coliseo, ahí mismo! ¡El plan\u00a0B funciona!",
   "story.ch1.planC.fourSeconds":
     "Subir tomó toda la mañana. Bajar tomó cuatro segundos.",
-  "story.ch1.planC.planC": "…Bueno. Plan C.",
+  "story.ch1.planC.planC": "…Bueno. Plan\u00a0C.",
   "story.ch1.planC.scout":
     "Me adelanto a explorar. ¡Nos vemos en el campamento!",
+  "story.ch1.planC.fillHoles":
+    "Primero voy a tapar mis hoyos. ¡Nos vemos en el cañón!",
 
   // Before stage 4.
   "story.ch1.acorn.title": "Una sola nota",
@@ -132,8 +135,8 @@ const lines: Lines<typeof storyC1> = {
   // Before stage 5.
   "story.ch1.canyon.title": "Plan C",
   "story.ch1.canyon.planC":
-    "Plan C: derecho por el cañón hasta el portón. Y ahí entro con todo.",
-  "story.ch1.canyon.longerWalk": "…O sea, el plan A, pero caminando más…",
+    "Plan\u00a0C: derecho por el cañón hasta el portón. Y ahí entro con todo.",
+  "story.ch1.canyon.longerWalk": "…O sea, el plan\u00a0A, pero caminando más…",
   "story.ch1.canyon.youAndI":
     "A medio camino hay Ecos. Tú y yo nos encargamos. ¡Cuidado con las rocas!",
 
@@ -232,7 +235,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodbye.askWhy": "Alguien tiene que preguntar por qué.",
   "story.ch1.goodbye.beachTrip": "Entonces… ¿viaje gratis a la playa?",
   "story.ch1.noteBack":
-    "El Guardián del DO volvió a afinar. Va uno. Faltan seis.",
+    "El Son aún desafina. Pero el Guardián del DO ya no. Va uno. Faltan seis.",
 
   "story.keeper.holding": "{title} · SOSTENIENDO",
   "story.line.notLooking":

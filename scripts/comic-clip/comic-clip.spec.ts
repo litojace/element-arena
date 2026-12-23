@@ -39,7 +39,8 @@ const FPS = 30;
 const STEP = 1000 / FPS;
 /** A comic longer than this is stuck. */
 const MOST_FRAMES = 180 * FPS;
-/** How long a page that asks waits before its first reply is picked. */
+/** How long a page that asks waits, its replies up, before the first is
+ *  picked: a reader reads its last bubble first. */
 const REPLY_AFTER = 2 * FPS;
 /** Frames across a strip's sheet, and down it. */
 const SHEET = { across: 5, down: 6 };
@@ -152,7 +153,12 @@ for (const id of COMICS)
         if (!(await page.locator(".story-comic:not(.is-closing)").count()))
           break;
         const reply = page.locator(".sc-replies:not([hidden]) .sc-reply");
-        if ((await reply.count()) && ++asked % REPLY_AFTER === 0)
+        if (
+          (await reply.count()) &&
+          // Hidden till the page's last bubble is up (story.css, sc-reply).
+          (await reply.first().isVisible()) &&
+          ++asked % REPLY_AFTER === 0
+        )
           await reply.first().evaluate((b: HTMLElement) => b.click());
       }
       expect(frame, `${id} never ended`).toBeLessThan(MOST_FRAMES);

@@ -232,15 +232,15 @@ export const CHAPTER_1_OPENING: Comic = {
           },
           shake: { at: 300, strength: "strong", fly: true },
           props: [
-            { picture: "vale-hole", spot: { x: 32, bottom: 4, height: 21 } },
+            { picture: "vale-hole", spot: { x: 32, bottom: 5.4, height: 21 } },
           ],
           actors: [
             {
               who: "wombolder",
               pose: "victory",
               at: 0.5,
-              // Out of its hole, on the near lip.
-              spot: { x: 32, bottom: 5, height: 52 },
+              on: "its hole's near lip",
+              spot: { x: 32, bottom: 6.4, height: 52 },
               rise: { at: 300, ms: 300 },
             },
             {
@@ -288,13 +288,28 @@ export const CHAPTER_1_OPENING: Comic = {
     {
       // Panel 3a · medium, over your shoulder · waits for your reply.
       // Wombolder says the story's premise once, plainly: a note, and what a
-      // tussle is for, before you answer.
+      // tussle is for, before you answer. Between its two lines the ground shakes a
+      // little, and nobody says a word about it (Plan A does: "Feel that?").
       id: "reply",
       panels: [
         {
           backdrop: "vale-medium",
           width: 1,
-          ms: 3200,
+          ms: 4000,
+          cues: [{ at: 2050, cue: "rumble", volume: 0.6 }],
+          shake: { at: 2000, strength: "light" },
+          props: [
+            {
+              picture: "pebbles-a",
+              spot: { x: 80, bottom: 9, height: 10 },
+              motion: { kind: "hop", at: 2000 },
+            },
+            {
+              picture: "pebbles-c",
+              spot: { x: 47, bottom: 9, height: 8 },
+              motion: { kind: "hop", at: 2080 },
+            },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -329,7 +344,7 @@ export const CHAPTER_1_OPENING: Comic = {
               left: 51,
               right: 3,
               top: 7,
-              at: 2000,
+              at: 2900,
             },
           ],
         },

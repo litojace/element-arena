@@ -41,14 +41,14 @@ export const CHAPTER_1_CANYON: Comic = {
               facing: "right",
               mood: "happy",
               beats: [{ at: 800, pose: "basic" }],
-              spot: { x: 34, bottom: 13, height: 41 },
+              spot: { x: 34, bottom: 16, height: 41 },
             },
             {
               who: "terradon",
               pose: "sit",
               mood: "happy",
               moods: [{ at: 2700, mood: "normal" }],
-              spot: { x: 74, bottom: 12, height: 44 },
+              spot: { x: 74, bottom: 16, height: 44 },
             },
             {
               who: "you",
@@ -121,7 +121,7 @@ export const CHAPTER_1_CANYON: Comic = {
               mood: "happy",
               crest: { lean: 0.4 },
               moods: [{ at: 2500, mood: "focus" }],
-              spot: { x: 56, bottom: 12, height: 43 },
+              spot: { x: 56, bottom: 16.5, height: 43 },
             },
             {
               who: "you",

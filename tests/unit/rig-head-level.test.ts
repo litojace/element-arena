@@ -9,9 +9,6 @@ vi.mock("phaser", () => ({ default: {} }));
 /** The head's rotation, frame by frame, standing idle facing the camera. */
 function idleHead(id: CharacterId) {
   const { rig, part } = posedRig(id, rigAssets(id));
-  // Mystowl's owlish tilt comes now and then, to a random side: held off
-  // here, so what is left is the head's resting angle and the breath.
-  (rig as any).tiltAt = Infinity;
   const head = part("head");
   const pose: AnimationPose = {
     hp: 100,
@@ -20,10 +17,16 @@ function idleHead(id: CharacterId) {
     dash: false,
     jump: false,
   };
+  const render = (now: number) => rig.render(pose, 200, 174, now, 1, false);
+  // Mystowl's owlish tilt comes now and then, to a random side: held off
+  // here, so what is left is the head's resting angle and the breath. (After
+  // a first frame: a rig that comes on screen plans its tilt anew.)
+  render(50_000);
+  (rig as any).tiltAt = Infinity;
   const angles: number[] = [];
   // Two idle breaths (the bob runs on sin(now / 430), about 2.7 s each).
-  for (let frame = 0; frame < 340; frame++) {
-    rig.render(pose, 200, 174, 50_000 + frame * 16, 1, false);
+  for (let frame = 1; frame <= 340; frame++) {
+    render(50_000 + frame * 16);
     angles.push(head.rotation);
   }
   return angles;

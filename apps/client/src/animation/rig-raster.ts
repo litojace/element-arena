@@ -28,7 +28,9 @@
 import type Phaser from "phaser";
 import { onShown } from "../app/lifecycle";
 import { handOver, type BakedSprite } from "../plaza/plaza-sprite";
+import { addCanvasTexture } from "../canvas-texture";
 import { artWidths } from "./assets";
+import type { SheetCell } from "./part-sheet";
 import { drawAtShare, type DrawnSource } from "./shrunk-texture";
 
 /** A part kept as pixels: its drawing, and its pixels at their full size. */
@@ -36,6 +38,8 @@ interface PaintedPart {
   texture: Phaser.Textures.Texture;
   source: DrawnSource;
   svg: HTMLImageElement;
+  /** Where on `svg` it is drawn, if that is a sheet of many parts. */
+  cell?: SheetCell;
   pixels: BakedSprite;
   width: number;
   height: number;
@@ -58,9 +62,13 @@ function show(part: PaintedPart) {
   else drawAtShare(texture, { image: pixels, width, height }, share);
 }
 
-/** The part's drawing as pixels, at its texture's full size. */
-function paint(part: PaintedPart) {
-  const { svg, width, height } = part;
+/** A drawing as pixels, `width` by `height`. */
+function painted({
+  svg,
+  cell,
+  width,
+  height,
+}: Pick<PaintedPart, "svg" | "cell" | "width" | "height">) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -71,12 +79,31 @@ function paint(part: PaintedPart) {
     );
     return;
   }
-  context.drawImage(svg, 0, 0, width, height);
+  if (cell)
+    context.drawImage(
+      svg,
+      cell.x,
+      cell.y,
+      cell.width,
+      cell.height,
+      0,
+      0,
+      width,
+      height,
+    );
+  else context.drawImage(svg, 0, 0, width, height);
+  return canvas;
+}
+
+/** Paint the part, at its texture's full size, and draw it from that. */
+function paint(part: PaintedPart, canvas = painted(part)) {
+  if (!canvas) return;
   const previous = part.pixels;
   const painting = ++part.painting;
   part.pixels = canvas;
   show(part);
-  if (previous !== canvas && previous !== (svg as unknown)) release(previous);
+  if (previous !== canvas && previous !== (part.svg as unknown))
+    release(previous);
   // The same pixels as a bitmap, ready for the GPU; the canvas is let go.
   void handOver(canvas).then((bitmap) => {
     if (bitmap === canvas) return;
@@ -93,6 +120,9 @@ const LEAST_RESOLUTION = 1.1;
 
 /** A scene's rig parts, kept as pixels. */
 export interface RigPixels {
+  /** Add the part `key` as a texture, painted from its `cell` of `sheet`
+   *  (part-sheet.ts). */
+  add(key: string, sheet: HTMLImageElement, cell: SheetCell): void;
   /**
    * Draw the part `key` from a copy at `share` of its size, for a figure
    * that stands much smaller than its parts were painted
@@ -149,6 +179,25 @@ export function keepRigPartsAsPixels(scene: Phaser.Scene): RigPixels {
     for (const key of [...parts.keys()]) removed(key);
   });
   return {
+    add(key, sheet, cell) {
+      const { width, height } = cell;
+      const canvas = painted({ svg: sheet, cell, width, height });
+      const texture = canvas && addCanvasTexture(scene.textures, key, canvas);
+      if (!texture) return;
+      const part: PaintedPart = {
+        texture,
+        source: texture.source[0] as unknown as DrawnSource,
+        svg: sheet,
+        cell,
+        pixels: canvas,
+        width,
+        height,
+        share: 1,
+        painting: 0,
+      };
+      parts.set(key, part);
+      paint(part, canvas);
+    },
     setShare(key, share) {
       const part = parts.get(key);
       if (!part) return;

@@ -82,7 +82,10 @@ export function standingFeet(page: Page) {
       const shot = panel.querySelector(".sc-shot")!.getBoundingClientRect();
       const frame = panel.getBoundingClientRect();
       const ground = panel
-        .querySelector(".sc-layer.is-mid > img.sc-scene.is-centre")
+        // (One of the whole frame: a boxed picture, a gate, lies in part.)
+        .querySelector(
+          ".sc-layer.is-mid > img.sc-scene.is-centre:not(.is-boxed)",
+        )
         ?.getBoundingClientRect();
       const figures = [
         ...panel.querySelectorAll<HTMLCanvasElement>(
@@ -99,15 +102,16 @@ export function standingFeet(page: Page) {
         const box = figure.getBoundingClientRect();
         const foot = box.top + box.height * lowest(figure);
         const seen = box.right > frame.left && box.left < frame.right;
+        // (One up on something, or in the water, has its feet where that is.)
         const { lies, on } = figure.dataset;
-        // (Feet on something of their own may be cut by it: a swimmer's.)
         if (seen && lies === undefined && on === undefined)
           hems.push({
             who: figure.dataset.who!,
             over: (100 * (edge - foot)) / frame.height,
           });
         const standing =
-          lies === undefined && !figure.classList.contains("is-afloat");
+          figure.dataset.lies === undefined &&
+          !figure.classList.contains("is-afloat");
         if (foot > frame.bottom - 2 || !standing) return [];
         const middle = box.left + box.width / 2;
         return {
@@ -117,7 +121,7 @@ export function standingFeet(page: Page) {
           frameX:
             ground && (frameWidth * (middle - ground.left)) / ground.width,
           order,
-          on,
+          on: figure.dataset.on,
           width: (100 * box.width) / shot.width,
         };
       });
