@@ -24,7 +24,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.change": "Đổi nhiệm vụ này: {mission}",
   "progress.missions.howTo": "Cách hoàn thành: {mission}",
   "progress.missions.saveNote":
-    "Đánh xong trận hoặc raid thì tiến độ mới được lưu nha. Chế độ thử solo không tính.",
+    "Đánh xong trận hoặc raid thì tiến độ mới được lưu nha. Tập solo không tính.",
   "progress.missions.rowLabel":
     "{mission}: {n} trên {target}. Xem cách hoàn thành",
   "progress.missions.progress": "Tiến độ: {mission}",
@@ -211,7 +211,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.levelRewards": "Quà theo cấp",
   "progress.journey.howToEarn": "Cách kiếm XP",
   "progress.journey.earn.xp":
-    "Đấu với người: thắng {win} XP, thua {loss} XP (thua Hỗn chiến mà thắng được 1 ván: {ffa} XP). Trận với AI: {bot} XP. Phá đảo raid: {one} / {two} / {three} XP theo số sao của boss, còn một nửa sau {full} lần đầu mỗi ngày. Mỗi lượt raid được {phase} XP cho mỗi giai đoạn tới được. Nhiệm vụ mỗi ngày thêm 50 XP. Tia lửa mỗi ngày: {spark} XP đầu tiên mỗi ngày được nhân đôi.",
+    "Đấu với người: thắng {win} XP, thua {loss} XP (thua Hỗn chiến mà thắng được 1 hiệp: {ffa} XP). Trận với AI: {bot} XP. Phá đảo raid: {one} / {two} / {three} XP theo số sao của boss, còn một nửa sau {full} lần đầu mỗi ngày. Mỗi lượt raid được {phase} XP cho mỗi giai đoạn tới được. Nhiệm vụ mỗi ngày thêm 50 XP. Tia lửa mỗi ngày: {spark} XP đầu tiên mỗi ngày được nhân đôi.",
   "progress.journey.earn.rules":
     "Kết quả cần ít nhất 20 giây chơi và có tham gia thật. Trận luyện tập hay bỏ giữa chừng không có XP. Quà tự vào túi.",
   "progress.journey.levelsNote":
@@ -221,7 +221,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "Ngó lên trời nha",
   "progress.journey.arcade.motto.ultimate-overload": "Xả tuyệt chiêu",
   "progress.journey.arcade.crown-chase.text":
-    "Đuổi theo vòng vàng đang di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.",
+    "Đuổi theo vòng tròn vàng di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.",
   "progress.journey.arcade.crown-chase.tip":
     "Vòng vàng đổi chỗ mỗi 15 giây. Tới trước rồi giữ chặt chỗ của mình.",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -256,7 +256,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "Cách nhận",
   "progress.journey.preview.titleWhat": "Danh hiệu hiện dưới tên bạn",
   "progress.journey.preview.titleWhere": "Đeo ở đâu",
-  "progress.journey.preview.titleWhereText": "Trong Hồ sơ, khi đã đạt",
+  "progress.journey.preview.titleWhereText": "Thẻ người chơi, khi đã nhận",
   "progress.journey.state.wearing": "Đang dùng",
   "progress.journey.state.owned": "Trong bộ sưu tập",
   "progress.journey.state.claimable": "Đã đạt · sắp về",
@@ -339,10 +339,10 @@ const lines: Lines<typeof progress> = {
   "progress.pets.yoursAlready":
     "{pet} là của bạn rồi! Gia hạn ở Thú cưng của bạn nha.",
   "progress.pets.renewGroup": "Gia hạn năng lực",
-  "progress.pets.none.title": "Chưa có pet nào",
+  "progress.pets.none.title": "Chưa có thú cưng nào",
   "progress.pets.none.text":
     "Nhận nuôi một bé ở Shop. Ngày đầu của bé nào cũng free nha.",
-  "progress.pets.findOne": "Tìm pet",
+  "progress.pets.findOne": "Tìm thú cưng",
   "progress.pets.morePets": "Nuôi thêm",
   "progress.pets.morePetsSub": "Còn {n} bé ở Shop",
   "progress.pets.moreSkins": "Còn {n} skin để sưu tầm",
