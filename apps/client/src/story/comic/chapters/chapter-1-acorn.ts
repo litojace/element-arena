@@ -63,8 +63,9 @@ export const CHAPTER_1_ACORN: Comic = {
             },
             {
               text: "mm~",
-              x: 83,
-              bottom: 48,
+              // Over the first, not on it.
+              x: 82,
+              bottom: 60,
               tilt: 5,
               size: "soft",
               at: 2800,
