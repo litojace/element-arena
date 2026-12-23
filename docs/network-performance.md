@@ -2210,6 +2210,93 @@ let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
 (a rig's tiers: a halo's picture over the halo's layer and under the
 pet's, a side's pictures in the order they were placed).
 
+### 32. A stage's champion at the screen's own pixels (22 Dec 2026)
+
+The owner, on an iPad Pro 13": the Lobby's champion is drawn less sharp than
+the pet beside it. iPhones had it too. Four things softened it, one on top of
+the other:
+
+1. **Fewer canvas pixels than the screen's.** A pixel budget held the 13"
+   iPad's canvas to 1.8 a point on a 2× screen, and iPhones were held to 2×
+   on their 3× screens. The pet had neither limit but its own (1.65 on the
+   13" iPad).
+2. **Parts painted too small.** Textures stopped at 4 pixels an art unit; the
+   iPads' canvas draws 5. Every part was stretched 1.25 times.
+3. **Parts never painted again.** They kept the size of the first load. A
+   stage that grew after it (a turned iPad, a wider window) drew them
+   stretched, 1.25 times on an iPhone 16 and 1.5 on a 17 Pro Max.
+4. **A canvas between the screen's pixels.** Its size went in quarter steps,
+   and its box was 347.7 points wide, so the browser scaled the whole
+   picture by up to 30% and smoothed every line. What the canvas held and
+   what the screen showed differed even at the right density.
+
+**Now** (`shop-preview.ts`; the Lobby, the Shop, the Wardrobe, the Fighters
+page, the pick room):
+
+- `previewCanvas` gives the canvas exactly the pixels of the box it shows in,
+  and that box is whole CSS pixels (`round()` in the stylesheets).
+- `previewTextureScale` paints parts as fine as they are drawn, in quarter
+  steps up, and `RigPixels.sharpen` (`animation/rig-raster.ts`) paints them
+  again when the stage grows: one part after another, each in its place, so
+  the fighter keeps its pose and nothing blinks.
+- The pet's largest canvas went from 775 to 960 px a side, 2× on a 13" iPad.
+- Low graphics is as it was: a still picture in the Lobby, 1× elsewhere.
+
+**Measured** in the Lobby (Voltkit as a Void Knight, a pet beside it; Chromium with
+each device's size, density and user agent). "Shown" is canvas pixels a
+point, over how far the parts are stretched:
+
+| Device            | Canvas                | Shown (screen) | Parts painted at | Pet shown |
+| ----------------- | --------------------- | -------------- | ---------------- | --------- |
+| iPad Pro 13"      | 1625×2063 → 1820×2288 | 1.44 → 2 (2)   | 4 → 5.75         | 1.65 → 2  |
+| iPad 11"          | 1625×2063 → 1538×1932 | 1.71 → 2 (2)   | 4 → 4.75         | 1.95 → 2  |
+| iPhone 17 Pro Max | 975×1238 → 1281×1611  | 2.31 → 3 (3)   | 3 → 4            | 3         |
+| iPhone 16         | 813×1031 → 1053×1323  | 2.34 → 3 (3)   | 2.5 → 3.25       | 3         |
+| iPhone SE         | 650×825 → 644×808     | 2.04 → 2 (2)   | 2                | 2         |
+
+A screenshot now holds the canvas's pixels unchanged on all five (compared
+patch by patch); on main 55 to 93% of the lines' contrast reached the screen.
+
+What a frame costs, CPU of the page's process (ms; medians of three runs of
+8 s, the den and the pet hidden, software raster: compare the columns, not
+with a phone), and memory (canvas + the look's parts, MB):
+
+| Device            | Own look    | Goldmend III | Memory, own look | Memory, Goldmend III |
+| ----------------- | ----------- | ------------ | ---------------- | -------------------- |
+| iPad Pro 13"      | 14.4 → 15.8 | 23.6 → 23.6  | 17.1 → 24.4      | 21.9 → 34.3          |
+| iPad 11"          | 14.4 → 13.1 | 20.4 → 19.4  | 17.1 → 17.2      | 21.9 → 23.9          |
+| iPhone 17 Pro Max | 9.5 → 12.7  | 12.3 → 20.5  | 6.9 → 12.0       | 9.6 → 16.8           |
+| iPhone 16         | 7.5 → 10.3  | 9.0 → 15.1   | 4.9 → 8.1        | 6.7 → 11.2           |
+| iPhone SE         | 6.2 → 7.2   | 10.1 → 9.4   | 3.0 → 3.0        | 4.2 → 4.2            |
+
+(Runs differ by a tenth to a quarter.) All but the 13" iPad's Goldmend III,
+at 41 frames a second on both here, kept over 50.
+
+**Will an iPhone run hot again?** It ran hot on 17 Nov at 3× with SVG parts.
+The same phone's size, at 3×, both ways in one build:
+
+| iPhone 17 Pro Max at 3× | SVG parts, as on 17 Nov | Painted once |
+| ----------------------- | ----------------------- | ------------ |
+| Own look                | 19.7 ms                 | **14.2 ms**  |
+| Void Knight             | 30.7 ms                 | **20.0 ms**  |
+| Goldmend III            | 69.0 ms                 | **21.3 ms**  |
+
+So it is well under what ran hot, and above what main draws. Only a phone
+says how warm that is. `previewDensity` (`render-budget.ts`) is the one
+number to lower if it is too much.
+
+**Not done: a smaller canvas at rest.** Most of the Lobby's canvas is room
+for a tapped move or an entrance. Cut to the fighter's own frame (948×975
+instead of 1281×1611) a frame cost 7% less in its own look, 3% in Void
+Knight and 20% in Goldmend III: the work is in what is drawn, not in the
+empty pixels. Growing it back for each move was not worth that.
+
+Tests: `tests/visual/stage-sharp.spec.ts` (the five devices, a stage that
+grows, the way back from a match, the Shop, the Wardrobe and the Fighters page),
+`tests/unit/rig-raster.test.ts`, `shop-preview.test.ts`,
+`shop-preview-layout.test.ts` and `render-budget.test.ts`. The measuring
+scripts and the pictures: branch `data/lobby-sharp` (never merged).
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
