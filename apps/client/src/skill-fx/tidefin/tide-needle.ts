@@ -1,5 +1,6 @@
 import type { Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
+import { aimedLayer, shotLayer } from "../../fx-bits/aimed";
 import { landmark } from "../../fx-bits/landmarks";
 import { WATER, bead, waterRope } from "../../fx-bits/water";
 import { fxFor } from "../../fx-engine";
@@ -34,6 +35,7 @@ function squirt(g: G, pr: Projectile, now: number) {
     long = Math.min(LONG, 14 + flown),
     time = fx.reduced ? 0 : now / 1000,
     nose = radius * FAT,
+    layer = shotLayer(fx, pr),
     line = Array.from({ length: STEPS + 1 }, (_, i) => {
       // Closer together at the round nose.
       const along = 1 - (1 - i / STEPS) ** 1.5,
@@ -48,10 +50,10 @@ function squirt(g: G, pr: Projectile, now: number) {
   fx.floorSolid
     .fillStyle(WATER.ink, 0.2)
     .fillEllipse(pr.x - dx * 6, pr.y + 20, 20, 7);
-  waterRope(fx.solid, line, pr.color);
+  waterRope(layer, line, pr.color);
   // Its round head is full of light.
   const [hx, hy] = [pr.x + dx * (nose - radius), pr.y + dy * (nose - radius)];
-  fx.solid
+  layer
     .fillStyle(WATER.foam, 1)
     .fillCircle(hx - 0.8, hy - 1, radius * 0.72)
     .fillStyle(WATER.white, 1)
@@ -61,7 +63,7 @@ function squirt(g: G, pr: Projectile, now: number) {
     const k = (time * 4.4 + i / 2 + pr.id * 0.37) % 1,
       back = nose - long - 34 * k;
     bead(
-      fx.solid,
+      layer,
       pr.x + dx * back,
       pr.y + dy * back + 15 * k * k,
       3.1 * smoothstep(0, 0.2, k) * (1 - 0.35 * k),
@@ -91,7 +93,7 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot, at) => {
           : { x: me.x + Math.cos(angle) * 24, y: me.y + Math.sin(angle) * 24 };
     for (const [turn, far] of SHAKEN)
       bead(
-        fx.solid,
+        aimedLayer(fx, me, angle),
         from.x + Math.cos(angle + turn) * far * k,
         from.y + Math.sin(angle + turn) * far * k + 14 * k * k,
         2.5 * smoothstep(-0.2, 0.15, k),

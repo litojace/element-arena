@@ -1,5 +1,6 @@
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { inBackOf } from "../../fx-bits/around";
 import { landmark } from "../../fx-bits/landmarks";
 import {
   WATER,
@@ -12,6 +13,7 @@ import {
 import { fxFor, type Fx } from "../../fx-engine";
 import { hash, type G } from "../../fx-kits";
 import { hold, type Moment } from "../../ultimate-fx/held";
+import type { Pt } from "../../ultimate-fx/solids";
 import type { LastingFx, MoveFx } from "../move";
 import { soaked } from "./splat";
 
@@ -42,12 +44,28 @@ const SPILT = [
 const FALLS = 900,
   SPLASHES = 0.15;
 const GILLS = ["gillL", "gillR"] as const;
+/**
+ * How far below or beside its gill it has come clear of his head (px): past
+ * his chin from the side; from the front the gills are beside his face, and
+ * it has only their frill to clear.
+ */
+const CHIN = 16.5,
+  SNOUT = 22,
+  FRILL = 7.5;
+/** A gill this far from his middle is beside his face (px). */
+const BESIDE = 12;
+/** How far its hidden length runs on under the one in front (px). */
+const LAPS = 8;
+/** The foe is this far nearer the camera: it goes in front of him (px). */
+const NEARER = 36;
 
 interface Hose {
   id: string;
   gill: { x: number; y: number };
   foe: { x: number; y: number };
-  /** The ground under him. */
+  /** His middle, and the ground under him. */
+  x: number;
+  y: number;
   ground: number;
   color: number;
 }
@@ -61,6 +79,19 @@ function thickness(t: number, age: number) {
     w += 3.8 * Math.exp(-(((t - 1 + gone) / 0.075) ** 2));
   }
   return w;
+}
+
+/** Places along it looked at, a px or two apart. */
+const STEPS = 160;
+/** How far along the hose is clear of his head, at `x`: 1 if it never is. */
+function clearsHead(at: (t: number) => Pt, x: number) {
+  const gill = at(0),
+    down = Math.abs(gill.x - x) > BESIDE ? FRILL : CHIN;
+  for (let i = 1; i < STEPS; i++) {
+    const p = at(i / STEPS);
+    if (p.y - gill.y > down || Math.abs(p.x - gill.x) > SNOUT) return i / STEPS;
+  }
+  return 1;
 }
 
 function drawHose(fx: Fx, { held, age, gone }: Moment<Hose>) {
@@ -107,11 +138,28 @@ function drawHose(fx: Fx, { held, age, gone }: Moment<Hose>) {
       });
     };
   shadow(fx, held, to, 0.26 * alpha * (1 - gone));
-  // Out from behind his head, over whatever it reaches.
-  const g = foe.y > held.ground + 14 ? fx.solid : fx.stand(held.ground - 5);
+  // Out from behind his head, over whatever it reaches: toward the camera
+  // it comes round in front once it is past his chin, never over his face.
+  const behind = fx.stand(inBackOf(held.y)),
+    past = foe.y > held.y + NEARER ? clearsHead(at, held.x) : 1,
+    layerAt = (t: number) => (t < past ? behind : fx.solid),
+    // What is behind runs on a little under the rest, which hides its end.
+    under = Math.min(1, past + LAPS / Math.max(LAPS, long)),
+    rope = (from: number, till: number) => {
+      const litAs = stretch(from, till);
+      if (from < past)
+        waterRope(behind, stretch(from, Math.min(till, under)), color, alpha, {
+          litAs,
+        });
+      if (till > past)
+        waterRope(fx.solid, stretch(Math.max(from, past), till), color, alpha, {
+          runsOn: from < past,
+          litAs,
+        });
+    };
   if (gap) {
-    waterRope(g, stretch(0, 0.5 - gap), color, alpha);
-    waterRope(g, stretch(0.5 + gap, 1), color, alpha);
+    rope(0, 0.5 - gap);
+    rope(0.5 + gap, 1);
     SPILT.forEach(([off, r, late]) => {
       const t = 0.5 + off,
         from = gill.y + (to.y - gill.y) * t + Math.sin(Math.PI * t) * sag;
@@ -125,8 +173,8 @@ function drawHose(fx: Fx, { held, age, gone }: Moment<Hose>) {
       );
     });
   } else {
-    waterRope(g, stretch(0, 1), color, alpha);
-    if (reach === 1 && !gone) inside(g, stretch(0, 1), color, age, time);
+    rope(0, 1);
+    if (reach === 1 && !gone) inside(layerAt, stretch(0, 1), color, age, time);
   }
   if (reach > 0.9) mouth(fx, to, time, alpha * (1 - gone));
 }
@@ -158,7 +206,7 @@ function spill(
 
 /** What is in it: light broken up along its top, and air in each gulp. */
 function inside(
-  g: G,
+  layerAt: (t: number) => G,
   line: readonly Stretch[],
   color: number,
   age: number,
@@ -171,11 +219,9 @@ function inside(
     const t = 1 - ((time * 0.55 + i / 6) % 1),
       [a, b] = [spot(t), spot(t + 0.045)],
       ends = Math.min(1, 8 * t * (1 - t));
-    g.lineStyle(
-      a.w * 0.62,
-      mixColour(color, WATER.glass, 0.5),
-      ends,
-    ).lineBetween(a.x, a.y - a.w * 0.55, b.x, b.y - b.w * 0.55);
+    layerAt(t)
+      .lineStyle(a.w * 0.62, mixColour(color, WATER.glass, 0.5), ends)
+      .lineBetween(a.x, a.y - a.w * 0.55, b.x, b.y - b.w * 0.55);
   }
   for (let n = Math.floor(age / EVERY); n >= 0; n--) {
     const gone = (age - n * EVERY) / TRAVELS;
@@ -185,8 +231,9 @@ function inside(
       [0, 0.15, 2.3],
       [0.03, -0.3, 1.5],
     ]) {
-      const p = spot(1 - gone + behind);
-      bead(g, p.x, p.y - p.w * up, r * seen, WATER.foam, seen);
+      const t = 1 - gone + behind,
+        p = spot(t);
+      bead(layerAt(t), p.x, p.y - p.w * up, r * seen, WATER.foam, seen);
     }
   }
 }
@@ -237,11 +284,22 @@ function mouth(
 
 const lasting: LastingFx = (scene, { id, x, y, other, color, at }) => {
   if (!other) return;
-  const gill = landmark(at, "tidefin", "nape") ?? { x, y: y - 14 };
+  // Toward the camera it hangs from the gill on that side of his face.
+  const root =
+      other.y + 9 <= y + NEARER ? "nape" : other.x < x ? "gillL" : "gillR",
+    gill = landmark(at, "tidefin", root) ?? { x, y: y - 14 };
   hold<Hose>(
     scene,
     `gill-siphon:${id}`,
-    { id, gill, foe: { x: other.x, y: other.y + 9 }, ground: y + 22, color },
+    {
+      id,
+      gill,
+      foe: { x: other.x, y: other.y + 9 },
+      x,
+      y,
+      ground: y + 22,
+      color,
+    },
     GOES,
     drawHose,
   );
@@ -251,6 +309,8 @@ const lasting: LastingFx = (scene, { id, x, y, other, color, at }) => {
 const cast: MoveFx["cast"] = (scene, _a, x, y, _angle, color, shot, at) => {
   const fx = fxFor(scene);
   shot(fx.reduced ? 200 : 420, (k) => {
+    // They rise past the back of his head, never over his eyes.
+    const g = fx.stand(inBackOf(at?.()?.y ?? y));
     GILLS.forEach((gill, side) => {
       const from = landmark(at, "tidefin", gill) ?? {
         x: x + (side ? 22 : -22),
@@ -260,7 +320,7 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, _angle, color, shot, at) => {
         const own = Math.min(1, Math.max(0, k * 1.5 - i * 0.4)),
           out = side ? 1 : -1;
         bead(
-          fx.solid,
+          g,
           from.x + out * (4 + 9 * own + 3 * Math.sin(own * 9 + i)),
           from.y - 22 * own,
           3.2 * smoothstep(0, 0.2, own),

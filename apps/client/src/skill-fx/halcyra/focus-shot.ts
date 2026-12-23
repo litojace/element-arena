@@ -2,6 +2,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { chips, shard } from "../../fx-bits/crystal";
 import { PLUME, feather } from "../../fx-bits/feather";
 import { lane } from "../../fx-bits/lane";
+import { inBackOf, inFrontOf } from "../../fx-bits/around";
 import { fxFor, type Fx } from "../../fx-engine";
 import { hash, type G } from "../../fx-kits";
 import type { Pt } from "../../ultimate-fx/solids";
@@ -32,7 +33,7 @@ const windup: MoveFx["windup"] = (g, a, x, y, angle, _ax, _ay, color, k) => {
     }),
     shown = Math.min(1, k * 8),
     shuts = fx.reduced ? 1 : smoothstep(0, 0.85, k),
-    layer = fx.stand(y + FEET + (sin > 0.3 ? 8 : -8));
+    layer = fx.stand(sin > 0.3 ? inFrontOf(y) : inBackOf(y));
   lane(fx, a, at(0), at(a.range), color, shown, k, LANE);
   // The line it will take, clear once the sight has closed.
   const [near, end] = [at(78), at(a.range)];

@@ -1,3 +1,4 @@
+import { facing } from "../../animation/controller";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { landmark } from "../../fx-bits/landmarks";
@@ -204,15 +205,17 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot, caster) => {
             (1 - smoothstep(from, from + 0.12, from > 0 ? 2 * from - u : 0));
       eye(g, along(u, 0), angle, wide(u) * 0.74, open, color, alpha);
     }
-    // The jewel itself, lit, over its own face.
-    const lit = alpha * (1 - smoothstep(0.1, 0.24, t));
+    // The jewel itself, lit, over its own face: behind the head once it
+    // has turned its back to us.
+    const face = facing(aim) === "up" ? g : fx.solid,
+      lit = alpha * (1 - smoothstep(0.1, 0.24, t));
     for (const [tone, r] of [
       [edge, 9],
       [0xffffff, 6],
     ])
       for (const way of [0, 1, 2, 3])
         leaf(
-          fx.solid,
+          face,
           jewel,
           {
             x: jewel.x + Math.cos((way * TAU) / 4) * r,

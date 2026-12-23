@@ -1,5 +1,6 @@
 import type { Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
+import { shotLayer } from "../../fx-bits/aimed";
 import { fxFor } from "../../fx-engine";
 import { TAU, hash, type G } from "../../fx-kits";
 import { PRISM } from "../../ultimate-fx/crystal";
@@ -68,7 +69,7 @@ function fly(g: G, pr: Projectile, now: number) {
     );
   });
   prismBar(
-    fx.solid,
+    shotLayer(fx, pr),
     { x: pr.x, y: pr.y },
     a + 0.5 + time * 9 + pr.id,
     0.5,

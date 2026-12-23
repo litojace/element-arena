@@ -1,4 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
+import { aimedLayer } from "../../fx-bits/aimed";
 import { shard } from "../../fx-bits/crystal";
 import { landmark } from "../../fx-bits/landmarks";
 import { fxFor } from "../../fx-engine";
@@ -43,7 +44,8 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         x: from.x + (tip.x - from.x) * out,
         y: from.y + (tip.y - from.y) * out,
       },
-      whole = 1 - smoothstep(BREAKS - 0.02, BREAKS + 0.02, t);
+      whole = 1 - smoothstep(BREAKS - 0.02, BREAKS + 0.02, t),
+      g = aimedLayer(fx, here, angle);
     if (whole > 0) {
       fx.floorSolid
         .fillStyle(0x2c2358, 0.22 * whole)
@@ -52,7 +54,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       const fades = 1 - smoothstep(0.04, BREAKS, t);
       for (let i = 0; i < 3; i++)
         leaf(
-          fx.solid,
+          g,
           {
             x: paw.x - dy * (i - 1) * 6,
             y: paw.y + dx * (i - 1) * 6,
@@ -64,7 +66,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         );
       POINTS.forEach(({ back, long, half, turn, hue }, i) =>
         shard(
-          fx.solid,
+          g,
           {
             x: nose.x - dx * (back + long * 0.62) - dy * turn * 22,
             y: nose.y - dy * (back + long * 0.62) + dx * turn * 22,

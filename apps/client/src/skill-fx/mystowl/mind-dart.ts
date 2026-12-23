@@ -1,6 +1,8 @@
 import type { Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { shotLayer } from "../../fx-bits/aimed";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { MIND } from "../../ultimate-fx/mind-maze";
@@ -39,6 +41,7 @@ function dart(g: G, pr: Projectile, now: number) {
   fx.floorSolid
     .fillStyle(MIND.ink, 0.22)
     .fillEllipse(pr.x, pr.y + 20, r * 2.4, r * 0.7);
+  const layer = shotLayer(fx, pr);
   for (const [far, big] of DOTS) {
     const shown = smoothstep(far * r, far * r + 14, flown);
     if (shown <= 0) continue;
@@ -49,14 +52,14 @@ function dart(g: G, pr: Projectile, now: number) {
         Math.sin(a) * far * r +
         (fx.reduced ? 0 : 1.8 * Math.sin(time * 11 + pr.id - far)),
     };
-    fx.solid
+    layer
       .fillStyle(MIND.ink, shown)
       .fillCircle(at.x, at.y, r * big + 1.4)
       .fillStyle(mixColour(pr.color, MIND.pale, 0.55), shown)
       .fillCircle(at.x, at.y, r * big);
   }
   owlet(
-    fx.solid,
+    layer,
     { x: pr.x, y },
     r * grown,
     {
@@ -80,7 +83,7 @@ export const mindDart: MoveFx = {
       r = eyeOf(a.radius);
     shot(300, (k) =>
       owlet(
-        fx.stand(y + 20),
+        fx.stand(inFrontOf(y)),
         { x, y: y - LIFT + 14 * smoothstep(0, 0.45, k) },
         r,
         {

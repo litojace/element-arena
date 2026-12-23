@@ -1,7 +1,8 @@
 import { smoothstep } from "../../animation/fade-curves";
+import { aimedLayer } from "../../fx-bits/aimed";
 import { fxFor } from "../../fx-engine";
 import type { MoveFx } from "../move";
-import { FEET, flourKnocked, flouredFan } from "./dough";
+import { flourKnocked, flouredFan } from "./dough";
 import { BARREL, flourTrail, grip, mallet } from "./mallet";
 
 /**
@@ -42,7 +43,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       );
     mallet(
       // Swung above its waist it is behind the rabbit: never over a face.
-      Math.sin(to) < -0.1 ? fx.stand(here.y + FEET - 12) : fx.solid,
+      aimedLayer(fx, here, to),
       grip(at, here, to),
       on(to, r),
       to + Math.PI / 2,

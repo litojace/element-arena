@@ -51,14 +51,27 @@ export interface Stretch {
   /** Half its thickness. */
   w: number;
 }
+/** For a rope drawn in lengths, one behind something and the next before it. */
+interface Length {
+  /** It goes on from the length before: no ink closes its near end. */
+  runsOn?: boolean;
+  /** The whole rope, so its lengths are lit from one side. */
+  litAs?: Stretch[];
+}
 /**
  * A body of water drawn out along a line (a squirt, a hose): inked, deep on
  * its under side, clear where the light comes from (the upper left).
  */
-export function waterRope(g: G, line: Stretch[], color: number, alpha = 1) {
+export function waterRope(
+  g: G,
+  line: Stretch[],
+  color: number,
+  alpha = 1,
+  { runsOn = false, litAs = line }: Length = {},
+) {
   if (line.length < 2 || alpha <= 0) return;
-  const first = line[0],
-    last = line[line.length - 1],
+  const first = litAs[0],
+    last = litAs[litAs.length - 1],
     // Its sunny side, the same all along so the light never flips over.
     sunny = (last.y - first.y) * 0.6 - (last.x - first.x) * 0.8 < 0 ? 1 : -1,
     // `share` of the way out from its middle line, + toward the sun.
@@ -74,7 +87,7 @@ export function waterRope(g: G, line: Stretch[], color: number, alpha = 1) {
         };
       }),
     body = [...side(1), ...side(-1).reverse()];
-  g.lineStyle(3.4, WATER.ink, alpha).strokePoints(body, true, true);
+  g.lineStyle(3.4, WATER.ink, alpha).strokePoints(body, !runsOn, !runsOn);
   g.fillStyle(mixColour(color, WATER.deep, 0.35), alpha).fillPoints(body, true);
   g.fillStyle(mixColour(color, WATER.glass, 0.55), alpha).fillPoints(
     [...side(0.92), ...side(-0.05).reverse()],

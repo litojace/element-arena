@@ -2,6 +2,7 @@ import type { Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { PLUME, flutter, plume } from "../../fx-bits/feather";
+import { shotLayer } from "../../fx-bits/aimed";
 import { fxFor } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { leaf } from "../../ultimate-fx/solids";
@@ -33,6 +34,7 @@ function quill(g: G, pr: Projectile, now: number) {
   fx.floorSolid
     .fillStyle(PLUME.ink, 0.2)
     .fillEllipse(pr.x - dx * 8, pr.y + 20, 30, 7);
+  const layer = shotLayer(fx, pr);
   // The air it draws, longer the farther it has come.
   const drawn = smoothstep(0, 0.8, far),
     shown = smoothstep(LONG * 0.4, LONG * 1.3, flown);
@@ -45,7 +47,7 @@ function quill(g: G, pr: Projectile, now: number) {
         [1.1, PLUME.pale, 1],
       ])
         leaf(
-          fx.solid,
+          layer,
           back(d, side * 9),
           back(d + run, side * 8),
           half,
@@ -55,7 +57,7 @@ function quill(g: G, pr: Projectile, now: number) {
         );
     }
   plume(
-    fx.solid,
+    layer,
     nib,
     back(long),
     radius * 1.4 * roll,

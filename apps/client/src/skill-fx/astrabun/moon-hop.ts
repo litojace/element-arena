@@ -1,5 +1,6 @@
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { TAU, ease, hash, type G } from "../../fx-kits";
 import { MOONLIT } from "../../ultimate-fx/full-moon";
@@ -85,7 +86,7 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot) => {
   shot(GOES * 1000, (k) => {
     const tips = fx.reduced ? 0 : ease(k);
     newMoon(
-      fx.stand(y + FEET + 1),
+      fx.stand(inFrontOf(y)),
       { x: x - lean * 10 * tips, y: y + FEET - 12 + 9 * tips },
       25,
       -lean * 0.55 * tips,

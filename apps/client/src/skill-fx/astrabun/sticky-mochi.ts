@@ -1,5 +1,7 @@
 import { CHARACTERS, type Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
+import { shotLayer } from "../../fx-bits/aimed";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { TAU, hash, type G } from "../../fx-kits";
 import type { Pt } from "../../ultimate-fx/solids";
@@ -17,7 +19,8 @@ function cake(g: G, pr: Projectile, now: number) {
     a = Math.atan2(pr.vy, pr.vx),
     flown = Math.max(0, pr.ability.range - pr.remaining),
     wobble = fx.reduced ? 0 : 0.13 * Math.sin(now / 55 + pr.id),
-    drips = smoothstep(0, 60, flown);
+    drips = smoothstep(0, 60, flown),
+    layer = shotLayer(fx, pr);
   fx.floorSolid
     .fillStyle(0x17132b, 0.24)
     .fillEllipse(pr.x, pr.y + 20, r * 2, r * 0.65);
@@ -25,7 +28,7 @@ function cake(g: G, pr: Projectile, now: number) {
   const lag = r * 2.35 * drips;
   if (drips > 0.4)
     lump(
-      fx.solid,
+      layer,
       {
         x: pr.x - Math.cos(a) * lag,
         y: pr.y - Math.sin(a) * lag + 5 + 14 * wobble,
@@ -35,7 +38,7 @@ function cake(g: G, pr: Projectile, now: number) {
       pr.color,
       1,
     );
-  blob(fx.solid, pr, r, a + Math.PI, wobble, r * 0.95 * drips, pr.id, pr.color);
+  blob(layer, pr, r, a + Math.PI, wobble, r * 0.95 * drips, pr.id, pr.color);
 }
 
 /**
@@ -107,7 +110,7 @@ const hit: MoveFx["hit"] = (scene, x, y, color, shot, at) => {
     // It is stuck to them: it goes where they go.
     const here = at?.() ?? { x, y },
       foot = { x: here.x, y: here.y + FEET + 2 },
-      g = fx.stand(foot.y + 3),
+      g = fx.stand(inFrontOf(here.y)),
       t = k * (HOLDS + GOES),
       gives = Math.min(1, t / HOLDS),
       lands = smoothstep(-0.06, 0.07, t),
@@ -148,7 +151,7 @@ const impact: MoveFx["impact"] = (scene, _a, x, y, color, shot) => {
         far = fx.reduced ? 14 : 10 + 120 * t,
         size = 3.6 * (0.8 + 0.6 * hash(seed + i * 3));
       lump(
-        fx.stand(y + FEET + 4),
+        fx.stand(inFrontOf(y)),
         {
           x: x + Math.cos(way) * far,
           y:

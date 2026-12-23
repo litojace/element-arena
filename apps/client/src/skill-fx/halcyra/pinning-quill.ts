@@ -4,6 +4,8 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { chips, shard } from "../../fx-bits/crystal";
 import { PLUME, flutter, plume } from "../../fx-bits/feather";
+import { shotLayer } from "../../fx-bits/aimed";
+import { inFrontOf } from "../../fx-bits/around";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { hold, type Moment } from "../../ultimate-fx/held";
@@ -19,8 +21,7 @@ import { beakTones, loose } from "./nib";
  * trembling at the end of the leash.
  */
 const LONG = 62,
-  NIB = 20,
-  FEET = 17;
+  NIB = 20;
 
 /** A cord through `pts`: inked, orange, a pale thread along it. */
 function cord(g: G, pts: Pt[], alpha: number) {
@@ -70,13 +71,14 @@ function flying(g: G, pr: Projectile, now: number) {
     tip = { x: pr.x + dx * (radius + 4), y: pr.y + dy * (radius + 4) },
     time = fx.reduced ? 0 : now / 1000,
     // The cord streams from its binding, never longer than it has flown.
-    streams = Math.min(58, flown);
+    streams = Math.min(58, flown),
+    layer = shotLayer(fx, pr);
   fx.floorSolid
     .fillStyle(PLUME.ink, 0.22)
     .fillEllipse(pr.x - dx * 12, pr.y + 20, 36, 8);
   if (streams > 8)
     cord(
-      fx.solid,
+      layer,
       Array.from({ length: 11 }, (_, i) => {
         const u = i / 10,
           d = NIB + 2 + (long - NIB + streams * 0.62) * u,
@@ -88,7 +90,7 @@ function flying(g: G, pr: Projectile, now: number) {
       }),
       1,
     );
-  heavyQuill(fx.solid, tip, rot, long, radius * 0.75, pr.color, 1);
+  heavyQuill(layer, tip, rot, long, radius * 0.75, pr.color, 1);
 }
 
 /** Someone on the leash: where they are drawn, and where they were hit. */
@@ -144,7 +146,7 @@ function drawPin(fx: Fx, { held, age, gone }: Moment<Pinned>) {
         ? 0
         : 2 * ((pull - 0.8) / 0.2) * Math.sin(fx.time / 14),
     n = 12,
-    front = fx.stand(Math.max(at.y, from.y) + FEET + 1);
+    front = fx.stand(inFrontOf(Math.max(at.y, from.y)));
   cord(
     front,
     Array.from({ length: n + 1 }, (_, i) => {

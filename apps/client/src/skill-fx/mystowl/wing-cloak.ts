@@ -1,6 +1,6 @@
-import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { inBackOf, inFrontOf } from "../../fx-bits/around";
 import { flutter } from "../../fx-bits/feather";
 import { landmark } from "../../fx-bits/landmarks";
 import { fxFor, type Fx } from "../../fx-engine";
@@ -18,9 +18,7 @@ import type { Lasting, MoveFx } from "../move";
  * feet. On each a false eye stares out, as an owlet moth's does. They stand
  * for as long as the guard does and open again the moment it is over.
  */
-const /** Below its middle: what stands here is just in front of it. */
-  FRONT = WORLD_ART.fighterFeet + 6,
-  /** Seconds: they spread, then they are wrapped; and they are gone after. */
+const /** Seconds: they spread, then they are wrapped; and they are gone after. */
   SPREAD = 0.09,
   WRAPPED = 0.24,
   GOES = 0.32;
@@ -209,7 +207,7 @@ function cloak(fx: Fx, { held, age, gone }: Moment<Lasting>) {
     alpha = smoothstep(-0.02, 0.05, age) * (1 - smoothstep(0.45, 1, gone)),
     breath = fx.reduced ? 0 : 0.7 * Math.sin(age * 5) * shut,
     // Open they are behind it; closing, they come round in front.
-    g = fx.stand(ground + (shut > 0.7 ? FRONT : FRONT - 12));
+    g = fx.stand(shut > 0.7 ? inFrontOf(ground) : inBackOf(ground));
   // The left one first: the right one's tips lie over it.
   for (const side of [-1, 1]) {
     const on = (open: Pt, folded: Pt): Pt => ({

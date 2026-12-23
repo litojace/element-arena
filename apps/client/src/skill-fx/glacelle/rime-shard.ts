@@ -1,6 +1,7 @@
 import type { Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { chips, iceTones, shard } from "../../fx-bits/crystal";
+import { aimedLayer, shotLayer } from "../../fx-bits/aimed";
 import { landmark } from "../../fx-bits/landmarks";
 import { fxFor } from "../../fx-engine";
 import { hash, type G, type Shot } from "../../fx-kits";
@@ -21,6 +22,7 @@ function fly(g: G, pr: Projectile, now: number) {
     flown = Math.max(0, pr.ability.range - pr.remaining),
     time = fx.reduced ? 0 : now / 1000,
     ice = iceTones(pr.color),
+    layer = shotLayer(fx, pr),
     half = pr.ability.radius * 0.95,
     // It leaves her small, clear of her face.
     grown = 0.55 + 0.45 * smoothstep(0, 40, flown);
@@ -32,7 +34,7 @@ function fly(g: G, pr: Projectile, now: number) {
       const k = (time * 3.6 + i / 2 + pr.id * 0.31) % 1,
         back = 22 + 40 * k;
       shard(
-        fx.solid,
+        layer,
         {
           x: pr.x - dx * back,
           y: pr.y - dy * back + 16 * k * k,
@@ -46,7 +48,7 @@ function fly(g: G, pr: Projectile, now: number) {
       );
     }
   shard(
-    fx.solid,
+    layer,
     { x: pr.x, y: pr.y },
     a,
     LONG * grown,
@@ -95,7 +97,7 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot, at) => {
     };
     for (const turn of [-0.8, 0.9])
       shard(
-        fx.solid,
+        aimedLayer(fx, at?.() ?? { x, y }, angle),
         {
           x: from.x + Math.cos(angle + turn) * 13 * k,
           y: from.y + Math.sin(angle + turn) * 13 * k + 12 * k * k,
