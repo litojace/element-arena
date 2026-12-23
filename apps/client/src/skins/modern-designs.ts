@@ -277,6 +277,20 @@ export function swordHiltSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) 
   const y = k.T - 28;
   return { x: overShoulder(k, { side: 30, front: 54 }, s, y - 6, 4), y, s };
 }
+/** The lit blade of a sword slung across the back, from its tip to its guard;
+ * on a redesigned body it is a blade with an edge and an outline. */
+function slungBlade(k: Kit, x0: number, y0: number, x1: number, y1: number) {
+  if (!redesignOf(k.id)) {
+    const [from, to] = [`${x0} ${y0}`, `${x1} ${y1}`];
+    return k.lume("pulse", k.line(k.back ? `M${from}L${to}` : `M${to}L${from}`, "#cfe8ff", 2.6), 1, "#cfe8ff");
+  }
+  const len = Math.hypot(x1 - x0, y1 - y0),
+    [ux, uy] = [(x1 - x0) / len, (y1 - y0) / len];
+  // A point `along` the blade from its tip and `off` its middle.
+  const at = (along: number, off: number) => `${+(x0 + ux * along - uy * off).toFixed(2)} ${+(y0 + uy * along + ux * off).toFixed(2)}`;
+  const edge = `M${at(0, 0)}L${at(6, 2.6)}L${at(len, 2.6)}L${at(len, -2.6)}L${at(6, -2.6)}Z`;
+  return k.lume("pulse", k.path(edge, "#cfe8ff", k.ink, 1.3), 1, "#cfe8ff") + k.line(`M${at(6, 0)}L${at(len - 1, 0)}`, "#8fb4d8", 1);
+}
 /**
  * Where Tidefin's surfboard has its middle (Stars & Stripes), and the side it
  * leans to: the side away from the tail.
@@ -776,10 +790,12 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       // The sword across the back: hilt over the left shoulder (clear of the
       // shell's crystal on the right), its blade lit.
       const { x: hx0, y: hy0, s } = swordHiltSpot(k);
+      // On a redesigned body it runs on down to the shoulder, or to the shell.
+      const reach = !redesignOf(k.id) ? 1 : k.side ? 2.2 : 3;
       const hilt = (x: number, y: number) => k.line(`M${x} ${y}L${x + s * 7} ${y - 12}`, "#5a3a22", 3.2) + k.line(`M${x - 5} ${y + 2}L${x + 5} ${y - 2}`, gold, 2.2);
-      if (k.back) k.put("scarf", k.lume("pulse", k.line(`M${k.C - s * 14} ${k.B}L${hx0} ${hy0}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)));
+      if (k.back) k.put("scarf", slungBlade(k, k.C - s * 14, k.B, hx0, hy0) + slungProp("hilt", hilt(hx0, hy0)));
       // Hilt and a hand's width of blade show past the side of the head.
-      else k.put("body", k.lume("pulse", k.line(`M${hx0} ${hy0}L${hx0 - s * 9} ${hy0 + 16}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)), true);
+      else k.put("body", slungBlade(k, hx0 - s * 9 * reach, hy0 + 16 * reach, hx0, hy0) + slungProp("hilt", hilt(hx0, hy0)), true);
       // Khăn đóng: a round wrapped turban worn on the skull (head-fit.ts
       // hatOn, so it sits on the head's own outline in every view), its
       // folds in bands round it.
