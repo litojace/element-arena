@@ -24,6 +24,7 @@ import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import { OBSTACLES } from "@arena/shared";
+import { GRUMBLECRAG } from "../../packages/shared/src/raid";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { cast, type Flat, pictured } from "./boss-skills-stage";
 
@@ -203,14 +204,15 @@ it("its breastplate lies there for as long as its core is open", () => {
 });
 
 it("the split meteor cracks the floor round its halves, not under whoever shared it", () => {
+  const { radius } = GRUMBLECRAG.share;
   for (const seed of [17, 51, 340]) {
-    const { cracks, plates } = brokenUnder(800, 450, 150, false, seed);
+    const { cracks, plates } = brokenUnder(800, 450, radius, false, seed);
     expect(cracks.length).toBeGreaterThan(8);
     expect(plates.length).toBeGreaterThan(20);
     for (const { x, y } of cracks.flatMap((crack) => crack.points)) {
       const far = Math.hypot(x - 800, y - 450);
-      expect(far).toBeGreaterThan(24);
-      expect(far).toBeLessThan(150);
+      expect(far).toBeGreaterThan(20);
+      expect(far).toBeLessThan(radius);
     }
   }
 });

@@ -18,7 +18,7 @@ const FORMS = 1.05,
 /** Bits of its crust. */
 const CRUST = 0x9a8583;
 /** The middle of the mark, left whole (px). */
-const CLEAR = 24;
+const CLEAR = 20;
 /** When the melt starts to set, and how long it takes (s). */
 const SETS = 0.25,
   SETTING = 0.35;
@@ -65,7 +65,7 @@ const PARTS = [
   { half: 1, x: 18, y: -56, scale: 0.6, turn: 0.5, extra: true },
 ] as const;
 /** How far the floor cracks round a half where it came to lie (px). */
-const CRACKS = 74;
+const CRACKS = 57;
 /** Tipped plates over the whole mark, and cracks only round each half: none
  * run in to the middle, where whoever shared it stands. */
 export function brokenUnder(
