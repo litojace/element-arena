@@ -1,6 +1,7 @@
 import { mixColour } from "../animation/colour-cycle";
 import type { Fx } from "../fx-engine";
 import { hash, type G } from "../fx-kits";
+import { WATER } from "../fx-bits/water";
 import type { Pt } from "./solids";
 
 /**
@@ -9,15 +10,6 @@ import type { Pt } from "./solids";
  * front. It is a real solid, cut in slices along the wall, so it looks right
  * whichever way it rolls. Tools only.
  */
-export const WATER = {
-  ink: 0x083048,
-  deep: 0x0b5f86,
-  /** Light through the thin water under the lip. */
-  glass: 0x7ff0dc,
-  foam: 0xe9fbff,
-  white: 0xffffff,
-};
-
 /** A lane it rolls along. */
 export interface Lane {
   x: number;

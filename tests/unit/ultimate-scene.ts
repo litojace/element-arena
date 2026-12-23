@@ -32,6 +32,8 @@ export function fakeScene({ held = false } = {}) {
     outlines: { x: number; y: number }[][] = [],
     /** Each ellipse stroked: how wide, and how strong its line. */
     rings: { wide: number; alpha: number }[] = [],
+    /** Every colour filled or stroked with, in order. */
+    paints: number[] = [],
     waiting: Counter[] = [];
   const graphics = () => {
     let line = 1;
@@ -43,6 +45,8 @@ export function fakeScene({ held = false } = {}) {
             ? scene
             : (...a: any[]) => {
                 if (key === "lineStyle") line = a[2] ?? 1;
+                if (key === "lineStyle") paints.push(a[1]);
+                if (key === "fillStyle") paints.push(a[0]);
                 if (key === "strokeEllipse") {
                   widths.push(a[2]);
                   rings.push({ wide: a[2], alpha: line });
@@ -50,7 +54,11 @@ export function fakeScene({ held = false } = {}) {
                 if (key === "fillEllipse") ellipses.push(a);
                 if (key === "fillCircle")
                   circles.push([a[0], a[1], a[2] * 2, a[2] * 2]);
-                if (key === "fillPoints") outlines.push(a[0]);
+                // A copy: a shape may write its next points over these.
+                if (key === "fillPoints")
+                  outlines.push(
+                    a[0].map((p: { x: number; y: number }) => ({ ...p })),
+                  );
                 if (key === "arc") arcs.push(a[2]);
                 if (key === "lineBetween") lines.push(a);
                 return g;
@@ -93,6 +101,7 @@ export function fakeScene({ held = false } = {}) {
       outlines,
       rings,
     },
+    paints,
     runHeld,
   };
 }

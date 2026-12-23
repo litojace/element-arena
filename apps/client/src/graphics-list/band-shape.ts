@@ -47,11 +47,16 @@ export class BandShape {
       for (let i = 0; i < size; i += 2) list.push(at[i] + dx, at[i + 1] + dy);
       return;
     }
+    g.fillPoints(this.outline(dx, dy), true);
+  }
+
+  /** Its outline, moved by (dx, dy): out along the one edge, back the other. */
+  outline(dx = 0, dy = 0) {
     const edge = (side: number) =>
-      Array.from({ length: stations }, (_, i) => ({
-        x: at[i * 4 + side] + dx,
-        y: at[i * 4 + side + 1] + dy,
+      Array.from({ length: this.stations }, (_, i) => ({
+        x: this.at[i * 4 + side] + dx,
+        y: this.at[i * 4 + side + 1] + dy,
       }));
-    g.fillPoints([...edge(0), ...edge(2).reverse()], true);
+    return [...edge(0), ...edge(2).reverse()];
   }
 }

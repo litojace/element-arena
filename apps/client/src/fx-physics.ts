@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
+import { REDRAWN } from "./skill-fx";
 import { SIGNED } from "./skill-fx-signatures";
 
 /**
@@ -12,33 +13,27 @@ import { SIGNED } from "./skill-fx-signatures";
  * aura scatter motes and shards; nature sheds leaves and pollen.
  *
  * Purely cosmetic and capped by the effects engine's particle budget and
- * quality settings. The moves reworked in waves 1–3 and the ultimates draw
- * their own physics and are skipped here.
+ * quality settings. The moves reworked in waves 1–3, the ultimates and the
+ * moves redrawn one by one (skill-fx/) draw their own physics and are
+ * skipped here.
  */
-const BESPOKE = new Set([
-  "gill-siphon",
+/** Moves drawn by element that throw off their own matter. */
+export const BESPOKE: ReadonlySet<string> = new Set([
   "ember-curtain",
-  "halcyon-rewind",
-  "pinning-quill",
   "bush-boomerang",
   "grudge-thump",
   "ink-jet",
   "eyespot-flash",
   "radiant-flare",
-  "river-dash",
   "wraith-hunt",
   "thunderstorm",
-  "static-clamp",
-  "mochi-pound",
   "kraken-grasp",
   "crystal-cage",
   // Terradon's rework (30 Nov 2026) draws its own rock and dust.
   "shell-ricochet",
   "aftershock",
   "mountain-wake",
-  "sticky-mochi",
   "magma-leap",
-  "hush",
   "spark-trail",
   "sunfire-pillar",
   "mind-maze",
@@ -212,7 +207,7 @@ const MATTER: Record<Element, Matter> = {
 };
 
 const matterOf = (a: Ability): Matter | undefined =>
-  BESPOKE.has(a.id) || SIGNED.has(a.id)
+  BESPOKE.has(a.id) || SIGNED.has(a.id) || REDRAWN.has(a.id)
     ? undefined
     : MATTER[(a.element ?? "").toLowerCase() as Element];
 

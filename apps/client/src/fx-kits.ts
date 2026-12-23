@@ -1,5 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
+import type { Part } from "./animation/assets";
+import type { PartViews } from "./animation/rig";
 /**
  * Per-fighter effect kits. Each element module fills in the moves it draws;
  * skill-effects.ts looks a move up here first and falls back to its classic
@@ -40,8 +42,34 @@ export const shotOn =
   (scene: Phaser.Scene): Shot =>
   (ms, draw) =>
     drawEachFrame(scene, ms, draw);
+type Point = { x: number; y: number };
+/** Where a landmark of a fighter's art is drawn now (FighterRig.partPoint). */
+export type PartPoint = (
+  id: string,
+  part: Part,
+  ax: number,
+  ay: number,
+  views?: PartViews,
+) => Point | undefined;
 /** Where a caster is drawn right now (smoothed, and predicted for your own fighter). */
-export type Follow = () => { x: number; y: number } | undefined;
+export interface Follow {
+  (): Point | undefined;
+  /** Whom it follows: what a drawing held over frames is kept under. */
+  id?: string;
+  /**
+   * Where a landmark of its art is drawn now: (ax, ay) on the front art's
+   * 200×190 canvas, turned and posed with it. An effect that leaves a paw or
+   * a tail starts here, never at a guessed offset. Undefined while the art
+   * loads: fall back to the body. Read it through fx-bits/landmarks.ts, which
+   * also knows where it is from the side and the back.
+   */
+  part?: (
+    part: Part,
+    ax: number,
+    ay: number,
+    views?: PartViews,
+  ) => Point | undefined;
+}
 export interface FxKit {
   projectile?: Record<string, (g: G, pr: Projectile, now: number) => void>;
   zone?: Record<string, (g: G, z: Zone, progress: number, now: number) => void>;
@@ -58,6 +86,7 @@ export interface FxKit {
       color: number,
       k: number,
       now: number,
+      at?: Follow,
     ) => void
   >;
   channel?: Record<
@@ -70,6 +99,7 @@ export interface FxKit {
       angle: number,
       color: number,
       now: number,
+      at?: Follow,
     ) => void
   >;
   cast?: Record<
@@ -95,6 +125,8 @@ export interface FxKit {
       y: number,
       color: number,
       shot: Shot,
+      /** Where the caster is drawn now, for a landing of its own (a blink). */
+      at?: Follow,
     ) => void
   >;
   beam?: Record<
@@ -108,6 +140,8 @@ export interface FxKit {
       ty: number,
       color: number,
       shot: Shot,
+      /** Where the caster is drawn now. */
+      at?: Follow,
     ) => void
   >;
   /** Keyed by lower-case element name. */

@@ -1,12 +1,13 @@
 import { battleCurves } from "./battle-curves";
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
-import { drawEachFrame, mergeKits, type Shot } from "./fx-kits";
+import { drawEachFrame, mergeKits, type Follow, type Shot } from "./fx-kits";
 import { fxFor } from "./fx-engine";
 import { electricKit } from "./skill-fx-electric";
 import { fireKit } from "./skill-fx-fire";
 import { waterKit } from "./skill-fx-water";
-import { auraKit, rewindDive } from "./skill-fx-aura";
+import { auraKit } from "./skill-fx-aura";
+import { rewindDive } from "./skill-fx/halcyra/halcyon-rewind";
 import {
   physicalBeam,
   physicalCast,
@@ -23,8 +24,9 @@ import { shadowKit } from "./skill-fx-shadow";
 import { natureKit } from "./skill-fx-nature";
 import { withSignatures } from "./skill-fx-signatures";
 import { revolutionKit } from "./skill-fx-revolution";
-/** New-style effects by move; anything not listed keeps its classic drawing. */
-const KIT = withSignatures(
+import { moveHits, skillFxKit } from "./skill-fx";
+/** The drawings by element, for the moves not redrawn yet (skill-fx/). */
+export const elementKit = withSignatures(
   mergeKits([
     electricKit,
     fireKit,
@@ -38,6 +40,8 @@ const KIT = withSignatures(
     revolutionKit,
   ]),
 );
+/** New-style effects by move; anything not listed keeps its classic drawing. */
+const KIT = mergeKits([elementKit, skillFxKit]);
 /** Halcyon Rewind's dive from where Halcyra was to where it landed. */
 export function playRewindDive(
   scene: Phaser.Scene,
@@ -194,43 +198,6 @@ export function drawProjectile(
     g.fillStyle(WHITE, 0.8).fillCircle(pr.x - r * 0.3, pr.y - r * 0.3, r * 0.4);
   };
   switch (a.id) {
-    case "spark-dart":
-    case "static-lance": {
-      const len = a.id === "static-lance" ? 70 : 34;
-      const bx = pr.x - Math.cos(angle) * len,
-        by = pr.y - Math.sin(angle) * len;
-      g.lineStyle(r * 2.4, c, 0.18).lineBetween(bx, by, pr.x, pr.y);
-      g.lineStyle(3, c, 0.95);
-      zigzag(
-        g,
-        bx,
-        by,
-        pr.x,
-        pr.y,
-        a.id === "static-lance" ? 7 : 4,
-        r * 0.9,
-        seed,
-      );
-      g.lineStyle(1.5, WHITE, 0.9);
-      zigzag(g, bx, by, pr.x, pr.y, 4, r * 0.4, seed + 3);
-      g.fillStyle(WHITE).fillCircle(pr.x, pr.y, r * 0.55);
-      return;
-    }
-    case "tide-needle": {
-      const len = 30;
-      const bx = pr.x - Math.cos(angle) * len,
-        by = pr.y - Math.sin(angle) * len;
-      g.lineStyle(r * 1.8, c, 0.2).lineBetween(bx, by, pr.x, pr.y);
-      g.lineStyle(3, c, 1).lineBetween(bx, by, pr.x, pr.y);
-      g.lineStyle(1.2, WHITE, 0.9).lineBetween(bx, by, pr.x, pr.y);
-      for (let i = 1; i <= 3; i++)
-        g.fillStyle(c, 0.6 - i * 0.15).fillCircle(
-          bx - Math.cos(angle) * i * 8 + (hash(seed + i) - 0.5) * 6,
-          by - Math.sin(angle) * i * 8 + (hash(seed - i) - 0.5) * 6,
-          2.5 - i * 0.5,
-        );
-      return;
-    }
     case "glint":
     case "wing-dust": {
       const points = 5;
@@ -247,37 +214,6 @@ export function drawProjectile(
           pr.y - Math.sin(angle) * r * 2,
           2,
         );
-      return;
-    }
-    case "prism-shot": {
-      trail(g, pr, c, 0.06, r * 1.5, 0.2);
-      g.fillStyle(c, 0.25).fillCircle(pr.x, pr.y, r * 1.5);
-      const pts = polygon(g, pr.x, pr.y, r, 4, t * 6);
-      g.fillStyle(c, 0.9).fillPoints(pts, true);
-      g.lineStyle(2, WHITE, 0.9).strokePoints(pts, true);
-      g.fillStyle(WHITE, 0.85).fillPoints(
-        polygon(g, pr.x, pr.y, r * 0.4, 4, t * 6),
-        true,
-      );
-      return;
-    }
-    case "mind-dart": {
-      trail(g, pr, c, 0.05, r * 1.2, 0.2);
-      const tip = {
-        x: pr.x + Math.cos(angle) * r * 1.4,
-        y: pr.y + Math.sin(angle) * r * 1.4,
-      };
-      g.fillStyle(c).fillTriangle(
-        tip.x,
-        tip.y,
-        pr.x + Math.cos(angle + 2.5) * r,
-        pr.y + Math.sin(angle + 2.5) * r,
-        pr.x + Math.cos(angle - 2.5) * r,
-        pr.y + Math.sin(angle - 2.5) * r,
-      );
-      const pulse = reduced ? 1 : 1 + Math.sin(t * 18) * 0.25;
-      g.lineStyle(2, c, 0.7).strokeCircle(pr.x, pr.y, r * 1.6 * pulse);
-      g.fillStyle(WHITE, 0.9).fillCircle(pr.x, pr.y, r * 0.35);
       return;
     }
     case "lantern-wisp":
@@ -453,13 +389,14 @@ export function drawWindup(
   color: number,
   progress: number,
   now: number,
+  at?: Follow,
 ) {
   const k = Math.max(0, Math.min(1, progress));
   const kit = KIT.windup[a.id];
   // A wind-up warns the opponent: Low's glow budget never shrinks its glows.
   if (kit && g.scene)
     return fxFor(g.scene).essential(() =>
-      kit(g, a, x, y, angle, aimX, aimY, color, k, now),
+      kit(g, a, x, y, angle, aimX, aimY, color, k, now, at),
     );
   if (a.kind === "nova") {
     g.fillStyle(color, 0.08 + k * 0.12).fillCircle(x, y, a.radius);
@@ -499,10 +436,11 @@ export function drawChannel(
   color: number,
   now: number,
   reduced: boolean,
+  at?: Follow,
 ) {
   const kit = KIT.channel[a.id];
   if (kit && g.scene) {
-    kit(g, a, x, y, angle, color, now);
+    kit(g, a, x, y, angle, color, now, at);
     if (!reduced) physicalChannel(g.scene, a, x, y, angle);
     return;
   }
@@ -578,7 +516,7 @@ export function playCast(
   angle: number,
   color: number,
   reduced: boolean,
-  at?: () => { x: number; y: number } | undefined,
+  at?: Follow,
 ) {
   const kit = KIT.cast[a.id];
   if (kit) {
@@ -603,10 +541,11 @@ export function playBeam(
   ty: number,
   color: number,
   reduced: boolean,
+  at?: Follow,
 ) {
   const kit = KIT.beam[a.id];
   if (kit) {
-    kit(scene, a, x, y, tx, ty, color, shotIn(scene));
+    kit(scene, a, x, y, tx, ty, color, shotIn(scene), at);
     if (!reduced) physicalBeam(scene, a, x, y, tx, ty);
     return;
   }
@@ -646,10 +585,11 @@ export function playImpact(
   y: number,
   color: number,
   reduced: boolean,
+  at?: Follow,
 ) {
   const kit = KIT.impact[a.id];
   if (kit) {
-    kit(scene, a, x, y, color, shotIn(scene));
+    kit(scene, a, x, y, color, shotIn(scene), at);
     if (!reduced) physicalImpact(scene, a, x, y);
     return;
   }
@@ -682,7 +622,7 @@ export function playImpact(
     3,
   );
 }
-/** Element-flavoured hit sparks. */
+/** What a blow throws off whoever it hits: the move's own, or its element's. */
 export function playHit(
   scene: Phaser.Scene,
   element: string,
@@ -690,7 +630,11 @@ export function playHit(
   y: number,
   color: number,
   reduced: boolean,
+  move?: string,
+  at?: Follow,
 ) {
+  const own = move === undefined ? undefined : moveHits[move];
+  if (own) return own(scene, x, y, color, shotIn(scene), at);
   const kit = KIT.hit[element.toLowerCase()];
   if (kit) {
     kit(scene, x, y, color, shotIn(scene));

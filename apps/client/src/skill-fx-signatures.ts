@@ -162,9 +162,6 @@ const shed =
     );
   };
 const LAVA = [0xff6a2a, 0xffb347, 0xffd76a];
-const WATER = [0x6fd3ff, 0xf2fdff, 0x3fa9e0];
-const ICE = [0xdff8ff, 0xb8ecff, 0x8fd8ff];
-const SPARK = [WHITE, 0xfff6c2, 0x9fe8ff];
 const CHESTNUT = [0x7a4a24, 0x4a2c14, 0xc98b4a];
 
 // ───────────── Fire ─────────────
@@ -343,246 +340,7 @@ const heatCracks: ZoneFn = (g, z, progress) => {
   });
 };
 
-// ───────────── Water and ice ─────────────
-const needleTrail = shed(0.05, (fx, x, y, back) =>
-  splash(fx, x, y, 1, WATER, 0.35, { angle: back, spread: 0.5, z: 14 }),
-);
-const needleHit: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  splash(fx, x, y, 8, WATER, 0.8);
-  fx.decal({ kind: "wet", x, y, r: 16, color: 0x3fa9e0, life: 2 });
-};
-const tideDouble: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Tidefin slips away in a burst of spray, leaving a puddle where it stood.
-  splash(fx, x, y, 14, WATER, 0.9, { z: 20 });
-  smoke(fx, x, y, 5, [0xe6f8ff, 0xcfeeff], [12, 18]);
-  fx.decal({ kind: "wet", x, y, r: 30, color: 0x3fa9e0, life: 3 });
-};
-const iceTrail = shed(0.06, (fx, x, y) =>
-  fx.burst({
-    x,
-    y,
-    z: 14,
-    count: 1,
-    kind: "mote",
-    color: ICE,
-    speed: [5, 20],
-    up: [-10, 10],
-    life: [0.4, 0.7],
-    size: [1, 2],
-    grav: 40,
-    drag: 1.4,
-  }),
-);
-const shatter: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Ice breaks into chunks that skitter and bounce, with a puff of frost.
-  chunks(fx, x, y, 7, ICE, [50, 160], [1.4, 2.6]);
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 3,
-    kind: "smoke",
-    color: [0xf2fdff, 0xdff8ff],
-    speed: [20, 70],
-    up: [10, 40],
-    life: [0.5, 0.9],
-    size: [9, 15],
-    drag: 2,
-  });
-};
-const frostBloomBurst: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene),
-    a = z.ability;
-  if (progress < (a.tickDelay ?? 0.35) / a.duration) return;
-  fx.trail(`sig-fb${z.id}`, 999, () => {
-    // Ice crystals punch up through the floor; cold fog rolls out over it.
-    ring(10, (aa) =>
-      chunks(
-        fx,
-        z.x + Math.cos(aa) * z.radius * 0.6,
-        z.y + Math.sin(aa) * z.radius * 0.6 * SQ,
-        2,
-        ICE,
-        [40, 140],
-        [2, 3.4],
-      ),
-    );
-    ring(12, (aa) =>
-      fx.burst({
-        x: z.x,
-        y: z.y,
-        z: 4,
-        count: 1,
-        kind: "smoke",
-        color: [0xf2fdff, 0xdff8ff],
-        angle: aa,
-        spread: 0.15,
-        speed: [z.radius * 0.8, z.radius * 1.2],
-        up: [5, 20],
-        life: [0.7, 1.1],
-        size: [14, 20],
-        drag: 2,
-      }),
-    );
-    fx.decal({
-      kind: "wet",
-      x: z.x,
-      y: z.y,
-      r: z.radius * 0.9,
-      color: 0xdff8ff,
-      life: 3.5,
-    });
-  });
-};
-const frostBreath: ChannelFn = (g, a, x, y, angle) => {
-  const fx = fxFor(g.scene),
-    reach = a.range || 200,
-    spread = Math.acos(a.arc ?? 0.7) * 0.8;
-  const tx = x + Math.cos(angle) * reach,
-    ty = y + Math.sin(angle) * reach;
-  // A cold fog hangs where the breath lands.
-  fx.soft(tx, ty, reach * 0.28, 0xdff8ff, 0.22, 0.7);
-  fx.glow(tx, ty, reach * 0.32, 0x9fe8ff, 0.2, true);
-  // A blizzard of frost blown out, freezing to chips at the far end.
-  fx.trail(`sig-fbr-${Math.round(x)}-${Math.round(y)}`, 0.03, () => {
-    fx.burst({
-      x: x + Math.cos(angle) * 24,
-      y: y + Math.sin(angle) * 24,
-      z: 16,
-      count: 2,
-      kind: "mote",
-      color: [WHITE, 0xdff8ff],
-      angle,
-      spread,
-      speed: [reach * 1.2, reach * 1.8],
-      up: [-10, 10],
-      life: [0.4, 0.6],
-      size: [1, 2.2],
-      drag: 0.6,
-    });
-  });
-  fx.trail(`sig-fbc-${Math.round(x)}-${Math.round(y)}`, 0.12, () =>
-    chunks(
-      fx,
-      x + Math.cos(angle) * reach,
-      y + Math.sin(angle) * reach,
-      1,
-      ICE,
-      [20, 70],
-      [1.2, 2.2],
-    ),
-  );
-};
-
 // ───────────── Electric ─────────────
-const sparkTrail = shed(0.04, (fx, x, y, back) =>
-  sparks(fx, x, y, 1, SPARK, 0.4, { angle: back, spread: 0.8, z: 14 }),
-);
-const zap: ImpactFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    lance = a.id === "static-lance";
-  sparks(fx, x, y, lance ? 10 : 5, SPARK, lance ? 1.1 : 0.8);
-  if (lance)
-    fx.burst({
-      x,
-      y,
-      z: 16,
-      count: 3,
-      kind: "smoke",
-      color: [0x6a7488, 0x9aa4b8],
-      speed: [10, 40],
-      up: [30, 60],
-      life: [0.7, 1.1],
-      size: [9, 14],
-      grav: -18,
-      drag: 1.4,
-    });
-  fx.decal({
-    kind: "scorch",
-    x,
-    y,
-    r: lance ? 20 : 12,
-    color: 0x9fe8ff,
-    life: 2.2,
-  });
-};
-const staticGlide: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Charged up: static crackles off the fur and stands motes on end.
-  sparks(fx, x, y, 10, SPARK, 0.7, { z: 24 });
-  // Short arcs crackle off the body to the ground for a moment. A bolt lasts
-  // one frame, so it is drawn again a few times.
-  for (let k = 0; k < 5; k++)
-    scene.time.delayedCall(k * 55, () => {
-      const t = Math.random() * Math.PI * 2,
-        d = 26 + Math.random() * 18;
-      fx.bolt(
-        x,
-        y - 14,
-        x + Math.cos(t) * d,
-        y + Math.sin(t) * d * 0.6,
-        0xfff6c2,
-        {
-          width: 1.5,
-          jag: 0.3,
-          alpha: 0.9,
-        },
-      );
-      fx.glow(x, y, 46, 0x9fe8ff, 0.35, true);
-    });
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 8,
-    kind: "mote",
-    color: [0xfff6c2, 0x9fe8ff],
-    speed: [10, 50],
-    up: [40, 110],
-    life: [0.6, 1],
-    size: [1, 2],
-    grav: -30,
-    drag: 1.6,
-  });
-};
-const coilSwipe: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    reach = (a.range || 120) * 0.7;
-  sparks(
-    fx,
-    x + Math.cos(angle) * reach,
-    y + Math.sin(angle) * reach,
-    6,
-    SPARK,
-    0.9,
-    { angle, spread: 0.9, z: 16 },
-  );
-};
-const magnetTrail = shed(0.05, (fx, x, y, back) =>
-  fx.burst({
-    x,
-    y,
-    z: 14,
-    count: 1,
-    kind: "debris",
-    color: [0xd4dde9, 0x8a94a4],
-    angle: back,
-    spread: 0.5,
-    speed: [20, 60],
-    up: [20, 60],
-    life: [0.4, 0.6],
-    size: [1, 1.8],
-    grav: 600,
-    bounce: 0.4,
-  }),
-);
-const magnetHit: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  sparks(fx, x, y, 6, [WHITE, 0xff5f57, 0x9fe8ff], 0.9);
-};
 
 // ───────────── Wiring ─────────────
 interface Sig {
@@ -1014,8 +772,6 @@ const tongueLick: BeamFn = (scene, _a, x, y, tx, ty) => {
 };
 
 // ───────────── Aura ─────────────
-const PRISM = [0xff8fa3, 0xffd76a, 0x8fffc1, 0x8fd0ff, 0xc59bff];
-const CRYSTAL = [0xe8d8ff, 0xb89cff, WHITE];
 /** Little glints of light that flash and fade without falling. */
 const glints = (
   fx: Fx,
@@ -1042,99 +798,6 @@ const glints = (
     angle: o.angle,
     spread: o.spread,
   });
-const facetGuard: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Facets lock into place: glints flash round it and crystal dust falls.
-  ring(8, (t) =>
-    glints(
-      fx,
-      x + Math.cos(t) * 20,
-      y + Math.sin(t) * 12,
-      1,
-      CRYSTAL,
-      [5, 15],
-      {
-        z: 18,
-      },
-    ),
-  );
-  chunks(fx, x, y, 4, CRYSTAL, [20, 60], [0.9, 1.6], { z: 28 });
-};
-const prismJab: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    [tx, ty] = tip(x, y, angle, (a.range || 130) * 0.7);
-  // Light split by the strike: a spray of colours off the paw.
-  glints(fx, tx, ty, 8, PRISM, [60, 160], { angle, spread: 0.7 });
-};
-const prismTrail = shed(0.04, (fx, x, y, back) =>
-  glints(fx, x, y, 1, PRISM, [10, 40], { angle: back, spread: 0.6 }),
-);
-const prismBreak: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // The prism shatters: glass bits bounce, the light fans into colours.
-  chunks(fx, x, y, 7, CRYSTAL, [60, 170], [1, 2]);
-  glints(fx, x, y, 10, PRISM, [60, 180]);
-};
-const shatterPaw: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    [tx, ty] = tip(x, y, angle, (a.range || 145) * 0.7);
-  // Crystal claws break on the blow: shards spray and tinkle down.
-  chunks(fx, tx, ty, 9, CRYSTAL, [80, 220], [1.2, 2.4], {
-    angle,
-    spread: 0.9,
-    z: 12,
-  });
-  sparks(fx, tx, ty, 4, [WHITE, 0xe8d8ff], 0.6, { angle, spread: 0.8 });
-};
-/** Fluff that floats down slowly (feathers, down). */
-const down = (
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  color: number[],
-  speed: [number, number] = [20, 80],
-  z = 14,
-) =>
-  fx.burst({
-    x,
-    y,
-    z,
-    count: n,
-    kind: "debris",
-    color,
-    speed,
-    up: [40, 120],
-    life: [1, 1.6],
-    size: [1.4, 2.4],
-    grav: 120,
-    drag: 3,
-    bounce: 0.05,
-  });
-const quillTrail = shed(0.07, (fx, x, y, back) =>
-  glints(fx, x, y, 1, [WHITE, 0xe8d8ff], [5, 25], { angle: back, spread: 0.5 }),
-);
-const quillHit: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // The quill strikes and frays: a little down floats away.
-  down(fx, x, y, 6, [WHITE, 0xe8d8ff, 0xc9b8ff]);
-};
-const focusShot: BeamFn = (scene, _a, x, y, tx, ty) => {
-  const fx = fxFor(scene),
-    len = Math.hypot(tx - x, ty - y) || 1;
-  // A focused shot heats the air along its line and pierces where it ends.
-  for (let d = 50; d < len; d += 80)
-    glints(
-      fx,
-      x + ((tx - x) * d) / len,
-      y + ((ty - y) * d) / len,
-      1,
-      [0xe8d8ff, WHITE],
-      [5, 20],
-    );
-  sparks(fx, tx, ty, 6, [WHITE, 0xe8d8ff, 0xc59bff], 0.7);
-  fx.decal({ kind: "scorch", x: tx, y: ty, r: 10, color: 0xb89cff, life: 2 });
-};
 
 // ───────────── Light ─────────────
 const SUN = [0xfff2a8, 0xffd76a, 0xffb347];
@@ -1238,117 +901,6 @@ const yuzuSplat: ImpactFn = (scene, _a, x, y) => {
   chunks(fx, x, y, 5, [0xffc21a, 0xf2e6b0], [50, 140], [1.4, 2.6]);
 };
 
-// ───────────── Psychic ─────────────
-const MIND = [0xff9fe0, 0xc59bff, 0xffd6f2];
-const MOON = [0xf2eedc, 0xd8d2bc, WHITE];
-const malletBop: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    [tx, ty] = tip(x, y, angle, (a.range || 145) * 0.7);
-  // The mallet thumps the ground: a ring of moon dust and pebbles hop.
-  ring(8, (t) =>
-    fx.burst({
-      x: tx + Math.cos(t) * 8,
-      y: ty + Math.sin(t) * 5,
-      z: 2,
-      count: 1,
-      kind: "smoke",
-      color: MOON,
-      angle: t,
-      spread: 0.2,
-      speed: [40, 80],
-      up: [5, 25],
-      life: [0.5, 0.8],
-      size: [8, 12],
-      drag: 2.2,
-    }),
-  );
-  chunks(fx, tx, ty, 3, STONE, [30, 80], [1.2, 2], { z: 2 });
-};
-/** Pale moon dust that drifts as if gravity were weak. */
-const moonDust = (
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  speed: [number, number],
-) =>
-  fx.burst({
-    x,
-    y,
-    z: 4,
-    count: n,
-    kind: "mote",
-    color: MOON,
-    speed,
-    up: [30, 90],
-    life: [1, 1.6],
-    size: [1, 2],
-    grav: 40,
-    drag: 1.2,
-    bounce: 0.2,
-  });
-const moonHopGo: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  moonDust(fx, x, y, 8, [20, 60]);
-};
-const moonHopLand: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // A light landing: dust puffs out and hangs, slow to settle.
-  moonDust(fx, x, y, 10, [40, 100]);
-};
-const boomingHoot: CastFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    r = a.radius || 180;
-  // The hoot booms out: dust and loose feathers ride the sound wave.
-  ring(14, (t) =>
-    fx.burst({
-      x: x + Math.cos(t) * 24,
-      y: y + Math.sin(t) * 14,
-      z: 3,
-      count: 1,
-      kind: "smoke",
-      color: DUST,
-      angle: t,
-      spread: 0.08,
-      speed: [r * 1, r * 1.4],
-      up: [5, 20],
-      life: [0.5, 0.8],
-      size: [10, 15],
-      drag: 2.4,
-    }),
-  );
-  down(fx, x, y, 6, [0xd8c8b0, 0x8a7a6a, WHITE], [40, 120], 24);
-};
-const mindTrail = shed(0.05, (fx, x, y, back) =>
-  glints(fx, x, y, 1, MIND, [10, 40], { angle: back, spread: 1 }),
-);
-const mindPop: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Thought breaks on it: motes scatter and a sigil flashes underfoot.
-  glints(fx, x, y, 8, MIND, [30, 100]);
-  fx.decal({ kind: "glyph", x, y, r: 16, color: 0xc59bff, life: 1.6 });
-};
-const thirdEyeRay: BeamFn = (scene, _a, x, y, tx, ty) => {
-  const fx = fxFor(scene),
-    len = Math.hypot(tx - x, ty - y) || 1;
-  for (let d = 50; d < len; d += 70)
-    glints(
-      fx,
-      x + ((tx - x) * d) / len,
-      y + ((ty - y) * d) / len,
-      1,
-      MIND,
-      [5, 25],
-    );
-  glints(fx, tx, ty, 6, MIND, [30, 90]);
-  fx.decal({ kind: "glyph", x: tx, y: ty, r: 20, color: 0xc59bff, life: 1.8 });
-};
-const wingCloak: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Wings wrap round: loose feathers drift down past the cloak.
-  down(fx, x, y, 7, [0x8a7a9a, 0xd8c8e8, 0x5a4a6a], [20, 70], 30);
-};
-
 const SIGNATURES: Record<string, Sig> = {
   // Fire
   "ember-lob": { projectile: emberLobTrail, impact: emberLobHit },
@@ -1358,18 +910,7 @@ const SIGNATURES: Record<string, Sig> = {
   "crest-flare": { channel: crestFlare },
   "magma-leap": { impact: magmaSplat },
   "heat-cracks": { zone: heatCracks },
-  // Water and ice
-  "tide-needle": { projectile: needleTrail, impact: needleHit },
-  "tide-double": { cast: tideDouble },
-  "rime-shard": { projectile: iceTrail, impact: shatter },
-  "frost-bloom": { zone: frostBloomBurst },
-  "frost-breath": { channel: frostBreath },
   // Electric
-  "spark-dart": { projectile: sparkTrail, impact: zap },
-  "static-lance": { projectile: sparkTrail, impact: zap },
-  "static-glide": { cast: staticGlide },
-  "coil-swipe": { cast: coilSwipe },
-  "magnet-lash": { projectile: magnetTrail, impact: magnetHit },
   "boulder-swipe": { cast: boulderSwipe },
   "shell-up": { cast: shellUp },
   "burrow-rush": { cast: burrowRush, impact: burrowLand },
@@ -1392,12 +933,6 @@ const SIGNATURES: Record<string, Sig> = {
   },
   "scale-swipe": { cast: scaleSwipe },
   "tongue-grapple": { beam: tongueLick },
-  "facet-guard": { cast: facetGuard },
-  "prism-jab": { cast: prismJab },
-  "prism-shot": { projectile: prismTrail, impact: prismBreak },
-  "shatter-paw": { cast: shatterPaw },
-  "aura-quill": { projectile: quillTrail, impact: quillHit },
-  "focus-shot": { beam: focusShot },
   glint: { projectile: glintTrail, impact: glintPop },
   kindle: { cast: kindle },
   "wing-dust": { projectile: wingDustTrail, impact: wingDustHit },
@@ -1405,12 +940,6 @@ const SIGNATURES: Record<string, Sig> = {
   sunseed: { projectile: sunseedTrail, impact: sunseedPop },
   "warm-spring": { zone: warmSpring },
   "yuzu-toss": { projectile: yuzuTrail, impact: yuzuSplat },
-  "mallet-bop": { cast: malletBop },
-  "moon-hop": { cast: moonHopGo, impact: moonHopLand },
-  hush: { cast: boomingHoot },
-  "mind-dart": { projectile: mindTrail, impact: mindPop },
-  "third-eye-ray": { beam: thirdEyeRay },
-  "wing-cloak": { cast: wingCloak },
 };
 /** The moves drawn with a signature here (the shared physics layer skips them). */
 export const SIGNED = new Set(Object.keys(SIGNATURES));

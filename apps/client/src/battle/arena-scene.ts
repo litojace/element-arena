@@ -106,6 +106,7 @@ import {
   lookOf,
   sceneFighters,
   sceneLooks,
+  moveColorOf,
   skillColorOf,
 } from "./scene-draw";
 import {
@@ -177,10 +178,12 @@ import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
-import { skillInSlot } from "./owned-moves";
-import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
+import { skillInSlot, skillOfKind } from "./owned-moves";
+import { hiddenFrom, linkedPair } from "./stealth";
+import { thisScreen } from "./this-screen";
 import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
+import { drawTether } from "./tethers";
 import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
@@ -1096,7 +1099,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     );
   }
   positions = new Map<string, { x: number; y: number }>();
-  /** Who this screen does not draw, by id (effects read it). */
+  /** Enemies in stealth, by id: not drawn, and no effect may tell of them. */
   private unseen = new Set<string>();
   labels = new Map<string, HTMLElement>();
   constructor() {
@@ -1408,6 +1411,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       `${battleQuality.current()}${softwareRendering() ? " cpu" : ""}`,
       renderScale(),
       fx.stats,
+      () => fx.countPoints(),
     );
     if (battleStill !== knobs.stillBackground) {
       setBattleStill(knobs.stillBackground);
@@ -1507,7 +1511,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   create() {
     battleLoadMarks.create ||= performance.now();
     setScene(this);
-    kit.fxFor(this).setFighters(this.positions, this.unseen);
+    kit
+      .fxFor(this)
+      .setFighters(
+        this.positions,
+        (id, part, ax, ay, views) =>
+          this.rigs.get(id)?.partPoint?.(part, ax, ay, views),
+        this.unseen,
+      );
     // A new renderer, often rebuilt mid-fight after a reconnect, and a
     // WebGL context given back: check the fighters' art (rig-health.ts).
     this.checkArtSoon("renderer");
@@ -1547,6 +1558,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       // The same numbers for the budget tests (tests/visual/effect-budget).
       (window as unknown as Record<string, unknown>).__arenaPerf = {
         fx: () => ({ ...kit.fxFor(this).stats }),
+        points: () => kit.fxFor(this).countPoints(),
         summary: (ms?: number) => battlePerf.summary(ms),
         quality: () => battleQuality.current(),
         density: () => renderScale(),
@@ -1751,7 +1763,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       angle,
       color,
       reducedMotion,
-      () => this.positions.get(local.id),
+      kit.fxFor(this).follow(local.id),
     );
     this.shownEffects.set(ability.id, performance.now());
   }
@@ -2502,11 +2514,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         .fillRect(orb.x - 3 * s, orb.y - 10 * s, 6 * s, 20 * s)
         .fillRect(orb.x - 10 * s, orb.y - 3 * s, 20 * s, 6 * s);
     }
-    const viewer: Viewer = {
-      id: myId,
-      allied: (p) =>
-        (isTeams() || !!state!.raid) && !p.echo && teamOf(p) === myTeam,
-    };
+    const viewer = thisScreen();
     // 2v2 team-up: a soft link between partners standing close together.
     if (isTeams() && state.phase === "playing")
       for (const team of [0, 1]) {
@@ -3079,13 +3087,27 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           victory: victory && state.phase === "intermission",
         });
       }
+      // What a move draws for as long as it lasts on its caster (skill-fx/).
+      const lasts = (
+        move: Ability | undefined,
+        other?: { x: number; y: number },
+      ) =>
+        kit.drawLasting(this, move, {
+          id: p.id,
+          x,
+          y: y - jump,
+          other,
+          color: moveColorOf(serverPlayer),
+          at: kit.fxFor(this).follow(p.id),
+        });
       // Each status mark eases in and out (statusFades), never pops.
       const statusLit = (kind: string, on: boolean) =>
         this.statusFades.step(`${p.id}:${kind}`, on, _time);
-      const shieldLit = statusLit(
-        "shield",
-        serverPlayer.statuses.some((s) => s.kind === "shield"),
-      );
+      // Wing Cloak draws its own wings; a shield someone gave shows a bubble.
+      const shield = serverPlayer.statuses.find((s) => s.kind === "shield"),
+        cloaked =
+          !!shield && !shield.by && lasts(skillOfKind(serverPlayer, "barrier")),
+        shieldLit = statusLit("shield", !!shield && !cloaked);
       if (shieldLit > 0) {
         g.fillStyle(c.color, 0.1 * shieldLit).fillCircle(x, y - jump - 10, 46);
         g.lineStyle(3, c.color, 0.8 * shieldLit).strokeCircle(
@@ -3094,9 +3116,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           46,
         );
       }
+      // Facet Guard draws its own panes; the plain ring is for any other.
+      const countering = serverPlayer.statuses.some(
+        (s) => s.kind === "counter",
+      );
       const counterLit = statusLit(
         "counter",
-        serverPlayer.statuses.some((s) => s.kind === "counter"),
+        countering && !lasts(skillOfKind(serverPlayer, "counter")),
       );
       if (counterLit > 0)
         g.lineStyle(
@@ -3178,9 +3204,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             x,
             y,
             p.angle,
-            c.color,
+            moveColorOf(serverPlayer),
             _time,
             reducedMotion,
+            kit.fxFor(this).follow(p.id),
           );
       }
       if (serverPlayer.charge) {
@@ -3195,10 +3222,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             p.angle,
             serverPlayer.lastInput.aimX,
             serverPlayer.lastInput.aimY,
-            c.color,
+            moveColorOf(serverPlayer),
             1 -
               (serverPlayer.charge.at - yourTime) / Math.max(0.01, windup.cast),
             _time,
+            kit.fxFor(this).follow(p.id),
           );
       }
       // Combo marks: a spinning target over whoever is primed for a payoff.
@@ -3308,61 +3336,23 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         const live =
           Math.hypot(z.x - x, z.y - y) <= rod.reach &&
           segmentClear({ x, y }, z);
-        kit.drawRodLine(
-          this,
+        kit.holdRodLine(this, {
+          owner: p.id,
           x,
-          y - jump,
-          z.x,
-          z.y,
-          reducedMotion ? 0 : _time,
-          CHARACTERS[p.character].color,
+          y: y - jump,
+          rod: z,
+          color: CHARACTERS[p.character].color,
           live,
-        );
+        });
       }
-      // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
-      // Sunlink: the ribbon to the ally it heals (held.ts).
-      const linked =
-        serverPlayer.tether &&
-        CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
-      const wire = linked?.yank;
-      if (serverPlayer.tether && linked?.ally) {
-        const to =
-          serverPlayer.tether.target === p.id
-            ? { x, y: y - jump }
-            : this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.holdSunlink(this, p.id, {
-            x,
-            y: y - jump,
-            tx: to.x,
-            ty: to.y,
-          });
-      } else if (serverPlayer.tether && wire) {
-        const to = this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.drawLiveWire(
-            this,
-            x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-            Math.hypot(to.x - x, to.y - y) / wire.at,
-          );
-      } else if (serverPlayer.tether) {
-        const to = this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.drawSiphon(
-            this,
-            x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-          );
-      }
+      if (serverPlayer.clone)
+        lasts(skillOfKind(serverPlayer, "clone"), serverPlayer.clone);
+      drawTether(this, {
+        viewer,
+        caster: serverPlayer,
+        at: { x, y },
+        lift: jump,
+      });
       // Mind Maze: little question marks circling its head while confused.
       if (
         serverPlayer.statuses.some(
@@ -3402,54 +3392,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           44 * BATTLE_GROUND_FLAT,
         );
       }
-      // Static Clamp: a crackling ring that tightens as the charge runs out.
+      // Static Clamp: the clips and the coil that burns down between them.
       const clamp = serverPlayer.statuses.find(
         (s) => s.kind === "clamp" && s.until > serverTime,
       );
-      if (clamp) {
-        const left = Math.max(0, clamp.until - serverTime),
-          flick = reducedMotion ? 1 : 0.7 + 0.3 * Math.sin(_time / 30);
-        const r = 22 + 16 * Math.min(1, left / 1.5);
-        // The charge sizzles, faster as it runs out.
-        if (!reducedMotion)
-          kit
-            .fxFor(this)
-            .trail(`clamp-${p.id}`, 0.05 + 0.1 * Math.min(1, left), () =>
-              kit.fxFor(this).burst({
-                x,
-                y,
-                z: 30,
-                count: 1,
-                kind: "spark",
-                color: [0xffffff, 0x9fe8ff],
-                speed: [60, 160],
-                up: [60, 180],
-                life: [0.2, 0.4],
-                size: [0.8, 1.4],
-                grav: 1000,
-                bounce: 0.4,
-              }),
-            );
-        g.lineStyle(7, 0x2b6f8f, 0.35 * flick).strokeCircle(
+      if (clamp)
+        kit.holdClampFuse(this, {
+          id: p.id,
           x,
-          y - 18 - jump,
-          r,
-        );
-        g.lineStyle(3.5, 0x9fe8ff, 0.95 * flick).strokeCircle(
-          x,
-          y - 18 - jump,
-          r,
-        );
-        for (let k = 0; k < 4; k++) {
-          const a0 = (reducedMotion ? 0 : _time / 160) + (k * Math.PI) / 2;
-          g.lineStyle(2, 0xffffff, 0.8 * flick).lineBetween(
-            x + Math.cos(a0) * r,
-            y - 18 - jump + Math.sin(a0) * r,
-            x + Math.cos(a0 + 0.35) * (r - 7),
-            y - 18 - jump + Math.sin(a0 + 0.35) * (r - 7),
-          );
-        }
-      }
+          y: y - jump,
+          left: clamp.until - serverTime,
+        });
       // Kraken Grasp: a great arm round the enemy it holds.
       const held =
         serverPlayer.grab && this.positions.get(serverPlayer.grab.target);
@@ -3460,23 +3413,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           to: held,
           color: CHARACTERS[p.character].color,
         });
-      // Pinning Quill: a taut line back to the quill that pins it.
+      // Pinning Quill: the quill they were hit with, and its cord.
       const pin = serverPlayer.statuses.find(
         (s) => s.kind === "leash" && s.until > serverTime && s.tx !== undefined,
       );
       if (pin) {
-        g.lineStyle(2, 0x9fb4ff, 0.8).lineBetween(
-          x,
-          y - jump,
-          pin.tx!,
-          pin.ty!,
-        );
-        g.fillStyle(0xffe58f, 1).fillCircle(pin.tx!, pin.ty!, 4);
-        g.lineStyle(2, 0x9fb4ff, 0.55).strokeCircle(
-          pin.tx!,
-          pin.ty!,
-          pin.amount ?? 110,
-        );
+        const by = state.players.find((q) => q.id === pin.by);
+        kit.holdPin(this, {
+          id: p.id,
+          at: { x, y: y - jump },
+          from: { x: pin.tx!, y: pin.ty! },
+          reach: pin.amount ?? 110,
+          color: by ? moveColorOf(by) : CHARACTERS.halcyra.color,
+        });
       }
       // Passives everyone can read (passive-marks.ts), and the moss itself.
       const passive = CHARACTERS[p.character].passive,

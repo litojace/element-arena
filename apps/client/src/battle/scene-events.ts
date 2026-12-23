@@ -37,7 +37,7 @@ import { Ph } from "./arena-scene";
 import { UltCallout } from "./ult-callout";
 import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
-import { fighterDepth, skillColorOf } from "./scene-draw";
+import { fighterDepth, moveColorOf, skillColorOf } from "./scene-draw";
 import { fighterPack } from "../animation/pack-config";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
@@ -45,6 +45,8 @@ import { legendCast, legendHit } from "./legend-fx";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
+import { showsHidden } from "./stealth";
+import { thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
 import { ultimateFeel, ultimateRole } from "../ultimate-moment";
@@ -162,6 +164,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       );
   }
   const owner = state?.players.find((p) => p.id === event.owner);
+  if (showsHidden(thisScreen(), event, owner)) return;
   const ability = event.abilityId
     ? eventMove(owner, event.abilityId)
     : undefined;
@@ -182,6 +185,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.ty,
       event.color,
       reducedMotion,
+      event.owner ? kit.fxFor(this).follow(event.owner) : undefined,
     );
   // A blink's landing, a rush's contact, a tunnel surfacing, a storm bursting, a
   // seedling going off and a swap's landing play the move's impact effect.
@@ -208,7 +212,15 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       "rest",
     ].includes(ability.kind)
   ) {
-    kit.playImpact(this, ability, event.x, event.y, event.color, reducedMotion);
+    kit.playImpact(
+      this,
+      ability,
+      event.x,
+      event.y,
+      event.color,
+      reducedMotion,
+      event.owner ? kit.fxFor(this).follow(event.owner) : undefined,
+    );
     // Halcyon Rewind: the dive back from where it left.
     if (
       ability.kind === "rewind" &&
@@ -286,7 +298,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.color,
       reducedMotion,
       // Where the caster is drawn now (smoothed, and predicted for you).
-      caster ? () => this.positions.get(caster) : undefined,
+      caster ? kit.fxFor(this).follow(caster) : undefined,
     );
   }
   // Your shot's blast may already have played when the drawn shot reached
@@ -310,6 +322,8 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.y,
       skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
       reducedMotion,
+      ability?.id,
+      event.target ? kit.fxFor(this).follow(event.target) : undefined,
     );
   // A Legendary's own pieces (skins/legend-touch.ts).
   if (event.kind === "hit" && !reducedMotion)
@@ -615,7 +629,7 @@ export function ultimateMoment(this: ArenaScene, owner: Fighter) {
     reducedMotion,
     battleQuality.knobs().ultimateFlash,
   );
-  const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
+  const color = moveColorOf(owner);
   this.ultimateCallout(owner, skillName(ult), color);
   // Its own art's shake comes after and doesn't cut this one short.
   if (feel.shakeMs)

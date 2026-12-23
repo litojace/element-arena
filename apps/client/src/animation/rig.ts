@@ -206,6 +206,25 @@ export function addParticle<T extends { held?: boolean }>(
   list.push(p);
 }
 
+/**
+ * Where a landmark is in the art drawn facing left (`side`; facing right is
+ * that turned round) and in the art seen from behind (`back`), where a
+ * champion's arm or fin is not simply its front one mirrored.
+ */
+export interface PartViews {
+  side?: readonly [x: number, y: number];
+  back?: readonly [x: number, y: number];
+}
+/** Parts drawn mirrored when a fighter faces right or away (partPoint). */
+const TURNS_ROUND: ReadonlySet<Part> = new Set<Part>([
+  "tail",
+  "armL",
+  "armR",
+  "legL",
+  "legR",
+  "body",
+]);
+
 export class FighterRig {
   readonly controller = new AnimationController();
   readonly root: Phaser.GameObjects.Container;
@@ -1347,6 +1366,47 @@ export class FighterRig {
   private groundPointY(y: number) {
     return y + (FEET + this.drop) * this.baseX;
   }
+  /** A point in rig pixels on a part, where that part is posed now. */
+  private screenPoint(part: Part, p: { x: number; y: number }) {
+    const asset = this.layer(this.dir, part)!;
+    const image = this.images.get(part)!;
+    const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
+      dy = ((p.y - asset.y) * image.scaleY) / 0.5;
+    const cos = Math.cos(image.rotation),
+      sin = Math.sin(image.rotation);
+    return {
+      x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
+      y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
+    };
+  }
+  /** A landmark of the front art (200×190 canvas), as it faces and stands now. */
+  private artPoint(part: Part, ax: number, ay: number) {
+    if (this.dir !== "down")
+      [ax, ay] = profileEmissionPoint(this.character, this.dir, part, ax, ay);
+    return this.screenPoint(part, rigPoint(part, ax, ay));
+  }
+  /**
+   * Where a landmark of the champion's art is drawn right now, for effects
+   * that leave a paw, a tail or a crest (skill-fx/). Undefined for a part
+   * this champion doesn't have.
+   */
+  partPoint(part: Part, ax: number, ay: number, views?: PartViews) {
+    if (!this.images.has(part) || !this.layer(this.dir, part)) return undefined;
+    const own =
+      this.dir === "up"
+        ? views?.back
+        : this.dir === "down"
+          ? undefined
+          : views?.side;
+    if (own) {
+      const x = this.dir === "right" ? 200 - own[0] : own[0];
+      return this.screenPoint(part, rigPoint(part, x, own[1]));
+    }
+    // The body is turned round to face right or away: its left is our right.
+    if (TURNS_ROUND.has(part) && (this.dir === "right" || this.dir === "up"))
+      ax = 200 - ax;
+    return this.artPoint(part, ax, ay);
+  }
   /** A burst of bouncing pebbles from the top of the victory rock pile,
    * which stands on the ground at `ground`. */
   private pebbles(x: number, ground: number, count: number) {
@@ -1607,23 +1667,10 @@ export class FighterRig {
       ? hexToNumber(paletteFor(this.character, pose.skin).glow)
       : undefined;
     const sc = this.baseX;
-    const screenPoint = (part: Part, p: { x: number; y: number }) => {
-      const asset = this.layer(dir, part)!;
-      const image = this.images.get(part)!;
-      const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
-        dy = ((p.y - asset.y) * image.scaleY) / 0.5;
-      const cos = Math.cos(image.rotation),
-        sin = Math.sin(image.rotation);
-      return {
-        x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
-        y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
-      };
-    };
-    const at = (part: Part, ax: number, ay: number) => {
-      if (dir !== "down")
-        [ax, ay] = profileEmissionPoint(this.character, dir, part, ax, ay);
-      return screenPoint(part, rigPoint(part, ax, ay));
-    };
+    const screenPoint = (part: Part, p: { x: number; y: number }) =>
+      this.screenPoint(part, p);
+    const at = (part: Part, ax: number, ay: number) =>
+      this.artPoint(part, ax, ay);
     const mount = (part: Part, ax: number, ay: number) => {
       if (
         (dir === "left" || dir === "right") &&

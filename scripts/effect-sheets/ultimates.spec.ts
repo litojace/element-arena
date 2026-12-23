@@ -14,7 +14,7 @@ import {
   seat,
   step,
   targetDistance,
-  ultimateSeats,
+  castSeats,
 } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "effect-sheets");
@@ -32,7 +32,7 @@ for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
     const dx = targetDistance(id);
     await seat(
       page,
-      ultimateSeats(id, dx, { skin: SKIN ? `${id}-${SKIN}` : undefined }),
+      castSeats(id, dx, { skin: SKIN ? `${id}-${SKIN}` : undefined }),
       { court: COURT, at: clearLane(COURT, dx) },
     );
     await castUltimate(page);

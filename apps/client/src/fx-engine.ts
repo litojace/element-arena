@@ -1,10 +1,13 @@
+import { drawnPoints } from "./graphics-list/drawn-points";
 import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
+import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
 import { smoothstep } from "./animation/fade-curves";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
+import type { Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).
 const ADD = 1; // ADD
@@ -170,7 +173,7 @@ export interface FxFrameStats {
   /** Radius factor the glow budget applied to decorative glows (1: none). */
   shrink: number;
 }
-const emptyStats = (): FxFrameStats => ({
+const emptyWork = (): FxFrameStats => ({
   glows: 0,
   softs: 0,
   particles: 0,
@@ -270,8 +273,8 @@ export class Fx {
    */
   glowBudget = Infinity;
   /** The last finished frame's work: what the GPU had to fill (fxStats). */
-  readonly stats: FxFrameStats = emptyStats();
-  private work = emptyStats();
+  readonly stats = emptyWork();
+  private work = emptyWork();
   /** Decorative glow area this frame at full size (world px²). */
   private decorArea = 0;
   /** This frame's decorative glow sprites, sized at the frame's end. */
@@ -321,6 +324,15 @@ export class Fx {
   }
 
   /**
+   * Points of the shapes drawn this frame. Counting walks every layer's
+   * commands, so it is asked for by name: whoever copies `stats` each frame
+   * (the frame-time tests) must not pay for it, or time it.
+   */
+  countPoints(): number {
+    return this.layers.reduce((sum, layer) => sum + drawnPoints(layer), 0);
+  }
+
+  /**
    * One additive dot, too faint to show, in each of the scene's first
    * frames (behind the briefing and the countdown).
    *
@@ -347,7 +359,7 @@ export class Fx {
     this.used = 0;
     this.usedFloor = 0;
     this.usedSoft = 0;
-    this.work = emptyStats();
+    this.work = emptyWork();
     this.decorArea = 0;
     this.decor.length = 0;
     this.floor.clear();
@@ -356,6 +368,9 @@ export class Fx {
     this.ground.clear();
     for (const layer of this.stands) layer.clear();
     this.standing.clear();
+    // Where everyone shown stood last frame, before the scene moves them: that
+    // is where one who hides now was last seen, asked about before or not.
+    for (const id of this.drawnAt.keys()) this.follow(id)();
     this.current = this.top;
     for (const band of [this.top, ...this.bands.values()]) {
       band.g.clear();
@@ -375,18 +390,46 @@ export class Fx {
 
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
   private drawnAt: ReadonlyMap<string, { x: number; y: number }> = new Map();
-  /** Who this screen does not draw, by id: read live. */
+  /** Who this screen must not show: enemies in stealth, read live. */
   private hidden: ReadonlySet<string> = new Set();
+  private partPoint: PartPoint = () => undefined;
+  private follows = new Map<string, Follow>();
   setFighters(
     drawnAt: ReadonlyMap<string, { x: number; y: number }>,
+    partPoint: PartPoint = () => undefined,
     hidden: ReadonlySet<string> = new Set(),
   ) {
     this.drawnAt = drawnAt;
     this.hidden = hidden;
+    this.partPoint = partPoint;
   }
   /**
-   * The fighters this screen shows, so that what an effect stands up can keep
-   * clear of them (see stand).
+   * A fighter for an effect to stay with, by id (a shot's or zone's owner).
+   * One this screen hides is where it was last seen (battle/stealth.ts): dough
+   * stuck to an enemy who slips into stealth stays behind and tells nobody the
+   * way.
+   */
+  follow(id: string): Follow {
+    let follow = this.follows.get(id);
+    if (!follow) {
+      const where = whereSeen(
+        () => this.hidden.has(id),
+        () => this.drawnAt.get(id),
+      );
+      follow = Object.assign(where, {
+        id,
+        part: ((part, ax, ay, views) =>
+          this.hidden.has(id)
+            ? undefined
+            : this.partPoint(id, part, ax, ay, views)) as Follow["part"],
+      });
+      this.follows.set(id, follow);
+    }
+    return follow;
+  }
+  /**
+   * So that what an effect stands up can keep clear of them (see stand). Only
+   * those this screen shows: snow parting round nobody gives away who hides.
    */
   *fighters() {
     for (const [id, at] of this.drawnAt) if (!this.hidden.has(id)) yield at;
@@ -476,6 +519,19 @@ export class Fx {
     this.publishStats(this.elapsed);
   }
 
+  /** Every layer effects are drawn on. */
+  private get layers(): Phaser.GameObjects.Graphics[] {
+    return [
+      ...[this.decalLayer, this.ground, this.floor, this.floorSolid],
+      ...[this.top, ...this.bands.values()].flatMap((band) => [
+        band.g,
+        band.solid,
+        band.sparks,
+      ]),
+      ...this.stands,
+    ];
+  }
+
   /** Areas so far are world px²: turn them into screens, and set the
    * decorative glows' shrink for the next frame from the budget. */
   private publishStats(dt: number) {
@@ -535,23 +591,14 @@ export class Fx {
     const ev = this.scene.events;
     ev.off(PRE_UPDATE, this.begin, this);
     ev.off(POST_UPDATE, this.end, this);
-    for (const band of [this.top, ...this.bands.values()]) {
-      band.g.destroy();
-      band.solid.destroy();
-      band.sparks.destroy();
-    }
     for (const o of [
-      this.decalLayer,
-      this.ground,
-      this.floor,
-      this.floorSolid,
+      ...this.layers,
       ...(this.vignette ? [this.vignette] : []),
       ...(this.wash ? [this.wash] : []),
       ...(this.flashFill ? [this.flashFill] : []),
       ...this.glows,
       ...this.floorGlows,
       ...this.softs,
-      ...this.stands,
     ])
       o.destroy();
     instances.delete(this.scene);
