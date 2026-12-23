@@ -3,6 +3,9 @@
 // live is each den's own test (helpers/den-suites/friends.ts).
 import { describe, expect, it } from "vitest";
 import { live, SIGHTS, worldIn } from "./helpers/den-lives";
+import { givesLivesTime } from "./helpers/den-suites/time";
+
+givesLivesTime();
 
 describe("one that is tapped on its way", () => {
   it("holds up whoever would walk into it, and nobody else", () => {

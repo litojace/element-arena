@@ -17,6 +17,9 @@ import { looksWorn } from "../../apps/client/src/story/den-keepers/worn";
 import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
 
 import { DENS, SIGHTS, STAGES, worldIn, type Den } from "./helpers/den-lives";
+import { givesLivesTime } from "./helpers/den-suites/time";
+
+givesLivesTime();
 
 const PARTY = SIGHTS["667x375/4"];
 const topOf = ({ parts }: Figure) => Math.min(...parts.map((p) => p[1]));

@@ -133,10 +133,13 @@ fighters, every control and name. `sight.ts` judges places with it:
   on one right over another small Keeper's head (`overAHead`).
 - In the air and on a wall there is room: no more than a tenth of one is
   behind an ear there, if there is any such place.
+- On a wall it keeps clear of every fighter's side while there is other wall
+  free (`TOUCHES` in `minds/choices.ts`): an ear or a hand beside it reads as
+  holding it.
 - Fliers stay on the screen and 12 px from every control, on their way as
-  well, and out of each other's way. They go round every head: slow as the
-  lantern is, crossing one looks like sitting on it. Only one with no other
-  way out may cross a head (`overHeads`), about one flight in a hundred.
+  well, and out of each other's way. They go round every fighter: slow as
+  the lantern is, crossing a head looks like sitting on it, and a dip behind
+  a body like leaving. Only one with no other way out may cross a head (`overHeads`), about one flight in a hundred.
 - What hides them is each fighter's drawn parts, measured
   (`figure-boxes.ts`), not a box round it: some have wide ears or gills.
 
@@ -184,8 +187,14 @@ Whoever is drawn in front stands lower on the floor, clearly; nobody else is
 along the floor goes on one track behind them all (`rows.track` in `rooms/types.ts`), on the floor
 itself below the skirting, a touch smaller, with its own shade; one goes at a
 time where two would meet. Whoever flies is between the two, over its own
-shade. Nobody is gone whole behind the others for more than a second.
-`tests/unit/den-order.test.ts` follows every trip on twenty stages.
+shade. Nobody is gone whole behind the others for more than a second, nor
+behind a fighter, the others, a control and the screen's edge together for more
+than three (LEAD, 23 Dec; `minds/unseen.ts`): that reads as "it's walking
+there", five as "it's gone". With only longer ways left it stays and does
+something in its own place. On the measured stages that is about one in fifty,
+nearly always one in the gap between two friends.
+`tests/unit/helpers/den-suites/order.ts` follows every trip on twenty stages,
+and `openings.ts` checks that whoever stays had no shorter way.
 
 ## A mind of their own
 

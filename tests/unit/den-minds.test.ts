@@ -55,6 +55,9 @@ import {
   tripOf,
   worldOn,
 } from "./helpers/den-lives";
+import { givesLivesTime } from "./helpers/den-suites/time";
+
+givesLivesTime();
 
 const surface = (den: keyof typeof ROOMS, id: string) => {
   const s = ROOMS[den].surfaces.find((s) => s.id === id);

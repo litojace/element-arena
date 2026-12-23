@@ -33,6 +33,7 @@ import {
 } from "../../../../apps/client/src/story/den-keepers/sight";
 import { live, SIGHTS, STAGES, tripOf, worldIn, type Den } from "../den-lives";
 import { mostHidden } from "./seen";
+import { hasAWay } from "./unseen";
 
 const SECONDS = 300;
 type Go = Extract<Happening, { kind: "go" }>;
@@ -96,7 +97,8 @@ export function getAbout(den: Den) {
       ).toBeLessThanOrEqual(mostHidden(den, stage, at));
     };
     it("move two at a time, rest in sight, and are never two in one place", () => {
-      const world = worldIn(den, stage);
+      const world = worldIn(den, stage),
+        opened = world.places();
       const trips = new Map<string, number>();
       live(world, SECONDS, (_, happened) => {
         expect(world.moving()).toBeLessThanOrEqual(PACES.lively.moves);
@@ -133,11 +135,12 @@ export function getAbout(den: Den) {
               ).toBeLessThanOrEqual(TURNS_CLEAR);
           }
       });
-      // They get about; the sleeper as it likes.
-      const stays = world
-        .places()
-        .map((p) => p.id)
-        .filter((id) => id !== "somnara" && !trips.has(id));
+      // They get about; the sleeper as it likes, and whoever would be gone
+      // for long behind a fighter whichever way it went stays.
+      const stays = opened
+        .filter(({ id }) => id !== "somnara" && !trips.has(id))
+        .filter((p) => hasAWay(den, SIGHTS[stage], p, opened))
+        .map((p) => p.id);
       expect(stays, "never set out").toEqual([]);
     });
 

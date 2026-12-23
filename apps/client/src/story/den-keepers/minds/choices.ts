@@ -33,7 +33,7 @@ export const APART = 6;
 /** Between a flame and any of the others: a hand's width. */
 const FLAME_APART = 24;
 /** How much more hidden a place may be than the best there is. */
-const SLACK = 0.08;
+export const SLACK = 0.08;
 /** Up there one has room: no more than this of it is behind an ear. */
 const A_CORNER = 0.1;
 /** Who can go up a wall leaves the floor to those who can't. */
@@ -152,6 +152,16 @@ export function overAHead(a: Slot, b: Slot) {
   return side > HAIR && down.takes[1] - up.takes[3] < HEADROOM;
 }
 const STACKED = 2;
+/** With a whole wall free nobody hangs by a fighter's ear or hand. */
+const TOUCHES = 0.8;
+/** Between it on a wall and a fighter, units. */
+const CLEAR_OF = 10;
+/** Whether it would be at a fighter's side there, on a wall. */
+const touches = ({ fighters }: Sight, { surface, box }: Slot) =>
+  surface.kind === "wall" &&
+  fighters.some(({ parts }) =>
+    parts.some((p) => overlap(p, grown(box, CLEAR_OF))),
+  );
 const HIDES = 0.3;
 
 /** How well a place suits it now. */
@@ -177,6 +187,7 @@ export function score(
     hiding(sight, slot) * 1.5 -
     (slot.surface.kind !== "air" && stacked(slot.takes, others) ? STACKED : 0) -
     (slot.hides ? HIDES : 0) -
+    (touches(sight, slot) ? TOUCHES : 0) -
     (UP[life.id] && slot.surface.kind === "floor" ? LEAVES_FLOOR : 0) -
     (life.upset ? -away / 700 : away / 2600) +
     (roams * Math.min(away, ROAMS)) / ROAMS -
@@ -272,11 +283,13 @@ export function choose(
   life: Life,
   from?: Slot,
   slack = SLACK,
+  /** Whether it would go there that way. */
+  goes: (to: Slot) => boolean = () => true,
 ): Slot | undefined {
   const others = taken(asked.lives, life),
     free = freeFor(asked, life, from);
   return goodOf(asked.sight, life, free, slack, from)
     .map((slot) => ({ slot, s: score(asked, life, slot, others, from) }))
     .sort((a, b) => b.s - a.s)
-    .find(({ slot }) => canGet(asked, life, slot, from))?.slot;
+    .find(({ slot }) => canGet(asked, life, slot, from) && goes(slot))?.slot;
 }

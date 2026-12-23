@@ -21,6 +21,7 @@ import type { BodyId } from "../who";
 import { canGet, freeFor, inTheAir, STEPS_AWAY, type Choices } from "./choices";
 import { flightTo } from "./flights";
 import type { Life, Passing } from "./life";
+import { lookout } from "./unseen";
 
 /** How far a stroll goes, with nowhere better to be, if it can turn there. */
 const STROLL = 320;
@@ -30,11 +31,10 @@ const STROLL = 320;
  * leaves no room to keep the others waiting.
  */
 const WORTH_IT = { alone: 700, party: STROLL };
-/**
- * Nearer than the first of these it would only shuffle: it is back on its
- * track by then. The second, where there is no room for more.
- */
-const TURNS_AT = [110, 44] as const;
+/** Nearer than this it would only shuffle: it is back on its track by then. */
+const SHUFFLES = 44;
+/** It goes further than the first of these, where there is room for it. */
+const TURNS_AT = [110, SHUFFLES] as const;
 /** Between two places it could turn at. */
 const TURNS_APART = 10;
 /** A stroll turns round with at least so much of it in sight. */
@@ -160,6 +160,7 @@ export function strollOf(
   asked: Choices,
   room: RoomMap,
   life: Life,
+  isLost: IsLost,
 ): Leg[] | undefined {
   const { sight, random } = asked,
     walks = onFoot(life),
@@ -176,14 +177,51 @@ export function strollOf(
       walks ? wellClear(asked, life, shown, away) : inSight(sight, shown),
       away,
     ),
-    // Any of them it can get to: from a random one on, round the list.
-    from = Math.floor(random() * turns.length),
-    turn = [...turns.slice(from), ...turns.slice(0, from)].find((t) =>
-      canGet(asked, life, t, life.at),
-    );
-  if (!turn) return undefined;
-  const out = wayTo(asked, room, life, turn);
-  return [...out, ...backAgain(out)];
+    // Any of them it can get to: from a random one on, round the list. Seen
+    // as it turns, it is out of sight no longer on its way back.
+    anyOf = (some: readonly Slot[]) => {
+      const from = Math.floor(random() * some.length);
+      for (const t of [...some.slice(from), ...some.slice(0, from)]) {
+        if (!canGet(asked, life, t, life.at)) continue;
+        const way = wayTo(asked, room, life, t);
+        if (!isLost(way) && seenTurning(sight, life, way)) return way;
+      }
+      return undefined;
+    },
+    // Not so far where it would be lost on each of those.
+    out =
+      anyOf(turns) ??
+      (walks ? anyOf(nearBy(asked, life, shown, away)) : undefined);
+  return out && [...out, ...backAgain(out)];
+}
+/**
+ * As it turns it is as it goes: ink is spread flat then, wherever it stands
+ * up when it stays.
+ */
+const seenTurning = (sight: Sight, { id }: Life, way: readonly Leg[]) => {
+  const turning = passes(id, way.slice(-1)).at(-1);
+  return !turning || behindFighters(sight, turning.box) <= SEEN_TURNING;
+};
+/** Whether it would be out of sight for too long at a stretch on a way. */
+export type IsLost = (way: readonly Leg[]) => boolean;
+export function lostOn({ sight, lives }: Choices, life: Life): IsLost {
+  const tooLong = lookout(sight, inTheRow(lives, life));
+  return (way) => tooLong(passes(life.id, way));
+}
+/** Where it can turn a few steps away, hardly behind whoever rests there. */
+function nearBy(
+  { sight, lives }: Choices,
+  life: Life,
+  places: readonly Slot[],
+  away: (s: Slot) => number,
+) {
+  const resting = inTheRow(lives, life);
+  return places.filter(
+    (s) =>
+      away(s) > SHUFFLES &&
+      mayRest(sight, s.shown) &&
+      stoodBefore(s.box, resting) <= MOSTLY_CLEAR,
+  );
 }
 /** Those it gets to without passing anyone who sits on the track. */
 function thisSide(lives: readonly Life[], life: Life, places: readonly Slot[]) {

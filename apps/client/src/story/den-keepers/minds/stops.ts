@@ -44,25 +44,37 @@ export function sittingPlace(
   asked: Choices,
   room: RoomMap,
   life: Life,
+  /** Whether it would go there. */
+  goes: (to: Slot) => boolean,
 ): Slot | undefined {
   const far = (s: Slot) => Math.abs(s.x - life.at.x),
-    open = openTrack(asked, room, life).filter(
-      (s) => !onTrack(life.at) || far(s) > ELSEWHERE,
+    open = openTrack(asked, room, life)
+      .filter((s) => !onTrack(life.at) || far(s) > ELSEWHERE)
+      .sort((a, b) => far(a) - far(b)),
+    nearest = open.find(goes);
+  if (!nearest) return undefined;
+  const near = open.filter(
+      (s) => far(s) >= far(nearest) && far(s) <= far(nearest) + ANY_OF,
     ),
-    least = Math.min(...open.map(far)),
-    near = open.filter((s) => far(s) <= least + ANY_OF);
-  return near[Math.floor(asked.random() * near.length)];
+    from = Math.floor(asked.random() * near.length);
+  return [...near.slice(from), ...near.slice(0, from)].find(goes);
 }
 
 /**
  * Off the track, for someone who has waited long to get by: whichever free
  * place on the floor hides it least, be it half hidden. They take turns.
  */
-export function outOfTheWay(asked: Choices, life: Life): Slot | undefined {
+export function outOfTheWay(
+  asked: Choices,
+  life: Life,
+  goes: (to: Slot) => boolean,
+): Slot | undefined {
   const { sight } = asked,
     most = sight.fighters.length > 1 ? 1 : WELL_SEEN;
   return freeFor(asked, life, life.at)
-    .filter((s) => s.surface.kind === "floor" && isSeen(sight, life, s))
+    .filter(
+      (s) => s.surface.kind === "floor" && isSeen(sight, life, s) && goes(s),
+    )
     .map((slot) => ({ slot, hides: hiding(sight, slot) }))
     .reduce<{ slot?: Slot; hides: number }>(
       (a, b) => (b.hides < a.hides ? b : a),

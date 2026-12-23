@@ -9,6 +9,9 @@ import {
 } from "../../apps/client/src/story/den-keepers/minds/twins";
 import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
 import { actsIn, live, STAGES, tripOf, worldOn } from "./helpers/den-lives";
+import { givesLivesTime } from "./helpers/den-suites/time";
+
+givesLivesTime();
 
 // Over all of them: on one stage chance can make them even.
 it("Fizz is the one who is off more often", () => {

@@ -18,6 +18,9 @@ import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
 import type { Sight } from "../../apps/client/src/story/den-keepers/sight";
 import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
 import { BODY_IDS, DENS, SIGHTS, STAGES, worldIn } from "./helpers/den-lives";
+import { givesLivesTime } from "./helpers/den-suites/time";
+
+givesLivesTime();
 
 /** One fighter, over so much of the place from its left or its right side. */
 const hiding = ({ box: [x0, y0, x1, y1] }: Slot, part: number): Sight => {

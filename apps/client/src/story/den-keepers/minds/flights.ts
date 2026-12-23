@@ -20,6 +20,8 @@ import { looksWorn } from "../worn";
 
 /** Between two looks along a flight, units. */
 const FLIGHT_STEP = 12;
+/** On its way no more of it than this is behind a fighter, 0 to 1. */
+const IN_VIEW = 0.6;
 /** The arcs a flier may take, the nicest first (moves/ride.ts). */
 const BOWS = [1, 0, -1, 3, -3, 5, -5] as const;
 type Place = Pick<Slot, "x" | "y" | "box">;
@@ -33,8 +35,9 @@ const moved = ([x0, y0, x1, y1]: Box, dx: number, dy: number): Box => [
 
 /**
  * The arc that keeps a flier in the open air all the way, clear of every
- * fighter's head, where it is slow enough to seem to sit, and out of the
- * `others` there, if one does; `overHeads`: over those if it must.
+ * fighter: over a head it is slow enough to seem to sit, and behind a body it
+ * is gone; and out of the `others` there, if one does. `overHeads`: past the
+ * fighters any way it can.
  */
 export function flightTo(
   sight: Sight,
@@ -47,18 +50,22 @@ export function flightTo(
   // Whoever isn't in it already may get back to it.
   if (!from || !openAir(sight, from.box) || looksWorn(sight, from.box))
     return BOWS[0];
-  return BOWS.find((bow) =>
-    arc([from.x, from.y], [to.x, to.y], FLIGHT_STEP, bow).every(
-      ({ at: [x, y] }) => {
-        const box = moved(from.box, x - from.x, y - from.y);
-        return (
-          openAir(sight, box) &&
-          (overHeads || !looksWorn(sight, box)) &&
-          !others.some((o) => overlap(o, box))
-        );
-      },
-    ),
-  );
+  return BOWS.find((bow) => {
+    const along = arc([from.x, from.y], [to.x, to.y], FLIGHT_STEP, bow).map(
+      ({ at: [x, y] }) => moved(from.box, x - from.x, y - from.y),
+    );
+    // What takes the least working out first.
+    return (
+      along.every(
+        (box) => openAir(sight, box) && !others.some((o) => overlap(o, box)),
+      ) &&
+      (overHeads ||
+        (along.every((box) => !looksWorn(sight, box)) &&
+          along.every(
+            (box, i) => i % 2 || behindFighters(sight, box) <= IN_VIEW,
+          )))
+    );
+  });
 }
 
 /** A flier's call on a friend: up to it, and back where it came from. */

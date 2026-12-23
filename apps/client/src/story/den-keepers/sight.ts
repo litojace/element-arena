@@ -127,7 +127,7 @@ export const middleHalf = ([x0, y0, x1, y1]: Box): Box => {
 
 const middleOf = ([x0, y0, x1, y1]: Box) =>
   [(x0 + x1) / 2, (y0 + y1) / 2] as const;
-const holds = ([x0, y0, x1, y1]: Box, [x, y]: readonly [number, number]) =>
+export const holds = ([x0, y0, x1, y1]: Box, x: number, y: number) =>
   x > x0 && x < x1 && y > y0 && y < y1;
 
 /**
@@ -146,7 +146,8 @@ export const mayRest = onceAStage((sight, box) => {
     underSigns(sight, box) <= BEHIND_SIGN &&
     !sight.signs.some(
       ({ press, words }) =>
-        holds(press, middleOf(box)) || words.some((w) => covered(box, w) > 0),
+        holds(press, ...middleOf(box)) ||
+        words.some((w) => covered(box, w) > 0),
     )
   );
 });

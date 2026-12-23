@@ -16,6 +16,7 @@ import { rideMs } from "../moves/ride";
 import type { BodyId } from "../who";
 import {
   boxedIn,
+  SLACK,
   choose,
   givesAt,
   illSeen,
@@ -54,6 +55,7 @@ import {
   inTheWay,
   onTrack,
   passes,
+  lostOn,
   strollOf,
   sweepOf,
   wayTo,
@@ -325,6 +327,9 @@ export function createWorld({
     }
     const goes = (to: Slot, scoots?: true) =>
       send(life, to, wayTo(asked, room, life, to, scoots), now, scoots);
+    // Anywhere but where it would be out of sight for long on its way.
+    const isLost = lostOn(asked, life),
+      inView = (to: Slot) => !isLost(wayTo(asked, room, life, to));
     if (life.home) {
       // Its tub is behind a fighter: it moves house.
       if (illSeen(asked.sight, life.home) && life.at === life.home) {
@@ -335,24 +340,26 @@ export function createWorld({
     }
     // Whoever melts to get about is itself for a while in between.
     const sitting = sits && !life.upset && !onTrack(life.at);
-    const seat = sitting ? sittingPlace(asked, room, life) : undefined;
+    const seat = sitting ? sittingPlace(asked, room, life, inView) : undefined;
     if (seat) return goes(seat);
     // Whoever keeps to its place goes out and back; elsewhere, once it has
     // been poked too often, with the place itself.
     const stays = homely && !life.upset;
-    const to = stays ? undefined : choose(asked, life, life.at);
+    const to = stays ? undefined : choose(asked, life, life.at, SLACK, inView);
     if (to) return goes(to, homely);
     // Every place of its own is taken: it moves along, out of others' way.
-    const along = sits && onTrack(life.at) && sittingPlace(asked, room, life);
+    const along =
+      sits && onTrack(life.at) && sittingPlace(asked, room, life, inView);
     if (along) return goes(along);
-    const aside = life.aside && onTrack(life.at) && outOfTheWay(asked, life);
+    const aside =
+      life.aside && onTrack(life.at) && outOfTheWay(asked, life, inView);
     if (aside) return goes(aside);
     // Up and down there it is in everyone's way: only now and then.
     if (sits && onTrack(life.at) && now - life.since < STRETCHES_MS) {
       life.waits = now + WAITS;
       return undefined;
     }
-    const out = strollOf(asked, room, life);
+    const out = strollOf(asked, room, life, isLost);
     if (out) return send(life, life.at, out, now);
     if (!life.overHeads && boxedIn(asked, life)) {
       life.overHeads = true;

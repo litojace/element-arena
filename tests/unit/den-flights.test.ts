@@ -21,6 +21,10 @@ import {
 } from "../../apps/client/src/story/den-keepers/who";
 import { looksWorn } from "../../apps/client/src/story/den-keepers/worn";
 import { DENS, live, SIGHTS, tripOf, worldIn } from "./helpers/den-lives";
+import { covered } from "./helpers/den-suites/unseen";
+import { givesLivesTime } from "./helpers/den-suites/time";
+
+givesLivesTime();
 
 const FLIER = "crackle";
 const inTheAir = slotsOf(FLIER, ROOMS.dojo, true).filter(
@@ -48,6 +52,21 @@ const crosses = (sight: Sight, id: BodyId, a: Slot, b: Slot, bow?: number) =>
     looksWorn(sight, bodyBox(id, a.surface, x, y)),
   );
 
+it("a body between two places in the air is flown round, not behind", () => {
+  // Low under the head, its way straight across is behind the body.
+  const sight = between(from.y - 100),
+    hidden = (bow?: number) =>
+      Math.max(
+        ...arc([from.x, from.y], [to.x, to.y], 6, bow).map(({ at: [x, y] }) =>
+          covered(bodyBox(FLIER, from.surface, x, y), [], sight),
+        ),
+      );
+  expect(hidden(0)).toBeGreaterThan(MOSTLY);
+  const bow = flightTo(sight, to, from);
+  expect(bow).toBeDefined();
+  expect(hidden(bow)).toBeLessThan(MOSTLY);
+});
+
 describe("a head between two places in the air", () => {
   it("is flown round", () => {
     const sight = between(from.y - 10);
@@ -68,9 +87,13 @@ describe("a head between two places in the air", () => {
   });
 });
 
-it("in every den nearly every flight is clear of every head", () => {
+/** More of a flier behind a fighter than this, and it is as good as gone. */
+const MOSTLY = 0.75;
+
+it("in every den nearly every flight is clear of every fighter", () => {
   let flights = 0,
-    over = 0;
+    over = 0,
+    behind = 0;
   for (const den of DENS)
     for (const stage of ["667x375/1", "844x390/2", "852x393/4", "1440x900/3"])
       live(worldIn(den, stage), 120, (_, happened) => {
@@ -79,19 +102,20 @@ it("in every den nearly every flight is clear of every head", () => {
           if (!trip || ALONG[trip.id] !== "fly") continue;
           flights++;
           const surface = ROOMS[den].surfaces.find((s) => s.kind === "air")!;
-          if (
-            trip.legs.some(({ from: a, to: b, bow }) =>
-              arc(a, b, 12, bow).some(({ at: [x, y] }) =>
-                looksWorn(SIGHTS[stage], bodyBox(trip.id, surface, x, y)),
-              ),
-            )
-          )
-            over++;
+          const along = trip.legs.flatMap(({ from: a, to: b, bow }) =>
+            arc(a, b, 12, bow).map(({ at: [x, y] }) =>
+              bodyBox(trip.id, surface, x, y),
+            ),
+          );
+          if (along.some((box) => looksWorn(SIGHTS[stage], box))) over++;
+          if (along.some((box) => covered(box, [], SIGHTS[stage]) > MOSTLY))
+            behind++;
         }
       });
   expect(flights).toBeGreaterThan(200);
   // One boxed in by heads may cross one: a few in a hundred at most.
   expect(over / flights).toBeLessThan(0.05);
+  expect(behind / flights).toBeLessThan(0.005);
 });
 
 it("a turn in the air is to any place it can get to, whatever the dice say", () => {
@@ -115,6 +139,7 @@ it("a turn in the air is to any place it can get to, whatever the dice say", () 
               { sight, lives: [life], random: () => dice },
               ROOMS.tree,
               life,
+              () => false,
             ) !== undefined,
         );
       expect(new Set(goes).size, `${stage} from ${at.id}`).toBe(1);

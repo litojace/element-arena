@@ -11,13 +11,10 @@ import {
 import { rideOf } from "../../../../apps/client/src/story/den-keepers/moves/ride";
 import { boxOf } from "../../../../apps/client/src/story/den-keepers/rooms/fits";
 import type { Box } from "../../../../apps/client/src/story/den-keepers/rooms/types";
-import {
-  behindFighters,
-  BODY_SQUARE,
-  inDrawing,
-} from "../../../../apps/client/src/story/den-keepers/sight";
+import { behindFighters } from "../../../../apps/client/src/story/den-keepers/sight";
 import type { BodyId } from "../../../../apps/client/src/story/den-keepers/who";
 import { live, SIGHTS, STAGES, tripOf, worldIn, type Den } from "../den-lives";
+import { covered, PASSES_MS, WHOLE } from "./unseen";
 
 /** How far one picture reaches into another, across. */
 const across = (a: Box, b: Box) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
@@ -32,29 +29,8 @@ interface Seen {
   steps: { at: number; y: number; z: number; box: Box; flies: boolean }[];
 }
 
-/** Whether a body in this box is at (x, y). */
-const isAt = (box: Box, x: number, y: number) =>
-  inDrawing(box, x, y, BODY_SQUARE);
-/** How much of a body others cover, on a grid of 24 by 16. */
-function covered(box: Box, by: readonly Box[]) {
-  const [l, t, r, b] = box;
-  let under = 0,
-    all = 0;
-  for (let i = 0; i < 24; i++)
-    for (let j = 0; j < 16; j++) {
-      const x = l + ((i + 0.5) * (r - l)) / 24,
-        y = t + ((j + 0.5) * (b - t)) / 16;
-      if (!isAt(box, x, y)) continue;
-      all++;
-      if (by.some((o) => isAt(o, x, y))) under++;
-    }
-  return under / all;
-}
-/** Hidden so far, only a hair of it shows. */
-const WHOLE = 0.88;
-/** For about a second at most. */
+/** Gone whole behind others at rest for about a second at most. */
 const WHOLE_MS = 1100;
-
 export function drawnInOrder(den: Den) {
   let strolls = 0,
     crossings = 0;
@@ -130,15 +106,26 @@ export function drawnInOrder(den: Den) {
             )
               alone.push(stoodBefore(box, resting));
           }
-          let gone: number | undefined;
-          for (const s of flies ? [] : steps) {
-            if (covered(s.box, resting) <= WHOLE) gone = undefined;
-            else
-              expect(
-                s.at - (gone ??= s.at),
-                `${trip.id} gone at ${Math.round(s.box[0])}, ms`,
-              ).toBeLessThan(WHOLE_MS);
-          }
+          const goneAtMost = (
+            most: number,
+            behind: string,
+            hides: (box: Box) => number,
+          ) => {
+            let gone: number | undefined;
+            for (const s of steps)
+              if (hides(s.box) <= WHOLE) gone = undefined;
+              else
+                expect(
+                  s.at - (gone ??= s.at),
+                  `${trip.id} gone behind ${behind} at ${Math.round(s.box[0])}, ms`,
+                ).toBeLessThan(most);
+          };
+          if (!flies)
+            goneAtMost(WHOLE_MS, "the others", (box) => covered(box, resting));
+          const row = flies ? [] : resting;
+          goneAtMost(PASSES_MS, "fighters", (box) =>
+            covered(box, row, SIGHTS[stage]),
+          );
           // Another on its way: they never go through each other.
           for (const other of under.filter((o) => o.steps.at(-1)!.at > now))
             for (const s of steps)
