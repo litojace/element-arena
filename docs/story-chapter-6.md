@@ -39,6 +39,11 @@ Nothing painted in front of the open floor may lie under a figure: the stair's
 brazier piers, the woodpile's near logs (a picture of their own, over the legs)
 and the kiosk are nearer than the row, so nobody's tail or paw crosses them.
 
+A fire never burns straight behind a head: it reads as hair, on Cindrake most of
+all. The Terrace alight leaves clear gaps at x 30–46 and 54–70, and right of 82;
+the cold braziers at the back do the same as hats. In the square and at the
+festival the hearth is at x 17–25: stand at 31 or more, or wholly in front of it.
+
 A picture never ends at somebody's feet: leave at least 4 of floor under the
 lowest foot at the camera's rest (a hovering Lumiwick's flame hangs 1 or 2 below
 its `spot.bottom`), or cut clearly higher, at the waist or the chest.

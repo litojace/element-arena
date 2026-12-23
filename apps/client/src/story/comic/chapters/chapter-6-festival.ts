@@ -305,7 +305,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              spot: { x: 24, bottom: 13, height: 38 },
+              spot: { x: 32, bottom: 13, height: 38 },
             },
             {
               who: "pyranda",
@@ -313,7 +313,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               facing: "right",
               mood: "happy",
               beats: [{ at: 600, pose: "jump" }],
-              spot: { x: 50, bottom: 13, height: 37 },
+              spot: { x: 53, bottom: 13, height: 37 },
             },
             {
               who: "you",
@@ -367,7 +367,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              spot: { x: 22, bottom: 13, height: 38 },
+              spot: { x: 32, bottom: 13, height: 38 },
             },
             {
               who: "pyranda",
@@ -375,7 +375,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               facing: "left",
               mood: "happy",
               turns: [{ at: 2300, facing: "right" }],
-              spot: { x: 48, bottom: 13, height: 37 },
+              spot: { x: 53, bottom: 13, height: 37 },
             },
             {
               who: "you",
