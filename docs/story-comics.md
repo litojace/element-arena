@@ -318,6 +318,31 @@ are the same in every language:
 `text: "KRUMP!"`. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
 
+## Quick to open
+
+A comic paints its whole cast before its first page shows, so a big crowd
+is what makes one slow. Measured on 23 Dec 2026 in one headless Chromium at
+844 × 390, from `open` to the first page, the finale's evening took 15.8 s
+and chapter 1's opening 1.2 s. Three things in the player keep it short, and
+a chapter gets them for free:
+
+- **Parts are drawn many to an SVG** (`animation/part-sheet.ts`). Every SVG
+  image a page holds is a small document, and Chromium looks after each of
+  them at every task: 6 µs a task with none, 960 µs with 1,000. The finale
+  loaded up to 1,000 (a head, an arm, each pair of eyes). This was nearly
+  all of it: the opening went from 9.0 to 1.5 s, the evening to 5 to 6 s.
+  Never load a comic's art as one SVG image a part.
+- **A figure is painted as big as its panels show it** (`painted-size.ts`),
+  and a view of it nobody sees at its smallest.
+  `story-comic-rig-game.spec.ts` checks that none is blurred.
+- **A figure's box is found a run of pixels at a time** (`figure-box.ts`).
+
+What is left is mostly the raid bosses' own art, which their rigs paint in
+one go (Cragmuff about 0.8 s, Tidelotl 0.5 s there). `prepareComic` can
+do all of this before the comic is asked for.
+
+A real phone and Safari have not been measured.
+
 ## Rules the owner set for every comic
 
 - Effects fade in and out. Nothing is drawn over a figure that belongs

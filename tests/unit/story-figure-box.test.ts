@@ -43,6 +43,15 @@ describe("a comic figure's box", () => {
       bottom: SIZE,
     });
   });
+  it("knows two arms that join further down for one piece", () => {
+    // Each arm alone is under a twenty-fifth of the block beside them; the
+    // three together are the figure's.
+    const box = figureBox(
+      picture([0, 0, 25, 40], [30, 2, 1, 30], [36, 2, 1, 30], [30, 32, 7, 1]),
+      SIZE,
+    );
+    expect(box).toEqual({ left: 0, top: 0, right: 37, bottom: 40 });
+  });
   it("finds nothing in a picture with nothing solid", () => {
     expect(figureBox(picture([4, 4, 10, 10, 90]), SIZE)).toBeUndefined();
   });

@@ -23,6 +23,8 @@ export interface PoseOrder {
   pose: AnimationState;
   at: number;
   facing: Facing;
+  /** How tall it stands at its biggest, 1 as the panel (painted-size.ts). */
+  tall?: number;
   /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
   turnsFrom?: readonly Facing[];
   shell: boolean;
