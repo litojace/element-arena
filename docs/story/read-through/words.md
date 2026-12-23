@@ -2,7 +2,7 @@
 
 Read as somebody who has never played, on 23 Dec 2026: every bubble, caption
 and reply of chapters 1 to 7, in reading order, from each chapter's newest
-branch. The finale isn't in this list yet. Page numbers count every page of
+branch. The finale has its own part at the end. Page numbers count every page of
 the chapter, replies included. Every line below is at most 80 characters.
 
 ## Needs a word or two
@@ -54,3 +54,17 @@ should be checked for the same double word.
 | the wrong note                  | ch4 p62    | ch4 p60 and p61                                                                                                               |
 | plus and minus                  | ch7 p4     | ch7 p6: "Plus sticks to minus"                                                                                                |
 | the marks                       | ch7 p42    | same line                                                                                                                     |
+
+## The finale
+
+Read the same way on `claude/story-finale` at f60fb55fc: 71 pages. Three lines, each at most 80 characters:
+
+| Word   | Page | Now                                                   | What I'd write                                                           | Why                                                                                                                                                 |
+| ------ | ---- | ----------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aura   | p55  | "Eight notes. Nine elements. So who keeps Aura?"      | "Eight notes. Nine elements. Aura's the odd one out. So who keeps Aura?" | No page of the story says the word before this one, and the ending turns on it. The answer on p56 only lands if the reader knows Aura is the ninth. |
+| a note | p28  | "I left myself a note: ask the gardener."             | "I left myself a letter: ask the gardener."                              | Paper again, two pages after "It wanted one more note". Chapter 2 now says "letter" for it.                                                         |
+| danced | p41  | "You. You've danced with all of us. Walk it through." | "You. You've tussled with all of us. Walk it through."                   | Nobody has called the fights a dance. The other languages already say "tussle" here.                                                                |
+
+Everything else is set up in time: the gardener (chapter 2), "don't let them
+snuff it" (chapters 6 and 7), the sprout and the wobbly bit (chapter 1), the
+eighth chair (chapter 7), the fountain's missed beat (chapter 4).
