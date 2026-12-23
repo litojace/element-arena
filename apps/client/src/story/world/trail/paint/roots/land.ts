@@ -14,7 +14,7 @@ import { SHOWN_H, TRAIL_H, type TrailFrame } from "../trail-frame";
 import { placeScenes, roadHalf, type Placement } from "../trail-placement";
 import { road } from "../trail-road";
 import { nightFar, wokenFar } from "./far";
-import { caveFloor } from "./floor";
+import { caveFloor, untrodden } from "./floor";
 import { behind } from "./behind";
 import { court } from "./court";
 import { hallBack, hallRoots } from "./hall";
@@ -34,6 +34,7 @@ import {
 import { edgeAt, under } from "./rim";
 import { ROOTS_ROAD } from "./road-look";
 import { rubble } from "./spire";
+import { runnels } from "./runnels";
 import { stepsDown } from "./steps-down";
 import { tunnelWall } from "./tunnel";
 import { pools, veins } from "./veins";
@@ -68,9 +69,11 @@ function underground(
   underRoof(c);
   caveFloor(c, frame);
   road(c, frame.layout.bends, frame.w, ROOTS_ROAD);
+  untrodden(c, frame.w);
   stepsDown(c, frame);
   approach(c);
   court(c);
+  runnels(c);
   hallRoots(c);
   if (won) nestAt(c);
   mouthShade(c, SHOWN_H);

@@ -74,6 +74,23 @@ export function caveFloor(c: Ctx, frame: TrailFrame) {
   crumbs(c, w);
 }
 
+/** The way ends at the old stair's paving: past it, earth nobody has trodden
+ *  lies over the road's last stretch (trail-road.ts runs on to the edge). */
+export function untrodden(c: Ctx, width: number) {
+  const from = GATE.x + APPROACH.near - 70,
+    top = 520;
+  const DEEP = 142;
+  c.beginPath();
+  c.rect(from, top, width - from, DEEP);
+  grain(c, { x: from, y: top, w: width - from, h: DEEP }, 1.5, (x, y) => {
+    const torn = (fbm(x / 58, y / 22, 1327, 4) - 0.5) * 1.6;
+    const over = clamp01((x - from - 30) / 110 + torn);
+    // Not to a line above and below, either.
+    const within = clamp01((y - top) / 14) * clamp01((top + DEEP - y) / 14);
+    return [...earthAt(x, y), over * within * 255];
+  });
+}
+
 /** Moss where nobody treads: by the walls, and out in front. */
 interface Tuft {
   x: number;

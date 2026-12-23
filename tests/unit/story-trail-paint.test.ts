@@ -5,6 +5,7 @@ import {
   TRAIL_DIR,
   inputsHash,
 } from "../../scripts/trail-paint/inputs.mjs";
+import { TRAILS, draftOf } from "../helpers/story-trails";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import type { StoryChapter } from "../../packages/shared/src/story/types";
 import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
@@ -63,44 +64,6 @@ const tsFiles = (dir: string): string[] =>
         ? [`${dir}/${e.name}`]
         : [],
   );
-
-/**
- * Trails painted before their chapter is in the catalog, held to the same
- * rules: every stop on their way, the ones with a scene as stages. The
- * chapter's own row takes over once it is there.
- */
-const DRAFTS = [
-  {
-    id: "finale",
-    way: [
-      { kind: "stage", id: "c8.opening" },
-      { kind: "stage", id: "finale-t1" },
-      { kind: "comic", id: "c8.tunnel" },
-      { kind: "stage", id: "finale-t2" },
-      { kind: "comic", id: "c8.reveal" },
-      { kind: "stage", id: "finale-t3" },
-      { kind: "comic", id: "c8.seed" },
-      { kind: "stage", id: "finale-t4" },
-      { kind: "comic", id: "c8.shy" },
-      { kind: "stage", id: "finale-t5" },
-      { kind: "comic", id: "c8.bump" },
-      { kind: "comic", id: "c8.evening" },
-    ],
-  },
-] as const;
-const draftOf = (id: string) => DRAFTS.find((d) => d.id === id);
-const TRAILS: readonly StoryChapter[] = [
-  ...STORY_CHAPTERS,
-  ...DRAFTS.filter(({ id }) => !STORY_CHAPTERS.some((c) => c.id === id)).map(
-    ({ id, way }) =>
-      ({
-        id,
-        stages: way
-          .filter(({ kind }) => kind === "stage")
-          .map((stop) => ({ id: stop.id, trail: "main", follows: null })),
-      }) as unknown as StoryChapter,
-  ),
-];
 
 /** Every stop on a trail's way, small comics too. */
 function wayOf(chapter: StoryChapter): readonly Pick<TrailStop, "kind">[] {

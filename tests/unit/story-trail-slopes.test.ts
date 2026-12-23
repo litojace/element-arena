@@ -9,9 +9,25 @@ import {
   type TrailStop,
 } from "../../apps/client/src/story/world/trail/trail-way";
 import {
+  CHANNEL,
   noteAtPlace,
   noteTurn,
 } from "../../apps/client/src/story/world/trail/paint/roots/court";
+import {
+  COURT,
+  outOn,
+} from "../../apps/client/src/story/world/trail/paint/roots/place";
+import { RUNNELS } from "../../apps/client/src/story/world/trail/paint/roots/runnels";
+import {
+  placeScenes,
+  roadHalf,
+} from "../../apps/client/src/story/world/trail/paint/trail-placement";
+import {
+  TRAIL_H,
+  trailFrame,
+} from "../../apps/client/src/story/world/trail/paint/trail-frame";
+import { roadYAt } from "../../apps/client/src/story/world/trail/trail-layout";
+import { TRAILS } from "../helpers/story-trails";
 import { NOTE_TONES } from "../../apps/client/src/story/octave/note-colours";
 
 const stage = { kind: "stage" } as TrailStop;
@@ -62,5 +78,33 @@ describe("the finale's paved floor", () => {
     );
     expect(new Set(places).size).toBe(NOTE_TONES.length);
     places.forEach((place, note) => expect(noteAtPlace(place)).toBe(note));
+  });
+
+  const frame = trailFrame(TRAILS.find(({ id }) => id === "finale")!);
+
+  it("is fed by runnels that never cross the road", () => {
+    for (const { note, line } of RUNNELS) {
+      // How far north (-) or south (+) of the road's edges each place is.
+      const off = line
+        .filter(([x, y]) => outOn(x, y) > 1)
+        .map(([x, y]) => {
+          const road = roadYAt(frame.layout.bends, x / TRAIL_H) * TRAIL_H;
+          return { side: Math.sign(y - road), far: Math.abs(y - road) };
+        });
+      expect(new Set(off.map(({ side }) => side)).size, `note ${note}`).toBe(1);
+      expect(off[0].far, `note ${note}`).toBeGreaterThan(roadHalf(TRAIL_H));
+    }
+  });
+
+  it("has nothing standing on it, or before its channel", () => {
+    const over = placeScenes(frame).placements.filter(({ x, y, box }) => {
+      if (outOn(x, y) < 1.02) return true;
+      // What stands nearer us hides what is behind it, as high as it is.
+      return (
+        y > COURT.y &&
+        [box.x0, x, box.x1].some((at) => outOn(at, box.y0) < CHANNEL.to)
+      );
+    });
+    expect(over.map(({ kind, x, y }) => ({ kind, x, y }))).toEqual([]);
   });
 });

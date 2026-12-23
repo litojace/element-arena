@@ -42,10 +42,11 @@ const arching = (
 
 const between = (i: number, share = 0.5) => stopX(i + share);
 export const NEAR_ROOTS: readonly HallRoot[] = [
-  arching(between(2, 0.3), between(2, 0.76), 726, 38, 1701),
+  arching(between(2, 0.3), between(2, 0.76), 726, 38, 1701, [6]),
   arching(between(3, 0.4), between(3, 0.74), 758, 22, 1702, [5]),
-  arching(between(4, 0.28), between(4, 0.8), 722, 44, 1703),
-  arching(between(4, 0.42), between(4, 0.98), 748, 24, 1704),
+  arching(between(4, 0.04), between(4, 0.26), 758, 22, 1708, [4]),
+  arching(between(4, 0.38), between(4, 0.84), 722, 44, 1703),
+  arching(between(4, 0.5), between(4, 1.02), 748, 24, 1704),
   arching(between(5, 0.34), between(5, 0.72), 728, 36, 1705),
   arching(between(5, 1.02), between(5, 1.62), 700, 56, 1706),
   arching(between(5, 1.5), between(5, 2.3), 722, 44, 1707),

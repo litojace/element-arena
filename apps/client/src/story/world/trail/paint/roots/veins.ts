@@ -1,7 +1,7 @@
 /**
  * The notes' light in the finale's hall once First Tussle is won: it runs
- * down inside the roots like blood in veins, over the floor in thin
- * runnels, and pools on the paved floor, each note round its own stone and
+ * down inside the roots like blood in veins, over the floor in its runnels
+ * (runnels.ts), and pools on the paved floor, each note round its own stone and
  * the eighth in the middle. Lines come from the root table (hall-roots.ts),
  * so the light is always in the wood.
  */
@@ -17,89 +17,17 @@ import {
   type Ctx,
   type RGB,
 } from "../../../../comic/scenery/paint/brush";
-import { EIGHTH_TONE, NOTE_TONES } from "../../../../octave/note-colours";
-import { CHANNEL, SPOKE, noteAtPlace, noteTurn, onCourt } from "./court";
+import { NOTE_TONES } from "../../../../octave/note-colours";
+import { CHANNEL, noteAtPlace, noteTurn, onCourt } from "./court";
 import { COLUMNS, GRIPS, LONG_ROOT, TRUNKS, type HallRoot } from "./hall-roots";
 import type { Glow } from "./light-map";
 import { NEAR_ROOTS } from "./near-edge";
 import { COURT } from "./place";
-import { CUT, ROOF_ENDS, onLine, roofAt, type P } from "./rim";
+import { CUT, ROOF_ENDS, roofAt, type P } from "./rim";
 import { spineOnTrail } from "./root-paint";
+import { RUNNELS, WHITE, runningLight, toneOf } from "./runnels";
 
 const EIGHTH = NOTE_TONES.length;
-const WHITE: RGB = [255, 252, 240];
-const toneOf = (note: number) => hex(NOTE_TONES[note] ?? EIGHTH_TONE);
-
-/** From a root's foot over the floor to its note's stone. */
-const RUNNELS: readonly { note: number; way: readonly P[] }[] = [
-  {
-    note: 0,
-    way: [
-      [1924, 464],
-      [1884, 482],
-      [1862, 520],
-    ],
-  },
-  {
-    note: 1,
-    way: [
-      [2106, 486],
-      [2104, 494],
-    ],
-  },
-  {
-    note: 2,
-    way: [
-      [2432, 410],
-      [2440, 440],
-      [2418, 472],
-    ],
-  },
-  {
-    note: 3,
-    way: [
-      [2826, 406],
-      [2812, 456],
-      [2742, 508],
-    ],
-  },
-  {
-    note: 4,
-    way: [
-      [2868, 400],
-      [2882, 470],
-      [2850, 572],
-      [2722, 664],
-    ],
-  },
-  {
-    note: 5,
-    way: [
-      [2312, 768],
-      [2292, 748],
-    ],
-  },
-  {
-    note: 6,
-    way: [
-      [1766, 488],
-      [1742, 566],
-      [1752, 640],
-      [1818, 684],
-    ],
-  },
-];
-const waysIn = RUNNELS.map(({ note, way }) => ({
-  note,
-  line: smoothLine([...way, onCourt(noteTurn(note), CHANNEL.mid)]),
-}));
-
-function smoothLine(pts: readonly P[]): P[] {
-  const n = (pts.length - 1) * 16;
-  return Array.from({ length: n + 1 }, (_, i) =>
-    onLine(pts, (i / n) * (pts.length - 1)),
-  );
-}
 
 /** The strands of light in one root: beside each other, wandering, each in
  *  one of its notes' colors. */
@@ -182,17 +110,11 @@ function flow(
 export function pools(c: Ctx) {
   c.save();
   c.globalCompositeOperation = "screen";
-  waysIn.forEach(({ note, line }) =>
-    flow(c, line, toneOf(note), 2.7, 0.8, 1981 + note),
-  );
+  runningLight(c);
   ringOfLight(c);
   NOTE_TONES.forEach((tone, i) => {
     const col = hex(tone);
     const turn = noteTurn(i);
-    const line = Array.from({ length: 24 }, (_, n) =>
-      onCourt(turn, SPOKE.from + ((SPOKE.to - SPOKE.from) * n) / 23),
-    );
-    flow(c, line, col, 2.3, 0.8, 1991 + i);
     const [x, y] = onCourt(turn, CHANNEL.mid);
     bloom(c, x, y, 92, 30, col, 0.5);
     bloom(c, x, y, 34, 11.5, mix(col, WHITE, 0.35), 0.95);
@@ -291,10 +213,23 @@ export function veins(c: Ctx, width: number) {
 
 /** What that light throws on all round it (light.ts). */
 export function veinGlows(): Glow[] {
-  const along = (line: readonly P[], note: number, r: number, power: number) =>
+  const along = (
+    line: readonly P[],
+    note: number,
+    r: number,
+    power: number,
+    flat = 1,
+  ) =>
     line
       .filter((_, i) => i % 26 === 6)
-      .map(([x, y]) => ({ x, y, rx: r, ry: r, col: toneOf(note), power }));
+      .map(([x, y]) => ({
+        x,
+        y,
+        rx: r,
+        ry: r * flat,
+        col: toneOf(note),
+        power,
+      }));
   // The roots under the Spire lie so close that a little from each is much.
   return [
     ...LIT_ROOTS().flatMap((root) =>
@@ -309,6 +244,6 @@ export function veinGlows(): Glow[] {
           ),
         ),
     ),
-    ...waysIn.flatMap(({ note, line }) => along(line, note, 74, 0.26)),
+    ...RUNNELS.flatMap(({ note, line }) => along(line, note, 96, 0.3, 0.4)),
   ];
 }

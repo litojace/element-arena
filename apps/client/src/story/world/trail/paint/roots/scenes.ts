@@ -41,15 +41,18 @@ export const ROOTS_SCENES = {
     far("rootFern", 212, 6, 0.7),
     near("rootFern", 160, 56, 0.8),
   ],
-  // Shh: four stones stood up round the stop, clear of the road.
+  // Shh: stones stood up round the paved floor, on the earth outside it, the
+  // fourth past the next stop.
   stones: [
     far("standingStone", -176, 44, 1.2),
     far("standingStone", 176, 96, 1.25),
     near("standingStone", -174, 98, 0.95),
-    near("standingStone", 170, 98, 0.95),
   ],
-  // The Octave: the same floor, nothing on it.
-  openFloor: [near("rootFern", 216, 80, 0.8)],
+  // The Octave: the same floor, nothing on it; the fourth stone past it.
+  openFloor: [
+    near("standingStone", 176, 98, 0.95),
+    near("rootFern", 216, 66, 0.8),
+  ],
   // First Tussle: under the Spire's foot, open floor; then on to the stair.
   spireFoot: [
     near("fallenStone", 196, 78, 1),
