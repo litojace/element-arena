@@ -16,10 +16,13 @@
  * - an arc gets as many segments as its size on screen needs to stay within
  *   ARC_TOLERANCE of the true curve (12 for a spark, ~45 for a 100-pixel
  *   ring, never more than Phaser's 100);
- * - path points come from a pool reused every frame;
+ * - path points go into one array, written over every frame
+ *   (graphics-list/path-points.ts);
  * - a convex path (every circle, ellipse, rectangle-ish blob) is filled as a
  *   triangle fan, which covers exactly the same pixels as earcut's
- *   triangles; anything else still goes through Phaser's own earcut fill;
+ *   triangles; anything else is still cut by Phaser's own earcut;
+ * - fills and strokes write Phaser's own vertices, but straight into its
+ *   buffer (graphics-list/vertices.ts);
  * - an ellipse reads its points' cos and sin off a table, and a small one
  *   gets fewer of them than Phaser's 32, by the same tolerance;
  * - fillPoints and strokePoints write their path in one go
@@ -34,152 +37,25 @@
 import type Phaser from "phaser";
 import { arcSegments } from "./graphics-list/arc-segments";
 import { COMMAND } from "./graphics-list/commands";
+import { convexPath } from "./graphics-list/convex-path";
+import { PathPoints } from "./graphics-list/path-points";
 import { ellipsePath, ellipsePoints, pointsPath } from "./graphics-list/paths";
+import {
+  fillCut,
+  fillFan,
+  strokePath,
+  type ShapePipeline,
+} from "./graphics-list/vertices";
 
 /** The loaded Phaser library (it loads on demand: phaser-runtime.ts). */
 let P: typeof Phaser;
+/** Its cut of any polygon into triangles (its typings leave it out). */
+let earcut: (flat: number[]) => number[];
 
 /** The Phaser version this renderer was copied from. */
 export const GRAPHICS_RENDER_PHASER = "3.90.0";
-interface PathPoint {
-  x: number;
-  y: number;
-  width: number;
-}
-
-/**
- * True when the closed polygon through `points[0..length)` is convex and
- * simple, so a fan from its first point covers it exactly once. Repeated
- * points and straight runs are allowed; a star (turns all one way but
- * winding twice) is not.
- */
-export function convexPath(points: ArrayLike<PathPoint>, length: number) {
-  if (length < 3) return false;
-  let sign = 0;
-  // How often its edges pass from heading down to heading up or back. Turning
-  // one way all along, they do so twice for each time round: no angles needed.
-  let passes = 0;
-  let px = points[length - 1].x,
-    py = points[length - 1].y;
-  let dx0 = 0,
-    dy0 = 0;
-  // The last edge with length, to measure turns from.
-  for (let i = length - 2; i >= 0; i--) {
-    dx0 = px - points[i].x;
-    dy0 = py - points[i].y;
-    if (Math.abs(dx0) + Math.abs(dy0) >= 1e-6) break;
-  }
-  if (Math.abs(dx0) + Math.abs(dy0) < 1e-6) return false;
-  let edges = 0;
-  for (let i = 0; i < length; i++) {
-    const dx = points[i].x - px,
-      dy = points[i].y - py;
-    px = points[i].x;
-    py = points[i].y;
-    // A closing point a rounding error from the first is not an edge.
-    if (Math.abs(dx) + Math.abs(dy) < 1e-6) continue;
-    edges++;
-    const cross = dx0 * dy - dy0 * dx;
-    const dot = dx0 * dx + dy0 * dy;
-    const lengths = (dx0 * dx0 + dy0 * dy0) * (dx * dx + dy * dy);
-    // Straight on, give or take rounding: still heading as it was.
-    if (cross * cross <= 1e-18 * lengths) {
-      if (dot < 0) return false; // Doubles back on itself.
-      continue;
-    }
-    const s = cross > 0 ? 1 : -1;
-    if (sign && s !== sign) return false;
-    sign = s;
-    if (headsDown(dx0, dy0) !== headsDown(dx, dy)) passes++;
-    dx0 = dx;
-    dy0 = dy;
-  }
-  // A simple convex polygon turns exactly once round.
-  return edges >= 3 && sign !== 0 && passes <= 2;
-}
-
-/** Whether an edge points into the lower half of the circle of directions. */
-const headsDown = (dx: number, dy: number) => dy > 0 || (dy === 0 && dx > 0);
-
 type Matrix = Phaser.GameObjects.Components.TransformMatrix;
-type Pipeline = Phaser.Renderer.WebGL.Pipelines.MultiPipeline & {
-  fillTint: { TL: number; TR: number; BL: number; BR: number };
-  strokeTint: { TL: number; TR: number; BL: number; BR: number };
-  calcMatrix: Matrix;
-  batchTri: (...args: unknown[]) => boolean;
-  batchFillPath: (path: PathPoint[], current: Matrix, parent: Matrix) => void;
-  batchStrokePath: (
-    path: PathPoint[],
-    lineWidth: number,
-    open: boolean,
-    current: Matrix,
-    parent: Matrix,
-  ) => void;
-};
-
-/** Fill a convex path as a fan from its first point (as batchFillPath would). */
-function fanFill(
-  pipeline: Pipeline,
-  points: PathPoint[],
-  length: number,
-  currentMatrix: Matrix,
-  parentMatrix: Matrix,
-) {
-  pipeline.renderer.pipelines.set(pipeline);
-  const m = pipeline.calcMatrix;
-  parentMatrix.multiply(currentMatrix, m);
-  const tint = pipeline.fillTint;
-  const tl = tint.TL,
-    tr = tint.TR,
-    bl = tint.BL;
-  const a = m.a,
-    b = m.b,
-    c = m.c,
-    d = m.d,
-    e = m.e,
-    f = m.f;
-  const p0 = points[0];
-  const x0 = p0.x * a + p0.y * c + e,
-    y0 = p0.x * b + p0.y * d + f;
-  let p = points[1];
-  let x1 = p.x * a + p.y * c + e,
-    y1 = p.x * b + p.y * d + f;
-  for (let i = 2; i < length; i++) {
-    p = points[i];
-    const x2 = p.x * a + p.y * c + e,
-      y2 = p.x * b + p.y * d + f;
-    pipeline.batchTri(null, x0, y0, x1, y1, x2, y2, 0, 0, 1, 1, tl, tr, bl, 2);
-    x1 = x2;
-    y1 = y2;
-  }
-}
-
-class PointPool {
-  private items: PathPoint[] = [];
-  private used = 0;
-  take(x: number, y: number, width: number) {
-    let p = this.items[this.used];
-    if (p) {
-      p.x = x;
-      p.y = y;
-      p.width = width;
-    } else this.items.push((p = { x, y, width }));
-    this.used++;
-    return p;
-  }
-  reset() {
-    this.used = 0;
-    // A one-off huge path should not pin its points for good.
-    if (this.items.length > 20_000) this.items.length = 20_000;
-  }
-}
-
-interface Path {
-  points: PathPoint[];
-}
-
-const pool = new PointPool();
-const pathPool: Path[] = [];
+const points = new PathPoints();
 const matrixStack: number[][] = [];
 
 /** Phaser's GraphicsWebGLRenderer (3.90.0) with the changes described above. */
@@ -197,7 +73,7 @@ export function renderGraphics(
     (src as unknown as { pipeline: Phaser.Renderer.WebGL.WebGLPipeline })
       .pipeline,
     src,
-  ) as Pipeline;
+  ) as ShapePipeline;
   renderer.pipelines.preBatch(src);
   const calcMatrix = P.GameObjects.GetCalcMatrix(
     src,
@@ -214,48 +90,50 @@ export function renderGraphics(
   // Screen pixels per unit of the Graphics' own space (for arc segments).
   // Recomputed when the Graphics' own transform commands change it.
   let unitScale = matrixScale(calcMatrix, currentMatrix);
-  let paths = 0;
-  let lastPath: Path | null = null;
+  // Whether a path is being written, for the next point to carry on.
+  let begun = false;
   let pathOpen = true;
-  pool.reset();
-  const newPath = (x: number, y: number) => {
-    let path = pathPool[paths];
-    if (!path) pathPool.push((path = { points: [] }));
-    paths++;
-    path.points.length = 0;
-    path.points.push(pool.take(x, y, lineWidth));
-    return path;
+  points.clear();
+  const shapeMatrix = () => {
+    calcMatrix.multiply(currentMatrix, pipeline.calcMatrix);
+    return pipeline.calcMatrix;
   };
   for (let i = 0; i < commands.length; i++) {
     switch (commands[i]) {
       case COMMAND.BEGIN_PATH:
-        paths = 0;
-        lastPath = null;
+        points.clear();
+        begun = false;
         pathOpen = true;
         break;
       case COMMAND.CLOSE_PATH:
         pathOpen = false;
-        if (lastPath && lastPath.points.length)
-          lastPath.points.push(lastPath.points[0]);
+        if (begun) points.close();
         break;
-      case COMMAND.FILL_PATH:
-        for (let p = 0; p < paths; p++) {
-          const points = pathPool[p].points;
-          if (convexPath(points, points.length))
-            fanFill(pipeline, points, points.length, currentMatrix, calcMatrix);
-          else pipeline.batchFillPath(points, currentMatrix, calcMatrix);
+      case COMMAND.FILL_PATH: {
+        const matrix = shapeMatrix();
+        for (let p = 0; p < points.paths; p++) {
+          const from = points.from(p),
+            length = points.length(p);
+          if (convexPath(points.xyw, from, length))
+            fillFan(pipeline, points.xyw, from, length, matrix);
+          else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
         }
         break;
-      case COMMAND.STROKE_PATH:
-        for (let p = 0; p < paths; p++)
-          pipeline.batchStrokePath(
-            pathPool[p].points,
+      }
+      case COMMAND.STROKE_PATH: {
+        const matrix = shapeMatrix();
+        for (let p = 0; p < points.paths; p++)
+          strokePath(
+            pipeline,
+            points.xyw,
+            points.from(p),
+            points.length(p),
             lineWidth,
             pathOpen,
-            currentMatrix,
-            calcMatrix,
+            matrix,
           );
         break;
+      }
       case COMMAND.LINE_STYLE: {
         lineWidth = commands[++i];
         const color = commands[++i];
@@ -311,32 +189,29 @@ export function renderGraphics(
           Math.ceil(arcSegments(Math.abs(radius) * unitScale) * sweep),
         );
         let k = 0;
-        if (lastPath === null) {
-          lastPath = newPath(
+        if (!begun) {
+          points.begin(
             x + Math.cos(startAngle) * radius,
             y + Math.sin(startAngle) * radius,
+            lineWidth,
           );
+          begun = true;
           k = 1;
         }
-        const points = lastPath.points;
         const last = (1 + overshoot) * steps;
         for (; k < last; k++) {
           const ta = (endAngle * k) / steps + startAngle;
-          points.push(
-            pool.take(
-              x + Math.cos(ta) * radius,
-              y + Math.sin(ta) * radius,
-              lineWidth,
-            ),
-          );
-        }
-        const ta = endAngle + startAngle;
-        points.push(
-          pool.take(
+          points.add(
             x + Math.cos(ta) * radius,
             y + Math.sin(ta) * radius,
             lineWidth,
-          ),
+          );
+        }
+        const ta = endAngle + startAngle;
+        points.add(
+          x + Math.cos(ta) * radius,
+          y + Math.sin(ta) * radius,
+          lineWidth,
         );
         break;
       }
@@ -376,14 +251,15 @@ export function renderGraphics(
         );
         break;
       case COMMAND.LINE_TO:
-        if (lastPath !== null)
-          lastPath.points.push(
-            pool.take(commands[++i], commands[++i], lineWidth),
-          );
-        else lastPath = newPath(commands[++i], commands[++i]);
+        if (begun) points.add(commands[++i], commands[++i], lineWidth);
+        else {
+          points.begin(commands[++i], commands[++i], lineWidth);
+          begun = true;
+        }
         break;
       case COMMAND.MOVE_TO:
-        lastPath = newPath(commands[++i], commands[++i]);
+        points.begin(commands[++i], commands[++i], lineWidth);
+        begun = true;
         break;
       case COMMAND.SAVE:
         matrixStack.push(currentMatrix.copyToArray() as number[]);
@@ -461,6 +337,7 @@ const replacements: Record<string, unknown> = {
 export function installGraphicsRenderer(lib: typeof Phaser, on = true) {
   if (lib.VERSION !== GRAPHICS_RENDER_PHASER) return false;
   P = lib;
+  earcut = (lib.Geom.Polygon as unknown as { Earcut: typeof earcut }).Earcut;
   tempMatrix ??= new P.GameObjects.Components.TransformMatrix();
   const proto = P.GameObjects.Graphics.prototype as unknown as Record<
     string,
