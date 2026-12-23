@@ -197,3 +197,7 @@ PR #1633 (on main as 655efd6cf, 23 Dec) adds word tests that chapter 6 fails onc
 2. `tests/unit/spanish-latam.test.ts`, `NOUNS`: add "terquedad" (`story.ch1.askWhy.stubborn`) and "fríos" (`story.ch6.opening.waxedShut`), unless another chapter has already added them. The lines are right and stay as they are.
 
 The story's newest words are on `claude/story-languages`: compare before the PR.
+
+### Which trail branch
+
+`claude/story-trail-c6-lit` (20ee6c7c0) is one commit on from 89f6db111: the braziers burn once Lumiwick is won. It fits the landing comic (the three round the circle lit, the parapet's cold). The LEAD has not said yet which of the two goes in with the PR: ask before merging. Not run here; its session reports 88 of 88 visual tests.
