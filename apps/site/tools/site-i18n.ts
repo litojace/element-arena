@@ -19,6 +19,7 @@ import * as prettier from "prettier";
 import path from "node:path";
 import { withHeadingLines } from "./heading-lines";
 import { MESSAGES } from "../../client/src/i18n/all";
+import { RANGE_LINE, type SiteChampion } from "./champion-data";
 import { pageText, encode } from "./page-text";
 import {
   KEEP_ENGLISH,
@@ -265,6 +266,8 @@ export function translateData(lang: SiteLocale): string {
   const cs = champions().map((c) => {
     const out: Champion = { ...c };
     for (const k of CHAMPION_TEXT) if (k in c) out[k] = tr(c[k]);
+    out.range =
+      MESSAGES[lang][RANGE_LINE[c.rangeId as SiteChampion["rangeId"]]];
     const move = (m: Champion) => {
       const o: Champion = { ...m };
       for (const k of MOVE_TEXT) if (k in m) o[k] = tr(m[k]);
