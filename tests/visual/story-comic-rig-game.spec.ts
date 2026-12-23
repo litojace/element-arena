@@ -158,7 +158,8 @@ for (const { id } of COMICS)
 // plays again, after Back, starts from those copies: same figures, same place.
 // Both plays run on one clock, frame by frame: a flame or a tail hangs on a
 // spring and sways by when its panel began, so two plays begun a moment apart
-// and jumped to their end differ by the sway alone.
+// and jumped to their end differ by the sway alone. Both have the same luck,
+// or one blinks, tilts its head or throws a spark where the other doesn't.
 for (const { id } of COMICS)
   test(`the figures of ${id} stand where they stood when a panel plays again`, async ({
     page,
@@ -182,6 +183,7 @@ for (const { id } of COMICS)
           FRAME = 40;
         let clock = BEGINS;
         performance.now = () => clock;
+        Math.random = () => 0.5;
         /** Whether the panel has a live cast, now at its first moment. */
         const plays = (panel: ComicPanel) => {
           clock = BEGINS;
