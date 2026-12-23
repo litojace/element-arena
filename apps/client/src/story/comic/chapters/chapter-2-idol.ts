@@ -52,6 +52,40 @@ const wave = (x: number, height: number): PictureProp => ({
   },
 });
 
+/** How far the splash drops when it falls, in percent of the panel. */
+const SPLASH_DROP = 84;
+
+/**
+ * The water it surges out of: high and wide enough to hide all of it, so it
+ * is there when the water falls. It shoots up from the floor, stands, then
+ * drops out of the frame, which bares the king from the brow down. Its own
+ * place is where it has fallen to: it slides there from where it stood.
+ */
+const SPLASH: PictureProp = {
+  picture: "shallows-spray",
+  front: true,
+  spot: {
+    x: TIDELOTL_AT.x,
+    bottom: TIDELOTL_AT.bottom - 3 - SPLASH_DROP,
+    height: 82,
+  },
+  at: 560,
+  over: 260,
+  until: 1600,
+  grow: {
+    from: { x: 0.7, y: 0.15 },
+    about: { x: TIDELOTL_AT.x, y: 90 + SPLASH_DROP },
+    at: 560,
+    ms: 500,
+  },
+  slide: {
+    from: { x: 0, y: -SPLASH_DROP },
+    at: 1160,
+    ms: 640,
+    falls: true,
+  },
+};
+
 export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
   {
     // Panel 10 · full width · low angle · 7 s, over two pages.
@@ -72,28 +106,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           ms: 2600,
         },
         shake: { at: 800, strength: "strong" },
-        props: [
-          {
-            picture: "shallows-spray",
-            front: true,
-            // High and wide enough to hide all of it: it is there when
-            // the water falls.
-            spot: {
-              x: TIDELOTL_AT.x,
-              bottom: TIDELOTL_AT.bottom - 3,
-              height: 82,
-            },
-            at: 560,
-            over: 260,
-            until: 1350,
-            grow: {
-              from: { x: 0.7, y: 0.15 },
-              about: { x: TIDELOTL_AT.x, y: 90 },
-              at: 560,
-              ms: 500,
-            },
-          },
-        ],
+        props: [SPLASH],
         actors: [
           {
             who: "tidelotl",
