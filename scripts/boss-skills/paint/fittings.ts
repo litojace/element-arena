@@ -115,7 +115,8 @@ const float H=${CABLE.toFixed(1)};
 float hull(vec3 p){float y=abs(p.y)/H,top=11.*pow(max(0.,1.-pow(y,3.)),.6);
  return max(max(p.z-top-1.4*smoothstep(.35,.6,abs(fract(p.x/12.)-.5)*2.),-p.z-.5),abs(p.y)-H)*.6;}
 vec3 rubber(vec3 n,vec3 v){float shine=smoothstep(.45,.6,pow(max(dot(reflect(v,n),LIGHT),0.),9.));
- return mix(shaded(lightOn(n),RUBBER0,RUBBER1,RUBBER2,RUBBER3),RUBBER3,shine*.8);}
+ // Darker than the plates it lies on, so that it reads as a thing on them.
+ return mix(shaded(lightOn(n)*.62,RUBBER0,RUBBER1,RUBBER2,RUBBER3),RUBBER3,shine*.55);}
 `;
 /** A length of it: Fizz's gold end, bare rubber, Crackle's blue end. */
 export const cable: Sculpture = {
