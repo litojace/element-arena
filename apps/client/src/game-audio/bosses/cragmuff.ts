@@ -68,7 +68,6 @@ export const CRAGMUFF_SOUNDS: BossSounds = {
   },
   moments: {
     pillar: { clips: ["pillar"], db: GAME_LEVEL.moment },
-    ring: { clips: ["ring"], db: -20 },
     chapter: { clips: ["chapter"], db: GAME_LEVEL.moment + 0.5 },
     // The end of the raid: at least as loud as the fall it replaces.
     beaten: { clips: ["beaten"], db: GAME_LEVEL.moment + 4 },
