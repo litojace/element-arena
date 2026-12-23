@@ -1,0 +1,4 @@
+== trail, main in
+c3-t8 (keeper) as easy · wins 54/54 (100%) · win time 145 s · stars 100% / 50% / 19% · hardest hit 42% (wraith-hunt from Inkpurr on shadopus)
+c3-t8 (keeper) as normal · wins 54/54 (100%) · win time 140 s · stars 100% / 44% / 15% · hardest hit 42% (wraith-hunt from Inkpurr on astrabun)
+c3-t8 (keeper) as human · wins 54/54 (100%) · win time 108 s · stars 100% / 31% / 19% · hardest hit 42% (wraith-hunt from Inkpurr on astrabun)

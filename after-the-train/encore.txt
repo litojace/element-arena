@@ -1,0 +1,10 @@
+== human encore health 2.07
+c3-t8 encore (keeper) as human · wins 49/72 (68%) · win time 247 s · stars 68% / 61% / 0% · hardest hit 82% (wraith-hunt from Inkpurr on shadopus)
+== human encore health 1.95
+c3-t8 encore (keeper) as human · wins 53/72 (74%) · win time 253 s · stars 74% / 54% / 4% · hardest hit 77% (wraith-hunt from Inkpurr on astrabun)
+TRAINDONE
+== human encore health 2.07 seed 20000
+c3-t8 encore (keeper) as human · wins 49/72 (68%) · win time 252 s · stars 68% / 61% / 3% · hardest hit 77% (wraith-hunt from Inkpurr on shadopus)
+== human encore health 2.2 seed 20000
+c3-t8 encore (keeper) as human · wins 51/72 (71%) · win time 265 s · stars 71% / 63% / 3% · hardest hit 87% (wraith-hunt from Inkpurr on shadopus)
+c3-t8 encore (keeper) as hard · wins 45/72 (63%) · win time 252 s · stars 63% / 53% / 4% · hardest hit 71% (wraith-hunt from Inkpurr on astrabun)
