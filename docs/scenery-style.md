@@ -51,7 +51,7 @@ Code to start from: `apps/client/src/lobby-dens/` (`paint-kit.ts`,
   Cho hợp với bóng của tướng"), so its things' shadows match the
   champions' who walk among them: an ellipse centred under each thing, as
   wide as what stands above it, as dark as a champion's
-  (`PLAZA_SHADOW_ALPHA` in `ground-shadow.ts`, one recipe: `GFX.shadow`), the same
+  (`PLAZA_SHADOW_ALPHA` in `hub-art/ground-shadow.ts`, one recipe: `GFX.shadow`), the same
   by day and by night. No shade slants off to one side there. A thing's
   own faces may still be lit from the upper left.
 - A sun or moon in a view stands on the side its light comes from. What

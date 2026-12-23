@@ -26,11 +26,14 @@ import { redesignOf } from "./champion-redesign/registry";
  * it (HOVERING in creature-design.ts).
  *
  * Fix the numbers here (the two a painted Plaza needs are in
- * ground-shadow.ts); no view special-cases a champion or keeps its own
+ * hub-art/ground-shadow.ts); no view special-cases a champion or keeps its own
  * flatness. tests/unit/ground.test.ts holds the views to this file.
  */
 
-export { BATTLE_GROUND_FLAT, PLAZA_SHADOW_ALPHA } from "./ground-shadow";
+export {
+  BATTLE_GROUND_FLAT,
+  PLAZA_SHADOW_ALPHA,
+} from "./hub-art/ground-shadow";
 /**
  * Height over width of a champion's shadow and aura on the menus' stages:
  * flatter, as their camera looks at the champion from the front (owner's

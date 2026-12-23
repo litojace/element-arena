@@ -30,7 +30,7 @@ export function inputFiles() {
     "plaza/plaza-still-shadows.ts",
     "plaza/plaza-map.ts",
     // A shadow's darkness and flatness (shared with the champions').
-    "ground-shadow.ts",
+    "hub-art/ground-shadow.ts",
     // The sprites it repaints.
     "hub-art/gfx.ts",
     "hub-art/gfx-animals.ts",
