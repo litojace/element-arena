@@ -34,7 +34,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.ourNote":
     "土地は七つ、音も七つ。ここが守るのは最初の音、「ド」じゃ。",
   "story.ch1.planA.itNaps":
-    "The rock from before? That's Terradon. It naps a lot.",
+    "さっきの岩？あれがTerradon。よく居眠りしてるんだ。",
   "story.ch1.planA.theKeeper":
     "Cragmuffは「ド」を守るキーパー。毎朝の頭突きで山の音が合って、村も目を覚ます。",
   "story.ch1.planA.thisWeek":
@@ -45,9 +45,9 @@ const lines: Lines<typeof storyC1> = {
     "近づくと誰でも突き飛ばされる。だからプランA。オレがまっすぐ突っこむ！",
   "story.ch1.planA.everyPlan": "…おまえの作戦は、いつもそれじゃろ…",
   "story.ch1.planA.goal":
-    "We need Cragmuff to bonk that pillar again. You coming with me?",
-  "story.ch1.planA.imIn": "I'm in. Let's go!",
-  "story.ch1.planA.isThereB": "Sure. …Is there a Plan B?",
+    "Cragmuffに、また柱へ頭突きしてもらわなきゃ。一緒に来る？",
+  "story.ch1.planA.imIn": "もちろん！行こう！",
+  "story.ch1.planA.isThereB": "いいよ。…プランBはある？",
   "story.ch1.shh.softly":
     "お静かに。村長のPlodです。大きな音を立てると、岩が落ちてきます。",
   "story.ch1.shh.underground":
@@ -61,7 +61,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planB.title": "プランB",
   "story.ch1.planB.fell": "プランAは順調だった。天井が頭に落ちてくるまでは。",
   "story.ch1.planB.quietWay": "…今のが「静かに」ですか？",
-  "story.ch1.planB.over": "プランB。石の柱に登って、上を越えていく。",
+  "story.ch1.planB.over": "プランB。古い石の柱に登って、塀を越えていく。",
 
   // Before stage 3.
   "story.ch1.sprout.title": "小さな芽",
@@ -77,7 +77,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.see": "見て！闘技場、すぐそこ！プランB、大成功！",
   "story.ch1.planC.fourSeconds": "登るのに午前中いっぱい。落ちるのに四秒。",
   "story.ch1.planC.planC": "…よし。プランC。",
-  "story.ch1.planC.scout": "I'll scout ahead. Meet me at the camp!",
+  "story.ch1.planC.scout": "オレ、先に様子を見てくる。キャンプで会おう！",
 
   // Before stage 4.
   "story.ch1.acorn.title": "ひとつの音",
@@ -92,11 +92,11 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…かまれたりしない？",
   "story.ch1.acorn.headbutts": "いえいえ。頭突きだけです。",
   "story.ch1.acorn.forThem":
-    "Take it for them, please. Right into Cragmuff's hooves.",
+    "子どもたちの代わりに、お願いします。Cragmuffのひづめに、じかにどうぞ。",
   "story.ch1.rule.stop":
     "止まって！あの峡谷は、目立ちたがりを食べちゃうよ。一人じゃ行かせない。",
   "story.ch1.rule.show":
-    "ふたりで息を合わせて戦えるところ、見せてごらん。そしたら通してあげる。",
+    "相棒を見つけて、息の合ったところを見せてごらん。そしたら通してあげる。",
   "story.ch1.rule.imHere":
     "着いたぞ。きのう出発したんじゃ。…何か見逃したかの？",
 
@@ -130,12 +130,12 @@ const lines: Lines<typeof storyC1> = {
 
   // After stage 5.
   "story.ch1.askWhy.title": "わけを聞いてごらん",
-  "story.ch1.askWhy.hereIGo": "Here I go!",
-  "story.ch1.askWhy.gateWins": "…Ow. The gate wins.",
+  "story.ch1.askWhy.hereIGo": "いくぞー！",
+  "story.ch1.askWhy.gateWins": "…いてて。門の勝ち。",
   "story.ch1.askWhy.threePlans":
-    "もうプランCだよ！どうやったら、あそこを抜けられるの？",
+    "もうプランCだよ！どうやったら、Cragmuffに会いに入れるの？",
   "story.ch1.askWhy.ask":
-    "ちびよ、抜け方ばかり聞くでない。あやつが動かんわけを聞くのじゃ。",
+    "ちびよ、入り方ばかり聞くでない。あやつが出てこんわけを聞くのじゃ。",
   "story.ch1.askWhy.stubborn": "…頑固だから？",
   "story.ch1.askWhy.holding": "何かを支えておるからじゃ。",
   "story.ch1.askWhy.onceBefore":
@@ -158,7 +158,7 @@ const lines: Lines<typeof storyC1> = {
   // Before the Keeper.
   "story.ch1.goAway.title": "あっちへ行け",
   "story.ch1.goAway.holding":
-    "Cragmuff, horns down, holding the mountain still. Alone.",
+    "Cragmuffは角を柱に押しあて、山を支えていた。たったひとりで。",
   "story.ch1.goAway.goAway": "フン。あっちへ行け。",
   "story.ch1.goAway.no": "やだ。",
   "story.ch1.hmph": "…フン。",
@@ -181,7 +181,7 @@ const lines: Lines<typeof storyC1> = {
     "しばらく、誰も何も言わなかった。とてもいい時間だった。",
   "story.ch1.goodWhile.horns": "…この絵、角が小さすぎる。",
   "story.ch1.goodWhile.bonkedWrong":
-    "I thought I'd bonked it wrong. So I hid in here and told nobody.",
+    "われが頭突きをしくじったと思った。だからここに隠れて、誰にも言わなかった。",
   "story.ch1.goodWhile.stillWrong":
     "支えるのをやめて、みんなで座った。なのに、ひびきはまだずれている。",
   "story.ch1.goodWhile.neverMe":
@@ -200,14 +200,13 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.everybody":
     "一度のはずだった。なのに村のみんなで、一日じゅう手合わせした。",
   "story.ch1.oneNight.slipped":
-    "By bedtime, the Hum slipped again. The mountain shook.",
+    "寝るころには、ひびきがまたずれた。山が揺れた。",
   "story.ch1.oneNight.order":
     "王家のおふれ：手合わせ目当ての者、立ち入りを禁ず。",
   "story.ch1.oneNight.hundredYears":
     "この井戸は百年枯れていたのに。なぜ海の水が？",
   "story.ch1.oneNight.whosRoyal": "…王家って、どこの？",
-  "story.ch1.oneNight.downAgain":
-    "That night, Acorn hummed down the well again.",
+  "story.ch1.oneNight.downAgain": "その夜、Acornはまた井戸に向かって歌った。",
   "story.ch1.oneNight.hummedBack": "今度は、井戸が歌で返事をした。",
   "story.ch1.oneNight.next": "第2章 · 潮が引くとき · 近日公開",
   "story.ch1.goodbye.notOnlyOurs":
@@ -217,7 +216,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodbye.popUp":
     "でも、ときどきひょっこり顔を出すよ。オレ、いつもそうなんだ。",
   "story.ch1.goodbye.sprout":
-    "I'll stay too. My sprout still points the same way. Probably nothing.",
+    "ここに残るね。芽は、まだ同じほうを指してる。たぶん、なんでもないよ。",
   "story.ch1.goodbye.followWater":
     "水をたどるのじゃ。わしも追いつく。…待たんでよいぞ。",
   "story.ch1.goodbye.askWhy": "誰かが、わけを聞きに行かなきゃ。",
@@ -226,9 +225,9 @@ const lines: Lines<typeof storyC1> = {
     "「ド」のキーパーが元の音に戻った。これで一人。残りは六人。",
 
   "story.keeper.holding": "{title} · 踏ん張り中",
-  "story.line.notLooking": "Cragmuffは、もうきみをにらんでいない。",
+  "story.line.notLooking": "Cragmuffは背を向けて、山を支えている。",
   "story.line.roomForOne": "Terradon：…あと一人、入れるぞ。",
-  "story.line.comingOrWhat": "Wombolder：来るの？来ないの？",
+  "story.line.comingOrWhat": "Wombolder：輪に入って！一緒に支えて！",
   "story.line.meteorShare":
     "Terradon：うむ。重いのう。一緒に支えてくれるかの？",
   "story.line.meteorSquish": "Wombolder：みんな輪に入って！ぎゅっと！",
