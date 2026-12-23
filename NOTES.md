@@ -182,3 +182,9 @@ LEAD approved chapter 6 at `e54cf247e` on claude/story-chapter-6, with `shadows/
 After the approval, one fix from claude/story-on-new-cast (14b2d9d91): on festival's forty-eight page the chestnut is in Pyranda's paws (`last-fixes/chestnut-before-after-3x.webp`). That commit's kite string (promise 4 and 5) is not taken: on today's body it would start at the forearm, above the paw. The 2.0 branch keeps its own.
 
 Also after the approval, from claude/story-on-new-cast (f899194b6): on the grove's a-dragon page Puff's "pff" is lower, in front of the mouth (`last-fixes/pff-before-after-vi.webp`). It went under the second bubble in Vietnamese and under the first one's tail in Chinese.
+
+## The map trail: merge it with the PR
+
+The head for the PR is 6e181b69b. Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
+
+Checked on 89f6db111 in its own checkout (23 Dec): types pass; story-trail and story-map visual specs, 77 passed; story unit tests, 653 passed and 8 failed. The 8 are the known ones waiting on other chapters; the 3 story-trail-paint reds turn green with it.
