@@ -1,43 +1,54 @@
-diff --git a/apps/client/src/story/comic/backdrops/atrium-doors.ts b/apps/client/src/story/comic/backdrops/atrium-doors.ts
-index 737427bb2..30e043389 100644
---- a/apps/client/src/story/comic/backdrops/atrium-doors.ts
-+++ b/apps/client/src/story/comic/backdrops/atrium-doors.ts
-@@ -3,7 +3,7 @@
-  * painted by scenery/paint/atrium-doors.ts).
+diff --git a/apps/client/src/story/comic/backdrops/arena.ts b/apps/client/src/story/comic/backdrops/arena.ts
+index d5012f1be..c7d686e53 100644
+--- a/apps/client/src/story/comic/backdrops/arena.ts
++++ b/apps/client/src/story/comic/backdrops/arena.ts
+@@ -6,6 +6,7 @@
+  * The cast stands at 9 to 18, a second row nearer the reader at 4.5.
   */
- import { DOORS_BOX } from "../scenery/atrium-doors-places";
--import type { Backdrop, Floor } from "./backdrop";
-+import type { Backdrop, Floor, GroundLight } from "./backdrop";
+ import type { Backdrop, Floor } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
  
+ /** The sand, seen head on; what the fight knocked over (arena.ts, ruins). */
  const FLOOR: Floor = {
-   eye: 44,
-@@ -17,6 +17,13 @@ const FLOOR: Floor = {
-   ],
- };
- 
-+/** The Glare through the open doors: its pillars' and pots' fan out from them. */
-+const SHADOWS: GroundLight = {
-+  from: { x: 1800, up: 24.5 },
-+  reach: 0.7,
-+  dark: 0.5,
-+};
-+
- export const ATRIUM_DOORS_BACKDROPS = {
-   "atrium-doors": {
-     layers: {
-@@ -30,6 +37,7 @@ export const ATRIUM_DOORS_BACKDROPS = {
-       ],
-     },
+@@ -23,28 +24,33 @@ export const ARENA_BACKDROPS = {
+   "arena-day": {
+     layers: { mid: [{ picture: "arena-day" }] },
      ground: "painted",
-+    shadows: SHADOWS,
++    shadows: LOW_LEFT,
      floor: FLOOR,
    },
- } satisfies Record<string, Backdrop>;
+   "arena-full": {
+     layers: { mid: [{ picture: "arena-day" }, { picture: "arena-crowd" }] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   "arena-full-late": {
+     layers: { mid: [{ picture: "arena-late" }, { picture: "arena-crowd" }] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+     light: "late",
+   },
+   "arena-late": {
+     layers: { mid: [{ picture: "arena-late" }] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+     light: "late",
+   },
+   "arena-night": {
+     layers: { mid: [{ picture: "arena-night" }] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+     light: "night",
+   },
 diff --git a/apps/client/src/story/comic/backdrops/backdrop.ts b/apps/client/src/story/comic/backdrops/backdrop.ts
-index a4ec566c4..90167563d 100644
+index 7bc3f1c9a..180a23c2d 100644
 --- a/apps/client/src/story/comic/backdrops/backdrop.ts
 +++ b/apps/client/src/story/comic/backdrops/backdrop.ts
-@@ -83,6 +83,38 @@ export interface FloorThing {
+@@ -89,6 +89,40 @@ export interface FloorThing {
    foot: number;
  }
  
@@ -66,17 +77,19 @@ index a4ec566c4..90167563d 100644
 +  dark: number;
 +}
 +
-+/** The left and the right end of a ground, each as points along its edge,
-+ *  from the farthest down to the nearest. */
++/** Where a ground ends. Whoever stands past an end is on other ground. */
 +export interface GroundEnds {
++  /** Each as points along its edge, from the farthest down to the nearest. */
 +  left?: readonly GroundPoint[];
 +  right?: readonly GroundPoint[];
++  /** Its front edge, in percent of the panel from its foot. */
++  front?: number;
 +}
 +
  export interface Backdrop {
    /** Its pictures, by layer (near goes in front of the cast). */
    layers: Readonly<Partial<Record<LayerName, readonly ScenePiece[]>>>;
-@@ -96,10 +128,12 @@ export interface Backdrop {
+@@ -102,10 +136,12 @@ export interface Backdrop {
    floor?: Floor;
    light?: SceneLight;
    /**
@@ -92,32 +105,76 @@ index a4ec566c4..90167563d 100644
    /** Its sky is too dark for an ink caption: cream, as at night. */
    darkSky?: boolean;
  }
-diff --git a/apps/client/src/story/comic/backdrops/dojo.ts b/apps/client/src/story/comic/backdrops/dojo.ts
-index 964063072..8e9560b8f 100644
---- a/apps/client/src/story/comic/backdrops/dojo.ts
-+++ b/apps/client/src/story/comic/backdrops/dojo.ts
-@@ -5,7 +5,10 @@
+diff --git a/apps/client/src/story/comic/backdrops/camp.ts b/apps/client/src/story/comic/backdrops/camp.ts
+index 772594e5d..b34fcd7c3 100644
+--- a/apps/client/src/story/comic/backdrops/camp.ts
++++ b/apps/client/src/story/comic/backdrops/camp.ts
+@@ -4,6 +4,7 @@
+  * The cast stands on the ring of sand, at 9 to 15.
   */
- import { DOJO_BOXES } from "../scenery/dojo-places";
- import { GARDEN_BOXES } from "../scenery/mirror-garden-places";
--import type { Backdrop } from "./backdrop";
-+import type { Backdrop, GroundLight } from "./backdrop";
-+
-+/** The Glare over the fence, from the right: the screen's falls to the left. */
-+const SHADOWS: GroundLight = { from: "right", reach: 0.7, dark: 0.5 };
+ import type { Backdrop, Floor } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
  
- export const DOJO_BACKDROPS = {
-   dojo: {
-@@ -18,6 +21,7 @@ export const DOJO_BACKDROPS = {
-       near: [{ picture: "mirror-garden-lantern", box: GARDEN_BOXES.lantern }],
+ /** Up to the rope fence; the tents stand beside the sand (camp.ts, mid). */
+ const FLOOR: Floor = {
+@@ -27,6 +28,7 @@ export const CAMP_BACKDROPS = {
+       mid: [{ picture: "camp-mid" }],
      },
      ground: "painted",
-+    shadows: SHADOWS,
-     floor: {
-       eye: 44,
-       wall: 25,
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+ } satisfies Record<string, Backdrop>;
+diff --git a/apps/client/src/story/comic/backdrops/canyon.ts b/apps/client/src/story/comic/backdrops/canyon.ts
+index 9f070e0b8..2fa4be91c 100644
+--- a/apps/client/src/story/comic/backdrops/canyon.ts
++++ b/apps/client/src/story/comic/backdrops/canyon.ts
+@@ -4,6 +4,7 @@
+  * The cast stands at 12 to 17, among low stones.
+  */
+ import type { Backdrop, Floor } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
+ 
+ /** Between the nearest walls' feet; the way goes on to 41 between them. */
+ const FLOOR: Floor = { eye: 44, wall: 26 };
+@@ -12,6 +13,7 @@ export const CANYON_BACKDROPS = {
+   canyon: {
+     layers: { mid: [{ picture: "canyon-deep" }] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+ } satisfies Record<string, Backdrop>;
+diff --git a/apps/client/src/story/comic/backdrops/columns.ts b/apps/client/src/story/comic/backdrops/columns.ts
+index e253e2dbb..c7f040d8d 100644
+--- a/apps/client/src/story/comic/backdrops/columns.ts
++++ b/apps/client/src/story/comic/backdrops/columns.ts
+@@ -6,6 +6,7 @@
+  * (at 11).
+  */
+ import type { Backdrop, Floor, ScenePiece } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
+ 
+ /** Level ground, the colonnade's feet along it (columns.ts, the painter). */
+ const FLOOR: Floor = {
+@@ -30,6 +31,7 @@ export const COLUMNS_BACKDROPS = {
+   columns: {
+     layers: { far: FAR, mid: [{ picture: "columns-mid" }] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   "columns-dug": {
+@@ -38,6 +40,7 @@ export const COLUMNS_BACKDROPS = {
+       mid: [{ picture: "columns-mid" }, { picture: "columns-holes" }],
+     },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+ } satisfies Record<string, Backdrop>;
 diff --git a/apps/client/src/story/comic/backdrops/dozy-heights.ts b/apps/client/src/story/comic/backdrops/dozy-heights.ts
-index 1e9d85d92..167c562d3 100644
+index 58981af82..666bc09a7 100644
 --- a/apps/client/src/story/comic/backdrops/dozy-heights.ts
 +++ b/apps/client/src/story/comic/backdrops/dozy-heights.ts
 @@ -31,6 +31,8 @@
@@ -126,10 +183,10 @@ index 1e9d85d92..167c562d3 100644
  import type { Backdrop } from "./backdrop";
 +import { HEIGHTS_GROUND } from "./dozy-heights-ground";
 +import { LOW_LEFT, LOW_RIGHT } from "./ground-lights";
+ import { HEIGHTS_FLOORS } from "./dozy-heights-floors";
  
  export const DOZY_HEIGHTS_BACKDROPS = {
-   "heights-wide": {
-@@ -41,7 +43,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
+@@ -42,7 +44,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      },
      ground: "painted",
      light: "dusk",
@@ -138,99 +195,100 @@ index 1e9d85d92..167c562d3 100644
    },
    "heights-dock": {
      layers: {
-@@ -49,8 +51,9 @@ export const DOZY_HEIGHTS_BACKDROPS = {
+@@ -50,9 +52,10 @@ export const DOZY_HEIGHTS_BACKDROPS = {
        mid: [{ picture: "heights-dock" }],
      },
      ground: "painted",
 +    groundEnds: { right: [{ x: 1668, up: HEIGHTS_GROUND.dock }] },
+     floor: HEIGHTS_FLOORS.dock,
      light: "dusk",
 -    sun: "left",
 +    shadows: LOW_LEFT,
    },
    "heights-roof": {
      layers: {
-@@ -59,7 +62,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-     },
+@@ -62,7 +65,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      ground: "painted",
+     floor: HEIGHTS_FLOORS.roof,
      light: "dusk",
 -    sun: "left",
 +    shadows: LOW_LEFT,
    },
    "heights-crossing": {
      layers: {
-@@ -68,7 +71,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-     },
+@@ -72,7 +75,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      ground: "painted",
+     floor: HEIGHTS_FLOORS.crossing,
      light: "dusk",
 -    sun: "left",
 +    shadows: LOW_LEFT,
    },
    "heights-eyepiece": {
      layers: { mid: [{ picture: "heights-eyepiece" }] },
-@@ -82,7 +85,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-     },
+@@ -87,7 +90,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      ground: "painted",
+     floor: HEIGHTS_FLOORS.field,
      light: "dusk",
 -    sun: "left",
 +    shadows: LOW_LEFT,
    },
    "heights-observatory": {
      layers: {
-@@ -91,7 +94,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-     },
+@@ -97,7 +100,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      ground: "painted",
+     floor: HEIGHTS_FLOORS.observatory,
      light: "dusk",
 -    sun: "left",
 +    shadows: LOW_LEFT,
    },
    "heights-bridge": {
      layers: {
-@@ -100,7 +103,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-     },
+@@ -107,7 +110,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      ground: "painted",
+     floor: HEIGHTS_FLOORS.bridge,
      light: "moon",
 -    sun: "right",
 +    shadows: LOW_RIGHT,
    },
    "heights-bridge-first-light": {
      layers: {
-@@ -109,7 +112,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-     },
+@@ -117,7 +120,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      ground: "painted",
+     floor: HEIGHTS_FLOORS.bridge,
      light: "moon",
 -    sun: "right",
 +    shadows: LOW_RIGHT,
    },
    "heights-nest": {
      layers: {
-@@ -118,7 +121,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-     },
+@@ -127,7 +130,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      ground: "painted",
+     floor: HEIGHTS_FLOORS.nest,
      light: "moon",
 -    sun: "right",
 +    shadows: LOW_RIGHT,
    },
    "heights-nest-dawn": {
      layers: {
-@@ -126,7 +129,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-       mid: [{ picture: "heights-nest-dawn" }],
+@@ -136,7 +139,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      },
      ground: "painted",
+     floor: HEIGHTS_FLOORS.nest,
 -    sun: "right",
 +    shadows: LOW_RIGHT,
    },
    "heights-balcony": {
      layers: {
-@@ -134,7 +137,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-       mid: [{ picture: "heights-balcony" }],
+@@ -145,7 +148,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      },
      ground: "painted",
+     floor: HEIGHTS_FLOORS.balcony,
 -    sun: "right",
 +    shadows: LOW_RIGHT,
    },
    "heights-lookout": {
      layers: {
-@@ -142,8 +145,19 @@ export const DOZY_HEIGHTS_BACKDROPS = {
+@@ -153,9 +156,20 @@ export const DOZY_HEIGHTS_BACKDROPS = {
        mid: [{ picture: "heights-lookout" }],
      },
      ground: "painted",
@@ -245,13 +303,14 @@ index 1e9d85d92..167c562d3 100644
 +        { x: 1318, up: 10 },
 +      ],
 +    },
+     floor: HEIGHTS_FLOORS.balcony,
      light: "moon",
 -    sun: "right",
 +    shadows: LOW_RIGHT,
    },
    "heights-edge": {
      layers: {
-@@ -152,7 +166,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
+@@ -164,7 +178,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      },
      ground: "painted",
      light: "dusk",
@@ -260,12 +319,46 @@ index 1e9d85d92..167c562d3 100644
    },
    "heights-deck": {
      layers: {
-@@ -161,6 +175,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
-     },
+@@ -174,6 +188,6 @@ export const DOZY_HEIGHTS_BACKDROPS = {
      ground: "painted",
+     floor: HEIGHTS_FLOORS.deck,
      light: "dusk",
 -    sun: "left",
 +    shadows: LOW_LEFT,
+   },
+ } satisfies Record<string, Backdrop>;
+diff --git a/apps/client/src/story/comic/backdrops/gate.ts b/apps/client/src/story/comic/backdrops/gate.ts
+index cecef5724..e721f0788 100644
+--- a/apps/client/src/story/comic/backdrops/gate.ts
++++ b/apps/client/src/story/comic/backdrops/gate.ts
+@@ -7,6 +7,7 @@
+  * ring (which lies from 25 to 13) or beside it.
+  */
+ import type { Backdrop, Floor, ScenePiece } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
+ 
+ /** (ARCH_BOX in scenery/paint/gate.ts.) */
+ const ARCH = { x: 1850, y: 54, w: 620, h: 600 };
+@@ -34,6 +35,7 @@ export const GATE_BACKDROPS = {
+   "gate-shut": {
+     layers: { mid: [{ picture: "gate-slab", box: ARCH }, WALL, PILLAR] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   /** The gate rises: slow, heavy, all the way. */
+@@ -56,11 +58,13 @@ export const GATE_BACKDROPS = {
+       ],
+     },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   "gate-open": {
+     layers: { mid: [{ picture: "gate-inside", box: ARCH }, WALL, PILLAR] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
    },
  } satisfies Record<string, Backdrop>;
 diff --git a/apps/client/src/story/comic/backdrops/ground-lights.ts b/apps/client/src/story/comic/backdrops/ground-lights.ts
@@ -280,113 +373,27 @@ index 000000000..fb0fb6a14
 +/** A low sun or moon off to one side: long shadows away from it. */
 +export const LOW_LEFT: GroundLight = { from: "left", reach: 0.8, dark: 0.5 };
 +export const LOW_RIGHT: GroundLight = { ...LOW_LEFT, from: "right" };
-diff --git a/apps/client/src/story/comic/backdrops/lancers-court.ts b/apps/client/src/story/comic/backdrops/lancers-court.ts
-index a4e5b2770..0b2303d1c 100644
---- a/apps/client/src/story/comic/backdrops/lancers-court.ts
-+++ b/apps/client/src/story/comic/backdrops/lancers-court.ts
-@@ -4,7 +4,7 @@
-  * wall's rim along the foot.
+diff --git a/apps/client/src/story/comic/backdrops/heights.ts b/apps/client/src/story/comic/backdrops/heights.ts
+index 9b517b054..22f22d7a2 100644
+--- a/apps/client/src/story/comic/backdrops/heights.ts
++++ b/apps/client/src/story/comic/backdrops/heights.ts
+@@ -6,6 +6,7 @@
+  * middle at about 24.
   */
- import { COURT_BOXES } from "../scenery/lancers-court-places";
--import type { Backdrop, Floor } from "./backdrop";
-+import type { Backdrop, Floor, GroundLight } from "./backdrop";
+ import type { Backdrop } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
  
- /** The court, sunk below its garden; its steps go up at the back. */
- const FLOOR: Floor = {
-@@ -13,6 +13,13 @@ const FLOOR: Floor = {
-   things: [{ what: "the steps", from: 1455, to: 2145, foot: 32.5 }],
- };
- 
-+/** The Glare beyond the colonnade: its columns' fan out over the marble. */
-+const SHADOWS: GroundLight = {
-+  from: { x: 1720, up: 26 },
-+  reach: 0.8,
-+  dark: 0.4,
-+};
-+
- export const LANCERS_COURT_BACKDROPS = {
-   "lancers-court": {
-     layers: {
-@@ -21,6 +28,7 @@ export const LANCERS_COURT_BACKDROPS = {
-       near: [{ picture: "lancers-court-rim", box: COURT_BOXES.rim }],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: FLOOR,
-   },
-   "lancers-court-soft": {
-@@ -29,5 +37,6 @@ export const LANCERS_COURT_BACKDROPS = {
-       mid: [{ picture: "lancers-court-soft" }],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-   },
- } satisfies Record<string, Backdrop>;
-diff --git a/apps/client/src/story/comic/backdrops/mirror-garden.ts b/apps/client/src/story/comic/backdrops/mirror-garden.ts
-index 591daeb7b..533bcb4e2 100644
---- a/apps/client/src/story/comic/backdrops/mirror-garden.ts
-+++ b/apps/client/src/story/comic/backdrops/mirror-garden.ts
-@@ -6,7 +6,7 @@
-  * mirror and the rainbow it throws come in as the panel plays.
-  */
- import { GARDEN_BOXES } from "../scenery/mirror-garden-places";
--import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-+import type { Backdrop, Floor, GroundLight, ScenePiece } from "./backdrop";
- 
- const FAR: ScenePiece[] = [{ picture: "mirror-garden-far" }];
- 
-@@ -20,10 +20,18 @@ const WALK: Floor = {
-   ],
- };
- 
-+/** A high sun ahead of us, off to the right. */
-+const SHADOWS: GroundLight = {
-+  from: { x: 4600, up: 44 },
-+  reach: 0.5,
-+  dark: 0.5,
-+};
-+
- export const MIRROR_GARDEN_BACKDROPS = {
-   "mirror-garden": {
-     layers: { far: FAR, mid: [{ picture: "mirror-garden" }] },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: WALK,
-   },
-   /** The mirror turns, and its rainbow lies on the hedge. */
-@@ -41,6 +49,7 @@ export const MIRROR_GARDEN_BACKDROPS = {
+ export const HEIGHTS_BACKDROPS = {
+   heights: {
+@@ -17,5 +18,6 @@ export const HEIGHTS_BACKDROPS = {
        ],
      },
      ground: "painted",
-+    shadows: SHADOWS,
-     floor: WALK,
++    shadows: LOW_LEFT,
    },
-   "mirror-garden-soft": {
-@@ -49,6 +58,7 @@ export const MIRROR_GARDEN_BACKDROPS = {
-       mid: [{ picture: "mirror-garden-soft" }],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-   },
-   /**
-    * The lily pond from above; whoever lies at its middle floats: the
-@@ -65,12 +75,14 @@ export const MIRROR_GARDEN_BACKDROPS = {
-   "mirror-garden-bank": {
-     layers: { far: FAR, mid: [{ picture: "mirror-garden-bank" }] },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: { eye: 44, wall: 14 },
-   },
-   /** The garden's gate, and the wall of light behind it. */
-   "mirror-garden-gate": {
-     layers: { far: FAR, mid: [{ picture: "mirror-garden-gate" }] },
-     ground: "painted",
-+    shadows: { ...SHADOWS, from: { x: 2284, up: 24 } },
-     floor: {
-       eye: 44,
-       wall: 24,
+ } satisfies Record<string, Backdrop>;
 diff --git a/apps/client/src/story/comic/backdrops/plaza-fountain.ts b/apps/client/src/story/comic/backdrops/plaza-fountain.ts
-index b7e4cb2ee..224141c66 100644
+index fcb915b5a..91b3acb83 100644
 --- a/apps/client/src/story/comic/backdrops/plaza-fountain.ts
 +++ b/apps/client/src/story/comic/backdrops/plaza-fountain.ts
 @@ -7,6 +7,7 @@
@@ -406,205 +413,136 @@ index b7e4cb2ee..224141c66 100644
    },
  } satisfies Record<string, Backdrop>;
  
-diff --git a/apps/client/src/story/comic/backdrops/promenade.ts b/apps/client/src/story/comic/backdrops/promenade.ts
-index 2de80cf35..f961dab40 100644
---- a/apps/client/src/story/comic/backdrops/promenade.ts
-+++ b/apps/client/src/story/comic/backdrops/promenade.ts
-@@ -12,7 +12,13 @@
+diff --git a/apps/client/src/story/comic/backdrops/spire-view.ts b/apps/client/src/story/comic/backdrops/spire-view.ts
+index 40ec3f097..25f9c0c65 100644
+--- a/apps/client/src/story/comic/backdrops/spire-view.ts
++++ b/apps/client/src/story/comic/backdrops/spire-view.ts
+@@ -4,6 +4,7 @@
+  * The cast stands at 13 to 15, a second row at 21, this side of the fence.
   */
- import { LANCE_BOX } from "../scenery/prism-lances-places";
- import { PROMENADE_BOXES } from "../scenery/promenade-places";
--import type { Backdrop, Floor, FloorThing, ScenePiece } from "./backdrop";
-+import type {
-+  Backdrop,
-+  Floor,
-+  FloorThing,
-+  GroundLight,
-+  ScenePiece,
-+} from "./backdrop";
+ import type { Backdrop, Floor } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
  
- const FAR: ScenePiece[] = [{ picture: "promenade-far" }];
- const FAR_SOFT: ScenePiece[] = [{ picture: "promenade-far-soft" }];
-@@ -45,10 +51,19 @@ const STAND: Floor = {
- const STEP: FloorThing = { what: "the step", from: 1375, to: 2005, foot: 10 };
- const DOORSTEP: Floor = { eye: 44, wall: 17, things: [STEP] };
- 
-+/** The Glare out of the Atrium's doors at the road's end, all day. (By its
-+ *  evening's lamps, and at a front door, nothing throws one to a side.) */
-+const SHADOWS: GroundLight = {
-+  from: { x: 1980, up: 34 },
-+  reach: 0.7,
-+  dark: 0.5,
-+};
-+
- export const PROMENADE_BACKDROPS = {
-   "promenade-wide": {
-     layers: { far: FAR, mid: [{ picture: "promenade-wide" }] },
+ /** Up to the fence. */
+ const FLOOR: Floor = { eye: 44, wall: 22 };
+@@ -12,6 +13,7 @@ export const SPIRE_VIEW_BACKDROPS = {
+   "spire-view": {
+     layers: { mid: [{ picture: "spire-view" }] },
      ground: "painted",
-+    shadows: SHADOWS,
-     floor: ROAD,
-   },
-   /** From under the west arch. */
-@@ -59,6 +74,7 @@ export const PROMENADE_BACKDROPS = {
-       near: [{ picture: "promenade-arch", box: PROMENADE_BOXES.arch }],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: ROAD,
-   },
-   /** …and with room for a caption in the haze under the roof. */
-@@ -72,6 +88,7 @@ export const PROMENADE_BACKDROPS = {
-       near: [{ picture: "promenade-arch", box: PROMENADE_BOXES.arch }],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: ROAD,
-   },
-   /** Close, behind the stall's counter. */
-@@ -82,11 +99,13 @@ export const PROMENADE_BACKDROPS = {
-       near: [{ picture: "promenade-counter", box: PROMENADE_BOXES.counter }],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-   },
-   /** Out of focus, behind a close shot. */
-   "promenade-soft": {
-     layers: { far: FAR_SOFT, mid: [WIDE_SOFT] },
-     ground: "painted",
-+    shadows: SHADOWS,
-   },
-   /** Through Halcyra's lens, at one pane of the Atrium's window. */
-   "promenade-lens": {
-@@ -96,6 +115,7 @@ export const PROMENADE_BACKDROPS = {
-       near: [{ picture: "kingfisher-lens" }],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-   },
-   /** Prism lances over the east roofs, one after another. */
-   "promenade-lances": {
-@@ -104,6 +124,7 @@ export const PROMENADE_BACKDROPS = {
-       mid: [{ picture: "promenade-wide" }],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: ROAD,
-   },
-   "promenade-lamp": {
-@@ -120,6 +141,7 @@ export const PROMENADE_BACKDROPS = {
-       ],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: {
-       ...ROAD,
-       things: [{ what: "the lamp", from: 1965, to: 2160, foot: 10.5 }],
-@@ -134,6 +156,7 @@ export const PROMENADE_BACKDROPS = {
-       ],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: STAND,
-   },
-   /** Madame Sunny's doorstep, and Trinket's. */
-diff --git a/apps/client/src/story/comic/backdrops/sun-atrium.ts b/apps/client/src/story/comic/backdrops/sun-atrium.ts
-index 02d4c7d35..6755745eb 100644
---- a/apps/client/src/story/comic/backdrops/sun-atrium.ts
-+++ b/apps/client/src/story/comic/backdrops/sun-atrium.ts
-@@ -4,7 +4,7 @@
-  * shine is off, with the rainbow the window throws across it.
-  */
- import { ATRIUM_BOXES } from "../scenery/sun-atrium-places";
--import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-+import type { Backdrop, Floor, GroundLight, ScenePiece } from "./backdrop";
- 
- const HALL: ScenePiece = { picture: "sun-atrium" };
- const GLARE: ScenePiece = { picture: "sun-atrium-glare" };
-@@ -27,10 +27,18 @@ const FLOOR: Floor = {
-   ],
- };
- 
-+/** The window's light, down the hall from its end. */
-+const SHADOWS: GroundLight = {
-+  from: { x: 1800, up: 43 },
-+  reach: 0.8,
-+  dark: 0.5,
-+};
-+
- export const SUN_ATRIUM_BACKDROPS = {
-   "sun-atrium": {
-     layers: { mid: [HALL] },
-     ground: "painted",
-+    shadows: SHADOWS,
++    shadows: LOW_LEFT,
      floor: FLOOR,
-     light: "dim",
-   },
-@@ -38,6 +46,7 @@ export const SUN_ATRIUM_BACKDROPS = {
-   "sun-atrium-white": {
-     layers: { mid: [HALL, GLARE], near: [{ picture: "sun-atrium-white" }] },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: FLOOR,
-   },
-   /** From the bronze doors, everything lost in white. */
-@@ -47,11 +56,13 @@ export const SUN_ATRIUM_BACKDROPS = {
-       near: [{ picture: "sun-atrium-door", box: ATRIUM_BOXES.door }],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: FLOOR,
-   },
-   "sun-atrium-glare": {
-     layers: { mid: [HALL, GLARE] },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: FLOOR,
-   },
-   /** The shine goes, and out of the white comes the first color: gray. */
-@@ -65,6 +76,7 @@ export const SUN_ATRIUM_BACKDROPS = {
-       ],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: FLOOR,
-     darkSky: true,
-   },
-@@ -72,6 +84,7 @@ export const SUN_ATRIUM_BACKDROPS = {
-   "sun-atrium-gray": {
-     layers: { mid: [HALL, WHITE_WINDOW, ARCH] },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: FLOOR,
-     darkSky: true,
-   },
-@@ -86,6 +99,7 @@ export const SUN_ATRIUM_BACKDROPS = {
-       ],
-     },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: FLOOR,
-     darkSky: true,
-   },
-@@ -93,12 +107,14 @@ export const SUN_ATRIUM_BACKDROPS = {
-   "sun-atrium-rainbow": {
-     layers: { mid: [HALL, ARCH, { picture: "sun-atrium-colors" }] },
-     ground: "painted",
-+    shadows: SHADOWS,
-     floor: FLOOR,
-     darkSky: true,
-   },
-   "sun-atrium-soft": {
-     layers: { mid: [{ picture: "sun-atrium-soft" }] },
-     ground: "painted",
-+    shadows: SHADOWS,
-     light: "dim",
    },
  } satisfies Record<string, Backdrop>;
+diff --git a/apps/client/src/story/comic/backdrops/square.ts b/apps/client/src/story/comic/backdrops/square.ts
+index 18dbe1191..79a72b14c 100644
+--- a/apps/client/src/story/comic/backdrops/square.ts
++++ b/apps/client/src/story/comic/backdrops/square.ts
+@@ -7,6 +7,7 @@
+  * foot is given there, a little higher than the feet of whoever is before it.
+  */
+ import type { Backdrop, Floor, ScenePiece } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
+ 
+ /** The paving, up to the nearest houses' feet. */
+ const FLOOR: Floor = { eye: 44, wall: 26 };
+@@ -39,6 +40,7 @@ export const SQUARE_BACKDROPS = {
+   square: {
+     layers: { far: FAR, mid: [{ picture: "square-mid" }], near: [DOOR] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   /** The week it overslept: nobody is up, and the Coliseum is shut. */
+@@ -48,6 +50,7 @@ export const SQUARE_BACKDROPS = {
+       mid: [{ picture: "square-mid" }, { picture: "square-shutters" }],
+     },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   /** From a doorway, the morning the pillar rings again. */
+@@ -58,6 +61,7 @@ export const SQUARE_BACKDROPS = {
+       near: [DOOR],
+     },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   /** Told, not seen: how every morning used to go. */
+@@ -71,6 +75,7 @@ export const SQUARE_BACKDROPS = {
+       ],
+     },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   /** Told, not seen: this week. */
+@@ -84,6 +89,7 @@ export const SQUARE_BACKDROPS = {
+       ],
+     },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+ } satisfies Record<string, Backdrop>;
+diff --git a/apps/client/src/story/comic/backdrops/vale.ts b/apps/client/src/story/comic/backdrops/vale.ts
+index 7478c6c10..072e48339 100644
+--- a/apps/client/src/story/comic/backdrops/vale.ts
++++ b/apps/client/src/story/comic/backdrops/vale.ts
+@@ -15,6 +15,7 @@
+  * The cast stands on the road, at 12 to 19; nothing tall stands on it.
+  */
+ import type { Backdrop, Floor, ScenePiece } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
+ 
+ /** The road, up to its far edge (vale-frame.ts ROAD_TOP). */
+ const FLOOR: Floor = { eye: 44, wall: 26 };
+@@ -33,11 +34,13 @@ export const VALE_BACKDROPS = {
+       near: [{ picture: "vale-near", anchor: "left", motion: "sway" }],
+     },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   "vale-medium": {
+     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+   },
+   "vale-close": {
+@@ -46,5 +49,6 @@ export const VALE_BACKDROPS = {
+       mid: [{ picture: "vale-mid-soft" }],
+     },
+     ground: "painted",
++    shadows: LOW_LEFT,
+   },
+ } satisfies Record<string, Backdrop>;
+diff --git a/apps/client/src/story/comic/backdrops/well.ts b/apps/client/src/story/comic/backdrops/well.ts
+index 53c8bcf9c..1cad2851d 100644
+--- a/apps/client/src/story/comic/backdrops/well.ts
++++ b/apps/client/src/story/comic/backdrops/well.ts
+@@ -9,6 +9,7 @@
+  * 17.
+  */
+ import type { Backdrop, Floor } from "./backdrop";
++import { LOW_LEFT } from "./ground-lights";
+ 
+ /** The dusk road, up to the water that runs along its far side. */
+ const FLOOR: Floor = { eye: 44, wall: 18 };
+@@ -40,6 +41,7 @@ export const WELL_BACKDROPS = {
+   "dusk-well": {
+     layers: { mid: [{ picture: "dusk-well" }] },
+     ground: "painted",
++    shadows: LOW_LEFT,
+     floor: FLOOR,
+     light: "late",
+   },
 diff --git a/apps/client/src/story/comic/cast/cragmuff.ts b/apps/client/src/story/comic/cast/cragmuff.ts
-index 684174ccf..93244550f 100644
+index 2ad2496c0..2e00a369c 100644
 --- a/apps/client/src/story/comic/cast/cragmuff.ts
 +++ b/apps/client/src/story/comic/cast/cragmuff.ts
-@@ -6,7 +6,6 @@ export const CRAGMUFF_GUEST = {
+@@ -7,7 +7,6 @@ export const CRAGMUFF_GUEST = {
      name: "Cragmuff",
      element: "earth",
      keeper: true,
@@ -613,10 +551,10 @@ index 684174ccf..93244550f 100644
        front: { left: 0, right: 1, top: 0, bottom: 0.72 },
        // Its head is in front of its long back.
 diff --git a/apps/client/src/story/comic/cast/guest.ts b/apps/client/src/story/comic/cast/guest.ts
-index 5c54aabaa..0d4400cf5 100644
+index e842a0a3e..f2480c94c 100644
 --- a/apps/client/src/story/comic/cast/guest.ts
 +++ b/apps/client/src/story/comic/cast/guest.ts
-@@ -123,13 +123,6 @@ export interface Guest {
+@@ -109,13 +109,6 @@ export interface Guest {
    faceless?: true;
    /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
    keeper?: true;
@@ -631,10 +569,10 @@ index 5c54aabaa..0d4400cf5 100644
     * The room it needs round its feet where a champion's (ROOM) is too small:
     * a long shadow.
 diff --git a/apps/client/src/story/comic/cast/index.ts b/apps/client/src/story/comic/cast/index.ts
-index 32471e544..d7d832cfd 100644
+index 6c87af832..609bcbfed 100644
 --- a/apps/client/src/story/comic/cast/index.ts
 +++ b/apps/client/src/story/comic/cast/index.ts
-@@ -16,7 +16,7 @@ import { SNOOZAKU_GUEST } from "./snoozaku";
+@@ -14,7 +14,7 @@ import { SNOOZAKU_GUEST } from "./snoozaku";
  import { TIDELOTL_GUEST } from "./tidelotl";
  import { VILLAGERS } from "./villagers";
  import { finalFacing } from "../comic-timing";
@@ -643,7 +581,7 @@ index 32471e544..d7d832cfd 100644
  import { ROOM, type Room } from "../still-sheet";
  
  export const GUESTS = {
-@@ -44,13 +44,6 @@ export const roomOf = ({ who }: { who: ComicSpeaker }): Room => ({
+@@ -40,13 +40,6 @@ export const roomOf = ({ who }: { who: ComicSpeaker }): Room => ({
    ...(isGuest(who) ? (GUESTS[who] as Guest).room : undefined),
  });
  
@@ -657,7 +595,7 @@ index 32471e544..d7d832cfd 100644
  /** Whether someone is a Keeper (cast/guest.ts). */
  export function isKeeper(who: string): boolean {
    if (!isGuest(who)) return false;
-@@ -79,16 +72,6 @@ export function faceOf(actor: ComicActor): FaceSpot | undefined {
+@@ -75,16 +68,6 @@ export function faceOf(actor: ComicActor): FaceSpot | undefined {
      : { ...rows, left: 1 - right, right: 1 - left };
  }
  
@@ -686,30 +624,18 @@ index 5e0853eb1..8f9f7c404 100644
    room: { top: TOP },
  } satisfies Partial<Guest>;
  
-diff --git a/apps/client/src/story/comic/cast/prismell.ts b/apps/client/src/story/comic/cast/prismell.ts
-index 6ecc648e9..b4354f913 100644
---- a/apps/client/src/story/comic/cast/prismell.ts
-+++ b/apps/client/src/story/comic/cast/prismell.ts
-@@ -6,7 +6,6 @@ export const PRISMELL_GUEST = {
-     name: "Prismell",
-     element: "light",
-     keeper: true,
--    girth: 2,
-     prepare: async () => (await import("./prismell-rig")).preparePrismell(),
-   },
- } satisfies Record<string, Guest>;
 diff --git a/apps/client/src/story/comic/cast/snoozaku.ts b/apps/client/src/story/comic/cast/snoozaku.ts
-index 736bac7fd..ce0ad08b5 100644
+index 0c716b885..75dd46ede 100644
 --- a/apps/client/src/story/comic/cast/snoozaku.ts
 +++ b/apps/client/src/story/comic/cast/snoozaku.ts
-@@ -11,7 +11,6 @@ export const SNOOZAKU_GUEST = {
+@@ -12,7 +12,6 @@ export const SNOOZAKU_GUEST = {
        front: { left: 0.2, right: 0.9, top: 0.3, bottom: 0.76 },
        side: { left: 0, right: 0.58, top: 0.3, bottom: 0.7 },
      },
 -    girth: 2,
-     prepare: async () => (await import("./snoozaku-rig")).prepareSnoozaku(),
-   },
- } satisfies Record<string, Guest>;
+     prepare: async () =>
+       (
+         await withKeeperArt("snoozaku", import("./snoozaku-rig"))
 diff --git a/apps/client/src/story/comic/cast/tidelotl.ts b/apps/client/src/story/comic/cast/tidelotl.ts
 index 5fc58c650..922718075 100644
 --- a/apps/client/src/story/comic/cast/tidelotl.ts
@@ -739,46 +665,273 @@ index 436c4aa28..a0fc4c75b 100644
 -  },
 +  plod: villager("Mayor Plod", "water", "pet-shellkin-gentleman"),
  } satisfies Record<string, Guest>;
-diff --git a/apps/client/src/story/comic/chapters/chapter-1-sprout.ts b/apps/client/src/story/comic/chapters/chapter-1-sprout.ts
-index b0a2ffa77..40f287578 100644
---- a/apps/client/src/story/comic/chapters/chapter-1-sprout.ts
-+++ b/apps/client/src/story/comic/chapters/chapter-1-sprout.ts
-@@ -53,7 +53,7 @@ export const CHAPTER_1_SPROUT: Comic = {
-               pose: "idle" as const,
-               mood: "happy" as const,
+diff --git a/apps/client/src/story/comic/chapters/chapter-1-acorn.ts b/apps/client/src/story/comic/chapters/chapter-1-acorn.ts
+index ecec532cb..7f82b2c8c 100644
+--- a/apps/client/src/story/comic/chapters/chapter-1-acorn.ts
++++ b/apps/client/src/story/comic/chapters/chapter-1-acorn.ts
+@@ -98,7 +98,7 @@ export const CHAPTER_1_ACORN: Comic = {
+               mood: "happy",
+               moods: [{ at: 1500, mood: "normal" }],
+               beats: [{ at: 3000, pose: "blink" }],
+-              noShadow: true,
++              noShadow: "behind a thing",
+               spot: { x: 50, bottom: 53, height: 25 },
+             },
+           ],
+diff --git a/apps/client/src/story/comic/chapters/chapter-1-good-while.ts b/apps/client/src/story/comic/chapters/chapter-1-good-while.ts
+index f07d35bb5..bdb887dee 100644
+--- a/apps/client/src/story/comic/chapters/chapter-1-good-while.ts
++++ b/apps/client/src/story/comic/chapters/chapter-1-good-while.ts
+@@ -549,7 +549,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
+               pose: "idle",
+               mood: "happy",
+               facing: "left",
+-              noShadow: true,
++              noShadow: "cut off",
+               spot: { x: 93, bottom: -34, height: 82 },
+             },
+           ],
+diff --git a/apps/client/src/story/comic/chapters/chapter-1-one-night.ts b/apps/client/src/story/comic/chapters/chapter-1-one-night.ts
+index 2072108be..e5249e35f 100644
+--- a/apps/client/src/story/comic/chapters/chapter-1-one-night.ts
++++ b/apps/client/src/story/comic/chapters/chapter-1-one-night.ts
+@@ -512,14 +512,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
+             {
+               who: "plod",
+               pose: "idle",
+-              noShadow: true,
++              noShadow: "behind a thing",
+               on: "the grass behind the well",
+               spot: { x: 27, bottom: 41, height: 29 },
+             },
+             {
+               who: "wombolder",
+               pose: "idle",
+-              noShadow: true,
++              noShadow: "behind a thing",
+               on: "the grass behind the well",
+               spot: { x: 73, bottom: 34, height: 38 },
+             },
+@@ -624,7 +624,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
+               pose: "idle",
+               facing: "left",
+               mood: "happy",
+-              noShadow: true,
++              noShadow: "cut off",
+               spot: { x: 56, bottom: -8, height: 64 },
+             },
+             {
+@@ -769,7 +769,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
+                 { at: 1600, mood: "normal" },
+                 { at: 3400, mood: "happy" },
+               ],
+-              noShadow: true,
++              noShadow: "behind a thing",
+               spot: { x: 50, bottom: 53, height: 25 },
+             },
+           ],
+diff --git a/apps/client/src/story/comic/chapters/chapter-1-opening.ts b/apps/client/src/story/comic/chapters/chapter-1-opening.ts
+index e20896f6c..5643443fe 100644
+--- a/apps/client/src/story/comic/chapters/chapter-1-opening.ts
++++ b/apps/client/src/story/comic/chapters/chapter-1-opening.ts
+@@ -159,7 +159,7 @@ export const CHAPTER_1_OPENING: Comic = {
+               // happy face): it snores, and says "five more minutes" in
+               // its sleep. Never wide-eyed while it snores.
+               mood: "happy",
+-              noShadow: true,
++              noShadow: "cut off",
+               spot: { x: 47, bottom: -40, height: 96 },
+             },
+             {
+@@ -170,7 +170,7 @@ export const CHAPTER_1_OPENING: Comic = {
+               pose: "basic",
+               at: 0.2,
+               facing: "right",
+-              noShadow: true,
++              noShadow: "cut off",
+               spot: { x: 4, bottom: -30, height: 80 },
+               beats: [{ at: 150, pose: "basic" }],
+             },
+@@ -240,6 +240,8 @@ export const CHAPTER_1_OPENING: Comic = {
+               pose: "victory",
+               at: 0.5,
+               on: "its hole's near lip",
++              // Leaping out, over the hole: nothing there to take one.
++              noShadow: "in the air",
+               spot: { x: 32, bottom: 6.4, height: 49.4 },
+               rise: { at: 300, ms: 300 },
+             },
+@@ -325,7 +327,7 @@ export const CHAPTER_1_OPENING: Comic = {
+               who: "you",
+               pose: "idle",
+               facing: "up",
+-              noShadow: true,
++              noShadow: "cut off",
+               spot: { x: 22, bottom: -34, height: 92 },
+             },
+           ],
+@@ -379,7 +381,7 @@ export const CHAPTER_1_OPENING: Comic = {
+               who: "wombolder",
+               pose: "idle",
+               facing: "right",
+-              noShadow: true,
++              noShadow: "cut off",
+               spot: { x: 60, bottom: -30, height: 100 },
+               beats: [{ at: 800, pose: "blink" }],
+             },
+diff --git a/apps/client/src/story/comic/chapters/chapter-1-plan-a.ts b/apps/client/src/story/comic/chapters/chapter-1-plan-a.ts
+index ba2ab6798..e89bb760b 100644
+--- a/apps/client/src/story/comic/chapters/chapter-1-plan-a.ts
++++ b/apps/client/src/story/comic/chapters/chapter-1-plan-a.ts
+@@ -319,7 +319,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
+               pose: "idle",
+               mood: "happy",
+               facing: "right",
+-              noShadow: true,
++              noShadow: "cut off",
+               spot: { x: 14, bottom: -34, height: 82 },
+             },
+           ],
+@@ -417,7 +417,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
+               pose: "idle",
+               mood: "focus",
+               facing: "right",
+-              noShadow: true,
++              noShadow: "cut off",
+               spot: { x: 14, bottom: -34, height: 82 },
+             },
+           ],
+@@ -747,7 +747,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
+               who: "wombolder",
+               pose: "idle",
+               mood: "happy",
+-              noShadow: true,
++              noShadow: "cut off",
+               beats: [{ at: 900, pose: "basic" }],
+               facing: "right",
+               spot: { x: 34, bottom: -22, height: 84 },
+diff --git a/apps/client/src/story/comic/chapters/chapter-1-plan-b.ts b/apps/client/src/story/comic/chapters/chapter-1-plan-b.ts
+index dfb1e0a8e..31aa41341 100644
+--- a/apps/client/src/story/comic/chapters/chapter-1-plan-b.ts
++++ b/apps/client/src/story/comic/chapters/chapter-1-plan-b.ts
+@@ -175,7 +175,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
+               pose: "idle",
+               mood: "dizzy",
+               moods: [{ at: 1000, mood: "normal" }],
+-              noShadow: true,
++              noShadow: "behind a thing",
+               rise: { at: 150, ms: 340 },
+               has: {
+                 picture: "rubble-stone",
+@@ -191,7 +191,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
+               pose: "idle",
+               mood: "happy",
                echo: true,
 -              noShadow: true,
-+              noShadow: true as const,
++              noShadow: "behind a thing",
+               rise: { at: 700, ms: 400 },
+               spot: { x: 50, bottom: 14, height: 36 },
+             },
+@@ -244,8 +244,9 @@ export const CHAPTER_1_PLAN_B: Comic = {
+               who: "wombolder",
+               pose: "victory",
+               mood: "happy",
+-              noShadow: true,
+               on: "the rubble",
++              // Leaping, over loose rubble that would only break it up.
++              noShadow: "in the air",
+               spot: { x: 37, bottom: 27, height: 40 },
+             },
+             {
+diff --git a/apps/client/src/story/comic/chapters/chapter-1-plan-c.ts b/apps/client/src/story/comic/chapters/chapter-1-plan-c.ts
+index 864db9e57..2be16d5f1 100644
+--- a/apps/client/src/story/comic/chapters/chapter-1-plan-c.ts
++++ b/apps/client/src/story/comic/chapters/chapter-1-plan-c.ts
+@@ -100,13 +100,12 @@ export const CHAPTER_1_PLAN_C: Comic = {
+               blow: -20,
+             },
+           ],
+-          // (No shadows: they lie flat, and this ground tips.)
+           actors: [
+             {
+               who: "you",
+               pose: "idle",
+               facing: "right",
+-              noShadow: true,
++              noShadow: "the ground tips",
+               moods: [{ at: 1200, mood: "focus" }],
+               begins: { x: -3.4, up: -9 },
+               legs: [{ at: 1000, ms: 1600, to: { x: 0, up: 0 } }],
+@@ -118,7 +117,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
+               pose: "idle",
+               facing: "right",
+               mood: "happy",
+-              noShadow: true,
++              noShadow: "the ground tips",
+               moods: [{ at: 1300, mood: "normal" }],
+               begins: { x: -2.8, up: 0 },
+               legs: [{ at: 1000, ms: 1600, to: { x: 0, up: 0 } }],
+@@ -130,7 +129,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
+               pose: "idle",
+               facing: "right",
+               mood: "happy",
+-              noShadow: true,
++              noShadow: "the ground tips",
+               crest: { lean: 0.8 },
+               moods: [{ at: 1500, mood: "normal" }],
+               begins: { x: -2.4, up: 10 },
+diff --git a/apps/client/src/story/comic/chapters/chapter-1-rump.ts b/apps/client/src/story/comic/chapters/chapter-1-rump.ts
+index 3cc8d2ece..c33a92fcc 100644
+--- a/apps/client/src/story/comic/chapters/chapter-1-rump.ts
++++ b/apps/client/src/story/comic/chapters/chapter-1-rump.ts
+@@ -103,7 +103,7 @@ export const CHAPTER_1_RUMP: Comic = {
+               pose: "idle",
+               mood: "focus",
+               moods: [{ at: 1700, mood: "happy" }],
+-              noShadow: true,
++              noShadow: "cut off",
+               spot: { x: 36, bottom: -6, height: 60 },
+             },
+             {
+diff --git a/apps/client/src/story/comic/chapters/chapter-1-sprout.ts b/apps/client/src/story/comic/chapters/chapter-1-sprout.ts
+index 4c3bfbbc6..d20daafab 100644
+--- a/apps/client/src/story/comic/chapters/chapter-1-sprout.ts
++++ b/apps/client/src/story/comic/chapters/chapter-1-sprout.ts
+@@ -54,7 +54,7 @@ export const CHAPTER_1_SPROUT: Comic = {
+               mood: "happy" as const,
+               echo: true,
+               on: "its hole",
+-              noShadow: true,
++              noShadow: "behind a thing" as const,
                layer: "mid" as const,
                comes: { at: 900 + i * 160, ms: 700 },
                spot: { x, bottom, height },
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-bridge.ts b/apps/client/src/story/comic/chapters/chapter-4-bridge.ts
-index 72a4e0e95..186218b7b 100644
+index 508eadfc6..c851580be 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-bridge.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-bridge.ts
-@@ -30,8 +30,7 @@ const alone: ComicActor = {
+@@ -30,8 +30,6 @@ const alone: ComicActor = {
    pose: "idle",
    facing: "right",
    mood: "normal",
 -  // (The log's top is no wider than it is: its shade would hang in the air.)
 -  noShadow: true,
-+  on: "the log",
+   on: "its log",
    spot: { x: 82.7, bottom: 28, height: 24 },
  };
- /** Over the bridge, Mystowl still in sight, Astrabun far down it. */
-@@ -49,8 +48,8 @@ const mystowl: ComicActor = {
+@@ -50,9 +48,8 @@ const mystowl: ComicActor = {
    who: "mystowl",
    pose: "sit",
    mood: "normal",
 -  // (Nor is the post's.)
 -  noShadow: true,
-+  on: "the post",
+   on: "the bridge's post",
 +  onWide: 0.26,
    spot: onItsPost,
  };
  const atThePost = {
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-captain.ts b/apps/client/src/story/comic/chapters/chapter-4-captain.ts
-index 471a9c6cf..44778a825 100644
+index 146dabaaf..7dbc6eef4 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-captain.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-captain.ts
 @@ -23,7 +23,7 @@ const itsEcho: ComicActor = {
@@ -790,7 +943,7 @@ index 471a9c6cf..44778a825 100644
    spot: { x: 58, bottom: 33.5, height: 34.5 },
  };
  const inTheDome = {
-@@ -89,7 +89,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
+@@ -91,7 +91,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
                pose: "idle",
                asleep: true,
                layer: "mid",
@@ -800,7 +953,7 @@ index 471a9c6cf..44778a825 100644
                spot: { x: 50.8, bottom: 16.4, height: 18 },
              },
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-dock.ts b/apps/client/src/story/comic/chapters/chapter-4-dock.ts
-index f3a7c6eec..3c69ad83a 100644
+index ebd3487eb..7c8ccfd83 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-dock.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-dock.ts
 @@ -35,7 +35,7 @@ const meditating: ComicActor = {
@@ -813,7 +966,7 @@ index f3a7c6eec..3c69ad83a 100644
    spot: { x: 61, bottom: 24.4, height: 25.5 },
  };
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-edge.ts b/apps/client/src/story/comic/chapters/chapter-4-edge.ts
-index dcf0be56f..180928079 100644
+index be6b03b05..6387f3840 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-edge.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-edge.ts
 @@ -27,6 +27,7 @@ const dew: ComicActor = {
@@ -821,7 +974,7 @@ index dcf0be56f..180928079 100644
    layer: "mid",
    tilt: 7,
 +  on: "the edge",
-   spot: { x: 35, bottom: 31.2, height: 17.5 },
+   spot: { x: 35, bottom: 33.2, height: 17.5 },
  };
  const leaningOut: ComicActor = {
 @@ -37,8 +38,8 @@ const leaningOut: ComicActor = {
@@ -835,8 +988,8 @@ index dcf0be56f..180928079 100644
    spot: { x: 48.2, bottom: 43.6, height: 22.5 },
  };
  const itsBell: PictureProp = {
-@@ -65,7 +66,7 @@ const anEcho = (
-   mood: "focus",
+@@ -64,7 +65,7 @@ const anEcho = (
+   facing,
    echo: true,
    afloat: true,
 -  noShadow: true,
@@ -867,48 +1020,48 @@ index b0abb657d..1ed4b3a12 100644
      spot: { x: 67.2, bottom: 28.6, height: 37 },
    },
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-morning.ts b/apps/client/src/story/comic/chapters/chapter-4-morning.ts
-index d28ddc014..692c37cf8 100644
+index a306d7880..5b989a639 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-morning.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-morning.ts
-@@ -351,7 +351,7 @@ const itHid: ComicPanel = {
+@@ -362,7 +362,7 @@ const itHid: ComicPanel = {
  /** Still on the airship, by its bow, behind the ship's near side. */
  const aboard = {
    layer: "mid",
 -  noShadow: true,
 +  noShadow: "behind a thing",
+   on: "the airship",
    spot: { x: 34.6, bottom: HEIGHTS_GROUND.shipDeck, height: 24 },
  } as const satisfies Partial<ComicActor>;
- /** The ship's near side again, over whoever is aboard (heights-balcony.ts). */
-@@ -374,7 +374,7 @@ const skye: ComicActor = {
+@@ -386,7 +386,7 @@ const skye: ComicActor = {
    facing: "right",
    layer: "mid",
    tilt: 11,
 -  noShadow: true,
 +  noShadow: "behind a thing",
+   on: "the airship",
    spot: { x: 28.4, bottom: HEIGHTS_GROUND.shipDeck, height: 17 },
  };
- 
-@@ -506,7 +506,6 @@ const theNote: ComicPanel = {
+@@ -521,7 +521,6 @@ const theNote: ComicPanel = {
        who: "lavender",
        pose: "idle",
        layer: "mid",
 -      noShadow: true,
-       spot: { x: 55.4, bottom: 32.6, height: 7 },
+       on: "the field, far off",
+       spot: { x: 58.8, bottom: 32.6, height: 7 },
      },
-     {
-@@ -514,7 +513,6 @@ const theNote: ComicPanel = {
+@@ -530,7 +529,6 @@ const theNote: ComicPanel = {
        who: "dew",
        pose: "idle",
        layer: "mid",
 -      noShadow: true,
-       spot: { x: 45.6, bottom: 33, height: 7 },
+       on: "the port, far off",
+       spot: { x: 48.4, bottom: 33, height: 7 },
      },
-     {
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-nest.ts b/apps/client/src/story/comic/chapters/chapter-4-nest.ts
-index 4e1ba0462..b8140adc7 100644
+index 7069e0656..f0145e8b8 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-nest.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-nest.ts
-@@ -281,7 +281,7 @@ export const CHAPTER_4_NEST: Comic = {
+@@ -284,7 +284,7 @@ export const CHAPTER_4_NEST: Comic = {
                who: "mystowl",
                pose: "idle",
                facing: "up",
@@ -917,7 +1070,7 @@ index 4e1ba0462..b8140adc7 100644
                beats: [{ at: 1700, pose: "basic" }],
                spot: inFront,
              },
-@@ -345,7 +345,7 @@ export const CHAPTER_4_NEST: Comic = {
+@@ -348,7 +348,7 @@ export const CHAPTER_4_NEST: Comic = {
                pose: "idle",
                facing: "right",
                mood: "happy",
@@ -927,29 +1080,29 @@ index 4e1ba0462..b8140adc7 100644
              },
            ],
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-opening.ts b/apps/client/src/story/comic/chapters/chapter-4-opening.ts
-index 20a4be613..d3d879c80 100644
+index ac5866cb7..9bb14fb13 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-opening.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-opening.ts
-@@ -203,7 +203,7 @@ export const CHAPTER_4_OPENING: Comic = {
+@@ -204,7 +204,7 @@ export const CHAPTER_4_OPENING: Comic = {
                mood: "happy",
                layer: "mid",
                tilt: 180,
 -              noShadow: true,
 +              noShadow: "hanging",
+               on: "the mast's yard",
                spot: { x: 68.7, bottom: 54.9, height: 21 },
              },
-             {
-@@ -223,7 +223,7 @@ export const CHAPTER_4_OPENING: Comic = {
+@@ -226,7 +226,7 @@ export const CHAPTER_4_OPENING: Comic = {
                tilt: 180,
                // Its mallet away from its bubble's tail.
                mirrored: true,
 -              noShadow: true,
 +              noShadow: "in the air",
                fall: { at: 1150, ms: 450 },
+               on: "you",
                spot: { x: 46.5, bottom: 32, height: 44 },
-             },
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-roof.ts b/apps/client/src/story/comic/chapters/chapter-4-roof.ts
-index 5486a7ae2..fab711336 100644
+index f42b820d8..35586ca1f 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-roof.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-roof.ts
 @@ -21,7 +21,7 @@ const inTheWay = {
@@ -961,7 +1114,7 @@ index 5486a7ae2..fab711336 100644
        afloat: true,
        spot: { x: 51.3, bottom: 21, height: 34 },
      },
-@@ -112,7 +112,7 @@ export const CHAPTER_4_ROOF: Comic = {
+@@ -113,7 +113,7 @@ export const CHAPTER_4_ROOF: Comic = {
                pose: "wave",
                at: 0.35,
                layer: "mid",
@@ -970,486 +1123,36 @@ index 5486a7ae2..fab711336 100644
                afloat: true,
                spot: { x: 48.8, bottom: 52, height: 34 },
              },
-diff --git a/apps/client/src/story/comic/chapters/chapter-5-atrium.ts b/apps/client/src/story/comic/chapters/chapter-5-atrium.ts
-index 46bd39bf5..8a9b8eba8 100644
---- a/apps/client/src/story/comic/chapters/chapter-5-atrium.ts
-+++ b/apps/client/src/story/comic/chapters/chapter-5-atrium.ts
-@@ -131,7 +131,6 @@ const HALCYRA: ComicActor = {
-   who: "halcyra",
-   pose: "idle",
-   facing: "right",
--  noShadow: true,
-   spot: { x: 24, bottom: 14, height: 42 },
- };
- const LUMOTH: ComicActor = {
-@@ -139,22 +138,21 @@ const LUMOTH: ComicActor = {
-   pose: "idle",
-   facing: "right",
-   mood: "happy",
--  noShadow: true,
-   spot: { x: 62, bottom: 14, height: 38 },
- };
- const SUNBARA: ComicActor = {
-   who: "sunbara",
-   pose: "idle",
-   facing: "right",
--  noShadow: true,
-   spot: { x: 78, bottom: 14, height: 38 },
- };
- const YOU: ComicActor = {
-   who: "you",
-   pose: "idle",
-+  // (A dark skin's smoke is two gray smudges on all this white.)
-+  noEffects: true,
-   facing: "right",
-   tag: true,
--  noShadow: true,
-   spot: { x: 43, bottom: 14, height: 40 },
- };
- 
-@@ -169,7 +167,10 @@ const noShadows: ComicPanel = {
-     ms: 5400,
-   },
-   cues: [{ at: 0, cue: "shimmer", cutAfter: 4200 }],
--  actors: [HALCYRA, YOU, LUMOTH, SUNBARA],
-+  actors: [HALCYRA, YOU, LUMOTH, SUNBARA].map((a) => ({
-+    ...a,
-+    noShadow: "all light" as const,
-+  })),
-   bubbles: [
-     {
-       who: "halcyra",
-@@ -443,25 +444,21 @@ const focus: ComicPanel = {
-     {
-       ...HALCYRA,
-       facing: "up",
--      noShadow: false,
-       spot: { x: 18, bottom: 13.5, height: 38 },
-     },
-     {
-       ...SUNBARA,
-       facing: "up",
--      noShadow: false,
-       spot: { x: 33.5, bottom: 13.5, height: 33 },
-     },
-     {
-       ...YOU,
-       facing: "up",
--      noShadow: false,
-       spot: { x: 68, bottom: 13.5, height: 34 },
-     },
-     {
-       ...LUMOTH,
-       facing: "up",
--      noShadow: false,
-       spot: { x: 84, bottom: 13.5, height: 36 },
-     },
-   ],
-diff --git a/apps/client/src/story/comic/chapters/chapter-5-dojo.ts b/apps/client/src/story/comic/chapters/chapter-5-dojo.ts
-index d162b9f36..9dd01e566 100644
---- a/apps/client/src/story/comic/chapters/chapter-5-dojo.ts
-+++ b/apps/client/src/story/comic/chapters/chapter-5-dojo.ts
-@@ -151,7 +151,7 @@ const SUNBARA: ComicActor = {
-   mood: "happy",
-   tilt: -82,
-   afloat: true,
--  noShadow: true,
-+  noShadow: "in the water",
-   spot: { x: 50, bottom: 24, height: 18 },
- };
- 
-@@ -180,7 +180,7 @@ const someoneInThePond: ComicPanel = {
-       echo: true,
-       pose: "idle",
-       facing: "right",
--      noShadow: true,
-+      noShadow: "in the water",
-       begins: { x: -5 },
-       legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
-       on: "the water",
-@@ -191,7 +191,7 @@ const someoneInThePond: ComicPanel = {
-       echo: true,
-       pose: "idle",
-       facing: "left",
--      noShadow: true,
-+      noShadow: "in the water",
-       begins: { x: 5 },
-       legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
-       on: "the water",
-@@ -253,7 +253,7 @@ const notWorried: ComicPanel = {
-       pose: "idle",
-       facing: "left",
-       afloat: true,
--      noShadow: true,
-+      noShadow: "painted",
-       mood: "hurt",
-       glasses: { pair: "gold" },
-       on: "the air",
-diff --git a/apps/client/src/story/comic/chapters/chapter-5-dusk.ts b/apps/client/src/story/comic/chapters/chapter-5-dusk.ts
-index c1443be49..288b838e1 100644
---- a/apps/client/src/story/comic/chapters/chapter-5-dusk.ts
-+++ b/apps/client/src/story/comic/chapters/chapter-5-dusk.ts
-@@ -188,7 +188,7 @@ const iveGotYou: ComicPanel = {
-       pose: "idle",
-       facing: "left",
-       layer: "mid",
--      noShadow: true,
-+      noShadow: "behind a thing",
-       on: "the hammock",
-       spot: { x: 57.6, bottom: 38, height: 26 },
-     },
-@@ -423,8 +423,14 @@ const thePhoto: ComicPanel = {
-     caught("madameSunny", 66.5, 22.8, 31),
-     caught("waltz", 75.5, 22.8, 28),
-     caught("trinket", 23, 22.8, 25),
--    // Late: only just made it in, at the edge.
--    caught("halcyra", 93.5, 22.8, 37, { facing: "left", mood: "normal" }),
-+    // Late: still coming in at the edge.
-+    caught("halcyra", 93.5, 28.7, 40, {
-+      on: "the air",
-+      pose: "run",
-+      facing: "left",
-+      mood: "normal",
-+      floats: 5,
-+    }),
-     caught("sunbara", 39.5, 18.4, 28, { pose: "sit" }),
-     caught("flash", 60, 18.4, 23),
-     caught("you", 50, 18.4, 27),
-diff --git a/apps/client/src/story/comic/chapters/chapter-5-night.ts b/apps/client/src/story/comic/chapters/chapter-5-night.ts
-index 1008fec44..5b9ed6e7f 100644
---- a/apps/client/src/story/comic/chapters/chapter-5-night.ts
-+++ b/apps/client/src/story/comic/chapters/chapter-5-night.ts
-@@ -234,7 +234,7 @@ const allByItself: ComicPanel = {
-       facing: "right",
-       tilt: -8,
-       moods: [{ at: 4400, mood: "happy" }],
--      noShadow: true,
-+      noShadow: "cut off",
-       // (Close: cut off well above its feet.)
-       spot: { x: 35, bottom: -9, height: 68 },
-     },
-@@ -271,9 +271,8 @@ const home: ComicPanel = {
-     { at: 200, cue: "breeze", volume: 0.4 },
-   ],
-   camera: {
--    from: { x: 1, y: -6, zoom: 1.2 },
--    // (The moon comes to rest clear of the caption.)
--    to: { x: 4, y: 0, zoom: 1.08 },
-+    from: { x: 4, y: -6, zoom: 1.2 },
-+    to: { x: 0, y: 0, zoom: 1.02 },
-     ms: 3800,
-   },
-   actors: [
-@@ -283,15 +282,15 @@ const home: ComicPanel = {
-       echo: true,
-       pose: "idle",
-       facing: "up",
--      spot: { x: 27.5, bottom: 14, height: 34 },
-+      spot: { x: 72.5, bottom: 14, height: 34 },
-     },
-     {
-       who: "you",
-       pose: "idle",
--      facing: "left",
-+      facing: "right",
-       tag: true,
--      walkIn: { from: 34, ms: 2900 },
--      spot: { x: 75.5, bottom: 14, height: 36 },
-+      walkIn: { from: -34, ms: 2900 },
-+      spot: { x: 24.5, bottom: 14, height: 36 },
-     },
-   ],
-   props: fountainByNight({ jets: TUNED }),
-@@ -328,24 +327,23 @@ const yourFace: ComicPanel = {
-     {
-       who: "you",
-       pose: "idle",
--      facing: "left",
-+      facing: "right",
-       tag: true,
--      spot: { x: 86, bottom: 14, height: 37 },
-+      spot: { x: 14, bottom: 14, height: 37 },
-     },
--    // (The two who talk are on the left: the moon is on the right.)
-     {
-       who: "tidefin",
-       pose: "idle",
--      facing: "right",
--      walkIn: { from: -40, ms: 4500 },
--      spot: { x: 11, bottom: 14, height: 37 },
-+      facing: "left",
-+      walkIn: { from: 40, ms: 4300 },
-+      spot: { x: 72, bottom: 14, height: 37 },
-     },
-     {
-       who: "wombolder",
-       pose: "idle",
--      facing: "right",
--      walkIn: { from: -40, ms: 4300 },
--      spot: { x: 28, bottom: 14, height: 34 },
-+      facing: "left",
-+      walkIn: { from: 40, ms: 4500 },
-+      spot: { x: 89, bottom: 14, height: 34 },
-     },
-     {
-       // Nearest to us, before the fountain.
-@@ -358,17 +356,17 @@ const yourFace: ComicPanel = {
-     {
-       who: "tidefin",
-       line: "story.ch5.night.walkedIn",
--      left: 2,
--      right: 70,
-+      left: 32,
-+      right: 20,
-       top: 4,
-       at: 4600,
-     },
-     {
-       who: "wombolder",
-       line: "story.ch5.night.yourFace",
--      left: 27,
--      right: 52,
--      top: 20,
-+      left: 64,
-+      right: 2,
-+      top: 24,
-       at: 7200,
-     },
-   ],
-@@ -396,31 +394,32 @@ const listening: ComicPanel = {
-   width: 1,
-   ms: 9600,
-   camera: {
--    // (The two on the left, the whole moon on the right of all they say.)
--    from: { x: 3, y: -3, zoom: 1.08 },
--    to: { x: 6, y: -4, zoom: 1.13 },
-+    // (Wide enough for the whole moon over them.)
-+    from: { x: -3, y: -3, zoom: 1.08 },
-+    to: { x: -5, y: -4, zoom: 1.13 },
-     ms: 9000,
-   },
-   cues: [{ at: 0, cue: "breeze", volume: 0.4 }],
-   props: fountainByNight({ jets: TUNED, high: LOW }),
-   actors: [
--    { ...TIDEFIN, spot: { x: 10, bottom: 8, height: 45 } },
--    { ...WOMBOLDER, spot: { x: 44, bottom: 8, height: 42 } },
-+    { ...TIDEFIN, spot: { ...TIDEFIN.spot, height: 47 } },
-+    { ...WOMBOLDER, spot: { ...WOMBOLDER.spot, height: 44 } },
-   ],
-   bubbles: [
-     {
-       who: "tidefin",
-       line: "story.ch5.night.leavesOne",
--      left: 2,
--      right: 64,
-+      left: 4,
-+      right: 50,
-       top: 4,
-       at: 800,
-     },
-     {
-       who: "wombolder",
-       line: "story.ch5.night.wasListening",
--      left: 38,
--      right: 32,
-+      // (Clear of the moon.)
-+      left: 45,
-+      right: 31,
-       top: 8,
-       at: 3500,
-     },
-@@ -428,22 +427,22 @@ const listening: ComicPanel = {
-       who: "tidefin",
-       line: "story.ch5.night.toWhat",
-       // Under the line it asks about, so it is read after it.
--      left: 27,
--      right: 57,
--      top: 50,
-+      left: 38,
-+      right: 40,
-+      top: 52,
-       at: 6700,
-     },
-   ],
- };
- 
--/** Its jets never quite came back up; the moon is alone over it. */
-+/** Its jets never quite came back up. */
- const lookedSad: ComicPanel = {
-   backdrop: "plaza-night",
-   width: 1,
-   ms: 7800,
-   camera: {
--    from: { x: 4, y: -4, zoom: 1.16 },
--    to: { x: 4, y: 0, zoom: 1.08 },
-+    from: { x: 0, y: -4, zoom: 1.12 },
-+    to: { x: 0, y: 0, zoom: 1.02 },
-     ms: 7000,
-   },
-   cues: [{ at: 0, cue: "fountain", volume: 0.25 }],
-@@ -453,28 +452,29 @@ const lookedSad: ComicPanel = {
-       ...WOMBOLDER,
-       facing: "right",
-       mood: "hurt",
--      spot: { x: 8, bottom: 14, height: 34 },
-+      spot: { x: 22, bottom: 13, height: 34 },
-     },
-     {
-       ...TIDEFIN,
--      spot: { x: 25, bottom: 14, height: 37 },
-+      facing: "left",
-+      spot: { x: 76, bottom: 13, height: 37 },
-     },
-   ],
-   bubbles: [
-     {
-       who: "wombolder",
-       line: "story.ch5.night.lookedSad",
--      left: 2,
--      right: 68,
--      top: 4,
-+      left: 4,
-+      right: 50,
-+      top: 5,
-       at: 800,
-     },
-     {
-       who: "tidefin",
-       line: "story.ch5.night.gettingWorse",
--      left: 30,
--      right: 47,
--      top: 18,
-+      left: 54,
-+      right: 3,
-+      top: 15,
-       at: 4400,
-     },
-   ],
-diff --git a/apps/client/src/story/comic/chapters/chapter-5-opening.ts b/apps/client/src/story/comic/chapters/chapter-5-opening.ts
-index a9db9182c..36b6e1eec 100644
---- a/apps/client/src/story/comic/chapters/chapter-5-opening.ts
-+++ b/apps/client/src/story/comic/chapters/chapter-5-opening.ts
-@@ -410,11 +410,14 @@ const nobodyKnowsWhy: ComicPanel = {
-   ],
- };
- 
--/** Lumoth by the lamp, in the air: it never lands there. */
-+/**
-+ * Lumoth by the lamp, in the air: it never lands there. Its shadow lies on
-+ * the floor you stand on (at 14).
-+ */
- const LUMOTH_IN_THE_AIR: ComicActor = {
-   who: "lumoth",
-   pose: "idle",
--  noShadow: true,
-+  floats: 12,
-   afloat: true,
-   on: "the air",
-   spot: { x: 46, bottom: 26, height: 38 },
-@@ -435,6 +438,7 @@ const aLamp: ComicPanel = {
-       ...LUMOTH_IN_THE_AIR,
-       // A wing's width from the glass.
-       spot: { x: 48.5, bottom: 42, height: 38 },
-+      floats: 28,
-       facing: "right",
-       mood: "focus",
-       moods: [{ at: 2200, mood: "happy" }],
-@@ -518,6 +522,7 @@ const shinyToo: ComicPanel = {
-           begins: { up: 9 },
-           legs: [{ at: 100, ms: 700, to: { up: 0 } }],
-           spot: { x: 43, bottom: 14, height: 36 },
-+          floats: 3,
-         }
-       : { ...a, spot: { x: 80, bottom: 14, height: 50 } },
-   ),
-@@ -543,7 +548,12 @@ const aTussleFirst: ComicPanel = {
-   },
-   actors: shinyToo.actors.map((a) =>
-     a.who === "lumoth"
--      ? { ...a, legs: undefined, spot: { x: 43, bottom: 14, height: 36 } }
-+      ? {
-+          ...a,
-+          legs: undefined,
-+          spot: { x: 43, bottom: 14, height: 36 },
-+          floats: 3,
-+        }
-       : a,
-   ),
-   bubbles: [
-diff --git a/apps/client/src/story/comic/chapters/chapter-5-pond.ts b/apps/client/src/story/comic/chapters/chapter-5-pond.ts
-index 677a10b34..12ece08de 100644
---- a/apps/client/src/story/comic/chapters/chapter-5-pond.ts
-+++ b/apps/client/src/story/comic/chapters/chapter-5-pond.ts
-@@ -18,7 +18,7 @@ const SUNBARA: ComicActor = {
-   mood: "happy",
-   tilt: -82,
-   afloat: true,
--  noShadow: true,
-+  noShadow: "in the water",
-   spot: { x: 50, bottom: 19, height: 27 },
- };
- /** Its shade and rings, and the water over its edge (GARDEN_BOXES, of 900 high). */
-@@ -115,7 +115,7 @@ const lonely: ComicPanel = {
-       ...LUMOTH,
-       facing: "right",
-       afloat: true,
--      noShadow: true,
-+      noShadow: "painted",
-       on: "the air",
-       spot: { x: 23, bottom: 30, height: 29 },
-     },
-diff --git a/apps/client/src/story/comic/chapters/chapter-5-window.ts b/apps/client/src/story/comic/chapters/chapter-5-window.ts
-index 86f54254d..867affa47 100644
---- a/apps/client/src/story/comic/chapters/chapter-5-window.ts
-+++ b/apps/client/src/story/comic/chapters/chapter-5-window.ts
-@@ -83,7 +83,7 @@ const theKingfisher: ComicPanel = {
-     {
-       ...HALCYRA,
-       facing: "right",
--      noShadow: true,
-+      noShadow: "cut off",
-       spot: { x: 14, bottom: -9, height: 54 },
-     },
-   ],
-@@ -122,7 +122,6 @@ const obviously: ComicPanel = {
-     {
-       ...HALCYRA,
-       facing: "right",
--      noShadow: true,
-       has: LENS,
-       // Head down, to the lens: it has no softer look than its own brow.
-       tilt: 7,
 diff --git a/apps/client/src/story/comic/comic-actors.ts b/apps/client/src/story/comic/comic-actors.ts
-index 36b7ea755..956b00336 100644
+index abe007424..01ad92b76 100644
 --- a/apps/client/src/story/comic/comic-actors.ts
 +++ b/apps/client/src/story/comic/comic-actors.ts
-@@ -15,7 +15,7 @@ import type { ComicRig, RigFrame } from "./cast/guest";
+@@ -14,6 +14,7 @@ import { isGuest, type ComicSpeaker } from "./cast";
+ import type { ComicRig, RigFrame } from "./cast/guest";
  import type { Arms } from "./comic-timing";
  import type { Facing, ThingInHand } from "./comic-types";
- import type { SheetCell } from "./still-sheet";
--import { figureBox, type PixelBox } from "./figure-box";
-+import { figureBox, stanceOf, type PixelBox, type Stance } from "./figure-box";
- import type { WornGlasses } from "./comic-types";
++import type { Stance } from "./figure-box";
  
  /** One pose to paint: who, in which look, how far into which move. */
-@@ -32,6 +32,8 @@ export interface PoseOrder {
+ export interface PoseOrder {
+@@ -31,6 +32,8 @@ export interface PoseOrder {
    emptyHands?: boolean;
    /** Only its shape (ComicActor.silhouette). */
    silhouette?: boolean;
 +  /** Without its skin's effects (ComicActor.noEffects). */
 +  noEffects?: boolean;
-   /** Its yuzu has a stripe burned across it (ComicActor.singed). */
-   singed?: boolean;
    /** How brightly its lights burn (ComicActor.light). */
-@@ -85,6 +87,7 @@ export const poseKey = (p: PoseOrder) =>
+   light?: number;
+   /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
+@@ -77,6 +80,7 @@ export const poseKey = (p: PoseOrder) =>
      p.shell ? "shell" : "",
      p.emptyHands ? "empty-handed" : "",
      p.silhouette ? "silhouette" : "",
 +    p.noEffects ? "no-effects" : "",
-     p.singed ? "singed" : "",
      p.light ?? "",
      p.tilt ?? 0,
-@@ -214,6 +217,8 @@ export interface PaintedPose {
+     p.mirrored ? "mirrored" : "",
+@@ -200,6 +204,8 @@ export interface PaintedPose {
     * hat or a halo makes nobody smaller, nor a flame left at home bigger.
     */
    figure: PoseBox;
@@ -1457,42 +1160,21 @@ index 36b7ea755..956b00336 100644
 +  stance: Stance;
  }
  
- /** The figure cut out of its cell, trimmed to its drawing. */
-@@ -249,6 +254,7 @@ export function cutOut(
-       }
-   const body = figureBox(d, wide);
-   if (x1 < 0 || !body) throw new Error("comic-actors: the pose drew no figure");
-+  const stance = stanceOf(d, wide, body);
-   x0 = Math.max(0, x0 - TRIM_ROOM);
-   y0 = Math.max(0, y0 - TRIM_ROOM);
-   x1 = Math.min(wide - 1, x1 + TRIM_ROOM);
-@@ -280,6 +286,12 @@ export function cutOut(
-     canvas: out,
-     picture: roundAnchor({ left: x0, top: y0, right: x1 + 1, bottom: y1 + 1 }),
-     figure: roundAnchor(body),
-+    stance: {
-+      left: stance.left / zoom - cell.left,
-+      right: stance.right / zoom - cell.left,
-+      middle: stance.middle / zoom - cell.left,
-+      breadth: stance.breadth / zoom,
-+    },
-   };
- }
- 
-@@ -322,7 +334,7 @@ export function poseFor(
+ /** Whether the rig plays this move from its pose flags, not trigger(). */
+@@ -241,7 +247,7 @@ export function poseFor(
      // No skin ring on the painted road: at the fight's perspective it sat
      // too wide on the ground (owner, 18 Dec).
      skinGround: false,
 -    noEffects: order.silhouette,
 +    noEffects: order.silhouette || order.noEffects,
+     softPuffs: true,
    };
  }
- 
 diff --git a/apps/client/src/story/comic/comic-panel.ts b/apps/client/src/story/comic/comic-panel.ts
-index 69008cb9f..74cb13df1 100644
+index 57a6efc90..85f0c2c15 100644
 --- a/apps/client/src/story/comic/comic-panel.ts
 +++ b/apps/client/src/story/comic/comic-panel.ts
-@@ -13,7 +13,7 @@
+@@ -13,10 +13,10 @@
   * Reduce motion turns it off in one place.
   */
  import { bubblesLayer } from "./bubbles/panel-bubbles";
@@ -1500,16 +1182,22 @@ index 69008cb9f..74cb13df1 100644
 +import { faceOf, isFaceless } from "./cast";
  import { t, type MessageKey } from "../../i18n";
  import { panelCaption } from "./comic-caption";
- import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
-@@ -24,6 +24,7 @@ import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
- import { layersOf } from "./comic-backdrops";
+-import { alphaAt, arrivesAt, cameraOf, shadeNear } from "./comic-timing";
++import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
+ import { BACKDROPS } from "./backdrops";
+ import type { Backdrop } from "./backdrops/backdrop";
+ import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
+@@ -24,7 +24,8 @@ import { layersOf } from "./comic-backdrops";
  import { castShadow } from "./cast-shadow";
  import type { PaintedPose } from "./comic-actors";
-+import { shadeStyle, standOf } from "./figure-shade";
  import { blink, leaveAt } from "./panel-blink";
- import { el, placedFigure, restShade, setAfloat } from "./panel-nodes";
+-import { el, placedFigure, setAfloat } from "./panel-nodes";
++import { shadeStyle, standOf } from "./figure-shade";
++import { el, placedFigure, restShade, setAfloat } from "./panel-nodes";
  import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
-@@ -45,28 +46,44 @@ export interface PanelCast {
+ import type {
+   ComicActor,
+@@ -44,30 +45,44 @@ export interface PanelCast {
    prop?: PropPicture;
  }
  
@@ -1536,26 +1224,28 @@ index 69008cb9f..74cb13df1 100644
 -        "--girth": `${girthOf(a.who)}`,
 -        "--aside": `${shadowAside(a.who, a.facing) * 100}%`,
 -      }),
--    );
--  for (const shade of out) {
 +  if (ground !== "none" && !a.noShadow) {
 +    // (A lamp's is its own.)
 +    const falls = a.lamp === undefined ? shadows : undefined;
 +    const stand = standOf(a, panel.width);
-+    const style = shadeStyle(painted, stand, a.floats ?? 0, {
-+      shadows: falls,
-+      groundEnds,
-+    });
-+    const shade = el("span", "sc-shade", style);
++    const shade = el(
++      "span",
++      "sc-shade",
++      shadeStyle(painted, stand, a.floats ?? 0, { shadows: falls, groundEnds }),
+     );
+-  for (const shade of out) {
+     shade.dataset.who = a.who;
+     if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
++    if (stand.up) shade.dataset.on = a.on;
 +    // (On a thing that bobs, it bobs too: a stone in the sky.)
 +    if (stand.up && a.afloat)
-+      setAfloat(shade, { height: parseFloat(style.height) });
-     shade.dataset.who = a.who;
-+    if (stand.up) shade.dataset.on = a.on;
-     if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
++      setAfloat(shade, { height: parseFloat(shade.style.height) });
      // (Its live figure takes it along as it goes: comic-rig-game.ts.)
      shade.dataset.actor = String(index);
-     restShade(shade, a);
+-    const near = shadeNear(a.floats ?? 0);
+-    shade.style.scale = String(near);
+-    shade.style.opacity = String(alphaAt(a, Infinity) * near);
++    restShade(shade, a);
 +    out.push(shade);
    }
 +  if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
@@ -1568,14 +1258,13 @@ index 69008cb9f..74cb13df1 100644
    if (painted) {
      const figure = placedFigure(painted, "sc-actor", a.spot);
      figure.dataset.who = a.who;
-@@ -78,14 +95,13 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
+@@ -78,13 +93,12 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
+     if (isFaceless(a.who)) figure.dataset.faceless = "";
      if (a.echo) figure.dataset.echo = "";
      figure.dataset.pose = a.pose;
-     if (a.echo === "misted") mistOver(figure.getContext("2d")!);
--    if (a.noShadow) figure.dataset.noShadow = "";
 +    if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
      if (a.on) figure.dataset.on = a.on;
-     if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
+-    if (a.noShadow) figure.dataset.noShadow = "";
      if (a.afloat) setAfloat(figure, a.spot);
      if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
      figure.style.opacity = String(alphaAt(a, Infinity));
@@ -1584,7 +1273,7 @@ index 69008cb9f..74cb13df1 100644
      out.push(figure);
    }
    if (a.blinkOff) out.push(blink(a.spot, a.blinkOff.at));
-@@ -127,6 +143,17 @@ function sound(s: ComicSound) {
+@@ -126,6 +140,17 @@ function sound(s: ComicSound) {
    return node;
  }
  
@@ -1602,7 +1291,7 @@ index 69008cb9f..74cb13df1 100644
  /**
   * A backdrop layer's slot, filled once the panel has its size
   * (comic-stage.ts), with whoever stands in its picture over it.
-@@ -135,9 +162,7 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
+@@ -134,9 +159,7 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
    const slot = el("div", `sc-layer is-${name}`, {
      "--depth": String(LAYER_DEPTH[name]),
    });
@@ -1613,7 +1302,7 @@ index 69008cb9f..74cb13df1 100644
    const things = (panel.props ?? []).filter((p) => layerOf(p) === name);
    const sounds = (panel.sounds ?? []).filter((s) => s.layer === name);
    if (people.length || things.length || sounds.length) {
-@@ -157,7 +182,7 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
+@@ -156,7 +179,7 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
  /** The panel, built: a figure ready to be shown by the reader. */
  export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
    const camera = cameraOf(panel);
@@ -1622,15 +1311,15 @@ index 69008cb9f..74cb13df1 100644
    const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
      "--w": String(panel.width),
      "--el": panel.element && `var(--el-${panel.element})`,
-@@ -176,7 +201,6 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
+@@ -174,7 +197,6 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
+   figure.classList.toggle("is-scenery", ground === "painted");
    figure.classList.toggle("is-memory", !!panel.memory);
-   figure.classList.toggle("is-photo", !!panel.photo);
    if (light) figure.classList.add(`is-light-${light}`);
 -  if (sun) figure.classList.add(`is-sun-${sun}`);
    if (darkSky) figure.classList.add("is-dark-sky");
    const shake = el("div", "sc-shake");
    if (panel.shake) {
-@@ -193,9 +217,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
+@@ -191,9 +213,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
    for (const p of props)
      if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
    for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
@@ -1642,21 +1331,20 @@ index 69008cb9f..74cb13df1 100644
    for (const p of props)
      if (isFront(p)) shot.append(...propNodes(p, cast.prop));
 diff --git a/apps/client/src/story/comic/comic-rig-game.ts b/apps/client/src/story/comic/comic-rig-game.ts
-index 2da3529d5..9d6718bde 100644
+index 98bf6ae1d..5b6cb88be 100644
 --- a/apps/client/src/story/comic/comic-rig-game.ts
 +++ b/apps/client/src/story/comic/comic-rig-game.ts
-@@ -44,8 +44,8 @@ import { withThing } from "./cast/thing-in-hand";
- import { canvasOf } from "./scenery/picture-canvas";
+@@ -42,7 +42,8 @@ import { canvasOf } from "./scenery/picture-canvas";
+ import { spotWidth } from "./spot-width";
  import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
  import { WholeFigure } from "./whole-figure";
 -import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
--import { restShade } from "./panel-nodes";
 +import { actorFrame, type ActorFrame } from "./comic-timing";
-+import { leaveShade, restShade } from "./panel-nodes";
++import { leaveShade } from "./panel-nodes";
  import type { ComicActor } from "./comic-types";
- import { layOutStills, splitSheets } from "./still-sheet";
- 
-@@ -114,10 +114,8 @@ async function rigMakers(orders: readonly PoseOrder[]) {
+ import { paintedSizes } from "./painted-size";
+ import { cutOut } from "./cut-out";
+@@ -123,10 +124,8 @@ async function rigMakers(orders: readonly PoseOrder[]) {
  
  /** Its shadow stays under it, paler and smaller as it leaves the ground. */
  function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
@@ -1668,13 +1356,13 @@ index 2da3529d5..9d6718bde 100644
  }
  
  /** The pictures of what they have in hand, by name. */
-@@ -264,8 +262,10 @@ export class ComicRigGame {
-     const own = this.paint(this.ownLooks, OWN_LOOK_ZOOM);
-     const stills = this.paint(this.unique, this.zoom);
+@@ -264,8 +263,10 @@ export class ComicRigGame {
+       ]),
+     );
      for (const o of this.unique)
--      if (hasMoreOn(o))
+-      if (o.skin)
 -        stills.get(poseKey(o))!.figure = own.get(poseKey(inOwnLook(o)))!.figure;
-+      if (hasMoreOn(o)) {
++      if (o.skin) {
 +        const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
 +        Object.assign(stills.get(poseKey(o))!, { figure, stance });
 +      }
@@ -1682,22 +1370,22 @@ index 2da3529d5..9d6718bde 100644
    }
  
 diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
-index badfb9285..e988425da 100644
+index aefc2d94e..45afc888f 100644
 --- a/apps/client/src/story/comic/comic-stage.ts
 +++ b/apps/client/src/story/comic/comic-stage.ts
-@@ -68,6 +68,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
+@@ -74,6 +74,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
      shell: a.shell ?? false,
      emptyHands: a.emptyHands,
      silhouette: a.silhouette,
 +    noEffects: a.noEffects,
-     singed: a.singed,
      light: a.light,
      tilt: a.tilt,
+     mirrored: a.mirrored,
 diff --git a/apps/client/src/story/comic/comic-timing.ts b/apps/client/src/story/comic/comic-timing.ts
-index fcc43187b..6ac28b3a4 100644
+index eed8b588a..e912ff3cb 100644
 --- a/apps/client/src/story/comic/comic-timing.ts
 +++ b/apps/client/src/story/comic/comic-timing.ts
-@@ -127,11 +127,23 @@ const BUBBLE_MS = 340;
+@@ -123,11 +123,23 @@ const BUBBLE_MS = 340;
  export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
    Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
  
@@ -1726,11 +1414,11 @@ index fcc43187b..6ac28b3a4 100644
  /** Where a live actor is `ms` into its panel. */
  export interface ActorFrame {
 diff --git a/apps/client/src/story/comic/comic-types.ts b/apps/client/src/story/comic/comic-types.ts
-index 7fbfcbe5c..0fa236f38 100644
+index d83c1fa2f..f81f43e78 100644
 --- a/apps/client/src/story/comic/comic-types.ts
 +++ b/apps/client/src/story/comic/comic-types.ts
-@@ -89,6 +89,24 @@ export interface ThingInHand {
-   until?: number;
+@@ -83,6 +83,26 @@ export interface ThingInHand {
+   tucked?: boolean;
  }
  
 +/** Why a figure has no shadow on the ground under it. */
@@ -1746,6 +1434,8 @@ index 7fbfcbe5c..0fa236f38 100644
 +  | "in a dream"
 +  /** It hangs from something, or holds on up a wall. */
 +  | "hanging"
++  /** A shadow lies flat, and what it stands on tips. */
++  | "the ground tips"
 +  /** The backdrop or a prop paints its shadow already. */
 +  | "painted"
 +  /** So much light that nothing has one (chapter 5's Atrium, all white). */
@@ -1754,7 +1444,7 @@ index 7fbfcbe5c..0fa236f38 100644
  /** A backdrop layer someone can stand in (ComicActor.layer). */
  export type SceneryLayer = Extract<LayerName, "mid" | "near">;
  
-@@ -205,8 +223,13 @@ export interface ComicActor {
+@@ -193,8 +213,13 @@ export interface ComicActor {
     * in a row stands on one line (tests/visual/comic-feet.ts).
     */
    on?: string;
@@ -1770,8 +1460,8 @@ index 7fbfcbe5c..0fa236f38 100644
    /**
     * A lamp behind it, `lamp` percent across the panel: the figure throws its
     * own shape along the ground, away from it (cast-shadow.ts). Only for one
-@@ -245,6 +268,8 @@ export interface ComicActor {
-   echo?: boolean | "misted";
+@@ -230,6 +255,8 @@ export interface ComicActor {
+   echo?: boolean;
    /** Only its shape, dark: a shadow on a wall that moves by itself. */
    silhouette?: boolean;
 +  /** Without its skin's smoke and sparks: on a white page they read as dirt. */
@@ -1779,8 +1469,42 @@ index 7fbfcbe5c..0fa236f38 100644
  }
  
  /**
+diff --git a/apps/client/src/story/comic/cut-out.ts b/apps/client/src/story/comic/cut-out.ts
+index 4aad07249..0320dbfe1 100644
+--- a/apps/client/src/story/comic/cut-out.ts
++++ b/apps/client/src/story/comic/cut-out.ts
+@@ -1,6 +1,6 @@
+ /** A pose cut out of the sheet it was painted on (still-sheet.ts). */
+ import type { PaintedPose, PoseBox } from "./comic-actors";
+-import { figureBox, type PixelBox } from "./figure-box";
++import { figureBox, stanceOf, type PixelBox } from "./figure-box";
+ import type { SheetCell } from "./still-sheet";
+ 
+ /** Pixels of empty room kept round a trimmed figure. */
+@@ -113,6 +113,9 @@ export function cutOut(
+   if (!about || !ink || !body)
+     throw new Error("cut-out: the pose drew no figure");
+   const picture = withRoom(movedBy(ink, about), whole);
++  const stance = stanceOf(pixels.data, pixels.width, body);
++  const across = (x: number) =>
++    (about.left + x - whole.left) / zoom - cell.left;
+   const roundAnchor = (b: PixelBox): PoseBox => ({
+     left: (b.left - whole.left) / zoom - cell.left,
+     right: (b.right - whole.left) / zoom - cell.left,
+@@ -123,5 +126,11 @@ export function cutOut(
+     canvas: copyOf(source, picture).canvas,
+     picture: roundAnchor(picture),
+     figure: roundAnchor(movedBy(body, about)),
++    stance: {
++      left: across(stance.left),
++      right: across(stance.right),
++      middle: across(stance.middle),
++      breadth: stance.breadth / zoom,
++    },
+   };
+ }
 diff --git a/apps/client/src/story/comic/figure-box.ts b/apps/client/src/story/comic/figure-box.ts
-index fb316da66..0d46b11b9 100644
+index e6834071d..8d46d3560 100644
 --- a/apps/client/src/story/comic/figure-box.ts
 +++ b/apps/client/src/story/comic/figure-box.ts
 @@ -20,6 +20,19 @@ export interface PixelBox {
@@ -1800,10 +1524,10 @@ index fb316da66..0d46b11b9 100644
 +/** What is this near its lowest point, a share of its height, is its feet. */
 +const FEET_SHARE = 0.04;
 +
- /** One solid piece from the pixel `first`, its pixels ticked off `open`. */
- function pieceFrom(
-   open: Uint8Array,
-@@ -80,3 +93,37 @@ export function figureBox(
+ /** Solid pixels that touch, side by side or one over the other. */
+ interface Piece {
+   box: PixelBox;
+@@ -109,3 +122,37 @@ export function figureBox(
      bottom: Math.max(...own.map((b) => b.bottom)),
    };
  }
@@ -1843,10 +1567,10 @@ index fb316da66..0d46b11b9 100644
 +}
 diff --git a/apps/client/src/story/comic/figure-shade.ts b/apps/client/src/story/comic/figure-shade.ts
 new file mode 100644
-index 000000000..a01aff265
+index 000000000..702674378
 --- /dev/null
 +++ b/apps/client/src/story/comic/figure-shade.ts
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,266 @@
 +/**
 + * A figure's shadow on the ground, in two parts (owner, 22 Dec: every
 + * figure's shadow must be drawn right):
@@ -1884,6 +1608,8 @@ index 000000000..a01aff265
 +  NARROWEST = 0.24;
 +/** Up on a thing it is no wider than the feet: a post's top is no wider. */
 +const PAST_FEET_UP = 1;
++/** But no less than a pair of feet: with one lifted, it was a dot. */
++const NARROWEST_UP = 0.16;
 +/** How much of it lies nearer than the feet's line: they stand on it. */
 +const BELOW_FEET = 0.42;
 +/** Up on a thing, a touch of it: claws on a plank have to darken it. */
@@ -1999,6 +1725,30 @@ index 000000000..a01aff265
 +  return { left: middle - half, right: middle + half };
 +}
 +
++/** How far across an end lies at `up`: straight on past its last points. */
++function endAt(end: readonly GroundPoint[], up: number) {
++  const next = end.findIndex((p) => p.up <= up);
++  if (next <= 0) return end[next < 0 ? end.length - 1 : 0].x;
++  const far = end[next - 1],
++    near = end[next];
++  return near.x + ((far.x - near.x) * (up - near.up)) / (far.up - near.up);
++}
++
++/** The ends of the ground the figure is on, its feet's line at `floor`: one
++ *  it stands past is another ground's (down on the sand beside a dock). */
++function endsOf(
++  { left, right, front }: GroundEnds,
++  stand: Stand,
++  floor: number,
++) {
++  const x = across(stand) * FRAME.h + FRAME.w / 2;
++  return {
++    left: left && x >= endAt(left, floor) ? left : undefined,
++    right: right && x <= endAt(right, floor) ? right : undefined,
++    front: front !== undefined && floor >= front ? front : undefined,
++  };
++}
++
 +/**
 + * The shadow's box cut along the ground's ends, as a CSS polygon: a dark that
 + * lay past a dock's end would lie on the clouds. `at`: the box's middle from
@@ -2006,33 +1756,33 @@ index 000000000..a01aff265
 + * line there, in percent of the panel.
 + */
 +function cutAlong(
-+  { left, right }: GroundEnds,
++  ends: GroundEnds,
 +  stand: Stand,
 +  floor: number,
 +  box: { at: number; wide: number; high: number },
 +) {
++  const { left, right, front } = endsOf(ends, stand, floor);
++  if (!left && !right && front === undefined) return undefined;
 +  const tall = stand.spot.height / 100;
-+  const inBox = ({ x, up }: GroundPoint) => {
++  const down = (up: number) =>
++    percent(1 - BELOW_FEET - (up - floor) / 100 / tall / box.high);
++  const over = (x: number) => {
 +    const away = ((x - FRAME.w / 2) / FRAME.h - across(stand)) / tall;
-+    const over = (up - floor) / 100 / tall;
-+    return {
-+      x: percent(0.5 + (away - box.at) / box.wide),
-+      y: percent(1 - BELOW_FEET - over / box.high),
-+    };
++    return percent(0.5 + (away - box.at) / box.wide);
 +  };
 +  // (Straight on past an end's last points. Far out where there is no end:
 +  // the cast reaches past its box.)
++  const foot = front === undefined ? "999%" : down(front);
 +  const side = (end: readonly GroundPoint[] | undefined, far: string) => {
-+    const line = end?.map(inBox) ?? [{ x: far, y: "" }];
++    const xs = end?.map(({ x }) => over(x)) ?? [far];
 +    return [
-+      `${line[0].x} -999%`,
-+      ...(end ? line.map(({ x, y }) => `${x} ${y}`) : []),
-+      `${line[line.length - 1].x} 999%`,
++      `${xs[0]} -999%`,
++      ...(end ?? []).map(({ up }, i) => `${xs[i]} ${down(up)}`),
++      `${xs[xs.length - 1]} ${foot}`,
 +    ];
 +  };
-+  const down = side(right, "999%"),
-+    up = side(left, "-999%").reverse();
-+  return `polygon(${[...down, ...up].join(", ")})`;
++  const edge = [...side(right, "999%"), ...side(left, "-999%").reverse()];
++  return `polygon(${edge.join(", ")})`;
 +}
 +
 +/** The shadow's place and shape, as `.sc-shade`'s style. */
@@ -2047,7 +1797,10 @@ index 000000000..a01aff265
 +  const under = contactOf(stance, tall, stand, floats);
 +  const feet = (under.right - under.left) / tall;
 +  const wide = stand.up
-+    ? feet * PAST_FEET_UP
++    ? Math.min(
++        Math.max(NARROWEST_UP, feet * PAST_FEET_UP),
++        stand.onWide ?? Infinity,
++      )
 +    : Math.max(NARROWEST, feet * PAST_FEET);
 +  const flat = stand.up ? FLAT_UP : FLAT;
 +  const aside = ((under.left + under.right) / 2 - middle) / tall / wide;
@@ -2056,9 +1809,19 @@ index 000000000..a01aff265
 +    light ? fallOf(light, stand) : { x: 0, down: 0 },
 +    (light?.reach ?? 0) / (1 + floats / LEVEL_BY),
 +  );
++  const floor = stand.spot.bottom - floats;
++  // (What it is up on has ends of its own: ComicActor.onWide.)
++  const cut =
++    groundEnds && !stand.up
++      ? cutAlong(groundEnds, stand, floor, {
++          at: aside * wide,
++          wide,
++          high: wide * flat,
++        })
++      : undefined;
 +  return {
 +    left: `${stand.spot.x}%`,
-+    bottom: `${stand.spot.bottom - floats}%`,
++    bottom: `${floor}%`,
 +    height: `${stand.spot.height * wide * flat}%`,
 +    "aspect-ratio": `${1 / flat}`,
 +    "--aside": percent(aside),
@@ -2070,31 +1833,24 @@ index 000000000..a01aff265
 +    ...(floats > 0 && {
 +      "--near": (1 / (1 + floats / NEAR_GONE_BY)).toFixed(3),
 +    }),
-+    // (What it is up on has ends of its own: ComicActor.onWide.)
-+    ...(groundEnds &&
-+      !stand.up && {
-+        "clip-path": cutAlong(groundEnds, stand, stand.spot.bottom - floats, {
-+          at: aside * wide,
-+          wide,
-+          high: wide * flat,
-+        }),
-+      }),
++    ...(cut && { "clip-path": cut }),
 +    "--cast-dark": String(stand.up ? 0 : (light?.dark ?? ROUND_DARK)),
 +  };
 +}
 diff --git a/apps/client/src/story/comic/panel-nodes.ts b/apps/client/src/story/comic/panel-nodes.ts
-index ce34a5830..bc17e9c61 100644
+index 8f5dbd309..8d640e3f8 100644
 --- a/apps/client/src/story/comic/panel-nodes.ts
 +++ b/apps/client/src/story/comic/panel-nodes.ts
-@@ -1,6 +1,6 @@
+@@ -1,6 +1,7 @@
  /** How a comic's panel makes and moves its elements (comic-panel.ts). */
  import type { PaintedPose } from "./comic-actors";
--import { alphaAt, shadeNear } from "./comic-timing";
+-import type { PanelSpot } from "./comic-types";
 +import { alphaAt, shadeLeft } from "./comic-timing";
- import type { ComicActor, PanelSpot } from "./comic-types";
++import type { ComicActor, PanelSpot } from "./comic-types";
+ import { spotWidthCss } from "./spot-width";
  
  /** An element with a class and its style, custom properties included. */
-@@ -40,17 +40,25 @@ export function placed(
+@@ -42,11 +43,27 @@ export function placed(
  /** How far a floating thing rises, in percent of the panel's height. */
  const FLOAT = 1.1;
  /** Set a thing afloat: every one rises alike, whatever its own height. */
@@ -2114,38 +1870,20 @@ index ce34a5830..bc17e9c61 100644
 +  shade.style.opacity = dark.toFixed(3);
 +}
 +
- /** A figure's shadow as its still has it: where it stands in the end. */
- export function restShade(shade: HTMLElement, a: ComicActor) {
--  const near = shadeNear(a.floats ?? 0);
-   shade.style.removeProperty("transform");
--  shade.style.scale = String(near);
--  shade.style.opacity = String(alphaAt(a, Infinity) * near);
++/** A figure's shadow as its still has it: where it stands in the end. */
++export function restShade(shade: HTMLElement, a: ComicActor) {
++  shade.style.removeProperty("transform");
 +  leaveShade(shade, a.floats ?? 0, alphaAt(a, Infinity));
- }
- 
++}
++
  /**
+  * A painted pose placed by its figure: the body is `spot.height` tall and
+  * stands at `spot.bottom`, its sparks and glow round it wherever they fall
 diff --git a/apps/client/src/themes/poster/story-scenery.css b/apps/client/src/themes/poster/story-scenery.css
-index ac1b3fdc1..63377403a 100644
+index cbe6862e7..2305ba457 100644
 --- a/apps/client/src/themes/poster/story-scenery.css
 +++ b/apps/client/src/themes/poster/story-scenery.css
-@@ -279,16 +279,6 @@
-   filter: brightness(0.84) hue-rotate(-215deg) sepia(0.27) hue-rotate(215deg)
-     saturate(1.4);
- }
--/* The Plaza at night: its paving is so dark that a shade must be darker
--   still to hold whoever stands there to the ground, a pale Echo too. */
--:root[data-ui="poster"] .story-comic .is-plaza-night .sc-shade {
--  background: radial-gradient(
--    closest-side,
--    rgba(4, 4, 14, 1),
--    rgba(4, 4, 14, 0.8) 55%,
--    rgba(4, 4, 14, 0)
--  );
--}
- /* A still of an earlier panel (previously.ts): cooler, a little darker, and
-    it comes up slowly out of the dark. */
- :root[data-ui="poster"] .story-comic .sc-panel.is-memory {
-@@ -320,16 +310,6 @@
+@@ -310,16 +310,6 @@
    text-shadow: var(--bare-word-edge);
  }
  
@@ -2162,30 +1900,11 @@ index ac1b3fdc1..63377403a 100644
  /* ── things that move on their own (comic-types.ts PictureProp.motion):
     once or a few times, easing to rest. Still with Reduce motion. ── */
  :root[data-ui="poster"]
-@@ -543,15 +523,15 @@
- :root[data-ui="poster"]
-   .story-comic.is-moving
-   .sc-panel.is-shown
--  :is(.sc-actor, .sc-prop).is-afloat {
-+  :is(.sc-actor, .sc-prop, .sc-shade).is-afloat {
-   animation: sc-afloat 2.6s ease-in-out 4 alternate both;
- }
- @keyframes sc-afloat {
-   from {
--    translate: var(--across, -50%) 0;
-+    translate: var(--across, -50%) var(--down, 0%);
-   }
-   to {
--    translate: var(--across, -50%) var(--rise);
-+    translate: var(--across, -50%) calc(var(--down, 0%) + var(--rise));
-   }
- }
- 
 diff --git a/apps/client/src/themes/poster/story.css b/apps/client/src/themes/poster/story.css
-index d0300598d..8593909fa 100644
+index 1943df231..54fa0fe6d 100644
 --- a/apps/client/src/themes/poster/story.css
 +++ b/apps/client/src/themes/poster/story.css
-@@ -217,23 +217,51 @@
+@@ -221,23 +221,51 @@
  :root[data-ui="poster"] .story-comic .sc-panel.is-scenery {
    background: var(--paper);
  }
@@ -2247,12 +1966,48 @@ index d0300598d..8593909fa 100644
  /* The shadow a lamp behind a figure throws in front of it (cast-shadow.ts):
     its picture turned over at its feet and pushed away from the lamp. */
  :root[data-ui="poster"] .story-comic .sc-cast {
+diff --git a/docs/story-comics.md b/docs/story-comics.md
+index aa0c03da2..67a646acc 100644
+--- a/docs/story-comics.md
++++ b/docs/story-comics.md
+@@ -342,6 +342,31 @@ captions cream.
+ `tests/unit/story-comic-moves.test.ts` holds the figures' side,
+ `tests/visual/story-comic-timed.spec.ts` the pictures'.
+ 
++## Shadows
++
++Every figure has one, drawn for you (`figure-shade.ts`): a dark contact
++right under its feet, and a soft one as big as its body that falls the way
++the place's own painted shadows do. You say three things:
++
++- **The backdrop's light,** `shadows` (`backdrops/backdrop.ts`), read off
++  its painted shadows at 3×: what they fall away from (`"left"`, `"right"`,
++  or a point: a bright door's foot, the place under a sun ahead of us), how
++  long, how dark. `ground-lights.ts` has a low sun on either side. With no
++  clear light leave it out: the shadow lies round the feet.
++- **Where the ground stops,** `groundEnds`: a dock's end or a round
++  balcony's rim, as a few points along it, and the height of its front edge.
++  Shadows are cut there, but not those of who stands past it, on the sand. The cut
++  goes along with a figure that walks, so nobody walks up to such an end.
++- **What a figure is on,** `on: "the bench"`: only the contact then, so
++  nothing hangs over the thing's front. `onWide` if its top is narrower than
++  the figure (a post).
++
++`floats` lifts a figure off its shadow: the higher, the wider and paler.
++
++`noShadow` always gives its reason (`NoShadow` in `comic-types.ts`): `"cut
++off"`, `"behind a thing"`, `"in the air"`... `story-comic-shadows.test.ts`
++fails without one.
++
+ ## Held between two figures
+ 
+ A figure's size follows the panel's height, but two figures stand apart by its
 diff --git a/tests/unit/figure-shade.test.ts b/tests/unit/figure-shade.test.ts
 new file mode 100644
-index 000000000..64715f883
+index 000000000..f915c1209
 --- /dev/null
 +++ b/tests/unit/figure-shade.test.ts
-@@ -0,0 +1,244 @@
+@@ -0,0 +1,289 @@
 +// A figure's shadow on the ground (story/comic/figure-shade.ts). Owner, 22
 +// Dec: the figures' shadows didn't fall the way the scenery's did, and were
 +// a small faint smudge the same width from the front as from the side.
@@ -2264,8 +2019,10 @@ index 000000000..64715f883
 +  standOf,
 +  type Stand,
 +} from "../../apps/client/src/story/comic/figure-shade";
-+import { shadeLeft } from "../../apps/client/src/story/comic/comic-timing";
-+import { ECHO_ALPHA } from "../../apps/client/src/story/comic/echo-mist";
++import {
++  ECHO_ALPHA,
++  shadeLeft,
++} from "../../apps/client/src/story/comic/comic-timing";
 +import { stanceOf } from "../../apps/client/src/story/comic/figure-box";
 +import type {
 +  GroundEnds,
@@ -2414,6 +2171,33 @@ index 000000000..64715f883
 +    // Up on a thing, the ground's end is not its own.
 +    expect(cut(at(50, { up: true }), dock)).toBeUndefined();
 +  });
++  it("is cut off at the ground's front edge", () => {
++    // The low sun behind Tidefin threw it over the edge of the wall it is on.
++    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
++    const lowest = (front: number) => {
++      const cut = shadeStyle(pose(stance), at(50), 0, {
++        groundEnds: { front },
++      })["clip-path"];
++      return Math.max(
++        ...cut
++          .slice("polygon(".length)
++          .split(", ")
++          .map((point) => parseFloat(point.split(" ")[1])),
++      );
++    };
++    // (The feet's line is 58% down the box.)
++    expect(lowest(14)).toBeCloseTo(58);
++    expect(lowest(12)).toBeGreaterThan(58);
++    expect(lowest(10)).toBeGreaterThan(lowest(12));
++  });
++  it("is whole on the sand beside a dock", () => {
++    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
++    const cut = (x: number, groundEnds: GroundEnds) =>
++      shadeStyle(pose(stance), at(x), 0, { groundEnds })["clip-path"];
++    expect(cut(60, { right: [{ x: 1800, up: 14 }] })).toBeUndefined();
++    expect(cut(40, { left: [{ x: 1800, up: 14 }] })).toBeUndefined();
++    expect(cut(50, { front: 16 })).toBeUndefined();
++  });
 +  it("is no wider than the post it sits on", () => {
 +    // Mystowl: its wings hang out past the post on both sides.
 +    const perched = { left: -40, right: 40, middle: 0, breadth: 60 };
@@ -2429,6 +2213,22 @@ index 000000000..64715f883
 +    };
 +    expect(wide(0.26)).toBeCloseTo(0.26);
 +    expect(wide()).toBeGreaterThan(0.6);
++  });
++  it("is as wide as a pair of feet with one of them lifted", () => {
++    // Halcyra, hopping on the photo stand: a dot lay under it.
++    const oneFoot = { left: -9, right: -4, middle: 0, breadth: 40 };
++    const wide = (onWide?: number) => {
++      const { height, "aspect-ratio": shape } = shadeStyle(
++        pose(oneFoot),
++        at(50, { up: true, onWide }),
++        0,
++        {},
++      );
++      return (parseFloat(height) * Number(shape)) / 40;
++    };
++    expect(wide()).toBeCloseTo(0.16);
++    // On a narrow top it still stays on it.
++    expect(wide(0.1)).toBeCloseTo(0.1);
 +  });
 +  it("lies under the whole of who floats, not under its lowest curl", () => {
 +    // Fizz, tipped over: its lowest curl is far left of its middle.
@@ -2498,7 +2298,7 @@ index 000000000..64715f883
 +  });
 +});
 diff --git a/tests/unit/story-comic-cast.test.ts b/tests/unit/story-comic-cast.test.ts
-index 90c29f1e3..db1e2683f 100644
+index 6d9b61565..7250d0d89 100644
 --- a/tests/unit/story-comic-cast.test.ts
 +++ b/tests/unit/story-comic-cast.test.ts
 @@ -2,7 +2,7 @@
@@ -2510,7 +2310,7 @@ index 90c29f1e3..db1e2683f 100644
  import {
    cragmuffBody,
    hornLight,
-@@ -45,13 +45,6 @@ const panels = COMICS.flatMap((comic) =>
+@@ -39,13 +39,6 @@ const panels = COMICS.flatMap((comic) =>
  );
  
  describe("a comic's figures", () => {
@@ -2526,7 +2326,7 @@ index 90c29f1e3..db1e2683f 100644
    // solid point (figure-box.ts).
 diff --git a/tests/unit/story-comic-shadows.test.ts b/tests/unit/story-comic-shadows.test.ts
 new file mode 100644
-index 000000000..eeddf87e1
+index 000000000..bea16b6f0
 --- /dev/null
 +++ b/tests/unit/story-comic-shadows.test.ts
 @@ -0,0 +1,49 @@
@@ -2551,7 +2351,7 @@ index 000000000..eeddf87e1
 +);
 +
 +/** Chapters whose `noShadow`s still have to get their reasons. */
-+const UNEXPLAINED = /^ch[123]\./;
++const UNEXPLAINED = /^ch[23]\./;
 +
 +describe("a figure with no shadow", () => {
 +  it("says why", () => {

@@ -2,30 +2,40 @@
 
 For LEAD (23 Dec 2026). Real comic pages, still. Nothing here is on a chapter branch.
 
-- `comic-shadows.patch`: the whole change so far. It applies cleanly on `claude/story-chapter-5-comic` at 59405d35e, and on no other chapter: their comic engines differ until chapter 1's shared head is out (#320).
+## The patches: one per chapter, each the whole change
 
-## The roll-out, by chapter
+A patch holds the shared drawing and that chapter's own data. Apply it with `git apply` on the commit named; each was checked there.
 
-Each sheet has the page at 667x375 on the left and its feet on the right, 3 pixels to each of the page's own (it is taken at 2 to a CSS pixel). Only pages where someone isn't on plain floor.
+| Patch                                     | On                                          | Checked                                                                                          |
+| ----------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `chapter-1.patch`                         | `claude/story-chapter-1` at fd62cbce5       | its comic specs: 95 passed (before the last two shared commits: the front edge, the least width) |
+| `chapter-3.patch` (chapter 2's pages too) | `claude/story-chapter-3` at df11f224e       | types, 97 unit tests                                                                             |
+| `chapter-4.patch`                         | `claude/story-chapter-4` at 49d007e61       | types, 106 unit tests                                                                            |
+| `chapter-5.patch`                         | `claude/story-chapter-5-comic` at c49471e76 | types, 132 unit tests                                                                            |
 
-- `pages-7-10-59.webp`: LEAD's three fixes (chapter 4 page 7, chapter 5 pages 10 and 59), and chapter 4 page 64, found in the sweep. Taken on the patch as it is now.
-- `chapter-4.webp`, `chapter-5.webp`: taken one step earlier, before those fixes.
-- `ch4-pages-38-53-667.webp`, `ch4-page-53-3x.webp`: the Nest by lantern light, with the rim line below tried on page 53. Taken earlier, before the contact on a perch was narrowed.
-- Chapters 1, 2, 3, 6, 7 and the finale: not started. They wait for the shared head.
+Chapter 2's own branch lacks chapter 1's shared head, so its shadows ride on chapter 3's branch, which holds chapter 2.
 
-## What the patch adds since the six pages
+**Not run:** the visual specs on chapters 3, 4 and 5 with these patches; 844x390 and 852x393 by eye; a shadow by eye while its figure walks or hops.
 
-- **Never wider than what it lies on.** Someone up on a thing (`on:`) keeps only the dark contact at the feet. `onWide` says how wide a narrow thing's top is (Mystowl's post).
-- **It ends where the ground does.** `groundEnds` on a backdrop is the line of its end (the dock's, the balcony's round rim), and every shadow on it is cut along that line. A walking figure takes its cut along with it, so nobody should walk up to such an end.
-- **High up:** wide, level and pale, with no dark middle (Lumoth by the lamp).
-- **`noEffects`** on a figure: without its skin's smoke and sparks. "You" has it on the Atrium's white pages, where the Mythical skin's own dark smoke read as gray discs.
-- **Night:** darker at the feet. **The bench:** a touch between Halcyra's claws.
-- **In the air:** a floater's shadow, and an Echo's, no longer fades as fast as the figure does.
-- **`noShadow` says why:** "cut off", "in the air", "in the water", "behind a thing", "in a dream", "hanging", "painted" or "all light". `tests/unit/story-comic-shadows.test.ts` fails on one with no reason, on a "cut off" whose feet are in the frame, and on a figure standing on a backdrop with no ground. Chapters 1 to 3 are excused until they are gone over.
+**Still to do:** chapter 6 (in work), chapter 7, the finale.
 
-For chapter 4's session, not in the patch: `on: "the rim"` on the seats of page 53 (`seated` in chapter-4-table.ts), and `on: "the fountain's rim"` on the sleeper of `missed-a-beat`.
+## The sheets
+
+`chapter-1.webp` to `chapter-5.webp`: the page at 667x375 on the left, its feet at 3x on the right. Only pages where someone isn't on plain floor. Every page of the five chapters was looked at. The pictures were taken before the least width below, except chapter 3 page 57 and chapter 5 page 30, retaken since.
+
+## What the patches add since the six pages
+
+- **Never wider than what it lies on.** Someone up on a thing (`on:`) keeps only the dark contact at the feet; `onWide` says how wide a narrow thing's top is. It is never narrower than a pair of feet either: a hop on the photo stand once left a speck.
+- **It ends where the ground does.** `groundEnds` on a backdrop is the line of its end: left, right and, new, its front edge (a dock, a landing, an island). Someone standing past an end, on the sand beside the dock, keeps a whole shadow.
+- **Each place's own light.** `shadows` on a backdrop, read from the shadows painted in it. Chapter 2: by day to the right, at dusk toward us, at night only the round one.
+- **High up:** wide, level and pale, with no dark middle.
+- **`noEffects`** on a figure: without its skin's smoke and sparks ("you" on the Atrium's white pages).
+- **`noShadow` says why:** "cut off", "in the air", "in the water", "behind a thing", "in a dream", "hanging", "the ground tips", "painted", "all light", and for chapter 3 "a copy" and "left behind". `tests/unit/story-comic-shadows.test.ts` fails on one with no reason, on a "cut off" whose feet are in the frame, and on a figure standing on a backdrop with no ground. With chapter 3's patch no chapter is excused.
+
+## Chapter 3's gate: why the big Echo had hardly any shadow
+
+It stands at 27 %, where the paving begins (about 28.5 %). The far half of its shadow falls on the near-black inside the gate, where nothing can get darker, and an Echo's is paler. The near half shows now, with no number raised. If chapter 3 wants more of it, stand the Echo nearer, at about 24 %.
 
 ## The six pages LEAD approved
 
-- `six-pages-667.webp`, `six-pages-1440.webp`: before on the left, after on the right. `feet-3x-667.webp`: the same at the feet. Taken before the night, bench and Echo changes above.
-- `echoes-3x.webp`: chapter 3's Echoes on the roof.
+- `six-pages-667.webp`, `six-pages-1440.webp`: before on the left, after on the right. `feet-3x-667.webp`: the same at the feet. `echoes-3x.webp`: chapter 3's Echoes on the roof.
