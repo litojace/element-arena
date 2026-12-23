@@ -698,7 +698,7 @@
 @keyframes sc-prop-falter {
   31.6%,
   57.9% {
-    opacity: 0.12;
+    opacity: var(--low, 0.12);
   }
 }
 

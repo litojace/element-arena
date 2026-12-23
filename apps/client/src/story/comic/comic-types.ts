@@ -324,6 +324,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "falter";
     at: number;
     to?: { x: number; y: number };
+    /** For "falter": how much of it is left at its faintest (0.12). */
+    low?: number;
   };
   /**
    * Water, running: a second picture in the same box that fades in and out

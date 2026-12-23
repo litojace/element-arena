@@ -97,6 +97,8 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
     picture.style.setProperty("--to-x", `${p.motion.to.x * 100}%`);
     picture.style.setProperty("--to-y", `${p.motion.to.y * 100}%`);
   }
+  if (p.motion?.low !== undefined)
+    picture.style.setProperty("--low", `${p.motion.low}`);
   if (p.struck) {
     const over = painted?.({ picture: p.struck.picture, spot: p.spot });
     return [struck(picture, over, p.struck, source)];

@@ -51,10 +51,11 @@ const sirGleam: ComicPanel = {
   width: 1,
   ms: 6400,
   camera: {
-    from: { x: 9, y: -7, zoom: 1.2 },
+    // The two of them alone, until it says who it means.
+    from: { x: 45, y: -41, zoom: 1.95 },
     to: { x: 0, y: -1, zoom: 1.03 },
-    at: 2100,
-    ms: 1800,
+    at: 2300,
+    ms: 1300,
   },
   actors: [
     { ...GLEAM, beats: [{ at: 700, pose: "jump" }] },
@@ -206,7 +207,7 @@ const veryWarm: ComicPanel = {
     {
       picture: "light-shape",
       spot: { x: 70, bottom: 0, height: 96 },
-      motion: { kind: "falter", at: 5300 },
+      motion: { kind: "falter", at: 5300, low: 0.6 },
     },
     { ...YUZU, spot: { x: 46, bottom: 8, height: 15 } },
   ],
