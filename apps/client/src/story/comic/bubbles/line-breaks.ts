@@ -19,7 +19,8 @@ const OPENING = /[「『（【〈《“‘(]$/u;
 const ONLY_MARKS = /^[…—ー\s]+$/u;
 const PAUSED = /…\s*$/u;
 const SENTENCE_END = /[.!?…。！？]["”’」』]?\s*$/u;
-/** Little words that lean on the one before them, */
+const COMMA = /[、，]\s*$/u;
+/** Little words that lean on the one before them (never over its mark), */
 const LEANS_BACK: Record<string, RegExp> = {
   ja: /^[ぁ-ゖー]{1,4}$/u,
   // (糬 is only ever the end of 麻糬, which the segmenter cuts in two.)
@@ -100,7 +101,8 @@ export function piecesOf(text: string, locale: string): string[] {
         lettered(last, segment, locale) ||
         (back.test(segment) &&
           !POLITE.test(segment) &&
-          !SENTENCE_END.test(last)));
+          !SENTENCE_END.test(last) &&
+          !COMMA.test(last)));
     if (joins) out[out.length - 1] = last + segment;
     else out.push(segment);
   }

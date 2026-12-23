@@ -129,6 +129,16 @@ describe("where a bubble's words break", () => {
     expect(cut("まいごのほう", "ja")).toBe("まいごのほう");
   });
 
+  // The finale in Japanese, 23 Dec: 種が / 山を動かすとは、こういうことじゃ。
+  it("may always break after a comma", () => {
+    const pieces = (text: string, locale: string) =>
+      piecesOf(text, locale).join("|");
+    expect(pieces("種が山を動かすとは、こういうことじゃ。", "ja")).toContain(
+      "とは、|こういう",
+    );
+    expect(pieces("この子、まだ誰とも", "ja")).toContain("この子、|まだ|");
+  });
+
   // Chapter 1's plans, 23 Dec: Kế hoạch / B, プラン / A, A / 计划.
   it("keeps a plan with its letter", () => {
     const plan = "Kế\u00a0hoạch\u00a0B";

@@ -243,6 +243,56 @@ test("a tail goes to the real one, not their Echo, to a head that has turned, an
   }
 });
 
+// The finale's road, 23 Dec: fourteen dark shapes behind the cast sent the
+// bubbles over whoever stood in the light, on tails right across them.
+test("a dark crowd in the scenery is no reason to stand far off", async ({
+  browser,
+}) => {
+  const crowd = Array.from({ length: 12 }, (_, i): ComicActor => ({
+    who: "wombolder",
+    pose: "idle",
+    facing: "right",
+    layer: "mid",
+    silhouette: true,
+    noShadow: true,
+    spot: { x: 4 + i * 8, bottom: 30, height: 60 },
+  }));
+  const comic: Comic = {
+    ...BUBBLES,
+    id: "test.crowd",
+    pages: [
+      page("crowd", [...crowd, ...cast("cragmuff")], {
+        who: "cragmuff",
+        line: EVERYONE,
+        left: 30,
+      }),
+      page("alone", cast("cragmuff"), {
+        who: "cragmuff",
+        line: EVERYONE,
+        left: 30,
+      }),
+    ],
+  };
+  const { context, page: tab } = await openComic(browser, comic, "en", PHONE);
+  const middle = async () => {
+    await showWholePage(tab);
+    const at = await tab
+      .locator(".story-comic .sc-page.is-current .sc-bubble")
+      .boundingBox();
+    return { x: at!.x + at!.width / 2, y: at!.y + at!.height / 2 };
+  };
+  try {
+    const crowded = await middle();
+    await turnTo(tab, "alone");
+    const alone = await middle();
+    expect(Math.hypot(crowded.x - alone.x, crowded.y - alone.y)).toBeLessThan(
+      20,
+    );
+  } finally {
+    await context.close();
+  }
+});
+
 // Chapter 2's pearls, 22 Dec: Coral's bubble hid half of Tidefin's face for
 // five seconds, till Tidefin ran past; the page at rest showed nothing.
 test("the check of a page finds a face a bubble hides on its way", async ({
