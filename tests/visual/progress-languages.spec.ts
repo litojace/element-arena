@@ -286,7 +286,7 @@ for (const lang of LANGS)
         await check(page, ".missions-sheet", o, "Missions");
         expect
           .soft(await titleOverLine(page), "the title clears the head's line")
-          .toBeGreaterThanOrEqual(1);
+          .toBeGreaterThanOrEqual(2);
         await expectMarksWhole(page, name("missions"));
         await snap(page, info, name("missions"));
         await page.click('[data-mission-help="3"]');
