@@ -156,9 +156,10 @@ export const CHAPTER_3_BACK_ON: Comic = {
             {
               ...onTheWall,
               facing: "down",
-              legs: [{ at: 500, ms: 900, to: { x: 14, up: -26 } }],
+              begins: { x: -16, up: 12.5 },
+              legs: [{ at: 500, ms: 900, to: { x: 0, up: 0 } }],
               leaves: { at: 1100, ms: 300 },
-              spot: { x: 34, bottom: 32, height: 44 },
+              spot: { x: 50, bottom: 14, height: 44 },
             },
             {
               who: "you",

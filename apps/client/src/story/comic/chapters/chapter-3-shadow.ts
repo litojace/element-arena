@@ -34,6 +34,8 @@ const LANTERN = 32;
  *  behind them, before the back post's foot. */
 const FRONT = 15;
 const BACK = 24;
+/** Where the real one stands in it. */
+const HOME = 40;
 
 /** One of the three copies: out of its shadow, `at` ms on, or there already. */
 const copy = (x: number, at?: number): ComicActor => ({
@@ -52,8 +54,10 @@ const copy = (x: number, at?: number): ComicActor => ({
 
 /** One of them again, going home: into the real one's shadow, `at` ms on. */
 const goesHome = (x: number, at: number): ComicActor => ({
-  ...copy(x),
-  legs: [{ at, ms: 900, to: { x: 40 - x, up: FRONT - BACK } }],
+  ...copy(HOME),
+  spot: { ...copy(HOME).spot, bottom: FRONT },
+  begins: { x: x - HOME, up: BACK - FRONT },
+  legs: [{ at, ms: 900, to: { x: 0, up: 0 } }],
   leaves: { at: at + 450, ms: 450 },
 });
 
@@ -73,7 +77,7 @@ const FRIENDS: ComicActor[] = [
     facing: "down",
     mood: "normal",
     beats: [{ at: 3000, pose: "blink" }],
-    spot: onTheLine(40, FRONT, 21),
+    spot: onTheLine(HOME, FRONT, 21),
   },
   {
     who: "shadopus",
@@ -382,7 +386,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               mood: "normal",
               moods: [{ at: 1900, mood: "happy" }],
-              spot: onTheLine(40, FRONT, 21),
+              spot: onTheLine(HOME, FRONT, 21),
             },
           ],
           cues: [{ at: 600, cue: "pops", semitones: -4, volume: 0.7 }],

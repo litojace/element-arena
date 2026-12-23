@@ -103,7 +103,7 @@ export const CHAPTER_3_WICK: Comic = {
               facing: "left",
               echo: true,
               noShadow: true,
-              begins: { x: 9, up: 8 },
+              begins: { x: 9, up: 4 },
               legs: [{ at: 1900, ms: 2900, to: { x: 0, up: 0 } }],
               spot: { x: 86, bottom: 22, height: 21 },
             },

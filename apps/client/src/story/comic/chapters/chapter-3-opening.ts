@@ -358,7 +358,7 @@ export const CHAPTER_3_OPENING: Comic = {
             {
               text: { line: "story.ch3.opening.boo" },
               x: 7,
-              bottom: 74,
+              bottom: 78,
               tilt: -8,
               size: "loud",
               at: 1400,
