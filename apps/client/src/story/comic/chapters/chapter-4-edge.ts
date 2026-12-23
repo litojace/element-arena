@@ -27,7 +27,7 @@ const dew: ComicActor = {
   asleep: true,
   layer: "mid",
   tilt: 7,
-  spot: { x: 35, bottom: 31.2, height: 17.5 },
+  spot: { x: 35, bottom: 33.2, height: 17.5 },
 };
 const leaningOut: ComicActor = {
   // On the very edge, leaning out.
@@ -45,7 +45,7 @@ const itsBell: PictureProp = {
   picture: "heights-hand-bell",
   layer: "mid",
   front: true,
-  spot: { x: 33.45, bottom: 33.2, height: 6.4 },
+  spot: { x: 33.45, bottom: 35.2, height: 6.4 },
 };
 const whirl: PictureProp = {
   picture: "heights-whirl",
@@ -62,7 +62,6 @@ const anEcho = (
   who,
   pose: "idle",
   facing,
-  mood: "focus",
   echo: true,
   afloat: true,
   noShadow: true,
@@ -70,7 +69,12 @@ const anEcho = (
   spot,
 });
 const afterThem = [
-  anEcho("lumoth", "right", { x: 57, bottom: 42, height: 12 }),
+  {
+    ...anEcho("lumoth", "right", { x: 57, bottom: 42, height: 12 }),
+    mood: "focus" as const,
+  },
+  // (Its own look from the side is stern as it is: "focus" would draw its
+  // brow up on its gem.)
   anEcho("halcyra", "left", { x: 66.5, bottom: 49, height: 12 }),
 ];
 /** Where the camera ends up: down after the dreams. */

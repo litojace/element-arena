@@ -211,6 +211,7 @@ const missedABeat: ComicPanel = {
       // At the rim, its back to the water, then it looks round and up.
       who: "sleeper",
       pose: "idle",
+      on: "the fountain's rim",
       spot: { x: 43.6, bottom: 17.8, height: 10 },
       beats: [{ at: 3400, pose: "jump" }],
     },

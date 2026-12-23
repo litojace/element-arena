@@ -78,6 +78,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     if (isFaceless(a.who)) figure.dataset.faceless = "";
     if (a.echo) figure.dataset.echo = "";
     figure.dataset.pose = a.pose;
+    if (a.on) figure.dataset.on = a.on;
     if (a.noShadow) figure.dataset.noShadow = "";
     if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);

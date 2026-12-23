@@ -110,6 +110,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "near",
               tilt: 15,
+              on: "the crate",
               spot: { x: 33, bottom: 17.1, height: 14 },
             },
           ],
@@ -213,6 +214,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "happy",
               moods: [{ at: 3200, mood: "normal" }],
               tilt: 90,
+              on: "the coil of rope",
               spot: { x: 47.2, bottom: 21.5, height: 21 },
             },
             {
@@ -225,6 +227,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mirrored: true,
               noShadow: true,
               fall: { at: 1150, ms: 450 },
+              on: "you",
               spot: { x: 46.5, bottom: 32, height: 44 },
             },
           ],

@@ -110,8 +110,8 @@ const onTheTable: PictureProp[] = [
  */
 const CLUES = [
   { picture: "clue-mountain", x: 16, bottom: 69.5 },
-  { picture: "clue-sea", x: 35, bottom: 72 },
-  { picture: "clue-cats", x: 64.5, bottom: 72 },
+  { picture: "clue-sea", x: 35, bottom: 74.5 },
+  { picture: "clue-cats", x: 62.4, bottom: 74.5 },
   { picture: "clue-nest", x: 84, bottom: 69.5 },
 ] as const;
 const CLUE_HEIGHT = 16.5;

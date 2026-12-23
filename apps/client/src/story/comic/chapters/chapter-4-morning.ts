@@ -360,6 +360,7 @@ const itHid: ComicPanel = {
 const aboard = {
   layer: "mid",
   noShadow: true,
+  on: "the airship",
   spot: { x: 34.6, bottom: HEIGHTS_GROUND.shipDeck, height: 24 },
 } as const satisfies Partial<ComicActor>;
 /** The ship's near side again, over whoever is aboard (heights-balcony.ts). */
@@ -383,6 +384,7 @@ const skye: ComicActor = {
   layer: "mid",
   tilt: 11,
   noShadow: true,
+  on: "the airship",
   spot: { x: 28.4, bottom: HEIGHTS_GROUND.shipDeck, height: 17 },
 };
 
@@ -517,7 +519,7 @@ const theNote: ComicPanel = {
       pose: "idle",
       layer: "mid",
       noShadow: true,
-      spot: { x: 55.4, bottom: 32.6, height: 7 },
+      spot: { x: 58.8, bottom: 32.6, height: 7 },
     },
     {
       // On the port's street, its bell in its paw.
@@ -525,7 +527,7 @@ const theNote: ComicPanel = {
       pose: "idle",
       layer: "mid",
       noShadow: true,
-      spot: { x: 45.6, bottom: 33, height: 7 },
+      spot: { x: 48.4, bottom: 33, height: 7 },
     },
     {
       who: "tidefin",

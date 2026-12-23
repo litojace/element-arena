@@ -32,6 +32,7 @@ const alone: ComicActor = {
   mood: "normal",
   // (The log's top is no wider than it is: its shade would hang in the air.)
   noShadow: true,
+  on: "its log",
   spot: { x: 82.7, bottom: 28, height: 24 },
 };
 /** Over the bridge, Mystowl still in sight, Astrabun far down it. */
@@ -51,6 +52,7 @@ const mystowl: ComicActor = {
   mood: "normal",
   // (Nor is the post's.)
   noShadow: true,
+  on: "the bridge's post",
   spot: onItsPost,
 };
 const atThePost = {
