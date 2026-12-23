@@ -8,7 +8,6 @@ import { markArt, seenMarks } from "../../scripts/champion-redesign/back-marks";
 
 /** Marks a costume may cross: what is held up in front, and falling rain. */
 const CROSSED = new Set([
-  "duskveil-rainy-day moon",
   "duskveil-neon-campus moon",
   "wombolder-rainy-day fossil",
 ]);
