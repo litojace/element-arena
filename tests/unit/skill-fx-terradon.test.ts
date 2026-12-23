@@ -28,7 +28,7 @@ const shotAt =
   (_ms: number, draw: (k: number) => void) =>
     moments.forEach((k) => draw(k));
 
-describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
+describe.each(Object.entries(LOOKS))("Terradon with %s", (name, look) => {
   const stage = () => {
     const made = fakeScene({ held: true });
     Object.assign(fxFor(made.scene), look);
@@ -82,6 +82,23 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
         [top, across] = sides[i + 1];
       expect([top, across]).toEqual([left, right]);
     }
+  });
+
+  it("lights the tops of the plates it throws, but on Low", () => {
+    const { graphics, outlines } = stage(),
+      a = move("aftershock"),
+      zone = {
+        id: 9,
+        owner: "me",
+        ability: a,
+        ...AT,
+        radius: a.radius,
+        color: 0xc79a5b,
+      } as unknown as Zone;
+    terradonFx.aftershock.zone!(graphics(), zone, 0.52, 0);
+    const tops = outlines.filter((o) => o.length === 6);
+    if (name === "every effect") expect(tops).not.toEqual([]);
+    else expect(tops).toEqual([]);
   });
 
   it("ploughs the whole half circle Boulder Swipe hits, inside its reach", () => {

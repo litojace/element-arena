@@ -91,6 +91,8 @@ function thrown(
   hop: number,
   tones: StoneTones,
   alpha: number,
+  /** Pale light on its top: a wide thing to paint, so not on Low. */
+  lit: boolean,
 ) {
   const out = Math.atan2((p.at.y - from.y) / SQ, p.at.x - from.x),
     // The side nearer Terradon is thrown higher.
@@ -103,7 +105,7 @@ function thrown(
       return { x: q.x, y: q.y - hop * (0.8 + 0.4 * inner) };
     }),
     shown = Math.min(1, hop / 4) * alpha;
-  g.fillStyle(tones.pale, 0.3 * shown).fillPoints(top, true);
+  if (lit) g.fillStyle(tones.pale, 0.3 * shown).fillPoints(top, true);
   // Its sides toward the camera: broken stone, and the dark hole under it. The
   // stone is as strong as if the dark lay under it too, which it needn't.
   const dark = 0.95 * shown,
@@ -174,6 +176,7 @@ function brokenFloor(
       Math.sin(t * Math.PI) * HOP * (0.7 + 0.5 * hash(p.seed)) * broken,
       tones,
       broken,
+      fx.lavish,
     );
   }
 }

@@ -4,7 +4,11 @@ import type { G } from "../../apps/client/src/fx-kits";
 import { BandShape } from "../../apps/client/src/graphics-list/band-shape";
 import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
 
-/** A pool of light looks as ellipses laid one on the other do, painted once. */
+/**
+ * A pool of light looks as ellipses laid one on the other do, painted once.
+ * On a screen it is 1 or 2 levels of 255 from them: each layer laid down is
+ * rounded, and there is one now in place of three. Nobody sees that.
+ */
 const AT = { x: 400, y: 300 },
   STEPS = [
     { r: 330, alpha: 0.045 },
