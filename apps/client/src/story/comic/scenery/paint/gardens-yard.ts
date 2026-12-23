@@ -62,7 +62,7 @@ const { w: W, h: H } = FRAME;
 type Group = "posts" | "hung";
 
 /** Eye level, and the wall's foot. */
-const EYE = 520,
+export const EYE = 520,
   FOOT = 628;
 
 /** The four posts: the far pair by the wall, the near pair at the sides. */
@@ -73,13 +73,17 @@ const POSTS: readonly { x: number; y: number; h: number }[] = [
   { x: 2750, y: 790, h: 348 },
 ];
 
+/** A flagstone's side, and the world units in one step of depth. */
+export const FLAG = 300,
+  DEEP = 700;
+
 /** The flagstones: big worn squares, a course of moss between them. */
-function flags(c: Ctx) {
+export function flags(c: Ctx) {
   texture(c, 0, FOOT - 6, W, H - FOOT + 6, 1, (px, py) => {
     const z = 250 / (py - EYE),
       x = (px - W / 2) * z,
-      d = z * 700;
-    const size = 300;
+      d = z * DEEP;
+    const size = FLAG;
     const wob = (fbm(x / 60, d / 60, 11, 2) - 0.5) * 16;
     const u = x / size + 0.5,
       v = d / size;
@@ -140,7 +144,7 @@ function niche(c: Ctx, x: number, y: number, s: number): Lamp {
 }
 
 /** The low wall: courses of stone, coping, pillars with pointed caps, ivy. */
-function wall(c: Ctx) {
+export function wall(c: Ctx) {
   const top = WALL_TOP + 26,
     rows = 4,
     rowH = (FOOT - top) / rows;
@@ -219,7 +223,7 @@ function pillar(c: Ctx, x: number, top: number) {
 }
 
 /** The trees of the garden outside, over the wall. */
-function beyond(c: Ctx) {
+export function beyond(c: Ctx) {
   for (const [x, h, seed, crown, lean] of [
     [160, 330, 1, CHERRY, 1],
     [560, 260, 2, EVERGREEN, -1],

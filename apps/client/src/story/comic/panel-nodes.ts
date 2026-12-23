@@ -1,4 +1,4 @@
-/** The two ways a comic's panel makes an element (comic-panel.ts). */
+/** How a comic's panel makes and moves its elements (comic-panel.ts). */
 import type { PaintedPose } from "./comic-actors";
 import { alphaAt, shadeLeft } from "./comic-timing";
 import type { ComicActor, PanelSpot } from "./comic-types";
@@ -38,6 +38,17 @@ export function placed(
   copy.getContext("2d")?.drawImage(source, 0, 0);
   copy.setAttribute("aria-hidden", "true");
   return copy;
+}
+
+/** How far a floating thing rises, in percent of the panel's height. */
+const FLOAT = 1.1;
+/** Set a thing afloat: every one rises alike, whatever its own height. */
+export function setAfloat(
+  node: HTMLElement,
+  { height }: Pick<PanelSpot, "height">,
+) {
+  node.classList.add("is-afloat");
+  node.style.setProperty("--rise", `${(-100 * FLOAT) / height}%`);
 }
 
 /** Its shadow's size and darkness, with it `aloft`, `alpha` of it showing and
@@ -83,6 +94,9 @@ export function placedFigure(
     spotWidthCss(spot, stretch),
   );
   const middle = (figure.left + figure.right) / 2 - picture.left;
-  node.style.translate = `${(-100 * middle) / (picture.right - picture.left)}% 0`;
+  node.style.setProperty(
+    "--across",
+    `${(-100 * middle) / (picture.right - picture.left)}%`,
+  );
   return node;
 }

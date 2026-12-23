@@ -25,6 +25,7 @@ import {
   TRIGGER_MS,
   heldMove,
   holdStill,
+  hasMoreOn,
   inOwnLook,
   liveDensity,
   partShare,
@@ -36,15 +37,17 @@ import {
 import { GUESTS, isGuest, roomOf } from "./cast";
 import { championRig } from "./cast/champion";
 import { championParts } from "./cast/champion-parts";
-import { withThing } from "./cast/thing-in-hand";
+import { withStars } from "./cast/seeing-stars";
+import { glassesPictures, withGlasses } from "./cast/sunglasses";
 import { loadPictures } from "./scenery/pictures";
+import { withThing } from "./cast/thing-in-hand";
 import { canvasOf } from "./scenery/picture-canvas";
 import { spotWidth } from "./spot-width";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, alphaAt, type ActorFrame } from "./comic-timing";
-import { leaveShade } from "./panel-nodes";
+import { leaveShade, restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
 import { paintedSizes } from "./painted-size";
 import { cutOut } from "./cut-out";
@@ -65,7 +68,7 @@ const firstInFront = (host: HTMLElement) =>
       (n.matches(".sc-timed") && n.querySelector(IN_FRONT)),
   ) ?? null;
 
-/** An actor of the playing panel, with its pose's still picture box. */
+/** An actor of the playing panel, with its pose's still picture. */
 export interface LiveActor {
   actor: ComicActor;
   order: PoseOrder;
@@ -154,6 +157,8 @@ export class ComicRigGame {
     /** The poses in a skin, in their champion's own look. */
     private readonly ownLooks: PoseOrder[],
     private readonly makers: ReadonlyMap<string, RigMaker>,
+    /** What they wear, by its picture's name. */
+    private readonly worn: ReadonlyMap<string, HTMLImageElement>,
     private readonly things: ReadonlyMap<string, HTMLCanvasElement>,
     private readonly pixels: RigPixels,
     /** Px a rig unit each figure is painted at (painted-size.ts). */
@@ -169,7 +174,7 @@ export class ComicRigGame {
     const Phaser: typeof PhaserLib = await loadPhaser();
     const unique = uniquePoses(orders);
     const sizes = paintedSizes(orders, zoom);
-    const ownLooks = uniquePoses(unique.filter((o) => o.skin).map(inOwnLook));
+    const ownLooks = uniquePoses(unique.filter(hasMoreOn).map(inOwnLook));
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
@@ -205,12 +210,15 @@ export class ComicRigGame {
       callbacks: { postBoot: (booted) => capGameFrames(booted) },
     });
     const parts = championParts(unique, sizes, ownLooks, OWN_LOOK_ZOOM);
-    const [scene, makers, things] = await Promise.all([
+    const [scene, makers, worn, things] = await Promise.all([
       loaded.then(async (scene) => {
         await paintParts(parts, pixels);
         return scene;
       }),
       rigMakers(unique),
+      loadPictures(
+        unique.flatMap((o) => (o.glasses ? glassesPictures(o.glasses) : [])),
+      ),
       thingsInHand(unique),
     ]);
     phaserGame.loop.sleep();
@@ -221,6 +229,7 @@ export class ComicRigGame {
       unique,
       ownLooks,
       makers,
+      worn,
       things,
       pixels,
       sizes,
@@ -239,7 +248,11 @@ export class ComicRigGame {
         });
     if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
     const thing = order.has && this.things.get(order.has.picture);
-    const whole = thing ? withThing(maker, order.has!, thing) : maker;
+    const holding = thing ? withThing(maker, order.has!, thing) : maker;
+    const dressed = order.glasses
+      ? withGlasses(holding, order.glasses, this.worn)
+      : holding;
+    const whole = order.stars ? withStars(dressed) : dressed;
     return whole(this.scene, index * CAST_DEPTH, order);
   }
 
@@ -273,7 +286,7 @@ export class ComicRigGame {
       }),
     );
     for (const o of this.unique)
-      if (o.skin) {
+      if (hasMoreOn(o)) {
         const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
         Object.assign(stills.get(poseKey(o))!, { figure, stance });
       }
@@ -474,9 +487,12 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
+          arms: f.arms,
+          worn: f.worn,
           wide,
           bears: f.bears,
           asleep: f.asleep,
+          ms,
         },
         x,
         y,
@@ -506,7 +522,10 @@ export class ComicRigGame {
     for (const c of p.cast) c.last = Infinity;
   }
 
-  /** Stop the playing panel: its rigs go, the loop sleeps. */
+  /**
+   * Stop the playing panel: its rigs go, the loop sleeps. Its stills show
+   * again, standing where they end, and so do their shadows.
+   */
   stop() {
     const p = this.playing;
     if (!p) return;
@@ -514,6 +533,7 @@ export class ComicRigGame {
     p.watch.disconnect();
     for (const c of p.cast) {
       c.rig.destroy();
+      if (c.shade) restShade(c.shade, c.actor);
       c.whole?.destroy();
     }
     this.game.loop.sleep();

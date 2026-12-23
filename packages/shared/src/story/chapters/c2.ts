@@ -105,8 +105,13 @@ export const CHAPTER_2: StoryChapter = {
       kind: "ffa",
       place: { court: "frostbite-lake" },
       foes: [
-        { champion: "glacelle", level: "easy" },
-        { champion: "pangrove", level: "easy", echo: true },
+        { champion: "glacelle", level: "easy", encoreHealth: 1.1 },
+        {
+          champion: "pangrove",
+          level: "easy",
+          encoreHealth: 1.1,
+          echo: true,
+        },
       ],
       rounds: 2,
       goals: [

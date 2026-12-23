@@ -80,6 +80,15 @@ describe("Nobody Leaves on the HUD", () => {
     resetStoryLines();
   });
 
+  // The bar went on reading PANICKING over a king at peace.
+  it("reads SAFE AND SOUND once the king sits on the fifth island", () => {
+    const { a, view } = phase();
+    a.raid.story!.rescue!.king = undefined;
+    expect(view().title).toBe("TIDELOTL · PANICKING");
+    a.raid.story!.rescue!.islandAt = a.time;
+    expect(view().title).toBe("TIDELOTL · SAFE AND SOUND");
+  });
+
   it("reads PANICKING and the phase's line, then whom to pop", () => {
     const { a, seal, view } = phase();
     seal(1200, 300);
@@ -147,6 +156,22 @@ describe("a sealed friend's name", () => {
   it("is always there for a friend who isn't sealed", () => {
     const { a } = phase();
     expect(keeperPlate(a.snapshot(), "p1", DRAWN)).toBe(1);
+  });
+
+  it("go once the fifth island is up, and yours stays", () => {
+    const { a } = phase();
+    const rescue = a.raid.story!.rescue!;
+    a.raid.prisons = [];
+    const plate = (id: string) => keeperPlate(a.snapshot(), id);
+    expect(plate("p1")).toBe(1);
+    rescue.king = undefined;
+    rescue.islandAt = a.time;
+    expect(plate("p1")).toBe(1);
+    a.time += 0.2;
+    expect(plate("p1")).toBeCloseTo(0.5);
+    a.time += 1;
+    expect(plate("p1")).toBe(0);
+    expect(plate(rescue.you)).toBe(1);
   });
 });
 

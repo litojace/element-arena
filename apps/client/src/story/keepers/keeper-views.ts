@@ -8,6 +8,8 @@ import { CRAGMUFF_VIEW } from "./cragmuff";
 import { INKPURR_VIEW } from "./inkpurr";
 import type { KeeperView } from "./keeper-view";
 import { LUMIWICK_VIEW } from "./lumiwick";
+import { PRISMELL_VIEW } from "./prismell";
+import { SNOOZAKU_VIEW } from "./snoozaku";
 import { TIDELOTL_VIEW } from "./tidelotl";
 
 export const KEEPER_VIEWS: Partial<Record<RaidBossId, KeeperView>> = {
@@ -15,4 +17,6 @@ export const KEEPER_VIEWS: Partial<Record<RaidBossId, KeeperView>> = {
   emberwing: LUMIWICK_VIEW,
   tidewyrm: TIDELOTL_VIEW,
   gloomshade: INKPURR_VIEW,
+  somnara: SNOOZAKU_VIEW,
+  prismatail: PRISMELL_VIEW,
 };

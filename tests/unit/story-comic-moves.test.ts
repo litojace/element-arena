@@ -18,6 +18,7 @@ import {
   asleepAt,
   facingAt,
   finalFacing,
+  inHand,
   motionEnds,
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
@@ -250,6 +251,43 @@ describe("a picture that comes, slides and goes", () => {
       props: [{ picture: "shallows-lantern", spot: SPOT, until: 3000 }],
     };
     expect(motionEnds(panel)).toBe(3600);
+  });
+});
+
+describe("a thing handed over in a panel", () => {
+  const PANEL: ComicPanel = {
+    backdrop: "arena-day",
+    width: 1,
+    ms: 2000,
+    actors: [],
+  };
+  const thing = { picture: "shallows-order", x: 0, up: 20, width: 20 } as const;
+
+  it("is in one pair of hands at a time, in a still in the last", () => {
+    const gave = { ...thing, until: 900 },
+      took = { ...thing, from: 900 };
+    for (const ms of [0, 899, 900, 5000])
+      expect([ms, inHand(gave, ms), inHand(took, ms)]).toEqual([
+        ms,
+        ms < 900,
+        ms >= 900,
+      ]);
+    expect([inHand(gave), inHand(took), inHand(thing)]).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it("keeps its panel playing until it is", () => {
+    const late = (has: ComicActor["has"]) =>
+      motionEnds({
+        ...PANEL,
+        actors: [{ who: "tidefin", pose: "idle", spot: SPOT, has }],
+      });
+    expect(late(thing)).toBe(2000);
+    expect(late({ ...thing, until: 2600 })).toBe(2600);
+    expect(late({ ...thing, from: 2700 })).toBe(2700);
   });
 });
 

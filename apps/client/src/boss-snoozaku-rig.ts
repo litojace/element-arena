@@ -17,9 +17,20 @@ import {
   snoozakuPose,
   type Phase,
   type SnoozakuCue,
+  type SnoozakuPose,
 } from "./boss-snoozaku";
 
 export const SNOOZAKU_ATLAS = "snoozaku-atlas";
+/**
+ * Seen close, in a comic: painted twice as sharp, but only from the front
+ * and the side, and without what only a fight shows. A texture of its own.
+ */
+const CLOSE_ATLAS = "snoozaku-atlas-close";
+const CLOSE_NEEDS = (piece: string) =>
+  !/^(body|legs4|leg|paws|head|cap|trunk|eyes|mouth)_[134]|^(over|leg)_|slam$/.test(
+    piece,
+  );
+type AtlasKey = typeof SNOOZAKU_ATLAS | typeof CLOSE_ATLAS;
 
 export interface SnoozakuLook extends Omit<SnoozakuCue, "stride" | "speed"> {
   /** The boss's position in the graphics layer (the floor is FEET below). */
@@ -28,6 +39,10 @@ export interface SnoozakuLook extends Omit<SnoozakuCue, "stride" | "speed"> {
   /** Where it faces (screen radians). */
   angle: number;
   gilded: boolean;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<SnoozakuPose>;
+  /** Drawn from the close atlas (prewarmCloseAtlas). */
+  close?: boolean;
 }
 
 type Frame = { w: number; h: number; q: number; ox: number; oy: number };
@@ -47,27 +62,36 @@ interface Rig {
   stride: number;
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
-const frames = new Map<string, Frame>();
+const frames: Record<AtlasKey, Map<string, Frame>> = {
+  [SNOOZAKU_ATLAS]: new Map(),
+  [CLOSE_ATLAS]: new Map(),
+};
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Paint the atlas now (while the battle loads), not on the first frame. */
 export const prewarmAtlas = (scene: Phaser.Scene, _phase?: Phase) => {
-  atlas(scene);
+  atlas(scene, SNOOZAKU_ATLAS);
 };
-function atlas(scene: Phaser.Scene) {
-  if (scene.textures.exists(SNOOZAKU_ATLAS)) return SNOOZAKU_ATLAS;
-  const A = buildAtlas(1) as {
+/** The same for a comic's close view. */
+export const prewarmCloseAtlas = (scene: Phaser.Scene) => {
+  atlas(scene, CLOSE_ATLAS);
+};
+function atlas(scene: Phaser.Scene, key: AtlasKey) {
+  if (scene.textures.exists(key)) return key;
+  const A = (
+    key === CLOSE_ATLAS ? buildAtlas(2, CLOSE_NEEDS) : buildAtlas(1)
+  ) as {
     pages: HTMLCanvasElement[];
     pieces: Record<string, Frame & { sx: number; sy: number }>;
   };
   const canvas = A.pages[0];
   // A plain image source (canvas-texture.ts): no pixel read-back.
-  const texture = addCanvasTexture(scene.textures, SNOOZAKU_ATLAS, canvas);
+  const texture = addCanvasTexture(scene.textures, key, canvas);
   for (const [name, p] of Object.entries(A.pieces)) {
     texture?.add(name, 0, p.sx, p.sy, p.w, p.h);
-    frames.set(name, { w: p.w, h: p.h, q: p.q, ox: p.ox, oy: p.oy });
+    frames[key].set(name, { w: p.w, h: p.h, q: p.q, ox: p.ox, oy: p.oy });
   }
-  return SNOOZAKU_ATLAS;
+  return key;
 }
 
 /**
@@ -91,9 +115,12 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
   rig.x = o.x;
   rig.y = o.y;
   rig.clock = o.time;
-  const P = snoozakuPose({ ...o, stride: rig.stride, speed: rig.speed });
+  const P = {
+    ...snoozakuPose({ ...o, stride: rig.stride, speed: rig.speed }),
+    ...o.pose,
+  };
   const placed = snoozakuPlacements(P, facing, phase, o.time, o.reduced);
-  const sheet = atlas(scene);
+  const sheet = atlas(scene, o.close ? CLOSE_ATLAS : SNOOZAKU_ATLAS);
   const SC = SNOOZAKU_SCALE;
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing);
@@ -119,7 +146,7 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     layer: Phaser.GameObjects.Container,
   ) => {
     for (const p of list) {
-      const f = frames.get(p.piece);
+      const f = frames[sheet].get(p.piece);
       if (!f) continue;
       let img = rig.images.get(p.key);
       if (!img) {

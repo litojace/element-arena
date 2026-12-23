@@ -213,7 +213,7 @@ export class EmberwingArena extends RaidArena {
     super.damage(target, amount, owner, ability);
     if (crash) {
       r.stagger = Math.min(100, r.stagger + MOON_STAGGER);
-      r.message = "Full Moon crashes into Lumiwick! +20 stagger";
+      this.news("Full Moon crashes into Lumiwick! +20 stagger");
     }
   }
   protected light(index: number, by: Fighter) {
@@ -565,7 +565,7 @@ export class EmberwingArena extends RaidArena {
           this.damage(p, E.dive.damage, boss.id);
           if (mirror) {
             r.stagger = Math.min(100, r.stagger + 20);
-            r.message = "Facet Guard reflects the dive! +20 stagger";
+            this.news("Facet Guard reflects the dive! +20 stagger");
           }
         }
       this.hitBy = undefined;

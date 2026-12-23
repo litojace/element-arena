@@ -13,7 +13,8 @@ import { lowestBob } from "../../animation/rig";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
-import type { Facing, ThingInHand } from "./comic-types";
+import type { Arms } from "./comic-timing";
+import type { Facing, ThingInHand, WornGlasses } from "./comic-types";
 import type { Stance } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
@@ -32,18 +33,30 @@ export interface PoseOrder {
   emptyHands?: boolean;
   /** Only its shape (ComicActor.silhouette). */
   silhouette?: boolean;
+  /** Its yuzu has a stripe burned across it (ComicActor.singed). */
+  singed?: boolean;
   /** Without its skin's effects (ComicActor.noEffects). */
   noEffects?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** In a dark edge (ComicActor.edged). */
   edged?: true;
+  /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
+  tilt?: number;
+  /** Left for right (ComicActor.mirrored). */
+  mirrored?: boolean;
   /** The side an arm holds on at (ComicActor.grips). */
   grips?: 1 | -1;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
+  /** Its arms at the panel's end, if one is held out to the last. */
+  arms?: Arms;
   /** It bears something up at the panel's end (ComicActor.bears). */
   bears?: boolean;
+  /** The sunglasses it wears (ComicActor.glasses). */
+  glasses?: WornGlasses;
+  /** Stars go round over its head (ComicActor.stars). */
+  stars?: boolean;
   /** What it has with it (ComicActor.has). */
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
@@ -60,11 +73,14 @@ export const facingsOf = ({
   ...new Set([facing, ...turnsFrom]),
 ];
 
-/** `order` in the champion's own look: what its skin is sized by. */
+/** `order` in the champion's own look and no stars: what it is sized by. */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
+  stars: undefined,
 });
+/** Whether its picture holds more than what it is sized by. */
+export const hasMoreOn = (order: PoseOrder) => !!order.skin || !!order.stars;
 
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
@@ -78,12 +94,20 @@ export const poseKey = (p: PoseOrder) =>
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
     p.silhouette ? "silhouette" : "",
+    p.singed ? "singed" : "",
     p.noEffects ? "no-effects" : "",
     p.light ?? "",
     p.edged ? "edged" : "",
+    p.tilt ?? 0,
+    p.mirrored ? "mirrored" : "",
     p.grips ?? "",
     p.crest ?? "",
+    p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.bears ? "bears" : "",
+    p.glasses
+      ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0},${p.glasses.crooked ?? 0}`
+      : "",
+    p.stars ? "stars" : "",
     p.mood ?? "",
     p.asleep ? "asleep" : "",
     p.has ? JSON.stringify(p.has) : "",
@@ -217,7 +241,12 @@ export function poseFor(
   order: PoseOrder,
   move: AnimationState,
   speed: number,
-  { mood, crest, asleep }: Pick<RigFrame, "mood" | "crest" | "asleep">,
+  {
+    mood,
+    crest,
+    asleep,
+    arms,
+  }: Pick<RigFrame, "mood" | "crest" | "asleep" | "arms">,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -230,6 +259,8 @@ export function poseFor(
     victory: move === "victory",
     sit: move === "sit",
     crest,
+    reach: arms?.near,
+    offer: arms?.free,
     shell: order.shell,
     mood,
     asleep,
@@ -266,6 +297,7 @@ export function holdStill(
         speed: 0,
         mood: order.mood,
         crest: order.crest,
+        arms: order.arms,
         bears: order.bears ? 1 : undefined,
         asleep: order.asleep,
       },

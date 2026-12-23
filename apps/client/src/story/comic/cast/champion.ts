@@ -1,19 +1,28 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
-import { rigAssets, type RigAsset } from "../../../animation/assets";
+import {
+  partLayout,
+  rigAssets,
+  type RigAsset,
+} from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
 import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
 import { facingsOf, poseFor, type PoseOrder } from "../comic-actors";
+import { glassesOnChampion } from "./champion-glasses";
 import { emptyHandedAssets } from "./empty-hands";
-import type { ComicRig, RigMaker } from "./guest";
+import { singedAssets } from "./singed-yuzu";
+import {
+  ART_PER_RIG_UNIT,
+  FIGURE_MIDDLE,
+  tiltOf,
+  type ComicRig,
+  type RigMaker,
+} from "./guest";
 
 /** Longer than sitting down takes (animation/champion-sits.ts). */
 const SEATED_MS = 1000;
-
-/** The rig draws its art at half size (rig.ts): art units a rig unit. */
-const ART_PER_RIG_UNIT = 2;
 
 /** The arm nearest the reader, in its parts' keys (rigKey in assets.ts). */
 const NEAR_ARM = /^rig-[a-z]+-(down|left|right|up)-armR\b/;
@@ -24,14 +33,18 @@ export interface ChampionArt {
   zoom: number;
 }
 
+/** What of a pose its textures depend on. */
+type Look = Pick<PoseOrder, "skin" | "emptyHands" | "singed">;
+
+/** Its own look, or its skin, with what a comic changes in the drawing. */
+function drawnAssets(champion: CharacterId, look: Look) {
+  if (look.emptyHands) return emptyHandedAssets(champion);
+  if (look.singed) return singedAssets(champion);
+  return rigAssets(champion, look.skin);
+}
 /** The textures a pose's champion is drawn with. */
-export const championAssets = (
-  champion: CharacterId,
-  { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
-) => {
-  const own = emptyHands
-    ? emptyHandedAssets(champion)
-    : rigAssets(champion, skin);
+export const championAssets = (champion: CharacterId, look: Look) => {
+  const own = drawnAssets(champion, look);
   return [...own, ...seatedAssets(own)];
 };
 
@@ -48,24 +61,35 @@ export const facingAssets = (
 const facingKey = (champion: CharacterId, facing: string) =>
   `rig-${champion}-${facing}-`;
 
-/** The rig keeps the look it was given: a pose has no skin for these hands. */
-class EmptyHandedRig extends FighterRig {
+/** The rig keeps the drawing it was given: a pose has no skin for that. */
+class RedrawnRig extends FighterRig {
   override wear() {}
 }
 
 export const championRig =
   (
     champion: CharacterId,
-    look: Pick<PoseOrder, "skin" | "emptyHands">,
+    look: Look,
     { pixels, zoom }: ChampionArt,
   ): RigMaker =>
   (scene, depth, order): ComicRig => {
     const assets = championAssets(champion, look);
-    const Rig = look.emptyHands ? EmptyHandedRig : FighterRig;
+    const Rig = look.emptyHands || look.singed ? RedrawnRig : FighterRig;
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
     const shown = facingAssets(assets, champion, new Set(facingsOf(order)));
+    /** Where glasses lie on it, whichever way it looks. */
+    const worn = new Map(
+      facingsOf(order).map((f) => [
+        f,
+        glassesOnChampion(champion, f, look.skin),
+      ]),
+    );
+    let { facing } = order;
+    const head = partLayout(champion, "head", order.facing, look.skin);
+    /** From the joint its head turns on up to its top, rig units. */
+    const crown = (head.originY * head.box[3]) / ART_PER_RIG_UNIT;
     return {
       parts: shown.map(({ key }) => ({
         key,
@@ -84,8 +108,36 @@ export const championRig =
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
         drawn = true;
-        rig.root.setScale(scale);
+        ({ facing } = order);
+        rig.root.setScale(order.mirrored ? -scale : scale, scale);
         rig.render(poseFor(order, held, speed, frame), x, y, now, alpha, false);
+        const tilt = tiltOf(order);
+        if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
+      },
+      glassesOn() {
+        const on = worn.get(facing);
+        const over = on && rig.picture(on.part);
+        if (!over) return [];
+        const c = Math.cos(over.rotation),
+          s = Math.sin(over.rotation);
+        return on.at.map(({ x, y, flip, turn }) => ({
+          over,
+          x: over.x + c * x - s * y,
+          y: over.y + s * x + c * y,
+          rotation: over.rotation + turn,
+          width: on.width,
+          flip,
+        }));
+      },
+      crownOn() {
+        const head = rig.picture("head");
+        if (!head) return undefined;
+        const turn = head.rotation;
+        return {
+          root: head.parentContainer,
+          x: head.x + Math.sin(turn) * crown,
+          y: head.y - Math.cos(turn) * crown,
+        };
       },
       underArm(image) {
         const { list } = rig.root;

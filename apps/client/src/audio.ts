@@ -87,7 +87,7 @@ function limiter(ctx: AudioContext, threshold: number) {
   return node;
 }
 /** The ratio a call plays at: its own pitch, and a little chance on top. */
-const callPitch = (call: SoundCall) =>
+export const callPitch = (call: Pick<SoundCall, "pitch" | "vary">) =>
   (call.pitch ?? 1) * (call.vary ? 0.97 + Math.random() * 0.06 : 1);
 /** How long a sound cut short takes to fall silent (s): no click. */
 const CUT_FADE = 0.05;

@@ -342,12 +342,17 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             out.push(`lettering breaks inside a word: ${said} (at ${k})`);
         }
       }
-      // A caption clear of the things pinned up under it.
-      for (const c of panel.querySelectorAll(".sc-caption")) {
+      // A caption clear of the things pinned up under it. (One that is on its
+      // way out by then is not under it: chapter 3's yawn rolls past first.)
+      const ms = (e: HTMLElement, name: string, none: number) =>
+        parseFloat(e.style.getPropertyValue(name)) || none;
+      for (const c of panel.querySelectorAll<HTMLElement>(".sc-caption")) {
         const range = document.createRange();
         range.selectNodeContents(c);
         const a = range.getBoundingClientRect();
         for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
+          const timed = p.closest<HTMLElement>(".sc-timed") ?? p;
+          if (ms(timed, "--go", Infinity) <= ms(c, "--at", 0)) continue;
           const d = R(p);
           if (
             a.left < d.right + 3 &&
@@ -446,8 +451,12 @@ export function shadowProblems(page: Page) {
         '.sc-shade[data-who="you"]',
       );
       if (!shade) {
-        // A panel with no shadow at all means it: its ground tips.
-        if (panel.querySelector(".sc-shade"))
+        // Not where it has walked off by itself, up a wall; and a panel with
+        // no shadow at all means it: its ground tips.
+        if (
+          panel.querySelector(".sc-shade") &&
+          !panel.querySelector('.is-silhouette[data-who="you"]')
+        )
           out.push(`panel ${i}: no shadow under you`);
         return;
       }
@@ -534,10 +543,11 @@ export async function checkEveryPage(
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
     // Its cast plays live: a panel whose rigs can't start keeps its stills,
-    // and only the page's console says so.
+    // and only the page's console says so. (A memory and a photo are their
+    // stills: comic-stage.ts, play.)
     await expect(
       page.locator(
-        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory):not(.is-live)",
+        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory, .is-photo, .is-live)",
       ),
       `${name} ${id}: stills only`,
     ).toHaveCount(0);

@@ -27,7 +27,7 @@ export const STORY_HEIGHTS_SOUNDS = {
   "story-great-snore": { url: greatSnoreUrl, gain: 0.143 },
   "story-hand-bell": { url: handBellUrl, gain: 0.073 },
   "story-hop": { url: hopUrl, gain: 0.039 },
-  "story-muffled": { url: muffledUrl, gain: 0.012 },
+  "story-muffled": { url: muffledUrl, gain: 0.017 },
   "story-pound": { url: poundUrl, gain: 0.035 },
   "story-smack": { url: smackUrl, gain: 0.037 },
   "story-sniff": { url: sniffUrl, gain: 0.063 },

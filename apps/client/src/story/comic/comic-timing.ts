@@ -14,6 +14,7 @@ import type {
   ComicActor,
   ComicPanel,
   Facing,
+  ThingInHand,
 } from "./comic-types";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
@@ -22,6 +23,7 @@ export const DEFAULT_CAMERA: {
   from: CameraShot;
   to: CameraShot;
   ms: number;
+  at?: number;
 } = {
   from: { x: 0, y: 0, zoom: 1.02 },
   to: { x: 0, y: 0, zoom: 1.06 },
@@ -37,6 +39,11 @@ export const cameraOf = (panel: ComicPanel) => panel.camera ?? DEFAULT_CAMERA;
 export const shotCovers = (s: CameraShot) =>
   s.zoom >= 1 + (2 * Math.max(Math.abs(s.x), Math.abs(s.y))) / 100 - 1e-9;
 
+/** Ease in and out: gentle at both ends. */
+export const easeInOut = (k: number) => {
+  const t = Math.min(1, Math.max(0, k));
+  return t * t * (3 - 2 * t);
+};
 /**
  * Where a point of the picture (px from the panel's top left, before the
  * camera) shows on a panel of `width` by `height` px at `shot`: the camera
@@ -86,15 +93,22 @@ const picturesOf = (panel: ComicPanel): PictureTiming[] => [
 
 /** When everything in the panel has started and landed (its motion ends). */
 export function motionEnds(panel: ComicPanel) {
-  const ends = [panel.ms];
+  const camera = cameraOf(panel);
+  // (A camera that starts late ends late; one that starts at once may
+  // drift on under the words.)
+  const ends = [panel.ms, camera.at ? camera.at + camera.ms : 0];
   for (const a of panel.actors) {
     if (a.walkIn) ends.push(a.walkIn.ms);
-    for (const s of [a.rise, a.comes, a.leaves, ...(a.legs ?? [])])
+    for (const s of [a.rise, a.fall, a.comes, a.leaves, ...(a.legs ?? [])])
       if (s) ends.push(s.at + s.ms);
+    if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const t of a.turns ?? []) ends.push(t.at);
+    if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);
+    if (a.glasses?.at) ends.push(a.glasses.at + GLASSES_MS);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
+    for (const at of a.pounds ?? []) ends.push(at + POUND.press + POUND.lift);
     for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
@@ -159,6 +173,10 @@ export interface ActorFrame {
   asleep: boolean;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
+  /** How far its arms are held out now, if the data says so. */
+  arms?: Arms;
+  /** How far its sunglasses have come into view, 0 to 1, if it wears any. */
+  worn?: number;
   /** How far down it is, bearing something up, 0 to 1 (ComicActor.bears). */
   bears?: number;
 }
@@ -192,6 +210,87 @@ export function crestAt(a: ComicActor, ms: number): number | undefined {
   return a.crest.lean * k;
 }
 
+/** How far each arm swings out over its pose, radians (AnimationPose). */
+export interface Arms {
+  near: number;
+  free: number;
+}
+
+type Reach = NonNullable<ComicActor["reach"]>;
+/** An actor's arms once its panel is over: out, if nothing takes them back. */
+export function armsAtRest(a: ComicActor): Arms | undefined {
+  if (!a.reach || a.reach.until !== undefined) return undefined;
+  const { by, free } = a.reach;
+  return free ? { near: 0, free: by } : { near: by, free: 0 };
+}
+
+/** How long an arm takes to swing out, and back, ms. */
+const REACH_MS = 600;
+
+/** How far an arm is held out at `ms`. */
+function reachAt(reach: Reach, ms: number): number {
+  const { by, at, until } = reach;
+  const out = easeInOut((ms - at) / REACH_MS);
+  const back =
+    until === undefined ? 0 : easeInOut((ms - until + REACH_MS) / REACH_MS);
+  return by * (out - back);
+}
+
+/** How long a pair of sunglasses takes to fade in, ms. */
+const GLASSES_MS = 260;
+
+/** How far an actor's sunglasses have come into view at `ms`. */
+export function wornAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.glasses) return undefined;
+  const { at } = a.glasses;
+  return at === undefined ? 1 : easeInOut((ms - at) / GLASSES_MS);
+}
+
+/** How far an actor's arms are held out at `ms`. */
+function armsAt(a: ComicActor, ms: number, still: boolean): Arms | undefined {
+  if (still || !(a.reach || a.pounds)) return armsAtRest(a);
+  const out = a.reach ? reachAt(a.reach, ms) : 0;
+  const mallet = poundAt(a, ms).arm;
+  return a.reach?.free
+    ? { near: mallet, free: out }
+    : { near: mallet + out, free: 0 };
+}
+
+/** A blow of a mallet: raised, brought down, held in the dough, lifted, ms. */
+const POUND = { raise: 340, strike: 110, press: 130, lift: 320 } as const;
+/** The arm's turns, radians: up beside its head, and level at its side. */
+const MALLET = { up: -0.32, down: 1.27 } as const;
+/** How high it hops with a blow, of its own height. */
+const POUND_HOP = 0.13;
+
+/** How far an actor's mallet arm turns, and how high it is off its feet. */
+export function poundAt(
+  a: ComicActor,
+  ms: number,
+): { arm: number; up: number } {
+  for (const hit of a.pounds ?? []) {
+    const raised = hit - POUND.strike,
+      pressed = hit + POUND.press;
+    if (ms <= raised - POUND.raise || ms >= pressed + POUND.lift) continue;
+    if (ms < raised) {
+      const k = easeInOut((ms - raised + POUND.raise) / POUND.raise);
+      return { arm: MALLET.up * k, up: POUND_HOP * k };
+    }
+    if (ms < hit) {
+      const k = ((ms - raised) / POUND.strike) ** 2;
+      return {
+        arm: MALLET.up + (MALLET.down - MALLET.up) * k,
+        up: POUND_HOP * (1 - k),
+      };
+    }
+    return {
+      arm: MALLET.down * (1 - easeInOut((ms - pressed) / POUND.lift)),
+      up: 0,
+    };
+  }
+  return { arm: 0, up: 0 };
+}
+
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
 export function moodAt(a: ComicActor, ms: number): Mood | undefined {
   let mood = a.mood;
@@ -209,6 +308,10 @@ export function heldAt(a: ComicActor, ms: number): AnimationState {
   for (const h of a.holds ?? []) if (h.at <= ms) pose = h.pose;
   return pose;
 }
+
+/** Whether a thing is in its hands `ms` into the panel (it may be handed on). */
+export const inHand = ({ from = 0, until }: ThingInHand, ms = Infinity) =>
+  ms >= from && (until === undefined || ms < until);
 
 /** Which way an actor looks at `ms`: its last turn by then, or its first way. */
 export function facingAt(a: ComicActor, ms: number): Facing {
@@ -283,13 +386,16 @@ export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
 
 /** Rig units a second a walk and a run play their cycles at. */
 const SPEED = { walk: 180, run: 320 };
+/** A blink off: the figure's own fade, and until its stars have landed. */
+const BLINK_FADE_MS = 200;
+const BLINK_MS = 1500;
 
 /**
  * An actor's frame at `ms`, given the frame before at `last` (so each beat
  * triggers once). Before its first beat a triggered pose stands idle.
  * With Reduce motion (`still`) it still changes pose, as the stages' rigs
- * do, but walks and rises in no steps: it stands at its place, and a rise
- * is a cut.
+ * do, but walks, rises and falls in no steps: it stands at its place, and a
+ * rise or a fall is a cut.
  */
 export function actorFrame(
   a: ComicActor,
@@ -312,6 +418,8 @@ export function actorFrame(
     mood: moodAt(a, ms),
     asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
+    arms: armsAt(a, ms, still),
+    worn: wornAt(a, ms),
     bears: bearsAt(a, still ? Infinity : ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
@@ -321,7 +429,8 @@ export function actorFrame(
     if (b.at <= ms && b.at > last) frame.trigger = b.pose;
     else if (b.at === 0 && last < 0 && ms >= 0) frame.trigger = b.pose;
   if (still) {
-    if (a.rise && ms < a.rise.at) frame.alpha = 0;
+    const enters = a.rise?.at ?? (a.fall ? a.fall.at + a.fall.ms : 0);
+    if (enters && ms < enters) frame.alpha = 0;
     return frame;
   }
   if (a.walkIn && ms < a.walkIn.ms) {
@@ -346,5 +455,23 @@ export function actorFrame(
     frame.alpha *= Math.min(1, Math.max(0, k * 2));
     frame.dy += 0.6 * (1 - easeOut(k));
   }
+  if (a.fall) {
+    const k = Math.min(1, Math.max(0, (ms - a.fall.at) / a.fall.ms));
+    // From just over the panel's top, as a thing falls: slowly, then fast.
+    const high = (100 - a.spot.bottom) * (1 - k * k);
+    frame.dy -= high / a.spot.height;
+    frame.aloft += high;
+    if (ms < a.fall.at) frame.alpha = 0;
+  }
+  if (a.pounds) {
+    const { up } = poundAt(a, ms);
+    frame.dy -= up;
+    frame.aloft += up * a.spot.height;
+  }
+  if (a.blinkOff)
+    frame.alpha *= Math.max(
+      0,
+      1 - Math.max(0, ms - a.blinkOff.at) / BLINK_FADE_MS,
+    );
   return frame;
 }

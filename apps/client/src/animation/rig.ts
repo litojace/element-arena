@@ -12,6 +12,7 @@ import {
 } from "../creature-profile";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
+import { turnAbout, type Point } from "./turn-about";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { expressionFor, squashFor } from "./expression";
 import {
@@ -55,6 +56,7 @@ import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
+import { TwinOrder } from "./twin-order";
 import {
   drawAnyParticle,
   stepParticle,
@@ -241,6 +243,8 @@ export function addParticle<T extends { held?: boolean }>(
   list.push(p);
 }
 
+/** Where a layer drawn in world coordinates stands. */
+const WORLD: Point = { x: 0, y: 0 };
 /** When a fighter blinks next: every three to seven seconds. */
 const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
 /** When one just come on screen first tilts its head. */
@@ -251,6 +255,8 @@ const UNSEEN_MS = 1000;
 export class FighterRig {
   readonly controller = new AnimationController();
   readonly root: Phaser.GameObjects.Container;
+  /** Keeps each wash and light right over its part. */
+  private readonly twins: TwinOrder;
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
@@ -307,8 +313,6 @@ export class FighterRig {
   private fxState: AnimationState = "idle";
   /** A twin of each part drawn in one flat colour over it (pose.wash). */
   private washes?: Map<Part, Phaser.GameObjects.Image>;
-  /** The facing the twins were last ordered for. */
-  private washDir = "";
   /** Light layers over glowing costume pieces, by texture key. */
   private glows?: Map<string, Phaser.GameObjects.Image>;
   /** Auralynx's ring keeps its phase when its speed or the scene clock changes. */
@@ -356,6 +360,7 @@ export class FighterRig {
         ?.key.slice(body.length) ?? "";
     for (const a of assets) this.layers.set(a.key, a);
     this.root = scene.add.container(0, 0);
+    this.twins = new TwinOrder(this.root);
     this.effects = battleCurves(scene.add.graphics());
     this.under = battleCurves(scene.add.graphics());
     this.halo = battleCurves(scene.add.graphics());
@@ -393,6 +398,10 @@ export class FighterRig {
     return this.layers.get(
       rigKey(this.character, dir, part, this.layersSuffix),
     );
+  }
+  /** A part's picture, just rendered: a comic lays sunglasses over the eyes. */
+  picture(part: Part) {
+    return this.images.get(part);
   }
   trigger(
     state: AnimationState,
@@ -432,6 +441,17 @@ export class FighterRig {
       halo: depth + RIG_TIER.halo,
       over: depth + RIG_TIER.front,
     });
+  }
+  /**
+   * Turn the whole fighter, just rendered, by `angle` radians about a point
+   * of the world: its body and every effect layer with it (a comic's
+   * sleeper lying down, a halo still round its head). After each render().
+   */
+  turn(pivot: Point, angle: number) {
+    turnAbout(this.root, this.root, pivot, angle);
+    for (const layer of [this.under, this.halo, this.effects])
+      turnAbout(layer, WORLD, pivot, angle);
+    this.rings?.turn(pivot, angle);
   }
   destroy() {
     this.root.destroy(true);
@@ -1127,6 +1147,15 @@ export class FighterRig {
           2 * inner - armR.rotation,
         );
     }
+    if (pose.reach) armR.rotation += pose.reach;
+    if (pose.offer) {
+      armL.rotation += pose.offer;
+      // Out from its side it would leave the body: its shoulder goes in and
+      // up under the cheek with it, and stays covered.
+      const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
+      armL.x += 5 * out;
+      armL.y -= 2 * out;
+    }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
     if (dir === "left") {
@@ -1363,17 +1392,12 @@ export class FighterRig {
           this.scene.add.image(0, 0, image.texture.key),
         );
         this.washes.set(part, twin);
-        this.root.add(twin);
+        this.twins.add(twin);
       }
-      this.washDir = "";
-    }
-    if (this.washDir !== this.dir) {
-      this.washDir = this.dir;
-      for (const [part, twin] of this.washes)
-        this.root.moveAbove(twin, this.images.get(part)!);
     }
     for (const [part, twin] of this.washes) {
       const image = this.images.get(part)!;
+      this.twins.seat(twin, image);
       if (twin.texture.key !== image.texture.key)
         twin.setTexture(image.texture.key);
       twin
@@ -1412,9 +1436,9 @@ export class FighterRig {
               this.scene.add.image(0, 0, l.key),
             ).setBlendMode("ADD");
             this.glows.set(l.key, twin);
-            this.root.add(twin);
+            this.twins.add(twin);
           }
-          this.root.moveAbove(twin, image);
+          this.twins.seat(twin, image);
           shown.add(l.key);
           twin
             .setOrigin(image.originX, image.originY)

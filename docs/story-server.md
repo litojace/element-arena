@@ -60,6 +60,15 @@ chapter's number, `<keeper>` its Keeper's name (`cragmuff`).
 | `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)           | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                  |
 | `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, `story.line.<key>` for each line, its bar     | a spread in each language's own file (`en.ts`, `vi.ts`…)         |
 | `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                       | `COMICS`, `comic/comics.ts` ([story-comics.md](story-comics.md)) |
+| Its own file                                             | What it holds                                                                                        | One line in                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests                                                   | `STORY_CHAPTERS`, `story/catalog.ts`                             |
+| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`                                                | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                       |
+| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers                                        | `STORY_KEEPERS`, `keepers/keepers.ts`                            |
+| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips                                     | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                        |
+| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)                                               | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                  |
+| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, its stages' and Keeper's (`story.name`, `why`, `win`, `sofar`), its fights' lines | a spread in each language's own file (`en.ts`, `vi.ts`…)         |
+| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                                                           | `COMICS`, `comic/comics.ts` ([story-comics.md](story-comics.md)) |
 
 Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`
@@ -223,6 +232,10 @@ time the game is opened, not before every try, and never to a player who
 just read the comic to its end (`opening-heard.ts`). The room's clock waits
 for "ready" already, so the server has no part in it: every briefing's
 button says it through `sayReady` (`battle/say-ready.ts`).
+
+A player who walks in as the very champion they meet there also hears that
+champion's twin line (`TWIN_LINES`, the same file), after the opening or
+alone, once as well.
 
 ### Someone to keep alive
 

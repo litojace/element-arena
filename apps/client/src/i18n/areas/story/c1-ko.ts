@@ -64,6 +64,10 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.gotLoose":
     "울림이 어긋나서 다 뛰쳐나왔어. 대련에서 한 번 이기면 얌전해져.",
 
+  // Why stage 2's fight happens, on its card: for who skips the comics.
+  "story.why.c1-t2":
+    "에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요!",
+
   // After stage 2.
   "story.ch1.planB.title": "플랜 B",
   "story.ch1.planB.fell":
@@ -239,12 +243,9 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuff가 자리에 앉아요.",
   "story.line.terradonBlocks": "Terradon: 흠. 맡겨 두렴.",
   "story.line.wombolderRams": "Wombolder: 저 기둥은 내가 맡을게!",
-  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1": "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요.",
-  "story.why.c1-t2":
-    "에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요!",
   "story.why.c1-t3":
     "Pangrove의 구멍 열두 개에서 에코를 내보내고 기둥에 올라가요.",
   "story.why.c1-t4":
@@ -256,7 +257,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t8": "원 안으로 들어가 함께 산을 떠받쳐요.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
-    "Cragmuff가 기둥에 들이받게 해서 지치게 해요. 싸움을 멈추면 그 원 안으로 들어가요.",
+    "Cragmuff가 기둥을 들이받게 해서 지치게 해요. 싸움을 멈추면 그 원 안으로 들어가요.",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c1.one":
     "Cragmuff는 혼자 산을 떠받치고 있었어요. 이제는 친구들이 함께 받쳐 줘요.",

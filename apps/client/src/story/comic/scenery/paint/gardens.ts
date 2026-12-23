@@ -21,6 +21,9 @@
  * - `gardens-copy-1` to `-13`: Inkpurr's copies on the roofs and hedges;
  * - `gardens-boat-far`, `-near`, `-wake`: Tidefin's rowboat, its two sides
  *   and the rings it makes as it stops;
+ * - `gardens-lane`: down in the maze (gardens-maze-lane.ts);
+ * - `gardens-gate`, `-dark`, `-hands`: the Yard's gate (gardens-gate.ts);
+ * - `gardens-row-window`, `gardens-doorway-lit`: Wick's lamp, lit;
  * - what stands near the eye in a close shot (gardens-close.ts);
  * - `-soft`: out of focus, behind a close shot.
  */
@@ -35,15 +38,21 @@ import {
   copyPicture,
 } from "../gardens-copies";
 import {
+  DOORWAY_LIGHT,
   ROW_LAMP,
   ROW_LIGHTS,
   ROW_STRAYS,
+  ROW_WINDOW,
   WIDE_LIGHTS,
   YARD_LIGHTS,
 } from "../gardens-lights";
 import { BOAT } from "./gardens-boat";
 import { CLOSE } from "./gardens-close";
 import { paintCopy, paintCrowd } from "./gardens-copies";
+import { FINALE } from "./gardens-finale";
+import { LANE } from "./gardens-maze-lane";
+import { GATE_PICTURES } from "./gardens-gate";
+import { WAITING } from "./gardens-waiting";
 import { PROPS } from "./gardens-props";
 import {
   rowFar,
@@ -51,10 +60,12 @@ import {
   rowSetDown,
   rowStrays,
   rowUnlit,
+  rowWindow,
   setDownLantern,
 } from "./gardens-row";
 import { teahouseRoom } from "./gardens-teahouse";
-import { doorwayUnlit, workshopWall } from "./gardens-walls";
+import { TOPIARY } from "./gardens-topiary";
+import { doorwayLit, doorwayUnlit, workshopWall } from "./gardens-walls";
 import { wideFar, wideLit, wideUnlit } from "./gardens-wide";
 import { hungOwn, hungWarm, yardFar, yardLit, yardUnlit } from "./gardens-yard";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
@@ -119,9 +130,11 @@ export const GARDENS_SET = {
     "gardens-row": whole(rowUnlit),
     "gardens-row-strays": cut(ROW_STRAYS, rowStrays),
     "gardens-row-lit": cut(ROW_LIGHTS, rowLit),
+    "gardens-row-window": cut(ROW_WINDOW, rowWindow),
     "gardens-row-lamp": cut(ROW_LAMP.light, rowSetDown),
     "gardens-row-lamp-own": cut(ROW_LAMP.lantern, setDownLantern),
     "gardens-doorway": { ...whole(doorwayUnlit), opaque: true },
+    "gardens-doorway-lit": cut(DOORWAY_LIGHT, doorwayLit),
     "gardens-workshop": { ...whole(workshopWall), opaque: true },
     "gardens-teahouse": { ...whole(teahouseRoom), opaque: true },
     "gardens-yard-far": { ...whole(yardFar), opaque: true },
@@ -135,11 +148,14 @@ export const GARDENS_SET = {
     ...BOAT,
     ...CLOSE,
     ...PROPS,
+    ...FINALE,
+    ...GATE_PICTURES,
+    ...WAITING,
+    ...LANE,
+    ...TOPIARY,
   },
   soft: {
     "gardens-far-soft": { from: "gardens-far", blur: 14 },
-    "gardens-row-far-soft": { from: "gardens-row-far", blur: 14 },
-    "gardens-row-soft": { from: "gardens-row", blur: 9 },
     "gardens-teahouse-soft": { from: "gardens-teahouse", blur: 9 },
     "gardens-wide-soft": { from: "gardens-wide", blur: 9 },
   },

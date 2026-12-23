@@ -67,6 +67,9 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.gotLoose":
     "ひびきがずれて、あちこちに出てきたんだ。一回勝てば、おとなしくなるよ。",
 
+  // Why stage 2's fight happens, on its card: for who skips the comics.
+  "story.why.c1-t2": "エコーは紫色の分身。静かに戦わないと、天井が落ちる！",
+
   // After stage 2.
   "story.ch1.planB.title": "プランB",
   "story.ch1.planB.fell": "プランAは順調だった。天井が頭に落ちてくるまでは。",
@@ -246,11 +249,9 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuffが腰を下ろした。",
   "story.line.terradonBlocks": "Terradon：うむ。わしに任せい。",
   "story.line.wombolderRams": "Wombolder：あの柱はオレの！",
-  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1": "ここでは必殺技なし。しーっ、山を起こさないで。",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder流のあいさつは、まず手合わせ。",
-  "story.why.c1-t2": "エコーは紫色の分身。静かに戦わないと、天井が落ちる！",
   "story.why.c1-t3": "Pangroveの十二個の穴からエコーを追い出して、柱に登ろう。",
   "story.why.c1-t4": "仲間と戦えるところを、Coach Cocoaに見せよう。",
   "story.why.c1-s2":

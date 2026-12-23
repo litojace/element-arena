@@ -14,20 +14,40 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
 - `trail/paint/`: the painters, build-time only.
   - `trail-frame.ts`: the chapter's stops and layout in painting units.
   - `trail-camera.ts`: the one camera (see "Perspective").
-  - `scene-specs.ts`: each place's items as data: kind, side of the road,
-    offset along it, setback, size, overlap group.
+  - `scene-item.ts`: how an item is laid along the road, as data: kind,
+    side of the road, offset along it, setback, size, overlap group.
   - `trail-placement.ts`: sets the items on the road's own curve, sized by
     depth, out of every stop's clear zone and inside each scene's span.
     Pure, so the test checks the same places the painter draws.
-  - `trail-props.ts`: each kind's footprint; `prop-paint.ts` paints each
-    kind, farthest first, with its contact shadow; `props/` holds the
-    built things, rock and materials.
-  - `trail-land.ts`: the far layer and the ground; `trail-road.ts` the
-    road and the Keeper's apron; `props/coliseum.ts` the Keeper's
-    Coliseum.
+  - `prop-paint.ts` paints each placed thing, farthest first, with its
+    contact shadow; `trail-road.ts` the road, in its place's material.
+  - `lands.ts`: which place each chapter's trail is painted in. A place is
+    a folder (`vale/`): `land.ts` the far layer and the ground,
+    `road-look.ts` what the road is made of, `shapes.ts` its kinds'
+    footprints, `draw.ts` how each kind is drawn, `scenes.ts` each scene's
+    items, and the built things of its own (`vale/coliseum.ts`, the
+    Keeper's Coliseum, `vale/apron.ts`, its paved walk).
   - All of it borrows the comic's painters and palette
     (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
     like the comic's Stonewool Vale: the same light, pen and materials.
+- `trail/paint/heights/`: Dozy Heights (chapter 4), at dusk: five floating
+  stones over a sea of cloud (`stones.ts`, which stops each carries, as
+  data), rope bridges and marble steps between them (`ways.ts`), more of
+  the town far off (`afar.ts`), and the Cloud Nest at the end (`nest.ts`).
+  Everything that stands has turf under it
+  (`tests/unit/story-trail-heights.test.ts`).
+- `trail/paint/promenade/`: Prism Promenade (chapter 5), from the night into
+  the Glare. `hour.ts` turns the light: true night outside the West Arch and
+  under it, midnight bright as noon by the second stage, faint stars to the
+  end. The sky's high part stays deep enough for the map's title to read at
+  3:1. `gate.ts` is the arch, `hall.ts` the Keeper's hall and its wings,
+  `court.ts` the Lancer's Court, `palm.ts` a palm drawn for the trail's
+  size, `town.ts` the lawn, canal and hedge, `way.ts` where the paving lies.
+  Its shade falls away from the hall's doors (`shades.ts`), not east as
+  elsewhere; `light.ts` is its lamps and the doors' light.
+  `tests/unit/story-trail-promenade.test.ts` keeps everything on the paving.
+- `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
+  on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
   hash and the stops each trail was painted for (its opening comic and its
   stages).
@@ -48,7 +68,7 @@ of a kind overlapping a little, the nearer in front:
   picture is nearer: things there are bigger (`depthScale`) and clearer.
   Higher up they are smaller and hazier (`hazeAt`). The road narrows as it
   recedes.
-- One light: the low western sun. Every prop has a contact shadow falling
+- One light in a place: the low western sun (chapter 5: the Keeper's doors). Every prop has a contact shadow falling
   east, longer farther off, all cast in one soft layer.
 - Scenery follows the road. Tall things stand on its far shoulder, and the
   near shoulder keeps to low things that never hide the road or a stop.
@@ -101,6 +121,10 @@ are decoded, fading in (never ink before the painting).
 | `trail-<c>-far`    | 2880 × 619              | sky with the low western sun, far range, red mesas (opaque)     |
 | `trail-<c>-ground` | the trail's width × 619 | hills, plain, every stop's scene, the road, grass along the cut |
 
+A window far wider than tall (1920×500, 3840×1080) sees past the far
+picture's end: the view shows the same picture again there, mirrored
+(`.wt-far-pic.is-past`), so its edge meets itself with no seam.
+
 The sky also shows the comic's `vale-clouds` (drifting, 97 s, fading at
 its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 (width × height × 4, not measured in a memory dump): far 7.1 MB, chapter
@@ -108,7 +132,13 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 
 ## Adding a chapter
 
-Give its opening comic and each of its stages a place in `TRAIL_SCENES`. For a new place, add
-its items in `scene-specs.ts`, and any new kind of thing in
-`trail-props.ts` and `prop-paint.ts`. Then paint, and run the test: an item
-that finds no room clear of the stops is listed there.
+1. Give its opening comic and each of its stages a place in
+   `TRAIL_SCENES`.
+2. Make its place's folder in `trail/paint/` (as `vale/`), and name it in
+   `lands.ts`. Its kinds join `trail-props.ts` and `prop-paint.ts`, its
+   scenes `scene-specs.ts`, one line each. A comic prop is painted at its
+   own size and drawn down (`comic-prop.ts`).
+3. Name what moves over its sky in `trail-pictures.ts` (`OVERHEAD`): its
+   comic's clouds, birds by day.
+4. Paint, and run the test: an item that finds no room clear of the stops
+   is listed there.

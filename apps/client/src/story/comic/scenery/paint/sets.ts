@@ -34,8 +34,14 @@ import { GARDENS_SET } from "./gardens";
 import { HOLLOW_SET } from "./hollow";
 import { PEAKS_SET } from "./peaks";
 import { SKY_TERRACE_SET } from "./sky-terrace";
+import { CLUES_SET } from "./clues";
 import { CANYON_SET } from "./canyon";
 import { CARD_SET } from "./card";
+import { DOZY_HEIGHTS_SET } from "./dozy-heights";
+import { PLAZA_SET } from "./plaza";
+import { LUMIWICK_SHAPE_SET } from "./lumiwick-shape";
+import { PRISMELL_SHAPE_SET } from "./prismell-shape";
+import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
 import { GATE_SET } from "./gate";
@@ -47,10 +53,28 @@ import { SHUTTERS_SET } from "./shutters";
 import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
 import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
+import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 import { WISH_WALL_SET } from "./wish-wall";
+import { ATRIUM_DOORS_SET } from "./atrium-doors";
+import { ATRIUM_FRONT_SET } from "./atrium-front";
+import { ATRIUM_NIGHT_SET } from "./atrium-night";
+import { GLASSES_BASKET_SET } from "./glasses-basket";
+import { DOJO_SET } from "./dojo";
+import { KINGFISHER_LENS_SET } from "./kingfisher-lens";
+import { LANCERS_COURT_SET } from "./lancers-court";
+import { LENS_CUSHION_SET } from "./lens-cushion";
+import { MIRROR_GARDEN_SET } from "./mirror-garden";
+import { PHOTO_SHOOT_SET } from "./photo-shoot";
+import { PLAZA_NIGHT_SET } from "./plaza-night";
+import { PRISM_LANCES_SET } from "./prism-lances";
+import { PROMENADE_SET } from "./promenade";
+import { SHADE_SET } from "./shade";
+import { SHADE_DUSK_SET } from "./shade-dusk";
+import { SUN_ATRIUM_SET } from "./sun-atrium";
+import { WORN_GLASSES_SET } from "./worn-glasses";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
@@ -68,6 +92,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   CAMP_SET,
   HOLLOW_SET,
   WELL_SET,
+  HUM_SET,
   ARENA_SET,
   SQUARE_SET,
   PEAKS_SET,
@@ -84,7 +109,14 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   FESTIVAL_GIFTS_SET,
   KIOSK_SET,
   STORM_TWINS_SHAPE_SET,
+  PLAZA_SET,
+  DOZY_HEIGHTS_SET,
+  CLUES_SET,
+  INKPURR_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
+  SNOOZAKU_SHAPE_SET,
+  LUMIWICK_SHAPE_SET,
+  PRISMELL_SHAPE_SET,
   ARENA_PILLAR_SET,
   BELONGINGS_SET,
   BOARD_SET,
@@ -95,9 +127,25 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   GATE_SET,
   HEIGHTS_SET,
   HOLES_SET,
-  HUM_SET,
   PEBBLES_SET,
   RUBBLE_SET,
   SHUTTERS_SET,
   SPIRE_VIEW_SET,
+  ATRIUM_DOORS_SET,
+  ATRIUM_FRONT_SET,
+  ATRIUM_NIGHT_SET,
+  GLASSES_BASKET_SET,
+  DOJO_SET,
+  KINGFISHER_LENS_SET,
+  LANCERS_COURT_SET,
+  LENS_CUSHION_SET,
+  MIRROR_GARDEN_SET,
+  PHOTO_SHOOT_SET,
+  PLAZA_NIGHT_SET,
+  PRISM_LANCES_SET,
+  PROMENADE_SET,
+  SHADE_SET,
+  SHADE_DUSK_SET,
+  SUN_ATRIUM_SET,
+  WORN_GLASSES_SET,
 ];

@@ -25,8 +25,8 @@ export const CUE_FILES = [
   GARDENS_CUES,
   HEIGHTS_CUES,
   PLAZA_CUES,
-  PEAKS_CUES,
   PROMENADE_CUES,
+  PEAKS_CUES,
   COILWORKS_CUES,
 ] as const;
 
@@ -39,8 +39,8 @@ const ALL = {
   ...GARDENS_CUES,
   ...HEIGHTS_CUES,
   ...PLAZA_CUES,
-  ...PEAKS_CUES,
   ...PROMENADE_CUES,
+  ...PEAKS_CUES,
   ...COILWORKS_CUES,
 } satisfies Record<string, CueSpec>;
 

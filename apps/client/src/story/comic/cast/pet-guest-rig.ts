@@ -9,6 +9,7 @@ import {
   type PetSkin,
 } from "../../../../../../packages/shared/src/pets";
 import type { AnimationState } from "../../../animation/controller";
+import { turnAbout } from "../../../animation/turn-about";
 import { addCanvasTexture } from "../../../canvas-texture";
 import { PET_VIEWS, type PetView } from "../../../pets/pet-art";
 import {
@@ -34,7 +35,14 @@ import { canvasOf } from "../scenery/picture-canvas";
 import { loadPictures } from "../scenery/pictures";
 import type { Carried } from "./carried";
 import { closedEyes, type Closed } from "./closed-eyes";
-import type { ComicRig, RigMaker, RigPart } from "./guest";
+import type { GlassesPlace } from "./sunglasses";
+import {
+  FIGURE_MIDDLE,
+  tiltOf,
+  type ComicRig,
+  type RigMaker,
+  type RigPart,
+} from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: a villager stands small in its panel. */
@@ -83,6 +91,8 @@ class PetGuest implements ComicRig {
   private readonly order: GuestPart[] = [];
   private last = 0;
   lift = 0;
+  /** Why its eyes are closed now, if they are. */
+  private closed?: Closed;
   /** In a bubble: it bobs, its feet on nothing. */
   private readonly floats: boolean;
   private heldSince = 0;
@@ -126,7 +136,8 @@ class PetGuest implements ComicRig {
     return image;
   }
   /** What shows of a part: itself, or for eyes that are closed, their lids. */
-  private shown(part: GuestPart, closed: Closed | undefined) {
+  private shown(part: GuestPart) {
+    const { closed } = this;
     if (!closed || part.layer !== "eyes") return this.images.get(part)!;
     const made = this.lids[closed];
     let lids = made.get(part);
@@ -184,8 +195,8 @@ class PetGuest implements ComicRig {
       view,
       look: 0,
     });
-    const closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
-    if (closed) this.anim.pose.eyes.sy = 1;
+    this.closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
+    if (this.closed) this.anim.pose.eyes.sy = 1;
     if (this.floats)
       FEET_IN_TURN.forEach((foot, i) => {
         const turn = now / PADDLE.ms + i / FEET_IN_TURN.length;
@@ -196,7 +207,7 @@ class PetGuest implements ComicRig {
     const pose = trick
       ? trickPose(trick, p, now / 1000)
       : { lift: 0, tilt: 0, sx: 1, sy: 1 };
-    this.place(pose, closed);
+    this.place(pose);
     this.lift = pose.lift;
     const adrift = this.floats
       ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
@@ -205,12 +216,12 @@ class PetGuest implements ComicRig {
       .setPosition(x, y + adrift * scale)
       .setScale(scale)
       .setAlpha(alpha);
+    const tilt = tiltOf(order);
+    if (tilt)
+      turnAbout(this.root, { x, y }, { x, y: y - FIGURE_MIDDLE * scale }, tilt);
   }
   /** Each part by its joint's matrix, back to front (as pet-follow.ts). */
-  private place(
-    pose: { lift: number; tilt: number; sx: number; sy: number },
-    closed: Closed | undefined,
-  ) {
+  private place(pose: { lift: number; tilt: number; sx: number; sy: number }) {
     const c = Math.cos(pose.tilt),
       s = Math.sin(pose.tilt),
       ax = this.anim.face * pose.sx,
@@ -238,7 +249,7 @@ class PetGuest implements ComicRig {
       const d = decompose(
         mul(bone ? mul(base, bone) : base, partMatrix(part, unit)),
       );
-      const image = this.shown(part, closed);
+      const image = this.shown(part);
       image
         .setVisible(true)
         .setPosition(d.x, d.y)
@@ -246,6 +257,29 @@ class PetGuest implements ComicRig {
         .setScale(d.sx, d.sy);
       this.root.moveTo(image, index++);
     }
+  }
+  /** (None from behind: a villager seen so wears none yet.) */
+  glassesOn(): readonly GlassesPlace[] {
+    const { view, face } = this.anim;
+    const part = this.painted[view].find((p) => p.layer === "eyes");
+    const front = this.painted.front.find((p) => p.layer === "eyes");
+    const image = part && this.shown(part);
+    if (!image || !front) return [];
+    // From the picture's corner to its middle, as it is turned and squashed.
+    const c = Math.cos(image.rotation),
+      s = Math.sin(image.rotation),
+      dx = (image.scaleX * part.image.width) / 2,
+      dy = (image.scaleY * part.image.height) / 2;
+    return [
+      {
+        over: image,
+        x: image.x + c * dx - s * dy,
+        y: image.y + s * dx + c * dy,
+        rotation: face < 0 ? image.rotation - Math.PI : image.rotation,
+        width: front.w,
+        flip: face < 0,
+      },
+    ];
   }
   destroy() {
     this.root.destroy(true);

@@ -88,6 +88,8 @@
   will-change: transform;
 }
 :root[data-ui="poster"] .wt-far {
+  display: flex;
+  align-items: flex-start;
   pointer-events: none;
 }
 /* The painted pictures: the far land and the ground, both painted down to
@@ -101,9 +103,17 @@
   -webkit-user-drag: none;
   pointer-events: none;
 }
-:root[data-ui="poster"] .wt-far-pic {
+:root[data-ui="poster"] .wt-layer > .wt-far-pic {
+  position: static;
+  flex: none;
   height: calc(var(--trail-h) * var(--trail-shown));
   width: auto;
+}
+/* A window far wider than tall sees past the far picture's end: the same
+   picture again, mirrored, so the land meets itself with no seam. */
+:root[data-ui="poster"] .wt-layer > .wt-far-pic.is-past {
+  margin-left: -1px;
+  transform: scaleX(-1);
 }
 :root[data-ui="poster"] .wt-ground-pic {
   width: 100%;

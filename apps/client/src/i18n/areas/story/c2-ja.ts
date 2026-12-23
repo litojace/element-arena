@@ -7,12 +7,13 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.title": "潮が引くとき",
   "story.ch2.before.last":
     "前回：山が座った。そして井戸が海でいっぱいになった。",
+  "story.ch2.captainBarnacle": "Barnacle 船長",
   "story.ch2.opening.place":
     "パールウォーター浅瀬。潮には潮の時間がある。最近は、自分の都合だけ。",
   "story.ch2.opening.holdOn": "ごきげんよう。何かにつかまっておくといいぞ。",
   "story.ch2.opening.teaTime":
     "もうすぐお茶の時間だ。潮はお茶の時間が大好きでね。",
-  "story.ch2.opening.decree": "王の命令である：満潮。いますぐ。",
+  "story.ch2.opening.decree": "王の命令である：\n満潮。いますぐ。",
   "story.ch2.opening.sameSeal":
     "同じ印だ。Tidelotlの。井戸という井戸に送りつけてる。",
   "story.ch2.opening.alone": "こっちで何とかする。ひとりで。",
@@ -23,7 +24,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.landCreature": "うん。速いね。陸の生き物にしては。",
   "story.ch2.pearls.stillOut":
     "Coralの真珠、まだ干潟にあるよ。お茶の時間には潮が戻る。",
-  "story.ch2.pearls.keepUp": "ついてきて！来なくてもいいけど！平気だし！",
+  "story.ch2.pearls.keepUp": "ついてきて！別にいいけど！平気！",
   "story.ch2.wreck.theScroll": "流れが強くて。戻ってきたのは、えっと。巻物。",
   "story.ch2.wreck.youHaveIt": "巻物、持ってるよ。",
   "story.ch2.wreck.forNothing": "…じゃあ何の用もなく戻ってきた。当然。",
@@ -36,7 +37,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.ice.alone":
     "それで本当にだれも来ない。ひとりぼっち。クールじゃないよね。",
   "story.ch2.reeds.seedlings": "潮が苗をのみこんでるよ。",
-  "story.ch2.reeds.thingsGrow": "そのうち何とかなるよ…。育つものは育つ…。",
+  "story.ch2.reeds.thingsGrow": "そのうち何とかなる…。育つものは育つ…",
   "story.ch2.marsh.poppedThose":
     "あの泡、割ってくれたよね。こっちに来てたやつ。",
   "story.ch2.marsh.thanks": "…ありがと。ふだんは、だれも待たないんだけど。",
@@ -68,8 +69,11 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。",
   "story.ch2.night.coming": "…来る？",
+  "story.ch2.night.next": "第3章 · 影のあるひとり · 近日公開",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 大パニック",
+  "story.keeper.atPeace": "{title} · もう安心",
+  "story.encore.c2-t8": "Tidelotlの攻撃が50%痛い。",
   "story.keeper.kingsBubble": "王さまの泡：ひとり3回ずつ叩いて！",
   "story.line.c2TidefinHoldStill": "Tidefin：じっとして！",
   "story.line.c2GlacelleHoldStill": "Glacelle：じっとして！",

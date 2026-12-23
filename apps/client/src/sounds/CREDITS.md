@@ -3,6 +3,7 @@
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
 Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2 to 7, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2 to 5, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -51,6 +52,8 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-cheer.m4a` | The kids, delighted | `group_giggling.ogg`, 2.5–4.3 s, 3 semitones up | Nocturnal_Vanguard | <https://opengameart.org/content/group-giggling> | CC0 |
 | `story-chime.m4a` | Glacelle's chime | `bell_ding2.wav`, run 3 and 4 times as fast, with `ding.1.ogg` (from `ding_-_starninjas.zip`) ringing on under it | PWL; StarNinjas | <https://opengameart.org/content/bell-dingschimes>, <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `story-tea-bell.m4a` | The harbor office's tea bell | `bell_ding2.wav`, run 1.7 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
+| `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 1 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-oars.m4a` | Tidefin's oars | `wood_hit_05.ogg` (from `100-CC0-wood-metal-SFX.zip`), `splash_08.ogg` and `splash_02.ogg` (from `water-splash-slime-sfx.zip`), run at 0.9, 0.7 and 0.6 | rubberduck | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
 | `story-copy-giggle.m4a` | A copy of Inkpurr, giggling | `group_giggling.ogg`, 0.1–1.3 s, 5 semitones up | Nocturnal_Vanguard | <https://opengameart.org/content/group-giggling> | CC0 |
 | `story-puff.m4a` | A lantern blown out | `ghostbreath.flac`, 1–1.45 s | qubodup | <https://opengameart.org/content/ghost-breath> | CC0 |
@@ -158,5 +161,6 @@ Two exceptions:
 PR #1505 has the numbers.
 
 The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5), `cut-peaks-sounds.py` (chapter 6), `cut-coilworks-sounds.py` (chapter 7) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

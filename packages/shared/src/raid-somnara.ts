@@ -22,9 +22,19 @@ export interface RaidDreamView {
   hidden?: number[];
   /** A Dream Tide: `runes[0]` is the one pad that stays awake (`id` is its warning). */
   tide?: boolean;
+  /**
+   * A story phase's dream (story/its-dream.ts): one more step than `runes`,
+   * no rune and on no pad. The mochi, in the court's middle.
+   */
+  mochi?: true;
+}
+/** What a dream's view shows, left to right: its runes and, for a story phase, the mochi, which is stepped last. */
+export function dreamSigns(view: RaidDreamView): (DreamRune | "mochi")[] {
+  if (!view.mochi) return view.runes;
+  return view.backwards ? ["mochi", ...view.runes] : [...view.runes, "mochi"];
 }
 export const SOMNARA = {
-  health: { base: 1050, perExtraPlayer: 1000, gilded: 1.12 },
+  health: { base: 1050, perExtraPlayer: 650, gilded: 1.12 },
   perilDamage: [1, 1, 1.25, 1.5],
   cadence: { normal: 4.8, restless: 4.3, finalPhase: 0.8 },
   home: { x: 800, y: 450 },
@@ -36,7 +46,11 @@ export const SOMNARA = {
   ] as const,
   padRadius: 56,
   sequence: {
-    seconds: 9,
+    /**
+     * A party's dream. At 9 s (until 22 Dec 2026) a pair won less often than a
+     * solo raider (docs/raid-party-balance.md).
+     */
+    seconds: 10,
     soloSeconds: 13,
     expose: 6,
     stepGap: 0.3,
