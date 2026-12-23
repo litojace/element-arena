@@ -2,8 +2,11 @@ import type { Projectile, Zone } from "@arena/shared";
 import { describe, expect, it, vi } from "vitest";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { duskveilFx } from "../../apps/client/src/skill-fx/duskveil";
+import { coldOf } from "../../apps/client/src/skill-fx/duskveil/cold-flame";
 import { shadopusFx } from "../../apps/client/src/skill-fx/shadopus";
+import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import type { Pt } from "../../apps/client/src/ultimate-fx/solids";
+import { WRAITH } from "../../apps/client/src/ultimate-fx/wraith-figure";
 import { AT, colorOf, LOOKS, move, shotAt, skillStage } from "./skill-stage";
 
 /**
@@ -68,35 +71,80 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
     expect(Math.max(...across)).toBeGreaterThan(15);
   });
 
-  it("ends Haunted Lantern and Shade Crawl at their full size", () => {
-    const size = (pts: Pt[]) => {
-        const ys = pts.map((p) => p.y),
-          xs = pts.map((p) => p.x);
-        return (
-          Math.max(...ys) - Math.min(...ys) + Math.max(...xs) - Math.min(...xs)
-        );
-      },
-      lamp = (left: number) => {
-        const a = move("duskveil", "haunted-lantern");
-        // The post is its first outline.
-        return size(
-          zone(duskveilFx, "duskveil", a.id, a.duration - left).outlines[0],
-        );
-      },
-      hand = (k: number) => {
-        const { scene, outlines } = stage();
-        duskveilFx["shade-crawl"].impact!(
-          scene,
-          move("duskveil", "shade-crawl"),
-          AT.x,
-          AT.y,
-          colorOf("duskveil"),
-          shotAt(k),
-        );
-        return size(outlines[0]);
-      };
-    expect(lamp(0.05)).toBeCloseTo(lamp(2));
+  /** How large an outline is: its width and height together. */
+  const size = (pts: Pt[]) => {
+    const ys = pts.map((p) => p.y),
+      xs = pts.map((p) => p.x);
+    return (
+      Math.max(...ys) - Math.min(...ys) + Math.max(...xs) - Math.min(...xs)
+    );
+  };
+
+  it("sinks Shade Crawl's hand at its full size", () => {
+    const hand = (k: number) => {
+      const { scene, outlines } = stage();
+      duskveilFx["shade-crawl"].impact!(
+        scene,
+        move("duskveil", "shade-crawl"),
+        AT.x,
+        AT.y,
+        colorOf("duskveil"),
+        shotAt(k),
+      );
+      return size(outlines[0]);
+    };
     expect(hand(0.9)).toBeCloseTo(hand(0));
+  });
+
+  // "lantern-out" plays on the first snapshot without the zone (skill-sounds).
+  it("puts Haunted Lantern's flame out as the lantern is taken, however soon, then fades it at its full size", () => {
+    const a = move("duskveil", "haunted-lantern"),
+      zone = {
+        ...{ id: 4, owner: "me", ...AT, radius: a.radius, until: 99 },
+        ...{ ability: a, color: colorOf("duskveil") },
+      } as unknown as Zone,
+      { flame, light } = coldOf(colorOf("duskveil"));
+    for (const ends of [a.duration, 1.5]) {
+      const made = stage(),
+        fx = fxFor(made.scene),
+        began = fx.time,
+        /** What is drawn `s` seconds after it was hung. */
+        at = (s: number) => {
+          const paint = made.paints.length,
+            outline = made.outlines.length;
+          fx.time = began + s * 1000;
+          if (s < ends)
+            duskveilFx[a.id].zone!(
+              made.graphics(),
+              zone,
+              s / a.duration,
+              fx.time,
+            );
+          drawLetGo(made.scene);
+          const strongest = (...colours: number[]) =>
+              made.strengths
+                .slice(paint)
+                .filter((_, i) => colours.includes(made.paints[paint + i]))
+                .reduce((most, one) => Math.max(most, one), 0),
+            post = made.outlines[outline];
+          return {
+            flame: strongest(flame, light),
+            iron: strongest(WRAITH.ink),
+            post: post ? size(post) : 0,
+          };
+        },
+        standing = at(ends - 0.5);
+      expect(standing.flame).toBeGreaterThan(0.9);
+      expect(at(ends - 0.1).flame).toBeGreaterThan(0.8);
+      at(ends - 0.01); // the last frame that has it
+      const out = at(ends + 0.02);
+      expect(out.flame).toBe(0);
+      expect(out.iron).toBeGreaterThan(0.9);
+      const fading = at(ends + 0.12);
+      expect(fading.iron).toBeLessThan(0.6);
+      expect(fading.post).toBeCloseTo(standing.post);
+      expect(at(ends + 0.25).post).toBe(0);
+    }
   });
 
   it("lets the three ghosts go one behind the other, then to where they are", () => {

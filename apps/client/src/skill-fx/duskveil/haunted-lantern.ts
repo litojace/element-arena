@@ -6,6 +6,7 @@ import type { G } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
 import { ribbon } from "../../fx-bits/ribbon";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { hold } from "../../ultimate-fx/held";
 import { SQ, footShade, type Pt } from "../../ultimate-fx/solids";
 import { WRAITH } from "../../ultimate-fx/wraith-figure";
 import type { MoveFx } from "../move";
@@ -17,12 +18,12 @@ import { coldFlame, coldOf, soot } from "./cold-flame";
  * What it shoots are the paper bats that live in it (paper-bat.ts).
  */
 const IRON = { ink: WRAITH.ink, dark: 0x2c2440, mid: 0x4d4169, lit: 0x9a8cc4 };
-/** The post grows out of the floor. At the end its flame goes out first, then
- * the whole lantern fades as it stands (seconds). */
+/** The post grows out of the floor. At the end its flame dies down and is out
+ * as the server takes the lantern away, with the sound of it; the whole
+ * lantern then fades as it stands (seconds). */
 const GROWS = 0.22,
-  DARK_BY = 0.13,
-  FADES = 0.18,
-  FLAME_OUT = 0.28;
+  DIES_DOWN = 0.12,
+  FADES = 0.2;
 const HIGH = 62;
 
 /** The post's line from its foot, up and over into the hook, `up` 0 to 1. */
@@ -152,32 +153,33 @@ function covers(fx: Fx, x: number, y: number) {
   return most;
 }
 
-function hangs(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    lasts = z.ability.duration ?? 4,
-    age = progress * lasts,
-    left = lasts - age,
+/** `gone`: 0 while the server keeps it, then 0 to 1 as it fades. */
+function hangs(fx: Fx, z: Zone, progress: number, gone: number) {
+  const lasts = z.ability.duration ?? 4,
+    age = progress * lasts + gone * FADES,
     { x, y } = z,
     reach = z.ability.turret?.range ?? 330,
     tones = coldOf(z.color),
     up = fx.reduced ? 1 : pop(clamp01(age / GROWS)),
-    alpha = clamp01(age / 0.08) * smoothstep(0, FADES, left),
-    lit = smoothstep(DARK_BY, FLAME_OUT, left),
-    seconds = fx.reduced ? 0 : now / 1000,
+    alpha = clamp01(age / 0.08) * (1 - smoothstep(0, 1, gone)),
+    // Out at once if it is taken before its time.
+    lit = gone > 0 ? 0 : smoothstep(0, DIES_DOWN, lasts * (1 - progress)),
+    seconds = fx.reduced ? 0 : fx.time / 1000,
     // It rocks as it is hung, then only a little.
     swing =
       Math.sin(age * 5.2) *
       (0.05 + 0.3 * Math.exp(-age * 2.4)) *
       (fx.reduced ? 0 : 1),
     breath = 1 + 0.03 * Math.sin(seconds * 2.6);
-  // How far it sees: pale light on the floor, stronger towards its foot.
+  // How far it sees: pale light on the floor, stronger towards its foot. It
+  // goes with the flame.
   for (const [share, a] of [
     [1, 0.045],
     [0.66, 0.045],
     [0.34, 0.06],
   ])
     fx.floorSolid
-      .fillStyle(tones.flame, a * alpha)
+      .fillStyle(tones.flame, a * alpha * lit)
       .fillEllipse(
         x,
         y,
@@ -192,7 +194,7 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
       y,
       reach,
       { width: 3.5, color: tones.flame, ink: tones.ink },
-      0.9 * alpha,
+      0.9 * alpha * lit,
     ),
   );
   footShade(fx, x, y, 15, alpha);
@@ -239,7 +241,13 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
   );
 }
 
+function zone(g: G, z: Zone, progress: number) {
+  hold(g.scene, `haunted-lantern:${z.id}`, z, FADES, (fx, { gone }) =>
+    hangs(fx, z, progress, gone),
+  );
+}
+
 export const hauntedLantern: MoveFx = {
-  zone: hangs,
+  zone,
   cast: (scene, _a, x, y) => soot(fxFor(scene), x, y, 2),
 };
