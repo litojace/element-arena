@@ -171,85 +171,113 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
   },
 ]);
 
+/** Before T4, the queue: Flurry, you, and the referee, small and crowned. */
+const PUDDLE: ComicActor = {
+  who: "puddle",
+  pose: "idle",
+  facing: "right",
+  spot: { x: 40, bottom: 12, height: 23 },
+};
+const IN_THE_QUEUE: ComicActor[] = [
+  {
+    who: "flurry",
+    pose: "idle",
+    facing: "right",
+    mood: "happy",
+    spot: { x: 10, bottom: 18, height: 22 },
+  },
+  {
+    who: "you",
+    pose: "idle",
+    facing: "right",
+    tag: true,
+    spot: { x: 22, bottom: 14, height: 33 },
+  },
+];
+/** In front of its slide, arms out: nobody past. */
+const NOBODY_PAST: ComicActor = {
+  who: "glacelle",
+  pose: "victory",
+  facing: "left",
+  mood: "focus",
+  spot: { x: 60, bottom: 13, height: 40 },
+};
+/** Where the camera rests on the queue, on both its pages. */
+const AT_THE_QUEUE = { x: -3, y: 0, zoom: 1.08 } as const;
+
 /** Before T4: who goes down it first. */
 export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
   {
     // T4, a match everybody is in on.
-    id: "the-rules",
+    id: "i-go-first",
     panels: [
       {
         backdrop: "shallows-wreck",
         width: 1,
-        ms: 6000,
+        ms: 2600,
         cues: [{ at: 300, cue: "iceSettle", volume: 0.6 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.04 },
-          to: { x: -3, y: 0, zoom: 1.08 },
-          ms: 4000,
+          to: AT_THE_QUEUE,
+          ms: 2400,
         },
         props: [{ picture: "shallows-slide", spot: WAVE_AT }],
-        actors: [
-          {
-            who: "flurry",
-            pose: "idle",
-            facing: "right",
-            mood: "happy",
-            spot: { x: 10, bottom: 18, height: 22 },
-          },
-          {
-            who: "you",
-            pose: "idle",
-            facing: "right",
-            tag: true,
-            spot: { x: 22, bottom: 14, height: 33 },
-          },
-          {
-            // The referee: small, crowned, and not to be argued with.
-            who: "puddle",
-            pose: "idle",
-            facing: "right",
-            holds: [
-              { at: 2300, pose: "wave" },
-              { at: 4300, pose: "idle" },
-            ],
-            spot: { x: 40, bottom: 12, height: 23 },
-          },
-          {
-            // In front of its slide, arms out: nobody past.
-            who: "glacelle",
-            pose: "victory",
-            facing: "left",
-            mood: "focus",
-            holds: [{ at: 4400, pose: "idle" }],
-            moods: [{ at: 4400, mood: "normal" }],
-            beats: [{ at: 4500, pose: "blink" }],
-            spot: { x: 60, bottom: 13, height: 40 },
-          },
-        ],
+        actors: [...IN_THE_QUEUE, PUDDLE, NOBODY_PAST],
         bubbles: [
           {
             who: "glacelle",
             line: "story.ch2.slide.iGoFirst",
             left: 40,
             right: 4,
-            top: 4,
+            top: 10,
             at: 500,
           },
+        ],
+      },
+    ],
+  },
+  {
+    // The referee is not to be argued with; and Glacelle does not.
+    id: "the-rules",
+    panels: [
+      {
+        backdrop: "shallows-wreck",
+        width: 1,
+        ms: 4200,
+        camera: { from: AT_THE_QUEUE, to: AT_THE_QUEUE, ms: 1000 },
+        props: [{ picture: "shallows-slide", spot: WAVE_AT }],
+        actors: [
+          ...IN_THE_QUEUE,
+          {
+            ...PUDDLE,
+            holds: [
+              { at: 300, pose: "wave" },
+              { at: 2300, pose: "idle" },
+            ],
+          },
+          {
+            ...NOBODY_PAST,
+            holds: [{ at: 2500, pose: "idle" }],
+            moods: [{ at: 2500, mood: "normal" }],
+            beats: [{ at: 2600, pose: "blink" }],
+          },
+        ],
+        bubbles: [
           {
             who: "puddle",
             line: "story.ch2.slide.rules",
-            left: 3,
-            right: 47,
-            top: 23,
-            at: 2200,
+            left: 14,
+            right: 42,
+            top: 12,
+            at: 300,
           },
           {
             who: "glacelle",
             line: "story.ch2.slide.acceptable",
             left: 56,
-            right: 4,
-            top: 26,
-            at: 4600,
+            right: 12,
+            top: 18,
+            at: 2700,
           },
         ],
       },

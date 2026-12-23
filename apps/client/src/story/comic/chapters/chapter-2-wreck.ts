@@ -1,5 +1,5 @@
 /** Chapter 2 after its second stage (T2): panel 5, Tidefin comes back. */
-import type { ComicActor } from "../comic-types";
+import type { ComicActor, ComicPanel } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
 /** Far out on the Flats: Tidefin's run, and what stands up behind it. */
@@ -22,6 +22,29 @@ const WATCHING: ComicActor[] = [
     spot: { x: 80, bottom: 14, height: 38 },
   },
 ];
+
+/** At the Wreck's anchor, Coral's pearls set down by you (5). */
+const AT_THE_ANCHOR = {
+  backdrop: "shallows-wreck",
+  width: 1,
+  camera: {
+    from: { x: 4, y: 0, zoom: 1.1 },
+    to: { x: 4, y: 0, zoom: 1.1 },
+    ms: 1000,
+  },
+  props: [
+    { picture: "shallows-pearls", spot: { x: 69, bottom: 14, height: 14 } },
+  ],
+} satisfies Partial<ComicPanel>;
+/** Out of breath, and not quite looking at you. */
+const BACK_ALREADY: ComicActor = {
+  who: "tidefin",
+  pose: "idle",
+  facing: "left",
+  mood: "hurt",
+  has: ORDER_ON_CHEST,
+  spot: { x: 34, bottom: 11, height: 34 },
+};
 
 /** Echoes on the next wave, coming in with it from this far off (T3). */
 const RIDE_IN = 26;
@@ -237,39 +260,14 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
   },
   {
     // Panel 5 · medium · eye level · 3.5 s: at the Wreck's anchor.
-    id: "obviously",
+    id: "the-scroll",
     panels: [
       {
-        backdrop: "shallows-wreck",
-        width: 1,
-        ms: 4600,
+        ...AT_THE_ANCHOR,
+        ms: 3300,
         cues: [{ at: 100, cue: "trickle", volume: 0.8 }],
-        camera: {
-          from: { x: 4, y: 0, zoom: 1.1 },
-          to: { x: 4, y: 0, zoom: 1.1 },
-          ms: 1000,
-        },
-        props: [
-          {
-            picture: "shallows-pearls",
-            spot: { x: 69, bottom: 14, height: 14 },
-          },
-        ],
         actors: [
-          {
-            // Out of breath, and not quite looking at you.
-            who: "tidefin",
-            pose: "idle",
-            facing: "left",
-            mood: "hurt",
-            moods: [{ at: 3300, mood: "focus" }],
-            turns: [
-              { at: 900, facing: "right" },
-              { at: 3200, facing: "left" },
-            ],
-            has: ORDER_ON_CHEST,
-            spot: { x: 34, bottom: 11, height: 34 },
-          },
+          { ...BACK_ALREADY, turns: [{ at: 900, facing: "right" }] },
           ...WATCHING,
         ],
         bubbles: [
@@ -289,13 +287,35 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             top: 12,
             at: 2100,
           },
+        ],
+      },
+    ],
+  },
+  {
+    // The same panel, a breath later. The answer has a page of its own: it
+    // comes from the left again, and beside the others it was read first.
+    id: "obviously",
+    panels: [
+      {
+        ...AT_THE_ANCHOR,
+        ms: 2600,
+        actors: [
+          {
+            ...BACK_ALREADY,
+            facing: "right",
+            moods: [{ at: 400, mood: "focus" }],
+            turns: [{ at: 300, facing: "left" }],
+          },
+          ...WATCHING,
+        ],
+        bubbles: [
           {
             who: "tidefin",
             line: "story.ch2.wreck.forNothing",
-            left: 5,
+            left: 14,
             right: 34,
-            top: 25,
-            at: 3300,
+            top: 14,
+            at: 400,
           },
         ],
       },

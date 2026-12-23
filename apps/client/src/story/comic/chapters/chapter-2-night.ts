@@ -3,7 +3,12 @@
  * dark, and the cliffhanger; then what comes next (chapter-2-ending.ts).
  */
 import { nextChapterPage } from "../comic-caption";
-import type { ComicActor, ComicPage, PictureProp } from "../comic-types";
+import type {
+  ComicActor,
+  ComicPage,
+  ComicPanel,
+  PictureProp,
+} from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import type { PictureTiming } from "../timed-picture";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
@@ -31,6 +36,10 @@ const LOOKING_EAST: ComicActor[] = [
   },
 ];
 
+/** The same three, Tidefin turned to the others or doing as `now` says. */
+const lookingEast = (now: Partial<ComicActor>): ComicActor[] =>
+  LOOKING_EAST.map((a) => (a.who === "tidefin" ? { ...a, ...now } : a));
+
 /** On the boardwalk at tea time, looking out at the tide (14). */
 const EVERYBODY: ComicActor[] = [
   { who: "coral", pose: "idle", facing: "down", x: 76, height: 19 },
@@ -47,6 +56,56 @@ const EVERYBODY: ComicActor[] = [
   mood: "happy",
   spot: { x, bottom: 15, height },
 }));
+
+/** The dock at night (after 16): Tidefin in its boat, the king in the water. */
+const AT_THE_BOAT = {
+  backdrop: "shallows-night-boat",
+  width: 1,
+  props: [
+    {
+      picture: "shallows-boat-night",
+      spot: { x: 17, bottom: 9, height: 33 },
+      front: true,
+    },
+    {
+      picture: "shallows-afloat-night",
+      spot: { x: 41, bottom: -1, height: 15 },
+      front: true,
+    },
+  ],
+} satisfies Partial<ComicPanel>;
+const AT_THE_OARS: ComicActor = {
+  who: "tidefin",
+  pose: "idle",
+  facing: "right",
+  mood: "normal",
+  noShadow: true,
+  spot: { x: 15, bottom: 25, height: 35 },
+};
+/** In to its chin, as small as a king can look. */
+const IN_TO_ITS_CHIN: ComicActor = {
+  who: "tidelotl",
+  pose: "idle",
+  facing: "left",
+  mood: "focus",
+  light: 0.5,
+  noShadow: true,
+  spot: { x: 41, bottom: 1, height: 35 },
+};
+const YOU_ON_THE_DOCK: ComicActor = {
+  who: "you",
+  pose: "idle",
+  facing: "right",
+  tag: true,
+  spot: { x: 58, bottom: 15, height: 32 },
+};
+const STAYING: ComicActor = {
+  who: "glacelle",
+  pose: "idle",
+  facing: "left",
+  mood: "happy",
+  spot: { x: 75, bottom: 17, height: 37 },
+};
 
 /** Somebody's, in the dark: soft, and no more to be seen of them. */
 const faintLight = ({
@@ -313,46 +372,60 @@ export const NIGHT: ComicPage[] = [
       {
         backdrop: "shallows-idol-top-lit",
         width: 1,
-        ms: 6400,
+        ms: 2000,
         camera: {
           from: { x: 0, y: 0, zoom: 1.08 },
-          to: { x: 0, y: 0, zoom: 1.02 },
-          ms: 2400,
+          to: { x: 0, y: 0, zoom: 1.05 },
+          ms: 1600,
         },
-        actors: LOOKING_EAST.map((a) =>
-          a.who === "tidefin"
-            ? {
-                ...a,
-                facing: "left",
-                turns: [{ at: 2900, facing: "right" }],
-                moods: [{ at: 4200, mood: "happy" }],
-              }
-            : a,
-        ),
+        actors: lookingEast({ facing: "left" }),
         bubbles: [
           {
             who: "tidefin",
             line: "story.ch2.night.whatGardener",
-            left: 52,
-            right: 14,
-            top: 3,
+            left: 46,
+            right: 18,
+            top: 14,
             at: 500,
           },
+        ],
+      },
+    ],
+  },
+  {
+    // The answer comes from the left: a page of its own, so it is read second.
+    id: "easy",
+    panels: [
+      {
+        backdrop: "shallows-idol-top-lit",
+        width: 1,
+        ms: 4800,
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.05 },
+          to: { x: 0, y: 0, zoom: 1.02 },
+          ms: 1600,
+        },
+        actors: lookingEast({
+          facing: "left",
+          turns: [{ at: 1300, facing: "right" }],
+          moods: [{ at: 2600, mood: "happy" }],
+        }),
+        bubbles: [
           {
             who: "glacelle",
             line: "story.ch2.night.overThere",
-            left: 3,
+            left: 10,
             right: 52,
-            top: 22,
-            at: 2000,
+            top: 18,
+            at: 400,
           },
           {
             who: "tidefin",
             line: "story.ch2.night.easy",
-            left: 50,
-            right: 3,
-            top: 31,
-            at: 4200,
+            left: 48,
+            right: 8,
+            top: 16,
+            at: 2600,
           },
         ],
       },
@@ -379,72 +452,19 @@ export const NIGHT: ComicPage[] = [
     ],
   },
   {
-    // Who goes, and who stays: Tidefin at the oars, a hand out to you.
+    // Who goes, and who stays.
     id: "who-stays",
     panels: [
       {
-        backdrop: "shallows-night-boat",
-        width: 1,
-        ms: 8200,
-        cues: [
-          { at: 200, cue: "lap", volume: 0.8 },
-          { at: 3300, cue: "longBubble", volume: 0.6 },
-        ],
+        ...AT_THE_BOAT,
+        ms: 3600,
+        cues: [{ at: 200, cue: "lap", volume: 0.8 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: 2, y: 0, zoom: 1.08 },
-          ms: 6000,
+          to: { x: 1, y: 0, zoom: 1.05 },
+          ms: 3000,
         },
-        props: [
-          {
-            picture: "shallows-boat-night",
-            spot: { x: 17, bottom: 9, height: 33 },
-            front: true,
-          },
-          {
-            picture: "shallows-afloat-night",
-            spot: { x: 41, bottom: -1, height: 15 },
-            front: true,
-          },
-        ],
-        actors: [
-          {
-            who: "tidefin",
-            pose: "idle",
-            facing: "right",
-            mood: "normal",
-            moods: [{ at: 6200, mood: "happy" }],
-            holds: [{ at: 6000, pose: "wave" }],
-            noShadow: true,
-            spot: { x: 15, bottom: 25, height: 35 },
-          },
-          {
-            // In to its chin, as small as a king can look.
-            who: "tidelotl",
-            pose: "idle",
-            facing: "left",
-            mood: "focus",
-            moods: [{ at: 4500, mood: "hurt" }],
-            light: 0.5,
-            noShadow: true,
-            spot: { x: 41, bottom: 1, height: 35 },
-          },
-          {
-            who: "you",
-            pose: "idle",
-            facing: "right",
-            tag: true,
-            turns: [{ at: 6400, facing: "left" }],
-            spot: { x: 58, bottom: 15, height: 32 },
-          },
-          {
-            who: "glacelle",
-            pose: "idle",
-            facing: "left",
-            mood: "happy",
-            spot: { x: 75, bottom: 17, height: 37 },
-          },
-        ],
+        actors: [AT_THE_OARS, IN_TO_ITS_CHIN, YOU_ON_THE_DOCK, STAYING],
         bubbles: [
           {
             who: "glacelle",
@@ -454,21 +474,72 @@ export const NIGHT: ComicPage[] = [
             top: 8,
             at: 600,
           },
+        ],
+      },
+    ],
+  },
+  {
+    // The king would rather nobody did.
+    id: "come-back",
+    panels: [
+      {
+        ...AT_THE_BOAT,
+        ms: 3000,
+        cues: [{ at: 300, cue: "longBubble", volume: 0.6 }],
+        camera: {
+          from: { x: 1, y: 0, zoom: 1.05 },
+          to: { x: 2, y: 0, zoom: 1.08 },
+          ms: 2400,
+        },
+        actors: [
+          AT_THE_OARS,
+          { ...IN_TO_ITS_CHIN, moods: [{ at: 1500, mood: "hurt" }] },
+          YOU_ON_THE_DOCK,
+          STAYING,
+        ],
+        bubbles: [
           {
             who: "tidelotl",
             line: "story.ch2.night.comeBack",
             left: 28,
             right: 30,
-            top: 34,
-            at: 3500,
+            top: 16,
+            at: 500,
           },
+        ],
+      },
+    ],
+  },
+  {
+    // A hand out to you, from the boat.
+    id: "coming",
+    panels: [
+      {
+        ...AT_THE_BOAT,
+        ms: 3000,
+        camera: {
+          from: { x: 2, y: 0, zoom: 1.08 },
+          to: { x: 6, y: 0, zoom: 1.14 },
+          ms: 2400,
+        },
+        actors: [
+          {
+            ...AT_THE_OARS,
+            holds: [{ at: 300, pose: "wave" }],
+            moods: [{ at: 400, mood: "happy" }],
+          },
+          { ...IN_TO_ITS_CHIN, mood: "hurt" },
+          { ...YOU_ON_THE_DOCK, turns: [{ at: 1000, facing: "left" }] },
+          STAYING,
+        ],
+        bubbles: [
           {
             who: "tidefin",
             line: "story.ch2.night.coming",
-            left: 5,
-            right: 70,
-            top: 20,
-            at: 6300,
+            left: 14,
+            right: 60,
+            top: 18,
+            at: 500,
           },
         ],
       },

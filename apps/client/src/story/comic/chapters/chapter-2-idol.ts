@@ -27,6 +27,17 @@ const TINY: ComicActor[] = [
   },
 ];
 
+/** The king, arms down, squinting at the three of you. */
+const SQUINTING: ComicActor = {
+  who: "tidelotl",
+  pose: "idle",
+  facing: "down",
+  light: 1,
+  mood: "focus",
+  noShadow: true,
+  spot: TIDELOTL_AT,
+};
+
 /** A wave that rises behind the king, `height` tall. */
 const wave = (x: number, height: number): PictureProp => ({
   picture: "shallows-wave",
@@ -131,7 +142,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
       {
         backdrop: "shallows-throne",
         width: 1,
-        ms: 3600,
+        ms: 2400,
         cues: [{ at: 300, cue: "longBubble" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
@@ -141,16 +152,12 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
         actors: [
           {
             // It stops, arms still up, and leans down to squint.
-            who: "tidelotl",
+            ...SQUINTING,
             pose: "victory",
-            facing: "down",
-            light: 1,
             mood: "happy",
             moods: [{ at: 300, mood: "focus" }],
             beats: [{ at: 400, pose: "blink" }],
             holds: [{ at: 1100, pose: "idle" }],
-            noShadow: true,
-            spot: TIDELOTL_AT,
           },
           ...TINY,
         ],
@@ -164,13 +171,35 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             top: 22,
             at: 700,
           },
+        ],
+      },
+    ],
+  },
+  {
+    // The answer, from the left: a page of its own, so it is read second.
+    id: "not-related",
+    panels: [
+      {
+        backdrop: "shallows-throne",
+        width: 1,
+        ms: 2000,
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.02 },
+          to: { x: 0, y: 0, zoom: 1.02 },
+          ms: 1000,
+        },
+        actors: [
+          { ...SQUINTING, beats: [{ at: 1200, pose: "blink" }] },
+          ...TINY,
+        ],
+        bubbles: [
           {
             who: "tidefin",
             line: "story.ch2.opening.notRelated",
-            left: 6,
-            right: 58,
-            top: 41,
-            at: 2000,
+            left: 12,
+            right: 52,
+            top: 34,
+            at: 300,
           },
         ],
       },
