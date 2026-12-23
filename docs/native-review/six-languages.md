@@ -265,7 +265,7 @@ The Arcade frame's "all eight" is right: that set has eight skins.
 | Language | Close (reach) | Support (role), as the game says it |
 | -------- | ------------- | ----------------------------------- |
 | vi       | Gần           | Hỗ trợ                              |
-| es       | Corta         | Apoyo                               |
+| es       | Corto         | Apoyo                               |
 | zh-Hans  | 近战          | 辅助                                |
 | ja       | 近距離        | サポート                            |
 | ko       | 근거리        | 서포터                              |
@@ -384,9 +384,22 @@ The pull request takes these branches' game and website files.
 | Language | Settled at                            | Look at it on a screen first                                                             |
 | -------- | ------------------------------------- | ---------------------------------------------------------------------------------------- |
 | zh-Hans  | `d64b6820` on `claude/native-read-zh` | the Spire's long boss texts, the Ascendant raid details, the Plaza, the server's replies |
+| es       | `cb829a6a` on `claude/native-read-es` | what the visual suite covers beyond the Spanish specs                                    |
 
-At 667×375 in Chinese the Getting started heading (新手指引) loses its last
-pixels to the line under it, on main too: a layout fix, not a word.
+Spanish brings a code change for every language: the "new reward" card's rarity
+(above) is already fixed on its branch, with a unit test (`4a571a2b`).
+
+Layout, not words, for the same pull request:
+
+- The Lobby's "Luchadores" is 0.7 px too wide at 667×375. In
+  `themes/poster/screens.css`, the phone rule for `.lobby-layer .lobby-rail`
+  needs about 2 px more width; then `hub.rail.fighters` changes from "Elenco"
+  (`rail-lit.spec.ts` checks it).
+- In a raid reward's window at 667 px the progress ("0 / 3") breaks over several
+  lines beside a long goal. Seen in Spanish; the two longer feats above make
+  this more likely in every language.
+- At 667×375 in Chinese the Getting started heading (新手指引) loses its last
+  pixels to the line under it, on main too.
 
 ## Account 2's, not in this pull request
 

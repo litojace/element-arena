@@ -202,7 +202,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Gilt | _same_ | ¡Es HALCYRA! ¡HALCYRA en persona! ¡Olvida el autógrafo! | _same_ | 是HALCYRA！就是那位HALCYRA！签名不用了！ |
 | Halcyra | _same_ | Perdón por la tardanza. Andaba de ícono en otro lado. | 抱歉来晚了。刚才在别处经典着呢。 | 抱歉来晚了。刚才在别处当经典呢。 |
-| Halcyra | _same_ | Mayor alcance de la arena. Icónico, lo sé. | _same_ | 全场射程最远。我知道，很经典。 |
+| Halcyra | Mayor alcance de la arena. Icónico, lo sé. | El mayor alcance de todos. Icónico, lo sé. | _same_ | 全场射程最远。我知道，很经典。 |
 
 ### Photo · before stage T4 · one-photo
 

@@ -389,7 +389,7 @@ ko: 이끼에 쪽지가 꽂혀 있네요. “나한테 대련 한판 빚졌네. 
 = quips.mossloth.wakeMe | Mossloth
 en: Wake me for the match… or the one after.
 vi: Tới trận kêu mình dậy… hoặc trận sau nữa.
-es: Despiértame para la partida… o la otra.
+es: Despiértame para la partida… o la siguiente.
 zh: 开打再叫我…或者下一局再叫。
 ja: 試合になったら起こして…次のでもいい…
 ko: 매치 되면 깨워요… 아니면 다음 판에…

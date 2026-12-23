@@ -129,7 +129,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Tidefin | _same_ | Wait. Is this moss… snoring? |
-| Tidefin | There's a note pinned to the moss. “You owe me a tussle. Terradon.” | There's a letter pinned to the moss. “You owe me a tussle. Terradon.” |
+| Tidefin | _same_ | There's a letter pinned to the moss. “You owe me a tussle. Terradon.” |
 | Mossloth | _same_ | Wake me for the match… or the one after. |
 | Tidefin | _same_ | Also, the tide's eating your seedlings. |
 | Mossloth | _same_ | It'll sort itself out. Things grow. |
@@ -231,7 +231,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | A bottle washed in. There's a note inside. | A bottle washed in. There's a letter inside. |
+| caption | _same_ | A bottle washed in. There's a letter inside. |
 | the letter | _same_ | Note to self. Last time the Hum slipped, the gardener fixed it. Ask the— |
 | Tidefin | _same_ | That's Terradon's handwriting. It writes like it naps. |
 | Glacelle | _same_ | The wells run both ways. This came all the way from the Vale. |
@@ -313,4 +313,4 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Notebook | _same_ | Tidelotl flooded everyone out, because everyone leaves. We stayed. |
-| Notebook | The wobble isn't from the sea. An old note says: ask the gardener. | The wobble isn't from the sea. An old letter says: ask the gardener. |
+| Notebook | _same_ | The wobble isn't from the sea. An old letter says: ask the gardener. |

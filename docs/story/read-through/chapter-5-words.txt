@@ -451,7 +451,7 @@ ko: 늦어서 미안해요. 딴 데서 레전드 찍고 왔어요.
 = quips.halcyra.reach | Halcyra
 en: Longest reach in the arena. Iconic, I know.
 vi: Tầm xa nhất đấu trường. Biết mà, đỉnh ghê.
-es: Mayor alcance de la arena. Icónico, lo sé.
+es: El mayor alcance de todos. Icónico, lo sé.
 zh: 全场射程最远。我知道，很经典。
 ja: 射程はアリーナ最長。知ってる、伝説でしょ。
 ko: 사거리 경기장 최장. 네, 알아요. 레전드.

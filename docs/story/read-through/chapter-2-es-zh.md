@@ -129,8 +129,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Tidefin | _same_ | Espera. ¿Este musgo… está roncando? | _same_ | 等等。这团苔藓……在打呼噜？ |
-| Tidefin | Hay una nota en el musgo: “Me debes un amistoso. Terradon”. | Hay una carta en el musgo: “Me debes un amistoso. Terradon”. | 苔藓上别着张纸条：“你还欠我一场切磋。Terradon” | 苔藓上别着张纸条：“你还欠我一场切磋。——Terradon” |
-| Mossloth | _same_ | Despiértame para la partida… o la otra. | _same_ | 开打再叫我…或者下一局再叫。 |
+| Tidefin | _same_ | Hay una carta en el musgo: “Me debes un amistoso. Terradon”. | 苔藓上别着张纸条：“你还欠我一场切磋。Terradon” | 苔藓上别着张纸条：“你还欠我一场切磋。——Terradon” |
+| Mossloth | Despiértame para la partida… o la otra. | Despiértame para la partida… o la siguiente. | _same_ | 开打再叫我…或者下一局再叫。 |
 | Tidefin | _same_ | Además, la marea se está comiendo tus plantitas. | _same_ | 还有，潮水要把你的小苗吞掉啦。 |
 | Mossloth | _same_ | Se arreglará solo. Las cosas crecen. | _same_ | 会自己好起来的……该长的总会长…… |
 | Tidefin | _same_ | ¡Ecos de Terradon y Wombolder! El amistoso vino solo. | _same_ | 是Terradon和Wombolder的回响！那场切磋自己找上门了。 |
@@ -231,7 +231,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | El mar trajo una botella. Adentro hay una nota. | El mar trajo una botella. Adentro hay una carta. | _same_ | 一只瓶子漂到了岸边。里面有张纸条。 |
+| caption | _same_ | El mar trajo una botella. Adentro hay una carta. | _same_ | 一只瓶子漂到了岸边。里面有张纸条。 |
 | the letter | Para no olvidar: la otra vez que falló el Son, lo arregló el jardinero. Ver a— | Para no olvidar: cuando falló el Son, lo arregló el jardinero. Preguntarle al— | _same_ | 写给自己：上次共鸣跑调，是园丁修好的。去问—— |
 | Tidefin | _same_ | Es la letra de Terradon. Se duerme hasta escribiendo. | _same_ | 这是Terradon的字。写得跟打盹似的。 |
 | Glacelle | Los pozos van en ambos sentidos. Esto vino desde el Valle. | Los pozos son de ida y vuelta. Esto vino desde el Valle. | _same_ | 井是两头通的。这瓶子是从山谷那边一路漂来的。 |
