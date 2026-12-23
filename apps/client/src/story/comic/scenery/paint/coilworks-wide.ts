@@ -464,12 +464,14 @@ function rails(c: Ctx) {
 }
 
 /**
- * The terminus's overhead wire across the top of the frame, its bracket at
- * the left: what the camera looks past. It hangs between the caption and
- * the Ring's coils.
+ * The end of the tram's overhead wire, what the camera looks past: it comes
+ * in from the left, through its bracket, and is made fast to the last pole.
+ * No further: the sky over the Ring is Fizz's and Crackle's, and a wire
+ * across it ran through their faces.
  */
 export function wideWire(c: Ctx) {
-  const at = catenaryPole(c, 560, H + 60, 900, 250);
-  wire(c, at, [W + 40, CAPTION_FOOT - 20], 34, 5, COIL.copper);
+  const end = { x: 560, foot: H + 60, h: 900, reach: -250 };
+  const at = catenaryPole(c, end.x, end.foot, end.h, end.reach);
+  wire(c, at, [end.x - 20, at[1] + 2], 1, 5, COIL.copper);
   wire(c, [-40, CAPTION_FOOT + 9], at, 12, 5, COIL.copper);
 }
