@@ -159,6 +159,13 @@ export const CHAPTER_3_GATE: Comic = {
               spot: { x: 25, bottom: 15, height: 32 },
             },
             {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 9.8, bottom: 15, height: 30.5 },
+            },
+            {
               who: "shadopus",
               pose: "idle",
               facing: "left",

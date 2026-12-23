@@ -51,6 +51,21 @@ const shadopus = {
   on: "the boat",
   spot: { x: 19, bottom: 10, height: 20 },
 } satisfies ComicActor;
+/** Back from the garden, on the jetty. */
+const asking: ComicActor[] = [
+  {
+    who: "duskveil",
+    pose: "idle",
+    facing: "left",
+    spot: { x: 38, bottom: 12, height: 23 },
+  },
+  {
+    who: "you",
+    pose: "idle",
+    facing: "left",
+    spot: { x: 45, bottom: 12, height: 22 },
+  },
+];
 /** The other one, for as long as anybody took it for an oar. */
 const OTHER = { x: 18, bottom: 6, height: 33 };
 const TURNS = { at: 700, over: 500 };
@@ -172,22 +187,7 @@ export const CHAPTER_3_BOAT: Comic = {
           ...AT_THE_JETTY,
           ms: 4600,
           props: [...boat, oar, web],
-          actors: [
-            shadopus,
-            { ...tidefin, facing: "right" },
-            {
-              who: "duskveil",
-              pose: "idle",
-              facing: "left",
-              spot: { x: 38, bottom: 12, height: 23 },
-            },
-            {
-              who: "you",
-              pose: "idle",
-              facing: "left",
-              spot: { x: 45, bottom: 12, height: 22 },
-            },
-          ],
+          actors: [shadopus, { ...tidefin, facing: "right" }, ...asking],
           cues: [{ at: 200, cue: "lap", volume: 0.5 }],
           bubbles: [
             {
@@ -223,7 +223,11 @@ export const CHAPTER_3_BOAT: Comic = {
             ms: 3000,
           },
           props: [...boat, oar, web],
-          actors: [shadopus, { ...tidefin, facing: "right", mood: "happy" }],
+          actors: [
+            shadopus,
+            { ...tidefin, facing: "right", mood: "happy" },
+            ...asking,
+          ],
           cues: [{ at: 200, cue: "lap", volume: 0.5 }],
           bubbles: [
             {
