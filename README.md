@@ -20,6 +20,22 @@ High, 844×390. Five moments: 0.1 s before the strike, then 0.05, 0.25, 0.6 and
 1.2 s after it. A new chapter, a defeat, a solved dream and an island that sinks
 have no strike: their five are spread evenly.
 
+More of each, all on the new bodies:
+
+- `<boss>/new-body-close-up.webp`: the new objects at High, 3.3× (Snoozaku's
+  trunk 4.2×); the captions say where one is Low.
+- `<boss>/new-body-levels.webp`: every attack on Medium, Low and Reduce motion
+  at 844×390, and on High at 667×375. One still of each, just after the strike.
+- `tidelotl/high-wave-1x-and-3x.webp`: the high wave as a player sees it, and
+  its crest, foot and ends at 3×.
+- `tidelotl/bubbles-1x-today-and-new.webp`: Bubble Barrage at 1×, today's on
+  the left, the new one on the right, the same three instants.
+- `snoozaku/trunk-every-frame.webp`: Trunk Slam round the head, all of frames
+  44 to 70 (30 a second; the strike is frame 52), from all eight sides, then in
+  chapters 2 and 3.
+- `snoozaku/trunk-low-and-reduced.webp`: the same slam on Low, with Reduce
+  motion, and on today's body.
+
 ## Pilot, finished: `pilot-final/`
 
 The two directions chosen on 22 Dec: Cragmuff's Broken Court and Tidelotl's
