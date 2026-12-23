@@ -1296,12 +1296,16 @@
    line is 1.15 in every language: kit.css has English at 1.35, which pushed
    the kicker past the panel's top edge and MISSIONS onto the head's cream
    line. It sits a little higher, midway between the two (Vietnamese:
-   vietnamese.css). */
+   vietnamese.css). Getting started ([data-guide]) has the same two lines:
+   at 44 the head's line cut the feet off 新手指引 and はじめてガイド. */
 @media (max-height: 500px) {
-  :root[data-ui="poster"] .missions-sheet > .ui-panel-head {
+  :root[data-ui="poster"] :is(.missions-sheet, [data-guide]) > .ui-panel-head {
     height: 52px;
   }
-  :root[data-ui="poster"] .missions-sheet .ui-panel-head .ui-title {
+  :root[data-ui="poster"]
+    :is(.missions-sheet, [data-guide])
+    .ui-panel-head
+    .ui-title {
     position: relative;
     top: -0.16em;
     line-height: 1.15;

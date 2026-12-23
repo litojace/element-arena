@@ -137,7 +137,7 @@
    under NHIỆM VỤ and it reads NHIÊM VU. */
 @media (max-height: 500px) {
   :root[data-ui="poster"]:lang(vi)
-    .missions-sheet
+    :is(.missions-sheet, [data-guide])
     .ui-panel-head
     .ui-heading
     > .ui-title {
