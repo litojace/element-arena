@@ -213,7 +213,7 @@ const lines: Lines<typeof storyC4> = {
   "story.name.c4-t1": "Parpadeo",
   "story.name.c4-t2": "Un sueño de poder",
   "story.name.c4-t4": "El sueño de ser grande",
-  "story.name.c4-t5": "Lluvia de estrellas",
+  "story.name.c4-t5": "Lluvia de Estrellas",
   "story.name.c4-t6": "Quien todo lo ve",
   "story.name.c4-t7": "Mochi toda la noche",
   "story.name.c4-t8": "Con qué sueña el comesueños",

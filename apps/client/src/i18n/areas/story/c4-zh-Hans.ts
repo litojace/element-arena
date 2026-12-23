@@ -65,7 +65,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.niceView": "……哇。风景不错。",
   "story.ch4.dome.otherMallet": "我另一根木槌落在那儿了。",
   "story.ch4.dome.anyway": "不说这个！",
-  "story.ch4.dome.thatWasMe": "刚才那个就是我，什么都看得见。连我自己都嫌烦。",
+  "story.ch4.dome.thatWasMe":
+    "刚才那个回响跟我一个样，什么都看得见。连我都嫌自己烦。",
   "story.ch4.dome.proveMeWrong":
     "你接下来要做什么，我也知道。让我猜错一次吧。拜托。",
   "story.ch4.bridge.title": "这个没料到",

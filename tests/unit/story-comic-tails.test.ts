@@ -25,10 +25,6 @@ const FARTHEST = 0.5;
 /** Pages from before this check, a little over it (0.52 to 0.85). This list
  *  may only shrink. */
 const KNOWN = [
-  "ch1.knock/they-want-in",
-  "ch1.rump/champion",
-  "ch2.roof-clear/clear",
-  "ch2.slide/again",
 ];
 
 /** The camera's shot at `ms`. */

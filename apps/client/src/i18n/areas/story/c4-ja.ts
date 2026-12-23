@@ -76,7 +76,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.otherMallet": "もう一本の杵、あそこに置いてきちゃった。",
   "story.ch4.dome.anyway": "それはさておき！",
   "story.ch4.dome.thatWasMe":
-    "あれが、何でもお見通しのわたし。自分でもうっとうしい。",
+    "あのエコー、わたしにそっくり。何でもお見通し。自分でもうっとうしい。",
   "story.ch4.dome.proveMeWrong":
     "次にきみが何をするかも知ってる。その予想、はずしてみせて。お願い。",
   "story.ch4.bridge.title": "これは見えなかった",
@@ -168,7 +168,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun":
     "…今、真夜中だよね。なんであっちだけ、お日さまが出てるんだ？",
   "story.ch4.evening.missedABeat":
-    "帰ってきたプラザ。いつもは平和なのに、噴水が一拍だけ止まった。",
+    "そのころ、みんなのプラザ。いつもは平和なのに、噴水が一拍だけ止まった。",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "ここのSnoozakuは、攻撃が2倍近く強い。コインなし、名誉だけ。",

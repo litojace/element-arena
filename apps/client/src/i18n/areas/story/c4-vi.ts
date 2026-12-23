@@ -83,7 +83,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.otherMallet": "Mình còn một cái chày nữa, để quên ở trên đó.",
   "story.ch4.dome.anyway": "Mà thôi!",
   "story.ch4.dome.thatWasMe":
-    "Đứa hồi nãy là mình đó, cái gì cũng thấy. Chính mình còn thấy mình phiền.",
+    "Echo hồi nãy giống mình thật, cái gì cũng thấy. Đến mình còn thấy mình phiền.",
   "story.ch4.dome.proveMeWrong":
     "Bạn sắp làm gì mình cũng biết luôn. Chứng minh là mình sai đi. Làm ơn.",
   "story.ch4.bridge.title": "Cái Này Thì Không Thấy Trước",
