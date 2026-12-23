@@ -156,6 +156,7 @@ export const CHAPTER_7_MARKS: Comic = {
     {
       // What its marks do, before anyone says it: a plus and a minus come
       // together and sit still in one ring; two that match shove apart.
+      // (YOU are the minus: Voltkit's opposite, as in the stage that follows.)
       id: "the-marks",
       panels: [
         {
@@ -175,23 +176,23 @@ export const CHAPTER_7_MARKS: Comic = {
           props: [
             {
               picture: "calm-ring",
-              spot: { x: 66.75, bottom: 6, height: 21 },
+              spot: { x: 68.5, bottom: 6, height: 21 },
               at: 1500,
               over: 400,
             },
             {
               picture: "bucket-plus",
-              spot: { x: 62.5, bottom: 12, height: 34 },
+              spot: { x: 64.5, bottom: 12, height: 34 },
               slide: { from: { x: -7, y: 0 }, at: 800, ms: 700 },
             },
             {
               picture: "bucket-minus",
-              spot: { x: 71, bottom: 12, height: 34 },
+              spot: { x: 72.5, bottom: 12, height: 34 },
               slide: { from: { x: 7, y: 0 }, at: 800, ms: 700 },
             },
             {
               picture: "bucket-plus",
-              spot: { x: 83, bottom: 12, height: 34 },
+              spot: { x: 84, bottom: 12, height: 34 },
               tilt: -7,
               slide: { from: { x: 6, y: 0 }, at: 1000, ms: 600 },
             },
@@ -202,15 +203,22 @@ export const CHAPTER_7_MARKS: Comic = {
               slide: { from: { x: -6, y: 0 }, at: 1000, ms: 600 },
             },
             {
-              picture: "mark-plus",
-              spot: { x: 33.5, bottom: 38, height: 20 },
+              picture: "mark-minus",
+              spot: { x: 19, bottom: 36, height: 20 },
               at: 2300,
               over: 300,
               front: true,
             },
             {
               picture: "mark-plus",
-              spot: { x: 55.5, bottom: 38, height: 20 },
+              spot: { x: 36, bottom: 36, height: 20 },
+              at: 2300,
+              over: 300,
+              front: true,
+            },
+            {
+              picture: "mark-plus",
+              spot: { x: 57.5, bottom: 36, height: 20 },
               at: 2300,
               over: 300,
               front: true,
@@ -229,14 +237,14 @@ export const CHAPTER_7_MARKS: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 48.5, bottom: 14, height: 34 },
+              spot: { x: 50.5, bottom: 14, height: 34 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 40, bottom: 14, height: 30 },
+              spot: { x: 42, bottom: 14, height: 30 },
             },
           ],
           bubbles: [
@@ -301,8 +309,6 @@ export const CHAPTER_7_MARKS: Comic = {
             {
               picture: "mark-minus",
               spot: { x: 22, bottom: 38, height: 20 },
-              at: 1600,
-              over: 300,
               front: true,
             },
           ],
