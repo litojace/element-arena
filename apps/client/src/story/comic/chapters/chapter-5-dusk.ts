@@ -12,6 +12,7 @@ import type {
   ComicPanel,
   PictureProp,
 } from "../comic-types";
+import { CLOTH_IN_WING, CLOTH_ON_BEAK } from "./chapter-5-polish";
 import { KEEPER_NOTES } from "../cues/notes";
 import { FRAME } from "../scenery/vale-frame";
 import { HAMMOCK_BOX, NIGHT_LIGHT } from "../scenery/shade-dusk-places";
@@ -226,8 +227,6 @@ const iveGotYou: ComicPanel = {
   ],
 };
 
-/** The cloth at a beak, as it faces right (chapter-5-shade.ts). */
-const CLOTH = { picture: "polish-cloth", x: 24, up: 4, width: 21 } as const;
 const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "idle",
@@ -240,8 +239,8 @@ const PRISMELL: ComicActor = {
   facing: "right",
   spot: { x: 66, bottom: 13, height: 45 },
 };
-/** The other cloth goes over the shell, and rests on it. */
-const SHELL_CLOTH = { x: 61.5, bottom: 42, height: 12 } as const;
+/** The other cloth lies over the top of the shell, along its curve. */
+const SHELL_CLOTH = { x: 63.2, bottom: 45.2, height: 13 } as const;
 
 /** Back to back, each at its own shine. Nobody compares. */
 const samePolish: ComicPanel = {
@@ -259,14 +258,13 @@ const samePolish: ComicPanel = {
   ],
   props: [
     {
-      picture: "polish-cloth",
+      picture: "polish-cloth-draped",
       front: true,
-      tilt: -24,
       spot: SHELL_CLOTH,
-      slide: { from: { x: 9, y: 3 }, at: 300, ms: 2600, asLeg: true },
+      slide: { from: { x: 1.4, y: -0.35 }, at: 300, ms: 2600, asLeg: true },
     },
   ],
-  actors: [{ ...HALCYRA, has: CLOTH }, PRISMELL],
+  actors: [{ ...HALCYRA, has: CLOTH_ON_BEAK }, PRISMELL],
   bubbles: [
     {
       who: "halcyra",
@@ -299,9 +297,8 @@ const thankYou: ComicPanel = {
   },
   props: [
     {
-      picture: "polish-cloth",
+      picture: "polish-cloth-draped",
       front: true,
-      tilt: -24,
       spot: SHELL_CLOTH,
       until: 2700,
       over: 400,
@@ -310,7 +307,7 @@ const thankYou: ComicPanel = {
   actors: [
     {
       ...HALCYRA,
-      has: { ...CLOTH, x: 19, up: -10 },
+      has: CLOTH_IN_WING,
       turns: [{ at: 1300, facing: "right" }],
     },
     {
@@ -354,7 +351,8 @@ const onePhotoPlease: ComicPanel = {
       who: "gilt",
       pose: "idle",
       facing: "right",
-      has: { picture: "photo-roll", x: 34, up: 14, width: 26 },
+      // Its film between its lips, the roll hanging from it.
+      has: { picture: "photo-roll", x: 47, up: 15.5, width: 24, tilt: -90 },
       beats: [{ at: 7200, pose: "jump" }],
       moods: [{ at: 7200, mood: "happy" }],
       spot: { x: 31, bottom: 13, height: 33 },

@@ -439,7 +439,8 @@ const focus: ComicPanel = {
     {
       ...PRISMELL,
       facing: "down",
-      spot: { x: 50, bottom: 18.5, height: 44 },
+      // (As big as side on: that page's camera is closer.)
+      spot: { x: 50, bottom: 18.5, height: 52 },
     },
     {
       ...HALCYRA,

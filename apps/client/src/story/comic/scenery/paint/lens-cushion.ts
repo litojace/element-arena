@@ -3,7 +3,8 @@
  * pictures of their own, so they lie, or are held, anywhere.
  *
  * - `lens-cushion`: its little lens on Trinket's velvet cushion;
- * - `polish-lens`: the lens by itself; `polish-cloth`: the cloth.
+ * - `polish-lens`: the lens by itself; `polish-cloth`: the cloth, held by its
+ *   middle; `polish-cloth-draped`: the cloth lying over the top of a shell.
  */
 import {
   bloom,
@@ -27,6 +28,9 @@ import type { ScenerySet } from "./scene-picture";
 const BOX = { w: 220, h: 140 } as const;
 const LENS_BOX = { w: 116, h: 84 } as const;
 const CLOTH_BOX = { w: 110, h: 96 } as const;
+/** The cloth over the top of something round, and that round's middle. */
+const DRAPED_BOX = { w: 130, h: 84 } as const;
+const ROUND = { x: 65, y: 135, r: 132 } as const;
 const VELVET: RGB = hex("#8d3f63");
 const CLOTH: RGB = hex("#a9c4e6");
 
@@ -192,6 +196,48 @@ function cloth(c: Ctx) {
   ink(c, 2);
 }
 
+/** The cloth over the top of a shell: along its curve, then down in folds. */
+function drapedCloth(c: Ctx) {
+  const outline = () => {
+    c.beginPath();
+    c.moveTo(6, 17);
+    c.quadraticCurveTo(ROUND.x, -11, 124, 17);
+    c.quadraticCurveTo(125, 42, 121, 62);
+    c.quadraticCurveTo(108, 60, 101, 72);
+    c.quadraticCurveTo(88, 64, 77, 79);
+    c.quadraticCurveTo(65, 68, 52, 80);
+    c.quadraticCurveTo(42, 66, 28, 72);
+    c.quadraticCurveTo(20, 60, 8, 62);
+    c.quadraticCurveTo(4, 42, 6, 17);
+    c.closePath();
+  };
+  outline();
+  grain(c, { x: 0, y: 0, w: DRAPED_BOX.w, h: DRAPED_BOX.h }, 1, (x, y) => {
+    // Down from the edge it turns over: flat there, folding as it falls.
+    const down = Math.hypot(x - ROUND.x, y - ROUND.y) - ROUND.r;
+    const fall = Math.min(1, Math.max(0, -down / 60));
+    const turn = Math.atan2(x - ROUND.x, ROUND.y - y);
+    const fold = Math.sin(turn * 34) * 0.18 * fall;
+    const weave = (fbm(x / 3, y / 3, 61, 2) - 0.5) * 0.12;
+    return tone(CLOTH, 0.2 + fold + weave - fall * 0.2);
+  });
+  c.save();
+  outline();
+  c.clip();
+  // The same gold line along its edge.
+  c.beginPath();
+  c.moveTo(4, 54);
+  c.quadraticCurveTo(20, 52, 29, 64);
+  c.quadraticCurveTo(43, 58, 52, 71);
+  c.quadraticCurveTo(65, 60, 77, 70);
+  c.quadraticCurveTo(88, 56, 100, 64);
+  c.quadraticCurveTo(108, 52, 126, 54);
+  shine(c, 4, css(PROM.gold));
+  c.restore();
+  outline();
+  ink(c, 2);
+}
+
 export const LENS_CUSHION_SET: ScenerySet = {
   id: "lens-cushion",
   pictures: {
@@ -215,5 +261,6 @@ export const LENS_CUSHION_SET: ScenerySet = {
       paint: (c) => lens(c, 38, 42),
     },
     "polish-cloth": { ...CLOTH_BOX, scale: 2, paint: cloth },
+    "polish-cloth-draped": { ...DRAPED_BOX, scale: 2, paint: drapedCloth },
   },
 };

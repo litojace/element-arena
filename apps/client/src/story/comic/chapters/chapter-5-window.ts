@@ -12,13 +12,13 @@ const HALCYRA: ComicActor = {
   facing: "left",
   spot: { x: 63, bottom: 13.5, height: 42 },
 };
-/** The lens in its wing, held low: the handle in it, the glass out in front. */
-const LENS = {
-  picture: "polish-lens",
-  x: 6,
-  up: -16,
-  width: 23,
-  tilt: 192,
+/** The lens, and how Halcyra has it: the end of its handle under the near
+ *  wing, the glass up at its chest. (A thing in hand is never mirrored:
+ *  facing left, its handle turns.) */
+const LENS = { picture: "polish-lens", width: 25 } as const;
+const IN_WING = {
+  right: { ...LENS, tucked: true, x: 4.6, up: -5.5, tilt: 125 },
+  left: { ...LENS, tucked: true, x: 3, up: -3.5, tilt: -25 },
 } as const;
 /** When the lens goes from one to the other. */
 const HANDED_OVER = 1500;
@@ -41,12 +41,18 @@ const aDeal: ComicPanel = {
       mood: "happy",
       facing: "right",
       glasses: { pair: "coral" },
-      has: { ...LENS, x: 40, up: 9, width: 23, until: HANDED_OVER },
+      has: {
+        ...LENS,
+        x: 40,
+        up: 9,
+        width: 23,
+        tilt: 192,
+        until: HANDED_OVER,
+      },
       on: "the step",
       spot: { x: 43, bottom: 15.5, height: 29 },
     },
-    // (A thing in hand is never mirrored: facing left, its handle turns.)
-    { ...HALCYRA, has: { ...LENS, tilt: 12, from: HANDED_OVER } },
+    { ...HALCYRA, has: { ...IN_WING.left, from: HANDED_OVER } },
     {
       who: "you",
       pose: "idle",
@@ -122,7 +128,7 @@ const obviously: ComicPanel = {
     {
       ...HALCYRA,
       facing: "right",
-      has: LENS,
+      has: IN_WING.right,
       // Head down, to the lens: it has no softer look than its own brow.
       tilt: 7,
       spot: { x: 45, bottom: 7, height: 56 },

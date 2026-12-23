@@ -179,13 +179,6 @@ const thePlan: ComicPanel = {
     },
     { ...YOU, facing: "left", spot: { x: 88, bottom: 13.2, height: 42 } },
   ],
-  props: [
-    // The puddle it stands in.
-    {
-      picture: "mirror-garden-echo-ring",
-      spot: { x: 37, bottom: 4, height: 9 },
-    },
-  ],
   cues: [
     { at: 200, cue: "trickle", volume: 0.7 },
     { at: 1300, cue: "drip" },

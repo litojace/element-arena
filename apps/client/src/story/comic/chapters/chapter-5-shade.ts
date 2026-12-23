@@ -6,6 +6,7 @@
  * out to be one story, and Halcyra gets up.
  */
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
+import { CLOTH_IN_WING, CLOTH_ON_BEAK } from "./chapter-5-polish";
 
 /** On the bench's seat. */
 const HALCYRA: ComicActor = {
@@ -13,6 +14,12 @@ const HALCYRA: ComicActor = {
   pose: "sit",
   on: "the bench",
   spot: { x: 50, bottom: 25, height: 35 },
+};
+/** From the front its toes are nearer us, so it sits a little farther back. */
+const HALCYRA_FRONT: ComicActor = {
+  ...HALCYRA,
+  facing: "down",
+  spot: { ...HALCYRA.spot, bottom: 26.8 },
 };
 const YOU: ComicActor = {
   who: "you",
@@ -35,8 +42,6 @@ const WALTZ: ComicActor = {
   pose: "idle",
   spot: { x: 88, bottom: 14, height: 29 },
 };
-/** The cloth at its beak, as it faces right. */
-const CLOTH = { picture: "polish-cloth", x: 24, up: 4, width: 21 } as const;
 
 const bench: ComicPanel = {
   backdrop: "shade",
@@ -58,7 +63,7 @@ const bench: ComicPanel = {
     SUNBARA,
     YOU,
     {
-      ...HALCYRA,
+      ...HALCYRA_FRONT,
       // It stops being dizzy as it settles.
       fall: { at: 700, ms: 300 },
       moods: [
@@ -107,7 +112,7 @@ const polishedDaily: ComicPanel = {
   actors: [
     SUNBARA,
     { ...YOU, tag: false },
-    { ...HALCYRA, facing: "right", has: CLOTH },
+    { ...HALCYRA, facing: "right", has: CLOTH_ON_BEAK },
   ],
   bubbles: [
     {
@@ -144,7 +149,7 @@ const aSmudge: ComicPanel = {
     {
       ...HALCYRA,
       facing: "right",
-      has: { ...CLOTH, x: 19, up: -10 },
+      has: CLOTH_IN_WING,
     },
   ],
   bubbles: [
@@ -171,9 +176,8 @@ const youSawIt: ComicPanel = {
   },
   actors: [
     {
-      ...HALCYRA,
-      facing: "down",
-      has: { ...CLOTH, x: 12, up: -10 },
+      ...HALCYRA_FRONT,
+      has: { ...CLOTH_ON_BEAK, x: 12, up: -10, width: 21 },
     },
     {
       ...YOU,
@@ -211,7 +215,7 @@ const aGrayOne: ComicPanel = {
       ...HALCYRA,
       facing: "left",
       turns: [{ at: 3600, facing: "right" }],
-      has: { ...CLOTH, x: 19, up: -10 },
+      has: CLOTH_IN_WING,
     },
     {
       ...YOU,
@@ -267,7 +271,7 @@ const comeOn: ComicPanel = {
       who: "halcyra",
       pose: "sit",
       facing: "right",
-      has: { ...CLOTH, x: 19, up: -10, until: 1500 },
+      has: { ...CLOTH_IN_WING, until: 1500 },
       holds: [{ at: 2700, pose: "idle" }],
       begins: { x: -13, up: 11 },
       legs: [
