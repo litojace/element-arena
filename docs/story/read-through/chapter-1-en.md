@@ -68,7 +68,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Wombolder | _same_ | That's the Hum, the song under everything. The whole world keeps time to it. |
 | Terradon | _same_ | Seven lands, seven notes. Ours is the first one: DO. |
-| Wombolder | _same_ | The rock from before? That's Terradon. It naps a lot. |
+| Wombolder | _same_ | Yep, that's the rock from before. It naps a lot. |
 
 ### Plan A · new page, the memory (P2)
 
@@ -82,18 +82,18 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Wombolder | _same_ | The Hum is out of tune, and Cragmuff has locked itself in the Coliseum. |
-| Wombolder | _same_ | It rams anyone who gets close. So here's Plan A: I bulldoze right through. |
+| Wombolder | It rams anyone who gets close. So here's Plan\u00a0A: I bulldoze right through. | It rams anyone who gets close. So here's Plan A: I bulldoze right through. |
 | Terradon | _same_ | …That's every plan you've ever had… |
 | Wombolder | _same_ | We need Cragmuff to bonk that pillar again. You coming with me? |
 | your reply | _same_ | I'm in. Let's go! |
-| your reply | _same_ | Sure. …Is there a Plan B? |
+| your reply | Sure. …Is there a Plan\u00a0B? | Sure. …Is there a Plan B? |
 
 ### New page before stage T2, quietly (P3)
 
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Mayor Plod | _same_ | Softly, please. I'm the mayor. Loud noises bring the rocks down. |
-| Wombolder | _same_ | Then Plan A goes underground. I dig, you follow, and no ultimates. |
+| Wombolder | Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates. | Then Plan A goes underground. I dig, you follow, and no ultimates. |
 | Wombolder | _same_ | …Wait, is that me? I look great. |
 | Wombolder | _same_ | Oh. Echoes. Our tussles leave them behind. When the Hum's off, they get loose. |
 | Wombolder | _same_ | One good tussle and they settle down. |
@@ -102,9 +102,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Wombolder | _same_ | Plan A was going great. Then the tunnel fell on my head. |
+| Wombolder | Plan\u00a0A was going great. Then the tunnel fell on my head. | Plan A was going great. Then the tunnel fell on my head. |
 | Mayor Plod | _same_ | …And that was the quiet way? |
-| Wombolder | _same_ | Plan B: we climb the old columns and hop the wall. |
+| Wombolder | Plan\u00a0B: we climb the old columns and hop the wall. | Plan B: we climb the old columns and hop the wall. |
 
 ### The Sprout (P5)
 
@@ -119,10 +119,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Wombolder | _same_ | See? The Coliseum, right there! Plan B works! |
+| Wombolder | See? The Coliseum, right there! Plan\u00a0B works! | See? The Coliseum, right there! Plan B works! |
 | caption | _same_ | Climbing up took all morning. Coming down took four seconds. |
-| Wombolder | _same_ | …Okay. Plan C. |
+| Wombolder | …Okay. Plan\u00a0C. | …Okay. Plan C. |
 | Wombolder | _same_ | I'll scout ahead. Meet me at the camp! |
+| Pangrove | _same_ | I'll fill in my holes first. See you in the canyon! |
 
 ### One Note (P7)
 
@@ -172,8 +173,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Wombolder | _same_ | Plan C: straight through the canyon to the gate. Then I bulldoze it. |
-| Terradon | _same_ | …So it's Plan A with a longer walk… |
+| Wombolder | Plan\u00a0C: straight through the canyon to the gate. Then I bulldoze it. | Plan C: straight through the canyon to the gate. Then I bulldoze it. |
+| Terradon | …So it's Plan\u00a0A with a longer walk… | …So it's Plan A with a longer walk… |
 | Pangrove | _same_ | There are Echoes halfway. You and I will handle them. Watch for falling rocks! |
 
 ### Ask Why, after stage T5 (P10)
@@ -283,7 +284,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | _same_ | DO's Keeper is back in tune. One so far. Six to go. |
+| caption | _same_ | The Hum still slips. But DO's Keeper is back in tune. One so far. Six to go. |
 
 ### For One Day · last pages
 

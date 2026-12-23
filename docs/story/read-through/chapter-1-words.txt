@@ -225,12 +225,12 @@ zh: 七片土地，七个音。我们这儿守的是第一个：“哆”。
 ja: 土地は七つ、音も七つ。ここが守るのは最初の音、「ド」じゃ。
 ko: 일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지.
 = story.ch1.planA.itNaps | Wombolder
-en: The rock from before? That's Terradon. It naps a lot.
-vi: Tảng đá hồi nãy đó hả? Đó là cụ Terradon. Cụ hay ngủ lắm.
-es: ¿La roca de hace rato? Es Terradon. Se la pasa durmiendo.
-zh: 刚才那块石头？那是Terradon。它老爱打盹。
-ja: さっきの岩？あれがTerradon。よく居眠りしてるんだ。
-ko: 아까 그 바위? 그게 Terradon이야. 툭하면 낮잠을 자.
+en: Yep, that's the rock from before. It naps a lot.
+vi: Phải, tảng đá hồi nãy đó. Cụ hay ngủ lắm.
+es: Sí, es la roca de hace rato. Se la pasa durmiendo.
+zh: 对，就是刚才那块石头。它老爱打盹。
+ja: そう、さっきの岩だよ。よく居眠りしてるんだ。
+ko: 맞아, 아까 그 바위야. 툭하면 낮잠을 자.
 == Plan A · new page, the memory (P2)
 = story.ch1.planA.theKeeper | Wombolder
 en: Cragmuff is DO's Keeper. One headbutt a morning tunes the mountain and wakes us.
@@ -405,6 +405,13 @@ es: Me adelanto a explorar. ¡Nos vemos en el campamento!
 zh: 我先去探路。营地见！
 ja: オレ、先に様子を見てくる。キャンプで会おう！
 ko: 내가 먼저 가서 살펴볼게. 캠프에서 만나!
+= story.ch1.planC.fillHoles | Pangrove
+en: I'll fill in my holes first. See you in the canyon!
+vi: Mình lấp mấy cái hố đã. Hẹn bạn ở hẻm núi nha!
+es: Primero voy a tapar mis hoyos. ¡Nos vemos en el cañón!
+zh: 我先把那些洞填上。峡谷见！
+ja: 先に、掘った穴を埋めてくるね。峡谷で会おう！
+ko: 전 구멍부터 메울게요. 협곡에서 만나요!
 == One Note (P7)
 = story.ch1.acorn.oneNote | caption
 en: Little Acorn hums one note all day long. Nobody in the village knows which one.
@@ -914,12 +921,12 @@ ja: つまり…タダで海に行ける？
 ko: 그러니까… 공짜 바다 여행?
 == The count · its own page, the seven lights
 = story.ch1.noteBack | caption
-en: DO's Keeper is back in tune. One so far. Six to go.
-vi: Thú Giữ Nốt ĐÔ đã đúng nốt trở lại. Được một rồi. Còn sáu.
-es: El Guardián del DO volvió a afinar. Va uno. Faltan seis.
-zh: “哆”的守音兽找回了音。这是第一只，还有六只。
-ja: 「ド」のキーパーが元の音に戻った。これで一人。残りは六人。
-ko: “도”의 키퍼가 자기 음을 찾았어요. 이제 하나. 여섯이 남았어요.
+en: The Hum still slips. But DO's Keeper is back in tune. One so far. Six to go.
+vi: Tiếng Ngân vẫn lệch. Nhưng Thú Giữ Nốt ĐÔ đã đúng nốt. Được một rồi. Còn sáu.
+es: El Son aún desafina. Pero el Guardián del DO ya no. Va uno. Faltan seis.
+zh: 共鸣还在跑调。不过“哆”的守音兽找回了音。这是第一只，还有六只。
+ja: ひびきはまだずれる。でも「ド」のキーパーは元の音に。これで一人。残り六人。
+ko: 울림은 아직 어긋나요. 그래도 “도”의 키퍼는 음을 찾았어요. 이제 여섯 남았어요.
 == For One Day · last pages
 = story.ch1.oneNight.downAgain | caption
 en: That night, Acorn hummed down the well again.

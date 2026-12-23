@@ -68,7 +68,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | Es el Son, la canción de fondo del mundo. Todo sigue su ritmo. | _same_ | 这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着它打拍子。 |
 | Terradon | _same_ | Siete regiones, siete notas. La nuestra es la primera: DO. | _same_ | 七片土地，七个音。我们这儿守的是第一个：“哆”。 |
-| Wombolder | _same_ | ¿La roca de hace rato? Es Terradon. Se la pasa durmiendo. | _same_ | 刚才那块石头？那是Terradon。它老爱打盹。 |
+| Wombolder | _same_ | Sí, es la roca de hace rato. Se la pasa durmiendo. | _same_ | 对，就是刚才那块石头。它老爱打盹。 |
 
 ### Plan A · new page, the memory (P2)
 
@@ -82,18 +82,18 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | El Son está desafinado, y Cragmuff se encerró en el Coliseo. | _same_ | 共鸣跑调了，Cragmuff还把自己关在斗技场里。 |
-| Wombolder | _same_ | Embiste a cualquiera que se acerque. Así que plan A: entro con todo. | _same_ | 谁靠近，它就撞谁。所以A计划是：我直接撞进去。 |
+| Wombolder | Embiste a cualquiera que se acerque. Así que plan\u00a0A: entro con todo. | Embiste a cualquiera que se acerque. Así que plan A: entro con todo. | _same_ | 谁靠近，它就撞谁。所以A计划是：我直接撞进去。 |
 | Terradon | _same_ | …Ese ha sido siempre tu plan… | _same_ | ……你的计划，哪一次不是这样…… |
 | Wombolder | _same_ | Cragmuff tiene que volver a darle al pilar. ¿Vienes conmigo? | _same_ | 得让Cragmuff再去撞那根柱子才行。你跟我一起去吗？ |
 | your reply | _same_ | ¡Cuenta conmigo! ¡Vamos! | _same_ | 算我一个！走吧！ |
-| your reply | _same_ | Va. …¿Y hay un plan B? | _same_ | 行。……有B计划吗？ |
+| your reply | Va. …¿Y hay un plan\u00a0B? | Va. …¿Y hay un plan B? | _same_ | 行。……有B计划吗？ |
 
 ### New page before stage T2, quietly (P3)
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Mayor Plod | _same_ | Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas. | _same_ | 嘘，小声点！我是村长。这阵子一吵就掉石头。 |
-| Wombolder | _same_ | Entonces el plan A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | _same_ | 那A计划改走地下。我来挖，你跟上，谁都别放大招。 |
+| Wombolder | Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | Entonces el plan A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | _same_ | 那A计划改走地下。我来挖，你跟上，谁都别放大招。 |
 | Wombolder | _same_ | …Espera, ¿soy yo? Me veo genial. | _same_ | ……等等，那不是我吗？真有型。 |
 | Wombolder | _same_ | Ah, son Ecos. Salen de nuestros amistosos. Si el Son desafina, se escapan. | _same_ | 哦，是回响，切磋留下来的。共鸣一跑调，它们就全跑出来了。 |
 | Wombolder | _same_ | Un buen amistoso y se calman. | _same_ | 好好切磋一场，它们就安静了。 |
@@ -102,9 +102,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | El plan A iba genial. Hasta que el túnel me cayó en la cabeza. | _same_ | A计划本来挺顺利的。就是最后地道塌了，砸我头上了。 |
+| Wombolder | El plan\u00a0A iba genial. Hasta que el túnel me cayó en la cabeza. | El plan A iba genial. Hasta que el túnel me cayó en la cabeza. | _same_ | A计划本来挺顺利的。就是最后地道塌了，砸我头上了。 |
 | Mayor Plod | _same_ | …¿Y ese era el plan silencioso? | _same_ | ……这就是你们说的小声？ |
-| Wombolder | _same_ | Plan B: trepamos por las columnas viejas y saltamos el muro. | _same_ | B计划：爬上旧石柱，再翻过墙去。 |
+| Wombolder | Plan\u00a0B: trepamos por las columnas viejas y saltamos el muro. | Plan B: trepamos por las columnas viejas y saltamos el muro. | _same_ | B计划：爬上旧石柱，再翻过墙去。 |
 
 ### The Sprout (P5)
 
@@ -119,10 +119,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | ¿Ves? ¡El Coliseo, ahí mismo! ¡El plan B funciona! | _same_ | 看到没？斗技场就在那儿！B计划成功！ |
+| Wombolder | ¿Ves? ¡El Coliseo, ahí mismo! ¡El plan\u00a0B funciona! | ¿Ves? ¡El Coliseo, ahí mismo! ¡El plan B funciona! | _same_ | 看到没？斗技场就在那儿！B计划成功！ |
 | caption | _same_ | Subir tomó toda la mañana. Bajar tomó cuatro segundos. | _same_ | 爬上去花了一上午。下来花了四秒。 |
-| Wombolder | _same_ | …Bueno. Plan C. | _same_ | ……好吧，C计划。 |
+| Wombolder | …Bueno. Plan\u00a0C. | …Bueno. Plan C. | _same_ | ……好吧，C计划。 |
 | Wombolder | _same_ | Me adelanto a explorar. ¡Nos vemos en el campamento! | _same_ | 我先去探路。营地见！ |
+| Pangrove | _same_ | Primero voy a tapar mis hoyos. ¡Nos vemos en el cañón! | _same_ | 我先把那些洞填上。峡谷见！ |
 
 ### One Note (P7)
 
@@ -172,8 +173,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | Plan C: derecho por el cañón hasta el portón. Y ahí entro con todo. | _same_ | C计划：穿过峡谷直奔大门，然后我把门撞开。 |
-| Terradon | _same_ | …O sea, el plan A, pero caminando más… | _same_ | ……就是多走几步路的A计划嘛…… |
+| Wombolder | Plan\u00a0C: derecho por el cañón hasta el portón. Y ahí entro con todo. | Plan C: derecho por el cañón hasta el portón. Y ahí entro con todo. | _same_ | C计划：穿过峡谷直奔大门，然后我把门撞开。 |
+| Terradon | …O sea, el plan\u00a0A, pero caminando más… | …O sea, el plan A, pero caminando más… | _same_ | ……就是多走几步路的A计划嘛…… |
 | Pangrove | _same_ | A medio camino hay Ecos. Tú y yo nos encargamos. ¡Cuidado con las rocas! | _same_ | 半路上有回响，咱俩来对付。小心头顶掉石头！ |
 
 ### Ask Why, after stage T5 (P10)
@@ -283,7 +284,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | El Guardián del DO volvió a afinar. Va uno. Faltan seis. | _same_ | “哆”的守音兽找回了音。这是第一只，还有六只。 |
+| caption | _same_ | El Son aún desafina. Pero el Guardián del DO ya no. Va uno. Faltan seis. | _same_ | 共鸣还在跑调。不过“哆”的守音兽找回了音。这是第一只，还有六只。 |
 
 ### For One Day · last pages
 

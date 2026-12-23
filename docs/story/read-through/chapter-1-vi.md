@@ -68,7 +68,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Wombolder | _same_ | Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ. Cả thế giới đều theo nhịp của nó. |
 | Terradon | _same_ | Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ. |
-| Wombolder | _same_ | Tảng đá hồi nãy đó hả? Đó là cụ Terradon. Cụ hay ngủ lắm. |
+| Wombolder | _same_ | Phải, tảng đá hồi nãy đó. Cụ hay ngủ lắm. |
 
 ### Plan A · new page, the memory (P2)
 
@@ -82,7 +82,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | _same_ | Tiếng Ngân lệch tông rồi, mà bác Cragmuff lại tự nhốt mình trong Đấu Trường. |
-| Wombolder | _same_ | Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào. |
+| Wombolder | Ai tới gần là bác húc. Nên đây là Kế\u00a0hoạch\u00a0A: tui ủi thẳng vào. | Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào. |
 | Terradon | _same_ | …Con nghĩ ra kế hoạch nào cũng y như vậy hết… |
 | Wombolder | _same_ | Phải nhờ bác Cragmuff húc cột lại như trước. Bạn đi chung với tui không? |
 | your reply | _same_ | Đi chứ! Mình đi thôi! |
@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Mayor Plod | _same_ | Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó. |
-| Wombolder | _same_ | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. |
+| Wombolder | Vậy Kế\u00a0hoạch\u00a0A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. |
 | Wombolder | _same_ | …Khoan, kia là tui hả? Nhìn phong độ ghê. |
 | Wombolder | _same_ | À, Echo đó. Giao lưu xong là để lại Echo. Tiếng Ngân lệch là tụi nó thoát ra. |
 | Wombolder | _same_ | Giao lưu với tụi nó một trận là yên ngay. |
@@ -102,9 +102,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _same_ | Kế hoạch A đang ngon lành. Rồi cái hầm sập xuống đầu tui. |
+| Wombolder | Kế\u00a0hoạch\u00a0A đang ngon lành. Rồi cái hầm sập xuống đầu tui. | Kế hoạch A đang ngon lành. Rồi cái hầm sập xuống đầu tui. |
 | Mayor Plod | _same_ | …Vậy mà gọi là đi khẽ đó hả? |
-| Wombolder | _same_ | Kế hoạch B: mình leo lên cột đá, rồi trèo qua tường. |
+| Wombolder | Kế\u00a0hoạch\u00a0B: mình leo lên cột đá, rồi trèo qua tường. | Kế hoạch B: mình leo lên cột đá, rồi trèo qua tường. |
 
 ### The Sprout (P5)
 
@@ -119,10 +119,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _same_ | Thấy chưa? Đấu Trường ngay kia kìa! Kế hoạch B thành công! |
+| Wombolder | Thấy chưa? Đấu Trường ngay kia kìa! Kế\u00a0hoạch\u00a0B thành công! | Thấy chưa? Đấu Trường ngay kia kìa! Kế hoạch B thành công! |
 | caption | _same_ | Leo lên mất cả buổi sáng. Rớt xuống mất bốn giây. |
-| Wombolder | _same_ | …Được rồi. Kế hoạch C. |
+| Wombolder | …Được rồi. Kế\u00a0hoạch\u00a0C. | …Được rồi. Kế hoạch C. |
 | Wombolder | _same_ | Tui đi trước dò đường. Gặp nhau ở trại nha! |
+| Pangrove | _same_ | Mình lấp mấy cái hố đã. Hẹn bạn ở hẻm núi nha! |
 
 ### One Note (P7)
 
@@ -172,8 +173,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _same_ | Kế hoạch C: chạy thẳng qua hẻm núi tới cổng. Rồi tui ủi. |
-| Terradon | _same_ | …Vậy là Kế hoạch A, mà đi bộ xa hơn… |
+| Wombolder | Kế\u00a0hoạch\u00a0C: chạy thẳng qua hẻm núi tới cổng. Rồi tui ủi. | Kế hoạch C: chạy thẳng qua hẻm núi tới cổng. Rồi tui ủi. |
+| Terradon | …Vậy là Kế\u00a0hoạch\u00a0A, mà đi bộ xa hơn… | …Vậy là Kế hoạch A, mà đi bộ xa hơn… |
 | Pangrove | _same_ | Giữa đường có Echo, bạn với mình lo vụ đó. Coi chừng đá rơi nha! |
 
 ### Ask Why, after stage T5 (P10)
@@ -203,7 +204,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Cragmuff ghì sừng vào cột, giữ cho ngọn núi đứng yên. Một mình. | Cragmuff ghì sừng vào cột đá, giữ cho ngọn núi đứng yên. Một mình. |
+| caption | _same_ | Cragmuff ghì sừng vào cột đá, giữ cho ngọn núi đứng yên. Một mình. |
 | Cragmuff | _same_ | Hừ. Đi chỗ khác. |
 | Wombolder | _same_ | Không. |
 | Cragmuff | _same_ | …Hừ. |
@@ -283,7 +284,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | _same_ | Thú Giữ Nốt ĐÔ đã đúng nốt trở lại. Được một rồi. Còn sáu. |
+| caption | _same_ | Tiếng Ngân vẫn lệch. Nhưng Thú Giữ Nốt ĐÔ đã đúng nốt. Được một rồi. Còn sáu. |
 
 ### For One Day · last pages
 

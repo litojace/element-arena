@@ -1189,7 +1189,7 @@ zh: 几十只猫，一个影子。带上灯。
 ja: 猫が何十匹。影はひとつ。灯りを持って行こう。
 ko: 고양이 수십 마리. 그림자는 하나. 빛을 가져가요.
 == What wins the Keeper's stage, its briefing's goal
-= +story.win.c3-t8 | goal
+= story.win.c3-t8 | goal
 en: Hit the one with a shadow. When every lantern goes out, stop: light it up and stand by it.
 vi: Đánh Inkpurr nào có bóng. Khi đèn tắt hết, ngừng đánh: đem đèn tới, đứng cạnh bạn ấy.
 es: Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él.

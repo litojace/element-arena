@@ -68,7 +68,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | これが「ひびき」。いつも、どこでも流れてる歌。世界じゅうが、これに合わせて動く。 | _same_ | 이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰. |
 | Terradon | _same_ | 土地は七つ、音も七つ。ここが守るのは最初の音、「ド」じゃ。 | _same_ | 일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지. |
-| Wombolder | _same_ | さっきの岩？あれがTerradon。よく居眠りしてるんだ。 | _same_ | 아까 그 바위? 그게 Terradon이야. 툭하면 낮잠을 자. |
+| Wombolder | _same_ | そう、さっきの岩だよ。よく居眠りしてるんだ。 | _same_ | 맞아, 아까 그 바위야. 툭하면 낮잠을 자. |
 
 ### Plan A · new page, the memory (P2)
 
@@ -82,18 +82,18 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | ひびきの音がずれてる。なのにCragmuffは闘技場に閉じこもったまま。 | _same_ | 울림은 어긋났는데, Cragmuff는 콜로세움에 틀어박혀서 안 나와. |
-| Wombolder | _same_ | 近づくと誰でも突き飛ばされる。だからプランA。オレがまっすぐ突っこむ！ | _same_ | 가까이 가면 누구든 들이받아. 그래서 플랜 A. 내가 그대로 밀고 들어가. |
+| Wombolder | _same_ | 近づくと誰でも突き飛ばされる。だからプランA。オレがまっすぐ突っこむ！ | 가까이 가면 누구든 들이받아. 그래서 플랜\u00a0A. 내가 그대로 밀고 들어가. | 가까이 가면 누구든 들이받아. 그래서 플랜 A. 내가 그대로 밀고 들어가. |
 | Terradon | _same_ | …おまえの作戦は、いつもそれじゃろ… | _same_ | …네 작전은 늘 그거였지… |
 | Wombolder | _same_ | Cragmuffに、また柱へ頭突きしてもらわなきゃ。一緒に来る？ | _same_ | Cragmuff가 다시 기둥에 박치기를 해야 해. 나랑 같이 갈래? |
 | your reply | _same_ | もちろん！行こう！ | _same_ | 좋아요! 가요! |
-| your reply | _same_ | いいよ。…プランBはある？ | _same_ | 그래요. …플랜 B도 있어요? |
+| your reply | _same_ | いいよ。…プランBはある？ | 그래요. …플랜\u00a0B도 있어요? | 그래요. …플랜 B도 있어요? |
 
 ### New page before stage T2, quietly (P3)
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Mayor Plod | _same_ | お静かに。村長のPlodです。大きな音を立てると、岩が落ちてきます。 | _same_ | 조용히 해 주세요. 시끄러우면 바위가 떨어져요. 아, 저는 촌장이에요. |
-| Wombolder | _same_ | じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなしね。 | _same_ | 그럼 플랜 A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지! |
+| Wombolder | _same_ | じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなしね。 | 그럼 플랜\u00a0A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지! | 그럼 플랜 A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지! |
 | Wombolder | _same_ | …待って、あれオレ？かっこいいじゃん。 | _same_ | …잠깐, 저거 나야? 멋진데. |
 | Wombolder | _same_ | ああ、エコーか。手合わせのあとに残るんだ。ひびきがずれると、あちこちに出てくる。 | _same_ | 아, 에코구나. 대련을 하면 가끔 남아. 울림이 어긋나면 뛰쳐나와. |
 | Wombolder | _same_ | 手合わせすれば、おとなしくなるよ。 | _same_ | 대련 한판 하면 얌전해져. |
@@ -102,9 +102,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | プランAは順調だった。天井が頭に落ちてくるまでは。 | _same_ | 플랜 A는 잘되고 있었어. 땅굴이 내 머리 위로 무너지기 전까진. |
+| Wombolder | _same_ | プランAは順調だった。天井が頭に落ちてくるまでは。 | 플랜\u00a0A는 잘되고 있었어. 땅굴이 내 머리 위로 무너지기 전까진. | 플랜 A는 잘되고 있었어. 땅굴이 내 머리 위로 무너지기 전까진. |
 | Mayor Plod | _same_ | …今のが「静かに」ですか？ | _same_ | …그게 조용히 한 거예요? |
-| Wombolder | _same_ | プランB。古い石の柱に登って、塀を越えていく。 | _same_ | 플랜 B. 옛 돌기둥에 올라가서 담을 넘자. |
+| Wombolder | _same_ | プランB。古い石の柱に登って、塀を越えていく。 | 플랜\u00a0B. 옛 돌기둥에 올라가서 담을 넘자. | 플랜 B. 옛 돌기둥에 올라가서 담을 넘자. |
 
 ### The Sprout (P5)
 
@@ -119,10 +119,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | 見て！闘技場、すぐそこ！プランB、大成功！ | _same_ | 봐! 콜로세움이 바로 저기야! 플랜 B 성공! |
+| Wombolder | _same_ | 見て！闘技場、すぐそこ！プランB、大成功！ | 봐! 콜로세움이 바로 저기야! 플랜\u00a0B 성공! | 봐! 콜로세움이 바로 저기야! 플랜 B 성공! |
 | caption | _same_ | 登るのに午前中いっぱい。落ちるのに四秒。 | _same_ | 올라가는 데 오전 내내. 내려오는 데 4초. |
-| Wombolder | _same_ | …よし。プランC。 | _same_ | …좋아. 플랜 C. |
+| Wombolder | _same_ | …よし。プランC。 | …좋아. 플랜\u00a0C. | …좋아. 플랜 C. |
 | Wombolder | _same_ | オレ、先に様子を見てくる。キャンプで会おう！ | _same_ | 내가 먼저 가서 살펴볼게. 캠프에서 만나! |
+| Pangrove | _same_ | 先に、掘った穴を埋めてくるね。峡谷で会おう！ | _same_ | 전 구멍부터 메울게요. 협곡에서 만나요! |
 
 ### One Note (P7)
 
@@ -172,8 +173,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | プランC。峡谷をまっすぐ抜けて門へ。で、オレが突っこむ。 | _same_ | 플랜 C. 협곡을 곧장 지나 콜로세움 문까지. 그다음 내가 밀고 들어가. |
-| Terradon | _same_ | …プランAに、遠回りが付いただけじゃな… | _same_ | …더 많이 걷는 플랜 A로구나… |
+| Wombolder | _same_ | プランC。峡谷をまっすぐ抜けて門へ。で、オレが突っこむ。 | 플랜\u00a0C. 협곡을 곧장 지나 콜로세움 문까지. 그다음 내가 밀고 들어가. | 플랜 C. 협곡을 곧장 지나 콜로세움 문까지. 그다음 내가 밀고 들어가. |
+| Terradon | _same_ | …プランAに、遠回りが付いただけじゃな… | …더 많이 걷는 플랜\u00a0A로구나… | …더 많이 걷는 플랜 A로구나… |
 | Pangrove | _same_ | 途中にエコーがいるよ。ふたりで相手しよう。落石に気をつけて！ | _same_ | 중간에 에코가 있어요. 우리 둘이 맡아요. 떨어지는 바위 조심하고요! |
 
 ### Ask Why, after stage T5 (P10)
@@ -283,7 +284,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 「ド」のキーパーが元の音に戻った。これで一人。残りは六人。 | _same_ | “도”의 키퍼가 자기 음을 찾았어요. 이제 하나. 여섯이 남았어요. |
+| caption | _same_ | ひびきはまだずれる。でも「ド」のキーパーは元の音に。これで一人。残り六人。 | _same_ | 울림은 아직 어긋나요. 그래도 “도”의 키퍼는 음을 찾았어요. 이제 여섯 남았어요. |
 
 ### For One Day · last pages
 
