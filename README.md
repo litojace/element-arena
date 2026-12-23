@@ -44,6 +44,10 @@ speed (`.mp4`, no sound).
 - `ascendant-avalanche`, `ascendant-magma-lane`, `ascendant-twin-slam`: the
   Ascendant form's moves. The lane is the same avalanche down a clear path.
 - `chapter-3-fire-ring`: the ring that closes in at the end.
+- Second round: every strip above but the magma lane and the fire ring is
+  filmed again. `round-2-before-after.webp` has them on one sheet;
+  `round-2-close-up.webp` is 3×. In the volley, the bare part of the cone is
+  the part a pillar shelters: nothing is hit there.
 - `close-*`: 3×, some also in gray.
 - `low-medium-reduced.webp`: High, Medium, Low and Reduce motion, which holds
   the new picture still and fades it in and out.
