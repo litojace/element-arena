@@ -52,9 +52,16 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.underground":
     "Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas.",
   "story.ch1.shh.isThatMe": "…Espera, ¿soy yo? Me veo genial.",
-  "story.ch1.shh.echoes":
-    "Ah, son Ecos. Salen de nuestros amistosos. Si el Son desafina, se escapan.",
-  "story.ch1.shh.settle": "Un buen amistoso y se calman.",
+  "story.ch1.shh.anEcho":
+    "Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón.",
+  "story.ch1.shh.onlyACopy":
+    "Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo.",
+  "story.ch1.shh.gotLoose":
+    "El Son desafina y andan sueltos. Gánales un amistoso y se calman.",
+
+  // Why stage 2's fight happens, on its card: for who skips the comics.
+  "story.why.c1-t2":
+    "Los Ecos son copias transparentes. Sin ruido, o se cae el techo.",
 
   // After stage 2.
   "story.ch1.planB.title": "Plan B",

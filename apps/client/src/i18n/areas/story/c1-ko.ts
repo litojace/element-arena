@@ -49,9 +49,16 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.underground":
     "그럼 플랜\u00a0A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지!",
   "story.ch1.shh.isThatMe": "…잠깐, 저거 나야? 멋진데.",
-  "story.ch1.shh.echoes":
-    "아, 에코구나. 대련을 하면 가끔 남아. 울림이 어긋나면 뛰쳐나와.",
-  "story.ch1.shh.settle": "대련 한판 하면 얌전해져.",
+  "story.ch1.shh.anEcho":
+    "아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에서 소리친 메아리처럼.",
+  "story.ch1.shh.onlyACopy":
+    "그냥 분신이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야.",
+  "story.ch1.shh.gotLoose":
+    "울림이 어긋나서 다 뛰쳐나왔어. 대련에서 한 번 이기면 얌전해져.",
+
+  // Why stage 2's fight happens, on its card: for who skips the comics.
+  "story.why.c1-t2":
+    "에코는 투명한 분신이에요. 조용히 싸워요. 천장이 무너져요!",
 
   // After stage 2.
   "story.ch1.planB.title": "플랜 B",

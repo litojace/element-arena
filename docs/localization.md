@@ -281,6 +281,7 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
 | The Hum (story)          | Tiếng Ngân                  | el Son                               | 共鸣               | ひびき                         | 울림                 |
 | The wrong note (story)   | Nốt sai                     | la nota equivocada                   | 错音               | まちがった音                   | 틀린 음              |
+| Echo (Spire, story)      | Echo                        | Eco                                  | 回响               | エコー                         | 에코                 |
 | Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
 | Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |
 | Rank                     | Hạng / Xếp hạng             | Rango                                | 段位               | ランク                         | 랭크                 |
@@ -318,6 +319,24 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Rite (raid)              | phù chú                     | rito                                 | 秘仪               | 秘儀                           | 의식                 |
 | Revive                   | hồi sinh                    | reanimar                             | 复活               | 復活                           | 부활                 |
 | Ascendant (boss form)    | Thăng Hoa                   | Ascendido                            | 升格               | 覚醒                           | 각성                 |
+
+### What an Echo is
+
+**An Echo is a see-through copy of a champion that a big tussle leaves
+behind. Win one tussle against it and it calms down: it pops, and it's
+fine.** A new player doesn't know the word (owner, 22 Dec 2026), so a chapter's first line
+about an Echo says what it is in half a line, in the same words everywhere:
+
+|                  | en                     | vi                   | es                      | zh-Hans      | ja                   | ko                 |
+| ---------------- | ---------------------- | -------------------- | ----------------------- | ------------ | -------------------- | ------------------ |
+| a copy           | copy                   | bản sao              | copia                   | 分身         | 分身                 | 분신               |
+| tussles leave it | our tussles leave them | trận giao lưu để lại | los dejan los amistosos | 切磋后留下的 | 手合わせのあとに残る | 대련하고 나면 남는 |
+| it calms down    | they settle down       | tụi nó yên           | se calman               | 就安静了     | おとなしくなる       | 얌전해져요         |
+
+- Vietnamese says once, in chapter 1, that "Echo" means "tiếng vang". Never
+  "cái bóng": in chapter 3 a shadow is how you tell the real Inkpurr.
+- Chapter 3's first line says only that an old tussle left them, not "copy":
+  Inkpurr's own copies are a different thing there.
 
 ## Review
 
