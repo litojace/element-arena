@@ -14,8 +14,9 @@ Inkpurr's opens by casting its signature, Mirror Split, so it is held
 to the signature's 0.30 and 0.15. It can't be lighter than the split it shows.
 
 **Flat color** is every plain fill on the court, dark or white, however thin, in
-screens (the highest frame): the dark that Thunder Snore lays, the cloud of
-Dream Tide and Nightfall's night are there and in no other column. Its ceiling
+screens (the highest frame), and any picture over half the view or more, for the
+part of it in view: the dark round Thunder Snore, the cloud of Dream Tide and
+Nightfall's night are there and in no other column. Its ceiling
 is about 1.25 screens for as long as an attack lasts and 1.5 for under 0.3 s,
 and never more at Low than at High. That is a judgment, not a measurement on a
 weak phone.
@@ -35,7 +36,7 @@ Low.
 | Boss        | High        | Medium      | Low         |
 | ----------- | ----------- | ----------- | ----------- |
 | Cragmuff    | 25.2 → 29.7 | 25.2 → 27.8 | 25.2 → 26.4 |
-| Tidelotl    | 30.5 → 51.9 | 30.5 → 42.6 | 30.5 → 35.9 |
+| Tidelotl    | 30.5 → 51.4 | 30.5 → 39.5 | 30.5 → 35.8 |
 | Inkpurr     | 26.5 → 32.6 | 26.5 → 30.0 | 26.5 → 28.1 |
 | Snoozaku    | 29.9 → 32.7 | 29.9 → 31.4 | 29.9 → 30.6 |
 | Prismell    | 26.0 → 27.2 | 26.0 → 26.7 | 26.0 → 26.3 |
@@ -43,7 +44,9 @@ Low.
 | Storm Twins | 22.6 → 24.7 | 22.6 → 23.8 | 22.6 → 23.1 |
 
 The attacks' sheets are held at their full size at High, three quarters of each
-side at Medium and half at Low (`kit/sheet-size.ts`).
+side at Medium and half at Low (`kit/sheet-size.ts`). The water
+Tidelotl throws (its dive's column, its geysers, its surge) is held at half at
+Medium too.
 
 ## Cragmuff
 
@@ -151,16 +154,23 @@ were last made lighter):
 | Trunk Slam             | 0.07 / 0.04 → 0.02 / 0.01 | 0.07 / 0.04 → 0.02 / 0.01 | 0.05 / 0.03 → 0.01 / 0.01 | 0.08 → 0.11      |
 | Dream Bubbles          | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.01 → 0.00      |
 | Falling Stars          | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.08 / 0.04 | 0.09 → 0.15      |
-| Thunder Snore ★        | 0.10 / 0.01 → 2.89 / 1.51 | 0.10 / 0.01 → 2.86 / 1.50 | 0.10 / 0.01 → 0.12 / 0.11 | 0.06 → 0.78      |
+| Thunder Snore ★        | 0.10 / 0.01 → 0.26 / 0.23 | 0.10 / 0.01 → 0.26 / 0.23 | 0.10 / 0.01 → 0.12 / 0.11 | 0.06 → 1.01      |
 | Dream solved           | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.03 / 0.01 | 0.01 → 0.01      |
 | Nightmare              | 0.08 / 0.04 → 0.11 / 0.04 | 0.08 / 0.04 → 0.11 / 0.04 | 0.08 / 0.04 → 0.07 / 0.02 | 0.01 → 0.04      |
-| New chapter            | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.07 / 0.05 | 0.02 → 0.01      |
+| New chapter            | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.07 / 0.04 | 0.02 → 0.01      |
 | Beaten                 | 0.08 / 0.06 → 0.07 / 0.06 | 0.07 / 0.05 → 0.06 / 0.05 | 0.06 / 0.05 → 0.05 / 0.04 | 0.02 → 0.02      |
-| Dream Tide (Ascendant) | 0.00 / 0.00 → 0.26 / 0.17 | 0.00 / 0.00 → 0.27 / 0.18 | 0.00 / 0.00 → 0.14 / 0.12 | 0.94 → 1.33      |
+| Dream Tide (Ascendant) | 0.00 / 0.00 → 0.26 / 0.17 | 0.00 / 0.00 → 0.25 / 0.17 | 0.00 / 0.00 → 0.14 / 0.12 | 0.94 → 0.89      |
 
 Thunder Snore is the signature: 0.30 at High and Medium and 0.15 at Low are its
-ceilings. A new chapter and Dream Tide have nothing to be compared with today.
-Falling Stars is at the 0.15 of the other attacks for the moment it lands.
+ceilings. Its dark is one still picture over the court (High and Medium; none at
+Low). A new chapter has nothing to be compared with today. Falling Stars is at
+the 0.15 of the other attacks for the moment it lands.
+
+Dream Tide's numbers are its front: a picture a billow, all the way round the
+court, where shapes stood that no column counted. They put it over the 0.15 and
+0.08 of an ordinary attack, but its flat color is under today's, and it is time
+that decides (`scripts/boss-skills/frame-time.ts`, today's body, one raider, the
+heaviest second): 13.3 → 13.6 ms a frame at Low, 14.1 → 15.3 at High.
 
 The Lullaby's stave is as wide as what hits: the server hits from 22 px inside
 each ring to 22 px outside of it (`SOMNARA.lullaby.width`, `raid-somnara.ts`),

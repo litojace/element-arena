@@ -1,5 +1,5 @@
 // Sculpts every boss's effect pictures and writes the sheets the game loads:
-//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-spouts|tidelotl-lagoon|inkpurr|snoozaku|prismell|lumiwick|storm-twins]
+//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-thrown|tidelotl-lagoon|inkpurr|snoozaku|prismell|lumiwick|storm-twins]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,15 +74,15 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [laid, 1.6],
   ],
   tidelotl: waves.map((w): [Sculpture, number] => [w, 1.25]),
-  "tidelotl-spouts": [
+  "tidelotl-thrown": [
     [column, 1.2],
     [geyser, 1.2],
+    [surge, 1],
   ],
   "tidelotl-lagoon": [
     ...breakers.map((w): [Sculpture, number] => [w, 1.15]),
     [wisp, 1.6],
     [shore, 1.2],
-    [surge, 1],
     [whirl, 1],
     [bubble, 1.5],
     [cell, 1.3],

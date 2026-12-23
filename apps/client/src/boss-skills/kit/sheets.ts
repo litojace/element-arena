@@ -16,8 +16,8 @@ import twinsCells from "../sheets/storm-twins.json";
 import twins from "../sheets/storm-twins.webp";
 import tidelotlCells from "../sheets/tidelotl.json";
 import tidelotl from "../sheets/tidelotl.webp";
-import spoutCells from "../sheets/tidelotl-spouts.json";
-import spouts from "../sheets/tidelotl-spouts.webp";
+import thrownCells from "../sheets/tidelotl-thrown.json";
+import thrown from "../sheets/tidelotl-thrown.webp";
 import lagoonCells from "../sheets/tidelotl-lagoon.json";
 import lagoon from "../sheets/tidelotl-lagoon.webp";
 import type { BattleQuality } from "../../battle-quality";
@@ -50,7 +50,7 @@ const SHEETS: Record<RedrawnBoss, readonly Sheet[]> = {
   grumblecrag: [sheet("cragmuff", cragmuff, cragmuffCells)],
   tidewyrm: [
     sheet("tidelotl", tidelotl, tidelotlCells),
-    sheet("tidelotl-spouts", spouts, spoutCells, true),
+    sheet("tidelotl-thrown", thrown, thrownCells, true),
     sheet("tidelotl-lagoon", lagoon, lagoonCells),
   ],
   prismatail: [sheet("prismell", prismell, prismellCells)],

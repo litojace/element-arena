@@ -31,17 +31,17 @@ it("holds a coarse sheet on Medium as small as on Low, on High whole", () => {
   expect(shareOf("medium", false)).toBe(SHEET_SHARE.medium);
   expect(shareOf("low", true)).toBe(SHEET_SHARE.low);
 });
-it("holds Tidelotl's sheets in 9 MB on Medium: its raid stays under 40", () => {
+it("holds Tidelotl's sheets in 8.6 MB on Medium: its raid stays under 40", () => {
   const held = Object.entries(sheets)
     .filter(([file]) => file.includes("tidelotl"))
     .map(([file, cells]) => {
       const right = Math.max(...Object.values(cells).map(([x, , w]) => x + w)),
         foot = Math.max(...Object.values(cells).map(([, y, , h]) => y + h)),
-        share = shareOf("medium", file.includes("spouts"));
+        share = shareOf("medium", file.includes("thrown"));
       return (right * foot * share ** 2 * 4) / 2 ** 20;
     });
   expect(held).toHaveLength(3);
-  expect(held.reduce((sum, mb) => sum + mb)).toBeLessThan(9.4);
+  expect(held.reduce((sum, mb) => sum + mb)).toBeLessThan(8.6);
 });
 it.each(Object.entries(sheets))(
   "%s: pictures stay a clear px apart at every size",
