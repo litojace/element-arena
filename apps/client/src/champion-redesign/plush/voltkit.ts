@@ -309,10 +309,13 @@ export const voltkitPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   // A string of firecrackers hangs over its forearm: from the paw it would
-  // reach the floor, and be lost on the jacket.
+  // reach the floor, and be lost on the jacket. In profile it is ahead of the
+  // near sleeve, which would hide it.
   armSeat: {
     ...ARMS.armSeat,
-    down: { ...ARMS.armSeat!.down!, rest: [135, 139], over: true },
+    down: { ...ARMS.armSeat!.down!, rest: [142, 141], over: true },
+    left: { ...ARMS.armSeat!.left!, rest: [86, 141], over: true },
+    up: { ...ARMS.armSeat!.up!, rest: [142, 141] },
   },
   lowLid: 3,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {

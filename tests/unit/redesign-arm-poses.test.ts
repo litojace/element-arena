@@ -19,8 +19,8 @@ import {
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 
 // Each champion's own way to rest its arms (the owner, 23 Dec).
-const NINE = Object.keys(ARM_POSES) as CharacterId[];
-afterEach(() => NINE.forEach((id) => useRedesign(id, null)));
+const POSED = Object.keys(ARM_POSES) as CharacterId[];
+afterEach(() => POSED.forEach((id) => useRedesign(id, null)));
 
 /** The furthest an arm turns in profile, whatever the game asks of it. */
 const furthest = (id: CharacterId) =>
@@ -43,10 +43,11 @@ const lowest = (svg: string) =>
   );
 
 describe("arms at rest, each champion's own way", () => {
-  it("are the nine that have no reason to fold their paws", () => {
-    expect(NINE.sort()).toEqual(
+  it("are those that have no reason to fold their paws", () => {
+    expect(POSED.sort()).toEqual(
       [
         "astrabun",
+        "auralynx",
         "cindrake",
         "coilemur",
         "lumoth",
@@ -59,12 +60,12 @@ describe("arms at rest, each champion's own way", () => {
     );
   });
 
-  it.each(["voltkit", "lumoth"] as const)(
+  it.each(["voltkit", "lumoth", "auralynx"] as const)(
     "%s: a paw is never raised out of sight under the chin in profile",
     (id) => expect(furthest(id)).toBeLessThan(0.45),
   );
 
-  it.each(NINE)("%s: no paw hangs below the feet", (id) => {
+  it.each(POSED)("%s: no paw hangs below the feet", (id) => {
     useRedesign(id, POLISHED[id]!);
     for (const dir of ["down", "left", "up"] as const) {
       const part = creatureSvgRenderer(id, dir);
@@ -98,7 +99,7 @@ describe("a raised drawing in profile", () => {
 });
 
 it("a hanging arm only swings out from behind: a raised palm would be hidden", () => {
-  for (const id of NINE) {
+  for (const id of POSED) {
     useRedesign(id, POLISHED[id]!);
     expect(raisedDrawingsOf(id, "up"), id).toEqual([]);
     expect(raisedDrawingsOf(id, "down"), id).toHaveLength(1);

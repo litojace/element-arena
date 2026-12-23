@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CharacterId } from "@arena/shared";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import type { FilmStep } from "../../tests/visual/harness/rig-film";
 import { FPS, filmRig } from "./film-rig";
 
@@ -37,6 +38,8 @@ export async function skinMoments(
   steps: FilmStep[],
   moments: readonly number[] | "arm up",
 ) {
+  if (!SKIN_ART[`${id}-${skin}`])
+    throw new Error(`No skin "${id}-${skin}": name it without its champion`);
   const dir = mkdtempSync(join(tmpdir(), "skin-film-"));
   try {
     const file = join(dir, "frame");

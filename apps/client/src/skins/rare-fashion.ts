@@ -71,7 +71,7 @@ const DRAPE_IN = 14;
  * Redesigned champions whose far furisode drape hangs behind the body in
  * profile: their far arm shows no sleeve for it to belong to.
  */
-const TUCKED: ReadonlySet<CharacterId> = new Set(["sunbara", "glacelle"]);
+const TUCKED: ReadonlySet<CharacterId> = new Set(["sunbara", "glacelle", "cindrake", "coilemur"]);
 const tuckIn = (id: CharacterId) => (redesignOf(id) && TUCKED.has(id) ? DRAPE_IN : 0);
 /** How far inside the head's edge a hairpin's blossom sits. */
 const PIN_IN = 3;

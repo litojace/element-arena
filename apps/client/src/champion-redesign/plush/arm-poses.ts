@@ -7,8 +7,8 @@ const HORN: RestingArm["claws"] = { long: 3, tone: "horn" },
 /**
  * How each champion rests its arms, its own way (the owner, 23 Dec: too many
  * folded their paws on the belly), given on the viewer's right from the front
- * and facing left in profile. Pyranda (its chestnut), Sunbara (a hug) and
- * Auralynx (a monk) keep their paws folded, and have none here.
+ * and facing left in profile. Pyranda (its chestnut) and Sunbara (a hug) keep
+ * their paws folded, and have none here.
  */
 export const ARM_POSES = {
   // Small fists out from the body, elbows bent: about to run.
@@ -258,6 +258,29 @@ export const ARM_POSES = {
         [125, 158, 6.2],
       ],
       wrist: 0.62,
+    },
+  },
+  // A monk at ease: paws open at its sides, turned up under its crystals.
+  auralynx: {
+    front: {
+      spine: [
+        [116, 123, 7],
+        [127, 133, 7.2],
+        [137, 145, 7],
+        [149, 146, 7.4],
+        [157, 140, 6.4],
+      ],
+      wrist: 0.52,
+    },
+    side: {
+      spine: [
+        [104, 123, 7.4],
+        [106, 135, 7.6],
+        [98, 146, 7.2],
+        [84, 148, 7.6],
+        [75, 142, 6.6],
+      ],
+      wrist: 0.52,
     },
   },
 } satisfies Record<string, ArmRest>;

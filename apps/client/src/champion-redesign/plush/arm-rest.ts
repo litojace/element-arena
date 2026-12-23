@@ -172,9 +172,12 @@ export function seatsOf(rest: ArmRest) {
     raised,
     turn,
   });
+  const holding = seat(rest.front, PALM.down, 95);
   return {
-    down: seat(armIn(rest, "down"), PALM.down, 95),
+    down: holding,
     left: seat(armIn(rest, "left"), PALM.left, -90),
+    // From behind an arm is only ever drawn at rest.
+    up: { ...holding, raised: holding.rest, turn: 0 },
   };
 }
 /**

@@ -10,7 +10,12 @@ import {
 } from "./legend-details";
 import type { Kit } from "./modern-designs";
 // Registers the costumes these details are drawn over.
-import { KRAKEN_SPOTS, krakenHat, sailorCap } from "./modern-pirates";
+import {
+  KRAKEN_SPOTS,
+  krakenHat,
+  lookoutLantern,
+  sailorCap,
+} from "./modern-pirates";
 
 /**
  * Sky Pirates: each champion's own headwear and prop, worked up (see
@@ -1068,14 +1073,12 @@ const DETAILS: Details = {
           )
         : moth(x, y - 3, 0.9);
     k.put("flame", cap);
-    // The lantern, at its 1.3 scale (see the costume), on the lantern's own
-    // layer: from behind the nearest (`scarf`), over its wings.
-    const px = k.back ? k.L - 16 : k.side ? k.C + k.side * 26 : k.R + 16,
-      py = k.B - 18;
-    const lx = px,
-      ly = py - 2;
+    // The lantern, at its 1.3 scale (see the costume), on its own layer.
+    const at = lookoutLantern(k);
+    const lx = at.x,
+      ly = at.y - 2;
     k.put(
-      k.back ? "scarf" : "flame",
+      at.part,
       scaleAt(
         1.3,
         1.3,

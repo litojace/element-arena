@@ -1,6 +1,6 @@
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaRoots } from "./antenna-hang";
-import { putInPaw } from "./arm-seat";
+import { inPawOr, putInPaw } from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import { brimVeil } from "./hat-veil";
 import type { CharacterId } from "@arena/shared";
@@ -243,20 +243,23 @@ export const HUA: Record<CharacterId, Design> = {
             "#fff36a",
           ),
       ).join("");
-    if (k.back)
+    const inPaw = (x: number, y: number) => string(x + 2, y - 8, 6);
+    if (k.back) {
       backUnder(
         k,
         coat,
         coins(k, k.B - 6, GOLD) + cloud(k, k.C, k.T + 18, 4, GOLD),
       );
-    else {
+      putInPaw(k, inPaw);
+    } else {
       k.put(
         "body",
         torso(k, coat, mandarin(k, GOLD, GOLD) + coins(k, k.B - 4, GOLD)),
       );
       // The string hangs from its paw (the arm part, so it swings with it).
-      if (k.side) k.put("body", string(cx(k) - k.side * 10, k.T + 4, 5));
-      else putInPaw(k, (x, y) => string(x + 2, y - 8, 6));
+      if (k.side && !redesignOf(k.id))
+        k.put("body", string(cx(k) - k.side * 10, k.T + 4, 5));
+      else putInPaw(k, inPaw);
     }
     const x = hx(k),
       y = k.ht + 14,
@@ -503,10 +506,18 @@ export const HUA: Record<CharacterId, Design> = {
             plum(k.R - 6, k.T + 26),
         ),
       );
-      const bx = cx(k) + (k.side ? k.side * 6 : 8),
-        by = k.B - 8;
+    }
+    const bowl = inPawOr(
+      k,
+      [3, -4],
+      k.back
+        ? null
+        : { part: "body", x: cx(k) + (k.side ? k.side * 6 : 8), y: k.B - 8 },
+    );
+    if (bowl) {
+      const { part, x: bx, y: by } = bowl;
       k.put(
-        "body",
+        part,
         k.path(
           `M${bx - 7} ${by - 3}H${bx + 7}Q${bx + 6} ${by + 5} ${bx} ${by + 5}Q${bx - 6} ${by + 5} ${bx - 7} ${by - 3}Z`,
           WHITE,
@@ -750,10 +761,18 @@ export const HUA: Record<CharacterId, Design> = {
       );
     else {
       k.put("body", torso(k, coat, fur(k.B - 2) + mandarin(k, RED, RED_D)));
-      const bx = cx(k) + (k.side ? k.side * 6 : -10),
-        by = k.B - 12;
+    }
+    const ball = inPawOr(
+      k,
+      [4, 3],
+      k.back
+        ? null
+        : { part: "body", x: cx(k) + (k.side ? k.side * 6 : -10), y: k.B - 12 },
+    );
+    if (ball) {
+      const { part, x: bx, y: by } = ball;
       k.put(
-        "body",
+        part,
         k.lume("pulse", k.circle(bx, by, 5, RED, RED_D, 0.7), 2, "#ff8a7a") +
           k.path(
             `M${bx - 3} ${by - 3}q3 3 6 0M${bx - 3} ${by + 3}q3 -3 6 0`,
@@ -1080,9 +1099,26 @@ export const HUA: Record<CharacterId, Design> = {
   // leather ball at the hip whose stitches light up.
   wombolder(k) {
     const coat = "#a83a8a";
-    if (k.back)
+    // The ball, held in its paw (front) or at the hip (profile).
+    const ball = (bx: number, by: number) =>
+      k.circle(bx, by, 8, "#c8823a", k.ink, 0.8) +
+      k.lume(
+        "chase",
+        k.line(
+          `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
+          "#fff3a8",
+          0.9,
+        ),
+        1,
+        "#fff3a8",
+      ) +
+      k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4);
+    const inPaw = (x: number, y: number, ahead: number) =>
+      ball(x + ahead * 12, y);
+    if (k.back) {
       backUnder(k, coat, k.line(`M${k.L} ${k.B - 12}H${k.R}`, GOLD, 3));
-    else {
+      putInPaw(k, inPaw);
+    } else {
       k.put(
         "body",
         torso(
@@ -1092,22 +1128,9 @@ export const HUA: Record<CharacterId, Design> = {
             k.line(`M${k.L - 2} ${k.B - 12}H${k.R + 2}`, GOLD, 3),
         ),
       );
-      // The ball, held in its paw (front) or at the hip (profile).
-      const ball = (bx: number, by: number) =>
-        k.circle(bx, by, 8, "#c8823a", k.ink, 0.8) +
-        k.lume(
-          "chase",
-          k.line(
-            `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
-            "#fff3a8",
-            0.9,
-          ),
-          1,
-          "#fff3a8",
-        ) +
-        k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4);
-      if (k.side) k.put("body", ball(cx(k) + k.side * 6, k.B - 6));
-      else putInPaw(k, ball);
+      if (k.side && !redesignOf(k.id))
+        k.put("body", ball(cx(k) + k.side * 6, k.B - 6));
+      else putInPaw(k, inPaw);
     }
     const x = hx(k),
       y = k.ht + 14,

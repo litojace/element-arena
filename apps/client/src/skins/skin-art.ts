@@ -19,6 +19,7 @@ import { RACING_ART } from "./racing-art";
 import { GOLDMEND_ART } from "./goldmend-art";
 import { pirateOutfit } from "./pirate-fashion";
 import { modernOutfit, type ModernTheme } from "./modern-fashion";
+import { BACK_TRAIT } from "./modern-designs";
 import { vanguardOutfit } from "./vanguard-equipment";
 import { FASHION_ART } from "./fashion-art";
 import { fashionOutfit, type FashionAccessory } from "./fashion-outfits";
@@ -2764,7 +2765,8 @@ export function accessorySvg(
     case "knit-scarf":
       return [
         [
-          "scarf",
+          // Round the neck, so under a redesigned champion's shell or pack.
+          back && redesignOf(id) && BACK_TRAIT[id] ? "body" : "scarf",
           `<path d="M76 124Q100 134 124 124L126 134Q100 144 74 134Z" fill="#c0262a" stroke="${ink}"/><path d="M80 128v4M88 130v5M96 131v5M104 131v5M112 130v5M120 128v4" stroke="#ffd2d2" stroke-width="1.4"/>${back ? "" : `<path d="M112 132l6 22l-10 0l-2 -20z" fill="#c0262a" stroke="${ink}"/>`}`,
         ],
       ];

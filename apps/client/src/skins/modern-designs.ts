@@ -229,13 +229,16 @@ export function aoDaiFront(k: Kit, c: number, silk: string, top: string, low = "
 export function overShoulder(k: Pick<Kit, "id" | "side" | "back" | "C">, out: { side: number; front: number }, s: number, at: number, reach: number) {
   return clearOfHead(k, k.C + s * (k.side ? out.side : out.front), at, s, reach);
 }
+/** On a redesigned champion a piece leans out as far from behind as in front, at one height. */
+const mirrored = (k: Pick<Kit, "id" | "back">) => k.back && !!redesignOf(k.id);
 /** Where `onPole` hangs its item in this view, and on which part. */
 export function poleSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
-  const s = k.side ? -k.side : 1;
-  if (k.back) return { x: k.C - s * 34, y: k.T - 34, s, part: "scarf" as const };
+  const s = k.side ? -k.side : mirrored(k) ? -1 : 1;
+  const part = k.back ? ("scarf" as const) : ("body" as const);
+  if (k.back && !mirrored(k)) return { x: k.C - s * 34, y: k.T - 34, s, part };
   const y = k.T - 46;
   // Its middle 12 past the head: most of an item about 30 wide shows.
-  return { x: overShoulder(k, { side: 30, front: 64 }, s, y - 4, 12), y, s, part: "body" as const };
+  return { x: overShoulder(k, { side: 30, front: 64 }, s, y - 4, 12), y, s, part };
 }
 /**
  * Where a sword slung across the back has its hilt (Terradon, Hồn Việt):
@@ -243,8 +246,8 @@ export function poleSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
  * the side it rises on.
  */
 export function swordHiltSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
-  const s = k.side ? -k.side : -1;
-  if (k.back) return { x: k.C - 20, y: k.T - 20, s };
+  const s = k.side ? -k.side : mirrored(k) ? 1 : -1;
+  if (k.back && !mirrored(k)) return { x: k.C - 20, y: k.T - 20, s };
   const y = k.T - 28;
   return { x: overShoulder(k, { side: 30, front: 54 }, s, y - 6, 4), y, s };
 }
@@ -258,8 +261,8 @@ export const slungProp = (name: string, svg: string) => `<g data-prop="${name}">
 export function onPole(k: Kit, item: (x: number, y: number) => string) {
   const { x, y, s } = poleSpot(k);
   const held = slungProp("pole", item(x, y));
-  if (k.back) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
-  else k.put("body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, true);
+  if (k.back && !mirrored(k)) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
+  else k.put(k.back ? "scarf" : "body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, !k.back);
 }
 /**
  * A goggle or lens strap round the head at height y: `front` across the
@@ -739,7 +742,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       // shell's crystal on the right), its blade lit.
       const { x: hx0, y: hy0, s } = swordHiltSpot(k);
       const hilt = (x: number, y: number) => k.line(`M${x} ${y}L${x + s * 7} ${y - 12}`, "#5a3a22", 3.2) + k.line(`M${x - 5} ${y + 2}L${x + 5} ${y - 2}`, gold, 2.2);
-      if (k.back) k.put("scarf", k.lume("pulse", k.line(`M${k.C + 14} ${k.B}L${hx0} ${hy0}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)));
+      if (k.back) k.put("scarf", k.lume("pulse", k.line(`M${k.C - s * 14} ${k.B}L${hx0} ${hy0}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)));
       // Hilt and a hand's width of blade show past the side of the head.
       else k.put("body", k.lume("pulse", k.line(`M${hx0} ${hy0}L${hx0 - s * 9} ${hy0 + 16}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)), true);
       // Khăn đóng: a round wrapped turban worn on the skull (head-fit.ts
