@@ -9,13 +9,10 @@ import { reef } from "./boss-frames/reef.mjs";
 import { stainedGlass } from "./boss-frames/stained-glass.mjs";
 import { frameFiles } from "./frame-files.mjs";
 // Generates apps/client/src/boss-frames.css: the seven raid boss portrait
-// frames, each drawn as its own SVG (apps/client/src/frames/, frame-files.mjs)
-// so no two share a silhouette or palette.
+// frames, star by star. Each frame's drawing and levels are in its own file
+// (boss-frames/), the brushes in kit.mjs, the stylesheet's rules in css.mjs;
+// the pictures go to apps/client/src/frames/ (frame-files.mjs).
 // Run: node scripts/boss-frame-art.mjs && npx prettier --write apps/client/src/boss-frames.css
-// Frame art: viewBox -70 -70 140 140, the portrait disc is r = 50.
-// Angles: 0° = right, 90° = bottom, 270° = top (SVG y points down).
-// The pictures are files (frame-files.mjs): frames/boss-<id>-ring.svg and
-// frames/boss-<id>-ornament.svg.
 const pictures = frameFiles("boss");
 /** Each frame grows with its stars (boss-frames/, one file each). */
 const frames = [
@@ -62,12 +59,13 @@ ${all}::after {
   pointer-events: none;
 }
 /* The rarity edge is a thin glossy lip on the artwork's inner rim, in the
-   boss's colours, so the ring itself stays readable. Still light only: the
+   boss's colours, so the ring itself stays readable: 2px on a large
+   portrait, 1px on the Lobby header's, where 2 hid half the ring. Still light only: the
    halo behind (.tier-glow, cosmetic-fx.css) takes --frame-glow, and
    nothing turns or orbits (owner, 18 Nov 2026). */
 ${all}[data-tier] > .tier-fx {
-  inset: -2px;
-  padding: 2px;
+  inset: calc(-1 * min(2px, 3%));
+  padding: min(2px, 3%);
   background: conic-gradient(
     from var(--tier-turn),
     var(--frame-a),
@@ -77,12 +75,8 @@ ${all}[data-tier] > .tier-fx {
     var(--frame-a)
   );
 }
-/* ── Mythic (five stars) goes beyond Legendary ──
-   the ring art burns brighter, a white glint sits on the edge and the halo
-   shines in all the boss's colours. */
-${all}[data-tier="mythic"]::before {
-  filter: saturate(1.3) brightness(1.12) drop-shadow(0 0 3px var(--frame-glow));
-}
+/* ── Mythic (five stars) ── a white glint sits on the edge and the halo
+   shines in all the boss's colours; the art itself is never tinted. */
 ${all}[data-tier="mythic"] > .tier-fx {
   background:
     conic-gradient(from var(--tier-turn), transparent 0 290deg, #ffffffcc 340deg, #fff 352deg, transparent 360deg),

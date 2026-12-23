@@ -220,13 +220,8 @@ export const moonglass = {
     clouds: picture(sideClouds()),
     "big-moon": picture(bigMoon()),
     zeds: picture(zeds()),
-    "stars-a": picture(dreamStars([[-58, -71, 7.4]])),
-    "stars-b": picture(
-      dreamStars([
-        [-60, -14, 5.6],
-        [61, -22, 5.6],
-      ]),
-    ),
+    "stars-a": picture(dreamStars([[-60, -14, 6.4]])),
+    "stars-b": picture(dreamStars([[60, -22, 6.4]])),
   },
   levels: [
     { still: ["bank", "glass"], parts: [MOON] },

@@ -12,6 +12,7 @@ import {
   f,
   glow,
   hoop,
+  lantern,
   lit,
   moon,
   on,
@@ -42,12 +43,6 @@ const LILAC = {
   mid: "#dba6f6",
   dark: "#9a5fd0",
   ink: "#190840",
-};
-const PAPER = {
-  light: "#fff3b8",
-  mid: "#ffc247",
-  dark: "#e0761c",
-  ink: "#4a1d08",
 };
 
 /** Curls of shadow off the band, all leaning the same way. */
@@ -111,23 +106,17 @@ const ears = () =>
 const MOON_AT = [0, -66];
 const crownMoon = (r) => at(...MOON_AT, -68, moon(GOLD, r));
 
-/** A round paper lantern on its hook at 0,0, hanging down. */
-const lantern = (s = 1) =>
-  `<g transform='scale(${s})'><path d='M0 -4V2' stroke='${GOLD.ink}' stroke-width='2.6' stroke-linecap='round'/><path d='M0 -4V2' stroke='${GOLD.mid}' stroke-width='1.2' stroke-linecap='round'/>` +
-  `<ellipse cy='9.6' rx='8.4' ry='8' fill='${PAPER.dark}' stroke='${PAPER.ink}' stroke-width='1.5'/><ellipse cy='9' rx='7.2' ry='6.8' fill='${PAPER.mid}'/><ellipse cx='-.8' cy='8.4' rx='4.4' ry='5' fill='${PAPER.light}'/>` +
-  `<path d='M-3.8 2.6Q-6.4 9.6 -3.8 16.4M3.8 2.6Q6.4 9.6 3.8 16.4' fill='none' stroke='${PAPER.dark}' stroke-width='.9'/>` +
-  `<path d='M-4 1.4H4V3H-4ZM-4 16.2H4V17.8H-4Z' fill='${GOLD.mid}' stroke='${GOLD.ink}' stroke-width='1'/><path d='M0 18V22' stroke='#e2453c' stroke-width='2' stroke-linecap='round'/></g>`;
-const LANTERNS = [60.5, -20];
-const lanterns = () => both(at(...LANTERNS, 0, lantern()));
+const LANTERNS = [59.8, -20];
+const lanterns = () => both(at(...LANTERNS, 0, lantern(1.08)));
 const lanternLight = () =>
   both(glow("l", LANTERNS[0], LANTERNS[1] + 9, 9.5, "#fff2a6", 1));
 
 /** The tail comes up from behind the ring and curls beside the moon. */
 const tailCradle = () =>
   tube(
-    "M-8 -50C-24 -53 -31 -65 -25.6 -74C-21 -80.4 -11.6 -78 -12.6 -72C-13.4 -68 -18.6 -68.8 -18 -72.4",
+    "M-6 -50C-28 -52 -38 -62 -32 -72.6C-27 -80.6 -15.6 -78.4 -16.6 -71C-17.4 -66 -23.6 -66.6 -23.4 -71",
     FUR,
-    6.4,
+    8,
   );
 /** At five stars it stands up against the moon, curled at the tip. */
 const tailUp = () =>
@@ -177,6 +166,7 @@ const kittenEyes = () =>
 
 const LIGHT = { art: "lantern-light", move: "breathe", rest: 0.45 };
 const MOON = { art: "moon", move: "nod", origin: originAt(0, -56) };
+const BIG_MOON = { ...MOON, art: "big-moon" };
 
 export const crescentFrame = {
   id: "crescent",
@@ -187,6 +177,8 @@ export const crescentFrame = {
   pictures: {
     night: picture(wisps() + night()),
     moon: picture(crownMoon(14.6)),
+    // The tail lifts a bigger one.
+    "big-moon": picture(at(3, 1, 0, crownMoon(17))),
     ears: picture(ears()),
     lanterns: picture(lanterns()),
     "lantern-light": picture(lanternLight()),
@@ -200,9 +192,9 @@ export const crescentFrame = {
   levels: [
     { still: ["night"], parts: [MOON] },
     { still: ["night", "ears"], parts: [MOON] },
-    { still: ["night", "tail", "ears"], parts: [MOON] },
-    { still: ["ink", "tail", "ears"], parts: [MOON] },
-    { still: ["lanterns", "ink", "tail", "ears"], parts: [MOON, LIGHT] },
+    { still: ["night", "tail", "ears"], parts: [BIG_MOON] },
+    { still: ["ink", "tail", "ears"], parts: [BIG_MOON] },
+    { still: ["lanterns", "ink", "tail", "ears"], parts: [BIG_MOON, LIGHT] },
     {
       still: ["lanterns", "kittens", "ink", "ears"],
       parts: [

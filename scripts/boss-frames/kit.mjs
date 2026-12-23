@@ -243,7 +243,7 @@ export const star = (x, y, r, paint, n = 5, inner = 0.46) =>
 
 /** A soft cloud: puffs that melt into one body, white above and shaded
     along their undersides. Close spots together, big beside small. */
-export function cloud(spots, m, ink = 1.2) {
+export function cloud(spots, m, ink = 1.2, lightShare = 0.64) {
   const layer = (color, grow, up = 0) =>
     spots
       .map(
@@ -255,7 +255,7 @@ export function cloud(spots, m, ink = 1.2) {
     layer(m.ink, { k: 1, add: ink }) +
     layer(m.dark, { k: 1 }) +
     layer(m.mid, { k: 0.86 }, 0.13) +
-    layer(m.light, { k: 0.64 }, 0.3)
+    layer(m.light, { k: lightShare }, 0.3)
   );
 }
 
@@ -275,3 +275,16 @@ export const flame = (h, w = h * 0.36, lean = 0) => {
     tongue(0.34, -0.4, "#fff6cf")
   );
 };
+
+const LANTERN_PAPER = {
+  light: "#fff3b8",
+  mid: "#ffc247",
+  dark: "#e0761c",
+  ink: "#4a1d08",
+};
+/** A round paper lantern on its hook at 0,0, hanging down. */
+export const lantern = (s = 1) =>
+  `<g transform='scale(${s})'><path d='M0 -4V2' stroke='${GOLD.ink}' stroke-width='2.6' stroke-linecap='round'/><path d='M0 -4V2' stroke='${GOLD.mid}' stroke-width='1.2' stroke-linecap='round'/>` +
+  `<ellipse cy='9.6' rx='8.4' ry='8' fill='${LANTERN_PAPER.dark}' stroke='${LANTERN_PAPER.ink}' stroke-width='1.5'/><ellipse cy='9' rx='7.2' ry='6.8' fill='${LANTERN_PAPER.mid}'/><ellipse cx='-.8' cy='8.4' rx='4.4' ry='5' fill='${LANTERN_PAPER.light}'/>` +
+  `<path d='M-3.8 2.6Q-6.4 9.6 -3.8 16.4M3.8 2.6Q6.4 9.6 3.8 16.4' fill='none' stroke='${LANTERN_PAPER.dark}' stroke-width='.9'/>` +
+  `<path d='M-4 1.4H4V3H-4ZM-4 16.2H4V17.8H-4Z' fill='${GOLD.mid}' stroke='${GOLD.ink}' stroke-width='1'/><path d='M0 18V22' stroke='#e2453c' stroke-width='2' stroke-linecap='round'/></g>`;

@@ -12,6 +12,7 @@ import {
   flame,
   glow,
   hoop,
+  lantern,
   lit,
   on,
   originAt,
@@ -133,16 +134,9 @@ const fireCrown = () =>
   ) +
   crownFlame(22, 11);
 
-/** A paper lantern afloat, lit from within. */
+/** A small lantern set loose into the night. */
 const skyLantern = (x, y, s) =>
-  at(
-    x,
-    y,
-    0,
-    glow("g", 0, 0, 9.4, "#ffc45a", 0.8) +
-      `<path d='M-6.4 -5.4C-4 -9 4 -9 6.4 -5.4L5 6.4H-5Z' fill='${PAPER.mid}' stroke='${PAPER.ink}' stroke-width='1.5' stroke-linejoin='round'/><path d='M-3.6 -5.4C-2 -7 2 -7 3.6 -5.4L2.8 5.6H-2.8Z' fill='${PAPER.light}'/><path d='M-1.9 -6.4L-1.4 5.4M1.9 -6.4L1.4 5.4' stroke='${PAPER.mid}' stroke-width='.9'/><path d='M-5 6.4H5' stroke='${GOLD.mid}' stroke-width='2' stroke-linecap='round'/>`,
-    s,
-  );
+  glow("g", x, y, 9.4, "#ffc45a", 0.8) + at(x, y - 9 * s, 0, lantern(s));
 
 /** The fire bowl under the portrait. */
 const bowl = () =>
@@ -181,8 +175,8 @@ export const brazier = {
     "gold-rim": picture(goldRim()),
     tassels: picture(tassels()),
     "fire-crown": picture(fireCrown()),
-    "lantern-a": picture(skyLantern(-58, -66, 1.2)),
-    "lantern-b": picture(skyLantern(58, -66, 1.2)),
+    "lantern-a": picture(skyLantern(-59.6, -61, 1)),
+    "lantern-b": picture(skyLantern(59.6, -61, 1)),
   },
   ornaments: { bowl: bowl() },
   ornamentPlace:

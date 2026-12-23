@@ -40,7 +40,7 @@ export function framePortrait(art: string, frame?: string | null, stars = 0) {
   stars = safeStars(stars);
   const disc = `<span class="portrait-disc">${art}</span>`;
   return frame && frames.has(frame)
-    ? `<span class="raid-cosmetic-preview portrait-frame${stars >= FRAME_MAX_STARS ? " is-legendary-frame" : ""}" data-cosmetic="${frame}" data-portrait-frame="${frame}" data-frame-stars="${stars}">${disc}${frameStarRow(stars)}</span>`
+    ? `<span class="raid-cosmetic-preview portrait-frame" data-cosmetic="${frame}" data-portrait-frame="${frame}" data-frame-stars="${stars}">${disc}${frameStarRow(stars)}</span>`
     : disc;
 }
 
