@@ -20,6 +20,10 @@ enlarged, and at 44 px), the battle menu and stickers over heads, the tray,
 `sticker-raid*-841x701-es` (an open fold) and `sticker-raid*-1210x834-es` (an
 iPad), whose touch controls are bigger now.
 
-## The finale's pack: two ways, Keepers only (23 Dec)
+## The finale's pack (23 Dec)
 
-`finale/`: drafts, not on any code branch. `way-1-one-keeper-one-mood.png` and `way-2-keepers-together.png`: each set at 4x, at 44, 56 and 30 px (a phone's x2), then in a fight, the battle menu and the Plaza's chat at 667x375 (the harness, the drafts standing in for chapter 4's pack). `all-eight-large.png`: all eight big, and at the three sizes. `drafts.patch`: how they were drawn, over 975fbd437.
+`finale/`: `pack.png`, the four at 4x, at 44, 56 and 30 px (a phone's x2), then in a fight, the battle menu and the Plaza's chat at 667x375 (the harness, the drafts standing in for chapter 4's pack). `hug-and-hic-large.png`: the two redrawn, big and small. `drafts.patch`: how they were drawn, over 975fbd437.
+
+## Drafts free for the packs of chapters 5, 6 and 7 (23 Dec)
+
+`chapters-5-7/`: Lumiwick laughing, Fizz and Crackle (two), Prismell (two), Cragmuff's "dirt in my eye", Cragmuff and Inkpurr, all seven together. `drafts.patch` draws them, over 975fbd437 (`draft-finale.ts`, with the new figures in `keeper-figure.ts`).
