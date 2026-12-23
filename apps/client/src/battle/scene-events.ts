@@ -45,7 +45,7 @@ import { legendCast, legendHit } from "./legend-fx";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
-import { showsHidden } from "./stealth";
+import { showsHidden, whereSeen } from "./stealth";
 import { thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
@@ -289,7 +289,13 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.color,
       reducedMotion,
       // Where the caster is drawn now (smoothed, and predicted for you).
-      caster ? () => this.positions.get(caster) : undefined,
+      caster
+        ? whereSeen(
+            thisScreen,
+            () => state?.players.find((p) => p.id === caster),
+            () => this.positions.get(caster),
+          )
+        : undefined,
     );
   }
   // Your shot's blast may already have played when the drawn shot reached

@@ -37,6 +37,28 @@ export const showsHidden = (
 ) => !!owner && AT_ITS_OWNER.has(event.kind) && hiddenFrom(viewer, owner);
 
 /**
+ * Where to draw an effect that stays with a fighter: where that one is drawn
+ * now, or where this screen last saw it once it is hidden, so a strike still
+ * playing when its caster goes into stealth stays behind. Nowhere until this
+ * screen has seen it.
+ */
+export function whereSeen(
+  viewer: () => Viewer,
+  fighter: () => Fighter | undefined,
+  drawnAt: () => Vec | undefined,
+): () => Vec | undefined {
+  let seen: Vec | undefined;
+  return () => {
+    const p = fighter();
+    if (p && hiddenFrom(viewer(), p)) return seen;
+    const at = drawnAt();
+    // Copied: the scene keeps moving the fighter's own place while it hides.
+    seen = at && { x: at.x, y: at.y };
+    return seen;
+  };
+}
+
+/**
  * Where a healing ray ends: at the ally it is tied to, or at `from` when its
  * caster heals itself. Nowhere when this screen does not show that ally.
  */

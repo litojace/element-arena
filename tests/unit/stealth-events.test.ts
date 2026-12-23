@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { PET_POWERS, type GameEvent, type PetPower } from "@arena/shared";
+import {
+  CHARACTERS,
+  PET_POWERS,
+  type GameEvent,
+  type PetPower,
+} from "@arena/shared";
 import { Arena } from "../../apps/server/src/simulation.js";
 
 /*
@@ -8,6 +13,8 @@ import { Arena } from "../../apps/server/src/simulation.js";
  */
 const PET_POWER = Object.keys(PET_POWERS)[0] as PetPower;
 const drawn: string[] = [];
+/** Where the last cast's drawing puts its caster, asked on every frame. */
+let castAt: (() => { x: number; y: number } | undefined) | undefined;
 const shape = (what: string) => {
   drawn.push(what);
   const it: object = new Proxy({}, { get: () => () => it });
@@ -21,6 +28,9 @@ vi.mock("../../apps/client/src/phaser-runtime", () => ({
     isMirrorTurnImpact: () => false,
     addBattleText: () => shape("words"),
     surfaceBurst: () => drawn.push("dust"),
+    playCast: (...cast: unknown[]) => {
+      castAt = cast[7] as typeof castAt;
+    },
     PET_POWER_COLORS: new Proxy({}, { get: () => 0xffffff }),
   },
 }));
@@ -90,4 +100,54 @@ describe("an event of a fighter in stealth", () => {
       expect(shown("foe", false, event)).toEqual(all);
     },
   );
+});
+
+describe("a strike still playing when its caster goes into stealth", () => {
+  /** Where `viewer`'s screen draws it: seen, hidden and walking off, seen again. */
+  function strike(viewer: string) {
+    const arena = new Arena("HIDE", "teams"),
+      hider = arena.add("hider", "Hider", "shadopus");
+    arena.add("mate", "Mate", "sunbara");
+    arena.add("foe", "Foe", "glacelle");
+    arena.players.forEach((p, i) => (p.team = i < 2 ? 0 : 1));
+    const place = { x: 300, y: 300 },
+      /** One frame: the scene moves the fighter's own place, seen or not. */
+      frame = (x: number) => {
+        place.x = x;
+        setState(arena.snapshot());
+        return castAt?.()?.x;
+      };
+    setMyId(viewer);
+    setState(arena.snapshot());
+    effect.call(
+      { ...scene, positions: new Map([["hider", place]]) } as never,
+      {
+        id: 1,
+        kind: "cast",
+        color: 0,
+        x: 300,
+        y: 300,
+        owner: "hider",
+        abilityId: CHARACTERS.shadopus.basic.id,
+      } as GameEvent,
+    );
+    const seen = [frame(300), frame(310)];
+    hider.statuses.push({ kind: "stealth", until: 99 });
+    const hidden = [frame(320), frame(380)];
+    hider.statuses = [];
+    return { seen, hidden, after: frame(400) };
+  }
+
+  it("stays where an enemy last saw its caster", () => {
+    expect(strike("foe")).toEqual({
+      seen: [300, 310],
+      hidden: [310, 310],
+      after: 400,
+    });
+  });
+
+  it("stays with its caster on its own side's screens", () => {
+    for (const side of ["hider", "mate"])
+      expect(strike(side).hidden).toEqual([320, 380]);
+  });
 });
