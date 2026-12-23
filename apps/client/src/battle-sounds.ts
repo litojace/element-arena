@@ -292,6 +292,8 @@ function hitCall(
         },
     key: `hit:${event.target ?? ""}${chip ? ":chip" : ""}`,
     gap: chip ? 0.12 : 0.03,
+    // An ambush of yours, or on you, keeps its synthesized hit.
+    ...(parts.includes("ambush") && { recorded: undefined }),
     volume: role === "other" ? OTHERS_HIT * near : 1,
     pan,
     priority:
