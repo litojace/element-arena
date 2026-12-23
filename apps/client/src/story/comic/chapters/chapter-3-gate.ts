@@ -163,7 +163,7 @@ export const CHAPTER_3_GATE: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 9.8, bottom: 15, height: 30.5 },
+              spot: { x: 10.8, bottom: 15, height: 29.5 },
             },
             {
               who: "shadopus",

@@ -83,7 +83,7 @@ const FRIENDS: ComicActor[] = [
     pose: "idle",
     facing: "left",
     emptyHands: true,
-    spot: { x: 88, bottom: FRONT, height: 34 },
+    spot: { x: 82.5, bottom: FRONT, height: 34 },
   },
   {
     who: "you",
@@ -91,7 +91,7 @@ const FRIENDS: ComicActor[] = [
     pose: "idle",
     facing: "left",
     tag: true,
-    spot: { x: 76, bottom: FRONT, height: 33 },
+    spot: { x: 71.5, bottom: FRONT, height: 33 },
   },
 ];
 
@@ -286,12 +286,7 @@ export const CHAPTER_3_SHADOW: Comic = {
         {
           ...AT_ITS_FEET,
           ms: 4600,
-          actors: [
-            copy(48.5, 200),
-            copy(56.5, 500),
-            copy(64.5, 800),
-            ...FRIENDS,
-          ],
+          actors: [copy(47.5, 200), copy(54, 500), copy(60.5, 800), ...FRIENDS],
           cues: [{ at: 200, cue: "pops" }],
           bubbles: [
             {
@@ -322,7 +317,7 @@ export const CHAPTER_3_SHADOW: Comic = {
         {
           ...AT_ITS_FEET,
           ms: 4000,
-          actors: [copy(48.5), copy(56.5), copy(64.5), ...FRIENDS],
+          actors: [copy(47.5), copy(54), copy(60.5), ...FRIENDS],
           bubbles: [
             {
               who: "inkpurrCopy",
@@ -362,7 +357,7 @@ export const CHAPTER_3_SHADOW: Comic = {
         {
           ...AT_ITS_FEET,
           ms: 3000,
-          actors: [copy(48.5), copy(56.5), copy(64.5), ...FRIENDS],
+          actors: [copy(47.5), copy(54), copy(60.5), ...FRIENDS],
           bubbles: [
             {
               who: "inkpurrCopy",
@@ -392,9 +387,9 @@ export const CHAPTER_3_SHADOW: Comic = {
             ms: 3600,
           },
           actors: [
-            goesHome(48.5, 600),
-            goesHome(56.5, 1000),
-            goesHome(64.5, 1400),
+            goesHome(47.5, 600),
+            goesHome(54, 1000),
+            goesHome(60.5, 1400),
             {
               ...inkpurr,
               facing: "down",
