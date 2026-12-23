@@ -16,6 +16,6 @@ enlarged, and at 44 px), the battle menu and stickers over heads, the tray,
 
 ## Before the PR
 
-`design/` taken again on 22 Dec from ed55b336a, with main merged in. New:
+`design/` taken again on 22 Dec (PT) from 9e4c65151, with main (#1597) merged in. New:
 `sticker-raid*-841x701-es` (an open fold) and `sticker-raid*-1210x834-es` (an
 iPad), whose touch controls are bigger now.
