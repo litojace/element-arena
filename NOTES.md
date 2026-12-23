@@ -30,13 +30,12 @@ with, so they were not measured again.
 
 ## Visual checks
 
-| Specs                                                                    | At          | Result                                                                                                                      |
-| ------------------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
-| the story group                                                          | `37ebb33b7` | 428 passed, 2 failed: `ch3.opening` (chapter 3's branch has it), and a `ch6.wall` case fixed in `d5bff5d0d` and green since |
-| the raid group                                                           | `37ebb33b7` | 151 passed                                                                                                                  |
-| `story-why`                                                              | `37ebb33b7` | 246 passed, then the container restarted on the last; the last group ran again, 24 passed                                   |
-| `story-chapter-6-briefing`, `story-a-place-to-land`                      | `d71719c4e` | 59 passed                                                                                                                   |
-| every page of chapter 6 read through, `story-comic-rig-game`, on the end | `91fc1fa6a` | 84 passed                                                                                                                   |
+| Specs                                                                                                             | At          | Result                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| the story group                                                                                                   | `37ebb33b7` | 428 passed, 2 failed: `ch3.opening` (chapter 3's branch has it), and a `ch6.wall` case fixed in `d5bff5d0d` and green since |
+| the raid group                                                                                                    | `37ebb33b7` | 151 passed                                                                                                                  |
+| `story-why`                                                                                                       | `37ebb33b7` | 246 passed, then the container restarted on the last; the last group ran again, 24 passed                                   |
+| every page of chapter 6 read through, `story-comic-rig-game`, `story-a-place-to-land`, `story-chapter-6-briefing` | `a302f6f6d` | 132 passed                                                                                                                  |
 
 ## Where everybody stands
 
@@ -51,6 +50,13 @@ row at three sizes, and eight pages before and now. Kept on purpose:
   middle of the ring and at its far side, smaller by as much.
 - `wall`, first three pages: Cindrake stands on a rock.
 - `promise / argument`: Pyranda is cut at the head, looking at the storm.
+
+## Shadows
+
+Everyone over ground that shows has one: Lumiwick `floats` over the terrace and
+the square. Which way each backdrop's light falls, and who has no shadow and
+why: `docs/story-chapter-6.md`, "Light and shadows". The line sheets in
+`comics/feet/` are from `91fc1fa6a`, before these shadows.
 
 ## Changes to shared comic files
 
