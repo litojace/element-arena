@@ -65,6 +65,14 @@ export const turnAt = (s: AuraStage) => auraTurn(s.t);
 export const swing = (s: AuraStage, ms: number, phase = 0) =>
   Math.sin((s.t / ms + phase) * TAU);
 
+/** The menus look along the floor, where a picture lying flat would be a line:
+ *  the stage for a thing that leans toward them enough to show its face. */
+const LEAST_FLAT = 0.32;
+export const tipped = (s: AuraStage): AuraStage => ({
+  ...s,
+  flat: Math.max(s.flat, LEAST_FLAT),
+});
+
 /** Phaser.WEBGL: how a match draws. */
 const WEBGL = 2;
 /** What a Graphics that wants triangles shows `drawsTriangles`. */
