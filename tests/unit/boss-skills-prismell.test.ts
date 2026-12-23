@@ -14,6 +14,7 @@ import {
   drawLance,
   lanceWarning,
 } from "../../apps/client/src/boss-skills/prismell/lance";
+import { behind } from "../../apps/client/src/boss-skills/prismell/prism";
 import { Opening } from "../../apps/client/src/boss-skills/prismell/relay";
 import {
   drawCleared,
@@ -175,6 +176,24 @@ describe.each([false, true])("on Low: %s", (low) => {
   });
 });
 
+it("the light into the prism passes behind its head, never over its face", () => {
+  const head = { x: -75, y: -75, r: 39 },
+    away = ({ x, y }: { x: number; y: number }) =>
+      Math.hypot(x - head.x, y - head.y);
+  // Across it: seen on both sides of the head.
+  const parts = behind({ x: 10, y: -70 }, { x: -150, y: -60 }, head);
+  expect(parts).toHaveLength(2);
+  for (const [a, b] of parts)
+    for (let k = 0; k <= 1; k += 0.1)
+      expect(
+        away({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }),
+      ).toBeGreaterThan(head.r - 1e-6);
+  // Clear of it, or with no head turned this way: one line.
+  expect(behind({ x: 10, y: -70 }, { x: 100, y: 20 }, head)).toHaveLength(1);
+  expect(
+    behind({ x: 10, y: -70 }, { x: -150, y: -60 }, undefined),
+  ).toHaveLength(1);
+});
 it("lays fewer, larger panes on Low", () => {
   const count = (low: boolean) =>
     panes(low, (stage) =>

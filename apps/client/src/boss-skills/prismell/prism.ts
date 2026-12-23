@@ -9,7 +9,32 @@ import { GLASS, SPECTRUM } from "./palette";
 
 /** Its tip above its foot, and how far from the body it stands (px). */
 const TIP = 60,
-  CLEAR = { across: 104, up: 74 };
+  CLEAR = { across: 150, up: 74 };
+
+interface Spot {
+  x: number;
+  y: number;
+}
+/** A straight line from `a` to `b` as it is seen passing behind a round head. */
+export function behind(
+  a: Spot,
+  b: Spot,
+  head: (Spot & { r: number }) | undefined,
+): [Spot, Spot][] {
+  const long = Math.hypot(b.x - a.x, b.y - a.y);
+  if (!head || long < 1) return [[a, b]];
+  const ux = (b.x - a.x) / long,
+    uy = (b.y - a.y) / long,
+    along = (head.x - a.x) * ux + (head.y - a.y) * uy,
+    off = Math.abs((head.x - a.x) * uy - (head.y - a.y) * ux);
+  if (off >= head.r) return [[a, b]];
+  const half = Math.sqrt(head.r ** 2 - off ** 2),
+    at = (d: number) => ({ x: a.x + ux * d, y: a.y + uy * d }),
+    parts: [Spot, Spot][] = [];
+  if (along - half > 0) parts.push([a, at(Math.min(long, along - half))]);
+  if (along + half < long) parts.push([at(Math.max(0, along + half)), b]);
+  return parts;
+}
 
 interface Aim {
   x: number;
@@ -36,7 +61,7 @@ export function drawPrism(
 ) {
   if (up < 0.03 || alpha < 0.02) return;
   const at = prismAt(aim),
-    { heart } = shellOf(stage),
+    { heart, face } = shellOf(stage),
     tip = { x: at.x, y: at.y - TIP * up },
     { solid } = stage.fx;
   stage.fx.ground
@@ -57,9 +82,10 @@ export function drawPrism(
     [9, GLASS.sun[0]],
     [4.5, GLASS.white],
   ])
-    solid
-      .lineStyle(wide * light, color, light * alpha)
-      .lineBetween(heart.x, heart.y, tip.x, tip.y);
+    for (const [from, to] of behind(heart, tip, face))
+      solid
+        .lineStyle(wide * light, color, light * alpha)
+        .lineBetween(from.x, from.y, to.x, to.y);
   flare(solid, tip.x, tip.y, 10 + 22 * light, GLASS.sun[1], light * alpha);
 }
 /** Coming up while the lance is aimed, `u` 0 to 1, and filling with light. */

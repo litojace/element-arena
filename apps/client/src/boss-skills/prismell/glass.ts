@@ -23,6 +23,8 @@ export function shellOf(stage: Stage) {
     heart: p?.heart ?? { x: x + 10, y: y - 45 },
     shell: p?.shell ?? { x: x + 10, y: y - 45 },
     top: p?.shellTop ?? { x: x + 10, y: y - 110 },
+    /** Its face: no light is drawn across it. */
+    face: p?.head && { ...p.head, r: p.headR ?? 0 },
   };
 }
 /** A slice of a ring: a cone, a band and a whole circle are all one. */
