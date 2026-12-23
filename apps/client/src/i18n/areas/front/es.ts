@@ -8,7 +8,7 @@ const lines: Lines<typeof front> = {
   "front.click": "Haz clic para empezar",
   "front.connecting": "Conectando…",
   "front.tapHint": "Toca donde quieras",
-  "front.clickHint": "Haz clic donde quieras o pulsa Enter",
+  "front.clickHint": "Haz clic donde quieras o presiona Enter",
   "front.who": "{name}, nivel {level}, con {how}. Cambiar de cuenta",
   "front.whoNew": "{name}, con {how}. Cambiar de cuenta",
   "front.how.email": "email",
@@ -47,7 +47,7 @@ const lines: Lines<typeof front> = {
     "Si cierras sesión, borras la app o sus datos, o cambias de dispositivo, se pierde para siempre. Nadie puede recuperarlo, ni siquiera nosotros.",
   "front.guest.keep.title": "Guárdalo con un email",
   "front.guest.keep.text":
-    "Añade uno en tu tarjeta de jugador cuando quieras. Tus récords, partidas, monedas, títulos y amigos se vienen contigo.",
+    "Agrega uno en tu tarjeta de jugador cuando quieras. Tus récords, partidas, monedas, títulos y amigos se vienen contigo.",
   "front.guest.gotIt": "Entendido",
   "front.guest.save": "Guardar cuenta",
   "front.link.resetExpired":
@@ -65,7 +65,7 @@ const lines: Lines<typeof front> = {
   "front.curtain.offline": "Estás sin conexión",
   "front.curtain.connecting": "Conectando con el servidor…",
   "front.curtain.waking":
-    "El servidor se está despertando. Entrarás solo en cuanto esté listo.",
+    "El servidor se está despertando. Entrarás automáticamente en cuanto esté listo.",
   "front.curtain.offlineText":
     "Estás sin conexión. Volveremos a conectar cuando vuelva tu internet.",
   "front.curtain.failed":

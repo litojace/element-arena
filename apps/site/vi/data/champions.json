@@ -4,7 +4,7 @@
   "name": "Voltkit",
   "element": "Điện",
   "elementId": "electric",
-  "role": "Tốc độ tầm xa",
+  "role": "Tay bắn nhanh nhẹn",
   "description": "Bé sóc bay tích tĩnh điện trong cặp râu. Lượn qua mọi rắc rối và bắn tầm xa cực cháy.",
   "color": "#ffd65b",
   "health": 135,
@@ -168,7 +168,7 @@
   "name": "Cindrake",
   "element": "Lửa",
   "elementId": "fire",
-  "role": "Dồn dame",
+  "role": "Dồn sát thương",
   "description": "Chú kỳ nhông dung nham chắc nịch với chiếc mào lửa sống. Chồng bỏng liên tục và đánh đau nhất ở cự ly gần.",
   "color": "#ff7a4f",
   "health": 150,
@@ -298,7 +298,7 @@
   "ultimate": {
    "name": "Bão Hạt Dẻ",
    "icon": "chestnut-storm",
-   "description": "Năm vụ nổ hạt dẻ lan dần theo hướng ngắm, qua cả tường: dame, bỏng và một cú đẩy.",
+   "description": "Năm vụ nổ hạt dẻ lan dần theo hướng ngắm, qua cả tường: sát thương, bỏng và một cú đẩy.",
    "kind": "creep",
    "damage": 26,
    "cooldown": 20,
@@ -353,7 +353,7 @@
    {
     "name": "Mang Hút",
     "icon": "gill-siphon",
-    "description": "Nối dây vào địch gần chỗ ngắm nhất trong 2 giây và hút máu: bạn hồi một nửa lượng dame gây ra.",
+    "description": "Nối dây vào địch gần chỗ ngắm nhất trong 2 giây và hút máu: bạn hồi một nửa lượng sát thương gây ra.",
     "kind": "tether",
     "damage": 3,
     "cooldown": 10
@@ -434,7 +434,7 @@
    {
     "name": "Băng Đen",
     "icon": "black-ice",
-    "description": "Băng đen ở chỗ ngắm trong 2 giây: địch đứng trên trượt lung tung và nhận dame.",
+    "description": "Băng đen ở chỗ ngắm trong 2 giây: địch đứng trên trượt lung tung và chịu sát thương.",
     "kind": "zone",
     "damage": 3,
     "cooldown": 13,
@@ -535,7 +535,7 @@
    {
     "name": "Khiên Mặt Ngọc",
     "icon": "facet-guard",
-    "description": "Bật về hướng ngắm. Trong 1,6 giây, phát bắn chỉ gây nửa dame và bị phản lại 35%; đòn cận chiến gây ít hơn 30%.",
+    "description": "Bật về hướng ngắm. Trong 1,6 giây, phát bắn chỉ gây một nửa sát thương và bị phản lại 35%; đòn cận chiến gây ít hơn 30%.",
     "kind": "counter",
     "damage": 0,
     "cooldown": 15
@@ -544,7 +544,7 @@
   "ultimate": {
    "name": "Lồng Pha Lê",
    "icon": "crystal-cage",
-   "description": "Một vòng pha lê mọc lên quanh bạn trong 2,5 giây: không gì vượt qua được. Địch bên trong nhận dame và bị hút vào.",
+   "description": "Một vòng pha lê mọc lên quanh bạn trong 2,5 giây: không gì vượt qua được. Địch bên trong chịu sát thương và bị hút vào.",
    "kind": "cage",
    "damage": 20,
    "cooldown": 20
@@ -589,7 +589,7 @@
   "basic": {
    "name": "Lông Vũ Hào Quang",
    "icon": "aura-quill",
-   "description": "Một lông vũ bay nhanh, tầm xa: càng bay xa càng thêm dame, tối đa 50%.",
+   "description": "Một lông vũ bay nhanh, tầm xa: càng bay xa càng thêm sát thương, tối đa 50%.",
    "kind": "projectile",
    "damage": 8,
    "interval": 0.37
@@ -607,7 +607,7 @@
    {
     "name": "Phát Bắn Tập Trung",
     "icon": "focus-shot",
-    "description": "Ngắm một chút, rồi bắn một tia tức thì xuyên sân: càng xa càng nhiều dame. Tường chặn được.",
+    "description": "Ngắm một chút, rồi bắn một tia tức thì xuyên sân: càng xa càng nhiều sát thương. Tường chặn được.",
     "kind": "beam",
     "damage": 25,
     "cooldown": 12
@@ -624,7 +624,7 @@
   "ultimate": {
    "name": "Thương Chân Trời",
    "icon": "skyline-lance",
-   "description": "Sau một lúc gồng lâu, một ngọn thương hào quang phóng xuyên cả sân. Tường và mồi nhử chặn được.",
+   "description": "Sau một lúc gồng lâu, một ngọn thương hào quang phóng xuyên cả sân. Tường và phân thân chặn được.",
    "kind": "beam",
    "damage": 40,
    "cooldown": 20
@@ -647,7 +647,7 @@
    },
    {
     "id": "halcyra-sky-pirates",
-    "name": "Ách Chòi Canh",
+    "name": "Át Chòi Canh",
     "rarity": "legendary"
    }
   ],
@@ -659,7 +659,7 @@
   "element": "Ánh sáng",
   "elementId": "light",
   "role": "Đa năng",
-  "description": "Bé bướm đêm lông xù rắc bụi phát sáng. Tầm nào cũng ổn; Nhóm Lửa biến thế ép thành một cuộc đua.",
+  "description": "Bé bướm đêm lông xù rắc bụi phát sáng. Tầm nào cũng ổn; bật Nhóm Lửa là trận nào cũng thành cuộc đua.",
   "color": "#86f0c0",
   "health": 141,
   "speed": 265,
@@ -695,7 +695,7 @@
    {
     "name": "Nhóm Lửa",
     "icon": "kindle",
-    "description": "Trong 5 giây, gây thêm 25% dame và đánh nhanh hơn 30%.",
+    "description": "Trong 5 giây, gây thêm 25% sát thương và đánh nhanh hơn 30%.",
     "kind": "buff",
     "damage": 0,
     "cooldown": 13
@@ -759,7 +759,7 @@
    {
     "name": "Ném Yuzu",
     "icon": "yuzu-toss",
-    "description": "Một quả yuzu nổ tung: bạn hồi một phần năm lượng dame nó gây ra.",
+    "description": "Một quả yuzu nổ tung: bạn hồi một phần năm lượng sát thương nó gây ra.",
     "kind": "projectile",
     "damage": 14,
     "cooldown": 7
@@ -857,7 +857,7 @@
    {
     "name": "Áo Choàng Cánh",
     "icon": "wing-cloak",
-    "description": "Chặn 60% dame trong 3 giây.",
+    "description": "Chặn 60% sát thương trong 3 giây.",
     "kind": "barrier",
     "damage": 0,
     "cooldown": 15
@@ -866,7 +866,7 @@
   "ultimate": {
    "name": "Mê Cung Tâm Trí",
    "icon": "mind-maze",
-   "description": "Một mê cung ở chỗ ngắm: địch dính vào nhận dame và bị Rối Trí, đi ngược hết cả.",
+   "description": "Một mê cung ở chỗ ngắm: địch dính vào chịu sát thương và bị Rối Trí, đi ngược hết cả.",
    "kind": "zone",
    "damage": 24,
    "cooldown": 20,
@@ -1010,7 +1010,7 @@
    {
     "name": "Rụt Mai",
     "icon": "shell-up",
-    "description": "Rụt vào mai 1,5 giây (không đi được): nhận ít hơn 45% dame, dội lại 40% phát bắn và hồi máu, rồi bật ra, đẩy văng địch.",
+    "description": "Rụt vào mai 1,5 giây (không đi được): chịu ít hơn 45% sát thương, dội lại 40% phát bắn và hồi máu, rồi bật ra, đẩy văng địch.",
     "kind": "rest",
     "damage": 0,
     "cooldown": 16,
@@ -1038,7 +1038,7 @@
   "skins": [
    {
     "id": "terradon-world-shell",
-    "name": "Thành Lũy Hắc Diện",
+    "name": "Thành Lũy Hắc Diện Thạch",
     "rarity": "mythical"
    },
    {
@@ -1111,7 +1111,7 @@
   "ultimate": {
    "name": "Lở Đất",
    "icon": "landslide",
-   "description": "Một cú lao dài không thể cản, phun trào khi va chạm. Đập vào tường càng thêm dame.",
+   "description": "Một cú lao dài không thể cản, phun trào khi va chạm. Đập vào tường càng thêm sát thương.",
    "kind": "rush",
    "damage": 30,
    "cooldown": 20,
@@ -1135,7 +1135,7 @@
    },
    {
     "id": "wombolder-sky-pirates",
-    "name": "Giữ Mỏ Neo",
+    "name": "Người Giữ Mỏ Neo",
     "rarity": "legendary"
    }
   ],
@@ -1164,9 +1164,9 @@
   },
   "skills": [
    {
-    "name": "Bóng Bò",
+    "name": "Bóng Trườn",
     "icon": "shade-crawl",
-    "description": "Cái bóng của bạn trói địch đầu tiên nó chạm tới: dame và Trói Chân ngắn (không đi, không lướt được).",
+    "description": "Cái bóng của bạn trói địch đầu tiên nó chạm tới: sát thương và Trói Chân ngắn (không đi, không lướt được).",
     "kind": "projectile",
     "damage": 14,
     "cooldown": 8,
@@ -1264,7 +1264,7 @@
    {
     "name": "Mây Mực",
     "icon": "ink-cloud",
-    "description": "Tàng hình 2,5 giây kèm một cú tăng tốc. Dùng chiêu hay bị đánh là lộ; đòn đầu tiên sau đó gây thêm 30% dame.",
+    "description": "Tàng hình 2,5 giây kèm một cú tăng tốc. Dùng chiêu hay bị đánh là lộ; đòn đầu tiên sau đó gây thêm 30% sát thương.",
     "kind": "veil",
     "damage": 0,
     "cooldown": 15
@@ -1273,7 +1273,7 @@
   "ultimate": {
    "name": "Kraken Tóm",
    "icon": "kraken-grasp",
-   "description": "Tóm địch phía trước và quăng nó về hướng ngắm. Đập vào tường càng thêm dame; địch ở chỗ nó rơi nhận một nửa.",
+   "description": "Tóm địch phía trước và quăng nó về hướng ngắm. Đập vào tường càng thêm sát thương; địch ở chỗ nó rơi chịu một nửa.",
    "kind": "throw",
    "damage": 32,
    "cooldown": 20,
@@ -1308,7 +1308,7 @@
   "name": "Pangrove",
   "element": "Tự nhiên",
   "elementId": "nature",
-  "role": "Đào hầm bọc giáp",
+  "role": "Thợ đào bọc giáp",
   "description": "Chú tê tê có vảy là lá sống. Ba tấm giáp đỡ đòn; nó phóng lưỡi móc tới, đào hầm dưới sân để trồi lên ngay dưới chân bạn, bắn vảy thành lưỡi dao, và quất chúng thành cơn bão.",
   "color": "#7fcf6a",
   "health": 137,

@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { LOCALES } from "../../apps/client/src/i18n/all";
+import { dealWordProblems, dealWords } from "./deal-words";
 import { openLobby, settle, snap } from "./helpers";
 
 // The Shop on Poster on a tablet held sideways (an iPad: a touch screen
@@ -204,6 +206,51 @@ for (const size of SIZES)
         await context.close();
       }
     });
+
+// The deal of the day reads in full whatever the deal is: at 1024x768 the
+// card cut the line of 439 of the 554 things the Shop sells and the name of
+// 327 (English, 23 Dec 2026), and at 1440x900 still 91 lines. A phone's card
+// shows no line; at 667x375 it cut 43 names in Vietnamese and 73 in Japanese.
+for (const { id: lang } of LOCALES)
+  test(`the deal's name and line read in full on a phone, a tablet and a desktop (${lang})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: SIZES[0],
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(
+        (id) => localStorage.setItem("ea-locale", id),
+        lang,
+      );
+      const errors = await openShop(page);
+      const words = dealWords(lang);
+      for (const size of [
+        { width: 667, height: 375 },
+        { width: 844, height: 390 },
+        { width: 852, height: 393 },
+        ...SIZES,
+        { width: 1366, height: 1024 },
+        { width: 1440, height: 900 },
+      ]) {
+        await page.setViewportSize(size);
+        await settle(page);
+        expect
+          .soft(
+            await dealWordProblems(page, words),
+            `${size.width}x${size.height}`,
+          )
+          .toEqual([]);
+        await snap(page, info, `poster-shop-deal-${lang}-${size.width}`);
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 // The Wardrobe, on a tablet and a phone: the bar's fighter name ends before
 // Revert (VOLTKIT ran under it at 1024x768), and the slot and fighter labels
