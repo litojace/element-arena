@@ -1,6 +1,7 @@
 import type { Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, hash, type G } from "../fx-kits";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
@@ -276,6 +277,8 @@ function drawBits(
   }
 }
 
+/** Each half of a loop, by the field's size and its own: it only fades. */
+const halfLoops = new StillDrawings<string>(24);
 /** Its field on the floor: loops from pole to pole, as filings show them. */
 function field(
   fx: Fx,
@@ -288,32 +291,35 @@ function field(
   const g = fx.floorSolid,
     loops = fx.lavish ? [0.36, 0.56, 0.78, 1] : [0.56, 1],
     // r = L·sin²θ, the shape of a magnet's own field.
-    on = (size: number, th: number, side: number): Pt => {
+    on = (from: Pt, size: number, th: number, side: number): Pt => {
       const d = r * 0.97 * size * Math.sin(th) ** 2;
       return {
-        x: at.x - Math.cos(th) * (SPAN + d * 0.9),
+        x: from.x - Math.cos(th) * (SPAN + d * 0.9),
         // From the poles' feet, out round Coilemur.
-        y: at.y - BACK * Math.cos(th) ** 2 + side * Math.sin(th) * d * SQ,
+        y: from.y - BACK * Math.cos(th) ** 2 + side * Math.sin(th) * d * SQ,
       };
     };
   for (const size of loops)
     for (const side of [-1, 1]) {
       const n = fx.lavish ? 44 : 26,
-        pts = Array.from({ length: n + 1 }, (_, i) =>
-          on(size, (i / n) * Math.PI, side),
-        );
-      for (const [half, color] of [
-        [0, RED],
-        [1, BLUE],
-      ])
-        g.lineStyle(3, color, 0.5 * shown).strokePoints(
-          pts.slice((half * n) / 2, ((half + 1) * n) / 2 + 1),
-        );
+        loop = (g: G, alpha: number) => {
+          const pts = Array.from({ length: n + 1 }, (_, i) =>
+            on({ x: 0, y: 0 }, size, (i / n) * Math.PI, side),
+          );
+          for (const [half, color] of [
+            [0, RED],
+            [1, BLUE],
+          ])
+            g.lineStyle(3, color, 0.5 * alpha).strokePoints(
+              pts.slice((half * n) / 2, ((half + 1) * n) / 2 + 1),
+            );
+        };
+      halfLoops.put(g, `${r} ${size} ${side} ${n}`, at.x, at.y, shown, loop);
       // Filings running along it, red to blue.
       for (let i = 0; i < 3; i++) {
         const th = ((now / 900 + i / 3 + size) % 1) * Math.PI,
-          p = on(size, th, side),
-          q = on(size, Math.min(Math.PI, th + 0.09), side);
+          p = on(at, size, th, side),
+          q = on(at, size, Math.min(Math.PI, th + 0.09), side);
         g.lineStyle(3.5, mixColour(c, WHITE, 0.5), 0.95 * shown).lineBetween(
           p.x,
           p.y,

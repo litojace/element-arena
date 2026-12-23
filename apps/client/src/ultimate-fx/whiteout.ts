@@ -147,8 +147,7 @@ function standingStill(
     foot.y,
     alpha,
     (g, alpha) => draw(g, HERE, 1, alpha),
-    wider,
-    share,
+    { wider, higher: share },
   );
 }
 

@@ -31,7 +31,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Updates, full screen help, invitations, sharing, Credits (`misc`)                               | translated |
 | Spire (climb, floors, blessings, briefings, battle HUD line, results)                           | translated |
 | PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)                   | translated |
-| Story mode (behind its flag): comics (`story.*`), the world map and Notebook (`storymap.*`)     | translated |
+| Story mode (behind its flag): chapters 1 and 5 (`story.*`), the map and Notebook (`storymap.*`) | translated |
 | The age gate's statements, account deletion messages                                            | English    |
 | Privacy policy, terms, store listings                                                           | English    |
 
@@ -200,6 +200,19 @@ What English lines must stay word for word (owner, 4 Dec 2026):
   mismatches); `tests/unit/i18n-server.test.ts` fails. To make a server
   reply friendlier, give the client a display line of its own, keyed apart
   from the server's sentence; never edit the line in place.
+- **A request that fails** (`net/api-problem.ts`): the player reads a line
+  in their language that says what to do; the raw reason goes to the
+  console, without a player's id. A screen that loads something passes its
+  own line to `problemLine(error, "loading the Shop", t("…"))` and never
+  shows `error.message` of a raw error. Notes for whoever runs the server
+  (its database, its setup) never reach a player
+  (`tests/unit/api-problem.test.ts`).
+- **A refused login step** (`auth/auth-problem.ts`): the login service's
+  error codes each have a line (`welcome.auth.problem.*`), two rows at most
+  on a 667×375 phone; a code without one reads the general line. A line
+  never says more than the service did: a wrong password and an unknown
+  address read the same (`tests/unit/auth-problem.test.ts`,
+  `tests/visual/login-errors.spec.ts`).
 - **Lines that mirror `packages/shared`** (skills, combos, passives, rites,
   roles, bios, skins, sets, collections, raid and Spire data): change the
   data and the line together, word for word, every number as it was

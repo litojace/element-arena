@@ -5,12 +5,11 @@ import type Phaser from "phaser";
 import { clamp01, easeOut, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
-import { auraFlourish, entranceFlourish, victoryFlourish } from "./tier-fx";
+import { auraFlourish, entranceFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { auraTurn } from "./aura-turn";
-import { drawRaidVictory, drawRaidVictoryBackdrop } from "./raid-victory-fx";
 import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
 
 /**
@@ -356,91 +355,6 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
     return true;
   }
   switch (id) {
-    case "candy-entrance": {
-      // A pink gift box round the fighter bursts open: its walls, tied with
-      // a gold ribbon, fly apart from where they stood, the lid and its bow
-      // pop up, and confetti showers from the top. The pieces start on the
-      // box's outline, not over the face, and carry no halo.
-      const hw = 30 * sc,
-        top = y - 58 * sc,
-        bot = y + 2 * sc;
-      for (let k = 0; k <= 6; k++) {
-        const f = k / 6;
-        for (const side of [-1, 1]) {
-          const px = x + side * hw,
-            py = top + (bot - top) * f,
-            ribbon = k === 3;
-          // Slow enough that the box still stands at 0.2 s, the moment a
-          // catalogue tile shows (cosmetic-fx-preview.ts FROZEN_AT).
-          emit({ x: px, y: py, vx: side * rnd(55, 90), vy: rnd(-50, 10), life: rnd(0.55, 0.75), size: 4.4 * sc, color: ribbon ? 0xffd65b : f < 0.5 ? 0xff8fbe : 0xff6fa8, shape: "pixel", glow: false, drag: 1.2 });
-        }
-        const px = x - hw + 2 * hw * f;
-        emit({ x: px, y: bot, vx: (px - x) * 1.8, vy: rnd(-30, -10), life: 0.6, size: 4 * sc, color: k === 3 ? 0xffd65b : 0xff6fa8, shape: "pixel", glow: false, drag: 2 });
-      }
-      // The lid: a wide band that flips as it flies up, and its bow.
-      for (let k = -2; k <= 2; k++)
-        emit({ x: x + k * 8 * sc, y: top, vx: k * 18, vy: -110, life: 0.8, size: 5 * sc, color: k === 0 ? 0xffd65b : 0xff4f9a, shape: "pixel", glow: false, drag: 0.6 });
-      for (const side of [-1, 1]) emit({ x: x + side * 6 * sc, y: top - 8 * sc, vx: side * 30, vy: -130, life: 0.85, size: 6 * sc, color: 0xffd65b, shape: "leaf", spin: side * 6, glow: false });
-      emit({ x, y: y - 28 * sc, vx: 0, vy: 0, life: 0.45, size: 16 * sc, color: 0xffd2e4, shape: "shock" });
-      // 29 box pieces and a ring so far: 18 confetti keeps it in budget.
-      burst(18, (i) => ({ x: x + rnd(-24, 24) * sc, y: top, vx: rnd(-150, 150), vy: rnd(-260, -120), life: rnd(0.9, 1.3), size: 2.6 * sc, color: [0xff6fa8, 0x6fd6ff, 0xffd65b, 0x8fe06a][i % 4], shape: "confetti", spin: rnd(-12, 12) }));
-      return true;
-    }
-    case "retro-entrance": {
-      // Player One spawns: a column of pixels drops onto the spot as a
-      // blocky beam, a ring of pixels skids out over the ground and a few
-      // bright blocks blink round the fighter's outline.
-      const cols = [0x2ff3ff, 0xff4fd8, 0xffffff, 0x8fe06a];
-      for (let k = 0; k < 14; k++)
-        emit({ x: x + ((k % 7) - 3) * 7 * sc, y: y - (120 + Math.floor(k / 7) * 26) * sc, vx: 0, vy: 520, life: 0.24 + Math.floor(k / 7) * 0.05, size: 3.4 * sc, color: cols[k % 4], shape: "pixel", glow: false });
-      emit({ x, y, vx: 0, vy: 0, life: 0.5, size: 8 * sc, color: 0x2ff3ff, shape: "beam" });
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * TAU;
-        emit({ x: x + Math.cos(a) * 18 * sc, y: y + Math.sin(a) * 7 * sc, vx: Math.cos(a) * 170, vy: Math.sin(a) * 66, life: 0.55, size: 3 * sc, color: cols[i % 4], shape: "pixel", drag: 2.2, glow: false });
-      }
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * TAU;
-        emit({ x: x + Math.cos(a) * 36 * sc, y: y - 32 * sc + Math.sin(a) * 40 * sc, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30, life: rnd(0.4, 0.8), size: 2.6 * sc, color: cols[(i + 1) % 4], shape: "pixel" });
-      }
-      return true;
-    }
-    case "festival-entrance": {
-      // Firecrackers pop in a ring round the fighter, each a small flash
-      // with sparks; red paper scraps flutter down and a little smoke
-      // drifts off low at either side, clear of the face.
-      // Five pops of six particles and two puffs: 32, with the Epic
-      // flourish's 13 inside the entrance budget.
-      const spots = [[-42, -8], [42, -8], [-46, -44], [46, -44], [0, -82]] as const;
-      spots.forEach(([dx, dy], k) => {
-        const px = x + dx * sc,
-          py = y + dy * sc;
-        emit({ x: px, y: py, vx: 0, vy: 0, life: 0.3, size: 4 * sc, color: k % 2 ? 0xffd65b : 0xff4f4f, shape: "shock" });
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * TAU + k + 0.4;
-          emit({ x: px, y: py, vx: Math.cos(a) * rnd(110, 170), vy: Math.sin(a) * rnd(110, 170), life: 0.35, size: 4 * sc, color: i % 2 ? 0xffd65b : 0xff6a3a, shape: "spark" });
-        }
-        emit({ x: px, y: py, vx: rnd(-40, 40), vy: rnd(-90, -30), life: rnd(0.9, 1.3), size: 2.6 * sc, color: 0xd8262a, shape: "confetti", spin: rnd(-10, 10), glow: false });
-      });
-      burst(2, (i) => ({ x: x + (i % 2 ? 1 : -1) * rnd(40, 52) * sc, y: y + 2 * sc, vx: (i % 2 ? 1 : -1) * rnd(30, 60), vy: rnd(-30, -10), life: rnd(0.6, 0.8), size: 2.6 * sc, color: 0xd9d4cc, shape: "puff", grow: 1.3, fadeIn: 0.2, glow: false }));
-      return true;
-    }
-    case "garden-entrance": {
-      // A flower opens round the fighter's feet: two rings of big petals
-      // spread out from under it and settle, a green ring of leaves lies
-      // round them, and pollen rises from the heart of the flower.
-      for (let ring = 0; ring < 2; ring++)
-        for (let i = 0; i < 8; i++) {
-          const a = ((i + ring * 0.5) / 8) * TAU;
-          emit({ x: x + Math.cos(a) * 10 * sc, y: y + Math.sin(a) * 4 * sc, vx: Math.cos(a) * (ring ? 150 : 110), vy: Math.sin(a) * (ring ? 56 : 42) - 20, life: ring ? 0.85 : 1, size: (ring ? 6.5 : 8) * sc, color: ring ? 0xffd0e2 : 0xff7fae, shape: "leaf", spin: 0, drag: 3.2, glow: false });
-        }
-      for (let i = 0; i < 6; i++) {
-        const a = ((i + 0.25) / 6) * TAU;
-        emit({ x, y, vx: Math.cos(a) * 190, vy: Math.sin(a) * 70, life: 0.8, size: 5 * sc, color: 0x6fcf5a, shape: "leaf", drag: 3.6, glow: false });
-      }
-      burst(14, () => ({ x: x + rnd(-10, 10) * sc, y: y - rnd(0, 8) * sc, vx: rnd(-30, 30), vy: rnd(-150, -70), life: rnd(0.8, 1.2), size: 1.8 * sc, color: 0xffe066, shape: "dot", drag: 1.2 }));
-      burst(10, (i) => ({ x: x + rnd(-30, 30) * sc, y: y - rnd(10, 60) * sc, vx: rnd(-40, 40), vy: rnd(-40, 0), life: rnd(1, 1.4), size: 3 * sc, color: i % 2 ? 0xffb3cf : 0xfff0f5, shape: "leaf", spin: rnd(-6, 6) }));
-      return true;
-    }
     // The raid bosses' entrances draw too (raid-entrance-fx.ts); these are
     // their bursts, on the floor where the feet stand.
     case "lightning-strike": {
@@ -482,388 +396,16 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       burst(8, (i) => ({ x: x + (i % 2 ? 58 : -58) * sc, y: gy - 92 * sc, vx: rnd(-25, 25), vy: rnd(-60, -20), life: rnd(0.8, 1.2), size: 2.4 * sc, color: 0xffd65b, shape: "spark", fadeIn: 0.45 }));
       return true;
     }
-    case "seaside-entrance":
-      // The sandcastle bursts: sand flies, its little flags flutter off,
-      // bubbles rise from the wet sand and a ring of foam spreads.
-      burst(18, (i) => ({ y: y - 4 * sc, vx: rnd(-130, 130), vy: rnd(-230, -90), life: rnd(0.6, 1), size: rnd(2.2, 3.6) * sc, color: [0xf2c98a, 0xe2b06a, 0xfff1c9][i % 3], shape: "pebble", spin: rnd(-8, 8) }));
-      burst(6, (i) => ({ y: y - 30 * sc, vx: (i - 2.5) * 34, vy: -150, life: 1.1, size: 3 * sc, color: i % 2 ? 0xff6a5a : 0x7fe0d8, shape: "confetti", spin: rnd(-10, 10) }));
-      burst(8, (i) => ({ x: x + (i - 3.5) * 9 * sc, y: y + 2 * sc, vx: (i - 3.5) * 16, vy: rnd(-70, -30), life: rnd(0.7, 1.1), size: 3 * sc, color: 0xffffff, shape: "bubble" }));
-      floorShock(emit, x, y, sc, { life: 0.6, size: 13 * sc, color: 0xffffff });
-      return true;
-    case "steamworks-entrance":
-      // A valve opens: steam billows up and out, cogs spin off, sparks
-      // fly and a brass ring rolls out over the ground.
-      // The steam leaves to either side, so the face stays clear.
-      burst(12, (i) => ({ x: x + (i % 2 ? 1 : -1) * rnd(34, 46) * sc, y: y - rnd(-2, 12) * sc, vx: (i % 2 ? 1 : -1) * rnd(80, 150), vy: rnd(-70, -20), life: rnd(0.7, 1), size: rnd(3.4, 5) * sc, color: i % 3 ? 0xf4f1e6 : 0xd8d2c0, shape: "puff", grow: 1.5, drag: 1.4, fadeIn: 0.15, glow: false }));
-      burst(10, (i) => {
-        const a = (i / 10) * TAU;
-        return { y: y - 18 * sc, vx: Math.cos(a) * 150, vy: Math.sin(a) * 110 - 40, life: 0.8, size: 3.4 * sc, color: i % 2 ? 0xe0a23a : 0xffe6a6, shape: "coin", spin: i % 2 ? 9 : -9 };
-      });
-      burst(8, () => ({ y: y - 10 * sc, vx: rnd(-170, 170), vy: rnd(-200, -60), life: rnd(0.4, 0.7), size: 2.4 * sc, color: 0xffe6a6, shape: "spark" }));
-      floorShock(emit, x, y, sc, { life: 0.55, size: 12 * sc, color: 0xe0a23a });
-      return true;
-    case "bubble-entrance":
-      // A big soap bubble bursts round the fighter: its skin flashes as two
-      // rings, small bubbles scatter up and away and droplets fall.
-      emit({ x, y: y - 28 * sc, vx: 0, vy: 0, life: 0.35, size: 22 * sc, color: 0xcff6ff, shape: "ring" });
-      emit({ x, y: y - 28 * sc, vx: 0, vy: 0, life: 0.5, size: 26 * sc, color: 0xffc8f0, shape: "ring" });
-      burst(16, (i) => {
-        const a = (i / 16) * TAU;
-        return { x: x + Math.cos(a) * 26 * sc, y: y - 28 * sc + Math.sin(a) * 26 * sc, vx: Math.cos(a) * rnd(40, 90), vy: Math.sin(a) * rnd(30, 70) - 50, life: rnd(0.8, 1.3), size: rnd(2.4, 4.6) * sc, color: [0xffffff, 0xcff6ff, 0xffc8f0][i % 3], shape: "bubble" };
-      });
-      burst(10, () => ({ x: x + rnd(-24, 24) * sc, y: y - rnd(20, 50) * sc, vx: rnd(-30, 30), vy: rnd(20, 80), life: rnd(0.4, 0.7), size: 1.8 * sc, color: 0xcff6ff, shape: "dot" }));
-      return true;
-    case "portal-entrance":
-      // A portal swirls open on the ground and the fighter steps out: rings
-      // close in, sparks spiral out of its mouth, and a column of its light
-      // stands for a moment.
-      for (let k = 0; k < 3; k++) floorShock(emit, x, y, sc, { life: 0.45 + k * 0.15, size: (16 - k * 4) * sc, color: k % 2 ? 0x4de8d8 : 0x9a5cff });
-      emit({ x, y, vx: 0, vy: 0, life: 0.7, size: 12 * sc, color: 0x9a5cff, shape: "beam" });
-      burst(18, (i) => {
-        const a = (i / 18) * TAU;
-        return { x: x + Math.cos(a) * 30 * sc, y: y + Math.sin(a) * 10 * sc, vx: -Math.sin(a) * 150 + Math.cos(a) * 40, vy: (Math.cos(a) * 150 + Math.sin(a) * 40) * 0.35 - 90, life: rnd(0.5, 0.8), size: (i % 3 ? 2.6 : 3.6) * sc, color: [0x9a5cff, 0x4de8d8, 0xf0e6ff][i % 3], shape: i % 3 ? "spark" : "star", drag: 1.2 };
-      });
-      return true;
-    case "smoke-entrance":
-      // A smoke bomb: a flash at the feet, a ring of smoke rolls out low
-      // and fast so the fighter shows through at once, and green leaves
-      // whirl up and away as it clears.
-      floorShock(emit, x, y, sc, { life: 0.3, size: 10 * sc, color: 0xffffff });
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * TAU;
-        emit({ x: x + Math.cos(a) * 26 * sc, y: y - 6 * sc + Math.sin(a) * 10 * sc, vx: Math.cos(a) * rnd(130, 190), vy: Math.sin(a) * rnd(40, 70) - 20, life: rnd(0.55, 0.8), size: rnd(3.6, 5) * sc, color: i % 3 ? 0x8a93a6 : 0xb7bfcc, shape: "puff", grow: 1.6, drag: 2.4, glow: false });
-      }
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * TAU;
-        emit({ x: x + Math.cos(a) * 20 * sc, y: y - 30 * sc + Math.sin(a) * 26 * sc, vx: -Math.sin(a) * 140, vy: Math.cos(a) * 90 - 80, life: rnd(0.8, 1.1), size: 3.6 * sc, color: i % 2 ? 0x5fbf4a : 0x9be07a, shape: "leaf", spin: i % 2 ? 9 : -9, drag: 1.2, glow: false });
-      }
-      return true;
     case "rainbow-entrance":
       // The arch itself draws over the greeting (DRAWN_ENTRANCES): this is
-      // the fighter's arrival under it, a rainbow ripple over the floor and
-      // stars in every band's colour fountaining up round the body.
-      floorShock(emit, x, y, sc, { life: 0.5, size: 5 * sc, color: RAINBOW[0] });
-      floorShock(emit, x, y, sc, { life: 0.62, size: 9 * sc, color: RAINBOW[5] });
+      // the fighter's arrival under it, stars in every band's colour
+      // fountaining up round the body.
       for (let i = 0; i < 12; i++) {
         const side = i % 2 ? 1 : -1,
           a = -Math.PI / 2 + side * (0.35 + (i >> 1) * 0.13);
         emit({ x: x + side * 14 * sc, y: y - 8 * sc, vx: Math.cos(a) * rnd(120, 170), vy: Math.sin(a) * rnd(150, 210), life: rnd(0.8, 1.05), size: (i % 3 ? 2.6 : 3.6) * sc, color: RAINBOW[i % 6], shape: "star", drag: 1.6, spin: side * 3 });
       }
       return true;
-    case "winter-entrance":
-      burst(34, () => ({ x: x + rnd(-50, 50) * sc, y: y - rnd(10, 70) * sc, vx: rnd(-60, 60), vy: rnd(10, 60), life: rnd(0.8, 1.3), size: rnd(2, 3.5) * sc, color: 0xffffff, shape: "flake" }));
-      return true;
-  }
-  return false;
-}
-
-/** Five-row pixel letters for "LEVEL UP!". */
-const PIXEL_FONT: Record<string, string[]> = {
-  L: ["100", "100", "100", "100", "111"],
-  E: ["111", "100", "110", "100", "111"],
-  V: ["101", "101", "101", "101", "010"],
-  U: ["101", "101", "101", "101", "111"],
-  P: ["110", "101", "110", "100", "100"],
-  "!": ["1", "1", "1", "0", "1"],
-  " ": ["0", "0", "0", "0", "0"],
-};
-function pixelText(g: G, text: string, cx: number, cy: number, px: number, color: number, alpha: number) {
-  const width = [...text].reduce((w, ch) => w + (PIXEL_FONT[ch][0].length + 1) * px, -px);
-  let x = cx - width / 2;
-  for (const ch of text) {
-    const rows = PIXEL_FONT[ch];
-    rows.forEach((row, r) =>
-      [...row].forEach((bit, c) => {
-        if (bit === "1") {
-          g.fillStyle(0x1a0b3d, alpha).fillRect(x + c * px + 1, cy + r * px + 1, px, px);
-          g.fillStyle(color, alpha).fillRect(x + c * px, cy + r * px, px, px);
-        }
-      }),
-    );
-    x += (rows[0].length + 1) * px;
-  }
-}
-
-/**
- * Victory finales, drawn every frame of the celebration (t seconds in).
- * The champion keeps its own victory move; these play around it, all of it
- * on the layer behind the fighter so nothing ever covers its face.
- */
-function baseVictory(
-  under: G,
-  emit: Emit,
-  chance: (rate: number, dt: number) => boolean,
-  id: string,
-  x: number,
-  y: number,
-  sc: number,
-  t: number,
-  dt: number,
-  first: boolean,
-) {
-  if (t > 3) return false;
-  const fade = t > 2.4 ? Math.max(0, 1 - (t - 2.4) / 0.6) : 1;
-  switch (id) {
-    case "candy-victory": {
-      // A three-tier party cake rises up behind the fighter, its base
-      // hidden behind the feet: frosting drips over each tier, sprinkles
-      // dot it, and its candles light above the head, then confetti bursts
-      // from the top. (The old cake stood below the feet, like a pink step.)
-      const rise = Math.min(1, t / 0.45),
-        ease = 1 - (1 - rise) ** 3;
-      const tiers = [[52, 26, 0xff9ec8, 0xffe1ee], [41, 24, 0xfff0f8, 0xff9ec8], [30, 22, 0xffc2dc, 0xffffff]] as const;
-      let cy = y - 4 * sc;
-      tiers.forEach(([hw, h, body, icing], i) => {
-        const th = h * sc * ease,
-          w = hw * sc;
-        const r = Math.min(4 * sc, th / 2);
-        under.fillStyle(body, fade).fillRoundedRect(x - w, cy - th, w * 2, th, r);
-        // Its edges: the sides and a shadow at its foot (lines and rects only:
-        // the Shop's canvas previews draw these too, with no rounded stroke).
-        under.lineStyle(1.6 * sc, 0xd85a90, 0.8 * fade).lineBetween(x - w, cy - th + r, x - w, cy - r).lineBetween(x + w, cy - th + r, x + w, cy - r);
-        under.fillStyle(0xd85a90, 0.55 * fade).fillRect(x - w + r, cy - 2 * sc, w * 2 - r * 2, 2 * sc);
-        if (ease > 0.6) {
-          // Icing along the top, dripping down in round drops.
-          under.fillStyle(icing, fade).fillRect(x - w, cy - th, w * 2, 5 * sc);
-          for (let k = 0; k < Math.round(hw / 6); k++) {
-            const dx = x - w + (k + 0.5) * ((w * 2) / Math.round(hw / 6));
-            under.fillCircle(dx, cy - th + 5 * sc, (k % 2 ? 3 : 4.2) * sc);
-          }
-          const sprinkles = [0xff6fa8, 0x6fd6ff, 0xffd65b, 0x8fe06a];
-          for (let k = 0; k < 6; k++) under.fillStyle(sprinkles[(k + i) % 4], fade).fillRect(x - w * 0.8 + k * w * 0.32, cy - th * 0.45 + ((k % 2) - 0.5) * 4 * sc, 3 * sc, 1.4 * sc);
-        }
-        cy -= th;
-      });
-      if (ease >= 1) {
-        // Five candles, their flames flickering.
-        for (let k = -2; k <= 2; k++) {
-          const cx = x + k * 11 * sc,
-            flick = Math.sin(t * 18 + k * 1.7) * 0.8 * sc;
-          under.fillStyle([0x6fd6ff, 0xffd65b, 0xff6fa8][(k + 3) % 3], fade).fillRect(cx - 1.6 * sc, cy - 12 * sc, 3.2 * sc, 12 * sc);
-          under.fillStyle(0xffb347, 0.35 * fade).fillCircle(cx + flick, cy - 16 * sc, 5 * sc);
-          under.fillStyle(0xfff3a0, fade).fillEllipse(cx + flick, cy - 16 * sc, 3.6 * sc, 6 * sc);
-        }
-      }
-      if (t >= 0.5 && t - dt < 0.5) {
-        emit({ x, y: cy - 10 * sc, vx: 0, vy: 0, life: 0.5, size: 12 * sc, color: 0xffd2e4, shape: "ring" });
-        for (let i = 0; i < 30; i++)
-          emit({ x: x + rnd(-20, 20) * sc, y: cy - 14 * sc, vx: rnd(-170, 170), vy: rnd(-280, -110), life: rnd(1, 1.5), size: 2.6 * sc, color: [0xff6fa8, 0x6fd6ff, 0xffd65b, 0x8fe06a][i % 4], shape: "confetti", spin: rnd(-12, 12) });
-      } else if (t > 0.6 && chance(5, dt)) {
-        emit({ x: x + rnd(-50, 50) * sc, y: cy - rnd(0, 40) * sc, vx: 0, vy: -12, life: 0.6, size: 2.2 * sc, color: 0xffffff, shape: "star", fadeIn: 0.2 });
-      }
-      return true;
-    }
-    case "retro-victory": {
-      const pop = t < 0.25 ? t / 0.25 : 1;
-      const blink = Math.floor(t * 6) % 2 ? 0xffd65b : 0x2ff3ff;
-      pixelText(under, "LEVEL UP!", x, y - 86 * sc - (1 - pop) * 10 * sc, 3 * sc, blink, fade);
-      if (chance(14, dt)) emit({ x: x + rnd(-40, 40) * sc, y: y - rnd(0, 60) * sc, vx: 0, vy: -40, life: 0.5, size: 2.4 * sc, color: [0xff4fd8, 0x2ff3ff, 0xffd65b][Math.floor(rnd(0, 3))], shape: "pixel" });
-      return true;
-    }
-    case "festival-victory":
-      // Fireworks: a shell bursts every 0.45 s.
-      if (first || Math.floor(t / 0.45) > Math.floor((t - dt) / 0.45)) {
-        const fx = x + rnd(-60, 60) * sc,
-          fy = y - rnd(70, 110) * sc,
-          color = [0xff4f4f, 0xffd65b, 0x7ff3ff, 0xff8fd8][Math.floor(rnd(0, 4))];
-        for (let i = 0; i < 18; i++) {
-          const a = (i / 18) * TAU;
-          emit({ x: fx, y: fy, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, life: 0.7, size: 4 * sc, color, shape: "spark" });
-        }
-      }
-      return true;
-    case "garden-victory":
-      if (chance(26, dt))
-        emit({ x: x + rnd(-80, 80) * sc, y: y - rnd(80, 120) * sc, vx: rnd(-20, 20), vy: rnd(40, 80), life: rnd(1.2, 1.8), size: 3 * sc, color: [0xffb3cf, 0xff6fa0, 0xfff0f5, 0xffd65b][Math.floor(rnd(0, 4))], shape: "leaf", spin: rnd(-6, 6) });
-      return true;
-    case "rainbow-fan": {
-      const spread=Math.min(1,t/.7), colors=[0xff899e,0xffd778,0x9aefb5,0x80e1ff,0xa5adff,0xe5a0ff];
-      for(let i=0;i<9;i++){
-        const a=-Math.PI+(i/8)*Math.PI,reach=100*sc*spread,px=x+Math.cos(a)*reach,py=y-25*sc+Math.sin(a)*reach;
-        under.lineStyle(5*sc,colors[i%6],.6*fade).lineBetween(x,y,px,py);
-        under.fillStyle(colors[i%6],.8*fade).fillTriangle(px,py-18*sc,px-12*sc,py,px,py+18*sc).fillTriangle(px,py-18*sc,px+12*sc,py,px,py+18*sc);
-        under.fillStyle(0xfff9ed,fade).fillCircle(px,py,3*sc);
-      }
-      return true;
-    }
-    case "seaside-victory": {
-      // The sun sinks behind the fighter, rays fanned over it, and three
-      // lines of waves roll under it.
-      const rise = Math.min(1, t / 0.5);
-      const sy = y - (34 - 14 * Math.min(1, t / 3)) * sc;
-      under.fillStyle(0xff8a4c, 0.22 * fade).fillCircle(x, sy, 58 * sc * rise);
-      under.fillStyle(0xffb347, 0.5 * fade).fillCircle(x, sy, 42 * sc * rise);
-      under.fillStyle(0xffe08a, 0.85 * fade).fillCircle(x, sy, 31 * sc * rise);
-      under.lineStyle(2 * sc, 0xffd36b, 0.5 * fade);
-      for (let i = 0; i < 9; i++) {
-        const a = Math.PI + (i / 8) * Math.PI + Math.sin(t * 0.8) * 0.05,
-          r0 = 46 * sc * rise,
-          r1 = (60 + (i % 2) * 9) * sc * rise;
-        under.lineBetween(x + Math.cos(a) * r0, sy + Math.sin(a) * r0, x + Math.cos(a) * r1, sy + Math.sin(a) * r1);
-      }
-      for (let w = 0; w < 3; w++) {
-        const wy = y + (8 + w * 9) * sc,
-          half = (62 - w * 6) * sc,
-          sway = Math.sin(t * 2.2 + w * 1.3) * 5 * sc;
-        under.fillStyle([0x2f9ec4, 0x4fc3d8, 0x8fe6e8][w], (0.8 - w * 0.1) * fade * rise).fillEllipse(x + sway, wy, half * 2, 10 * sc);
-        under.lineStyle(1.4 * sc, 0xffffff, 0.7 * fade * rise).beginPath();
-        under.arc(x + sway - half * 0.3 + w * 14 * sc, wy - 1 * sc, 9 * sc, Math.PI * 1.15, Math.PI * 1.85);
-        under.strokePath();
-      }
-      if (chance(8, dt)) emit({ x: x + rnd(-50, 50) * sc, y: y + rnd(0, 20) * sc, vx: rnd(-10, 10), vy: rnd(-50, -25), life: rnd(0.8, 1.2), size: 2.6 * sc, color: 0xffffff, shape: "bubble" });
-      return true;
-    }
-    case "steamworks-victory": {
-      // A great clock rises behind the fighter: a toothed brass rim that
-      // turns, a cream face, hands that sweep round to twelve and a chime
-      // of sparks and cogs when they meet.
-      const rise = Math.min(1, t / 0.35),
-        cy = y - 30 * sc,
-        R = 46 * sc * (0.6 + 0.4 * rise);
-      under.fillStyle(0xc8862a, fade);
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * TAU + t * 0.5;
-        under.fillTriangle(x + Math.cos(a - 0.1) * R, cy + Math.sin(a - 0.1) * R, x + Math.cos(a + 0.1) * R, cy + Math.sin(a + 0.1) * R, x + Math.cos(a) * (R + 7 * sc), cy + Math.sin(a) * (R + 7 * sc));
-      }
-      under.fillStyle(0xe0a23a, fade).fillCircle(x, cy, R);
-      under.fillStyle(0xfff6dc, 0.96 * fade).fillCircle(x, cy, R * 0.84);
-      under.lineStyle(1.6 * sc, 0x6a4418, 0.9 * fade);
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * TAU,
-          r0 = R * (i % 3 ? 0.72 : 0.64);
-        under.lineBetween(x + Math.cos(a) * r0, cy + Math.sin(a) * r0, x + Math.cos(a) * R * 0.8, cy + Math.sin(a) * R * 0.8);
-      }
-      const k = Math.min(1, t / 1.1),
-        left = (1 - k) ** 3,
-        minute = -Math.PI / 2 - left * TAU * 2,
-        hour = -Math.PI / 2 - left * TAU * 0.4;
-      under.lineStyle(3.2 * sc, 0x4a2f14, fade).lineBetween(x, cy, x + Math.cos(hour) * R * 0.42, cy + Math.sin(hour) * R * 0.42);
-      under.lineStyle(2.2 * sc, 0x4a2f14, fade).lineBetween(x, cy, x + Math.cos(minute) * R * 0.66, cy + Math.sin(minute) * R * 0.66);
-      under.fillStyle(0xe0a23a, fade).fillCircle(x, cy, 3.4 * sc);
-      if (t >= 1.1 && t - dt < 1.1) {
-        emit({ x, y: cy, vx: 0, vy: 0, life: 0.6, size: 15 * sc, color: 0xffe6a6, shape: "ring" });
-        for (let i = 0; i < 20; i++) {
-          const a = (i / 20) * TAU;
-          emit({ x, y: cy, vx: Math.cos(a) * rnd(110, 190), vy: Math.sin(a) * rnd(110, 190), life: rnd(0.6, 1), size: (i % 2 ? 3.4 : 2.6) * sc, color: i % 2 ? 0xe0a23a : 0xffe6a6, shape: i % 2 ? "coin" : "spark", spin: i % 2 ? 9 : 0, drag: 1.4 });
-        }
-      } else if (t > 1.1 && chance(8, dt)) {
-        const a = rnd(0, TAU);
-        emit({ x: x + Math.cos(a) * R, y: cy + Math.sin(a) * R, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30 - 20, life: 0.5, size: 2.4 * sc, color: 0xffe6a6, shape: "spark" });
-      }
-      return true;
-    }
-    case "trophy-victory": {
-      // A gold trophy rises from behind the fighter until its plinth is
-      // clear of the head, a glint runs over its cup, and sparkles and
-      // confetti burst once it is up. Cup, stem and plinth are one piece.
-      const rise = Math.min(1, t / 0.6),
-        ease = 1 - (1 - rise) ** 3,
-        s = sc * (0.7 + 0.3 * ease),
-        base = y - (10 + 60 * ease) * sc;
-      under.fillStyle(0xffe08a, 0.2 * fade * ease).fillCircle(x, base - 28 * s, 44 * s);
-      under.fillStyle(0x6a4a2a, fade).fillRect(x - 14 * s, base, 28 * s, 8 * s);
-      under.fillStyle(0x8a6234, fade).fillRect(x - 10 * s, base - 4 * s, 20 * s, 5 * s);
-      under.fillStyle(0xd9a33a, fade).fillRect(x - 3 * s, base - 16 * s, 6 * s, 13 * s);
-      under.fillStyle(0xe0b048, fade).fillEllipse(x, base - 15 * s, 13 * s, 5 * s);
-      // The cup: two handles, a bowl rounded at the bottom down onto the
-      // stem, and its rim.
-      under.lineStyle(3.2 * s, 0xd9a33a, fade);
-      for (const d of [-1, 1]) {
-        under.beginPath();
-        under.arc(x + d * 19 * s, base - 37 * s, 7 * s, d < 0 ? Math.PI * 0.5 : -Math.PI * 0.5, d < 0 ? Math.PI * 1.5 : Math.PI * 0.5);
-        under.strokePath();
-      }
-      under.fillStyle(0xf2c14e, fade).fillRect(x - 18 * s, base - 46 * s, 36 * s, 16 * s);
-      under.fillEllipse(x, base - 30 * s, 36 * s, 26 * s);
-      under.fillStyle(0xffe08a, fade).fillEllipse(x, base - 46 * s, 38 * s, 7 * s);
-      under.fillStyle(0x8a5a1a, 0.9 * fade).fillEllipse(x, base - 46 * s, 30 * s, 4 * s);
-      const g = (t % 1.4) / 1.4;
-      under.fillStyle(0xffffff, 0.55 * fade * Math.sin(g * Math.PI)).fillRect(x - 15 * s + g * 26 * s, base - 43 * s, 3.4 * s, 22 * s);
-      if (t >= 0.6 && t - dt < 0.6) {
-        for (let i = 0; i < 18; i++) {
-          const a = -Math.PI * (0.08 + (i / 17) * 0.84);
-          emit({ x, y: base - 48 * s, vx: Math.cos(a) * rnd(90, 170), vy: Math.sin(a) * rnd(120, 200), life: rnd(0.9, 1.3), size: 2.6 * sc, color: [0xf2c14e, 0xff6f8a, 0x6fd6ff, 0xffffff][i % 4], shape: "confetti", spin: rnd(-10, 10) });
-        }
-      } else if (t > 0.6 && chance(7, dt)) {
-        emit({ x: x + rnd(-24, 24) * s, y: base - rnd(24, 54) * s, vx: 0, vy: rnd(-24, -8), life: 0.6, size: rnd(2, 3) * sc, color: 0xfff3c4, shape: "star", fadeIn: 0.2 });
-      }
-      return true;
-    }
-    case "balloon-victory": {
-      // Balloons rise from behind the fighter, one after another, swaying
-      // on their strings; a little confetti pops as the first goes up.
-      const cols = [0xff4f6a, 0xffd65b, 0x4fb6ff, 0x7ee06a, 0xff8fd0, 0xa77bff, 0xff9f43];
-      for (let i = 0; i < 9; i++) {
-        const t0 = i * 0.28,
-          age = t - t0;
-        if (age <= 0) continue;
-        // Left and right in turn (the old formula sent the first five left).
-        const side = [-0.4, 0.38, -0.12, 0.5, 0.08, -0.32, 0.24, -0.5, 0.14][i],
-          bx = x + side * 80 * sc + Math.sin(age * 2.2 + i) * 6 * sc,
-          by = y - (20 + age * (46 + (i % 3) * 12)) * sc;
-        if (by < y - 190 * sc) continue;
-        const c = cols[i % cols.length],
-          r = (9 + (i % 2) * 2) * sc;
-        under.lineStyle(1 * sc, 0xffffff, 0.55 * fade).lineBetween(bx, by + r * 1.15, bx - side * 6 * sc, by + r * 1.15 + 22 * sc);
-        under.fillStyle(c, fade).fillEllipse(bx, by, r * 1.7, r * 2.1);
-        under.fillTriangle(bx - 2 * sc, by + r * 1.15, bx + 2 * sc, by + r * 1.15, bx, by + r * 0.95);
-        under.fillStyle(0xffffff, 0.55 * fade).fillEllipse(bx - r * 0.3, by - r * 0.4, r * 0.4, r * 0.6);
-      }
-      if (t >= 0.3 && t - dt < 0.3)
-        for (let i = 0; i < 20; i++) emit({ x: x + rnd(-30, 30) * sc, y: y - 60 * sc, vx: rnd(-130, 130), vy: rnd(-200, -80), life: rnd(0.9, 1.3), size: 2.4 * sc, color: cols[i % cols.length], shape: "confetti", spin: rnd(-12, 12) });
-      return true;
-    }
-    case "disco-victory": {
-      // A disco ball drops in above the fighter on its cord and spins:
-      // its mirror tiles glint, coloured beams sweep down to the floor and
-      // spots of light chase round it.
-      const drop = Math.min(1, t / 0.4),
-        ease = 1 - (1 - drop) ** 3,
-        bx = x,
-        by = y - (150 - 66 * ease) * sc,
-        r = 15 * sc,
-        spin = t * 2.4;
-      const beams = [0xff4fd8, 0x4fb6ff, 0xffe066, 0x5fdc7a];
-      if (ease >= 1)
-        beams.forEach((c, i) => {
-          const a = spin * 0.8 + (i / 4) * TAU,
-            fx = x + Math.cos(a) * 64 * sc,
-            fy = y + 6 * sc + Math.sin(a) * 14 * sc;
-          under.fillStyle(c, 0.16 * fade).fillTriangle(bx, by, fx - 10 * sc, fy, fx + 10 * sc, fy);
-          under.fillStyle(c, 0.4 * fade).fillEllipse(fx, fy, 22 * sc, 7 * sc);
-        });
-      under.lineStyle(1.2 * sc, 0xd9d9e6, 0.8 * fade).lineBetween(bx, by - r, bx, y - 190 * sc);
-      under.fillStyle(0x9aa3b8, fade).fillCircle(bx, by, r);
-      // Mirror tiles: rows of small squares whose brightness turns with it.
-      for (let row = -2; row <= 2; row++) {
-        const ry = by + row * r * 0.36,
-          half = Math.sqrt(1 - (row * 0.36) ** 2) * r;
-        for (let col = 0; col < 6; col++) {
-          const u = ((col + spin * 1.6) % 6) / 6,
-            tx = bx - half + u * half * 2,
-            lit = Math.sin(u * Math.PI);
-          under.fillStyle(lit > 0.8 ? 0xffffff : 0xc9d1e6, (0.4 + 0.6 * lit) * fade).fillRect(tx - 1.6 * sc, ry - 1.6 * sc, 3.2 * sc, 3.2 * sc);
-        }
-      }
-      under.fillStyle(0xffffff, 0.6 * fade).fillCircle(bx - r * 0.35, by - r * 0.4, r * 0.25);
-      if (ease >= 1 && chance(8, dt)) emit({ x: bx + rnd(-r, r), y: by + rnd(-r, r), vx: rnd(-60, 60), vy: rnd(-30, 30), life: 0.5, size: 2.6 * sc, color: 0xffffff, shape: "star" });
-      return true;
-    }
-    case "winter-victory": {
-      // A snow globe: a glassy dome with a swirl of snow.
-      under.fillStyle(0xbfe8ff, 0.14 * fade).fillCircle(x, y - 18 * sc, 48 * sc);
-      under.lineStyle(2 * sc, 0xffffff, 0.6 * fade).strokeCircle(x, y - 18 * sc, 48 * sc);
-      under.lineStyle(3 * sc, 0xffffff, 0.35 * fade).beginPath();
-      under.arc(x, y - 18 * sc, 42 * sc, -2.6, -1.9);
-      under.strokePath();
-      under.fillStyle(0x8a5a3a, fade).fillRoundedRect(x - 36 * sc, y + 24 * sc, 72 * sc, 10 * sc, 3 * sc);
-      if (chance(30, dt)) {
-        const a = rnd(0, TAU),
-          r = rnd(0, 40) * sc;
-        emit({ x: x + Math.cos(a) * r, y: y - 18 * sc + Math.sin(a) * r, vx: rnd(-30, 30), vy: rnd(-10, 30), life: 0.7, size: 2.2 * sc, color: 0xffffff, shape: "flake" });
-      }
-      return true;
-    }
   }
   return false;
 }
@@ -906,6 +448,8 @@ export function fitEntrance(own: FxParticle[], extra: FxParticle[], budget = ENT
   const nO = Math.min(restO.length, Math.max(Math.ceil(room * 0.6), room - restE.length));
   return [...keepO, ...spread(restO, nO), ...keepE, ...spread(restE, Math.min(restE.length, room - nO))];
 }
+/** Entrances whole without their rarity's shared ring, beam and star burst. */
+const OWN_ARRIVAL = new Set(["rainbow-entrance"]);
 /** A one-off burst when the round greeting starts, plus its rarity flourish. */
 export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: number, sc: number, flourishOnly = false) {
   // A signature entrance is all drawn: no burst, no shared flourish.
@@ -915,7 +459,7 @@ export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: nu
   const own: FxParticle[] = [],
     extra: FxParticle[] = [];
   const known = flourishOnly || baseEntrance((p) => own.push({ glow: true, ...p }), id, x, y, sc);
-  if (known) entranceFlourish((p) => extra.push({ glow: true, ...p }), id, x, y, sc);
+  if (known && !OWN_ARRIVAL.has(id)) entranceFlourish((p) => extra.push({ glow: true, ...p }), id, x, y, sc);
   for (const p of fitEntrance(own, extra)) emit0(p);
   return known;
 }
@@ -1026,33 +570,11 @@ export type EntranceReach = DrawnEntrance["reach"];
 /** The usual thumbnail frame: a burst round the fighter's feet. */
 export const ENTRANCE_FRAME: EntranceReach = { w: 104, h: 92, feet: 0.82 };
 /**
- * Bursts that need more room than the usual frame, so a thumbnail shows
- * their columns of light whole and their rings and pops whole at the
- * still (owner, 4 Dec 2026: Skyfall's tile cut off its top). Until then
- * Skyfall's 144-unit column and Portal's 108-unit one were sliced flat by
- * the tile's top edge, a Legendary flourish's column (Star tunnel, Nova)
- * by a few units, Bubble's rings and Firecracker's pops at the sides, and
- * the Gift box's lid and bow as they pop off its top.
- * A floor ring lies on the ground, `fighterFeet` under the origin
- * (entrance-floor.ts), so a burst with one keeps the room above it had
- * and takes enough below for the ring at the still (17 Dec 2026: the
- * rings used to lie at the origin, over the fighter's body).
- * tests/unit/entrance-frame.test.ts checks every entrance against its
- * frame; the match and the Shop's stage are not framed by this.
+ * The room an entrance takes in a thumbnail: its scene's, or the usual.
+ * tests/unit/entrance-frame.test.ts checks every entrance against it.
  */
-const BURST_REACH: Record<string, EntranceReach> = {
-  "portal-entrance": { w: 120, h: 151, feet: 0.732 },
-  "bubble-entrance": { w: 126, h: 124, feet: 0.73 },
-  "festival-entrance": { w: 126, h: 123, feet: 0.747 },
-  "candy-entrance": { w: 120, h: 120, feet: 0.835 },
-  "winter-entrance": { w: 104, h: 107, feet: 0.706 },
-  "seaside-entrance": { w: 104, h: 113, feet: 0.668 },
-  "steamworks-entrance": { w: 104, h: 112, feet: 0.674 },
-  "smoke-entrance": { w: 104, h: 110, feet: 0.686 },
-};
-/** The room an entrance takes in a thumbnail: drawn, wide burst or usual. */
 export const entranceReach = (id: string): EntranceReach =>
-  DRAWN_ENTRANCES[id]?.reach ?? BURST_REACH[id] ?? ENTRANCE_FRAME;
+  DRAWN_ENTRANCES[id]?.reach ?? ENTRANCE_FRAME;
 /** The room a finale takes in a thumbnail: its scene's, or the usual. */
 export const victoryReach = (id: string): EntranceReach =>
   SIGNATURE_VICTORIES[id]?.reach ?? { w: 165, h: 118, feet: 0.82 };
@@ -1083,43 +605,30 @@ export function drawCollectionEntrance(under: G, id: string, x: number, y: numbe
   return true;
 }
 /**
- * Victory finales (t seconds in), plus their rarity flourish. Everything
- * draws on `under` and every particle is emitted `behind`: a finale plays
- * behind the champion and never covers its face. `_front` (the layer in
- * front of the fighter) is accepted for the call shape but never drawn on.
- * `flat`: how flat the ground is seen, where the caller knows it.
- * `plain`: Low graphics (a signature scene without its extras).
+ * Victory finales (t seconds in): each a signature scene, all of it drawn on
+ * `under`, behind the champion, so it never covers its face. False if the id
+ * is unknown. `_front`, `_emit` and `_chance` are accepted for the call shape
+ * the other effects share, and never used. `flat`: how flat the ground is
+ * seen, where the caller knows it. `plain`: Low graphics (the scene without
+ * its extras).
  */
 export function drawCollectionVictory(
   _front: G,
   under: G,
-  emit: Emit,
-  chance: (rate: number, dt: number) => boolean,
+  _emit: Emit,
+  _chance: (rate: number, dt: number) => boolean,
   id: string,
   x: number,
   y: number,
   sc: number,
   t: number,
-  dt: number,
-  first: boolean,
+  _dt: number,
+  _first: boolean,
   flat?: number,
   plain = false,
 ) {
   const scene = SIGNATURE_VICTORIES[id];
-  if (scene) {
-    if (t >= 0 && t <= scene.length) scene.draw(under, x, y, sc, t, flat, plain);
-    return true;
-  }
-  const emit0 = emit;
-  emit = (p) => emit0({ ...p, glow: true, behind: true });
-  // The raid bosses' finales (raid-victory-fx.ts), then the rest.
-  const known =
-    drawRaidVictory(under, emit, chance, id, x, y, sc, t, dt) ||
-    baseVictory(under, emit, chance, id, x, y, sc, t, dt, first);
-  // Rig-drawn pieces (Rockslide Flex) still get their flourish, and its
-  // crystals behind the pile the rig (or rigVictory) draws.
-  if (known || id === "rockslide-flex")
-    victoryFlourish(under, emit, chance, id, x, y, sc, t, dt);
-  drawRaidVictoryBackdrop(under, id, x, y, sc, t);
-  return known;
+  if (!scene) return false;
+  if (t >= 0 && t <= scene.length) scene.draw(under, x, y, sc, t, flat, plain);
+  return true;
 }

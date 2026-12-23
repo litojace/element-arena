@@ -120,8 +120,7 @@ function stillTuft(g: G, at: Pt, n: number, up: number, alpha = 1) {
     at.y,
     alpha,
     (g, alpha) => tuft(g, HERE, n, 1, 0, alpha),
-    1,
-    up,
+    { higher: up },
   );
 }
 
@@ -283,8 +282,7 @@ function stillHedge(
     at.y,
     alpha,
     (g, alpha) => hedgeEdge(g, HERE, size, LOW, alpha),
-    wider,
-    higher,
+    { wider, higher },
   );
   stills.put(
     fx.stand(at.y),
@@ -293,8 +291,7 @@ function stillHedge(
     at.y,
     alpha,
     (g, alpha) => hedge(g, HERE, n, size, LOW, alpha),
-    wider,
-    higher,
+    { wider, higher },
   );
 }
 

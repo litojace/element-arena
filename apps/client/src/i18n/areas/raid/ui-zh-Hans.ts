@@ -37,8 +37,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.hall.rewardTotal": "{earned}/{total} 个奖励",
   "raid.hall.filters": "筛选首领",
   "raid.hall.loading": "正在加载你的团本记录…",
-  "raid.hall.problem":
-    "{problem} 团本照样能玩；保存奖励需要数据库更新（迁移 007–009）和服务器存储配置。",
   "raid.hall.login": "登录后可保存通关和奖励。",
   "raid.hall.bosses": "首领",
   "raid.hall.emptyTitle": "这里的首领都被你打通啦",
