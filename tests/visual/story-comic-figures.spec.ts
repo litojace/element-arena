@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
+import { ECHO_ALPHA } from "../../apps/client/src/story/comic/comic-timing";
 import { previously } from "../../apps/client/src/story/comic/previously";
 import { MAX_SHEET_PIXELS } from "../../apps/client/src/story/comic/still-sheet";
 import { openComic } from "./comic-reading";
@@ -126,6 +127,42 @@ for (const [name, comic, before] of [
     for (const still of await stills.all()) await expect(still).toBeVisible();
     await context.close();
   });
+
+// "Any words for the old one?" was asked of nobody there: on Low graphics the
+// cast are stills of how the panel ends, and by then the old champion has left.
+test("on Low graphics a figure a line speaks of is there until it leaves", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(
+    browser,
+    "ch1.rumpWon",
+    "en",
+    { width: 667, height: 375, phone: true },
+    { before: () => localStorage.setItem("ea-graphics", "low") },
+  );
+  const seen = (what: string) =>
+    page
+      .locator(`.sc-panel.is-playing ${what}.is-leaving`)
+      .evaluate((e) => Number(getComputedStyle(e).opacity));
+  await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
+  // Held at a moment of the panel, whatever the machine's pace.
+  const holdAt = (ms: number) =>
+    page.locator(".sc-panel.is-playing .is-leaving").evaluateAll((all, ms) => {
+      for (const a of all.flatMap((e) => e.getAnimations())) {
+        a.pause();
+        a.currentTime = ms;
+      }
+    }, ms);
+  await holdAt(3000);
+  expect(await seen(".sc-actor")).toBeCloseTo(ECHO_ALPHA, 2);
+  expect(await seen(".sc-shade")).toBeGreaterThan(0.5);
+  await holdAt(3800);
+  expect(await seen(".sc-actor")).toBeCloseTo(ECHO_ALPHA / 2, 2);
+  await holdAt(4300);
+  expect(await seen(".sc-actor")).toBe(0);
+  expect(await seen(".sc-shade")).toBe(0);
+  await context.close();
+});
 
 // A canvas past 4096 × 4096 px draws nothing on an iPhone with an older iOS:
 // the chapter's biggest cast (nine poses) would open with nobody in it.
