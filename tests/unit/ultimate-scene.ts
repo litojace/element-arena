@@ -54,7 +54,11 @@ export function fakeScene({ held = false } = {}) {
                   rings.push({ wide: a[2], alpha: line });
                 }
                 if (key === "fillEllipse") ellipses.push(a);
-                if (key === "fillPoints") outlines.push(a[0]);
+                // Copied, as Phaser copies: a shape may write over its points.
+                if (key === "fillPoints")
+                  outlines.push(
+                    a[0].map((p: { x: number; y: number }) => ({ ...p })),
+                  );
                 if (key === "arc") arcs.push(a[2]);
                 if (key === "lineBetween") lines.push(a);
                 return g;
