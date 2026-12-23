@@ -21,13 +21,11 @@ type Pose = Partial<InkPose>;
 /** Where the light that gives it a shadow is, from its feet: above, left. */
 const LIGHT = { x: -120, y: -70 };
 /**
- * How dark its shadow falls in the brightest light, 1. The raid's rig draws
- * today's 1.6 times as strong, 0.77 in all: just under what counts as a solid
- * body (figure-box.ts SOLID_ALPHA, 0.78), or it would be measured with the cat
- * and shrink it. The redrawn one is one flat shape, that doesn't fade along
- * its length: as dark as today's it would be a hole in the floor.
+ * How much of its light's depth its shadow takes: all of it on today's body.
+ * The redrawn one's is one flat shape that doesn't fade along its length: as
+ * dark as today's it would be a hole in the floor.
  */
-const shadowDepth = () => (bossRedesignOf("gloomshade") ? 0.375 : 0.48);
+const shadowDepth = () => (bossRedesignOf("gloomshade") ? 0.5 : 1);
 /** Its ink spreads a little in front of it: how far up that puts its foot. */
 const PUDDLE = 9;
 /** How long it takes to go from one held pose to the next. */

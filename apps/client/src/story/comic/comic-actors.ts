@@ -11,7 +11,7 @@ import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
 import { lowestBob } from "../../animation/rig";
 import type { Mood, SkinLook } from "../../creature-design";
-import { isGuest, type ComicSpeaker } from "./cast";
+import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Arms } from "./comic-timing";
 import type { Facing, ThingInHand, WornGlasses } from "./comic-types";
@@ -73,14 +73,23 @@ export const facingsOf = ({
   ...new Set([facing, ...turnsFrom]),
 ];
 
-/** `order` in the champion's own look and no stars: what it is sized by. */
+/** Whether it draws its own shadow, which is no part of its body. */
+const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
+
+/**
+ * `order` with nothing but its body: what it is sized by. A champion in its
+ * own look, not a skin's, with no stars; a guest without the light that gives
+ * it a shadow.
+ */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
   stars: undefined,
+  light: inItsLight(order) ? undefined : order.light,
 });
 /** Whether its picture holds more than what it is sized by. */
-export const hasMoreOn = (order: PoseOrder) => !!order.skin || !!order.stars;
+export const hasMoreOn = (order: PoseOrder) =>
+  !!order.skin || !!order.stars || inItsLight(order);
 
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
@@ -220,8 +229,8 @@ export interface PaintedPose {
   /**
    * Where the figure itself does (figure-box.ts): what a panel's spot sizes
    * and stands on the ground, a still and its live rig alike. In a skin it
-   * is the champion's own look's in this pose (comic-rig-game.ts): a tall
-   * hat or a halo makes nobody smaller, nor a flame left at home bigger.
+   * is the champion's own look's in this pose (inOwnLook): a tall hat or a
+   * halo makes nobody smaller, nor a flame left at home bigger.
    */
   figure: PoseBox;
   /** How the figure stands, for its shadow (figure-shade.ts), likewise. */

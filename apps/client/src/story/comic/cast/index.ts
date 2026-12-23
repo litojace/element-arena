@@ -80,6 +80,12 @@ const mirrored = ({ left, right, aim, ...rows }: FacePlace): FacePlace => ({
   right: 1 - left,
   ...(aim === undefined ? {} : { aim: 1 - aim }),
 });
+/** Whether someone draws its own shadow in a light (cast/guest.ts). */
+export function hasOwnShadow(who: string): boolean {
+  if (!isGuest(who)) return false;
+  const { ownShadow }: Guest = GUESTS[who];
+  return ownShadow === true;
+}
 
 /** Where someone's face is once their panel has played, unless it is at their
  *  top. */

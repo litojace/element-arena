@@ -312,3 +312,31 @@ test("Tidelotl with its arms up is as near its shadow as standing", async ({
     "rig units between its lowest part arms up and standing",
   ).toBeLessThan(2);
 });
+
+// Inkpurr's shadow in the lantern's light is chapter 3's clue, and as dark as
+// a body. Measured with the cat it made the cat smaller and lifted it off its
+// line; kept too pale to be measured, it sank into the paving (LEAD, 23 Dec).
+test("Inkpurr is as big in any light, its shadow dark on the ground", async ({
+  page,
+}) => {
+  const LIGHTS = [undefined, 0.75, 1];
+  const [unlit, ...lit] = await figuresOf(
+    page,
+    LIGHTS.map((light): FigureAsk => ({
+      who: "inkpurr",
+      pose: "sit",
+      skin: null,
+      light,
+    })),
+  );
+  const { top, bottom } = unlit.figure;
+  for (const { figure, solid } of lit) {
+    // (It breathes a little, each out of step with the others.)
+    expect(Math.abs(figure.bottom - bottom), "its feet").toBeLessThan(2);
+    expect(Math.abs(figure.top - top), "its head").toBeLessThan(3);
+    expect(
+      solid.bottom - figure.bottom,
+      "how far in front of it the ground is dark, rig units",
+    ).toBeGreaterThan(10);
+  }
+});

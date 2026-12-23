@@ -100,7 +100,7 @@ interface Playing {
   still: boolean;
 }
 
-/** Px a rig unit the own looks that skins are sized by are painted at. */
+/** Px a rig unit the poses others are measured by are painted at. */
 const OWN_LOOK_ZOOM = 2;
 
 /** Depth between two figures: more than a champion rig's own tiers span. */
@@ -154,7 +154,7 @@ export class ComicRigGame {
     private readonly game: PhaserLib.Game,
     private readonly scene: PhaserLib.Scene,
     private readonly unique: PoseOrder[],
-    /** The poses in a skin, in their champion's own look. */
+    /** What the poses that hold more than a body are measured by. */
     private readonly ownLooks: PoseOrder[],
     private readonly makers: ReadonlyMap<string, RigMaker>,
     /** What they wear, by its picture's name. */

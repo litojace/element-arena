@@ -13,7 +13,7 @@ import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 const inkpurr = {
   who: "inkpurr",
   pose: "sit",
-  light: 1,
+  light: 0.75,
   noShadow: "painted",
 } satisfies Partial<ComicActor>;
 
