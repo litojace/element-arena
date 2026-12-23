@@ -5,6 +5,7 @@ import {
   SHADE,
   shape,
   spot,
+  strip,
   swing,
   turnAt,
   type AuraStage,
@@ -152,11 +153,16 @@ const dragon = posed((g, s, a, k) => {
 /** The layer for what stretches from one link to the next. Its length follows
  *  the floor, so it isn't held to one size as what goes by `layerAt` is. */
 const half = (s: AuraStage, a: number) => (nearness(a) > 0 ? s.front : s.back);
-/** The shade under what is `r` across to each side, light from the left. */
-const under = (s: AuraStage, foot: Pt, r: number) =>
-  void s.back
+/** The shade under its head and, in one band, its body: light from the left. */
+function shades(s: AuraStage, head: Pt, k: number, body: Link[]) {
+  const cast = ({ x, y }: Pt): Pt => ({ x: x + 2, y: y + 1 }),
+    edge = (side: number) =>
+      body.map(({ a, r }) => cast(spot(s, a, R + side * r * 1.2)));
+  s.back
     .fillStyle(SHADE, 0.24)
-    .fillEllipse(foot.x + 2, foot.y + 1, r * 2.4, r * 2.4 * s.flat, 8);
+    .fillEllipse(head.x + 2, head.y + 1, 21.6 * k, 21.6 * k * s.flat, 8);
+  strip(s.back, edge(-1), edge(1), SHADE, 0.24);
+}
 
 export function drawSeasonEmber(s: AuraStage) {
   const a = turnAt(s) + 1.2,
@@ -173,8 +179,7 @@ export function drawSeasonEmber(s: AuraStage) {
     /** Where its body goes in, behind its skull. */
     nape = { x: head.x, y: head.y - SKULL[2] * k },
     tail = body[LINKS - 1];
-  under(s, foot, 9 * k);
-  for (const one of body) under(s, one.foot, one.r);
+  shades(s, foot, k, body);
   // One long body: all of its ink, then all of its paper.
   const spine = (grow: number, color: number) => {
     let from: { p: Pt; r: number; a: number } = { p: nape, r: 5 * k, a };
@@ -195,7 +200,8 @@ export function drawSeasonEmber(s: AuraStage) {
   spine(0, PAPER.belly);
   for (const { g, p, r, n } of body)
     bead(g, p, r, n % 2 ? PAPER.base : PAPER.frill, { few: 8 });
-  for (const { g, p, r } of body)
+  // Its glints: what Low goes without.
+  for (const { g, p, r } of s.lavish ? body : [])
     bead(g, { x: p.x - r * 0.14, y: p.y - r * 0.36 }, r * 0.56, PAPER.lit, {
       few: 6,
       high: r * 0.34,

@@ -31,8 +31,8 @@ const VIEW = {
   width: Number(process.env.WIDTH) || 844,
   height: Number(process.env.HEIGHT) || 390,
 };
-/** Seconds after the match has come to rest. */
-const MOMENTS = [0, 0.8, 1.6];
+/** Seconds after the match has come to rest; an aura's whole turn takes nine. */
+const MOMENTS = (process.env.MOMENTS ?? "0,0.8,1.6").split(",").map(Number);
 /** The crop round the feet, in world units. */
 const CROP = { left: 62, up: 98, width: 124, height: 134 };
 /** Where a match's three fighters stand from the first. */

@@ -49,27 +49,29 @@ const FACE = 0x4a2a12;
 /** The trail's middle line. */
 const R = 49;
 
-/** The trail: packed snow with its edges drifted up, and the sleds' tracks. */
-function snow(finer: number): Sheet[] {
+/** The trail: packed snow with its edges drifted up, and the sleds' tracks if
+ *  they are drawn. */
+function snow(finer: number, tracks: boolean): Sheet[] {
   const n = 24 * finer,
     round = (r: number, wave: number, turns = 7): Pt[] =>
       line((a) => cutAt(a, r + wave * Math.sin(turns * a)), 0, TAU, n);
-  return [
-    {
+  const packed: Sheet = {
       h: 1.5,
       color: SNOW.base,
       bands: [[round(60, 1.5), round(38.5, 1.2, 6)]],
     },
-    {
+    grooves: Sheet = {
       h: 1.5,
       color: SNOW.groove,
       bands: [R + 4.6, R - 4.6].map(
         (r) => [round(r + 0.9, 0), round(r - 0.9, 0)] as const,
       ),
-    },
-  ];
+    };
+  return tracks ? [packed, grooves] : [packed];
 }
-const trail = turning(snow(1), snow(2));
+const trail = turning(snow(1, true), snow(2, true)),
+  /** What Low draws. */
+  plainTrail = turning(snow(1, false), snow(2, false));
 const bank = still((g, s) => {
   floorShade(s, 60, 0.36);
   const n = corners(g, 24),
@@ -197,12 +199,12 @@ export function drawSeasonAurora(s: AuraStage) {
   const turn = turnAt(s);
   pines(s.back, s);
   bank(s.back, s);
-  trail(s.back, s, turn);
+  (s.lavish ? trail : plainTrail)(s.back, s, turn);
   // The one farther back first.
   const riders = [turn + 1.1, turn + 1.1 + Math.PI];
   for (const a of riders.sort((p, q) => nearness(p) - nearness(q))) {
     const { g, p, k } = ride(s, a, R, 1.5, [0.9, 1.12]);
-    scarf(g, s, p, a, k);
+    if (s.lavish) scarf(g, s, p, a, k);
     sled(g, s, p, a, k);
   }
 }
