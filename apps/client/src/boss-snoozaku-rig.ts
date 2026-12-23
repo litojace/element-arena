@@ -8,6 +8,7 @@
  */
 import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
+import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import { buildAtlas } from "./boss-snoozaku-art";
 import { nextFacing } from "./boss-vector-grumble";
 import {
@@ -76,10 +77,14 @@ export const prewarmAtlas = (scene: Phaser.Scene, _phase?: Phase) => {
 export const prewarmCloseAtlas = (scene: Phaser.Scene) => {
   atlas(scene, CLOSE_ATLAS);
 };
+const CLOSE_KEY = "somnara:close";
+const paintClose = () => buildAtlas(2, CLOSE_NEEDS);
+/** Paint the close view ahead (boss-prepaint.ts). */
+export const prepaintCloseAtlas = () => keepPrepainted(CLOSE_KEY, paintClose);
 function atlas(scene: Phaser.Scene, key: AtlasKey) {
   if (scene.textures.exists(key)) return key;
   const A = (
-    key === CLOSE_ATLAS ? buildAtlas(2, CLOSE_NEEDS) : buildAtlas(1)
+    key === CLOSE_ATLAS ? takePrepainted(CLOSE_KEY, paintClose) : buildAtlas(1)
   ) as {
     pages: HTMLCanvasElement[];
     pieces: Record<string, Frame & { sx: number; sy: number }>;
