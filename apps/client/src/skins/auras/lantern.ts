@@ -164,12 +164,14 @@ export function drawLantern(s: AuraStage) {
   for (const { a, flame } of all)
     glow(s.back, spot(s, a, 45), 24, LIGHT, 0.95 * flame, s.flat);
   for (const { i, a, near, flame } of all) {
-    // Over the grass in front, up beside the shoulders behind.
+    // Just off the floor in front, up beside the shoulders behind, and low
+    // enough at the sides to pass under the chin.
     const k = mix(1, 0.86, near),
-      up = mix(i % 2 ? 30 : 20, 1.5, near) + 1.5 * swing(s, 3100, i * 0.29),
+      up =
+        mix(i % 2 ? 29 : 20, 1.5, near ** 0.6) + 1.5 * swing(s, 3100, i * 0.29),
       p = spot(s, a, 47, up + HANG * k),
       g = layerAt(s, a);
-    if (s.lavish) glow(g, p, 20, LIGHT, 0.4 * flame);
+    if (s.lavish) glow(g, p, 17, LIGHT, 0.4 * flame);
     lantern(g, p, i, k, 0.09 * swing(s, 2700, i * 0.21));
   }
 }

@@ -27,8 +27,8 @@ export const AURA_ROOM = {
   /** Over the floor: under the name and the health bar. */
   up: 140,
   /** What passes in front of the fighter stays under `up` of it within `side`
-   *  of its middle: that is where its face begins. */
-  face: { side: 36, up: 55 },
+   *  of its middle: that is where its face begins, seen from the side too. */
+  face: { side: 52, up: 52 },
 } as const;
 
 /** Where, when and how richly an aura is drawn this frame. */
