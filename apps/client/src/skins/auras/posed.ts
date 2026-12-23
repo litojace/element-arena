@@ -39,6 +39,8 @@ function keep(draw: (g: G) => void): Kept {
   const g = {
     ...TRIANGLES,
     fillStyle(color: number, alpha = 1) {
+      // Several parts of one color in a row are one fill.
+      if (colors.at(-1) === color && alphas.at(-1) === alpha) return g;
       colors.push(color);
       alphas.push(alpha);
       ends.push(corners.length);
