@@ -3480,11 +3480,25 @@ a.btn-play:focus-visible::before {
     position: relative;
     min-height: 52px;
   }
-  /* Each tab at least as wide as its key's longest word (Vietnamese
-     "Đánh thường" in a 55 px tab at 667 px); where every key fits, as in
-     most languages, the five stay equal. */
+  /* Five equal tabs. The min-content floor only steps in where a browser
+     has no container units (the keys' size on a phone, below). */
   .moves {
     grid-template-columns: repeat(5, minmax(min-content, 1fr));
+  }
+}
+/* On a phone each key is sized by the row, so the longest one word
+   ("Thường", "Básico") fits a fifth of it and the five tabs stay equal. */
+@media (max-width: 479px), (min-width: 600px) and (max-height: 500px) {
+  .moves {
+    container-type: inline-size;
+  }
+  .mv {
+    padding-inline: 2px;
+  }
+  .mv-k {
+    font-size: 1.1rem;
+    font-size: min(1.1rem, 5cqi);
+    letter-spacing: 0;
   }
 }
 /* Each move's icon, the game's own (img/skills/, gen-data.ts), in the

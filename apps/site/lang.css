@@ -40,6 +40,10 @@
 [lang]:lang(vi) {
   --display: "Site VI Display", "Anton", "Arial Narrow", sans-serif;
 }
+/* A skill tab's key keeps its marks ("Thường") clear of the icon above. */
+.mv:lang(vi) {
+  row-gap: 9px;
+}
 
 /* Chinese, Japanese and Korean: Anton and Archivo have no CJK letters, so
    the phone's own fonts draw them, the language's own (lang picks Japanese

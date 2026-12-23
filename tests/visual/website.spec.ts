@@ -454,7 +454,28 @@ test.describe("website", () => {
             )
               out.push(`${who}: no element colour`);
             probe.remove();
+            // The five tabs are one size, each key on one line (the
+            // Vietnamese Basic stacked two that touched, 23 Dec).
+            const wide = [...document.querySelectorAll(".champ-info .mv")].map(
+              (tab) => tab.getBoundingClientRect().width,
+            );
+            if (Math.max(...wide) - Math.min(...wide) > 1)
+              out.push(`${who}: tabs ${wide.map(Math.round).join("/")} px`);
+            // The skins line never breaks just before its dot.
+            const count = document.querySelector("#champ-count")!.firstChild!;
+            const dot = count.textContent!.indexOf("·");
+            const top = (from: number) => {
+              const r = document.createRange();
+              r.setStart(count, from);
+              r.setEnd(count, from + 1);
+              return r.getBoundingClientRect().top;
+            };
+            if (dot < 2 || Math.abs(top(dot) - top(dot - 2)) > 2)
+              out.push(`${who}: the skins line opens with its dot`);
             for (const key of document.querySelectorAll(".champ-info .mv-k")) {
+              const size = parseFloat(getComputedStyle(key).fontSize);
+              if (key.getBoundingClientRect().height > size * 1.5)
+                out.push(`${who}: tab "${key.textContent}" on two lines`);
               const range = document.createRange();
               range.selectNodeContents(key);
               const t = range.getBoundingClientRect();

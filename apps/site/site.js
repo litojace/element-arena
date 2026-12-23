@@ -922,13 +922,14 @@
       li.append(b);
       skins.append(li);
     }
+    // The dot closes the first half: a line never opens with it.
     $("#champ-count").textContent = T(
       "Showing {shown} of {total} skins · see them all in the Shop",
       {
         shown: c.skins.length,
         total: c.skinCount,
       },
-    );
+    ).replace(" ·", "\u00a0·");
     wear(c, null);
     // Their element's colour washes over the stage (polish.css).
     const stage = $(".champ-stage");
