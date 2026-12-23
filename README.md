@@ -111,3 +111,10 @@ single comic came from an earlier version and are only in the report to the LEAD
 - `measurements/comic-memory/`: `read-in-rounds.txt` (three comics read whole, four rounds) and `open-and-skip.txt` (one comic, eight times), each after a low-memory signal.
 - `front-row-dense-2x.png`, `front-row-before-after.png`: the band's front row with dense Echoes (844x390).
 - `wire-clear-844-1440.png`, `wire-clear-3x.png`: the wide town with the tram wire ending at its pole, off the Twins' faces.
+
+## round-13, the shadows at 852x393 and the Vietnamese line breaks
+
+- `shadows-852-1.webp` to `-5.webp`: all 90 pages in English at 852x393 with the Dynamic Island inset.
+- `feet-852-3x.webp`, `perched-852-3x.webp`: feet and their shadows up close, on roofs, rails, stairs, stage, transformer and lamp post.
+- `visitors-curl-clear.webp`: Fizz's bubble raised off his curl (en, es, zh-Hans at 852; en at 844; es, vi at 667).
+- `vietnamese-667-1.webp` to `-5.webp`: all 90 pages in Vietnamese at 667x375, no word or name broken over two lines.
