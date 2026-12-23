@@ -220,7 +220,7 @@ export const CHAPTER_6_LANDING: Comic = {
           ms: 5200,
           camera: {
             from: { x: 0, y: -2, zoom: 1.08 },
-            to: { x: 0, y: -3, zoom: 1.16 },
+            to: { x: 0, y: -3, zoom: 1.12 },
             ms: 5200,
           },
           actors: [
@@ -239,6 +239,13 @@ export const CHAPTER_6_LANDING: Comic = {
               facing: "right",
               mood: "normal",
               spot: { x: 38, bottom: 13, height: 37 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 87.5, bottom: 13, height: 37 },
             },
           ],
           cues: [{ at: 0, cue: "flameFlutters", volume: 0.6 }],
@@ -645,8 +652,8 @@ export const CHAPTER_6_LANDING: Comic = {
           width: 1,
           ms: 4000,
           camera: {
-            from: { x: 0, y: 2, zoom: 1.06 },
-            to: { x: -2, y: 3, zoom: 1.12 },
+            from: { x: 0, y: 0, zoom: 1.06 },
+            to: { x: -2, y: -2, zoom: 1.12 },
             ms: 3600,
           },
           props: [STRING_TIED],
@@ -656,6 +663,13 @@ export const CHAPTER_6_LANDING: Comic = {
               moods: [{ at: 2300, mood: "focus" }],
             },
             CINDRAKE_TYING,
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 84, bottom: 13, height: 42 },
+            },
           ],
           bubbles: [
             {
