@@ -5,6 +5,7 @@
 // A run: <recording>:<attack>:<high|low>[:solo][:null][:bodies][:skills], e.g.
 // "snoozaku:whale-song:low:solo". Solo leaves one raider in. Null plays today's
 // twice and must come out even. Bodies, or skills: only that half is new.
+// "2-6" times only those seconds of a long attack.
 import { appendFileSync, readFileSync } from "node:fs";
 import {
   FPS,
@@ -113,8 +114,15 @@ for (const run of asked.split(",")) {
   const drawn: Pair = { today: [], now: [] },
     code: Pair = { today: [], now: [] };
   let memory = [0, 0];
-  const first = Math.round(skill.from * FPS),
-    last = Math.min(Math.round(skill.to * FPS), fight.snaps.length);
+  const [since, until] = how
+    .find((word) => /^\d+-\d+$/.test(word))
+    ?.split("-")
+    .map(Number) ?? [0, Infinity];
+  const first = Math.round((skill.from + since) * FPS),
+    last = Math.min(
+      Math.round(Math.min(skill.to, skill.from + until) * FPS),
+      fight.snaps.length,
+    );
   const measure = async (today: RaidPlayer, now: RaidPlayer) => {
     for (const [into, counting] of [
       [drawn, false],
