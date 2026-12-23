@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Lumoth | _same_ | Okay! You're brighter than you look. You can fly with me. |
-| Lumoth | _same_ | It won't turn down. Even the moon gave up. |
+| Lumoth | It won't turn down. Even the moon gave up. | The light won't turn down. Even the moon gave up. |
 | Lumoth | _same_ | The palms have a tan. |
 
 ### Dojo · after stage T1 · night-light

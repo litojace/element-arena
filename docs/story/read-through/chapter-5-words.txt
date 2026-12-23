@@ -196,7 +196,7 @@ zh: 好！你比看上去还要亮。可以跟我一起飞。
 ja: よし！見た目より、ずっと明るいね。いっしょに飛んでいいよ。
 ko: 좋아요! 그쪽, 보기보다 밝네요. 저랑 같이 날아도 돼요.
 = story.ch5.dojo.wontTurnDown | Lumoth
-en: It won't turn down. Even the moon gave up.
+en: The light won't turn down. Even the moon gave up.
 vi: Ánh sáng kia không chịu giảm. Đến cả trăng cũng bỏ cuộc rồi.
 es: Esa luz no quiere bajar. La luna ya se rindió.
 zh: 那道光就是不肯变暗。月亮都认输了。
