@@ -42,7 +42,7 @@ private match room (`party.room`, the `party-room` event).
 | `tree`   | Treehouse   | free        | leaves sway, fireflies in their jars, the string lights                |
 | `dojo`   | Dojo        | Lv 8        | lanterns, shoji glow, bamboo shadow, incense, falling petals           |
 | `beach`  | Beach Hut   | Lv 15       | waves, clouds, gulls, a crab, a palm, chimes, a tiki torch             |
-| `cabin`  | Snow Cabin  | 1,500 coins | a fire in three layers with sparks, snow, steam, a sleeping cat        |
+| `cabin`  | Snow Cabin  | Lv 15       | a fire in three layers with sparks, snow, steam, a sleeping cat        |
 | `roof`   | Rooftop     | 2,500 coins | stars, a shooting star, windows, a neon bolt, a plane, a beacon        |
 | `space`  | Space Deck  | 3,500 coins | star streams, a planet's moon, a comet, a hovering robot, a hologram   |
 
@@ -50,14 +50,29 @@ Prices sit beside the Shop's skins (Rare 1,500, Epic 3,500 coins:
 `docs/economy-review.md`), so the dearest den costs an Epic. They are coins
 earned in the game, not real money.
 
+**The Snow Cabin was 1,500 coins until 22 Dec 2026**, when the owner made it
+free at level 15, like the Beach Hut. Apps built before that (iPhone 1.0 and
+1.1) still carry the price and ask only whether the den is in `owned`, so
+the server covers them:
+
+- `arena_dens` lists in `owned` the dens you bought and the level dens your
+  level opens, so those apps show the Snow Cabin as yours at level 15.
+- `arena_buy_den` never charges for a level den: at its level it answers as
+  bought, before it "Reach level 15 to use this den" (an old app says it
+  couldn't change your den).
+- A den bought stays its owner's at any level.
+
 ## Where it lives
 
 - **The list:** `packages/shared/src/lobby-dens.ts` (ids, names, what opens
   each). The database mirrors it in `arena_den_rule()`, and
   `tests/integration/lobby-dens.test.ts` holds the two equal.
-- **The database** (migration `20261205120000_lobby_dens.sql`):
+- **The database** (migrations `20261205120000_lobby_dens.sql` and
+  `20261222130000_snow_cabin_level.sql`):
   - `arena_preferences.den` holds the den you stand in. `arena_dens_owned`
     holds those you bought.
+  - `arena_dens` answers with your den and those that are yours: bought, or
+    opened by your level.
   - `arena_buy_den` charges the wallet and writes the ledger (reason
     `den`). Admins pay nothing, with an audit row (`den_test_purchase`), as
     for skins.
