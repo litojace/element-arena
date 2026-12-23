@@ -169,6 +169,39 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       }
       return 0;
     };
+    /** A figure's face: the middle of its top, from its crown down. */
+    const faceOf = (f: HTMLCanvasElement) => {
+      const at = R(f);
+      const top = at.top + at.height * crownShare(f);
+      return new DOMRect(
+        at.left + at.width * 0.2,
+        top,
+        at.width * 0.6,
+        (at.bottom - top) * 0.4,
+      );
+    };
+    /** All a drifting sound passes over, from its animation's own frames. */
+    const driftOf = (sfx: HTMLElement) => {
+      const drift = sfx
+        .getAnimations()
+        .find((a) => (a as CSSAnimation).animationName === "sc-drift");
+      if (!drift) return R(sfx);
+      const { delay = 0, duration = 0 } = drift.effect!.getTiming();
+      const was = drift.currentTime;
+      const boxes = [0.16, 0.6, 0.9].map((share) => {
+        drift.currentTime = delay + Number(duration) * share;
+        return R(sfx);
+      });
+      drift.currentTime = was;
+      const left = Math.min(...boxes.map((b) => b.left));
+      const top = Math.min(...boxes.map((b) => b.top));
+      return new DOMRect(
+        left,
+        top,
+        Math.max(...boxes.map((b) => b.right)) - left,
+        Math.max(...boxes.map((b) => b.bottom)) - top,
+      );
+    };
     for (const panel of root.querySelectorAll(
       ".sc-page.is-current .sc-panel",
     )) {
