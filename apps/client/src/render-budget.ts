@@ -127,12 +127,13 @@ export function sceneDensity(
 /**
  * The screen density a fighter preview (the Lobby, the roster, the Shop's
  * fitting room: shop-preview.ts) draws its canvas at: the screen's own, up
- * to 3×, on every device. iPhones and smaller iPads drew at most 2× from
- * 17 Nov 2026 (a 3× iPhone 17 Pro Max ran hot in the Lobby). What cost then
- * was not the pixels: every part was an SVG image, whose vectors the canvas
- * drew again each frame. Since 15 Dec 2026 each part is painted once
- * (animation/rig-raster.ts), and 3× costs less than that 2× did
- * (docs/network-performance.md, section 32).
+ * to 3×, on every device. From 17 Nov to 22 Dec 2026 iPhones and smaller
+ * iPads drew at most 2×: at 3× an iPhone 17 Pro Max ran hot in the Lobby.
+ * Its parts were SVG images then, whose vectors the canvas drew again each
+ * frame; each is painted once now (15 Dec, animation/rig-raster.ts), and 3×
+ * takes 28 to 69% less work a frame than 3× did then, but a third to two
+ * thirds more than 2× does (docs/network-performance.md, section 32). If a
+ * phone runs warm in the Lobby again, this is the one number to lower.
  */
 export function previewDensity(
   dpr = typeof devicePixelRatio === "number" ? devicePixelRatio : 1,
