@@ -150,23 +150,27 @@ and the dark band under the lines is that wide.
 
 | Attack                    | High                      | Medium                    | Low                       | Flat color, High |
 | ------------------------- | ------------------------- | ------------------------- | ------------------------- | ---------------- |
-| Link Beam ★               | 0.03 / 0.02 → 0.02 / 0.02 | 0.03 / 0.02 → 0.02 / 0.02 | 0.03 / 0.02 → 0.02 / 0.02 | 0.04 → 0.02      |
+| Link Beam ★               | 0.03 / 0.02 → 0.09 / 0.04 | 0.03 / 0.02 → 0.09 / 0.04 | 0.03 / 0.02 → 0.02 / 0.02 | 0.04 → 0.02      |
 | Twin Rush                 | 0.06 / 0.04 → 0.03 / 0.02 | 0.06 / 0.04 → 0.03 / 0.02 | 0.06 / 0.04 → 0.03 / 0.02 | 0.10 → 0.09      |
 | Chain Lightning           | 0.11 / 0.07 → 0.03 / 0.02 | 0.11 / 0.07 → 0.03 / 0.02 | 0.11 / 0.07 → 0.03 / 0.02 | 0.11 → 0.10      |
 | Static Field              | 0.10 / 0.06 → 0.08 / 0.07 | 0.10 / 0.06 → 0.08 / 0.07 | 0.10 / 0.06 → 0.08 / 0.07 | 0.07 → 0.10      |
 | Thunderclap               | 0.10 / 0.07 → 0.09 / 0.09 | 0.10 / 0.07 → 0.09 / 0.09 | 0.10 / 0.07 → 0.09 / 0.08 | 0.10 → 0.22      |
-| Polarity                  | 0.00 / 0.00 → 0.00 / 0.00 | 0.00 / 0.00 → 0.00 / 0.00 | 0.00 / 0.00 → 0.00 / 0.00 | 0.01 → 0.01      |
+| Polarity                  | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 | 0.01 → 0.01      |
 | New chapter               | 0.01 / 0.01 → 0.02 / 0.02 | 0.01 / 0.01 → 0.02 / 0.02 | 0.01 / 0.01 → 0.02 / 0.02 | 0.02 → 0.02      |
 | One twin falls            | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.00 / 0.00 | 0.01 → 0.01      |
 | Beaten                    | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 | 0.01 → 0.01      |
-| Mirror Charge (Ascendant) | 0.20 / 0.16 → 0.06 / 0.06 | 0.20 / 0.16 → 0.06 / 0.06 | 0.20 / 0.16 → 0.06 / 0.06 | 0.19 → 0.35      |
+| Mirror Charge (Ascendant) | 0.20 / 0.16 → 0.17 / 0.08 | 0.20 / 0.16 → 0.17 / 0.08 | 0.20 / 0.16 → 0.06 / 0.06 | 0.19 → 0.34      |
 | Short Circuit (Ascendant) | 0.03 / 0.03 → 0.04 / 0.04 | 0.03 / 0.03 → 0.04 / 0.04 | 0.03 / 0.03 → 0.04 / 0.04 | 0.03 → 0.03      |
+
+Link Beam is the only one over today's number, on High and Medium: it is the
+signature, and the whip, its crack and the light that runs along the rope are
+the extra. Low has none of them. Mirror Charge's peak is Overload's burst.
 
 At Low every attack is under today's number, or under 0.08 where today is.
 Most of Thunderclap's number is the Static Field cast before it, whose filings
 still lie there (0.07 of cover and 0.06 of flat color before the clap is even
 announced); the clap itself adds about 0.02. Mirror Charge's flat color is
-today's until it bursts: 0.35 for one frame, as the strike comes over the last
+today's until it bursts: 0.34 for one frame, as the strike comes over the last
 of the warning, then 0.20.
 Four raiders inside the attacks add nothing to
 these numbers.
