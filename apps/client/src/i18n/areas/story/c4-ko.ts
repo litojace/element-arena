@@ -65,6 +65,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.dontLook": "아래 보지 마요. 저는 맨날 보지만요.",
   "story.ch4.edge.allFive":
     "다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠.",
+  "story.ch4.edge.backTitle": "제시간에 일어나기",
   "story.ch4.dome.foresee": "별이 보여요. 그쪽 머리 위에. 3초 뒤에.",
   "story.ch4.dome.isThatWhat": "Mystowl은 깨어 있으면 저런 모습이에요?",
   "story.ch4.dome.theStars":

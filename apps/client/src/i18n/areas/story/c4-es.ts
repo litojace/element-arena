@@ -69,6 +69,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.dontLook": "No mires abajo. Yo siempre miro abajo.",
   "story.ch4.edge.allFive":
     "¡Los cinco! Este es mío: sueño que me despierto a tiempo.",
+  "story.ch4.edge.backTitle": "Despertar a tiempo",
   "story.ch4.dome.foresee": "Preveo una estrella. Sobre ti. En tres.",
   "story.ch4.dome.isThatWhat": "¿Así es Mystowl cuando no duerme?",
   "story.ch4.dome.theStars":

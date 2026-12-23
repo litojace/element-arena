@@ -197,7 +197,7 @@ export const CHAPTER_4_BACK_AGAIN: Comic = {
   place: { after: "c4-s1" },
   element: "psychic",
   kicker: "story.ch4.kicker",
-  title: "story.ch4.edge.title",
+  title: "story.ch4.edge.backTitle",
   pages: [
     {
       id: "all-five",

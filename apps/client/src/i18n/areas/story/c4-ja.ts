@@ -65,6 +65,7 @@ const lines: Lines<typeof storyC4> = {
     "下は見ないで。…って言いながら、いつも見ちゃうんだけど。",
   "story.ch4.edge.allFive":
     "五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。",
+  "story.ch4.edge.backTitle": "ちゃんと起きる夢",
   "story.ch4.dome.foresee": "星が見える。きみの上に。三秒後。",
   "story.ch4.dome.isThatWhat": "起きてるときのMystowlって、あんな感じ？",
   "story.ch4.dome.theStars":

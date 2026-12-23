@@ -72,6 +72,7 @@ const lines: Lines<typeof storyC4> = {
     "Đừng nhìn xuống. Mình thì lúc\u00a0nào cũng nhìn.",
   "story.ch4.edge.allFive":
     "Đủ năm giấc mơ! Giấc này của mình. Mơ thấy mình dậy đúng giờ.",
+  "story.ch4.edge.backTitle": "Dậy Đúng Giờ",
   "story.ch4.dome.foresee": "Mình thấy sao sắp rơi trúng bạn. Ba giây nữa.",
   "story.ch4.dome.isThatWhat": "Mystowl lúc tỉnh là như vậy đó hả?",
   "story.ch4.dome.theStars":

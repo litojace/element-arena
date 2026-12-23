@@ -82,6 +82,8 @@ export const storyC4 = {
   "story.ch4.edge.dontLook": "Don't look down. I always look down.",
   "story.ch4.edge.allFive":
     "All five! This one's mine. It's about waking up on time.",
+  // After the side stage: Dew's own dream.
+  "story.ch4.edge.backTitle": "Up on Time",
   "story.ch4.dome.foresee": "I foresee a star. On you. In three.",
   "story.ch4.dome.isThatWhat": "Is that what Mystowl's like awake?",
   "story.ch4.dome.theStars":

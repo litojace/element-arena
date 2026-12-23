@@ -55,6 +55,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.bringBack": "能帮我把好梦带回来吗？",
   "story.ch4.edge.dontLook": "别往下看。我老是往下看。",
   "story.ch4.edge.allFive": "五个都在！这个是我的，梦见自己准时醒来。",
+  "story.ch4.edge.backTitle": "准时醒来",
   "story.ch4.dome.foresee": "我预见到一颗星星。砸中你。三秒后。",
   "story.ch4.dome.isThatWhat": "Mystowl醒着的时候就是这样吗？",
   "story.ch4.dome.theStars":
