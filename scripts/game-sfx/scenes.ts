@@ -25,6 +25,7 @@ import { buildBattle, type Battle } from "../app-store/preview/battle-sim";
 import { BOSS_SCENES } from "./boss-scenes";
 import { COURT_SCENES } from "./scenes-courts";
 import { MATCH_SCENES } from "./scenes-match";
+import { RARE_SCENES } from "./scenes-rare";
 import { DT, Stage, add, put, seeded } from "./stage";
 
 function fight() {
@@ -273,6 +274,7 @@ const scenes = {
   ...BOSS_SCENES,
   ...COURT_SCENES,
   ...MATCH_SCENES,
+  ...RARE_SCENES,
 };
 const make = scenes[which as keyof typeof scenes];
 if (!make || !out)

@@ -33,6 +33,8 @@ export interface OfflineOptions {
   bedLevels?: { yours: number; others: number };
   /** What the menus play on the way in (game-sfx/intro.spec.ts). */
   before?: Before;
+  /** What only your own screen plays (AudioManager.cue), and when (s). */
+  cues?: { at: number; id: string }[];
 }
 /** The seconds before the first snapshot, and each sound asked for in them. */
 export interface Before {
@@ -66,7 +68,14 @@ function runningContext(seconds: number) {
 
 export async function playMatch(
   snaps: WireSnapshot[],
-  { sounds, music, bedsOnly = false, bedLevels, before }: OfflineOptions,
+  {
+    sounds,
+    music,
+    bedsOnly = false,
+    bedLevels,
+    before,
+    cues = [],
+  }: OfflineOptions,
 ) {
   const start = LEAD + (before?.seconds ?? 0);
   const seconds = start + snaps.length / RULES.tick + 1;
@@ -153,11 +162,14 @@ export async function playMatch(
     });
   snaps.forEach((snap, i) => {
     const at = i / RULES.tick;
+    const pressed = cues.filter((cue) => Math.round(cue.at * RULES.tick) === i);
     void ctx.suspend(start + at).then(async () => {
       // Sounds that ended meanwhile say so (audio.ts counts its voices).
       await new Promise((done) => setTimeout(done));
       snapshotAt = at;
       hear(snap);
+      for (const { id } of pressed)
+        audio.cue(id as Parameters<AudioManager["cue"]>[0]);
       await ctx.resume();
     });
   });

@@ -85,6 +85,7 @@ test("the game's sound of a round", async ({ page }) => {
       music: MUSIC,
       bedLevels,
       before,
+      cues: dump.cues,
     });
     writeFileSync(join(OUT, `${sounds}.wav`), Buffer.from(wav, "base64"));
     expect(loudest, `${sounds}.wav is silent`).toBeGreaterThan(0.01);
