@@ -56,7 +56,9 @@ Share of a fighter's full health in one hit: T1 15%, T2 26%, T3 25%, T4 13%, T5 
 From `node scripts/merge-lane.mjs`: to paste on the final head.
 
 ## Checks
-To fill in on the final head: unit and integration, typecheck, build, raid hashes, visual specs, page sweep.
+To run again on the final head: unit and integration, typecheck, build, raid hashes, visual specs, page sweep.
+On aac2dc922 (22 Dec, PT): every comic page in six languages at 667x375, plus Vietnamese at 852x393 and Spanish at 1440x900, 24 of 24.
+Just before the bubbles' merge: build passes; 9,159 unit and integration tests pass, 4 fail, all in `story-trail-paint.test.ts`. They say the trail's painted pictures don't have this chapter's stops yet: account 1 repaints them, and this PR waits for that.
 
 ## Design check
 - No new button or colour. "Leave" stays red and the main action gold, from the kit.
