@@ -68,11 +68,15 @@ export const prewarmCloseAtlas = (scene: Phaser.Scene) => {
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
 export const prepaintAtlas = () =>
   keepPrepainted("prismatail", paintPrismellAtlas);
+const CLOSE_KEY = "prismatail:close";
+/** Paint the close view ahead (boss-prepaint.ts). */
+export const prepaintCloseAtlas = () =>
+  keepPrepainted(CLOSE_KEY, paintPrismellClose);
 function atlas(scene: Phaser.Scene, key: AtlasKey) {
   if (scene.textures.exists(key)) return key;
   const A =
     key === CLOSE_ATLAS
-      ? paintPrismellClose()
+      ? takePrepainted(CLOSE_KEY, paintPrismellClose)
       : takePrepainted("prismatail", paintPrismellAtlas);
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, key, A.canvas);
