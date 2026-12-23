@@ -78,3 +78,28 @@ motion is over: 78 pages, one of them in two steps, so 79 pictures.
 
 These take the place of `16-pages-667/`, `17-pages-844/` and
 `18-pages-sheets/`, which show the pages of 22 December.
+
+## 27-clips
+
+All of chapter 1 as it plays with Auto on, at 844x390 (2x, 30 frames a
+second), from the game. Plan A and One night are at `a4e53d0b6`; Go away and
+the second answers at `f7af5e965`; the rest at `1dc01bb04`, since nothing they
+show has changed after it.
+
+- `chapter-1-vi.mp4` (7:02), `chapter-1-en.mp4` (6:54): the sixteen comics in
+  story order, 0.7 s of dark between them. The fights in between are not in it.
+  Starts, Vietnamese: opening 0:00, Plan A 0:27, Plan B 1:33, sprout 1:47,
+  Plan C 2:04, Acorn 2:25, coach 2:59, rump 3:10, rump won 3:21, canyon 3:28,
+  ask why 3:40, knock 4:09, knock won 4:21, go away 4:30, a good while 4:46,
+  one night 5:43.
+- `vi/`, `en/`: a clip a comic. Where the reader picks an answer, the first.
+- `second-answers/`: the opening and Acorn, with the second answer picked.
+
+The sound effects are the approved ones at their levels in the game, all
+raised together by 12.9 dB: a phone's own volume isn't in a file. No song
+plays in these clips; in the game one does.
+
+## 28-strips
+
+The same clips, a frame every 0.2 s, 36 to a sheet, left to right and top to
+bottom: `vi/`, `en/`, `second-answers/`.
