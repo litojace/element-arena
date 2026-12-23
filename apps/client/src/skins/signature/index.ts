@@ -5,6 +5,7 @@ import { EMBER_BONFIRE } from "./ember-bonfire";
 import { FIREBIRD } from "./firebird";
 import { METEOR } from "./meteor";
 import { NOVA } from "./nova";
+import { OCTAVE_ENTRANCE } from "./octave";
 import { PAPER_BOAT } from "./paper-boat";
 import { SKY_CURTAIN } from "./sky-curtain";
 import { SKYFALL } from "./skyfall";
@@ -28,6 +29,7 @@ export const SIGNATURE_ENTRANCES: Record<string, DrawnEntrance> = {
   "borealis-entrance": SKYFALL,
   "nova-entrance": NOVA,
   "trails-end-entrance": TRAILS_END,
+  "octave-entrance": OCTAVE_ENTRANCE,
   "season-tide-entrance": PAPER_BOAT,
   "season-aurora-entrance": STAR_TRAIL,
   "season-astral-entrance": STAR_POPCORN,

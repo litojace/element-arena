@@ -9,6 +9,7 @@ import { auraFlourish, entranceFlourish, victoryFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
+import { drawEighthNoteAura, EIGHTH_NOTE_AURA_ID } from "./eighth-note-aura";
 import { auraTurn } from "./aura-turn";
 import { drawRaidVictory, drawRaidVictoryBackdrop } from "./raid-victory-fx";
 import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
@@ -45,6 +46,8 @@ export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, n
   // The Founder pack's (founder-aura-fx.ts), before the Journey's generic
   // look, whose list it shares.
   if (id === FOUNDER_AURA_ID) return drawFounderAura({ g, front, x, y, t: reduced ? 0 : now, reduced, flat, lift }, now, lavish);
+  // The story finale's (eighth-note-aura.ts).
+  if (id === EIGHTH_NOTE_AURA_ID) return drawEighthNoteAura({ g, front, x, y, t: reduced ? 0 : now, reduced, flat, lift }, now, lavish);
   const t = reduced ? 0 : now;
   /** Height of a floor ellipse this wide, on the aura's plane. */
   const groundHeight = (w: number) => w * flat;
@@ -872,7 +875,7 @@ function baseVictory(
  * Auras whose own layers are their rarity's finish, drawn instead of the
  * generic flourish (the Founder aura: founder-aura-fx.ts).
  */
-const OWN_FINISH = new Set<string>([FOUNDER_AURA_ID]);
+const OWN_FINISH = new Set<string>([FOUNDER_AURA_ID, EIGHTH_NOTE_AURA_ID]);
 /**
  * Auras: the piece's own ring and items, then its rarity flourish
  * (tier-fx.ts). Returns false if the id is unknown.
