@@ -222,6 +222,31 @@ of the warning, then 0.20.
 Four raiders inside the attacks add nothing to
 these numbers.
 
+## Prismell
+
+| Attack                   | High                      | Medium                    | Low                       | Flat color, High |
+| ------------------------ | ------------------------- | ------------------------- | ------------------------- | ---------------- |
+| Prism Lance              | 0.04 / 0.02 → 0.02 / 0.02 | 0.04 / 0.02 → 0.02 / 0.02 | 0.04 / 0.02 → 0.02 / 0.02 | 0.13 → 0.11      |
+| Refraction               | 0.07 / 0.04 → 0.02 / 0.02 | 0.07 / 0.04 → 0.02 / 0.02 | 0.06 / 0.04 → 0.02 / 0.02 | 0.18 → 0.14      |
+| Fan Display              | 0.15 / 0.10 → 0.05 / 0.05 | 0.15 / 0.10 → 0.05 / 0.05 | 0.15 / 0.10 → 0.05 / 0.05 | 0.75 → 0.83      |
+| Glare                    | 0.17 / 0.10 → 0.03 / 0.02 | 0.17 / 0.10 → 0.03 / 0.02 | 0.17 / 0.10 → 0.03 / 0.02 | 0.04 → 0.05      |
+| Halo Crush               | 0.10 / 0.07 → 0.03 / 0.02 | 0.10 / 0.07 → 0.03 / 0.02 | 0.10 / 0.07 → 0.02 / 0.02 | 0.06 → 0.10      |
+| Light Relay ★            | 0.00 / 0.00 → 0.21 / 0.15 | 0.00 / 0.00 → 0.21 / 0.15 | 0.00 / 0.00 → 0.07 / 0.06 | 0.01 → 0.08      |
+| New chapter              | 0.01 / 0.01 → 0.02 / 0.02 | 0.01 / 0.01 → 0.02 / 0.02 | 0.01 / 0.01 → 0.02 / 0.01 | 0.02 → 0.08      |
+| Beaten                   | 0.07 / 0.04 → 0.08 / 0.06 | 0.04 / 0.03 → 0.05 / 0.04 | 0.04 / 0.02 → 0.04 / 0.03 | 0.02 → 0.02      |
+| Eclipse (Ascendant)      | 0.09 / 0.07 → 0.03 / 0.02 | 0.09 / 0.07 → 0.03 / 0.02 | 0.09 / 0.07 → 0.03 / 0.02 | 0.07 → 0.20      |
+| Umbral Prism (Ascendant) | 0.03 / 0.02 → 0.02 / 0.02 | 0.03 / 0.02 → 0.02 / 0.02 | 0.03 / 0.02 → 0.02 / 0.02 | 0.02 → 0.02      |
+| Cleansed (Ascendant)     | 0.01 / 0.01 → 0.22 / 0.16 | 0.01 / 0.01 → 0.22 / 0.16 | 0.01 / 0.01 → 0.08 / 0.06 | 0.02 → 0.07      |
+
+Every hit costs less than today's, at every level: its beams, facets and shards
+are flat, lit shapes, where today's are glow. The Light Relay is the signature,
+and today it has next to nothing: the heart opens, and a rainbow stands over the
+shell. "Cleansed" is the Ascendant's own relay, with the same rainbow. At Low both
+keep the rainbow and the opening shell, and drop the light under it.
+
+None of the attacks throws particles (today's throw up to 28); "Beaten" keeps
+today's own burst. Draw calls: one to two fewer a hit, two more for the relay.
+
 ## Lumiwick
 
 | Attack                    | High                      | Medium                    | Low                       | Flat color, High |
