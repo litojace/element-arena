@@ -23,11 +23,11 @@ test("every frame at every star level", async ({ browser }) => {
   await context.close();
 });
 
-for (const [name, attribute, value] of [
-  ["low", "uiEffects", "light"],
-  ["reduced", "motion", "reduced"],
+for (const [name, title, attribute, value] of [
+  ["low", "Graphics: Low", "uiEffects", "light"],
+  ["reduced", "Reduce motion", "motion", "reduced"],
 ] as const)
-  test(`every frame with the ${name} switch on`, async ({ browser }) => {
+  test(`every frame on ${title}`, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 1600, height: 900 },
       deviceScaleFactor: 2,
@@ -40,7 +40,7 @@ for (const [name, attribute, value] of [
       },
       [attribute, value],
     );
-    await board(page, `The ${name} switch`, CHOSEN, [112, 32], {
+    await board(page, title, CHOSEN, [112, 32], {
       wrapper: "ip-worn-frame",
     });
     await page

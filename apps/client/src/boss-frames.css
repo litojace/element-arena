@@ -432,7 +432,7 @@
   --frame-disc: radial-gradient(circle at 50% 40%, #3a3128, #15110e 85%);
 }
 .raid-cosmetic-preview[data-cosmetic="conqueror"]::after {
-  bottom: -17%;
+  bottom: -13%;
   left: 50%;
   width: 24%;
   height: 24%;
@@ -619,7 +619,7 @@ body:not(.battle-active)
   --frame-disc: radial-gradient(circle at 50% 30%, #1d5f7a, #071b2c 85%);
 }
 .raid-cosmetic-preview[data-cosmetic="reef"]::after {
-  bottom: -18%;
+  bottom: -14%;
   left: 50%;
   width: 28%;
   height: 24%;

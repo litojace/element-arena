@@ -22,9 +22,7 @@ const shot = (page: Page, name: string) =>
   page.screenshot({ path: `${OUT}/${name}.png` });
 
 for (const [frame] of CHOSEN) {
-  test(`${frame}: the fitting room, the player card and Friends`, async ({
-    browser,
-  }) => {
+  test(`${frame}: the fitting room and Friends`, async ({ browser }) => {
     const context = await browser.newContext(phone);
     const page = await context.newPage();
     await ownEveryBossFrame(page, frame);
@@ -42,9 +40,24 @@ for (const [frame] of CHOSEN) {
     await expect(page.locator(".fr-row").first()).toBeVisible();
     await settle(page);
     await shot(page, `friends-${frame}`);
-    await page.locator(".friends-sheet [data-ui-close]").click();
-    await page.evaluate(() => void (window as any).__account.showProfile());
-    await expect(page.locator(".pf-card-avatar").first()).toBeVisible();
+    await context.close();
+  });
+
+  test(`${frame}: the player card`, async ({ browser }) => {
+    const context = await browser.newContext(phone);
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      (window as any).__accountPatch = { ownedTitles: [] };
+    });
+    await ownEveryBossFrame(page, frame);
+    await openHub(page);
+    await page.evaluate(() => (window as any).__account.showProfile());
+    await expect(
+      page.locator(".pf-card-avatar").first(),
+      errors.join("\n"),
+    ).toBeVisible();
     await settle(page);
     await shot(page, `card-${frame}`);
     await context.close();

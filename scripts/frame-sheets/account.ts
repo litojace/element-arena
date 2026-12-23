@@ -19,6 +19,11 @@ export async function ownEveryBossFrame(page: Page, worn: string) {
   const ids = BOSS_FRAMES.map(([id]) => id);
   const progress = {
     v: 1,
+    clears: 350,
+    totalClears: 350,
+    highestPeril: 3,
+    bestSeconds: null,
+    titles: [],
     stats: {},
     unlocked: [],
     cosmetics: ids,

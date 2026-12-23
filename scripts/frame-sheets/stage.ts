@@ -54,7 +54,7 @@ export const board = async (
       const el = document.createElement("div");
       el.id = "frame-board";
       el.style.cssText =
-        "position:absolute;left:0;top:0;z-index:99999;padding:24px;width:max-content;background:#1b2440;color:#fff3dc;font:700 15px Archivo,sans-serif";
+        "position:absolute;left:0;top:0;z-index:99999;padding:24px;width:max-content;background:#1b2440;box-shadow:0 0 0 12px #1b2440;color:#fff3dc;font:700 15px Archivo,sans-serif";
       const cell = (frame: string, stars: number) =>
         `<td style="padding:0 10px;vertical-align:middle"><div style="display:flex;align-items:center;gap:26px">${(
           sizes as number[]
@@ -64,7 +64,7 @@ export const board = async (
               `<div style="padding:${s * 0.38}px ${s * 0.24}px"><div class="${wrapper}" style="width:${s}px;height:${s}px">${framePortrait(avatarImage(avatar), frame, stars)}</div></div>`,
           )
           .join("")}</div></td>`;
-      el.innerHTML = `<h1 style="font:400 30px Anton,sans-serif;margin:0 0 8px">${title}</h1><table style="border-spacing:0"><tr><th></th>${(levels as number[]).map((n) => `<th style="padding:6px">${n} stars</th>`).join("")}</tr>${(
+      el.innerHTML = `<h1 style="font:400 30px Anton,sans-serif;margin:0 0 8px">${title}</h1><table style="border-spacing:0"><tr><th></th>${(levels as number[]).map((n) => `<th style="padding:6px">${n} star${n === 1 ? "" : "s"}</th>`).join("")}</tr>${(
         rows as [string, string][]
       )
         .map(
@@ -84,7 +84,7 @@ export const board = async (
       title,
       rows,
       sizes,
-      LEVELS,
+      levels,
       wrapper,
     ] as const,
   );

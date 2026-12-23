@@ -358,7 +358,7 @@ export const reef = {
   },
   ornaments: { clam: clam(5.2), "clam-pearl": clam(6.6) },
   ornamentPlace:
-    "bottom: -18%; left: 50%; width: 28%; height: 24%; transform: translateX(-50%);",
+    "bottom: -14%; left: 50%; width: 28%; height: 24%; transform: translateX(-50%);",
   ornamentMove: "frame-bob 3s ease-in-out infinite alternate",
   levels: [
     { still: ["foam", "water", "foot"], ornament: "clam" },

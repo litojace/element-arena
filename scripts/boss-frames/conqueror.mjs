@@ -289,7 +289,7 @@ export const conqueror = {
   },
   ornaments: { gem: coreGem(STONE), "gem-gold": coreGem(GOLD) },
   ornamentPlace:
-    "bottom: -17%; left: 50%; width: 24%; height: 24%; transform: translateX(-50%);",
+    "bottom: -13%; left: 50%; width: 24%; height: 24%; transform: translateX(-50%);",
   ornamentMove: "frame-pulse 2.6s ease-in-out infinite alternate",
   levels: [
     { still: ["stone"], ornament: "gem" },
