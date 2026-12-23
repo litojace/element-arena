@@ -523,15 +523,57 @@ it("gives the finale's prizes: worn pieces, the title and a pet's look", async (
   expect(await has("arena_owned_items", "item_id")).toEqual(
     [FINALE_AURA.id, FINALE_ENTRANCE.id].sort(),
   );
-  // The Sproutling's look goes with the pets' looks, not the worn pieces,
-  // and nobody can buy it.
+  // The Sproutling's look goes with the pets' looks, not the worn pieces.
   expect(await has("arena_pet_skins_owned", "skin_id")).toEqual([
     FIRST_NOTE.id,
   ]);
+});
+
+it("lets only those who finished the story wear its prizes, and sells them to nobody", async () => {
+  const title = await one<string>(
+    "select id as v from public.arena_titles where name=$1",
+    [FINALE_TITLE],
+  );
+  /** Every way to put a prize on, as the player's own app asks for it. */
+  const wear: [what: string, sql: string, args: string[]][] = [
+    ...[FINALE_AURA, FINALE_ENTRANCE].map((i): [string, string, string[]] => [
+      i.id,
+      "select public.arena_equip_raid_slot($1,$2)",
+      [i.slot, i.id],
+    ]),
+    [
+      FIRST_NOTE.id,
+      "select public.arena_pet_choose($1,$2)",
+      [FIRST_NOTE.species, FIRST_NOTE.id],
+    ],
+    [FINALE_TITLE, "select public.arena_equip_title($1::uuid)", [title]],
+  ];
+  for (const id of [bo, cy]) {
+    await as(id);
+    await db.query("select public.arena_pet_try($1)", [FIRST_NOTE.species]);
+  }
+  // Bo hasn't finished the story, and has coins enough for anything.
+  await db.exec("reset role");
+  await db.query("select public.arena_grant($1,100000,'test','test',$2)", [
+    bo,
+    "2026-12-23",
+  ]);
   await as(bo);
+  for (const [what, sql, args] of wear)
+    await expect(db.query(sql, args), what).rejects.toThrow(
+      /not earned|don't own|do not own/,
+    );
+  for (const item of [FINALE_AURA, FINALE_ENTRANCE])
+    await expect(
+      db.query("select public.arena_buy_item($1)", [item.id]),
+      item.id,
+    ).rejects.toThrow(/not for sale/);
   await expect(
     db.query("select public.arena_pet_buy_skin($1)", [FIRST_NOTE.id]),
   ).rejects.toThrow(/not for sale/);
+  // Cy has (the test above).
+  await as(cy);
+  for (const [, sql, args] of wear) await db.query(sql, args);
   await db.exec("reset role");
 });
 
