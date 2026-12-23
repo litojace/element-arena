@@ -14,15 +14,17 @@ const OVER_YOUR_SHOULDER = {
     to: { x: 0, y: 0, zoom: 1.05 },
     ms: 3000,
   },
-  you: { x: 22, bottom: -34, height: 92 },
+  // (A little left of there: the hall's light hangs in the middle.)
+  you: { x: 17.5, bottom: -34, height: 92 },
   whoSpeaks: { x: 62, bottom: 14 },
 } as const;
 
 /** Halcyra walks the whole way across to it, then goes down on its knees. */
-const CROSSES = { from: -44, ms: 3000 };
+const CROSSES = { from: -57, ms: 3000 };
 const KNEELS = 3400;
-/** They meet at the panel's middle, by their own heights at any width. */
-const MEETING = 53;
+/** Where they meet, by their own heights at any width: past the hall's light,
+ *  which would hang on somebody's face in the middle. */
+const MEETING = 66;
 /** Then, close: beak to fork, this far into its panel. */
 const TING = 1800;
 
@@ -139,15 +141,15 @@ export const FINALE_SHY: Comic = {
           actors: [
             onlooker("tidefin", 24, 29),
             onlooker("wombolder", 33, 33),
-            onlooker("shadopus", 66, 33),
-            onlooker("cindrake", 75, 29),
+            onlooker("shadopus", 41, 34),
+            onlooker("cindrake", 78, 30),
             {
               who: "fawnfare",
               pose: "hurt",
               stays: true,
               mood: "hurt",
               facing: "left",
-              spot: { x: MEETING, bottom: 11, height: 33, aside: 0.45 },
+              spot: { x: MEETING, bottom: 9, height: 33, aside: 0.45 },
             },
             {
               who: "halcyra",
@@ -156,24 +158,24 @@ export const FINALE_SHY: Comic = {
               begins: { x: CROSSES.from },
               legs: [{ at: 0, ms: CROSSES.ms, to: { x: 0 }, gait: "walk" }],
               facing: "right",
-              spot: { x: MEETING, bottom: 11, height: 44, aside: -0.5 },
+              spot: { x: MEETING, bottom: 9, height: 44, aside: -0.5 },
             },
           ],
           bubbles: [
             {
               who: "halcyra",
               line: "quips.halcyra.sniper",
-              left: 10,
-              right: 40,
-              top: 9,
+              left: 26,
+              right: 26,
+              top: 7,
               at: 500,
             },
             {
               who: "halcyra",
               line: "story.finale.notToday",
-              left: 10,
-              right: 40,
-              top: 23,
+              left: 40,
+              right: 12,
+              top: 12,
               at: 3000,
             },
           ],
@@ -270,7 +272,7 @@ export const FINALE_SHY: Comic = {
                 { at: 2800, facing: "left" },
               ],
               noShadow: true,
-              spot: { x: 43, bottom: -6, height: 60 },
+              spot: { x: 37, bottom: -6, height: 60 },
             },
             {
               who: "you",

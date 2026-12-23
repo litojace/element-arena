@@ -876,8 +876,8 @@ export const FINALE_REVEAL: Comic = {
           sounds: [
             {
               text: { line: "story.finale.hm" },
-              x: 66,
-              bottom: 60,
+              x: 60,
+              bottom: 53,
               tilt: 5,
               size: "soft",
               at: 1500,

@@ -15,6 +15,15 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/**
+ * How far a picture is moved aside of its spot, in percent of its own width
+ * (what CSS moves it by): the spot says it in shares of its height.
+ */
+export const asideShift = (
+  { aside = 0 }: PanelSpot,
+  picture: { width: number; height: number },
+) => (100 * aside * picture.height) / picture.width;
+
 /** A painted picture placed by its spot: centred at x, standing at bottom. */
 export function placed(
   source: HTMLCanvasElement,
@@ -28,6 +37,7 @@ export function placed(
     bottom: `${spot.bottom}%`,
     height: `${spot.height}%`,
     "--tilt": `${tilt}deg`,
+    "--aside": `${asideShift(spot, source)}%`,
   });
   copy.width = source.width;
   copy.height = source.height;

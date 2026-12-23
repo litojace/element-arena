@@ -143,4 +143,20 @@ export const storyFinale = {
   "story.finale.nobodyLook": "NOBODY LOOK! By royal order!",
   "story.finale.stageFright": "Stage fright, darling. We've all had it.",
   "story.finale.iveHadIt": "…I've had it.",
+  // After the bump.
+  "story.finale.sameNoteHigher": "Same note as mine. Higher.",
+  "story.finale.seedToAMountain": "That's what a seed does to a mountain.",
+  "story.finale.dirtInMyEye": "I've got dirt in my eye.",
+  "story.finale.soHaveI": "…Hmph. So have I.",
+  "story.finale.whatDoWeCallIt": "So what do we call it?",
+  "story.finale.cindrakeTwo": "Cindrake Two.",
+  "story.finale.needsAnEntrance": "It needs an entrance, darling. A fanfare.",
+  "story.finale.itsAFawn": "…It's a fawn.",
+  "story.finale.fanFawnFawnfare": "FAN! FAWN! FAWNFARE!",
+  "story.finale.nobodyMove":
+    "Nobody move. It's asleep on my foot. I live here now.",
+  "story.finale.whoKeepsAura": "Eight notes. Nine elements. So who keeps Aura?",
+  "story.finale.neverANote": "No one. Aura was never a note.",
+  "story.finale.twoNotesMeet": "It's what you hear when two notes meet.",
+  "story.finale.sinceHello": "You've been making it since your first hello.",
 };

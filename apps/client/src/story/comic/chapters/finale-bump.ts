@@ -1,8 +1,8 @@
 /**
  * The finale's panel 17 (docs/story/finale.md on claude/story-design,
- * "After T5"): the bump, landed. A page of its own for now: panels 18 to 22
- * join it, and it takes its place in comics.ts, once the finale's stages
- * are in the catalog. Until then only the harness and the clips open it.
+ * "After T5"): the bump, landed, and what comes of it (finale-name.ts,
+ * finale-aura.ts). It
+ * takes its place in comics.ts once the finale's stages are in the catalog. Until then only the harness and the clips open it.
  *
  * Fawnfare comes up to you, bows and lays its brow on you; you lean down to
  * it. Out of the fight it opens on the touch, the instant of the player's
@@ -12,6 +12,8 @@
  */
 import { BOW_MS } from "../cast/fawnfare-moves";
 import type { Comic } from "../comic-types";
+import { WHAT_AURA_IS } from "./finale-aura";
+import { DIRT_IN_MY_EYE, WHAT_DO_WE_CALL_IT } from "./finale-name";
 
 /** It walks this long, then bows: everything answers when its brow lands. */
 const WALK_MS = 1500;
@@ -103,5 +105,8 @@ export const FINALE_BUMP: Comic = {
         },
       ],
     },
+    DIRT_IN_MY_EYE,
+    ...WHAT_DO_WE_CALL_IT,
+    ...WHAT_AURA_IS,
   ],
 };

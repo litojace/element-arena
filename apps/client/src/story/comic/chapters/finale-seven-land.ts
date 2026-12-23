@@ -156,7 +156,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
         backdrop: "root-landing",
         width: 1,
         ms: 5600,
-        lamp: { from: 0.85 },
+        lamp: { from: 0.85, to: 1, at: lands(0), ms: lands(6) - lands(0) },
         shake: { at: lands(0), strength: "light" },
         cues: [
           { at: lands(0), cue: "settle", volume: 1 },
@@ -167,7 +167,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
         props: [
           {
             picture: "landing-puddle",
-            spot: { x: 33, bottom: 0.5, height: 11 },
+            spot: { x: 36.5, bottom: 0.5, height: 11 },
             at: lands(1) - 60,
             over: 260,
           },
@@ -179,7 +179,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
           },
           {
             picture: "landing-string",
-            spot: { x: KITE.x, aside: 0.3, bottom: 9, height: 34 },
+            spot: { x: KITE.x, bottom: 9, height: 34 },
             slide: {
               from: { x: KITE.comes.from, y: 0 },
               at: lands(5) - KITE.comes.ms,
@@ -189,7 +189,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
           },
         ],
         puffs: [
-          { of: "dust", x: 13, bottom: 8, size: 26, at: lands(0), ms: 1300 },
+          { of: "dust", x: 17, bottom: 8, size: 26, at: lands(0), ms: 1300 },
           { of: "dust", x: 89, bottom: 26, size: 16, at: lands(6), ms: 1000 },
         ],
         actors: [
@@ -224,7 +224,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             pose: "idle",
             facing: "right",
             rise: { at: lands(2) - 500, ms: 700 },
-            spot: { x: 27, bottom: 32, height: 30 },
+            spot: { x: 30, bottom: 29, height: 29 },
           },
           {
             who: "prismell",
@@ -240,6 +240,8 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             facing: "left",
             mood: "happy",
             ...dropped(6),
+            floats: 9,
+            shade: { aside: 0, width: 0.7 },
             spot: { x: 84.5, bottom: 27, height: 21 },
           },
           {
@@ -247,6 +249,8 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             pose: "idle",
             facing: "left",
             ...dropped(6),
+            floats: 9,
+            shade: { aside: 0, width: 0.7 },
             spot: { x: 92.5, bottom: 25, height: 21 },
           },
           {
@@ -254,9 +258,9 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             who: "cragmuff",
             pose: "idle",
             facing: "right",
-            begins: { x: -34 },
+            begins: { x: -38 },
             legs: [{ at: 0, ms: lands(0), to: { x: 0 }, gait: "run" }],
-            spot: { x: 13, bottom: 7, height: 45 },
+            spot: { x: 16, bottom: 7, height: 45 },
           },
           {
             who: "tidelotl",
@@ -264,14 +268,16 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             facing: "right",
             mood: "happy",
             ...dropped(1),
-            spot: { x: 33, bottom: 4, height: 34 },
+            spot: { x: 36.5, bottom: 4, height: 34 },
           },
           {
             who: "lumiwick",
             pose: "idle",
             facing: "left",
             ...kiteComes,
-            floats: 29,
+            // (A clear shadow, though it hangs high: a kite.)
+            floats: 18,
+            shade: { aside: 0, width: 0.9 },
             spot: LUMIWICK,
           },
           {

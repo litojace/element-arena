@@ -112,8 +112,13 @@ const meteor: Cue = (f) => {
   if (moment.t >= lands && f.once("lands")) fx.shake(200, 0.004);
 };
 
-/** The bubble round Tidelotl, from its feet (world px). */
-const BUBBLE = { radius: 96, up: 74 };
+/**
+ * The bubble round Tidelotl, from its feet (world px). `over`: how much
+ * nearer than those feet its layer is asked for, so it lies over the whole
+ * Keeper; the raids' rigs lift themselves by the worth of 10 px
+ * (boss-tidelotl-rig.ts), and you, hitting it from outside, stand past it.
+ */
+const BUBBLE = { radius: 116, up: 70, over: 14 };
 /** RE: Tidelotl's bubble, a crack for each of your hits. */
 const bubble: Cue = (f) => {
   const { fx, note, told, moment, keeper, layerAt, clock, reduced } = f;
@@ -148,7 +153,7 @@ const bubble: Cue = (f) => {
   if (light <= 0) return;
   const wobble = reduced ? 0 : Math.sin(clock * 3) * 3;
   const r = BUBBLE.radius * (1 + 0.16 * swells);
-  const g = layerAt("octave-bubble", feet.y + 1);
+  const g = layerAt("octave-bubble", feet.y + BUBBLE.over);
   g.fillStyle(colour, 0.2 * light)
     .fillEllipse(x, y, r * 2 + wobble, r * 2 - wobble)
     .lineStyle(5, INK, 0.75 * light)

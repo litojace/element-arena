@@ -79,6 +79,9 @@ export interface ThingInHand {
   /** Grown on it: drawn only where the figure is. For a figure drawn as one
    *  (an Echo, one that comes or leaves), or it would cling to others too. */
   clings?: boolean;
+  /** It grows out of its left foot as its figure changes (ComicActor.changes):
+   *  a leaf that opens. */
+  grows?: true;
 }
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */
@@ -190,7 +193,8 @@ export interface ComicActor {
   leans?: { at: number; ms: number; about?: number };
   /**
    * It changes into its next look, from `at` on over `ms` (Fawnfare's coat,
-   * newborn to tuned). The still shows it changed. Only guests with one.
+   * newborn to tuned). The still shows it changed. Only guests with one, and
+   * somebody whose thing grows (ThingInHand.grows).
    */
   changes?: { at: number; ms: number };
   /**

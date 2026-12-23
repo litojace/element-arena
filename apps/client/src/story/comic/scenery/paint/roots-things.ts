@@ -1,7 +1,8 @@
 /**
- * Small things the finale's cast has about it (ThingInHand), each a picture
- * of its own: the yuzu Sunbara lends Fawnfare, and the snail that has taken
- * Mossloth for a rock.
+ * Small things the finale's cast has about it, each a picture of its own:
+ * the yuzu Sunbara lends Fawnfare, the snail that has taken Mossloth for a
+ * rock, the leaf Pangrove's sprout opens; the mochi by Fawnfare's nose, its
+ * last gray dream, and the ring of light where two of them touch.
  */
 import { bloom, css, grain, ink, mix, type Ctx, type RGB } from "./brush";
 import type { ScenerySet } from "./scene-picture";
@@ -100,10 +101,94 @@ function snail(c: Ctx) {
   ink(c, 2.8, 0.7);
 }
 
+const SPROUT_LEAF = { w: 130, h: 90 } as const;
+/** The greens of Pangrove's own sprout (creature-design.ts). */
+const LEAF_LIT: RGB = [178, 226, 122];
+
+function sproutLeaf(c: Ctx) {
+  c.beginPath();
+  c.moveTo(6, 84);
+  c.bezierCurveTo(14, 30, 62, 4, 122, 12);
+  c.bezierCurveTo(116, 62, 66, 92, 6, 84);
+  c.closePath();
+  grain(c, { x: 0, y: 0, w: 130, h: 90 }, 1.5, (x, y) =>
+    mix(LEAF_LIT, LEAF, Math.min(1, Math.max(0, (y - x * 0.35 + 10) / 70))),
+  );
+  ink(c, 4, 0.9);
+  c.beginPath();
+  c.moveTo(12, 80);
+  c.quadraticCurveTo(52, 50, 96, 28);
+  ink(c, 2.4, 0.5);
+}
+
+const MOCHI = { w: 150, h: 100 } as const;
+const RICE: RGB = [255, 250, 242],
+  RICE_SHADE: RGB = [226, 206, 204];
+
+function mochi(c: Ctx) {
+  ball(c, { x: 75, y: 56, rx: 66, ry: 38 }, (away) =>
+    mix(RICE, RICE_SHADE, Math.min(1, away * away)),
+  );
+  ink(c, 3.8, 0.9);
+  bloom(c, 52, 38, 20, 9, [255, 255, 255], 0.8);
+}
+
+const DREAM = { w: 220, h: 170 } as const;
+const DREAM_GRAY: RGB = [150, 148, 162],
+  DREAM_LIT: RGB = [206, 204, 214];
+
+/** A small sulk of a cloud, curling at its tail. */
+function dream(c: Ctx) {
+  const shape = () => {
+    c.beginPath();
+    c.moveTo(38, 116);
+    c.bezierCurveTo(2, 104, 14, 58, 52, 64);
+    c.bezierCurveTo(56, 18, 122, 10, 134, 50);
+    c.bezierCurveTo(178, 34, 216, 74, 188, 104);
+    c.bezierCurveTo(176, 122, 140, 122, 118, 118);
+    c.bezierCurveTo(112, 142, 92, 154, 66, 156);
+    c.bezierCurveTo(84, 144, 88, 130, 84, 118);
+    c.closePath();
+  };
+  shape();
+  grain(c, { x: 0, y: 0, w: 220, h: 170 }, 2, (x, y) =>
+    mix(DREAM_LIT, DREAM_GRAY, Math.min(1, Math.max(0, (y - 26) / 96))),
+  );
+  shape();
+  ink(c, 3.6, 0.75);
+}
+
+const AURA = { w: 240, h: 240 } as const;
+
+/** One thin ring of light, every element's colour faintly in it. */
+function auraRing(c: Ctx) {
+  const turn = c.createConicGradient(0, 120, 120);
+  // Pale enough to be light: an eighth of the wheel each.
+  for (let i = 0; i <= 8; i++)
+    turn.addColorStop(i / 8, `hsl(${(i * 45) % 360} 90% 84%)`);
+  c.strokeStyle = turn;
+  for (const [width, alpha] of [
+    [22, 0.12],
+    [12, 0.22],
+    [4.5, 0.95],
+  ] as const) {
+    c.globalAlpha = alpha;
+    c.lineWidth = width;
+    c.beginPath();
+    c.arc(120, 120, 100, 0, Math.PI * 2);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+
 export const ROOTS_THINGS_SET = {
   id: "roots-things",
   pictures: {
     "lent-yuzu": { ...YUZU, paint: yuzu },
     "resting-snail": { ...SNAIL, paint: snail },
+    "sprout-leaf": { ...SPROUT_LEAF, paint: sproutLeaf },
+    "hall-mochi": { ...MOCHI, paint: mochi },
+    "gray-dream": { ...DREAM, paint: dream },
+    "aura-ring": { ...AURA, paint: auraRing },
   },
 } satisfies ScenerySet;
