@@ -60,7 +60,8 @@ export const storyC5 = {
   "story.ch5.dojo.title": "The Night-Light",
   "story.ch5.dojo.flyWithMe":
     "Okay! You're brighter than you look. You can fly with me.",
-  "story.ch5.dojo.wontTurnDown": "It won't turn down. Even the moon gave up.",
+  "story.ch5.dojo.wontTurnDown":
+    "The light won't turn down. Even the moon gave up.",
   "story.ch5.dojo.palms": "The palms have a tan.",
   "story.ch5.dojo.nightLight":
     "I'm a night-light, you know. “Scared of the dark? I've got you.”",
