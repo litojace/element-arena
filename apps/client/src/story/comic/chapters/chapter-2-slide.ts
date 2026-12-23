@@ -67,6 +67,8 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             slide: { from: { x: 60, y: 0 }, at: 0, ms: FREEZES_AT },
             until: FREEZES_AT + 500,
             over: 500,
+            // Water first, then a slide: with Reduce motion too.
+            always: true,
           },
           // The same wave, gone to ice where it stands.
           {
@@ -74,6 +76,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             spot: WAVE_AT,
             at: FREEZES_AT,
             over: 800,
+            always: true,
           },
         ],
         actors: [
