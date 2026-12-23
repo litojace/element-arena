@@ -222,6 +222,24 @@ describe("the story trails' painted pictures", () => {
         expect(bad).toEqual([]);
       });
 
+      // Trees stood right behind roofs in chapters 3 and 4, as if they grew
+      // out of them (23 Dec). A hedge may hide the foot of a trunk, no more.
+      it("grow nothing out of the top of a building", () => {
+        const FOOT = 0.2;
+        const bad = placements.flatMap((back) =>
+          placements
+            .filter(({ kind, y, box }) => {
+              const { landmark, flat } = PROP_SHAPES[kind];
+              if (!landmark || flat || y <= back.y) return false;
+              if (back.x <= box.x0 || back.x >= box.x1) return false;
+              const hidden = (back.y - box.y0) / (back.box.y1 - back.box.y0);
+              return hidden > FOOT;
+            })
+            .map((front) => `${back.scene}: ${back.kind} behind ${front.kind}`),
+        );
+        expect(bad).toEqual([]);
+      });
+
       // A selected comic's ring is as big as a stop's (72 units out on a
       // small phone): two sheep lay half under chapter 4's (22 Dec).
       it("keep what stands before the road clear of the small comics' rings", () => {
