@@ -814,7 +814,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.candy-aura": "스프링클 오라",
   "shop.look.candy-aura.text": "무지개 스프링클 고리",
   "shop.look.candy-entrance": "선물 상자 등장",
-  "shop.look.candy-entrance.text": "선물 상자에서 뿅",
+  "shop.look.candy-entrance.text": "상자가 저절로 열려요. 선물은 바로 나!",
   "shop.look.candy-frame": "쿠키 프레임",
   "shop.look.candy-frame.text": "아이싱 쿠키 테두리",
   "shop.look.candy-victory": "케이크 피날레",

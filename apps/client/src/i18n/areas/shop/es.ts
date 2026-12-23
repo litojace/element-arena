@@ -852,7 +852,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.candy-aura": "Aura de Chispitas",
   "shop.look.candy-aura.text": "Un aro de chispitas arcoíris",
   "shop.look.candy-entrance": "Entrada Caja de Regalo",
-  "shop.look.candy-entrance.text": "Sal de una caja de regalo",
+  "shop.look.candy-entrance.text": "La caja se abre sola. ¿El regalo? Tú.",
   "shop.look.candy-frame": "Marco Galleta",
   "shop.look.candy-frame.text": "Un borde de galleta glaseada",
   "shop.look.candy-victory": "Final Pastel",
