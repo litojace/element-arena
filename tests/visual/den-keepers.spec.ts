@@ -193,10 +193,20 @@ for (const [den, size, graphics] of [
           await page.evaluate(() => (window as any).__sock.fire("party", null));
         else await party(page, seats, DEN_KEEPER_IDS, den);
         await page.waitForTimeout(1000);
-        const seen = await page.evaluate(
-          async (m) => ((await import(m)) as SeenModule).keepersSeen(),
-          "/den-keeper-seen.ts",
-        );
+        const look = () =>
+          page.evaluate(
+            async (m) => ((await import(m)) as SeenModule).keepersSeen(),
+            "/den-keeper-seen.ts",
+          );
+        // On a busy machine the last of the fade can still be on; it is over
+        // well before anybody sets out again.
+        await expect
+          .poll(async () => (await look()).every((k) => k.shows === 1), {
+            timeout: 1400,
+            intervals: [100],
+          })
+          .toBe(true);
+        const seen = await look();
         expect(seen.length).toBeGreaterThan(6);
         for (const k of seen) {
           const what = `${seats} on the stage: ${JSON.stringify(k)}`;
