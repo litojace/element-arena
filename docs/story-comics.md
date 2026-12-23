@@ -102,7 +102,8 @@ previously(CHAPTER_2_ENDING, "went-dark", {
 ```
 
 `then` puts up to two more lines under a "Previously" caption; any panel can
-do the same with `captionThen`.
+do the same with `captionThen`. Where the lines would lie on something in the
+picture (a lamp), `camera` gives it another shot than the one it ended on.
 
 Once a chapter's Keeper is healed and its note is heard, the same picture says
 it plainly, on a page of its own: `noteBack({ tuned: 2, line: "story.ch2.noteBack" })` ("RE's

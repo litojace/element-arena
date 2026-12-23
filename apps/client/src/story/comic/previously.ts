@@ -6,6 +6,7 @@
  */
 import type { MessageKey } from "../../i18n";
 import type {
+  CameraShot,
   Comic,
   ComicActor,
   ComicPage,
@@ -31,6 +32,8 @@ export interface Recap {
   cue?: ComicCue;
   /** Which panel of the page, if it has more than one. */
   panel?: number;
+  /** Where it looks, if its lines would lie on something where it ended. */
+  camera?: CameraShot;
 }
 
 const MS = 3000;
@@ -76,9 +79,9 @@ function atRest(prop: ComicProp): ComicProp {
 }
 
 /** `panel` as it ended: no words, no lettering, no sound, nothing moving. */
-function memoryOf(panel: ComicPanel): ComicPanel {
+function memoryOf(panel: ComicPanel, camera?: CameraShot): ComicPanel {
   const { backdrop, element } = panel;
-  const { to } = cameraOf(panel);
+  const to = camera ?? cameraOf(panel).to;
   return {
     backdrop,
     element,
@@ -107,7 +110,7 @@ export function previously(
     id: "previously",
     panels: [
       {
-        ...memoryOf(panel),
+        ...memoryOf(panel, recap.camera),
         caption: recap.caption,
         captionAt: CAPTION_AT,
         captionThen: recap.then?.map((line, i) => ({
