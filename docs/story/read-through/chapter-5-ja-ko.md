@@ -35,7 +35,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | Auralynxは「何週間も誰も眠れてない所から探して」って。うん、ここだな。 | _same_ | Auralynx가 몇 주째 아무도 못 잔 곳부터 가랬지. 흠. 제대로 왔네. |
-| Tidefin | _same_ | 真夜中にサングラス。こんなに明るいなら、誰かが何か見てるはず。 | 한밤중에 선글라스라니. 여기 누군가는 뭔가 봤을 거예요. | 한밤중에 선글라스라니. 이렇게 밝으면 누군가는 뭔가 봤을 거예요. |
+| Tidefin | _same_ | 真夜中にサングラス。こんなに明るいなら、誰かが何か見てるはず。 | _same_ | 한밤중에 선글라스라니. 이렇게 밝으면 누군가는 뭔가 봤을 거예요. |
 
 ### Opening · before stage T1 · ask-the-light
 
@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Lumoth | _same_ | よし！見た目より、ずっと明るいね。いっしょに飛んでいいよ。 | _same_ | 좋아요! 그쪽, 보기보다 밝네요. 저랑 같이 날아도 돼요. |
-| Lumoth | あの光、暗くなってくれないの。何週間も、誰も寝てない。 | あの光、暗くなってくれないの。お月さまもあきらめちゃった。 | 저 빛은 도무지 안 어두워져요. 몇 주째 아무도 못 잤어요. | 저 빛은 도무지 안 어두워져요. 달님도 포기했어요. |
+| Lumoth | _same_ | あの光、暗くなってくれないの。お月さまもあきらめちゃった。 | _same_ | 저 빛은 도무지 안 어두워져요. 달님도 포기했어요. |
 | Lumoth | _same_ | ヤシの木まで日焼けしてる。 | _same_ | 야자수까지 새까맣게 선탠했어요. |
 
 ### Dojo · after stage T1 · night-light
@@ -599,6 +599,24 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 第6章 · おりておいで · 近日公開 | _same_ | 6장 · 내려와요 · 곧 공개 |
+
+### The comics' titles · the Notebook, a comic's header, the trail
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| title | _same_ | 常夜灯 | _same_ | 수면등 |
+| title | _same_ | 返品不可 | _same_ | 반품 불가 |
+| title | _same_ | 誰も聞かなかった | _same_ | 아무도 안 물어봤어요 |
+| title | _same_ | あと一枚 | 한 장 남았어요 | 마지막 사진 한 장 |
+| title | _same_ | 見せ場どろぼう、一回目 | 한 번이에요 | 주인공 뺏기 1회 |
+| title | _same_ | 見せ場どろぼう、二回目 | 두 번째예요 | 주인공 뺏기 2회 |
+| title | _same_ | 毎日磨いてる | _same_ | 매일 광내요 |
+| title | _same_ | 拾ったもん勝ち | _same_ | 주운 쪽이 임자 |
+| title | _same_ | カワセミ | _same_ | 물총새 |
+| title | _same_ | 撮影は禁止よ、ダーリン | _same_ | 사진은 안 돼요, 자기 |
+| title | _same_ | すごくいい石 | _same_ | 아주 좋은 돌 |
+| title | _same_ | 最高のパーティー | _same_ | 최고의 파티 |
+| title | _same_ | まずは寝なさい | _same_ | 일단 자요 |
 
 ### The stages' names, at the end of a briefing's first line
 

@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Lumoth | Được đó! Bạn tỏa\u00a0sáng hơn mình tưởng. Cho bạn bay cùng. | Được đó! Bạn tỏa sáng hơn mình tưởng. Cho bạn bay cùng. |
-| Lumoth | Ánh sáng kia không chịu giảm. Mấy tuần nay không ai ngủ được. | Ánh sáng kia không chịu giảm. Đến cả trăng cũng bỏ cuộc rồi. |
+| Lumoth | _same_ | Ánh sáng kia không chịu giảm. Đến cả trăng cũng bỏ cuộc rồi. |
 | Lumoth | _same_ | Mấy cây cọ còn rám nắng luôn. |
 
 ### Dojo · after stage T1 · night-light
@@ -599,6 +599,24 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | caption | _same_ | Chương 6 · Xuống Đây Đi · Sắp ra mắt |
+
+### The comics' titles · the Notebook, a comic's header, the trail
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| title | _same_ | Cái Đèn Ngủ |
+| title | _same_ | Không Đổi Trả |
+| title | _same_ | Chưa Ai Hỏi Cả |
+| title | Còn Đúng Một Tấm | Còn Một Tấm Hình |
+| title | Lần Một | Một Lần Rồi Đó |
+| title | Lần Hai | Hai Lần Rồi Đó |
+| title | _same_ | Đánh Bóng Mỗi Ngày |
+| title | _same_ | Ai Nhặt Được Thì Giữ |
+| title | _same_ | Chim Bói Cá |
+| title | _same_ | Cấm Chụp Hình, Cưng À |
+| title | _same_ | Cục Đá Đẹp Lắm |
+| title | Tiệc Vui Nhất | Bữa Tiệc Vui Nhất |
+| title | _same_ | Ngủ Một Giấc Đã |
 
 ### The stages' names, at the end of a briefing's first line
 

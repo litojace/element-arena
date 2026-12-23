@@ -35,7 +35,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Wombolder | _same_ | Auralynx said to start where nobody's slept in weeks. Well. Nobody's slept. |
-| Tidefin | Sunglasses. At midnight. Somebody here saw something. | Sunglasses. At midnight. With this much light, somebody saw something. |
+| Tidefin | _same_ | Sunglasses. At midnight. With this much light, somebody saw something. |
 
 ### Opening · before stage T1 · ask-the-light
 
@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Lumoth | _same_ | Okay! You're brighter than you look. You can fly with me. |
-| Lumoth | It won't turn down. Nobody's slept in weeks. | It won't turn down. Even the moon gave up. |
+| Lumoth | _same_ | It won't turn down. Even the moon gave up. |
 | Lumoth | _same_ | The palms have a tan. |
 
 ### Dojo · after stage T1 · night-light
@@ -599,6 +599,24 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | caption | _same_ | Chapter 6 · Come Down · Coming soon |
+
+### The comics' titles · the Notebook, a comic's header, the trail
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| title | _same_ | The Night-Light |
+| title | _same_ | No Refunds |
+| title | _same_ | Nobody Asked |
+| title | _same_ | One Photo Left |
+| title | _same_ | That's Once |
+| title | _same_ | That's Twice |
+| title | _same_ | Polished Daily |
+| title | _same_ | Finders Keepers |
+| title | _same_ | The Kingfisher |
+| title | _same_ | No Photos, Darling |
+| title | _same_ | A Very Good Rock |
+| title | _same_ | Best Party Ever |
+| title | _same_ | Sleep First |
 
 ### The stages' names, at the end of a briefing's first line
 

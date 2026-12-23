@@ -1289,6 +1289,98 @@ es: Capítulo 6 · Ven, baja · Muy pronto
 zh: 第6章 · 下来吧 · 敬请期待
 ja: 第6章 · おりておいで · 近日公開
 ko: 6장 · 내려와요 · 곧 공개
+== The comics' titles · the Notebook, a comic's header, the trail
+= story.ch5.dojo.title | title
+en: The Night-Light
+vi: Cái Đèn Ngủ
+es: La lamparita de noche
+zh: 小夜灯
+ja: 常夜灯
+ko: 수면등
+= story.ch5.pond.title | title
+en: No Refunds
+vi: Không Đổi Trả
+es: Sin devolución
+zh: 不退不换
+ja: 返品不可
+ko: 반품 불가
+= story.ch5.mirrors.title | title
+en: Nobody Asked
+vi: Chưa Ai Hỏi Cả
+es: Nadie preguntó
+zh: 没人问过
+ja: 誰も聞かなかった
+ko: 아무도 안 물어봤어요
+= story.ch5.photo.title | title
+en: One Photo Left
+vi: Còn Một Tấm Hình
+es: Queda una foto
+zh: 只剩一张照片
+ja: あと一枚
+ko: 마지막 사진 한 장
+= story.ch5.picture.title | title
+en: That's Once
+vi: Một Lần Rồi Đó
+es: Ya va una
+zh: 第一次抢风头
+ja: 見せ場どろぼう、一回目
+ko: 주인공 뺏기 1회
+= story.ch5.court.title | title
+en: That's Twice
+vi: Hai Lần Rồi Đó
+es: Ya van dos
+zh: 第二次抢风头
+ja: 見せ場どろぼう、二回目
+ko: 주인공 뺏기 2회
+= story.ch5.shade.title | title
+en: Polished Daily
+vi: Đánh Bóng Mỗi Ngày
+es: Pulido a diario
+zh: 天天抛光
+ja: 毎日磨いてる
+ko: 매일 광내요
+= story.ch5.doorstep.title | title
+en: Finders Keepers
+vi: Ai Nhặt Được Thì Giữ
+es: Lo encontré, es mío
+zh: 谁捡到归谁
+ja: 拾ったもん勝ち
+ko: 주운 쪽이 임자
+= story.ch5.window.title | title
+en: The Kingfisher
+vi: Chim Bói Cá
+es: El martín pescador
+zh: 翠鸟
+ja: カワセミ
+ko: 물총새
+= story.ch5.atrium.title | title
+en: No Photos, Darling
+vi: Cấm Chụp Hình, Cưng À
+es: Nada de fotos, cariño
+zh: 亲爱的，禁止拍照
+ja: 撮影は禁止よ、ダーリン
+ko: 사진은 안 돼요, 자기
+= story.ch5.gray.title | title
+en: A Very Good Rock
+vi: Cục Đá Đẹp Lắm
+es: Una piedra muy buena
+zh: 很好很好的石头
+ja: すごくいい石
+ko: 아주 좋은 돌
+= story.ch5.dusk.title | title
+en: Best Party Ever
+vi: Bữa Tiệc Vui Nhất
+es: ¡Qué gran fiesta!
+zh: 史上最棒的派对
+ja: 最高のパーティー
+ko: 최고의 파티
+= story.ch5.night.title | title
+en: Sleep First
+vi: Ngủ Một Giấc Đã
+es: Primero, a dormir
+zh: 先睡一觉
+ja: まずは寝なさい
+ko: 일단 자요
 == The stages' names, at the end of a briefing's first line
 = story.name.c5-t1 | name
 en: Ooh, Shiny

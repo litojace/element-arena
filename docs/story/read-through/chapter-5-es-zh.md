@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Lumoth | _same_ | ¡Bien! Brillas más de lo que parece. Puedes volar conmigo. | _same_ | 好！你比看上去还要亮。可以跟我一起飞。 |
-| Lumoth | Esa luz no quiere bajar. Nadie duerme hace semanas. | Esa luz no quiere bajar. La luna ya se rindió. | 那道光就是不肯变暗。好几个星期没人睡觉了。 | 那道光就是不肯变暗。月亮都认输了。 |
+| Lumoth | _same_ | Esa luz no quiere bajar. La luna ya se rindió. | _same_ | 那道光就是不肯变暗。月亮都认输了。 |
 | Lumoth | _same_ | Hasta las palmeras se broncearon. | _same_ | 连棕榈树都晒黑了。 |
 
 ### Dojo · after stage T1 · night-light
@@ -599,6 +599,24 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Capítulo 6 · Ven, baja · Muy pronto | _same_ | 第6章 · 下来吧 · 敬请期待 |
+
+### The comics' titles · the Notebook, a comic's header, the trail
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| title | _same_ | La lamparita de noche | _same_ | 小夜灯 |
+| title | _same_ | Sin devolución | _same_ | 不退不换 |
+| title | _same_ | Nadie preguntó | _same_ | 没人问过 |
+| title | _same_ | Queda una foto | 只剩一张 | 只剩一张照片 |
+| title | Va una | Ya va una | 抢风头，第一次 | 第一次抢风头 |
+| title | Van dos | Ya van dos | 抢风头，第二次 | 第二次抢风头 |
+| title | _same_ | Pulido a diario | _same_ | 天天抛光 |
+| title | Yo lo vi primero | Lo encontré, es mío | _same_ | 谁捡到归谁 |
+| title | _same_ | El martín pescador | _same_ | 翠鸟 |
+| title | _same_ | Nada de fotos, cariño | _same_ | 亲爱的，禁止拍照 |
+| title | _same_ | Una piedra muy buena | _same_ | 很好很好的石头 |
+| title | Qué gran fiesta | ¡Qué gran fiesta! | _same_ | 史上最棒的派对 |
+| title | _same_ | Primero, a dormir | _same_ | 先睡一觉 |
 
 ### The stages' names, at the end of a briefing's first line
 
