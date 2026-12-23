@@ -402,19 +402,6 @@
     transform: none;
   }
 }
-@keyframes frame-nod-3 {
-  8.33% {
-    transform: rotate(-5deg);
-  }
-  25% {
-    transform: rotate(4deg);
-  }
-  0%,
-  33.33%,
-  100% {
-    transform: none;
-  }
-}
 @keyframes frame-breathe-4 {
   12.5% {
     opacity: 1;
@@ -423,6 +410,19 @@
   25%,
   100% {
     opacity: var(--rest);
+  }
+}
+@keyframes frame-nod-4 {
+  6.25% {
+    transform: rotate(-5deg);
+  }
+  18.75% {
+    transform: rotate(4deg);
+  }
+  0%,
+  25%,
+  100% {
+    transform: none;
   }
 }
 @keyframes frame-hover-2 {
@@ -748,8 +748,8 @@ body:not(.battle-active)
   )
   > .frame-part[data-part="1"] {
   display: block;
-
-  transform-origin: 50% 18.83%;
+  z-index: 0;
+  transform-origin: 50% 14.94%;
   --rest: 1;
   opacity: var(--rest);
   background-image: url("./frames/boss-brazier-frame-flame.svg");
@@ -772,8 +772,8 @@ body:not(.battle-active)
 .raid-cosmetic-preview[data-cosmetic="brazier-frame"][data-frame-stars="1"]
   > .frame-part[data-part="1"] {
   display: block;
-
-  transform-origin: 50% 18.83%;
+  z-index: 0;
+  transform-origin: 50% 14.94%;
   --rest: 1;
   opacity: var(--rest);
   background-image: url("./frames/boss-brazier-frame-flame.svg");
@@ -794,8 +794,8 @@ body:not(.battle-active)
 .raid-cosmetic-preview[data-cosmetic="brazier-frame"][data-frame-stars="2"]
   > .frame-part[data-part="1"] {
   display: block;
-
-  transform-origin: 50% 18.83%;
+  z-index: 0;
+  transform-origin: 50% 14.94%;
   --rest: 1;
   opacity: var(--rest);
   background-image: url("./frames/boss-brazier-frame-flame.svg");
@@ -830,8 +830,8 @@ body:not(.battle-active)
 .raid-cosmetic-preview[data-cosmetic="brazier-frame"][data-frame-stars="3"]
   > .frame-part[data-part="1"] {
   display: block;
-
-  transform-origin: 50% 18.83%;
+  z-index: 0;
+  transform-origin: 50% 14.94%;
   --rest: 1;
   opacity: var(--rest);
   background-image: url("./frames/boss-brazier-frame-tall-flame.svg");
@@ -869,8 +869,8 @@ body:not(.battle-active)
 .raid-cosmetic-preview[data-cosmetic="brazier-frame"][data-frame-stars="4"]
   > .frame-part[data-part="1"] {
   display: block;
-
-  transform-origin: 50% 18.83%;
+  z-index: 0;
+  transform-origin: 50% 14.94%;
   --rest: 1;
   opacity: var(--rest);
   background-image: url("./frames/boss-brazier-frame-tall-flame.svg");
@@ -907,7 +907,7 @@ body:not(.battle-active)
   > .frame-part[data-part="1"] {
   display: block;
   z-index: 0;
-  transform-origin: 50% 18.83%;
+  transform-origin: 50% 14.94%;
   --rest: 1;
   opacity: var(--rest);
   background-image: url("./frames/boss-brazier-frame-fire-crown.svg");
@@ -939,7 +939,7 @@ body:not(.battle-active)
 
   --rest: 1;
   opacity: var(--rest);
-  background-image: url("./frames/boss-brazier-frame-lanterns-a.svg");
+  background-image: url("./frames/boss-brazier-frame-lantern-a.svg");
 }
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
@@ -953,7 +953,7 @@ body:not(.battle-active)
 
   --rest: 1;
   opacity: var(--rest);
-  background-image: url("./frames/boss-brazier-frame-lanterns-b.svg");
+  background-image: url("./frames/boss-brazier-frame-lantern-b.svg");
 }
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
@@ -962,7 +962,7 @@ body:not(.battle-active)
   animation: frame-rise-4 14.4s ease-in-out 10.8s infinite;
 }
 
-/* Crescent (Inkpurr, id gloomshade): a night band in gold under a whole moon, then ears, lanterns, glossy ink and tail, paws and the full moon. */
+/* Crescent (Inkpurr, id gloomshade): a night band in gold under a whole moon, then ears, tail, glossy ink, lanterns and the full moon. */
 .raid-cosmetic-preview[data-cosmetic="crescent"] {
   --frame-a: #7b5cd6;
   --frame-b: var(--ui-accent);
@@ -1020,8 +1020,8 @@ body:not(.battle-active)
 }
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="2"]::before {
   background-image:
-    url("./frames/boss-crescent-lanterns.svg"),
     url("./frames/boss-crescent-night.svg"),
+    url("./frames/boss-crescent-tail.svg"),
     url("./frames/boss-crescent-ears.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="2"]
@@ -1038,26 +1038,11 @@ body:not(.battle-active)
   .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="2"]
   > .frame-part[data-part="1"] {
   animation: frame-nod-2 7.2s ease-in-out 0s infinite;
-}
-.raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="2"]
-  > .frame-part[data-part="2"] {
-  display: block;
-
-  --rest: 0.45;
-  opacity: var(--rest);
-  background-image: url("./frames/boss-crescent-lantern-light.svg");
-}
-body:not(.battle-active)
-  :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
-  .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="2"]
-  > .frame-part[data-part="2"] {
-  animation: frame-breathe-2 7.2s ease-in-out 3.6s infinite;
 }
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="3"]::before {
   background-image:
-    url("./frames/boss-crescent-lanterns.svg"),
-    url("./frames/boss-crescent-tail.svg"),
     url("./frames/boss-crescent-ink.svg"),
+    url("./frames/boss-crescent-tail.svg"),
     url("./frames/boss-crescent-ears.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="3"]
@@ -1074,28 +1059,12 @@ body:not(.battle-active)
   .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="3"]
   > .frame-part[data-part="1"] {
   animation: frame-nod-2 7.2s ease-in-out 0s infinite;
-}
-.raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="3"]
-  > .frame-part[data-part="2"] {
-  display: block;
-
-  --rest: 0.45;
-  opacity: var(--rest);
-  background-image: url("./frames/boss-crescent-lantern-light.svg");
-}
-body:not(.battle-active)
-  :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
-  .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="3"]
-  > .frame-part[data-part="2"] {
-  animation: frame-breathe-2 7.2s ease-in-out 3.6s infinite;
 }
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="4"]::before {
   background-image:
     url("./frames/boss-crescent-lanterns.svg"),
-    url("./frames/boss-crescent-paws.svg"),
-    url("./frames/boss-crescent-tail.svg"),
-    url("./frames/boss-crescent-earrings.svg"),
     url("./frames/boss-crescent-ink.svg"),
+    url("./frames/boss-crescent-tail.svg"),
     url("./frames/boss-crescent-ears.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="4"]
@@ -1130,16 +1099,29 @@ body:not(.battle-active)
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="5"]::before {
   background-image:
     url("./frames/boss-crescent-lanterns.svg"),
-    url("./frames/boss-crescent-paws.svg"),
-    url("./frames/boss-crescent-earrings.svg"),
+    url("./frames/boss-crescent-kittens.svg"),
     url("./frames/boss-crescent-ink.svg"),
-    url("./frames/boss-crescent-ears.svg"),
-    url("./frames/boss-crescent-full-moon.svg");
+    url("./frames/boss-crescent-ears.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="5"]
   > .frame-part[data-part="1"] {
   display: block;
+  z-index: 0;
 
+  --rest: 0.94;
+  opacity: var(--rest);
+  background-image: url("./frames/boss-crescent-full-moon.svg");
+}
+body:not(.battle-active)
+  :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
+  .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="5"]
+  > .frame-part[data-part="1"] {
+  animation: frame-breathe-4 14.4s ease-in-out 0s infinite;
+}
+.raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="5"]
+  > .frame-part[data-part="2"] {
+  display: block;
+  z-index: 0;
   transform-origin: 53.57% 20.78%;
   --rest: 1;
   opacity: var(--rest);
@@ -1148,11 +1130,11 @@ body:not(.battle-active)
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
   .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="5"]
-  > .frame-part[data-part="1"] {
-  animation: frame-nod-3 10.8s ease-in-out 0s infinite;
+  > .frame-part[data-part="2"] {
+  animation: frame-nod-4 14.4s ease-in-out 3.6s infinite;
 }
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="5"]
-  > .frame-part[data-part="2"] {
+  > .frame-part[data-part="3"] {
   display: block;
 
   --rest: 0.45;
@@ -1162,22 +1144,22 @@ body:not(.battle-active)
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
   .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="5"]
-  > .frame-part[data-part="2"] {
-  animation: frame-breathe-3 10.8s ease-in-out 3.6s infinite;
+  > .frame-part[data-part="3"] {
+  animation: frame-breathe-4 14.4s ease-in-out 7.2s infinite;
 }
 .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="5"]
-  > .frame-part[data-part="3"] {
+  > .frame-part[data-part="4"] {
   display: block;
 
-  --rest: 0.85;
+  --rest: 0.9;
   opacity: var(--rest);
-  background-image: url("./frames/boss-crescent-eyes.svg");
+  background-image: url("./frames/boss-crescent-kitten-eyes.svg");
 }
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
   .raid-cosmetic-preview[data-cosmetic="crescent"][data-frame-stars="5"]
-  > .frame-part[data-part="3"] {
-  animation: frame-flash-3 10.8s ease-in-out 7.2s infinite;
+  > .frame-part[data-part="4"] {
+  animation: frame-breathe-4 14.4s ease-in-out 10.8s infinite;
 }
 
 /* Moonglass (Snoozaku, id somnara): moonlit glass on clouds under a whole sleeping moon, then a knitted brim, a starry nightcap, night glass, more clouds and the dream. */
@@ -1350,11 +1332,11 @@ body:not(.battle-active)
 }
 .raid-cosmetic-preview[data-cosmetic="moonglass"][data-frame-stars="5"]::before {
   background-image:
+    url("./frames/boss-moonglass-big-moon.svg"),
     url("./frames/boss-moonglass-clouds.svg"),
     url("./frames/boss-moonglass-bank.svg"),
     url("./frames/boss-moonglass-brim.svg"),
-    url("./frames/boss-moonglass-night.svg"),
-    url("./frames/boss-moonglass-big-moon.svg");
+    url("./frames/boss-moonglass-night.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="moonglass"][data-frame-stars="5"]
   > .frame-part[data-part="1"] {
@@ -1389,7 +1371,7 @@ body:not(.battle-active)
   > .frame-part[data-part="3"] {
   display: block;
 
-  --rest: 0.7;
+  --rest: 0.92;
   opacity: var(--rest);
   background-image: url("./frames/boss-moonglass-stars-a.svg");
 }
@@ -1403,7 +1385,7 @@ body:not(.battle-active)
   > .frame-part[data-part="4"] {
   display: block;
 
-  --rest: 0.7;
+  --rest: 0.92;
   opacity: var(--rest);
   background-image: url("./frames/boss-moonglass-stars-b.svg");
 }
@@ -1583,11 +1565,25 @@ body:not(.battle-active)
   background-image:
     url("./frames/boss-stained-glass-shell.svg"),
     url("./frames/boss-stained-glass-opal.svg"),
-    url("./frames/boss-stained-glass-spikes.svg"),
-    url("./frames/boss-stained-glass-rainbow.svg");
+    url("./frames/boss-stained-glass-spikes.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="5"]
   > .frame-part[data-part="1"] {
+  display: block;
+  z-index: 0;
+
+  --rest: 0.94;
+  opacity: var(--rest);
+  background-image: url("./frames/boss-stained-glass-rainbow.svg");
+}
+body:not(.battle-active)
+  :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
+  .raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="5"]
+  > .frame-part[data-part="1"] {
+  animation: frame-breathe-3 10.8s ease-in-out 0s infinite;
+}
+.raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="5"]
+  > .frame-part[data-part="2"] {
   display: block;
   z-index: 0;
   transform-origin: 50% 35.06%;
@@ -1598,31 +1594,16 @@ body:not(.battle-active)
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
   .raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="5"]
-  > .frame-part[data-part="1"] {
-  animation: frame-wave-3 10.8s ease-in-out 0s infinite;
+  > .frame-part[data-part="2"] {
+  animation: frame-wave-3 10.8s ease-in-out 3.6s infinite;
 }
 .raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="5"]
-  > .frame-part[data-part="2"] {
+  > .frame-part[data-part="3"] {
   display: block;
 
   --rest: 0.3;
   opacity: var(--rest);
   background-image: url("./frames/boss-stained-glass-shell-shine.svg");
-}
-body:not(.battle-active)
-  :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
-  .raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="5"]
-  > .frame-part[data-part="2"] {
-  animation: frame-breathe-3 10.8s ease-in-out 3.6s infinite;
-}
-.raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="5"]
-  > .frame-part[data-part="3"] {
-  display: block;
-  z-index: 0;
-
-  --rest: 0.45;
-  opacity: var(--rest);
-  background-image: url("./frames/boss-stained-glass-rays.svg");
 }
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)

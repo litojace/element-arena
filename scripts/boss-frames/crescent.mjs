@@ -1,6 +1,6 @@
 // Inkpurr's frame: the Crescent. A night band and a gold moon, then the ink
-// cat itself, star by star: its ears, the yard's lanterns, its glossy ink
-// and tail, its paws, and at five stars the full moon it sits against.
+// cat itself, star by star: its ears, its tail, its glossy ink, the
+// yard's lanterns, and at five stars the full moon with kittens come to look.
 import {
   GOLD,
   arc,
@@ -26,10 +26,10 @@ import {
 } from "./kit.mjs";
 
 const NIGHT = {
-  light: "#8f74ea",
-  mid: "#4d37a4",
-  dark: "#231556",
-  ink: "#140a36",
+  light: "#8fb0ff",
+  mid: "#3f58c8",
+  dark: "#202a78",
+  ink: "#10143c",
 };
 const FUR = {
   light: "#cfaeff",
@@ -72,30 +72,27 @@ function night() {
     b += star(...pt(55.4, a), 3.2, `fill='#ffd65b'`, 4, 0.34);
   return b + hoops;
 }
-/** Wet ink in place of the enamel: broad lights slide over it. */
+/** A drop of ink hanging off the ring's underside. */
+const drip = (a, len, w) =>
+  at(
+    ...pt(57, a),
+    0,
+    `<path d='M${-w * 1.5} 0C${-w} 2 ${f(-w * 0.8)} ${f(len * 0.5)} ${-w} ${f(len * 0.76)}C${-w} ${f(len * 1.08)} ${w} ${f(len * 1.08)} ${w} ${f(len * 0.76)}C${f(w * 0.8)} ${f(len * 0.5)} ${w} 2 ${w * 1.5} 0Z' fill='${FUR.mid}' stroke='${FUR.ink}' stroke-width='1.6' stroke-linejoin='round'/><path d='M${f(-w * 0.3)} ${f(len * 0.5)}V${f(len * 0.78)}' stroke='#fff' stroke-width='${f(w * 0.5)}' stroke-linecap='round' opacity='.75'/>`,
+  );
+/** Wet ink in place of the enamel: broad lights slide over it, drops hang
+    from it. */
 function glossyInk() {
-  const drip = polar(
-    (a) =>
-      60.6 +
-      (a > 8 && a < 172
-        ? 3.4 * Math.pow(Math.abs(Math.sin((a * 4.5 * Math.PI) / 180)), 3)
-        : 0),
-  );
-  let b = `<path d='${pathOf(drip)}' fill='${FUR.dark}' stroke='${FUR.ink}' stroke-width='1.8' stroke-linejoin='round'/>`;
-  b += ring(50, 60.4, FUR);
-  b += band(58.6, 57.2, `fill='${FUR.light}' opacity='.35'`);
+  let b = both(drip(8, 17, 3.2) + drip(28, 13, 2.6) + drip(47, 19, 3.4));
+  b += ring(50, 61.4, FUR);
+  b += `<path d='${arc(58.6, 8, 172)}' fill='none' stroke='${FUR.light}' stroke-width='1.6' stroke-linecap='round' opacity='.55'/>`;
   for (const [from, to, w] of [
-    [196, 238, 3.6],
-    [246, 252, 3.2],
-    [306, 340, 3],
-    [20, 40, 1.8],
+    [190, 236, 4.4],
+    [244, 251, 3.8],
+    [304, 346, 3.4],
+    [18, 40, 2.2],
   ])
-    b += `<path d='${arc(56.2, from, to)}' fill='none' stroke='#fff' stroke-width='${w}' stroke-linecap='round' opacity='.72'/>`;
-  return (
-    b +
-    hoop(50.4, 1.8, GOLD) +
-    `<path d='${arc(61.2, 176, 364)}' fill='none' stroke='${GOLD.ink}' stroke-width='3.4' stroke-linecap='round'/><path d='${arc(61.2, 176, 364)}' fill='none' stroke='${GOLD.mid}' stroke-width='2'/><path d='${arc(61.6, 205, 335)}' fill='none' stroke='${GOLD.light}' stroke-width='1' stroke-linecap='round'/>`
-  );
+    b += `<path d='${arc(56.6, from, to)}' fill='none' stroke='#fff' stroke-width='${w}' stroke-linecap='round' opacity='.8'/>`;
+  return b + hoop(50.4, 1.8, GOLD);
 }
 
 /** A cat's ear, up from the ring's shoulder: fur outside, lilac within. */
@@ -125,47 +122,19 @@ const lanterns = () => both(at(...LANTERNS, 0, lantern()));
 const lanternLight = () =>
   both(glow("l", LANTERNS[0], LANTERNS[1] + 9, 9.5, "#fff2a6", 1));
 
-/** The tail comes up behind the crown and holds the moon in its bend. */
+/** The tail comes up from behind the ring and curls beside the moon. */
 const tailCradle = () =>
   tube(
-    "M27 -53C24 -45 8 -50 -4 -51C-18 -52 -24 -60 -21 -68C-19 -73 -13 -71 -14.6 -67",
+    "M-8 -50C-24 -53 -31 -65 -25.6 -74C-21 -80.4 -11.6 -78 -12.6 -72C-13.4 -68 -18.6 -68.8 -18 -72.4",
     FUR,
     6.4,
   );
 /** At five stars it stands up against the moon, curled at the tip. */
 const tailUp = () =>
   tube(
-    "M6 -52C18 -58 16 -70 5 -74C-5 -77 -12 -70 -7 -65C-4 -62 1 -64 0 -68",
+    "M8 -50C20 -56 17 -70 5 -74C-5 -77 -12 -70 -7 -65C-4 -62 1 -64 0 -68",
     FUR,
     6,
-  );
-
-/** Two paws over the rim, toes and all, as if it peeked from behind. */
-const paws = () =>
-  both(
-    on(
-      -57,
-      0,
-      `<path d='M-8.4 -5C-8.4 -11 8.4 -11 8.4 -5V3C8.4 9 -8.4 9 -8.4 3Z' fill='${FUR.mid}' stroke='${FUR.ink}' stroke-width='1.6'/><path d='M-6.6 -4.4C-6 -9 5 -9 6.4 -5.6C2 -7.4 -4 -6.4 -6.6 -2Z' fill='${FUR.light}'/>` +
-        [-5.2, 0, 5.2]
-          .map(
-            (x) =>
-              `<ellipse cx='${x}' cy='5' rx='2.9' ry='3.5' fill='${LILAC.mid}' stroke='${FUR.ink}' stroke-width='1.1'/><ellipse cx='${x - 0.4}' cy='4' rx='1.6' ry='1.7' fill='${LILAC.light}'/>`,
-          )
-          .join(""),
-      56,
-    ),
-  );
-/** Gold rings in its ears. */
-const earrings = () =>
-  both(
-    at(
-      48,
-      -62,
-      0,
-      `<circle r='3.6' fill='none' stroke='${GOLD.ink}' stroke-width='3.4'/><circle r='3.6' fill='none' stroke='${GOLD.mid}' stroke-width='1.9'/><path d='M-2.8 -2.2A3.6 3.6 0 0 1 2.2 -2.8' fill='none' stroke='${GOLD.light}' stroke-width='1'/>` +
-        at(0, 5.4, 0, bead(GOLD, 2)),
-    ),
   );
 
 /** The full moon rising behind the crown, seas and all. */
@@ -183,20 +152,26 @@ const fullMoon = () =>
         `<circle cx='${x}' cy='${y}' r='${r}' fill='#f2bd52'/><circle cx='${x + 0.4}' cy='${y + 0.6}' r='${r * 0.8}' fill='#ffd978'/>`,
     )
     .join("");
-/** Eyes that open in the dark: Inkpurr is not alone in the yard. */
-const eyes = () =>
+/** Ink kittens that climbed up to look. Their eyes are a part of their own,
+    so they can shine in the dark. */
+const KITTEN = [58.6, 25, 14];
+const kittens = () =>
   both(
     at(
-      61,
-      22,
-      12,
-      `<ellipse rx='8.6' ry='7' fill='${FUR.ink}'/><ellipse rx='7.4' ry='5.8' fill='${FUR.dark}'/>` +
-        [-3.2, 3.2]
-          .map(
-            (x) =>
-              `<ellipse cx='${x}' rx='2.5' ry='3.2' fill='#ffe45c' stroke='#8a5a12' stroke-width='.6'/><ellipse cx='${x}' rx='.8' ry='2.6' fill='#1a0a30'/>`,
-          )
-          .join(""),
+      ...KITTEN,
+      `<path d='M-8 -2L-7.4 -10.4L-2 -6.6H2L7.4 -10.4L8 -2C9 7 -9 7 -8 -2Z' fill='${FUR.mid}' stroke='${FUR.ink}' stroke-width='1.6' stroke-linejoin='round'/><path d='M-6.4 -3L-6 -7.6L-2 -5H2C-2 -4.6 -5 -3 -6.4 0Z' fill='${FUR.light}'/><path d='M-1.2 2.6Q0 3.8 1.2 2.6' fill='none' stroke='${LILAC.light}' stroke-width='1' stroke-linecap='round'/>`,
+    ),
+  );
+const kittenEyes = () =>
+  both(
+    at(
+      ...KITTEN,
+      [-3.4, 3.4]
+        .map(
+          (x) =>
+            `<ellipse cx='${x}' cy='-1.2' rx='2.4' ry='2.8' fill='#ffe45c' stroke='${FUR.ink}' stroke-width='.8'/><ellipse cx='${x}' cy='-1.2' rx='.8' ry='2.2' fill='#1a0a30'/>`,
+        )
+        .join(""),
     ),
   );
 
@@ -205,7 +180,7 @@ const MOON = { art: "moon", move: "nod", origin: originAt(0, -56) };
 
 export const crescentFrame = {
   id: "crescent",
-  note: "Crescent (Inkpurr, id gloomshade): a night band in gold under a whole moon, then ears, lanterns, glossy ink and tail, paws and the full moon.",
+  note: "Crescent (Inkpurr, id gloomshade): a night band in gold under a whole moon, then ears, tail, glossy ink, lanterns and the full moon.",
   tier: ["#7b5cd6", "#ffd65b", "#1a1236", "#c9b6ff"],
   glow: "#9a7cf0cc",
   disc: "radial-gradient(circle at 50% 35%, #2a2358, #07061a 85%)",
@@ -218,26 +193,23 @@ export const crescentFrame = {
     ink: picture(glossyInk()),
     tail: picture(tailCradle()),
     "tail-up": picture(tailUp()),
-    paws: picture(paws()),
-    earrings: picture(earrings()),
     "full-moon": picture(fullMoon()),
-    eyes: picture(eyes()),
+    kittens: picture(kittens()),
+    "kitten-eyes": picture(kittenEyes()),
   },
   levels: [
     { still: ["night"], parts: [MOON] },
     { still: ["night", "ears"], parts: [MOON] },
-    { still: ["lanterns", "night", "ears"], parts: [MOON, LIGHT] },
-    { still: ["lanterns", "tail", "ink", "ears"], parts: [MOON, LIGHT] },
+    { still: ["night", "tail", "ears"], parts: [MOON] },
+    { still: ["ink", "tail", "ears"], parts: [MOON] },
+    { still: ["lanterns", "ink", "tail", "ears"], parts: [MOON, LIGHT] },
     {
-      still: ["lanterns", "paws", "tail", "earrings", "ink", "ears"],
-      parts: [MOON, LIGHT],
-    },
-    {
-      still: ["lanterns", "paws", "earrings", "ink", "ears", "full-moon"],
+      still: ["lanterns", "kittens", "ink", "ears"],
       parts: [
-        { art: "tail-up", move: "nod", origin: originAt(5, -52) },
+        { art: "full-moon", move: "breathe", behind: true, rest: 0.94 },
+        { art: "tail-up", move: "nod", behind: true, origin: originAt(5, -52) },
         LIGHT,
-        { art: "eyes", move: "flash", rest: 0.85 },
+        { art: "kitten-eyes", move: "breathe", rest: 0.9 },
       ],
     },
   ],

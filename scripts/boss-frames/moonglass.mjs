@@ -27,9 +27,9 @@ const GLASS = {
   ink: "#352470",
 };
 const NIGHT = {
-  light: "#9a8cff",
-  mid: "#4b3bb0",
-  dark: "#1f1660",
+  light: "#a596ff",
+  mid: "#5442cc",
+  dark: "#2a1c86",
   ink: "#120b3c",
 };
 const SILVER = {
@@ -89,8 +89,8 @@ function nightGlass() {
   let b = glass(NIGHT, 71);
   for (let i = 0; i < 16; i++)
     b += star(
-      ...pt(52.6 + rnd() * 5, i * 22.5 + rnd() * 12),
-      1.5 + rnd() * 1.5,
+      ...pt(52.6 + rnd() * 5, i * 22.5 + rnd() * 10),
+      2.2 + rnd() * 1.3,
       `fill='${i % 3 ? "#fff" : "#ffe28a"}'`,
       4,
       0.32,
@@ -102,10 +102,10 @@ function nightGlass() {
 function bank() {
   const rnd = dice(71);
   const spots = [];
-  for (let a = 26; a <= 154; a += 10.6) {
-    const s =
-      4 + 3.4 * Math.pow(Math.sin((a * Math.PI) / 180), 2) + rnd() * 1.2;
-    spots.push([...pt(59, a), s]);
+  for (let a = 34, i = 0; a <= 146; a += 7, i++) {
+    const deep = Math.pow(Math.sin((a * Math.PI) / 180), 2);
+    const s = (i % 2 ? 3.4 : 5) + 2.6 * deep + rnd() * 0.9;
+    spots.push([...pt(i % 2 ? 57 : 59.4, a), s]);
   }
   return cloud(spots, CLOUD);
 }
@@ -114,11 +114,16 @@ const sideClouds = () =>
   both(
     cloud(
       [
-        [58, 24, 7.6],
-        [60, 11, 8.2],
-        [57.5, -2, 9.4],
-        [61, -14, 7],
-        [54, -25, 6.4],
+        [51, 31, 6],
+        [58, 27, 7],
+        [54, 20, 6.4],
+        [59.6, 15, 8],
+        [55, 8, 7],
+        [59, 1, 8.6],
+        [54, -6, 6.4],
+        [60, -12, 6.8],
+        [54.6, -17, 5.4],
+        [57, -22, 4.2],
       ],
       CLOUD,
       1.4,
@@ -172,17 +177,16 @@ const zed = (x, y, s) => {
 };
 const SMALL = [50, -48];
 const smallMoon = () => at(...SMALL, -28, sleepingMoon(15.4));
-const BIG = [43, -56];
-const bigMoon = () =>
-  glow("b", ...BIG, 27, "#dfe6ff", 0.8) + at(...BIG, -34, sleepingMoon(25));
-const zeds = () => zed(52, -76, 5) + zed(61, -66, 3.6);
+const BIG = [46.4, -57];
+const bigMoon = () => at(...BIG, -34, sleepingMoon(22));
+const zeds = () => zed(51, -68, 6.6) + zed(61, -78, 5);
 
-/** Stars on threads of light, over the crown and shoulders. */
+/** Stars that come out round the sleeper. */
 const dreamStars = (list) =>
   list
     .map(
       ([x, y, r], i) =>
-        glow(`s${i}`, x, y, r * 2, "#fff3b8", 0.8) +
+        glow(`s${i}`, x, y, r * 1.5, "#fff3b8", 0.8) +
         star(
           x,
           y,
@@ -216,16 +220,11 @@ export const moonglass = {
     clouds: picture(sideClouds()),
     "big-moon": picture(bigMoon()),
     zeds: picture(zeds()),
-    "stars-a": picture(
-      dreamStars([
-        [-63, -64, 5.4],
-        [64, -30, 4.6],
-      ]),
-    ),
+    "stars-a": picture(dreamStars([[-58, -71, 7.4]])),
     "stars-b": picture(
       dreamStars([
-        [-64, -16, 4.6],
-        [-46, -78, 4],
+        [-60, -14, 5.6],
+        [61, -22, 5.6],
       ]),
     ),
   },
@@ -236,12 +235,12 @@ export const moonglass = {
     { still: ["bank", "brim", "night"], parts: [NIGHTCAP, MOON] },
     { still: ["clouds", "bank", "brim", "night"], parts: [NIGHTCAP, MOON] },
     {
-      still: ["clouds", "bank", "brim", "night", "big-moon"],
+      still: ["big-moon", "clouds", "bank", "brim", "night"],
       parts: [
         NIGHTCAP,
         { art: "zeds", move: "rise" },
-        { art: "stars-a", move: "breathe", rest: 0.7 },
-        { art: "stars-b", move: "breathe", rest: 0.7 },
+        { art: "stars-a", move: "breathe", rest: 0.92 },
+        { art: "stars-b", move: "breathe", rest: 0.92 },
       ],
     },
   ],

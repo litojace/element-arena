@@ -128,7 +128,7 @@ const lowCurls = () => {
 /** A forked arc: a wide soft light, its color, a white heart. */
 const spark = (d, m, w = 1) =>
   `<g fill='none' stroke-linejoin='round' stroke-linecap='round'><path d='${d}' stroke='${m.mid}' stroke-width='${5.4 * w}' opacity='.45'/><path d='${d}' stroke='${m.ink}' stroke-width='${3.6 * w}'/><path d='${d}' stroke='${m.mid}' stroke-width='${2.6 * w}'/><path d='${d}' stroke='#fff' stroke-width='${1.2 * w}'/></g>`;
-const ARC = "M9 -70L18 -64L24 -70L31 -60L40 -58";
+const ARC = "M9 -66L16 -59L22 -65L29 -55.6L34 -60L41 -51";
 const arcs = () => twins(spark(ARC, FIZZ), spark(ARC, CRACKLE));
 
 /** One of the twins: a jelly's bell, a topknot, a bright small face. */
@@ -150,22 +150,25 @@ const jellies = () => twins(jelly(FIZZ), jelly(CRACKLE));
 const stormCloud = () =>
   cloud(
     [
-      [-37, -61, 8],
-      [37, -61, 8],
-      [-27, -68, 10],
-      [27, -68, 10],
-      [-13, -71, 11],
-      [13, -71, 11],
-      [0, -72, 10.6],
-      [-20, -60, 9],
-      [20, -60, 9],
-      [0, -60, 10],
+      [-38, -57, 7],
+      [-31, -64, 9],
+      [-22, -69, 9.4],
+      [-11, -71, 9.6],
+      [0, -72, 8.6],
+      [11, -71, 9.6],
+      [22, -69, 9.4],
+      [31, -64, 9],
+      [38, -57, 7],
+      [-24, -58, 9],
+      [-10, -60, 10],
+      [10, -60, 10],
+      [24, -58, 9],
     ],
     STORM,
     1.7,
   ) +
-  glow("y", -24, -64, 13, "#ffe45c", 0.6) +
-  glow("z", 24, -64, 13, "#7fd8ff", 0.6);
+  glow("y", -23, -63, 14, "#ffe45c", 0.75) +
+  glow("z", 23, -63, 14, "#6fd4ff", 0.75);
 /** Bolts down the sides, big enough to read in a small portrait. */
 const bolt = (m) => {
   const d = "M59 -26L66.6 -27L63 -12L68.6 -13L57 14L60 -4L54 -3Z";

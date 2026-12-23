@@ -35,7 +35,7 @@ const HUES = [
   "#a46bff",
   "#ff6fd0",
 ];
-const PASTEL = ["#ffd3e6", "#ffe9c9", "#d8f8e4", "#cdeeff", "#ded4ff"];
+const PASTEL = ["#ffaed2", "#ffd79c", "#aef0c8", "#9cdcff", "#c4aeff"];
 const OPAL = {
   light: "#ffffff",
   mid: "#e4d6ff",
@@ -144,7 +144,11 @@ function opalRing() {
     const [a0, a1] = [(i * 360) / n, ((i + 1) * 360) / n];
     const up = -Math.sin((((a0 + a1) / 2) * Math.PI) / 180);
     const hue = PASTEL[i % 5];
-    const m = { light: "#ffffff", mid: hue, dark: mix(hue, "#6c6fd0", 0.55) };
+    const m = {
+      light: mix(hue, "#ffffff", 0.62),
+      mid: mix(hue, "#ffffff", 0.2),
+      dark: mix(hue, "#5a5cc4", 0.5),
+    };
     const lean = 7;
     const side = (a) =>
       [0, 0.5, 1].map((t) => pt(49.8 + 10.6 * t, a + lean * t * t));
@@ -155,27 +159,31 @@ function opalRing() {
   b += `<path d='${arc(57.6, 200, 250)}' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' opacity='.95'/>`;
   return b + hoop(50, 1.7, GOLD) + hoop(61, 1.4, GOLD);
 }
-/** The snail's shell on the crown: an opal spiral with a gold seam. */
+/** The snail's shell on the crown: an opal spiral, two of its colors
+    running along the coil, a gold seam's knot at its heart. */
+const COIL = { from: 100, turns: 1.7, r0: 12.4, r1: 1.4, w0: 11, w1: 3 };
+const alongCoil = (u, t0, t1, color) => {
+  const points = [];
+  for (let t = t0; t <= t1; t += 0.02) {
+    const r = COIL.r1 + (COIL.r0 - COIL.r1) * Math.pow(1 - t, 0.85);
+    const w = COIL.w1 + (COIL.w0 - COIL.w1) * Math.pow(1 - t, 0.9);
+    points.push(pt(r + (u * w) / 2, COIL.from + COIL.turns * 360 * t));
+  }
+  return `<path d='${pathOf(points, false)}' fill='none' stroke='${color}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' opacity='.9'/>`;
+};
 const shell = () =>
   at(
     0,
     -65,
     0,
     `<circle r='11' fill='${OPAL.ink}'/>` +
-      horn(OPAL, {
-        from: 100,
-        turns: 1.7,
-        r0: 12.4,
-        r1: 1.4,
-        w0: 11,
-        w1: 3,
-        steps: 40,
-      }) +
-      `<path d='${arc(15.6, 196, 330)}' fill='none' stroke='#ffb8dd' stroke-width='1.7' stroke-linecap='round' opacity='.9'/><path d='${arc(8.4, 170, 300)}' fill='none' stroke='#a5ecff' stroke-width='1.6' stroke-linecap='round' opacity='.95'/>` +
+      horn(OPAL, { ...COIL, steps: 40 }) +
+      alongCoil(0.5, 0.06, 0.62, "#ff9fcf") +
+      alongCoil(0, 0.1, 0.6, "#8fe6ff") +
       at(-1, 0.6, 0, bead(GOLD, 3)),
     0.98,
   );
-const shellShine = () => glow("s", -4, -72, 15, "#fff", 0.95);
+const shellShine = () => glow("s", -3, -69, 14.6, "#fff", 0.95);
 
 /** Crystal spikes, up when Prismell is angry. */
 const spikes = () =>
@@ -201,32 +209,13 @@ function rainbow() {
     "#4aa8ff",
     "#a765ff",
   ];
-  let b = `<path d='${arc(43, 178, 362)}' transform='translate(0 -30)' fill='none' stroke='${LEAD}' stroke-width='22.6'/>`;
+  let b = `<path d='${arc(43, 178, 362)}' transform='translate(0 -28.4)' fill='none' stroke='${LEAD}' stroke-width='22.6'/>`;
   bands.forEach((c, i) => {
-    b += `<path d='${arc(51.4 - i * 3.4, 178, 362)}' transform='translate(0 -30)' fill='none' stroke='${c}' stroke-width='3.7'/>`;
+    b += `<path d='${arc(51.4 - i * 3.4, 178, 362)}' transform='translate(0 -28.4)' fill='none' stroke='${c}' stroke-width='3.7'/>`;
   });
-  b += `<path d='${arc(52.2, 205, 262)}' transform='translate(0 -30)' fill='none' stroke='#fff' stroke-width='1.3' stroke-linecap='round' opacity='.8'/>`;
+  b += `<path d='${arc(52.2, 205, 262)}' transform='translate(0 -28.4)' fill='none' stroke='#fff' stroke-width='1.3' stroke-linecap='round' opacity='.8'/>`;
   return b;
 }
-/** Shafts of clean light across the shoulders. */
-const rays = () =>
-  both(
-    [
-      [-24, 20],
-      [2, 17],
-      [26, 15],
-    ]
-      .map(([a, len]) =>
-        on(
-          a,
-          0,
-          `<path d='M-1.6 0L-4 ${-len}H4L1.6 0Z' fill='#fff' opacity='.5'/><path d='M-.7 0L-1.6 ${-len}H1.6L.7 0Z' fill='#fff' opacity='.8'/>`,
-          50,
-        ),
-      )
-      .join(""),
-  );
-
 const FEELERS = {
   art: "feelers",
   move: "wave",
@@ -253,7 +242,6 @@ export const stainedGlass = {
     "shell-shine": picture(shellShine()),
     spikes: picture(spikes()),
     rainbow: picture(rainbow()),
-    rays: picture(rays()),
   },
   levels: [
     { still: ["window"], parts: [PRISM] },
@@ -262,11 +250,11 @@ export const stainedGlass = {
     { still: ["shell", "opal"], parts: [FEELERS, SHINE] },
     { still: ["shell", "opal", "spikes"], parts: [FEELERS, SHINE] },
     {
-      still: ["shell", "opal", "spikes", "rainbow"],
+      still: ["shell", "opal", "spikes"],
       parts: [
+        { art: "rainbow", move: "breathe", behind: true, rest: 0.94 },
         FEELERS,
         SHINE,
-        { art: "rays", move: "breathe", behind: true, rest: 0.45 },
       ],
     },
   ],

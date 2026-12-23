@@ -241,17 +241,21 @@ export const star = (x, y, r, paint, n = 5, inner = 0.46) =>
     }),
   )}' ${paint}/>`;
 
-/** A soft cloud: puffs under one ink edge, lit from above, no locks. */
+/** A soft cloud: puffs that melt into one body, white above and shaded
+    along their undersides. Close spots together, big beside small. */
 export function cloud(spots, m, ink = 1.2) {
-  const disc = (x, y, r, color) =>
-    `<circle cx='${f(x)}' cy='${f(y)}' r='${f(r)}' fill='${color}'/>`;
-  return (
-    spots.map(([x, y, s]) => disc(x, y, s + ink, m.ink)).join("") +
-    spots.map(([x, y, s]) => disc(x, y, s, m.dark)).join("") +
-    spots.map(([x, y, s]) => disc(x, y - s * 0.16, s * 0.86, m.mid)).join("") +
+  const layer = (color, grow, up = 0) =>
     spots
-      .map(([x, y, s]) => disc(x - s * 0.08, y - s * 0.32, s * 0.62, m.light))
-      .join("")
+      .map(
+        ([x, y, s]) =>
+          `<circle cx='${f(x)}' cy='${f(y - s * up)}' r='${f(s * grow.k + (grow.add ?? 0))}' fill='${color}'/>`,
+      )
+      .join("");
+  return (
+    layer(m.ink, { k: 1, add: ink }) +
+    layer(m.dark, { k: 1 }) +
+    layer(m.mid, { k: 0.86 }, 0.13) +
+    layer(m.light, { k: 0.64 }, 0.3)
   );
 }
 

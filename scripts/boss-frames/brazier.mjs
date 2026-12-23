@@ -69,7 +69,7 @@ const LOW_FIRE = [
   [-103, 20, 1.5],
   [-77, 20, -1.5],
 ];
-const crownFlame = (h, w) => at(0, -55, 0, flame(h, w, 1));
+const crownFlame = (h, w) => at(0, -61, 0, flame(h, w, 1));
 
 /** The wire handle over the crown, its eye at the top. */
 const bail = () =>
@@ -125,11 +125,13 @@ const tassels = () => both(at(62.4, 0, 0, tassel()));
 
 /** The fire let loose: a crown of it from shoulder to shoulder. */
 const fireCrown = () =>
-  glow("c", 0, -62, 30, "#ffb14a", 0.75) +
+  glow("c", 0, -57, 26, "#ffb14a", 0.8) +
   both(
-    on(-40, -26, flame(21, 7.6, -3), 54) + on(-57, -20, flame(27, 9, -3), 54),
+    on(-34, -40, flame(15, 6.6, -2), 59) +
+      on(-49, -28, flame(19, 8, -2), 59) +
+      on(-67, -14, flame(22, 9, -1), 59),
   ) +
-  crownFlame(28.6, 11.4);
+  crownFlame(22, 11);
 
 /** A paper lantern afloat, lit from within. */
 const skyLantern = (x, y, s) =>
@@ -137,8 +139,8 @@ const skyLantern = (x, y, s) =>
     x,
     y,
     0,
-    glow("g", 0, 0, 13, "#ffc45a", 0.7) +
-      `<path d='M-6.4 -5.4C-4 -9 4 -9 6.4 -5.4L5 6.4H-5Z' fill='${PAPER.mid}' stroke='${PAPER.ink}' stroke-width='1.5' stroke-linejoin='round'/><path d='M-3.6 -5.4C-2 -7 2 -7 3.6 -5.4L2.8 5.6H-2.8Z' fill='${PAPER.light}'/><path d='M-5 6.4H5' stroke='${GOLD.mid}' stroke-width='2' stroke-linecap='round'/>`,
+    glow("g", 0, 0, 9.4, "#ffc45a", 0.8) +
+      `<path d='M-6.4 -5.4C-4 -9 4 -9 6.4 -5.4L5 6.4H-5Z' fill='${PAPER.mid}' stroke='${PAPER.ink}' stroke-width='1.5' stroke-linejoin='round'/><path d='M-3.6 -5.4C-2 -7 2 -7 3.6 -5.4L2.8 5.6H-2.8Z' fill='${PAPER.light}'/><path d='M-1.9 -6.4L-1.4 5.4M1.9 -6.4L1.4 5.4' stroke='${PAPER.mid}' stroke-width='.9'/><path d='M-5 6.4H5' stroke='${GOLD.mid}' stroke-width='2' stroke-linecap='round'/>`,
     s,
   );
 
@@ -150,7 +152,13 @@ const bowl = () =>
     "-19 -30 38 38",
   );
 
-const FLAME = { art: "flame", move: "flicker", origin: originAt(0, -55) };
+/** Behind the ring and the bail: it burns inside the lantern. */
+const FLAME = {
+  art: "flame",
+  move: "flicker",
+  behind: true,
+  origin: originAt(0, -61),
+};
 const TAILS = { art: "bow-tails", move: "wave", origin: originAt(0, -36) };
 
 export const brazier = {
@@ -162,9 +170,9 @@ export const brazier = {
   pictures: {
     bronze: picture(bronze()),
     fire: picture(fires(LOW_FIRE)),
-    flame: picture(crownFlame(23, 8.6)),
+    flame: picture(crownFlame(20, 8.6)),
     "tall-flame": picture(
-      glow("t", 0, -64, 22, "#ffb14a", 0.7) + crownFlame(28.4, 10.6),
+      glow("t", 0, -62, 21, "#ffb14a", 0.7) + crownFlame(22, 10.4),
     ),
     bail: picture(bail()),
     bows: picture(bows()),
@@ -173,8 +181,8 @@ export const brazier = {
     "gold-rim": picture(goldRim()),
     tassels: picture(tassels()),
     "fire-crown": picture(fireCrown()),
-    "lanterns-a": picture(skyLantern(-60, -62, 1.12) + skyLantern(63, 34, 0.8)),
-    "lanterns-b": picture(skyLantern(60, -62, 1.12) + skyLantern(-63, 34, 0.8)),
+    "lantern-a": picture(skyLantern(-58, -66, 1.2)),
+    "lantern-b": picture(skyLantern(58, -66, 1.2)),
   },
   ornaments: { bowl: bowl() },
   ornamentPlace:
@@ -203,10 +211,10 @@ export const brazier = {
       still: ["bows", "tassels", "gold-rim", "paper"],
       ornament: "bowl",
       parts: [
-        { ...FLAME, art: "fire-crown", behind: true },
+        { ...FLAME, art: "fire-crown" },
         TAILS,
-        { art: "lanterns-a", move: "rise" },
-        { art: "lanterns-b", move: "rise" },
+        { art: "lantern-a", move: "rise" },
+        { art: "lantern-b", move: "rise" },
       ],
     },
   ],

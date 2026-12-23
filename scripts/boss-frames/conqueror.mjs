@@ -165,7 +165,7 @@ const CROWN = [
 /** The right horn, wound round a point off the ring's shoulder. */
 const ramHorn = (scale) =>
   at(
-    51.5,
+    50.4,
     -41,
     0,
     `<circle r='${f(9)}' fill='${HORN.ink}'/>` +
@@ -189,7 +189,7 @@ function hornBands() {
     const [p, q] = [pt(r - w / 2, a), pt(r + w / 2, a)];
     b += `<path d='${pathOf([p, q], false)}' stroke='${GOLD.ink}' stroke-width='5.4' stroke-linecap='butt'/><path d='${pathOf([p, q], false)}' stroke='${GOLD.mid}' stroke-width='3.4'/><path d='${pathOf([pt(r, a), q], false)}' stroke='${GOLD.light}' stroke-width='1.3' stroke-linecap='round'/>`;
   }
-  return at(51.5, -41, 0, b);
+  return at(50.4, -41, 0, b);
 }
 
 /** A peak of the mountain on its foot at 0,0: a lit face, a shaded one. */
@@ -206,7 +206,7 @@ function peak(h, w, m = STONE_WARM) {
 }
 /** The mountain behind the crown, and its rocks beside the foot. */
 const mountain = () =>
-  both(at(35, -47, 16, peak(20, 11)) + at(19, -55, 5, peak(28, 14))) +
+  both(at(21, -55, 6, peak(26.6, 18))) +
   both(rock(61, 27, 1.35) + rock(55, 38, 1.7) + rock(45, 48, 1.4));
 /** A broken rock: a lit top, a shaded side, a hot crack. */
 const rock = (x, y, s) =>

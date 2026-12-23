@@ -151,8 +151,8 @@ const reefFoot = () =>
 const garden = () =>
   both(
     on(52, -4, coral(VIOLET, 0.8)) +
-      on(0, -8, weed(11, 5)) +
-      on(7, 10, weed(9, 3)) +
+      on(0, -8, weed(8.6, 4)) +
+      on(7, 10, weed(8, 3)) +
       on(38, 0, coral(CORAL, 0.95)) +
       on(
         22,
@@ -179,7 +179,7 @@ function gill(len, bend) {
     const [x, y] = stem(t);
     const reach =
       (4.6 * Math.sin(Math.PI * Math.min(1, t * 0.82 + 0.1)) + 1.6) *
-      (len / 24);
+      Math.min(1.08, len / 21);
     for (const side of [-1, 1]) {
       const d = `M${f(x)} ${f(y)}Q${f(x + side * reach * 0.8)} ${f(y - 0.6)} ${f(x + side * reach)} ${f(y - reach * 0.85)}`;
       ink += `<path d='${d}' stroke='${GILL.ink}' stroke-width='3'/>`;
@@ -196,8 +196,8 @@ function gill(len, bend) {
 const ROOT = 50;
 const GILLS = {
   high: () => both(on(-57, -4, gill(32, 4), ROOT)),
-  middle: () => both(on(-32, -20, gill(32, 4), ROOT)),
-  low: () => both(on(-9, -34, gill(22, 3), ROOT)),
+  middle: () => both(on(-36, -27, gill(30, 3), ROOT)),
+  low: () => both(on(-13, -46, gill(20, 1), ROOT)),
 };
 
 /** A scallop: ribs fanning from its hinge at 0,0, lit along each one. */
