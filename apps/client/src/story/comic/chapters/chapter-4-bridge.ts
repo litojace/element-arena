@@ -167,7 +167,8 @@ export const CHAPTER_4_BRIDGE: Comic = {
           ms: 4000,
           camera: {
             from: ON_THE_POST,
-            to: { x: 2, y: 0, zoom: 1.6 },
+            // (No further right: Astrabun is alone just past the edge.)
+            to: { x: 4, y: 0, zoom: 1.6 },
             at: 400,
             ms: 2800,
           },

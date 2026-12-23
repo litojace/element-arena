@@ -236,8 +236,8 @@ export const CHAPTER_4_OPENING: Comic = {
             {
               text: "Zzz",
               layer: "mid",
-              x: 70.7,
-              bottom: 65,
+              x: 65,
+              bottom: 43,
               tilt: -8,
               size: "soft",
               at: 800,
