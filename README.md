@@ -26,6 +26,9 @@ More of each, all on the new bodies:
   trunk 4.2×); the captions say where one is Low.
 - `<boss>/new-body-levels.webp`: every attack on Medium, Low and Reduce motion
   at 844×390, and on High at 667×375. One still of each, just after the strike.
+- `storm-twins/fixes.webp`: the five fixes the LEAD asked for on 23 Dec, by their
+  numbers, with today's signs beside the new ones. Where the other twins'
+  sheets differ from it, this one is newer.
 - `storm-twins/rope-every-way.webp`: Link Beam's rope at every slope, round a
   post and snapped, High. `storm-twins/four-raiders.webp`: four raiders inside
   each attack; the captions say High or Low.
