@@ -34,9 +34,11 @@ const LONGEST: Partial<Record<Locale, string>> = {
   vi: "Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi.",
 };
 /** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper. */
-const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8"];
+const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8", "c4-t4"];
+/** Those on chapter 1's trail, the map this spec opens: their cards too. */
+const CARDS = ROOMS.filter((id) => id.startsWith("c1-"));
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
-const REVEALS = ["c1-t1", "c1-t2", "c1-t5"];
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c4-t4"];
 
 /** The briefing's first line, and on how many lines it stands. */
 const firstLine = (page: Page) =>
@@ -195,7 +197,7 @@ for (const size of SIZES)
         await page.close();
       });
     for (const { visit, stateFor } of VISITS)
-      for (const stageId of ROOMS)
+      for (const stageId of CARDS)
         test(`${stageId}'s card says why, ${visit} (${lang} at ${size.name})`, async ({
           browser,
         }, info) => {

@@ -51,15 +51,15 @@ chapters can be built side by side. Two that add their line at the same
 place conflict in git: keep both lines, in the story's order. `<n>` is the
 chapter's number, `<keeper>` its Keeper's name (`cragmuff`).
 
-| Its own file                                             | What it holds                                                    | One line in                                                           |
-| -------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests               | `STORY_CHAPTERS`, `story/catalog.ts`                                  |
-| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`            | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                            |
-| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers    | `STORY_KEEPERS`, `keepers/keepers.ts`                                 |
-| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                             |
-| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)           | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                       |
-| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, `story.line.<key>` for each line, its bar     | a spread in each language's own file (`en.ts`, `vi.ts`…)              |
-| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                       | `COMICS`, `comic/comics.ts`; `COMIC_BEFORE`, `world/world-regions.ts` |
+| Its own file                                             | What it holds                                                                                        | One line in                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests                                                   | `STORY_CHAPTERS`, `story/catalog.ts`                             |
+| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`                                                | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                       |
+| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers                                        | `STORY_KEEPERS`, `keepers/keepers.ts`                            |
+| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips                                     | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                        |
+| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)                                               | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                  |
+| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, its stages' and Keeper's (`story.name`, `why`, `win`, `sofar`), its fights' lines | a spread in each language's own file (`en.ts`, `vi.ts`…)         |
+| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                                                           | `COMICS`, `comic/comics.ts` ([story-comics.md](story-comics.md)) |
 
 Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`

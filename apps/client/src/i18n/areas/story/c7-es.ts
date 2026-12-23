@@ -5,14 +5,14 @@ import type { storyC7 } from "./c7-en";
 const lines: Lines<typeof storyC7> = {
   "story.ch7.kicker": "Capítulo 7",
   "story.ch7.title": "Dos corazones, una tormenta",
-  "story.name.c7-t1": "Attached",
-  "story.name.c7-t2": "The Surge",
-  "story.name.c7-t4": "Power's Back",
-  "story.name.c7-t5": "Plus and Minus",
-  "story.name.c7-t6": "Two Captains, One Lever",
-  "story.name.c7-t7": "So Many Stairs",
-  "story.name.c7-t8": "Two Hearts, One Storm",
-  "story.name.c7-s2": "Sound Check",
+  "story.name.c7-t1": "Sin despegarse",
+  "story.name.c7-t2": "La descarga",
+  "story.name.c7-t4": "Volvió la luz",
+  "story.name.c7-t5": "Más y menos",
+  "story.name.c7-t6": "Dos capitanes, una palanca",
+  "story.name.c7-t7": "¡Cuántos escalones!",
+  "story.name.c7-t8": "Dos corazones, una tormenta",
+  "story.name.c7-s2": "Prueba de sonido",
   "story.ch7.previously.hum":
     "Siete Guardianes sostienen el Son, la canción de fondo del mundo.",
   "story.ch7.previously.count": "Seis Guardianes ya volvieron a afinar.",
@@ -265,26 +265,27 @@ const lines: Lines<typeof storyC7> = {
   "story.line.c7GroupHug": "Coilemur: ¡Electroimán! ¡Todos, abrazo grupal!",
   "story.line.c7Mine": "Voltkit: ¡Zzt! ¡Es mío!",
   "story.keeper.outOfSync": "{title} · A DESTIEMPO",
-  "story.why.c7-t1": "Voltkit wants to lead. Win, and you lead the way.",
+  "story.why.c7-t1": "Voltkit quiere ir de guía. Si ganas, guías tú.",
   "story.why.c7-t2":
-    "The surge woke every Echo in the street. Get through them.",
+    "La descarga despertó a todos los Ecos de la calle. Ábrete paso.",
   "story.why.c7-t4":
-    "Two Echoes sit by the tram's pole. Clear the roof and start it.",
+    "Hay dos Ecos en el techo. Despéjalo y pon en marcha el tranvía.",
   "story.why.c7-t5":
-    "An Echo guards the way with the Twins' trick. Mind the marks.",
+    "Un Eco cierra el paso con el truco de los Gemelos. Ojo al signo.",
   "story.why.c7-s2":
-    "The band's front row is all Echoes. Give it its show back.",
+    "Hay puros Ecos en primera fila. Devuélvele a la banda su show.",
   "story.why.c7-t6":
-    "Two Echo Captains hold the lever that lights the stair. Take it.",
-  "story.why.c7-t7": "Every shout shakes Echoes off the Ring. Climb past them.",
+    "Dos Capitanes Eco tienen la palanca de la escalera. Quítasela.",
+  "story.why.c7-t7":
+    "Los Gemelos gritan y caen Ecos del Anillo. Sube abriéndote paso.",
   "story.why.c7-t8":
-    "Fizz and Crackle can't hear each other. Get them on one beat.",
+    "Fizz y Crackle no se escuchan. Haz que vayan al mismo compás.",
   "story.win.c7-t8":
-    "Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times.",
+    "Cansa a los dos Gemelos. Luego dale a Fizz cuando más brille su cinta, tres veces.",
   "story.sofar.c7.one":
-    "Fizz and Crackle couldn't hear each other. Now they keep one beat.",
+    "Fizz y Crackle no se escuchaban. Ahora llevan el mismo compás.",
   "story.sofar.c7.two":
-    "Something answered the seventh note. It came from where you first set out.",
+    "Algo contestó a la séptima nota. Venía de donde empezaste el viaje.",
   "story.encore.c7-t8": "Los Gemelos pegan un 45% más fuerte.",
 };
 export default lines;

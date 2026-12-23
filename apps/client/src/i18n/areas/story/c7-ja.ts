@@ -5,14 +5,14 @@ import type { storyC7 } from "./c7-en";
 const lines: Lines<typeof storyC7> = {
   "story.ch7.kicker": "第7章",
   "story.ch7.title": "ふたつの心臓、ひとつの嵐",
-  "story.name.c7-t1": "Attached",
-  "story.name.c7-t2": "The Surge",
-  "story.name.c7-t4": "Power's Back",
-  "story.name.c7-t5": "Plus and Minus",
-  "story.name.c7-t6": "Two Captains, One Lever",
-  "story.name.c7-t7": "So Many Stairs",
-  "story.name.c7-t8": "Two Hearts, One Storm",
-  "story.name.c7-s2": "Sound Check",
+  "story.name.c7-t1": "くっつき中",
+  "story.name.c7-t2": "電気の波",
+  "story.name.c7-t4": "電気が戻った",
+  "story.name.c7-t5": "プラスとマイナス",
+  "story.name.c7-t6": "隊長ふたり、レバーひとつ",
+  "story.name.c7-t7": "階段、多すぎ",
+  "story.name.c7-t8": "ふたつの心臓、ひとつの嵐",
+  "story.name.c7-s2": "サウンドチェック",
   "story.ch7.previously.hum":
     "七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。",
   "story.ch7.previously.count": "六人は、元の音に戻った。",
@@ -260,26 +260,24 @@ const lines: Lines<typeof storyC7> = {
   "story.line.c7GroupHug": "Coilemur：電磁石！みんな、まとめてハグ！",
   "story.line.c7Mine": "Voltkit：ビリッ！いただき！",
   "story.keeper.outOfSync": "{title} · リズムばらばら",
-  "story.why.c7-t1": "Voltkit wants to lead. Win, and you lead the way.",
-  "story.why.c7-t2":
-    "The surge woke every Echo in the street. Get through them.",
+  "story.why.c7-t1": "Voltkitは案内役をやりたがってる。勝てば、案内役はきみ。",
+  "story.why.c7-t2": "電気の波で、通りのエコーが全部起きた。突破しよう。",
   "story.why.c7-t4":
-    "Two Echoes sit by the tram's pole. Clear the roof and start it.",
-  "story.why.c7-t5":
-    "An Echo guards the way with the Twins' trick. Mind the marks.",
-  "story.why.c7-s2":
-    "The band's front row is all Echoes. Give it its show back.",
+    "車庫の屋根にエコーがふたり。どいてもらって、電車を動かそう。",
+  "story.why.c7-t5": "エコーが双子の技で道をふさいでいる。印に気をつけて。",
+  "story.why.c7-s2": "最前列はエコーだらけ。バンドのライブを取り戻そう。",
   "story.why.c7-t6":
-    "Two Echo Captains hold the lever that lights the stair. Take it.",
-  "story.why.c7-t7": "Every shout shakes Echoes off the Ring. Climb past them.",
+    "階段の明かりのレバーを、エコー隊長ふたりが守っている。奪おう。",
+  "story.why.c7-t7":
+    "双子がどなると、リングからエコーが落ちてくる。倒して上ろう。",
   "story.why.c7-t8":
-    "Fizz and Crackle can't hear each other. Get them on one beat.",
+    "FizzとCrackleは、相手の音が聞こえない。拍をそろえてあげよう。",
   "story.win.c7-t8":
-    "Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times.",
+    "双子を弱らせよう。そのあと、リボンがいちばん光った時にFizzに当てよう。3回だよ。",
   "story.sofar.c7.one":
-    "Fizz and Crackle couldn't hear each other. Now they keep one beat.",
+    "FizzとCrackleは、相手の音が聞こえなかった。今は、拍がそろっている。",
   "story.sofar.c7.two":
-    "Something answered the seventh note. It came from where you first set out.",
+    "七つめの音に、何かが返事をした。きみが旅を始めた場所からだった。",
   "story.encore.c7-t8": "双子の攻撃が45%増しで痛い。",
 };
 export default lines;

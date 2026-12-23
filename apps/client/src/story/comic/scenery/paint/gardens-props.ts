@@ -9,12 +9,14 @@
  * - `gardens-table`, `gardens-table-plum`, `gardens-spout` (panel 6): the
  *   teahouse's best table, Old Plum's, and a teapot near the eye;
  * - `gardens-smudge` (panel 5): a copy's edge, running like wet ink;
- * - `gardens-rail` (panel 13): the Lily Bridge's rail, near the eye.
+ * - `gardens-rail` (panel 13): the Lily Bridge's rail, near the eye;
+ * - `gardens-note` (after T2): the old gardener's note (gardens-note.ts).
  */
 import { creaturePalette } from "../../../../creature-palette";
 import { bloom, css, hash01, hex, mix, rng, type Ctx } from "./brush";
 import { stoneBlock, tileRoof } from "./gardens-build";
 import { cup, lowTable, teapot } from "./gardens-indoors";
+import { NOTE, note } from "./gardens-note";
 import { GARDEN } from "./gardens-palette";
 import { ivy } from "./gardens-plants";
 import { ROCK, rock, rockOfInk } from "./gardens-rock";
@@ -177,4 +179,5 @@ export const PROPS: Record<string, ScenePicture> = {
   "gardens-spout": indoors(SPOUT.w, SPOUT.h, { x: 1100, y: 0 }, spout),
   "gardens-smudge": { ...SMUDGE, paint: smudge },
   "gardens-rail": outdoors(RAIL.w, RAIL.h, rail),
+  "gardens-note": { ...NOTE, paint: note },
 };

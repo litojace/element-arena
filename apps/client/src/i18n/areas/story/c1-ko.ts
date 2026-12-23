@@ -253,7 +253,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t8": "원 안으로 들어가 함께 산을 떠받쳐요.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
-    "Cragmuff가 기둥에 들이받게 해서 지치게 해요. 싸움을 멈추면 그 원 안으로 들어가요.",
+    "Cragmuff가 기둥을 들이받게 해서 지치게 해요. 싸움을 멈추면 그 원 안으로 들어가요.",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c1.one":
     "Cragmuff는 혼자 산을 떠받치고 있었어요. 이제는 친구들이 함께 받쳐 줘요.",

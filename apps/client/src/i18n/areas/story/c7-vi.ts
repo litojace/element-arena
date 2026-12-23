@@ -5,14 +5,14 @@ import type { storyC7 } from "./c7-en";
 const lines: Lines<typeof storyC7> = {
   "story.ch7.kicker": "Chương 7",
   "story.ch7.title": "Hai Trái Tim, Một Cơn Bão",
-  "story.name.c7-t1": "Attached",
-  "story.name.c7-t2": "The Surge",
-  "story.name.c7-t4": "Power's Back",
-  "story.name.c7-t5": "Plus and Minus",
-  "story.name.c7-t6": "Two Captains, One Lever",
-  "story.name.c7-t7": "So Many Stairs",
-  "story.name.c7-t8": "Two Hearts, One Storm",
-  "story.name.c7-s2": "Sound Check",
+  "story.name.c7-t1": "Dính Chặt",
+  "story.name.c7-t2": "Sóng Điện",
+  "story.name.c7-t4": "Có Điện Rồi",
+  "story.name.c7-t5": "Dương Và Âm",
+  "story.name.c7-t6": "Hai Đội Trưởng, Một Cần Gạt",
+  "story.name.c7-t7": "Nhiều Bậc Thang Quá Trời",
+  "story.name.c7-t8": "Hai Trái Tim, Một Cơn Bão",
+  "story.name.c7-s2": "Thử Âm Thanh",
   "story.ch7.previously.hum":
     "Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.",
   "story.ch7.previously.count": "Sáu Thú Giữ Nốt đã đúng nốt trở lại.",
@@ -266,26 +266,25 @@ const lines: Lines<typeof storyC7> = {
     "Coilemur: Nam Châm Điện! Mọi người ôm nhau cái nào!",
   "story.line.c7Mine": "Voltkit: Xẹt! Cái này của mình!",
   "story.keeper.outOfSync": "{title} · LỆCH NHỊP",
-  "story.why.c7-t1": "Voltkit wants to lead. Win, and you lead the way.",
+  "story.why.c7-t1": "Voltkit muốn dẫn đường. Bạn thắng thì bạn dẫn.",
   "story.why.c7-t2":
-    "The surge woke every Echo in the street. Get through them.",
-  "story.why.c7-t4":
-    "Two Echoes sit by the tram's pole. Clear the roof and start it.",
+    "Sóng điện đánh thức hết Echo trên phố. Vượt qua tụi nó đi.",
+  "story.why.c7-t4": "Hai Echo chiếm mái trạm. Hạ tụi nó để tàu điện chạy lại.",
   "story.why.c7-t5":
-    "An Echo guards the way with the Twins' trick. Mind the marks.",
-  "story.why.c7-s2":
-    "The band's front row is all Echoes. Give it its show back.",
+    "Echo chặn đường biết chiêu của Cặp Song Sinh. Để ý dấu dương, âm.",
+  "story.why.c7-s2": "Hàng ghế đầu toàn là Echo. Giúp ban nhạc diễn lại đi.",
   "story.why.c7-t6":
-    "Two Echo Captains hold the lever that lights the stair. Take it.",
-  "story.why.c7-t7": "Every shout shakes Echoes off the Ring. Climb past them.",
+    "Hai Đội trưởng Echo giữ cần gạt bật đèn cầu thang. Giành lấy đi.",
+  "story.why.c7-t7":
+    "Cặp Song Sinh cứ la là Echo rớt xuống. Vượt qua mà leo lên.",
   "story.why.c7-t8":
-    "Fizz and Crackle can't hear each other. Get them on one beat.",
+    "Fizz với Crackle không nghe được nhau. Giúp hai đứa chung nhịp.",
   "story.win.c7-t8":
-    "Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times.",
+    "Làm cả hai đuối sức. Rồi đánh Fizz đúng lúc dải sét sáng nhất, đủ ba lần.",
   "story.sofar.c7.one":
-    "Fizz and Crackle couldn't hear each other. Now they keep one beat.",
+    "Fizz và Crackle từng không nghe được nhau. Giờ cả hai đã chung một nhịp.",
   "story.sofar.c7.two":
-    "Something answered the seventh note. It came from where you first set out.",
+    "Có gì đó đáp lại nốt thứ bảy. Nó vọng tới từ nơi bạn bắt đầu chuyến đi.",
   "story.encore.c7-t8": "Cặp Song Sinh đánh đau hơn 45%.",
 };
 export default lines;

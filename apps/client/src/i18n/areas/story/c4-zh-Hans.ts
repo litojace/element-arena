@@ -155,6 +155,9 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t6": "Mystowl知道你会怎么做。那就换个做法。",
   "story.why.c4-t7": "别让噩梦碰到麻糬。守一整晚。",
   "story.why.c4-t8": "穿过它的梦。带好同伴，看好点心。",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "先消耗Snoozaku的体力。等它做梦时，按顺序踩符文，同伴会跟着你。",
   "story.sofar.c4.one": "四只守音兽都说“不是我”。那就是别的什么东西。",
   "story.sofar.c4.two": "我们叫它错音，要去把它找出来。Mystowl却不说话了。",
   "story.name.c4-t1": "一眨眼",

@@ -1,7 +1,7 @@
 /** Korean: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
+import { c3ToTranslate } from "./c3-to-translate";
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { c3ToTranslate } from "./c3-to-translate";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
@@ -34,8 +34,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.witnesses": "저는 Shadopus예요. 팔은 여덟, 목격자는 없음.",
   "story.ch3.row.game":
     "분신들이 놀재요. 모두의 얼굴을 바꿔 놓을 테니 자기를 찾아보래요.",
-  "story.ch3.gardener.stay":
-    "휴, 제 얼굴로 돌아왔네요. 제 불빛 안에 있어요. 여기선 다들 길을 잃거든요.",
+  "story.ch3.gardener.stay": "제 불빛 안에 있어요. 여기선 다들 길을 잃거든요.",
   "story.ch3.gardener.evenTheMaze": "미로도 길을 잃어요.",
   "story.ch3.gardener.ask":
     "실례해요. 혹시 그 정원사예요? 오래전에 울림을 고친?",
@@ -43,9 +42,13 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "정원사는 정원사죠! 울타리 나무를 다듬어요. 거의 다 고양이 모양으로요.",
   "story.ch3.gardener.wheelbarrow":
     "울림을 고쳐요? 전 손수레도 못 고쳐요. 찾는 건 그 나이 많은 정원사겠네요.",
-  "story.ch3.gardener.forgets": "뭘 심고는 어디 심었는지 잊어버려요.",
+  "story.ch3.gardener.forgets":
+    "그 나이 많은 정원사는 뭘 심고는 어디 심었는지 잊어버려요.",
   "story.ch3.gardener.favorite":
     "이 고양이들은 Inkpurr 거예요. 이젠 어느 걸 제일 좋아했는지도 모른대요.",
+  "story.ch3.gardener.meAgain": "휴, 제 얼굴로 돌아왔네요.",
+  "story.ch3.gardener.oneInTheMaze":
+    "정원사를 찾아요? 미로에 한 명 있어요. 가요!",
   "story.ch3.maze.smudging": "저 분신 봐요. 가장자리가 번지고 있어요.",
   "story.ch3.maze.notFun":
     "저는 재미로 숨어요. Inkpurr는 재미있어서 숨는 게 아니에요.",
@@ -53,7 +56,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "그러니 쫓지 마요. 지붕 위에 숨으면 알아서 찾아올 거예요.",
   "story.ch3.maze.grinning": "진짜는 히죽거리지 않을 거예요. 그걸 찾아요.",
   "story.ch3.wick.kettle":
-    "주전자 데우던 불로 등을 켤게요. 근데 에코가 불 켜진 창문을 좋아해요.",
+    "화덕 불로 등을 켤 수 있어요. 근데 에코가 불 켜진 창문을 좋아해요.",
   "story.ch3.wick.lostOnes":
     "제가 보려고 켜는 게 아니에요. 길 잃은 이가 저를 찾으라고 켜는 거예요.",
   "story.ch3.wick.huh": "…그렇군요.",
@@ -85,6 +88,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gate.lantern": "밝은 칸에 서 있어요. 랜턴은 제가 들게요.",
   "story.ch3.gate.didntRun": "끝까지 들고 있었어요. “왁”도 안 했어요.",
   "story.ch3.gate.proud": "봤어요. 제 눈 전부로요.",
+  "story.ch3.gate.darkFirst":
+    "등불 마당이 제일 먼저 어두워졌어요. 진짜 Inkpurr는 분명 거기 있어요.",
+  "story.ch3.gate.bringMyLight": "그럼 제 불빛을 가져가요. 제가 앞장설게요.",
   "story.ch3.shadow.runny": "울림이 이상해지더니, 내 가장자리가 번졌어.",
   "story.ch3.shadow.spareMe":
     "그래서 예비용 나를 만들었어. 또 만들었어. 그러다 몇인지 잊어버렸어.",
@@ -98,6 +104,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.boat.didYouFind": "…정원사는 찾았어요?",
   "story.ch3.boat.aGardener":
     "정원사를 찾긴 했어요. 그 정원사는 아니고요. 고양이는 참 예뻤어요.",
+  "story.ch3.boat.keepLooking": "그럼 계속 찾아요. 배는 제가 맡을게요.",
   "story.ch3.yawn.thereYouAre": "…아. 거기 있었군요.",
   "story.ch3.kicker": "3장",
   "story.ch3.title": "그림자 있는 하나",
@@ -116,13 +123,21 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.moved":
     "분신들이 다 옮겨 놨어요. 다들 자기 집 문을 못 찾아요.",
   "story.ch3.row.thisOne": "이 문이에요. 거의 확실해요.",
+  "story.ch3.row.winThemBack": "이기면 얼굴을 돌려준대요. 준비됐어요?",
   "story.ch3.maze.title": "번졌다",
+  "story.ch3.maze.echoesOnRoof":
+    "지붕에 에코가 있어요! 먼저 대련하고, 안 웃는 쪽을 찾아요.",
   "story.ch3.wick.title": "등불지기",
   "story.ch3.wick.scared": "저는 등불지기예요. 어둠이 무서워요.",
   "story.ch3.wick.why": "그래서 등불지기가 됐어요.",
+  "story.ch3.wick.imWick": "저는 Wick이에요. 등불지기죠.",
+  "story.ch3.wick.guard": "창문 좀 지켜 줄래요? 잠깐이면 돼요.",
+  "story.ch3.wick.thanks": "불이 켜졌어요! 고마워요. 이제 덜 무서워요.",
   "story.ch3.teahouse.title": "쉿",
   "story.ch3.teahouse.which": "무슨 결말이요?",
   "story.ch3.teahouse.hush": "네. 그리고 쉿. 찻집 규칙이에요.",
+  "story.ch3.teahouse.oldFights":
+    "저건 옛 싸움이 남긴 에코예요. Inkpurr의 분신이 아니에요.",
   "story.ch3.workshop.title": "두고 간 것",
   "story.ch3.workshop.goodSide": "너무하네요. 그쪽보다 저쪽이 더 잘 나왔어요.",
   "story.ch3.roof.title": "길 잃은 아이",
@@ -132,6 +147,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.bitScary": "조금은 무서웠어요.",
   "story.ch3.roof.oh": "…아.",
   "story.ch3.roof.aBit": "조금요?!",
+  "story.ch3.roof.lamplighter": "봐요. 등불지기가 몇 개를 다시 켰어요.",
+  "story.ch3.roof.lostOnce":
+    "전에 미로에서 길을 잃었어요. 이걸 켜고 누가 오길 기다렸죠.",
   "story.ch3.yard.title": "어느 쪽?",
   "story.ch3.yard.welcome": "어서 와—",
   "story.ch3.yard.toThe": "—여기는—",
@@ -139,6 +157,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.whichOne": "우리 중에 누굴 찾아?",
   "story.ch3.yard.boo": "왁.",
   "story.ch3.yard.aww": "…귀여워라.",
+  "story.ch3.yard.shineTheLight":
+    "대답하지 마요. 불을 비춰요. 그림자가 있는 쪽이 진짜예요.",
   "story.ch3.shadow.title": "그림자는 딱 하나",
   "story.ch3.shadow.whichWasI": "…내가 어느 쪽이었지?",
   "story.ch3.shadow.copiesDont": "분신한테는 이게 없어요.",
@@ -148,6 +168,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.shadow.whatever": "그게 뭐든 간에—",
   "story.ch3.shadow.hidesBetter": "—우리보다 더 잘 숨어.",
   "story.ch3.shadow.veryGood": "우리도 진짜 잘 숨는데.",
+  "story.ch3.shadow.noNeedToHide": "우린 이제 안 숨어도 돼.",
+  "story.ch3.shadow.meNow": "고마워, 예비용 나들. 이젠 내가 나로 있을게.",
   "story.ch3.note.mi": "미~",
   "story.ch3.note.witnesses": "팔 여덟. 랜턴 여덟. 목격자 여러분, 안녕.",
   "story.ch3.note.oneShadow":
@@ -171,7 +193,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.rule.random.c3": "분신들이 캐릭터를 골라 줘요. 라운드마다 새로!",
   "story.rule.noUltimate.c3": "찻집 규칙: 궁극기 금지. 쉿!",
   "story.line.c3LanternUp": "Duskveil: 랜턴 걸었어요. 그림자를 찾아요.",
-  "story.line.c3Gone": "Shadopus: 뿅.",
+  "story.line.c3Gone": "Shadopus: 보이죠? 이제 안 보이죠.",
   "story.line.c3WhichOne": "Inkpurr: 어느 게—",
   "story.line.c3WhichOneIs": "Inkpurr: —어느 게 진짜—",
   "story.line.c3Me": "Inkpurr: —나야?",
@@ -180,14 +202,19 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3Another": "Duskveil: 하나 더 있어요. 언제나 하나 더 있어요.",
   "story.line.c3StepsIn": "Inkpurr가 빛 속으로 걸어 들어와요.",
   "story.why.c3-t1": "Duskveil이 겁주고 싶대요. 한번 해 보게 해 줘요.",
-  "story.why.c3-t2": "분신들이 모두의 얼굴을 바꿔요. 누가 되든 이겨 봐요.",
+  "story.why.c3-t2": "분신들이 얼굴을 바꿔 놨어요. 이기고 내 얼굴을 되찾아요.",
   "story.why.c3-s1": "Wick이 등을 켜는 동안 창문을 지켜요.",
-  "story.why.c3-t4": "Shadopus와 지붕에 숨어요. 웃지 않는 쪽을 찾아요.",
+  "story.why.c3-t4": "지붕에 에코가 있어요! 이긴 다음 안 웃는 고양이를 찾아요.",
   "story.why.c3-t5": "시끄러운 에코 둘. 조용한 찻집 하나. 궁극기 금지.",
   "story.why.c3-s2": "그림자가 혼자 가 버렸어요. 가서 데려와요.",
-  "story.why.c3-t7": "Duskveil의 얼굴을 한 에코. 이쪽은 진짜 무서워요.",
+  "story.why.c3-t7": "에코가 등불 마당의 문을 막고 있어요. 밝은 칸에 서요.",
   "story.why.c3-t8": "고양이 수십 마리. 그림자는 하나. 빛을 가져가요.",
   "story.encore.c3-t8": "Inkpurr의 공격이 60% 더 아파요.",
+  "story.name.c3-t1": "왁!",
+  "story.name.c3-t2": "나는 어느 쪽?",
+  "story.name.c3-t4": "숨바꼭질",
+  "story.name.c3-t5": "쉿. 찻집 규칙.",
+  "story.name.c3-t7": "문 앞의 손들",
   "story.sofar.c3.one":
     "Inkpurr는 분신 속에 숨다가 자기를 잃어버렸어요. 우리가 찾아냈어요.",
   "story.sofar.c3.two":
