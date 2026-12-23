@@ -5,6 +5,7 @@
 import { fartherBack, ROW } from "../backdrops/shallows-ground";
 import type { ComicPage } from "../comic-types";
 import { ORDER_ON_CHEST } from "./chapter-2";
+import { fallingSplash } from "./chapter-2-splash";
 
 /** Where the friends wait on the dry court (11), well behind the two. */
 const APART = 21;
@@ -381,20 +382,16 @@ export const TIDE_BACK: ComicPage[] = [
             at: 2450,
             over: 200,
           },
-          {
-            picture: "shallows-spray",
-            front: true,
+          // Still up when the king turns round in the water.
+          fallingSplash({
             spot: { x: 91, bottom: 7, height: 34 },
             at: 2280,
+            rises: 420,
+            dropsAt: 2700,
+            falls: 480,
+            narrow: 0.6,
             over: 200,
-            until: 2800,
-            grow: {
-              from: { x: 0.6, y: 0.2 },
-              about: { x: 91, y: 93 },
-              at: 2280,
-              ms: 420,
-            },
-          },
+          }),
         ],
         actors: [
           {

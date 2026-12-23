@@ -2,6 +2,7 @@
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor, PictureProp } from "../comic-types";
 import { chapter2 } from "./chapter-2";
+import { fallingSplash } from "./chapter-2-splash";
 
 /** On its idol's steps, the idol's frills behind its own. */
 const TIDELOTL_AT = { x: 55, bottom: 15, height: 49 } as const;
@@ -52,39 +53,23 @@ const wave = (x: number, height: number): PictureProp => ({
   },
 });
 
-/** How far the splash drops when it falls, in percent of the panel. */
-const SPLASH_DROP = 84;
-
 /**
  * The water it surges out of: high and wide enough to hide all of it, so it
- * is there when the water falls. It shoots up from the floor, stands, then
- * drops out of the frame, which bares the king from the brow down. Its own
- * place is where it has fallen to: it slides there from where it stood.
+ * is there when the water falls.
  */
-const SPLASH: PictureProp = {
-  picture: "shallows-spray",
-  front: true,
+const SPLASH = fallingSplash({
   spot: {
     x: TIDELOTL_AT.x,
-    bottom: TIDELOTL_AT.bottom - 3 - SPLASH_DROP,
+    bottom: TIDELOTL_AT.bottom - 3,
     height: 82,
   },
   at: 560,
+  rises: 500,
+  dropsAt: 1160,
+  falls: 640,
+  narrow: 0.7,
   over: 260,
-  until: 1600,
-  grow: {
-    from: { x: 0.7, y: 0.15 },
-    about: { x: TIDELOTL_AT.x, y: 90 + SPLASH_DROP },
-    at: 560,
-    ms: 500,
-  },
-  slide: {
-    from: { x: 0, y: -SPLASH_DROP },
-    at: 1160,
-    ms: 640,
-    falls: true,
-  },
-};
+});
 
 export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
   {
@@ -135,16 +120,16 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             who: "tidelotl",
             line: "story.ch2.idol.halt",
             voice: "shout",
-            left: 4,
-            right: 14,
+            left: 5,
+            right: 70,
             top: 4,
             at: 2400,
           },
           {
             who: "tidelotl",
             line: "story.ch2.idol.out",
-            left: 4,
-            right: 14,
+            left: 22,
+            right: 52,
             top: 20,
             at: 3600,
           },
