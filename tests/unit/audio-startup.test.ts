@@ -456,6 +456,20 @@ it("launch's warm-up never drops the song a match has asked for", async () => {
   for (const duel of PVP_SONGS) expect(audio.decoded()).not.toContain(duel);
 });
 
+it("moving the music slider in a raid keeps the raid's song", async () => {
+  allowed = true;
+  const audio = recorded();
+  audio.start();
+  for (let i = 0; i < 6; i++) await flush();
+  audio.prepare(["raid"]);
+  audio.setTheme("raid");
+  await flush();
+  expect(audio.decoded()).toContain("raid");
+  audio.set("music", 0.3);
+  for (let i = 0; i < 6; i++) await flush();
+  expect(audio.decoded()).toContain("raid");
+});
+
 /** An AudioManager whose recorded sounds are noted as they are fetched. */
 function withSounds() {
   const fetched: string[] = [];
