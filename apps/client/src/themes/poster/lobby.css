@@ -441,17 +441,18 @@
 /* Alone, a champion's aura is in sight whole, its front edge too: the
    lowest (the storm cloud under Wombolder) reaches 8.4% of the fighter's
    frame past the frame's bottom, and the plate cut it there. So the plate
-   stands 6 px lower, its tags on PLAY's bottom line, and the fighter up to 6%
-   of its frame higher, in the frame's empty top band (11%): on a phone only
-   what clears the plate by 2 px, so its feet stay well on the den's rug.
-   --floor lifts what stands beside it as much. Nothing is smaller. */
+   stands 6 px lower, its tags on PLAY's bottom line, and a fighter that wears
+   an aura (.has-aura, lobby-screen.ts) up to 6% of its frame higher, in the
+   frame's empty top band (11%): on a phone only what clears the plate by
+   2 px, so its feet stay on the den's rug. --floor lifts what stands beside
+   it as much. Without an aura nothing is lifted. Nothing is smaller. */
 :root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-stage {
   bottom: var(--lobby-bottom);
 }
 :root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-nameplate {
   margin-top: 6px;
 }
-:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-party > * {
+:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-party.has-aura > * {
   --lift: max(
     0px,
     min(
@@ -463,7 +464,7 @@
 }
 :root[data-ui="poster"]
   .lobby-layer:not(.is-folded)
-  .lobby-party
+  .lobby-party.has-aura
   > .lobby-fighter {
   top: calc(-1 * var(--lift));
 }
