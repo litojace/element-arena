@@ -148,7 +148,8 @@ export function breakingWave(
   if (Math.cos(lane.angle) < 0) order.reverse();
   // Rolling toward the camera its face shows; away from it, its back does.
   const strips = Array.from({ length: LAST }, (_, i) => i),
-    toward = Math.sin(lane.angle);
+    toward = Math.sin(lane.angle),
+    tones = STRIPS.map((tone) => tone(color));
   if (toward < -0.05) strips.reverse();
   for (const i of order) {
     const a = slices[i],
@@ -157,13 +158,12 @@ export function breakingWave(
       g = fx.stand(ground - pose.high);
     // Under the lip first, then the lip and the back over it.
     for (const s of strips) {
-      const color2 = STRIPS[s](color),
-        [p, q, r, t] = [a.pts[s], b.pts[s], b.pts[s + 1], a.pts[s + 1]],
+      const [p, q, r, t] = [a.pts[s], b.pts[s], b.pts[s + 1], a.pts[s + 1]],
         // Broad lights that slide along it, never a facet of its own.
         light = 0.13 * Math.sin(i * 0.8 + s * 0.35 + pose.time * 4 + pose.seed);
       g.fillStyle(
         mixColour(
-          color2,
+          tones[s],
           light > 0 ? WATER.white : WATER.deep,
           Math.abs(light),
         ),
@@ -172,7 +172,7 @@ export function breakingWave(
         .fillTriangle(p.x, p.y, q.x, q.y, r.x, r.y)
         .fillTriangle(p.x, p.y, r.x, r.y, t.x, t.y);
     }
-    laces(g, a, b, i, pose, alpha);
+    if (fx.lavish) laces(g, a, b, i, pose, alpha);
     rims(g, a, b, toward, alpha);
     if (toward > -0.5) lipFoam(g, a, b, i, pose, alpha);
   }

@@ -122,8 +122,9 @@ function windup(
     open = ease(Math.min(1, k * 1.3)),
     floor = y - 12;
   slit(fx, x, floor, 24 + 22 * open, open);
-  // Cold light stands out of it, and the hood's tip comes up behind.
-  fx.glow(x, floor - 12, 16 + 26 * k, WRAITH.cold, 0.25 + 0.3 * k);
+  // Cold light lies round it, off Duskveil's face, and the hood's tip comes
+  // up behind.
+  fx.glow(x, floor, 24 + 34 * k, WRAITH.cold, 0.25 + 0.3 * k, true);
   const up = smoothstep(0.35, 1, k);
   if (up > 0)
     wraithFigure(
@@ -139,7 +140,8 @@ function windup(
   if (fx.lavish)
     fx.trail("wraith-call", 0.05, () =>
       fx.burst({
-        x: x + (Math.random() * 2 - 1) * 40,
+        // Up either side of its head.
+        x: x + (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 18),
         y: floor,
         z: 2,
         count: 1,
@@ -232,7 +234,9 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     s = fx.reduced || bow.down > 0.2 ? undefined : sweeping(z, born + t);
   if (s === undefined) carried(fx.stand(z.y - 17), p, bow.light);
   else sweep(fx, z, p, s, bow.light);
-  hoodLight(fx, z.y - 17, p, bow);
+  // Its light comes on once the hood has climbed clear of Duskveil's head.
+  const clear = smoothstep(0.65, 1, up);
+  hoodLight(fx, z.y - 17, p, { ...bow, light: bow.light * clear });
   if (fx.lavish)
     fx.trail(`wr${z.id}`, 0.09, () =>
       fx.burst({
@@ -402,21 +406,25 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   const fx = fxFor(scene);
   fx.ultimate(color, 900, true);
   fx.shake(200, 0.004);
-  fx.burst({
-    x,
-    y: y - 12,
-    z: 6,
-    count: 14,
-    kind: "mote",
-    color: [WRAITH.cold, WRAITH.rim],
-    speed: [20, 90],
-    up: [140, 300],
-    life: [0.6, 1],
-    size: [1.4, 2.4],
-    drag: 1.8,
-  });
+  // Out of the slit's two ends, clear of Duskveil's face between them.
+  for (const side of [-1, 1])
+    fx.burst({
+      x: x + 34 * side,
+      y: y - 12,
+      z: 6,
+      count: 7,
+      kind: "mote",
+      color: [WRAITH.cold, WRAITH.rim],
+      angle: side > 0 ? 0 : Math.PI,
+      spread: 1.2,
+      speed: [20, 90],
+      up: [140, 300],
+      life: [0.6, 1],
+      size: [1.4, 2.4],
+      drag: 1.8,
+    });
   shot(fx.reduced ? 200 : 480, (k) => {
-    fx.glow(x, y - 24, 34, WRAITH.cold, 0.4 * (1 - k));
+    fx.glow(x, y - 12, 44, WRAITH.cold, 0.4 * (1 - k), true);
     if (fx.reduced) return;
     // Cold air rolls out of the slit over the floor.
     const r = 40 + 62 * ease(k);

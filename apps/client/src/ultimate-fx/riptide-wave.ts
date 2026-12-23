@@ -12,6 +12,7 @@ import {
   type G,
 } from "../fx-kits";
 import { WATER, breakingWave, onLane, type Lane } from "./breaking-wave";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { drawnMemory } from "./drawn-memory";
 import { SQ } from "./solids";
 
@@ -144,13 +145,18 @@ function windup(
   fx.glow(x, y - 12, 22 + k * 20, color, 0.3 + k * 0.3);
 }
 
+/** The lines of foam of a few waves, for Low. */
+const stills = new StillDrawings<string>(60);
+
 /**
  * One line of foam across the lane. Each bends against the next, so together
  * they are the net that a wave leaves on sand. It is broken where it has
  * run dry.
  */
 function lace(
-  fx: Fx,
+  g: G,
+  /** Loops across it. */
+  cells: number,
   l: Lane,
   i: number,
   step: number,
@@ -159,10 +165,9 @@ function lace(
   width: number,
   seed: number,
 ) {
-  const cells = fx.lavish ? 5 : 3,
-    each = 8,
+  const each = 8,
     n = cells * each;
-  fx.floorSolid.lineStyle(width, WATER.foam, alpha);
+  g.lineStyle(width, WATER.foam, alpha);
   for (let c = 0; c < cells; c++) {
     if (hash(i * 7.3 + c * 3.1 + seed) < 0.25) continue;
     const pts = Array.from({ length: each + 1 }, (_, m) => {
@@ -180,7 +185,7 @@ function lace(
         (s * 2 - 1) * half,
       );
     });
-    fx.floorSolid.strokePoints(pts, false);
+    g.strokePoints(pts, false);
   }
 }
 
@@ -248,7 +253,39 @@ function wake(fx: Fx, l: Lane, z: Zone, front: number, alpha: number) {
       .fillStyle(mixColour(z.color, WATER.deep, 0.35), 0.34 * wet)
       .fillPoints(quad, true);
     if (fx.reduced) continue;
-    lace(fx, l, i, step, half, 0.7 * wet, 3 * (1 - 0.6 * age), z.id);
+    if (fx.lavish)
+      lace(
+        fx.floorSolid,
+        5,
+        l,
+        i,
+        step,
+        half,
+        0.7 * wet,
+        3 * (1 - 0.6 * age),
+        z.id,
+      );
+    else
+      // On Low it only fades: drawn once, not anew as it dries.
+      stills.put(
+        fx.floorSolid,
+        `${z.id} ${i} ${l.angle} ${l.half}`,
+        l.x,
+        l.y,
+        0.7 * wet,
+        (g, alpha) =>
+          lace(
+            g,
+            3,
+            { ...l, x: 0, y: 0 },
+            i,
+            step,
+            l.half * 0.92,
+            alpha,
+            2.2,
+            z.id,
+          ),
+      );
   }
 }
 

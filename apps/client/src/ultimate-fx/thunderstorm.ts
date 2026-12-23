@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../animation/fade-curves";
+import { inBackOf } from "../fx-bits/around";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,
@@ -441,7 +442,8 @@ function windup(
         0,
         n,
       ),
-      lay = fx.stand(py);
+      // Behind Voltkit, all of them: never across its face.
+      lay = fx.stand(Math.min(py, inBackOf(y)));
     strokePieces(lay, line, 5, INK, 0.4 * show);
     strokePieces(lay, line, 2.4, mixColour(color, WHITE, 0.35), show);
   }

@@ -35,8 +35,9 @@ const INK = 0x16301d;
 const CORAL = 0xff7d68;
 const LIME = 0xe2ffa6;
 
-/** The hedge's clumps, two sizes of it, and the flowers' heads. */
-const stills = new StillDrawings<string>(180);
+/** The hedge's clumps, two sizes of it, the flowers' heads, a bed, Low's grass. */
+const stills = new StillDrawings<string>(260);
+const HERE: Pt = { x: 0, y: 0 };
 
 /** Where a plant stands: angle, share of the way out, and its own number. */
 interface Spot {
@@ -107,6 +108,21 @@ function tuft(g: G, at: Pt, n: number, up: number, sway: number, alpha = 1) {
   blade(g, { x: at.x - 3, y: at.y }, 2.6, h * 0.8, sway - 5, tone, alpha);
   blade(g, { x: at.x + 3, y: at.y }, 2.6, h * 0.75, sway + 6, tone, alpha);
   blade(g, at, 2.6, h, sway, mixColour(tone, LIT, 0.45), alpha);
+}
+
+/** On Low a tuft is drawn once and grows by stretching: it doesn't sway. */
+function stillTuft(g: G, at: Pt, n: number, up: number, alpha = 1) {
+  if (up <= 0.02) return;
+  stills.put(
+    g,
+    `tuft ${n}`,
+    at.x,
+    at.y,
+    alpha,
+    (g, alpha) => tuft(g, HERE, n, 1, 0, alpha),
+    1,
+    up,
+  );
 }
 
 function fern(g: G, at: Pt, n: number, up: number, sway: number, alpha = 1) {
@@ -247,15 +263,28 @@ function hedgeEdge(g: G, at: Pt, size: number, up: number, alpha: number) {
   );
 }
 
-/** A clump and its ink edge as they stand once they are up: still. */
-function grownHedge(fx: Fx, at: Pt, n: number, size: number, alpha: number) {
+/**
+ * A clump and its ink edge, drawn once: still where they stand grown, and on
+ * Low stretched to the size they have on their way up and down.
+ */
+function stillHedge(
+  fx: Fx,
+  at: Pt,
+  n: number,
+  size: number,
+  alpha: number,
+  wider = 1,
+  higher = 1,
+) {
   stills.put(
     fx.stand(at.y - 16),
     `edge ${size}`,
     at.x,
     at.y,
     alpha,
-    (g, alpha) => hedgeEdge(g, { x: 0, y: 0 }, size, LOW, alpha),
+    (g, alpha) => hedgeEdge(g, HERE, size, LOW, alpha),
+    wider,
+    higher,
   );
   stills.put(
     fx.stand(at.y),
@@ -263,7 +292,9 @@ function grownHedge(fx: Fx, at: Pt, n: number, size: number, alpha: number) {
     at.x,
     at.y,
     alpha,
-    (g, alpha) => hedge(g, { x: 0, y: 0 }, n, size, LOW, alpha),
+    (g, alpha) => hedge(g, HERE, n, size, LOW, alpha),
+    wider,
+    higher,
   );
 }
 
@@ -279,25 +310,41 @@ interface Growth {
   hedgeDown: number;
   now: number;
 }
-function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
-  const alive = 1 - s.wilt,
-    alpha = 1 - smoothstep(0.55, 1, s.wilt),
-    ground = fx.ground,
-    out = r * Math.min(1, s.spread * 1.1);
-  // The bed: turned soil at its rim, turf over it, lighter toward the light.
-  ground
-    .fillStyle(SOIL, 0.8 * alpha)
-    .fillEllipse(at.x, at.y, out * 2, out * 2 * SQ, 64);
-  ground
-    .fillStyle(mixColour(TURF, SOIL, 0.42), 0.92 * alpha)
-    .fillEllipse(at.x, at.y, out * 1.93, out * 1.93 * SQ, 64);
+/** The bed: turned soil at its rim, turf over it, lighter toward the light. */
+function bedOfTurf(g: G, at: Pt, r: number, spread: number, alpha: number) {
+  const out = r * Math.min(1, spread * 1.1);
+  g.fillStyle(SOIL, 0.8 * alpha).fillEllipse(
+    at.x,
+    at.y,
+    out * 2,
+    out * 2 * SQ,
+    64,
+  );
+  g.fillStyle(mixColour(TURF, SOIL, 0.42), 0.92 * alpha).fillEllipse(
+    at.x,
+    at.y,
+    out * 1.93,
+    out * 1.93 * SQ,
+    64,
+  );
   for (let i = 0; i < 16; i++) {
     const p = onRing(at.x, at.y, out * (0.2 + 0.6 * hash(i * 7)), i * 2.4),
-      w = r * (0.2 + 0.2 * hash(i + 4)) * s.spread;
-    ground
-      .fillStyle(i % 3 ? TURF : mixColour(SOIL, TURF, 0.35), 0.45 * alpha)
-      .fillEllipse(p.x, p.y, w * 2, w * 1.1, 20);
+      w = r * (0.2 + 0.2 * hash(i + 4)) * spread;
+    g.fillStyle(
+      i % 3 ? TURF : mixColour(SOIL, TURF, 0.35),
+      0.45 * alpha,
+    ).fillEllipse(p.x, p.y, w * 2, w * 1.1, 20);
   }
+}
+
+function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
+  const alive = 1 - s.wilt,
+    alpha = 1 - smoothstep(0.55, 1, s.wilt);
+  if (s.spread === 1)
+    stills.put(fx.ground, `bed ${r}`, at.x, at.y, alpha, (g, alpha) =>
+      bedOfTurf(g, HERE, r, 1, alpha),
+    );
+  else bedOfTurf(fx.ground, at, r, s.spread, alpha);
   // The hedge's shade on the floor, to the lower right.
   floorArc(
     fx.floorSolid,
@@ -324,13 +371,18 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
       foot = onRing(at.x, at.y, inset, p.a),
       g = fx.stand(foot.y),
       sway = Math.sin(s.now / 420 + p.n * 1.7 + foot.x / 60) * 2.4;
-    if (p.kind === "tuft") tuft(g, foot, p.n, up, sway, alpha);
+    if (p.kind === "tuft" && !fx.lavish) stillTuft(g, foot, p.n, up, alpha);
+    else if (p.kind === "tuft") tuft(g, foot, p.n, up, sway, alpha);
     else if (p.kind === "fern") fern(g, foot, p.n, up, sway, alpha);
     else if (p.kind === "hedge" && up === 1)
-      grownHedge(fx, foot, p.n, size, alpha);
+      stillHedge(fx, foot, p.n, size, alpha);
     else if (p.kind === "hedge") {
       // Small, a clump is a small bush, not a big one pressed flat.
       const wide = Math.min(1, 0.3 + 0.7 * up);
+      if (!fx.lavish) {
+        stillHedge(fx, foot, p.n, size, alpha, wide, up);
+        continue;
+      }
       hedgeEdge(
         fx.stand(foot.y - 16),
         foot,
@@ -370,7 +422,8 @@ export function gardenWindup(
 function shoots(fx: Fx, at: Pt, r: number, up: (i: number) => number) {
   for (let i = 0; i < 40; i++) {
     const p = onRing(at.x, at.y, r - 4, (i * TAU) / 40);
-    tuft(fx.stand(p.y), p, i, 0.75 * up(i), 0);
+    if (fx.lavish) tuft(fx.stand(p.y), p, i, 0.75 * up(i), 0);
+    else stillTuft(fx.stand(p.y), p, i, 0.75 * up(i));
   }
 }
 
