@@ -11,6 +11,7 @@ import {
   type G,
   type Shot,
 } from "../fx-kits";
+import { fillQuad } from "../graphics-list/band-shape";
 import { drawnMemory } from "./drawn-memory";
 import { floorEdge } from "./floor-edge";
 import { inkPool, type InkSpill } from "./ink-pool";
@@ -46,6 +47,52 @@ function roots(a: Ability, x: number, y: number, angle: number) {
   });
 }
 
+/** How far in from its straight sides the dusk is at its full strength. */
+export const DUSK_IN = 34;
+/**
+ * Dusk over the slice of floor it takes from. It comes in softly from the
+ * straight sides, which run through the caster: a hard one looks like a cut
+ * across its body. The round side is hard, under the edge drawn on it.
+ */
+export function duskOver(
+  g: G,
+  { x, y, r, angle, half }: Pick<InkSpill, "x" | "y" | "r" | "angle" | "half">,
+  alpha: number,
+) {
+  const on = (way: number, d: number) =>
+      [x + Math.cos(way) * d, y + Math.sin(way) * d] as const,
+    // The same slice, its sides moved in: where they meet, and where they end.
+    inner = half - Math.asin(DUSK_IN / r),
+    tip = on(angle, DUSK_IN / Math.sin(half));
+  g.fillStyle(ARM.ink, alpha)
+    .beginPath()
+    .moveTo(...tip)
+    .arc(x, y, r, angle - inner, angle + inner)
+    .closePath()
+    .fillPath();
+  for (const side of [-1, 1]) {
+    // The plain style first: Phaser's Canvas renderer knows no other.
+    g.fillStyle(ARM.ink, alpha / 2).fillGradientStyle(
+      ARM.ink,
+      ARM.ink,
+      ARM.ink,
+      ARM.ink,
+      0,
+      0,
+      alpha,
+      alpha,
+    );
+    fillQuad(
+      g,
+      x,
+      y,
+      ...tip,
+      ...on(angle + side * inner, r),
+      ...on(angle + side * half, r),
+    );
+  }
+}
+
 /** The floor it takes from: dusk over all of it, and its true edge. */
 function reachEdge(
   fx: Fx,
@@ -62,8 +109,7 @@ function reachEdge(
     to = angle + half,
     g = fx.floorSolid;
   fx.essential(() => {
-    g.fillStyle(ARM.ink, dusk * alpha).slice(x, y, a.range, from, to);
-    g.fillPath();
+    duskOver(g, { x, y, r: a.range, angle, half }, dusk * alpha);
     for (const [width, tone, share] of [
       [6.5, ARM.ink, 0.5],
       [3.5, color, 1],
