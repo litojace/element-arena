@@ -17,7 +17,10 @@ import {
   drawRing,
   wreath,
 } from "../../apps/client/src/boss-skills/lumiwick/ring";
-import { sealWarning } from "../../apps/client/src/boss-skills/lumiwick/seal";
+import {
+  drawSealBreak,
+  sealWarning,
+} from "../../apps/client/src/boss-skills/lumiwick/seal";
 import {
   drawBurning,
   drawSet,
@@ -25,7 +28,10 @@ import {
 } from "../../apps/client/src/boss-skills/lumiwick/wax";
 import cells from "../../apps/client/src/boss-skills/sheets/lumiwick.json";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
-import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
+import {
+  ON_FLOOR_DRAWING,
+  type Stage,
+} from "../../apps/client/src/boss-skills/kit/stage";
 import { cast, type Flat, pictured } from "./boss-skills-stage";
 
 const patch = (more: object = {}) => ({
@@ -180,6 +186,32 @@ describe("what it stands up", () => {
       "candle-2",
       "candle-4",
     ]);
+  });
+  it("keeps the stamped seal whole, on top of the wax that fills its circle", () => {
+    const flat = { circles: [], boxes: [] } as Flat;
+    for (const age of [0.05, 0.5, 0.9]) {
+      const { placed } = draw({}, (s) =>
+        drawSealBreak(s, {
+          cast: cast("heat-mark", { x: 700, y: 500, radius: 140 }),
+          age,
+          landed: 10 - age,
+          kept: {},
+        }),
+      );
+      const seals = named(placed, "seal");
+      expect(seals).toHaveLength(1);
+      expect(seals[0].alpha).toBeGreaterThan(0.3);
+      expect(seals[0].depth).toBeGreaterThanOrEqual(ON_FLOOR_DRAWING);
+    }
+    pictured(false, { boss: "emberwing", flat }, (s) =>
+      drawSealBreak(s, {
+        cast: cast("heat-mark", { x: 700, y: 500, radius: 140 }),
+        age: 0.05,
+        landed: 9.95,
+        kept: {},
+      }),
+    );
+    expect(flat.circles).toContainEqual({ x: 700, y: 500, r: 140 });
   });
   it("lands the dart in a crown at the end of its lane", () => {
     const { placed } = draw({}, (s) =>

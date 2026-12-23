@@ -1,13 +1,14 @@
 // Heat Mark: a seal of red wax stamped under a raider, with a candle at its
-// edge that burns down as the time runs out. Then the seal melts and floods
-// all of its circle, and flames stand up round the rim.
+// edge that burns down as the time runs out. Then the candle's wax floods all
+// of its circle round the stamped seal, and flames stand up along the rim. The
+// flood is amber, never the seal's red: red wax run out would look like blood.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { BossCast } from "../../boss-performance";
 import { digit } from "../../lumiwick-attack-fx";
 import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { blend, clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
-import { LYING, type Stage } from "../kit/stage";
+import { LYING, ON_FLOOR_DRAWING, type Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
 import { drawBeads, drawFlame } from "./lantern";
 import { LANTERN } from "./palette";
@@ -15,6 +16,8 @@ import { LANTERN } from "./palette";
 export const SEAL_LIFE = 1.5;
 /** How long it takes to come down (s). */
 const STAMPS = 0.16;
+/** How big the seal is as it is stamped, and once it is struck. */
+const SEAL = { warned: 1.23, struck: 1.4 };
 /** The candle's top as painted, tall and burnt down (px). */
 const CANDLE = { tall: 68, burnt: 12 };
 
@@ -58,12 +61,14 @@ const puddle = (x: number, y: number, r: number, wave: number, seed: number) =>
       R = r + wave * (Math.sin(a * 5 + seed) + 0.6 * Math.sin(a * 9 - seed));
     return { x: x + Math.cos(a) * R, y: y + Math.sin(a) * R };
   });
-/** The seal run out over all of its circle, `set` from hot (0) to dull (1). */
+/** Wax that has set: dull and cold. */
+const COLD = 0x5d5149;
+/** The candle's wax over all of the circle, `set` from hot (0) to dull (1). */
 function drawMelted(stage: Stage, c: BossCast, set: number, left: number) {
   const g = stage.fx.floorSolid,
     { x, y, radius: R } = c,
-    [deep, body, bright, light] = LANTERN.seal,
-    cool = (color: number) => blend(color, 0x3a2a2e, set * 0.72);
+    [deep, body, bright, light] = LANTERN.melt,
+    cool = (color: number) => blend(color, COLD, set * 0.85);
   g.fillStyle(cool(deep), 0.92 * left).fillCircle(x, y, R);
   // Its round lip, lit from the upper left; then the wax inside of it.
   g.fillStyle(cool(bright), left).fillPoints(
@@ -91,13 +96,15 @@ function drawMelted(stage: Stage, c: BossCast, set: number, left: number) {
 export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
   const { cast: c, age, kept } = hit,
     left = leftOf(age, clearsAt(hit, stage.state));
-  // All of its circle at once; what is left of the seal goes under in it.
-  drawMelted(stage, c, smooth((age - 0.35) / 0.4), left);
+  const set = smooth((age - 0.35) / 0.4);
+  // All of its circle at once; the seal stays in it, its stamp still sharp.
+  drawMelted(stage, c, set, left);
   stage.put("seal-0", c.x, c.y, 0, {
-    scale: 1.2 + 0.5 * easeOut(age / 0.25),
-    alpha: 1 - smooth(age / 0.22),
+    scale: SEAL.warned + (SEAL.struck - SEAL.warned) * easeOut(age / 0.2),
+    alpha: left,
+    tint: blend(0xffffff, 0x7d7072, set),
     turn: hash(c.id) - 0.5,
-    depth: LYING + 0.002,
+    depth: ON_FLOOR_DRAWING,
   });
   const n = stage.low ? 7 : 12,
     high = smooth(age / 0.07) * (1 - smooth((age - 0.28) / 0.34));

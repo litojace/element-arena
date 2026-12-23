@@ -30,6 +30,8 @@ export interface Put {
 }
 /** Over the painted court, under every mark on the floor (fx.floorSolid). */
 export const LYING = 0.27;
+/** Lying on what fx.floorSolid drew on the floor (0.28), under all that stands. */
+export const ON_FLOOR_DRAWING = 0.281;
 /** Over the painted court, under the raised pieces on it (an island). */
 export const UNDER_PIECES = -0.002;
 /** A step in front of or behind something, too small to pass anyone. */
