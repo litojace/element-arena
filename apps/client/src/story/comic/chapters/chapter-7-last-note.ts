@@ -2,6 +2,7 @@
  * Chapter 7's end, right after its thanks: the clue, the note, what answered
  * it, and the way back, the whole hunt together. It leads into the finale.
  */
+import { nextChapterPage } from "../comic-caption";
 import type { Comic, ComicActor } from "../comic-types";
 import { HUM_BEFORE_THE_ANSWER } from "../cues/notes";
 import { noteBack } from "../hum-so-far";
@@ -193,7 +194,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
       ],
     },
     {
-      // Side by side, over everyone.
+      // Side by side, over everyone. Auralynx comes up for what it came to town
+      // to hear (chapter-7-listen.ts): it is there when something answers.
       id: "listen-now",
       panels: [
         {
@@ -213,19 +215,27 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 33, bottom: 14, height: 24 },
+              spot: { x: 33, bottom: 17.5, height: 24 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "up",
-              spot: { x: 51, bottom: 14, height: 24 },
+              spot: { x: 51, bottom: 17.5, height: 24 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "up",
-              spot: { x: 61, bottom: 14, height: 21 },
+              spot: { x: 61, bottom: 17.5, height: 21 },
+            },
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              walkIn: { from: 34, ms: 2200 },
+              spot: { x: 72, bottom: 17.5, height: 24 },
             },
           ],
           bubbles: [
@@ -348,25 +358,25 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 38, bottom: 14, height: 24 },
+              spot: { x: 38, bottom: 17.5, height: 24 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "right",
-              spot: { x: 49, bottom: 14, height: 24 },
+              spot: { x: 49, bottom: 17.5, height: 24 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 59, bottom: 14, height: 21 },
+              spot: { x: 59, bottom: 17.5, height: 21 },
             },
             {
               who: "auralynx",
               pose: "idle",
               facing: "right",
-              spot: { x: 70, bottom: 14, height: 24 },
+              spot: { x: 70, bottom: 17.5, height: 24 },
             },
           ],
           sounds: [
@@ -528,8 +538,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           ms: 4800,
           cues: [{ at: 1800, cue: "breeze", volume: 0.6 }],
           camera: {
-            from: { x: 0, y: -22.7, zoom: 1.5 },
-            to: { x: 0, y: -23.4, zoom: 1.54 },
+            from: { x: 0, y: -17.7, zoom: 1.5 },
+            to: { x: 0, y: -18.4, zoom: 1.54 },
             ms: 4800,
           },
           actors: [
@@ -538,15 +548,16 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              floats: 4,
-              spot: { x: 57, bottom: 18.3, height: 23 },
+              on: "the air",
+              floats: 2,
+              spot: { x: 57, bottom: 20.5, height: 23 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 39.5, bottom: 14, height: 24 },
+              spot: { x: 39.5, bottom: 18.5, height: 24 },
             },
           ],
           bubbles: [
@@ -925,22 +936,12 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
         },
       ],
     },
-    {
-      // What comes next.
-      id: "next",
-      panels: [
-        {
-          backdrop: "black",
-          width: 1,
-          ms: 2500,
-          actors: [],
-          sounds: [
-            { text: "?", x: 47.5, bottom: 46, tilt: 0, size: "loud", at: 300 },
-          ],
-          caption: "story.ch7.lastNote.next",
-          captionAt: 500,
-        },
+    // What comes next: the finale, in the dark the wrong note came from.
+    nextChapterPage(8, {
+      backdrop: "black",
+      sounds: [
+        { text: "?", x: 47.5, bottom: 46, tilt: 0, size: "loud", at: 300 },
       ],
-    },
+    }),
   ],
 };

@@ -102,7 +102,7 @@ export const CHAPTER_7_RING: Comic = {
               light: 0.4,
               on: "the air",
               noShadow: "hanging",
-              spot: { x: 52, bottom: 44.2, height: 12, width: 46, inset: 11 },
+              spot: { x: 52, bottom: 42.8, height: 12, width: 46, inset: 11 },
             },
             {
               who: "fizz",
@@ -111,7 +111,7 @@ export const CHAPTER_7_RING: Comic = {
               floats: 10,
               tilt: -14,
               grips: 1,
-              spot: { x: 29, bottom: 30, height: 35.5 },
+              spot: { x: 29, bottom: 28.6, height: 35.5 },
             },
             {
               who: "crackle",
@@ -120,26 +120,26 @@ export const CHAPTER_7_RING: Comic = {
               floats: 10,
               tilt: 14,
               grips: -1,
-              spot: { x: 75, bottom: 30, height: 35.5 },
+              spot: { x: 75, bottom: 28.6, height: 35.5 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 42, bottom: 14, height: 24 },
+              spot: { x: 42, bottom: 17.5, height: 24 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "up",
-              spot: { x: 52, bottom: 14, height: 24 },
+              spot: { x: 52, bottom: 17.5, height: 24 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "up",
-              spot: { x: 61, bottom: 14, height: 21 },
+              spot: { x: 61, bottom: 17.5, height: 21 },
             },
           ],
           sounds: [

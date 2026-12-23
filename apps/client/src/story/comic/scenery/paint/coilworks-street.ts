@@ -1,8 +1,8 @@
 /**
  * Coilworks' main street at eye level (chapter 7, panels 2 and 5): the storm
- * line runs up it, the west side lit and the east side dark, and across it
- * hangs Auntie Rinse's washing, blue socks on the west half of the line and
- * yellow on the east.
+ * line runs up it, and across it hangs Auntie Rinse's washing, blue socks on the west half of the line and
+ * yellow on the east. Painted for each state of its power it is shown in, as
+ * the town from above is (coilworks-wide.ts).
  */
 import { FRAME, HORIZON, ROAD_TOP } from "../vale-frame";
 import {
@@ -26,11 +26,12 @@ import {
   underfoot,
 } from "./coilworks-form";
 import { laundryBasket } from "./coilworks-basket";
+import { closeBy } from "./coilworks-close";
 import { layer, leftPiece } from "./coilworks-frame";
 import { accent, house, streetLamp, type House } from "./coilworks-houses";
 import { sock } from "./coilworks-sock";
 import { insulators, onWire, pole, wire } from "./coilworks-machines";
-import { COIL } from "./coilworks-palette";
+import { COIL, powered, type Power } from "./coilworks-palette";
 import type { ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
@@ -174,9 +175,15 @@ const EAST = row("east", [
   [3310, 694, 360],
 ]);
 const LAUNDRY = { x: 2800, y: 660, w: 560, h: 330 } as const;
+/** Its three drums: their middles, and how wide their glass is. */
+const DRUMS = [-0.32, -0.08, 0.16].map((dx) => ({
+  x: LAUNDRY.x + dx * LAUNDRY.w,
+  y: LAUNDRY.y - LAUNDRY.h * 0.4,
+  r: LAUNDRY.w * 0.096,
+}));
 
 /** Auntie Rinse's laundry: a low vault, drums turning behind round glass. */
-function laundry(c: Ctx) {
+export function laundry(c: Ctx) {
   const { x, y, w, h } = LAUNDRY;
   const top = y - h;
   form(
@@ -220,10 +227,7 @@ function laundry(c: Ctx) {
     brushed: "along",
   });
   // Three drums behind glass, and the door between them and the street.
-  for (const [i, dx] of [-0.32, -0.08, 0.16].entries()) {
-    const cx = x + dx * w,
-      cy = y - h * 0.4,
-      r = w * 0.096;
+  for (const [i, { x: cx, y: cy, r }] of DRUMS.entries()) {
     for (const [k, col] of [
       [1.22, COIL.steel],
       [1, COIL.glassDark],
@@ -317,6 +321,29 @@ function laundry(c: Ctx) {
   insulators(c, x - w * 0.46 + 10, top - 70, 19, 2, -1, COIL.steelLit);
 }
 
+/** Only its light, over it while its half has power: in the drums, on the wet street. */
+function laundryLit(c: Ctx) {
+  const { x, y, w } = LAUNDRY;
+  for (const drum of DRUMS) {
+    c.save();
+    c.beginPath();
+    c.arc(drum.x, drum.y, drum.r, 0, Math.PI * 2);
+    c.clip();
+    bloom(
+      c,
+      drum.x,
+      drum.y - drum.r * 0.3,
+      drum.r * 1.5,
+      drum.r * 1.3,
+      COIL.glassLit,
+      0.85,
+    );
+    c.restore();
+    bloom(c, drum.x, drum.y, drum.r * 2.1, drum.r * 2, COIL.glassLit, 0.2);
+  }
+  bloom(c, x, y + 14, w * 0.62, 40, COIL.glassLit, 0.34);
+}
+
 /** A wooden peg over the line. */
 function peg(c: Ctx, x: number, y: number, s: number) {
   slab(c, x - s * 0.05, y - s * 0.12, s * 0.1, s * 0.26, COIL.woodLit, {
@@ -344,7 +371,7 @@ const SOCKS: readonly (readonly [number, "west" | "east"])[] = [
 ];
 const SOCK = 62;
 
-function washing(c: Ctx) {
+export function washing(c: Ctx) {
   for (const [x, top] of [LINE_FROM, LINE_TO]) {
     stormShade(c, (s) => underfoot(s, x, 668, 60));
     pole(c, x, 668, 668 - top + 26, 15);
@@ -388,22 +415,25 @@ function gate(c: Ctx) {
   }
 }
 
-function mid(c: Ctx) {
+function mid(c: Ctx, power: Power) {
   street(c);
   for (const h of [...WEST, ...EAST]) {
     stormShade(c, (s) => underfoot(s, h.x, h.y, h.s * 0.92));
-    house(c, h, h.side === "west");
+    house(c, h, powered(power, h.side));
   }
   stormShade(c, (s) => underfoot(s, LAUNDRY.x, LAUNDRY.y, LAUNDRY.w * 0.94));
   laundry(c);
+  if (powered(power, "east")) laundryLit(c);
   for (const [x, y, h, side] of [
     [1555, 600, 150, "west"],
     [1300, 652, 228, "west"],
     [2140, 600, 150, "east"],
     [2470, 652, 228, "east"],
   ] as const) {
-    if (side === "west") lightPool(c, x + 30, y + 6, h * 0.8, COIL.west, 0.42);
-    streetLamp(c, x, y, h, side, side === "west", side === "west" ? 1 : -1);
+    const lit = powered(power, side),
+      dir = side === "west" ? 1 : -1;
+    if (lit) lightPool(c, x + 30 * dir, y + 6, h * 0.8, accent(side), 0.42);
+    streetLamp(c, x, y, h, side, lit, dir);
   }
   gate(c);
   washing(c);
@@ -411,7 +441,7 @@ function mid(c: Ctx) {
   bloom(c, W * 0.5, H * (ROAD_TOP + 0.08), W * 0.3, 60, COIL.streetLit, 0.16);
 }
 
-/** Rooftops round the sky, seen from the street: dark, tall at each side. */
+/** Rooftops round the sky, seen from the street: tall at each side, and no light in any, as they are shown once the town is out. */
 const ROOFTOPS: House[] = [
   [1010, 800, 220, "flat", "slate"],
   [1240, 800, 220, "vault", "teal"],
@@ -468,7 +498,7 @@ function midRoofs(c: Ctx) {
           seed: 560 + i * 60 + k,
           far,
         },
-        side === "west",
+        false,
       );
       x += size * 1.12;
     }
@@ -502,7 +532,9 @@ function rooftops(c: Ctx) {
 export const COILWORKS_STREET_SET = {
   id: "coilworks-street",
   pictures: {
-    "coilworks-street": layer(mid),
+    "coilworks-street": layer((c) => mid(c, "west")),
+    "coilworks-street-whole": layer((c) => mid(c, "both")),
+    "coilworks-street-out-close": closeBy((c) => mid(c, "none"), 1.07),
     "coilworks-rooftops": layer(rooftops),
     "coilworks-basket": leftPiece(430, 300, laundryBasket),
   },

@@ -38,6 +38,42 @@ describe("a comic in the calmer settings", () => {
       "ch1.goAway/alone: rubble-fall-day",
       "ch1.oneNight/slipped: rubble-fall-late",
       "ch1.oneNight/slipped: rubble-fall-late",
+      // Splashes, bubbles, a ring on the water, a light's first flicker.
+      "ch2.opening/tidefin: shallows-spray",
+      // Voltkit's "+" before the leap: another waits where it lands.
+      "ch7.marks/sproing: mark-plus",
+      // Rings on the water as the boat stops. (The rest of chapter 3's are its
+      // branch's to judge: most have gone there since.)
+      "ch3.opening/gardens: gardens-boat-wake",
+      "ch3.opening/last-flame: gardens-lantern-lit",
+      "ch3.opening/last-flame: gardens-flame",
+      // Embers drifting off, a bubble off the soup.
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/ember-rain: festival-ember",
+      "ch6.canyon/two-echoes: festival-ember",
+      "ch6.canyon/two-echoes: festival-ember",
+      "ch6.wall/say-that: festival-ember",
+      "ch6.wall/say-that: festival-ember",
+      "ch6.square/first-hearth: festival-ember",
+      "ch6.steps/proper-tussle: high-steps-bubble",
+      "ch2.slide/made-a-slide: shallows-wave",
+      "ch2.marsh/thanks: shallows-bubble",
+      "ch2.marsh/half-right: shallows-ring",
+      "ch2.idol/halt: shallows-spray",
+      "ch2.ending/one-more-go: shallows-spray",
+      "ch2.ending/in-the-dark: shallows-glow",
+      "ch3.row/wrong-door: gardens-rock-ink",
+      "ch3.row/wrong-door: gardens-rock",
+      "ch3.boat/the-other-oar: gardens-oar",
+      "ch3.boat/the-other-oar: gardens-oar-ink",
+      "ch3.yawn/nobody-finished: gardens-yawn",
+      // Three of the bad dreams fly off.
+      "ch4.morning/got-out: heights-nightmare-small",
+      "ch4.morning/got-out: heights-nightmare-small",
+      "ch4.morning/got-out: heights-nightmare-small",
       // Three pairs on their way into Flash's basket, which is full of them.
       "ch5.dusk/bedtime: worn-glasses-coral-front",
       "ch5.dusk/bedtime: worn-glasses-mint-front",
@@ -52,6 +88,20 @@ describe("a comic in the calmer settings", () => {
       everywhere(({ actors }) =>
         actors.flatMap((a) => (a.leaves && !a.leaves.inStills ? [a.who] : [])),
       ),
-    ).toEqual([]);
+    ).toEqual([
+      // Zip runs through with the news: nobody speaks of it.
+      "ch6.square/first-hearth: zip",
+      // Popped before a word: the two that come after are all that stand there.
+      "ch2.marsh/half-right: tidefin",
+      // The unlit Wick: the lit one, whose still has no `comes`, covers it.
+      "ch3.wick-lit/catches: wick",
+      // These move until they go, each seen standing before that; Shadopus's
+      // page is changed on chapter 3's branch.
+      "ch3.back-on/a-little-crooked: you",
+      "ch3.yard/boo: shadopus",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+    ]);
   });
 });

@@ -130,7 +130,7 @@ function cracks(c: Ctx) {
 }
 
 /** An arched niche with its small flame. */
-function niche(c: Ctx, x: number, y: number, s: number): Lamp {
+export function niche(c: Ctx, x: number, y: number, s: number): Lamp {
   c.beginPath();
   c.moveTo(x - s, y);
   c.lineTo(x - s, y - s * 1.7);
@@ -236,7 +236,7 @@ export function beyond(c: Ctx) {
 }
 
 /** The lantern's glass and flame, drawn at a post's scale. */
-function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
+export function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
   const s = h / 100;
   const at = (dx: number, up: number): Pt => [x + dx * s, y - up * s];
   const metal = (pts: Pt[], bronze: boolean, line = 1.8) => {

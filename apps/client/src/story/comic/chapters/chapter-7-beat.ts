@@ -86,7 +86,7 @@ export const CHAPTER_7_BEAT: Comic = {
       id: "plan",
       panels: [
         {
-          backdrop: "ring-storm-close",
+          backdrop: "ring-lower-close",
           width: 1,
           ms: 4800,
           cues: [

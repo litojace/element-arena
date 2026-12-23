@@ -114,26 +114,6 @@ const nosing = (c: Ctx, x: number, y: number) =>
     foot: 0.1,
   });
 
-/** How much nearer the eye stands in a close panel on the deck. */
-const NEARER = 2.3;
-
-/**
- * The deck from close by, out of focus: brought nearer about the eye line, so
- * its floor runs past the frame's foot, under someone shown from the chest up.
- */
-export function deckClose(c: Ctx) {
-  const deck = document.createElement("canvas");
-  deck.width = W;
-  deck.height = H;
-  stair(deck.getContext("2d")!);
-  c.save();
-  c.filter = `blur(${9 * c.getTransform().a}px)`;
-  c.translate(W / 2, HY);
-  c.scale(NEARER, NEARER);
-  c.drawImage(deck, -W / 2, -HY);
-  c.restore();
-}
-
 /** The south stair from the side: the deck, then its steps down to the right. */
 export function stair(c: Ctx) {
   const { x, y, going, rise, steps } = STAIR;

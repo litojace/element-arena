@@ -50,11 +50,22 @@ const GATE: Floor = {
 };
 
 export const SWITCHYARD_BACKDROPS = {
+  /** The town behind it is out. */
   switchyard: {
     layers: {
-      far: STORM,
+      far: [{ picture: "coilworks-sky-out" }],
       mid: [{ picture: "switchyard" }],
       near: [{ picture: "coilworks-rain" }],
+    },
+    ground: "painted",
+    floor: SWITCHYARD,
+    light: "moon",
+  },
+  /** Close on a face there: the yard out of focus. */
+  "switchyard-close": {
+    layers: {
+      far: [{ picture: "coilworks-sky-out-soft" }],
+      mid: [{ picture: "switchyard-soft" }],
     },
     ground: "painted",
     floor: SWITCHYARD,

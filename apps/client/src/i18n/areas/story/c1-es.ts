@@ -10,10 +10,10 @@ const lines: Lines<typeof storyC1> = {
   "story.name.c1-t1": "Hola.",
   "story.name.c1-t2": "No despiertes a la montaña",
   "story.name.c1-t3": "Ecos entre las columnas",
-  "story.name.c1-t4": "Viejos conocidos",
-  "story.name.c1-t5": "Carrera de rocas",
+  "story.name.c1-t4": "Manos expertas",
+  "story.name.c1-t5": "Carrera entre rocas",
   "story.name.c1-t7": "Toc, toc",
-  "story.name.c1-t8": "Una montaña no pregunta",
+  "story.name.c1-t8": "Una montaña no pide ayuda",
   "story.name.c1-s2": "El trasero invicto",
   "story.ch1.opening.place": "Valle Lanapiedra.",
   "story.ch1.opening.came":
@@ -266,7 +266,8 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t5": "Cruza el cañón con Pangrove. Cuidado con las rocas.",
   "story.why.c1-t7":
     "Defiende el círculo hasta que el pilar cante. Aquí se toca así.",
-  "story.why.c1-t8": "Entra al círculo y ayuda a sostener la montaña.",
+  "story.why.c1-t8":
+    "Cragmuff está ahí adentro, sin compañía. Ve a ver cómo está.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "Haz que Cragmuff choque con los pilares. Cuando deje de pelear, entra al círculo.",

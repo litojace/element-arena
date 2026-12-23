@@ -201,7 +201,6 @@ const lines: Lines<typeof storyC7> = {
     "Mystowl！你什么都看得见。我们这么做是对的，对吧？",
   "story.ch7.lastNote.aYes": "……不说话就是同意。对吧？",
   "story.ch7.lastNote.allStarted": "回岩绒谷去。回到一切开始的地方。",
-  "story.ch7.lastNote.next": "终章 · 第八个音 · 敬请期待",
   "story.line.c7Together": "同时打中它们俩。就在同一刻。",
   "story.line.c7YoursIsFizz": "Coilemur：Crackle归我，Fizz归你。最亮的时候打。",
   "story.line.c7Count": "Voltkit：三、二、一，滋！",

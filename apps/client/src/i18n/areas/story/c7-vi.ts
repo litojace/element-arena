@@ -253,7 +253,6 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.aYes": "…Im lặng là đồng ý. Phải không?",
   "story.ch7.lastNote.allStarted":
     "Quay về Thung Lũng Len Đá. Về nơi mọi chuyện bắt đầu.",
-  "story.ch7.lastNote.next": "Chương cuối · Nốt Thứ Tám · Sắp ra mắt",
   "story.line.c7Together": "Đánh cả hai cùng một lúc.",
   "story.line.c7YoursIsFizz":
     "Coilemur: Mình lo Crackle, bạn lo Fizz. Lúc sáng nhất thì đánh!",
