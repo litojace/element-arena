@@ -13,7 +13,7 @@ The code and the attack table are on `claude/boss-skills-2-0`
 
 ## On the new bodies: `<boss>/new-body-before-after.webp`
 
-Start here for Cragmuff, Tidelotl, Snoozaku and Inkpurr. The new attacks on the
+Start here for Cragmuff, Tidelotl, Snoozaku, Inkpurr and the Storm Twins. The new attacks on the
 bosses' new bodies (Bosses 2.0, `claude/bosses-2-0`), and under each row
 today's attack on today's body, at the same moments of the same recorded fight:
 High, 844×390. Five moments: 0.1 s before the strike, then 0.05, 0.25, 0.6 and
@@ -26,6 +26,9 @@ More of each, all on the new bodies:
   trunk 4.2×); the captions say where one is Low.
 - `<boss>/new-body-levels.webp`: every attack on Medium, Low and Reduce motion
   at 844×390, and on High at 667×375. One still of each, just after the strike.
+- `storm-twins/rope-every-way.webp`: Link Beam's rope at every slope, round a
+  post and snapped, High. `storm-twins/four-raiders.webp`: four raiders inside
+  each attack; the captions say High or Low.
 - `tidelotl/high-wave-1x-and-3x.webp`: the high wave as a player sees it, and
   its crest, foot and ends at 3×.
 - `tidelotl/bubbles-1x-today-and-new.webp`: Bubble Barrage at 1×, today's on
