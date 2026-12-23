@@ -201,72 +201,92 @@ test("no scene's canvas is left with Reduce motion on, or by a fighter who leave
   await context.close();
 });
 
+/** The game's own module, as the page loaded it. */
+const SCENES = `/@fs${process.cwd()}/apps/client/src/skins/signature/index.ts`;
+
 test("what a scene throws in front of the fighter goes on past the fighter's canvas", async ({
   browser,
 }) => {
-  // Retro's blocks fall from far above a friend, in front of them: first on
-  // the scene's canvas, then across the top edge of the fighter's.
-  const { context, page, errors } = await open(browser, DEVICES[0], {});
-  await page.evaluate((me) => {
-    (window as any).__sock.fire("party", {
-      code: "PARTYR",
-      leader: me,
-      members: [
-        { id: me, name: "tester", character: "voltkit" },
-        {
-          id: "44444440-4444-4444-8444-444444444444",
-          name: "Pal",
-          character: "tidefin",
-          look: { entrance: "retro-entrance" },
-        },
-      ],
-    });
-  }, "11111111-1111-4111-8111-111111111111");
-  // Each frame: along that edge, how opaque the picture is 2 px above it (the
-  // scene's canvas) and 2 px below it (the fighter's).
-  const crossing = await page.evaluate(async () => {
-    const seen: { above: number; below: number }[] = [];
-    const end = performance.now() + 40_000;
-    for (let gone = 0; performance.now() < end && gone < 30;) {
+  const { context, page, errors } = await open(browser, DEVICES[0], WORN);
+  // Nova with one flat see-through bar in front of the fighter, wider than
+  // the fighter's canvas: any piece's front layer takes the same way, and a
+  // flat one shows a gap or an overlap where it crosses the edge.
+  await page.evaluate(async (url) => {
+    const { SIGNATURE_ENTRANCES } = await import(url);
+    SIGNATURE_ENTRANCES["nova-entrance"].draw = (
+      _behind: unknown,
+      x: number,
+      y: number,
+      sc: number,
+      _t: number,
+      front: any,
+    ) =>
+      front
+        .fillStyle(0xffffff, 0.5)
+        .fillRect(x - 110 * sc, y - 40 * sc, 220 * sc, 30 * sc);
+    (window as any).__lobbyPreview.play("wave", 6000);
+  }, SCENES);
+  await expect(page.locator(".stage-scene")).toBeAttached();
+  // The picture as the player sees it: both canvases over black, along the
+  // bar's middle, 60 screen pixels to each side of the fighter's left edge.
+  const across = await page.evaluate(async (stage) => {
+    for (let i = 0; i < 5; i++)
       await new Promise((done) => requestAnimationFrame(done));
-      const scene = document.querySelector<HTMLCanvasElement>(
-          ".lobby-member-art > .stage-scene",
-        ),
-        fighter = scene?.parentElement?.querySelector<HTMLCanvasElement>(
-          ":scope > canvas:not(.stage-scene)",
-        );
-      if (!scene || !fighter) {
-        if (seen.length) gone++;
-        continue;
-      }
-      const s = scene.getBoundingClientRect(),
-        f = fighter.getBoundingClientRect(),
-        a = scene.getContext("2d")!,
-        b = fighter.getContext("2d")!,
-        down = scene.height / s.height,
-        across = scene.width / s.width,
-        dense = fighter.width / f.width,
-        above = a.getImageData(
+    const host = document.querySelector(stage)!,
+      scene = host.querySelector<HTMLCanvasElement>(":scope > .stage-scene")!,
+      fighter = host.querySelector<HTMLCanvasElement>(
+        ":scope > canvas:not(.stage-scene)",
+      )!,
+      f = fighter.getBoundingClientRect(),
+      dpr = devicePixelRatio,
+      left = Math.round(f.left * dpr),
+      column = (c: HTMLCanvasElement, x: number, w: number) => {
+        const b = c.getBoundingClientRect(),
+          k = c.width / b.width,
+          kind = c.getContext("2d")!;
+        return kind.getImageData(
+          Math.round((x / dpr - b.left) * k),
           0,
-          Math.round((f.top - s.top - 2) * down),
-          scene.width,
-          1,
-        ).data,
-        below = b.getImageData(0, Math.round(2 * dense), fighter.width, 1).data;
-      for (let x = 4; x < f.width - 4; x++)
-        seen.push({
-          above: above[Math.round((x + f.left - s.left) * across) * 4 + 3],
-          below: below[Math.round(x * dense) * 4 + 3],
-        });
+          Math.max(1, Math.round((w / dpr) * k)),
+          c.height,
+        );
+      };
+    // The bar's middle row, found just inside the fighter's canvas.
+    const strip = column(fighter, left + 4, 1),
+      rows: number[] = [];
+    for (let y = 0; y < strip.height; y++)
+      if (strip.data[y * strip.width * 4 + 3] > 100) rows.push(y);
+    const top = f.top + (rows[rows.length >> 1] / fighter.height) * f.height;
+    const shot = document.createElement("canvas");
+    shot.width = 120;
+    shot.height = 1;
+    const g = shot.getContext("2d")!;
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, 120, 1);
+    for (const c of [scene, fighter]) {
+      const b = c.getBoundingClientRect();
+      g.drawImage(
+        c,
+        b.left * dpr - left + 60,
+        -(top - b.top) * dpr,
+        b.width * dpr,
+        b.height * dpr,
+      );
     }
-    return seen;
-  });
-  // Something crossed it, and was as strong on either side: a block's body
-  // is flat, so the middle point of what both show differs by a hair.
-  const both = crossing.filter((c) => c.above > 20 && c.below > 20),
-    apart = both.map((c) => Math.abs(c.above - c.below)).sort((p, q) => p - q);
-  expect(both.length).toBeGreaterThan(20);
-  expect(apart[apart.length >> 1]).toBeLessThanOrEqual(3);
+    const { data } = g.getImageData(0, 0, 120, 1);
+    return {
+      rows: rows.length,
+      light: Array.from(data).filter((_, i) => i % 4 === 0),
+    };
+  }, ART);
+  expect(across.rows).toBeGreaterThan(20);
+  const told = across.light.join(" ");
+  // White at half over black, on both sides. At the edge itself a pixel or
+  // two may mix the two canvases' samples, never as a gap or a bright line.
+  for (const [i, v] of across.light.entries())
+    expect(Math.abs(v - 128), `${i}: ${told}`).toBeLessThan(
+      Math.abs(i - 60) > 2 ? 6 : 48,
+    );
   expect(errors).toEqual([]);
   await context.close();
 });
