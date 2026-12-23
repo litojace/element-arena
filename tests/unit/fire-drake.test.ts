@@ -60,14 +60,15 @@ it("its tail ends in a point, not a cut edge", () => {
   }
 });
 
-it("rounds its body off where it folds back at the column's side", () => {
-  let round = 0;
-  const g = new Proxy({} as Record<string, unknown>, {
-    get: (_, name) => (_x: number, _y: number, w?: number) => {
-      if (name === "fillEllipse" && w! > 20) round++;
-      return g;
-    },
-  }) as unknown as G;
-  fireDrake(g, PATH, 1, "before", 1, 1);
-  expect(round).toBeGreaterThan(0);
+it("sweeps round where it folds back at the column's side", () => {
+  // The way across its body, from one end of a length to the other.
+  const across = (a: Pt, b: Pt) => Math.atan2(b.y - a.y, b.x - a.x);
+  for (let head = 0.7; head < 1.5; head += 0.007)
+    for (const [a, b, c, d] of outline(head)) {
+      // Its very tip has no width, so no way across.
+      if (Math.hypot(b.x - c.x, b.y - c.y) < 0.1) continue;
+      const turn = across(b, c) - across(a, d),
+        turned = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+      expect(turned, `head at ${head.toFixed(3)}`).toBeLessThan(0.26);
+    }
 });
