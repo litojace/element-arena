@@ -70,6 +70,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp": "챕터 도장",
   "storymap.book.stamp.got": "획득! 반짝반짝.",
   "storymap.book.stamp.todo": "키퍼를 이기면 이 페이지에 도장 쾅",
+  "storymap.book.stamp.todoFinale": "이야기를 끝내면 이 페이지에 도장 쾅",
   "storymap.book.chests": "별 상자",
   "storymap.book.chest": "별 {n}개",
   "storymap.book.chest.got": "열림",

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
+import { expect, test, type Browser } from "@playwright/test";
+import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
@@ -16,8 +16,11 @@ import { layoutProblems } from "./ui-measure";
  */
 const LAST = "finale-t5";
 const all = [STORY_CHAPTERS[0]!, FINALE_CHAPTER];
-const won = all.flatMap((c) => c.stages.map(({ id }) => id));
-const STATE = (() => {
+/** Every stage won, but for `left`. */
+function wonBut(left?: string) {
+  const won = all.flatMap((c) =>
+    c.stages.map(({ id }) => id).filter((id) => id !== left),
+  );
   const state = buildStoryState(
     {
       stages: won.map((id) => ({
@@ -42,28 +45,61 @@ const STATE = (() => {
       stages: c.stages.map((s) => ({ ...s, open: true })),
     })),
   };
-})();
+}
+
+/** The map as the story is once the finale is in it. */
+async function openMap(browser: Browser, lang: Locale, left?: string) {
+  const page = await browser.newPage({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const errors = await openStoryMap(page, lang, wonBut(left), {
+    ready: () =>
+      page.evaluate(
+        async ([path, chapter, comics]) => {
+          const harness = await import(/* @vite-ignore */ path);
+          harness.addChapters([chapter], {});
+          harness.addComics(comics);
+        },
+        ["/story-chapters.ts", FINALE_CHAPTER, FINALE_COMICS] as const,
+      ),
+  });
+  return { page, errors };
+}
+
+for (const { id: lang } of LOCALES)
+  test(`until it is won, the finale keeps its name and note (${lang})`, async ({
+    browser,
+  }, info) => {
+    const { page, errors } = await openMap(browser, lang, LAST);
+    await expect(page.locator('.wm-map [data-wm-region="8"] .wm-q')).toHaveText(
+      "?",
+    );
+    await page.click("[data-wm-tab='notebook']");
+    const chip = page.locator('.wm-chips [data-wm-region="8"]');
+    await expect(chip).toHaveText("?");
+    await chip.click();
+    await expect(page.locator(".wm-book-page > .wm-card-title")).toHaveText(
+      "???",
+    );
+    await expect(page.locator(".wm-stamp")).toHaveText("?");
+    await expect(page.locator(".wm-stamp")).not.toHaveClass(/is-got/);
+    // It has no Keeper to beat.
+    await expect(page.locator(".wm-stamp + .wm-line")).toHaveText(
+      MESSAGES[lang]["storymap.book.stamp.todoFinale"],
+    );
+    await settle(page);
+    await snap(page, info, `finale-before-the-win-${lang}`);
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    expect(errors).toEqual([]);
+  });
 
 for (const { id: lang } of LOCALES)
   test(`the finale goes by its name on the map (${lang})`, async ({
     browser,
   }, info) => {
-    const page = await browser.newPage({
-      viewport: { width: 667, height: 375 },
-      isMobile: true,
-      hasTouch: true,
-    });
-    const errors = await openStoryMap(page, lang, STATE, {
-      ready: () =>
-        page.evaluate(
-          async ([path, chapter, comics]) => {
-            const harness = await import(/* @vite-ignore */ path);
-            harness.addChapters([chapter], {});
-            harness.addComics(comics);
-          },
-          ["/story-chapters.ts", FINALE_CHAPTER, FINALE_COMICS] as const,
-        ),
-    });
+    const { page, errors } = await openMap(browser, lang);
     const words = MESSAGES[lang];
     const label = words["story.finale.kicker"];
     const looks = async (what: string) => {
@@ -103,6 +139,12 @@ for (const { id: lang } of LOCALES)
     );
     await looks("sofar");
     await page.click('.wm-chips [data-wm-region="8"]');
+    await expect(page.locator(".wm-book-page > .wm-card-title")).toHaveText(
+      words["story.finale.title"],
+    );
+    await expect(page.locator(".wm-stamp.is-got")).toHaveText(
+      words["storymap.note.1"],
+    );
     await expect(page.locator(".wm-comics li > span")).toHaveText(
       FINALE_COMICS.map((c) => words[c.title]),
     );

@@ -559,7 +559,7 @@
   font-style: normal;
 }
 :root[data-ui="poster"] .wm-chip.is-finale {
-  /* The finale's chip: no Keeper colour, a cream "?" on ink. */
+  /* The finale's chip till it is won: a cream "?" on ink, no colour. */
   color: var(--paper);
 }
 /* Locked: the same hue as its medallion's ring (one thing, one colour),
@@ -619,6 +619,11 @@
   background: var(--gold);
   color: var(--ink);
   box-shadow: 0 0 0 3px var(--k);
+}
+/* The finale's note is DO, as chapter 1's is: its own colour tells them
+   apart (story/world/stamp.ts). */
+:root[data-ui="poster"] .wm-stamp.is-got.is-finale {
+  background: var(--k);
 }
 :root[data-ui="poster"] .wm-chests,
 :root[data-ui="poster"] .wm-comics {

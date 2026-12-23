@@ -9,7 +9,7 @@ import type { StoryChapter } from "../../../../../packages/shared/src/story/type
 import { t, translated } from "../../i18n";
 import { esc } from "../../ui/components";
 import { chapterName } from "./chapter-label";
-import { noteOf } from "./region-words";
+import { stampMarkup } from "./stamp";
 import type { RegionCard } from "./world-model";
 
 export interface SoFar {
@@ -49,7 +49,7 @@ export function soFarPage(
 ) {
   const rows = told.map(
     ({ chapter, lines }) =>
-      `<li data-sofar="${esc(chapter.id)}" style="--k:${look.color(chapter)}"><span class="wm-stamp is-got" aria-hidden="true"><b>${esc(noteOf(chapter.order))}</b></span><div><small class="wm-sub">${esc(look.kick(chapter))}</small><h4 class="wm-card-title">${esc(chapterName(chapter))}</h4>${lines.map((line) => `<p>${esc(line)}</p>`).join("")}</div></li>`,
+      `<li data-sofar="${esc(chapter.id)}">${stampMarkup({ ...chapter, got: true, color: look.color(chapter) })}<div><small class="wm-sub">${esc(look.kick(chapter))}</small><h4 class="wm-card-title">${esc(chapterName(chapter))}</h4>${lines.map((line) => `<p>${esc(line)}</p>`).join("")}</div></li>`,
   );
   return `<ol class="wm-sofar">${rows.join("")}</ol>`;
 }

@@ -5,6 +5,11 @@ import { afterEach, expect, it } from "vitest";
 import { useLanguage } from "../../apps/client/src/i18n";
 import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import {
+  noteOf,
+  regionName,
+} from "../../apps/client/src/story/world/region-words";
+import { stampMarkup } from "../../apps/client/src/story/world/stamp";
+import {
   chapterLabel,
   chapterName,
 } from "../../apps/client/src/story/world/chapter-label";
@@ -27,4 +32,23 @@ it.each(LOCALES)("never gives the finale a number ($id)", ({ id }) => {
     chapterName(FINALE_CHAPTER),
   ])
     expect(words).toMatch(/^[^\d{}]+$/);
+});
+
+it("keeps the finale's name and note to itself until it is won", () => {
+  expect([regionName(8), noteOf(8)]).toEqual(["???", "?"]);
+  expect([regionName(8, true), noteOf(8, true)]).toEqual([
+    "The Eighth Note",
+    "DO",
+  ]);
+  expect([regionName(1, true), noteOf(1, true)]).toEqual([
+    regionName(1),
+    noteOf(1),
+  ]);
+});
+
+it("stamps the finale's DO on a colour of its own", () => {
+  const stamp = (chapter: { order: number; keeper: string | null }) =>
+    stampMarkup({ ...chapter, got: true, color: "green" });
+  expect(stamp(FINALE_CHAPTER)).toContain("wm-stamp is-got is-finale");
+  expect(stamp(STORY_CHAPTERS[0]!)).not.toContain("is-finale");
 });

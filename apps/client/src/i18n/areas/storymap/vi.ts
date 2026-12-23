@@ -71,6 +71,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp": "Con dấu chương",
   "storymap.book.stamp.got": "Của bạn rồi. Lấp lánh ghê.",
   "storymap.book.stamp.todo": "Hạ Thú Giữ Nốt để đóng dấu trang này",
+  "storymap.book.stamp.todoFinale": "Đi hết cốt truyện để đóng dấu trang này",
   "storymap.book.chests": "Rương sao",
   "storymap.book.chest": "{n} sao",
   "storymap.book.chest.got": "Đã mở",

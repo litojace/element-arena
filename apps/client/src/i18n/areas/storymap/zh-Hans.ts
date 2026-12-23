@@ -70,6 +70,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp": "章节印章",
   "storymap.book.stamp.got": "到手啦，闪闪的。",
   "storymap.book.stamp.todo": "打败守音兽，给这页盖章",
+  "storymap.book.stamp.todoFinale": "走完整个故事，给这页盖章",
   "storymap.book.chests": "星星宝箱",
   "storymap.book.chest": "{n}颗星",
   "storymap.book.chest.got": "已打开",
