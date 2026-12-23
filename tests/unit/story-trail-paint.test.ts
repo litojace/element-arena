@@ -5,7 +5,9 @@ import {
   TRAIL_DIR,
   inputsHash,
 } from "../../scripts/trail-paint/inputs.mjs";
+import { TRAILS, draftOf } from "../helpers/story-trails";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import type { StoryChapter } from "../../packages/shared/src/story/types";
 import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { TRAIL_SCENES } from "../../apps/client/src/story/world/trail/trail-scenes";
 import { SCENE_SPECS } from "../../apps/client/src/story/world/trail/paint/scene-specs";
@@ -25,6 +27,7 @@ import {
 import {
   freshStoryState,
   trailStops,
+  type TrailStop,
 } from "../../apps/client/src/story/world/world-model";
 import {
   bankAt,
@@ -61,6 +64,13 @@ const tsFiles = (dir: string): string[] =>
         ? [`${dir}/${e.name}`]
         : [],
   );
+
+/** Every stop on a trail's way, small comics too. */
+function wayOf(chapter: StoryChapter): readonly Pick<TrailStop, "kind">[] {
+  if (!STORY_CHAPTERS.includes(chapter)) return draftOf(chapter.id)!.way;
+  const [state] = freshStoryState([chapter]).chapters;
+  return trailStops(chapter, state, new Set());
+}
 
 /** Older ones a small comic's ring touches: this list may only shrink. */
 const RING_KNOWN: Record<string, string[]> = {
@@ -132,7 +142,7 @@ describe("the story trails' painted pictures", () => {
   });
 
   it("names the stage that turns each place with pictures from before", () => {
-    const turning = STORY_CHAPTERS.filter((c) => landOf(c.id).before);
+    const turning = TRAILS.filter((c) => landOf(c.id).before);
     expect(turning.map((c) => c.id)).toEqual(Object.keys(TRAIL_TURNS));
     for (const c of turning)
       expect(
@@ -142,7 +152,7 @@ describe("the story trails' painted pictures", () => {
   });
 
   it("puts every stop of every chapter in a scene of its own place", () => {
-    for (const chapter of STORY_CHAPTERS)
+    for (const chapter of TRAILS)
       for (const id of trailFrame(chapter).ids) {
         const scene = TRAIL_SCENES[id];
         expect(scene, `${chapter.id}: stop ${id} has no scene`).toBeDefined();
@@ -164,7 +174,7 @@ describe("the story trails' painted pictures", () => {
   // over each other), and "cái nằm trước cái nằm sâu" (two of a kind may
   // overlap a little, the nearer in front). These hold on the very places
   // the painter draws (trail-placement.ts).
-  describe.each(STORY_CHAPTERS.map((c) => [c.id, c] as const))(
+  describe.each(TRAILS.map((c) => [c.id, c] as const))(
     "chapter %s's scenes",
     (_, chapter) => {
       const frame = trailFrame(chapter);
@@ -271,10 +281,9 @@ describe("the story trails' painted pictures", () => {
       // A selected comic's ring is as big as a stop's (72 units out on a
       // small phone): two sheep lay half under chapter 4's (22 Dec).
       it("keep what stands before the road clear of the small comics' rings", () => {
-        const [state] = freshStoryState([chapter]).chapters;
-        const stops = trailStops(chapter, state, new Set());
+        const stops = wayOf(chapter);
         const bad: string[] = [];
-        wayLayout(stops).spots.forEach((at, i) => {
+        wayLayout(stops, chapter.id).spots.forEach((at, i) => {
           if (isPainted(stops, i)) return;
           const [x, y] = toUnits(at);
           for (const { kind, box } of placements) {

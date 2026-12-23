@@ -86,16 +86,24 @@ export interface OldArch {
   filled: number;
   slope: number;
   seed: number;
+  /** Nothing behind it but what is already painted there: no dark in it. */
+  open?: boolean;
 }
 const WEDGES = 11;
+/** Where an arch's ring starts, and how far across its opening is: half. */
+export function openingOf({ x, w, sunk }: Pick<OldArch, "x" | "w" | "sunk">) {
+  const foot = wallFoot(x) + 3;
+  return {
+    r: w / 2 - w * 0.17,
+    spring: Math.max(wallTop(x) + w / 2 + 14, foot - w * 0.72) + sunk,
+    foot,
+  };
+}
 
 export function buriedArch(c: Ctx, arch: OldArch) {
-  const { x, w, sunk, fallen, filled, slope, seed } = arch;
-  const foot = wallFoot(x) + 3,
-    roof = wallTop(x);
-  const thick = w * 0.17,
-    r = w / 2 - thick;
-  const spring = Math.max(roof + w / 2 + 14, foot - w * 0.72) + sunk;
+  const { x, w, fallen, filled, slope, seed, open: through } = arch;
+  const thick = w * 0.17;
+  const { r, spring, foot } = openingOf(arch);
   // What fills it: earth that slumped in, and the dark over it.
   c.beginPath();
   c.moveTo(x - r, foot);
@@ -127,10 +135,12 @@ export function buriedArch(c: Ctx, arch: OldArch) {
       px,
       py,
     );
+    if (through) return [...earth, heap * 255];
     return solid(mix(dark, earth, heap));
   });
-  // Its edge, where stones have gone: bare earth, worn uneven.
-  if (fallen) {
+  // Its edge, where stones have gone: bare earth, worn uneven. An open arch
+  // has no earth behind it.
+  if (fallen && !through) {
     const [first, last] = fallen;
     const steps = 14;
     c.beginPath();

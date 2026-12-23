@@ -31,7 +31,7 @@ for (const [id, isRoad] of Object.entries(ROADS))
   test(`${id}'s stops all stand on the road`, async ({ page }) => {
     const chapter = STORY_CHAPTERS.find((c) => c.id === id)!;
     const [state] = freshStoryState([chapter]).chapters;
-    const layout = wayLayout(trailStops(chapter, state, new Set()));
+    const layout = wayLayout(trailStops(chapter, state, new Set()), chapter.id);
     expect(layout.spots.length).toBeGreaterThan(layout.keeper + 1);
     const picture = readFileSync(
       fileURLToPath(

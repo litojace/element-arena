@@ -92,7 +92,19 @@ export type TrailSceneId =
   /** The Nest's foot: the marble steps, Astrabun's mortar. */
   | "nestFoot"
   /** The Keeper's lair: Snoozaku's nest on the Cloud Deck. */
-  | "cloudNest";
+  | "cloudNest"
+  /** The road where chapter 1 began, by night. */
+  | "nightRoad"
+  /** The hunt's lamps along it, to Pangrove's hole. */
+  | "hunt"
+  /** The tunnel's end: a bed of moss between roots thick as doors. */
+  | "tunnelEnd"
+  /** The hall's paved floor, four stones standing on it. */
+  | "stones"
+  /** The same floor, open. */
+  | "openFloor"
+  /** The finale's last stop: under the Spire's foot. */
+  | "spireFoot";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -133,6 +145,12 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c4-t6": "starGarden",
   "c4-t7": "nestFoot",
   "c4-t8": "cloudNest",
+  "c8.opening": "nightRoad",
+  "finale-t1": "hunt",
+  "finale-t2": "tunnelEnd",
+  "finale-t3": "stones",
+  "finale-t4": "openFloor",
+  "finale-t5": "spireFoot",
 };
 
 /** The scene a stop sits in. */

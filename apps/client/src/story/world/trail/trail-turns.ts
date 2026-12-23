@@ -13,6 +13,8 @@ import type { StoryChapterState } from "../../../../../../packages/shared/src/st
 export const TRAIL_TURNS: Readonly<Record<string, string>> = {
   // Every lantern of the Gardens is out until Inkpurr gives the light back.
   c3: "c3-t8",
+  // The hall under the Coliseum sleeps until First Tussle wakes it.
+  finale: "finale-t5",
 };
 
 /** What the name of a picture from before ends in. */
