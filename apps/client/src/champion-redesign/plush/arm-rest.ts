@@ -1,6 +1,13 @@
 import { mixHex } from "../../champion-markings";
 import { alongSpine, flat, line, ribbon, ribbonEdge } from "../kit";
-import type { ArmSeat, CastHand, RedesignView, Sleeve } from "../registry";
+import type {
+  ArmSeat,
+  CastHand,
+  Redesign,
+  RedesignView,
+  ShoulderSeat,
+  Sleeve,
+} from "../registry";
 import type { Spine } from "./materials";
 import { spineSleeve } from "./sleeve";
 import type { Fur, Kit } from "./soft";
@@ -178,6 +185,33 @@ export function seatsOf(rest: ArmRest) {
     left: seat(armIn(rest, "left"), PALM.left, -90),
     // From behind an arm is only ever drawn at rest.
     up: { ...holding, raised: holding.rest, turn: 0 },
+  };
+}
+/** The outer top of a raised arm's shoulder, as it is drawn (raised-arm.ts). */
+const RAISED_SHOULDER = {
+  down: { at: framed(124, 128), turn: 80 },
+  left: { at: framed(110, 130), turn: 110 },
+} as const;
+/**
+ * Where shoulder pads sit: on the upper edge of the sleeve, a little way down
+ * from the root, which the head hides, along the arm's slope.
+ */
+export function shouldersOf(rest: ArmRest): NonNullable<Redesign["shoulders"]> {
+  const on = (arm: RestingArm, along: number, up: number): ShoulderSeat => {
+    const [{ x, y, half, dx, dy }] = alongSpine(arm.spine, 1, [along, along]);
+    return {
+      at: framed(x + dy * half * up, y - dx * half * up),
+      turn: f((Math.atan2(dy, dx) * 180) / Math.PI),
+    };
+  };
+  const front = on(rest.front, 0.2, 0.75);
+  return {
+    down: { rest: front, raised: RAISED_SHOULDER.down },
+    // From behind an arm is only ever drawn at rest.
+    up: { rest: front, raised: front },
+    ...(rest.side && {
+      left: { rest: on(rest.side, 0.14, 0.3), raised: RAISED_SHOULDER.left },
+    }),
   };
 }
 /**

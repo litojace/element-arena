@@ -33,13 +33,13 @@ const tonesOf = (p: Redesign["palette"]) => ({
 
 // ----------------------------------------------------------------------- Ears
 const TALL = {
-  edge: "M77 68Q62 34 70 11Q77 1 85 14Q93 36 92 64",
-  inner: "M80 62Q69 34 74.6 17Q78 12 81.4 20Q87 38 86.6 62Z",
+  edge: "M77 68Q62.4 35 70 13.6Q77 5.4 85 16Q93 37 92 64",
+  inner: "M80 62Q69.2 35 74.6 19.4Q78 14.6 81.4 22Q87 39 86.6 62Z",
 };
 const FOLDED = {
   edge: "M109 65Q108 42 117 24Q123 12 132 16Q131 40 126 66",
   inner: "M113.6 62Q113 44 120 29Q124 23 126 27Q126 44 122 63Z",
-  tip: "M116.4 26Q121 6 142 6.6Q151 8 147 14Q140 24 127.6 26Q121 27 116.4 26Z",
+  tip: "M116.4 26Q121 9 142 9.6Q151 10.8 147 16Q140 24.6 127.6 26Q121 27 116.4 26Z",
 };
 const ears = (k: Kit, t: Tones, dir: RedesignView) => {
   const coat = k.linear(
@@ -242,6 +242,7 @@ export const astrabunPolished: Redesign = {
     left: { part: "armR", at: [82, 147] },
     up: { part: "armR", at: [60, 148] },
   },
+  groundDrop: 5.1,
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
 import { rabbitLantern } from "./hung-lights";
 import { bladeUnseen, lotusSpot } from "./legend-details";
 import { DESIGNS, type Design, type Kit } from "./modern-designs";
@@ -75,7 +76,11 @@ export const VIET_LEGEND: Partial<Record<CharacterId, Design>> = {
     // On the shell itself, which the costume's back now sits under
     // (backUnder): the plates cover its plated part, clear of the moss.
     if (k.back) k.put("scarf", plates(100, 136, 1.55));
-    else if (k.side) k.put("scarf", plates(k.side > 0 ? 66 : 134, 126, 0.85));
+    else if (k.side) {
+      // A redesigned head hangs over the shell's front: further back and down.
+      const [out, y] = redesignOf(k.id) ? [38, 131] : [34, 126];
+      k.put("scarf", plates(100 - k.side * out, y, 0.85));
+    }
   },
   // Hoa Đăng: the fin-blade becomes a lotus lamp held up, its flame glowing.
   tidefin(k) {

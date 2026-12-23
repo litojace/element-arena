@@ -86,7 +86,9 @@ export function layPattern(
       : null;
   const lines = redesignOf(id) && isLinePrint(kind) ? kind : null;
   const wallpaper =
-    share || lines ? "" : patternSvg(kind, color, color2, look.skin, stage);
+    share || lines
+      ? ""
+      : patternSvg(kind, color, color2, look.skin, stage, !redesignOf(id));
   // One side of the body in every view: from behind a redesigned champion's
   // patches change sides in the picture.
   const turned =

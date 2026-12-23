@@ -339,6 +339,7 @@ export const tidefinPolished: Redesign = {
     left: { part: "armR", at: [80, 148] },
     up: { part: "armR", at: [60, 148] },
   },
+  groundDrop: 5.2,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
