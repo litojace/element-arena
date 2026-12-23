@@ -5819,7 +5819,7 @@ body.lobby-active::before {
 /* Post-raid scoreboard: one card per raider, you first and lit gold, each
    column's leader in gold, damage with its share of the team's total. */
 /* You: a warm card with a gold edge, like a "this is you" row. */
-/* Room for boss-frame rings (inset -20%) and their star row below. */
+/* Room for boss-frame rings (inset -20%). */
 .raid-score-avatar,
 .raid-score-avatar > svg {
   display: block;
