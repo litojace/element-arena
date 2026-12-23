@@ -8,16 +8,16 @@ A patch holds the shared drawing and that chapter's own data. Apply it with `git
 
 The shared head's last commit (3f67cdf9d) is in the branches of chapters 1, 2, 3, 6, 7 and the finale. Chapters 4 and 5 don't have it yet: with it and the patch together there is one conflict, in `comic-types.ts`, two new fields side by side (`from`/`until` and `fillsHands`). Keep both.
 
-| Patch             | On                                          | Story and comic unit tests | Comics read whole                         |
-| ----------------- | ------------------------------------------- | -------------------------- | ----------------------------------------- |
-| `chapter-1.patch` | `claude/story-ch1-panels` at 33164b8f8      | all pass                   | running                                   |
-| `chapter-2.patch` | `claude/story-chapter-2-next` at 371f48f98  | all pass                   | pass                                      |
-| `chapter-3.patch` | `claude/story-chapter-3` at 8b8161eb2       | 5 fail                     | pass                                      |
-| `chapter-4.patch` | `claude/story-chapter-4` at bcd988222       | 4 fail                     | pass                                      |
-| `chapter-5.patch` | `claude/story-chapter-5-comic` at 9b59ac1ed | 7 fail                     | running                                   |
-| `chapter-6.patch` | `claude/story-chapter-6` at 48c2c9985       | 11 fail                    | pass; merged by its session (770cd2cf7)   |
-| `chapter-7.patch` | `claude/story-chapter-7` at 8dca69bc0       | 9 fail                     | pass; merged by its session (beb93838f)   |
-| `finale.patch`    | `claude/story-finale` at 8e04beeb7          | 13 fail                    | pass before its last merge; running again |
+| Patch             | On                                          | Story and comic unit tests | Comics read whole                       |
+| ----------------- | ------------------------------------------- | -------------------------- | --------------------------------------- |
+| `chapter-1.patch` | `claude/story-ch1-panels` at 33164b8f8      | all pass                   | pass                                    |
+| `chapter-2.patch` | `claude/story-chapter-2-next` at 371f48f98  | all pass                   | pass                                    |
+| `chapter-3.patch` | `claude/story-chapter-3` at 8b8161eb2       | 5 fail                     | pass                                    |
+| `chapter-4.patch` | `claude/story-chapter-4` at bcd988222       | 4 fail                     | pass                                    |
+| `chapter-5.patch` | `claude/story-chapter-5-comic` at 9b59ac1ed | 7 fail                     | pass                                    |
+| `chapter-6.patch` | `claude/story-chapter-6` at 48c2c9985       | 11 fail                    | pass; merged by its session (770cd2cf7) |
+| `chapter-7.patch` | `claude/story-chapter-7` at 8dca69bc0       | 9 fail                     | pass; merged by its session (beb93838f) |
+| `finale.patch`    | `claude/story-finale` at 8e04beeb7          | 13 fail                    | pass                                    |
 
 The tests that fail are of the trail, the stage catalog and the painters: work each branch still waits for.
 
@@ -46,6 +46,10 @@ The tests that fail are of the trail, the stage catalog and the painters: work e
 - **The whole cast is measured** (`tests/visual/story-comic-cast-shadows.spec.ts`): every champion, Keeper and villager, front, side and back.
 
 `cast-champions-keepers.webp` and `cast-villagers.webp`: everybody on plain ground, front and side, with the shadow they have now. Crackle's lies too far right from the front, as it would if it stood on its curls. It never does now: the Twins float on every page where they have a shadow, in chapter 7 and (with `finale.patch`) the finale.
+
+`up-on-chapter-2.webp` to `up-on-chapter-7.webp`: everyone up on something, at the feet, at 844x390, with the patches as they are now (chapter 1 has only Pangrove in its hole). In chapter 4 the empty tiles are Astrabun before it comes; in chapter 7, the Echoes on the stair before they land.
+
+`walks-chapter-1.webp` to `walks-chapter-7.webp`: every page where someone with a shadow walks, caught halfway, at 844x390.
 
 ## Chapter 3's gate: why the big Echo had hardly any shadow
 
