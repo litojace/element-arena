@@ -178,8 +178,12 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
       AT.y + 141,
       color,
       (_ms, draw) => {
-        draw(0.3);
+        // Twice before the turn is seen, as a battle may.
+        draw(0.02);
+        stand.mockClear();
+        draw(0.06);
         first = stand.mock.calls[0][0] - where.y;
+        draw(0.3);
         where.x -= step;
         where.y += step;
         from = outlines.length;
@@ -218,6 +222,14 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     const aimed = hauled("left", 0).first;
     expect(hauled("up", 0).first).toBe(aimed);
     expect(hauled("down", 0).first).toBe(aimed);
+  });
+
+  it("lies over a face it hauls toward the camera, a frame on", () => {
+    const { speed } = move("pangrove", "tongue-grapple"),
+      { depth } = hauled("down", 0);
+    // Not over the one it caught, 141 px down the screen.
+    expect(depth).toBeGreaterThanOrEqual(Math.min(speed / 30, 138));
+    expect(depth).toBeLessThan(141);
   });
 
   it("leaves an open mouth narrow and round, then widens", () => {

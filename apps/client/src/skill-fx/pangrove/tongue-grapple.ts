@@ -25,6 +25,8 @@ const GULLET = 0x2c0a1c;
 const OUT = 0.1;
 /** Slurped back in this long when it caught nothing (seconds). */
 const BACK = 0.2;
+/** One slow frame (seconds): how far on it may be hauled before this is seen. */
+const STEP = 1 / 30;
 /** How far ahead of its middle its mouth is. */
 const SNOUT = 24;
 /** Half its width where it leaves the throat, and how far on it is full (px). */
@@ -195,7 +197,6 @@ function lick(
     end = { x: tx, y: ty - 12 };
   // The least of it left out since it landed: what is swallowed stays so.
   let landed = false,
-    begun = false,
     unswallowed = Infinity,
     was: Pt = { x, y };
   shot(lasts * 1000, (k) => {
@@ -206,8 +207,9 @@ function lick(
       step = { x: drawn.x - was.x, y: drawn.y - was.y },
       stepped = (p: Pt) => ({ x: p.x + step.x, y: p.y + step.y }),
       body = stepped(drawn),
-      // Last drawn before the cast turned it: it starts out facing its aim.
-      looks = (begun && at?.looks?.()) || facing(way),
+      // The cast turns it to its aim, but it is told of the turn late: until
+      // the tongue is out it faces its aim.
+      looks = (t > OUT && at?.looks?.()) || facing(way),
       mouth = stepped(
         landmark(
           at,
@@ -232,7 +234,6 @@ function lick(
       left = Math.min(ahead(mouth), ahead(body) - SNOUT),
       stuck = missed ? 0 : pop(clamp01((t - OUT * 0.9) / 0.08));
     was = { x: drawn.x, y: drawn.y };
-    begun = true;
     if (t >= OUT) unswallowed = Math.min(unswallowed, left);
     // Swallowed as Pangrove gets there, never seen through its face.
     const alpha =
@@ -252,7 +253,10 @@ function lick(
     );
     // It comes out from behind the snout, but for one turned to the camera.
     const over = looks === "down",
-      layer = fx.stand(over ? inFrontOf(body.y) : inBackOf(body.y));
+      // Hauled down the screen it may already be drawn a step further on: in
+      // front of it there too, but not of what it caught.
+      next = Math.max(body.y, Math.min(body.y + a.speed * STEP, ty - 2)),
+      layer = fx.stand(over ? inFrontOf(next) : inBackOf(body.y));
     if (over) gape(layer, mouth, alpha);
     tongue(layer, mouth, tip, 9 * (1 - clamp01(t / (OUT * 1.5))), alpha);
     pad(
