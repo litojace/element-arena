@@ -123,8 +123,8 @@ const snowcap = (k: Kit, t: Tones) =>
 // ---------------------------------------------------------------------- Body
 const BODY = {
   front:
-    "M73 119Q100 110 127 119Q136 144 119 163Q107 175 102 186Q100 189 98 186Q93 175 81 163Q64 144 73 119Z",
-  side: "M78 119Q100 110 121 119Q130 144 117 163Q108 175 105 186Q103 189 101 186Q94 176 84 164Q68 146 78 119Z",
+    "M73 119Q100 110 127 119Q136 144 119 163Q107 174 102 184.2Q100 187.2 98 184.2Q93 174 81 163Q64 144 73 119Z",
+  side: "M78 119Q100 110 121 119Q130 144 117 163Q108 174 105 184.2Q103 187.2 101 184.2Q94 175 84 164Q68 146 78 119Z",
 };
 /** The heart, a small ember shining through the ice. */
 const heart = (k: Kit, t: Tones, x: number, strength: number) =>
@@ -223,6 +223,7 @@ export const glacellePolished: Redesign = {
     left: { part: "armR", at: [106, 134] },
     up: { part: "armR", at: [160, 128] },
   },
+  groundDrop: 12.4,
   draw(ctx) {
     const { dir, eye, prefix, replaced } = ctx;
     const k = definitions(prefix),

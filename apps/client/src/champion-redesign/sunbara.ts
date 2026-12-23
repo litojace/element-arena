@@ -350,6 +350,7 @@ export const sunbaraRedesign: Redesign = {
   garmentCut: SUNBARA_CUT,
   longCut: SUNBARA_ROBE,
   girth: SUNBARA_GIRTH,
+  groundDrop: 4.9,
   // Its long muzzle hangs over the chest: the paw stays below it.
   limbSwing: (turn, { lateral }) =>
     lateral ? softly(turn, LOW_FORWARD) : turn,

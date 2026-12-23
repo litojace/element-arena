@@ -145,7 +145,9 @@ Level with today: one cast's own rounds differ by 2 to 34%.
 - **What is held or worn shows from every side.** A blade, a cutlass and a lamp in the paw show
   from behind (`bladeUnseen`, `skins/legend-details.ts`), a pack or a ukulele shows edge-on in
   profile (`onBackX`), and Astrabun's moon is over its head from behind. The moon hangs at one
-  height in every view (`backdropBehindHead`).
+  height in every view, past the far ear in profile (`backdropBehindHead`).
+- **What is turned over turns about its own middle.** Duskveil's hood leans, so a hat or a pin
+  high on it is placed from the hood's edge there, not turned about the head's middle.
 - **Round ears are over a band.** Pangrove's are in front too, and only what is tucked at an
   ear (`overEar`, `skins/band-round-ear.ts`) lies over it.
 - **A body's own one-sided parts too.** Duskveil's hood tip, the sprouts, Glacelle's snow,
@@ -251,6 +253,11 @@ None reads as a copy. The nearest, all from what the champion already is today:
 - A held piece (`data-held`) holds no group of its own. Skins cut it out up to the first
   `</g>`, so a nested one leaves scraps, and its glow belongs inside it too.
 - A mark a skin may take off asks `ctx.replaced` (Tidefin's headband, Sunbara's sun).
+- Nothing is drawn past the picture's frame (`CREATURE_VIEWBOX`), the ground shadow included:
+  a picture made into an image is cut there. `tests/visual/picture-frame.spec.ts` checks every
+  look from front, side and back; only a glow's edge fainter than 9% may pass.
+- Each design sets its own `groundDrop`, so its soles stand on the middle of its shadow
+  (`VISUAL_CAST=polished`, `tests/visual/feet-on-shadow.spec.ts` prints the offsets).
 - Look at the moving poses (`comic-poses.ts`) before calling a drawing done: Halcyra's
   legs came off its body there, never in the three still views.
 

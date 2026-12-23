@@ -43,9 +43,9 @@ const tonesOf = (p: Redesign["palette"]) => ({
 /** The crest: a coat of flame, a gold heart in it and a white-hot root. */
 const CREST = {
   front: {
-    edge: "M76 65Q63 52 69 38Q74 29 73 20Q84 26 88 38Q86 18 105 3Q105 17 112 25Q117 31 116 39Q123 34 124 24Q138 40 129 55Q127 62 123 66Q117 72 112 65Q107 74 100 67Q93 74 88 65Q82 71 76 65Z",
+    edge: "M76 65Q63 52 69 38Q74 29 73 20Q84 26 88 38Q89 24 104 8.8Q103.6 19.6 112 26Q117 31 116 39Q123 34 124 24Q138 40 129 55Q127 62 123 66Q117 72 112 65Q107 74 100 67Q93 74 88 65Q82 71 76 65Z",
     heart:
-      "M82 63Q74 53 79 41Q87 45 92 51Q90 35 103 22Q103 32 108 38Q111 44 110 51Q117 48 120 41Q126 52 118 62Q113 66 110 61Q105 69 100 63Q94 69 90 61Q86 66 82 63Z",
+      "M82 63Q74 53 79 41Q87 45 92 51Q91.6 38 102.6 26Q102.8 34 108 39Q111 44 110 51Q117 48 120 41Q126 52 118 62Q113 66 110 61Q105 69 100 63Q94 69 90 61Q86 66 82 63Z",
     core: "M90 61Q87 52 93 46Q96 51 98 53Q99 45 102 40Q107 48 106 54Q111 53 110 60Q105 66 100 61Q94 66 90 61Z",
   },
   left: {
@@ -314,6 +314,7 @@ export const cindrakePolished: Redesign = {
   crestForward: 13,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
+  groundDrop: 4.2,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

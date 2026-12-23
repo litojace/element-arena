@@ -182,6 +182,7 @@ export const lumothPolished: Redesign = {
   ...ownArms(ARM_POSES.lumoth, HANGING_LOW),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
+  groundDrop: 5.1,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

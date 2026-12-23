@@ -330,6 +330,7 @@ export const shadopusPolished: Redesign = {
     left: { part: "armR", at: [78, 134] },
     up: { part: "armR", at: [151, 126] },
   },
+  groundDrop: 11.6,
   draw(ctx) {
     const { dir, prefix, palette, sleeve } = ctx,
       k = definitions(prefix),

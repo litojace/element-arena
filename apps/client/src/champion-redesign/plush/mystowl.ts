@@ -277,6 +277,7 @@ export const mystowlPolished: Redesign = {
     left: { part: "wings", at: [97, 142] },
     up: { part: "wings", at: [134, 160] },
   },
+  groundDrop: 5.6,
   draw({ dir, eye, prefix, palette, replaced, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
