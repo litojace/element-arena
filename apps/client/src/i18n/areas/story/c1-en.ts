@@ -35,8 +35,7 @@ export const storyC1 = {
     "That's the Hum, the song under everything. The whole world keeps time to it.",
   "story.ch1.planA.ourNote":
     "Seven lands, seven notes. Ours is the first one: DO.",
-  "story.ch1.planA.itNaps":
-    "The rock from before? That's Terradon. It naps a lot.",
+  "story.ch1.planA.itNaps": "Yep, that's the rock from before. It naps a lot.",
   "story.ch1.planA.theKeeper":
     "Cragmuff is DO's Keeper. One headbutt a morning tunes the mountain and wakes us.",
   "story.ch1.planA.thisWeek":
@@ -44,16 +43,16 @@ export const storyC1 = {
   "story.ch1.planA.wonky":
     "The Hum is out of tune, and Cragmuff has locked itself in the Coliseum.",
   "story.ch1.planA.bulldoze":
-    "It rams anyone who gets close. So here's Plan A: I bulldoze right through.",
+    "It rams anyone who gets close. So here's Plan\u00a0A: I bulldoze right through.",
   "story.ch1.planA.everyPlan": "…That's every plan you've ever had…",
   "story.ch1.planA.goal":
     "We need Cragmuff to bonk that pillar again. You coming with me?",
   "story.ch1.planA.imIn": "I'm in. Let's go!",
-  "story.ch1.planA.isThereB": "Sure. …Is there a Plan B?",
+  "story.ch1.planA.isThereB": "Sure. …Is there a Plan\u00a0B?",
   "story.ch1.shh.softly":
     "Softly, please. I'm the mayor. Loud noises bring the rocks down.",
   "story.ch1.shh.underground":
-    "Then Plan A goes underground. I dig, you follow, and no ultimates.",
+    "Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates.",
   "story.ch1.shh.isThatMe": "…Wait, is that me? I look great.",
   "story.ch1.shh.echoes":
     "Oh. Echoes. Our tussles leave them behind. When the Hum's off, they get loose.",
@@ -62,9 +61,10 @@ export const storyC1 = {
   // After stage 2.
   "story.ch1.planB.title": "Plan B",
   "story.ch1.planB.fell":
-    "Plan A was going great. Then the tunnel fell on my head.",
+    "Plan\u00a0A was going great. Then the tunnel fell on my head.",
   "story.ch1.planB.quietWay": "…And that was the quiet way?",
-  "story.ch1.planB.over": "Plan B: we climb the old columns and hop the wall.",
+  "story.ch1.planB.over":
+    "Plan\u00a0B: we climb the old columns and hop the wall.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "The Sprout",
@@ -77,11 +77,13 @@ export const storyC1 = {
 
   // After stage 3.
   "story.ch1.planC.title": "Four Seconds",
-  "story.ch1.planC.see": "See? The Coliseum, right there! Plan B works!",
+  "story.ch1.planC.see": "See? The Coliseum, right there! Plan\u00a0B works!",
   "story.ch1.planC.fourSeconds":
     "Climbing up took all morning. Coming down took four seconds.",
-  "story.ch1.planC.planC": "…Okay. Plan C.",
+  "story.ch1.planC.planC": "…Okay. Plan\u00a0C.",
   "story.ch1.planC.scout": "I'll scout ahead. Meet me at the camp!",
+  "story.ch1.planC.fillHoles":
+    "I'll fill in my holes first. See you in the canyon!",
 
   // Before stage 4.
   "story.ch1.acorn.title": "One Note",
@@ -125,8 +127,8 @@ export const storyC1 = {
   // Before stage 5.
   "story.ch1.canyon.title": "Plan C",
   "story.ch1.canyon.planC":
-    "Plan C: straight through the canyon to the gate. Then I bulldoze it.",
-  "story.ch1.canyon.longerWalk": "…So it's Plan A with a longer walk…",
+    "Plan\u00a0C: straight through the canyon to the gate. Then I bulldoze it.",
+  "story.ch1.canyon.longerWalk": "…So it's Plan\u00a0A with a longer walk…",
   "story.ch1.canyon.youAndI":
     "There are Echoes halfway. You and I will handle them. Watch for falling rocks!",
 
@@ -223,7 +225,8 @@ export const storyC1 = {
     "Follow the water. I'll catch up. …Don't wait for me.",
   "story.ch1.goodbye.askWhy": "Somebody has to ask why.",
   "story.ch1.goodbye.beachTrip": "So… free beach trip?",
-  "story.ch1.noteBack": "DO's Keeper is back in tune. One so far. Six to go.",
+  "story.ch1.noteBack":
+    "The Hum still slips. But DO's Keeper is back in tune. One so far. Six to go.",
 
   // The Keeper's phase in a story raid (raid-hud.ts; story/story-lines.ts).
   "story.keeper.holding": "{title} · HOLDING",

@@ -32,8 +32,7 @@ const lines: Lines<typeof storyC1> = {
     "Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ. Cả thế giới đều theo nhịp của nó.",
   "story.ch1.planA.ourNote":
     "Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.",
-  "story.ch1.planA.itNaps":
-    "Tảng đá hồi nãy đó hả? Đó là cụ Terradon. Cụ hay ngủ lắm.",
+  "story.ch1.planA.itNaps": "Phải, tảng đá hồi nãy đó. Cụ hay ngủ lắm.",
   "story.ch1.planA.theKeeper":
     "Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy.",
   "story.ch1.planA.thisWeek":
@@ -41,7 +40,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.wonky":
     "Tiếng Ngân lệch tông rồi, mà bác Cragmuff lại tự nhốt mình trong Đấu Trường.",
   "story.ch1.planA.bulldoze":
-    "Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào.",
+    "Ai tới gần là bác húc. Nên đây là Kế\u00a0hoạch\u00a0A: tui ủi thẳng vào.",
   "story.ch1.planA.everyPlan": "…Con nghĩ ra kế hoạch nào cũng y như vậy hết…",
   "story.ch1.planA.goal":
     "Phải nhờ bác Cragmuff húc cột lại như trước. Bạn đi chung với tui không?",
@@ -50,7 +49,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.softly":
     "Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó.",
   "story.ch1.shh.underground":
-    "Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu.",
+    "Vậy Kế\u00a0hoạch\u00a0A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu.",
   "story.ch1.shh.isThatMe": "…Khoan, kia là tui hả? Nhìn phong độ ghê.",
   "story.ch1.shh.echoes":
     "À, Echo đó. Giao lưu xong là để lại Echo. Tiếng Ngân lệch là tụi nó thoát ra.",
@@ -59,10 +58,10 @@ const lines: Lines<typeof storyC1> = {
   // After stage 2.
   "story.ch1.planB.title": "Kế Hoạch B",
   "story.ch1.planB.fell":
-    "Kế hoạch A đang ngon lành. Rồi cái hầm sập xuống đầu tui.",
+    "Kế\u00a0hoạch\u00a0A đang ngon lành. Rồi cái hầm sập xuống đầu tui.",
   "story.ch1.planB.quietWay": "…Vậy mà gọi là đi khẽ đó hả?",
   "story.ch1.planB.over":
-    "Kế hoạch B: mình leo lên cột đá, rồi trèo qua tường.",
+    "Kế\u00a0hoạch\u00a0B: mình leo lên cột đá, rồi trèo qua tường.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "Cái Mầm",
@@ -77,11 +76,12 @@ const lines: Lines<typeof storyC1> = {
   // After stage 3.
   "story.ch1.planC.title": "Bốn Giây",
   "story.ch1.planC.see":
-    "Thấy chưa? Đấu Trường ngay kia kìa! Kế hoạch B thành công!",
+    "Thấy chưa? Đấu Trường ngay kia kìa! Kế\u00a0hoạch\u00a0B thành công!",
   "story.ch1.planC.fourSeconds":
     "Leo lên mất cả buổi sáng. Rớt xuống mất bốn giây.",
-  "story.ch1.planC.planC": "…Được rồi. Kế hoạch C.",
+  "story.ch1.planC.planC": "…Được rồi. Kế\u00a0hoạch\u00a0C.",
   "story.ch1.planC.scout": "Tui đi trước dò đường. Gặp nhau ở trại nha!",
+  "story.ch1.planC.fillHoles": "Mình lấp mấy cái hố đã. Hẹn bạn ở hẻm núi nha!",
 
   // Before stage 4.
   "story.ch1.acorn.title": "Một Nốt Nhạc",
@@ -127,8 +127,9 @@ const lines: Lines<typeof storyC1> = {
   // Before stage 5.
   "story.ch1.canyon.title": "Kế Hoạch C",
   "story.ch1.canyon.planC":
-    "Kế hoạch C: chạy thẳng qua hẻm núi tới cổng. Rồi tui ủi.",
-  "story.ch1.canyon.longerWalk": "…Vậy là Kế hoạch A, mà đi bộ xa hơn…",
+    "Kế\u00a0hoạch\u00a0C: chạy thẳng qua hẻm núi tới cổng. Rồi tui ủi.",
+  "story.ch1.canyon.longerWalk":
+    "…Vậy là Kế\u00a0hoạch\u00a0A, mà đi bộ xa hơn…",
   "story.ch1.canyon.youAndI":
     "Giữa đường có Echo, bạn với mình lo vụ đó. Coi chừng đá rơi nha!",
 
@@ -225,7 +226,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodbye.askWhy": "Phải có người đi hỏi vì sao chứ.",
   "story.ch1.goodbye.beachTrip": "Vậy là… đi biển miễn phí hả?",
   "story.ch1.noteBack":
-    "Thú Giữ Nốt ĐÔ đã đúng nốt trở lại. Được một rồi. Còn sáu.",
+    "Tiếng Ngân vẫn lệch. Nhưng Thú Giữ Nốt ĐÔ đã đúng nốt. Được một rồi. Còn sáu.",
 
   "story.keeper.holding": "{title} · ĐANG GẮNG ĐỠ",
   "story.line.notLooking": "Cragmuff quay lưng lại với bạn, lo đỡ cả ngọn núi.",

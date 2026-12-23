@@ -55,8 +55,8 @@ export const CHAPTER_1_PLAN_C: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.planC.see",
-              left: 6,
-              right: 48,
+              left: 19,
+              right: 37,
               top: 6,
               at: 500,
             },
@@ -248,11 +248,11 @@ export const CHAPTER_1_PLAN_C: Comic = {
         {
           backdrop: "columns-dug",
           width: 1,
-          ms: 3000,
+          ms: 4600,
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
             to: { x: -3, y: 0, zoom: 1.12 },
-            ms: 3000,
+            ms: 4600,
           },
           actors: [
             {
@@ -260,15 +260,15 @@ export const CHAPTER_1_PLAN_C: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 20, bottom: 16, height: 33 },
+              spot: { x: 14, bottom: 16, height: 33 },
             },
             {
               who: "pangrove",
               pose: "idle",
-              facing: "right",
+              facing: "left",
               mood: "happy",
               crest: { lean: 0.8 },
-              spot: { x: 40, bottom: 13, height: 36 },
+              spot: { x: 76, bottom: 13, height: 36 },
             },
             {
               who: "wombolder",
@@ -278,17 +278,25 @@ export const CHAPTER_1_PLAN_C: Comic = {
               begins: { x: -14 },
               legs: [{ at: 200, ms: 900, to: { x: 0 }, gait: "walk" }],
               beats: [{ at: 1500, pose: "basic" }],
-              spot: { x: 72, bottom: 14, height: 40 },
+              spot: { x: 40, bottom: 14, height: 40 },
             },
           ],
           bubbles: [
             {
               who: "wombolder",
               line: "story.ch1.planC.scout",
-              left: 40,
-              right: 8,
-              top: 9,
+              left: 5,
+              right: 52,
+              top: 7,
               at: 900,
+            },
+            {
+              who: "pangrove",
+              line: "story.ch1.planC.fillHoles",
+              left: 54,
+              right: 3,
+              top: 9,
+              at: 2600,
             },
           ],
         },

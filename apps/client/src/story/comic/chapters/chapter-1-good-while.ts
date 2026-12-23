@@ -236,7 +236,6 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              moods: [{ at: 3300, mood: "happy" }],
               spot: { x: 26, bottom: 11, height: 36 },
             },
             {
@@ -276,12 +275,12 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
       ],
     },
     {
-      // By the wall now, in the late light. Next, the quiet page: the same four,
-      // in the same places.
+      // By the wall now, still in daylight. Next, the quiet page: the same four,
+      // in the same places, and the sun has gone down on them.
       id: "then-dont",
       panels: [
         {
-          backdrop: "arena-late",
+          backdrop: "arena-day",
           width: 1,
           ms: 5000,
           camera: {
