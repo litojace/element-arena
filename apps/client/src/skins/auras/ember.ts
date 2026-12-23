@@ -40,15 +40,14 @@ const HONEY = { shade: 0xdb9a4c, base: 0xffcf86 },
   PEACH = { shade: 0xe3a079, base: 0xffd6b4 };
 const CANDLES: Candle[] = (
   [
-    [240, 18, 7.5, HONEY],
-    [293, 19, 7.7, PEACH],
+    [262, 17, 7.7, PEACH],
     [206, 22, 7.7, WAX],
     [333, 23, 7.7, WAX],
-    [174, 14, 7.3, PEACH],
-    [8, 13, 7.5, HONEY],
+    [174, 14, 7.3, HONEY],
+    [8, 13, 7.5, PEACH],
     [142, 9, 7.7, WAX],
-    [42, 8, 7.7, PEACH],
-    [106, 5.5, 7.1, HONEY],
+    [42, 8, 7.7, HONEY],
+    [106, 5.5, 7.1, PEACH],
   ] as const
 )
   .map(([deg, high, wide, wax]) => ({
@@ -71,7 +70,7 @@ const pool = still((g, s) => {
       return [...pts, pts[0]];
     };
   floorShade(s, 59, 0.36);
-  strip(g, ring(out(1.4), -1.2), ring(out(-3), -1), WAX.ink);
+  strip(g, ring(out(1.4), -1.2), ring(out(-1.6), -1), WAX.ink);
   strip(g, ring(out(0), 0), ring(out(-5), POOL - 1), WAX.shade);
   strip(
     g,

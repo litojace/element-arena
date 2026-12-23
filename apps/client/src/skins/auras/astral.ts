@@ -46,7 +46,7 @@ const heightAt = (i: number, a: number) =>
 
 const dial = still((g, s) => {
   floorShade(s, DIAL.r, 0.36);
-  const n = corners(g, 24);
+  const n = corners(g, 22);
   flatRing(g, s, [DIAL.r - 1, DIAL.r + 1.4], 0, BRASS.ink, { n });
   flatRing(g, s, [DIAL.in, DIAL.r - 3.4], 1, SKY.base, { n });
   flatRing(g, s, [DIAL.r - 3.8, DIAL.r], 1.2, BRASS.base, { n });
@@ -54,7 +54,7 @@ const dial = still((g, s) => {
   flatRing(g, s, [DIAL.in - 3.8, DIAL.in - 2.4], 0.4, BRASS.ink, { n });
 });
 /** The marks on it, that turn: a long one every third. */
-const MARKS = 18;
+const MARKS = 15;
 const marks = turning([
   {
     h: 1.2,
@@ -78,7 +78,7 @@ const marks = turning([
 const HOOPS = [0, 1].map((i) =>
   HALVES.map(({ near, from, to, ink }) =>
     still((g, s) => {
-      const edge = (by: number, [b, c]: readonly number[], n = 14) =>
+      const edge = (by: number, [b, c]: readonly number[], n = 13) =>
         line(
           (a) => spot(s, a, HOOP.r, heightAt(i, a) + by),
           b,
@@ -90,7 +90,7 @@ const HOOPS = [0, 1].map((i) =>
       strip(g, edge(half + 1.2, ink), edge(-half - 1.2, ink), BRASS.ink);
       strip(
         g,
-        edge(half, way),
+        edge(half * 0.2, way),
         edge(-half, way),
         near ? BRASS.base : BRASS.dark,
       );

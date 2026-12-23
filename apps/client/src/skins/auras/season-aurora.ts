@@ -50,7 +50,7 @@ const R = 49;
 
 /** The trail: packed snow with its edges drifted up, and the sled's tracks. */
 function snow(finer: number): Sheet[] {
-  const n = 28 * finer,
+  const n = 25 * finer,
     round = (r: number, wave: number, turns = 7): Pt[] =>
       line((a) => cutAt(a, r + wave * Math.sin(turns * a)), 0, TAU, n);
   return [
@@ -71,7 +71,7 @@ function snow(finer: number): Sheet[] {
 const trail = turning(snow(1), snow(2));
 const bank = still((g, s) => {
   floorShade(s, 60, 0.36);
-  const n = corners(g, 26),
+  const n = corners(g, 24),
     ring = (r: number, h: number) => line((a) => spot(s, a, r, h), 0, TAU, n);
   strip(g, ring(62, -1), ring(58, 0), SNOW.ink);
   strip(g, ring(60.6, 0.4), ring(57, 1.5), SNOW.shade);
@@ -180,7 +180,7 @@ const sled = posed((g, s, a, k) => {
 /** The scarf that flies from the necks of the riders at `from`, `a` where
  *  round the ring that is. */
 function scarf(g: G, s: AuraStage, from: Pt, a: number, k: number) {
-  const STEPS = 6,
+  const STEPS = 5,
     at = (n: number, side: number): Pt => {
       const t = n / STEPS,
         wave = swing(s, 1500, -t * 0.9) * 2.4 * t,

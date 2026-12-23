@@ -212,8 +212,8 @@ const platform = still((g, s) => {
   floorShade(s, r, 0.42);
   strip(g, side(-1.8, r + 1), side(0), INK);
   strip(g, side(-0.4), side(thick), SKIRT);
-  flatRing(g, s, [r - 0.6, r + 1.2], thick, INK, { n: corners(g, 18) });
-  flatRing(g, s, [rim - 0.4, r], thick, GOLD.base, { n: corners(g, 18) });
+  flatRing(g, s, [r - 0.6, r + 1.2], thick, INK, { n: corners(g, 17) });
+  flatRing(g, s, [rim - 0.4, r], thick, GOLD.base, { n: corners(g, 17) });
   shape(
     g,
     line((a) => spot(s, a, hub + 0.4, thick), 0, TAU, corners(g, 14)).slice(1),
@@ -236,7 +236,7 @@ const stripes = turning(
     }),
   })),
 );
-const LAMPS = 10;
+const LAMPS = 8;
 function lamps(g: G, s: AuraStage, turn: number) {
   for (let i = 0; i < LAMPS; i++) {
     const a = turn + ((i + 0.5) / LAMPS) * TAU,

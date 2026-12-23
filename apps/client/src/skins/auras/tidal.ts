@@ -75,7 +75,7 @@ const bed = still((g, s) => {
 /** The stream's face: it runs round, with foam and lighter threads on it. */
 function face(finer: number): Sheet[] {
   const { h } = STREAM,
-    n = 24 * finer,
+    n = 22 * finer,
     round = (r: (a: number) => number, from = 0, to = TAU, steps = n) =>
       line((a) => cutAt(a, r(a)), from, to, steps),
     lap = (a: number, turns: number, by: number) => by * Math.sin(turns * a),
@@ -112,8 +112,8 @@ function face(finer: number): Sheet[] {
     {
       h,
       color: WATER.lit,
-      bands: [0.2, 1.8, 3.3, 4.9].map((from, i) =>
-        thread(from, 0.95, i % 2 ? 49.5 : 54, 1.2),
+      bands: [0.2, 2.3, 4.4].map((from, i) =>
+        thread(from, 1.1, i % 2 ? 49.5 : 54, 1.2),
       ),
     },
   ];
@@ -121,7 +121,7 @@ function face(finer: number): Sheet[] {
 const run = turning(face(1), face(2));
 
 /** The bubbles it rests on: whole behind, and under its near edge in front. */
-const BUBBLES = 10;
+const BUBBLES = 8;
 const bubbles = still((g, s) => {
   const all = Array.from({ length: BUBBLES }, (_, i) => {
     const a = ((i + 0.5) / BUBBLES) * TAU;
@@ -196,8 +196,8 @@ const axolotl = posed((g, s, a, k) => {
     body = [BACK, HEAD];
   // The foam it pushes along.
   const water = on.at([0, 0, 0]);
-  bead(g, water, 15 * k, WATER.foam, { few: 10, high: 13 * k * s.flat });
-  bead(g, water, 13 * k, WATER.base, { few: 10, high: 11 * k * s.flat });
+  bead(g, water, 15 * k, WATER.foam, { few: 8, high: 13 * k * s.flat });
+  bead(g, water, 13 * k, WATER.base, { few: 8, high: 11 * k * s.flat });
   tail(1.1, SKIN.ink);
   gills(1.1, SKIN.ink);
   inkBalls(g, on, k, body, SKIN.ink);
