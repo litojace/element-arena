@@ -185,7 +185,7 @@ Also after the approval, from claude/story-on-new-cast (f899194b6): on the grove
 
 ## The map trail: merge it with the PR
 
-The head for the PR is 6e181b69b. Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
+The head for the PR is e3e391934 (6e181b69b until 23 Dec, evening). Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
 
 Checked on 89f6db111 in its own checkout (23 Dec): types pass; story-trail and story-map visual specs, 77 passed; story unit tests, 653 passed and 8 failed. The 8 are the known ones waiting on other chapters; the 3 story-trail-paint reds turn green with it.
 
@@ -230,3 +230,27 @@ From the LEAD (23 Dec): the shared fix bb99f677e on `claude/story-ch1-panels`. O
 **Two commits, together** (#320, comment 8009444191): bb99f677e works only with b7843d3d5 (from chapter 5's branch: chapter 4's blink class renamed to `is-blinking-off`, one line in `panel-blink.ts` and one in `story-blink.css`). Without it a leaving figure is still not drawn at Low. On the day main comes in, check that both are there.
 
 Then take pictures of these five pages at Low and with Reduce motion before the PR.
+
+## "Where are you?": six pages (23 Dec), new head e3e391934
+
+Asked for on #320 (8009855015): wide views where somebody speaks to the player and YOU had gone. Every page of chapter 6 was gone through. Before and after: `where-are-you/before-after-en-667.webp`; six languages at 667, 852 and 1440 beside it.
+
+YOU are back, facing the speaker, on:
+
+- **The old ring:** `held-the-string`; `only-fits-one` (with Pyranda, who was also gone from it); `not-it`.
+- **The landing:** `its-shaking` ("Nobody hit it."); `not-telling`.
+- **After the wishes:** `whose-it-is` ("I'm not telling.").
+
+The shots are a little wider or higher where YOU's name needs the floor.
+
+Left without YOU, and why:
+
+- Said to somebody else: `wall/still-warm`, `square/first-bowl`, `oldRing/this-year`, `ring/nine-more`, `steps/so-we-ask` and `ask-first`, `terrace/make-you`, `landing/t-twelve` and `open-your-eyes`, `festival/youre-late` to `forty-eight`.
+- `promise/dont-let-them` and `what-is-it`: a secret told to Pyranda alone, as the document has it.
+- `terrace/i-can-do-nine`: Pyranda alone in the picture is the point ("All by m-myself?").
+- Close on one figure: `canyon/very-brave` and `twelve`.
+- The grove comics: YOU never stand there.
+
+The check that a bubble names the right speaker (ff5c3757d's test) is in; no chapter 6 bubble uses `from`.
+
+`story-comic-cast.test.ts`, "keeps each name under a fighter inside the panel", is one of the known reds (chapter 3's opening). It can hide a new miss of ours: read its list, not only its color. It named four of these pages on the first try; now only chapter 3's page is on it.
