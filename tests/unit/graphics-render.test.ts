@@ -65,13 +65,17 @@ vi.mock("phaser", () => ({
 }));
 
 const {
-  ARC_TOLERANCE,
   GRAPHICS_RENDER_PHASER,
-  arcSegments,
   convexPath,
   installGraphicsRenderer,
   renderGraphics,
 } = await import("../../apps/client/src/graphics-render");
+const { COMMAND } =
+  await import("../../apps/client/src/graphics-list/commands");
+const { ARC_TOLERANCE, arcSegments } =
+  await import("../../apps/client/src/graphics-list/arc-segments");
+const { ellipsePoints, MOST_SCALE } =
+  await import("../../apps/client/src/graphics-list/paths");
 const Phaser = (await import("phaser")).default as any;
 
 const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y, width: 1 }));
@@ -136,6 +140,19 @@ describe("arc segments", () => {
   });
 });
 
+describe("ellipse points", () => {
+  it("gives a drop fewer than Phaser's 32, within the tolerance on a sharp screen", () => {
+    expect(ellipsePoints(3, 2)).toBe(12);
+    expect(ellipsePoints(300, 100)).toBe(32);
+    for (let width = 0.5; ellipsePoints(width, 4) < 32; width += 0.5) {
+      const away = 1 - Math.cos(Math.PI / ellipsePoints(width, 4));
+      expect(((MOST_SCALE * width) / 2) * away).toBeLessThanOrEqual(
+        ARC_TOLERANCE + 1e-9,
+      );
+    }
+  });
+});
+
 describe("convex paths", () => {
   const circle = (n: number) =>
     pts(
@@ -159,6 +176,93 @@ describe("convex paths", () => {
         4,
       ),
     ).toBe(true);
+  });
+  /** The same question answered by adding up the angle turned at each corner. */
+  const turnsOnce = (points: { x: number; y: number }[]) => {
+    const edges = points
+      .map((p, i) => {
+        const q = points[(i + 1) % points.length];
+        return { x: q.x - p.x, y: q.y - p.y };
+      })
+      .filter((e) => Math.abs(e.x) + Math.abs(e.y) >= 1e-6);
+    let sign = 0,
+      turn = 0;
+    for (const [i, b] of edges.entries()) {
+      const a = edges.at(i - 1)!,
+        cross = a.x * b.y - a.y * b.x,
+        dot = a.x * b.x + a.y * b.y;
+      if (
+        Math.abs(cross) >
+        1e-9 * Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y)
+      ) {
+        if (sign && Math.sign(cross) !== sign) return false;
+        sign = Math.sign(cross);
+      } else if (dot < 0) return false;
+      turn += Math.atan2(cross, dot);
+    }
+    return (
+      edges.length >= 3 &&
+      sign !== 0 &&
+      Math.abs(Math.abs(turn) - Math.PI * 2) < 0.01
+    );
+  };
+  it("answers as the angles do on random paths of every kind", () => {
+    let seed = 20261222;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+      ring = (n: number, rounds = 1, rough = 0) => {
+        const from = random() * 7,
+          [w, h] = [1 + random() * 80, 1 + random() * 80];
+        return Array.from({ length: n }, (_, i) => {
+          const a = from + (i / n) * Math.PI * 2 * rounds,
+            r = 1 + rough * (random() - 0.5);
+          return [400 + Math.cos(a) * w * r, 300 + Math.sin(a) * h * r];
+        });
+      },
+      kinds: Record<string, (n: number) => number[][]> = {
+        round: (n) => ring(n),
+        "round twice": (n) => ring(n, 2),
+        rough: (n) => ring(n, 1, 0.5),
+        // Corners on a small grid: many repeat, line up or cross.
+        "on a grid": (n) =>
+          Array.from({ length: n }, () => [
+            Math.floor(random() * 5),
+            Math.floor(random() * 5),
+          ]),
+        "points along its sides": (n) => {
+          const corners = ring(n);
+          return corners.flatMap((p, i) => {
+            const q = corners[(i + 1) % n];
+            return [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]];
+          });
+        },
+        "every point twice": (n) => ring(n).flatMap((p) => [p, p]),
+      };
+    for (const [kind, make] of Object.entries(kinds)) {
+      const seen = { convex: 0, not: 0 };
+      for (let i = 0; i < 1500; i++) {
+        const xy = make(3 + Math.floor(random() * 14));
+        if (random() < 0.5) xy.push(xy[0]);
+        if (random() < 0.5) xy.reverse();
+        const path = pts(xy),
+          convex = convexPath(path, path.length);
+        expect(convex, `${kind}: ${JSON.stringify(xy)}`).toBe(turnsOnce(path));
+        seen[convex ? "convex" : "not"]++;
+      }
+      expect(seen.convex + seen.not, kind).toBe(1500);
+      if (kind === "on a grid" || kind === "rough") {
+        expect(seen.convex, kind).toBeGreaterThan(0);
+        expect(seen.not, kind).toBeGreaterThan(0);
+      }
+    }
+  });
+  it("tells a ring that goes round twice from one that goes round once", () => {
+    const twice = pts(
+      Array.from({ length: 23 }, (_, i) => [
+        Math.cos((i * 4 * Math.PI) / 23) * 50,
+        Math.sin((i * 4 * Math.PI) / 23) * 50,
+      ]),
+    );
+    expect(convexPath(twice, 23)).toBe(false);
   });
   it("allows a closing point, repeats and straight runs", () => {
     const closed = pts([
@@ -311,6 +415,44 @@ describe("rendering", () => {
         [0, 10],
       ],
     ]);
+  });
+
+  it("writes the same commands as Phaser's fillPoints and strokePoints", () => {
+    installGraphicsRenderer(Phaser);
+    const source = readFileSync(
+        "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
+        "utf8",
+      ),
+      { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
+    const theirs = (name: string) =>
+      new Function(
+        "Commands",
+        `return { ${[
+          ...["beginPath", "closePath", "moveTo", "lineTo"],
+          ...["fillPath", "strokePath", name],
+        ]
+          .map(
+            (n) =>
+              source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
+          )
+          .join(",")} }`,
+      )(COMMAND);
+    const points = [
+      { x: 1, y: 2 },
+      { x: 3, y: 4 },
+      { x: 5, y: 7 },
+    ];
+    for (const [name, ours] of [
+      ["fillPoints", fillPoints],
+      ["strokePoints", strokePoints],
+    ] as const)
+      for (const more of [[], [true], [false, true], [true, true, 2]]) {
+        const a = { commandBuffer: [] as number[], ...theirs(name) },
+          b = { commandBuffer: [] as number[] };
+        a[name](points, ...more);
+        expect(ours.call(b, points, ...more)).toBe(b);
+        expect(b.commandBuffer).toEqual(a.commandBuffer);
+      }
   });
 
   it("draws ellipses with the same commands as Phaser's fillEllipse", () => {
