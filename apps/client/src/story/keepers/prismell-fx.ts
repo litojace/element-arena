@@ -15,8 +15,11 @@
  */
 import type { Snapshot } from "@arena/shared";
 import { GRAY_IS_A_COLOR as G } from "../../../../../packages/shared/src/story/gray-is-a-color";
+import { groundHeight } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
+import { rigGroundDrop } from "../../ground";
+import { fxGroundY } from "../../skins/fx-ground";
 import { storyShine } from "./prismell";
 import { SEVEN_GRAYS, drawWindow } from "./prismell-window";
 
@@ -81,7 +84,8 @@ export function drawGrayIsAColor(
   if (won > 0) grayRainbow(fx, won, reduced);
   drawWindow(fx, m.panes, a, smoothstep(0, RAINBOW, won));
   const rings = a * (1 - smoothstep(0, 0.6, won));
-  if (rings > 0) drawRings(fx, rings, !!glass?.held, clock, low, reduced);
+  if (rings > 0)
+    drawRings(fx, state.players, rings, !!glass?.held, clock, low, reduced);
 }
 
 /** The bleached floor starts below the callout's row, softly, so its words keep their contrast. */
@@ -100,20 +104,58 @@ function paleCourt(fx: Fx, alpha: number) {
     .fillRect(0, top + soft, 1600, 900 - top - soft);
 }
 
+/** How wide an ally's ring of light is: just outside the ring every fighter
+ *  has round its feet (arena-scene.ts, 72). */
+const ALLY_RING = 84;
+/** How big a fighter is drawn on a court (arena-scene.ts). */
+const FIGHTER_SCALE = 0.7;
+/** An ally stops within 14 px of its spot (ally-moves.ts). The ring is all
+ *  round it from there, and waits on the spot for one this far off. */
+const SETTLED = 14;
+const AWAY = 60;
+type Link = keyof typeof G.links;
+
+/**
+ * The ring of light for `who`, on the court's plane: round its spot's ground
+ * point while it is away, round its own as it comes to hold the light there.
+ */
+export function allyRing(who: Link, players: Snapshot["players"]) {
+  const spot = G.links[who];
+  const off = (p: { x: number; y: number }) =>
+    Math.hypot(p.x - spot.x, p.y - spot.y);
+  const [ally] = players
+    .filter((p) => p.character === who && p.hp > 0)
+    .sort((a, b) => off(a) - off(b));
+  const here = ally ? 1 - smoothstep(SETTLED, AWAY, off(ally)) : 0;
+  return {
+    x: spot.x + (ally ? ally.x - spot.x : 0) * here,
+    y: fxGroundY({
+      y: spot.y + (ally ? ally.y - spot.y : 0) * here,
+      sc: FIGHTER_SCALE,
+      drop: rigGroundDrop(who),
+    }),
+    width: ALLY_RING,
+    height: groundHeight(ALLY_RING),
+  };
+}
+
 /** Your ring, and the two the allies hold the light at. */
 function drawRings(
   fx: Fx,
+  players: Snapshot["players"],
   alpha: number,
   held: boolean,
   clock: number,
   low: boolean,
   reduced: boolean,
 ) {
-  const { ring, links } = G;
-  for (const { x, y } of Object.values(links))
+  const { ring } = G;
+  for (const who of Object.keys(G.links) as Link[]) {
+    const { x, y, width, height } = allyRing(who, players);
     fx.floorSolid
       .lineStyle(3, 0xffffff, 0.55 * alpha)
-      .strokeEllipse(x, y + 4, 68, 50);
+      .strokeEllipse(x, y, width, height);
+  }
   // Yours: a true circle, as wide as the server counts it.
   const breath = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(clock * 2.4);
   const g = fx.floorSolid;
