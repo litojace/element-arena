@@ -15,7 +15,7 @@ import {
 import { HUM } from "../../fawnfare/dress";
 import { STICKER_MARGIN, STICKER_SIZE } from "./die-cut";
 import { fawnFigure, type FawnOrder } from "./fawn-figure";
-import { hush } from "./fawn-hush";
+import { hiccup } from "./fawn-hiccup";
 import {
   drawKeeper,
   drawKeeperPiece,
@@ -333,11 +333,11 @@ export const STICKER_ART: Record<string, StickerArt> = {
       move: "sit",
       facing: "down",
       expression: "scared",
-      without: ["legForeR", "mouth", "cheeks"],
+      without: ["mouth", "cheeks"],
     },
     draw(c, [fawnfare]) {
       fawn(c, fawnfare, { x: 128, y: 262, scale: 1.68, bust: 240 });
-      hush(c, 128, 165);
+      hiccup(c, 128, 165);
       marks.bubble(c, 189, 81, 9);
       marks.bubble(c, 213, 46, 18);
     },

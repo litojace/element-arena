@@ -12,6 +12,8 @@ export const storystickers = {
   "storystickers.done": "Done",
   "storystickers.picked": "{n} of {max} for battle",
   "storystickers.kind": "Stickers",
+  // Said after a sticker's name, for a screen reader: "Cragmuff: Hmph (new)".
+  "storystickers.new": "new",
   // A pack that gives the story's end away, to whoever hasn't finished it.
   "storystickers.secret": "A secret",
   "storystickers.secret.text":

@@ -8,6 +8,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.done": "完了",
   "storystickers.picked": "バトル用 {n}/{max}",
   "storystickers.kind": "ステッカー",
+  "storystickers.new": "新着",
   "storystickers.secret": "ひみつ",
   "storystickers.secret.text":
     "ストーリーをクリアすると姿を見せる。のぞき見はダメ",

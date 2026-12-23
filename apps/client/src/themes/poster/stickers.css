@@ -156,6 +156,17 @@
   height: 56px;
   vertical-align: middle;
 }
+/* A pack not looked at yet: the game's "new" mark, inside the corner. */
+:root[data-ui="poster"] :is(.chat-chip.is-stickers, .chat-sticker-grid button) {
+  position: relative;
+}
+:root[data-ui="poster"]
+  :is(.chat-chip.is-stickers, .chat-sticker-grid button)
+  > .lobby-badge.is-new {
+  top: 2px;
+  right: 2px;
+  left: auto;
+}
 /* On a phone the open tray takes the typing box's place, as a keyboard
    would, so the last line still shows whole over it. */
 @media (max-height: 480px) {

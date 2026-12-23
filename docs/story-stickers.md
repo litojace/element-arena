@@ -95,7 +95,10 @@ never from `STICKER_PACKS` or `painted/`, and gets its case in
 - **Chat** (`chat/sticker-tray.ts`): a chip leads the quick row and opens the
   tray of every sticker owned, the newest chapter first. "Pick 4 for battle" chooses the four at hand;
   a fifth pick replaces the oldest (`sticker-picks.ts`, kept on the device).
-  Until you pick, they are the newest chapter's.
+  Until you pick, they are the newest chapter's. A pack not looked at yet
+  has the game's violet "new" mark, on the chip and then on its stickers
+  while the tray is open (`new-packs.ts`, kept on the device), so the
+  finale's shows itself as new to who already owned it.
 - **The Plaza**: the same four under the emote wheel, and 64 px over a head.
 - **As a prize**: the pack shows its four faces on the chest's card, the
   results and the preview.

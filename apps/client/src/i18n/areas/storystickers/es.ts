@@ -8,6 +8,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.done": "Listo",
   "storystickers.picked": "{n} de {max} para el combate",
   "storystickers.kind": "Stickers",
+  "storystickers.new": "nuevo",
   "storystickers.secret": "Un secreto",
   "storystickers.secret.text":
     "Termina la historia y aparece solo. No vale espiar",

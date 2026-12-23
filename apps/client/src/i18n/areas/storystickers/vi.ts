@@ -8,6 +8,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.done": "Xong",
   "storystickers.picked": "{n}/{max} cái vào trận",
   "storystickers.kind": "Sticker",
+  "storystickers.new": "mới",
   "storystickers.secret": "Bí mật",
   "storystickers.secret.text":
     "Phá đảo cốt truyện là nó tự lộ diện. Không được nhìn trộm",

@@ -8,6 +8,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.done": "好了",
   "storystickers.picked": "已选 {n}/{max} 张带进战斗",
   "storystickers.kind": "贴纸",
+  "storystickers.new": "新",
   "storystickers.secret": "一个秘密",
   "storystickers.secret.text": "通关剧情后它会自己现身。不许偷看",
   "storystickers.face.c1-hmph": "Cragmuff：哼",

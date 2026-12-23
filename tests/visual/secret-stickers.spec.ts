@@ -97,6 +97,7 @@ for (const viewer of VIEWERS) {
         sticker: "finale-hug",
       });
       const line = page.locator(".battle-chat-feed li");
+      await line.evaluate((li) => (li.style.animation = "none"));
       const bubble = page.locator(".battle-nameplate > .chat-bubble");
       if (sees) {
         await expect
@@ -105,7 +106,15 @@ for (const viewer of VIEWERS) {
         await expect(line.locator("img.sticker")).toHaveCount(1);
         await expect(bubble).toHaveCount(0);
       } else {
-        // The heart an older game shows, in the feed and over their head.
+        // The heart an older game shows, in the feed and over their head
+        // (held as at 1 s: snap() jumps an animation to its end, faded).
+        await bubble.evaluate((e) => {
+          for (const a of e.getAnimations()) {
+            a.currentTime = 1000;
+            a.commitStyles();
+            a.cancel();
+          }
+        });
         await expect(line).toContainText("❤️");
         await expect(line.locator("img")).toHaveCount(0);
         await expect(bubble).toHaveText("❤️");
@@ -163,14 +172,31 @@ for (const viewer of VIEWERS) {
       expect(await holdsIt(page)).toBe(sees);
       // Finished while the chat is open: the line and the tray show it now.
       if (viewer === "not finished") {
+        // (The tray opened again, so chapter 1's is new no more.)
+        await page.click(".chat-chip.is-stickers");
+        await page.click(".chat-chip.is-stickers");
         await page.evaluate(async () => {
           // @ts-expect-error served by the visual harness
           (await import("/sticker-packs.ts")).finishFinale();
         });
         await expect(line.locator("img.sticker")).toHaveCount(1);
-        await expect(page.locator(".chat-stickers [data-sticker]")).toHaveCount(
-          8,
-        );
+        const tray = page.locator(".chat-stickers");
+        await expect(tray.locator("[data-sticker]")).toHaveCount(8);
+        // The pack they already own shows as new; the one they knew doesn't.
+        const marked = tray.locator("[data-sticker]:has(.is-new)");
+        const ids = () =>
+          marked.evaluateAll((all) =>
+            all.map((b) => (b as HTMLElement).dataset.sticker),
+          );
+        expect(await ids()).toEqual([
+          "finale-note",
+          "finale-hug",
+          "finale-hic",
+          "finale-bump",
+        ]);
+        await settle(page);
+        expect(await layoutProblems(page, { phone: true })).toEqual([]);
+        await snap(page, info, "secret-new-in-tray");
       }
       expect(errors).toEqual([]);
     } finally {
@@ -255,3 +281,43 @@ for (const viewer of VIEWERS) {
     }
   });
 }
+
+test("a pack is new on the chip until the tray has shown it", async ({
+  browser,
+}, info) => {
+  const { context, page } = await openedBy(browser, "not finished");
+  try {
+    await openPlaza(page);
+    await storyKnown(page);
+    await page.click("#chat-button");
+    const chip = page.locator(".chat-chip.is-stickers");
+    const mark = chip.locator(".is-new");
+    // Theirs since before: new once, then never again.
+    await expect(mark).toHaveCount(1);
+    await chip.click();
+    await chip.click();
+    await expect(mark).toHaveCount(0);
+    // The finale finished, the tray closed: the mark is back.
+    await page.evaluate(async () => {
+      // @ts-expect-error served by the visual harness
+      (await import("/sticker-packs.ts")).finishFinale();
+    });
+    await expect(mark).toHaveCount(1);
+    await expect(chip).toHaveAccessibleName("Stickers (new)");
+    await settle(page);
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    await snap(page, info, "secret-new-on-chip");
+    await chip.click();
+    await expect(page.locator(".chat-stickers .is-new")).toHaveCount(4);
+    await chip.click();
+    await chip.click();
+    await expect(page.locator(".chat-stickers .is-new")).toHaveCount(0);
+    expect(
+      await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("ea-sticker-packs-seen")!),
+      ),
+    ).toEqual(["stickers-c1", "stickers-finale"]);
+  } finally {
+    await context.close();
+  }
+});

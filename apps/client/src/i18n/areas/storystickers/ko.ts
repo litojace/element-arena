@@ -8,6 +8,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.done": "완료",
   "storystickers.picked": "전투용 {n}/{max}",
   "storystickers.kind": "스티커",
+  "storystickers.new": "새로 옴",
   "storystickers.secret": "비밀",
   "storystickers.secret.text": "스토리를 끝내면 스스로 나타나요. 훔쳐보기 금지",
   "storystickers.face.c1-hmph": "Cragmuff: 흥",
