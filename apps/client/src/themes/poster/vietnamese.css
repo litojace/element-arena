@@ -50,6 +50,23 @@
   padding-top: 0.2em;
   margin-top: -0.2em;
 }
+/* A level's reward in the Journey: a name of one or two lines, cut after the
+   second. Its line of 1.15 cut the marks of ế and ổ ("Kết màn Sao Băng",
+   "Ra sân Sao Chổi") by up to 1.1 px and left a title's two lines 0.5 px
+   apart; at 1.25 they keep 1.6 (tests/visual/clamped-marks.ts). */
+:root[data-ui="poster"]:lang(vi) .journey-prize b {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+  line-height: 1.25;
+}
+/* A title's letters are filled by a gradient (plaza.css), painted only as
+   high as the font's own box: the second mark of Ấ, Ề and Ố, above it, was
+   never painted and "ĐẤU TRƯỜNG" read "ĐÂU TRƯỜNG"; the dot of Ị ended on
+   its lower edge. Room on inline words takes the paint with it and moves
+   nothing. */
+:root[data-ui="poster"]:lang(vi) .title-tag:is(.is-fit, .is-wrap) > span {
+  padding-block: 0.3em 0.15em;
+}
 /* An open seat's word (INVITE, "Mời"): the room goes as the word does, on
    a seat too small for it (lobby.css: its max-height closes to 0 there, and
    room left above would show the word's marks). */
@@ -109,6 +126,22 @@
   top: 0;
   padding-top: 0.3em;
   margin-top: -0.25em;
+}
+/* Missions' on a phone: higher, or the head's cream line covers the dots
+   under NHIỆM VỤ and it reads NHIÊM VU. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]:lang(vi)
+    .missions-sheet
+    .ui-panel-head
+    .ui-heading
+    > .ui-title {
+    top: -0.19em;
+  }
+}
+/* A mission's difficulty: the tilde of DỄ stood 1 px under its tag's top
+   edge, with 5 px free below. The words go down 2 px, the tag stays. */
+:root[data-ui="poster"]:lang(vi) .missions-diff {
+  padding-block: 4px 0;
 }
 /* Under a kicker, with no room taken: a little more. */
 :root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-card > b,

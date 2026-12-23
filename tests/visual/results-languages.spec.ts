@@ -310,9 +310,9 @@ for (const lang of LANGS)
           const tileBoxes = await tiles.evaluateAll((els) =>
             els.map((t) => {
               const r = t.getBoundingClientRect();
-              const label = t
-                .querySelector(".rw-label")!
-                .getBoundingClientRect();
+              const range = document.createRange();
+              range.selectNodeContents(t.querySelector(".rw-label")!);
+              const words = range.getBoundingClientRect();
               const burst = t
                 .querySelector(".rw-burst")
                 ?.getBoundingClientRect();
@@ -325,7 +325,9 @@ for (const lang of LANGS)
                         burst.left >= r.left - 0.5 &&
                         burst.right <= r.right + 0.5 &&
                         burst.top >= r.top - 0.5,
-                      clear: burst.left >= label.right - 0.5,
+                      // Measured to the words' own end: a label's box can
+                      // run on under the news.
+                      gap: burst.left - words.right,
                     }
                   : null,
                 noteLines: note
@@ -344,8 +346,8 @@ for (const lang of LANGS)
                 .soft(t.burst.inside, `${at}: ${t.id}'s news inside its tile`)
                 .toBe(true);
               expect
-                .soft(t.burst.clear, `${at}: ${t.id}'s news clear of its label`)
-                .toBe(true);
+                .soft(t.burst.gap, `${at}: ${t.id}'s news clear of its label`)
+                .toBeGreaterThanOrEqual(4);
             }
             expect
               .soft(t.noteLines, `${at}: ${t.id}'s note lines`)
@@ -475,6 +477,101 @@ for (const lang of LANGS)
         await context.close();
       }
     });
+
+/**
+ * The sheet's main button on a finished match: the block's room left and
+ * right of its icon and words (the block is drawn behind, inset, ::before),
+ * the room rule 5 asks for (1.1em, CLAUDE.md), and how near the row of
+ * buttons comes to the screen's edge.
+ */
+const mainButtonRoom = (page: Page) =>
+  page.evaluate(() => {
+    const row = document.querySelector("#arena-overlay .result-actions")!;
+    const button = row.querySelector("#rematch")!;
+    const box = button.getBoundingClientRect();
+    const block = getComputedStyle(button, "::before");
+    const parts = [...button.querySelectorAll("svg, span")].map((e) =>
+      e.getBoundingClientRect(),
+    );
+    const buttons = [...row.children].map((e) => e.getBoundingClientRect());
+    return {
+      left:
+        Math.min(...parts.map((r) => r.left)) -
+        (box.left + parseFloat(block.left)),
+      right:
+        box.right -
+        parseFloat(block.right) -
+        Math.max(...parts.map((r) => r.right)),
+      asked: 1.1 * parseFloat(getComputedStyle(button).fontSize),
+      edge: Math.min(
+        ...buttons.map((r) => Math.min(r.left, innerWidth - r.right)),
+      ),
+    };
+  });
+
+// Spanish "JUGAR OTRA VEZ" had 8 px of its block on the left and 3 on the
+// right, and its row ran into the sheet's 16 px margin on the smallest phone.
+for (const lang of ["en", ...LANGS] as Locale[])
+  test(`the results' main button has room round its label in ${lang}`, async ({
+    browser,
+  }, info) => {
+    const { context, page, errors } = await open(
+      browser,
+      lang,
+      PHONE[0],
+      beforeResult,
+    );
+    try {
+      await finishAndSave(page, RATING.newTier);
+      for (const end of ["people-won", "bot-won", "bot-lost"] as const) {
+        await page.evaluate((end) => {
+          const w = window as any;
+          const rival = w.__snap.players.find((p: any) => p.id !== "me");
+          w.__snap.vsBot = end === "people-won" ? null : "hard";
+          w.__snap.winner = end === "bot-lost" ? rival.id : "me";
+          w.__push();
+        }, end);
+        const sheet = page.locator("#arena-overlay .match-sheet");
+        await expect(sheet).toHaveClass(
+          end === "bot-lost" ? /is-defeat/ : /is-victory/,
+        );
+        // Another fighter only against a bot, someone to add only against
+        // people (the fake's stranger stays in the room, so it goes here).
+        await expect(page.locator("#change-fighter")).toHaveCount(
+          end === "people-won" ? 0 : 1,
+        );
+        if (end !== "people-won")
+          await sheet
+            .locator("[data-add-friend]")
+            .evaluateAll((buttons) => buttons.forEach((b) => b.remove()));
+        for (const [width, height] of [
+          [667, 375],
+          [844, 390],
+        ]) {
+          await turnTo(page, { width, height, phone: true, island: false });
+          await settle(page);
+          const at = `${lang}, ${end} at ${width}x${height}`;
+          const room = await mainButtonRoom(page);
+          expect(
+            Math.min(room.left, room.right),
+            `${at}: room beside the label`,
+          ).toBeGreaterThan(room.asked - 0.6);
+          expect(
+            Math.abs(room.left - room.right),
+            `${at}: label off the block's middle`,
+          ).toBeLessThanOrEqual(1);
+          expect(
+            room.edge,
+            `${at}: row to the screen's edge`,
+          ).toBeGreaterThanOrEqual(16);
+          await snap(page, info, `result-button-${lang}-${end}-${width}`);
+        }
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 // ------------------------------------------------------------- daily gift
 

@@ -115,18 +115,25 @@ const STATS = (days: number) => ({
   }),
   pages: [
     { name: "/", views: 512, visitors: 301 },
+    { name: "/iphone/", views: 58, visitors: 9 },
     { name: "/privacy/", views: 44, visitors: 30 },
     { name: "/support/", views: 21, visitors: 17 },
     { name: "/account/", views: 9, visitors: 6 },
   ],
   sources: [
-    { name: "direct", views: 260, visitors: 150 },
+    { name: "direct", views: 180, visitors: 101 },
     { name: "google.com", views: 140, visitors: 96 },
-    { name: "instagram", views: 101, visitors: 70 },
     { name: "internal", views: 60, visitors: 0 },
+    { name: "ig", views: 41, visitors: 30 },
     { name: "play.tussletails.com", views: 25, visitors: 18 },
+    { name: "instagram", views: 12, visitors: 10 },
+    { name: "com.google.android.googlequicksearchbox", views: 9, visitors: 6 },
+    { name: "a-long-name.of-some.fan-site.example.org", views: 5, visitors: 4 },
   ],
 });
+
+/** Counting began 13 days ago: a bar for each, not for the days before. */
+const COUNTED = 13;
 
 /** A signed-in session in the storage the website shares with the game. */
 async function signIn(page: Page) {
@@ -420,12 +427,36 @@ test.describe("website visits", () => {
       await expect(page.locator("#st-today")).toHaveText(
         String(STATS(30).days.at(-1)!.visitors),
       );
-      await expect(page.locator("#st-chart .bar")).toHaveCount(30);
+      await expect(page.locator("#st-chart .bar")).toHaveCount(COUNTED);
+      await expect(page.locator("#st-chart .bar.is-today")).toHaveCount(1);
+      await expect(page.locator("#st-store")).toHaveText("58");
       await expect(page.locator("#st-pages tbody tr").first()).toContainText(
         "Home",
       );
-      await expect(page.locator("#st-sources tbody tr").nth(2)).toContainText(
-        "instagram",
+      // One source's addresses are one line, the most visitors first.
+      const sources = page.locator("#st-sources tbody tr");
+      await expect(sources.nth(0)).toHaveText("Google102149");
+      await expect(sources.nth(2)).toHaveText("Instagram4053");
+      await expect(page.locator("#st-split li")).toHaveText([
+        "Search38%",
+        "Direct38%",
+        "Social15%",
+        "The game7%",
+        "Other sites2%",
+      ]);
+      // One kind, one color: in the bar, its legend and its lines.
+      const fill = (where: string) =>
+        page
+          .locator(where)
+          .first()
+          .evaluate((el) => {
+            const s = getComputedStyle(el);
+            return el instanceof SVGElement ? s.fill : s.backgroundColor;
+          });
+      const social = await fill('.st-part[data-kind="social"]');
+      expect(await fill('.st-legend [data-kind="social"] svg')).toBe(social);
+      expect(await fill('#st-sources [data-kind="social"] .st-fill')).toBe(
+        social,
       );
       await expect(page.locator('[data-days="30"]')).toHaveAttribute(
         "aria-pressed",
@@ -446,6 +477,21 @@ test.describe("website visits", () => {
         .locator("[data-days]")
         .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
       expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+      // The four numbers stand on one line in each row, and no word in the
+      // tiles or lists is cut by its box.
+      const numbers = await page
+        .locator(".stats-num")
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+      const tileRows = numbers.length / (size.width < 600 ? 2 : 4);
+      expect(new Set(numbers.map(Math.round)).size).toBe(tileRows);
+      const cut = await page
+        .locator(".stats-tile, .stats-tile p, .st-name, .st-legend li")
+        .evaluateAll((els) =>
+          els
+            .filter((e) => e.scrollWidth > e.clientWidth + 1)
+            .map((e) => e.textContent),
+        );
+      expect(cut).toEqual([]);
       // Numbers right-aligned in their column.
       const rights = await page
         .locator("#st-pages tbody td:last-child")
