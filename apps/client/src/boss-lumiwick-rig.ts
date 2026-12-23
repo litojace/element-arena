@@ -66,9 +66,9 @@ export function prewarmLumiwick(scene: Phaser.Scene) {
   sheetOf(scene);
 }
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
-export const prepaintLumiwick = () => {
+export const prepaintLumiwick = async () => {
   const page = designPage();
-  if (page) keepPage(page);
+  if (page) await keepPage(page);
   else keepPrepainted("emberwing", lumiAtlas);
 };
 /** The design it is drawn in, if not today's (boss-redesign/). */

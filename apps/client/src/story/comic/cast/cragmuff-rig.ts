@@ -98,7 +98,7 @@ export function cragmuffBody(
 
 /** Paint its atlas, then make rigs of it. */
 export async function prepareCragmuff(): Promise<RigMaker> {
-  prepaintAtlas(LOOK);
+  await prepaintAtlas(LOOK);
   return (scene, depth): ComicRig => {
     prewarmAtlas(scene, 1, LOOK);
     const layer = scene.add.graphics().setDepth(depth);

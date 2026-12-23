@@ -5,7 +5,11 @@
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import { prismellRestCue, type PrismellPose } from "../../../boss-prismell";
-import { paintPrismell, prewarmCloseAtlas } from "../../../boss-prismell-rig";
+import {
+  paintPrismell,
+  prepaintCloseAtlas,
+  prewarmCloseAtlas,
+} from "../../../boss-prismell-rig";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
@@ -75,6 +79,7 @@ export function prismellBody(move: AnimationState, k: number): Pose {
 
 /** Paint its atlas with the scene, then make rigs of it. */
 export async function preparePrismell(): Promise<RigMaker> {
+  await prepaintCloseAtlas();
   return (scene, depth): ComicRig => {
     prewarmCloseAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);

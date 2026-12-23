@@ -191,9 +191,9 @@ function paintPages(phase: number, look: LotlLookId) {
   };
 }
 /** Paint both pages ahead, in the raid room (boss-prepaint.ts). */
-export const prepaintAtlas = (phase = 1, look: LotlLookId = "raid") => {
+export const prepaintAtlas = async (phase = 1, look: LotlLookId = "raid") => {
   const page = designPage(look);
-  if (page) keepPage(page);
+  if (page) await keepPage(page);
   else keepPrepainted(prepaintKey(phase, look), () => paintPages(phase, look));
 };
 function atlasFor(

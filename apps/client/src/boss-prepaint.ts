@@ -27,6 +27,9 @@ export function takePrepainted<T>(key: string, paint: () => T): T {
   return painted;
 }
 
+/** What's held for `key`, left where it is. */
+export const peekPrepainted = (key: string) => held.get(key);
+
 /** Drop what's held, except keys for the boss `keep` (an id prefix). */
 export function forgetPrepainted(keep?: string) {
   for (const key of [...held.keys()])

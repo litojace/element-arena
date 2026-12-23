@@ -5,7 +5,11 @@
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import { SNOOZAKU_FEET, type SnoozakuPose } from "../../../boss-snoozaku";
-import { paintSnoozaku, prewarmCloseAtlas } from "../../../boss-snoozaku-rig";
+import {
+  paintSnoozaku,
+  prepaintAtlas,
+  prewarmCloseAtlas,
+} from "../../../boss-snoozaku-rig";
 import { ANGLE } from "../comic-actors";
 import { easeInOut } from "../comic-timing";
 import type { ComicRig, RigMaker } from "./guest";
@@ -87,6 +91,7 @@ export function snoozakuBody(move: AnimationState, k: number): Pose {
 
 /** Paint its atlas with the scene, then make rigs of it. */
 export async function prepareSnoozaku(): Promise<RigMaker> {
+  await prepaintAtlas();
   return (scene, depth): ComicRig => {
     prewarmCloseAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);

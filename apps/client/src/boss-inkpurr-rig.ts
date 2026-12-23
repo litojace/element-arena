@@ -111,9 +111,9 @@ export const queueAtlas = (scene: Phaser.Scene) => {
   if (page) queuePage(scene, page);
 };
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
-export const prepaintAtlas = () => {
+export const prepaintAtlas = async () => {
   const page = designPage();
-  if (page) keepPage(page);
+  if (page) await keepPage(page);
   else keepPrepainted("gloomshade", inkAtlas);
 };
 /** The last battle's atlas if it's still in memory (a rematch), or a new one. */

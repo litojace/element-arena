@@ -136,9 +136,9 @@ const paintAtlas = (look: CragmuffLookId) => (): Sheet => {
 const prepaintKey = (look: CragmuffLookId) =>
   look === "raid" ? "grumblecrag" : `grumblecrag:${look}`;
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
-export const prepaintAtlas = (look: CragmuffLookId = "raid") => {
+export const prepaintAtlas = async (look: CragmuffLookId = "raid") => {
   const page = designPage(look);
-  if (page) keepPage(page);
+  if (page) await keepPage(page);
   else keepPrepainted(prepaintKey(look), paintAtlas(look));
 };
 function atlas(

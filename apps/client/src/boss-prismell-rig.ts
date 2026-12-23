@@ -96,15 +96,15 @@ export const queueAtlas = (scene: Phaser.Scene) => {
   if (page) queuePage(scene, page);
 };
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
-export const prepaintAtlas = () => {
+export const prepaintAtlas = async () => {
   const page = designPage();
-  if (page) keepPage(page);
+  if (page) await keepPage(page);
   else keepPrepainted("prismatail", paintPrismellAtlas);
 };
 const CLOSE_KEY = "prismatail:close";
 /** Paint the close view ahead (boss-prepaint.ts); a design has the one page. */
-export const prepaintCloseAtlas = () => {
-  if (design()) prepaintAtlas();
+export const prepaintCloseAtlas = async () => {
+  if (design()) await prepaintAtlas();
   else keepPrepainted(CLOSE_KEY, paintPrismellClose);
 };
 interface Sheet {

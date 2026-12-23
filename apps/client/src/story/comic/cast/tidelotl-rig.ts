@@ -110,7 +110,7 @@ function living(pose: Pose, clock: number): Pose {
 
 /** Paint its atlas, then make rigs of it. */
 export async function prepareTidelotl(): Promise<RigMaker> {
-  prepaintAtlas();
+  await prepaintAtlas();
   return (scene, depth): ComicRig => {
     prewarmAtlas(scene, 1);
     const layer = scene.add.graphics().setDepth(depth);

@@ -3,8 +3,11 @@
  * the chapter that first draws it. (Not the Storm Twins: a few shapes,
  * painted in no time.)
  */
+import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 
 interface KeeperArt {
+  /** Its id in the raids: a redesign ships its own page (boss-redesign/). */
+  boss: RaidBossId;
   /** Where its rig looks for it (boss-prepaint.ts). */
   key: string;
   /** Its rig's file, in apps/client/src. */
@@ -15,12 +18,14 @@ interface KeeperArt {
 
 export const KEEPER_ART = {
   cragmuff: {
+    boss: "grumblecrag",
     key: "grumblecrag:story",
     rig: "boss-cragmuff-rig",
     paint: ["prepaintAtlas", "story"],
   },
   // (Its close view: the raid paints a smaller one.)
   prismell: {
+    boss: "prismatail",
     key: "prismatail:close",
     rig: "boss-prismell-rig",
     paint: ["prepaintCloseAtlas"],

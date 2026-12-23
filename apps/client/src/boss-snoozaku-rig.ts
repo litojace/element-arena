@@ -110,9 +110,9 @@ export const queueAtlas = (scene: Phaser.Scene) => {
   if (page) queuePage(scene, page);
 };
 /** Have a redesign's page at hand in the raid room; today's paints at once. */
-export const prepaintAtlas = () => {
+export const prepaintAtlas = async () => {
   const page = designPage();
-  if (page) keepPage(page);
+  if (page) await keepPage(page);
 };
 interface Sheet {
   key: string;

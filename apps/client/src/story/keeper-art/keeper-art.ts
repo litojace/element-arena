@@ -8,6 +8,7 @@
  * so the rigs take it without knowing.
  */
 import { keepPrepainted, prepaintedKeys } from "../../boss-prepaint";
+import { bossRedesignOf } from "../../boss-redesign/registry";
 import { canvasOf } from "../comic/scenery/picture-canvas";
 import { valueOf } from "./art-record";
 import { KEEPER_ART, type KeeperArtId } from "./keeper-art-table";
@@ -34,7 +35,8 @@ async function picture(name: string) {
  * the rig paints it in code, as in a raid.
  */
 async function holdKeeperArt(id: KeeperArtId) {
-  const { key } = KEEPER_ART[id];
+  const { key, boss } = KEEPER_ART[id];
+  if (bossRedesignOf(boss)) return;
   if (prepaintedKeys().includes(key)) return;
   try {
     const { pictures, record } = await RECORDS[`./painted/${id}.json`]();

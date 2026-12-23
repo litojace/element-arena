@@ -3,7 +3,11 @@
 // when it ships none or its file didn't load.
 import type Phaser from "phaser";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
-import { keepPrepainted, takePrepainted } from "../../boss-prepaint";
+import {
+  keepPrepainted,
+  peekPrepainted,
+  takePrepainted,
+} from "../../boss-prepaint";
 import { addCanvasTexture } from "../../canvas-texture";
 import { paintAtlas, type Frame, type PieceSpec } from "./atlas";
 import type { Splits } from "./split";
@@ -28,8 +32,11 @@ export interface DesignPage {
 /** Its name while it is kept ahead: after its boss (boss-prepaint.ts). */
 const kept = ({ boss, key }: DesignPage) => `${boss}:${key}`;
 
-/** Have the page at hand while the raid room waits: painted, or its file fetched. */
-export function keepPage(page: DesignPage) {
+/**
+ * Have the page at hand while the raid room waits: painted, or its file
+ * fetched. Ends once it can be drawn at once (a comic waits for that).
+ */
+export async function keepPage(page: DesignPage) {
   const { pieces, picture } = page;
   keepPrepainted(kept(page), () => {
     if (!picture) return paintAtlas(pieces());
@@ -37,6 +44,16 @@ export function keepPage(page: DesignPage) {
     image.src = picture.url;
     return image;
   });
+  // (One that can't be decoded is painted instead: see pageTexture.)
+  await keptPicture(page)
+    ?.decode()
+    .catch(() => undefined);
+}
+/** The page's file, if it is kept ahead. */
+function keptPicture(page: DesignPage) {
+  if (!page.picture) return undefined;
+  const held = peekPrepainted(kept(page));
+  return held instanceof HTMLImageElement ? held : undefined;
 }
 /** Ask the scene's loader for the page's picture, if it ships as one. */
 export function queuePage(scene: Phaser.Scene, page: DesignPage) {
@@ -57,6 +74,12 @@ export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
     if (known) return known;
     if (picture) return addFrames(texture, picture);
     scene.textures.remove(key);
+  }
+  const fetched = keptPicture(page);
+  if (picture && fetched?.naturalWidth) {
+    takePrepainted(kept(page), () => undefined);
+    const texture = scene.textures.addImage(key, fetched);
+    if (texture) return addFrames(texture, picture);
   }
   if (picture) console.warn(`boss page "${key}": ${picture.url} not loaded`);
   const painted = picture ? paint() : takePrepainted(kept(page), paint);

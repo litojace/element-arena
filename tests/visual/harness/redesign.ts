@@ -8,6 +8,7 @@ import {
   useRedesignCrops,
   type Crops,
 } from "../../../apps/client/src/champion-redesign/registry";
+import { showDesign } from "../../../scripts/boss-redesign/page/designs";
 import { showCast, type RedesignCast } from "./casts";
 
 export type { RedesignCast };
@@ -22,5 +23,7 @@ const { __redesign, __redesignCrops: crops } = window as {
 const asked =
   __redesign ?? (import.meta.env.VITE_VISUAL_CAST as RedesignCast | "");
 if (asked && asked !== "today") showCast(asked);
+// The 2.0 bosses come with the 2.0 champions, from the pictures they ship as.
+if (asked === "polished") showDesign("a", true);
 for (const [look, boxes] of Object.entries(crops ?? {}))
   useRedesignCrops(look, boxes);

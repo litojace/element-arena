@@ -88,7 +88,7 @@ const blinks = (clock: number, pose: Pose): Pose =>
 
 /** Paint its atlas, then make rigs of it. A copy never has a shadow. */
 export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
-  prepaintAtlas();
+  await prepaintAtlas();
   return (scene, depth): ComicRig => {
     prewarmAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
