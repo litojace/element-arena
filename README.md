@@ -32,3 +32,6 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
   those in 5 and the older one in 6 are from before this rule.
 - `8-rune/`: Rune before and after its triangles were cut by a quarter, in a
   match on #1616's floor and in the Lobby (the moments of a turn differ a little)
+- `9-final-shadow/`: all 13 in a match at 1688x780 on main's own shadow, after
+  #1616 merged (fecd86fc6), on a light, a dark and a green court, 2x. What the
+  pull request ships.
