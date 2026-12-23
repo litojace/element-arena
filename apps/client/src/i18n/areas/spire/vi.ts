@@ -38,7 +38,7 @@ const lines: Lines<typeof spire> = {
   "spire.start.inRoom": "Rời phòng hiện tại trước đã.",
   "spire.start.notLeader": "Trưởng nhóm sẽ bắt đầu lượt leo.",
   "spire.start.whereElite":
-    "khu {zone} · tầng {floor} nếu cả nhóm đã hạ tinh anh, không thì {first}",
+    "khu {zone} · tầng {floor} nếu cả tổ đội đã hạ tinh anh, không thì {first}",
   "spire.start.where": "khu {zone} từ tầng {floor}",
   "spire.start.solo":
     "Chỉ mình bạn · khu {zone} từ tầng {floor} · mỗi tầng tự hồi sinh một lần",
@@ -46,7 +46,7 @@ const lines: Lines<typeof spire> = {
     "{size}/{seats} chỗ · {where} · ai cũng cần mốc {first}",
   "spire.start.partySeats": "{size}/{seats} chỗ · {where}",
   "spire.start.room": "Phòng tối đa {seats} người · {where}",
-  "spire.seats.label": "Nhóm leo tháp",
+  "spire.seats.label": "Tổ đội leo Spire",
   "spire.seats.you": "Bạn",
   "spire.seats.leader": "Trưởng nhóm",
   "spire.seats.inParty": "Trong tổ đội",
