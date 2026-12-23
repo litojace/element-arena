@@ -723,11 +723,11 @@ index ba9546621..a00318bb5 100644
        ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
        : 0;
 diff --git a/apps/client/src/story/comic/cast/snoozaku.ts b/apps/client/src/story/comic/cast/snoozaku.ts
-index 0c716b885..75dd46ede 100644
+index 8129eb2a7..b0247f9fb 100644
 --- a/apps/client/src/story/comic/cast/snoozaku.ts
 +++ b/apps/client/src/story/comic/cast/snoozaku.ts
-@@ -12,7 +12,6 @@ export const SNOOZAKU_GUEST = {
-       front: { left: 0.2, right: 0.9, top: 0.3, bottom: 0.76 },
+@@ -13,7 +13,6 @@ export const SNOOZAKU_GUEST = {
+       front: { left: 0.2, right: 0.98, top: 0.3, bottom: 0.76 },
        side: { left: 0, right: 0.58, top: 0.3, bottom: 0.7 },
      },
 -    girth: 2,
@@ -1010,7 +1010,7 @@ index 4c3bfbbc6..d20daafab 100644
                comes: { at: 900 + i * 160, ms: 700 },
                spot: { x, bottom, height },
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-bridge.ts b/apps/client/src/story/comic/chapters/chapter-4-bridge.ts
-index 508eadfc6..09602145a 100644
+index 8d936521c..ca4aab557 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-bridge.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-bridge.ts
 @@ -30,9 +30,8 @@ const alone: ComicActor = {
@@ -1185,7 +1185,7 @@ index 7069e0656..f0145e8b8 100644
              },
            ],
 diff --git a/apps/client/src/story/comic/chapters/chapter-4-opening.ts b/apps/client/src/story/comic/chapters/chapter-4-opening.ts
-index ac5866cb7..9bb14fb13 100644
+index 3bf94a6e4..8e5524908 100644
 --- a/apps/client/src/story/comic/chapters/chapter-4-opening.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-4-opening.ts
 @@ -204,7 +204,7 @@ export const CHAPTER_4_OPENING: Comic = {
@@ -1533,12 +1533,12 @@ index 3ceeade00..625ea56f7 100644
    }
  
 diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
-index aefc2d94e..45afc888f 100644
+index 5359544e8..051f8f97e 100644
 --- a/apps/client/src/story/comic/comic-stage.ts
 +++ b/apps/client/src/story/comic/comic-stage.ts
-@@ -74,6 +74,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
+@@ -80,6 +80,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
      shell: a.shell ?? false,
-     emptyHands: a.emptyHands,
+     emptyHands: a.emptyHands || putsAway(a),
      silhouette: a.silhouette,
 +    noEffects: a.noEffects,
      light: a.light,
@@ -1603,11 +1603,11 @@ index 543ed9163..fe09d25e2 100644
    if (a.blinkOff)
      frame.alpha = Math.max(
 diff --git a/apps/client/src/story/comic/comic-types.ts b/apps/client/src/story/comic/comic-types.ts
-index e31d1a30b..aab83e7b9 100644
+index 210d14575..16397fa82 100644
 --- a/apps/client/src/story/comic/comic-types.ts
 +++ b/apps/client/src/story/comic/comic-types.ts
-@@ -89,6 +89,26 @@ export interface ThingInHand {
-   until?: number;
+@@ -92,6 +92,26 @@ export interface ThingInHand {
+   fillsHands?: true;
  }
  
 +/** Why a figure has no shadow on the ground under it. */
@@ -1633,7 +1633,7 @@ index e31d1a30b..aab83e7b9 100644
  /** A backdrop layer someone can stand in (ComicActor.layer). */
  export type SceneryLayer = Extract<LayerName, "mid" | "near">;
  
-@@ -199,8 +219,13 @@ export interface ComicActor {
+@@ -202,8 +222,13 @@ export interface ComicActor {
     * in a row stands on one line (tests/visual/comic-feet.ts).
     */
    on?: string;
@@ -1649,7 +1649,7 @@ index e31d1a30b..aab83e7b9 100644
    /**
     * A lamp behind it, `lamp` percent across the panel: the figure throws its
     * own shape along the ground, away from it (cast-shadow.ts). Only for one
-@@ -250,6 +275,8 @@ export interface ComicActor {
+@@ -253,6 +278,8 @@ export interface ComicActor {
    copy?: boolean;
    /** Only its shape, dark: a shadow on a wall that moves by itself. */
    silhouette?: boolean;
@@ -2200,10 +2200,10 @@ index 650aa5455..462612820 100644
     its picture turned over at its feet and pushed away from the lamp. */
  :root[data-ui="poster"] .story-comic .sc-cast {
 diff --git a/docs/story-comics.md b/docs/story-comics.md
-index 6f3cb7de7..309dd8847 100644
+index 650c29ce3..afc8dfeba 100644
 --- a/docs/story-comics.md
 +++ b/docs/story-comics.md
-@@ -353,6 +353,38 @@ captions cream.
+@@ -356,6 +356,38 @@ captions cream.
  `tests/unit/story-comic-moves.test.ts` holds the figures' side,
  `tests/visual/story-comic-timed.spec.ts` the pictures'.
  
@@ -2699,19 +2699,23 @@ index 67ffa6354..02fa9f738 100644
    });
  
 diff --git a/tests/unit/story-comic-cast.test.ts b/tests/unit/story-comic-cast.test.ts
-index 6d9b61565..7250d0d89 100644
+index 6b7367477..6308e9cb1 100644
 --- a/tests/unit/story-comic-cast.test.ts
 +++ b/tests/unit/story-comic-cast.test.ts
-@@ -2,7 +2,7 @@
+@@ -2,11 +2,7 @@
  // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
  // and where the camera leaves them.
  import { describe, expect, it, vi } from "vitest";
--import { GUESTS, shadowAside } from "../../apps/client/src/story/comic/cast";
-+import { GUESTS } from "../../apps/client/src/story/comic/cast";
+-import {
+-  GUESTS,
+-  faceOf,
+-  shadowAside,
+-} from "../../apps/client/src/story/comic/cast";
++import { GUESTS, faceOf } from "../../apps/client/src/story/comic/cast";
  import {
    cragmuffBody,
    hornLight,
-@@ -39,13 +39,6 @@ const panels = COMICS.flatMap((comic) =>
+@@ -43,13 +39,6 @@ const panels = COMICS.flatMap((comic) =>
  );
  
  describe("a comic's figures", () => {
