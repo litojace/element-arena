@@ -35,8 +35,16 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
   });
 
   it("holds the feet as long as Shade Crawl roots, clear of the face", () => {
-    const { scene, ellipses, outlines } = stage(),
+    const { scene, graphics, ellipses } = stage(),
+      fx = fxFor(scene),
+      behind = graphics(),
+      infront = stage(),
+      before = infront.graphics(),
       lasts: number[] = [];
+    // Behind the fighter it hides nothing: only what stands in front counts.
+    vi.spyOn(fx, "stand").mockImplementation((depth) =>
+      depth < AT.y ? behind : before,
+    );
     duskveilFx["shade-crawl"].hit!(
       scene,
       AT.x,
@@ -50,17 +58,14 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
     const root = move("duskveil", "shade-crawl").statusDuration! * 1000;
     expect(lasts[0]).toBeGreaterThanOrEqual(root);
     expect(lasts[0]).toBeLessThanOrEqual(root + 250);
-    expect(ellipses.length).toBeGreaterThan(4);
-    // A face ends about 8 px over the middle.
-    for (const [, y, , high] of ellipses)
+    // Three fingers and the thumb in front, on both sides of the feet.
+    expect(infront.ellipses.length).toBeGreaterThanOrEqual(4 * 3);
+    // A face ends about 8 px over the middle; the pool is drawn first.
+    for (const [, y, , high] of [...ellipses.slice(0, 2), ...infront.ellipses])
       expect(y - high / 2).toBeGreaterThan(AT.y - 4);
-    // Four fingers and a thumb, each with its edge, coming to a thin tip.
-    expect(outlines).toHaveLength(10);
-    for (const finger of outlines) {
-      const ys = finger.map((p) => p.y);
-      expect(Math.min(...ys)).toBeGreaterThan(AT.y - 4);
-      expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(9);
-    }
+    const across = infront.ellipses.map(([x]) => x - AT.x);
+    expect(Math.min(...across)).toBeLessThan(-15);
+    expect(Math.max(...across)).toBeGreaterThan(15);
   });
 
   it("lets the three ghosts go one behind the other, then to where they are", () => {

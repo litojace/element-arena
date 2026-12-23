@@ -1,4 +1,4 @@
-import { rounded } from "../ultimate-fx/rounded";
+import type { G } from "../fx-kits";
 import type { Pt } from "../ultimate-fx/solids";
 
 /** One finger: from its root over its knuckle to its tip, and half its width
@@ -8,35 +8,24 @@ export interface Finger {
   half: readonly [number, number, number];
 }
 
-/** A bent finger's rounded outline, `grow` wider all round for its edge. */
-export function fingerOutline({ path, half }: Finger, grow = 0): Pt[] {
-  const [root, knuckle, tip] = path,
-    way = (a: Pt, b: Pt): Pt => {
-      const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      return { x: (b.x - a.x) / d, y: (b.y - a.y) / d };
-    },
-    first = way(root, knuckle),
-    last = way(knuckle, tip),
-    bend = way({ x: 0, y: 0 }, { x: first.x + last.x, y: first.y + last.y }),
-    side = (p: Pt, along: Pt, w: number): Pt => ({
-      x: p.x - along.y * w,
-      y: p.y + along.x * w,
-    }),
-    w = half.map((h) => h + grow),
-    end = {
-      x: tip.x + last.x * w[2],
-      y: tip.y + last.y * w[2],
-    };
-  return rounded(
-    [
-      side(root, first, w[0]),
-      side(knuckle, bend, w[1]),
-      side(tip, last, w[2]),
-      end,
-      side(tip, last, -w[2]),
-      side(knuckle, bend, -w[1]),
-      side(root, first, -w[0]),
-    ],
-    2,
+/** A bent finger in the colour `g` fills with: two tapering joints that meet
+ * in a round knuckle, `grow` wider all round for its edge. */
+export function fillFinger(g: G, { path, half }: Finger, grow = 0) {
+  for (const i of [0, 1]) {
+    const from = path[i],
+      to = path[i + 1],
+      d = Math.hypot(to.x - from.x, to.y - from.y) || 1,
+      nx = -(to.y - from.y) / d,
+      ny = (to.x - from.x) / d,
+      side = (p: Pt, w: number): Pt => ({ x: p.x + nx * w, y: p.y + ny * w }),
+      a = half[i] + grow,
+      b = half[i + 1] + grow;
+    g.fillPoints(
+      [side(from, a), side(to, b), side(to, -b), side(from, -a)],
+      true,
+    );
+  }
+  path.forEach((p, i) =>
+    g.fillEllipse(p.x, p.y, (half[i] + grow) * 2, (half[i] + grow) * 2),
   );
 }

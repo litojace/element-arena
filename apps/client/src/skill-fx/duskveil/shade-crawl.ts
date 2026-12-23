@@ -3,8 +3,8 @@ import { CHARACTERS, type Ability, type Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { flightInto, noteFlight } from "../../fx-bits/flight";
-import { inFrontOf } from "../../fx-bits/around";
-import { fingerOutline, type Finger } from "../../fx-bits/finger";
+import { inBackOf, inFrontOf } from "../../fx-bits/around";
+import { fillFinger, type Finger } from "../../fx-bits/finger";
 import { fxFor } from "../../fx-engine";
 import { ease, type G, type Shot } from "../../fx-kits";
 import { clamp01 } from "../../skins/fx-timing";
@@ -25,11 +25,11 @@ const FEET = 19;
  * long it is, which way it points (radians off the hand's own way), and half
  * its width at the root. The thumb last. */
 const FINGERS = [
-  { on: 0.62, side: -0.66, long: 1.12, turn: -0.34, half: 0.25 },
-  { on: 0.82, side: -0.24, long: 1.42, turn: -0.1, half: 0.27 },
-  { on: 0.82, side: 0.22, long: 1.34, turn: 0.12, half: 0.27 },
-  { on: 0.62, side: 0.64, long: 1.0, turn: 0.36, half: 0.24 },
-  { on: -0.28, side: 0.7, long: 1.06, turn: 1.08, half: 0.31 },
+  { on: 0.5, side: -0.7, long: 1.5, turn: -0.62, half: 0.21 },
+  { on: 0.78, side: -0.27, long: 1.9, turn: -0.19, half: 0.22 },
+  { on: 0.78, side: 0.2, long: 1.8, turn: 0.17, half: 0.22 },
+  { on: 0.5, side: 0.62, long: 1.35, turn: 0.56, half: 0.2 },
+  { on: -0.4, side: 0.68, long: 1.35, turn: 1.32, half: 0.27 },
 ];
 interface Tones {
   shade: number;
@@ -37,11 +37,14 @@ interface Tones {
   rim: number;
   /** Light from above, on its knuckles. */
   lit: number;
+  /** Its fingers standing up out of the pool, lighter than it. */
+  finger: number;
 }
 const tonesOf = (color: number): Tones => ({
   shade: WRAITH.hollow,
   rim: mixColour(WRAITH.lit, color, 0.35),
   lit: mixColour(WRAITH.mid, color, 0.4),
+  finger: mixColour(WRAITH.shade, WRAITH.mid, 0.5),
 });
 
 /** The hand flat on the floor, `r` half its palm's width, pointing along
@@ -86,15 +89,11 @@ function hand(
     [0, tones.shade],
   ]) {
     g.fillStyle(tone, alpha).fillPoints(palm(grow / r), true);
-    for (const f of fingers) g.fillPoints(fingerOutline(f, grow), true);
+    for (const f of fingers) fillFinger(g, f, grow);
   }
   g.fillStyle(tones.lit, alpha);
   for (const { path, half } of fingers)
-    for (const [i, size] of [
-      [0, 1.15],
-      [1, 0.95],
-    ])
-      g.fillEllipse(path[i].x, path[i].y, half[i] * size, half[i] * size * SQ);
+    g.fillEllipse(path[1].x, path[1].y, half[1] * 1.3, half[1] * 1.3 * SQ);
 }
 /** The palm's corners on a hand of 1, along it and to its side. */
 const PALM = [
@@ -138,9 +137,9 @@ function crawl(g: G, pr: Projectile, now: number) {
         });
       return [...line(1), ...line(-1).reverse()];
     };
-  fx.floorSolid.fillStyle(tones.rim, 0.95).fillPoints(arm(2), true);
-  fx.floorSolid.fillStyle(tones.shade, 0.95).fillPoints(arm(0), true);
-  hand(fx.floorSolid, x, y, r, dir, seconds * 16, tones, 0.95);
+  fx.floorSolid.fillStyle(tones.rim, 1).fillPoints(arm(2), true);
+  fx.floorSolid.fillStyle(tones.shade, 1).fillPoints(arm(0), true);
+  hand(fx.floorSolid, x, y, r, dir, seconds * 16, tones, 1);
   if (fx.lavish)
     fx.trail(`sc${pr.id}`, 0.1, () => soot(fx, x - cos * r * 3, y - 6, 1));
 }
@@ -180,16 +179,17 @@ const SINKS = 190;
 const sinks: NonNullable<MoveFx["impact"]> = (scene, a, x, y, color, shot) => {
   const fx = fxFor(scene),
     dir = flightInto(scene, a.id, x, y) ?? 0;
+  // It draws in rather than turning see-through, which would show its joints.
   shot(SINKS, (k) =>
     hand(
       fx.floorSolid,
       x,
       y + FEET - 6,
-      a.radius * PALM_WIDE * (1 + 0.1 * ease(k)),
+      a.radius * PALM_WIDE * (1 - ease(k)),
       dir,
       0,
       tonesOf(color),
-      0.95 * (1 - smoothstep(0, 1, k)),
+      1 - smoothstep(0.7, 1, k),
     ),
   );
 };
@@ -202,15 +202,16 @@ const ROOTS =
   CHARACTERS.duskveil.skills.find((s) => s.id === "shade-crawl")
     ?.statusDuration ?? SHUTS;
 /** The pool under the feet, half its width and height. */
-const POOL = { wide: 32, high: 18.5 };
-/** Where each finger comes over the pool's rim (radians, the front half),
- * how high its knuckle stands and half its width there. The thumb last. */
+const POOL = { wide: 28, high: 15 };
+/** Where each finger comes over the pool's rim (radians, 0 to the right and
+ * a quarter turn in front), how high its knuckle stands and half its width
+ * at the root: a cupped hand, the thumb across from the fingers and last. */
 const GRIPS = [
-  { way: 0.16, high: 15, half: 5 },
-  { way: 0.72, high: 17, half: 5.4 },
-  { way: 1.26, high: 16, half: 5.4 },
-  { way: 1.8, high: 14, half: 5 },
-  { way: 2.78, high: 14, half: 6.4 },
+  { way: -0.7, high: 15, half: 3.8 },
+  { way: 0.02, high: 17, half: 4.2 },
+  { way: 0.62, high: 17, half: 4.2 },
+  { way: 1.3, high: 13, half: 3.9 },
+  { way: 2.9, high: 16, half: 5.2 },
 ];
 /** The hand out of the pool, its fingers folding in over the feet. */
 const holds: HitFx = (scene, x0, y0, color, shot, follow) => {
@@ -227,6 +228,8 @@ const holds: HitFx = (scene, x0, y0, color, shot, follow) => {
       up =
         (fx.reduced ? 1 : clamp01((t + 0.02) / 0.09)) *
         (1 - smoothstep(root, lasts, t)),
+      // Its fingers draw in as they go down; only the pool turns see-through.
+      thick = 1 - smoothstep(root + 0.06, lasts, t),
       fade = 1 - smoothstep(root + 0.04, lasts, t);
     for (const [grow, tone] of [
       [2, tones.rim],
@@ -236,31 +239,37 @@ const holds: HitFx = (scene, x0, y0, color, shot, follow) => {
         .fillStyle(tone, 0.95 * fade)
         .fillEllipse(x, foot, (POOL.wide + grow) * 2, (POOL.high + grow) * 2);
     for (const { way, high, half } of GRIPS) {
-      const on = (out: number, lift: number): Pt => ({
+      // Drawn back to its root as it lets go.
+      const on = (away: number, lift: number): Pt => {
+        const out = 1 + (away - 1) * thick;
+        return {
           x: x + Math.cos(way) * POOL.wide * out,
           y: foot + Math.sin(way) * POOL.high * out - lift * up,
-        }),
-        // Straight up and open at first, then over the rim and in.
-        finger: Finger = {
+        };
+      };
+      // Straight up and open at first, then over the rim and in.
+      const finger: Finger = {
           path: [
             on(1, 0),
-            on(1.2 - 0.12 * shut, high * (0.75 + 0.25 * shut)),
-            on(1.3 - 0.86 * shut, high * (1.5 - 0.92 * shut)),
+            on(1.4 - 0.12 * shut, high * (0.7 + 0.3 * shut)),
+            on(1.7 - 1.12 * shut, high * (1.5 - 0.92 * shut)),
           ],
-          half: [half, half * 0.84, half * 0.4],
+          half: [half * thick, half * 0.95 * thick, half * 0.5 * thick],
         },
         [root, knuckle] = finger.path,
-        g = fx.stand(inFrontOf(y) + root.y - foot);
+        g = fx.stand(
+          root.y < foot - 3 ? inBackOf(y) : inFrontOf(y) + root.y - foot,
+        );
       for (const [grow, tone] of [
-        [1.8, tones.rim],
-        [0, tones.shade],
+        [1.8 * thick, tones.rim],
+        [0, tones.finger],
       ])
-        g.fillStyle(tone, fade).fillPoints(fingerOutline(finger, grow), true);
-      g.fillStyle(tones.rim, 0.85 * fade).fillEllipse(
+        fillFinger(g.fillStyle(tone, 1), finger, grow);
+      g.fillStyle(tones.rim, 0.85).fillEllipse(
         knuckle.x,
         knuckle.y - half * 0.2,
-        half * 1.1,
-        half * 0.75,
+        half * 1.1 * thick,
+        half * 0.75 * thick,
       );
     }
   });
