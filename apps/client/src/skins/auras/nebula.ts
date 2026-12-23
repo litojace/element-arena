@@ -1,5 +1,6 @@
 import { hash, mix } from "../fx-timing";
 import {
+  aloft,
   blend,
   circle,
   cutAt,
@@ -267,12 +268,12 @@ export function drawNebula(s: AuraStage) {
   galaxy(s, turn);
   heart(s.back, s);
   if (s.lavish) dust(s, turn);
-  // Their paths tilt: low in front, up behind the shoulders.
+  // Their paths tilt: low in front, higher behind, still under every snout.
   const sail = (a: number, low: number, high: number) =>
-    spot(s, a, 54, mix(high, low, (nearness(a) + 1) / 2));
+    aloft(s, a, 54, mix(high, low, (nearness(a) + 1) / 2));
   const [far, near] = [
-    { a: turn + 0.35, draw: planet, low: 13, high: 44 },
-    { a: turn + 0.35 + Math.PI, draw: moon, low: 10, high: 34 },
+    { a: turn + 0.35, draw: planet, low: 13, high: 20 },
+    { a: turn + 0.35 + Math.PI, draw: moon, low: 10, high: 24 },
   ].sort((p, q) => nearness(p.a) - nearness(q.a));
   for (const { a, draw, low, high } of [far, near])
     draw(layerAt(s, a), s, sail(a, low, high));

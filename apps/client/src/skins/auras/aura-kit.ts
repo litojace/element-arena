@@ -54,6 +54,16 @@ export const spot = (s: AuraStage, a: number, r: number, h = 0): Pt => ({
   x: s.x + Math.cos(a) * r,
   y: s.y + Math.sin(a) * r * s.flat - h,
 });
+/** Where something in the air is at angle `a`, `r` out and `h` over the floor:
+ *  as `spot`, but drawn in behind the fighter, where the floor of a match
+ *  would else carry it up beside a snout. */
+export const aloft = (s: AuraStage, a: number, r: number, h: number): Pt => {
+  const near = nearness(a);
+  return {
+    x: s.x + Math.cos(a) * r,
+    y: s.y + (0.65 * near + 0.35 * near * near) * r * s.flat - h,
+  };
+};
 /** The layer for something at angle `a`: over the fighter when nearer. */
 export const layerAt = (s: AuraStage, a: number) =>
   Math.sin(a) > 0 ? s.front : s.back;

@@ -77,9 +77,13 @@ Lobby, the Wardrobe, the Shop and its cards.
   is, never its size or its shape. If one is hard to read in a match, make its
   shape simpler or its outline clearer, not the thing bigger. (The Plaza draws
   a whole aura a little larger, `PLAZA_AURA_BOOST`, as its fighters are small.)
-- **Nothing hangs from a chin.** In profile a head sticks out over the ring.
-  What hangs in the air (Lantern) keeps a gap to every champion's measured
-  head, from every side (`HEADS` in `tests/unit/aura-shapes.ts`).
+- **Nothing touches a face.** In profile a head sticks out over the ring, and a
+  match's floor carries whatever stands behind the fighter up to its height: a
+  planet there looks eaten. What flies takes a way drawn in behind the fighter
+  (`aloft`, `aura-kit.ts`), what stands there stays low, and the test holds both
+  under every champion's measured snout (`SNOUTS` in
+  `tests/unit/aura-shapes.ts`). What hangs in the air (Lantern) keeps a gap to
+  the whole head. Northern lights may pass: it is light, not a thing.
 - **Seamless.** Everything repeats without a jump, and fades in and out. A
   piece that passes the fighter's side changes layer, side and shading there:
   let each come from nothing, never all at once. The test follows every change

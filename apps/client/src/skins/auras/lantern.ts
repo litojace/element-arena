@@ -1,5 +1,6 @@
 import { mix } from "../fx-timing";
 import {
+  aloft,
   glow,
   layerAt,
   nearness,
@@ -155,16 +156,8 @@ function lantern(g: G, p: Pt, i: number, k: number, lean: number) {
   });
 }
 
-/** Their way round: wide at the sides, drawn in behind the fighter, where the
- *  floor would else carry them up under the chin. `h` over the floor. */
+/** How far out they fly. */
 const OUT = 47;
-const onWay = (s: AuraStage, a: number, h: number): Pt => {
-  const near = nearness(a);
-  return {
-    x: s.x + Math.cos(a) * OUT,
-    y: s.y + (0.65 * near + 0.35 * near * near) * OUT * s.flat - h,
-  };
-};
 
 export function drawLantern(s: AuraStage) {
   const all = spread(4, turnAt(s) + 0.4).map(({ i, a }) => ({
@@ -175,7 +168,7 @@ export function drawLantern(s: AuraStage) {
   }));
   // Each one's light on the floor, under them all.
   for (const { a, flame } of all)
-    glow(s.back, onWay(s, a, 0), 24, LIGHT, 0.95 * flame, s.flat);
+    glow(s.back, aloft(s, a, OUT, 0), 24, LIGHT, 0.95 * flame, s.flat);
   for (const { i, a, near, flame } of all) {
     // Just off the floor; at the sides, clear of every head, some rise.
     const k = mix(0.62, 0.86, near) * PASSER,
@@ -183,7 +176,7 @@ export function drawLantern(s: AuraStage) {
         1.7 +
         (i % 2 ? 11 : 5) * Math.cos(a) ** 8 +
         0.9 * swing(s, 3100, i * 0.29),
-      p = onWay(s, a, up + HANG * k),
+      p = aloft(s, a, OUT, up + HANG * k),
       g = layerAt(s, a);
     if (s.lavish) glow(g, p, 17, LIGHT, 0.4 * flame);
     lantern(g, p, i, k, 0.09 * swing(s, 2700, i * 0.21));

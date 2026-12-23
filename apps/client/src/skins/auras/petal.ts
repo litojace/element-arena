@@ -1,5 +1,6 @@
 import { hash, mix, span, lerpColor } from "../fx-timing";
 import {
+  aloft,
   HALVES,
   layerAt,
   nearness,
@@ -41,7 +42,7 @@ interface Way {
 const way = (side: number, k: number): Way => ({
   a: -Math.PI / 2 + side * mix(FROM, TO, k),
   r: 47 + 2.6 * Math.sin(k * 8 + side),
-  h: mix(17, 5, k) + 2.2 * Math.sin(k * 10 + side * 2),
+  h: mix(14, 5, k) + 2.2 * Math.sin(k * 10 + side * 2),
 });
 const on = (s: AuraStage, { a, r, h }: Way) => spot(s, a, r, h);
 
@@ -217,9 +218,9 @@ const PETALS = 9,
 function petal(s: AuraStage, i: number, turn: number) {
   const k = (s.t / FALL_MS + hash(i * 3 + 1)) % 1,
     a = turn + (i / PETALS) * TAU + 0.3 * Math.sin(k * TAU),
-    // High behind the fighter, low in front.
-    high = mix(48, 15, (nearness(a) + 1) / 2),
-    p = spot(s, a, 50 + 7 * Math.sin(k * TAU + i), high * (1 - k)),
+    // Higher behind the fighter than in front, still under every snout.
+    high = mix(28, 15, (nearness(a) + 1) / 2),
+    p = aloft(s, a, 50 + 7 * Math.sin(k * TAU + i), high * (1 - k)),
     // It appears as it comes loose and is gone as it lands.
     shown = span(k, 0, 0.15) * (1 - span(k, 0.82, 1)),
     tumble = Math.sin(k * TAU * 2 + i * 2),

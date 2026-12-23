@@ -27,6 +27,7 @@ import {
   likeness,
   reach,
   silhouette,
+  SNOUTS,
   type Drawn,
 } from "./aura-shapes";
 import { costMeter } from "./fx-cost";
@@ -107,24 +108,39 @@ it("no lantern hangs from a chin: a gap to every champion's head, all round", ()
   expect([...touching]).toEqual([]);
 });
 
-it("no candle of Lumiwick's burns under a chin, on any floor", () => {
-  const GAP = 1,
-    /** Nearer the middle a candle stands hidden behind the body. */
-    BODY = 26,
-    burning = new Set<string>();
-  for (const on of moments(300))
-    for (const { front, at, alpha } of drawnBy("ember-aura", on)) {
-      if (front || alpha < 0.6) continue;
-      for (let i = 0; i < 6; i += 2) {
-        const [x, up] = [at[i], -at[i + 1]];
-        if (up < 30 || Math.abs(x) < BODY) continue;
-        for (const { who, lowest } of HEADS)
-          if (up > lowest(x) - GAP)
-            burning.add(`${who}: ${up.toFixed(0)} up at ${x.toFixed(0)}`);
+/** Not a thing but light, which stands round the whole fighter. */
+const LIGHT = ["borealis-aura"];
+/** One piece all the way round (a ridge, rings, a pool, a fence, a wood, a
+ *  dragon): close to the body it passes behind the jaw's lower edge, and reads
+ *  as going on behind the fighter. Beside a face it is held by the next test. */
+const RUNS_BEHIND = [
+  "mountain-aura",
+  "astral-aura",
+  "tidal-aura",
+  "trailblazer-aura",
+  "season-aurora-aura",
+  "season-ember-aura",
+];
+it.each(IDS.filter((id) => ![...LIGHT, ...RUNS_BEHIND].includes(id)))(
+  "nothing of %s sticks out from behind a snout, on any floor",
+  (id) => {
+    const touching = new Set<string>();
+    for (const on of moments(300))
+      for (const { at, alpha } of drawnBy(id, on)) {
+        // Its glow is only light.
+        if (alpha < 0.6) continue;
+        for (let i = 0; i < 6; i += 2) {
+          const [x, up] = [at[i], -at[i + 1]];
+          if (up < 30) continue; // Under every head.
+          for (const { who, lowest } of SNOUTS)
+            if (up > lowest(x))
+              touching.add(`${who}: ${up.toFixed(0)} up at ${x.toFixed(0)}`);
+        }
       }
-    }
-  expect([...burning]).toEqual([]);
-}, 60_000);
+    expect([...touching]).toEqual([]);
+  },
+  60_000,
+);
 
 it.each(Object.keys(EARNED_AURAS))(
   "nothing of %s stands beside a face, all round",
@@ -275,7 +291,7 @@ describe.each(IDS)("%s", (id) => {
 
   // Long enough for a piece of every aura to pass the side and the front.
   // Over a whole turn of 9 s all are clean but for one moment, which was looked
-  // at and is no flip: Snowflake (winter-aura) at 7646 ms on 0.2, a small flake
+  // at and is no flip: Snowflake (winter-aura) at 8868 ms on 0.65, a small flake
   // spinning, whose edges move by less than a pixel.
   it.each([0.2, 0.65])(
     "never flips: on a floor of %s what changes, moves there",

@@ -85,9 +85,9 @@ function prism(g: G, foot: Pt, top: Pt, w: number, c: (typeof CUT)[number]) {
   }
 }
 
-/** Low in front, tall behind, no two alike. */
+/** Low in front, taller behind but under every snout, no two alike. */
 const height = (s: AuraStage, i: number, near: number) =>
-  mix(34, 12.6, near) * (0.88 + 0.24 * hash(i + 3));
+  mix(20, 12.6, near) * (0.88 + 0.24 * hash(i + 3));
 function cluster(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     c = CUT[i % 2],
@@ -151,7 +151,7 @@ export function drawCrystal(s: AuraStage) {
   if (!s.lavish || s.reduced) return;
   // Each tip flashes softly as it passes the light.
   for (const { i, a } of crown) {
-    const k = passing((a - 1.2 * Math.PI) / TAU, 0.07);
+    const k = passing((a - 1.1 * Math.PI) / TAU, 0.07);
     if (k > 0.01)
       glint(
         layerAt(s, a),
