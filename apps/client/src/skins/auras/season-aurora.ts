@@ -75,9 +75,12 @@ const trail = turning(snow(1, true), snow(2, true)),
 const bank = still((g, s) => {
   floorShade(s, 60, 0.36);
   const n = corners(g, 24),
-    ring = (r: number, h: number) => line((a) => spot(s, a, r, h), 0, TAU, n);
+    ring = (r: number, h: number) => line((a) => spot(s, a, r, h), 0, TAU, n),
+    // Its shaded side shows only in front: behind, the snow hides it.
+    side = (r: number, h: number) =>
+      line((a) => spot(s, a, r, h), -0.3, Math.PI + 0.3, Math.ceil(n * 0.6));
   strip(g, ring(62, -1), ring(58, 0), SNOW.ink);
-  strip(g, ring(60.6, 0.4), ring(57, 1.5), SNOW.shade);
+  strip(g, side(60.6, 0.4), side(57, 1.5), SNOW.shade);
   strip(g, ring(40, 1.5), ring(36.4, 0), SNOW.ink);
 });
 

@@ -303,11 +303,17 @@ describe.each(IDS)("%s", (id) => {
   it("stays within its rarity's cost", () => {
     // What was measured to take no longer than the heaviest aura of its
     // rarity did before the redraw (docs/shop-auras.md, "What it costs").
+    // `work` is what those timings came down to over all 13: how long its
+    // triangles' edges are, and each triangle as much as 14 units of edge.
+    // The Legendary ones are just above the Ember aura (27,633), the heaviest:
+    // six on High took 3.13 ± 0.22 ms a frame, the old Nightmote 3.25 ± 0.20,
+    // taking turns on a cloud container (4 cores, 2.1 GHz, drawn on the CPU;
+    // 23 Dec 2026). Time a heavier one like that before raising a limit.
     const most = {
-      rare: { triangles: 850, area: 18_500 },
-      epic: { triangles: 520, area: 15_000 },
-      legendary: { triangles: 750, area: 18_000 },
-      mythic: { triangles: 800, area: 24_000 },
+      rare: { triangles: 850, area: 18_500, work: 26_000 },
+      epic: { triangles: 520, area: 15_000, work: 19_500 },
+      legendary: { triangles: 750, area: 18_000, work: 28_000 },
+      mythic: { triangles: 800, area: 24_000, work: 27_500 },
     }[cosmeticTier(id) as "rare" | "epic" | "legendary" | "mythic"];
     for (let t = 0; t < 9000; t += 900) {
       const { g, cost } = costMeter();
@@ -323,6 +329,7 @@ describe.each(IDS)("%s", (id) => {
       });
       expect(cost.triangles).toBeLessThanOrEqual(most.triangles);
       expect(cost.area).toBeLessThanOrEqual(most.area);
+      expect(cost.edges + 14 * cost.triangles).toBeLessThanOrEqual(most.work);
       expect(cost.cut, "corners of shapes cut up in a frame").toBe(0);
     }
   });

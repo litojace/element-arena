@@ -1,12 +1,14 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { NOTE_COLOURS } from "../../story/octave/note-colours";
-import { clamp01, lerpColor, mix } from "../fx-timing";
+import { lerpColor, mix } from "../fx-timing";
 import { leafNote, LEAF_NOTE } from "../leaf-note";
 import {
+  blend,
   drawsTriangles,
   floorShade,
   glow,
   layerAt,
+  line,
   nearness,
   PASSER,
   spot,
@@ -25,16 +27,23 @@ import { still } from "./still-part";
  * Eighth Note (Mythical, the story's finale): two young roots twine loosely
  * round the fighter, bare floor between them, and a scale grows out of them.
  * Seven buds in the Keepers' colors sing one after another round the wreath;
- * the eighth is a great note with a leaf for a flag, and as it rings, leaves
- * open along the root both ways and fold again. The wreath lies still, so
- * the note is always in sight, in front on the right: only the song goes
- * round.
+ * the eighth is a great note with a leaf for a flag, and as it rings, both
+ * roots light up green from inside and great leaves open along them, then
+ * fold again. The wreath lies still, so the note is always in sight, in front
+ * on the right: only the song goes round.
  */
 const ROOT = {
-  ink: 0x2c1a10,
-  deep: 0xa8703c,
-  base: 0xdba262,
-  lit: 0xffdfa6,
+  ink: 0x24190e,
+  wood: 0xc78a4a,
+  moss: 0x6fbf3d,
+  lit: 0xd6f78c,
+};
+/** The same, alight. */
+const ALIGHT: Record<number, number> = {
+  [ROOT.ink]: 0x175226,
+  [ROOT.wood]: 0x3f9e35,
+  [ROOT.moss]: 0x86e03c,
+  [ROOT.lit]: 0xf2ffb4,
 };
 /** The two roots wind round this line: how far out and up from it, and how
  *  often on the way round. */
@@ -97,11 +106,11 @@ function crossings(s: AuraStage): number[] {
 }
 
 /** The twined roots, cut between the crossings, where they are apart: at each
- *  the other one lies on top. Light falls from above, so each cord is its
- *  shade, and its color and its shine a little higher up. */
+ *  the other one lies on top. Moss grows along the upper side of the wood, and
+ *  the light falls on it. */
 const roots = still((g, s) => {
   const at = crossings(s),
-    n = drawsTriangles(g) ? 4 : 14,
+    n = drawsTriangles(g) ? 3 : 14,
     pieces = at.map((mid, j) => ({
       mid,
       over: j % 2 ? 1 : -1,
@@ -116,10 +125,10 @@ const roots = still((g, s) => {
         strip(g, ...cord(s, way, [from, to], n, how), color);
       draw(ROOT.ink, { more: 1.2 });
       // Behind the fighter a match shows two colors: too small to see more.
-      const far = drawsTriangles(g) && nearness(mid) < -0.2;
-      if (!far) draw(ROOT.deep, {});
-      draw(ROOT.base, far ? {} : { k: 0.72, up: 0.8 });
-      if (!far) draw(ROOT.lit, { k: 0.2, up: 1.6 });
+      const far = drawsTriangles(g) && nearness(mid) < 0.1;
+      if (!far) draw(ROOT.wood, {});
+      draw(ROOT.moss, far ? {} : { k: 0.64, up: 1.1 });
+      if (nearness(mid) > 0) draw(ROOT.lit, { k: 0.2, up: 2 });
     }
 });
 
@@ -143,7 +152,7 @@ function sings(s: AuraStage, i: number) {
   const ms = since(s, i),
     away = i === NOTES - 1 ? 2.8 : 1.5;
   if (ms < 420) return Math.sin((ms / 420) * (Math.PI / 2));
-  return clamp01(1 - (ms - 420) / (BEAT_MS * away)) ** 1.6;
+  return 1 - smoothstep(420, 420 + BEAT_MS * away, ms);
 }
 
 /** How tall the `i`th bud's stem is. */
@@ -161,21 +170,19 @@ function bud(g: G, s: AuraStage, p: Pt, i: number, k: number, sung: number) {
     r = 8 * k * (1 + 0.2 * sung),
     lean = 0.9 * swing(s, 2600, i / 7) * k,
     head = { x: p.x + lean, y: p.y - (stemOf(i) + 5 + 2.2 * sung) * k },
-    leaf = (side: number, grow: number, color: number) =>
+    leaf = (side: number, color: number) =>
       bar(
         g,
         p,
         { x: p.x + side * 7 * k, y: p.y - 4.6 * k },
-        [(2.1 + grow) * k, (0.5 + grow) * k],
+        [2.6 * k, 0.8 * k],
         color,
-        grow * k,
       );
   if (s.lavish && sung > 0.02) glow(g, head, r * 1.9, tone.base, 0.6 * sung);
-  for (const side of [-1, 1]) leaf(side, 1.1, LEAF_NOTE.ink);
   bar(g, p, head, [2.5 * k, 2.3 * k], LEAF_NOTE.ink);
   bead(g, head, r + 1.3 * k, tone.ink, { few: 8 });
   for (const side of [-1, 1])
-    leaf(side, 0, side < 0 ? LEAF_NOTE.base : LEAF_NOTE.deep);
+    leaf(side, side < 0 ? LEAF_NOTE.base : LEAF_NOTE.deep);
   bar(g, p, { x: head.x, y: head.y + r }, [1.3 * k, 1.1 * k], LEAF_NOTE.deep);
   bead(g, head, r, tone.deep, { few: 10 });
   bead(
@@ -190,38 +197,24 @@ function bud(g: G, s: AuraStage, p: Pt, i: number, k: number, sung: number) {
   });
 }
 
-/** From one leaf to the next: along the wreath, and in time. */
-const LEAF_GAP = 0.68,
-  LEAF_MS = 480;
 /** The leaves that open as the eighth's ringing passes: how far from the note
- *  along the wreath, either way, and which root each grows on. */
-const LEAVES = [1, -1].flatMap((side) =>
-  Array.from({ length: 4 }, (_, i) => ({
-    side,
-    i,
-    a: NOTE_AT + side * (0.42 + i * LEAF_GAP),
-    way: i % 2 ? 1 : -1,
-  })),
-);
-const LEAF_LIT = lerpColor(LEAF_NOTE.base, LEAF_NOTE.lit, 0.4);
-const OPENS_MS = 640,
-  OPEN_MS = 1300;
+ *  along the wreath, either way, which root each grows on, and when. */
+const LEAVES = [
+  { a: NOTE_AT + 0.62, way: 1, lean: -0.3, at: 100 },
+  { a: NOTE_AT - 0.72, way: -1, lean: 0.4, at: 500 },
+  { a: NOTE_AT + 1.52, way: -1, lean: -0.55, at: 1000 },
+  { a: NOTE_AT + 2.42, way: 1, lean: -0.15, at: 1500 },
+];
+const LEAF_LIT = lerpColor(LEAF_NOTE.base, LEAF_NOTE.lit, 0.75);
+const OPENS_MS = 1150,
+  OPEN_MS = 2450;
+/** Half a leaf's width along it: round at its foot, to a point. */
+const leafHalf = (q: number) => Math.sin(Math.PI * q ** 0.8);
 function leaves(s: AuraStage) {
-  const ms = since(s, NOTES - 1);
-  // A green light runs along the root ahead of them.
-  const far = ms / LEAF_MS,
-    bright = smoothstep(0, 1.6, far) * (1 - smoothstep(3.2, 4.4, far));
-  if (bright > 0.02)
-    for (const side of [1, -1])
-      glow(
-        s.back,
-        spot(s, NOTE_AT + side * far * LEAF_GAP, WREATH.r, WREATH.h),
-        15,
-        LEAF_NOTE.lit,
-        0.35 * bright,
-      );
-  for (const { side, i, a, way } of LEAVES) {
-    const own = ms - 120 - i * LEAF_MS - (side < 0 ? LEAF_MS / 2 : 0);
+  const ms = since(s, NOTES - 1),
+    steps = drawsTriangles(s.back) ? 4 : 14;
+  for (const { a, way, lean, at } of LEAVES) {
+    const own = ms - at;
     if (own <= 0 || own >= OPEN_MS) continue;
     // Its size to a side: how much of it shows then changes evenly.
     const open = Math.sqrt(
@@ -229,32 +222,51 @@ function leaves(s: AuraStage) {
           (1 - smoothstep(OPEN_MS - OPENS_MS, OPEN_MS, own)),
       ),
       foot = rootAt(s, a, way),
-      long = 18 * open,
-      // Up and away from the note.
-      out = Math.cos(a) * 0.45 - side * Math.sin(a) * 0.65,
-      tip = { x: foot.x + out * long, y: foot.y - long * 0.86 },
-      half = 4.4 * open,
+      long = 27 * open,
+      up = Math.sqrt(1 - lean * lean),
       edge = (off: number): Pt[] =>
-        [0, 0.36, 0.72, 1].map((q) => {
-          const w = Math.sin(Math.PI * Math.min(1, q * 0.96 + 0.04)) * off;
+        Array.from({ length: steps + 1 }, (_, i) => {
+          const q = i / steps,
+            w = leafHalf(q) * off,
+            // It bows down to its tip.
+            bow = 0.24 * q * q;
           return {
-            x: mix(foot.x, tip.x, q) + 0.86 * w,
-            y: mix(foot.y, tip.y, q) + out * w,
+            x: foot.x + (lean * (q + bow) + (up * w) / 27) * long,
+            y: foot.y + ((lean * w) / 27 - up * (q - bow * 0.6)) * long,
           };
         }),
-      ink = 1.3 * open;
-    strip(s.back, edge(half + ink), edge(-half - ink), LEAF_NOTE.ink);
-    strip(s.back, edge(half), edge(0), LEAF_NOTE.deep);
-    strip(s.back, edge(0), edge(-half), LEAF_LIT);
+      wide = 7;
+    strip(s.back, edge(wide + 1.5), edge(-wide - 1.5), LEAF_NOTE.ink);
+    strip(s.back, edge(wide), edge(0), LEAF_NOTE.base);
+    strip(s.back, edge(0), edge(-wide), LEAF_LIT);
   }
 }
 
 /** The foot of one of the scale: on the wreath's middle line. */
 const footOf = (s: AuraStage, a: number) => spot(s, a, WREATH.r, WREATH.h);
 
+/** The light the moss throws on the floor round the wreath. */
+const mossLight = (s: AuraStage, color: number) => {
+  const at = (r: number) => line((a) => spot(s, a, r), 0, TAU, 12);
+  blend(s.back, [
+    [at(WREATH.r + 2), [color, 0.55]],
+    [at(WREATH.r + 14), [color, 0]],
+  ]);
+};
+
+/** How strongly the roots are alight: as the eighth rings, then slowly out. */
+const alight = (s: AuraStage) => {
+  const ms = since(s, NOTES - 1);
+  return smoothstep(0, 320, ms) * (1 - smoothstep(700, 1900, ms));
+};
+
 export function drawEighthNote(s: AuraStage) {
+  const light = alight(s);
   floorShade(s, WREATH.r + 3, 0.4);
-  roots(s.back, s);
+  const lit = (color: number) =>
+    lerpColor(color, ALIGHT[color] ?? color, light);
+  if (s.lavish) mossLight(s, lit(ROOT.moss));
+  roots(s.back, s, lit);
   if (s.lavish) leaves(s);
   BUDS_AT.map((a, i) => ({ a, i }))
     .sort((p, q) => nearness(p.a) - nearness(q.a))
@@ -270,9 +282,13 @@ export function drawEighthNote(s: AuraStage) {
     glow(
       g,
       { x: head.x + r, y: head.y - r * 1.4 },
-      r * 2.6,
+      r * 2.4,
       LEAF_NOTE.lit,
       0.34 * sung,
     );
-  leafNote(g, head.x, head.y, r, 1, { sway: 0.05 * swing(s, 2400) });
+  leafNote(g, head.x, head.y, r, 1, {
+    sway: 0.05 * swing(s, 2400),
+    shine: light,
+    fine: drawsTriangles(g) ? 1 : 2,
+  });
 }

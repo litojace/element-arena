@@ -1,6 +1,6 @@
 import { bead } from "./auras/round";
 import { strip, TAU, type G, type Pt } from "./auras/aura-kit";
-import { clamp01, mix } from "./fx-timing";
+import { clamp01, lerpColor, mix } from "./fx-timing";
 
 /**
  * The eighth note as the story's finale leaves it: a music note whose flag is
@@ -14,6 +14,9 @@ export const LEAF_NOTE = {
   base: 0x7fcf6a,
   lit: 0xd9f7c4,
 } as const;
+
+/** Its two greens as it rings its loudest: its ink stays. */
+const SHINING = { deep: 0xb4ec74, base: 0xf6ffbe };
 
 /** Its lines round the head's middle, half the head's width as 1. */
 const STEM = {
@@ -30,7 +33,7 @@ const LEAF: readonly Pt[] = [
 ];
 const leafHalf = (k: number) => 0.5 * Math.sin(Math.PI * k ** 0.75);
 /** How many steps its curves are cut into: a match pays for each. */
-const CURVE = { leaf: 7, head: 14 };
+const CURVE = { leaf: 5, head: 12 };
 /** The head tips up to the right, as an engraved one does. */
 const TIP = -0.35;
 
@@ -62,7 +65,7 @@ function leafLine(steps: number, side: number, by = 0, to = 1): Pt[] {
 /**
  * The note with its head's middle on (x, y), its head `r` to each side.
  * `grown`, 0 to 1: the head first, then the stem, then the leaf opens. `sway`
- * leans all of it, in radians. `fine` times as many steps in its curves, for
+ * leans all of it, in radians. `shine`, 0 to 1: how bright it rings. `fine` times as many steps in its curves, for
  * one drawn large.
  */
 export function leafNote(
@@ -75,9 +78,12 @@ export function leafNote(
     grown = 1,
     sway = 0,
     fine = 1,
-  }: { grown?: number; sway?: number; fine?: number } = {},
+    shine = 0,
+  }: { grown?: number; sway?: number; fine?: number; shine?: number } = {},
 ) {
   if (alpha <= 0 || r <= 0 || grown <= 0) return;
+  const deep = lerpColor(LEAF_NOTE.deep, SHINING.deep, shine),
+    base = lerpColor(LEAF_NOTE.base, SHINING.base, shine);
   const cos = Math.cos(sway),
     sin = Math.sin(sway),
     at = (p: Pt): Pt => ({
@@ -136,17 +142,17 @@ export function leafNote(
     band(half(1), half(-1), tone);
   };
   oval(0, 0, 1, ink, LEAF_NOTE.ink);
-  if (stem > 0) pole(0, LEAF_NOTE.deep);
-  oval(0, 0, 1, 0, LEAF_NOTE.deep);
-  oval(-0.08, -0.08, 0.84, 0, LEAF_NOTE.base);
+  if (stem > 0) pole(0, deep);
+  oval(0, 0, 1, 0, deep);
+  oval(-0.08, -0.08, 0.84, 0, base);
   if (leaf > 0) {
-    band(leafEdge(1), leafEdge(0), LEAF_NOTE.base);
-    band(leafEdge(0), leafEdge(-1), LEAF_NOTE.deep);
+    band(leafEdge(1), leafEdge(0), base);
+    band(leafEdge(0), leafEdge(-1), deep);
     band(leafEdge(0, 0.07, 0.86), leafEdge(0, -0.05, 0.86), LEAF_NOTE.lit);
   }
-  const shine = at({ x: -0.36, y: -0.2 });
+  const glint = at({ x: -0.36, y: -0.2 });
   if (alpha > 0.5)
-    bead(g, shine, r * 0.24 * head, LEAF_NOTE.lit, {
+    bead(g, glint, r * 0.24 * head, LEAF_NOTE.lit, {
       high: r * 0.17 * head,
       few: 6 * fine,
     });

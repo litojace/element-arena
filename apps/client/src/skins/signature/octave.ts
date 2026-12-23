@@ -33,7 +33,10 @@ const FIRST = 0.42,
 const BARK = { ink: 0x24160f, deep: 0x4a3121, base: 0x7a5538, lit: 0xa67c50 };
 const WOOD = { ring: 0xb88f5c, base: 0xe6c793, lit: 0xf8e6bf };
 const MOSS = { shade: 0x4b6a2f, base: 0x7d9c49 };
-const COLOURS = [...NOTE_COLOURS, EIGHTH_COLOUR];
+/** What each stump shines in: its note's colour. The first note's is the
+ *  brown of the wood itself, so it glows as embers do, or it never looks lit. */
+const EMBER = 0xffa53a;
+const COLOURS = [EMBER, ...NOTE_COLOURS.slice(1), EIGHTH_COLOUR];
 
 /** Each stump: where it stands, four to each side of the fighter (the inner
  *  ones further back), and how high. */
