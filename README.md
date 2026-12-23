@@ -120,3 +120,9 @@ single comic came from an earlier version and are only in the report to the LEAD
 - `vietnamese-667-1.webp` to `-5.webp`: all 90 pages in Vietnamese at 667x375, no word or name broken over two lines.
 - `last-page-finale-open.webp`: the last page once the player can open the finale: en, vi, es, zh-Hans, ja, ko at 667x375, en at 852x393.
 - `ear-tufts-clear.webp`: Auralynx's bubble past the ear, in the same six languages at 667x375, 852x393 and 1440x900.
+
+## round-14, the cold read's fixes, at 6a0119c2a
+
+- `before-after-en-667.webp`, `-852`, `-1440`: the eleven changed pages, before (f81f73e2d) and after, in English.
+- `languages-667-1.webp`, `-2`, `languages-852-1.webp`, `-2`: those pages and `one-is-mine` in vi, es, zh-Hans, ja, ko.
+- `marks-852-3x.webp`: ears, tail tips, bubble points and Auralynx's gem up close on the new backdrops.
