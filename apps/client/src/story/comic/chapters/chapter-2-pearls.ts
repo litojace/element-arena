@@ -277,9 +277,11 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             spot: { x: 42, bottom: ROW.dock, height: 35 },
           },
           {
-            // Between you, flapping.
+            // Between you: one hop, flapping, then its feet are down to talk
+            // (a hop under its bubble lifts its face into the tail).
             who: "coral",
             pose: "wave",
+            holds: [{ at: 700, pose: "idle" }],
             facing: "down",
             spot: { x: 28, bottom: ROW.dock, height: 22 },
           },

@@ -231,8 +231,8 @@ export const NIGHT: ComicPage[] = [
           },
           {
             text: "mm~",
-            x: 46,
-            bottom: 42,
+            x: 34,
+            bottom: 54,
             tilt: -12,
             size: "soft",
             at: 1600,
