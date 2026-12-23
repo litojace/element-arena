@@ -16,8 +16,13 @@ import { LANTERN } from "./palette";
 export const SEAL_LIFE = 1.5;
 /** How long it takes to come down (s). */
 const STAMPS = 0.16;
-/** How big the seal is as it is stamped, and once it is struck. */
-const SEAL = { warned: 1.23, struck: 1.4 };
+/** How big the seal is: on its way down, stamped, softened, and struck. */
+const SEAL = {
+  falls: { full: 1.7, low: 1.3 },
+  stamped: 1.12,
+  warned: 1.23,
+  struck: 1.4,
+};
 /** The flames along the rim: how many, and how big. */
 const RIM = { full: { count: 12, size: 1 }, low: { count: 5, size: 0.8 } };
 /** The candle's top as painted, tall and burnt down (px). */
@@ -29,9 +34,11 @@ export function sealWarning(stage: Stage, w: RaidWarning) {
     since = stage.time - start,
     down = smooth(since / STAMPS),
     // It softens and spreads a little before it goes.
-    soft = smooth((k - 0.85) / 0.15);
+    soft = smooth((k - 0.85) / 0.15),
+    { stamped, falls } = SEAL,
+    high = stage.calm ? stamped : stage.low ? falls.low : falls.full;
   stage.put("seal-0", w.x, w.y, 0, {
-    scale: mix(stage.calm ? 1.12 : 1.7, 1.12, down) * (1 + 0.1 * soft),
+    scale: mix(high, stamped, down) * (1 + 0.1 * soft),
     alpha: down,
     turn: hash(w.id) - 0.5,
     depth: LYING + 0.002,

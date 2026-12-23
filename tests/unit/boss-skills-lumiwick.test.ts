@@ -232,6 +232,26 @@ describe("what it stands up", () => {
       "candle-4",
     ]);
   });
+  it("stamps the seal down from less high at Low", () => {
+    const falling = (low: boolean) =>
+      named(
+        draw(
+          {},
+          (s) =>
+            sealWarning(s, {
+              id: 1,
+              x: 700,
+              y: 500,
+              radius: 140,
+              startedAt: 9.96,
+              at: 13,
+            } as never),
+          { low },
+        ).placed,
+        "seal",
+      )[0].scaleX;
+    expect(falling(true)).toBeLessThan(falling(false) * 0.85);
+  });
   it("keeps the stamped seal whole, on top of the wax that fills its circle", () => {
     const flat = { circles: [], boxes: [] } as Flat;
     for (const age of [0.05, 0.5, 0.9]) {
