@@ -37,12 +37,12 @@ Pictures and clips of the story's finale, for review. Never merged.
   the shared head's 60 % violet (8e04beeb7; none uses `dense`). `changed-words.png`: the pages whose words changed with
   the agreed list, each in a language it changed in. Both on feca4bc59.
 
-## prizes/: the finale's prizes, second round (branch claude/story-finale-prizes at a3ceaca04)
+## prizes/: the finale's prizes, third round (branch claude/story-finale-prizes at 3a779029d)
 
 From the game itself: a match on the visual harness, the Lobby, the Plaza.
 
-- `eighth-note-aura.mp4`: 8 s in a match at a phone's size, one wearer standing and one walking, then closer. `aura-beside-two-mythicals.webp`: at a phone's own pixels and 3x beside Nebula and Northern Lights, on a light and a dark court. `aura-in-a-match.webp`: 0, 0.8, 1.6 and 4 s in, 3x. `aura-every-floor.webp`: every floor, the card, the silhouette, Low, the Reduce motion still, and six moments. `aura-lobby-and-plaza.webp`. `aura-zoom.webp`: nearest neighbor.
-- `octave-entrance.mp4`: with a partner at a 2v2 start's usual distance, then slower and closer (no sound yet). `entrance-zoom.webp`: twelve moments, nearest neighbor. `entrance-line-up.webp`: a partner as near as 125 across and 120 up.
+- `aura-beside-two-mythicals.webp`: beside Nebula and Northern Lights at a phone's own pixels and 2.75x, on light wood, dark stone and grass, as it rings, with its leaves open and between rings. `eighth-note-aura.mp4`: 7 s on light wood, 7 s on dark stone, then closer. `aura-every-floor.webp`: every floor, the card, the silhouette, Low, the Reduce motion still, six moments. `aura-lobby-and-plaza.webp`. `aura-zoom.webp`: nearest neighbor.
+- `octave-entrance.mp4`: with its sound, at full speed, then three times as slow (the same notes, further apart). `octave-entrance-sound.m4a`: the sound alone. `entrance-zoom.webp`: twelve moments, nearest neighbor; the first stump lights ember. `entrance-line-up.webp` (second round): a partner as near as 125 across and 120 up.
 - `first-note-five-views.webp`: the notes clear of twigs and coat. `first-note-lobby-plaza-fight.webp`: from the first round, the notes in their old places.
 
 `page-check/lettered-words-vi.png`: 29 lettered words of the finale in Vietnamese at 6x.
