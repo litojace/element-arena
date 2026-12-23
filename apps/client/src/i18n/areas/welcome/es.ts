@@ -30,7 +30,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.password": "Contraseña",
   "welcome.auth.newPassword": "Contraseña nueva",
   "welcome.auth.password.placeholder": "Mín. 8",
-  "welcome.auth.confirmPassword": "Confirmar contraseña",
+  "welcome.auth.confirmPassword": "Repite contraseña",
   "welcome.auth.confirmPassword.placeholder": "Repite",
   "welcome.auth.showPassword": "Mostrar contraseña",
   "welcome.auth.hidePassword": "Ocultar contraseña",

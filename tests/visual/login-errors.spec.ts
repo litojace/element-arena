@@ -130,8 +130,11 @@ for (const lang of ["es", "vi"] as const) {
       });
       await send();
       await says(words["welcome.auth.problem.leaked"], "leaked");
+      // Under a two-row message the guest pass is still whole on the panel.
+      const guest = page.locator("#guest-form button[type=submit]");
+      await expect(guest).toBeInViewport({ ratio: 1 });
       await refuse(page, "__guest", { code: "anonymous_provider_disabled" });
-      await page.locator("#guest-form button[type=submit]").click();
+      await guest.click();
       await says(words["welcome.auth.guest.off"], "guest-off");
     });
   });
@@ -160,5 +163,41 @@ for (const lang of LOCALES_TESTED)
         return out;
       }, lines);
       expect(tall).toEqual([]);
+    });
+  });
+
+for (const lang of LOCALES_TESTED)
+  test(`back to log in takes its own taps in ${lang}`, async ({
+    browser,
+  }, info) => {
+    await onPhone(browser, info, lang, async ({ page }) => {
+      await page.click("#auth-forgot");
+      await expect(page.locator("#auth-switch")).toBeVisible();
+      await settle(page);
+      // The privacy link's hit area lay over the longer labels' middle.
+      const missed = await page.evaluate(() => {
+        const hits = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          return [0.05, 0.5, 0.95].flatMap((x) =>
+            [0.1, 0.5, 0.9]
+              .map((y) =>
+                document.elementFromPoint(
+                  r.left + r.width * x,
+                  r.top + r.height * y,
+                ),
+              )
+              .filter((hit) => hit !== el)
+              .map(
+                (hit) =>
+                  `${el.className || "privacy"} at ${x}: ${hit?.className}`,
+              ),
+          );
+        };
+        return [
+          ...hits(document.getElementById("auth-switch")!),
+          ...hits(document.querySelector(".auth-legal a")!),
+        ];
+      });
+      expect(missed).toEqual([]);
     });
   });

@@ -59,9 +59,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.wait": "ちょっと待ってね…",
   "welcome.auth.created": "アカウントができたよ。ログイン済み！",
   "welcome.auth.problem.wrong":
-    "メールアドレスかパスワードが違うみたい。両方確認してもう一度試してね。",
+    "メールかパスワードが違うみたい。両方見直してもう一度試してね。",
   "welcome.auth.problem.inUse":
-    "このメールアドレスはもう登録されてるよ。ログインするか、別のアドレスを使ってね。",
+    "このメールはもう登録されてるよ。ログインするか別のを使ってね。",
   "welcome.auth.problem.weak":
     "このパスワードは簡単すぎるよ。長くするか、数字や記号を混ぜてね。",
   "welcome.auth.problem.leaked":
@@ -69,7 +69,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.problem.samePassword":
     "それは今のパスワードだよ。新しいものにしてね。",
   "welcome.auth.problem.email":
-    "このメールアドレスは使えないよ。打ち間違いを確認するか、別のアドレスを使ってね。",
+    "このメールは使えないよ。打ち間違いを見直すか別のを使ってね。",
   "welcome.auth.problem.tries":
     "試しすぎちゃったみたい。数分休んでからもう一度試してね。",
   "welcome.auth.problem.emails":
