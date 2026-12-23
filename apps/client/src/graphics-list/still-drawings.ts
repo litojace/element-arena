@@ -1,6 +1,6 @@
-import { COMMAND } from "./graphics-list/commands";
-import { cutStill, ownList, type Still } from "./graphics-list/stills";
-import type { G } from "./fx-kits";
+import { COMMAND } from "./commands";
+import { cutStill, ownList, type Still } from "./stills";
+import type { G } from "../fx-kits";
 
 /**
  * Drawings that come back the same frame after frame, by name: each is drawn

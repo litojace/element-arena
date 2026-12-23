@@ -4,7 +4,7 @@ import {
   meshOf,
   setStillCutter,
 } from "../../apps/client/src/graphics-list/stills";
-import { StillDrawings } from "../../apps/client/src/still-drawings";
+import { StillDrawings } from "../../apps/client/src/graphics-list/still-drawings";
 import { TransformMatrix, phaserLib, pipeline } from "./phaser-pipeline";
 
 const draw = commandDrawer(phaserLib);
