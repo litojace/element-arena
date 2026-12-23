@@ -30,6 +30,9 @@ export const ART_BOXES = {
 } as const;
 export type ArtKind = keyof typeof ART_BOXES;
 
+/** Where a street lamp's post stands in its box: its arm reaches east. */
+export const LAMP_POST = 100;
+
 export type CoilworksKind =
   | ArtKind
   | "cableSpool"
@@ -51,6 +54,14 @@ const art = (
   ...more,
 });
 
+/** A street lamp, shaded under its post. */
+function lamp(kind: "blueLamp" | "deadLamp" | "goldLamp"): PropShape {
+  const { x, w } = ART_BOXES[kind],
+    wide = 34;
+  const footAt = ((LAMP_POST - (x + w / 2)) / w) * wide;
+  return art(kind, wide, { foot: 0.32, footAt });
+}
+
 export const COILWORKS_SHAPES: Readonly<Record<CoilworksKind, PropShape>> = {
   washhouse: art("washhouse", 158, { landmark: true }),
   washingLine: art("washingLine", 268, { backdrop: true, shaded: true }),
@@ -59,9 +70,9 @@ export const COILWORKS_SHAPES: Readonly<Record<CoilworksKind, PropShape>> = {
   coilHouse: art("coilHouse", 110, { landmark: true }),
   darkHouse: art("darkHouse", 110, { landmark: true }),
   darkCoilHouse: art("darkCoilHouse", 110, { landmark: true }),
-  blueLamp: art("blueLamp", 34),
-  deadLamp: art("deadLamp", 34),
-  goldLamp: art("goldLamp", 34),
+  blueLamp: lamp("blueLamp"),
+  deadLamp: lamp("deadLamp"),
+  goldLamp: lamp("goldLamp"),
   waterTank: art("waterTank", 84, { landmark: true, shaded: true }),
   acUnit: art("acUnit", 66, { shaded: true }),
   bigTransformer: art("bigTransformer", 108, { landmark: true, shaded: true }),

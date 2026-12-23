@@ -110,14 +110,15 @@ function upperHouses(c: Ctx, b: Bench, xs: readonly number[], s: number) {
   });
 }
 
+/** The village's lower bench, above the houses on the road. */
+export const lowBench = ({ x0, x1 }: Zone, seed: number): Bench =>
+  shelf(x0 - 20, x1 + 10, 386, { seed, far: 0.16 }, [x0 ? 30 : 4, 34]);
+
 /** Hearthhollow going up the slope: two benches, houses on the lower. */
 function village(c: Ctx, z: Zone, seed: number) {
-  const { x, x0, x1 } = z;
+  const { x } = z;
   const up = shelf(x - 170, x + 190, 326, { seed, far: 0.34, col: 9 });
-  const low = shelf(x0 - 20, x1 + 10, 386, { seed: seed + 1, far: 0.16 }, [
-    x0 ? 30 : 4,
-    34,
-  ]);
+  const low = lowBench(z, seed + 1);
   bench(c, up, DUSK);
   upperHouses(c, up, [x - 96, x + 104], 42);
   bench(c, low, DUSK);

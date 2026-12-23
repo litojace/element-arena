@@ -36,6 +36,10 @@ const stand = (p: Placement, burner?: Burner): Stand => ({
   burner,
 });
 
+/** Where it meets the ground: under its middle, or its foot off to a side. */
+export const footX = ({ kind, x, k, flip }: Placement) =>
+  x + (PROP_SHAPES[kind].footAt ?? 0) * k * (flip ? -1 : 1);
+
 /**
  * The dark line right under each thing that stands on the ground, where no
  * light reaches: on dark turf the soft shade alone leaves it floating.
@@ -47,12 +51,12 @@ export function footShades(
 ) {
   cast(c, (s) => {
     for (const p of placements) {
-      const { flat, long, shaded, backdrop, foot = 0.86 } = PROP_SHAPES[p.kind];
-      if (flat || long || shaded || backdrop) continue;
+      const { flat, long, backdrop, shaded, foot = 0.86 } = PROP_SHAPES[p.kind];
+      if (flat || long || backdrop || shaded) continue;
       const w = ((p.box.x1 - p.box.x0) / 2) * foot;
       s.beginPath();
       s.ellipse(
-        p.x + w * 0.06,
+        footX(p) + w * 0.06,
         p.y - 2 * p.k,
         w * 1.04,
         Math.max(2.5, w * 0.15),
@@ -86,7 +90,7 @@ export function contactShadows(
       const depth = (shape.footDepth ?? 0) * p.k;
       s.beginPath();
       s.ellipse(
-        p.x + w * 0.3 * reach,
+        footX(p) + w * 0.3 * reach,
         p.y + 1 - depth,
         w * 0.85 * reach,
         Math.max(3, w * 0.16, depth * 1.1),

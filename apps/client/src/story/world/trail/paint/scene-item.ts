@@ -26,6 +26,8 @@ export interface SceneItem {
   group?: string;
   /** Faces west (left) instead of east. */
   flip?: boolean;
+  /** Stands between two stops, as its kind may (trail-props.ts). */
+  between?: boolean;
 }
 
 /** An item on the road's near shoulder. */

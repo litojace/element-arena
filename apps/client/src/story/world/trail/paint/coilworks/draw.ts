@@ -50,6 +50,7 @@ import {
   COILWORKS_SHAPES,
   type ArtKind,
   type CoilworksKind,
+  LAMP_POST,
 } from "./shapes";
 
 /** The town's houses, each painted where its box (ART_BOXES) says. */
@@ -58,7 +59,7 @@ const townHouse =
   (c: Ctx) =>
     house(c, { x: 300, y: 640, s: 440, floors: 2, ...h }, lit);
 const lamp = (side: House["side"], lit: boolean) => (c: Ctx) =>
-  streetLamp(c, 100, 420, 400, side, lit);
+  streetLamp(c, LAMP_POST, 420, 400, side, lit);
 
 /** Carts on carts where the magnets flung them, the heaviest below. */
 function cartHeap(c: Ctx) {
