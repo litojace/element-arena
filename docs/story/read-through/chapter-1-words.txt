@@ -661,11 +661,11 @@ ko: 훌륭한 노크였소! …Cragmuff에게 전해 주시오. 아침밥은 따
 == Go Away, before the Keeper (P12)
 = story.ch1.goAway.holding | caption
 en: Cragmuff, horns down, holding the mountain still. Alone.
-vi: Cragmuff ghì sừng xuống đất, giữ cho ngọn núi đứng yên. Một mình.
-es: Cragmuff, con los cuernos contra el suelo, sostenía la montaña. Sin ayuda.
-zh: Cragmuff用角抵着地，稳稳撑住整座山。就它自己。
-ja: Cragmuffは角を地面に押しあて、山を支えていた。たったひとりで。
-ko: Cragmuff가 뿔을 땅에 대고 산을 떠받치고 있어요. 혼자서요.
+vi: Cragmuff ghì sừng vào cột đá, giữ cho ngọn núi đứng yên. Một mình.
+es: Cragmuff, con los cuernos contra el pilar, sostenía la montaña. Sin ayuda.
+zh: Cragmuff用角抵着石柱，稳稳撑住整座山。就它自己。
+ja: Cragmuffは角を柱に押しあて、山を支えていた。たったひとりで。
+ko: Cragmuff가 뿔을 기둥에 대고 산을 떠받치고 있어요. 혼자서요.
 = story.ch1.goAway.goAway | Cragmuff
 en: Hmph. Go away.
 vi: Hừ. Đi chỗ khác.

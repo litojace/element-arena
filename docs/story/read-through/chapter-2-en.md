@@ -166,7 +166,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Tidefin | _same_ | Got one Echo! |
 | Tidefin | _same_ | …Wait. Why are there two now? |
-| on the bubble | SEE?\nYOU'RE MAKING IT WORSE. | SEE? YOU'RE MAKING IT WORSE. |
+| on the bubble | _same_ | SEE?\nYOU'RE MAKING IT WORSE. |
 | Glacelle | _same_ | Tussles leave Echoes behind. That one left two. Tidelotl's half right. |
 
 ### Before stage T8 · it's practicing (new comic)
@@ -294,7 +294,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | card | _same_ | Keep up with Tidefin, or it goes alone. |
-| card | _same_ | Grab Coral's pearls before the tide does. Or the Echoes. |
+| card | The gems are Coral's pearls! Grab them before the tide does. Or the Echoes. | The gems are Coral's pearls. Beat the tide and Echoes to them. |
 | card | _same_ | Two Echoes in the Captain's boat, on a roof. Clear them off. |
 | card | _same_ | Echoes are riding the tide in. Everything's faster. |
 | card | _same_ | The winner slides first. Glacelle wants to slide first. |

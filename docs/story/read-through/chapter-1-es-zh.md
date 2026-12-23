@@ -42,7 +42,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | Cavé un túnel solo para saludar. Hola. | 挖了条隧道来打招呼。嗨。 | 我专门挖了条地道来跟你打招呼。嗨！ |
+| Wombolder | _same_ | Cavé un túnel solo para saludar. Hola. | _same_ | 我专门挖了条地道来跟你打招呼。嗨！ |
 | Wombolder | _same_ | Cara nueva. A las caras nuevas les toca un amistoso. Es de buena educación. | _same_ | 新来的呀。新来的都要先切磋一场。这是礼貌。 |
 
 ### Opening · page 3a, your reply
@@ -68,7 +68,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | Es el Son, la canción de fondo del mundo. Todo sigue su ritmo. | _same_ | 这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着它打拍子。 |
 | Terradon | _same_ | Siete regiones, siete notas. La nuestra es la primera: DO. | _same_ | 七片土地，七个音。我们这儿守的是第一个：“哆”。 |
-| Wombolder | The rock from before? That's Terradon. It naps a lot. | ¿La roca de hace rato? Es Terradon. Se la pasa durmiendo. | The rock from before? That's Terradon. It naps a lot. | 刚才那块石头？那是Terradon。它老爱打盹。 |
+| Wombolder | _same_ | ¿La roca de hace rato? Es Terradon. Se la pasa durmiendo. | _same_ | 刚才那块石头？那是Terradon。它老爱打盹。 |
 
 ### Plan A · new page, the memory (P2)
 
@@ -84,9 +84,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | _same_ | El Son está desafinado, y Cragmuff se encerró en el Coliseo. | _same_ | 共鸣跑调了，Cragmuff还把自己关在斗技场里。 |
 | Wombolder | _same_ | Embiste a cualquiera que se acerque. Así que plan A: entro con todo. | _same_ | 谁靠近，它就撞谁。所以A计划是：我直接撞进去。 |
 | Terradon | _same_ | …Ese ha sido siempre tu plan… | _same_ | ……你的计划，哪一次不是这样…… |
-| Wombolder | We need Cragmuff to bonk that pillar again. You coming with me? | Cragmuff tiene que volver a darle al pilar. ¿Vienes conmigo? | We need Cragmuff to bonk that pillar again. You coming with me? | 得让Cragmuff再去撞那根柱子才行。你跟我一起去吗？ |
-| your reply | I'm in. Let's go! | ¡Cuenta conmigo! ¡Vamos! | I'm in. Let's go! | 算我一个！走吧！ |
-| your reply | Sure. …Is there a Plan B? | Va. …¿Y hay un plan B? | Sure. …Is there a Plan B? | 行。……有B计划吗？ |
+| Wombolder | _same_ | Cragmuff tiene que volver a darle al pilar. ¿Vienes conmigo? | _same_ | 得让Cragmuff再去撞那根柱子才行。你跟我一起去吗？ |
+| your reply | _same_ | ¡Cuenta conmigo! ¡Vamos! | _same_ | 算我一个！走吧！ |
+| your reply | _same_ | Va. …¿Y hay un plan B? | _same_ | 行。……有B计划吗？ |
 
 ### New page before stage T2, quietly (P3)
 
@@ -104,7 +104,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | El plan A iba genial. Hasta que el túnel me cayó en la cabeza. | _same_ | A计划本来挺顺利的。就是最后地道塌了，砸我头上了。 |
 | Mayor Plod | _same_ | …¿Y ese era el plan silencioso? | _same_ | ……这就是你们说的小声？ |
-| Wombolder | Plan B: trepamos por las columnas y pasamos por arriba. | Plan B: trepamos por las columnas viejas y saltamos el muro. | B计划：爬上石柱，从上面翻过去。 | B计划：爬上旧石柱，再翻过墙去。 |
+| Wombolder | _same_ | Plan B: trepamos por las columnas viejas y saltamos el muro. | _same_ | B计划：爬上旧石柱，再翻过墙去。 |
 
 ### The Sprout (P5)
 
@@ -122,7 +122,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | _same_ | ¿Ves? ¡El Coliseo, ahí mismo! ¡El plan B funciona! | _same_ | 看到没？斗技场就在那儿！B计划成功！ |
 | caption | _same_ | Subir tomó toda la mañana. Bajar tomó cuatro segundos. | _same_ | 爬上去花了一上午。下来花了四秒。 |
 | Wombolder | _same_ | …Bueno. Plan C. | _same_ | ……好吧，C计划。 |
-| Wombolder | I'll scout ahead. Meet me at the camp! | Me adelanto a explorar. ¡Nos vemos en el campamento! | I'll scout ahead. Meet me at the camp! | 我先去探路。营地见！ |
+| Wombolder | _same_ | Me adelanto a explorar. ¡Nos vemos en el campamento! | _same_ | 我先去探路。营地见！ |
 
 ### One Note (P7)
 
@@ -133,7 +133,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _same_ | Los niños le hicieron una tarjeta a Cragmuff. Todos extrañamos ese cabezazo. | _same_ | 孩子们给Cragmuff做了慰问卡。大家都想念它那声吵死人的“咚”。 |
 | Mayor Plod | _same_ | Pero nadie se atreve a entregarla. | _same_ | 可是没人敢去送。 |
 | your reply | _same_ | Yo se la llevo. | _same_ | 我去送。 |
-| Mayor Plod | Take it for them, please. Right into Cragmuff's hooves. | Llévasela de parte de ellos, por favor. Directo a las pezuñas de Cragmuff. | Take it for them, please. Right into Cragmuff's hooves. | 那就拜托你替孩子们送去，要亲自交到Cragmuff的蹄子里。 |
+| Mayor Plod | _same_ | Llévasela de parte de ellos, por favor. Directo a las pezuñas de Cragmuff. | _same_ | 那就拜托你替孩子们送去，要亲自交到Cragmuff的蹄子里。 |
 | your reply | _same_ | …¿Muerde? | _same_ | ……它咬人吗？ |
 | Mayor Plod | _same_ | No, no. Solo da cabezazos. | _same_ | 不咬，不咬。它只撞人。 |
 
@@ -142,7 +142,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Coach Cocoa | _same_ | ¡Alto! Ese cañón se come a los presumidos. Nadie entra sin compañía. | _same_ | 慢着！这峡谷专吃爱逞能的。谁都不许单独进去。 |
-| Coach Cocoa | Demuestren que saben pelear en equipo y los dejo pasar. | Busca a alguien y muéstrenme que saben pelear en equipo. Así los dejo pasar. | 让我瞧瞧你们俩会不会打配合。会，就放你们过去。 | 找个搭档，让我瞧瞧你们会不会打配合。会，就放你们过去。 |
+| Coach Cocoa | _same_ | Busca a alguien y muéstrenme que saben pelear en equipo. Así los dejo pasar. | _same_ | 找个搭档，让我瞧瞧你们会不会打配合。会，就放你们过去。 |
 | Terradon | _same_ | Ya llegué. Salí ayer. …¿Me perdí de algo? | _same_ | 我到了。昨天就出发了。……没错过什么吧？ |
 
 ### About Echoes, after stage T4 (P8a)
@@ -180,10 +180,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder, a shout | Here I go! | ¡Allá voy! | Here I go! | 我来啦！ |
-| Wombolder | …Ow. The gate wins. | …Ay. Ganó el portón. | …Ow. The gate wins. | ……哎哟。大门赢了。 |
-| Wombolder | ¡Ya van tres planes! ¿Cómo pasamos a Cragmuff? | ¡Ya van tres planes! ¿Cómo entramos a ver a Cragmuff? | 三个计划都试了！到底怎么才能过Cragmuff那一关？ | 三个计划都试了！到底怎么才能进去见Cragmuff？ |
-| Terradon | Siempre preguntas cómo pasar. Pregunta por qué no se mueve. | Siempre preguntas cómo entrar. Pregunta por qué no sale. | 小家伙，你光问怎么过去。就没想过问问它，为什么不肯动？ | 小家伙，你光问怎么进去。就没想过问问它，为什么不肯出来？ |
+| Wombolder, a shout | _same_ | ¡Allá voy! | _same_ | 我来啦！ |
+| Wombolder | _same_ | …Ay. Ganó el portón. | _same_ | ……哎哟。大门赢了。 |
+| Wombolder | _same_ | ¡Ya van tres planes! ¿Cómo entramos a ver a Cragmuff? | _same_ | 三个计划都试了！到底怎么才能进去见Cragmuff？ |
+| Terradon | _same_ | Siempre preguntas cómo entrar. Pregunta por qué no sale. | _same_ | 小家伙，你光问怎么进去。就没想过问问它，为什么不肯出来？ |
 | Wombolder | _same_ | …¿Por terquedad? | _same_ | ……因为它倔？ |
 | Terradon | _same_ | Porque está sosteniendo algo. | _same_ | 因为它正撑着什么东西。 |
 | Terradon | _same_ | El Son ya desafinó una vez, hace cien años. Luego se arregló solo. | _same_ | 一百年前，共鸣也跑过一次调。后来它自己就好了。 |
@@ -203,7 +203,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | Cragmuff, horns down, holding the mountain still. Alone. | Cragmuff, con los cuernos contra el suelo, sostenía la montaña. Sin ayuda. | Cragmuff, horns down, holding the mountain still. Alone. | Cragmuff用角抵着地，稳稳撑住整座山。就它自己。 |
+| caption | _same_ | Cragmuff, con los cuernos contra el pilar, sostenía la montaña. Sin ayuda. | _same_ | Cragmuff用角抵着石柱，稳稳撑住整座山。就它自己。 |
 | Cragmuff | _same_ | Hmpf. Largo de aquí. | _same_ | 哼。走开。 |
 | Wombolder | _same_ | No. | _same_ | 不走。 |
 | Cragmuff | _same_ | …Hmpf. | _same_ | ……哼。 |
@@ -232,7 +232,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Cragmuff | _same_ | …Me dibujaron los cuernos muy chiquitos. | _same_ | ……把我的角画小了。 |
-| Cragmuff | I thought I'd bonked it wrong. So I hid in here and told nobody. | Creí que había dado mal el cabezazo. Me escondí aquí y no se lo dije a nadie. | I thought I'd bonked it wrong. So I hid in here and told nobody. | 我以为是我撞错了。所以躲在这里，谁也没告诉。 |
+| Cragmuff | _same_ | Creí que había dado mal el cabezazo. Me escondí aquí y no se lo dije a nadie. | _same_ | 我以为是我撞错了。所以躲在这里，谁也没告诉。 |
 
 ### A Good While · page 4, the clue (P14)
 
@@ -257,7 +257,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Cragmuff | _same_ | Viniste por un amistoso. El portón está abierto. …Solo uno. | _same_ | 你是来切磋的吧。门开着。……就一场。 |
 | caption | _same_ | Dijo que solo uno. Jugó toda la aldea, todo el día. | _same_ | 说好就一场。结果全村轮着来，切磋了一整天。 |
-| caption | By bedtime, the Hum slipped again. The mountain shook. | A la hora de dormir, el Son volvió a desafinar. La montaña tembló. | By bedtime, the Hum slipped again. The mountain shook. | 到了睡觉的时候，共鸣又跑调了。整座山都在晃。 |
+| caption | _same_ | A la hora de dormir, el Son volvió a desafinar. La montaña tembló. | _same_ | 到了睡觉的时候，共鸣又跑调了。整座山都在晃。 |
 
 ### For One Day · page 2, the royal order
 
@@ -274,7 +274,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | _same_ | Aquí caen rocas y del pozo sale agua de mar. No es solo nuestra nota. | _same_ | 这边掉石头，那边井里冒海水。看来跑调的，不止我们这一个音。 |
 | Wombolder | _same_ | Yo me quedo. Alguien tiene que sentarse con Cragmuff donde tiembla. | _same_ | 我留下。总得有人陪Cragmuff坐在晃得最厉害的地方。 |
 | Wombolder | _same_ | Luego me aparezco por allá. Siempre aparezco. | _same_ | 不过说不定哪天，我就从地里冒出来了。我老这样。 |
-| Pangrove | I'll stay too. My sprout still points the same way. Probably nothing. | Yo también me quedo. Mi brote sigue apuntando al mismo lado. No será nada. | I'll stay too. My sprout still points the same way. Probably nothing. | 我也留下。小芽还是老往那个方向指。应该没什么吧。 |
+| Pangrove | _same_ | Yo también me quedo. Mi brote sigue apuntando al mismo lado. No será nada. | _same_ | 我也留下。小芽还是老往那个方向指。应该没什么吧。 |
 | Terradon | _same_ | Tú sigue el agua. Luego te alcanzo. …No me esperes. | _same_ | 顺着水走吧。我随后就到。……别等我。 |
 | your reply | _same_ | Alguien tiene que preguntar por qué. | _same_ | 总得有人去问问为什么。 |
 | your reply | _same_ | Entonces… ¿viaje gratis a la playa? | _same_ | 所以……免费海边游？ |
@@ -289,7 +289,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | That night, Acorn hummed down the well again. | Esa noche, Acorn volvió a tararearle al pozo. | That night, Acorn hummed down the well again. | 那天夜里，小Acorn又对着井哼了起来。 |
+| caption | _same_ | Esa noche, Acorn volvió a tararearle al pozo. | _same_ | 那天夜里，小Acorn又对着井哼了起来。 |
 | caption | _same_ | Esta vez, el pozo respondió tarareando. | _same_ | 这一次，井里哼着歌回应了。 |
 | caption | _same_ | Capítulo 2 · Marea baja · Muy pronto | _same_ | 第2章 · 退潮 · 敬请期待 |
 
@@ -298,9 +298,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | label | _same_ | {title} · SOSTENIENDO | _same_ | {title} · 硬撑中 |
-| caption | Cragmuff ya no te está mirando. | Cragmuff te dio la espalda. Está sosteniendo la montaña. | Cragmuff不再盯着你了。 | Cragmuff背过身去，撑着整座山。 |
+| caption | _same_ | Cragmuff te dio la espalda. Está sosteniendo la montaña. | _same_ | Cragmuff背过身去，撑着整座山。 |
 | Terradon | _same_ | Terradon: …Cabe alguien más. | _same_ | Terradon：……还能再挤一个。 |
-| Wombolder | Wombolder: ¿Vienes o qué? | Wombolder: ¡Al círculo! ¡Ayúdanos a sostenerla! | Wombolder：你到底来不来？ | Wombolder：快进圈！帮我们一起撑住！ |
+| Wombolder | _same_ | Wombolder: ¡Al círculo! ¡Ayúdanos a sostenerla! | _same_ | Wombolder：快进圈！帮我们一起撑住！ |
 | Terradon | _same_ | Terradon: Mm. Cómo pesa. ¿La sostienes conmigo? | _same_ | Terradon：嗯。好重。一起撑吧？ |
 | Wombolder | _same_ | Wombolder: ¡Todos al círculo! ¡Bien juntitos! | _same_ | Wombolder：都进圈里来！挤一挤！ |
 | Wombolder | _same_ | Wombolder: Hazme un lugarcito. | _same_ | Wombolder：挪一挪，给我个位置。 |

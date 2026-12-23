@@ -84,7 +84,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | _same_ | Tiếng Ngân lệch tông rồi, mà bác Cragmuff lại tự nhốt mình trong Đấu Trường. |
 | Wombolder | _same_ | Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào. |
 | Terradon | _same_ | …Con nghĩ ra kế hoạch nào cũng y như vậy hết… |
-| Wombolder | Phải nhờ bác Cragmuff húc cây cột đó lại. Bạn đi chung với tui không? | Phải nhờ bác Cragmuff húc cột lại như trước. Bạn đi chung với tui không? |
+| Wombolder | _same_ | Phải nhờ bác Cragmuff húc cột lại như trước. Bạn đi chung với tui không? |
 | your reply | _same_ | Đi chứ! Mình đi thôi! |
 | your reply | Đi. …Mà có Kế\u00a0hoạch\u00a0B không? | Đi. …Mà có Kế hoạch B không? |
 
@@ -203,7 +203,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | _same_ | Cragmuff ghì sừng xuống đất, giữ cho ngọn núi đứng yên. Một mình. |
+| caption | Cragmuff ghì sừng vào cột, giữ cho ngọn núi đứng yên. Một mình. | Cragmuff ghì sừng vào cột đá, giữ cho ngọn núi đứng yên. Một mình. |
 | Cragmuff | _same_ | Hừ. Đi chỗ khác. |
 | Wombolder | _same_ | Không. |
 | Cragmuff | _same_ | …Hừ. |
@@ -232,7 +232,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Cragmuff | _same_ | …Trong thiệp, tụi nhỏ vẽ sừng ta bé quá. |
-| Cragmuff | Ta tưởng tại ta húc sai. Nên ta trốn trong này, không nói với ai. | Ta tưởng tại ta húc sai, nên trốn vào đây, chẳng nói với ai. |
+| Cragmuff | _same_ | Ta tưởng tại ta húc sai, nên trốn vào đây, chẳng nói với ai. |
 
 ### A Good While · page 4, the clue (P14)
 
@@ -274,7 +274,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | _same_ | Bên này đá lăn, trong giếng lại có nước biển. Vậy đâu chỉ nốt ĐÔ bị lệch. |
 | Wombolder | _same_ | Tui ở lại đây. Phải có người ngồi đỡ núi chung với bác Cragmuff chứ. |
 | Wombolder | _same_ | Mà lâu lâu tui sẽ trồi lên. Tui hay vậy mà. |
-| Pangrove | Mình cũng ở lại. Cái mầm vẫn cứ chỉ về hướng đó. Chắc không có gì đâu. | Mình cũng ở lại. Cái mầm vẫn chỉ về hướng cũ. Chắc không có gì đâu. |
+| Pangrove | _same_ | Mình cũng ở lại. Cái mầm vẫn chỉ về hướng cũ. Chắc không có gì đâu. |
 | Terradon | _same_ | Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ. |
 | your reply | _same_ | Phải có người đi hỏi vì sao chứ. |
 | your reply | _same_ | Vậy là… đi biển miễn phí hả? |
@@ -289,8 +289,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Đêm đó, Acorn lại ngân xuống giếng. | Đêm đó, bé Acorn lại ngân nga xuống giếng. |
-| caption | Lần này, cái giếng ngân đáp lại. | Lần này, giếng ngân nga đáp lại. |
+| caption | _same_ | Đêm đó, bé Acorn lại ngân nga xuống giếng. |
+| caption | _same_ | Lần này, giếng ngân nga đáp lại. |
 | caption | _same_ | Chương 2 · Lúc Triều Rút · Sắp ra mắt |
 
 ### The Keeper fight (stage T8) and the stage rule

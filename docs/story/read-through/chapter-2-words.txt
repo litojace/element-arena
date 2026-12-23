@@ -503,12 +503,12 @@ zh: ……等等，怎么变成两个了？
 ja: …あれ。なんでふたりになってるの？
 ko: …잠깐. 왜 둘이 됐죠?
 = story.ch2.marsh.see | on the bubble
-en: SEE? YOU'RE MAKING IT WORSE.
-vi: THẤY CHƯA? CÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN.
-es: ¿VEN? LO ESTÁN EMPEORANDO.
-zh: 看吧？你们越弄越糟。
-ja: ほらみろ。よけいひどくなったぞ。
-ko: 봤지? 너희 때문에 더 나빠졌다.
+en: SEE?\nYOU'RE MAKING IT WORSE.
+vi: THẤY CHƯA?\nCÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN.
+es: ¿VEN?\nLO ESTÁN EMPEORANDO.
+zh: 看吧？\n你们越弄越糟。
+ja: ほらみろ。\nよけいひどくなったぞ。
+ko: 봤지?\n너희 때문에 더 나빠졌다.
 = story.ch2.marsh.leftTwo | Glacelle
 en: Tussles leave Echoes behind. That one left two. Tidelotl's half right.
 vi: Giao lưu xong là có Echo ở lại. Trận này để lại hai đứa. Tidelotl đúng một nửa.
@@ -923,12 +923,12 @@ zh: 跟上Tidefin，不然它就一个人走了。
 ja: Tidefinについていこう。でないと、ひとりで行っちゃう。
 ko: Tidefin을 따라잡아요. 안 그러면 혼자 가 버려요.
 = story.why.c2-t2 | card
-en: Grab Coral's pearls before the tide does. Or the Echoes.
-vi: Gom ngọc cho cô Coral, trước khi nước hay tụi Echo lấy mất.
-es: Recoge las perlas de Coral antes que la marea. O que los Ecos.
-zh: 抢在潮水前面收好Coral的珍珠。也要抢在回响前面。
-ja: 潮より先に、Coralの真珠を集めよう。エコーよりも先に。
-ko: 밀물보다 먼저 Coral의 진주를 모아요. 에코보다도 먼저요.
+en: The gems are Coral's pearls. Beat the tide and Echoes to them.
+vi: Đá quý là ngọc trai của cô Coral. Gom kẻo nước hay Echo lấy mất.
+es: Las gemas son perlas de Coral. Gánales a la marea y a los Ecos.
+zh: 宝石就是Coral的珍珠！抢在潮水和回响前面收好。
+ja: ジェムはCoralの真珠！潮とエコーより先に集めよう。
+ko: 보석이 바로 Coral의 진주예요! 밀물과 에코보다 먼저 모아요.
 = story.why.c2-s2 | card
 en: Two Echoes in the Captain's boat, on a roof. Clear them off.
 vi: Tàu của Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi.

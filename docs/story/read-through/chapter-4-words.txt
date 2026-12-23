@@ -1,14 +1,14 @@
 # Chapter 4's words, one block a line. words.py turns this into the tables.
 # "== page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
 == Opening · Previously, page 1
-= +story.ch4.before.hum | caption
+= story.ch4.before.hum | caption
 en: Seven Keepers hold the Hum, the song under everything.
 vi: Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
 es: Siete Guardianes sostienen el Son, la canción de fondo del mundo.
 zh: 共鸣是藏在万物里的一首歌，由七只守音兽守着。
 ja: 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。
 ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.
-= +story.ch4.before.count | caption
+= story.ch4.before.count | caption
 en: It's gone wrong. Three are back in tune. It isn't helping much.
 vi: Giờ nó bị lệch. Ba Thú Giữ Nốt đã đúng nốt trở lại. Mà chẳng đỡ mấy.
 es: Ahora desafina. Tres Guardianes ya volvieron a afinar. No sirve de mucho.
@@ -23,7 +23,7 @@ es: La vez pasada: volvieron los faroles. Y todo el mundo se durmió.
 zh: 上回：灯笼又亮了。然后大家全睡着了。
 ja: 前回：ランタンがまた灯った。そしてみんな、立ったまま眠りこんだ。
 ko: 지난 이야기: 등불이 다시 켜졌어요. 그리고 다들 스르르 잠들었어요.
-= +story.ch4.before.mystowlSaw | caption
+= story.ch4.before.mystowlSaw | caption
 en: And Mystowl saw something in its tea. It won't say what.
 vi: Còn Mystowl thấy gì đó trong tách trà. Mà không chịu nói là gì.
 es: Y Mystowl vio algo en su té. No quiere decir qué.
@@ -53,14 +53,14 @@ es: ¡Hola! ¡Abriste los ojos! Hace días que nadie los abre.
 zh: 嗨！你醒啦！好几天都没人醒过了。
 ja: やあ！起きた！ここ何日も、誰も起きてないんだよ。
 ko: 안녕! 깼네요! 며칠째 아무도 안 깼거든요.
-= +story.ch4.opening.skye | Astrabun
+= story.ch4.opening.skye | Astrabun
 en: That's Skye. It flies in its sleep. It scooped you up on the way past.
 vi: Kia là Skye. Skye vừa ngủ vừa lái. Bay ngang qua thì vớt bạn lên luôn.
 es: Quien pilotea es Skye. Vuela mientras duerme. Te recogió al pasar.
 zh: 那是Skye，睡着觉也能开船。路过的时候把你捞上来了。
 ja: あれはSkye。眠りながら飛ぶの。通りがかりに、きみをすくい上げたんだ。
 ko: 저쪽은 Skye예요. 자면서 날아요. 지나가다가 건져 올렸대요.
-= +story.ch4.opening.logbook | the logbook
+= story.ch4.opening.logbook | the logbook
 en: Everybody slept… I flew… Landed fine…
 vi: Ai cũng ngủ… Mình vẫn bay… Hạ cánh êm…
 es: Todos dormían… Yo volaba… Aterricé bien…
@@ -68,7 +68,7 @@ zh: 大家都睡了……我在飞……降落顺利……
 ja: みんな寝てた…飛んだ…着陸、問題なし…
 ko: 다들 잤음… 나는 날았음… 착륙 잘함…
 == Opening · what is wrong here
-= +story.ch4.opening.meditating | Auralynx
+= story.ch4.opening.meditating | Auralynx
 en: I'm Auralynx. I'm not asleep. I'm meditating. It's louder than you'd think.
 vi: Mình là Auralynx. Mình không ngủ, mình đang thiền. Thiền ồn hơn bạn tưởng đó.
 es: Soy Auralynx. No duermo, medito. Meditar hace más ruido de lo que crees.
@@ -89,7 +89,7 @@ es: Desde que el Son desafina, hay muchas. Comió tanto que no puede despertar.
 zh: 共鸣跑调以后，噩梦多得很。它吃得太撑，醒不过来。
 ja: ひびきがずれてから、悪い夢だらけ。おなかいっぱいで起きられないの。
 ko: 울림이 어긋난 뒤로 악몽이 너무 많아요. 너무 배불러서 못 일어나요.
-= +story.ch4.opening.goUp | Auralynx
+= story.ch4.opening.goUp | Auralynx
 en: It's our Keeper. Until it wakes, nobody stays awake long. Go up and wake it.
 vi: Đó là Thú Giữ Nốt ở đây. Bạn ấy còn ngủ thì ai cũng ngủ gật. Lên gọi dậy đi.
 es: Es nuestro Guardián. Mientras duerma, el sueño nos gana. Ve a despertarlo.
@@ -104,7 +104,7 @@ zh: 共鸣听起来，像一句话少了最后一个词。
 ja: ひびきは、最後のひとことが抜けた文みたいに聞こえる。
 ko: 울림이 꼭 마지막 단어가 빠진 문장처럼 들려요.
 == Opening · catch me
-= +story.ch4.opening.explain | Astrabun
+= story.ch4.opening.explain | Astrabun
 en: I know the way up! Why am I always hopping? Long story.
 vi: Mình biết đường lên! Sao mình cứ nhảy hoài hả? Chuyện dài lắm.
 es: ¡Sé por dónde subir! ¿Que por qué siempre ando a saltos? Larga historia.
@@ -113,10 +113,10 @@ ja: 上への道なら知ってる！なんでいつも跳ねてるかって？�
 ko: 올라가는 길은 제가 알아요! 왜 맨날 뛰냐고요? 얘기가 길어요.
 = story.ch4.opening.anyway | Astrabun
 en: Anyway! Blink and you'll miss me. Literally.
-vi: Mà thôi! Chớp mắt một cái là mình biến mất. Nói thật đó.
+vi: Mà thôi! Chớp mắt là mất dấu mình. Theo nghĩa đen.
 es: ¡En fin! Parpadeas y ya no estoy. Literal.
 zh: 不说这个！一眨眼我就不见了。字面意思。
-ja: それはさておき！まばたきしたら、もういないよ。ほんとに！
+ja: それはさておき！まばたきしたら消えてる。文字どおり。
 ko: 아무튼요! 눈 깜빡하면 사라져요. 진짜로요.
 = story.ch4.opening.catchMe | Astrabun
 en: Catch me and I'll explain!
@@ -154,7 +154,7 @@ es: —mi siesta. Zzz.
 zh: ——我这一觉。呼噜。
 ja: —この昼寝だけは。ぐう。
 ko: —이 낮잠만 빼고요. 쿨쿨.
-= +story.ch4.roof.strongest | Zest
+= story.ch4.roof.strongest | Zest
 en: …strongest… in the whole sky…
 vi: …mạnh nhất… khắp bầu trời…
 es: …nadie tan fuerte… en todo el cielo…
@@ -168,7 +168,7 @@ es: …Ese sueño es de Zest. Se escapó. Ahí todos tienen lista su definitiva.
 zh: ……那是Zest的梦，漏出来了。在里面，谁的大招都是满的。
 ja: …Zestの夢だ。もれてきてる。あの中なら、誰でも必殺技がすぐ使える。
 ko: …Zest의 꿈이 새어 나왔네요. 저 안에선 다들 궁극기가 준비돼 있어요.
-= +story.ch4.roof.onTheBridge | Mystowl
+= story.ch4.roof.onTheBridge | Mystowl
 en: And it's sitting on our bridge. So we go through.
 vi: Mà nó nằm chắn ngay trên cầu. Nên mình phải đi xuyên qua.
 es: Y está justo en nuestro puente. Así que lo cruzamos por dentro.
@@ -183,7 +183,7 @@ es: Perdió la cuenta
 zh: 又数乱了
 ja: またわからない
 ko: 또 까먹었어요
-= +story.ch4.field.popped | Astrabun
+= story.ch4.field.popped | Astrabun
 en: Pop! Zest won. In the dream, I mean. Look at that smile.
 vi: Bụp! Zest thắng rồi. Trong mơ thôi. Nhìn bạn ấy cười kìa.
 es: ¡Pop! Zest ganó. En el sueño, claro. Mira esa sonrisa.
@@ -204,14 +204,14 @@ es: —ay, no, ya perdí la cuenta otra vez.
 zh: ——哎呀，又数乱了。
 ja: —ああ、またわからなくなっちゃった。
 ko: —어떡해, 또 어디까지 셌는지 까먹었어요.
-= +story.ch4.field.taller | Lotus
+= story.ch4.field.taller | Lotus
 en: …look… I'm taller than the tower…
 vi: …nhìn nè… mình cao hơn cả cái tháp…
 es: …miren… la torre me llega al hombro…
 zh: ……看呀……我比塔还高……
 ja: …見て…塔より大きいよ…
 ko: …봐요… 제가 탑보다 커요…
-= +story.ch4.field.beBig | Astrabun
+= story.ch4.field.beBig | Astrabun
 en: It's a kid's dream. Everyone's huge in there. In we go!
 vi: Giấc mơ của em nhỏ đó. Trong đó ai cũng khổng lồ. Vào thôi!
 es: Es el sueño de una criatura chiquita. Ahí todos son enormes. ¡Adentro!
@@ -219,13 +219,20 @@ zh: 是小朋友的梦。在里面谁都是巨人。进去吧！
 ja: 子どもの夢だね。あの中では、みんな巨大。行こう！
 ko: 꼬마의 꿈이에요. 저 안에선 다들 거대해져요. 들어가요!
 == After stage T4 · small again (new panel)
-= +story.ch4.field.smallAgain | Astrabun
+= story.ch4.field.smallAgain | Astrabun
 en: Phew. Small again. I couldn't hop. I just… thudded.
 vi: Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… RẦM bước đó.
 es: Uf. Tamaño normal. No podía saltar. Solo hacía… pum.
 zh: 呼，变回小个子了。刚才我跳不起来，只能……咚咚咚地走。
 ja: ふう、小さくなった。さっきは跳ねられなくて、ただ…ドスンって。
 ko: 휴, 다시 작아졌다. 아깐 뛰질 못하고 그냥… 쿵쿵거렸어요.
+= story.ch4.captain.wayUp | Astrabun
+en: The way up goes through the Observatory. Come on!
+vi: Muốn lên trên thì phải đi xuyên qua đài thiên văn. Đi nào!
+es: Para subir hay que cruzar el observatorio. ¡Vamos!
+zh: 往上走，得穿过天文台。走吧！
+ja: 上へ行くには、天文台の中を通るんだよ。行こう！
+ko: 올라가려면 천문대를 지나야 해요. 가요!
 == Before side stage S1 · Don't Look Down
 = story.ch4.edge.title | title
 en: Don't Look Down
@@ -234,6 +241,13 @@ es: No mires abajo
 zh: 别往下看
 ja: 下は見ないで
 ko: 아래 보지 마요
+= story.ch4.edge.dew | caption
+en: At the edge of town, Dew looks after everyone's good dreams.
+vi: Ở rìa thị trấn, Dew trông nom giấc mơ đẹp của mọi người.
+es: Al borde del pueblo, Dew cuida los sueños bonitos de todos.
+zh: 小镇边上，Dew照看着大家的好梦。
+ja: 町のはずれで、Dewはみんなのいい夢の番をしている。
+ko: 마을 끝에서는 Dew가 모두의 좋은 꿈을 돌봐요.
 = story.ch4.edge.goodDreams | Dew
 en: The good dreams are—
 vi: Mấy giấc mơ đẹp—
@@ -248,7 +262,7 @@ es: —están escapando. Perdón. Yo siempre madrugo.
 zh: ——飘走了。对不起。我平时起得很早的。
 ja: —逃げちゃう。ごめんね。いつもは早起きなの。
 ko: —도망가요. 미안해요. 원래는 일찍 일어나는데요.
-= +story.ch4.edge.echoesToo | Dew
+= story.ch4.edge.echoesToo | Dew
 en: And the Echoes are chasing them. Could you bring them back?
 vi: Tụi Echo còn đang đuổi theo nữa. Bạn mang mấy giấc mơ đó về giùm nha?
 es: Y los Ecos los persiguen. ¿Podrías traerlos de vuelta?
@@ -263,7 +277,7 @@ zh: 别往下看。我老是往下看。
 ja: 下は見ないで。…って言いながら、いつも見ちゃうんだけど。
 ko: 아래 보지 마요. 저는 맨날 보지만요.
 == After side stage S1
-= +story.ch4.edge.allFive | Dew
+= story.ch4.edge.allFive | Dew
 en: All five! This one's mine. It's about a bigger net.
 vi: Đủ năm cái! Cái này là mình mơ có lưới to hơn.
 es: ¡Los cinco! Este es mío. Trata de una red más grande.
@@ -271,28 +285,28 @@ zh: 五个都在！这个是我的。梦见了一张更大的网。
 ja: 五つぜんぶ！これ、わたしの。もっと大きな網の夢なんだ。
 ko: 다섯 개 다 있네요! 이건 제 꿈이에요. 더 큰 그물 꿈이죠.
 == Before stage T5 · that isn't Mystowl (new page)
-= +story.ch4.captain.title | title
+= story.ch4.captain.title | title
 en: Wide Awake
 vi: Tỉnh Như Sáo
 es: Bien despierto
 zh: 清醒过头
 ja: ぱっちり
 ko: 말똥말똥
-= +story.ch4.dome.foresee | the Echo
+= story.ch4.dome.foresee | the Echo
 en: I foresee a star. On you. In three.
 vi: Mình thấy sao sắp rơi trúng bạn. Ba giây nữa.
 es: Preveo una estrella. Sobre ti. En tres.
 zh: 我预见到一颗星星。砸中你。三秒后。
 ja: 星が見える。きみの上に。三秒後。
 ko: 별이 보여요. 그쪽 머리 위에. 3초 뒤에.
-= +story.ch4.dome.isThatWhat | Astrabun
+= story.ch4.dome.isThatWhat | Astrabun
 en: Is that what Mystowl's like when it's awake?
 vi: Mystowl lúc tỉnh là như vậy đó hả?
 es: ¿Así es Mystowl cuando no duerme?
 zh: Mystowl醒着的时候就是这样吗？
 ja: 起きてるときのMystowlって、あんな感じ？
 ko: Mystowl이 깨어 있으면 저런 모습이군요.
-= +story.ch4.dome.theStars | Astrabun
+= story.ch4.dome.theStars | Astrabun
 en: It's an Echo, and it learned Snoozaku's falling stars. Keep moving!
 vi: Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!
 es: Es un Eco, y aprendió la lluvia de estrellas de Snoozaku. ¡No pares!
@@ -314,7 +328,7 @@ es: …Vaya. Bonita vista.
 zh: ……哇。风景不错。
 ja: …へえ。いい眺め。
 ko: …와. 경치 좋네요.
-= +story.ch4.dome.otherMallet | Astrabun
+= story.ch4.dome.otherMallet | Astrabun
 en: I left my other mallet there.
 vi: Mình để quên cái chày kia ở trên đó.
 es: Dejé allá mi otro mazo.
@@ -351,6 +365,13 @@ es: Eso no lo vio venir
 zh: 这个没料到
 ja: これは見えなかった
 ko: 이건 못 봤어요
+= story.ch4.bridge.lastBridge | caption
+en: That night, on the last bridge before Snoozaku's nest.
+vi: Đêm đó, trên cây cầu cuối cùng trước tổ của Snoozaku.
+es: Esa noche, en el último puente antes del nido de Snoozaku.
+zh: 当晚，在通往Snoozaku小窝的最后一座桥上。
+ja: その夜。Snoozakuの巣の手前、最後の橋の上。
+ko: 그날 밤, Snoozaku의 둥지로 가는 마지막 다리에서.
 = story.ch4.bridge.didntSee | Mystowl
 en: I didn't see that coming. Annoying. Wonderful.
 vi: Cú đó mình không thấy trước. Bực ghê. Mà tuyệt ghê.
@@ -358,35 +379,35 @@ es: Eso no lo vi venir. Qué fastidio. Qué maravilla.
 zh: 这个我没预见到。真气人。真棒。
 ja: 今のは見えなかった。くやしい。すばらしい。
 ko: 그건 못 내다봤어요. 분해요. 근데 멋져요.
-= +story.ch4.bridge.whosTheGardener | your reply
+= story.ch4.bridge.whosTheGardener | your reply
 en: Who's the gardener?
 vi: Người làm vườn là ai?
 es: ¿Quién es el jardinero?
 zh: 园丁是谁？
 ja: 庭師って、誰？
 ko: 정원사는 누구예요?
-= +story.ch4.bridge.whatDidYouSee | your reply
+= story.ch4.bridge.whatDidYouSee | your reply
 en: What did you see in the tea?
 vi: Bạn thấy gì trong tách trà vậy?
 es: ¿Qué viste en el té?
 zh: 你在茶里看见了什么？
 ja: お茶の中に、何が見えたの？
 ko: 찻잔 속에서 뭘 봤어요?
-= +story.ch4.bridge.zzz | Mystowl
+= story.ch4.bridge.zzz | Mystowl
 en: …Zzz.
 vi: …Khò.
 es: …Zzz.
 zh: ……呼噜。
 ja: …ぐう。
 ko: …쿨쿨.
-= +story.ch4.bridge.notAsleep | your reply
+= story.ch4.bridge.notAsleep | your reply
 en: You're not asleep.
 vi: Bạn đâu có ngủ.
 es: No estás durmiendo.
 zh: 你没睡着。
 ja: 寝てないよね。
 ko: 안 자잖아요.
-= +story.ch4.bridge.doItWrong | Mystowl
+= story.ch4.bridge.doItWrong | Mystowl
 en: …If I tell you, you'll do it wrong. I've seen it.
 vi: …Nói ra thì bạn sẽ làm sai. Mình thấy trước rồi.
 es: …Si te lo digo, lo harás mal. Ya lo vi.
@@ -401,21 +422,21 @@ zh: 我看不出Astrabun为什么老是跳走。你去问问它吧。
 ja: Astrabunがなぜいつも跳んでいくのか、見えないんだ。聞いてきて。
 ko: Astrabun이 왜 자꾸 뛰어가 버리는지는 안 보여요. 가서 물어봐요.
 == After stage T6 · guard my mortar
-= +story.ch4.bridge.home | Astrabun
+= story.ch4.bridge.home | Astrabun
 en: I said I'd explain. So. That's home. Up there.
 vi: Mình hứa sẽ kể mà. Vậy nè. Nhà mình đó. Ở trên kia.
 es: Dije que te lo explicaría. Bueno. Esa es mi casa. Allá arriba.
 zh: 我说过会解释的。喏，那是我家。在那上面。
 ja: 話すって約束したよね。あれが、うち。あの上。
 ko: 설명하겠다고 했죠. 그러니까… 저기가 집이에요. 저 위.
-= +story.ch4.bridge.sitStill | Astrabun
+= story.ch4.bridge.sitStill | Astrabun
 en: If I sit still, I miss it. So I don't sit still.
 vi: Ngồi yên là mình nhớ nhà. Nên mình không ngồi yên.
 es: Si paro, la extraño. Así que no paro.
 zh: 一坐下来，我就想家。所以我不坐下来。
 ja: じっとしてると、恋しくなる。だから、じっとしないの。
 ko: 가만히 있으면 그리워져요. 그래서 가만히 안 있는 거예요.
-= +story.ch4.bridge.toMakeMochi | Astrabun
+= story.ch4.bridge.toMakeMochi | Astrabun
 en: But somebody has to sit still to make mochi.
 vi: Nhưng muốn làm mochi thì phải có người chịu ngồi yên.
 es: Pero el mochi no se hace a saltos. Alguien tiene que quedarse.
@@ -436,8 +457,15 @@ es: Así que voy a hacer mochi. Toda la noche. ¿Me cuidas el mortero?
 zh: 所以我要捣麻糬，捣一整晚。帮我守着石臼？
 ja: だからおもちをつくの。ひと晩じゅう。臼、守ってくれる？
 ko: 그래서 떡을 만들 거예요. 밤새요. 절구 좀 지켜 줄래요?
+= story.ch4.bridge.nightmares | Mystowl
+en: I foresee nightmares. They smelled the mochi. All of them.
+vi: Mình thấy ác mộng kéo tới. Tụi nó đánh hơi được mùi mochi rồi. Cả bầy luôn.
+es: Preveo pesadillas. Olieron el mochi. Todas.
+zh: 我预见到噩梦。它们闻到麻糬香了。一个不落，全来了。
+ja: 悪い夢が来るのが見える。おもちの匂いに気づいたんだ。ひとつ残らず。
+ko: 악몽이 몰려오는 게 보여요. 떡 냄새를 맡았네요. 전부 다요.
 == After stage T7 · done (new panel)
-= +story.ch4.bridge.done | Astrabun
+= story.ch4.bridge.done | Astrabun
 en: Done! I sat still ALL NIGHT. Don't tell anyone.
 vi: Xong! Mình ngồi yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha.
 es: ¡Listo! No me moví en TODA LA NOCHE. No le cuentes a nadie.
@@ -466,7 +494,7 @@ es: …y ya… para que… descansen…
 zh: ……就一个……好让大家……睡个好觉……
 ja: …それで… みんなが… 休めるなら…
 ko: …그러면… 다들… 푹 쉬겠지…
-= +story.ch4.nest.getOut | Snoozaku
+= story.ch4.nest.getOut | Snoozaku
 en: …can't wake… or they'll all… get out…
 vi: …không dậy được… ta mà dậy… là chúng thoát ra hết…
 es: …no puedo despertar… o se van a… escapar todas…
@@ -509,14 +537,14 @@ es: ¿Por qué yo?
 zh: 为什么是我？
 ja: なんで自分が？
 ko: 왜 저예요?
-= +story.ch4.nest.spoilTheEnding | Mystowl
+= story.ch4.nest.spoilTheEnding | Mystowl
 en: I'm lost without spoilers. And Astrabun can't walk in a straight line.
 vi: Chỗ nào không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng.
 es: Sin saber el final, me pierdo. Y Astrabun no sabe caminar derecho.
 zh: 看不到剧透，我就会迷路。Astrabun呢，又走不了直线。
 ja: わたしは、先が見えないと迷子になる。Astrabunは、まっすぐ歩けないし。
 ko: 미리 못 보면 저는 길을 잃어요. Astrabun은 똑바로 못 걷고요.
-= +story.ch4.nest.keepGoing | Mystowl
+= story.ch4.nest.keepGoing | Mystowl
 en: You just keep going. It's annoying. It's perfect.
 vi: Còn bạn thì cứ thế mà đi tới. Phiền ghê. Mà vậy mới hay.
 es: Tú simplemente sigues adelante. Qué fastidio. Qué perfección.
@@ -538,7 +566,7 @@ es: …mm. Buenos días. ¿Alguien más tiene hambre?
 zh: ……唔。早上好。还有谁饿了吗？
 ja: …んむ。おはよう。ほかにも、おなかすいた子はいる？
 ko: …음. 좋은 아침이에요. 배고픈 분 또 있어요?
-= +story.ch4.morning.gotOut | Snoozaku
+= story.ch4.morning.gotOut | Snoozaku
 en: The bad dreams got out. And they were small. I'd made them big.
 vi: Ác mộng thoát ra hết rồi. Mà chúng nhỏ xíu. Tại ta sợ nên chúng mới to.
 es: Las pesadillas se escaparon. Y eran chiquitas. Yo las había hecho grandes.
@@ -597,7 +625,7 @@ es: Olí el mochi desde el Valle. Así que cavé hacia arriba. Bueno, volé.
 zh: 在山谷那边就闻到麻糬香了，我就挖上来了。呃，飞上来的。
 ja: 谷までおもちの匂いがしたんだ。で、掘って上がってきた。いや、飛んできた。
 ko: 골짜기까지 떡 냄새가 나더라. 그래서 파고 올라왔지. 아니, 날아서.
-= +story.ch4.morning.inShifts | Wombolder
+= story.ch4.morning.inShifts | Wombolder
 en: Don't worry about the wobbly bit. The village sits on it in shifts.
 vi: Chỗ bị rung thì khỏi lo. Dân làng đang thay phiên nhau ngồi lên.
 es: ¿La parte que tiembla? La aldea se turna para sentarse ahí.
@@ -626,7 +654,7 @@ es: Todos despertaron a la vez. Todos dijeron que solo descansaban los ojos.
 zh: 大家一下子全醒了。个个都说自己只是闭了会儿眼。
 ja: みんな一斉に目を覚ました。全員、目を休めてただけだと言った。
 ko: 모두 한꺼번에 깼어요. 다들 눈만 잠깐 감고 있었대요.
-= +story.ch4.morning.finishedBoo | caption
+= story.ch4.morning.finishedBoo | caption
 en: In the gardens, Duskveil finished its “Boo”. Nobody was there.
 vi: Ở khu vườn, Duskveil hù cho xong tiếng “Hù”. Chẳng còn ai ở đó.
 es: En los jardines, Duskveil terminó su “Bu”. Ya no había nadie.
@@ -634,7 +662,7 @@ zh: 花园里，Duskveil把那声“哇”喊完了。可已经没人在了。
 ja: 庭ではDuskveilが「ばあっ」を言い終えた。もう、誰もいなかった。
 ko: 정원에서는 Duskveil이 “왁”을 끝까지 했어요. 아무도 없었지만요.
 == The count · its own page, the seven lights
-= +story.ch4.noteBack | caption
+= story.ch4.noteBack | caption
 en: FA's Keeper is back in tune. Four so far. Three to go.
 vi: Thú Giữ Nốt FA đã đúng nốt trở lại. Được bốn rồi. Còn ba.
 es: El Guardián del FA volvió a afinar. Van cuatro. Faltan tres.
@@ -649,35 +677,35 @@ es: La nota equivocada
 zh: 错音
 ja: まちがった音
 ko: 틀린 음
-= +story.ch4.evening.notMountain | Wombolder
+= story.ch4.evening.notMountain | Wombolder
 en: Old Cragmuff said it wasn't the mountain.
 vi: Bác Cragmuff nói không phải tại ngọn núi.
 es: El viejo Cragmuff dijo que no era la montaña.
 zh: 老Cragmuff说，不是山的问题。
 ja: Cragmuffは、山のせいじゃないって言ってた。
 ko: Cragmuff는 산 때문이 아니랬어.
-= +story.ch4.evening.notSea | Tidefin
+= story.ch4.evening.notSea | Tidefin
 en: Tidelotl said it wasn't the sea.
 vi: Tidelotl nói không phải tại biển.
 es: Tidelotl dijo que no era el mar.
 zh: Tidelotl说，不是海的问题。
 ja: Tidelotlは、海のせいじゃないって。
 ko: Tidelotl은 바다 때문이 아니랬어요.
-= +story.ch4.evening.hidesBetter | Mystowl
+= story.ch4.evening.hidesBetter | Mystowl
 en: Inkpurr said it hides better than a hundred cats.
 vi: Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo.
 es: Inkpurr dijo que eso se esconde mejor que cien gatos.
 zh: Inkpurr说，它比一百只猫还会躲。
 ja: Inkpurrが言うには、それは猫百匹より隠れるのがうまい。
 ko: Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요.
-= +story.ch4.evening.inMyMouth | Snoozaku
+= story.ch4.evening.inMyMouth | Snoozaku
 en: And I had it in my mouth. Loud. Wrong. Then it hid.
 vi: Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất.
 es: Y yo lo tuve en la boca. Ruidoso. Equivocado. Y se escondió.
 zh: 我还把它含在嘴里过。很吵。是错的。然后它就躲起来了。
 ja: 口の中にあったんだよ。うるさくて、まちがってた。そして、隠れた。
 ko: 제 입안에 있었어요. 시끄럽고, 틀렸고. 그러다 숨었죠.
-= +story.ch4.evening.notAKeeper | Wombolder
+= story.ch4.evening.notAKeeper | Wombolder
 en: So it isn't any of the Keepers. It's something else.
 vi: Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác.
 es: Entonces no es ningún Guardián. Es otra cosa.
@@ -685,21 +713,21 @@ zh: 所以，不是哪只守音兽。是别的什么东西。
 ja: じゃあ、キーパーの誰でもない。別の何かだ。
 ko: 그럼 키퍼들은 아니네. 뭔가 다른 거야.
 == The Wrong Note · if it gets worse (its own page)
-= +story.ch4.evening.gettingWorse | Tidefin
+= story.ch4.evening.gettingWorse | Tidefin
 en: And if it keeps getting worse?
 vi: Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao?
 es: ¿Y si el Son sigue empeorando?
 zh: 要是共鸣越来越糟呢？
 ja: ひびきのずれが、もっとひどくなったら？
 ko: 울림이 계속 나빠지면요?
-= +story.ch4.evening.hearNothing | Auralynx
+= story.ch4.evening.hearNothing | Auralynx
 en: Then one day you tussle somebody, and hear nothing.
 vi: Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.
 es: Entonces, un día chocarás con alguien y no oirás nada.
 zh: 那总有一天，你跟人切磋，却再也听不见对方的音。
 ja: いつか、誰かと手合わせしても、何も聞こえなくなる。
 ko: 언젠가는 대련을 해도 아무것도 안 들리게 돼요.
-= +story.ch4.evening.nothingAtAll | Wombolder
+= story.ch4.evening.nothingAtAll | Wombolder
 en: …Nothing? At all?
 vi: …Không nghe gì hết? Một chút cũng không?
 es: …¿Nada? ¿Nada de nada?
@@ -736,14 +764,14 @@ zh: ……错音。
 ja: …まちがった音。
 ko: …틀린 음.
 == The Wrong Note · the one who doesn't cheer (new panel)
-= +story.ch4.evening.youIn | Tidefin
+= story.ch4.evening.youIn | Tidefin
 en: Mystowl? Are you in?
 vi: Mystowl? Bạn cũng đi chứ?
 es: ¿Mystowl? ¿Te sumas?
 zh: Mystowl？你也来吗？
 ja: Mystowl？いっしょに来る？
 ko: Mystowl? 같이 갈 거죠?
-= +story.ch4.evening.somebodyShould | Mystowl
+= story.ch4.evening.somebodyShould | Mystowl
 en: …I'll come. Somebody should.
 vi: …Mình sẽ đi. Cũng nên có người đi.
 es: …Voy. Alguien tiene que ir.
@@ -765,7 +793,7 @@ es: Por donde nadie ha dormido en semanas.
 zh: 从好几个星期没人睡着的地方开始。
 ja: 何週間も、誰も眠れてないところから。
 ko: 몇 주째 아무도 못 잔 곳부터요.
-= +story.ch4.evening.midnightSun | Wombolder
+= story.ch4.evening.midnightSun | Wombolder
 en: …It's midnight. Why is it sunny over there?
 vi: …Nửa đêm rồi mà. Sao bên kia lại nắng chang chang vậy?
 es: …Es medianoche. ¿Por qué hay sol allá?
@@ -780,13 +808,6 @@ es: Y en la Plaza, donde nunca falla nada, la fuente perdió un compás.
 zh: 而在广场，那个从不出岔子的地方，喷泉漏了一拍。
 ja: いつもは平和なプラザで、噴水が一拍とばした。
 ko: 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.
-= story.ch4.evening.next | caption
-en: Chapter 5 · Main Character · Coming soon
-vi: Chương 5 · Nhân Vật Chính · Sắp ra mắt
-es: Capítulo 5 · Energía de protagonista · Muy pronto
-zh: 第5章 · 主角光环 · 敬请期待
-ja: 第5章 · 主役オーラ全開 · 近日公開
-ko: 5장 · 주인공은 나야 나 · 곧 공개
 == The Keeper fight (stage T8), read while dodging
 = story.encore.c4-t8 | label
 en: Snoozaku hits nearly twice as hard here. No coins, just glory.
@@ -852,71 +873,136 @@ zh: Astrabun：这儿。那儿。你身后。
 ja: Astrabun：ここ。そこ。きみのうしろ。
 ko: Astrabun: 여기. 저기. 뒤에요.
 == Why this fight, one line on each stage card
-= +story.why.c4.t1 | card
+= story.why.c4-t1 | card
 en: Astrabun knows the way up. You just have to catch it first.
 vi: Astrabun biết đường lên. Nhưng phải bắt được bạn ấy trước đã.
 es: Astrabun conoce el camino. Pero primero hay que darle alcance.
 zh: Astrabun知道上去的路。先抓住它再说。
 ja: Astrabunが上への道を知ってる。まずは、つかまえないと。
 ko: Astrabun이 올라가는 길을 알아요. 먼저 잡아야 하지만요.
-= +story.why.c4.t2 | card
+= story.why.c4-t2 | card
 en: Zest's dream is sitting on the bridge. Go through it.
 vi: Giấc mơ của Zest nằm chắn trên cầu. Đi xuyên qua nó.
 es: El sueño de Zest está sobre el puente. Crúzalo por dentro.
 zh: Zest的梦堵在桥上。从里面穿过去。
 ja: Zestの夢が橋をふさいでる。中を通りぬけよう。
 ko: Zest의 꿈이 다리를 막고 있어요. 뚫고 지나가요.
-= +story.why.c4.t4 | card
+= story.why.c4-t4 | card
 en: A small kid is dreaming big. The path goes right through.
 vi: Một em nhỏ đang mơ rất to. Đường đi xuyên qua giấc mơ đó luôn.
 es: Alguien pequeño sueña en grande. El camino pasa justo por ahí.
 zh: 一个小不点做着大大的梦。路正好从里面穿过。
 ja: 小さな子が、大きな夢を見てる。道は、その中。
 ko: 작은 꼬마가 커다란 꿈을 꿔요. 길은 그 한가운데로 나 있어요.
-= +story.why.c4.s1 | card
+= story.why.c4-s1 | card
 en: Five good dreams fell overboard. Bring them back.
 vi: Năm giấc mơ đẹp rơi khỏi mây rồi. Mang về nha.
 es: Cinco sueños bonitos se cayeron por la borda. Tráelos de vuelta.
 zh: 五个好梦掉下云去了。把它们带回来。
 ja: いい夢が五つ、落ちちゃった。連れ戻そう。
 ko: 좋은 꿈 다섯 개가 떨어졌어요. 데려와요.
-= +story.why.c4.t5 | card
+= story.why.c4-t5 | card
 en: This Mystowl is wide awake, and it's dropping stars on you.
 vi: Mystowl này tỉnh như sáo, và đang thả sao xuống đầu bạn.
 es: Este Eco de Mystowl no tiene sueño y te lanza estrellas.
 zh: 这个Mystowl清醒得很，还往你头上扔星星。
 ja: このMystowlは、ぱっちり起きてる。しかも、星を落としてくる。
 ko: 이 Mystowl은 말똥말똥 깨어 있어요. 게다가 별까지 떨어뜨려요.
-= +story.why.c4.t6 | card
+= story.why.c4-t6 | card
 en: Mystowl knows what you'll do. Do something else.
 vi: Mystowl biết bạn sắp làm gì. Vậy thì làm khác đi.
 es: Mystowl sabe lo que harás. Haz otra cosa.
 zh: Mystowl知道你会怎么做。那就换个做法。
 ja: Mystowlは、きみの次の手を知ってる。なら、別のことをしよう。
 ko: Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요.
-= +story.why.c4.t7 | card
+= story.why.c4-t7 | card
 en: Keep the nightmares off the mochi. All night.
 vi: Đừng để ác mộng đụng vào mochi. Suốt cả đêm.
 es: Que las pesadillas no toquen el mochi. En toda la noche.
 zh: 别让噩梦碰到麻糬。守一整晚。
 ja: 悪い夢を、おもちに近づけないで。ひと晩じゅう。
 ko: 악몽이 떡에 손대지 못하게 해요. 밤새요.
-= +story.why.c4.t8 | card
+= story.why.c4-t8 | card
 en: Walk through its dream. Lead your friends. Mind the snack.
 vi: Đi xuyên giấc mơ của Snoozaku. Dẫn bạn bè theo. Nhớ giữ đồ ăn.
 es: Cruza el sueño de Snoozaku. Guía a tus amigos. Y cuida el mochi.
 zh: 穿过它的梦。带好同伴，看好点心。
 ja: 夢の中を進もう。仲間を連れて。おやつも守って。
 ko: 꿈속을 걸어요. 친구들을 이끌고요. 간식도 잘 챙겨요.
+== What wins the Keeper's stage, its briefing's goal
+= story.win.c4-t8 | goal
+en: Wear Snoozaku down. When it dreams, step on the runes in order. Your friends follow.
+vi: Làm Snoozaku đuối sức. Khi bạn ấy mơ, giẫm rune đúng thứ tự, cả nhóm sẽ theo sau.
+es: Cansa a Snoozaku. Cuando sueñe, pisa las runas en orden. Tus amigos te seguirán.
+zh: 先耗光Snoozaku的力气。等它做梦时，按顺序踩符文，同伴会跟着你。
+ja: Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番に踏もう。仲間がついてくるよ。
+ko: Snoozaku를 지치게 해요. 꿈을 꾸면 룬을 순서대로 밟아요. 친구들이 따라와요.
+== The stages' names, at the end of a briefing's first line
+= story.name.c4-t1 | name
+en: Blink
+vi: Chớp Mắt
+es: Parpadeo
+zh: 一眨眼
+ja: まばたき
+ko: 깜빡
+= story.name.c4-t2 | name
+en: A Dream of Power
+vi: Mơ Mình Mạnh Nhất
+es: Un sueño de poder
+zh: 变强的梦
+ja: 強くなる夢
+ko: 강해지는 꿈
+= story.name.c4-t4 | name
+en: A Dream of Being Big
+vi: Mơ Mình To Đùng
+es: El sueño de ser grande
+zh: 变大的梦
+ja: 大きくなる夢
+ko: 커다래지는 꿈
+= story.name.c4-s1 | name
+en: Five Lost Dreams
+vi: Năm Giấc Mơ Đi Lạc
+es: Cinco sueños perdidos
+zh: 五个走丢的梦
+ja: 迷子の夢、五つ
+ko: 길 잃은 꿈 다섯 개
+= story.name.c4-t5 | name
+en: Falling Stars
+vi: Sao Rơi
+es: Estrellas que caen
+zh: 星星掉下来
+ja: 降ってくる星
+ko: 떨어지는 별
+= story.name.c4-t6 | name
+en: The Seer
+vi: Nhà Tiên Tri
+es: Quien todo lo ve
+zh: 先知
+ja: お見通し
+ko: 앞날을 보는 눈
+= story.name.c4-t7 | name
+en: Pound Through the Night
+vi: Giã Mochi Suốt Đêm
+es: Mochi toda la noche
+zh: 捣上一整晚
+ja: ひと晩じゅう、ぺったん
+ko: 밤새 떡방아
+= story.name.c4-t8 | name
+en: What the Dream-Eater Dreams
+vi: Kẻ Ăn Giấc Mơ Thì Mơ Thấy Gì?
+es: Con qué sueña el comesueños
+zh: 食梦兽会做什么梦
+ja: 夢食いは、なんの夢を見る？
+ko: 꿈 먹는 맥은 무슨 꿈을 꿀까요
 == The Notebook, "So far"
-= +story.sofar.c4.one | Notebook
+= story.sofar.c4.one | Notebook
 en: Four Keepers, and all four said “it's not me”. So it's something else.
 vi: Bốn Thú Giữ Nốt đều nói “không phải tại ta”. Vậy là do một thứ khác.
 es: Cuatro Guardianes, y los cuatro dijeron “no soy yo”. Entonces es otra cosa.
 zh: 四只守音兽都说“不是我”。那就是别的什么东西。
 ja: 会ったキーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。
 ko: 키퍼 넷이 모두 “나는 아니야”라고 했어요. 그러니 다른 무언가예요.
-= +story.sofar.c4.two | Notebook
+= story.sofar.c4.two | Notebook
 en: We call it the wrong note. We're going to find it. Mystowl went quiet.
 vi: Cả nhóm gọi nó là nốt sai, và sẽ đi tìm nó. Còn Mystowl thì im lặng.
 es: Le decimos la nota equivocada. Vamos a buscarla. Mystowl se quedó en silencio.

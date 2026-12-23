@@ -166,7 +166,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Tidefin | _same_ | ¡Un Eco menos! | _same_ | 搞定一个回响！ |
 | Tidefin | _same_ | …Espera. ¿Por qué ahora hay dos? | _same_ | ……等等，怎么变成两个了？ |
-| on the bubble | ¿VEN?\nLO ESTÁN EMPEORANDO. | ¿VEN? LO ESTÁN EMPEORANDO. | 看吧？\n你们越弄越糟。 | 看吧？你们越弄越糟。 |
+| on the bubble | _same_ | ¿VEN?\nLO ESTÁN EMPEORANDO. | _same_ | 看吧？\n你们越弄越糟。 |
 | Glacelle | _same_ | Los amistosos dejan Ecos. Ese dejó dos. Tidelotl tiene razón a medias. | _same_ | 每次切磋都会留下回响。刚才那场留下了两个。Tidelotl说对了一半。 |
 
 ### Before stage T8 · it's practicing (new comic)
@@ -294,7 +294,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | card | _same_ | Síguele el paso a Tidefin, o se irá por su cuenta. | _same_ | 跟上Tidefin，不然它就一个人走了。 |
-| card | _same_ | Recoge las perlas de Coral antes que la marea. O que los Ecos. | _same_ | 抢在潮水前面收好Coral的珍珠。也要抢在回响前面。 |
+| card | ¡Las gemas son las perlas de Coral! Recógelas antes que la marea o los Ecos. | Las gemas son perlas de Coral. Gánales a la marea y a los Ecos. | _same_ | 宝石就是Coral的珍珠！抢在潮水和回响前面收好。 |
 | card | _same_ | El barco del capitán está en un techo, con dos Ecos. Sácalos. | _same_ | Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。 |
 | card | _same_ | Los Ecos llegan montados en la marea. Todo va más rápido. | _same_ | 回响骑着潮水冲过来了。一切都变快了。 |
 | card | _same_ | Quien gane baja primero. Glacelle quiere bajar primero. | _same_ | 谁赢谁先滑。Glacelle想先滑。 |
@@ -306,7 +306,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y la del rey. | Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey. | _same_ | 让Tidelotl搁浅在岛上。然后戳破朋友们的泡泡，还有国王的泡泡。 |
+| goal | _same_ | Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey. | _same_ | 让Tidelotl搁浅在岛上。然后戳破朋友们的泡泡，还有国王的泡泡。 |
 
 ### The Notebook, "So far"
 

@@ -166,7 +166,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Tidefin | _same_ | エコーをひとり、やっつけた！ | _same_ | 에코 하나 잡았어요! |
 | Tidefin | _same_ | …あれ。なんでふたりになってるの？ | _same_ | …잠깐. 왜 둘이 됐죠? |
-| on the bubble | ほらみろ。\nよけいひどくなったぞ。 | ほらみろ。よけいひどくなったぞ。 | 봤지?\n너희 때문에 더 나빠졌다. | 봤지? 너희 때문에 더 나빠졌다. |
+| on the bubble | _same_ | ほらみろ。\nよけいひどくなったぞ。 | _same_ | 봤지?\n너희 때문에 더 나빠졌다. |
 | Glacelle | _same_ | 手合わせをするとエコーが残る。今のはふたり。Tidelotlも半分は正しいね。 | _same_ | 대련을 하면 에코가 남아요. 이번엔 둘이요. Tidelotl 말이 반은 맞네요. |
 
 ### Before stage T8 · it's practicing (new comic)
@@ -294,7 +294,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | card | _same_ | Tidefinについていこう。でないと、ひとりで行っちゃう。 | _same_ | Tidefin을 따라잡아요. 안 그러면 혼자 가 버려요. |
-| card | _same_ | 潮より先に、Coralの真珠を集めよう。エコーよりも先に。 | _same_ | 밀물보다 먼저 Coral의 진주를 모아요. 에코보다도 먼저요. |
+| card | ジェムはCoralの真珠！潮より先に、エコーよりも先に集めよう。 | ジェムはCoralの真珠！潮とエコーより先に集めよう。 | 보석이 바로 Coral의 진주예요! 밀물보다, 에코보다 먼저 모아요. | 보석이 바로 Coral의 진주예요! 밀물과 에코보다 먼저 모아요. |
 | card | _same_ | 屋根の上のBarnacle船長の船に、エコーがふたり。どいてもらおう。 | _same_ | 지붕 위 Barnacle 선장의 배에 에코가 둘 있어요. 내려오게 해요. |
 | card | _same_ | エコーが潮に乗ってやってくる。何もかもが速くなる。 | _same_ | 에코들이 밀물을 타고 와요. 모든 게 더 빨라져요. |
 | card | _same_ | 勝ったほうが先にすべる。Glacelleも先にすべりたい。 | _same_ | 이기면 먼저 타요. Glacelle도 먼저 타고 싶대요. |
