@@ -418,7 +418,7 @@ test("a name shows at a speaker's first line, and is read on every one", async (
 
 // Placing one panel's took about 35 ms here and up to 100 on a busy machine
 // (22 Dec); a CI runner is up to two and a half times slower.
-test("bubbles are placed quickly, once, and never while a panel plays", async ({
+test("bubbles are placed once, the pages ahead in slices that leave the page its frames", async ({
   browser,
 }) => {
   const { context, page } = await openComic(
@@ -428,10 +428,14 @@ test("bubbles are placed quickly, once, and never while a panel plays", async ({
     PHONE,
   );
   try {
-    const placed = () =>
-      page.evaluate(() =>
-        performance.getEntriesByName("comic bubbles").map((m) => m.duration),
+    const lasted = (what: string) =>
+      page.evaluate(
+        (what) => performance.getEntriesByName(what).map((m) => m.duration),
+        what,
       );
+    const placed = () => lasted("comic bubbles");
+    const middleOf = (times: number[]) =>
+      [...times].sort((a, b) => a - b)[times.length >> 1];
     const spoken = await page
       .locator(".story-comic .sc-panel:has(.sc-bubble)")
       .count();
@@ -440,8 +444,17 @@ test("bubbles are placed quickly, once, and never while a panel plays", async ({
       .toBeGreaterThanOrEqual(spoken);
     await page.waitForTimeout(500);
     const times = await placed();
-    const middle = [...times].sort((a, b) => a - b)[times.length >> 1];
-    expect(middle, `ms a panel: ${times.map(Math.round)}`).toBeLessThan(250);
+    expect(
+      middleOf(times),
+      `ms a panel: ${times.map(Math.round)}`,
+    ).toBeLessThan(250);
+    // (6 ms and the step it is in; the first page's are placed as it opens.)
+    const slices = await lasted("comic bubbles slice");
+    expect(slices.length).toBeGreaterThan(spoken);
+    expect(
+      middleOf(slices),
+      `ms a slice: ${slices.map(Math.round)}`,
+    ).toBeLessThan(40);
     for (let i = 0; i < 3; i++) {
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
       await page.waitForTimeout(700);
