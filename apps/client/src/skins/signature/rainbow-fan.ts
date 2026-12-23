@@ -12,7 +12,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
-import { aboveFloor } from "./pens";
+import { aboveFloor, faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -22,7 +22,8 @@ import type { DrawnVictory } from "./victory";
  * throws its colour on the floor.
  *
  * Seconds: they stand at 0.2, open at 0.3–0.62, the glint 0.7–1.3 and again
- * 1.7–2.3; they shut 2.3–2.6 and sink back into the foot by 2.95.
+ * 1.7–2.3; they shut 2.3–2.6 and are down in the foot by 2.7, before the
+ * rocks sink and fade, 2.66–2.95.
  */
 const LENGTH = 3;
 
@@ -69,7 +70,7 @@ function openAt(i: number, t: number) {
 }
 /** How much of them stands out of the foot. */
 const upAt = (t: number) =>
-  easeOut(span(t, 0.04, 0.26)) * (1 - smoothstep(2.52, 2.92, t) ** 1.5);
+  easeOut(span(t, 0.04, 0.26)) * (1 - smoothstep(2.46, 2.7, t) ** 1.5);
 
 /**
  * How long crystal `i` stands when shut. Shorter than the middle one: a fan
@@ -88,7 +89,7 @@ function placer(s: Stage, o: Crystal, i: number, t: number) {
     // Sinking, it slides down along its own length.
     slid = long * upAt(t) - o.long;
   return (v: number, w: number): Pt => {
-    const up = Math.max(4, v * o.long + slid),
+    const up = v * o.long + slid,
       side = w * o.wide;
     return s.at({
       x: n * up + c * side,
@@ -96,6 +97,9 @@ function placer(s: Stage, o: Crystal, i: number, t: number) {
     });
   };
 }
+
+/** Crystals are hidden below this line, behind the rocks. */
+const IN_THE_FOOT = -6;
 
 /** One crystal: a pointed prism, three faces to us and a cut tip. */
 function crystal(
@@ -199,11 +203,18 @@ const ROCKS = [
 /** How far under the floor the rocks wait. */
 const DEEP = 34;
 function foot(canvas: G, s: Stage, t: number, plain: boolean) {
-  const up = easeOut(span(t, 0, 0.2)) * (1 - smoothstep(2.62, LENGTH, t));
+  const up = easeOut(span(t, 0, 0.2)) * (1 - smoothstep(2.66, LENGTH, t));
   if (up <= 0.02) return;
   contactShadow(canvas, s, { x: 0, y: 5, w: 118 }, up);
-  // They rise out of the floor whole, and sink back into it.
-  const g = up < 1 ? aboveFloor(canvas, s.at({ x: 0, y: 9 }).y) : canvas;
+  // They rise out of the floor whole, and sink back into it; the last of them
+  // fades, so no crumbs are left lying.
+  const g =
+    up < 1
+      ? faded(
+          aboveFloor(canvas, s.at({ x: 0, y: 9 }).y),
+          smoothstep(0.15, 0.5, up),
+        )
+      : canvas;
   for (const [i, [x, y, w, h]] of ROCKS.entries()) {
     const tilt = (x / 50) * 0.5,
       at = (dx: number, dy: number) =>
@@ -268,10 +279,12 @@ export const RAINBOW_FAN: DrawnVictory = {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc);
     thrown(under, s, t, flat, plain);
-    if (upAt(t) > 0.03)
+    if (upAt(t) > 0.03) {
+      const pen = aboveFloor(under, s.at({ x: 0, y: IN_THE_FOOT }).y);
       // The outer ones stand behind those nearer the middle.
       for (const i of [0, 6, 1, 5, 2, 4, 3])
-        crystal(under, s, CRYSTALS[i], i, t, plain);
+        crystal(pen, s, CRYSTALS[i], i, t, plain);
+    }
     foot(under, s, t, plain);
   },
 };
