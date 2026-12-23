@@ -95,7 +95,7 @@ const lines: Lines<typeof progress> = {
   "progress.mission.raid-p3": "Solo phá đảo 2 raid",
   "progress.mission.raid-flawless": "Phá đảo 1 raid không ai bị hạ",
   "progress.mission.teams-unharmed": "Thắng 1 trận 2v2 mà không bị hạ gục",
-  "progress.mission.feat-1": "Hoàn thành 1 thử thách boss",
+  "progress.mission.feat-1": "Lập 1 kỳ tích trong raid",
   "progress.mission.pvp-wins-5": "Thắng 5 trận với người chơi",
   "progress.mission.hard-bots-3": "Hạ 3 bot Khó",
   "progress.mission.raids-3": "Phá đảo 3 raid",
@@ -117,17 +117,17 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.ults":
     "Nạp đầy thanh tuyệt chiêu, rồi dùng chiêu 4 trong trận hoặc raid. Cứ lặp lại qua nhiều trận hoặc raid tới khi đủ mục tiêu. Chiêu EX không tính là tuyệt chiêu.",
   "progress.missionHelp.raid-clear":
-    "Chọn Raid Boss và hạ một boss. Solo hay đi nhóm đều tính. Thua thì không tính.",
+    "Chọn Raid Boss và hạ một boss. Solo hay đi cùng tổ đội đều tính. Thua thì không tính.",
   "progress.missionHelp.raid-clear.as":
-    "Chọn Raid Boss, dùng {champions} và hạ một boss. Solo hay đi nhóm đều tính. Thua thì không tính.",
+    "Chọn Raid Boss, dùng {champions} và hạ một boss. Solo hay đi cùng tổ đội đều tính. Thua thì không tính.",
   "progress.missionHelp.revives":
     "Chơi raid cùng đồng đội. Đứng sát đồng đội bị hạ để nạp đầy thanh hồi sinh. Mỗi lần hồi sinh xong mà bạn có góp sức đều tính, kể cả khi có người khác phụ. Tự hồi sinh khi solo không tính.",
   "progress.missionHelp.raid-peril3":
-    "Chọn Raid Boss và hạ boss. Solo hay đi nhóm đều tính.",
+    "Chọn Raid Boss và hạ boss. Solo hay đi cùng tổ đội đều tính.",
   "progress.missionHelp.raid-flawless":
-    "Hạ boss raid mà không ai trong nhóm bị hạ suốt cả lượt. Solo cũng được. Mất máu thì không sao; nhưng đã bị hạ thì hồi sinh lại cũng không tính là hoàn hảo.",
+    "Hạ boss raid mà không ai trong tổ đội bị hạ suốt cả lượt. Solo cũng được. Mất máu thì không sao; nhưng đã bị hạ thì hồi sinh lại cũng không tính là hoàn hảo.",
   "progress.missionHelp.feat":
-    "Thắng raid và hoàn thành luôn thử thách đặc biệt của boss đó. Các thử thách bên dưới phải xong trong cùng một lượt.",
+    "Thắng raid và lập luôn kỳ tích riêng của boss đó. Các kỳ tích bên dưới phải làm xong trong cùng một lượt.",
   "progress.missionHelp.hard-bot-win":
     "Bấm CHƠI, ở tab Solo bấm Khó trên ô Đấu AI, rồi thắng trọn trận. Trận đánh xong thì dài bao lâu cũng tính. Bot Dễ và Thường không tính.",
   "progress.missionHelp.wins-with":
@@ -141,9 +141,9 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.raid-play":
     "Đánh xong 1 raid: hạ boss hoặc đánh tới khi có kết quả thua. Trận thua phải kéo dài ít nhất 20 giây mới tính. Rời sớm thì không tính.",
   "progress.missionHelp.raid-solo":
-    "Vào Raid Boss khi nhóm chỉ có mình bạn và hạ boss. Phá đảo cùng người khác không tính là solo.",
+    "Vào Raid Boss khi tổ đội chỉ có mình bạn và hạ boss. Phá đảo cùng người khác không tính là solo.",
   "progress.missionHelp.raid-solo-p2":
-    "Vào Raid Boss khi nhóm chỉ có mình bạn và hạ boss.",
+    "Vào Raid Boss khi tổ đội chỉ có mình bạn và hạ boss.",
   "progress.missionHelp.raid-party":
     "Tạo phòng Raid Boss, mời một người trong danh sách Bạn bè, rồi cùng nhau hạ boss.",
   "progress.missionHelp.ffa-wins":
