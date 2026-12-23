@@ -34,6 +34,9 @@ interface Pictures {
   /** Unset until painted; null when that side has nothing on it. */
   url: Partial<Record<Side, string | null>>;
 }
+/** How often a look is painted before the browser is taken at its word that
+ *  it can't show it; the next stage to draw that look starts over. */
+const TRIES = 3;
 const painted = new Map<string, Pictures>();
 let tags = 0;
 const queue = createQuietQueue();
@@ -78,15 +81,28 @@ function picturesOf(wearer: StillWearer): Pictures {
   if (kept) return kept;
   const pictures: Pictures = { tag: `s${++tags}`, url: {} };
   painted.set(key, pictures);
+  queuePainting(key, pictures, wearer, TRIES);
+  return pictures;
+}
+
+function queuePainting(
+  key: string,
+  pictures: Pictures,
+  wearer: StillWearer,
+  tries: number,
+) {
+  const again = () =>
+    tries > 1
+      ? queuePainting(key, pictures, wearer, tries - 1)
+      : void painted.delete(key);
   queue.add({
     name: `still cosmetics ${key}`,
     // Swiped past before it was painted: made if it is shown again.
     wanted: () =>
       !!document.querySelector(`image[data-still-fx^="${pictures.tag}-"]`) ||
       (painted.delete(key), false),
-    steps: paint(pictures, wearer),
+    steps: paint(pictures, wearer, again),
   });
-  return pictures;
 }
 
 function imageMarkup({ tag, url }: Pictures, side: Side) {
@@ -104,41 +120,62 @@ function artCanvas() {
   canvas.height = h * DENSITY;
   // Read back once to be encoded: kept in memory, not on the GPU.
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  ctx?.setTransform(DENSITY, 0, 0, DENSITY, -x * DENSITY, -y * DENSITY);
+  if (!ctx) throw new Error("still cosmetics: this browser gave no canvas");
+  ctx.setTransform(DENSITY, 0, 0, DENSITY, -x * DENSITY, -y * DENSITY);
   return ctx;
 }
 
-/** Paints and shows one look, a short step at a time. */
+/** Paints and shows one look, a short step at a time. What a player owns
+ *  never disappears: a side that could not be made is painted `again`. */
 function* paint(
   pictures: Pictures,
   wearer: StillWearer,
+  again: () => void,
 ): Generator<Promise<void> | void, void> {
-  const behind = artCanvas(),
-    front = artCanvas();
-  if (!behind || !front) return;
-  yield* paintStillCosmetics(behind, front, wearer);
-  yield;
-  // The browser decodes both at the same time: one after the other, each
-  // held the loading curtain a quarter of a second on a slow phone.
-  const first = encode(behind).then((blob) => show(pictures, "behind", blob));
-  yield;
-  const second = encode(front).then((blob) => show(pictures, "front", blob));
-  yield Promise.all([first, second]).then(() => {});
+  const missing = (side: Side) => pictures.url[side] === undefined;
+  try {
+    const behind = artCanvas(),
+      front = artCanvas();
+    yield* paintStillCosmetics(behind, front, wearer);
+    yield;
+    // The browser decodes both at the same time: one after the other, each
+    // held the loading curtain a quarter of a second on a slow phone.
+    const first = missing("behind") && make(pictures, "behind", behind);
+    yield;
+    const second = missing("front") && make(pictures, "front", front);
+    yield Promise.all([first, second]).then(() => {});
+  } finally {
+    if (missing("behind") || missing("front")) again();
+  }
 }
 
-/** What `ctx` holds as a picture; null when that is nothing (a trail that
- *  shows only walking), so no empty picture is kept in memory. */
-function encode(ctx: CanvasRenderingContext2D): Promise<Blob | null> {
+/** Shows what `ctx` holds as that side's picture; the side stays unset when
+ *  the browser fails to make or decode it. */
+async function make(
+  pictures: Pictures,
+  side: Side,
+  ctx: CanvasRenderingContext2D,
+) {
+  const what = `still cosmetics (${side})`;
+  try {
+    if (isEmpty(ctx)) return show(pictures, side, null);
+    const png = await canvasPng(ctx.canvas, queue.onHurry);
+    if (!png) throw new Error(`${what}: this browser made no picture`);
+    show(pictures, side, await decodedPicture(png, what));
+  } catch (error) {
+    console.warn(error);
+  }
+}
+
+/** Nothing on it (a trail that shows only walking): no picture is kept. */
+function isEmpty(ctx: CanvasRenderingContext2D) {
   const { width, height } = ctx.canvas;
   const { data } = ctx.getImageData(0, 0, width, height);
-  const empty = new Uint32Array(data.buffer).every((pixel) => pixel === 0);
-  return empty ? Promise.resolve(null) : canvasPng(ctx.canvas, queue.onHurry);
+  return new Uint32Array(data.buffer).every((pixel) => pixel === 0);
 }
 
-/** A picture is ready: every stage waiting for it shows it, once the browser
- *  has decoded it. One it can't decode is left out, as an empty one is. */
-async function show(pictures: Pictures, side: Side, blob: Blob | null) {
-  const url = blob && (await decodedPicture(blob, `still cosmetics (${side})`));
+/** A side is ready: every stage waiting for it shows it. */
+function show(pictures: Pictures, side: Side, url: string | null) {
   pictures.url[side] = url;
   for (const image of Array.from(
     document.querySelectorAll(`image[data-still-fx="${pictures.tag}-${side}"]`),

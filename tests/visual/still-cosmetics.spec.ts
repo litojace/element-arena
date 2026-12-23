@@ -164,6 +164,52 @@ test("both pictures are made ready at the same time, before the curtain gives up
   expect(await wornAsCurtainLifts(page)).toEqual({ pictures: 2, painted: 2 });
 });
 
+/** The browser fails to show the first `failures` PNGs the page makes (the
+ *  fighter's own stage picture is an SVG); `__failures`: how many are left. */
+const failsToDecode = (page: Page, failures: number) =>
+  page.addInitScript((failures) => {
+    const w = window as any;
+    w.__failures = failures;
+    const pngs = new Set<string>();
+    const { createObjectURL } = URL;
+    URL.createObjectURL = (blob: Blob) => {
+      const url = createObjectURL.call(URL, blob);
+      if (blob.type === "image/png") pngs.add(url);
+      return url;
+    };
+    const { decode } = HTMLImageElement.prototype;
+    HTMLImageElement.prototype.decode = async function () {
+      if (pngs.has(this.src) && w.__failures-- > 0) {
+        Object.defineProperty(this, "naturalWidth", { value: 0 });
+        throw new DOMException("The source image cannot be decoded.");
+      }
+      return decode.call(this);
+    };
+  }, failures);
+
+test("a picture the browser fails to show is painted again", async ({
+  page,
+}) => {
+  // Both the first time, one the second.
+  await failsToDecode(page, 3);
+  expect(await wornAsCurtainLifts(page)).toEqual({ pictures: 2, painted: 2 });
+});
+
+test("a look it kept failing to show is tried anew when a stage shows it again", async ({
+  page,
+}) => {
+  await failsToDecode(page, 1_000);
+  expect(await wornAsCurtainLifts(page)).toEqual({ pictures: 2, painted: 0 });
+  await page.evaluate(() => ((window as any).__failures = 0));
+  for (const step of ["1", "-1"])
+    await page
+      .locator(`[data-lobby-step="${step}"]`)
+      .evaluate((b) => (b as HTMLElement).click());
+  await expect
+    .poll(() => layers(page, YOU), { timeout: 20_000 })
+    .toEqual(["behind", "fighter", "front"]);
+});
+
 test("swiping through the fighters at Low paints nothing until you stop", async ({
   page,
 }) => {

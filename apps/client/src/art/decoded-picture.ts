@@ -1,24 +1,25 @@
 /**
- * A picture's address once the browser has decoded it, or null when it
- * can't: a stage then shows its fighter without that picture, never a broken
- * one. `what` names it in the console.
+ * A picture's address once the browser has decoded it, so a stage shows it
+ * whole. Throws when the browser can't show it, never handing over a broken
+ * one. `what` names it in the error.
  */
 export async function decodedPicture(
   blob: Blob,
   what: string,
-): Promise<string | null> {
+): Promise<string> {
   const url = URL.createObjectURL(blob);
   const img = new Image();
   img.src = url;
   try {
     await img.decode();
     return url;
-  } catch (error) {
+  } catch (cause) {
+    // Loaded all the same: it shows, only perhaps a moment late.
+    if (img.complete && img.naturalWidth) return url;
     URL.revokeObjectURL(url);
-    console.warn(
+    throw new Error(
       `${what}: this browser can't show the picture (${blob.size} bytes)`,
-      error,
+      { cause },
     );
-    return null;
   }
 }

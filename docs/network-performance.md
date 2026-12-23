@@ -2240,6 +2240,10 @@ wears them (`art/still-cosmetics.ts`):
   starts as soon as the curtain sees the Lobby drawn, waits for no idle
   moment, encodes at once (`art/canvas-png.ts`: `toBlob` took 1 to 3.5 s a
   picture during a slowed start) and decodes both pictures at the same time.
+- The pictures are PNG, which every iOS the app runs on (15.0 and up)
+  decodes. When the browser still fails to make or show one, the look is
+  painted again, three times in all; after that the next stage to draw it
+  starts over.
 - Any other look waits until the player has stopped on it
   (`art/quiet-queue.ts`: 350 ms after the last pick, then one step at a time
   while the browser is idle), then fades in. A fighter swiped past is never
