@@ -224,17 +224,17 @@ const lines: Lines<typeof plaza> = {
     "Guardada en tu álbum. La foto más vieja le hizo espacio.",
   "plaza.photo.saved": "Guardada en tu álbum ({n}/{max})",
   "plaza.photo.cantKeep":
-    "Este navegador no pudo guardar la foto. Usa Guardar imagen.",
+    "Este navegador no pudo guardar la foto. Usa Descargar.",
   "plaza.album.title": "Álbum",
   "plaza.album.close": "Cerrar el álbum",
   "plaza.album.note": "Solo en este dispositivo · se quedan las {n} más nuevas",
   "plaza.album.open": "Abrir foto: {caption}",
   "plaza.album.emptyTitle": "Aún no hay fotos",
   "plaza.album.emptyText":
-    "Toma una en el Rincón de fotos y presiona Guardar en álbum.",
+    "Toma una en el Rincón de fotos y presiona Al álbum.",
   "plaza.album.errorTitle": "El álbum no abre aquí",
   "plaza.album.errorText":
-    "Este navegador no guarda fotos. Usa Guardar imagen en la polaroid.",
+    "Este navegador no guarda fotos. Usa Descargar en la polaroid.",
   "plaza.album.delete": "Borrar",
   "plaza.album.deleteSure": "¿Borrar?",
   "plaza.album.back": "Volver",
