@@ -250,8 +250,8 @@ export const CHAPTER_4_ROOF: Comic = {
             {
               who: "mystowl",
               line: "story.ch4.roof.itLeaked",
-              left: 24,
-              right: 48,
+              left: 30,
+              right: 46,
               top: 4,
               at: 500,
             },

@@ -3,7 +3,7 @@
  * who speaks, but the eye takes the figure under the words first:
  *
  * - the first of a speaker's joined bubbles has no tail (it is the next one's),
- *   so it hangs over nobody but its speaker;
+ *   so without a name over it it hangs over nobody but its speaker;
  * - one with a tail may lean over a neighbour, never over you: you don't speak
  *   in bubbles.
  *
@@ -36,7 +36,10 @@ export function bubbleOverProblems(page: Page) {
         for (const [i, bubble] of bubbles.entries()) {
           const { who, from } = bubble.dataset;
           const next = bubbles[i + 1]?.dataset;
-          const joined = next?.who === who && next?.from === from;
+          const tailless =
+            next?.who === who &&
+            next?.from === from &&
+            !bubble.classList.contains("is-named");
           const box = bubble.getBoundingClientRect();
           const under = figures.filter(
             (f) =>
@@ -45,7 +48,7 @@ export function bubbleOverProblems(page: Page) {
           );
           if (under.some((f) => f.who === who)) continue;
           for (const other of under)
-            if (joined || other.who === "you")
+            if (tailless || other.who === "you")
               out.push(
                 `${who}'s bubble hangs over ${other.who}: ${bubble.querySelector(".sc-words")!.textContent!.slice(0, 40)}`,
               );

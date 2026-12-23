@@ -258,7 +258,7 @@ export const CHAPTER_4_OPENING: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.opening.onTop",
-              left: 14,
+              left: 2,
               right: 65.5,
               top: 9,
               at: 2600,
