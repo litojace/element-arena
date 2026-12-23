@@ -29,6 +29,7 @@ No migration, no new dependency.
 - **Whole marks:** every clip was gone through as strips of frames 0.2 s apart (`28-strips/`), and what they showed was mended: stones that stopped in the air, words that brushed a face, a page that left with a jump, two bubbles that came before the camera did.
 - **Looked at:** all 78 pages in Vietnamese and English at 667×375, and the last page in six languages. All of them in Vietnamese at 1440×900 too, and the clips at 844×390. @@ISLAND@@
 - **Reduce motion:** words, faces and shadows stay; the camera and the cast keep still. Every page was looked at with it on, beside the same page without it (`29-reduce-motion/`): nothing a line speaks of is missing.
+- **Low graphics:** the cast are stills there; a figure a line speaks of stays until it leaves (`leaves.inStills`), and `story-comic-calm.test.ts` holds every comic to both.
 - **Pictures:** `26-whole-chapter/`, `25-last-page/` and the clips in `27-clips/`, on `claude/story-ch1-pictures` (never merged).
 
 ## README
