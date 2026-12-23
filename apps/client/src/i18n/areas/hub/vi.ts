@@ -83,7 +83,7 @@ const lines: Lines<typeof hub> = {
   "hub.rooms.loading": "Đang tìm phòng…",
   "hub.rooms.empty": "Chưa có phòng nào",
   "hub.rooms.emptyLine":
-    "Làm người mở bát đi: tạo phòng là ai cũng vào được. Hoặc vào Đấu nhanh luôn.",
+    "Bạn mở phòng đầu tiên đi: ai cũng vào được. Hoặc vào Đấu nhanh luôn.",
   "hub.rooms.players": "{n} người",
   "hub.rooms.unranked": "Không tính hạng",
   "hub.rooms.unrankedLine":
@@ -113,7 +113,7 @@ const lines: Lines<typeof hub> = {
   "hub.room.kick": "Mời {name} ra",
   "hub.room.kick.title": "Mời {name} ra?",
   "hub.room.kick.seat": "Chỗ của họ",
-  "hub.room.kick.back": "Trống ra, và họ không vào lại phòng này được",
+  "hub.room.kick.back": "Chỗ sẽ trống, và họ không vào lại phòng này được",
   "hub.room.kick.confirm": "Mời ra",
   "hub.room.bots": "Thêm bot cho đủ",
   "hub.play.sub": "Chọn chế độ",
@@ -124,7 +124,7 @@ const lines: Lines<typeof hub> = {
   "hub.pick.opponents": "Đối thủ",
   "hub.pick.change": "Đổi",
   "hub.pick.changeAria": "Đã chốt {name}. Chạm để đổi",
-  "hub.pick.starting": "Đủ người rồi. Quẩy thôi!",
+  "hub.pick.starting": "Đủ người rồi. Lên nào!",
   "hub.pick.readyCount": "{ready}/{total} sẵn sàng",
   "hub.pick.noClock": "Bắt đầu khi ai cũng chốt xong",
   "hub.pick.clockAria": "Còn {n} giây để chọn",
@@ -246,7 +246,7 @@ const lines: Lines<typeof hub> = {
   "hub.party.declined": "{name} đã từ chối lời mời.",
   "hub.journey": "Lộ trình",
   "hub.journey.tier": "Bậc {tier} / {tiers}",
-  "hub.journey.spark": "Tia lửa ngày · còn {xp} XP x2",
+  "hub.journey.spark": "Tia lửa mỗi ngày · còn {xp} XP x2",
   "hub.golden.on": "Giờ Vàng {times}× · {time}",
   "hub.golden.soon": "Giờ Vàng sau {time}",
   "hub.golden.title":
@@ -293,7 +293,7 @@ const lines: Lines<typeof hub> = {
     "Đi cùng tổ đội thì chọn phòng nha: 1v1, 2v2, Hỗn chiến hoặc Raid Boss.",
   "hub.play.partyBig":
     "Tổ đội có {n} người: chọn Đội 2v2, Hỗn chiến hoặc Raid Boss nha.",
-  "hub.gift.loading": "Quà hằng ngày đang tải. Đợi xíu rồi thử lại nha.",
+  "hub.gift.loading": "Quà mỗi ngày đang tải. Đợi xíu rồi thử lại nha.",
   "hub.gift.failed": "Chưa nhận được quà. Thử lại nha.",
   "hub.gift.tomorrow": "Quà ngày mai: {gift}",
   "hub.gift.waiting": "Quà hôm nay đang chờ ở Sảnh: {gift}",
@@ -378,7 +378,7 @@ const lines: Lines<typeof hub> = {
   "hub.room.lockedIn": "Đã chốt {fighter}.",
   "hub.report.kicker": "Báo cáo ảnh",
   "hub.report.title": "Báo cáo ảnh của {name}?",
-  "hub.report.what": "Chuyện gì xảy ra",
+  "hub.report.what": "Sau khi báo cáo",
   "hub.report.whatNote": "Tụi mình sẽ xem qua. Ảnh nào phạm luật sẽ bị gỡ.",
   "hub.report.confirm": "Báo cáo",
   "hub.report.done": "Cảm ơn nha. Ảnh đã được báo cáo.",
@@ -457,7 +457,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.inParty.line":
     "Chế độ solo là để chơi một mình. Rời tổ đội để chơi nhé, bạn bè vẫn ở lại cùng nhau.",
   "hub.modes.raid.solo": "Một mình đấu boss",
-  "hub.modes.spire.party": "Cùng nhau leo tháp",
+  "hub.modes.spire.party": "Cùng nhau leo Spire",
   "hub.modes.alone.title": "Lập tổ đội trước đã",
   "hub.modes.alone.line":
     "Mời bạn bè để cùng đấu tay đôi, 2v2, Hỗn chiến, Quay tướng, raid và Spire.",
