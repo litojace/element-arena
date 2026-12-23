@@ -131,6 +131,11 @@ export class RaidPlayer {
         );
       await openPlayPanel(page);
       await createRoom(page);
+      // The battle loads for the raid it plays: the harness's own rolls its
+      // trait, and Tidelotl's islands would be painted at two sizes.
+      await page.evaluate((snap) => {
+        (window as any).__snap = snap;
+      }, recording.snaps[0]);
       await pushUntilBattle(page);
       // From here on only step() moves the clock: a slow screenshot no longer
       // lets the scene run on by itself.
