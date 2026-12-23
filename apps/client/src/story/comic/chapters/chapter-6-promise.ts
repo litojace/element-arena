@@ -6,9 +6,17 @@
  */
 import { KEEPER_NOTES } from "../cues/notes";
 import { nextChapterPage } from "../comic-caption";
-import type { Comic } from "../comic-types";
+import type { Comic, ComicProp } from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import { looksUp, wish } from "./chapter-6-night";
+
+/** From Pyranda's far paw to the lantern's hem, behind them both, as on the
+ *  landing: no end hangs in the air. */
+const STRING_HELD: ComicProp = {
+  picture: "festival-string-slack",
+  spot: { x: 49.5, bottom: 15.8, height: 16.8 },
+  tilt: -10,
+};
 
 export const CHAPTER_6_PROMISE: Comic = {
   id: "ch6.promise",
@@ -150,14 +158,7 @@ export const CHAPTER_6_PROMISE: Comic = {
             to: { x: 0, y: -5, zoom: 1.26 },
             ms: 5000,
           },
-          props: [
-            {
-              // Behind them both, as on the landing: no end hangs in the air.
-              picture: "festival-string-slack",
-              spot: { x: 49.5, bottom: 12.4, height: 16.8 },
-              tilt: -16,
-            },
-          ],
+          props: [STRING_HELD],
           actors: [
             {
               // Boxing its own shadow, far behind them; Puff copies it.
@@ -236,14 +237,7 @@ export const CHAPTER_6_PROMISE: Comic = {
             to: { x: 0, y: -6.5, zoom: 1.3 },
             ms: 3200,
           },
-          props: [
-            {
-              // Behind them both, as on the landing: no end hangs in the air.
-              picture: "festival-string-slack",
-              spot: { x: 49.5, bottom: 12.4, height: 16.8 },
-              tilt: -16,
-            },
-          ],
+          props: [STRING_HELD],
           actors: [
             {
               // Boxing its own shadow, far behind them; Puff copies it.

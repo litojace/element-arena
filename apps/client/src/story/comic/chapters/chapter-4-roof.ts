@@ -164,8 +164,8 @@ export const CHAPTER_4_ROOF: Comic = {
               // Mystowl's, off again mid-word.
               text: "z",
               layer: "mid",
-              x: 60.2,
-              bottom: 33,
+              x: 64,
+              bottom: 20,
               tilt: 8,
               size: "soft",
               at: 3500,

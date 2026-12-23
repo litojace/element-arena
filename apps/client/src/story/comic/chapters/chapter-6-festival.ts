@@ -229,9 +229,11 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               mood: "happy",
               has: {
                 picture: "festival-chestnut-roasted",
-                x: 24,
-                up: -5,
+                x: 14,
+                up: -6,
                 width: 24,
+                tucked: true,
+                fillsHands: true,
               },
               moods: [
                 { at: 2600, mood: "focus" },
