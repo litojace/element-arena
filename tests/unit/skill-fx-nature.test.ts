@@ -218,6 +218,26 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     expect(hauled("down", 0).depth).toBeGreaterThan(0);
   });
 
+  it("shows its tongue on the frame it is cast", () => {
+    const { scene, outlines } = stage(),
+      { x, y } = AT;
+    pangroveFx["tongue-grapple"].beam!(
+      scene,
+      move("pangrove", "tongue-grapple"),
+      x,
+      y,
+      x + 90,
+      y,
+      colorOf("pangrove"),
+      (_ms, draw) => draw(0),
+    );
+    const out = Math.max(...outlines.flat().map((p) => p.x)) - x;
+    expect(out).toBeGreaterThan(40);
+    // On its way out, or all of it at once with Reduce motion.
+    if (look.reduced) expect(out).toBeGreaterThanOrEqual(90);
+    else expect(out).toBeLessThan(90);
+  });
+
   it("starts out facing its aim, whichever way it faced before", () => {
     const aimed = hauled("left", 0).first;
     expect(hauled("up", 0).first).toBe(aimed);

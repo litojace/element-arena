@@ -23,6 +23,9 @@ const PINK = { ink: 0x5c1c33, shade: 0xc65578, flesh: 0xf78fb0, wet: 0xffe3ec };
 const GULLET = 0x2c0a1c;
 /** Out by this moment, then pulled in (seconds). */
 const OUT = 0.1;
+/** Begun already this far through that: a slow phone may have hauled Pangrove
+ * all the way in by its next frame, and would never show the tongue. */
+const BEGUN = 0.25;
 /** Slurped back in this long when it caught nothing (seconds). */
 const BACK = 0.2;
 /** One slow frame (seconds): how far on it may be hauled before this is seen. */
@@ -220,7 +223,7 @@ function lick(
           y: drawn.y - 8,
         },
       ),
-      out = fx.reduced ? 1 : ease(clamp01(t / OUT)),
+      out = fx.reduced ? 1 : ease(clamp01(BEGUN + ((1 - BEGUN) * t) / OUT)),
       back = missed ? ease(clamp01((t - OUT) / BACK)) : 0,
       far = out * (1 - back),
       tip = {
