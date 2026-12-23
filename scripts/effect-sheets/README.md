@@ -55,3 +55,16 @@ puts the first one there, a court's edge for example. `SLOW=4` films four
 pictures of each frame's time: slow motion, for what is over in a frame or two. `MORE='[{"id":"b",…}]'`
 seats more fighters in an ultimate's film (the fields of `Seat` in stage.ts),
 to have two cast at once or someone walk through it.
+
+## Aims
+
+`aims.spec.ts` casts basics and skills in all eight directions and keeps ten
+stills of the caster from each move's first two thirds of a second: whether a
+move leaves the paw or the jewel it should, and never lies over a face or the
+back of a head. Judge it before a move is called done; a sheet shot to one
+side can't show it.
+
+```bash
+ONLY=auralynx:basic,tidefin:0 WAYS="up left,down" COURT=frostbite-lake \
+  OUT=/tmp/aims $RUN aims.spec
+```
