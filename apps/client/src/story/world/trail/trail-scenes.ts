@@ -12,7 +12,8 @@
  *
  * Chapter 1's places are Stonewool Vale's (docs/story/03-chapter-1.md on
  * claude/story-design, "The region" and "Main quests"); chapter 2's are
- * Pearlwater Shallows' (docs/story/chapter-2.md there).
+ * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
+ * Gardens' (docs/story/chapter-3.md).
  */
 
 /** A place a stop can sit in. */
@@ -54,7 +55,25 @@ export type TrailSceneId =
   /** The frozen pool, the causeway's first ruins. */
   | "frostPool"
   /** The Keeper's lair: Tidelotl's idol on its steps, at the Lagoon. */
-  | "idolSteps";
+  | "idolSteps"
+  /** The jetty Tidefin's boat lands at. */
+  | "jetty"
+  /** The first roofs over the quay (Duskveil). */
+  | "quayRoofs"
+  /** The hedge maze: cats' eyes, topiary cats. */
+  | "maze"
+  /** Teahouse Row: Wick the lamplighter's door, lanterns on their cords. */
+  | "teahouseRow"
+  /** The tall roofs, a copy of Inkpurr up on one. */
+  | "highRoofs"
+  /** The Lantern Workshop, its lanterns out to dry. */
+  | "workshop"
+  /** The teahouse by the lily pond and its bridge. */
+  | "teahouse"
+  /** The way up to the Yard: its wall, copies on it. */
+  | "yardWall"
+  /** The Keeper's lair: the Lantern Yard's gate, Inkpurr on its roof. */
+  | "lanternYard";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -77,6 +96,15 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c2-s1": "marsh",
   "c2-t5": "frostPool",
   "c2-t8": "idolSteps",
+  "ch3.opening": "jetty",
+  "c3-t1": "quayRoofs",
+  "c3-t2": "maze",
+  "c3-s1": "teahouseRow",
+  "c3-t4": "highRoofs",
+  "c3-s2": "workshop",
+  "c3-t5": "teahouse",
+  "c3-t7": "yardWall",
+  "c3-t8": "lanternYard",
 };
 
 /** The scene a stop sits in. */

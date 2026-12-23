@@ -26,6 +26,9 @@ import {
   freshStoryState,
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
+import { GARDENS_SHAPES } from "../../apps/client/src/story/world/trail/paint/gardens/shapes";
+import { SHALLOWS_SHAPES } from "../../apps/client/src/story/world/trail/paint/shallows/shapes";
+import { VALE_SHAPES } from "../../apps/client/src/story/world/trail/paint/vale/shapes";
 import { paintOrder } from "../../apps/client/src/story/world/trail/paint/prop-paint";
 import { PROP_SHAPES } from "../../apps/client/src/story/world/trail/paint/trail-props";
 import { depthScale } from "../../apps/client/src/story/world/trail/paint/trail-camera";
@@ -235,6 +238,16 @@ describe("the story trails' painted pictures", () => {
       });
     },
   );
+
+  // The places' kinds share one table: the Gardens' boat, named "rowboat" as
+  // the Shallows' is, took its place on chapter 2's sand (23 Dec).
+  it("no two places name a prop the same", () => {
+    const kinds = [VALE_SHAPES, SHALLOWS_SHAPES, GARDENS_SHAPES].flatMap(
+      (shapes) => Object.keys(shapes),
+    );
+    expect(kinds.filter((kind, i) => kinds.indexOf(kind) !== i)).toEqual([]);
+    expect(kinds.sort()).toEqual(Object.keys(PROP_SHAPES).sort());
+  });
 
   // The ice boulder stands on the frozen pool, farther back than its near
   // bank: painted by distance alone the pool covered the boulder's foot.
