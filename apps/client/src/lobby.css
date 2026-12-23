@@ -503,6 +503,10 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transform: translateX(-50%);
 }
+/* A clause stays whole on a row where it fits (lobby/bubble-phrases.ts). */
+:is(:lang(zh), :lang(ja), :lang(ko)) .lobby-phrase {
+  display: inline-block;
+}
 /* A small phone's stage: a size smaller, still two lines at most. */
 @container (max-width: 320px) {
   .lobby-emote-bubble.is-line {
