@@ -14,11 +14,11 @@ const lines: Lines<typeof spire> = {
   "spire.card.floor": "Tầng {floor}",
   "spire.card.new": "Mới",
   "spire.card.line": "Tầng {floor} · Mốc {checkpoint}",
-  "spire.card.lineLocked": "Các đợt Echo, một tinh anh và các boss Thức Tỉnh",
+  "spire.card.lineLocked": "Các đợt Echo, một tinh anh và các boss Thăng Hoa",
   "spire.card.label": "Spire, tầng {floor}, mốc {checkpoint}",
   "spire.card.labelLocked": "Spire, đang khóa: qua {boss} trước",
   "spire.card.floors": "{n} tầng",
-  "spire.card.foot": "Leo tháp · phước lành · phần thưởng",
+  "spire.card.foot": "Leo Spire · phước lành · phần thưởng",
   "spire.tab.climb": "Leo",
   "spire.tab.floors": "Các tầng",
   "spire.tab.blessings": "Phước lành",
@@ -38,7 +38,7 @@ const lines: Lines<typeof spire> = {
   "spire.start.inRoom": "Rời phòng hiện tại trước đã.",
   "spire.start.notLeader": "Trưởng nhóm sẽ bắt đầu lượt leo.",
   "spire.start.whereElite":
-    "khu {zone} · tầng {floor} nếu cả nhóm đã hạ tinh anh, không thì {first}",
+    "khu {zone} · tầng {floor} nếu cả tổ đội đã hạ tinh anh, không thì {first}",
   "spire.start.where": "khu {zone} từ tầng {floor}",
   "spire.start.solo":
     "Chỉ mình bạn · khu {zone} từ tầng {floor} · mỗi tầng tự hồi sinh một lần",
@@ -46,7 +46,7 @@ const lines: Lines<typeof spire> = {
     "{size}/{seats} chỗ · {where} · ai cũng cần mốc {first}",
   "spire.start.partySeats": "{size}/{seats} chỗ · {where}",
   "spire.start.room": "Phòng tối đa {seats} người · {where}",
-  "spire.seats.label": "Nhóm leo tháp",
+  "spire.seats.label": "Tổ đội leo Spire",
   "spire.seats.you": "Bạn",
   "spire.seats.leader": "Trưởng nhóm",
   "spire.seats.inParty": "Trong tổ đội",
@@ -109,7 +109,7 @@ const lines: Lines<typeof spire> = {
   "spire.how.title": "Cách chơi",
   "spire.how.waves": "Từng đợt Echo.",
   "spire.how.wavesText":
-    "Bản sao bóng tối của các tướng, đủ bộ chiêu luôn. Hạ hết các đợt để mở cầu thang.",
+    "Bản sao màu tím của các tướng, đủ bộ chiêu luôn. Hạ hết các đợt để mở cầu thang.",
   "spire.how.blessing": "Mỗi tầng một phước lành.",
   "spire.how.blessingText":
     "Sau mỗi tầng, chọn một trong ba. Chúng cộng dồn và giữ đến hết lượt leo.",
@@ -121,7 +121,7 @@ const lines: Lines<typeof spire> = {
     "Lượt leo mới bắt đầu ở tầng đầu của khu bạn chọn, không có phước lành nào, và kết thúc ở boss của khu. Chinh phục một khu để mở khu tiếp theo; khu cũ thì lúc nào leo lại cũng được. Cả tổ đội đều cần mốc của khu đó.",
   "spire.how.checkpoint": "Một mốc sau tinh anh.",
   "spire.how.checkpointText":
-    "Hạ tinh anh của một khu thì, cho đến khi chinh phục khu đó, các lượt leo sẽ bắt đầu ở tầng kế tiếp: bạn chọn trước phước lành của các tầng phía dưới. Tổ đội bắt đầu ở đó khi ai cũng đã hạ nó.",
+    "Hạ được tinh anh của một khu thì các lượt leo sau bắt đầu ngay ở tầng kế tiếp, cho tới khi bạn chinh phục khu đó. Vào leo, bạn chọn trước phước lành của các tầng phía dưới. Tổ đội chỉ bắt đầu ở đó khi ai cũng đã hạ nó.",
   "spire.floors.note":
     "Thưởng lần đầu qua chỉ trả một lần, vào lần đầu bạn qua mỗi tầng.",
   "spire.floors.row": "Tầng {floor}, {name}, {state}: xem tầng và phần thưởng",
@@ -147,7 +147,7 @@ const lines: Lines<typeof spire> = {
   "spire.brief.floorLabel": "Giới thiệu tầng",
   "spire.brief.bossLabel": "Giới thiệu tầng boss",
   "spire.brief.lead":
-    "Echo là bản sao bóng tối của các tướng, đủ bộ chiêu luôn. Đọc động tác vung chiêu của chúng như trong trận thường, rồi hạ hết các đợt để mở cầu thang.",
+    "Echo là bản sao màu tím của các tướng, đủ bộ chiêu luôn. Đọc động tác vung chiêu của chúng như trong trận thường, rồi hạ hết các đợt để mở cầu thang.",
   "spire.brief.bossLead": "Đỉnh của {zone}: {lead}",
   "spire.brief.newAttacks": "Chiêu mới",
   "spire.brief.readsYou": "Nó đọc vị bạn.",
@@ -171,7 +171,7 @@ const lines: Lines<typeof spire> = {
   "spire.brief.defeatRestart":
     "Thua là hết lượt leo; bạn bắt đầu lại từ tầng {floor}.",
   "spire.brief.eliteCheckpoint":
-    "Hạ tinh anh ở tầng {floor} thì, cho đến khi chinh phục khu này, các lượt leo bắt đầu từ tầng {next}.",
+    "Hạ tinh anh ở tầng {floor} là các lượt leo sau bắt đầu từ tầng {next}, cho tới khi bạn chinh phục khu này.",
   "spire.brief.bossMeta": "Tầng boss · bắt đầu sau {time} · {who}",
   "spire.brief.climbMeta": "Leo từ tầng {floor} · {who}",
   "spire.brief.ready": "Sẵn sàng",
@@ -205,14 +205,14 @@ const lines: Lines<typeof spire> = {
   "spire.pick.cardLabelChosen": "{name}. {text} Đã chọn.",
   "spire.paused.title": "Một đồng đội mất kết nối",
   "spire.paused.text": "Lượt leo tạm dừng trong lúc họ kết nối lại.",
-  "spire.end.summit": "Chinh phục khu {zone} — Spire là của bạn!",
-  "spire.end.conquered": "Chinh phục khu {zone}!",
+  "spire.end.summit": "Đã chinh phục khu {zone} — Spire là của bạn!",
+  "spire.end.conquered": "Đã chinh phục khu {zone}!",
   "spire.end.cleared": "Qua tầng {floor}!",
   "spire.end.bossHeld": "{boss} giữ chân bạn ở tầng {floor}",
   "spire.end.echoesHeld": "Các Echo giữ chân bạn ở tầng {floor}",
   "spire.end.saving": "Đang lưu các tầng của bạn…",
   "spire.end.saveFailed":
-    "Một số tầng chưa lưu được. Kỷ lục leo tháp của bạn chưa được cập nhật.",
+    "Một số tầng chưa lưu được. Kỷ lục leo Spire của bạn chưa được cập nhật.",
   "spire.end.saved.one": "✓ Đã lưu {n} tầng vào tài khoản.",
   "spire.end.saved.other": "✓ Đã lưu {n} tầng vào tài khoản.",
   "spire.end.firstClears": "Lần đầu qua",
@@ -226,7 +226,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.best": "Tầng cao nhất",
   "spire.end.checkpoint": "Mốc",
   "spire.end.time": "Thời gian leo",
-  "spire.end.downs": "Lần gục",
+  "spire.end.downs": "Bị gục",
   "spire.end.blessings": "Phước lành",
   "spire.end.again": "Lượt leo mới từ tầng {floor} · {owed}",
   "spire.end.owed": "chọn trước {n} phước lành",
@@ -263,54 +263,54 @@ const lines: Lines<typeof spire> = {
     "{boss} vẫn trụ vững. Leo lại từ tầng {from} nhé.",
   "spire.tip.top": "Qua tầng {floor} — tạm thời đây là đỉnh của bạn.",
   "spire.zone.1.name": "Đấu Trường Raid",
-  "spire.zone.1.ascendant": "Cragmuff Thức Tỉnh",
+  "spire.zone.1.ascendant": "Cragmuff Thăng Hoa",
   "spire.zone.1.guide": "Raid của Cragmuff, từng bước",
   "spire.zone.1.bossLead":
     "Cragmuff, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (dụ cú húc vào cột, đánh vào lõi khi nó mở), nhưng gắt hơn: chiêu mới, combo và ít sơ hở hơn.",
   "spire.zone.1.bossReads":
     "Phun trào rơi đúng chỗ bạn hay né, đứng yên để đánh là ăn một cú dậm, cú nện có thể đổi sang chiêu khác giữa chừng (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.2.name": "Đầm Phá",
-  "spire.zone.2.ascendant": "Tidelotl Thức Tỉnh",
+  "spire.zone.2.ascendant": "Tidelotl Thăng Hoa",
   "spire.zone.2.guide": "Raid của Tidelotl, từng bước",
   "spire.zone.2.bossLead":
     "Tidelotl, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (dụ cú lặn của nó lên đảo, chia nhau đứng đảo khi nước dâng, bắn vỡ bong bóng), nhưng gắt hơn: chiêu mới, combo và ít sơ hở hơn.",
   "spire.zone.2.bossReads":
     "Mạch nước phun trồi lên đúng chỗ bạn hay né, đứng yên để đánh là ăn một Hàng Mạch Phun, cú lặn có thể chìm mất rồi hóa thành mạch phun (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.3.name": "Sân Đèn Lồng",
-  "spire.zone.3.ascendant": "Inkpurr Thức Tỉnh",
+  "spire.zone.3.ascendant": "Inkpurr Thăng Hoa",
   "spire.zone.3.guide": "Raid của Inkpurr, từng bước",
   "spire.zone.3.bossLead":
     "Inkpurr, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (tìm con thật nhờ cái bóng dưới ánh đèn lồng, giữ đèn lồng luôn sáng, đừng bao giờ đánh bản sao), nhưng gắt hơn: chiêu mới, combo và ít sơ hở hơn.",
   "spire.zone.3.bossReads":
     "Cú vồ rơi đúng chỗ bạn hay né và vũng ánh trăng nằm xa chỗ đó, đứng yên để đánh là ăn một cú vồ, cú lao có thể chìm vào bóng tối rồi hóa thành cú vồ (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.4.name": "Boong Mây",
-  "spire.zone.4.ascendant": "Snoozaku Thức Tỉnh",
+  "spire.zone.4.ascendant": "Snoozaku Thăng Hoa",
   "spire.zone.4.guide": "Raid của Snoozaku, từng bước",
   "spire.zone.4.bossLead":
-    "Snoozaku, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (Người Mơ đọc ký tự, bước lên ô theo thứ tự, nhảy qua vòng ru ngủ, đánh thức ai ngủ gật), nhưng gắt hơn: hai Người Mơ, mỗi người thấy một nửa ký tự, một Triều Mộng chỉ Nhà Tiên Tri đọc được (họ gọi ô duy nhất còn thức), combo và ít sơ hở hơn.",
+    "Snoozaku, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (Người Mơ báo rune, bước lên ô theo thứ tự, nhảy qua vòng ru ngủ, đánh thức ai ngủ gật), nhưng gắt hơn: hai Người Mơ, mỗi người thấy một nửa số rune, một Triều Mộng chỉ Người Tiên Tri đọc được (họ báo ô duy nhất còn thức), combo và ít sơ hở hơn.",
   "spire.zone.4.bossReads":
-    "Sao rơi đúng chỗ bạn hay né, đứng yên để đánh là ăn sao, cú Nện Vòi có thể hóa thành Sao Rơi (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
+    "Sao rơi đúng chỗ bạn hay né, đứng yên để đánh là ăn sao, Vòi Đập có thể hóa thành Sao Rơi (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.5.name": "Sân Mặt Trời",
-  "spire.zone.5.ascendant": "Prismell Thức Tỉnh",
+  "spire.zone.5.ascendant": "Prismell Thăng Hoa",
   "spire.zone.5.guide": "Raid của Prismell, từng bước",
   "spire.zone.5.bossLead":
-    "Prismell, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (chuyền tia nắng từ người này sang người kia, bấm Xoay gương để xoay gương, mang ánh sáng vào tim nó để phá khiên, quay mặt đi khi nó Chói Lòa), nhưng gắt hơn: Nhật Thực dời ô cửa trời (chuyền lại từ ô cửa mới), Lăng Kính Bóng chỉ được thanh tẩy bằng ánh sáng chuyền từ đồng đội đứng sát bên, combo và ít sơ hở hơn.",
+    "Prismell, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (chuyền tia nắng từ người này sang người kia, bấm Xoay gương để xoay gương, mang ánh sáng vào tim nó để phá khiên, quay mặt đi khi nó Chói Lòa), nhưng gắt hơn: Nhật Thực dời giếng trời (chuyền lại từ giếng mới), Lăng Kính Bóng Tối chỉ được thanh tẩy bằng ánh sáng chuyền từ đồng đội đứng sát bên, combo và ít sơ hở hơn.",
   "spire.zone.5.bossReads":
-    "Vầng hào quang khép lại đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một Giáo Lăng Kính, Giáo Lăng Kính có thể uốn thành Vòng Nghiền (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
+    "Vầng hào quang khép lại đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một Giáo Lăng Kính, Giáo Lăng Kính có thể uốn thành Vòng Hào Quang Siết (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.6.name": "Thiên Đài",
-  "spire.zone.6.ascendant": "Lumiwick Thức Tỉnh",
+  "spire.zone.6.ascendant": "Lumiwick Thăng Hoa",
   "spire.zone.6.guide": "Raid của Lumiwick, từng bước",
   "spire.zone.6.bossLead":
-    "Lumiwick, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (thắp cả ba lò lửa cùng lúc để hạ nó xuống, đánh vào trái tim lộ ra, nhảy qua vòng lửa, tránh xa mặt đất đang cháy), nhưng gắt hơn: Gió Dập Lửa thổi tắt lò lửa trừ khi có người đứng trong vòng của nó, Bấc Liên Kết buộc các lò lại và chỉ cháy khi mọi vòng bị buộc đều có người giữ, nó bay lên lại sau mỗi lần bị hạ, combo và ít sơ hở hơn.",
+    "Lumiwick, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (thắp cả ba lư lửa cùng lúc để hạ nó xuống, đánh vào trái tim lộ ra, nhảy qua vòng lửa, tránh xa mặt đất đang cháy), nhưng gắt hơn: Gió Dập Lửa thổi tắt lư lửa trừ khi có người đứng trong vòng của nó, Bấc Nối buộc các lư lại, chỉ bắt lửa khi mọi vòng bị nối đều có người đứng, nó bay lên lại sau mỗi lần bị hạ, combo và ít sơ hở hơn.",
   "spire.zone.6.bossReads":
     "Than hồng rơi đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú bổ nhào, cú bổ nhào có thể hóa thành Gió Dập Lửa (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.7.name": "Vòng Dẫn Điện",
-  "spire.zone.7.ascendant": "Storm Twins Thức Tỉnh",
+  "spire.zone.7.ascendant": "Storm Twins Thăng Hoa",
   "spire.zone.7.guide": "Raid của Storm Twins, từng bước",
   "spire.zone.7.bossLead":
-    "Fizz và Crackle, phiên bản tiến hóa. Luật raid của tụi nó vẫn y nguyên (giữ hai thanh máu ngang nhau và hạ cả hai cùng lúc, nhảy qua Tia Liên Kết, ghép cặp dấu ngược nhau khi Phân Cực đánh dấu bạn), nhưng gắt hơn: Xung Gương chỉ dấu ngược lại mới xả được, nên cả đội phải chia ra hai bên, Đoản Mạch cả đội cùng gánh bằng cách đứng chung trên tia, combo và ít sơ hở hơn.",
+    "Fizz và Crackle, phiên bản tiến hóa. Luật raid của tụi nó vẫn y nguyên (giữ hai thanh máu ngang nhau và hạ cả hai cùng lúc, nhảy qua Dải Sét Nối, ghép cặp dấu ngược nhau khi Phân Cực đánh dấu bạn), nhưng gắt hơn: Nạp Điện Gương chỉ dấu ngược lại mới xả được, nên cả đội phải chia ra hai bên, Đoản Mạch cả đội cùng gánh bằng cách đứng chung trên dải sét, combo và ít sơ hở hơn.",
   "spire.zone.7.bossReads":
-    "Sét chuỗi đánh đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một Tiếng Sấm, cú Lao Đôi có thể hóa thành Tia Liên Kết (hiện rõ hết), và tụi nó săn ai quỳ xuống hồi sinh đồng đội.",
+    "Sét Chuyền đánh đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú Sấm Vỗ, Song Sinh Lao Tới có thể hóa thành Dải Sét Nối (hiện rõ hết), và tụi nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.floor.1.name": "Cổng Vọng Âm",
   "spire.floor.2.name": "Dãy Bụi Mù",
   "spire.floor.3.name": "Bậc Đá Phiến",
@@ -358,7 +358,7 @@ const lines: Lines<typeof spire> = {
   "spire.floor.49.name": "Cầu Thang Nắng",
   "spire.floor.51.name": "Cổng Nhóm Lửa",
   "spire.floor.52.name": "Bậc Tro Than",
-  "spire.floor.53.name": "Dãy Lò Lửa",
+  "spire.floor.53.name": "Dãy Lư Lửa",
   "spire.floor.54.name": "Điện Than Hồng",
   "spire.floor.55.name": "Võ Đài Bổ Nhào",
   "spire.floor.56.name": "Sân Thượng Đèn Lồng",
@@ -376,36 +376,36 @@ const lines: Lines<typeof spire> = {
   "spire.floor.69.name": "Cầu Thang Bão Tố",
   "spire.floor.5.description":
     "Đội trưởng Echo Wombolder · quân tiếp viện và phun trào",
-  "spire.floor.10.description": "Chiêu mới: Húc Tuyết Lở, Dậm Đôi",
+  "spire.floor.10.description": "Chiêu mới: Lở Đá Lao Tới, Dậm Đôi",
   "spire.floor.15.description":
     "Đội trưởng Echo Glacelle · quân tiếp viện và loạt bong bóng",
-  "spire.floor.20.description": "Chiêu mới: Tường Sóng Vỡ, Hàng Mạch Phun",
+  "spire.floor.20.description": "Chiêu mới: Tường Sóng, Hàng Mạch Phun",
   "spire.floor.25.description":
-    "Đội trưởng Echo Duskveil · quân tiếp viện và bàn tay tóm bắt",
-  "spire.floor.30.description": "Chiêu mới: Màn Đêm, Vồ Bóng",
+    "Đội trưởng Echo Duskveil · quân tiếp viện và bàn tay bóng tối",
+  "spire.floor.30.description": "Chiêu mới: Màn Đêm, Bóng Vồ",
   "spire.floor.35.description":
     "Đội trưởng Echo Mystowl · quân tiếp viện và sao rơi",
   "spire.floor.40.description": "Chiêu mới: Mộng Đôi, Triều Mộng",
   "spire.floor.45.description":
     "Đội trưởng Echo Halcyra · quân tiếp viện và giáo lăng kính",
-  "spire.floor.50.description": "Chiêu mới: Nhật Thực, Lăng Kính Bóng",
+  "spire.floor.50.description": "Chiêu mới: Nhật Thực, Lăng Kính Bóng Tối",
   "spire.floor.55.description":
     "Đội trưởng Echo Cindrake · quân tiếp viện và cú Bổ Nhào",
-  "spire.floor.60.description": "Chiêu mới: Gió Dập Lửa, Bấc Liên Kết",
+  "spire.floor.60.description": "Chiêu mới: Gió Dập Lửa, Bấc Nối",
   "spire.floor.65.description":
     "Đội trưởng Echo Coilemur · quân tiếp viện và dấu phân cực",
-  "spire.floor.70.description": "Chiêu mới: Xung Gương, Đoản Mạch",
+  "spire.floor.70.description": "Chiêu mới: Nạp Điện Gương, Đoản Mạch",
   "spire.role.front": "Tiền tuyến",
   "spire.role.caster": "Pháp sư",
   "spire.role.skirmisher": "Du kích",
   "spire.blessing.keen.name": "Lưỡi Sắc",
-  "spire.blessing.keen.text": "Gây thêm {v} dame lên Echo và boss.",
-  "spire.blessing.keen.tag": "Dame",
+  "spire.blessing.keen.text": "Gây thêm {v} sát thương lên Echo và boss.",
+  "spire.blessing.keen.tag": "Sát thương",
   "spire.blessing.stoneskin.name": "Da Đá",
-  "spire.blessing.stoneskin.text": "Nhận ít hơn {v} dame.",
+  "spire.blessing.stoneskin.text": "Chịu ít hơn {v} sát thương.",
   "spire.blessing.stoneskin.tag": "Phòng thủ",
   "spire.blessing.leech.name": "Đòn Hút Máu",
-  "spire.blessing.leech.text": "Hồi máu bằng {v} dame bạn gây ra.",
+  "spire.blessing.leech.text": "Hồi máu bằng {v} sát thương bạn gây ra.",
   "spire.blessing.leech.tag": "Hồi máu",
   "spire.blessing.fleet.name": "Bước Gió",
   "spire.blessing.fleet.text": "Lướt hồi lại sớm hơn {v}.",
@@ -428,8 +428,8 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.bastion.tag": "Phòng thủ",
   "spire.blessing.wake.name": "Vệt Tĩnh Điện",
   "spire.blessing.wake.text":
-    "Lướt để lại vệt điện lách tách: Echo chạm vào mất {v} dame.",
-  "spire.blessing.wake.tag": "Dame",
+    "Lướt để lại vệt điện lách tách: Echo chạm vào chịu {v} sát thương.",
+  "spire.blessing.wake.tag": "Sát thương",
   "spire.mechanic.eruption.borrowed": "phun trào của Cragmuff",
   "spire.mechanic.eruption.hint": "chúng đuổi theo bạn: cứ di chuyển liên tục",
   "spire.mechanic.eruption.cue": "Phun trào đuổi theo kìa — chạy liên tục nha!",
@@ -437,10 +437,10 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.bubbles.hint":
     "lách qua bong bóng chậm hoặc bắn vỡ: dính là bị giữ chân",
   "spire.mechanic.bubbles.cue": "Bong bóng tới — lách qua hoặc bắn vỡ nha!",
-  "spire.mechanic.hands.borrowed": "bàn tay tóm bắt của Inkpurr",
+  "spire.mechanic.hands.borrowed": "bàn tay bóng tối của Inkpurr",
   "spire.mechanic.hands.hint":
     "sàn tối lại thành ô bàn cờ: bước lên ô sáng trước khi tay khép lại",
-  "spire.mechanic.hands.cue": "Bàn Tay Tóm Bắt — bước lên ô sáng!",
+  "spire.mechanic.hands.cue": "Bàn Tay Bóng Tối — bước lên ô sáng!",
   "spire.mechanic.stars.borrowed": "sao rơi của Snoozaku",
   "spire.mechanic.stars.hint":
     "một vòng dấu sao rơi xuống, có một ngôi ngay chỗ bạn: bước ra khỏi vòng tròn trước khi nó chạm đất",
