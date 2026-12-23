@@ -40,6 +40,7 @@ export const CHAPTER_3_MAZE: Comic = {
           actors: [
             {
               who: "inkpurrCopy",
+              noShadow: true,
               pose: "idle",
               facing: "down",
               mood: "happy",
@@ -164,7 +165,7 @@ export const CHAPTER_3_MAZE: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              echo: true,
+              echo: "dense",
               comes: { at: 300, ms: 500 },
               begins: { up: 16 },
               legs: [{ at: 300, ms: 900, to: { up: 0 } }],
@@ -175,7 +176,7 @@ export const CHAPTER_3_MAZE: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              echo: true,
+              echo: "dense",
               comes: { at: 600, ms: 500 },
               begins: { up: 16 },
               legs: [{ at: 600, ms: 900, to: { up: 0 } }],

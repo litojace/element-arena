@@ -64,7 +64,7 @@ const singer = (
   pose: "idle",
   mood: "happy",
   facing: "left",
-  echo: true,
+  echo: "dense",
   legs: Array.from({ length: HOPS }, (_, i) => ({
     at: first + i * HOP_EVERY,
     ms: 380,
