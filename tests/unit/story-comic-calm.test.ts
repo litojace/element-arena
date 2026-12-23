@@ -54,6 +54,10 @@ describe("a comic in the calmer settings", () => {
       everywhere(({ actors }) =>
         actors.flatMap((a) => (a.leaves && !a.leaves.inStills ? [a.who] : [])),
       ),
-    ).toEqual([]);
+    ).toEqual([
+      // Popped before a word: "Got one Echo! …Why are there two now?", and
+      // the two are all that stand there.
+      "ch2.marsh/half-right: tidefin",
+    ]);
   });
 });
