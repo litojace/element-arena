@@ -245,7 +245,7 @@ const lines: Lines<typeof quips> = {
   "quips.halcyra.pin": "Lông Vũ Ghim! Đứng đó. Ngoan lắm.",
   "quips.halcyra.frail": "Chọc một cái là mất nửa máu. Nhẹ thôi.",
   "quips.halcyra.distance": "Khoảng cách an toàn của mình là cả sân.",
-  "quips.halcyra.beak": "Cái mỏ pha lê này, ngày nào mình cũng lau.",
+  "quips.halcyra.beak": "Mỏ mình là pha lê, ngày nào cũng đánh bóng.",
   "quips.halcyra.fish": "Thấy cá rồi. Tập trung. Cá để sau.",
   "quips.halcyra.sniper": "Luật bắn tỉa số một: đứng thật, thật xa.",
   "quips.halcyra.bullseye": "Trúng hồng tâm. Có ai nghi ngờ đâu ha?",
