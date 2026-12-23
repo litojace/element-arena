@@ -6,7 +6,7 @@ import { LYING, type Stage } from "../kit/stage";
 import { flight, thrownRound } from "../kit/thrown";
 import { drawSparks, drawStar } from "./current";
 import { STORM } from "./palette";
-import { CHEST, isBlue, isFirst, TWIN_FEET, twinAt } from "./twins";
+import { CHEST, isBlue, isFirst, type Point, TWIN_FEET, twinAt } from "./twins";
 
 export const MOMENT_LIFE: Record<MomentKind, number> = {
   chapter: 1.7,
@@ -18,14 +18,34 @@ export const MOMENT_LIFE: Record<MomentKind, number> = {
 const SLAP = 0.42,
   STAYS = 1.1;
 
+/** Twins this close (px, side by side) have no room between them: the hands
+ * meet over their heads, so neither face is covered. */
+const CLOSE = 250,
+  OVERHEAD = 190,
+  /** Under the boss's bar at the top of the screen. */
+  HIGHEST = 130;
+/** Where the hands meet: a place on the ground and how high over it. */
+export function meetingPlace(a: Point, b: Point) {
+  const near = smooth((CLOSE - Math.abs(a.x - b.x)) / 60),
+    middle = (a.y + b.y) / 2 + TWIN_FEET,
+    overhead = middle - Math.min(a.y, b.y) + OVERHEAD;
+  return {
+    x: (a.x + b.x) / 2,
+    y: middle,
+    up: Math.min(mix(66, overhead, near), Math.max(66, middle - HIGHEST)),
+  };
+}
+/** The side Fizz was on when they drew back: they may cross as they float. */
+const fizzSide = new WeakMap<Moment, number>();
+
 function chapter(stage: Stage, m: Moment) {
   if (!isFirst(stage)) return;
   const [a, b] = (stage.state.raid!.twins ?? []).map((t) =>
     twinAt(stage, t.id),
   );
   if (!a || !b) return;
-  const x = (a.x + b.x) / 2,
-    y = (a.y + b.y) / 2 + TWIN_FEET,
+  if (!fizzSide.has(m)) fizzSide.set(m, a.x > b.x ? 1 : -1);
+  const { x, y, up: meets } = meetingPlace(a, b),
     k = clamp(m.age / SLAP),
     since = m.age - SLAP,
     // Drawn back first, then in; a little give as they meet.
@@ -34,9 +54,8 @@ function chapter(stage: Stage, m: Moment) {
         ? mix(150, 24, k ** 3) + 40 * Math.sin(k * Math.PI)
         : 24 + 7 * Math.sin(clamp(since / 0.16) * Math.PI),
     show = smooth(m.age / 0.14) * (1 - smooth((m.age - STAYS) / 0.4)),
-    up = 66 + 10 * Math.sin(k * Math.PI),
-    // Gold on the side Fizz is on.
-    right = a.x > b.x ? 1 : -1;
+    up = meets + 10 * Math.sin(k * Math.PI),
+    right = fizzSide.get(m);
   for (const side of [-1, 1])
     stage.put(side === right ? "hand-0" : "hand-1", x + side * apart, y, up, {
       scale: 1.15,

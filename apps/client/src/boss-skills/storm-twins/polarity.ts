@@ -1,7 +1,7 @@
 // Polarity: every raider holds half a battery. Two halves that differ snap
 // into a whole one; alone, there is a dock with the other half.
 import { STORM_TWINS as S } from "../../../../../packages/shared/src/raid";
-import { polarityMarkAt } from "../../raid-storm-twins-art";
+import { POLARITY_BESIDE } from "../../raid-storm-twins-art";
 import { clamp, easeOut, smooth } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
@@ -16,7 +16,7 @@ import {
   signColor,
 } from "./battery";
 import { drawSparks } from "./current";
-import { OVER_ALL, raiderAt } from "./twins";
+import { OVER_ALL, type Point, raiderAt } from "./twins";
 
 /** How long a half that is gone is still seen: snapped, or gone off (s). */
 export const HALF_GONE = 0.6;
@@ -30,6 +30,26 @@ export interface Held extends Thing {
   playerId: string;
   sign: number;
 }
+/** How low a half swings on its way to a raider's other side (px). */
+const UNDER = 84;
+/**
+ * Beside its raider, on the right. Pairs stand close, so it swings under their
+ * feet to the left when another raider is there, and never covers them.
+ */
+export function markAt(stage: Stage, p: Point & { id: string }): Point {
+  const swings = stage.state.players
+      .filter((o) => o.id !== p.id && !o.raidBoss && o.hp > 0)
+      .map(
+        (o) =>
+          smooth((o.x - p.x - 24) / 28) *
+          smooth((160 - Math.hypot(o.x - p.x, o.y - p.y)) / 40),
+      ),
+    turn = Math.max(0, ...swings) * Math.PI;
+  return {
+    x: p.x + POLARITY_BESIDE.x * Math.cos(turn),
+    y: p.y + POLARITY_BESIDE.y + UNDER * Math.sin(turn),
+  };
+}
 /** The halves still looking for their other. */
 export const halvesNow = (stage: Stage): Held[] =>
   (stage.state.raid!.polarities ?? []).flatMap((m) => {
@@ -39,7 +59,7 @@ export const halvesNow = (stage: Stage): Held[] =>
           {
             key: `half-${m.playerId}`,
             kind: "half",
-            ...polarityMarkAt(p),
+            ...markAt(stage, p),
             radius: RING,
             playerId: m.playerId,
             sign: m.sign,
@@ -54,7 +74,7 @@ export function drawPolarity(stage: Stage, gone: readonly Gone[]) {
   for (const m of r.polarities ?? []) {
     const p = raiderAt(stage, m.playerId);
     if (!p) continue;
-    const { x, y } = polarityMarkAt(p),
+    const { x, y } = markAt(stage, p),
       left = (m.until - stage.state.time) / S.polarity.seconds,
       age = (1 - left) * S.polarity.seconds;
     if (!m.cancelled) {

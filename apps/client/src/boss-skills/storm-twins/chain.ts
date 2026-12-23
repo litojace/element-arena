@@ -2,7 +2,7 @@
 // its raider, on from there to the next one near.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { Landing } from "../kit/landings";
-import { blend, clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
+import { blend, clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
 import { drawSparks, layAlong, type Node, nodesBetween } from "./current";
@@ -57,7 +57,7 @@ export function chainWarning(stage: Stage, w: RaidWarning) {
   if (thrown > 0) {
     const from = { x, y: y + 13 },
       to = feetOf(w);
-    throwLinks(stage, [from, between(from, to, easeOut(thrown))], blue);
+    throwLinks(stage, [from, between(from, to, thrown)], blue);
   }
 }
 function throwLinks(stage: Stage, [from, to]: [Point, Point], blue: boolean) {
@@ -98,7 +98,9 @@ export function drawChain(
     tint = blend(0xffffff, 0x4d5a75, dark);
   let first = 0;
   for (let i = 1; i < through.length; i++) {
-    const came = stage.calm ? 1 : clamp((age - (i - 1) * JUMPS) / JUMPS + 0.15);
+    // The throw itself got there with the hit; then it jumps on.
+    const came =
+      stage.calm || i === 1 ? 1 : clamp((age - (i - 2) * JUMPS) / JUMPS + 0.15);
     if (came <= 0) break;
     const from = i === 1 ? CHEST : HIGH,
       shake = (1 - dark) * (stage.calm ? 0 : 3.4),

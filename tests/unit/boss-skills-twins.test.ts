@@ -24,9 +24,11 @@ import {
   drawHoops,
   hoopsNow,
 } from "../../apps/client/src/boss-skills/storm-twins/mirror";
+import { meetingPlace } from "../../apps/client/src/boss-skills/storm-twins/moments";
 import {
   drawPolarity,
   halvesNow,
+  markAt,
 } from "../../apps/client/src/boss-skills/storm-twins/polarity";
 import {
   drawRope,
@@ -186,7 +188,7 @@ describe("Chain Lightning", () => {
       kind: "chain-lightning",
       id: 3,
       startedAt: 9,
-      at: 10.02,
+      at: 10.005,
       x: 300,
       y: 450,
       tx: 300,
@@ -195,6 +197,31 @@ describe("Chain Lightning", () => {
     };
     const { placed } = shown(false, {}, (s) => chainWarning(s, w as never));
     expect(Math.min(...placed.map((p) => p.x))).toBeLessThan(360);
+  });
+  it("only ever comes nearer: at its raider with the hit, not before and back", () => {
+    const w = {
+        kind: "chain-lightning",
+        id: 3,
+        startedAt: 8.2,
+        at: 10,
+        x: 300,
+        y: 450,
+        tx: 300,
+        ty: 450,
+        radius: 200,
+      },
+      tip = (look: Look, draw: Draw) =>
+        Math.min(...shown(false, look, draw).placed.map((p) => p.x)),
+      flies = [9.8, 9.85, 9.9, 9.95, 9.99].map((time) =>
+        tip({ time }, (s) => chainWarning(s, w as never)),
+      ),
+      there = [0, 0.02, 0.05, 0.1].map((age) =>
+        tip({}, (s) => drawChain(s, landed("chain-lightning", age, w))),
+      ),
+      all = [...flies, ...there];
+    all.slice(1).forEach((x, i) => expect(x).toBeLessThan(all[i] + 8));
+    expect(flies[2]).toBeGreaterThan(400);
+    expect(there[0]).toBeLessThan(330);
   });
 });
 
@@ -225,7 +252,33 @@ describe("Thunderclap", () => {
   });
 });
 
+describe("A new chapter", () => {
+  it("claps over their heads when the twins are close, between them when not", () => {
+    const close = meetingPlace({ x: 780, y: 300 }, { x: 830, y: 390 });
+    expect(close.y - close.up).toBeLessThan(300 - 100);
+    expect(close.y - close.up).toBeGreaterThan(100);
+    const apart = meetingPlace({ x: 600, y: 300 }, { x: 1000, y: 300 });
+    expect(apart.up).toBe(66);
+  });
+});
+
 describe("Polarity", () => {
+  it("never covers the raider it is paired with", () => {
+    const p2 = (x: number, y: number) => ({ id: "p2", hp: 9, x, y });
+    for (const dx of [-120, -90, -60, 60, 90, 120])
+      for (const dy of [-50, 0, 50])
+        shown(
+          false,
+          { me: { x: 500, y: 400 }, others: [p2(500 + dx, 400 + dy)] },
+          (s) => {
+            const at = markAt(s, { id: "me", x: 500, y: 400 });
+            expect(
+              Math.hypot(at.x - 500 - dx, at.y - 400 - dy),
+              `${dx}, ${dy}`,
+            ).toBeGreaterThan(31 + 24);
+          },
+        );
+  });
   it("only a half without its other is one that can go off", () => {
     let held: string[] = [];
     shown(
