@@ -10,6 +10,7 @@ import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { auraTurn } from "./aura-turn";
+import { drawShopAura, SHOP_AURAS } from "./auras";
 import { drawRaidVictory, drawRaidVictoryBackdrop } from "./raid-victory-fx";
 import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
 
@@ -46,6 +47,8 @@ export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, n
   // look, whose list it shares.
   if (id === FOUNDER_AURA_ID) return drawFounderAura({ g, front, x, y, t: reduced ? 0 : now, reduced, flat, lift }, now, lavish);
   const t = reduced ? 0 : now;
+  // The Shop's, a drawing each (auras/).
+  if (drawShopAura(id, { back: g, front: front ?? g, x, y, t, reduced, flat, lavish })) return true;
   /** Height of a floor ellipse this wide, on the aura's plane. */
   const groundHeight = (w: number) => w * flat;
   /** Each item gets its layer, a size factor `d` and an opacity factor `f`. */
@@ -872,7 +875,7 @@ function baseVictory(
  * Auras whose own layers are their rarity's finish, drawn instead of the
  * generic flourish (the Founder aura: founder-aura-fx.ts).
  */
-const OWN_FINISH = new Set<string>([FOUNDER_AURA_ID]);
+const OWN_FINISH = new Set<string>([FOUNDER_AURA_ID, ...Object.keys(SHOP_AURAS)]);
 /**
  * Auras: the piece's own ring and items, then its rarity flourish
  * (tier-fx.ts). Returns false if the id is unknown.
