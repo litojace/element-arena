@@ -610,7 +610,7 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              echo: true,
+              echo: "dense",
               comes: { at: 300, ms: 900 },
               spot: { x: 69, bottom: 20, height: 28 },
             },
@@ -619,7 +619,7 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              echo: true,
+              echo: "dense",
               comes: { at: 900, ms: 900 },
               // Between the candles and a painted pebble, which read as a shoe.
               spot: { x: 83.5, bottom: 20, height: 26 },
