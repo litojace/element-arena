@@ -290,17 +290,22 @@ middle of a Keeper seen beside one is the Keeper's (`layer.ts`).
 ### Kept free for the finale
 
 The story's finale may bring a hollow of leaves with someone asleep in it,
-some evenings. Nothing is built for it. Keep this much free for it (about
-130 wide, 90 tall, its foot at the point), left of a lone fighter:
+some evenings. Nothing is built for it. Keep a place free for it, 90 tall,
+its foot at the point, clear of a lone fighter and every control at the five
+sizes measured:
 
-| Den        | x, y     | Beside               |
-| ---------- | -------- | -------------------- |
-| Clubhouse  | 600, 480 | right of the window  |
-| Snow cabin | 600, 490 | right of the hearth  |
-| Space deck | 610, 500 | right of the console |
+| Den                                          | x, y      | Wide | Where                                     |
+| -------------------------------------------- | --------- | ---- | ----------------------------------------- |
+| Clubhouse, Lockers, Dojo, Beach, Roof, Space | 600, 490  | 130  | on the floor, left of the fighter         |
+| Snow cabin                                   | 622, 490  | 110  | on the floor, right of the hearth         |
+| Treehouse                                    | 1018, 380 | 110  | on the wall, by the drawing and the shelf |
 
-A fighter stands there in a party: it needs a second place then, to be
-chosen when it is drawn, as do the five dens still to come.
+The Keepers rest on that floor today. With it taken (12 openings a size, 23
+Dec) all eight still have a place on a phone and a desktop, and the Treehouse
+at every size; on a 4:3 tablet one or two of them have
+none in the other seven rooms, Snoozaku mostly. In the Snow cabin it touches the fighter on
+that tablet. A fighter stands on that floor in a party: it needs a second
+place then, to be chosen when it is drawn.
 
 ## What each one does
 
