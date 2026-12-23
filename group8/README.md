@@ -1,7 +1,7 @@
 # Group 8: the last eight entrances
 
 "Before" is the look on `claude/shop-scenes` (e090de378), which these scenes
-still have on main; "after" is `claude/last-entrances` (9e232d270): the game's
+still have on main; "after" is `claude/last-entrances` (8ce941266): the game's
 own code running a real match on a phone's 844×390 screen, same champion,
 court and camera on both sides. The window in each half is the same picture
 2.4 times larger. Light court: Frostbite Lake, with Glacelle. Dark court: Neon
@@ -16,7 +16,7 @@ Rooftop, with Lumoth.
 | Riptide | you land in a pool: the splash stands up round you as a crown, then falls back |
 | Dreamdrift | a sleepy cloud in a nightcap carries you in, dreaming, and wakes |
 | Lightning-strike | the two thunder-jellies turn a skipping rope of lightning behind you, three times |
-| Shadowstep | as it was, but its lanterns hang from posts of ink, the drop starts under the health bar and the cat sinks whole |
+| Shadowstep | as it was, but its lanterns hang from posts of ink, the drop starts under the health bar, the cat sinks whole and the pool dries up fading |
 
 The ring, beam and star burst every one of them shared are gone.
 
