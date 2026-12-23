@@ -12,12 +12,16 @@
 
 **Còn chờ, đủ danh sách:**
 
-- 20 màn ra sân và ăn mừng (#1611)
-- 8 màn ra sân và ăn mừng cũ hơn trong Shop
-- 13 hào quang (aura)
-- Hiệu ứng theo số sao của 7 khung boss
-- Bản sửa nút Turn mirror của raid Prismell (#1614)
-- Tướng trong Lobby hiện nét hơn
+1. 20 màn ra sân và ăn mừng (#1611)
+2. 8 màn ra sân và ăn mừng cũ hơn trong Shop (PR riêng, vào sau #1611)
+3. Âm thanh mới cho cả game: skill, đòn đánh, boss raid, sân đấu, menu (#1595)
+4. Bản sửa nút Turn mirror của raid Prismell (#1614)
+5. 13 hào quang (aura) trong Shop
+6. Hiệu ứng theo số sao của 7 khung boss
+7. Tướng trong Lobby hiện nét hơn
+8. Bản sửa Echo ở Spire
+
+**Chưa quyết, LEAD đang hỏi bạn:** 18 chiêu cuối mới và 72 chiêu vẽ lại có vào 1.1 luôn không.
 
 Rồi mới tới build mới, và build đó phải thử đạt trên iPad. What's New đã duyệt, giữ nguyên; nếu cần sửa hay thêm dòng nào thì sẽ hỏi bạn trước. Ảnh cần xem lại với build mới: 08 (Shop) và mọi ảnh có tướng trong Lobby hoặc khung boss.
 

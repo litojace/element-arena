@@ -17,3 +17,11 @@ build, its line goes too.
 
 Left out on purpose, too small for a line: match history rows, Missions' top
 line, the level strip's contrast.
+
+## Dòng đề xuất, CHƯA duyệt (23 Dec)
+
+Không nằm trong `whats-new-1.1.txt`. Chỉ thêm khi bạn duyệt và #1595 có trong build.
+
+| Dòng | Nghĩa | Cần có |
+| --- | --- | --- |
+| New sounds all over: every champion's skills, hits, raid bosses, even a button tap. Turn it up! | Âm thanh mới khắp game: skill của mọi tướng, đòn đánh, boss raid, tới cả tiếng bấm nút. Vặn to lên! | #1595 |
