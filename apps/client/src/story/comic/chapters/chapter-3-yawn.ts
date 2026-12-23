@@ -12,7 +12,7 @@ const mystowl: ComicActor = {
   who: "mystowl",
   pose: "idle",
   facing: "down",
-  noShadow: true,
+  noShadow: "cut off",
   spot: { x: 50, bottom: -22, height: 92 },
 };
 
@@ -27,7 +27,6 @@ const outside = (
   pose: "idle",
   facing,
   mood: "happy",
-  noShadow: true,
   on: "the door's sill",
   spot: { x, bottom: 29, height },
 });

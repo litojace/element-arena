@@ -10,7 +10,7 @@ const inkpurr = {
   who: "inkpurr",
   pose: "idle",
   mood: "happy",
-  noShadow: true,
+  noShadow: "a copy",
 } satisfies Partial<ComicActor>;
 
 /** You and your friends from behind, looking up at them. */

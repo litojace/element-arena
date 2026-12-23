@@ -13,8 +13,8 @@ import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 const inkpurr = {
   who: "inkpurr",
   pose: "sit",
-  light: 0.75,
-  noShadow: true,
+  light: 1,
+  noShadow: "painted",
 } satisfies Partial<ComicActor>;
 
 /** Where that lantern hangs, percent of the panel: everybody else in its
@@ -34,7 +34,7 @@ const copy = (x: number, at?: number): ComicActor => ({
   pose: "idle",
   facing: "left",
   mood: "happy",
-  noShadow: true,
+  noShadow: "a copy",
   ...(at !== undefined && {
     comes: { at, ms: 260 },
     begins: { up: -6 },
@@ -431,8 +431,9 @@ export const CHAPTER_3_SHADOW: Comic = {
               who: "inkpurr",
               pose: "idle",
               facing: "down",
-              light: 0.5,
-              noShadow: true,
+              // (No `light`: that shadow lies on a floor, and would run down
+              // the wall's face.)
+              on: "the garden's wall",
               spot: { x: 35, bottom: 72, height: 14 },
             },
           ],
