@@ -23,3 +23,7 @@ for byte the same with today's cast and with the 2.0 cast.
 
 - `head-back/other-28-mythicals.png`: stage 3, walking left and up, at the
   Plaza's own size (84 px sprite), taken in the Plaza.
+
+- `wave/mystowl-three-skins.png` (4382994): Nova Vanguard, Sky Pirates and
+  Psi-Core at 5x, stage 3, at rest and waving: the pieces drawn on the body
+  stay down when the wing lifts.
