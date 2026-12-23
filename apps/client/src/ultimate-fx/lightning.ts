@@ -137,7 +137,12 @@ export function burnFigure(seed: number, limbs: number): Piece[] {
   return out;
 }
 
-/** Pieces drawn `wide` across, with round joints. `show` 0..1 for each. */
+/** From this alpha on lightning counts as solid. */
+export const SOLID = 0.98;
+/**
+ * Pieces drawn `wide` across, `show` 0..1 for each. `round`: with round
+ * joints; not said, only where it is solid (two layers would show there).
+ */
 export function strokePieces(
   g: G,
   all: Piece[],
@@ -145,13 +150,14 @@ export function strokePieces(
   color: number,
   alpha: number,
   show: (p: Piece) => number = () => 1,
+  round?: boolean,
 ) {
   for (const p of all) {
     const k = show(p) * alpha;
     if (k <= 0.02) continue;
     const w = p.wide * wide;
     g.lineStyle(w, color, k).lineBetween(p.a.x, p.a.y, p.b.x, p.b.y);
-    if (w > 3 && k > 0.98)
+    if (w > 3 && (round ?? k > SOLID))
       g.fillStyle(color, k).fillEllipse(p.b.x, p.b.y, w, w, 8);
   }
 }

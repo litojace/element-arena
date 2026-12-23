@@ -227,14 +227,15 @@ function pane(fx: Fx, a: Standing, b: Standing, slide: number, alpha: number) {
 
 /** The floor it has ploughed: a furrow behind each point, earth before it. */
 function furrows(
-  fx: Fx,
+  g: G,
   z: { x: number; y: number },
   start: number,
   r: number,
   alpha: number,
+  /** Whether with all the earth it has turned over. */
+  lavish: boolean,
 ) {
   if (start - r < 3 || alpha <= 0) return;
-  const g = fx.floorSolid;
   for (const p of RING) {
     // The far end of each fills in again, one sooner than the next.
     const from = r + (start - r) * (0.55 + 0.45 * hash(p.i * 9.7)),
@@ -253,11 +254,8 @@ function furrows(
       true,
     );
     // A roll of broken floor pushed along in front of it.
-    for (let i = 0; i < (fx.lavish ? 3 : 1); i++) {
-      const s = side(
-          r - 9 - 5 * hash(p.i + i),
-          (fx.lavish ? i - 1 : 0) * w * 0.9,
-        ),
+    for (let i = 0; i < (lavish ? 3 : 1); i++) {
+      const s = side(r - 9 - 5 * hash(p.i + i), (lavish ? i - 1 : 0) * w * 0.9),
         size = 3 + 2.5 * hash(p.i * 3 + i);
       g.fillStyle(INK, 0.75 * alpha).fillEllipse(
         s.x,
@@ -359,7 +357,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     kept.shut = true;
     fx.shake(110, 0.004);
   }
-  furrows(fx, z, kept.from, r, 1);
+  furrows(fx.floorSolid, z, kept.from, r, 1, fx.lavish);
   ringEdge(fx, z, r, 0.05, 1);
   crackRound(fx, z.x, z.y, r, z.color, 1, 1 - smoothstep(0.2, 0.7, t));
   const slide = whole ? 1 : now / 1300,
@@ -486,12 +484,16 @@ function burst(scene: Phaser.Scene, z: Zone, from: number) {
   const fx = fxFor(scene),
     { x, y, radius: r, color } = z,
     seconds = fx.reduced ? 0.35 : 1.3,
-    pieces = brokenPieces({ x, y, color }, r, fx.lavish ? 5 : 2);
+    pieces = brokenPieces({ x, y, color }, r, fx.lavish ? 5 : 2),
+    /** What lies still, each drawn once: from then on it only goes. */
+    lying = new StillDrawings<Piece | "furrows">(pieces.length + 1);
   fx.shake(140, 0.004);
   shotOn(scene)(seconds * 1000, (k) => {
     const t = k * seconds,
       fade = 1 - smoothstep(seconds * 0.72, seconds, t);
-    furrows(fx, { x, y }, from, r, fade);
+    lying.put(fx.floorSolid, "furrows", x, y, fade, (g, alpha) =>
+      furrows(g, HERE, from, r, alpha, fx.lavish),
+    );
     if (fx.reduced) {
       for (const p of RING) grow(fx, standing({ x, y, color }, r, p, 1), fade);
       return;
@@ -502,15 +504,14 @@ function burst(scene: Phaser.Scene, z: Zone, from: number) {
       fx.floorSolid
         .fillStyle(INK, 0.3 * low * fade)
         .fillEllipse(at.x + 2, q.floor + 2, q.size * 2.4, q.size * 1.1, 10);
-      crystalShard(
-        fx.stand(q.floor),
-        at.x,
-        q.floor - at.high - q.size * 0.4,
-        q.size,
-        at.turn,
-        q.s.tones,
-        fade,
-      );
+      const g = fx.stand(q.floor),
+        middle = q.floor - at.high - q.size * 0.4;
+      if (t < at.lies)
+        crystalShard(g, at.x, middle, q.size, at.turn, q.s.tones, fade);
+      else
+        lying.put(g, q, at.x, middle, fade, (g, alpha) =>
+          crystalShard(g, 0, 0, q.size, q.rest, q.s.tones, alpha),
+        );
     }
     if (t < 0.12) fx.glow(x, y - 20, 26, WHITE, 0.5 * (1 - t / 0.12));
   });
