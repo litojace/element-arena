@@ -8,7 +8,7 @@ import { digit } from "../../lumiwick-attack-fx";
 import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { blend, clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
-import { LYING, ON_FLOOR_DRAWING, type Stage } from "../kit/stage";
+import { LEFT_BEHIND, type Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
 import { drawBeads, drawFlame } from "./lantern";
 import { LANTERN } from "./palette";
@@ -41,7 +41,7 @@ export function sealWarning(stage: Stage, w: RaidWarning) {
     scale: mix(high, stamped, down) * (1 + 0.1 * soft),
     alpha: down,
     turn: hash(w.id) - 0.5,
-    depth: LYING + 0.002,
+    depth: LEFT_BEHIND,
   });
   // The candle, on the far edge where it hides nobody.
   const x = w.x,
@@ -72,9 +72,12 @@ const puddle = (x: number, y: number, r: number, wave: number, seed: number) =>
   });
 /** Wax that has set: dull and cold. */
 const COLD = 0x5d5149;
-/** The candle's wax over all of the circle, `set` from hot (0) to dull (1). */
+/**
+ * The candle's wax over all of the circle, `set` from hot (0) to dull (1).
+ * It hurts once: wax that still burns in it lies on top.
+ */
 function drawMelted(stage: Stage, c: BossCast, set: number, left: number) {
-  const g = stage.fx.floorSolid,
+  const g = stage.fx.ground,
     { x, y, radius: R } = c,
     [deep, body, bright, light] = LANTERN.melt,
     cool = (color: number) => blend(color, COLD, set * 0.85);
@@ -117,7 +120,7 @@ export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
     alpha: left,
     tint: blend(0xffffff, 0x7d7072, set),
     turn: hash(c.id) - 0.5,
-    depth: ON_FLOOR_DRAWING,
+    depth: LEFT_BEHIND,
   });
   const { count: n, size } = stage.low ? RIM.low : RIM.full,
     high = smooth(age / 0.07) * (1 - smooth((age - 0.28) / 0.34));

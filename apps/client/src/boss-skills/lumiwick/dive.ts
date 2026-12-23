@@ -4,7 +4,7 @@ import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, mix, smooth } from "../kit/motion";
-import { LYING, type Stage } from "../kit/stage";
+import { LEFT_BEHIND, type Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
 import { drawBeads, drawScraps, hemOf } from "./lantern";
 
@@ -98,7 +98,7 @@ export function drawDive(
   stage.put(`crown-${frame}`, c.tx, c.ty, 0, {
     scale: CROWN.lands / CROWN.painted,
     alpha: left,
-    depth: LYING + 0.004,
+    depth: LEFT_BEHIND,
   });
   kept.beads ??= thrownRound(
     c.tx,

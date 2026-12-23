@@ -27,6 +27,8 @@ export const depthAt = (y: number) => 2 + y / 10000;
 export interface Flat {
   circles: { x: number; y: number; r: number }[];
   boxes: { x: number; y: number; w: number; h: number }[];
+  /** Those of them on fx.ground, under every mark on the floor, if asked for. */
+  ground?: { x: number; y: number; r: number }[];
   /** Lines round, if asked for. */
   rings?: { x: number; y: number; r: number }[];
   /** Curves, if asked for. */
@@ -74,17 +76,28 @@ export function pictured(
           { x: cx, y: cy },
         ]),
     },
-    ink: object = new Proxy(
-      {},
-      {
-        get:
-          (_, name) =>
-          (...at: never[]) => {
-            marks[String(name)]?.(...at);
-            return ink;
-          },
+    penOf = (does: typeof marks) => {
+      const pen: object = new Proxy(
+        {},
+        {
+          get:
+            (_, name) =>
+            (...at: never[]) => {
+              does[String(name)]?.(...at);
+              return pen;
+            },
+        },
+      );
+      return pen;
+    },
+    ink = penOf(marks),
+    ground = penOf({
+      ...marks,
+      fillCircle: (x: number, y: number, r: number) => {
+        flat.circles.push({ x, y, r });
+        flat.ground?.push({ x, y, r });
       },
-    ),
+    }),
     fx = {
       scene: {
         cameras: { main: { worldView: undefined } },
@@ -94,7 +107,7 @@ export function pictured(
       reduced: calm,
       floorSolid: ink,
       floor: ink,
-      ground: ink,
+      ground,
       g: ink,
       solid: ink,
       stand: () => ink,

@@ -29,7 +29,7 @@ import {
 import cells from "../../apps/client/src/boss-skills/sheets/lumiwick.json";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
 import {
-  ON_FLOOR_DRAWING,
+  LEFT_BEHIND,
   type Stage,
 } from "../../apps/client/src/boss-skills/kit/stage";
 import { cast, type Flat, pictured } from "./boss-skills-stage";
@@ -253,7 +253,7 @@ describe("what it stands up", () => {
     expect(falling(true)).toBeLessThan(falling(false) * 0.85);
   });
   it("keeps the stamped seal whole, on top of the wax that fills its circle", () => {
-    const flat = { circles: [], boxes: [] } as Flat;
+    const flat = { circles: [], boxes: [], ground: [] } as Flat;
     for (const age of [0.05, 0.5, 0.9]) {
       const { placed } = draw({}, (s) =>
         drawSealBreak(s, {
@@ -266,7 +266,8 @@ describe("what it stands up", () => {
       const seals = named(placed, "seal");
       expect(seals).toHaveLength(1);
       expect(seals[0].alpha).toBeGreaterThan(0.3);
-      expect(seals[0].depth).toBeGreaterThanOrEqual(ON_FLOOR_DRAWING);
+      // Over its flood (fx.ground), under wax that still burns.
+      expect(seals[0].depth).toBeCloseTo(LEFT_BEHIND, 6);
     }
     pictured(false, { boss: "emberwing", flat }, (s) =>
       drawSealBreak(s, {
@@ -276,7 +277,7 @@ describe("what it stands up", () => {
         kept: {},
       }),
     );
-    expect(flat.circles).toContainEqual({ x: 700, y: 500, r: 140 });
+    expect(flat.ground).toContainEqual({ x: 700, y: 500, r: 140 });
   });
   it("breaks the seal with half the pictures at Low, over all of the same circle", () => {
     const broken = (low: boolean) => {
@@ -302,6 +303,62 @@ describe("what it stands up", () => {
     expect(low.flames).toBeGreaterThan(0);
     expect(low.flames).toBeLessThanOrEqual(high.flames / 2);
     expect(low.seal).toBeLessThan(high.seal);
+  });
+  it("shows wax that still burns on top of what a hit left", () => {
+    const now = { x: 700, y: 500 },
+      hit = (kind: string, more: object, age: number) => ({
+        cast: cast(kind, more),
+        age,
+        landed: 10 - age,
+        kept: {},
+      }),
+      depths = (go: (s: Stage) => void, raid: object, name: string) =>
+        named(draw(raid, go).placed, name).map((p) => p.depth),
+      burning = (raid: object) =>
+        Math.min(...depths((s) => drawBurning(s, waxNow(s)), raid, "p"));
+    const pool = burning({ emberPatches: [patch(now)] }),
+      trail = burning({ emberTrails: [lane] });
+    for (const [left, live] of [
+      [
+        depths(
+          (s) =>
+            drawSealBreak(s, hit("heat-mark", { ...now, radius: 140 }, 0.9)),
+          {},
+          "seal",
+        ),
+        pool,
+      ],
+      [
+        depths(
+          (s) =>
+            sealWarning(s, {
+              ...now,
+              id: 1,
+              radius: 140,
+              startedAt: 9,
+              at: 12,
+            } as never),
+          {},
+          "seal",
+        ),
+        pool,
+      ],
+      [
+        depths(
+          (s) =>
+            drawDive(
+              s,
+              hit("dive-bomb", { x: 300, y: 300, tx: 700, ty: 300 }, 0.5),
+            ),
+          {},
+          "crown",
+        ),
+        trail,
+      ],
+    ] as const) {
+      expect(left).toHaveLength(1);
+      expect(left[0]).toBeLessThan(live);
+    }
   });
   it("lands the dart in a crown at the end of its lane", () => {
     const { placed } = draw({}, (s) =>

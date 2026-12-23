@@ -30,6 +30,12 @@ export interface Put {
 }
 /** Over the painted court, under every mark on the floor (fx.floorSolid). */
 export const LYING = 0.27;
+/**
+ * What a hit left where ground may still hurt (a pool, a burning lane): under
+ * LYING, so what still hurts shows on top of what is over. Its flat colors go
+ * on fx.ground, which is lower yet.
+ */
+export const LEFT_BEHIND = LYING - 0.01;
 /** Lying on what fx.floorSolid drew on the floor (0.28), under all that stands. */
 export const ON_FLOOR_DRAWING = 0.281;
 /** Over the painted court, under the raised pieces on it (an island). */
