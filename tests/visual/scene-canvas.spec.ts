@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
+import { eachFrame } from "./painted-frames";
 
 /**
  * A fighter who wears a wide entrance or victory stands as sharp as any
@@ -292,21 +293,35 @@ test("what a scene throws in front of the fighter goes on past the fighter's can
 });
 
 for (const d of DEVICES)
-  test(`friends join and leave while scenes play, and none is cut or left behind, on an ${d.name}`, async ({
+  test(`friends join and leave while scenes play: no champion blinks, no scene is cut or left behind, on an ${d.name}`, async ({
     browser,
   }) => {
     test.setTimeout(150_000);
     const { context, page, errors } = await open(browser, d, WORN);
-    // After each painted frame: every scene's canvas against its fighter's,
-    // and the opaque pixels on its edges the screen shows.
+    // In each frame, as it is painted: every champion on show is drawn (making room
+    // for a friend resizes its canvas, which empties it), and every scene's
+    // canvas against its fighter's, with the opaque pixels on its edges the
+    // screen shows.
+    await eachFrame(page);
     await page.evaluate(() => {
       const w = window as any;
-      w.__scenes = { frames: 0, most: 0, apart: 0, cut: [] };
-      const read = () => {
+      w.__scenes = { most: 0, apart: 0, cut: [], blank: [] };
+      w.__eachFrame(() => {
         const scenes = [
           ...document.querySelectorAll<HTMLCanvasElement>(".stage-scene"),
         ];
-        w.__scenes.frames += scenes.length ? 1 : 0;
+        for (const c of document.querySelectorAll<HTMLCanvasElement>(
+          ".lobby-party .is-ready > canvas:not(.stage-scene)",
+        )) {
+          // Its body, a little under the canvas's middle.
+          const { data } = c
+            .getContext("2d")!
+            .getImageData(c.width / 2 - 20, c.height * 0.6 - 20, 40, 40);
+          if (!data.some((v, i) => i % 4 === 3 && v > 200))
+            w.__scenes.blank.push(
+              c.parentElement!.dataset.previewChampion ?? "?",
+            );
+        }
         w.__scenes.most = Math.max(w.__scenes.most, scenes.length);
         for (const c of scenes) {
           const box = c.getBoundingClientRect(),
@@ -336,11 +351,7 @@ for (const d of DEVICES)
           line(box.left > 0, "left", 0, 0, 1, ch);
           line(box.right < innerWidth, "right", cw - 1, 0, 1, ch);
         }
-        requestAnimationFrame(() => painted.port2.postMessage(0));
-      };
-      const painted = new MessageChannel();
-      painted.port1.onmessage = read;
-      read();
+      });
     });
     const party = (
       friends: { name: string; character: string; look: object }[],
@@ -380,31 +391,37 @@ for (const d of DEVICES)
       },
     ];
     const scenes = page.locator(".lobby-member-art > .stage-scene"),
+      /** A scene is on now: what follows happens in the middle of it. */
+      midScene = () =>
+        expect(page.locator(".stage-scene").first()).toBeAttached(),
       yours = () =>
         page.evaluate(() => (window as any).__lobbyPreview.play("wave", 2500));
     // Two friends at once; a third joins while they play, and yours plays too.
     await party([ana, bo]);
     await expect(scenes.first()).toBeAttached({ timeout: 40_000 });
     await yours();
+    await midScene();
     await party([ana, bo, cy]);
     await page.waitForTimeout(700);
     // One leaves in the middle of it.
+    await midScene();
     await party([ana, cy]);
     await expect
       .poll(() => page.locator(".stage-scene").count(), { timeout: 40_000 })
       .toBe(0);
     await yours();
-    await page.waitForTimeout(500);
+    await midScene();
     await party([cy]);
     await page.waitForTimeout(300);
+    await midScene();
     await party([]);
     await expect
       .poll(() => page.locator(".stage-scene").count(), { timeout: 20_000 })
       .toBe(0);
     const seen = await page.evaluate(() => (window as any).__scenes);
-    expect(seen.frames).toBeGreaterThan(20);
     expect(seen.most, "scenes at once").toBeGreaterThan(1);
     expect(seen.apart, "px between a scene and its fighter").toBeLessThan(1);
+    expect(seen.blank, "champions gone for a frame").toEqual([]);
     expect(seen.cut).toEqual([]);
     expect(errors).toEqual([]);
     await context.close();
