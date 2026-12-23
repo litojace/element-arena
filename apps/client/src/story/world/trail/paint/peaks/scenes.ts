@@ -69,7 +69,7 @@ export const PEAKS_SCENES = {
   // The Terrace stair, a cold brazier on each side of it.
   terraceStair: [
     far("brazier", -186, 4, 1),
-    far("brazier", 168, 4, 1),
+    far("brazier", 150, 4, 1),
     before("basaltRock", -178, 24, 0.8),
     before("basaltRock", 188, 20, 0.7),
   ],
