@@ -209,7 +209,7 @@ export const FINALE_SHY: Comic = {
               moods: [{ at: TING, mood: "happy" }],
               facing: "left",
               noShadow: true,
-              spot: { x: 50, bottom: -12, height: 50, aside: 0.06 },
+              spot: { x: 50, bottom: -19, height: 50, aside: 0.06 },
             },
             {
               who: "halcyra",
@@ -220,14 +220,14 @@ export const FINALE_SHY: Comic = {
               moods: [{ at: 600, mood: "happy" }],
               facing: "right",
               noShadow: true,
-              spot: { x: 50, bottom: 3.5, height: 66, aside: -0.465 },
+              spot: { x: 50, bottom: -3.5, height: 66, aside: -0.465 },
             },
           ],
           sounds: [
             {
               text: { line: "story.finale.ting" },
               x: 56,
-              bottom: 46,
+              bottom: 40,
               tilt: 4,
               size: "soft",
               at: TING,

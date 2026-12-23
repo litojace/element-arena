@@ -79,7 +79,7 @@ export const FINALE_TUNNEL: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              spot: { x: 44, bottom: 2, height: 58 },
+              spot: { x: 44, bottom: -4, height: 58 },
               noShadow: true,
               // It draws itself in, as small as its voice.
               lean: 5,
@@ -89,7 +89,7 @@ export const FINALE_TUNNEL: Comic = {
               who: "you",
               pose: "idle",
               facing: "left",
-              spot: { x: 66, bottom: 0, height: 62 },
+              spot: { x: 66, bottom: -4, height: 62 },
               noShadow: true,
               beats: [{ at: 2100, pose: "blink" }],
             },

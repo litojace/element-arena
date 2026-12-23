@@ -146,7 +146,7 @@ const asGiants = (): ComicActor[] =>
  * Panel 9, the hall from above: the hunt stands in a ring round the light,
  * looking in, and from 5.2 s turns its back on it, one after another. Seen
  * from up there all are about as tall, and everybody's feet, theirs and the
- * Echoes', are on lines 7 apart.
+ * Echoes', are on lines 6 or 7 apart.
  */
 const OUTWARD = { from: 5200, each: 130, ms: 160 };
 /** The ring's far side, stills of the picture: whom, where, when it turns. */
@@ -230,14 +230,14 @@ const ringAndMiddle = (): ComicActor[] => {
       pose: "idle",
       facing: "up",
       turns: [{ at: at(10), facing: "down" }],
-      spot: { x: 50.5, bottom: 0, height: 24 },
+      spot: { x: 50.5, bottom: 3, height: 24 },
     },
     {
       who: "pyranda",
       pose: "idle",
       facing: "up",
       turns: [{ at: at(3), facing: "down" }],
-      spot: { x: 63, bottom: 7, height: 25 },
+      spot: { x: 63, bottom: 9, height: 25 },
     },
     {
       // Last: it had the rail to draw first.
@@ -246,7 +246,7 @@ const ringAndMiddle = (): ComicActor[] => {
       facing: "up",
       beats: [{ at: 4200, pose: "basic" }],
       turns: [{ at: at(11), facing: "down" }],
-      spot: { x: 38, bottom: 7, height: 25 },
+      spot: { x: 38, bottom: 9, height: 25 },
     },
   ];
 };
@@ -262,22 +262,22 @@ const ECHOES: readonly (readonly [CharacterId, x: number, bottom: number])[] = [
   ["auralynx", 79, 35],
   ["duskveil", 24.5, 28],
   ["coilemur", 74, 28],
-  ["lumoth", 20.5, 21],
-  ["pyranda", 79, 21],
-  ["sunbara", 25.5, 14],
-  ["voltkit", 74.5, 14],
-  ["coilemur", 21, 7],
-  ["duskveil", 79.5, 7],
-  ["auralynx", 26, 0],
-  ["terradon", 73.5, 0],
+  ["lumoth", 20.5, 21.5],
+  ["pyranda", 79, 21.5],
+  ["sunbara", 25.5, 15],
+  ["voltkit", 74.5, 15],
+  ["coilemur", 21, 9],
+  ["duskveil", 79.5, 9],
+  ["auralynx", 26, 3],
+  ["terradon", 73.5, 3],
   ["pyranda", 16.5, 42],
   ["lumoth", 84, 42],
   ["voltkit", 16.5, 28],
   ["terradon", 84.5, 28],
-  ["auralynx", 16, 14],
-  ["sunbara", 84.5, 14],
-  ["duskveil", 16, 0],
-  ["coilemur", 85, 0],
+  ["auralynx", 16, 15],
+  ["sunbara", 84.5, 15],
+  ["duskveil", 16, 3],
+  ["coilemur", 85, 3],
 ];
 const echoesComing = (): ComicActor[] =>
   ECHOES.map(([who, x, bottom], i): ComicActor => ({
