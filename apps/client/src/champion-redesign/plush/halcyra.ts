@@ -296,6 +296,12 @@ const tail = (t: Tones, x: number, turn: number) =>
     )
     .join("");
 
+/** Where a folded wing leaves the body, its top edge sloping out. */
+const onWing = (at: readonly [number, number], turn: number) => ({
+  rest: { at, turn },
+  raised: { at, turn },
+});
+
 export const halcyraPolished: Redesign = {
   palette: {
     light: "#eaf1ff",
@@ -313,6 +319,11 @@ export const halcyraPolished: Redesign = {
     side: { arm: [106, 126], tail: [124, 157] },
     backTail: [100, 157],
   }),
+  shoulders: {
+    // From behind the wings cover them.
+    down: onWing([132, 128], 42),
+    left: onWing([110, 130], 50),
+  },
   castHand: {
     down: { part: "armR", at: [138, 160] },
     left: { part: "armR", at: [98, 148] },

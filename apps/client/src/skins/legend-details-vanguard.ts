@@ -12,6 +12,8 @@ import {
 // Registers the costumes these details are drawn over.
 import {
   hexShieldSpot,
+  mantleSpot,
+  PADS,
   riptideVisor,
   putStaffLamp,
   stoneCirclet,
@@ -21,6 +23,7 @@ import {
   VANGUARD_LOOK,
 } from "./modern-vanguard";
 import { bandFront, skullTop, wrapBandLine } from "./head-fit";
+import { shoulderPads } from "./shoulder-seat";
 
 /**
  * Nova Vanguard: each champion's own headwear and prop, worked up (see
@@ -789,18 +792,19 @@ const DETAILS: Details = {
         ? [-12, -2, 8]
         : [-22, -11, 0, 11, 22];
     const x0 = k.side ? k.C - k.side * 2 : k.C;
+    const { part, y: top } = mantleSpot(k);
     const tips = pts.map((u) => [
       x0 + (k.side ? k.side * u : u),
-      k.T + 15 - Math.abs(u) * 0.25,
+      top + 15 - Math.abs(u) * 0.25,
     ]);
     const facets = tips
       .map(
         ([x, ty]) =>
           k.path(
-            `M${x} ${k.T}L${x} ${ty}L${x + 5.5} ${k.T}Z`,
+            `M${x} ${top}L${x} ${ty}L${x + 5.5} ${top}Z`,
             "#3a7ab066",
             "none",
-          ) + k.line(`M${x} ${k.T + 1}L${x} ${ty - 1.5}`, "#ffffff", 0.8),
+          ) + k.line(`M${x} ${top + 1}L${x} ${ty - 1.5}`, "#ffffff", 0.8),
       )
       .join("");
     const thread =
@@ -869,7 +873,11 @@ const DETAILS: Details = {
           crystal(k.hx - 11, y + 2.5, 9, 0) +
           crystal(k.hx + 11, y + 2.5, 9, 1) +
           crystal(k.hx, y + 1, 15, 2);
-    k.put("flame", facets + thread + tiara);
+    if (part === "flame") k.put(part, facets + thread + tiara);
+    else {
+      k.put(part, facets + thread);
+      k.put("flame", tiara);
+    }
   },
   // Gale Captain: the vane rotor gets a steel cowling, lit blade tips, a
   // gold pennant streaming from a staff above it and a shoulder mount; its
@@ -910,20 +918,20 @@ const DETAILS: Details = {
         )
         .join("") +
       k.rect(x - 4, y + 28, 8, 4, 1.2, GOLD, GOLD_D, 0.6);
-    const fringe = (x: number) =>
-      k.line(
-        Array.from(
-          { length: 6 },
-          (_, i) => `M${x - 6 + i * 2.4} ${k.T + 5}v4.4`,
-        ).join(""),
-        GOLD,
-        1.1,
-      ) + k.path(k.star(x, k.T + 2.5, 1.8, 5), "#ffffff", "none");
-    if (k.back) k.put("flame", rotor(...vaneSpot(k)));
-    else if (k.side)
-      k.put("flame", rotor(...vaneSpot(k)) + fringe(k.C - k.side * 2));
-    else
-      k.put("flame", rotor(...vaneSpot(k)) + fringe(k.L + 5) + fringe(k.R - 5));
+    const fringes = shoulderPads(
+      k,
+      PADS.halcyra,
+      (x, y) =>
+        k.line(
+          Array.from(
+            { length: 6 },
+            (_, i) => `M${x - 6 + i * 2.4} ${y + 5}v4.4`,
+          ).join(""),
+          GOLD,
+          1.1,
+        ) + k.path(k.star(x, y + 2.5, 1.8, 5), "#ffffff", "none"),
+    );
+    k.put("flame", rotor(...vaneSpot(k)) + fringes);
   },
   // Dawn Defender: the sun crown's band engraved and set with rubies
   // between its rays, a light ridge down each ray, and a sunburst round
@@ -1065,6 +1073,7 @@ const DETAILS: Details = {
       [-6, 0, 6]
         .map((u) => rivet(k, x + u, yy + 2.6 - Math.abs(u) * 0.2, 1, STEEL))
         .join("");
+    const rims = shoulderPads(k, PADS.wombolder, pauldron);
     if (k.back)
       k.put(
         "flame",
@@ -1085,7 +1094,7 @@ const DETAILS: Details = {
             rivet(k, k.hx + 21, y - 5, 1.6) +
             rivet(k, k.hx - 2, y - 27, 2) +
             wings(k.hx + 18, y - 14, [-1]),
-        ) + pauldron(k.C - k.side * 2, k.T + 3),
+        ) + rims,
       );
     else
       k.put(
@@ -1099,8 +1108,7 @@ const DETAILS: Details = {
           rivet(k, k.hx + 30, y - 5, 1.6) +
           rivet(k, k.hx, y - 27, 2) +
           wings(k.hx, y - 14, [-1, 1]) +
-          pauldron(k.L + 5, k.T + 3) +
-          pauldron(k.R - 5, k.T + 3),
+          rims,
       );
   },
   // Deepwatch Oracle: a brass sonar bell mounted on top of its dome,
@@ -1227,15 +1235,12 @@ const DETAILS: Details = {
     const leaf = (x: number, yy: number) =>
       k.path(`M${x} ${yy}q6 -4 10 -1q-5 4 -10 1Z`, "#7ac84a", k.ink, 0.5) +
       bud(x - 1, yy - 1, 2.2, 2);
-    if (k.back)
+    const leaves = shoulderPads(k, PADS.pangrove, (x, yy) =>
+      leaf(x - 4, yy + 3),
+    );
+    if (leaves) k.put("flame", leaves);
+    if (k.back && !redesignOf(k.id))
       k.put("scarf", leaf(k.C - 22, k.T + 6) + leaf(k.C + 14, k.T + 6));
-    else
-      k.put(
-        "flame",
-        k.side
-          ? leaf(k.C - k.side * 2 - 4, k.T + 7)
-          : leaf(k.L + 1, k.T + 7) + leaf(k.R - 9, k.T + 7),
-      );
   },
   // Cloud Keeper: a soft band with a raindrop gem on the brow and small
   // cloud puffs at the temples. (Its cloud is drawn with its design.)

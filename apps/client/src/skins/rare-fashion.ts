@@ -76,6 +76,8 @@ const TUCKED: ReadonlySet<CharacterId> = new Set(["sunbara", "glacelle", "cindra
 const tuckIn = (id: CharacterId) => (redesignOf(id) && TUCKED.has(id) ? DRAPE_IN : 0);
 /** How far inside the head's edge a hairpin's blossom sits. */
 const PIN_IN = 3;
+/** How much further out and up it goes where wide-set eyes come under its strands. */
+const PIN_CLEAR: Partial<Record<CharacterId, readonly [number, number]>> = { pangrove: [9, 4] };
 /** How much closer a pack sits to it in profile: its back slopes away under the head. */
 const PACK_IN = 11;
 /** The cloth of a Rare robe and the edge of its sleeves; the field jacket has none. */
@@ -268,11 +270,13 @@ export function rareFashion(
       // Kanzashi: a cluster of blossoms at the side of the head with dangling
       // strands of petals.
       const ks = side ? -side : turnedRound({ id, back }) ? -1 : 1;
-      const ky = Math.max(10, head.top) + (back ? 16 : 14);
+      const [out, up] = (redesignOf(id) && !side && PIN_CLEAR[id]) || [0, 0];
+      const ky = Math.max(10, head.top) + (back ? 16 : 14) - up;
       let kx = head.cx + ks * (side ? 18 : 30);
       if (redesignOf(id) && !side) {
         // Pinned to the head, however narrow a hood is there.
         const [left, right] = headSpan({ id, side, back }, ky);
+        kx += ks * out;
         kx = Math.min(Math.max(kx, left + PIN_IN), right - PIN_IN);
       }
       const blossom = (x: number, y: number, r: number, c: string) =>

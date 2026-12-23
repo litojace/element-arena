@@ -256,6 +256,14 @@ None reads as a copy. The nearest, all from what the champion already is today:
 - Nothing is drawn past the picture's frame (`CREATURE_VIEWBOX`), the ground shadow included:
   a picture made into an image is cut there. `tests/visual/picture-frame.spec.ts` checks every
   look from front, side and back; only a glow's edge fainter than 9% may pass.
+- A costume leaves the face clear: `tests/visual/face-clear.spec.ts` draws every look with and
+  without its pieces and fails on more than 3 square art units changed on the muzzle, mouth or
+  eyes. What belongs on a face (glasses, masks, mics) is named in `tests/visual/face-worn.ts`.
+- Shoulder pads go through `shoulderPads` (`skins/shoulder-seat.ts`): on a redesigned body they
+  lie on the arms, behind the head, along the sleeve (`shoulders` in a design), and stay at the
+  shoulder when an arm is raised.
+- A Mythic's rune print has no plate seams on a redesigned body: one line right across chest,
+  arms and tail read as a cut.
 - Each design sets its own `groundDrop`, so its soles stand on the middle of its shadow
   (`VISUAL_CAST=polished`, `tests/visual/feet-on-shadow.spec.ts` prints the offsets).
 - Look at the moving poses (`comic-poses.ts`) before calling a drawing done: Halcyra's

@@ -191,14 +191,16 @@ function design(id: CharacterId): Design {
         // A pit-wall headset: big cups, a band, a boom mic, a lit cup ring.
         const ey = k.ht + 44,
           span = 46;
+        // The mic hangs by the mouth, which is lower on a redesigned face.
+        const [mic, reach] = redesignOf(k.id) ? [44, 46] : [26, 24];
         const cup = (c: number, i: number) => k.circle(c, ey, 10, "#2a2a36") + k.lume("pulse", `<circle cx="${c}" cy="${ey}" r="7.6" fill="none" stroke="${r.glow}" stroke-width="1.6"/>`, i, r.glow);
         if (k.side) {
           const e = k.hx - k.side * 16;
           k.put("flame", k.line(`M${e} ${ey - 9}Q${e - k.side * 4} ${k.ht} ${e + k.side * 18} ${k.ht + 2}`, "#2a2a36", 4) + cup(e, 0) +
-            k.line(`M${e} ${ey + 8}Q${e + k.side * 6} ${ey + 22} ${e + k.side * 24} ${ey + 24}`, "#2a2a36", 1.6));
+            k.line(`M${e} ${ey + 8}Q${e + k.side * 6} ${ey + mic - 4} ${e + k.side * reach} ${ey + mic - 2}`, "#2a2a36", 1.6));
         } else
           k.put("flame", k.line(`M${k.hx - span} ${ey - 8}C${k.hx - span} ${k.ht - 16} ${k.hx + span} ${k.ht - 16} ${k.hx + span} ${ey - 8}`, "#2a2a36", 4) + cup(k.hx - span, 0) + cup(k.hx + span, 1) +
-            (k.back ? "" : k.line(`M${k.hx - span} ${ey + 8}Q${k.hx - span + 6} ${ey + 24} ${k.hx - span + 26} ${ey + 26}`, "#2a2a36", 1.6)));
+            (k.back ? "" : k.line(`M${k.hx - span} ${ey + 8}Q${k.hx - span + 6} ${ey + mic - 2} ${k.hx - span + 26} ${ey + mic}`, "#2a2a36", 1.6)));
         break;
       }
     }

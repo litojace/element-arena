@@ -3,6 +3,7 @@ import { inPawOr, type PropSpot } from "./arm-seat";
 import { clearOfHead } from "./head-fit";
 import { pastNewHead, tiedRound } from "./head-stretch";
 import { FAR_SHOULDER } from "./one-side";
+import { shoulderPads, type PadPlace } from "./shoulder-seat";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import { DESIGNS, torso, type Design, type Kit } from "./modern-designs";
@@ -85,9 +86,25 @@ export function towerSpot(k: Kit): PropSpot & { w: number } {
   if (k.side) return { part: "body", x: k.C + k.side * 4, y: k.B - 10, w: 7 };
   return { part: "body", x: k.C + (k.back ? -44 : 44), y: k.B - 14, w: 13 };
 }
+/** Where each hero's shoulder pads sit on today's bodies (shoulder-seat.ts). */
+export const PADS = {
+  terradon: { in: 6, down: 3 },
+  halcyra: { in: 5, down: 0 },
+  wombolder: { in: 5, down: 3 },
+  pangrove: { in: 5, down: 4 },
+} satisfies Record<string, PadPlace>;
+/**
+ * Glacelle's mantle of ice points: its layer, its top and its half-width. A redesigned head
+ * hangs over it, so it lies on the body there, a little lower.
+ */
+export const mantleSpot = (k: Kit) =>
+  redesignOf(k.id)
+    ? ({ part: "body", y: k.T + 3, half: k.side ? 13 : 26 } as const)
+    : ({ part: "flame", y: k.T, half: 26 } as const);
 /** Where Halcyra's vane turns: behind the head in profile. */
 export function vaneSpot(k: Kit): [number, number] {
-  if (!k.side) return [k.C + (k.back ? -40 : 56), k.T - 14];
+  if (k.back) return [k.C - 40, k.T - 14];
+  if (!k.side) return [pastNewHead(k, k.C + 56, k.T - 14, 1, 14), k.T - 14];
   const y = k.T - 16;
   return [pastNewHead(k, k.C - k.side * 46, y, -k.side, 11), y];
 }
@@ -892,13 +909,9 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       `<ellipse cx="${x}" cy="${y}" rx="10" ry="5" fill="#5a8a3a" stroke="${k.ink}" stroke-width="0.8"/>` +
       k.circle(x - 4, y - 2, 1.4, "#ffd2e8", "none", 0) +
       k.circle(x + 3, y - 3, 1.2, "#ffffff", "none", 0);
-    if (!k.back)
-      k.put(
-        "flame",
-        k.side
-          ? moss(k.C - k.side * 2, k.T + 3)
-          : moss(k.L + 6, k.T + 3) + moss(k.R - 6, k.T + 3),
-      );
+    // A redesigned Terradon has mossy stone pads of its own on its shoulders.
+    const pads = redesignOf(k.id) ? "" : shoulderPads(k, PADS.terradon, moss);
+    if (pads) k.put("flame", pads);
     // The tower shield at its left side: viewer's right in front, left from behind.
     const tower = (x: number, y: number, w: number) =>
       k.path(
@@ -1205,15 +1218,16 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
         ? [-12, -2, 8]
         : [-22, -11, 0, 11, 22];
     const x0 = k.side ? k.C - k.side * 2 : k.C;
+    const { part, y: top, half } = mantleSpot(k);
     k.put(
-      "flame",
+      part,
       pts
         .map((u, i) => {
           const x = x0 + (k.side ? k.side * u : u);
           return k.lume(
             "twinkle",
             k.path(
-              `M${x - 5.5} ${k.T}L${x} ${k.T + 15 - Math.abs(u) * 0.25}L${x + 5.5} ${k.T}Z`,
+              `M${x - 5.5} ${top}L${x} ${top + 15 - Math.abs(u) * 0.25}L${x + 5.5} ${top}Z`,
               "#8fd8ff",
               k.ink,
               0.8,
@@ -1226,7 +1240,7 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
         (k.back
           ? ""
           : k.path(
-              `M${x0 - 26} ${k.T}Q${x0} ${k.T + 6} ${x0 + 26} ${k.T}`,
+              `M${x0 - half} ${top}Q${x0} ${top + 6} ${x0 + half} ${top}`,
               "none",
               "#dff6ff",
               1.6,
@@ -1251,13 +1265,10 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
         L.glow,
       ),
     );
-    if (!k.back)
-      k.put(
-        "flame",
-        (k.side ? [k.C - k.side * 2] : [k.L + 5, k.R - 5])
-          .map((x) => k.rect(x - 7, k.T, 14, 5, 1.5, "#f2c14e", "#a8823a", 0.7))
-          .join(""),
-      );
+    const boards = shoulderPads(k, PADS.halcyra, (x, y) =>
+      k.rect(x - 7, y, 14, 5, 1.5, "#f2c14e", "#a8823a", 0.7),
+    );
+    if (boards) k.put("flame", boards);
     // The rotor of the vane pack, behind the shoulders.
     const rotor = (x: number, y: number) =>
       `<circle cx="${x}" cy="${y}" r="13" fill="#2a3a6a" stroke="${k.ink}" stroke-width="1"/>` +
@@ -1463,13 +1474,8 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
     const pauldron = (x: number, y: number) =>
       `<ellipse cx="${x}" cy="${y}" rx="11" ry="6.5" fill="#5a5a66" stroke="${k.ink}" stroke-width="1"/>` +
       k.line(`M${x - 8} ${y + 1}Q${x} ${y - 4} ${x + 8} ${y + 1}`, L.glow, 1.2);
-    if (!k.back)
-      k.put(
-        "flame",
-        k.side
-          ? pauldron(k.C - k.side * 2, k.T + 3)
-          : pauldron(k.L + 5, k.T + 3) + pauldron(k.R - 5, k.T + 3),
-      );
+    const pads = shoulderPads(k, PADS.wombolder, pauldron);
+    if (pads) k.put("flame", pads);
     // The marshal's cap: a crown as deep as the head with a peak at the
     // front and a glowing star badge; in profile the peak points forward.
     const y = k.ht + 16;
@@ -1603,14 +1609,9 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
           0.5,
         );
       }).join("");
-    if (!k.back)
-      k.put(
-        "flame",
-        k.side
-          ? thorns(k.C - k.side * 2, k.T + 4, 3)
-          : thorns(k.L + 5, k.T + 4, 3) + thorns(k.R - 5, k.T + 4, 3),
-      );
-    else
+    const pads = shoulderPads(k, PADS.pangrove, (x, y) => thorns(x, y, 3));
+    if (pads) k.put("flame", pads);
+    if (k.back && !redesignOf(k.id))
       k.put(
         "scarf",
         thorns(k.C - 18, k.T + 3, 3) + thorns(k.C + 18, k.T + 3, 3),
