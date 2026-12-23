@@ -5,6 +5,7 @@ import { inFrontOf } from "../../fx-bits/around";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type Shot } from "../../fx-kits";
 import { dust, rocks } from "../../fx-bits/earth";
+import { RUN_LATE, followRun } from "../../fx-bits/run";
 import { roughStone, stoneOf, type StoneTones } from "../../fx-bits/stone";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import type { MoveFx } from "../move";
@@ -167,10 +168,9 @@ function roll(
   const fx = fxFor(scene),
     tones = stoneOf(color),
     // Copied: the game moves the point it hands out.
-    here = (): Pt => ({ ...(at?.() ?? { x: x0, y: y0 }) }),
-    first = here(),
-    rolls = (a.range / Math.max(1, a.speed)) * 1000,
-    total = rolls + LASTS,
+    first: Pt = { ...(at?.() ?? { x: x0, y: y0 }) },
+    run = followRun(a, first, angle, at),
+    total = (a.range / Math.max(1, a.speed) + RUN_LATE) * 1000 + LASTS,
     foot = (p: Pt): Pt => ({ x: p.x, y: p.y + FEET - 5 }),
     path: Scraped[] = [{ ...foot(first), ms: 0, leg: 0, deep: 0.3 }];
   let last = first,
@@ -192,10 +192,10 @@ function roll(
   });
   fx.shake(100, 0.004);
   shot(total, (k) => {
-    const ms = k * total;
-    if (ms <= rolls) {
-      const now = here(),
-        dx = now.x - last.x,
+    const ms = k * total,
+      { end: now, after } = run(ms / 1000);
+    if (after === 0) {
+      const dx = now.x - last.x,
         dy = now.y - last.y;
       if (Math.hypot(dx, dy) >= STRIDE) {
         const dir = Math.atan2(dy, dx),

@@ -5,6 +5,7 @@ import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { startCharge, stopCharge } from "../fx-bits/charges";
 import { SAND, dust, rocks } from "../fx-bits/earth";
+import { RUN_LATE, followRun } from "../fx-bits/run";
 import { SOIL_TONES, heap } from "../fx-bits/soil";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
@@ -287,8 +288,8 @@ export function landslideRuns(
     cos = Math.cos(angle),
     sin = Math.sin(angle),
     charge = startCharge(scene, a, x, y, angle),
-    runs = a.range / Math.max(1, a.speed || 1300),
-    lasts = runs + HEALS,
+    run = followRun(a, { x, y }, angle, follow),
+    lasts = a.range / Math.max(1, a.speed) + RUN_LATE + HEALS,
     back = { angle: angle + Math.PI, spread: 0.9 };
   fx.ultimate(color, 800);
   fx.shake(240, 0.006);
@@ -300,10 +301,10 @@ export function landslideRuns(
     const t = k * lasts;
     if (ended === undefined) {
       // As far as Wombolder is drawn, so the wave never leaves it.
-      const p = follow?.(),
-        ran = p ? (p.x - x) * cos + (p.y - y) * sin : (t / runs) * a.range;
+      const { end, after } = run(t),
+        ran = (end.x - x) * cos + (end.y - y) * sin;
       head = Math.max(head, Math.min(charge.stop, ran));
-      if (charge.hit || t >= runs || head >= charge.stop) ended = t;
+      if (charge.hit || after > 0 || head >= charge.stop) ended = t - after;
     }
     const since = ended === undefined ? 0 : t - ended,
       at = { x: x + cos * head, y: y + sin * head + FEET };

@@ -1,10 +1,9 @@
-import type { Ability } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
+import { RUN_LATE, followRun } from "../../fx-bits/run";
 import { WATER, foamBank } from "../../fx-bits/water";
 import { fxFor, type Fx } from "../../fx-engine";
-import { hash, type Follow, type G } from "../../fx-kits";
-import { INTERPOLATION } from "../../networking/interpolation";
+import { hash, type G } from "../../fx-kits";
 import type { Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { soaked } from "./splat";
@@ -186,43 +185,11 @@ function bowSide(
   );
 }
 
-/**
- * Longest he is still followed after his run should be over, in seconds: an
- * opponent is drawn up to `INTERPOLATION.max` behind his cast.
- */
-const LATE = INTERPOLATION.max + 0.05;
-/**
- * Follows him until he has come to a stop, which the clock can't tell: a slow
- * frame can swallow the end of his run, and an opponent is drawn a moment
- * behind his cast. Called with each frame's time; says where his run has got to and
- * how long ago it ended.
- */
-function runOf(a: Ability, start: Pt, angle: number, at?: Follow) {
-  const runs = a.range / Math.max(1, a.speed);
-  let end = start,
-    before = 0,
-    stopped: number | undefined;
-  return (t: number) => {
-    if (stopped === undefined) {
-      const gone = Math.min(a.range, t * a.speed),
-        // Out of sight, his run ends where he was last seen.
-        now = at ? (at() ?? end) : spot(start, angle, gone, 0),
-        moved = Math.hypot(now.x - end.x, now.y - end.y),
-        // Faster than anyone walks: still dashing.
-        dashes = moved > 0.5 * a.speed * (t - before);
-      end = now;
-      if (t >= runs && (!dashes || t >= runs + LATE)) stopped = t;
-    }
-    before = t;
-    return { end, after: stopped === undefined ? 0 : t - stopped };
-  };
-}
-
 const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
   const fx = fxFor(scene),
-    lasts = a.range / Math.max(1, a.speed) + LATE + DRIES,
+    lasts = a.range / Math.max(1, a.speed) + RUN_LATE + DRIES,
     from = { x, y: y + FEET },
-    run = runOf(a, { x, y }, angle, at);
+    run = followRun(a, { x, y }, angle, at);
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
       { end, after } = run(t),

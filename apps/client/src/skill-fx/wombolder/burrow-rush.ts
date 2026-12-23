@@ -4,6 +4,7 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
 import { startCharge, stopCharge } from "../../fx-bits/charges";
 import { dust, rocks } from "../../fx-bits/earth";
+import { RUN_LATE, followRun } from "../../fx-bits/run";
 import { heap, soilOf, tuft, turfOf } from "../../fx-bits/soil";
 import { roughStone, type StoneTones } from "../../fx-bits/stone";
 import { fxFor, type Fx } from "../../fx-engine";
@@ -101,8 +102,8 @@ function burrow(
     cos = Math.cos(angle),
     sin = Math.sin(angle),
     charge = startCharge(scene, a, x, y, angle),
-    runs = a.range / Math.max(1, a.speed || 1100),
-    lasts = runs + LIES,
+    run = followRun(a, { x, y }, angle, follow),
+    lasts = a.range / Math.max(1, a.speed) + RUN_LATE + LIES,
     from = { x, y: y + FEET - 5 },
     made: number[] = [],
     back = { angle: angle + Math.PI, spread: 0.8 };
@@ -114,11 +115,11 @@ function burrow(
     const t = k * lasts;
     if (!ended) {
       // As far as Wombolder is drawn, so the ridge never runs ahead of it.
-      const p = follow?.(),
-        ran = p ? (p.x - x) * cos + (p.y - y) * sin : (t / runs) * a.range;
+      const { end, after } = run(t),
+        ran = (end.x - x) * cos + (end.y - y) * sin;
       head = Math.max(head, Math.min(charge.stop, ran));
       while (made.length * STEP <= head - 12) made.push(t);
-      if (charge.hit || t >= runs || head >= charge.stop) ended = true;
+      if (charge.hit || after > 0 || head >= charge.stop) ended = true;
     }
     ridge(fx, from, angle, made, t, tones, turf);
     if (ended || fx.reduced) return;
