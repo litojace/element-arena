@@ -39,10 +39,11 @@ The nest's front without its railing, two trial pages: 53 (night) and 46
 `page-*-667.jpg` and `-1280.jpg` are the panels alone; `-words-` the pages
 with their bubbles, English and Vietnamese, at 667x375.
 
-Round of 23 Dec, 11:30 UTC (claude/story-chapter-4 at bcd988222, with the
-shared comic head f690c8d2f, the Echo at 60% 5ed165461, chapter 3 at 08db3e1fb
+Round of 23 Dec, 13:40 UTC (claude/story-chapter-4 at 28773d1bb, with chapter 3
+at 8b8161eb2, the closed Echo branch 3f67cdf9d, account 1's shadows 55c172e50
 and the words agreed in six languages): pages-<language>/ hold all 68 pages in
-six languages at 667x375, English and Vietnamese at 844x390 too. Page 60 is
+six languages at 667x375, English and Vietnamese at 844x390 too.
+shadows/before-after-667.webp: ten pages, before the shadows on the left. Page 60 is
 60-evening-we-find-it. Pages with an Echo: 20, 21 (Mystowl's) and 23
 (Lumoth's and Halcyra's). These replace every older page here.
 feet/before-after-{667,852,1280}-*.jpg: from the round before, the 57 pages
