@@ -131,8 +131,7 @@ export function lavaFloor(
       y,
       alpha,
       (g, alpha) => meltedFloor(g, 0, 0, r, hot, plates, alpha, seed),
-      grown,
-      grown,
+      { wider: grown, higher: grown },
     );
 }
 function meltedFloor(
@@ -305,8 +304,7 @@ function drawBurn(fx: Fx, burn: Burn, alpha: number, hot: number) {
         y,
         share * hot * alpha,
         (g, alpha) => g.fillStyle(color, alpha).fillPoints(edge, true),
-        grown,
-        grown,
+        { wider: grown, higher: grown },
       );
   torn.put(g, burn.soot, x, y, alpha, (g, alpha) =>
     burn.soot.forEach((edge, layer) =>

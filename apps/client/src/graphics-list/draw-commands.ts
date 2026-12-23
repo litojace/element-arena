@@ -213,7 +213,8 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
             y = commands[++i],
             wider = commands[++i],
             higher = commands[++i],
-            share = commands[++i] * alpha;
+            share = commands[++i] * alpha,
+            color = commands[++i];
           if (mesh)
             writeMesh(
               pipeline,
@@ -223,6 +224,7 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
               wider,
               higher,
               share,
+              color,
               shapeMatrix(),
             );
           break;

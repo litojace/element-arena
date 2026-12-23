@@ -191,8 +191,7 @@ function stretched(g: G, s: Standing, alpha: number) {
     s.y,
     alpha,
     (g, alpha) => cluster(g, s, HERE, DRAWN.wide, DRAWN.high, lean, alpha),
-    wider,
-    s.high / DRAWN.high,
+    { wider, higher: s.high / DRAWN.high },
   );
 }
 
