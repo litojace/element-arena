@@ -9,6 +9,13 @@ Seriousness: **WRONG MEANING** (says something else, or breaks an owner
 decision), **UNNATURAL** (read twice, nobody would say it, sounds
 translated, or two names for one thing). Taste alone was dropped.
 
+| Part           | Lines read | Findings kept | Wrong meaning | Unnatural |
+| -------------- | ---------: | ------------: | ------------: | --------: |
+| 1. The story   |      1,543 |            24 |             5 |        19 |
+| 2. The game    |      6,844 |            45 |            20 |        25 |
+| 3. The website |        241 |             8 |             3 |         5 |
+| **Total**      |  **8,628** |        **77** |        **28** |    **49** |
+
 ## Part 1: the story
 
 Read in play order with the speakers from the comic pages, at these heads:
@@ -210,7 +217,7 @@ Vietnamese first, then against the English. The two story areas on main are
 older drafts of what part 1 covers and aren't counted again.
 
 **6,844 lines read, 45 findings kept** (20 wrong meaning, 25 unnatural),
-covering 275 lines. One finding is one fault: a name that is wrong on
+covering 274 lines. One finding is one fault: a name that is wrong on
 eleven lines is one finding with eleven rows. No key is missing in either
 language.
 
@@ -256,8 +263,8 @@ the most confusion.
 
 Things I had marked and could not defend: "CHẠM {n}" (what players really say
 for first to n), "Phòng chờ" (it is the room before a match, not the Lobby),
-"Ghi nhớ tôi", "Qua tầng {n}!", "Món này lạ hoắc à", "Tưa Tua", "Đội Ô", and
-"Mochi Dẻo Quẹo" beside "Mochi Dính".
+"Ghi nhớ tôi", "Qua tầng {n}!", "Món này lạ hoắc à", "Tưa Tua", "Đội Ô",
+"Truyền kỳ" for Legendary (the same on every rarity label), and "Mochi Dẻo Quẹo" beside "Mochi Dính".
 
 ### 25. WRONG MEANING: one skill, two names (Raid and Skills)
 
@@ -459,12 +466,13 @@ for first to n), "Phòng chờ" (it is the room before a match, not the Lobby),
 
 ### 40. WRONG MEANING: the title screen calls the fighters pets
 
-- **Screen:** Title screen, line above the logo
-- **Wrong:** "Pet" is a different thing in this game: the companion you adopt. The first line a new player reads promises a pet battle.
+- **Screen:** Title screen, line above the logo; credits
+- **Wrong:** "Pet" is a different thing in this game: the companion you adopt. The first line a new player reads promises a pet battle. The credits say "sinh vật", the biology word for organisms.
 
-| File and key               | Today                   | New                                |
-| -------------------------- | ----------------------- | ---------------------------------- |
-| front/vi.ts `front.kicker` | Đại chiến pet nguyên tố | Tướng nguyên tố đấu thời gian thực |
+| File and key                      | Today                                           | New                                                     |
+| --------------------------------- | ----------------------------------------------- | ------------------------------------------------------- |
+| front/vi.ts `front.kicker`        | Đại chiến pet nguyên tố                         | Tướng nguyên tố đấu thời gian thực                      |
+| misc/vi.ts `misc.credits.tagline` | Đấu sinh vật thời gian thực từ Elemental Plaza. | Tướng nguyên tố đấu thời gian thực, từ Elemental Plaza. |
 
 ### 41. WRONG MEANING: pet power became "energy"
 
@@ -648,22 +656,20 @@ for first to n), "Phòng chờ" (it is the room before a match, not the Lobby),
 ### 52. UNNATURAL: small things with two names
 
 - **Screen:** Named in each row
-- **Wrong:** One thing, one name: Legendary is "Huyền thoại" in titles and ranks; a rival is "Kình địch"; the friend code's button says "mã kết bạn"; the Plaza's pond is "hồ câu cá"; its boba gives speed, not strength ("tăng lực"); the angler title you win is "Cần Thủ Bậc Thầy"; Gem Rush gems are "đã cất" in one line and "đã gửi" in the next; the daily gift is "Quà mỗi ngày".
+- **Wrong:** One thing, one name: a rival is "Kình địch"; the friend code's button says "mã kết bạn"; the Plaza's pond is "hồ câu cá"; its boba gives speed, not strength ("tăng lực"); the angler title you win is "Cần Thủ Bậc Thầy"; Gem Rush gems are "đã cất" in one line and "đã gửi" in the next; the daily gift is "Quà mỗi ngày".
 
-| File and key                               | Today                                                                                           | New                                                                                               |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| fighters/vi.ts `fighters.rarity.legendary` | Truyền kỳ                                                                                       | Huyền thoại                                                                                       |
-| plaza/vi.ts `plaza.fish.rarity.legendary`  | Truyền kỳ                                                                                       | Huyền thoại                                                                                       |
-| welcome/vi.ts `welcome.rival.beat`         | Bạn hạ được đối thủ truyền kiếp! +{coins} xu                                                    | Bạn hạ được một kình địch! +{coins} xu                                                            |
-| server/vi.ts `server.db.friendCode`        | Không ai có mã bạn bè đó                                                                        | Không ai có mã kết bạn đó                                                                         |
-| server/vi.ts `server.db.ownCode`           | Đó là mã bạn bè của chính bạn                                                                   | Đó là mã kết bạn của chính bạn                                                                    |
-| server/vi.ts `server.plaza.pond`           | Đi tới bờ ao trước nha.                                                                         | Đi tới hồ câu cá trước nha.                                                                       |
-| server/vi.ts `server.plaza.bobaOn`         | Boba tăng lực của bạn vẫn còn hiệu lực.                                                         | Boba tăng tốc của bạn vẫn còn hiệu lực.                                                           |
-| plaza/vi.ts `plaza.fish.title`             | Cần Thủ Đỉnh Cao                                                                                | Cần Thủ Bậc Thầy                                                                                  |
-| match/vi.ts `match.hud.rushLine`           | RUSH · ĐANG CẦM {gems} · ĐÃ GỬI {mine} · ĐỐI THỦ {rival} / {target}                             | RUSH · ĐANG CẦM {gems} · ĐÃ CẤT {mine} · ĐỐI THỦ {rival} / {target}                               |
-| hub/vi.ts `hub.gift.loading`               | Quà hằng ngày đang tải. Đợi xíu rồi thử lại nha.                                                | Quà mỗi ngày đang tải. Đợi xíu rồi thử lại nha.                                                   |
-| raid/ui-vi.ts `raid.picks.title`           | Tướng hợp kèo                                                                                   | Tướng hợp trận này                                                                                |
-| skills/vi.ts `skills.text.skyline-lance`   | Sau một lúc gồng lâu, một ngọn thương hào quang phóng xuyên cả sân. Tường và mồi nhử chặn được. | Sau một lúc gồng lâu, một ngọn thương hào quang phóng xuyên cả sân. Tường và phân thân chặn được. |
+| File and key                             | Today                                                                                           | New                                                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| welcome/vi.ts `welcome.rival.beat`       | Bạn hạ được đối thủ truyền kiếp! +{coins} xu                                                    | Bạn hạ được một kình địch! +{coins} xu                                                            |
+| server/vi.ts `server.db.friendCode`      | Không ai có mã bạn bè đó                                                                        | Không ai có mã kết bạn đó                                                                         |
+| server/vi.ts `server.db.ownCode`         | Đó là mã bạn bè của chính bạn                                                                   | Đó là mã kết bạn của chính bạn                                                                    |
+| server/vi.ts `server.plaza.pond`         | Đi tới bờ ao trước nha.                                                                         | Đi tới hồ câu cá trước nha.                                                                       |
+| server/vi.ts `server.plaza.bobaOn`       | Boba tăng lực của bạn vẫn còn hiệu lực.                                                         | Boba tăng tốc của bạn vẫn còn hiệu lực.                                                           |
+| plaza/vi.ts `plaza.fish.title`           | Cần Thủ Đỉnh Cao                                                                                | Cần Thủ Bậc Thầy                                                                                  |
+| match/vi.ts `match.hud.rushLine`         | RUSH · ĐANG CẦM {gems} · ĐÃ GỬI {mine} · ĐỐI THỦ {rival} / {target}                             | RUSH · ĐANG CẦM {gems} · ĐÃ CẤT {mine} · ĐỐI THỦ {rival} / {target}                               |
+| hub/vi.ts `hub.gift.loading`             | Quà hằng ngày đang tải. Đợi xíu rồi thử lại nha.                                                | Quà mỗi ngày đang tải. Đợi xíu rồi thử lại nha.                                                   |
+| raid/ui-vi.ts `raid.picks.title`         | Tướng hợp kèo                                                                                   | Tướng hợp trận này                                                                                |
+| skills/vi.ts `skills.text.skyline-lance` | Sau một lúc gồng lâu, một ngọn thương hào quang phóng xuyên cả sân. Tường và mồi nhử chặn được. | Sau một lúc gồng lâu, một ngọn thương hào quang phóng xuyên cả sân. Tường và phân thân chặn được. |
 
 ### 53. UNNATURAL: goal lines that stop before the end
 
@@ -896,3 +902,108 @@ for first to n), "Phòng chờ" (it is the room before a match, not the Lobby),
 | --------------------------------------------- | -------------------------------- | -------------------------------------------------- |
 | shop/vi.ts `shop.look.bubble-entrance.text`   | Trôi vào trong bong bóng rồi bụp | Ngồi trong bong bóng bay vào sân, rồi bụp, nhảy ra |
 | shop/vi.ts `shop.pet.pet-quillpup-party.text` | Diện đồ đi tiệc mà chẳng ai mời. | Lúc nào cũng diện đồ đi tiệc, có mời hay không.    |
+
+## Part 3: the website
+
+`apps/site/i18n/vi.json` on main: every line, Vietnamese first, then the
+English. The fighters' data the page shows (`apps/site/vi/data/champions.json`)
+is built from the game's own words and matches them today, so the game's
+findings reach the page when it is built again.
+
+**241 lines read, 8 findings kept** (3 wrong meaning, 5 unnatural), covering
+20 lines.
+
+Overall: the longer paragraphs read well and the names of courts, dens,
+skins and Plaza places match the game. What is off is at the top of the page:
+the title, the headline and one link.
+
+- **Store and legal text:** nothing to report. The App Store button and the
+  install steps read right. If the App Store listing in Vietnamese also says
+  "sinh vật", the owner may want it to follow finding 73.
+- **Dropped on the second pass:** "tụ tập chill" and "hơi bị xịn" (light
+  slang, natural there), "Tuyệt" for Ult on the small key label, "Tích từ
+  thanh Tuyệt chiêu", "quần nhau".
+
+### 70. WRONG MEANING: "Plaza in the blink of an eye"
+
+- **Screen:** Plaza section, label of the facts row
+- **Wrong:** "Trong nháy mắt" is "in the blink of an eye". "At a glance" is a short overview.
+
+| English key           | Today                | New              |
+| --------------------- | -------------------- | ---------------- |
+| The Plaza at a glance | Plaza trong nháy mắt | Sơ lược về Plaza |
+
+### 71. WRONG MEANING: "Thần thoại Hàn" is Korean mythology
+
+- **Screen:** Top of the page, link chips
+- **Wrong:** A Vietnamese reader takes "Thần thoại Hàn…" as "Korean mythology" (Hàn = Korea) and then trips on "Vàng". On the skin cards the dot in "Thần thoại · Hàn Vàng" saves it; here nothing does.
+
+| English key        | Today               | New                    |
+| ------------------ | ------------------- | ---------------------- |
+| Goldmend Mythicals | Thần thoại Hàn Vàng | Bộ Hàn Vàng Thần thoại |
+
+### 72. WRONG MEANING: two skill effects that say something else
+
+- **Screen:** Fighter cards, what a skill does
+- **Wrong:** "Xích lại" alone is "scoot closer"; the quill leashes its target so it can't go far. "Kéo xuống đất" is "drags to the ground", as if the enemy were flying; Grounded means no dash and no jump, and the game calls it "Dính Đất".
+
+| English key | Today         | New           |
+| ----------- | ------------- | ------------- |
+| Leashes     | Xích lại      | Xích mục tiêu |
+| Grounds     | Kéo xuống đất | Dính Đất      |
+
+### 73. UNNATURAL: the fighters are "sinh vật" (organisms)
+
+- **Screen:** Page title, search result, link preview, top of the page
+- **Wrong:** "Sinh vật" is the biology word: "18 sinh vật độc quyền" reads as 18 exclusive organisms. Everywhere else on the page, and in the game, they are "tướng". "Độc quyền" is a monopoly; the English says they are our own designs. Goes with finding 40 (the game's title screen, which says "pet"). The first four are what search engines and shared links show.
+
+| English key                                                 | Today                                                                     | New                                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| TussleTails: real-time creature battles in your browser     | TussleTails: đại chiến sinh vật thời gian thực ngay trên trình duyệt      | TussleTails: tướng nguyên tố đấu thời gian thực ngay trên trình duyệt |
+| Real-time creature battles with your friends: 18 original … | … Đại chiến sinh vật thời gian thực cùng hội bạn: 18 sinh vật độc quyền … | … Đấu thời gian thực cùng hội bạn: 18 tướng nguyên tố độc đáo …       |
+| TussleTails: real-time creature battles                     | TussleTails: đại chiến sinh vật thời gian thực                            | TussleTails: tướng nguyên tố đấu thời gian thực                       |
+| 18 original creatures, 9 elements, live duels, team fights… | … 18 sinh vật độc quyền …                                                 | … 18 tướng nguyên tố độc đáo …                                        |
+| 18 creatures, 9 elements and a lot of clutch plays. Dodge,… | … sinh vật …<br>… cả rổ pha xử lý cực cháy …                              | … tướng …<br>… cả rổ pha xử lý đẹp mắt …                              |
+
+### 74. UNNATURAL: the headline is street slang
+
+- **Screen:** Top of the page, the big heading
+- **Wrong:** "Gánh team, out trình hội bạn": the biggest words on the site are half English slang ("gánh team", "out trình"), what the owner asked to cut. "Gánh team" (carry the team) isn't in the English either. Look at the new line's width in the heading.
+
+| English key           | Today                         | New                   |
+| --------------------- | ----------------------------- | --------------------- |
+| Outplay your friends. | Gánh team, out trình hội bạn. | Thắng đẹp cả hội bạn. |
+
+### 75. UNNATURAL: names the page shares with the game
+
+- **Screen:** Skin cards, pets, raids
+- **Wrong:** Follow findings 49, 51 and 68: the victory item "kết màn" (the page already says "Kết màn Rèm Trời"), the pet's power "năng lực", Comet King "Vua Sao Băng". If those are not taken, leave these.
+
+| English key                                                 | Today                                                           | New                                                             |
+| ----------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Skins with their own entrance and victory, a pet sidekick … | … màn ra sân và màn chiến thắng riêng …                         | … màn ra sân và kết màn riêng …                                 |
+| Comes with its own entrance and victory.                    | Kèm màn ra sân và màn chiến thắng riêng.                        | Kèm màn ra sân và kết màn riêng.                                |
+| Victory for every fighter                                   | Màn chiến thắng cho mọi tướng                                   | Kết màn cho mọi tướng                                           |
+| Powers work against bots, bosses and the Spire, and bots b… | … Sức mạnh thú cưng …                                           | … Năng lực thú cưng …                                           |
+| A prickly pup that bites back for you. Power: Thorns.       | Một bé cún xù gai cắn trả giùm bạn. Sức mạnh: Gai nhọn.         | Một bé cún xù gai cắn trả giùm bạn. Năng lực: Gai nhọn.         |
+| A tiny tortoise that takes the big blows on its shell. Pow… | Một bé rùa tí hon lấy mai đỡ những đòn nặng. Sức mạnh: Hộ thân. | Một bé rùa tí hon lấy mai đỡ những đòn nặng. Năng lực: Hộ thân. |
+| Quillpup in Comet King, on the Shop's Pets stage            | Quillpup mặc Vua Sao Chổi, trên sân khấu Thú cưng của Shop      | Quillpup mặc Vua Sao Băng, trên sân khấu Thú cưng của Shop      |
+
+### 76. UNNATURAL: "mầm non" is a kindergarten
+
+- **Screen:** Pets, Sproutling
+- **Wrong:** "Tinh linh mầm non" is "nursery-school sprite" before it is a seedling. The skill is "Mầm Cây" too.
+
+| English key                                                 | Today                                                               | New                                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| A seedling sprite that hums you back to health. Power: Men… | Một tinh linh mầm non ngân nga hồi máu cho bạn. Sức mạnh: Hồi phục. | Một tinh linh mầm cây ngân nga hồi máu cho bạn. Năng lực: Hồi phục. |
+
+### 77. UNNATURAL: two lines that keep the English shape
+
+- **Screen:** Raids and dens
+- **Wrong:** "1 bài cần giải" is a homework problem; the English is a trick to find. "Chọn căn phòng cho sảnh của bạn chill" (pick the room for your lobby to chill) has a lobby that chills, and has to be read twice.
+
+| English key                                                 | Today                                                       | New                                             |
+| ----------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
+| Every boss has 1 trick to crack. Start with Cragmuff: beat… | … Boss nào cũng có 1 bài cần giải …<br>… dáng chiến thắng … | … Boss nào cũng có 1 mẹo để hạ …<br>… kết màn … |
+| Pick the room your Lobby chills in. 8 dens: 3 free, 3 that… | … Chọn căn phòng cho sảnh của bạn chill. …                  | … Chọn căn phòng làm sảnh cho riêng bạn. …      |
