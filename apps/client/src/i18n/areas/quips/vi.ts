@@ -109,7 +109,7 @@ const lines: Lines<typeof quips> = {
   "quips.auralynx.cage": "Lồng Pha Lê. Không ai ra. Không ai vào.",
   "quips.auralynx.prism": "Bắn Lăng Kính! Chậm lại chút nha bạn.",
   "quips.auralynx.swingWild": "Đánh ẩu là ăn cốc. Luật võ đường.",
-  "quips.auralynx.earTufts": "Tai mình nghe được hết kế hoạch của bạn.",
+  "quips.auralynx.earTufts": "Tai mình nghe được hết kế\u00a0hoạch của bạn.",
   "quips.auralynx.zen": "Mười giây thiền. Rồi, ổn rồi.",
   "quips.auralynx.reflect": "Đòn của bạn, mình phản lại. Cảm ơn nha!",
   "quips.auralynx.purr": "Võ sư không kêu rừ rừ. …Đó không phải rừ rừ.",
@@ -195,7 +195,8 @@ const lines: Lines<typeof quips> = {
   "quips.coilemur.electromagnet": "Nam Châm Điện! Mọi người, ôm tập thể!",
   "quips.coilemur.poof": "Ui, tĩnh điện! Lông mình dựng đứng hết.",
   "quips.coilemur.keys": "Mất chìa khóa. Tìm ra rồi. Dính trên đuôi.",
-  "quips.coilemur.stuckTogether": "Bạn thân hả? Là người mình dính chặt đó hả?",
+  "quips.coilemur.stuckTogether":
+    "Bạn thân hả? Là người mình dính\u00a0chặt đó hả?",
   "quips.coilemur.lemurHop": "Nhảy kiểu vượn cáo! Đi ngang mới chất.",
   "quips.coilemur.huggable": "Sạc đầy pin, và cực kỳ dễ ôm.",
   "quips.coilemur.fasterTail": "Bạn chạy được. Đuôi mình chạy nhanh hơn.",
