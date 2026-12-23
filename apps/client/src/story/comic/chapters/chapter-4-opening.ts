@@ -83,7 +83,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "mid",
               tilt: -15,
-              spot: { x: 35, bottom: 23.4, height: 11.5 },
+              spot: { x: 35, bottom: 24.6, height: 11.5 },
             },
             {
               // Mid-sweep: its broom is in the picture, behind it.
@@ -92,7 +92,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "mid",
               tilt: 17,
-              spot: { x: 41.8, bottom: 26.4, height: 11 },
+              spot: { x: 41.8, bottom: 24.6, height: 11 },
             },
             {
               // On the way home from the Observatory.

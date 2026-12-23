@@ -104,7 +104,9 @@ export const CHAPTER_4_NEST: Comic = {
             },
             {
               who: "astrabun",
-              pose: "victory",
+              // One hop for joy, and down again beside you.
+              pose: "idle",
+              beats: [{ at: 300, pose: "victory" }],
               facing: "down",
               mood: "happy",
               spot: { x: 81, bottom: HEIGHTS_GROUND.bridgeFar, height: 25 },

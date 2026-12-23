@@ -342,7 +342,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
           ms: 5000,
           cues: [
             { at: 200, cue: "breeze" },
-            { at: 3000, cue: "pound", volume: 0.7 },
+            { at: 700, cue: "pound", volume: 0.7 },
           ],
           camera: {
             from: { x: -20, y: 5, zoom: 1.4 },
@@ -352,7 +352,13 @@ export const CHAPTER_4_BRIDGE: Comic = {
           actors: [
             { ...mystowl, moods: [{ at: 400, mood: "focus" }] },
             { ...youByIt, facing: "left" },
-            { ...alone, facing: "down", pounds: [3000] },
+            {
+              ...alone,
+              facing: "down",
+              pounds: [700],
+              // Then it looks up from the mortar, at what Mystowl sees.
+              turns: [{ at: 1700, facing: "left" }],
+            },
           ],
           props: [
             ...NIGHTMARES,
@@ -360,7 +366,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               picture: "heights-mortar-struck",
               spot: MORTAR_SPOT,
-              struck: { picture: "heights-mochi-heap", at: [3000], foot: 41 },
+              struck: { picture: "heights-mochi-heap", at: [700], foot: 41 },
             },
           ],
           bubbles: [

@@ -12,7 +12,7 @@ const nebula: ComicActor = {
   asleep: true,
   facing: "right",
   layer: "mid",
-  spot: { x: 37.4, bottom: 6.4, height: 17 },
+  spot: { x: 37.4, bottom: HEIGHTS_GROUND.observatory, height: 17 },
 };
 /** On the stand, its eye to the telescope. */
 const looking: ComicActor = {

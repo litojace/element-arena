@@ -46,8 +46,10 @@ const nobodysSlept: ComicPanel = {
     {
       who: "auralynx",
       pose: "idle",
-      facing: "right",
+      facing: "left",
       mood: "happy",
+      // Its answer is out there, over the rail.
+      turns: [{ at: 1250, facing: "right" }],
       spot: { x: 49, bottom: HEIGHTS_GROUND.balcony, height: 26 },
       reach: { by: -1.4, at: 1300 },
     },
@@ -90,7 +92,12 @@ const midnightSun: ComicPanel = {
     to: { x: -10, y: -30, zoom: 1.8 },
     ms: 3000,
   },
-  actors: nobodysSlept.actors.map((a) => ({ ...a, reach: undefined })),
+  actors: nobodysSlept.actors.map((a) => ({
+    ...a,
+    facing: "right" as const,
+    turns: undefined,
+    reach: undefined,
+  })),
   props: nobodysSlept.props?.map((p) => ({ ...p, motion: undefined })),
   bubbles: [
     {

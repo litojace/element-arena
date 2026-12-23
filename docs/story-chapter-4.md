@@ -144,6 +144,26 @@ even crest reads as a string of beads. After a change, look at dusk
 (`heights-dusk`), night (`heights-night`), its end (`heights-first-light`) and
 dawn (`heights-dawn`).
 
+## Where feet go, and who looks at whom
+
+`backdrops/dozy-heights-ground.ts` holds one line of feet per place, read off
+the pictures' perspective, with what it stands clear of. Everyone in a row
+takes the same line, "you" too; a new page reads its number from there. A
+figure higher up is up on something: the rope coil, the crate, the perch post,
+the stump, the pond (Lotus floats), the ship, the moon-bed, the stand.
+
+- **The Nest has no railing in front** (the owner, 22 Dec: the group stood on
+  top of the balcony). It runs round the back and the sides and ends at a lamp
+  post each side; the clear strip between the bed and the front edge is where
+  the group sits. `clue-nest` is a small copy of the same picture.
+- **The airship's near side is a picture of its own**, `heights-hull`, drawn
+  over the feet of who is aboard (pages 48 to 50).
+- **Listeners look at who speaks.** Round the table `round({ who, then })` in
+  `chapter-4-table.ts` turns everybody; elsewhere it is `facing` and `turns`.
+  Three look elsewhere on purpose: Astrabun over the edge at the dreams (22),
+  Mystowl away from the table when Auralynx says what is at stake (58), and
+  "you" at your own paw (63).
+
 ## The fountain
 
 `plaza-fountain` is the square, its sky and its floor; the water is props, so
