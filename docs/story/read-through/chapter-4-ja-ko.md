@@ -270,7 +270,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | いつもは平和なプラザで、噴水が一拍とばした。 | _same_ | 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. |
+| caption | いつもは平和なプラザで、噴水が一拍とばした。 | いつもは平和なわが家、プラザで、噴水が一拍とばした。 | 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. | 모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. |
 
 ### The Keeper fight (stage T8), read while dodging
 

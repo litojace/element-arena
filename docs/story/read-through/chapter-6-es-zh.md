@@ -167,7 +167,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Lumoth | _same_ | En toda la noche no se rió. Mira siempre el mismo lugar. | _same_ | 它一整晚都没笑，就一直盯着一个地方。 |
+| Lumoth | En toda la noche no se rió. Mira siempre el mismo lugar. | En toda la noche no soltó ni una risa. Mira siempre el mismo lugar. | _same_ | 它一整晚都没笑，就一直盯着一个地方。 |
 | Lumoth | _same_ | Le pregunté qué hay ahí. Se puso a tararear hasta que me fui. | _same_ | 我问那儿有什么。它就一直哼歌，哼到我走。 |
 
 ### After stage T2 · One Small Light · Cindrake has caught up; somebody says what it means
@@ -625,7 +625,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | fight line | _same_ | Pyranda: ¡Entrega especial! ¡Perdón! | _same_ | Pyranda：特快专递！对不起！ |
 | fight line | _same_ | Cindrake: ¿El brasero? Encendido. Obvio. | _same_ | Cindrake：火盆？点着了。还用说。 |
 | fight line | _same_ | No aterriza si no hay dónde aterrizar. | _same_ | 没有地方落脚，它就不会下来。 |
-| fight line | _same_ | Cindrake: ¡Arriba esa cola! ¡Tú puedes! | _same_ | Cindrake：尾巴翘起来！你可以的！ |
+| fight line | Cindrake: ¡Arriba esa cola! ¡Tú puedes! | Cindrake: ¡Esa llama en alto! ¡Tú puedes! | _same_ | Cindrake：尾巴翘起来！你可以的！ |
 | fight line | _same_ | Cindrake: ¡Camina CONTRA el viento! Hazme caso. | _same_ | Cindrake：顶着风走！信我。 |
 | fight line | _same_ | Cindrake: Otra vez. Ni he entrado en calor. | _same_ | Cindrake：再来。我还没热身呢。 |
 | fight line | _same_ | Lumiwick aterriza. | _same_ | Lumiwick稳稳落地了。 |

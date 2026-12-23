@@ -107,7 +107,7 @@ ko: 제가 처리할게요. 혼자서요.
 = story.ch2.opening.keepUpWithMe | Tidefin
 en: You want to come? Then you'd have to keep up with me.
 vi: Bạn muốn đi cùng hả? Vậy phải theo kịp mình đã.
-es: ¿Quieres venir? Entonces tendrías que seguirme el ritmo.
+es: ¿Quieres venir? Pues vas a tener que seguirme el ritmo.
 zh: 你想一起来？那你得跟得上我才行。
 ja: いっしょに来たい？なら、こっちの速さについてこられないと。
 ko: 같이 가고 싶어요? 그럼 저를 따라올 수 있어야 해요.
@@ -380,9 +380,9 @@ zh: 等等。这团苔藓……在打呼噜？
 ja: 待って。このコケ…いびきかいてる？
 ko: 잠깐만요. 이 이끼… 코 골고 있어요?
 = story.ch2.reeds.theNote | Tidefin
-en: There's a note pinned to the moss. “You owe me a tussle. Terradon.”
-vi: Có mẩu giấy ghim trên rêu: “Bạn già nợ mình một trận giao lưu. Terradon.”
-es: Hay una nota en el musgo: “Me debes un amistoso. Terradon”.
+en: There's a letter pinned to the moss. “You owe me a tussle. Terradon.”
+vi: Có mẩu giấy ghim trên rêu: “Bạn già còn nợ tôi một trận giao lưu đó. Terradon.”
+es: Hay una carta en el musgo: “Me debes un amistoso. Terradon”.
 zh: 苔藓上别着张纸条：“你还欠我一场切磋。Terradon”
 ja: コケにメモが留めてある。「手合わせの約束、まだじゃぞ。Terradon」
 ko: 이끼에 쪽지가 꽂혀 있네요. “나한테 대련 한판 빚졌네. Terradon.”
@@ -511,7 +511,7 @@ ja: ほらみろ。\nよけいひどくなったぞ。
 ko: 봤지?\n너희 때문에 더 나빠졌다.
 = story.ch2.marsh.leftTwo | Glacelle
 en: Tussles leave Echoes behind. That one left two. Tidelotl's half right.
-vi: Giao lưu xong là có Echo ở lại. Trận này để lại hai đứa. Tidelotl đúng một nửa.
+vi: Giao lưu xong là Echo ở lại. Trận này để lại hai đứa. Tidelotl nói đúng một nửa.
 es: Los amistosos dejan Ecos. Ese dejó dos. Tidelotl tiene razón a medias.
 zh: 每次切磋都会留下回响。刚才那场留下了两个。Tidelotl说对了一半。
 ja: 手合わせをするとエコーが残る。今のはふたり。Tidelotlも半分は正しいね。
@@ -686,16 +686,16 @@ ja: 「レ」のキーパーが元の音に戻った。これで二人。残り�
 ko: “레”의 키퍼가 자기 음을 찾았어요. 이제 둘. 다섯이 남았어요.
 == The bottle
 = story.ch2.night.washedIn | caption
-en: A bottle washed in. There's a note inside.
+en: A bottle washed in. There's a letter inside.
 vi: Một cái chai trôi vào bờ. Bên trong có một tờ giấy.
-es: El mar trajo una botella. Adentro hay una nota.
+es: El mar trajo una botella. Adentro hay una carta.
 zh: 一只瓶子漂到了岸边。里面有张纸条。
 ja: 瓶がひとつ流れ着いた。中にメモが入っている。
 ko: 병 하나가 떠밀려 왔어요. 안에 쪽지가 있어요.
 = story.ch2.night.noteToSelf | the letter
 en: Note to self. Last time the Hum slipped, the gardener fixed it. Ask the—
 vi: Tự nhắc mình: lần trước Tiếng Ngân lệch, người làm vườn đã sửa. Nhớ hỏi—
-es: Para no olvidar: la otra vez que falló el Son, lo arregló el jardinero. Ver a—
+es: Para no olvidar: cuando falló el Son, lo arregló el jardinero. Preguntarle al—
 zh: 写给自己：上次共鸣跑调，是园丁修好的。去问——
 ja: 自分へのメモ。前にひびきがずれたとき、直したのは庭師。聞く相手は—
 ko: 나에게 쓰는 메모. 지난번 울림이 어긋났을 때 정원사가 고쳤다. 물어볼 것—
@@ -797,14 +797,14 @@ ko: 왕의 거품 터뜨리기: 한 명당 세 번씩!
 = story.line.c2TidefinHoldStill | Tidefin
 en: Tidefin: Keep mashing! I'm coming!
 vi: Tidefin: Bấm đánh liên tục đi! Mình tới đây!
-es: Tidefin: ¡Sigue dándole al ataque! ¡Ya voy!
+es: Tidefin: ¡No dejes de atacar! ¡Ya voy!
 zh: Tidefin：继续狂按攻击！我来啦！
 ja: Tidefin：攻撃連打を続けて！今行くよ！
 ko: Tidefin: 계속 공격 연타해요! 지금 가요!
 = story.line.c2GlacelleHoldStill | Glacelle
 en: Glacelle: Keep mashing. I'm on it.
 vi: Glacelle: Cứ bấm đánh tiếp đi. Để mình lo.
-es: Glacelle: Sigue dándole al ataque. Yo me encargo.
+es: Glacelle: No dejes de atacar. Yo me encargo.
 zh: Glacelle：继续狂按攻击。交给我。
 ja: Glacelle：攻撃連打を続けて。まかせて。
 ko: Glacelle: 계속 공격 연타해요. 저한테 맡겨요.
@@ -974,7 +974,7 @@ ko: 왕은 모두 나가래요. 남아서 무슨 일인지 알아봐요.
 == What wins the Keeper's stage, its briefing's goal
 = story.win.c2-t8 | goal
 en: Lead Tidelotl's dive onto an island to strand it. Then pop your friends out, and the king.
-vi: Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng của bạn mình, và của nhà vua.
+vi: Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng để cứu đồng đội và nhà vua.
 es: Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey.
 zh: 让Tidelotl搁浅在岛上。然后戳破朋友们的泡泡，还有国王的泡泡。
 ja: Tidelotlを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。
@@ -988,7 +988,7 @@ zh: Tidelotl怕大家离开，就先用水把大家赶走。我们留下来了�
 ja: Tidelotlは水でみんなを追い出した。どうせいなくなるから。でも、みんな残った。
 ko: Tidelotl은 다들 떠날까 봐 물로 먼저 내쫓았어요. 우리는 남았어요.
 = story.sofar.c2.two | Notebook
-en: The wobble isn't from the sea. An old note says: ask the gardener.
+en: The wobble isn't from the sea. An old letter says: ask the gardener.
 vi: Tiếng Ngân rung không phải do biển. Một tờ giấy cũ dặn: hỏi người làm vườn.
 es: El temblor no viene del mar. Un papel viejo dice: pregúntale al jardinero.
 zh: 晃动不是从海里来的。一张旧纸条说：去问园丁。

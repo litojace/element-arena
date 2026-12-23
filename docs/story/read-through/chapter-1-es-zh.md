@@ -67,7 +67,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | Es el Son, la canción de fondo del mundo. Todo sigue su ritmo. | _same_ | 这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着它打拍子。 |
-| Terradon | _same_ | Siete regiones, siete notas. La nuestra es la primera: DO. | _same_ | 七片土地，七个音。我们这儿守的是第一个：“哆”。 |
+| Terradon | Siete regiones, siete notas. La nuestra es la primera: DO. | Siete regiones, siete notas, siete Guardianes. Nuestra nota es la primera: DO. | 七片土地，七个音。我们这儿守的是第一个：“哆”。 | 七片土地，七个音，七只守音兽。我们这儿守的是第一个音：“哆”。 |
 | Wombolder | _same_ | Sí, es la roca de hace rato. Se la pasa durmiendo. | _same_ | 对，就是刚才那块石头。它老爱打盹。 |
 
 ### Plan A · new page, the memory (P2)
@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Mayor Plod | _same_ | Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas. | _same_ | 嘘，小声点！我是村长。这阵子一吵就掉石头。 |
-| Wombolder | Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | Entonces el plan A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | _same_ | 那A计划改走地下。我来挖，你跟上，谁都别放大招。 |
+| Wombolder | Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas. | El plan A va por abajo. Yo cavo, tú me sigues. Sin definitivas: hacen ruido. | 那A计划改走地下。我来挖，你跟上，谁都别放大招。 | 那A计划改走地下。我来挖，你跟上，谁都别放大招，太吵。 |
 | Wombolder | _same_ | …Espera, ¿soy yo? Me veo genial. | _same_ | ……等等，那不是我吗？真有型。 |
 | Wombolder | _same_ | Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón. | _same_ | 哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。 |
 | Wombolder | _same_ | Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo. | _same_ | 它只是个分身。长得像我，打起来也像我，可它不是我。 |
@@ -152,7 +152,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Coach Cocoa | _same_ | ¿Los Ecos? No son monstruos. | _same_ | 回响？它们可不是怪物。 |
-| Coach Cocoa | _same_ | Cada amistoso hace sonar La Spire, esa torre. Y a veces el sonido no se apaga. | _same_ | 每场切磋，远处那座Spire都会跟着响。有时候，那声音就一直停不下来。 |
+| Coach Cocoa | Cada amistoso hace sonar La Spire, esa torre. Y a veces el sonido no se apaga. | Cada amistoso hace sonar la Spire, esa torre. Y a veces el sonido no se apaga. | _same_ | 每场切磋，远处那座Spire都会跟着响。有时候，那声音就一直停不下来。 |
 | Coach Cocoa | _same_ | Eso es un Eco: un amistoso tan bueno que todavía sigue sonando. | _same_ | 那就是回响：有的切磋太精彩，到今天还在响。 |
 
 ### New page before side stage S2, The Undefeated Rump (P8b)
@@ -293,7 +293,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Esa noche, Acorn volvió a tararearle al pozo. | _same_ | 那天夜里，小Acorn又对着井哼了起来。 |
 | caption | _same_ | Esta vez, el pozo respondió tarareando. | _same_ | 这一次，井里哼着歌回应了。 |
-| caption | _same_ | Capítulo 2 · Marea baja · Muy pronto | _same_ | 第2章 · 退潮 · 敬请期待 |
+| caption | Capítulo 2 · Marea baja · Muy pronto | Capítulo 2 · Cuando baja la marea · Muy pronto | _same_ | 第2章 · 退潮 · 敬请期待 |
 
 ### The Keeper fight (stage T8) and the stage rule
 

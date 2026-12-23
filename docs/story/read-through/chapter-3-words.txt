@@ -48,7 +48,7 @@ ja: インク壺ガーデン。灯りはぜんぶ消えている。そして、�
 ko: 잉크병 정원. 등불이 모두 꺼졌어요. 그리고 고양이가 너무 많아요.
 = story.ch3.opening.wait | Tidefin
 en: You find the gardener. I'll wait with the boat.
-vi: Bạn đi tìm người làm vườn đi. Mình ở lại đợi với chiếc thuyền.
+vi: Bạn đi tìm người làm vườn đi. Mình ở lại trông thuyền, đợi bạn.
 es: Tú busca al jardinero. Yo espero aquí, con el bote.
 zh: 你去找园丁。我留下来看船。
 ja: 庭師さがしは任せた。ボートで待ってるね。
@@ -221,7 +221,7 @@ ja: ふう、元の自分だ。
 ko: 휴, 제 얼굴로 돌아왔네요.
 = story.ch3.gardener.oneInTheMaze | Duskveil
 en: You're after a gardener? There's one in the maze. Come on!
-vi: Bạn tìm người làm vườn hả? Trong mê cung có một người đó. Đi thôi!
+vi: Bạn tìm người làm vườn hả? Trong mê cung có một người. Đi thôi!
 es: ¿Buscas a un jardinero? Hay uno en el laberinto. ¡Vamos!
 zh: 你在找园丁？迷宫里就有一位。走吧！
 ja: 庭師を探してるの？迷路にひとりいるよ。行こう！
@@ -279,7 +279,7 @@ ko: 이 고양이들은 Inkpurr 거예요. 이젠 어느 걸 제일 좋아했는
 = story.ch3.maze.title | title
 en: Smudged
 vi: Nhòe Rồi
-es: Tinta corrida
+es: Bordes borrosos
 zh: 晕开了
 ja: にじんでる
 ko: 번졌다
@@ -342,7 +342,7 @@ ja: だから、この係になったの。
 ko: 그래서 등불지기가 됐어요.
 = story.ch3.wick.kettle | Wick
 en: I can light my lamp from the stove. But Echoes love a lit window.
-vi: Mình lấy lửa từ bếp để thắp đèn được. Mà tụi Echo mê cửa sổ sáng đèn lắm.
+vi: Mình thắp đèn bằng lửa bếp được. Mà tụi Echo mê cửa sổ sáng đèn lắm.
 es: Prendo mi lámpara en el fogón. Pero a los Ecos les encanta una ventana con luz.
 zh: 我可以从炉子上借火点灯。可回响最喜欢亮着的窗户了。
 ja: 火は、かまどでもらえるの。でも窓が明るいと、エコーが寄ってきちゃう。
@@ -450,7 +450,7 @@ ja: あれはエコー。昔の手合わせが残していったもの。Inkpurr
 ko: 저건 옛 대련이 남긴 에코예요. Inkpurr의 분신이 아니에요.
 = story.ch3.teahouse.askThem | Mystowl
 en: Let's ask those two to leave. Quietly. No ultimates.
-vi: Tụi mình mời hai bạn đó đi nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu.
+vi: Tụi mình mời hai bạn đó ra ngoài nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu.
 es: Pidámosles a esos dos que se vayan. En silencio. Sin definitivas.
 zh: 我们请那两位出去吧。轻一点。不许放大招。
 ja: あの二人に出てもらおう。静かにね。必殺技はなしで。
@@ -703,7 +703,7 @@ ja: 答えないで。灯りを向けて。影があるのが本物だよ。
 ko: 대답하지 마요. 불을 비춰요. 그림자가 있는 쪽이 진짜예요.
 = story.ch3.yard.litWhatICould | Duskveil
 en: I lit what I could. They keep going out.
-vi: Thắp được cây nào mình thắp rồi. Mà chúng cứ tắt hoài.
+vi: Đèn nào thắp được mình thắp hết rồi. Mà tụi nó cứ tắt hoài.
 es: Encendí los faroles que pude. Pero se apagan a cada rato.
 zh: 能点的我都点上了。可它们老是灭。
 ja: つけられるだけ、つけておいたよ。でも、すぐ消えちゃうんだ。
@@ -921,7 +921,7 @@ ko: …아직은 아니에요.
 == The yawn
 = story.ch3.yawn.bo | Duskveil
 en: Bo—
-vi: Hù—
+vi: H—
 es: Bu—
 zh: 哇——
 ja: ばぁ—
@@ -1176,7 +1176,7 @@ ja: 影を忘れてきちゃった。取り戻しに行こう。
 ko: 그림자를 두고 왔어요. 가서 찾아와요.
 = +story.why.c3-t5 | card
 en: Two loud Echoes. One quiet teahouse. No ultimates.
-vi: Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu.
+vi: Hai Echo ồn ào. Một quán trà yên tĩnh. Đừng dùng tuyệt chiêu.
 es: Dos Ecos ruidosos. Una casa de té tranquila. Sin definitivas.
 zh: 两个吵闹的回响，一间安静的茶馆。不许放大招。
 ja: うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は禁止。
@@ -1199,7 +1199,7 @@ ko: 고양이 수십 마리. 그림자는 하나. 빛을 가져가요.
 = story.win.c3-t8 | goal
 en: Hit the one with a shadow. When every lantern goes out, stop: light it up and stand by it.
 vi: Đánh Inkpurr nào có bóng. Khi đèn tắt hết, ngừng đánh: đem đèn tới, đứng cạnh bạn ấy.
-es: Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él.
+es: Pégale al que tiene sombra. Si se apaga todo, no pegues: llévale luz y no te alejes.
 zh: 打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。
 ja: 影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。
 ko: 그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 멈추고, 빛을 비추며 곁에 있어요.

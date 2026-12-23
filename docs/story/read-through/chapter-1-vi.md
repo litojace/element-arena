@@ -67,14 +67,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | _same_ | Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ. Cả thế giới đều theo nhịp của nó. |
-| Terradon | _same_ | Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ. |
+| Terradon | Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ. | Bảy vùng, bảy nốt, bảy Thú Giữ Nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ. |
 | Wombolder | _same_ | Phải, tảng đá hồi nãy đó. Cụ hay ngủ lắm. |
 
 ### Plan A · new page, the memory (P2)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _same_ | Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy. |
+| Wombolder | Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy. | Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột là núi đúng tông, làng dậy. |
 | Wombolder | _same_ | Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống. |
 
 ### Plan A · page 2
@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Mayor Plod | _same_ | Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó. |
-| Wombolder | Vậy Kế\u00a0hoạch\u00a0A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. |
+| Wombolder | Vậy Kế\u00a0hoạch\u00a0A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Cấm tung tuyệt chiêu. Ồn! |
 | Wombolder | _same_ | …Khoan, kia là tui hả? Nhìn phong độ ghê. |
 | Wombolder | _same_ | À, Echo đó, tức là tiếng vang. Giao lưu thật hăng là để lại Echo. |
 | Wombolder | _same_ | Nó chỉ là bản sao thôi. Mặt y như tui, đánh cũng y như tui, mà không phải tui. |

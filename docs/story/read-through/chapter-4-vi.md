@@ -54,13 +54,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| title | _same_ | Rỉ Ra Rồi |
+| title | Rỉ Ra Rồi | Tràn Ra Rồi |
 | Astrabun | _same_ | Được rồi, bạn bắt được mình. Lát nữa mình kể. Hứa đó. |
 | Mystowl | _same_ | Mọi chuyện mình đều thấy trước rồi. Chỉ trừ— |
 | Mystowl | _same_ | —giấc ngủ này. Khò… |
 | Zest | _same_ | …mạnh nhất… khắp bầu trời… |
-| Mystowl | _same_ | …Giấc mơ của Zest rỉ ra đó. Trong đó ai cũng có sẵn tuyệt chiêu. |
-| Mystowl | _same_ | Mà nó nằm chắn ngay trên cầu. Nên mình phải đi xuyên qua. |
+| Mystowl | …Giấc mơ của Zest rỉ ra đó. Trong đó ai cũng có sẵn tuyệt chiêu. | …Giấc mơ của Zest tràn ra ngoài đó. Trong đó ai cũng có sẵn tuyệt chiêu. |
+| Mystowl | Mà nó nằm chắn ngay trên cầu. Nên mình phải đi xuyên qua. | Mà nó nằm chắn ngay trên cầu. Nên tụi mình phải đi xuyên qua. |
 
 ### After stage T2 · Lost Count
 
@@ -88,7 +88,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | Ở rìa thị trấn, Dew trông nom giấc mơ đẹp của mọi người. |
 | Dew | _same_ | Mấy giấc mơ đẹp— |
 | Dew | _same_ | —bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên. |
-| Dew | _same_ | Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó. |
+| Dew | Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó. | Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao do trận giao lưu cũ để lại đó. |
 | Dew | _same_ | Bạn mang mấy giấc mơ về giùm mình nha? |
 | Astrabun | _same_ | Đừng nhìn xuống. Mình thì lúc nào cũng nhìn. |
 
@@ -96,7 +96,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Dew | _same_ | Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ. |
+| Dew | Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ. | Đủ năm giấc mơ! Giấc này của mình. Mơ thấy mình dậy đúng giờ. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -190,7 +190,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Astrabun | _same_ | Ăn thử đi. Bánh mochi đó. |
 | Astrabun | _same_ | Không có ý gì đâu. Chỉ là món ngon thôi. |
-| caption | _same_ | Suốt mấy tuần, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng. |
+| caption | Suốt mấy tuần, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng. | Mấy tuần rồi, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng. |
 
 ### After stage T8 · the one it can't shake
 
@@ -212,7 +212,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| lettering | _same_ | FA~ |
+| lettering | FA~ | PHA~ |
 | caption | _same_ | Mọi người tỉnh dậy cùng lúc. Ai cũng nói mình chỉ nhắm mắt một chút thôi. |
 | caption | _same_ | Ở khu vườn, Duskveil hù cho xong tiếng “Hù”. Chẳng còn ai ở đó. |
 
@@ -220,7 +220,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | _same_ | Thú Giữ Nốt FA đã đúng nốt trở lại. Được bốn rồi. Còn ba. |
+| caption | Thú Giữ Nốt FA đã đúng nốt trở lại. Được bốn rồi. Còn ba. | Thú Giữ Nốt PHA đã đúng nốt trở lại. Được bốn rồi. Còn ba. |
 
 ### Four Clues · four clues (new first page)
 
@@ -239,7 +239,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Tidefin | _same_ | Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao? |
-| Auralynx | _same_ | Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết. |
+| Auralynx | Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết. | Thì tới một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết. |
 | Wombolder | _same_ | …Không nghe gì hết? Một chút cũng không? |
 
 ### Four Clues · it gets its name
@@ -270,7 +270,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | _same_ | Còn ở Plaza, nơi chưa bao giờ có gì trục trặc, đài phun nước lỡ một nhịp. |
+| caption | Còn ở Plaza, nơi chưa bao giờ có gì trục trặc, đài phun nước lỡ một nhịp. | Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp. |
 
 ### The Keeper fight (stage T8), read while dodging
 

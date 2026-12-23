@@ -203,7 +203,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | lettered sound | _same_ | ĐÔ |
 | lettered sound | _same_ | RÊ |
 | lettered sound | _same_ | MI |
-| lettered sound | _same_ | FA |
+| lettered sound | FA | PHA |
 | lettered sound | _same_ | SON |
 | lettered sound | _same_ | LA |
 | lettered sound | _same_ | SI |
@@ -264,7 +264,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cragmuff | _same_ | Bé chưa biết chỗ của mình ở đâu. Chỉ cho bé đi. |
+| Cragmuff | Bé chưa biết chỗ của mình ở đâu. Chỉ cho bé đi. | Bé chưa biết chỗ của mình ở đâu. Chỉ đường cho bé đi. |
 | Fizz | _same_ | TẤT CẢ CÙNG CHƠI! MỖI ĐỨA MỘT NỐT! |
 | Crackle | _same_ | …Rồi chừa ra một chỗ trống. |
 

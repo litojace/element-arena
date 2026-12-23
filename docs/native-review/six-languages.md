@@ -20,7 +20,7 @@ what a player would misread.
 | Language | New line                                                        |
 | -------- | --------------------------------------------------------------- |
 | en       | Couldn't load your stars. Here's the map without them for now.  |
-| vi       | Chưa tải được sao của bạn. Tạm xem bản đồ không có sao nha.     |
+| vi       | Chưa tải được sao của bạn. Bản đồ tạm thời chưa hiện sao.       |
 | es       | No se cargaron tus estrellas. Por ahora el mapa sale sin ellas. |
 | zh-Hans  | 星星没加载出来，地图上暂时看不到它们。                          |
 | ja       | スターを読み込めなかったので、今はスターなしのマップを表示中。  |

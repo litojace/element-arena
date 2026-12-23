@@ -357,7 +357,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | lettered sound | _same_ | DO~ | _same_ | 哆~ |
-| caption | _same_ | En todas partes, a la vez, se acabaron las muecas. | _same_ | 到处都一样。就在同一刻，大家紧皱的眉头都松开了。 |
+| caption | En todas partes, a la vez, se acabaron las muecas. | En todas partes, a la vez, todo el mundo dejó de hacer muecas. | _same_ | 到处都一样。就在同一刻，大家紧皱的眉头都松开了。 |
 | Spike | _same_ | Ahhh. Conque ESA silla era para el bebé. | _same_ | 哦——原来那把椅子是它的。 |
 
 ### c8.bump · nobody-move

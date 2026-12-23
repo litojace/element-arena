@@ -218,12 +218,12 @@ zh: 这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着�
 ja: これが「ひびき」。いつも、どこでも流れてる歌。世界じゅうが、これに合わせて動く。
 ko: 이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰.
 = story.ch1.planA.ourNote | Terradon
-en: Seven lands, seven notes. Ours is the first one: DO.
-vi: Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.
-es: Siete regiones, siete notas. La nuestra es la primera: DO.
-zh: 七片土地，七个音。我们这儿守的是第一个：“哆”。
-ja: 土地は七つ、音も七つ。ここが守るのは最初の音、「ド」じゃ。
-ko: 일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지.
+en: Seven lands, seven notes, seven Keepers. Ours is the first note: DO.
+vi: Bảy vùng, bảy nốt, bảy Thú Giữ Nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.
+es: Siete regiones, siete notas, siete Guardianes. Nuestra nota es la primera: DO.
+zh: 七片土地，七个音，七只守音兽。我们这儿守的是第一个音：“哆”。
+ja: 土地は七つ、音も七つ、キーパーも七人。ここが守るのは最初の音、「ド」じゃ。
+ko: 일곱 고장에 음도 일곱, 키퍼도 일곱. 여기는 그 첫 음, “도”를 맡았지.
 = story.ch1.planA.itNaps | Wombolder
 en: Yep, that's the rock from before. It naps a lot.
 vi: Phải, tảng đá hồi nãy đó. Cụ hay ngủ lắm.
@@ -234,7 +234,7 @@ ko: 맞아, 아까 그 바위야. 툭하면 낮잠을 자.
 == Plan A · new page, the memory (P2)
 = story.ch1.planA.theKeeper | Wombolder
 en: Cragmuff is DO's Keeper. One headbutt a morning tunes the mountain and wakes us.
-vi: Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy.
+vi: Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột là núi đúng tông, làng dậy.
 es: Cragmuff es el Guardián del DO. Con un cabezazo diario lo afina y nos despierta.
 zh: Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。
 ja: Cragmuffは「ド」を守るキーパー。毎朝の頭突きで山の音が合って、村も目を覚ます。
@@ -298,12 +298,12 @@ zh: 嘘，小声点！我是村长。这阵子一吵就掉石头。
 ja: お静かに。村長のPlodです。大きな音を立てると、岩が落ちてきます。
 ko: 조용히 해 주세요. 시끄러우면 바위가 떨어져요. 아, 저는 촌장이에요.
 = story.ch1.shh.underground | Wombolder
-en: Then Plan A goes underground. I dig, you follow, and no ultimates.
-vi: Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu.
-es: Entonces el plan A va por abajo. Yo cavo, tú me sigues. Y sin definitivas.
-zh: 那A计划改走地下。我来挖，你跟上，谁都别放大招。
-ja: じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなしね。
-ko: 그럼 플랜 A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지!
+en: Then Plan A goes underground. I dig, you follow, and no ultimates. Too loud.
+vi: Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Cấm tung tuyệt chiêu. Ồn!
+es: El plan A va por abajo. Yo cavo, tú me sigues. Sin definitivas: hacen ruido.
+zh: 那A计划改走地下。我来挖，你跟上，谁都别放大招，太吵。
+ja: じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなし、うるさいから。
+ko: 그럼 플랜 A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지, 시끄러워!
 = story.ch1.shh.isThatMe | Wombolder
 en: …Wait, is that me? I look great.
 vi: …Khoan, kia là tui hả? Nhìn phong độ ghê.
@@ -509,7 +509,7 @@ ko: 에코요? 괴물이 아니에요.
 = story.ch1.coach.spire | Coach Cocoa
 en: Every tussle rings the Spire, that tower over there. Some never stop ringing.
 vi: Trận giao lưu nào cũng vang tới ngọn Spire đằng kia. Có trận vang mãi.
-es: Cada amistoso hace sonar La Spire, esa torre. Y a veces el sonido no se apaga.
+es: Cada amistoso hace sonar la Spire, esa torre. Y a veces el sonido no se apaga.
 zh: 每场切磋，远处那座Spire都会跟着响。有时候，那声音就一直停不下来。
 ja: 手合わせのたび、遠くのSpireが鳴る。たまに、その音がいつまでも鳴りやまない。
 ko: 대련할 때마다 저 멀리 Spire 탑이 울려요. 가끔은 그 소리가 멈추지 않죠.
@@ -952,7 +952,7 @@ ko: 이번에는 우물이 흥얼거리며 대답했어요.
 = story.ch1.oneNight.next | caption
 en: Chapter 2 · Tide's Out · Coming soon
 vi: Chương 2 · Lúc Triều Rút · Sắp ra mắt
-es: Capítulo 2 · Marea baja · Muy pronto
+es: Capítulo 2 · Cuando baja la marea · Muy pronto
 zh: 第2章 · 退潮 · 敬请期待
 ja: 第2章 · 潮が引くとき · 近日公開
 ko: 2장 · 썰물 · 곧 공개

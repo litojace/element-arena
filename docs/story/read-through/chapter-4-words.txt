@@ -128,7 +128,7 @@ ko: 저 잡으면 설명해 줄게요!
 == After stage T1 · It Leaked
 = story.ch4.roof.title | title
 en: It Leaked
-vi: Rỉ Ra Rồi
+vi: Tràn Ra Rồi
 es: Se escapó
 zh: 漏出来了
 ja: もれてきた
@@ -163,14 +163,14 @@ ja: …最強…空でいちばん…
 ko: …제일 세다… 온 하늘에서…
 = story.ch4.roof.itLeaked | Mystowl
 en: …That's Zest's dream. It leaked. Everyone's ultimate is ready in there.
-vi: …Giấc mơ của Zest rỉ ra đó. Trong đó ai cũng có sẵn tuyệt chiêu.
+vi: …Giấc mơ của Zest tràn ra ngoài đó. Trong đó ai cũng có sẵn tuyệt chiêu.
 es: …Ese sueño es de Zest. Se escapó. Ahí todos tienen lista su definitiva.
 zh: ……那是Zest的梦，漏出来了。在里面，谁的大招都是满的。
 ja: …Zestの夢だ。もれてきてる。あの中なら、誰でも必殺技がすぐ使える。
 ko: …Zest의 꿈이 새어 나왔네요. 저 안에선 다들 궁극기가 준비돼 있어요.
 = story.ch4.roof.onTheBridge | Mystowl
 en: And it's sitting on our bridge. So we go through.
-vi: Mà nó nằm chắn ngay trên cầu. Nên mình phải đi xuyên qua.
+vi: Mà nó nằm chắn ngay trên cầu. Nên tụi mình phải đi xuyên qua.
 es: Y está justo en nuestro puente. Así que lo cruzamos por dentro.
 zh: 它正好堵在我们的桥上。那就从里面穿过去。
 ja: しかも、橋の真ん中に居座ってる。だから、中を通っていこう。
@@ -264,7 +264,7 @@ ja: —逃げちゃう。ごめんね。いつもは早起きなの。
 ko: —도망가요. 미안해요. 원래는 일찍 일어나는데요.
 = story.ch4.edge.echoesToo | Dew
 en: And Echoes are chasing them. The copies our old tussles leave.
-vi: Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó.
+vi: Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao do trận giao lưu cũ để lại đó.
 es: Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos.
 zh: 而且回响正在追它们，就是以前切磋留下来的那种分身。
 ja: しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。
@@ -286,7 +286,7 @@ ko: 아래 보지 마요. 저는 맨날 보지만요.
 == After side stage S1
 = story.ch4.edge.allFive | Dew
 en: All five! This one's mine. It's about waking up on time.
-vi: Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ.
+vi: Đủ năm giấc mơ! Giấc này của mình. Mơ thấy mình dậy đúng giờ.
 es: ¡Los cinco! Este es mío: sueño que me despierto a tiempo.
 zh: 五个都在！这个是我的，梦见自己准时醒来。
 ja: 五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。
@@ -604,7 +604,7 @@ ja: べつに意味はないよ。ただ、おいしいだけ。
 ko: 별 뜻은 없어요. 그냥 맛있는 거예요.
 = story.ch4.morning.firstInWeeks | caption
 en: It was the first thing it had eaten in weeks that wasn't a nightmare.
-vi: Suốt mấy tuần, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng.
+vi: Mấy tuần rồi, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng.
 es: Era lo primero que comía en semanas que no fuera una pesadilla.
 zh: 好几个星期以来，它第一次吃到不是噩梦的东西。
 ja: 悪い夢じゃないものを食べるのは、何週間ぶりだろう。
@@ -656,7 +656,7 @@ ko: 비행선을 기다렸어요. 그러다 배가 고파졌고요.
 == After stage T8 · the note
 = story.ch4.morning.note | lettering
 en: FA~
-vi: FA~
+vi: PHA~
 es: FA~
 zh: 发~
 ja: ファ〜
@@ -678,7 +678,7 @@ ko: 정원에서는 Duskveil이 “왁”을 끝까지 했어요. 아무도 없�
 == The count · its own page, the seven lights
 = story.ch4.noteBack | caption
 en: FA's Keeper is back in tune. Four so far. Three to go.
-vi: Thú Giữ Nốt FA đã đúng nốt trở lại. Được bốn rồi. Còn ba.
+vi: Thú Giữ Nốt PHA đã đúng nốt trở lại. Được bốn rồi. Còn ba.
 es: El Guardián del FA volvió a afinar. Van cuatro. Faltan tres.
 zh: “发”的守音兽找回了音。这是第四只，还有三只。
 ja: 「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。
@@ -743,7 +743,7 @@ ja: ひびきのずれが、もっとひどくなったら？
 ko: 울림이 계속 나빠지면요?
 = story.ch4.evening.hearNothing | Auralynx
 en: Then one day you tussle somebody, and hear nothing.
-vi: Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.
+vi: Thì tới một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.
 es: Entonces, un día chocarás con alguien y no oirás nada.
 zh: 那总有一天，你跟人切磋，却再也听不见对方的音。
 ja: いつか、誰かと手合わせしても、何も聞こえなくなる。
@@ -823,12 +823,12 @@ ja: …今、真夜中だよね。なんであっちだけ、お日さまが出�
 ko: …지금 한밤중이잖아. 저긴 왜 해가 쨍쨍해?
 == Home
 = story.ch4.evening.missedABeat | caption
-en: Back at the Plaza, where nothing ever goes wrong, the fountain missed a beat.
-vi: Còn ở Plaza, nơi chưa bao giờ có gì trục trặc, đài phun nước lỡ một nhịp.
-es: Y en la Plaza, donde nunca falla nada, la fuente perdió un compás.
-zh: 而在广场，那个从不出岔子的地方，喷泉漏了一拍。
-ja: いつもは平和なプラザで、噴水が一拍とばした。
-ko: 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.
+en: Home at the Plaza, where nothing ever goes wrong, the fountain missed a beat.
+vi: Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp.
+es: Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió un compás.
+zh: 而在大家的家，那个从不出岔子的广场，喷泉漏了一拍。
+ja: いつもは平和なわが家、プラザで、噴水が一拍とばした。
+ko: 모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.
 == The Keeper fight (stage T8), read while dodging
 = story.encore.c4-t8 | label
 en: Snoozaku hits nearly twice as hard here. No coins, just glory.

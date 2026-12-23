@@ -270,7 +270,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | Y en la Plaza, donde nunca falla nada, la fuente perdió un compás. | _same_ | 而在广场，那个从不出岔子的地方，喷泉漏了一拍。 |
+| caption | Y en la Plaza, donde nunca falla nada, la fuente perdió un compás. | Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió un compás. | 而在广场，那个从不出岔子的地方，喷泉漏了一拍。 | 而在大家的家，那个从不出岔子的广场，喷泉漏了一拍。 |
 
 ### The Keeper fight (stage T8), read while dodging
 

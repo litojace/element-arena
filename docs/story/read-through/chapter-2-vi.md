@@ -129,7 +129,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Tidefin | _same_ | Khoan. Đám rêu này… đang ngáy hả? |
-| Tidefin | _same_ | Có mẩu giấy ghim trên rêu: “Bạn già nợ mình một trận giao lưu. Terradon.” |
+| Tidefin | Có mẩu giấy ghim trên rêu: “Bạn già nợ mình một trận giao lưu. Terradon.” | Có mẩu giấy ghim trên rêu: “Bạn già còn nợ tôi một trận giao lưu đó. Terradon.” |
 | Mossloth | _same_ | Tới trận kêu mình dậy… hoặc trận sau nữa. |
 | Tidefin | _same_ | Với lại, nước đang nuốt mấy cây con của bạn kìa. |
 | Mossloth | _same_ | Rồi nó tự ổn thôi. Cái gì rồi cũng lớn lên mà. |
@@ -167,7 +167,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _same_ | Hạ được một đứa Echo rồi! |
 | Tidefin | _same_ | …Khoan. Sao giờ thành hai đứa? |
 | on the bubble | _same_ | THẤY CHƯA?\nCÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN. |
-| Glacelle | _same_ | Giao lưu xong là có Echo ở lại. Trận này để lại hai đứa. Tidelotl đúng một nửa. |
+| Glacelle | Giao lưu xong là có Echo ở lại. Trận này để lại hai đứa. Tidelotl đúng một nửa. | Giao lưu xong là Echo ở lại. Trận này để lại hai đứa. Tidelotl nói đúng một nửa. |
 
 ### Before stage T8 · it's practicing (new comic)
 
@@ -306,7 +306,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | _same_ | Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng của bạn mình, và của nhà vua. |
+| goal | Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng của bạn mình, và của nhà vua. | Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng để cứu đồng đội và nhà vua. |
 
 ### The Notebook, "So far"
 

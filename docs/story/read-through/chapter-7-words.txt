@@ -363,7 +363,7 @@ ko: 음은 일곱. 속성은 아홉. 두 개가 모자라요. …저만 이상�
 == After stage T2 · Listen · missing-word
 = story.ch7.listen.lastWord | Auralynx
 en: And even then, the Hum's a sentence missing its last word.
-vi: Mà có đủ bảy nốt đi nữa, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.
+vi: Mà dù có đủ bảy nốt, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.
 es: Y aun con las siete, el Son es una frase a la que le falta la última palabra.
 zh: 就算七个音都响，共鸣还是像一句话少了最后一个词。
 ja: 七つそろっても、ひびきはまだ、最後のひとことが出てこない感じなんだ。
@@ -1410,7 +1410,7 @@ ja: 車庫の屋根にエコーがふたり。どいてもらって、電車を�
 ko: 에코 둘이 차고 지붕에 있어요. 물리치고 전차를 움직여요.
 = story.why.c7-t5 | card
 en: An Echo guards the way with the Twins' trick. Mind the marks.
-vi: Echo chặn đường biết chiêu của Cặp Song Sinh. Để ý dấu dương, âm.
+vi: Echo chặn đường biết chiêu Cặp Song Sinh. Để ý dấu dương, âm.
 es: Un Eco cierra el paso con el truco de los Gemelos. Ojo al signo.
 zh: 一个回响用双子的招数拦路。留意正负标记。
 ja: エコーが双子の技で道をふさいでいる。印に気をつけて。

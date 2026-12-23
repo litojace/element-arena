@@ -28,7 +28,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | caption | _same_ | Vườn Nghiên Mực. Đèn lồng tắt hết. Và mèo ở đâu ra mà nhiều quá. |
-| Tidefin | _same_ | Bạn đi tìm người làm vườn đi. Mình ở lại đợi với chiếc thuyền. |
+| Tidefin | Bạn đi tìm người làm vườn đi. Mình ở lại đợi với chiếc thuyền. | Bạn đi tìm người làm vườn đi. Mình ở lại trông thuyền, đợi bạn. |
 | Tidefin | _same_ | …Đang đợi nè. Nhìn mình đi. Mình đang đợi. |
 
 ### Opening · the last flame
@@ -77,7 +77,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Duskveil | _same_ | Phù. Mình lại là mình rồi. |
-| Duskveil | _same_ | Bạn tìm người làm vườn hả? Trong mê cung có một người đó. Đi thôi! |
+| Duskveil | Bạn tìm người làm vườn hả? Trong mê cung có một người đó. Đi thôi! | Bạn tìm người làm vườn hả? Trong mê cung có một người. Đi thôi! |
 | Duskveil | _same_ | Đi sát đèn của mình nha. Trong này ai cũng lạc hết. |
 | Shadopus | _same_ | Chính cái mê cung cũng bị lạc luôn mà. |
 | Shadopus | _same_ | Xin lỗi, bạn là người làm vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân? |
@@ -104,7 +104,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Người Thắp Đèn |
 | Wick | _same_ | Mình là người thắp đèn. Mình sợ bóng tối. |
 | Wick | _same_ | Vì vậy mình mới làm người thắp đèn. |
-| Wick | _same_ | Mình lấy lửa từ bếp để thắp đèn được. Mà tụi Echo mê cửa sổ sáng đèn lắm. |
+| Wick | Mình lấy lửa từ bếp để thắp đèn được. Mà tụi Echo mê cửa sổ sáng đèn lắm. | Mình thắp đèn bằng lửa bếp được. Mà tụi Echo mê cửa sổ sáng đèn lắm. |
 | Wick | _same_ | Bạn canh cửa sổ giùm mình được không? Một lúc thôi. |
 
 ### After side stage S1
@@ -134,7 +134,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mystowl | _same_ | Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà. |
 | Old Plum | _same_ | Già đợi ly trà này chín ngày rồi. Giờ lại còn có người hát nữa. |
 | Mystowl | Đó là Echo do mấy trận cũ để lại. Không phải bản sao của Inkpurr. | Đó là Echo do mấy trận giao lưu cũ để lại. Không phải bản sao của Inkpurr. |
-| Mystowl | _same_ | Tụi mình mời hai bạn đó đi nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu. |
+| Mystowl | Tụi mình mời hai bạn đó đi nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu. | Tụi mình mời hai bạn đó ra ngoài nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu. |
 
 ### After stage T5 · one hint
 
@@ -209,7 +209,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | copy | _same_ | —Sân Đèn Lồng. |
 | copy | _same_ | Ngươi tìm đứa nào trong bọn ta? |
 | Shadopus, a whisper | _same_ | Đừng trả lời. Rọi đèn đi. Đứa nào có bóng mới là thật. |
-| Duskveil | _same_ | Thắp được cây nào mình thắp rồi. Mà chúng cứ tắt hoài. |
+| Duskveil | Thắp được cây nào mình thắp rồi. Mà chúng cứ tắt hoài. | Đèn nào thắp được mình thắp hết rồi. Mà tụi nó cứ tắt hoài. |
 | Duskveil | _same_ | Hù. |
 | copies | _same_ | …Dễ thương ghê. |
 
@@ -279,7 +279,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Duskveil | _same_ | Hù— |
+| Duskveil | Hù— | H— |
 | Matcha | _same_ | Trà xong rồi n— |
 | caption | _same_ | Từ đám mây phía bắc, một cái ngáp tràn tới. Không ai nói hết câu được. |
 
@@ -330,7 +330,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Canh cửa sổ trong lúc Wick thắp đèn. |
 | card | _same_ | Trên mái có Echo! Thắng rồi thì tìm con mèo không cười. |
 | card | _same_ | Bạn để quên cái bóng của mình rồi. Đi lấy lại thôi. |
-| card | _same_ | Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu. |
+| card | Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu. | Hai Echo ồn ào. Một quán trà yên tĩnh. Đừng dùng tuyệt chiêu. |
 | card | _same_ | Một Echo chắn cổng Sân Đèn Lồng. Đứng ở mấy ô sáng nha. |
 | card | _same_ | Mấy chục con mèo. Một cái bóng. Nhớ đem đèn. |
 

@@ -30,7 +30,7 @@ decisions and the Vietnamese before and after.
 | the gardener                   | người làm vườn                   | el jardinero           | 园丁                | 庭師                       | 정원사              |
 | lanterns                       | đèn, đèn lồng                    | faroles                | 灯笼                | ランタン, 灯り             | 랜턴, 등불          |
 | Plan A, B, C                   | Kế hoạch A, B, C                 | plan A, B, C           | A计划               | プランA                    | 플랜 A              |
-| the notes, lettered            | ĐÔ~ RÊ~ MI~ FA~ LA~              | DO~ RE~ MI~ FA~ LA~    | 哆~ 来~ 咪~ 发~ 拉~ | ド〜 レ〜 ミ〜 ファ〜 ラ〜 | 도~ 레~ 미~ 파~ 라~ |
+| the notes, lettered            | ĐÔ~ RÊ~ MI~ PHA~ LA~             | DO~ RE~ MI~ FA~ LA~    | 哆~ 来~ 咪~ 发~ 拉~ | ド〜 レ〜 ミ〜 ファ〜 ラ〜 | 도~ 레~ 미~ 파~ 라~ |
 | "Last time:"                   | Lần trước:                       | La vez pasada:         | 上回：              | 前回：                     | 지난 이야기:        |
 | "It's manners."                | Phép lịch sự mà.                 | Es de buena educación. | 这是礼貌。          | それが礼儀だよ。           | 그게 예의야.        |
 | Professor Nebula               | Giáo sư Nebula                   | Profe Nebula           | Nebula教授          | Nebula教授                 | Nebula 교수         |

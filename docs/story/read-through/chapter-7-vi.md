@@ -175,7 +175,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Auralynx | _same_ | Mà có đủ bảy nốt đi nữa, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối. |
+| Auralynx | Mà có đủ bảy nốt đi nữa, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối. | Mà dù có đủ bảy nốt, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối. |
 | Voltkit | _same_ | Vậy chữ đó là chữ gì?! |
 | Auralynx | _same_ | …Mình đang mong bạn biết đó. |
 
@@ -616,7 +616,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Voltkit muốn dẫn đường. Bạn thắng thì bạn dẫn. |
 | card | _same_ | Sóng điện đánh thức hết Echo trên phố. Vượt qua tụi nó đi. |
 | card | _same_ | Hai Echo chiếm mái trạm. Hạ tụi nó để tàu điện chạy lại. |
-| card | _same_ | Echo chặn đường biết chiêu của Cặp Song Sinh. Để ý dấu dương, âm. |
+| card | Echo chặn đường biết chiêu của Cặp Song Sinh. Để ý dấu dương, âm. | Echo chặn đường biết chiêu Cặp Song Sinh. Để ý dấu dương, âm. |
 | card | _same_ | Hàng ghế đầu toàn là Echo. Giúp ban nhạc diễn lại đi. |
 | card | _same_ | Hai Đội trưởng Echo giữ cần gạt bật đèn cầu thang. Giành lấy đi. |
 | card | _same_ | Cặp Song Sinh cứ la là Echo rớt xuống. Vượt qua mà leo lên. |

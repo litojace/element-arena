@@ -457,7 +457,7 @@ ja: ミ
 ko: 미
 = story.note.fa | lettered sound
 en: FA
-vi: FA
+vi: PHA
 es: FA
 zh: 发
 ja: ファ
@@ -612,7 +612,7 @@ ko: …하. 잘했어요.
 == c8.seed · one-each
 = story.finale.whereItGoes | Cragmuff
 en: It doesn't know where it goes. Show it.
-vi: Bé chưa biết chỗ của mình ở đâu. Chỉ cho bé đi.
+vi: Bé chưa biết chỗ của mình ở đâu. Chỉ đường cho bé đi.
 es: No sabe cuál es su lugar. Muéstrenselo.
 zh: 它不知道自己该在哪儿。带它看看。
 ja: 自分の場所がわからんのだ。教えてやれ。
@@ -822,7 +822,7 @@ ko: 도~
 = story.finale.stoppedWincing | caption
 en: Everywhere, all at once, everybody stopped wincing.
 vi: Cùng một lúc, ở khắp mọi nơi, không còn ai nhăn mặt nữa.
-es: En todas partes, a la vez, se acabaron las muecas.
+es: En todas partes, a la vez, todo el mundo dejó de hacer muecas.
 zh: 到处都一样。就在同一刻，大家紧皱的眉头都松开了。
 ja: あちこちで、いっせいに、みんなのしかめっ面が消えた。
 ko: 온 세상에서, 한꺼번에, 다들 찡그린 얼굴을 폈어요.

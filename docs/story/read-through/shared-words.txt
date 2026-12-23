@@ -1,0 +1,258 @@
+# The lines every chapter shares, one source for six languages.
+# Only lines a reader changed are here. Check with diff.py shared <branch>.
+== Star goals
+= story.goal.ultimate | shared
+en: Land your ultimate ×{n}
+vi: Tung tuyệt chiêu trúng đích ×{n}
+es: Acierta tu definitiva ×{n}
+zh: 命中大招 ×{n}
+ja: 必殺技を{n}回当てる
+ko: 궁극기 {n}회 적중
+= story.goal.teamUltimates | shared
+en: Win a round where everyone on your side lands an ultimate
+vi: Thắng một hiệp mà cả đội đều tung tuyệt chiêu trúng đích
+es: Gana una ronda en la que todo tu lado acierte una definitiva
+zh: 赢下一局，且己方每人都命中大招
+ja: 味方全員が必殺技を当てたラウンドに勝つ
+ko: 우리 편 모두 궁극기를 맞힌 라운드 승리
+= story.goal.firstTry | shared
+en: Beat the Keeper's last trick first try
+vi: Vượt thử thách cuối của Thú Giữ Nốt ngay lần đầu
+es: Supera el último truco del Guardián a la primera
+zh: 一次就破解守音兽的最后一招
+ja: キーパーの最後の大技を一発でクリア
+ko: 키퍼의 마지막 기술을 한 번에 깨기
+= story.goal.under | shared
+en: Win in under {s}s
+vi: Thắng trong vòng {s} giây
+es: Gana en menos de {s} s
+zh: {s} 秒内获胜
+ja: {s}秒以内に勝つ
+ko: {s}초 안에 승리
+= story.goal.lastWaveUnder | shared
+en: Clear the last wave in under {s}s
+vi: Dọn đợt cuối trong vòng {s} giây
+es: Limpia la última oleada en menos de {s} s
+zh: {s} 秒内清掉最后一波
+ja: 最後のウェーブを{s}秒以内に倒す
+ko: 마지막 웨이브를 {s}초 안에 처치
+= story.goal.eachWaveUnder | shared
+en: Clear every wave in under {s}s
+vi: Dọn mỗi đợt trong vòng {s} giây
+es: Limpia cada oleada en menos de {s} s
+zh: 每波都在 {s} 秒内清掉
+ja: 全ウェーブを{s}秒以内に倒す
+ko: 모든 웨이브를 {s}초 안에 처치
+= story.goal.roundAbove | shared
+en: Win a round above {pct}% health
+vi: Thắng một hiệp khi còn trên {pct}% máu
+es: Gana una ronda con más del {pct}% de vida
+zh: 以 {pct}% 以上血量赢下一局
+ja: HP{pct}%超で1ラウンド勝つ
+ko: 체력 {pct}% 초과로 한 라운드 승리
+= story.goal.roundsOnCircle | shared
+en: Win every round on the circle
+vi: Thắng mọi hiệp nhờ giữ vòng tròn
+es: Gana cada ronda en el círculo
+zh: 每局都靠守圈获胜
+ja: 全ラウンドをサークルで勝つ
+ko: 모든 라운드를 원 점령으로 승리
+= story.goal.bankGems | shared
+en: Bank {n} gems yourself in one round
+vi: Tự cất {n} viên đá quý trong một hiệp
+es: Guarda tú {n} gemas en una ronda
+zh: 一局内亲手存入 {n} 颗宝石
+ja: 1ラウンドで自分がジェムを{n}個預ける
+ko: 한 라운드에 보석 {n}개 직접 저장
+= story.goal.bankGemsKept | shared
+en: Bank {n} gems yourself in one round and drop none
+vi: Tự cất {n} viên đá quý trong một hiệp, không rớt viên nào
+es: Guarda tú {n} gemas en una ronda sin perder ninguna
+zh: 一局内亲手存入 {n} 颗宝石，一颗不掉
+ja: 1ラウンドで自分がジェムを{n}個預け、1個も落とさない
+ko: 한 라운드에 보석 {n}개 직접 저장, 하나도 안 떨어뜨리기
+= story.goal.pillars.grumblecrag | shared
+en: Bait the charge into {n} pillars
+vi: Dụ Cragmuff húc vào {n} cột
+es: Atrae la embestida a {n} pilares
+zh: 引冲撞撞上 {n} 根柱子
+ja: 突進を柱に{n}回ぶつけさせる
+ko: 돌진을 기둥에 {n}번 부딪히게 하기
+= story.goal.pillars.gloomshade | shared
+en: Relight lanterns yourself ×{n}
+vi: Tự thắp lại đèn ×{n}
+es: Enciende tú los faroles ×{n}
+zh: 亲手重新点亮灯笼 ×{n}
+ja: 自分でランタンを{n}回灯し直す
+ko: 랜턴 직접 {n}번 다시 켜기
+= story.goal.pillars.emberwing | shared
+en: Light braziers yourself ×{n}
+vi: Tự thắp lư lửa ×{n}
+es: Enciende tú los braseros ×{n}
+zh: 亲手点燃火盆 ×{n}
+ja: 自分でかがり火を{n}回灯す
+ko: 화로 직접 {n}번 켜기
+= story.goal.skillHitsRound.one | shared
+en: Win a round hit by {skill} once at most
+vi: Thắng một hiệp, dính {skill} tối đa 1 lần
+es: Gana una ronda sin que {skill} te dé más de una vez
+zh: 赢下一局，被{skill}击中最多 1 次
+ja: {skill}に当たるのは1回までで1ラウンド勝つ
+ko: {skill} 최대 1번만 맞고 한 라운드 승리
+= story.goal.skillHitsRound.other | shared
+en: Win a round hit by {skill} {n} times at most
+vi: Thắng một hiệp, dính {skill} tối đa {n} lần
+es: Gana una ronda sin que {skill} te dé más de {n} veces
+zh: 赢下一局，被{skill}击中最多 {n} 次
+ja: {skill}に当たるのは{n}回までで1ラウンド勝つ
+ko: {skill} 최대 {n}번만 맞고 한 라운드 승리
+= story.goal.dodgeBorrowed | shared
+en: Never get hit by the elite's borrowed move
+vi: Không dính chiêu mượn của tinh anh
+es: Que no te dé el golpe prestado del élite
+zh: 不被精英借来的招式击中
+ja: エリートの借り技に当たらない
+ko: 엘리트의 빌린 기술에 안 맞기
+= story.goal.answer.dive | shared
+en: Hit the captain right after its dive ×{n}
+vi: Đánh trúng đội trưởng ngay sau cú bổ nhào ×{n}
+es: Dale al capitán justo tras su picada ×{n}
+zh: 队长俯冲落地后立刻击中它 ×{n}
+ja: ダイブ直後の隊長に{n}回当てる
+ko: 급강하 직후의 대장 {n}번 맞히기
+= story.goal.escortAbove.fawnfare | shared
+en: Keep it above {pct}% health
+vi: Giữ bạn ấy luôn trên {pct}% máu
+es: Que no baje del {pct}% de vida
+zh: 让它的血量始终高于 {pct}%
+ja: その子のHPをずっと{pct}%超に保つ
+ko: 그 아이 체력을 계속 {pct}% 초과로 지키기
+= story.goal.landsUnder | shared
+en: Let it land within {s} seconds
+vi: Ăn một cú húc trong vòng {s} giây
+es: Recibe su topetazo en menos de {s} s
+zh: {s} 秒内让它撞到你
+ja: {s}秒以内に当てさせてあげる
+ko: {s}초 안에 맞아 주기
+== Rule cards, the briefing and the result
+= story.rule.noUltimate | shared
+en: No ultimates here.
+vi: Màn này không dùng tuyệt chiêu.
+es: Aquí no hay definitivas.
+zh: 本关不能用大招。
+ja: ここでは必殺技なし。
+ko: 이 스테이지는 궁극기 금지.
+= story.rule.noUltimate.c1 | shared
+en: No ultimates here. Shh, don't wake the mountain.
+vi: Màn này không dùng tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.
+es: Aquí no hay definitivas. Shh, no despiertes a la montaña.
+zh: 本关不能用大招。嘘，别吵醒大山。
+ja: ここでは必殺技なし。しーっ、山を起こさないで。
+ko: 이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.
+= story.rule.crown-chase | shared
+en: Hold the moving circle alone to win the round.
+vi: Một mình giữ vòng tròn di động để thắng hiệp.
+es: Quédate a solas en el círculo móvil para ganar la ronda.
+zh: 独占移动的圆圈就能赢下这一回合。
+ja: 動く円を独り占めするとラウンド勝利。
+ko: 움직이는 원을 혼자 지키면 라운드 승리.
+= story.brief.label | shared
+en: Stage briefing
+vi: Giới thiệu màn
+es: Info de la fase
+zh: 关卡简报
+ja: ステージの説明
+ko: 스테이지 안내
+= story.result.saving | shared
+en: Saving your stars…
+vi: Đang lưu sao của bạn…
+es: Guardando tus estrellas…
+zh: 正在保存星星…
+ja: 星を保存中…
+ko: 별 저장 중…
+= story.result.saved | shared
+en: Stars saved.
+vi: Đã lưu sao của bạn.
+es: Estrellas guardadas.
+zh: 星星已保存。
+ja: 星を保存したよ。
+ko: 별 저장 완료.
+= story.result.kickerFinale | shared
+en: Story · Finale · {stage}
+vi: Cốt truyện · Chương cuối · {stage}
+es: Historia · El final · {stage}
+zh: 剧情 · 终章 · {stage}
+ja: ストーリー · 最終章 · {stage}
+ko: 스토리 · 마지막 장 · {stage}
+== Fight lines the chapter files don't hold
+= story.line.c5NotLooking | shared
+en: Lumoth: Not looking. Not looking. Holding.
+vi: Lumoth: Không nhìn. Không nhìn. Mình vẫn giữ đây.
+es: Lumoth: No miro. No miro. Aguanto.
+zh: Lumoth：不看。不看。稳住。
+ja: Lumoth：見ない。見ない。支えてる。
+ko: Lumoth: 안 본다. 안 본다. 버틴다.
+= story.line.c5Sharing | shared
+en: Lumoth: Sharing is caring!
+vi: Lumoth: Chia sẻ là yêu thương!
+es: Lumoth: ¡Compartir es vivir!
+zh: Lumoth：分享就是爱！
+ja: Lumoth：分け合うって、いいよね！
+ko: Lumoth: 나누면 사랑이지!
+== The world map
+= storymap.offline | shared
+en: Couldn't load your stars. Here's the map without them for now.
+vi: Chưa tải được sao của bạn. Bản đồ tạm thời chưa hiện sao.
+es: No se cargaron tus estrellas. Por ahora el mapa sale sin ellas.
+zh: 星星没加载出来，地图上暂时看不到它们。
+ja: スターを読み込めなかったので、今はスターなしのマップを表示中。
+ko: 별을 불러오지 못했어요. 지금은 별 없이 지도만 보여 줄게요.
+= storymap.stages | shared
+en: Stages
+vi: Các màn
+es: Fases
+zh: 关卡
+ja: ステージ
+ko: 스테이지
+= storymap.locked.stage | shared
+en: Clear the stage before it first
+vi: Qua màn trước đã
+es: Supera antes la fase anterior
+zh: 先通关前一关
+ja: 先に前のステージをクリアしてね
+ko: 앞 스테이지부터 클리어해요
+= storymap.comic.line | shared
+en: How it all starts. Grab a snack.
+vi: Mọi chuyện bắt đầu từ đây. Lấy bịch snack đi.
+es: Así empieza todo. Trae palomitas.
+zh: 一切从这里开始。零食备好。
+ja: ぜんぶはここから。おやつ用意してね。
+ko: 모든 건 여기서 시작돼. 간식 챙겨.
+= storymap.prize.onlyLine | shared
+en: Nowhere. Story mode only, so wear it loud.
+vi: Không đâu. Chỉ chế độ Cốt truyện có, cứ khoe thả ga.
+es: En ningún otro lado. Solo en el modo Historia, así que presúmelo.
+zh: 没有。故事模式限定，尽情炫吧。
+ja: ムリ。ストーリー限定だから、堂々と見せびらかそ。
+ko: 없어요. 스토리 모드 한정이니 마음껏 자랑하세요.
+= storymap.kind.first-tussle | shared
+en: First tussle
+vi: Trận giao lưu đầu tiên
+es: Primera ronda
+zh: 第一次过招
+ja: はじめての一勝負
+ko: 첫 한판
+= storymap.kind.duel | shared
+en: Duel
+vi: Đấu 1v1
+es: Duelo
+zh: 单挑
+ja: タイマン
+ko: 1:1
+= storymap.note.4 | shared
+en: FA
+vi: PHA
+es: FA
+zh: FA
+ja: ファ
+ko: 파

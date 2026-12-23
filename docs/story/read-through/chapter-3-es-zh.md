@@ -90,7 +90,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | Tinta corrida | _same_ | 晕开了 |
+| title | Tinta corrida | Bordes borrosos | _same_ | 晕开了 |
 | Shadopus | _same_ | Mira esa copia. Se le están corriendo los bordes. | _same_ | 看那个分身，边缘在晕开。 |
 | Shadopus | _same_ | Yo me escondo por diversión. Inkpurr no se está divirtiendo. | _same_ | 我躲起来是为了好玩。Inkpurr可不是在玩。 |
 | Shadopus | _same_ | Así que no las perseguimos. Nos escondemos en los techos y vendrán solas. | _same_ | 所以别追它们。我们躲到屋顶上，它们自己会来。 |
@@ -338,7 +338,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | _same_ | Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él. | _same_ | 打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。 |
+| goal | Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él. | Pégale al que tiene sombra. Si se apaga todo, no pegues: llévale luz y no te alejes. | _same_ | 打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。 |
 
 ### The Notebook, "So far"
 

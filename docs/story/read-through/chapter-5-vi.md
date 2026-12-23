@@ -35,7 +35,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | _same_ | Auralynx dặn tìm nơi mấy tuần nay không ai ngủ được. Vậy đúng chỗ này rồi. |
-| Tidefin | _same_ | Nửa đêm mà sáng tới mức đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi. |
+| Tidefin | Nửa đêm mà sáng tới mức đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi. | Nửa đêm mà sáng tới mức phải đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi. |
 
 ### Opening · before stage T1 · ask-the-light
 
@@ -285,7 +285,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Halcyra | _same_ | Mỏ pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không? |
+| Halcyra | Mỏ pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không? | Mỏ mình là pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không? |
 | Halcyra | _same_ | Prismell đó. Prismell đánh bóng nguyên cái vỏ. Không sót ngày nào. |
 
 ### Shade · after stage T6 · a-smudge
@@ -630,7 +630,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | _same_ | Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn. |
+| goal | Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn. | Chuyền tia nắng tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn. |
 
 ### In the Keeper's fight, and the Notebook
 

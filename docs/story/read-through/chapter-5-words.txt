@@ -63,7 +63,7 @@ ja: Auralynxは「何週間も誰も眠れてない所から探して」って�
 ko: Auralynx가 몇 주째 아무도 못 잔 곳부터 가랬지. 흠. 제대로 왔네.
 = story.ch5.opening.sunglasses | Tidefin
 en: Sunglasses. At midnight. Somebody here saw something.
-vi: Nửa đêm mà sáng tới mức đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi.
+vi: Nửa đêm mà sáng tới mức phải đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi.
 es: Lentes de sol a medianoche. Con tanta luz, alguien tuvo que ver algo.
 zh: 大半夜还戴墨镜。这么亮，肯定有人看见过什么。
 ja: 真夜中にサングラス。こんなに明るいなら、誰かが何か見てるはず。
@@ -377,7 +377,7 @@ ko: …왜 한 줄만 회색이에요?
 = story.ch5.mirrors.hush | Madame Sunny
 en: Hush, petal. We don't talk about that.
 vi: Suỵt, con. Chuyện đó đừng nhắc tới.
-es: Shh, pimpollo. De eso no se habla.
+es: Shh, florecita. De eso no se habla.
 zh: 嘘，小花瓣。这事咱们不提。
 ja: しーっ、いい子ね。その話はしないの。
 ko: 쉿, 꽃잎아. 그 얘기는 안 하는 거예요.
@@ -391,7 +391,7 @@ ko: Prismell이 왜 빛을 안 줄이는지 아무도 모른다면서요.
 = story.ch5.mirrors.nobodyAsked | Madame Sunny
 en: …Nobody asked, petal.
 vi: …Vì chưa ai hỏi Prismell cả, con à.
-es: …Es que nadie se lo ha preguntado, pimpollo.
+es: …Es que nadie se lo ha preguntado, florecita.
 zh: ……因为谁也没去问过它，小花瓣。
 ja: …誰も、本人に聞かなかったのよ。
 ko: …아무도 Prismell한테 안 물어봤거든요, 꽃잎아.
@@ -623,7 +623,7 @@ ko: 제가 이긴 걸로 하죠. …안 돼요? 네, 그쪽이 이겼어요. Gil
 == Shade · after stage T6 · polished-daily
 = story.ch5.shade.polishedDaily | Halcyra
 en: Crystal beak, polished daily. Do you know who taught me that?
-vi: Mỏ pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không?
+vi: Mỏ mình là pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không?
 es: Pico de cristal, pulido a diario. ¿Sabes quién me enseñó?
 zh: 水晶鸟喙，天天抛光。你知道是谁教我的吗？
 ja: クリスタルのくちばし、毎日磨いてる。誰に教わったと思う？
@@ -677,7 +677,7 @@ ko: …자랑하는 게 아니네요. 아무도 못 보게 빛나는 거예요.
 = story.ch5.shade.allAlone | Halcyra
 en: And I let it do that alone. For weeks. …Come on.
 vi: Vậy mà mình để Prismell một mình. Suốt mấy tuần. …Đi thôi.
-es: Y dejé que Prismell lo hiciera a solas. Por semanas. …Vamos.
+es: Y dejé que Prismell cargara con todo sin ayuda. Por semanas. …Vamos.
 zh: 我却让它独自撑着。好几个星期。……走吧。
 ja: それを、ひとりで抱えさせてた。何週間も。…行こう。
 ko: Prismell을 혼자 뒀네요. 몇 주나. …가요.
@@ -1406,7 +1406,7 @@ ko: Prismell은 빛을 줄이지도, 이유를 말하지도 않아요.
 == What wins the Keeper's stage, its briefing's goal
 = story.win.c5-t8 | goal
 en: Light up Prismell's heart to break its shield. Then hold the light on the big window.
-vi: Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.
+vi: Chuyền tia nắng tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.
 es: Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral.
 zh: 把天窗的光引到Prismell的心脏，打破护盾。然后让光一直照着大窗户。
 ja: 天窓の光をPrismellの心臓に届けて、シールドを壊そう。次は、大きな窓を照らし続けよう。

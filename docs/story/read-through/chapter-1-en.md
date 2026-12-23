@@ -67,7 +67,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Wombolder | _same_ | That's the Hum, the song under everything. The whole world keeps time to it. |
-| Terradon | _same_ | Seven lands, seven notes. Ours is the first one: DO. |
+| Terradon | Seven lands, seven notes. Ours is the first one: DO. | Seven lands, seven notes, seven Keepers. Ours is the first note: DO. |
 | Wombolder | _same_ | Yep, that's the rock from before. It naps a lot. |
 
 ### Plan A · new page, the memory (P2)
@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Mayor Plod | _same_ | Softly, please. I'm the mayor. Loud noises bring the rocks down. |
-| Wombolder | Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates. | Then Plan A goes underground. I dig, you follow, and no ultimates. |
+| Wombolder | Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates. | Then Plan A goes underground. I dig, you follow, and no ultimates. Too loud. |
 | Wombolder | _same_ | …Wait, is that me? I look great. |
 | Wombolder | _same_ | Oh, that's an Echo. A big tussle leaves one behind, like a shout in a canyon. |
 | Wombolder | _same_ | It's only a copy. Looks like me, fights like me, isn't me. |

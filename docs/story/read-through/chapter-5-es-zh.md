@@ -172,9 +172,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Madame Sunny | _same_ | Shh, pimpollo. De eso no se habla. | _same_ | 嘘，小花瓣。这事咱们不提。 |
+| Madame Sunny | Shh, pimpollo. De eso no se habla. | Shh, florecita. De eso no se habla. | _same_ | 嘘，小花瓣。这事咱们不提。 |
 | Waltz | _same_ | Usted dijo que nadie sabe por qué no baja la luz. | _same_ | 可您说过，没人知道它为什么不肯调暗。 |
-| Madame Sunny | _same_ | …Es que nadie se lo ha preguntado, pimpollo. | _same_ | ……因为谁也没去问过它，小花瓣。 |
+| Madame Sunny | …Es que nadie se lo ha preguntado, pimpollo. | …Es que nadie se lo ha preguntado, florecita. | _same_ | ……因为谁也没去问过它，小花瓣。 |
 
 ### Mirrors · after stage T3 · being-kind
 
@@ -312,7 +312,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | Y dejé a Prismell en esto a solas. Por semanas. …Vamos. | Y dejé que Prismell lo hiciera a solas. Por semanas. …Vamos. | _same_ | 我却让它独自撑着。好几个星期。……走吧。 |
+| Halcyra | Y dejé a Prismell en esto a solas. Por semanas. …Vamos. | Y dejé que Prismell cargara con todo sin ayuda. Por semanas. …Vamos. | _same_ | 我却让它独自撑着。好几个星期。……走吧。 |
 
 ### Doorstep · before side stage S2 · my-lens
 

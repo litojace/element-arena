@@ -660,7 +660,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | _same_ | Làm Lumiwick đuối sức. Khi bạn ấy bay lên cao, giữ vòng một lư lửa tới khi bạn ấy đáp. |
+| goal | Làm Lumiwick đuối sức. Khi bạn ấy bay lên cao, giữ vòng một lư lửa tới khi bạn ấy đáp. | Làm Lumiwick đuối sức. Bạn ấy bay cao thì đứng trong vòng một lư lửa tới khi bạn ấy đáp. |
 
 ### The Notebook, "So far"
 
