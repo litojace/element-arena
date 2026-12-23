@@ -6,7 +6,8 @@ import { BODIES } from "./rooms/bodies";
 import { isSpread, overlap } from "./rooms/fits";
 import type { Slot } from "./rooms/slots";
 import type { Box } from "./rooms/types";
-import { behindFighters, inDrawing, onceAStage, type Sight } from "./sight";
+import { shapesIn } from "./shapes";
+import { inDrawing, onceAStage, type Sight } from "./sight";
 import type { BodyId } from "./who";
 
 /** 1: as painted, to the right; -1: to the left. */
@@ -67,7 +68,8 @@ export const waysToLook = (
   id: BodyId,
   slot: Slot,
 ): readonly Way[] =>
-  behindFighters(sight, slot.box)
+  // Asked of hundreds of places at once, and most are nowhere near a friend.
+  shapesIn(sight).each.some((friend) => overlap(friend.box, slot.box))
     ? BOTH.filter(
         (way) => faceHidden(sight, faceOf(id, slot, way)) <= FACE_HIDDEN,
       )

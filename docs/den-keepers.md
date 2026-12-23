@@ -162,8 +162,10 @@ changes again.
 - Those who are elsewhere fade out in 0.12 s and in again in 0.3 s, with the
   friends (`reseat` in `puppet.ts`). Low graphics and Reduce motion cut to the
   new stage, so there they only fade in.
+- One in the middle of a turn as the stage changes ends it looking the way it
+  may there (`turnsTo` in `puppet.ts`).
 - Nobody sets out for the next 2.5 seconds.
-- Choosing takes the frame it is done in 12 ms at the median and about 50 ms at most
+- Choosing takes the frame it is done in 15 ms at the median and about 75 ms at most
   in Node on the cloud container (384 changes, eight dens). Not measured on a
   phone.
 

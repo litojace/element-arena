@@ -94,18 +94,35 @@ export async function sendAndHoldOver(
   mine.hold("test");
 }
 
+/** Which way it looks. */
+const looksNow = () =>
+  puppet!.el
+    .querySelector<HTMLElement>(".dk-view.is-on")!
+    .style.transform.includes("scaleX(-1)")
+    ? -1
+    : 1;
 /** It turns round, and is put back as its other side has just come out. */
 export async function turnCutShort() {
-  const { el } = puppet!,
-    { x } = at!,
-    turned = () =>
-      el
-        .querySelector<HTMLElement>(".dk-view.is-on")!
-        .style.transform.includes("scaleX(-1)");
-  const over = puppet!.face(x - 200, x);
-  while (!turned()) await new Promise(requestAnimationFrame);
+  const { x } = at!,
+    over = puppet!.face(x - 200, x);
+  while (looksNow() > 0) await new Promise(requestAnimationFrame);
   puppet!.rest(at!);
   await over;
+}
+
+/**
+ * A friend comes in on its left as it begins to turn there, with less motion
+ * by a fade, and it is to go on looking to the right where it is. Which way
+ * it looks in the end.
+ */
+export async function turnOverruled(calm: boolean) {
+  const { x } = at!,
+    over = calm ? puppet!.fadeRound(-1) : puppet!.face(x - 200, x);
+  await new Promise(requestAnimationFrame);
+  if (looksNow() < 0) throw new Error("it had turned already");
+  await puppet!.reseat(at!, 1, false);
+  await over;
+  return looksNow();
 }
 
 const boxOf = (parts: readonly Element[]): Drawn["box"] => {

@@ -351,8 +351,18 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     el.style.zIndex = String(flies(id) ? AIR_Y : Math.round(slot.y));
     put(slot.x, slot.y);
   }
+  /** The way it is turning to where it stands, while it does. */
+  let turnsTo: Way | undefined;
+  async function turning<T>(way: Way, turned: Promise<T>) {
+    turnsTo = way;
+    return turned.finally(() => {
+      turnsTo = undefined;
+    });
+  }
+  /** The way it looks, or will in a moment. */
+  const wayNow = () => (seat ? homeWay : (turnsTo ?? dir));
   /** The way it looks at rest at a place where it may only look `looks`. */
-  const wayAt = (looks: Way | undefined) => looks ?? (seat ? homeWay : dir);
+  const wayAt = (looks: Way | undefined) => looks ?? wayNow();
 
   /** Not on the stage: it has no place there now. */
   let away = false;
@@ -545,7 +555,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       const way = x < from ? -1 : 1;
       if (seat || shown !== "rest" || Math.abs(x - from) < 12) return;
       if (only && way !== only) return;
-      await turn("rest", way).catch(() => {});
+      await turning(way, turn("rest", way)).catch(() => {});
     },
     /** Gone by a fade and there again, elsewhere: no move. */
     fadeTo(slot: Slot, looks?: Way) {
@@ -556,7 +566,8 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     async fadeRound(way: Way = dir === 1 ? -1 : 1) {
       // What it keeps, or what hangs on a wall, has no other side.
       if (seat || shown !== "rest" || way === dir) return true;
-      return only && way !== only ? true : fades(here!, way, FADES);
+      if (only && way !== only) return true;
+      return turning(way, fades(here!, way, FADES));
     },
     /**
      * The stage has changed: at another place, or nowhere, all at once. When
@@ -569,7 +580,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
         travels = el.classList.contains("is-going"),
         stays = !away && !travels && slot !== undefined && slot.id === here?.id;
       only = looks;
-      if (stays && way === (seat ? homeWay : dir)) return true;
+      if (stays && way === wayNow()) return true;
       return fades(slot, way, cut ? { ...RESEATS, out: 0 } : RESEATS);
     },
     /** Where it is for a while, between two stretches; false: called off. */

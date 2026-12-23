@@ -166,3 +166,34 @@ test("a turn that is cut short throws nothing", async ({ browser }) => {
     await context.close();
   }
 });
+
+// The Treehouse, 23 Dec: friends came in as Prismell began to turn, and she
+// ended with her face behind one of them.
+test("a turn that a friend comes in on doesn't end behind that friend", async ({
+  browser,
+}) => {
+  const { context, page, errors } = await openAt(browser, SIZES[0], {
+    friends: [],
+    home: [],
+  });
+  try {
+    for (const id of ["grumblecrag", "prismatail"])
+      for (const calm of [false, true])
+        expect
+          .soft(
+            await page.evaluate(
+              async ([m, id, place, calm]) => {
+                const { put, turnOverruled } = (await import(m)) as Trips;
+                await put(id as Parameters<Trips["put"]>[0], place);
+                return turnOverruled(calm);
+              },
+              [MODULE, id, lane(1000), calm] as const,
+            ),
+            `${id}, ${calm ? "calm" : "lively"}`,
+          )
+          .toBe(1);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
