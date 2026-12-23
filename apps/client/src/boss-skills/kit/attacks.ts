@@ -36,6 +36,7 @@ export function drawAttacks(
         w,
         attack.still?.warning ?? STILL.warning,
         attack.warning,
+        attack.still?.joins,
       );
   }
   for (const hit of landings.follow(
@@ -56,7 +57,7 @@ export function drawAttacks(
       ends - from,
       still?.hit ?? STILL.hit,
       draw,
-      still?.over,
+      still,
     );
   }
 }

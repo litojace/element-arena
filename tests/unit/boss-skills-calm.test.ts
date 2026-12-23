@@ -183,8 +183,16 @@ it("has Snoozaku's own trunk back before its body turns from the lane", () => {
   expect(lentAt(0.2)).toBe(true);
   for (let age = aimHeldAfter("tail-splash"); age < 1.5; age += STEP)
     expect(lentAt(age), `${age.toFixed(2)} s after the hit`).toBe(false);
-  // While the long one is still faint, the everyday one shows: never none.
-  expect(lentAt(0)).toBe(false);
+});
+it("keeps one trunk from the raised pose to the fallen one", () => {
+  const calm = played("somnara", drawSnoozakuSkills, "tail-splash", true),
+    first = calm.findIndex((f) => f.trunkLent),
+    last = calm.findLastIndex((f) => f.trunkLent);
+  // The everyday one is given back once, at the end: never beside the long one.
+  expect(calm[first].time).toBeLessThan(LANDS - 1);
+  expect(calm[last].time).toBeGreaterThan(LANDS + 0.2);
+  for (const f of calm.slice(first, last + 1))
+    expect(f.trunkLent, `${(f.time - LANDS).toFixed(2)} s`).toBe(true);
 });
 
 it("shows the dive's crown once Lumiwick lands in it, not before", () => {

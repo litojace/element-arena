@@ -38,7 +38,7 @@ const ATTACKS: Attacks = {
   "tail-splash": {
     life: SLAM_LIFE,
     // Over, the trunk is back in its face: the body turns from the lane.
-    still: { hit: 0.1, over: 0.62 },
+    still: { hit: 0.1, over: 0.62, joins: true },
     warning: slamWarning,
     hit: drawSlam,
   },

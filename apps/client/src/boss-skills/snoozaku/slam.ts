@@ -20,7 +20,7 @@ const FALLS = 0.92;
 export function slamWarning(stage: Stage, w: RaidWarning) {
   const p = stage.progress(w),
     down = clamp((p - FALLS) / (1 - FALLS));
-  drawTrunk(stage, w, easeOut((p - 0.04) / 0.55), 0.96 * down ** 2);
+  drawTrunk(stage.body, w, easeOut((p - 0.04) / 0.55), 0.96 * down ** 2);
 }
 /** The lane itself, all of it and no more, white as it is struck. */
 function struck({ fx }: Stage, c: Lane, alpha: number) {
@@ -73,7 +73,7 @@ export function drawSlam(stage: Stage, hit: Landing) {
   struck(stage, c, 1 - smooth((age - 0.05) / 0.35));
   cushion(stage, c, age, left);
   // It lies a moment, and draws back into its face.
-  drawTrunk(stage, c, 1 - smooth((age - 0.18) / 0.3), 1);
+  drawTrunk(stage.body, c, 1 - smooth((age - 0.18) / 0.3), 1);
   const bursts = stage.low ? 1 : 2;
   for (let i = 0; i < bursts; i++) {
     const s = (i + 0.5) / bursts;

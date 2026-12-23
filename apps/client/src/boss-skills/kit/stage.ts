@@ -103,6 +103,8 @@ export class Stage {
   private readonly heldAt?: number;
   /** How much of everything it draws shows. */
   readonly show: number = 1;
+  /** Where a part of the boss's own body is drawn: it may fade less (kit/calm.ts). */
+  body: Stage = this;
   /** How many pictures it has put up this frame (shared with its still ones). */
   private readonly placed = { count: 0 };
   constructor(
@@ -146,6 +148,7 @@ export class Stage {
   still(show: number, heldAt = this.time): Stage {
     const held: Stage = Object.create(Stage.prototype);
     return Object.assign(held, this, {
+      body: held,
       fx: faded(this.fx, show),
       glow: ((x, y, r, color, alpha, floor) =>
         this.glow(x, y, r, color, alpha * show, floor)) as Stage["glow"],
