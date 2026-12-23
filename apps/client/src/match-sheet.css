@@ -626,7 +626,8 @@ body.battle-active[data-battle-overlay="sheet"] #toast#toast.show {
     .recap
     thead
     th:nth-child(n + 2) {
-    width: 66px;
+    /* Room for the longest heading, Spanish RECIBIDO (62 px). */
+    width: 74px;
     padding-left: 0;
   }
   #arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody :is(th, td) {

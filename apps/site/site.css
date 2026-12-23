@@ -3099,7 +3099,7 @@ a.btn-play:focus-visible::before {
   .champ-info > * {
     grid-column: 1 / -1;
   }
-  .champ-info > .champ-el {
+  .champ-info > .champ-tags {
     grid-area: 1 / 1;
     align-self: center;
   }
@@ -3334,15 +3334,38 @@ a.btn-play:focus-visible::before {
 .champ-info > * {
   justify-self: stretch;
 }
-.champ-el {
-  justify-self: start !important;
-  padding: 5px 9px 4px;
-  background: var(--el);
-  color: var(--ink);
+/* The element's tag, and beside it the range as bare words: read, not
+   pressed, and quieter than the element. */
+.champ-tags {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font: 400 0.95rem/1 var(--display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+.champ-el,
+.champ-range {
+  padding-block: 5px 4px;
+}
+.champ-el {
+  padding-inline: 9px;
+  background: var(--el);
+  color: var(--ink);
   transform: rotate(-2deg);
+}
+.champ-range {
+  color: var(--dim);
+}
+/* A small phone held sideways: Play shares this row, so the range goes
+   under the element, not into the button. */
+@media (min-width: 600px) and (max-width: 799px) and (max-height: 500px) {
+  .champ-tags {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
 }
 .champ-name {
   font-size: clamp(3rem, 8vw, 4.6rem);
@@ -3365,16 +3388,17 @@ a.btn-play:focus-visible::before {
   padding-bottom: 6px;
   border-bottom: 2px solid var(--line);
 }
+/* One grid for the three rows: the widest label ("DPS básico") sets where
+   every bar starts, the widest number where they end. */
 .stats {
   display: grid;
-  gap: 8px;
+  grid-template-columns: max-content 1fr auto;
+  align-items: center;
+  gap: 8px 12px;
   margin: 4px 0 0;
 }
 .stat {
-  display: grid;
-  grid-template-columns: 70px 1fr auto;
-  align-items: center;
-  gap: 12px;
+  display: contents;
 }
 .stat dt {
   color: var(--dim);
@@ -3384,11 +3408,9 @@ a.btn-play:focus-visible::before {
 }
 .stat dd {
   margin: 0;
-  order: 3;
   font: 700 1.02rem/1 var(--body);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  min-width: 76px;
 }
 .stat .meter {
   display: block;
@@ -3458,11 +3480,25 @@ a.btn-play:focus-visible::before {
     position: relative;
     min-height: 52px;
   }
-  /* Each tab at least as wide as its key's longest word (Vietnamese
-     "Đánh thường" in a 55 px tab at 667 px); where every key fits, as in
-     most languages, the five stay equal. */
+  /* Five equal tabs. The min-content floor only steps in where a browser
+     has no container units (the keys' size on a phone, below). */
   .moves {
     grid-template-columns: repeat(5, minmax(min-content, 1fr));
+  }
+}
+/* On a phone each key is sized by the row, so the longest one word
+   ("Thường", "Básico") fits a fifth of it and the five tabs stay equal. */
+@media (max-width: 479px), (min-width: 600px) and (max-height: 500px) {
+  .moves {
+    container-type: inline-size;
+  }
+  .mv {
+    padding-inline: 2px;
+  }
+  .mv-k {
+    font-size: 1.1rem;
+    font-size: min(1.1rem, 5cqi);
+    letter-spacing: 0;
   }
 }
 /* Each move's icon, the game's own (img/skills/, gen-data.ts), in the
@@ -3538,10 +3574,13 @@ a.btn-play:focus-visible::before {
   text-transform: uppercase;
   color: var(--dim);
 }
+/* A name wider than its panel wraps (Japanese has no spaces to break at:
+   スパークダート ran past the edge at 667 px). */
 .move-name {
   margin: 0;
   font-size: 1.9rem;
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 .move-desc {
   color: var(--paper);

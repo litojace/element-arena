@@ -863,7 +863,7 @@ export const shop = {
   "shop.look.candy-aura": "Sprinkle aura",
   "shop.look.candy-aura.text": "A ring of rainbow sprinkles",
   "shop.look.candy-entrance": "Gift-box entrance",
-  "shop.look.candy-entrance.text": "Pop out of a gift box",
+  "shop.look.candy-entrance.text": "The box unwraps itself. The gift? You.",
   "shop.look.candy-frame": "Cookie frame",
   "shop.look.candy-frame.text": "A frosted-cookie border",
   "shop.look.candy-victory": "Cake victory",
@@ -925,7 +925,7 @@ export const shop = {
     "A toothed brass border with a wind-up key",
   "shop.look.steamworks-victory": "Clock-tower victory",
   "shop.look.steamworks-victory.text":
-    "A great clock strikes twelve behind you",
+    "A great clock strikes twelve beside you",
   "shop.look.borealis-aura": "Northern-lights aura",
   "shop.look.borealis-aura.text": "Curtains of light rise around you",
   "shop.look.borealis-entrance": "Skyfall entrance",
@@ -963,7 +963,7 @@ export const shop = {
   "shop.look.rainbow-entrance": "Rainbow entrance",
   "shop.look.rainbow-entrance.text": "Land at the foot of a rainbow",
   "shop.look.balloon-victory": "Balloon victory",
-  "shop.look.balloon-victory.text": "Balloons float up behind you",
+  "shop.look.balloon-victory.text": "Balloons float up beside you",
   "shop.look.disco-victory": "Disco victory",
   "shop.look.disco-victory.text":
     "A disco ball spins and lights sweep the floor",
@@ -1008,7 +1008,7 @@ export const shop = {
     "Crystal laurels in every color around a golden crest",
   "shop.reward.element-master-frame": "Element Master frame",
   "shop.reward.element-master-frame.text":
-    "A prismatic crown set with all eight element gems",
+    "A prismatic crown set with element gems",
   "shop.reward.season-aurora-frame": "Aurora Trails frame",
   "shop.reward.season-frame.text":
     "An illuminated crest in this season’s colors",
@@ -1046,10 +1046,10 @@ export const shop = {
     "A Ferris wheel lights up beside you, star by star",
   "shop.reward.void-frame": "Void Knight frame",
   "shop.reward.void-frame.text":
-    "Black steel, violet runes and crossed swords: collect all sixteen Void Knights",
+    "Black steel, violet runes and crossed swords: collect every Void Knight",
   "shop.reward.cyber-frame": "Cyber Mecha frame",
   "shop.reward.cyber-frame.text":
-    "Chrome plates, neon circuits and a V-fin: collect all sixteen Cyber Mechas",
+    "Chrome plates, neon circuits and a V-fin: collect every Cyber Mecha",
   "shop.reward.arcade-frame": "Arcade frame",
   "shop.reward.arcade-frame.text":
     "Neon tubes, a synthwave grid and a joystick: collect all eight Arcade skins",
@@ -1270,8 +1270,6 @@ export const shop = {
   "shop.title.grandmaster": "Grandmaster",
   "shop.title.international-grandmaster": "International Grandmaster",
   "shop.title.legendary-grandmaster": "Legendary Grandmaster",
-  "shop.title.wingbreaker": "Wingbreaker",
-  "shop.title.lone-phoenix": "Lone Phoenix",
   "shop.title.green-thumb": "Green Thumb",
   "shop.title.master-grower": "Master Grower",
   "shop.title.harvest-legend": "Harvest Legend",
