@@ -3,7 +3,8 @@
  * comic's dusk over the volcanic field with its far hills; the climb from
  * Hearthhollow through the red canyon, past the Wish Wall and the grove, up
  * the High Steps to the Sky Terrace. The sun is low in the west, and it is
- * a little darker toward the Terrace.
+ * a little darker toward the Terrace. Its braziers are cold until Lumiwick
+ * is won (`before`), then they burn (fires.ts).
  */
 import { css, type Ctx } from "../../../../comic/scenery/paint/brush";
 import { fallen } from "../../../../comic/scenery/paint/hearthhollow-woodpile";
@@ -25,6 +26,7 @@ import { road } from "../trail-road";
 import { layGround } from "./cover";
 import { emberRain } from "./embers";
 import { farHills } from "./far-hills";
+import { firesOf, lightFires } from "./fires";
 import { festivalRing, shutFlight, terraceStair } from "./high-steps";
 import { peaksRoad } from "./road-look";
 import { farSlope, slopes, wallShade } from "./slopes";
@@ -57,7 +59,7 @@ const LYING: Readonly<
   leaves: (c, x, y, s, seed) => fallen(c, x, y, s * 1.2, seed, DUSK),
 };
 
-function ground(c: Ctx, frame: TrailFrame) {
+function ground(c: Ctx, frame: TrailFrame, lit: boolean) {
   const { layout, w } = frame;
   const { placements } = placeScenes(frame);
   const zones = zonesOf(frame);
@@ -120,6 +122,11 @@ function ground(c: Ctx, frame: TrailFrame) {
   c.fillStyle = foot;
   c.fillRect(0, SHOWN_H - 90, w, 90);
   c.restore();
+  if (lit) lightFires(c, firesOf(placements));
 }
 
-export const PEAKS_LAND: TrailLand = { far, ground };
+export const PEAKS_LAND: TrailLand = {
+  far,
+  ground: (c, frame) => ground(c, frame, true),
+  before: { ground: (c, frame) => ground(c, frame, false) },
+};

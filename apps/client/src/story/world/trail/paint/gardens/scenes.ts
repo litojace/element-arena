@@ -9,9 +9,10 @@ import type { PropKind } from "../trail-props";
 
 /** Facing the other way. */
 const turned = (item: SceneItem): SceneItem => ({ ...item, flip: true });
-/** A stone lantern at the road's near edge, lighting it. */
+/** A stone lantern on the grass before the road, lighting it: its top clear
+ * of the line the game draws along the road. */
 const lantern = (along: number, size = 0.8) =>
-  near("stoneLantern", along, 6, size);
+  near("stoneLantern", along, 32, size);
 /** Low things on the grass before the road. */
 const before = (kind: PropKind, along: number, past = 14, size = 1) =>
   near(kind, along, past, size);
@@ -30,7 +31,7 @@ export const GARDENS_SCENES = {
     tree("evergreen", 172, 110, 1),
     tree("cherry", 181, 196, 0.86),
     before("shrub", 170),
-    before("shrub", -150, 18, 0.85),
+    before("shrub", -190, 20, 0.85),
   ],
   // Roofs over the quay, where Duskveil keeps watch.
   quayRoofs: [
@@ -49,8 +50,7 @@ export const GARDENS_SCENES = {
   maze: [
     far("hedgeMaze", -181, 8, 1),
     turned(far("mazeCopy", 181, 8, 1)),
-    before("topiaryCat", -168, 10, 0.8),
-    turned(before("topiaryCat", 176, 10, 0.8)),
+    before("topiaryCat", -155, 42, 0.8),
   ],
   // Teahouse Row: Wick's door, lanterns on their cord across the way.
   teahouseRow: [
@@ -102,7 +102,7 @@ export const GARDENS_SCENES = {
     far("yardPost", 142, 6, 1),
     far("yardWall", 184, 40, 0.95, "yard"),
     tree("cherry", 178, 96, 1.1),
-    before("topiaryCat", -168, 10, 0.8),
+    before("topiaryCat", -168, 42, 0.8),
     before("shrub", 176),
   ],
   // The Lantern Yard's gate behind the stop at the road's end, Inkpurr on
@@ -115,7 +115,7 @@ export const GARDENS_SCENES = {
     tree("evergreen", 450, 66, 1.25),
     tree("maple", 560, 60, 1.3),
     tree("cherry", 700, 66, 1.25),
-    before("topiaryCat", 330, 10, 0.85),
-    before("shrub", 420),
+    before("topiaryCat", 414, 42, 0.85),
+    before("shrub", 480),
   ],
 } satisfies Record<string, readonly SceneItem[]>;

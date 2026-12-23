@@ -23,6 +23,8 @@ export const ART_BOXES = {
   brazier: { x: 31, y: 19, w: 198, h: 352 },
   obsidian: { x: 27, y: 16, w: 144, h: 121 },
 } as const;
+/** Where the brazier stands in its box: its foot, and how tall it is. */
+export const BRAZIER = { x: 130, y: 370, h: 350 } as const;
 export type ArtKind = keyof typeof ART_BOXES;
 
 export type PeaksKind =
