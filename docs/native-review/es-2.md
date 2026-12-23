@@ -12,6 +12,11 @@ line, what is wrong and a new line. **WRONG MEANING** misleads the player.
 sounds translated, or that is odd in part of the Spanish-speaking world.
 Taste alone is left out. No game file is changed here.
 
+**In all:** 8,651 lines read (story 1,566, game 6,844 more, website 241).
+114 findings kept after a second look, over 513 lines: 24 WRONG MEANING and
+90 UNNATURAL. The new lines were not seen on a screen: check their width when
+they go in.
+
 ## Part 1: the story
 
 Read at these commits: chapter 1 `story-ch1-panels` 5f7fa8a1, chapters 2 and
@@ -253,8 +258,8 @@ assumes a male player; `story-chapter-3` has it fixed.
 Read on `main` at 636c1d02: all 6,984 Spanish lines in
 `apps/client/src/i18n/areas/`, first in Spanish only, then each area beside
 the English (none is missing). 140 of them are the story and world map lines
-on `main`, which part 1 read in their newer form. 73 findings kept after a
-second look, over 445 lines.
+on `main`, which part 1 read in their newer form. 74 findings kept after a
+second look, over 446 lines.
 
 Many findings are one pattern over many lines, listed together, so that it
 can be fixed in one pass. A line with two problems is listed once, with both
@@ -1971,3 +1976,223 @@ the fighters' skills. They need the most work, and the callouts first.
 - `shop.skin.astrabun-mochi-maker` (7 → 13 characters)
   - today: Mochero
   - new: Maestro Mochi
+
+### 98. iPhone app notice · UNNATURAL
+
+- **File:** `apps/client/src/i18n/areas/misc/es.ts`
+- **What is wrong:** "Está gratis" sounds like a promotion that ends. A free app "es gratis".
+- `misc.iphoneApp.text` (154 → 152 characters)
+  - today: TussleTails para iPhone y iPad está gratis en la App Store. Entra con tu cuenta y tu progreso va contigo. ¿Juegas como invitado? Guarda tu cuenta primero.
+  - new: TussleTails para iPhone y iPad es gratis en la App Store. Entra con tu cuenta y tu progreso va contigo. ¿Juegas como invitado? Guarda tu cuenta primero.
+
+## Part 3: the website
+
+Read on `main` at 636c1d02: all 241 lines of `apps/site/i18n/es.json`, plus
+the words the Spanish page takes from the game (`site-lines` in
+`apps/site/es/index.html`, `apps/site/es/data/champions.json`). 16 findings
+kept after a second look, over 38 lines, and 2 lines to add. The second look
+dropped "Pega al suelo" (Grounds): it is the game's own name for the effect.
+
+**What holds up well.** The page reads as if written in Spanish, in "tú",
+with the fun in the right places ("hay recompensa por tu cabeza"). Places,
+courts, dens and skins have the game's names.
+
+**Legal and store texts.** There is nothing in Spanish to read: the privacy,
+account and iPhone pages, the footer's legal lines and the store listing
+in the repo are in English, as the owner decided. "Descárgalo en el App
+Store" matches the site's own badge file for Spanish and is not a finding,
+though the other lines say "la App Store".
+
+### 99. A champion's reach ("Close / Mid / Long") · WRONG MEANING
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** On the Spanish page a close-range champion's reach reads "Alcance: Cerrar", the verb for closing a window. "Close" is not in `es.json`, so the page (`apps/site/es/index.html`, `site-lines`) took the game's first line that is "Close" in English, a button. **Add `"Close": "Corto"` to `es.json`.** "Alcance" is masculine, so the other two change as well. The Vietnamese, Japanese, Korean and Chinese pages have the same slip (Đóng, 閉じる, 닫기, 关闭).
+- `Mid` (5 → 5 characters)
+  - today: Media
+  - new: Medio
+- `Long` (5 → 5 characters)
+  - today: Larga
+  - new: Largo
+
+### 100. Sunbara's role · WRONG MEANING
+
+- **File:** `apps/site/es/data/champions.json`
+- **What is wrong:** "Soporte" is the help desk: the same slip took the game's Support link. The game calls this role "Apoyo". The file is generated: **add `"Support": "Apoyo"` to `es.json`** and build again. In Korean and Chinese the role reads "customer service" (고객지원, 客服).
+- `9.role` (7 → 5 characters)
+  - today: Soporte
+  - new: Apoyo
+
+### 101. Pets, Sproutling · WRONG MEANING
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Te tararea de vuelta a la vida" = hums you back to life, word for word, and promises a revive. The power heals a little.
+- `A seedling sprite that hums you back to health. Power: Mend.` (62 → 50 characters)
+  - today: Un brotecito que te tararea de vuelta a la vida. Poder: Sanar.
+  - new: Un brotecito que te cura tarareando. Poder: Sanar.
+
+### 102. Pets, Quillpup · WRONG MEANING
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Muerde por ti" = bites in your place. The power sends a blow back.
+- `A prickly pup that bites back for you. Power: Thorns.` (54 → 67 characters)
+  - today: Un cachorrito espinoso que muerde por ti. Poder: Púas.
+  - new: Un cachorrito espinoso que devuelve los golpes por ti. Poder: Púas.
+
+### 103. Skins, last line of the list · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Velas todas" is spelled right but is read as "candles", all the more after a list of things for sale.
+- `Showing {shown} of {total} skins · see them all in the Shop` (61 → 63 characters)
+  - today: Mostrando {shown} de {total} skins · velas todas en la Tienda
+  - new: Mostrando {shown} de {total} skins · míralas todas en la Tienda
+
+### 104. Plaza text · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Toca a cualquiera" = touch anybody. With a public of children, name what is tapped.
+- `Between matches, the Plaza is where everyone hangs: dash around, wave, dance, high-five your friends, and tap anyone to add them or invite them to your party. Day and night follow your own clock.` (198 → 215 characters)
+  - today: Entre partidas, todos se juntan en la Plaza: corre, saluda, baila, choca los cinco con tus amigos y toca a cualquiera para agregarlo o invitarlo a tu grupo. El día y la noche siguen tu propio reloj.
+  - new: Entre partidas, todos se juntan en la Plaza: corre, saluda, baila, choca los cinco con tus amigos y toca el personaje de quien quieras para agregarlo o invitarlo a tu grupo. El día y la noche siguen tu propio reloj.
+
+### 105. First screen, badge · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Gratis para jugar" is "free to play" word for word.
+- `Free to play` (17 → 12 characters)
+  - today: Gratis para jugar
+  - new: Juega gratis
+
+### 106. Second paragraph, where it is free · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "En tu navegador en todo lo demás" has to be read twice: everything else what?
+- `Free on the App Store for iPhone and iPad, free in your browser on everything else. New stuff drops all the time, and your progress stays yours through every update.` (169 → 175 characters)
+  - today: Gratis en la App Store para iPhone y iPad, y gratis en tu navegador en todo lo demás. Siempre llegan cosas nuevas, y tu progreso sigue siendo tuyo en cada actualización.
+  - new: Gratis en la App Store para iPhone y iPad, y en tu navegador en cualquier otro dispositivo. Siempre llegan cosas nuevas, y tu progreso sigue siendo tuyo en cada actualización.
+
+### 107. The app is out · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Está gratis" sounds like a promotion that ends. A free app "es gratis".
+- `Made for phones held sideways, with controls made for thumbs. TussleTails for iPhone and iPad is free on the App Store: same account, same progress. On Android, install it straight from Chrome: no store, no wait.` (237 → 235 characters)
+  - today: Hecho para celulares en horizontal, con controles pensados para tus pulgares. TussleTails para iPhone y iPad está gratis en la App Store: misma cuenta, mismo progreso. En Android, instálalo directo desde Chrome: sin tienda y sin esperas.
+  - new: Hecho para celulares en horizontal, con controles pensados para tus pulgares. TussleTails para iPhone y iPad es gratis en la App Store: misma cuenta, mismo progreso. En Android, instálalo directo desde Chrome: sin tienda y sin esperas.
+
+### 108. "Tu banda" · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Banda" for a group of friends is Mexican; elsewhere it is a gang or a music group.
+- `It all starts from PLAY: go Solo and bots jump in when the queue's quiet, or flip to Party and bring your crew.` (117 → 119 characters)
+  - today: Todo empieza en JUGAR: entra en Solo y llegan bots cuando la fila está tranquila, o cambia a Grupo y trae a tu banda.
+  - new: Todo empieza en JUGAR: entra en Solo y llegan bots cuando la fila está tranquila, o cambia a Grupo y trae a tus amigos.
+- `<span data-count="7">7</span> zones, 10 floors each, with an elite halfway up and a boss at the top. Climb solo or bring your crew, up to 4.` (140 → 151 characters)
+  - today: <span data-count="7">7</span> zonas de 10 pisos cada una, con un élite a la mitad y un jefe en la cima. Escala solo o con tu banda, hasta 4.
+  - new: <span data-count="7">7</span> zonas de 10 pisos cada una, con un élite a la mitad y un jefe en la cima. Escala por tu cuenta o con tus amigos, hasta 4.
+
+### 109. Make it yours · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Una guarida que llamar hogar" copies "a den to call home" without the "a la".
+- `Skins with their own entrance and victory, a pet sidekick and a den to call home. Try anything on in the fitting room first: every piece is a glow-up, never extra power.` (187 → 192 characters)
+  - today: Skins con su propia entrada y victoria, una mascota compañera y una guarida que llamar hogar. Pruébate lo que quieras primero en el probador: cada pieza es puro estilo, nunca poder extra.
+  - new: Skins con su propia entrada y victoria, una mascota compañera y una guarida a la que llamar hogar. Pruébate lo que quieras primero en el probador: cada pieza es puro estilo, nunca poder extra.
+
+### 110. Heritage sets · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Sets de tradición" is not said, and the cards below it say "Herencia vietnamita", "Herencia japonesa"…
+- `Heritage sets` (17 → 16 characters)
+  - today: Sets de tradición
+  - new: Sets de herencia
+
+### 111. Looks: "look" · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Look" for what the Shop calls "skin" (pets) and Fighters "estilo" (the fighter's own). See the skin finding in part 2.
+- `A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and dances when your side takes a round. 3 kinds, 63 looks to dress them in, and a free day to try each one. A Mythical look brings its own entrance, aura and signature move.` (264 → 266 characters)
+  - today: Una compañerita sigue a tu campeón a la batalla y por la Plaza, se une a tus emotes y baila cuando tu equipo gana una ronda. 3 especies, 63 looks para vestirla y un día gratis para probar cada uno. Un look Mítico trae su propia entrada, aura y movimiento estrella.
+  - new: Una compañerita sigue a tu luchador a la batalla y por la Plaza, se une a tus emotes y baila cuando tu equipo gana una ronda. 3 especies, 63 skins para vestirla y un día gratis para probar cada una. Una skin Mítica trae su propia entrada, aura y movimiento estrella.
+- `{name}, the Classic look, playing its entrance and then its victory` (64 → 77 characters)
+  - today: {name}, el look Clásico, haciendo su entrada y luego su victoria
+  - new: {name}, el estilo Clásico, haciendo su entrada y luego celebrando su victoria
+
+### 112. Descriptions of the skin clips (screen reader) · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** "Haciendo su victoria" ("doing its victory") is not Spanish. The last line is the piece the page puts into "{name} con {skin}, {plays}".
+- `Cinder Medic in the game's fitting room, playing its victory` (60 → 62 characters)
+  - today: Médico Ceniza en el probador del juego, haciendo su victoria
+  - new: Médico Ceniza en el probador del juego, celebrando su victoria
+- `Storm Corsair in the game's fitting room, playing its victory` (64 → 66 characters)
+  - today: Corsario Tormenta en el probador del juego, haciendo su victoria
+  - new: Corsario Tormenta en el probador del juego, celebrando su victoria
+- `Sun Sovereign in the game's fitting room, playing its victory` (61 → 63 characters)
+  - today: Soberano Solar en el probador del juego, haciendo su victoria
+  - new: Soberano Solar en el probador del juego, celebrando su victoria
+- `Chim Lạc Đông Sơn in the game's fitting room, playing its victory` (64 → 66 characters)
+  - today: Chim Lạc Đông Sơn en el probador del juego, haciendo su victoria
+  - new: Chim Lạc Đông Sơn en el probador del juego, celebrando su victoria
+- `Maneki Neko in the game's fitting room, playing its victory` (58 → 60 characters)
+  - today: Maneki Neko en el probador del juego, haciendo su victoria
+  - new: Maneki Neko en el probador del juego, celebrando su victoria
+- `Seonbi in the game's fitting room, playing its victory` (53 → 55 characters)
+  - today: Seonbi en el probador del juego, haciendo su victoria
+  - new: Seonbi en el probador del juego, celebrando su victoria
+- `Wu Long in the game's fitting room, playing its victory` (54 → 56 characters)
+  - today: Wu Long en el probador del juego, haciendo su victoria
+  - new: Wu Long en el probador del juego, celebrando su victoria
+- `Luchador in the game's fitting room, playing its victory` (55 → 57 characters)
+  - today: Luchador en el probador del juego, haciendo su victoria
+  - new: Luchador en el probador del juego, celebrando su victoria
+- `playing its victory` (20 → 22 characters)
+  - today: haciendo su victoria
+  - new: celebrando su victoria
+
+### 113. Weekend Cup · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** Needs the article, as in the title next to it, "Campeón del Finde" (see part 2).
+- `Weekend Cup frame: Gold laurels, a red ribbon and the Cup on top: win a Weekend Cup` (100 → 102 characters)
+  - today: Marco de la Copa de Finde: laureles dorados, una cinta roja y la Copa arriba: gana una Copa de Finde
+  - new: Marco de la Copa del Finde: laureles dorados, una cinta roja y la Copa arriba: gana una Copa del Finde
+- `Every match against real players in Golden Hour (Fri, Sat and Sun, 6 to 9 PM Pacific) counts for the weekend table: 3 points for a win, 1 for a loss. Play 3 to get on the board, the top 10 show in Ranks, and #1 takes the title Weekend Champion plus the Weekend Cup frame: gold laurels, a red ribbon and the Cup on top. Only the Cup gives it, so it's lowkey iconic.` (410 → 411 characters)
+  - today: Cada partida contra jugadores reales en la Hora Dorada (vie, sáb y dom, de 6 a 9 PM hora del Pacífico) cuenta para la tabla del finde: 3 puntos por victoria, 1 por derrota. Juega 3 para entrar a la tabla, el top 10 sale en Rangos y el #1 se lleva el título Campeón del Finde más el marco de la Copa de Finde: laureles dorados, una cinta roja y la Copa arriba. Solo la Copa lo da, así que, en serio, es icónico.
+  - new: Cada partida contra jugadores reales en la Hora Dorada (vie, sáb y dom, de 6 a 9 PM hora del Pacífico) cuenta para la tabla del finde: 3 puntos por victoria, 1 por derrota. Juega 3 para entrar a la tabla, el top 10 sale en Rangos y el #1 se lleva el título Campeón del Finde más el marco de la Copa del Finde: laureles dorados, una cinta roja y la Copa arriba. Solo la Copa lo da, así que, en serio, es icónico.
+
+### 114. "Campeones" and "luchadores" · UNNATURAL
+
+- **File:** `apps/site/i18n/es.json`
+- **What is wrong:** The site calls the fighters "campeones", the game "luchadores", and so does the site itself in "un luchador al azar" and "Victoria para cada luchador". In Spanish "campeón" is who won, and the Cup on this very page has one. The English has the same two words; the owner may prefer to keep both.
+- `Champions` (9 → 10 characters)
+  - today: Campeones
+  - new: Luchadores
+- `The roster` (13 → 14 characters)
+  - today: Los campeones
+  - new: Los luchadores
+- `2 champions for every element` (24 → 25 characters)
+  - today: 2 campeones por elemento
+  - new: 2 luchadores por elemento
+- `Pick a champion` (16 → 17 characters)
+  - today: Elige un campeón
+  - new: Elige un luchador
+- `Previous champion` (16 → 17 characters)
+  - today: Campeón anterior
+  - new: Luchador anterior
+- `Next champion` (17 → 18 characters)
+  - today: Siguiente campeón
+  - new: Siguiente luchador
+- `Vietnamese heritage, made with love: 18 figures, 1 for every champion, each with its own story.` (102 → 103 characters)
+  - today: Herencia vietnamita, hecha con amor: 18 figuras, 1 para cada campeón, cada una con su propia historia.
+  - new: Herencia vietnamita, hecha con amor: 18 figuras, 1 para cada luchador, cada una con su propia historia.
+- `Japanese heritage, made with love: 18 figures, 1 for every champion, each with its own story.` (100 → 101 characters)
+  - today: Herencia japonesa, hecha con amor: 18 figuras, 1 para cada campeón, cada una con su propia historia.
+  - new: Herencia japonesa, hecha con amor: 18 figuras, 1 para cada luchador, cada una con su propia historia.
+- `Korean heritage, made with love: 18 figures, 1 for every champion, each with its own story.` (99 → 100 characters)
+  - today: Herencia coreana, hecha con amor: 18 figuras, 1 para cada campeón, cada una con su propia historia.
+  - new: Herencia coreana, hecha con amor: 18 figuras, 1 para cada luchador, cada una con su propia historia.
+- `Chinese heritage, made with love: 18 figures, 1 for every champion, each with its own story.` (97 → 98 characters)
+  - today: Herencia china, hecha con amor: 18 figuras, 1 para cada campeón, cada una con su propia historia.
+  - new: Herencia china, hecha con amor: 18 figuras, 1 para cada luchador, cada una con su propia historia.
+- `Mexican heritage, made with love: 18 figures, 1 for every champion, each with its own story.` (100 → 101 characters)
+  - today: Herencia mexicana, hecha con amor: 18 figuras, 1 para cada campeón, cada una con su propia historia.
+  - new: Herencia mexicana, hecha con amor: 18 figuras, 1 para cada luchador, cada una con su propia historia.
