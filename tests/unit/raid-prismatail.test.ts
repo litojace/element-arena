@@ -882,8 +882,8 @@ it("renders every Prismatail appearance reward, with animated aura/victory geome
   drawCollectionAura(g, "halo-aura", 0, 0, 2000, false);
   expect(JSON.stringify(commands)).not.toBe(first);
   expect(playCollectionEntrance(emit, "sunburst", 0, 0, 1)).toBe(true);
-  expect(emit).toHaveBeenCalledTimes(11);
-  // And it draws over the greeting (a sunbeam through a prism fans into rainbow beams: raid-entrance-fx.ts).
+  expect(emit).not.toHaveBeenCalled();
+  // It is all drawn, over the greeting (signature/prism-fan.ts).
   expect(drawCollectionEntrance(g, "sunburst", 0, 0, 1, 0.6)).toBe(true);
   expect(
     drawCollectionVictory(
