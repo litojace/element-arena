@@ -11,6 +11,7 @@ import { UPRIGHT_PROP_ARM } from "../animation/rig";
 import { PAWS, softly } from "../champion-redesign/plush/limb-motion";
 import { redesignOf, type Redesign } from "../champion-redesign/registry";
 import {
+  RAISED_AT,
   reachLimbs,
   swingLimbs,
   type RaisedArms,
@@ -145,6 +146,43 @@ export interface ArmsOf {
   mirrored: boolean;
 }
 
+/** By this raise (radians) the raised drawing is wholly itself. */
+const RAISED_FULLY = 1.5;
+/** The most the raised drawing is stretched to meet the resting paw. */
+const MOST_STRETCH = 1.25;
+/** From the shoulder to the palm of the raised drawing, which hangs straight
+ *  down (art units; raised-arm.ts). */
+const RAISED_PALM = 30;
+/** Where the right paw rests from the front, seen from its shoulder: the angle
+ *  out from straight down, and how far (of the raised drawing's length). */
+function restingPaw({ castHand, armSeat, pivots }: Redesign) {
+  const paw = castHand?.down.at ?? armSeat?.down?.rest,
+    shoulder = pivots?.down?.armR;
+  if (!paw || !shoulder) return null;
+  const dx = paw[0] - shoulder[0],
+    dy = paw[1] - shoulder[1];
+  return {
+    angle: Math.atan2(dx, dy),
+    length: Math.min(MOST_STRETCH, Math.hypot(dx, dy) / RAISED_PALM),
+  };
+}
+/** The raised drawing takes over with its paw where the resting one was, and
+ *  straightens as it rises: without this, a paw that rests out to the side
+ *  jumps in to the belly for a frame and back out. */
+function meetRestingPaw(redesign: Redesign, arm: ArmPose, up: 1 | -1) {
+  const rest = arm.raised && restingPaw(redesign);
+  if (!rest) return;
+  const raise = arm.rotation * up,
+    left =
+      1 -
+      Math.min(
+        1,
+        Math.max(0, (raise - RAISED_AT) / (RAISED_FULLY - RAISED_AT)),
+      );
+  arm.rotation = up * (raise + rest.angle * left);
+  arm.scaleY = 1 + (rest.length - 1) * left;
+}
+
 /** Both arms of `pose`. The pose keeps which are raised (`pose.raised`), so
  *  an arm that hovers where the drawings change over doesn't flicker. */
 export function plazaArms(
@@ -169,6 +207,10 @@ export function plazaArms(
     });
     armL.raised = pose.raised.armL;
     armR.raised = pose.raised.armR;
+    if (view === "down") {
+      meetRestingPaw(redesign, armL, 1);
+      meetRestingPaw(redesign, armR, -1);
+    }
   }
   if (flip < 0 !== mirrored)
     for (const arm of [armL, armR]) {
