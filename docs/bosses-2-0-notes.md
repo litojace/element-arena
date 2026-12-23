@@ -197,9 +197,12 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   folder, the shared metal in `kit/gold.ts`). A few pieces that are one color
   anyway are still tinted (`temper.gilt`).
 - Lumiwick's anger goes into the flame's width and light, never its height: a
-  taller one ran into the raid's hint line on a phone.
+  taller one ran into the raid's hint line on a phone. In the air it also hangs
+  28 units lower than today's (`LOWER` in `lumiwick/temper.ts`).
 - Snoozaku's storm clouds are gray and white and stand clear of its body; in
   its own violet they looked like paws.
+- Snoozaku's images keep the keys `trunk` and `tipglow`: the redrawn Trunk Slam
+  (branch `claude/boss-skills-2-0`) hides them while its long trunk is out.
 - A gill narrows and melts into the skin, with no ring or knob at its root; the
   skin round it stays free of freckles (`byGill`).
 - In profile the twins' faces are drawn as if turned 64 degrees, so the eye and
@@ -239,11 +242,11 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | Boss      | Phase 1 | Phase 2 | Phase 3 | Page today | Page now |
 | --------- | ------- | ------- | ------- | ---------- | -------- |
 | Cragmuff  | −0.12   | −0.12   | −0.02   | 5.38 MB    | 5.11 MB  |
-| Tidelotl  | −0.34   | −0.34   | −0.30   | 7.38 MB    | 6.01 MB  |
+| Tidelotl  | −0.30   | −0.33   | −0.27   | 7.38 MB    | 6.03 MB  |
 | Inkpurr   | +0.07   | −0.03   | +0.06   | 5.98 MB    | 5.98 MB  |
-| Snoozaku  | −0.13   | −0.17   | −0.09   | 6.91 MB    | 4.43 MB  |
+| Snoozaku  | −0.14   | −0.18   | −0.10   | 6.91 MB    | 4.43 MB  |
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
-| Lumiwick  | −0.19   | −0.60   | −0.59   | 5.41 MB    | 5.00 MB  |
+| Lumiwick  | −0.19   | −0.56   | −0.45   | 5.41 MB    | 5.00 MB  |
 | The twins | −0.19   | −0.10   | −0.21   | 1.96 MB    | 1.89 MB  |
 
 Inkpurr's is the number of small pieces that move (22 images at rest for
