@@ -358,7 +358,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | lettered sound | _same_ | DO~ |
 | caption | _same_ | Everywhere, all at once, everybody stopped wincing. |
-| Spike | _same_ | Ohhh. So THAT'S whose chair that is. |
+| Spike | Ohhh. So THAT'S whose chair that is. | Ohhh. So THAT'S who the eighth chair is for. |
 
 ### c8.bump · nobody-move
 
@@ -463,7 +463,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | caption in the fight | _same_ | Stand under it. |
 | caption in the fight | _same_ | Pop it. Three hits. |
-| caption in the fight | Catch the one with a shadow. | Stand under the one with a shadow. |
+| caption in the fight | _same_ | Stand under the one with a shadow. |
 | caption in the fight | _same_ | Step on the rune you saw. |
 | caption in the fight | _same_ | Take the light. Aim it at Lumoth. |
 | caption in the fight | _same_ | Hold the ring. Walk into the wind. |
@@ -493,7 +493,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | label | _same_ | The eight notes |
 | label | _same_ | Sound the last note: {note} |
-| label | _same_ | The finale |
+| label | Finale | The finale |
 
 ### Why this fight, one line on each stage card
 

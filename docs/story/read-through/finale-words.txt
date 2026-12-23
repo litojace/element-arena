@@ -827,12 +827,12 @@ zh: 到处都一样。就在同一刻，大家紧皱的眉头都松开了。
 ja: あちこちで、いっせいに、みんなのしかめっ面が消えた。
 ko: 온 세상에서, 한꺼번에, 다들 찡그린 얼굴을 폈어요.
 = story.finale.whoseChair | Spike
-en: Ohhh. So THAT'S whose chair that is.
+en: Ohhh. So THAT'S who the eighth chair is for.
 vi: Ồ. Thì ra cái ghế thứ tám là của BÉ.
-es: Ahhh. Conque ESA silla era para el bebé.
-zh: 哦——原来那把椅子是它的。
-ja: ああ。あのいす、この子のだったんだ。
-ko: 아아. 그 의자, 얘 거였구나.
+es: Ahhh. Conque la octava silla era para el bebé.
+zh: 哦——原来第八把椅子是给它留的。
+ja: ああ。八つ目のいす、この子のだったんだ。
+ko: 아아. 여덟 번째 의자, 얘 거였구나.
 == c8.bump · nobody-move
 = story.finale.nobodyMove | Astrabun
 en: Nobody move. It's asleep on my foot. I live here now.
