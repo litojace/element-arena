@@ -249,10 +249,7 @@ export function paintFurryTrunk(
       ...on(rib, across, more),
       color,
       // Its line and its edges begin at the crease: on the face they'd be seen.
-      alpha:
-        Math.abs(across) === 1
-          ? Math.min(rib.seen, clamp(rib.out * 5))
-          : rib.seen,
+      alpha: Math.abs(across) === 1 && rib.seen < 1 ? 0 : rib.seen,
     });
   if (tipped) end(g, ribs[ribs.length - 1]);
   tufts(g, ribs, low);
@@ -263,7 +260,7 @@ export function paintFurryTrunk(
         g,
         [a, b].flatMap((rib) => [
           corner(rib, side, 0, DREAM.line),
-          corner(rib, side, LINE * clamp(rib.out * 5), DREAM.line),
+          corner(rib, side, LINE, DREAM.line),
         ]),
       );
     for (let k = 0; k < sides; k++)

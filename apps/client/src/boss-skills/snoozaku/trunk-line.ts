@@ -83,8 +83,9 @@ function stands(
   thick: readonly number[],
   sway: number,
 ) {
-  // Its middle rises so far out that its inner side clears the cheek.
-  const out = CHEEK + thick[0] + 4 - side * FACE * Math.cos(faces),
+  // Its middle rises so far out that its inner side clears the cheek, and the
+  // far eye's lashes past it.
+  const out = CHEEK + thick[0] + 13 - side * FACE * Math.cos(faces),
     level = side > 0 ? 0 : Math.PI,
     bend = BENDS * thick[0],
     first =

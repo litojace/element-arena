@@ -208,7 +208,7 @@ describe("Trunk Slam", () => {
         for (const grown of [0.4, 0.6, 0.8, 1])
           for (const n of limb(deg, off, grown, 0).nodes)
             if (n.y < middle.y - 6 && n.y > middle.y - 60)
-              expect(Math.abs(n.x - middle.x) - n.r).toBeGreaterThan(head - 8);
+              expect(Math.abs(n.x - middle.x) - n.r).toBeGreaterThan(head);
       },
     );
   });
