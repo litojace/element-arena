@@ -72,7 +72,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.foresee": "Preveo una estrella. Sobre ti. En tres.",
   "story.ch4.dome.isThatWhat": "¿Así es Mystowl cuando no duerme?",
   "story.ch4.dome.theStars":
-    "Es un Eco, y aprendió la lluvia de estrellas de Snoozaku. ¡No pares!",
+    "…No. Es un Eco. Aprendió la lluvia de estrellas de Snoozaku. ¡No pares!",
   "story.ch4.dome.title": "Bonita vista",
   "story.ch4.dome.nebulaSlept":
     "Profe Nebula ni se enteró: durmió todo el rato.",

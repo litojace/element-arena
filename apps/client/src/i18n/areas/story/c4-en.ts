@@ -83,9 +83,9 @@ export const storyC4 = {
   "story.ch4.edge.allFive":
     "All five! This one's mine. It's about waking up on time.",
   "story.ch4.dome.foresee": "I foresee a star. On you. In three.",
-  "story.ch4.dome.isThatWhat": "Is that what Mystowl's like when it's awake?",
+  "story.ch4.dome.isThatWhat": "Is that what Mystowl's like awake?",
   "story.ch4.dome.theStars":
-    "It's an Echo, and it learned Snoozaku's falling stars. Keep moving!",
+    "…No. It's an Echo. It learned Snoozaku's falling stars. Keep moving!",
   // After T5 (panel 7): the Observatory.
   "story.ch4.dome.title": "Nice View",
   "story.ch4.dome.nebulaSlept": "Professor Nebula slept through all of it.",

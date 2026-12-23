@@ -26,39 +26,41 @@ const itsEcho: ComicActor = {
   noShadow: true,
   spot: { x: 58, bottom: 33.5, height: 34.5 },
 };
-const inTheDome = {
-  backdrop: "heights-observatory",
-  width: 1,
-  actors: [
-    itsEcho,
-    {
-      who: "nebula",
-      pose: "idle",
-      asleep: true,
-      facing: "right",
-      layer: "mid",
-      spot: { x: 37.4, bottom: HEIGHTS_GROUND.observatory, height: 17 },
-    },
-    lookingUp("astrabun", 22.4),
-    lookingUp("you", 14.8),
-    {
-      // The real one, its head on your shoulder.
-      // (Leaning, it stands on one claw's tip: a hair lower.)
-      ...lookingUp("mystowl", 8.4),
-      spot: { x: 8.4, bottom: HEIGHTS_GROUND.observatory - 0.4, height: 26 },
-      asleep: true,
-      tilt: 13,
-    },
-  ],
-  props: [
-    {
-      picture: "heights-star-chart",
-      front: true,
-      afloat: true,
-      spot: { x: 58, bottom: 31.5, height: 17.5 },
-    },
-  ],
-} satisfies Partial<ComicPanel>;
+/** Everyone under the dome; Astrabun may do something of its own. */
+const inTheDome = (astrabun: Partial<ComicActor> = {}) =>
+  ({
+    backdrop: "heights-observatory" as const,
+    width: 1,
+    actors: [
+      itsEcho,
+      {
+        who: "nebula",
+        pose: "idle",
+        asleep: true,
+        facing: "right",
+        layer: "mid",
+        spot: { x: 37.4, bottom: HEIGHTS_GROUND.observatory, height: 17 },
+      },
+      { ...lookingUp("astrabun", 22.4), ...astrabun },
+      lookingUp("you", 14.8),
+      {
+        // The real one, its head on your shoulder.
+        // (Leaning, it stands on one claw's tip: a hair lower.)
+        ...lookingUp("mystowl", 8.4),
+        spot: { x: 8.4, bottom: HEIGHTS_GROUND.observatory - 0.4, height: 26 },
+        asleep: true,
+        tilt: 13,
+      },
+    ],
+    props: [
+      {
+        picture: "heights-star-chart",
+        front: true,
+        afloat: true,
+        spot: { x: 58, bottom: 31.5, height: 17.5 },
+      },
+    ],
+  }) satisfies Partial<ComicPanel>;
 
 export const CHAPTER_4_CAPTAIN: Comic = {
   id: "ch4.captain",
@@ -144,7 +146,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
       id: "on-you-in-three",
       panels: [
         {
-          ...inTheDome,
+          ...inTheDome(),
           ms: 4400,
           cues: [
             { at: 200, cue: "snore", volume: 0.3 },
@@ -175,8 +177,14 @@ export const CHAPTER_4_CAPTAIN: Comic = {
       id: "keep-moving",
       panels: [
         {
-          ...inTheDome,
-          ms: 6000,
+          // It asks, looks back at the real one, asleep, and answers itself.
+          ...inTheDome({
+            turns: [
+              { at: 2000, facing: "left" },
+              { at: 3200, facing: "right" },
+            ],
+          }),
+          ms: 7000,
           camera: {
             from: { x: 8, y: -8, zoom: 1.24 },
             to: { x: 18.5, y: -15, zoom: 1.38 },
@@ -197,7 +205,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               left: 3,
               right: 44,
               top: 24,
-              at: 2600,
+              at: 3500,
             },
           ],
         },

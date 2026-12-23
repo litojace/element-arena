@@ -68,7 +68,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.foresee": "星が見える。きみの上に。三秒後。",
   "story.ch4.dome.isThatWhat": "起きてるときのMystowlって、あんな感じ？",
   "story.ch4.dome.theStars":
-    "あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！",
+    "…ちがう。あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！",
   "story.ch4.dome.title": "いい眺め",
   "story.ch4.dome.nebulaSlept": "Nebula教授は、ずっと眠ったままだった。",
   "story.ch4.dome.niceView": "…へえ。いい眺め。",
