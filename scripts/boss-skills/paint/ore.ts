@@ -114,9 +114,9 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
 export const fire: Sculpture = {
   name: "fire",
   width: 124,
-  height: 216,
+  height: 244,
   ax: 62,
-  ay: 176,
+  ay: 204,
   ink: [0.62, 0.16, 0.04, 0.9],
   inkWidth: 1,
   frames: [0, 1, 2].map((i) => ({ t: i / 3, seed: 81 + i })),

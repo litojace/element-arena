@@ -1,10 +1,11 @@
-// Plates of Cragmuff's own armor: thick curved stone, gray as its fleece,
-// with a bead of amber along the edge they were seated by.
+// Plates of Cragmuff's own armor: thick curved stone, the brown its new body
+// shakes out of its fleece (boss-redesign/cragmuff/palette.ts, "stone"), with
+// a bead of amber along the edge they were seated by.
 import type { Sculpture } from "./sculptor";
 import { INK } from "./stone";
 
 const ARMOR = /* glsl */ `
-const vec3 PALE=vec3(.88,.87,.80),GRAY=vec3(.64,.64,.59),DIM=vec3(.42,.42,.41),NIGHT=vec3(.25,.24,.26);
+const vec3 PALE=vec3(.90,.72,.53),MID=vec3(.65,.46,.31),DIM=vec3(.43,.285,.185),NIGHT=vec3(.23,.15,.10);
 /** A plate in its own frame, its outer face up: \`q.z\` through it. */
 float plateAt(vec3 q){
  float bow=min(9.,dot(q.xy,q.xy)*.0062);
@@ -19,7 +20,7 @@ float plateAt(vec3 q){
  return max(d,14.-length(q-vec3(35.*(h11(1.)>.5?1.:-1.),-22.,4.)));}
 vec3 armor(vec3 q,vec3 n){
  float bow=min(9.,dot(q.xy,q.xy)*.0062),l=steps(clamp(dot(n,LIGHT)*.62+.42+(fbm(q*.05)-.5)*.16,0.,.999),4.);
- vec3 c=l<.34?mix(NIGHT,DIM,l/.34):l<.67?mix(DIM,GRAY,(l-.34)/.33):mix(GRAY,PALE,(l-.67)/.33);
+ vec3 c=l<.34?mix(NIGHT,DIM,l/.34):l<.67?mix(DIM,MID,(l-.34)/.33):mix(MID,PALE,(l-.67)/.33);
  // The amber it was seated in, all along its broken rim.
  float inside=1.-smoothstep(2.2,4.,abs(q.z+bow+2.));
  vec2 a=abs(q.xy);
