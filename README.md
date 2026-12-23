@@ -25,3 +25,5 @@ Also:
 - `shots-aimed-up.png`: the six shots aimed up-left, up and up-right, the first four frames, before and after. Only Ink Jet's drops and Bush Boomerang's leaf shadows show a clear change.
 - `pangrove/tongue-root-2.png`: Tongue Grapple in Goldmend aimed down, and aimed down-right, before and after its root is read from the head as drawn that frame.
 - `drawn-late.png`: moves cast by an opponent, drawn about 0.08 s behind the server at 20 frames a second. Left: each trail stopped short of them. Right: it reaches where they stop (Shell Ricochet, Burrow Rush and Landslide, on their own and into someone).
+- `duskveil/lantern-light-once.png`: Haunted Lantern on Low before and after its light is painted once in place of three times. No pixel outside the fighters' boxes differs by more than 8 of 255.
+- `terradon/aftershock-lighter.png`, `terradon/aftershock-lighter-dark.png`, `terradon/aftershock-lighter-3x.png`: Aftershock on Low as approved, and two lighter ways that do look different: 1 without the pale film on thrown plates, 2 also without the lit lip on still cracks. Neither is in the game.
