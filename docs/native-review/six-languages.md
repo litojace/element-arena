@@ -56,7 +56,7 @@ pull request.
 
 The Lobby's Japanese mode names change with them, so one mode has one name:
 `hub.mode.duel` and `hub.modes.duel` 1v1 決闘; `hub.modes.ffa.party`
-3〜4人パーティで乱戦; `hub.modes.ffa.party2` 2人＋AI2人で乱戦.
+3〜4人パーティーで乱戦; `hub.modes.ffa.party2` 2人＋ボット2人で乱戦.
 
 `quips.auralynx.earTufts` stays as it is: every Lobby line writes キミ.
 
@@ -124,12 +124,19 @@ these three follow it.
 | es       | `raid.attack.dive-bomb.tip`, `raid.attack.link-beam.tip`, `raid.attack.volley.tip`, `raid.attack.glare.tip`, `raid.perk.prismatail.mystowl`, `raid.perk.emberwing.lumoth` |
 | zh-Hans  | `raid.attack.dive-bomb.tip`, `raid.attack.link-beam.tip`, `raid.attack.volley.tip`, `raid.perk.emberwing.lumoth`                                                          |
 | ja       | `raid.attack.glare.tip`, `raid.perk.prismatail.mystowl`, `raid.perk.emberwing.lumoth`                                                                                     |
-| ko       | `raid.attack.dive-bomb.tip`, `raid.attack.link-beam.tip`, `raid.attack.volley.tip`, `raid.attack.polarity.tip`, `raid.chapter.prismatail.1.detail`                        |
+| ko       | `raid.attack.dive-bomb.tip`, `raid.attack.link-beam.tip`, `raid.attack.volley.tip`, `raid.attack.polarity.tip`                                                            |
 
 Pangrove's tunnel (`raid.perk.grumblecrag.pangrove`,
-`raid.perk.storm-twins.pangrove`) needs a look in vi, zh-Hans and ko: there
-the word can be the tunnel itself, not the skill. The list comes from a
-search for the old names; an inflected form can be missing.
+`raid.perk.storm-twins.pangrove`) is the skill, "Underground (Tunnel)" in
+English, so the button's name goes there in vi, zh-Hans and ko.
+
+Japanese has five more, with new lines in `docs/native-review/ja-2.md` on
+`claude/native-read-ja-2`: `raid.perk.gloomshade.pyranda`,
+`raid.perk.prismatail.duskveil`, `raid.perk.storm-twins.duskveil`,
+`shop.skin.mystowl-clockwork.text` and `shop.skin.duskveil-candlelight.text`.
+This table comes from a search for the old names, so each reader's own list
+decides. Never replace a name by search alone: in Korean it once matched half
+of another word.
 
 - **The rule for every area,** agreed with account 2: a skill is called what
   its button calls it; a boss's attack has one name in the raid, the Spire and
@@ -171,7 +178,7 @@ search for the old names; an inflected form can be missing.
 | vi       | Thép đen, cổ tự tím và song kiếm bắt chéo: sưu tầm đủ bộ Hiệp Sĩ Hư Không              | Tấm crôm, mạch neon và vây chữ V: sưu tầm đủ bộ Chiến Giáp Cyber             |
 | es       | Acero negro, runas violeta y espadas cruzadas: consigue todos los Caballeros del Vacío | Placas de cromo, circuitos neón y aleta en V: consigue todos los Cyber Mecha |
 | zh-Hans  | 黑钢、紫色符文和交叉双剑：集齐全部虚空骑士                                             | 镀铬板、霓虹电路和V型鳍：集齐全部赛博机甲                                    |
-| ja       | 黒鋼、紫のルーン、交差する剣。虚無の騎士を全部コンプしよう                             | クロームの板、ネオンの回路とVフィン。サイバーメカを全部コンプしよう          |
+| ja       | 黒鋼、紫のルーン、交差する剣。虚無の騎士をコンプしよう                                 | クロームの板、ネオンの回路とVフィン。サイバーメカをコンプしよう              |
 | ko       | 흑강철, 보라 룬, 교차한 검. 공허의 기사를 모두 모아요                                  | 크롬 판, 네온 회로와 V핀. 사이버 메카를 모두 모아요                          |
 
 The Arcade frame's "all eight" is right: that set has eight skins.
@@ -203,7 +210,7 @@ The Arcade frame's "all eight" is right: that set has eight skins.
 | es       | Persigue el círculo dorado que se mueve. Mantenlo sin rivales 18 segundos o noquea al otro lado. |
 | zh-Hans  | 追着会移动的金色圆圈跑。无人争夺地守住18秒，或者击倒对面。                                       |
 | ja       | 動く金色の円を追いかけよう。誰にも邪魔されずに18秒キープするか、相手チームを倒してね。           |
-| ko       | 움직이는 금색 원을 쫓아가세요. 상대가 없는 채로 18초 버티거나, 상대편을 쓰러뜨리면 돼요.         |
+| ko       | 움직이는 금색 원을 쫓아가세요. 상대의 방해 없이 18초 동안 차지하거나, 상대편을 쓰러뜨리면 돼요.  |
 
 ## match.arena.shifting-ruins.tip
 
