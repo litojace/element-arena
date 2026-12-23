@@ -71,3 +71,7 @@ From `claude/story-chapter-7`, the commits after abf72b9cd.
 - `shadows-667.jpg`: other pages whose figures got a shadow, or whose shadow
   now falls away from the sun.
 - `zoom-3x.png`: ribbon ends and shadows, enlarged.
+- `after-the-three-notes.png`: the LEAD's three notes, fixed (a4463fe92):
+  ribbon ends at 3x, then the slack pages at 667, 852 and 1440.
+- `ribbon-ends-today.png`, `ribbon-ends-2-0-twins.png`: the taut pages at 667,
+  852 and 1440 with today's Twins and with the 2.0 drawing (a throwaway merge).
