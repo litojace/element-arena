@@ -187,7 +187,7 @@ const lines: Lines<typeof storyC2> = {
   "story.name.c2-s2": "Un barco sobre la panadería",
   "story.why.c2-t1": "Síguele el paso a Tidefin, o se irá por su cuenta.",
   "story.why.c2-t2":
-    "¡Las gemas son las perlas de Coral! Recógelas antes que la marea o los Ecos.",
+    "Las gemas son perlas de Coral. Gánales a la marea y a los Ecos.",
   "story.why.c2-s2":
     "El barco del capitán está en un techo, con dos Ecos. Sácalos.",
   "story.why.c2-t3":

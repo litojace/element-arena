@@ -1,24 +1,20 @@
 /** Chapter 2 after its fourth stage (T4): panel 7, at the frozen pool. */
-import type { ActorLeg, ComicActor } from "../comic-types";
+import { ROW } from "../backdrops/shallows-ground";
+import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 import { WAVE_AT } from "./chapter-2-slide";
 
 const SLIDE = { picture: "shallows-slide", spot: WAVE_AT };
-/** Off the crest and down the ice, each from its place on it. */
-const DOWN: Record<"glacelle" | "you", ActorLeg[]> = {
-  glacelle: [{ at: 600, ms: 1300, to: { x: 27, up: -39 } }],
-  you: [{ at: 750, ms: 1300, to: { x: 23, up: -40 } }],
-};
-const atTheTop = (legs: Partial<typeof DOWN>): ComicActor[] => [
+/** Up on the crest, together. */
+const AT_THE_TOP: ComicActor[] = [
   {
     who: "you",
     pose: "sit",
     facing: "right",
-    // Its name would stay up here without it.
-    tag: !legs.you,
+    tag: true,
     noShadow: true,
-    legs: legs.you,
-    spot: { x: 58, bottom: 57, height: 26 },
+    on: "the wave",
+    spot: { x: 58, bottom: WAVE_AT.bottom + 48, height: 26 },
   },
   {
     who: "glacelle",
@@ -26,9 +22,34 @@ const atTheTop = (legs: Partial<typeof DOWN>): ComicActor[] => [
     facing: "right",
     mood: "happy",
     noShadow: true,
-    legs: legs.glacelle,
-    spot: { x: 66, bottom: 55, height: 28 },
+    on: "the wave",
+    spot: { x: 66, bottom: WAVE_AT.bottom + 48, height: 28 },
   },
+];
+
+/** `rider` from its place up there down the ice, `x` across and `up` below. */
+const slidDown = (
+  rider: ComicActor,
+  at: number,
+  { x, up }: { x: number; up: number },
+): ComicActor => ({
+  ...rider,
+  // Its name would come down ahead of it.
+  tag: false,
+  // (It comes to rest on the sand.)
+  on: undefined,
+  begins: { x: -x, up: -up },
+  legs: [{ at, ms: 1300, to: { x: 0, up: 0 } }],
+  spot: {
+    ...rider.spot,
+    x: rider.spot.x + x,
+    bottom: rider.spot.bottom + up,
+  },
+});
+const [YOU, GLACELLE] = AT_THE_TOP;
+const DOWN_THE_ICE = [
+  slidDown(YOU, 750, { x: 23, up: -39 }),
+  slidDown(GLACELLE, 600, { x: 27, up: -39 }),
 ];
 
 /** On its boulder of ice, you on the ice beside it. */
@@ -39,6 +60,7 @@ const SITTING: ComicActor[] = [
     facing: "right",
     mood: "normal",
     noShadow: true,
+    on: "the boulder",
     beats: [{ at: 1900, pose: "blink" }],
     spot: { x: 43.5, bottom: 26, height: 34 },
   },
@@ -62,12 +84,12 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         ms: 3800,
         cues: [{ at: 200, cue: "iceSettle", volume: 0.7 }],
         camera: {
-          from: { x: -10, y: 4, zoom: 1.24 },
-          to: { x: -10, y: 4, zoom: 1.3 },
+          from: { x: -10, y: 9, zoom: 1.24 },
+          to: { x: -10, y: 9, zoom: 1.3 },
           ms: 3600,
         },
         props: [SLIDE],
-        actors: atTheTop({}),
+        actors: AT_THE_TOP,
         bubbles: [
           {
             who: "glacelle",
@@ -94,19 +116,19 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
           { at: 1300, cue: "cheer" },
         ],
         camera: {
-          from: { x: -5, y: 1, zoom: 1.12 },
-          to: { x: -6.5, y: 0, zoom: 1.14 },
+          from: { x: -5, y: 5, zoom: 1.12 },
+          to: { x: -6.5, y: 2, zoom: 1.14 },
           ms: 2400,
         },
         props: [SLIDE],
         actors: [
-          ...atTheTop(DOWN),
+          ...DOWN_THE_ICE,
           {
             who: "puddle",
             pose: "idle",
             facing: "right",
             holds: [{ at: 1100, pose: "wave" }],
-            spot: { x: 26, bottom: 13, height: 22 },
+            spot: { x: 26, bottom: ROW.wreck, height: 22 },
           },
         ],
         caption: "story.ch2.ice.theWayDown",

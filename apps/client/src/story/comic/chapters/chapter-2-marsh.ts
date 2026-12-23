@@ -2,6 +2,7 @@
  * Chapter 2 after its fifth stage (T5): panels 8 and 9, a thank-you, and
  * what a popped Echo does to the ground (docs/story/chapter-2.md).
  */
+import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
@@ -26,7 +27,7 @@ const FACE_TO_FACE: ComicActor[] = [
 ];
 
 /** Where the last Echo stands, and the wet sand its ring runs over (9). */
-const ECHO_AT = { x: 60, bottom: 15 } as const;
+const ECHO_AT = { x: 60, bottom: ROW.marsh } as const;
 const POP_AT = 700;
 
 export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
@@ -152,7 +153,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
           {
             // The light the Echo leaves runs out over the sand.
             picture: "shallows-ring",
-            spot: { x: ECHO_AT.x, bottom: 5, height: 24 },
+            spot: { x: ECHO_AT.x, bottom: ECHO_AT.bottom - 10, height: 24 },
             at: POP_AT,
             over: 160,
             grow: {
@@ -187,7 +188,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             who: "glacelle",
             pose: "idle",
             facing: "right",
-            spot: { x: 16, bottom: 20, height: 34 },
+            spot: { x: 16, bottom: ROW.marsh, height: 34 },
           },
           {
             who: "tidefin",
@@ -196,7 +197,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             mood: "normal",
             moods: [{ at: 1900, mood: "focus" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 29, bottom: 14, height: 35 },
+            spot: { x: 29, bottom: ROW.marsh, height: 35 },
           },
           {
             who: "you",
@@ -204,7 +205,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             facing: "right",
             tag: true,
             beats: [{ at: 350, pose: "basic" }],
-            spot: { x: 45, bottom: 14, height: 33 },
+            spot: { x: 45, bottom: ROW.marsh, height: 33 },
           },
           {
             who: "tidefin",
@@ -225,8 +226,9 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
               { at: 2900, facing: "left" },
               { at: 3500, facing: "right" },
             ],
-            legs: [{ at: 3700, ms: 2200, to: { x: 5 }, gait: "walk" }],
-            spot: { x: 69, bottom: 19, height: 35 },
+            begins: { x: -5 },
+            legs: [{ at: 3700, ms: 2200, to: { x: 0 }, gait: "walk" }],
+            spot: { x: 74, bottom: ROW.marsh, height: 35 },
           },
           {
             who: "tidefin",
@@ -238,8 +240,9 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
               { at: 3200, facing: "right" },
               { at: 5100, facing: "right" },
             ],
-            legs: [{ at: 4200, ms: 1700, to: { x: 3 }, gait: "walk" }],
-            spot: { x: 88, bottom: 11, height: 36 },
+            begins: { x: -3 },
+            legs: [{ at: 4200, ms: 1700, to: { x: 0 }, gait: "walk" }],
+            spot: { x: 91, bottom: ROW.marsh, height: 36 },
           },
         ],
         sounds: [
@@ -297,21 +300,21 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             facing: "right",
             mood: "focus",
             has: ORDER_ON_CHEST,
-            spot: { x: 18, bottom: 14, height: 35 },
+            spot: { x: 18, bottom: ROW.marsh, height: 35 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "right",
             tag: true,
-            spot: { x: 33, bottom: 14, height: 33 },
+            spot: { x: 33, bottom: ROW.marsh, height: 33 },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "right",
             turns: [{ at: 700, facing: "left" }],
-            spot: { x: 50, bottom: 17, height: 36 },
+            spot: { x: 50, bottom: ROW.marsh, height: 36 },
           },
           // The two of them, squabbling over who is real.
           {
@@ -321,7 +324,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             echo: true,
             mood: "happy",
             beats: [{ at: 1600, pose: "basic" }],
-            spot: { x: 73, bottom: 18, height: 34 },
+            spot: { x: 73, bottom: ROW.marsh, height: 34 },
           },
           {
             who: "tidefin",
@@ -330,7 +333,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             echo: true,
             mood: "focus",
             beats: [{ at: 2600, pose: "basic" }],
-            spot: { x: 90, bottom: 14, height: 35 },
+            spot: { x: 90, bottom: ROW.marsh, height: 35 },
           },
         ],
         bubbles: [

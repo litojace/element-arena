@@ -1,9 +1,10 @@
 /** Chapter 2 before its Keeper (T8): panel 10, Tidelotl in full. */
+import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor, PictureProp } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 
 /** On its idol's steps, the idol's frills behind its own. */
-const TIDELOTL_AT = { x: 55, bottom: 11, height: 49 } as const;
+const TIDELOTL_AT = { x: 55, bottom: 15, height: 49 } as const;
 
 /** The three of you at the foot of the frame, backs to us, Tidefin first. */
 const TINY: ComicActor[] = [
@@ -11,19 +12,19 @@ const TINY: ComicActor[] = [
     who: "glacelle",
     pose: "idle",
     facing: "up",
-    spot: { x: 12, bottom: 9, height: 25 },
+    spot: { x: 12, bottom: ROW.throne, height: 25 },
   },
   {
     who: "you",
     pose: "idle",
     facing: "up",
-    spot: { x: 22, bottom: 6, height: 24 },
+    spot: { x: 22, bottom: ROW.throne, height: 24 },
   },
   {
     who: "tidefin",
     pose: "idle",
     facing: "up",
-    spot: { x: 32, bottom: 11, height: 26 },
+    spot: { x: 32, bottom: ROW.throne, height: 26 },
   },
 ];
 
@@ -41,7 +42,7 @@ const SQUINTING: ComicActor = {
 /** A wave that rises behind the king, `height` tall. */
 const wave = (x: number, height: number): PictureProp => ({
   picture: "shallows-wave",
-  spot: { x, bottom: 10, height },
+  spot: { x, bottom: 19, height },
   at: 2900,
   over: 300,
   grow: {
@@ -78,7 +79,11 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             front: true,
             // High and wide enough to hide all of it: it is there when
             // the water falls.
-            spot: { x: TIDELOTL_AT.x, bottom: 8, height: 82 },
+            spot: {
+              x: TIDELOTL_AT.x,
+              bottom: TIDELOTL_AT.bottom - 3,
+              height: 82,
+            },
             at: 560,
             over: 260,
             until: 1350,

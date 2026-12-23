@@ -378,7 +378,7 @@ export function shadowProblems(page: Page) {
       const you = panel.querySelector<HTMLCanvasElement>(
         '.sc-actor[data-who="you"]:not(.is-silhouette)',
       );
-      if (!you) return;
+      if (!you || you.dataset.noShadow !== undefined) return;
       const body = bodyOf(you);
       if (body.foot > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(

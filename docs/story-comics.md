@@ -348,6 +348,16 @@ captions cream.
 `tests/unit/story-comic-moves.test.ts` holds the figures' side,
 `tests/visual/story-comic-timed.spec.ts` the pictures'.
 
+## Held between two figures
+
+A figure's size follows the panel's height, but two figures stand apart by its
+width, so a thing held between them fits one panel shape only. Give its spot a
+`width`, in percent of the panel's width: how far apart they stand, middle to
+middle, and `x` halfway (the Storm Twins' ribbon). Their arms grow with its
+height, so say how far those reach toward each other as `inset`, in percent of
+the panel's height: the thing stops that far in from each end
+(`spot-width.ts`). List it before them, so they stand over its ends.
+
 ## Filming a comic
 
 ```bash

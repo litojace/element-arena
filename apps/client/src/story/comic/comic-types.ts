@@ -34,6 +34,18 @@ export interface PanelSpot {
   bottom: number;
   /** Height, of the panel's height. */
   height: number;
+  /**
+   * How wide it is drawn, in percent of the panel's width, if not as wide
+   * as its picture's shape makes it: a thing held between two figures
+   * reaches both at every panel shape (the Storm Twins' ribbon).
+   */
+  width?: number;
+  /**
+   * How far in from each end of `width` it stops, in percent of the panel's
+   * height: with `width` the distance between the two that hold it, how far
+   * their arms reach toward each other (spot-width.ts).
+   */
+  inset?: number;
 }
 
 /** Which way a figure looks (ComicActor.facing). */
@@ -103,6 +115,11 @@ export interface ComicActor {
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
   light?: number;
+  /**
+   * One arm holds on to something at its right on screen (1) or its left
+   * (-1), whichever way it faces: a Storm Twin its end of their ribbon.
+   */
+  grips?: 1 | -1;
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;

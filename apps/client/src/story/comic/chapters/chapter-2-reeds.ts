@@ -1,7 +1,10 @@
 /** Chapter 2, in the Reed Marsh after T4 (S1's own stop): panel 7a. */
+import { fartherBack, ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
+/** Between the front pots and the back ones. */
+const BEHIND = 22;
 /** What came for Mossloth: two of the Vale's, in the reeds at the back (S1).
  *  They got tired of waiting. */
 const CAME_FOR_IT: ComicActor[] = [
@@ -15,7 +18,11 @@ const CAME_FOR_IT: ComicActor[] = [
     comes: { at: 300, ms: 900 },
     begins: { x: 9 },
     legs: [{ at: 300, ms: 1500, to: { x: 0 }, gait: "walk" }],
-    spot: { x: 84, bottom: 27, height: 26 },
+    spot: {
+      x: 85.5,
+      bottom: BEHIND,
+      height: fartherBack(33, ROW.marsh, BEHIND),
+    },
   },
   {
     who: "wombolder",
@@ -25,7 +32,7 @@ const CAME_FOR_IT: ComicActor[] = [
     comes: { at: 700, ms: 900 },
     begins: { x: 8 },
     legs: [{ at: 700, ms: 1500, to: { x: 0 }, gait: "walk" }],
-    spot: { x: 94, bottom: 24, height: 26 },
+    spot: { x: 94, bottom: BEHIND, height: fartherBack(33, ROW.marsh, BEHIND) },
   },
 ];
 const YOU: ComicActor = {
@@ -33,7 +40,7 @@ const YOU: ComicActor = {
   pose: "idle",
   facing: "right",
   tag: true,
-  spot: { x: 27, bottom: 17, height: 32 },
+  spot: { x: 27, bottom: ROW.marsh, height: 32 },
 };
 const MOSSLOTH: ComicActor = {
   who: "mossloth",
@@ -41,7 +48,7 @@ const MOSSLOTH: ComicActor = {
   facing: "down",
   mood: "happy",
   has: { picture: "shallows-note", x: 13, up: -8, width: 21, tilt: 7 },
-  spot: { x: 62, bottom: 11, height: 34 },
+  spot: { x: 62, bottom: ROW.marsh, height: 34 },
 };
 
 export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
@@ -59,11 +66,11 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.08 },
-          to: { x: -4, y: 0, zoom: 1.2 },
+          to: { x: -4, y: -6, zoom: 1.2 },
           ms: 3400,
         },
         actors: [
-          { ...YOU, spot: { ...YOU.spot, bottom: 20 } },
+          YOU,
           {
             ...MOSSLOTH,
             facing: "up",
@@ -78,7 +85,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
             mood: "normal",
             moods: [{ at: 1700, mood: "focus" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 43, bottom: 14, height: 34 },
+            spot: { x: 43, bottom: ROW.marsh, height: 34 },
           },
         ],
         sounds: [
@@ -118,12 +125,12 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
           { at: 1500, cue: "snore", volume: 0.35 },
         ],
         camera: {
-          from: { x: 0, y: 0, zoom: 1.16 },
+          from: { x: 0, y: -4, zoom: 1.16 },
           to: { x: 0, y: -1, zoom: 1.1 },
           ms: 2000,
         },
         actors: [
-          { ...YOU, spot: { ...YOU.spot, bottom: 20 } },
+          YOU,
           MOSSLOTH,
           {
             who: "tidefin",
@@ -131,7 +138,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
             facing: "right",
             mood: "normal",
             has: ORDER_ON_CHEST,
-            spot: { x: 43, bottom: 14, height: 34 },
+            spot: { x: 43, bottom: ROW.marsh, height: 34 },
           },
         ],
         bubbles: [
@@ -165,7 +172,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
         ms: 4400,
         cues: [{ at: 100, cue: "reeds" }],
         camera: {
-          from: { x: 0, y: 0, zoom: 1.16 },
+          from: { x: 0, y: -4, zoom: 1.16 },
           to: { x: 0, y: -1, zoom: 1.1 },
           ms: 2000,
         },
@@ -182,7 +189,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
               { at: 500, pose: "basic" },
               { at: 1500, pose: "basic" },
             ],
-            spot: { x: 43, bottom: 11, height: 35 },
+            spot: { x: 43, bottom: ROW.marsh, height: 35 },
           },
         ],
         bubbles: [
@@ -220,7 +227,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.08 },
-          to: { x: -6, y: 0, zoom: 1.14 },
+          to: { x: -6, y: -3, zoom: 1.14 },
           ms: 1800,
         },
         actors: [
@@ -234,7 +241,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
             mood: "normal",
             moods: [{ at: 1500, mood: "focus" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 43, bottom: 14, height: 34 },
+            spot: { x: 43, bottom: ROW.marsh, height: 34 },
           },
         ],
         bubbles: [
@@ -263,19 +270,19 @@ export const CHAPTER_2_CAME = chapter2("came", { after: "c2-s1" }, [
         ms: 3800,
         cues: [{ at: 100, cue: "reeds" }],
         camera: {
-          from: { x: 0, y: 0, zoom: 1.1 },
-          to: { x: 0, y: -1, zoom: 1.12 },
+          from: { x: 0, y: -1, zoom: 1.1 },
+          to: { x: 0, y: -2, zoom: 1.12 },
           ms: 3600,
         },
         actors: [
-          { ...YOU, spot: { x: 36, bottom: 15, height: 33 } },
+          { ...YOU, spot: { x: 36, bottom: ROW.marsh, height: 33 } },
           {
             ...MOSSLOTH,
             pose: "wave",
             facing: "left",
             has: undefined,
             holds: [{ at: 2300, pose: "sit" }],
-            spot: { x: 58, bottom: 12, height: 37 },
+            spot: { x: 58, bottom: ROW.marsh, height: 37 },
           },
         ],
         bubbles: [

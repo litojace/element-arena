@@ -25,7 +25,7 @@ type Said = Omit<ComicBubble, "left" | "right" | "top"> &
   Partial<Pick<ComicBubble, "left" | "right" | "top">>;
 const SPOTS = {
   wombolder: { x: 20, bottom: 6, height: 34 },
-  cragmuff: { x: 52, bottom: 4, height: 44 },
+  cragmuff: { x: 52, bottom: 6, height: 44 },
   plod: { x: 82, bottom: 6, height: 26 },
 } as const;
 const cast = (...who: (keyof typeof SPOTS)[]) =>

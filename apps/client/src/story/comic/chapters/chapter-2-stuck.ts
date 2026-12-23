@@ -2,6 +2,7 @@
  * Chapter 2 before its fifth stage (T5): two Echoes on the marsh path, and
  * the first time Tidefin asks anybody for anything.
  */
+import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor, PictureProp } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
@@ -13,7 +14,7 @@ const IN_THE_WAY: ComicActor[] = [
     facing: "left",
     echo: true,
     mood: "happy",
-    spot: { x: 74, bottom: 20, height: 35 },
+    spot: { x: 74, bottom: ROW.marsh, height: 35 },
   },
   {
     who: "tidefin",
@@ -21,7 +22,7 @@ const IN_THE_WAY: ComicActor[] = [
     facing: "left",
     echo: true,
     mood: "happy",
-    spot: { x: 91, bottom: 17, height: 34 },
+    spot: { x: 91, bottom: ROW.marsh, height: 34 },
   },
 ];
 /** A bubble on its slow way over the path from the one who blew it. */
@@ -71,14 +72,14 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             pose: "idle",
             facing: "right",
             tag: true,
-            spot: { x: 11, bottom: 14, height: 33 },
+            spot: { x: 11, bottom: ROW.marsh, height: 33 },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "right",
             mood: "focus",
-            spot: { x: 25, bottom: 17, height: 36 },
+            spot: { x: 25, bottom: ROW.marsh, height: 36 },
           },
           {
             who: "tidefin",
@@ -86,7 +87,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             facing: "right",
             mood: "normal",
             has: ORDER_ON_CHEST,
-            spot: { x: 42, bottom: 13, height: 35 },
+            spot: { x: 42, bottom: ROW.marsh, height: 35 },
           },
         ],
         bubbles: [
@@ -137,12 +138,13 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             pose: "idle",
             facing: "right",
             mood: "happy",
+            begins: { x: -7 },
             legs: [
-              { at: 2900, ms: 200, to: { x: -3 } },
-              { at: 3100, ms: 700, to: { x: 7 }, gait: "run" },
+              { at: 2900, ms: 200, to: { x: -10 } },
+              { at: 3100, ms: 700, to: { x: 0 }, gait: "run" },
             ],
             has: ORDER_ON_CHEST,
-            spot: { x: 34, bottom: 13, height: 37 },
+            spot: { x: 41, bottom: ROW.marsh, height: 37 },
           },
         ],
         bubbles: [
@@ -193,14 +195,14 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             pose: "idle",
             facing: "right",
             tag: true,
-            spot: { x: 14, bottom: 14, height: 33 },
+            spot: { x: 14, bottom: ROW.marsh, height: 33 },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "right",
             beats: [{ at: 1500, pose: "blink" }],
-            spot: { x: 28, bottom: 17, height: 36 },
+            spot: { x: 28, bottom: ROW.marsh, height: 36 },
           },
           {
             who: "tidefin",
@@ -212,7 +214,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             has: ORDER_ON_CHEST,
             begins: { x: DRIFT.x, up: -DRIFT.y },
             legs: [{ at: DRIFT.at, ms: DRIFT.ms, to: { x: 0, up: 0 } }],
-            floats: 14,
+            floats: 16,
             spot: { x: 56, bottom: 29, height: 32 },
           },
         ],

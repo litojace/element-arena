@@ -35,10 +35,14 @@ test("a closed comic's drawings leave the page", async ({ browser }) => {
   };
   await close();
   const before = await documents();
-  await openOver(page, "ch1.goodWhile");
-  // Its cast is on several sheets (animation/part-sheet.ts).
-  expect(await documents()).toBeGreaterThan(before + 3);
-  await close();
-  expect(await documents()).toBeLessThanOrEqual(before);
+  for (let reading = 0; reading < 3; reading++) {
+    await openOver(page, "ch1.goodWhile");
+    // Its cast is on several sheets (animation/part-sheet.ts).
+    expect(await documents()).toBeGreaterThan(before + 3);
+    await close();
+  }
+  // Now and then one is still there, and gone after the next reading (95 or
+  // 96 over eight readings, 23 Dec). One held each time would make three.
+  expect(await documents()).toBeLessThanOrEqual(before + 1);
   await context.close();
 });

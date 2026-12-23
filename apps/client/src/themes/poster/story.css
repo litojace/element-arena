@@ -205,6 +205,10 @@
   position: absolute;
   inset: 0;
 }
+/* What a held thing's length is measured by (spot-width.ts). */
+:root[data-ui="poster"] .story-comic .sc-shot {
+  container-type: size;
+}
 :root[data-ui="poster"] .story-comic .sc-live {
   position: absolute;
   inset: 0;

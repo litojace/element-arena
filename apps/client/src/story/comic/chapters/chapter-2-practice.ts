@@ -2,6 +2,7 @@
  * Chapter 2 before its Keeper, the way there: the broken road, and what
  * Tidelotl does when it thinks nobody is looking (then chapter-2-idol.ts).
  */
+import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
@@ -49,6 +50,7 @@ const practicing = (
     ...king,
     echo: true,
     turned: 180,
+    on: "the pool",
     spot: { ...king.spot, bottom: bottom - height },
   };
   return [inTheWater, king];
@@ -82,7 +84,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             moods: [{ at: 2300, mood: "happy" }],
             beats: [{ at: 1000, pose: "skill1" }],
             ...sliding(-71, 0),
-            spot: { x: 93.5, bottom: 12, height: 34 },
+            spot: { x: 93.5, bottom: ROW.road, height: 34 },
           },
           {
             // Round once, on the way.
@@ -97,7 +99,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
               { at: SLIDE.at + 1450, facing: "right" },
             ],
             ...sliding(-70, 200),
-            spot: { x: 82, bottom: 11, height: 31 },
+            spot: { x: 82, bottom: ROW.road, height: 31 },
           },
           {
             // It meant to do that.
@@ -108,7 +110,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             moods: [{ at: SLIDE.at + 400, mood: "happy" }],
             has: ORDER_ON_CHEST,
             ...sliding(-68, 400),
-            spot: { x: 71, bottom: 11, height: 33 },
+            spot: { x: 71, bottom: ROW.road, height: 33 },
           },
         ],
         sounds: [
@@ -235,7 +237,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             tag: false,
             moods: [{ at: 1400, mood: "happy" }],
             noShadow: true,
-            spot: { x: 50, bottom: 9, height: 57 },
+            spot: { x: 50, bottom: 7, height: 57 },
           },
           {
             who: "glacelle",
@@ -244,7 +246,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             mood: "focus",
             beats: [{ at: 3300, pose: "blink" }],
             noShadow: true,
-            spot: { x: 76, bottom: 6, height: 62 },
+            spot: { x: 76, bottom: 7, height: 62 },
           },
         ],
         bubbles: [
