@@ -1100,10 +1100,15 @@ index e15256620..17bf567b2 100644
      },
    ],
 diff --git a/apps/client/src/story/comic/chapters/finale-name.ts b/apps/client/src/story/comic/chapters/finale-name.ts
-index 514193d00..762540b72 100644
+index 514193d00..8fa480f33 100644
 --- a/apps/client/src/story/comic/chapters/finale-name.ts
 +++ b/apps/client/src/story/comic/chapters/finale-name.ts
-@@ -9,8 +9,6 @@ import { HALL_ROW } from "./hall-rows";
+@@ -5,12 +5,10 @@
+  * and what they call it.
+  */
+ import type { ComicActor, ComicPage } from "../comic-types";
+-import { HALL_ROW } from "./hall-rows";
++import { HALL_ROW, JUST_OFF } from "./hall-rows";
  
  /** Its coat is the tuned one from the first moment on. */
  export const TUNED = { changes: { at: -1, ms: 1 } } as const;
@@ -1128,10 +1133,35 @@ index 514193d00..762540b72 100644
    spot: { x, bottom: HALL_ROW.far, height },
  });
  
+@@ -238,6 +234,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
+             who: "crackle",
+             pose: "idle",
+             facing: "right",
++            floats: JUST_OFF,
+             spot: { x: 15, bottom: HALL_ROW.near, height: 42 },
+           },
+           {
+@@ -246,6 +243,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
+             facing: "right",
+             mood: "happy",
+             beats: [{ at: 2600, pose: "victory" }],
++            floats: JUST_OFF,
+             spot: { x: 36, bottom: HALL_ROW.near, height: 43 },
+           },
+         ],
 diff --git a/apps/client/src/story/comic/chapters/finale-nobody-look.ts b/apps/client/src/story/comic/chapters/finale-nobody-look.ts
-index 7621af2ce..d87e051aa 100644
+index 7621af2ce..736129369 100644
 --- a/apps/client/src/story/comic/chapters/finale-nobody-look.ts
 +++ b/apps/client/src/story/comic/chapters/finale-nobody-look.ts
+@@ -5,7 +5,7 @@
+  */
+ import type { CharacterId } from "@arena/shared";
+ import type { ComicActor, ComicPage, Facing } from "../comic-types";
+-import { HALL_ROW } from "./hall-rows";
++import { HALL_ROW, JUST_OFF } from "./hall-rows";
+ 
+ /**
+  * Those who hold the notes down, two to a pool of light where there is room
 @@ -27,7 +27,6 @@ const holding = (looks?: Facing): ComicActor[] =>
      pose: "idle",
      facing: looks ?? (x < 50 ? "right" : "left"),
@@ -1140,14 +1170,23 @@ index 7621af2ce..d87e051aa 100644
      spot: { x, bottom: HALL_ROW.far, height: 25 },
    }));
  
-@@ -49,7 +48,6 @@ const TWINS_AWAY: readonly ComicActor[] = (
+@@ -49,7 +48,7 @@ const TWINS_AWAY: readonly ComicActor[] = (
    pose: "idle",
    facing: "up",
    layer: "mid",
 -  noShadow: true,
++  floats: JUST_OFF,
    spot: { x, bottom: HALL_ROW.far, height: 22 },
  }));
  
+@@ -110,6 +109,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
+             who: "crackle",
+             pose: "idle",
+             facing: "left",
++            floats: JUST_OFF,
+             spot: { x: 77, bottom: HALL_ROW.near, height: 28 },
+           },
+           {
 diff --git a/apps/client/src/story/comic/chapters/finale-opening.ts b/apps/client/src/story/comic/chapters/finale-opening.ts
 index bbdfb6535..b88c269c3 100644
 --- a/apps/client/src/story/comic/chapters/finale-opening.ts
@@ -1393,9 +1432,18 @@ index f8d6e93c6..b1ab0aad3 100644
              },
              {
 diff --git a/apps/client/src/story/comic/chapters/finale-seven-land.ts b/apps/client/src/story/comic/chapters/finale-seven-land.ts
-index 45b20918b..0cdc46aa8 100644
+index 45b20918b..6eec84026 100644
 --- a/apps/client/src/story/comic/chapters/finale-seven-land.ts
 +++ b/apps/client/src/story/comic/chapters/finale-seven-land.ts
+@@ -14,7 +14,7 @@ import type {
+   PanelSpot,
+ } from "../comic-types";
+ import { inCard } from "../scenery/seven-cards";
+-import { HALL_ROW } from "./hall-rows";
++import { HALL_ROW, JUST_OFF } from "./hall-rows";
+ 
+ /** Each Keeper in its picture: how tall, and how far it leans, waiting. */
+ const IN_PICTURES: readonly (readonly [
 @@ -52,7 +52,7 @@ const pictured = (all: "wobble" | "tipped" | "lean"): ComicActor[] => {
        pose: "idle",
        facing: "right",
@@ -1438,6 +1486,21 @@ index 45b20918b..0cdc46aa8 100644
              on: "the air",
              spot: LUMIWICK,
            },
+@@ -523,12 +520,14 @@ export const SEVEN_LAND: readonly ComicPage[] = [
+             pose: "idle",
+             facing: "left",
+             mood: "happy",
++            floats: JUST_OFF,
+             spot: { x: 70, bottom: HALL_ROW.near, height: 38 },
+           },
+           {
+             who: "crackle",
+             pose: "idle",
+             facing: "left",
++            floats: JUST_OFF,
+             spot: { x: 87, bottom: HALL_ROW.near, height: 38 },
+           },
+         ],
 diff --git a/apps/client/src/story/comic/chapters/finale-shy.ts b/apps/client/src/story/comic/chapters/finale-shy.ts
 index 4111ffecc..58e852664 100644
 --- a/apps/client/src/story/comic/chapters/finale-shy.ts
@@ -1541,6 +1604,18 @@ index e7ca66734..5957dfba2 100644
                spot: { x: 63, bottom: HOLE.lip - 38, height: 34 },
                on: "the hole",
                into: { bottom: HOLE.lip },
+diff --git a/apps/client/src/story/comic/chapters/hall-rows.ts b/apps/client/src/story/comic/chapters/hall-rows.ts
+index b5277d68f..00cc7a17b 100644
+--- a/apps/client/src/story/comic/chapters/hall-rows.ts
++++ b/apps/client/src/story/comic/chapters/hall-rows.ts
+@@ -11,3 +11,7 @@
+  * of them bigger alike.)
+  */
+ export const HALL_ROW = { near: 7, mid: 14, back: 21, far: 28 } as const;
++
++/** How high the Twins hover over their row (ComicActor.floats): never on
++ *  their curls, so their shadow lies under all of them. */
++export const JUST_OFF = 1;
 diff --git a/apps/client/src/story/comic/comic-actors.ts b/apps/client/src/story/comic/comic-actors.ts
 index 2c1a45dd6..d47fddbcb 100644
 --- a/apps/client/src/story/comic/comic-actors.ts
@@ -1903,11 +1978,11 @@ index e2bc363d2..8f719f93c 100644
        c.moved = moved;
      }
 diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
-index fd1d72d5a..5a59125da 100644
+index 069fbf021..6ee8d7dfc 100644
 --- a/apps/client/src/story/comic/comic-stage.ts
 +++ b/apps/client/src/story/comic/comic-stage.ts
-@@ -76,6 +76,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
-     emptyHands: a.emptyHands,
+@@ -82,6 +82,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
+     emptyHands: a.emptyHands || putsAway(a),
      bareHead: a.bareHead,
      silhouette: a.silhouette,
 +    noEffects: a.noEffects,
@@ -1915,7 +1990,7 @@ index fd1d72d5a..5a59125da 100644
      // One of a layer that leans in its panel leans as a picture (comic-panel.ts).
      lean: a.layer && a.leans ? undefined : a.lean,
 diff --git a/apps/client/src/story/comic/comic-timing.ts b/apps/client/src/story/comic/comic-timing.ts
-index 1b8d7f7b5..ba88a7026 100644
+index 2ee93f0a9..d36de2f20 100644
 --- a/apps/client/src/story/comic/comic-timing.ts
 +++ b/apps/client/src/story/comic/comic-timing.ts
 @@ -136,11 +136,30 @@ const BUBBLE_MS = 340;
@@ -1954,11 +2029,11 @@ index 1b8d7f7b5..ba88a7026 100644
  /** Where a live actor is `ms` into its panel. */
  export interface ActorFrame {
 diff --git a/apps/client/src/story/comic/comic-types.ts b/apps/client/src/story/comic/comic-types.ts
-index acc001a5e..413fd6445 100644
+index 3f1147d7a..ce2b53a0a 100644
 --- a/apps/client/src/story/comic/comic-types.ts
 +++ b/apps/client/src/story/comic/comic-types.ts
-@@ -96,6 +96,26 @@ export interface ThingInHand {
-   grows?: true;
+@@ -99,6 +99,26 @@ export interface ThingInHand {
+   fillsHands?: true;
  }
  
 +/** Why a figure has no shadow on the ground under it. */
@@ -1984,7 +2059,7 @@ index acc001a5e..413fd6445 100644
  /** A backdrop layer someone can stand in (ComicActor.layer). */
  export type SceneryLayer = LayerName;
  
-@@ -194,13 +214,13 @@ export interface ComicActor {
+@@ -197,13 +217,13 @@ export interface ComicActor {
     * in a row stands on one line (tests/visual/comic-feet.ts).
     */
    on?: string;
@@ -2003,7 +2078,7 @@ index acc001a5e..413fd6445 100644
    /**
     * It holds its move all through the panel (a headbutt that landed)
     * instead of playing it once. Only guests with one to hold.
-@@ -273,6 +293,8 @@ export interface ComicActor {
+@@ -277,6 +297,8 @@ export interface ComicActor {
     * see-through, in its own colours.
     */
    copy?: boolean;
@@ -2678,10 +2753,10 @@ index f9469d786..abc2b5ed2 100644
     its picture turned over at its feet and pushed away from the lamp. */
  :root[data-ui="poster"] .story-comic .sc-cast {
 diff --git a/docs/story-comics.md b/docs/story-comics.md
-index f99b5ad0c..7d801bd9c 100644
+index b68562dd4..80e75659b 100644
 --- a/docs/story-comics.md
 +++ b/docs/story-comics.md
-@@ -291,10 +291,10 @@ it is drawn on top. Nobody stands inside a thing.
+@@ -294,10 +294,10 @@ it is drawn on top. Nobody stands inside a thing.
  | `leaves.stillThere`  | the still keeps somebody whose going is what the panel is about           |
  | `silhouette`, `haze` | only its shape, with that much night air before it                        |
  
@@ -2696,7 +2771,7 @@ index f99b5ad0c..7d801bd9c 100644
  `runs` makes it running water: a second picture fading in and out over it.
  
  A touch out of a fight has two times: `touch.at`, the knock, and `rings.at`,
-@@ -333,6 +333,38 @@ story's own name on its last page.
+@@ -336,6 +336,38 @@ story's own name on its last page.
  - **"You" with its name** stands at `bottom: 13` or higher, and needs room
    under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
  

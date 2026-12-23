@@ -6,16 +6,18 @@ For LEAD (23 Dec 2026). Real comic pages, still. Nothing here is on a chapter br
 
 A patch holds the shared drawing and that chapter's own data. Apply it with `git apply` on the commit named; each was applied there and gives exactly the files that were checked. Every head below has the shared comic head f690c8d2f (purple Echoes, smiling villagers). Chapter 5 already holds the first cut, so its patch is only what came after.
 
-| Patch             | On                                          | Story and comic unit tests | Comics read whole |
-| ----------------- | ------------------------------------------- | -------------------------- | ----------------- |
-| `chapter-1.patch` | `claude/story-ch1-panels` at 9d9a83fe9      | all pass                   | running           |
-| `chapter-2.patch` | `claude/story-chapter-2-next` at 99a1520cf  | all pass                   | running           |
-| `chapter-3.patch` | `claude/story-chapter-3` at 53b07688d       | 5 fail                     | running           |
-| `chapter-4.patch` | `claude/story-chapter-4` at bcd988222       | 4 fail                     | running           |
-| `chapter-5.patch` | `claude/story-chapter-5-comic` at 9b59ac1ed | 7 fail                     | running           |
-| `chapter-6.patch` | `claude/story-chapter-6` at 48c2c9985       | 11 fail                    | pass              |
-| `chapter-7.patch` | `claude/story-chapter-7` at 8dca69bc0       | 9 fail                     | pass              |
-| `finale.patch`    | `claude/story-finale` at 39413784e          | 13 fail                    | running           |
+The shared head's last commit (3f67cdf9d) is in the branches of chapters 1, 2, 3, 6, 7 and the finale. Chapters 4 and 5 don't have it yet: with it and the patch together there is one conflict, in `comic-types.ts`, two new fields side by side (`from`/`until` and `fillsHands`). Keep both.
+
+| Patch             | On                                          | Story and comic unit tests | Comics read whole                         |
+| ----------------- | ------------------------------------------- | -------------------------- | ----------------------------------------- |
+| `chapter-1.patch` | `claude/story-ch1-panels` at 33164b8f8      | all pass                   | running                                   |
+| `chapter-2.patch` | `claude/story-chapter-2-next` at 371f48f98  | all pass                   | pass                                      |
+| `chapter-3.patch` | `claude/story-chapter-3` at 8b8161eb2       | 5 fail                     | pass                                      |
+| `chapter-4.patch` | `claude/story-chapter-4` at bcd988222       | 4 fail                     | pass                                      |
+| `chapter-5.patch` | `claude/story-chapter-5-comic` at 9b59ac1ed | 7 fail                     | running                                   |
+| `chapter-6.patch` | `claude/story-chapter-6` at 48c2c9985       | 11 fail                    | pass; merged by its session (770cd2cf7)   |
+| `chapter-7.patch` | `claude/story-chapter-7` at 8dca69bc0       | 9 fail                     | pass; merged by its session (beb93838f)   |
+| `finale.patch`    | `claude/story-finale` at 8e04beeb7          | 13 fail                    | pass before its last merge; running again |
 
 The tests that fail are of the trail, the stage catalog and the painters: work each branch still waits for.
 
@@ -43,7 +45,7 @@ The tests that fail are of the trail, the stage catalog and the painters: work e
 - **One wing or curl hanging lower no longer pulls the shadow to its side** (Mystowl from the front, Fizz, Crackle): the feet are read from the lowest 8 % of the body, the higher up the less.
 - **The whole cast is measured** (`tests/visual/story-comic-cast-shadows.spec.ts`): every champion, Keeper and villager, front, side and back.
 
-`cast-champions-keepers.webp` and `cast-villagers.webp`: everybody on plain ground, front and side, with the shadow they have now. Crackle's lies too far right from the front, as it would if it stood: in chapter 7 the Twins float and theirs is under the body, but the finale stands them on 4 pages (`one-each`, `deep-breath`, `nobody-look`, `fan-fawn-fawnfare`). That is still to be mended in `finale.patch`.
+`cast-champions-keepers.webp` and `cast-villagers.webp`: everybody on plain ground, front and side, with the shadow they have now. Crackle's lies too far right from the front, as it would if it stood on its curls. It never does now: the Twins float on every page where they have a shadow, in chapter 7 and (with `finale.patch`) the finale.
 
 ## Chapter 3's gate: why the big Echo had hardly any shadow
 

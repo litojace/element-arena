@@ -565,10 +565,10 @@ index 436c4aa28..a0fc4c75b 100644
 +  plod: villager("Mayor Plod", "water", "pet-shellkin-gentleman"),
  } satisfies Record<string, Guest>;
 diff --git a/apps/client/src/story/comic/chapters/chapter-1-acorn.ts b/apps/client/src/story/comic/chapters/chapter-1-acorn.ts
-index ecec532cb..7f82b2c8c 100644
+index b0ccc6359..af8580c34 100644
 --- a/apps/client/src/story/comic/chapters/chapter-1-acorn.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-1-acorn.ts
-@@ -98,7 +98,7 @@ export const CHAPTER_1_ACORN: Comic = {
+@@ -99,7 +99,7 @@ export const CHAPTER_1_ACORN: Comic = {
                mood: "happy",
                moods: [{ at: 1500, mood: "normal" }],
                beats: [{ at: 3000, pose: "blink" }],
@@ -591,10 +591,10 @@ index f07d35bb5..bdb887dee 100644
              },
            ],
 diff --git a/apps/client/src/story/comic/chapters/chapter-1-one-night.ts b/apps/client/src/story/comic/chapters/chapter-1-one-night.ts
-index 2072108be..e5249e35f 100644
+index 593be9555..2c2c7f21d 100644
 --- a/apps/client/src/story/comic/chapters/chapter-1-one-night.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-1-one-night.ts
-@@ -512,14 +512,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
+@@ -513,14 +513,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
              {
                who: "plod",
                pose: "idle",
@@ -611,7 +611,7 @@ index 2072108be..e5249e35f 100644
                on: "the grass behind the well",
                spot: { x: 73, bottom: 34, height: 38 },
              },
-@@ -624,7 +624,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
+@@ -625,7 +625,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
                pose: "idle",
                facing: "left",
                mood: "happy",
@@ -620,7 +620,7 @@ index 2072108be..e5249e35f 100644
                spot: { x: 56, bottom: -8, height: 64 },
              },
              {
-@@ -769,7 +769,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
+@@ -770,7 +770,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
                  { at: 1600, mood: "normal" },
                  { at: 3400, mood: "happy" },
                ],
@@ -1078,19 +1078,19 @@ index 8017b14de..fd7780531 100644
    }
  
 diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
-index 32c464d1b..d2faea1ad 100644
+index 170afa21a..c77ee6358 100644
 --- a/apps/client/src/story/comic/comic-stage.ts
 +++ b/apps/client/src/story/comic/comic-stage.ts
-@@ -73,6 +73,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
+@@ -79,6 +79,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
      shell: a.shell ?? false,
-     emptyHands: a.emptyHands,
+     emptyHands: a.emptyHands || putsAway(a),
      silhouette: a.silhouette,
 +    noEffects: a.noEffects,
      light: a.light,
      grips: a.grips,
      has: a.has,
 diff --git a/apps/client/src/story/comic/comic-timing.ts b/apps/client/src/story/comic/comic-timing.ts
-index def232852..ed5860511 100644
+index 2a5bd8daa..f92e30899 100644
 --- a/apps/client/src/story/comic/comic-timing.ts
 +++ b/apps/client/src/story/comic/comic-timing.ts
 @@ -110,11 +110,30 @@ const BUBBLE_MS = 340;
@@ -1129,11 +1129,11 @@ index def232852..ed5860511 100644
  /** Where a live actor is `ms` into its panel. */
  export interface ActorFrame {
 diff --git a/apps/client/src/story/comic/comic-types.ts b/apps/client/src/story/comic/comic-types.ts
-index cd33c4feb..f2f9bc6f7 100644
+index 4a4647558..7d8695f61 100644
 --- a/apps/client/src/story/comic/comic-types.ts
 +++ b/apps/client/src/story/comic/comic-types.ts
-@@ -83,6 +83,26 @@ export interface ThingInHand {
-   tucked?: boolean;
+@@ -86,6 +86,26 @@ export interface ThingInHand {
+   fillsHands?: true;
  }
  
 +/** Why a figure has no shadow on the ground under it. */
@@ -1159,7 +1159,7 @@ index cd33c4feb..f2f9bc6f7 100644
  /** A backdrop layer someone can stand in (ComicActor.layer). */
  export type SceneryLayer = Extract<LayerName, "mid" | "near">;
  
-@@ -170,8 +190,13 @@ export interface ComicActor {
+@@ -173,8 +193,13 @@ export interface ComicActor {
     * in a row stands on one line (tests/visual/comic-feet.ts).
     */
    on?: string;
@@ -1175,7 +1175,7 @@ index cd33c4feb..f2f9bc6f7 100644
    /**
     * A lamp behind it, `lamp` percent across the panel: the figure throws its
     * own shape along the ground, away from it (cast-shadow.ts). Only for one
-@@ -207,6 +232,8 @@ export interface ComicActor {
+@@ -211,6 +236,8 @@ export interface ComicActor {
    copy?: boolean;
    /** Only its shape, dark: a shadow on a wall that moves by itself. */
    silhouette?: boolean;
@@ -1715,10 +1715,10 @@ index cabcdc338..e13e4643a 100644
     its picture turned over at its feet and pushed away from the lamp. */
  :root[data-ui="poster"] .story-comic .sc-cast {
 diff --git a/docs/story-comics.md b/docs/story-comics.md
-index a106cdca4..b73fb5a5a 100644
+index 6c8ae42c4..4300ae124 100644
 --- a/docs/story-comics.md
 +++ b/docs/story-comics.md
-@@ -289,6 +289,38 @@ lantern hangs on a post).
+@@ -291,6 +291,38 @@ same for a champion whose own look holds something, which would lie over it.
  - **"You" with its name** stands at `bottom: 13` or higher, and needs room
    under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
  

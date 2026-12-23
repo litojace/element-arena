@@ -868,6 +868,32 @@ index f543b8110..c99d80ec9 100644
    on: "the boat",
    spot: { x: 19, bottom: 10, height: 20 },
  } satisfies ComicActor;
+diff --git a/apps/client/src/story/comic/chapters/chapter-3-gardener.ts b/apps/client/src/story/comic/chapters/chapter-3-gardener.ts
+index 8b688a358..8317cc820 100644
+--- a/apps/client/src/story/comic/chapters/chapter-3-gardener.ts
++++ b/apps/client/src/story/comic/chapters/chapter-3-gardener.ts
+@@ -270,7 +270,7 @@ export const CHAPTER_3_GARDENER: Comic = {
+             },
+             {
+               who: "inkpurrCopy",
+-              noShadow: true,
++              noShadow: "a copy",
+               pose: "idle",
+               facing: "down",
+               mood: "happy",
+diff --git a/apps/client/src/story/comic/chapters/chapter-3-maze.ts b/apps/client/src/story/comic/chapters/chapter-3-maze.ts
+index 67e96fad3..4b827f21e 100644
+--- a/apps/client/src/story/comic/chapters/chapter-3-maze.ts
++++ b/apps/client/src/story/comic/chapters/chapter-3-maze.ts
+@@ -40,7 +40,7 @@ export const CHAPTER_3_MAZE: Comic = {
+           actors: [
+             {
+               who: "inkpurrCopy",
+-              noShadow: true,
++              noShadow: "a copy",
+               pose: "idle",
+               facing: "down",
+               mood: "happy",
 diff --git a/apps/client/src/story/comic/chapters/chapter-3-opening.ts b/apps/client/src/story/comic/chapters/chapter-3-opening.ts
 index 574d8f15a..4af3d15ad 100644
 --- a/apps/client/src/story/comic/chapters/chapter-3-opening.ts
@@ -963,7 +989,7 @@ index 574d8f15a..4af3d15ad 100644
              },
            ],
 diff --git a/apps/client/src/story/comic/chapters/chapter-3-row.ts b/apps/client/src/story/comic/chapters/chapter-3-row.ts
-index 797f9fb92..189948a05 100644
+index 36d97026f..20d20f58b 100644
 --- a/apps/client/src/story/comic/chapters/chapter-3-row.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-3-row.ts
 @@ -86,7 +86,7 @@ export const CHAPTER_3_ROW: Comic = {
@@ -975,6 +1001,24 @@ index 797f9fb92..189948a05 100644
                spot: { x, bottom: 56, height },
              })),
              {
+@@ -278,7 +278,7 @@ export const CHAPTER_3_ROW: Comic = {
+               pose: "idle",
+               facing: "left",
+               copy: true,
+-              noShadow: true,
++              noShadow: "a copy",
+               comes: { at: 2500, ms: 700 },
+               spot: { x: 89, bottom: 14, height: 46 },
+             },
+@@ -348,7 +348,7 @@ export const CHAPTER_3_ROW: Comic = {
+               facing: "left",
+               mood: "happy",
+               copy: true,
+-              noShadow: true,
++              noShadow: "a copy",
+               comes: { at, ms: 400 },
+               spot: { x, bottom: 14, height },
+             })),
 diff --git a/apps/client/src/story/comic/chapters/chapter-3-shadow.ts b/apps/client/src/story/comic/chapters/chapter-3-shadow.ts
 index 991af001b..84adad277 100644
 --- a/apps/client/src/story/comic/chapters/chapter-3-shadow.ts
@@ -1077,7 +1121,7 @@ index 991af001b..84adad277 100644
              },
            ],
 diff --git a/apps/client/src/story/comic/chapters/chapter-3-teahouse.ts b/apps/client/src/story/comic/chapters/chapter-3-teahouse.ts
-index ba539da38..dbb18977f 100644
+index 27c865906..b028c007b 100644
 --- a/apps/client/src/story/comic/chapters/chapter-3-teahouse.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-3-teahouse.ts
 @@ -115,7 +115,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
@@ -1090,13 +1134,13 @@ index ba539da38..dbb18977f 100644
              })),
              {
 diff --git a/apps/client/src/story/comic/chapters/chapter-3-wick.ts b/apps/client/src/story/comic/chapters/chapter-3-wick.ts
-index 4ca13724e..1afb61e76 100644
+index 50a7b54fb..bb270c6c7 100644
 --- a/apps/client/src/story/comic/chapters/chapter-3-wick.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-3-wick.ts
 @@ -84,7 +84,6 @@ export const CHAPTER_3_WICK: Comic = {
                pose: "walk",
                facing: "right",
-               echo: true,
+               echo: "dense",
 -              noShadow: true,
                begins: { x: -14 },
                legs: [{ at: 1200, ms: 3000, to: { x: 0 } }],
@@ -1104,7 +1148,7 @@ index 4ca13724e..1afb61e76 100644
 @@ -94,7 +93,6 @@ export const CHAPTER_3_WICK: Comic = {
                pose: "idle",
                facing: "left",
-               echo: true,
+               echo: "dense",
 -              noShadow: true,
                begins: { x: 12 },
                legs: [{ at: 1500, ms: 3000, to: { x: 0 } }],
@@ -1112,7 +1156,7 @@ index 4ca13724e..1afb61e76 100644
 @@ -104,7 +102,6 @@ export const CHAPTER_3_WICK: Comic = {
                pose: "idle",
                facing: "left",
-               echo: true,
+               echo: "dense",
 -              noShadow: true,
                begins: { x: 9, up: 4 },
                legs: [{ at: 1900, ms: 2900, to: { x: 0, up: 0 } }],
@@ -1475,19 +1519,19 @@ index 63c72eafa..dde324f17 100644
    }
  
 diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
-index 32c464d1b..d2faea1ad 100644
+index 170afa21a..c77ee6358 100644
 --- a/apps/client/src/story/comic/comic-stage.ts
 +++ b/apps/client/src/story/comic/comic-stage.ts
-@@ -73,6 +73,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
+@@ -79,6 +79,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
      shell: a.shell ?? false,
-     emptyHands: a.emptyHands,
+     emptyHands: a.emptyHands || putsAway(a),
      silhouette: a.silhouette,
 +    noEffects: a.noEffects,
      light: a.light,
      grips: a.grips,
      has: a.has,
 diff --git a/apps/client/src/story/comic/comic-timing.ts b/apps/client/src/story/comic/comic-timing.ts
-index d933c6a44..8336f9a59 100644
+index d46d1bde9..727248138 100644
 --- a/apps/client/src/story/comic/comic-timing.ts
 +++ b/apps/client/src/story/comic/comic-timing.ts
 @@ -115,11 +115,30 @@ const BUBBLE_MS = 340;
@@ -1526,11 +1570,11 @@ index d933c6a44..8336f9a59 100644
  /** Where a live actor is `ms` into its panel. */
  export interface ActorFrame {
 diff --git a/apps/client/src/story/comic/comic-types.ts b/apps/client/src/story/comic/comic-types.ts
-index b2af6e2d7..36aa8ffa6 100644
+index 5135fdbb7..08f6cd3d3 100644
 --- a/apps/client/src/story/comic/comic-types.ts
 +++ b/apps/client/src/story/comic/comic-types.ts
-@@ -89,6 +89,31 @@ export interface ThingInHand {
-   until?: number;
+@@ -92,6 +92,31 @@ export interface ThingInHand {
+   fillsHands?: true;
  }
  
 +/** Why a figure has no shadow on the ground under it. */
@@ -1561,7 +1605,7 @@ index b2af6e2d7..36aa8ffa6 100644
  /** A backdrop layer someone can stand in (ComicActor.layer). */
  export type SceneryLayer = Extract<LayerName, "mid" | "near">;
  
-@@ -176,8 +201,13 @@ export interface ComicActor {
+@@ -179,8 +204,13 @@ export interface ComicActor {
     * in a row stands on one line (tests/visual/comic-feet.ts).
     */
    on?: string;
@@ -1577,7 +1621,7 @@ index b2af6e2d7..36aa8ffa6 100644
    /**
     * A lamp behind it, `lamp` percent across the panel: the figure throws its
     * own shape along the ground, away from it (cast-shadow.ts). Only for one
-@@ -218,6 +248,8 @@ export interface ComicActor {
+@@ -222,6 +252,8 @@ export interface ComicActor {
    copy?: boolean;
    /** Only its shape, dark: a shadow on a wall that moves by itself. */
    silhouette?: boolean;
@@ -2117,10 +2161,10 @@ index d3114c2e6..a85de02cb 100644
     its picture turned over at its feet and pushed away from the lamp. */
  :root[data-ui="poster"] .story-comic .sc-cast {
 diff --git a/docs/story-comics.md b/docs/story-comics.md
-index 2b821f030..05e0841fb 100644
+index 59c66d934..03e9be690 100644
 --- a/docs/story-comics.md
 +++ b/docs/story-comics.md
-@@ -353,6 +353,38 @@ captions cream.
+@@ -356,6 +356,38 @@ captions cream.
  `tests/unit/story-comic-moves.test.ts` holds the figures' side,
  `tests/visual/story-comic-timed.spec.ts` the pictures'.
  

@@ -1241,7 +1241,7 @@ index f1138ac4e..b8774e165 100644
    },
  ];
 diff --git a/apps/client/src/story/comic/chapters/chapter-2-night.ts b/apps/client/src/story/comic/chapters/chapter-2-night.ts
-index 3e86aa1e8..03ae25490 100644
+index c6278af82..ecd906d55 100644
 --- a/apps/client/src/story/comic/chapters/chapter-2-night.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-2-night.ts
 @@ -80,7 +80,7 @@ const AT_THE_OARS: ComicActor = {
@@ -1271,7 +1271,7 @@ index 3e86aa1e8..03ae25490 100644
              on: "its boat",
              spot: { x: 21, bottom: 35, height: 17 },
            },
-@@ -336,14 +336,14 @@ export const NIGHT: ComicPage[] = [
+@@ -337,14 +337,14 @@ export const NIGHT: ComicPage[] = [
              pose: "idle",
              facing: "right",
              mood: "focus",
@@ -1712,19 +1712,19 @@ index 86fb43685..f1f4a021f 100644
    }
  
 diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
-index 32c464d1b..d2faea1ad 100644
+index 170afa21a..c77ee6358 100644
 --- a/apps/client/src/story/comic/comic-stage.ts
 +++ b/apps/client/src/story/comic/comic-stage.ts
-@@ -73,6 +73,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
+@@ -79,6 +79,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
      shell: a.shell ?? false,
-     emptyHands: a.emptyHands,
+     emptyHands: a.emptyHands || putsAway(a),
      silhouette: a.silhouette,
 +    noEffects: a.noEffects,
      light: a.light,
      grips: a.grips,
      has: a.has,
 diff --git a/apps/client/src/story/comic/comic-timing.ts b/apps/client/src/story/comic/comic-timing.ts
-index d933c6a44..8336f9a59 100644
+index d46d1bde9..727248138 100644
 --- a/apps/client/src/story/comic/comic-timing.ts
 +++ b/apps/client/src/story/comic/comic-timing.ts
 @@ -115,11 +115,30 @@ const BUBBLE_MS = 340;
@@ -1763,11 +1763,11 @@ index d933c6a44..8336f9a59 100644
  /** Where a live actor is `ms` into its panel. */
  export interface ActorFrame {
 diff --git a/apps/client/src/story/comic/comic-types.ts b/apps/client/src/story/comic/comic-types.ts
-index b2af6e2d7..22972f527 100644
+index 5135fdbb7..32032133f 100644
 --- a/apps/client/src/story/comic/comic-types.ts
 +++ b/apps/client/src/story/comic/comic-types.ts
-@@ -89,6 +89,26 @@ export interface ThingInHand {
-   until?: number;
+@@ -92,6 +92,26 @@ export interface ThingInHand {
+   fillsHands?: true;
  }
  
 +/** Why a figure has no shadow on the ground under it. */
@@ -1793,7 +1793,7 @@ index b2af6e2d7..22972f527 100644
  /** A backdrop layer someone can stand in (ComicActor.layer). */
  export type SceneryLayer = Extract<LayerName, "mid" | "near">;
  
-@@ -176,8 +196,13 @@ export interface ComicActor {
+@@ -179,8 +199,13 @@ export interface ComicActor {
     * in a row stands on one line (tests/visual/comic-feet.ts).
     */
    on?: string;
@@ -1809,7 +1809,7 @@ index b2af6e2d7..22972f527 100644
    /**
     * A lamp behind it, `lamp` percent across the panel: the figure throws its
     * own shape along the ground, away from it (cast-shadow.ts). Only for one
-@@ -218,6 +243,8 @@ export interface ComicActor {
+@@ -222,6 +247,8 @@ export interface ComicActor {
    copy?: boolean;
    /** Only its shape, dark: a shadow on a wall that moves by itself. */
    silhouette?: boolean;
@@ -2349,10 +2349,10 @@ index cabcdc338..e13e4643a 100644
     its picture turned over at its feet and pushed away from the lamp. */
  :root[data-ui="poster"] .story-comic .sc-cast {
 diff --git a/docs/story-comics.md b/docs/story-comics.md
-index 7aff82b08..b3de25604 100644
+index 3f9d4f45a..1c6ec9696 100644
 --- a/docs/story-comics.md
 +++ b/docs/story-comics.md
-@@ -335,6 +335,38 @@ captions cream.
+@@ -337,6 +337,38 @@ captions cream.
  `tests/unit/story-comic-moves.test.ts` holds the figures' side,
  `tests/visual/story-comic-timed.spec.ts` the pictures'.
  
