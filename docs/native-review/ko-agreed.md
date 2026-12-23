@@ -536,7 +536,7 @@ shield round Prismell's heart is 보호막, not 방패, in `story.goal.pillars.p
 Compared: part 2 of `ko.md` (86 findings, 319 lines) and part 2 of `ko-2.md` at
 f40339a8 (233 lines). "Today" is main at 636c1d02.
 
-**378 lines change, 1 proposed line stays.** 105 of them both readers wrote word for
+**378 lines change, 1 proposed line stays.** 104 of them both readers wrote word for
 word the same. The `storymap.*` lines are in part 1.
 
 ### The raid and the Spire
