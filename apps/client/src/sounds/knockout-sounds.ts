@@ -169,6 +169,9 @@ export function finishCall(
     volume: (small ? SMALL_VOLUME : 1) * near,
     pan,
     priority: small ? 1 : 2,
+    // Beside the skills, not under them: an ultimate that wins the round
+    // holds the small sounds down just as its knockout's finish plays.
+    lane: "skills",
     vary: false,
   };
 }
