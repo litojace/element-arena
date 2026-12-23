@@ -322,6 +322,39 @@ test.describe("website visits", () => {
     });
   });
 
+  // The badge and Get the app go straight to the App Store (22 Dec 2026):
+  // the tap counts where those visits counted when they went through
+  // /iphone/, so the stats page's line carries on.
+  test("a tap on an App Store link counts as the short link's visit", async ({
+    page,
+  }) => {
+    await serveSite(page);
+    await page.route("https://apps.apple.com/**", (r) =>
+      r.fulfill({ contentType: "text/html", body: "App Store" }),
+    );
+    const { calls } = await countCalls(page);
+    await page.goto(LIVE);
+    await page.locator(".store-badge").click();
+    await page.waitForURL("https://apps.apple.com/**");
+    await expect.poll(() => calls.length).toBe(2);
+    expect(calls).toEqual([
+      { p_path: "/", p_source: "", p_new_today: true },
+      { p_path: "/iphone/", p_source: "internal", p_new_today: false },
+    ]);
+    // A link elsewhere counts nothing more.
+    await page.goto(LIVE);
+    await page.locator('.nav a[href="#mobile"]').click();
+    await expect.poll(() => calls.length).toBe(3);
+    await page.waitForTimeout(300);
+    expect(calls).toHaveLength(3);
+    // The short link's own button isn't counted twice.
+    await page.goto(`${LIVE}iphone/`);
+    await page.locator(".go-page .btn").click();
+    await page.waitForURL("https://apps.apple.com/**");
+    await page.waitForTimeout(300);
+    expect(calls).toHaveLength(4);
+  });
+
   test("an admin's device stops counting once it opens the stats page", async ({
     page,
   }) => {

@@ -19,6 +19,12 @@
  * - S2's nine Mortars in a round were never reached (3 at most): one in the
  *   whole stage, 42% of the human-like bot's games.
  *
+ * The Encores' own numbers (`encore`, `encoreHealth`) hold the human-like
+ * bot between 55% and 70% (22 Dec: before with 72 games, now with 72 to 216):
+ *
+ * | T1       | T2       | T4       | T5       | T7       | T8  | S1       | S2       |
+ * | 53 → 69% | 24 → 64% | 31 → 58% | 83 → 60% | 19 → 62% | 57% | 74 → 59% | 33 → 65% |
+ *
  * A draft until chapter 6 ships (types.ts says what may change after). Its
  * items (the Bestie title, the stickers, the frame, the knockout finish)
  * join its rows once they are in the game: a row never names a reward an
@@ -49,7 +55,7 @@ export const CHAPTER_6: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "sandstorm-canyon" },
-      foes: [{ champion: "pyranda", level: "normal" }],
+      foes: [{ champion: "pyranda", level: "normal", encoreHealth: 0.92 }],
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -73,8 +79,13 @@ export const CHAPTER_6: StoryChapter = {
       kind: "teams",
       place: { court: "sandstorm-canyon" },
       foes: [
-        { champion: "pyranda", level: "normal", echo: true },
-        { champion: "lumoth", level: "normal", echo: true },
+        {
+          champion: "pyranda",
+          level: "normal",
+          echo: true,
+          encoreHealth: 0.68,
+        },
+        { champion: "lumoth", level: "normal", echo: true, encoreHealth: 0.68 },
       ],
       allies: ["cindrake"],
       rounds: 2,
@@ -96,8 +107,13 @@ export const CHAPTER_6: StoryChapter = {
       kind: "teams",
       place: { court: "crystal-hollow" },
       foes: [
-        { champion: "cindrake", level: "normal", echo: true },
-        { champion: "lumoth", level: "normal", echo: true },
+        {
+          champion: "cindrake",
+          level: "normal",
+          echo: true,
+          encoreHealth: 0.82,
+        },
+        { champion: "lumoth", level: "normal", echo: true, encoreHealth: 0.82 },
       ],
       allies: ["pyranda"],
       rounds: 2,
@@ -119,8 +135,13 @@ export const CHAPTER_6: StoryChapter = {
       kind: "ffa",
       place: { court: "sky-terrace" },
       foes: [
-        { champion: "lumoth", level: "normal", echo: true },
-        { champion: "cindrake", level: "normal", echo: true },
+        { champion: "lumoth", level: "normal", echo: true, encoreHealth: 1.3 },
+        {
+          champion: "cindrake",
+          level: "normal",
+          echo: true,
+          encoreHealth: 1.3,
+        },
       ],
       rounds: 2,
       rules: [{ kind: "arcade", event: "crown-chase" }],
@@ -142,7 +163,7 @@ export const CHAPTER_6: StoryChapter = {
       place: { spireZone: 6 },
       foes: [
         { champion: "cindrake", level: "normal", echo: true, borrows: "dive" },
-        { champion: "pyranda", level: "easy", echo: true },
+        { champion: "pyranda", level: "easy", echo: true, encore: "normal" },
       ],
       goals: [
         { kind: "clear" },
@@ -179,11 +200,41 @@ export const CHAPTER_6: StoryChapter = {
       kind: "waves",
       place: { spireZone: 6 },
       foes: [
-        { role: "skirmisher", level: "normal", echo: true, wave: 0 },
-        { role: "front", level: "normal", echo: true, wave: 1 },
-        { role: "caster", level: "normal", echo: true, wave: 1 },
-        { role: "front", level: "hard", echo: true, wave: 2 },
-        { role: "skirmisher", level: "hard", echo: true, wave: 2 },
+        {
+          role: "skirmisher",
+          level: "normal",
+          echo: true,
+          wave: 0,
+          encoreHealth: 1.25,
+        },
+        {
+          role: "front",
+          level: "normal",
+          echo: true,
+          wave: 1,
+          encoreHealth: 1.25,
+        },
+        {
+          role: "caster",
+          level: "normal",
+          echo: true,
+          wave: 1,
+          encoreHealth: 1.25,
+        },
+        {
+          role: "front",
+          level: "hard",
+          echo: true,
+          wave: 2,
+          encoreHealth: 1.25,
+        },
+        {
+          role: "skirmisher",
+          level: "hard",
+          echo: true,
+          wave: 2,
+          encoreHealth: 1.25,
+        },
       ],
       goals: [{ kind: "clear" }, { kind: "no-down" }, { kind: "no-ultimate" }],
       after: ["c6-t2"],
@@ -198,9 +249,9 @@ export const CHAPTER_6: StoryChapter = {
       kind: "ffa",
       place: { court: "sandstorm-canyon" },
       foes: [
-        { champion: "pyranda", level: "normal", echo: true },
-        { champion: "pyranda", level: "normal", echo: true },
-        { champion: "pyranda", level: "normal", echo: true },
+        { champion: "pyranda", level: "normal", echo: true, encoreHealth: 0.7 },
+        { champion: "pyranda", level: "normal", echo: true, encoreHealth: 0.7 },
+        { champion: "pyranda", level: "normal", echo: true, encoreHealth: 0.7 },
       ],
       rounds: 2,
       goals: [

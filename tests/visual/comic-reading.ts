@@ -163,6 +163,21 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
     const replies = [...root.querySelectorAll(".sc-reply")].map(R);
     if (replies.some((r) => Math.abs(r.width - replies[0].width) > 0.5))
       out.push(`replies differ in width: ${replies.map((r) => r.width)}`);
+    // Chapter 5, 22 Dec: a long Vietnamese reply ran over Back.
+    const buttons = [
+      ...root.querySelectorAll<HTMLElement>(".sc-foot .ui-btn"),
+    ].filter((b) => R(b).width);
+    for (const [i, one] of buttons.entries())
+      for (const two of buttons.slice(i + 1)) {
+        const [p, q] = [R(one), R(two)];
+        if (
+          p.left < q.right - 0.5 &&
+          q.left < p.right - 0.5 &&
+          p.top < q.bottom - 0.5 &&
+          q.top < p.bottom - 0.5
+        )
+          out.push(`${words(one)} runs over ${words(two)}`);
+      }
     // How far down a painted figure its crown is: the first row with a
     // real run of solid pixels (sparkles drawn around a figure are a few
     // pixels across).

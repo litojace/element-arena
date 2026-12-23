@@ -3,7 +3,8 @@
  * square), as things a panel places: `rubble-heap`, the pile three heads
  * come up out of; `rubble-stone`, the one left on Wombolder's head;
  * `rubble-fall`, stones in the air; `rubble-crack`, the crack that runs
- * along the roof first.
+ * along the roof first. And what comes off the arena's own walls: stones of
+ * its sandstone, by day and in its evening light (`-day`, `-late`).
  */
 import {
   bloom,
@@ -16,11 +17,33 @@ import {
   tone,
   trace,
   type Ctx,
+  type RGB,
   pen,
 } from "./brush";
+import { LATE_WASH, washThing } from "./light-wash";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { pebble } from "./vale-props";
+
+/** A stone's colours, from the light to its far side, and its turned facet. */
+interface Rock {
+  lit: RGB;
+  mid: RGB;
+  deep: RGB;
+  shade: RGB;
+}
+const RED_ROCK: Rock = {
+  lit: VALE.rockLit,
+  mid: VALE.rockMid,
+  deep: VALE.rockDeep,
+  shade: VALE.rockShade,
+};
+const SANDSTONE: Rock = {
+  lit: VALE.stone,
+  mid: tone(VALE.stone, -0.14),
+  deep: VALE.stoneShade,
+  shade: VALE.stoneShade,
+};
 
 const HEAP = { w: 1500, h: 460 } as const;
 
@@ -75,19 +98,26 @@ const stone = (c: Ctx) => lump(c, STONE.w / 2, STONE.h / 2, 100, 74);
 const FALL = { w: 1500, h: 760 } as const;
 
 /** Stones on their way down, small behind, big in front, none cut off. */
-function fall(c: Ctx) {
+function fall(c: Ctx, rock = RED_ROCK) {
   const r = rng(31);
   for (let i = 0; i < 26; i++) {
     const k = i / 25;
     const s = 12 + k * 46 + r() * 14;
     const x = 80 + r() * (FALL.w - 160),
       y = 80 + r() * (FALL.h - 160);
-    lump(c, x, y, s, 60 + i);
+    lump(c, x, y, s, 60 + i, rock);
   }
 }
 
 /** A stone in the air: a rock with no ground under it, turned any way. */
-function lump(c: Ctx, x: number, y: number, s: number, seed: number) {
+function lump(
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  seed: number,
+  rock = RED_ROCK,
+) {
   const r = rng(seed);
   const turn = r() * Math.PI * 2;
   const pts: [number, number][] = Array.from({ length: 9 }, (_, k) => {
@@ -97,9 +127,9 @@ function lump(c: Ctx, x: number, y: number, s: number, seed: number) {
   });
   trace(c, pts);
   const g = c.createLinearGradient(x - s, y - s, x + s * 0.7, y + s);
-  g.addColorStop(0, css(tone(VALE.rockLit, 0.2)));
-  g.addColorStop(0.55, css(VALE.rockMid));
-  g.addColorStop(1, css(VALE.rockDeep));
+  g.addColorStop(0, css(tone(rock.lit, 0.2)));
+  g.addColorStop(0.55, css(rock.mid));
+  g.addColorStop(1, css(rock.deep));
   c.fillStyle = g;
   c.fill();
   // One facet turned from the light.
@@ -111,7 +141,7 @@ function lump(c: Ctx, x: number, y: number, s: number, seed: number) {
     [x + s, y + s],
     [x - s * 0.4, y + s],
   ]);
-  c.fillStyle = css(VALE.rockShade, 0.45);
+  c.fillStyle = css(rock.shade, 0.45);
   c.fill();
   c.restore();
   trace(c, pts);
@@ -168,7 +198,20 @@ export const RUBBLE_SET = {
   pictures: {
     "rubble-heap": { ...HEAP, scale: DEN_SCALE, paint: heap },
     "rubble-stone": { ...STONE, paint: stone },
-    "rubble-fall": { ...FALL, scale: DEN_SCALE, paint: fall },
+    "rubble-fall": { ...FALL, scale: DEN_SCALE, paint: (c: Ctx) => fall(c) },
+    "rubble-fall-day": {
+      ...FALL,
+      scale: DEN_SCALE,
+      paint: (c: Ctx) => fall(c, SANDSTONE),
+    },
+    "rubble-fall-late": {
+      ...FALL,
+      scale: DEN_SCALE,
+      paint: (c: Ctx) => {
+        fall(c, SANDSTONE);
+        washThing(c, LATE_WASH, 0.4);
+      },
+    },
     "rubble-crack": { ...CRACK, scale: DEN_SCALE, paint: crack },
   },
 } satisfies ScenerySet;

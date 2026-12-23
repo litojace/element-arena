@@ -1,0 +1,51 @@
+# Effect sheets
+
+Stills of every entrance, victory and ultimate, filmed in a real match on the
+visual harness and laid out as labelled contact sheets, to compare effects
+side by side and to see which ones look alike.
+
+```bash
+export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+RUN="npx playwright test --config scripts/effect-sheets/playwright.config.ts --trace off"
+
+OUT=/tmp/battle $RUN effect-sheets.spec                       # a phone, 844×390
+OUT=/tmp/close WIDTH=1688 HEIGHT=780 $RUN effect-sheets.spec  # twice as large
+OUT=/tmp/ults $RUN ultimates.spec
+
+npx tsx scripts/effect-sheets/labels.ts > /tmp/labels.json
+python3 scripts/effect-sheets/sheet.py /tmp/battle /tmp/entrances.webp entrance \
+  --labels /tmp/labels.json
+python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
+  entrance --labels /tmp/labels.json --zoom 1.8
+```
+
+- The page's clock moves only in steps of 1/30 s, so a still taken "0.55 s in"
+  is that moment whatever this machine's speed.
+- Entrances and victories: three fighters a match, each with its own piece and
+  its own crop. The Legendary and Mythical skins of `CHAMPION` (default
+  voltkit) come after the pieces, for their own landings and victories.
+- Ultimates: the whole screen every 0.2 s from the cast, at a target at the
+  distance the ultimate reaches. `SKIN=<collection>` dresses every caster.
+- Options: `ONLY=<id,id>`, `COURT=<arena id>`, `GRAPHICS=low|medium|high`,
+  `MOTION=reduced`, `WORKERS` (default 3).
+
+## Clips
+
+`clips.spec.ts` films one effect frame by frame, and `clip.py` puts two films
+(main's and the branch's, say) side by side, with the game's own sound:
+
+```bash
+PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/new FILM_SECONDS=3.8 $RUN clips.spec
+# main's: the harness of a worktree of main, on another port
+PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/old FILM_SECONDS=3.8 \
+  VISUAL_PORT=4180 $RUN clips.spec
+ROUND=/tmp/new/round.json OUT=/tmp/new PLAYER=0 npx playwright test \
+  --config scripts/pvp-video/playwright.config.ts audio.spec.ts
+python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
+  --part "Dark court=/tmp/old,/tmp/new" --slow /tmp/old,/tmp/new
+```
+
+`PIECE` is `entrance:<id>`, `victory:<id>` or `ultimate:<champion>`. `PRIME=<slot>`
+casts a skill just before the ultimate (Lumoth's Kindle is 2),
+`BESIDE="300,0;-300,0"` seats others wearing the same piece, and `AT="x,y"`
+puts the first one there, a court's edge for example.

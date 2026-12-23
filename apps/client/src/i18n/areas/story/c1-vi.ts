@@ -52,7 +52,7 @@ const lines: Lines<typeof storyC1> = {
     "Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào.",
   "story.ch1.planA.everyPlan": "…Con nghĩ ra kế hoạch nào cũng y như vậy hết…",
   "story.ch1.planA.goal":
-    "Phải nhờ bác Cragmuff húc cây cột đó lại. Bạn đi chung với tui không?",
+    "Phải nhờ bác Cragmuff húc cột lại như trước. Bạn đi chung với tui không?",
   "story.ch1.planA.imIn": "Đi chứ! Mình đi thôi!",
   "story.ch1.planA.isThereB": "Đi. …Mà có Kế\u00a0hoạch\u00a0B không?",
   "story.ch1.shh.softly":
@@ -170,7 +170,7 @@ const lines: Lines<typeof storyC1> = {
   // Before the Keeper.
   "story.ch1.goAway.title": "Đi Chỗ Khác",
   "story.ch1.goAway.holding":
-    "Cragmuff ghì sừng xuống đất, giữ cho ngọn núi đứng yên. Một mình.",
+    "Cragmuff ghì sừng vào cột, giữ cho ngọn núi đứng yên. Một mình.",
   "story.ch1.goAway.goAway": "Hừ. Đi chỗ khác.",
   "story.ch1.goAway.no": "Không.",
   "story.ch1.hmph": "…Hừ.",
@@ -194,7 +194,7 @@ const lines: Lines<typeof storyC1> = {
     "Cả nhóm ngồi im thật lâu. Không ai nói gì, mà ai cũng thấy nhẹ lòng.",
   "story.ch1.goodWhile.horns": "…Trong thiệp, tụi nhỏ vẽ sừng ta bé quá.",
   "story.ch1.goodWhile.bonkedWrong":
-    "Ta tưởng tại ta húc sai. Nên ta trốn trong này, không nói với ai.",
+    "Ta tưởng tại ta húc sai, nên trốn vào đây, chẳng nói với ai.",
   "story.ch1.goodWhile.stillWrong":
     "Ta buông núi ra, ngồi xuống với mấy đứa rồi. Vậy mà Tiếng Ngân vẫn lệch tông.",
   "story.ch1.goodWhile.neverMe":
@@ -218,8 +218,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.hundredYears":
     "Giếng này cạn cả trăm năm rồi. Sao giờ lại đầy nước biển?",
   "story.ch1.oneNight.whosRoyal": "…Hoàng gia nào vậy?",
-  "story.ch1.oneNight.downAgain": "Đêm đó, Acorn lại ngân xuống giếng.",
-  "story.ch1.oneNight.hummedBack": "Lần này, cái giếng ngân đáp lại.",
+  "story.ch1.oneNight.downAgain": "Đêm đó, bé Acorn lại ngân nga xuống giếng.",
+  "story.ch1.oneNight.hummedBack": "Lần này, giếng ngân nga đáp lại.",
   "story.ch1.oneNight.next": "Chương 2 · Lúc Triều Rút · Sắp ra mắt",
   "story.ch1.goodbye.notOnlyOurs":
     "Bên này đá lăn, trong giếng lại có nước biển. Vậy đâu chỉ nốt ĐÔ bị lệch.",
@@ -227,7 +227,7 @@ const lines: Lines<typeof storyC1> = {
     "Tui ở lại đây. Phải có người ngồi đỡ núi chung với bác Cragmuff chứ.",
   "story.ch1.goodbye.popUp": "Mà lâu lâu tui sẽ trồi lên. Tui hay vậy mà.",
   "story.ch1.goodbye.sprout":
-    "Mình cũng ở lại. Cái mầm vẫn cứ chỉ về hướng đó. Chắc không có gì đâu.",
+    "Mình cũng ở lại. Cái mầm vẫn chỉ về hướng cũ. Chắc không có gì đâu.",
   "story.ch1.goodbye.followWater":
     "Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ.",
   "story.ch1.goodbye.askWhy": "Phải có người đi hỏi vì sao chứ.",
