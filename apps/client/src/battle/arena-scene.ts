@@ -159,6 +159,7 @@ import {
   FEET_BELOW,
 } from "./camera-subject";
 import { knockoutPaused } from "./knockout-pause";
+import { ambientFighters, petAura } from "./own-first";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -2627,18 +2628,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           ),
         );
     }
-    // Ambient costume effects for at most two living fighters (you first).
-    // Mythical ornaments and the compact Epic signatures still animate
-    // outside this budget.
-    const ambient = new Set(
-      [...state.players]
+    // Ambient costume effects for at most two living fighters, you first and
+    // at every level (own-first.ts). Mythical ornaments and the compact Epic
+    // signatures still animate outside this budget.
+    const ambient = ambientFighters(
+      state.players
         .filter((q) => {
           const art = wornArt(q.character, q.championLooks?.[q.character]);
           return q.hp > 0 && (isMythicArt(art) || art?.signature);
         })
-        .sort((a, b) => Number(b.id === myId) - Number(a.id === myId))
-        .slice(0, battleQuality.knobs().mythicAmbient)
         .map((q) => q.id),
+      myId,
+      battleQuality.knobs().mythicAmbient,
     );
     const sampledAt = performance.now();
     // Out of play (a new round, the results), your fighter is drawn where
@@ -3044,6 +3045,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           reduced: reducedMotion,
           fx,
           ambient: fx.density >= 0.6,
+          aura: petAura({
+            mine: p.id === myId,
+            room: fx.density >= 0.6,
+            reduced: reducedMotion,
+          }),
           ground: g,
           flat: BATTLE_GROUND_FLAT,
           // Its wanders keep to open ground: the court's walls and pillars

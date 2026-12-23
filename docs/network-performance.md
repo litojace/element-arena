@@ -2279,14 +2279,25 @@ Now nothing moves, and everything shows:
 - A Mythical pet's aura is held the same way (`pets/mythic-still.ts`), and at
   Low too, outside a fight.
 
+**Low in a fight: yours last** (`battle/own-first.ts`). Low has room for no
+one's skin light or small effects (`mythicAmbient` 0), nor for a pet's glow
+and aura. Now you keep your own at every level; the others' go first, as on
+Medium, where there is room for one. Measured at Low with every fighter in
+Goldmend III and a Comet King pet, three rounds each: 26.7 to 28.0 ms between
+frames in a duel, 55.0 to 57.1 ms with four players, on the container's
+software renderer (`PERF_QUALITY=low PERF_SKIN=goldmend
+PERF_PET=pet-quillpup-cometking`, `battle-performance.spec.ts`). A player who
+wears neither pays nothing.
+
 `tests/visual/still-cosmetics.spec.ts` checks that you and a friend wear
 them at Low, also when graphics drop while the Lobby is open, that yours are
 there when the curtain lifts, also on a phone too busy to be idle or slow
 to decode, that a swipe paints nothing until it stops, and that no skin's
 effects, ultimate, Aura, Entrance or Victory reaches the picture's edge.
 Reduce motion: `tests/unit/still-piece.test.ts`, `rig-still.test.ts`,
-`plaza-still.test.ts`, `mythic-still.test.ts`. Pictures of every screen at
-every level: `scripts/cosmetic-levels/`.
+`plaza-still.test.ts`, `mythic-still.test.ts`. A fight at Low:
+`tests/visual/own-cosmetics-low.spec.ts`, `own-first.test.ts`. Pictures of
+every screen at every level: `scripts/cosmetic-levels/`.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 

@@ -1379,7 +1379,7 @@ export class FighterRig {
    * Light on glowing costume pieces: each light layer of a part (see
    * `lumeLayers`) rides just above it with additive blending, its strength
    * following the way it glows. Only fighters with the ambient budget get
-   * them (none on Low): the costume's texture already shows the lit colours,
+   * them (on Low, only you): the costume's texture already shows the lit colours,
    * so without them the pieces simply hold still. Blinks stay at one flash a
    * second per light, far under the three-flashes-a-second safety line.
    */

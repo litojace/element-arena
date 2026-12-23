@@ -26,10 +26,15 @@ export const FRIEND = {
  * offers no such button, and the menus draw it as High. */
 export type Level = "high" | "medium" | "low" | "reduced";
 export const LEVELS: Level[] = ["high", "medium", "low", "reduced"];
-export const SIZES = [
-  { width: 667, height: 375 },
-  { width: 844, height: 390 },
-];
+/** Two phones held sideways; others with SIZES=852x393,1440x900. */
+export const SIZES = env("SIZES", "667x375,844x390")
+  .split(",")
+  .map((size) => {
+    const [width, height] = size.split("x").map(Number);
+    return { width: width!, height: height! };
+  });
+/** A screen this low is a phone's. */
+export const isPhone = (size: { height: number }) => size.height < 600;
 
 export const wanted = <T extends string>(name: string, all: T[]) => {
   const only = (process.env[name] ?? "").split(",").filter(Boolean);
@@ -43,9 +48,9 @@ export async function openPlayer(
 ): Promise<Page> {
   const context = await browser.newContext({
     viewport: size,
-    deviceScaleFactor: 2,
-    isMobile: true,
-    hasTouch: true,
+    deviceScaleFactor: Number(env("DPR", "2")),
+    isMobile: isPhone(size),
+    hasTouch: isPhone(size),
     reducedMotion: level === "reduced" ? "reduce" : "no-preference",
   });
   const page = await context.newPage();

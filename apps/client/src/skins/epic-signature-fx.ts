@@ -3075,7 +3075,7 @@ const ULT_SUMMONED = new WeakSet<object>();
 /**
  * An ultimate's motif swells to 1.5× (its peak held to 250 ms)
  * so it reads at battle size, then eases back to its size by 650 ms. Only
- * with the ambient budget (not on Low), like every flourish.
+ * with the ambient budget (on Low, only yours), like every flourish.
  */
 export function ultBoost(ms: number) {
   if (ms < 120) return Math.min(1.5, 0.6 + 0.9 * easeOutBack(ms / 120));

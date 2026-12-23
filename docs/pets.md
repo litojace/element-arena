@@ -330,8 +330,10 @@ Shop and matches):
 - `PET_SIZE` is 44 world px (the drawn pet about 35 px, some three fifths
   of its champion: "a bit smaller", as asked).
 - Skin particles, glows and trails draw through the effects engine
-  (`fx-engine.ts`), so the graphics levels thin them like any effect. Low
-  graphics and Reduce motion draw none.
+  (`fx-engine.ts`), so the graphics levels thin them like any effect. At Low
+  your own pet keeps its glow and a Mythical its aura, the others' go
+  (`battle/own-first.ts`); with Reduce motion every pet keeps them, still.
+  Loose particles are drawn at neither.
 - The scene re-reads the pets whenever the snapshot it drew them from
   changes (`petsFor`). A scene restarted between snapshots still shows them.
 - **A power goes off:** its word (MEND, THORNS, GUARD) pops over the pet

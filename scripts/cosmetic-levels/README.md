@@ -20,7 +20,8 @@ OUT=/tmp/shots npx playwright test --config scripts/cosmetic-levels/playwright.c
 
 Choose with `SCREENS=lobby,pick`, `LEVELS=low,reduced`, `CHAMPION`, `SKIN`,
 `AURA`, `ENTRANCE`, `VICTORY`, `PET`; moments with `ENTRANCE_AT` and
-`VICTORY_AT` (seconds). `VISUAL_PORT` lets a checkout of main be pictured
+`VICTORY_AT` (seconds); the friend's place in a fight with `FRIEND_X`; the
+screens with `SIZES=852x393,1440x900`. `VISUAL_PORT` lets a checkout of main be pictured
 beside a branch.
 
 `sheet.py` puts pictures side by side with a label each, or one part of them
