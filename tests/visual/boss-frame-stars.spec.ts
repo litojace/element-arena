@@ -6,9 +6,11 @@ import {
   openHub,
   openLobby,
   openPlayPanel,
+  pickRoomMode,
   pushUntilBattle,
   settle,
   skipTour,
+  snap,
 } from "./helpers";
 
 // The seven boss frames grow with their stars (scripts/boss-frames/): every
@@ -264,3 +266,65 @@ test("raid results: no frame covers the star row above it at 667x375", async ({
     await context.close();
   }
 });
+
+for (const { width, height } of [PHONE, { width: 844, height: 390 }])
+  test(`pick room: a seat's star row is whole beside its pick at ${width}x${height}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await skipTour(page);
+      await openHub(page);
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__room("pvp", { mode: "teams", phase: "lobby" });
+        for (const p of w.__snap.players) {
+          p.raidLook = { frame: "crescent" };
+          p.raidClears = { gloomshade: 50 };
+        }
+      });
+      await openPlayPanel(page);
+      await pickRoomMode(page, "teams");
+      await createRoom(page);
+      await expect
+        .poll(async () => {
+          await page.evaluate(() => (window as any).__push());
+          return page.locator(".pr-portrait .frame-stars").count();
+        })
+        .toBe(4);
+      await settle(page);
+      await snap(page, info, `pick-room-stars-${width}x${height}`);
+      const seats = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".pr-seat")].map((seat) => {
+          const box = (el: Element) => el.getBoundingClientRect();
+          const stars = box(seat.querySelector(".frame-stars")!);
+          const portrait = box(seat.querySelector(".pr-portrait")!);
+          const art = box(seat.querySelector(".pr-seat-art")!);
+          const column = box(seat.closest(".pr-side")!);
+          const stage = box(document.querySelector(".pr-stage")!);
+          return {
+            // Past the column's edge its overflow cuts the row.
+            cut: Math.max(0, stars.right - column.right),
+            overPick: Math.max(0, art.right - portrait.left),
+            overStage:
+              stars.left < stage.left
+                ? Math.max(0, stars.right - stage.left)
+                : 0,
+          };
+        }),
+      );
+      expect(seats).toHaveLength(4);
+      for (const seat of seats) {
+        expect(seat.cut).toBe(0);
+        expect(seat.overPick).toBeLessThanOrEqual(1);
+        expect(seat.overStage).toBe(0);
+      }
+    } finally {
+      await context.close();
+    }
+  });

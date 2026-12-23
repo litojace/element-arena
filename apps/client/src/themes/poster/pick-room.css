@@ -1765,7 +1765,7 @@
   :root[data-ui="poster"] .pr-side {
     /* A framed portrait's star row is wider than the portrait and hangs
        past its card: room for it before the column cuts it. */
-    --seat-overhang: 7px;
+    --seat-overhang: 9px;
     overflow: hidden;
     margin-inline: calc(var(--seat-overhang) * -1);
     padding-inline: var(--seat-overhang);
@@ -1852,7 +1852,7 @@
   :root[data-ui="poster"] .pr-portrait,
   :root[data-ui="poster"] .pr-side.is-theirs .pr-portrait {
     top: 4px;
-    right: 8px;
+    right: 6px;
     bottom: auto;
     left: auto;
   }
