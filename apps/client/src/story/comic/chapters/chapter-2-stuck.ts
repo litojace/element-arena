@@ -157,7 +157,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
           {
             who: "tidefin",
             line: "story.ch2.bubbles.watch",
-            from: 2,
+            from: 4,
             left: 6,
             right: 34,
             top: 10,
