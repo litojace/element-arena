@@ -375,12 +375,21 @@ export class Fx {
 
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
   private drawnAt: ReadonlyMap<string, { x: number; y: number }> = new Map();
-  setFighters(drawnAt: ReadonlyMap<string, { x: number; y: number }>) {
+  /** Who this screen does not draw, by id: read live. */
+  private hidden: ReadonlySet<string> = new Set();
+  setFighters(
+    drawnAt: ReadonlyMap<string, { x: number; y: number }>,
+    hidden: ReadonlySet<string> = new Set(),
+  ) {
     this.drawnAt = drawnAt;
+    this.hidden = hidden;
   }
-  /** So that what an effect stands up can keep clear of them (see stand). */
-  get fighters() {
-    return this.drawnAt.values();
+  /**
+   * The fighters this screen shows, so that what an effect stands up can keep
+   * clear of them (see stand).
+   */
+  *fighters() {
+    for (const [id, at] of this.drawnAt) if (!this.hidden.has(id)) yield at;
   }
 
   /**

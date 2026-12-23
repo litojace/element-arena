@@ -289,7 +289,7 @@ const lines: Lines<typeof quips> = {
   "quips.wombolder.armoured": "背中たたいてみ。装甲だ。指、平気？",
   "quips.wombolder.rump": "最強のおしり。負けなし。",
   "quips.wombolder.bulldoze": "作戦A：突進。作戦B：もっと突進。",
-  "quips.wombolder.tunnel": "あいさつのためにトンネル掘った。よっ。",
+  "quips.wombolder.tunnel": "よっ！あいさつしたくて、トンネル掘ってきた。",
   "quips.wombolder.boomerang": "しげみブーメラン！オレと同じで戻ってくる",
   "quips.wombolder.cantJump": "今のはジャンプ。ウォンバット的には。",
   "quips.wombolder.landslide": "地すべり！ブレーキはないぞ。",

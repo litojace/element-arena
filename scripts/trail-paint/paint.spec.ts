@@ -2,9 +2,11 @@
 // says how to run it). The painting is the client's own code
 // (story/world/trail/paint/build.ts), run in the visual harness's page;
 // this saves each picture as trail/painted/<name>.webp and, when it painted
-// them all, the inputs' hash in painted/inputs.json.
+// them all, the inputs' hash and each trail's stops in painted/inputs.json.
 import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { PAINTED_DIR, TRAIL_DIR, inputsHash } from "./inputs.mjs";
 
 const only = process.env.TRAILS?.split(",").filter(Boolean) ?? [];
@@ -29,6 +31,15 @@ test("paint the trails", async ({ page }) => {
   if (!only.length)
     writeFileSync(
       `${PAINTED_DIR}inputs.json`,
-      JSON.stringify({ inputs: inputsHash() }, null, 2) + "\n",
+      JSON.stringify(
+        {
+          inputs: inputsHash(),
+          stops: Object.fromEntries(
+            STORY_CHAPTERS.map((c) => [c.id, trailFrame(c).ids]),
+          ),
+        },
+        null,
+        2,
+      ) + "\n",
     );
 });

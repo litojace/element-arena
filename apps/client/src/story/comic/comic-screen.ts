@@ -20,7 +20,7 @@ import type { Comic } from "./comic-types";
 import { buildPanel } from "./comic-panel";
 import { ComicStage, type ComicYou } from "./comic-stage";
 import { motionEnds, panelMs } from "./comic-timing";
-import { ComicCues } from "./comic-cues";
+import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicMusic } from "./comic-music";
 import type { ComicAudio } from "./comic-sounds";
 import {
@@ -101,7 +101,9 @@ export async function openComic(
   you: ComicYou,
   audio?: ComicAudio,
 ): Promise<ComicResult> {
-  const stage = await ComicStage.open(comic, you);
+  const stage = await withRecordings(comic, audio, () =>
+    ComicStage.open(comic, you),
+  );
   const cues = new ComicCues(audio);
   const music = new ComicMusic(comic, audio);
   const { layer, pages } = buildLayer(comic, stage);

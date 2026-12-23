@@ -397,7 +397,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.holdLight": "빛 경로 유지: {n}/2초",
   "raid.cue.splitLightAll": "분광! 3초 안에 두 경로를 이어요!",
   "raid.cue.relay":
-    "릴레이: 천창 → 플레이어 → 거울 → 심장. 거울을 때리면 돌아가요.",
+    "릴레이: 천창 → 플레이어 → 거울 → 심장. 거울 돌리기로 돌려요.",
   "raid.cue.chargeLocked": "돌진 고정, 경로에서 비켜요!",
   "raid.cue.chargeYouTeach": "내가 타깃! 돌진을 기둥으로 유도해요!",
   "raid.cue.chargeYou": "내가 타깃! 돌진을 유도해요!",
@@ -618,7 +618,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.tip.emberwing":
     "화로 세 개를 같이 켜서 Lumiwick를 떨어뜨려요. 솔로면 불이 더 오래 가요. 열기 표식엔 흩어지고 궁극기는 열린 심장을 위해 아껴요.",
   "raid.tip.prismatail":
-    "천창 원 안에 서서 거울 기둥에 잇고, 거울을 때려 화살표를 돌려요. 궁극기는 열린 심장을 위해 아껴요.",
+    "천창 원 안에 서서 거울 기둥에 잇고, 거울 돌리기로 화살표를 돌려요. 궁극기는 열린 심장을 위해 아껴요.",
   "raid.tip.somnara":
     "룬을 알리고 발판을 순서대로 밟아요. 졸음이 세 번 쌓여 잠들기 전에 링은 점프, 꿈 거품은 터뜨려요.",
   "raid.tip.gloomshade.later":

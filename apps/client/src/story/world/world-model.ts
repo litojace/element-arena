@@ -20,7 +20,9 @@ import type {
   StoryChapter,
   StoryStage,
 } from "../../../../../packages/shared/src/story/types";
-import { COMIC_BEFORE, WORLD_REGIONS, type WorldRegion } from "./world-regions";
+import type { Comic, ComicPlace } from "../comic/comic-types";
+import { COMICS } from "../comic/comics";
+import { WORLD_REGIONS, type WorldRegion } from "./world-regions";
 
 /** Which page the screen shows. */
 export type WorldTab = "map" | "notebook";
@@ -105,7 +107,14 @@ export function allStars(cards: readonly RegionCard[]) {
 
 /** A stop on a chapter's trail: its comic, or one of its stages. */
 export type TrailStop =
-  | { kind: "comic"; id: string; before: string }
+  | {
+      kind: "comic";
+      id: string;
+      /** Its stage is open (a comic before it) or won (one after it). */
+      open: boolean;
+      /** Read or skipped on this device (comics-read.ts). */
+      read: boolean;
+    }
   | {
       kind: "stage";
       stage: StoryStage;
@@ -115,14 +124,16 @@ export type TrailStop =
     };
 
 /**
- * A chapter's stops in the order they are played: each main stage, the
- * comic that comes before it, and after it the side stages that follow it
- * (StoryStage.follows). Only the stages this app was sent are listed.
+ * A chapter's stops in the order they are played: each main stage, then the
+ * side stages that follow it (StoryStage.follows), each stage with the
+ * comics placed before and after it (Comic.place). Only the stages this
+ * app was sent are listed. `read`: the comics read (comics-read.ts).
  */
 export function trailStops(
   chapter: StoryChapter,
   state: StoryChapterState,
-  comics: Readonly<Record<string, string>> = COMIC_BEFORE,
+  read: ReadonlySet<string>,
+  comics: readonly Pick<Comic, "id" | "place">[] = COMICS,
 ): TrailStop[] {
   const sent = new Map(state.stages.map((s) => [s.id, s]));
   const known = chapter.stages.filter((s) => sent.has(s.id));
@@ -134,33 +145,53 @@ export function trailStops(
     state: sent.get(stage.id),
     n: number(stage),
   });
-  const out: TrailStop[] = [];
-  for (const main of known.filter((s) => s.trail === "main")) {
-    for (const [id, before] of Object.entries(comics))
-      if (before === main.id) out.push({ kind: "comic", id, before });
-    out.push(stop(main));
-    for (const side of known.filter((s) => s.follows === main.id))
-      out.push(stop(side));
-  }
-  return out;
+  const withComics = (stage: StoryStage): TrailStop[] => {
+    const now = sent.get(stage.id);
+    const placed = (here: (p: ComicPlace) => boolean, open: boolean) =>
+      comics
+        .filter((c) => here(c.place))
+        .map(({ id }) => ({
+          kind: "comic" as const,
+          id,
+          open,
+          read: read.has(id),
+        }));
+    return [
+      ...placed((p) => "before" in p && p.before === stage.id, !!now?.open),
+      stop(stage),
+      ...placed((p) => "after" in p && p.after === stage.id, !!now?.clears),
+    ];
+  };
+  return known
+    .filter((s) => s.trail === "main")
+    .flatMap((main) => [
+      ...withComics(main),
+      ...known.filter((s) => s.follows === main.id).flatMap(withComics),
+    ]);
 }
 
 const cleared = (s: StoryStageState | undefined) =>
   !!s && starCount(s.stars) > 0;
 
 /**
- * Where Continue goes: the first stop on the trail not yet done (a comic
- * before a stage never cleared, or an open stage never cleared), main
- * stages before side stages. Null when every open stage is cleared.
+ * Where Continue goes: the first stop on the trail not yet done (an open
+ * comic not read, or an open stage never cleared), main stages and comics
+ * before side stages. A comic with a main stage past it cleared is behind
+ * the player, read here or not (another device, storage emptied). Null
+ * when every open stop is done.
  */
 export function nextStop(stops: readonly TrailStop[]): TrailStop | null {
+  const furthest = stops.reduce(
+    (last, s, i) =>
+      s.kind === "stage" && s.stage.trail === "main" && cleared(s.state)
+        ? i
+        : last,
+    -1,
+  );
   const firstOf = (side: boolean) =>
     stops.find((stop, i) => {
-      if (stop.kind === "comic") {
-        if (side) return false;
-        const next = stops[i + 1];
-        return next?.kind === "stage" && next.state?.open && !next.state.clears;
-      }
+      if (stop.kind === "comic")
+        return !side && stop.open && !stop.read && i > furthest;
       return (
         (stop.stage.trail === "side") === side &&
         !!stop.state?.open &&
