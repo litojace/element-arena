@@ -64,8 +64,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.goodDreams": "Los sueños bonitos se—",
   "story.ch4.edge.gettingAway": "—están escapando. Perdón. Yo siempre madrugo.",
   "story.ch4.edge.echoesToo":
-    "Y los Ecos los persiguen. Son las copias que dejan los amistosos.",
-  "story.ch4.edge.bringThemBack": "¿Me traes los sueños de vuelta?",
+    "Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos.",
+  "story.ch4.edge.bringBack": "¿Me ayudas a traer los sueños de vuelta?",
   "story.ch4.edge.dontLook": "No mires abajo. Yo siempre miro abajo.",
   "story.ch4.edge.allFive":
     "¡Los cinco! Este es mío: sueño que me despierto a tiempo.",

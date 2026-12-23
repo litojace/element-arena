@@ -65,8 +65,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.gettingAway":
     "—bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên.",
   "story.ch4.edge.echoesToo":
-    "Tụi Echo còn đang đuổi theo nữa. Là bản sao mấy trận cũ để lại đó.",
-  "story.ch4.edge.bringThemBack": "Bạn mang mấy giấc mơ về giùm nha?",
+    "Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó.",
+  "story.ch4.edge.bringBack": "Bạn mang mấy giấc mơ về giùm mình nha?",
   "story.ch4.edge.dontLook": "Đừng nhìn xuống. Mình thì lúc nào cũng nhìn.",
   "story.ch4.edge.allFive":
     "Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ.",

@@ -78,7 +78,7 @@ export const storyC4 = {
   "story.ch4.edge.gettingAway": "—getting away. So sorry. I'm usually up.",
   "story.ch4.edge.echoesToo":
     "And Echoes are chasing them. The copies our old tussles leave.",
-  "story.ch4.edge.bringThemBack": "Could you bring the dreams back?",
+  "story.ch4.edge.bringBack": "Can you bring the dreams back?",
   "story.ch4.edge.dontLook": "Don't look down. I always look down.",
   "story.ch4.edge.allFive":
     "All five! This one's mine. It's about waking up on time.",

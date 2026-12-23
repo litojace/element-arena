@@ -169,7 +169,7 @@ export const CHAPTER_4_EDGE: Comic = {
             },
             {
               who: "dew",
-              line: "story.ch4.edge.bringThemBack",
+              line: "story.ch4.edge.bringBack",
               left: 14,
               right: 54,
               top: 34,
