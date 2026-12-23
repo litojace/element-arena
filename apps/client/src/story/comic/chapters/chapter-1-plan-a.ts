@@ -503,13 +503,14 @@ export const CHAPTER_1_PLAN_A: Comic = {
       id: "bulldoze",
       panels: [
         {
-          // The same moment, closer: the plan, and who has heard it before.
+          // The same moment, all three: the plan, told to you, and who has heard
+          // it before.
           backdrop: "vale-medium",
           width: 1,
           ms: 3600,
           camera: {
-            from: { x: -2, y: 1, zoom: 1.08 },
-            to: { x: -3, y: 1, zoom: 1.12 },
+            from: { x: 1, y: 0, zoom: 1.06 },
+            to: { x: 0, y: 0, zoom: 1.1 },
             ms: 3600,
           },
           actors: [
@@ -517,14 +518,21 @@ export const CHAPTER_1_PLAN_A: Comic = {
               who: "terradon",
               pose: "sit",
               mood: "happy",
-              spot: { x: 69, bottom: 14, height: 46 },
+              spot: { x: 72, bottom: 16, height: 44 },
             },
             {
               who: "wombolder",
               pose: "idle",
               mood: "happy",
               beats: [{ at: 500, pose: "basic" }],
-              spot: { x: 36, bottom: 14, height: 48 },
+              spot: { x: 41, bottom: 16, height: 46 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 18, bottom: 16, height: 38 },
             },
           ],
           bubbles: [
@@ -731,7 +739,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
       ],
     },
     {
-      // What an Echo is, without a word: the two side by side on one line,
+      // What an Echo is, shown to you: the two side by side on one line,
       // alike to the last hair, and they swing at the same moment.
       id: "copy",
       panels: [
@@ -740,8 +748,8 @@ export const CHAPTER_1_PLAN_A: Comic = {
           width: 1,
           ms: 5200,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.1 },
-            to: { x: 0, y: 0, zoom: 1.15 },
+            from: { x: 0, y: 0, zoom: 1.06 },
+            to: { x: 0, y: 0, zoom: 1.1 },
             ms: 5200,
           },
           actors: [
@@ -753,7 +761,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
                 { at: 1500, pose: "basic" },
                 { at: 2300, pose: "basic" },
               ],
-              spot: { x: 38, bottom: 16, height: 46 },
+              spot: { x: 48, bottom: 16, height: 44 },
             },
             {
               who: "wombolder",
@@ -764,23 +772,30 @@ export const CHAPTER_1_PLAN_A: Comic = {
                 { at: 1500, pose: "basic" },
                 { at: 2300, pose: "basic" },
               ],
-              spot: { x: 62, bottom: 16, height: 46 },
+              spot: { x: 74, bottom: 16, height: 44 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 21, bottom: 16, height: 36 },
             },
           ],
           bubbles: [
             {
               who: "wombolder",
               line: "story.ch1.shh.onlyACopy",
-              left: 3,
-              right: 52,
+              left: 20,
+              right: 42,
               top: 8,
               at: 400,
             },
             {
               who: "wombolder",
               line: "story.ch1.shh.gotLoose",
-              left: 50,
-              right: 3,
+              left: 54,
+              right: 6,
               top: 8,
               at: 3000,
             },
