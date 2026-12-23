@@ -2,15 +2,18 @@
  * Chapter 2 after its Keeper (T8), its first pages: panels 11 to 13, the
  * tide out, nobody leaving, and one more go (chapter-2-ending.ts).
  */
+import { fartherBack, ROW } from "../backdrops/shallows-ground";
 import type { ComicPage } from "../comic-types";
 import { ORDER_ON_CHEST } from "./chapter-2";
 
+/** Where the friends wait on the dry court (11), well behind the two. */
+const APART = 21;
 /** Where the four of them sit on the island (12). */
 const SIT = {
-  tidefin: { x: 31, bottom: 17, height: 33 },
-  tidelotl: { x: 50, bottom: 17, height: 32 },
-  glacelle: { x: 65, bottom: 18, height: 34 },
-  you: { x: 77, bottom: 15, height: 30 },
+  tidefin: { x: 31, bottom: ROW.island, height: 33 },
+  tidelotl: { x: 50, bottom: ROW.island, height: 32 },
+  glacelle: { x: 65, bottom: ROW.island, height: 34 },
+  you: { x: 77, bottom: ROW.island, height: 30 },
 } as const;
 
 export const TIDE_BACK: ComicPage[] = [
@@ -33,7 +36,11 @@ export const TIDE_BACK: ComicPage[] = [
             who: "glacelle",
             pose: "idle",
             facing: "left",
-            spot: { x: 80, bottom: 28, height: 26 },
+            spot: {
+              x: 80,
+              bottom: APART,
+              height: fartherBack(32, ROW.court, APART),
+            },
           },
           {
             who: "tidefin",
@@ -41,7 +48,11 @@ export const TIDE_BACK: ComicPage[] = [
             facing: "right",
             mood: "normal",
             has: ORDER_ON_CHEST,
-            spot: { x: 22, bottom: 24, height: 27 },
+            spot: {
+              x: 22,
+              bottom: APART,
+              height: fartherBack(30, ROW.court, APART),
+            },
           },
           {
             who: "tidelotl",
@@ -49,14 +60,14 @@ export const TIDE_BACK: ComicPage[] = [
             facing: "down",
             mood: "hurt",
             light: 0.05,
-            spot: { x: 50, bottom: 13, height: 30 },
+            spot: { x: 50, bottom: ROW.court, height: 30 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
             tag: true,
-            spot: { x: 73, bottom: 14, height: 28 },
+            spot: { x: 73, bottom: ROW.court, height: 28 },
           },
         ],
         bubbles: [
@@ -302,7 +313,7 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "sit",
             facing: "right",
             noShadow: true,
-            spot: { x: 24, bottom: 2, height: 50 },
+            spot: { x: 24, bottom: 8, height: 46 },
           },
           {
             who: "tidelotl",
@@ -311,7 +322,7 @@ export const TIDE_BACK: ComicPage[] = [
             // Still sorry, and worried now.
             mood: "hurt",
             light: 0.8,
-            spot: { x: 50, bottom: 11, height: 45 },
+            spot: { x: 50, bottom: 8, height: 45 },
           },
         ],
         bubbles: [
@@ -391,35 +402,35 @@ export const TIDE_BACK: ComicPage[] = [
             who: "puddle",
             pose: "victory",
             facing: "right",
-            spot: { x: 23.5, bottom: 13, height: 17 },
+            spot: { x: 23.5, bottom: ROW.island, height: 17 },
           },
           {
             who: "flurry",
             pose: "victory",
             facing: "right",
             mood: "happy",
-            spot: { x: 30.3, bottom: 19, height: 19 },
+            spot: { x: 30.3, bottom: ROW.island, height: 19 },
           },
           {
             who: "tidefin",
             pose: "sit",
             facing: "right",
             mood: "happy",
-            spot: { x: 41, bottom: 16, height: 31 },
+            spot: { x: 41, bottom: ROW.island, height: 31 },
           },
           {
             who: "you",
             pose: "sit",
             facing: "right",
             tag: true,
-            spot: { x: 51, bottom: 14, height: 28 },
+            spot: { x: 51, bottom: ROW.island, height: 28 },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "right",
             beats: [{ at: 400, pose: "skill1" }],
-            spot: { x: 60, bottom: 20, height: 34 },
+            spot: { x: 60, bottom: ROW.island, height: 34 },
           },
           {
             who: "tidelotl",

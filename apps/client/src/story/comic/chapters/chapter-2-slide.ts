@@ -1,9 +1,11 @@
 /** Chapter 2 after its third stage (T3): panel 6, the tea-time flood. */
+import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 
-/** Where the wave stands when Glacelle stops it, and the slide it leaves. */
-export const WAVE_AT = { x: 73, bottom: 8, height: 64 } as const;
+/** Its foot is behind everybody's (it is painted a little above its box's).
+ *  Where the wave stands when Glacelle stops it, and the slide it leaves. */
+export const WAVE_AT = { x: 73, bottom: 13, height: 64 } as const;
 const FREEZES_AT = 1100;
 /** Where the camera rests on the slide: the next page starts there. */
 const AT_THE_SLIDE = { x: -3, y: 1, zoom: 1.08 } as const;
@@ -14,13 +16,13 @@ const WATCHING: ComicActor[] = [
     who: "puddle",
     pose: "idle",
     facing: "right",
-    spot: { x: 12, bottom: 19, height: 19 },
+    spot: { x: 12, bottom: ROW.wreck, height: 19 },
   },
   {
     who: "snowball",
     pose: "idle",
     facing: "right",
-    spot: { x: 21, bottom: 14, height: 19 },
+    spot: { x: 21, bottom: ROW.wreck, height: 19 },
   },
 ];
 const FLURRY: ComicActor = {
@@ -28,14 +30,14 @@ const FLURRY: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
-  spot: { x: 28, bottom: 11, height: 23 },
+  spot: { x: 28, bottom: ROW.wreck, height: 23 },
 };
 const GLACELLE: ComicActor = {
   who: "glacelle",
   pose: "idle",
   facing: "left",
   mood: "happy",
-  spot: { x: 43, bottom: 14, height: 40 },
+  spot: { x: 43, bottom: ROW.wreck, height: 40 },
 };
 
 export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
@@ -176,7 +178,7 @@ const PUDDLE: ComicActor = {
   who: "puddle",
   pose: "idle",
   facing: "right",
-  spot: { x: 40, bottom: 12, height: 23 },
+  spot: { x: 40, bottom: ROW.wreck, height: 23 },
 };
 const IN_THE_QUEUE: ComicActor[] = [
   {
@@ -184,14 +186,14 @@ const IN_THE_QUEUE: ComicActor[] = [
     pose: "idle",
     facing: "right",
     mood: "happy",
-    spot: { x: 10, bottom: 18, height: 22 },
+    spot: { x: 10, bottom: ROW.wreck, height: 22 },
   },
   {
     who: "you",
     pose: "idle",
     facing: "right",
     tag: true,
-    spot: { x: 22, bottom: 14, height: 33 },
+    spot: { x: 22, bottom: ROW.wreck, height: 33 },
   },
 ];
 /** In front of its slide, arms out: nobody past. */
@@ -200,7 +202,7 @@ const NOBODY_PAST: ComicActor = {
   pose: "victory",
   facing: "left",
   mood: "focus",
-  spot: { x: 60, bottom: 13, height: 40 },
+  spot: { x: 60, bottom: ROW.wreck, height: 40 },
 };
 /** Where the camera rests on the queue, on both its pages. */
 const AT_THE_QUEUE = { x: -3, y: 0, zoom: 1.08 } as const;
@@ -310,7 +312,7 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
             mood: "happy",
             begins: { x: -30 },
             legs: [{ at: 300, ms: 1700, to: { x: 0 }, gait: "walk" }],
-            spot: { x: 11, bottom: 15, height: 32 },
+            spot: { x: 11, bottom: ROW.wreck, height: 32 },
           },
           {
             who: "you",
@@ -318,14 +320,14 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
             facing: "right",
             tag: true,
             turns: [{ at: 1900, facing: "left" }],
-            spot: { x: 27, bottom: 16, height: 33 },
+            spot: { x: 27, bottom: ROW.wreck, height: 33 },
           },
           {
             who: "puddle",
             pose: "idle",
             facing: "left",
             holds: [{ at: 2100, pose: "wave" }],
-            spot: { x: 44, bottom: 12, height: 23 },
+            spot: { x: 44, bottom: ROW.wreck, height: 23 },
           },
           {
             who: "glacelle",
@@ -333,7 +335,7 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
             facing: "left",
             mood: "normal",
             beats: [{ at: 3600, pose: "blink" }],
-            spot: { x: 60, bottom: 13, height: 40 },
+            spot: { x: 60, bottom: ROW.wreck, height: 40 },
           },
         ],
         bubbles: [

@@ -1,6 +1,10 @@
 /** Chapter 2, at Driftdock after T2 (S2's own stop): panel 4a, the fleet. */
+import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
+
+/** The three under the roof (4a), by the huts: the shot looks up from them. */
+const NEAR_THE_ROOF = 21;
 
 /** Two Echoes digging in the boat, wherever a panel's shape puts it: their
  *  spots are the scene's. */
@@ -43,19 +47,19 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
             pose: "idle",
             facing: "right",
             beats: [{ at: 2500, pose: "blink" }],
-            spot: { x: 66, bottom: 20, height: 26 },
+            spot: { x: 66, bottom: NEAR_THE_ROOF, height: 26 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
-            spot: { x: 50, bottom: 21, height: 34 },
+            spot: { x: 50, bottom: NEAR_THE_ROOF, height: 34 },
           },
           {
             who: "barnacle",
             pose: "idle",
             facing: "down",
-            spot: { x: 34, bottom: 22, height: 26 },
+            spot: { x: 34, bottom: NEAR_THE_ROOF, height: 26 },
           },
           ...STOWAWAYS,
         ],
@@ -120,7 +124,7 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
             who: "barnacle",
             pose: "idle",
             facing: "down",
-            spot: { x: 42, bottom: 24, height: 26 },
+            spot: { x: 42, bottom: NEAR_THE_ROOF, height: 26 },
           },
         ],
         bubbles: [
@@ -164,20 +168,20 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
             pose: "idle",
             facing: "right",
             beats: [{ at: 2300, pose: "blink" }],
-            spot: { x: 18, bottom: 14, height: 31 },
+            spot: { x: 18, bottom: ROW.dock, height: 31 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
             turns: [{ at: 3000, facing: "right" }],
-            spot: { x: 38, bottom: 15, height: 34 },
+            spot: { x: 38, bottom: ROW.dock, height: 34 },
           },
           {
             who: "barnacle",
             pose: "idle",
             facing: "down",
-            spot: { x: 57, bottom: 17, height: 32 },
+            spot: { x: 57, bottom: ROW.dock, height: 32 },
           },
         ],
         bubbles: [

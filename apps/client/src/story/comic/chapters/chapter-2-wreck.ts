@@ -1,10 +1,17 @@
 /** Chapter 2 after its second stage (T2): panel 5, Tidefin comes back. */
+import { onSandPastDock, ROW } from "../backdrops/shallows-ground";
 import type { ComicActor, ComicPanel } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
 /** Far out on the Flats: Tidefin's run, and what stands up behind it. */
 const FAR_OUT = 27;
 const SPLASH_AT = 3100;
+/** The three who wait on the planks (5), far enough back that Coral's
+ *  basket, held in front, comes down on them too: this much under Coral. */
+const ON_THE_PLANKS = 16.5;
+const BASKET = 6;
+/** Where Tidefin stands out on the sand past them. */
+const ON_THE_SAND = 17;
 /** The two who watched it come back (5). */
 const WATCHING: ComicActor[] = [
   {
@@ -12,14 +19,14 @@ const WATCHING: ComicActor[] = [
     pose: "idle",
     facing: "left",
     tag: true,
-    spot: { x: 60, bottom: 15, height: 32 },
+    spot: { x: 60, bottom: ROW.wreck, height: 32 },
   },
   {
     who: "glacelle",
     pose: "idle",
     facing: "left",
     beats: [{ at: 2900, pose: "blink" }],
-    spot: { x: 80, bottom: 14, height: 38 },
+    spot: { x: 80, bottom: ROW.wreck, height: 38 },
   },
 ];
 
@@ -33,7 +40,10 @@ const AT_THE_ANCHOR = {
     ms: 1000,
   },
   props: [
-    { picture: "shallows-pearls", spot: { x: 69, bottom: 14, height: 14 } },
+    {
+      picture: "shallows-pearls",
+      spot: { x: 69, bottom: ROW.wreck, height: 14 },
+    },
   ],
 } satisfies Partial<ComicPanel>;
 /** Out of breath, and not quite looking at you. */
@@ -43,7 +53,7 @@ const BACK_ALREADY: ComicActor = {
   facing: "left",
   mood: "hurt",
   has: ORDER_ON_CHEST,
-  spot: { x: 34, bottom: 11, height: 34 },
+  spot: { x: 34, bottom: ROW.wreck, height: 34 },
 };
 
 /** Echoes on the next wave, coming in with it from this far off (T3). */
@@ -95,14 +105,18 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             begins: { x: -14, up: -3 },
             legs: [{ at: 1100, ms: 1100, to: { x: 0, up: 0 }, gait: "run" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 82, bottom: 22, height: 26 },
+            spot: {
+              x: 82,
+              bottom: ON_THE_SAND,
+              height: onSandPastDock(33, ON_THE_SAND),
+            },
           },
           {
             who: "you",
             pose: "idle",
             facing: "right",
             tag: true,
-            spot: { x: 15, bottom: 15, height: 33 },
+            spot: { x: 15, bottom: ON_THE_PLANKS, height: 33 },
           },
           {
             who: "coral",
@@ -110,7 +124,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             facing: "down",
             mood: "happy",
             has: { picture: "shallows-apron", x: 0, up: 5, width: 48 },
-            spot: { x: 33, bottom: 9, height: 31 },
+            spot: { x: 33, bottom: ON_THE_PLANKS - BASKET, height: 31 },
           },
           {
             who: "glacelle",
@@ -118,7 +132,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             facing: "left",
             mood: "happy",
             turns: [{ at: 1500, facing: "right" }],
-            spot: { x: 50, bottom: 16, height: 36 },
+            spot: { x: 50, bottom: ON_THE_PLANKS, height: 36 },
           },
         ],
         bubbles: [
@@ -238,7 +252,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         props: [
           {
             picture: "shallows-pearls",
-            spot: { x: 69, bottom: 14, height: 14 },
+            spot: { x: 69, bottom: ROW.wreck, height: 14 },
           },
         ],
         actors: [
@@ -251,7 +265,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             begins: { x: -34 },
             legs: [{ at: 100, ms: 1200, to: { x: 0 } }],
             has: ORDER_ON_CHEST,
-            spot: { x: 38, bottom: 9, height: 34 },
+            spot: { x: 38, bottom: ROW.wreck, height: 34 },
           },
           ...WATCHING,
         ],
@@ -359,7 +373,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             mood: "focus",
             beats: [{ at: 1500, pose: "blink" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 30, bottom: 11, height: 34 },
+            spot: { x: 30, bottom: ROW.wreck, height: 34 },
           },
           {
             who: "you",
@@ -367,14 +381,14 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             facing: "left",
             tag: true,
             turns: [{ at: 2900, facing: "right" }],
-            spot: { x: 45, bottom: 13, height: 32 },
+            spot: { x: 45, bottom: ROW.wreck, height: 32 },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "left",
             turns: [{ at: 2300, facing: "right" }],
-            spot: { x: 60, bottom: 14, height: 38 },
+            spot: { x: 60, bottom: ROW.wreck, height: 38 },
           },
         ],
         bubbles: [

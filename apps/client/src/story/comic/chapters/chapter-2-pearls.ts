@@ -1,13 +1,14 @@
 /** Chapter 2 after its first stage (T1): panel 4, Glacelle and the pearls. */
+import { onSandPastDock, ROW } from "../backdrops/shallows-ground";
 import type { PictureProp } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
 /** On the sand past the boardwalk's end, where the Echoes play. */
-const SAND = 22;
+const SAND = 17;
 /** What they play with. */
 const PEARLS: PictureProp = {
   picture: "shallows-pearls",
-  spot: { x: 88, bottom: SAND + 4, height: 9 },
+  spot: { x: 88, bottom: SAND + 2, height: 11 },
 };
 
 export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
@@ -37,7 +38,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             begins: { up: -26 },
             legs: [{ at: 5000, ms: 500, to: { up: 0 } }],
             noShadow: true,
-            spot: { x: 11, bottom: 12, height: 26 },
+            spot: { x: 11, bottom: ROW.dock, height: 26 },
           },
           {
             who: "glacelle",
@@ -45,7 +46,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             facing: "left",
             begins: { x: 9, up: 46 },
             legs: [{ at: 0, ms: 3000, to: { x: 0, up: 0 } }],
-            spot: { x: 70, bottom: 13, height: 40 },
+            spot: { x: 70, bottom: ROW.dock, height: 40 },
           },
           {
             who: "you",
@@ -53,7 +54,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             facing: "left",
             tag: true,
             beats: [{ at: 500, pose: "blink" }],
-            spot: { x: 52, bottom: 14, height: 33 },
+            spot: { x: 52, bottom: ROW.dock, height: 33 },
           },
           {
             // Dizzy on the wet planks, the order still in hand.
@@ -63,7 +64,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             mood: "dizzy",
             moods: [{ at: 1500, mood: "happy" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 34, bottom: 10, height: 35 },
+            spot: { x: 34, bottom: ROW.dock, height: 35 },
           },
         ],
         bubbles: [
@@ -112,7 +113,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             mood: "happy",
             turns: [{ at: 2500, facing: "left" }],
             beats: [{ at: 700, pose: "basic" }],
-            spot: { x: 77, bottom: SAND - 3, height: 31 },
+            spot: { x: 77, bottom: SAND, height: onSandPastDock(36, SAND) },
           },
           {
             who: "mossloth",
@@ -120,13 +121,13 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             facing: "left",
             echo: true,
             mood: "happy",
-            spot: { x: 95, bottom: SAND - 1, height: 28 },
+            spot: { x: 95, bottom: SAND, height: onSandPastDock(33, SAND) },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "right",
-            spot: { x: 36, bottom: 16, height: 36 },
+            spot: { x: 36, bottom: ROW.dock, height: 36 },
           },
           {
             who: "tidefin",
@@ -135,7 +136,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             mood: "normal",
             moods: [{ at: 4400, mood: "focus" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 52, bottom: 12, height: 36 },
+            spot: { x: 52, bottom: ROW.dock, height: 36 },
           },
         ],
         bubbles: [
@@ -184,7 +185,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             echo: true,
             mood: "happy",
             beats: [{ at: 1900, pose: "basic" }],
-            spot: { x: 77, bottom: SAND - 3, height: 31 },
+            spot: { x: 77, bottom: SAND, height: onSandPastDock(36, SAND) },
           },
           {
             who: "tidefin",
@@ -194,7 +195,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             legs: [{ at: 200, ms: 500, to: { x: 0 }, gait: "run" }],
             begins: { x: -7 },
             has: ORDER_ON_CHEST,
-            spot: { x: 57, bottom: 12, height: 36 },
+            spot: { x: 57, bottom: ROW.dock, height: 36 },
           },
         ],
         bubbles: [
@@ -256,7 +257,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             echo: true,
             mood: "happy",
             beats: [{ at: 400, pose: "basic" }],
-            spot: { x: 81, bottom: SAND, height: 25 },
+            spot: { x: 81, bottom: SAND, height: onSandPastDock(35, SAND) },
           },
           {
             who: "mossloth",
@@ -265,28 +266,28 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             echo: true,
             mood: "happy",
             beats: [{ at: 1800, pose: "basic" }],
-            spot: { x: 94.5, bottom: SAND, height: 24 },
+            spot: { x: 94.5, bottom: SAND, height: onSandPastDock(33, SAND) },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "right",
             turns: [{ at: 3900, facing: "left" }],
-            spot: { x: 42, bottom: 16, height: 35 },
+            spot: { x: 42, bottom: ROW.dock, height: 35 },
           },
           {
             // Between you, flapping.
             who: "coral",
             pose: "wave",
             facing: "down",
-            spot: { x: 28, bottom: 13, height: 22 },
+            spot: { x: 28, bottom: ROW.dock, height: 22 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "right",
             tag: true,
-            spot: { x: 11, bottom: 15, height: 33 },
+            spot: { x: 11, bottom: ROW.dock, height: 33 },
           },
           {
             // Still at the dock's edge, clear of what the others say, and off
@@ -302,7 +303,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
               { at: 6420, ms: 260, to: { x: 0 }, gait: "run" },
             ],
             has: ORDER_ON_CHEST,
-            spot: { x: 69, bottom: 5, height: 35 },
+            spot: { x: 69, bottom: 5, height: onSandPastDock(35, 5) },
           },
         ],
         bubbles: [

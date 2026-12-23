@@ -2,6 +2,7 @@
  * Chapter 2's last pages: panels 14 to 16, its note, what answers it in the
  * dark, and the cliffhanger; then what comes next (chapter-2-ending.ts).
  */
+import { ROW } from "../backdrops/shallows-ground";
 import { nextChapterPage } from "../comic-caption";
 import type {
   ComicActor,
@@ -19,20 +20,20 @@ const LOOKING_EAST: ComicActor[] = [
     who: "glacelle",
     pose: "idle",
     facing: "right",
-    spot: { x: 18, bottom: 13, height: 29 },
+    spot: { x: 18, bottom: ROW.idolTop, height: 29 },
   },
   {
     who: "you",
     pose: "idle",
     facing: "right",
     tag: true,
-    spot: { x: 34, bottom: 13, height: 28 },
+    spot: { x: 34, bottom: ROW.idolTop, height: 28 },
   },
   {
     who: "tidefin",
     pose: "idle",
     facing: "right",
-    spot: { x: 57, bottom: 13, height: 36 },
+    spot: { x: 57, bottom: ROW.idolTop, height: 36 },
   },
 ];
 
@@ -54,7 +55,7 @@ const EVERYBODY: ComicActor[] = [
 ].map(({ x, height, ...who }) => ({
   ...(who as Pick<ComicActor, "who" | "pose" | "facing" | "tag">),
   mood: "happy",
-  spot: { x, bottom: 15, height },
+  spot: { x, bottom: ROW.dock, height },
 }));
 
 /** The dock at night (after 16): Tidefin in its boat, the king in the water. */
@@ -97,14 +98,14 @@ const YOU_ON_THE_DOCK: ComicActor = {
   pose: "idle",
   facing: "right",
   tag: true,
-  spot: { x: 58, bottom: 15, height: 32 },
+  spot: { x: 58, bottom: ROW.landing, height: 32 },
 };
 const STAYING: ComicActor = {
   who: "glacelle",
   pose: "idle",
   facing: "left",
   mood: "happy",
-  spot: { x: 75, bottom: 17, height: 37 },
+  spot: { x: 75, bottom: ROW.landing, height: 37 },
 };
 
 /** Somebody's, in the dark: soft, and no more to be seen of them. */
@@ -270,13 +271,13 @@ export const NIGHT: ComicPage[] = [
             who: "glacelle",
             pose: "idle",
             facing: "left",
-            spot: { x: 66, bottom: 22, height: 36 },
+            spot: { x: 66, bottom: ROW.landing, height: 36 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
-            spot: { x: 56, bottom: 15, height: 34 },
+            spot: { x: 56, bottom: ROW.landing, height: 34 },
           },
           {
             who: "tidefin",
@@ -292,7 +293,7 @@ export const NIGHT: ComicPage[] = [
               tilt: 48,
               tucked: true,
             },
-            spot: { x: 38, bottom: 13, height: 38 },
+            spot: { x: 38, bottom: ROW.landing, height: 38 },
           },
         ],
         caption: "story.ch2.night.washedIn",

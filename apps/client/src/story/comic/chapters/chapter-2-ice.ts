@@ -1,4 +1,5 @@
 /** Chapter 2 after its fourth stage (T4): panel 7, at the frozen pool. */
+import { ROW } from "../backdrops/shallows-ground";
 import type { ActorLeg, ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 import { WAVE_AT } from "./chapter-2-slide";
@@ -18,7 +19,7 @@ const atTheTop = (legs: Partial<typeof DOWN>): ComicActor[] => [
     tag: !legs.you,
     noShadow: true,
     legs: legs.you,
-    spot: { x: 58, bottom: 57, height: 26 },
+    spot: { x: 58, bottom: WAVE_AT.bottom + 49, height: 26 },
   },
   {
     who: "glacelle",
@@ -27,7 +28,7 @@ const atTheTop = (legs: Partial<typeof DOWN>): ComicActor[] => [
     mood: "happy",
     noShadow: true,
     legs: legs.glacelle,
-    spot: { x: 66, bottom: 55, height: 28 },
+    spot: { x: 66, bottom: WAVE_AT.bottom + 47, height: 28 },
   },
 ];
 
@@ -62,8 +63,8 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         ms: 3800,
         cues: [{ at: 200, cue: "iceSettle", volume: 0.7 }],
         camera: {
-          from: { x: -10, y: 4, zoom: 1.24 },
-          to: { x: -10, y: 4, zoom: 1.3 },
+          from: { x: -10, y: 9, zoom: 1.24 },
+          to: { x: -10, y: 9, zoom: 1.3 },
           ms: 3600,
         },
         props: [SLIDE],
@@ -94,8 +95,8 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
           { at: 1300, cue: "cheer" },
         ],
         camera: {
-          from: { x: -5, y: 1, zoom: 1.12 },
-          to: { x: -6.5, y: 0, zoom: 1.14 },
+          from: { x: -5, y: 5, zoom: 1.12 },
+          to: { x: -6.5, y: 2, zoom: 1.14 },
           ms: 2400,
         },
         props: [SLIDE],
@@ -106,7 +107,7 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
             pose: "idle",
             facing: "right",
             holds: [{ at: 1100, pose: "wave" }],
-            spot: { x: 26, bottom: 13, height: 22 },
+            spot: { x: 26, bottom: ROW.wreck, height: 22 },
           },
         ],
         caption: "story.ch2.ice.theWayDown",

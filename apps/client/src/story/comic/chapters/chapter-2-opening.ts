@@ -3,6 +3,7 @@
  * of docs/story/chapter-2.md on claude/story-design (section 10,
  * "Opening", with their drawing and motion notes).
  */
+import { ROW } from "../backdrops/shallows-ground";
 import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
 import {
@@ -16,7 +17,7 @@ import { CHAPTER_1_ONE_NIGHT } from "./chapter-1-one-night";
 /** When Tidefin has the order off you (3). */
 const TAKEN_AT = 1350;
 /** Where Tidefin stands on the boardwalk as it talks to you (3, 3a). */
-const TIDEFIN_ON_DECK = { x: 60, bottom: 14, height: 37.5 } as const;
+const TIDEFIN_ON_DECK = { x: 60, bottom: ROW.dock, height: 37.5 } as const;
 
 export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
   // Before: the seven Keepers' lights, then the order in Pillarfoot's well.
@@ -62,7 +63,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             beats: [{ at: 3600, pose: "blink" }],
             tag: true,
             has: ORDER_UNDER_ARM,
-            spot: { x: 47, bottom: 15, height: 30 },
+            spot: { x: 47, bottom: ROW.dock, height: 30 },
           },
           {
             // Past the boats on the roofs, across in front of you.
@@ -74,7 +75,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { at: 1500, ms: 3100, to: { x: 3 } },
               { at: 4600, ms: 2900, to: { x: 0 } },
             ],
-            spot: { x: 24, bottom: 17, height: 30 },
+            spot: { x: 24, bottom: ROW.dock + 4, height: 30 },
             floats: 4,
           },
         ],
@@ -115,13 +116,13 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             tag: true,
             beats: [{ at: 3200, pose: "blink" }],
             has: ORDER_UNDER_ARM,
-            spot: { x: 60, bottom: 14, height: 38 },
+            spot: { x: 60, bottom: ROW.dock, height: 38 },
           },
           {
             who: "barnacleAdrift",
             pose: "sit",
             facing: "down",
-            spot: { x: 33, bottom: 19, height: 42 },
+            spot: { x: 33, bottom: ROW.dock + 5, height: 42 },
             floats: 5,
           },
         ],
@@ -170,7 +171,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             facing: "left",
             beats: [{ at: 1900, pose: "blink" }],
             has: ORDER_UNDER_ARM,
-            spot: { x: 60, bottom: 14, height: 38 },
+            spot: { x: 60, bottom: ROW.dock, height: 38 },
           },
           {
             // Its bubble shivers, and the tea with it.
@@ -184,7 +185,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { at: 960, ms: 200, to: { x: -0.6, up: 0 } },
               { at: 1160, ms: 200, to: { x: 0 } },
             ],
-            spot: { x: 33, bottom: 19, height: 42 },
+            spot: { x: 33, bottom: ROW.dock + 5, height: 42 },
             floats: 5,
           },
         ],
@@ -306,7 +307,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             moods: [{ at: 300, mood: "focus" }],
             beats: [{ at: TAKEN_AT + 500, pose: "blink" }],
             has: { ...ORDER_UNDER_ARM, until: TAKEN_AT },
-            spot: { x: 26, bottom: 14, height: 38 },
+            spot: { x: 26, bottom: ROW.dock, height: 38 },
           },
           {
             who: "tidefin",
@@ -372,8 +373,8 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         ms: 5600,
         cues: [{ at: 300, cue: "lap", volume: 0.7 }],
         camera: {
-          from: { x: 5, y: 1, zoom: 1.1 },
-          to: { x: 0, y: 1, zoom: 1.12 },
+          from: { x: 5, y: 0, zoom: 1.1 },
+          to: { x: 0, y: -1, zoom: 1.12 },
           ms: 3000,
         },
         actors: [
@@ -382,7 +383,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             pose: "idle",
             facing: "right",
             tag: true,
-            spot: { x: 21, bottom: 17, height: 36 },
+            spot: { x: 21, bottom: ROW.dock, height: 36 },
           },
           {
             who: "tidefin",
@@ -392,7 +393,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             turns: [{ at: 3500, facing: "left" }],
             moods: [{ at: 3500, mood: "focus" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 40, bottom: 16, height: 36.5 },
+            spot: { x: 40, bottom: ROW.dock, height: 36.5 },
           },
         ],
         bubbles: [
