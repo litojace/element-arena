@@ -7,7 +7,7 @@ index 13b0e9f..f4dd692 100644
    "story.hud.echoes.other": "Quedan {n} Ecos",
    "story.hud.beat": "¡Vence a todos los Ecos!",
 -  "story.brief.label": "Briefing de la fase",
-+  "story.brief.label": "Info de la fase",
++  "story.brief.label": "Info de la etapa",
    "story.brief.waves.one":
      "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
    "story.brief.waves.other":
@@ -24,15 +24,6 @@ diff --git a/apps/client/src/i18n/areas/storymap/es.ts b/apps/client/src/i18n/ar
 index 1c4ef33..0312367 100644
 --- a/apps/client/src/i18n/areas/storymap/es.ts
 +++ b/apps/client/src/i18n/areas/storymap/es.ts
-@@ -32,7 +32,7 @@ const lines: Lines<typeof storymap> = {
-   "storymap.next": "Lo que sigue",
-   "storymap.start": "Empezar",
-   "storymap.continue": "Seguir",
--  "storymap.stages": "Etapas",
-+  "storymap.stages": "Fases",
-   "storymap.done": "Capítulo superado. Ve por las estrellas que te faltan.",
-   "storymap.locked.after": "Supera el capítulo {n} para abrirlo",
-   "storymap.locked.soon": "Muy pronto",
 @@ -41,10 +41,11 @@ const lines: Lines<typeof storymap> = {
    "storymap.nextChapter.soon": "Capítulo {n} · {title} · Muy pronto",
    "storymap.locked.date": "Llega el {date}",
@@ -47,15 +38,6 @@ index 1c4ef33..0312367 100644
    "storymap.comic.next": "Lo que pasó después. Sin peleas, solo leer.",
    "storymap.comic.read": "Leer",
    "storymap.kind.duel": "Duelo",
-@@ -54,7 +55,7 @@ const lines: Lines<typeof storymap> = {
-   "storymap.kind.elite": "Élite",
-   "storymap.kind.keeper": "Guardián",
-   "storymap.play": "Jugar",
--  "storymap.locked.stage": "Supera antes la etapa anterior",
-+  "storymap.locked.stage": "Supera antes la fase anterior",
-   "storymap.goals": "Tres estrellas",
-   "storymap.encore": "Encore",
-   "storymap.encore.play": "Encore",
 @@ -92,7 +93,7 @@ const lines: Lines<typeof storymap> = {
    "storymap.prize.notYet": "Todavía no es tuyo",
    "storymap.prize.only": "¿Dónde más?",
