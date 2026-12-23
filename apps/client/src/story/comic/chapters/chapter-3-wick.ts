@@ -208,8 +208,8 @@ export const CHAPTER_3_WICK_LIT: Comic = {
             {
               who: "wickLit",
               line: "story.ch3.wick.thanks",
-              left: 60,
-              right: 6,
+              left: 62.5,
+              right: 3.5,
               top: 5,
               at: 2300,
             },

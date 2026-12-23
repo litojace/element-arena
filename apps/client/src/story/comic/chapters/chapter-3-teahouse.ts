@@ -77,8 +77,8 @@ const HOP_EVERY = 700;
 const HOPS = 5;
 /** Off key, and never at the same time. */
 const singers: ComicActor[] = [
-  singer("shadopus", 200, { x: 83, bottom: 20, height: 33 }),
-  singer("duskveil", 550, { x: 93, bottom: 20, height: 35 }),
+  singer("shadopus", 200, { x: 80.5, bottom: 20, height: 33 }),
+  singer("duskveil", 550, { x: 90.5, bottom: 20, height: 35 }),
 ];
 
 export const CHAPTER_3_TEAHOUSE: Comic = {
@@ -340,8 +340,8 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           width: 1,
           ms: 5200,
           camera: {
-            from: { x: 0, y: -1, zoom: 1.08 },
-            to: { x: 0, y: -1, zoom: 1.14 },
+            from: { x: 0, y: 0, zoom: 1.03 },
+            to: { x: 0, y: 0, zoom: 1.08 },
             ms: 3000,
           },
           props: tables(200),
