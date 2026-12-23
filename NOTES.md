@@ -1,30 +1,32 @@
 # Chapter 6: notes for its PR
 
 For whoever opens or reviews the PR of `claude/story-chapter-6`. Written on
-22 Dec 2026, at `806aa7d2f`. This branch is data only and is never merged.
+23 Dec 2026, at `dd7525d5e` (main is in, through chapter 1's branch
+`9db53b2ba`). This branch is data only and is never merged.
 
 ## Must be green before the PR
 
-All of these pass on main (`dcfd2a961`), except story-comic-cast, which main
-doesn't have.
+Unit and integration: 9,324 pass and these 11 fail. Run them again once the
+branch each waits for is in.
 
-| Test                                                                                      | What fails                                                                                        | What it waits for                                                       |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `story-catalog`, "holds to every rule"                                                    | `c6` is the fourth chapter in the catalog, with order 6, and doesn't open after the one before it | the rows of chapters 4 and 5                                            |
-| `story-trail-paint`, "puts every stop of every chapter in a scene of its own place"       | the stops of `c2` (the test ends at the first one, `ch2.opening`), and `c6`'s after them          | a `TRAIL_SCENES` row for every stop and comic, from the trail's session |
-| `story-trail-paint`, "ships a far layer and a ground for every chapter, and nothing else" | `trail-c2-*`, `trail-c3-*` and `trail-c6-*` (`-far`, `-ground`) aren't there                      | the trails' pictures, from the trail's session                          |
-| `story-scenery`, "shows every picture that is painted"                                    | 32 pictures no comic shows: 20 `shallows-*`, 12 `gardens-*`; none is chapter 6's                  | the newest comics of chapters 2 and 3                                   |
-| `story-comic-cast`, "has no guest that no panel draws"                                    | `tidelotl`                                                                                        | chapter 2's comics                                                      |
+| Test                                                                                       | What fails                                                                       | What it waits for                              |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `story-catalog`, "holds to every rule"                                                     | `c6` has order 6 as the fourth chapter, and doesn't open after the one before it | the rows of chapters 4 and 5                   |
+| `story-hum-lights`, "burn in their Keepers' elements, in the order of the story"           | the fourth light is `emberwing`, not `somnara`                                   | the rows of chapters 4 and 5                   |
+| `story-briefing-line`, "names every stage of the catalog, in every language"               | chapters 2 and 3 have no `story.name.*` here                                     | the newest chapters 2 and 3                    |
+| `story-why`, "is said for every stage, in a line of at most 80 characters"                 | chapters 2 and 3 have no `story.why.*` here                                      | the newest chapters 2 and 3                    |
+| `story-win`, "is said for every Keeper of the catalog, in every language"                  | `c2-t8`, `c3-t8`                                                                 | the newest chapters 2 and 3                    |
+| `story-comic-cast`, "has no guest that no panel draws"                                     | `tidelotl`                                                                       | chapter 2's comics                             |
+| `story-comic-cast`, "keeps each name under a fighter inside the panel, first shot to last" | `ch3.opening/gardens`                                                            | the newest chapter 3                           |
+| `story-scenery`, "shows every picture that is painted"                                     | 32 pictures of `shallows-*` and `gardens-*`; none is chapter 6's                 | the newest comics of chapters 2 and 3          |
+| `story-trail-paint`, "puts every stop of every chapter in a scene of its own place"        | stops the trail has no scene for, `ch2.opening` first                            | the trails of chapters 2, 3 and 6              |
+| `story-trail-paint`, "ships a far layer and a ground for every chapter, and nothing else"  | `trail-c2-*`, `trail-c3-*`, `trail-c6-*`                                         | the same                                       |
+| `story-trail-paint`, "are of the painters, layout and chapters as they are now"            | the fingerprint                                                                  | one repaint, when every trail is on one branch |
 
-Also red here, visual: `story-comic-rig-game`, "every figure of ch3.opening
-fits its cell" (`inkpurrCopy`). Chapter 3's branch has fixed it (`roomOf`) and
-passes at `62953602a`; it goes green when that branch is merged in.
-
-`correction-sim` and `i18n` failed once in a full run on a busy machine and
-pass alone.
-
-`story-hum-lights`, "burn in their Keepers' elements, in the order of the
-story", waits for the rows of chapters 4 and 5 as well.
+The Encores were measured at `0722daefc`, before main came in. What came in
+with it (`apps/server/src`, `packages/shared/src`) touches only Prismell's
+mirrors, High Tide's timing and Cragmuff's lines: nothing chapter 6 fights
+with, so they were not measured again.
 
 ## Changes to shared comic files
 
