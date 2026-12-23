@@ -70,10 +70,6 @@ export const storyC1 = {
   "story.ch1.shh.gotLoose":
     "The Hum's off, so they got loose. Win one tussle and they settle down.",
 
-  // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2":
-    "Echoes are purple copies of us. Quiet, or the roof falls!",
-
   // After stage 2.
   "story.ch1.planB.title": "Plan B",
   "story.ch1.planB.fell":
@@ -262,6 +258,8 @@ export const storyC1 = {
     "No ultimates here. Shh, don't wake the mountain.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder is saying hi. This is how it says hi.",
+  "story.why.c1-t2":
+    "Echoes are purple copies of us. Quiet, or the roof falls!",
   "story.why.c1-t3":
     "Clear the Echoes out of Pangrove's holes, then climb a column.",
   "story.why.c1-t4": "Show Coach Cocoa you can fight beside a friend.",

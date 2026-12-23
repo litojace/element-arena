@@ -66,10 +66,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.gotLoose":
     "Tiếng Ngân lệch nên tụi nó chạy lung tung. Thắng một trận là tụi nó yên ngay.",
 
-  // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2":
-    "Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm!",
-
   // After stage 2.
   "story.ch1.planB.title": "Kế Hoạch B",
   "story.ch1.planB.fell":
@@ -261,6 +257,8 @@ const lines: Lines<typeof storyC1> = {
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1":
     "Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó.",
+  "story.why.c1-t2":
+    "Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm!",
   "story.why.c1-t3":
     "Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá.",
   "story.why.c1-t4": "Cho Coach Cocoa thấy bạn biết đánh cặp.",

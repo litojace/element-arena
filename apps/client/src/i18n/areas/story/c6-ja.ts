@@ -8,14 +8,14 @@ const lines: Lines<typeof storyC6> = {
   "story.name.c6-t1": "ごめんね、ごめんね",
   "story.name.c6-t2": "火の粉の雨",
   "story.name.c6-t4": "火の粉を家まで",
-  "story.name.c6-t5": "お祭りの火の輪",
-  "story.name.c6-t7": "階段の残り火ダイブ",
+  "story.name.c6-t5": "かがり火の輪",
+  "story.name.c6-t7": "階段のダイブボム",
   "story.name.c6-t8": "おりておいで",
   "story.name.c6-s1": "まだ届かない願い",
   "story.name.c6-s2": "47この栗",
   "story.ch6.wishesSafe.title": "しわひとつない",
   "story.ch6.fortySeven.title": "47こ",
-  "story.ch6.oldRing.title": "古い火の輪",
+  "story.ch6.oldRing.title": "古いかがり火の輪",
   "story.ch6.promise.title": "空のてっぺんまで",
   "story.ch6.canyon.title": "11回のごめんね",
   "story.ch6.wall.title": "小さな光、ひとつ",
@@ -57,7 +57,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.opening.getInLine":
     "聞きたいこと？なら並んで。オレなんか、山ほどあるんだ。",
   "story.ch6.opening.waxedShut":
-    "上への道はひとつだけ。それがろうでふさがってて。炉が冷たいと溶けないの。",
+    "上への道はひとつだけ。今はロウでふさがってるの。炉が冷たいと溶けなくてね。",
   "story.ch6.opening.fightTheSky": "空とけんかしてくる。",
   "story.ch6.opening.bravestTail":
     "でもその前に、村でいちばん勇気のあるしっぽを紹介するよ。",
@@ -76,7 +76,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.canyon.butterfingers":
     "おっと！手がすべった！あ、そっか！手、ないんだった！",
   "story.ch6.canyon.twoEchoes":
-    "しかもエコーがふたり遊んでる。ほら、手合わせのあとに残る分身。",
+    "しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るコピー。",
   "story.ch6.canyon.clearThemOut":
     "追い出すの、手伝って。そのあと空に文句を言ってやる。",
   "story.ch6.canyon.niceDodging":
@@ -127,7 +127,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.square.firstBowl":
     "熱いスープができたよ！最初の一杯は、しっぽさんに。",
   "story.ch6.square.eightToGo": "炉ひとつ、完了！残り八つ！あとはまかせて！",
-  "story.ch6.square.melting": "ろうが！溶けてる！道が開いた！",
+  "story.ch6.square.melting": "ロウが！溶けてる！道が開いた！",
   "story.ch6.square.withMe": "上まで？今日？わ、わたしも？",
   "story.ch6.square.inFront":
     "先頭はきみだよ。明かりを持ってるのは、きみなんだから。",
@@ -161,7 +161,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.steps.oneWarmSpot":
     "まだ一か所だけ、あったかいの。風が動くと、そこも動くんだ。",
   "story.ch6.steps.onlyFitsOne":
-    "そこに長く立ってれば、残りのろうが溶ける。ただし、一人用。",
+    "そこに長く立ってれば、残りのロウが溶ける。ただし、一人用。",
   "story.ch6.steps.notIt": "わ、わたしはパス！…ごめんね。",
   "story.ch6.steps.letMeTry":
     "ここに、ひとりで立ってたの？わ、わたしもやってみる。いち。に…",
@@ -283,7 +283,7 @@ const lines: Lines<typeof storyC6> = {
     "火の粉の雨の中で、エコーがふたり遊んでる。どいてもらおう。",
   "story.why.c6-t4": "冷えた炉に、火の粉を五つ運ぼう。エコーもほしがってる。",
   "story.why.c6-t5":
-    "ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。",
+    "ロウが溶けるまで、あったかい場所を守ろう。ただし、一人用。",
   "story.why.c6-t7": "Cindrakeのエコーが階段をふさいでる。急降下も覚えた。",
   "story.why.c6-t8":
     "かがり火を灯して、Lumiwickが下りられる暖かい場所を作ろう。",

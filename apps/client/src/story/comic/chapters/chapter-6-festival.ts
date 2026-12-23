@@ -31,7 +31,6 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               who: "ladle",
               pose: "idle",
               facing: "right",
-              mood: "happy",
               has: { picture: "festival-bowl", x: -8, up: 56, width: 40 },
               moods: [{ at: 3800, mood: "hurt" }],
               spot: { x: 32, bottom: 13, height: 27 },
@@ -40,21 +39,18 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               who: "zip",
               pose: "idle",
               facing: "left",
-              mood: "happy",
               spot: { x: 55, bottom: 13, height: 22 },
             },
             {
               who: "petal",
               pose: "idle",
               facing: "left",
-              mood: "happy",
               spot: { x: 66, bottom: 13, height: 22 },
             },
             {
               who: "bellows",
               pose: "idle",
               facing: "left",
-              mood: "happy",
               spot: { x: 80, bottom: 13, height: 27 },
             },
           ],
@@ -89,11 +85,11 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           },
           props: [
             {
-              picture: "wish-wall-chair",
+              picture: "wish-wall-chair-right",
               spot: { x: 34, bottom: 11.7, height: 45 },
             },
             {
-              picture: "wish-wall-chair-near",
+              picture: "wish-wall-chair-right-near",
               spot: { x: 34, bottom: 11.7, height: 45 },
               front: true,
             },
@@ -103,7 +99,6 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               who: "maple",
               pose: "idle",
               facing: "right",
-              mood: "happy",
               on: "the chair",
               noShadow: "behind a thing",
               spot: { x: 34, bottom: 30.8, height: 29 },
@@ -163,11 +158,11 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           },
           props: [
             {
-              picture: "wish-wall-chair",
+              picture: "wish-wall-chair-right",
               spot: { x: 34, bottom: 11.7, height: 45 },
             },
             {
-              picture: "wish-wall-chair-near",
+              picture: "wish-wall-chair-right-near",
               spot: { x: 34, bottom: 11.7, height: 45 },
               front: true,
             },
@@ -225,7 +220,6 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               who: "maple",
               pose: "idle",
               facing: "right",
-              mood: "happy",
               spot: { x: 30, bottom: 13, height: 31 },
             },
             {

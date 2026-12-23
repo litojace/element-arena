@@ -23,7 +23,7 @@ export const storyC6 = {
   "story.name.c6-t2": "Ember Rain",
   "story.name.c6-t4": "Embers Home",
   "story.name.c6-t5": "The Brazier's Ring",
-  "story.name.c6-t7": "Ember Dive at the Stair",
+  "story.name.c6-t7": "Dive Bomb at the Stair",
   "story.name.c6-t8": "Come Down",
   "story.name.c6-s1": "Unsent Wishes",
   "story.name.c6-s2": "Forty-Seven Chestnuts",
@@ -191,7 +191,7 @@ export const storyC6 = {
     "Stairs are open! …Who's that blocking them? Great hair.",
   "story.ch6.steps.yourEcho": "Cindrake. That's your Echo.",
   "story.ch6.steps.gotTheDive":
-    "It stood under Lumiwick too long. It's got the dive.",
+    "It stood under Lumiwick too long. Now it dives at people, too.",
   "story.ch6.steps.youTakeThis":
     "…You take this one. I've always wondered what I look like.",
   "story.ch6.steps.properTussle":

@@ -9,7 +9,7 @@ const lines: Lines<typeof storyC6> = {
   "story.name.c6-t2": "불씨 비",
   "story.name.c6-t4": "불씨를 집으로",
   "story.name.c6-t5": "축제 모닥불 터",
-  "story.name.c6-t7": "계단 앞 불씨 급강하",
+  "story.name.c6-t7": "계단 앞 급강하 폭격",
   "story.name.c6-t8": "내려와요",
   "story.name.c6-s1": "보내지 못한 소원",
   "story.name.c6-s2": "알밤 마흔일곱 개",
@@ -22,14 +22,14 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wishes.title": "일 년 치 소원",
   "story.ch6.square.title": "꼬리 배달",
   "story.ch6.grove.title": "마흔여섯",
-  "story.ch6.ring.title": "구 초",
+  "story.ch6.ring.title": "9초",
   "story.ch6.steps.title": "그 웃음",
   "story.ch6.terrace.title": "왜요? 수프 얻으러?",
   "story.ch6.landing.title": "줄 잡아 줘요",
   "story.ch6.festival.title": "다시 축제",
   "story.ch6.before.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
-  "story.ch6.before.count": "키퍼 다섯이 자기 음을 찾았어요.",
+  "story.ch6.before.count": "키퍼 다섯이 자기 음을 되찾았어요.",
   "story.ch6.before.hunt":
     "어딘가에 틀린 음이 숨어 있어요. 다들 그걸 쫓고 있어요.",
   "story.ch6.previously":
@@ -74,7 +74,7 @@ const lines: Lines<typeof storyC6> = {
     "여기 있었네요! Lumiwick이 또 협곡에 불씨를 떨어뜨려요. 엄청 뜨거워요!",
   "story.ch6.canyon.butterfingers": "앗! 손이 미끄러졌네요! 아 참! 손이 없죠!",
   "story.ch6.canyon.twoEchoes":
-    "게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 분신 있잖아요.",
+    "게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 복제본 있잖아요.",
   "story.ch6.canyon.clearThemOut":
     "쫓아내는 것 좀 도와줘요. 그다음엔 하늘에 대고 소리칠 거예요.",
   "story.ch6.canyon.niceDodging": "하! 잘 피하네요! 아니면 춤춘 거예요?",
@@ -225,7 +225,7 @@ const lines: Lines<typeof storyC6> = {
     "그럼 우리가 직접 찾을게요. 그리고 꼭 꺼 버릴 거예요!",
   "story.ch6.landing.moreString": "…줄 좀 더 구해 온 다음에요.",
   "story.ch6.landing.neverSaid":
-    "끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요.",
+    "그쪽은 끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요.",
   "story.ch6.landing.onlyForYou": "그러니까 이건 그쪽한테만 말할게요.",
   "story.ch6.landing.whereYouStarted":
     "…그쪽이 처음 출발한 곳, 바로 그 아래예요.",
@@ -248,7 +248,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.rideHome":
     "그리고 Lumiwick은 모든 소원을 갖고 올라갔어요. 하늘 끝까지.",
   "story.ch6.noteBack":
-    "“라”의 키퍼가 자기 음을 찾았어요. 이제 여섯. 하나가 남았어요.",
+    "“라”의 키퍼가 자기 음을 되찾았어요. 이제 여섯. 하나가 남았어요.",
   "story.ch6.festival.goingToFindIt":
     "있잖아요, Cindrake랑 다들 결국 틀린 음을 찾아낼 거예요.",
   "story.ch6.festival.dontLetThem": "그걸 끄지 못하게 해 줘요.",

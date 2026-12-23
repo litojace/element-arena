@@ -9,7 +9,7 @@ const lines: Lines<typeof storyC6> = {
   "story.name.c6-t2": "Mưa Than",
   "story.name.c6-t4": "Mang Lửa Về Nhà",
   "story.name.c6-t5": "Vòng Lửa Lễ Hội",
-  "story.name.c6-t7": "Bổ Nhào Than Hồng Ở Cầu Thang",
+  "story.name.c6-t7": "Bổ Nhào Ở Cầu Thang",
   "story.name.c6-t8": "Xuống Đây Đi",
   "story.name.c6-s1": "Điều Ước Chưa Gửi",
   "story.name.c6-s2": "Bốn Mươi Bảy Hạt Dẻ",
@@ -294,7 +294,7 @@ const lines: Lines<typeof storyC6> = {
   "story.why.c6-s2": "Lấy lại hạt dẻ thứ bốn mươi bảy từ ba Echo của Pyranda.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c6-t8":
-    "Làm Lumiwick đuối sức. Khi bạn ấy bay lên cao, giữ vòng một lư lửa tới khi bạn ấy đáp.",
+    "Làm Lumiwick đuối sức. Bạn ấy bay cao thì đứng trong vòng một lư lửa tới khi bạn ấy đáp.",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c6.one":
     "Lumiwick trốn trên trời vì sợ tắt lửa. Giờ thì đã có chỗ để đáp xuống rồi.",

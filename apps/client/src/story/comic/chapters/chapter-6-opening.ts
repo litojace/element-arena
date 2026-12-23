@@ -146,7 +146,6 @@ export const CHAPTER_6_OPENING: Comic = {
               who: "ladle",
               pose: "idle",
               facing: "left",
-              mood: "happy",
               spot: { x: 62, bottom: 13, height: 29 },
             },
             {
@@ -238,7 +237,6 @@ export const CHAPTER_6_OPENING: Comic = {
               who: "ladle",
               pose: "idle",
               facing: "right",
-              mood: "happy",
               spot: { x: 54, bottom: 13, height: 29 },
             },
             {

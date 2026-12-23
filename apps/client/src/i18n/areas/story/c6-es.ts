@@ -9,7 +9,7 @@ const lines: Lines<typeof storyC6> = {
   "story.name.c6-t2": "Lluvia de brasas",
   "story.name.c6-t4": "Brasas a casa",
   "story.name.c6-t5": "El círculo del brasero",
-  "story.name.c6-t7": "Picado de brasas en la escalera",
+  "story.name.c6-t7": "Picada en la escalera",
   "story.name.c6-t8": "Ven, baja",
   "story.name.c6-s1": "Deseos sin enviar",
   "story.name.c6-s2": "Cuarenta y siete castañas",
@@ -35,7 +35,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.previously":
     "La vez pasada: la nota huyó de la luz de Prismell. ¿Quién vio adónde fue?",
   "story.ch6.before.yourFace":
-    "Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada.",
+    "Ah, y conociste a un Eco con tu cara. Hizo puf. No pasa nada.",
   "story.ch6.before.askIt":
     "Prismell dijo: pregúntale a quien lo ve todo desde allá arriba.",
   "story.ch6.opening.place":
@@ -93,7 +93,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wall.aloneInTheDark":
     "Pero había alguien allá arriba, a solas en la oscuridad. Así que vine.",
   "story.ch6.wall.oneSpot":
-    "En toda la noche no se rió. Mira siempre el mismo lugar.",
+    "En toda la noche no soltó ni una risa. Mira siempre el mismo lugar.",
   "story.ch6.wall.hummedAtMe":
     "Le pregunté qué hay ahí. Se puso a tararear hasta que me fui.",
   "story.ch6.wall.itKnows":
@@ -272,7 +272,7 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6Delivery": "Pyranda: ¡Entrega especial! ¡Perdón!",
   "story.line.c6Lit": "Cindrake: ¿El brasero? Encendido. Obvio.",
   "story.line.c6NowhereToLand": "No aterriza si no hay dónde aterrizar.",
-  "story.line.c6TailUp": "Cindrake: ¡Arriba esa cola! ¡Tú puedes!",
+  "story.line.c6TailUp": "Cindrake: ¡Esa llama en alto! ¡Tú puedes!",
   "story.line.c6IntoTheWind": "Cindrake: ¡Camina CONTRA el viento! Hazme caso.",
   "story.line.c6Again": "Cindrake: Otra vez. Ni he entrado en calor.",
   "story.line.c6Lands": "Lumiwick aterriza.",

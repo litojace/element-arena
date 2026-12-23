@@ -64,10 +64,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.gotLoose":
     "울림이 어긋나서 다 뛰쳐나왔어. 대련에서 한 번 이기면 얌전해져.",
 
-  // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2":
-    "에코는 보라색 복제본이에요. 조용히 싸워요. 천장이 무너져요!",
-
   // After stage 2.
   "story.ch1.planB.title": "플랜 B",
   "story.ch1.planB.fell":
@@ -248,6 +244,8 @@ const lines: Lines<typeof storyC1> = {
   "story.rule.noUltimate.c1": "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요.",
+  "story.why.c1-t2":
+    "에코는 보라색 복제본이에요. 조용히 싸워요. 천장이 무너져요!",
   "story.why.c1-t3":
     "Pangrove의 구멍 열두 개에서 에코를 내보내고 기둥에 올라가요.",
   "story.why.c1-t4":

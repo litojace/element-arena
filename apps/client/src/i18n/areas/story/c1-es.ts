@@ -67,10 +67,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.gotLoose":
     "El Son desafina y los Ecos andan sueltos. Gánales un amistoso y se calman.",
 
-  // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2":
-    "Los Ecos son copias moradas. Sin ruido, o se cae el techo.",
-
   // After stage 2.
   "story.ch1.planB.title": "Plan B",
   "story.ch1.planB.fell":
@@ -261,6 +257,8 @@ const lines: Lines<typeof storyC1> = {
     "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder te está saludando. Así saluda.",
+  "story.why.c1-t2":
+    "Los Ecos son copias moradas. Sin ruido, o se cae el techo.",
   "story.why.c1-t3":
     "Saca a los Ecos de los hoyos de Pangrove y trepa a la columna.",
   "story.why.c1-t4": "Muéstrale a Coach Cocoa que sabes pelear en equipo.",

@@ -57,9 +57,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.gotLoose":
     "共鸣跑调了，它们就到处乱跑。赢它们一场，就安静了。",
 
-  // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2": "回响是英雄的紫色残影。动静小点，不然地道会塌！",
-
   // After stage 2.
   "story.ch1.planB.title": "B计划",
   "story.ch1.planB.fell": "A计划本来挺顺利的。就是最后地道塌了，砸我头上了。",
@@ -216,6 +213,7 @@ const lines: Lines<typeof storyC1> = {
   "story.rule.noUltimate.c1": "本关不能用大招。嘘，别吵醒大山。",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder在跟你打招呼。它打招呼就这样。",
+  "story.why.c1-t2": "回响是英雄的紫色残影。动静小点，不然地道会塌！",
   "story.why.c1-t3": "请走Pangrove十二个洞里的回响，然后爬上石柱。",
   "story.why.c1-t4": "让Coach Cocoa瞧瞧，你会跟伙伴打配合。",
   "story.why.c1-s2": "打败Wombolder的回响，拿下营地冠军。",
