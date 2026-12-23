@@ -60,7 +60,7 @@ const lines: Lines<typeof storyC6> = {
     "Đường lên núi bị sáp bịt kín rồi. Bếp còn lạnh thì sáp chưa chảy đâu.",
   "story.ch6.opening.fightTheSky": "Mình sẽ đánh\u00a0nhau với bầu trời.",
   "story.ch6.opening.bravestTail":
-    "Nhưng trước hết, tới gặp cái đuôi gan\u00a0dạ nhất làng đã.",
+    "Nhưng trước\u00a0hết, tới gặp cái đuôi gan\u00a0dạ nhất làng đã.",
   "story.ch6.opening.comingWithUs":
     "Pyranda đó. Bạn ấy sẽ đi cùng tụi mình. Chỉ là bạn ấy chưa biết thôi.",
   "story.ch6.opening.itLovesThat":
