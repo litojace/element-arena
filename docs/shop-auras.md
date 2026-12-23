@@ -38,8 +38,8 @@ Lobby, the Wardrobe, the Shop and its cards.
 - **Never a warning.** No red or violet light lies on the floor, no ring
   pulses, nothing closes in. All turn at one slow speed (`aura-turn.ts`).
 - **On the floor, round the body.** What lies on the floor follows how flat the
-  floor is drawn (`flat`: 0.2 in the menus, 18/48 on the Plaza and in a match,
-  0.42 on a card), and must look right from 0.2 to 0.65. What goes round is
+  floor is drawn (`flat`: 0.2 in the menus, 18/48 on the Plaza, 0.42 on a card,
+  0.65 in a match), and must look right on all of them. What goes round is
   drawn behind the fighter on the far half and in front on the near half
   (`layerAt`), the farthest first (`spread`).
 - **The feet stay in sight.** The menus look so far along the floor that the
