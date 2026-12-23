@@ -4,7 +4,7 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 
 - Commit: `ca940c4d988624bac3b13b8fb42ac589748d9f5b`
 - Số build: ____________ (KHÔNG phải 578)
-- Zip ảnh: [tải ở đây](https://github.com/litojace/element-arena/raw/0c36c3d30d16172e0723dcc212996b6d45c6cc7a/app-store-screenshots-1.1.zip) (đừng dùng các zip tải trước đó; chờ LEAD xem hai ảnh Shop mới rồi hãy tải lên)
+- Zip ảnh: [tải ở đây](https://github.com/litojace/element-arena/raw/0c36c3d30d16172e0723dcc212996b6d45c6cc7a/app-store-screenshots-1.1.zip) (LEAD đã duyệt, tải lên được; đừng dùng các zip tải trước đó)
 
 ## Điền trang 1.1 (chỉ lưu nháp)
 
