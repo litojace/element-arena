@@ -149,9 +149,17 @@ export const CHAPTER_3_ROW: Comic = {
               spot: ROCK,
               until: SPROING,
               over: 120,
+              always: true,
             },
-            // The stone goes from over it: that was no stone.
-            { picture: "gardens-rock", spot: ROCK, until: 3150, over: 800 },
+            // The stone goes from over it: that was no stone. With Reduce
+            // motion too, or "Was I that rock?" has no rock.
+            {
+              picture: "gardens-rock",
+              spot: ROCK,
+              until: 3150,
+              over: 800,
+              always: true,
+            },
           ],
           puffs: [
             { of: "dust", x: 82, bottom: 16, size: 24, at: SPROING, ms: 700 },
