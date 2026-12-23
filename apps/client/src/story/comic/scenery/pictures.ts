@@ -3,8 +3,8 @@
  * WebP pictures made by scripts/story-paint from scenery/paint/, never
  * painted in the game. `loadPictures` downloads and decodes the ones a
  * comic needs before it opens (nothing is fetched while it plays: CLAUDE.md,
- * "Nothing a match needs is made or fetched in the fight"), and
- * `letPicturesGo` drops them when it closes (docs/story-scenery.md, "Memory").
+ * "Nothing a match needs is made or fetched in the fight"), and keeps them
+ * for the next opening.
  */
 const URLS = import.meta.glob<string>("./painted/*.webp", {
   eager: true,
@@ -27,15 +27,8 @@ export function pictureUrl(name: string): string {
   return url;
 }
 
-/** Decoded pictures by name, kept while a comic is open. */
+/** Decoded pictures by name, kept between openings. */
 const decoded = new Map<string, Promise<HTMLImageElement>>();
-
-/**
- * Hold no picture any longer: one comic's take up to 145 MB decoded, and a
- * fight or the map comes next. Only comics take pictures from here, and one
- * that is opening meanwhile has its own hold on what it asked for.
- */
-export const letPicturesGo = () => decoded.clear();
 
 function load(name: string): Promise<HTMLImageElement> {
   let job = decoded.get(name);

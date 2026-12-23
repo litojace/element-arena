@@ -508,6 +508,4 @@ A real phone and Safari have not been measured.
 - No text falls back to a phone's font, and every small mark is whole at 3
   to 4× zoom.
 - Pictures sent for approval come from the game itself.
-- Everything stays behind `STORY_MODE_ON`. Before it is turned on, a whole
-  chapter and then its Keeper's stage is played on a real iPhone
-  ([story-scenery.md](story-scenery.md), "Memory").
+- Everything stays behind `STORY_MODE_ON`.
