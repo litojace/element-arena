@@ -62,6 +62,26 @@ const itsDream: PictureProp[] = [
   },
 ];
 
+/** You and Astrabun, stopped where the path runs into the dream. */
+const before = (mood: ComicActor["mood"]): ComicActor[] => [
+  {
+    who: "you",
+    pose: "idle",
+    facing: "right",
+    mood: "normal",
+    layer: "mid",
+    spot: { x: 54.6, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
+  },
+  {
+    who: "astrabun",
+    pose: "idle",
+    facing: "right",
+    mood,
+    layer: "mid",
+    spot: { x: 58.4, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
+  },
+];
+
 /** As near as its page before leaves the camera. */
 const NEARER = { x: -6, y: 1, zoom: 1.12 };
 
@@ -146,7 +166,7 @@ export const CHAPTER_4_FIELD: Comic = {
             to: NEARER,
             ms: 2000,
           },
-          actors: inTheField,
+          actors: [...inTheField, ...before("normal")],
           props: itsDream,
           bubbles: [
             {
@@ -194,25 +214,7 @@ export const CHAPTER_4_FIELD: Comic = {
             to: { x: -10, y: -1, zoom: 1.25 },
             ms: 3600,
           },
-          actors: [
-            ...inTheField,
-            {
-              who: "you",
-              pose: "idle",
-              facing: "right",
-              mood: "normal",
-              layer: "mid",
-              spot: { x: 54.6, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
-            },
-            {
-              who: "astrabun",
-              pose: "idle",
-              facing: "right",
-              mood: "happy",
-              layer: "mid",
-              spot: { x: 58.4, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
-            },
-          ],
+          actors: [...inTheField, ...before("happy")],
           props: itsDream,
           bubbles: [
             {

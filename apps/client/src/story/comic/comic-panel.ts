@@ -18,7 +18,7 @@ import { faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
-import { arrivesAt, cameraOf, stillAlpha } from "./comic-timing";
+import { alphaAt, arrivesAt, cameraOf, stillAlpha } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
   LAYER_DEPTH,
@@ -36,6 +36,7 @@ import { blink, leaveAt } from "./panel-blink";
 import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";
 import {
   el,
+  fadeStill,
   feetShare,
   placedFigure,
   restShade,
@@ -131,7 +132,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const out: HTMLElement[] = [];
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot, {
-      ground: a.into?.bottom,
+      // (Whole, if its still is there only till it goes down.)
+      ground: a.leaves?.inStills ? undefined : a.into?.bottom,
       turned: a.turned,
     });
     if (place.light === "lanterns" && !a.silhouette)
@@ -160,6 +162,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (a.light && hasOwnShadow(a.who))
       figure.dataset.feet = String(feetShare(painted));
     figure.style.opacity = String(stillAlpha(a));
+    if (a.leaves?.inStills)
+      fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
     out.push(figure);
   }
   if (a.blinkOff) out.push(blink(a.spot, a.blinkOff.at));

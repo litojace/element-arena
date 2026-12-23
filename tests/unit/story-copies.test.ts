@@ -2,12 +2,13 @@
 // wear. The one with a shadow is the real one (docs/story/chapter-3.md).
 import { expect, it } from "vitest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 
 const isCopy = (a: ComicActor) => a.who === "inkpurrCopy" || a.copy === true;
 
 it("no copy casts a shadow, in any comic", () => {
-  const copies = COMICS.flatMap((comic) =>
+  const copies = [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
     comic.pages.flatMap((page) =>
       page.panels.flatMap((panel) =>
         panel.actors

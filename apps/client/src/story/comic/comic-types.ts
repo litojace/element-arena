@@ -339,6 +339,13 @@ export interface ComicActor {
     /** Of a layer: its going is the story, so it plays with Reduce motion
      *  too (PictureTiming.always). */
     always?: true;
+    /**
+     * A line speaks of it while it is there, so on Low graphics, where the
+     * cast are stills, its still is there too until it leaves. For one that
+     * stands at its spot till then; one that runs off first says when its
+     * still goes, before it would be seen standing where it no longer is.
+     */
+    inStills?: true | { at: number; ms: number };
   };
   /**
    * An Echo: see-through, as one figure, in the violet it has in a fight

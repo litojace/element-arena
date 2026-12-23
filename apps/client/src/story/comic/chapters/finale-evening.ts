@@ -105,7 +105,8 @@ const KEEPERS: readonly ComicActor[] = [
   beyond("cragmuff", 33.4, 42),
   beyond("snoozaku", 65.6, 42, { pose: "sit", facing: "left" }),
   floats("lumiwick", { x: 80.4, bottom: 67, height: 15 }, { layer: "far" }),
-  floats("inkpurr", { x: 72.5, bottom: 60, height: 14 }),
+  // (Clear of Snoozaku's nightcap from every camera: it looked like its own.)
+  floats("inkpurr", { x: 77, bottom: 63, height: 14 }),
   // The string of lights hangs between them.
   floats("crackle", { x: 41.4, bottom: 46, height: 13 }, { facing: "right" }),
   floats("fizz", { x: 64, bottom: 46, height: 13 }, { facing: "right" }),

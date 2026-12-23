@@ -42,6 +42,15 @@ const leaningOut: ComicActor = {
   noShadow: "painted",
   spot: { x: 48.2, bottom: 43.6, height: 22.5 },
 };
+/** You, a step back from the edge on the grass, beside Astrabun. */
+const youBeside = (facing: ComicActor["facing"]): ComicActor => ({
+  who: "you",
+  pose: "idle",
+  facing,
+  mood: "normal",
+  layer: "mid",
+  spot: { x: 42.6, bottom: 41, height: 22.5 },
+});
 const itsBell: PictureProp = {
   picture: "heights-hand-bell",
   layer: "mid",
@@ -104,7 +113,7 @@ export const CHAPTER_4_EDGE: Comic = {
             at: 300,
             ms: 1900,
           },
-          actors: [dew, leaningOut],
+          actors: [dew, youBeside("right"), leaningOut],
           props: [whirl, ...lost, itsBell],
           caption: "story.ch4.edge.dew",
           captionAt: 200,
@@ -144,7 +153,12 @@ export const CHAPTER_4_EDGE: Comic = {
             to: { x: 6, y: 7, zoom: 1.35 },
             ms: 2000,
           },
-          actors: [...afterThem, dew, { ...leaningOut, facing: "left" }],
+          actors: [
+            ...afterThem,
+            dew,
+            youBeside("left"),
+            { ...leaningOut, facing: "left" },
+          ],
           props: [
             whirl,
             // All of them still there, small and far down now.
@@ -217,6 +231,7 @@ export const CHAPTER_4_BACK_AGAIN: Comic = {
           },
           actors: [
             dew,
+            youBeside("left"),
             { ...leaningOut, facing: "left", tilt: 0, mood: "happy" },
           ],
           props: [
@@ -225,9 +240,9 @@ export const CHAPTER_4_BACK_AGAIN: Comic = {
               [
                 ["stars", 24.4, 39, 12],
                 ["moon", 27.4, 54, 13],
-                ["tree", 40.2, 52, 13],
-                ["home", 44, 43, 12],
-                ["sheep", 41, 33, 11],
+                ["tree", 41.3, 66, 12],
+                ["home", 46.2, 63.5, 11],
+                ["sheep", 39.6, 28.5, 11],
               ] as const
             ).map(([of, x, bottom, height]): PictureProp => ({
               picture: `heights-lost-${of}`,

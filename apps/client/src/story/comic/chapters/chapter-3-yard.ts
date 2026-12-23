@@ -210,7 +210,7 @@ export const CHAPTER_3_YARD: Comic = {
               who: "shadopus",
               pose: "idle",
               facing: "right",
-              leaves: { at: 2600, ms: 700 },
+              leaves: { at: 2600, ms: 700, inStills: true },
               spot: { x: 19, bottom: 12, height: 40 },
             },
             {

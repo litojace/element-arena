@@ -7,7 +7,7 @@
 :root[data-ui="poster"]
   .story-comic.is-moving
   .sc-panel.is-shown
-  :is(.sc-shade, .sc-actor).is-leaving {
+  :is(.sc-shade, .sc-actor).is-blinking-off {
   animation: sc-leave 200ms ease-in var(--until) forwards;
 }
 :root[data-ui="poster"] .story-comic .sc-blink {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 import {
   cameraOf,
   easeInOut,
@@ -22,14 +23,6 @@ const POPPED = 200;
 /** How far off a tail may point when its bubble comes, in its speaker's
  *  heights. */
 const FARTHEST = 0.5;
-/** Pages from before this check, a little over it (0.52 to 0.85). This list
- *  may only shrink. */
-const KNOWN = [
-  "ch1.knock/they-want-in",
-  "ch1.rump/champion",
-  "ch2.roof-clear/clear",
-  "ch2.slide/again",
-];
 
 /** The camera's shot at `ms`. */
 const shotAt = (panel: ComicPanel, ms: number) => {
@@ -59,7 +52,7 @@ const tailOff = (panel: ComicPanel, bubble: ComicBubble) => {
   return Math.hypot(now.x - then.x, now.y - then.y) / (height * zoom);
 };
 
-const tails = COMICS.flatMap((comic) =>
+const tails = [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
   comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
       (panel.bubbles ?? []).flatMap((bubble) => {
@@ -77,16 +70,6 @@ describe("a bubble comes once the camera has its speaker in place", () => {
   });
 
   it("points at its speaker from the start", () => {
-    const far = tails.filter(
-      ({ where, off }) => off > FARTHEST && !KNOWN.includes(where),
-    );
-    expect(far).toEqual([]);
-  });
-
-  it("lists only pages that still need it", () => {
-    const over = tails.filter(({ off }) => off > FARTHEST);
-    expect(KNOWN.filter((page) => !over.some((t) => t.where === page))).toEqual(
-      [],
-    );
+    expect(tails.filter(({ off }) => off > FARTHEST)).toEqual([]);
   });
 });

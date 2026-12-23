@@ -221,7 +221,12 @@ export const FINALE_TUNNEL: Comic = {
                 { at: LANDS - 910, ms: 350, to: { x: -10 }, gait: "run" },
                 { at: LANDS - 560, ms: 560, to: { x: -24, up: -28 }, leap: 40 },
               ],
-              leaves: { at: LANDS, ms: 1 },
+              // (A still can't run: it goes as its words do.)
+              leaves: {
+                at: LANDS,
+                ms: 1,
+                inStills: { at: LANDS - 910, ms: 350 },
+              },
             },
             {
               who: "you",

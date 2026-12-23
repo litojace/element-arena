@@ -76,7 +76,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.otherMallet": "절굿공이가 하나 더 있는데, 저기 두고 왔어요.",
   "story.ch4.dome.anyway": "아무튼요!",
   "story.ch4.dome.thatWasMe":
-    "그게 저예요. 뭐든 다 보는 저요. 제가 봐도 얄밉네요.",
+    "아까 그 에코, 저랑 똑같아요. 뭐든 다 봐요. 제가 봐도 얄밉네요.",
   "story.ch4.dome.proveMeWrong":
     "그쪽이 다음에 뭘 할지도 알아요. 제가 틀렸다는 걸 보여 줘요. 제발요.",
   "story.ch4.bridge.title": "이건 못 봤어요",
