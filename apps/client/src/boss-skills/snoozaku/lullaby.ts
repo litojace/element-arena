@@ -4,6 +4,7 @@ import {
   SOMNARA,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
+import { drawBand } from "../kit/band";
 import type { Landing } from "../kit/landings";
 import { hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -46,8 +47,7 @@ export function drawLullaby(stage: Stage, { age }: Landing) {
 function ribbon({ fx }: Stage, x: number, y: number, r: number, a: number) {
   const g = fx.floorSolid,
     inner = Math.max(0, r - WIDE);
-  if (inner)
-    g.lineStyle(WIDE * 2, DREAM.night[1], 0.72 * a).strokeCircle(x, y, r);
+  if (inner) drawBand(g, x, y, r, WIDE * 2, DREAM.night[1], 0.72 * a);
   else g.fillStyle(DREAM.night[1], 0.72 * a).fillCircle(x, y, r + WIDE);
   for (const line of LINES)
     if (r + line > 4)

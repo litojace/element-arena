@@ -1,5 +1,6 @@
 // Cragmuff's world, shared by its attacks: heaved rock, thrown stone, dust,
 // and the magma under the court that shows more with each chapter.
+import { drawBand } from "../kit/band";
 import {
   drawCracks,
   drawPlates,
@@ -242,9 +243,15 @@ export function drawShock(
     [16, 0.4],
     [5, 0.75],
   ])
-    stage.fx.floorSolid
-      .lineStyle(wide * (1 - 0.5 * u), 0xfff0cf, alpha * fade)
-      .strokeCircle(x, y, r - wide / 2);
+    drawBand(
+      stage.fx.floorSolid,
+      x,
+      y,
+      r - wide / 2,
+      wide * (1 - 0.5 * u),
+      0xfff0cf,
+      alpha * fade,
+    );
 }
 /** The edge of what it hit, cut into the floor: a ring that breaks up. */
 export function drawRim(

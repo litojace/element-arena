@@ -5,6 +5,7 @@ import {
   EMBERWING as E,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
+import { drawBand } from "../kit/band";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -114,13 +115,13 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
         [92, 22, 0.1],
       ])
     if (R > behind + wide / 2)
-      g.lineStyle(wide, LANTERN.soot, alpha).strokeCircle(r.x, r.y, R - behind);
+      drawBand(g, r.x, r.y, R - behind, wide, LANTERN.soot, alpha);
   // The wax it stands in: exactly what hits, from edge to edge.
   stage.fx.essential(() => {
     const inner = Math.max(0, R - half),
       mid = (inner + R + half) / 2,
       wide = R + half - inner;
-    g.lineStyle(wide, LANTERN.paper[0], 0.95).strokeCircle(r.x, r.y, mid);
+    drawBand(g, r.x, r.y, mid, wide, LANTERN.paper[0], 0.95);
     // It runs on in waves inside of its edges, brightest where it is deepest.
     for (const [part, color] of [
       [0.6, LANTERN.melt[0]],
@@ -141,8 +142,14 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
 /** It has run its way: the wax goes dark and the flames sink onto it. */
 export function drawRingGone(stage: Stage, g: Gone) {
   const left = 1 - smooth(g.age / GUTTERS);
-  stage.fx.floorSolid
-    .lineStyle(E.ring.width * 2, LANTERN.soot, 0.3 * left)
-    .strokeCircle(g.x, g.y, g.radius);
+  drawBand(
+    stage.fx.floorSolid,
+    g.x,
+    g.y,
+    g.radius,
+    E.ring.width * 2,
+    LANTERN.soot,
+    0.3 * left,
+  );
   drawWreath(stage, g, left);
 }

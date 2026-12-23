@@ -1,6 +1,7 @@
 // The Nightmare Pulse: a ring of ink tongues rolls out from the real one to
 // the pulse's edge, low enough to jump; round a copy it comes to nothing.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import { drawBand } from "../kit/band";
 import type { Landing } from "../kit/landings";
 import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -65,11 +66,13 @@ function band(
   alpha: number,
 ) {
   if (alpha <= 0.01) return;
-  stage.fx.floorSolid
-    .lineStyle(wide, INK.body[1], 0.85 * alpha)
-    .strokeCircle(x, y, Math.max(1, radius - wide / 2))
-    .lineStyle(3.5, INK.lilac, 0.9 * alpha)
-    .strokeCircle(x, y, Math.max(1, radius - 1.75));
+  const g = stage.fx.floorSolid;
+  drawBand(g, x, y, radius - wide / 2, wide, INK.body[1], 0.85 * alpha);
+  g.lineStyle(3.5, INK.lilac, 0.9 * alpha).strokeCircle(
+    x,
+    y,
+    Math.max(1, radius - 1.75),
+  );
 }
 export function drawPulse(
   stage: Stage,
