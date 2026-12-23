@@ -236,7 +236,7 @@ const lines: Lines<typeof hub> = {
   "hub.party.askAccepted": "你加入了 {name} 的队伍。",
   "hub.party.declined": "{name} 拒绝了你的邀请。",
   "hub.journey": "旅程",
-  "hub.journey.tier": "第 {tier} / {tiers} 阶",
+  "hub.journey.tier": "第 {tier} 阶 / {tiers}",
   "hub.journey.spark": "每日火花 · 还剩 {xp} 双倍经验",
   "hub.golden.on": "黄金时段 {times}× · {time}",
   "hub.golden.soon": "黄金时段 {time} 后开始",

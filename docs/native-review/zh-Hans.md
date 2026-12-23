@@ -416,10 +416,10 @@ new terms too.
 | `hub.room.bots`            | 用机器人补满<br>_Top up with robots_                                                                                                           | As above.                                                                                              | 用人机补满空位<br>_Fill the seats with bots_                                                                                                                            | unnatural (one name) |
 | `hub.honor`                | 👏 {from} 说了 GG：荣誉 +1（{n}）<br>_…: honor +1_                                                                                             | 荣誉 +1 is a medal; a GG is a like.                                                                    | 👏 {from} 说了 GG：获赞 +1（{n}）<br>_…: likes +1_                                                                                                                      | unnatural            |
 | `hub.honor.next`           | 👏 {from} 说了 GG：荣誉 +1（{n}）· 再得 {left} 点换 {coins} 金币<br>_…again get {left} points to exchange…_                                    | “{left} more points to exchange for coins”: points of what?                                            | 👏 {from} 说了 GG：获赞 +1（{n}）· 再得 {left} 个赞换 {coins} 金币<br>_…{left} more likes for {coins} coins_                                                            | unnatural            |
+| `hub.journey.tier`         | 阶段 {tier} / {tiers}<br>_Phase {tier} / {tiers}_                                                                                              | A season tier is 阶 on the Journey itself; 阶段 is a phase (or an Awakening stage).                    | 第 {tier} 阶 / {tiers}<br>_Tier {tier} / {tiers}_                                                                                                                       | unnatural (one name) |
 | `hub.modes.duel.line`      | 你的两人小队，正面硬刚<br>_Your two-person squad, clash head-on hard_                                                                          | 硬刚 is street slang for a brawl; a party is 队伍.                                                     | 两人队伍，正面对决<br>_Your party of two, face to face_                                                                                                                 | unnatural            |
 | `hub.quick.offer`          | 等待时先和陪练机器人打一场？它是 AI，标注 (Bot)。<br>_…a practice robot…_                                                                      | 机器人 is a robot; the mode is 人机.                                                                   | 等的时候先和陪练人机打一场？它是 AI，会标注 (Bot)。<br>_…a practice bot…_                                                                                               | unnatural (one name) |
 | `hub.quick.stopped`        | 游戏关闭时快速匹配已停止。按开打重新匹配吧。<br>_When game closed quick match has stopped…_                                                    | Stiff word order from the English.                                                                     | 关掉游戏后，快速匹配就停了。点「开打」重新匹配吧。<br>_Quick Match stopped when the game was closed…_                                                                   | unnatural            |
-| `hub.journey.tier`         | 阶段 {tier} / {tiers}<br>_Stage {tier} / {tiers}_                                                                                              | A season tier is 阶; 阶段 is a stage.                                                                  | 第 {tier} / {tiers} 阶<br>_Tier {tier} of {tiers}_                                                                                                                      | unnatural (one name) |
 | `hub.room.watch.text`      | 大家准备好后，你就能直播观战。<br>_…you can watch the live stream._                                                                            | 直播 is a live stream; nobody streams here.                                                            | 大家都准备好后，你就能实时观战。<br>_…you can watch live._                                                                                                              | wrong meaning        |
 
 ### progress
@@ -704,6 +704,9 @@ languages):
 - Solo test's target is called "Training target" over its head
   (`apps/server/src/handlers/practice.ts`).
 
+**A layout fault, not a word:** at 667×375 the Getting started panel's heading
+(新手指引) loses its last pixels to the line under it. The words are main's.
+
 **Open pull requests with Chinese lines in the old words:**
 
 - #1623 (party levels) says "Spire 的一层" and "通关 Spire 第 {n} 层": 尖塔.
@@ -745,14 +748,15 @@ single lines.
 
 **Where the first line stays, and why:**
 
-| Name or line                               | Here                 | zh-2.md              | Why                                              |
-| ------------------------------------------ | -------------------- | -------------------- | ------------------------------------------------ |
-| Spire                                      | 尖塔                 | Spire                | The glossary's and the story's word              |
-| Victory slot                               | 胜利特效             | 胜利庆祝             | Pairs with 登场特效; the items are …庆祝         |
-| Self-revive                                | 自我复活             | 自救复活             | On more lines of main (11 to 4)                  |
-| Link Beam                                  | 连线光束             | 连锁光束             | 连锁 is Chain Lightning, dodged the opposite way |
-| “Goes for whoever is reviving”             | 专盯正在复活队友的人 | 追杀跪下复活队友的人 | Nobody says 跪下 of helping a teammate           |
-| `welcome.auth.confirmPassword.placeholder` | 重复                 | 再输一次             | Doesn't fit the field at 667×375                 |
+| Name or line                               | Here                   | zh-2.md                | Why                                              |
+| ------------------------------------------ | ---------------------- | ---------------------- | ------------------------------------------------ |
+| Spire                                      | 尖塔                   | Spire                  | The glossary's and the story's word              |
+| Victory slot                               | 胜利特效               | 胜利庆祝               | Pairs with 登场特效; the items are …庆祝         |
+| Self-revive                                | 自我复活               | 自救复活               | On more lines of main (11 to 4)                  |
+| Link Beam                                  | 连线光束               | 连锁光束               | 连锁 is Chain Lightning, dodged the opposite way |
+| “Goes for whoever is reviving”             | 专盯正在复活队友的人   | 追杀跪下复活队友的人   | Nobody says 跪下 of helping a teammate           |
+| `hub.journey.tier`                         | 第 {tier} 阶 / {tiers} | 第 {tier} / {tiers} 阶 | The Journey screen itself writes 第12阶 / 30     |
+| `welcome.auth.confirmPassword.placeholder` | 重复                   | 再输一次               | Doesn't fit the field at 667×375                 |
 
 `settings.graphics.note.autoLow` is a line #1592 works beside. Offered:
 已自动把这台设备的广场画质设为{level}（{why}）。对战画质会自己调整。想再试试就选高。
