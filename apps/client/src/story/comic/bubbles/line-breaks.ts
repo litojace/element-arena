@@ -25,15 +25,25 @@ const LEANS_BACK: Record<string, RegExp> = {
   // (糬 is only ever the end of 麻糬, which the segmenter cuts in two.)
   "zh-Hans": /^[的了着过吗呢吧啊呀嘛地得们糬]$/u,
 };
-/** and those that lean on the one after (この子, お日さま, 那个). */
+/** and those that lean on the one after (この子, もう一回, お日さま,
+ *  那个). */
 const LEANS_ON: Record<string, RegExp> = {
-  ja: /[こそあど]の$|^お$/u,
+  ja: /(?:[こそあど]の|もう)$|^お$/u,
   "zh-Hans": /[这那哪][个只]?$/u,
 };
 
 /** A number, and the rest of it or the one sign it counts (三百十二匹, 何日). */
 const NUMBER = /[\d一二三四五六七八九十百千万何几两数]$/u;
 const COUNTED = /^(?:\p{Script=Han}|[一二三四五六七八九十百千万]+)$/u;
+
+/** After a space, but never a no-break one (Kế hoạch B). */
+const BREAKING_SPACE = /(?<=[^\S\u00a0])/u;
+/** A plan's letter and its plan (プランA, A计划). */
+const LETTER = /^[A-Z]$/u;
+const lettered = (last: string, segment: string, locale: string) =>
+  locale === "ja"
+    ? LETTER.test(segment) && /\p{Script=Katakana}$/u.test(last)
+    : LETTER.test(last) && /^\p{Script=Han}/u.test(segment);
 
 /** A polite お begins its word: it never leans back on the one before. */
 const POLITE = /^お$/u;
@@ -46,11 +56,27 @@ const CANNOT = /^不[见到了完住]/u;
  *  from the words they end (王室有令). */
 const LONE_END = /^\p{Script=Han}[、。，．！？!?…—：；]+$/u;
 const ENDS_IN_MARK = /[\p{P}\s]$/u;
+const cutOffEnd = (piece: string, next: string) =>
+  LONE_END.test(next) && !ENDS_IN_MARK.test(piece);
+/** One Japanese kanji before more of them is the start of their word
+ *  (乗 + 組員名簿). */
+const cutOffStart = (piece: string, next: string) =>
+  /^\p{Script=Han}$/u.test(piece) && /^\p{Script=Han}/u.test(next);
+
+/** Join, from the end, each two pieces that are `one`. */
+function joinWhere(
+  pieces: string[],
+  one: (piece: string, next: string) => boolean,
+) {
+  for (let i = pieces.length - 1; i > 0; i--)
+    if (one(pieces[i - 1], pieces[i]))
+      pieces.splice(i - 1, 2, pieces[i - 1] + pieces[i]);
+}
 
 /** The smallest runs of text a line may start or end with. */
 export function piecesOf(text: string, locale: string): string[] {
   const back = LEANS_BACK[locale];
-  if (!back) return text.split(/(?<=\s)/u).filter(Boolean);
+  if (!back) return text.split(BREAKING_SPACE).filter(Boolean);
   const out: string[] = [];
   const words = new Intl.Segmenter(locale, { granularity: "word" });
   for (const { segment } of words.segment(text)) {
@@ -71,16 +97,14 @@ export function piecesOf(text: string, locale: string): string[] {
         LEANS_ON[locale].test(last) ||
         (NUMBER.test(last) && COUNTED.test(segment)) ||
         (VERB.test(last) && CANNOT.test(segment)) ||
+        lettered(last, segment, locale) ||
         (back.test(segment) &&
           !POLITE.test(segment) &&
           !SENTENCE_END.test(last)));
     if (joins) out[out.length - 1] = last + segment;
     else out.push(segment);
   }
-  if (locale === "zh-Hans")
-    for (let i = out.length - 1; i > 0; i--)
-      if (LONE_END.test(out[i]) && !ENDS_IN_MARK.test(out[i - 1]))
-        out.splice(i - 1, 2, out[i - 1] + out[i]);
+  joinWhere(out, locale === "zh-Hans" ? cutOffEnd : cutOffStart);
   // A pause with nothing after it stays with the words before.
   if (out.length > 1 && ONLY_MARKS.test(out.at(-1)!)) {
     const pause = out.pop()!;

@@ -301,15 +301,11 @@ const all = <E extends Element>(root: Element, selector: string) =>
  * bubble points at where it stood.
  */
 function shownIn(panel: HTMLElement): HTMLCanvasElement[] {
-  // (The shadow of someone on a wall, or somebody at an old picture's back,
-  // has no face to keep clear.)
+  // (Somebody at an old picture's back has no face to keep clear.)
   const pictures = all<HTMLCanvasElement>(
     panel,
     "canvas.sc-actor, canvas.sc-prop",
-  ).filter(
-    ({ classList }) =>
-      !classList.contains("is-silhouette") && !classList.contains("is-faded"),
-  );
+  ).filter(({ classList }) => !classList.contains("is-faded"));
   const stays = ({ style }: HTMLElement) => Number(style.opacity || 1) >= 0.1;
   const staying = new Set(pictures.filter(stays).map((c) => c.dataset.who));
   const speakers = new Set(
@@ -342,10 +338,12 @@ export function mapPanel(panel: HTMLElement): PanelMap {
   const figures: Figure[] = [];
   solidsOf(pictures, grid).forEach((solid, i) => {
     const { canvas, at } = pictures[i];
+    // (Someone's shadow on a wall has no face, but it is what is looked at.)
+    const onWall = canvas.classList.contains("is-silhouette");
     for (let y = 0; y < grid.down; y++)
       for (let x = 0; x < grid.across; x++)
-        if (solid(x, y)) grid.mark(x, y, WEIGHT.thing);
-    if (!canvas.classList.contains("sc-actor")) return;
+        if (solid(x, y)) grid.mark(x, y, onWall ? WEIGHT.body : WEIGHT.thing);
+    if (onWall || !canvas.classList.contains("sc-actor")) return;
     const figure = figureOf(canvas, at, solid, grid);
     if (figure) figures.push(figure);
   });
