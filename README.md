@@ -33,8 +33,8 @@ Pictures and clips of the story's finale, for review. Never merged.
   them, the whole made louder; the fight's other sounds are not in it.
 - `page-check/`: two pages at 667×375 in all six languages, everything said:
   "everybody" (a95380878) and "good-at-waiting" (354269354; not changed
-  since). `echo-pages.png`: every page with an Echo (Echoes at 72 %, before the
-  shared head's 60 %). `changed-words.png`: the pages whose words changed with
+  since). `echo-pages.png`: every page with an Echo, with
+  the shared head's 60 % violet (8e04beeb7; none uses `dense`). `changed-words.png`: the pages whose words changed with
   the agreed list, each in a language it changed in. Both on feca4bc59.
 
 ## prizes/: the finale's prizes, for LEAD to approve (branch claude/story-finale-prizes)
