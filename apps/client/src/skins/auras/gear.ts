@@ -8,7 +8,8 @@ import {
   line,
   loop,
   passing,
-  passerSize,
+  LEAST_FLAT,
+  PASSER,
   shape,
   spot,
   spread,
@@ -193,7 +194,9 @@ const cut = (grow: number) => {
   };
 };
 const METAL = cut(0),
-  INK = cut(1.4);
+  /** Dark enough round it to tell it from the wheel, brass on brass. */
+  LINE = 2.4,
+  INK = cut(LINE);
 /** Light on the upper half of a face, shade low down: from `from` round. */
 const crescent = (from: number, k0: number, k1: number) =>
   [k1, k0].map((k) => line((b) => cutAt(b, COG.r * k), from, from + 2.4, 3));
@@ -208,18 +211,18 @@ const HUB = hub(0.48, 5),
 /** A cog standing on the rim at `a`, its axle toward the fighter. */
 function cog(g: G, s: AuraStage, a: number, spin: number, m: Metal) {
   const { r, tooth, out } = COG,
-    k = passerSize(s),
+    k = PASSER,
     [ca, sa] = [Math.cos(a), Math.sin(a)],
     [cs, ss] = [Math.cos(spin), Math.sin(spin)],
     // The face turned to the camera: outside in front, inside at the back.
     half = (sa > 0 ? COG.half : -COG.half) * k,
     o = spot(s, a, out + half, WHEEL.thick + (r + tooth * 0.4) * k),
     /** From the near face to the far one. */
-    deep = { x: -2 * half * ca, y: -2 * half * sa * s.flat },
+    deep = { x: -2 * half * ca, y: -2 * half * sa * LEAST_FLAT },
     /** A place on the near face, stood up. */
     stand = (p: Pt): Pt => ({
       x: o.x - sa * p.x * k,
-      y: o.y + (ca * p.x * s.flat - p.y) * k,
+      y: o.y + (ca * p.x * LEAST_FLAT - p.y) * k,
     }),
     turned = (p: Pt): Pt =>
       stand({ x: p.x * cs - p.y * ss, y: p.x * ss + p.y * cs }),
@@ -236,7 +239,7 @@ function cog(g: G, s: AuraStage, a: number, spin: number, m: Metal) {
     for (const tooth of of.teeth) shape(g, tooth.map(turned), tone);
   };
   // Its thickness: the barrel, then each tooth's flanks and top.
-  const [ink, metal] = [ends(1.4), ends(0)];
+  const [ink, metal] = [ends(LINE), ends(0)];
   strip(g, ink, ink.map(far), m.ink);
   strip(g, metal, metal.map(far), m.deep);
   for (const tooth of METAL.teeth) {

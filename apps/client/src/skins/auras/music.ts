@@ -5,7 +5,7 @@ import {
   layerAt,
   line,
   loop,
-  passerSize,
+  PASSER,
   put,
   shape,
   spot,
@@ -37,7 +37,7 @@ const NOTES = [
   { ink: 0x174f76, side: 0x2f93c8, base: 0x6fd6ff, lit: 0xd6f5ff },
   { ink: 0x7a4b0a, side: 0xc98a1c, base: 0xffd65b, lit: 0xfff3bd },
 ];
-const DISC = { r: 56, thick: 3.4, label: 25 };
+const DISC = { r: 54, thick: 3.4, label: 25 };
 /** One beat, and the bar of three the notes share. */
 const BEAT_MS = 620;
 
@@ -181,6 +181,6 @@ export function drawMusic(s: AuraStage) {
       SHADE,
       0.5 - 0.15 * up,
     );
-    note(layerAt(s, a), { x: p.x, y: p.y + 1 - up * 5 }, i, up, passerSize(s));
+    note(layerAt(s, a), { x: p.x, y: p.y + 1 - up * 5 }, i, up, PASSER);
   }
 }

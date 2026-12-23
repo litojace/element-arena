@@ -4,7 +4,6 @@ import {
   floorShade,
   line,
   nearness,
-  passerSize,
   shape,
   spot,
   swing,
@@ -104,11 +103,10 @@ const path = turning(trail(1), trail(2));
 const STAKES = 8,
   R = 62;
 const stakeAt = (i: number) => ((i + 0.5) / STAKES) * TAU;
-const tall = (s: AuraStage, a: number) =>
-  mix(23, 9.5 * passerSize(s), (nearness(a) + 1) / 2);
+const tall = (a: number) => mix(23, 6.5, (nearness(a) + 1) / 2);
 const stake = (g: G, s: AuraStage, a: number) => {
   const foot = spot(s, a, R),
-    top = spot(s, a, R, tall(s, a) + 3);
+    top = spot(s, a, R, tall(a) + 3);
   bar(g, foot, top, [2.9, 2.9], WOOD.ink, 1.2);
   bar(g, foot, top, [1.8, 1.8], WOOD.base);
   bar(
@@ -126,8 +124,8 @@ const stake = (g: G, s: AuraStage, a: number) => {
  *  the way along, and how high it hangs. It never moves. */
 function ropeAt(s: AuraStage, i: number) {
   const ends = [stakeAt(i), stakeAt(i + 1)],
-    [from, to] = ends.map((a) => spot(s, a, R, tall(s, a))),
-    high = (tall(s, ends[0]) + tall(s, ends[1])) / 2;
+    [from, to] = ends.map((a) => spot(s, a, R, tall(a))),
+    high = (tall(ends[0]) + tall(ends[1])) / 2;
   return {
     high,
     at: (k: number): Pt => ({

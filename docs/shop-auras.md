@@ -44,8 +44,14 @@ Lobby, the Wardrobe, the Shop and its cards.
   (`layerAt`), the farthest first (`spread`).
 - **The feet stay in sight.** The menus look so far along the floor that the
   front of a ring lies at the toes. So every aura leans toward them a little
-  (`LEAST_FLAT`), and what passes in front of the fighter is smaller the
-  flatter the floor (`passerSize`), full size in a fight.
+  (`LEAST_FLAT`), and what passes in front of the fighter is small.
+- **One size everywhere.** What goes round or stands round the fighter is as
+  small in a match and on the Plaza as in the menus (owner, 23 Dec: "t thích
+  kích thước nhỏ nhỏ như ở menu", and the same size on every screen):
+  `PASSER`, in `aura-kit.ts`. The floor (`flat`) says only where such a thing
+  is, never its size or its shape. If one is hard to read in a match, make its
+  shape simpler or its outline clearer, not the thing bigger. (The Plaza draws
+  a whole aura a little larger, `PLAZA_AURA_BOOST`, as its fighters are small.)
 - **Nothing hangs from a chin.** In profile a head sticks out over the ring.
   What hangs in the air (Lantern) keeps a gap to every champion's measured
   head, from every side (`HEADS` in `tests/unit/aura-shapes.ts`).

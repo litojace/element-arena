@@ -39,19 +39,22 @@ interface DrawnAura {
   draw: DrawAura;
   card: Reach;
 }
-/** The Shop's auras, a drawing each (docs/shop-auras.md). */
+/**
+ * The Shop's auras, a drawing each (docs/shop-auras.md). Each carries its
+ * rarity's richness itself: no shared flourish goes on top (tier-fx.ts).
+ */
 export const SHOP_AURAS: Record<string, DrawnAura> = {
-  "candy-aura": { draw: drawSprinkle, card: { side: 64, up: 42, down: 29 } },
-  "retro-aura": { draw: drawPixelHeart, card: { side: 58, up: 43, down: 24 } },
+  "candy-aura": { draw: drawSprinkle, card: { side: 64, up: 38, down: 29 } },
+  "retro-aura": { draw: drawPixelHeart, card: { side: 55, up: 37, down: 24 } },
   "garden-aura": { draw: drawPetal, card: { side: 60, up: 75, down: 27 } },
   "seaside-aura": { draw: drawSeashell, card: { side: 67, up: 43, down: 26 } },
-  "firefly-aura": { draw: drawFirefly, card: { side: 67, up: 90, down: 27 } },
-  "music-aura": { draw: drawMusic, card: { side: 60, up: 46, down: 26 } },
-  "festival-aura": { draw: drawLantern, card: { side: 71, up: 45, down: 29 } },
+  "firefly-aura": { draw: drawFirefly, card: { side: 62, up: 86, down: 27 } },
+  "music-aura": { draw: drawMusic, card: { side: 57, up: 44, down: 26 } },
+  "festival-aura": { draw: drawLantern, card: { side: 71, up: 43, down: 29 } },
   "winter-aura": { draw: drawSnowflake, card: { side: 61, up: 74, down: 29 } },
-  "steamworks-aura": { draw: drawGear, card: { side: 58, up: 45, down: 26 } },
-  "crystal-aura": { draw: drawCrystal, card: { side: 60, up: 66, down: 27 } },
-  "rune-aura": { draw: drawRune, card: { side: 58, up: 38, down: 27 } },
+  "steamworks-aura": { draw: drawGear, card: { side: 58, up: 43, down: 26 } },
+  "crystal-aura": { draw: drawCrystal, card: { side: 60, up: 63, down: 27 } },
+  "rune-aura": { draw: drawRune, card: { side: 58, up: 36, down: 27 } },
   "galaxy-aura": { draw: drawNebula, card: { side: 70, up: 76, down: 27 } },
   "borealis-aura": {
     draw: drawNorthernLights,
@@ -62,35 +65,35 @@ export const SHOP_AURAS: Record<string, DrawnAura> = {
 export const EARNED_AURAS: Record<string, DrawnAura> = {
   "mountain-aura": {
     draw: drawMountain,
-    card: { side: 69, up: 58, down: 28 },
+    card: { side: 69, up: 58, down: 29 },
   },
-  "lullaby-aura": { draw: drawLullaby, card: { side: 63, up: 38, down: 29 } },
-  "astral-aura": { draw: drawAstral, card: { side: 66, up: 55, down: 28 } },
-  "halo-aura": { draw: drawHalo, card: { side: 67, up: 44, down: 29 } },
-  "ember-aura": { draw: drawEmber, card: { side: 63, up: 60, down: 28 } },
-  "tidal-aura": { draw: drawTidal, card: { side: 64, up: 46, down: 28 } },
+  "lullaby-aura": { draw: drawLullaby, card: { side: 64, up: 37, down: 30 } },
+  "astral-aura": { draw: drawAstral, card: { side: 67, up: 53, down: 29 } },
+  "halo-aura": { draw: drawHalo, card: { side: 65, up: 40, down: 29 } },
+  "ember-aura": { draw: drawEmber, card: { side: 62, up: 59, down: 28 } },
+  "tidal-aura": { draw: drawTidal, card: { side: 63, up: 45, down: 28 } },
   "trailblazer-aura": {
     draw: drawTrailblazer,
     card: { side: 63, up: 52, down: 29 },
   },
-  "spark-aura": { draw: drawSpark, card: { side: 65, up: 44, down: 28 } },
-  nightmote: { draw: drawNightmote, card: { side: 67, up: 38, down: 29 } },
-  "solar-aura": { draw: drawSolar, card: { side: 69, up: 53, down: 28 } },
+  "spark-aura": { draw: drawSpark, card: { side: 63, up: 44, down: 30 } },
+  nightmote: { draw: drawNightmote, card: { side: 68, up: 35, down: 29 } },
+  "solar-aura": { draw: drawSolar, card: { side: 69, up: 48, down: 28 } },
   "season-aurora-aura": {
     draw: drawSeasonAurora,
-    card: { side: 63, up: 41, down: 28 },
+    card: { side: 63, up: 41, down: 29 },
   },
   "season-ember-aura": {
     draw: drawSeasonEmber,
-    card: { side: 60, up: 42, down: 26 },
+    card: { side: 59, up: 39, down: 25 },
   },
   "season-tide-aura": {
     draw: drawSeasonTide,
-    card: { side: 56, up: 36, down: 22 },
+    card: { side: 56, up: 34, down: 22 },
   },
   "season-astral-aura": {
     draw: drawSeasonAstral,
-    card: { side: 55, up: 43, down: 25 },
+    card: { side: 51, up: 38, down: 24 },
   },
 };
 /**

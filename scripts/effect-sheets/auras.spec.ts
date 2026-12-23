@@ -1,9 +1,9 @@
 /**
- * The auras, sold and earned, worn (README.md, "Auras"): in a match on COURT at three
- * moments, in the Lobby, on the Shop's stage and its card, and on an earned one's
- * card (SHOTS=card). ONLY picks some;
- * SHOTS=match,lobby,shop,card,wardrobe,plaza picks where (the Plaza: seven players at
- * once).
+ * The auras, sold and earned, worn (README.md, "Auras"): in a match on COURT
+ * at three moments, in the Lobby, on the Shop's stage and its card, and on an
+ * earned one's card (SHOTS=card). ONLY picks some;
+ * SHOTS=match,lobby,shop,card,wardrobe,plaza picks where (the Plaza: seven
+ * players at once, or ALONE=1 for CHAMPION with one aura at a time).
  * SHOTS=wearers: each of WEARERS (champion or champion:skin) in a match from
  * the front, the side and the back. CHAMPION and PET=<pet skin> pick
  * who stands in the menus.
@@ -199,9 +199,12 @@ const CROWD = [
   [-130, -100],
   [130, -100],
 ];
+/** How many stand there at once. */
+const PLAYERS = process.env.ALONE ? 1 : CROWD.length;
 if (SHOTS.includes("plaza"))
-  for (let n = 0; n < auras.length; n += CROWD.length) {
-    const group = auras.slice(n, n + CROWD.length);
+  for (let n = 0; n < auras.length; n += PLAYERS) {
+    const group = auras.slice(n, n + PLAYERS),
+      name = PLAYERS === 1 ? group[0] : n / PLAYERS + 1;
     test(`plaza: ${group.join(", ")}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: VIEW,
@@ -236,7 +239,7 @@ if (SHOTS.includes("plaza"))
       );
       await page.waitForTimeout(4000);
       await page.screenshot({
-        path: join(OUT, `plaza__${n / CROWD.length + 1}__${VIEW.width}.png`),
+        path: join(OUT, `plaza__${name}__${VIEW.width}.png`),
         animations: "allow",
       });
       await context.close();

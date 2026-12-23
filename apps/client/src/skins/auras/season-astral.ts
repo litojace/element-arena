@@ -6,7 +6,6 @@ import {
   layerAt,
   line,
   nearness,
-  passerSize,
   shape,
   spot,
   spread,
@@ -48,10 +47,10 @@ const SKIRT = 0x7a5fd0;
 /** How thick the platform is, and where its gold rim, its hub and its ponies
  *  are. */
 const FLOOR = {
-  r: 51,
-  rim: 46.9,
+  r: 48,
+  rim: 44,
   hub: 26,
-  ponies: 41.5,
+  ponies: 39,
   thick: 6,
   stripes: 16,
 };
@@ -190,7 +189,7 @@ function pole(g: G, x: number, from: number, to: number, k: number) {
 function pony(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
-    k = mix(0.76, 0.91, near) * passerSize(s) ** 1.4,
+    k = mix(0.44, 0.53, near),
     foot = spot(s, a, FLOOR.ponies, FLOOR.thick),
     // Each rides up and down in its own time.
     up = 8.6 + 1.8 * swing(s, 3000, i / 3),

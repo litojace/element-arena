@@ -4,7 +4,6 @@ import {
   layerAt,
   line,
   nearness,
-  passerSize,
   SHADE,
   shape,
   spot,
@@ -230,7 +229,7 @@ const snail = posed((g, s, a, k) => {
 
 export function drawHalo(s: AuraStage) {
   const a = turnAt(s) + 1.3,
-    size = mix(1, 1.19, (nearness(a) + 1) / 2) * passerSize(s) ** 1.6;
+    size = mix(0.54, 0.64, (nearness(a) + 1) / 2);
   trail(s.back, s, a);
   // It draws itself up and lies down again as it slides.
   const at = spot(s, a, TRAIL.r, 1 + 0.4 * swing(s, 1800));

@@ -1,5 +1,6 @@
 import {
   drawsTriangles,
+  LEAST_FLAT,
   TAU,
   TRIANGLES,
   type AuraStage,
@@ -61,21 +62,24 @@ function keep(draw: (g: G) => void): Kept {
   };
 }
 
-/** Make it once, beside the drawing. It is put at `p`, `k` times as large. */
-export function posed(draw: Pose) {
-  /** By floor (a match's, the Plaza's), then by pose. */
+/** Make it once, beside the drawing. It is put at `p`, `k` times as large. How
+ *  deep it looks comes from `LEAST_FLAT`, the same on every floor, as all that
+ *  goes round is; one that `lies` on the floor is as flat as the floor. */
+export function posed(draw: Pose, { lies = false } = {}) {
+  /** By how flat it is drawn, then by pose. */
   const floors = new Map<number, Kept[]>();
   return (g: G, s: AuraStage, p: Pt, a: number, k: number) => {
+    const flat = lies ? s.flat : LEAST_FLAT;
     // A 2D canvas takes whole shapes, and shows one or two of these.
     if (!drawsTriangles(g)) {
-      draw(g, { ...s, x: p.x, y: p.y }, a, k);
+      draw(g, { ...s, x: p.x, y: p.y, flat }, a, k);
       return;
     }
-    let poses = floors.get(s.flat);
-    if (!poses) floors.set(s.flat, (poses = []));
+    let poses = floors.get(flat);
+    if (!poses) floors.set(flat, (poses = []));
     const n = ((Math.round((a / TAU) * POSES) % POSES) + POSES) % POSES,
       { colors, alphas, ends, corners } = (poses[n] ??= keep((to) =>
-        draw(to, { ...s, x: 0, y: 0 }, (n / POSES) * TAU, 1),
+        draw(to, { ...s, x: 0, y: 0, flat }, (n / POSES) * TAU, 1),
       ));
     const size = k / PARTS;
     let i = 0;

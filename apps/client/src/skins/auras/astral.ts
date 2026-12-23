@@ -7,7 +7,6 @@ import {
   layerAt,
   line,
   nearness,
-  passerSize,
   passing,
   spot,
   strip,
@@ -42,9 +41,8 @@ const HOOP = { r: 55, half: 1.9 };
 
 /** How high hoop `i` is at angle `a`: low in front, where the two cross, and
  *  high to one side. */
-const heightAt = (s: AuraStage, i: number, a: number) =>
-  mix(13.5, 5 + 3 * passerSize(s), (nearness(a) + 1) / 2) +
-  (i ? -1 : 1) * 10 * Math.cos(a);
+const heightAt = (i: number, a: number) =>
+  mix(13.5, 7, (nearness(a) + 1) / 2) + (i ? -1 : 1) * 10 * Math.cos(a);
 
 const dial = still((g, s) => {
   floorShade(s, DIAL.r, 0.36);
@@ -82,7 +80,7 @@ const HOOPS = [0, 1].map((i) =>
     still((g, s) => {
       const edge = (by: number, [b, c]: readonly number[], n = 14) =>
         line(
-          (a) => spot(s, a, HOOP.r, heightAt(s, i, a) + by),
+          (a) => spot(s, a, HOOP.r, heightAt(i, a) + by),
           b,
           c,
           corners(g, n),
@@ -109,7 +107,7 @@ const HOOPS = [0, 1].map((i) =>
 const posts = still((g, s) => {
   for (const [i, a] of [0, Math.PI].entries()) {
     const foot = spot(s, a, HOOP.r, 1),
-      top = spot(s, a, HOOP.r, heightAt(s, i, a) + 1);
+      top = spot(s, a, HOOP.r, heightAt(i, a) + 1);
     bead(g, foot, 4.6, BRASS.ink, { high: 3 });
     bead(g, foot, 3.4, BRASS.base, { high: 2 });
     bar(g, foot, top, [2.2, 2.2], BRASS.ink);
@@ -131,7 +129,7 @@ export function drawAstral(s: AuraStage) {
       half(HALVES[n].near ? s.front : s.back, s);
   for (const i of [0, 1]) {
     const a = (i ? -1 : 1) * turn + 0.8 + i * 2.2,
-      p = spot(s, a, HOOP.r, heightAt(s, i, a) + 0.4 * swing(s, 2400, i / 2)),
+      p = spot(s, a, HOOP.r, heightAt(i, a) + 0.4 * swing(s, 2400, i / 2)),
       g = layerAt(s, a);
     star(g, s, p);
     if (s.lavish && !s.reduced)

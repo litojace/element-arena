@@ -5,7 +5,6 @@ import {
   layerAt,
   line,
   nearness,
-  passerSize,
   passing,
   shape,
   spot,
@@ -122,18 +121,17 @@ const ground = still((g, s) => {
 });
 /** The low hills in front, mossy and round. */
 const HILLS = [
-  [138, 8.5, 12],
-  [44, 8, 12],
-  [112, 6.5, 11],
-  [70, 6, 10.5],
+  [138, 7.8, 12],
+  [44, 7.4, 12],
+  [112, 6, 11],
+  [70, 5.5, 10.5],
 ] as const;
 const range = still((g, s) => {
   for (const one of RANGE) peak(g, s, one);
 });
 const hills = still((g, s) => {
-  for (const [deg, up, wide] of HILLS) {
-    const high = up * mix(0.75, 1, passerSize(s)),
-      p = spot(s, (deg / 180) * Math.PI, R + 1, 1),
+  for (const [deg, high, wide] of HILLS) {
+    const p = spot(s, (deg / 180) * Math.PI, R + 1, 1),
       dome = (grow: number, color: number, dx = 0, from = Math.PI) =>
         shape(
           g,
@@ -237,7 +235,7 @@ export function drawMountain(s: AuraStage) {
   const turn = turnAt(s);
   for (const i of [0, 1, 2]) {
     const a = turn + 0.5 + (i / 3) * TAU,
-      up = mix(21, 9 * passerSize(s), (nearness(a) + 1) / 2);
+      up = mix(21, 6.1, (nearness(a) + 1) / 2);
     cloud(layerAt(s, a), s, spot(s, a, 56, up + swing(s, 4000, i / 3)));
   }
   if (s.lavish && !s.reduced)

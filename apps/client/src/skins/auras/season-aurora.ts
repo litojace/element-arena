@@ -1,6 +1,7 @@
 import {
   cutAt,
   floorShade,
+  LEAST_FLAT,
   line,
   nearness,
   shape,
@@ -169,14 +170,23 @@ const sled = posed((g, s, a, k) => {
       );
   }
 });
-/** The scarf that flies from the riders' necks, `a` where they are. */
-function scarf(g: G, s: AuraStage, a: number, k: number) {
+/** The scarf that flies from the necks of the riders at `from`, `a` where
+ *  round the ring that is. */
+function scarf(g: G, s: AuraStage, from: Pt, a: number, k: number) {
   const STEPS = 6,
     at = (n: number, side: number): Pt => {
       const t = n / STEPS,
         wave = swing(s, 1500, -t * 0.9) * 2.4 * t,
-        p = spot(s, a - 0.12 - t * 0.52, R, (11 + wave + 2.5 * t) * k);
-      return { x: p.x, y: p.y + side * 2.7 * k * (1 - 0.35 * t) };
+        b = a - 0.12 - t * 0.52,
+        up = (11 + wave + 2.5 * t) * k;
+      return {
+        x: from.x + (Math.cos(b) - Math.cos(a)) * R,
+        y:
+          from.y +
+          (Math.sin(b) - Math.sin(a)) * R * LEAST_FLAT -
+          up +
+          side * 2.7 * k * (1 - 0.35 * t),
+      };
     },
     edge = (side: number) =>
       Array.from({ length: STEPS + 1 }, (_, n) => at(n, side));
@@ -192,6 +202,6 @@ export function drawSeasonAurora(s: AuraStage) {
   trail(s.back, s, turn);
   const a = turn + 1.1,
     { g, p, k } = ride(s, a, R, 1.5, [0.9, 1.12]);
-  scarf(g, s, a, k);
+  scarf(g, s, p, a, k);
   sled(g, s, p, a, k);
 }

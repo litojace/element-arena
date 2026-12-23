@@ -5,7 +5,6 @@ import {
   line,
   loop,
   nearness,
-  passerSize,
   passing,
   shape,
   spot,
@@ -41,20 +40,19 @@ const CLOUD = {
   lit: 0xeef2ff,
 };
 /** Its puffs, round its edge, and how large each is beside the next. */
-const PUFFS = Array.from({ length: 8 }, (_, i) => ({
-    a: ((i + 0.2) / 8) * TAU,
-    size: [1.2, 0.82, 1.08, 0.92][i % 4],
+const PUFFS = Array.from({ length: 10 }, (_, i) => ({
+    a: ((i + 0.2) / 10) * TAU,
+    size: [1.2, 0.86, 1.06, 0.8, 1.02][i % 5],
   })).sort((p, q) => nearness(p.a) - nearness(q.a)),
   R = 43;
 /** How large the cloud's edge is at angle `a`: lower in front of the feet. */
-const edgeAt = (s: AuraStage, a: number) =>
-  mix(20, 14.5 * passerSize(s) ** 1.6, (nearness(a) + 1) / 2);
+const edgeAt = (a: number) => mix(19, 11, (nearness(a) + 1) / 2);
 
 const cloud = still((g, s) => {
   floorShade(s, R + 14, 0.5);
   const puffs = PUFFS.map(({ a, size }) => {
-      const r = edgeAt(s, a) * size;
-      return { r, p: spot(s, a, R, r * 0.3) };
+      const r = edgeAt(a) * size;
+      return { r, p: spot(s, a, R, r * mix(0.3, 0, (nearness(a) + 1) / 2)) };
     }),
     /** Part of a puff's rim, `from` one angle `to` the next, between `r0` and
      *  `r1` of its radius. */
@@ -85,7 +83,7 @@ const cloud = still((g, s) => {
     bead(g, p, r, CLOUD.base, { few: 12, high: r * 0.86 });
   shape(
     g,
-    loop(s, () => 39, corners(g, 12), 5),
+    loop(s, () => 44, corners(g, 12), 0.5),
     CLOUD.base,
   );
   for (const puff of puffs) {
@@ -99,9 +97,10 @@ const cloud = still((g, s) => {
   }
 });
 
-/** A bolt lying down, `u` the way it drifts: two blocks that share a side. */
+/** A bolt lying down, two blocks that share a side: the same from everywhere
+ *  round the ring, so that it always shows its zigzag. */
 const block = (corners: readonly (readonly [number, number])[]) =>
-  loft(...[0, 5].map((h) => corners.map(([u, v]): Corner3 => [u, v, h])));
+  loft(...[0, 5].map((h) => corners.map(([u, v]): Corner3 => [u, v * 1.7, h])));
 const HALF = [
   [22, 2],
   [-4.6, -12],
@@ -117,9 +116,11 @@ const TWINS: Matter[] = [
   { ink: 0x7a4708, shade: 0xe0951c, base: 0xffc93c, lit: 0xfff0a8 },
   { ink: 0x1f5c8c, shade: 0x4fb4e6, base: 0x8fe0ff, lit: 0xf0fcff },
 ];
+/** The way they lie: slantwise. */
+const LYING = 0.62 * Math.PI;
 const bolts = TWINS.map((metal) =>
   posed((g, s, a, k) => {
-    const on = standAt(s, a, k, { short: 0.8, wide: 1.1 });
+    const on = standAt(s, a, k, { short: 1, wide: 1 });
     for (const part of BOLT) solidInk(g, on, part, metal.ink, 1.5 * k);
     for (const part of BOLT) solidFaces(g, on, part, metal);
   }),
@@ -130,9 +131,9 @@ export function drawSpark(s: AuraStage) {
   cloud(s.back, s);
   for (const [i, bolt] of bolts.entries()) {
     const a = turn + 0.95 + i * Math.PI,
-      h = edgeAt(s, a) * 0.9 + 0.8 * swing(s, 3600, i / 2),
+      h = edgeAt(a) * 0.9 + 0.8 * swing(s, 3600, i / 2),
       { g, p, k } = ride(s, a, R, h, [0.86, 1.05]);
-    bolt(g, s, p, a, k);
+    bolt(g, s, p, LYING, k);
     if (s.lavish && !s.reduced)
       glint(
         g,

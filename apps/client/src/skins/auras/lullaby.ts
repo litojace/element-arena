@@ -48,33 +48,36 @@ const edge = (b: number, inner: number, outer: number) => {
   return outer - (outer - inner) * (0.5 - 0.5 * Math.cos(Math.PI * t ** 0.8));
 };
 /** The cushion with a point at angle `a`. */
-const cushion = posed((g, s, a) => {
-  const n = corners(g, 30),
-    round = (inner: number, outer: number, h: number) =>
-      Array.from({ length: n + 1 }, (_, i) => {
-        const b = (i / n) * TAU,
-          r = edge(b, inner, outer);
-        return laid(s, a, h)({ x: Math.cos(b) * r, y: Math.sin(b) * r });
-      });
-  strip(g, round(47, 63, -3), round(38, 54, -1), SHADE, 0.32);
-  strip(g, round(43.4, 63.4, -1), round(41, 60, HIGH + 1.6), PLUSH.ink);
-  strip(g, round(42, 62, 0.6), round(42, 62, HIGH * 0.5), PLUSH.shade);
-  strip(
-    g,
-    round(42.4, 62.4, HIGH * 0.5),
-    round(42, 62, HIGH * 0.72),
-    PLUSH.piping,
-  );
-  strip(g, round(42, 62, HIGH * 0.72), round(20, 24, HIGH + 1), PLUSH.base);
-  strip(g, round(20.2, 24.2, HIGH + 1), round(0, 0, HIGH), PLUSH.lit);
-  // A seam runs from its middle to each point.
-  for (let i = 0; i < 5; i++) {
-    const b = (i / 5) * TAU,
-      at = (r: number, h: number) =>
-        laid(s, a, h)({ x: Math.cos(b) * r, y: Math.sin(b) * r });
-    bar(g, at(24, HIGH + 1), at(57, HIGH * 0.8), [0.9, 0.5], PLUSH.seam);
-  }
-});
+const cushion = posed(
+  (g, s, a) => {
+    const n = corners(g, 30),
+      round = (inner: number, outer: number, h: number) =>
+        Array.from({ length: n + 1 }, (_, i) => {
+          const b = (i / n) * TAU,
+            r = edge(b, inner, outer);
+          return laid(s, a, h)({ x: Math.cos(b) * r, y: Math.sin(b) * r });
+        });
+    strip(g, round(47, 63, -3), round(38, 54, -1), SHADE, 0.32);
+    strip(g, round(43.4, 63.4, -1), round(41, 60, HIGH + 1.6), PLUSH.ink);
+    strip(g, round(42, 62, 0.6), round(42, 62, HIGH * 0.5), PLUSH.shade);
+    strip(
+      g,
+      round(42.4, 62.4, HIGH * 0.5),
+      round(42, 62, HIGH * 0.72),
+      PLUSH.piping,
+    );
+    strip(g, round(42, 62, HIGH * 0.72), round(20, 24, HIGH + 1), PLUSH.base);
+    strip(g, round(20.2, 24.2, HIGH + 1), round(0, 0, HIGH), PLUSH.lit);
+    // A seam runs from its middle to each point.
+    for (let i = 0; i < 5; i++) {
+      const b = (i / 5) * TAU,
+        at = (r: number, h: number) =>
+          laid(s, a, h)({ x: Math.cos(b) * r, y: Math.sin(b) * r });
+      bar(g, at(24, HIGH + 1), at(57, HIGH * 0.8), [0.9, 0.5], PLUSH.seam);
+    }
+  },
+  { lies: true },
+);
 
 /** A sheep, asleep on its tummy: `u` the way its nose points. */
 const WOOL: Ball[] = [

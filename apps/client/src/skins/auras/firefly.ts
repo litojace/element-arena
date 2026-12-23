@@ -8,7 +8,8 @@ import {
   layerAt,
   nearness,
   put,
-  passerSize,
+  LEAST_FLAT,
+  PASSER,
   shape,
   spot,
   spread,
@@ -169,19 +170,18 @@ const oval = (
 function firefly(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
-    size = passerSize(s),
     // Up beside the shoulders behind the fighter, over the grass in front.
-    h = mix(50, 22 * size - 7, near) + 3 * swing(s, 2300, i * 0.31),
+    h = mix(50, 8, near) + 3 * swing(s, 2300, i * 0.31),
     p = spot(s, a, 51, h),
     lamp = 0.62 + 0.38 * swing(s, 2800, i * 0.27),
     // It flies along the ring: sideways in front, away from us at the side.
-    ahead = [-Math.sin(a), Math.cos(a) * s.flat] as const,
+    ahead = [-Math.sin(a), Math.cos(a) * LEAST_FLAT] as const,
     far = Math.hypot(...ahead),
     way = [ahead[0] / far, ahead[1] / far - 0.25] as const,
     long = 0.55 + 0.45 * far,
     on = (d: number): Pt => ({
-      x: p.x + way[0] * d * long * size,
-      y: p.y + way[1] * d * long * size,
+      x: p.x + way[0] * d * long * PASSER,
+      y: p.y + way[1] * d * long * PASSER,
     }),
     part = (
       at: Pt,
@@ -189,9 +189,9 @@ function firefly(s: AuraStage, i: number, a: number) {
       r: number,
       w: number,
       of?: Pt[],
-    ) => oval(at, way, r * size, w * size, of),
+    ) => oval(at, way, r * PASSER, w * PASSER, of),
     tail = on(-5);
-  glow(g, tail, (s.lavish ? 15 : 10) * size, LAMP.base, 0.55 * lamp);
+  glow(g, tail, (s.lavish ? 15 : 10) * PASSER, LAMP.base, 0.55 * lamp);
   // Its light on the grass below.
   if (s.lavish)
     shape(
@@ -207,18 +207,18 @@ function firefly(s: AuraStage, i: number, a: number) {
       tip = [side * 0.5 - way[0] * 0.55, -up] as const,
       l = Math.hypot(...tip),
       u = [tip[0] / l, tip[1] / l] as const,
-      middle = { x: root.x + u[0] * 7 * size, y: root.y + u[1] * 7 * size };
+      middle = { x: root.x + u[0] * 7 * PASSER, y: root.y + u[1] * 7 * PASSER };
     shape(g, part(middle, u, 8.4, 3.9), BUG.ink, 0.75);
     shape(g, part(middle, u, 7.4, 2.9), WING, 0.92);
   };
   wing(1);
-  shape(g, part(tail, way, 6.6 * long + 1.2, 5.4, ROUND.large), BUG.ink);
+  shape(g, part(tail, way, 6.6 * long + 2.2, 6.4, ROUND.large), BUG.ink);
   shape(g, part(tail, way, 5.6 * long + 1, 4.3, ROUND.large), LAMP.edge);
   shape(g, part(tail, way, 5 * long + 0.8, 3.7, ROUND.large), LAMP.base, lamp);
   shape(g, part(on(-5.6), way, 2.6 * long, 1.8), LAMP.heart, lamp);
-  shape(g, part(on(2.6), way, 5.2 * long, 4.2), BUG.ink);
+  shape(g, part(on(2.6), way, 5.6 * long, 5), BUG.ink);
   shape(g, part(on(2.6), way, 4.2 * long, 3.1), BUG.base);
-  shape(g, part(on(7.4), way, 3.2, 3), BUG.ink);
+  shape(g, part(on(7.4), way, 4, 3.8), BUG.ink);
   shape(g, part(on(7.4), way, 2.2, 2), BUG.head);
   wing(-1);
 }

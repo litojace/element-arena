@@ -2,7 +2,6 @@ import { mix } from "../fx-timing";
 import {
   layerAt,
   nearness,
-  passerSize,
   SHADE,
   shape,
   spot,
@@ -51,8 +50,8 @@ function links(s: AuraStage, head: number): Link[] {
     const n = i + 1,
       a = head - 0.2 - n * STEP,
       near = (nearness(a) + 1) / 2,
-      k = mix(0.94, 1.06, near) * passerSize(s) ** 1.7,
-      up = (13 + 3 * swing(s, 2600, -n * 0.17)) * k;
+      k = mix(0.57, 0.64, near),
+      up = (10.5 + 2.6 * swing(s, 2600, -n * 0.17)) * k;
     return {
       g: layerAt(s, a),
       p: spot(s, a, R, up),
@@ -156,6 +155,9 @@ function pole(g: G, foot: Pt, p: Pt) {
   bar(g, foot, p, [1.7, 1.7], POLE.ink);
   bar(g, foot, p, [0.8, 0.8], POLE.base);
 }
+/** The layer for what stretches from one link to the next. Its length follows
+ *  the floor, so it isn't held to one size as what goes by `layerAt` is. */
+const half = (s: AuraStage, a: number) => (nearness(a) > 0 ? s.front : s.back);
 /** The shade under what is `r` across to each side, light from the left. */
 const under = (s: AuraStage, foot: Pt, r: number) =>
   void s.back
@@ -165,10 +167,10 @@ const under = (s: AuraStage, foot: Pt, r: number) =>
 export function drawSeasonEmber(s: AuraStage) {
   const a = turnAt(s) + 1.2,
     body = links(s, a),
-    k = mix(0.86, 1.06, (nearness(a) + 1) / 2) * passerSize(s) ** 1.7,
+    k = mix(0.55, 0.66, (nearness(a) + 1) / 2),
     neck = layerAt(s, a),
     foot = spot(s, a, R),
-    head = spot(s, a, R, (15 + 3 * swing(s, 2600)) * k),
+    head = spot(s, a, R, (12.5 + 2.6 * swing(s, 2600)) * k),
     tail = body[LINKS - 1];
   under(s, foot, 9 * k);
   for (const one of body) under(s, one.foot, one.r);
@@ -179,7 +181,7 @@ export function drawSeasonEmber(s: AuraStage) {
     let from: { p: Pt; r: number } = { p: head, r: 8 * k };
     for (const to of body) {
       const wide = (r: number) => r * 0.68 + grow;
-      bar(to.g, from.p, to.p, [wide(from.r), wide(to.r)], color);
+      bar(half(s, to.a), from.p, to.p, [wide(from.r), wide(to.r)], color);
       from = to;
     }
   };
@@ -187,8 +189,8 @@ export function drawSeasonEmber(s: AuraStage) {
   for (const { g, p, r } of body) bead(g, p, r + 1.2, PAPER.ink, { few: 8 });
   // The flame at its tail's end.
   const end = spot(s, tail.a - 0.24, R, tail.foot.y - tail.p.y + 2);
-  bar(tail.g, tail.p, end, [4.4, 1.2], PAPER.ink, 1.4);
-  bar(tail.g, tail.p, end, [3, 0.2], PAPER.frill);
+  bar(half(s, tail.a), tail.p, end, [4.4, 1.2], PAPER.ink, 1.4);
+  bar(half(s, tail.a), tail.p, end, [3, 0.2], PAPER.frill);
   spine(0, PAPER.belly);
   for (const { g, p, r, n } of body)
     bead(g, p, r, n % 2 ? PAPER.base : PAPER.frill, { few: 8 });

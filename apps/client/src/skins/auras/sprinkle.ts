@@ -22,13 +22,9 @@ import { still } from "./still-part";
  * under the light, which stays at the upper left.
  */
 /** The doughnut: its middle line, half its width and height, and how high
- *  the middle lies. */
-const RING = { r: 46, wide: 14.5, high: 10, up: 9 };
-/** How tall it stands, 0 to 1. The menus look at it from low down, where a
- *  full one would hide the shoes: there it is flatter, so the top of its near
- *  side stays under them. */
-const tall = (s: AuraStage) =>
-  Math.min(1, (RING.r * s.flat) / (RING.up + RING.high));
+ *  the middle lies. No taller, or the menus' low camera would find the shoes
+ *  behind its near side. */
+const RING = { r: 46, wide: 14.5, high: 7.8, up: 7 };
 const DOUGH = { ink: 0x6b3413, shade: 0xc07a35, base: 0xeab068, lit: 0xf9d9a0 };
 const GLAZE = { ink: 0xb4306f, shade: 0xef63a2, base: 0xff86ba, lit: 0xffc3de };
 const SUGAR = [0xffe14d, 0x57c8ff, 0xffffff, 0x7be36a, 0xb27bff, 0xff5a5a];
@@ -45,12 +41,12 @@ const skin = (s: AuraStage, a: number, f: number, grow = 0): Pt =>
     s,
     a,
     RING.r + Math.cos(f) * (RING.wide + grow),
-    RING.up * tall(s) + Math.sin(f) * (RING.high * tall(s) + grow),
+    RING.up + Math.sin(f) * (RING.high + grow),
   );
 /** Where the skin turns away from the camera on the outer side; it does so
  *  again half a turn on, on the inner side. */
 const edge = (s: AuraStage, a: number) =>
-  -Math.atan((RING.high * tall(s) * Math.sin(a)) / (RING.wide * s.flat));
+  -Math.atan((RING.high * Math.sin(a)) / (RING.wide * s.flat));
 /** `f`, kept to what the camera sees. */
 const seen = (s: AuraStage, a: number, f: number) => {
   const e = edge(s, a);

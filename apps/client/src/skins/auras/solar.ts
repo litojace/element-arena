@@ -9,7 +9,6 @@ import {
   layerAt,
   line,
   nearness,
-  passerSize,
   passing,
   put,
   shape,
@@ -215,6 +214,9 @@ function sparks(s: AuraStage) {
   }
 }
 
+/** How large a baby sun is drawn. */
+const BABY_SIZE = 6.2;
+
 export function drawSolar(s: AuraStage) {
   const turn = turnAt(s);
   body(s.back, s);
@@ -224,9 +226,8 @@ export function drawSolar(s: AuraStage) {
   for (const { i, a } of spread(3, turn)) {
     const near = (nearness(a) + 1) / 2,
       // Low behind the fighter too: no ray sticks out beside its face.
-      up = mix(15, 17 * passerSize(s), near) + 1.6 * swing(s, 3600, i / 3),
-      size = mix(8.6, 11 * passerSize(s) ** 1.5, near);
-    baby(layerAt(s, a), s, spot(s, a, 46.5, up), a, size);
+      up = mix(15, 11.6, near) + 1.6 * swing(s, 3600, i / 3);
+    baby(layerAt(s, a), s, spot(s, a, 46.5, up), a, BABY_SIZE);
   }
   if (s.lavish && !s.reduced)
     for (const [i, a] of [1.12, 0.86, 1.6].entries())

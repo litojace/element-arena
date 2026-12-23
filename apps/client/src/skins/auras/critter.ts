@@ -2,7 +2,7 @@ import { mix } from "../fx-timing";
 import {
   layerAt,
   nearness,
-  passerSize,
+  PASSER,
   spot,
   strip,
   type AuraStage,
@@ -21,7 +21,7 @@ import type { Corner3, Stand } from "./solid";
 
 /** Where something rides at angle `a` of the ring, `r` out and `h` up: its
  *  layer, its place, and its size, from `far` behind the fighter to `near` in
- *  front, less where the floor lies flat and it would hide the feet. */
+ *  front: the same on every floor (`PASSER`). */
 export function ride(
   s: AuraStage,
   a: number,
@@ -32,7 +32,7 @@ export function ride(
   return {
     g: layerAt(s, a),
     p: spot(s, a, r, h),
-    k: mix(far, near, (nearness(a) + 1) / 2) * passerSize(s),
+    k: mix(far, near, (nearness(a) + 1) / 2) * PASSER,
   };
 }
 

@@ -69,12 +69,11 @@ export const swing = (s: AuraStage, ms: number, phase = 0) =>
  *  and what passes in front would hide the feet: every aura leans toward them
  *  this much. */
 export const LEAST_FLAT = 0.32;
-/** How big what passes in front of the fighter is on this floor: the flatter
- *  it lies, the nearer the front of the ring comes to the feet, and nothing
- *  that goes by may hide them. Full size in a fight. */
-export const passerSize = ({ flat }: AuraStage) =>
-  0.68 +
-  0.32 * Math.min(1, Math.max(0, (flat - LEAST_FLAT) / (0.65 - LEAST_FLAT)));
+/** How big what goes round the fighter is drawn: small, as the menus need it to
+ *  keep the feet in sight, and the same everywhere. The floor (`flat`) says
+ *  only where such a thing is, never how large it is or what shape it has: how
+ *  deep it looks comes from `LEAST_FLAT`. */
+export const PASSER = 0.68;
 
 /** Phaser.WEBGL: how a match draws. */
 const WEBGL = 2;
