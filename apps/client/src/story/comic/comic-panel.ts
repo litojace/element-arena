@@ -238,7 +238,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     "--el": panel.element && `var(--el-${panel.element})`,
     "--cam-ms": `${camera.ms}ms`,
     "--cam-at": `${camera.at ?? 0}ms`,
-    "--touch-at": `${panel.touch?.at ?? 0}ms`,
+    "--rings-at": panel.rings && `${panel.rings.at}ms`,
     "--cam-x0": `${camera.from.x}%`,
     "--cam-y0": `${camera.from.y}%`,
     "--cam-z0": String(camera.from.zoom),

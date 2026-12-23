@@ -171,6 +171,12 @@ export interface ComicActor {
    * for that long, and goes back down. Only guests drawn for it.
    */
   bears?: { lifts?: { at: number; ms: number }[] };
+  /**
+   * What it is up on, or that it is in the air, if its feet are meant to be
+   * off the floor's line: "the step", "the bench", "the air". Everyone else
+   * in a row stands on one line (tests/visual/comic-feet.ts).
+   */
+  on?: string;
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
   /**

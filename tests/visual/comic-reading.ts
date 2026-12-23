@@ -18,6 +18,7 @@ import { expectMarksWhole } from "./marks-cut";
 import { bubbleProblems } from "./comic-bubble-problems";
 import { hiddenOnTheWay } from "./comic-on-the-way";
 import { readingOrderProblems } from "./comic-reading-order";
+import { feetProblems } from "./comic-feet";
 
 export type Size = {
   width: number;
@@ -345,6 +346,7 @@ export const pageProblems = async (page: Page, size: Size) => [
   ...(await readingOrderProblems(page)),
   ...(await hiddenOnTheWay(page)),
   ...(await restingShadows(page)),
+  ...(await feetProblems(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];
 
