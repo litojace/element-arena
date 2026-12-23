@@ -21,6 +21,8 @@ The shared head's last commit (3f67cdf9d) is in every branch now. Chapters 2 to 
 
 The tests that fail are of the trail, the stage catalog and the painters: work each branch still waits for. For chapters 3, 4 and the finale the same ones fail on the head named, without the patch.
 
+**`sitters.patch`, for every branch that already took its patch** (chapters 2 to 7 and the 2.0 cast): a champion that floats comes down to sit, so its picture no longer waits for a bob it doesn't have. Without it `tests/visual/story-comic-skins.spec.ts` fails for a sitting Auralynx in Goldmend and Nova Vanguard, whose cape hangs 3.0 under its feet (limit 2.5). It applies on all seven heads (14:00 UTC, 23 Dec). `chapter-1.patch` and `finale.patch` already hold it. Checked on chapter 6 and the finale: all 18 champions pass, and so does the whole cast's shadow check on the finale. Found by the sessions of chapters 6 and 7.
+
 **Comics read whole:** every page in English at 667x375 and Vietnamese at 852x393. The whole cast's check (front, side, back; on the floor and up on a thing) passes on the branches of chapters 5 and 7 and the finale, which between them have everybody. It was not run again on the other branches after the last change to how feet are read.
 
 ## The sheets

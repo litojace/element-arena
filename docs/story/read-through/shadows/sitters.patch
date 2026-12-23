@@ -1,0 +1,68 @@
+diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
+index 0b91915c0..8be8c1b7f 100644
+--- a/apps/client/src/animation/rig.ts
++++ b/apps/client/src/animation/rig.ts
+@@ -150,2 +150,6 @@ const hoverBob = (character: CharacterId, now: number) =>
+   Math.sin(now / bobPace(character)) * (character === "lumoth" ? 1.8 : 3);
++/** Whether it hovers in this state: a floating champion comes down to the
++ *  ground to sit, and when it is out. */
++const hoversIn = (character: CharacterId, state: AnimationState) =>
++  HOVERING.includes(character) && state !== "defeat" && state !== "sit";
+ /**
+@@ -153,6 +157,10 @@ const hoverBob = (character: CharacterId, now: number) =>
+  * ground: what a picture of it is stood by, so that it never sinks through
+- * its line. `now` itself for one that stands.
++ * its line. `now` itself for one on the ground.
+  */
+-export function lowestBob(character: CharacterId, now: number) {
+-  if (!HOVERING.includes(character)) return now;
++export function lowestBob(
++  character: CharacterId,
++  state: AnimationState,
++  now: number,
++) {
++  if (!hoversIn(character, state)) return now;
+   const turn = 2 * Math.PI,
+@@ -705,5 +713,3 @@ export class FighterRig {
+     this.restLift =
+-      floats && !reduced && state !== "defeat" && state !== "sit"
+-        ? HOVER_LIFT
+-        : 0;
++      !reduced && hoversIn(this.character, state) ? HOVER_LIFT : 0;
+     if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
+diff --git a/apps/client/src/story/comic/comic-actors.ts b/apps/client/src/story/comic/comic-actors.ts
+index 6bb363800..3d896aa04 100644
+--- a/apps/client/src/story/comic/comic-actors.ts
++++ b/apps/client/src/story/comic/comic-actors.ts
+@@ -245,5 +245,5 @@ export function poseFor(
+  *  so that in its panel it bobs over its line, never through it. */
+-function heldFor({ who, at }: PoseOrder) {
++function heldFor({ who, at, pose }: PoseOrder) {
+   const soonest = 5000 + at * 1000;
+-  const end = isGuest(who) ? soonest : lowestBob(who, soonest);
++  const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
+   return { start: end - at * 1000, end };
+diff --git a/tests/unit/lowest-bob.test.ts b/tests/unit/lowest-bob.test.ts
+index 2553acf8d..373d06d15 100644
+--- a/tests/unit/lowest-bob.test.ts
++++ b/tests/unit/lowest-bob.test.ts
+@@ -12,3 +12,3 @@ describe("the lowest point of a floating champion's bob", () => {
+       for (const from of [0, 5000, 5450, 7321]) {
+-        const at = lowestBob(who as keyof typeof PACES, from);
++        const at = lowestBob(who as keyof typeof PACES, "idle", from);
+         expect(Math.sin(at / pace)).toBeCloseTo(-1, 6);
+@@ -18,4 +18,13 @@ describe("the lowest point of a floating champion's bob", () => {
+     });
++  // Moved to a bob it doesn't have, a sitting Auralynx's cape was pictured
++  // hanging under its feet.
++  it.each(["sit", "defeat"] as const)(
++    "is any moment for one on the ground (%s)",
++    (state) => {
++      for (const who of ["auralynx", "duskveil", "lumoth"] as const)
++        expect(lowestBob(who, state, 5000)).toBe(5000);
++    },
++  );
+   it("is any moment for one that stands", () => {
+-    expect(lowestBob("shadopus", 5000)).toBe(5000);
++    expect(lowestBob("shadopus", "idle", 5000)).toBe(5000);
+   });
