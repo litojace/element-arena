@@ -265,6 +265,8 @@ export class FighterRig {
   /** Spring state (angle, angular velocity) per follow-through part. */
   private springs = new Map<Part, { a: number; v: number }>();
   private particles: Particle[] = [];
+  /** AnimationPose.noSparks, of the pose it draws. */
+  private noSparks = false;
   private lastX = NaN;
   private lastY = NaN;
   private velocityX = 0;
@@ -461,6 +463,7 @@ export class FighterRig {
     this.particles = [];
   }
   private emit(p: Omit<Particle, "age">) {
+    if (this.noSparks) return;
     addParticle(this.particles, { ...p, age: 0 }, MAX_PARTICLES);
   }
   /** Spawn on average `rate` particles a second. */
@@ -541,6 +544,7 @@ export class FighterRig {
         image.rotation - (part === "body" ? 0 : this.carriedRotation),
       );
     this.wear(pose.skin);
+    this.noSparks = !!pose.noSparks;
     const dt = this.lastRender
       ? Math.min(0.05, Math.max(0, now - this.lastRender) / 1000)
       : 0;

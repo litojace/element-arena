@@ -88,6 +88,11 @@ export interface AnimationPose {
    */
   noEffects?: boolean;
   /**
+   * Nothing flies off it: no spark, ember or dust, which come at random. A
+   * comic's still that its figure is measured by (comic-actors.ts).
+   */
+  noSparks?: boolean;
+  /**
    * Seen close (a story comic): a puff of smoke or dust has a soft edge. At a
    * fight's size a flat disc looks the same, and costs a phone less.
    */
