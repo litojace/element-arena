@@ -65,3 +65,9 @@ d05a8a33, and their drawings have not changed since.
 `silhouettes-all-28.webp` and the ember pictures in `2-pilots/` and `3-raids/`
 were taken before 4f268c68, so the ember aura's tall candles stand higher there
 than in the game. Its current look is in `7-new-shadow/`.
+
+## 8-live/
+
+`lobby-all-14.webp`: the live game (play.tussletails.com, build 55bf91d) after
+#1646 was merged, 23 Dec, 844x390 at 2x. The site's own files, with a made-up
+account that owns the auras; no server was asked and no player data used.
