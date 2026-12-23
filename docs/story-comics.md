@@ -297,6 +297,9 @@ where the note, its name and the first ring start on one frame. A comic
 opening out of that fight (`carried`) opens on the second (`opensAt`,
 `comic-timing.ts`).
 
+**`heading`** on a panel letters a title in its middle, large, from `at` on: the
+story's own name on its last page.
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any

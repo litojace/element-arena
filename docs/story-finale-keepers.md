@@ -4,7 +4,7 @@ Every Keeper is drawn in a panel by its own chapter. The finale draws all
 seven, so until those chapters are on main it carries copies of these files,
 byte for byte. **Before the finale's PR:** take main's versions of all of them
 (the chapters will have merged), and drop this file. Never change one here:
-its chapter owns it.
+its chapter owns it. (One exception, below: two rigs' picture hook.)
 
 | Keeper      | From                                                   | Files                                                                                                                    |
 | ----------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
@@ -21,7 +21,27 @@ theirs to take whole when it merges: `cast/coilworks-residents.ts` (only DJ
 Spike and Amp) and `backdrops/coilworks.ts` (keep `coilworks-eighth-chair`,
 the finale's own).
 
-Cragmuff and Tidelotl came with chapters 1 and 2.
+Cragmuff and Tidelotl came with chapters 1 and 2; Tidelotl's rig is chapter 2's
+from `claude/story-chapter-2` b103c81c6 (its arms up, it stands on its shadow).
+
+Two rigs have a few lines that aren't their chapter's: the close view can be
+painted ahead (`prepaintCloseAtlas`, `boss-prepaint.ts`) in
+`boss-snoozaku-rig.ts` and `boss-prismell-rig.ts`, from `5f999c47b` here, which
+the shared comic head hands on to every chapter.
+
+## Two places from other chapters
+
+| Place                             | From                                    | Byte for byte                                                                                                                                                                       | The finale's own additions: keep                                                                                                             |
+| --------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Plaza's fountain, its evening | `claude/story-chapter-4` (eeac56bb0 on) | `scenery/paint/plaza-fountain.ts`, `-ground`, `-jets`, `-town`, `-view`, `heights-sky.ts`; `cues/plaza.ts`, `cues/recipe-parts.ts`; `sounds/files/story-plaza.ts` and its recording | four jets in `plaza.ts` and `backdrops/plaza-fountain.ts` (yellow, orange, spark, green), its gate and evening backdrops, `plaza-evening.ts` |
+| The map of "Previously"           | `claude/story-chapter-7` 4e485219c      | `backdrops/map.ts`, `scenery/map-lights.ts`, `scenery/paint/cut-picture.ts`, `map-ink.ts`, `map-medal.ts`, `map-night.ts`, `map-spire.ts`                                           | none                                                                                                                                         |
+
+**Compared on 23 Dec, 2026** with chapter 2 b103c81c6, 4 8bd9a052c, 5 c0c05b6cc,
+6 2427fb834 and 7 ae62c66e2: all the same but these, which have moved on in
+their chapters and change nothing the finale shows: `cast/prismell-rig.ts` and
+`boss-prismell.ts` (its back, seen close), `cast/storm-twins-rig.ts` and
+`boss-vector-twins.ts` (an arm that holds the ribbon), `heights-light.ts` (a
+first light).
 
 Not copies: `cast/inkpurr.ts`, `snoozaku.ts`, `prismell.ts`, `lumiwick.ts` and
 `storm-twins.ts` (who they are). The first four also say `keeper: true`, and
