@@ -1,28 +1,60 @@
 /** Chapter 2 after its third stage (T3): panel 6, the tea-time flood. */
+import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 
 /** Where the wave stands when Glacelle stops it, and the slide it leaves. */
 export const WAVE_AT = { x: 73, bottom: 8, height: 64 } as const;
 const FREEZES_AT = 1100;
+/** Where the camera rests on the slide: the next page starts there. */
+const AT_THE_SLIDE = { x: -3, y: 1, zoom: 1.08 } as const;
+
+/** Those who saw it freeze, in a row before it. */
+const WATCHING: ComicActor[] = [
+  {
+    who: "puddle",
+    pose: "idle",
+    facing: "right",
+    spot: { x: 12, bottom: 19, height: 19 },
+  },
+  {
+    who: "snowball",
+    pose: "idle",
+    facing: "right",
+    spot: { x: 21, bottom: 14, height: 19 },
+  },
+];
+const FLURRY: ComicActor = {
+  who: "flurry",
+  pose: "idle",
+  facing: "right",
+  mood: "normal",
+  spot: { x: 28, bottom: 11, height: 23 },
+};
+const GLACELLE: ComicActor = {
+  who: "glacelle",
+  pose: "idle",
+  facing: "left",
+  mood: "happy",
+  spot: { x: 43, bottom: 14, height: 40 },
+};
 
 export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
   {
     // Panel 6 · wide · low angle · 4.5 s.
-    id: "again",
+    id: "made-a-slide",
     panels: [
       {
         backdrop: "shallows-wreck",
         width: 1,
-        ms: 6200,
+        ms: 4400,
         cues: [
           { at: 100, cue: "wave" },
           { at: FREEZES_AT, cue: "iceCrack" },
-          { at: 3500, cue: "cheer" },
         ],
         // Up along the slide.
         camera: {
           from: { x: 0, y: -4, zoom: 1.1 },
-          to: { x: -3, y: 1, zoom: 1.08 },
+          to: AT_THE_SLIDE,
           ms: 3000,
         },
         shake: { at: FREEZES_AT, strength: "light" },
@@ -43,36 +75,15 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           },
         ],
         actors: [
+          ...WATCHING,
+          FLURRY,
           {
-            who: "puddle",
-            pose: "idle",
-            facing: "right",
-            spot: { x: 12, bottom: 19, height: 19 },
-          },
-          {
-            who: "snowball",
-            pose: "idle",
-            facing: "right",
-            spot: { x: 21, bottom: 14, height: 19 },
-          },
-          {
-            who: "flurry",
-            pose: "idle",
-            facing: "right",
-            mood: "normal",
-            moods: [{ at: 3300, mood: "happy" }],
-            holds: [{ at: 3300, pose: "victory" }],
-            spot: { x: 28, bottom: 11, height: 23 },
-          },
-          {
-            who: "glacelle",
-            pose: "idle",
+            ...GLACELLE,
             facing: "right",
             mood: "focus",
             moods: [{ at: 2200, mood: "happy" }],
             beats: [{ at: 700, pose: "skill1" }],
             turns: [{ at: 2300, facing: "left" }],
-            spot: { x: 43, bottom: 14, height: 40 },
           },
         ],
         sounds: [
@@ -84,6 +95,47 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             size: "loud",
             at: FREEZES_AT,
           },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.slide.madeASlide",
+            left: 22,
+            right: 42,
+            top: 14,
+            at: 2300,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // The same panel, a breath later: its first two customers. On a page of
+    // its own, so that each language reads "Oops" before "AGAIN!".
+    id: "again",
+    panels: [
+      {
+        backdrop: "shallows-wreck",
+        width: 1,
+        ms: 4000,
+        cues: [{ at: 500, cue: "cheer" }],
+        // A little closer to them.
+        camera: {
+          from: AT_THE_SLIDE,
+          to: { x: 4, y: 1, zoom: 1.16 },
+          ms: 2600,
+        },
+        props: [{ picture: "shallows-slide", spot: WAVE_AT }],
+        actors: [
+          ...WATCHING,
+          {
+            ...FLURRY,
+            moods: [{ at: 300, mood: "happy" }],
+            holds: [{ at: 300, pose: "victory" }],
+          },
+          GLACELLE,
+        ],
+        sounds: [
           {
             text: "mm~",
             // From Flurry's mouth, off every face.
@@ -91,35 +143,27 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             bottom: 13,
             tilt: -6,
             size: "soft",
-            at: 4300,
+            at: 1300,
             drift: true,
           },
         ],
         bubbles: [
           {
-            who: "glacelle",
-            line: "story.ch2.slide.madeASlide",
-            left: 34,
-            right: 30,
-            top: 14,
-            at: 2300,
-          },
-          {
             who: "flurry",
             line: "story.ch2.slide.again",
             voice: "shout",
-            left: 6,
-            right: 62,
-            top: 34,
-            at: 3400,
+            left: 14,
+            right: 58,
+            top: 24,
+            at: 400,
           },
           {
             who: "glacelle",
             line: "quips.glacelle.summerRumor",
-            left: 34,
+            left: 40,
             right: 22,
-            top: 27,
-            at: 4500,
+            top: 14,
+            at: 1700,
           },
         ],
       },
