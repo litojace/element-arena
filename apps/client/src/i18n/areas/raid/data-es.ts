@@ -28,9 +28,9 @@ const lines: Lines<typeof raidData> = {
     "El anillo se cierra sobre el punto marcado. Pasa por el hueco turquesa o sal con un dash.",
   "raid.attack.light-relay": "Relevo de Luz",
   "raid.attack.light-relay.summary":
-    "Conecta tragaluz → jugador → espejos → corazón. Golpea un espejo para girar su flecha.",
+    "Conecta tragaluz → jugador → espejos → corazón. Pulsa Girar espejo para girar su flecha.",
   "raid.attack.light-relay.tip":
-    "Ponte entre el tragaluz y un espejo. Golpea los espejos para girarlos 45°. Lleva la luz hasta el corazón. Mantén la cadena 1,2 segundos (1 en solitario, 2 en la fase final); en la fase final los equipos necesitan las dos rutas en 3 segundos. Los espejos que llevaron la luz parpadean y giran tras cada apertura.",
+    "Ponte entre el tragaluz y un espejo. Junto a uno, pulsa Girar espejo para girarlo 45°. Lleva la luz hasta el corazón. Mantén la cadena 1,2 segundos (1 en solitario, 2 en la fase final); en la fase final los equipos necesitan las dos rutas en 3 segundos. Los espejos que llevaron la luz parpadean y giran tras cada apertura.",
   "raid.attack.dive-bomb": "Picado",
   "raid.attack.dive-bomb.summary":
     "Un carril fijado marca el picado. Apártate de lado y evita la estela de fuego.",
@@ -244,7 +244,7 @@ const lines: Lines<typeof raidData> = {
     "Quédate dentro de la Zona Tranquila turquesa hasta que acabe el ronquido. Cabéis todos, pero es pequeña.",
   "raid.attack.dream-sequence": "Secuencia Onírica",
   "raid.attack.dream-sequence.summary":
-    "Lee tu secuencia privada y pisa las plataformas en orden. En solitario tienes 14 segundos.",
+    "Lee tu secuencia privada y pisa las plataformas en orden. En solitario tienes 13 segundos.",
   "raid.attack.dream-sequence.tip":
     "El Soñador ve las runas en privado. Avísalas con 1–4 o los botones de runa y pisa las plataformas en orden. Sal de una plataforma antes de volver a pisarla. Una flecha hacia atrás significa leer de derecha a izquierda.",
   "raid.attack.twin-dream": "Sueño Doble",
@@ -374,7 +374,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.somnara.2.objective":
     "Recuerda las estrellas. Sigue la Zona Tranquila.",
   "raid.chapter.somnara.2.detail":
-    "Las secuencias se alargan. La Lluvia de Estrellas cae en los puntos de la constelación y el Ronquido Trueno daña a todos fuera de la Zona Tranquila turquesa móvil. En solitario las secuencias son más cortas y tienes 14 segundos.",
+    "Las secuencias se alargan. La Lluvia de Estrellas cae en los puntos de la constelación y el Ronquido Trueno daña a todos fuera de la Zona Tranquila turquesa móvil. En solitario las secuencias son más cortas y tienes 13 segundos.",
   "raid.chapter.somnara.3": "Sueño Despierto",
   "raid.chapter.somnara.3.objective":
     "Avisa claro. Resuelve el sueño entre ataques.",
@@ -384,7 +384,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.prismatail.1.objective":
     "Lleva la luz del tragaluz por los espejos hasta el corazón protegido.",
   "raid.chapter.prismatail.1.detail":
-    "Ponte en el anillo del tragaluz para coger el rayo. La luz viaja hasta 6 m entre jugadores y postes espejo, y 5,2 m hasta el corazón. Golpea un espejo para girar su flecha 45°. Una cadena mantenida 1,2 segundos (1 en solitario) rompe el escudo 5 segundos. Llevar luz quema 6 de vida por segundo y las lanzas buscan a quien la lleva. Cuando el corazón se cierra, los espejos que llevaron la luz parpadean y giran.",
+    "Ponte en el anillo del tragaluz para coger el rayo. La luz viaja hasta 6 m entre jugadores y postes espejo, y 5,2 m hasta el corazón. Junto a un espejo, pulsa Girar espejo para girar su flecha 45°. Una cadena mantenida 1,2 segundos (1 en solitario) rompe el escudo 5 segundos. Llevar luz quema 6 de vida por segundo y las lanzas buscan a quien la lleva. Cuando el corazón se cierra, los espejos que llevaron la luz parpadean y giran.",
   "raid.chapter.prismatail.2": "Mediodía",
   "raid.chapter.prismatail.2.objective":
     "Sigue los carriles reflejados. Escapa por el hueco del halo.",

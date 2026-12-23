@@ -2,30 +2,17 @@
  * The story's lines a room sends (`raid.message`, in English:
  * packages/shared/src/story/lines.ts) in the player's language, and how
  * long one stays in the raid's callout row. Any other message shows as it
- * was sent.
+ * was sent. A line's words are `story.line.<its key>`: a chapter's line
+ * without them in its language files (i18n/areas/story/c<n>-en.ts…) fails
+ * to compile here.
  */
-import {
-  storyLineKey,
-  type StoryLineKey,
-} from "../../../../packages/shared/src/story/lines";
-import { t, type MessageKey } from "../i18n";
-
-const KEYS: Record<StoryLineKey, MessageKey> = {
-  notLooking: "story.line.notLooking",
-  roomForOne: "story.line.roomForOne",
-  comingOrWhat: "story.line.comingOrWhat",
-  meteorShare: "story.line.meteorShare",
-  meteorSquish: "story.line.meteorSquish",
-  scootOver: "story.line.scootOver",
-  sitsDown: "story.line.sitsDown",
-  terradonBlocks: "story.line.terradonBlocks",
-  wombolderRams: "story.line.wombolderRams",
-};
+import { storyLineKey } from "../../../../packages/shared/src/story/lines";
+import { t } from "../i18n";
 
 /** A server message in the player's language, when it is a story line. */
 export function storyLine(message: string): string {
   const key = storyLineKey(message);
-  return key ? t(KEYS[key]) : message;
+  return key ? t(`story.line.${key}`) : message;
 }
 
 /** How long a story line sent mid-fight stays in the callout row (s of the room's clock). */

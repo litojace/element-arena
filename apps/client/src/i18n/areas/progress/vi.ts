@@ -61,7 +61,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.guest.text":
     "Đăng nhập để nhận {n} nhiệm vụ mỗi ngày, có xu thưởng luôn.",
   "progress.missions.ready": "Có nhiệm vụ mới rồi nè!",
-  "progress.missions.failed": "Hổng được rồi. Thử lại nha.",
+  "progress.missions.failed": "Chưa được rồi. Thử lại nha.",
 
   "progress.gift.label": "Quà mỗi ngày",
   "progress.gift.kicker": "Quà mỗi ngày · Ngày {day}/{days}",
