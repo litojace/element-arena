@@ -1,3 +1,6 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { inPawOr, type PropSpot } from "./arm-seat";
+import { clearOfHead } from "./head-fit";
 import { pastNewHead, tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, torso, type Design, type Kit } from "./modern-designs";
@@ -50,11 +53,34 @@ const STAR = "#fff6c8";
 const cx = (k: Kit) => k.C + k.side * 3;
 /** Which way the profile faces: +1 right, -1 left (1 from the front and back). */
 const dir = (k: Kit) => k.side || 1;
-/** Where Lumoth's staff lamp hangs: clear behind the head in profile. */
-export function staffLampSpot(k: Kit): [number, number] {
-  if (!k.side) return [k.C + (k.back ? -66 : 66), k.T - 24];
-  const y = k.T - 28;
-  return [pastNewHead(k, k.C - k.side * 58, y, -k.side, 8), y];
+/**
+ * Lumoth's staff lamp, over its left shoulder: clear behind the head in
+ * profile. A redesigned Lumoth leans it on the shoulder, its staff behind the
+ * body and the lamp beside the head at one height in every view.
+ */
+export function putStaffLamp(k: Kit, lamp: (x: number, y: number) => string) {
+  const out = k.side ? -k.side : k.back ? -1 : 1;
+  if (redesignOf(k.id)) {
+    const y = k.T - 26,
+      x = clearOfHead(k, k.C + out * 60, y, out, 14);
+    const svg = `<g transform="rotate(${out * 34} ${x} ${y})">${lamp(x, y)}</g>`;
+    return k.back ? k.put("scarf", svg) : k.put("body", svg, true);
+  }
+  // Over the wing at its left: viewer's right from the front, left from
+  // behind, held out clear of the head, so the lamp never covers an eye.
+  // From behind it is the nearest piece (`scarf`), over the wings there.
+  if (!k.side) k.put(k.back ? "scarf" : "flame", lamp(k.C + out * 66, k.T - 24));
+  else {
+    const y = k.T - 28;
+    k.put("flame", lamp(pastNewHead(k, k.C + out * 58, y, out, 8), y));
+  }
+}
+/** Terradon's tower shield, on its left arm: where, and how wide. */
+export function towerSpot(k: Kit): PropSpot & { w: number } {
+  const held = inPawOr(k, [k.side ? 2 : 12, -14], null);
+  if (held) return { ...held, w: 13 };
+  if (k.side) return { part: "body", x: k.C + k.side * 4, y: k.B - 10, w: 7 };
+  return { part: "body", x: k.C + (k.back ? -44 : 44), y: k.B - 14, w: 13 };
 }
 /** Where Halcyra's vane turns: behind the head in profile. */
 export function vaneSpot(k: Kit): [number, number] {
@@ -761,11 +787,7 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
         L.glow,
       ) +
       k.path(`M${x - 4} ${y - 6}L${x} ${y - 12}L${x + 4} ${y - 6}Z`, "#3a3a2a");
-    // Over the wing at its left: viewer's right from the front, left from
-    // behind; behind the shoulder in profile.
-    // Held out clear of the head, so the lamp never covers an eye.
-    // From behind it is the nearest piece (`scarf`), over the wings there.
-    k.put(k.back ? "scarf" : "flame", lamp(...staffLampSpot(k)));
+    putStaffLamp(k, lamp);
   },
   // Night Cartographer: a shield plate with a star compass, and a holo star
   // map floating at its right hip whose stars twinkle.
@@ -881,15 +903,8 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
         L.glow,
       ) +
       k.line(`M${x - w + 3} ${y - 19}H${x + w - 3}`, "#5a8a3a", 2.4);
-    k.put(
-      "body",
-      k.back
-        ? tower(k.C - 44, k.B - 14, 13)
-        : k.side
-          ? tower(k.C + k.side * 4, k.B - 10, 7)
-          : tower(k.C + 44, k.B - 14, 13),
-      !!k.back,
-    );
+    const at = towerSpot(k);
+    k.put(at.part, tower(at.x, at.y, at.w), !!k.back && at.part === "body");
     // The circlet: a stone band with a leaf rune on the forehead (not from behind).
     const y = k.ht + 12,
       circlet = stoneCirclet(k);

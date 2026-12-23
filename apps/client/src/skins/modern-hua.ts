@@ -1,6 +1,6 @@
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaRoots } from "./antenna-hang";
-import { putInPaw } from "./arm-seat";
+import { inPawOr, putInPaw } from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import { brimVeil } from "./hat-veil";
 import type { CharacterId } from "@arena/shared";
@@ -506,10 +506,18 @@ export const HUA: Record<CharacterId, Design> = {
             plum(k.R - 6, k.T + 26),
         ),
       );
-      const bx = cx(k) + (k.side ? k.side * 6 : 8),
-        by = k.B - 8;
+    }
+    const bowl = inPawOr(
+      k,
+      [3, -4],
+      k.back
+        ? null
+        : { part: "body", x: cx(k) + (k.side ? k.side * 6 : 8), y: k.B - 8 },
+    );
+    if (bowl) {
+      const { part, x: bx, y: by } = bowl;
       k.put(
-        "body",
+        part,
         k.path(
           `M${bx - 7} ${by - 3}H${bx + 7}Q${bx + 6} ${by + 5} ${bx} ${by + 5}Q${bx - 6} ${by + 5} ${bx - 7} ${by - 3}Z`,
           WHITE,
@@ -753,10 +761,18 @@ export const HUA: Record<CharacterId, Design> = {
       );
     else {
       k.put("body", torso(k, coat, fur(k.B - 2) + mandarin(k, RED, RED_D)));
-      const bx = cx(k) + (k.side ? k.side * 6 : -10),
-        by = k.B - 12;
+    }
+    const ball = inPawOr(
+      k,
+      [4, 3],
+      k.back
+        ? null
+        : { part: "body", x: cx(k) + (k.side ? k.side * 6 : -10), y: k.B - 12 },
+    );
+    if (ball) {
+      const { part, x: bx, y: by } = ball;
       k.put(
-        "body",
+        part,
         k.lume("pulse", k.circle(bx, by, 5, RED, RED_D, 0.7), 2, "#ff8a7a") +
           k.path(
             `M${bx - 3} ${by - 3}q3 3 6 0M${bx - 3} ${by + 3}q3 -3 6 0`,

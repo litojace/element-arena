@@ -1,3 +1,4 @@
+import { inPawOr } from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import {
@@ -19,6 +20,17 @@ const GOLD = "#f2c14e",
   GOLD_DARK = "#a8823a",
   SHIRT = "#f4ecd8";
 const cx = (k: Kit) => k.C + k.side * 3;
+/**
+ * The top of the lookout's lantern pole (Lumoth): out at its left side, clear
+ * of the face and wings; ahead in profile. From behind it is the nearest
+ * piece (`scarf`) on today's body, and in the far paw on a redesigned one.
+ */
+export const lookoutLantern = (k: Kit) =>
+  inPawOr(k, [5, -22], {
+    part: k.back ? "scarf" : "flame",
+    x: k.back ? k.L - 16 : k.side ? k.C + k.side * 26 : k.R + 16,
+    y: k.B - 18,
+  });
 /** Seen from behind, a piece worn on one side of the head swaps sides. */
 const turn = (k: Kit, x: number, svg: string) =>
   k.back ? `<g transform="translate(${2 * x} 0) scale(-1 1)">${svg}</g>` : svg;
@@ -1062,11 +1074,9 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     // The lookout holds its lantern out on a short pole at its left side,
     // clear of the face and wings: the viewer's right from the front, left
     // from behind, held out ahead in profile.
-    const px = k.back ? k.L - 16 : k.side ? k.C + k.side * 26 : k.R + 16,
-      py = k.B - 18;
-    // From behind it is the nearest piece (`scarf`), over its own wings.
+    const { part, x: px, y: py } = lookoutLantern(k);
     k.put(
-      k.back ? "scarf" : "flame",
+      part,
       k.line(
         `M${px - (k.side ? k.side * 18 : k.back ? -10 : 10)} ${py + 22}L${px} ${py - 8}`,
         "#7a5a3a",

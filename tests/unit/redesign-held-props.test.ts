@@ -115,4 +115,112 @@ describe("a big prop on arms that hang", () => {
       }
     }
   });
+
+  /** Smaller things today's folded paws hold or that hang beside the body. */
+  const IN_HAND = [
+    ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
+    ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
+    ["lumoth", "hua-yun", "#5a8ad0", "the bowl"],
+    ["lumoth", "stars-stripes", "#ffb3cf", "the milkshake"],
+    ["coilemur", "neon-campus", "#7dff8a", "the robot"],
+    ["coilemur", "hua-yun", "#ff8ab8", "the silk ball"],
+    ["wombolder", "stars-stripes", "#8a4a24", "the football"],
+    ["terradon", "nova-vanguard", "#4a4a3a", "the shield"],
+  ] as const;
+  it.each(IN_HAND)("%s, %s (%s): %s is in the paw", (id, skin, own) => {
+    const holders = (dir: View) => {
+      const at = creatureSvgRenderer(id, dir, "normal", {
+        skin: `${id}-${skin}`,
+      });
+      return (
+        ["body", "armL", "armR", "flame", "hat", "scarf", "wings"] as const
+      ).filter((name) => at(name).includes(own));
+    };
+    expect(holders("down"), "today").not.toContain("armR");
+    useRedesign(id, POLISHED[id]!);
+    try {
+      expect(holders("down")).toEqual(["armR"]);
+      expect(holders("left")).toEqual(["armR"]);
+      expect(holders("up")).toEqual(["armL"]);
+    } finally {
+      useRedesign(id, null);
+    }
+  });
+
+  it("Lumoth's staff lamp leans on a shoulder, behind the body in front", () => {
+    const lamp = "#7a6a4a";
+    useRedesign("lumoth", POLISHED.lumoth!);
+    try {
+      for (const dir of ["down", "left"] as const) {
+        const body = part("lumoth", dir, "nova-vanguard", "body");
+        expect(part("lumoth", dir, "nova-vanguard", "flame")).not.toContain(
+          lamp,
+        );
+        expect(body, dir).toContain(lamp);
+        expect(body.indexOf(lamp), dir).toBeLessThan(body.length / 2);
+      }
+      expect(part("lumoth", "up", "nova-vanguard", "scarf")).toContain(lamp);
+    } finally {
+      useRedesign("lumoth", null);
+    }
+  });
+
+  it("a flag or tool on the back is at one height from front and behind", () => {
+    // Auralynx's banner staff: where its line ends.
+    const top = (dir: View, name: CreaturePart) =>
+      /M[\d.]+ [\d.]+L([\d.]+) ([\d.]+)" fill="none" stroke="#8a6a4a"/
+        .exec(part("auralynx", dir, "neon-campus", name))!
+        .slice(1)
+        .map(Number);
+    useRedesign("auralynx", POLISHED.auralynx!);
+    try {
+      const [x, y] = top("down", "body");
+      const [bx, by] = top("up", "scarf");
+      expect(Math.abs(by! - y!)).toBeLessThan(3);
+      expect(bx).toBeCloseTo(200 - x!, 0);
+    } finally {
+      useRedesign("auralynx", null);
+    }
+  });
+
+  it.each([
+    ["voltkit", "pole"],
+    ["terradon", "hilt"],
+  ] as const)(
+    "%s's %s over its shoulder is as far out and as high from behind",
+    (id, name) => {
+      const spot = (dir: View, layer: CreaturePart) => {
+        const prop = part(id, dir, "hon-viet", layer).split(
+          `data-prop="${name}"`,
+        )[1]!;
+        return /M([\d.]+) ([\d.]+)/.exec(prop)!.slice(1).map(Number);
+      };
+      useRedesign(id, POLISHED[id]!);
+      try {
+        const [x, y] = spot("down", "body");
+        const [bx, by] = spot("up", "scarf");
+        expect(Math.abs(by! - y!)).toBeLessThan(3);
+        expect(Math.abs(bx! - (200 - x!))).toBeLessThan(6);
+      } finally {
+        useRedesign(id, null);
+      }
+    },
+  );
+
+  it("Terradon's knit scarf is under its shell from behind", () => {
+    const wool = "#ffd2d2";
+    expect(part("terradon", "up", "snowball", "scarf")).toContain(wool);
+    useRedesign("terradon", POLISHED.terradon!);
+    try {
+      expect(part("terradon", "up", "snowball", "scarf")).not.toContain(wool);
+      expect(part("terradon", "up", "snowball", "body")).toContain(wool);
+      expect(part("terradon", "down", "snowball", "scarf")).toContain(wool);
+      // Nothing grows on Sunbara's back: its scarf shows there.
+      useRedesign("sunbara", POLISHED.sunbara!);
+      expect(part("sunbara", "up", "snow-day", "scarf")).toContain(wool);
+    } finally {
+      useRedesign("sunbara", null);
+      useRedesign("terradon", null);
+    }
+  });
 });

@@ -69,6 +69,28 @@ export function putInPaw(
   else if (!k.side) k.put("armR", item(CHESTNUT.x, CHESTNUT.y, 0));
 }
 
+/** A spot for a prop: the layer it goes on and where. */
+export interface PropSpot {
+  part: CreaturePart;
+  x: number;
+  y: number;
+}
+/**
+ * Where a redesigned champion holds a prop, `out` from its paw (away from the
+ * body in front, ahead in profile) and `down`; or `today`'s spot on today's
+ * bodies. A design and its details (legend-details-*.ts) read the same spot.
+ */
+export function inPawOr<T extends PropSpot | null>(
+  k: Kit,
+  [out, down]: readonly [number, number],
+  today: T,
+): PropSpot | T {
+  const paw = holdingPaw(k);
+  if (!paw) return today;
+  const [x, y] = paw.seat.rest;
+  return { part: paw.arm, x: x + paw.ahead * out, y: y + down };
+}
+
 /**
  * A piece drawn for the resting arm, moved to where the raised drawing has
  * its paw or wrist, and turned so that it stands upright once the arm is up.

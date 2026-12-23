@@ -71,7 +71,8 @@ function onBack(k: Kit, draw: (x: number, y: number, v: View) => string, spread 
 }
 function slung(k: Kit, shaft: string, sw: number, head: (x: number, y: number, a: number) => string, over = false) {
   const s = k.side ? -k.side : 1;
-  const [x0, y0, x, y] = k.back ? [k.C + s * 10, k.B - 4, k.C - s * 34, k.T - 34] : [k.C + s * 12, k.B - 6, k.C + s * (k.side ? 40 : 62), k.T - 16];
+  // A redesigned champion's leans out the same from behind as from the front.
+  const [x0, y0, x, y] = k.back && redesignOf(k.id) ? [k.C - 12, k.B - 6, k.C - 62, k.T - 16] : k.back ? [k.C + s * 10, k.B - 4, k.C - s * 34, k.T - 34] : [k.C + s * 12, k.B - 6, k.C + s * (k.side ? 40 : 62), k.T - 16];
   const a = (Math.atan2(y - y0, x - x0) * 180) / Math.PI + 90;
   const svg = k.line(`M${x0} ${y0}L${x} ${y}`, k.ink, sw + 1.6) + k.line(`M${x0} ${y0}L${x} ${y}`, shaft, sw) + head(x, y, a);
   if (k.back) k.put("scarf", svg);
@@ -477,7 +478,8 @@ const CAMPUS: Details = {
       k.lume("pulse", k.rect(x - 4.4, y - 12, 2.6, 3, 1, "#59f0ff", "none", 0) + k.rect(x + 1.8, y - 12, 2.6, 3, 1, "#59f0ff", "none", 0) + k.path(`M${x - 2} ${y - 8}q2 1.4 4 0`, "none", "#59f0ff", 0.7), 3, "#59f0ff") +
       k.circle(x - 9.6, y - 10.5, 1.8, "#8a8f9c", k.ink, 0.5) + k.circle(x + 9.6, y - 10.5, 1.8, "#8a8f9c", k.ink, 0.5) +
       k.line(`M${x} ${y - 17}V${y - 22}`, "#4a4a56", 1) + k.lume("blink", k.circle(x, y - 23, 1.8, "#ff4f5a", k.ink, 0.5), 4, "#ff4f5a");
-    if (k.back) k.put("scarf", sc(k.C + k.W + 12, k.T + 22, 1.3, bot(k.C + k.W + 12, k.T + 22)));
+    if (holdingPaw(k)) held(k, bot, { front: [9, -8], side: [7, -8], size: 1.1 });
+    else if (k.back) k.put("scarf", sc(k.C + k.W + 12, k.T + 22, 1.3, bot(k.C + k.W + 12, k.T + 22)));
     else k.put("body", k.side ? sc(k.C + k.side * (k.W + 2), k.T + 26, 1.3, bot(k.C + k.side * (k.W + 2), k.T + 26)) : sc(k.C - k.W - 12, k.T + 22, 1.3, bot(k.C - k.W - 12, k.T + 22)));
   },
   // Bake Club Chef: a two-tier strawberry cake on a cake stand, cream
