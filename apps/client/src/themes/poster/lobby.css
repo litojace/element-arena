@@ -41,7 +41,17 @@
   --slab-top: 214px;
   --slab-bottom: 168px;
 }
-/* The ink slab that carries the rail, and the white stripe along its edge. */
+/* The ink slab that carries the rail, and the white stripe along its edge.
+   They and the rail lie over the stage (z-index 1): a wide entrance or
+   victory passes behind the menu, never over its icons and words. */
+:root[data-ui="poster"] .lobby-layer::before,
+:root[data-ui="poster"] .lobby-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
 :root[data-ui="poster"] .lobby-layer::after {
   background: var(--ink);
   clip-path: polygon(
@@ -51,10 +61,7 @@
     0 100%
   );
 }
-:root[data-ui="poster"] .lobby-layer .lobby-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+:root[data-ui="poster"] .lobby-layer::before {
   background: var(--paper);
   clip-path: polygon(
     calc(var(--slab-x) + var(--slab-top) + 5px) 0,
@@ -246,6 +253,7 @@
 }
 /* rail: text menu on the black slab */
 :root[data-ui="poster"] .lobby-layer .lobby-rail {
+  z-index: 3;
   background: none;
   border: 0;
   padding: 0;
