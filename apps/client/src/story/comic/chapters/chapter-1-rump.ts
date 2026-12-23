@@ -21,7 +21,7 @@ export const CHAPTER_1_RUMP: Comic = {
           ms: 4800,
           cues: [{ at: 250, cue: "whistle", volume: 0.7 }],
           camera: {
-            from: { x: 4, y: 0, zoom: 1.1 },
+            from: { x: 4, y: 0, zoom: 1.08 },
             to: { x: -3, y: 0, zoom: 1.08 },
             ms: 2400,
           },
@@ -29,7 +29,7 @@ export const CHAPTER_1_RUMP: Comic = {
             { picture: "camp-board", spot: { x: 14, bottom: 15, height: 58 } },
             {
               picture: "camp-whistle",
-              spot: { x: 50, bottom: 13.4, height: 8.1 },
+              spot: { x: 50, bottom: 17.4, height: 8.1 },
               front: true,
             },
           ],
@@ -39,7 +39,7 @@ export const CHAPTER_1_RUMP: Comic = {
               pose: "idle",
               facing: "left",
               moods: [{ at: 2600, mood: "focus" }],
-              spot: { x: 62, bottom: 11, height: 40 },
+              spot: { x: 62, bottom: 14, height: 40 },
             },
             {
               who: "wombolder",
@@ -53,7 +53,7 @@ export const CHAPTER_1_RUMP: Comic = {
               who: "cocoa",
               pose: "idle",
               mood: "happy",
-              spot: { x: 50, bottom: 10, height: 27 },
+              spot: { x: 50, bottom: 14, height: 27 },
             },
             {
               who: "you",

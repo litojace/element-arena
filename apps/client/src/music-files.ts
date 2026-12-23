@@ -6,8 +6,8 @@ import spireUrl from "./music/spire.m4a";
 import victoryUrl from "./music/victory.m4a";
 import defeatUrl from "./music/defeat.m4a";
 import drawUrl from "./music/draw.m4a";
-import { pvpSong } from "./music/pvp-song";
 import { DECODES, type DecodeLine } from "./music/decode-line";
+import { pvpSong } from "./music/pvp-song";
 
 /**
  * The soundtrack: eight recordings (owner, 8 Dec 2026), one file per theme

@@ -1,6 +1,7 @@
 /**
- * The Keepers whose art is shipped painted (keeper-art.ts). The Storm Twins'
- * is made of a few shapes, painted in no time.
+ * The Keepers whose art is shipped painted (keeper-art.ts), each added with
+ * the chapter that first draws it. (Not the Storm Twins: a few shapes,
+ * painted in no time.)
  */
 
 interface KeeperArt {

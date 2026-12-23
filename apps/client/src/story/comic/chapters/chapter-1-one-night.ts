@@ -5,6 +5,7 @@
  * night the ground answers. Then what comes next.
  */
 import type { Comic } from "../comic-types";
+import { noteBack } from "../hum-so-far";
 import { KEEPER_NOTES } from "../cues/notes";
 
 export const CHAPTER_1_ONE_NIGHT: Comic = {
@@ -57,7 +58,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "plod",
               pose: "idle",
               mood: "happy",
-              spot: { x: 76, bottom: 14, height: 20 },
+              spot: { x: 76, bottom: 12, height: 20 },
               walkIn: { from: 12, ms: 2600 },
             },
             {
@@ -146,7 +147,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               pose: "idle",
               mood: "happy",
               facing: "right",
-              spot: { x: 37, bottom: 14, height: 38 },
+              spot: { x: 37, bottom: 15, height: 38 },
             },
             {
               who: "you",
@@ -159,13 +160,13 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "acorn",
               pose: "idle",
               mood: "happy",
-              spot: { x: 54, bottom: 12, height: 20 },
+              spot: { x: 54, bottom: 15, height: 20 },
             },
             {
               who: "terradon",
               pose: "sit",
               mood: "happy",
-              spot: { x: 76, bottom: 14, height: 42 },
+              spot: { x: 76, bottom: 15, height: 42 },
             },
           ],
           sounds: [
@@ -205,14 +206,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               light: 0.6,
               mood: "focus",
               moods: [{ at: 2500, mood: "normal" }],
-              spot: { x: 63, bottom: 16, height: 50 },
+              spot: { x: 63, bottom: 15.5, height: 50 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 30, bottom: 11, height: 38 },
+              spot: { x: 30, bottom: 15.5, height: 38 },
             },
             {
               who: "you",
@@ -255,7 +256,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           props: [
             {
               picture: "camp-whistle",
-              spot: { x: 50, bottom: 22.2, height: 7.5 },
+              spot: { x: 50, bottom: 21.2, height: 7.5 },
               front: true,
             },
           ],
@@ -264,7 +265,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "cocoa",
               pose: "idle",
               mood: "happy",
-              spot: { x: 50, bottom: 19, height: 25 },
+              spot: { x: 50, bottom: 18, height: 25 },
             },
             {
               who: "wombolder",
@@ -294,7 +295,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               light: 0.6,
               mood: "happy",
               beats: [{ at: 2100, pose: "basic" }],
-              spot: { x: 83, bottom: 17, height: 46 },
+              spot: { x: 83, bottom: 18, height: 46 },
             },
             {
               who: "pangrove",
@@ -302,7 +303,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               facing: "right",
               mood: "happy",
               crest: { lean: 0.4 },
-              spot: { x: 13, bottom: 19, height: 34 },
+              spot: { x: 13, bottom: 18, height: 34 },
             },
           ],
           caption: "story.ch1.oneNight.everybody",
@@ -341,7 +342,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               light: 0.6,
               mood: "happy",
               beats: [{ at: 1100, pose: "basic" }],
-              spot: { x: 68, bottom: 11, height: 52 },
+              spot: { x: 68, bottom: 14, height: 52 },
             },
           ],
         },
@@ -379,7 +380,96 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
       ],
     },
     {
-      // Panel 16 · medium, high angle · 4.5 s, the same morning.
+      // Everybody has gone home to bed, and it all slips again: the horns go
+      // dim, the wall lets a few stones go.
+      id: "slipped",
+      panels: [
+        {
+          backdrop: "arena-late",
+          width: 1,
+          ms: 4600,
+          cues: [
+            { at: 300, cue: "hum", volume: 1.4 },
+            { at: 1100, cue: "rumble" },
+            { at: 1750, cue: "patter" },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 4600,
+          },
+          shake: { at: 1700, strength: "strong" },
+          puffs: [
+            {
+              of: "dust",
+              x: 13,
+              bottom: 14,
+              size: 22,
+              at: 1740,
+              ms: 2200,
+              blow: -10,
+            },
+            {
+              of: "dust",
+              x: 87,
+              bottom: 14,
+              size: 22,
+              at: 1820,
+              ms: 2200,
+              blow: 10,
+            },
+          ],
+          props: [
+            {
+              picture: "rubble-fall-late",
+              spot: { x: 12, bottom: 18, height: 34 },
+              at: 1130,
+              over: 120,
+              until: 1880,
+              slide: { from: { x: 0, y: -80 }, at: 1130, ms: 640, falls: true },
+            },
+            {
+              picture: "rubble-fall-late",
+              spot: { x: 88, bottom: 18, height: 34 },
+              at: 1210,
+              over: 120,
+              until: 1960,
+              slide: { from: { x: 0, y: -80 }, at: 1210, ms: 640, falls: true },
+            },
+          ],
+          actors: [
+            {
+              who: "cragmuff",
+              pose: "idle",
+              light: 0.1,
+              mood: "happy",
+              moods: [{ at: 700, mood: "focus" }],
+              spot: { x: 62, bottom: 15, height: 50 },
+            },
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              moods: [{ at: 1300, mood: "focus" }],
+              spot: { x: 39, bottom: 15, height: 38 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              moods: [{ at: 1500, mood: "focus" }],
+              spot: { x: 24, bottom: 15, height: 34 },
+            },
+          ],
+          caption: "story.ch1.oneNight.slipped",
+          captionAt: 700,
+        },
+      ],
+    },
+    {
+      // Panel 16 · medium, high angle · 4.5 s, the same evening.
       id: "royal-order",
       panels: [
         {
@@ -423,12 +513,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "plod",
               pose: "idle",
               noShadow: true,
+              on: "the grass behind the well",
               spot: { x: 27, bottom: 41, height: 29 },
             },
             {
               who: "wombolder",
               pose: "idle",
               noShadow: true,
+              on: "the grass behind the well",
               spot: { x: 73, bottom: 34, height: 38 },
             },
           ],
@@ -475,7 +567,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "left",
-              spot: { x: 50, bottom: 12, height: 41 },
+              spot: { x: 50, bottom: 15, height: 41 },
             },
             {
               who: "you",
@@ -489,7 +581,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               pose: "idle",
               mood: "happy",
               facing: "left",
-              spot: { x: 86, bottom: 11, height: 43 },
+              spot: { x: 86, bottom: 15, height: 43 },
             },
           ],
           bubbles: [
@@ -522,8 +614,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           width: 1,
           ms: 2600,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.16 },
-            to: { x: 0, y: 0, zoom: 1.22 },
+            from: { x: 0, y: 0, zoom: 1.12 },
+            to: { x: 0, y: 0, zoom: 1.17 },
             ms: 2600,
           },
           actors: [
@@ -540,7 +632,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 24, bottom: 20, height: 40 },
+              spot: { x: 24, bottom: 17.5, height: 40 },
             },
           ],
           bubbles: [
@@ -551,6 +643,50 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               right: 4,
               top: 8,
               at: 400,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Pangrove stays too. Its sprout leans back east, over its shoulder,
+      // at the Coliseum; nobody says so.
+      id: "still-pointing",
+      panels: [
+        {
+          backdrop: "dusk-well",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.08 },
+            to: { x: -2, y: 0, zoom: 1.13 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "pangrove",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              crest: { lean: 0.8, tugs: [900, 1320, 2700] },
+              spot: { x: 58, bottom: 16, height: 45 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 28, bottom: 16, height: 36 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "pangrove",
+              line: "story.ch1.goodbye.sprout",
+              left: 44,
+              right: 4,
+              top: 7,
+              at: 500,
             },
           ],
         },
@@ -580,7 +716,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               pose: "idle",
               facing: "left",
               moods: [{ at: 2300, mood: "happy" }],
-              spot: { x: 62, bottom: 11, height: 47 },
+              spot: { x: 62, bottom: 16.5, height: 47 },
             },
             {
               who: "you",
@@ -603,8 +739,69 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
         },
       ],
     },
+    // One of the seven lights catches, and how many are to go.
+    noteBack({ tuned: 1, line: "story.ch1.noteBack" }),
     {
-      // Panel 17 · wide, then its ear · 5 s: night in the Coliseum.
+      // Over the same rim as in chapter 1's first days (chapter-1-acorn.ts,
+      // dry-well), by night, and the sea is in it now. Its note goes down;
+      // it listens; and one comes up.
+      id: "down-the-well",
+      panels: [
+        {
+          backdrop: "well-night",
+          width: 1,
+          ms: 6000,
+          cues: [
+            { at: 700, cue: "mm", volume: 1.8 },
+            { at: 2900, cue: "hum", volume: 1.6 },
+          ],
+          camera: {
+            from: { x: 0, y: 6.5, zoom: 1.14 },
+            to: { x: 0, y: 9.5, zoom: 1.2 },
+            ms: 6000,
+          },
+          actors: [
+            {
+              who: "acorn",
+              pose: "idle",
+              mood: "happy",
+              moods: [
+                { at: 1600, mood: "normal" },
+                { at: 3400, mood: "happy" },
+              ],
+              noShadow: true,
+              spot: { x: 50, bottom: 53, height: 25 },
+            },
+          ],
+          sounds: [
+            {
+              text: "mm~",
+              x: 47,
+              bottom: 34,
+              tilt: -6,
+              size: "soft",
+              at: 800,
+              drift: "down",
+            },
+            {
+              text: "hmmm…",
+              x: 52,
+              bottom: 14,
+              tilt: 4,
+              size: "soft",
+              at: 3000,
+              drift: true,
+            },
+          ],
+          caption: "story.ch1.oneNight.downAgain",
+          captionAt: 300,
+          captionThen: [{ line: "story.ch1.oneNight.hummedBack", at: 3500 }],
+        },
+      ],
+    },
+    {
+      // Panel 17 · wide, then its ear · 5 s: night in the Coliseum. No words:
+      // the same hum comes up under it, asleep.
       id: "hummed-back",
       panels: [
         {
@@ -621,7 +818,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             {
               // Pinned up behind it, where it can see it.
               picture: "acorn-card",
-              spot: { x: 40, bottom: 57, height: 15 },
+              spot: { x: 40, bottom: 54, height: 15 },
               tilt: -4,
             },
           ],
@@ -646,8 +843,6 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               drift: true,
             },
           ],
-          caption: "story.ch1.oneNight.hummedBack",
-          captionAt: 600,
         },
       ],
     },

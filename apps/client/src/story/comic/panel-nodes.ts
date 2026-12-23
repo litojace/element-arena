@@ -1,6 +1,7 @@
 /** The two ways a comic's panel makes an element (comic-panel.ts). */
 import type { PaintedPose } from "./comic-actors";
 import type { PanelSpot } from "./comic-types";
+import { spotWidthCss } from "./spot-width";
 
 /** An element with a class and its style, custom properties included. */
 export function el<K extends keyof HTMLElementTagNameMap>(
@@ -30,6 +31,7 @@ export function placed(
   className: string,
   spot: PanelSpot,
   tilt = 0,
+  widths = spotWidthCss(spot),
 ) {
   // A copy: the same pose may stand in two panels, and a node is in one place.
   const copy = el("canvas", className, {
@@ -39,6 +41,7 @@ export function placed(
     "--tilt": `${tilt}deg`,
     "--aside": `${asideShift(spot, source)}%`,
   });
+  for (const width of widths) copy.style.setProperty("width", width);
   copy.width = source.width;
   copy.height = source.height;
   copy.getContext("2d")?.drawImage(source, 0, 0);
@@ -61,12 +64,18 @@ export function placedFigure(
   const perUnit = spot.height / (figure.bottom - figure.top);
   const bottom = spot.bottom - perUnit * (picture.bottom - figure.bottom),
     height = perUnit * (picture.bottom - picture.top);
-  const node = placed(canvas, className, { x: spot.x, bottom, height });
+  const wide = picture.right - picture.left;
+  const node = placed(
+    canvas,
+    className,
+    { x: spot.x, bottom, height },
+    0,
+    spotWidthCss(spot, wide / (figure.right - figure.left)),
+  );
   if (ground !== undefined && ground > bottom)
     node.style.clipPath = `inset(0 0 ${(100 * (ground - bottom)) / height}% 0)`;
   // How far aside of its spot it stands is in shares of its own height.
-  const wide = picture.right - picture.left,
-    aside = (spot.aside ?? 0) * (figure.bottom - figure.top);
+  const aside = (spot.aside ?? 0) * (figure.bottom - figure.top);
   const middle = (figure.left + figure.right) / 2 - picture.left - aside;
   node.style.translate = `${(-100 * middle) / wide}% 0`;
   return node;

@@ -13,32 +13,31 @@ export const CHAPTER_1_ASK_WHY: Comic = {
   title: "story.ch1.askWhy.title",
   pages: [
     {
-      // Plan C, all of it: a run-up, the gate, the ground. Behind the gate,
-      // something snorts.
-      id: "three-plans",
+      // Plan C, all of it: a shout from off the page, a run-up, the gate, the
+      // ground.
+      id: "gate-wins",
       panels: [
         {
           backdrop: "gate-shut",
           width: 1,
-          ms: 5600,
+          ms: 5000,
           cues: [
-            { at: 1240, cue: "bonk" },
-            { at: 1350, cue: "patter", volume: 0.7 },
-            { at: 2300, cue: "snort", volume: 0.8 },
+            { at: 1840, cue: "bonk" },
+            { at: 1950, cue: "patter", volume: 0.7 },
           ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
-            to: { x: 3, y: 0, zoom: 1.12 },
-            ms: 5600,
+            to: { x: 0, y: 0, zoom: 1.1 },
+            ms: 5000,
           },
-          shake: { at: 1300, strength: "strong" },
+          shake: { at: 1900, strength: "strong" },
           puffs: [
             {
               of: "dust",
               x: 60,
               bottom: 24,
               size: 22,
-              at: 1300,
+              at: 1900,
               ms: 2000,
               blow: 14,
             },
@@ -47,12 +46,19 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               x: 54,
               bottom: 12,
               size: 18,
-              at: 1780,
+              at: 2380,
               ms: 1800,
               blow: -14,
             },
           ],
           actors: [
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 26, bottom: 17, height: 34 },
+            },
             {
               who: "wombolder",
               pose: "sit",
@@ -60,18 +66,78 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               facing: "down",
               turns: [
                 { at: -1, facing: "right" },
-                { at: 1500, facing: "down" },
+                { at: 2100, facing: "down" },
               ],
-              begins: { x: -40, up: -5 },
+              begins: { x: -72, up: -5 },
               legs: [
-                { at: 300, ms: 1000, to: { x: 4, up: 5 }, gait: "run" },
-                { at: 1340, ms: 420, to: { x: 0, up: 0 } },
+                // In front of "you" and the pillar, then up to the gate.
+                { at: 700, ms: 900, to: { x: -14, up: -4 }, gait: "run" },
+                { at: 1600, ms: 300, to: { x: 4, up: 5 }, gait: "run" },
+                { at: 1940, ms: 420, to: { x: 0, up: 0 } },
               ],
-              holds: [{ at: 1780, pose: "sit" }],
-              moods: [
-                { at: 1300, mood: "dizzy" },
-                { at: 3500, mood: "normal" },
-              ],
+              holds: [{ at: 2380, pose: "sit" }],
+              moods: [{ at: 1900, mood: "dizzy" }],
+              spot: { x: 56, bottom: 17, height: 38 },
+            },
+            {
+              who: "terradon",
+              pose: "idle",
+              mood: "happy",
+              facing: "left",
+              spot: { x: 84, bottom: 17, height: 42 },
+            },
+          ],
+          sounds: [
+            {
+              text: "BONK!",
+              x: 73,
+              bottom: 64,
+              tilt: -7,
+              size: "loud",
+              at: 1900,
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.askWhy.hereIGo",
+              voice: "shout",
+              offstage: "left",
+              left: 2,
+              right: 74,
+              top: 8,
+              at: 150,
+            },
+            {
+              who: "wombolder",
+              line: "story.ch1.askWhy.gateWins",
+              left: 36,
+              right: 34,
+              top: 10,
+              at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Out of plans, and still outside. Behind the gate, something snorts.
+      id: "three-plans",
+      panels: [
+        {
+          backdrop: "gate-shut",
+          width: 1,
+          ms: 4000,
+          cues: [{ at: 2300, cue: "snort", volume: 0.8 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.1 },
+            to: { x: 3, y: 0, zoom: 1.14 },
+            ms: 4000,
+          },
+          actors: [
+            {
+              who: "wombolder",
+              pose: "sit",
               spot: { x: 56, bottom: 17, height: 38 },
             },
             {
@@ -79,34 +145,24 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 26, bottom: 15.5, height: 34 },
+              spot: { x: 26, bottom: 17, height: 34 },
             },
             {
               who: "terradon",
               pose: "idle",
               mood: "happy",
               facing: "left",
-              spot: { x: 84, bottom: 11, height: 42 },
+              spot: { x: 84, bottom: 17, height: 42 },
             },
           ],
           sounds: [
             {
-              text: "BONK!",
-              x: 73,
-              bottom: 54,
-              tilt: -7,
-              size: "loud",
-              at: 1300,
-              until: 2900,
-            },
-            {
               text: "SNORT",
-              x: 58,
+              x: 70,
               bottom: 56,
               tilt: 4,
               size: "soft",
               at: 2350,
-              until: 3300,
             },
           ],
           bubbles: [
@@ -116,7 +172,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               left: 3,
               right: 50,
               top: 7,
-              at: 3400,
+              at: 400,
             },
           ],
         },
@@ -142,7 +198,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               mood: "happy",
               facing: "right",
               moods: [{ at: 500, mood: "focus" }],
-              spot: { x: 38, bottom: 11, height: 52 },
+              spot: { x: 38, bottom: 12, height: 52 },
             },
             {
               who: "wombolder",
@@ -229,13 +285,13 @@ export const CHAPTER_1_ASK_WHY: Comic = {
                 { at: 3100, mood: "normal" },
                 { at: 4700, mood: "happy" },
               ],
-              spot: { x: 36, bottom: 8, height: 56 },
+              spot: { x: 36, bottom: 10, height: 56 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "left",
-              spot: { x: 70, bottom: 11, height: 40 },
+              spot: { x: 70, bottom: 10, height: 40 },
             },
           ],
           bubbles: [
@@ -280,7 +336,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               mood: "happy",
               facing: "right",
               asleep: true,
-              spot: { x: 34, bottom: 9, height: 54 },
+              spot: { x: 34, bottom: 15.5, height: 54 },
             },
             {
               who: "wombolder",
@@ -288,7 +344,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               facing: "left",
               mood: "focus",
               beats: [{ at: 500, pose: "basic" }],
-              spot: { x: 64, bottom: 11, height: 43 },
+              spot: { x: 64, bottom: 15.5, height: 43 },
             },
             {
               who: "you",

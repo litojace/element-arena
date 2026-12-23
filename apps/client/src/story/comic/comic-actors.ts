@@ -34,6 +34,8 @@ export interface PoseOrder {
   silhouette?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
+  /** The side an arm holds on at (ComicActor.grips). */
+  grips?: 1 | -1;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
   /** Its crest is bent over double (ComicActor.crest). */
@@ -82,6 +84,7 @@ export const poseKey = (p: PoseOrder) =>
     p.bareHead ? "bare-headed" : "",
     p.silhouette ? "silhouette" : "",
     p.light ?? "",
+    p.grips ?? "",
     p.crest ?? "",
     p.crestBent ? "bent" : "",
     p.bears ? "bears" : "",
@@ -237,7 +240,7 @@ export function poseFor(
     // No skin ring on the painted road: at the fight's perspective it sat
     // too wide on the ground (owner, 18 Dec).
     skinGround: false,
-    plain: order.silhouette,
+    noEffects: order.silhouette,
     softPuffs: true,
   };
 }

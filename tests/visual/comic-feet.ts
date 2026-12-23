@@ -82,7 +82,10 @@ export function standingFeet(page: Page) {
       const shot = panel.querySelector(".sc-shot")!.getBoundingClientRect();
       const frame = panel.getBoundingClientRect();
       const ground = panel
-        .querySelector(".sc-layer.is-mid > img.sc-scene.is-centre")
+        // (One of the whole frame: a boxed picture, a gate, lies in part.)
+        .querySelector(
+          ".sc-layer.is-mid > img.sc-scene.is-centre:not(.is-boxed)",
+        )
         ?.getBoundingClientRect();
       const figures = [
         ...panel.querySelectorAll<HTMLCanvasElement>(
@@ -99,7 +102,9 @@ export function standingFeet(page: Page) {
         const box = figure.getBoundingClientRect();
         const foot = box.top + box.height * lowest(figure);
         const seen = box.right > frame.left && box.left < frame.right;
-        if (seen && figure.dataset.lies === undefined)
+        // (One up on something, or in the water, has its feet where that is.)
+        const { lies, on } = figure.dataset;
+        if (seen && lies === undefined && on === undefined)
           hems.push({
             who: figure.dataset.who!,
             over: (100 * (edge - foot)) / frame.height,

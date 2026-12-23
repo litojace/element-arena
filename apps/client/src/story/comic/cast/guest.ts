@@ -30,6 +30,8 @@ export interface RigFrame {
   lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
+  wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
   /** Its eyes closed in sleep (champions, pets, Fawnfare). */

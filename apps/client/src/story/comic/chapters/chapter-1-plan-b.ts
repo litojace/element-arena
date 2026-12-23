@@ -95,7 +95,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
                 { at: 1400, mood: "focus" },
               ],
               beats: [{ at: 1950, pose: "hurt" }],
-              spot: { x: 54, bottom: 12, height: 42 },
+              spot: { x: 54, bottom: 17, height: 42 },
             },
             {
               who: "you",
@@ -168,7 +168,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
               pose: "idle",
               rise: { at: 300, ms: 340 },
               beats: [{ at: 900, pose: "blink" }],
-              spot: { x: 22, bottom: 12, height: 34 },
+              spot: { x: 22, bottom: 14, height: 34 },
             },
             {
               who: "wombolder",
@@ -193,7 +193,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
               echo: true,
               noShadow: true,
               rise: { at: 700, ms: 400 },
-              spot: { x: 50, bottom: 11, height: 36 },
+              spot: { x: 50, bottom: 14, height: 36 },
             },
             {
               who: "plod",
@@ -245,6 +245,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
               pose: "victory",
               mood: "happy",
               noShadow: true,
+              on: "the rubble",
               spot: { x: 37, bottom: 27, height: 40 },
             },
             {
@@ -259,7 +260,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.planB.over",
-              left: 47,
+              left: 38,
               right: 8,
               top: 8,
               at: 500,

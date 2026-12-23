@@ -12,12 +12,14 @@ import type { Fighter } from "../../packages/shared/src/index";
 
 const fighter = (id: string, character: string, hp = 100) =>
   ({ id, character, hp }) as unknown as Fighter;
-/** Just enough of a room: its chapter and the line it shows. */
-const room = (phase = 2) => {
+/** Just enough of a room: its raiders, its chapter and the line it shows. */
+const room = (phase = 2, raiders: Fighter[] = []) => {
   const raid = { phase, message: "" };
   return {
     raid,
-    ctx: { arena: { raid } } as unknown as RaidStoryContext,
+    ctx: {
+      arena: { raid, heroes: () => raiders },
+    } as unknown as RaidStoryContext,
   };
 };
 
@@ -56,7 +58,7 @@ describe("Cragmuff's story cues", () => {
 
   it("says one line on each chapter's first meteor, in order, never twice", () => {
     const cues = cragmuffCues(you.id, allies);
-    const { raid, ctx } = room(2);
+    const { raid, ctx } = room(2, [you, terradon, wombolder]);
     cues.shared!(ctx, {} as never);
     expect(raid.message).toBe(STORY_LINES.meteorShare);
     raid.message = "";
@@ -68,6 +70,17 @@ describe("Cragmuff's story cues", () => {
     raid.message = "";
     cues.shared!(ctx, {} as never);
     expect(raid.message).toBe("");
+  });
+
+  it("says nothing for an ally who is down, and keeps the next one's line", () => {
+    const down = fighter(terradon.id, "terradon", 0);
+    const cues = cragmuffCues(you.id, allies);
+    const { raid, ctx } = room(2, [you, down, wombolder]);
+    cues.shared!(ctx, {} as never);
+    expect(raid.message).toBe("");
+    raid.phase = 3;
+    cues.shared!(ctx, {} as never);
+    expect(raid.message).toBe(STORY_LINES.meteorSquish);
   });
 });
 

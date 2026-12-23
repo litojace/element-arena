@@ -2,6 +2,12 @@
  * What a comic's backdrop is, as data (docs/story-comics.md): painted
  * pictures in layers at three depths, and what ground the cast stands on.
  * Each place has its own file here; index.ts lists them.
+ *
+ * Each says where a cast can stand: `floor` holds its perspective, and the
+ * file's note the strip its cast stands on, both in percent of the panel's
+ * height from its foot, as a figure's `spot.bottom` is. One row shares one
+ * `bottom`; whoever is further back is higher, smaller by as much, and drawn
+ * first.
  */
 import type { PictureTiming } from "../timed-picture";
 
@@ -94,6 +100,34 @@ export interface FloorThing {
   /** How high it reaches, if it is low: whoever's feet are above that is
    *  behind it (a nest, a root lying on the floor). */
   top?: number;
+}
+
+/**
+ * A place's perspective, read off its picture before anyone is placed in it
+ * (owner, 22 Dec: "phân tích khung cảnh ... trước khi đặt nhân vật"). Heights
+ * are in percent of the panel, from its foot, as an actor's spot is.
+ *
+ * Feet go on the open floor, under `wall`. The nearer the bigger: a figure's
+ * height goes with how far its feet lie under `eye`. comic-feet.ts (the
+ * visual tests) holds every panel to these notes.
+ */
+export interface Floor {
+  /** Its eye line: where its floor's lines meet. */
+  eye: number;
+  /** Where the floor ends: the foot of the wall, the hedge, the water. */
+  wall: number;
+  /** What stands on it. */
+  things?: readonly FloorThing[];
+}
+
+/** A pillar, a pot, a step, a bench: what no figure may stand inside. */
+export interface FloorThing {
+  what: string;
+  /** From its left to its right, in the frame's units. */
+  from: number;
+  to: number;
+  /** Where it meets the floor: whoever stands before it has its feet lower. */
+  foot: number;
 }
 
 export interface Backdrop {

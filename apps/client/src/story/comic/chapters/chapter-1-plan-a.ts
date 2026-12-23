@@ -70,7 +70,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               who: "terradon",
               pose: "sit",
               mood: "happy",
-              spot: { x: 80, bottom: 18, height: 36 },
+              spot: { x: 80, bottom: 17, height: 36 },
             },
             {
               who: "wombolder",
@@ -81,7 +81,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
                 { at: 900, pose: "victory" },
                 { at: 2300, pose: "idle" },
               ],
-              spot: { x: 43, bottom: 16, height: 38 },
+              spot: { x: 43, bottom: 17, height: 38 },
             },
             {
               who: "you",
@@ -166,13 +166,13 @@ export const CHAPTER_1_PLAN_A: Comic = {
               pose: "sit",
               mood: "happy",
               moods: [{ at: 2900, mood: "normal" }],
-              spot: { x: 75, bottom: 15, height: 42 },
+              spot: { x: 75, bottom: 16, height: 42 },
             },
             {
               who: "wombolder",
               pose: "sit",
               mood: "happy",
-              spot: { x: 48, bottom: 14, height: 40 },
+              spot: { x: 48, bottom: 16, height: 40 },
             },
             {
               who: "you",
@@ -185,8 +185,9 @@ export const CHAPTER_1_PLAN_A: Comic = {
           sounds: [
             {
               text: "hmmMMmm~",
-              x: 60,
-              bottom: 22,
+              // Out of the ground, between them.
+              x: 54,
+              bottom: 5,
               tilt: -4,
               size: "soft",
               at: 300,
@@ -209,6 +210,70 @@ export const CHAPTER_1_PLAN_A: Comic = {
               right: 3,
               top: 7,
               at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Who was that? You look, and it is asleep again.
+      id: "it-naps",
+      panels: [
+        {
+          backdrop: "vale-medium",
+          width: 1,
+          ms: 3600,
+          cues: [
+            { at: 300, cue: "snore", volume: 0.7 },
+            { at: 2500, cue: "snore", volume: 0.7 },
+          ],
+          camera: {
+            from: { x: -2, y: 0, zoom: 1.12 },
+            to: { x: -5, y: 0, zoom: 1.2 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "terradon",
+              pose: "sit",
+              mood: "happy",
+              asleep: true,
+              spot: { x: 75, bottom: 19, height: 42 },
+            },
+            {
+              who: "wombolder",
+              pose: "sit",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 48, bottom: 19, height: 40 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 26, bottom: 19, height: 34 },
+            },
+          ],
+          sounds: [
+            {
+              text: "Zzz",
+              x: 84,
+              bottom: 58,
+              tilt: 8,
+              size: "soft",
+              at: 300,
+              drift: true,
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.planA.itNaps",
+              left: 26,
+              right: 30,
+              top: 8,
+              at: 700,
             },
           ],
         },
@@ -410,7 +475,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               pose: "idle",
               facing: "right",
               beats: [{ at: 700, pose: "basic" }],
-              spot: { x: 34, bottom: 16, height: 42 },
+              spot: { x: 34, bottom: 17, height: 42 },
             },
             {
               who: "you",
@@ -458,7 +523,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               pose: "idle",
               mood: "happy",
               beats: [{ at: 500, pose: "basic" }],
-              spot: { x: 36, bottom: 12, height: 48 },
+              spot: { x: 36, bottom: 14, height: 48 },
             },
           ],
           bubbles: [
@@ -477,6 +542,53 @@ export const CHAPTER_1_PLAN_A: Comic = {
               right: 3,
               top: 12,
               at: 1900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // What they want from it, and you are asked along. Both replies go.
+      id: "coming-with-me",
+      replies: [
+        { id: "in", line: "story.ch1.planA.imIn" },
+        { id: "plan-b", line: "story.ch1.planA.isThereB" },
+      ],
+      panels: [
+        {
+          backdrop: "vale-wide",
+          width: 1,
+          ms: 3600,
+          cues: [{ at: 200, cue: "breeze", volume: 0.8 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.1 },
+            to: { x: -1, y: 0, zoom: 1.16 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "left",
+              moods: [{ at: 2000, mood: "happy" }],
+              spot: { x: 56, bottom: 17, height: 42 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 30, bottom: 17, height: 36 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.planA.goal",
+              left: 40,
+              right: 4,
+              top: 8,
+              at: 400,
             },
           ],
         },
@@ -508,7 +620,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               pose: "idle",
               facing: "left",
               moods: [{ at: 3100, mood: "happy" }],
-              spot: { x: 51, bottom: 13, height: 42 },
+              spot: { x: 51, bottom: 14, height: 42 },
             },
             {
               who: "you",
@@ -563,7 +675,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
                 { at: 600, mood: "focus" },
                 { at: 1700, mood: "happy" },
               ],
-              spot: { x: 35, bottom: 12, height: 44 },
+              spot: { x: 35, bottom: 16, height: 44 },
             },
             {
               who: "you",
@@ -578,7 +690,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               echo: true,
               facing: "left",
               comes: { at: 500, ms: 900 },
-              spot: { x: 87, bottom: 19, height: 36 },
+              spot: { x: 87, bottom: 22, height: 36 },
             },
             {
               who: "pangrove",
@@ -586,14 +698,14 @@ export const CHAPTER_1_PLAN_A: Comic = {
               echo: true,
               facing: "left",
               comes: { at: 350, ms: 900 },
-              spot: { x: 74, bottom: 21, height: 34 },
+              spot: { x: 74, bottom: 22, height: 33 },
             },
             {
               who: "wombolder",
               pose: "victory",
               echo: true,
               comes: { at: 200, ms: 900 },
-              spot: { x: 61, bottom: 15, height: 40 },
+              spot: { x: 61, bottom: 22, height: 36 },
             },
           ],
           bubbles: [

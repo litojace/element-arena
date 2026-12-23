@@ -45,7 +45,8 @@ const lines: Lines<typeof battle> = {
   "battle.picker.note": "Chọn một tướng là trận đấu lại bắt đầu luôn.",
 
   "battle.prism.turn": "Xoay gương",
-  "battle.prism.turn.title": "Đánh vào chiếc gương gần đó để xoay nó 45°",
+  "battle.prism.turn.title":
+    "Xoay chiếc gương gần đó 45°. Đánh thường không làm nó xoay đâu",
   "battle.prism.away": "Quay mặt",
   "battle.prism.away.title": "Giữ để ngắm tránh khỏi Prismell khi nó Chói Lòa",
 

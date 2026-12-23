@@ -158,10 +158,10 @@ function mid(c: Ctx) {
   // The near tents, one each side of the ring.
   tent(c, W * 0.215, H * 0.83, 440, 7, VALE.rockMid);
   tent(c, W * 0.795, H * 0.82, 410, 8, [78, 95, 136]);
-  swordRack(c, W * 0.752, H * 0.862, 116);
+  swordRack(c, W * 0.848, H * 0.84, 112);
   // By the tent's wall, clear of its door and of its ropes' pegs.
   barrel(c, W * 0.165, H * 0.85, 82, 9);
-  barrel(c, W * 0.184, H * 0.868, 74, 10);
+  barrel(c, W * 0.184, H * 0.85, 70, 10);
   rock(c, W * 0.735, H * 0.9, 24, 65);
   tufts(c, H * 0.965, H + 14, 700, 47, 32);
   verge(c);

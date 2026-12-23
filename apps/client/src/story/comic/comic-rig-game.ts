@@ -39,6 +39,7 @@ import { championParts } from "./cast/champion-parts";
 import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
+import { spotWidth } from "./spot-width";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { CastLight, type Within } from "./cast-light";
 import { aimShade } from "./panel-shades";
@@ -398,7 +399,7 @@ export class ComicRigGame {
       width: rect.width,
       height: rect.height,
       closest,
-      watch: new ResizeObserver(() => this.fit()),
+      watch: new ResizeObserver(() => this.refit()),
       still,
       light: lanterns ? new CastLight() : undefined,
     };
@@ -415,6 +416,19 @@ export class ComicRigGame {
       if (this.playing === playing) shown();
     });
     game.loop.wake();
+  }
+
+  /**
+   * The panel's box changed: the canvas follows. An observer also calls once
+   * as it starts to watch, the size unchanged: setting a canvas's size wipes
+   * it, and the panel would show its first frame empty.
+   */
+  private refit() {
+    const p = this.playing;
+    if (!p) return;
+    if (p.host.offsetWidth === p.width && p.host.offsetHeight === p.height)
+      return;
+    this.fit();
   }
 
   /** The canvas at the panel's size, sharp on this screen, its cast's art
@@ -448,6 +462,17 @@ export class ComicRigGame {
     return ((actor.spot.height / 100) * height) / (figure.bottom - figure.top);
   }
 
+  /** How many times its own width it is drawn there (PanelSpot.width). */
+  private wideOf(
+    { painted: { figure }, actor: { spot } }: LiveActor,
+    scale: number,
+    panel: { width: number; height: number },
+  ) {
+    const width = spotWidth(spot, panel);
+    if (width === undefined) return 1;
+    return width / (scale * (figure.right - figure.left));
+  }
+
   /** Each part of the cast's art from as many pixels as it fills, once. */
   private fitParts(p: Playing) {
     const shares = new Map<string, { share: number; part: RigPart }>();
@@ -478,11 +503,12 @@ export class ComicRigGame {
       const { spot } = c.actor;
       const tall = (spot.height / 100) * p.height;
       const scale = this.scaleOf(c, p.height);
+      const wide = this.wideOf(c, scale, p);
       const moved = f.dx * p.width + f.aside * tall;
       const x =
         (spot.x / 100) * p.width +
         (spot.aside ?? 0) * tall -
-        (scale * (figure.left + figure.right)) / 2 +
+        (scale * wide * (figure.left + figure.right)) / 2 +
         moved;
       const y =
         p.height * (1 - spot.bottom / 100) -
@@ -501,6 +527,7 @@ export class ComicRigGame {
           changed: f.changed,
           lean: f.lean,
           crest: f.crest,
+          wide,
           bears: f.bears,
         },
         x,

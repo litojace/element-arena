@@ -16,6 +16,7 @@ import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 import { bubbleProblems } from "./comic-bubble-problems";
+import { feetProblems } from "./comic-feet";
 import { hiddenOnTheWay } from "./comic-on-the-way";
 import { readingOrderProblems } from "./comic-reading-order";
 import { feetProblems } from "./comic-feet";
@@ -258,6 +259,42 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         )
           out.push(`"${words(tag)}" is under the live figures`);
       }
+      // Words lettered on a thing break after a mark or a space, never
+      // inside a word (Japanese and Chinese break anywhere by themselves).
+      for (const l of panel.querySelectorAll(".sc-lettered > span")) {
+        const node = l.firstChild!;
+        const said = node.textContent!;
+        const topOf = (k: number) => {
+          const at = document.createRange();
+          at.setStart(node, k);
+          at.setEnd(node, k + 1);
+          return at.getBoundingClientRect();
+        };
+        for (let k = 1; k < said.length; k++) {
+          const [was, now] = [topOf(k - 1), topOf(k)];
+          const newLine = now.top > was.top + was.height / 2;
+          if (newLine && !/[\s\p{P}]/u.test(said[k - 1]))
+            out.push(`lettering breaks inside a word: ${said} (at ${k})`);
+        }
+      }
+      // A caption clear of the things pinned up under it.
+      for (const c of panel.querySelectorAll(".sc-caption")) {
+        const range = document.createRange();
+        range.selectNodeContents(c);
+        const a = range.getBoundingClientRect();
+        for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
+          const d = R(p);
+          if (
+            a.left < d.right + 3 &&
+            d.left < a.right + 3 &&
+            a.top < d.bottom + 3 &&
+            d.top < a.bottom + 3
+          )
+            out.push(
+              `caption on ${p.dataset.picture ?? "a rock"}: ${words(c)}`,
+            );
+        }
+      }
       for (const c of panel.querySelectorAll(".sc-caption, .sc-you")) {
         if (!within(R(c), box))
           out.push(`words leave their panel: ${words(c)}`);
@@ -364,8 +401,9 @@ export const pageProblems = async (page: Page, size: Size) => [
 ];
 
 /**
- * Every page of the comic, whole, checked; `reply` is picked where it asks
- * (its first when not named). Returns the pages read.
+ * Every page of the comic, whole, checked. A page that asks is answered with
+ * `reply` where it is one of its own, else with its first. Returns the pages
+ * read.
  */
 export async function checkEveryPage(
   page: Page,
@@ -392,12 +430,21 @@ export async function checkEveryPage(
     expect.soft(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
-    const replies = page.locator(
-      `.story-comic .sc-reply${reply ? `[data-reply="${reply}"]` : ""}`,
-    );
-    if (await replies.count()) await replies.first().click();
+    // Its cast plays live: a panel whose rigs can't start keeps its stills,
+    // and only the page's console says so.
+    await expect(
+      page.locator(
+        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory):not(.is-live)",
+      ),
+      `${name} ${id}: stills only`,
+    ).toHaveCount(0);
+    const replies = page.locator(".story-comic .sc-reply");
+    const named = page.locator(`.story-comic .sc-reply[data-reply="${reply}"]`);
+    if (await replies.count())
+      await ((await named.count()) ? named : replies.first()).click();
     else if (await page.locator(".story-comic .sc-next").isVisible())
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+    else throw new Error(`${name}: page ${id} has no way on`);
     if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
   }
   return pages;

@@ -394,7 +394,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.splitLight": "分光 · {n}/2ルート · {s}秒以内にペア！",
   "raid.cue.holdLight": "光のルートをキープ：{n}/2秒",
   "raid.cue.splitLightAll": "分光！3秒以内に2本のルートをつないで！",
-  "raid.cue.relay": "リレー：天窓 → プレイヤー → 鏡 → 心臓。鏡を叩くと回る。",
+  "raid.cue.relay":
+    "リレー：天窓 → プレイヤー → 鏡 → 心臓。「鏡を回す」で向きを変える。",
   "raid.cue.chargeLocked": "突進ロック、レーンから出て！",
   "raid.cue.chargeYouTeach": "狙われてるよ、突進を柱に誘導して！",
   "raid.cue.chargeYou": "狙われてるよ、突進を誘導して！",
@@ -618,7 +619,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.tip.emberwing":
     "3つのかがり火を同時に灯してLumiwickを落とそう。ソロだと火が長持ち。ヒートマークは散開して、必殺技は心臓オープンまで温存。",
   "raid.tip.prismatail":
-    "天窓の輪の中に立って、鏡の柱につなぎ、鏡を叩いて矢印を回そう。必殺技は心臓オープンまで温存。",
+    "天窓の輪の中に立って、鏡の柱につなぎ、「鏡を回す」で矢印を回そう。必殺技は心臓オープンまで温存。",
   "raid.tip.somnara":
     "ルーンを伝えて、パッドを順番に踏もう。リングはジャンプ、夢の泡は割って、眠気3つで寝る前に。",
   "raid.tip.gloomshade.later":

@@ -12,7 +12,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
   title: "story.ch1.goAway.title",
   pages: [
     {
-      // No words. From the gate: Cragmuff, small, its forehead to the ground,
+      // From the gate: Cragmuff, small, its horns to a pillar,
       // shaking. It looks up; rocks fall; it pushes down again.
       id: "alone",
       panels: [
@@ -53,8 +53,23 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             },
           ],
           props: [
+            // Its picture is wide: the pillar is on its right.
             {
-              picture: "rubble-fall",
+              picture: "arena-pillar",
+              spot: { x: 48, bottom: 16, height: 59 },
+            },
+            {
+              picture: "pebbles-a",
+              spot: { x: 36, bottom: 9, height: 9 },
+              motion: { kind: "hop", at: 900 },
+            },
+            {
+              picture: "pebbles-c",
+              spot: { x: 74, bottom: 8, height: 9 },
+              motion: { kind: "hop", at: 1250 },
+            },
+            {
+              picture: "rubble-fall-day",
               spot: { x: 26, bottom: 18, height: 40 },
               at: 2150,
               over: 120,
@@ -62,7 +77,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               slide: { from: { x: 0, y: -80 }, at: 2150, ms: 640, falls: true },
             },
             {
-              picture: "rubble-fall",
+              picture: "rubble-fall-day",
               spot: { x: 76, bottom: 18, height: 40 },
               at: 2230,
               over: 120,
@@ -74,13 +89,16 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             {
               who: "cragmuff",
               pose: "idle",
-              facing: "left",
+              facing: "right",
               mood: "focus",
-              light: 0.5,
+              light: 0.85,
               bears: { lifts: [{ at: 1900, ms: 500 }] },
-              spot: { x: 50, bottom: 17, height: 34 },
+              spot: { x: 48, bottom: 17, height: 40 },
             },
           ],
+          caption: "story.ch1.goAway.holding",
+          // Once the stones are down: nothing falls across the words.
+          captionAt: 3300,
         },
       ],
     },
@@ -88,7 +106,8 @@ export const CHAPTER_1_GO_AWAY: Comic = {
       id: "no",
       panels: [
         {
-          // Panel 11 · full width, low · 4 s: out from its horns.
+          // Panel 11 · full width, low · 4 s: out from its horns. Cragmuff
+          // speaks first, so it stands on the left: the answer reads after it.
           backdrop: "arena-day",
           width: 1,
           ms: 4000,
@@ -97,7 +116,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             { at: 1450, cue: "snort" },
           ],
           camera: {
-            from: { x: -8, y: 7, zoom: 1.5 },
+            from: { x: 8, y: 7, zoom: 1.5 },
             to: { x: 0, y: 0, zoom: 1.03 },
             ms: 2000,
           },
@@ -105,27 +124,27 @@ export const CHAPTER_1_GO_AWAY: Comic = {
           puffs: [
             {
               of: "dust",
-              x: 78,
+              x: 22,
               bottom: 6,
               size: 22,
               at: 0,
               ms: 2600,
-              blow: 12,
+              blow: -12,
             },
             {
               of: "dust",
-              x: 45,
+              x: 55,
               bottom: 4,
               size: 18,
               at: 200,
               ms: 2800,
-              blow: -14,
+              blow: 14,
             },
             // Out of its nose, one puff to each side.
             {
               of: "steam",
-              x: 60,
-              bottom: 32,
+              x: 27,
+              bottom: 34,
               size: 13,
               at: 1500,
               ms: 1100,
@@ -134,13 +153,20 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             },
             {
               of: "steam",
-              x: 66,
-              bottom: 32,
+              x: 33,
+              bottom: 34,
               size: 13,
               at: 2300,
               ms: 1100,
               blow: 70,
               front: true,
+            },
+          ],
+          props: [
+            // The pillar it was holding, still behind it.
+            {
+              picture: "arena-pillar",
+              spot: { x: 26, bottom: 15, height: 72 },
             },
           ],
           actors: [
@@ -149,33 +175,33 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               pose: "idle",
               mood: "focus",
               light: 1,
-              spot: { x: 63, bottom: 7, height: 61 },
+              spot: { x: 30, bottom: 9, height: 61 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "up",
-              spot: { x: 26, bottom: 5, height: 34 },
+              spot: { x: 73, bottom: 4.5, height: 47 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
-              spot: { x: 13, bottom: 6, height: 31 },
+              spot: { x: 89, bottom: 4.5, height: 43 },
             },
             {
               who: "terradon",
               pose: "idle",
               facing: "up",
-              spot: { x: 39, bottom: 3, height: 34 },
+              spot: { x: 57, bottom: 4.5, height: 46 },
             },
           ],
           sounds: [
             {
               text: "SNORT",
-              x: 30,
-              bottom: 42,
-              tilt: -7,
+              x: 47,
+              bottom: 52,
+              tilt: 7,
               size: "loud",
               at: 1500,
             },
@@ -184,26 +210,74 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             {
               who: "cragmuff",
               line: "story.ch1.goAway.goAway",
-              left: 34,
-              right: 37,
+              left: 30,
+              right: 41,
               top: 6,
               at: 2200,
             },
             {
               who: "wombolder",
               line: "story.ch1.goAway.no",
-              left: 3,
-              right: 72,
-              top: 36,
+              // On the first row: the last word reads after it, not before.
+              left: 72,
+              right: 3,
+              top: 8,
               at: 3000,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Its last word, on its own: beside "Go away" it would read before
+      // the "No." it answers.
+      id: "hmph",
+      panels: [
+        {
+          backdrop: "arena-day",
+          width: 1,
+          ms: 2400,
+          cues: [{ at: 350, cue: "snort", volume: 0.6 }],
+          camera: {
+            from: { x: 0, y: -1, zoom: 1.12 },
+            to: { x: 0, y: -1, zoom: 1.2 },
+            ms: 2400,
+          },
+          puffs: [
+            {
+              of: "steam",
+              x: 53,
+              bottom: 22,
+              size: 20,
+              at: 400,
+              ms: 1300,
+              blow: 90,
+              front: true,
+            },
+          ],
+          props: [
+            {
+              picture: "arena-pillar",
+              spot: { x: 40, bottom: -14, height: 128 },
+            },
+          ],
+          actors: [
+            {
+              who: "cragmuff",
+              pose: "idle",
+              mood: "focus",
+              light: 1,
+              spot: { x: 46, bottom: -34, height: 112 },
+            },
+          ],
+          bubbles: [
             {
               who: "cragmuff",
               line: "story.ch1.hmph",
-              left: 76,
-              right: 3,
-              top: 36,
-              at: 3600,
+              left: 70,
+              right: 8,
+              top: 14,
+              at: 900,
             },
           ],
         },

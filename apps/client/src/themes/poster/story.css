@@ -209,6 +209,10 @@
   position: absolute;
   inset: 0;
 }
+/* What a held thing's length is measured by (spot-width.ts). */
+:root[data-ui="poster"] .story-comic .sc-shot {
+  container-type: size;
+}
 :root[data-ui="poster"] .story-comic .sc-live {
   position: absolute;
   inset: 0;
@@ -479,10 +483,9 @@
   font: 800 14px / 1.2 var(--font-body);
   letter-spacing: 0;
   --btn-tracking: 0;
-  /* A long one takes a second line sooner than lose its ends. */
+  /* A long reply (Spanish, Vietnamese, at 667) takes two even lines. */
   white-space: normal;
   text-wrap: balance;
-  text-align: start;
 }
 :root[data-ui="poster"]
   .ui-btn:is([data-comic="reply"], [data-opening="reply"])::before {

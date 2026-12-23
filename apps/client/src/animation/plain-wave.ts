@@ -1,6 +1,6 @@
 /**
  * One friendly wave for everyone, drawn from the shape alone
- * (AnimationPose.plain): a shadow that says hi in a story comic. A
+ * (AnimationPose.noEffects): a shadow that says hi in a story comic. A
  * champion's own entrance won't do there: one hides, one flies off, and
  * none of them has to look like waving.
  */

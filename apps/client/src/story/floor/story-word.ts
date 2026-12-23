@@ -42,7 +42,7 @@ export interface StoryWord {
 }
 
 /** What it needs of the battle scene. */
-interface WordScene {
+export interface WordScene {
   callouts: CalloutBoard;
   aimView?: CameraView;
   scale: CalloutStage;

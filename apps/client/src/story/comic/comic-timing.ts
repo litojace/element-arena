@@ -233,7 +233,7 @@ export function facingAt(a: ComicActor, ms: number): Facing {
 export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
 /** How much of an Echo shows: any, and one that has sat there for ages. */
-export const ECHO_ALPHA = 0.58,
+export const ECHO_ALPHA = 0.65,
   OLD_ECHO_ALPHA = 0.82;
 /** How dark a silhouette lies on its wall. */
 const SILHOUETTE_ALPHA = 0.66;

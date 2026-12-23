@@ -314,8 +314,26 @@ opening out of that fight (`carried`) opens on the second (`opensAt`,
   are whole arena entrances and finales. A mood on `idle` says it.
 - **A close panel** moves the camera to a figure (`zoom` 1.5 to 2), which
   stays where it stood, so its place comes nearer with it.
+- **Feet on one line** (owner, 22 Dec). Figures in one row share one
+  `spot.bottom`, at a height that leaves room for "you"'s name: lift the row,
+  never one figure. A second row is at least 4 % away, and smaller if it is
+  further back. Read the backdrop's `floor` first (`backdrops/backdrop.ts`: its
+  eye line, where the floor ends, the foot of each pillar), and give a new
+  backdrop one. A figure that is up on something says so (`on: "the step"`).
+  `tests/visual/comic-feet.ts` checks every page at rest; look at walks
+  yourself.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
+
+## Held between two figures
+
+A figure's size follows the panel's height, but two figures stand apart by its
+width, so a thing held between them fits one panel shape only. Give its spot a
+`width`, in percent of the panel's width: how far apart they stand, middle to
+middle, and `x` halfway (the Storm Twins' ribbon). Their arms grow with its
+height, so say how far those reach toward each other as `inset`, in percent of
+the panel's height: the thing stops that far in from each end
+(`spot-width.ts`). List it before them, so they stand over its ends.
 
 ## Filming a comic
 
@@ -365,7 +383,7 @@ for free:
   image a page holds is a small document, and Chromium looks after each of
   them at every task: 6 µs a task with none, 960 µs with 1,000. The finale
   loaded up to 1,000 (a head, an arm, each pair of eyes). This was nearly
-  all of it.
+  all of it: the opening went from 9.0 to 1.5 s, the evening to 5 to 6 s.
   Never load a comic's art as one SVG image a part.
 - **A figure is painted as big as its panels show it** (`painted-size.ts`),
   and a view of it nobody sees at its smallest.

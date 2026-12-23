@@ -29,6 +29,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { LATE_WASH, NIGHT_WASH, washOver } from "./light-wash";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { column, fallenDrum, masonryAt } from "./stonework";
@@ -63,10 +64,7 @@ const LIGHT = {
       [126, 128, 170],
       [250, 178, 112],
     ],
-    wash: [
-      [255, 208, 156],
-      [214, 146, 124],
-    ],
+    wash: LATE_WASH,
     sun: { col: [255, 186, 96], a: 0.5 },
     dust: 0.12,
   },
@@ -75,10 +73,7 @@ const LIGHT = {
       [18, 26, 58],
       [52, 72, 120],
     ],
-    wash: [
-      [96, 122, 188],
-      [60, 78, 138],
-    ],
+    wash: NIGHT_WASH,
     dust: 0,
     stars: true,
   },
@@ -320,7 +315,7 @@ function floor(c: Ctx) {
     pebble(c, r() * W, H * (0.72 + r() * 0.27), 2 + r() * 5, 600 + i);
 }
 
-/** What the fight knocked over, outside where the cast stands. */
+/** What the fight knocked over, its feet behind the cast's (ARENA_BACKDROPS). */
 function ruins(c: Ctx) {
   column(c, TALL_COLUMN);
   column(c, {
@@ -332,22 +327,10 @@ function ruins(c: Ctx) {
     broken: true,
   });
   column(c, { x: W * 0.8, y: H * 0.81, h: 260, r: 62, seed: 33, broken: true });
-  fallenDrum(c, W * 0.735, H * 0.84, 170, 50, 34);
+  fallenDrum(c, W * 0.735, H * 0.79, 160, 45, 34);
   rock(c, W * 0.25, H * 0.86, 26, 35);
   rock(c, W * 0.69, H * 0.79, 20, 36);
   rock(c, W * 0.77, H * 0.9, 30, 37);
-}
-
-/** The time of day, over all of it. */
-function wash(c: Ctx, light: ArenaLight) {
-  c.save();
-  c.globalCompositeOperation = "multiply";
-  const g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, css(light.wash[0]));
-  g.addColorStop(1, css(light.wash[1]));
-  c.fillStyle = g;
-  c.fillRect(0, 0, W, H);
-  c.restore();
 }
 
 const place = (light: ArenaLight) => (c: Ctx) => {
@@ -355,7 +338,7 @@ const place = (light: ArenaLight) => (c: Ctx) => {
   wall(c);
   floor(c);
   ruins(c);
-  wash(c, light);
+  washOver(c, light.wash);
   sky(c, light);
   if (light.sun)
     bloom(c, W * 0.06, H * 0.2, W * 0.5, H * 0.75, light.sun.col, light.sun.a);

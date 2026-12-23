@@ -36,6 +36,7 @@ import { paintRaidParty } from "./raid-party";
 import { raidContributions } from "./raid-presentation";
 import { paintRaidHud, raidHudView } from "./raid-hud";
 import { paintFloorHud, showsFloorHud } from "./story/floor/floor-hud";
+import { watchCallout } from "./battle/callout-cover";
 import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
 import { storyLine } from "./story/story-lines";
 import { closeScene } from "./story/story-shot";
@@ -119,10 +120,10 @@ export { portraitAvatar } from "./portraits";
 /** The result whose saved progress was already fetched, per overlay. */
 const resultProgress = new WeakMap<HTMLElement, string>();
 /** The raid's own HUD, or a story floor game's in its place. */
-const paintBattleHud = (hud: HTMLElement, state: Snapshot, me: Fighter) =>
-  showsFloorHud(state)
-    ? paintFloorHud(hud, state)
-    : paintRaidHud(hud, raidHudView(state, me));
+function paintBattleHud(hud: HTMLElement, state: Snapshot, me: Fighter) {
+  if (showsFloorHud(state)) paintFloorHud(hud, state);
+  else if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
+}
 /**
  * The boss's name over its briefing, with the run's trait ("Ancient
  * Cragmuff"). A story stage's Keeper has none, but in an Encore.

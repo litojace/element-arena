@@ -78,8 +78,8 @@ describe("a comic's figures", () => {
   });
 
   // The sprout's panel, 22 Dec: the camera tilted up and "YOU" slid off the
-  // panel's foot.
-  it("keeps each name under a fighter inside the panel where the camera rests", () => {
+  // panel's foot. Chapter 2's pearls: cut in half until the camera drew back.
+  it("keeps each name under a fighter inside the panel, first shot to last", () => {
     // story.css, .sc-you: its foot this far under the feet (1.3em of 12 px
     // and 8 px), in percent of the shortest panel (247 px, at 667×375), and
     // never under 4.5% before the camera.
@@ -87,15 +87,20 @@ describe("a comic's figures", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
         if (!a.tag) continue;
-        const foot = throughCamera(
-          {
-            x: a.spot.x,
-            y: 100 - Math.max(4.5, a.spot.bottom - UNDER_FEET),
-          },
-          { width: 100, height: 100 },
-          cameraOf(panel).to,
-        );
-        expect(foot.y, `${at}: ${a.who}'s name`).toBeLessThan(99.5);
+        const { from, to } = cameraOf(panel);
+        for (const [shot, camera] of Object.entries({ from, to })) {
+          const foot = throughCamera(
+            {
+              x: a.spot.x,
+              y: 100 - Math.max(4.5, a.spot.bottom - UNDER_FEET),
+            },
+            { width: 100, height: 100 },
+            camera,
+          );
+          expect
+            .soft(foot.y, `${at}: ${a.who}'s name, ${shot}`)
+            .toBeLessThan(99.5);
+        }
       }
   });
 

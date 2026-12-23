@@ -47,7 +47,7 @@ export const CHAPTER_1_ACORN: Comic = {
               who: "acorn",
               pose: "idle",
               mood: "happy",
-              spot: { x: 75, bottom: 15, height: 23 },
+              spot: { x: 75, bottom: 17, height: 23 },
             },
           ],
           // Up past the camera, and gone.
@@ -149,7 +149,7 @@ export const CHAPTER_1_ACORN: Comic = {
               mood: "happy",
               facing: "left",
               has: { picture: "acorn-card", x: 0, up: 98, width: 74, tilt: -3 },
-              spot: { x: 52, bottom: 11, height: 21 },
+              spot: { x: 52, bottom: 14, height: 21 },
             },
             {
               who: "you",
@@ -208,7 +208,7 @@ export const CHAPTER_1_ACORN: Comic = {
               mood: "happy",
               facing: "right",
               has: { picture: "acorn-card", x: 0, up: 98, width: 74, tilt: 3 },
-              spot: { x: 38, bottom: 16, height: 28 },
+              spot: { x: 38, bottom: 17, height: 28 },
             },
           ],
           bubbles: [
@@ -219,6 +219,65 @@ export const CHAPTER_1_ACORN: Comic = {
               right: 6,
               top: 8,
               at: 400,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Whatever you said, it is yours to carry now.
+      id: "for-them",
+      panels: [
+        {
+          backdrop: "vale-medium",
+          width: 1,
+          ms: 3400,
+          cues: [{ at: 500, cue: "mm" }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.08 },
+            to: { x: 1, y: 0, zoom: 1.13 },
+            ms: 3400,
+          },
+          actors: [
+            {
+              who: "plod",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 76, bottom: 16.5, height: 30 },
+            },
+            {
+              who: "acorn",
+              pose: "idle",
+              mood: "happy",
+              facing: "left",
+              beats: [{ at: 600, pose: "victory" }],
+              spot: { x: 55, bottom: 16.5, height: 21 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              has: {
+                picture: "acorn-card",
+                x: 16,
+                up: -3,
+                width: 46,
+                tilt: 4,
+                tucked: true,
+              },
+              spot: { x: 25, bottom: 16.5, height: 40 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "plod",
+              line: "story.ch1.acorn.forThem",
+              left: 46,
+              right: 4,
+              top: 8,
+              at: 500,
             },
           ],
         },
@@ -241,7 +300,7 @@ export const CHAPTER_1_ACORN: Comic = {
           props: [
             {
               picture: "camp-whistle",
-              spot: { x: 60, bottom: 16.8, height: 9.0 },
+              spot: { x: 60, bottom: 18.8, height: 9.0 },
               front: true,
             },
           ],
@@ -253,7 +312,7 @@ export const CHAPTER_1_ACORN: Comic = {
               mood: "focus",
               moods: [{ at: 2700, mood: "happy" }],
               beats: [{ at: 250, pose: "basic" }],
-              spot: { x: 60, bottom: 13, height: 30 },
+              spot: { x: 60, bottom: 15, height: 30 },
             },
             {
               who: "you",
@@ -318,7 +377,7 @@ export const CHAPTER_1_ACORN: Comic = {
           props: [
             {
               picture: "camp-whistle",
-              spot: { x: 41, bottom: 15.6, height: 8.4 },
+              spot: { x: 41, bottom: 16.6, height: 8.4 },
               front: true,
             },
           ],
@@ -343,7 +402,7 @@ export const CHAPTER_1_ACORN: Comic = {
               who: "cocoa",
               pose: "idle",
               facing: "right",
-              spot: { x: 40, bottom: 12, height: 28 },
+              spot: { x: 40, bottom: 13, height: 28 },
             },
           ],
           bubbles: [

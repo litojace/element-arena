@@ -10,10 +10,13 @@ import type { ColiseumView } from "./vale-land";
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
 
-/** How the square sees the Coliseum: close behind it, its gate open. */
+/**
+ * How the square sees the Coliseum: far off past the last houses (a tunnel, a
+ * climb and a canyon away), its gate open.
+ */
 export const SQUARE_COLISEUM: { x: number; view: ColiseumView } = {
   x: W * 0.575,
-  view: { k: 2.4, far: 0.14, gate: "open", dust: 0.25 },
+  view: { k: 1.05, far: 0.3, gate: "open", dust: 0.2 },
 };
 
 /** Six houses: three a side, the nearest at the frame's sides. */
