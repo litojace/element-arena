@@ -99,9 +99,10 @@ export const CHAPTER_6_TERRACE: Comic = {
             },
             {
               who: "lumiwick",
+              // Right of its flame, so that the tail never lies on it.
               line: "story.ch6.terrace.soup",
-              left: 24,
-              right: 12,
+              left: 58,
+              right: 2,
               top: 26,
               at: 3000,
             },
