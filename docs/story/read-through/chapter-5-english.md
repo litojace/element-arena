@@ -472,10 +472,10 @@ The drawn page: Halcyra looks east.
 
 Over your shoulder. You put it together.
 
-| Key                          | Who   | English                   | Mark |
-| ---------------------------- | ----- | ------------------------- | ---- |
-| `story.ch5.shade.grayStripe` | you ▸ | I saw one. A gray stripe. | new  |
-| `story.ch5.shade.whatKind`   | you ▸ | What kind of smudge?      | new  |
+| Key                          | Who   | English                             | Mark |
+| ---------------------------- | ----- | ----------------------------------- | ---- |
+| `story.ch5.shade.grayStripe` | you ▸ | I saw a rainbow with a gray stripe. | new  |
+| `story.ch5.shade.whatKind`   | you ▸ | What kind of smudge?                | new  |
 
 ### `a-gray-one` · **NEW**
 

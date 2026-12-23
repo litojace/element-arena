@@ -152,7 +152,7 @@ export const storyC5 = {
     "Prismell. It polishes a whole shell. Every single day.",
   "story.ch5.shade.scaredOfASmudge":
     "Nobody does that unless they're scared of a smudge.",
-  "story.ch5.shade.grayStripe": "I saw one. A gray stripe.",
+  "story.ch5.shade.grayStripe": "I saw a rainbow with a gray stripe.",
   "story.ch5.shade.whatKind": "What kind of smudge?",
   "story.ch5.shade.aGrayOne":
     "A gray one! The stripe on the hedge! THAT was the smudge!",
