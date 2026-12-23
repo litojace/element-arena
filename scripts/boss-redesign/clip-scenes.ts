@@ -147,6 +147,26 @@ export const SCENES: Record<string, Scene> = {
       [470, 400],
     ],
   },
+  "inkpurr-tell": {
+    ...INKPURR,
+    words:
+      "He drifts into the lantern light, across from a copy, and out again",
+    seconds: 6,
+    health: 0.9,
+    beats: [],
+    phone: { width: 667, height: 375 },
+    from: [1000, 240],
+    raiders: [
+      [1100, 425],
+      [1270, 410],
+    ],
+    drifts: { to: [1175, 210], leaves: 0.6, returns: 4.2 },
+    copies: [
+      [1365, 210],
+      [1010, 60],
+    ],
+    near: { x: 240, y: 50, width: 255, height: 190 },
+  },
   "inkpurr-warnings": {
     ...INKPURR,
     words: "The last chapter: a curse, then a pulse",

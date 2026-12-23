@@ -15,6 +15,7 @@
  * twin. Like the floor, depth is drawn at 0.65 (world-art.ts).
  */
 import { nextFacing, turnToward, type Phase } from "./boss-vector-grumble";
+import { holdingArm } from "./boss-redesign/twins/hold";
 import type { TwinBuild, TwinStage } from "./boss-redesign/twins/skeleton";
 import {
   makeFace,
@@ -184,6 +185,8 @@ export interface TwinPose {
   alpha: number;
   stars: boolean;
   exposed: number;
+  /** It holds on to something at its right (1) or left (-1): TWIN_HOLD, in boss-redesign/twins/hold.ts. */
+  holds?: 1 | -1;
   /** A redesign's temper: its chapter, how far that shows, and whether its extras move. */
   phase?: number;
   turned?: number;
@@ -394,6 +397,18 @@ export function twinTurn(
 export interface TwinPlacement extends FacePlacement {
   glow?: boolean;
 }
+/** Where round the rim today's tentacle `j` hangs, the twin turned by `yaw`. */
+const roundRim = (j: number, yaw: number) => (j / TENTACLES) * TAU + 0.3 + yaw;
+const TENTACLES = 6;
+/** The middle of its curl, in today's tentacle's own drawing (tentPiece). */
+const TENT_CURL = { x: 13, y: 50 };
+/** Which of today's tentacles reaches farthest to a side. */
+function farthest(way: number, yaw: number) {
+  const out = (j: number) => way * Math.sin(roundRim(j, yaw));
+  let best = 0;
+  for (let j = 1; j < TENTACLES; j++) if (out(j) > out(best)) best = j;
+  return best;
+}
 /** How today's twins lay what hangs behind their bell and stands on it. */
 const TODAY: TwinBuild = {
   face: (twin, head, expr) => TWIN_FACES[twin].face(head, expr),
@@ -408,8 +423,14 @@ const TODAY: TwinBuild = {
       dz: -9,
     });
     // tentacles: six round the rim, hanging under the bell, curling outward
-    for (let j = 0; j < 6; j++) {
-      const a = (j / 6) * TAU + 0.3 + hy;
+    const holder = q.holds && farthest(q.holds, hy - q.yaw);
+    for (let j = 0; j < TENTACLES; j++) {
+      if (q.holds && j === holder) {
+        const { u, v, rot } = holdingArm(q, q.holds, TENT_CURL);
+        raw(`tent${j}`, `${pre}_tent`, u, v, { rot, sx: q.holds, dz: -2.5 });
+        continue;
+      }
+      const a = roundRim(j, hy);
       const rx = Math.sin(a) * 0.62 * A,
         rz = Math.cos(a);
       const sway = Math.sin(t * 2.4 + j * 1.3 + twin) * 0.16;

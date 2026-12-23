@@ -43,6 +43,8 @@ export interface Scene {
   drifts?: { to: [number, number]; leaves: number; returns: number };
   /** Inkpurr's: these all through, and it stands where it's told too. */
   copies?: [number, number][];
+  /** The phone it is filmed on, if not the usual one. */
+  phone?: { width: number; height: number };
   /** Also filmed from near: this part of the phone's screen, three times as large. */
   near?: { x: number; y: number; width: number; height: number };
 }

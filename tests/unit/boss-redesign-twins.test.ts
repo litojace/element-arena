@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  TWIN_FLOAT,
   twinPlacements,
   twinPose,
   type TwinCue,
@@ -18,8 +19,12 @@ import {
   SPAN,
 } from "../../apps/client/src/boss-redesign/twins/face";
 import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
+import { TWIN_HOLD } from "../../apps/client/src/boss-redesign/twins/hold";
+import {
+  curlAt,
+  jointAt,
+} from "../../apps/client/src/boss-redesign/twins/tentacle";
 import { LEAPS } from "../../apps/client/src/boss-redesign/twins/parts";
-import { bellOf } from "../../apps/client/src/boss-redesign/twins/shape";
 import { AT_REST, MOVES } from "../../scripts/boss-redesign/page/twins-moves";
 
 const STILL: TwinCue = { ...AT_REST, clock: 1 };
@@ -190,6 +195,48 @@ describe("the twins' anger", () => {
         // Beside an eye or the mouth it looks shot from there.
         if (from.x > 0) expect(from.y < -10 || from.y > 20, key).toBe(true);
       }
+  });
+
+  it("holds on with one arm, its curl still while the body bobs, in either drawing", () => {
+    const TENT_CURL = { x: 13, y: 50 };
+    for (const { twin, pre, name } of TWINS)
+      for (const holds of [1, -1] as const)
+        for (const yaw of [0, holds * 0.8, holds * 1.57])
+          for (let clock = 0; clock < 6; clock += 0.31)
+            for (const build of [undefined, TWINS_A.build]) {
+              const pose = twinPose({ ...STILL, twin, clock }),
+                lay = () =>
+                  twinPlacements(pose, yaw, twin, undefined, build).placements,
+                free = lay().map(({ key }) => key);
+              pose.holds = holds;
+              const placed = lay(),
+                said = `${name} ${build ? "new" : "today"} ${holds} ${clock}`;
+              // The same images: one of them only hangs elsewhere.
+              expect(placed.map(({ key }) => key).sort()).toEqual(free.sort());
+              const curls = placed
+                .filter(({ key }) => /^tent\d+(tail)?$/.test(key))
+                .map(({ piece, x, y, rot, sx, sy }) => {
+                  const joint = jointAt(pre, "long"),
+                    tip = curlAt(pre, "long"),
+                    own = !build
+                      ? TENT_CURL
+                      : piece.includes("long")
+                        ? { x: tip.x - joint.x, y: tip.y - joint.y }
+                        : { x: 0, y: 0 },
+                    [a, b] = [own.x * sx, own.y * sy];
+                  return Math.hypot(
+                    x +
+                      a * Math.cos(rot) -
+                      b * Math.sin(rot) -
+                      holds * TWIN_HOLD.x,
+                    y +
+                      a * Math.sin(rot) +
+                      b * Math.cos(rot) -
+                      (TWIN_HOLD.y - TWIN_FLOAT),
+                  );
+                });
+              expect(Math.min(...curls), said).toBeLessThan(0.01);
+            }
   });
 
   it("gives a bolt another shape each time it leaps", () => {

@@ -116,6 +116,8 @@ const pointAt = (pre: Pre, reach: Reach, s: number): Pt & { r: number } => {
 /** Where the tail hangs from the root. */
 export const jointAt = (pre: Pre, reach: Reach): Pt =>
   pointAt(pre, reach, JOINT);
+/** The middle of the curl it ends in. */
+export const curlAt = (pre: Pre, reach: Reach): Pt => pointAt(pre, reach, 1);
 /**
  * Where a half melts into the other, in its own space: the line round the
  * ball they share, only where it would cross the tentacle.

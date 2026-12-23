@@ -3,10 +3,11 @@ import { headView } from "../../boss-vector-face";
 import type { TwinExpr } from "../../boss-vector-twins";
 import { clamp, lerp, smooth } from "../kit/color";
 import { risen, roundOf, type Riser } from "../kit/riser";
+import { holdingArm } from "./hold";
 import type { TwinBuild, TwinStage } from "./skeleton";
 import { slideOf, type Pre } from "./shape";
 import { CHAPTERS, type Chapter } from "./temper";
-import { halvesOf, jointAt, type Reach } from "./tentacle";
+import { curlAt, halvesOf, jointAt, type Reach } from "./tentacle";
 import { ARCS, VEINS } from "./veins";
 
 const PRE: Pre[] = ["fz", "ck"];
@@ -49,22 +50,31 @@ function tentacles(stage: TwinStage) {
     stretch = 1 - 0.18 * Math.max(0, q.droop) + 0.12 * Math.max(0, -q.droop);
   TENTACLES.forEach(({ across, reach, lean, back }, j) => {
     const way = Math.sign(across),
+      holds = reach === "long" && way === q.holds,
       sway = Math.sin(q.clock * 2.4 + j * 1.3 + twin),
       late = Math.sin(q.clock * 2.4 + j * 1.3 + twin - 0.9),
-      rot =
-        -way * (lean + q.spread * 0.8 - q.droop * 0.18) + sway * 0.09 + stream,
-      curl = -way * q.spread * 0.5 + late * 0.17 + stream * 0.5,
+      root = holds
+        ? holdingArm(q, q.holds!, curlAt(pre, reach))
+        : {
+            u: across,
+            v: ROOT,
+            rot:
+              -way * (lean + q.spread * 0.8 - q.droop * 0.18) +
+              sway * 0.09 +
+              stream,
+          },
+      curl = holds ? 0 : -way * q.spread * 0.5 + late * 0.17 + stream * 0.5,
+      tall = holds ? 1 : stretch,
       joint = jointAt(pre, reach),
-      [x, y] = [joint.x * way * q.squash, (joint.y * stretch) / q.squash],
-      [c, s] = [Math.cos(rot), Math.sin(rot)],
-      root = { u: across, v: ROOT, rot },
+      [x, y] = [joint.x * way * q.squash, (joint.y * tall) / q.squash],
+      [c, s] = [Math.cos(root.rot), Math.sin(root.rot)],
       at = {
         root,
         whole: root,
         tail: {
-          u: across + x * c - y * s,
-          v: ROOT + x * s + y * c,
-          rot: rot + curl,
+          u: root.u + x * c - y * s,
+          v: root.v + x * s + y * c,
+          rot: root.rot + curl,
         },
       };
     mooded(stage, ({ mood }, alpha, was) => {
@@ -78,7 +88,7 @@ function tentacles(stage: TwinStage) {
           {
             rot,
             sx: way,
-            sy: stretch,
+            sy: tall,
             alpha,
             dz: (back ? -5 : -3) + j * 0.01 + (half === "tail" ? 0.004 : 0),
           },

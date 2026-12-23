@@ -1,4 +1,5 @@
-// A boss's fight in its own raid on a phone (844 × 390), today's drawing
+// A boss's fight in its own raid on a phone (844 × 390 unless its
+// scene says), today's drawing
 // beside the redesign's, from the running client and a real server arena, cut
 // to the fight. Time stands still between frames, so it plays at a phone's 30 frames
 // a second however slow this machine is (as scripts/ult-video does).
@@ -20,6 +21,7 @@ import type { playRaid, Scene } from "./page/raid-clip";
 
 const [, , out, asked, look = "a", moments] = process.argv;
 const FPS = 30;
+const PHONE = { width: 844, height: 390 };
 const SCALE = 2;
 const NEAR = 3;
 /** The part of the phone's screen the fight is in, clear of the controls. */
@@ -66,8 +68,7 @@ async function film(name: string, look: string) {
   mkdirSync(dir, { recursive: true });
   await withPage(
     {
-      width: 844,
-      height: 390,
+      ...(SCENES[name].phone ?? PHONE),
       scale: SCENES[name].near ? NEAR : SCALE,
       phone: true,
       base: HARNESS,

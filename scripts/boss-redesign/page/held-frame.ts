@@ -14,7 +14,11 @@ const withInside = (list: Shown[]): Shown[] =>
 export function holdFrame(game: any) {
   game.loop.sleep();
   let shown = true;
-  const step = () => game.step(game.loop.time, 0);
+  const step = () => {
+    // Its pieces are laid once a frame, by this count: at the same one they'd pile up.
+    game.loop.frame++;
+    game.step(game.loop.time, 0);
+  };
   // Until what eases from frame to frame has come to rest.
   for (let i = 0; i < SETTLES; i++) step();
   const shadows = game.scene
