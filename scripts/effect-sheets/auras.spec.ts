@@ -1,7 +1,8 @@
 /**
  * The auras, sold and earned, worn (README.md, "Auras"): in a match on COURT at three
- * moments, in the Lobby, on the Shop's stage and on its card. ONLY picks some;
- * SHOTS=match,lobby,shop,wardrobe,plaza picks where (the Plaza: seven players at
+ * moments, in the Lobby, on the Shop's stage and its card, and on an earned one's
+ * card (SHOTS=card). ONLY picks some;
+ * SHOTS=match,lobby,shop,card,wardrobe,plaza picks where (the Plaza: seven players at
  * once).
  * SHOTS=wearers: each of WEARERS (champion or champion:skin) in a match from
  * the front, the side and the back. CHAMPION and PET=<pet skin> pick
@@ -11,7 +12,12 @@ import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
-import { openLobby, openPlaza } from "../../tests/visual/helpers";
+import {
+  RAID_COSMETICS,
+  type RaidCosmetic,
+} from "../../packages/shared/src/raid";
+import { seasonTheme } from "../../packages/shared/src/journey";
+import { openLobby, openPlaza, openRaidHall } from "../../tests/visual/helpers";
 import { shopServer, taking } from "../../tests/visual/shop-server";
 import { ONLY, SOLD, wornAuras } from "./aura-list";
 import { clearLane, FPS, onPage, openMatch, seat, step } from "./stage";
@@ -107,6 +113,31 @@ if (SHOTS.includes("wearers"))
         await page.context().close();
       });
 
+/** The card of an aura players earn, where a tap on it opens. */
+async function openCard(page: Page, id: string) {
+  const raid = RAID_COSMETICS[id as RaidCosmetic];
+  if (raid) {
+    await openRaidHall(page);
+    await page.click(`[data-raid-card="${raid.boss}"]`);
+    await page.click('[data-ui-raid-tab="rewards"]');
+    await page.click(`[data-raid-reward="${id}"]`);
+  } else {
+    await page.click("#lobby-journey");
+    const tab = id.startsWith("season-") ? "season" : "levels";
+    await page.click(`[data-ui-jtab="${tab}"]`);
+    await page.click(`[data-journey-item="${id}"]`);
+  }
+}
+/** A month of the season an aura is from, for the Journey to show it. */
+const seasonOf = (id: string) =>
+  ["2026-09", "2026-10", "2026-11", "2026-12"].find((month) =>
+    id.startsWith(`season-${seasonTheme(month)}-`),
+  );
+/** Where only one kind of aura is found. */
+const FOUND: Record<string, (id: string) => boolean> = {
+  shop: (id) => SOLD.includes(id),
+  card: (id) => !SOLD.includes(id),
+};
 /** How each menu is reached from the Lobby, with the aura `id` on its stage. */
 const MENUS: Record<string, (page: Page, id: string) => Promise<void>> = {
   lobby: async () => {},
@@ -114,6 +145,7 @@ const MENUS: Record<string, (page: Page, id: string) => Promise<void>> = {
     await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
     await page.click('[data-fit-slot="aura"]');
   },
+  card: openCard,
   shop: async (page, id) => {
     await page.click('.lobby-rail [data-lobby-action="shop"]');
     await page.click("[data-ui-section=collections]");
@@ -125,7 +157,7 @@ const MENUS: Record<string, (page: Page, id: string) => Promise<void>> = {
 for (const [where, open] of Object.entries(MENUS).filter(([w]) =>
   SHOTS.includes(w),
 ))
-  for (const id of auras.filter((id) => where !== "shop" || SOLD.includes(id)))
+  for (const id of auras.filter(FOUND[where] ?? (() => true)))
     test(`${where}: ${id}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: VIEW,
@@ -139,6 +171,7 @@ for (const [where, open] of Object.entries(MENUS).filter(([w]) =>
         raids: { cosmetics: [id] },
         cleared: [CHAMPION],
         loadout: { aura: id },
+        season: seasonOf(id),
         ...(process.env.PET ? taking(process.env.PET) : {}),
       });
       await page.addInitScript(

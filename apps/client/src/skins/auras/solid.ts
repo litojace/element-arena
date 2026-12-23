@@ -1,5 +1,12 @@
 import { lerpColor } from "../fx-timing";
-import { shape, spot, type AuraStage, type G, type Pt } from "./aura-kit";
+import {
+  drawsTriangles,
+  shape,
+  spot,
+  type AuraStage,
+  type G,
+  type Pt,
+} from "./aura-kit";
 
 /**
  * Solid things that go round the fighter (docs/shop-auras.md, "Solid
@@ -187,14 +194,18 @@ export function solidFaces(
   { corners, faces }: Solid,
   matter: Matter | ((face: number) => Matter),
 ) {
-  const placed = corners.map(at);
+  const placed = corners.map(at),
+    of = (face: number) =>
+      typeof matter === "function" ? matter(face) : matter;
+  // A 2D canvas leaves a hairline between two faces: something under it.
+  if (!drawsTriangles(g)) shape(g, hull(placed), of(0).base);
   faces.forEach((face, i) => {
     const pts = face.corners.map((c) => placed[c]);
     let area = 0;
     for (let n = 2; n < pts.length; n++)
       area += turned(pts[0], pts[n - 1], pts[n]);
     if (area >= -0.05) return;
-    const m = typeof matter === "function" ? matter(i) : matter,
+    const m = of(i),
       k = light(face.normal);
     shape(
       g,

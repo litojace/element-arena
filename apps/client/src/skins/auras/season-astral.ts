@@ -1,6 +1,5 @@
 import { lerpColor, mix } from "../fx-timing";
 import {
-  circle,
   cutAt,
   flatRing,
   floorShade,
@@ -18,7 +17,6 @@ import {
   turnAt,
   type AuraStage,
   type G,
-  type Pt,
 } from "./aura-kit";
 import {
   slab,
@@ -28,6 +26,7 @@ import {
   type Corner3,
   type Matter,
 } from "./solid";
+import { bead, corners } from "./round";
 import { still } from "./still-part";
 
 /**
@@ -117,15 +116,6 @@ const LEGS: Limb[] = [
 ];
 const TAIL: Limb = [[-9.4, 0, 6.6], [-15.6, 0, -0.6], 2.3],
   MANE: Limb = [[3.6, 0, 7.6], [8.6, 0, 18.4], 2.6];
-/** Something round and small enough for six corners. */
-const bead = (g: G, p: Pt, r: number, color: number) =>
-  shape(
-    g,
-    SIX.map((c) => ({ x: p.x + c.x * r, y: p.y + c.y * r })),
-    color,
-  );
-const SIX = circle(6);
-
 function pony(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
@@ -193,20 +183,20 @@ function pony(s: AuraStage, i: number, a: number) {
 const platform = still((g, s) => {
   const { r, rim, hub, thick } = FLOOR,
     side = (h: number, out = r) =>
-      line((a) => spot(s, a, out, h), -0.02, Math.PI + 0.02, 12);
+      line((a) => spot(s, a, out, h), -0.02, Math.PI + 0.02, corners(g, 12));
   floorShade(s, r, 0.42);
   strip(g, side(-1.8, r + 1), side(0), INK);
   strip(g, side(-0.4), side(thick), SKIRT);
-  flatRing(g, s, [r - 0.6, r + 1.2], thick, INK, { n: 22 });
-  flatRing(g, s, [rim - 0.4, r], thick, GOLD.base, { n: 22 });
+  flatRing(g, s, [r - 0.6, r + 1.2], thick, INK, { n: corners(g, 22) });
+  flatRing(g, s, [rim - 0.4, r], thick, GOLD.base, { n: corners(g, 22) });
   flatRing(g, s, [rim + 1.4, r - 0.6], thick, GOLD.lit, {
     from: 0.95 * Math.PI,
     to: 1.7 * Math.PI,
-    n: 7,
+    n: corners(g, 7),
   });
   shape(
     g,
-    line((a) => spot(s, a, hub + 0.4, thick), 0, TAU, 16).slice(1),
+    line((a) => spot(s, a, hub + 0.4, thick), 0, TAU, corners(g, 16)).slice(1),
     STRIPE.dark,
   );
 });

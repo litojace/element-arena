@@ -15,6 +15,7 @@ import {
   type G,
   type Pt,
 } from "./aura-kit";
+import { corners } from "./round";
 import {
   loft,
   solidFaces,
@@ -65,7 +66,9 @@ const TRAIL = {
 const WET = 15;
 function trail(s: AuraStage, head: number) {
   const g = s.back,
-    { r, wide, long, steps } = TRAIL,
+    { r, wide, long } = TRAIL,
+    steps = corners(g, TRAIL.steps),
+    wet = corners(g, WET),
     // It narrows to nothing behind.
     broad = (k: number) => wide * Math.min(1, (1 - k) * 1.9) ** 0.8,
     at = (across: number, h: number) =>
@@ -91,8 +94,8 @@ function trail(s: AuraStage, head: number) {
     ),
   );
   // Wet still: a line of light along it, to a point.
-  const [upper, lower] = [0.8, 0.7].map((k) => at(k, 1.4).slice(0, WET));
-  strip(g, upper, [...lower.slice(0, -1), upper[WET - 1]], 0xffffff, 0.7);
+  const [upper, lower] = [0.8, 0.7].map((k) => at(k, 1.4).slice(0, wet));
+  strip(g, upper, [...lower.slice(0, -1), upper[wet - 1]], 0xffffff, 0.7);
 }
 
 /** The shell: a brilliant standing on its edge, `u` along the snail. */
