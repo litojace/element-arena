@@ -32,8 +32,9 @@ export interface Stance {
   /** Its body near the ground, left to right: a shell or a belly over its feet. */
   low: { left: number; right: number };
 }
-/** What is this near its lowest point, a share of its height, is its feet. */
-const FEET_SHARE = 0.04;
+/** What is this near its lowest point, a share of its height, is its feet:
+ *  the higher up, the less. */
+const FEET_SHARE = 0.08;
 /** And this near, its body near the ground. */
 const LOW_SHARE = 0.35;
 
@@ -129,24 +130,27 @@ export function figureBox(
 
 /** Where the solid pixels of rows `from` to `to` lie: their middle, and how
  *  far each side an even row of them would reach. (A lone toe, a staff's tip
- *  or a tail hardly moves it.) */
+ *  or a tail hardly moves it.) `counts`: how much a row's pixels count. */
 function spanOf(
   data: Uint8ClampedArray,
   width: number,
   { left, right }: PixelBox,
   from: number,
   to: number,
+  counts: (y: number) => number = () => 1,
 ) {
   let count = 0,
     sum = 0,
     squares = 0;
-  for (let y = from; y < to; y++)
+  for (let y = from; y < to; y++) {
+    const each = counts(y);
     for (let x = left; x < right; x++) {
       if (data[(y * width + x) * 4 + 3] < SOLID_ALPHA) continue;
-      count++;
-      sum += x + 0.5;
-      squares += (x + 0.5) ** 2;
+      count += each;
+      sum += each * (x + 0.5);
+      squares += each * (x + 0.5) ** 2;
     }
+  }
   const middle = sum / count;
   const half = Math.sqrt(3 * Math.max(0, squares / count - middle ** 2));
   return { count, middle, left: middle - half, right: middle + half };
@@ -159,17 +163,23 @@ export function stanceOf(
   box: PixelBox,
 ): Stance {
   const tall = box.bottom - box.top;
-  const lowest = (share: number) =>
+  const lowest = (share: number, counts?: (y: number) => number) =>
     spanOf(
       data,
       width,
       box,
       Math.floor(box.bottom - Math.max(1, tall * share)),
       box.bottom,
+      counts,
     );
   const body = spanOf(data, width, box, box.top, box.bottom);
-  const feet = lowest(FEET_SHARE),
-    low = lowest(LOW_SHARE);
+  // (All or nothing by height, one wing's tip a hair under the other took
+  // the whole shadow to its side: Mystowl, 23 Dec.)
+  const deep = Math.max(1, tall * FEET_SHARE);
+  const feet = lowest(FEET_SHARE, (y) =>
+    Math.max(0, 1 - (box.bottom - 1 - y) / deep),
+  );
+  const low = lowest(LOW_SHARE);
   return {
     left: feet.left,
     right: feet.right,

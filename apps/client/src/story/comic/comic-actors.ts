@@ -9,6 +9,7 @@
  */
 import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
+import { lowestBob } from "../../animation/rig";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
@@ -266,6 +267,14 @@ export function poseFor(
   };
 }
 
+/** When a still's pose starts and ends: one that floats ends it at its lowest,
+ *  so that in its panel it bobs over its line, never through it. */
+function heldFor({ who, at }: PoseOrder) {
+  const soonest = 5000 + at * 1000;
+  const end = isGuest(who) ? soonest : lowestBob(who, soonest);
+  return { start: end - at * 1000, end };
+}
+
 /** Hold each rig still `at` seconds into its pose, as its own frames would. */
 export function holdStill(
   rig: ComicRig,
@@ -273,9 +282,8 @@ export function holdStill(
   x: number,
   y: number,
 ) {
-  const start = 5000;
+  const { start, end } = heldFor(order);
   if (!heldMove(order.pose)) rig.trigger(order.pose, start, TRIGGER_MS);
-  const end = start + order.at * 1000;
   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
     rig.render(
       {
