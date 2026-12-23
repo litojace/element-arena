@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Make the committed skin reference pictures (docs/loading-art-references/)
-from the full-size ones export-references.mjs writes: each is cropped to the
-fighter, made at most 512 px and saved as a 256-colour PNG (about 30 KB).
+Make the paintings' reference pictures light enough to commit: each PNG that
+references.ts wrote becomes a WebP of the same size and colors, and the PNG
+goes. (256-color PNGs were as light but dulled the reds and violets.)
 
-Usage: python3 scripts/loading-art/shrink-references.py <exported-folder>
+Usage: python3 scripts/loading-art/shrink-references.py [folder ...]
+       (default: docs/loading-art-references and docs/raid-splash-references)
 Needs Pillow (pip install pillow).
 """
 import sys
@@ -12,25 +13,25 @@ from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[2] / "docs/loading-art-references"
+DOCS = Path(__file__).resolve().parents[2] / "docs"
+DEFAULT = [DOCS / "loading-art-references", DOCS / "raid-splash-references"]
+QUALITY = 92
+
+
+def shrink(png: Path) -> None:
+    webp = png.with_suffix(".webp")
+    Image.open(png).convert("RGB").save(webp, quality=QUALITY, method=6)
+    print(f"{webp.name}: {webp.stat().st_size // 1024} KB")
+    png.unlink()
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
-        raise SystemExit(__doc__)
-    files = sorted(Path(sys.argv[1]).glob("*.png"))
+    folders = [Path(a) for a in sys.argv[1:]] or DEFAULT
+    files = [p for folder in folders for p in sorted(folder.glob("*.png"))]
     if not files:
-        raise SystemExit("no PNG pictures in " + sys.argv[1])
-    OUT.mkdir(parents=True, exist_ok=True)
-    for p in files:
-        img = Image.open(p).convert("RGBA")
-        img = img.crop(img.getbbox())
-        img.thumbnail((512, 512), Image.LANCZOS)
-        target = OUT / p.name
-        img.quantize(colors=256, method=Image.FASTOCTREE).save(
-            target, "PNG", optimize=True
-        )
-        print(f"{target.relative_to(OUT.parents[1])} {target.stat().st_size // 1024} KB")
+        raise SystemExit(f"no PNG pictures in {', '.join(map(str, folders))}")
+    for path in files:
+        shrink(path)
 
 
 if __name__ == "__main__":

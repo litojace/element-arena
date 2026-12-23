@@ -30,7 +30,7 @@ With it on, 90 unit tests are red, in about 25 files. Most pin today's bodies
 | Family                                                       | Files                         | Where it is used                                           | Made by                                                                                                 | Old              | State                                                                 |
 | ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
 | Fighter portraits, `public/assets/fighters/*/portrait.svg`   | 18, and 18 `selection.svg`    | Source of the website's creatures, the app icons and posts | `npx tsx scripts/export-fighters.ts`                                                                    | No               | Made                                                                  |
-| Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | Yes              | Next                                                                  |
+| Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | No               | Made (portraits)                                                      |
 | Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | Yes              | Recording                                                             |
 | Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Batch 2                                                               |
 | Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Batch 2                                                               |
@@ -117,3 +117,9 @@ Named only; nothing deleted.
 2. The package for the 20 paintings, and one trial of each kind by our own means.
 3. README and the website's phone, once the branch has main's screens.
 4. The app icons, as a proposal.
+
+## The paintings' package
+
+[pictures-2-0-paintings.md](pictures-2-0-paintings.md): the 20 prompts, with
+new references of the 32 skins and 7 bosses. The 13 loading scenes need the
+new bodies; the 7 raid splashes already show the 2.0 bosses closely.
