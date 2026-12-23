@@ -253,8 +253,9 @@ export const CHAPTER_1_ASK_WHY: Comic = {
             {
               who: "terradon",
               line: "story.ch1.askWhy.holding",
-              left: 40,
-              right: 6,
+              // Clear of the flower on its head.
+              left: 50,
+              right: 3,
               top: 8,
               at: 400,
             },

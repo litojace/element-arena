@@ -10,6 +10,7 @@ import {
   prepaintAtlas,
   prewarmAtlas,
 } from "../../../boss-cragmuff-rig";
+import { bossRedesignOf } from "../../../boss-redesign/registry";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
@@ -42,14 +43,27 @@ export const hornLight = (light: number) => ({
 });
 
 /**
- * Lying down as a sheep does, its legs folded under it, its belly on the
- * floor and spread by its weight, so only the tips of its hooves show:
- * `down` 0 standing to 1 down.
+ * How far its body comes down when it lies down, and how far its legs go up
+ * into the wool, so its belly rests on the floor and only the tips of its
+ * hooves show. The new body's coat hangs to a point between its legs: with
+ * today's measures it balanced on that point, its hooves lost in the wool.
  */
-const lying = (down: number): Partial<CragmuffPose> => ({
-  flop: 1.5 * down,
-  tuckF: down,
-  tuckB: down,
+const LYING = {
+  today: { flop: 1.5, tuck: 1 },
+  redrawn: { flop: 1.1, tuck: 0 },
+} as const;
+
+/**
+ * Lying down as a sheep does, its legs folded under it and its belly spread by
+ * its weight: `down` 0 standing to 1 down.
+ */
+export const lying = (
+  down: number,
+  body: keyof typeof LYING,
+): Partial<CragmuffPose> => ({
+  flop: LYING[body].flop * down,
+  tuckF: LYING[body].tuck * down,
+  tuckB: LYING[body].tuck * down,
   sx: 1 + 0.06 * down,
   sy: 1 - 0.05 * down,
   foldF: down,
@@ -148,7 +162,10 @@ export async function prepareCragmuff(): Promise<RigMaker> {
           dead: false,
           deathAge: 0,
           pose: {
-            ...lying(down * down * (3 - 2 * down)),
+            ...lying(
+              down * down * (3 - 2 * down),
+              bossRedesignOf("grumblecrag") ? "redrawn" : "today",
+            ),
             ...(bears === undefined
               ? cragmuffBody(doing.move, doing.k)
               : bearing(bears, time)),
