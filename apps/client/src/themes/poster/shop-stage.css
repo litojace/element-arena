@@ -390,3 +390,13 @@
     line-height: 1.05;
   }
 }
+
+/* Words and marks that say something wear their color (docs/ui-themes.md,
+   "Text colour"): what you wear, its rarity's; the tick of "Equipped", the
+   word's own green. */
+:root[data-ui="poster"] .fit-slot b[data-rarity] {
+  color: var(--r);
+}
+:root[data-ui="poster"] .ui-tile-foot.is-ok svg {
+  color: inherit;
+}
