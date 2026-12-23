@@ -318,9 +318,9 @@ const noPhotos: ComicPanel = {
     {
       who: "prismell",
       line: "story.ch5.atrium.inMyLight",
-      left: 5,
-      right: 47,
-      top: 18,
+      left: 14,
+      right: 40,
+      top: 22,
       at: 4100,
     },
   ],

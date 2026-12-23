@@ -138,9 +138,9 @@ const taDaa: ComicPanel = {
     {
       who: "gilt",
       line: "story.ch5.photo.theHalcyra",
-      left: 2,
-      right: 58,
-      top: 3,
+      left: 8,
+      right: 52,
+      top: 12,
       at: 1500,
     },
     {
@@ -207,9 +207,9 @@ const onePhoto: ComicPanel = {
     {
       who: "gilt",
       line: "story.ch5.photo.oneLeft",
-      left: 2,
-      right: 50,
-      top: 2,
+      left: 4,
+      right: 60,
+      top: 10,
       at: 700,
     },
     {

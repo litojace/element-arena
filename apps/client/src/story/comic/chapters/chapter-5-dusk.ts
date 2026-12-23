@@ -416,10 +416,10 @@ const thePhoto: ComicPanel = {
   actors: [
     // On the steps behind them all.
     caught("prismell", 50, 34, 58.5, { on: "the steps" }),
-    caught("lumoth", 33, 23.7, 35),
-    caught("madameSunny", 66.5, 23.7, 31),
-    caught("waltz", 75.5, 23.7, 28),
-    caught("trinket", 23, 23.7, 25),
+    caught("lumoth", 33, 22.8, 35),
+    caught("madameSunny", 66.5, 22.8, 31),
+    caught("waltz", 75.5, 22.8, 28),
+    caught("trinket", 23, 22.8, 25),
     // Late: still coming in at the edge.
     caught("halcyra", 93.5, 28.7, 40, {
       on: "the air",
@@ -428,9 +428,9 @@ const thePhoto: ComicPanel = {
       mood: "normal",
       floats: 5,
     }),
-    caught("sunbara", 39.5, 19, 28, { pose: "sit" }),
-    caught("flash", 60, 19, 23),
-    caught("you", 50, 19, 27),
+    caught("sunbara", 39.5, 18.4, 28, { pose: "sit" }),
+    caught("flash", 60, 18.4, 23),
+    caught("you", 50, 18.4, 27),
   ],
   caption: "story.ch5.dusk.cameOut",
   captionAt: 1500,
