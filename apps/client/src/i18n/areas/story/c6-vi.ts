@@ -45,47 +45,48 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.opening.gazpacho":
     "Súp cũng nguội ngắt rồi con. Nên dì gọi nó là món súp lạnh.",
   "story.ch6.opening.keeperPerson":
-    "Con là người hay giúp mấy Thú Giữ Nốt phải không? Nhìn con đói quá.",
+    "Con là người hay giúp mấy Thú\u00a0Giữ\u00a0Nốt phải không? Nhìn con đói quá.",
   "story.ch6.opening.youCant":
     "HA! Lên đây mà bắt ta nè! À quên. Mấy đứa đâu có lên được!",
   "story.ch6.opening.seesAll":
-    "Lumiwick đó con, Thú Giữ Nốt ở đây. Từ trên đó, nó nhìn thấy cả thế giới.",
+    "Lumiwick đó con, Thú\u00a0Giữ\u00a0Nốt ở đây. Từ trên đó, nó nhìn\u00a0thấy cả thế giới.",
   "story.ch6.opening.stillUp":
     "Đêm Tiếng Ngân bị lệch, nó bay lên đó. Tới giờ vẫn chưa xuống.",
   "story.ch6.opening.notOneFire":
-    "Cũng từ đêm đó, trong làng không bếp nào giữ được lửa.",
+    "Cũng từ đêm\u00a0đó, trong làng không bếp nào giữ được lửa.",
   "story.ch6.opening.getInLine":
     "Bạn có chuyện muốn hỏi hả? Xếp hàng đi. Mình có cả một danh sách đây.",
   "story.ch6.opening.waxedShut":
     "Đường lên núi bị sáp bịt kín rồi. Bếp còn lạnh thì sáp chưa chảy đâu.",
-  "story.ch6.opening.fightTheSky": "Mình sẽ đánh nhau với bầu trời.",
+  "story.ch6.opening.fightTheSky": "Mình sẽ đánh\u00a0nhau với bầu trời.",
   "story.ch6.opening.bravestTail":
-    "Nhưng trước hết, tới gặp cái đuôi gan dạ nhất làng đã.",
+    "Nhưng trước hết, tới gặp cái đuôi gan\u00a0dạ nhất làng đã.",
   "story.ch6.opening.comingWithUs":
     "Pyranda đó. Bạn ấy sẽ đi cùng tụi mình. Chỉ là bạn ấy chưa biết thôi.",
   "story.ch6.opening.itLovesThat":
-    "Giao lưu một trận thay lời chào đi, để nghe nốt của nhau. Bạn ấy mê lắm.",
+    "Giao lưu một trận thay lời\u00a0chào đi, để nghe nốt của nhau. Bạn ấy mê lắm.",
   "story.ch6.opening.inAdvance": "Đ-đúng vậy. Xin lỗi. Xin lỗi trước nha.",
   "story.ch6.canyon.veryBrave": "Gan dạ lắm.",
   "story.ch6.canyon.elevenTimes": "Bạn xin lỗi tới mười một lần.",
   "story.ch6.canyon.sayItAgain":
-    "…Bạn nói lại lần nữa được không? Cái đuôi mình chưa nghe thấy.",
+    "…Bạn nói lại lần\u00a0nữa được không? Cái đuôi mình chưa nghe thấy.",
   "story.ch6.canyon.twelve": "Mười hai. Mình có đếm. Xin lỗi.",
   "story.ch6.canyon.droppingEmbers":
-    "Đây rồi! Lumiwick lại thả tàn lửa xuống hẻm núi. Nóng lắm đó!",
+    "Đây rồi! Lumiwick lại thả tàn\u00a0lửa xuống hẻm núi. Nóng lắm đó!",
   "story.ch6.canyon.butterfingers": "ÚI! TUỘT TAY! À QUÊN! TA LÀM GÌ CÓ TAY!",
   "story.ch6.canyon.twoEchoes":
     "Có hai Echo đang nghịch trong đó. Mấy bản sao mà trận giao lưu để lại đó.",
   "story.ch6.canyon.clearThemOut":
     "Giúp mình đuổi tụi nó đi. Rồi mình sẽ hét vào mặt bầu trời.",
-  "story.ch6.canyon.niceDodging": "HA! Né giỏi đó! Hay là đang nhảy múa vậy?",
+  "story.ch6.canyon.niceDodging":
+    "HA! Né giỏi đó! Hay là đang nhảy\u00a0múa vậy?",
   "story.ch6.canyon.sayThat": "Có giỏi thì xuống đây mà nói!",
   "story.ch6.canyon.noThankYou": "KHÔNG THÈM!",
-  "story.ch6.canyon.rude": "Ờ. Bất lịch sự ghê.",
+  "story.ch6.canyon.rude": "Ờ. Bất lịch\u00a0sự ghê.",
   "story.ch6.canyon.pastUs":
     "Lumiwick đâu có nhìn tụi mình. Bạn ấy đang nhìn chỗ khác, xa hơn nhiều.",
   "story.ch6.canyon.dontBother":
-    "Khỏi nhặt. Tàn lửa lúc nào cũng tắt trước khi mang được về nhà.",
+    "Khỏi nhặt. Tàn lửa lúc\u00a0nào cũng tắt trước khi mang được về nhà.",
   "story.ch6.canyon.likesMyTail": "…Cái này thích đuôi mình nè.",
   "story.ch6.wall.company":
     "Đêm đó, có một đốm sáng nhỏ bay lên làm bạn với Lumiwick.",
@@ -94,7 +95,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wall.aloneInTheDark":
     "Nhưng trên kia có ai đó một mình trong bóng tối. Nên mình tới.",
   "story.ch6.wall.oneSpot":
-    "Suốt đêm bạn ấy không cười lần nào. Chỉ nhìn mãi vào một chỗ.",
+    "Suốt đêm bạn\u00a0ấy không cười lần nào. Chỉ nhìn mãi vào một chỗ.",
   "story.ch6.wall.hummedAtMe":
     "Mình hỏi ở đó có gì. Bạn ấy cứ ngân nga cho tới lúc mình đi về.",
   "story.ch6.wall.itKnows":
@@ -117,7 +118,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wall.moveGently":
     "Nhẹ tay thôi con. Đụng vào là đèn sáng, mà Echo thấy sáng là tới.",
   "story.ch6.wall.allSafe":
-    "An toàn hết rồi. Không điều ước nào bị nhăn. Cảm ơn con.",
+    "An toàn hết rồi. Không điều\u00a0ước nào bị nhăn. Cảm ơn con.",
   "story.ch6.wall.theOldest":
     "Cái này để nhiều năm rồi. Có người không chịu cho bà gửi lên.",
   "story.ch6.wall.notTelling": "Bà biết là của ai. Mà bà không nói đâu.",
@@ -130,9 +131,9 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.square.oneADay":
     "Ngày nào mình gan dạ, bà cho mình một hạt dẻ. Mình giữ hết.",
   "story.ch6.square.alwaysFortySeven":
-    "Lúc nào hồi hộp thì mình đếm. Lần nào cũng đủ bốn mươi bảy.",
+    "Lúc nào hồi\u00a0hộp thì mình đếm. Lần nào cũng đủ bốn mươi bảy.",
   "story.ch6.square.fortySix": "Bốn mươi bốn. Bốn mươi lăm. Bốn mươi sáu.",
-  "story.ch6.square.onlyFortySix": "B-bốn mươi sáu?",
+  "story.ch6.square.onlyFortySix": "B-bốn\u00a0mươi sáu?",
   "story.ch6.square.roastIt": "Em chỉ định nướng nó thôi mà.",
   "story.ch6.square.aDragon":
     "Em là rồng. Em định nướng nó bằng lửa của chính mình.",
@@ -152,7 +153,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.steps.toldUs":
     "Lumiwick ngồi với đám con nít tụi mình, kể thế giới trông ra sao.",
   "story.ch6.steps.heldTheString":
-    "Rồi Lumiwick mang điều ước của tụi mình lên, còn cả làng cùng giữ dây.",
+    "Rồi Lumiwick mang điều\u00a0ước của tụi mình lên, còn cả làng cùng giữ dây.",
   "story.ch6.steps.itJustDidnt": "Năm nay thì… không xuống nữa.",
   "story.ch6.steps.oneWarmSpot":
     "Vẫn còn một chỗ ấm. Gió thổi đi đâu là nó dời theo đó.",
@@ -164,8 +165,8 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.steps.didNine":
     "…Chín. Được ch-chín giây rồi. Không thích giây nào hết.",
   "story.ch6.steps.butNine": "Nhưng bạn đứng được chín giây.",
-  "story.ch6.steps.isNineBrave": "…Chín giây có tính là gan dạ không?",
-  "story.ch6.steps.nineMore": "Nhiều hơn hôm qua chín giây đó.",
+  "story.ch6.steps.isNineBrave": "…Chín giây có tính là gan\u00a0dạ không?",
+  "story.ch6.steps.nineMore": "Nhiều hơn hôm\u00a0qua chín giây đó.",
   "story.ch6.steps.greatHair":
     "Cầu thang mở rồi! …Ai chắn ngay đó vậy? Tóc đẹp ghê.",
   "story.ch6.steps.yourEcho": "Cindrake. Echo của bạn đó.",
@@ -176,13 +177,14 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.steps.properTussle":
     "Cuối cùng cũng có một trận giao lưu ra trò. Mà mình chỉ được đứng xem.",
   "story.ch6.steps.lookGood": "…Mình nhìn ngầu thật ha?",
-  "story.ch6.steps.soSmug": "Lại cười nữa kìa. Nghe vênh váo ghê.",
-  "story.ch6.steps.notSmug": "Không phải vênh váo đâu. Kiểu cười đó mình biết.",
+  "story.ch6.steps.soSmug": "Lại cười nữa kìa. Nghe vênh\u00a0váo ghê.",
+  "story.ch6.steps.notSmug":
+    "Không phải vênh\u00a0váo đâu. Kiểu cười đó mình biết.",
   "story.ch6.steps.nobodyAsks": "Mình cười kiểu đó để không ai hỏi gì hết.",
   "story.ch6.steps.asksWhat": "Hỏi gì?",
   "story.ch6.steps.ifYoureOkay": "Hỏi mình có ổn không.",
   "story.ch6.steps.weAskFirst":
-    "…Thôi được. Hỏi trước. RỒI mình mới đánh nhau với bầu trời.",
+    "…Thôi được. Hỏi trước. RỒI mình mới đánh\u00a0nhau với bầu trời.",
   "story.ch6.terrace.allTheWayUp": "HA! Coi mấy đứa kìa, leo lên tận đây luôn!",
   "story.ch6.terrace.soup": "Lên làm gì? Xin súp hả?",
   "story.ch6.terrace.cameToAsk": "Tụi mình tới để hỏi một chuyện.",
@@ -191,14 +193,14 @@ const lines: Lines<typeof storyC6> = {
     "Ta biết mấy đứa đang săn gì. Ta thấy chỗ nó trốn rồi.",
   "story.ch6.terrace.snuffIt": "Ta không nói đâu. Mấy đứa sẽ dập tắt nó.",
   "story.ch6.terrace.makeYou":
-    "Không nói hả? Vậy tụi mình đánh tới khi nào chịu nói thì thôi.",
+    "Không nói hả? Vậy tụi mình đánh tới khi\u00a0nào chịu nói thì thôi.",
   "story.ch6.terrace.hideInTheSky":
     "Bạn đâu có vênh váo. Mình trốn trong đuôi. Bạn trốn trên trời.",
   "story.ch6.terrace.lateLaugh": "…HA!",
   "story.ch6.terrace.areYouOkay":
     "Ngọn lửa của bạn đang run kìa. Bạn có ổn không?",
   "story.ch6.terrace.flickeredOnce":
-    "…Nó từng chập chờn một lần. Đêm Tiếng Ngân bị lệch.",
+    "…Nó từng chập\u00a0chờn một lần. Đêm Tiếng\u00a0Ngân bị lệch.",
   "story.ch6.terrace.goneOut": "…Lỡ ta xuống, rồi lửa tắt thì sao?",
   "story.ch6.terrace.somewhereWarm":
     "Vậy nếu có một chỗ ấm để đáp xuống thì sao?",
@@ -208,7 +210,7 @@ const lines: Lines<typeof storyC6> = {
     "Lumiwick không chịu đứng yên cho mình giúp. Vậy thì giao lưu thôi.",
   "story.ch6.terrace.oneEach":
     "Ba lư lửa, mà mình có ba người. Mỗi người một cái. Đi thôi!",
-  "story.ch6.terrace.byMyself": "Mình phải giữ một m-mình hả?",
+  "story.ch6.terrace.byMyself": "Mình phải giữ một\u00a0m-mình hả?",
   "story.ch6.terrace.canDoNine": "…Được. Chín giây thì mình làm được.",
   "story.ch6.landing.twelve": "…Mười. Mười một. M-mười hai.",
   "story.ch6.landing.openYourEyes": "Pyranda. Mở mắt ra đi.",
@@ -230,13 +232,13 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.landing.neitherWillTheOwl":
     "Không nói với ngươi đâu. Mystowl cũng sẽ không nói.",
   "story.ch6.landing.findItOurselves":
-    "Vậy thì tụi mình tự tìm. Rồi tụi mình SẼ dập tắt nó!",
+    "Vậy thì tụi\u00a0mình tự tìm. Rồi tụi\u00a0mình SẼ dập tắt nó!",
   "story.ch6.landing.moreString": "…Để mình đi kiếm thêm dây đã.",
   "story.ch6.landing.neverSaid":
     "Ngươi chưa từng nói là sẽ dập tắt nó. Ta để ý rồi.",
   "story.ch6.landing.onlyForYou": "Nên chuyện này ta chỉ nói cho ngươi biết.",
   "story.ch6.landing.whereYouStarted":
-    "…Ngay bên dưới nơi ngươi bắt đầu chuyến đi.",
+    "…Ngay bên\u00a0dưới nơi ngươi bắt\u00a0đầu chuyến đi.",
   "story.ch6.festival.everyHearth":
     "Đêm đó, bếp nhà nào trong làng cũng cháy suốt.",
   "story.ch6.festival.missGazpacho":
@@ -245,7 +247,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.stillOn": "…Lễ hội còn không bà?",
   "story.ch6.festival.itIsNow": "Giờ thì còn.",
   "story.ch6.festival.fortyEight":
-    "Mỗi ngày gan dạ là một hạt dẻ, con à. Vậy là bốn mươi tám hạt.",
+    "Mỗi ngày gan dạ là một hạt dẻ, con à. Vậy là bốn\u00a0mươi tám hạt.",
   "story.ch6.festival.iWasBrave": "Hôm nay mình gan dạ thật.",
   "story.ch6.festival.didntAsk": "…Mà lần này mình không cần hỏi ai hết!",
   "story.ch6.festival.thatOnesMine":
