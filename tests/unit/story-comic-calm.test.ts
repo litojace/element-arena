@@ -1,65 +1,90 @@
 /**
- * The story's comics with Reduce motion on: what a line is about is seen. A
- * picture that leaves is otherwise never there at all (timed-picture.ts), and
- * "Was I that rock?" is said beside no rock. One that must be seen before it
- * goes says `always: true` in its page.
+ * What a page is about is seen before it goes, in every setting. Two are
+ * calmer than the rest: with Reduce motion on, a picture that goes is never
+ * there (timed-picture.ts), and on Low graphics a figure that leaves isn't
+ * either, since the cast are stills of how the panel ends. A line would then
+ * speak of something nobody saw.
  */
 import { describe, expect, it } from "vitest";
+import { CHAPTER_4_MORNING } from "../../apps/client/src/story/comic/chapters/chapter-4-morning";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 
-const PANELS = COMICS.flatMap((comic) =>
-  comic.pages.flatMap((page) =>
-    page.panels.map((panel) => ({ at: `${comic.id}/${page.id}`, panel })),
-  ),
-);
-
-/** Its props that go away and are never seen with Reduce motion on. */
-const unseen = (panel: ComicPanel) =>
-  (panel.props ?? []).flatMap((p) =>
-    "picture" in p && p.until !== undefined && !p.always ? [p.picture] : [],
+/** What `missing` finds in each panel, as "comic/page: what". */
+const everywhere = (missing: (panel: ComicPanel) => string[]) =>
+  COMICS.flatMap((comic) =>
+    comic.pages.flatMap((page) =>
+      page.panels
+        .flatMap(missing)
+        .map((what) => `${comic.id}/${page.id}: ${what}`),
+    ),
   );
 
-/** What may stay out, each once however many there are, and why. */
-const MOTION_ITSELF: Record<string, string> = {
-  "ch1.planA/this-week: rubble-fall": "stones coming down",
-  "ch1.planB/roof: rubble-fall": "stones coming down",
-  "ch1.goAway/alone: rubble-fall-day": "stones coming down",
-  "ch1.oneNight/slipped: rubble-fall-late": "stones coming down",
-  "ch2.opening/tidefin: shallows-spray": "spray",
-  "ch2.marsh/half-right: shallows-ring": "a ring on the water",
-  "ch2.idol/halt: shallows-spray": "spray",
-  "ch2.ending/one-more-go: shallows-spray": "spray",
-  "ch2.ending/in-the-dark: shallows-glow": "a light's first flicker",
-  "ch3.opening/gardens: gardens-boat-wake": "a boat's wake",
-  "ch3.yawn/nobody-finished: gardens-yawn": "a yawn going by",
-  "ch4.morning/got-out: heights-nightmare-small":
-    "three of the five bad dreams fly off; two stay on the page",
-};
-
-const propsOf = (at: string, picture: string) =>
-  PANELS.find((p) => p.at === at)!.panel.props!.filter(
-    (p) => "picture" in p && p.picture === picture,
-  );
-
-describe("the story's comics with Reduce motion on", () => {
-  it("leave out only what is motion itself", () => {
-    const out = PANELS.flatMap(({ at, panel }) =>
-      unseen(panel).map((picture) => `${at}: ${picture}`),
-    );
-    expect([...new Set(out)].sort()).toEqual(Object.keys(MOTION_ITSELF).sort());
-  });
-
-  it("show the wave before the ice it turns into", () => {
-    expect(propsOf("ch2.slide/made-a-slide", "shallows-slide")).toMatchObject([
-      { always: true },
+describe("a comic in the calmer settings", () => {
+  it("with Reduce motion, leaves out only pictures that are motion themselves", () => {
+    // Falling stones: their crack or their heap stays, or the caption tells
+    // of the mountain. A picture that a line speaks of is `always` instead.
+    expect(
+      everywhere(({ props = [] }) =>
+        props.flatMap((p) =>
+          "picture" in p && p.until !== undefined && !p.always
+            ? [p.picture]
+            : [],
+        ),
+      ),
+    ).toEqual([
+      "ch1.planA/this-week: rubble-fall",
+      "ch1.planB/roof: rubble-fall",
+      "ch1.goAway/alone: rubble-fall-day",
+      "ch1.goAway/alone: rubble-fall-day",
+      "ch1.oneNight/slipped: rubble-fall-late",
+      "ch1.oneNight/slipped: rubble-fall-late",
+      // Spray, a ring on the water, a light's first flicker.
+      "ch2.opening/tidefin: shallows-spray",
+      "ch2.marsh/half-right: shallows-ring",
+      "ch2.idol/halt: shallows-spray",
+      "ch2.ending/one-more-go: shallows-spray",
+      "ch2.ending/in-the-dark: shallows-glow",
+      // Rings on the water as the boat stops; the yawn going by, whose word
+      // and sleepers are there.
+      "ch3.opening/gardens: gardens-boat-wake",
+      "ch3.yawn/nobody-finished: gardens-yawn",
+      // Three of the five bad dreams fly off; two stay (below).
+      "ch4.morning/got-out: heights-nightmare-small",
+      "ch4.morning/got-out: heights-nightmare-small",
+      "ch4.morning/got-out: heights-nightmare-small",
     ]);
   });
 
-  it("keep bad dreams on the page that says they got out", () => {
-    const stays = propsOf("ch4.morning/got-out", "heights-nightmare-small");
+  it("keeps bad dreams on the page that says they got out", () => {
+    const [page] = CHAPTER_4_MORNING.pages.filter((p) => p.id === "got-out");
+    const stay = page!.panels[0]!.props!.filter(
+      (p) =>
+        "picture" in p &&
+        p.picture === "heights-nightmare-small" &&
+        p.until === undefined,
+    );
+    expect(stay).toHaveLength(2);
+  });
+
+  it("on Low graphics, leaves out no figure that a line speaks of", () => {
+    // A figure a line speaks of has `leaves.inStills`; one listed here is
+    // gone from its page before anyone says a word about it.
     expect(
-      stays.filter((p) => !("until" in p) || p.until === undefined),
-    ).toHaveLength(2);
+      everywhere(({ actors }) =>
+        actors.flatMap((a) => (a.leaves && !a.leaves.inStills ? [a.who] : [])),
+      ),
+    ).toEqual([
+      // Chapter 2's session judges this one.
+      "ch2.marsh/half-right: tidefin",
+      // The unlit Wick: the lit one, whose still has no `comes`, covers it.
+      "ch3.wick-lit/catches: wick",
+      // These move until they go: your shadow back under your feet, and the
+      // copies back into Inkpurr's. Each was seen standing before that.
+      "ch3.back-on/a-little-crooked: you",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+    ]);
   });
 });

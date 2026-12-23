@@ -46,7 +46,7 @@ export const CHAPTER_1_RUMP_WON: Comic = {
               echo: true,
               facing: "left",
               mood: "happy",
-              leaves: { at: 3300, ms: 1000 },
+              leaves: { at: 3300, ms: 1000, inStills: true },
               spot: { x: 83, bottom: 13, height: 40 },
             },
             {
