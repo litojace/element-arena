@@ -6,14 +6,14 @@ For LEAD (23 Dec 2026). Real comic pages, still. Nothing here is on a chapter br
 
 A patch holds the shared drawing and that chapter's own data. Apply it with `git apply` on the commit named; each was applied there and gives exactly the files that were checked. Every head below has the shared comic head f690c8d2f (purple Echoes, smiling villagers). Chapter 5 already holds the first cut, so its patch is only what came after.
 
-The shared head's last commit (3f67cdf9d) is in every branch now. Chapters 2, 5, 6 and 7 have merged their patches, compared with the checked trees: the same. Chapters 1, 3, 4 and the finale still have theirs to take.
+The shared head's last commit (3f67cdf9d) is in every branch now. Chapters 2 to 7 have merged their patches; compared with the checked trees, their shadows are the same. Chapter 1 and the finale still have theirs to take (13:30 UTC, 23 Dec).
 
 | Patch             | On                                          | Story and comic unit tests | Comics read whole                       |
 | ----------------- | ------------------------------------------- | -------------------------- | --------------------------------------- |
 | `chapter-1.patch` | `claude/story-ch1-panels` at 33164b8f8      | all pass                   | pass                                    |
 | `chapter-2.patch` | `claude/story-chapter-2-next` at 371f48f98  | all pass                   | pass; merged by its session (fbc9c826e) |
-| `chapter-3.patch` | `claude/story-chapter-3` at 8b8161eb2       | 5 fail                     | pass                                    |
-| `chapter-4.patch` | `claude/story-chapter-4` at bd0ff0d4d       | 6 fail                     | pass                                    |
+| `chapter-3.patch` | `claude/story-chapter-3` at 8b8161eb2       | 5 fail                     | pass; merged by its session (9cd6809c7) |
+| `chapter-4.patch` | `claude/story-chapter-4` at bd0ff0d4d       | 6 fail                     | pass; merged by its session (28773d1bb) |
 | `chapter-5.patch` | `claude/story-chapter-5-comic` at 9b59ac1ed | 7 fail                     | pass; merged by its session (c796dbc17) |
 | `chapter-6.patch` | `claude/story-chapter-6` at 48c2c9985       | 11 fail                    | pass; merged by its session (770cd2cf7) |
 | `chapter-7.patch` | `claude/story-chapter-7` at 8dca69bc0       | 9 fail                     | pass; merged by its session (beb93838f) |
@@ -22,8 +22,6 @@ The shared head's last commit (3f67cdf9d) is in every branch now. Chapters 2, 5,
 The tests that fail are of the trail, the stage catalog and the painters: work each branch still waits for. For chapters 3, 4 and the finale the same ones fail on the head named, without the patch.
 
 **Comics read whole:** every page in English at 667x375 and Vietnamese at 852x393. The whole cast's check (front, side, back; on the floor and up on a thing) passes on the branches of chapters 5 and 7 and the finale, which between them have everybody. It was not run again on the other branches after the last change to how feet are read.
-
-**For chapter 6's session:** Granny Maple's rocking chair has no shadow under it (the wish wall, the festival). It is a picture, so its shadow belongs in the picture, like the patched lantern's.
 
 ## The sheets
 
