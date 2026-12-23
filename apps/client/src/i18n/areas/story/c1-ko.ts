@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.theHum":
     "이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰.",
   "story.ch1.planA.ourNote":
-    "일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지.",
+    "일곱 고장에 음도 일곱, 키퍼도 일곱. 여기는 그 첫 음, “도”를 맡았지.",
   "story.ch1.planA.itNaps": "맞아, 아까 그 바위야. 툭하면 낮잠을 자.",
   "story.ch1.planA.theKeeper":
     "Cragmuff가 “도”의 키퍼야. 아침마다 박치기로 산의 음을 맞추고 마을을 깨워.",
@@ -55,18 +55,18 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.softly":
     "조용히 해 주세요. 시끄러우면 바위가 떨어져요. 아, 저는 촌장이에요.",
   "story.ch1.shh.underground":
-    "그럼 플랜\u00a0A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지!",
+    "그럼 플랜\u00a0A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지, 시끄러워!",
   "story.ch1.shh.isThatMe": "…잠깐, 저거 나야? 멋진데.",
   "story.ch1.shh.anEcho":
-    "아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에서 소리친 메아리처럼.",
+    "아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에 울리는 메아리처럼.",
   "story.ch1.shh.onlyACopy":
-    "그냥 분신이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야.",
+    "그냥 복제본이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야.",
   "story.ch1.shh.gotLoose":
     "울림이 어긋나서 다 뛰쳐나왔어. 대련에서 한 번 이기면 얌전해져.",
 
   // Why stage 2's fight happens, on its card: for who skips the comics.
   "story.why.c1-t2":
-    "에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요!",
+    "에코는 보라색 복제본이에요. 조용히 싸워요. 천장이 무너져요!",
 
   // After stage 2.
   "story.ch1.planB.title": "플랜 B",
@@ -218,20 +218,20 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.downAgain":
     "그날 밤, Acorn은 또 우물에 대고 흥얼거렸어요.",
   "story.ch1.oneNight.hummedBack": "이번에는 우물이 흥얼거리며 대답했어요.",
-  "story.ch1.oneNight.next": "2장 · 썰물 · 곧 공개",
+  "story.ch1.oneNight.next": "2장 · 물이 빠지면 · 곧 공개",
   "story.ch1.goodbye.notOnlyOurs":
     "여긴 바위가 떨어지고, 우물엔 바닷물. 우리 음만 어긋난 게 아닌가 봐.",
   "story.ch1.goodbye.staying":
     "나는 남을게. 누군가는 Cragmuff랑 흔들리는 자리에 앉아야지.",
   "story.ch1.goodbye.popUp": "그래도 불쑥 튀어나올게. 늘 그러잖아.",
   "story.ch1.goodbye.sprout":
-    "저도 남을게요. 새싹이 아직도 그쪽만 가리켜요. 별일 아니겠죠.",
+    "저도 남을게요. 새싹이 아직도 같은 쪽만 가리켜요. 별일 아니겠죠.",
   "story.ch1.goodbye.followWater":
     "물을 따라가거라. 나도 곧 뒤따르마. …기다리진 말고.",
   "story.ch1.goodbye.askWhy": "누군가는 이유를 물어봐야죠.",
   "story.ch1.goodbye.beachTrip": "그러니까… 공짜 바다 여행?",
   "story.ch1.noteBack":
-    "울림은 아직 어긋나요. 그래도 “도”의 키퍼는 음을 찾았어요. 이제 여섯 남았어요.",
+    "울림은 아직 어긋나 있어요. 그래도 “도”의 키퍼가 음을 되찾았어요. 남은 건 여섯.",
 
   "story.keeper.holding": "{title} · 버티는 중",
   "story.line.notLooking": "Cragmuff가 등을 돌렸어요. 산을 떠받치고 있어요.",
