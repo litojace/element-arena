@@ -1845,7 +1845,9 @@ export class FighterRig {
     this.drawUltReady(pose, state, x, ground, now, dt, false);
     // ---- Cast glyph: the element sigil where the move leaves. It eases in
     // over about 80 ms and out over 120 ms (keeping its size as it goes).
-    const casting = attack || !!pose.charging;
+    // Not while the hand it is in is out of sight (a shell, a tunnel).
+    const tucked = !!pose.shell || !!pose.mound,
+      casting = !tucked && (attack || !!pose.charging);
     if (casting) this.castRadius = skill === 3 ? 12 : skill === 1 ? 9 : 6;
     this.castLit = approach(this.castLit, casting, dt * 1000, 80, 120);
     if (this.castLit > 0) {
