@@ -3,6 +3,7 @@ import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { previously } from "../../apps/client/src/story/comic/previously";
 import { MAX_SHEET_PIXELS } from "../../apps/client/src/story/comic/still-sheet";
 import { openComic } from "./comic-reading";
+import type { FigureAsk } from "./harness/comic-figures";
 
 // The figures of a panel that plays, on a phone: smooth outlines (LEAD,
 // 22 Dec: the champion's were in steps). A canvas skips pixels of a picture
@@ -194,4 +195,39 @@ test("Cragmuff has no glow round it in a comic", async ({ browser }) => {
     });
   expect(soft).toBeLessThan(0.012);
   await context.close();
+});
+
+// A villager's wave and dance are little hops. Its still stood in the air,
+// and the panel, which stands a figure by its still, had it land that much
+// under its spot: Coral waved with her feet off the boardwalk (23 Dec).
+test("a villager that waves or dances stands where it stands idle", async ({
+  page,
+}) => {
+  await page.route("**/comic-figures-page", (r) =>
+    r.fulfill({ contentType: "text/html", body: "<body></body>" }),
+  );
+  await page.goto("/comic-figures-page");
+  const POSES = ["idle", "wave", "victory"] as const;
+  const WHO = ["coral", "puddle", "flurry", "snowball"] as const;
+  const asks = WHO.flatMap((who) =>
+    // (0.3 s in: when a comic takes its stills, high in the wave's hop.)
+    POSES.map((pose): FigureAsk => ({ who, pose, skin: null, at: 0.3 })),
+  );
+  const seen = await page.evaluate(async (asks) => {
+    const path = "/comic-figures.ts";
+    const { comicFigures } = (await import(
+      /* @vite-ignore */ path
+    )) as typeof import("./harness/comic-figures");
+    return comicFigures(asks);
+  }, asks);
+  asks.forEach(({ who, pose }, i) => {
+    const idle = seen[i - (i % POSES.length)].figure;
+    // (A rig unit is about a hundredth of the villager.)
+    expect
+      .soft(
+        Math.abs(seen[i].figure.bottom - idle.bottom),
+        `${who}'s feet in its ${pose}, rig units from where it stands idle`,
+      )
+      .toBeLessThan(2);
+  });
 });
