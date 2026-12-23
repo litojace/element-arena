@@ -414,15 +414,17 @@ describe("raid cosmetics", () => {
           ),
           r.id,
         ).toBe(true);
-      // Boss frames are drawn as their own SVG ring and ornament (picture
-      // files in src/frames/, scripts/frame-files.mjs).
+      // Boss frames draw a ring of their own SVG pictures at every star level
+      // (scripts/boss-frames/; the files: scripts/frame-files.mjs).
       if (r.slot === "frame") {
-        expect(bossFrames, r.id).toMatch(
-          new RegExp(
-            `\\[data-cosmetic="${r.id}"\\]::before \\{\\s*background-image: url\\("\\./frames/boss-${r.id}-ring\\.svg"\\)`,
-          ),
-        );
-        expect(bossFrames, r.id).toContain(`[data-cosmetic="${r.id}"]::after`);
+        for (const level of ["", 1, 2, 3, 4, 5].map((stars) =>
+          stars ? `\\[data-frame-stars="${stars}"\\]` : "",
+        ))
+          expect(bossFrames, `${r.id}${level}`).toMatch(
+            new RegExp(
+              `\\[data-cosmetic="${r.id}"\\]${level}::before \\{\\s*background-image:\\s*url\\("\\./frames/boss-${r.id}-`,
+            ),
+          );
       } else expect(css, r.id).toContain(`[data-cosmetic="${r.id}"]`);
     }
   });
