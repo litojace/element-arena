@@ -108,6 +108,8 @@ export const CHAPTER_3_BOAT: Comic = {
               tilt: -4,
               until: 300,
               over: 300,
+              // (With Reduce motion too, or Shadopus was no oar anyone saw.)
+              always: true,
             },
             {
               picture: "gardens-oar-ink",
@@ -116,6 +118,7 @@ export const CHAPTER_3_BOAT: Comic = {
               at: 200,
               until: TURNS.at + 100,
               over: 300,
+              always: true,
             },
             oar,
             web,
