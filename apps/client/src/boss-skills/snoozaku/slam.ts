@@ -9,7 +9,8 @@ import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
 import { drawDown, drawPuff } from "./clouds";
 import { DREAM } from "./palette";
-import { drawTrunk, type Lane } from "./trunk";
+import { drawTrunk } from "./trunk";
+import type { Lane } from "./trunk-line";
 
 export const SLAM_LIFE = 1.4;
 /** The share of its warning when it starts to come down. */

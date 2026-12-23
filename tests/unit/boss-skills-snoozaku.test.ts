@@ -26,7 +26,7 @@ import {
   SNOOZAKU_TIP_LIGHT,
   SNOOZAKU_TRUNK,
 } from "../../apps/client/src/boss-snoozaku-rig";
-import { trunkLine } from "../../apps/client/src/boss-skills/snoozaku/trunk";
+import { trunkLine } from "../../apps/client/src/boss-skills/snoozaku/trunk-line";
 import {
   drawTide,
   tideWarning,
