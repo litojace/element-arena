@@ -1,5 +1,5 @@
 diff --git a/scripts/instagram/make-posts.mjs b/scripts/instagram/make-posts.mjs
-index 7b1ae212..3a8be98c 100644
+index 7b1ae212..dd73f94c 100644
 --- a/scripts/instagram/make-posts.mjs
 +++ b/scripts/instagram/make-posts.mjs
 @@ -36,12 +36,16 @@ import {
@@ -71,7 +71,7 @@ index 7b1ae212..3a8be98c 100644
  /** Where to play: the Lobby's PLAY, an ink block with the red bar under it. */
  const PLAY = `<div class="play"><span>Play free · link in bio</span></div>`;
  
-@@ -310,6 +345,7 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
+@@ -310,12 +345,17 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
  .logo span { display: flex; align-items: center; gap: 16px; transform: skewX(10deg); font: 400 44px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
  .logo img { width: 60px; height: 60px; border: 3px solid #fff; }
  .logo b { font-weight: 400; color: #ffd65b; margin-left: -16px; }
@@ -79,7 +79,26 @@ index 7b1ae212..3a8be98c 100644
  .chip { align-self: flex-start; background: var(--ink); color: #fff; font: 800 28px/1 Archivo; text-transform: uppercase; letter-spacing: .06em; padding: 10px 16px; }
  h1 { margin: 0; font: 400 124px/.92 Anton; text-transform: uppercase; color: var(--ink); text-wrap: balance; }
  p { margin: 0; font: 600 34px/1.3 Archivo; color: var(--ink); text-wrap: pretty; }
-@@ -409,7 +445,7 @@ const drawing = (id) =>
+ .play { align-self: flex-start; background: var(--ink); padding: 18px 40px; transform: skewX(-10deg); box-shadow: 12px 10px 0 var(--hot); }
+ .play span { display: block; transform: skewX(10deg); font: 400 46px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #ffd65b; white-space: nowrap; }
+ /* PLAY's word is gold for every fighter, as the game's PLAY (#673). */
++${LAUNCH ? `/* 2.0: PLAY is a gold block on every post (gold is what to press, --gold),
++   ink words, with 1.1em of gold either side of them (CLAUDE.md rule 5). */
++.play, .words .play { background: #ffd65b !important; padding: 18px 52px; }
++.play span, .words .play span { color: var(--ink) !important; }` : ""}
+ /* A word huge and outlined behind the picture, as the Lobby's fighter name. */
+ .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-7deg); font: 400 var(--big, 420px)/.8 Anton; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,.42); -webkit-text-stroke: 4px rgba(13,13,15,.55); }
+ /* A white clipping: the Lobby's cards. */
+@@ -330,7 +370,7 @@ const SAFE = {
+ };
+ /** Smaller type for the square, where the words have less room. */
+ const SQUARE = `h1 { font-size: 96px; } p { font-size: 28px; } .chip { font-size: 23px; }
+-.play { padding: 14px 30px; } .play span { font-size: 36px; } .logo span { font-size: 34px; } .logo img { width: 46px; height: 46px; }`;
++.play { padding: 14px ${LAUNCH ? 40 : 30}px; } .play span { font-size: 36px; } .logo span { font-size: 34px; } .logo img { width: 46px; height: 46px; }`;
+ 
+ /**
+  * The page as a column inside the safe area: the words on top, the picture
+@@ -409,7 +449,7 @@ const drawing = (id) =>
  function rosterPost(post, size) {
    const small = size === "square";
    const story = size === "story";
@@ -88,7 +107,7 @@ index 7b1ae212..3a8be98c 100644
    // Two per element, in the game's element order (as the Fighters screen).
    const order = Object.keys(EL);
    const cells = Object.keys(CHARACTERS)
-@@ -437,7 +473,8 @@ function rosterPost(post, size) {
+@@ -437,7 +477,8 @@ function rosterPost(post, size) {
  h1 { color: #fff; } h1 em { font-style: normal; color: var(--el); }
  p { color: #d8d8de; }
  .play { background: var(--el); } .play span { color: var(--ink); }
@@ -98,7 +117,7 @@ index 7b1ae212..3a8be98c 100644
  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
  .tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
  .tile img { width: 100%; height: 100%; object-fit: contain; }
-@@ -448,6 +485,42 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
+@@ -448,6 +489,45 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
    );
  }
  
@@ -112,7 +131,10 @@ index 7b1ae212..3a8be98c 100644
 +  const cell = small ? 180 : (912 - 3 * across) / 4;
 +  const cells = RAID_BOSS_ORDER.map((id) => {
 +    const b = RAID_BOSSES[id];
-+    return `<figure style="--tile:${b.color}"><span class="tile"><img src="${url(`instagram-clips/bosses/${id}.png`)}"></span><figcaption>${b.name}<small>${b.element}</small></figcaption></figure>`;
++    // A deeper shade of its own colour where the boss is that colour too
++    // (the yellow Storm Twin on a yellow tile).
++    const tile = id === "storm-twins" ? `color-mix(in oklab, ${b.color}, #000 30%)` : b.color;
++    return `<figure style="--tile:${tile};--word:${b.color}"><span class="tile"><img src="${url(`instagram-clips/bosses/${id}.png`)}"></span><figcaption>${b.name}<small>${b.element}</small></figcaption></figure>`;
 +  }).join("");
 +  return (
 +    `<div class="ink"></div>` +
@@ -130,9 +152,9 @@ index 7b1ae212..3a8be98c 100644
 +.grid { display: flex; flex-wrap: wrap; justify-content: center; gap: ${story ? 34 : small ? 10 : 22}px ${across}px; width: 912px; }
 +figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 +.tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
-+.tile img { box-sizing: border-box; width: 100%; height: 100%; object-fit: contain; padding: 14px 10px 6px; }
++.tile img { box-sizing: border-box; width: 100%; height: 100%; object-fit: contain; padding: 8px 2px 2px; }
 +figcaption { font: 400 ${small ? 22 : 28}px/1 Anton; text-transform: uppercase; color: #fff; text-align: center; }
-+figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}px/1 Archivo; text-transform: uppercase; letter-spacing: .08em; color: var(--tile); }
++figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}px/1 Archivo; text-transform: uppercase; letter-spacing: .08em; color: var(--word); }
 +.row { display: flex; ${story ? "flex-direction: column; gap: 22px;" : "align-items: center; justify-content: space-between; gap: 24px;"} }`,
 +    )
 +  );
@@ -141,7 +163,7 @@ index 7b1ae212..3a8be98c 100644
  /** A champion as the Lobby shows one: its name huge behind it, its kit below. */
  function championPost(post, size) {
    const c = champ(post.champion);
-@@ -496,7 +569,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
+@@ -496,7 +576,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
    const hero =
      size === "story"
        ? `.hero { inset: auto; right: 10px; top: 330px; width: 600px; height: 600px; }`
@@ -150,7 +172,7 @@ index 7b1ae212..3a8be98c 100644
    return (
      back +
      flow(size, head, ``, `<ul>${moves}</ul>`, css + hero) +
-@@ -1185,6 +1258,7 @@ const LAYOUTS = {
+@@ -1185,6 +1265,7 @@ const LAYOUTS = {
    art: artPost,
    shot: shotPost,
    roster: rosterPost,

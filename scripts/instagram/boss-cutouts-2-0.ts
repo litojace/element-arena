@@ -54,6 +54,7 @@ for (const id of RAID_BOSS_ORDER) {
     `${OUT}/raw/${id}-black.png`,
     `${OUT}/raw/${id}-white.png`,
     `${OUT}/${id}.png`,
+    ...(id === "storm-twins" ? ["--close"] : []),
   ]);
   console.log(`${id}: ${OUT}/${id}.png`);
 }
