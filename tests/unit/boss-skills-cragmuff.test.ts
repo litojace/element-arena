@@ -20,6 +20,10 @@ import {
   drawVolley,
   reachOf,
 } from "../../apps/client/src/boss-skills/cragmuff/volley";
+import {
+  drawRing,
+  REACH,
+} from "../../apps/client/src/boss-skills/cragmuff/ring";
 import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
@@ -155,6 +159,44 @@ it("the basalt is never above the feet of who stands in its middle", () => {
         expect(Math.hypot(c.x, c.y) + 38 * c.scale).toBeLessThan(100);
       }
     }
+});
+
+describe("the closing ring", () => {
+  const MIDDLE = { x: 800, y: 450 };
+  /** Every tooth of it: where it stands, and which way it points. */
+  const teeth = (radius: number, low: boolean, time: number) =>
+    pictured(low, { boss: "grumblecrag", time }, (stage) =>
+      drawRing(stage, radius),
+    ).map((p) => ({
+      ...p,
+      way: Number(p.frame.split("-")[1]),
+      scale: p.scaleX * pictureOf("grumblecrag", p.frame).cell[6],
+    }));
+  it.each([
+    ["High", false],
+    ["Low", true],
+  ])(
+    "is a jaw on %s: its teeth all point in, and none passes the line",
+    (_, low) => {
+      for (const radius of [240, 360])
+        for (let time = 10; time < 12; time += 0.1) {
+          const all = teeth(radius, low, time);
+          expect(all.length).toBeGreaterThan(5);
+          for (const { x, y, way, scale } of all) {
+            const far = Math.hypot(x - MIDDLE.x, y - MIDDLE.y),
+              turn = (way / REACH.length) * 2 * Math.PI,
+              inward =
+                (Math.cos(turn) * (MIDDLE.x - x) -
+                  Math.sin(turn) * (MIDDLE.y - y)) /
+                far;
+            expect(inward).toBeGreaterThan(Math.cos(Math.PI / 8) - 0.01);
+            expect(far - REACH[way] * scale).toBeGreaterThanOrEqual(
+              radius - 0.1,
+            );
+          }
+        }
+    },
+  );
 });
 
 describe("its armor", () => {

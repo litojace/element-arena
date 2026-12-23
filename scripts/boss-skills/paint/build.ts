@@ -40,7 +40,7 @@ import {
 import { laid, plate } from "./armor";
 import { basalt, boulder, sunk } from "./boulders";
 import { block, cluster, fire, meteor, split } from "./ore";
-import { chunk, slab } from "./stone";
+import { chunk, fang, slab } from "./stone";
 import { column } from "./water";
 import { breakers } from "./breaker";
 import { surge } from "./surge";
@@ -72,6 +72,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [basalt, 1.5],
     [plate, 1.6],
     [laid, 1.6],
+    [fang, 1.4],
   ],
   tidelotl: waves.map((w): [Sculpture, number] => [w, 1.25]),
   "tidelotl-thrown": [

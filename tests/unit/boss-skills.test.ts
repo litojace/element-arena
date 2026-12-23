@@ -98,6 +98,7 @@ describe("the sheets", () => {
         billow: 10,
         block: 3,
         cluster: 3,
+        fang: 8,
         meteor: 6,
         fire: 3,
         split: 4,

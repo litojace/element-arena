@@ -89,3 +89,36 @@ float map(vec3 p){p.z-=12.;p.xy=rot(uSeed*1.9)*p.xy;p.xz=rot(uSeed*1.3)*p.xz;gId
  return broken(p,vec3(12.,14.,11.)*(.75+.35*h11(1.)),9.,4.,.52);}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(stone(p*1.6,n),1.);}`,
 };
+
+/** A tooth of the closing jaw, pale and curved; uT is the way it points (a turn). */
+export const fang: Sculpture = {
+  name: "fang",
+  width: 164,
+  height: 164,
+  ax: 82,
+  ay: 96,
+  ink: INK,
+  inkWidth: 1.4,
+  frames: Array.from({ length: 8 }, (_, i) => ({ t: i / 8, seed: i + 71 })),
+  form: `${STONE}${BROKEN}
+const float LONG=68.,ROOT=17.;
+/** In its own frame: \`z\` runs from its root to its tip, \`x\` is the way it curves. */
+vec3 local(vec3 p){p.xy=rot(-uT*6.28318)*p.xy;p.xz=rot(-.98)*p.xz;p.x-=.003*p.z*p.z;return p;}
+float map(vec3 p){
+ vec3 q=local(p);
+ float u=clamp(q.z/LONG,0.,1.),r=ROOT*pow(1.-u,.72),d=-1e3;
+ // Six cut faces that meet at its tip.
+ for(int i=0;i<6;i++){float a=(float(i)+.5+.25*h11(float(i)))*1.0472;d=max(d,dot(q.xy,vec2(cos(a),sin(a)))-r);}
+ d=max(d,q.z-LONG)*.72+(fbm(q*.12)-.5)*1.6;
+ gId=2.;
+ float s=heap(p,vec2(19.,16.),7.5);
+ if(s<d){d=s;gId=1.;}
+ return max(d,-p.z);}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){
+ vec3 c=stone(p,n);
+ if(id<1.5)return vec4(c*vec3(.9,.86,.86),1.);
+ // Pale as a tooth on its lit faces, brown at its root.
+ float l=dot(n,LIGHT)*.5+.5,u=clamp(local(p).z/LONG,0.,1.);
+ vec3 bone=l<.42?vec3(.55,.43,.34):l<.68?vec3(.84,.73,.55):vec3(1.,.95,.82);
+ return vec4(mix(c,bone*(.94+.1*noise(p*.2)),.35+.6*smoothstep(.06,.4,u)),1.);}`,
+};
