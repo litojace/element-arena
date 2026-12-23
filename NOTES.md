@@ -138,3 +138,15 @@ Cindrake's head. landing's and festival's sheets here are retaken.
    smiles wait for it: it-is-now, and Puff's on the-last-one and you-just-did.
 3. and 4. didnt-go-out and no: Pyranda sits side on, looking at Lumiwick. No cup
    floats by the foot, and the blush stays on the face, clear of the tail.
+
+## Smiles and purple Echoes (23 Dec)
+
+On the shared comic head (`f690c8d2f`) with the Echo wash at 60% (`5ed165461`). Pictures: `smiles-and-echoes/`, English, 667x375, from the game.
+
+- `smiles-3x.webp`: Granny Maple (`it-is-now`) and Puff (`the-last-one`, `you-just-did`). Puff's in `the-last-one` was then taken out: they smiled under "I'm sorry", and were sad again on the next page (`puff-sorry-before-after-3x.webp`).
+- `echo-pages-667.webp`: all six pages with an Echo.
+- `wall-pebble-before-after-3x.webp`: Lumoth's Echo stood on a painted pebble that read as a shoe; moved clear.
+- Open: on the lantern wall the lanterns show through the Echoes' faces. Chapter 5's `echo: "dense"` is meant for this; it isn't in the shared head yet.
+- Comic specs at `71fb62058` (before the 60% wash and the two fixes): 210 passed, 9 failed, all `ch3.opening` (this branch's older copy). After: the reading check on `ch6.wall` and `ch6.fortySeven`, English and Spanish at 667 and 844, passed.
+- Unit and integration at `71fb62058`: 9,357 passed, the same 11 failures as before, from chapters 2 to 5 and the trails.
+- Not taken alone: chapter 3's new `ch3.opening` imports chapter 2's ending; chapter 2's Spanish map fix (`292dd8bfe`) sits on a newer map layout (`2f717b840`). Both come with those chapters.
