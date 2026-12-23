@@ -8,7 +8,7 @@ import {
   fillBand,
   fillCut,
   fillEllipse,
-  fillFan,
+  fillConvex,
   fillRect,
   fillTriangle,
   strokePath,
@@ -74,7 +74,7 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
             const from = points.from(p),
               length = points.length(p);
             if (convexPath(points.xyw, from, length))
-              fillFan(pipeline, points.xyw, from, length, matrix);
+              fillConvex(pipeline, points.xyw, from, length, matrix);
             else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
           }
           break;
@@ -233,17 +233,25 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
           i += stations * 4;
           break;
         }
-        case COMMAND.FILL_ELLIPSE:
+        case COMMAND.FILL_ELLIPSE: {
+          const x = commands[++i],
+            y = commands[++i],
+            halfWidth = commands[++i],
+            halfHeight = commands[++i],
+            asked = commands[++i],
+            most = Math.max(Math.abs(halfWidth), Math.abs(halfHeight));
           fillEllipse(
             pipeline,
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            commands[++i],
+            x,
+            y,
+            halfWidth,
+            halfHeight,
+            // It asked for the sharpest screen there is: no more than this one shows.
+            Math.min(asked, arcSegments(most * unitScale)),
             shapeMatrix(),
           );
           break;
+        }
         case COMMAND.LINE_TO:
           if (begun) points.add(commands[++i], commands[++i], lineWidth);
           else {

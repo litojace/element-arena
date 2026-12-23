@@ -18,9 +18,9 @@
  *   ring, never more than Phaser's 100);
  * - path points go into one array, written over every frame
  *   (graphics-list/path-points.ts);
- * - a convex path (every circle, ellipse, rectangle-ish blob) is filled as a
- *   triangle fan, which covers exactly the same pixels as earcut's
- *   triangles; anything else is still cut by Phaser's own earcut;
+ * - a convex path (every circle, ellipse, rectangle-ish blob) is cut from its
+ *   middle out (graphics-list/round-cut.ts), which covers the same shape as
+ *   earcut's triangles; anything else is still cut by Phaser's own earcut;
  * - fills and strokes write Phaser's own vertices, but straight into its
  *   buffer (graphics-list/vertices.ts);
  * - an ellipse reads its points' cos and sin off a table, and a small one

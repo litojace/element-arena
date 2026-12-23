@@ -56,32 +56,38 @@ interface Bend {
 /** Where along a flame its outline is drawn: closest where it is round. */
 const ALONG = [0, 0.035, 0.11, 0.22, 0.42, 0.62, 0.82, 1];
 const FULLEST = 0.22;
+/** What every tongue is there, worked out once. */
+const STATIONS = ALONG.map((k) => ({
+  k,
+  /** Its half width, as a share of its widest. */
+  half:
+    k < FULLEST
+      ? Math.sqrt(1 - (1 - k / FULLEST) ** 2)
+      : 1 - ((k - FULLEST) / (1 - FULLEST)) ** 1.25,
+  /** How much of its lean and of its curl it has there. */
+  leans: k * k,
+  curls: Math.sin(k * Math.PI * 1.5) * k,
+}));
 const tongue = new BandShape();
-/** One tongue: a round foot at (x, y) drawn out to a bent tip. */
+/** One tongue: a round foot at (x, y) drawn out `long` to a bent tip. */
 function fillTongue(
   g: G,
   x: number,
   y: number,
   wide: number,
+  long: number,
   way: Way,
   { lean, curl }: Bend,
 ) {
-  const at = (k: number, side: number) => {
-      const bend = lean * k * k + curl * Math.sin(k * Math.PI * 1.5) * k + side;
-      return {
-        x: x + way.x * way.long * k - way.y * bend,
-        y: y + way.y * way.long * k + way.x * bend,
-      };
-    },
-    half = (k: number) =>
-      wide *
-      (k < FULLEST
-        ? Math.sqrt(1 - (1 - k / FULLEST) ** 2)
-        : 1 - ((k - FULLEST) / (1 - FULLEST)) ** 1.25);
   tongue.begin();
-  for (const k of ALONG) {
-    const [p, q] = [at(k, -half(k)), at(k, half(k))];
-    tongue.add(p.x, p.y, q.x, q.y);
+  for (const { k, half, leans, curls } of STATIONS) {
+    const bend = lean * leans + curl * curls,
+      across = wide * half,
+      mx = x + way.x * long * k - way.y * bend,
+      my = y + way.y * long * k + way.x * bend,
+      sx = way.y * across,
+      sy = way.x * across;
+    tongue.add(mx + sx, my - sy, mx - sx, my + sy);
   }
   tongue.fill(g);
 }
@@ -115,7 +121,7 @@ function flame(
     const inset = (1 - w) * wide * 0.5,
       [fx, fy] = [x + way.x * inset, y + way.y * inset],
       draw = (across: number, long: number, bend: Bend) =>
-        fillTongue(g, fx, fy, across, { ...way, long }, bend);
+        fillTongue(g, fx, fy, across, long, way, bend);
     g.fillStyle(tones[tone], alpha);
     if (shape === "fork" && tone !== "pale")
       draw(wide * w * 0.74, way.long * k * 0.68, { lean: second * k, curl: 0 });

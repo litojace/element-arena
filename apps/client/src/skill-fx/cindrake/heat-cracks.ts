@@ -120,11 +120,25 @@ interface Cracks {
   heat: number;
 }
 interface Gap extends CourtGap {
-  /** Whether it ends free at its first and its last point, joining no other. */
-  free: [boolean, boolean];
   /** Its ends where it meets just one other: the bend is rounded there. */
   bends: Pt[];
+  /** How many of its steps narrow to a point at its first and its last end:
+   * none where it joins another gap. */
+  tapers: [number, number];
+  /** What is left between them, as its corners alone. */
+  body: Pt[];
 }
+/** A line without the steps that lie on the way from one to the next. */
+const corners = (line: Pt[]) =>
+  line.filter((p, i) => {
+    const q = line[i - 1],
+      s = line[i + 1];
+    return (
+      !q ||
+      !s ||
+      Math.abs((p.x - q.x) * (s.y - p.y) - (p.y - q.y) * (s.x - p.x)) > 1e-6
+    );
+  });
 const spot = (p: Pt) => `${Math.round(p.x)},${Math.round(p.y)}`;
 /** The gaps between the plates within `r` of `at`, cut off at that edge. */
 function gapsWithin(at: Pt, r: number): Gap[] {
@@ -141,10 +155,13 @@ function gapsWithin(at: Pt, r: number): Gap[] {
     ends.set(tip, (ends.get(tip) ?? 0) + 1);
   return gaps.map((gap) => {
     const { line } = gap,
-      [first, last] = tips(line).map((tip) => ends.get(tip));
+      [first, last] = tips(line).map((tip) => ends.get(tip)),
+      cut = Math.min(TAPERS, Math.floor((line.length - 1) / 2)),
+      tapers: [number, number] = [first === 1 ? cut : 0, last === 1 ? cut : 0];
     return {
       ...gap,
-      free: [first === 1, last === 1],
+      tapers,
+      body: corners(line.slice(tapers[0], line.length - tapers[1])),
       bends: [
         ...(first === 2 ? [line[0]] : []),
         ...(last === 2 ? [line[line.length - 1]] : []),
@@ -171,10 +188,8 @@ function cracks(
 ) {
   const g = fx.floorSolid,
     fire = Math.min(1, heat);
-  for (const { line, free, bends, thick } of gapsAt(kept, at, r)) {
-    const cut = Math.min(TAPERS, Math.floor((line.length - 1) / 2)),
-      [first, last] = free.map((is) => (is ? cut : 0)),
-      body = line.slice(first, line.length - last),
+  for (const { line, tapers, body, bends, thick } of gapsAt(kept, at, r)) {
+    const [first, last] = tapers,
       wide = open * (0.7 + 0.3 * heat) * thick,
       seam = (across: number, tone: number, alpha: number) => {
         g.lineStyle(across * wide, tone, alpha).strokePoints(body, false);

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
+import { roundCut } from "../../apps/client/src/graphics-list/round-cut";
 import {
   TransformMatrix,
   phaserLib,
@@ -404,7 +405,7 @@ describe("rendering", () => {
       0,
     );
 
-  it("fills a circle as a fan as large as the circle, sized to the screen", () => {
+  it("fills a circle as large as it is, in triangles sized to the screen", () => {
     // fillCircle(100, 100, 40): BEGIN_PATH, ARC, FILL_PATH.
     const circle = [1, 0, 100, 100, 40, 0, Math.PI * 2, 0, 0, 8];
     const small = draw(circle);
@@ -423,10 +424,9 @@ describe("rendering", () => {
   it("writes no triangle where a filled path comes back to its first point", () => {
     // A square, closed by a line to its first corner as fillPoints writes it.
     const square = [1, 5, 0, 0, 4, 10, 0, 4, 10, 10, 4, 0, 10, 4, 0, 0, 8];
-    expect(draw(square).tris).toEqual([
-      [0, 0, 10, 0, 10, 10],
-      [0, 0, 10, 10, 0, 10],
-    ]);
+    const { tris } = draw(square);
+    expect(tris).toHaveLength(2);
+    expect(area(tris)).toBe(100);
   });
 
   it("keeps a slice's centre and an arc's start and end exactly", () => {
@@ -513,14 +513,50 @@ describe("rendering", () => {
         y = 20 + 10 * Math.sin(a);
       return [x * 2.5 - y * 0.2 - 40, x * 0.3 + y * 2.4 + 12.5];
     };
-    const expected = [1, 2, 3, 4, 5].flatMap((i) =>
-      [0, i, i + 1].flatMap(corner),
-    );
+    const expected = Array.from(roundCut(7)).flatMap(corner);
     const f32 = (drawn.p as any).vertexViewF32,
       count = (drawn.p as any).vertexCount;
     expect(count).toBe(15);
     expected.forEach((v, i) =>
       expect(f32[Math.floor(i / 2) * 7 + (i % 2)]).toBeCloseTo(v, 3),
     );
+  });
+
+  it("gives a small ellipse no more points than its size on this screen shows", () => {
+    installGraphicsRenderer(Phaser);
+    /** Triangles of a circle asked for with 32 points, `scale` px to a unit. */
+    const triangles = (radius: number, scale: number) => {
+      const g = { commandBuffer: [] as number[] },
+        drawn = phaserPipeline();
+      Phaser.GameObjects.Graphics.prototype.fillEllipse.call(
+        g,
+        0,
+        0,
+        radius * 2,
+        radius * 2,
+        32,
+      );
+      commandDrawer(phaserLib)(
+        g.commandBuffer,
+        drawn.p,
+        new TransformMatrix(scale, 0, 0, scale, 0, 0),
+        1,
+      );
+      drawn.p.flush();
+      return (
+        drawn.flushed.reduce((sum, f) => sum + f.vertices.length / 7, 0) / 3
+      );
+    };
+    for (const [radius, scale] of [
+      [2, 1.3],
+      [9, 1.3],
+      [9, 2.6],
+    ]) {
+      const n = triangles(radius, scale) + 2;
+      expect(n).toBe(arcSegments(radius * scale));
+      // Never a quarter of a pixel off the round it stands for.
+      expect(radius * scale * (1 - Math.cos(Math.PI / n))).toBeLessThan(0.251);
+    }
+    expect(triangles(30, 4) + 2, "never more than asked").toBe(32);
   });
 });
