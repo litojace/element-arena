@@ -35,3 +35,9 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
 - `9-final-shadow/`: all 13 in a match at 1688x780 on main's own shadow, after
   #1616 merged (fecd86fc6), on a light, a dark and a green court, 2x. What the
   pull request ships.
+- `10-snouts/`: over the new shadow, five auras touched a snout seen from the
+  side (Nebula's planet, a firefly, a small snowflake, Crystal's glint, Petal's
+  loose petals). `five-before-and-now.webp`: each on the three widest champions,
+  before and now (d155a971c); `eight-unchanged.webp`: the other eight on them;
+  the five in the Lobby and the Shop; and three auras at 852x393 and on a
+  desktop. In `9-final-shadow/` and in `clips/` these five are as before.
