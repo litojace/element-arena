@@ -371,23 +371,39 @@ function cushion(
   ink(c, 2.6, 0.85);
 }
 
-/** The chair, seen from its side, its back to the right; no near side. */
-function chair(c: Ctx, light: PeaksLight) {
-  // Its shade: darkest where the rockers touch the ground.
-  for (const [wide, tall, dark] of [
-    [168, 13, 0.4],
-    [84, 7, 0.5],
-  ])
+/** The chair's shade: [x, y, half its width, half its height, how dark, blur]. */
+const CHAIR_SHADE = [
+  // The seat's and the back's, wide and soft, on the ground between the rockers.
+  [0, 430, 150, 24, 0.34, 10],
+  // Where the far rocker touches, and the near one.
+  [22, 416, 82, 7, 0.55, 4],
+  [0, 444, 92, 8, 0.62, 4],
+] as const;
+/** How far the light, high at the left, throws that shade to the right. */
+const CHAIR_SHADE_LEAN = 24;
+
+/**
+ * The shade under the chair, as it lies on the page: `leans` 1 to the
+ * picture's right, -1 to its left, for the picture that is turned about.
+ */
+function chairShade(c: Ctx, leans: 1 | -1) {
+  for (const [dx, y, wide, tall, dark, blur] of CHAIR_SHADE)
     peaksShade(
       c,
       (g) => {
         g.beginPath();
-        g.ellipse(228, 440, wide, tall, 0, 0, Math.PI * 2);
+        const x = 214 + dx + leans * CHAIR_SHADE_LEAN;
+        g.ellipse(x, y, wide, tall, 0, 0, Math.PI * 2);
         g.fill();
       },
       dark,
-      6,
+      blur,
     );
+}
+
+/** The chair, seen from its side, its back to the right; no near side. */
+function chair(c: Ctx, light: PeaksLight, leans: 1 | -1) {
+  chairShade(c, leans);
   chairSide(c, 22, -26, light, -0.24);
   // The back: slats between a head rail and the seat.
   bar(c, [334, 278], [388, 26], 19, light, -0.18);
@@ -427,7 +443,7 @@ const facingRight = (paint: (c: Ctx) => void) => (c: Ctx) => {
 };
 
 const chairNear = (c: Ctx) => chairSide(c, 0, 0, DAWN, 0.06);
-const chairFar = (c: Ctx) => chair(c, DAWN);
+const chairFar = (leans: 1 | -1) => (c: Ctx) => chair(c, DAWN, leans);
 
 const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
   w: W,
@@ -445,9 +461,9 @@ export const WISH_WALL_SET = {
     "wish-wall-dawn-far": big((c) => far(c, DAWN), true),
     "wish-wall-dawn": big((c) => wall(c, DAWN)),
     "wish-wall-bare": big((c) => wall(c, DAWN, false)),
-    "wish-wall-chair": { ...CHAIR, paint: chairFar },
+    "wish-wall-chair": { ...CHAIR, paint: chairFar(1) },
     "wish-wall-chair-near": { ...CHAIR, paint: chairNear },
-    "wish-wall-chair-right": { ...CHAIR, paint: facingRight(chairFar) },
+    "wish-wall-chair-right": { ...CHAIR, paint: facingRight(chairFar(-1)) },
     "wish-wall-chair-right-near": { ...CHAIR, paint: facingRight(chairNear) },
   },
 } satisfies ScenerySet;
