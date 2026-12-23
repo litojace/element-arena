@@ -1,0 +1,1 @@
+Pictures for `claude/reveal-cards-even`: the cards before an ordinary match (the Reveal), main (d2df85ff) on the left, the branch (0b945f21) on the right. Taken in the visual harness at double resolution and cropped to the cards. The long name (WWMM…) is there to take two lines.
