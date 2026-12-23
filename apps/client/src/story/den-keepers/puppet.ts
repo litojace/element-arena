@@ -10,9 +10,9 @@ import { createCurtain } from "./curtain";
 import { hopFrom, playGait, within } from "./gait-play";
 import { HABITS, lasts } from "./habits";
 import type { KeeperHabit } from "./habits/kit";
-import { AIR_Y, depthOf, TRACK_Y } from "./moves/depth";
+import { AIR_Y, depthOf } from "./moves/depth";
 import { ALONG } from "./moves/gaits";
-import { sizeAt } from "./moves/paths";
+import { sizeAt, trackOf } from "./moves/paths";
 import type { Sample, Stretch } from "./moves/ride";
 import {
   gathering,
@@ -447,7 +447,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     left.style.zIndex = el.style.zIndex;
     left.classList.add("is-on");
     inTime(viewOf("rest"), left);
-    el.style.zIndex = String(TRACK_Y);
+    el.style.zIndex = String(trackOf(here!, room));
     raise(seat?.top ?? 0);
   }
   /** Back in it: it gives a little, and is still. */

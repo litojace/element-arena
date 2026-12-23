@@ -7,7 +7,7 @@
  */
 import { HABITS } from "../habits";
 import { overlap } from "../rooms/fits";
-import type { Slot } from "../rooms/slots";
+import { fromThere, type Slot } from "../rooms/slots";
 import type { RoomMap } from "../rooms/types";
 import { badlySeen, behindFighters, mayRest, type Sight } from "../sight";
 import { ALONG, turnsIn } from "../moves/gaits";
@@ -157,6 +157,7 @@ export function createWorld({
     lives.length = 0;
     for (const [life, slot] of at) {
       life.at = slot;
+      life.slots = fromThere(life.slots, slot);
       if (HABITS[life.id].seat) life.home = slot;
       stay(life, now);
       // Not all at once: the first sets out after a few seconds.
@@ -243,7 +244,7 @@ export function createWorld({
       send(life, to, wayTo(asked, room, life, to, scoots), now, scoots);
     if (life.goal) {
       const to = life.goal;
-      if (!taken(lives, life).some((b) => overlap(b, to.box))) {
+      if (!taken(lives, life).some((b) => overlap(b, to.takes))) {
         const went = goes(to, life.home && true);
         if (went) life.goal = undefined;
         return went;
@@ -265,7 +266,7 @@ export function createWorld({
     }
     // Whoever melts to get about is itself for a while in between.
     const sitting = sits && !life.upset && !onTrack(life.at);
-    const seat = sitting ? sittingPlace(asked, life) : undefined;
+    const seat = sitting ? sittingPlace(asked, room, life) : undefined;
     if (seat) return goes(seat);
     // Whoever keeps to its place goes out and back; elsewhere, once it has
     // been poked too often, with the place itself.
@@ -351,7 +352,7 @@ export function createWorld({
       id: visitor.id,
       from: visitor.at,
       friend: friend.at.box,
-      others: taken(lives, visitor).filter((box) => box !== friend.at.box),
+      others: taken(lives, visitor).filter((box) => box !== friend.at.takes),
       fliers: inTheAir(lives, visitor).filter((box) => box !== friend.at.box),
     });
     const free =

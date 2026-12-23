@@ -1,4 +1,4 @@
-import type { RoomMap } from "./types";
+import { LANE_ROWS, type RoomMap } from "./types";
 
 /** The Rooftop. */
 export const ROOF: RoomMap = {
@@ -150,6 +150,7 @@ export const ROOF: RoomMap = {
     {
       id: "lane",
       kind: "floor",
+      rows: LANE_ROWS,
       box: [-200, 462, 1800, 500],
       free: [
         [260, 1310],
@@ -158,6 +159,16 @@ export const ROOF: RoomMap = {
       depth: 390,
       known: "drawn",
       why: "The main place: decking from the low wall to the rug's far edge. Everyone who walks, sleeps or crawls; the tub stands here.",
+    },
+    {
+      id: "front",
+      kind: "floor",
+      rows: { track: 512, rest: 534 },
+      box: [1312, 508, 1734, 536],
+      free: [[1312, 1734]],
+      depth: 120,
+      known: "drawn",
+      why: "The deck in front of the light pole's foot, the skateboard and the bench, well out from it: a head there is below the sleeping cat.",
     },
     {
       id: "cap",

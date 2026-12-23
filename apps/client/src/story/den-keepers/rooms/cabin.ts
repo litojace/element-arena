@@ -1,4 +1,4 @@
-import type { RoomMap } from "./types";
+import { LANE_ROWS, type RoomMap } from "./types";
 
 /** The Snow Cabin. */
 export const CABIN: RoomMap = {
@@ -166,11 +166,36 @@ export const CABIN: RoomMap = {
     {
       id: "lane",
       kind: "floor",
+      rows: LANE_ROWS,
       box: [-200, 462, 1800, 500],
       free: [[568, 1444]],
       depth: 360,
       known: "drawn",
       why: "The main place: planks from the wall to the rug's far edge, from the hearth to the side table. Everyone who walks, sleeps or crawls; the tub stands here. In front of the hearth it is a way past, 120 deep.",
+    },
+    {
+      id: "front",
+      kind: "floor",
+      rows: { track: 502, rest: 524 },
+      box: [1446, 499, 1800, 530],
+      free: [[1446, 1800]],
+      depth: 120,
+      known: "drawn",
+      why: "The planks in front of the side table and the armchair; nobody stays before the cat.",
+    },
+    {
+      id: "front-l",
+      kind: "floor",
+      rows: { track: 502, rest: 524 },
+      box: [-200, 498, 566, 530],
+      free: [[-200, 566]],
+      rests: [
+        [-200, 214],
+        [506, 566],
+      ],
+      depth: 120,
+      known: "drawn",
+      why: "The planks in front of the log basket and the hearth stone. A way past the fire: nobody stays before it.",
     },
     {
       id: "hearth-top",
@@ -270,6 +295,16 @@ export const CABIN: RoomMap = {
       depth: 0,
       known: "drawn",
       why: "Free air under the mittens, warm from the fire.",
+    },
+    {
+      id: "air-window",
+      kind: "air",
+      box: [1015, 138, 1352, 298],
+      before: ["window", "curtain-l", "curtain-r"],
+      depth: 0,
+      known: "drawn",
+      why: "Out in the room before the window and its curtains, over the little tree: the snow to look at.",
+      offers: ["view"],
     },
   ],
 };

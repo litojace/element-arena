@@ -21,7 +21,7 @@ import MEASURED from "../fixtures/den-sights.json";
 export const BODY_IDS = DEN_KEEPER_IDS.flatMap(bodiesOf);
 export const SIGHTS = MEASURED as unknown as Record<string, Sight>;
 export const STAGES = Object.keys(SIGHTS);
-export const room = ROOMS.club;
+export const room = ROOMS[(process.env.DEN ?? "club") as keyof typeof ROOMS];
 
 /** What someone sets out on: a trip, or a call on a friend and back. */
 export const tripOf = (h: Happening) =>

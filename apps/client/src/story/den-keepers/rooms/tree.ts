@@ -1,4 +1,4 @@
-import type { RoomMap } from "./types";
+import { LANE_ROWS, type RoomMap } from "./types";
 
 /** The Treehouse. */
 export const TREE: RoomMap = {
@@ -136,11 +136,22 @@ export const TREE: RoomMap = {
     {
       id: "lane",
       kind: "floor",
+      rows: LANE_ROWS,
       box: [-200, 462, 1800, 500],
-      free: [[266, 1260]],
+      free: [[134, 1260]],
       depth: 397,
       known: "drawn",
-      why: "The main place: from the wall to the rug's far edge, between the ladder and the roots. Everyone who walks, sleeps or crawls; the tub stands here.",
+      why: "The main place: from the wall to the rug's far edge, from the paper plane to the roots. The ladder hangs at the wall, its ropes' ends coiled there. Everyone who walks, sleeps or crawls; the tub stands here.",
+    },
+    {
+      id: "front",
+      kind: "floor",
+      rows: { track: 505, rest: 527 },
+      box: [1262, 502, 1800, 530],
+      free: [[1262, 1800]],
+      depth: 120,
+      known: "drawn",
+      why: "The planks in front of the tree's roots and the crate of apples, whose feet are at 502.",
     },
     {
       id: "sun-patch",

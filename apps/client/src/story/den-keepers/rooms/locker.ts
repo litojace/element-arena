@@ -1,4 +1,4 @@
-import type { RoomMap } from "./types";
+import { LANE_ROWS, type RoomMap } from "./types";
 
 /** The Locker Room. */
 export const LOCKER: RoomMap = {
@@ -138,6 +138,7 @@ export const LOCKER: RoomMap = {
     {
       id: "lane",
       kind: "floor",
+      rows: LANE_ROWS,
       box: [-200, 462, 1800, 500],
       free: [
         [178, 1466],
@@ -146,6 +147,26 @@ export const LOCKER: RoomMap = {
       depth: 354,
       known: "drawn",
       why: "The main place: from the lockers to the mat's far edge. Everyone who walks, sleeps or crawls; the tub stands here.",
+    },
+    {
+      id: "front",
+      kind: "floor",
+      rows: { track: 503, rest: 525 },
+      box: [1466, 499, 1800, 530],
+      free: [[1466, 1800]],
+      depth: 120,
+      known: "drawn",
+      why: "The tiles in front of the cooler and the bench, by the puddle.",
+    },
+    {
+      id: "front-l",
+      kind: "floor",
+      rows: { track: 505, rest: 527 },
+      box: [-200, 502, 176, 530],
+      free: [[-200, 176]],
+      depth: 120,
+      known: "drawn",
+      why: "The tiles in front of the sports bag and the cone. In view only with friends.",
     },
     {
       id: "puddle",
@@ -162,15 +183,10 @@ export const LOCKER: RoomMap = {
       kind: "top",
       on: "lockers",
       box: [318, 145, 1300, 145],
-      free: [
-        [320, 424],
-        [514, 776],
-        [824, 1084],
-        [1175, 1298],
-      ],
+      free: [],
       depth: 90,
       known: "judged",
-      why: "Deep (a locker is as deep as it is wide) and long, but high, close to the top bar: a head there is under the Lobby's tabs on a phone.",
+      why: "Deep (a locker is as deep as it is wide) and long, but nobody's: so high that a head there is under the Lobby's tabs on a phone.",
     },
     {
       id: "bench-top",

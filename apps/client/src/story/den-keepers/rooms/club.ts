@@ -1,4 +1,4 @@
-import type { RoomMap } from "./types";
+import { LANE_ROWS, type RoomMap } from "./types";
 
 /** The Clubhouse. */
 export const CLUB: RoomMap = {
@@ -165,6 +165,7 @@ export const CLUB: RoomMap = {
     {
       id: "lane",
       kind: "floor",
+      rows: LANE_ROWS,
       box: [-200, 462, 1800, 500],
       free: [
         [96, 1540],

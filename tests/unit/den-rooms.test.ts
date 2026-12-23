@@ -52,7 +52,7 @@ describe.each(DEN_IDS)("the %s map", (den) => {
           // What is far behind the room is no obstacle.
           .filter((o) => o.id !== s.on && o.layer !== "far")
           .filter((o) => overlap(s.box, o.box))
-          .filter((o) => !isBand(o))
+          .filter((o) => !isBand(o) && !s.before?.includes(o.id))
           .map((o) => `${s.id} / ${o.id}`),
       );
     expect(clashes).toEqual([]);

@@ -3,9 +3,10 @@
  * what it needs, what it is doing and what it is about to. Only the minds
  * beside this file change it; ./world.ts holds them all.
  */
-import { slotsOf, type Slot } from "../rooms/slots";
+import { isFront, slotsOf, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
 import type { BodyId } from "../who";
+import { UP } from "../moves/gaits";
 import { NATURES, NEEDS, type Needs } from "./natures";
 
 /** An act that something calls for, at its time. */
@@ -63,7 +64,8 @@ export const isFree = (life: Life, now: number) =>
   !life.going && now >= life.busy;
 
 export function newLife(id: BodyId, room: RoomMap, random: Random): Life {
-  const slots = slotsOf(id, room),
+  // Whoever can go up a wall lives where the walls are.
+  const slots = slotsOf(id, room).filter((s) => !(UP[id] && isFront(s))),
     { grows } = NATURES[id];
   return {
     id,

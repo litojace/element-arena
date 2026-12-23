@@ -45,9 +45,9 @@ export const taken = (lives: readonly Life[], me?: Life): Box[] =>
   lives.flatMap((l) =>
     l === me
       ? l.home
-        ? [l.home.box]
+        ? [l.home.takes]
         : []
-      : [l.at.box, ...(l.home && l.home !== l.at ? [l.home.box] : [])],
+      : [l.at.takes, ...(l.home && l.home !== l.at ? [l.home.takes] : [])],
   );
 /** The others in the air: no way goes through them. */
 export const inTheAir = (lives: readonly Life[], me: Life): Box[] =>
@@ -133,7 +133,7 @@ export function freeFor(
   const others = taken(lives, life);
   return life.slots.filter(
     (s) =>
-      !others.some((b) => overlap(grown(b, APART), s.box)) &&
+      !others.some((b) => overlap(grown(b, APART), s.takes)) &&
       (!from || Math.abs(s.x - from.x) + Math.abs(s.y - from.y) > steps) &&
       (!flies(life) || openAir(sight, s.box)),
   );

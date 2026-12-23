@@ -102,5 +102,9 @@ export function reachRefusal(
 ): string | null {
   const whole = refusal(id, room, surface);
   if (whole || surface.kind === "floor" || surface.kind === "air") return whole;
+  // It runs up a wall as a stain: there must be so much wall under it.
+  const { flat } = BODIES[id];
+  if (surface.kind === "top" && flat && surface.box[3] > WALL_FOOT - flat.h / 2)
+    return "too low to run up to";
   return waysUp(id, room, surface).length ? null : "no way there in sight";
 }

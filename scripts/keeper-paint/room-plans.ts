@@ -123,11 +123,11 @@ export const ROOM_PLANS: Partial<Record<DenId, RoomPlan>> = {
       does: "Sits in the paper lamp's light. Soaks into the paper door as an ink stain, a brush stroke with eyes; with friends in view, curls up on the folded suit.",
     },
     emberwing: {
-      home: ["air-right", 1384, 290],
-      does: "Hovers by the paper lamp. Too wide with its ribbon to hang between the red lanterns.",
+      home: ["air-right", 1384, 345],
+      does: "Hovers between the open door and the paper lamp, a light among lights; or before the alcove.",
     },
     fizz: {
-      home: ["air-lanterns", 528, 300],
+      home: ["air-alcove", 528, 300],
       does: "Bounces beside the red lantern.",
     },
     crackle: {
@@ -153,9 +153,9 @@ export const ROOM_PLANS: Partial<Record<DenId, RoomPlan>> = {
       does: "In its tub near the water cooler, its favourite thing here. Splashes at the puddle in its bubble.",
     },
     gloomshade: {
-      home: ["locker-inside", 1147, 400],
-      visits: [["doors", 690, 300]],
-      does: "Lives in the open locker, poured in round the jersey, peeking out. Runs over the flat doors as a stain.",
+      home: ["doors", 690, 300],
+      visits: [["wall-right", 1390, 340]],
+      does: "Runs over the flat locker doors as a stain, round the handles, and over the brick by the cooler.",
     },
     emberwing: {
       home: ["air-doors", 590, 330],

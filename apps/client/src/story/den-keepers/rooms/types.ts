@@ -55,6 +55,14 @@ export type Offer =
 
 export type SurfaceKind = "floor" | "top" | "wall" | "glass" | "air" | "inside";
 
+/** Down the picture: where one walks, and nearer, where one rests. */
+export interface Rows {
+  track: number;
+  rest: number;
+}
+/** The lane's, behind the fighters. */
+export const LANE_ROWS: Rows = { track: 465, rest: 488 };
+
 export interface Surface {
   id: string;
   kind: SurfaceKind;
@@ -62,8 +70,17 @@ export interface Surface {
   on?: string;
   /** Floor and tops: where the feet go; the others: the whole clear area. */
   box: Box;
+  /**
+   * A stretch of floor they live along, and where on it: whoever walks goes
+   * behind those who rest (moves/depth.ts).
+   */
+  rows?: Rows;
+  /** Air: what on the wall one hovers before, well out in the room. */
+  before?: readonly string[];
   /** Floor and tops: the stretches nothing stands on. */
   free?: readonly Span[];
+  /** Where on those one may stay; everywhere, unless it would hide something. */
+  rests?: readonly Span[];
   /** From front to back, in units; 0 for a wall, glass and air. */
   depth: number;
   /** "drawn": measured off a top or a side the picture shows; else by what stands on it. */

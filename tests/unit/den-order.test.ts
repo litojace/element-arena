@@ -11,7 +11,6 @@ import {
   stoodBefore,
   TURNS_CLEAR,
 } from "../../apps/client/src/story/den-keepers/minds/ways";
-import type { Point } from "../../apps/client/src/story/den-keepers/moves/paths";
 import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { bodyBox } from "../../apps/client/src/story/den-keepers/rooms/fits";
 import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
@@ -98,17 +97,16 @@ describe.each(STAGES)("on the stage %s", (stage) => {
           end = trip.legs.at(-1)!.to,
           stroll = home[0] === end[0] && home[1] === end[1];
         if (h.kind === "go" && stroll && !flies) {
-          const far = (p: Point) => Math.abs(p[0] - home[0]),
-            turn = trip.legs
-              .map((l) => l.to)
-              .reduce((a, b) => (far(b) > far(a) ? b : a)),
+          // The way back is the way out again.
+          const turn = trip.legs[trip.legs.length / 2 - 1].to,
             box = bodyBox(trip.id, place.at.surface, turn[0], turn[1]);
           strolls++;
           expect(
             behindFighters(SIGHTS[stage], box),
             `${trip.id} turns at ${turn[0]}`,
           ).toBeLessThanOrEqual(SEEN_TURNING);
-          if (SIGHTS[stage].fighters.length === 1)
+          // On a 4:3 screen, alone, three stand side by side with no gap.
+          if (SIGHTS[stage].fighters.length === 1 && !stage.startsWith("1024"))
             alone.push(stoodBefore(box, resting));
         }
         let gone: number | undefined;

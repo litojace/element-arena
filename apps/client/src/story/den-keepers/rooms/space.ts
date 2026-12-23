@@ -1,4 +1,4 @@
-import type { RoomMap } from "./types";
+import { LANE_ROWS, type RoomMap } from "./types";
 
 /** The Space Deck. */
 export const SPACE: RoomMap = {
@@ -186,6 +186,7 @@ export const SPACE: RoomMap = {
     {
       id: "lane",
       kind: "floor",
+      rows: LANE_ROWS,
       box: [-200, 462, 1800, 500],
       free: [
         [0, 1460],
@@ -253,6 +254,16 @@ export const SPACE: RoomMap = {
       why: "Bare hull under the winged star.",
     },
     {
+      id: "air-left",
+      kind: "air",
+      box: [303, 158, 628, 334],
+      before: ["window-1", "photo"],
+      depth: 0,
+      known: "drawn",
+      why: "Before the first porthole, over the console: the Earth to look at.",
+      offers: ["view"],
+    },
+    {
       id: "air-mid",
       kind: "air",
       box: [655, 256, 945, 440],
@@ -263,10 +274,11 @@ export const SPACE: RoomMap = {
     {
       id: "air-right",
       kind: "air",
-      box: [975, 160, 1055, 440],
+      box: [975, 158, 1303, 382],
+      before: ["window-2"],
       depth: 0,
       known: "drawn",
-      why: "Free air by the second porthole: room for a twin.",
+      why: "Free air by the second porthole, and before its thick glass.",
     },
   ],
 };

@@ -9,8 +9,7 @@ import { BODIES } from "../rooms/bodies";
 import { WALL_FOOT } from "../rooms/fits";
 import { clearAcross, waysUp } from "../rooms/reach";
 import type { Slot } from "../rooms/slots";
-import type { RoomMap, Span } from "../rooms/types";
-import { TRACK_Y } from "./depth";
+import { LANE_ROWS, type RoomMap, type Span } from "../rooms/types";
 import { ALONG, SPEED, UP, type Way } from "./gaits";
 
 export type Point = readonly [x: number, y: number];
@@ -49,17 +48,29 @@ export function legOf(id: BodyId, way: Way, from: Point, to: Point): Leg {
   return { way, from, to, ms: Math.round((far(from, to) / speed) * 1000) };
 }
 
-/** Along the lane: back to its track, along it, and out to the place. */
-function lanePoints(from: Point, to: Point): Point[] {
+/** The track it walks along: its floor's, or the lane's under a wall or a top. */
+export const trackOf = ({ surface }: Slot, room: RoomMap) =>
+  (surface.rows ?? room.surfaces.find((s) => s.rows)?.rows ?? LANE_ROWS).track;
+
+/** Along the floor: back to its track, along it, and out to the place. */
+function lanePoints(from: Point, to: Point, y: number): Point[] {
   const dx = to[0] - from[0],
-    way = Math.sign(dx),
-    y = TRACK_Y;
-  if (Math.abs(dx) < 90) return [from, to];
+    way = Math.sign(dx);
+  // Only as far as it turns round: back at once, clear of who is beside it.
+  if (Math.abs(dx) < 90)
+    return to[1] === y ? [from, [from[0] + dx / 3, y], to] : [from, to];
   const turn = 40;
   return [from, [from[0] + way * turn, y], [to[0] - way * turn, y], to];
 }
 
 const onFloor = (s: Slot) => s.surface.kind === "floor";
+/** On one top, with nothing standing between: along it, not through it. */
+const onOneStretch = (a: Slot, b: Slot) =>
+  a.surface.id === b.surface.id &&
+  (!a.surface.free ||
+    a.surface.free.some(([x0, x1]) =>
+      [a, b].every((s) => s.x >= x0 && s.x <= x1),
+    ));
 const inAir = (s: Slot) => s.surface.kind === "air";
 
 /** Where on the wall it comes up to a slot, and the foot of that way. */
@@ -157,7 +168,7 @@ export function pathTo({ id, room, from, to, scoots, bow }: TripAsked): Leg[] {
     along: Way = scoots ? "scoot" : ALONG[id];
   let stops: Stop[];
   if (inAir(from) && inAir(to)) stops = [["fly", end]];
-  else if (from.surface.id === to.surface.id && !onFloor(from))
+  else if (onOneStretch(from, to) && !onFloor(from))
     stops = [
       [from.surface.kind === "inside" ? "hide" : (UP[id] ?? "step"), end],
     ];
@@ -168,26 +179,28 @@ export function pathTo({ id, room, from, to, scoots, bow }: TripAsked): Leg[] {
         : null;
     if (across) stops = across;
     else {
-      // Down to the lane, along it, and up again.
-      const down: Stop[] = onFloor(from)
-        ? []
-        : UP[id]
-          ? downFrom(id, room, from)
-          : [["step", [from.x, WALL_FOOT + 20]]];
-      const up: Stop[] = onFloor(to)
-        ? []
-        : UP[id]
-          ? upTo(id, room, to)
-          : [["step", end]];
       const footOf = (s: Slot): Point =>
         onFloor(s)
           ? [s.x, s.y]
           : UP[id]
             ? wayUp(id, room, s).floor
-            : [s.x, WALL_FOOT + 20];
-      const lane = lanePoints(footOf(from), footOf(to)).map(
-        (p) => [along, p] as Stop,
-      );
+            : [s.x, trackOf(s, room)];
+      // Down to the lane, along it, and up again.
+      const down: Stop[] = onFloor(from)
+        ? []
+        : UP[id]
+          ? downFrom(id, room, from)
+          : [["step", footOf(from)]];
+      const up: Stop[] = onFloor(to)
+        ? []
+        : UP[id]
+          ? upTo(id, room, to)
+          : [["step", end]];
+      const lane = lanePoints(
+        footOf(from),
+        footOf(to),
+        trackOf(from, room),
+      ).map((p) => [along, p] as Stop);
       stops = [...down, ...lane, ...up];
     }
   }
@@ -199,6 +212,9 @@ export function pathTo({ id, room, from, to, scoots, bow }: TripAsked): Leg[] {
         ...legOf(id, way, at, point),
         ...(way === "fly" && { bow }),
       });
+    // A hair from there already: the last leg ends right on it.
+    else if (legs.length) legs[legs.length - 1].to = point;
+    else continue;
     at = point;
   }
   return legs;

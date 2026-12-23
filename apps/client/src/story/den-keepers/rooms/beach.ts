@@ -1,4 +1,4 @@
-import type { RoomMap } from "./types";
+import { LANE_ROWS, type RoomMap } from "./types";
 
 /** The Beach Hut. */
 export const BEACH: RoomMap = {
@@ -124,6 +124,7 @@ export const BEACH: RoomMap = {
     {
       id: "lane",
       kind: "floor",
+      rows: LANE_ROWS,
       box: [-200, 462, 1800, 500],
       free: [
         [174, 1498],
@@ -132,6 +133,26 @@ export const BEACH: RoomMap = {
       depth: 240,
       known: "drawn",
       why: "The main place: sand from the wall to the mat's far edge. Everyone who walks, sleeps or crawls; the tub is at home here.",
+    },
+    {
+      id: "front",
+      kind: "floor",
+      rows: { track: 503, rest: 525 },
+      box: [1500, 500, 1800, 530],
+      free: [[1500, 1800]],
+      depth: 120,
+      known: "drawn",
+      why: "The sand in front of the surfboards' feet and the cool box.",
+    },
+    {
+      id: "front-l",
+      kind: "floor",
+      rows: { track: 503, rest: 525 },
+      box: [-200, 488, 132, 530],
+      free: [[-200, 132]],
+      depth: 120,
+      known: "drawn",
+      why: "The sand in front of the castle and the bucket.",
     },
     {
       id: "counter-top",
@@ -183,12 +204,23 @@ export const BEACH: RoomMap = {
       why: "Free air by the window's sea wind.",
     },
     {
-      id: "air-right",
+      id: "air-window",
       kind: "air",
-      box: [1295, 108, 1498, 440],
+      box: [312, 222, 731, 322],
+      before: ["awning"],
       depth: 0,
       known: "drawn",
-      why: "Free air by the surfboards.",
+      why: "Before the open window, over what stands on its shelf: in the sea wind.",
+      offers: ["view", "warm"],
+    },
+    {
+      id: "air-right",
+      kind: "air",
+      box: [1150, 166, 1498, 440],
+      before: ["lifebuoy"],
+      depth: 0,
+      known: "drawn",
+      why: "Free air by the surfboards, and before the lifebuoy on the wall.",
     },
   ],
 };

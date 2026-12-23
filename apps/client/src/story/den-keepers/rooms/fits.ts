@@ -105,6 +105,8 @@ export function restRefusal(
     !surface.free.some(([a, b]) => x - foot.w / 2 >= a && x + foot.w / 2 <= b)
   )
     return `something stands at ${x}`;
+  if (surface.rests && !surface.rests.some(([a, b]) => x >= a && x <= b))
+    return `it would be in the way at ${x}`;
   const lies = bodyBox(id, surface, x, y);
   // Someone lives there already.
   const first = room.objects.find(

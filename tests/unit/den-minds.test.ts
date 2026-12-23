@@ -30,7 +30,10 @@ import {
   slotsOf,
   type Slot,
 } from "../../apps/client/src/story/den-keepers/rooms/slots";
-import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
+import type {
+  Box,
+  RoomObject,
+} from "../../apps/client/src/story/den-keepers/rooms/types";
 import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
 import {
   openAir,
@@ -54,6 +57,8 @@ const surface = (den: keyof typeof ROOMS, id: string) => {
   if (!s) throw new Error(`no surface ${id} in ${den}`);
   return s;
 };
+
+const CLUB = ROOMS.club;
 
 type Go = Extract<Happening, { kind: "go" }>;
 
@@ -87,7 +92,7 @@ describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
         seenWell(p.id, p.at);
         for (const q of places)
           if (p !== q)
-            expect(overlap(p.at.box, q.at.box), `${p.id} on ${q.id}`).toBe(
+            expect(overlap(p.at.takes, q.at.takes), `${p.id} on ${q.id}`).toBe(
               false,
             );
       }
@@ -120,12 +125,13 @@ describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
         for (const b of at.slice(i + 1)) {
           const both = `${a.id} at ${a.at.id}, ${b.id} at ${b.at.id}`,
             behind = [a, b].find((p) => onTrack(p.at));
-          if (!behind) expect(overlap(a.at.box, b.at.box), both).toBe(false);
+          if (!behind)
+            expect(overlap(a.at.takes, b.at.takes), both).toBe(false);
           // Whoever sits on the track is behind the row, and seen.
           else
             expect(
               stoodBefore(behind.at.box, [(behind === a ? b : a).at.box]) *
-                Number(overlap(a.at.box, b.at.box)),
+                Number(overlap(a.at.takes, b.at.takes)),
               both,
             ).toBeLessThanOrEqual(TURNS_CLEAR);
         }
@@ -170,11 +176,23 @@ describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
 });
 
 /** A trip starts where it was, has no gap, and crosses no thing on its way. */
-function followed(
-  { id, legs, to }: Go,
-  from: Map<BodyId, { x: number; y: number }>,
-) {
-  const was = from.get(id)!;
+function followed({ id, legs, to }: Go, from: Map<BodyId, Slot>) {
+  const was = from.get(id)!,
+    ends = [was, to].flatMap(({ surface: { on } }) =>
+      room.objects.filter((o) => o.id === on),
+    );
+  /** The thing it comes from or goes to, and what that is part of; and a clear stretch of a shelf. */
+  const lets = (o: RoomObject, x: number) =>
+    ends.some(
+      ({ box: [x0, y0, x1, y1] }) =>
+        o.box[0] <= x0 && o.box[1] <= y0 && o.box[2] >= x1 && o.box[3] >= y1,
+    ) ||
+    room.surfaces.some(
+      (s) =>
+        s.kind === "top" &&
+        s.on === o.id &&
+        s.free?.some(([a, b]) => x > a && x < b),
+    );
   expect(legs[0].from).toEqual([was.x, was.y]);
   expect(legs.at(-1)!.to).toEqual([to.x, to.y]);
   from.set(id, to);
@@ -191,7 +209,10 @@ function followed(
         (o) =>
           !isBand(o) &&
           o.layer !== "floor" &&
-          !["window", "sill", "curtain-l", "curtain-r"].includes(o.id) &&
+          o.layer !== "far" &&
+          // Ink may run over a pane.
+          !o.offers?.includes("glass") &&
+          !lets(o, x) &&
           overlap(dot, o.box),
       );
       expect(hit.map((o) => `${id} ${leg.way} over ${o.id}`)).toEqual([]);
@@ -304,7 +325,7 @@ it("answers a tap, and goes elsewhere after one too many", () => {
 
 describe("there is a way there in sight, or it is no place", () => {
   it("lets ink up between the cactus and the mug, and keeps the snail off every wall", () => {
-    const [glass] = waysUp("gloomshade", room, surface("club", "glass"));
+    const [glass] = waysUp("gloomshade", CLUB, surface("club", "glass"));
     expect(glass[0]).toBeGreaterThan(350);
     expect(glass[1]).toBeLessThan(416);
     // The owner, 22 Dec: "cho đi dưới đất thôi".
@@ -333,18 +354,18 @@ describe("there is a way there in sight, or it is no place", () => {
     }
   });
   it("goes behind a curtain under its hem, never over its cloth", () => {
-    const behind = slotsOf("gloomshade", room).filter(
+    const behind = slotsOf("gloomshade", CLUB).filter(
         (s) => s.surface.kind === "inside",
       ),
-      lane = slotsOf("gloomshade", room).find((s) => s.surface.id === "lane")!;
+      lane = slotsOf("gloomshade", CLUB).find((s) => s.surface.id === "lane")!;
     expect(behind.length).toBeGreaterThan(1);
     for (const to of behind)
       for (const from of [lane, behind[0], behind[behind.length - 1]]) {
         if (from === to) continue;
-        const curtain = room.objects.find((o) => o.id === to.surface.on)!;
+        const curtain = CLUB.objects.find((o) => o.id === to.surface.on)!;
         for (const leg of pathTo({
           id: "gloomshade",
-          room,
+          room: CLUB,
           from,
           to,
         }))
@@ -357,13 +378,13 @@ describe("there is a way there in sight, or it is no place", () => {
       }
   });
   it("looks out from behind a curtain only where the sill holds it", () => {
-    for (const s of slotsOf("gloomshade", room))
+    for (const s of slotsOf("gloomshade", CLUB))
       if (s.surface.kind === "inside")
         expect(Math.abs(s.surface.box[3] - s.y - 32), s.id).toBeLessThan(4);
   });
   it("lives on the one stretch of floor it can walk, not past the arcade", () => {
     for (const id of BODY_IDS)
-      for (const slot of slotsOf(id, room))
+      for (const slot of slotsOf(id, CLUB))
         if (slot.surface.kind === "floor")
           expect(slot.x, `${id} ${slot.id}`).toBeLessThan(1544);
   });

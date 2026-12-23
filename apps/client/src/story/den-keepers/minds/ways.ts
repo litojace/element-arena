@@ -3,12 +3,11 @@
  * it passes on them and when, and whether another on its way is in it: two
  * never go through each other, one waits.
  */
-import { TRACK_Y } from "../moves/depth";
-import { ALONG } from "../moves/gaits";
+import { ALONG, UP } from "../moves/gaits";
 import { pathTo, type Leg } from "../moves/paths";
 import { rideOf } from "../moves/ride";
 import { bodyBox, overlap } from "../rooms/fits";
-import type { Slot } from "../rooms/slots";
+import { onTrackOf, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
 import {
   behindFighters,
@@ -30,8 +29,13 @@ const STROLL = 320;
  * leaves no room to keep the others waiting.
  */
 const WORTH_IT = { alone: 700, party: STROLL };
-/** Nearer than this it would only shuffle: it is back on its track by then. */
-const TURNS_AT = 110;
+/**
+ * Nearer than the first of these it would only shuffle: it is back on its
+ * track by then. The second, where there is no room for more.
+ */
+const TURNS_AT = [110, 44] as const;
+/** Between two places it could turn at. */
+const TURNS_APART = 10;
 /** A stroll turns round with at least so much of it in sight. */
 const HALF = 0.5;
 /** At most this much behind a fighter as it turns: a packed party's gaps. */
@@ -68,9 +72,11 @@ export const sweepOf = (id: BodyId, legs: readonly Leg[], on: Slot): Box[] =>
   passes(id, legs, on).map((p) => grown(p.box, ROOM));
 
 const flies = (life: Life) => life.at.surface.kind === "air";
+/** Down on the floor as it goes, whatever low top it lives on. */
+const onFoot = ({ id, at }: Life) =>
+  ALONG[id] !== "fly" && (at.surface.kind === "floor" || !UP[id]);
 /** On the walkers' track itself, behind the row of those at rest (./stops.ts). */
-export const onTrack = ({ surface, y }: Slot) =>
-  surface.kind === "floor" && y === TRACK_Y;
+export const onTrack = ({ surface, y }: Slot) => y === surface.rows?.track;
 /** The boxes of those at rest in that row, and of the places they keep. */
 export const inTheRow = (lives: readonly Life[], but: Life): Box[] =>
   lives
@@ -109,14 +115,15 @@ export function strollOf(
   life: Life,
 ): Leg[] | undefined {
   const { sight, random } = asked,
-    walks = life.at.surface.kind === "floor" && ALONG[life.id] !== "fly",
-    places = walks ? onTheTrack(life) : freeFor(asked, life, life.at, 15),
+    walks = onFoot(life),
+    places = walks ? onItsTrack(room, life) : freeFor(asked, life, life.at, 15),
     away = (s: Slot) => Math.abs(s.x - life.at.x),
-    open = places.filter(
-      (s) =>
-        (!walks || away(s) > TURNS_AT) &&
-        behindFighters(sight, s.box) <= SEEN_TURNING,
-    ),
+    shown = places.filter((s) => behindFighters(sight, s.box) <= SEEN_TURNING),
+    open = !walks
+      ? shown
+      : (TURNS_AT.map((least) => shown.filter((s) => away(s) > least)).find(
+          (some) => inSight(sight, some).length,
+        ) ?? []),
     seen = inSight(sight, open),
     turns = within(
       STROLL,
@@ -169,12 +176,10 @@ function inSight(sight: Sight, places: readonly Slot[]) {
   const most = Math.min(HALF, ...places.map((s) => outOfSight(sight, s.box)));
   return places.filter((s) => outOfSight(sight, s.box) <= most);
 }
-/** The lane's places, as one walking past them stands. */
-const onTheTrack = ({ id, slots }: Life): Slot[] =>
-  slots
-    .filter((s) => s.surface.kind === "floor")
-    .map((s) => ({
-      ...s,
-      y: TRACK_Y,
-      box: bodyBox(id, s.surface, s.x, TRACK_Y),
-    }));
+/** Where it could turn round on the floor it goes along. */
+const onItsTrack = (room: RoomMap, { id, at, slots }: Life): Slot[] => {
+  const floor = at.surface.rows
+    ? at.surface
+    : slots.find((s) => s.surface.rows)?.surface;
+  return floor ? onTrackOf(id, room, floor, TURNS_APART) : [];
+};

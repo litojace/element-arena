@@ -13,6 +13,8 @@ import type { Life } from "./life";
 import { packed } from "./packing";
 
 const TRIES = 30;
+/** Up to so many more while someone has no place at all. */
+const TRIES_ON = 150;
 /** No place at all counts as worse than any hidden one. */
 const NO_PLACE = 100;
 /** Two a little hidden rather than one out of sight. */
@@ -58,7 +60,8 @@ export function firstPlaces(
   const others = everyone.filter((l) => !floorOnly(l));
   let kept = floor,
     least = Infinity;
-  for (let i = 0; i < TRIES && least > 0; i++) {
+  const tries = () => (least >= NO_PLACE ? TRIES_ON : TRIES);
+  for (let i = 0; i < tries() && least > 0; i++) {
     const at: Places = new Map(floor),
       // Whoever chooses first has the best of it: each in its turn.
       turn = i % Math.max(1, others.length);
