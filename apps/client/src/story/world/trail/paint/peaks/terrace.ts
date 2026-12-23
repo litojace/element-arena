@@ -32,6 +32,7 @@ import {
   stoneAt,
   type RoundFloor,
 } from "../../../../comic/scenery/paint/round-floor";
+import { cutDeck, stepsOf, type CornerSteps } from "../corner-steps";
 import type { TrailFrame } from "../trail-frame";
 import type { Placement } from "../trail-placement";
 import { planeAt } from "./high-steps";
@@ -54,17 +55,18 @@ const CIRCLE: RoundFloor = {
 };
 const BAND = R * 0.86;
 
-/**
- * The deck's west corner is cut back for its steps. The road comes from the
- * west, and a flight climbing east would show the player its treads edge to
- * edge, like planks in a row; this one faces them, as the big stair does,
- * up to a landing level with the deck.
- */
-export const landingX = (z: Zone) => z.x0 - 50;
-export const deckX = (z: Zone) => z.x0 + 26;
-/** The landing's near edge, where the steps start down. */
-const LANDING = 534;
-const STEPS = 4;
+/** The deck's west corner, cut back for the steps from the road. */
+const stepsAt = (z: Zone): CornerSteps => ({
+  x: z.x0 - 50,
+  deckX: z.x0 + 26,
+  landing: 534,
+  foot: z.y + 52,
+  high: HIGH,
+  n: 4,
+});
+/** Where the landing starts, and where the whole deck does. */
+export const landingX = (z: Zone) => stepsAt(z).x;
+export const deckX = (z: Zone) => stepsAt(z).deckX;
 
 /** The deck's stone at (x, y): courses of long slabs, or the circle's. */
 function slabAt(z: Zone, x: number, y: number): RGB {
@@ -163,54 +165,40 @@ function bronzeBand(c: Ctx, z: Zone) {
   c.restore();
 }
 
-/** The deck's outline: whole to the east, cut back where the steps come up. */
-const deckPath = (z: Zone, end: number): [number, number][] => [
-  [landingX(z), BACK],
-  [end, BACK],
-  [end, FRONT],
-  [deckX(z), FRONT],
-  [deckX(z), LANDING],
-  [landingX(z), LANDING],
-];
-
-/** The steps up to the landing, their foot across the road's whole width. */
-function deckSteps(c: Ctx, z: Zone) {
-  const x = landingX(z),
-    w = deckX(z) - x;
-  const foot = z.y + 52,
-    rise = HIGH / STEPS;
-  const tread = (foot - LANDING - HIGH) / (STEPS - 1);
+/** The steps up to the landing: dressed risers, treads worn by feet. */
+function deckSteps(c: Ctx, steps: CornerSteps) {
+  const { x, foot, landing } = steps,
+    w = steps.deckX - x;
   peaksShade(c, (g) => g.fillRect(x + 4, foot - 5, w + 2, 12), 0.5, 5);
-  for (let i = 0; i < STEPS; i++) {
-    const top = LANDING + i * (rise + tread);
-    blocks(c, { x, y: top, w, h: rise }, rise * 1.05, 911 + i, -0.1);
+  stepsOf(steps).forEach(({ riser, tread }, i) => {
+    blocks(c, riser, riser.h * 1.05, 911 + i, -0.1);
     // Each step's nosing catches the light, a pale edge over its riser.
     c.beginPath();
-    c.rect(x - 2, top - 2, w + 2, 4);
+    c.rect(x - 2, riser.y - 2, w + 2, 4);
     c.fillStyle = css(aired(DUSK, PEAKS.ashLit, 0.1));
     c.fill();
     ink(c, 1.3, 0.7);
-    if (i === STEPS - 1) break;
-    const box = { x, y: top + rise, w, h: tread - 2 };
+    if (!tread) return;
+    const h = tread.h - 2;
     c.beginPath();
-    c.rect(box.x, box.y, box.w, box.h);
-    grain(c, box, 1.2, (px, py) => {
-      const v = (py - box.y) / box.h;
+    c.rect(x, tread.y, w, h);
+    grain(c, { ...tread, h }, 1.2, (px, py) => {
       // Pale where everyone climbs, dark under the riser behind it.
       const worn = Math.exp(-(((px - x - w / 2) / 26) ** 2)) * 0.18;
+      const under = clamp01(1 - ((py - tread.y) / h) * 2.6) * 0.45;
       const n = fbm(px / 30, py / 6, 921 + i, 4);
       return [
         ...aired(
           DUSK,
           mix(PEAKS.stone, PEAKS.ash, 0.5),
-          0.24 + worn - clamp01(1 - v * 2.6) * 0.45 + (n - 0.5) * 0.45,
+          0.24 + worn - under + (n - 0.5) * 0.45,
         ),
         255,
       ];
     });
-  }
+  });
   c.beginPath();
-  c.rect(x, LANDING, w, foot - LANDING);
+  c.rect(x, landing, w, foot - landing);
   ink(c, 1.6, 0.7);
 }
 
@@ -225,8 +213,10 @@ export function skyTerrace(
     end = frame.w;
   const front = FRONT + HIGH;
   peaksShade(c, (g) => g.fillRect(x0 + 8, front - 6, end - x0, 18), 0.55, 6);
-  const west = landingX(z);
-  trace(c, deckPath(z, end));
+  const steps = stepsAt(z),
+    west = steps.x;
+  const top = cutDeck(steps, BACK, FRONT, end);
+  trace(c, top);
   c.closePath();
   grain(
     c,
@@ -234,10 +224,10 @@ export function skyTerrace(
     1.3,
     (x, y) => [...slabAt(z, x, y), 255],
   );
-  trace(c, deckPath(z, end));
+  trace(c, top);
   c.closePath();
   ink(c, 1.5, 0.7);
-  deckSteps(c, z);
+  deckSteps(c, steps);
   roundJoints(c, planeAt(z.x, z.y), CIRCLE);
   bronzeBand(c, z);
   blocks(c, { x: x0, y: FRONT, w: end - x0 + 8, h: HIGH }, 17, 93, -0.04);
