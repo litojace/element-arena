@@ -6,7 +6,14 @@ import { LYING, type Stage } from "../kit/stage";
 import { flight, thrownRound } from "../kit/thrown";
 import { drawSparks, drawStar } from "./current";
 import { STORM } from "./palette";
-import { CHEST, isBlue, isFirst, type Point, TWIN_FEET, twinAt } from "./twins";
+import {
+  chestOf,
+  isBlue,
+  isFirst,
+  type Point,
+  TWIN_FEET,
+  twinAt,
+} from "./twins";
 
 export const MOMENT_LIFE: Record<MomentKind, number> = {
   chapter: 1.7,
@@ -141,7 +148,7 @@ function beaten(stage: Stage, m: Moment) {
     m.age,
     0.8,
     isBlue(stage),
-    CHEST,
+    chestOf(stage),
   );
 }
 export function drawMoment(stage: Stage, m: Moment) {
@@ -161,6 +168,6 @@ export function drawMoment(stage: Stage, m: Moment) {
     m.age,
     MOMENT_LIFE.hurt,
     isBlue(stage),
-    CHEST,
+    chestOf(stage),
   );
 }

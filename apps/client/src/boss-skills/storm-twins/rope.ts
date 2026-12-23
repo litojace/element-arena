@@ -18,7 +18,7 @@ import {
   type Node,
 } from "./current";
 import { STORM } from "./palette";
-import { between, CHEST, type Point } from "./twins";
+import { between, chestsOf, type Point } from "./twins";
 
 /** A turn of the rope as painted (px), and how many ways it is painted. */
 const TURN = 56,
@@ -79,12 +79,17 @@ function band(stage: Stage, points: readonly Point[], alpha: number) {
   }
 }
 /** The whole rope's nodes: tied at both chests, round the post between. */
-function strung(points: readonly Point[], high: number, hum: number): Node[] {
+function strung(
+  points: readonly Point[],
+  chests: readonly [number, number],
+  high: number,
+  hum: number,
+): Node[] {
   return points.slice(1).flatMap((b, i) => {
     const a = points[i],
       long = Math.hypot(b.x - a.x, b.y - a.y),
-      from = i ? COIL : CHEST,
-      to = i === points.length - 2 ? CHEST : COIL;
+      from = i ? COIL : chests[0],
+      to = i === points.length - 2 ? chests[1] : COIL;
     return nodesBetween(a, b, TURN, (k) => {
       const down = Math.min(1, (k * long) / DROPS),
         up = Math.min(1, ((1 - k) * long) / DROPS);
@@ -143,6 +148,7 @@ export function drawRope(stage: Stage, rope: Rope) {
     show = stage.calm ? smooth(age / 0.12) : 1,
     nodes = strung(
       rope.points,
+      chestsOf(stage),
       SHIN * tight,
       stage.calm ? 0 : stage.time * 26 + 1,
     );
@@ -168,9 +174,10 @@ export function drawRope(stage: Stage, rope: Rope) {
 /** Snapped in its middle: each half flies back to its own twin. */
 export function drawSnapped(stage: Stage, g: Gone & Rope) {
   const { points, age, seed } = g,
-    left = 1 - smooth((age - SNAPS * 0.5) / (SNAPS * 0.5));
+    left = 1 - smooth((age - SNAPS * 0.5) / (SNAPS * 0.5)),
+    chests = chestsOf(stage);
   if (stage.calm) {
-    layAlong(stage, strung(points, SHIN, 0), TURN, () => "rope-0", {
+    layAlong(stage, strung(points, chests, SHIN, 0), TURN, () => "rope-0", {
       alpha: 1 - smooth(age / (SNAPS * 0.8)),
     });
     return;
@@ -190,7 +197,7 @@ export function drawSnapped(stage: Stage, g: Gone & Rope) {
           between(from, to, back),
           TURN,
           (k) =>
-            mix(CHEST, SHIN, smooth(k * 2)) +
+            mix(chests[end], SHIN, smooth(k * 2)) +
             Math.sin(k * 5) * whip +
             30 * k * (1 - back),
         ),

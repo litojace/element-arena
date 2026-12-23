@@ -1,15 +1,17 @@
 // Snoozaku's world, shared by its attacks: puffs and bursts of cloud, the
 // storm they turn to, Zs, down from a pillow, and the lamps that are stars.
 import { SNOOZAKU_FEET } from "../../boss-snoozaku";
+import { bossAnchors } from "../../boss-anchors/boss-anchors";
 import { trunkTip } from "../../snoozaku-attack-fx";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Put, Stage } from "../kit/stage";
 import { flight, type Throw } from "../kit/thrown";
 import { DREAM } from "./palette";
 
-/** Where its trunk ends, and the ground under it. */
+/** Where its trunk ends on the body as it is drawn, and the ground under it. */
 export function trunkOf(stage: Stage) {
-  const tip = trunkTip(stage.boss),
+  const tip =
+      bossAnchors(stage.fx.scene, "somnara")?.mouth ?? trunkTip(stage.boss),
     ground = stage.boss.y + SNOOZAKU_FEET;
   return { x: tip.x, ground, up: ground - tip.y };
 }

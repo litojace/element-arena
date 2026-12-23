@@ -7,7 +7,7 @@ import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
 import { drawSparks, layAlong, type Node, nodesBetween } from "./current";
 import { STORM } from "./palette";
-import { between, CHEST, feetOf, isBlue, type Point } from "./twins";
+import { between, chestOf, feetOf, isBlue, type Point } from "./twins";
 
 export const CHAIN_LIFE = 1.15;
 /** A link as painted, end to end, and how far apart they hang (px). */
@@ -45,7 +45,7 @@ export function chainWarning(stage: Stage, w: RaidWarning) {
         linkOf(blue)(i),
         x + Math.cos(a) * 60,
         y + 13,
-        CHEST - Math.sin(a) * 17,
+        chestOf(stage) - Math.sin(a) * 17,
         {
           scale: 0.86,
           turn: Math.atan2(Math.cos(a) * 17, -Math.sin(a) * 60),
@@ -61,9 +61,10 @@ export function chainWarning(stage: Stage, w: RaidWarning) {
   }
 }
 function throwLinks(stage: Stage, [from, to]: [Point, Point], blue: boolean) {
+  const chest = chestOf(stage);
   layAlong(
     stage,
-    nodesBetween(from, to, PITCH * 1.35, (k) => mix(CHEST, HIGH, k)),
+    nodesBetween(from, to, PITCH * 1.35, (k) => mix(chest, HIGH, k)),
     REACH,
     linkOf(blue),
     {},
@@ -102,7 +103,7 @@ export function drawChain(
     const came =
       stage.calm || i === 1 ? 1 : clamp((age - (i - 2) * JUMPS) / JUMPS + 0.15);
     if (came <= 0) break;
-    const from = i === 1 ? CHEST : HIGH,
+    const from = i === 1 ? chestOf(stage) : HIGH,
       shake = (1 - dark) * (stage.calm ? 0 : 3.4),
       nodes: Node[] = nodesBetween(
         through[i - 1],

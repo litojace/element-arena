@@ -1,4 +1,5 @@
 // Which twin is which, and where a raider's or a twin's current is held.
+import { bossAnchors } from "../../boss-anchors/boss-anchors";
 import type { Stage } from "../kit/stage";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { currentOf } from "./palette";
@@ -7,8 +8,8 @@ export interface Point {
   x: number;
   y: number;
 }
-/** How far over its ground a twin holds its current: its chest (px). */
-export const CHEST = 64;
+/** How far over its ground today's twin holds its current: its chest (px). */
+const CHEST = 64;
 /** A twin's ground under its middle (px). */
 export const TWIN_FEET = 13;
 /** Over every raider and twin, under their numbers. */
@@ -17,6 +18,19 @@ export const OVER_ALL = 2.95;
 /** Crackle, the blue one, comes second. */
 export const isBlue = (stage: Stage, id = stage.boss.id) =>
   (stage.state.raid!.twins ?? []).findIndex((t) => t.id === id) === 1;
+/** How far over its ground a twin's chest is, on the body as it is drawn (px). */
+export function chestOf(stage: Stage, id = stage.boss.id) {
+  const seat = isBlue(stage, id) ? 1 : 0,
+    core = bossAnchors(stage.fx.scene, "storm-twins", seat)?.core,
+    twin = stage.state.players.find((p) => p.id === id);
+  return core && twin ? twin.y + TWIN_FEET - core.y : CHEST;
+}
+/** Both chests, Fizz's first. */
+export const chestsOf = (stage: Stage) =>
+  [0, 1].map((i) => chestOf(stage, stage.state.raid!.twins?.[i]?.id)) as [
+    number,
+    number,
+  ];
 /** What both share (the beam, the fields, a mark) is drawn with the first. */
 export const isFirst = (stage: Stage) => !isBlue(stage);
 export const ownColors = (stage: Stage) => currentOf(isBlue(stage));
