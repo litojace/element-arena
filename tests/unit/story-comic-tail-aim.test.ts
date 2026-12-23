@@ -27,3 +27,16 @@ describe("a tail to Prismell", () => {
     expect([other.left, other.right]).toEqual([1 - one.right, 1 - one.left]);
   });
 });
+
+describe("a tail to Snoozaku", () => {
+  it("from its side stops at its cheek's edge, not at its eye", () => {
+    // Its face was marked on a narrower head: a tail ran on to its eye.
+    const { right } = faceOf({
+      who: "snoozaku",
+      pose: "idle",
+      facing: "down",
+      spot: { x: 50, bottom: 36, height: 24 },
+    })!;
+    expect(right).toBeGreaterThanOrEqual(0.95);
+  });
+});

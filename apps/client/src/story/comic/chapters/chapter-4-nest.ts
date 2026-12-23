@@ -304,7 +304,7 @@ export const CHAPTER_4_NEST: Comic = {
               line: "story.ch4.nest.theDreamer",
               left: 1,
               right: 42,
-              top: 18,
+              top: 13,
               at: 1600,
             },
             {

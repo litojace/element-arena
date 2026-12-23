@@ -132,3 +132,28 @@ conflict docs/champions-2-0-comic.md names is already gone.
 
 `paint/gardens-copies.ts` and `paint/duskveil-lantern.ts` draw the 2.0 designs
 only: the pictures wait for 2.0 with them.
+
+## Chapter 4: Dozy Heights
+
+Heads: chapter 4 `bcd988222`, champions `751605dde`, bosses `f0273f3c8`. 68 pages.
+
+| Page               | What was wrong on the new body                                                                             | The change                                                                             | For  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---- |
+| evening-04         | the tail of Snoozaku's bubble ran over its cheek to its eye: its face was marked on the old, narrower head | its face reaches its cheek's edge (`cast/snoozaku.ts`), for every chapter it speaks in | Both |
+| bridge-03          | slivers of Astrabun at the panel's right edge, its ear and its head (today, its mallet)                    | the camera ends a little further left, on Mystowl                                      | Both |
+| dome-01, 03        | Astrabun's rounder head stood away from the telescope's eyepiece                                           | a step nearer                                                                          | 2.0  |
+| opening-04         | Mystowl's "Zzz" was cut by the panel's edge                                                                | under its head, whole                                                                  | Both |
+| bridge-04, nest-04 | a bubble lay on the star over Mystowl's ear                                                                | higher; on nest-04 it still touches the star at 667x375                                | 2.0  |
+
+Waiting for the new resting arms:
+
+- evening-01 to 10: Tidefin holds its fin-blade in the hand with the mochi, and
+  Astrabun its mallet. `fillsHands` on the table's `mochi` would put both away.
+- evening-11: the tip of Tidefin's blade lies on Wombolder's shell.
+- opening-07 to 10: Astrabun's mallet is hidden behind you.
+
+Looked at and right as it is: feet and shadows at 3x on every page at 667x375
+(235 pairs); Lavender and Dew far off; Mystowl asleep (the mark on its brow is
+a crescent and a gem now, no third eye, so nothing there has to shut); it hanging
+from the mast; Snoozaku's trunk by Astrabun's cheek; the "Chapter 5" card, which
+shows the new Prismell already. The words describe no old body.

@@ -21,7 +21,7 @@ const looking: ComicActor = {
   facing: "left",
   mood: "happy",
   on: "the telescope's stand",
-  spot: { x: 61.7, bottom: 44.4, height: 25 },
+  spot: { x: 60.7, bottom: 44.4, height: 25 },
 };
 const atTheTelescope = { backdrop: "heights-observatory", width: 1 } as const;
 const AT_THE_STAND = { x: 1, y: 0, zoom: 1.06 };
