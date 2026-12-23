@@ -10,9 +10,7 @@ import { cameraOf } from "./comic-timing";
 import type { ComicActor, ComicPanel } from "./comic-types";
 
 /** The least a figure is painted from, px a rig unit. */
-const LEAST = 1.5;
-/** Figures are painted in steps this big, so that they share their sheets. */
-const STEP = 0.5;
+const LEAST = 2;
 /** No figure is shorter, in rig units (the newcomer, seated, is 52): the most
  *  one is blown up to stand as tall as its panel says. */
 const SHORTEST = 50;
@@ -39,8 +37,8 @@ export function paintedSizes(orders: readonly PoseOrder[], full: number) {
   return new Map(
     [...tallest].map(([who, tall]) => {
       const need = (full * tall * 100) / SHORTEST;
-      const stepped = Math.ceil(need / STEP) * STEP;
-      return [who, Math.min(full, Math.max(LEAST, stepped))] as const;
+      // (Whole: a cell starts on a whole pixel, and sizes share sheets.)
+      return [who, Math.min(full, Math.max(LEAST, Math.ceil(need)))] as const;
     }),
   );
 }
