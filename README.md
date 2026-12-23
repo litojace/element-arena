@@ -30,3 +30,4 @@ The fixes after LEAD's look (22 Dec, 13:11 UTC), at 667x375, 2x, from the game (
 - `cup-zoomed.png`: the cup's painting itself.
 - `ch3.shadow--thats-you-{en,vi,es}-667.png`: panel 11, final framing.
 - `ch3.yawn-vi-667x375.mp4`: the cup tipping over, moving. (Old bubbles: the films are taken again with the manga ones.)
+- `13-final-bubbles`: every page of the ten comics and their goodbyes with the final speech bubbles, in six languages at 667x375 (chapter 3 at 0c293066f), and the two pages fixed on the way.
