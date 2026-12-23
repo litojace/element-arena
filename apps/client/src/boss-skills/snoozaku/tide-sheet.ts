@@ -1,6 +1,7 @@
 // The sea of the Dream Tide as it comes in: one sheet of cloud from the
 // court's edges to a billowing front, where today's plain band has its edge.
-// Flat and drawn once, so a weak phone pays for it as it did for the band.
+// Four plain rectangles as the band has, and a few triangles a billow: one long
+// outline would be cut up again every frame, too much for a weak phone.
 import type Phaser from "phaser";
 import { blend, clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import { DREAM } from "./palette";
@@ -18,6 +19,10 @@ const W = 1600,
   LIP = 17,
   /** How much of a billow's length goes under the next one, at each end. */
   CREASE = 0.03,
+  /** How many points a billow of the front has. */
+  STEPS = { full: 13, low: 6 },
+  /** The plain rectangles end this far behind the front: past its creases (px). */
+  JOIN = 50,
   /** The rows of billows behind the front, each so far behind the last (px). */
   BEHIND = [52, 104];
 /** Where the sun is: up and to the left. */
@@ -33,6 +38,14 @@ const STARTS = (() => {
   let at = 0;
   return [0, ...long.map((w) => (at += w / whole))];
 })();
+
+/** The shades of a billow, from its dark side to its sunny one. */
+const SHADES = Array.from({ length: 33 }, (_, i) => {
+  const lit = i / 32;
+  return lit > 0.5
+    ? blend(DREAM.cloud[2], DREAM.cloud[3], smooth(lit * 2 - 1))
+    : blend(DREAM.cloud[1], DREAM.cloud[2], smooth(lit * 2));
+});
 
 /** The place `f` of the way round a rounded box `inset` from the court's edge. */
 function round(inset: number, f: number): Point & { nx: number; ny: number } {
@@ -122,36 +135,57 @@ export function drawTideSheet(
   low: boolean,
 ) {
   if (alpha <= 0.01) return;
-  const front = tideFront(inset, time, low ? 7 : 13),
-    n = front.length,
-    top = front.reduce((best, p, i) => (p.y < front[best].y ? i : best), 0),
-    rim = Array.from({ length: n + 1 }, (_, i) => front[(top + n - i) % n]);
-  // One outline: round the court, in to the front, round it, and back out.
-  g.fillStyle(DREAM.cloud[2], alpha).fillPoints(
-    [
-      { x: rim[0].x, y: 0 },
-      { x: W, y: 0 },
-      { x: W, y: H },
-      { x: 0, y: H },
-      { x: 0, y: 0 },
-      { x: rim[0].x - 0.01, y: 0 },
-      ...rim,
-    ] as Phaser.Math.Vector2[],
-    true,
-  );
-  BEHIND.forEach((far, row) => {
-    if (inset > far)
-      billows(
-        g,
-        tideFront(inset - far, time, low ? 6 : 11, 0.37 * (row + 1)),
-        alpha,
-      );
-  });
+  const front = tideFront(inset, time, low ? STEPS.low : STEPS.full);
+  fill(g, front, inset, alpha);
+  if (!low)
+    BEHIND.forEach((far, row) => {
+      if (inset > far)
+        billows(g, tideFront(inset - far, time, 11, 0.37 * (row + 1)), alpha);
+    });
   billows(g, front, alpha);
   g.lineStyle(3.5, DREAM.line, alpha).strokePoints(
     front as unknown as Phaser.Math.Vector2[],
     true,
   );
+}
+/** All behind the front: what is far from it in one piece a side. */
+function fill(g: Pen, front: Front[], inset: number, alpha: number) {
+  const base = Math.max(0, inset - JOIN),
+    steps = front.length / BILLOWS,
+    three = (a: Point, b: Point, c: Point) =>
+      g.fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y);
+  g.fillStyle(DREAM.cloud[2], alpha);
+  if (base > 0)
+    g.fillRect(0, 0, W, base)
+      .fillRect(0, H - base, W, base)
+      .fillRect(0, base, base, H - 2 * base)
+      .fillRect(W - base, base, base, H - 2 * base);
+  for (let i = 0; i < BILLOWS; i++) {
+    const [a, b] = [rootOf(base, inset, i), rootOf(base, inset, i + 1)],
+      first = front[i * steps],
+      last = front[(i + 1) * steps - 1],
+      next = front[((i + 1) % BILLOWS) * steps];
+    // Round a corner of the court, that corner is in it too.
+    if (a.x !== b.x && a.y !== b.y) {
+      const corner = a.flat ? { x: b.x, y: a.y } : { x: a.x, y: b.y };
+      three(first, a, corner);
+      three(first, corner, b);
+    } else three(first, a, b);
+    three(first, b, last);
+    for (let k = i * steps + 1; k < (i + 1) * steps - 1; k++)
+      three(first, front[k], front[k + 1]);
+    // And the crease between it and the next one.
+    three(b, last, next);
+  }
+}
+/** Where billow `i` begins, on the edge of the plain rectangles behind it. */
+function rootOf(base: number, inset: number, i: number) {
+  const { x, y, nx, ny } = round(inset, STARTS[i]),
+    left = nx > 0 ? base : W - base,
+    top = ny > 0 ? base : H - base;
+  if (Math.abs(ny) > 0.999) return { x, y: top, flat: true };
+  if (Math.abs(nx) > 0.999) return { x: left, y, flat: false };
+  return { x: left, y: top, flat: false };
 }
 /** A row of billows stands up: each lit on one side and shaded on the other. */
 function billows(g: Pen, front: Front[], alpha: number) {
@@ -162,17 +196,13 @@ function billows(g: Pen, front: Front[], alpha: number) {
     };
   for (let i = 0; i < n; i++) {
     const a = front[i],
-      b = front[(i + 1) % n],
-      lit = clamp(0.5 + 0.5 * (a.nx * SUN.x + a.ny * SUN.y)),
-      color =
-        lit > 0.5
-          ? blend(DREAM.cloud[2], DREAM.cloud[3], smooth(lit * 2 - 1))
-          : blend(DREAM.cloud[1], DREAM.cloud[2], smooth(lit * 2)),
-      c = back(a),
-      d = back(b);
+      b = front[(i + 1) % n];
     // Nothing in the creases, where one goes under the next.
     if (a.billow !== b.billow || a.v < CREASE || b.v > 1 - CREASE) continue;
-    g.fillStyle(color, alpha)
+    const lit = clamp(0.5 + 0.5 * (a.nx * SUN.x + a.ny * SUN.y)),
+      c = back(a),
+      d = back(b);
+    g.fillStyle(SHADES[Math.round(lit * 32)], alpha)
       .fillTriangle(a.x, a.y, b.x, b.y, d.x, d.y)
       .fillTriangle(a.x, a.y, d.x, d.y, c.x, c.y);
   }

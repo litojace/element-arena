@@ -38,7 +38,10 @@ import {
   drawTide,
   tideWarning,
 } from "../../apps/client/src/boss-skills/snoozaku/tide";
-import { tideFront } from "../../apps/client/src/boss-skills/snoozaku/tide-sheet";
+import {
+  drawTideSheet,
+  tideFront,
+} from "../../apps/client/src/boss-skills/snoozaku/tide-sheet";
 import { bossSkillsOf } from "../../apps/client/src/boss-skills/switch";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
 import { drawGloom } from "../../apps/client/src/boss-skills/snoozaku/clouds";
@@ -480,6 +483,81 @@ describe("Dream Tide", () => {
       expect(all.at(-3)! / all[2]).toBeGreaterThan(2.5);
     }
   });
+  it.each([
+    ["Low", true, 6],
+    ["High", false, 13],
+  ])(
+    "is whole behind its front on %s: no gap, next to nothing laid twice",
+    (_, low, steps) => {
+      type Dot = { x: number; y: number };
+      const side = (p: Dot, a: Dot, b: Dot) =>
+        (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+      for (const k of [0, 0.15, 0.4, 0.7, 1]) {
+        const inset = tideBand(k),
+          boxes: number[][] = [],
+          panes: Dot[][] = [];
+        let color = 0,
+          cutUp = 0;
+        const pen: object = new Proxy(
+          {},
+          {
+            get:
+              (_, name) =>
+              (...v: number[]) => {
+                if (name === "fillStyle") color = v[0];
+                if (name === "fillPoints") cutUp++;
+                // What is flat is the fill; the billows' shades lie on it.
+                if (name === "fillRect") boxes.push(v);
+                if (name === "fillTriangle" && color === DREAM.cloud[2])
+                  panes.push([0, 2, 4].map((i) => ({ x: v[i], y: v[i + 1] })));
+                return pen;
+              },
+          },
+        );
+        drawTideSheet(pen as never, inset, 3, 1, low);
+        // A polygon of hundreds of points is cut up again every frame.
+        expect(cutUp).toBe(0);
+        const front = tideFront(inset, 3, steps),
+          clear = (p: Dot) => {
+            let open = false;
+            front.forEach((a, i) => {
+              const b = front[(i + 1) % front.length];
+              if (
+                a.y > p.y !== b.y > p.y &&
+                p.x < a.x + ((p.y - a.y) / (b.y - a.y)) * (b.x - a.x)
+              )
+                open = !open;
+            });
+            return open;
+          };
+        let holes = 0,
+          spills = 0,
+          twice = 0,
+          all = 0;
+        for (let x = 1.3; x < 1600; x += 7)
+          for (let y = 1.7; y < 900; y += 7) {
+            const p = { x, y },
+              laid =
+                boxes.filter(
+                  ([l, t, w, h]) => x >= l && x < l + w && y >= t && y < t + h,
+                ).length +
+                panes.filter(([a, b, c]) => {
+                  const s = [side(p, a, b), side(p, b, c), side(p, c, a)];
+                  return s.every((v) => v > 0) || s.every((v) => v < 0);
+                }).length,
+              open = clear(p);
+            all++;
+            if (!open && !laid) holes++;
+            if (open && laid) spills++;
+            if (laid > 1) twice++;
+          }
+        expect(holes, `${k}`).toBe(0);
+        // Slivers, where a billow at a corner folds under the next one.
+        expect(spills / all).toBeLessThan(0.0002);
+        expect(twice / all).toBeLessThan(0.005);
+      }
+    },
+  );
   it("leaves the warning's own sign clear", () => {
     for (let time = 8; time < 11; time += 0.1)
       for (const low of [true, false])
