@@ -18,6 +18,8 @@ const NONE = scaled(1);
 /** Whose gills are on its far side, by view: set back in the shade. */
 const FAR: (LotlSide | undefined)[] = [undefined, "L", "L", "R", undefined];
 const SHADE = 0xcfb4d2;
+/** One that grows from behind the head starts so much deeper, or its crease shows past the head. */
+const BEHIND = 9;
 /** A drawing that grows along +x, laid along a way, right side up. */
 const along = (way: number, long: number, thick = 1): Affine =>
   Math.cos(way) < 0
@@ -27,16 +29,18 @@ const along = (way: number, long: number, thick = 1): Affine =>
 function frond(view: number, side: LotlSide, i: LotlGill): LotlFrond | null {
   const it = GILLS[view][side === "L" ? 0 : 1][i];
   if (!it) return null;
-  const [x, y, way, long, front] = it;
+  const [x, y, way, long, front] = it,
+    deeper = front ? 0 : BEHIND;
   return {
     piece: `gill_${i}`,
-    x,
-    y,
+    x: x - Math.cos(way * DEG) * deeper,
+    y: y - Math.sin(way * DEG) * deeper,
     front,
     over: true,
     // The lowest nearest: each lies over the one above.
     z: (front ? 0.5 : -0.5) + i * 0.1,
-    base: along(way * DEG, long),
+    // Its tip stays where it was.
+    base: along(way * DEG, long + deeper / frondTip(i).x),
     down: Math.cos(way * DEG) < 0 ? -1 : 1,
     shade: FAR[view] === side ? SHADE : undefined,
   };

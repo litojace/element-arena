@@ -19,6 +19,11 @@ import {
   byGill,
 } from "../../apps/client/src/boss-redesign/tidelotl/gills";
 import {
+  HEAD,
+  HEAD_VIEWS,
+} from "../../apps/client/src/boss-redesign/tidelotl/shape";
+import { rim } from "../../apps/client/src/boss-redesign/kit/mass";
+import {
   LIP,
   UNDER_LIP,
 } from "../../apps/client/src/boss-redesign/tidelotl/gill";
@@ -45,6 +50,17 @@ function frame(
 }
 const pieces = (placements: { piece: string }[]) =>
   placements.map((p) => p.piece);
+
+/** Is (x, y) inside this closed outline? */
+const within = (edge: { x: number; y: number }[], x: number, y: number) =>
+  edge.filter((a, i) => {
+    const b = edge[(i + 1) % edge.length];
+    return (
+      a.y > y !== b.y > y && x < a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x)
+    );
+  }).length %
+    2 ===
+  1;
 
 describe("Tidelotl's redesign", () => {
   afterEach(() => useBossRedesign("tidewyrm", null));
@@ -95,6 +111,27 @@ describe("Tidelotl's redesign", () => {
     // Whole up to a pixel from its end, and no bare skin before the crease.
     expect(UNDER_LIP.core).toBeGreaterThan(0.9);
     expect(UNDER_LIP.r).toBeLessThan(LIP.r);
+  });
+
+  it("starts the gills behind its head so deep that no crease shows past it", () => {
+    for (const view of [0, 1, 2, 3, 4]) {
+      const edge = rim(HEAD, HEAD_VIEWS[view]);
+      for (const side of ["L", "R"] as const)
+        for (const i of [0, 1, 2] as const) {
+          const gill = TIDELOTL_A.build.gill(view, side, i);
+          if (!gill || gill.front) continue;
+          // Along the crease, as far across as the stalk is thick there.
+          const [a, b, c, d] = gill.base;
+          for (const turn of [-0.4, 0, 0.4]) {
+            const out = LIP.x + LIP.r * Math.cos(turn),
+              across = LIP.r * Math.sin(turn),
+              x = gill.x + a * out + c * across,
+              y = gill.y + b * out + d * across,
+              name = `view ${view}, ${side}${i}`;
+            expect(within(edge, x, y), name).toBe(true);
+          }
+        }
+    }
   });
 
   it("carries the gills on its skin along as its head puffs up", () => {
