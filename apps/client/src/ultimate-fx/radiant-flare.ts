@@ -78,11 +78,9 @@ function pullEdge(
         x: x + Math.cos(a + k) * r * d,
         y: y + Math.sin(a + k) * r * d * SQ,
       });
-    line.begin();
-    for (const q of [0, 0.25, 0.5, 0.75, 1]) {
-      const at = p(0.19 * q, 1 - 0.04 * q * q);
-      line.add(at.x, at.y);
-    }
+    line.through(
+      [0, 0.25, 0.5, 0.75, 1].map((q) => p(0.19 * q, 1 - 0.04 * q * q)),
+    );
     line.fill(fx.floorSolid.fillStyle(INK, 0.35 * alpha), 6);
     line.fill(fx.floorSolid.fillStyle(color, alpha), 3.2);
   }
@@ -377,9 +375,7 @@ function lure(g: G, z: Zone, progress: number, now: number) {
           p(-0.04, 5),
           p(-0.034, -3),
         ];
-      line.begin();
-      for (const p of scale) line.add(p.x, p.y);
-      line.fill(fx.floorSolid.fillStyle(INK, 0.7), 3.4, true);
+      line.through(scale).fill(fx.floorSolid.fillStyle(INK, 0.7), 3.4, true);
       fx.floorSolid.fillStyle(SUN, 0.6 + k * 0.4).fillPoints(scale, true);
     }
   });

@@ -30,6 +30,13 @@ export class SmoothLine {
     this.xy[this.size++] = y;
   }
 
+  /** Start over, through these points. */
+  through(points: readonly { x: number; y: number }[]) {
+    this.begin();
+    for (const p of points) this.add(p.x, p.y);
+    return this;
+  }
+
   /** Draw it `width` wide, in the layer's fill style (not its line's).
    * `closed`: from its last point back to its first. */
   fill(g: G, width: number, closed = false) {

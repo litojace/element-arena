@@ -4,6 +4,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { Follow, G, Shot } from "../../fx-kits";
 import { floorCone } from "../../fx-bits/floor-cone";
+import { SmoothLine } from "../../graphics-list/smooth-line";
 import { fireTones, type FireTones } from "../../ultimate-fx/flames";
 import type { Pt } from "../../ultimate-fx/lightning";
 import type { MoveFx } from "../move";
@@ -78,6 +79,7 @@ const glowOf = (heat: number, tones: FireTones, fine: boolean): Glow => [
   { tone: tones.pale, outline: part(0.88 - 0.22 * heat, 0.36) },
 ];
 
+const line = new SmoothLine();
 /** A fang from its root to its point; `fine` adds the light on its side. */
 function fang(
   g: G,
@@ -99,7 +101,7 @@ function fang(
         };
       }),
     whole = placed(WHOLE);
-  g.lineStyle(4.4, ink, alpha).strokePoints(whole, true, true);
+  line.through(whole).fill(g.fillStyle(ink, alpha), 4.4, true);
   g.fillStyle(COAL, alpha).fillPoints(whole, true);
   for (const { tone, outline } of glow)
     g.fillStyle(tone, alpha).fillPoints(placed(outline), true);
@@ -140,10 +142,7 @@ function jaw(
         // The eye teeth are the longest.
         eye = Math.abs(Math.abs(u) - 0.45) < 0.25 ? 1.12 : 0.88,
         // Standing in their place, so whoever is bitten stays in sight.
-        g = fx.stand(root.y),
-        ridge = [-1, -0.5, 0, 0.5, 1].map((k) =>
-          at(gum, way + k * share * 1.04),
-        );
+        g = fx.stand(root.y);
       fang(
         g,
         {
@@ -159,12 +158,15 @@ function jaw(
         fx.lavish,
       );
       // The gum they grow from: one ridge of coal, fire along its crack.
+      line.through(
+        [-1, -0.5, 0, 0.5, 1].map((k) => at(gum, way + k * share * 1.04)),
+      );
       for (const [across, tone] of [
         [9.5, tones.ink],
         [5.6, COAL],
         [1.8, heat > 0.4 ? tones.body : tones.deep],
       ])
-        g.lineStyle(across, tone, alpha).strokePoints(ridge, false);
+        line.fill(g.fillStyle(tone, alpha), across);
     }
   }
 }
