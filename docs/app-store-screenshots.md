@@ -230,7 +230,9 @@ champions and holds the raid boss clear of the squad (`MOMENTS`), which the
 README's pictures never see. No server answers the ping, so a fight's
 connection dot used to time the capture machine (red in heavy scenes); the
 script answers it at once and stops if the dot isn't green
-(`scripts/app-store/connection.ts`). The browser emulates each device: its size in
+(`scripts/app-store/connection.ts`). Before a still screen is taken, the mouse
+pointer leaves the page, so no tile or button wears a hover look a phone never
+shows (`scripts/app-store/pointer.ts`). The browser emulates each device: its size in
 points at its scale, touch, and the safe-area insets. Each capture is then
 laid out by `scripts/app-store/compose.ts` with Poster's faces (Anton
 headlines, kickers, tags and stickers; Archivo in the speech bubbles; the
