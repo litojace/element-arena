@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><radialGradient id="sky" cx="50%" cy="45%" r="78%"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".55" stop-color="#5b2bd0"/><stop offset="1" stop-color="#25106b"/></radialGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#bfe9ff" stop-opacity=".85"/><stop offset=".55" stop-color="#bfe9ff" stop-opacity=".3"/><stop offset="1" stop-color="#bfe9ff" stop-opacity="0"/></radialGradient>
+<filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0a0630" flood-opacity=".5"/></filter></defs>
+<g id="backdrop"><rect width="1024" height="1024" fill="url(#sky)"/><g fill="#fff" opacity=".10"><polygon points="512,500 2012,484 1965,872"/><polygon points="512,500 1819,1236 1584,1549"/><polygon points="512,500 1276,1791 916,1945"/><polygon points="512,500 528,2000 140,1953"/><polygon points="512,500 -224,1807 -537,1572"/><polygon points="512,500 -779,1264 -933,904"/><polygon points="512,500 -988,516 -941,128"/><polygon points="512,500 -795,-236 -560,-549"/><polygon points="512,500 -252,-791 108,-945"/><polygon points="512,500 496,-1000 884,-953"/><polygon points="512,500 1248,-807 1561,-572"/><polygon points="512,500 1803,-264 1957,96"/></g></g>
+<circle cx="512" cy="500" r="520" fill="url(#glow)" opacity=".7"/>
+<g filter="url(#lift)"><svg data-fighter="voltkit" x="-198" y="-81" width="1420" height="1420" viewBox="0 -12 200 200" overflow="visible"></svg></g></svg>
