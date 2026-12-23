@@ -5,8 +5,8 @@
  * by `spot`: the same silhouette at the same place in its picture, so the
  * panels' framing, words and motion stay where they are. Only the paint
  * is new: weathered stone lit from the low western sun, a darker east
- * face, cracks and grit, moss and lichen on its crown, grass at its foot,
- * its shade cast east.
+ * face, cracks and grit, lichen, grass at its foot, its shade cast east; on
+ * its crown, the garden Terradon carries (boulder-garden.ts).
  *
  * The picture is wider than GFX.rock's sprite by the same on both sides
  * (room for the shade), so a panel that places it by its centre and
@@ -26,6 +26,7 @@ import {
   inkCss,
   type Ctx,
 } from "./brush";
+import { boulderGarden } from "./boulder-garden";
 import { VALE } from "./palette";
 import { PAINTED_ROCKS } from "../props";
 
@@ -97,6 +98,20 @@ function stoneMask(): HTMLCanvasElement {
   }
   m.putImageData(img, 0, 0);
   return mask;
+}
+
+/** The y of the stone's top edge at each x, from its mask. */
+function topOf(mask: HTMLCanvasElement) {
+  const { width, height } = mask;
+  const d = mask
+    .getContext("2d", { willReadFrequently: true })!
+    .getImageData(0, 0, width, height).data;
+  return (x: number) => {
+    const column = Math.round(x);
+    let y = 0;
+    while (y < height && !d[(y * width + column) * 4 + 3]) y++;
+    return y;
+  };
 }
 
 /** The mask's box: the stone's left, right, top and foot, in picture px. */
@@ -216,6 +231,7 @@ export function boulder(c: Ctx) {
   o.fillRect(0, 0, outline.width, outline.height);
   c.drawImage(outline, 0, 0);
   c.drawImage(stone, 0, 0);
+  boulderGarden(c, { x: cx, w, h, topAt: topOf(mask) });
   // Grass grown up round its foot, in clumps.
   for (let k = 0; k < 9; k++) {
     const gx = x0 - w * 0.04 + (k / 8) * w * 1.08 + (r() - 0.5) * w * 0.05;
