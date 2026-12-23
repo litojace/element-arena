@@ -5,7 +5,7 @@ import type Phaser from "phaser";
 import type { Fx } from "../../fx-engine";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { clamp, smooth, swell } from "./motion";
-import type { Moment, MomentKind } from "./moments";
+import { lasting, type Moment, type MomentKind } from "./moments";
 import type { Stage } from "./stage";
 
 /**
@@ -55,7 +55,14 @@ export const playMoment = (
   life: Record<MomentKind, number>,
   draw: (stage: Stage, m: Moment) => void,
   held: Partial<typeof STILL_MOMENT> = {},
-) => play(stage, m, life[m.kind], held[m.kind] ?? STILL_MOMENT[m.kind], draw);
+) =>
+  play(
+    m.cut === undefined ? stage : stage.still(lasting(m)),
+    m,
+    life[m.kind],
+    held[m.kind] ?? STILL_MOMENT[m.kind],
+    draw,
+  );
 /** A warning's own picture: growing or, under Reduce motion, held. */
 export function playWarning(
   stage: Stage,

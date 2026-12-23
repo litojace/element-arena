@@ -9,9 +9,9 @@ const HEADINGS = 9;
 export const dart: Sculpture = {
   name: "dart",
   width: 248,
-  height: 268,
+  height: 284,
   ax: 124,
-  ay: 118,
+  ay: 134,
   ink: LINE,
   inkWidth: 1.3,
   frames: Array.from({ length: HEADINGS }, (_, i) => ({

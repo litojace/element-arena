@@ -18,7 +18,10 @@ import { drawBossSkills } from "../../apps/client/src/boss-skills/draw";
 import { drawAttacks } from "../../apps/client/src/boss-skills/kit/attacks";
 import { drawFissure } from "../../apps/client/src/boss-skills/cragmuff/fissure";
 import { drawVolley } from "../../apps/client/src/boss-skills/cragmuff/volley";
-import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
+import {
+  lasting,
+  Moments,
+} from "../../apps/client/src/boss-skills/kit/moments";
 import { fracture } from "../../apps/client/src/boss-skills/kit/court";
 import {
   AFTERMATH,
@@ -267,6 +270,34 @@ describe("a boss's own moments", () => {
     expect(
       moments.follow(at(1.2, 2, {}, { staggerUntil: 5 }), boss(55), 1.2, life),
     ).toHaveLength(3);
+  });
+  it("lets go of a new chapter when it falls in the middle of it", () => {
+    const moments = new Moments();
+    moments.follow(at(30, 2), boss(5), 1, life);
+    moments.follow(at(30.03, 3), boss(4), 1.03, life);
+    const fall = (clock: number) =>
+      moments
+        .follow(
+          at(30.06, 3, { phase: "finished" }, { result: "victory" }),
+          boss(0),
+          clock,
+          life,
+        )
+        .filter((m) => m.kind === "chapter" || m.kind === "beaten")
+        .map((m) => [m.kind, lasting(m)]);
+    // Whole in the frame it falls in, then fading, then only the fall.
+    expect(fall(1.06)).toEqual([
+      ["chapter", 1],
+      ["beaten", 1],
+    ]);
+    fall(1.13);
+    const [[kind, left]] = fall(1.2) as [string, number][];
+    expect(kind).toBe("chapter");
+    expect(left).toBeGreaterThan(0.2);
+    expect(left).toBeLessThan(0.8);
+    fall(1.3);
+    fall(1.4);
+    expect(fall(1.5)).toEqual([["beaten", 1]]);
   });
   it("plays its fall out though the fight's clock has stopped", () => {
     const moments = new Moments();

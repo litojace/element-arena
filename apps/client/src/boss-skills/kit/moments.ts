@@ -1,7 +1,7 @@
 // What happens to a boss itself, read from the fight: it takes a hit, loses
 // its footing, starts a new chapter, or is beaten.
 import type { Fighter, Snapshot } from "@arena/shared";
-import { clamp } from "./motion";
+import { clamp, smooth } from "./motion";
 
 export type MomentKind = "chapter" | "hurt" | "stagger" | "beaten";
 export interface Moment {
@@ -12,7 +12,14 @@ export interface Moment {
   x: number;
   y: number;
   seed: number;
+  /** How long ago the boss fell in the middle of it, if it did (s). */
+  cut?: number;
 }
+/** What was still going on when the boss fell is let go of over this long (s). */
+const LETS_GO = 0.3;
+/** How much of it is still to be seen (1 to 0). */
+export const lasting = (m: Moment) =>
+  m.cut === undefined ? 1 : 1 - smooth(m.cut / LETS_GO);
 /** Hits come many a second: one in this long shows (s). */
 const HURT_EVERY = 0.45;
 
@@ -49,7 +56,8 @@ export class Moments {
         : clamp(clock - this.last, 0, 0.1);
     this.last = clock;
     // Never ahead of the fight, whose clock stops for good once it is won.
-    for (const m of this.all)
+    for (const m of this.all) {
+      if (m.cut !== undefined) m.cut += step;
       m.age =
         state.phase === "finished"
           ? m.age + step
@@ -57,9 +65,12 @@ export class Moments {
               m.age,
               Math.min(m.age + step, state.time - m.landed + 0.1),
             );
+    }
     const was = this.seen ?? now;
     this.seen = now;
-    for (const kind of this.happened(was, now, state))
+    for (const kind of this.happened(was, now, state)) {
+      // Its fall is seen alone.
+      if (kind === "beaten") for (const m of this.all) m.cut ??= 0;
       this.all.push({
         kind,
         age: 0,
@@ -68,7 +79,8 @@ export class Moments {
         y: boss.y,
         seed: 900 + ++this.count * 31,
       });
-    this.all = this.all.filter((m) => m.age <= life[m.kind]);
+    }
+    this.all = this.all.filter((m) => m.age <= life[m.kind] && lasting(m) > 0);
     return this.all;
   }
   private happened(
