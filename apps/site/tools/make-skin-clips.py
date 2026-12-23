@@ -55,7 +55,7 @@ POSTER_FRAME = {
 # ultimate's is taken earlier: a Mythical's crystals circle it, and at the very
 # end one passes over its mouth.
 THUMB_FROM_END = {"victory": 6, "ultimate": 55, "entrance": 6}
-THUMB_FRAME = {"glacelle-goldmend": 264}  # the lights are off its mouth
+THUMB_FRAME = {"glacelle-goldmend": 120}  # the lights are off its face, but one
 # How much of the picture the thumbnail leaves out on each side, and less for a
 # look too big for that: Auralynx floats high, crystals on its ears; Mossloth's
 # cloud has a rainbow at its side.

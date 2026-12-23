@@ -166,9 +166,12 @@ Why no loop changes:
   its skin's own Stage III effect (`skins/skin-fx.ts`, `skins/goldmend-fx.ts`),
   not the skill's. Neither branch changed how those draw.
 - **The renderer** (`graphics-render.ts`) changed on both to cost less. It means
-  to draw the same shapes; not compared in pictures. Film
-  `borealis-victory` and one Goldmend look on the 2.0 branch and compare them
-  with these before the switch: about 2 minutes.
+  to draw the same shapes; not compared in pictures.
+
+**The plan, agreed with the LEAD:** once the 2.0 collecting branch exists, film
+`borealis-victory` and one Goldmend look on it, about 2 minutes, and compare
+them with these files before the switch. Only if they differ are the other 95
+filmed again. Raids, modes, the README and the phone are made there too.
 
 ## The order
 
