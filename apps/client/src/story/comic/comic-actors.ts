@@ -222,6 +222,7 @@ export function poseFor(
     // too wide on the ground (owner, 18 Dec).
     skinGround: false,
     noEffects: order.silhouette,
+    softPuffs: true,
   };
 }
 
