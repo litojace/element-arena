@@ -271,17 +271,19 @@ Seconds after the press, from those two clips. A frame is 0.033 s.
 
 ## Applying the patches
 
-Four pull requests, in LEAD's order (22 Dec), once #1595 is on main. Each takes
-its own patches with `git am`, in this order (checked at abc5fe87b):
+Everything ships together on `claude/moves-2-0`, the ultimates and the 72
+moves, picture and sound (LEAD, 23 Dec; before that, four pull requests):
 
-1. **The 18 ultimates:** `mind-maze/mind-maze-walls.patch`, then
-   `redrawn-ultimates/three-ultimates.patch` and
-   `redrawn-ultimates/radiant-flare.patch`. Wraith Hunt's reap is in #1595.
-2. **Skills A:** `landing-count.patch`, `voltkit.patch`, `cindrake.patch`,
-   `coilemur.patch`, `lumoth.patch`, `sunbara.patch`.
-3. **Skills B:** `tidefin.patch`, `auralynx.patch`, `halcyra.patch`.
-4. **Skills C:** `terradon.patch`, `wombolder.patch`, `mossloth.patch`,
-   `duskveil.patch`, `pangrove.patch`, `shadopus.patch`, `shade-crawl.patch`.
+1. **The 18 ultimates**, on that branch since aa7fe1b7f:
+   `mind-maze/mind-maze-walls.patch`, `redrawn-ultimates/three-ultimates.patch`
+   and `redrawn-ultimates/radiant-flare.patch`. Wraith Hunt's reap is in #1595.
+2. **The basics and skills:** `all-skills.patch`, one commit, with `git am`.
+   It is the 16 patches below in one, made on aa7fe1b7f and the same files to
+   the byte.
+
+The 16, in their order: `landing-count`, `voltkit`, `cindrake`, `coilemur`,
+`lumoth`, `sunbara`, then `tidefin`, `auralynx`, `halcyra`, then `terradon`,
+`wombolder`, `mossloth`, `duskveil`, `pangrove`, `shadopus`, `shade-crawl`.
 
 What needs what:
 
