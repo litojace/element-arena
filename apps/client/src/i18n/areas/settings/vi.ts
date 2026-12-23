@@ -20,7 +20,7 @@ const lines: Lines<typeof settings> = {
   "settings.vibration": "Rung",
   "settings.vibration.note": "Rung rung mỗi lần ra đòn trúng nè.",
   "settings.motion": "Giảm chuyển động",
-  "settings.motion.note": "Tướng, hiệu ứng và menu chill hơn hẳn.",
+  "settings.motion.note": "Tướng, hiệu ứng và menu nhẹ nhàng hơn hẳn.",
 
   "settings.display": "Hiển thị",
   "settings.graphics": "Đồ hoạ",
@@ -28,7 +28,7 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.high": "Cao",
   "settings.graphics.low": "Thấp",
   "settings.graphics.note.high":
-    "Plaza full topping: thú nhỏ dạo chơi, đèn đêm lung linh, nét căng trên màn hình xịn.",
+    "Plaza sống động nhất: thú nhỏ dạo chơi, đèn đêm lung linh, nét căng trên màn hình xịn.",
   "settings.graphics.note.low":
     "Plaza nhẹ tênh cho máy đời cũ: tạm vắng thú nhỏ và đèn đêm, mượt hết mức máy chạy được. Vào trận vẫn đủ mọi đòn, cảnh báo và chiêu, chỉ bớt mấy tia lấp lánh trang trí thôi.",
   "settings.graphics.note.auto":
