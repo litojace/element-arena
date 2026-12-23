@@ -116,3 +116,11 @@ roasted chestnut B (half peeled).
   taken from the game at 667×375, 844×390, 852×393 and 1440 wide.
 - `comics/close-ups/<comic>.webp`: every figure with its bubble's tail, and
   every prop, at 4 px a CSS px.
+
+## Fires behind heads (23 Dec, after 2427fb834)
+
+On the Terrace alight the left flame rose out of Cindrake's hair. Every page with
+a fire was looked at in six languages at 667x375 and in English at 852x393 and
+1440x900: everyone now stands in a gap between the fires, and at the festival
+Cindrake stands clear of the hearth. On "go be brave" the hearth is wholly behind
+Cindrake's head. landing's and festival's sheets here are retaken.
