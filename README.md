@@ -95,3 +95,10 @@ comic closes (not in any branch's code). Not measured on an iPhone.
 
 `measure.spec.ts.txt` is the last version of the spec. The figures after each
 single comic came from an earlier version and are only in the report to the LEAD.
+
+### round-11, after the shared head f690c8d2f
+
+- `echoes-violet-844.png`, `stair-echoes-violet-4x.png`: all seven Echo pages, and the stair up close.
+- `villagers-smiles-3x-before-two-fixes.png`: the new smile; Rinse's sock covered one eye on `way-up`, and Superpup
+  smiled through a sad line on `catch`. `rinse-sock-fixed-8x.png`: the first one fixed.
+- `native-lines-*-667.png`: the 20 comic lines the native readers changed, on their pages.
