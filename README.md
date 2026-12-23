@@ -14,3 +14,9 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
   today and now, on a light, a dark and a green court; 2, at 844x390, also on
   Low; 3, 3x crops (nearest-neighbor); 4, the Lobby and the Shop
 - `plaza-*-844x390.webp`: the Plaza with seven players wearing auras at once
+- `5-every-champion/`: Lantern and Northern lights on all 18 champions, right,
+  left and back, in a match at 844x390 with `claude/battle-shadow`
+- `6-shadow/`: Petal, Pixel-heart and Crystal on the light court, with main's
+  fighter shadow and with PR #1616's
+- `clips/`: one whole turn (9 s) of each in a match, today beside new, then
+  the same close up; one wearer stands, one walks
