@@ -1,5 +1,3 @@
-# DRAFT, not opened. Title: Twenty entrances and victories, each its own scene
-
 Many entrances and victories shared one recipe in different colours: a ring on the floor, a burst, drifting bits. The owner asked for each to be beautiful, unique and to make sense. These twenty now show one thing you can name, standing on the floor with light, shade and a shadow. This is groups 4 to 6; groups 1 to 3 came with iOS 1.1 (#1597).
 
 **Approved by the owner on 22 December ("Duyệt hết"), from clips of real matches on a light and a dark court.** The coordinating session sent the clips and passed the answer on.
@@ -34,12 +32,13 @@ Branch `claude/signature-effects-pictures` (never merged): `group4/`, `group5/`,
 
 ## Checks
 
-Run locally with main (d2df85ffa) merged in:
+Run locally:
 
-- Unit and integration: 8,651 passed, 1 skipped.
-- Browser, 262 passed, none failed: 17 in the battle (`effect-budget`, `match-nothing-loads`, `match-flow-budget`, `cosmetic-displays`), 58 on the Lobby, 98 in the Shop, previews and results, 89 language checks.
-- Typecheck clean.
-- The frame-rate specs were not run again after the merge; CI runs them.
+- Browser: 262 passed, none failed, with main at d2df85ffa: 17 in the battle (`effect-budget`, `match-nothing-loads`, `match-flow-budget`, `cosmetic-displays`), 58 on the Lobby, 98 in the Shop, previews and results, 89 language checks.
+- Unit and integration at the same main: 8,651 passed, 1 skipped.
+- Main has since brought the 1.1 train (#1607) and #1609. The merge had no conflicts and the typecheck is clean. The frame-rate specs and the unit suite are running on it; the numbers will be added here.
+
+**No CI run yet, on purpose:** the head commit says [skip ci] while other pull requests take the runners first.
 
 ## Lane
 
