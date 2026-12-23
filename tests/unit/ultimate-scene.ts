@@ -9,6 +9,7 @@ export function deep(overrides: Record<string | symbol, unknown> = {}): any {
   });
 }
 interface Counter {
+  duration: number;
   onUpdate: (t: { getValue(): number }) => void;
   onComplete: () => void;
 }
@@ -96,6 +97,17 @@ export function fakeScene({ held = false, moments = THROUGH } = {}) {
     for (let next = waiting.shift(); next; next = waiting.shift())
       runThrough(next);
   };
+  /** The next frame, `ms` on: everything held is drawn once, or is over. */
+  const spent = new Map<Counter, number>();
+  const runFrame = (ms: number) => {
+    for (const cfg of waiting.splice(0)) {
+      const k = Math.min(1, (spent.get(cfg) ?? 0) + ms / cfg.duration);
+      spent.set(cfg, k);
+      cfg.onUpdate({ getValue: () => k });
+      if (k < 1) waiting.push(cfg);
+      else cfg.onComplete();
+    }
+  };
   return {
     ...{
       scene,
@@ -111,5 +123,6 @@ export function fakeScene({ held = false, moments = THROUGH } = {}) {
     paints,
     strengths,
     runHeld,
+    runFrame,
   };
 }

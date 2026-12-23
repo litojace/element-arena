@@ -118,7 +118,9 @@ function float(scene: Phaser.Scene, storm: Storm) {
     const over = fx.time - storm.seen > GONE;
     if (over) {
       left -= dt / THINS;
-      storms.get(scene)?.delete(storm.owner);
+      // Only itself: its owner may have called the next one by now.
+      const mine = storms.get(scene);
+      if (mine?.get(storm.owner) === storm) mine.delete(storm.owner);
     }
     if (left <= 0) return;
     // It runs after its mark and is over it well before the bolt falls.
