@@ -234,12 +234,12 @@ ja: しかも、あの光、すっっごくきれいなの。
 ko: 게다가 저 빛은 진짜 너무너무 예뻐요.
 == Dojo · after stage T1 · someone-in-the-pond
 = story.ch5.dojo.echoes | Lumoth
-en: Echoes! Leftovers from old tussles. They love anything that shines.
-vi: Echo kìa! Mấy trận giao lưu cũ để lại đó. Cái gì phát sáng là tụi nó mê.
-es: ¡Ecos! Son lo que dejan los amistosos. Les encanta todo lo que brilla.
-zh: 是回响！以前切磋留下来的。会发光的它们都喜欢。
-ja: エコーだ！前の手合わせのあとに残ったやつ。光るものが大好きなの。
-ko: 에코다! 예전 대련에서 남은 애들이에요. 빛나는 건 다 좋아해요.
+en: Echoes! Copies left over from old tussles. They love anything that shines.
+vi: Echo kìa! Bản sao mấy trận cũ để lại đó. Cái gì phát sáng là tụi nó mê.
+es: ¡Ecos! Son copias que dejan los amistosos. Les encanta todo lo que brilla.
+zh: 是回响！以前切磋留下来的分身。会发光的它们都喜欢。
+ja: エコーだ！前の手合わせが残した分身。光るものが大好きなの。
+ko: 에코다! 예전 대련이 남긴 분신이에요. 빛나는 건 다 좋아해요.
 = story.ch5.dojo.wakeItUp | Lumoth
 en: And somebody's floating in the middle. Should we wake it up?
 vi: Mà có ai đang nổi ở giữa ao kìa. Mình gọi dậy không?

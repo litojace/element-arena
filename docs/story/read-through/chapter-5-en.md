@@ -113,7 +113,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Lumoth | _same_ | Echoes! Leftovers from old tussles. They love anything that shines. |
+| Lumoth | Echoes! Leftovers from old tussles. They love anything that shines. | Echoes! Copies left over from old tussles. They love anything that shines. |
 | Lumoth | _same_ | And somebody's floating in the middle. Should we wake it up? |
 
 ### Dojo · after stage T1 · not-worried

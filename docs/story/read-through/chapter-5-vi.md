@@ -113,7 +113,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Lumoth | _same_ | Echo kìa! Mấy trận giao lưu cũ để lại đó. Cái gì phát sáng là tụi nó mê. |
+| Lumoth | Echo kìa! Mấy trận giao lưu cũ để lại đó. Cái gì phát sáng là tụi nó mê. | Echo kìa! Bản sao mấy trận cũ để lại đó. Cái gì phát sáng là tụi nó mê. |
 | Lumoth | _same_ | Mà có ai đang nổi ở giữa ao kìa. Mình gọi dậy không? |
 
 ### Dojo · after stage T1 · not-worried

@@ -242,12 +242,12 @@ ja: おっと！手がすべった！あ、そっか！手、ないんだった�
 ko: 앗! 손이 미끄러졌네요! 아 참! 손이 없죠!
 == After stage T1 · Eleven Sorries · and who is at play in it: two Echoes, see-through, behind
 = story.ch6.canyon.twoEchoes | Cindrake
-en: And two Echoes are playing in it. You know, the ones our tussles leave behind.
-vi: Có hai Echo đang nghịch trong đó. Mấy trận giao lưu hay để lại Echo mà.
-es: Y ahí juegan dos Ecos. Ya sabes, los que dejan nuestros amistosos.
-zh: 里面还有两个回响在玩。就是切磋完会留下来的那种。
-ja: しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るやつ。
-ko: 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 애들 있잖아요.
+en: And two Echoes are playing in it. You know, the copies our tussles leave.
+vi: Có hai Echo đang nghịch trong đó. Mấy bản sao mà trận giao lưu để lại đó.
+es: Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos.
+zh: 里面还有两个回响在玩。就是切磋完会留下来的那种分身。
+ja: しかもエコーがふたり遊んでる。ほら、手合わせのあとに残る分身。
+ko: 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 분신 있잖아요.
 = story.ch6.canyon.clearThemOut | Cindrake
 en: Help me clear them out. Then I'm yelling at the sky.
 vi: Giúp mình đuổi tụi nó đi. Rồi mình sẽ hét vào mặt bầu trời.

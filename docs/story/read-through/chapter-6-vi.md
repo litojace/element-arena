@@ -78,7 +78,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Cindrake | _same_ | Pyranda đó. Bạn ấy sẽ đi cùng tụi mình. Chỉ là bạn ấy chưa biết thôi. |
-| Pyranda | Mình núp vô đuôi xíu. Bạn hổng thấy gì hết. | Mình núp vào đuôi. Bạn không thấy gì hết. |
+| Pyranda | _same_ | Mình núp vào đuôi. Bạn không thấy gì hết. |
 
 ### Before stage T1 · Come Down · it loves that
 
@@ -92,7 +92,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | title | _same_ | Mười Một Lần Xin Lỗi |
-| Pyranda | Nãy mình gan dữ chưa? Bạn thấy hông? | Nãy mình gan dữ chưa? Bạn thấy không? |
+| Pyranda | _same_ | Nãy mình gan dữ chưa? Bạn thấy không? |
 | your reply | _same_ | Gan dạ lắm. |
 | your reply | _same_ | Bạn xin lỗi tới mười một lần. |
 
@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Có hai Echo đang nghịch trong đó. Mấy trận giao lưu hay để lại Echo mà. |
+| Cindrake | Có hai Echo đang nghịch trong đó. Mấy trận giao lưu hay để lại Echo mà. | Có hai Echo đang nghịch trong đó. Mấy bản sao mà trận giao lưu để lại đó. |
 | Cindrake | _same_ | Giúp mình đuổi tụi nó đi. Rồi mình sẽ hét vào mặt bầu trời. |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -634,37 +634,37 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| name | _(new)_ | Xin Lỗi, Xin Lỗi |
-| name | _(new)_ | Mưa Than |
-| name | _(new)_ | Mang Lửa Về Nhà |
-| name | _(new)_ | Vòng Lửa Lễ Hội |
-| name | _(new)_ | Bổ Nhào Than Hồng Ở Cầu Thang |
-| name | _(new)_ | Xuống Đây Đi |
-| name | _(new)_ | Điều Ước Chưa Gửi |
-| name | _(new)_ | Bốn Mươi Bảy Hạt Dẻ |
+| name | _same_ | Xin Lỗi, Xin Lỗi |
+| name | _same_ | Mưa Than |
+| name | _same_ | Mang Lửa Về Nhà |
+| name | _same_ | Vòng Lửa Lễ Hội |
+| name | _same_ | Bổ Nhào Than Hồng Ở Cầu Thang |
+| name | _same_ | Xuống Đây Đi |
+| name | _same_ | Điều Ước Chưa Gửi |
+| name | _same_ | Bốn Mươi Bảy Hạt Dẻ |
 
 ### Why this fight, one line on each stage card
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| card | _(new)_ | Chào Pyranda bằng một trận giao lưu. Bạn ấy xin lỗi sẵn rồi. |
-| card | _(new)_ | Hai Echo đang giỡn trong mưa than. Mời tụi nó đi chỗ khác. |
-| card | _(new)_ | Mang năm tàn lửa về cái bếp lạnh. Tụi Echo cũng muốn lấy. |
-| card | _(new)_ | Giữ chỗ ấm duy nhất cho tới khi sáp tan. Chỉ vừa một người. |
-| card | _(new)_ | Echo của Cindrake chặn cầu thang. Nó học được cú bổ nhào rồi. |
-| card | _(new)_ | Thắp các lư lửa lên, để Lumiwick có chỗ ấm mà đáp xuống. |
-| card | _(new)_ | Gỡ điều ước xuống giúp bà Maple. Tụi Echo mê ánh sáng lắm. |
-| card | _(new)_ | Lấy lại hạt dẻ thứ bốn mươi bảy từ ba Echo của Pyranda. |
+| card | _same_ | Chào Pyranda bằng một trận giao lưu. Bạn ấy xin lỗi sẵn rồi. |
+| card | _same_ | Hai Echo đang giỡn trong mưa than. Mời tụi nó đi chỗ khác. |
+| card | _same_ | Mang năm tàn lửa về cái bếp lạnh. Tụi Echo cũng muốn lấy. |
+| card | _same_ | Giữ chỗ ấm duy nhất cho tới khi sáp tan. Chỉ vừa một người. |
+| card | _same_ | Echo của Cindrake chặn cầu thang. Nó học được cú bổ nhào rồi. |
+| card | _same_ | Thắp các lư lửa lên, để Lumiwick có chỗ ấm mà đáp xuống. |
+| card | _same_ | Gỡ điều ước xuống giúp bà Maple. Tụi Echo mê ánh sáng lắm. |
+| card | _same_ | Lấy lại hạt dẻ thứ bốn mươi bảy từ ba Echo của Pyranda. |
 
 ### What wins the Keeper's stage, its briefing's goal
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | _(new)_ | Làm Lumiwick đuối sức. Khi bạn ấy bay lên cao, giữ vòng một lư lửa tới khi bạn ấy đáp. |
+| goal | _same_ | Làm Lumiwick đuối sức. Khi bạn ấy bay lên cao, giữ vòng một lư lửa tới khi bạn ấy đáp. |
 
 ### The Notebook, "So far"
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Notebook | _(new)_ | Lumiwick trốn trên trời vì sợ tắt lửa. Giờ thì đã có chỗ để đáp xuống rồi. |
-| Notebook | _(new)_ | Nốt sai trốn ngay bên dưới nơi bạn bắt đầu chuyến đi. Chỉ mình bạn biết. |
+| Notebook | _same_ | Lumiwick trốn trên trời vì sợ tắt lửa. Giờ thì đã có chỗ để đáp xuống rồi. |
+| Notebook | _same_ | Nốt sai trốn ngay bên dưới nơi bạn bắt đầu chuyến đi. Chỉ mình bạn biết. |

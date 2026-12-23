@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | Y ahí juegan dos Ecos. Ya sabes, los que dejan nuestros amistosos. | _same_ | 里面还有两个回响在玩。就是切磋完会留下来的那种。 |
+| Cindrake | Y ahí juegan dos Ecos. Ya sabes, los que dejan nuestros amistosos. | Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos. | 里面还有两个回响在玩。就是切磋完会留下来的那种。 | 里面还有两个回响在玩。就是切磋完会留下来的那种分身。 |
 | Cindrake | _same_ | Ayúdame a sacarlos. Después le voy a gritar al cielo. | _same_ | 帮我把它们赶走。然后我要冲着天空大吼。 |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -634,37 +634,37 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| name | _(new)_ | Perdón, perdón | _(new)_ | 对不起，对不起 |
-| name | _(new)_ | Lluvia de brasas | _(new)_ | 余烬雨 |
-| name | _(new)_ | Brasas a casa | _(new)_ | 把火带回家 |
-| name | _(new)_ | El círculo del brasero | _(new)_ | 庆典的篝火圈 |
-| name | _(new)_ | Picado de brasas en la escalera | _(new)_ | 台阶前的余烬俯冲 |
-| name | _(new)_ | Ven, baja | _(new)_ | 下来吧 |
-| name | _(new)_ | Deseos sin enviar | _(new)_ | 还没送出的愿望 |
-| name | _(new)_ | Cuarenta y siete castañas | _(new)_ | 四十七颗栗子 |
+| name | _same_ | Perdón, perdón | _same_ | 对不起，对不起 |
+| name | _same_ | Lluvia de brasas | _same_ | 余烬雨 |
+| name | _same_ | Brasas a casa | _same_ | 把火带回家 |
+| name | _same_ | El círculo del brasero | _same_ | 庆典的篝火圈 |
+| name | _same_ | Picado de brasas en la escalera | _same_ | 台阶前的余烬俯冲 |
+| name | _same_ | Ven, baja | _same_ | 下来吧 |
+| name | _same_ | Deseos sin enviar | _same_ | 还没送出的愿望 |
+| name | _same_ | Cuarenta y siete castañas | _same_ | 四十七颗栗子 |
 
 ### Why this fight, one line on each stage card
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| card | _(new)_ | Saluda a Pyranda con un amistoso. Ya está pidiendo perdón. | _(new)_ | 和Pyranda切磋一场，打个招呼。它已经在道歉了。 |
-| card | _(new)_ | Dos Ecos juegan bajo la lluvia de brasas. Sácalos de ahí. | _(new)_ | 两个回响在余烬雨里玩。请它们离开。 |
-| card | _(new)_ | Lleva cinco brasas al fogón frío. Los Ecos también las quieren. | _(new)_ | 把五颗火星送到冷炉子里。回响也想要。 |
-| card | _(new)_ | Aguanta en el lugar tibio y derrite la cera. No cabe nadie más. | _(new)_ | 守住唯一暖和的地方，直到蜡化掉。只站得下一个。 |
-| card | _(new)_ | El Eco de Cindrake tapa la escalera. Aprendió a caer en picada. | _(new)_ | Cindrake自己的回响堵住了台阶。它学会了俯冲。 |
-| card | _(new)_ | Prende los braseros: un lugar tibio para que Lumiwick aterrice. | _(new)_ | 点亮火盆，让Lumiwick有个暖和的地方落脚。 |
-| card | _(new)_ | Baja los deseos con la abuela Maple. Su brillo atrae a los Ecos. | _(new)_ | 帮Maple奶奶把愿望取下来。回响最爱亮光。 |
-| card | _(new)_ | Recupera la castaña número 47. La tienen tres Ecos de Pyranda. | _(new)_ | 从三个Pyranda的回响那里，拿回第四十七颗栗子。 |
+| card | _same_ | Saluda a Pyranda con un amistoso. Ya está pidiendo perdón. | _same_ | 和Pyranda切磋一场，打个招呼。它已经在道歉了。 |
+| card | _same_ | Dos Ecos juegan bajo la lluvia de brasas. Sácalos de ahí. | _same_ | 两个回响在余烬雨里玩。请它们离开。 |
+| card | _same_ | Lleva cinco brasas al fogón frío. Los Ecos también las quieren. | _same_ | 把五颗火星送到冷炉子里。回响也想要。 |
+| card | _same_ | Aguanta en el lugar tibio y derrite la cera. No cabe nadie más. | _same_ | 守住唯一暖和的地方，直到蜡化掉。只站得下一个。 |
+| card | _same_ | El Eco de Cindrake tapa la escalera. Aprendió a caer en picada. | _same_ | Cindrake自己的回响堵住了台阶。它学会了俯冲。 |
+| card | _same_ | Prende los braseros: un lugar tibio para que Lumiwick aterrice. | _same_ | 点亮火盆，让Lumiwick有个暖和的地方落脚。 |
+| card | _same_ | Baja los deseos con la abuela Maple. Su brillo atrae a los Ecos. | _same_ | 帮Maple奶奶把愿望取下来。回响最爱亮光。 |
+| card | _same_ | Recupera la castaña número 47. La tienen tres Ecos de Pyranda. | _same_ | 从三个Pyranda的回响那里，拿回第四十七颗栗子。 |
 
 ### What wins the Keeper's stage, its briefing's goal
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | _(new)_ | Cansa a Lumiwick. Cuando vuele alto, aguanta en el círculo de un brasero hasta que baje. | _(new)_ | 先耗光Lumiwick的力气。等它飞高了，就守住一个火盆的圈，直到它落下来。 |
+| goal | _same_ | Cansa a Lumiwick. Cuando vuele alto, aguanta en el círculo de un brasero hasta que baje. | _same_ | 先耗光Lumiwick的力气。等它飞高了，就守住一个火盆的圈，直到它落下来。 |
 
 ### The Notebook, "So far"
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Notebook | _(new)_ | Lumiwick se escondió en el cielo para no apagarse. Ya tiene dónde aterrizar. | _(new)_ | Lumiwick躲在天上，是怕自己的火会灭。现在，它有地方落脚了。 |
-| Notebook | _(new)_ | La nota equivocada está justo debajo de donde empezaste. Solo te lo dijo a ti. | _(new)_ | 错音就藏在你出发的地方，正下方。Lumiwick只告诉了你。 |
+| Notebook | _same_ | Lumiwick se escondió en el cielo para no apagarse. Ya tiene dónde aterrizar. | _same_ | Lumiwick躲在天上，是怕自己的火会灭。现在，它有地方落脚了。 |
+| Notebook | _same_ | La nota equivocada está justo debajo de donde empezaste. Solo te lo dijo a ti. | _same_ | 错音就藏在你出发的地方，正下方。Lumiwick只告诉了你。 |

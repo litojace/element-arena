@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るやつ。 | _same_ | 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 애들 있잖아요. |
+| Cindrake | しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るやつ。 | しかもエコーがふたり遊んでる。ほら、手合わせのあとに残る分身。 | 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 애들 있잖아요. | 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 분신 있잖아요. |
 | Cindrake | _same_ | 追い出すの、手伝って。そのあと空に文句を言ってやる。 | _same_ | 쫓아내는 것 좀 도와줘요. 그다음엔 하늘에 대고 소리칠 거예요. |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -634,37 +634,37 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| name | _(new)_ | ごめんね、ごめんね | _(new)_ | 미안해요, 미안해요 |
-| name | _(new)_ | 火の粉の雨 | _(new)_ | 불씨 비 |
-| name | _(new)_ | 火の粉を家まで | _(new)_ | 불씨를 집으로 |
-| name | _(new)_ | お祭りの火の輪 | _(new)_ | 축제 모닥불 터 |
-| name | _(new)_ | 階段の残り火ダイブ | _(new)_ | 계단 앞 불씨 급강하 |
-| name | _(new)_ | おりておいで | _(new)_ | 내려와요 |
-| name | _(new)_ | まだ届かない願い | _(new)_ | 보내지 못한 소원 |
-| name | _(new)_ | 47この栗 | _(new)_ | 알밤 마흔일곱 개 |
+| name | _same_ | ごめんね、ごめんね | _same_ | 미안해요, 미안해요 |
+| name | _same_ | 火の粉の雨 | _same_ | 불씨 비 |
+| name | _same_ | 火の粉を家まで | _same_ | 불씨를 집으로 |
+| name | _same_ | お祭りの火の輪 | _same_ | 축제 모닥불 터 |
+| name | _same_ | 階段の残り火ダイブ | _same_ | 계단 앞 불씨 급강하 |
+| name | _same_ | おりておいで | _same_ | 내려와요 |
+| name | _same_ | まだ届かない願い | _same_ | 보내지 못한 소원 |
+| name | _same_ | 47この栗 | _same_ | 알밤 마흔일곱 개 |
 
 ### Why this fight, one line on each stage card
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| card | _(new)_ | 手合わせでPyrandaにごあいさつ。もう、あやまってる。 | _(new)_ | Pyranda와 대련으로 인사해요. 벌써 미안하대요. |
-| card | _(new)_ | 火の粉の雨の中で、エコーがふたり遊んでる。どいてもらおう。 | _(new)_ | 에코 둘이 불씨 비 속에서 놀고 있어요. 비켜 달라고 해요. |
-| card | _(new)_ | 冷えた炉に、火の粉を五つ運ぼう。エコーもほしがってる。 | _(new)_ | 식은 화덕에 불씨 다섯 개를 날라요. 에코도 탐내고 있어요. |
-| card | _(new)_ | ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。 | _(new)_ | 촛농이 녹을 때까지 따뜻한 자리를 지켜요. 한 명만 돼요. |
-| card | _(new)_ | Cindrakeのエコーが階段をふさいでる。急降下も覚えた。 | _(new)_ | Cindrake의 에코가 계단을 막고 있어요. 급강하까지 배웠어요. |
-| card | _(new)_ | かがり火を灯して、Lumiwickが下りられる暖かい場所を作ろう。 | _(new)_ | 화로에 불을 붙여 Lumiwick이 내려앉을 따뜻한 자리를 만들어요. |
-| card | _(new)_ | Mapleおばあちゃんと願いを下ろそう。光にエコーが寄ってくる。 | _(new)_ | Maple 할머니를 도와 소원을 내려요. 에코는 빛을 좋아해요. |
-| card | _(new)_ | Pyrandaのエコー三人から、47こ目の栗を取り返そう。 | _(new)_ | Pyranda의 에코 셋에게서 마흔일곱 번째 알밤을 되찾아요. |
+| card | _same_ | 手合わせでPyrandaにごあいさつ。もう、あやまってる。 | _same_ | Pyranda와 대련으로 인사해요. 벌써 미안하대요. |
+| card | _same_ | 火の粉の雨の中で、エコーがふたり遊んでる。どいてもらおう。 | _same_ | 에코 둘이 불씨 비 속에서 놀고 있어요. 비켜 달라고 해요. |
+| card | _same_ | 冷えた炉に、火の粉を五つ運ぼう。エコーもほしがってる。 | _same_ | 식은 화덕에 불씨 다섯 개를 날라요. 에코도 탐내고 있어요. |
+| card | _same_ | ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。 | _same_ | 촛농이 녹을 때까지 따뜻한 자리를 지켜요. 한 명만 돼요. |
+| card | _same_ | Cindrakeのエコーが階段をふさいでる。急降下も覚えた。 | _same_ | Cindrake의 에코가 계단을 막고 있어요. 급강하까지 배웠어요. |
+| card | _same_ | かがり火を灯して、Lumiwickが下りられる暖かい場所を作ろう。 | _same_ | 화로에 불을 붙여 Lumiwick이 내려앉을 따뜻한 자리를 만들어요. |
+| card | _same_ | Mapleおばあちゃんと願いを下ろそう。光にエコーが寄ってくる。 | _same_ | Maple 할머니를 도와 소원을 내려요. 에코는 빛을 좋아해요. |
+| card | _same_ | Pyrandaのエコー三人から、47こ目の栗を取り返そう。 | _same_ | Pyranda의 에코 셋에게서 마흔일곱 번째 알밤을 되찾아요. |
 
 ### What wins the Keeper's stage, its briefing's goal
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| goal | _(new)_ | Lumiwickを弱らせよう。高く飛んだら、下りてくるまで、かがり火の輪をひとつ守ろう。 | _(new)_ | Lumiwick을 지치게 해요. 높이 날아오르면, 내려앉을 때까지 화로의 원 하나를 지켜요. |
+| goal | _same_ | Lumiwickを弱らせよう。高く飛んだら、下りてくるまで、かがり火の輪をひとつ守ろう。 | _same_ | Lumiwick을 지치게 해요. 높이 날아오르면, 내려앉을 때까지 화로의 원 하나를 지켜요. |
 
 ### The Notebook, "So far"
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Notebook | _(new)_ | Lumiwickは火が消えないよう、空に隠れていた。もう、下りる場所がある。 | _(new)_ | Lumiwick은 불이 꺼질까 봐 하늘에 숨었어요. 이젠 내려앉을 곳이 있어요. |
-| Notebook | _(new)_ | まちがった音は、きみが旅を始めた場所のすぐ下。知っているのは、きみだけ。 | _(new)_ | 틀린 음은 내가 출발한 곳 바로 아래에 숨어 있어요. Lumiwick은 나에게만 말했어요. |
+| Notebook | _same_ | Lumiwickは火が消えないよう、空に隠れていた。もう、下りる場所がある。 | _same_ | Lumiwick은 불이 꺼질까 봐 하늘에 숨었어요. 이젠 내려앉을 곳이 있어요. |
+| Notebook | _same_ | まちがった音は、きみが旅を始めた場所のすぐ下。知っているのは、きみだけ。 | _same_ | 틀린 음은 내가 출발한 곳 바로 아래에 숨어 있어요. Lumiwick은 나에게만 말했어요. |
