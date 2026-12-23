@@ -97,10 +97,14 @@ const cloud = still((g, s) => {
   }
 });
 
-/** A bolt lying down, two blocks that share a side: the same from everywhere
- *  round the ring, so that it always shows its zigzag. */
+/** A bolt leaning back on the cloud, two blocks that share a side: the same
+ *  from everywhere round the ring, so that it always shows its zigzag. */
 const block = (corners: readonly (readonly [number, number])[]) =>
-  loft(...[0, 5].map((h) => corners.map(([u, v]): Corner3 => [u, v * 1.7, h])));
+  loft(
+    ...[0, 4].map((h) =>
+      corners.map(([u, v]): Corner3 => [u, v * 1.3 + h * 0.6, h - v * 0.62]),
+    ),
+  );
 const HALF = [
   [22, 2],
   [-4.6, -12],
@@ -131,7 +135,9 @@ export function drawSpark(s: AuraStage) {
   cloud(s.back, s);
   for (const [i, bolt] of bolts.entries()) {
     const a = turn + 0.95 + i * Math.PI,
-      h = edgeAt(a) * 0.9 + 0.8 * swing(s, 3600, i / 2),
+      h =
+        edgeAt(a) * mix(0.9, 0.66, (nearness(a) + 1) / 2) +
+        0.8 * swing(s, 3600, i / 2),
       { g, p, k } = ride(s, a, R, h, [0.86, 1.05]);
     bolt(g, s, p, LYING, k);
     if (s.lavish && !s.reduced)

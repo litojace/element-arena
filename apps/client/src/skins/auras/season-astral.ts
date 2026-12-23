@@ -42,7 +42,8 @@ const GOLD: Matter = {
   base: 0xf2b84b,
   lit: 0xffeeb0,
 };
-const STRIPE = { pink: 0xff8cc4, cream: 0xfff1e2, dark: 0x4a3a86 };
+/** Pale boards, so that the ponies stand out on them. */
+const STRIPE = { pink: 0xffc9de, cream: 0xfff6ea, dark: 0x4a3a86 };
 const SKIRT = 0x7a5fd0;
 /** How thick the platform is, and where its gold rim, its hub and its ponies
  *  are. */
@@ -71,7 +72,7 @@ const CREAM = matter(INK, 0xcdb9e4, 0xfff3ec, 0xffffff),
   AQUA = matter(INK, 0x3f9db5, 0x7fd8e6, 0xd2f6fb),
   LILAC = matter(INK, 0x7f62d6, 0xb79bff, 0xe2d6ff);
 const PONIES: Pony[] = [
-  { coat: CREAM, hair: ROSE, saddle: AQUA },
+  { coat: ROSE, hair: CREAM, saddle: AQUA },
   { coat: AQUA, hair: CREAM, saddle: ROSE },
   { coat: LILAC, hair: GOLD, saddle: ROSE },
 ];
@@ -144,9 +145,9 @@ const gallop = ({ coat, hair, saddle }: Pony) =>
           grow * k,
         );
     };
-    for (const part of [...LEGS, TAIL, MANE]) limb(part, 1.1, INK);
-    ears(1.1, INK);
-    for (const part of [BODY, NECK, HEAD]) solidInk(g, on, part, INK, 1.2 * k);
+    for (const part of [...LEGS, TAIL, MANE]) limb(part, 1.7, INK);
+    ears(1.6, INK);
+    for (const part of [BODY, NECK, HEAD]) solidInk(g, on, part, INK, 2 * k);
     for (const [n, leg] of LEGS.entries())
       limb(leg, 0, n < 2 ? coat.shade : coat.base);
     // Going away from the camera, its tail hangs over its rump.

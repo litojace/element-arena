@@ -34,7 +34,14 @@ const SNOW = {
   groove: 0xb7d0ea,
 };
 const PINE = { ink: 0x17443f, dark: 0x2b7a68, base: 0x43a586, snow: 0xf4fbff };
-const WOOD = { ink: 0x5b2f1c, shade: 0xa75a30, base: 0xd98548, lit: 0xf6b87a };
+const TRUNK = 0x5b2f1c;
+/** The sled's blue paint: the gold stars stand out on it. */
+const PAINT = {
+  ink: 0x1c3a63,
+  shade: 0x2f74b5,
+  base: 0x4b9ee2,
+  lit: 0xa9dbff,
+};
 const STAR = { ink: 0x8a5418, shade: 0xffc04a, base: 0xffe68c, lit: 0xfffbe6 };
 const SCARF = [0x3fd6a8, 0x8f7bea];
 const FACE = 0x4a2a12;
@@ -85,7 +92,7 @@ const pines = still((g, s) => {
     const foot = spot(s, (deg / 180) * Math.PI, 61, 0),
       at = (x: number, up: number): Pt => ({ x: foot.x + x, y: foot.y - up }),
       wide = high * 0.36;
-    bar(g, at(0, -1), at(0, high * 0.3), [2.6, 2.6], WOOD.ink);
+    bar(g, at(0, -1), at(0, high * 0.3), [2.6, 2.6], TRUNK);
     for (const [low, top, w] of [
       [0.16, 0.7, 1],
       [0.46, 1, 0.72],
@@ -137,8 +144,8 @@ const SEAT = slab(
 const sled = posed((g, s, a, k) => {
   const on = standAt(s, a, k, { short: 0.56, wide: 1.1 });
   for (const [wide, color] of [
-    [2.2, WOOD.ink],
-    [1, WOOD.lit],
+    [2.6, PAINT.ink],
+    [1.2, STAR.shade],
   ])
     for (const runner of RUNNERS)
       for (const n of [1, 2])
@@ -150,8 +157,8 @@ const sled = posed((g, s, a, k) => {
           color,
           0.8 * k,
         );
-  solidInk(g, on, SEAT, WOOD.ink, 1.1 * k);
-  solidFaces(g, on, SEAT, WOOD);
+  solidInk(g, on, SEAT, PAINT.ink, 1.4 * k);
+  solidFaces(g, on, SEAT, PAINT);
   // Both face the camera a little; the one in front is nearer when they come.
   const riders = Math.cos(a) < 0 ? [...RIDERS].reverse() : RIDERS;
   for (const at of riders) {

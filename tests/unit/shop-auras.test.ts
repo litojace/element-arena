@@ -17,6 +17,7 @@ import {
   besideFaces,
   drawnBy,
   FLOORS,
+  founderDrawnBy,
   HEADS,
   hidesFeet,
   layer,
@@ -67,10 +68,13 @@ it("every aura the Shop sells has its own drawing", () => {
 
 it("no two auras share a silhouette, on any floor", () => {
   for (const flat of FLOORS) {
-    const seen = IDS.map((id) => ({
-      id,
-      cells: silhouette(drawnBy(id, { flat, t: 1200 })),
-    }));
+    const seen = [
+      ...IDS.map((id) => ({
+        id,
+        cells: silhouette(drawnBy(id, { flat, t: 1200 })),
+      })),
+      { id: "founder", cells: silhouette(founderDrawnBy({ flat, t: 1200 })) },
+    ];
     seen.forEach((a, i) => {
       expect(a.cells.size, `${a.id} is there`).toBeGreaterThan(30);
       for (const b of seen.slice(i + 1))

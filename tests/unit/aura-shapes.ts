@@ -11,6 +11,8 @@ import {
   type AuraStage,
 } from "../../apps/client/src/skins/auras/aura-kit";
 import { drawAura } from "../../apps/client/src/skins/auras";
+import { AURA_LIFT } from "../../apps/client/src/skins/collection-fx";
+import { drawFounderAura } from "../../apps/client/src/skins/founder-aura-fx";
 
 /** One triangle an aura sends a match, round the middle of the floor. */
 export interface Drawn {
@@ -66,6 +68,48 @@ export function drawnBy(id: string, on: Partial<AuraStage> = {}): Drawn[] {
     lavish: true,
     ...on,
   });
+  return drawn;
+}
+
+/** What the Founder aura draws at `t` ms (founder-aura-fx.ts), its rings and
+ *  circles as triangles too. Its thin lines of light are left out. */
+export function founderDrawnBy({ t, flat }: { t: number; flat: number }) {
+  const drawn: Drawn[] = [];
+  const pen = (front: boolean) => {
+    const g = layer(front, drawn) as unknown as Record<string, unknown>,
+      fill = g.fillTriangle as (...at: number[]) => unknown;
+    let wide = 1;
+    return Object.assign(g, {
+      lineStyle: (w: number, color: number, alpha = 1) => (
+        (wide = w),
+        (g.fillStyle as (...args: number[]) => unknown)(color, alpha)
+      ),
+      lineBetween: () => g,
+      fillCircle: (x: number, y: number, r: number) =>
+        (g.fillEllipse as (...at: number[]) => unknown)(x, y, r * 2, r * 2, 12),
+      strokeEllipse(x: number, y: number, w: number, h: number) {
+        const at = (i: number, by: number) => {
+          const a = (i / 48) * Math.PI * 2;
+          return [
+            x + Math.cos(a) * (w / 2 + by),
+            y + Math.sin(a) * (h / 2 + by),
+          ];
+        };
+        for (let i = 0; i < 48; i++) {
+          const [out, inside] = [wide / 2, -wide / 2];
+          fill(...at(i, out), ...at(i + 1, out), ...at(i, inside));
+          fill(...at(i + 1, out), ...at(i + 1, inside), ...at(i, inside));
+        }
+        return g;
+      },
+    }) as unknown as AuraStage["back"];
+  };
+  const [g, front] = [pen(false), pen(true)];
+  drawFounderAura(
+    { g, front, x: 0, y: 0, t, reduced: false, flat, lift: AURA_LIFT },
+    t,
+    true,
+  );
   return drawn;
 }
 

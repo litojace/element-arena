@@ -1,9 +1,11 @@
-# The Shop's auras
+# The auras
 
 An aura is worn all match, every match, so it is a thing you like having at
 your feet: detailed, calm, and never in anybody's way. The 13 the Shop sells
-are a drawing each, in `apps/client/src/skins/auras/`. The auras earned in
-raids, seasons and by level, and the Founder pack's, are drawn elsewhere.
+and the 14 players earn are a drawing each, in `apps/client/src/skins/auras/`.
+The Founder pack's keeps its own (`founder-aura-fx.ts`).
+
+## The 13 the Shop sells
 
 | Aura            | Rarity   | What it is                                                                                             | File                 |
 | --------------- | -------- | ------------------------------------------------------------------------------------------------------ | -------------------- |
@@ -21,7 +23,30 @@ raids, seasons and by level, and the Founder pack's, are drawn elsewhere.
 | Nebula          | Mythical | A spiral galaxy with two arms of cloud, star dust, a ringed planet and a blue moon                     | `nebula.ts`          |
 | Northern lights | Mythical | A sheet of ice with a curtain of green and violet light standing round it                              | `northern-lights.ts` |
 
-`auras/index.ts` lists them (`SHOP_AURAS`), and `drawCollectionAura`
+## The 14 players earn
+
+From a raid's flawless clear, a level of the Journey or a season
+(`raid.ts`, `journey.ts`). Each belongs to its set without repeating what its
+entrance, finale or frame already shows.
+
+| Aura            | From        | Rarity    | What it is                                                                                         | File               |
+| --------------- | ----------- | --------- | -------------------------------------------------------------------------------------------------- | ------------------ |
+| Spark           | Storm Twins | Legendary | A puffy storm cloud to stand on, the twins' gold and blue bolts drifting round it                  | `spark.ts`         |
+| Ember           | Lumiwick    | Legendary | Fat candles melted into one ring of wax, their flames swaying                                      | `ember.ts`         |
+| Halo            | Prismell    | Legendary | A baby snail with a crystal shell, the trail it leaves a rainbow                                   | `halo.ts`          |
+| Mountain        | Cragmuff    | Legendary | A tiny mountain range: snowy peaks behind, mossy hills in front, amber in the clefts, small clouds | `mountain.ts`      |
+| Tidal           | Tidelotl    | Legendary | A stream in a ring, held up by bubbles, two baby axolotls riding it                                | `tidal.ts`         |
+| Nightmote       | Inkpurr     | Legendary | Three ink kittens paddling round a moat of spilled ink                                             | `nightmote.ts`     |
+| Lullaby         | Snoozaku    | Legendary | A plush star cushion, three sheep asleep on it                                                     | `lullaby.ts`       |
+| Trailblazer     | Level 20    | Rare      | A trail with pawprints, between stakes hung with little flags                                      | `trailblazer.ts`   |
+| Astral          | Level 45    | Legendary | A star-gazer's brass sphere: two crossing hoops, a star riding each, over a turning dial           | `astral.ts`        |
+| Solar           | Level 80    | Mythical  | A great sun of beaten gold, three baby suns riding round it                                        | `solar.ts`         |
+| Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars on a sled                                            | `season-aurora.ts` |
+| Ember Festival  | Season      | Epic      | A paper festival dragon dancing on its poles                                                       | `season-ember.ts`  |
+| Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                           | `season-tide.ts`   |
+| Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                        | `season-astral.ts` |
+
+`auras/index.ts` lists them (`SHOP_AURAS`, `EARNED_AURAS`), and `drawCollectionAura`
 (`collection-fx.ts`) draws them wherever an aura shows: a match, the Plaza, the
 Lobby, the Wardrobe, the Shop and its cards.
 
@@ -64,6 +89,23 @@ Lobby, the Wardrobe, the Shop and its cards.
 - **Low** keeps the object and drops the extras (`lavish`). **Reduce motion**
   holds the clock at 0: the whole thing, still.
 
+## Solid things
+
+What rides round has to look right from its side, its end and its back, with no
+part that jumps in front of another on the way (the test's `flips`):
+
+- `solid.ts` cuts flat-faced things (a pony, a ship, a sled) from blocks:
+  `slab`, `loft`. Only the faces that look at the camera are drawn, each as
+  light as the way it faces.
+- `critter.ts` makes round creatures from balls and bars (a kitten, an axolotl):
+  all the ink first, then all the fur, and a mark on the skin (an eye, a cheek)
+  that grows as it turns into sight.
+- Both use one space: `u` the way it goes, `v` away from the fighter, `h` up. A
+  rider faces the way it travels on both halves of the ring.
+- `posed.ts` works out each pose of a turn once in a match and keeps it.
+- What stands beside a champion's head reads as whiskers or horns: behind the
+  fighter an earned aura's things keep below it (`besideFaces`).
+
 ## What it costs
 
 An aura is drawn anew every frame for every fighter, so six of one must take no
@@ -89,8 +131,9 @@ draws on its CPU, so only the comparison means anything.
 ## A new aura
 
 1. Draw it in a file of its own in `auras/`, with the tools in `aura-kit.ts`.
-2. Add it to `SHOP_AURAS`, with how far it reaches on a card. The test says so
-   when the reach is wrong.
+2. Add it to `SHOP_AURAS` or `EARNED_AURAS`, with how far it reaches on a card. The test says so
+   when the reach is wrong. Its description names what is drawn, in all six
+   languages.
 3. Look at it on every floor with `aura-bench.spec.ts`, then worn in a match on
    a light, a dark and a green court, in the Lobby and in the Shop.
 4. Measure it.

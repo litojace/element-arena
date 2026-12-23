@@ -76,7 +76,7 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
     draw: drawTrailblazer,
     card: { side: 63, up: 52, down: 29 },
   },
-  "spark-aura": { draw: drawSpark, card: { side: 63, up: 44, down: 30 } },
+  "spark-aura": { draw: drawSpark, card: { side: 63, up: 46, down: 30 } },
   nightmote: { draw: drawNightmote, card: { side: 68, up: 35, down: 29 } },
   "solar-aura": { draw: drawSolar, card: { side: 69, up: 48, down: 28 } },
   "season-aurora-aura": {
@@ -85,7 +85,7 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   },
   "season-ember-aura": {
     draw: drawSeasonEmber,
-    card: { side: 59, up: 39, down: 25 },
+    card: { side: 65, up: 46, down: 27 },
   },
   "season-tide-aura": {
     draw: drawSeasonTide,

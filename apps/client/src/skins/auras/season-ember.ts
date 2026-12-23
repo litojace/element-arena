@@ -21,7 +21,7 @@ import { standAt, type Corner3 } from "./solid";
  * fighter on its poles, its long body rolling up and down.
  */
 const PAPER = {
-  ink: 0x7a3414,
+  ink: 0x6a2410,
   base: 0xffb03a,
   lit: 0xffe59a,
   belly: 0xfff3d0,
@@ -29,11 +29,11 @@ const PAPER = {
 };
 const POLE = { ink: 0x5a3517, base: 0xe2b070 };
 const EYE = { white: 0xffffff, black: 0x3a1a10 };
-const R = 50;
+const R = 52;
 /** Its body behind the head: how many balls, and how far apart round the
  *  ring. */
-const LINKS = 12,
-  STEP = 0.34;
+const LINKS = 11,
+  STEP = 0.27;
 
 interface Link {
   g: G;
@@ -48,15 +48,15 @@ interface Link {
 function links(s: AuraStage, head: number): Link[] {
   return Array.from({ length: LINKS }, (_, i) => {
     const n = i + 1,
-      a = head - 0.2 - n * STEP,
+      a = head - 0.02 - n * STEP,
       near = (nearness(a) + 1) / 2,
       k = mix(0.57, 0.64, near),
-      up = (10.5 + 2.6 * swing(s, 2600, -n * 0.17)) * k;
+      up = (mix(12.4, 9.2, near) + 2.2 * swing(s, 2600, -n * 0.17)) * k;
     return {
       g: layerAt(s, a),
       p: spot(s, a, R, up),
       foot: spot(s, a, R),
-      r: 7 * k * (1 - (0.45 * n) / LINKS),
+      r: 11.2 * k * (1 - (0.42 * n) / LINKS),
       a,
       n,
     };
@@ -100,7 +100,7 @@ const dragon = posed((g, s, a, k) => {
     },
     // Its muzzle turns out of sight behind its head as it goes away.
     muzzle = k * Math.min(1, Math.max(0, (Math.cos(a) + 0.75) / 0.4));
-  mane(15, PAPER.ink);
+  mane(15.4, PAPER.ink);
   horns(2.6, PAPER.ink, 1);
   mane(12.8, PAPER.frill);
   bead(g, skull, 9.6 * k, PAPER.ink, { few: 12, high: 8.8 * k });
@@ -167,10 +167,15 @@ const under = (s: AuraStage, foot: Pt, r: number) =>
 export function drawSeasonEmber(s: AuraStage) {
   const a = turnAt(s) + 1.2,
     body = links(s, a),
-    k = mix(0.55, 0.66, (nearness(a) + 1) / 2),
+    k = mix(0.78, 0.9, (nearness(a) + 1) / 2),
     neck = layerAt(s, a),
     foot = spot(s, a, R),
-    head = spot(s, a, R, (12.5 + 2.6 * swing(s, 2600)) * k),
+    head = spot(
+      s,
+      a,
+      R,
+      (mix(12.6, 10.4, (nearness(a) + 1) / 2) + 2.2 * swing(s, 2600)) * k,
+    ),
     tail = body[LINKS - 1];
   under(s, foot, 9 * k);
   for (const one of body) under(s, one.foot, one.r);
@@ -178,19 +183,21 @@ export function drawSeasonEmber(s: AuraStage) {
   pole(neck, foot, head);
   // One long body: all of its ink, then all of its paper.
   const spine = (grow: number, color: number) => {
-    let from: { p: Pt; r: number } = { p: head, r: 8 * k };
+    let from: { p: Pt; r: number; a: number } = { p: head, r: 7 * k, a };
     for (const to of body) {
-      const wide = (r: number) => r * 0.68 + grow;
-      bar(half(s, to.a), from.p, to.p, [wide(from.r), wide(to.r)], color);
+      const wide = (r: number) => r * 0.8 + grow;
+      // What joins two links lies under both: with the one farther back.
+      const back = nearness(from.a) < nearness(to.a) ? from.a : to.a;
+      bar(half(s, back), from.p, to.p, [wide(from.r), wide(to.r)], color);
       from = to;
     }
   };
-  spine(1.2, PAPER.ink);
-  for (const { g, p, r } of body) bead(g, p, r + 1.2, PAPER.ink, { few: 8 });
+  spine(1.6, PAPER.ink);
+  for (const { g, p, r } of body) bead(g, p, r + 1.6, PAPER.ink, { few: 8 });
   // The flame at its tail's end.
   const end = spot(s, tail.a - 0.24, R, tail.foot.y - tail.p.y + 2);
-  bar(half(s, tail.a), tail.p, end, [4.4, 1.2], PAPER.ink, 1.4);
-  bar(half(s, tail.a), tail.p, end, [3, 0.2], PAPER.frill);
+  bar(half(s, tail.a), tail.p, end, [6.4, 1.4], PAPER.ink, 1.4);
+  bar(half(s, tail.a), tail.p, end, [4.6, 0.2], PAPER.frill);
   spine(0, PAPER.belly);
   for (const { g, p, r, n } of body)
     bead(g, p, r, n % 2 ? PAPER.base : PAPER.frill, { few: 8 });
