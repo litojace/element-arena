@@ -16,4 +16,11 @@
 {"run":"snoozaku:whale-song:low:solo","frames":163,"drawn":{"today":21.41,"now":15.69,"more":-5.46,"second":[22.9,16.36],"slow":[25.05,18.05]},"code":{"today":2.66,"now":2.85,"more":0.19,"second":[2.87,3.07],"slow":[3.35,3.6]},"memory":[37,35.3]}
 {"run":"snoozaku:whale-song:high:solo","frames":163,"drawn":{"today":26.07,"now":24.77,"more":-1.3,"second":[27.96,25.98],"slow":[30.7,27.6]},"code":{"today":3.03,"now":3.07,"more":0.04,"second":[3.26,3.26],"slow":[3.9,3.85]},"memory":[37,36.7]}
 {"run":"tidelotl:dive:low:solo","frames":223,"drawn":{"today":17.73,"now":18.35,"more":0.53,"second":[20.96,20.54],"slow":[23.9,23.2]},"code":{"today":3,"now":3.22,"more":0.22,"second":[3.63,3.92],"slow":[4.15,4.35]},"memory":[36.9,40.8]}
+{"run":"ascendant-4:dream-tide:low:solo:1-5","frames":120,"drawn":{"today":20.28,"now":28.19,"more":7.48,"second":[21.68,31.26],"slow":[25.3,33.13]},"code":{"today":3.11,"now":4.37,"more":1.19,"second":[3.27,4.75],"slow":[4.15,5.93]},"memory":[36.5,34.4]}
+{"note":"from here Boss skills at 62765a01c"}
+{"run":"tidelotl:dive:low:solo","frames":223,"drawn":{"today":25.46,"now":25.28,"more":-0.15,"second":[30.46,29.94],"slow":[38,36.8]},"code":{"today":4.23,"now":4.63,"more":0.31,"second":[4.94,5.46],"slow":[6.15,6.5]},"memory":[29.8,33.7]}
+{"run":"snoozaku:whale-song:low:solo","frames":163,"drawn":{"today":30.2,"now":28.36,"more":-1.75,"second":[36.57,33.92],"slow":[44.25,38.8]},"code":{"today":4.1,"now":4.45,"more":0.37,"second":[4.31,4.71],"slow":[5.7,6.25]},"memory":[29.2,27.5]}
+{"run":"ascendant-4:dream-tide:low:solo:1-5:bodies","frames":120,"drawn":{"today":28.43,"now":28.42,"more":0.17,"second":[32.3,32.36],"slow":[40.9,39.5]},"code":{"today":4.41,"now":4.63,"more":0.19,"second":[4.63,4.9],"slow":[5.95,6.1]},"memory":[28.3,26.1]}
+{"run":"inkpurr:chapter:high:solo","frames":84,"drawn":{"today":37.49,"now":37.4,"more":-0.25,"second":[38.99,41.62],"slow":[47.05,52.15]},"code":{"today":4.62,"now":5.53,"more":0.87,"second":[5.04,6.43],"slow":[6.05,7.6]},"memory":[25.8,31.9]}
+{"note":"from here Boss skills at de3a034b1"}
 {"run":"no-shade:snoozaku:whale-song:low:solo:skills","frames":163,"drawn":{"today":26.25,"now":23.44,"more":-3.42,"second":[30.08,30.42],"slow":[38.4,36.55]},"code":{"today":3.42,"now":3.63,"more":0.21,"second":[3.71,3.85],"slow":[4.75,4.9]},"memory":[30.6,39.4]}
