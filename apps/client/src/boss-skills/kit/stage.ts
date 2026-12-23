@@ -38,6 +38,14 @@ export const UNDER_PIECES = -0.002;
 const TICK = 2e-6;
 /** How far over the boss's own paint its body lies (rig.root, boss-*-rig.ts). */
 export const RIG_OVER = 0.001;
+/**
+ * Bodies that share a fight with others are sorted by their feet, this far
+ * under their middle (px; raid-*-art.ts). The other bosses, by their middle.
+ */
+export const BODY_GROUND: Partial<Record<RedrawnBoss, number>> = {
+  "storm-twins": 13,
+  gloomshade: 12,
+};
 /** Of two pictures at one depth, the later lies on top: this much, each. */
 const LATER = 1e-9;
 /** How much of a picture stays where a raider stands behind it. */
@@ -157,12 +165,16 @@ export class Stage {
     const start = w.startedAt ?? w.at - 1.2;
     return clamp((this.time - start) / Math.max(0.1, w.at - start));
   }
+  /** The ground its body is sorted by. */
+  private get bodyGround() {
+    return this.boss.y + (BODY_GROUND[this.sheet] ?? 0);
+  }
   behindBoss() {
-    return this.fx.depthAt(this.boss.y) - TICK;
+    return this.fx.depthAt(this.bodyGround) - TICK;
   }
   /** Over its body, for a picture. */
   beforeBoss() {
-    return this.fx.depthAt(this.boss.y) + RIG_OVER + TICK;
+    return this.fx.depthAt(this.bodyGround) + RIG_OVER + TICK;
   }
   /**
    * Over its body, for `stand`: the nearest ground that is in front of it
@@ -170,7 +182,7 @@ export class Stage {
    */
   get beforeBossGround() {
     const over = RIG_OVER / (this.fx.depthAt(1) - this.fx.depthAt(0));
-    return this.boss.y + over + WORLD_ART.fighterFeet + STAND_STEP / 2 + 1;
+    return this.bodyGround + over + WORLD_ART.fighterFeet + STAND_STEP / 2 + 1;
   }
   /** Draws something flat that stands up from the floor at `y`, among them all. */
   stand(y: number, draw: (g: Phaser.GameObjects.Graphics) => void) {
@@ -197,7 +209,7 @@ export class Stage {
         (y < this.boss.y
           ? Math.min(stands, this.behindBoss())
           : // Over what the boss paints on its floor; its body sorts by its feet.
-            Math.max(stands, this.fx.depthAt(this.boss.y) + TICK));
+            Math.max(stands, this.fx.depthAt(this.bodyGround) + TICK));
     const seen = o.clear
       ? 1
       : solidity(

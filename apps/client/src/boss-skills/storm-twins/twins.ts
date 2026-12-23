@@ -1,5 +1,7 @@
 // Which twin is which, and where a raider's or a twin's current is held.
 import { bossAnchors } from "../../boss-anchors/boss-anchors";
+import { TWIN_A } from "../../boss-vector-twins";
+import { TWINS_SCALE } from "../../boss-vector-twins-rig";
 import type { Stage } from "../kit/stage";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { currentOf } from "./palette";
@@ -8,8 +10,9 @@ export interface Point {
   x: number;
   y: number;
 }
-/** How far over its ground today's twin holds its current: its chest (px). */
-const CHEST = 64;
+/** How far over its ground today's twin holds its current: its chest, and the middle of its bell (px). */
+const CHEST = 64,
+  BELL = 112;
 /** A twin's ground under its middle (px). */
 export const TWIN_FEET = 13;
 /** Over every raider and twin, under their numbers. */
@@ -18,13 +21,20 @@ export const OVER_ALL = 2.95;
 /** Crackle, the blue one, comes second. */
 export const isBlue = (stage: Stage, id = stage.boss.id) =>
   (stage.state.raid!.twins ?? []).findIndex((t) => t.id === id) === 1;
-/** How far over its ground a twin's chest is, on the body as it is drawn (px). */
-export function chestOf(stage: Stage, id = stage.boss.id) {
+/** How far over its ground a part of a twin is, on the body as it is drawn (px). */
+function heightOf(stage: Stage, part: "core" | "head", id: string) {
   const seat = isBlue(stage, id) ? 1 : 0,
-    core = bossAnchors(stage.fx.scene, "storm-twins", seat)?.core,
+    at = bossAnchors(stage.fx.scene, "storm-twins", seat)?.[part],
     twin = stage.state.players.find((p) => p.id === id);
-  return core && twin ? twin.y + TWIN_FEET - core.y : CHEST;
+  return at && twin ? twin.y + TWIN_FEET - at.y : undefined;
 }
+export const chestOf = (stage: Stage, id = stage.boss.id) =>
+  heightOf(stage, "core", id) ?? CHEST;
+/** The middle of its bell, where its face is. */
+export const bellOf = (stage: Stage, id = stage.boss.id) =>
+  heightOf(stage, "head", id) ?? BELL;
+/** Half its bell (px). */
+export const BELL_HALF = TWIN_A * TWINS_SCALE;
 /** Both chests, Fizz's first. */
 export const chestsOf = (stage: Stage) =>
   [0, 1].map((i) => chestOf(stage, stage.state.raid!.twins?.[i]?.id)) as [

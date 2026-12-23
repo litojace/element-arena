@@ -15,6 +15,7 @@ import {
 import {
   clapWarning,
   drawClap,
+  swingIn,
 } from "../../apps/client/src/boss-skills/storm-twins/clap";
 import {
   drawField,
@@ -37,6 +38,10 @@ import {
   SHIN,
 } from "../../apps/client/src/boss-skills/storm-twins/rope";
 import { crossing } from "../../apps/client/src/boss-skills/storm-twins/rush";
+import {
+  BELL_HALF,
+  bellOf,
+} from "../../apps/client/src/boss-skills/storm-twins/twins";
 import { cast, type Flat, pictured } from "./boss-skills-stage";
 
 type Look = Parameters<typeof pictured>[1];
@@ -232,6 +237,19 @@ describe("Thunderclap", () => {
       drawClap(s, landed("thunderclap", 0, { radius: S.clap.radius })),
     );
     expect(flat.circles).toContainEqual({ x: 800, y: 450, r: S.clap.radius });
+  });
+  it("lifts its cymbals beside its bell and shuts them over its face, never across it", () => {
+    shown(false, {}, (s) => {
+      const bell = bellOf(s);
+      for (let k = 0; k <= 1; k += 0.02) {
+        const { apart, up } = swingIn(s, k),
+          beside = apart > BELL_HALF + 20,
+          // Its eyes are just over the middle of its bell.
+          above = up - 47 > bell + BELL_HALF * 0.45;
+        expect(beside || above, `${k.toFixed(2)} of the swing`).toBe(true);
+      }
+      expect(swingIn(s, 1).apart).toBeLessThan(12);
+    });
   });
   it("never hides a raider behind a cymbal", () => {
     const w = {

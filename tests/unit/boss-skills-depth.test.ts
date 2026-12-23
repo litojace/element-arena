@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { Fx } from "../../apps/client/src/fx-engine";
 import {
+  BODY_GROUND,
   RIG_OVER,
   type Stage,
 } from "../../apps/client/src/boss-skills/kit/stage";
@@ -45,6 +46,40 @@ describe("in front of the boss", () => {
       expect(stage.behindBoss(), at).toBeLessThan(body);
     });
   });
+  it("knows which bodies are sorted by their feet, and by how much", () => {
+    // Bodies on a layer of their own: `at(`twin-${i}`, p.y + 13)`.
+    const layers = [
+      [
+        "storm-twins",
+        "raid-storm-twins-art.ts",
+        /at\(`twin-[^,]+, p\.y \+ (\d+)/,
+      ],
+      [
+        "gloomshade",
+        "raid-gloomshade-art.ts",
+        /at\(`shade-[^,]+, b\.y \+ (\d+)/,
+      ],
+    ] as const;
+    expect(BODY_GROUND).toEqual(
+      Object.fromEntries(
+        layers.map(([boss, file, layer]) => [
+          boss,
+          Number(readFileSync(`${SRC}/${file}`, "utf8").match(layer)?.[1]),
+        ]),
+      ),
+    );
+  });
+  it.each(["storm-twins", "gloomshade"] as const)(
+    "holds for %s, whose body is sorted by its feet",
+    (boss) => {
+      pictured(false, { boss }, (stage) => {
+        const body = depthAt(stage.boss.y + BODY_GROUND[boss]!) + RIG_OVER;
+        expect(stage.beforeBoss()).toBeGreaterThan(body);
+        expect(standDepth(stage.beforeBossGround)).toBeGreaterThan(body);
+        expect(stage.behindBoss()).toBeLessThan(body);
+      });
+    },
+  );
   it("keeps Snoozaku's trunk over its face all the way through", () => {
     floating((stage, body, at) => {
       const stand = vi.spyOn(stage, "stand"),
