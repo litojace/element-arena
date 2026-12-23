@@ -480,6 +480,31 @@ short:
   go to the owner or to the coordinator approving for them; then add its
   row to the "Done" table.
 
+## New auras: a thing with a name, calm at your feet
+
+Every new or redrawn aura, in the Shop, a gift, a raid, a season, a level
+or an event, is made the way the 13 redrawn Shop auras are (owner, 23 Dec:
+"ghi luật mới vô ghi nhớ giống hiệu ứng victory và entrance"). This holds
+for every session on both accounts. Read `docs/shop-auras.md` before you
+draw. In short:
+
+- **A thing you can name from its silhouette** (a doughnut, a tide pool, a
+  crown of crystals), with form, material, light from above and a shadow,
+  that suits where it comes from. No two silhouettes match. Never a ring of
+  dots or diamonds, nor an old aura in new colours.
+- **Calm and in nobody's way.** It is worn all match: inside the team's
+  ring, under the name and health bar, below the face, the feet in sight.
+  Nothing hangs from a chin, from the front, the sides or the back.
+- **Never like a warning:** no red or violet light on the floor, no pulse,
+  nothing closing in. It turns slowly and repeats without a jump.
+- **Richer with rarity,** in shape and material. Low keeps the thing and
+  drops the extras; Reduce motion holds it still.
+- **No heavier than its rarity's heaviest,** measured with six fighters.
+- **Before it ships:** worn by all 18 champions, on a light, a dark and a
+  green court, in the Lobby and the Shop, with a clip, to the owner or the
+  coordinator approving for them. Its description names what is drawn, in
+  all six languages.
+
 ## Painting scenery: the dens' and the comic's look
 
 Every new or redrawn scene (a den, a comic backdrop, the Plaza, a world
