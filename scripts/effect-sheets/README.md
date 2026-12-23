@@ -32,8 +32,10 @@ python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
 ## Auras
 
 ```bash
-# The Shop's auras worn in a match, in the Lobby, the Shop and the Plaza.
+# The auras worn in a match, in the Lobby, the Shop and the Plaza, and on a card.
+# An earned one has no place in the Shop: SHOTS=card shows its card.
 ONLY=candy-aura,rune-aura COURT=neon-rooftop OUT=/tmp/new $RUN auras.spec
+MOMENTS=0,3,6 ONLY=rune-aura OUT=/tmp/turn $RUN auras.spec # seconds; a whole turn takes 9
 SHOTS=lobby,shop,wardrobe,plaza WIDTH=667 HEIGHT=375 OUT=/tmp/menus $RUN auras.spec
 SHOTS=plaza ALONE=1 OUT=/tmp/plaza $RUN auras.spec # one aura at a time, all on CHAMPION
 # On other fighters and their skins, from the front, the side and the back.
