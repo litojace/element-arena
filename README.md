@@ -75,6 +75,9 @@ recorded fight and instants, High, 844×390, today's body. Six moments
   the new picture still and fades it in and out.
   `other-screens.webp`: a small phone, a phone with the Dynamic Island's size,
   and a desktop.
+- Second round: every strip above is filmed again. `round-2-before-after.webp`
+  has them on one sheet, `round-2-close-up.webp` is 3×, `round-2-levels.webp`
+  is a small phone, Medium, Low and Reduce motion.
 
 ## Inkpurr, every attack: `inkpurr/`
 
@@ -119,6 +122,11 @@ fight and instants, High, 844×390, today's body.
   wrong. `new-chapter`, `defeat`. `ascendant-dream-tide`.
 - `close-up.webp`: 3×. `low-medium-reduced.webp`: High at 667×375, then
   Medium, Low and Reduce motion at 844×390.
+- Second round: `lullaby`, `tail-splash`, `whale-song`, `nightmare`,
+  `new-chapter` and `ascendant-dream-tide` are filmed again.
+  `round-2-before-after.webp` has them on one sheet, `round-2-close-up.webp` is
+  3×, `round-2-levels.webp` is the other levels. Trunk Slam's trunk is its own:
+  its everyday one is put away while the long one is out.
 
 ## Pilot, first round: two directions for a signature attack
 
