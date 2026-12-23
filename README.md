@@ -28,3 +28,14 @@ the older sheets are out of date.
   three courts, High, at 3x, on Voltkit.
 - `lobby-667x375.webp`: the Lobby, before and after, real size and 3x.
 - `cards-667x375.webp`: the item cards.
+
+## 6-lobby-plate (a proposal, not on the code branch)
+
+The Lobby's name plate no longer cuts an aura's front edge. Main at ba7c8f5e
+(with #1620) merged into `claude/reward-auras`; before | after at 667x375,
+852x393 and 1366x1024.
+
+- `lowest.webp`: the lowest aura (Storm Twins) on Wombolder, whom it reaches
+  lowest under.
+- `tallest-with-pet.webp`: the same aura on Auralynx, with a Sproutling.
+- `lobby-plate.patch`: the change, in `themes/poster/lobby.css` only.
