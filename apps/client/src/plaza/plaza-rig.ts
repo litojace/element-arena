@@ -20,7 +20,13 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { CHARACTERS } from "@arena/shared";
-import { partLayout, partsFor } from "../animation/assets";
+import {
+  partLayout,
+  partsFor,
+  raisedArmFits,
+  risingArms,
+} from "../animation/assets";
+import { redesignOf, type Redesign } from "../champion-redesign/registry";
 import {
   creatureSvgRenderer,
   groundEllipse,
@@ -29,12 +35,12 @@ import {
   type SkinLook,
 } from "../creature-design";
 import { profilePartOrder, REAR_ARMS_MIRRORED } from "../creature-profile";
-import { UPRIGHT_PROP_ARM } from "../animation/rig";
 import {
   EMOTE_MOODS,
   type EmoteJoint,
   type EmotePose,
 } from "./plaza-emote-moves";
+import { isArm, plazaArms, plazaProp } from "./plaza-arms";
 import { PLAZA_SPRITE_TALL } from "./plaza-cosmetics";
 import { handOver, load, spriteScale, spritesFlatOnly } from "./plaza-sprite";
 import type { PlazaView } from "./plaza-view";
@@ -89,6 +95,9 @@ interface RigPart {
    *  turns and sinks about. */
   hx?: number;
   hy?: number;
+  /** A redesigned champion's arm drawn raised (plaza-arms.ts), in the same
+   *  crop. */
+  raised?: Pick<RigPart, "image" | "ix" | "iy" | "iw" | "ih">;
   /** The head's pictures painted together, one per mood (the eyes). */
   faces?: Map<Mood, CanvasImageSource>;
 }
@@ -106,9 +115,13 @@ export interface PlazaRig {
   /** The prop paw's range, for a champion that holds one: from the front
    *  or back (`front` ± `swing`) and side on (`side` ± `sideSwing`). */
   prop?: { front: number; swing: number; side: number; sideSwing: number };
+  /** The 2.0 design it is painted in, if any. */
+  redesign?: Redesign;
   /** Seen from behind with its arms drawn mirrored (REAR_ARMS_MIRRORED):
    *  their turns mirror too, as the battle rig's do. */
   mirrorArms: boolean;
+  /** Which arms have a raised drawing, once painted. */
+  raisedDrawn: Record<"armL" | "armR", boolean>;
   /** Bitmaps to free when dropped. */
   dropped?: boolean;
   /** An emote waits on it: its parts are painted first. */
@@ -124,6 +137,7 @@ function free(r: PlazaRig) {
   r.dropped = true;
   for (const p of r.parts) {
     (p.image as ImageBitmap | null)?.close?.();
+    (p.raised?.image as ImageBitmap | null | undefined)?.close?.();
     for (const f of p.faces?.values() ?? []) (f as ImageBitmap).close?.();
   }
 }
@@ -277,7 +291,7 @@ export function plazaRig(
     }
     return known;
   }
-  const prop = UPRIGHT_PROP_ARM[id];
+  const redesign = redesignOf(id);
   const rig: PlazaRig = {
     id,
     view,
@@ -285,12 +299,9 @@ export function plazaRig(
     parts: [],
     eyes: new Map(),
     shadow: groundEllipse(id),
-    prop: prop && {
-      front: prop.front,
-      swing: prop.swing,
-      side: prop.side,
-      sideSwing: prop.sideSwing ?? prop.swing,
-    },
+    prop: plazaProp(id, redesign),
+    redesign,
+    raisedDrawn: { armL: false, armR: false },
     mirrorArms: view === "up" && REAR_ARMS_MIRRORED.has(id),
     urgent: soon,
   };
@@ -330,6 +341,10 @@ export function plazaRig(
         render.set(mood, (r = creatureSvgRenderer(id, view, mood, look, flat)));
       return r(part, box.join(" "));
     };
+    const rising = risingArms(id, view),
+      raisedSvg = rising.length
+        ? creatureSvgRenderer(id, view, "normal", look, flat, "raised")
+        : null;
     for (const part of view === "down" ? ORDER : profilePartOrder(view, id)) {
       if (!have.has(part)) continue;
       const l = partLayout(id, part, view, look);
@@ -375,6 +390,25 @@ export function plazaRig(
             },
           });
       else jobs.push({ svg: svgOf(part, "normal", l.box), w: bw, h: bh, put });
+      if (raisedSvg && isArm(part) && rising.includes(part)) {
+        const svg = raisedSvg(part, l.box.join(" "));
+        if (raisedArmFits(id, view, part, svg))
+          jobs.push({
+            svg,
+            w: bw,
+            h: bh,
+            put: (d) => {
+              if (d)
+                p.raised = {
+                  image: d.image,
+                  ix: d.x,
+                  iy: d.y,
+                  iw: d.w,
+                  ih: d.h,
+                };
+            },
+          });
+      }
     }
     for (const j of jobs) {
       j.im = load(svgUrl(j.svg));
@@ -471,6 +505,8 @@ export function plazaRig(
         }
         await flush();
         p.image = await handOver(p.image as HTMLCanvasElement);
+        if (p.raised)
+          p.raised.image = await handOver(p.raised.image as HTMLCanvasElement);
         out.push(p);
       }
       await flush();
@@ -480,6 +516,8 @@ export function plazaRig(
       drawings.clear();
       eyeDrawings.clear();
       rig.parts = out.filter((p) => p.image);
+      for (const p of rig.parts)
+        if (isArm(p.part)) rig.raisedDrawn[p.part] = !!p.raised;
       rig.ready = !rig.dropped;
       if (rig.dropped) free(rig);
     });
@@ -546,8 +584,20 @@ export function drawPlazaRig(
     g.rotate(pose.tilt);
     g.translate(0, -mid);
   }
+  const arms = plazaArms(
+    {
+      view: rig.view,
+      redesign: rig.redesign,
+      drawn: rig.raisedDrawn,
+      holds: !!rig.prop,
+      mirrored: rig.mirrorArms,
+    },
+    pose,
+  );
   for (const p of rig.parts) {
-    const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : p.image;
+    const arm = isArm(p.part) ? arms[p.part] : null,
+      art = (arm?.raised && p.raised) || p;
+    const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : art.image;
     if (!im) continue;
     g.save();
     if (p.hx !== undefined) {
@@ -560,25 +610,25 @@ export function drawPlazaRig(
       g.scale(pose.sx, pose.sy);
       const lift =
         p.part === "legL" ? pose.liftL : p.part === "legR" ? pose.liftR : 0;
-      g.translate(tx(p.jx), ty(p.jy) - lift * R);
+      g.translate(tx(p.jx) + (arm?.x ?? 0) * R, ty(p.jy) - lift * R);
       // A back piece (creature-design BACK_PIECE_LAYER) turns with the body,
       // on the body's joint.
-      let turn =
+      const turn =
         p.part === "scarf"
           ? 0
-          : (pose[(p.part === "backpiece" ? "body" : p.part) as EmoteJoint] ??
+          : (arm?.rotation ??
+            pose[(p.part === "backpiece" ? "body" : p.part) as EmoteJoint] ??
             0);
-      if (rig.mirrorArms && (p.part === "armL" || p.part === "armR"))
-        turn = -turn;
       if (turn) g.rotate(turn);
+      if (arm && arm.scaleY !== 1) g.scale(1, arm.scaleY);
       if (p.part === "wings" && pose.flap) g.scale(1 + pose.flap, 1);
     }
     g.drawImage(
       im,
-      -(p.jx - p.bx - p.ix) * A,
-      -(p.jy - p.by - p.iy) * Ay,
-      p.iw * A,
-      p.ih * Ay,
+      -(p.jx - p.bx - art.ix) * A,
+      -(p.jy - p.by - art.iy) * Ay,
+      art.iw * A,
+      art.ih * Ay,
     );
     g.restore();
   }

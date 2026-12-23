@@ -7000,6 +7000,7 @@ export function openPlaza(options: PlazaScreenOptions) {
        * Tests: a strip of a move's frames for any fighter, drawn `k` times
        * the Plaza's size: `key` an emote or pair emote id, `ages` seconds
        * into it. Null until that fighter's parts are painted (ask again).
+       * The game plays emotes from the front only; `view` is for the review.
        */
       rigStrip(
         character: string,
@@ -7008,8 +7009,9 @@ export function openPlaza(options: PlazaScreenOptions) {
         k = 3,
         calm = false,
         skin: SkinLook | null = null,
+        view: PlazaView = "down",
       ) {
-        const rig = plazaRig(character, skin),
+        const rig = plazaRig(character, skin, view),
           m = EMOTE_MOVES[key],
           s = PLAZA_SPRITE_PX;
         if (!rig.ready || !m) return null;

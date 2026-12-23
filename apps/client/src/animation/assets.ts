@@ -486,6 +486,21 @@ export const raisedArt = new Map<string, RaisedArt>();
 /** In profile the arm toward the viewer: the other keeps its resting drawing. */
 const NEAR_ARM = "armR";
 /**
+ * Whether a look can show this raised drawing: what a skin puts on the arm
+ * needs a place on it (the Plaza's rig asks too, plaza-rig.ts).
+ */
+export const raisedArmFits = (
+  id: CharacterId,
+  dir: Facing,
+  arm: "armL" | "armR",
+  svg: string,
+) => !WORN.test(svg) || !!armSeat(id, dir, arm);
+/** The arms that rise in a view: in profile only the near one. */
+export const risingArms = (id: CharacterId, dir: Facing) =>
+  raisedArmsOf(id, dir).filter(
+    (arm) => (dir !== "left" && dir !== "right") || arm === NEAR_ARM,
+  );
+/**
  * Demo: a redesigned champion's arms as they look raised. What a
  * skin puts on an arm goes up with it (skins/arm-seat.ts); a champion that
  * doesn't say where keeps the resting drawing that piece was fitted to. From the front and
@@ -499,7 +514,7 @@ function raisedArmAssets(
 ): RigAsset[] {
   const suffix = skinSuffix(id, look);
   return directions.flatMap((dir) => {
-    const arms = raisedArmsOf(id, dir);
+    const arms = risingArms(id, dir);
     if (!arms.length) return [];
     const render = creatureSvgRenderer(
       id,
@@ -509,14 +524,11 @@ function raisedArmAssets(
       false,
       "raised",
     );
-    const lateral = dir === "left" || dir === "right";
-    const free = arms
-      .filter((arm) => !lateral || arm === NEAR_ARM)
-      .flatMap((arm) => {
-        const drawn = asset(id, dir, arm, "normal", look, render);
-        const worn = WORN.test(lastSvg);
-        return worn && !armSeat(id, dir, arm) ? [] : [{ arm, drawn, worn }];
-      });
+    const free = arms.flatMap((arm) => {
+      const drawn = asset(id, dir, arm, "normal", look, render);
+      const worn = WORN.test(lastSvg);
+      return raisedArmFits(id, dir, arm, lastSvg) ? [{ arm, drawn, worn }] : [];
+    });
     // Neither carries anything of its own: one drawing serves both.
     const shared =
       free.some(({ arm }) => arm === "armR") && !free.some((a) => a.worn);
