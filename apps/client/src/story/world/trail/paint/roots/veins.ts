@@ -53,17 +53,26 @@ function strandsOf(root: HallRoot) {
         return [s.x + s.nx * k, s.y + s.ny * k];
       }),
       seed,
+      dies: root.feeds ? undefined : deadEnd(root),
     };
   });
 }
 
-const LIT_ROOTS = () => [
-  ...COLUMNS,
-  ...LONG_ROOT,
-  ...TRUNKS,
-  ...GRIPS,
-  ...NEAR_ROOTS,
-];
+/** Between what heights the light of a root that feeds no runnel dies away:
+ *  over its lower part, so it never stops short at its foot. */
+type DeadEnd = readonly [from: number, to: number];
+function deadEnd({ points }: HallRoot): DeadEnd {
+  const [, top] = points[0],
+    [, foot] = points[points.length - 1];
+  const high = foot - Math.max(0, top);
+  return [foot - high * 0.42, foot - high * 0.1];
+}
+/** How much of a light is left at height `y`. */
+const leftAt = (dies: DeadEnd | undefined, y: number) =>
+  dies ? 1 - clamp01((y - dies[0]) / (dies[1] - dies[0])) : 1;
+
+/** The hall's lit roots, behind what stands on its floor. */
+export const ROOTS_BEHIND = [...COLUMNS, ...LONG_ROOT, ...TRUNKS, ...GRIPS];
 
 /** A line of light: its glow in what it runs through, then its bright core,
  *  stronger and weaker along it. */
@@ -74,8 +83,17 @@ function flow(
   wide: number,
   power: number,
   seed: number,
+  dies?: DeadEnd,
 ) {
   const k = c.getTransform().a;
+  /** The light's color, going out where it dies. */
+  const lit = (tone: RGB, a: number) => {
+    if (!dies) return css(tone, a);
+    const fall = c.createLinearGradient(0, dies[0], 0, dies[1]);
+    fall.addColorStop(0, css(tone, a));
+    fall.addColorStop(1, css(tone, 0));
+    return fall;
+  };
   const draw = (from: number, to: number) => {
     c.beginPath();
     line.slice(from, to).forEach(([x, y], i) => {
@@ -91,7 +109,7 @@ function flow(
   ] as const) {
     c.filter = `blur(${soft * k}px)`;
     c.lineCap = "round";
-    c.strokeStyle = css(col, a * power);
+    c.strokeStyle = lit(col, a * power);
     c.lineWidth = pen(w);
     draw(0, line.length);
   }
@@ -100,7 +118,7 @@ function flow(
   const RUN = 4;
   for (let i = 0; i < line.length - 1; i += RUN) {
     const pulse = clamp01((fbm(i / 13, seed, 1973, 3) - 0.22) * 1.9);
-    c.strokeStyle = css(mix(col, WHITE, 0.24 * pulse), pulse * power);
+    c.strokeStyle = lit(mix(col, WHITE, 0.24 * pulse), pulse * power);
     c.lineWidth = pen(wide * (0.45 + pulse * 0.6));
     draw(i, i + RUN + 1);
   }
@@ -193,8 +211,8 @@ function heart(c: Ctx) {
     bloom(c, x, y - n * 30, 128 - n * 7, 52, green, 0.15 * (1 - n / 10));
 }
 
-/** The light in every root, where it is not behind the earth overhead. */
-export function veins(c: Ctx, width: number) {
+/** The light in `roots`, where it is not behind the earth overhead. */
+export function veins(c: Ctx, width: number, roots: readonly HallRoot[]) {
   c.save();
   c.beginPath();
   c.moveTo(CUT.from, 900);
@@ -205,9 +223,9 @@ export function veins(c: Ctx, width: number) {
   c.closePath();
   c.clip();
   c.globalCompositeOperation = "screen";
-  for (const root of LIT_ROOTS())
-    for (const { note, line, seed } of strandsOf(root))
-      flow(c, line, toneOf(note), root.from > 60 ? 3 : 2.3, 0.85, seed);
+  for (const root of roots)
+    for (const { note, line, seed, dies } of strandsOf(root))
+      flow(c, line, toneOf(note), root.from > 60 ? 3 : 2.3, 0.85, seed, dies);
   c.restore();
 }
 
@@ -219,6 +237,7 @@ export function veinGlows(): Glow[] {
     r: number,
     power: number,
     flat = 1,
+    dies?: DeadEnd,
   ) =>
     line
       .filter((_, i) => i % 26 === 6)
@@ -228,19 +247,21 @@ export function veinGlows(): Glow[] {
         rx: r,
         ry: r * flat,
         col: toneOf(note),
-        power,
+        power: power * leftAt(dies, y),
       }));
   // The roots under the Spire lie so close that a little from each is much.
   return [
-    ...LIT_ROOTS().flatMap((root) =>
+    ...[...ROOTS_BEHIND, ...NEAR_ROOTS].flatMap((root) =>
       strandsOf(root)
         .slice(0, Math.max(1, root.notes.length))
-        .flatMap(({ line, note }) =>
+        .flatMap(({ line, note, dies }) =>
           along(
             line,
             note,
             150 + root.from * 1.6,
             (GRIPS.includes(root) ? 0.06 : 0.15) / Math.sqrt(root.notes.length),
+            1,
+            dies,
           ),
         ),
     ),

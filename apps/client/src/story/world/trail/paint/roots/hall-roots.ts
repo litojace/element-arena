@@ -18,6 +18,9 @@ export interface HallRoot {
   grows: { roof?: boolean; floor?: boolean };
   /** Whose light it carries: the notes' places, DO 0 to TI 6; 7 the eighth. */
   notes: readonly number[];
+  /** Its light goes on over the floor from its foot (runnels.ts). Without,
+   *  it dies away in the wood before that. */
+  feeds?: true;
 }
 
 const SWELLS = [0.4, 0.4] as const;
@@ -30,6 +33,7 @@ const column = (
   seed: number,
   notes: readonly number[],
   far = 0.12,
+  feeds?: true,
 ): HallRoot => {
   const bow = seed % 2 ? 20 : -20;
   return {
@@ -44,20 +48,23 @@ const column = (
     look: { seed, far, moss: 0.25, flare: SWELLS },
     grows: { roof: true, floor: true },
     notes,
+    feeds,
   };
 };
 
 /** By the hall's far wall, from the roof to its foot. */
 export const COLUMNS: readonly HallRoot[] = [
   column([2000, -8], [1980, 402], 26, 1601, [], 0.2),
-  column([2446, 44], [2430, 402], 42, 1603, [2]),
+  column([2446, 44], [2430, 402], 42, 1603, [2], 0.12, true),
   column([2478, 40], [2478, 396], 20, 1604, [2], 0.2),
-  column([2816, 50], [2826, 398], 46, 1605, [3]),
+  column([2816, 50], [2826, 398], 46, 1605, [3], 0.12, true),
   column([2858, 48], [2868, 392], 22, 1606, [4], 0.2),
-  column([3700, 34], [3712, 408], 54, 1607, [5, 3]),
-  column([3748, 30], [3742, 402], 24, 1608, [6], 0.2),
-  column([4050, 10], [4060, 424], 60, 1609, [1, 2]),
-  column([4240, -6], [4226, 430], 34, 1610, [3], 0.2),
+  // Past the stair: too far from the paved floor for the notes' light, which
+  // would stop short at their feet.
+  column([3700, 34], [3712, 408], 54, 1607, []),
+  column([3748, 30], [3742, 402], 24, 1608, [], 0.2),
+  column([4050, 10], [4060, 424], 60, 1609, []),
+  column([4240, -6], [4226, 430], 34, 1610, [], 0.2),
 ];
 
 /** The Long Root: out of the tunnel's roof, down through the hall and onto
@@ -80,6 +87,7 @@ export const LONG_ROOT: readonly HallRoot[] = [
     look: { seed: 501, moss: 0.35, worn: 1, holds: 3 },
     grows: {},
     notes: [1],
+    feeds: true,
   },
   {
     points: [
@@ -93,6 +101,7 @@ export const LONG_ROOT: readonly HallRoot[] = [
     look: { seed: 502, moss: 0.3, grows: 60 },
     grows: {},
     notes: [0],
+    feeds: true,
   },
 ];
 
@@ -123,6 +132,7 @@ function trunk(
     look: { seed, moss: 0.4, flare: [0.4, 0.3] },
     grows: { floor: true },
     notes,
+    feeds: true,
   };
 }
 /** Either side of the tunnel's end: where it opens is between the second

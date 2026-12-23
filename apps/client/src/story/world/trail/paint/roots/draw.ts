@@ -2,7 +2,12 @@
  * How each of the finale's kinds (shapes.ts) is drawn: the comic's and the
  * battle's own painters, in the light of the room it stands in (place.ts).
  */
-import { type Ctx } from "../../../../comic/scenery/paint/brush";
+import {
+  bloom,
+  css,
+  ink,
+  type Ctx,
+} from "../../../../comic/scenery/paint/brush";
 import {
   DUG_EARTH_SIZE,
   dugEarth,
@@ -13,19 +18,15 @@ import {
   freshHeap,
   mossBed,
 } from "../../../../comic/scenery/paint/roots-burrow";
-import { OFF } from "../../../../comic/scenery/paint/roots-court-place";
-import { standingStones } from "../../../../comic/scenery/paint/roots-court-stones";
+import { ROOTS } from "../../../../comic/scenery/paint/roots-palette";
 import { fern } from "../../../../comic/scenery/paint/roots-props";
 import { footShade } from "../../../../comic/scenery/paint/roots-shadows";
-import { fallenBlock } from "../../../../comic/scenery/paint/roots-stone";
-import {
-  COURT_STONES,
-  STONE_SHEET,
-} from "../../../../comic/scenery/roots-court-frame";
 import { drawComic } from "../comic-prop";
 import type { Stand } from "../stand";
+import { brokenBlock } from "./broken-block";
 import { inUnits, standingAt } from "./place";
 import { ROOTS_SHAPES, type RootsKind } from "./shapes";
+import { standingStone } from "./standing-stone";
 
 /** The hunt's lamp is drawn here, where its crook leans east, and moved. */
 const LAMP_AT = 1;
@@ -42,6 +43,7 @@ function huntLamp(c: Ctx, s: Stand) {
     handLamp(to, LAMP_AT, y, glass, s.y);
     to.restore();
   };
+  wedged(c, s);
   if (!s.burner) return shine(c);
   s.burner.light({
     x: s.x - off,
@@ -54,6 +56,30 @@ function huntLamp(c: Ctx, s: Stand) {
   });
 }
 
+/** The foot of its pole: pushed into the ground, stones wedged round it. */
+function wedged(c: Ctx, { x, y, k }: Stand) {
+  bloom(c, x, y + 2 * k, 17 * k, 5 * k, ROOTS.earthDeep, 0.85);
+  for (const [dx, dy, r] of [
+    [-6, 0, 4.6],
+    [5.5, -0.5, 4],
+    [0.5, 3, 5],
+  ] as const) {
+    c.beginPath();
+    c.ellipse(x + dx * k, y + dy * k, r * k, r * 0.66 * k, 0, 0, Math.PI * 2);
+    const lit = c.createLinearGradient(
+      0,
+      y + (dy - r) * k,
+      0,
+      y + (dy + r) * k,
+    );
+    lit.addColorStop(0, css(ROOTS.sand));
+    lit.addColorStop(1, css(ROOTS.sandDeep));
+    c.fillStyle = lit;
+    c.fill();
+    ink(c, 1.6, 0.6);
+  }
+}
+
 /** Earth out of Pangrove's hole, by the road. */
 const dugHeap = (c: Ctx, s: Stand) =>
   drawComic(
@@ -64,43 +90,6 @@ const dugHeap = (c: Ctx, s: Stand) =>
     GARDEN.mist,
   );
 const HEAP = { w: DUG_EARTH_SIZE.w - 80, h: DUG_EARTH_SIZE.h - 30 };
-
-/** One of the four stones the battle's court has, stood here. */
-function standingStone(c: Ctx, s: Stand) {
-  const which = Math.floor(s.seed / 7) % COURT_STONES.length;
-  const { stone } = COURT_STONES[which].on;
-  const sheet = document.createElement("canvas");
-  sheet.width = Math.ceil(STONE_SHEET.w);
-  sheet.height = Math.ceil(STONE_SHEET.h);
-  const g = sheet.getContext("2d");
-  if (!g) throw new Error("trail: no 2D context for the standing stones");
-  standingStones(g, OFF);
-  standingAt(c, s.x, s.y, (own, x, y) =>
-    footShade(own, x, y - inUnits(5 * s.k), inUnits(46 * s.k), 0.8),
-  );
-  drawComic(
-    c,
-    {
-      box: { x: 0, y: 0, w: stone.w, h: stone.h },
-      paint: (own) =>
-        own.drawImage(
-          sheet,
-          stone.x,
-          stone.y,
-          stone.w,
-          stone.h,
-          0,
-          0,
-          stone.w,
-          stone.h,
-        ),
-    },
-    { ...s, y: s.y + 9 * s.k, haze: 0 },
-    ROOTS_SHAPES.standingStone.w * 1.3 * s.k,
-    GARDEN.mist,
-  );
-  sheet.width = sheet.height = 0;
-}
 
 /** Something of the comic's, at its own size, in its room's light. */
 const inPlace =
@@ -159,6 +148,6 @@ export const ROOTS_DRAW: Readonly<
   }),
   fallenStone: inPlace((c, x, y, k, seed) => {
     footShade(c, x + 3 * k, y + 2 * k, 30 * k, 0.65);
-    fallenBlock(c, x, y, 40 * k, seed);
+    brokenBlock(c, x, y, 40 * k, seed);
   }),
 };

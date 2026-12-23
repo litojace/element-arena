@@ -20,7 +20,7 @@ import { court } from "./court";
 import { hallBack, hallRoots } from "./hall";
 import { asleep, awake } from "./light";
 import { beams } from "./moonbeams";
-import { nearEdge, nearShade } from "./near-edge";
+import { NEAR_ROOTS, nearEdge, nearShade } from "./near-edge";
 import { NIGHT_TURF, nightRoad } from "./night-road";
 import {
   mouthShade,
@@ -37,9 +37,10 @@ import { rubble } from "./spire";
 import { runnels } from "./runnels";
 import { stepsDown } from "./steps-down";
 import { tunnelWall } from "./tunnel";
-import { pools, veins } from "./veins";
+import { ROOTS_BEHIND, pools, veins } from "./veins";
 import { bandsOverStair, nestAt } from "./wake";
 import { approach } from "./old-stair";
+import { stairFall } from "./stair-fall";
 
 /** Where the road goes through the hole's rim: from its north to its south. */
 function wayIn(frame: TrailFrame): Way {
@@ -72,6 +73,7 @@ function underground(
   untrodden(c, frame.w);
   stepsDown(c, frame);
   approach(c);
+  if (!won) stairFall(c);
   court(c);
   runnels(c);
   hallRoots(c);
@@ -105,9 +107,11 @@ function ground(c: Ctx, frame: TrailFrame, won: boolean) {
       },
       () => {
         pools(c);
-        veins(c, frame.w);
+        veins(c, frame.w, ROOTS_BEHIND);
       },
     );
+    // These pass in front of the stones, and their light with them.
+    veins(c, frame.w, NEAR_ROOTS);
     bandsOverStair(c);
   }
   nearShade(c, frame.w);

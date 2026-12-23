@@ -32,6 +32,7 @@ const FOOT = fromHall(0, opening.foot)[1];
 /** Its opening: half as wide, and where its round begins. */
 const HALF = opening.r / inUnits(1);
 const SPRING = fromHall(0, opening.spring)[1];
+export const OPENING = { half: HALF, spring: SPRING, foot: FOOT } as const;
 
 const STEPS = 9;
 /** The stair's head: how high, how much narrower than its foot. */

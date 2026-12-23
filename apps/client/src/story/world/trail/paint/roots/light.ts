@@ -55,8 +55,9 @@ const amberGlows = (power: number): Glow[] =>
     power: power * (0.42 + s * 0.02),
   }));
 
-/** The moon on the floor, on the banks it passes, and down the old stair. */
-const moonGlows = (power: number): Glow[] => [
+/** The moon on the floor, on the banks it passes, and down the old stair:
+ *  only over the top of what lies there while it is `shut`. */
+const moonGlows = (power: number, shut: boolean): Glow[] => [
   ...MOONBEAMS.flatMap(({ from, lands, y, across, power: own }) => [
     {
       x: lands,
@@ -89,7 +90,7 @@ const moonGlows = (power: number): Glow[] => [
     rx: 250,
     ry: 104,
     col: MOONLIGHT,
-    power: 1.1 * power,
+    power: (shut ? 0.3 : 1.1) * power,
   },
 ];
 
@@ -140,7 +141,7 @@ export function asleep(c: Ctx, frame: TrailFrame) {
     lampGlow,
     underSpire,
     ...amberGlows(1),
-    ...moonGlows(1),
+    ...moonGlows(1, true),
     ...mossGlows(1),
   );
   map.light(c, edgeAt);
@@ -155,7 +156,7 @@ export function awake(c: Ctx, frame: TrailFrame) {
     lampGlow,
     { ...underSpire, power: 0.16 },
     ...amberGlows(1),
-    ...moonGlows(0.42),
+    ...moonGlows(0.42, false),
   );
   map.add(...mossGlows(0.7), ...veinGlows(), ...courtGlows());
   map.light(c, edgeAt);

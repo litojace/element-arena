@@ -62,7 +62,7 @@ export function mountTrail(
 
   const now = trailNow(o.stops, o.token);
   const seen = readSeen(o.chapter);
-  const news = still() ? null : trailNews(seen, now);
+  const news = still() ? null : trailNews(seen, now, ids);
   writeSeen(o.chapter, now);
   const tokenTo = o.token ? o.stops.indexOf(o.token) : -1;
 

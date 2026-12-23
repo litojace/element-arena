@@ -37,6 +37,7 @@ const arching = (
     look: { seed, moss: 0.5 },
     grows: {},
     notes,
+    feeds: true,
   };
 };
 

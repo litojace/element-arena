@@ -20,10 +20,10 @@ import { ROOTS } from "../../../../comic/scenery/paint/roots-palette";
 import { footShade } from "../../../../comic/scenery/paint/roots-shadows";
 import {
   block,
-  fallenBlock,
   held,
   spireFoot,
 } from "../../../../comic/scenery/paint/roots-stone";
+import { brokenBlock } from "./broken-block";
 import { GRIPS } from "./hall-roots";
 import { inHall, inUnits, standingAt, stopX } from "./place";
 import { paintRoots } from "./root-paint";
@@ -123,7 +123,7 @@ export function rubble(c: Ctx) {
   for (const [x, down, s] of RUBBLE)
     standingAt(c, S + x, 388 + down, (own, px, py) => {
       footShade(own, px, py + 2, inUnits(s) * 0.95, 0.7);
-      fallenBlock(own, px, py, inUnits(s), 11 + Math.round(Math.abs(x)));
+      brokenBlock(own, px, py, inUnits(s), 11 + Math.round(Math.abs(x)));
     });
 }
 

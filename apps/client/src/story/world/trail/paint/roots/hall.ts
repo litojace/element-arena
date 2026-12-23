@@ -21,6 +21,7 @@ import { TRAIL_H } from "../trail-frame";
 import { farGallery, galleryMist } from "./far-gallery";
 import { COLUMNS, LONG_ROOT, TRUNKS } from "./hall-roots";
 import { cracks } from "./moonbeams";
+import { packedEarth } from "./earth-look";
 import { GATE, oldStair } from "./old-stair";
 import {
   OPENS,
@@ -28,7 +29,6 @@ import {
   hallFoot,
   inHall,
   inUnits,
-  litAt,
   standingAt,
   toHall,
 } from "./place";
@@ -151,18 +151,7 @@ function banks(c: Ctx, width: number) {
     1.5,
     (x, y) => {
       const deep = y - bankTop(x);
-      const beds =
-        fbm(x / 210, y / 26 + fbm(x / 120, y / 50, 1915, 3) * 2, 1917, 4) - 0.5;
-      const clods = fbm(x / 18, y / 13, 1919, 4) - 0.5;
-      const lip = Math.exp(-deep / 9) * 0.5;
-      const col = litAt(
-        ROOTS.earth,
-        ROOTS.earthLit,
-        ROOTS.earthDeep,
-        Math.max(-1, Math.min(1, beds * 1.6 + clods * 1.1 + lip - 0.08)),
-        x,
-        y,
-      );
+      const col = packedEarth(x, y, deep);
       return mix(
         col,
         ROOTS.earthDeep,
