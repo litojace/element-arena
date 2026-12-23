@@ -12,3 +12,30 @@ today's points. It applies to a tree holding both branches and changes
 `tests/visual/landmarks.spec.ts`, which now holds an arm's point to that arm, at rest
 and raised, and no longer passes when it lies on the belly behind it. The spec's
 `showCast("polished")` line goes once the 2.0 bodies are the game's own.
+
+## Follow-ups, 23 Dec
+
+`follow-ups-before-after.webp`: two moments of each, before and after, at real size and 4x.
+
+On claude/moves-2-0 itself, for every body:
+
+- Kraken Grasp's dusk comes in softly from its straight sides, no longer cutting across
+  the caster. The floor it takes from, its round edge and the ink are unchanged.
+- The light in a caster's hand goes while the hand is in a shell or under a mound.
+
+In `landmarks-2-0.patch`, with the 2.0 bodies:
+
+- Astrabun's small mallet fades out of its paw (0.1 s) while the big one swings, and back
+  in after (`animation/held-mallet.ts`). An arm drawn with a mallet gets a second texture
+  without it, made with the others behind the loading screen. A costume that holds
+  something else keeps it: only a held piece whose drawing marks a head
+  (`data-held="head"`) is a mallet.
+- The big mallet starts in the paw (it left a gap of 3 px the small one used to hide).
+- Alma Mexicana's ribbons are marked as part of its mallet (`skins/modern-mex.ts`), so they
+  go with it. The two `rig-bounds` input files follow that mark; the crops are the same.
+- Tidefin's two drops leave the paw in Stars & Stripes, which has no blade
+  (`skins` in `fx-bits/landmarks.ts`). Seen from behind, that paw is behind its tail, and so
+  are the drops.
+
+The patch now needs claude/moves-2-0 with these follow-ups (not pushed yet at this
+commit), beside claude/champions-2-0 at 0d4bd37fa.

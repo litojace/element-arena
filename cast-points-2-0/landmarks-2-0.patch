@@ -1,15 +1,387 @@
+diff --git a/apps/client/src/animation/assets.ts b/apps/client/src/animation/assets.ts
+index 1c8e32c16..5935ccc5e 100644
+--- a/apps/client/src/animation/assets.ts
++++ b/apps/client/src/animation/assets.ts
+@@ -1,3 +1,4 @@
++import { holdsMallet, withoutHeld } from "../art/held-piece";
+ import { armSeat } from "../skins/arm-seat";
+ import type { CharacterId } from "@arena/shared";
+ import {
+@@ -62,6 +63,9 @@ export function skinSuffix(id: CharacterId, worn?: SkinLook | null) {
+     (art.stageAccessories ?? []).some((s) => stage >= s.stage);
+   return `~${look.skin}${staged ? `~${stage}` : ""}`;
+ }
++/** The costume a texture's suffix names; none for a champion's own look. */
++export const skinOfSuffix = (suffix: string): string | undefined =>
++  suffix.split("~")[1];
+ export function rigKey(id: CharacterId, dir: Facing, part: Part, suffix = "") {
+   return `rig-${id}-${dir}-${part}${suffix}`;
+ }
+@@ -78,6 +82,8 @@ export const raisedKey = (
+   arm: "armL" | "armR",
+   suffix = "",
+ ) => `${rigKey(id, dir, arm)}-raised${suffix}`;
++/** The texture of an arm whose mallet is put away, by the arm's own key. */
++export const putAwayKey = (key: string) => `${key}~put-away`;
+ /** Each part's joint in the front view (art units, before proportions). */
+ const definitions: Record<Part, { pivot: number[] }> = {
+   tail: { pivot: [130, 137] },
+@@ -417,6 +423,16 @@ function lumeAssets(base: RigAsset, svg: string): RigAsset[] {
+     };
+   });
+ }
++/** An arm that holds a mallet, again without it, lights and all. */
++function putAwayAssets(base: RigAsset, svg: string): RigAsset[] {
++  if (!holdsMallet(svg)) return [];
++  const arm = withoutHeld(svg),
++    key = putAwayKey(base.key),
++    bare = { ...base, key, url: "data:image/svg+xml;base64," + btoa(arm) };
++  artWidths.set(key, base.width);
++  artOrigins.set(key, [base.originX, base.originY]);
++  return [bare, ...lumeAssets(bare, arm)];
++}
+ const DIRS: Facing[] = ["up", "down", "left", "right"];
+ /**
+  * Each look's whole set of layers (every facing), while anything still holds
+@@ -465,7 +481,7 @@ function makeRigAssets(
+     ...directions.flatMap((dir) =>
+       partsFor(id).flatMap((part) => {
+         const a = asset(id, dir, part, "normal", look, drawings.get(dir)!);
+-        return [a, ...lumeAssets(a, lastSvg)];
++        return [a, ...lumeAssets(a, lastSvg), ...putAwayAssets(a, lastSvg)];
+       }),
+     ),
+     ...directions
+diff --git a/apps/client/src/animation/controller.ts b/apps/client/src/animation/controller.ts
+index eade5d434..edb0b742d 100644
+--- a/apps/client/src/animation/controller.ts
++++ b/apps/client/src/animation/controller.ts
+@@ -86,6 +86,8 @@ export interface AnimationPose {
+   shell?: boolean;
+   /** Underground (Tunnel): how far its mound has churned, and where it heads. */
+   mound?: { churn: number; heading: number };
++  /** A move swings its mallet grown large: the one in its paw is put away. */
++  swinging?: boolean;
+   /** A tint over the whole fighter (Spire Echoes), and the one it flashes when hit. */
+   tint?: number;
+   hurtTint?: number;
+diff --git a/apps/client/src/animation/held-mallet.ts b/apps/client/src/animation/held-mallet.ts
+new file mode 100644
+index 000000000..892f089cb
+--- /dev/null
++++ b/apps/client/src/animation/held-mallet.ts
+@@ -0,0 +1,62 @@
++import type Phaser from "phaser";
++import { putAwayKey } from "./assets";
++import { approach, eased } from "./presence-fade";
++import { sizeByResolution } from "./rig-textures";
++import type { TwinOrder } from "./twin-order";
++
++/** How long the mallet takes to go from the paw, and to come back (ms). */
++const PUT_AWAY = 100;
++
++/**
++ * The mallet a rig's arm is drawn with, while a move swings a bigger one
++ * (AnimationPose.swinging): it fades out of the paw and back in after, so
++ * there is one mallet. The arm shows its drawing without the mallet, and a
++ * twin over it, the arm as it always is, fades. A costume that holds
++ * something else has no such drawing (art/held-piece.ts) and keeps it.
++ */
++export class HeldMallet {
++  /** How much of it is in the paw, 0 to 1. */
++  private there = 1;
++  private twin?: Phaser.GameObjects.Image;
++
++  constructor(
++    private readonly scene: Phaser.Scene,
++    private readonly arm: Phaser.GameObjects.Image,
++    private readonly twins: TwinOrder,
++  ) {}
++
++  /** Once the arm is posed; `key` is the texture it has with its mallet. */
++  show(key: string, swinging: boolean, dtMs: number) {
++    this.there = approach(this.there, !swinging, dtMs, PUT_AWAY, PUT_AWAY);
++    const away = putAwayKey(key),
++      apart = this.there < 1 && this.scene.textures.exists(away);
++    wear(this.arm, apart ? away : key);
++    if (apart) this.fade(this.held(key), key);
++    else this.twin?.setVisible(false);
++  }
++
++  /** The arm with its mallet, over the arm without; made at its first swing. */
++  private held(key: string) {
++    if (this.twin) return this.twin;
++    const twin = sizeByResolution(this.scene.add.image(0, 0, key));
++    this.twins.add(twin);
++    return (this.twin = twin);
++  }
++
++  private fade(twin: Phaser.GameObjects.Image, key: string) {
++    const { arm } = this;
++    wear(twin, key);
++    this.twins.seat(twin, arm);
++    twin
++      .setPosition(arm.x, arm.y)
++      .setScale(arm.scaleX, arm.scaleY)
++      .setRotation(arm.rotation)
++      .setTint(arm.tintTopLeft)
++      .setVisible(arm.visible)
++      .setAlpha(arm.alpha * eased(this.there));
++  }
++}
++
++function wear(image: Phaser.GameObjects.Image, key: string) {
++  if (image.texture.key !== key) image.setTexture(key);
++}
+diff --git a/apps/client/src/animation/part-point.ts b/apps/client/src/animation/part-point.ts
+index 7a8def69b..bb8df3aee 100644
+--- a/apps/client/src/animation/part-point.ts
++++ b/apps/client/src/animation/part-point.ts
+@@ -10,6 +10,22 @@ import { profileEmissionPoint } from "../creature-profile";
+ export interface PartViews {
+   side?: readonly [x: number, y: number];
+   back?: readonly [x: number, y: number];
++  /** From the front, where it is on the drawing of an arm that is raised. */
++  raised?: readonly [x: number, y: number];
++  /**
++   * By costume, where it is in one that changes what is there: a piece it
++   * takes from the paw leaves the paw.
++   */
++  skins?: Readonly<Record<string, SkinPlace>>;
++}
++interface SkinPlace extends Omit<PartViews, "skins"> {
++  front: readonly [x: number, y: number];
++}
++/** How the part is drawn now: an arm in its raised drawing, in a costume. */
++export interface PartLook {
++  raised?: boolean;
++  /** The costume's id, or undefined in its own look. */
++  skin?: string;
+ }
+ /** Parts drawn mirrored when a fighter faces right or away. */
+ const TURNS_ROUND: ReadonlySet<CreaturePart> = new Set<CreaturePart>([
+@@ -30,10 +46,14 @@ export function seenPoint(
+   id: CharacterId,
+   dir: "down" | "up" | "left" | "right",
+   part: CreaturePart,
+-  [x, y]: readonly [x: number, y: number],
+-  views?: PartViews,
++  front: readonly [x: number, y: number],
++  ownViews?: PartViews,
++  { raised, skin }: PartLook = {},
+ ): [x: number, y: number] {
+-  if (dir === "down") return [x, y];
++  const worn = skin ? ownViews?.skins?.[skin] : undefined,
++    views: PartViews | undefined = worn ?? ownViews,
++    [x, y] = worn?.front ?? front;
++  if (dir === "down") return [...((raised && views?.raised) || [x, y])];
+   const own = dir === "up" ? views?.back : views?.side;
+   if (own) return [dir === "right" ? 200 - own[0] : own[0], own[1]];
+   // The body is turned round to face right or away: its left is our right.
+diff --git a/apps/client/src/animation/rig-textures.ts b/apps/client/src/animation/rig-textures.ts
+index 2789939bd..7cfb8d45f 100644
+--- a/apps/client/src/animation/rig-textures.ts
++++ b/apps/client/src/animation/rig-textures.ts
+@@ -1,5 +1,5 @@
+ import type Phaser from "phaser";
+-import { artWidths, type RigAsset } from "./assets";
++import { artOrigins, artWidths, type RigAsset } from "./assets";
+ 
+ /**
+  * Sharper rig textures for a scene that draws one fighter large (the menu
+@@ -61,6 +61,33 @@ export function textureResolution(key: string, sourceWidth: number) {
+   const r = art ? sourceWidth / art : 1;
+   return r < 1.1 ? 1 : r;
+ }
++/**
++ * A rig image is its art's size (and so is its origin), whatever its raster,
++ * and takes its texture's own pivot whenever the texture changes: each look
++ * crops a part to the box its drawing reaches (rig-bounds.ts), where the
++ * same joint is another fraction of the texture. Keeping the default crop's
++ * fractions drew Tide Admiral's bicorne 26 rig px above its head and its
++ * coat as far below the body (owner's iPhone report, Shop preview).
++ */
++export function sizeByResolution(image: Phaser.GameObjects.Image) {
++  image.setSizeToFrame = function (frame?: Phaser.Textures.Frame | boolean) {
++    const f = (
++      frame && typeof frame === "object" ? frame : this.frame
++    ) as Phaser.Textures.Frame;
++    const r = textureResolution(f.texture.key, f.source.width);
++    f.source.resolution = r;
++    this.width = f.realWidth / r;
++    this.height = f.realHeight / r;
++    const origin = artOrigins.get(f.texture.key);
++    // After the size: the display origin is measured in it.
++    if (origin) this.setOrigin(origin[0], origin[1]);
++    return this;
++  };
++  // (Test doubles of Phaser have no frames to size.)
++  return typeof image.setFrame === "function"
++    ? image.setFrame(image.frame)
++    : image;
++}
+ /**
+  * Show `key` on a rig image, turning about `origin`, mirrored or not. Phaser
+  * mirrors a frame across its raster's width, not across the narrower one a
+diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
+index 213201ed4..0574be285 100644
+--- a/apps/client/src/animation/rig.ts
++++ b/apps/client/src/animation/rig.ts
+@@ -32,22 +32,21 @@ import {
+   type AnimationState,
+   type Facing,
+ } from "./controller";
+-import {
+-  loadRigTextures,
+-  showTexture,
+-  textureResolution,
+-} from "./rig-textures";
++import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
++import { HeldMallet } from "./held-mallet";
+ import { drawnOnCanvas, RigRings } from "./rig-rings";
+ import {
+   moodKey,
+   raisedArt,
+   wornLayers,
++  putAwayKey,
+   raisedKey,
+   partsFor,
+   rigAnchorsFor,
+   rigKey,
+   rigAssets,
+   rigPoint,
++  skinOfSuffix,
+   skinSuffix,
+   lumeLayers,
+   artOrigins,
+@@ -106,34 +105,6 @@ import {
+ /** Skinned texture sets already requested, per scene (loaded on first sight). */
+ const requested = new WeakMap<Phaser.Scene, Map<string, string[]>>();
+ 
+-/**
+- * A rig image is its art's size (and so is its origin), whatever its raster,
+- * and takes its texture's own pivot whenever the texture changes: each look
+- * crops a part to the box its drawing reaches (rig-bounds.ts), where the
+- * same joint is another fraction of the texture. Keeping the default crop's
+- * fractions drew Tide Admiral's bicorne 26 rig px above its head and its
+- * coat as far below the body (owner's iPhone report, Shop preview).
+- */
+-function sizeByResolution(image: Phaser.GameObjects.Image) {
+-  image.setSizeToFrame = function (frame?: Phaser.Textures.Frame | boolean) {
+-    const f = (
+-      frame && typeof frame === "object" ? frame : this.frame
+-    ) as Phaser.Textures.Frame;
+-    const r = textureResolution(f.texture.key, f.source.width);
+-    f.source.resolution = r;
+-    this.width = f.realWidth / r;
+-    this.height = f.realHeight / r;
+-    const origin = artOrigins.get(f.texture.key);
+-    // After the size: the display origin is measured in it.
+-    if (origin) this.setOrigin(origin[0], origin[1]);
+-    return this;
+-  };
+-  // (Test doubles of Phaser have no frames to size.)
+-  return typeof image.setFrame === "function"
+-    ? image.setFrame(image.frame)
+-    : image;
+-}
+-
+ /**
+  * Follow-through: these parts hang on damped springs, so they trail behind
+  * when the fighter moves and wobble when it lands or gets hit. `drag` is how
+@@ -291,6 +262,8 @@ export class FighterRig {
+   private fxState: AnimationState = "idle";
+   /** A twin of each part drawn in one flat colour over it (pose.wash). */
+   private washes?: Map<Part, Phaser.GameObjects.Image>;
++  /** The mallet in its paw, put away while a move swings a bigger one. */
++  private mallet: HeldMallet;
+   /** Light layers over glowing costume pieces, by texture key. */
+   private glows?: Map<string, Phaser.GameObjects.Image>;
+   /** Auralynx's ring keeps its phase when its speed or the scene clock changes. */
+@@ -355,6 +328,7 @@ export class FighterRig {
+       this.images.set(part, image);
+       this.root.add(image);
+     }
++    this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
+     this.blinkAt = scene.time.now + 3000 + Math.random() * 4000;
+     this.tiltAt = scene.time.now + 4000 + Math.random() * 3000;
+   }
+@@ -381,7 +355,9 @@ export class FighterRig {
+       const art = raised[arm] ? this.raisedArt(dir, arm) : undefined;
+       const key = art?.key ?? rigKey(this.character, dir, arm, this.suffix);
+       const flipX = !!art?.flipX;
+-      if (image.texture.key === key && image.flipX === flipX) continue;
++      const shown = image.texture.key;
++      if ((shown === key || shown === putAwayKey(key)) && image.flipX === flipX)
++        continue;
+       const origin = art?.origin ??
+         artOrigins.get(key) ?? [image.originX, image.originY];
+       showTexture(image, key, origin, flipX);
+@@ -1312,6 +1288,12 @@ export class FighterRig {
+     // Underground (Tunnel): only its mound of dirt shows.
+     if (pose.mound)
+       for (const image of this.images.values()) image.setVisible(false);
++    if (redesign && !this.raised.armR)
++      this.mallet.show(
++        rigKey(this.character, dir, "armR", this.suffix),
++        !!pose.swinging,
++        dt * 1000,
++      );
+     this.syncWash(pose.wash);
+     this.syncGlow(now, pose.ambient !== false, reduced);
+     this.effects.clear();
+@@ -1462,7 +1444,11 @@ export class FighterRig {
+    */
+   partPoint(part: Part, ax: number, ay: number, views?: PartViews) {
+     if (!this.images.has(part) || !this.layer(this.dir, part)) return undefined;
+-    const [x, y] = seenPoint(this.character, this.dir, part, [ax, ay], views);
++    const up = (part === "armL" || part === "armR") && this.raised[part],
++      [x, y] = seenPoint(this.character, this.dir, part, [ax, ay], views, {
++        raised: up,
++        skin: skinOfSuffix(this.suffix),
++      });
+     return this.screenPoint(part, rigPoint(part, x, y));
+   }
+   /** A burst of bouncing pebbles from the top of the victory rock pile,
+diff --git a/apps/client/src/art/held-piece.ts b/apps/client/src/art/held-piece.ts
+index 6345d7b41..4e0f186af 100644
+--- a/apps/client/src/art/held-piece.ts
++++ b/apps/client/src/art/held-piece.ts
+@@ -6,6 +6,12 @@ const HELD = {
+   all: /<g data-held="(?:1|head)">[\s\S]*?<\/g>/g,
+   head: /<g data-held="head">[\s\S]*?<\/g>/g,
+ };
++/** A held piece with a head of its own: a mallet, which a blow may grow. */
++const HEADED = /<g data-held="head">/;
++/** Whether an arm's drawing holds a mallet (a costume may have swapped it). */
++export const holdsMallet = (arm: string) => HEADED.test(arm);
++/** That drawing with the mallet put away: the arm alone, sleeve and all. */
++export const withoutHeld = (arm: string) => arm.replace(HELD.all, "");
+ /** The layers without it, for a skin that hands its champion something else. */
+ export function takeOffHeld<Part extends string>(
+   layers: Record<Part, string>,
+diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
+index 62cd664ee..e0adacc8d 100644
+--- a/apps/client/src/battle/arena-scene.ts
++++ b/apps/client/src/battle/arena-scene.ts
+@@ -2802,6 +2802,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+             ? moundChurn(p.id, Math.hypot(p.vx, p.vy), Math.atan2(p.vy, p.vx))
+             : undefined,
+         charging: !!serverPlayer.charge,
++        swinging: kit.fxFor(this).swinging(p.id),
+         ultReady:
+           (serverPlayer.ult ?? 0) >= RULES.ultMax && serverPlayer.hp > 0,
+         greet: state.phase === "countdown",
 diff --git a/apps/client/src/fx-bits/landmarks.ts b/apps/client/src/fx-bits/landmarks.ts
-index 3cb946961..7342be0a2 100644
+index e16981be7..d570b0a16 100644
 --- a/apps/client/src/fx-bits/landmarks.ts
 +++ b/apps/client/src/fx-bits/landmarks.ts
-@@ -20,34 +20,56 @@ type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
- 
+@@ -21,12 +21,37 @@ type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
  export const LANDMARKS = {
    voltkit: {
--    tail: ["tail", 169, 85, { side: [166, 101], back: [40, 114] }],
--    pawL: ["armL", 72, 150, { side: [80, 151], back: [76, 151] }],
--    pawR: ["armR", 128, 150, { side: [110, 151], back: [124, 151] }],
-+    tail: ["tail", 164, 92, { side: [164, 92], back: [36, 92] }],
+     tail: ["tail", 164, 92, { side: [164, 92], back: [36, 92] }],
+-    pawL: ["armL", 88, 148, { side: [81, 147], back: [88, 148] }],
+-    pawR: ["armR", 112, 148, { side: [81, 147], back: [112, 148] }],
 +    pawL: [
 +      "armL",
 +      59,
@@ -24,24 +396,33 @@ index 3cb946961..7342be0a2 100644
 +    ],
    },
    tidefin: {
-     /** The tip of the coral blade. */
--    blade: ["armR", 151, 93, { side: [99, 107], back: [55, 99] }],
-+    blade: ["armR", 162, 90, { side: [30, 112], back: [38, 90] }],
+-    /** The tip of the coral blade. */
+-    blade: ["armR", 162, 90, { side: [30, 112], back: [38, 90] }],
++    /** The tip of the coral blade; the paw, in a costume that takes it off. */
++    blade: [
++      "armR",
++      162,
++      90,
++      {
++        side: [30, 112],
++        back: [38, 90],
++        skins: {
++          "tidefin-stars-stripes": {
++            front: [140, 148],
++            side: [82, 148],
++            back: [60, 148],
++          },
++        },
++      },
++    ],
      /** The roots of the gills, and between them, where the siphon goes in. */
--    gillL: ["ears", 56, 89, { side: [115, 89], back: [64, 89] }],
--    gillR: ["ears", 144, 89, { side: [115, 89], back: [136, 89] }],
--    nape: ["ears", 100, 99, { side: [119, 94], back: [100, 96] }],
-+    gillL: ["ears", 63, 89, { side: [122, 89], back: [63, 89] }],
-+    gillR: ["ears", 137, 89, { side: [122, 89], back: [137, 89] }],
-+    nape: ["ears", 100, 97, { side: [122, 97], back: [100, 97] }],
-   },
-   glacelle: {
-     /** The tip of its near fin. */
--    fin: ["armR", 165, 124, { side: [148, 124], back: [166, 124] }],
-+    fin: ["armR", 168, 124, { side: [153, 126], back: [168, 124] }],
+     gillL: ["ears", 63, 89, { side: [122, 89], back: [63, 89] }],
+     gillR: ["ears", 137, 89, { side: [122, 89], back: [137, 89] }],
+@@ -37,7 +62,12 @@ export const LANDMARKS = {
+     fin: ["armR", 168, 124, { side: [153, 126], back: [168, 124] }],
    },
    auralynx: {
--    paw: ["armR", 128, 148, { side: [109, 150], back: [123, 150] }],
+-    paw: ["armR", 112, 148, { side: [81, 147], back: [112, 148] }],
 +    paw: [
 +      "armR",
 +      156,
@@ -51,11 +432,8 @@ index 3cb946961..7342be0a2 100644
    },
    mystowl: {
      /** The jewel on its forehead, its third eye. */
--    jewel: ["flame", 100, 58, { side: [74, 62] }],
-+    jewel: ["flame", 100, 56, { side: [78, 58] }],
-     /** The middle of its body, which hovers. */
--    belly: ["body", 100, 138],
-+    belly: ["body", 100, 142],
+@@ -46,8 +76,15 @@ export const LANDMARKS = {
+     belly: ["body", 100, 142],
    },
    astrabun: {
 -    pawL: ["armL", 67, 148, { side: [76, 150], back: [72, 150] }],
@@ -72,31 +450,328 @@ index 3cb946961..7342be0a2 100644
    },
    // Its snout is long: seen from the side, the mouth is at the tip of it, or
    // on the edge of its jaw for what leaves it downward.
-@@ -58,15 +80,17 @@ export const LANDMARKS = {
-   },
-   duskveil: { lantern: ["tail", 180, 118] },
-   shadopus: { siphon: ["head", 100, 112], hips: ["body", 100, 150] },
--  coilemur: { tail: ["tail", 176, 52, { back: [33, 52] }] },
-+  coilemur: { tail: ["tail", 160, 124, { side: [160, 124], back: [40, 124] }] },
-   cindrake: {
--    crest: ["flame", 103, 43],
-+    crest: ["flame", 102, 44, { side: [104, 44], back: [102, 44] }],
-     /** The flame at the tip of its tail. */
--    tail: ["tail", 171, 109, { side: [172, 113], back: [33, 127] }],
-+    tail: ["tail", 172, 127, { side: [172, 127], back: [28, 127] }],
-   },
-   /** The flame at the tip. */
--  pyranda: { tail: ["tail", 158, 79, { side: [157, 79], back: [43, 79] }] },
--  sunbara: { yuzu: ["flame", 101, 41, { side: [97, 41] }] },
-+  pyranda: { tail: ["tail", 168, 92, { side: [168, 92], back: [32, 92] }] },
-+  sunbara: {
-+    yuzu: ["flame", 100, 41.5, { side: [99, 41.5], back: [100, 41.5] }],
-+  },
- } as const satisfies Partial<Record<CharacterId, Record<string, Landmark>>>;
- type Landmarks = typeof LANDMARKS;
+diff --git a/apps/client/src/fx-engine.ts b/apps/client/src/fx-engine.ts
+index 5c9582e57..c4d7d3bcf 100644
+--- a/apps/client/src/fx-engine.ts
++++ b/apps/client/src/fx-engine.ts
+@@ -425,11 +425,21 @@ export class Fx {
+             : this.partPoint(id, part, ax, ay, views)) as Follow["part"],
+         looks: () =>
+           this.hidden.has(id) ? undefined : this.drawnAt.get(id)?.looks,
++        swings: () => void this.swungAt.set(id, this.frame),
+       });
+       this.follows.set(id, follow);
+     }
+     return follow;
+   }
++  /** The frame each fighter's mallet was last drawn swinging, by id. */
++  private swungAt = new Map<string, number>();
++  /**
++   * Whether a move swings this fighter's mallet now: this frame or, since
++   * fighters are posed before the effects draw, the one before.
++   */
++  swinging(id: string) {
++    return this.frame - (this.swungAt.get(id) ?? -Infinity) <= 1;
++  }
+   /**
+    * So that what an effect stands up can keep clear of them (see stand). Only
+    * those this screen shows: snow parting round nobody gives away who hides.
+diff --git a/apps/client/src/fx-kits.ts b/apps/client/src/fx-kits.ts
+index 7ef7c7d60..24284e0d7 100644
+--- a/apps/client/src/fx-kits.ts
++++ b/apps/client/src/fx-kits.ts
+@@ -76,6 +76,11 @@ export interface Follow {
+   ) => Point | undefined;
+   /** Which way its art faces now: a caster may turn while its move plays. */
+   looks?: () => Facing | undefined;
++  /**
++   * Asked each frame a move draws its caster's mallet grown for a blow: the
++   * small one in the paw fades out meanwhile (animation/held-mallet.ts).
++   */
++  swings?: () => void;
+ }
+ export interface FxKit {
+   projectile?: Record<string, (g: G, pr: Projectile, now: number) => void>;
+diff --git a/apps/client/src/skill-fx/astrabun/mallet-bop.ts b/apps/client/src/skill-fx/astrabun/mallet-bop.ts
+index 46ab2ce90..86fbfb4c3 100644
+--- a/apps/client/src/skill-fx/astrabun/mallet-bop.ts
++++ b/apps/client/src/skill-fx/astrabun/mallet-bop.ts
+@@ -41,6 +41,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
+         r,
+         hangs,
+       );
++    if (alpha > 0.5) at?.swings?.();
+     mallet(
+       // Swung above its waist it is behind the rabbit: never over a face.
+       aimedLayer(fx, here, to),
+diff --git a/apps/client/src/skill-fx/astrabun/mallet.ts b/apps/client/src/skill-fx/astrabun/mallet.ts
+index 2698d29f5..6207b9c21 100644
+--- a/apps/client/src/skill-fx/astrabun/mallet.ts
++++ b/apps/client/src/skill-fx/astrabun/mallet.ts
+@@ -58,8 +58,8 @@ export function grip(at: Follow | undefined, body: Pt, way: number): Pt {
+         ? { x: (left.x + right.x) / 2, y: (left.y + right.y) / 2 - 3 }
+         : { x: body.x, y: body.y + 9 };
+   return {
+-    x: between.x + Math.cos(way) * 7,
+-    y: between.y + Math.sin(way) * 4,
++    x: between.x + Math.cos(way) * 3,
++    y: between.y + Math.sin(way) * 2,
+   };
+ }
  
+diff --git a/apps/client/src/skill-fx/astrabun/mochi-pound.ts b/apps/client/src/skill-fx/astrabun/mochi-pound.ts
+index d8125ef1b..7ada649d4 100644
+--- a/apps/client/src/skill-fx/astrabun/mochi-pound.ts
++++ b/apps/client/src/skill-fx/astrabun/mochi-pound.ts
+@@ -145,6 +145,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
+         long,
+         1 - smoothstep(SWEPT * 0.4, SWEPT, t),
+       );
++    if (wood > 0.5) at?.swings?.();
+     mallet(
+       fx.stand(behind),
+       grip(at, now, angle),
+diff --git a/apps/client/src/skins/modern-mex.ts b/apps/client/src/skins/modern-mex.ts
+index 2d9e69bcd..6fae81431 100644
+--- a/apps/client/src/skins/modern-mex.ts
++++ b/apps/client/src/skins/modern-mex.ts
+@@ -1178,21 +1178,19 @@ export const MEX: Record<CharacterId, Design> = {
+       })
+       .join("");
+     k.put("flame", cones + k.circle(x, y, 7, GOLD, k.ink, 0.7));
+-    // Ribbons tied below the mallet's head.
++    // Ribbons tied below the mallet's head: they go where it goes.
+     const { x: mx, y: my } = malletHead(k);
+-    k.put(
+-      "armR",
+-      [0, 1, 2]
+-        .map((i) =>
+-          k.path(
+-            `M${mx} ${my + 14}q${(i - 1) * 6} 6 ${(i - 1) * 4} 14`,
+-            "none",
+-            FIESTA[i],
+-            1.4,
+-          ),
+-        )
+-        .join(""),
+-    );
++    const ribbons = [0, 1, 2]
++      .map((i) =>
++        k.path(
++          `M${mx} ${my + 14}q${(i - 1) * 6} 6 ${(i - 1) * 4} 14`,
++          "none",
++          FIESTA[i],
++          1.4,
++        ),
++      )
++      .join("");
++    k.put("armR", `<g data-held="1">${ribbons}</g>`);
+   },
+   // Olmeca, the colossal head of the Olmec: a basalt helmet carved with
+   // its bands and ear spools, a stone collar, and old jade inlay that
+diff --git a/scripts/rig-bounds/rig-bounds.inputs.json b/scripts/rig-bounds/rig-bounds.inputs.json
+index a07c116ce..ba2026334 100644
+--- a/scripts/rig-bounds/rig-bounds.inputs.json
++++ b/scripts/rig-bounds/rig-bounds.inputs.json
+@@ -2,7 +2,7 @@
+  "looks": {
+   "astrabun": "03bc19e1a85edc",
+   "astrabun~astrabun-abyssal-expedition": "02f5734e2283c2",
+-  "astrabun~astrabun-alma-mexicana": "1518e334c3e6ed",
++  "astrabun~astrabun-alma-mexicana": "07253479ccb1d6",
+   "astrabun~astrabun-arirang": "0ee07f5e63d44b",
+   "astrabun~astrabun-astral-court": "13d7a473a76309",
+   "astrabun~astrabun-birthstone": "0cd91193848682",
+diff --git a/scripts/rig-bounds/rig-bounds.polished.inputs.json b/scripts/rig-bounds/rig-bounds.polished.inputs.json
+index d10fdd8ca..bfcb88004 100644
+--- a/scripts/rig-bounds/rig-bounds.polished.inputs.json
++++ b/scripts/rig-bounds/rig-bounds.polished.inputs.json
+@@ -2,7 +2,7 @@
+  "looks": {
+   "astrabun": "1850f819591a42",
+   "astrabun~astrabun-abyssal-expedition": "11d5882ad5d1b1",
+-  "astrabun~astrabun-alma-mexicana": "0241c0ebca1b46",
++  "astrabun~astrabun-alma-mexicana": "03ffc438617e15",
+   "astrabun~astrabun-arirang": "1131c1f1f3c8aa",
+   "astrabun~astrabun-astral-court": "07d6adac07fef3",
+   "astrabun~astrabun-birthstone": "05d34d0ec9a30b",
+diff --git a/tests/unit/fake-object.ts b/tests/unit/fake-object.ts
+index e58ac2120..d86e30ce3 100644
+--- a/tests/unit/fake-object.ts
++++ b/tests/unit/fake-object.ts
+@@ -14,6 +14,7 @@ export function fakeObject(own: Record<string, unknown> = {}) {
+       return (...args: any[]) => {
+         if (name === "setTexture") own.texture = { key: args[0] };
+         if (name === "setVisible") own.visible = args[0];
++        if (name === "setAlpha") own.alpha = args[0];
+         return object;
+       };
+     },
+diff --git a/tests/unit/held-mallet.test.ts b/tests/unit/held-mallet.test.ts
+new file mode 100644
+index 000000000..1438a7896
+--- /dev/null
++++ b/tests/unit/held-mallet.test.ts
+@@ -0,0 +1,157 @@
++import { beforeAll, describe, expect, it, vi } from "vitest";
++import { CHARACTERS } from "@arena/shared";
++import { FighterRig } from "../../apps/client/src/animation/rig";
++import {
++  putAwayKey,
++  rigAssets,
++  rigKey,
++  skinSuffix,
++} from "../../apps/client/src/animation/assets";
++import { holdsMallet } from "../../apps/client/src/art/held-piece";
++import { fxFor } from "../../apps/client/src/fx-engine";
++import { CHAMPION_FX } from "../../apps/client/src/skill-fx";
++import { showCast } from "../visual/harness/casts";
++import { fakeChildren } from "./fake-children";
++import { fakeObject } from "./fake-object";
++import { fakeScene } from "./ultimate-scene";
++
++/**
++ * Astrabun's blows swing its mallet grown large while the small one stayed in
++ * its paw: two mallets (23 Dec). The small one fades out and back in.
++ */
++vi.mock("phaser", () => ({ default: {} }));
++beforeAll(() => showCast("polished"));
++
++const DIRS = ["down", "left", "right", "up"] as const;
++const worn = (collection?: string) =>
++  collection ? { skin: `astrabun-${collection}`, stage: 3 } : null;
++const armKey = (dir: (typeof DIRS)[number], collection?: string) =>
++  rigKey("astrabun", dir, "armR", skinSuffix("astrabun", worn(collection)));
++
++describe("the arm drawn without its mallet", () => {
++  const drawn = (collection?: string) =>
++    new Map(
++      rigAssets("astrabun", worn(collection)).map((a) => [
++        a.key,
++        atob(a.url.split(",")[1]),
++      ]),
++    );
++
++  it.each([undefined, "alma-mexicana", "starlight-idol", "full-moon"])(
++    "is there from every side, in %s",
++    (collection) => {
++      const art = drawn(collection);
++      for (const dir of DIRS) {
++        const key = armKey(dir, collection),
++          arm = art.get(key)!,
++          bare = art.get(putAwayKey(key))!;
++        expect(holdsMallet(arm), dir).toBe(true);
++        expect(holdsMallet(bare), dir).toBe(false);
++        // The arm is left, and as many groups are opened as closed.
++        expect(bare.match(/<path/g)?.length, dir).toBeGreaterThan(0);
++        expect(bare.match(/<g\b/g)?.length, dir).toBe(
++          bare.match(/<\/g>/g)?.length,
++        );
++      }
++    },
++  );
++
++  it.each(["goldmend", "stars-stripes", "hon-viet"])(
++    "is not made in %s, which holds something else",
++    (collection) => {
++      const away = [...drawn(collection).keys()].filter((key) =>
++        key.includes(putAwayKey("")),
++      );
++      expect(away).toEqual([]);
++    },
++  );
++});
++
++describe("the mallet in the paw", () => {
++  function astrabun() {
++    const children = fakeChildren();
++    const scene = {
++      time: { now: 0 },
++      textures: { exists: () => true },
++      add: {
++        container: () => fakeObject({ ...children }),
++        graphics: () => fakeObject(),
++        image: (_x: number, _y: number, key: string) =>
++          fakeObject({ texture: { key }, tintTopLeft: 0xffffff }),
++      },
++    };
++    const rig = new FighterRig(scene as any, "astrabun", rigAssets("astrabun"));
++    let now = 0;
++    /** How much of it shows after a frame, and what the arm itself is drawn as. */
++    return (swinging: boolean) => {
++      rig.render(
++        { hp: 100, speed: 0, angle: 0, dash: false, jump: false, swinging },
++        200,
++        174,
++        (now += 16),
++        1,
++        false,
++      );
++      const arms = children.list.filter(
++        (o) => o.visible && o.texture.key.startsWith(armKey("right")),
++      );
++      return arms.length === 1 && arms[0].texture.key === armKey("right")
++        ? 1
++        : (arms.find((o) => o.texture.key === armKey("right"))?.alpha ?? 0);
++    };
++  }
++
++  it("fades out while the big one swings, and back in after", () => {
++    const frame = astrabun();
++    expect(frame(false)).toBe(1);
++    const out = Array.from({ length: 10 }, () => frame(true)),
++      back = Array.from({ length: 10 }, () => frame(false));
++    expect(out.at(-1)).toBe(0);
++    expect(back.at(-1)).toBe(1);
++    // No step of it is more than a third: it never blinks.
++    const all = [1, ...out, ...back];
++    for (let i = 1; i < all.length; i++)
++      expect(Math.abs(all[i] - all[i - 1])).toBeLessThan(0.34);
++  });
++
++  it.each([
++    ["mallet-bop", CHARACTERS.astrabun.basic],
++    ["mochi-pound", CHARACTERS.astrabun.skills[1]],
++  ])("is put away by %s only while its big one shows", (id, move) => {
++    expect(move.id).toBe(id);
++    const { scene } = fakeScene(),
++      fx = fxFor(scene),
++      me = fx.follow("me"),
++      swung: number[] = [];
++    let lasts = 0,
++      draw: (k: number) => void = () => undefined;
++    CHAMPION_FX.astrabun[id].cast!(
++      scene,
++      move,
++      300,
++      300,
++      0,
++      0xd78bff,
++      (ms, frame) => {
++        lasts = ms;
++        draw = frame;
++      },
++      Object.assign(() => me(), { ...me, swings: () => swung.push(1) }),
++    );
++    const swings = (ms: number) => {
++      swung.length = 0;
++      draw(Math.min(1, ms / lasts));
++      return swung.length > 0;
++    };
++    expect(swings(60)).toBe(true);
++    expect(swings(lasts)).toBe(false);
++  });
++
++  it("is known to the engine for the frame it is swung, and by whom", () => {
++    const fx = fxFor(fakeScene().scene);
++    expect(fx.swinging("me")).toBe(false);
++    fx.follow("me").swings?.();
++    expect(fx.swinging("me")).toBe(true);
++    expect(fx.swinging("foe")).toBe(false);
++  });
++});
 diff --git a/tests/visual/landmarks.spec.ts b/tests/visual/landmarks.spec.ts
-index 1036a93d6..5472a667b 100644
+index 1036a93d6..7344f2ba4 100644
 --- a/tests/visual/landmarks.spec.ts
 +++ b/tests/visual/landmarks.spec.ts
 @@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
@@ -116,7 +791,7 @@ index 1036a93d6..5472a667b 100644
  import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
  
  /**
-@@ -23,17 +24,35 @@ type Row = readonly [CreaturePart, number, number, PartViews?];
+@@ -23,18 +24,43 @@ type Row = readonly [CreaturePart, number, number, PartViews?];
  /** How far off the drawing a point may lie, for a tip's rounding. */
  const NEAR = 2;
  
@@ -133,69 +808,39 @@ index 1036a93d6..5472a667b 100644
 -          svg: creatureSvg(id as CharacterId, dir),
 -          at: proportioned(part, ...seen),
 -        };
-+      (["down", "left", "right", "up"] as const).flatMap((dir) => {
-+        const who = id as CharacterId,
-+          lifts: readonly string[] = raisedArmsOf(who, dir);
-+        // An arm that is drawn again to be raised is checked on both drawings.
-+        return (lifts.includes(part) ? [false, true] : [false]).map((up) => {
-+          const seen = seenPoint(who, dir, part, [x, y], views, up),
-+            draw = up
-+              ? creatureSvgRenderer(
+-      }),
++      // In its own look, and in each costume that has it somewhere else.
++      [undefined, ...Object.keys(views?.skins ?? {})].flatMap((skin) =>
++        (["down", "left", "right", "up"] as const).flatMap((dir) => {
++          const who = id as CharacterId,
++            look = skin ? { skin, stage: 3 } : undefined,
++            lifts: readonly string[] = raisedArmsOf(who, dir);
++          // An arm that is drawn again to be raised is checked on both drawings.
++          return (lifts.includes(part) ? [false, true] : [false]).map(
++            (raised) => {
++              const seen = seenPoint(who, dir, part, [x, y], views, {
++                  raised,
++                  skin,
++                }),
++                draw = creatureSvgRenderer(
 +                  who,
 +                  dir,
 +                  "normal",
-+                  undefined,
++                  look,
 +                  false,
-+                  "raised",
-+                )
-+              : creatureSvgRenderer(who, dir);
-+          return {
-+            name: `${id} ${name} ${dir}${up ? " raised" : ""}`,
-+            part: draw(part),
-+            // A landmark on an arm is on that arm, not on the belly behind it.
-+            svg: part.startsWith("arm") ? draw(part) : draw(),
-+            at: proportioned(part, ...seen),
-+          };
-+        });
-       }),
++                  raised ? "raised" : "rest",
++                );
++              return {
++                name: `${skin ?? id} ${name} ${dir}${raised ? " raised" : ""}`,
++                part: draw(part),
++                // A landmark on an arm is on that arm, not on the belly behind it.
++                svg: part.startsWith("arm") ? draw(part) : draw(),
++                at: proportioned(part, ...seen),
++              };
++            },
++          );
++        }),
++      ),
    ),
  );
-diff --git a/apps/client/src/animation/part-point.ts b/apps/client/src/animation/part-point.ts
-index 7a8def69b..ee075f297 100644
---- a/apps/client/src/animation/part-point.ts
-+++ b/apps/client/src/animation/part-point.ts
-@@ -10,6 +10,8 @@ import { profileEmissionPoint } from "../creature-profile";
- export interface PartViews {
-   side?: readonly [x: number, y: number];
-   back?: readonly [x: number, y: number];
-+  /** From the front, where it is on the drawing of an arm that is raised. */
-+  raised?: readonly [x: number, y: number];
- }
- /** Parts drawn mirrored when a fighter faces right or away. */
- const TURNS_ROUND: ReadonlySet<CreaturePart> = new Set<CreaturePart>([
-@@ -32,8 +34,10 @@ export function seenPoint(
-   part: CreaturePart,
-   [x, y]: readonly [x: number, y: number],
-   views?: PartViews,
-+  /** Whether the arm shows its raised drawing now. */
-+  raised = false,
- ): [x: number, y: number] {
--  if (dir === "down") return [x, y];
-+  if (dir === "down") return [...((raised && views?.raised) || [x, y])];
-   const own = dir === "up" ? views?.back : views?.side;
-   if (own) return [dir === "right" ? 200 - own[0] : own[0], own[1]];
-   // The body is turned round to face right or away: its left is our right.
-diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
-index e4cfedb24..26f406d42 100644
---- a/apps/client/src/animation/rig.ts
-+++ b/apps/client/src/animation/rig.ts
-@@ -1462,7 +1462,8 @@ export class FighterRig {
-    */
-   partPoint(part: Part, ax: number, ay: number, views?: PartViews) {
-     if (!this.images.has(part) || !this.layer(this.dir, part)) return undefined;
--    const [x, y] = seenPoint(this.character, this.dir, part, [ax, ay], views);
-+    const up = (part === "armL" || part === "armR") && this.raised[part],
-+      [x, y] = seenPoint(this.character, this.dir, part, [ax, ay], views, up);
-     return this.screenPoint(part, rigPoint(part, x, y));
-   }
-   /** A burst of bouncing pebbles from the top of the victory rock pile,
+ 
