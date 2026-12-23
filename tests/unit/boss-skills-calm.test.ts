@@ -123,8 +123,8 @@ function played(
   }
   return frames;
 }
-/** What the fight itself moves: the clouds about the storm's quiet eye. */
-const TRAVELS = /^(puff|zee)/;
+/** What the fight itself moves: the clouds and the dark about the storm's quiet eye. */
+const TRAVELS = /^(puff|zee|gloom)/;
 /** Where the pictures of a frame are and how they lie, whatever their strength. */
 const posed = (placed: PicturePlace[], kind: Kind) =>
   placed
