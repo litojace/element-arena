@@ -942,7 +942,8 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trailblazer-aura": "開拓者のオーラ",
   "shop.reward.trailblazer-aura.text": "コンパスの火花が足元を回る",
   "shop.reward.meteor-finale": "流星のフィナーレ",
-  "shop.reward.meteor-finale.text": "三つの流れ星がお祝いのまわりではじける",
+  "shop.reward.meteor-finale.text":
+    "三つの流れ星が床に落ちて、火花が舞いあがる",
   "shop.reward.champion-laurel": "王者の月桂冠",
   "shop.reward.champion-laurel.text": "ロイヤルブルーの紋章を囲む金の月桂樹",
   "shop.reward.astral-aura": "星のオーラ",
@@ -968,21 +969,34 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura": "極光の道オーラ",
   "shop.reward.season-aura.text": "周回するダイヤと二色の光輪",
   "shop.reward.season-aurora-entrance": "極光の道・登場",
-  "shop.reward.season-entrance.text": "今シーズンの星が降るなかで登場",
+  "shop.reward.season-aurora-entrance.text":
+    "星が雪の小道を転がってきて、足もとで止まる",
   "shop.reward.season-aurora-victory": "極光の道・フィナーレ",
-  "shop.reward.season-victory.text": "流れ星の星座",
+  "shop.reward.season-aurora-victory.text":
+    "星が、オーロラのしっぽのキツネになる",
   "shop.reward.season-ember-frame": "残り火祭り・フレーム",
   "shop.reward.season-ember-aura": "残り火祭り・オーラ",
   "shop.reward.season-ember-entrance": "残り火祭り・登場",
+  "shop.reward.season-ember-entrance.text":
+    "流れ星が飛びこんで、うしろの祭りのかがり火が燃えあがる",
   "shop.reward.season-ember-victory": "残り火祭り・フィナーレ",
+  "shop.reward.season-ember-victory.text":
+    "残り火から火の鳥が舞いあがり、翼を広げる",
   "shop.reward.season-tide-frame": "潮の航海・フレーム",
   "shop.reward.season-tide-aura": "潮の航海オーラ",
   "shop.reward.season-tide-entrance": "潮の航海・登場",
+  "shop.reward.season-tide-entrance.text": "波が、うしろで紙の舟を持ちあげる",
   "shop.reward.season-tide-victory": "潮の航海・フィナーレ",
+  "shop.reward.season-tide-victory.text":
+    "星でできたクジラが、すぐうしろで跳ねる",
   "shop.reward.season-astral-frame": "星の祭典・フレーム",
   "shop.reward.season-astral-aura": "星の祭典オーラ",
   "shop.reward.season-astral-entrance": "星の祭典・登場",
+  "shop.reward.season-astral-entrance.text":
+    "ポップコーンのワゴンが、カップいっぱいの星をはじけさせてくれる",
   "shop.reward.season-astral-victory": "星の祭典・フィナーレ",
+  "shop.reward.season-astral-victory.text":
+    "となりの観覧車に、星がひとつずつ灯っていく",
   "shop.reward.void-frame": "虚無の騎士・フレーム",
   "shop.reward.void-frame.text":
     "黒鋼、紫のルーン、交差する剣。虚無の騎士16体をコンプしよう",
@@ -1184,7 +1198,7 @@ const lines: Lines<typeof shop> = {
     "ぴったり組んだ石、もこもこの羊毛、そして三つの琥珀の結晶。ストーンウール谷から。ストーリーモードでしかもらえない",
   "shop.reward.trails-end-entrance": "小道の果て登場",
   "shop.reward.trails-end-entrance.text":
-    "岩がドスンと落ちて、もふもふの羊毛に弾け、琥珀の火花が散る。ストーンウール谷の星を全部集めた証",
+    "岩がドスンと落ちて割れ、もふもふの羊毛が山ほど現れ、琥珀の火花が散る。ストーンウール谷の星を全部集めた証",
   // Won with friends (docs/party-wins.md).
   "shop.reward.besties-frame": "親友フレーム",
   "shop.reward.besties-frame.text":

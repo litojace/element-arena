@@ -213,7 +213,7 @@ fully dark).
   and the core is open for 5 seconds.
 
 **Health:** 1050, +730 per extra raider (1300 + 870 before the bot check in
-§11.3, then +1000 until 22 Dec 2026: docs/party-wins.md, "Boss health").
+§11.3, then +1000 until 22 Dec 2026: docs/raid-party-balance.md).
 
 | Attack                      | Warning                                                                 | How to beat it                                                                              | Dmg |
 | --------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --- |
@@ -391,7 +391,7 @@ Star, Moon, Wave) and soft cloud floor.
   arrow says so), and the Dreamer has to call them in reverse.
 
 **Health:** 1050, +650 per extra raider (1300 + 870 before the bot check in
-§11.3, then +1000 until 22 Dec 2026: docs/party-wins.md, "Boss health").
+§11.3, then +1000 until 22 Dec 2026: docs/raid-party-balance.md).
 
 | Attack                     | Warning                                                          | How to beat it                                                                                                                              | Dmg        |
 | -------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |

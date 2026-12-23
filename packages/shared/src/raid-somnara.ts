@@ -36,7 +36,11 @@ export const SOMNARA = {
   ] as const,
   padRadius: 56,
   sequence: {
-    seconds: 9,
+    /**
+     * A party's dream. At 9 s (until 22 Dec 2026) a pair won less often than a
+     * solo raider (docs/raid-party-balance.md).
+     */
+    seconds: 10,
     soloSeconds: 13,
     expose: 6,
     stepGap: 0.3,

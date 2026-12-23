@@ -68,30 +68,8 @@ the migration runs, count towards titles and days, with no coins.
 
 ## Boss health
 
-No regular raid boss asks more of each raider in a party than of a solo raider
-(`tests/unit/raid-party-health.test.ts`). Inkpurr and Snoozaku did, by 13 to
-15%, since each added 1000 health per extra raider; on 22 Dec 2026 Inkpurr
-went to 730 and Snoozaku to 650. The Ascendants in the Spire have their own
-numbers and didn't change.
-
-Win rate and median time of the wins, for 2 / 3 / 4 raiders, 180 raids a cell
-(`scripts/balance/raid-sim.ts`, reaction 0.35 s, seed 2; raw runs on the
-branch `claude/party-rewards-data`):
-
-| Boss     | Bot        | Solo      | Before                          | After                          |
-| -------- | ---------- | --------- | ------------------------------- | ------------------------------ |
-| Inkpurr  | Expert     | 74% 131 s | 95% 120 s, 93% 117 s, 97% 107 s | 97% 103 s, 93% 96 s, 97% 90 s  |
-| Inkpurr  | Human-like | 74% 131 s | 95% 119 s, 92% 113 s, 97% 106 s | 95% 104 s, 94% 97 s, 98% 89 s  |
-| Inkpurr  | Hard       | 72% 145 s | 95% 128 s, 92% 123 s, 97% 114 s | 95% 113 s, 93% 102 s, 96% 94 s |
-| Snoozaku | Expert     | 87% 100 s | 65% 115 s, 68% 108 s, 73% 101 s | 63% 96 s, 71% 82 s, 72% 74 s   |
-| Snoozaku | Human-like | 87% 100 s | 65% 116 s, 68% 108 s, 67% 100 s | 64% 98 s, 72% 81 s, 75% 73 s   |
-| Snoozaku | Hard       | 83% 103 s | 67% 120 s, 65% 115 s, 67% 104 s | 71% 101 s, 68% 86 s, 74% 78 s  |
-
-The fights get shorter; they don't get clearly easier to win. Snoozaku's
-parties still win less often than a solo raider, and at 400 per extra raider a
-human-like pair still won only 68%, so its health isn't why: this health
-change does not fix Snoozaku's pairs. The cause and a proposal are measured
-apart from this change.
+No regular raid boss asks more of each raider in a party than of a solo
+raider: [raid-party-balance.md](raid-party-balance.md).
 
 ## Where a player sees it
 

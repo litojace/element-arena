@@ -17,8 +17,8 @@ const perRaider = (boss: RaidBossId, size: number) => {
 };
 
 describe("raid boss health in a party", () => {
-  // Playing together is never the harder deal (docs/party-wins.md, "Boss health"): Inkpurr
-  // and Snoozaku asked each raider of a party for 13 to 15% more.
+  // Playing together is never the harder deal (docs/raid-party-balance.md):
+  // Inkpurr and Snoozaku asked each raider of a party for 13 to 15% more.
   it.each(Object.keys(RAID_BOSSES) as RaidBossId[])(
     "%s asks no more of each raider in a party than of a solo raider",
     (boss) => {

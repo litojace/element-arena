@@ -545,6 +545,8 @@ export const ASCENDANT_SNOOZAKU = {
   controlMargin: 12,
   /** Each chapter's dreams are this many runes longer than the raid's. */
   longerDreams: [0, 0, 0],
+  /** A party's ordinary dream (the raid's: 10 s). Alone: `solo.seconds`. */
+  dreamSeconds: 9,
   /**
    * Twin Dream: two Dreamers share one dream, one rune longer; each sees only
    * their own steps (the first Dreamer the 1st, 3rd…, the second the 2nd,

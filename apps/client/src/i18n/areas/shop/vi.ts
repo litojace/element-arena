@@ -955,7 +955,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trailblazer-aura.text": "Tia la bàn xoay quanh chân bạn",
   "shop.reward.meteor-finale": "Kết màn Sao Băng",
   "shop.reward.meteor-finale.text":
-    "Ba ngôi sao băng bùng nổ quanh màn ăn mừng",
+    "Ba ngôi sao băng rơi xuống sàn, bắn tia lửa tung tóe",
   "shop.reward.champion-laurel": "Nguyệt Quế Nhà Vô Địch",
   "shop.reward.champion-laurel.text":
     "Nguyệt quế vàng quanh huy hiệu xanh hoàng gia",
@@ -986,21 +986,35 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aura.text":
     "Kim cương xoay quanh và vầng hào quang hai màu",
   "shop.reward.season-aurora-entrance": "Màn ra sân Lối Cực Quang",
-  "shop.reward.season-entrance.text": "Đáp xuống giữa cơn mưa sao của mùa này",
+  "shop.reward.season-aurora-entrance.text":
+    "Những ngôi sao lăn xuống đường mòn phủ tuyết rồi dừng ngay chân bạn",
   "shop.reward.season-aurora-victory": "Kết màn Lối Cực Quang",
-  "shop.reward.season-victory.text": "Chòm sao rơi lấp lánh",
+  "shop.reward.season-aurora-victory.text":
+    "Những ngôi sao hóa thành chú cáo có chiếc đuôi cực quang",
   "shop.reward.season-ember-frame": "Khung Hội Than Hồng",
   "shop.reward.season-ember-aura": "Hào quang Hội Than Hồng",
   "shop.reward.season-ember-entrance": "Màn ra sân Hội Than Hồng",
+  "shop.reward.season-ember-entrance.text":
+    "Sao băng rơi vào, đống lửa hội sau lưng bạn cháy bừng lên",
   "shop.reward.season-ember-victory": "Kết màn Hội Than Hồng",
+  "shop.reward.season-ember-victory.text":
+    "Chim lửa bay lên từ than hồng và dang rộng đôi cánh",
   "shop.reward.season-tide-frame": "Khung Hải Trình",
   "shop.reward.season-tide-aura": "Hào quang Hải Trình",
   "shop.reward.season-tide-entrance": "Màn ra sân Hải Trình",
+  "shop.reward.season-tide-entrance.text":
+    "Một con sóng nâng chiếc thuyền giấy lên phía sau bạn",
   "shop.reward.season-tide-victory": "Kết màn Hải Trình",
+  "shop.reward.season-tide-victory.text":
+    "Một chú cá voi kết từ những ngôi sao tung mình ngay sau lưng bạn",
   "shop.reward.season-astral-frame": "Khung Hội Tinh Tú",
   "shop.reward.season-astral-aura": "Hào quang Hội Tinh Tú",
   "shop.reward.season-astral-entrance": "Màn ra sân Hội Tinh Tú",
+  "shop.reward.season-astral-entrance.text":
+    "Xe bắp rang nổ cho bạn nguyên một xô đầy sao",
   "shop.reward.season-astral-victory": "Kết màn Hội Tinh Tú",
+  "shop.reward.season-astral-victory.text":
+    "Vòng đu quay sáng lên bên cạnh bạn, từng ngôi sao một",
   "shop.reward.void-frame": "Khung Hiệp Sĩ Hư Không",
   "shop.reward.void-frame.text":
     "Thép đen, cổ tự tím và song kiếm bắt chéo: sưu tầm đủ mười sáu Hiệp Sĩ Hư Không",
@@ -1211,7 +1225,7 @@ const lines: Lines<typeof shop> = {
     "Đá ghép khít, cuộn len xù và ba viên hổ phách từ Thung Lũng Len Đá. Chỉ Cốt truyện mới tặng thôi nha",
   "shop.reward.trails-end-entrance": "Ra sân Cuối Đường Mòn",
   "shop.reward.trails-end-entrance.text":
-    "Một tảng đá rơi bịch xuống, bung ra thành len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",
+    "Một tảng đá rơi bịch xuống, nứt ra đầy len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",
   // Won with friends (docs/party-wins.md).
   "shop.reward.besties-frame": "Khung Đôi Bạn Thân",
   "shop.reward.besties-frame.text":
