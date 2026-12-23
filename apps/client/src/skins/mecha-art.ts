@@ -22,7 +22,15 @@ export type MechaPiece = "mecha-helm" | "mecha-core" | "mecha-pack";
 type Sensor = "vfin" | "antenna" | "fin" | "dish";
 const MECHA: Record<
   CharacterId,
-  { sensor: Sensor; band?: [number, number]; neck?: number }
+  {
+    sensor: Sensor;
+    band?: [number, number];
+    neck?: number;
+    /** How much higher the helm sits on a redesigned head: off its eyes. */
+    newLift?: number;
+    /** The collar's top under a redesigned head that hangs lower. */
+    newNeck?: number;
+  }
 > = {
   voltkit: { sensor: "vfin", band: [26, 14] },
   cindrake: { sensor: "fin", band: [24, 12] },
@@ -31,7 +39,7 @@ const MECHA: Record<
   lumoth: { sensor: "antenna", band: [18, 12] },
   mystowl: { sensor: "antenna", band: [21, 13] },
   terradon: { sensor: "dish", band: [23, 12] },
-  duskveil: { sensor: "antenna", band: [18, 40], neck: 121 },
+  duskveil: { sensor: "antenna", band: [18, 40], neck: 121, newNeck: 126 },
   coilemur: { sensor: "antenna", band: [21, 13] },
   pyranda: { sensor: "vfin", band: [21, 13] },
   glacelle: { sensor: "vfin", band: [22, 12] },
@@ -40,7 +48,7 @@ const MECHA: Record<
   astrabun: { sensor: "vfin", band: [16, 14] },
   wombolder: { sensor: "fin", band: [29, 12], neck: 127 },
   shadopus: { sensor: "antenna", band: [27, 12], neck: 128 },
-  pangrove: { sensor: "vfin", band: [24, 12] },
+  pangrove: { sensor: "vfin", band: [24, 12], newLift: 5 },
   mossloth: { sensor: "dish", band: [24, 10] },
 };
 
@@ -72,24 +80,22 @@ export function mechaSvg(
   const spec = MECHA[id];
   const c = p.glow;
   const redesigned = !!redesignOf(id);
+  const neck = (redesigned ? spec.newNeck : undefined) ?? spec.neck ?? 124;
   switch (piece) {
     case "mecha-helm": {
       // On the head itself where the champion's own crest sits behind it (Cindrake).
+      const { cx, top } = headSeat(id, dir);
+      const seat = { cx, top: top - (redesigned ? (spec.newLift ?? 0) : 0) };
       const order = dir === "down" ? [] : profileFaceOrder(id, dir);
       const behind =
         order.includes("flame") &&
         order.indexOf("flame") < order.indexOf("head");
-      return [
-        [
-          behind ? "head" : "flame",
-          helm(spec, headSeat(id, dir), side, back, c, p),
-        ],
-      ];
+      return [[behind ? "head" : "flame", helm(spec, seat, side, back, c, p)]];
     }
     case "mecha-core":
-      return [["scarf", core(spec.neck ?? 124, side, back, c, p)]];
+      return [["scarf", core(neck, side, back, c, p)]];
     case "mecha-pack":
-      return [["wings", pack(side, back, c, p, spec.neck ?? 124, redesigned)]];
+      return [["wings", pack(side, back, c, p, neck, redesigned)]];
   }
 }
 
