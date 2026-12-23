@@ -140,7 +140,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.guard": "¿Me cuidas la ventana? Solo un ratito.",
   "story.ch3.wick.thanks": "¡Encendió! Gracias. Ya me da menos miedo.",
   "story.ch3.wickLit.title": "Ya me da menos miedo",
-  "story.ch3.teahouse.title": "Silencio",
+  "story.ch3.teahouse.title": "Shhh",
   "story.ch3.teahouse.which": "¿Cuál partida? ¡Pregunté por Inkpurr!",
   "story.ch3.teahouse.hush": "Sí. Y silencio. Reglas de la casa de té.",
   "story.ch3.teahouse.oldFights":

@@ -138,7 +138,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.thanks":
     "灯りがついた！ありがとう。もう、前ほどこわくないよ。",
   "story.ch3.wickLit.title": "前ほどこわくない",
-  "story.ch3.teahouse.title": "しーっ",
+  "story.ch3.teahouse.title": "シーッ",
   "story.ch3.teahouse.which": "なんの結末？Inkpurrのことを聞いたのに！",
   "story.ch3.teahouse.hush": "うん。あと、しーっ。茶屋のルール。",
   "story.ch3.teahouse.oldFights":

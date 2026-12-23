@@ -114,7 +114,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.guard": "能帮我守一下窗户吗？一小会儿就好。",
   "story.ch3.wick.thanks": "灯亮了！谢谢你。我没那么怕了。",
   "story.ch3.wickLit.title": "没那么怕了",
-  "story.ch3.teahouse.title": "嘘",
+  "story.ch3.teahouse.title": "噤声",
   "story.ch3.teahouse.which": "哪一局？我问的是Inkpurr！",
   "story.ch3.teahouse.hush": "对。还有，嘘。茶馆规矩。",
   "story.ch3.teahouse.oldFights":
