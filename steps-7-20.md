@@ -3,7 +3,7 @@
 Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước kế. Có gì khác với chữ ở đây thì dừng, chụp màn hình, báo LEAD.
 
 - Commit của build: `bc4f43641af1328df93327b99f7fc926fe440dca`
-- Số build: **581** (KHÔNG BAO GIỜ chọn 578, 579 hoặc 580). Đang chạy, chưa xong.
+- Số build: **581** (KHÔNG BAO GIỜ chọn 578, 579 hoặc 580). Build đã xong, xanh hết. Chờ hiện trong TestFlight.
 - Zip ảnh: [tải ở đây](https://github.com/litojace/element-arena/raw/0c36c3d30d16172e0723dcc212996b6d45c6cc7a/app-store-screenshots-1.1.zip) (LEAD đã duyệt, tải lên được; đừng dùng các zip tải trước đó)
 
 ## Điền trang 1.1 (chỉ lưu nháp)

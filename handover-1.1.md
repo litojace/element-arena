@@ -6,12 +6,12 @@
 - Commit mới: `bc4f43641af1328df93327b99f7fc926fe440dca` (game giống hệt `ca940c4d9`, chỉ sửa script build)
 - Số build mới: **581**
 
-**Đang ở đâu:** build 581 đang chạy (bắt đầu 8:23 tối 22/12, giờ PT). Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
-**Còn chờ:** build 581 xong, hiện trong TestFlight và thử đạt trên iPad, rồi mới làm bước 10. Zip ảnh đã duyệt, link ở đầu `steps-7-20.md`.
+**Đang ở đâu:** build 581 đã xong, xanh hết (22/12, giờ PT). Bước 2, 3, 4 xong; giờ là bước 5: chờ nó hiện trong TestFlight rồi cài vào iPad. Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
+**Còn chờ:** build 581 hiện trong TestFlight và thử đạt trên iPad, rồi mới làm bước 10. Zip ảnh đã duyệt, link ở đầu `steps-7-20.md`.
 
 ## A. Build
 
-Bước 1 đã xong. Giờ làm lại bước 2 đến 5 với commit mới.
+Bước 1 đến 4 đã xong (build 581). Giờ làm bước 5.
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. **Start Build** → chọn nhánh `release/ios-1.1`. (2)
