@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { MessageKey } from "../../apps/client/src/i18n";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { CHARACTERS } from "../../packages/shared/src/characters";
@@ -38,18 +38,22 @@ const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8"];
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
 const REVEALS = ["c1-t1", "c1-t2", "c1-t5"];
 
+/** On how many lines the words of `of` stand. */
+const linesOf = (of: Locator) =>
+  of.evaluate((e) => {
+    const words = document.createRange();
+    words.selectNodeContents(e);
+    const tops = [...words.getClientRects()].map((r) => Math.round(r.top));
+    return new Set(tops).size;
+  });
+
 /** The briefing's first line, and on how many lines it stands. */
-const firstLine = (page: Page) =>
-  page
-    .locator(
-      "#arena-overlay :is(.match-reveal > .eyebrow, .rc-head .ui-kicker)",
-    )
-    .evaluate((e) => {
-      const words = document.createRange();
-      words.selectNodeContents(e);
-      const tops = [...words.getClientRects()].map((r) => Math.round(r.top));
-      return { said: e.textContent, lines: new Set(tops).size };
-    });
+const firstLine = async (page: Page) => {
+  const line = page.locator(
+    "#arena-overlay :is(.match-reveal > .eyebrow, .rc-head .ui-kicker)",
+  );
+  return { said: await line.textContent(), lines: await linesOf(line) };
+};
 
 /** Every stage says `line` (harness/story-why-lines.ts). */
 const sayWhy = (page: Page, line: string) =>
@@ -255,35 +259,43 @@ for (const { id: lang } of LOCALES)
     await page.close();
   });
 
-for (const size of SIZES)
-  for (const { id: lang } of LOCALES)
-    test(`the Keeper's briefing says what wins it (${lang} at ${size.name})`, async ({
-      browser,
-    }, info) => {
-      const phone = size.width < 1000;
-      const page = await browser.newPage({
-        viewport: { width: size.width, height: size.height },
-        isMobile: phone,
-        hasTouch: phone,
+/** The stages that say what wins them: a Keeper's, in each chapter that has one (stage-win.ts). */
+const WINS = Object.keys(MESSAGES.en)
+  .filter((key) => key.startsWith("story.win."))
+  .map((key) => key.slice("story.win.".length));
+
+for (const stageId of WINS)
+  for (const size of SIZES)
+    for (const { id: lang } of LOCALES)
+      test(`${stageId}'s briefing says what wins it (${lang} at ${size.name})`, async ({
+        browser,
+      }, info) => {
+        const phone = size.width < 1000;
+        const page = await browser.newPage({
+          viewport: { width: size.width, height: size.height },
+          isMobile: phone,
+          hasTouch: phone,
+        });
+        await openStageRoom(page, stageId, lang);
+        if (size.inset) await setInsets(page, size.inset);
+        const goal = page.locator(".rc-goal p");
+        await expect(goal).toHaveText(
+          MESSAGES[lang][`story.win.${stageId}` as "story.win.c1-t8"],
+        );
+        await settle(page);
+        const name = `win-${stageId}-${lang}-${size.name}`;
+        await snap(page, info, name);
+        expect(await linesOf(goal), "the goal is one line").toBe(1);
+        expect(
+          await layoutProblems(page, {
+            phone,
+            ...(size.inset ? { inset: size.inset } : {}),
+          }),
+        ).toEqual([]);
+        await expectNoFontFallback(page, name);
+        await expectMarksWhole(page, name);
+        await page.close();
       });
-      await openStageRoom(page, "c1-t8", lang);
-      if (size.inset) await setInsets(page, size.inset);
-      await expect(page.locator(".rc-goal p")).toHaveText(
-        MESSAGES[lang]["story.win.c1-t8"],
-      );
-      await settle(page);
-      const name = `win-c1-t8-${lang}-${size.name}`;
-      await snap(page, info, name);
-      expect(
-        await layoutProblems(page, {
-          phone,
-          ...(size.inset ? { inset: size.inset } : {}),
-        }),
-      ).toEqual([]);
-      await expectNoFontFallback(page, name);
-      await expectMarksWhole(page, name);
-      await page.close();
-    });
 
 test("a Reveal with more to say than fits is cut at its foot, never over its cards", async ({
   browser,
