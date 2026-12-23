@@ -73,6 +73,20 @@ describe("the catalogue", () => {
       expect(en, id).toHaveProperty([`storystickers.face.${id}`]);
   });
 
+  it("calls a pack by its place's name in the player's own language", () => {
+    const places = STICKER_PACKS.map((p) => p.name.replace(/ stickers$/, ""));
+    for (const [lang, lines] of Object.entries(MESSAGES)) {
+      if (lang === "en") continue;
+      for (const { item } of STICKER_PACKS) {
+        const name = (lines as Record<string, string>)[
+          `storystickers.pack.${item}`
+        ]!;
+        for (const place of places)
+          expect(name, `${lang} ${item}`).not.toContain(place);
+      }
+    }
+  });
+
   it("gives a player the stickers of the packs they own, and no others", () => {
     expect(stickersOwned(["galaxy-aura", "stickers-c2"])).toEqual(
       STICKER_PACKS[1]!.stickers,

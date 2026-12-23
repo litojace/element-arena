@@ -24,16 +24,16 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-mochi": "Astrabun: ¿Mochi?",
   "storystickers.face.c4-surprise": "Mystowl: ¡¿Qué?!",
   "storystickers.face.c4-help": "Astrabun: Ayuda",
-  "storystickers.pack.stickers-c1": "Stickers de Stonewool",
+  "storystickers.pack.stickers-c1": "Stickers de Lanapiedra",
   "storystickers.pack.stickers-c1.text":
     "Cuatro caras del cómic del capítulo 1, para el chat, los combates y la Plaza. El hmpf va de regalo",
-  "storystickers.pack.stickers-c2": "Stickers de Low Tide",
+  "storystickers.pack.stickers-c2": "Stickers de Marea Baja",
   "storystickers.pack.stickers-c2.text":
     "Cuatro caras del cómic del capítulo 2, para el chat, los combates y la Plaza. Por orden real, más o menos",
-  "storystickers.pack.stickers-c3": "Stickers de Lantern Yard",
+  "storystickers.pack.stickers-c3": "Stickers del Patio de Faroles",
   "storystickers.pack.stickers-c3.text":
     "Cuatro caras del cómic del capítulo 3, para el chat, los combates y la Plaza. Una de ellas no es adorable. Lo dijo ella",
-  "storystickers.pack.stickers-c4": "Stickers de Dreamy",
+  "storystickers.pack.stickers-c4": "Stickers soñolientos",
   "storystickers.pack.stickers-c4.text":
     "Cuatro caras del cómic del capítulo 4, para el chat, los combates y la Plaza. Merienda incluida, siesta opcional",
 };

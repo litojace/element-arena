@@ -21,6 +21,8 @@ reward-only item, given with its first star chest (6 stars).
 A sticker is a face that says something you would really send mid-match,
 kind and never rude. Faces need no words; the names above are only read out
 by screen readers (`i18n/areas/storystickers/`).
+A pack is called by its place's name in the player's language, the one the map,
+the raid and the Spire use, and a face says a thing the way the comic does.
 
 A chapter whose data lands gives its pack in its first chest:
 `items: [{ id: stickerPackOf("c2").item, since: … }]`

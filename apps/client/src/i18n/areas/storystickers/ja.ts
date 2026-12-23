@@ -8,7 +8,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.done": "完了",
   "storystickers.picked": "バトル用 {n}/{max}",
   "storystickers.kind": "ステッカー",
-  "storystickers.face.c1-hmph": "Cragmuff：ふんっ",
+  "storystickers.face.c1-hmph": "Cragmuff：フン",
   "storystickers.face.c1-nap": "Terradon：おやすみの時間",
   "storystickers.face.c1-hello": "Wombolder：やっほー！",
   "storystickers.face.c1-dizzy": "Wombolder：目がまわる",
@@ -24,16 +24,16 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-mochi": "Astrabun：おもち食べる？",
   "storystickers.face.c4-surprise": "Mystowl：ええっ？！",
   "storystickers.face.c4-help": "Astrabun：助けて",
-  "storystickers.pack.stickers-c1": "Stonewoolステッカー",
+  "storystickers.pack.stickers-c1": "ストーンウールステッカー",
   "storystickers.pack.stickers-c1.text":
-    "第1章のコミックから4つの顔。チャット、バトル、プラザで使える。「ふんっ」は無料サービス",
-  "storystickers.pack.stickers-c2": "Low Tideステッカー",
+    "第1章のコミックから4つの顔。チャット、バトル、プラザで使える。「フン」は無料サービス",
+  "storystickers.pack.stickers-c2": "干潮ステッカー",
   "storystickers.pack.stickers-c2.text":
     "第2章のコミックから4つの顔。チャット、バトル、プラザで使える。だいたい王室の命令",
-  "storystickers.pack.stickers-c3": "Lantern Yardステッカー",
+  "storystickers.pack.stickers-c3": "ランタン広場ステッカー",
   "storystickers.pack.stickers-c3.text":
     "第3章のコミックから4つの顔。チャット、バトル、プラザで使える。ひとつはかわいくない。本人談",
-  "storystickers.pack.stickers-c4": "Dreamyステッカー",
+  "storystickers.pack.stickers-c4": "ゆめうつつステッカー",
   "storystickers.pack.stickers-c4.text":
     "第4章のコミックから4つの顔。チャット、バトル、プラザで使える。おやつ付き、昼寝は自由",
 };

@@ -23,6 +23,7 @@ import {
   skipTour,
   snap,
 } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // Story mode's comic stickers (docs/story-stickers.md): the row in a
@@ -178,7 +179,7 @@ for (const size of SIZES) {
       await expect(grid.locator(".is-sticker")).toHaveCount(4);
       await expectTouchSized(grid);
       await painted(page, "#battle-chat-grid");
-      expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `sticker-battle-menu-${label(size)}`);
       await grid.locator('[data-battle-sticker="c4-mochi"]').click();
       await expect(grid).toBeHidden();
@@ -336,7 +337,7 @@ for (const size of SIZES) {
       await settle(page);
       await expect(tray.locator("[data-sticker]")).toHaveCount(16);
       await painted(page, ".chat-stickers");
-      expect(await layoutProblems(page, ".chat-stickers")).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await tray.locator('[data-sticker="c1-hmph"]').click();
       await painted(page, ".chat-lines");
       await snap(page, info, `sticker-tray-${label(size)}`);
@@ -411,7 +412,7 @@ for (const size of RAID_SIZES)
       await expect(grid.locator("[data-battle-ping]")).toHaveCount(3);
       await expectTouchSized(grid);
       await painted(page, "#battle-chat-grid");
-      expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `sticker-raid-menu-${label(size)}`);
       const over = await page.evaluate(() => {
         const g = document
@@ -520,11 +521,50 @@ for (const size of [SIZES[1], SIZES[3], SIZES[4]])
       await expect(prize).toBeVisible();
       await settle(page);
       await painted(page, '.wm-card.is-chest [data-wm-item="stickers-c1"]');
-      expect(await layoutProblems(page, ".wm-card.is-chest")).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `sticker-chest-${label(size)}`);
       await prize.click();
       await settle(page);
       await snap(page, info, `sticker-preview-${label(size)}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"] as const)
+  test(`every pack's name reads whole on a small phone in ${lang}`, async ({
+    browser,
+  }, info) => {
+    const { context, page } = await opened(browser, { ...SIZES[0], lang }, []);
+    try {
+      const errors = await openHub(page);
+      for (const item of ALL) {
+        await page.evaluate(async (item) => {
+          // @ts-expect-error served by the visual harness
+          const { openPack } = await import("/sticker-packs.ts");
+          openPack(item);
+        }, item);
+        const preview = page.locator("[data-item-preview]:last-of-type");
+        const name = preview.locator(".ip-name");
+        await settle(page);
+        await painted(page, "[data-item-preview]");
+        await expectMarksWhole(page, `${item}-${lang}`);
+        expect(await layoutProblems(page, { phone: true })).toEqual([]);
+        const fit = await name.evaluate((e) => {
+          const words = document.createRange();
+          words.selectNodeContents(e);
+          const lines = new Set(
+            Array.from(words.getClientRects(), (r) => Math.round(r.top)),
+          );
+          return { cut: e.scrollWidth - e.clientWidth, lines: lines.size };
+        });
+        expect(fit.cut, `${item}: px of its name cut`).toBeLessThanOrEqual(0);
+        expect(fit.lines, `${item}: lines of its name`).toBeLessThanOrEqual(2);
+        await snap(page, info, `sticker-pack-${item}-${lang}`);
+        await page.locator("[data-ip-close]").last().click();
+        await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+      }
       expect(errors).toEqual([]);
     } finally {
       await context.close();
