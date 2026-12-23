@@ -5,6 +5,7 @@ import {
   RaidPlayer,
   FPS,
   type FrameCost,
+  type Level,
   type Recording,
 } from "../../scripts/boss-skills/raid-player";
 import { bossFight } from "./boss-attack-fights";
@@ -40,8 +41,12 @@ const kindsSeen = ({ snaps }: Recording, from: number, to: number) =>
       .flatMap(({ raid }) => raid.warnings.map((w) => w.kind)),
   );
 
+/** Medium draws what High does, so it is held to High's limits. */
+const limitAt = (level: Level, ...attack: Parameters<typeof limitOf>) =>
+  limitOf(...attack)[level === "low" ? "low" : "high"];
+
 for (const boss of RAID_BOSS_ORDER)
-  for (const level of ["high", "low"] as const)
+  for (const level of ["high", "medium", "low"] as const)
     test(`${boss}'s attacks stay within their budget at ${level}`, async ({
       browser,
     }) => {
@@ -88,7 +93,7 @@ for (const boss of RAID_BOSS_ORDER)
           const seen = kindsSeen(fight, from, to);
           expect
             .soft(covered, `${id}: glow, smoke and pictures, in screens`)
-            .toBeLessThanOrEqual(limitOf(boss, id as RaidAttack, seen)[level]);
+            .toBeLessThanOrEqual(limitAt(level, boss, id as RaidAttack, seen));
           expect
             .soft(flat, `${id}: flat color, in screens`)
             .toBeLessThanOrEqual(FLAT);
