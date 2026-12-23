@@ -29,4 +29,9 @@
 {"run":"ascendant-4:dream-tide:low:solo:1-5","frames":120,"drawn":{"today":17.79,"now":22.16,"more":4.13,"second":[18.23,22.74],"slow":[20.35,23.97]},"code":{"today":2.31,"now":2.98,"more":0.63,"second":[2.44,3.12],"slow":[3.25,3.7]},"memory":[28.3,26.6]}
 {"run":"ascendant-4:dream-tide:high:solo:1-5","frames":120,"drawn":{"today":21.26,"now":32.34,"more":11.55,"second":[22.03,35.12],"slow":[26.15,43.1]},"code":{"today":2.74,"now":4.41,"more":1.64,"second":[2.88,5.04],"slow":[4.05,6.35]},"memory":[28.3,28]}
 {"note":"3c635aa8d, server restarted: every run from here is sure to be on what is on disk"}
+{"run":"lumiwick:flame-ring:low:solo","frames":116,"drawn":{"today":15.5,"now":16.13,"more":0.5,"second":[18.58,19.78],"slow":[20.55,21.15]},"code":{"today":2.88,"now":3.17,"more":0.35,"second":[3.12,3.8],"slow":[3.65,4.97]},"memory":[24.8,25.6]}
+{"note":"from here Boss skills at 06ff46967"}
+{"note":"from here Boss skills at 06ff46967"}
+{"run":"ascendant-4:dream-tide:low:solo:1-5","frames":120,"drawn":{"today":21.56,"now":22.52,"more":1.14,"second":[22.27,24.91],"slow":[27.6,30.95]},"code":{"today":3.37,"now":3.77,"more":0.4,"second":[3.63,3.93],"slow":[4.4,5.33]},"memory":[28.3,26.8]}
+{"run":"ascendant-4:dream-tide:high:solo:1-5","frames":120,"drawn":{"today":24.65,"now":30.62,"more":4.34,"second":[28.02,35.79],"slow":[33.1,43.15]},"code":{"today":3.89,"now":4.91,"more":1.02,"second":[4.12,5.2],"slow":[5.15,6.85]},"memory":[28.3,28.9]}
 {"run":"no-shade:snoozaku:whale-song:low:solo:skills","frames":163,"drawn":{"today":26.25,"now":23.44,"more":-3.42,"second":[30.08,30.42],"slow":[38.4,36.55]},"code":{"today":3.42,"now":3.63,"more":0.21,"second":[3.71,3.85],"slow":[4.75,4.9]},"memory":[30.6,39.4]}
