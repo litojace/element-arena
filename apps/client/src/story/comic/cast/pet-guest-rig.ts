@@ -34,7 +34,7 @@ import { drawAtShare } from "../../../animation/shrunk-texture";
 import { canvasOf } from "../scenery/picture-canvas";
 import { loadPictures } from "../scenery/pictures";
 import type { Carried } from "./carried";
-import { closedEyes } from "./closed-eyes";
+import { closedEyes, type Closed } from "./closed-eyes";
 import type { GlassesPlace } from "./sunglasses";
 import {
   FIGURE_MIDDLE,
@@ -54,8 +54,6 @@ const ADRIFT = { by: 2.6, ms: 2800 };
 /** How far (radians) and how slowly it paddles there, each foot in its turn. */
 const PADDLE = { by: 0.2, ms: 1700 };
 const FEET_IN_TURN = ["footL", "legBR", "legBL", "footR"] as const;
-/** How far shut its eyes are when a panel says so (a hum, a smile). */
-const SHUT = 0.12;
 
 const VIEW: Record<PoseOrder["facing"], { view: PetView; flip: boolean }> = {
   down: { view: "front", flip: false },
@@ -79,8 +77,11 @@ type GuestParts = Record<PetView, GuestPart[]>;
 class PetGuest implements ComicRig {
   readonly parts: RigPart[] = [];
   private readonly images = new Map<GuestPart, Phaser.GameObjects.Image>();
-  /** Each view's eyes, closed: made the first time it sleeps. */
-  private readonly lids = new Map<GuestPart, Phaser.GameObjects.Image>();
+  /** Each view's eyes, closed: made the first time it sleeps or smiles. */
+  private readonly lids = {
+    asleep: new Map<GuestPart, Phaser.GameObjects.Image>(),
+    smiling: new Map<GuestPart, Phaser.GameObjects.Image>(),
+  } satisfies Record<Closed, unknown>;
   /** What its textures are named by: its look and what it carries. */
   private readonly look: string;
   private readonly root: Phaser.GameObjects.Container;
@@ -89,6 +90,8 @@ class PetGuest implements ComicRig {
   private readonly mats: Partial<Record<PetBone, Mat>> = {};
   private readonly order: GuestPart[] = [];
   private last = 0;
+  /** Why its eyes are closed now, if they are. */
+  private closed?: Closed;
   /** In a bubble: it bobs, its feet on nothing. */
   private readonly floats: boolean;
   private heldSince = 0;
@@ -131,13 +134,18 @@ class PetGuest implements ComicRig {
     });
     return image;
   }
-  /** What shows of a part: itself, or for a sleeper's eyes, their lids. */
-  private shown(part: GuestPart, asleep: boolean) {
-    if (!asleep || part.layer !== "eyes") return this.images.get(part)!;
-    let lids = this.lids.get(part);
+  /** What shows of a part: itself, or for eyes that are closed, their lids. */
+  private shown(part: GuestPart) {
+    const { closed } = this;
+    if (!closed || part.layer !== "eyes") return this.images.get(part)!;
+    const made = this.lids[closed];
+    let lids = made.get(part);
     if (!lids) {
-      lids = this.image(closedEyes(part), `${this.anim.view}-asleep`);
-      this.lids.set(part, lids);
+      lids = this.image(
+        closedEyes(part, closed),
+        `${this.anim.view}-${closed}`,
+      );
+      made.set(part, lids);
     }
     return lids;
   }
@@ -186,8 +194,8 @@ class PetGuest implements ComicRig {
       view,
       look: 0,
     });
-    if (asleep) this.anim.pose.eyes.sy = 1;
-    else if (mood === "happy") this.anim.pose.eyes.sy = SHUT;
+    this.closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
+    if (this.closed) this.anim.pose.eyes.sy = 1;
     if (this.floats)
       FEET_IN_TURN.forEach((foot, i) => {
         const turn = now / PADDLE.ms + i / FEET_IN_TURN.length;
@@ -198,7 +206,7 @@ class PetGuest implements ComicRig {
     const pose = trick
       ? trickPose(trick, p, now / 1000)
       : { lift: 0, tilt: 0, sx: 1, sy: 1 };
-    this.place(pose, asleep);
+    this.place(pose);
     const adrift = this.floats
       ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
       : 0;
@@ -211,10 +219,7 @@ class PetGuest implements ComicRig {
       turnAbout(this.root, { x, y }, { x, y: y - FIGURE_MIDDLE * scale }, tilt);
   }
   /** Each part by its joint's matrix, back to front (as pet-follow.ts). */
-  private place(
-    pose: { lift: number; tilt: number; sx: number; sy: number },
-    asleep: boolean,
-  ) {
+  private place(pose: { lift: number; tilt: number; sx: number; sy: number }) {
     const c = Math.cos(pose.tilt),
       s = Math.sin(pose.tilt),
       ax = this.anim.face * pose.sx,
@@ -228,8 +233,9 @@ class PetGuest implements ComicRig {
       -pose.lift - (s * ax * FEET.x + c * ay * FEET.y),
     ];
     const mats = this.anim.matrices(this.mats);
-    for (const images of [this.images, this.lids])
-      for (const image of images.values()) image.setVisible(false);
+    for (const image of this.images.values()) image.setVisible(false);
+    for (const made of Object.values(this.lids))
+      for (const image of made.values()) image.setVisible(false);
     let index = 0;
     for (const part of partsInOrder(
       this.painted[this.anim.view],
@@ -241,7 +247,7 @@ class PetGuest implements ComicRig {
       const d = decompose(
         mul(bone ? mul(base, bone) : base, partMatrix(part, unit)),
       );
-      const image = this.shown(part, asleep);
+      const image = this.shown(part);
       image
         .setVisible(true)
         .setPosition(d.x, d.y)
@@ -255,7 +261,7 @@ class PetGuest implements ComicRig {
     const { view, face } = this.anim;
     const part = this.painted[view].find((p) => p.layer === "eyes");
     const front = this.painted.front.find((p) => p.layer === "eyes");
-    const image = part && this.images.get(part);
+    const image = part && this.shown(part);
     if (!image || !front) return [];
     // From the picture's corner to its middle, as it is turned and squashed.
     const c = Math.cos(image.rotation),

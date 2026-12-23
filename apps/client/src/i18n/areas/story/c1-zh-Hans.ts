@@ -49,9 +49,15 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.underground":
     "那A计划改走地下。我来挖，你跟上，谁都别放大招。",
   "story.ch1.shh.isThatMe": "……等等，那不是我吗？真有型。",
-  "story.ch1.shh.echoes":
-    "哦，是回响，切磋留下来的。共鸣一跑调，它们就全跑出来了。",
-  "story.ch1.shh.settle": "好好切磋一场，它们就安静了。",
+  "story.ch1.shh.anEcho":
+    "哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。",
+  "story.ch1.shh.onlyACopy":
+    "它只是个分身。长得像我，打起来也像我，可它不是我。",
+  "story.ch1.shh.gotLoose":
+    "共鸣跑调了，它们就到处乱跑。赢它们一场，就安静了。",
+
+  // Why stage 2's fight happens, on its card: for who skips the comics.
+  "story.why.c1-t2": "回响是英雄的紫色分身。动静小点，不然地道会塌！",
 
   // After stage 2.
   "story.ch1.planB.title": "B计划",
@@ -94,7 +100,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.rule.imHere": "我到了。昨天就出发了。……没错过什么吧？",
 
   // After stage 4.
-  "story.ch1.coach.title": "回响是什么",
+  "story.ch1.coach.title": "回响的故事",
   "story.ch1.coach.notMonsters": "回响？它们可不是怪物。",
   "story.ch1.coach.spire":
     "每场切磋，远处那座Spire都会跟着响。有时候，那声音就一直停不下来。",
@@ -207,7 +213,6 @@ const lines: Lines<typeof storyC1> = {
   "story.rule.noUltimate.c1": "本关不能用大招。嘘，别吵醒大山。",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder在跟你打招呼。它打招呼就这样。",
-  "story.why.c1-t2": "地道里有回响。动静小点，不然地道会塌。",
   "story.why.c1-t3": "请走Pangrove十二个洞里的回响，然后爬上石柱。",
   "story.why.c1-t4": "让Coach Cocoa瞧瞧，你会跟伙伴打配合。",
   "story.why.c1-s2": "打败Wombolder的回响，拿下营地冠军。",

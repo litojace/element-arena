@@ -242,7 +242,7 @@ export const CHAPTER_1_OPENING: Comic = {
               on: "its hole's near lip",
               // Leaping out, over the hole: nothing there to take one.
               noShadow: "in the air",
-              spot: { x: 32, bottom: 6.4, height: 49.4 },
+              spot: { x: 32, bottom: 6.4, height: 47 },
               rise: { at: 300, ms: 300 },
             },
             {
