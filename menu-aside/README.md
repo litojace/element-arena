@@ -1,0 +1,14 @@
+# The menu steps aside (claude/lobby-menu-steps-aside, 02ab03279)
+
+The real Lobby in the visual harness, at real speed. Every tap is marked with a ring and named at the top right.
+
+| Scene | The player taps | What to see |
+| --- | --- | --- |
+| 1 Skyfall, 2.5 s | the fighter | a short entrance: menu out, back, the curtains lift away |
+| 2 Meteor, 3 s | the fighter | a long victory: menu out, back, the clouds fade to nothing |
+| 3 Sweet Dreams, 3 s | the fighter | one of the 20: at 667 the menu goes, at 844 it is not reached and stays |
+| 4 Candy | the fighter | a small entrance: the menu stays |
+| 5 Skyfall | the fighter, then Shop | the faded button still opens the Shop |
+| 6 party | the leader in the middle | your tap plays the leader's entrance: the menu goes too |
+
+`menu-844.mp4`, `menu-667.mp4`: the clips. `stills-852.jpg` (with the Dynamic Island's 59 px), `stills-desktop.jpg`: before, during, after.
