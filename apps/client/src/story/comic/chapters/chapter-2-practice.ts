@@ -24,7 +24,7 @@ const ON_THE_WALL: ComicActor[] = (
   who,
   pose: "idle",
   facing: "up",
-  noShadow: true,
+  noShadow: "cut off",
   spot: { x, bottom: -13, height },
 }));
 
@@ -43,7 +43,7 @@ const practicing = (
     light: 0.6,
     holds: arms,
     moods,
-    noShadow: true,
+    noShadow: "in the water",
     spot: { x: 50, bottom, height },
   };
   const inTheWater: ComicActor = {
@@ -227,7 +227,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             facing: "down",
             mood: "normal",
             moods: [{ at: 2600, mood: "happy" }],
-            noShadow: true,
+            noShadow: "behind a thing",
             spot: { x: 24, bottom: 7, height: 62 },
           },
           {
@@ -236,7 +236,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             facing: "down",
             tag: false,
             moods: [{ at: 1400, mood: "happy" }],
-            noShadow: true,
+            noShadow: "behind a thing",
             spot: { x: 50, bottom: 7, height: 57 },
           },
           {
@@ -245,7 +245,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             facing: "down",
             mood: "focus",
             beats: [{ at: 3300, pose: "blink" }],
-            noShadow: true,
+            noShadow: "behind a thing",
             spot: { x: 76, bottom: 7, height: 62 },
           },
         ],

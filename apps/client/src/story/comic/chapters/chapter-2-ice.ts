@@ -12,16 +12,16 @@ const AT_THE_TOP: ComicActor[] = [
     pose: "sit",
     facing: "right",
     tag: true,
-    noShadow: true,
     on: "the wave",
-    spot: { x: 58, bottom: WAVE_AT.bottom + 48, height: 26 },
+    // (The crest ends under its tail: past that is the sky.)
+    onWide: 0.53,
+    spot: { x: 59.5, bottom: WAVE_AT.bottom + 48, height: 26 },
   },
   {
     who: "glacelle",
     pose: "sit",
     facing: "right",
     mood: "happy",
-    noShadow: true,
     on: "the wave",
     spot: { x: 66, bottom: WAVE_AT.bottom + 48, height: 28 },
   },
@@ -36,8 +36,8 @@ const slidDown = (
   ...rider,
   // Its name would come down ahead of it.
   tag: false,
-  // (It comes to rest on the sand.)
-  on: undefined,
+  // The ice is wide down there.
+  onWide: undefined,
   begins: { x: -x, up: -up },
   legs: [{ at, ms: 1300, to: { x: 0, up: 0 } }],
   spot: {
@@ -48,8 +48,9 @@ const slidDown = (
 });
 const [YOU, GLACELLE] = AT_THE_TOP;
 const DOWN_THE_ICE = [
-  slidDown(YOU, 750, { x: 23, up: -39 }),
-  slidDown(GLACELLE, 600, { x: 27, up: -39 }),
+  slidDown(YOU, 750, { x: 21.5, up: -39 }),
+  // (Its tip on the ice, not on the ice's far edge: half its shadow lay past.)
+  slidDown(GLACELLE, 600, { x: 27, up: -42 }),
 ];
 
 /** On its boulder of ice, you on the ice beside it. */
@@ -59,7 +60,6 @@ const SITTING: ComicActor[] = [
     pose: "sit",
     facing: "right",
     mood: "normal",
-    noShadow: true,
     on: "the boulder",
     beats: [{ at: 1900, pose: "blink" }],
     spot: { x: 43.5, bottom: 26, height: 34 },

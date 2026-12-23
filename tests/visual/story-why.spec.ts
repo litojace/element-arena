@@ -5,6 +5,7 @@ import { CHARACTERS } from "../../packages/shared/src/characters";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { storyWordIds } from "../helpers/story-words";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -279,10 +280,8 @@ for (const { id: lang } of LOCALES)
     await page.close();
   });
 
-/** The stages that say what wins them: a Keeper's, in each chapter that has one (stage-win.ts). */
-const WINS = Object.keys(MESSAGES.en)
-  .filter((key) => key.startsWith("story.win."))
-  .map((key) => key.slice("story.win.".length));
+/** The stages that say what wins them: a Keeper's, in each chapter the game has (stage-win.ts). */
+const WINS = storyWordIds(MESSAGES.en, "story.win.").inGame;
 
 for (const stageId of WINS)
   for (const size of SIZES)

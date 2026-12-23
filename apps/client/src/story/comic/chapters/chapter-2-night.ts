@@ -80,7 +80,7 @@ const AT_THE_OARS: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
-  noShadow: true,
+  noShadow: "behind a thing",
   spot: { x: 15, bottom: 25, height: 35 },
 };
 /** In to its chin, as small as a king can look. */
@@ -90,7 +90,7 @@ const IN_TO_ITS_CHIN: ComicActor = {
   facing: "left",
   mood: "focus",
   light: 0.5,
-  noShadow: true,
+  noShadow: "in the water",
   on: "the water",
   spot: { x: 41, bottom: 1, height: 35 },
 };
@@ -156,7 +156,7 @@ export const NIGHT: ComicPage[] = [
             who: "barnacle",
             pose: "idle",
             facing: "down",
-            noShadow: true,
+            noShadow: "behind a thing",
             on: "its boat",
             spot: { x: 21, bottom: 35, height: 17 },
           },
@@ -337,14 +337,14 @@ export const NIGHT: ComicPage[] = [
             pose: "idle",
             facing: "right",
             mood: "focus",
-            noShadow: true,
+            noShadow: "cut off",
             spot: { x: 13, bottom: -26, height: 78 },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "left",
-            noShadow: true,
+            noShadow: "cut off",
             spot: { x: 88, bottom: -26, height: 78 },
           },
         ],

@@ -121,7 +121,7 @@ A floppy-eared puff of shadow with a crescent-moon tail, fought in the **Lantern
 A sleepy lavender sky whale carries a cottage on its back above the **Cloud Deck**. Four pads show Circle, Star, Moon and Wave. The camera keeps the complete deck visible so teams can coordinate.
 
 - **Dream Sequence:** only the Dreamer receives the sequence. Call runes with **1–4** or the touch rune bar, then enter the matching pads in order. Numeric skill aliases temporarily become calls for the Dreamer; Q/E/R/F still cast skills. A wrong pad or timeout causes a 26-damage Nightmare that leaves everyone a Drowsy stack, and gives a fresh sequence to another living raider. A correct sequence exposes Somnara for six seconds (× the tier's windows); halfway through it sends out one softer lullaby ring. Leave a pad before entering it again. **Somnara keeps attacking while a dream runs**, a little slower: only lullabies, bubbles and tail splashes in chapter 1, anything but Whale Song later. It swats a raider lingering at its side with its tail, and drops stars on a crowd of three. Stars never land on a pad, the Dreamer on a pad is never the target, and dream bubbles chase whoever is closest to the next right pad.
-- **Solo:** always the Dreamer, one fewer rune, thirteen seconds instead of a team's nine. Alone, Somnara never slows for a dream and attacks 35% faster, the first star of each constellation lands where you are heading, and its dream bubbles wait at your next pad (pop them, or take Lucid). Chapter one teaches short sequences; later chapters scale to Peril. Final Peril 3 dreams can display backwards: read right to left.
+- **Solo:** always the Dreamer, one fewer rune, thirteen seconds instead of a team's ten (nine until 22 Dec 2026: [raid-party-balance.md](raid-party-balance.md)). Alone, Somnara never slows for a dream and attacks 35% faster, the first star of each constellation lands where you are heading, and its dream bubbles wait at your next pad (pop them, or take Lucid). Chapter one teaches short sequences; later chapters scale to Peril. Final Peril 3 dreams can display backwards: read right to left.
 - **Lullaby Rings:** jump the expanding rings (14 damage each; on live raids they are 2.3 s apart, so every ring can be jumped). Rings and drifting **Dream Bubbles** (four with three or more raiders) add Drowsy; three stacks put you to sleep for 2.5 seconds. Attacks pop bubbles. Allies can hit sleeping teammates awake without friendly damage; this does not cancel Terradon's own Shell Up.
 - **Tail Splash:** leave the marked lane (it aims where a runner is heading). **Falling Stars** (chapter two onward) land on constellation points around the middle of the party; stand between them. **Whale Song** channels for four seconds, hurting anyone outside the moving teal Quiet Zone, which opens 300–450 px from the party (still in reach of the slowest champion).
 - **Traits:** Deep Slumber adds a rune but extends exposure by two seconds. Restless Dream sends more bubbles but shortens sequences. Starry Night adds stars and enlarges the Quiet Zone. **Lucid** prevents bubble Drowsy and privately shows the first rune even to non-Dreamers.
@@ -236,30 +236,26 @@ the old ones painted (`tests/unit/raid-aura.test.ts`). In a match an aura is
 sized to the fighter's shadow, as everywhere, so on a phone it stays small; its
 items are drawn 1.3 to 1.5 times larger than before so they still read.
 
-### The reward victories (remade 26 Nov)
+### The reward victories (redrawn 22 Dec 2026)
 
-Five of the seven victories were weak or broken in a match: on a phone the
-fighter's name and health bar cover the space over its head, and Crescent
-Bow's moon, Twin Spark's pair and Sweet Dreams' baku sat there; Crescent Bow
-drew its crescent as a gold disc with a dark one over it, a black ball on the
-sand court. Each is now drawn in its boss's look
-(`apps/client/src/skins/raid-victory-fx.ts`; ids and names unchanged, as the
-database seeds the names, and their descriptions still fit), and what stays
-settles below the health bar or beside the fighter. A phone's Wardrobe stage
-is narrow, with a column of buttons over its right side, so each finale's main
-piece (the moon, the wave's curl, the baku) stands on the left:
+Each of the seven is a scene of its own out of its keeper's raid, a file each in
+`apps/client/src/skins/signature/` ([signature-effects.md](signature-effects.md)).
+Ids, names, feats and descriptions are unchanged, as the database seeds the names.
 
-![The raid victories, before and after, with a match's name and health bar](raid-victories.jpg)
-
-| Boss | Victory | Now |
+| Boss | Victory | What it is |
 | --- | --- | --- |
-| Storm Twins | Twin Spark | The thunder-jellies pop in beside the head and dance on a crackling ribbon, meet behind it in a burst of sparks, and bolts crack down beside the fighter |
-| Lumiwick | Feather Fall | Sky lanterns are let go one by one and float up; feathers of light drift down |
-| Inkpurr | Crescent Bow | Ink pools at the feet, a real crescent (one path, no dark disc) rises on the fighter's left, horns toward it, and two Lantern Yard lanterns light up and bob on its right |
-| Tidelotl | Splashdown | A wave rears up behind, curls over to the left and crashes, and its water runs out across the floor with foam on its edges; the pearl glints in it |
-| Snoozaku | Sweet Dreams | The baku in its nightcap, a little smaller, floats up on the fighter's left, not over its head |
-| Cragmuff | Rockslide Flex | The rig's rock pile and flex as before, and amber crystals burst up either side of it (clear of the pile, which the rig draws first) |
-| Prismell | Rainbow Fan | Kept |
+| Storm Twins | Twin Spark | The two jellies swim in from both sides, bump heads at the winner's shoulder in one fat spark, and bounce apart, dizzy, a thread of lightning between them |
+| Lumiwick | Feather Fall | A low, wide train of burning feathers snaps out from behind, comes loose, and glows on the floor until it burns out |
+| Inkpurr | Crescent Bow | A moon on its back rises out of a pool of ink, Inkpurr sitting on one arm and lanterns hanging from the horns, and tips over in a bow |
+| Tidelotl | Splashdown | A breaker rears up at the left, folds over behind the winner and crashes at the right; its wash leaves the pearl |
+| Snoozaku | Sweet Dreams | The baku sleeps on a cloud full of stars, a bubble on the end of its trunk swelling with each breath |
+| Cragmuff | Rockslide Flex | Slabs of rock shove up under the winner and at both sides, amber growing in the cracks; the rig lifts the winner by the pile's height, to flex on top |
+| Prismell | Rainbow Fan | Seven cut crystals, red to violet, click open like a hand of cards out of a broken stone foot |
+
+On a phone the winner's name and health bar stand over its head, and nothing of a
+finale settles there (`tests/unit/raid-victory.test.ts`). A phone's Wardrobe has a
+column of buttons over the stage's right side, so a main piece that stands to one
+side stands on the left.
 
 Every Legendary and Mythic victory also had twelve broad wedges of light
 turning behind it (`victoryFlourish` in `tier-fx.ts`), a striped fan that

@@ -3,12 +3,14 @@ import type { Lines } from "../../define";
 import c1 from "./c1-ja";
 import c2 from "./c2-ja";
 import c3 from "./c3-ja";
+import c5 from "./c5-ja";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
   ...c3,
+  ...c5,
 
   "story.comic.label": "ストーリー",
   "story.comic.skip": "スキップ",

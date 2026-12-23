@@ -55,6 +55,7 @@ import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
+import { TwinOrder } from "./twin-order";
 import {
   drawAnyParticle,
   stepParticle,
@@ -64,6 +65,7 @@ import {
 } from "../skins/skin-fx";
 import { approach, eased } from "./presence-fade";
 import { strokeGroundRing } from "../skins/fx-ground";
+import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
@@ -168,8 +170,6 @@ export function lowestBob(
     at = now / bobPace(character);
   return (at + ((((lowest - at) % turn) + turn) % turn)) * bobPace(character);
 }
-/** Rockslide Flex victory: how high the rock pile lifts the fighter (rig units). */
-const ROCK_PILE = 24;
 /**
  * Near-paw props that stand upright from the paw, above the shoulder:
  * Astrabun's mallet (and each skin's re-forged mallet or wand). The prop is
@@ -251,6 +251,8 @@ const UNSEEN_MS = 1000;
 export class FighterRig {
   readonly controller = new AnimationController();
   readonly root: Phaser.GameObjects.Container;
+  /** Keeps each wash and light right over its part. */
+  private readonly twins: TwinOrder;
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
@@ -271,7 +273,7 @@ export class FighterRig {
   /** Rockslide Flex: pile height this frame (rig units) and the last time seen. */
   private pile = 0;
   private pileT = 0;
-  /** Drawn under the fighter (the victory rock pile). */
+  /** Drawn under the fighter. */
   private under: Phaser.GameObjects.Graphics;
   /**
    * A Mythical's ring pictures and the layers over them, on a stage (drawn
@@ -307,8 +309,6 @@ export class FighterRig {
   private fxState: AnimationState = "idle";
   /** A twin of each part drawn in one flat colour over it (pose.wash). */
   private washes?: Map<Part, Phaser.GameObjects.Image>;
-  /** The facing the twins were last ordered for. */
-  private washDir = "";
   /** Light layers over glowing costume pieces, by texture key. */
   private glows?: Map<string, Phaser.GameObjects.Image>;
   /** Auralynx's ring keeps its phase when its speed or the scene clock changes. */
@@ -356,6 +356,7 @@ export class FighterRig {
         ?.key.slice(body.length) ?? "";
     for (const a of assets) this.layers.set(a.key, a);
     this.root = scene.add.container(0, 0);
+    this.twins = new TwinOrder(this.root);
     this.effects = battleCurves(scene.add.graphics());
     this.under = battleCurves(scene.add.graphics());
     this.halo = battleCurves(scene.add.graphics());
@@ -1079,9 +1080,7 @@ export class FighterRig {
     this.pileT = flexing ? t : 0;
     this.pile = 0;
     if (flexing) {
-      const rise = Math.min(1, t / 0.35);
-      const sink = t > 2.6 ? Math.max(0, 1 - (t - 2.6) / 0.4) : 1;
-      this.pile = ROCK_PILE * (1 - (1 - rise) ** 3) * sink;
+      this.pile = pileHeight(t);
       offsetX = 0;
       offsetY -= this.pile;
       if (t > 0.4 && t < 2.6) {
@@ -1319,7 +1318,6 @@ export class FighterRig {
     this.halo.clear();
     this.rings?.begin();
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
-    if (this.pile > 0) this.drawPile(x, ground);
     if (reduced) {
       this.particles.length = 0;
       // The ultimate being ready is a signal in play: it shows with less
@@ -1363,17 +1361,12 @@ export class FighterRig {
           this.scene.add.image(0, 0, image.texture.key),
         );
         this.washes.set(part, twin);
-        this.root.add(twin);
+        this.twins.add(twin);
       }
-      this.washDir = "";
-    }
-    if (this.washDir !== this.dir) {
-      this.washDir = this.dir;
-      for (const [part, twin] of this.washes)
-        this.root.moveAbove(twin, this.images.get(part)!);
     }
     for (const [part, twin] of this.washes) {
       const image = this.images.get(part)!;
+      this.twins.seat(twin, image);
       if (twin.texture.key !== image.texture.key)
         twin.setTexture(image.texture.key);
       twin
@@ -1412,9 +1405,9 @@ export class FighterRig {
               this.scene.add.image(0, 0, l.key),
             ).setBlendMode("ADD");
             this.glows.set(l.key, twin);
-            this.root.add(twin);
+            this.twins.add(twin);
           }
-          this.root.moveAbove(twin, image);
+          this.twins.seat(twin, image);
           shown.add(l.key);
           twin
             .setOrigin(image.originX, image.originY)
@@ -1516,58 +1509,6 @@ export class FighterRig {
       0xffffff,
       0.35 * lit,
       1.5,
-    );
-  }
-  /** The Rockslide Flex pile: chunky stones stacked on the ground at
-   * `ground`, under the fighter's feet. */
-  private drawPile(x: number, ground: number) {
-    const g = this.under,
-      sc = this.baseX,
-      base = ground,
-      h = this.pile * sc,
-      w = 30 * sc;
-    const stones: [number, number, number, number, number][] = [
-      // x offset, y (0 = ground, 1 = top), width, height, colour
-      [-0.62, 0.12, 0.62, 0.42, 0x6f6152],
-      [0.6, 0.1, 0.6, 0.4, 0x7c6d5d],
-      [-0.05, 0.05, 0.8, 0.5, 0x8a7a68],
-      [-0.32, 0.55, 0.58, 0.42, 0x9b8a75],
-      [0.34, 0.6, 0.55, 0.4, 0x8a7a68],
-      [0.0, 0.92, 0.66, 0.34, 0xa99782],
-    ];
-    g.fillStyle(0x000000, 0.25).fillEllipse(x, base + 2 * sc, w * 2.3, 9 * sc);
-    for (const [ox, oy, sw, sh, color] of stones) {
-      const cx = x + ox * w,
-        cy = base - oy * h,
-        rw = sw * w,
-        rh = Math.max(2, sh * h);
-      g.fillStyle(color, 1).fillRoundedRect(
-        cx - rw / 2,
-        cy - rh / 2,
-        rw,
-        rh,
-        Math.min(rw, rh) * 0.35,
-      );
-      g.lineStyle(1.5 * sc, 0x3d342b, 0.9).strokeRoundedRect(
-        cx - rw / 2,
-        cy - rh / 2,
-        rw,
-        rh,
-        Math.min(rw, rh) * 0.35,
-      );
-      g.fillStyle(0xffffff, 0.12).fillRect(
-        cx - rw * 0.3,
-        cy - rh * 0.4,
-        rw * 0.35,
-        Math.max(1, rh * 0.15),
-      );
-    }
-    // A thin amber glint.
-    g.lineStyle(1.4 * sc, 0xffc46b, 0.8).lineBetween(
-      x - 6 * sc,
-      base - h * 0.55,
-      x + 2 * sc,
-      base - h * 0.35,
     );
   }
 

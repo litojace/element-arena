@@ -18,13 +18,10 @@ const figures = COMICS.flatMap((comic) =>
   ),
 );
 
-/** Chapter 2 gets its reasons on its own branch. */
-const UNEXPLAINED = /^ch2\./;
-
 describe("a figure with no shadow", () => {
   it("says why", () => {
     const silent = figures.filter(
-      ({ where, actor }) => actor.noShadow === true && !UNEXPLAINED.test(where),
+      ({ where, actor }) => actor.noShadow === true,
     );
     expect(silent.map((f) => f.where)).toEqual([]);
   });
@@ -39,10 +36,7 @@ describe("a figure with no shadow", () => {
   it("says why on a backdrop with no ground, too", () => {
     const lost = figures.filter(
       ({ where, ground, actor }) =>
-        ground === "none" &&
-        !actor.noShadow &&
-        actor.spot.bottom >= 0 &&
-        !UNEXPLAINED.test(where),
+        ground === "none" && !actor.noShadow && actor.spot.bottom >= 0,
     );
     expect(lost.map((f) => f.where)).toEqual([]);
   });

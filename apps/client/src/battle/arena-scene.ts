@@ -33,7 +33,6 @@ import {
   skillReady,
   type Snapshot,
   STATUS_RULES,
-  TEAMUP,
   ULT_SLOT,
   type Zone,
 } from "../../../../packages/shared/src/index";
@@ -145,6 +144,7 @@ import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
+import { turnMirrorTaps } from "./turn-mirror-taps";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
 import {
   RaidCamera,
@@ -186,7 +186,9 @@ import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
 import { drawRushGems } from "./rush-gems";
+import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
 import { teamColor } from "./team-colors";
+import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
 import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
@@ -956,6 +958,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.actions = { skill: -1, dash: false, jump: false, basic: false };
     const emittedAt = performance.now();
     socket.emit("input", input);
+    if (combatActive)
+      turnMirrorTaps.send(input.seq, (tap) => socket.emit("turn-mirror", tap));
     netMeter.input(input, emittedAt);
     if (combatActive && coach.running) coach.note(input);
     // Show your own cast now (before this step's movement changes the
@@ -1247,6 +1251,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
   );
+  /** The raiders' signals, over their name plates (raid-ping-badges.ts). */
+  private pingBadges = new RaidPingBadges(
+    () => document.getElementById("game")?.parentElement ?? null,
+  );
   /** A court-wide attack's answer off a phone's screen (answer-bearing.ts). */
   private answerBearing = new AnswerBearing(
     () => document.getElementById("game")?.parentElement ?? null,
@@ -1440,6 +1448,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         this.pets.set(id, new kit.PetFollower(this, skin, id));
   }
   observeSnapshot(next: Snapshot, previous?: Snapshot) {
+    audio.observe(next, myId);
     this.requestFighters(next);
     // The match is over: tell the server how smoothly it ran here.
     if (
@@ -1591,6 +1600,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.enemyBearing.remove();
       this.allyBearings.clear();
       this.answerBearing.clear();
+      this.pingBadges.clear();
       for (const label of this.labels.values()) label.remove();
       this.labels.clear();
       for (const pet of this.pets.values()) pet.destroy();
@@ -1692,7 +1702,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           if (input.skill !== ULT_SLOT)
             legendCast(kit.fxFor(this), local, skillColorOf(local));
           this.predictCastEffect(local, skill, input);
-        }
+        } else audio.windUp(skill.id, local.id);
         castPredictor.predict(action, now);
         battlePerf.moment("skill", now);
         if (input.skill !== ULT_SLOT && !free)
@@ -2229,6 +2239,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         label.remove();
         this.labels.delete(id);
         this.positions.delete(id);
+        this.plates.delete(id);
       }
     pollPad();
     this.keepTargetLock();
@@ -2242,13 +2253,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // A predicted cast the server never confirmed (it refused) ends early.
     const refused = castPredictor.expired(performance.now());
     if (refused.length && local)
-      for (const action of refused)
+      for (const action of refused) {
+        audio.refused(action, local.character);
         if (action !== "dash" && action !== "charge")
           this.readyRig(local)?.controller.cancel(action);
+      }
     if (!state || state.phase === "lobby") {
       this.rigs.forEach((rig) => rig.setVisible(false));
       this.pets.forEach((pet) => pet.hide());
       this.labels.forEach((label) => (label.hidden = true));
+      this.pingBadges.clear();
       return;
     }
     prepareBattlePrediction();
@@ -2501,17 +2515,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         .fillRect(orb.x - 3 * s, orb.y - 10 * s, 6 * s, 20 * s)
         .fillRect(orb.x - 10 * s, orb.y - 3 * s, 20 * s, 6 * s);
     }
+    const viewer: Viewer = {
+      id: myId,
+      allied: (p) =>
+        (isTeams() || !!state!.raid) && !p.echo && teamOf(p) === myTeam,
+    };
     // 2v2 team-up: a soft link between partners standing close together.
     if (isTeams() && state.phase === "playing")
       for (const team of [0, 1]) {
-        const pair = state.players.filter(
-          (p) => teamOf(p) === team && p.hp > 0 && !p.out,
+        const pair = linkedPair(
+          viewer,
+          state.players.filter((p) => teamOf(p) === team),
         );
-        if (
-          pair.length === 2 &&
-          Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y) <=
-            TEAMUP.range
-        )
+        if (pair)
           g.lineStyle(4, teamColor(team), 0.35).lineBetween(
             pair[0].x,
             pair[0].y + 12,
@@ -2536,7 +2552,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           RUSH.goalRadius,
         );
       });
-      drawRushGems(g, state, _time, reducedMotion);
+      drawRushGems(g, state, viewer, _time, reducedMotion);
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
@@ -2678,18 +2694,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       if (serverPlayer.raidBoss) continue;
       // A climb's Echoes fade out once it ends (not frozen over the results).
       const shown = echoShown(state, serverPlayer, sampledAt);
-      // Ink Cloud: an enemy in stealth is not drawn at all, not its shadow,
-      // ring, status markers nor nameplate (owner, 18 Nov 2026: a faint
-      // outline still gave it away). You and your allies see a ghost of it.
-      if (
-        p.id !== myId &&
-        !(
-          (isTeams() || !!state.raid) &&
-          !serverPlayer.echo &&
-          teamOf(p) === myTeam
-        ) &&
-        serverPlayer.statuses.some((s) => s.kind === "stealth")
-      ) {
+      if (hiddenFrom(viewer, serverPlayer)) {
         const plate = this.labels.get(p.id);
         if (plate) setHudHidden(plate, true);
         this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0, above: 0 });
@@ -3663,6 +3668,23 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         ),
       );
     }
+    // The raiders' signals over the plates just placed.
+    this.pingBadges.update(
+      {
+        pings: state.raid?.pings ?? [],
+        time: state.time,
+        plates: this.plates,
+        bounds: {
+          top: raidCameraHudBottom * this.scale.zoom,
+          width: this.scale.width * this.scale.zoom,
+        },
+        phone: touch.enabled,
+        still: reducedMotion,
+      },
+      feelNow,
+    );
+    for (const [id, label] of this.labels)
+      label.classList.toggle("has-ping", this.pingBadges.isAbove(id));
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);
     g.lineBetween(aim.x - 15, aim.y, aim.x - 6, aim.y);

@@ -68,7 +68,7 @@ const RIDERS: ComicActor[] = (
   pose: "idle",
   facing: "left",
   echo: true,
-  noShadow: true,
+  noShadow: "in the water",
   on: "the wave",
   comes: { at: 2000, ms: 500 },
   begins: { x: RIDE_IN },
