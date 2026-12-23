@@ -221,6 +221,8 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   effect in full (shown until the loop plays, in Low Power Mode, and while
   motion is paused); `<name>-thumb.webp` (192 px, cut closer) is the skin
   strip's and the spotlight picks' picture.
+  A look its effect hides at the usual moment has its own frame
+  (`POSTER_FRAME`, `THUMB_FRAME` in `make-skin-clips.py`).
 - **Loading:** only a loop on screen plays (IntersectionObserver), the
   spotlight's loops wait with `preload="none"`, and the panel loads the
   look picked. `site.test.ts` checks every look has its loop (under 900 KB),

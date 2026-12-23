@@ -38,12 +38,24 @@ FPS = 60
 # skin's effect in full (the victory's sign, the ultimate after its flash),
 # the Classic look in the ready stance its entrance ends on.
 POSTER_AT = {"victory": 1.0, "ultimate": 0.9, "entrance": 2.6}
+# Looks whose usual moment hides them, and the frame of the first action that
+# shows them best: Shadopus fades to see-through as it steps through shadow,
+# a pillar rises in front of an Earth Goldmend's body, and a light drifts past
+# Glacelle's mouth.
+POSTER_FRAME = {
+    "shadopus-nova-vanguard": 83,
+    "shadopus-sky-pirates": 50,
+    "terradon-goldmend": 31,
+    "wombolder-goldmend": 31,
+    "glacelle-goldmend": 60,
+}
 # The strip's thumbnail is the figure standing (owner, 4 Dec: a victory's
 # poster can catch it crouched mid-move): the first action's end, where
 # every action settles back into the stance, a few frames before its last. An
 # ultimate's is taken earlier: a Mythical's crystals circle it, and at the very
 # end one passes over its mouth.
 THUMB_FROM_END = {"victory": 6, "ultimate": 55, "entrance": 6}
+THUMB_FRAME = {"glacelle-goldmend": 264}  # the lights are off its mouth
 # How much of the picture the thumbnail leaves out on each side, and less for a
 # look too big for that: Auralynx floats high, crystals on its ears; Mossloth's
 # cloud has a rainbow at its side.
@@ -55,9 +67,16 @@ BIG_THUMB_MARGIN = {
 }
 
 
-def poster_at(seg: dict) -> int:
+def poster_at(name: str, seg: dict) -> int:
     """The poster's frame, counted from the start of its action."""
+    if name in POSTER_FRAME:
+        return POSTER_FRAME[name]
     return min(seg["length"] - 1, round(POSTER_AT[seg["action"]] * FPS))
+
+
+def thumb_at(name: str, seg: dict) -> int:
+    """The thumbnail's frame, counted the same way."""
+    return THUMB_FRAME.get(name, seg["length"] - THUMB_FROM_END[seg["action"]])
 
 
 def thumb_still(name: str) -> Image.Image:
@@ -66,7 +85,7 @@ def thumb_still(name: str) -> Image.Image:
     meta = json.loads((src / "meta.json").read_text())
     seg = meta["segments"][0]
     sells_scene = meta.get("section") == "collections"
-    at = seg["start"] + (poster_at(seg) if sells_scene else seg["length"] - THUMB_FROM_END[seg["action"]])
+    at = seg["start"] + (poster_at(name, seg) if sells_scene else thumb_at(name, seg))
     return Image.fromarray(load(src, at, SIZE).astype(np.uint8))
 
 
@@ -119,7 +138,7 @@ def make(name: str):
     encode(loop, mp4)
     img = SITE / "img/skins"
     img.mkdir(parents=True, exist_ok=True)
-    still = Image.fromarray(np.clip(loop[poster_at(segments[0])], 0, 255).astype(np.uint8))
+    still = Image.fromarray(np.clip(loop[poster_at(name, segments[0])], 0, 255).astype(np.uint8))
     still.save(img / f"{name}.webp", "WEBP", quality=80, method=6)
     thumb(name, img / f"{name}-thumb.webp")
     kb = lambda p: p.stat().st_size // 1024

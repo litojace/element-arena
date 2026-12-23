@@ -84,6 +84,9 @@ The five to redo are done, on this branch only. They are painted from the
 game's own drawing, not in ChatGPT: `scripts/avatar-art/cut.ts` cuts the
 champion out of the rig and `scripts/avatar-art/paint.py` lights it and sets
 the avatar's own background, mood and props. The other 72 stay.
+Painted again from the final drawings and compared (23 December): the three
+Sunbaras are the same file, byte for byte; the two Glacelles differ only in the
+tail's outline at the bottom edge, by about a pixel. All five stay.
 
 - **Sign-up pictures:** looked at beside the 2.0 bodies: the same creatures,
   marks and colors, already round and cute. One small difference: Tidefin's
@@ -136,6 +139,36 @@ Named only; nothing deleted.
   and for no other scene.
 - `docs/store/creative-assets/*-v4.png` and `*-v7.png`: earlier rounds of v8.
 - `.coordinator-shots/plaza-model-split` (12): review pictures.
+
+## To retake once the 2.0 branch holds the new effects
+
+Read from the code on 23 December: main at c2547c10 and `claude/moves-2-0` at
+cd125028, each against 8e0a6b32, the main this branch already has.
+
+| Picture                                    | Shows a redrawn effect? | Retake | Time                                    |
+| ------------------------------------------ | ----------------------- | ------ | --------------------------------------- |
+| Skin loops, posters, thumbnails (97 looks) | No                      | 0      | About 1.7 h if all 97 were filmed again |
+| Dens (8)                                   | No: nothing is worn     | 0      | Under a minute                          |
+| Ways to play (4 modes, 24 files)           | Yes: moves, ultimates   | All    | Not measured; not made for 2.0 yet      |
+| Raids (7 fights, 28 files)                 | Yes: moves, ultimates   | All    | Not measured; not made for 2.0 yet      |
+| README (15) and the website's phone (8)    | Yes: fights and screens | All    | Not measured; not made for 2.0 yet      |
+
+Why no loop changes:
+
+- **Entrances and victories** (main: 17 entrances and 17 victories redrawn): a
+  loop plays the champion's own moves (`animation/champion-moves.ts`), which
+  neither branch changed. One loop wears a piece, `borealis-victory`, and its
+  scene (`signature/sky-curtain.ts`) is the same on both.
+- **Auras** (main: 13 redrawn): no fighter in a loop wears one.
+- **Shadows** (#1616): only in a fight. The fitting room's (`ground.ts`) is the
+  same.
+- **Ultimates and moves** (`skill-fx/`, `ultimate-fx/`): a Mythical's loop plays
+  its skin's own Stage III effect (`skins/skin-fx.ts`, `skins/goldmend-fx.ts`),
+  not the skill's. Neither branch changed how those draw.
+- **The renderer** (`graphics-render.ts`) changed on both to cost less. It means
+  to draw the same shapes; not compared in pictures. Film
+  `borealis-victory` and one Goldmend look on the 2.0 branch and compare them
+  with these before the switch: about 2 minutes.
 
 ## The order
 
