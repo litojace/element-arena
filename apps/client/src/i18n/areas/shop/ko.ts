@@ -924,7 +924,8 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trailblazer-aura": "개척자 오라",
   "shop.reward.trailblazer-aura.text": "나침반 불꽃이 발밑을 돌아요",
   "shop.reward.meteor-finale": "유성 피날레",
-  "shop.reward.meteor-finale.text": "별똥별 세 개가 축하 주변에서 팡",
+  "shop.reward.meteor-finale.text":
+    "별똥별 세 개가 바닥에 떨어져 불꽃이 튀어요",
   "shop.reward.champion-laurel": "챔피언 월계관",
   "shop.reward.champion-laurel.text": "로열 블루 문장을 감싼 금빛 월계수",
   "shop.reward.astral-aura": "별의 오라",
@@ -951,21 +952,35 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura": "오로라 오솔길 오라",
   "shop.reward.season-aura.text": "도는 다이아와 두 색의 빛 고리",
   "shop.reward.season-aurora-entrance": "오로라 오솔길 등장",
-  "shop.reward.season-entrance.text": "이번 시즌의 별이 쏟아지는 가운데 등장",
+  "shop.reward.season-aurora-entrance.text":
+    "별들이 눈 덮인 오솔길을 굴러 내려와 발밑에 멈춰요",
   "shop.reward.season-aurora-victory": "오로라 오솔길 피날레",
-  "shop.reward.season-victory.text": "별똥별 별자리",
+  "shop.reward.season-aurora-victory.text":
+    "별들이 오로라 꼬리를 가진 여우로 변해요",
   "shop.reward.season-ember-frame": "불씨 축제 프레임",
   "shop.reward.season-ember-aura": "불씨 축제 오라",
   "shop.reward.season-ember-entrance": "불씨 축제 등장",
+  "shop.reward.season-ember-entrance.text":
+    "별똥별이 날아들어 등 뒤의 축제 모닥불이 활활 타올라요",
   "shop.reward.season-ember-victory": "불씨 축제 피날레",
+  "shop.reward.season-ember-victory.text":
+    "불새가 숯불에서 날아올라 날개를 활짝 펴요",
   "shop.reward.season-tide-frame": "조수 항해 프레임",
   "shop.reward.season-tide-aura": "조수 항해 오라",
   "shop.reward.season-tide-entrance": "조수 항해 등장",
+  "shop.reward.season-tide-entrance.text":
+    "파도가 등 뒤에서 종이배를 들어 올려요",
   "shop.reward.season-tide-victory": "조수 항해 피날레",
+  "shop.reward.season-tide-victory.text":
+    "별로 이루어진 고래가 바로 뒤에서 뛰어올라요",
   "shop.reward.season-astral-frame": "별빛 카니발 프레임",
   "shop.reward.season-astral-aura": "별빛 카니발 오라",
   "shop.reward.season-astral-entrance": "별빛 카니발 등장",
+  "shop.reward.season-astral-entrance.text":
+    "팝콘 수레가 별을 한 통 가득 튀겨 줘요",
   "shop.reward.season-astral-victory": "별빛 카니발 피날레",
+  "shop.reward.season-astral-victory.text":
+    "옆에 있는 대관람차에 별이 하나씩 켜져요",
   "shop.reward.void-frame": "공허의 기사 프레임",
   "shop.reward.void-frame.text":
     "흑강철, 보라 룬, 교차한 검. 공허의 기사 16개를 모두 모아요",
@@ -1163,7 +1178,7 @@ const lines: Lines<typeof shop> = {
     "꼭 맞게 쌓은 돌, 복슬복슬한 양털 뭉치, 호박 결정 세 개. 돌양털 골짜기에서 왔어요. 스토리 모드에서만 받을 수 있어요",
   "shop.reward.trails-end-entrance": "오솔길 끝 등장",
   "shop.reward.trails-end-entrance.text":
-    "바위가 쿵 떨어져 복슬복슬한 양털로 터지고 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",
+    "바위가 쿵 떨어져 쩍 갈라지면 복슬복슬한 양털이 가득, 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",
   "shop.title.weekend-champion": "주말 챔피언",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",
