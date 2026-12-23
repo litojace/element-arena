@@ -11,9 +11,9 @@ import {
 } from "../../packages/shared/src/party-wins";
 import { RAID_BOSSES } from "../../packages/shared/src/raid";
 
-// Wins with a friend (migration 20261223120000): who is paid and why, once a
+// Wins with a friend (migration 20261223150000): who is paid and why, once a
 // day, what the wins unlock, and the wins from before it.
-const MIGRATION = "20261223120000_party_wins.sql";
+const MIGRATION = "20261223150000_party_wins.sql";
 const migration = (f: string) => readFile(`supabase/migrations/${f}`, "utf8");
 const id = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -244,6 +244,38 @@ describe("the first win of the day with a friend", () => {
     ]);
     expect(Object.keys(answer)).toEqual([ana]);
     expect(answer[ana].outcome).toBe("no-friend");
+  });
+  it("skips an account deleted mid-fight and pays the friends who stay", async () => {
+    await daysPass(1);
+    const deleted = "99999999-0000-4000-8000-000000000099";
+    const answer = await win(14, [ana, bo, deleted]);
+    expect(Object.keys(answer).sort()).toEqual([ana, bo].sort());
+    expect(answer[ana].outcome).toBe("paid");
+    expect(answer[bo].outcome).toBe("paid");
+  });
+  it("holds everyone's account until the win is saved", async () => {
+    // Ana and Dee are no friends, so nothing else locks their profiles.
+    await db.exec("reset role;begin");
+    try {
+      await db.query("select public.arena_record_party_win($1::jsonb)", [
+        JSON.stringify({
+          runId: "15151515-0000-4000-8000-000000000015",
+          kind: "raid",
+          boss: "tidewyrm",
+          players: [ana, dee].map((accountId) => ({
+            accountId,
+            tookPart: true,
+          })),
+        }),
+      ]);
+      const held = await db.query(
+        `select id from public.arena_profiles
+          where xmax = pg_current_xact_id()::xid order by id`,
+      );
+      expect(held.rows).toEqual([ana, dee].sort().map((id) => ({ id })));
+    } finally {
+      await db.exec("rollback");
+    }
   });
   it("gives every outcome a name the client knows", async () => {
     const source = await migration(MIGRATION);

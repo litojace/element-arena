@@ -10,7 +10,7 @@ nothing: no solo reward, title or path changed, and no content needs a party.
 The rules and numbers are in `packages/shared/src/party-wins.ts`
 (`PARTY_WIN`, `PARTY_WIN_REWARDS`). The game server works out who took part
 (`apps/server/src/party-wins.ts`, `fight-work.ts`); the database decides who
-is paid, once, and why (migration `20261223120000_party_wins.sql`). The
+is paid, once, and why (migration `20261223150000_party_wins.sql`). The
 client only shows it.
 
 ## Who counts

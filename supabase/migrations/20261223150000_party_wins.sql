@@ -1,5 +1,5 @@
 -- Winning a raid or a Spire floor with a friend (docs/party-wins.md). Run
--- after 20261221120000_story_items.sql. Safe to run again.
+-- after 20261223130000_deleted_mid_fight.sql. Safe to run again.
 --
 --   - arena_party_wins: one row for each run a player won with a friend, a
 --     day. It keeps how many friends, never who. Deleting an account removes
@@ -126,6 +126,11 @@ begin
      or jsonb_array_length(p->'players') not between 2 and 4 then
     raise exception 'Party win %: invalid party', k;
   end if;
+  -- Someone can delete their account just now: the lock makes the deletion
+  -- wait for this save, or this save find them gone and skip them.
+  perform 1 from public.arena_profiles
+    where id in (select (x->>'accountId')::uuid from jsonb_array_elements(p->'players') x)
+    order by id for key share;
   for me in
     with party as (
       select distinct on (pr.id) pr.id, pr.guest, coalesce((x->>'tookPart')::boolean, false) as took_part
