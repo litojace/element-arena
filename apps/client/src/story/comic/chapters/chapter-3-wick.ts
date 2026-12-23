@@ -153,7 +153,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
   place: { after: "c3-s1" },
   element: "shadow",
   kicker: "story.ch3.kicker",
-  title: "story.ch3.wick.title",
+  title: "story.ch3.wickLit.title",
   pages: [
     {
       id: "catches",
