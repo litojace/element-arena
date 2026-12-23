@@ -21,7 +21,7 @@ const itsEcho: ComicActor = {
   pose: "idle",
   facing: "down",
   mood: "focus",
-  echo: true,
+  echo: "dense",
   afloat: true,
   noShadow: true,
   spot: { x: 65, bottom: 36, height: 34.5 },
