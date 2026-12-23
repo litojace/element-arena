@@ -113,7 +113,8 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   `themes/poster/vietnamese.css` under `:lang(vi)`). The language specs run
   `expectMarksWhole` (`tests/visual/marks-cut.ts`) on each Vietnamese
   screen: it finds a cut mark by its pixels, which `scrollHeight` never
-  sees. Ink on the edge of a neighbour's letters doesn't count: CI's
+  sees. A player's name can be Vietnamese in any language, so its box has
+  the room without `:lang(vi)` (`tests/visual/vietnamese-names.spec.ts`). Ink on the edge of a neighbour's letters doesn't count: CI's
   Chromium can draw a heading's letter one pixel aside while the box under
   it is lifted. A box behind something solid (the Lobby's open seat under
   an open comic or panel) is not judged: its words don't show, and what
