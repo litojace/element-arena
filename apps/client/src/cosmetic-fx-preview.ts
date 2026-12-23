@@ -336,6 +336,23 @@ const onScreen = new IntersectionObserver((entries) => {
   }
 });
 
+/**
+ * How many pictures of its own a boss frame may move beside its still art
+ * (PARTS in scripts/boss-frames/css.mjs). boss-frames.css says what each one
+ * shows at each star level; one with nothing to show is not displayed.
+ */
+export const FRAME_PARTS = 4;
+function addFrameParts(el: HTMLElement) {
+  if (el.querySelector(":scope > .frame-part")) return;
+  for (let part = 1; part <= FRAME_PARTS; part++) {
+    const layer = document.createElement("i");
+    layer.className = "frame-part";
+    layer.dataset.part = String(part);
+    layer.setAttribute("aria-hidden", "true");
+    el.append(layer);
+  }
+}
+
 function attach(el: HTMLElement) {
   const id = el.dataset.cosmetic;
   if (!id || el.dataset.fxReady === id) return;
@@ -352,6 +369,7 @@ function attach(el: HTMLElement) {
       fx.setAttribute("aria-hidden", "true");
       el.append(fx);
     }
+  if (slot === "frame" && id in RAID_COSMETICS) addFrameParts(el);
   const kind: Kind | undefined =
     slot === "aura" || slot === "entrance" || slot === "victory"
       ? slot
@@ -424,7 +442,7 @@ export function watchCosmeticPreviews(root: HTMLElement = document.body) {
           // A reused thumbnail switched item: rebuild its effect.
           if (el.dataset.fxReady !== el.dataset.cosmetic) {
             el.querySelectorAll(
-              ":scope > .fx-live, :scope > .tier-fx, :scope > .tier-glow",
+              ":scope > .fx-live, :scope > .tier-fx, :scope > .tier-glow, :scope > .frame-part",
             ).forEach((n) => n.remove());
             const live = lives.get(el);
             if (live) release(live);
