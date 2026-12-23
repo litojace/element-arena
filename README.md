@@ -54,3 +54,4 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 - `24-edges-and-echo/edges-before-after.png`: the three places the edge rule changed (the opening's hole, Go away's front row, the sprout's close view), Vietnamese, before and after. At the hole Wombolder is also a little smaller, so no bubble covers its ears.
 - `24-edges-and-echo/what-an-echo-is-vi-en.png`: Plan A's last two pages, where Wombolder says what an Echo is, Vietnamese and English at 667x375.
 - `24-edges-and-echo/the-swing-every-frame.jpg`: the two swinging together on the last page, 30 frames a second (844x390). They swing twice since.
+- `24-edges-and-echo/echo-look.png`: how an Echo looks in the comics, before and now (3e200fe74), in the cave and in daylight, and how it looks in a real Spire fight. (`what-an-echo-is-vi-en.png` shows the two pages with the look before.)
