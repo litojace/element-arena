@@ -352,7 +352,13 @@ for (const size of [
                   }),
                 );
               expect(controls.y).toBeGreaterThanOrEqual(hud.y + hud.height);
-              for (const obstacle of obstacles) {
+              // On a screen bigger than a phone's, Prismell's two buttons
+              // stand round Dash: their shared box holds a part of it, so
+              // each is checked by itself (adaptive-controls.spec.ts).
+              const arc = await panel.evaluate(
+                (e) => !!e.closest(".touch-context.is-arc"),
+              );
+              for (const obstacle of arc ? [] : obstacles) {
                 const overlaps =
                   controls.x < obstacle.x + obstacle.width - 1 &&
                   controls.x + controls.width > obstacle.x + 1 &&
@@ -371,7 +377,8 @@ for (const size of [
                   aim = await box(page, ".touch-buttons [data-aim]");
                 expect(Math.abs(controls.x - slot.x)).toBeLessThanOrEqual(1);
                 expect(Math.abs(controls.y - slot.y)).toBeLessThanOrEqual(1);
-                expect(slot.x + slot.width).toBeLessThanOrEqual(aim.x);
+                if (!arc)
+                  expect(slot.x + slot.width).toBeLessThanOrEqual(aim.x);
               }
               expect(controls.x).toBeGreaterThanOrEqual(0);
               expect(controls.x + controls.width).toBeLessThanOrEqual(

@@ -88,6 +88,7 @@ import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
   drawCollectionVictory,
+  hasOwnFinale,
   playCollectionEntrance,
 } from "../skins/collection-fx";
 
@@ -1823,7 +1824,12 @@ export class FighterRig {
         shape: "star",
       });
     }
-    if (state === "victory" && t < 1.2 && this.chance(18, dt)) {
+    if (
+      state === "victory" &&
+      t < 1.2 &&
+      !hasOwnFinale(pose.look?.victory) &&
+      this.chance(18, dt)
+    ) {
       const a = Math.random() * Math.PI * 2;
       this.emit({
         x: x + Math.cos(a) * 10 * sc,
@@ -1902,7 +1908,17 @@ export class FighterRig {
     // An entrance that draws as well (Rainbow's arch), behind the fighter;
     // what lies on the ground's near half (a season's ring) in front of it.
     if (state === "wave" && pose.look?.entrance)
-      drawCollectionEntrance(under, pose.look.entrance, x, floor, sc, t, g);
+      drawCollectionEntrance(
+        under,
+        pose.look.entrance,
+        x,
+        floor,
+        sc,
+        t,
+        g,
+        this.groundFlat,
+        pose.plain,
+      );
     if (state === "victory" && pose.look?.victory)
       drawCollectionVictory(
         g,
@@ -1916,6 +1932,8 @@ export class FighterRig {
         t,
         dt,
         this.fxState !== "victory",
+        this.groundFlat,
+        pose.plain,
       );
     this.fxState = state;
     // ---- Update and draw particles.

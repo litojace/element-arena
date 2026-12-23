@@ -11,7 +11,7 @@ import { lookShown, openHub } from "./helpers";
  * - the screen is built once: nothing is rebuilt after it opened;
  * - the page's layout is read a few dozen times at most (each read after a
  *   change makes the browser lay the page out again then and there), and
- *   it is laid out only a few times;
+ *   it is laid out only a few times, by script or in frames of its own;
  * - no canvas is made again for the screen (the Roster's portraits);
  * - and on a 4× slowed CPU no frame of the open does more than
  *   LONG_FRAME_MS of the page's own work: its script, and drawing the frame
@@ -72,8 +72,21 @@ const PROBE = () => {
   const runs = [once(), once(), once()].sort((a, b) => a - b);
   return Math.round(runs[1]);
 };
-/** Layouts in the 1.5 s after a tap (the open, its entrance, settling). */
-const MAX_LAYOUTS = 12;
+/**
+ * Layouts the page's script forced in the 1.5 s after a tap: it read a size
+ * or a position after a change, and the browser laid the page out then and
+ * there. As many on a fast page as on a slow one: 1 to 6 (22 Dec 2026).
+ */
+const MAX_FORCED_LAYOUTS = 8;
+/**
+ * Layouts of the frames themselves, at most one each, past one for every
+ * piece that pops in (popIns). When a pop-in ends its box is laid out once
+ * more, a small part of the page: each in a frame of its own on a fast page,
+ * several in one on a slow one. Counted with the forced ones under one limit
+ * of 12, the Shop's eleven pop-ins read 11 on a busy machine and 15 on a free
+ * one, with the same code (22 Dec 2026).
+ */
+const MAX_FRAME_LAYOUTS = 4;
 /**
  * Reads of the page's layout (sizes, positions, scroll) in those 1.5 s.
  * The Shop read 53–55 and Missions 41–44 before their screens stopped
@@ -373,10 +386,55 @@ const watchRequests = (page: Page) =>
     };
   });
 
-async function layouts(cdp: CDPSession) {
-  const { metrics } = await cdp.send("Performance.getMetrics");
-  return metrics.find((m) => m.name === "LayoutCount")!.value;
+/** A layout in the browser's trace: with a script's stack, it was forced. */
+interface LayoutEvent {
+  name: string;
+  args: { beginData?: { frame?: string; stackTrace?: unknown[] } };
 }
+/** Record the page's layouts; the function returned stops and counts them. */
+async function watchLayouts(cdp: CDPSession) {
+  // An SVG picture is laid out too, in a document of its own: not the page's.
+  const { frameTree } = await cdp.send("Page.getFrameTree");
+  const seen: LayoutEvent[] = [];
+  const take = (e: { value: unknown[] }) =>
+    seen.push(
+      ...(e.value as LayoutEvent[]).filter(
+        ({ name, args }) =>
+          name === "Layout" && args.beginData?.frame === frameTree.frame.id,
+      ),
+    );
+  cdp.on("Tracing.dataCollected", take);
+  await cdp.send("Tracing.start", {
+    traceConfig: {
+      includedCategories: [
+        "devtools.timeline",
+        "disabled-by-default-devtools.timeline.stack",
+      ],
+    },
+  });
+  return async () => {
+    const complete = new Promise<void>((done) =>
+      cdp.once("Tracing.tracingComplete", () => done()),
+    );
+    await cdp.send("Tracing.end");
+    await complete;
+    cdp.off("Tracing.dataCollected", take);
+    const forced = seen.filter((e) => e.args.beginData?.stackTrace?.length);
+    return { forced: forced.length, inFrames: seen.length - forced.length };
+  };
+}
+/** The pieces of the open screen that pop in: animations that end. */
+const popIns = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.getAnimations().filter((a) => {
+        const effect = a.effect as KeyframeEffect | null;
+        return (
+          !!effect?.target?.closest(".ui-panel") &&
+          Number.isFinite(effect.getComputedTiming().endTime)
+        );
+      }).length,
+  );
 /**
  * Closed at the start of a frame, just after one was drawn. On a slow
  * runner a frame can wait a long time to be drawn, and a close that came
@@ -467,7 +525,7 @@ async function measure(
     c.openedAt = performance.now();
     c.on = true;
   });
-  const before = await layouts(cdp);
+  const layouts = await watchLayouts(cdp);
   const openAt = Date.now();
   // When the open's tap or click really came: Playwright may wait a while
   // for the button to hold still first on a slowed page.
@@ -500,8 +558,9 @@ async function measure(
     );
   });
   await panel.open(page);
+  const entrances = await popIns(page);
   await page.waitForTimeout(SETTLE_MS);
-  const laidOut = (await layouts(cdp)) - before;
+  const laidOut = { ...(await layouts()), entrances };
   const counted = await page.evaluate((stills) => {
     const c = (window as any).__count;
     c.on = false;
@@ -572,15 +631,51 @@ test("an open is judged by its own work, not by how long its frames last", () =>
   expect(openFrames(around, 81900, SETTLE_MS).work).toBe(168);
 });
 
+// The counter itself: were the browser's trace to change, it would count
+// none and every screen would pass.
+test("a layout the script forces is told from a frame's own", async ({
+  page,
+}) => {
+  const picture = encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><path d="M0 0h9v9z"/></svg>',
+  );
+  await page.setContent(`<div id="box">box</div>`);
+  const cdp = await page.context().newCDPSession(page);
+  const layouts = await watchLayouts(cdp);
+  await page.evaluate(async (src) => {
+    const box = document.getElementById("box")!;
+    const frame = () => new Promise((next) => requestAnimationFrame(next));
+    await frame();
+    for (let i = 1; i <= 5; i++) {
+      box.style.width = `${i * 10}px`;
+      void box.offsetWidth;
+    }
+    for (let i = 1; i <= 3; i++) {
+      await frame();
+      box.style.width = `${100 + i * 10}px`;
+    }
+    await frame();
+    // Pictures are laid out in documents of their own.
+    const picture = new Image();
+    picture.src = src;
+    await picture.decode();
+    document.createElement("canvas").getContext("2d")!.drawImage(picture, 0, 0);
+    await frame();
+  }, `data:image/svg+xml,${picture}`);
+  expect(await layouts()).toEqual({ forced: 5, inFrames: 3 });
+});
+
 /**
  * A check of the check: PANEL_OPEN_HEAVY=<screen>:<kind>[,…] (for example
- * spire:script,raids:layout) makes that screen's repeat open do too much,
+ * spire:script,shop:reads) makes that screen's repeat open do too much,
  * as a screen that started doing too much again would. The test must then
  * fail on it.
  * - script: HEAVY_MS of the page's script on the tap;
  * - layout: HEAVY_ROWS rows of text added as the next frame is drawn
  *   (requestAnimationFrame), which it must style and lay out: work in
- *   drawing the frame, not in script.
+ *   drawing the frame, not in script;
+ * - reads: HEAVY_READS changes on the tap, each with its size read back;
+ * - frames: a box that changes its size in every frame of the settle.
  */
 const HEAVY = new Map<string, string>(
   (process.env.PANEL_OPEN_HEAVY ?? "")
@@ -593,9 +688,17 @@ const HEAVY = new Map<string, string>(
 );
 const HEAVY_MS = LONG_FRAME_MS;
 const HEAVY_ROWS = 8000;
+const HEAVY_READS = MAX_FORCED_LAYOUTS;
 const slowNextOpen = (page: Page, kind: string) =>
   page.evaluate(
-    ({ kind, ms, rows }) => {
+    ({ kind, ms, rows, reads, settle }) => {
+      const box = () => {
+        const heavy = document.createElement("div");
+        heavy.id = "heavy-open";
+        heavy.style.cssText = "position:fixed;left:0;top:0;height:1px";
+        document.body.append(heavy);
+        return heavy;
+      };
       document.addEventListener(
         "click",
         () => {
@@ -617,12 +720,35 @@ const slowNextOpen = (page: Page, kind: string) =>
             return;
           }
           const t = performance.now();
+          if (kind === "reads") {
+            const heavy = box();
+            for (let i = 1; i <= reads; i++) {
+              heavy.style.width = `${i}px`;
+              void heavy.offsetWidth;
+            }
+            return;
+          }
+          if (kind === "frames") {
+            const heavy = box();
+            const grow = () => {
+              heavy.style.width = `${performance.now() - t}px`;
+              if (performance.now() - t < settle) requestAnimationFrame(grow);
+            };
+            grow();
+            return;
+          }
           while (performance.now() - t < ms);
         },
         { capture: true, once: true },
       );
     },
-    { kind, ms: HEAVY_MS, rows: HEAVY_ROWS },
+    {
+      kind,
+      ms: HEAVY_MS,
+      rows: HEAVY_ROWS,
+      reads: HEAVY_READS,
+      settle: SETTLE_MS,
+    },
   );
 
 test("a screen opened again shows what it had: no new requests, no rebuild, no long frame", async ({
@@ -693,7 +819,6 @@ test("a screen opened again shows what it had: no new requests, no rebuild, no l
       .toBe(true)
       .catch(() => undefined);
     const cdp = await context.newCDPSession(page);
-    await cdp.send("Performance.enable");
     const results: Record<string, unknown> = {};
     for (const panel of PANELS) {
       // The server says records changed (after a match, a raid, a
@@ -738,10 +863,16 @@ test("a screen opened again shows what it had: no new requests, no rebuild, no l
         again.canvases,
         `${panel.name}: canvases made on a repeat open`,
       ).toBe(0);
+      const { forced, inFrames, entrances } = again.laidOut;
+      const reopened = `on a repeat open, ${again.openAt - first.closedAt} ms after the first closed`;
       expect(
-        again.laidOut,
-        `${panel.name}: layouts on a repeat open, ${again.openAt - first.closedAt} ms after the first closed`,
-      ).toBeLessThanOrEqual(MAX_LAYOUTS);
+        forced,
+        `${panel.name}: layouts its script forced ${reopened}`,
+      ).toBeLessThanOrEqual(MAX_FORCED_LAYOUTS);
+      expect(
+        inFrames,
+        `${panel.name}: frames that laid the page out ${reopened}, with ${entrances} pieces popping in`,
+      ).toBeLessThanOrEqual(entrances + MAX_FRAME_LAYOUTS);
       expect(
         again.reads,
         `${panel.name}: layout reads on a repeat open`,

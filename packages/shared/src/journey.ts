@@ -113,8 +113,8 @@ export function playerLevel(xp: number) {
 /**
  * Each season's look: `color` and `accent` for its pieces, `dark` for its
  * backdrops and ink, and `entrance` and `entranceCore` for its entrance's
- * first colour and the hot core of its stars and ring of light, which must
- * read on light courts as well.
+ * first colour and the hot core of its stars, which must read on light
+ * courts as well.
  */
 export const SEASON_THEMES = {
   aurora: {
@@ -124,6 +124,8 @@ export const SEASON_THEMES = {
     dark: "#25364d",
     entrance: "#9ff3d8",
     entranceCore: "#f2fff9",
+    entranceText: "Stars roll down snowy trails and stop at your feet",
+    victoryText: "Stars turn into a fox with a northern-lights tail",
   },
   ember: {
     name: "Ember Festival",
@@ -135,6 +137,8 @@ export const SEASON_THEMES = {
     // peach, then a plain orange, melted into the wood).
     entrance: "#ff6a1f",
     entranceCore: "#ffd23f",
+    entranceText: "Falling stars feed a festival bonfire behind you",
+    victoryText: "A firebird rises from the coals and spreads its wings",
   },
   tide: {
     name: "Tidal Voyage",
@@ -143,6 +147,8 @@ export const SEASON_THEMES = {
     dark: "#20354d",
     entrance: "#86deff",
     entranceCore: "#f0fbff",
+    entranceText: "A wave lifts a paper boat up behind you",
+    victoryText: "A whale made of stars leaps right behind you",
   },
   astral: {
     name: "Astral Carnival",
@@ -151,6 +157,8 @@ export const SEASON_THEMES = {
     dark: "#302a50",
     entrance: "#d2b0ff",
     entranceCore: "#fff3fd",
+    entranceText: "A popcorn cart pops you a whole tub of stars",
+    victoryText: "A Ferris wheel lights up beside you, star by star",
   },
 } as const;
 export type SeasonTheme = keyof typeof SEASON_THEMES;
@@ -201,7 +209,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "meteor-finale",
     "Meteor finale",
     "victory",
-    "Three falling stars burst around your celebration",
+    "Three falling stars hit the floor and shoot up sparks",
   ),
   rewardItem(
     "champion-laurel",
@@ -296,7 +304,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
     `season-${theme}-entrance`,
     `${p.name} entrance`,
     "entrance",
-    "Arrive in a fall of this season’s stars",
+    p.entranceText,
     p.entrance,
     p.accent,
   ),
@@ -304,7 +312,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
     `season-${theme}-victory`,
     `${p.name} finale`,
     "victory",
-    "A constellation of falling stars",
+    p.victoryText,
     p.color,
     p.accent,
   ),
@@ -407,7 +415,7 @@ export const STORY_ENTRANCE = rewardItem(
   "trails-end-entrance",
   "Trail's End entrance",
   "entrance",
-  "A boulder thuds down, bursts into fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
+  "A boulder thuds down, cracks open on a heap of fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
   "#f6eedb",
   "#ffb43a",
 );
