@@ -19,6 +19,8 @@ import {
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
+import { isGuest } from "./cast";
+import { holdsSomething } from "./cast/holds-something";
 import { ComicRigGame } from "./comic-rig-game";
 import type { ComicBackdrop } from "./backdrops";
 import {
@@ -57,6 +59,10 @@ export const ordersOf = (comic: Comic, you: ComicYou) =>
     ),
   );
 
+/** Whether what it has takes the hands its own look holds something in. */
+const putsAway = ({ who, has }: ComicActor) =>
+  !!has?.fillsHands && who !== "you" && !isGuest(who) && holdsSomething(who);
+
 /** Each actor as a pose order: "you" becomes your champion and skin. */
 export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
   const mine = a.who === "you";
@@ -71,7 +77,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
       ...a.turns.map((turn) => turn.facing),
     ],
     shell: a.shell ?? false,
-    emptyHands: a.emptyHands,
+    emptyHands: a.emptyHands || putsAway(a),
     silhouette: a.silhouette,
     light: a.light,
     grips: a.grips,

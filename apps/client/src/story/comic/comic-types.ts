@@ -81,6 +81,9 @@ export interface ThingInHand {
   tilt?: number;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** It takes the hands of who has it: what a champion's own look holds is
+   *  put away meanwhile, or that would lie over it. Not "you" (your skin). */
+  fillsHands?: true;
 }
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */
@@ -197,9 +200,10 @@ export interface ComicActor {
   leaves?: { at: number; ms: number };
   /**
    * An Echo: see-through, as one figure, in the violet it has in a fight
-   * (figure-wash.ts).
+   * (figure-wash.ts). "dense": less see-through, before a wall whose lines
+   * would cross its face.
    */
-  echo?: boolean;
+  echo?: boolean | "dense";
   /**
    * Somebody's copy of it that is no Echo (Inkpurr's, chapter 3):
    * see-through, in its own colours.
