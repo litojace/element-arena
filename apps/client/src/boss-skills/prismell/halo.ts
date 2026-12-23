@@ -2,7 +2,7 @@
 // a beat, and come down as a ring of glass. They leave its gap open all along.
 import { PRISMATAIL } from "../../../../../packages/shared/src/raid-prismatail";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
-import { clearsAt, leftOf } from "../kit/aftermath";
+import { clearsAt, goneBy, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -10,7 +10,10 @@ import type { Throw } from "../kit/thrown";
 import { breaks, drawPanes, drawSplinters, drawTeeth, lit } from "./glass";
 import { deep, GLASS, SPECTRUM } from "./palette";
 
-export const HALO_LIFE = 1.35;
+/** Its crystals start to go this long after they strike, or stand there as if
+ * they still hurt (s). */
+const CLEARS = 0.3;
+export const HALO_LIFE = goneBy(CLEARS) + 0.08;
 const { width: BAND, gap: GAP } = PRISMATAIL.halo;
 /** How far out the ring starts from where it lands (raid-prismatail-art.ts). */
 const CLOSES = 170;
@@ -63,7 +66,7 @@ export function drawHalo(stage: Stage, hit: Landing<{ glass: Throw[] }>) {
   const { cast, age, kept, warning } = hit,
     gap = warning?.gapAngle ?? 0,
     seed = cast.id * 29,
-    left = leftOf(age, Math.min(0.7, clearsAt(hit, stage.state)));
+    left = leftOf(age, Math.min(CLEARS, clearsAt(hit, stage.state)));
   if (age < 0.6)
     drawPanes(
       stage,

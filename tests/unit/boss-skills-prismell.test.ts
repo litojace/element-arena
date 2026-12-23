@@ -8,6 +8,7 @@ import { drawEclipse } from "../../apps/client/src/boss-skills/prismell/eclipse"
 import { drawFan } from "../../apps/client/src/boss-skills/prismell/fan";
 import {
   drawHalo,
+  HALO_LIFE,
   haloWarning,
 } from "../../apps/client/src/boss-skills/prismell/halo";
 import {
@@ -171,6 +172,22 @@ describe.each([false, true])("on Low: %s", (low) => {
       for (const { x, y } of round)
         expect(off(Math.atan2(y - 450, x - 800), 1)).toBeGreaterThan(gap);
     }
+  });
+  it("the halo's crystals start to go soon after the hit and are soon gone", () => {
+    const standing = (age: number) =>
+      named(
+        pictured(low, { boss }, (stage) =>
+          drawHalo(
+            stage,
+            landing("halo-crush", age, { radius: 240 }, { gapAngle: 1 }),
+          ),
+        ),
+        "teeth",
+      );
+    expect(standing(0.25).length).toBeGreaterThan(4);
+    for (const { alpha } of standing(0.55)) expect(alpha).toBeLessThan(0.75);
+    expect(standing(0.8)).toEqual([]);
+    expect(HALO_LIFE).toBeLessThanOrEqual(0.81);
   });
   it("the eclipse's light reaches the edge of its circle and stops", () => {
     const { corners } = panes(low, (stage) =>

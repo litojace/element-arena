@@ -43,7 +43,9 @@ const COMES = 0.12,
 const HANDS_OVER = 0.1;
 /** A strike is held this long, then gives way to what is left (s). */
 const HOLDS = 0.3,
-  MELTS = 0.2;
+  MELTS = 0.3;
+/** The share of that in which only what is left comes up, over the strike. */
+const COVERS = 0.25;
 
 /** The stage at `show`, a part of the boss's own body on it at `body`. */
 const heldStage = (stage: Stage, show: number, body: number, at?: number) => {
@@ -68,8 +70,8 @@ export function play<T extends { age: number; warned?: number }>(
   const show = swell(it.age, life, COMES, GOES);
   if (held === false || it.age >= life) return;
   const melted = over === undefined ? 0 : clamp((it.age - HOLDS) / MELTS),
-    // The one comes up over the other before that goes: nothing shows through.
-    stays = 1 - smooth(melted * 2 - 1),
+    // The one comes up over the other before that is gone: little shows through.
+    stays = 1 - smooth((melted - COVERS) / (1 - COVERS)),
     strike = show * stays,
     body = joins ? smooth((life - it.age) / GOES) * stays : strike,
     after = show * smooth(melted * 2);

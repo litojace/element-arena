@@ -8,11 +8,13 @@ import { drawCragmuffSkills } from "../../apps/client/src/boss-skills/cragmuff";
 import { drawInkpurrSkills } from "../../apps/client/src/boss-skills/inkpurr";
 import {
   faded,
+  play,
   playMoment,
   STILL_MOMENT,
 } from "../../apps/client/src/boss-skills/kit/calm";
 import { Landings } from "../../apps/client/src/boss-skills/kit/landings";
 import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
+import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import { Vanished } from "../../apps/client/src/boss-skills/kit/vanished";
 import { drawLumiwickSkills } from "../../apps/client/src/boss-skills/lumiwick";
 import { drawPrismellSkills } from "../../apps/client/src/boss-skills/prismell";
@@ -65,7 +67,7 @@ const LANDS = 10,
   STEP = 1 / 30,
   /** It holds its strike this long, and by then it is over (s after the hit). */
   STRUCK = 0.3,
-  OVER = 0.5;
+  OVER = 0.6;
 
 /** What an attack puts up in each frame from its warning to its end. */
 function played(
@@ -261,7 +263,7 @@ it.each([
   { boss: "grumblecrag", draw: drawCragmuffSkills, kind: "twin-slam" },
   { boss: "somnara", draw: drawSnoozakuSkills, kind: "falling-stars" },
 ] as const)(
-  "$kind has gone cold half a second on, with Reduce motion",
+  "$kind has gone cold soon after, with Reduce motion",
   ({ boss, draw, kind }) => {
     const after = played(boss, draw, kind, true).filter(
       (f) => f.time > LANDS + OVER,
@@ -278,6 +280,29 @@ it.each([
     expect(after[0].placed.length).toBeGreaterThan(0);
   },
 );
+it("lets a strike fade over a quarter of a second, never switch off", () => {
+  const shown: { age: number; show: number }[] = [];
+  for (let age = 0; age < 1.2; age += STEP) {
+    let show = 0;
+    play(
+      { calm: true, still: (k: number) => ({ show: k }) } as unknown as Stage,
+      { age },
+      1.25,
+      0.2,
+      (stage, { age: held }) => {
+        if (held === 0.2) show = (stage as unknown as { show: number }).show;
+      },
+      { over: 0.7 },
+    );
+    shown.push({ age, show });
+  }
+  // On its way out, and seen: six frames of it at the least.
+  expect(
+    shown.filter((f) => f.age > STRUCK && f.show > 0.02 && f.show < 0.98)
+      .length,
+  ).toBeGreaterThanOrEqual(6);
+  expect(shown.filter((f) => f.age > OVER && f.show > 0)).toEqual([]);
+});
 it("sinks the volley's boulders with Reduce motion too: no cover", () => {
   const sunk = played("grumblecrag", drawCragmuffSkills, "volley", true)
     .filter((f) => f.time > LANDS + OVER)
