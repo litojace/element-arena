@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+import { smoothstep } from "../animation/fade-curves";
 import { easeIn, easeOut, hash, life, mix, pop, span } from "./fx-timing";
 import { aboveFloor } from "./signature/pens";
 import { limb, solidShape, type Pt } from "./signature/shapes";
@@ -116,9 +117,12 @@ function inkpurr(g: G, x: number, y: number, sc: number, t: number) {
       2 * sc,
     );
   }
-  const pool = easeOut(span(t, 0.2, 0.42)) * (1 - easeIn(span(t, 1.58, 1.9)));
-  if (pool > 0.02) {
-    g.fillStyle(0x231a3d, 0.92).fillEllipse(
+  // It opens from the drop, and dries up fading, never down to a dot.
+  const pool =
+      easeOut(span(t, 0.2, 0.42)) * (1 - 0.5 * easeIn(span(t, 1.58, 1.88))),
+    wet = 1 - smoothstep(1.66, 1.88, t);
+  if (pool > 0.02 && wet > 0) {
+    g.fillStyle(0x231a3d, 0.92 * wet).fillEllipse(
       x,
       gy,
       108 * sc * pool,
@@ -134,14 +138,14 @@ function inkpurr(g: G, x: number, y: number, sc: number, t: number) {
         r * 0.8,
       );
     }
-    g.fillStyle(0x5b4a99, 0.45).fillEllipse(
+    g.fillStyle(0x5b4a99, 0.45 * wet).fillEllipse(
       x - 10 * sc * pool,
       gy - 2 * sc * pool,
       60 * sc * pool,
       10 * sc * pool,
     );
     // A violet rim of light, so the ink reads on a dark floor too.
-    g.lineStyle(1.6 * sc, 0x9c7bff, 0.75).strokeEllipse(
+    g.lineStyle(1.6 * sc, 0x9c7bff, 0.75 * wet).strokeEllipse(
       x,
       gy,
       110 * sc * pool,
