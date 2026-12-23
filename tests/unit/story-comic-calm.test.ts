@@ -38,6 +38,12 @@ describe("a comic in the calmer settings", () => {
       "ch1.goAway/alone: rubble-fall-day",
       "ch1.oneNight/slipped: rubble-fall-late",
       "ch1.oneNight/slipped: rubble-fall-late",
+      // Splashes, the ring a popped Echo leaves, a light's first flicker.
+      "ch2.opening/tidefin: shallows-spray",
+      "ch2.marsh/half-right: shallows-ring",
+      "ch2.idol/halt: shallows-spray",
+      "ch2.ending/one-more-go: shallows-spray",
+      "ch2.ending/in-the-dark: shallows-glow",
     ]);
   });
 

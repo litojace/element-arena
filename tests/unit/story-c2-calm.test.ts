@@ -1,47 +1,19 @@
 /**
- * Chapter 2 with Reduce motion on: what a line is about is seen before it
- * goes. A picture that leaves is otherwise never there at all
- * (timed-picture.ts), and "You popped those bubbles" is said beside none.
+ * Chapter 2 with Reduce motion on, where a picture that comes is there from
+ * the start unless it is `always` (timed-picture.ts). What it leaves out is
+ * listed for every chapter in story-comic-calm.test.ts.
  */
-import { describe, expect, it } from "vitest";
-import { COMICS } from "../../apps/client/src/story/comic/comics";
-import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
+import { expect, it } from "vitest";
+import { comicById } from "../../apps/client/src/story/comic/comics";
 
-const PANELS = COMICS.filter((c) => c.id.startsWith("ch2.")).flatMap((comic) =>
-  comic.pages.flatMap((page) =>
-    page.panels.map((panel) => ({ at: `${comic.id}/${page.id}`, panel })),
-  ),
-);
-
-/** Its props that go away and are never seen with Reduce motion on. */
-const unseen = (panel: ComicPanel) =>
-  (panel.props ?? []).flatMap((p) =>
-    "picture" in p && p.until !== undefined && !p.always ? [p.picture] : [],
-  );
-
-const propOf = (at: string, picture: string) =>
-  PANELS.find((p) => p.at === at)!.panel.props!.find(
-    (p) => "picture" in p && p.picture === picture,
-  )!;
-
-describe("chapter 2 with Reduce motion on", () => {
-  it("leaves out only what is motion itself: spray, a ring, a light's first flicker", () => {
-    expect(
-      PANELS.flatMap(({ at, panel }) =>
-        unseen(panel).map((picture) => `${at}: ${picture}`),
-      ),
-    ).toEqual([
-      "ch2.opening/tidefin: shallows-spray",
-      "ch2.marsh/half-right: shallows-ring",
-      "ch2.idol/halt: shallows-spray",
-      "ch2.ending/one-more-go: shallows-spray",
-      "ch2.ending/in-the-dark: shallows-glow",
-    ]);
-  });
-
-  it("shows the wave before the ice it turns into", () => {
-    expect(propOf("ch2.slide/made-a-slide", "shallows-slide")).toMatchObject({
-      always: true,
-    });
-  });
+it("shows the wave before the ice it turns into, with Reduce motion too", () => {
+  const [page] = comicById("ch2.slide")!.pages;
+  const timing = page.panels[0].props!.map((p) => [
+    "picture" in p ? p.picture : undefined,
+    p.always,
+  ]);
+  expect(timing).toEqual([
+    ["shallows-wave", true],
+    ["shallows-slide", true],
+  ]);
 });

@@ -214,7 +214,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             pose: "idle",
             facing: "left",
             echo: true,
-            leaves: { at: POP_AT, ms: 160 },
+            leaves: { at: POP_AT, ms: 160, inStills: true },
             spot: { ...ECHO_AT, height: 35 },
           },
           {
