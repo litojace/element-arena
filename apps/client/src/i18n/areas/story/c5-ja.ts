@@ -49,7 +49,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.flyWithMe":
     "よし！見た目より、ずっと明るいね。いっしょに飛んでいいよ。",
   "story.ch5.dojo.wontTurnDown":
-    "あの光、暗くなってくれないの。何週間も、誰も寝てない。",
+    "あの光、暗くなってくれないの。お月さまもあきらめちゃった。",
   "story.ch5.dojo.palms": "ヤシの木まで日焼けしてる。",
   "story.ch5.dojo.nightLight":
     "わたし、常夜灯なの。「暗いのこわい？わたしがいるよ。」",

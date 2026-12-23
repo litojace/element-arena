@@ -32,7 +32,7 @@ export const storyC5 = {
   "story.ch5.opening.nobodysSlept":
     "Auralynx said to start where nobody's slept in weeks. Well. Nobody's slept.",
   "story.ch5.opening.sunglasses":
-    "Sunglasses. At midnight. Somebody here saw something.",
+    "Sunglasses. At midnight. With this much light, somebody saw something.",
   "story.ch5.opening.seesEverything":
     "A light that big sees everything. We should ask it about the wrong note.",
   "story.ch5.opening.tooBright":
@@ -59,7 +59,7 @@ export const storyC5 = {
   // ch5.dojo
   "story.ch5.dojo.flyWithMe":
     "Okay! You're brighter than you look. You can fly with me.",
-  "story.ch5.dojo.wontTurnDown": "It won't turn down. Nobody's slept in weeks.",
+  "story.ch5.dojo.wontTurnDown": "It won't turn down. Even the moon gave up.",
   "story.ch5.dojo.palms": "The palms have a tan.",
   "story.ch5.dojo.nightLight":
     "I'm a night-light, you know. “Scared of the dark? I've got you.”",
