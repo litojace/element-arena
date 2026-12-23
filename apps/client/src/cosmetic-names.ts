@@ -73,14 +73,14 @@ export const lookText = (i: LookItem) =>
   translated(`shop.look.${i.id}.text`, i.description);
 
 /**
- * A Journey or collection reward's line: a season's four pieces share one
- * line per kind ("season-aurora-frame" → "season-frame").
+ * A Journey or collection reward's line: its own, or the one all four
+ * seasons' pieces of its kind share ("season-aurora-frame" →
+ * "season-frame"), as skins share their collection's.
  */
 export const rewardTextKey = (id: string) => {
-  const season = /^season-[a-z]+-([a-z]+)$/.exec(id);
-  return season
-    ? `shop.reward.season-${season[1]}.text`
-    : `shop.reward.${id}.text`;
+  const own = `shop.reward.${id}.text`,
+    kind = /^season-[a-z]+-([a-z]+)$/.exec(id)?.[1];
+  return kind && !has(own) ? `shop.reward.season-${kind}.text` : own;
 };
 export const rewardName = (i: JourneyItem) =>
   translated(`shop.reward.${i.id}`, i.name);
