@@ -36,12 +36,16 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CHARACTERS, RULES } from "../../packages/shared/src/index";
+import { CHARACTERS, MODE_SIZE, RULES } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { DENS } from "../../packages/shared/src/lobby-dens";
 import { PETS, PET_POWERS } from "../../packages/shared/src/pets";
 import { WEEKEND_CUP } from "../../packages/shared/src/weekend-cup";
 import { PLAZA, ORB_SHOWER } from "../../packages/shared/src/plaza";
+import {
+  RAID_BOSSES,
+  RAID_BOSS_ORDER,
+} from "../../packages/shared/src/raid-roster";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import { POSTER_FONTS } from "../shared/poster-fonts.mjs";
 
@@ -54,6 +58,8 @@ const OUT = path.join(ROOT, "instagram");
 const TMP = mkdtempSync(path.join(tmpdir(), "instagram-"));
 const at = (p) => path.join(ROOT, p);
 const url = (p) => "file://" + at(p);
+/** LAUNCH_2_0=1: the 2.0 launch versions (docs/instagram.md, "Champions 2.0"). */
+const LAUNCH = process.env.LAUNCH_2_0 === "1";
 
 const SIZES = {
   feed: [1080, 1350],
@@ -289,11 +295,40 @@ const POSTS = [
   },
 ];
 
+// The 2.0 launch versions: the champions' new look is the news.
+if (LAUNCH) {
+  // The raid bosses' new look (boss-cutouts-2-0.ts makes the pictures).
+  POSTS.push({
+    id: 31,
+    name: "raid-bosses",
+    kind: "bosses",
+    el: EL.fire,
+    eyebrow: "Raid bosses · New look",
+    title: `${RAID_BOSS_ORDER.length} raid bosses.`,
+    accent: "All new looks.",
+    line: `Take one on solo, or bring up to ${MODE_SIZE.raid - 1} friends.`,
+  });
+  for (const post of POSTS) {
+    if (post.kind === "champion")
+      post.eyebrow = "New look · Champion spotlight";
+    if (post.kind === "roster")
+      Object.assign(post, {
+        eyebrow: "Meet the champions · New look",
+        title: "Same squad.",
+        accent: "New glow-up.",
+        line: "All 18 got a glow-up. Who are you picking first?",
+      });
+  }
+}
+
 const ICON = url("apps/client/public/icons/arena-512.png");
 /** The game's name: a skewed ink block, as the Lobby's LOBBY / PLAZA tab,
  * with TAILS in the gold the game's title gives it (Tussle<span>Tails</span>,
  * themes/poster/onboarding.css). */
-const LOGO = `<div class="logo"><span><img src="${ICON}">Tussle<b>Tails</b></span></div>`;
+const LOGO = LAUNCH
+  ? // The game's current logo (docs/wordmark.md: the marketing ribbon version).
+    `<div class="logo mark"><img src="${url("apps/site/img/wordmark-ribbon.svg")}" alt="TussleTails"></div>`
+  : `<div class="logo"><span><img src="${ICON}">Tussle<b>Tails</b></span></div>`;
 /** Where to play: the Lobby's PLAY, an ink block with the red bar under it. */
 const PLAY = `<div class="play"><span>Play free · link in bio</span></div>`;
 
@@ -310,12 +345,17 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
 .logo span { display: flex; align-items: center; gap: 16px; transform: skewX(10deg); font: 400 44px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
 .logo img { width: 60px; height: 60px; border: 3px solid #fff; }
 .logo b { font-weight: 400; color: #ffd65b; margin-left: -16px; }
+.logo.mark { background: none; padding: 0; transform: rotate(0); box-shadow: none !important; } .logo.mark img { display: block; width: auto; height: 104px; border: 0; }
 .chip { align-self: flex-start; background: var(--ink); color: #fff; font: 800 28px/1 Archivo; text-transform: uppercase; letter-spacing: .06em; padding: 10px 16px; }
 h1 { margin: 0; font: 400 124px/.92 Anton; text-transform: uppercase; color: var(--ink); text-wrap: balance; }
 p { margin: 0; font: 600 34px/1.3 Archivo; color: var(--ink); text-wrap: pretty; }
 .play { align-self: flex-start; background: var(--ink); padding: 18px 40px; transform: skewX(-10deg); box-shadow: 12px 10px 0 var(--hot); }
 .play span { display: block; transform: skewX(10deg); font: 400 46px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #ffd65b; white-space: nowrap; }
 /* PLAY's word is gold for every fighter, as the game's PLAY (#673). */
+${LAUNCH ? `/* 2.0: PLAY is a gold block on every post (gold is what to press, --gold),
+   ink words, with 1.1em of gold either side of them (CLAUDE.md rule 5). */
+.play, .words .play { background: #ffd65b !important; padding: 18px 52px; }
+.play span, .words .play span { color: var(--ink) !important; }` : ""}
 /* A word huge and outlined behind the picture, as the Lobby's fighter name. */
 .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-7deg); font: 400 var(--big, 420px)/.8 Anton; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,.42); -webkit-text-stroke: 4px rgba(13,13,15,.55); }
 /* A white clipping: the Lobby's cards. */
@@ -330,7 +370,7 @@ const SAFE = {
 };
 /** Smaller type for the square, where the words have less room. */
 const SQUARE = `h1 { font-size: 96px; } p { font-size: 28px; } .chip { font-size: 23px; }
-.play { padding: 14px 30px; } .play span { font-size: 36px; } .logo span { font-size: 34px; } .logo img { width: 46px; height: 46px; }`;
+.play { padding: 14px ${LAUNCH ? 40 : 30}px; } .play span { font-size: 36px; } .logo span { font-size: 34px; } .logo img { width: 46px; height: 46px; }`;
 
 /**
  * The page as a column inside the safe area: the words on top, the picture
@@ -409,7 +449,7 @@ const drawing = (id) =>
 function rosterPost(post, size) {
   const small = size === "square";
   const story = size === "story";
-  const cell = story ? 140 : small ? 112 : 136;
+  const cell = LAUNCH ? (story ? 145 : small ? 118 : 145) : story ? 140 : small ? 112 : 136;
   // Two per element, in the game's element order (as the Fighters screen).
   const order = Object.keys(EL);
   const cells = Object.keys(CHARACTERS)
@@ -437,12 +477,54 @@ function rosterPost(post, size) {
 h1 { color: #fff; } h1 em { font-style: normal; color: var(--el); }
 p { color: #d8d8de; }
 .play { background: var(--el); } .play span { color: var(--ink); }
-.grid { display: grid; grid-template-columns: repeat(6, ${cell}px); gap: ${story ? "26px 12px" : small ? "4px 18px" : "16px 12px"}; }
+.grid { display: grid; grid-template-columns: repeat(6, ${cell}px); gap: ${story ? "26px 12px" : small ? "4px 18px" : "16px 12px"}; ${LAUNCH && !small ? `gap: ${story ? "30px 8px" : "18px 8px"};` : ""} }
+${LAUNCH && !small ? "h1 { font-size: 92px; line-height: 1.12; } .tile img { box-sizing: border-box; padding: 12px 6px 2px; }" : ""}
 figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
 .tile img { width: 100%; height: 100%; object-fit: contain; }
 figcaption { font: 400 ${small ? 21 : 26}px/1 Anton; text-transform: uppercase; color: #fff; text-align: center; }
 figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}px/1 Archivo; text-transform: uppercase; letter-spacing: .08em; color: var(--tile); }
+.row { display: flex; ${story ? "flex-direction: column; gap: 22px;" : "align-items: center; justify-content: space-between; gap: 24px;"} }`,
+    )
+  );
+}
+
+/** The raid bosses, each on a tile in the colour the game gives it
+ * (raid-roster.ts), cut out of their 2.0 stand renders. */
+function bossesPost(post, size) {
+  const small = size === "square";
+  const story = size === "story";
+  // Four across, the row as wide as the heading (one left edge, 84 px).
+  const across = small ? 64 : 16;
+  const cell = small ? 180 : (912 - 3 * across) / 4;
+  const cells = RAID_BOSS_ORDER.map((id) => {
+    const b = RAID_BOSSES[id];
+    // The Storm Twins are yellow and blue: on their own yellow the yellow
+    // twin vanished, so their tile takes their arena's stormy slate (the
+    // Conductor Ring's floor, raid-floors.ts), where both twins stand out.
+    const STORM_SLATE = "#3c5169";
+    const tile = id === "storm-twins" ? STORM_SLATE : b.color;
+    return `<figure style="--tile:${tile};--word:${b.color}"><span class="tile"><img src="${url(`instagram-clips/bosses/${id}.png`)}"></span><figcaption>${b.name}<small>${b.element}</small></figcaption></figure>`;
+  }).join("");
+  return (
+    `<div class="ink"></div>` +
+    flow(
+      size,
+      `<div class="chip">${post.eyebrow}</div><h1>${post.title} <em>${post.accent}</em></h1>`,
+      `<div class="grid">${cells}</div>`,
+      `<div class="row"><p>${post.line}</p>${PLAY}</div>`,
+      `.ink { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.06) 2.8px, transparent 3.6px) 0 0 / 18px 18px, var(--ink); }
+.chip { background: var(--el); color: var(--ink); }
+.logo { box-shadow: 8px 8px 0 var(--hot); }
+h1 { color: #fff; ${small ? "" : "font-size: 92px; line-height: 1.12;"} } h1 em { font-style: normal; color: var(--el); }
+p { color: #d8d8de; }
+.play { background: var(--el); } .play span { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; justify-content: center; gap: ${story ? 34 : small ? 10 : 22}px ${across}px; width: 912px; }
+figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
+.tile img { box-sizing: border-box; width: 100%; height: 100%; object-fit: contain; padding: 8px 2px 2px; }
+figcaption { font: 400 ${small ? 22 : 28}px/1 Anton; text-transform: uppercase; color: #fff; text-align: center; }
+figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}px/1 Archivo; text-transform: uppercase; letter-spacing: .08em; color: var(--word); }
 .row { display: flex; ${story ? "flex-direction: column; gap: 22px;" : "align-items: center; justify-content: space-between; gap: 24px;"} }`,
     )
   );
@@ -496,7 +578,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
   const hero =
     size === "story"
       ? `.hero { inset: auto; right: 10px; top: 330px; width: 600px; height: 600px; }`
-      : `.hero { inset: auto; right: 10px; top: 150px; width: 560px; height: 560px; }`;
+      : `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 200 : 150}px; width: ${LAUNCH ? 510 : 560}px; height: ${LAUNCH ? 510 : 560}px; }`;
   return (
     back +
     flow(size, head, ``, `<ul>${moves}</ul>`, css + hero) +
@@ -1185,6 +1267,7 @@ const LAYOUTS = {
   art: artPost,
   shot: shotPost,
   roster: rosterPost,
+  bosses: bossesPost,
   champion: championPost,
   skins: skinsPost,
   report: reportPost,
