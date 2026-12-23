@@ -72,21 +72,15 @@ test("the Lobby header at a phone's size", async ({ browser }) => {
   });
   const page = await context.newPage();
   await openLobby(page);
-  // With the star row, then without it: the frame alone must tell the level.
-  for (const kind of ["header", "bare"]) {
-    if (kind === "bare")
-      await page.addStyleTag({
-        content: ".frame-stars{visibility:hidden!important}",
+  // The frame alone must tell the level.
+  for (const [frame] of CHOSEN)
+    for (const stars of LEVELS) {
+      await wearInHeader(page, frame, stars);
+      await page.waitForTimeout(250);
+      await page.screenshot({
+        path: `${OUT}/header-${frame}-${stars}.png`,
+        clip: { x: 0, y: 0, width: 230, height: 72 },
       });
-    for (const [frame] of CHOSEN)
-      for (const stars of LEVELS) {
-        await wearInHeader(page, frame, stars);
-        await page.waitForTimeout(250);
-        await page.screenshot({
-          path: `${OUT}/${kind}-${frame}-${stars}.png`,
-          clip: { x: 0, y: 0, width: 230, height: 72 },
-        });
-      }
-  }
+    }
   await context.close();
 });
