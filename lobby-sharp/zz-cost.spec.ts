@@ -14,11 +14,11 @@ for (const d of (process.env.DEV ?? "promax").split(",")) for (const skin of (pr
   const page = await ctx.newPage();
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "maxTouchPoints", { get: () => 5 }));
   if (process.env.SVG) await page.route(/\/animation\/rig-raster\.ts/, async (r) => { const q = await r.fetch(); const b = await q.text(); await r.fulfill({ response: q, body: b.replace(/if \(!artWidths\.has\(key\)\) return;/, "return;") }); });
-  await shopServer(page, { cleared: skin === "own" ? ["voltkit"] : [], looks: skin === "own" ? {} : { voltkit: { skin, stage: 3 } }, ...taking("pet-quillpup-dragonling") } as never);
+  await shopServer(page, { looks: skin === "own" ? {} : { voltkit: { skin, stage: 3 } }, ...taking("pet-quillpup-dragonling") } as never);
   await openLobby(page); await page.locator("#lobby-fighter-art.is-ready").waitFor({ timeout: 60_000 });
   await page.addStyleTag({ content: "canvas.lobby-pet,.lobby-pet-shadow{display:none!important} .lobby-den,[class*=lobby-den]{visibility:hidden!important}" });
   await page.waitForTimeout(6000);
-  const worn = await page.locator("#lobby-fighter-art").getAttribute("data-preview-item"); const mem = worn + " " + await page.evaluate(() => { const w = window as any, rig = w.__lobbyPreview; return JSON.stringify(rig?.perf?.() ?? {}); });
+  const mem = await page.evaluate(() => { const w = window as any, rig = w.__lobbyPreview; return JSON.stringify(rig?.perf?.() ?? {}); });
   const run = async () => { const f0 = await page.evaluate(() => { const w = window as any; if (!w.__n) { w.__n = 1; const c = document.querySelector("#lobby-fighter-art > canvas") as HTMLCanvasElement, g = c.getContext("2d")!, o = g.clearRect.bind(g); g.clearRect = (...a: any) => { w.__n++; (o as any)(...a); }; } return w.__n; });
     const a = [cpu("gpu-process"), cpu("renderer")]; await page.waitForTimeout(8000); const b = [cpu("gpu-process"), cpu("renderer")]; const n = (await page.evaluate(() => (window as any).__n)) - f0; return { frames: n, gpu: (b[0] - a[0]) / n, page: (b[1] - a[1]) / n }; };
   const r = [await run(), await run(), await run()]; const med = (k: "gpu" | "page" | "frames") => r.map((x) => x[k]).sort((p, q) => p - q)[1];

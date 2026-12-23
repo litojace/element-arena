@@ -1,0 +1,9 @@
+new-trim | promax | own | frames/8s 481 | gpu ms/frame 7.4 | page ms/frame 13.2 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"948x975","resolution":1.95,"textures":4}
+new-trim | promax | voltkit-stormcrown | frames/8s 434 | gpu ms/frame 8.2 | page ms/frame 19.4 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"948x975","resolution":1.95,"textures":4}
+new-trim | promax | voltkit-goldmend | frames/8s 469 | gpu ms/frame 7.3 | page ms/frame 17.1 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"948x975","resolution":1.95,"textures":4}
+svg-3x | promax | own | frames/8s 453 | gpu ms/frame 8.9 | page ms/frame 19.7 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"1281x1611","resolution":1.9527272727272726,"textures":4}
+svg-3x | promax | voltkit-stormcrown | frames/8s 289 | gpu ms/frame 12.9 | page ms/frame 30.7 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"1281x1611","resolution":1.9527272727272726,"textures":4}
+svg-3x | promax | voltkit-goldmend | frames/8s 124 | gpu ms/frame 25.2 | page ms/frame 69.0 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"1281x1611","resolution":1.9527272727272726,"textures":4}
+new | promax | own | frames/8s 480 | gpu ms/frame 7.5 | page ms/frame 14.2 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"1281x1611","resolution":1.9527272727272726,"textures":4}
+new | promax | voltkit-stormcrown | frames/8s 435 | gpu ms/frame 8.5 | page ms/frame 20.0 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"1281x1611","resolution":1.9527272727272726,"textures":4}
+new | promax | voltkit-goldmend | frames/8s 409 | gpu ms/frame 9.0 | page ms/frame 21.3 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"1281x1611","resolution":1.9527272727272726,"textures":4}
