@@ -114,19 +114,6 @@ export const hash = (n: number) => {
 };
 export const TAU = Math.PI * 2;
 /**
- * How far through its life a zone is (0 → 1), from what the server sent: the
- * drawn progress is measured against the ability's duration, which a zone's
- * own life (until − born) may not match (Thunderstorm's bolts).
- */
-export function lifeOf(z: Zone, progress: number) {
-  const life = Math.max(
-    0.01,
-    z.until - (z.born ?? z.until - z.ability.duration),
-  );
-  const left = Math.max(0, (1 - progress) * z.ability.duration);
-  return Math.max(0, Math.min(1, 1 - left / life));
-}
-/**
  * A height in the sky over ground `y` that stays on screen: `high` px up,
  * but no higher than below the top of the view's HUD row (84 CSS px: the
  * score badge and its note; a phone's follow camera shows only about 370

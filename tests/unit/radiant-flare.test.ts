@@ -27,13 +27,9 @@ function deep(overrides: Record<string | symbol, unknown> = {}): any {
     apply: () => deep(),
   });
 }
-/** A scene that notes how wide each ellipse is, and where lines run. */
+/** A scene that notes how wide each ellipse is stroked. */
 function fakeScene() {
-  const drawn = {
-    edges: [] as number[],
-    floors: [] as number[],
-    xs: [] as number[],
-  };
+  const widths: number[] = [];
   const graphics = () => {
     const g: any = new Proxy(
       {},
@@ -41,11 +37,8 @@ function fakeScene() {
         get: (_t, key) =>
           key === "scene"
             ? scene
-            : (...a: any[]) => {
-                if (key === "strokeEllipse") drawn.edges.push(a[2]);
-                if (key === "fillEllipse") drawn.floors.push(a[2]);
-                if (key === "strokePoints")
-                  drawn.xs.push(...a[0].map((p: { x: number }) => p.x));
+            : (...a: number[]) => {
+                if (key === "strokeEllipse") widths.push(a[2]);
                 return g;
               },
       },
@@ -72,13 +65,7 @@ function fakeScene() {
       },
     },
   });
-  /** What was drawn since last asked. */
-  const take = () => ({
-    edges: drawn.edges.splice(0),
-    floors: drawn.floors.splice(0),
-    xs: drawn.xs.splice(0),
-  });
-  return { scene, graphics, take };
+  return { scene, graphics, widths };
 }
 /** What a phone is told of a flare: while it winds up, and once it hangs. */
 function snapshots(kindled: boolean) {
@@ -99,44 +86,36 @@ function snapshots(kindled: boolean) {
   const zone = told().zones.find((z) => z.ability.id === FLARE.id)!;
   return { winding, zone };
 }
-/** How wide the warnings and the burst are drawn. */
-function drawnWidths(kindled: boolean) {
-  const { scene, graphics, take } = fakeScene();
+/** How wide the rings are drawn: winding up, hanging, and bursting. */
+function ringWidths(kindled: boolean) {
+  const { scene, graphics, widths } = fakeScene();
   const { winding, zone } = snapshots(kindled);
   expect(winding.charge).toBeTruthy();
   const area = windupArea(winding, FLARE);
   drawWindup(graphics(), area, 200, 150, 0, 700, 150, 0x86f0c0, 0.5, 1000);
-  const windup = Math.max(...take().floors);
+  const windup = widths.splice(0);
   drawZone(graphics(), zone, 1, 1000, false);
-  const hanging = take();
+  const warned = widths.splice(0);
   // The event names the ability only, at its usual size.
   playImpact(scene, FLARE, zone.x, zone.y, 0x86f0c0, false);
-  return {
-    windup,
-    // The pull's edge is a round of dashes: how far they reach sideways.
-    pull: 2 * Math.max(...hanging.xs.map((x) => Math.abs(x - zone.x))),
-    warned: Math.max(...hanging.edges),
-    burst: Math.max(...take().edges),
-  };
+  return { windup, warned, burst: Math.max(...widths) };
 }
 
 it("warns of the floor it hits: 25% wider when Kindled", () => {
-  expect(COMBOS.lumoth.radius!).toBeGreaterThan(1);
-  for (const [kindled, wide] of [
-    [false, 1],
-    [true, COMBOS.lumoth.radius!],
-  ] as const) {
-    const drawn = drawnWidths(kindled),
-      pull = 2 * FLARE.radius * wide,
-      burst = 2 * FLARE.explosion! * wide;
-    // The wind-up shows how far it will pull, and so does the hanging flare,
-    // with how far it will burst inside it.
-    expect(drawn.windup).toBeCloseTo(pull, 5);
-    expect(drawn.pull / pull).toBeGreaterThan(0.98);
-    expect(drawn.pull / pull).toBeLessThanOrEqual(1.001);
-    expect(drawn.warned).toBeCloseTo(burst, 0);
-    expect(drawn.burst).toBeCloseTo(burst, 0);
-  }
+  const usual = ringWidths(false),
+    kindled = ringWidths(true),
+    wide = COMBOS.lumoth.radius!;
+  expect(wide).toBeGreaterThan(1);
+  // Two rings warn: how far it pulls, and inside it how far it bursts.
+  const rings = (by: number) =>
+    [FLARE.radius, FLARE.explosion!].map((r) => 2 * r * by);
+  // The wind-up shows how far it will pull.
+  expect(usual.windup).toEqual([2 * FLARE.radius]);
+  expect(kindled.windup).toEqual([2 * FLARE.radius * wide]);
+  expect(usual.warned).toEqual(rings(1).map((w) => expect.closeTo(w, 0)));
+  expect(kindled.warned).toEqual(rings(wide).map((w) => expect.closeTo(w, 0)));
+  expect(usual.burst).toBeGreaterThanOrEqual(2 * FLARE.explosion!);
+  expect(kindled.burst / usual.burst).toBeCloseTo(wide, 2);
 });
 
 it("widens a wind-up only for the move and the time its mark lasts", () => {

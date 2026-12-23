@@ -5,29 +5,42 @@ import {
   TAU,
   ease,
   hash,
-  lifeOf,
   skyOver,
   type FxKit,
   type G,
   type Shot,
 } from "./fx-kits";
-import { RADIANT_FLARE } from "./ultimate-fx/radiant-flare";
+import { burstReach, flareReach, noteFlare } from "./ultimate-fx/flare-reach";
 /**
  * The skill revolution's moves (docs/skill-revolution.md), wave A: River
  * Dash and the court-wide Riptide Wave (Tidefin), Ball Lightning's zaps and
- * Thunderstorm (Voltkit) and Wraith Hunt (Duskveil); the hanging Radiant
- * Flare (Lumoth) is in ultimate-fx/radiant-flare.ts. Every size comes from
- * the ability or the zone the server sent, so what players see is what can
- * hit them. Warnings (the wave's lane, the bolts' marks, the wraith itself)
- * are drawn inside `fx.essential`, so Low's glow budget never shrinks them.
+ * Thunderstorm (Voltkit), Wraith Hunt (Duskveil) and the hanging Radiant
+ * Flare (Lumoth). Every size comes from the ability or the zone the server
+ * sent, so what players see is what can hit them. Warnings (the wave's lane,
+ * the bolts' marks, the flare's pull and burst rings, the wraith itself) are
+ * drawn inside `fx.essential`, so Low's glow budget never shrinks them.
  */
 const WHITE = 0xffffff;
 const FOAM = 0xe9fbff;
 const DEEP = 0x0b5f86;
 const PALE = 0xfff6c2;
+const SUN = 0xfff3b0;
 const GHOST = 0xc9b6ff;
 const SQ = 0.82;
 
+/**
+ * How far through its life a zone is (0 → 1), from what the server sent: the
+ * drawn progress is measured against the ability's duration, which a zone's
+ * own life (until − born) may not match (Thunderstorm's bolts).
+ */
+function lifeOf(z: Zone, progress: number) {
+  const life = Math.max(
+    0.01,
+    z.until - (z.born ?? z.until - z.ability.duration),
+  );
+  const left = Math.max(0, (1 - progress) * z.ability.duration);
+  return Math.max(0, Math.min(1, 1 - left / life));
+}
 const struck = new Set<number>();
 /** Run `fn` once for this zone (a bolt striking, a flare bursting). */
 function onceFor(id: number, fn: () => void) {
@@ -943,6 +956,252 @@ function reap(
   });
 }
 
+// ───────────── Lumoth · Radiant Flare ─────────────
+function flareWindup(
+  g: G,
+  a: Ability,
+  x: number,
+  y: number,
+  angle: number,
+  aimX: number,
+  aimY: number,
+  color: number,
+  k: number,
+  now: number,
+) {
+  const fx = fxFor(g.scene),
+    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
+    tx = x + Math.cos(angle) * d,
+    ty = y + Math.sin(angle) * d;
+  fx.glow(x, y - 30, 20 + k * 30, SUN, 0.4 + k * 0.5);
+  // Where it will hang, and how far it will pull.
+  fx.floor
+    .lineStyle(2, color, 0.3 + k * 0.4)
+    .strokeEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
+  fx.floorSolid
+    .fillStyle(color, 0.05 + k * 0.08)
+    .fillEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
+  if (fx.lavish) {
+    // A star of light pricking open over the spot, turning as it charges.
+    const turn = now / 400,
+      len = 10 + k * 26;
+    for (let i = 0; i < 4; i++) {
+      const ang = turn + (i * Math.PI) / 2;
+      fx.g
+        .lineStyle(2, SUN, 0.35 + k * 0.5)
+        .lineBetween(
+          tx,
+          ty - 70,
+          tx + Math.cos(ang) * len,
+          ty - 70 + Math.sin(ang) * len,
+        );
+    }
+  }
+}
+const flareCast: NonNullable<FxKit["cast"]>[string] = (
+  scene,
+  _a,
+  x,
+  y,
+  angle,
+  color,
+  shot,
+) => {
+  const fx = fxFor(scene);
+  fx.ultimate(SUN);
+  // The flare rises from Lumoth toward where it will hang.
+  shot(fx.reduced ? 120 : 260, (k) => {
+    fx.glow(
+      x + Math.cos(angle) * 40 * k,
+      y - 30 - 40 * k,
+      22,
+      SUN,
+      0.8 * (1 - k),
+    );
+  });
+  if (fx.lavish)
+    // Lumoth's wings throw off a ring of rays as the flare leaves them.
+    shot(480, (k) => {
+      const inner = 24 + k * 30,
+        outer = 50 + k * 70;
+      for (let i = 0; i < 12; i++) {
+        const a = (i * TAU) / 12 + k * 0.6;
+        fx.g
+          .lineStyle(i % 2 ? 2 : 3, i % 2 ? WHITE : SUN, 0.8 * (1 - k))
+          .lineBetween(
+            x + Math.cos(a) * inner,
+            y - 30 + Math.sin(a) * inner * 0.7,
+            x + Math.cos(a) * outer,
+            y - 30 + Math.sin(a) * outer * 0.7,
+          );
+      }
+      fx.floor
+        .lineStyle(3, SUN, 0.6 * (1 - k))
+        .strokeEllipse(x, y + 6, outer * 2, outer * 2 * SQ);
+    });
+  fx.burst({
+    x,
+    y: y - 30,
+    z: 30,
+    count: 10,
+    kind: "mote",
+    color: [SUN, color],
+    speed: [40, 120],
+    up: [60, 140],
+    life: [0.5, 0.9],
+    size: [1.2, 2.2],
+    drag: 1.5,
+  });
+};
+/**
+ * The hanging flare: a little sun over the spot, the ring it pulls from with
+ * motes streaming in, and the burst ring brightening as it nears.
+ */
+function flare(g: G, z: Zone, progress: number, now: number) {
+  const fx = fxFor(g.scene),
+    c = z.color,
+    k = lifeOf(z, progress),
+    burst = flareReach(z),
+    y = z.y - 70 - Math.sin(now / 300) * 4;
+  noteFlare(g.scene, z);
+  fx.essential(() => {
+    fx.floor
+      .lineStyle(2, c, 0.45)
+      .strokeEllipse(z.x, z.y, z.radius * 2, z.radius * 2 * SQ);
+    fx.floorSolid
+      .fillStyle(SUN, 0.08 + k * 0.16)
+      .fillEllipse(z.x, z.y, burst * 2, burst * 2 * SQ);
+    fx.floor
+      .lineStyle(3 + k * 3, SUN, 0.5 + k * 0.5)
+      .strokeEllipse(z.x, z.y, burst * 2, burst * 2 * SQ);
+    // Ticks on the burst ring, closing in as it nears: when it will go.
+    for (let i = 0; i < 8; i++) {
+      const a = (i * TAU) / 8,
+        out = burst * (1.22 - k * 0.22),
+        tick = 14;
+      fx.floor
+        .lineStyle(3, WHITE, 0.3 + k * 0.6)
+        .lineBetween(
+          z.x + Math.cos(a) * out,
+          z.y + Math.sin(a) * out * SQ,
+          z.x + Math.cos(a) * (out - tick),
+          z.y + Math.sin(a) * (out - tick) * SQ,
+        );
+    }
+    fx.glow(z.x, y, 30 + k * 26, SUN, 0.6 + k * 0.3);
+  });
+  if (fx.lavish) {
+    // The little sun's rays, turning, longer as it swells; a halo round it;
+    // and a cone of its light on the floor.
+    const turn = now / 700,
+      len = 26 + k * 34;
+    for (let i = 0; i < 10; i++) {
+      const a = turn + (i * TAU) / 10,
+        l = len * (i % 2 ? 0.6 : 1);
+      fx.g
+        .lineStyle(i % 2 ? 2 : 3, SUN, 0.55 + k * 0.3)
+        .lineBetween(
+          z.x + Math.cos(a) * 16,
+          y + Math.sin(a) * 16,
+          z.x + Math.cos(a) * (16 + l),
+          y + Math.sin(a) * (16 + l),
+        );
+    }
+    fx.g
+      .lineStyle(2, WHITE, 0.4 + k * 0.4)
+      .strokeCircle(z.x, y, 22 + Math.sin(now / 120) * 2 + k * 6);
+    fx.floor
+      .fillStyle(SUN, 0.07 + k * 0.06)
+      .fillTriangle(z.x - 6, y, z.x + 6, y, z.x + burst * 0.5, z.y)
+      .fillTriangle(z.x - 6, y, z.x + 6, y, z.x - burst * 0.5, z.y);
+  }
+  fx.glow(z.x, y, 12, WHITE, 0.9);
+  fx.glow(z.x, z.y, burst * 0.6, c, 0.2 + k * 0.2, true);
+  // Light falling from the flare to the floor.
+  fx.floor.lineStyle(6, SUN, 0.18).lineBetween(z.x, y, z.x, z.y);
+  // Motes drawn in from the edge of the pull.
+  for (let i = 0; i < 10; i++) {
+    const t = (((now / 900 + hash(i + z.id)) % 1) + 1) % 1,
+      ang = hash(i * 7 + z.id) * TAU,
+      d = z.radius * (1 - t);
+    fx.g
+      .fillStyle(i % 2 ? SUN : c, 0.8 * (1 - t * 0.5))
+      .fillCircle(
+        z.x + Math.cos(ang) * d,
+        z.y + Math.sin(ang) * d * SQ - 8,
+        2.4,
+      );
+  }
+}
+/** The flare bursts. */
+function flareBurst(
+  scene: Phaser.Scene,
+  a: Ability,
+  x: number,
+  y: number,
+  color: number,
+  shot: Shot,
+) {
+  const fx = fxFor(scene),
+    r = burstReach(scene, a, x, y);
+  fx.burst({
+    x,
+    y: y - 20,
+    z: 40,
+    count: 40,
+    kind: "mote",
+    color: [SUN, WHITE, color],
+    speed: [120, 420],
+    up: [60, 260],
+    life: [0.4, 0.9],
+    size: [1.4, 2.6],
+    drag: 1.6,
+  });
+  fx.decal({ kind: "glyph", x, y, r: r * 0.7, color, life: 3 });
+  fx.shake(200, 0.005);
+  shot(fx.reduced ? 220 : 560, (k) => {
+    const flash = Math.max(0, 1 - k / 0.15);
+    fx.glow(x, y - 30, r * 0.9, WHITE, 0.7 * flash);
+    fx.glow(x, y, r, SUN, 0.5 * (1 - k), true);
+    fx.shockwave(x, y, r * ease(Math.min(1, k * 1.6)), k, SUN, 12);
+    if (!fx.lavish) return;
+    // Rays of light fanning out over the floor, a white ring a beat behind,
+    // and a starburst where the flare hung.
+    if (k < 0.6) {
+      const t = k / 0.6;
+      for (let i = 0; i < 16; i++) {
+        const a = (i * TAU) / 16 + hash(i) * 0.15,
+          from = r * 0.3 * ease(t),
+          to = r * (0.6 + ease(t) * 0.8) * (i % 2 ? 0.8 : 1);
+        fx.floor
+          .lineStyle(i % 2 ? 3 : 5, i % 2 ? WHITE : SUN, 0.7 * (1 - t))
+          .lineBetween(
+            x + Math.cos(a) * from,
+            y + Math.sin(a) * from * SQ,
+            x + Math.cos(a) * to,
+            y + Math.sin(a) * to * SQ,
+          );
+      }
+      for (let i = 0; i < 8; i++) {
+        const a = (i * TAU) / 8 + t,
+          l = 30 + t * 50;
+        fx.g
+          .lineStyle(3, WHITE, 0.85 * (1 - t))
+          .lineBetween(
+            x,
+            y - 70,
+            x + Math.cos(a) * l,
+            y - 70 + Math.sin(a) * l,
+          );
+      }
+    }
+    if (k > 0.12) {
+      const t = (k - 0.12) / 0.88;
+      fx.shockwave(x, y, r * 1.3 * ease(t), t, WHITE, 6);
+    }
+  });
+}
+
 // ───────────── Wave B ─────────────
 const MOCHI = 0xfff7ef;
 const LEAF = 0x7fd36a;
@@ -1314,7 +1573,7 @@ export const revolutionKit: FxKit = {
     "riptide-wave": riptideWave,
     thunderstorm: stormBolt,
     "wraith-hunt": wraith,
-    "radiant-flare": RADIANT_FLARE.lure,
+    "radiant-flare": flare,
     overgrowth: garden,
     "black-ice": blackIce,
   },
@@ -1322,7 +1581,7 @@ export const revolutionKit: FxKit = {
     "riptide-wave": waveWindup,
     thunderstorm: stormWindup,
     "wraith-hunt": wraithWindup,
-    "radiant-flare": RADIANT_FLARE.windup,
+    "radiant-flare": flareWindup,
     "chestnut-storm": creepWindup,
     overgrowth: gardenWindup,
     "black-ice": iceWindup,
@@ -1332,12 +1591,12 @@ export const revolutionKit: FxKit = {
     "riptide-wave": waveCast,
     thunderstorm: stormCast,
     "wraith-hunt": wraithCast,
-    "radiant-flare": RADIANT_FLARE.cast,
+    "radiant-flare": flareCast,
   },
   impact: {
     "riptide-wave": waveSlam,
     "wraith-hunt": reap,
-    "radiant-flare": RADIANT_FLARE.burst,
+    "radiant-flare": flareBurst,
     overgrowth: gardenSnap,
     "sticky-mochi": mochiSplat,
   },

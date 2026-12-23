@@ -39,8 +39,8 @@ PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/new FILM_SECONDS=3.8 $RUN clip
 # main's: the harness of a worktree of main, on another port
 PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/old FILM_SECONDS=3.8 \
   VISUAL_PORT=4180 $RUN clips.spec
-ROUND=/tmp/new/round.json OUT=/tmp/new PLAYER=0 ONLY=new npx playwright test \
-  --config scripts/skill-sfx/playwright.config.ts play-match.spec.ts
+ROUND=/tmp/new/round.json OUT=/tmp/new PLAYER=0 npx playwright test \
+  --config scripts/pvp-video/playwright.config.ts audio.spec.ts
 python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
   --part "Dark court=/tmp/old,/tmp/new" --slow /tmp/old,/tmp/new
 ```

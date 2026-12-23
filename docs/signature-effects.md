@@ -36,7 +36,6 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 | Which id plays which scene                    | `skins/signature/index.ts`         |
 | Shared tools (stage, solid shapes, cut stars) | `skins/signature/shapes.ts`        |
 | Timing curves (fades, pops, eases)            | `skins/fx-timing.ts`               |
-| Ultimates redrawn as scenes, a file each      | `apps/client/src/ultimate-fx/`     |
 
 Rockslide Flex is the one scene that moves the fighter: the rig lifts the body
 by the pile's own height (`pileHeight` in `signature/rockslide.ts`), so the feet
@@ -96,4 +95,3 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it            |
 | Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow     |
 | Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage      |
-| Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings |
