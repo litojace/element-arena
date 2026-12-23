@@ -179,12 +179,12 @@ where today's has shapes that no column counted, and its flat color goes down
 | Dream Tide                              | On average  | Heaviest second |
 | --------------------------------------- | ----------- | --------------- |
 | One raider, Low                         | 14.3 → 15.2 | 16.0 → 16.3     |
+| One raider, High                        | 15.5 → 17.2 | 17.4 → 18.5     |
 | Four raiders, Low, the storm's seconds  | 53.0 → 53.2 | 55.3 → 55.5     |
 | The same, an earlier run                | 54.5 → 55.2 | 57.8 → 60.3     |
 | Four raiders, High, the storm's seconds | 69.5 → 73.8 | 71.5 → 75.8     |
 
-One raider at High: 17 → 19 ms at most in any half second, and 12 → 15 while it
-drains away. Four raiders cast all the time in that recording, far more than in
+Four raiders cast all the time in that recording, far more than in
 a fight: most of those 53 ms are their own skills, today as after. No test holds
 these limits yet: `effect-budget.spec.ts` plays the champions only.
 
