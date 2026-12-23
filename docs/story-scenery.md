@@ -96,7 +96,7 @@ square's houses) is in a plan of its own they both read (`arena-plan.ts`,
 | `rubble-*`, `pebbles-*`          | up to 1360 × 368       | the crack, the fall, the heap and single stones; pebbles left on the road           |
 | `vale-hole`                      | 960 × 304              | the hole Wombolder comes out of                                                     |
 | `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
-| `tidelotl-shape`                 | 552 × 456              | Tidelotl as one dark, solid figure, from the raid's own drawing                   |
+| `tidelotl-shape`                 | 552 × 456              | Tidelotl as one dark, solid figure, from the raid's own drawing                     |
 
 A wide picture is 4:1, wider than any panel: it is fitted to the panel's
 height and centred, its sides cropped, so its heights are the panel's
