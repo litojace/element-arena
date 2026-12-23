@@ -328,8 +328,9 @@ export const weFindIt: ComicPanel = {
   ms: 4400,
   camera: {
     // On the two who speak, up to Astrabun: Auralynx is out of the picture.
-    from: { x: 27, y: -7, zoom: 1.6 },
-    to: { x: 26, y: -10, zoom: 1.7 },
+    // (The moon and the nest's hanging stars are out of it too, above.)
+    from: { x: 27, y: -19, zoom: 1.65 },
+    to: { x: 26, y: -20, zoom: 1.72 },
     ms: 4000,
   },
   actors: [
