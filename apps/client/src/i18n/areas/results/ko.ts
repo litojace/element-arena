@@ -7,7 +7,7 @@ const lines: Lines<typeof results> = {
   "results.pending.noXp":
     "XP 없음 · 20초 이상 제대로 플레이해야 받을 수 있어요.",
   "results.pending.unavailable":
-    "XP를 저장하지 못했어요. 연결과 데이터베이스 업데이트를 확인해 주세요.",
+    "XP를 저장하지 못했어요. 연결을 확인해 주세요.",
   "results.pending.updating": "XP 업데이트 중…",
   "results.list.separator": ", ",
 

@@ -43,8 +43,6 @@ export const raidUi = {
   "raid.hall.rewardTotal": "{earned}/{total} rewards",
   "raid.hall.filters": "Filter bosses",
   "raid.hall.loading": "Loading your raid records…",
-  "raid.hall.problem":
-    "{problem} Raids are still playable; saved rewards need the database update (migrations 007–009) and server storage configuration.",
   "raid.hall.login": "Log in to keep your clears and rewards.",
   "raid.hall.bosses": "Bosses",
   "raid.hall.emptyTitle": "You cleared every boss here!",

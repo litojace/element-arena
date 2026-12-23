@@ -442,7 +442,7 @@ layers anew whenever one starts or ends. So:
 - with three on the move or in the middle of something, the next whim waits
   a moment, and two at most travel at once (`PACES` in `minds/paces.ts`).
 
-22 Dec, a cloud container with software graphics, 667×375 at 2x, the page's
+22 Dec (and 23 Dec, `e2865aba`), a cloud container with software graphics, 667×375 at 2x, the page's
 main thread slowed 4 times, the Clubhouse alone; two real Lobbies in one
 browser, with eight small Keepers and without, 30 turns each a run; the runs
 of a row together, means ± one standard error (a 95% range is about twice as
@@ -450,8 +450,10 @@ wide):
 
 | Graphics                      | Runs | Without, frames a second | With them  | Main thread a frame | Animations at once |
 | ----------------------------- | ---- | ------------------------ | ---------- | ------------------- | ------------------ |
+| Normal, 23 Dec                | 2    | 50 to 52                 | −4.3 ± 1.2 | +2.1 ± 0.6 ms       | 13                 |
 | Normal                        | 3    | 45 to 53                 | −5.8 ± 0.9 | +2.6 ± 0.5 ms       | 13                 |
 | Normal, before the due blinks | 3    | 35 to 42                 | −4.3 ± 0.7 | +3.3 ± 0.6 ms       | 14                 |
+| Low, 23 Dec                   | 2    | 60, the most there is    | −0.4 ± 0.3 | +2.5 ± 0.1 ms       | 8                  |
 | Low                           | 1    | 60, the most there is    | −0.4 ± 0.4 | +2.6 ± 0.2 ms       | 8                  |
 | Low, before the due blinks    | 2    | 60, the most there is    | under 1    | +3.3 ± 0.1 ms       | 8                  |
 

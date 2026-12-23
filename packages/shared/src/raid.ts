@@ -1592,7 +1592,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "entrance",
     name: "Lightning-strike entrance",
-    description: "Arrive between twin bolts of yellow and blue light",
+    description: "Fizz and Crackle turn a skipping rope of lightning for you",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1794,7 +1794,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "prismatail",
     slot: "entrance",
     name: "Sunburst entrance",
-    description: "Arrive in a burst of golden rays",
+    description: "A prism turns a sunbeam into a rainbow at your feet",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1894,7 +1894,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "grumblecrag",
     slot: "entrance",
     name: "Mountainborn entrance",
-    description: "Arrive in a burst of pebbles each round",
+    description: "A big stone hand pops up and waves each round",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -2823,6 +2823,8 @@ export interface RaidState {
   permanentGround?: boolean;
   takeoffAt?: number;
   mirrors?: import("./raid-prismatail.js").PrismMirror[];
+  /** Each raider's last Turn mirror tap the mirrors' angles already carry. */
+  mirrorTurns?: Record<string, number>;
   lightLinks?: import("./raid-prismatail.js").LightLink[];
   /** Ascendant Prismell: where the skylights shine now (an Eclipse moves them; none: the raid's). */
   lightSources?: import("./raid-prismatail.js").LightPoint[];

@@ -50,7 +50,9 @@ test("live", async ({ browser }) => {
     for (let i = 0; i < Number(process.env.CAST) * fps; i++) {
       if (i === Math.round(join * fps)) { await party(DEN, 4); log.push(`${i} FRIENDS`); }
       if (i === Math.round(gone * fps)) { await page.evaluate(() => { (window as any).__sock.fire("party", null); (window as any).__hold(); }); log.push(`${i} FRIENDS GO`); }
-      const tap = taps.find((t) => t.frame === i);
+      const due = taps.find((t) => t.frame === i);
+      // Whoever has no place on this stage can't be tapped, and gets no mark.
+      const tap = due && (await page.evaluate((id) => document.querySelector<HTMLElement>(`#lobby-keepers .dk[data-keeper="${id}"]`)?.style.display !== "none", due.id)) ? due : undefined;
       if (tap) {
         const at = await page.evaluate((id) => { const r = document.querySelector(`#lobby-keepers .dk[data-keeper="${id}"]`)!.getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; }, tap.id);
         await page.evaluate(({ x, y }) => { const f = document.createElement("div"); f.style.cssText = `position:fixed;left:${x - 17}px;top:${y - 17}px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(20,12,16,.75);z-index:99999;pointer-events:none;opacity:0`; document.body.append(f); f.animate([{ opacity: 0, transform: "scale(1.5)" }, { opacity: 1, transform: "scale(1)", offset: 0.25 }, { opacity: 1, transform: "scale(.86)", offset: 0.6 }, { opacity: 0, transform: "scale(1.25)" }], { duration: 760 }); }, at);

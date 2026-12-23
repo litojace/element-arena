@@ -89,6 +89,7 @@ import {
   sceneSwitchMarkup,
 } from "../hub-scene";
 import type { World } from "../hub-worlds";
+import { problemLine } from "../net/api-problem";
 import { t } from "../i18n";
 import { pendingInvite } from "../invite";
 import {
@@ -1047,7 +1048,7 @@ export function showGift(claimNow = false) {
         giftLoading = "";
         gift = undefined;
         loadGift();
-        return error instanceof Error ? error.message : t("hub.gift.failed");
+        return problemLine(error, "claiming the gift", t("hub.gift.failed"));
       }
     },
     onClose: (after) => {

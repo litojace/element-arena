@@ -316,7 +316,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.loading": "ペットを呼んでるよ…",
   "progress.pets.unavailable.title": "ペットを開けないよ",
   "progress.pets.unavailable.text":
-    "ペットには最新のデータベース更新が必要だよ。また後で試してね。",
+    "ペットがどこかに隠れちゃった。「もう一回」で呼び戻してね。",
   "progress.pets.retry": "もう一回",
   "progress.pets.group": "ペット",
   "progress.pets.skins": "{pet}のスキン",

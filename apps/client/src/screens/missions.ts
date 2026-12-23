@@ -22,6 +22,8 @@ export interface MissionsHooks {
   change(slot: number): Promise<void>;
   /** The daily gift's Claim or Calendar (on top of the sheet). */
   openGift?(): void;
+  /** Ask the server again, after it couldn't answer. */
+  retry(): void;
   onClose?(): void;
 }
 export interface MissionsScreen {
@@ -77,6 +79,7 @@ export function openMissions(hooks: MissionsHooks): MissionsScreen {
     const t = (event.target as Element).closest<HTMLButtonElement>("button");
     if (!t || !root().contains(t) || t.disabled) return;
     if (t.dataset.giftOpen !== undefined) hooks.openGift?.();
+    else if (t.dataset.missionsRetry !== undefined) hooks.retry();
     else if (t.dataset.missionChange !== undefined)
       void change(Number(t.dataset.missionChange));
     else if (t.dataset.missionHelp !== undefined) {
