@@ -28,7 +28,8 @@
  * ULT_READY=1 keeps the filmed champion's ultimate ready, so its fighting face
  * (the lowered brow) is on for the whole clip.
  *
- * CHAMPIONS=cindrake:goldmend films one in a skin, at its last stage.
+ * CHAMPIONS=cindrake:goldmend films one in a skin, at its last stage. The
+ * skin is the end of its Shop id (cindrake-goldmend), not its art's name.
  *
  * REDESIGN=polished (direction A) or sketch films the demo's redesigned
  * champions (apps/client/src/champion-redesign) in place of the game's own.
@@ -37,6 +38,7 @@ import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { CHAMPION_SKIN_BY_ID } from "../../packages/shared/src/shop";
 import {
   createRoom,
   openHub,
@@ -45,6 +47,14 @@ import {
 } from "../../tests/visual/helpers";
 
 const CHAMPIONS = (process.env.CHAMPIONS ?? "voltkit,cindrake").split(",");
+/** Each champion to film, in its skin; an unknown skin would film without one. */
+const FILMED = CHAMPIONS.map((filmed) => {
+  const [champion, skin] = filmed.split(":"),
+    name = skin ? `${champion}-${skin}` : champion;
+  if (skin && !CHAMPION_SKIN_BY_ID[name])
+    throw new Error(`CHAMPIONS=${filmed}: the Shop has no skin "${name}"`);
+  return { champion, skin, name };
+});
 const OUT = resolve(process.env.OUT ?? "ult-video");
 const GRAPHICS = process.env.GRAPHICS ?? "high";
 const REDUCED = process.env.MOTION === "reduced";
@@ -114,9 +124,7 @@ test("ultimate clips", async ({ browser }) => {
   await pushUntilBattle(page);
   mkdirSync(OUT, { recursive: true });
 
-  for (const filmed of CHAMPIONS) {
-    const [champion, skin] = filmed.split(":"),
-      name = skin ? `${champion}-${skin}` : champion;
+  for (const { champion, skin, name } of FILMED) {
     // The arena, driven by the frame steps below rather than a timer.
     await page.evaluate(
       async ([champion, start, court, ultReady, skin]) => {
