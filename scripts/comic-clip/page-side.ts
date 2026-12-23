@@ -58,7 +58,7 @@ const recorder: ComicAudio = {
       at: now,
       sound,
       volume: call.volume ?? 1,
-      pitch: callPitch(call),
+      pitch: call.pitch ?? 1,
       cut: call.cut,
     });
   },

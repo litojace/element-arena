@@ -84,17 +84,17 @@ export const CHAPTER_4_ROOF: Comic = {
           // nearly there when Mystowl speaks, so its bubble points at it.
           backdrop: "heights-roof",
           width: 1,
-          ms: 5200,
+          ms: 6300,
           // "A laugh; a snore, mid-word; a soft wobble."
           cues: [
             { at: 200, cue: "giggle" },
-            { at: 3700, cue: "snore", volume: 0.5 },
+            { at: 4800, cue: "snore", volume: 0.5 },
           ],
           camera: {
             from: { x: 4, y: -24, zoom: 1.6 },
             to: { x: -4, y: 4, zoom: 1.08 },
-            at: 900,
-            ms: 2200,
+            at: 400,
+            ms: 1900,
           },
           actors: [
             {
@@ -138,8 +138,8 @@ export const CHAPTER_4_ROOF: Comic = {
               pose: "sit",
               mood: "happy",
               moods: [
-                { at: 2000, mood: "normal" },
-                { at: 3500, mood: "happy" },
+                { at: 3100, mood: "normal" },
+                { at: 4600, mood: "happy" },
               ],
               spot: { x: 57.2, bottom: HEIGHTS_GROUND.roof, height: 20 },
             },
@@ -169,7 +169,7 @@ export const CHAPTER_4_ROOF: Comic = {
               bottom: 29,
               tilt: 8,
               size: "soft",
-              at: 3500,
+              at: 4600,
               drift: true,
             },
           ],
@@ -180,7 +180,7 @@ export const CHAPTER_4_ROOF: Comic = {
               left: 3,
               right: 68,
               top: 8,
-              at: 600,
+              at: 1900,
             },
             {
               who: "mystowl",
@@ -188,7 +188,7 @@ export const CHAPTER_4_ROOF: Comic = {
               left: 57.5,
               right: 2,
               top: 4,
-              at: 2200,
+              at: 3300,
             },
             {
               who: "mystowl",
@@ -196,7 +196,7 @@ export const CHAPTER_4_ROOF: Comic = {
               left: 57.5,
               right: 2,
               top: 24,
-              at: 3200,
+              at: 4300,
             },
           ],
         },

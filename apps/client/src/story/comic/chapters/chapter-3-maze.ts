@@ -136,7 +136,7 @@ export const CHAPTER_3_MAZE: Comic = {
       id: "echoes-on-the-roof",
       panels: [
         {
-          backdrop: "gardens-wide-copies",
+          backdrop: "gardens-wide-crowded",
           width: 1,
           ms: 4400,
           props: [
@@ -151,14 +151,15 @@ export const CHAPTER_3_MAZE: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 14, bottom: 18, height: 37 },
+              spot: { x: 10, bottom: 18, height: 37 },
             },
             {
               who: "shadopus",
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 33, bottom: 18, height: 36 },
+              // Left of the garden's copy, whose tail would else pass for Shadopus's.
+              spot: { x: 23.5, bottom: 18, height: 36 },
             },
             {
               who: "mystowl",

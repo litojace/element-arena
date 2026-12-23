@@ -68,11 +68,15 @@ const GATE_SKY: ScenePiece[] = [
 /** The wide view half as near again, its shore below the frame. */
 const PATH = { x: -730, y: -130, w: 5220, h: 1305 };
 
-/** Inkpurr's copies, their grins coming in one by one. */
-const GRINS: ScenePiece[] = COPIES.map((place, i) => ({
+/** Inkpurr's copies, each on its perch. */
+const PERCHED: ScenePiece[] = COPIES.map((place, i) => ({
   picture: copyPicture(i),
   box: copyBox(place),
-  at: place.at,
+}));
+/** The same, their grins coming in one by one. */
+const GRINS: ScenePiece[] = PERCHED.map((piece, i) => ({
+  ...piece,
+  at: COPIES[i].at,
 }));
 
 /** The floors, as their painters draw them (gardens-street.ts, -walls.ts, -teahouse.ts, -yard.ts). */
@@ -112,8 +116,15 @@ const YARD: Floor = {
 };
 
 export const GARDENS_BACKDROPS = {
+  /** The copies showing themselves: the chapter's first look at the gardens. */
   "gardens-wide-copies": {
     layers: { far: SKY, mid: [{ picture: "gardens-wide" }, ...GRINS] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The copies there all along: every later look. */
+  "gardens-wide-crowded": {
+    layers: { far: SKY, mid: [{ picture: "gardens-wide" }, ...PERCHED] },
     ground: "painted",
     light: "moon",
   },

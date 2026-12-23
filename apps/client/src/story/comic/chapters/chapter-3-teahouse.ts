@@ -93,7 +93,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
       id: "no-luck",
       panels: [
         {
-          backdrop: "gardens-wide-copies",
+          backdrop: "gardens-wide-crowded",
           width: 1,
           ms: 4400,
           props: [
@@ -123,14 +123,15 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               pose: "idle",
               facing: "right",
               turns: [{ at: 2300, facing: "left" }],
-              spot: { x: 34, bottom: 18, height: 33.5 },
+              // Left of the garden's copy, whose tail would else pass for Shadopus's.
+              spot: { x: 23.5, bottom: 18, height: 33.5 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 16, bottom: 18, height: 37 },
+              spot: { x: 10, bottom: 18, height: 37 },
             },
           ],
           cues: [

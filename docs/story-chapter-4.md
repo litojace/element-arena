@@ -55,19 +55,38 @@ the rope bridge two comics share in `chapter-4-crossing.ts`.
 ## The stages, measured
 
 `npx tsx scripts/balance/story-stages.ts <level> <games> <stage>` with a bot in
-the player's seat, its champion turning through the roster. Wins, and in
-brackets the third star, of 72 games as Easy and Normal, 36 as the human-like
-bot and as Hard in the Encore (22 Dec 2026):
+the player's seat, its champion turning through the roster. Wins on the trail,
+and in brackets the third star, of 216 games as Easy and as Normal (seed 50000,
+23 Dec 2026):
 
-| Stage | Easy      | Normal    | Human-like | Hard, Encore |
-| ----- | --------- | --------- | ---------- | ------------ |
-| T1    | 56% (3%)  | 96% (8%)  | 100% (36%) | 53% (3%)     |
-| T2    | 92% (13%) | 96% (18%) | 100% (64%) | 61% (33%)    |
-| T4    | 72% (8%)  | 90% (10%) | 100% (11%) | 81% (8%)     |
-| T5    | 46% (17%) | 57% (25%) | 100% (92%) | 25% (6%)     |
-| T6    | 76% (0%)  | 100% (0%) | 100% (0%)  | 56% (0%)     |
-| T7    | 47% (21%) | 76% (28%) | 100% (81%) | 42% (22%)    |
-| S1    | 53% (32%) | 61% (29%) | 100% (33%) | 25% (11%)    |
+| Stage | Easy      | Normal    |
+| ----- | --------- | --------- |
+| T1    | 51% (4%)  | 94% (9%)  |
+| T2    | 93% (27%) | 93% (23%) |
+| T4    | 68% (4%)  | 91% (10%) |
+| T5    | 53% (19%) | 56% (24%) |
+| T6    | 78% (0%)  | 97% (0%)  |
+| T7    | 53% (15%) | 70% (21%) |
+| S1    | 52% (27%) | 66% (38%) |
+
+The human-like bot won all 36 of each on 22 Dec.
+
+The Encores, where the foes are Hard. Each has its foes' health set
+(`encoreHealth`) so that the human-like bot, a skilled player's hands, wins 55
+to 70% (23 Dec 2026). At full health it won 79% of T4, 28% of T5, 43% of T6,
+36% of T7 and 38% of S1 (216 games each):
+
+| Stage | Health | Human-like | Hard       | Normal     | A win takes | Hardest hit |
+| ----- | ------ | ---------- | ---------- | ---------- | ----------- | ----------- |
+| T1    | x1     | 56% of 216 | 56% of 216 | not run    | 28 s        | 21%         |
+| T4    | x1.15  | 68% of 648 | 63% of 216 | 25% of 216 | 44 s        | 23%         |
+| T5    | x0.75  | 58% of 648 | 47% of 216 | 12% of 216 | 34 s        | 16%         |
+| T6    | x0.85  | 65% of 648 | 81% of 216 | 1% of 216  | 54 s        | 20%         |
+| T7    | x0.8   | 61% of 648 | 56% of 216 | 11% of 216 | 59 s        | 24%         |
+| S1    | x0.7   | 64% of 648 | 58% of 216 | 1% of 216  | 63 s        | 39%         |
+
+The hardest hit is the most any one hit took of a full bar, in all of those
+games; T2 and T8 have their own tables below.
 
 T6's third star is to win without an ultimate, which bots never try: their 0%
 says nothing about it. T7's bots never guard the mortar.

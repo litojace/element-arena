@@ -77,16 +77,16 @@ export const CHAPTER_4_FIELD: Comic = {
       panels: [
         {
           ...atTheCrossing,
-          ms: 4200,
+          ms: 5000,
           cues: [
             { at: 200, cue: "pop", volume: 0.7 },
-            { at: 1800, cue: "snore", volume: 0.35 },
+            { at: 2800, cue: "snore", volume: 0.35 },
           ],
           camera: {
             from: { x: 4, y: 2, zoom: 1.2 },
             to: { x: 30, y: -20, zoom: 1.7 },
-            at: 900,
-            ms: 2400,
+            at: 400,
+            ms: 2000,
           },
           actors: [
             zestAsleep,
@@ -124,7 +124,7 @@ export const CHAPTER_4_FIELD: Comic = {
               left: 40,
               right: 3,
               top: 8,
-              at: 1000,
+              at: 1900,
             },
           ],
         },
@@ -138,13 +138,13 @@ export const CHAPTER_4_FIELD: Comic = {
           // into, over its shoulder.
           backdrop: "heights-field",
           width: 1,
-          ms: 5400,
+          ms: 6300,
           // "A sheep's sleepy bleat."
           cues: [{ at: 250, cue: "bleat" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: NEARER,
-            ms: 3000,
+            ms: 2000,
           },
           actors: inTheField,
           props: itsDream,
@@ -155,7 +155,7 @@ export const CHAPTER_4_FIELD: Comic = {
               left: 4,
               right: 56,
               top: 14,
-              at: 600,
+              at: 1500,
             },
             {
               who: "lavender",
@@ -163,7 +163,7 @@ export const CHAPTER_4_FIELD: Comic = {
               left: 4,
               right: 56,
               top: 32,
-              at: 2000,
+              at: 2900,
             },
             {
               who: "lotus",
@@ -173,7 +173,7 @@ export const CHAPTER_4_FIELD: Comic = {
               left: 66,
               right: 1,
               top: 3,
-              at: 3800,
+              at: 4700,
             },
           ],
         },

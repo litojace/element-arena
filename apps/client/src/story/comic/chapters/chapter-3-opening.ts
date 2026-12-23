@@ -192,11 +192,13 @@ export const CHAPTER_3_OPENING: Comic = {
           },
           props: [
             { picture: "gardens-lantern", spot: LANTERN },
+            // It goes out with Reduce motion too: that is what they do here.
             {
               picture: "gardens-lantern-lit",
               spot: LANTERN,
               until: PHFF.at,
               over: PHFF.ms,
+              always: true,
             },
             {
               picture: "gardens-flame",
@@ -204,6 +206,7 @@ export const CHAPTER_3_OPENING: Comic = {
               motion: { kind: "swing", at: PHFF.at },
               until: PHFF.at + 100,
               over: PHFF.ms - 100,
+              always: true,
             },
           ],
           actors: [

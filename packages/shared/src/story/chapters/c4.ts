@@ -7,15 +7,17 @@
  *
  * Every foe is Easy, where the design says Normal, and three stages have a
  * foe less (T4, T7, S1): at the design's rows an Easy bot in the player's
- * seat cleared 6 to 28% of them. As here it clears 46 to 92%, a Normal one
- * 57 to 100% (scripts/balance/story-stages.ts, 72 games each, 22 Dec; the
- * table is in docs/story-chapter-4.md).
+ * seat cleared 6 to 28% of them. As here it clears 51 to 93%, a Normal one
+ * 56 to 97% (scripts/balance/story-stages.ts, 216 games each, 23 Dec). The
+ * Encores' health is tuned the same way: a skilled player's hands win 56 to
+ * 70% of each. The tables are in docs/story-chapter-4.md.
  *
  * A draft until chapter 4 ships (types.ts says what may change after). Its
  * items (the Bestie title, the stickers, the frame) join its rows once they
  * are in the game: a row never names a reward an app can't give.
  */
 import type { StoryChapter, StoryReward } from "../types.js";
+import { inEncore } from "./in-encore.js";
 
 /** The content version that first carries this chapter (releases.ts). */
 const SINCE = 4;
@@ -86,10 +88,10 @@ export const CHAPTER_4: StoryChapter = {
       follows: null,
       kind: "ffa",
       place: { court: "ember-forge" },
-      foes: [
+      foes: inEncore(1.15, [
         { champion: "astrabun", level: "easy", echo: true },
         { champion: "mystowl", level: "easy", echo: true },
-      ],
+      ]),
       rounds: 2,
       rules: [{ kind: "mutator", id: "giants" }],
       goals: [
@@ -108,10 +110,10 @@ export const CHAPTER_4: StoryChapter = {
       follows: null,
       kind: "elite",
       place: { spireZone: 4 },
-      foes: [
+      foes: inEncore(0.75, [
         { champion: "mystowl", level: "easy", echo: true, borrows: "stars" },
         { champion: "astrabun", level: "easy", echo: true },
-      ],
+      ]),
       goals: [
         { kind: "clear" },
         { kind: "dodge-borrowed" },
@@ -128,7 +130,7 @@ export const CHAPTER_4: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "shifting-ruins" },
-      foes: [{ champion: "mystowl", level: "easy" }],
+      foes: inEncore(0.85, [{ champion: "mystowl", level: "easy" }]),
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -146,7 +148,7 @@ export const CHAPTER_4: StoryChapter = {
       follows: null,
       kind: "waves",
       place: { spireZone: 4 },
-      foes: [
+      foes: inEncore(0.8, [
         { role: "front", level: "easy", echo: true, wave: 0 },
         { role: "skirmisher", level: "easy", echo: true, wave: 1 },
         { role: "caster", level: "easy", echo: true, wave: 1 },
@@ -154,7 +156,7 @@ export const CHAPTER_4: StoryChapter = {
         { role: "skirmisher", level: "easy", echo: true, wave: 2 },
         { role: "front", level: "easy", echo: true, wave: 3 },
         { role: "caster", level: "easy", echo: true, wave: 3 },
-      ],
+      ]),
       rules: [{ kind: "escort", body: "mortar" }],
       goals: [
         { kind: "clear" },
@@ -190,7 +192,7 @@ export const CHAPTER_4: StoryChapter = {
       follows: "c4-t4",
       kind: "waves",
       place: { spireZone: 4 },
-      foes: [
+      foes: inEncore(0.7, [
         { role: "skirmisher", level: "easy", echo: true, wave: 0 },
         { role: "caster", level: "easy", echo: true, wave: 1 },
         { role: "front", level: "easy", echo: true, wave: 2 },
@@ -198,7 +200,7 @@ export const CHAPTER_4: StoryChapter = {
         { role: "skirmisher", level: "easy", echo: true, wave: 3 },
         { role: "front", level: "easy", echo: true, wave: 4 },
         { role: "caster", level: "easy", echo: true, wave: 4 },
-      ],
+      ]),
       rules: [{ kind: "mutator", id: "turbo" }],
       goals: [
         { kind: "clear" },
