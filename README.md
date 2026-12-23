@@ -40,3 +40,11 @@ Chapter 3's trail in the game, in Vietnamese, on `claude/story-chapter-3` at `aa
 - `852-keeper-next.webp`: 852x393 with the Dynamic Island's inset, only the Keeper left.
 - `1440-all-won.webp`: 1440x900, every stage won.
 - `three-things-to-fix.webp`: close up, what the trail's painter is asked about.
+
+## 20-whole-chapter
+
+All of chapter 3's comics, to read from first page to last: 68 pages, in Vietnamese and English, in the order the trail opens them. From the game at 667x375, 2x, each page once its motion is over, on `claude/story-chapter-3` at `6dc83c127` (chapter 2 at `3362208af` in it).
+
+- `sheet-vi-1..6.webp`, `sheet-en-1..6.webp`: 12 pages to a sheet, numbered.
+- `vi/`, `en/`: each picture alone, by the same number.
+- A page that only one reply opens says so: 7 and 8, 36 and 37, 40 and 41.
