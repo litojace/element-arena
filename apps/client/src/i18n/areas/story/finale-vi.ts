@@ -41,7 +41,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.seed.title": "Rồi Mình Ngồi Xuống",
   "story.finale.shy.title": "Cấm Ai Nhìn",
   "story.finale.bump.title": "Xin Chào",
-  "story.finale.evening.title": "Tự Ổn Thôi",
+  "story.finale.evening.title": "Nó Tự Ổn Thôi",
   "story.finale.previously.hum":
     "Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.",
   "story.finale.previously.count":
