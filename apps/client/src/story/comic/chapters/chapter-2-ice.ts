@@ -1,24 +1,18 @@
 /** Chapter 2 after its fourth stage (T4): panel 7, at the frozen pool. */
 import { ROW } from "../backdrops/shallows-ground";
-import type { ActorLeg, ComicActor } from "../comic-types";
+import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 import { WAVE_AT } from "./chapter-2-slide";
 
 const SLIDE = { picture: "shallows-slide", spot: WAVE_AT };
-/** Off the crest and down the ice, each from its place on it. */
-const DOWN: Record<"glacelle" | "you", ActorLeg[]> = {
-  glacelle: [{ at: 600, ms: 1300, to: { x: 27, up: -39 } }],
-  you: [{ at: 750, ms: 1300, to: { x: 23, up: -40 } }],
-};
-const atTheTop = (legs: Partial<typeof DOWN>): ComicActor[] => [
+/** Up on the crest, together. */
+const AT_THE_TOP: ComicActor[] = [
   {
     who: "you",
     pose: "sit",
     facing: "right",
-    // Its name would stay up here without it.
-    tag: !legs.you,
+    tag: true,
     noShadow: true,
-    legs: legs.you,
     spot: { x: 58, bottom: WAVE_AT.bottom + 49, height: 26 },
   },
   {
@@ -27,9 +21,31 @@ const atTheTop = (legs: Partial<typeof DOWN>): ComicActor[] => [
     facing: "right",
     mood: "happy",
     noShadow: true,
-    legs: legs.glacelle,
     spot: { x: 66, bottom: WAVE_AT.bottom + 47, height: 28 },
   },
+];
+
+/** `rider` from its place up there down the ice, `x` across and `up` below. */
+const slidDown = (
+  rider: ComicActor,
+  at: number,
+  { x, up }: { x: number; up: number },
+): ComicActor => ({
+  ...rider,
+  // Its name would come down ahead of it.
+  tag: false,
+  begins: { x: -x, up: -up },
+  legs: [{ at, ms: 1300, to: { x: 0, up: 0 } }],
+  spot: {
+    ...rider.spot,
+    x: rider.spot.x + x,
+    bottom: rider.spot.bottom + up,
+  },
+});
+const [YOU, GLACELLE] = AT_THE_TOP;
+const DOWN_THE_ICE = [
+  slidDown(YOU, 750, { x: 23, up: -40 }),
+  slidDown(GLACELLE, 600, { x: 27, up: -39 }),
 ];
 
 /** On its boulder of ice, you on the ice beside it. */
@@ -68,7 +84,7 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
           ms: 3600,
         },
         props: [SLIDE],
-        actors: atTheTop({}),
+        actors: AT_THE_TOP,
         bubbles: [
           {
             who: "glacelle",
@@ -101,7 +117,7 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         },
         props: [SLIDE],
         actors: [
-          ...atTheTop(DOWN),
+          ...DOWN_THE_ICE,
           {
             who: "puddle",
             pose: "idle",

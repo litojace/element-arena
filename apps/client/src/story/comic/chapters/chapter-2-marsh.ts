@@ -226,8 +226,9 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
               { at: 2900, facing: "left" },
               { at: 3500, facing: "right" },
             ],
-            legs: [{ at: 3700, ms: 2200, to: { x: 5 }, gait: "walk" }],
-            spot: { x: 69, bottom: ROW.marsh, height: 35 },
+            begins: { x: -5 },
+            legs: [{ at: 3700, ms: 2200, to: { x: 0 }, gait: "walk" }],
+            spot: { x: 74, bottom: ROW.marsh, height: 35 },
           },
           {
             who: "tidefin",
@@ -239,8 +240,9 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
               { at: 3200, facing: "right" },
               { at: 5100, facing: "right" },
             ],
-            legs: [{ at: 4200, ms: 1700, to: { x: 3 }, gait: "walk" }],
-            spot: { x: 88, bottom: ROW.marsh, height: 36 },
+            begins: { x: -3 },
+            legs: [{ at: 4200, ms: 1700, to: { x: 0 }, gait: "walk" }],
+            spot: { x: 91, bottom: ROW.marsh, height: 36 },
           },
         ],
         sounds: [

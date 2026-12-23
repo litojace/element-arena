@@ -138,12 +138,13 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             pose: "idle",
             facing: "right",
             mood: "happy",
+            begins: { x: -7 },
             legs: [
-              { at: 2900, ms: 200, to: { x: -3 } },
-              { at: 3100, ms: 700, to: { x: 7 }, gait: "run" },
+              { at: 2900, ms: 200, to: { x: -10 } },
+              { at: 3100, ms: 700, to: { x: 0 }, gait: "run" },
             ],
             has: ORDER_ON_CHEST,
-            spot: { x: 34, bottom: ROW.marsh, height: 37 },
+            spot: { x: 41, bottom: ROW.marsh, height: 37 },
           },
         ],
         bubbles: [
