@@ -131,7 +131,7 @@ import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { MossRing, SHADOW_HALF } from "./moss-ring";
-import { drawMossCount, drawPlates } from "./passive-marks";
+import { drawPassiveCount } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
 import { lowHealthNow } from "../low-health";
 import {
@@ -3490,9 +3490,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       }
       // Passives everyone can read (passive-marks.ts), and the moss itself.
       const passive = CHARACTERS[p.character].passive,
-        counter = { x, feetY, echo: !!serverPlayer.echo };
+        counter = { x, feetY, echo: !!serverPlayer.echo },
+        fx = kit.fxFor(this);
       if (passive === "plates" && serverPlayer.hp > 0)
-        drawPlates(g, counter, platesOf(serverPlayer));
+        drawPassiveCount(fx, counter, { plates: platesOf(serverPlayer) });
       else if (passive === "moss" && serverPlayer.hp > 0) {
         const stacks = serverPlayer.moss ?? 0;
         this.mossRing.draw(g, {
@@ -3506,7 +3507,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           alpha: shown,
           now: _time,
         });
-        drawMossCount(g, counter, stacks);
+        drawPassiveCount(fx, counter, { moss: stacks });
       }
       let label = this.labels.get(p.id);
       if (!label) {

@@ -7,8 +7,8 @@ import {
   SHADOW_HALF,
 } from "../../apps/client/src/battle/moss-ring";
 import {
-  drawMossCount,
-  drawPlates,
+  drawPassiveCount,
+  type PassiveCount,
 } from "../../apps/client/src/battle/passive-marks";
 import {
   BATTLE_GROUND_FLAT,
@@ -143,12 +143,11 @@ describe("the counters under the feet", () => {
   ])("sit centred and clear of the ring: %s", (_name, echo, ring) => {
     const at = { x: 700, feetY: 420, echo },
       edge = at.feetY + groundHeight(ring) / 2;
-    for (const draw of [
-      (g: any) => drawMossCount(g, at, MOSS.max),
-      (g: any) => drawPlates(g, at, PLATES.max),
-    ]) {
+    const counts: PassiveCount[] = [{ moss: MOSS.max }, { plates: PLATES.max }];
+    for (const count of counts) {
+      // Over what moves lay on the floor, or Tunnel's turf buries it.
       const { g, shapes } = recorder();
-      draw(g);
+      drawPassiveCount({ floorSolid: g }, at, count);
       const all = extent(shapes.flatMap((s) => s.points));
       expect(all.x).toBeCloseTo(at.x, 6);
       expect(all.top).toBeGreaterThan(edge);
