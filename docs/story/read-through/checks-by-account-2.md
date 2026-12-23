@@ -102,7 +102,7 @@ All pages in Vietnamese, in the game's own pictures, before opening the script.
 
 - **Chapter 1** (79 pages): holds. Nothing to change.
 - **Chapter 2** (87 pages): holds. Four faults, all fixed: every comic had the same title; the side stage's reason skipped its number two; Inkpurr's shadow was cut on the last page; the pearl basket vanished on one page.
-- **Chapter 3** (68 pages): holds. Page 11, Vietnamese, Chinese, Japanese and Korean: "that rock just now" points at a rock from chapter 1. New line asked for (#320, 8004337360).
+- **Chapter 3** (68 pages): holds. No word changes. (I first asked for page 11's "that rock just now" to change. That was wrong: the rock is on the page for four seconds before it springs up as Shadopus, and the still was taken after. With Reduce motion on, the rock is missing; the chapter's session is fixing that.)
 - **Chapter 4** (68 pages): holds. Page 28, Vietnamese: "Đứa hồi nãy là mình đó" contradicts page 21's "Không phải. Echo đó!". Sense wanted: that Echo is just like me. The other languages to be checked.
 
 Still to read: chapters 5, 6, 7 and the finale, when their sheets are up.
