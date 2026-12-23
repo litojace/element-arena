@@ -1,29 +1,20 @@
-# Chapter 5's comics: every panel, and where it sits
+# Chapter 5's comics: every page, and where it sits
 
-From the script (docs/story/chapter-5.md, section 10), checked against the
-catalog (packages/shared/src/story/chapters/c5.ts): stages c5-t1 to c5-t6,
-c5-s2, c5-t8. There is no T7; S2 follows T6.
+Made from claude/story-chapter-5-comic at 5e17b76b8. Pages are counted through the chapter.
 
-| Comic          | On the trail | Panels    | Who                                                  | State                     |
-| -------------- | ------------ | --------- | ---------------------------------------------------- | ------------------------- |
-| Opening        | before c5-t1 | 0 to 4a   | Wombolder, Tidefin, Flash, Madame Sunny, Lumoth, you | drawn, 8 pages            |
-| After T1       | after c5-t1  | 5         | Lumoth, you                                          | drawn, 2 pages            |
-| After T2       | after c5-t2  | 6         | Sunbara, Lumoth, you                                 | drawn, 2 pages            |
-| After T3       | after c5-t3  | 7         | Waltz, Madame Sunny                                  | drawn, 2 pages            |
-| The photo spot | before c5-t4 | 8         | Halcyra, Lumoth, Gilt, you                           | drawn, 1 page             |
-| After T5       | after c5-t5  | 9         | Sunbara, Halcyra, Lumoth, you                        | drawn, 3 pages            |
-| The Shade      | after c5-t6  | 10        | Halcyra, Waltz, you                                  | drawn, 2 pages            |
-| Trinket's step | before c5-s2 | 10a       | Trinket, Halcyra                                     | drawn, 2 pages            |
-| The Atrium     | before c5-t8 | 11        | Prismell, Sunbara                                    | to draw, needs Prismell   |
-| After T8       | after c5-t8  | 12 to 15a | Prismell and the cast                                | 15a drawn; needs Prismell |
-| Cliffhanger    | after c5-t8  | 16, 17    | Lumiwick's silhouette, then the next chapter's card  | to draw                   |
-
-Every line (six languages) is ready, and every backdrop. Two were missing from
-the first list and are painted now: the Dojo (panel 5) and the Lancer's Court
-(panel 9). Prismell needs a figure that can move in a comic, as Cragmuff and
-Snoozaku have.
-
-Champions are live actors in every panel. Two things follow a champion's own
-art and need a look when the 2.0 bodies come: Sunbara's burned stripe (drawn
-over its yuzu's own shape, cast/singed-yuzu.ts, after T5) and the pond's rings
-and water line round a floating Sunbara (after T2).
+| Comic | On the trail | Pages | Their ids |
+| --- | --- | --- | --- |
+| ch5.opening | before c5-t1 | 13 | hum-so-far, previously, midnight, welcome, sunglasses, ask-the-light, at-your-speed, madame-sunny, nobody-knows-why, a-lamp, your-reply, shiny-too, a-tussle-first |
+| ch5.dojo | after c5-t1 | 5 | fly-with-me, night-light, so-pretty, someone-in-the-pond, not-worried |
+| ch5.pond | after c5-t2 | 6 | friend, lonely, the-plan, wall-of-light, your-question, ooh-a-mirror |
+| ch5.mirrors | after c5-t3 | 4 | rainbow, hush, being-kind, street-is-full |
+| ch5.photo | before c5-t4 | 5 | autograph, ta-daa, one-photo, the-flash, last-one-standing |
+| ch5.picture | after c5-t4 | 5 | all-white, thats-once, doing-you, an-echo-of-me, they-pick-things-up |
+| ch5.court | after c5-t5 | 4 | yuzu, twice-now, me-a-bit, duel-me |
+| ch5.shade | after c5-t6 | 6 | bench, polished-daily, a-smudge, you-saw-it, a-gray-one, come-on |
+| ch5.doorstep | before c5-s2 | 3 | my-lens, a-show, how-many |
+| ch5.window | after c5-s2 | 3 | a-deal, the-kingfisher, obviously |
+| ch5.atrium | before c5-t8 | 8 | sir-gleam, it-sounded-sad, no-shadows, very-warm, no-photos, turn-it-down, see-what, focus |
+| ch5.gray | after c5-t8 | 10 | dont-look, if-anyone-saw, turned-it-up, favorite-rock, still-here, no-refunds, something-sang, up-to-no-good, you-hid-too, find-it |
+| ch5.dusk | after c5-t8 | 10 | bedtime, we-saw, ive-got-you, same-polish, thank-you, one-photo-please, the-photo, note, note-back, in-the-dark |
+| ch5.night | after c5-t8 | 11 | didnt-see, up-there, go-to-bed, see-you, call-me, all-by-itself, home, your-face, listening, looked-sad, next |
