@@ -20,3 +20,8 @@ and 10a again (fixes/panels-5-10a-before-after.png, before on the left), and
 new: 11, 12, 12b, 13, 13b, 13c, 14, 15, 15b, 15c, 16 and next (the last card).
 panel-14/beside-panel-1-*.png: the dawn beside the first dusk. The clips' sounds
 come from each panel's own data (cue, time, level, pitch, cut), 9 dB up.
+
+Round of 23 Dec, 01:20 UTC (claude/story-chapter-4 at 548e8d3b, with the final
+speech bubbles 36268bbd): pages-english/ and pages-vietnamese/ hold all 68
+pages at 667x375 and 844x390 with sheets of 12. moved-before-after-1.jpg and
+-2.jpg: the pages that changed since the 65 approved ones, before on the left.
