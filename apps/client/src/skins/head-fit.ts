@@ -508,8 +508,12 @@ export function coneOn(
   };
 }
 
-/** How far back Astrabun's redesigned ears reach in profile where a moon hangs. */
-const EARS_BACK = 31;
+/**
+ * How far behind the head's middle a redesigned Astrabun's moon hangs in
+ * profile, before a third of its radius: past the far ear, which hides 20 to
+ * 29% of it (measured; at 31 it hid more than half).
+ */
+const EARS_BACK = 40;
 /**
  * Where a round backdrop of radius `r` (a full moon) sits behind the head,
  * so in profile the head and its ears never hide more than about a third

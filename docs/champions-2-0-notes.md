@@ -145,7 +145,9 @@ Level with today: one cast's own rounds differ by 2 to 34%.
 - **What is held or worn shows from every side.** A blade, a cutlass and a lamp in the paw show
   from behind (`bladeUnseen`, `skins/legend-details.ts`), a pack or a ukulele shows edge-on in
   profile (`onBackX`), and Astrabun's moon is over its head from behind. The moon hangs at one
-  height in every view (`backdropBehindHead`).
+  height in every view, past the far ear in profile (`backdropBehindHead`).
+- **What is turned over turns about its own middle.** Duskveil's hood leans, so a hat or a pin
+  high on it is placed from the hood's edge there, not turned about the head's middle.
 - **Round ears are over a band.** Pangrove's are in front too, and only what is tucked at an
   ear (`overEar`, `skins/band-round-ear.ts`) lies over it.
 - **A body's own one-sided parts too.** Duskveil's hood tip, the sprouts, Glacelle's snow,
