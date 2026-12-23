@@ -105,4 +105,23 @@ All pages in Vietnamese, in the game's own pictures, before opening the script.
 - **Chapter 3** (68 pages): holds. No word changes. (I first asked for page 11's "that rock just now" to change. That was wrong: the rock is on the page for four seconds before it springs up as Shadopus, and the still was taken after. With Reduce motion on, the rock is missing; the chapter's session is fixing that.)
 - **Chapter 4** (68 pages): holds. Page 28, Vietnamese: "Đứa hồi nãy là mình đó" contradicts page 21's "Không phải. Echo đó!". Sense wanted: that Echo is just like me. The other languages to be checked.
 
-Still to read: chapters 5, 6, 7 and the finale, when their sheets are up.
+Chapters 5, 6 and 7 are below. Still to read: the finale, when its sheets are up.
+
+## Chapter 5 (93 pages, en, batch-7-final; words checked at 4a9dfdcfb) — read cold 23 Dec 12 PM PT
+Holds. Every page answers who, what, why; each fight has its reason and its reaction. The clues run clear: the gray stripe, the smudge, Prismell's secret, the gray, "You were hiding too." Best: "You're my friend now. No refunds" and its returns, "The flash is a LAMP!", "Best day of my life.", "Especially the gray", the dance in the dark. Good hook: your own Echo, sad, at the fountain.
+- Dojo, first page after the fight: "It won't turn down." has no subject yet. "The light won't turn down." (small)
+Nothing else.
+
+## Chapter 6 (92 pages + "Not One Crease", en, pictures 1cb586360; words checked at 6e181b69b) — read cold 23 Dec 12 PM PT
+Holds, and it is the warmest of the three. "It's the one you do so nobody asks" explains the laugh, the landing pays it off, nine seconds pay off as twelve. Funniest: gazpacho, "Great hair" / "That's your Echo", "BUTTERFINGERS!", "Nobody even sneeze". Best page: "…It didn't go out." / "No." Hook: only you know where.
+- Opening: the second "Previously" page is written (story.ch6.previously, .before.yourFace, .before.askIt) in six languages and used by no page. The comic says it waits for chapter 5's pictures. Without it nobody tells you why you ask Lumiwick. It must be in before the chapter's final merge.
+Nothing else.
+
+## Chapter 7 (90 pages, vi pictures; words checked at f81f73e2d) — read cold 23 Dec 12 PM PT
+Holds. The stuck pair and the Twins mirror each other, and it lands ("They're holding on so hard they can't see each other"). Funniest: the socks, "You were carried", "You did not." / "Did SO!". The last ten pages pull straight into the finale; every mystery left open there (eighth chair, nine elements, what Lumiwick asked) has its answer in the finale's words.
+- Listen, "holding-on" and "no-idea": the page before says the whole town went dark, and the windows behind these two are lit. Needs the dark street.
+- Listen, "last-of-seven", "two-short", "missing-word": they stand in the switchyard, the close-ups show the Ring (its orange line) behind them, then the switchyard again. Needs the switchyard, soft. The same in Beat, "plan", at the foot of the stair.
+- Last Note, "wasnt-it": Auralynx stands on the Ring with no page that brings it up. One line, or have it on the page before.
+
+## Finale (word only, from chapter 7)
+- "So THAT'S whose chair that is": the chair is spoken of only in chapter 7's side stage, which a player can skip. Vietnamese already says "the eighth chair". The others: "Ohhh. So THAT'S who the eighth chair is for."
