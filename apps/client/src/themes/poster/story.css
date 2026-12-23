@@ -396,6 +396,11 @@
   font: 400 17px / 1.35 var(--font-display);
   letter-spacing: 0.03em;
   text-align: center;
+  /* Two even lines, never a word alone on the second; Japanese, Chinese and
+     Korean break after a mark or a space, unless a clause is too long. */
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 :root[data-ui="poster"] .story-comic .sc-caption-then {
   display: block;
