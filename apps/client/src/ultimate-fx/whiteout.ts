@@ -8,6 +8,7 @@ import { clamp01, pop } from "../skins/fx-timing";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import { clearOfFighters } from "./fighter-spots";
 import { hold, type Moment } from "./held";
+import { keepFew } from "./keep-few";
 import { SQ, floorRing, landingOf, leaf, onRing, type Pt } from "./solids";
 
 /**
@@ -31,7 +32,7 @@ const DEEP = 0x35608f;
 const MELTS = 0.8;
 
 /** Its drifts and flowers once they are up: two storms of them. */
-const stills = new StillDrawings<string>(90);
+const stills = new StillDrawings<string>(100);
 const HERE: Pt = { x: 0, y: 0 };
 
 const DRIFT_STEPS = 12;
@@ -118,29 +119,46 @@ function iceFlower(g: G, foot: Pt, size: number, seed: number, color: number) {
   }
 }
 
-/** An ice flower, `grown` once it stands as it will: still from then on. */
-function flower(
-  g: G,
+/** How big a thing standing on the edge is by now, 0 to 1, and how strong. */
+interface Grown {
+  share: number;
+  alpha: number;
+}
+/**
+ * A drift or a flower as big as it has grown. Once it stands as it will, it is
+ * still from then on; on Low it always is, and stretched as it grows.
+ */
+function standingStill(
+  fx: Fx,
+  name: string,
   foot: Pt,
-  size: number,
-  seed: number,
-  color: number,
-  grown: boolean,
+  { share, alpha }: Grown,
+  wider: number,
+  draw: (g: G, foot: Pt, share: number, alpha: number) => void,
 ) {
-  if (!grown) return iceFlower(g, foot, size, seed, color);
-  stills.put(g, `flower ${size} ${seed} ${color}`, foot.x, foot.y, 1, (g) =>
-    iceFlower(g, HERE, size, seed, color),
+  const g = fx.stand(foot.y);
+  if (share <= 0.02 || alpha <= 0) return;
+  if (fx.lavish && (share !== 1 || alpha !== 1))
+    return draw(g, foot, share, alpha);
+  stills.put(
+    g,
+    name,
+    foot.x,
+    foot.y,
+    alpha,
+    (g, alpha) => draw(g, HERE, 1, alpha),
+    wider,
+    share,
   );
 }
 
 /** How many points its rim has, and how ragged each is for this storm. */
 const RIM = 96;
-const rims = new Map<number, Float64Array>();
+const rims = keepFew<Float64Array>(8);
 /** Tongues of snow the wind has drawn out, of no even size: how deep each. */
-function rimOf(id: number) {
-  let rim = rims.get(id);
-  if (!rim) {
-    rim = Float64Array.from({ length: RIM + 1 }, (_, i) => {
+const rimOf = (id: number) =>
+  rims(`${id}`, () =>
+    Float64Array.from({ length: RIM + 1 }, (_, i) => {
       const a = (i / RIM) * TAU;
       return (
         0.13 +
@@ -148,13 +166,8 @@ function rimOf(id: number) {
         0.05 * Math.sin(a * 5 + id) +
         0.04 * Math.sin(a * 11 + id * 2.3)
       );
-    });
-    // A few storms at once: the oldest goes.
-    if (rims.size >= 8) rims.delete(rims.keys().next().value!);
-    rims.set(id, rim);
-  }
-  return rim;
-}
+    }),
+  );
 const snow = new BandShape();
 
 /**
@@ -164,20 +177,31 @@ const snow = new BandShape();
  */
 function lying(fx: Fx, z: Zone, cover: number) {
   if (cover <= 0.01) return;
-  const g = fx.ground,
-    r = z.radius * 0.97,
+  if (cover < 1) return snowfield(fx.ground, z, z, cover);
+  stills.put(fx.ground, `snow ${z.id} ${z.radius}`, z.x, z.y, 1, (g) =>
+    snowfield(g, HERE, z, 1),
+  );
+}
+function snowfield(g: G, at: Pt, z: Zone, cover: number) {
+  const r = z.radius * 0.97,
     rim = rimOf(z.id),
     fillSnow = (more: number, lower: number) => {
       snow.begin();
       for (let i = 0; i <= RIM; i++) {
         const a = (i / RIM) * TAU,
-          out = onRing(z.x, z.y, r, a),
-          in_ = onRing(z.x, z.y, r * (1 - (rim[i] + more) * cover), a);
+          out = onRing(at.x, at.y, r, a),
+          in_ = onRing(at.x, at.y, r * (1 - (rim[i] + more) * cover), a);
         snow.add(out.x, out.y, in_.x, in_.y + lower);
       }
       snow.fill(g);
     };
-  g.fillStyle(DEEP, 0.34 * cover).fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 64);
+  g.fillStyle(DEEP, 0.34 * cover).fillEllipse(
+    at.x,
+    at.y,
+    r * 2,
+    r * 2 * SQ,
+    64,
+  );
   g.fillStyle(SHADE, 0.8 * cover);
   fillSnow(0.025, 2);
   g.fillStyle(SNOW, 0.9 * cover);
@@ -199,7 +223,7 @@ function ribbon(
   seed: number,
   alpha: number,
 ) {
-  const n = fx.lavish ? 18 : 12,
+  const n = fx.lavish ? 18 : 10,
     curl = 2.6 + 1.5 * hash(seed + 1),
     slant = 0.12 + 0.14 * hash(seed + 2);
   let { x, y } = tail,
@@ -244,7 +268,7 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
   if (force <= 0.02) return;
   const every = tick * (fx.lavish ? 1.5 : 2),
     crosses = tick * 3.2,
-    ribbons = fx.lavish ? 7 : 5,
+    ribbons = fx.lavish ? 7 : 4,
     last = Math.floor(since / every);
   for (let b = last; (since - b * every) / crosses < 1; b--) {
     const k = (since - b * every) / crosses;
@@ -378,64 +402,90 @@ export function whiteoutWindup(
   }
 }
 
+/** Where the storm is in its life, for what stands on its edge. */
+interface Storm {
+  piled: number;
+  frozen: number;
+  left: number;
+}
+/** One thing on the edge or at the middle: where it is from there. */
+interface Thing {
+  off: Pt;
+  draw: (fx: Fx, foot: Pt, storm: Storm) => void;
+}
+const layouts = keepFew<Thing[]>(8);
+
 /** Everything standing on the storm's edge and at its middle. */
-function standing(
-  fx: Fx,
-  z: Zone,
-  piled: number,
-  frozen: number,
-  left: number,
-) {
-  const r = z.radius,
-    count = fx.lavish ? 26 : 19,
-    things: { foot: Pt; draw: (g: G) => void }[] = [];
+function standing(fx: Fx, z: Zone, storm: Storm) {
+  const name = `${z.id} ${z.radius} ${z.color} ${fx.lavish}`,
+    things = layouts(name, () => layOut(z, fx.lavish));
+  for (const { off, draw } of things)
+    draw(fx, { x: z.x + off.x, y: z.y + off.y }, storm);
+}
+
+/** What stands there, the furthest first. */
+function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
+  const count = lavish ? 26 : 19,
+    flowers = lavish ? 11 : 7,
+    things: Thing[] = [];
   for (let i = 0; i < count; i++) {
-    const a = ((i + 0.3 * hash(z.id + i)) / count) * TAU,
+    const a = ((i + 0.3 * hash(id + i)) / count) * TAU,
       lee = 0.5 + 0.5 * Math.cos(a),
-      foot = onRing(z.x, z.y, r * (0.93 + 0.04 * hash(i * 3)), a),
-      w = ((r * TAU) / 26) * (1.05 + 0.5 * hash(i * 7 + z.id)),
-      h = (8 + 15 * lee + 5 * hash(i * 5)) * piled * left;
+      w = ((r * TAU) / 26) * (1.05 + 0.5 * hash(i * 7 + id)),
+      h = 8 + 15 * lee + 5 * hash(i * 5),
+      name = `drift ${w} ${h}`;
     things.push({
-      foot,
-      draw: (g) =>
-        piled === 1 && left === 1
-          ? stills.put(g, `drift ${w} ${h}`, foot.x, foot.y, 1, (g, alpha) =>
-              drift(g, HERE, w, h, alpha),
-            )
-          : drift(g, foot, w, h, left),
-    });
-  }
-  const flowers = fx.lavish ? 11 : 7;
-  for (let i = 0; i < flowers; i++) {
-    const a = ((i + 0.5) / flowers) * TAU + hash(z.id + i * 9) * 0.3,
-      foot = onRing(z.x, z.y, r * 0.955, a),
-      size = 34 + 13 * hash(z.id + i * 4),
-      up = pop(clamp01(frozen * 1.6 - (0.6 * i) / flowers));
-    foot.y += 3;
-    things.push({
-      foot,
-      draw: (g) =>
-        flower(g, foot, size * up * left, i + z.id, z.color, up * left === 1),
-    });
-  }
-  // Round the feet of whoever it was aimed at: low, and never over them.
-  for (let i = 0; i < 6; i++) {
-    const foot = onRing(z.x, z.y + 18, 39, (i / 6) * TAU + 0.3);
-    things.push({
-      foot,
-      draw: (g) =>
-        flower(
-          g,
+      off: onRing(0, 0, r * (0.93 + 0.04 * hash(i * 3)), a),
+      draw: (fx, foot, { piled, left }) =>
+        standingStill(
+          fx,
+          name,
           foot,
-          (15 + 6 * hash(i + z.id)) * pop(frozen) * left,
-          i * 3 + z.id,
-          z.color,
-          pop(frozen) * left === 1,
+          { share: piled * left, alpha: left },
+          1,
+          (g, foot, share, alpha) => drift(g, foot, w, h * share, alpha),
         ),
     });
   }
-  things.sort((p, q) => p.foot.y - q.foot.y);
-  for (const { foot, draw } of things) draw(fx.stand(foot.y));
+  const flower = (
+    off: Pt,
+    size: number,
+    seed: number,
+    grown: (storm: Storm) => number,
+  ) => {
+    const name = `flower ${size} ${seed} ${color}`;
+    things.push({
+      off,
+      draw: (fx, foot, storm) => {
+        const share = grown(storm) * storm.left;
+        standingStill(
+          fx,
+          name,
+          foot,
+          { share, alpha: 1 },
+          share,
+          (g, foot, share) => iceFlower(g, foot, size * share, seed, color),
+        );
+      },
+    });
+  };
+  for (let i = 0; i < flowers; i++) {
+    const a = ((i + 0.5) / flowers) * TAU + hash(id + i * 9) * 0.3,
+      off = onRing(0, 0, r * 0.955, a);
+    off.y += 3;
+    flower(off, 34 + 13 * hash(id + i * 4), i + id, ({ frozen }) =>
+      pop(clamp01(frozen * 1.6 - (0.6 * i) / flowers)),
+    );
+  }
+  // Round the feet of whoever it was aimed at: low, and never over them.
+  for (let i = 0; i < 6; i++)
+    flower(
+      onRing(0, 18, 39, (i / 6) * TAU + 0.3),
+      15 + 6 * hash(i + id),
+      i * 3 + id,
+      ({ frozen }) => pop(frozen),
+    );
+  return things.sort((p, q) => p.off.y - q.off.y);
 }
 
 /** Frost running out over the floor from the middle as it freezes. */
@@ -485,7 +535,11 @@ function drawStorm(fx: Fx, { held: z, age, gone }: Moment<Zone>) {
   );
   if (calm > 0) edge(fx, z, z.radius, z.color, calm);
   frost(fx, z, frozen, 0.8 * left * (1 - smoothstep(0.45, 1, since)));
-  standing(fx, z, 0.25 + 0.75 * smoothstep(0, 1.6, age), frozen, left);
+  standing(fx, z, {
+    piled: 0.25 + 0.75 * smoothstep(0, 1.6, age),
+    frozen,
+    left,
+  });
   driven(
     fx,
     z,
@@ -493,7 +547,7 @@ function drawStorm(fx: Fx, { held: z, age, gone }: Moment<Zone>) {
     z.id,
     now,
     Math.min(1, 0.7 + age) * calm * (0.75 + 0.25 * (1 - beat)),
-    fx.lavish ? 52 : 20,
+    fx.lavish ? 52 : 14,
   );
   if (!gone && !fx.reduced) powder(fx, z, beat, first ? 1 : 0.7);
 }

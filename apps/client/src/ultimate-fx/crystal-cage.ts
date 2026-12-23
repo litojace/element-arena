@@ -22,6 +22,7 @@ import {
 } from "./crystal";
 import { drawnMemory } from "./drawn-memory";
 import { floorEdge } from "./floor-edge";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { SQ, footShade, onRing } from "./solids";
 
 /**
@@ -154,16 +155,44 @@ function windup(
 /** One cluster with its shade on the floor. */
 function grow(fx: Fx, s: Standing, alpha: number) {
   footShade(fx, s.x + 3, s.y + 2, s.wide * 3.4, alpha);
-  crystalCluster(
-    fx.stand(s.y),
+  const g = fx.stand(s.y);
+  if (!fx.lavish) return stretched(g, s, alpha);
+  cluster(g, s, s, s.wide, s.high, s.lean, alpha);
+}
+function cluster(
+  g: G,
+  s: Standing,
+  { x, y }: Pt,
+  wide: number,
+  high: number,
+  lean: number,
+  alpha: number,
+) {
+  crystalCluster(g, x, y, wide, high, lean, s.tones, alpha, s.p.i * 5.3);
+}
+
+/** The clusters of a ring or two, for Low. */
+const stills = new StillDrawings<string>(POINTS * 3);
+const HERE: Pt = { x: 0, y: 0 };
+/** A cluster's size on Low, before it is stretched to its own. */
+const DRAWN = { wide: 13, high: 60 };
+/**
+ * On Low each cluster is drawn once, at one size, and stretched to the size it
+ * has now: a cage's sixteen change size on every frame.
+ */
+function stretched(g: G, s: Standing, alpha: number) {
+  if (s.high < 2) return;
+  const wider = s.wide / DRAWN.wide,
+    lean = Math.cos(s.p.a) * 13;
+  stills.put(
+    g,
+    `${s.p.i} ${s.tones.mid}`,
     s.x,
     s.y,
-    s.wide,
-    s.high,
-    s.lean,
-    s.tones,
     alpha,
-    s.p.i * 5.3,
+    (g, alpha) => cluster(g, s, HERE, DRAWN.wide, DRAWN.high, lean, alpha),
+    wider,
+    s.high / DRAWN.high,
   );
 }
 
@@ -225,8 +254,11 @@ function furrows(
       true,
     );
     // A roll of broken floor pushed along in front of it.
-    for (let i = 0; i < 3; i++) {
-      const s = side(r - 9 - 5 * hash(p.i + i), (i - 1) * w * 0.9),
+    for (let i = 0; i < (fx.lavish ? 3 : 1); i++) {
+      const s = side(
+          r - 9 - 5 * hash(p.i + i),
+          (fx.lavish ? i - 1 : 0) * w * 0.9,
+        ),
         size = 3 + 2.5 * hash(p.i * 3 + i);
       g.fillStyle(INK, 0.75 * alpha).fillEllipse(
         s.x,

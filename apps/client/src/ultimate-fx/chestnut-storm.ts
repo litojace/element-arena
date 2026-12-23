@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { smoothstep } from "../animation/fade-curves";
+import { inBackOf } from "../fx-bits/around";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,
@@ -167,9 +168,12 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   falling(fx, z, k, now / 1000);
 }
 
-/** The burr on its way down, fire and smoke drawn out above it. */
+/**
+ * The burr on its way down, fire and smoke drawn out above it. It falls
+ * behind whoever it falls on, so it never hides them.
+ */
 function falling(fx: Fx, z: Zone, k: number, time: number) {
-  const g = fx.stand(z.y + 21),
+  const g = fx.stand(inBackOf(z.y)),
     drift = (kk: number): Pt => ({
       x: z.x + 58 * (1 - kk),
       y: z.y - 12 - HIGH * (1 - kk ** 2.1),
@@ -405,10 +409,12 @@ function nut(
  */
 const LAUNCH = 0.055,
   UP = 0.31;
+/** How far over her middle the burrs leave her tail. */
+const TAIL = 22;
 
-/** One burr on its way up, `up` 0 → 1, on a streak of fire. */
+/** One burr on its way up behind her head, `up` 0 → 1, on a streak of fire. */
 function launched(fx: Fx, from: Pt, angle: number, nth: number, up: number) {
-  const g = fx.stand(from.y + 56),
+  const g = fx.stand(inBackOf(from.y + TAIL)),
     rise = up * 1.35,
     way = angle + nth * 0.3,
     x = from.x + Math.cos(way) * rise * 90,
@@ -447,7 +453,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     /** Its tail, wherever Pyranda has walked to. */
     tail = () => {
       const p = at?.() ?? { x, y };
-      return { x: p.x - Math.cos(angle) * 18, y: p.y - 22 };
+      return { x: p.x - Math.cos(angle) * 18, y: p.y - TAIL };
     },
     /** Where each burr left it from. */
     left: Pt[] = [];
