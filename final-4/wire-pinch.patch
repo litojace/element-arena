@@ -1,0 +1,66 @@
+diff --git a/apps/client/src/story/comic/cast/storm-ribbon-fray.ts b/apps/client/src/story/comic/cast/storm-ribbon-fray.ts
+index ed28d002b..a5033fcfd 100644
+--- a/apps/client/src/story/comic/cast/storm-ribbon-fray.ts
++++ b/apps/client/src/story/comic/cast/storm-ribbon-fray.ts
+@@ -18,6 +18,8 @@ const SPRINGS = 1.9;
+ /** Half the ribbon's thickness where a twin holds it, and at its thinnest. */
+ const HELD = 3.6;
+ const STRAINED = 0.75;
++/** A curl squeezes it: how thin, and from where to where along it, from its end. */
++const PINCH = { by: 0.36, from: 0.062, to: 0.03 };
+ /** The dark edge round it, and round a thread. */
+ const EDGE = 1.5;
+ const THREAD_EDGE = 0.75;
+@@ -58,6 +60,13 @@ export function threadAt(i: number, time: number): number {
+ export const strainAt = (u: number) =>
+   STRAINED + (HELD - STRAINED) * Math.abs(2 * u - 1) ** 1.5;
+ 
++/** How much of its thickness is left at `u`: less inside the curls that hold it. */
++export function pinchAt(u: number): number {
++  const end = Math.min(u, 1 - u),
++    k = Math.min(1, Math.max(0, (PINCH.from - end) / (PINCH.from - PINCH.to)));
++  return 1 - (1 - PINCH.by) * k * k * (3 - 2 * k);
++}
++
+ /** The point at `u` on a line. */
+ function pointAt(line: readonly RibbonPoint[], u: number): RibbonPoint {
+   const at = u * (line.length - 1),
+@@ -125,26 +134,34 @@ const whitened = (color: number, k: number) =>
+     return sum + (Math.round(part + (255 - part) * k) << shift);
+   }, 0);
+ 
++/** Points along it for each of the line's, so a pinch is round, not a step. */
++const FINER = 5;
++
+ /** The narrow ribbon itself: its dark edge, its two halves, its light. */
+ function body(
+   g: Phaser.GameObjects.Graphics,
+-  line: readonly RibbonPoint[],
++  hung: readonly RibbonPoint[],
+   light: number,
+ ) {
++  const steps = (hung.length - 1) * FINER;
++  const line = Array.from({ length: steps + 1 }, (_, i) =>
++    pointAt(hung, i / steps),
++  );
++  const thick = (u: number) => strainAt(u) * pinchAt(u);
+   const middle = (line.length - 1) / 2;
+   const halves = [
+     { part: line.slice(0, middle + 1), from: 0, color: RIBBON_COLORS.fizz },
+     { part: line.slice(middle), from: 0.5, color: RIBBON_COLORS.crackle },
+   ];
+-  taper(g, line, (s) => strainAt(s) + EDGE, RIBBON_COLORS.ink);
++  taper(g, line, (s) => (strainAt(s) + EDGE) * pinchAt(s), RIBBON_COLORS.ink);
+   for (const { part, from, color } of halves)
+-    taper(g, part, (s) => strainAt(from + s / 2), color);
++    taper(g, part, (s) => thick(from + s / 2), color);
+   // White-hot along its middle.
+   for (const { part, from, color } of halves)
+     taper(
+       g,
+       part,
+-      (s) => strainAt(from + s / 2) * 0.36,
++      (s) => thick(from + s / 2) * 0.36,
+       whitened(color, 0.35 + 0.65 * light),
+     );
+ }
