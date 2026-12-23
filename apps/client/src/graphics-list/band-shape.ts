@@ -3,6 +3,27 @@ import { ownList } from "./stills";
 import type { G } from "../fx-kits";
 
 /**
+ * Fill the four-cornered shape round these points, in the layer's fill style.
+ * It must be convex: it is cut across from its first corner to its third.
+ */
+export function fillQuad(
+  g: G,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  x3: number,
+  y3: number,
+) {
+  const list = ownList(g);
+  if (list) list.push(COMMAND.FILL_BAND, 2, x0, y0, x1, y1, x3, y3, x2, y2);
+  else
+    g.fillTriangle(x0, y0, x1, y1, x2, y2).fillTriangle(x0, y0, x2, y2, x3, y3);
+}
+
+/**
  * A long shape between two edges (a ribbon, a drift of snow, a tongue of
  * fire), as stations along it: a point on the one edge and a point on the
  * other. It is filled station by station, where a path round the same points

@@ -521,4 +521,42 @@ describe("rendering", () => {
       expect(f32[Math.floor(i / 2) * 7 + (i % 2)]).toBeCloseTo(v, 3),
     );
   });
+
+  it("gives a small ellipse no more points than its size on this screen shows", () => {
+    installGraphicsRenderer(Phaser);
+    /** Triangles of a circle asked for with 32 points, `scale` px to a unit. */
+    const triangles = (radius: number, scale: number) => {
+      const g = { commandBuffer: [] as number[] },
+        drawn = phaserPipeline();
+      Phaser.GameObjects.Graphics.prototype.fillEllipse.call(
+        g,
+        0,
+        0,
+        radius * 2,
+        radius * 2,
+        32,
+      );
+      commandDrawer(phaserLib)(
+        g.commandBuffer,
+        drawn.p,
+        new TransformMatrix(scale, 0, 0, scale, 0, 0),
+        1,
+      );
+      drawn.p.flush();
+      return (
+        drawn.flushed.reduce((sum, f) => sum + f.vertices.length / 7, 0) / 3
+      );
+    };
+    for (const [radius, scale] of [
+      [2, 1.3],
+      [9, 1.3],
+      [9, 2.6],
+    ]) {
+      const n = triangles(radius, scale) + 2;
+      expect(n).toBe(arcSegments(radius * scale));
+      // Never a quarter of a pixel off the round it stands for.
+      expect(radius * scale * (1 - Math.cos(Math.PI / n))).toBeLessThan(0.251);
+    }
+    expect(triangles(30, 4) + 2, "never more than asked").toBe(32);
+  });
 });
