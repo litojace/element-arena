@@ -146,6 +146,37 @@ Built on Chapter 6's branch: its braziers and new Ember Rain stay as they are.
 - **Prismell's Fan** flashes a ring of 180 for cones 650 long, in the same way.
 - **Flattened strikes in round areas**, as above, on every boss.
 
+## One question for all bosses: judged at the body, drawn on the floor
+
+Not changed in this work; for the owner or the LEAD to decide.
+
+A raider's place in the rules is the middle of its body. Its feet, and the ring
+under it, are drawn 21 px lower (`WORLD_ART.fighterFeet`), so what a player
+sees standing on the floor and what the server judges are 21 px apart, up and
+down. The body also counts as 24 px across each way (`RULES.radius`).
+
+| Where the raider stands | An area that hurts, drawn at R: hit while its middle is within R + 24 | A safe place, drawn at R: safe while its middle is within R |
+| ----------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Below it on the screen  | Feet up to 45 px outside the edge are still hit                       | Feet up to 21 px outside are still safe                     |
+| Above it                | Feet up to 3 px outside are still hit                                 | Feet must be 21 px inside the edge                          |
+| Left or right           | Feet up to 24 px outside are still hit                                | Feet right at the edge are safe                             |
+
+The safe places judged this way: Inkpurr's pools of moonlight (Nightfall, 63
+damage), Snoozaku's Quiet Zone and the pad that stays awake, Lumiwick's
+braziers. The unfair corner is a safe place entered from above: a raider whose
+feet are 1 to 20 px inside of its upper edge looks safe and is hit.
+
+What could be done, the smallest first:
+
+1. Safe if the middle **or** the feet are inside. It only ever helps the player,
+   changes no attack and no drawing, and closes the unfair corner.
+2. Judge everything at the feet. Truest to the picture, but it moves every hit
+   area by 21 px, so every boss would have to be balanced again.
+3. Draw the safe ring where the feet have to be (21 px lower than now). No rule
+   changes, but the ring leaves the thing it belongs to (a pool, a brazier).
+
+The first is the one to take, as its own change with its own tests.
+
 ## The pilot: two bosses, two attacks each
 
 Each signature in two directions beside today's, in the real raid. The boss
