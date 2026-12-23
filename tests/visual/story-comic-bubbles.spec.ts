@@ -9,9 +9,11 @@ import {
   label,
   openComic,
   openOver,
+  showWholePage,
   stepOnce,
   type Size,
 } from "./comic-reading";
+import { hiddenOnTheWay } from "./comic-on-the-way";
 import { askReducedMotion } from "./helpers";
 
 // The comics' speech bubbles (owner, 22 Dec: "chuyên nghiệp và gọn đẹp như
@@ -236,6 +238,48 @@ test("a tail goes to the real one, not their Echo, to a head that has turned, an
     const stood = await across(1);
     expect(stood).toBeGreaterThan(-0.1);
     expect(stood).toBeLessThan(1.1);
+  } finally {
+    await context.close();
+  }
+});
+
+// Chapter 2's pearls, 22 Dec: Coral's bubble hid half of Tidefin's face for
+// five seconds, till Tidefin ran past; the page at rest showed nothing.
+test("the check of a page finds a face a bubble hides on its way", async ({
+  browser,
+}) => {
+  /** Wombolder waits up on the left, under Cragmuff's bubble, then runs. */
+  const waits = (goesAt: number): ComicActor => ({
+    who: "wombolder",
+    pose: "idle",
+    facing: "right",
+    begins: { x: -60, up: 40 },
+    legs: [{ at: goesAt, ms: 200, to: { x: 0, up: 0 } }],
+    spot: { x: 84, bottom: 6, height: 40 },
+  });
+  const cragmuff = {
+    ...cast("cragmuff")[0],
+    spot: { ...SPOTS.cragmuff, x: 20 },
+  };
+  const comic: Comic = {
+    ...BUBBLES,
+    id: "test.on-the-way",
+    pages: [2500, 0].map((goesAt) =>
+      page(`runs-at-${goesAt}`, [cragmuff, waits(goesAt)], {
+        who: "cragmuff",
+        line: FACE,
+      }),
+    ),
+  };
+  const { context, page: tab } = await openComic(browser, comic, "en", PHONE);
+  try {
+    await showWholePage(tab);
+    const found = await hiddenOnTheWay(tab, comic.pages[0].panels);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain(`wombolder's face is under "${FACE}"`);
+    await turnTo(tab, "runs-at-0");
+    await showWholePage(tab);
+    expect(await hiddenOnTheWay(tab, comic.pages[1].panels)).toEqual([]);
   } finally {
     await context.close();
   }

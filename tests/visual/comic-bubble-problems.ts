@@ -305,6 +305,15 @@ export function bubbleProblems(page: Page) {
             problem(
               `is followed by "${other.text}" ${Math.round(from - later.y)} px too high to be read after it`,
             );
+          // Back to the left, it starts most of a bubble lower.
+          if (
+            j > i &&
+            later.x < b.middle.x - 24 &&
+            other.box.y < b.box.y + b.box.height * 0.65
+          )
+            problem(
+              `is followed by "${other.text}", back to the left and only ${Math.round(other.box.y - b.box.y)} px lower`,
+            );
           // Of two side by side, the one that starts higher is read first.
           if (
             j > i &&

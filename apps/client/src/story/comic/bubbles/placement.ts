@@ -57,8 +57,13 @@ interface Width {
 const QUICK: Width = { free: 128, carried: 200, fromOne: 8 };
 /** Several times slower: for a panel the quick one finds no good way for. */
 const WIDE: Width = { free: 400, carried: 600, fromOne: 40 };
-/** What the whole of a good panel costs at most, by the line. */
+/** As much again, for three lines or more still in each other's way (with
+ *  one or two the wide one misses nothing). */
+const WIDEST: Width = { free: 1500, carried: 2500, fromOne: 80 };
+/** What the whole of a good panel costs at most, by the line, */
 const GOOD = 60;
+/** and one with nothing covered or out of order. */
+const PASSABLE = 120;
 
 /** Of the starts at the end, how many get the last touch (nudge.ts). */
 const FINISHED = 6;
@@ -256,10 +261,17 @@ function keepBest(starts: Start[], carriedOn: boolean, width: Width) {
 
 /** Give every line its bubble. */
 export function* placing(speeches: Speech[], map: PanelMap): Sliced<Placement> {
-  const quick = yield* searched(speeches, map, QUICK);
-  if (quick.cost <= GOOD * speeches.length) return quick;
-  const wide = yield* searched(speeches, map, WIDE);
-  return wide.cost < quick.cost ? wide : quick;
+  const lines = speeches.length;
+  let best = yield* searched(speeches, map, QUICK);
+  for (const { width, over } of [
+    { width: WIDE, over: GOOD * lines },
+    { width: WIDEST, over: lines > 2 ? PASSABLE * lines : Infinity },
+  ]) {
+    if (best.cost <= over) break;
+    const wider = yield* searched(speeches, map, width);
+    if (wider.cost < best.cost) best = wider;
+  }
+  return best;
 }
 
 function* searched(

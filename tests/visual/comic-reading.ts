@@ -15,6 +15,7 @@ import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 import { bubbleProblems } from "./comic-bubble-problems";
+import { hiddenOnTheWay } from "./comic-on-the-way";
 
 export type Size = {
   width: number;
@@ -322,6 +323,7 @@ async function restingShadows(page: Page) {
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
   ...(await bubbleProblems(page)),
+  ...(await hiddenOnTheWay(page)),
   ...(await restingShadows(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];

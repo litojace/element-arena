@@ -194,6 +194,9 @@ const ROW = 0.6;
 /** How much lower, in the first one's half heights, one to the left of it
  *  must be to be read after it. */
 const ORDER = 0.84;
+/** One this far to the left of the one before it, px, is read first unless
+ *  it starts most of a bubble lower ("Duel me.", chapter 2's opening). */
+const BACK = { from: 24, lower: 0.7 };
 
 /** What standing among the ones before it costs a body. */
 export function amongCost(
@@ -223,7 +226,12 @@ export function amongCost(
     // Higher than this it is read first.
     const least = onward
       ? other.y - other.b
-      : other.y + Math.max(other.b * ORDER, body.b - other.b);
+      : Math.max(
+          other.y + Math.max(other.b * ORDER, body.b - other.b),
+          body.x < other.x - BACK.from * unit
+            ? other.y - other.b + BACK.lower * 2 * other.b + body.b
+            : -Infinity,
+        );
     if (body.y < least) cost += 80 + ((least - body.y) * 4) / unit;
     // (Back to the left it is best a whole row down.)
     else if (!onward && !joined)
