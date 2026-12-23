@@ -2332,6 +2332,12 @@ the other:
 **Now** (`shop-preview.ts`; the Lobby, the Shop, the Wardrobe, the Fighters
 page, the pick room):
 
+- A stage is measured as it is laid out, never as it is seen on the way: the
+  Lobby's row slides its stages down from their old size when a friend joins,
+  and a champion measured then kept a canvas 10 to 40% too large for as long
+  as the party stood (fixed 23 Dec). A resize empties the canvas after the
+  frame's drawing, so it is drawn again in that same frame; until then a
+  champion was gone for one frame each time a friend joined or left.
 - `previewCanvas` gives the canvas exactly the pixels of the box it shows in,
   and that box is whole CSS pixels (`round()` in the stylesheets).
 - `previewTextureScale` paints parts as fine as they are drawn, in quarter
