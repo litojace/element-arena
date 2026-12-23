@@ -656,7 +656,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.thundercell": "썬더셀",
   "raid.reward.lightning-strike": "낙뢰 등장 연출",
   "raid.reward.lightning-strike.description":
-    "노랑과 파랑 두 줄기 빛 사이로 등장",
+    "Fizz와 Crackle이 번개 줄넘기를 돌려줘요",
   "raid.reward.eye-of-the-storm": "폭풍의 눈",
   "raid.reward.conductor-frame": "컨덕터 프레임",
   "raid.reward.conductor-frame.description":
@@ -697,7 +697,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.dawn-colors": "새벽 추격자",
   "raid.reward.prismatic-skin": "프리즘 하트",
   "raid.reward.sunburst": "선버스트 등장 연출",
-  "raid.reward.sunburst.description": "금빛 광선이 터지는 가운데 등장",
+  "raid.reward.sunburst.description": "프리즘이 햇살을 발밑의 무지개로 바꿔요",
   "raid.reward.sunshatter": "태양을 깨는 자",
   "raid.reward.stained-glass": "스테인드글라스 프레임",
   "raid.reward.stained-glass.description": "무지개 크리스털 아이콘 프레임",
@@ -716,7 +716,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.cragstone": "살아있는 바위",
   "raid.reward.mountainborn": "산의 아이 등장 연출",
   "raid.reward.mountainborn.description":
-    "라운드마다 조약돌이 튀는 가운데 등장",
+    "라운드마다 커다란 돌 손이 솟아 손을 흔들어요",
   "raid.reward.mountain-conqueror": "산의 정복자",
   "raid.reward.conqueror": "정복자 프레임",
   "raid.reward.conqueror.description":

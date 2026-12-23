@@ -696,7 +696,7 @@ export const raidData = {
   "raid.reward.thundercell": "Thundercell",
   "raid.reward.lightning-strike": "Lightning-strike entrance",
   "raid.reward.lightning-strike.description":
-    "Arrive between twin bolts of yellow and blue light",
+    "Fizz and Crackle turn a skipping rope of lightning for you",
   "raid.reward.eye-of-the-storm": "Eye of the Storm",
   "raid.reward.conductor-frame": "Conductor frame",
   "raid.reward.conductor-frame.description":
@@ -739,7 +739,8 @@ export const raidData = {
   "raid.reward.dawn-colors": "Dawnchaser",
   "raid.reward.prismatic-skin": "Prism Heart",
   "raid.reward.sunburst": "Sunburst entrance",
-  "raid.reward.sunburst.description": "Arrive in a burst of golden rays",
+  "raid.reward.sunburst.description":
+    "A prism turns a sunbeam into a rainbow at your feet",
   "raid.reward.sunshatter": "Sunshatter",
   "raid.reward.stained-glass": "Stained-glass frame",
   "raid.reward.stained-glass.description": "A rainbow crystal portrait frame",
@@ -760,7 +761,7 @@ export const raidData = {
   "raid.reward.cragstone": "Living Cragstone",
   "raid.reward.mountainborn": "Mountainborn entrance",
   "raid.reward.mountainborn.description":
-    "Arrive in a burst of pebbles each round",
+    "A big stone hand pops up and waves each round",
   "raid.reward.mountain-conqueror": "Mountain Conqueror",
   "raid.reward.conqueror": "Conqueror frame",
   "raid.reward.conqueror.description":
