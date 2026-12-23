@@ -86,4 +86,7 @@ describe("a match hands every moment of a move its fighter's own colour", () => 
   it.each(["drawChannel", "drawWindup", "drawLasting"])("%s", (name) => {
     expect(call(name)).toContain("moveColorOf(serverPlayer)");
   });
+  it("holdPin: the quill standing by whoever it pins is its thrower's", () => {
+    expect(call("holdPin")).toContain("moveColorOf(by)");
+  });
 });

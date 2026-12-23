@@ -3425,14 +3425,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const pin = serverPlayer.statuses.find(
         (s) => s.kind === "leash" && s.until > serverTime && s.tx !== undefined,
       );
-      if (pin)
+      if (pin) {
+        const by = state.players.find((q) => q.id === pin.by);
         kit.holdPin(this, {
           id: p.id,
           at: { x, y: y - jump },
           from: { x: pin.tx!, y: pin.ty! },
           reach: pin.amount ?? 110,
-          color: CHARACTERS.halcyra.color,
+          color: by ? moveColorOf(by) : CHARACTERS.halcyra.color,
         });
+      }
       // Passives everyone can read: Pangrove's plates (lit leaves, dim when
       // broken) and Mossloth's moss (tufts, and a green ring at its feet).
       const passive = CHARACTERS[p.character].passive;

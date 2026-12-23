@@ -64,7 +64,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
         (1 - smoothstep(0.7, 1, k));
     fx.essential(() => {
       fx.ground
-        .fillStyle(MIND.violet, 0.16 * alpha)
+        .fillStyle(mixColour(color, MIND.violet, 0.4), 0.18 * alpha)
         .fillEllipse(x, y, a.radius * 2 * out, a.radius * 2 * SQ * out, 56);
       floorRing(fx.floorSolid, at, a.radius, 4.5, MIND.ink, 0.55 * alpha);
       floorRing(fx.floorSolid, at, a.radius, 2.2, MIND.pale, alpha);
