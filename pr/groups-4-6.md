@@ -35,8 +35,7 @@ Branch `claude/signature-effects-pictures` (never merged): `group4/`, `group5/`,
 Run locally:
 
 - Browser: 262 passed, none failed, with main at d2df85ffa: 17 in the battle (`effect-budget`, `match-nothing-loads`, `match-flow-budget`, `cosmetic-displays`), 58 on the Lobby, 98 in the Shop, previews and results, 89 language checks.
-- Unit and integration at the same main: 8,651 passed, 1 skipped.
-- Main has since brought the 1.1 train (#1607) and #1609. The merge had no conflicts and the typecheck is clean. The frame-rate specs and the unit suite are running on it; the numbers will be added here.
+- Main has since brought the 1.1 train (#1607) and #1609, merged without conflicts. On that head (35f353dc3): typecheck clean, unit and integration 8,779 passed and 1 skipped, and the 13 frame-rate and motion specs, run alone on one worker, 33 passed.
 
 **No CI run yet, on purpose:** the head commit says [skip ci] while other pull requests take the runners first.
 
