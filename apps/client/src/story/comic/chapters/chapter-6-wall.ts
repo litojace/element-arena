@@ -15,6 +15,7 @@ const LUMIWICK_UP_THERE: ComicActor = {
   pose: "idle",
   mood: "happy",
   edged: true,
+  on: "the air",
   noShadow: true,
   spot: { x: 87, bottom: 55, height: 14 },
 };
@@ -23,6 +24,7 @@ const CINDRAKE_ON_THE_ROCK: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "focus",
+  on: "the rock",
   spot: { x: 30, bottom: 29, height: 36 },
 };
 const YOU_BY_THE_ROCK: ComicActor = {
@@ -287,6 +289,7 @@ export const CHAPTER_6_WALL: Comic = {
               mood: "focus",
               light: 0.4,
               edged: true,
+              on: "the air",
               noShadow: true,
               spot: { x: 71, bottom: 74, height: 9 },
             },
@@ -294,6 +297,7 @@ export const CHAPTER_6_WALL: Comic = {
               who: "lumoth",
               pose: "idle",
               facing: "right",
+              on: "the air",
               noShadow: true,
               begins: { x: -30, up: -44 },
               legs: [{ at: 1500, ms: 2600, to: { x: 0, up: 0 } }],
@@ -465,6 +469,7 @@ export const CHAPTER_6_WALL: Comic = {
               mood: "focus",
               light: 0.4,
               edged: true,
+              on: "the air",
               noShadow: true,
               spot: { x: 94, bottom: 80, height: 8 },
             },
