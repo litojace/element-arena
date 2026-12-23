@@ -16,7 +16,11 @@ import {
   type DesignPage,
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
-import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
+import {
+  FLOATING,
+  overShade,
+  type FloorShade,
+} from "./boss-redesign/kit/shade";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { fxFor } from "./fx-engine";
 import {
@@ -185,7 +189,7 @@ export function paintLumiwick(
   let n = 0;
   const images =
     build?.shade && o.shade
-      ? overShade(placed.placements, o.shade)
+      ? overShade(placed.placements, o.shade, 1, FLOATING)
       : placed.placements;
   for (const p of withCells(images, sheet.splits)) {
     const f = sheet.find(p.piece);
