@@ -749,7 +749,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "진주가 박힌 산호 아이콘 프레임",
   "raid.reward.tidal-aura": "조수 오라",
   "raid.reward.tidal-aura.description":
-    "아기 우파루파 두 마리가 방울이 받쳐 주는 동그란 시냇물을 타고 놀아요",
+    "아기 우파루파 두 마리가 거품 위에 뜬 동그란 시냇물을 타고 놀아요",
   "raid.reward.splashdown": "첨벙 착수",
   "raid.reward.splashdown.description": "등 뒤로 파도가 솟아 물보라로 부서져요",
   "raid.reward.splashdown.goal":
@@ -766,7 +766,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.nights-end": "밤의 끝",
   "raid.reward.crescent": "초승달 프레임",
   "raid.reward.crescent.description": "금빛 달이 뜬 밤하늘 아이콘 프레임",
-  "raid.reward.nightmote": "반딧불 오라",
+  "raid.reward.nightmote": "밤의 조각 오라",
   "raid.reward.nightmote.description":
     "쏟아진 잉크 웅덩이에서 잉크 아기 고양이 세 마리가 주위를 헤엄쳐요",
   "raid.reward.crescent-bow": "초승달 인사",

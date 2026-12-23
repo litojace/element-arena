@@ -685,7 +685,7 @@ const lines: Lines<typeof raidData> = {
     "Góc đồng nối bằng hồ quang vàng và xanh",
   "raid.reward.spark-aura": "Hào quang Tia Lửa",
   "raid.reward.spark-aura.description":
-    "Đứng trên đám mây giông bông xù, một tia sét vàng một tia xanh lượn quanh",
+    "Đứng trên đám mây giông bồng bềnh, một tia sét vàng và một tia sét xanh lượn quanh",
   "raid.reward.twin-spark": "Song Tia Lửa",
   "raid.reward.twin-spark.description":
     "Hai bé sứa sấm gặp nhau giữa cơn mưa tia lửa",
@@ -794,9 +794,9 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.crescent": "Khung Trăng Khuyết",
   "raid.reward.crescent.description":
     "Khung avatar xanh đêm với vầng trăng vàng",
-  "raid.reward.nightmote": "Hào quang Đom Đóm Đêm",
+  "raid.reward.nightmote": "Hào quang Đốm Đêm",
   "raid.reward.nightmote.description":
-    "Ba bé mèo mực bơi vòng quanh bạn trong con hào mực đổ",
+    "Ba bé mèo bằng mực bơi quanh bạn trong vũng mực đổ",
   "raid.reward.crescent-bow": "Cúi Chào Trăng Khuyết",
   "raid.reward.crescent-bow.description":
     "Trăng khuyết nhô lên sau lưng khi bạn cúi chào",

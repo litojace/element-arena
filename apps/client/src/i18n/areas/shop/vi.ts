@@ -962,7 +962,7 @@ const lines: Lines<typeof shop> = {
     "Nguyệt quế vàng quanh huy hiệu xanh hoàng gia",
   "shop.reward.astral-aura": "Hào quang Tinh Tú",
   "shop.reward.astral-aura.text":
-    "Hai vòng đồng đan chéo quanh bạn, mỗi vòng một ngôi sao chạy, bên trên mặt số đang xoay",
+    "Hai vòng đồng đan chéo quanh bạn, mỗi vòng một ngôi sao chạy, dưới chân là đĩa sao xoay tròn",
   "shop.reward.prism-frame": "Khung Lăng Kính",
   "shop.reward.prism-frame.text":
     "Vòng pha lê nhiều mặt tách ánh sao thành cầu vồng",
@@ -991,7 +991,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-tide-aura.text":
     "Đứng trên tấm hải đồ cổ, có con tàu tí hon giong buồm quanh bạn",
   "shop.reward.season-astral-aura.text":
-    "Vòng xoay ngựa gỗ của riêng bạn: ba chú ngựa con nhấp nhô chạy quanh",
+    "Vòng quay ngựa gỗ của riêng bạn: ba chú ngựa con nhấp nhô chạy quanh",
   "shop.reward.season-aurora-entrance": "Màn ra sân Lối Cực Quang",
   "shop.reward.season-aurora-entrance.text":
     "Những ngôi sao lăn xuống đường mòn phủ tuyết rồi dừng ngay chân bạn",

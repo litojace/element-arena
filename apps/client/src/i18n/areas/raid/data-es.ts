@@ -749,7 +749,7 @@ const lines: Lines<typeof raidData> = {
     "Un marco de retrato de cristal arcoíris",
   "raid.reward.halo-aura": "Aura de Halo",
   "raid.reward.halo-aura.description":
-    "Un caracolito con concha de cristal te rodea y deja un arcoíris a su paso",
+    "Un caracolito de concha de cristal gira a tu alrededor y deja un arcoíris a su paso",
   "raid.reward.rainbow-fan": "Abanico Arcoíris",
   "raid.reward.rainbow-fan.description":
     "Un abanico de esquirlas de cristal arcoíris florece tras de ti",
@@ -846,7 +846,7 @@ const lines: Lines<typeof raidData> = {
     "Un marco lavanda cristalino con una luna creciente plateada",
   "raid.reward.lullaby-aura": "Aura de Nana",
   "raid.reward.lullaby-aura.description":
-    "Tu propio cojín de estrella, ya ocupado por tres ovejitas dormidas",
+    "Tu propio cojín en forma de estrella, ya ocupado por tres ovejitas dormidas",
   "raid.reward.sweet-dreams": "Dulces Sueños",
   "raid.reward.sweet-dreams.description":
     "Un baku soñador flota en una nube estrellada tras de ti",

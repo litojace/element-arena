@@ -931,7 +931,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.champion-laurel.text": "로열 블루 문장을 감싼 금빛 월계수",
   "shop.reward.astral-aura": "별의 오라",
   "shop.reward.astral-aura.text":
-    "황동 고리 두 개가 주위에서 교차하고, 고리마다 별이 달려요. 발밑엔 도는 별자리판",
+    "황동 고리 두 개가 주위에서 교차하고, 고리마다 별이 달려요. 발밑에선 별자리판이 돌아요",
   "shop.reward.prism-frame": "프리즘 프레임",
   "shop.reward.prism-frame.text": "별빛을 무지개로 나누는 컷 크리스탈 고리",
   "shop.reward.nova-entrance": "노바 등장",

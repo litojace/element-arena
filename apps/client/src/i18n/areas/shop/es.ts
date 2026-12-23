@@ -985,7 +985,7 @@ const lines: Lines<typeof shop> = {
     "Laureles dorados alrededor de un escudo azul real",
   "shop.reward.astral-aura": "Aura Astral",
   "shop.reward.astral-aura.text":
-    "Dos aros de latón se cruzan a tu alrededor, cada uno con su estrella, sobre una esfera que gira",
+    "Dos aros de latón se cruzan a tu alrededor, cada uno con su estrella, sobre un disco giratorio",
   "shop.reward.prism-frame": "Marco Prisma",
   "shop.reward.prism-frame.text":
     "Un aro de cristal facetado que divide la luz de estrellas en arcoíris",
@@ -1011,7 +1011,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura.text":
     "Dos estrellitas dan vueltas en trineo por un sendero nevado entre pinos",
   "shop.reward.season-ember-aura.text":
-    "Un dragón de papel de feria baila serpenteando a tu alrededor",
+    "Un dragón de feria hecho de papel baila serpenteando a tu alrededor",
   "shop.reward.season-tide-aura.text":
     "Pisas una vieja carta náutica mientras un barquito navega a tu alrededor",
   "shop.reward.season-astral-aura.text":

@@ -692,7 +692,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.brazier-frame.description": "角が燃えるダークブロンズの枠",
   "raid.reward.ember-aura": "エンバーオーラ",
   "raid.reward.ember-aura.description":
-    "ぽってりキャンドルが溶けて足元をぐるり。炎がゆらゆら",
+    "ぽってりキャンドルが溶けて、足元にロウの輪。炎がゆらゆら",
   "raid.reward.feather-fall": "フェザーフォール",
   "raid.reward.feather-fall.description":
     "炎の羽が扇のように広がって、ふわりとあなたのまわりを舞う",
@@ -773,7 +773,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.nights-end": "夜の終わり",
   "raid.reward.crescent": "三日月枠",
   "raid.reward.crescent.description": "金色の月がある夜空色のアイコン枠",
-  "raid.reward.nightmote": "ホタルオーラ",
+  "raid.reward.nightmote": "夜のしずくオーラ",
   "raid.reward.nightmote.description":
     "こぼれたインクのお堀を、インクの子猫3匹がぱちゃぱちゃ泳ぐ",
   "raid.reward.crescent-bow": "三日月のおじぎ",

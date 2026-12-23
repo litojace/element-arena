@@ -885,7 +885,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.comet-arrival.text": "坠落的彗星碎成一串金星",
   "shop.reward.trailblazer-aura": "开拓者光环",
   "shop.reward.trailblazer-aura.text":
-    "一条小径绕着你转，有爪印，还有挂在绳上的小旗",
+    "一圈小径环绕着你，路上有爪印，旁边挂着一串小旗",
   "shop.reward.meteor-finale": "流星终结",
   "shop.reward.meteor-finale.text": "三颗流星砸在地上，溅起火花",
   "shop.reward.champion-laurel": "冠军月桂",
@@ -911,7 +911,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura": "极光之径光环",
   "shop.reward.season-aurora-aura.text":
     "两颗小星星坐着雪橇，沿松树间的雪径绕着你滑",
-  "shop.reward.season-ember-aura.text": "节日纸龙一扭一扭，绕着你翩翩起舞",
+  "shop.reward.season-ember-aura.text": "节日纸龙扭来扭去，绕着你跳舞",
   "shop.reward.season-tide-aura.text":
     "站在古老的航海图上，一艘小帆船绕着你航行",
   "shop.reward.season-astral-aura.text":
