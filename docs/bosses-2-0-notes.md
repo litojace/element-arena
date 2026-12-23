@@ -263,6 +263,34 @@ Inkpurr's is the number of small pieces that move (22 images at rest for
 today's 11). Taking it away means ears that don't move on their own (0.04 ms)
 or a paw without its forearm (0.03 ms).
 
+## Joining it with the other parts of 2.0
+
+Both were tried on throwaway merges (23 Dec), with everything switched on.
+
+**The boss skills** (`claude/boss-skills-2-0`, tried at `a1e7a5e5d`). Four
+files conflict, all easy:
+
+- `raid-emberwing-art.ts`, `raid-prismatail-art.ts`, `boss-snoozaku-rig.ts`:
+  only their imports. Keep both sides.
+- `boss-snoozaku.ts`: keep this branch's side. `trunk` comes from the build
+  (`build.trunkAt`), so an attack finds the trunk of whichever body is drawn.
+
+Rocks, chains, cymbals, the flame ring, the light lance, feathers, the wave
+and the ink arm meet the new bodies with no change. **Snoozaku's grown trunk
+does not:** the new eyes are level with its root, so a muzzle 30 px wide,
+11 px down, covers both. At 20 px (its tip 15), 29 px down, both are clear.
+Those numbers are for the new body only; today's keeps its own.
+
+**Chapter 7** (`claude/story-chapter-7`). Its twins drop in: the ribbon, the
+faces, the droop and the room round them fit as they are.
+
+- `boss-vector-twins-rig.ts` conflicts twice. Keep both fields (`pose`,
+  `shade`), and lay the comic's pose over ours before the temper settles:
+  `const P = { ...twinPose(o), ...o.pose }`, then `build?.temper?.settle(P, …)`.
+- A comic's scene calls `prewarmAtlas` but never `queueAtlas`, so the page is
+  painted on the spot, with a console warning, instead of loading its picture.
+  Call `queueAtlas(scene)` in its `preload()` (`comic-rig-game.ts`).
+
 ## Looking at a design
 
 - `stand.ts` (at rest, any view and chapter), `strips.ts` (a move, frame by
