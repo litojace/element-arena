@@ -12,7 +12,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.tools.aria": "快捷选项",
   "welcome.tools.menu": "菜单",
   "welcome.auth.login.title": "欢迎回来",
-  "welcome.auth.login.lead": "登录，回到 Elemental Plaza。",
+  "welcome.auth.login.lead": "登录，回到元素广场。",
   "welcome.auth.signup.title": "创建账号",
   "welcome.auth.signup.lead": "免费畅玩。等级、皮肤和好友走到哪跟到哪。",
   "welcome.auth.forgot.title": "重置密码",
@@ -42,7 +42,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.guest.placeholder": "昵称",
   "welcome.auth.guest.aria": "游客昵称（选填）",
   "welcome.auth.guest.note":
-    "不用邮箱。之后在个人资料里保存账号，进度就不会丢。",
+    "不用邮箱。之后在玩家名片里保存账号，进度就不会丢。",
   "welcome.auth.back": "← 返回登录",
   "welcome.auth.appleReveal": "用 Apple 注册的？",
   "welcome.auth.apple": "通过 Apple 继续",
@@ -66,7 +66,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.nav.logout": "退出登录",
   "welcome.nav.signup": "注册",
   "welcome.guestLogout.kicker": "游客账号",
-  "welcome.guestLogout.title": "退出游客通行证？",
+  "welcome.guestLogout.title": "退出游客账号？",
   "welcome.guestLogout.text":
     "游客账号退出后就找不回了：你的战绩和称号都会丢失。先用邮箱保存账号才能留住它们。",
   "welcome.guestLogout.save": "保存我的账号",
@@ -74,7 +74,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.block.kicker": "屏蔽玩家",
   "welcome.block.title": "屏蔽 {name}？",
   "welcome.block.friends": "好友",
-  "welcome.block.friendsWhat": "会被删除，连同所有申请",
+  "welcome.block.friendsWhat": "从好友里删除，申请也一并清掉",
   "welcome.block.requests": "申请和邀请",
   "welcome.block.requestsWhat": "对方无法再发给你",
   "welcome.block.plaza": "广场",
@@ -137,17 +137,17 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.send": "发送反馈",
   "welcome.report.thanks": "谢谢！你的反馈已经送到管理员手里了。",
   "welcome.report.failed": "反馈发送失败。",
-  "welcome.shards.gained": "+{got} Void Shards · {fighter} {have}/{need}",
+  "welcome.shards.gained": "+{got} 虚空碎片 · {fighter} {have}/{need}",
   "welcome.shards.ready":
-    "+{got} Void Shards · {fighter} {have}/{need}：神话可以解锁啦",
+    "+{got} 虚空碎片 · {fighter} {have}/{need}：神话可以解锁啦",
   "welcome.rival.beat": "你打败了宿敌！+{coins} 金币",
   "welcome.cup.points": "+{got} 杯赛积分 · 本周末 {points} 分",
-  "welcome.cup.prize": "周末杯：第 {place} · +{coins} 金币",
+  "welcome.cup.prize": "周末杯：第 {place} 名 · +{coins} 金币",
   "welcome.cup.prizeShards":
-    "周末杯：第 {place} · +{coins} 金币，+{shards} Void Shards",
+    "周末杯：第 {place} 名 · +{coins} 金币，+{shards} 虚空碎片",
   "welcome.cup.prizeChampion":
-    "周末杯冠军！+{coins} 金币，+{shards} Void Shards，杯赛头像框到手啦",
-  "welcome.bounty.claimed": "领取悬赏：+{coins} 金币",
+    "周末杯冠军！+{coins} 金币，+{shards} 虚空碎片，杯赛头像框到手啦",
+  "welcome.bounty.claimed": "悬赏到手！+{coins} 金币",
   "welcome.bounty.onYou": "{wins} 连胜！你被悬赏了：{coins} 金币",
   "welcome.guide.title": "新手指引",
   "welcome.guide.kicker": "{count}/{total}",
@@ -158,7 +158,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.raid.title": "击败 Cragmuff",
   "welcome.guide.raid.hint": "你的第一个首领。单刷也行：有一次自我复活。",
   "welcome.guide.wear.title": "装备第一份奖励",
-  "welcome.guide.wear.hint": "Cragmuff 会送你一个登场动画。去衣橱穿上吧。",
+  "welcome.guide.wear.hint": "Cragmuff 会送你一个登场特效。去衣橱装备上吧。",
   "welcome.guide.lead": "花几分钟看看游戏里都有啥。顺序随意，想跳就跳。",
   "welcome.guide.leadDone": "搞定啦：新手需要的都试过了。玩得开心！",
   "welcome.guide.done": "完成",
@@ -173,7 +173,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "新手指引 · 已完成 {count}/{total}",
   "welcome.tour.play.title": "点「开打」开始战斗",
   "welcome.tour.play.text":
-    "「开打」里有全部模式，单人或组队：快速匹配、人机、房间、首领团本、Spire 和练习。",
+    "「开打」里有全部模式，单人或组队：快速匹配、人机、房间、首领团本、尖塔和练习。",
   "welcome.tour.rail.title": "其他都在这里",
   "welcome.tour.rail.text":
     "英雄（全部技能组和皮肤）、商店、每日任务、段位和好友。锁会随等级提升解开。",
@@ -201,16 +201,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.basics.lead": "元素英雄之间的实时对战。核心玩法都在这里。",
   "welcome.help.win.title": "赢下对战",
   "welcome.help.win.text":
-    "单挑和 2v2 是 {bestOf} 局制：先赢 {rounds} 局的一方获胜。大乱斗是先赢 {rounds} 局者胜，打几局都行。每局最长 {minutes} 分钟。",
+    "单挑和 2v2 是 {bestOf} 局制：先赢 {rounds} 局的一方获胜。混战不限总局数，谁先赢 {rounds} 局谁获胜。每局最长 {minutes} 分钟。",
   "welcome.help.play.title": "点「开打」",
   "welcome.help.play.text":
-    "「开打」会开始上方栏里的模式。快速匹配会帮你找其他玩家，没人时会提供练习人机。",
+    "点「开打」，就会开始它上方那一栏里的模式。快速匹配会帮你找其他玩家，没人时会提供练习人机。",
   "welcome.help.fighter.title": "选个英雄",
   "welcome.help.fighter.text":
     "{count} 位英雄，每位都有普通攻击、三个技能和一个大招。在大厅用箭头切换；英雄页能看到所有技能组和连招。",
   "welcome.help.practise.title": "先练练手",
   "welcome.help.practise.text":
-    "单人练习把你放到有训练靶的场地，每个技能都能试。人机简单是很温和的第一场实战。",
+    "单人练习会带你去有训练靶的场地，每个技能都能试。想打第一场实战，选「人机」的简单难度，对手很温和。",
   "welcome.help.battle": "战斗",
   "welcome.help.battle.lead": "制胜要点。所有英雄都遵守这些规则。",
   "welcome.help.attack.title": "持续输出",
@@ -224,9 +224,10 @@ const lines: Lines<typeof welcome> = {
     "能量没满时按大招可启动 EX（消耗 {cost}% 能量）：下一个技能伤害提高 {damage}%，范围扩大 {radius}%。",
   "welcome.help.jump.title": "冲刺和跳跃",
   "welcome.help.jump.text":
-    "冲刺（每 {seconds} 秒）能躲子弹。跳跃可以越过发光的地面区域。",
+    "冲刺（每 {seconds} 秒）能躲开飞来的攻击。跳跃可以越过发光的地面区域。",
   "welcome.help.cover.title": "找掩体",
-  "welcome.help.cover.text": "石块会挡住子弹，你的和对手的都挡。绕着它们打。",
+  "welcome.help.cover.text":
+    "石块会挡住飞来的攻击，你的和对手的都挡。利用它们来打。",
   "welcome.help.orbs.title": "抢能量球",
   "welcome.help.orbs.text":
     "能量球出现在场地上下两端。绿球回复 {heal}% 生命；金球提供 {energy} 大招能量。",
@@ -239,8 +240,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.controls": "操作",
   "welcome.help.controls.lead": "这台设备上的操作。切换可以看其他设备。",
   "welcome.help.modes": "模式",
-  "welcome.help.modes.lead":
-    "「开打」能开始的所有模式。在「开打」上方的栏里选择。",
+  "welcome.help.modes.lead": "「开打」能玩的所有模式，在它上方那一栏里选。",
   "welcome.help.quick.title": "快速匹配",
   "welcome.help.quick.text":
     "和其他玩家 1v1。如果没人在匹配，会给你一个人机陪练，边打边等。",
@@ -249,11 +249,11 @@ const lines: Lines<typeof welcome> = {
     "简单、普通或困难人机，五局三胜。前两场更短：先一局定胜负，再三局两胜。人机对战不会改变段位。",
   "welcome.help.rooms.title": "私人房间",
   "welcome.help.rooms.text":
-    "1v1、2v2 组队或大乱斗（3–4 人）。分享房间码，好友可以加入或观战。",
+    "1v1、2v2 组队或混战（3–4 人）。分享房间码，好友可以加入或观战。",
   "welcome.help.raids.title": "首领团本",
   "welcome.help.raids.text":
-    "组队（1–4 人）挑战巨型首领。开打前每人从 {offer} 个秘仪中选 {picks} 个。站在倒地的队友旁边就能复活他。较简单的首领会给单刷玩家一次自我复活。",
-  "welcome.help.spire.title": "Spire",
+    "组队（1–4 人）挑战巨型首领。开打前每人从 {offer} 个秘仪中选 {picks} 个。站在倒地的队友旁边就能复活 TA。较简单的首领会给单刷玩家一次自我复活。",
+  "welcome.help.spire.title": "尖塔",
   "welcome.help.spire.text":
     "一层一层往上爬，迎战一波波回响，每个区域顶端还有首领。每层结束后选一个祝福；通关的楼层立即保存。",
   "welcome.help.progress": "成长",
@@ -289,12 +289,12 @@ const lines: Lines<typeof welcome> = {
     "加好友、看谁在线，在大厅的空位邀请他们。队伍可以一起对战、一起打团本。",
   "welcome.help.chat.title": "聊天",
   "welcome.help.chat.text":
-    "个人资料旁边的聊天按钮：和队伍、队友、房间或广场聊天，也能私信好友。",
+    "头像旁边的聊天按钮：和队伍、队友、房间或广场聊天，也能私信好友。",
   "welcome.help.go.mode": "选择模式",
   "welcome.help.go.fighters": "查看英雄",
   "welcome.help.go.practice": "单人练习",
   "welcome.help.go.raids": "打开团本",
-  "welcome.help.go.spire": "打开 Spire",
+  "welcome.help.go.spire": "打开尖塔",
   "welcome.help.go.missions": "打开任务",
   "welcome.help.go.journey": "打开旅程",
   "welcome.help.go.ranks": "打开段位",
@@ -314,7 +314,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.touch.skillsWhat":
     "三个圆按钮；第四个大按钮是大招（没满时是 EX）",
   "welcome.help.touch.dash": "冲刺 · 跳跃",
-  "welcome.help.touch.dashWhat": "躲子弹 · 跳过地面攻击",
+  "welcome.help.touch.dashWhat": "躲开飞来的攻击 · 跳起来躲地面攻击",
   "welcome.help.touch.target": "目标",
   "welcome.help.touch.targetWhat": "准星按钮选择瞄准哪个敌人",
   "welcome.help.touch.settings": "设置",
