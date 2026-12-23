@@ -1,4 +1,5 @@
 import type { Zone } from "@arena/shared";
+import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
@@ -8,7 +9,7 @@ import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, footShade, type Pt } from "../../ultimate-fx/solids";
 import { WRAITH } from "../../ultimate-fx/wraith-figure";
 import type { MoveFx } from "../move";
-import { coldFlame, coldOf, soot, type ColdTones } from "./cold-flame";
+import { coldFlame, coldOf, soot } from "./cold-flame";
 
 /**
  * Haunted Lantern: an iron lantern on a crooked hook, swinging a little, a
@@ -47,7 +48,8 @@ function lantern(
   size: number,
   swing: number,
   flame: () => void,
-  tones: ColdTones,
+  /** The flame's light on the lantern's base. */
+  onBase: number,
   alpha: number,
 ) {
   const put = (u: number, v: number): Pt => ({
@@ -131,7 +133,7 @@ function lantern(
       [8, 28.3],
     ],
     1.4,
-    tones.light,
+    onBase,
   );
 }
 
@@ -232,7 +234,7 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
         tones,
         solid * lit,
       ),
-    tones,
+    mixColour(IRON.mid, tones.light, lit),
     solid,
   );
 }
