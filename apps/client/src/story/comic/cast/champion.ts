@@ -98,6 +98,9 @@ export const championRig =
           painted: zoom * ART_PER_RIG_UNIT,
           setShare: (share) => pixels.setShare(key, share),
         })),
+      get lift() {
+        return rig.lift;
+      },
       trigger: (move, now, ms) => {
         rig.trigger(move, now, ms);
       },

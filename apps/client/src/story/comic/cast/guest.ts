@@ -72,6 +72,11 @@ export interface ComicRig {
   /** The top of its head, just rendered, in the container it draws in. */
   crownOn?(): CrownPlace | undefined;
   /**
+   * How far its move has it off the ground just now, rig units (a cheer's
+   * bounce): its shadow draws in with it. A figure that never hops has none.
+   */
+  readonly lift?: number;
+  /**
    * Puts `image` under its near arm, over its body, and returns true (a
    * figure with no such arm: false). An image under the arm is placed from
    * its anchor, in rig units, and goes where the body goes.

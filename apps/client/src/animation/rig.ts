@@ -306,6 +306,9 @@ export class FighterRig {
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
   private restLift = 0;
+  /** How far off the ground its move has it this frame, rig units, a
+   *  floating champion's steady hover left out. */
+  lift = 0;
   private lastProgress = 0;
   /** The champion's own move last frame, and how far into it (seconds). */
   private moveState: AnimationState = "idle";
@@ -1340,6 +1343,7 @@ export class FighterRig {
       sx = 1;
       sy = 1;
     }
+    this.lift = Math.max(0, -offsetY - this.restLift);
     // ---- Root: squash/stretch about the feet, and the pose offsets.
     const scaleX = this.baseX * sx,
       scaleY = this.baseY * sy;

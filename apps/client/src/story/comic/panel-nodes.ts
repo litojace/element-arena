@@ -51,9 +51,15 @@ export function setAfloat(
   node.style.setProperty("--rise", `${(-100 * FLOAT) / height}%`);
 }
 
-/** Its shadow's size and darkness, with it `aloft` and `alpha` of it showing. */
-export function leaveShade(shade: HTMLElement, aloft: number, alpha: number) {
-  const { size, dark } = shadeLeft(aloft, alpha);
+/** Its shadow's size and darkness, with it `aloft`, `alpha` of it showing and
+ *  so far into a `hop` (comic-timing.ts shadeLeft). */
+export function leaveShade(
+  shade: HTMLElement,
+  aloft: number,
+  alpha: number,
+  hop = 0,
+) {
+  const { size, dark } = shadeLeft(aloft, alpha, hop);
   shade.style.scale = size.toFixed(3);
   shade.style.opacity = dark.toFixed(3);
 }

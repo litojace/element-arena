@@ -131,6 +131,7 @@ export function cutOut(
       right: across(stance.right),
       middle: across(stance.middle),
       breadth: stance.breadth / zoom,
+      low: { left: across(stance.low.left), right: across(stance.low.right) },
     },
   };
 }

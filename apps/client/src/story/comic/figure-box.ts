@@ -29,9 +29,13 @@ export interface Stance {
   middle: number;
   /** How wide its body is on average, its ears, wings and tail counted in. */
   breadth: number;
+  /** Its body near the ground, left to right: a shell or a belly over its feet. */
+  low: { left: number; right: number };
 }
 /** What is this near its lowest point, a share of its height, is its feet. */
 const FEET_SHARE = 0.04;
+/** And this near, its body near the ground. */
+const LOW_SHARE = 0.35;
 
 /** Solid pixels that touch, side by side or one over the other. */
 interface Piece {
@@ -123,6 +127,31 @@ export function figureBox(
   };
 }
 
+/** Where the solid pixels of rows `from` to `to` lie: their middle, and how
+ *  far each side an even row of them would reach. (A lone toe, a staff's tip
+ *  or a tail hardly moves it.) */
+function spanOf(
+  data: Uint8ClampedArray,
+  width: number,
+  { left, right }: PixelBox,
+  from: number,
+  to: number,
+) {
+  let count = 0,
+    sum = 0,
+    squares = 0;
+  for (let y = from; y < to; y++)
+    for (let x = left; x < right; x++) {
+      if (data[(y * width + x) * 4 + 3] < SOLID_ALPHA) continue;
+      count++;
+      sum += x + 0.5;
+      squares += (x + 0.5) ** 2;
+    }
+  const middle = sum / count;
+  const half = Math.sqrt(3 * Math.max(0, squares / count - middle ** 2));
+  return { count, middle, left: middle - half, right: middle + half };
+}
+
 /** How the figure in `box` of a picture's RGBA `data` stands, in pixels. */
 export function stanceOf(
   data: Uint8ClampedArray,
@@ -130,29 +159,22 @@ export function stanceOf(
   box: PixelBox,
 ): Stance {
   const tall = box.bottom - box.top;
-  const feetFrom = Math.floor(box.bottom - Math.max(1, tall * FEET_SHARE));
-  let solid = 0,
-    across = 0,
-    feet = 0,
-    sum = 0,
-    squares = 0;
-  for (let y = box.top; y < box.bottom; y++)
-    for (let x = box.left; x < box.right; x++) {
-      if (data[(y * width + x) * 4 + 3] < SOLID_ALPHA) continue;
-      solid++;
-      across += x + 0.5;
-      if (y < feetFrom) continue;
-      feet++;
-      sum += x + 0.5;
-      squares += (x + 0.5) ** 2;
-    }
-  const standsAt = sum / feet;
-  // (An even row's half width. A lone toe or a staff's tip hardly moves it.)
-  const half = Math.sqrt(3 * Math.max(0, squares / feet - standsAt ** 2));
+  const lowest = (share: number) =>
+    spanOf(
+      data,
+      width,
+      box,
+      Math.floor(box.bottom - Math.max(1, tall * share)),
+      box.bottom,
+    );
+  const body = spanOf(data, width, box, box.top, box.bottom);
+  const feet = lowest(FEET_SHARE),
+    low = lowest(LOW_SHARE);
   return {
-    left: standsAt - half,
-    right: standsAt + half,
-    middle: across / solid,
-    breadth: solid / tall,
+    left: feet.left,
+    right: feet.right,
+    middle: body.middle,
+    breadth: body.count / tall,
+    low: { left: low.left, right: low.right },
   };
 }
