@@ -199,7 +199,7 @@ The Dojo's floor. Lumoth dizzy, grinning. A tanned palm leans over the fence.
 | Key                           | Who    | English                                                   | Mark     |
 | ----------------------------- | ------ | --------------------------------------------------------- | -------- |
 | `story.ch5.dojo.flyWithMe`    | Lumoth | Okay! You're brighter than you look. You can fly with me. | new      |
-| `story.ch5.dojo.wontTurnDown` | Lumoth | It won't turn down. Even the moon gave up.                | reworded |
+| `story.ch5.dojo.wontTurnDown` | Lumoth | The light won't turn down. Even the moon gave up.         | reworded |
 | `story.ch5.dojo.palms`        | Lumoth | The palms have a tan.                                     | reworded |
 
 ### `night-light` · **NEW**
@@ -889,7 +889,7 @@ The next-chapter card: Lumiwick's silhouette, small and high.
 | `story.why.c5-t5` | An Echo took Halcyra's look and Prismell's lances.     |
 | `story.why.c5-t6` | Halcyra wants to know who it's walking in with.        |
 | `story.why.c5-s2` | Win Trinket's parade, and Halcyra's lens goes home.    |
-| `story.why.c5-t8` | It won't turn down, and it won't say why.              |
+| `story.why.c5-t8` | Prismell won't turn down, and won't say why.           |
 
 ## The fight and the Notebook
 
