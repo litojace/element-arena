@@ -192,7 +192,7 @@ const lines: Lines<typeof skills> = {
     "Corre 30% más rápido y conecta un cable al enemigo más cercano a donde apuntas por 2.5 segundos. Si se aleja mucho, el cable lo jala de vuelta y lo paraliza.",
   "skills.name.electromagnet": "Electroimán",
   "skills.text.electromagnet":
-    "Por 2 segundos, arrastra a todos los enemigos cercanos hacia ti y dales toques.",
+    "Por 2 segundos, arrastra a todos los enemigos cercanos hacia ti y dales descargas.",
   "skills.combo.coilemur": "Magnetizado",
   "skills.combo.coilemur.text":
     "Látigo Imán magnetiza. Pinza Estática sobre un objetivo Magnetizado estalla al instante, hace 35% más de daño y aturde.",
@@ -347,7 +347,7 @@ const lines: Lines<typeof skills> = {
     "Desaparece por 2.5 segundos con un arranque de velocidad. Usar habilidades o recibir daño te revela; tu primer golpe después hace 30% más.",
   "skills.name.kraken-grasp": "Agarre Kraken",
   "skills.text.kraken-grasp":
-    "Agarra al enemigo de enfrente y aviéntalo hacia donde apuntas. Más daño contra una pared; los enemigos donde cae reciben la mitad.",
+    "Agarra al enemigo de enfrente y lánzalo hacia donde apuntas. Más daño contra una pared; los enemigos donde cae reciben la mitad.",
   "skills.combo.shadopus": "Entintado",
   "skills.combo.shadopus.text":
     "Chorro de Tinta entinta (y ciega) a los enemigos. Golpe de Tinta hace 40% más de daño a objetivos Entintados.",
@@ -451,7 +451,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.tidefin-long-needle.text": "Aguja de Marea vuela 25% más lejos.",
   "skills.rite.tidefin-whitewater": "Aguas Bravas",
   "skills.rite.tidefin-whitewater.text":
-    "Impulso Fluvial avienta a un lado a los enemigos que atraviesa (un empuje fuerte) y hace 26 en vez de 20.",
+    "Impulso Fluvial lanza a un lado a los enemigos que atraviesa (un empuje fuerte) y hace 26 en vez de 20.",
   "skills.rite.tidefin-thirsty-gills": "Branquias Sedientas",
   "skills.rite.tidefin-thirsty-gills.text":
     "Sifón Branquial te devuelve todo el daño que hace en vez de la mitad.",
