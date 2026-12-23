@@ -1,15 +1,27 @@
 # How to merge the new speech bubbles (claude/story-bubbles)
 
 Merge `origin/claude/story-bubbles` into your chapter's branch. The final
-commit is **36268bbd** (on top of 70ada95a, never rebased). Your panels work
+commit is **60315f70** (on top of 36268bbd, never rebased). Your panels work
 as they are.
 
-Tried on 23 Dec, 00:23 UTC, against each branch's latest commit: chapter 1
-(9db53b2b), 3 (3fed5a22), 4 (48778bb6), 6 (253a3a80) and the finale (3f3171e6)
-merge clean. Chapter 2: two files, `comic-panel.ts` (the imports) and
-`comic-timing.ts` (`motionEnds`); keep chapter 2's side of both and drop
-`finalFacing` from the first's import. Chapter 7 (70855715) has 24 files in
-conflict; what they are was not looked at.
+Tried on 23 Dec, 04:41 UTC, against each branch's latest commit: chapter 1
+(f1a23260), 2 (44650aec), 4 (0e87c203), 6 (91fc1fa6) and the finale (2ca9d321)
+merge clean. Chapter 3 (2ca9af86): one file, `bubbles/panel-map.ts`; take the
+shared one. A branch that holds claude/story-line-breaks or -2: take the shared
+`bubbles/line-breaks.ts` and `tests/unit/comic-bubbles.test.ts`. Chapter 7
+(70855715, tried with 36268bbd) had 24 files in conflict; what they are was
+not looked at. Chapter 5 was not tried.
+
+## New since 36268bbd
+
+- One check of the reading order (`tests/visual/comic-reading-order.ts`), from
+  three; the bubbles are placed by the same rule.
+- A check for a head a bubble hides while somebody is still moving
+  (`tests/visual/comic-on-the-way.ts`): a tenth of it, for a second or more.
+- A no-break space holds, a plan keeps its letter, more Japanese and Chinese
+  words stay whole, and a line may always break after 、.
+- A dark crowd in a scenery layer is scenery; a shadow on the stage itself is
+  kept in sight.
 
 ## New since 70ada95a
 
