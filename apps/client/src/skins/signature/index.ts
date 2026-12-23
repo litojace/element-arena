@@ -44,6 +44,7 @@ import { STONE_HAND } from "./stone-hand";
 import { SUPERNOVA } from "./supernova";
 import { SWEET_DREAMS } from "./sweet-dreams";
 import { THREE_FALLS } from "./three-falls";
+import { THUNDER_ROPE } from "./thunder-rope";
 import { TIDAL_WHALE } from "./tidal-whale";
 import { TRAILS_END } from "./trails-end";
 import { TROPHY } from "./trophy";
@@ -80,6 +81,7 @@ export const SIGNATURE_ENTRANCES: Record<string, DrawnEntrance> = {
   firefall: FEATHER_LANTERN,
   mountainborn: STONE_HAND,
   riptide: WATER_CROWN,
+  "lightning-strike": THUNDER_ROPE,
   dreamdrift: SLEEPY_CLOUD,
 };
 export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {

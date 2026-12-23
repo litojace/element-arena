@@ -27,7 +27,7 @@ import {
 const LENGTH = 2.4;
 const LINE = -4;
 /** Drawn a little larger than it shows, to keep to a Rare's room. */
-const SIZE = 0.88;
+const SIZE = 0.846;
 const INK = 0x8a2a10;
 const FEATHER = {
   base: 0xff8a2e,
@@ -41,14 +41,18 @@ const FLAME = [0xff7a22, 0xffc93c, 0xfffbe0];
 const HANGS = { x: -53, y: -52 };
 const OPENS = 0.55;
 
-/** The feathers, back ones first: `u` round the lantern, -1 left, 1 right. */
+/**
+ * The feathers, back ones first: `u` round the lantern, -1 left, 1 right;
+ * where each comes to lie, apart from the others, and `turn`, the way its
+ * tip points there, seen from above.
+ */
 const PETALS = [
-  { u: -0.55, back: 1, to: { x: -22, y: 17 }, at: 1.2 },
-  { u: 0.55, back: 1, to: { x: 28, y: 16 }, at: 1.08 },
-  { u: -1, back: 0, to: { x: -68, y: 6 }, at: 0.92 },
-  { u: 1, back: 0, to: { x: 46, y: 7 }, at: 0.96 },
-  { u: -0.34, back: 0, to: { x: -46, y: 14 }, at: 1.14 },
-  { u: 0.34, back: 0, to: { x: 6, y: 17 }, at: 1.02 },
+  { u: -0.55, back: 1, to: { x: -24, y: 23 }, turn: 2.75, at: 1.2 },
+  { u: 0.55, back: 1, to: { x: 41, y: 22 }, turn: 0.6, at: 1.08 },
+  { u: -1, back: 0, to: { x: -70, y: 8 }, turn: -2.3, at: 0.92 },
+  { u: 1, back: 0, to: { x: 65, y: 7 }, turn: -0.6, at: 0.96 },
+  { u: -0.34, back: 0, to: { x: -57, y: 23 }, turn: 1.5, at: 1.14 },
+  { u: 0.34, back: 0, to: { x: 9, y: 22 }, turn: -0.25, at: 1.02 },
 ];
 
 function lanternAt(t: number): Pt {
@@ -70,6 +74,8 @@ function feather(
   plain: boolean,
   /** 0: a broad petal of the lantern; 1: a slim plume on a bare quill. */
   slim = 0,
+  /** How its edge glows, as an ember's does, 0 to 1. */
+  ember = 0,
 ) {
   const petal = (k: number) =>
       Math.min(1, 0.16 + 2.1 * k) * (1 - k ** 3.2) ** 0.75,
@@ -89,7 +95,11 @@ function feather(
         (k) => half(mix(from, to, k)) * w,
         plain ? 5 : 8,
       ).map(s.at);
+  if (ember > 0)
+    g.lineStyle(6 * s.u, FLAME[0], 0.32 * ember * a).strokePoints(out, true);
   solidShape(g, out, FEATHER.base, INK, 1.6 * s.u, a);
+  if (ember > 0)
+    g.lineStyle(1.7 * s.u, FLAME[1], ember * a).strokePoints(out, true);
   g.fillStyle(FEATHER.lit, a).fillPoints(cut(0.4, 0.985, 0.8), true);
   g.fillStyle(FEATHER.tip, a).fillPoints(cut(0.68, 0.975, 0.62), true);
   // One side of the shaft is in shade.
@@ -288,10 +298,19 @@ function fallingFeather(
     a = 1 - smoothstep(0.25, 1, burn);
   if (a <= 0) return;
   const slim = Math.min(1, k * 4),
-    long = mix(42, 52, slim),
+    // It settles from how it hung in the air to its own way on the floor.
+    lies = smoothstep(0.55, 1, k),
+    deep = Math.max(0.5, flat),
+    long = mix(mix(42, 46, slim), 34, lies),
     along = (e: number, bow: number): Pt => ({
-      x: mid.x + Math.sin(lean) * e + Math.cos(lean) * bow,
-      y: mid.y - Math.cos(lean) * e * mix(1, 0.8, k) + Math.sin(lean) * bow,
+      x:
+        mid.x +
+        mix(Math.sin(lean), Math.cos(o.turn), lies) * e +
+        mix(Math.cos(lean), -Math.sin(o.turn), lies) * bow,
+      y:
+        mid.y +
+        mix(-Math.cos(lean), Math.sin(o.turn) * deep, lies) * e +
+        mix(Math.sin(lean), Math.cos(o.turn) * deep, lies) * bow,
     }),
     curl = 3.4 * (o.u < 0 ? -1 : 1);
   softPool(
@@ -306,19 +325,20 @@ function fallingFeather(
   g.fillStyle(0x17132b, 0.24 * k * a).fillEllipse(
     f.x,
     f.y,
-    34 * s.u,
-    7 * s.u,
+    30 * s.u,
+    9 * s.u,
     16,
   );
   feather(
     g,
     s,
     [along(-long / 2, 0), along(-6, curl), along(8, curl), along(long / 2, 0)],
-    mix(8.6, 7, slim),
+    mix(mix(8.6, 7, slim), 6.2, lies),
     a,
     o.u > 0,
     plain,
     slim,
+    lies * (0.75 + 0.25 * Math.sin(t * 7 + i * 2)),
   );
   if (burn <= 0 || plain) return;
   // It glows out: embers lift off the vane.

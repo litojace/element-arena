@@ -108,4 +108,5 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Firefall (`firefall`)                            | entrance | a lantern folded of feathers opens like a flower; they rock down and glow out |
 | Mountainborn (`mountainborn`)                    | entrance | a stone fist punches up, opens, throws pebbles, waves and sinks               |
 | Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                 |
+| Lightning-strike (`lightning-strike`)            | entrance | two thunder-jellies turn a skipping rope of lightning behind you              |
 | Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off       |

@@ -27,7 +27,7 @@ import {
  */
 const LENGTH = 2.2;
 const LINE = -4;
-const X = -46;
+const X = -49;
 const OPENS = 0.5;
 const STONE = { ink: 0x33261d, shade: 0x7d6a58, base: 0xb39c82, lit: 0xe6d6bb };
 const AMBER = { deep: 0xe0701c, base: 0xffb03a, lit: 0xffe9a0 };
@@ -122,8 +122,8 @@ function seam(
 const FINGERS = [
   { x: -14.5, w: 9, long: 25, lean: -0.32, y: 1.5 },
   { x: -5, w: 10, long: 31, lean: -0.1, y: 0 },
-  { x: 5, w: 10, long: 32, lean: 0.08, y: 0 },
-  { x: 14.5, w: 9, long: 27, lean: 0.28, y: 1.5 },
+  { x: 5, w: 10, long: 32, lean: 0.04, y: 0 },
+  { x: 14.5, w: 9, long: 26, lean: 0.17, y: 1.5 },
 ];
 
 function hand(g: G, s: Stage, t: number, up: number, plain: boolean) {
@@ -131,7 +131,7 @@ function hand(g: G, s: Stage, t: number, up: number, plain: boolean) {
     waving = span(t, 0.95, 1.05) * (1 - span(t, 1.45, 1.6)),
     glow = 0.7 + 0.3 * Math.sin(t * 7),
     // It rocks from its wrist as it waves.
-    tilt = -0.05 + 0.09 * waving * Math.sin((t - 0.95) * 14),
+    tilt = -0.1 + 0.07 * waving * Math.sin((t - 0.95) * 14),
     foot = { x: X, y: LINE + 6 + 92 * (1 - up) },
     arm = turned(foot, 0),
     wrist = turned({ x: X, y: foot.y - 33 }, tilt),
@@ -232,7 +232,7 @@ function hole(g: G, s: Stage, t: number, flat: number, near: boolean) {
 /** The pebbles it held: thrown up, they bounce twice and lie. */
 const PEBBLES = Array.from({ length: 13 }, (_, i) => ({
   to: {
-    x: mix(-68, 58, ((i * 5) % 13) / 12) + mix(-4, 4, hash(i + 1)),
+    x: mix(-68, 54, ((i * 5) % 13) / 12) + mix(-4, 4, hash(i + 1)),
     y: LINE + mix(3, 21, hash(i + 11)),
   },
   high: mix(18, 40, hash(i + 21)),
@@ -327,7 +327,7 @@ function dust(g: G, s: Stage, t: number, plain: boolean) {
 export const STONE_HAND: DrawnEntrance = {
   length: LENGTH,
   still: 1.05,
-  reach: { w: 178, h: 125, feet: 0.64 },
+  reach: { w: 183, h: 125, feet: 0.64 },
   draw(
     under,
     x,

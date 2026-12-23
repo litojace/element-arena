@@ -47,6 +47,11 @@ const IN = { x: -60, y: LINE - 26 };
 const OUT = { x: -32, y: LINE - 3 };
 const SUN = { x: -74, y: -146 };
 
+/**
+ * Where along the beam its layers begin: it comes out of the air below the
+ * fighter's health bar, strongest at the glass, and is never cut by the bar.
+ */
+const FADES = { from: 0.34, to: 0.78 };
 function beam(g: G, s: Stage, t: number, plain: boolean) {
   const come = smoothstep(0, 1, span(t, 0.2, 0.36)),
     a = come * (1 - smoothstep(1.5, 1.8, t));
@@ -70,13 +75,14 @@ function beam(g: G, s: Stage, t: number, plain: boolean) {
     tip = come;
   // Long tapered layers, each starting nearer the glass: strongest there,
   // thinning out into the sky without an edge.
-  for (const [w, tone, alpha] of [
-    [12, GOLD.base, 0.62],
-    [7.5, GOLD.lit, 0.85],
-    [3.2, 0xffffff, 1],
+  for (const [w, tone, alpha, late] of [
+    [12, GOLD.base, 0.62, 0],
+    [7.5, GOLD.lit, 0.85, 0.06],
+    [3.2, 0xffffff, 0.95, 0.14],
   ])
     for (let i = 0; i < n; i++) {
-      const k = 0.1 + (0.62 * i) / n;
+      const from = FADES.from + late,
+        k = mix(from, FADES.to, i / n);
       if (k + 0.2 > tip) break;
       g.fillStyle(tone, a * (1 - (1 - alpha * 0.92) ** (1.6 / n))).fillPoints(
         [
