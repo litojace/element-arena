@@ -62,7 +62,19 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 
 ## 25-last-page
 
-Chapter 1's last page at `fb0f5ef0a`, from the game at 667×375, in six
+Chapter 1's last page at `26a9eec3a` (Tidelotl one dark, solid figure), from the game at 667×375, in six
 languages. `soon-*`: chapter 2 isn't open to the player. `open-*`: it is.
 Until chapter 2's words are in the build, its region's name (Pearlwater
 Shallows) stands for its title (Tide's Out).
+
+## 26-whole-chapter
+
+All of chapter 1 at `26a9eec3a`, from the game at 667×375, each page once its
+motion is over: 78 pages, one of them in two steps, so 79 pictures.
+
+- `sheet-vi-1.webp` to `sheet-vi-7.webp`, `sheet-en-1.webp` to
+  `sheet-en-7.webp`: twelve to a sheet, in story order.
+- `vi/`, `en/`: each picture alone, at 2x.
+
+These take the place of `16-pages-667/`, `17-pages-844/` and
+`18-pages-sheets/`, which show the pages of 22 December.
