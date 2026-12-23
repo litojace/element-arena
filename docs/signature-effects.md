@@ -146,6 +146,10 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 
 ### Basic attacks and skills
 
+A move ends whole: it sinks, breaks or fades at its own size. Nothing shrinks
+to a speck or a small copy of itself. A flame goes out through `flare()`
+(`ultimate-fx/flames.ts`), which keeps its height while it fades.
+
 | Move (champion)           | What it is                                                                                         |
 | ------------------------- | -------------------------------------------------------------------------------------------------- |
 | Spark Dart (Voltkit)      | a small cut bolt flicked off the tail, turning over; it snaps on what it meets                     |
@@ -170,5 +174,5 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Kindle (Lumoth)           | a paper lantern folds in to its body; its wings' veins burn back as the time runs out              |
 | Sunseed (Sunbara)         | a striped seed that splits, a little sunflower between its shells                                  |
 | Yuzu Toss (Sunbara)       | the yuzu off its head bursts into wedges and juice                                                 |
-| Warm Spring (Sunbara)     | a hot bath with a rim of pebbles and yuzu afloat; it ripples with every heal                       |
-| Daybreak (Sunbara)        | the sun comes up out of the floor and its light opens in petals                                    |
+| Warm Spring (Sunbara)     | a hot bath, yuzu afloat, flat stones half under its edge; it ripples with every heal               |
+| Daybreak (Sunbara)        | the sun comes up over a horizon, its light opens in petals, then it sets                           |
