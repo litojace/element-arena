@@ -15,6 +15,7 @@ import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
+import { bubbleOverProblems } from "./comic-bubble-over";
 import { bubbleProblems } from "./comic-bubble-problems";
 import { feetProblems } from "./comic-feet";
 import { hiddenOnTheWay } from "./comic-on-the-way";
@@ -528,6 +529,7 @@ async function restingShadows(page: Page) {
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
   ...(await bubbleProblems(page)),
+  ...(await bubbleOverProblems(page)),
   ...(await readingOrderProblems(page)),
   ...(await hiddenOnTheWay(page)),
   ...(await restingShadows(page)),

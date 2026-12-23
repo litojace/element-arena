@@ -20,7 +20,7 @@ const you: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
-  spot: { x: 11, bottom: HEIGHTS_GROUND.observatory, height: 28 },
+  spot: { x: 9.8, bottom: HEIGHTS_GROUND.observatory, height: 28 },
 };
 /** On the stand, its eye to the telescope. */
 const looking: ComicActor = {
@@ -175,14 +175,14 @@ export const CHAPTER_4_DOME: Comic = {
               facing: "left",
               mood: "hurt",
               moods: [{ at: 1500, mood: "normal" }],
-              spot: { x: 20.4, bottom: HEIGHTS_GROUND.observatory, height: 28 },
+              spot: { x: 22, bottom: HEIGHTS_GROUND.observatory, height: 28 },
             },
           ],
           props: [
             {
               picture: "heights-sparks",
               front: true,
-              spot: { x: 20.4, bottom: 1, height: 36 },
+              spot: { x: 22, bottom: 1, height: 36 },
               motion: { kind: "fade", at: 900 },
             },
           ],
@@ -190,16 +190,16 @@ export const CHAPTER_4_DOME: Comic = {
             {
               who: "mystowl",
               line: "story.ch4.dome.thatWasMe",
-              left: 4,
-              right: 40,
-              top: 4,
+              left: 23,
+              right: 53,
+              top: 3,
               at: 1200,
             },
             {
               who: "mystowl",
               line: "story.ch4.dome.proveMeWrong",
-              left: 4,
-              right: 40,
+              left: 44,
+              right: 28,
               top: 18,
               at: 2300,
             },

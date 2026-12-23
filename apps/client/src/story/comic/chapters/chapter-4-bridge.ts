@@ -62,7 +62,7 @@ const atThePost = {
 /** Beside its mortar: you have come over, and it looks up. */
 const youByIt: ComicActor = {
   ...you,
-  spot: { x: 74.4, bottom: HEIGHTS_GROUND.bridgeFar, height: 24 },
+  spot: { x: 73.4, bottom: HEIGHTS_GROUND.bridgeFar, height: 24 },
 };
 /** Nightmares up out of the clouds, one after another, and they stay. */
 const nightmare = (
@@ -175,9 +175,9 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "mystowl",
               line: "story.ch4.bridge.doItWrong",
-              left: 4,
-              right: 26,
-              top: 3,
+              left: 58,
+              right: 14,
+              top: 8,
               at: 1200,
             },
           ],
@@ -203,9 +203,9 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "mystowl",
               line: "story.ch4.bridge.goAndAsk",
-              left: 4,
-              right: 40,
-              top: 8,
+              left: 40,
+              right: 24,
+              top: 12,
               at: 1500,
             },
           ],
@@ -226,7 +226,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
             ms: 4200,
           },
           actors: [
-            { ...youByIt, walkIn: { from: -2.5, ms: 1300 } },
+            { ...youByIt, walkIn: { from: -1.8, ms: 1000 } },
             alone,
             mystowl,
           ],
@@ -234,17 +234,17 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.bridge.home",
-              left: 4,
-              right: 40,
-              top: 6,
+              left: 26,
+              right: 46,
+              top: 5,
               at: 1200,
             },
             {
               who: "astrabun",
               line: "story.ch4.bridge.sitStill",
-              left: 4,
-              right: 40,
-              top: 24,
+              left: 60,
+              right: 21,
+              top: 30,
               at: 3400,
             },
           ],
@@ -269,17 +269,17 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.bridge.anythingNice",
-              left: 4,
-              right: 50,
+              left: 26,
+              right: 42,
               top: 3,
               at: 700,
             },
             {
               who: "astrabun",
               line: "story.ch4.bridge.toMakeMochi",
-              left: 40,
-              right: 12,
-              top: 6,
+              left: 62,
+              right: 6,
+              top: 8,
               at: 2300,
             },
           ],
@@ -327,8 +327,8 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.bridge.guardMortar",
-              left: 30,
-              right: 8,
+              left: 52,
+              right: 21,
               top: 8,
               at: 1100,
             },

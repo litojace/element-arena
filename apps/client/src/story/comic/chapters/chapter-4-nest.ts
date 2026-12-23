@@ -128,8 +128,8 @@ export const CHAPTER_4_NEST: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.bridge.done",
-              left: 30,
-              right: 20,
+              left: 60,
+              right: 12,
               top: 8,
               at: 600,
             },

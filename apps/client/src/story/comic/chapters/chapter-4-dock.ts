@@ -100,9 +100,9 @@ export const DOCK_PAGES: ComicPage[] = [
           {
             who: "auralynx",
             line: "story.ch4.opening.yawned",
-            left: 4,
-            right: 44,
-            top: 5,
+            left: 24,
+            right: 48,
+            top: 4,
             at: 500,
           },
           {
@@ -263,9 +263,9 @@ export const DOCK_PAGES: ComicPage[] = [
           {
             who: "astrabun",
             line: "story.ch4.opening.anyway",
-            left: 8,
-            right: 58,
-            top: 5,
+            left: 30,
+            right: 46,
+            top: 8,
             at: 1800,
           },
           {
