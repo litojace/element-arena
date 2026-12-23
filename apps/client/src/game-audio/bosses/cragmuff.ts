@@ -9,7 +9,7 @@ export const CRAGMUFF_SOUNDS: BossSounds = {
     // Lane: a gallop faster and faster, then the run itself.
     charge: {
       warning: {
-        clips: ["charge-warn", "charge-back-warn"],
+        clips: ["charge-warn"],
         db: GAME_LEVEL.warning,
       },
       run: { clips: ["charge-run"], db: -18 },
