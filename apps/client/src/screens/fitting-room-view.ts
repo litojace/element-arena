@@ -89,7 +89,7 @@ import { previewViewBox } from "../shop-preview-layout";
 import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
 import { MASTERY_REWARDS } from "../../../../packages/shared/src/accounts";
 import { stageLight } from "../stage-light";
-import { avatarImage, framePortrait } from "../portraits";
+import { avatarImage, frameItemPortrait, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
 import { originalThumbnail } from "../skin-thumbnails";
 import { isNewArrival } from "../shop-arrivals";
@@ -689,14 +689,21 @@ export function rarityOf(id: string, stars = 0): RarityName {
 }
 const starsOf = (id: string, d: FitData) =>
   frameStars(id, bossClears(d.progress));
-function pictureOf(id: string, view: FitView, d: FitData, scope: string) {
+function pictureOf(
+  id: string,
+  view: FitView,
+  d: FitData,
+  scope: string,
+  /** What draws a frame: worn, or with its star row (frameItemPortrait). */
+  frame: typeof frameItemPortrait = framePortrait,
+) {
   const skin = CHAMPION_SKIN_BY_ID[id];
   // A frame goes round a portrait: yours, as on the stage and everywhere
   // players see you. (It was an empty ring.)
   if (!skin && fitItem(id)?.slot === "frame")
     // With its tier in the markup, as cosmeticPicture writes it: the edge
     // and halo are right from the first frame, before the preview attaches.
-    return framePortrait(avatarImage(d.avatar), id, starsOf(id, d)).replace(
+    return frame(avatarImage(d.avatar), id, starsOf(id, d)).replace(
       /data-frame-stars="(\d+)"/,
       (all, stars) => `${all} data-tier="${cosmeticTier(id, Number(stars))}"`,
     );
@@ -760,6 +767,7 @@ function stageMarkup(view: FitView, d: FitData) {
   if (frameView) {
     // A frame is shown large on the portrait it goes around: your avatar,
     // as everyone sees you (identityPortrait), whatever fighter is chosen.
+    // The buttons under it say its stars.
     const boss = rewardBoss(selected.id);
     const mine = frameStars(selected.id, clears);
     const stars = boss
@@ -1674,7 +1682,7 @@ function wardrobeBody(view: FitView, d: FitData) {
     ([slot, label]) => {
       const id = shownIn(slot, view, d);
       const on = slot === view.slot;
-      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${esc(label)}</small><b class="${id ? "" : "is-none"}">${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : t("fighters.wardrobe.none"))}</b></button>`;
+      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${esc(label)}</small><b class="${id ? "" : "is-none"}"${id ? ` data-rarity="${rarityOf(id, starsOf(id, d))}"` : ""}>${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : t("fighters.wardrobe.none"))}</b></button>`;
     },
   ).join("")}</div>`;
   const items = ownedFor(view.slot, view.champion, e, d.progress);
@@ -1711,14 +1719,12 @@ function wardrobeBody(view: FitView, d: FitData) {
     .map((i) => {
       const stars = starsOf(i.id, d);
       const isWorn = worn === i.id;
-      const frame = i.slot === "frame" && rewardBoss(i.id);
       return itemTile({
         id: i.id,
-        art: pictureOf(i.id, view, d, `fit-own-${i.id}`),
+        art: pictureOf(i.id, view, d, `fit-own-${i.id}`, frameItemPortrait),
         name: i.name,
-        sub: frame
-          ? `${"★".repeat(stars)}${"☆".repeat(FRAME_MAX_STARS - stars)} · ${i.source}`
-          : i.source,
+        // A boss frame's stars are on its picture (phones hide this line).
+        sub: i.source,
         rarity: rarityOf(i.id, stars),
         foot: isWorn
           ? `${menuIcon("check")}${t("fighters.state.equipped")}`

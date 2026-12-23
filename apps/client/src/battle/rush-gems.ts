@@ -6,6 +6,7 @@
 import type Phaser from "phaser";
 import type { Snapshot } from "../../../../packages/shared/src/index";
 import { stageGems, type GemLook } from "../story/stage-gems";
+import { hiddenFrom, type Viewer } from "./stealth";
 
 type Pen = Phaser.GameObjects.Graphics;
 type DrawGem = (g: Pen, x: number, y: number, r: number) => void;
@@ -53,6 +54,7 @@ const GEM_LOOKS: Record<
 export function drawRushGems(
   g: Pen,
   state: Pick<Snapshot, "gems" | "players" | "story">,
+  viewer: Viewer,
   time: number,
   still: boolean,
 ) {
@@ -64,6 +66,7 @@ export function drawRushGems(
     look.lying(g, gem.x, y, SIZE.lying);
   }
   for (const p of state.players) {
+    if (hiddenFrom(viewer, p)) continue;
     const n = Math.min(p.gems ?? 0, CARRIED.most);
     const first = p.x - ((n - 1) * CARRIED.apart) / 2;
     for (let i = 0; i < n; i++)

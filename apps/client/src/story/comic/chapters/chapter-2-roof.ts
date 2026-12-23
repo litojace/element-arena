@@ -18,7 +18,7 @@ const STOWAWAYS: ComicActor[] = (
   pose: "idle",
   facing,
   echo: true,
-  noShadow: true,
+  noShadow: "behind a thing",
   on: "the roof",
   layer: "mid",
   beats: [{ at, pose: "basic" }],

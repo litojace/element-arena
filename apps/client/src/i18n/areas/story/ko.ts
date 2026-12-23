@@ -4,6 +4,7 @@ import c1 from "./c1-ko";
 import c2 from "./c2-ko";
 import c3 from "./c3-ko";
 import c4 from "./c4-ko";
+import c5 from "./c5-ko";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -11,6 +12,7 @@ const lines: Lines<typeof story> = {
   ...c2,
   ...c3,
   ...c4,
+  ...c5,
 
   "story.comic.label": "스토리",
   "story.comic.skip": "건너뛰기",

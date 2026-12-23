@@ -310,9 +310,9 @@ for (const lang of LANGS)
           const tileBoxes = await tiles.evaluateAll((els) =>
             els.map((t) => {
               const r = t.getBoundingClientRect();
-              const label = t
-                .querySelector(".rw-label")!
-                .getBoundingClientRect();
+              const range = document.createRange();
+              range.selectNodeContents(t.querySelector(".rw-label")!);
+              const words = range.getBoundingClientRect();
               const burst = t
                 .querySelector(".rw-burst")
                 ?.getBoundingClientRect();
@@ -325,7 +325,9 @@ for (const lang of LANGS)
                         burst.left >= r.left - 0.5 &&
                         burst.right <= r.right + 0.5 &&
                         burst.top >= r.top - 0.5,
-                      clear: burst.left >= label.right - 0.5,
+                      // Measured to the words' own end: a label's box can
+                      // run on under the news.
+                      gap: burst.left - words.right,
                     }
                   : null,
                 noteLines: note
@@ -344,8 +346,8 @@ for (const lang of LANGS)
                 .soft(t.burst.inside, `${at}: ${t.id}'s news inside its tile`)
                 .toBe(true);
               expect
-                .soft(t.burst.clear, `${at}: ${t.id}'s news clear of its label`)
-                .toBe(true);
+                .soft(t.burst.gap, `${at}: ${t.id}'s news clear of its label`)
+                .toBeGreaterThanOrEqual(4);
             }
             expect
               .soft(t.noteLines, `${at}: ${t.id}'s note lines`)

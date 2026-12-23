@@ -15,7 +15,7 @@
  * near it. `marsh` and `court` go on past the frame, and `idolTop` rounds off
  * from 24 in the middle to 20 at its sides.
  */
-import type { Floor, FloorThing } from "./backdrop";
+import type { Floor, FloorThing, GroundEnds, GroundLight } from "./backdrop";
 
 /** Where the lines of every ground here meet (HORIZON, scenery/vale-frame.ts). */
 const EYE_LINE = 44;
@@ -87,6 +87,55 @@ export const FLOOR = {
   ]),
   idolTop: floor(24),
 } as const satisfies Record<string, Floor>;
+
+/** The afternoon's sun, off the frame's upper left: a post's shade falls to
+ *  the right, a little toward us. */
+export const DAY_SUN: GroundLight = {
+  from: { x: 100, up: EYE_LINE },
+  reach: 0.7,
+  dark: 0.45,
+};
+/** The evening's, low ahead of us (paint/shallows-dusk-sky.ts DUSK), and
+ *  from the court (COURT_DUSK): the shades of the reeds lie toward us. */
+export const DUSK_SUN: GroundLight = {
+  from: { x: 1685, up: EYE_LINE },
+  reach: 0.8,
+  dark: 0.45,
+};
+export const COURT_SUN: GroundLight = {
+  ...DUSK_SUN,
+  from: { x: 1505, up: EYE_LINE },
+};
+
+/** Where each ground ends, if the frame shows it. */
+export const ENDS = {
+  dock: { front: 9.7 },
+  dockEnd: { front: 9.7, right: [{ x: 1972, up: 10 }] },
+  wreck: { front: 7 },
+  wall: { front: 7.5 },
+  island: {
+    left: [
+      { x: 1040, up: 22 },
+      { x: 860, up: 15 },
+      { x: 960, up: 11 },
+      { x: 1300, up: 7 },
+    ],
+    right: [
+      { x: 2560, up: 22 },
+      { x: 2740, up: 15 },
+      { x: 2640, up: 11 },
+      { x: 2300, up: 7 },
+    ],
+    front: 5,
+  },
+  landing: {
+    left: [
+      { x: 1525, up: 34 },
+      { x: 898, up: 11 },
+    ],
+    front: 10,
+  },
+} as const satisfies Record<string, GroundEnds>;
 
 /** The front row in each place: whoever stands side by side stands here. */
 export const ROW = {

@@ -20,6 +20,7 @@ import { storyC3 } from "./c3-en";
 import { storyC4 } from "./c4-en";
 import { storyC3SoFar } from "./c3-sofar";
 import { storyC3Why } from "./c3-why";
+import { storyC5 } from "./c5-en";
 
 export const story = {
   ...storyC1,
@@ -28,6 +29,7 @@ export const story = {
   ...storyC4,
   ...storyC3Why,
   ...storyC3SoFar,
+  ...storyC5,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",

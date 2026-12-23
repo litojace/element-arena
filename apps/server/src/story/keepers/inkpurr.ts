@@ -169,10 +169,11 @@ function withThePlayer(
  * Its Encore against its solo raid (docs/story-chapter-3.md, "Balance"). At
  * the everyday ×1 the human-like bot won 97%; more health alone made the
  * fight long before it made it hard (×2.4: 71%, 330 s), so it hits harder
- * too: 71%, 250 s. No hit takes a full-health fighter down: the hardest, a
- * lunge at full rage, is 87% of the lightest champion's health.
+ * too: 66%, 245 s. No hit takes a full-health fighter down: the hardest, a
+ * lunge at full rage, is 87% of the lightest champion's health. (Health is on
+ * top of a raid for two, GLOOMSHADE.health: change it there, measure here.)
  */
-const ENCORE = { health: 1.8, damage: 1.6 };
+const ENCORE = { health: 2.07, damage: 1.6 };
 
 /** Chapter 3's Keeper stage (keepers.ts). */
 export const INKPURR: StoryKeeper = {

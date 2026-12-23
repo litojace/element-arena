@@ -463,7 +463,7 @@ const lines: Lines<typeof raidUi> = {
     "¡Meteorito sobre ti: reúne a tu equipo! ({n} compartiendo)",
   "raid.cue.meteor":
     "¡Meteorito sobre {name}: juntaos para repartirlo! ({n} compartiendo)",
-  "raid.cue.ping": "¡{name}: {signal}!",
+  "raid.cue.ping": "{name}: ¡{signal}!",
   "raid.cue.revive": "Reanima a {name}: ponte dentro de su anillo verde.",
   "raid.cue.stranded": "¡Varado: golpéalo mientras está en tierra!",
   "raid.cue.found": "¡Encontrado: golpea el núcleo brillante!",

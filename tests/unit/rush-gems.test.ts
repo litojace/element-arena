@@ -3,7 +3,10 @@ import { drawRushGems } from "../../apps/client/src/battle/rush-gems";
 import { stageGems } from "../../apps/client/src/story/stage-gems";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 
-/** The colours filled and the shapes drawn, for one gem on the court and two carried. */
+/** Sees every fighter: nobody here is in stealth. */
+const ANYONE = { id: "me", allied: () => true };
+
+/** The colors filled and the shapes drawn, for one gem on the court and two carried. */
 function drawn(stageId?: string) {
   const calls: string[] = [];
   const g: any = new Proxy(
@@ -25,7 +28,7 @@ function drawn(stageId?: string) {
     ],
     ...(stageId ? { story: { stageId, encore: false } } : {}),
   };
-  drawRushGems(g, state, 0, true);
+  drawRushGems(g, state, ANYONE, 0, true);
   return calls;
 }
 
