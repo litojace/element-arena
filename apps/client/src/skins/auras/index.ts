@@ -36,7 +36,7 @@ export const SHOP_AURAS: Record<string, ShopAura> = {
   "seaside-aura": { draw: drawSeashell, card: { side: 67, up: 43, down: 26 } },
   "firefly-aura": { draw: drawFirefly, card: { side: 67, up: 90, down: 27 } },
   "music-aura": { draw: drawMusic, card: { side: 60, up: 52, down: 26 } },
-  "festival-aura": { draw: drawLantern, card: { side: 67, up: 91, down: 28 } },
+  "festival-aura": { draw: drawLantern, card: { side: 69, up: 91, down: 28 } },
   "winter-aura": { draw: drawSnowflake, card: { side: 61, up: 74, down: 29 } },
   "steamworks-aura": { draw: drawGear, card: { side: 58, up: 51, down: 26 } },
   "crystal-aura": { draw: drawCrystal, card: { side: 60, up: 66, down: 27 } },
