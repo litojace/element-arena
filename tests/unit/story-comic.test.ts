@@ -175,6 +175,23 @@ describe("the comics' data", () => {
       }
     }
   });
+  it("a bubble that names its speaker by place in the cast names the right one", () => {
+    // One more figure in a panel moves the others along, and the tail with it.
+    const wrong = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap((panel) =>
+          (panel.bubbles ?? [])
+            .filter(
+              (b) =>
+                b.from !== undefined && panel.actors?.[b.from]?.who !== b.who,
+            )
+            .map((b) => `${c.id}/${p.id}: ${b.line}`),
+        ),
+      ),
+    );
+    expect(wrong).toEqual([]);
+  });
+
   it("counts a lettered sound written in each language among its lines", () => {
     const panel = {
       ...comic.pages[0].panels[0],
