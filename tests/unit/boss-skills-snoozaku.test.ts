@@ -709,6 +709,26 @@ describe("Dream Tide", () => {
       );
     expect(rolling(true)).toEqual(rolling(false));
   });
+  it("washes no court with one color: that alone cost most of its strike", () => {
+    for (const age of [0.03, 0.3, 0.6]) {
+      const flat: Flat = { circles: [], boxes: [], shapes: [], triangles: [] };
+      pictured(false, { boss, flat }, (stage) =>
+        drawTide(
+          withEvents(stage),
+          landing("dream-tide", age, { radius: 0 }) as never,
+        ),
+      );
+      const wide = [
+        ...flat.shapes!.map(
+          (s) =>
+            Math.max(...s.map((p) => p.x)) - Math.min(...s.map((p) => p.x)),
+        ),
+        ...flat.boxes.map((b) => b.w),
+        ...flat.circles.map((c) => 2 * c.r),
+      ];
+      expect(Math.max(0, ...wide)).toBeLessThan(400);
+    }
+  });
   it.each([0.03, 0.3])("spares the pad that stayed awake, %f s in", (age) => {
     const placed = pictured(false, { boss }, (stage) =>
       drawTide(

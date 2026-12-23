@@ -14,7 +14,7 @@ import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
 import { LYING, ON_FLOOR_DRAWING, type Stage } from "../kit/stage";
 import { bow } from "../kit/round";
-import { drawPuff, shade } from "./clouds";
+import { drawPuff } from "./clouds";
 import { DREAM } from "./palette";
 import { offRunes } from "./runes";
 import {
@@ -30,8 +30,6 @@ export const TIDE_LIFE = 1.3;
 const SPENT = 0.24;
 /** How far round itself a pad keeps the tide off (px). */
 const R = ASCENDANT_SNOOZAKU.tide.radius;
-/** How much of the deck's own color the sea leaves: its runes stay readable. */
-const WASH = 0.48;
 /** The swells of the sea as it covers the deck: so many rows, so many in each. */
 const ROWS = 4,
   ACROSS = 6;
@@ -103,14 +101,8 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
     over = smooth(age / 0.24) * (1 - smooth((age - 0.4) / 0.7));
   // (Which pad it was is only told as it lands: noted above, before it waits.)
   if (stillWarned(stage.state, hit.cast)) return;
-  // On Low the foam alone says it: a wash of the whole court costs too much.
-  if (!stage.low)
-    shade(
-      stage,
-      { ...(awake ?? { x: 800, y: 450 }), radius: awake ? R : 0.5 },
-      DREAM.cloud[2],
-      WASH * over,
-    );
+  // The foam alone says it: a wash of the whole court is most of what a weak
+  // phone would have to draw.
   for (let i = 0; i < ROWS * ACROSS; i++) {
     if (stage.low && i % 2) continue;
     const row = Math.floor(i / ACROSS),

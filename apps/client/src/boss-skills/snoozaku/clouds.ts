@@ -56,13 +56,6 @@ export interface Round {
   y: number;
   radius: number;
 }
-/** Round a place, `radius` from its middle, clockwise or back. */
-const rimOf = ({ x, y }: Round, radius: number, way: 1 | -1) =>
-  Array.from({ length: RIM + 1 }, (_, i) => {
-    const a = -Math.PI / 2 + way * (i / RIM) * TAU;
-    return { x: x + Math.cos(a) * radius, y: y + Math.sin(a) * radius };
-  });
-const RIM = 48;
 /** The clear middle of the dark in its picture (px). */
 const GLOOM_EYE = 100;
 /**
@@ -79,30 +72,6 @@ export function drawGloom(stage: Stage, eye: Round, alpha: number) {
     clear: true,
     depth: LYING,
   });
-}
-/** The whole court in one color, all but one round place on it. */
-export function shade(
-  { fx }: Stage,
-  clear: Round,
-  color: number,
-  alpha: number,
-) {
-  if (alpha <= 0.01) return;
-  // One outline: round the court, in to the clearing, round it, and back out.
-  fx.floorSolid
-    .fillStyle(color, alpha)
-    .fillPoints(
-      [
-        { x: clear.x, y: 0 },
-        { x: 1600, y: 0 },
-        { x: 1600, y: 900 },
-        { x: 0, y: 900 },
-        { x: 0, y: 0 },
-        { x: clear.x - 0.01, y: 0 },
-        ...rimOf(clear, clear.radius, -1),
-      ],
-      true,
-    );
 }
 /** Clouds that roll out over the court from (x, y), a ring of them. */
 export function drawRollOut(
