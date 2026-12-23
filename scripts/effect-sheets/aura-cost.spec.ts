@@ -9,22 +9,16 @@
  */
 import { test, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { ONLY, wornAuras } from "./aura-list";
 import { clearLane, openMatch, seat } from "./stage";
 
 const OLD_URL = process.env.OLD_URL;
-const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 const ROUNDS = Number(process.env.ROUNDS) || 12;
 const FRAMES = Number(process.env.FRAMES) || 8;
 /** Today's, to compare with: the heaviest of each rarity (BEFORE picks). */
 const BEFORE = (
   process.env.BEFORE ?? "firefly-aura,rune-aura,borealis-aura"
 ).split(",");
-
-const worn = (ids: string[]) =>
-  LOOK_ITEMS.filter(
-    (i) => i.slot === "aura" && (!ids.length || ids.includes(i.id)),
-  );
 
 async function sixFighters(page: Page) {
   await seat(
@@ -126,12 +120,12 @@ test("six fighters in the same aura", async ({ browser }) => {
   };
   const [now, old] = await Promise.all([open(), open(OLD_URL)]);
   const cases = [
-    ...worn(BEFORE).map((i) => ({ ...i, page: old, when: "before" })),
-    ...worn(ONLY).map((i) => ({ ...i, page: now, when: "now" })),
+    ...wornAuras(BEFORE).map((i) => ({ ...i, page: old, when: "before" })),
+    ...wornAuras(ONLY).map((i) => ({ ...i, page: now, when: "now" })),
   ].map(({ id, rarity, page, when }) => ({
     name: `${when.padEnd(6)} ${rarity}: ${id}`,
     page,
-    aura: id as string,
+    aura: id,
   }));
   const times = cases.map(() => [] as number[][]);
   // The first round only warms the code up.

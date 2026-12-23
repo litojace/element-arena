@@ -4,16 +4,23 @@ import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { convexPath } from "../../apps/client/src/graphics-render";
 import { flips } from "./aura-picture";
 import {
+  AURAS,
   CARD_FLAT,
-  drawShopAura,
+  drawAura,
+  EARNED_AURAS,
   SHOP_AURAS,
 } from "../../apps/client/src/skins/auras";
 import { AURA_ROOM, type G } from "../../apps/client/src/skins/auras/aura-kit";
-import { drawCollectionAuraBase } from "../../apps/client/src/skins/collection-fx";
+import {
+  drawCollectionAura,
+  drawCollectionAuraBase,
+} from "../../apps/client/src/skins/collection-fx";
 import {
   area,
+  besideFaces,
   drawnBy,
   FLOORS,
+  founderDrawnBy,
   HEADS,
   hidesFeet,
   layer,
@@ -47,7 +54,7 @@ vi.mock("../../apps/client/src/skins/auras/aura-kit", async (original) => {
   };
 });
 
-const IDS = Object.keys(SHOP_AURAS);
+const IDS = Object.keys(AURAS);
 /** Moments of three whole turns, on every floor. */
 const moments = (step: number) =>
   FLOORS.flatMap((flat) =>
@@ -60,15 +67,18 @@ const moments = (step: number) =>
 it("every aura the Shop sells has its own drawing", () => {
   const sold = LOOK_ITEMS.filter((i) => i.slot === "aura").map((i) => i.id);
   expect(sold.length).toBeGreaterThan(0);
-  expect([...IDS].sort()).toEqual(sold.sort());
+  expect(Object.keys(SHOP_AURAS).sort()).toEqual(sold.sort());
 });
 
 it("no two auras share a silhouette, on any floor", () => {
   for (const flat of FLOORS) {
-    const seen = IDS.map((id) => ({
-      id,
-      cells: silhouette(drawnBy(id, { flat, t: 1200 })),
-    }));
+    const seen = [
+      ...IDS.map((id) => ({
+        id,
+        cells: silhouette(drawnBy(id, { flat, t: 1200 })),
+      })),
+      { id: "founder", cells: silhouette(founderDrawnBy({ flat, t: 1200 })) },
+    ];
     seen.forEach((a, i) => {
       expect(a.cells.size, `${a.id} is there`).toBeGreaterThan(30);
       for (const b of seen.slice(i + 1))
@@ -100,7 +110,18 @@ it("no lantern hangs from a chin: a gap to every champion's head, all round", ()
 
 /** Not a thing but light, which stands round the whole fighter. */
 const LIGHT = ["borealis-aura"];
-it.each(IDS.filter((id) => !LIGHT.includes(id)))(
+/** One piece all the way round (a ridge, rings, a pool, a fence, a wood, a
+ *  dragon): close to the body it passes behind the jaw's lower edge, and reads
+ *  as going on behind the fighter. Beside a face it is held by the next test. */
+const RUNS_BEHIND = [
+  "mountain-aura",
+  "astral-aura",
+  "tidal-aura",
+  "trailblazer-aura",
+  "season-aurora-aura",
+  "season-ember-aura",
+];
+it.each(IDS.filter((id) => ![...LIGHT, ...RUNS_BEHIND].includes(id)))(
   "nothing of %s sticks out from behind a snout, on any floor",
   (id) => {
     const touching = new Set<string>();
@@ -117,6 +138,26 @@ it.each(IDS.filter((id) => !LIGHT.includes(id)))(
         }
       }
     expect([...touching]).toEqual([]);
+  },
+  60_000,
+);
+
+it.each(Object.keys(EARNED_AURAS))(
+  "nothing of %s stands beside a face, all round",
+  (id) => {
+    const beside = new Set<string>();
+    for (const on of moments(300))
+      for (const { front, at, alpha } of drawnBy(id, on)) {
+        // In front it stays under the face (below), and a glow is only light.
+        if (front || alpha < 0.6) continue;
+        for (let i = 0; i < 6; i += 2) {
+          const [x, up] = [at[i], -at[i + 1]];
+          if (up < 30) continue; // Under every head.
+          for (const who of besideFaces(x, up))
+            beside.add(`${who}: ${up.toFixed(0)} up at ${x.toFixed(0)}`);
+        }
+      }
+    expect([...beside]).toEqual([]);
   },
   60_000,
 );
@@ -209,8 +250,17 @@ describe.each(IDS)("%s", (id) => {
     expect(layers.size).toBe(2);
   });
 
+  it("is drawn whole on one layer, for a fighter that has no front one", () => {
+    const [both, back]: Drawn[][] = [[], []];
+    const at = (g: G, front?: G) =>
+      drawCollectionAura(g, id, 0, 0, 1200, false, front, 0.65);
+    at(layer(false, both), layer(true, both));
+    at(layer(false, back));
+    expect(back).toHaveLength(both.length);
+  });
+
   it("fits its card", () => {
-    const { card } = SHOP_AURAS[id],
+    const { card } = AURAS[id],
       far = { side: 0, up: 0, down: 0 };
     for (let t = 0; t < 27_000; t += 150) {
       const now = reach(drawnBy(id, { flat: CARD_FLAT, t }));
@@ -249,8 +299,8 @@ describe.each(IDS)("%s", (id) => {
     60_000,
   );
 
-  it("stands still under Reduce motion, whole", () => {
-    const at = (now: number) => {
+  it("moves, and stands still under Reduce motion, whole", () => {
+    const at = (now: number, reduced = true) => {
       const calls: string[] = [];
       const g: unknown = new Proxy(
         {},
@@ -264,9 +314,10 @@ describe.each(IDS)("%s", (id) => {
                 },
         },
       );
-      drawCollectionAuraBase(g as never, id, 0, 0, now, true);
+      drawCollectionAuraBase(g as never, id, 0, 0, now, reduced);
       return calls;
     };
+    expect(at(1800, false)).not.toEqual(at(1000, false));
     expect(at(4321)).toEqual(at(0));
     expect(
       likeness(
@@ -289,14 +340,19 @@ describe.each(IDS)("%s", (id) => {
     // rarity did before the redraw (docs/shop-auras.md, "What it costs").
     // `work` is what those timings came down to over all 13: how long its
     // triangles' edges are, and each triangle as much as 14 units of edge.
+    // The Legendary ones are just above the Ember aura (27,633), the heaviest:
+    // six on High took 3.13 ± 0.22 ms a frame, the old Nightmote 3.25 ± 0.20,
+    // taking turns on a cloud container (4 cores, 2.1 GHz, drawn on the CPU;
+    // 23 Dec 2026). Time a heavier one like that before raising a limit.
     const most = {
       rare: { triangles: 850, area: 18_500, work: 26_000 },
       epic: { triangles: 520, area: 15_000, work: 19_500 },
+      legendary: { triangles: 750, area: 18_000, work: 28_000 },
       mythic: { triangles: 800, area: 24_000, work: 27_500 },
-    }[cosmeticTier(id) as "rare" | "epic" | "mythic"];
+    }[cosmeticTier(id) as "rare" | "epic" | "legendary" | "mythic"];
     for (let t = 0; t < 9000; t += 900) {
       const { g, cost } = costMeter();
-      drawShopAura(id, {
+      drawAura(id, {
         back: g as never,
         front: g as never,
         x: 0,

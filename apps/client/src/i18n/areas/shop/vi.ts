@@ -962,7 +962,8 @@ const lines: Lines<typeof shop> = {
   "shop.reward.comet-arrival": "Ra sân Sao Chổi",
   "shop.reward.comet-arrival.text": "Sao chổi rơi xuống vỡ thành vệt sao vàng",
   "shop.reward.trailblazer-aura": "Hào quang Tiên Phong",
-  "shop.reward.trailblazer-aura.text": "Tia la bàn xoay quanh chân bạn",
+  "shop.reward.trailblazer-aura.text":
+    "Con đường mòn nhỏ vòng quanh bạn, có dấu chân thú và dây cờ",
   "shop.reward.meteor-finale": "Kết màn Sao Băng",
   "shop.reward.meteor-finale.text":
     "Ba ngôi sao băng rơi xuống sàn, bắn tia lửa tung tóe",
@@ -971,7 +972,7 @@ const lines: Lines<typeof shop> = {
     "Nguyệt quế vàng quanh huy hiệu xanh hoàng gia",
   "shop.reward.astral-aura": "Hào quang Tinh Tú",
   "shop.reward.astral-aura.text":
-    "Kim cương tím chạy trên hai quỹ đạo đan chéo",
+    "Hai vòng đồng đan chéo quanh bạn, mỗi vòng một ngôi sao chạy, dưới chân là đĩa sao xoay tròn",
   "shop.reward.prism-frame": "Khung Lăng Kính",
   "shop.reward.prism-frame.text":
     "Vòng pha lê nhiều mặt tách ánh sao thành cầu vồng",
@@ -980,7 +981,7 @@ const lines: Lines<typeof shop> = {
     "Một ngôi sao tụ thành điểm sáng rồi bùng nổ thành nova",
   "shop.reward.solar-aura": "Hào quang Mặt Trời",
   "shop.reward.solar-aura.text":
-    "Vòng mặt trời rực cháy với tia vành nhật hoa xoay và lửa quỹ đạo",
+    "Mặt trời vàng khổng lồ xoay dưới chân bạn, ba bé mặt trời chạy vòng quanh",
   "shop.reward.eclipse-finale": "Kết màn Nhật Thực",
   "shop.reward.eclipse-finale.text":
     "Mặt trăng đen che mặt trời, vành nhật hoa lóe thành nhẫn kim cương",
@@ -993,8 +994,14 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-frame": "Khung Lối Cực Quang",
   "shop.reward.season-frame.text": "Huy hiệu rực sáng theo màu mùa này",
   "shop.reward.season-aurora-aura": "Hào quang Lối Cực Quang",
-  "shop.reward.season-aura.text":
-    "Kim cương xoay quanh và vầng hào quang hai màu",
+  "shop.reward.season-aurora-aura.text":
+    "Hai bé sao ngồi xe trượt chạy quanh bạn trên đường tuyết giữa hàng thông",
+  "shop.reward.season-ember-aura.text":
+    "Chú rồng giấy lễ hội uốn lượn múa quanh bạn",
+  "shop.reward.season-tide-aura.text":
+    "Đứng trên tấm hải đồ cổ, có con tàu tí hon giong buồm quanh bạn",
+  "shop.reward.season-astral-aura.text":
+    "Vòng quay ngựa gỗ của riêng bạn: ba chú ngựa con nhấp nhô chạy quanh",
   "shop.reward.season-aurora-entrance": "Màn ra sân Lối Cực Quang",
   "shop.reward.season-aurora-entrance.text":
     "Những ngôi sao lăn xuống đường mòn phủ tuyết rồi dừng ngay chân bạn",

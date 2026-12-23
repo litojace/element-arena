@@ -1619,7 +1619,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "aura",
     name: "Spark aura",
-    description: "Yellow and blue sparks orbit beneath your fighter",
+    description:
+      "You stand on a puffy storm cloud, one gold bolt and one blue drifting round it",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1719,7 +1720,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "emberwing",
     slot: "aura",
     name: "Ember aura",
-    description: "Warm embers drift around a glowing ring",
+    description:
+      "Chubby candles melt into one ring of wax around you, flames swaying",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1821,7 +1823,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "prismatail",
     slot: "aura",
     name: "Halo aura",
-    description: "A golden halo with orbiting prism crystals",
+    description:
+      "A baby snail with a crystal shell circles you, leaving a rainbow behind",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1921,7 +1924,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "grumblecrag",
     slot: "aura",
     name: "Mountain aura",
-    description: "A golden ring beneath your fighter",
+    description:
+      "A pocket-size mountain range around you: snowy peaks, mossy hills and tiny clouds",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2039,7 +2043,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "tidewyrm",
     slot: "aura",
     name: "Tidal aura",
-    description: "A rolling ring of water beneath your fighter",
+    description:
+      "Two baby axolotls ride a ring-shaped stream that floats on bubbles",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2138,7 +2143,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "gloomshade",
     slot: "aura",
     name: "Nightmote aura",
-    description: "Fireflies of lantern light circle beneath you",
+    description: "Three ink kittens paddle around you in a moat of spilled ink",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2246,7 +2251,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "somnara",
     slot: "aura",
     name: "Lullaby aura",
-    description: "Floating musical notes circle beneath your fighter",
+    description:
+      "Your own plush star cushion, already taken by three sleeping sheep",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },

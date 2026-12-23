@@ -1,6 +1,6 @@
 import type { AuraStage } from "../../apps/client/src/skins/auras/aura-kit";
 import { TRIANGLES } from "../../apps/client/src/skins/auras/aura-kit";
-import { drawShopAura } from "../../apps/client/src/skins/auras";
+import { drawAura } from "../../apps/client/src/skins/auras";
 
 /*
  * An aura painted as a match paints it, from its triangles, and softened as
@@ -92,7 +92,7 @@ function painter(pixels: Float32Array) {
 function softPicture(id: string, t: number, flat: number) {
   const pixels = new Float32Array(WIDE * HIGH * 3).fill(GROUND),
     g = painter(pixels);
-  drawShopAura(id, {
+  drawAura(id, {
     back: g,
     front: g,
     x: 0,
