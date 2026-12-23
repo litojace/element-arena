@@ -37,13 +37,12 @@ Pictures and clips of the story's finale, for review. Never merged.
   the shared head's 60 % violet (8e04beeb7; none uses `dense`). `changed-words.png`: the pages whose words changed with
   the agreed list, each in a language it changed in. Both on feca4bc59.
 
-## prizes/: the finale's prizes, for LEAD to approve (branch claude/story-finale-prizes)
+## prizes/: the finale's prizes, second round (branch claude/story-finale-prizes at a3ceaca04)
 
 From the game itself: a match on the visual harness, the Lobby, the Plaza.
 
-- `octave-entrance.mp4`: the Octave entrance, 3.6 s in a match. `entrance-in-a-match.webp`: 0.4, 0.7, 1.25, 2.1 and 2.3 s in; Voltkit on the Bamboo Dojo, Wombolder on the Neon Rooftop, Auralynx on Low.
-- `eighth-note-aura.mp4`: the Eighth Note aura, one whole turn (9 s), one wearer standing and one walking. `aura-in-a-match.webp` (0, 3, 4.6, 6.5 s; light and dark court), `aura-lobby-and-plaza.webp` (its first size in the top row's six), `aura-every-floor.webp` (every floor, the card, the silhouette, Low, Reduce motion).
-- `first-note-five-views.webp`, `first-note-lobby-plaza-fight.webp`: the Sproutling's look First Note.
-- `zoom-3x.webp`: crops at 3x and more, nearest neighbor (the trunks' color has finer steps since).
+- `eighth-note-aura.mp4`: 8 s in a match at a phone's size, one wearer standing and one walking, then closer. `aura-beside-two-mythicals.webp`: at a phone's own pixels and 3x beside Nebula and Northern Lights, on a light and a dark court. `aura-in-a-match.webp`: 0, 0.8, 1.6 and 4 s in, 3x. `aura-every-floor.webp`: every floor, the card, the silhouette, Low, the Reduce motion still, and six moments. `aura-lobby-and-plaza.webp`. `aura-zoom.webp`: nearest neighbor.
+- `octave-entrance.mp4`: with a partner at a 2v2 start's usual distance, then slower and closer (no sound yet). `entrance-zoom.webp`: twelve moments, nearest neighbor. `entrance-line-up.webp`: a partner as near as 125 across and 120 up.
+- `first-note-five-views.webp`: the notes clear of twigs and coat. `first-note-lobby-plaza-fight.webp`: from the first round, the notes in their old places.
 
 `page-check/lettered-words-vi.png`: 29 lettered words of the finale in Vietnamese at 6x.
