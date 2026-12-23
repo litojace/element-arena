@@ -40,7 +40,12 @@
  *                                    ones up: at 15, x 25, 46 and 75 are
  *                                    bright at every panel shape
  *   gardens-yard-*       42  0-30    the front posts 12, the back posts 26;
- *                                    the wall 30
+ *                                    the wall 30. A front post is nearer than
+ *                                    a row above 12: stand clear of it (its
+ *                                    lamp reaches x 87 on the widest phone)
+ *
+ * Nothing else is painted between us and a floor: what covers legs (a table,
+ * a hedge, the boat's side) is a prop of its own, drawn in front.
  */
 import {
   COPIES,
