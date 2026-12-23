@@ -20,7 +20,7 @@ const BOWL = 34;
 /** How far the wick sags in its middle (px). */
 const SAG = 16;
 /** How many flames the backdraft throws up, out of all the bowls together. */
-const TONGUES = 12;
+const TONGUES = 8;
 interface Point {
   x: number;
   y: number;
@@ -131,7 +131,7 @@ function drawBackdraft(
   for (let i = 0; i < tongues; i++) {
     const a = ((i + 0.4 * hash(seed + i)) / tongues) * TAU;
     drawFlame(stage, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, 0, {
-      size: (1.7 + 0.8 * hash(seed + i * 3)) * high,
+      size: (1.55 + 0.8 * hash(seed + i * 3)) * high,
       lean: Math.cos(a) * 0.55,
       seed: seed + i,
     });
@@ -139,7 +139,7 @@ function drawBackdraft(
   stage.glow(
     x,
     y,
-    radius / Math.sqrt(bowls),
+    (0.7 * radius) / Math.sqrt(bowls),
     LANTERN.flame[1],
     0.55 * high,
     true,

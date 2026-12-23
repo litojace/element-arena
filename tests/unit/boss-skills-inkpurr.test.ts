@@ -155,7 +155,7 @@ describe("each attack fills the area that hits", () => {
       }
     }
   });
-  it("a hand spreads toward its tile's edges as it slaps, except on Low", () => {
+  it("a hand spreads a little as it slaps, except on Low", () => {
     const size = (low: boolean, age: number) => {
       const [first] = named(
         pictured(low, { boss }, (stage) =>
@@ -165,7 +165,7 @@ describe("each attack fills the area that hits", () => {
       );
       return first.scaleX;
     };
-    expect(Math.abs(size(false, 0.12) / size(false, 0))).toBeCloseTo(1.2, 2);
+    expect(Math.abs(size(false, 0.12) / size(false, 0))).toBeCloseTo(1.03, 2);
     expect(size(true, 0.12)).toBeCloseTo(size(true, 0), 5);
   });
   it("beaten, its moon shows whole and clear of what still sinks", () => {

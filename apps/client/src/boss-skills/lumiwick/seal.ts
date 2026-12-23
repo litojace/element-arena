@@ -21,12 +21,12 @@ const STAMPS = 0.16;
 const SEAL = {
   falls: { full: 1.7, low: 1.3 },
   stamped: { full: 1.12, low: 1.06 },
-  struck: { full: 1.4, low: 1.12 },
+  struck: { full: 1.2, low: 1.12 },
 };
 /** It softens and spreads by this much before it goes. */
 const SPREADS = { full: 0.1, low: 0.05 };
 /** The flames along the rim: how many, and how big. */
-const RIM = { full: { count: 12, size: 1 }, low: { count: 5, size: 0.8 } };
+const RIM = { full: { count: 8, size: 1 }, low: { count: 4, size: 0.8 } };
 /** The candle's top as painted, tall and burnt down (px). */
 const CANDLE = { tall: 68, burnt: 12 };
 
@@ -85,9 +85,10 @@ function drawMelted(stage: Stage, c: BossCast, set: number, left: number) {
     [deep, body, bright, light] = LANTERN.melt,
     cool = (color: number) => blend(color, COLD, set * 0.85);
   g.fillStyle(cool(deep), 0.92 * left).fillCircle(x, y, R);
-  // Its round lip, lit from the upper left; then the wax inside of it.
-  g.fillStyle(cool(bright), left).fillPoints(
-    puddle(x, y, R - 4, 0.8, c.id),
+  // Its round lip, lit from the upper left; then the wax inside of it. (Only
+  // the lip is drawn: under the wax it would be one more layer of all of it.)
+  g.lineStyle(12, cool(bright), left).strokePoints(
+    puddle(x, y, R - 10, 0.8, c.id),
     true,
   );
   g.fillStyle(cool(body), left).fillPoints(

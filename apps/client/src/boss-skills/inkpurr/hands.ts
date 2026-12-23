@@ -18,7 +18,7 @@ const SLAPS = [0, 0.05, 0.24, 0.46];
 /** How far below the middle of its tile a mitt stands (px). */
 const DOWN = 30;
 /** How far a slapped mitt spreads, toward the edges of the tile it hits. */
-const SPREADS = 1.2;
+const SPREADS = 1.03;
 /** How fast mitts go down and up when the board turns over (s). */
 const TURNS = 0.22;
 

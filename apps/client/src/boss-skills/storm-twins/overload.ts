@@ -37,7 +37,7 @@ export function drawBurst(stage: Stage, hit: Landing<{ sparks: Throw[] }>) {
       stage.glow(
         c.x,
         c.y,
-        c.radius * 0.95,
+        c.radius * 0.8,
         STORM.copper[2],
         0.7 * smooth((hot - 0.3) / 0.5),
       );

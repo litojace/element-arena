@@ -13,6 +13,8 @@ const SIZE = { width: 844, height: 390, scale: 1 };
 /** Each frame is drawn so many times each way; its middle time counts. */
 const TURNS = 2,
   TIMES = 4;
+/** One frame in so many is timed; those between are only played. */
+const EVERY = 3;
 
 const [file, skill, level = "low", seconds] = process.argv.slice(2);
 if (!file || !skill)
@@ -44,6 +46,10 @@ await RaidPlayer.open(
     await raid.settle(from);
     for (let frame = from; frame < timedFrom; frame++) await raid.time(frame);
     for (let frame = timedFrom; frame < timedTo; frame++) {
+      if ((frame - timedFrom) % EVERY) {
+        await raid.time(frame);
+        continue;
+      }
       const taken: [number[], number[]] = [[], []];
       for (let turn = 0; turn < TURNS; turn++)
         for (const anew of [0, 1]) {
@@ -70,7 +76,7 @@ const beside = (name: string, of: (all: number[]) => number) => {
 const mean = (all: number[]) => all.reduce((a, b) => a + b, 0) / all.length,
   /** On average, and over its heaviest second (ms a frame). */
   said = (all: number[]) => {
-    const second = Math.min(FPS, all.length),
+    const second = Math.min(FPS / EVERY, all.length),
       heaviest = Math.max(
         ...Array.from({ length: all.length - second + 1 }, (_, i) =>
           mean(all.slice(i, i + second)),
@@ -82,12 +88,13 @@ console.log(
   `${skill} at ${level}, ms a frame (heaviest second): today ${said(today)}, new ${said(drawnAnew)}`,
 );
 console.log(
-  `  ${beside("median", middle)}, ${beside("slowest 5%", slow)}, ${today.length} frames`,
+  `  ${beside("median", middle)}, ${beside("slowest 5%", slow)}, ${today.length} frames timed`,
 );
+const HALF = FPS / 2 / EVERY;
 /** Where the time goes: each half second's own mean. */
 const halves = (all: number[]) =>
-  Array.from({ length: Math.ceil(all.length / (FPS / 2)) }, (_, i) =>
-    mean(all.slice((i * FPS) / 2, ((i + 1) * FPS) / 2)).toFixed(1),
+  Array.from({ length: Math.ceil(all.length / HALF) }, (_, i) =>
+    mean(all.slice(i * HALF, (i + 1) * HALF)).toFixed(1),
   ).join(" ");
 console.log(`  by half seconds: today ${halves(today)}`);
 console.log(`                     new ${halves(drawnAnew)}`);

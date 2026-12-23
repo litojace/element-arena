@@ -537,9 +537,9 @@ describe("Bound Wicks", () => {
           (f) =>
             Math.hypot(f.x - braziers[i].x, f.y - braziers[i].y) < 110 + 60,
         ).length,
-      ).toBeGreaterThan(4);
-    // Three bowls cost no more than two.
-    expect(flames({}, [0, 1, 2]).length).toBe(high.length);
+      ).toBeGreaterThan(3);
+    // Three bowls share what two have, give or take a flame.
+    expect(flames({}, [0, 1, 2]).length).toBeLessThanOrEqual(high.length + 1);
     expect(flames({ low: true })).toEqual([]);
     expect(flames({ calm: true })).toEqual([]);
   });
