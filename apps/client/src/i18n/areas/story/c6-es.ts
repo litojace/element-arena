@@ -93,7 +93,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wall.aloneInTheDark":
     "Pero había alguien allá arriba, a solas en la oscuridad. Así que vine.",
   "story.ch6.wall.oneSpot":
-    "En toda la noche no se rió. Mira siempre el mismo lugar.",
+    "En toda la noche no soltó ni una risa. Mira siempre el mismo lugar.",
   "story.ch6.wall.hummedAtMe":
     "Le pregunté qué hay ahí. Se puso a tararear hasta que me fui.",
   "story.ch6.wall.itKnows":
@@ -272,7 +272,7 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6Delivery": "Pyranda: ¡Entrega especial! ¡Perdón!",
   "story.line.c6Lit": "Cindrake: ¿El brasero? Encendido. Obvio.",
   "story.line.c6NowhereToLand": "No aterriza si no hay dónde aterrizar.",
-  "story.line.c6TailUp": "Cindrake: ¡Arriba esa cola! ¡Tú puedes!",
+  "story.line.c6TailUp": "Cindrake: ¡Esa llama en alto! ¡Tú puedes!",
   "story.line.c6IntoTheWind": "Cindrake: ¡Camina CONTRA el viento! Hazme caso.",
   "story.line.c6Again": "Cindrake: Otra vez. Ni he entrado en calor.",
   "story.line.c6Lands": "Lumiwick aterriza.",

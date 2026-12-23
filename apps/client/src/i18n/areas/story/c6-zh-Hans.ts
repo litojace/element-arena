@@ -28,13 +28,14 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.landing.title": "拉好绳子",
   "story.ch6.festival.title": "庆典继续",
   "story.ch6.before.hum": "共鸣是藏在万物里的一首歌，由七只守音兽守着。",
-  "story.ch6.before.count": "五只守音兽已经找回了音。",
+  "story.ch6.before.count": "五只守音兽已经找回了自己的音。",
   "story.ch6.before.hunt": "有个错音躲在某个地方。大家都在追它。",
   "story.ch6.previously": "上回：错音躲开了Prismell的光。谁看见它去哪儿了？",
   "story.ch6.before.yourFace":
     "对了，你还遇见一个跟你长得一样的回响。它“啵”的一声就没了。没事的。",
   "story.ch6.before.askIt": "Prismell说，去问那个在高处什么都看得见的家伙。",
-  "story.ch6.opening.place": "烛蜡峰。家家户户的炉子都是冷的。上面有什么在笑。",
+  "story.ch6.opening.place":
+    "烛蜡峰。家家户户的炉子都是冷的。山顶上有个声音在笑。",
   "story.ch6.opening.oneQuestion": "你来，是要问它一个问题：错音在哪里？",
   "story.ch6.opening.gazpacho": "汤也凉了，孩子。我就管它叫西班牙冷汤。",
   "story.ch6.opening.keeperPerson":
@@ -64,7 +65,7 @@ const lines: Lines<typeof storyC6> = {
     "你们在这儿啊！Lumiwick又往峡谷里扔火星了。可烫了！",
   "story.ch6.canyon.butterfingers": "哎呀！手滑了！哦，不对！我没有手！",
   "story.ch6.canyon.twoEchoes":
-    "里面还有两个回响在玩。就是切磋完会留下来的那种分身。",
+    "里面还有两个回响在玩。就是切磋完会留下来的那种残影。",
   "story.ch6.canyon.clearThemOut": "帮我把它们赶走。然后我要冲着天空大吼。",
   "story.ch6.canyon.niceDodging": "哈！躲得不错嘛！还是说，你们在跳舞？",
   "story.ch6.canyon.sayThat": "有本事下来说！",
@@ -154,7 +155,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.isThereSoup": "……有汤吗？",
   "story.ch6.terrace.whereItHides": "我知道你们在追什么。我看见它躲在哪儿了。",
   "story.ch6.terrace.snuffIt": "我才不告诉你们。你们会把它弄灭的。",
-  "story.ch6.terrace.makeYou": "那就打到你说为止。",
+  "story.ch6.terrace.makeYou": "那就切磋到你肯说为止。",
   "story.ch6.terrace.hideInTheSky": "你不是得意。我躲在尾巴里，你躲在天上。",
   "story.ch6.terrace.lateLaugh": "……哈！",
   "story.ch6.terrace.areYouOkay": "你的火苗在发抖。你还好吗？",
@@ -205,7 +206,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "拉~",
   "story.ch6.festival.rideHome":
     "然后，Lumiwick带着所有的愿望飞了上去。一直飞到最高处。",
-  "story.ch6.noteBack": "“拉”的守音兽找回了音。这是第六只，还有一只。",
+  "story.ch6.noteBack": "“拉”的守音兽找回了自己的音。这是第六只，还有一只。",
   "story.ch6.festival.goingToFindIt": "Cindrake他们早晚会找到错音的。",
   "story.ch6.festival.dontLetThem": "别让他们把它弄灭。",
   "story.ch6.festival.whatIsIt": "为、为什么？它是什么？",
