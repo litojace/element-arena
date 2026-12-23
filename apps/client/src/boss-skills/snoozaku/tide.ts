@@ -89,12 +89,14 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
     over = smooth(age / 0.24) * (1 - smooth((age - 0.4) / 0.7));
   // (Which pad it was is only told as it lands: noted above, before it waits.)
   if (stillWarned(stage.state, hit.cast)) return;
-  shade(
-    stage,
-    { ...(awake ?? { x: 800, y: 450 }), radius: awake ? R : 0.5 },
-    DREAM.cloud[2],
-    WASH * over,
-  );
+  // On Low the foam alone says it: a wash of the whole court costs too much.
+  if (!stage.low)
+    shade(
+      stage,
+      { ...(awake ?? { x: 800, y: 450 }), radius: awake ? R : 0.5 },
+      DREAM.cloud[2],
+      WASH * over,
+    );
   for (let i = 0; i < ROWS * ACROSS; i++) {
     if (stage.low && i % 2) continue;
     const row = Math.floor(i / ACROSS),

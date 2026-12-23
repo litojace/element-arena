@@ -4,7 +4,7 @@ import { SNOOZAKU_FEET } from "../../boss-snoozaku";
 import { bossAnchors } from "../../boss-anchors/boss-anchors";
 import { trunkTip } from "../../snoozaku-attack-fx";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
-import type { Put, Stage } from "../kit/stage";
+import { LYING, type Put, type Stage } from "../kit/stage";
 import { flight, type Throw } from "../kit/thrown";
 import { DREAM } from "./palette";
 
@@ -63,34 +63,22 @@ const rimOf = ({ x, y }: Round, radius: number, way: 1 | -1) =>
     return { x: x + Math.cos(a) * radius, y: y + Math.sin(a) * radius };
   });
 const RIM = 48;
-/** On Low, how far out from the clear place the dark is drawn, and how strong. */
-const NEAR = [
-  [0, 60, 1],
-  [60, 110, 0.6],
-  [110, 150, 0.28],
-] as const;
+/** The clear middle of the dark in its picture (px). */
+const GLOOM_EYE = 100;
 /**
- * The dark all round one clear place. On Low only what is next to it, thinning
- * out: a fill of the whole court is what a weak phone pays for most.
+ * The dark round the eye of a storm, thinning as it goes out: one still picture,
+ * so the mood costs one draw. None on Low, where a wash this wide was a fifth
+ * of the whole frame: there the clouds alone wall the eye in.
  */
-export function darkRound(
-  stage: Stage,
-  clear: Round,
-  color: number,
-  alpha: number,
-) {
-  if (!stage.low) return shade(stage, clear, color, alpha);
-  if (alpha <= 0.01) return;
-  for (const [from, to, strong] of NEAR)
-    stage.fx.floorSolid
-      .fillStyle(color, alpha * strong)
-      .fillPoints(
-        [
-          ...rimOf(clear, clear.radius + to, 1),
-          ...rimOf(clear, clear.radius + from, -1),
-        ],
-        true,
-      );
+export function drawGloom(stage: Stage, eye: Round, alpha: number) {
+  if (stage.low || alpha <= 0.01) return;
+  stage.put("gloom-0", eye.x, eye.y, 0, {
+    scale: eye.radius / GLOOM_EYE,
+    alpha,
+    tint: DREAM.night[0],
+    clear: true,
+    depth: LYING,
+  });
 }
 /** The whole court in one color, all but one round place on it. */
 export function shade(

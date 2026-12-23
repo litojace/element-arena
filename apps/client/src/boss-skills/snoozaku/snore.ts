@@ -10,7 +10,7 @@ import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import {
-  darkRound,
+  drawGloom,
   drawPuff,
   drawRising,
   drawRollOut,
@@ -107,7 +107,7 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
     eye = eyeOf(w, stage.state.time),
     show = smooth(t / 0.3),
     surge = blowing(t);
-  darkRound(stage, eye, DREAM.night[0], (0.46 + 0.14 * surge) * show);
+  drawGloom(stage, eye, (0.46 + 0.14 * surge) * show);
   for (const [i, [x, y]] of HEADS.entries()) {
     if (stage.low && i % 2) continue;
     const parted = clearOf(eye, x, y - 50, 100);
@@ -162,11 +162,10 @@ export function drawClears(stage: Stage, { age, warning }: Landing) {
   const eye = eyeOf(warning, Infinity),
     u = age / CLEARS_LIFE,
     out = 260 * easeOut(u);
-  // The dark draws back from the eye: one wash, its opening growing.
-  darkRound(
+  // The dark draws back from the eye: its opening grows.
+  drawGloom(
     stage,
     { ...eye, radius: eye.radius + out * 0.8 },
-    DREAM.night[0],
     0.46 * (1 - smooth(u * 1.5)),
   );
   const count = stage.low ? 6 : 12;

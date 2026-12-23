@@ -24,6 +24,29 @@ float map(vec3 p){
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(mix(cotton(n,p),MID,curl(p,C+vec3(2.,0.,1.),19.)*.85),1.);}`,
 };
 
+/** The clear middle of `gloom`, and how far its dark reaches (px). */
+const EYE = 100,
+  GLOOM = 260;
+/**
+ * The dark round the eye of a storm, white here: the fight tints it. All there
+ * from the eye's edge out, and thinned to nothing before the picture ends.
+ */
+export const gloom: Sculpture = {
+  name: "gloom",
+  width: GLOOM * 2 + 8,
+  height: GLOOM * 2 + 8,
+  ax: GLOOM + 4,
+  ay: GLOOM + 4,
+  ink: LINE,
+  inkWidth: 0,
+  frames: [{ t: 0, seed: 1 }],
+  form: `${DREAM}
+float map(vec3 p){gId=1.;return p.z;}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){
+ float r=length(p.xy);
+ return vec4(vec3(1.),smoothstep(${EYE}.,${EYE + 6}.,r)*(1.-smoothstep(${EYE + 30}.,${GLOOM}.,r)));}`,
+};
+
 /** Cloud knocked flat, flung out and thinned: 100 px each way at its widest. */
 export const poof: Sculpture = {
   name: "poof",

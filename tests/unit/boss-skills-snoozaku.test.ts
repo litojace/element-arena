@@ -41,7 +41,7 @@ import {
 import { tideFront } from "../../apps/client/src/boss-skills/snoozaku/tide-sheet";
 import { bossSkillsOf } from "../../apps/client/src/boss-skills/switch";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
-import { darkRound } from "../../apps/client/src/boss-skills/snoozaku/clouds";
+import { drawGloom } from "../../apps/client/src/boss-skills/snoozaku/clouds";
 import { cast, type Flat, pictured, state } from "./boss-skills-stage";
 
 /*
@@ -408,25 +408,29 @@ describe("Thunder Snore", () => {
 });
 
 describe("The dark of a Thunder Snore", () => {
-  it("covers little of the court on Low, and starts at the eye's edge", () => {
-    const reach = (low: boolean) => {
-      const flat: Required<Pick<Flat, "shapes">> & Flat = {
-        circles: [],
-        boxes: [],
-        shapes: [],
-      };
-      pictured(low, { boss, flat }, (stage) =>
-        darkRound(stage, { x: 800, y: 450, radius: 170 }, 0, 0.5),
-      );
-      const far = flat.shapes
-        .flat()
-        .map(({ x, y }) => Math.hypot(x - 800, y - 450));
-      return [Math.min(...far), Math.max(...far)];
+  const eye = { x: 800, y: 450, radius: 170 },
+    gloom = (low: boolean, alpha = 0.5) => {
+      const flat: Flat = { circles: [], boxes: [], shapes: [] },
+        placed = pictured(low, { boss, flat }, (stage) =>
+          drawGloom(stage, eye, alpha),
+        );
+      return { placed, shapes: flat.shapes };
     };
-    expect(reach(true)[0]).toBeCloseTo(170);
-    expect(reach(true)[1]).toBeCloseTo(320);
-    expect(reach(false)[0]).toBeCloseTo(170);
-    expect(reach(false)[1]).toBeGreaterThan(900);
+  it("is one picture, clear to the eye's own edge", () => {
+    const { placed, shapes } = gloom(false);
+    expect(shapes).toHaveLength(0);
+    expect(placed).toHaveLength(1);
+    const [p] = placed,
+      { cell } = pictureOf(boss, "gloom-0");
+    expect([p.x, p.y]).toEqual([800, 450]);
+    // 100 px of it are clear, as painted.
+    expect(100 * p.scaleX! * cell[6]).toBeCloseTo(eye.radius);
+    // Under every warning drawn on the floor.
+    expect(p.depth).toBeLessThan(0.28);
+  });
+  it("is not there on Low: a wide wash costs a weak phone most", () => {
+    const { placed, shapes } = gloom(true);
+    expect([placed.length, shapes!.length]).toEqual([0, 0]);
   });
 });
 
