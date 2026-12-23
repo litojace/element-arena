@@ -210,7 +210,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.levelRewards": "레벨 보상",
   "progress.journey.howToEarn": "XP 얻는 법",
   "progress.journey.earn.xp":
-    "플레이어와의 매치: 승리 {win} XP, 패배 {loss} XP (개인전에서 라운드를 따고 지면 {ffa} XP). AI 매치: {bot} XP. 레이드 클리어: 보스 별에 따라 {one} / {two} / {three} XP, 하루 처음 {full}번 이후엔 절반. 레이드 도전은 도달한 페이즈마다 {phase} XP. 일일 미션은 +50 XP. 데일리 스파크: 매일 처음 얻는 {spark} XP는 두 배!",
+    "플레이어와의 매치: 승리 {win} XP, 패배 {loss} XP (개인전에서 라운드를 따고 지면 {ffa} XP). 봇 매치: {bot} XP. 레이드 클리어: 보스 별에 따라 {one} / {two} / {three} XP, 하루 처음 {full}번 이후엔 절반. 레이드 도전은 도달한 페이즈마다 {phase} XP. 일일 미션은 +50 XP. 데일리 스파크: 매일 처음 얻는 {spark} XP는 두 배!",
   "progress.journey.earn.rules":
     "결과에는 20초 이상의 플레이와 참여가 필요해요. 연습과 중간에 나간 매치는 XP가 없어요. 보상은 자동으로 들어와요.",
   "progress.journey.levelsNote":
@@ -234,7 +234,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.move": "도전해 봐요",
   "progress.journey.arcade.way": "내 스타일대로",
   "progress.journey.arcade.wayText":
-    "AI 상대에게 도전하거나, 비공개 1v1 코드를 공유하거나, 친구 셋과 2v2를 해요. 아케이드로 XP와 주간 목표 진행도를 얻어요. PvP 점수는 따로 계산돼요.",
+    "봇에게 도전하거나, 비공개 1v1 코드를 공유하거나, 친구 셋과 2v2를 해요. 아케이드로 XP와 주간 목표 진행도를 얻어요. PvP 점수는 따로 계산돼요.",
   "progress.journey.arcade.footNote": "XP와 주간 목표 진행도 획득",
   "progress.journey.arcade.duel": "비공개 1v1",
   "progress.journey.arcade.teams": "비공개 2v2",
