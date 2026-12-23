@@ -66,7 +66,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Nhầm Cửa |
 | Duskveil | _same_ | Tụi bản sao dời cửa lung tung hết. Giờ không ai tìm được nhà của mình. |
 | Ash, to a hedge | _same_ | Là cửa này. Gần như chắc chắn luôn. |
-| Shadopus | Cục đá nãy giờ là mình đó? Có thể lắm. | Cục đá hồi nãy hả? Chắc là mình đó. |
+| Shadopus | _same_ | Cục đá hồi nãy hả? Chắc là mình đó. |
 | Shadopus | _same_ | Mình là Shadopus. Tám tay, không nhân chứng. |
 | Shadopus | _same_ | Còn bạn là người làm cả ngọn núi chịu ngồi xuống. |
 | Shadopus | _same_ | Tụi bản sao muốn chơi trò tráo mặt mọi người. Đoán xem bạn là đứa nào. |
@@ -129,7 +129,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | Suỵt |
 | Duskveil | _same_ | Mystowl! Inkpurr thật là đứa nào? Với lại, người làm vườn là ai? |
-| Mystowl | Không spoil đâu, nhưng trận này kết đẹp. | Không nói trước đâu, mà trận này kết đẹp. |
+| Mystowl | _same_ | Không nói trước đâu, mà trận này kết đẹp. |
 | Duskveil | _same_ | Trận nào? |
 | Mystowl | _same_ | Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà. |
 | Old Plum | _same_ | Già đợi ly trà này chín ngày rồi. Giờ lại còn có người hát nữa. |
@@ -176,7 +176,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | Mình muốn làm thứ nấp trong bóng tối. Chứ không phải đứa bị lạc. |
 | your reply | _same_ | Đèn của bạn tìm ra mình mà. |
 | your reply | _same_ | Bạn cũng hơi đáng sợ thật mà. |
-| Duskveil | Nhìn kìa. Người thắp đèn làm sáng lại được mấy cái rồi. | Nhìn kìa. Mấy cái đèn lồng sáng lại rồi, nhờ người thắp đèn đó. |
+| Duskveil | _same_ | Nhìn kìa. Mấy cái đèn lồng sáng lại rồi, nhờ người thắp đèn đó. |
 | Duskveil | _same_ | Có lần mình bị lạc trong mê cung. Mình thắp đèn này lên, đợi có ai tới. |
 | Duskveil | _same_ | …Ồ. |
 | Duskveil | _same_ | Hơi thôi hả?! |
@@ -301,6 +301,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Inkpurr | _same_ | Inkpurr: Đứa nào— |
 | Inkpurr | _same_ | Inkpurr: —đứa nào mới— |
 | Inkpurr | _same_ | Inkpurr: —là ta? |
+| Shadopus | _(new)_ | Shadopus: Đèn tắt hết rồi. Ngừng đánh! Đem đèn tới! |
 | Duskveil | _same_ | Duskveil: Bạn cầm đèn đi. Phần hù dọa để mình. |
 | Shadopus | _same_ | Shadopus: Suỵt. Đứa thật đó. |
 | Duskveil | _same_ | Duskveil: Mình còn cây đèn khác. Lúc nào cũng còn. |
@@ -336,7 +337,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | _(new)_ | Khi tối om, tìm Inkpurr nào có bóng. Đừng đánh, cứ đứng cạnh bạn ấy trong vùng sáng. |
+| goal | Khi tối om, tìm Inkpurr nào có bóng. Đừng đánh, cứ đứng cạnh bạn ấy trong vùng sáng. | Đánh Inkpurr nào có bóng. Khi đèn tắt hết, ngừng đánh: đem đèn tới, đứng cạnh bạn ấy. |
 
 ### The Notebook, "So far"
 

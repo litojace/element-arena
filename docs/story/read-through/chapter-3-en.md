@@ -301,6 +301,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Inkpurr | _same_ | Inkpurr: Which one— |
 | Inkpurr | _same_ | Inkpurr: —which one is— |
 | Inkpurr | _same_ | Inkpurr: —me? |
+| Shadopus | _(new)_ | Shadopus: Every lantern's out. Stop hitting. Bring the light! |
 | Duskveil | _same_ | Duskveil: You carry it. I'll do the scary part. |
 | Shadopus | _same_ | Shadopus: Shh. That's the real one. |
 | Duskveil | _same_ | Duskveil: I've got another. I always have another. |
@@ -336,7 +337,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| goal | _same_ | When it goes dark, find the one with a shadow. Don't hit it. Stand by it in the light. |
+| goal | When it goes dark, find the one with a shadow. Don't hit it. Stand by it in the light. | Hit the one with a shadow. When every lantern goes out, stop: light it up and stand by it. |
 
 ### The Notebook, "So far"
 

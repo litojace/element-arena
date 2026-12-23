@@ -301,6 +301,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Inkpurr | _same_ | Inkpurr: ¿Cuál— | _same_ | Inkpurr：哪个—— |
 | Inkpurr | _same_ | Inkpurr: —cuál de todos— | _same_ | Inkpurr：——哪个才是—— |
 | Inkpurr | _same_ | Inkpurr: —soy yo? | _same_ | Inkpurr：——我？ |
+| Shadopus | _(new)_ | Shadopus: Se apagó todo. No pegues más. ¡Trae la luz! | _(new)_ | Shadopus：灯全灭了。停手！把灯拿来！ |
 | Duskveil | _same_ | Duskveil: Llévalo tú. De asustar me encargo yo. | _same_ | Duskveil：灯你来拿。吓人的事交给我。 |
 | Shadopus | _same_ | Shadopus: Shh. Ese es el de verdad. | _same_ | Shadopus：嘘。那个是真身。 |
 | Duskveil | _same_ | Duskveil: Tengo otro. Siempre tengo otro. | _same_ | Duskveil：我还有一盏。我总会多带一盏。 |
@@ -336,7 +337,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | _(new)_ | Cuando oscurezca, busca al que tiene sombra. No le pegues. Quédate a su lado, en la luz. | _(new)_ | 天黑下来后，找到有影子的那只。别打它。陪它站在光里。 |
+| goal | Cuando oscurezca, busca al que tiene sombra. No le pegues. Quédate a su lado, en la luz. | Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él. | 天黑下来后，找到有影子的那只。别打它。陪它站在光里。 | 打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。 |
 
 ### The Notebook, "So far"
 

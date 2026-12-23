@@ -176,7 +176,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | 闇にひそむアレになりたかった。迷子じゃなくて。 | _same_ | 어둠 속의 그것이 되고 싶었어요. 길 잃은 애 말고요. |
 | your reply | _same_ | きみの灯りが、先に見つけてくれたんだよ。 | _same_ | 그 랜턴이 저를 먼저 찾아 줬잖아요. |
 | your reply | _same_ | ちょっとこわかったよ。 | _same_ | 조금은 무서웠어요. |
-| Duskveil | 見て。あかり係が、またいくつか灯してくれた。 | 見て。あかり係が、ランタンをまたいくつか灯してくれた。 | 봐요. 등불지기가 몇 개를 다시 켰어요. | 봐요. 등불지기가 등불을 몇 개 다시 켰어요. |
+| Duskveil | _same_ | 見て。あかり係が、ランタンをまたいくつか灯してくれた。 | _same_ | 봐요. 등불지기가 등불을 몇 개 다시 켰어요. |
 | Duskveil | _same_ | 前に迷路で迷子になってね。これを灯して、誰か来るのを待ってたんだ。 | _same_ | 전에 미로에서 길을 잃었어요. 이걸 켜고 누가 오길 기다렸죠. |
 | Duskveil | _same_ | …あ。 | _same_ | …아. |
 | Duskveil | _same_ | ちょっとだけ？！ | _same_ | 조금요?! |
@@ -301,6 +301,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Inkpurr | _same_ | Inkpurr：どれが— | _same_ | Inkpurr: 어느 게— |
 | Inkpurr | _same_ | Inkpurr：—どれが本物の— | _same_ | Inkpurr: —어느 게 진짜— |
 | Inkpurr | _same_ | Inkpurr：—ぼく？ | _same_ | Inkpurr: —나야? |
+| Shadopus | _(new)_ | Shadopus：ぜんぶ消えた。攻撃はストップ。灯りを持ってきて！ | _(new)_ | Shadopus: 다 꺼졌어요. 그만 때려요. 빛을 가져와요! |
 | Duskveil | _same_ | Duskveil：きみが持って。こわがらせる係は、わたしがやるから。 | _same_ | Duskveil: 이거 들어요. 무서운 역할은 제가 할게요. |
 | Shadopus | _same_ | Shadopus：しーっ。それ、本物だよ。 | _same_ | Shadopus: 쉿. 그쪽이 진짜예요. |
 | Duskveil | _same_ | Duskveil：ランタンなら、もう一つあるよ。いつだって、もう一つある。 | _same_ | Duskveil: 하나 더 있어요. 언제나 하나 더 있어요. |
@@ -336,7 +337,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| goal | _(new)_ | 暗くなったら、影のある子を探そう。たたかないで。灯りの中で、そばにいてあげよう。 | _(new)_ | 어두워지면 그림자 있는 쪽을 찾아요. 때리지 말고, 빛 안에서 곁에 있어 줘요. |
+| goal | 暗くなったら、影のある子を探そう。たたかないで。灯りの中で、そばにいてあげよう。 | 影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。 | 어두워지면 그림자 있는 쪽을 찾아요. 때리지 말고, 빛 안에서 곁에 있어 줘요. | 그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 멈추고, 빛을 비추며 곁에 있어요. |
 
 ### The Notebook, "So far"
 
