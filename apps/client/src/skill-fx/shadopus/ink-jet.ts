@@ -207,12 +207,14 @@ const squirt: NonNullable<MoveFx["cast"]> = (
   const fx = fxFor(scene),
     siphon = () => landmark(at, "shadopus", "siphon") ?? at?.() ?? { x, y },
     from = siphon(),
-    foot = Math.sin(angle) < -0.3 ? inBackOf(y) : inFrontOf(y);
-  inkDrops(fx, from.x, from.y + 8, 3, [60, 150], { angle, spread: 0.45 });
+    // Aimed away from us, it leaves from behind the head.
+    away = Math.sin(angle) < -0.3;
+  // Loose drops fall over everyone: behind the head they would not show.
+  if (!away)
+    inkDrops(fx, from.x, from.y + 8, 3, [60, 150], { angle, spread: 0.45 });
   shot(SQUIRTS, (k) => {
     const p = siphon();
-    // Aimed away from us, it leaves from behind the head.
-    fx.stand(foot)
+    fx.stand(away ? inBackOf(y) : inFrontOf(y))
       .fillStyle(INK.edge, 1 - smoothstep(0.35, 1, k))
       .fillPoints(
         slug(

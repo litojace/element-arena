@@ -6,7 +6,7 @@ import { mosslothFx } from "../../apps/client/src/skill-fx/mossloth";
 import { pangroveFx } from "../../apps/client/src/skill-fx/pangrove";
 import { shadopusFx } from "../../apps/client/src/skill-fx/shadopus";
 import { wombolderFx } from "../../apps/client/src/skill-fx/wombolder";
-import { AT, colorOf, move, skillStage } from "./skill-stage";
+import { AT, colorOf, move, shotAt, skillStage } from "./skill-stage";
 
 const UP = -Math.PI / 2,
   DOWN = Math.PI / 2;
@@ -58,4 +58,23 @@ describe.each([
     it("comes back in front of them, thrown whichever way", () => {
       expect(over(UP, 20, true)).toBe(true);
     });
+
+  // Loose bits are drawn over every fighter, wherever they were let go.
+  it("lets nothing go on the back of their head", () => {
+    const { scene } = skillStage({}).stage(),
+      burst = vi.spyOn(fxFor(scene), "burst");
+    kit[ability].cast?.(
+      scene,
+      move(id, ability),
+      AT.x,
+      AT.y,
+      UP,
+      colorOf(id),
+      shotAt(0, 0.1, 0.25, 0.5, 0.8),
+    );
+    const onHead = burst.mock.calls.filter(
+      ([b]) => Math.hypot(b.x - AT.x, b.y - (b.z ?? 0) - (AT.y - 12)) < 13,
+    );
+    expect(onHead).toEqual([]);
+  });
 });
