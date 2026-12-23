@@ -203,3 +203,18 @@ The story's newest words are on `claude/story-languages`: compare before the PR.
 The LEAD chose `claude/story-trail-c6-lit` (20ee6c7c0; 23 Dec). It contains 89f6db111, so merge only this one, when the PR is prepared. The braziers burn once Lumiwick is won, as in the landing comic: the three round the circle lit, the parapet's cold. Not run here; its session reports 88 of 88 visual tests, so run story-trail and story-map on the merged head.
 
 After the merge, if a painter or the chapter's stages changed, repaint all the trails once (`inputs.json`) before the last commit. The trails session offers to do that merge and repaint if told the head.
+
+## The second "Previously" page: ready, goes in with chapter 5
+
+Asked for on #320 (23 Dec). Built on `claude/story-ch6-before`: 6e181b69b with chapter 5's comic (4a9dfdcfb) merged in, for looking only. Never merge that branch.
+
+The picture is chapter 5's night, page `didnt-see`: Prismell telling you, before the Atrium's door. Tried and left: `up-there` (its one small light sits under the caption, both figures cut low), `your-face` and `looked-sad` (Prismell isn't in them).
+
+Pictures in `previously/`: the page in English at 667 and Vietnamese at 852, all six languages at 667, 852 and 1440, and a 4x zoom (lamps against the longest lines, faces, feet and shadows).
+
+**How it goes in**, once main has chapter 5 and is merged into `claude/story-chapter-6`: cherry-pick two commits, in this order. Both apply cleanly on 6e181b69b today (the page needs chapter 5's file to run).
+
+1. 711c3eedc: `previously()` takes an optional `camera`, with its test. The lines lay over the two lamps where chapter 5's shot ended; a little lower, they are clear. Chapter 7 and the finale also change `previously.ts` (an `id`, `written`, `without`): whoever merges second keeps both.
+2. 2e0ef63fc: the page, in `chapter-6-opening.ts` only. Its words are already there in six languages.
+
+Checked on that branch: types pass; the opening's figures, stills and shadow specs, 12 passed; no reading problem in six languages at three sizes. Story unit tests: 816 passed, 7 failed, the same 7 that fail on chapter 5's own head (4 trail-paint; why, win and briefing-line, which wait for other chapters' words).
