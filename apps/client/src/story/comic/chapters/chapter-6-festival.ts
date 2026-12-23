@@ -105,7 +105,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               facing: "right",
               mood: "happy",
               on: "the chair",
-              noShadow: true,
+              noShadow: "behind a thing",
               spot: { x: 34, bottom: 30.8, height: 29 },
             },
             {
@@ -179,7 +179,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               facing: "right",
               mood: "happy",
               on: "the chair",
-              noShadow: true,
+              noShadow: "behind a thing",
               spot: { x: 34, bottom: 30.8, height: 29 },
             },
             {

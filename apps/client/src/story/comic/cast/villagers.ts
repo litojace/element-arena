@@ -46,11 +46,5 @@ export const VILLAGERS = {
       },
     },
   ]),
-  plod: {
-    ...villager("Mayor Plod", "water", "pet-shellkin-gentleman"),
-    // Four feet far apart, its neck and hat ahead of them: its shadow
-    // reaches all four.
-    girth: 2.4,
-    feetBehind: 0.135,
-  },
+  plod: villager("Mayor Plod", "water", "pet-shellkin-gentleman"),
 } satisfies Record<string, Guest>;

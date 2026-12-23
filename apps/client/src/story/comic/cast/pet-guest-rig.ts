@@ -93,6 +93,7 @@ class PetGuest implements ComicRig {
   private readonly rims = new Map<GuestPart, Phaser.GameObjects.Image>();
   private readonly order: GuestPart[] = [];
   private last = 0;
+  lift = 0;
   /** In a bubble: it bobs, its feet on nothing. */
   private readonly floats: boolean;
   private heldSince = 0;
@@ -212,6 +213,7 @@ class PetGuest implements ComicRig {
       : { lift: 0, tilt: 0, sx: 1, sy: 1 };
     const tilt = tiltOf(order);
     this.place(pose, closed, tilt);
+    this.lift = pose.lift;
     const adrift = this.floats
       ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
       : 0;

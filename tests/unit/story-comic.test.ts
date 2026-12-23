@@ -389,6 +389,9 @@ describe("a panel playing (motion comic)", () => {
     expect(at(900).alpha).toBe(0);
     // Its lowest point starts on the panel's top edge.
     expect(at(1000)).toMatchObject({ alpha: 1, dy: -(100 - 30) / 40 });
+    // Its shadow knows how high it is: faint at first, whole as it lands.
+    expect(at(1000).aloft).toBe(100 - 30);
+    expect(at(1400).aloft).toBeCloseTo(0);
     const first = at(1200).dy - at(1000).dy,
       second = at(1400).dy - at(1200).dy;
     expect(second).toBeGreaterThan(first * 2);

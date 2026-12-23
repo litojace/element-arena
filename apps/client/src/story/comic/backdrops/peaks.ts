@@ -8,6 +8,7 @@
  * - near: the cold offering urn by the road, a web across its mouth.
  */
 import type { Backdrop, Floor } from "./backdrop";
+import { HIGH_LEFT } from "./ground-lights";
 
 /** The lava field, up to the slope's first cliff. */
 const FLOOR: Floor = {
@@ -31,6 +32,7 @@ export const PEAKS_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR,
+    shadows: HIGH_LEFT,
     light: "dusk",
   },
 } satisfies Record<string, Backdrop>;

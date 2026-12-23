@@ -7,7 +7,7 @@ import type { ComicActor } from "../comic-types";
 /** Over the whole town, pulling apart in the storm or close and calm. */
 export const overTheTown = (mood: "hurt" | "happy"): ComicActor[] => {
   const lean = mood === "hurt" ? 14 : undefined;
-  const place = { pose: "idle", layer: "mid", noShadow: true } as const;
+  const place = { pose: "idle", layer: "mid", noShadow: "in the air" } as const;
   return [
     { who: "ribbon", ...place, spot: { x: 59, bottom: 78.5, height: 2 } },
     {
@@ -34,7 +34,7 @@ export const TOGETHER: ComicActor[] = [
     pose: "idle",
     mood: "happy",
     on: "the air",
-    noShadow: true,
+    noShadow: "hanging",
     spot: { x: 50, bottom: 43, height: 7, width: 18, inset: 8 },
   },
   {
