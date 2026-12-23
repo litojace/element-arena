@@ -347,7 +347,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           ms: 3600,
         },
         props: [
-          pearlsAt(52),
+          pearlsAt(55.5),
           {
             picture: "shallows-wave",
             front: true,
@@ -371,7 +371,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             mood: "focus",
             beats: [{ at: 1500, pose: "blink" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 28, bottom: ROW.wreck, height: 34 },
+            spot: { x: 33, bottom: ROW.wreck, height: 34 },
           },
           {
             who: "you",
@@ -379,14 +379,14 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             facing: "left",
             tag: true,
             turns: [{ at: 2900, facing: "right" }],
-            spot: { x: 43, bottom: ROW.wreck, height: 32 },
+            spot: { x: 47, bottom: ROW.wreck, height: 32 },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "left",
             turns: [{ at: 2300, facing: "right" }],
-            spot: { x: 61, bottom: ROW.wreck, height: 38 },
+            spot: { x: 64, bottom: ROW.wreck, height: 38 },
           },
         ],
         bubbles: [
