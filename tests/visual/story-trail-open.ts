@@ -35,14 +35,20 @@ export async function openStoryMap(
   return errors;
 }
 
-/** A chapter's trail on the world map, as `state` has it. */
+/** A chapter's trail on the world map, as `state` has it: the one the map
+ *  opens on, or `region`'s (its chapter's order). */
 export async function openTrail(
   page: Page,
   lang: string,
   state: StoryState,
-  options: MapOptions = {},
+  { region, ...options }: MapOptions & { region?: number } = {},
 ) {
   await openStoryMap(page, lang, state, options);
+  // Tapping the region already picked opens its trail.
+  if (region)
+    await page
+      .locator(`[data-wm-region="${region}"]:not(.is-picked)`)
+      .evaluateAll((e) => (e as HTMLElement[]).forEach((r) => r.click()));
   await page.click("[data-wm-trail]");
   await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
     timeout: 15_000,
