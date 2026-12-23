@@ -59,3 +59,11 @@ The same card on phones, main on the left and the fix on the right, from the gam
 
 - `longest-names.webp`: 667x375, the longest names in Vietnamese, Japanese and Spanish.
 - `other-kinds-and-sizes.webp`: an entrance, a frame and a Legendary skin at 667x375; 844x390 in Vietnamese and 852x393 in Japanese.
+
+## 14-live
+
+The live game's own files (main at b50c885ab, 23 Dec), with test data in place of an account.
+
+- `shop-and-wardrobe.webp`: Shop on the left, Wardrobe on the right, three auras; 852x393 above, 1024x768 below.
+- `low-graphics-shows-no-aura.webp`: the same on Low graphics at 852x393: the stage is a still picture without the aura.
+- `ipad-wardrobe-tiles-cut.webp`: the Wardrobe's tiles at 1024x768, twice their size: words cut at the edge.
