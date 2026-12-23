@@ -50,7 +50,11 @@ export function fakeScene({ held = false } = {}) {
                   rings.push({ wide: a[2], alpha: line });
                 }
                 if (key === "fillEllipse") ellipses.push(a);
-                if (key === "fillPoints") outlines.push(a[0]);
+                // A copy: a shape may write its next points over these.
+                if (key === "fillPoints")
+                  outlines.push(
+                    a[0].map((p: { x: number; y: number }) => ({ ...p })),
+                  );
                 if (key === "arc") arcs.push(a[2]);
                 if (key === "lineBetween") lines.push(a);
                 return g;

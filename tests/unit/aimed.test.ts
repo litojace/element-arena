@@ -20,7 +20,9 @@ function noting(scene: unknown) {
       key === "scene"
         ? scene
         : (...a: unknown[]) => {
-            if (Array.isArray(a[0])) drawn.push(...(a[0] as Pt[]));
+            // Copied: leaf() writes over one list for every leaf.
+            if (Array.isArray(a[0]))
+              drawn.push(...(a[0] as Pt[]).map((p) => ({ ...p })));
             else if (/^(fill|stroke)(Circle|Ellipse)$/.test(String(key)))
               drawn.push({ x: a[0] as number, y: a[1] as number });
             return g;
