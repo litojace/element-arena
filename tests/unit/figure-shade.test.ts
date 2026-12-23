@@ -9,8 +9,10 @@ import {
   standOf,
   type Stand,
 } from "../../apps/client/src/story/comic/figure-shade";
-import { shadeLeft } from "../../apps/client/src/story/comic/comic-timing";
-import { ECHO_ALPHA } from "../../apps/client/src/story/comic/echo-mist";
+import {
+  ECHO_ALPHA,
+  shadeLeft,
+} from "../../apps/client/src/story/comic/comic-timing";
 import { stanceOf } from "../../apps/client/src/story/comic/figure-box";
 import type {
   GroundEnds,

@@ -17,13 +17,13 @@ import { faceOf, isFaceless } from "./cast";
 import { panelCaption } from "./comic-caption";
 import { t, type MessageKey } from "../../i18n";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
-import { mistOver } from "./echo-mist";
 import { BACKDROPS } from "./backdrops";
 import type { Backdrop } from "./backdrops/backdrop";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
+import { layOver, washOf } from "./figure-wash";
 import { blink, leaveAt } from "./panel-blink";
 import { shadeStyle, standOf } from "./figure-shade";
 import { el, placedFigure, restShade, setAfloat } from "./panel-nodes";
@@ -44,6 +44,13 @@ export interface PanelCast {
    * is the art kit's sprite instead, any other thing is left out.
    */
   prop?: PropPicture;
+}
+
+/** The wash its live figure has, over an actor's still. */
+function layWash(figure: HTMLCanvasElement, a: ComicActor) {
+  const wash = washOf(a);
+  const sheet = figure.getContext("2d");
+  if (wash && sheet) layOver(sheet, wash);
 }
 
 /** Its shadows on the ground: what goes under every figure (figure-shade.ts). */
@@ -92,9 +99,10 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
     if (isFaceless(a.who)) figure.dataset.faceless = "";
-    if (a.echo) figure.dataset.echo = "";
+    // (Not the real one: a bubble's tail goes to that one first.)
+    if (a.echo || a.copy) figure.dataset.echo = "";
+    if (a.echo) layWash(figure, a);
     figure.dataset.pose = a.pose;
-    if (a.echo === "misted") mistOver(figure.getContext("2d")!);
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
     if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";

@@ -1,8 +1,9 @@
 /**
- * A pet's eyes closed in sleep: a soft line sagging where each eye was, as
- * the Sheep Field's sheep sleep (scenery/paint/heights-field.ts). Its open
- * eyes squashed flat read as two slanted strokes (LEAD, 22 Dec), so a
- * sleeper wears these in their place. The lines are placed from the painted
+ * A pet's eyes closed: in sleep a soft line sagging where each eye was, as
+ * the Sheep Field's sheep sleep (scenery/paint/heights-field.ts); in a smile
+ * the same line arched, as the champions' happy eyes. Its open eyes squashed
+ * flat read as slanted strokes (LEAD, 22 and 23 Dec), so a pet that sleeps
+ * or smiles wears these in their place. The lines are placed from the painted
  * eyes, so they fit every species, look and view.
  */
 import type { PetPart } from "../../../pets/pet-paint";
@@ -10,8 +11,12 @@ import type { PetPart } from "../../../pets/pet-paint";
 /** The line's colour and its width, in the art's units. */
 const LASH = "#33233f";
 const LASH_WIDTH = 1.9;
-/** How far an eye's line sags, as a part of the eye's width. */
-const SAG = 0.42;
+/** How far an eye's line sags (or, below 0, arches), as a part of its width. */
+const SAG = { asleep: 0.42, smiling: -0.5 } as const;
+/** Where the line's two ends are, as a part of the picture's height. */
+const ENDS = { asleep: 0.56, smiling: 0.62 } as const;
+/** Why the eyes are closed. */
+export type Closed = keyof typeof SAG;
 /** Fainter than this isn't an eye. */
 const SEEN = 60;
 
@@ -36,8 +41,14 @@ export function eyeSpans(
   return spans;
 }
 
-/** The pet's "eyes" part, asleep: the same box, its eyes closed. */
-export function closedEyes(eyes: PetPart): PetPart {
+/** One closed eye's line: how low its ends are, and what its middle pulls to. */
+export function lidLine(how: Closed, x0: number, x1: number, height: number) {
+  const ends = height * ENDS[how];
+  return { ends, middle: ends + (x1 - x0) * SAG[how] * 1.6 };
+}
+
+/** The pet's "eyes" part, `how` closed: the same box, a line for each eye. */
+export function closedEyes(eyes: PetPart, how: Closed): PetPart {
   const { width, height } = eyes.image;
   const image = document.createElement("canvas");
   image.width = width;
@@ -57,15 +68,10 @@ export function closedEyes(eyes: PetPart): PetPart {
     height,
   )) {
     const inset = to.lineWidth / 2;
-    const y = height * 0.56;
+    const { ends, middle } = lidLine(how, x0, x1, height);
     to.beginPath();
-    to.moveTo(x0 + inset, y);
-    to.quadraticCurveTo(
-      (x0 + x1) / 2,
-      y + (x1 - x0) * SAG * 1.6,
-      x1 - inset,
-      y,
-    );
+    to.moveTo(x0 + inset, ends);
+    to.quadraticCurveTo((x0 + x1) / 2, middle, x1 - inset, ends);
     to.stroke();
   }
   return { ...eyes, image };

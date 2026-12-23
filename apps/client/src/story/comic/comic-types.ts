@@ -286,10 +286,16 @@ export interface ComicActor {
   comes?: { at: number; ms: number };
   leaves?: { at: number; ms: number };
   /**
-   * An off-key Echo: see-through, as one figure. "misted": pale mist in it,
-   * where the wall behind would draw its lines through it (echo-mist.ts).
+   * An Echo: see-through, as one figure, in the violet it has in a fight
+   * (figure-wash.ts). "dense": less see-through, before a wall whose lines
+   * would cross its face.
    */
-  echo?: boolean | "misted";
+  echo?: boolean | "dense";
+  /**
+   * Somebody's copy of it that is no Echo (Inkpurr's, chapter 3):
+   * see-through, in its own colours.
+   */
+  copy?: boolean;
   /** Only its shape, dark: a shadow on a wall that moves by itself. */
   silhouette?: boolean;
   /** Without its skin's smoke and sparks: on a white page they read as dirt. */
