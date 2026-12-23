@@ -228,17 +228,24 @@ describe("serverText", () => {
     // Every note the server has about its own setup or database…
     const notes = messages()
       .map((m) => m.text)
-      .filter((text) => isOperatorText(text));
+      .filter((text) =>
+        /database|migration|supabase|server storage|configur/i.test(text),
+      );
     expect(notes.length).toBeGreaterThan(8);
     for (const note of notes) {
       expect(serverText(note), note).toBe(en["server.any.wentWrong"]);
       expect(log).toHaveBeenLastCalledWith(`[server] ${note}`);
     }
     log.mockRestore();
-    // …and none of the lines made for players.
-    const caught = Object.entries(en)
-      .filter(([k, line]) => k.startsWith("server.") && isOperatorText(line))
-      .map(([k]) => k);
+    // …and none of the game's own lines, in any language, nor a player's
+    // name: toasts pass here too.
+    const caught = Object.entries(MESSAGES).flatMap(([lang, lines]) =>
+      Object.entries(lines as Record<string, string>)
+        .filter(([, line]) => isOperatorText(line))
+        .map(([key]) => `${lang} ${key}`),
+    );
+    expect(isOperatorText("Blocked Database.")).toBe(false);
+    expect(isOperatorText("Revisa la configuración.")).toBe(false);
     expect(caught).toEqual([]);
   });
 
