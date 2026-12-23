@@ -8,12 +8,15 @@
  * alike. Only the way across changes with the panel's shape.
  *
  * The eye line is at 44 in every place (HORIZON in scenery/vale-frame.ts).
- * What there is to stand on, and the feet of the things on it:
+ * What there is to stand on, and the feet of the things on it. Every front
+ * edge is open: ropes and rails run along the far side.
  *
  * - `dock` (shallows-wide, -low-tide, -flooded, -bakery, -stowaways,
  *   -dock-end, -evening): planks from 9.7 (their front edge) to 26 (the
  *   posts); the coil of rope 20, the huts behind 26. On the dock's end the
  *   planks stop at x 59; past them is the sand, lower by the dock's height.
+ *   The post at that front corner is nearer to us than the planks: nobody's
+ *   feet go past x 55 there.
  * - `wreck`: sand from 7 (the water's edge) to 30; the anchor's foot 25,
  *   the post's 25.
  * - `marsh` (also -seedlings): mud from 0 to 35; the front pots' feet 13.3

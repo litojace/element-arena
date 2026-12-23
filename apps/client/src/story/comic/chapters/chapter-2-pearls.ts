@@ -193,9 +193,10 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             facing: "right",
             mood: "focus",
             legs: [{ at: 200, ms: 500, to: { x: 0 }, gait: "run" }],
-            begins: { x: -7 },
+            begins: { x: -4 },
             has: ORDER_ON_CHEST,
-            spot: { x: 57, bottom: ROW.dock, height: 36 },
+            // (Short of the post at the dock's corner: it is nearer to us.)
+            spot: { x: 52, bottom: ROW.dock, height: 36 },
           },
         ],
         bubbles: [
@@ -297,13 +298,14 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             facing: "right",
             mood: "focus",
             moods: [{ at: 6500, mood: "happy" }],
-            begins: { x: -14, up: 8 },
+            // (Up on the row, short of the post at the dock's corner.)
+            begins: { x: -17, up: ROW.dock - 5 },
             legs: [
-              { at: 6100, ms: 320, to: { x: -7, up: 0 }, leap: 5 },
-              { at: 6420, ms: 260, to: { x: 0 }, gait: "run" },
+              { at: 6100, ms: 360, to: { x: -7, up: 0 }, leap: 6 },
+              { at: 6460, ms: 260, to: { x: 0 }, gait: "run" },
             ],
             has: ORDER_ON_CHEST,
-            spot: { x: 69, bottom: 5, height: onSandPastDock(35, 5) },
+            spot: { x: 69, bottom: 5, height: onSandPastDock(33, 5) },
           },
         ],
         bubbles: [
