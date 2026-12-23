@@ -4,7 +4,6 @@ import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
 import {
   DRAWN_ENTRANCES,
-  ENTRANCE_FRAME,
   drawCollectionAura,
   drawCollectionEntrance,
   drawCollectionVictory,
@@ -13,6 +12,7 @@ import {
   victoryReach,
   victoryStill,
 } from "./skins/collection-fx";
+import { auraFrame, CARD_FLAT, isShopAura } from "./skins/auras";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
 import { reducedMotionQuery } from "./reduced-motion";
@@ -144,12 +144,13 @@ function draw(live: Live, now: number, paint = true) {
         ? entranceReach(live.id)
         : live.kind === "victory"
           ? victoryReach(live.id)
-          : ENTRANCE_FRAME;
-    const scale =
-      live.kind === "aura"
-        ? Math.min((w * 0.86) / 128, h / 110)
-        : Math.min(w / reach.w, h / reach.h);
-    const feetY = h * (live.kind === "aura" ? 0.65 : reach.feet);
+          : auraFrame(live.id);
+    const scale = Math.min(w / reach.w, h / reach.h);
+    // An aura that doesn't fill its box's height stays in its middle.
+    const feetY =
+      live.kind === "aura" && isShopAura(live.id)
+        ? h / 2 + (reach.feet - 0.5) * reach.h * scale
+        : h * reach.feet;
     for (const c of [back, front])
       c.setTransform(scale, 0, 0, scale, w / 2, feetY);
     gb = canvasGraphics(back);
@@ -168,7 +169,7 @@ function draw(live: Live, now: number, paint = true) {
       still ? 0 : now,
       still,
       gf,
-      MENU_GROUND_FLAT,
+      isShopAura(live.id) ? CARD_FLAT : MENU_GROUND_FLAT,
       3,
     );
   } else if (live.kind === "entrance") {
