@@ -8,6 +8,7 @@ import {
   lobbyFraming,
   lobbyPad,
 } from "../../apps/client/src/shop-preview-layout";
+import { recorder } from "./fx-recorder";
 
 // The Lobby's canvas makes room for what its fighter does (owner, 5 Dec:
 // no detail cut while moving): your fighter's tap moves, a friend's
@@ -46,6 +47,32 @@ describe("lobbyPad", () => {
     );
     expect(lobbyPad({ victory: whale })).toEqual(lobbyPad());
   });
+
+  it("leaves air between every signature scene and the canvas's edge", () => {
+    const worn = [
+      ...Object.entries(SIGNATURE_ENTRANCES).map(
+        ([id, scene]) => [id, scene, lobbyFraming({ entrance: id })] as const,
+      ),
+      ...Object.entries(SIGNATURE_VICTORIES).map(
+        ([id, scene]) =>
+          [id, scene, lobbyFraming({ victory: id }, true)] as const,
+      ),
+    ];
+    const touching = worn.flatMap(([id, scene, f]) => {
+      const r = recorder();
+      for (let t = 0; t <= scene.length; t += 0.04)
+        scene.draw(r.g as never, f.x, f.y, f.scale, t);
+      const ink = r.bounds(),
+        air = Math.min(
+          ink.minX + f.pad.x,
+          SELECTION_PREVIEW.width + f.pad.x - ink.maxX,
+          ink.minY + f.pad.top,
+          SELECTION_PREVIEW.height + f.pad.bottom - ink.maxY,
+        );
+      return air >= 4 ? [] : [`${id}: ${air.toFixed(1)} px`];
+    });
+    expect(touching).toEqual([]);
+  }, 30_000);
 
   it("keeps the fighter where the selection framing stands it", () => {
     const f = lobbyFraming(true);
