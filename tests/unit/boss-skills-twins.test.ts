@@ -92,7 +92,7 @@ describe.each(LEVELS)("on %s", (_, low, calm) => {
       expect((b.y + c.y) / 2).toBeCloseTo(points[i + 1].y);
     }
     // And the rope is over it, whole, wherever it can be jumped.
-    const rope = placed.filter((p) => p.frame.startsWith("rope-"));
+    const rope = placed.filter((p) => /^(rope|bit)-/.test(p.frame));
     expect(rope.length).toBeGreaterThanOrEqual(6);
     for (const p of rope) expect(p.alpha).toBeGreaterThan(0.95);
   });
@@ -146,6 +146,34 @@ describe.each(LEVELS)("on %s", (_, low, calm) => {
 });
 
 describe("the rope", () => {
+  it("never turns a corner between two pieces, however it is strung", () => {
+    const y = 300;
+    for (const points of [
+      [
+        { x: 700, y },
+        { x: 1300, y },
+      ],
+      [
+        { x: 700, y },
+        { x: 900, y: 620 },
+        { x: 1200, y: 420 },
+      ],
+    ]) {
+      const { placed } = shown(
+          false,
+          { calm: true, raid: { stormBeam: { points, until: 11 } } },
+          (s) => drawRope(s, ropeNow(s)[0]),
+        ),
+        laid = placed.filter((p) => /^(rope|bit)-/.test(p.frame));
+      expect(laid.some((p) => p.frame.startsWith("bit-"))).toBe(true);
+      for (let i = 1; i < laid.length; i++) {
+        const by = laid[i].rotation! - laid[i - 1].rotation!,
+          bend = Math.abs(Math.atan2(Math.sin(by), Math.cos(by)));
+        // What one piece laps over the next hides a bend of this much.
+        expect(bend, `piece ${i} of ${laid.length}`).toBeLessThan(0.4);
+      }
+    }
+  });
   it("comes undone at both ends where it snaps", () => {
     const points = [
         { x: 700, y: 450 },
@@ -156,7 +184,7 @@ describe("the rope", () => {
         drawSnapped(s, { ...snapped, points, age: 0.05, seed: 1 } as never),
       ),
       frayed = placed.filter((p) => p.frame.startsWith("fray-")),
-      whole = placed.filter((p) => p.frame.startsWith("rope-"));
+      whole = placed.filter((p) => /^(rope|bit)-/.test(p.frame));
     expect(frayed).toHaveLength(2);
     // Each nearer the break than all the rest of its half.
     const off = (p: { x: number }) => Math.abs(p.x - 1000);

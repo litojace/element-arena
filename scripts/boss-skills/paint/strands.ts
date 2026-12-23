@@ -22,6 +22,15 @@ float map(vec3 p){float a=strand(p,0.),b=strand(p,.5);gId=a<b?1.:2.;return min(a
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(current(n,v,id-1.),1.);}`,
 };
 
+/** A quarter of a turn of it, and a little over at each end: laid where it bends. */
+export const bit: Sculpture = {
+  ...rope,
+  name: "bit",
+  width: 18,
+  ax: 9,
+  form: rope.form.replace("p.x/56.-uT", "p.x/56.-uT-.375"),
+};
+
 /** Where it snapped: its last turn, the two strands sprung apart to their tips. */
 export const fray: Sculpture = {
   ...rope,

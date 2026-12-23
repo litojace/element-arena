@@ -10,19 +10,11 @@ import { easeOut, hash, mix, overshoot, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
 import type { Gone, Thing } from "../kit/vanished";
-import {
-  drawCord,
-  drawSparks,
-  layAlong,
-  nodesBetween,
-  type Node,
-} from "./current";
+import { drawCord, drawSparks, nodesBetween, type Node } from "./current";
 import { STORM } from "./palette";
+import { layRope, TURN } from "./rope-lay";
 import { between, chestsOf, type Point } from "./twins";
 
-/** A turn of the rope as painted (px), and how many ways it is painted. */
-const TURN = 56,
-  WAYS = 4;
 /** How high it is off the floor: a raider's shins (px). */
 export const SHIN = 16;
 /** From a twin's chest, or a post's coil, down to there (px along it). */
@@ -102,7 +94,8 @@ function strung(
     }).slice(i ? 1 : 0);
   });
 }
-const twist = (sway: number) => () => `rope-${Math.floor(sway * 9) % WAYS}`;
+/** How far its strands have run along it (in quarters of a turn). */
+const running = (sway: number) => Math.floor(sway * 9);
 
 export function ropeWarning(stage: Stage, w: RaidWarning) {
   const points = stormBeamPoints(
@@ -152,7 +145,7 @@ export function drawRope(stage: Stage, rope: Rope) {
       stage.calm ? 0 : stage.time * 26 + 1,
     );
   stage.fx.essential(() => band(stage, rope.points, show));
-  layAlong(stage, nodes, TURN, twist(stage.sway), { alpha: show });
+  layRope(stage, nodes, running(stage.sway), show);
   if (stage.calm) return;
   // The knot in it runs from one to the other and back.
   const long = nodes.length - 1,
@@ -176,9 +169,12 @@ export function drawSnapped(stage: Stage, g: Gone & Rope) {
     left = 1 - smooth((age - SNAPS * 0.5) / (SNAPS * 0.5)),
     chests = chestsOf(stage);
   if (stage.calm) {
-    layAlong(stage, strung(points, chests, SHIN, 0), TURN, () => "rope-0", {
-      alpha: 1 - smooth(age / (SNAPS * 0.8)),
-    });
+    layRope(
+      stage,
+      strung(points, chests, SHIN, 0),
+      0,
+      1 - smooth(age / (SNAPS * 0.8)),
+    );
     return;
   }
   const back = 1 - easeOut(age / SNAPS),
@@ -190,24 +186,15 @@ export function drawSnapped(stage: Stage, g: Gone & Rope) {
       to = points.length > 2 ? next : between(from, next, 0.5);
     if (back <= 0.04) continue;
     const nodes = nodesBetween(
-        from,
-        between(from, to, back),
-        TURN,
-        (k) =>
-          mix(chests[end], SHIN, smooth(k * 2)) +
-          Math.sin(k * 5) * whip +
-          30 * k * (1 - back),
-      ),
-      whole = twist(age);
-    // Its last turn has come undone.
-    layAlong(
-      stage,
-      nodes,
+      from,
+      between(from, to, back),
       TURN,
-      (i) =>
-        i === nodes.length - 2 ? whole().replace("rope", "fray") : whole(),
-      { alpha: left },
+      (k) =>
+        mix(chests[end], SHIN, smooth(k * 2)) +
+        Math.sin(k * 5) * whip +
+        30 * k * (1 - back),
     );
+    layRope(stage, nodes, running(age), left, true);
   }
   const middle =
     points.length > 2 ? points[1] : between(points[0], points[1], 0.5);
