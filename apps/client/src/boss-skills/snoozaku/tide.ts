@@ -6,9 +6,9 @@ import {
 } from "../../../../../packages/shared/src/raid";
 import { TIDE_AWAKE_COLOR } from "../../ascendant-snoozaku-art";
 import type { Landing } from "../kit/landings";
-import { easeOut, hash, mix, smooth, TAU } from "../kit/motion";
+import { easeOut, hash, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
-import { drawMass, drawPuff, type Round, shade } from "./clouds";
+import { drawPuff, shade } from "./clouds";
 import { DREAM } from "./palette";
 import { offRunes } from "./runes";
 
@@ -21,48 +21,58 @@ const WASH = 0.48;
 const ROWS = 4,
   ACROSS = 6;
 
-/** A place on the edge of a box, `along` px round it from its top left. */
-function onEdge(along: number, wide: number, tall: number): [number, number] {
-  if (along < wide) return [along, 0];
-  if (along < wide + tall) return [wide, along - wide];
-  if (along < 2 * wide + tall) return [2 * wide + tall - along, tall];
-  return [0, 2 * (wide + tall) - along];
-}
 /** Whether something `size` across would reach the pad that stays awake. */
 const nearPad = (awake: Awake, x: number, y: number, size: number) =>
   Math.hypot(x - awake.x, y - awake.y) < R + size;
+/** The bank as it is drawn: how long a stretch of it is, how wide, and how
+ * many stretches run along and down the court, and the size of its corners. */
+const STRETCH = 240,
+  BANK = 104,
+  ALONG = 7,
+  DOWN = 4,
+  CORNER = 1.45;
 /**
- * The bank that rolls in, `inset` px in: heads of every size, each into the
- * next, so it is one cloud. Its outer side lies out toward the court's edge.
+ * The bank that rolls in, its inner side `inset` px from the court's edge: one
+ * cloud all the way round, squeezed as the ring of it gets shorter. Its
+ * stretches meet and never lie on each other, so it fades as one picture.
  */
-function bank(stage: Stage, inset: number, alpha: number, awake?: Awake) {
-  const wide = 1600 - 2 * inset,
-    tall = 900 - 2 * inset,
-    round = 2 * (wide + tall),
-    heads: Round[] = [];
-  for (let along = 0, i = 0; along < round; i++) {
-    const s = i * 3 + 500,
-      radius = 19 + 27 * hash(s) ** 1.6,
-      [ex, ey] = onEdge(along, wide, tall),
-      // The big ones hang back, so all of them end on the same line.
-      back = radius - 18,
-      x = inset + ex + (ex <= 0 ? -back : ex >= wide ? back : 0),
-      y = inset + ey + (ey <= 0 ? -back : ey >= tall ? back : 0);
-    along += radius * (0.95 + 0.35 * hash(s + 1));
-    if (awake && nearPad(awake, x, y, radius)) continue;
-    if (stage.sees(x, y, 60, 60))
-      heads.push({
-        x,
-        y,
-        radius: radius * (1 + 0.04 * Math.sin(stage.sway * 2.4 + i)),
-      });
+function bank(stage: Stage, inset: number, alpha: number) {
+  const lie = { alpha, depth: LYING + 0.02 },
+    middle = inset - BANK / 2,
+    long = (1600 - 2 * middle) / ALONG,
+    tall = (900 - 2 * middle) / DOWN,
+    wide = long / STRETCH,
+    bob = 1 + 0.03 * Math.sin(stage.sway * 2.4);
+  for (const y of [middle, 900 - middle])
+    for (let i = 0; i < ALONG; i++) {
+      const x = middle + i * long;
+      if (stage.sees(x + long / 2, y, long / 2, BANK))
+        stage.put("bank-along-0", x, y, 0, {
+          ...lie,
+          scale: wide,
+          tall: bob / wide,
+        });
+    }
+  for (const x of [middle, 1600 - middle]) {
+    for (let i = 0; i < DOWN; i++) {
+      const y = middle + i * tall;
+      if (stage.sees(x, y + tall / 2, BANK, tall / 2))
+        stage.put("bank-down-0", x, y, 0, { ...lie, tall: tall / STRETCH });
+    }
+    // One head heaped over each corner, where the two run into each other.
+    for (const y of [middle, 900 - middle])
+      if (stage.sees(x, y, 90, 90))
+        drawPuff(stage, x, y + 34, 0, x + y, {
+          ...lie,
+          depth: LYING + 0.021,
+          scale: CORNER,
+        });
   }
-  drawMass(stage, heads, alpha);
 }
 /** As far in as the warning's own edge has come (ascendant-snoozaku-art.ts). */
 export function tideWarning(stage: Stage, w: RaidWarning) {
   const u = stage.progress(w);
-  bank(stage, 18 + u * 130, smooth(u * 6));
+  bank(stage, 36 + u * 130, smooth(u * 6));
 }
 /** The folds of the sea itself, slow curves drifting over the white. */
 function swells(stage: Stage, age: number, over: number, awake?: Awake) {
@@ -93,8 +103,8 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
     awake = (kept.awake ??= awakePad(stage)),
     { pads } = ASCENDANT_SNOOZAKU,
     over = smooth(age / 0.24) * (1 - smooth((age - 0.4) / 0.7));
-  // Carried on inward and thinning as the sea comes up behind it.
-  bank(stage, mix(148, 230, easeOut(age / 0.3)), 1 - smooth(age / 0.2), awake);
+  // It has arrived: it thins out where it stands as the sea comes up.
+  bank(stage, 166, 1 - smooth(age / 0.24));
   shade(
     stage,
     { ...(awake ?? { x: 800, y: 450 }), radius: awake ? R : 0.5 },

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ASCENDANT_SNOOZAKU,
   quietZoneAt,
@@ -69,6 +69,8 @@ it("has every picture its attacks ask for", () => {
     dream: 3,
     sheep: 2,
     down: 2,
+    "bank-along": 1,
+    "bank-down": 1,
   };
   for (const [name, count] of Object.entries(names))
     for (let i = 0; i < count; i++)
@@ -80,24 +82,26 @@ describe("Trunk Slam", () => {
   const face = { x: 640, y: 380 },
     line = (grown: number, fallen: number) =>
       trunkLine(face, lane, grown, fallen);
-  it("is one trunk: slim on its face, thick just out of it, thin at the tip", () => {
+  it("is one trunk: as wide as its muzzle on its face, and thinner all the way", () => {
     for (const fallen of [0, 1]) {
       const nodes = line(1, fallen);
-      expect(nodes[0]).toMatchObject(face);
-      // No wider than its everyday trunk there: its eyes stay clear.
-      expect(nodes[0].r).toBeLessThanOrEqual(15);
-      const widest = nodes.reduce((a, b) => (b.r > a.r ? b : a));
-      expect(nodes.indexOf(widest)).toBeLessThan(nodes.length / 2);
+      expect(nodes[0].r).toBeGreaterThan(26);
+      // On its face it is face: no line and no shade of its own there.
+      expect(nodes[0].out).toBe(0);
+      expect(nodes[nodes.length - 1].out).toBe(1);
       nodes.slice(1).forEach((n, i) => {
-        if (i >= nodes.indexOf(widest))
-          expect(n.r).toBeLessThanOrEqual(nodes[i].r);
+        expect(n.r).toBeLessThan(nodes[i].r);
         // No gap in it: each place reaches well into the next.
         expect(Math.hypot(n.x - nodes[i].x, n.y - nodes[i].y)).toBeLessThan(
           n.r * 2,
         );
       });
-      expect(nodes[nodes.length - 1].r).toBeLessThan(widest.r * 0.7);
+      expect(nodes[nodes.length - 1].r).toBeLessThan(nodes[0].r * 0.7);
     }
+  });
+  it("leaves its eyes clear: it widens downward, over its mouth", () => {
+    const root = line(1, 1)[0];
+    expect(root.y - root.r).toBeGreaterThan(face.y - 22);
   });
   it("is still a trunk, not a wire, when it is as short as the everyday one", () => {
     const nodes = line(0.13, 1);
@@ -125,6 +129,28 @@ describe("Trunk Slam", () => {
     };
     expect(at(0.1, 5)).toEqual([true, true]);
     expect(at(0.9, 90)).toEqual([false, false]);
+  });
+  it("is drawn until its everyday trunk is back: never a frame without one", () => {
+    // Frame by frame as it draws back into its face. The rig draws first, by
+    // what the frame before said.
+    let own = 0,
+      everyday = 0;
+    pictured(false, { boss }, (stage) => {
+      const { scene } = stage.fx,
+        stand = vi.spyOn(stage, "stand");
+      for (let frame = 1; frame < 60; frame++) {
+        scene.game.loop.frame = frame;
+        const back = !isLent(scene, SNOOZAKU_TRUNK);
+        stand.mockClear();
+        drawSlam(stage, landing("tail-splash", 0.18 + frame / 60, lane));
+        const grown = stand.mock.calls.length > 0;
+        expect(back || grown, `frame ${frame}`).toBe(true);
+        own += grown ? 1 : 0;
+        everyday += back ? 1 : 0;
+      }
+    });
+    expect(own).toBeGreaterThan(5);
+    expect(everyday).toBeGreaterThan(20);
   });
   it("lights its whole lane, with its cushion of cloud inside it", () => {
     const flat = nothing(),
@@ -194,6 +220,24 @@ describe("Thunder Snore", () => {
 });
 
 describe("Dream Tide", () => {
+  it("rolls in as one bank: its stretches meet, and none lies on another", () => {
+    for (const time of [8.6, 9.5, 10.9]) {
+      const placed = pictured(false, { boss, time }, (stage) =>
+        tideWarning(
+          stage,
+          warning("dream-tide", { startedAt: 8, at: 11, radius: 0 }),
+        ),
+      );
+      const along = named(placed, "bank-along"),
+        rows = [...new Set(along.map((p) => p.y))];
+      expect(rows).toHaveLength(2);
+      const row = along.filter((p) => p.y === rows[0]);
+      row.slice(1).forEach((p, i) => {
+        const long = 240 * p.scaleX * pictureOf(boss, "bank-along-0").cell[6];
+        expect(p.x - row[i].x).toBeCloseTo(long, 3);
+      });
+    }
+  });
   const events = [
     { id: 1, kind: "heal", color: TIDE_AWAKE_COLOR, x: 520, y: 620 },
   ];

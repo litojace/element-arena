@@ -25,9 +25,6 @@ const BREATH = 1,
   ROLLS = 1.25;
 /** How long a bolt is seen (s): one or two to a breath, never quicker. */
 const BOLT = 0.34;
-/** In how many steps the dark thins out toward the eye as it clears: each is
- * a wash over the whole court, so few. */
-const THINS = { low: 1, else: 3 };
 /** Where the heads of the storm stand: round the court, clear of its middle. */
 const HEADS = [
   [190, 170],
@@ -165,15 +162,13 @@ export function drawClears(stage: Stage, { age, warning }: Landing) {
   const eye = eyeOf(warning, Infinity),
     u = age / CLEARS_LIFE,
     out = 260 * easeOut(u);
-  // The dark draws back from the eye, with no edge to it any more.
-  const thins = stage.low ? THINS.low : THINS.else;
-  for (let i = 0; i < thins; i++)
-    shade(
-      stage,
-      { ...eye, radius: eye.radius + out * (0.15 + 0.4 * i) },
-      DREAM.night[0],
-      (0.46 / thins) * (1 - smooth(u * 1.5)),
-    );
+  // The dark draws back from the eye: one wash, its opening growing.
+  shade(
+    stage,
+    { ...eye, radius: eye.radius + out * 0.8 },
+    DREAM.night[0],
+    0.46 * (1 - smooth(u * 1.5)),
+  );
   const count = stage.low ? 6 : 12;
   for (let i = 0; i < count; i++) {
     const a = (i / count) * TAU + warning.id,

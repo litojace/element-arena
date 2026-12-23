@@ -1,7 +1,8 @@
 // Snoozaku's own trunk, grown as long as its lane: one tube of its violet
-// fur out of its face, thick at the root, ringed all along, its tip curled.
+// fur out of its face, as wide there as its muzzle and thinner all the way to
+// its curled tip.
 import type Phaser from "phaser";
-import { lendPart, type Root, rootOfPart } from "../../boss-lent-parts";
+import { isLent, lendPart, type Root, rootOfPart } from "../../boss-lent-parts";
 import { SNOOZAKU_FEET } from "../../boss-snoozaku";
 import { SNOOZAKU_TIP_LIGHT, SNOOZAKU_TRUNK } from "../../boss-snoozaku-rig";
 import { clamp, mix, smooth } from "../kit/motion";
@@ -17,21 +18,30 @@ export interface Lane {
   /** Half as wide as what it hits. */
   radius: number;
 }
-/** A place on its middle line, on the screen, and how thick it is there. */
-export interface Node {
+interface Point {
   x: number;
   y: number;
+}
+/** A place on its middle line, on the screen, and how thick it is there. */
+export interface Node extends Point {
   r: number;
+  /** How far clear of its face it is: 0 is its face still, 1 all trunk. */
+  out: number;
 }
 const NODES = 26;
 /** How long it is standing: a share of its lane. */
 const STANDS = 0.66;
-/** Its thickness at the root and at the tip: shares of the lane's half width. */
-const ROOT = 0.56,
-  TIP = 0.3;
-/** On its face it is as thick as its everyday trunk, and swells this soon (px). */
-const FACE = 15,
-  SWELLS = 55;
+/** Its thickness where it is widest, its muzzle, and at the tip (px). */
+const MUZZLE = 30,
+  TIP = 17;
+/** Its everyday trunk is as thick as this there (px): what it grows from. */
+const EVERYDAY = 15;
+/** Its middle is so much lower on the face than the everyday trunk's (px). */
+const LOWER = 11;
+/** Over so much of its length it turns from face to trunk (px). */
+const LEAVES = 46;
+/** Less of it than this is no longer than its everyday trunk, which it is then. */
+const LENDS = 0.12;
 /** From here on (a share of its length) its end curls. */
 const CURLS = 0.7;
 /** Where it leaves the floor for its face: the last of its length (px). */
@@ -66,8 +76,10 @@ export function trunkLine(
     dy = lane.ty - lane.y,
     long = Math.hypot(dx, dy) || 1,
     side = dx < 0 ? -1 : 1,
-    step = (long * STANDS * grown) / (NODES - 1);
-  let { x, y } = root;
+    step = (long * STANDS * grown) / (NODES - 1),
+    full = smooth((grown - LENDS) / 0.3),
+    from = { x: root.x, y: root.y + LOWER * full };
+  let { x, y } = from;
   return Array.from({ length: NODES }, (_, i) => {
     const s = i / (NODES - 1),
       curl = clamp((s - CURLS) / (1 - CURLS)),
@@ -83,12 +95,12 @@ export function trunkLine(
       hook = curl ** 2 * lane.radius * 0.42,
       lies = {
         x: mix(
-          root.x + (dx / long) * along,
+          from.x + (dx / long) * along,
           lane.x + (dx / long) * along,
           down,
         ),
         y: mix(
-          root.y + (dy / long) * along,
+          from.y + (dy / long) * along,
           lane.y + (dy / long) * along,
           down,
         ),
@@ -96,55 +108,55 @@ export function trunkLine(
     return {
       x: mix(x, lies.x - (dy / long) * hook, fallen),
       y: mix(y, lies.y + (dx / long) * hook, fallen),
-      r:
-        mix(
-          FACE,
-          lane.radius * mix(ROOT, TIP, smooth(s * 1.15)) * mix(1, 1.18, fallen),
-          smooth(along / SWELLS),
-        ) * smooth(grown * 5),
+      r: mix(MUZZLE, TIP, s) * mix(EVERYDAY / MUZZLE, 1, full),
+      out: smooth((s * step * (NODES - 1)) / LEAVES),
     };
   });
 }
-/** The outline of a tube round `line`: its tip round, or cut off with the root. */
-function tube(
-  line: readonly Node[],
-  thick: number,
-  shift: number,
-  tipped: boolean,
-) {
-  const left: Node[] = [],
-    right: Node[] = [];
-  let way = 0;
+/**
+ * The outline of a tube round `line`, round at its root and at its tip (or cut
+ * off there). Each place is moved toward the light by `shift` of its size.
+ */
+function tube(line: readonly (Node & { shift: number })[], tipped: boolean) {
+  const left: Point[] = [],
+    right: Point[] = [],
+    ways = line.map((_, i) => {
+      const a = line[Math.max(0, i - 1)],
+        b = line[Math.min(line.length - 1, i + 1)];
+      return Math.atan2(b.y - a.y, b.x - a.x);
+    }),
+    at = ({ x, y, r, shift }: (typeof line)[number], way: number) => ({
+      x: x + LIGHT.x * r * shift + Math.cos(way) * r,
+      y: y + LIGHT.y * r * shift + Math.sin(way) * r,
+    }),
+    /** Half a turn round one end, from this side to the other. */
+    end = (n: (typeof line)[number], way: number) =>
+      Array.from({ length: 7 }, (_, i) =>
+        at(n, way - Math.PI / 2 + ((i + 1) / 8) * Math.PI),
+      );
   line.forEach((n, i) => {
-    const a = line[Math.max(0, i - 1)],
-      b = line[Math.min(line.length - 1, i + 1)];
-    way = Math.atan2(b.y - a.y, b.x - a.x);
-    const r = n.r * thick,
-      x = n.x + LIGHT.x * n.r * shift,
-      y = n.y + LIGHT.y * n.r * shift;
-    left.push({ x: x + Math.sin(way) * r, y: y - Math.cos(way) * r, r });
-    right.push({ x: x - Math.sin(way) * r, y: y + Math.cos(way) * r, r });
+    left.push(at(n, ways[i] - Math.PI / 2));
+    right.unshift(at(n, ways[i] + Math.PI / 2));
   });
-  const tip = line[line.length - 1],
-    r = tip.r * thick,
-    cap = Array.from({ length: tipped ? 7 : 0 }, (_, i) => {
-      const a = way - Math.PI / 2 + ((i + 1) / 8) * Math.PI;
-      return {
-        x: tip.x + LIGHT.x * tip.r * shift + Math.cos(a) * r,
-        y: tip.y + LIGHT.y * tip.r * shift + Math.sin(a) * r,
-      };
-    });
-  return [...left, ...cap, ...right.reverse()];
+  const last = line.length - 1;
+  return [
+    ...left,
+    ...(tipped ? end(line[last], ways[last]) : []),
+    ...right,
+    ...end(line[0], ways[0] + Math.PI),
+  ];
 }
-/** One soft ring across it, bowed toward the tip. */
-function ring(g: Phaser.GameObjects.Graphics, a: Node, b: Node, alpha: number) {
-  const way = Math.atan2(b.y - a.y, b.x - a.x);
-  g.lineStyle(2.4, DREAM.fur[0], alpha).beginPath();
-  for (let i = 0; i <= 6; i++) {
-    const across = (i / 6) * 2 - 1,
+/** A soft fold across its lit side, bowed toward the tip. */
+function fold(g: Phaser.GameObjects.Graphics, a: Node, b: Node) {
+  const way = Math.atan2(b.y - a.y, b.x - a.x),
+    // Which of its two sides the light is on.
+    lit = -Math.sin(way) * LIGHT.x + Math.cos(way) * LIGHT.y > 0 ? 1 : -1;
+  g.lineStyle(2, DREAM.fur[0], 0.32 * a.out).beginPath();
+  for (let i = 0; i <= 5; i++) {
+    const across = lit * mix(0.9, -0.05, i / 5),
       bow = 0.3 * (1 - across ** 2),
-      x = a.x + a.r * (Math.cos(way) * bow - Math.sin(way) * across * 0.93),
-      y = a.y + a.r * (Math.sin(way) * bow + Math.cos(way) * across * 0.93);
+      x = a.x + a.r * (Math.cos(way) * bow - Math.sin(way) * across),
+      y = a.y + a.r * (Math.sin(way) * bow + Math.cos(way) * across);
     if (i) g.lineTo(x, y);
     else g.moveTo(x, y);
   }
@@ -159,21 +171,33 @@ function paint(
 ) {
   const line = whole.slice(0, shown),
     tipped = shown === whole.length,
-    inked = line.map((n) => ({ ...n, r: n.r + 2.6 })),
-    body = (color: number, thick: number, shift: number, alpha = 1) =>
-      g
-        .fillStyle(color, alpha)
-        .fillPoints(tube(line, thick, shift, tipped), true);
-  g.fillStyle(DREAM.line, 1).fillPoints(tube(inked, 1, 0, tipped), true);
-  body(DREAM.fur[0], 1, 0);
-  body(DREAM.fur[1], 0.82, 0.18);
-  if (!low) body(DREAM.fur[2], 0.3, 0.46, 0.6);
-  for (
-    let i = 4;
-    i < Math.min(line.length - 1, whole.length - 3);
-    i += low ? 4 : 2
-  )
-    ring(g, line[i], line[i + 1], 0.5);
+    /** One color of it. On its face it is the face's own: no line, no shade. */
+    body = (
+      color: number,
+      part: (n: Node) => { r: number; shift?: number },
+      alpha = 1,
+    ) =>
+      g.fillStyle(color, alpha).fillPoints(
+        tube(
+          line.map((n) => ({ ...n, shift: 0, ...part(n) })),
+          tipped,
+        ),
+        true,
+      );
+  body(DREAM.line, ({ r, out }) => ({ r: r + 2.6 * out }));
+  body(DREAM.fur[0], ({ r }) => ({ r }));
+  body(DREAM.fur[1], ({ r, out }) => ({
+    r: r * mix(1, 0.82, out),
+    shift: 0.18 * out,
+  }));
+  if (!low)
+    body(
+      DREAM.fur[2],
+      ({ r, out }) => ({ r: r * 0.28 * out, shift: 0.46 * out }),
+      0.5,
+    );
+  const last = Math.min(line.length - 1, whole.length - 4);
+  for (let i = 7; i < last; i += low ? 6 : 4) fold(g, line[i], line[i + 1]);
   if (!tipped) return;
   // The rosy end of it.
   const tip = line[line.length - 1];
@@ -182,8 +206,6 @@ function paint(
     .fillCircle(tip.x - tip.r * 0.22, tip.y, tip.r * 0.13)
     .fillCircle(tip.x + tip.r * 0.22, tip.y, tip.r * 0.13);
 }
-/** Less of it than this is no longer than its everyday trunk, which it is then. */
-const LENDS = 0.12;
 /** The trunk over its lane: out of its face, `grown` so far and `fallen` so far. */
 export function drawTrunk(
   stage: Stage,
@@ -191,27 +213,32 @@ export function drawTrunk(
   grown: number,
   fallen: number,
 ) {
-  if (grown <= LENDS) return;
   const { scene } = stage.fx,
-    root = rootOf(stage),
+    lends = grown > LENDS;
+  // The frame it gives its place back, the everyday one is still put away: it
+  // is drawn that once more, so there is never a frame without a trunk.
+  if (!lends && !isLent(scene, SNOOZAKU_TRUNK)) return;
+  const root = rootOf(stage),
     line = trunkLine(
       root,
       lane,
-      grown,
+      Math.max(grown, LENDS),
       fallen,
       0.05 * Math.sin(stage.sway * 9),
     ),
     // In front of its face, or behind its head when it looks away.
     ground = stage.boss.y + SNOOZAKU_FEET + (root.behind ? -14 : 6);
   // It is its own trunk that grew: there is only ever one.
-  for (const part of [SNOOZAKU_TRUNK, SNOOZAKU_TIP_LIGHT])
-    lendPart(scene, part);
+  if (lends)
+    for (const part of [SNOOZAKU_TRUNK, SNOOZAKU_TIP_LIGHT])
+      lendPart(scene, part);
   if (fallen < 1) return stage.stand(ground, (g) => paint(g, line, stage.low));
   // Fallen, it lies on the floor, under whoever it struck, and comes up over
   // its own face at the root.
   paint(stage.fx.floorSolid, line, stage.low);
   const long = Math.hypot(lane.tx - lane.x, lane.ty - lane.y) || 1,
-    over = Math.ceil((LIFTS / (long * grown)) * (NODES - 1)) + 1;
+    over =
+      Math.ceil((LIFTS / (long * Math.max(grown, LENDS))) * (NODES - 1)) + 1;
   if (!root.behind)
     stage.stand(ground, (g) =>
       paint(g, line, stage.low, Math.min(over, line.length)),

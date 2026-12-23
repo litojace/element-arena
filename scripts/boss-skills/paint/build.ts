@@ -8,7 +8,7 @@ import { Sculptor, type Sculpture } from "./sculptor";
 import { laySheet, type Loose } from "./sheet";
 import { bubble, cell } from "./bubbles";
 import { geyser, shore, whirl, wisp } from "./lagoon";
-import { head, poof, puff } from "./dream-clouds";
+import { banks, head, poof, puff } from "./dream-clouds";
 import { down, dream, note, sheep, star, zee } from "./dream-things";
 import { ghost, kitten, mitt, reach } from "./ink-paws";
 import {
@@ -111,6 +111,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [puff, 1.4],
     [poof, 1.1],
     [head, 1.2],
+    ...banks.map((b): [Sculpture, number] => [b, 1.2]),
     [note, 1.6],
     [zee, 1.3],
     [star, 1.5],

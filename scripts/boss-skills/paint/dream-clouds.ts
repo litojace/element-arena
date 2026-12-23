@@ -72,3 +72,42 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){float r,mark=0.;
  c=mix(mix(c,LOW,.55),c,smoothstep(2.,46.,p.z));
  return vec4(mix(c,MID,mark*.8),1.);}`,
 };
+
+/** How long a stretch of the bank is before it repeats, and how wide (px). */
+const STRETCH = 240,
+  BANK = 104;
+/**
+ * The bank of the Dream Tide: one long cloud, its heads run into each other.
+ * Every stretch goes on into the next, along the court or down it.
+ */
+const bank = (way: "along" | "down"): Sculpture => ({
+  name: `bank-${way}`,
+  width: way === "along" ? STRETCH : BANK + 12,
+  height: way === "along" ? BANK + 32 : STRETCH,
+  ax: way === "along" ? 0 : BANK / 2 + 6,
+  ay: way === "along" ? BANK / 2 + 28 : 0,
+  ink: LINE,
+  inkWidth: 1.7,
+  endless: true,
+  frames: [{ t: 0, seed: way === "along" ? 1 : 2 }],
+  form: `${DREAM}
+const float LONG=${STRETCH}.;
+/** Five great heads down its middle, and ten small ones along its two sides. */
+const int HEADS=15;
+vec3 at(int i,out float r){float f=float(i),w=h31(vec3(f,uSeed,8.)),v=h31(vec3(f,uSeed,3.));
+ bool great=i<5;float side=mod(f,2.)*2.-1.;
+ r=great?26.+8.*w:17.+11.*w;
+ float off=great?(v-.5)*22.:side*(${BANK / 2}.-r-1.-5.*v),
+  on=great?(f+.5+.5*(v-.5))/5.*LONG:(f-5.+.5+.5*(w-.5))/10.*LONG;
+ return ${way === "along" ? "vec3(on,off,great?18.:r*.55)" : "vec3(off,on,great?18.:r*.55)"};}
+vec3 again(float k){return ${way === "along" ? "vec3(k*LONG,0.,0.)" : "vec3(0.,k*LONG,0.)"};}
+float map(vec3 p){float r,d=length(vec2(${way === "along" ? "p.y" : "p.x"},p.z-6.))-20.;gId=1.;
+ for(int i=0;i<HEADS;i++){vec3 c=at(i,r);
+  for(int k=-1;k<=1;k++)d=smin(d,length(even(p-c-again(float(k))))-r,7.);}
+ return max(d*.8,-p.z);}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){float r,mark=0.;
+ for(int i=0;i<HEADS;i+=2){vec3 c=at(i,r);
+  for(int k=-1;k<=1;k++){vec3 o=c+again(float(k));if(length(even(p-o))<r+1.5)mark=max(mark,curl(p,o,r*.72));}}
+ return vec4(mix(cotton(n,vec3(1.)),MID,mark*.8),1.);}`,
+});
+export const banks = [bank("along"), bank("down")];
