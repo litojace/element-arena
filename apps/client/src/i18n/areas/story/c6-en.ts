@@ -92,7 +92,7 @@ export const storyC6 = {
   "story.ch6.canyon.butterfingers":
     "OOPS! BUTTERFINGERS! OH WAIT! I DON'T HAVE FINGERS!",
   "story.ch6.canyon.twoEchoes":
-    "And two Echoes are playing in it. You know, the ones our tussles leave behind.",
+    "And two Echoes are playing in it. You know, the copies our tussles leave.",
   "story.ch6.canyon.clearThemOut":
     "Help me clear them out. Then I'm yelling at the sky.",
   "story.ch6.canyon.niceDodging": "HAH! Nice dodging! Or was that a dance?",

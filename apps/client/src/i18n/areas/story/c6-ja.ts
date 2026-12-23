@@ -76,7 +76,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.canyon.butterfingers":
     "おっと！手がすべった！あ、そっか！手、ないんだった！",
   "story.ch6.canyon.twoEchoes":
-    "しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るやつ。",
+    "しかもエコーがふたり遊んでる。ほら、手合わせのあとに残る分身。",
   "story.ch6.canyon.clearThemOut":
     "追い出すの、手伝って。そのあと空に文句を言ってやる。",
   "story.ch6.canyon.niceDodging":
