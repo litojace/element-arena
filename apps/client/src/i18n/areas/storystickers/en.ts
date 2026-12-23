@@ -12,6 +12,10 @@ export const storystickers = {
   "storystickers.done": "Done",
   "storystickers.picked": "{n} of {max} for battle",
   "storystickers.kind": "Stickers",
+  // A pack that gives the story's end away, to whoever hasn't finished it.
+  "storystickers.secret": "A secret",
+  "storystickers.secret.text":
+    "Finish the story and it shows itself. No peeking",
   // What each sticker says, for a screen reader (stickers.ts, by id).
   "storystickers.face.c1-hmph": "Cragmuff: Hmph",
   "storystickers.face.c1-nap": "Terradon: Nap time",
@@ -29,6 +33,10 @@ export const storystickers = {
   "storystickers.face.c4-mochi": "Astrabun: Mochi?",
   "storystickers.face.c4-surprise": "Mystowl: What?!",
   "storystickers.face.c4-help": "Astrabun: Help",
+  "storystickers.face.finale-note": "Fawnfare: DO!",
+  "storystickers.face.finale-hug": "Cragmuff and Fawnfare: Big hug",
+  "storystickers.face.finale-hic": "Fawnfare: Hic",
+  "storystickers.face.finale-bump": "Fawnfare: Bring it on",
   // The packs as prizes (STICKER_PACKS, by item id; English is the data's).
   "storystickers.pack.stickers-c1": "Stonewool stickers",
   "storystickers.pack.stickers-c1.text":
@@ -42,4 +50,7 @@ export const storystickers = {
   "storystickers.pack.stickers-c4": "Dreamy stickers",
   "storystickers.pack.stickers-c4.text":
     "Four faces from chapter 4's comic, for chat, battles and the Plaza. Snack included, nap optional",
+  "storystickers.pack.stickers-finale": "High Note stickers",
+  "storystickers.pack.stickers-finale.text":
+    "Four faces from the finale's comic, for chat, battles and the Plaza. You know who. No spoilers",
 };

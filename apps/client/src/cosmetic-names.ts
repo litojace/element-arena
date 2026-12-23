@@ -34,6 +34,7 @@ import {
   type SeasonTheme,
 } from "../../../packages/shared/src/journey";
 import { stickerPack } from "../../../packages/shared/src/stickers";
+import { packName, packText } from "./story/stickers/pack-view";
 import {
   PETS,
   PET_SKIN_BY_ID,
@@ -179,7 +180,7 @@ export function titleName(name: string): string {
  */
 export function cosmeticName(id: string): string | undefined {
   const pack = stickerPack(id);
-  if (pack) return translated(`storystickers.pack.${id}`, pack.name);
+  if (pack) return packName(pack);
   const skin = CHAMPION_SKIN_BY_ID[id];
   if (skin) return skinName(skin);
   const look = LOOK_ITEM_BY_ID[id];
@@ -196,8 +197,7 @@ export function cosmeticName(id: string): string | undefined {
 /** Any item's line by id, as cosmeticName(). */
 export function cosmeticText(id: string): string | undefined {
   const pack = stickerPack(id);
-  if (pack)
-    return translated(`storystickers.pack.${id}.text`, pack.description);
+  if (pack) return packText(pack);
   const skin = CHAMPION_SKIN_BY_ID[id];
   if (skin) return skinText(skin);
   const look = LOOK_ITEM_BY_ID[id];

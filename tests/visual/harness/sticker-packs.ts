@@ -4,20 +4,40 @@
 import { STICKER_PACKS } from "../../../packages/shared/src/stickers";
 import { t } from "../../../apps/client/src/i18n";
 import { openItemPreview } from "../../../apps/client/src/item-preview";
+import { noteStoryState } from "../../../apps/client/src/story/finished-chapters";
 import { prizePreview } from "../../../apps/client/src/story/world/reward-view";
 
 export function openPack(item: string) {
-  const at = STICKER_PACKS.findIndex((pack) => pack.item === item);
-  if (at < 0) throw new Error(`no sticker pack "${item}"`);
+  const pack = STICKER_PACKS.find((pack) => pack.item === item);
+  if (!pack) throw new Error(`no sticker pack "${item}"`);
   openItemPreview(
     prizePreview(
       { item },
       { kind: "chest", stars: 6, claimed: false },
       t("storymap.chapter", {
-        n: at + 1,
+        // "c4" is chapter 4; the finale, the eighth.
+        n: Number(pack.chapter.slice(1)) || 8,
         element: t("fighters.element.earth"),
       }),
       "terradon",
     ),
   );
 }
+
+/** The finale finished while the game is open, as its last win tells it. */
+export const finishFinale = () =>
+  noteStoryState({
+    content: 1,
+    chapters: [
+      {
+        id: "finale",
+        open: true,
+        done: true,
+        stars: 3,
+        stages: [],
+        chests: [],
+      },
+    ],
+    needsUpdate: [],
+    upcoming: [],
+  });

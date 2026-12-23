@@ -19,6 +19,22 @@ import {
   paintInkAtlas,
   type InkPose,
 } from "../../../boss-inkpurr";
+import {
+  lumiwickPlacements,
+  lumiwickPose,
+  type LumiPose,
+} from "../../../boss-lumiwick";
+import {
+  lumiwickPieces,
+  paintLumiwickPiece,
+} from "../../../boss-lumiwick-paint";
+import {
+  prismellPlacements,
+  prismellPose,
+  prismellRestCue,
+  type PrismellPose,
+} from "../../../boss-prismell";
+import { paintPrismellPieces } from "../../../boss-prismell-paint";
 import { buildAtlas as snoozakuAtlas } from "../../../boss-snoozaku-art";
 import {
   snoozakuPlacements,
@@ -32,6 +48,13 @@ import {
   tidelotlPlacements,
   type LotlPose,
 } from "../../../boss-tidelotl";
+import {
+  twinIdle,
+  twinPlacements,
+  twinsPieces,
+  type TwinIndex,
+  type TwinPose,
+} from "../../../boss-vector-twins";
 
 /** What each Keeper's sticker may set on top of its resting pose. */
 export interface KeeperPoses {
@@ -39,6 +62,11 @@ export interface KeeperPoses {
   tidewyrm: LotlPose;
   gloomshade: InkPose;
   somnara: SnoozakuPose;
+  prismatail: PrismellPose;
+  emberwing: LumiPose;
+  /** The Storm Twins, one at a time. */
+  fizz: TwinPose;
+  crackle: TwinPose;
 }
 export type KeeperWithFigure = keyof KeeperPoses;
 
@@ -75,21 +103,29 @@ const once = <T>(make: () => T) => {
   return () => (made ??= make());
 };
 
+/** A canvas a piece, each painted when first asked for. */
+const eachPainted = (paint: (piece: string) => PieceArt | undefined) => () => {
+  const painted = new Map<string, PieceArt | undefined>();
+  return (piece: string) => {
+    if (!painted.has(piece)) painted.set(piece, paint(piece));
+    return painted.get(piece);
+  };
+};
+
 /** Cragmuff's and Snoozaku's atlas: one page, a box and origin a piece. */
 interface PagedAtlas {
   pages: HTMLCanvasElement[];
   pieces: Record<
     string,
-    | {
-        sx: number;
-        sy: number;
-        w: number;
-        h: number;
-        q: number;
-        ox: number;
-        oy: number;
-      }
-    | null
+    {
+      sx: number;
+      sy: number;
+      w: number;
+      h: number;
+      q: number;
+      ox: number;
+      oy: number;
+    } | null
   >;
 }
 const fromPages = (atlas: PagedAtlas) => (piece: string) => {
@@ -107,6 +143,38 @@ const fromPages = (atlas: PagedAtlas) => (piece: string) => {
       }
     : undefined;
 };
+
+/** Pixels a rig unit, for a Keeper painted here and not by its fight. */
+const DENSITY = 3;
+
+const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
+  place: (pose, facing) =>
+    twinPlacements(
+      { ...twinIdle(index, 0, 1, true), glow: 0, ...pose },
+      (facing * Math.PI) / 4,
+      index,
+    ).placements,
+  art: once(
+    eachPainted((name) => {
+      const piece = twinsPieces(1).find((p) => p.name === name);
+      if (!piece) return undefined;
+      const canvas = document.createElement("canvas");
+      const w = (canvas.width = Math.ceil(piece.w * DENSITY)),
+        h = (canvas.height = Math.ceil(piece.h * DENSITY));
+      piece.draw(canvas.getContext("2d")!, DENSITY);
+      return {
+        canvas,
+        x: 0,
+        y: 0,
+        w,
+        h,
+        q: DENSITY,
+        ox: piece.ox * piece.w * DENSITY,
+        oy: piece.oy * piece.h * DENSITY,
+      };
+    }),
+  ),
+});
 
 const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
   grumblecrag: {
@@ -234,10 +302,77 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
     },
     art: once(() => fromPages(snoozakuAtlas(1) as PagedAtlas)),
   },
+  prismatail: {
+    place(pose, facing) {
+      const { images, glows } = prismellPlacements(
+        { ...prismellPose(prismellRestCue()), ...pose },
+        facing,
+        1,
+      );
+      return [...images, ...glows];
+    },
+    art: once(
+      eachPainted((name) => {
+        const p = paintPrismellPieces([name], DENSITY)[name];
+        return p && { ...p, ox: p.ox * p.q, oy: p.oy * p.q };
+      }),
+    ),
+  },
+  emberwing: {
+    place(pose, facing) {
+      const rest = lumiwickPose({
+        clock: 1.3,
+        phase: 1,
+        reduced: true,
+        flight: 1,
+        windup: 0,
+        castAge: 99,
+        exposed: false,
+        groundAge: 99,
+        takeoffAge: 99,
+        stagger: false,
+        hurt: 0,
+        dead: false,
+        deadAge: 0,
+        roarAge: 99,
+      });
+      return lumiwickPlacements({ ...rest, ...pose }, facing).placements.map(
+        ({ add, ...p }) => ({ ...p, glow: add }),
+      );
+    },
+    art: once(
+      eachPainted((name) => {
+        const piece = lumiwickPieces().find((p) => p.name === name);
+        const p = piece && paintLumiwickPiece(piece, 2, true);
+        return p && { ...p, x: 0, y: 0 };
+      }),
+    ),
+  },
+  fizz: twin(0),
+  crackle: twin(1),
 };
 
 /** Pieces the fight lays on its floor or in its air, not on the Keeper. */
 const NOT_THE_KEEPER = /shadow|puddle|melt|ripple|wake|foam|wisp|caustic/i;
+
+/** Put one piece on `ctx`, `scale` canvas pixels a rig unit. */
+function stamp(
+  ctx: CanvasRenderingContext2D,
+  a: PieceArt,
+  p: Omit<Placed, "piece">,
+  x: number,
+  y: number,
+  scale: number,
+) {
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+  if (p.glow) ctx.globalCompositeOperation = "lighter";
+  ctx.translate(x + p.x * scale, y + p.y * scale);
+  ctx.rotate(p.rot);
+  ctx.scale((p.sx * scale) / a.q, (p.sy * scale) / a.q);
+  ctx.drawImage(a.canvas, a.x, a.y, a.w, a.h, -a.ox, -a.oy, a.w, a.h);
+  ctx.restore();
+}
 
 /**
  * Draw a Keeper on `ctx` with its floor point at (x, y), `scale` canvas
@@ -261,16 +396,29 @@ export function drawKeeper<K extends KeeperWithFigure>(
     if (NOT_THE_KEEPER.test(p.piece)) continue;
     const a = art(p.piece);
     if (!a) continue;
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha * alpha));
-    if (p.glow) ctx.globalCompositeOperation = "lighter";
-    ctx.translate(x + p.x * scale, y + p.y * scale);
-    ctx.rotate(p.rot);
-    ctx.scale((p.sx * scale) / a.q, (p.sy * scale) / a.q);
-    ctx.drawImage(a.canvas, a.x, a.y, a.w, a.h, -a.ox, -a.oy, a.w, a.h);
-    ctx.restore();
+    stamp(ctx, a, { ...p, alpha: p.alpha * alpha }, x, y, scale);
     drawn++;
   }
   if (!drawn)
-    throw new Error(`keeper-figure: ${keeper} drew no piece (facing ${facing})`);
+    throw new Error(
+      `keeper-figure: ${keeper} drew no piece (facing ${facing})`,
+    );
+}
+
+/**
+ * One piece of a Keeper by itself (a foreleg round a friend), its joint at
+ * (x, y), turned by `rot`.
+ */
+export function drawKeeperPiece(
+  ctx: CanvasRenderingContext2D,
+  keeper: KeeperWithFigure,
+  piece: string,
+  x: number,
+  y: number,
+  rot: number,
+  scale: number,
+) {
+  const a = KEEPERS[keeper].art()(piece);
+  if (!a) throw new Error(`keeper-figure: ${keeper} has no piece "${piece}"`);
+  stamp(ctx, a, { x: 0, y: 0, rot, sx: 1, sy: 1, alpha: 1 }, x, y, scale);
 }

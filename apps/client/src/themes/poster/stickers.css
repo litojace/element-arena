@@ -186,7 +186,7 @@
   transform: none;
 }
 
-/* ── a chapter's pack as a prize: its four faces ── */
+/* ── a chapter's pack as a prize: its four faces, or "?" while secret ── */
 :root[data-ui="poster"] .sticker-pack {
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
@@ -196,4 +196,14 @@
 :root[data-ui="poster"] .item-preview .ip-art > .sticker-pack {
   width: 86%;
   height: 86%;
+}
+/* One it may not show yet (secret-packs.ts): a question mark its own height. */
+:root[data-ui="poster"] .sticker-pack.is-secret {
+  grid-template-columns: 1fr;
+  place-items: center;
+  container-type: size;
+}
+:root[data-ui="poster"] .sticker-pack.is-secret > b {
+  color: var(--paper);
+  font: 400 72cqh / 1 var(--font-display);
 }

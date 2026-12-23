@@ -40,6 +40,7 @@ import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
 import { esc, price, shardPrice, tag } from "../ui/components";
 import { lowGraphics } from "../graphics-quality";
+import { noteStageWon } from "./finished-chapters";
 import { keeperHolding } from "./keeper-phase";
 import type { CueId } from "../sfx-recipes";
 import { goalText } from "./story-goal-words";
@@ -68,6 +69,7 @@ export function noteStoryResult(code: string | undefined, data: unknown) {
     return false;
   }
   latest = { code, result: parsed.data };
+  if (parsed.data.recorded) noteStageWon(parsed.data.stageId);
   for (const check of [...saveWaiters]) check();
   return true;
 }

@@ -2,7 +2,7 @@ import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import { stickerPack } from "../../../packages/shared/src/stickers";
-import { stickerMarkup } from "./story/stickers/sticker-view";
+import { packPicture } from "./story/stickers/pack-view";
 import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
 
 /**
@@ -14,8 +14,7 @@ import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
  */
 export function cosmeticPicture(id: string, stars = 0) {
   const pack = stickerPack(id);
-  if (pack)
-    return `<span class="sticker-pack" aria-hidden="true">${pack.stickers.map((s) => stickerMarkup(s.id)).join("")}</span>`;
+  if (pack) return packPicture(pack);
   const item =
     LOOK_ITEM_BY_ID[id] ??
     RAID_COSMETICS[id as keyof typeof RAID_COSMETICS] ??

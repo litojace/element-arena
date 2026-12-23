@@ -113,6 +113,8 @@ export interface ChatView {
   openMail(): void;
   /** Put the hub button at this spot (px from the top left). */
   placeButton(x: number, y: number): void;
+  /** Draw the lines and stickers again: what this player may see changed. */
+  redraw(): void;
   isOpen(): boolean;
   close(): void;
 }
@@ -980,6 +982,11 @@ export function mountChat(hooks: ChatHooks): ChatView {
     placeButton(x, y) {
       button.style.setProperty("--chat-x", `${Math.round(x)}px`);
       button.style.setProperty("--chat-y", `${Math.round(y)}px`);
+    },
+    redraw: () => {
+      if (drawer.hidden) return;
+      renderLines();
+      renderForm();
     },
     isOpen: () => !drawer.hidden,
     close: () => setOpen(false),

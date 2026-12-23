@@ -8,6 +8,9 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.done": "Xong",
   "storystickers.picked": "{n}/{max} cái vào trận",
   "storystickers.kind": "Sticker",
+  "storystickers.secret": "Bí mật",
+  "storystickers.secret.text":
+    "Phá đảo cốt truyện là nó tự lộ diện. Không được nhìn trộm",
   "storystickers.face.c1-hmph": "Cragmuff: Hừ",
   "storystickers.face.c1-nap": "Terradon: Tới giờ ngủ",
   "storystickers.face.c1-hello": "Wombolder: Hế lô!",
@@ -24,6 +27,10 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-mochi": "Astrabun: Mochi không?",
   "storystickers.face.c4-surprise": "Mystowl: Hả?!",
   "storystickers.face.c4-help": "Astrabun: Cứu",
+  "storystickers.face.finale-note": "Fawnfare: ĐÔ!",
+  "storystickers.face.finale-hug": "Cragmuff và Fawnfare: Ôm cái nào",
+  "storystickers.face.finale-hic": "Fawnfare: Hức",
+  "storystickers.face.finale-bump": "Fawnfare: Nhào vô",
   "storystickers.pack.stickers-c1": "Sticker Len Đá",
   "storystickers.pack.stickers-c1.text":
     "Bốn gương mặt từ truyện chương 1, dùng khi chat, trong trận và ở Plaza. Tiếng hừ tặng kèm",
@@ -36,5 +43,8 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-c4": "Sticker Mơ Màng",
   "storystickers.pack.stickers-c4.text":
     "Bốn gương mặt từ truyện chương 4, dùng khi chat, trong trận và ở Plaza. Có kèm đồ ăn vặt, ngủ thì tuỳ",
+  "storystickers.pack.stickers-finale": "Sticker Nốt Cao",
+  "storystickers.pack.stickers-finale.text":
+    "Bốn gương mặt từ truyện chương cuối, dùng khi chat, trong trận và ở Plaza. Biết là ai rồi đó. Cấm spoil",
 };
 export default lines;

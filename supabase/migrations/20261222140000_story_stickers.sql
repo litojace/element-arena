@@ -14,7 +14,8 @@ insert into public.arena_shop_items(id, kind, slot, name, rarity, collection, pr
   ('stickers-c1', 'look', null, 'Stonewool stickers', 'rare', null, 0, false),
   ('stickers-c2', 'look', null, 'Low Tide stickers', 'rare', null, 0, false),
   ('stickers-c3', 'look', null, 'Lantern Yard stickers', 'rare', null, 0, false),
-  ('stickers-c4', 'look', null, 'Dreamy stickers', 'rare', null, 0, false)
+  ('stickers-c4', 'look', null, 'Dreamy stickers', 'rare', null, 0, false),
+  ('stickers-finale', 'look', null, 'High Note stickers', 'rare', null, 0, false)
 on conflict (id) do update set kind = excluded.kind, slot = null, name = excluded.name,
   rarity = excluded.rarity, collection = null, price = 0, active = false;
 

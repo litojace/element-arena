@@ -12,9 +12,13 @@ import {
   type Figure,
   type Pose,
 } from "./champion-figure";
+import { HUM } from "../../fawnfare/dress";
 import { STICKER_MARGIN, STICKER_SIZE } from "./die-cut";
+import { fawnFigure, type FawnOrder } from "./fawn-figure";
+import { hush } from "./fawn-hush";
 import {
   drawKeeper,
+  drawKeeperPiece,
   type KeeperPoses,
   type KeeperWithFigure,
 } from "./keeper-figure";
@@ -38,7 +42,7 @@ interface ChampionPlace extends Cut {
   top: number;
   w: number;
 }
-/** A Keeper: where its floor point stands, and sticker units a rig unit. */
+/** A Keeper or Fawnfare: where its floor point stands, and sticker units a rig unit. */
 interface KeeperPlace extends Cut {
   x: number;
   y: number;
@@ -99,11 +103,22 @@ function keeper<K extends KeeperWithFigure>(
   );
 }
 
+function fawn(c: Ctx, f: Figure, p: KeeperPlace) {
+  withCut(c, p, p.x, p.y, () => {
+    c.translate(p.x, p.y);
+    c.scale(p.scale, p.scale);
+    c.imageSmoothingQuality = "high";
+    c.drawImage(f.picture, f.left, f.top, f.width, f.height);
+  });
+}
+
 export interface StickerArt {
   /** The champion poses it needs, painted before it is drawn. */
   poses?: readonly Pose[];
   /** A champion it draws its own eyes on; its picture comes after the poses. */
   eyeless?: CharacterId;
+  /** Fawnfare, in this pose; its picture comes last. */
+  fawn?: FawnOrder;
   draw(c: Ctx, figures: Figure[]): void;
 }
 
@@ -268,6 +283,83 @@ export const STICKER_ART: Record<string, StickerArt> = {
       marks.shakes(c, 210, 168, 40, 1);
     },
   },
+
+  /* ---- The finale: Fawnfare (only for who finished it: `secret`) ---- */
+  "finale-note": {
+    fawn: {
+      stage: "tuned",
+      move: "sit",
+      facing: "down",
+      expression: "happy",
+    },
+    draw(c, [fawnfare]) {
+      fawn(c, fawnfare, { x: 122, y: 258, scale: 1.56, bust: 240 });
+      marks.note(c, 200, 80, 54, HUM, 0.1);
+    },
+  },
+  "finale-hug": {
+    fawn: {
+      stage: "tuned",
+      move: "sit",
+      facing: "down",
+      expression: "happy",
+      eyes: "humming",
+      // Cragmuff's foreleg is round it there.
+      without: ["legForeL"],
+      // Its head laid on the wool, the buds clear of his chin.
+      adjust(pose) {
+        pose.head = { dx: -9, dy: 5, rot: -0.34 };
+        pose.fork = 0.62;
+      },
+    },
+    draw(c, [fawnfare]) {
+      const wool = { expr: "closed", mouth: "smile" };
+      keeper(c, "grumblecrag", wool, 0, {
+        x: 104,
+        y: 224,
+        scale: 1.04,
+        round: true,
+      });
+      fawn(c, fawnfare, { x: 174, y: 264, scale: 1.1, round: true });
+      withCut(c, { round: true }, 0, 0, () =>
+        drawKeeperPiece(c, "grumblecrag", "leg_0_0", 88, 210, -1.32, 1.2),
+      );
+      marks.heart(c, 208, 54, 22, 0.15);
+    },
+  },
+  "finale-hic": {
+    fawn: {
+      stage: "newborn",
+      move: "sit",
+      facing: "down",
+      expression: "scared",
+      without: ["legForeR", "mouth", "cheeks"],
+    },
+    draw(c, [fawnfare]) {
+      fawn(c, fawnfare, { x: 128, y: 262, scale: 1.68, bust: 240 });
+      hush(c, 128, 165);
+      marks.bubble(c, 189, 81, 9);
+      marks.bubble(c, 213, 46, 18);
+    },
+  },
+  "finale-bump": {
+    fawn: {
+      stage: "tuned",
+      move: "headbutt",
+      facing: "down",
+      expression: "determined",
+      t: 0.42,
+    },
+    draw(c, [fawnfare]) {
+      fawn(c, fawnfare, { x: 128, y: 256, scale: 1.68, bust: 240 });
+      marks.steam(c, 176, 190, 20, 0.2);
+      c.save();
+      c.translate(STICKER_SIZE, 0);
+      c.scale(-1, 1);
+      marks.steam(c, 176, 190, 20, 0.2);
+      c.restore();
+    },
+  },
 };
 
 /** Paint a sticker's drawing, without its rim, on `c`. */
@@ -276,6 +368,7 @@ export async function drawSticker(c: Ctx, id: string) {
   if (!art) throw new Error(`sticker-art: no drawing for the sticker "${id}"`);
   const figures = await championFigures(art.poses ?? []);
   if (art.eyeless) figures.push(await eyelessFigure(art.eyeless));
+  if (art.fawn) figures.push(await fawnFigure(art.fawn));
   art.draw(c, figures);
 }
 

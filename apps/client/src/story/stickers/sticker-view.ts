@@ -8,8 +8,8 @@ export const stickerName = (id: string) =>
   translated(`storystickers.face.${id}`, id);
 
 /**
- * Its picture as an element, or null when this build doesn't have it (show
- * the stand-in emote). A copy of the kept picture: nothing is fetched again.
+ * Its picture as an element, or null when there is none to show this player
+ * (show the stand-in emote). A copy of the kept picture: nothing is fetched again.
  */
 export function stickerElement(id: string): HTMLImageElement | null {
   const picture = stickerPicture(id);

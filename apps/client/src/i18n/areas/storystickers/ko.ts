@@ -8,6 +8,8 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.done": "완료",
   "storystickers.picked": "전투용 {n}/{max}",
   "storystickers.kind": "스티커",
+  "storystickers.secret": "비밀",
+  "storystickers.secret.text": "스토리를 끝내면 스스로 나타나요. 훔쳐보기 금지",
   "storystickers.face.c1-hmph": "Cragmuff: 흥",
   "storystickers.face.c1-nap": "Terradon: 잘 시간",
   "storystickers.face.c1-hello": "Wombolder: 안녕!",
@@ -24,6 +26,10 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-mochi": "Astrabun: 떡 먹을래?",
   "storystickers.face.c4-surprise": "Mystowl: 뭐라고?!",
   "storystickers.face.c4-help": "Astrabun: 살려줘",
+  "storystickers.face.finale-note": "Fawnfare: 도!",
+  "storystickers.face.finale-hug": "Cragmuff와 Fawnfare: 꼬옥",
+  "storystickers.face.finale-hic": "Fawnfare: 딸꾹",
+  "storystickers.face.finale-bump": "Fawnfare: 덤벼",
   "storystickers.pack.stickers-c1": "돌양털 스티커",
   "storystickers.pack.stickers-c1.text":
     "1장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 흥은 공짜",
@@ -36,5 +42,8 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-c4": "꿈나라 스티커",
   "storystickers.pack.stickers-c4.text":
     "4장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 간식 포함, 낮잠은 선택",
+  "storystickers.pack.stickers-finale": "높은음 스티커",
+  "storystickers.pack.stickers-finale.text":
+    "마지막 장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 누군지 알죠? 스포 금지",
 };
 export default lines;

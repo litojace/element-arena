@@ -1,11 +1,4 @@
-import {
-  expect,
-  test,
-  type Browser,
-  type Locator,
-  type Page,
-} from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
@@ -17,12 +10,20 @@ import {
   openPlaza,
   openPlayModes,
   openPlayPanel,
-  pickRoomMode,
   pushUntilBattle,
   settle,
-  skipTour,
   snap,
 } from "./helpers";
+import {
+  battle,
+  listen,
+  opened,
+  overHead,
+  painted,
+  said,
+  sent,
+  type StickerScreen,
+} from "./sticker-page";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -37,81 +38,10 @@ const SIZES = [
   { width: 852, height: 393, phone: true, island: true, lang: "en" },
   { width: 1440, height: 900, phone: false, island: false, lang: "en" },
 ] as const;
-type Size = Omit<(typeof SIZES)[number], "lang"> & { lang: Locale };
-const label = (s: Size) =>
+const label = (s: StickerScreen) =>
   `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
 const ALL = ["stickers-c1", "stickers-c2", "stickers-c3", "stickers-c4"];
 
-async function opened(browser: Browser, size: Size, owned: string[]) {
-  const context = await browser.newContext({
-    viewport: { width: size.width, height: size.height },
-    isMobile: size.phone,
-    hasTouch: size.phone,
-    deviceScaleFactor: process.env.VISUAL_SHOTS ? 2 : 1,
-  });
-  const page = await context.newPage();
-  await skipTour(page);
-  await page.addInitScript(
-    ({ owned, lang }) => {
-      (window as any).__economyPatch = { owned };
-      localStorage.setItem("ea-locale", lang);
-    },
-    { owned, lang: size.lang },
-  );
-  return { context, page };
-}
-/** Every sent chat line, as the page put it on the wire. */
-const listen = (page: Page) =>
-  page.evaluate(() => {
-    const w = window as any;
-    w.__sent = [];
-    const before = w.__emit;
-    w.__emit = (ev: string, data: unknown) => {
-      if (ev === "chat-send") w.__sent.push(data);
-      before?.(ev, data);
-    };
-  });
-const sent = (page: Page) => page.evaluate(() => (window as any).__sent);
-async function battle(page: Page, size: Size) {
-  await exposeBattleGame(page, "__battle");
-  const errors = await openHub(page);
-  if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(() =>
-    (window as any).__room("pvp", { mode: "teams", phase: "playing" }),
-  );
-  await allowBrowse(page);
-  await listen(page);
-  await openPlayPanel(page);
-  await pickRoomMode(page, "teams");
-  await createRoom(page);
-  await pushUntilBattle(page);
-  return errors;
-}
-const said = (page: Page, line: Record<string, unknown>) =>
-  page.evaluate(
-    (line) =>
-      (window as any).__sock.fire("chat", {
-        at: Date.now(),
-        channel: "room",
-        ...line,
-      }),
-    line,
-  );
-/** The stickers over heads in the arena, and whether all else but the floor's
- * own pictures (under -8: Cragmuff's pillars leave shadows and rubble at -9)
- * is drawn over them. */
-const overHead = (page: Page) =>
-  page.evaluate(() => {
-    const scene = (window as any).__battle.scene.getScenes(true)[0];
-    const all = scene.children.list as any[];
-    const isSticker = (o: any) => o.texture?.key.startsWith("sticker:");
-    const stickers = all.filter((o) => isSticker(o) && o.visible && o.alpha);
-    const top = Math.max(...stickers.map((o) => o.depth));
-    return {
-      shown: stickers.length,
-      under: all.every((o) => isSticker(o) || o.depth < -8 || o.depth > top),
-    };
-  });
 /** Page px between the one sticker on show and a badge under it. */
 const gapOver = async (page: Page, badge: Locator) => {
   const bottom = await page.evaluate(() => {
@@ -151,22 +81,6 @@ const expectTouchSized = async (grid: Locator) =>
     ),
     "menu buttons under 44 px",
   ).toEqual([]);
-/** Whether every sticker shown in `selector` has its picture. */
-const painted = (page: Page, selector: string) =>
-  expect
-    .poll(() =>
-      page
-        .locator(`${selector} img.sticker`)
-        .evaluateAll(
-          (all) =>
-            all.length > 0 &&
-            (all as HTMLImageElement[]).every(
-              (i) => i.complete && i.naturalWidth > 0,
-            ),
-        ),
-    )
-    .toBe(true);
-
 for (const size of SIZES) {
   test(`stickers in a battle at ${label(size)}`, async ({ browser }, info) => {
     const { context, page } = await opened(browser, size, ALL);
@@ -539,11 +453,13 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"] as const)
     const { context, page } = await opened(browser, { ...SIZES[0], lang }, []);
     try {
       const errors = await openHub(page);
-      for (const item of ALL) {
+      for (const item of [...ALL, "stickers-finale"]) {
         await page.evaluate(async (item) => {
           // @ts-expect-error served by the visual harness
-          const { openPack } = await import("/sticker-packs.ts");
-          openPack(item);
+          const packs = await import("/sticker-packs.ts");
+          // (The finale's says its name only to who finished it.)
+          packs.finishFinale();
+          packs.openPack(item);
         }, item);
         const preview = page.locator("[data-item-preview]:last-of-type");
         const name = preview.locator(".ip-name");

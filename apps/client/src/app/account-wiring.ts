@@ -60,6 +60,7 @@ import { turnPushOff } from "../chat/push-setup";
 import { waitForServer } from "../server-connection";
 import type { AccountWiringDeps as Deps } from "../main";
 import { refreshMail } from "./mail-wiring";
+import { refreshFinishedChapters } from "./story-finished-wiring";
 
 /*
  * What your account's side of the game (accounts.ts, AccountUI) asks of
@@ -259,6 +260,8 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       loadMastery();
       // System mail: loaded once per signed-in account (mail-wiring.ts).
       refreshMail();
+      // The Story chapters they finished, likewise (story-finished-wiring.ts).
+      void refreshFinishedChapters();
       rosterScreen?.refresh();
       // The account's level arrived: the iPhone app offer may be due (from level 2).
       iphoneAppOffer.sync();
