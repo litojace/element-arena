@@ -209,6 +209,7 @@ export const CHAPTER_7_YARD: Comic = {
               pose: "idle",
               mood: "happy",
               noShadow: true,
+              on: "the air",
               spot: { x: 60, bottom: 26, height: 7, width: 24, inset: 9.5 },
             },
             {
@@ -216,6 +217,7 @@ export const CHAPTER_7_YARD: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
+              on: "the air",
               noShadow: true,
               grips: 1,
               spot: { x: 48, bottom: 18, height: 30 },
@@ -225,6 +227,7 @@ export const CHAPTER_7_YARD: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
+              on: "the air",
               noShadow: true,
               grips: -1,
               spot: { x: 72, bottom: 18, height: 30 },

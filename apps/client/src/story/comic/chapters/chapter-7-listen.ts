@@ -68,6 +68,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               who: "ribbon",
               pose: "idle",
               noShadow: true,
+              on: "the air",
               spot: { x: 50, bottom: 45.8, height: 6.4, width: 48, inset: 14 },
             },
             {
@@ -260,6 +261,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               pose: "idle",
               mood: "happy",
               layer: "mid",
+              on: "the transformer",
               spot: { x: 37.8, bottom: 57, height: 19 },
             },
           ],
@@ -299,6 +301,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               who: "auralynx",
               pose: "idle",
               mood: "happy",
+              on: "the transformer",
               spot: { x: 37, bottom: 57, height: 19 },
             },
             {

@@ -101,6 +101,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.4,
               noShadow: true,
+              on: "the air",
               spot: { x: 52, bottom: 44.2, height: 12, width: 46, inset: 11 },
             },
             {
@@ -205,6 +206,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.5,
               noShadow: true,
+              on: "the air",
               spot: { x: 57, bottom: 21, height: 23, width: 46, inset: 17.9 },
             },
             {
@@ -212,6 +214,7 @@ export const CHAPTER_7_RING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
+              on: "the air",
               floats: 5.2,
               tilt: -8,
               grips: 1,
@@ -222,6 +225,7 @@ export const CHAPTER_7_RING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "hurt",
+              on: "the air",
               floats: 5.2,
               tilt: 8,
               grips: -1,
@@ -290,6 +294,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.5,
               noShadow: true,
+              on: "the air",
               spot: { x: 57, bottom: 25, height: 27, width: 52, inset: 21.6 },
             },
             {
@@ -428,6 +433,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.6,
               noShadow: true,
+              on: "the air",
               spot: { x: 50, bottom: 40.1, height: 18, width: 40, inset: 20 },
             },
             {

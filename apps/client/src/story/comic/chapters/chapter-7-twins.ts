@@ -33,6 +33,7 @@ export const TOGETHER: ComicActor[] = [
     who: "ribbon",
     pose: "idle",
     mood: "happy",
+    on: "the air",
     noShadow: true,
     spot: { x: 50, bottom: 43, height: 7, width: 18, inset: 8 },
   },
@@ -40,6 +41,7 @@ export const TOGETHER: ComicActor[] = [
     who: "fizz",
     pose: "idle",
     mood: "happy",
+    on: "the air",
     floats: 15,
     grips: 1,
     spot: { x: 41, bottom: 37, height: 26 },
@@ -47,6 +49,7 @@ export const TOGETHER: ComicActor[] = [
   {
     who: "crackle",
     pose: "idle",
+    on: "the air",
     floats: 15,
     grips: -1,
     spot: { x: 59, bottom: 37, height: 26 },

@@ -5,21 +5,14 @@
  * Far is the split storm, middle where the cast stands, near what frames the
  * shot. Panel by panel: docs/story/chapter-7.md on claude/story-design.
  *
- * Where the cast stands, in percent of the panel's height from its foot
- * (`spot.bottom`). The eye line is at 44 in every picture. A champion is
- * 34 tall with its feet at 14, and (44 - feet) x 1.13 tall at any depth.
- * - street: open from 0 to 22. The houses' feet are at 23 to 27, the laundry's
- *   at 27, the washing line's poles at 26.
- * - stop: open from 8 (the near rail is in front of it) to 23. The shelter and
- *   both lamps stand at 24, the platform's far edge at 28.
- * - tram roof: open from 9 (its eave) to 27. The pole's base is at 20, the two
- *   running boards at 17 and 22, the vents' feet at 25.
- * - works floor: open from 0 to 21. The stage's foot is at 24, its deck at 32,
- *   its chairs' feet at 38: nobody in the panel stands on it.
+ * A champion is 34 tall with its feet at 14, and (44 - feet) x 1.13 tall at
+ * any depth. Each `floor` says how far back they may stand; how near:
+ * - stop: from 8, as the near rail is in front of it.
+ * - tram roof: from 9, its eave.
  * - big screen: we are at the stage. Its lip is from 4 to 8, the works floor
  *   below that, the chairs' feet at 12, the screen's own foot at 23.
  */
-import type { Backdrop, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 
 const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
 
@@ -43,6 +36,51 @@ const wide = (
   ground: "painted",
   light: "moon",
 });
+
+/** The paving, up to the houses' doorsteps. */
+const STREET: Floor = {
+  eye: 44,
+  wall: 23,
+  things: [
+    { what: "the railing", from: 470, to: 940, foot: 22 },
+    { what: "the laundry", from: 2500, to: 3090, foot: 26 },
+  ],
+};
+
+/** The platform, up to its far edge. */
+const STOP: Floor = {
+  eye: 44,
+  wall: 28,
+  things: [
+    { what: "the shelter", from: 390, to: 990, foot: 24 },
+    { what: "a lamp", from: 1165, to: 1215, foot: 24 },
+    { what: "a lamp", from: 2935, to: 2985, foot: 24 },
+  ],
+};
+
+/** The tram's roof, up to its far edge. */
+const TRAM_ROOF: Floor = {
+  eye: 44,
+  wall: 27,
+  things: [
+    { what: "a vent", from: 920, to: 1105, foot: 25 },
+    { what: "a vent", from: 1380, to: 1560, foot: 25 },
+    { what: "the pole", from: 2075, to: 2305, foot: 20 },
+    { what: "a vent", from: 2620, to: 2810, foot: 25 },
+  ],
+};
+
+/** The works floor, up to the cabinets. */
+const WORKS: Floor = {
+  eye: 44,
+  wall: 30,
+  things: [
+    { what: "a cable drum", from: 230, to: 370, foot: 16 },
+    { what: "the stage", from: 980, to: 2620, foot: 24 },
+    { what: "a cable drum", from: 3160, to: 3300, foot: 16 },
+    { what: "the crates", from: 3375, to: 3490, foot: 23 },
+  ],
+};
 
 export const COILWORKS_BACKDROPS = {
   /** The west has the power, then the east: a surge crosses the storm line. */
@@ -73,6 +111,7 @@ export const COILWORKS_BACKDROPS = {
       near: [{ picture: "coilworks-basket", anchor: "left" }],
     },
     ground: "painted",
+    floor: STREET,
     light: "moon",
   },
   /** The same street once the storm is over. */
@@ -83,6 +122,7 @@ export const COILWORKS_BACKDROPS = {
       near: [{ picture: "coilworks-basket", anchor: "left" }],
     },
     ground: "painted",
+    floor: STREET,
     light: "moon",
   },
   "coilworks-street-close": {
@@ -91,6 +131,7 @@ export const COILWORKS_BACKDROPS = {
       mid: [{ picture: "coilworks-street-soft" }],
     },
     ground: "painted",
+    floor: STREET,
     light: "moon",
   },
   /** Up from the street: the rooftops, the Ring and the storm over them. */
@@ -107,6 +148,7 @@ export const COILWORKS_BACKDROPS = {
       near: [{ picture: "coilworks-rail" }],
     },
     ground: "painted",
+    floor: STOP,
     light: "moon",
   },
   /** On the tram's roof, by its trolley pole; its power comes on. */
@@ -121,6 +163,7 @@ export const COILWORKS_BACKDROPS = {
       near: [{ picture: "coilworks-rain" }],
     },
     ground: "painted",
+    floor: TRAM_ROOF,
     light: "moon",
   },
   /** One rail from close by, nobody on it. */
@@ -136,6 +179,7 @@ export const COILWORKS_BACKDROPS = {
   "coilworks-floor": {
     layers: { mid: [{ picture: "coilworks-floor" }] },
     ground: "painted",
+    floor: WORKS,
     light: "moon",
   },
   /** The band's big screen: whoever is cast here is on it (between the two). */

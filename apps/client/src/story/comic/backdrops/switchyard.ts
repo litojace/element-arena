@@ -4,19 +4,49 @@
  * with Auralynx's transformer, the Magnet Yard by night and on an evening
  * long ago, and what lies past its far gate.
  *
- * Where the cast stands, in percent of the panel's height from its foot
- * (`spot.bottom`). The eye line is at 44 in every picture. A champion is
- * 34 tall with its feet at 14, and (44 - feet) x 1.13 tall at any depth.
- * - switchyard: open from 0 to 24. The transformer's foot is at 27 (its lid, to
- *   stand on, at 57), the levers' at 25, the capacitors' at 30.
- * - magnet yard, both hours: open from 0 to 19. The wagons' wheels are at 20,
- *   the lamp's foot at 24, the magnets' at 25, the fence's at 30.
- * - yard gate: open from 0 to 15. The magnets' feet are at 17, the lever's at
- *   28, the stair's at 31.
+ * A champion is 34 tall with its feet at 14, and (44 - feet) x 1.13 tall at
+ * any depth, up to where the `floor` ends. The transformer's lid, to stand on,
+ * is at 57.
  */
-import type { Backdrop, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 
 const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
+
+/** The gravel, up to the far wagons. */
+const SWITCHYARD: Floor = {
+  eye: 44,
+  wall: 30,
+  things: [
+    { what: "a lever", from: 745, to: 820, foot: 25 },
+    { what: "the transformer", from: 1040, to: 1740, foot: 27 },
+    { what: "a lever", from: 2670, to: 2735, foot: 25 },
+  ],
+};
+
+/** The gravel, up to the fence. */
+const MAGNET_YARD: Floor = {
+  eye: 44,
+  wall: 30,
+  things: [
+    { what: "the wagons", from: 150, to: 880, foot: 20 },
+    { what: "a magnet", from: 1145, to: 1435, foot: 25 },
+    { what: "a magnet", from: 2165, to: 2455, foot: 25 },
+    { what: "the lamp", from: 2600, to: 2645, foot: 24 },
+    { what: "the wagons", from: 2770, to: 3480, foot: 20 },
+  ],
+};
+
+/** The gravel, up to the wall. */
+const GATE: Floor = {
+  eye: 44,
+  wall: 33,
+  things: [
+    { what: "a magnet", from: 530, to: 990, foot: 16 },
+    { what: "the lever", from: 1255, to: 1370, foot: 28 },
+    { what: "the stair", from: 1515, to: 2085, foot: 31 },
+    { what: "a magnet", from: 2610, to: 3065, foot: 16 },
+  ],
+};
 
 export const SWITCHYARD_BACKDROPS = {
   switchyard: {
@@ -26,6 +56,7 @@ export const SWITCHYARD_BACKDROPS = {
       near: [{ picture: "coilworks-rain" }],
     },
     ground: "painted",
+    floor: SWITCHYARD,
     light: "moon",
   },
   "magnet-yard": {
@@ -38,6 +69,7 @@ export const SWITCHYARD_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: MAGNET_YARD,
     light: "moon",
   },
   /** The yard on an evening before the storm, the sun still up. */
@@ -47,6 +79,7 @@ export const SWITCHYARD_BACKDROPS = {
       mid: [{ picture: "magnet-yard-evening" }],
     },
     ground: "painted",
+    floor: MAGNET_YARD,
     light: "late",
     // It stands in the picture, at 42 across: to the right of Superpup, the
     // only one whose shade isn't painted (chapter-7-yard.ts).
@@ -60,6 +93,7 @@ export const SWITCHYARD_BACKDROPS = {
       near: [{ picture: "coilworks-rain" }],
     },
     ground: "painted",
+    floor: GATE,
     light: "moon",
   },
 } satisfies Record<string, Backdrop>;
