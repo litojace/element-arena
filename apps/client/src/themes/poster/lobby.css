@@ -1025,7 +1025,9 @@
   white-space: nowrap;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-play-status b {
-  font: 400 calc(24px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  /* 24 px left a Vietnamese name's marks (TUẤN, in any language) on the
+     card's top edge, Ễ's tilde cut by it. */
+  font: 400 calc(20px * var(--text-scale, 1)) / 1.1 var(--font-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
