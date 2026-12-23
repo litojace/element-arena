@@ -364,6 +364,12 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   /** The way it looks at rest at a place where it may only look `looks`. */
   const wayAt = (looks: Way | undefined) => looks ?? wayNow();
 
+  /** Asked later: is it still where it is now, not off nor put elsewhere? */
+  function untilMoved() {
+    const mine = trip;
+    return () => !gone && mine === trip;
+  }
+
   /** Not on the stage: it has no place there now. */
   let away = false;
   function setAway(is: boolean) {
@@ -548,6 +554,12 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       restLooking(slot, looks ?? 1);
     },
     travel,
+    /** The same up to a friend, from its own place: it isn't at one there. */
+    async callsBy(stretches: readonly Stretch[], own: Slot) {
+      const there = await travel(stretches, own);
+      if (there) here = undefined;
+      return there;
+    },
     /** The stage has no place for it, from the start. */
     leaves: () => setAway(true),
     /** Turn to look at something, where it stands. */
@@ -585,10 +597,11 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     },
     /** Where it is for a while, between two stretches; false: called off. */
     async stays(ms: number) {
-      const mine = trip;
+      const isStillThere = untilMoved();
       await wait(ms).catch(() => {});
-      return !gone && mine === trip;
+      return isStillThere();
     },
+    untilMoved,
     travelling: () => going.length > 0,
     /** Hold its trip where it is, for a reason; it goes on when none is left. */
     hold(why: string) {

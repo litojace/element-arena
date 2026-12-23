@@ -12,16 +12,14 @@ import { act, look } from "./acts";
 import type { Pace } from "./minds/paces";
 import { createWorld, type Happening, type World } from "./minds/world";
 import type { Doing } from "./minds/whims";
-import type { Leg } from "./moves/paths";
 import { rideOf } from "./moves/ride";
 import { createPuppet, type Puppet } from "./puppet";
 import { ROOMS } from "./rooms";
 import type { Sight } from "./sight";
+import { visits } from "./visits";
 
 /** Between two looks at the world, ms. */
 const TICK = 400;
-/** How long a flier stays with a friend it calls on. */
-const HELLO_MS = 2200;
 
 type Met = Extract<Happening, { kind: "meet" }>;
 const failed = (what: string) => (error: unknown) =>
@@ -88,28 +86,26 @@ export function createLives(
   async function meets({ first, second, does, stays, call }: Met, mine: World) {
     const a = puppetOf(first),
       b = puppetOf(second),
-      caller = call && puppetOf(call.id),
       whereIs = (id: BodyId) =>
         id === call?.id ? call.there.to[0] : placeOf(id).x;
-    const goes = async (leg: Leg) => {
-      const { at, looks } = whereabouts(call!.id),
-        // Up to its friend it looks at that one; home, as it may there.
-        way = leg === call!.back ? looks : undefined;
-      return (
-        (await caller!.travel(rideOf(call!.id, [leg]), at, way)) &&
-        world === mine
-      );
+    const greets = async (isStillThere = () => true) => {
+      await Promise.all([
+        a.face(whereIs(second), whereIs(first)),
+        b.face(whereIs(first), whereIs(second)),
+      ]);
+      if (!isStillThere()) return;
+      if (call?.id !== second) act(a.el, does[0]);
+      if (call?.id !== first) act(b.el, does[1]);
     };
-    if (call && !(await goes(call.there))) return;
-    await Promise.all([
-      a.face(whereIs(second), whereIs(first)),
-      b.face(whereIs(first), whereIs(second)),
-    ]);
-    if (call?.id !== second) act(a.el, does[0]);
-    if (call?.id !== first) act(b.el, does[1]);
-    if (!call) return;
-    if (!(await caller!.stays(stays ?? HELLO_MS))) return;
-    if (await goes(call.back)) mine.arrived(call.id, now);
+    if (!call) return greets();
+    const home = () => whereabouts(call.id);
+    const isHome = await visits(puppetOf(call.id), {
+      call,
+      home,
+      greets,
+      stays,
+    });
+    if (isHome && world === mine) mine.arrived(call.id, now);
   }
 
   /** Still pictures: at another place, or with another face, by a fade. */

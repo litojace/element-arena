@@ -84,23 +84,23 @@ function hiddenByTub({ box: [l, t, r, b], seat }: Drawn, when: string) {
   expect(b, `${when}: under its tub`).toBeLessThan(foot);
 }
 
-test("no Keeper jumps in size or place as its pictures change, there or back", async ({
-  browser,
-}) => {
-  const { context, page, errors } = await openAt(
+for (const { id, from, to, shows } of TRIPS)
+  test(`${id} never jumps in size or place as its pictures change, there or back`, async ({
     browser,
-    SIZES[0],
-    { friends: [], home: [] },
-    "en",
-    "club",
-    async (page) => {
-      await stepMotion(page);
-      await page.clock.install();
-    },
-  );
-  try {
-    await holdMotion(page);
-    for (const { id, from, to, shows } of TRIPS) {
+  }) => {
+    const { context, page, errors } = await openAt(
+      browser,
+      SIZES[0],
+      { friends: [], home: [] },
+      "en",
+      "club",
+      async (page) => {
+        await stepMotion(page);
+        await page.clock.install();
+      },
+    );
+    try {
+      await holdMotion(page);
       await page.evaluate(
         async ([m, id, from]) => {
           await ((await import(m)) as Trips).put(id as never, from);
@@ -137,12 +137,11 @@ test("no Keeper jumps in size or place as its pictures change, there or back", a
         last = now;
       }
       expect(seen, id).toEqual(shows);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
     }
-    expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
+  });
 
 // Seen as the Dojo was filmed, 23 Dec: friends came in as the ram turned.
 test("a turn that is cut short throws nothing", async ({ browser }) => {
@@ -192,6 +191,37 @@ test("a turn that a friend comes in on doesn't end behind that friend", async ({
             `${id}, ${calm ? "calm" : "lively"}`,
           )
           .toBe(1);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+// Friends came in as Fizz was up at another's, 23 Dec: it stayed there, or
+// was home at once and flew home again from there a second later.
+test("a visit that friends come in on is over at once", async ({ browser }) => {
+  const { context, page, errors } = await openAt(
+    browser,
+    SIZES[0],
+    { friends: [], home: [] },
+    "en",
+    "club",
+  );
+  try {
+    for (const during of ["on its way", "as they turn", "as it stays"] as const)
+      expect
+        .soft(
+          await page.evaluate(
+            async ([m, during]) => {
+              const { put, visitCutShort } = (await import(m)) as Trips;
+              await put("fizz", { on: "air-lamp", x: 1000 });
+              return visitCutShort(during, 1200);
+            },
+            [MODULE, during] as const,
+          ),
+          during,
+        )
+        .toEqual({ off: 0, going: false, isHome: false });
     expect(errors).toEqual([]);
   } finally {
     await context.close();

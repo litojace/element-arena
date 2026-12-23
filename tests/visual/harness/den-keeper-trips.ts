@@ -7,6 +7,8 @@ import { HABITS } from "../../../apps/client/src/story/den-keepers/habits";
 import type { KeeperHabit } from "../../../apps/client/src/story/den-keepers/habits/kit";
 import { pathTo } from "../../../apps/client/src/story/den-keepers/moves/paths";
 import { rideOf } from "../../../apps/client/src/story/den-keepers/moves/ride";
+import { legOf } from "../../../apps/client/src/story/den-keepers/moves/paths";
+import { visits } from "../../../apps/client/src/story/den-keepers/visits";
 import { sheetReady } from "../../../apps/client/src/story/den-keepers/pictures";
 import {
   createPuppet,
@@ -92,6 +94,55 @@ export async function sendAndHoldOver(
     await new Promise(requestAnimationFrame);
   }
   mine.hold("test");
+}
+
+/** In the middle of what of a visit the stage changes. */
+export type During = "on its way" | "as they turn" | "as it stays";
+/**
+ * Fizz calls on a friend, and the stage changes `during` that: its place in
+ * the new one is the one it set out from. Where it is `after` ms later, and
+ * whether it is still on the move then.
+ */
+export async function visitCutShort(during: During, after: number) {
+  const mine = puppet!,
+    own = at!,
+    [from, to] = [
+      [own.x, own.y],
+      [own.x - 260, own.y + 40],
+    ] as const,
+    calls = {
+      id: mine.id,
+      there: legOf(mine.id, "fly", from, to),
+      back: legOf(mine.id, "fly", to, from),
+    },
+    pause = (ms: number) => new Promise<void>((over) => setTimeout(over, ms));
+  let changed: () => void;
+  const change = new Promise<void>((is) => (changed = is)),
+    changesIn = async (ms: number) => {
+      await pause(ms);
+      void mine.reseat(own, undefined, false);
+      changed();
+    };
+  if (during === "on its way") void changesIn(calls.there.ms / 2);
+  const isHome = visits(mine, {
+    call: calls,
+    home: () => ({ at: own }),
+    greets: async () => {
+      if (during === "as they turn") void changesIn(200);
+      // Two that turn to each other take so long.
+      await pause(400);
+      if (during === "as it stays") void changesIn(200);
+    },
+    stays: 600,
+  });
+  await change;
+  await pause(after);
+  const { e: x, f: y } = new DOMMatrix(getComputedStyle(mine.el).transform);
+  return {
+    off: Math.round(Math.hypot(x - own.x, y - own.y)),
+    going: mine.el.classList.contains("is-going"),
+    isHome: await isHome,
+  };
 }
 
 /** Which way it looks. */
