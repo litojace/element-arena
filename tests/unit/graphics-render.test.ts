@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
+import { roundCut } from "../../apps/client/src/graphics-list/round-cut";
 import {
   TransformMatrix,
   phaserLib,
@@ -404,7 +405,7 @@ describe("rendering", () => {
       0,
     );
 
-  it("fills a circle as a fan as large as the circle, sized to the screen", () => {
+  it("fills a circle as large as it is, in triangles sized to the screen", () => {
     // fillCircle(100, 100, 40): BEGIN_PATH, ARC, FILL_PATH.
     const circle = [1, 0, 100, 100, 40, 0, Math.PI * 2, 0, 0, 8];
     const small = draw(circle);
@@ -423,10 +424,9 @@ describe("rendering", () => {
   it("writes no triangle where a filled path comes back to its first point", () => {
     // A square, closed by a line to its first corner as fillPoints writes it.
     const square = [1, 5, 0, 0, 4, 10, 0, 4, 10, 10, 4, 0, 10, 4, 0, 0, 8];
-    expect(draw(square).tris).toEqual([
-      [0, 0, 10, 0, 10, 10],
-      [0, 0, 10, 10, 0, 10],
-    ]);
+    const { tris } = draw(square);
+    expect(tris).toHaveLength(2);
+    expect(area(tris)).toBe(100);
   });
 
   it("keeps a slice's centre and an arc's start and end exactly", () => {
@@ -513,9 +513,7 @@ describe("rendering", () => {
         y = 20 + 10 * Math.sin(a);
       return [x * 2.5 - y * 0.2 - 40, x * 0.3 + y * 2.4 + 12.5];
     };
-    const expected = [1, 2, 3, 4, 5].flatMap((i) =>
-      [0, i, i + 1].flatMap(corner),
-    );
+    const expected = Array.from(roundCut(7)).flatMap(corner);
     const f32 = (drawn.p as any).vertexViewF32,
       count = (drawn.p as any).vertexCount;
     expect(count).toBe(15);

@@ -9,7 +9,7 @@ import {
   fillBand,
   fillCut,
   fillEllipse,
-  fillFan,
+  fillConvex,
   fillRect,
   fillTriangle,
   strokePath,
@@ -75,7 +75,7 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
             const from = points.from(p),
               length = points.length(p);
             if (convexPath(points.xyw, from, length))
-              fillFan(pipeline, points.xyw, from, length, matrix);
+              fillConvex(pipeline, points.xyw, from, length, matrix);
             else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
           }
           break;

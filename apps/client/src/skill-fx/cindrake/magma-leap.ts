@@ -12,7 +12,7 @@ import {
 } from "../../ultimate-fx/flames";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
-import { lavaFloor } from "../../ultimate-fx/sunfire-pillar";
+import { lavaFloor } from "../../ultimate-fx/lava-floor";
 import { landmark } from "../../fx-bits/landmarks";
 import type { MoveFx } from "../move";
 import { crustSlab } from "./crust-slab";
