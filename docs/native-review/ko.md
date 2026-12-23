@@ -11,6 +11,13 @@ the game: these are findings. Asked for in the issue #320 (23 Dec).
 - "Today" lines were checked by script against the files at the commits below.
   New bubble lines are 80 or under, cards 64 or under (a syllable counts 2).
 
+| Part                | Lines read | Findings kept | Wrong meaning | Unnatural | Lines touched |
+| ------------------- | ---------- | ------------- | ------------- | --------- | ------------- |
+| 1. The story        | 1,562      | 28            | 5             | 23        | 35            |
+| 2. The game's words | 6,845      | 85            | 25            | 60        | 311           |
+| 3. The website      | 241        | 9             | 1             | 8         | 22            |
+| **Total**           | **8,648**  | **122**       | **31**        | **91**    | **368**       |
+
 ## Part 1: the story
 
 | Read          | Branch                         | Commit   |
@@ -793,7 +800,7 @@ The new lines keep the raid's names because the raid is where a player learns th
 - `spire.brief.lead`
   - today: 에코는 캐릭터의 그림자 복제로, 스킬도 전부 그대로예요. 매치처럼 준비 동작을 읽고, 모든 웨이브를 물리쳐 계단을 열어요.
   - new: 에코는 캐릭터의 그림자 분신으로, 스킬도 전부 그대로예요. 매치처럼 준비 동작을 읽고, 모든 웨이브를 물리쳐 계단을 열어요.
-- why: 복제 is the act of copying. The story and the raid say 분신 (same as S22 in part 1).
+- why: 복제 is the act of copying. The story and the raid say 분신 (same as S21 in part 1).
 
 **G28. UNNATURAL** · a locked boss
 
@@ -1632,3 +1639,122 @@ The new lines keep the raid's names because the raid is where a player learns th
   - today: 먼저 이 펫을 깨워 주세요 (무료 날이나 플랜)
   - new: 먼저 이 펫을 깨워 주세요 (무료 1일이나 플랜)
 - why: "파티 자신의 방" and "무료 날" are "a party's own room" and "free day" word for word.
+
+## Part 3: the website
+
+Read on `origin/main` 636c1d02, `apps/site/i18n/ko.json`: **241 lines read,
+9 findings kept** (1 wrong meaning, 8 unnatural), touching 22 lines. The key of
+each line is its English line.
+
+**Verdict.** The best Korean of the three parts: lively, clear, with the right
+particles after every English name (checked by script).
+
+- The page also takes lines straight from the game (skill, skin and boss names,
+  roles), so the fixes in part 2 reach it when the page is written again.
+- **Legal and store texts**: nothing to report. Privacy, support, account and
+  the trademark note are in English only. "App Store에서 다운로드 하기" is Apple's own
+  badge wording: leave its spacing alone.
+
+### The page's own lines
+
+**W1. WRONG MEANING** · Pangrove's passive on the roster
+
+- `Armor plates`
+  - today: 잎사귀 장갑
+  - new: 잎사귀 장갑판
+- why: "잎사귀 장갑" is "leaf gloves" (same as G30).
+
+**W2. UNNATURAL** · the whole page: 챔피언, 캐릭터, 크리처
+
+- `Champions`
+  - today: 챔피언
+  - new: 캐릭터
+- `The roster`
+  - today: 챔피언 목록
+  - new: 캐릭터 목록
+- `2 champions for every element`
+  - today: 속성마다 챔피언 2명
+  - new: 속성마다 캐릭터 2명
+- `Pick a champion`
+  - today: 챔피언 선택
+  - new: 캐릭터 선택
+- `Previous champion`
+  - today: 이전 챔피언
+  - new: 이전 캐릭터
+- `Next champion`
+  - today: 다음 챔피언
+  - new: 다음 캐릭터
+- `Vietnamese heritage, made with love: 18 figures, 1 for every champion, each with its own story.`
+  - today: 사랑을 담아 만든 베트남 전통: 챔피언마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+  - new: 사랑을 담아 만든 베트남 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+- `Japanese heritage, made with love: 18 figures, 1 for every champion, each with its own story.`
+  - today: 사랑을 담아 만든 일본 전통: 챔피언마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+  - new: 사랑을 담아 만든 일본 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+- `Korean heritage, made with love: 18 figures, 1 for every champion, each with its own story.`
+  - today: 사랑을 담아 만든 한국 전통: 챔피언마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+  - new: 사랑을 담아 만든 한국 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+- `Chinese heritage, made with love: 18 figures, 1 for every champion, each with its own story.`
+  - today: 사랑을 담아 만든 중국 전통: 챔피언마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+  - new: 사랑을 담아 만든 중국 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+- `Mexican heritage, made with love: 18 figures, 1 for every champion, each with its own story.`
+  - today: 사랑을 담아 만든 멕시코 전통: 챔피언마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+  - new: 사랑을 담아 만든 멕시코 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요.
+- `A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and dances when your side takes a round. 3 kinds, 63 looks to dress them in, and a free day to try each one. A Mythical look brings its own entrance, aura and signature move.`
+  - today: 작은 사이드킥이 전투에서도 광장에서도 내 챔피언을 졸졸 따라다니고, 이모트도 같이 하고, 우리 팀이 라운드를 따면 춤춰요. 3종류에 꾸밀 수 있는 외형 63가지, 종류마다 하루 무료 체험도 있어요. 신화 외형은 전용 등장, 오라, 시그니처 동작이 함께 와요.
+  - new: 작은 단짝이 전투에서도 광장에서도 내 캐릭터를 졸졸 따라다니고, 이모트도 같이 하고, 우리 팀이 라운드를 따면 춤춰요. 3종류에 꾸밀 수 있는 외형 63가지, 종류마다 하루 무료 체험도 있어요. 신화 외형은 전용 등장, 오라, 시그니처 동작이 함께 와요.
+- why: The game and the glossary say 캐릭터 on every button; the site's own Roulette and Shop lines do too. A player who reads "챔피언 목록" here finds no such word in the game. (크리처 stays for the animals, 주말 챔피언 for the title.)
+
+**W3. UNNATURAL** · the looks section
+
+- `Skins with their own entrance and victory, a pet sidekick and a den to call home. Try anything on in the fitting room first: every piece is a glow-up, never extra power.`
+  - today: 전용 등장과 피날레가 있는 스킨, 펫 사이드킥, 그리고 내 집 같은 아지트까지. 피팅룸에서 먼저 뭐든 입어 봐요. 모든 아이템은 순수 꾸미기일 뿐, 능력치는 절대 안 올라가요.
+  - new: 전용 등장과 피날레가 있는 스킨, 단짝 펫, 그리고 내 집 같은 아지트까지. 피팅룸에서 먼저 뭐든 입어 봐요. 모든 아이템은 순수 꾸미기일 뿐, 능력치는 절대 안 올라가요.
+- why: "사이드킥" in Korean is first a side kick, and this is a fighting game: "펫 사이드킥" is a pet's side kick. The pets paragraph above has the same word.
+
+**W4. UNNATURAL** · free-for-all
+
+- `Everyone vs everyone, last one standing takes the round. Feeling lucky? Roulette hands everyone a random fighter every round.`
+  - today: 모두가 모두와 싸우고, 마지막까지 살아남으면 라운드 승리. 운 좀 믿어 볼래요? 룰렛은 라운드마다 모두에게 랜덤 캐릭터를 줘요.
+  - new: 나 빼고 전부 상대! 마지막까지 살아남으면 라운드 승리. 운 좀 믿어 볼래요? 룰렛은 라운드마다 모두에게 랜덤 캐릭터를 줘요.
+- why: "모두가 모두와 싸우고" is "everyone fights everyone" word for word; nobody says it.
+
+**W5. UNNATURAL** · raids
+
+- `Every boss has 1 trick to crack. Start with Cragmuff: beat it once and the other 6 unlock, with outfits, auras and victory poses up for grabs.`
+  - today: 보스마다 깨야 할 공략이 1개씩 있어요. Cragmuff부터 시작해요. 한 번 이기면 나머지 6마리가 열리고, 의상, 오라, 승리 포즈를 얻을 수 있어요.
+  - new: 보스마다 파훼법이 하나씩 있어요. Cragmuff부터 시작해요. 한 번 이기면 나머지 보스 6마리도 도전할 수 있고, 의상, 오라, 피날레를 얻을 수 있어요.
+- why: 공략 is the guide, not the thing you crack; players say 파훼법. "6마리가 열리고" opens six animals. 승리 포즈 is 피날레 in the rest of the page.
+
+**W6. UNNATURAL** · Weekend Cup
+
+- `Every match against real players in Golden Hour (Fri, Sat and Sun, 6 to 9 PM Pacific) counts for the weekend table: 3 points for a win, 1 for a loss. Play 3 to get on the board, the top 10 show in Ranks, and #1 takes the title Weekend Champion plus the Weekend Cup frame: gold laurels, a red ribbon and the Cup on top. Only the Cup gives it, so it's lowkey iconic.`
+  - today: 골든 아워(금·토·일, 태평양 시간 오후 6~9시)에 실제 플레이어와 하는 매치는 전부 주말 순위표에 들어가요. 승리 3점, 패배 1점. 3판 하면 순위표에 오르고, 상위 10명은 랭크에 표시돼요. 1등은 칭호 주말 챔피언과 주말 컵 프레임을 받아요: 금빛 월계수, 빨간 리본, 맨 위엔 컵. 컵에서만 얻을 수 있어서 은근 레전드예요.
+  - new: 골든 아워(금·토·일, 태평양 시간 오후 6~9시)에 실제 플레이어와 하는 매치는 전부 주말 순위표에 들어가요. 승리 3점, 패배 1점. 3판 하면 순위표에 오르고, 상위 10명은 ‘랭크’ 화면에 이름이 떠요. 1등은 ‘주말 챔피언’ 칭호와 주말 컵 프레임을 받아요: 금빛 월계수, 빨간 리본, 맨 위엔 컵. 컵에서만 얻을 수 있어서 은근 레전드예요.
+- why: "랭크에 표시돼요" doesn't say where to look. "칭호 주말 챔피언" is English word order.
+
+**W7. UNNATURAL** · dens
+
+- `Pick the room your Lobby chills in. 8 dens: 3 free, 3 that unlock as you level up and 2 more in the Shop. Your party hangs in the leader's den.`
+  - today: 로비에서 쉴 방을 골라요. 아지트 8곳: 무료 3곳, 레벨업하면 열리는 3곳, 상점에 2곳 더. 파티는 리더의 아지트에 모여요.
+  - new: 로비에서 쉴 방을 골라요. 아지트 8곳: 무료 3곳, 레벨업하면 열리는 3곳, 상점에 2곳 더. 파티원은 파티장의 아지트에 모여요.
+- why: The game says 파티장 (same as G22).
+
+**W8. UNNATURAL** · three picture descriptions
+
+- `A duel in the game on the Bamboo Dojo court: Halcyra fires her Skyline Lance beam past a stone lantern at Coilemur through a storm of lightning`
+  - today: 게임 속 대나무 도장 코트의 1대1: 번개 폭풍 속에서 Halcyra가 석등 옆으로 Coilemur에게 지평선 창 빔을 쏴요
+  - new: 게임 속 대나무 도장 아레나의 1대1: 번개 폭풍 속에서 Halcyra가 석등 옆으로 Coilemur에게 지평선 창 빔을 쏴요
+- `A 2v2 match in the game on the Toy Box court: Voltkit and Tidefin take on Cindrake and Glacelle round the toy chest, their skills lighting up the play-rug town`
+  - today: 게임 속 장난감 상자 코트의 2대2 매치: Voltkit과 Tidefin이 장난감 상자 주변에서 Cindrake, Glacelle과 맞붙고, 스킬이 놀이 매트 마을을 환하게 밝혀요
+  - new: 게임 속 장난감 상자 아레나의 2대2 매치: Voltkit과 Tidefin이 장난감 상자 주변에서 Cindrake, Glacelle과 맞붙고, 스킬이 놀이 매트 마을을 환하게 밝혀요
+- `A raid on Tidelotl in the game: Tidelotl leaps from the pool in the middle of the court as its cone of water sweeps toward the climbers`
+  - today: 게임 속 Tidelotl 레이드: 코트 가운데 웅덩이에서 Tidelotl이 뛰어오르고, 부채꼴 물줄기가 도전자들 쪽으로 휩쓸어요
+  - new: 게임 속 Tidelotl 레이드: 아레나 가운데 웅덩이에서 Tidelotl이 뛰어오르고, 부채꼴 물줄기가 도전자들 쪽으로 휩쓸어요
+- why: 코트 for the arena (same as G37).
+
+**W9. UNNATURAL** · picture description, Inkpurr
+
+- `A raid on Inkpurr in the game: Inkpurr looms over the climbers as ink hands rise from the red-marked tiles`
+  - today: 게임 속 Inkpurr 레이드: Inkpurr가 도전자들 위로 드리우고, 빨간 표시 타일에서 먹물 손이 솟아올라요
+  - new: 게임 속 Inkpurr 레이드: Inkpurr가 도전자들을 내려다보고, 빨간 표시 타일에서 먹물 손이 솟아올라요
+- why: 드리우다 needs something to cast (a shadow); a boss can't 드리우다 by itself.
