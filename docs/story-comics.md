@@ -176,6 +176,11 @@ All of these are optional:
 | `from`     | Which of the panel's actors, by its place in their list, when several are the same one. The real one is taken before an Echo (`echo: true`) without it.                                                                                            |
 | `until`    | When the bubble fades out again while its panel plays on, ms.                                                                                                                                                                                      |
 
+An Echo (`echo: true` on its actor) is see-through and violet, as the one a
+player then fights (`figure-wash.ts`). Somebody's copy that is no Echo
+(Inkpurr's, chapter 3) takes `copy: true` instead: see-through, in its own
+colours.
+
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
 for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
 round it, so tails go to the face itself (a shellkin has one already,

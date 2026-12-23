@@ -247,8 +247,16 @@ export interface ComicActor {
   /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
   comes?: { at: number; ms: number };
   leaves?: { at: number; ms: number };
-  /** An off-key Echo: see-through, as one figure. */
+  /**
+   * An Echo: see-through, as one figure, in the violet it has in a fight
+   * (figure-wash.ts).
+   */
   echo?: boolean;
+  /**
+   * Somebody's copy of it that is no Echo (Inkpurr's, chapter 3):
+   * see-through, in its own colours.
+   */
+  copy?: boolean;
   /** Only its shape, dark: a shadow on a wall that moves by itself. */
   silhouette?: boolean;
 }

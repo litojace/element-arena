@@ -41,8 +41,14 @@ import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
 import { spotWidth } from "./spot-width";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
+import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
-import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
+import {
+  actorFrame,
+  alphaAt,
+  shadeNear,
+  type ActorFrame,
+} from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 import { paintedSizes } from "./painted-size";
 import { cutOut } from "./cut-out";
@@ -240,15 +246,10 @@ export class ComicRigGame {
 
   /** Lets the figure at `index` fade as one, if it ever isn't whole. */
   private whole(a: ComicActor, index: number) {
-    if (!a.echo && !a.comes && !a.leaves && !a.silhouette) return undefined;
+    if (!a.comes && !a.leaves && alphaAt(a, Infinity) === 1) return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
-    return new WholeFigure(
-      this.scene,
-      middle - half,
-      middle + half,
-      a.silhouette,
-    );
+    return new WholeFigure(this.scene, middle - half, middle + half, washOf(a));
   }
 
   /** Every pose's still picture, by its key. */
