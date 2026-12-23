@@ -3,22 +3,24 @@
  * sleeps on, a winner. Then the Sheep Field: Lavender has lost count, and
  * Lotus' dream has come down over the path.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicActor, PictureProp } from "../comic-types";
 import { atTheCrossing, zestAsleep } from "./chapter-4-crossing";
 
 /** The dream: its two pictures and who is dreamt of rise and sink as one. */
 const DREAM = { x: 64.7, bottom: 20, height: 71 } as const;
 
+/** Leaning on its crook, asleep, and counting all the same. */
+export const lavenderAsleep: ComicActor = {
+  who: "lavender",
+  pose: "idle",
+  asleep: true,
+  layer: "mid",
+  tilt: -9,
+  spot: { x: 41, bottom: HEIGHTS_GROUND.fieldBack, height: 19 },
+};
 const inTheField: ComicActor[] = [
-  {
-    // Leaning on its crook, asleep, and counting all the same.
-    who: "lavender",
-    pose: "idle",
-    asleep: true,
-    layer: "mid",
-    tilt: -9,
-    spot: { x: 41, bottom: 13.6, height: 19 },
-  },
+  lavenderAsleep,
   {
     // Afloat on a pond that isn't there.
     who: "lotus",
@@ -94,7 +96,7 @@ export const CHAPTER_4_FIELD: Comic = {
               facing: "left",
               mood: "happy",
               layer: "mid",
-              spot: { x: 34.6, bottom: 17.4, height: 21 },
+              spot: { x: 34.6, bottom: HEIGHTS_GROUND.crossing, height: 21 },
             },
             {
               who: "you",
@@ -102,7 +104,7 @@ export const CHAPTER_4_FIELD: Comic = {
               facing: "left",
               mood: "happy",
               layer: "mid",
-              spot: { x: 38.4, bottom: 16.4, height: 21 },
+              spot: { x: 38.4, bottom: HEIGHTS_GROUND.crossing, height: 21 },
             },
           ],
           props: [
@@ -200,7 +202,7 @@ export const CHAPTER_4_FIELD: Comic = {
               facing: "right",
               mood: "normal",
               layer: "mid",
-              spot: { x: 54.6, bottom: 12, height: 21 },
+              spot: { x: 54.6, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
             },
             {
               who: "astrabun",
@@ -208,7 +210,7 @@ export const CHAPTER_4_FIELD: Comic = {
               facing: "right",
               mood: "happy",
               layer: "mid",
-              spot: { x: 58.4, bottom: 13, height: 21 },
+              spot: { x: 58.4, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
             },
           ],
           props: itsDream,

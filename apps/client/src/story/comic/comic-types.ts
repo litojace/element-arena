@@ -351,7 +351,7 @@ export interface PictureProp extends PropPlace, PictureTiming {
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, pebbles hop on ground that
    * hums, a column tips over to its `tilt`, a sleeper stirs, a sleep bubble at a nose swells and shrinks with its breath,
-   * a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade
+   * a whirl lying flat turns, a lost dream sinks, sparks fade
    * out, a far light brightens and stays, a jet of water dips low and rises again,
    * falling water thins out and runs again, a pencil writes by itself
    * (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
@@ -370,7 +370,6 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "snooze"
       | "whirl"
       | "sink"
-      | "pop"
       | "seep"
       | "fade"
       | "eaten"

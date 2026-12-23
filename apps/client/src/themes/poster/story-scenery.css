@@ -593,21 +593,12 @@
   }
 }
 
-/* A lost dream sinks from the port's height, smaller as it goes down. The
-   first one doesn't make it: it swells and is gone, softly. */
+/* A lost dream sinks from the port's height, smaller as it goes down. */
 :root[data-ui="poster"]
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-prop.is-sink {
   animation: sc-prop-sink 3.6s cubic-bezier(0.35, 0.1, 0.5, 1) var(--at) both;
-}
-:root[data-ui="poster"]
-  .story-comic.is-moving
-  .sc-panel.is-shown
-  .sc-prop.is-pop {
-  animation:
-    sc-prop-sink 3.3s cubic-bezier(0.35, 0.1, 0.5, 1) var(--at) both,
-    sc-prop-pop 420ms ease-out calc(var(--at) + 3s) forwards;
 }
 @keyframes sc-prop-sink {
   from {
@@ -615,12 +606,6 @@
   }
   to {
     transform: none;
-  }
-}
-@keyframes sc-prop-pop {
-  to {
-    opacity: 0;
-    scale: 1.45;
   }
 }
 

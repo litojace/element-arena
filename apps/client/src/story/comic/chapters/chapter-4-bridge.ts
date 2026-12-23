@@ -4,6 +4,7 @@
  * rather sleep. Then Astrabun, alone with its mortar and the moon, keeps its
  * promise and explains.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type {
   Comic,
   ComicActor,
@@ -29,6 +30,8 @@ const alone: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
+  // (The log's top is no wider than it is: its shade would hang in the air.)
+  noShadow: true,
   spot: { x: 82.7, bottom: 28, height: 24 },
 };
 /** Over the bridge, Mystowl still in sight, Astrabun far down it. */
@@ -40,12 +43,14 @@ const you: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "normal",
-  spot: { x: 43, bottom: 20.4, height: 24 },
+  spot: { x: 43, bottom: HEIGHTS_GROUND.bridgeNear, height: 24 },
 };
 const mystowl: ComicActor = {
   who: "mystowl",
   pose: "sit",
   mood: "normal",
+  // (Nor is the post's.)
+  noShadow: true,
   spot: onItsPost,
 };
 const atThePost = {
@@ -57,7 +62,7 @@ const atThePost = {
 /** Beside its mortar: you have come over, and it looks up. */
 const youByIt: ComicActor = {
   ...you,
-  spot: { x: 71.6, bottom: 21, height: 24 },
+  spot: { x: 74.4, bottom: HEIGHTS_GROUND.bridgeFar, height: 24 },
 };
 /** Nightmares up out of the clouds, one after another, and they stay. */
 const nightmare = (
@@ -219,7 +224,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
             to: UNDER_THE_MOON,
             ms: 4200,
           },
-          actors: [{ ...youByIt, walkIn: { from: -4, ms: 1300 } }, alone],
+          actors: [{ ...youByIt, walkIn: { from: -2.5, ms: 1300 } }, alone],
           bubbles: [
             {
               who: "astrabun",
@@ -242,12 +247,12 @@ export const CHAPTER_4_BRIDGE: Comic = {
       ],
     },
     {
-      // Down from the moon to the mortar.
+      // Down from the moon to the mortar: why, and what it takes.
       id: "to-make-mochi",
       panels: [
         {
           ...atThePost,
-          ms: 3600,
+          ms: 4600,
           camera: {
             from: UNDER_THE_MOON,
             to: { x: -30, y: -4, zoom: 1.7 },
@@ -258,11 +263,19 @@ export const CHAPTER_4_BRIDGE: Comic = {
           bubbles: [
             {
               who: "astrabun",
-              line: "story.ch4.bridge.toMakeMochi",
+              line: "story.ch4.bridge.anythingNice",
               left: 4,
-              right: 34,
-              top: 8,
-              at: 900,
+              right: 50,
+              top: 3,
+              at: 700,
+            },
+            {
+              who: "astrabun",
+              line: "story.ch4.bridge.toMakeMochi",
+              left: 40,
+              right: 12,
+              top: 6,
+              at: 2300,
             },
           ],
         },
@@ -308,19 +321,11 @@ export const CHAPTER_4_BRIDGE: Comic = {
           bubbles: [
             {
               who: "astrabun",
-              line: "story.ch4.bridge.anythingNice",
-              left: 30,
-              right: 8,
-              top: 3,
-              at: 1100,
-            },
-            {
-              who: "astrabun",
               line: "story.ch4.bridge.guardMortar",
               left: 30,
               right: 8,
-              top: 17,
-              at: 2300,
+              top: 8,
+              at: 1100,
             },
           ],
         },

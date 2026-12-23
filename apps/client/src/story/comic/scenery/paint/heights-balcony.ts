@@ -4,6 +4,7 @@
  * and Dozy Heights small behind them, its own wide view seen from further
  * off. The sky is a picture of its own.
  */
+import { SHIP_SIDE } from "../../backdrops/dozy-heights-ground";
 import { FRAME, HORIZON } from "../vale-frame";
 import { bloom, css, hex, ink, mix, pen, type Ctx } from "./brush";
 import { balloon, onBalloon, rope, type Balloon } from "./heights-balloon";
@@ -32,6 +33,21 @@ const SHIP = { stern: 560, bow: 1352, deck: 742, keel: 872 } as const;
 const BALLOON: Balloon = { x: 900, y: 128, rx: 500, ry: 300 };
 /** Where Skye stands, its paws on the wheel (picture units). */
 export const HELM = { x: 1020, y: SHIP.deck + 4 } as const;
+
+/**
+ * The ship's near side as a picture of its own: a prop that covers the feet
+ * of whoever is aboard, where SHIP_SIDE says it lies in the balcony's.
+ */
+export function nearSide(c: Ctx, light: HeightsLight) {
+  c.save();
+  c.translate(-SHIP_SIDE.x, -SHIP_SIDE.y);
+  hull(c, light);
+  // The balcony's end is nearer still.
+  c.globalCompositeOperation = "destination-out";
+  deckPath(c);
+  c.fill();
+  c.restore();
+}
 
 /** Behind the balcony: the town, waking. */
 export function townFromNest(c: Ctx, light: HeightsLight) {
@@ -156,16 +172,7 @@ function rail(c: Ctx, light: HeightsLight) {
 
 /** The airship: its balloon, the ropes to it, a round wooden hull. */
 function ship(c: Ctx, light: HeightsLight) {
-  const { stern, bow, deck: y, keel } = SHIP;
-  const hull = (p: Ctx) => {
-    p.beginPath();
-    p.moveTo(stern, y - 26);
-    p.quadraticCurveTo((stern + bow) / 2, y + 22, bow, y - 30);
-    p.bezierCurveTo(bow - 24, y + 50, bow - 150, keel, bow - 330, keel);
-    p.lineTo(stern + 230, keel);
-    p.bezierCurveTo(stern + 90, keel, stern + 14, y + 60, stern, y - 26);
-    p.closePath();
-  };
+  const { stern, bow, deck: y } = SHIP;
   const railAt = (t: number): [number, number] => [
     stern + (bow - stern) * t,
     y - 26 + 44 * 4 * t * (1 - t) * 0.5 - 52,
@@ -181,9 +188,24 @@ function ship(c: Ctx, light: HeightsLight) {
   // Its far rail, then who steers stands before it.
   shipRail(c, railAt, 14, light, 0.35);
   wheel(c, HELM.x + 74, HELM.y - 6, 58, light);
+  hull(c, light);
+}
+
+/** Its near side, up to the gunwale: over the feet of whoever is aboard. */
+function hull(c: Ctx, light: HeightsLight) {
+  const { stern, bow, deck: y, keel } = SHIP;
+  const side = (p: Ctx) => {
+    p.beginPath();
+    p.moveTo(stern, y - 26);
+    p.quadraticCurveTo((stern + bow) / 2, y + 22, bow, y - 30);
+    p.bezierCurveTo(bow - 24, y + 50, bow - 150, keel, bow - 330, keel);
+    p.lineTo(stern + 230, keel);
+    p.bezierCurveTo(stern + 90, keel, stern + 14, y + 60, stern, y - 26);
+    p.closePath();
+  };
   form(
     c,
-    hull,
+    side,
     { x: stern, y: y - 30, w: bow - stern, h: keel - y + 30 },
     HEIGHTS.wood,
     light,

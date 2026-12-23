@@ -3,6 +3,7 @@
  * gap, awake with its eyes shut, says what is wrong here and what to do;
  * then Astrabun asks to be caught, and is gone.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type {
   ComicActor,
   ComicPage,
@@ -17,7 +18,7 @@ const waiting: ComicActor[] = [
     facing: "right",
     mood: "normal",
     layer: "mid",
-    spot: { x: 38.2, bottom: 18.4, height: 27 },
+    spot: { x: 38.2, bottom: HEIGHTS_GROUND.dock, height: 27 },
   },
   {
     who: "you",
@@ -25,7 +26,7 @@ const waiting: ComicActor[] = [
     facing: "right",
     mood: "normal",
     layer: "mid",
-    spot: { x: 43, bottom: 16.2, height: 27 },
+    spot: { x: 43, bottom: HEIGHTS_GROUND.dock, height: 27 },
   },
 ];
 /** Eyes shut, perfectly still. */
@@ -53,7 +54,7 @@ const onItsStone = {
 
 /** Over the gap, on it. */
 const OVER_THE_GAP = { x: -13, y: 3, zoom: 1.3 };
-const CLOSER = { x: -22, y: 3, zoom: 1.6 };
+const CLOSER = { x: -20, y: -2, zoom: 1.4 };
 
 export const DOCK_PAGES: ComicPage[] = [
   {
@@ -188,7 +189,7 @@ export const DOCK_PAGES: ComicPage[] = [
             pose: "idle",
             facing: "right",
             mood: "normal",
-            spot: { x: 27.5, bottom: 17.4, height: 27 },
+            spot: { x: 27.5, bottom: HEIGHTS_GROUND.dock, height: 27 },
           },
           {
             who: "astrabun",
@@ -197,7 +198,7 @@ export const DOCK_PAGES: ComicPage[] = [
             mood: "happy",
             moods: [{ at: 2400, mood: "normal" }],
             beats: [{ at: 500, pose: "jump" }],
-            spot: { x: 38, bottom: 16.8, height: 27 },
+            spot: { x: 38, bottom: HEIGHTS_GROUND.dock, height: 27 },
           },
         ],
         bubbles: [
@@ -235,7 +236,7 @@ export const DOCK_PAGES: ComicPage[] = [
             pose: "idle",
             facing: "right",
             mood: "normal",
-            spot: { x: 27.5, bottom: 17.4, height: 27 },
+            spot: { x: 27.5, bottom: HEIGHTS_GROUND.dock, height: 27 },
           },
           {
             who: "astrabun",
@@ -244,7 +245,7 @@ export const DOCK_PAGES: ComicPage[] = [
             mood: "focus",
             moods: [{ at: 1400, mood: "happy" }],
             blinkOff: { at: 4500 },
-            spot: { x: 38, bottom: 16.8, height: 27 },
+            spot: { x: 38, bottom: HEIGHTS_GROUND.dock, height: 27 },
           },
         ],
         sounds: [
@@ -262,17 +263,17 @@ export const DOCK_PAGES: ComicPage[] = [
           {
             who: "astrabun",
             line: "story.ch4.opening.anyway",
-            left: 56,
-            right: 4,
-            top: 12,
+            left: 8,
+            right: 58,
+            top: 5,
             at: 1800,
           },
           {
             who: "astrabun",
             line: "story.ch4.opening.catchMe",
-            left: 56,
-            right: 4,
-            top: 40,
+            left: 46,
+            right: 20,
+            top: 22,
             at: 3100,
           },
         ],
