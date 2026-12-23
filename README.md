@@ -23,11 +23,13 @@ Pictures and clips of the story's finale, for review. Never merged.
   rest. A coloured line is drawn under each different height of feet (it is
   not in the game). The seven paintings on `seven-wobbled` and
   `tried-to-hush` hang on a rising line on purpose.
-- `do/`: First Tussle's last note again on c443172a8 (scene `press`, 844×390),
-  Vietnamese and English: the clip with its sound, its frames 0.2 s apart, and
-  the change into panel 17 frame by frame (30 a second) with the touch
-  enlarged. Sound: the seven held and the eighth note, laid in where the game
-  plays them and at the game's balance between them, the whole made louder;
-  the fight's other sounds are not in it.
+- `do/`: First Tussle's last note, filmed again (scene `press`, 844×390) on
+  18bee4152 with the film script of b038b0c67, Vietnamese and English, and
+  Vietnamese with Reduce motion: the clip with its sound, its frames 0.2 s
+  apart, and the change into panel 17 frame by frame (30 a second). An earlier
+  film here let new animations run on real time, so the page seemed to pop in
+  and its rings to start half way out. Sound: the seven held and the eighth
+  note, laid in where the game plays them and at the game's balance between
+  them, the whole made louder; the fight's other sounds are not in it.
 - `page-check/`: two pages at 667×375 in all six languages, everything said:
   "everybody" and "good-at-waiting" (354269354; not changed since).
