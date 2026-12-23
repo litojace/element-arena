@@ -3,6 +3,7 @@ import { OBSTACLES, type Snapshot } from "@arena/shared";
 import type { BossCast } from "../../apps/client/src/boss-performance";
 import cragmuff from "../../apps/client/src/boss-skills/sheets/cragmuff.json";
 import tidelotl from "../../apps/client/src/boss-skills/sheets/tidelotl.json";
+import spouts from "../../apps/client/src/boss-skills/sheets/tidelotl-spouts.json";
 import lagoon from "../../apps/client/src/boss-skills/sheets/tidelotl-lagoon.json";
 import {
   clearOfMarks,
@@ -133,7 +134,7 @@ describe("the sheets", () => {
     expect(() => pictureOf("tidewyrm", "slab-0")).toThrow(/slab-0.*tidewyrm/);
   });
   it("fits a phone's texture and overlaps nothing", () => {
-    for (const sheet of [cragmuff, tidelotl, lagoon]) {
+    for (const sheet of [cragmuff, tidelotl, spouts, lagoon]) {
       const cells = Object.values(sheet) as number[][];
       for (const [i, [x, y, w, h]] of cells.entries()) {
         expect(x + w).toBeLessThanOrEqual(2048);

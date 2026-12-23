@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   SHEET_SHARE,
+  shareOf,
   spotOf,
 } from "../../apps/client/src/boss-skills/kit/sheet-size";
 import {
@@ -23,6 +24,24 @@ it("holds a quarter of the memory on Low, a little over half on Medium", () => {
   expect(SHEET_SHARE.high).toBe(1);
   expect(SHEET_SHARE.medium ** 2).toBeCloseTo(0.56, 2);
   expect(SHEET_SHARE.low ** 2).toBe(0.25);
+});
+it("holds a coarse sheet on Medium as small as on Low, on High whole", () => {
+  expect(shareOf("high", true)).toBe(1);
+  expect(shareOf("medium", true)).toBe(SHEET_SHARE.low);
+  expect(shareOf("medium", false)).toBe(SHEET_SHARE.medium);
+  expect(shareOf("low", true)).toBe(SHEET_SHARE.low);
+});
+it("holds Tidelotl's sheets in 9 MB on Medium: its raid stays under 40", () => {
+  const held = Object.entries(sheets)
+    .filter(([file]) => file.includes("tidelotl"))
+    .map(([file, cells]) => {
+      const right = Math.max(...Object.values(cells).map(([x, , w]) => x + w)),
+        foot = Math.max(...Object.values(cells).map(([, y, , h]) => y + h)),
+        share = shareOf("medium", file.includes("spouts"));
+      return (right * foot * share ** 2 * 4) / 2 ** 20;
+    });
+  expect(held).toHaveLength(3);
+  expect(held.reduce((sum, mb) => sum + mb)).toBeLessThan(9.4);
 });
 it.each(Object.entries(sheets))(
   "%s: pictures stay a clear px apart at every size",

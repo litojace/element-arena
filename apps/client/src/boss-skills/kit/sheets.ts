@@ -16,12 +16,14 @@ import twinsCells from "../sheets/storm-twins.json";
 import twins from "../sheets/storm-twins.webp";
 import tidelotlCells from "../sheets/tidelotl.json";
 import tidelotl from "../sheets/tidelotl.webp";
+import spoutCells from "../sheets/tidelotl-spouts.json";
+import spouts from "../sheets/tidelotl-spouts.webp";
 import lagoonCells from "../sheets/tidelotl-lagoon.json";
 import lagoon from "../sheets/tidelotl-lagoon.webp";
 import type { BattleQuality } from "../../battle-quality";
 import { addCanvasTexture } from "../../canvas-texture";
 import { bossSkillsOf, type RedrawnBoss } from "../switch";
-import { SHEET_SHARE, shrunk, spotOf } from "./sheet-size";
+import { shareOf, shrunk, spotOf } from "./sheet-size";
 
 /** x, y, width, height, the ground point within it, and texels a world px. */
 export type Cell = [number, number, number, number, number, number, number];
@@ -30,16 +32,25 @@ interface Sheet {
   key: string;
   url: string;
   cells: Record<string, Cell>;
+  /** Held as small on Medium as on Low (kit/sheet-size.ts). */
+  coarse: boolean;
 }
-const sheet = (name: string, url: string, cells: unknown): Sheet => ({
+const sheet = (
+  name: string,
+  url: string,
+  cells: unknown,
+  coarse = false,
+): Sheet => ({
   key: `boss-skills-${name}`,
   url,
   cells: cells as Record<string, Cell>,
+  coarse,
 });
 const SHEETS: Record<RedrawnBoss, readonly Sheet[]> = {
   grumblecrag: [sheet("cragmuff", cragmuff, cragmuffCells)],
   tidewyrm: [
     sheet("tidelotl", tidelotl, tidelotlCells),
+    sheet("tidelotl-spouts", spouts, spoutCells, true),
     sheet("tidelotl-lagoon", lagoon, lagoonCells),
   ],
   prismatail: [sheet("prismell", prismell, prismellCells)],
@@ -72,9 +83,9 @@ export function queueBossSkillSheet(
   level: BattleQuality,
 ) {
   if (!bossSkillsOf(id)) return;
-  for (const { key, url, cells } of SHEETS[id]) {
+  for (const { key, url, cells, coarse } of SHEETS[id]) {
     if (scene.textures.exists(key)) continue;
-    const share = SHEET_SHARE[level],
+    const share = shareOf(level, coarse),
       loads = share < 1 ? `${key}-painted` : key;
     scene.load.once(`filecomplete-image-${loads}`, () => {
       if (share < 1) {

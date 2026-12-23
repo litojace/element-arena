@@ -9,6 +9,12 @@ export const SHEET_SHARE: Record<BattleQuality, number> = {
   medium: 0.75,
   low: 0.5,
 };
+/**
+ * A sheet's share at a level. A `coarse` one is held as small on Medium as on
+ * Low: large pictures of something that moves fast, where it doesn't show.
+ */
+export const shareOf = (level: BattleQuality, coarse: boolean) =>
+  SHEET_SHARE[coarse && level === "medium" ? "low" : level];
 /** x, y, width, height on a sheet (whole px). */
 export type Spot = [number, number, number, number];
 
