@@ -1,6 +1,11 @@
 import type { AuraStage, DrawAura } from "./aura-kit";
+import { drawFirefly } from "./firefly";
 import { drawGear } from "./gear";
+import { drawMusic } from "./music";
 import { drawNorthernLights } from "./northern-lights";
+import { drawPetal } from "./petal";
+import { drawPixelHeart } from "./pixel-heart";
+import { drawSeashell } from "./seashell";
 import { drawSprinkle } from "./sprinkle";
 
 /** How far an aura on a card reaches from the floor's middle, in aura units. */
@@ -24,8 +29,13 @@ export const SHOP_AURAS: Record<string, ShopAura> = {
   "steamworks-aura": { draw: drawGear, card: { side: 58, up: 51, down: 26 } },
   "borealis-aura": {
     draw: drawNorthernLights,
-    card: { side: 68, up: 120, down: 27 },
+    card: { side: 66, up: 125, down: 27 },
   },
+  "retro-aura": { draw: drawPixelHeart, card: { side: 58, up: 43, down: 24 } },
+  "garden-aura": { draw: drawPetal, card: { side: 60, up: 75, down: 27 } },
+  "seaside-aura": { draw: drawSeashell, card: { side: 67, up: 43, down: 26 } },
+  "firefly-aura": { draw: drawFirefly, card: { side: 67, up: 90, down: 27 } },
+  "music-aura": { draw: drawMusic, card: { side: 60, up: 52, down: 26 } },
 };
 export const isShopAura = (id: string) => id in SHOP_AURAS;
 /** Draw a Shop aura. False if the id isn't one. */

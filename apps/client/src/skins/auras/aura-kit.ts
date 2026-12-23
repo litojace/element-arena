@@ -75,6 +75,27 @@ export const drawsTriangles = (g: G) =>
   // nothing (cosmetic-fx-preview.ts, noGraphics).
   (g as Partial<G>).scene?.sys?.renderer?.type === WEBGL;
 
+/** How far into its jump something is that hops once every `every` ms, in the
+ *  air for `air` of it: 0 on the floor, 1 at the top. */
+export function hop(s: AuraStage, every: number, phase: number, air = 0.4) {
+  const k = (((s.t / every + phase) % 1) + 1) % 1;
+  return k < air ? 4 * (k / air) * (1 - k / air) : 0;
+}
+/** Where `n` things spread evenly round the fighter are now, the farthest
+ *  first, as they must be drawn. */
+export const spread = (n: number, turn: number) =>
+  Array.from({ length: n }, (_, i) => ({ i, a: turn + (i / n) * TAU })).sort(
+    (p, q) => nearness(p.a) - nearness(q.a),
+  );
+/** A little drawing's corners, put down at `p`: `k` times as large, and `kx`
+ *  times as wide. */
+export const put = (
+  p: Pt,
+  corners: readonly (readonly [number, number])[],
+  k = 1,
+  kx = k,
+): Pt[] => corners.map(([x, y]) => ({ x: p.x + x * kx, y: p.y + y * k }));
+
 /** A convex shape as triangles: every other corner cut off, again and again.
  *  Fat triangles draw faster than a fan's long splinters. */
 export function cutUp(g: G, pts: Pt[]) {
@@ -263,6 +284,30 @@ export function standingShade(s: AuraStage, w = 58, alpha = 0.3) {
 /** A round spot with only the corners its size needs. */
 export const dot = (g: G, p: Pt, r: number, color: number, alpha = 1) =>
   g.fillStyle(color, alpha).fillEllipse(p.x, p.y, r * 2, r * 2, r > 4 ? 14 : 8);
+
+/** A circle's corners as directions from its middle. */
+export const circle = (n: number): Pt[] =>
+  Array.from({ length: n }, (_, i) => ({
+    x: Math.cos((i / n) * TAU),
+    y: Math.sin((i / n) * TAU),
+  }));
+const GLOW = circle(10);
+/** Soft light round `p`: strongest in its middle, gone at `r`. */
+export function glow(g: G, p: Pt, r: number, color: number, alpha: number) {
+  const ring = (out: number) =>
+    [...GLOW, GLOW[0]].map((c) => ({ x: p.x + c.x * out, y: p.y + c.y * out }));
+  if (!drawsTriangles(g)) {
+    blend(g, [
+      [ring(0.5), [color, alpha]],
+      [ring(r), [color, 0]],
+    ]);
+    return;
+  }
+  g.fillGradientStyle(color, color, color, color, alpha, 0, 0, 0);
+  const rim = ring(r);
+  for (let i = 1; i < rim.length; i++)
+    g.fillTriangle(p.x, p.y, rim[i - 1].x, rim[i - 1].y, rim[i].x, rim[i].y);
+}
 
 /** A glint, `k` of its full strength: a small four-pointed star. */
 export function glint(g: G, p: Pt, r: number, k: number, color = 0xffffff) {

@@ -5,6 +5,7 @@ import {
   TRIANGLES,
   type AuraStage,
   type G,
+  type Pt,
 } from "./aura-kit";
 
 /**
@@ -87,4 +88,11 @@ export function still(draw: Part): Part {
         );
     }
   };
+}
+
+/** A small thing that keeps its shape while it goes round: `draw` puts it at
+ *  the middle of the floor. */
+export function stillThing(draw: (g: G, p: Pt) => void) {
+  const part = still((g, s) => draw(g, s));
+  return (g: G, s: AuraStage, p: Pt) => part(g, { ...s, x: p.x, y: p.y });
 }

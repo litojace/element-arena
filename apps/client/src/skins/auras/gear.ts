@@ -5,10 +5,10 @@ import {
   layerAt,
   line,
   loop,
-  nearness,
   passing,
   shape,
   spot,
+  spread,
   strip,
   TAU,
   turnAt,
@@ -278,14 +278,9 @@ export function drawGear(stage: AuraStage) {
   wheel(s, creep);
   hand(s, turn * 2 - 0.5, 33, 2.2);
   hand(s, turn / 2 + 2.4, 24, 3);
-  const places = COGS.map((m, i) => ({
-    m,
-    a: turn + (i / COGS.length) * TAU + 0.6,
-  }));
-  // The farthest first.
-  for (const { m, a } of places.sort((p, q) => nearness(p.a) - nearness(q.a)))
+  for (const { i, a } of spread(COGS.length, turn + 0.6))
     // It rolls: as much rim passes under it as it has teeth to give.
-    cog(layerAt(s, a), s, a, ((a - creep) * COG.out) / COG.r, m);
+    cog(layerAt(s, a), s, a, ((a - creep) * COG.out) / COG.r, COGS[i]);
   if (s.lavish && !s.reduced)
     // A gleam runs along the rim under the light.
     glint(
