@@ -86,6 +86,14 @@ export const CHAPTER_7_ROOF: Comic = {
             ms: 6400,
           },
           actors: [
+            // (Voltkit in front: the tail holds it, off its nose.)
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              noShadow: "cut off",
+              spot: { x: 40, bottom: -9, height: 62 },
+            },
             {
               who: "voltkit",
               pose: "idle",
@@ -94,13 +102,6 @@ export const CHAPTER_7_ROOF: Comic = {
               moods: [{ at: 4600, mood: "happy" }],
               noShadow: "cut off",
               spot: { x: 56.5, bottom: -9, height: 55 },
-            },
-            {
-              who: "coilemur",
-              pose: "idle",
-              facing: "left",
-              noShadow: "cut off",
-              spot: { x: 40, bottom: -9, height: 62 },
             },
             {
               who: "you",

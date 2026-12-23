@@ -218,6 +218,14 @@ export const CHAPTER_7_LISTEN: Comic = {
             { at: 200, cue: "rain", volume: 0.4 },
           ],
           actors: [
+            // (Voltkit in front: the tail holds it, off its nose.)
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              noShadow: "cut off",
+              spot: { x: 32, bottom: -8, height: 64 },
+            },
             {
               who: "voltkit",
               pose: "idle",
@@ -225,13 +233,6 @@ export const CHAPTER_7_LISTEN: Comic = {
               mood: "focus",
               noShadow: "cut off",
               spot: { x: 74, bottom: -8, height: 58 },
-            },
-            {
-              who: "coilemur",
-              pose: "idle",
-              facing: "left",
-              noShadow: "cut off",
-              spot: { x: 32, bottom: -8, height: 64 },
             },
           ],
           bubbles: [

@@ -188,14 +188,15 @@ since its flame and tassel count in it: left so. The words describe no old body.
 
 Heads: chapter 7 `bbcb05aa3`, champions `751605dde`, bosses `f0273f3c8`. 90 pages.
 
-| Page                                                                         | What was wrong on the new body                          | The change                                                             | For |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- | --- |
-| listen-05                                                                    | Coilemur's head and curled tail covered Voltkit's eye   | the two stand farther apart                                            | 2.0 |
-| listen-03, 04, roof-02, beat-02, ring-05                                     | the curl of the tail lay over Voltkit's cheek and mouth | Voltkit stands farther out                                             | 2.0 |
-| opening-11, 14 to 16, roof-03, listen-10, marks-02, 03, yard-01, 02, beat-01 | Voltkit's longer nose lay on the tail, as if biting it  | Voltkit stands about 1 farther out; the pair still touches at the tail | 2.0 |
-| yard-05, 06                                                                  | your nose lay on Voltkit's tail                         | Coilemur and Voltkit stand farther from you                            | 2.0 |
-| answer-01                                                                    | the two heads lay over each other in the middle strip   | Coilemur stands farther right                                          | 2.0 |
-| lastNote-16                                                                  | Voltkit's head was cut by the last panel's left edge    | Voltkit stands 3 farther in                                            | 2.0 |
+| Page                                                                         | What was wrong on the new body                                 | The change                                                                                                 | For |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --- |
+| listen-05                                                                    | Coilemur's head and curled tail covered Voltkit's eye          | the two stand farther apart                                                                                | 2.0 |
+| listen-03, 04, roof-02, beat-02, ring-05                                     | the curl of the tail lay over Voltkit's cheek and mouth        | Voltkit stands farther out                                                                                 | 2.0 |
+| opening-11, 14 to 16, roof-03, listen-10, marks-02, 03, yard-01, 02, beat-01 | Voltkit's longer nose lay on the tail, as if biting it         | Voltkit stands about 1 farther out; the pair still touches at the tail                                     | 2.0 |
+| yard-05, 06                                                                  | your nose lay on Voltkit's tail                                | Coilemur and Voltkit stand farther from you                                                                | 2.0 |
+| answer-01                                                                    | the two heads lay over each other in the middle strip          | Coilemur stands farther right                                                                              | 2.0 |
+| lastNote-16                                                                  | Voltkit's head was cut by the last panel's left edge           | Voltkit stands 3 farther in                                                                                | 2.0 |
+| listen-05, roof-02                                                           | the tail lay over Voltkit's nose, its mouth at the tail's edge | Voltkit is drawn in front, as on every other close page (listen-03, 04, 10, yard-02, 06, ring-05, beat-02) | 2.0 |
 
 Looked at and left: Voltkit upside down on the tail (opening-12, 13) and lying
 by it (roof-01); the ribbon meets the Twins' arms on every page that shows it;
@@ -203,3 +204,6 @@ Auntie Rinse's sock and Mystowl's cup sit as they do today. The tram wire
 crosses the Twins' faces in the far town pictures (opening-04, 05, listen-01,
 answer-07, lastNote-04), today too: for the chapter's session. No line describes
 an old body, in English or Vietnamese.
+
+After the new arms: look at the same close pages at 3x again. The tail should
+hold Voltkit by the scarf or the body where the frame shows it, never the face.

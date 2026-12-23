@@ -3,6 +3,8 @@
 // that: it smooths every image it draws at its own edges, so the background
 // came through as a hair line where two cells of a body met, and a far
 // Keeper's dark edge was drawn round each cell (chapter 6, 23 Dec).
+// Only there: a fight (WebGL) draws the cells as they lie and makes no new
+// texture (page.ts, isOnCanvas).
 import type { Frame } from "./atlas";
 import type { Splits } from "./split";
 
