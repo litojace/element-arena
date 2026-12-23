@@ -608,7 +608,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | El destello | _same_ | 强光 |
 | name | _same_ | El jardín de los espejos | _same_ | 镜子花园 |
 | name | _same_ | Bajo el reflector | _same_ | 聚光灯下 |
-| name | _same_ | Lanzas de prisma | _same_ | 棱镜长枪 |
+| name | Lanzas de prisma | Lanzas prisma | 棱镜长枪 | 棱光长枪 |
 | name | _same_ | Desde muy, muy lejos | 来自很远的地方 | 隔着老远 |
 | name | _same_ | Energía de protagonista | _same_ | 主角光环 |
 | name | _same_ | Cambio de vestuario | _same_ | 换装时间 |

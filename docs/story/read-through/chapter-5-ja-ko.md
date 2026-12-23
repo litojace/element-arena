@@ -608,7 +608,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | まぶしい光 | _same_ | 섬광 |
 | name | _same_ | 鏡の庭 | _same_ | 거울 정원 |
 | name | _same_ | スポットライト | _same_ | 스포트라이트 |
-| name | _same_ | プリズムランス | 프리즘 창 | 프리즘 빛줄기 |
+| name | _same_ | プリズムランス | _same_ | 프리즘 창 |
 | name | _same_ | ずっと遠くから | _same_ | 아주 먼 곳에서 |
 | name | _same_ | 主役オーラ全開 | _same_ | 주인공은 나야 나 |
 | name | _same_ | 衣装チェンジ | _same_ | 의상 체인지 |

@@ -1321,10 +1321,10 @@ ko: 스포트라이트
 = story.name.c5-t5 | name
 en: Prism Lances
 vi: Giáo Lăng Kính
-es: Lanzas de prisma
-zh: 棱镜长枪
+es: Lanzas prisma
+zh: 棱光长枪
 ja: プリズムランス
-ko: 프리즘 빛줄기
+ko: 프리즘 창
 = story.name.c5-t6 | name
 en: From Very Far Away
 vi: Từ Rất Xa

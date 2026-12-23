@@ -131,8 +131,14 @@ Pangrove's tunnel (`raid.perk.grumblecrag.pangrove`,
 the word can be the tunnel itself, not the skill. The list comes from a
 search for the old names; an inflected form can be missing.
 
-- A test goes with it: no `raid.skill.*` line for a skill that has a
-  `skills.name.*` line.
+- **The rule for every area,** agreed with account 2: a skill is called what
+  its button calls it; a boss's attack has one name in the raid, the Spire and
+  the story. If a name is the bad one, it changes everywhere at once.
+- A test holds it: no `raid.skill.*` line for a skill that has a
+  `skills.name.*` line, and one translation for each skill's and attack's
+  English name in every area.
+- After a skill's name changes, the website's champion data is generated again
+  (`apps/site/tools/gen-data.ts`).
 
 ## raid.attack.scorched-earth.tip
 
@@ -216,24 +222,54 @@ The Arcade frame's "all eight" is right: that set has eight skins.
 | ja       | 真ん中のおもちゃ箱は7秒出て5秒沈む。揺れたら、もうすぐまた出てくる合図。                                   |
 | ko       | 가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 흔들리면 곧 다시 올라온다는 신호예요.               |
 
-## raid.hall.problem
+## raid.art.standInside
 
-- **Today:** a player whose raid records don't load reads about "migrations
-  007–009" and "server storage configuration". That is a note for us.
+- **Today:** Lumiwick's guide picture says to stand in the brazier for 1.5 s.
+  The fight asks for 2 s (`EMBERWING.lightSeconds`), as the tips say. Found by
+  account 2's Japanese reader.
+- **Agreed:** the picture reads the number from that constant, so the line
+  takes `{s}`: en "STAND INSIDE · {s}s", and the same place in the others.
 
-| Language | New line                                                                                                        |
-| -------- | --------------------------------------------------------------------------------------------------------------- |
-| en       | {problem} You can still play raids. We just can't show your saved clears and rewards right now.                 |
-| vi       | {problem} Raid vẫn chơi được nha. Chỉ là lúc này chưa hiện được lượt hạ boss và phần thưởng đã lưu của bạn.     |
-| es       | {problem} Las raids se pueden jugar igual. Solo que ahora no podemos mostrar tus victorias y premios guardados. |
-| zh-Hans  | {problem} 团本照样能玩，只是暂时没法显示你保存的通关和奖励。                                                    |
-| ja       | {problem} レイドは遊べるよ。今は、保存したクリアと報酬を表示できないだけ。                                      |
-| ko       | {problem} 레이드는 그대로 플레이할 수 있어요. 지금은 저장된 클리어와 보상만 보여 줄 수 없어요.                  |
+## raid.how.prismatail.3.action
 
-## Looked at, nothing to change
+- **Today:** the how-to tells players to wait for "HEART OPEN"; the fight shows
+  "HEART EXPOSED" (`raid.hud.heartExposed`). Vietnamese already matches.
+- **Agreed:** the fight's words, in every language.
 
-- `shop.title.wingbreaker` and `shop.title.lone-phoenix` keep the old names
-  "Wingbreaker" and "Lone Phoenix". Migration 112 renamed both titles to
-  Wicksnuffer and Lone Wick, and `titleName` (`cosmetic-names.ts`) finds those
-  among the raid's rewards. The old lines answer only to the old names, which
-  `title-tier.ts` keeps as "legacy".
+| Language | New line                                                             |
+| -------- | -------------------------------------------------------------------- |
+| en       | Use your strongest skills as soon as HEART EXPOSED appears.          |
+| vi       | stays: Tung chiêu mạnh nhất ngay khi hiện TIM LỘ.                    |
+| es       | Usa tus habilidades más fuertes en cuanto aparezca CORAZÓN EXPUESTO. |
+| zh-Hans  | 一出现「心脏暴露」就用出最强的技能。                                 |
+| ja       | 「心臓むき出し」が出たらすぐ最強の技を使おう。                       |
+| ko       | 심장 노출이 뜨자마자 가장 센 스킬을 써요.                            |
+
+## The website: "Close" and "Support"
+
+- **Files:** `apps/site/i18n/<language>.json` and the site's build.
+- **Today:** a champion's reach "Close" (near) shows the button's "Close"
+  (shut), and the role "Support" shows the word for customer help. The tables
+  hold neither, so the build takes the game's first line with the same English.
+- **Agreed:** both words go in the tables, beside "Mid" and "Long", and the
+  build fails when one English word has two translations in the game and the
+  table doesn't choose.
+
+| Language | Close (reach) | Support (role), as the game says it |
+| -------- | ------------- | ----------------------------------- |
+| vi       | Gần           | Hỗ trợ                              |
+| es       | Corta         | Apoyo                               |
+| zh-Hans  | 近程          | 辅助                                |
+| ja       | 近距離        | サポート                            |
+| ko       | 근거리        | 서포터                              |
+
+## Account 2's, not in this pull request
+
+Its session on `claude/clear-errors-and-titles` has these, in six languages:
+`raid.hall.problem` (removed: it told players about "migrations 007–009"), the
+lines for a screen that fails to load (`welcome.fit.shopFailed`,
+`welcome.raids.unavailable`, `welcome.journey.unavailable`,
+`welcome.missions.unavailable`, `progress.pets.unavailable.text`,
+`results.pending.unavailable`), and `shop.title.wingbreaker` and
+`shop.title.lone-phoenix` (removed: both titles were renamed, and the game
+reads the raid's names).

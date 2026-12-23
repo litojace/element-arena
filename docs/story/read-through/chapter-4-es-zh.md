@@ -313,7 +313,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | Un sueño de poder | _same_ | 变强的梦 |
 | name | _same_ | El sueño de ser grande | _same_ | 变大的梦 |
 | name | _same_ | Cinco sueños perdidos | _same_ | 五个走丢的梦 |
-| name | _same_ | Estrellas que caen | _same_ | 星星掉下来 |
+| name | Estrellas que caen | Lluvia de estrellas | 星星掉下来 | 流星雨 |
 | name | _same_ | Quien todo lo ve | _same_ | 先知 |
 | name | _same_ | Mochi toda la noche | _same_ | 捣上一整晚 |
 | name | _same_ | Con qué sueña el comesueños | _same_ | 食梦兽会做什么梦 |

@@ -313,7 +313,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | 強くなる夢 | _same_ | 강해지는 꿈 |
 | name | _same_ | 大きくなる夢 | _same_ | 커다래지는 꿈 |
 | name | _same_ | 迷子の夢、五つ | _same_ | 길 잃은 꿈 다섯 개 |
-| name | _same_ | 降ってくる星 | _same_ | 떨어지는 별 |
+| name | 降ってくる星 | 流れ星 | 떨어지는 별 | 별똥별 |
 | name | _same_ | お見通し | _same_ | 앞날을 보는 눈 |
 | name | _same_ | ひと晩じゅう、ぺったん | _same_ | 밤새 떡방아 |
 | name | _same_ | 夢食いは、なんの夢を見る？ | _same_ | 꿈 먹는 맥은 무슨 꿈을 꿀까요 |

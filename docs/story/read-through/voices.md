@@ -176,6 +176,9 @@ line; say so, and it is looked at again.
 17. **An Echo that borrows a Keeper's move is "the captain",** in every goal and
     every language, as in the Spire's fights. Never "the elite" in one goal
     and "the captain" in the next.
+18. **A stage named after a Keeper's attack has the attack's name in the raid**
+    (`raid.attack.*`): chapter 4's Falling Stars, chapter 5's Prism Lances. If
+    the raid's name changes, the stage's does too.
 
 ## Limits a new line must keep
 

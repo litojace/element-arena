@@ -55,7 +55,7 @@ en: Win every round on the circle
 vi: Thắng mọi hiệp nhờ giữ vòng tròn
 es: Gana cada ronda en el círculo
 zh: 每局都靠守圈获胜
-ja: 全ラウンドを円の独り占めで勝つ
+ja: 全ラウンド、円を独り占めして勝つ
 ko: 모든 라운드를 원 점령으로 승리
 = story.goal.bankGems | shared
 en: Bank {n} gems yourself in one round
@@ -76,7 +76,7 @@ en: Bait the charge into {n} pillars
 vi: Dụ Cragmuff húc vào {n} cột
 es: Atrae la embestida a {n} pilares
 zh: 引 Cragmuff 冲锋撞上 {n} 根石柱
-ja: Cragmuffの突進を{n}回、柱に誘いこむ
+ja: Cragmuffの突進を{n}回、柱に誘導する
 ko: Cragmuff의 돌진을 기둥으로 {n}번 유도하기
 = story.goal.pillars.gloomshade | shared
 en: Relight lanterns yourself ×{n}
@@ -202,7 +202,7 @@ en: Every charge hits a pillar (3+ charges)
 vi: Mọi cú húc đều trúng cột (3+ cú)
 es: Todas las embestidas chocan con un pilar (3 o más)
 zh: 每次冲锋都撞上石柱（至少 3 次）
-ja: Cragmuffの突進を全部、柱に誘いこむ（3回以上）
+ja: Cragmuffの突進を全部、柱に誘導する（3回以上）
 ko: Cragmuff의 돌진을 전부 기둥으로 유도하기 (3번 이상)
 = story.goal.pillars.prismatail | shared
 en: Pass on the sunbeam that breaks the shield ×{n}
@@ -279,7 +279,7 @@ en: Cancel your polarity mark ×{n}
 vi: Hóa giải dấu phân cực của bạn ×{n}
 es: Anula tu marca de polaridad ×{n}
 zh: 抵消你的极性标记 ×{n}
-ja: 自分の極性の印を{n}回打ち消す
+ja: 自分の極性の記号を{n}回打ち消す
 ko: 내 극성 표식 {n}번 상쇄하기
 = story.goal.answer.polarity | shared
 en: Cancel polarity beside an ally ×{n}
@@ -392,7 +392,7 @@ en: Every hit hurts 50% more.
 vi: Đòn nào cũng đau hơn 50%.
 es: Cada golpe duele un 50% más.
 zh: 每一击伤害都多 50%。
-ja: どの攻撃も50%強くなる。
+ja: どの攻撃もダメージ50%アップ。
 ko: 모든 공격이 50% 더 아파요.
 = story.result.unavailable | shared
 en: Your stars couldn't be saved this time. Win it again to keep them.
