@@ -148,13 +148,21 @@ const bobPace = (character: CharacterId) => BOB_PACE[character] ?? 520;
 /** A floating champion's slow bob about its hover, rig units. */
 const hoverBob = (character: CharacterId, now: number) =>
   Math.sin(now / bobPace(character)) * (character === "lumoth" ? 1.8 : 3);
+/** Whether it hovers in this state: a floating champion comes down to the
+ *  ground to sit, and when it is out. */
+const hoversIn = (character: CharacterId, state: AnimationState) =>
+  HOVERING.includes(character) && state !== "defeat" && state !== "sit";
 /**
  * The first moment from `now` on when `character`'s bob brings it nearest the
  * ground: what a picture of it is stood by, so that it never sinks through
- * its line. `now` itself for one that stands.
+ * its line. `now` itself for one on the ground.
  */
-export function lowestBob(character: CharacterId, now: number) {
-  if (!HOVERING.includes(character)) return now;
+export function lowestBob(
+  character: CharacterId,
+  state: AnimationState,
+  now: number,
+) {
+  if (!hoversIn(character, state)) return now;
   const turn = 2 * Math.PI,
     lowest = 1.5 * Math.PI,
     at = now / bobPace(character);
@@ -703,9 +711,7 @@ export class FighterRig {
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
     this.restLift =
-      floats && !reduced && state !== "defeat" && state !== "sit"
-        ? HOVER_LIFT
-        : 0;
+      !reduced && hoversIn(this.character, state) ? HOVER_LIFT : 0;
     if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
     if (moving && !reduced) {
       const stride =

@@ -238,9 +238,9 @@ export function poseFor(
 
 /** When a still's pose starts and ends: one that floats ends it at its lowest,
  *  so that in its panel it bobs over its line, never through it. */
-function heldFor({ who, at }: PoseOrder) {
+function heldFor({ who, at, pose }: PoseOrder) {
   const soonest = 5000 + at * 1000;
-  const end = isGuest(who) ? soonest : lowestBob(who, soonest);
+  const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
   return { start: end - at * 1000, end };
 }
 
