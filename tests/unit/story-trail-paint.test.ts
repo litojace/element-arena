@@ -27,7 +27,16 @@ import {
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
 import { paintOrder } from "../../apps/client/src/story/world/trail/paint/prop-paint";
-import { PROP_SHAPES } from "../../apps/client/src/story/world/trail/paint/trail-props";
+import {
+  bankAt,
+  banksOf,
+  billowsOf,
+} from "../../apps/client/src/story/world/trail/paint/heights/cloud-sea";
+import { cleatsOf } from "../../apps/client/src/story/world/trail/paint/heights/moorings";
+import {
+  PLACE_SHAPES,
+  PROP_SHAPES,
+} from "../../apps/client/src/story/world/trail/paint/trail-props";
 import { depthScale } from "../../apps/client/src/story/world/trail/paint/trail-camera";
 
 // The story trails' landscapes are painted once, by scripts/trail-paint, and
@@ -68,6 +77,13 @@ const RING_KNOWN: Record<string, string[]> = {
 };
 
 describe("the story trails' painted pictures", () => {
+  // Chapter 4's cloud sheep once took the meadow sheep's name, and would
+  // have stood in chapter 1's meadow at its next painting.
+  it("give each kind of prop to one place only", () => {
+    const kinds = PLACE_SHAPES.flatMap((shapes) => Object.keys(shapes));
+    expect(kinds.filter((kind, i) => kinds.indexOf(kind) !== i)).toEqual([]);
+  });
+
   const noted = JSON.parse(readFileSync(PAINTED_DIR + "inputs.json", "utf8"));
 
   it("are of the painters, layout and chapters as they are now", () => {
@@ -243,6 +259,46 @@ describe("the story trails' painted pictures", () => {
     const pool = { kind: "frostPool", y: 120 } as const;
     const reeds = { kind: "reeds", y: 60 } as const;
     expect(paintOrder([boulder, pool, reeds])).toEqual([pool, reeds, boulder]);
+  });
+
+  // Owner, 22 Dec, on the sea of cloud: "đỡ bị thành từng cục rời rạc" (no
+  // more separate lumps). Each bank is one unbroken mass across the trail,
+  // and mist or the next bank fills what lies between two.
+  it("runs every bank of the cloud sea unbroken across the trail", () => {
+    const w = 3000;
+    const banks = banksOf(306, 850);
+    for (const [i, bank] of banks.entries()) {
+      const billows = billowsOf(bank, 0, w);
+      for (let x = 0; x <= w; x += 4) {
+        const { foot, rise } = bankAt(bank, x);
+        // Solid from its crown to its foot: no sky, no dark gap in it.
+        for (const part of [0.55, 0.3, 0]) {
+          const y = foot - rise * part;
+          expect(
+            billows.some((b) => Math.hypot(x - b.x, y - b.y) < b.r),
+            `bank ${i} at x ${x}, ${part} up`,
+          ).toBe(true);
+        }
+      }
+    }
+  });
+
+  // Chapter 4's airship floated free beside its dock (22 Dec): it hangs from
+  // nothing, so a rope to a post on the deck says what holds it.
+  it("moors every airship to a post for each end of its gondola", () => {
+    for (const chapter of STORY_CHAPTERS) {
+      const { placements } = placeScenes(trailFrame(chapter));
+      const posts = placements
+        .filter((p) => p.kind === "bollard")
+        .sort((a, b) => a.x - b.x);
+      for (const ship of placements.filter((p) => p.kind === "airship"))
+        cleatsOf(ship).forEach(([x, y], i) => {
+          expect(posts[i], `${chapter.id}: post ${i}`).toBeDefined();
+          // Right under its end, near enough for the rope to hang.
+          expect(Math.abs(posts[i].x - x)).toBeLessThan(40);
+          expect(posts[i].y).toBeGreaterThan(y);
+        });
+    }
   });
 
   it("the game never paints a trail itself", () => {

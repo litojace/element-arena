@@ -42,6 +42,12 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   says where each stop's own land runs, so the ground (`cover.ts`), the
   road and what rises behind them (`slopes.ts`, `wish-wall.ts`) all change
   at the same places; `high-steps.ts` and `terrace.ts` are its built things.
+- `trail/paint/heights/`: Dozy Heights (chapter 4), at dusk: five floating
+  stones over a sea of cloud (`stones.ts`, which stops each carries, as
+  data), rope bridges and marble steps between them (`ways.ts`), more of
+  the town far off (`afar.ts`), and the Cloud Nest at the end (`nest.ts`).
+  Everything that stands has turf under it
+  (`tests/unit/story-trail-heights.test.ts`).
 - `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
   on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
@@ -124,7 +130,8 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 
 ## Adding a chapter
 
-1. Give its opening comic and each of its stages a place in `TRAIL_SCENES`.
+1. Give its opening comic and each of its stages a place in
+   `TRAIL_SCENES`.
 2. Make its place's folder in `trail/paint/` (as `vale/`), and name it in
    `lands.ts`. Its kinds join `trail-props.ts` and `prop-paint.ts`, its
    scenes `scene-specs.ts`, one line each. A comic prop is painted at its

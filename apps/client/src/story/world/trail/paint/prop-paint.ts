@@ -13,6 +13,7 @@ import type { Placement } from "./trail-placement";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
 import { PEAKS_DRAW } from "./peaks/draw";
 import { SHALLOWS_DRAW } from "./shallows/draw";
+import { HEIGHTS_DRAW } from "./heights/draw";
 import { VALE_DRAW } from "./vale/draw";
 
 const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
@@ -20,6 +21,7 @@ const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...SHALLOWS_DRAW,
   ...GARDENS_DRAW,
   ...PEAKS_DRAW,
+  ...HEIGHTS_DRAW,
 };
 
 const stand = (p: Placement, burner?: Burner): Stand => ({
@@ -32,9 +34,42 @@ const stand = (p: Placement, burner?: Burner): Stand => ({
   burner,
 });
 
-/** Every prop's contact shadow, east of its foot, in one soft layer. */
-export function contactShadows(c: Ctx, placements: readonly Placement[]) {
-  castShade(c, (s) => {
+/**
+ * The dark line right under each thing that stands on the ground, where no
+ * light reaches: on dark turf the soft shade alone leaves it floating.
+ */
+export function footShades(
+  c: Ctx,
+  placements: readonly Placement[],
+  cast: typeof castShade = castShade,
+) {
+  cast(c, (s) => {
+    for (const p of placements) {
+      const { flat, long, shaded, backdrop, foot = 0.86 } = PROP_SHAPES[p.kind];
+      if (flat || long || shaded || backdrop) continue;
+      const w = ((p.box.x1 - p.box.x0) / 2) * foot;
+      s.beginPath();
+      s.ellipse(
+        p.x + w * 0.06,
+        p.y - 2 * p.k,
+        w * 1.04,
+        Math.max(2.5, w * 0.15),
+        0,
+        0,
+        Math.PI * 2,
+      );
+      s.fill();
+    }
+  });
+}
+
+/** Every prop's contact shadow, east of its foot, in one soft layer (`cast`: the place's own shade). */
+export function contactShadows(
+  c: Ctx,
+  placements: readonly Placement[],
+  cast: typeof castShade = castShade,
+) {
+  cast(c, (s) => {
     for (const p of placements) {
       const shape = PROP_SHAPES[p.kind];
       if (shape.flat || shape.shaded) continue;

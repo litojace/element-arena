@@ -13,7 +13,8 @@
  * Chapter 1's places are Stonewool Vale's (docs/story/03-chapter-1.md on
  * claude/story-design, "The region" and "Main quests"); chapter 2's are
  * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
- * Gardens' (docs/story/chapter-3.md).
+ * Gardens' (docs/story/chapter-3.md); chapter 4's are
+ * Dozy Heights' (docs/story/chapter-4.md), chapter 6's Candlewax Peaks'.
  */
 
 /** A place a stop can sit in. */
@@ -38,6 +39,24 @@ export type TrailSceneId =
   | "coliseum"
   /** Open grass, for a stop with no place of its own. */
   | "meadow"
+  /** The dock at Pillow Port, the airship moored off it. */
+  | "airDock"
+  /** Pillow Port's street: round houses under pillow roofs. */
+  | "pillowPort"
+  /** A stone out between two rope bridges (Auralynx's perch by it). */
+  | "bridgeStone"
+  /** The Sheep Field: sheep clouds asleep inside their fence. */
+  | "sheepField"
+  /** The shepherds' houses at the field's far end. */
+  | "shepherds"
+  /** The Observatory, its telescope out through the dome. */
+  | "observatory"
+  /** Its garden: a gold star globe, amethysts. */
+  | "starGarden"
+  /** The Nest's foot: the marble steps, Astrabun's mortar. */
+  | "nestFoot"
+  /** The Keeper's lair: Snoozaku's nest on the Cloud Deck. */
+  | "cloudNest"
   /** Driftdock: houses on stilts where the ladder comes down. */
   | "driftdock"
   /** The lily pans under the boardwalk (Tidefin). */
@@ -105,6 +124,15 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c1-t6": "canyon",
   "c1-t7": "gate",
   "c1-t8": "coliseum",
+  "ch4.opening": "airDock",
+  "c4-t1": "pillowPort",
+  "c4-t2": "bridgeStone",
+  "c4-t4": "sheepField",
+  "c4-s1": "shepherds",
+  "c4-t5": "observatory",
+  "c4-t6": "starGarden",
+  "c4-t7": "nestFoot",
+  "c4-t8": "cloudNest",
   "ch2.opening": "driftdock",
   "c2-t1": "lilyPans",
   "c2-t2": "pearlFlats",

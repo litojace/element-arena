@@ -33,6 +33,8 @@ const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
     c3: {},
     // Dusk: its smoke is painted with the sky.
     c6: {},
+    // Dusk: its clouds are painted with the sky and the sea, no bird is up.
+    c4: {},
   };
 
 /** The addresses of a chapter's pictures, or null when it has none yet. */
