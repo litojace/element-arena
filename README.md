@@ -48,3 +48,9 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 - `23-feet-on-one-line/pages/`: the same pairs at 3x, one file a page.
 - `23-feet-on-one-line/cold-read-words.webp`: pages 5, 9, 13, 24, 27, 40, 57, 58, 59 and 75 with their words, English beside Vietnamese.
 - `23-feet-on-one-line/42-run-strip-0.2s-before-bonk-moved.jpg`: page 42's run, a frame every 0.2 s. "BONK!" has moved up since, clear of Terradon's leaf.
+
+23 Dec, feet off the panel's edge, and what an Echo is (branch claude/story-ch1-panels, 3a9a2f542). From the game.
+
+- `24-edges-and-echo/edges-before-after.png`: the three places the edge rule changed (the opening's hole, Go away's front row, the sprout's close view), Vietnamese, before and after. At the hole Wombolder is also a little smaller, so no bubble covers its ears.
+- `24-edges-and-echo/what-an-echo-is-vi-en.png`: Plan A's last two pages, where Wombolder says what an Echo is, Vietnamese and English at 667x375.
+- `24-edges-and-echo/the-swing-every-frame.jpg`: the two swinging together on the last page, 30 frames a second (844x390). They swing twice since.
