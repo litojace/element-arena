@@ -40,6 +40,8 @@ export interface PlateSpot {
 export interface KeeperView {
   /** The boss bar's title while it holds, with `{title}` ("{title} · HOLDING"). */
   holding: MessageKey;
+  /** The title it has instead once the phase's worst is over, still holding. */
+  settled?: { title: MessageKey; when: (raid: RaidState) => boolean };
   /**
    * What the callout says once the phase's last line has been read, or none
    * (then the line stays).

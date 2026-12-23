@@ -2,7 +2,7 @@
  * The dream airship's deck (chapter 4, panel 2), from beside it: the rail
  * along the back and round the bow on the right, the wheel on the left, a
  * coil of rope in the middle where you sleep, the mast behind it, and the
- * balloon's belly over it all. The sky and the clouds are heights-far's.
+ * balloon's belly over it all. The sky and the clouds are heights-dusk's.
  */
 import { FRAME } from "../vale-frame";
 import type { Ctx } from "./brush";

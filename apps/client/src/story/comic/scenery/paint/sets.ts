@@ -33,6 +33,9 @@ import { BOARD_SET } from "./board";
 import { CAMP_SET } from "./camp";
 import { SANDSTORM_SET } from "./sandstorm";
 import { CLIMB_SET } from "./climb";
+import { CLUES_SET } from "./clues";
+import { CANYON_SET } from "./canyon";
+import { CARD_SET } from "./card";
 import { COLUMNS_SET } from "./columns";
 import { HEARTHHOLLOW_SET } from "./hearthhollow";
 import { HEARTHHOLLOW_KITCHEN_SET } from "./hearthhollow-kitchen";
@@ -49,8 +52,10 @@ import { MAP_NIGHT_SET } from "./map-night";
 import { SPLIT_GUTTER_SET } from "./split-gutter";
 import { PEAKS_SET } from "./peaks";
 import { SKY_TERRACE_SET } from "./sky-terrace";
-import { CANYON_SET } from "./canyon";
-import { CARD_SET } from "./card";
+import { DOZY_HEIGHTS_SET } from "./dozy-heights";
+import { PLAZA_SET } from "./plaza";
+import { PRISMELL_SHAPE_SET } from "./prismell-shape";
+import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
 import { GATE_SET } from "./gate";
@@ -61,6 +66,7 @@ import { SHUTTERS_SET } from "./shutters";
 import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
 import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
+import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { TRAM_ROOF_SET } from "./tram-roof";
 import { VALE_SET } from "./vale";
@@ -101,6 +107,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   CAMP_SET,
   HOLLOW_SET,
   WELL_SET,
+  HUM_SET,
   ARENA_SET,
   SQUARE_SET,
   HEIGHTS_SET,
@@ -118,7 +125,13 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   FESTIVAL_GIFTS_SET,
   KIOSK_SET,
   STORM_TWINS_SHAPE_SET,
+  PLAZA_SET,
+  DOZY_HEIGHTS_SET,
+  CLUES_SET,
+  INKPURR_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
+  SNOOZAKU_SHAPE_SET,
+  PRISMELL_SHAPE_SET,
   BELONGINGS_SET,
   BOARD_SET,
   CANYON_SET,
@@ -127,7 +140,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   DUSK_WELL_SET,
   GATE_SET,
   HOLES_SET,
-  HUM_SET,
   PEBBLES_SET,
   RUBBLE_SET,
   SHUTTERS_SET,

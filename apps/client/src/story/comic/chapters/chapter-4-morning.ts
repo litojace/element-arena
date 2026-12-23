@@ -1,0 +1,620 @@
+/**
+ * Chapter 4, panels 11 to 14: the morning after the Keeper. Snoozaku awake
+ * and hungry, Astrabun's mochi, the dream that hid from it, and the whole
+ * town waking at once.
+ */
+import type {
+  Comic,
+  ComicActor,
+  ComicPanel,
+  PictureProp,
+} from "../comic-types";
+import { KEEPER_NOTES } from "../cues/notes";
+import { noteBack } from "../hum-so-far";
+
+/** On its bed (heights-nest.ts BED), sitting up. */
+const awake: ComicActor = {
+  who: "snoozaku",
+  pose: "idle",
+  facing: "down",
+  mood: "normal",
+  spot: { x: 50, bottom: 36.2, height: 34 },
+};
+/** On the medallion (heights-nest.ts MEDALLION), stepped in. */
+const mortar: PictureProp = {
+  picture: "heights-mortar-dawn",
+  front: true,
+  spot: { x: 50, bottom: 22.6, height: 15 },
+};
+/** Its last nightmares, gone one by one in the light. */
+const lastWisp = (
+  x: number,
+  bottom: number,
+  height: number,
+  at: number,
+): PictureProp => ({
+  picture: "heights-nightmare",
+  spot: { x, bottom, height },
+  motion: { kind: "fade", at },
+});
+
+/** Panel 11 · wide · eye level · 4.5 s. */
+const firstLight: ComicPanel = {
+  backdrop: "heights-nest-dawn",
+  width: 1,
+  ms: 4600,
+  cues: [
+    { at: 300, cue: "yawn" },
+    { at: 2100, cue: "smack" },
+  ],
+  camera: {
+    from: { x: 0, y: 10, zoom: 1.22 },
+    to: { x: 0, y: 10, zoom: 1.22 },
+    ms: 1,
+  },
+  actors: [
+    { ...awake, beats: [{ at: 100, pose: "victory" }] },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      spot: { x: 33, bottom: 24.5, height: 22 },
+    },
+    {
+      who: "astrabun",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      spot: { x: 40, bottom: 23, height: 22 },
+    },
+    {
+      who: "mystowl",
+      pose: "idle",
+      facing: "left",
+      mood: "happy",
+      spot: { x: 60, bottom: 23, height: 22 },
+    },
+  ],
+  props: [
+    lastWisp(41, 52, 20, 1000),
+    lastWisp(58.5, 56, 23, 1400),
+    lastWisp(54.5, 66, 17, 1900),
+    lastWisp(44, 64, 15, 2300),
+    mortar,
+  ],
+  sounds: [
+    {
+      text: "hwaaahm",
+      x: 60,
+      bottom: 70,
+      tilt: 7,
+      size: "soft",
+      tinted: true,
+      at: 400,
+      until: 1900,
+    },
+  ],
+  bubbles: [
+    {
+      who: "snoozaku",
+      line: "story.ch4.morning.anyoneHungry",
+      left: 14,
+      right: 40,
+      top: 5,
+      at: 2400,
+    },
+  ],
+};
+
+/** The bad dreams it held, let out: how small they were all along. */
+const LET_OUT: readonly [number, number, number][] = [
+  [39, 45, 9],
+  [43.5, 58, 7.5],
+  [57, 60, 8.5],
+  [61.5, 47, 9.5],
+  [37, 38, 8],
+];
+/** Panel 11a · they go one by one, in the light. */
+const gotOut: ComicPanel = {
+  backdrop: "heights-nest-dawn",
+  width: 1,
+  ms: 5600,
+  cues: LET_OUT.map((_, i) => ({
+    at: 2600 + i * 420,
+    cue: "pop" as const,
+    volume: 0.3,
+  })),
+  camera: {
+    from: { x: 0, y: 6, zoom: 1.34 },
+    to: { x: 4, y: 8, zoom: 1.44 },
+    ms: 5000,
+  },
+  actors: [{ ...awake, moods: [{ at: 1200, mood: "happy" }] }],
+  props: [
+    ...LET_OUT.map(([x, bottom, height], i): PictureProp => ({
+      picture: "heights-nightmare-small",
+      front: true,
+      afloat: true,
+      spot: { x, bottom, height },
+      // The last two are still here when the page rests, for who reads slowly.
+      ...(i < 3 ? { until: 2600 + i * 420, over: 700 } : {}),
+    })),
+    mortar,
+  ],
+  bubbles: [
+    {
+      who: "snoozaku",
+      line: "story.ch4.morning.gotOut",
+      left: 3,
+      right: 58,
+      top: 4,
+      at: 700,
+    },
+  ],
+};
+
+/** The bed again, close, turned to who feeds it. */
+const eating: ComicActor = {
+  who: "snoozaku",
+  pose: "idle",
+  facing: "left",
+  mood: "normal",
+  spot: { x: 53.4, bottom: 36.2, height: 34 },
+};
+/**
+ * Up on the bed's edge beside it, its mallet on the far side, so that its
+ * free paw is the one it holds out.
+ */
+const giving: ComicActor = {
+  who: "astrabun",
+  pose: "idle",
+  facing: "down",
+  mirrored: true,
+  spot: { x: 44.2, bottom: 34.2, height: 27 },
+};
+/** One mochi in the paw held out: behind it, so that the paw is round it. */
+const offered: PictureProp = {
+  picture: "heights-mochi-dawn",
+  spot: { x: 47.4, bottom: 40.25, height: 3.6 },
+};
+
+/** Panel 12 · close · eye level · 6 s · the quiet panel: the offer. */
+const tryThis: ComicPanel = {
+  backdrop: "heights-nest-dawn",
+  width: 1,
+  ms: 4600,
+  cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
+  camera: {
+    from: { x: 7, y: 11, zoom: 1.65 },
+    to: { x: 7, y: 11, zoom: 1.75 },
+    ms: 4600,
+  },
+  actors: [
+    {
+      ...eating,
+    },
+    { ...giving, reach: { by: 1.3, at: -600, free: true } },
+  ],
+  props: [offered],
+  bubbles: [
+    {
+      who: "astrabun",
+      line: "story.ch4.morning.tryThis",
+      left: 6,
+      right: 44,
+      top: 7,
+      at: 1000,
+    },
+    {
+      who: "astrabun",
+      line: "story.ch4.morning.justNice",
+      left: 6,
+      right: 44,
+      top: 20,
+      at: 2000,
+    },
+  ],
+};
+/** … and the rest of it: it eats, and Astrabun stays. */
+const justNice: ComicPanel = {
+  backdrop: "heights-nest-dawn",
+  width: 1,
+  ms: 5000,
+  cues: [
+    { at: 0, cue: "breeze", volume: 0.5 },
+    { at: 2000, cue: "chew" },
+  ],
+  camera: {
+    // The moon-bed's tip and its stars under the words.
+    from: { x: 6, y: 20, zoom: 1.42 },
+    to: { x: 6, y: 22, zoom: 1.48 },
+    ms: 5000,
+  },
+  actors: [
+    {
+      ...eating,
+      moods: [{ at: 1900, mood: "happy" }],
+      // It leans to the paw and takes it, then chews.
+      beats: [
+        { at: 200, pose: "basic" },
+        { at: 2000, pose: "skill1" },
+      ],
+    },
+    {
+      ...giving,
+      moods: [{ at: 2300, mood: "happy" }],
+      reach: { by: 1.3, at: -600, until: 2200, free: true },
+    },
+  ],
+  props: [
+    {
+      ...offered,
+      motion: {
+        kind: "eaten",
+        at: 820,
+        via: { x: 0.55, y: -1.2 },
+        to: { x: 1.15, y: -3.2 },
+      },
+    },
+  ],
+  caption: "story.ch4.morning.firstInWeeks",
+  captionAt: 2200,
+};
+
+/** Snoozaku with a bad taste in its mouth, the two beside it watching. */
+const troubled: Pick<ComicPanel, "backdrop" | "width" | "actors"> = {
+  backdrop: "heights-nest-dawn",
+  width: 1,
+  actors: [
+    { ...eating, mood: "hurt" },
+    { ...giving, pose: "sit", facing: "right", mood: "normal" },
+    {
+      who: "mystowl",
+      pose: "idle",
+      facing: "left",
+      mood: "focus",
+      spot: { x: 66, bottom: 26, height: 25 },
+    },
+  ],
+};
+const [remembering, ...watching] = troubled.actors;
+
+/** Panel 13 · medium · eye level · 4.5 s · the clue. */
+const cantShake: ComicPanel = {
+  ...troubled,
+  ms: 3600,
+  cues: [{ at: 0, cue: "chew", volume: 0.8 }],
+  camera: {
+    from: { x: -1, y: 16, zoom: 1.33 },
+    to: { x: -1, y: 19, zoom: 1.4 },
+    ms: 3000,
+  },
+  // It chews, and stops.
+  actors: [
+    {
+      ...remembering,
+      mood: "happy",
+      moods: [{ at: 700, mood: "hurt" }],
+      beats: [{ at: 0, pose: "skill1" }],
+    },
+    ...watching,
+  ],
+  bubbles: [
+    {
+      who: "snoozaku",
+      line: "story.ch4.morning.nobodys",
+      left: 26,
+      right: 4,
+      top: 5,
+      at: 900,
+    },
+    {
+      who: "snoozaku",
+      line: "story.ch4.morning.loudWrong",
+      left: 26,
+      right: 4,
+      top: 18,
+      at: 2200,
+    },
+  ],
+};
+/** … closer: it hid. A shiver. */
+const itHid: ComicPanel = {
+  ...troubled,
+  ms: 2600,
+  camera: {
+    from: { x: 1, y: 14, zoom: 1.85 },
+    to: { x: 1, y: 19.5, zoom: 2 },
+    ms: 2600,
+  },
+  actors: [
+    { ...remembering, beats: [{ at: 1500, pose: "blink" }] },
+    ...watching,
+  ],
+  bubbles: [
+    {
+      who: "snoozaku",
+      line: "story.ch4.morning.itHid",
+      left: 32,
+      right: 12,
+      top: 6,
+      at: 400,
+    },
+  ],
+};
+
+/** Still on the airship, by its bow. */
+const aboard = { x: 27.5, bottom: 18.6, height: 24 };
+/** On the balcony, its foot in the painting (heights-balcony.ts). */
+const landed = { wombolder: { x: 38, bottom: 9, height: 25 } };
+
+/** Asleep at the wheel (heights-balcony.ts HELM), steering perfectly. */
+const skye: ComicActor = {
+  who: "skye",
+  pose: "idle",
+  asleep: true,
+  facing: "right",
+  layer: "mid",
+  tilt: 11,
+  noShadow: true,
+  spot: { x: 28.4, bottom: 18.4, height: 17 },
+};
+
+/** Panel 14 · establishing · eye level · 7.5 s · the airship bumps in. */
+const smelledMochi: ComicPanel = {
+  backdrop: "heights-balcony",
+  width: 1,
+  ms: 3600,
+  cues: [
+    { at: 300, cue: "bump" },
+    { at: 800, cue: "sniff" },
+  ],
+  camera: {
+    from: { x: 10, y: -4, zoom: 1.25 },
+    to: { x: 10, y: -4, zoom: 1.25 },
+    ms: 1,
+  },
+  shake: { at: 300, strength: "light" },
+  actors: [
+    skye,
+    {
+      // Still aboard, by the bow: it steps off last, on purpose.
+      who: "tidefin",
+      pose: "idle",
+      facing: "right",
+      noShadow: true,
+      spot: aboard,
+    },
+    {
+      who: "wombolder",
+      pose: "idle",
+      facing: "right",
+      mood: "focus",
+      spot: landed.wombolder,
+      walkIn: { from: -6, ms: 700 },
+      beats: [{ at: 750, pose: "land" }],
+    },
+  ],
+  sounds: [
+    {
+      text: "bonk",
+      x: 45,
+      bottom: 40,
+      tilt: -8,
+      size: "soft",
+      at: 300,
+      until: 1900,
+    },
+  ],
+  bubbles: [
+    {
+      who: "wombolder",
+      line: "story.ch4.morning.smelledMochi",
+      left: 34,
+      right: 2,
+      top: 5,
+      at: 1000,
+    },
+  ],
+};
+/** … who minds the wobbly bit; and who came along. */
+const inShifts: ComicPanel = {
+  backdrop: "heights-balcony",
+  width: 1,
+  ms: 5600,
+  camera: {
+    from: { x: 8, y: -4, zoom: 1.2 },
+    to: { x: 15, y: -9, zoom: 1.3 },
+    ms: 2600,
+  },
+  actors: [
+    skye,
+    {
+      who: "tidefin",
+      pose: "idle",
+      facing: "right",
+      mood: "normal",
+      moods: [{ at: 2900, mood: "happy" }],
+      noShadow: true,
+      spot: aboard,
+    },
+    {
+      who: "wombolder",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      spot: landed.wombolder,
+    },
+  ],
+  bubbles: [
+    {
+      who: "wombolder",
+      line: "story.ch4.morning.inShifts",
+      left: 28,
+      right: 12,
+      top: 3,
+      at: 400,
+    },
+    {
+      who: "tidefin",
+      line: "story.ch4.morning.gotHungry",
+      left: 2,
+      right: 66,
+      top: 26,
+      at: 2900,
+    },
+  ],
+};
+/** … and the note: everyone wakes. */
+const theNote: ComicPanel = {
+  backdrop: "heights-balcony",
+  width: 1,
+  ms: 5400,
+  cues: [
+    { at: 300, cue: "handBell" },
+    { at: 1100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
+  ],
+  camera: {
+    from: { x: -4, y: -5, zoom: 1.35 },
+    to: { x: 0, y: 0, zoom: 1 },
+    at: 1100,
+    ms: 3000,
+  },
+  actors: [
+    skye,
+    {
+      // Among its flock, up on their feet.
+      who: "lavender",
+      pose: "idle",
+      layer: "mid",
+      noShadow: true,
+      spot: { x: 55.4, bottom: 32.6, height: 7 },
+    },
+    {
+      // On the port's street, its bell in its paw.
+      who: "dew",
+      pose: "idle",
+      layer: "mid",
+      noShadow: true,
+      spot: { x: 45.6, bottom: 33, height: 7 },
+    },
+    {
+      who: "tidefin",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      spot: { x: 31, bottom: 10, height: 24 },
+    },
+    {
+      who: "wombolder",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      spot: landed.wombolder,
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      spot: { x: 47, bottom: 5, height: 25 },
+    },
+    {
+      who: "astrabun",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      spot: { x: 55, bottom: 8, height: 26 },
+    },
+    {
+      // It lifts its nightcap to the light.
+      who: "snoozaku",
+      pose: "idle",
+      facing: "down",
+      mood: "happy",
+      spot: { x: 68, bottom: 7, height: 42 },
+      beats: [{ at: 1100, pose: "skill2" }],
+    },
+    {
+      who: "mystowl",
+      pose: "idle",
+      facing: "left",
+      mood: "happy",
+      spot: { x: 82, bottom: 6, height: 25 },
+    },
+  ],
+  sounds: [
+    {
+      text: "ding",
+      layer: "mid",
+      x: 44,
+      bottom: 41,
+      tilt: -6,
+      size: "soft",
+      at: 300,
+      until: 1700,
+    },
+    {
+      text: { line: "story.ch4.morning.note" },
+      x: 60,
+      bottom: 57,
+      tilt: 5,
+      size: "loud",
+      at: 1100,
+    },
+  ],
+  caption: "story.ch4.morning.restingEyes",
+  // On the sky, clear of the balloon.
+  captionLeft: 37,
+  captionAt: 3000,
+};
+
+/**
+ * Panel 14a · chapter 3's cut word, finished: Teahouse Row (its
+ * chapter-3-yawn.ts), and everyone else gone in to bed.
+ */
+const finishedBoo: ComicPanel = {
+  backdrop: "gardens-row-dusk",
+  width: 1,
+  ms: 4600,
+  camera: {
+    from: { x: -8, y: -4, zoom: 1.3 },
+    to: { x: -12, y: -6, zoom: 1.42 },
+    ms: 4000,
+  },
+  actors: [
+    {
+      who: "duskveil",
+      pose: "idle",
+      facing: "right",
+      mood: "normal",
+      turns: [{ at: 2200, facing: "left" }],
+      beats: [{ at: 500, pose: "basic" }],
+      spot: { x: 62, bottom: 14, height: 36 },
+    },
+  ],
+  caption: "story.ch4.morning.finishedBoo",
+  captionAt: 1000,
+};
+
+export const CHAPTER_4_MORNING: Comic = {
+  id: "ch4.morning",
+  place: { after: "c4-t8" },
+  element: "psychic",
+  kicker: "story.ch4.kicker",
+  title: "story.ch4.morning.title",
+  pages: [
+    { id: "first-light", panels: [firstLight] },
+    { id: "got-out", panels: [gotOut] },
+    { id: "try-this", panels: [tryThis] },
+    { id: "just-nice", panels: [justNice] },
+    { id: "cant-shake", panels: [cantShake] },
+    { id: "it-hid", panels: [itHid] },
+    { id: "smelled-mochi", panels: [smelledMochi] },
+    { id: "in-shifts", panels: [inShifts] },
+    { id: "the-note", panels: [theNote] },
+    noteBack({ tuned: 4, line: "story.ch4.noteBack" }),
+    { id: "finished-boo", panels: [finishedBoo] },
+  ],
+};

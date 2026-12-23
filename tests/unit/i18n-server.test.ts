@@ -144,6 +144,7 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   // stage's request is refused before either is reached.
   /^Story stage 7: not a win /,
   /^Story stage 7: (its 7 room isn't built yet|the player isn't seated)$/,
+  /^Snoozaku's story needs its own raid room, not 7's /,
   /^Arcade 7: the court 7 has no court data for it$/,
   // A Keeper's phase started in another Keeper's room (story/keepers/).
   /^One Beat is the Storm Twins' phase, not /,

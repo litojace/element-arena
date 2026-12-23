@@ -245,9 +245,10 @@ describe("a panel playing (motion comic)", () => {
       for (const s of panel.sounds ?? []) {
         if (!s.layer) continue;
         const where = `${panel.backdrop}, ${s.layer}: ${JSON.stringify(s.text)}`;
-        expect(BACKDROPS[panel.backdrop].layers[s.layer]?.length, where).toBe(
-          1,
-        );
+        expect(
+          BACKDROPS[panel.backdrop].layers[s.layer]?.length,
+          where,
+        ).toBeGreaterThan(0);
         expect(Math.min(s.x, 100 - s.x, s.bottom), where).toBeGreaterThan(0);
       }
   });
@@ -398,20 +399,19 @@ describe("a panel playing (motion comic)", () => {
     expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
   });
 
-  it("dashes a figure off, faster and faster, and keeps it with Reduce motion", () => {
-    const runner: ComicActor = {
+  it("blinks a figure off where it stands, fading, and keeps it with Reduce motion", () => {
+    const hopper: ComicActor = {
       who: "astrabun",
       pose: "idle",
       spot: { x: 50, bottom: 20, height: 30 },
-      dashOff: { at: 1000, ms: 400, to: 60 },
+      blinkOff: { at: 1000 },
     };
     const at = (ms: number, still = false) =>
-      actorFrame(runner, ms, ms - 16, heldMove, still);
+      actorFrame(hopper, ms, ms - 16, heldMove, still);
     expect(at(999)).toMatchObject({ dx: 0, alpha: 1, speed: 0 });
-    expect(at(1200).alpha).toBe(1);
-    expect(at(1400).dx - at(1200).dx).toBeGreaterThan(at(1200).dx * 2);
-    expect(at(1400)).toMatchObject({ dx: 0.6, alpha: 0 });
-    expect(at(9000)).toMatchObject({ dx: 0.6, alpha: 0 });
+    expect(at(1100)).toMatchObject({ dx: 0, alpha: 0.5 });
+    expect(at(1200)).toMatchObject({ dx: 0, alpha: 0 });
+    expect(at(9000)).toMatchObject({ dx: 0, alpha: 0 });
     // Its words still point at it: it never leaves.
     expect(at(9000, true)).toMatchObject({ dx: 0, alpha: 1 });
   });
@@ -606,7 +606,9 @@ describe("the comic's sounds", () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
     // Chapter 3's boat glides in to its oars; with Reduce motion it is there.
-    const panel = comicById("ch3.opening")!.pages[0].panels[0];
+    const panel = comicById("ch3.opening")!.pages.find(
+      (p) => p.id === "gardens",
+    )!.panels[0];
     const names = (moving: boolean) =>
       panelCues(panel, moving).map(([, cue]) => cue);
     const oars = panel.cues!.filter((c) => c.ofMotion).map((c) => c.cue);

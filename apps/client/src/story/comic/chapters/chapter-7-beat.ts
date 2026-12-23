@@ -24,7 +24,7 @@ export const CHAPTER_7_BEAT: Comic = {
             { at: 900, cue: "grumble", volume: 0.3 },
           ],
           camera: {
-            from: { x: 0, y: 1, zoom: 1.1 },
+            from: { x: 0, y: -2.5, zoom: 1.1 },
             to: { x: 0, y: 0, zoom: 1.03 },
             ms: 4000,
           },

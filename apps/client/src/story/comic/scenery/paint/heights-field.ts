@@ -1,6 +1,6 @@
 /**
- * The Sheep Field (chapter 4): a flock of sheep clouds asleep on the turf
- * inside a low fence. A sheep here is a cloud with a dusky face, as over the
+ * The Sheep Field (chapter 4): a flock of sheep clouds on the turf, asleep
+ * until the morning, inside a low fence. A sheep here is a cloud with a dusky face, as over the
  * Cloud Deck (world-art/cloud-deck-parts.ts sleepingSheep), without its
  * lettered Zs: no words in a picture.
  */
@@ -9,17 +9,26 @@ import { form } from "./heights-form";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
 import { on, type Stone } from "./heights-stones";
 
-/** A sheep cloud asleep, `s` long, lying at (x, y); `dir` is where it faces. */
+/** An awake sheep stands this much of its length over its feet. */
+const LEGS = 0.17;
+
+/**
+ * A sheep cloud, `s` long, at (x, y); `dir` is where it faces. It lies
+ * asleep, or `awake` it is up on its feet.
+ */
 export function sheepCloud(
   c: Ctx,
   x: number,
-  y: number,
+  foot: number,
   s: number,
   seed: number,
   light: HeightsLight,
   dir: -1 | 1 = 1,
   far = 0,
+  awake = false,
 ) {
+  const y = awake ? foot - s * LEGS : foot;
+  if (awake) sheepLegs(c, x, foot, s, light, far);
   const r = rng(seed);
   // A heap of puffs, small round the edge, the big ones on its back.
   const puffs: [number, number, number][] = [];
@@ -54,6 +63,9 @@ export function sheepCloud(
       c.arc(px, py, pr + grow, 0, Math.PI * 2);
     }
     c.rect(x - s * 0.38, y - s * 0.36, s * 0.76, s * 0.3);
+    // Solid under the crown's puffs, or ink shows between two of them.
+    c.moveTo(x + s * 0.41, y - s * 0.17);
+    c.ellipse(x, y - s * 0.17, s * 0.41, s * 0.28, 0, 0, Math.PI * 2);
   };
   // Ink under the fleece's outline, then the fleece in one mass.
   outline(pen(2) / 2 + 0.7);
@@ -89,7 +101,7 @@ export function sheepCloud(
     c.fillRect(px - pr * 1.2, py - pr * 1.2, pr * 2.4, pr * 2.4);
   }
   c.restore();
-  // The head, resting on the turf, an ear either side, eyes shut.
+  // The head, on the turf in its sleep, an ear either side.
   const hx = x + dir * s * 0.45,
     hy = y - s * 0.15,
     hr = s * 0.13;
@@ -138,15 +150,28 @@ export function sheepCloud(
   c.lineWidth = pen(Math.max(1.6, s * 0.018));
   c.lineCap = "round";
   for (const k of [-1, 1]) {
-    c.beginPath();
-    c.arc(
-      hx + k * hr * 0.42,
-      hy - hr * 0.02,
-      hr * 0.24,
-      Math.PI * 0.12,
-      Math.PI * 0.88,
-    );
-    c.stroke();
+    if (awake) {
+      const ex = hx + k * hr * 0.42,
+        ey = hy - hr * 0.04;
+      c.beginPath();
+      c.arc(ex, ey, hr * 0.25, 0, Math.PI * 2);
+      c.fillStyle = css(HEIGHTS.cream);
+      c.fill();
+      c.beginPath();
+      c.arc(ex + dir * hr * 0.06, ey + hr * 0.03, hr * 0.14, 0, Math.PI * 2);
+      c.fillStyle = css(HEIGHTS.rockDeep);
+      c.fill();
+    } else {
+      c.beginPath();
+      c.arc(
+        hx + k * hr * 0.42,
+        hy - hr * 0.02,
+        hr * 0.24,
+        Math.PI * 0.12,
+        Math.PI * 0.88,
+      );
+      c.stroke();
+    }
     blob(
       c,
       hx + k * hr * 0.6,
@@ -155,6 +180,39 @@ export function sheepCloud(
       hr * 0.2,
       [255, 170, 200],
       0.6,
+    );
+  }
+}
+
+/** Four short legs, the far pair a step in. */
+function sheepLegs(
+  c: Ctx,
+  x: number,
+  foot: number,
+  s: number,
+  light: HeightsLight,
+  far: number,
+) {
+  const w = s * 0.075,
+    top = foot - s * (LEGS + 0.12);
+  for (const [at, up] of [
+    [-0.18, 0.025],
+    [0.24, 0.025],
+    [-0.28, 0],
+    [0.14, 0],
+  ]) {
+    const left = x + at * s,
+      base = foot - up * s;
+    form(
+      c,
+      (p) => {
+        p.beginPath();
+        p.roundRect(left, top, w, base - top, w * 0.35);
+      },
+      { x: left, y: top, w, h: base - top },
+      HEIGHTS.face,
+      light,
+      { far, line: 1.5, grain: 0.1 },
     );
   }
 }

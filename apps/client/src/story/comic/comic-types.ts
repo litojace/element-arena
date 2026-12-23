@@ -131,6 +131,8 @@ export interface ComicActor {
    * and pets.
    */
   tilt?: number;
+  /** Its picture left for right: what it holds is in its other hand. Champions. */
+  mirrored?: boolean;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -161,6 +163,18 @@ export interface ComicActor {
    * sprout, pointing). Champions only.
    */
   crest?: { lean: number; tugs?: number[] };
+  /**
+   * It holds out what is in its near paw: that arm swings `by` radians from
+   * `at` ms on, and back by `until`; without one it stays out, in the still
+   * and with Reduce motion too. `free`: the other arm, whose paw holds
+   * nothing of its own. Champions, seen from the front.
+   */
+  reach?: { by: number; at: number; until?: number; free?: boolean };
+  /**
+   * It brings its mallet down at each of these ms: up beside its head, down
+   * hard to its side, and a hop with it. Astrabun, seen from the front.
+   */
+  pounds?: readonly number[];
   /**
    * It bears something up: its forehead to the ground, straining, shaking
    * with what shakes under it (Cragmuff). It looks up at each of `lifts`,
@@ -200,6 +214,12 @@ export interface ComicActor {
    * its shadow lies that far under it, smaller and paler.
    */
   floats?: number;
+  /**
+   * Gone in a blink where it stands, as Astrabun's Moon Hop takes off in a
+   * fight (panel-blink.ts): its words then point at the stars it left.
+   * With Reduce motion it stays, and there are none.
+   */
+  blinkOff?: { at: number };
   /**
    * It goes about the panel: off its spot to begin with, if `begins` says
    * so, then each leg in turn (it leaps in; it walks off and comes back).
@@ -318,10 +338,15 @@ export interface PictureProp extends PropPlace, PictureTiming {
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
-   * on the water, a bucket swings on its rope, a sleeper
-   * stirs, a sleep bubble at a nose swells and shrinks with its breath, a
-   * tram arrives from the right, pebbles hop on ground that hums, a column
-   * tips over to its `tilt` (story-scenery.css).
+   * on the water, a bucket swings on its rope, pebbles hop on ground that
+   * hums, a column tips over to its `tilt`, a sleeper stirs, a sleep bubble
+   * at a nose swells and shrinks with its breath, a tram arrives from the
+   * right, a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade
+   * out, a far light brightens and stays, a jet of water dips low and rises again,
+   * falling water thins out and runs again, a pencil writes by itself
+   * (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
+   * its own widths and heights from where it lies, `via` the trunk (or paw)
+   * that takes it.
    */
   motion?: {
     kind:
@@ -329,13 +354,37 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "shiver"
       | "bob"
       | "swing"
+      | "hop"
+      | "tip"
       | "stir"
       | "snooze"
       | "arrive"
-      | "hop"
-      | "tip";
+      | "whirl"
+      | "sink"
+      | "pop"
+      | "seep"
+      | "fade"
+      | "eaten"
+      | "brighten"
+      | "dip"
+      | "falter"
+      | "write";
     at: number;
+    to?: { x: number; y: number };
+    via?: { x: number; y: number };
   };
+  /**
+   * Water, running: a second picture in the same box that fades in and out
+   * over it. `beat`: where in its rhythm it starts, ms, so no two agree.
+   */
+  runs?: { picture: string; beat: number; breathes?: boolean };
+  /**
+   * What is struck in it gives way at each of `at` ms, and comes back: this
+   * picture, in the same box, lies over the prop and goes for a moment
+   * (the round heap of mochi over the dented one), then swells back from
+   * its `foot`, percent down the picture.
+   */
+  struck?: { picture: string; at: readonly number[]; foot: number };
   /**
    * Words lettered on it in the player's language (a scroll): the box they
    * fill, in percent of the picture, and when they fade in.
@@ -413,6 +462,8 @@ export interface ComicPanel {
    * dirt); without it the near layer stays where it is.
    */
   shake?: { at: number; strength: "light" | "strong"; fly?: boolean };
+  /** From `at` ms on a dream closes over the eye: its glass, all round the frame. */
+  engulf?: { at: number };
   /** Its share of the page's width (CSS fr). */
   width: number;
   props?: ComicProp[];
@@ -428,6 +479,11 @@ export interface ComicPanel {
    * then (comic-caption.ts, next-chapter.ts).
    */
   nextChapter?: number;
+  /**
+   * Its words keep to the right of this, percent of the panel: past
+   * something they couldn't be read on (a striped balloon).
+   */
+  captionLeft?: number;
   /** When the caption fades in, ms from the panel's start (0: at once). */
   captionAt?: number;
   /** More lines under it, two at most, and when each fades in. */

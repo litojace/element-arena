@@ -9,7 +9,7 @@ import { CHARACTERS } from "@arena/shared";
 import { fighterPortrait } from "../../fighter-art";
 import { t } from "../../i18n";
 import { avatar, button } from "../../ui/components";
-import type { StageOpening } from "./openings";
+import type { OpeningScript } from "./openings";
 
 /** While it is up, and until the room's clock starts, the briefing is hidden. */
 const HIDES_BRIEFING = "story-opening-on";
@@ -20,7 +20,7 @@ let close: ((said: boolean) => void) | undefined;
 export const openingShown = () => !!close;
 
 /** Say an opening: true once its last line or reply is tapped, false when it was closed. */
-export function sayOpening(opening: StageOpening): Promise<boolean> {
+export function sayOpening(opening: OpeningScript): Promise<boolean> {
   close?.(false);
   const { lines, reply } = opening;
   const strip = document.createElement("section");

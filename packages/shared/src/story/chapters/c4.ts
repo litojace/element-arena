@@ -5,6 +5,12 @@
  * There is no T3: the design's trim cut it, and the ids kept stay as they
  * were (a stage's number on screen is its place on its trail).
  *
+ * Every foe is Easy, where the design says Normal, and three stages have a
+ * foe less (T4, T7, S1): at the design's rows an Easy bot in the player's
+ * seat cleared 6 to 28% of them. As here it clears 46 to 92%, a Normal one
+ * 57 to 100% (scripts/balance/story-stages.ts, 72 games each, 22 Dec; the
+ * table is in docs/story-chapter-4.md).
+ *
  * A draft until chapter 4 ships (types.ts says what may change after). Its
  * items (the Bestie title, the stickers, the frame) join its rows once they
  * are in the game: a row never names a reward an app can't give.
@@ -34,11 +40,11 @@ export const CHAPTER_4: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "shifting-ruins" },
-      foes: [{ champion: "astrabun", level: "normal" }],
+      foes: [{ champion: "astrabun", level: "easy" }],
       rounds: 2,
       goals: [
         { kind: "clear" },
-        { kind: "under", seconds: 90 },
+        { kind: "under", seconds: 60 },
         { kind: "skill-hits", skill: "full-moon", most: 0 },
       ],
       after: [],
@@ -53,8 +59,13 @@ export const CHAPTER_4: StoryChapter = {
       kind: "teams",
       place: { court: "shifting-ruins" },
       foes: [
-        { champion: "astrabun", level: "normal", echo: true },
-        { champion: "auralynx", level: "normal", echo: true },
+        { champion: "astrabun", level: "easy", encore: "normal", echo: true },
+        {
+          champion: "auralynx",
+          level: "easy",
+          encoreHealth: 0.75,
+          echo: true,
+        },
       ],
       allies: ["mystowl"],
       rounds: 2,
@@ -62,7 +73,7 @@ export const CHAPTER_4: StoryChapter = {
       goals: [
         { kind: "clear" },
         { kind: "every-round" },
-        { kind: "ultimate", times: 5 },
+        { kind: "ultimate", times: 6 },
       ],
       after: ["c4-t1"],
       encore: "hard",
@@ -76,9 +87,8 @@ export const CHAPTER_4: StoryChapter = {
       kind: "ffa",
       place: { court: "ember-forge" },
       foes: [
-        { champion: "astrabun", level: "normal", echo: true },
-        { champion: "mystowl", level: "normal", echo: true },
-        { champion: "auralynx", level: "normal", echo: true },
+        { champion: "astrabun", level: "easy", echo: true },
+        { champion: "mystowl", level: "easy", echo: true },
       ],
       rounds: 2,
       rules: [{ kind: "mutator", id: "giants" }],
@@ -99,13 +109,13 @@ export const CHAPTER_4: StoryChapter = {
       kind: "elite",
       place: { spireZone: 4 },
       foes: [
-        { champion: "mystowl", level: "normal", echo: true, borrows: "stars" },
-        { champion: "astrabun", level: "normal", echo: true },
+        { champion: "mystowl", level: "easy", echo: true, borrows: "stars" },
+        { champion: "astrabun", level: "easy", echo: true },
       ],
       goals: [
         { kind: "clear" },
         { kind: "dodge-borrowed" },
-        { kind: "skill-hits", skill: "third-eye-ray", most: 0 },
+        { kind: "skill-hits", skill: "third-eye-ray", most: 1 },
       ],
       after: ["c4-t4"],
       encore: "hard",
@@ -118,7 +128,7 @@ export const CHAPTER_4: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "shifting-ruins" },
-      foes: [{ champion: "mystowl", level: "normal" }],
+      foes: [{ champion: "mystowl", level: "easy" }],
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -137,20 +147,19 @@ export const CHAPTER_4: StoryChapter = {
       kind: "waves",
       place: { spireZone: 4 },
       foes: [
-        { role: "front", level: "normal", echo: true, wave: 0 },
-        { role: "skirmisher", level: "normal", echo: true, wave: 1 },
-        { role: "caster", level: "normal", echo: true, wave: 1 },
-        { role: "front", level: "normal", echo: true, wave: 2 },
-        { role: "skirmisher", level: "normal", echo: true, wave: 2 },
-        { role: "front", level: "normal", echo: true, wave: 3 },
-        { role: "caster", level: "normal", echo: true, wave: 3 },
-        { role: "skirmisher", level: "normal", echo: true, wave: 3 },
+        { role: "front", level: "easy", echo: true, wave: 0 },
+        { role: "skirmisher", level: "easy", echo: true, wave: 1 },
+        { role: "caster", level: "easy", echo: true, wave: 1 },
+        { role: "front", level: "easy", echo: true, wave: 2 },
+        { role: "skirmisher", level: "easy", echo: true, wave: 2 },
+        { role: "front", level: "easy", echo: true, wave: 3 },
+        { role: "caster", level: "easy", echo: true, wave: 3 },
       ],
       rules: [{ kind: "escort", body: "mortar" }],
       goals: [
         { kind: "clear" },
         { kind: "escort-above", health: 0.5 },
-        { kind: "last-wave-under", seconds: 30 },
+        { kind: "last-wave-under", seconds: 20 },
       ],
       after: ["c4-t6"],
       encore: "hard",
@@ -182,20 +191,19 @@ export const CHAPTER_4: StoryChapter = {
       kind: "waves",
       place: { spireZone: 4 },
       foes: [
-        { role: "skirmisher", level: "normal", echo: true, wave: 0 },
-        { role: "caster", level: "normal", echo: true, wave: 1 },
-        { role: "front", level: "normal", echo: true, wave: 2 },
-        { role: "skirmisher", level: "normal", echo: true, wave: 2 },
-        { role: "caster", level: "normal", echo: true, wave: 3 },
-        { role: "skirmisher", level: "normal", echo: true, wave: 3 },
-        { role: "front", level: "normal", echo: true, wave: 4 },
-        { role: "caster", level: "normal", echo: true, wave: 4 },
+        { role: "skirmisher", level: "easy", echo: true, wave: 0 },
+        { role: "caster", level: "easy", echo: true, wave: 1 },
+        { role: "front", level: "easy", echo: true, wave: 2 },
+        { role: "caster", level: "easy", echo: true, wave: 3 },
+        { role: "skirmisher", level: "easy", echo: true, wave: 3 },
+        { role: "front", level: "easy", echo: true, wave: 4 },
+        { role: "caster", level: "easy", echo: true, wave: 4 },
       ],
       rules: [{ kind: "mutator", id: "turbo" }],
       goals: [
         { kind: "clear" },
         { kind: "no-down" },
-        { kind: "ultimate", times: 3 },
+        { kind: "ultimate", times: 6 },
       ],
       after: ["c4-t4"],
       encore: "hard",

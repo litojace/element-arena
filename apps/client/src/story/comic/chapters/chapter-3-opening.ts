@@ -1,10 +1,13 @@
 /**
- * Chapter 3's opening comic, before its first stage (T1): panels 1 to 3b of
+ * Chapter 3's opening comic, before its first stage (T1): panels 0 to 3b of
  * docs/story/chapter-3.md on claude/story-design (section 10, "Opening",
  * with their drawing and motion notes).
  */
 import type { Comic, ComicPage } from "../comic-types";
+import { humSoFar } from "../hum-so-far";
+import { previously } from "../previously";
 import type { PictureTiming } from "../timed-picture";
+import { CHAPTER_2_ENDING } from "./chapter-2-ending";
 
 /** Tidefin's rowboat at the jetty, its far side and its near side. */
 const BOAT = { x: 18, bottom: 2, height: 17.5 };
@@ -69,6 +72,16 @@ export const CHAPTER_3_OPENING: Comic = {
   kicker: "story.ch3.kicker",
   title: "story.ch3.title",
   pages: [
+    // Panel 0 · "Previously", two pages: the Hum so far; then last time, the
+    // garden across the water, gone dark.
+    humSoFar({
+      tuned: 2,
+      lines: ["story.ch3.before.hum", "story.ch3.before.count"],
+    }),
+    previously(CHAPTER_2_ENDING, "went-dark", {
+      caption: "story.ch3.previously",
+      then: ["story.ch3.before.rowed"],
+    }),
     {
       // Panel 1 · establishing · high angle, down to the boat · 6 s.
       id: "gardens",
@@ -318,19 +331,19 @@ export const CHAPTER_3_OPENING: Comic = {
                 up: 2,
                 width: 34,
               },
-              begins: { up: -40 },
+              begins: { up: -37 },
               legs: [{ at: 800, ms: 600, to: { up: 0 } }],
               beats: [{ at: 1400, pose: "skill0" }],
               moods: [{ at: 2300, mood: "happy" }],
-              spot: { x: 36, bottom: 48, height: 40 },
+              spot: { x: 36, bottom: 48, height: 39 },
             },
             {
               who: "inkpurrCopy",
               pose: "victory",
-              facing: "left",
+              facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 49, bottom: 53, height: 17 },
+              spot: { x: 20, bottom: 53, height: 17 },
             },
             {
               who: "you",

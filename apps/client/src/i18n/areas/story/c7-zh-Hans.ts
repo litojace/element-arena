@@ -5,6 +5,14 @@ import type { storyC7 } from "./c7-en";
 const lines: Lines<typeof storyC7> = {
   "story.ch7.kicker": "第7章",
   "story.ch7.title": "两颗心，一场风暴",
+  "story.name.c7-t1": "Attached",
+  "story.name.c7-t2": "The Surge",
+  "story.name.c7-t4": "Power's Back",
+  "story.name.c7-t5": "Plus and Minus",
+  "story.name.c7-t6": "Two Captains, One Lever",
+  "story.name.c7-t7": "So Many Stairs",
+  "story.name.c7-t8": "Two Hearts, One Storm",
+  "story.name.c7-s2": "Sound Check",
   "story.ch7.previously.hum": "共鸣是藏在万物里的一首歌，由七只守音兽守着。",
   "story.ch7.previously.count": "六只守音兽已经找回了音。",
   "story.ch7.previously.hunting": "有个错音躲在某个地方。大家都在追它。",
@@ -165,6 +173,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.thoughtCrackle": "我还以为是Crackle！",
   "story.ch7.lastNote.showYou": "……听。我们响给你们听。",
   "story.ch7.lastNote.note": "西~",
+  "story.ch7.noteBack": "“西”的守音兽找回了音。七个音都齐了，一个也不差。",
   "story.ch7.lastNote.wasntIt": "大家都在等下一个音。可来的不是那个音。",
   "story.ch7.lastNote.whatWasThat": "刚才那是什么？！",
   "story.ch7.lastNote.thatsIt": "……就是它。那个错音。",
@@ -202,5 +211,26 @@ const lines: Lines<typeof storyC7> = {
   "story.line.c7GroupHug": "Coilemur：电磁铁！大家一起抱抱！",
   "story.line.c7Mine": "Voltkit：滋！这个归我！",
   "story.keeper.outOfSync": "{title} · 不合拍",
+  "story.why.c7-t1": "Voltkit wants to lead. Win, and you lead the way.",
+  "story.why.c7-t2":
+    "The surge woke every Echo in the street. Get through them.",
+  "story.why.c7-t4":
+    "Two Echoes sit by the tram's pole. Clear the roof and start it.",
+  "story.why.c7-t5":
+    "An Echo guards the way with the Twins' trick. Mind the marks.",
+  "story.why.c7-s2":
+    "The band's front row is all Echoes. Give it its show back.",
+  "story.why.c7-t6":
+    "Two Echo Captains hold the lever that lights the stair. Take it.",
+  "story.why.c7-t7": "Every shout shakes Echoes off the Ring. Climb past them.",
+  "story.why.c7-t8":
+    "Fizz and Crackle can't hear each other. Get them on one beat.",
+  "story.win.c7-t8":
+    "Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times.",
+  "story.sofar.c7.one":
+    "Fizz and Crackle couldn't hear each other. Now they keep one beat.",
+  "story.sofar.c7.two":
+    "Something answered the seventh note. It came from where you first set out.",
+  "story.encore.c7-t8": "双子的每一击伤害都多 45%。",
 };
 export default lines;

@@ -58,8 +58,17 @@ function ended(actor: ComicActor): ComicActor {
     bears,
     ...rest
   } = actor;
-  const { dashOff, begins, legs, turns, comes, leaves, asleep, ...stays } =
-    rest;
+  const {
+    dashOff,
+    blinkOff,
+    begins,
+    legs,
+    turns,
+    comes,
+    leaves,
+    asleep,
+    ...stays
+  } = rest;
   const { x, up } = wayAt(actor, Infinity);
   const { spot } = actor;
   return {

@@ -14,6 +14,7 @@ import type { FaceSpot, Guest } from "./guest";
 import { HEARTHHOLLOW_PEOPLE } from "./hearthhollow-people";
 import { INKPURR_GUESTS } from "./inkpurr";
 import { LUMIWICK_GUEST } from "./lumiwick";
+import { SNOOZAKU_GUEST } from "./snoozaku";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 import { finalFacing } from "../comic-timing";
@@ -32,6 +33,7 @@ export const GUESTS = {
   ...GARDENS_PEOPLE,
   ...LUMIWICK_GUEST,
   ...HEARTHHOLLOW_PEOPLE,
+  ...SNOOZAKU_GUEST,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */

@@ -94,6 +94,8 @@ export interface SnoozakuPose {
   /** Wisps' spin speed and how close they hug it. */
   spin: number;
   hug: number;
+  /** How much of the dream wisps round it shows (0-1). */
+  wisps: number;
   /** Lying down asleep (0-1), greyed (0-1). */
   curl: number;
   dim: number;
@@ -139,6 +141,7 @@ export function snoozakuPose(c: SnoozakuCue): SnoozakuPose {
     bubbles: 0,
     spin: 0.5,
     hug: 0,
+    wisps: 1,
     curl: 0,
     dim: 0,
     leg: legs(),
@@ -592,7 +595,7 @@ export function snoozakuPlacements(
         T(x, y),
         mul(R(Math.sin(t + i) * 0.3), S(Math.cos(a) < 0 ? -k : k, k)),
       ),
-      on * (0.55 + 0.35 * (1 + Math.sin(a)) * 0.5),
+      on * P.wisps * (0.55 + 0.35 * (1 + Math.sin(a)) * 0.5),
     );
     if (Math.sin(a) < 0) back.push(p);
     else out.push(p);

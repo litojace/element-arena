@@ -12,6 +12,7 @@ import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
+import type { Arms } from "./comic-timing";
 import type { Facing, ThingInHand } from "./comic-types";
 import type { SheetCell } from "./still-sheet";
 import { figureBox, type PixelBox } from "./figure-box";
@@ -36,8 +37,12 @@ export interface PoseOrder {
   tilt?: number;
   /** In a dark edge (ComicActor.edged). */
   edged?: true;
+  /** Left for right (ComicActor.mirrored). */
+  mirrored?: boolean;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
+  /** Its arms at the panel's end, if one is held out to the last. */
+  arms?: Arms;
   /** It bears something up at the panel's end (ComicActor.bears). */
   bears?: boolean;
   /** What it has with it (ComicActor.has). */
@@ -78,7 +83,9 @@ export const poseKey = (p: PoseOrder) =>
     p.tilt ?? 0,
     p.asleep ? "asleep" : "",
     p.edged ? "edged" : "",
+    p.mirrored ? "mirrored" : "",
     p.crest ?? "",
+    p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.bears ? "bears" : "",
     p.mood ?? "",
     p.has ? JSON.stringify(p.has) : "",
@@ -279,7 +286,12 @@ export function poseFor(
   order: PoseOrder,
   move: AnimationState,
   speed: number,
-  { mood, crest, asleep }: Pick<RigFrame, "mood" | "crest" | "asleep">,
+  {
+    mood,
+    crest,
+    asleep,
+    arms,
+  }: Pick<RigFrame, "mood" | "crest" | "asleep" | "arms">,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -292,6 +304,8 @@ export function poseFor(
     victory: move === "victory",
     sit: move === "sit",
     crest,
+    reach: arms?.near,
+    offer: arms?.free,
     shell: order.shell,
     mood,
     asleep,
@@ -320,6 +334,7 @@ export function holdStill(
         speed: 0,
         mood: order.mood,
         crest: order.crest,
+        arms: order.arms,
         bears: order.bears ? 1 : undefined,
         asleep: order.asleep,
       },

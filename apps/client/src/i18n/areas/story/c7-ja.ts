@@ -5,6 +5,14 @@ import type { storyC7 } from "./c7-en";
 const lines: Lines<typeof storyC7> = {
   "story.ch7.kicker": "第7章",
   "story.ch7.title": "ふたつの心臓、ひとつの嵐",
+  "story.name.c7-t1": "Attached",
+  "story.name.c7-t2": "The Surge",
+  "story.name.c7-t4": "Power's Back",
+  "story.name.c7-t5": "Plus and Minus",
+  "story.name.c7-t6": "Two Captains, One Lever",
+  "story.name.c7-t7": "So Many Stairs",
+  "story.name.c7-t8": "Two Hearts, One Storm",
+  "story.name.c7-s2": "Sound Check",
   "story.ch7.previously.hum":
     "七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。",
   "story.ch7.previously.count": "六人は、元の音に戻った。",
@@ -204,6 +212,8 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.thoughtCrackle": "こっちはCrackleだと思ってた！",
   "story.ch7.lastNote.showYou": "…聞いて。今、鳴らすから。",
   "story.ch7.lastNote.note": "シ〜",
+  "story.ch7.noteBack":
+    "「シ」のキーパーが元の音に戻った。これで七つ。もう残りはない。",
   "story.ch7.lastNote.wasntIt":
     "だれもが次の音を待っていた。でも、来たのはちがう音だった。",
   "story.ch7.lastNote.whatWasThat": "今の、何？！",
@@ -250,5 +260,26 @@ const lines: Lines<typeof storyC7> = {
   "story.line.c7GroupHug": "Coilemur：電磁石！みんな、まとめてハグ！",
   "story.line.c7Mine": "Voltkit：ビリッ！いただき！",
   "story.keeper.outOfSync": "{title} · リズムばらばら",
+  "story.why.c7-t1": "Voltkit wants to lead. Win, and you lead the way.",
+  "story.why.c7-t2":
+    "The surge woke every Echo in the street. Get through them.",
+  "story.why.c7-t4":
+    "Two Echoes sit by the tram's pole. Clear the roof and start it.",
+  "story.why.c7-t5":
+    "An Echo guards the way with the Twins' trick. Mind the marks.",
+  "story.why.c7-s2":
+    "The band's front row is all Echoes. Give it its show back.",
+  "story.why.c7-t6":
+    "Two Echo Captains hold the lever that lights the stair. Take it.",
+  "story.why.c7-t7": "Every shout shakes Echoes off the Ring. Climb past them.",
+  "story.why.c7-t8":
+    "Fizz and Crackle can't hear each other. Get them on one beat.",
+  "story.win.c7-t8":
+    "Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times.",
+  "story.sofar.c7.one":
+    "Fizz and Crackle couldn't hear each other. Now they keep one beat.",
+  "story.sofar.c7.two":
+    "Something answered the seventh note. It came from where you first set out.",
+  "story.encore.c7-t8": "双子の攻撃が45%増しで痛い。",
 };
 export default lines;

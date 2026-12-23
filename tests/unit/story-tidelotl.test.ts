@@ -314,6 +314,38 @@ describe("Nobody Leaves", () => {
     );
   });
 
+  it("whichever side your friends start on, no bubble is ever near another", () => {
+    // Glacelle's once rolled across the king's from the right.
+    for (const x of [N.mosaic.x + 420, N.mosaic.x - 420, N.mosaic.x]) {
+      const room = open();
+      const { arena, tidefin, glacelle, rescue, until, prisonOf } = room;
+      Object.assign(tidefin, { x, y: N.mosaic.y + 90, vx: 0, vy: 0 });
+      Object.assign(glacelle, { x: x - 40, y: N.mosaic.y - 40, vx: 0, vy: 0 });
+      room.hold();
+      const radius = TIDEWYRM.prison.radius;
+      let least = Infinity;
+      const gap = () => {
+        const [a, b] = [tidefin, glacelle].map(prisonOf);
+        const king = rescue().king;
+        const between = (
+          p: typeof a,
+          q?: { x: number; y: number },
+          r = radius,
+        ) =>
+          p && q ? Math.hypot(p.x - q.x, p.y - q.y) - radius - r : Infinity;
+        least = Math.min(
+          least,
+          between(a, b),
+          between(a, king, N.king.radius),
+          between(b, king, N.king.radius),
+        );
+      };
+      until(() => !!rescue().king, 60, gap);
+      until(() => !arena.raid.prisons?.length || !rescue().king, 60, gap);
+      expect(least, `from ${x}`).toBeGreaterThanOrEqual(N.friends.clear - 1);
+    }
+  });
+
   it("each friend you pop out says so", () => {
     kingSealed(room);
     const { arena, me, tidefin, until, swingAt, prisonOf } = room;

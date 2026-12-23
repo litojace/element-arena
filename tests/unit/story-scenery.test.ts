@@ -21,7 +21,10 @@ import { GUESTS, type GuestId } from "../../apps/client/src/story/comic/cast";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
 // The story comic's scenery is painted once, by scripts/story-paint, and
@@ -102,8 +105,15 @@ describe("the story comic's painted scenery", () => {
 
   it("shows every picture that is painted", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
-    // picture is in a backdrop, in a panel of some comic, or in the hands of
-    // somebody in one (a snack bundle, a guard's spear).
+    // picture is in a backdrop, in a panel of some comic, in a hand, or
+    // always with someone who is in one (the Captain's teacup).
+    const held = COMICS.flatMap(({ pages }) => pages)
+      .flatMap(({ panels }) => panels)
+      .flatMap(({ actors }) => actors)
+      .flatMap(({ who, has }) => [
+        ...(has ? [has.picture] : []),
+        ...(isGuest(who) ? ((GUESTS[who] as Guest).pictures ?? []) : []),
+      ]);
     const shown = new Set([
       ...Object.values(BACKDROPS).flatMap(({ layers }) =>
         Object.values(layers).flatMap((pieces) =>
@@ -111,14 +121,27 @@ describe("the story comic's painted scenery", () => {
         ),
       ),
       ...COMICS.flatMap(propPicturesFor),
-      ...COMICS.flatMap((c) =>
-        c.pages.flatMap((page) => page.panels.flatMap((p) => p.actors)),
-      ).flatMap((a) => [
-        ...(a.has ? [a.has.picture] : []),
-        ...(a.who in GUESTS ? (GUESTS[a.who as GuestId].pictures ?? []) : []),
-      ]),
+      ...held,
     ]);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
+  });
+
+  it("the wall Inkpurr's last panel looks over passes both its sides", () => {
+    // A thing's width follows its panel's height, so a wide phone's panel
+    // outgrew it: the wall ended in the air at 852x393 (22 Dec).
+    const WIDEST = 3.5; // (960x411's panel, its width by its height.)
+    const panel = COMICS.find((c) => c.id === "ch3.shadow")!.pages.find(
+      (p) => p.id === "mi",
+    )!.panels[0];
+    const wall = panel.props!.find(
+      (p) => "picture" in p && p.picture === "gardens-rail",
+    )!;
+    const { w, h } = SCENERY_SETS.find((s) => s.id === "gardens")!.pictures[
+      "gardens-rail"
+    ];
+    const { from, to } = cameraOf(panel);
+    const zoom = Math.min(from.zoom, to.zoom);
+    expect((wall.spot.height / 100) * (w / h) * zoom).toBeGreaterThan(WIDEST);
   });
 
   it("a thing that hangs, or is struck, comes to rest upright", () => {
@@ -197,5 +220,25 @@ describe("the story comic's painted scenery", () => {
       "utf8",
     );
     expect(backdrops).not.toMatch(/getContext|createElement\("canvas"\)/);
+  });
+});
+
+// Chapter 2's last night: panel 15 showed the garden dark before panel 16
+// put its lanterns out.
+describe("the garden's lanterns across the water", () => {
+  const lanterns = (id: keyof typeof BACKDROPS) =>
+    BACKDROPS[id].layers.far!.filter((p) => p.picture === "shallows-lantern");
+
+  it("burn at the idol's steps until they go out, one after another", () => {
+    const out = lanterns("shallows-idol-top").map((p) => p.until!);
+    expect(out).toHaveLength(8);
+    expect(out).toEqual([...new Set(out)].sort((a, b) => a - b));
+    for (const lit of ["shallows-idol-steps", "shallows-idol-note"] as const) {
+      expect(lanterns(lit), lit).toHaveLength(out.length);
+      expect(
+        lanterns(lit).every((p) => p.until === undefined),
+        lit,
+      ).toBe(true);
+    }
   });
 });

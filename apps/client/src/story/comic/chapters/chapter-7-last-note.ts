@@ -4,6 +4,7 @@
  */
 import type { Comic, ComicActor } from "../comic-types";
 import { HUM_BEFORE_THE_ANSWER } from "../cues/notes";
+import { noteBack } from "../hum-so-far";
 import { previously } from "../previously";
 import { CHAPTER_6_LANDING } from "./chapter-6-landing";
 import { LISTENING, TOGETHER, overTheTown } from "./chapter-7-twins";
@@ -267,6 +268,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
         },
       ],
     },
+    // All seven lights: everything looks finished.
+    noteBack({ tuned: 7, line: "story.ch7.noteBack" }),
     {
       // In the dark: the held note, a breath, and one small voice, off, and\nbrave. No words.
       id: "in-the-dark",
@@ -295,6 +298,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               tilt: 0,
               size: "soft",
               at: 300,
+              until: 2600,
             },
             {
               text: "m",

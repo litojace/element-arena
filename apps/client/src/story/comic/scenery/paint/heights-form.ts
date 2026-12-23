@@ -114,6 +114,18 @@ export function form(
 export const duskShade = (c: Ctx, draw: (s: Ctx) => void, blur = 7) =>
   shadowLayer(c, draw, 0.4, blur, "44,28,86");
 
+/**
+ * Night over what is painted so far: its own colours, but dim and violet.
+ * What gives light (a lamp, the moon) is painted after it.
+ */
+export function nightfall(c: Ctx, w: number, h: number, a: number) {
+  c.save();
+  c.globalCompositeOperation = "source-atop";
+  c.fillStyle = css(HEIGHTS.rockDeep, a);
+  c.fillRect(0, 0, w, h);
+  c.restore();
+}
+
 /** Where a low sun throws a thing's shade: along the ground, away from it. */
 export function groundShade(
   s: Ctx,

@@ -23,6 +23,7 @@ import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
+import { blink, leaveAt } from "./panel-blink";
 import { el, placedFigure, setAfloat } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
@@ -60,6 +61,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     );
   for (const shade of out) {
     shade.dataset.who = a.who;
+    if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
     // (Its live figure takes it along as it goes: comic-rig-game.ts.)
     shade.dataset.actor = String(index);
     const near = shadeNear(a.floats ?? 0);
@@ -81,11 +83,15 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     if (isFaceless(a.who)) figure.dataset.faceless = "";
     if (a.echo) figure.dataset.echo = "";
     figure.dataset.pose = a.pose;
+    if (a.noShadow) figure.dataset.noShadow = "";
+    if (a.afloat) setAfloat(figure, a.spot);
+    if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     figure.style.opacity = String(alphaAt(a, Infinity));
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
     out.push(figure);
   }
+  if (a.blinkOff) out.push(blink(a.spot, a.blinkOff.at));
   if (a.tag) {
     const tag = el("span", "sc-you", {
       left: `${a.spot.x}%`,
@@ -199,6 +205,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   if (light && light !== "moon") shot.append(el("div", "sc-light"));
   shake.append(shot);
   figure.append(shake);
+  if (panel.engulf)
+    figure.append(el("div", "sc-engulf", { "--at": `${panel.engulf.at}ms` }));
   // Words never shake: lettered sound, bubbles and caption sit over it.
   for (const s of panel.sounds ?? []) if (!s.layer) figure.append(sound(s));
   figure.append(...bubblesLayer(panel.bubbles));
@@ -206,6 +214,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   if (words) {
     const caption = el("figcaption", "sc-caption", {
       "--at": `${panel.captionAt ?? 0}ms`,
+      ...(panel.captionLeft && { "--left": `${panel.captionLeft}%` }),
     });
     caption.textContent = words.text;
     caption.dataset.line = words.line;

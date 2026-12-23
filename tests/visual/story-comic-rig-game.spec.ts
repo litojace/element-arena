@@ -82,6 +82,10 @@ for (const { id } of COMICS)
   test(`every figure of ${id} is drawn in its own art, all through`, async ({
     page,
   }) => {
+    // (Why a cast didn't paint is only said in the console: comic-stage.ts.)
+    page.on("console", (m) => {
+      if (m.type() === "error") console.error(`${id}: ${m.text()}`);
+    });
     await page.goto("/");
     const missing = await page.evaluate(
       async ({ src, id, you }) => {

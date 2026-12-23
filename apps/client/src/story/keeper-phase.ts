@@ -36,7 +36,9 @@ const viewOf = (raid: RaidState) =>
 /** The boss bar's title: `title`, marked as the Keeper's phase words it while it holds. */
 export function keeperTitle(raid: RaidState, title: string) {
   const view = viewOf(raid);
-  return view ? t(view.holding, { title }) : title;
+  if (!view) return title;
+  const { holding, settled } = view;
+  return t(settled?.when(raid) ? settled.title : holding, { title });
 }
 
 /**

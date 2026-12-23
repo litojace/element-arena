@@ -17,6 +17,7 @@ import { HEARTHHOLLOW_BACKDROPS } from "./hearthhollow";
 import { HIGH_STEPS_BACKDROPS } from "./high-steps";
 import { GARDENS_BACKDROPS } from "./gardens";
 import { CANYON_BACKDROPS } from "./canyon";
+import { DOZY_HEIGHTS_BACKDROPS } from "./dozy-heights";
 import { GATE_BACKDROPS } from "./gate";
 import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
@@ -26,6 +27,7 @@ import { SKY_TERRACE_BACKDROPS } from "./sky-terrace";
 import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
 import { SQUARE_BACKDROPS } from "./square";
 import { SHALLOWS_BACKDROPS } from "./shallows";
+import { PLAZA_BACKDROPS } from "./plaza-fountain";
 import { VALE_BACKDROPS } from "./vale";
 import { WELL_BACKDROPS } from "./well";
 import { WISH_WALL_BACKDROPS } from "./wish-wall";
@@ -34,6 +36,7 @@ import { WISH_WALL_BACKDROPS } from "./wish-wall";
 export const BACKDROP_FILES = [
   HUM_BACKDROPS,
   PLAIN_BACKDROPS,
+  PLAZA_BACKDROPS,
   VALE_BACKDROPS,
   COILWORKS_BACKDROPS,
   NEON_ROOF_BACKDROPS,
@@ -58,6 +61,7 @@ export const BACKDROP_FILES = [
   GATE_BACKDROPS,
   SPIRE_VIEW_BACKDROPS,
   WISH_WALL_BACKDROPS,
+  DOZY_HEIGHTS_BACKDROPS,
 ] as const;
 
 const ALL = {
@@ -69,6 +73,7 @@ const ALL = {
   ...HIGH_STEPS_BACKDROPS,
   ...GARDENS_BACKDROPS,
   ...CANYON_BACKDROPS,
+  ...DOZY_HEIGHTS_BACKDROPS,
   ...GATE_BACKDROPS,
   ...HEIGHTS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
@@ -87,6 +92,7 @@ const ALL = {
   ...SHALLOWS_BACKDROPS,
   ...WELL_BACKDROPS,
   ...WISH_WALL_BACKDROPS,
+  ...PLAZA_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 
 export type ComicBackdrop = keyof typeof ALL;

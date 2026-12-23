@@ -5,6 +5,14 @@ import type { storyC7 } from "./c7-en";
 const lines: Lines<typeof storyC7> = {
   "story.ch7.kicker": "Capítulo 7",
   "story.ch7.title": "Dos corazones, una tormenta",
+  "story.name.c7-t1": "Attached",
+  "story.name.c7-t2": "The Surge",
+  "story.name.c7-t4": "Power's Back",
+  "story.name.c7-t5": "Plus and Minus",
+  "story.name.c7-t6": "Two Captains, One Lever",
+  "story.name.c7-t7": "So Many Stairs",
+  "story.name.c7-t8": "Two Hearts, One Storm",
+  "story.name.c7-s2": "Sound Check",
   "story.ch7.previously.hum":
     "Siete Guardianes sostienen el Son, la canción de fondo del mundo.",
   "story.ch7.previously.count": "Seis Guardianes ya volvieron a afinar.",
@@ -210,6 +218,8 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.thoughtCrackle": "¡Y yo creí que era Crackle!",
   "story.ch7.lastNote.showYou": "…Escuchen. Se lo mostramos.",
   "story.ch7.lastNote.note": "SI~",
+  "story.ch7.noteBack":
+    "Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno.",
   "story.ch7.lastNote.wasntIt":
     "Todos esperaban la nota que sigue. La que sonó no era esa.",
   "story.ch7.lastNote.whatWasThat": "¡¿QUÉ fue ESO?!",
@@ -255,5 +265,26 @@ const lines: Lines<typeof storyC7> = {
   "story.line.c7GroupHug": "Coilemur: ¡Electroimán! ¡Todos, abrazo grupal!",
   "story.line.c7Mine": "Voltkit: ¡Zzt! ¡Es mío!",
   "story.keeper.outOfSync": "{title} · A DESTIEMPO",
+  "story.why.c7-t1": "Voltkit wants to lead. Win, and you lead the way.",
+  "story.why.c7-t2":
+    "The surge woke every Echo in the street. Get through them.",
+  "story.why.c7-t4":
+    "Two Echoes sit by the tram's pole. Clear the roof and start it.",
+  "story.why.c7-t5":
+    "An Echo guards the way with the Twins' trick. Mind the marks.",
+  "story.why.c7-s2":
+    "The band's front row is all Echoes. Give it its show back.",
+  "story.why.c7-t6":
+    "Two Echo Captains hold the lever that lights the stair. Take it.",
+  "story.why.c7-t7": "Every shout shakes Echoes off the Ring. Climb past them.",
+  "story.why.c7-t8":
+    "Fizz and Crackle can't hear each other. Get them on one beat.",
+  "story.win.c7-t8":
+    "Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times.",
+  "story.sofar.c7.one":
+    "Fizz and Crackle couldn't hear each other. Now they keep one beat.",
+  "story.sofar.c7.two":
+    "Something answered the seventh note. It came from where you first set out.",
+  "story.encore.c7-t8": "Los Gemelos pegan un 45% más fuerte.",
 };
 export default lines;

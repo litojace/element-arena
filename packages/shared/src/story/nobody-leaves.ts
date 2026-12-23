@@ -30,12 +30,19 @@ export const NOBODY_LEAVES = {
   /** The dashed line of foam the king's bubble must not cross. */
   reefY: 200,
   /**
-   * The friends' bubbles roll (px/s) to a spot each on either side of the
-   * king's way and wait there: never in one swing with it, and short of the
-   * line, their name plates clear of a phone's HUD.
+   * Your friends hurry to a spot each on either side of the king's way while
+   * it flops, and are sealed there; a bubble that isn't there yet rolls on
+   * (px/s). Never in one swing with the king, and short of the line, their
+   * name plates clear of a phone's HUD and buttons.
    */
   friends: {
     roll: 240,
+    /**
+     * Between a friend's bubble and the king's, or two friends', at least
+     * this much sand (px): one and a half of their bubbles, so nobody asks
+     * whose a shot hits.
+     */
+    clear: TIDEWYRM.prison.radius * 3,
     spots: [
       { x: TIDEWYRM.home.x - 260, y: 330 },
       { x: TIDEWYRM.home.x + 260, y: 330 },

@@ -30,6 +30,7 @@ import {
 } from "./comic-backdrops";
 import { canvasOf } from "./scenery/picture-canvas";
 import {
+  armsAtRest,
   cameraOf,
   facingAt,
   finalFacing,
@@ -70,8 +71,10 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     light: a.light,
     tilt: a.tilt,
     edged: a.edged,
+    mirrored: a.mirrored,
     has: a.has,
     crest: a.crest?.lean,
+    arms: armsAtRest(a),
     bears: !!a.bears,
     mood: finalMood(a),
     asleep: asleepAt(a, Infinity),
@@ -92,6 +95,11 @@ export class ComicStage {
   /** Whether the camera moves, layers slide and words ramp in. */
   get moving() {
     return !reducedMotion();
+  }
+
+  /** Whether the cast changes pose: without it (Low graphics) it holds its last. */
+  get castLive() {
+    return this.rigs !== undefined;
   }
 
   /**

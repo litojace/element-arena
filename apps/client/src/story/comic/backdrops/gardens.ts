@@ -24,8 +24,11 @@ import {
   copyPicture,
 } from "../scenery/gardens-copies";
 import {
+  DOORWAY_LIGHT,
+  ROW_LAMP,
   ROW_LIGHTS,
   ROW_STRAYS,
+  ROW_WINDOW,
   WIDE_LIGHTS,
   YARD_LIGHTS,
 } from "../scenery/gardens-lights";
@@ -35,6 +38,14 @@ const SKY: ScenePiece[] = [{ picture: "gardens-far" }];
 const ROW_SKY: ScenePiece[] = [{ picture: "gardens-row-far" }];
 
 const YARD_SKY: ScenePiece[] = [{ picture: "gardens-yard-far" }];
+
+/** The same sky at the gate, moved so its moon stands clear of the roof. */
+const GATE_SKY: ScenePiece[] = [
+  {
+    picture: "gardens-yard-far",
+    box: { x: -1916, y: -37, w: 5600, h: 1400 },
+  },
+];
 
 /** The wide view half as near again, its shore below the frame. */
 const PATH = { x: -730, y: -130, w: 5220, h: 1305 };
@@ -47,16 +58,41 @@ const GRINS: ScenePiece[] = COPIES.map((place, i) => ({
 }));
 
 export const GARDENS_BACKDROPS = {
-  "gardens-wide": {
-    layers: { far: SKY, mid: [{ picture: "gardens-wide" }] },
-    ground: "painted",
-    light: "moon",
-  },
   "gardens-wide-copies": {
     layers: { far: SKY, mid: [{ picture: "gardens-wide" }, ...GRINS] },
     ground: "painted",
     light: "moon",
   },
+  /** Its lanterns catching, group by group, from the jetty to the Yard. */
+  "gardens-wide-catch": {
+    layers: {
+      far: SKY,
+      mid: [
+        { picture: "gardens-wide" },
+        {
+          picture: "gardens-wide-near",
+          box: WIDE_LIGHTS.near,
+          at: 400,
+          over: 500,
+        },
+        {
+          picture: "gardens-wide-middle",
+          box: WIDE_LIGHTS.middle,
+          at: 950,
+          over: 500,
+        },
+        {
+          picture: "gardens-wide-last",
+          box: WIDE_LIGHTS.far,
+          at: 1500,
+          over: 500,
+        },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** Every one of them lit. */
   "gardens-wide-lit": {
     layers: {
       far: SKY,
@@ -65,6 +101,18 @@ export const GARDENS_BACKDROPS = {
         { picture: "gardens-wide-near", box: WIDE_LIGHTS.near },
         { picture: "gardens-wide-middle", box: WIDE_LIGHTS.middle },
         { picture: "gardens-wide-last", box: WIDE_LIGHTS.far },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** Only the lanterns by the jetty lit again. */
+  "gardens-wide-few": {
+    layers: {
+      far: SKY,
+      mid: [
+        { picture: "gardens-wide" },
+        { picture: "gardens-wide-near", box: WIDE_LIGHTS.near },
       ],
     },
     ground: "painted",
@@ -87,32 +135,77 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     light: "moon",
   },
-  "gardens-row": {
+  /** Duskveil's lantern set down in the street, its light on what's near. */
+  "gardens-row-lamp": {
     layers: {
       far: ROW_SKY,
       mid: [
         { picture: "gardens-row" },
         { picture: "gardens-row-strays", box: ROW_STRAYS },
+        { picture: "gardens-row-lamp", box: ROW_LAMP.light },
+        { picture: "gardens-row-lamp-own", box: ROW_LAMP.lantern },
       ],
     },
     ground: "painted",
     light: "moon",
   },
-  "gardens-row-lit": {
+  /** The dark street, and one window lit in it. */
+  "gardens-row-window": {
     layers: {
       far: ROW_SKY,
       mid: [
         { picture: "gardens-row" },
-        { picture: "gardens-row-lit", box: ROW_LIGHTS },
+        { picture: "gardens-row-window", box: ROW_WINDOW },
       ],
     },
     ground: "painted",
     light: "moon",
   },
-  "gardens-row-close": {
+  /** Down a lane of the hedge maze, by one lantern's light. */
+  "gardens-lane": {
+    layers: { mid: [{ picture: "gardens-lane" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** One of its doors, open on a dark room. */
+  "gardens-doorway": {
+    layers: { mid: [{ picture: "gardens-doorway" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The same door, Wick's lantern catching in it. */
+  "gardens-doorway-lit": {
     layers: {
-      far: [{ picture: "gardens-row-far-soft" }],
-      mid: [{ picture: "gardens-row-soft" }],
+      mid: [
+        { picture: "gardens-doorway" },
+        {
+          picture: "gardens-doorway-lit",
+          box: DOORWAY_LIGHT,
+          at: 900,
+          over: 900,
+        },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The Lantern Workshop's long white wall. */
+  "gardens-workshop": {
+    layers: { mid: [{ picture: "gardens-workshop" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** Lit, with a bank of dusk coming in over the roofs from the north. */
+  "gardens-row-dusk": {
+    layers: {
+      far: [
+        ...ROW_SKY,
+        { picture: "gardens-dusk", box: { x: 450, y: 30, w: 2700, h: 420 } },
+      ],
+      mid: [
+        { picture: "gardens-row" },
+        { picture: "gardens-row-lit", box: ROW_LIGHTS },
+      ],
     },
     ground: "painted",
     light: "moon",
@@ -125,6 +218,55 @@ export const GARDENS_BACKDROPS = {
   },
   "gardens-teahouse-close": {
     layers: { mid: [{ picture: "gardens-teahouse-soft" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** Mystowl's cup from above, its lamp's light in the tea. */
+  "gardens-cup": {
+    layers: { mid: [{ picture: "gardens-cup" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The same cup, tipping over. */
+  "gardens-cup-tips": {
+    layers: {
+      mid: [
+        { picture: "gardens-cup" },
+        { picture: "gardens-cup-spilt", at: 400, over: 260 },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The Yard's gate, standing open. */
+  "gardens-gate": {
+    layers: { far: GATE_SKY, mid: [{ picture: "gardens-gate" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The floor before it going dark in squares, and hands coming up. */
+  "gardens-gate-hands": {
+    layers: {
+      far: GATE_SKY,
+      mid: [
+        { picture: "gardens-gate" },
+        { picture: "gardens-gate-dark", at: 700, over: 700 },
+        { picture: "gardens-gate-hands", at: 1500, over: 800 },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The same, the hands up already. */
+  "gardens-gate-dark": {
+    layers: {
+      far: GATE_SKY,
+      mid: [
+        { picture: "gardens-gate" },
+        { picture: "gardens-gate-dark" },
+        { picture: "gardens-gate-hands" },
+      ],
+    },
     ground: "painted",
     light: "moon",
   },

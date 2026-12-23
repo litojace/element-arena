@@ -12,6 +12,7 @@ import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
+import type { Arms } from "../comic-timing";
 import type { Room } from "../still-sheet";
 import type { Carried } from "./carried";
 
@@ -28,6 +29,8 @@ export interface RigFrame {
   crest?: number;
   /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
   wide?: number;
+  /** How far its arms are held out (champions). */
+  arms?: Arms;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
   /** Its eyes closed in sleep (champions and pets). */

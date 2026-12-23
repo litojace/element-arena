@@ -6,7 +6,6 @@ import c6 from "./c6-vi";
 import c2 from "./c2-vi";
 import c3 from "./c3-vi";
 import c4 from "./c4-vi";
-import { storyC7Why } from "./c7-why";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -16,7 +15,6 @@ const lines: Lines<typeof story> = {
   ...c2,
   ...c3,
   ...c4,
-  ...storyC7Why,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",

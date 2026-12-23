@@ -4,7 +4,17 @@
  * after its comic was read to the end, and not again once it was heard.
  * Kept in memory only: another day the lines are worth a tap or two again.
  */
-import { STAGE_OPENINGS, type StageOpening } from "./openings";
+import type { CharacterId } from "@arena/shared";
+import {
+  STAGE_OPENINGS,
+  TWIN_LINES,
+  type OpeningLine,
+  type OpeningScript,
+  type StageOpening,
+} from "./openings";
+
+/** Rows by a stage's id, whichever stage the room names. */
+type Rows<T> = Readonly<Partial<Record<string, T>>>;
 
 const comicsRead = new Set<string>();
 const heard = new Set<string>();
@@ -15,14 +25,21 @@ export function comicClosed(comicId: string, skipped: boolean) {
 }
 export const openingHeard = (stageId: string) => void heard.add(stageId);
 
-/** The opening to say before this stage, if there is one still to say. */
+/**
+ * What there still is to say before this stage: its opening, and its twin
+ * line when the player's champion (`you`) is the one it is about.
+ */
 export function openingDue(
   stageId: string,
-  openings: Readonly<Partial<Record<string, StageOpening>>> = STAGE_OPENINGS,
-): StageOpening | undefined {
-  const opening = openings[stageId];
-  if (!opening || heard.has(stageId)) return undefined;
-  return comicsRead.has(opening.standsFor) ? undefined : opening;
+  you?: CharacterId,
+): OpeningScript | undefined {
+  if (heard.has(stageId)) return undefined;
+  const { [stageId]: opening }: Rows<StageOpening> = STAGE_OPENINGS;
+  const { [stageId]: twin }: Rows<OpeningLine> = TWIN_LINES;
+  const due =
+    opening && !comicsRead.has(opening.standsFor) ? opening : undefined;
+  if (twin?.who !== you || !twin) return due;
+  return due ? { ...due, lines: [...due.lines, twin] } : { lines: [twin] };
 }
 
 /** Forget all of it (tests). */

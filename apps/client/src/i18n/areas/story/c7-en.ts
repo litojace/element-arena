@@ -14,6 +14,15 @@ export const storyC7 = {
   // Its name, over every page.
   "story.ch7.kicker": "Chapter 7",
   "story.ch7.title": "Two Hearts, One Storm",
+  // Its stages' names, on the briefing's first line.
+  "story.name.c7-t1": "Attached",
+  "story.name.c7-t2": "The Surge",
+  "story.name.c7-t4": "Power's Back",
+  "story.name.c7-t5": "Plus and Minus",
+  "story.name.c7-t6": "Two Captains, One Lever",
+  "story.name.c7-t7": "So Many Stairs",
+  "story.name.c7-t8": "Two Hearts, One Storm",
+  "story.name.c7-s2": "Sound Check",
   // Before T1: last time, the town split in two, what you are here for.
   "story.ch7.previously.hum":
     "Seven Keepers hold the Hum, the song under everything.",
@@ -222,6 +231,8 @@ export const storyC7 = {
   "story.ch7.lastNote.thoughtCrackle": "And I thought it was Crackle!",
   "story.ch7.lastNote.showYou": "…Listen. We'll show you.",
   "story.ch7.lastNote.note": "TI~",
+  "story.ch7.noteBack":
+    "TI's Keepers are back in tune. That's all seven. None to go.",
   "story.ch7.lastNote.wasntIt":
     "Everyone was waiting for the next note. This wasn't it.",
   "story.ch7.lastNote.whatWasThat": "WHAT was THAT?!",
@@ -268,4 +279,29 @@ export const storyC7 = {
   "story.line.c7GroupHug": "Coilemur: Electromagnet! Everybody, group hug!",
   "story.line.c7Mine": "Voltkit: Zzt! Mine!",
   "story.keeper.outOfSync": "{title} · OUT OF SYNC",
+  // Why each fight happens, one line on its stage's card (stage-why.ts).
+  "story.why.c7-t1": "Voltkit wants to lead. Win, and you lead the way.",
+  "story.why.c7-t2":
+    "The surge woke every Echo in the street. Get through them.",
+  "story.why.c7-t4":
+    "Two Echoes sit by the tram's pole. Clear the roof and start it.",
+  "story.why.c7-t5":
+    "An Echo guards the way with the Twins' trick. Mind the marks.",
+  "story.why.c7-s2":
+    "The band's front row is all Echoes. Give it its show back.",
+  "story.why.c7-t6":
+    "Two Echo Captains hold the lever that lights the stair. Take it.",
+  "story.why.c7-t7": "Every shout shakes Echoes off the Ring. Climb past them.",
+  "story.why.c7-t8":
+    "Fizz and Crackle can't hear each other. Get them on one beat.",
+  // What wins the Keepers' stage, over its guide (stage-win.ts).
+  "story.win.c7-t8":
+    "Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times.",
+  // The Notebook, "So far" (world/so-far.ts).
+  "story.sofar.c7.one":
+    "Fizz and Crackle couldn't hear each other. Now they keep one beat.",
+  "story.sofar.c7.two":
+    "Something answered the seventh note. It came from where you first set out.",
+  // T8's card, once its Encore is open (keepers/storm-twins.ts, encoreDamage).
+  "story.encore.c7-t8": "The Twins hit 45% harder.",
 };

@@ -95,18 +95,26 @@ export const renderRecording = (
   bus: number,
 ) => renderRecordings([{ recording, level, at: 0 }], bus);
 
-/** A recording to play `at` s, tuned and cut off as the game would (audio.ts). */
-interface Play {
+/** One recorded sound of a mix, as the game's effects play it. */
+export interface PlayedRecording {
   recording: AudioBuffer;
   level: number;
+  /** When it plays, s. */
   at: number;
+  /** The ratio it plays at (audio.ts callPitch). */
   pitch?: number;
+  /** Cut short this long after it began, s. */
   cut?: number;
 }
 
 /** Render recorded sounds, each `at` s, through one effects bus. */
-export async function renderRecordings(plays: readonly Play[], bus: number) {
-  const ends = plays.map((p) => p.at + p.recording.duration / (p.pitch ?? 1));
+export async function renderRecordings(
+  plays: readonly PlayedRecording[],
+  bus: number,
+) {
+  const ends = plays.map(
+    (p) => p.at + p.recording.duration / Math.min(1, p.pitch ?? 1),
+  );
   const ctx = new OfflineAudioContext(
     1,
     Math.ceil(RATE * (LEAD + Math.max(0, ...ends) + 0.15)),
@@ -116,12 +124,13 @@ export async function renderRecordings(plays: readonly Play[], bus: number) {
   for (const p of plays) {
     const source = ctx.createBufferSource();
     source.buffer = p.recording;
+    source.playbackRate.value = p.pitch ?? 1;
     const gain = ctx.createGain();
     gain.gain.value = p.level;
-    source.playbackRate.value = p.pitch ?? 1;
-    const at = LEAD + p.at;
-    source.connect(gain).connect(p.cut ? cutShort(ctx, out, at + p.cut) : out);
-    source.start(at);
+    source
+      .connect(gain)
+      .connect(p.cut ? cutShort(ctx, out, LEAD + p.at + p.cut) : out);
+    source.start(LEAD + p.at);
   }
   return withoutLead(await ctx.startRendering());
 }

@@ -90,7 +90,7 @@ export const CHAPTER_7_RING: Comic = {
           ],
           shake: { at: 800, strength: "light" },
           camera: {
-            from: { x: 0, y: -6, zoom: 1.5 },
+            from: { x: 0, y: -8, zoom: 1.2 },
             to: { x: 0, y: 0, zoom: 1.03 },
             ms: 1500,
           },

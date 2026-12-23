@@ -106,9 +106,13 @@ function planting(on: Planting) {
   on.flowerBed(0.41, 1.95, 90, 3);
 
   on.crestShrubs(0.235, 0.675);
-  // None inside the maze.
+  // None inside the maze, or right behind a lantern (lit, it would glow).
   on.undergrowth(
-    (part, z) => part > 0.465 && part < 0.69 && z > 1.28 && z < 2.2,
+    (part, z) =>
+      (part > 0.465 && part < 0.69 && z > 1.28 && z < 2.2) ||
+      LANTERNS.some(
+        ([at, deep]) => Math.abs(part - at) < 0.02 && Math.abs(z - deep) < 0.2,
+      ),
   );
   on.pondStones();
 }

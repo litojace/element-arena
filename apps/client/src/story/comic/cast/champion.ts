@@ -88,7 +88,7 @@ export const championRig =
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
         drawn = true;
-        rig.root.setScale(scale);
+        rig.root.setScale(order.mirrored ? -scale : scale, scale);
         rig.render(poseFor(order, held, speed, frame), x, y, now, alpha, false);
         const tilt = tiltOf(order);
         if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);

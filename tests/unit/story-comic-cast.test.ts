@@ -87,14 +87,16 @@ describe("a comic's figures", () => {
         if (!a.tag) continue;
         const { from, to } = cameraOf(panel);
         for (const [shot, camera] of Object.entries({ from, to })) {
-          const foot = throughCamera(
-            {
-              x: a.spot.x,
-              y: 100 - Math.max(4.5, a.spot.bottom - UNDER_FEET),
-            },
-            { width: 100, height: 100 },
-            camera,
-          );
+          const shown = (y: number) =>
+            throughCamera(
+              { x: a.spot.x, y },
+              { width: 100, height: 100 },
+              camera,
+            );
+          // A camera on its way down from the sky hasn't come to them yet:
+          // not even their head is in (chapter 3's first panel).
+          if (shown(100 - a.spot.bottom - a.spot.height).y >= 100) continue;
+          const foot = shown(100 - Math.max(4.5, a.spot.bottom - UNDER_FEET));
           expect
             .soft(foot.y, `${at}: ${a.who}'s name, ${shot}`)
             .toBeLessThan(99.5);
@@ -117,7 +119,8 @@ describe("a comic's figures", () => {
   it('asks "you", who may be anyone in any skin, for no entrance or finale', () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
-        if (a.who !== "you") continue;
+        // (A silhouette's wave is one plain wave: animation/plain-wave.ts.)
+        if (a.who !== "you" || a.silhouette) continue;
         const moves = [
           a.pose,
           ...[...(a.holds ?? []), ...(a.beats ?? [])].map((m) => m.pose),

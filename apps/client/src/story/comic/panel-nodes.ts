@@ -66,6 +66,9 @@ export function placedFigure(
         (figure.right - figure.left),
   });
   const middle = (figure.left + figure.right) / 2 - picture.left;
-  node.style.translate = `${(-100 * middle) / (picture.right - picture.left)}% 0`;
+  node.style.setProperty(
+    "--across",
+    `${(-100 * middle) / (picture.right - picture.left)}%`,
+  );
   return node;
 }
