@@ -886,6 +886,51 @@
 :root[data-ui="poster"] .wm-reward.is-paid .wm-prizes {
   opacity: 0.7;
 }
+/* A stage's first clear: one row under its coins, so every prize shows
+   above PLAY on a phone (the story's last stage gives four). No boxes, as
+   on the result sheet: the title's words on the left, the pictures ending
+   at the coins' right edge, each still 44 px to tap. A
+   star chest's card has the room for its boxes and keeps them. */
+:root[data-ui="poster"] .wm-card.is-stop .wm-prizes {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-title {
+  min-width: 0;
+  margin-right: auto;
+}
+/* Its words, or its first star, start where the label over them does, on
+   two lines too. */
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-title .title-tag {
+  justify-self: start;
+  text-align: left;
+}
+:root[data-ui="poster"]
+  .wm-card.is-stop
+  .wm-prize.is-title
+  .title-tag
+  > i:first-child {
+  margin-left: 0;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-item {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-item:last-child {
+  margin-right: -8px;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize .raid-cosmetic-preview {
+  width: 28px;
+  height: 28px;
+}
 /* A star chest's card: how many stars to go, then what it holds. */
 :root[data-ui="poster"] .wm-chest-line {
   display: flex;
