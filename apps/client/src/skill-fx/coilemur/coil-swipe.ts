@@ -13,8 +13,8 @@ import { COPPER, STEEL, WHITE, drawSpring } from "./hardware";
 
 /**
  * Coilemur · Coil Swipe: its tail as a live copper spring. It shoots out,
- * whips across the arc, its steel cap drawing a streak of light, and snaps
- * back short.
+ * whips across the arc, its steel cap drawing a streak of light, and springs
+ * back as it fades.
  */
 const LASTS = 290,
   /** Where the spring starts, clear of the body. */
@@ -36,11 +36,11 @@ function swipe(
     const me = at?.() ?? { x, y },
       sweep = fx.reduced ? 0.5 : ease(Math.min(1, k / 0.6)),
       head = angle - spread + 2 * spread * sweep,
-      out = smoothstep(0, 0.16, k) * (1 - 0.72 * smoothstep(0.58, 0.95, k)),
+      out = smoothstep(0, 0.16, k) * (1 - 0.4 * smoothstep(0.58, 0.95, k)),
       long = FOOT + (a.range - 10 - FOOT) * out,
       // Its tip trails while it is swung.
       lag = 0.6 * (1 - smoothstep(0.45, 0.75, k)),
-      alpha = smoothstep(0, 0.08, k) * (1 - smoothstep(0.72, 1, k)),
+      alpha = smoothstep(0, 0.08, k) * (1 - smoothstep(0.64, 1, k)),
       line = (along: number) => {
         const way = head - lag * along * along,
           d = FOOT + (long - FOOT) * along;

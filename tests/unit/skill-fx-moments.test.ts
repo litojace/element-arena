@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "@arena/shared";
+import { fxFor } from "../../apps/client/src/fx-engine";
 import { shotOn } from "../../apps/client/src/fx-kits";
 import { skillFxKit } from "../../apps/client/src/skill-fx";
 import { flare } from "../../apps/client/src/ultimate-fx/flames";
@@ -28,5 +29,31 @@ describe("Daybreak", () => {
     // Only the petals reach down the floor: the sun stands above its horizon.
     const lowest = Math.max(0, ...outlines.flat().map((p) => p.y));
     expect(lowest).toBeGreaterThan(daybreak.radius * 0.15);
+  });
+});
+
+describe("Static Clamp", () => {
+  it("throws its clips behind fighters level with whoever wore them", () => {
+    const { scene } = fakeScene(),
+      clamp = CHARACTERS.coilemur.skills.find((a) => a.id === "static-clamp")!,
+      fx = fxFor(scene),
+      stand = vi.spyOn(fx, "stand"),
+      fighterDepth = (y: number) => 2 + y / 10000;
+    fx.setOccluders([], fighterDepth);
+    // Standing things sort in steps: every place within one must hold.
+    for (let y = 200; y < 216; y++) {
+      stand.mockClear();
+      skillFxKit.impact["static-clamp"](
+        scene,
+        clamp,
+        100,
+        y,
+        0xffd54a,
+        shotOn(scene),
+      );
+      const depths = stand.mock.calls.map(([ground]) => fx.standDepth(ground));
+      expect(depths.length).toBeGreaterThan(0);
+      expect(Math.max(...depths)).toBeLessThan(fighterDepth(y));
+    }
   });
 });

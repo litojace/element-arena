@@ -160,6 +160,9 @@ export function holdClampFuse(scene: Phaser.Scene, fuse: ClampFuse) {
 const JUMP = 200;
 /** It goes off: the clips are thrown wide, the current runs to the floor. */
 const GOES_OFF = 520;
+/** How far behind whoever wore them the thrown clips stand: more than half
+ * the step `stand` rounds to, so they are never in front. */
+const BEHIND = 10;
 function goesOff(
   scene: Phaser.Scene,
   a: Ability,
@@ -239,7 +242,8 @@ function goesOff(
       const cx = x + side * (WORN_OUT + 66 * Math.min(1, t / 0.7));
       footShade(fx, cx, y + FEET, 16, 0.8 * alpha);
       drawClip(
-        fx.solid,
+        // Behind anyone level with it: it flies past faces and lies at feet.
+        fx.stand(y + FEET - BEHIND),
         {
           ...worn(side),
           x: cx,
