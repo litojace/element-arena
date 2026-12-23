@@ -6,7 +6,10 @@ import {
 
 /** art/quiet-queue.ts: painting waits for the swipe to end. */
 beforeEach(() => void vi.useFakeTimers());
-afterEach(() => void vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 function job(name: string, log: string[], wanted = () => true, steps = 2) {
   return {
@@ -65,6 +68,24 @@ it("finish() does everything at once, behind the loading curtain", async () => {
   await done;
   expect(log).toEqual(["a1", "a2", "b1", "b2"]);
   await queue.finish();
+});
+
+it("finish() cuts short a wait for an idle moment already under way", async () => {
+  // A phone still starting up is never idle: a queue asked to hurry while it
+  // waits for that held the loading curtain for seconds.
+  vi.stubGlobal("requestIdleCallback", () => 0);
+  const log: string[] = [],
+    queue = createQuietQueue();
+  queue.add(job("a", log));
+  await vi.advanceTimersByTimeAsync(QUIET_MS + 100);
+  expect(log).toEqual([]);
+  expect(queue.hurrying()).toBe(false);
+  const done = queue.finish();
+  expect(queue.hurrying()).toBe(true);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(log).toEqual(["a1", "a2"]);
+  await done;
+  expect(queue.hurrying()).toBe(false);
 });
 
 it("goes on with the next job when one fails, and says which", async () => {

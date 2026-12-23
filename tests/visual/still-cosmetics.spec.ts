@@ -91,12 +91,11 @@ test("they are there as soon as graphics drop to Low in the Lobby", async ({
       .toEqual(["behind", "fighter", "front"]);
 });
 
-test("what you wear is painted before the loading curtain lifts", async ({
-  page,
-}) => {
+/** Opens the Lobby at Low with an Aura on: what its fighter wore the first
+ *  frame the loading curtain no longer covered it. */
+async function wornAsCurtainLifts(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem("ea-graphics", "low");
-    // The first frame the Lobby is uncovered: what its fighter wore.
     const w = window as any;
     const look = () => {
       const art = document.querySelector("#lobby-fighter-art > svg");
@@ -121,10 +120,31 @@ test("what you wear is painted before the loading curtain lifts", async ({
   });
   await skipTour(page);
   await openLobby(page);
-  expect(await page.evaluate(() => (window as any).__uncovered)).toEqual({
-    pictures: 2,
-    painted: 2,
+  return page.evaluate(() => (window as any).__uncovered);
+}
+
+test("what you wear is painted before the loading curtain lifts", async ({
+  page,
+}) => {
+  expect(await wornAsCurtainLifts(page)).toEqual({ pictures: 2, painted: 2 });
+});
+
+test("it is on a phone too busy starting to be idle", async ({ page }) => {
+  // Such a phone left the queue waiting for an idle moment, and `toBlob`
+  // (which waits for one too) seconds a picture: the curtain gave up first.
+  await page.addInitScript(() => {
+    const LATE_MS = 6_000;
+    window.requestIdleCallback = (run) =>
+      window.setTimeout(
+        () => run({ didTimeout: true, timeRemaining: () => 0 }),
+        LATE_MS,
+      );
+    const { toBlob } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.toBlob = function (...args) {
+      setTimeout(() => toBlob.apply(this, args), LATE_MS);
+    };
   });
+  expect(await wornAsCurtainLifts(page)).toEqual({ pictures: 2, painted: 2 });
 });
 
 test("swiping through the fighters at Low paints nothing until you stop", async ({

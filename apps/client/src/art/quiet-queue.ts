@@ -24,6 +24,8 @@ export interface QuietQueue {
   add(job: QuietJob): void;
   /** Runs every job now, without waiting for quiet; resolves when done. */
   finish(): Promise<void>;
+  /** Whether `finish` is under way: nothing to keep smooth, only to be done. */
+  hurrying(): boolean;
 }
 
 const whenIdle = () =>
@@ -40,11 +42,20 @@ export function createQuietQueue(): QuietQueue {
   /** The work under way, if any; `hurry` stops it waiting between steps. */
   let running: Promise<void> | undefined;
   let hurry = false;
+  /** Ends the wait for an idle moment, while there is one. */
+  let stopWaiting: (() => void) | undefined;
 
   const quiet = async () => {
     const left = () => addedAt + QUIET_MS - performance.now();
     while (left() > 0 && !hurry) await sleep(Math.min(left(), 50));
-    if (!hurry) await whenIdle();
+    if (hurry) return;
+    // A page still starting up may not be idle for seconds: `finish` ends
+    // this wait too.
+    await new Promise<void>((go) => {
+      stopWaiting = go;
+      void whenIdle().then(go);
+    });
+    stopWaiting = undefined;
   };
   const run = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
@@ -76,11 +87,13 @@ export function createQuietQueue(): QuietQueue {
     },
     async finish() {
       hurry = true;
+      stopWaiting?.();
       try {
         await start();
       } finally {
         hurry = false;
       }
     },
+    hurrying: () => hurry,
   };
 }
