@@ -2164,10 +2164,10 @@ index 000000000..bea16b6f0
 +  });
 +});
 diff --git a/tests/visual/comic-reading.ts b/tests/visual/comic-reading.ts
-index f3a4033bb..3daa763f2 100644
+index f3a4033bb..32c2be930 100644
 --- a/tests/visual/comic-reading.ts
 +++ b/tests/visual/comic-reading.ts
-@@ -359,20 +359,36 @@ export function shadowProblems(page: Page) {
+@@ -359,20 +359,40 @@ export function shadowProblems(page: Page) {
      const bodyOf = (you: HTMLCanvasElement) => {
        const { width, height } = you;
        const px = you.getContext("2d")!.getImageData(0, 0, width, height).data;
@@ -2200,7 +2200,11 @@ index f3a4033bb..3daa763f2 100644
 +        else parts.push({ from: x, to: x + 1 });
 +      }
 +      const broadest = Math.max(...parts.map((p) => p.to - p.from));
-+      const soles = parts.filter((p) => p.to - p.from >= broadest / 2);
++      // (A foot is a tenth of its height across or more, a hem's point half
++      // that; a bag set down beside it is broader, and stands there too.)
++      const soles = parts.filter(
++        (p) => p.to - p.from >= Math.min(broadest, tall * 0.07),
++      );
 +      const across = soles.reduce((sum, p) => sum + p.to - p.from, 0);
 +      const middle =
 +        soles.reduce((sum, p) => sum + (p.to ** 2 - p.from ** 2) / 2, 0) /
@@ -2215,7 +2219,7 @@ index f3a4033bb..3daa763f2 100644
        };
      };
      const out: string[] = [];
-@@ -397,10 +413,20 @@ export function shadowProblems(page: Page) {
+@@ -397,10 +417,20 @@ export function shadowProblems(page: Page) {
          return;
        }
        const s = shade.getBoundingClientRect();
@@ -2240,7 +2244,7 @@ index f3a4033bb..3daa763f2 100644
        if (Math.abs(dy) > s.height * 0.25)
          out.push(`panel ${i}: shadow ${dy.toFixed(1)} px off your feet`);
      });
-@@ -408,16 +434,30 @@ export function shadowProblems(page: Page) {
+@@ -408,16 +438,30 @@ export function shadowProblems(page: Page) {
    });
  }
  

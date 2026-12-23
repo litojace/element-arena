@@ -8,11 +8,11 @@ A patch holds the shared drawing and that chapter's own data. Apply it with `git
 
 | Patch             | On                                          | Story and comic unit tests      |
 | ----------------- | ------------------------------------------- | ------------------------------- |
-| `chapter-1.patch` | `claude/story-ch1-panels` at b59a78bc8      | all pass                        |
-| `chapter-2.patch` | `claude/story-chapter-2` at 76ced2cdc       | all pass                        |
+| `chapter-1.patch` | `claude/story-ch1-panels` at 8c6a133cc      | all pass                        |
+| `chapter-2.patch` | `claude/story-chapter-2-next` at 76ced2cdc  | all pass                        |
 | `chapter-3.patch` | `claude/story-chapter-3` at 08db3e1fb       | 4 fail, the same 4 without it   |
-| `chapter-4.patch` | `claude/story-chapter-4` at 29471dc4c       | 4 fail, the same 4 without it   |
-| `chapter-5.patch` | `claude/story-chapter-5-comic` at e5ca14ec2 | 7 fail, the same 7 without it   |
+| `chapter-4.patch` | `claude/story-chapter-4` at 0388c088a       | 4 fail, the same 4 without it   |
+| `chapter-5.patch` | `claude/story-chapter-5-comic` at 31f503595 | 7 fail, the same 7 without it   |
 | `chapter-6.patch` | `claude/story-chapter-6` at 71fb62058       | 11 fail, the same 11 without it |
 | `chapter-7.patch` | `claude/story-chapter-7` at 505f95b53       | 9 fail, the same 9 without it   |
 | `finale.patch`    | `claude/story-finale` at f60fb55fc          | 13 fail, the same 13 without it |
@@ -47,4 +47,5 @@ It stands at 27 %, where the paving begins (about 28.5 %). The far half of its s
 
 ## The six pages LEAD approved
 
+- `chapter-1-villagers.webp`: every page of chapter 1 with Plod, Acorn, Sir Prickle, Coach Cocoa or Cragmuff, their feet at 3x, with the shadows as they are now.
 - `six-pages-667.webp`, `six-pages-1440.webp`: before on the left, after on the right. `feet-3x-667.webp`: the same at the feet. `echoes-3x.webp`: chapter 3's Echoes on the roof.

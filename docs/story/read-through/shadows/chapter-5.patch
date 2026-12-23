@@ -133,7 +133,7 @@ index 50377a967..572ab2bb7 100644
    }
  
 diff --git a/apps/client/src/story/comic/comic-timing.ts b/apps/client/src/story/comic/comic-timing.ts
-index bd943818f..1479dd26b 100644
+index 6673c25de..d32488007 100644
 --- a/apps/client/src/story/comic/comic-timing.ts
 +++ b/apps/client/src/story/comic/comic-timing.ts
 @@ -131,16 +131,23 @@ export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
@@ -164,7 +164,7 @@ index bd943818f..1479dd26b 100644
    };
  }
  
-@@ -448,12 +455,15 @@ export function actorFrame(
+@@ -450,12 +457,15 @@ export function actorFrame(
    if (a.fall) {
      const k = Math.min(1, Math.max(0, (ms - a.fall.at) / a.fall.ms));
      // From just over the panel's top, as a thing falls: slowly, then fast.
@@ -673,10 +673,10 @@ index 3f5906b41..0bf7a9d1d 100644
        second = at(1400).dy - at(1200).dy;
      expect(second).toBeGreaterThan(first * 2);
 diff --git a/tests/visual/comic-reading.ts b/tests/visual/comic-reading.ts
-index 738aa93e1..c424fe3d0 100644
+index 7bae2632d..501357488 100644
 --- a/tests/visual/comic-reading.ts
 +++ b/tests/visual/comic-reading.ts
-@@ -415,14 +415,29 @@ export function shadowProblems(page: Page) {
+@@ -382,14 +382,33 @@ export function shadowProblems(page: Page) {
        const box = you.getBoundingClientRect();
        const last = rows.findLastIndex(own) + 1,
          tall = last - rows.findIndex(own);
@@ -698,7 +698,11 @@ index 738aa93e1..c424fe3d0 100644
 +        else parts.push({ from: x, to: x + 1 });
 +      }
 +      const broadest = Math.max(...parts.map((p) => p.to - p.from));
-+      const soles = parts.filter((p) => p.to - p.from >= broadest / 2);
++      // (A foot is a tenth of its height across or more, a hem's point half
++      // that; a bag set down beside it is broader, and stands there too.)
++      const soles = parts.filter(
++        (p) => p.to - p.from >= Math.min(broadest, tall * 0.07),
++      );
 +      const across = soles.reduce((sum, p) => sum + p.to - p.from, 0);
 +      const middle =
 +        soles.reduce((sum, p) => sum + (p.to ** 2 - p.from ** 2) / 2, 0) /
@@ -711,7 +715,7 @@ index 738aa93e1..c424fe3d0 100644
        };
      };
      const out: string[] = [];
-@@ -452,11 +467,17 @@ export function shadowProblems(page: Page) {
+@@ -419,11 +438,17 @@ export function shadowProblems(page: Page) {
          return;
        }
        const s = shade.getBoundingClientRect();
@@ -730,7 +734,7 @@ index 738aa93e1..c424fe3d0 100644
          out.push(
            `panel ${i}: shadow ${dx.toFixed(1)} px off your feet, across`,
          );
-@@ -467,16 +488,30 @@ export function shadowProblems(page: Page) {
+@@ -434,16 +459,30 @@ export function shadowProblems(page: Page) {
    });
  }
  

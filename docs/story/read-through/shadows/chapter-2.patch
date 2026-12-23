@@ -1106,18 +1106,22 @@ index 4c3bfbbc6..d20daafab 100644
                comes: { at: 900 + i * 160, ms: 700 },
                spot: { x, bottom, height },
 diff --git a/apps/client/src/story/comic/chapters/chapter-2-ice.ts b/apps/client/src/story/comic/chapters/chapter-2-ice.ts
-index b77c1b627..3d16faa33 100644
+index b77c1b627..16842248a 100644
 --- a/apps/client/src/story/comic/chapters/chapter-2-ice.ts
 +++ b/apps/client/src/story/comic/chapters/chapter-2-ice.ts
-@@ -12,7 +12,6 @@ const AT_THE_TOP: ComicActor[] = [
+@@ -12,16 +12,16 @@ const AT_THE_TOP: ComicActor[] = [
      pose: "sit",
      facing: "right",
      tag: true,
 -    noShadow: true,
      on: "the wave",
-     spot: { x: 58, bottom: WAVE_AT.bottom + 48, height: 26 },
+-    spot: { x: 58, bottom: WAVE_AT.bottom + 48, height: 26 },
++    // (The crest ends under its tail: past that is the sky.)
++    onWide: 0.53,
++    spot: { x: 59.5, bottom: WAVE_AT.bottom + 48, height: 26 },
    },
-@@ -21,7 +20,6 @@ const AT_THE_TOP: ComicActor[] = [
+   {
+     who: "glacelle",
      pose: "sit",
      facing: "right",
      mood: "happy",
@@ -1125,26 +1129,30 @@ index b77c1b627..3d16faa33 100644
      on: "the wave",
      spot: { x: 66, bottom: WAVE_AT.bottom + 48, height: 28 },
    },
-@@ -36,8 +34,6 @@ const slidDown = (
+@@ -36,8 +36,8 @@ const slidDown = (
    ...rider,
    // Its name would come down ahead of it.
    tag: false,
 -  // (It comes to rest on the sand.)
 -  on: undefined,
++  // The ice is wide down there.
++  onWide: undefined,
    begins: { x: -x, up: -up },
    legs: [{ at, ms: 1300, to: { x: 0, up: 0 } }],
    spot: {
-@@ -49,7 +45,8 @@ const slidDown = (
+@@ -48,8 +48,9 @@ const slidDown = (
+ });
  const [YOU, GLACELLE] = AT_THE_TOP;
  const DOWN_THE_ICE = [
-   slidDown(YOU, 750, { x: 23, up: -39 }),
+-  slidDown(YOU, 750, { x: 23, up: -39 }),
 -  slidDown(GLACELLE, 600, { x: 27, up: -39 }),
++  slidDown(YOU, 750, { x: 21.5, up: -39 }),
 +  // (Its tip on the ice, not on the ice's far edge: half its shadow lay past.)
 +  slidDown(GLACELLE, 600, { x: 27, up: -42 }),
  ];
  
  /** On its boulder of ice, you on the ice beside it. */
-@@ -59,7 +56,6 @@ const SITTING: ComicActor[] = [
+@@ -59,7 +60,6 @@ const SITTING: ComicActor[] = [
      pose: "sit",
      facing: "right",
      mood: "normal",
@@ -2784,10 +2792,10 @@ index 000000000..1ce87c7be
 +  });
 +});
 diff --git a/tests/visual/comic-reading.ts b/tests/visual/comic-reading.ts
-index e674ccfad..ef55cb471 100644
+index e674ccfad..ed342f84c 100644
 --- a/tests/visual/comic-reading.ts
 +++ b/tests/visual/comic-reading.ts
-@@ -359,20 +359,36 @@ export function shadowProblems(page: Page) {
+@@ -359,20 +359,40 @@ export function shadowProblems(page: Page) {
      const bodyOf = (you: HTMLCanvasElement) => {
        const { width, height } = you;
        const px = you.getContext("2d")!.getImageData(0, 0, width, height).data;
@@ -2820,7 +2828,11 @@ index e674ccfad..ef55cb471 100644
 +        else parts.push({ from: x, to: x + 1 });
 +      }
 +      const broadest = Math.max(...parts.map((p) => p.to - p.from));
-+      const soles = parts.filter((p) => p.to - p.from >= broadest / 2);
++      // (A foot is a tenth of its height across or more, a hem's point half
++      // that; a bag set down beside it is broader, and stands there too.)
++      const soles = parts.filter(
++        (p) => p.to - p.from >= Math.min(broadest, tall * 0.07),
++      );
 +      const across = soles.reduce((sum, p) => sum + p.to - p.from, 0);
 +      const middle =
 +        soles.reduce((sum, p) => sum + (p.to ** 2 - p.from ** 2) / 2, 0) /
@@ -2835,7 +2847,7 @@ index e674ccfad..ef55cb471 100644
        };
      };
      const out: string[] = [];
-@@ -398,10 +414,20 @@ export function shadowProblems(page: Page) {
+@@ -398,10 +418,20 @@ export function shadowProblems(page: Page) {
          return;
        }
        const s = shade.getBoundingClientRect();
@@ -2860,7 +2872,7 @@ index e674ccfad..ef55cb471 100644
        if (Math.abs(dy) > s.height * 0.25)
          out.push(`panel ${i}: shadow ${dy.toFixed(1)} px off your feet`);
      });
-@@ -409,16 +435,30 @@ export function shadowProblems(page: Page) {
+@@ -409,16 +439,30 @@ export function shadowProblems(page: Page) {
    });
  }
  
