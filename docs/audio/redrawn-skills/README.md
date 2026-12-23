@@ -7,6 +7,8 @@ the approved sound first, then the new one.
 
 ## Terradon (`terradon.mp4`, `terradon.patch`)
 
+Approved by the owner on 22 Dec ("Duyệt cả năm mục").
+
 Picture: `claude/skills-upgrade-c` at 03d944f1.
 
 - **Boulder Swipe:** the boulder breaks where the swing ends, 0.12 s on.
@@ -16,6 +18,8 @@ Picture: `claude/skills-upgrade-c` at 03d944f1.
 
 ## Voltkit (`voltkit.mp4`, `voltkit.patch`)
 
+Approved by the owner on 22 Dec ("Duyệt cả năm mục").
+
 Picture: `claude/skills-upgrade-a` at eb85f6b73.
 
 - **Static Lance:** wherever it lands, on somebody or not, its point goes into
@@ -24,6 +28,8 @@ Picture: `claude/skills-upgrade-a` at eb85f6b73.
   the ring's bolts are light static, and the rod folds as its current dies.
 
 ## Tidefin (`tidefin.mp4`, `tidefin.patch`)
+
+Approved by the owner on 22 Dec ("Duyệt cả năm mục").
 
 Picture: `claude/skills-upgrade-b` at f66a612f5.
 
@@ -56,6 +62,8 @@ Picture: `claude/skills-upgrade-a` at eeb6e0ec2; Static Clamp at 9cd59b1c0.
 
 ## Wombolder (`wombolder.patch`)
 
+Approved by the owner on 22 Dec ("Duyệt cả năm mục").
+
 Picture: `claude/skills-upgrade-c` at f043dc463.
 
 - **Rump Bump:** the bank of earth it shoves out crumbles 0.12 s on.
@@ -65,6 +73,8 @@ Picture: `claude/skills-upgrade-c` at f043dc463.
   and the two stamps fall on their pictures.
 
 ## Auralynx (`auralynx.patch`)
+
+Approved by the owner on 22 Dec ("Duyệt cả năm mục").
 
 Picture: `claude/skills-upgrade-b` at 60c101f44 (the light's bands got softer
 ends since, at 4738984f9; nothing moved).
@@ -208,7 +218,7 @@ Each move with the approved sound, then the new one:
 
 ## Applying the patches
 
-`git am` on `claude/for-1-1-sounds` (checked at a527818d9), in this order:
+`git am` on `claude/for-1-1-sounds` (checked at abc5fe87b), in this order:
 `mind-maze/mind-maze-walls.patch`, `redrawn-ultimates/three-ultimates.patch`,
 then in `redrawn-skills/`: `landing-count.patch`, `terradon.patch`,
 `voltkit.patch`, `tidefin.patch`, `wombolder.patch`, `auralynx.patch`,

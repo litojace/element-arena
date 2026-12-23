@@ -1,0 +1,17 @@
+# Skill sounds in #1595 that were in no approved clip
+
+Of the 233 sounds in the 18 champions' lists (335 recordings with their
+takes), three were in none of the videos the owner approved:
+
+- **Ember Curtain burning somebody** (`pyranda/curtain-scorch`):
+  `ember-curtain-burns.mp4`, 5.6 s, the same three burns without the sound and
+  with it, at the game's own level (-17, under the cast's -14.6). Waits for the
+  owner. The picture is `claude/skills-upgrade-a` at 96f5e9650; the sound is
+  `claude/for-1-1-sounds`, unchanged.
+- **Seedling stepped on half-grown** (`mossloth/seed-snap-2`): waits for the
+  owner; its clip follows.
+- **Wraith Hunt taking somebody** (`duskveil/wraith-reap`): approved on 22 Dec
+  in `../wraith-reap/wraith-hunt.mp4`.
+
+A second take of Burrow Rush's bump (`wombolder/rush-bump-2`) was not in a
+clip either; the first take was.
