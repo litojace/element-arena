@@ -18,8 +18,7 @@ Panel 19 also shows chapter 7's works floor and two of its band
 (`claude/story-chapter-7` 4e485219c): `scenery/paint/coilworks-*.ts` (eight
 files) and `scenery/painted/coilworks-floor.*`, byte for byte. Not copies, and
 theirs to take whole when it merges: `cast/coilworks-residents.ts` (only DJ
-Spike and Amp) and `backdrops/coilworks.ts` (keep `coilworks-eighth-chair`,
-the finale's own).
+Spike and Amp) and `backdrops/coilworks.ts` (only its works floor).
 
 Cragmuff and Tidelotl came with chapters 1 and 2; Tidelotl's rig is chapter 2's
 from `claude/story-chapter-2` b103c81c6 (its arms up, it stands on its shadow).

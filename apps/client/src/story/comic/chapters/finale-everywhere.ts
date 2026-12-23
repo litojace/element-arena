@@ -107,21 +107,28 @@ export const EVERYWHERE: readonly ComicPage[] = [
       },
       {
         // The night-shift band, stopped in the middle of a song.
-        backdrop: "coilworks-eighth-chair",
+        backdrop: "coilworks-floor",
         width: 1.38,
-        ms: 5600,
+        ms: 6200,
         cues: chord(0.55),
         camera: {
           // (Near: the stage's lamps are over the picture's top, not behind the
           // words, and the eighth chair stands between the two.)
           from: { x: -28, y: 0, zoom: 1.57 },
           to: { x: -31, y: 0, zoom: 1.63 },
-          ms: 5600,
+          ms: 6200,
         },
+        // On the eighth chair. A thing of the panel, not of its scenery: the
+        // bubbles keep off it, and it is what they are about.
+        props: [
+          {
+            picture: "buzz-cushion",
+            layer: "mid",
+            spot: { x: 60, bottom: 45.33, height: 5 },
+          },
+        ],
         actors: [
           {
-            // (On the left: what it says is over the drum, and the green chair
-            // it means stays in sight, in every language.)
             who: "spike",
             pose: "idle",
             facing: "right",
@@ -142,7 +149,8 @@ export const EVERYWHERE: readonly ComicPage[] = [
             left: 1,
             right: 55,
             top: 14,
-            at: 1700,
+            // (The chair is looked at first.)
+            at: 2400,
           },
         ],
         caption: "story.finale.stoppedWincing",

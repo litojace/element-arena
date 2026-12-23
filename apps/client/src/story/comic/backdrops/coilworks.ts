@@ -4,14 +4,9 @@
 import type { Backdrop } from "./backdrop";
 
 export const COILWORKS_BACKDROPS = {
-  /** The works floor in the finale: a small cushion on the eighth chair. */
-  "coilworks-eighth-chair": {
-    layers: {
-      mid: [
-        { picture: "coilworks-floor" },
-        { picture: "buzz-cushion", box: { x: 2106, y: 447, w: 108, h: 45 } },
-      ],
-    },
+  /** The works floor: the band's eight chairs, one empty. */
+  "coilworks-floor": {
+    layers: { mid: [{ picture: "coilworks-floor" }] },
     ground: "painted",
     light: "moon",
   },

@@ -174,7 +174,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.doCarries": "ド〜",
   "story.finale.stoppedWincing":
     "あちこちで、いっせいに、みんなのしかめっ面が消えた。",
-  "story.finale.whoseChair": "ああ。あれ、この子のいすか。",
+  "story.finale.whoseChair": "ああ。あのいす、この子のだったんだ。",
   "story.finale.nobodyMove":
     "誰も動かないで。足の上で寝ちゃった。もう、ここに住むね。",
   "story.finale.whoKeepsAura":
