@@ -237,6 +237,8 @@ export const CHAPTER_7_YARD: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
+              // They haven't since the Hum slipped.
+              moods: [{ at: 3600, mood: "normal" }],
               spot: { x: 15, bottom: 14, height: 24 },
             },
           ],

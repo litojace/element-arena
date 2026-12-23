@@ -308,7 +308,8 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              has: { picture: "sock-stuck", x: 45, up: 23, width: 26 },
+              // (The sock is no mirror image: this way round it hangs further out.)
+              has: { picture: "sock-stuck", x: 50, up: 23, width: 26 },
               moods: [{ at: 4400, mood: "happy" }],
               noShadow: true,
               spot: { x: 32, bottom: -9, height: 58 },
