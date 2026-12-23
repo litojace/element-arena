@@ -27,6 +27,7 @@ const dew: ComicActor = {
   asleep: true,
   layer: "mid",
   tilt: 7,
+  on: "the edge",
   spot: { x: 35, bottom: 33.2, height: 17.5 },
 };
 const leaningOut: ComicActor = {
@@ -37,8 +38,8 @@ const leaningOut: ComicActor = {
   mood: "normal",
   layer: "mid",
   tilt: 13,
-  // (Its shade is painted: it stops where the turf does.)
-  noShadow: true,
+  // (It stops where the turf does.)
+  noShadow: "painted",
   spot: { x: 48.2, bottom: 43.6, height: 22.5 },
 };
 const itsBell: PictureProp = {
@@ -64,7 +65,7 @@ const anEcho = (
   facing,
   echo: true,
   afloat: true,
-  noShadow: true,
+  noShadow: "in the air",
   layer: "mid",
   spot,
 });

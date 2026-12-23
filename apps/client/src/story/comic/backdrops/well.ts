@@ -9,6 +9,7 @@
  * 17.
  */
 import type { Backdrop, Floor } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
 
 /** The dusk road, up to the water that runs along its far side. */
 const FLOOR: Floor = { eye: 44, wall: 18 };
@@ -40,6 +41,7 @@ export const WELL_BACKDROPS = {
   "dusk-well": {
     layers: { mid: [{ picture: "dusk-well" }] },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
     light: "late",
   },

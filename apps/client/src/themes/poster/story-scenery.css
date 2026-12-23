@@ -310,16 +310,6 @@
   text-shadow: var(--bare-word-edge);
 }
 
-/* A low sun: each shade starts under the feet and reaches away from it. */
-:root[data-ui="poster"] .story-comic .is-sun-left .sc-shade {
-  aspect-ratio: 8 / 1;
-  translate: -28% 40%;
-}
-:root[data-ui="poster"] .story-comic .is-sun-right .sc-shade {
-  aspect-ratio: 8 / 1;
-  translate: -72% 40%;
-}
-
 /* ── things that move on their own (comic-types.ts PictureProp.motion):
    once or a few times, easing to rest. Still with Reduce motion. ── */
 :root[data-ui="poster"]

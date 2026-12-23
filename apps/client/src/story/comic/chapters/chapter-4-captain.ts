@@ -23,7 +23,7 @@ const itsEcho: ComicActor = {
   mood: "focus",
   echo: "dense",
   afloat: true,
-  noShadow: true,
+  noShadow: "behind a thing",
   spot: { x: 65, bottom: 36, height: 34.5 },
 };
 /** Everyone under the dome; Astrabun may do something of its own. */
@@ -93,7 +93,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               pose: "idle",
               asleep: true,
               layer: "mid",
-              noShadow: true,
+              noShadow: "in the water",
               afloat: true,
               spot: { x: 50.8, bottom: 16.4, height: 18 },
             },

@@ -140,10 +140,26 @@ const HEAD_TOP_ART = 55;
 const HOVER_LIFT = 6;
 /** How much higher Auralynx floats as it meditates, idle, rig units. */
 const MEDITATE_LIFT = 5;
+/** How many ms a floating champion's bob takes for one radian. */
+const BOB_PACE: Partial<Record<CharacterId, number>> = {
+  lumoth: 310,
+  duskveil: 260,
+};
+const bobPace = (character: CharacterId) => BOB_PACE[character] ?? 520;
 /** A floating champion's slow bob about its hover, rig units. */
-function hoverBob(character: CharacterId, now: number) {
-  if (character === "lumoth") return Math.sin(now / 310) * 1.8;
-  return Math.sin(now / (character === "duskveil" ? 260 : 520)) * 3;
+const hoverBob = (character: CharacterId, now: number) =>
+  Math.sin(now / bobPace(character)) * (character === "lumoth" ? 1.8 : 3);
+/**
+ * The first moment from `now` on when `character`'s bob brings it nearest the
+ * ground: what a picture of it is stood by, so that it never sinks through
+ * its line. `now` itself for one that stands.
+ */
+export function lowestBob(character: CharacterId, now: number) {
+  if (!HOVERING.includes(character)) return now;
+  const turn = 2 * Math.PI,
+    lowest = 1.5 * Math.PI,
+    at = now / bobPace(character);
+  return (at + ((((lowest - at) % turn) + turn) % turn)) * bobPace(character);
 }
 /** Rockslide Flex victory: how high the rock pile lifts the fighter (rig units). */
 const ROCK_PILE = 24;
@@ -266,6 +282,9 @@ export class FighterRig {
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
   private restLift = 0;
+  /** How far off the ground its move has it this frame, rig units, a
+   *  floating champion's steady hover left out. */
+  lift = 0;
   private lastProgress = 0;
   /** The champion's own move last frame, and how far into it (seconds). */
   private moveState: AnimationState = "idle";
@@ -1247,6 +1266,7 @@ export class FighterRig {
       sx = 1;
       sy = 1;
     }
+    this.lift = Math.max(0, -offsetY - this.restLift);
     // ---- Root: squash/stretch about the feet, and the pose offsets.
     const scaleX = this.baseX * sx,
       scaleY = this.baseY * sy;

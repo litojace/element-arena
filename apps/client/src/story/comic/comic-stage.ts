@@ -80,6 +80,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     shell: a.shell ?? false,
     emptyHands: a.emptyHands || putsAway(a),
     silhouette: a.silhouette,
+    noEffects: a.noEffects,
     light: a.light,
     tilt: a.tilt,
     mirrored: a.mirrored,

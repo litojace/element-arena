@@ -35,7 +35,7 @@ const meditating: ComicActor = {
   pose: "sit",
   mood: "happy",
   layer: "mid",
-  noShadow: true,
+  on: "its stone",
   afloat: true,
   spot: { x: 61, bottom: 24.4, height: 25.5 },
 };

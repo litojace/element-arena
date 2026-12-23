@@ -1,6 +1,7 @@
 /** How a comic's panel makes and moves its elements (comic-panel.ts). */
 import type { PaintedPose } from "./comic-actors";
-import type { PanelSpot } from "./comic-types";
+import { alphaAt, shadeLeft } from "./comic-timing";
+import type { ComicActor, PanelSpot } from "./comic-types";
 import { spotWidthCss } from "./spot-width";
 
 /** An element with a class and its style, custom properties included. */
@@ -42,9 +43,31 @@ export function placed(
 /** How far a floating thing rises, in percent of the panel's height. */
 const FLOAT = 1.1;
 /** Set a thing afloat: every one rises alike, whatever its own height. */
-export function setAfloat(node: HTMLElement, { height }: PanelSpot) {
+export function setAfloat(
+  node: HTMLElement,
+  { height }: Pick<PanelSpot, "height">,
+) {
   node.classList.add("is-afloat");
   node.style.setProperty("--rise", `${(-100 * FLOAT) / height}%`);
+}
+
+/** Its shadow's size and darkness, with it `aloft`, `alpha` of it showing and
+ *  so far into a `hop` (comic-timing.ts shadeLeft). */
+export function leaveShade(
+  shade: HTMLElement,
+  aloft: number,
+  alpha: number,
+  hop = 0,
+) {
+  const { size, dark } = shadeLeft(aloft, alpha, hop);
+  shade.style.scale = size.toFixed(3);
+  shade.style.opacity = dark.toFixed(3);
+}
+
+/** A figure's shadow as its still has it: where it stands in the end. */
+export function restShade(shade: HTMLElement, a: ComicActor) {
+  shade.style.removeProperty("transform");
+  leaveShade(shade, a.floats ?? 0, alphaAt(a, Infinity));
 }
 
 /**

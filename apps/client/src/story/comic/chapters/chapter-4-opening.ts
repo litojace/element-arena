@@ -204,7 +204,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "happy",
               layer: "mid",
               tilt: 180,
-              noShadow: true,
+              noShadow: "hanging",
               on: "the mast's yard",
               spot: { x: 68.7, bottom: 54.9, height: 21 },
             },
@@ -226,7 +226,7 @@ export const CHAPTER_4_OPENING: Comic = {
               tilt: 180,
               // Its mallet away from its bubble's tail.
               mirrored: true,
-              noShadow: true,
+              noShadow: "in the air",
               fall: { at: 1150, ms: 450 },
               on: "you",
               spot: { x: 46.5, bottom: 32, height: 44 },

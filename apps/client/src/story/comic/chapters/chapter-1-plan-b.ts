@@ -175,7 +175,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
               pose: "idle",
               mood: "dizzy",
               moods: [{ at: 1000, mood: "normal" }],
-              noShadow: true,
+              noShadow: "behind a thing",
               rise: { at: 150, ms: 340 },
               has: {
                 picture: "rubble-stone",
@@ -191,7 +191,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
               pose: "idle",
               mood: "happy",
               echo: true,
-              noShadow: true,
+              noShadow: "behind a thing",
               rise: { at: 700, ms: 400 },
               spot: { x: 50, bottom: 14, height: 36 },
             },
@@ -244,8 +244,9 @@ export const CHAPTER_1_PLAN_B: Comic = {
               who: "wombolder",
               pose: "victory",
               mood: "happy",
-              noShadow: true,
               on: "the rubble",
+              // Leaping, over loose rubble that would only break it up.
+              noShadow: "in the air",
               spot: { x: 37, bottom: 27, height: 40 },
             },
             {
