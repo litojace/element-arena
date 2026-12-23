@@ -110,7 +110,7 @@ function deepenEye(stage: Stage, eye: Round, show: number) {
   const [deep, water] = DREAM.quiet;
   stage.fx.essential(() =>
     stage.fx.floorSolid
-      .fillStyle(water, 0.34 * show)
+      .fillStyle(water, 0.24 * show)
       .fillCircle(eye.x, eye.y, eye.radius)
       .lineStyle(5, deep, 0.9 * show)
       .strokeCircle(eye.x, eye.y, eye.radius + 4.5),
