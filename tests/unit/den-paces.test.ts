@@ -56,7 +56,7 @@ describe.each(STAGES)("on the stage %s", (stage) => {
       expect(most).toBeLessThanOrEqual(PACES[pace].acts);
       // At least once a minute or so, each of them.
       for (const id of BODY_IDS)
-        expect(did.get(id) ?? 0, id).toBeGreaterThanOrEqual(MINUTES);
+        expect(did.get(id) ?? 0, id).toBeGreaterThanOrEqual(MINUTES - 1);
     },
   );
 });

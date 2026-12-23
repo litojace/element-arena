@@ -140,7 +140,7 @@ export const stoodBefore = (box: Box, resting: readonly Box[]) =>
   );
 /**
  * Where nobody at rest is before it as it turns, if such a place is not too
- * far: a proper walk away, or else nearer; then anywhere.
+ * far: a proper walk away, or else nearer; then where they hide least of it.
  */
 function wellClear(
   { lives, sight }: Choices,
@@ -150,21 +150,20 @@ function wellClear(
 ) {
   const reach = sight.fighters.length > 1 ? WORTH_IT.party : WORTH_IT.alone,
     resting = inTheRow(lives, life),
-    clear = places.filter(
-      (s) => away(s) < reach && stoodBefore(s.box, resting) <= TURNS_CLEAR,
-    );
-  return (
-    [clear, places]
-      .flatMap((some) =>
-        TURNS_AT.map((least) =>
-          inSight(
-            sight,
-            some.filter((s) => away(s) > least),
-          ),
+    behind = (s: Slot) => stoodBefore(s.box, resting),
+    clear = places.filter((s) => away(s) < reach && behind(s) <= TURNS_CLEAR),
+    walked = (some: readonly Slot[]) =>
+      TURNS_AT.map((least) =>
+        inSight(
+          sight,
+          some.filter((s) => away(s) > least),
         ),
-      )
-      .find((some) => some.length) ?? []
-  );
+      ).find((some) => some.length) ?? [],
+    open = walked(clear);
+  if (open.length) return open;
+  const any = walked(places),
+    least = Math.min(...any.map(behind));
+  return any.filter((s) => behind(s) <= least + 0.1);
 }
 /** So much further than the nearest is as good: not one spot every time. */
 const ANY_OF = 90;

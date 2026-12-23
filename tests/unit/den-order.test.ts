@@ -53,11 +53,8 @@ function covered(box: Box, by: readonly Box[]) {
 }
 /** Hidden so far, only a hair of it shows. */
 const WHOLE = 0.88;
-/**
- * For so long at most: past one as large, at a walk. The Clubhouse's walks in
- * the clips the owner approved (22 Dec), with bodies as large as they are drawn.
- */
-const WHOLE_MS = 1700;
+/** For about a second at most. */
+const WHOLE_MS = 1100;
 
 let strolls = 0,
   crossings = 0;
@@ -101,8 +98,8 @@ describe.each(STAGES)("on the stage %s", (stage) => {
             expect(Math.abs(rests.y - s.y), what).toBeGreaterThanOrEqual(CLEAR);
           }
         }
-        // Never gone whole behind those at rest for longer than it takes to
-        // pass one: it would read as a pop (LEAD, 22 Dec).
+        // Never gone whole behind those at rest for more than a second: it
+        // would read as a pop (LEAD, 22 Dec).
         const resting = world.places().flatMap((p) => {
           const at = p.home ?? (p.going ? undefined : p.at);
           return p.id !== trip.id && at?.surface.kind === "floor"
@@ -117,7 +114,8 @@ describe.each(STAGES)("on the stage %s", (stage) => {
         if (h.kind === "go" && stroll && !flies) {
           // The way back is the way out again.
           const { way, to: turn } = trip.legs[trip.legs.length / 2 - 1],
-            box = boxOf(trip.id, way === "seep", turn[0], turn[1]);
+            spread = way === "seep" && place.at.surface.kind !== "top",
+            box = boxOf(trip.id, spread, turn[0], turn[1]);
           strolls++;
           expect(
             behindFighters(SIGHTS[stage], box),
