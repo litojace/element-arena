@@ -24,7 +24,7 @@
 /* Warm where it falls: on the floor round it, and up on everybody. */
 :root[data-ui="poster"] .story-comic .sc-dark > .is-glow {
   --base: 0;
-  --gain: 1;
+  --gain: var(--glow, 1);
   background:
     radial-gradient(
       ellipse 13% 14% at var(--x) var(--y),

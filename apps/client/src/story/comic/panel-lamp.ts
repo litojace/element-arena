@@ -29,6 +29,7 @@ export function lampNode(place: Backdrop, at: NonNullable<Backdrop["lamp"]>) {
     "--across": `${place.layers.mid?.[0]?.across ?? 50}%`,
     "--x": `${at.x}%`,
     "--y": `${100 - at.bottom}%`,
+    ...(at.glow !== undefined && { "--glow": String(at.glow) }),
   });
   const parts = at.behind ? ["out"] : ["glow", "edge", "out"];
   for (const part of parts) node.append(el("i", `is-${part}`));

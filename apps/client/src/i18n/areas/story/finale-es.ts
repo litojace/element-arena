@@ -165,7 +165,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.whatDoWeCallIt": "¿Y qué nombre le ponemos?",
   "story.finale.cindrakeTwo": "Cindrake Dos.",
   "story.finale.needsAnEntrance":
-    "Merece una gran entrada, cariño. Con trompetas. Una fanfare.",
+    "Merece una gran entrada, cariño. Una fanfarria. Una fanfare.",
   "story.finale.itsAFawn": "…Es un cervatillo. Un fawn.",
   "story.finale.fanFawnFawnfare": "¡FAN! ¡FAWN! ¡FAWNFARE!",
   "story.finale.doCarries": "DO~",

@@ -175,7 +175,7 @@ export const FINALE_SHY: Comic = {
               left: 26,
               right: 26,
               top: 7,
-              // (Said as she comes under it: her tail points at her.)
+              // (Said as Halcyra comes under it: its tail points at the speaker.)
               at: 1700,
             },
             {

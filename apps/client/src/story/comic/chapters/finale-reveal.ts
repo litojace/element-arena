@@ -97,17 +97,17 @@ const THE_HUNT: readonly Standing[] = [
   ["auralynx", 30.4, HALL_ROW.far, 27],
   ["glacelle", 28.5, HALL_ROW.far, 27],
   ["wombolder", 25.7, HALL_ROW.far, 27],
-  ["mystowl", 56.9, HALL_ROW.far, 27],
-  ["halcyra", 58.7, HALL_ROW.far, 27],
-  ["pangrove", 69.8, HALL_ROW.far, 27],
-  ["voltkit", 76.6, HALL_ROW.far, 27],
-  ["sunbara", 79, HALL_ROW.far, 27],
+  ["mystowl", 56.3, HALL_ROW.far, 27],
+  ["halcyra", 58, HALL_ROW.far, 27],
+  ["pangrove", 68.2, HALL_ROW.far, 27],
+  ["voltkit", 75, HALL_ROW.far, 27],
+  ["sunbara", 77.4, HALL_ROW.far, 27],
   ["duskveil", 39.2, HALL_ROW.back, 33],
-  ["coilemur", 60.7, HALL_ROW.back, 33],
-  ["shadopus", 72.4, HALL_ROW.back, 33],
+  ["coilemur", 59.9, HALL_ROW.back, 33],
+  ["shadopus", 70.8, HALL_ROW.back, 33],
   ["pyranda", 36.4, HALL_ROW.mid, 39],
-  ["you", 50, HALL_ROW.mid, 40],
-  ["cindrake", 65, HALL_ROW.mid, 39],
+  ["you", 50, HALL_ROW.back, 36],
+  ["cindrake", 63.9, HALL_ROW.mid, 39],
 ];
 const lit = (x: number): ComicActor["facing"] =>
   x < 47 ? "right" : x > 53 ? "left" : "down";
@@ -490,7 +490,8 @@ export const FINALE_REVEAL: Comic = {
       id: "everybody",
       panels: [
         {
-          // Panel 6 · wide · from behind Fawnfare, very low · 6 s.
+          // Panel 6 · wide · from behind Fawnfare, very low · 6 s. (It is seen
+          // down to its spots: the top of its head alone read as a ball.)
           backdrop: "root-cavern-lamps",
           width: 1,
           ms: 6000,
@@ -506,7 +507,7 @@ export const FINALE_REVEAL: Comic = {
               mood: "hurt",
               facing: "up",
               noShadow: true,
-              spot: { x: 50, bottom: -30, height: 54 },
+              spot: { x: 50, bottom: -3, height: 37 },
             },
           ],
           bubbles: [

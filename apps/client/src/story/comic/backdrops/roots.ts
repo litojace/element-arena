@@ -51,7 +51,7 @@ const TUNNEL_FLOOR: Floor = {
 
 const hall = (
   across: number,
-  { carried, sevenLit }: { carried?: true; sevenLit?: true } = {},
+  { carried, sevenLit }: { carried?: { glow: number }; sevenLit?: true } = {},
 ): Backdrop => ({
   layers: {
     mid: [
@@ -62,7 +62,7 @@ const hall = (
   },
   ground: "painted",
   floor: HALL_FLOOR,
-  lamp: { x: 50, bottom: 29, ...(carried && { carried }) },
+  lamp: { x: 50, bottom: 29, ...(carried && { carried: true, ...carried }) },
 });
 
 /** When Snoozaku, on its cloud, sets out from the roof and how long it takes. */
@@ -75,7 +75,7 @@ export const BACK_TO_NOW = { at: 6200, over: 1500 };
 
 export const ROOTS_BACKDROPS = {
   "root-cavern": hall(50),
-  "root-cavern-lamps": hall(50, { carried: true }),
+  "root-cavern-lamps": hall(50, { carried: { glow: 0.2 } }),
   // The seven notes held on its floor (after the Octave).
   "root-seven": hall(50, { sevenLit: true }),
   "root-landing": {

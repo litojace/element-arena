@@ -8,7 +8,8 @@
  * Options: SCENE (scenes.ts), OUT (folder), LANG_ID (default en), WIDTH and
  * HEIGHT (default 844×390), CHAMPION, GRAPHICS (default high), SHOTS=1 to
  * keep every frame's PNG, EVERY=6 to save only frames 0.2 s apart (PNGs,
- * no clip): the quick look before filming; LENGTH=3 films only so many seconds.
+ * no clip): the quick look before filming; LENGTH=3 films only so many seconds;
+ * MOTION=reduce films it with Reduce motion on (saved as <name>-reduce).
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -32,6 +33,8 @@ if (!scene)
 const EVERY = Number(process.env.EVERY) || 1;
 const LENGTH = Number(process.env.LENGTH) || scene.seconds;
 const LANG = process.env.LANG_ID ?? "en";
+const REDUCE = process.env.MOTION === "reduce";
+const FILE = `${NAME}-${LANG}${REDUCE ? "-reduce" : ""}`;
 const OUT = resolve(process.env.OUT ?? "story-clips");
 const VIEW = {
   width: Number(process.env.WIDTH) || 844,
@@ -46,6 +49,7 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
+    reducedMotion: REDUCE ? "reduce" : "no-preference",
   });
   const page = await context.newPage();
   // What the game's own frame loop catches and logs shows up only here.
@@ -101,6 +105,13 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
   for (let i = 0; i < 40; i++) await page.clock.runFor(1000 / FPS);
   await page.waitForTimeout(1500);
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  // From here on no animation runs on real time: one made in a frame would
+  // play for as long as that frame takes to film, a second, before
+  // __stepAnimations first holds it (the last note's light was gone, and its
+  // rings half way out, on the first frame of the page).
+  const devtools = await context.newCDPSession(page);
+  await devtools.send("Animation.enable");
+  await devtools.send("Animation.setPlaybackRate", { playbackRate: 0 });
   await page.evaluate(() => {
     // The page's CSS animations follow the stepped clock too.
     const w = window as any;
@@ -117,7 +128,7 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
       }
     };
   });
-  const dir = join(OUT, `${NAME}-${LANG}-frames`);
+  const dir = join(OUT, `${FILE}-frames`);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const track: unknown[] = [];
@@ -163,16 +174,13 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
       await page.screenshot({ animations: "allow" }),
     );
   }
-  writeFileSync(
-    join(OUT, `${NAME}-${LANG}.json`),
-    JSON.stringify(track, null, 1),
-  );
+  writeFileSync(join(OUT, `${FILE}.json`), JSON.stringify(track, null, 1));
   if (EVERY > 1) return context.close();
   execFileSync(process.env.FFMPEG ?? "ffmpeg", [
     ...["-y", "-loglevel", "error", "-framerate", String(FPS)],
     ...["-i", join(dir, "%04d.png"), "-c:v", "libx264"],
     ...["-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart"],
-    join(OUT, `${NAME}-${LANG}.mp4`),
+    join(OUT, `${FILE}.mp4`),
   ]);
   if (!process.env.SHOTS) rmSync(dir, { recursive: true, force: true });
   await context.close();
