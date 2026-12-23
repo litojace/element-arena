@@ -6,7 +6,7 @@ import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.win.c3-t8":
-    "Khi tối om, tìm Inkpurr nào có bóng. Đừng đánh, cứ đứng cạnh bạn ấy trong vùng sáng.",
+    "Đánh Inkpurr nào có bóng. Khi đèn tắt hết, ngừng đánh: đem đèn tới, đứng cạnh bạn ấy.",
   "story.ch3.gardener.title": "Người Làm Vườn",
   "story.ch3.teahouse.hintTitle": "Một Gợi Ý",
   "story.ch3.workshop.backOnTitle": "Gắn Lại Rồi",
@@ -217,6 +217,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3WhichOne": "Inkpurr: Đứa nào—",
   "story.line.c3WhichOneIs": "Inkpurr: —đứa nào mới—",
   "story.line.c3Me": "Inkpurr: —là ta?",
+  "story.line.c3StopHitting":
+    "Shadopus: Đèn tắt hết rồi. Ngừng đánh! Đem đèn tới!",
   "story.line.c3YouCarry": "Duskveil: Bạn cầm đèn đi. Phần hù dọa để mình.",
   "story.line.c3RealOne": "Shadopus: Suỵt. Đứa thật đó.",
   "story.line.c3Another": "Duskveil: Mình còn cây đèn khác. Lúc nào cũng còn.",

@@ -5,7 +5,8 @@ import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  "story.win.c3-t8": "天黑下来后，找到有影子的那只。别打它。陪它站在光里。",
+  "story.win.c3-t8":
+    "打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。",
   "story.ch3.gardener.title": "园丁",
   "story.ch3.teahouse.hintTitle": "一个提示",
   "story.ch3.workshop.backOnTitle": "装回去了",
@@ -169,6 +170,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3WhichOne": "Inkpurr：哪个——",
   "story.line.c3WhichOneIs": "Inkpurr：——哪个才是——",
   "story.line.c3Me": "Inkpurr：——我？",
+  "story.line.c3StopHitting": "Shadopus：灯全灭了。停手！把灯拿来！",
   "story.line.c3YouCarry": "Duskveil：灯你来拿。吓人的事交给我。",
   "story.line.c3RealOne": "Shadopus：嘘。那个是真身。",
   "story.line.c3Another": "Duskveil：我还有一盏。我总会多带一盏。",

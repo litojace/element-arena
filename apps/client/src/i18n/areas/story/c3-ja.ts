@@ -6,7 +6,7 @@ import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.win.c3-t8":
-    "暗くなったら、影のある子を探そう。たたかないで。灯りの中で、そばにいてあげよう。",
+    "影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。",
   "story.ch3.gardener.title": "庭師",
   "story.ch3.teahouse.hintTitle": "ヒントをひとつ",
   "story.ch3.workshop.backOnTitle": "元どおり",
@@ -204,6 +204,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3WhichOne": "Inkpurr：どれが—",
   "story.line.c3WhichOneIs": "Inkpurr：—どれが本物の—",
   "story.line.c3Me": "Inkpurr：—ぼく？",
+  "story.line.c3StopHitting":
+    "Shadopus：ぜんぶ消えた。攻撃はストップ。灯りを持ってきて！",
   "story.line.c3YouCarry":
     "Duskveil：きみが持って。こわがらせる係は、わたしがやるから。",
   "story.line.c3RealOne": "Shadopus：しーっ。それ、本物だよ。",

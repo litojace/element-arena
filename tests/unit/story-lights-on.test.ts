@@ -138,6 +138,27 @@ describe("Lights On begins", () => {
     expect(arena.raid.message).toBe(STORY_LINES.c3StopHitting);
   });
 
+  it("says so once more on the first hit after the line has gone", () => {
+    const { arena, me, boss, wait, hold } = yard();
+    const hit = () => {
+      arena.damage(boss, 10, "me", HIT);
+      wait(0.1, me);
+    };
+    hold();
+    const [, , , stop, carry] = LIGHTS_ON.says;
+    // While it still shows, a hit neither changes nor spends it.
+    wait(stop + 0.1, me);
+    hit();
+    wait(carry - stop, me);
+    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
+    hit();
+    expect(arena.raid.message).toBe(STORY_LINES.c3StopHitting);
+    // Once: the next hit leaves whatever is being said.
+    arena.raid.message = STORY_LINES.c3YouCarry;
+    hit();
+    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
+  });
+
   it("has Duskveil light its lantern and bring it to the player", () => {
     const { arena, me, wait, allies, lantern, hold } = yard();
     hold();

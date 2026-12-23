@@ -6,7 +6,7 @@ import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.win.c3-t8":
-    "Cuando oscurezca, busca al que tiene sombra. No le pegues. Quédate a su lado, en la luz.",
+    "Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él.",
   "story.ch3.gardener.title": "El jardinero",
   "story.ch3.teahouse.hintTitle": "Una pista",
   "story.ch3.workshop.backOnTitle": "En su lugar",
@@ -208,6 +208,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3WhichOne": "Inkpurr: ¿Cuál—",
   "story.line.c3WhichOneIs": "Inkpurr: —cuál de todos—",
   "story.line.c3Me": "Inkpurr: —soy yo?",
+  "story.line.c3StopHitting":
+    "Shadopus: Se apagó todo. No pegues más. ¡Trae la luz!",
   "story.line.c3YouCarry": "Duskveil: Llévalo tú. De asustar me encargo yo.",
   "story.line.c3RealOne": "Shadopus: Shh. Ese es el de verdad.",
   "story.line.c3Another": "Duskveil: Tengo otro. Siempre tengo otro.",

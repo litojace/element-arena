@@ -6,7 +6,7 @@ import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.win.c3-t8":
-    "어두워지면 그림자 있는 쪽을 찾아요. 때리지 말고, 빛 안에서 곁에 있어 줘요.",
+    "그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 멈추고, 빛을 비추며 곁에 있어요.",
   "story.ch3.gardener.title": "정원사",
   "story.ch3.teahouse.hintTitle": "힌트 하나",
   "story.ch3.workshop.backOnTitle": "다시 붙었다",
@@ -197,6 +197,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3WhichOne": "Inkpurr: 어느 게—",
   "story.line.c3WhichOneIs": "Inkpurr: —어느 게 진짜—",
   "story.line.c3Me": "Inkpurr: —나야?",
+  "story.line.c3StopHitting":
+    "Shadopus: 다 꺼졌어요. 그만 때려요. 빛을 가져와요!",
   "story.line.c3YouCarry": "Duskveil: 이거 들어요. 무서운 역할은 제가 할게요.",
   "story.line.c3RealOne": "Shadopus: 쉿. 그쪽이 진짜예요.",
   "story.line.c3Another": "Duskveil: 하나 더 있어요. 언제나 하나 더 있어요.",
