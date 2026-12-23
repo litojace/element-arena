@@ -83,6 +83,7 @@ describe("shapes written straight into Phaser's vertex buffer", () => {
         width,
         open,
         view,
+        0, // Every corner joined, as Phaser does.
       );
       phasers.p.batchStrokePath(
         path as any,
@@ -98,6 +99,29 @@ describe("shapes written straight into Phaser's vertex buffer", () => {
     expect(ours.flushed).toEqual(phasers.flushed);
   });
 
+  it("joins a line where it turns, not along a smooth curve", () => {
+    const quads = (degrees: number, closed = false) => {
+      const { p, flushed } = pipeline(),
+        turn = (degrees * Math.PI) / 180,
+        points = written([
+          { x: -50, y: 0, width: 4 },
+          { x: 0, y: 0, width: 4 },
+          { x: 50 * Math.cos(turn), y: 50 * Math.sin(turn), width: 4 },
+          ...(closed ? [{ x: -50, y: 0, width: 4 }] : []),
+        ]);
+      const view = new TransformMatrix(2, 0, 0, 2, 300, 200),
+        length = points.length(1);
+      strokePath(p, points.xyw, points.from(1), length, 4, !closed, view);
+      p.flush();
+      return flushed[0].vertices.length / 7 / 6;
+    };
+    // Two segments; 4 wide at 2 pixels a unit, a gap of 0.25 is 3.6 degrees.
+    expect(quads(3)).toBe(2);
+    expect(quads(5)).toBe(3);
+    expect(quads(90)).toBe(3);
+    expect(quads(90, true)).toBe(6);
+  });
+
   it("draws the same boxes and triangles as Phaser's calls for them", () => {
     const ours = pipeline(),
       phasers = pipeline(),
@@ -105,7 +129,8 @@ describe("shapes written straight into Phaser's vertex buffer", () => {
     for (let i = 0; i < 300; i++) {
       const at = Array.from({ length: 6 }, () => random() * 300),
         view = anyView(),
-        width = random() * 6,
+        // Thin: a thick line's corners are above.
+        width = random() * 2,
         colour = Math.floor(random() * 0xffffff),
         tint = phaserLib.Renderer.WebGL.Utils.getTintAppendFloatAlpha(
           colour,

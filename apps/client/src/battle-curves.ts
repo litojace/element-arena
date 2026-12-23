@@ -84,9 +84,13 @@ export function battleCurves<T extends Phaser.GameObjects.Graphics>(g: T): T {
   if (g.scene?.sys?.game?.renderer?.type !== 2) return g;
   const rounded = g.fillRoundedRect;
   g.fillCircle = function (x, y, radius) {
-    return this.fillPoints(
-      circlePoints(x, y, radius, circleSegments(radius)),
-      true,
+    // The ellipse of the same points: one command (graphics-render.ts).
+    return this.fillEllipse(
+      x,
+      y,
+      radius * 2,
+      radius * 2,
+      circleSegments(radius),
     );
   };
   g.strokeCircle = function (x, y, radius) {

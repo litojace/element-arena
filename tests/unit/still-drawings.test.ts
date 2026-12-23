@@ -24,6 +24,9 @@ function layer(webgl = true) {
     translateCanvas(x: number, y: number) {
       this.calls.push(["translate", x, y]);
     },
+    scaleCanvas(x: number, y: number) {
+      this.calls.push(["scale", x, y]);
+    },
     restore() {
       this.calls.push(["restore"]);
     },
@@ -66,7 +69,7 @@ it("draws the triangles the drawing would, wherever it is put", () => {
   }
   expect(make).toHaveBeenCalledTimes(1);
   // One short command each is all that is left in the list.
-  expect(g.commandBuffer).toHaveLength(9 * 5);
+  expect(g.commandBuffer).toHaveLength(9 * 7);
   const ours = drawn(g.commandBuffer, 0.5),
     theirs = drawn(live.commandBuffer, 0.5);
   expect(ours.at).toHaveLength(theirs.at.length);
@@ -86,7 +89,7 @@ it("draws another name anew, and lets the oldest go", () => {
   for (const name of [1, 2, 1, 2, 3, 3, 1]) stills.put(g, name, 0, 0, 1, make);
   // 1, 2 and 3 once each, and 1 again once it had gone.
   expect(make).toHaveBeenCalledTimes(4);
-  expect(meshOf(g.commandBuffer.at(-4))!.vertices).toBeGreaterThan(0);
+  expect(meshOf(g.commandBuffer.at(-6))!.vertices).toBeGreaterThan(0);
   stills.put(g, 4, 0, 0, 0, make);
   expect(make, "nothing to see").toHaveBeenCalledTimes(4);
 });
@@ -101,9 +104,24 @@ it("draws it live where Phaser's own renderer reads the list", () => {
     [g, 0.5],
     [g, 0.5],
   ]);
-  expect(g.calls.slice(0, 3)).toEqual([
+  expect(g.calls.slice(0, 4)).toEqual([
     ["save"],
     ["translate", 7, 8],
+    ["scale", 1, 1],
     ["restore"],
   ]);
+});
+
+it("puts one drawing at any width and height", () => {
+  const stills = new StillDrawings<string>(4),
+    g = layer(),
+    box = (g: any, alpha: number) =>
+      void g.commandBuffer.push(7, 0x3366cc, alpha, 3, -1, -1, 2, 2);
+  stills.put(g, "box", 100, 50, 1, box, -20, 10);
+  const { at } = drawn(g.commandBuffer),
+    xs = at.filter((_, i) => i % 2 === 0),
+    ys = at.filter((_, i) => i % 2 === 1);
+  // From 80 to 120 and 40 to 60, seen 2.5 times the size.
+  expect([Math.min(...xs), Math.max(...xs)]).toEqual([160, 260]);
+  expect([Math.min(...ys), Math.max(...ys)]).toEqual([112.5, 162.5]);
 });

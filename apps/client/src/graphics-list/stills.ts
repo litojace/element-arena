@@ -38,7 +38,18 @@ export function setStillCutter(lib: typeof Phaser, draw?: DrawCommands) {
     spare: new TransformMatrix(),
   };
 }
-export const stillsDrawn = () => cutter !== undefined;
+
+/** Phaser.WEBGL: Phaser itself loads later (phaser-runtime.ts). */
+const WEBGL = 2;
+/**
+ * A layer's list, to write the commands that are ours and not Phaser's into;
+ * nothing where Phaser's own renderer will read it (its Canvas one, or
+ * another version's).
+ */
+export function ownList(g: Phaser.GameObjects.Graphics): number[] | undefined {
+  if (!cutter || g.scene.sys.game.renderer.type !== WEBGL) return undefined;
+  return (g as unknown as { commandBuffer: number[] }).commandBuffer;
+}
 
 /** Numbers in a vertex (vertices.ts). */
 const VERTEX = 7;
@@ -101,18 +112,27 @@ export const meshOf = (id: number) => known.get(id)?.deref()?.mesh;
 const faded = (tint: number, share: number) =>
   ((((tint >>> 24) * share) << 24) | (tint & 0xffffff)) >>> 0;
 
-/** Write a mesh at (x, y) of the layer's own space, with `alpha` of its own. */
+/**
+ * Write a mesh at (x, y) of the layer's own space, `wider` and `higher` than
+ * it was drawn, with `alpha` of its own.
+ */
 export function writeMesh(
   pipeline: ShapePipeline,
   mesh: Mesh,
   x: number,
   y: number,
+  wider: number,
+  higher: number,
   alpha: number,
-  { a, b, c, d, e, f }: Matrix,
+  m: Matrix,
 ) {
   const { xy, uv, tint, vertices } = mesh,
-    left = x * a + y * c + e,
-    top = x * b + y * d + f;
+    left = x * m.a + y * m.c + m.e,
+    top = x * m.b + y * m.d + m.f,
+    a = m.a * wider,
+    b = m.b * wider,
+    c = m.c * higher,
+    d = m.d * higher;
   for (let done = 0; done < vertices;) {
     // Whole triangles, as many as there is room for.
     if (pipeline.vertexCount + 3 > pipeline.vertexCapacity) pipeline.flush();
