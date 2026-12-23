@@ -1150,8 +1150,8 @@ test("the Wardrobe's Equip is gold", async ({ page }) => {
   );
 });
 
-// A frame shows whole on the stage: its ring, the ornament on top and a
-// boss frame's stars (owner, 3 Dec 2026: the Polar-Star Frame's star was
+// A frame shows whole on the stage: its ring and the ornament on top
+// (owner, 3 Dec 2026: the Polar-Star Frame's star was
 // cut off at its top, the host clipping what reached above the portrait).
 for (const size of [
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -1217,9 +1217,6 @@ for (const size of [
               bottom: b.y + top + height,
             };
           };
-          const stars = frame
-            .querySelector(".frame-stars")
-            ?.getBoundingClientRect();
           return {
             host: {
               x: host.x,
@@ -1229,14 +1226,6 @@ for (const size of [
             },
             ring: pseudo("::before"),
             ornament: pseudo("::after"),
-            stars: stars
-              ? {
-                  x: stars.x,
-                  y: stars.y,
-                  right: stars.right,
-                  bottom: stars.bottom,
-                }
-              : null,
             width: b.width,
           };
         });
@@ -1244,7 +1233,6 @@ for (const size of [
         for (const [name, r] of [
           ["ring", parts.ring],
           ["ornament", parts.ornament],
-          ["stars", parts.stars],
         ] as const) {
           if (!r) continue;
           expect(r.y, `${id} ${name} top`).toBeGreaterThanOrEqual(

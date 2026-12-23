@@ -48,10 +48,15 @@ on `boss-frames.css`; never edit that file or `frames/boss-*.svg` by hand. See
 every level, on dark and light and in the places a frame is worn, with
 `npx playwright test --config scripts/frame-sheets/playwright.config.ts`.
 
-- **Judge it at 32 px first,** the Lobby header on a phone. The star row covers
-  the ring's foot there, so each star's change is at the crown or the upper
-  sides. `tests/visual/boss-frame-stars.spec.ts` fails when a star changes under
-  2.5% of that portrait's pixels.
+- **Judge it at 32 px first,** the Lobby header on a phone.
+  `tests/visual/boss-frame-stars.spec.ts` fails when a star changes under 2.5%
+  of that portrait's pixels.
+- **A worn frame has no star row** (owner, 23 Dec 2026): on any player's
+  portrait the art alone shows the stars, and a screen reader hears no count
+  (`framePortrait`). Stars are counted only where the frame is an item: in
+  the row on a Wardrobe tile and on a Raid Hall reward's preview
+  (`frameItemPortrait`), and by the star buttons under the fitting room's
+  stage.
 - **Everything is held by something:** root a part under the ring, deep enough
   that its sway never bares its end.
 - **A star only adds.** When the ring changes at three stars, keep something of
@@ -60,8 +65,6 @@ every level, on dark and light and in the places a frame is worn, with
 - **Nothing crosses the face,** and no filter tints the avatar.
 - **Nothing touches the canvas's edge** (20% of the portrait at the sides, 34%
   above, 20% below), or it is cut flat. The same spec checks every picture.
-- With one star or more the ornament at the foot (gem, clam, fire bowl) shows
-  only where the portrait is large and the star row hangs clear below it.
 
 **Motion.** Parts move only where one portrait stands alone (`PLAYS` in
 `css.mjs`: the Lobby header, the fitting room, the player card, the item

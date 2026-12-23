@@ -218,7 +218,7 @@ test("a boss frame moves only where one portrait stands alone, and never in a fi
 
 // Raid results stack the raiders: a frame's crown stood on the star row of
 // the raider above (22 Dec). Every party wears the tallest look here.
-test("raid results: no frame covers the star row above it at 667x375", async ({
+test("raid results: no frame covers the portrait above it at 667x375", async ({
   browser,
 }) => {
   test.setTimeout(150_000);
@@ -249,7 +249,10 @@ test("raid results: no frame covers the star row above it at 667x375", async ({
       w.__snap.raid.result = "victory";
       w.__push();
     });
-    await expect(page.locator(".rc-score-row .frame-stars")).toHaveCount(2);
+    await expect(
+      page.locator('.rc-score-row [data-frame-stars="5"]'),
+    ).toHaveCount(2);
+    await expect(page.locator(".frame-stars")).toHaveCount(0);
     await settle(page);
     const overlap = await page.evaluate(() => {
       const box = (row: number, part: string) =>
@@ -259,7 +262,9 @@ test("raid results: no frame covers the star row above it at 667x375", async ({
           .getBoundingClientRect();
       const below = box(1, ".portrait-frame");
       // How far a crown reaches above the portrait (frame-reach.spec.ts).
-      return box(0, ".frame-stars").bottom - (below.top - below.height * 0.34);
+      return (
+        box(0, ".portrait-disc").bottom - (below.top - below.height * 0.34)
+      );
     });
     expect(overlap).toBeLessThanOrEqual(0);
   } finally {
@@ -268,7 +273,7 @@ test("raid results: no frame covers the star row above it at 667x375", async ({
 });
 
 for (const { width, height } of [PHONE, { width: 844, height: 390 }])
-  test(`pick room: a seat's star row is whole beside its pick at ${width}x${height}`, async ({
+  test(`pick room: a framed portrait is whole and clear of the pick at ${width}x${height}`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
@@ -294,22 +299,23 @@ for (const { width, height } of [PHONE, { width: 844, height: 390 }])
       await expect
         .poll(async () => {
           await page.evaluate(() => (window as any).__push());
-          return page.locator(".pr-portrait .frame-stars").count();
+          return page.locator('.pr-portrait [data-frame-stars="5"]').count();
         })
         .toBe(4);
       await settle(page);
-      await snap(page, info, `pick-room-stars-${width}x${height}`);
+      await snap(page, info, `pick-room-frames-${width}x${height}`);
       const seats = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>(".pr-seat")].map((seat) => {
           const box = (el: Element) => el.getBoundingClientRect();
-          const stars = box(seat.querySelector(".frame-stars")!);
           const portrait = box(seat.querySelector(".pr-portrait")!);
           const art = box(seat.querySelector(".pr-seat-art")!);
           const column = box(seat.closest(".pr-side")!);
-          const stage = box(document.querySelector(".pr-stage")!);
           return {
-            // Past the column's edge its overflow cuts the row.
-            cut: Math.max(0, stars.right - column.right),
+            // Past the column's edge its overflow cuts the ring (20% wide).
+            cut: Math.max(
+              0,
+              portrait.right + portrait.width * 0.2 - column.right,
+            ),
             overPick: Math.max(0, art.right - portrait.left),
             overStage:
               stars.left < stage.left
@@ -319,10 +325,10 @@ for (const { width, height } of [PHONE, { width: 844, height: 390 }])
         }),
       );
       expect(seats).toHaveLength(4);
+      await expect(page.locator(".frame-stars")).toHaveCount(0);
       for (const seat of seats) {
-        expect(seat.cut).toBe(0);
+        expect(seat.cut).toBeLessThanOrEqual(0.5);
         expect(seat.overPick).toBeLessThanOrEqual(1);
-        expect(seat.overStage).toBe(0);
       }
     } finally {
       await context.close();

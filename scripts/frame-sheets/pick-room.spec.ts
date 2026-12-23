@@ -68,7 +68,9 @@ for (const { name, width, height, inset } of SIZES)
                 bossOf: BOSS_OF as Record<string, string>,
               },
             );
-            return page.locator(".pr-portrait .frame-stars").count();
+            return page
+              .locator(`.pr-portrait [data-frame-stars="${look.stars}"]`)
+              .count();
           })
           .toBe(look.frames.length);
         await settle(page);

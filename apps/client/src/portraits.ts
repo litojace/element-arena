@@ -25,7 +25,7 @@ const frames = new Set(
 );
 
 /** Stars under a boss frame (frameStars in raid.ts): ★ earned, ☆ to come. */
-export function frameStarRow(stars: number) {
+function frameStarRow(stars: number) {
   stars = safeStars(stars);
   if (stars <= 0) return "";
   return `<span class="frame-stars${stars >= FRAME_MAX_STARS ? " is-legendary" : ""}" aria-label="${stars} of ${FRAME_MAX_STARS} frame stars">${"★".repeat(stars)}${"☆".repeat(FRAME_MAX_STARS - stars)}</span>`;
@@ -35,14 +35,27 @@ const safeStars = (stars: number) =>
     ? Math.max(0, Math.min(FRAME_MAX_STARS, Math.floor(stars)))
     : 0;
 
-/** Clip the portrait, never the frame's ornaments or earned stars. */
-export function framePortrait(art: string, frame?: string | null, stars = 0) {
-  stars = safeStars(stars);
+/** Clip the portrait, never the frame's ornaments. */
+function framed(art: string, frame: string | null, stars: number, row = "") {
   const disc = `<span class="portrait-disc">${art}</span>`;
   return frame && frames.has(frame)
-    ? `<span class="raid-cosmetic-preview portrait-frame" data-cosmetic="${frame}" data-portrait-frame="${frame}" data-frame-stars="${stars}">${disc}${frameStarRow(stars)}</span>`
+    ? `<span class="raid-cosmetic-preview portrait-frame" data-cosmetic="${frame}" data-portrait-frame="${frame}" data-frame-stars="${stars}">${disc}${row}</span>`
     : disc;
 }
+/**
+ * A portrait in the frame its player wears. The frame's art shows its stars;
+ * no row counts them (owner, 23 Dec 2026).
+ */
+export const framePortrait = (art: string, frame?: string | null, stars = 0) =>
+  framed(art, frame ?? null, safeStars(stars));
+
+/**
+ * A frame as an item to look at (a Wardrobe tile, a raid reward's
+ * preview): the same, with the row that says how far it has come. (The
+ * fitting room's stage says it with the star buttons.)
+ */
+export const frameItemPortrait = (art: string, frame: string, stars: number) =>
+  framed(art, frame, safeStars(stars), frameStarRow(stars));
 
 type Portrait = Pick<
   Fighter,

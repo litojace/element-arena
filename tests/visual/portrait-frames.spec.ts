@@ -266,7 +266,8 @@ for (const size of [
         await expect(page.locator('#menu [data-frame-stars="5"]')).toHaveCount(
           1,
         );
-        expect((await others.allTextContents()).join(" ")).toContain("★★★★★");
+        // The frame's art shows its stars; no row counts them.
+        expect((await others.allTextContents()).join("")).not.toMatch(/[★☆]/);
         expect(
           await others.evaluateAll((els) =>
             els.every(

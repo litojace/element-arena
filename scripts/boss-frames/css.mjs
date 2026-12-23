@@ -108,15 +108,6 @@ ${all}[data-tier="mythic"]::before {
 ${all}[data-tier="mythic"] > .tier-glow {
   background: radial-gradient(circle closest-side, var(--frame-b) 58%, var(--frame-a) 78%, transparent);
 }
-/* A row of stars covers a small portrait's foot: there the boss's sign is at
-   the crown, whole, and the foot's ornament steps aside. A large portrait has
-   room for both, the stars below it. */
-${all}[data-frame-stars]:not([data-frame-stars="0"]):not(:is(${LARGE.join(", ")}) *)::after {
-  content: none;
-}
-:is(${LARGE.join(", ")}) ${all} > .frame-stars {
-  bottom: -32%;
-}
 `;
 }
 
