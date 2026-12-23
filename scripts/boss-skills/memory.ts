@@ -8,14 +8,17 @@ import { FPS, RaidPlayer, type Level, type Recording } from "./raid-player";
 const LEVELS: Level[] = ["high", "medium", "low"];
 const SIZE = { width: 844, height: 390, scale: 1 };
 
+/** Between the moments it looks at (s): what a fight draws it draws for longer. */
+const GLANCE = 0.25;
+
 /** The most the fight's textures came to, looked at once an attack (MB). */
 async function most(recording: Recording, level: Level, redrawn: boolean) {
   let mb = 0;
   await RaidPlayer.open(recording, level, SIZE, true, redrawn, async (raid) => {
     for (const { from, to } of recording.skills) {
       await raid.settle(Math.round(from * FPS));
-      for (let f = Math.round(from * FPS); f < Math.round(to * FPS); f++)
-        await raid.step(f);
+      for (let at = from; at < to; at += GLANCE)
+        await raid.step(Math.round(at * FPS));
       mb = Math.max(mb, await raid.textures());
     }
   });
