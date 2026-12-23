@@ -127,12 +127,8 @@ import { frameTime } from "../frame-time";
 import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
-import {
-  BATTLE_SHADOW_FLAT,
-  fighterShadow,
-  SHADOW_ALPHA,
-  SHADOW_HALF,
-} from "./fighter-shadow";
+import { BATTLE_SHADOW_FLAT, SHADOW_HALF } from "./fighter-shadow";
+import { FighterShadows } from "./fighter-shadow-layer";
 import { MossRing } from "./moss-ring";
 import { drawMossCount, drawPlates } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
@@ -297,6 +293,8 @@ const aimReadUntil = (a: { cast: number }, now: number) =>
   now + (SKILL_INPUT_BUFFER + a.cast + 0.15) * 1000;
 
 export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
+  /** Under the fighters' feet, below everything drawn on `graphics`. */
+  private shadows!: FighterShadows;
   graphics!: Phaser.GameObjects.Graphics;
   /** A raid boss, sorted with the fighters by where it stands. */
   bossGraphics!: Phaser.GameObjects.Graphics;
@@ -1604,6 +1602,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     };
     this.events.once(Ph.Scenes.Events.SHUTDOWN, clearDom);
     this.events.once(Ph.Scenes.Events.DESTROY, clearDom);
+    this.shadows = new FighterShadows(this);
     this.graphics = kit.battleCurves(this.add.graphics());
     this.bossGraphics = this.add.graphics();
     // Keys and mouse buttons are read through the player's bindings (see pressAction).
@@ -2265,6 +2264,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.updateBlocks(arenaClock(), state.raid?.pillars);
     const g = this.graphics;
     g.clear();
+    this.shadows.clear();
     this.bossGraphics.clear();
     kit.retainBossArt(this, state.raid?.boss);
     // In raids the boss and standing scenery sort with the raiders by where they stand.
@@ -2818,13 +2818,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           view.fighterY *
           0.7 *
           giant;
-      const shadow = fighterShadow(wide, jump);
-      g.fillStyle(0x081f19, SHADOW_ALPHA * shown).fillEllipse(
-        x,
-        feetY,
-        shadow.w,
-        shadow.h,
-      );
+      this.shadows.place(x, feetY, wide, jump, shown);
       // Your own fighter low on health (low-health.ts): its ring turns a
       // thick red band. The equipped aura is drawn after, over it.
       if (p.id === myId)

@@ -29,3 +29,14 @@ export function fighterShadow(wide: number, jump: number) {
   const w = (2 * SHADOW_HALF - jump * SHRINK) * wide;
   return { w, h: w * BATTLE_SHADOW_FLAT };
 }
+
+/** Where the fade starts, from its middle (0) to its rim (1): the outer third. */
+const FADE_FROM = 2 / 3;
+/**
+ * How much of its darkness is left at `r`, from its middle (0) to its rim
+ * (1). A hard rim made it read as a plate on pale and wooden courts.
+ */
+export function shadowShade(r: number) {
+  const t = Math.min(1, Math.max(0, (r - FADE_FROM) / (1 - FADE_FROM)));
+  return 1 - t * t * (3 - 2 * t);
+}

@@ -7,6 +7,7 @@ import {
   BATTLE_SHADOW_FLAT,
   fighterShadow,
   SHADOW_HALF,
+  shadowShade,
 } from "../../apps/client/src/battle/fighter-shadow";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import {
@@ -84,6 +85,19 @@ describe("the ground a champion stands on", () => {
       up = fighterShadow(1, 45);
     expect(up.w / down.w).toBeCloseTo(39 / 48, 2);
     expect(up.h / up.w).toBeCloseTo(down.h / down.w, 9);
+  });
+  it("is as dark as chosen under the feet and fades out over its outer third", () => {
+    for (const r of [0, 0.3, 0.6, 2 / 3]) expect(shadowShade(r)).toBe(1);
+    expect(shadowShade(1)).toBe(0);
+    expect(shadowShade(5 / 6)).toBeCloseTo(0.5, 9);
+    // No step the eye can catch, at the start of the fade or at its end.
+    let last = 1;
+    for (let r = 0.66; r <= 1; r += 0.01) {
+      const now = shadowShade(r);
+      expect(now).toBeLessThanOrEqual(last);
+      expect(last - now).toBeLessThan(0.05);
+      last = now;
+    }
   });
   it("is the same shape for every champion, floaters and standers alike", () => {
     const shapes = new Set(
@@ -209,7 +223,7 @@ describe("the ground a champion stands on", () => {
     expect(battle).toContain("footprintScale(p.character)");
     // Battle (PvP, raids, the Spire): the fighter's shadow, its equipped
     // aura and the ice under it lie on the court's plane.
-    expect(battle).toContain("fighterShadow(wide, jump)");
+    expect(battle).toContain("this.shadows.place(x, feetY, wide, jump, shown)");
     expect(battle).toMatch(/rig\.front,\s*BATTLE_SHADOW_FLAT/);
     expect(battle).toContain("52 * BATTLE_SHADOW_FLAT");
     expect(battle).toContain("44 * BATTLE_SHADOW_FLAT");
