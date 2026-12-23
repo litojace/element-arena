@@ -270,6 +270,7 @@ export const CHAPTER_3_GARDENER: Comic = {
             },
             {
               who: "inkpurrCopy",
+              noShadow: true,
               pose: "idle",
               facing: "down",
               mood: "happy",
