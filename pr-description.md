@@ -26,10 +26,10 @@ No migration, no new dependency.
 
 - **Buttons and colours:** gold is the way on (Next), replies and Back are the dark ink buttons the comic already had. A trail stop's picked ring is gold. No new hex in the UI.
 - **Ink boxes:** none added. Captions, sound words and names are bare words.
-- **Whole marks:** @@STRIPS@@
-- **Looked at:** all 78 pages in Vietnamese and English at 667×375, and the last page in six languages. @@OTHER SIZES@@
-- **Reduce motion:** words, faces and shadows stay; the camera and the cast keep still.
-- **Pictures:** `26-whole-chapter/` and `25-last-page/` on `claude/story-ch1-pictures` (never merged).
+- **Whole marks:** every clip was gone through as strips of frames 0.2 s apart (`28-strips/`), and what they showed was mended: stones that stopped in the air, words that brushed a face, a page that left with a jump, two bubbles that came before the camera did.
+- **Looked at:** all 78 pages in Vietnamese and English at 667×375, and the last page in six languages. All of them in Vietnamese at 1440×900 too, and the clips at 844×390. @@ISLAND@@
+- **Reduce motion:** words, faces and shadows stay; the camera and the cast keep still. Every page was looked at with it on, beside the same page without it (`29-reduce-motion/`): nothing a line speaks of is missing.
+- **Pictures:** `26-whole-chapter/`, `25-last-page/` and the clips in `27-clips/`, on `claude/story-ch1-pictures` (never merged).
 
 ## README
 
