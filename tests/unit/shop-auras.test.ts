@@ -92,6 +92,16 @@ it("no lantern hangs from a chin: a gap to every champion's head, all round", ()
   expect([...touching]).toEqual([]);
 });
 
+/** Each aura's shapes that aren't convex. Looked for before any test: a part
+ *  that keeps its shape (still-part.ts) shows it only the first time. */
+const CONCAVE = new Map(
+  IDS.map((id) => {
+    notConvex.length = 0;
+    for (const on of moments(1700)) drawnBy(id, on);
+    return [id, [...new Set(notConvex)]];
+  }),
+);
+
 describe.each(IDS)("%s", (id) => {
   it("stays inside the team's ring, off the face, under the name", () => {
     const over: string[] = [];
@@ -228,8 +238,6 @@ describe.each(IDS)("%s", (id) => {
   });
 
   it("fills only convex shapes: a match cuts them up without asking", () => {
-    notConvex.length = 0;
-    for (const on of moments(1700)) drawnBy(id, on);
-    expect([...new Set(notConvex)]).toEqual([]);
+    expect(CONCAVE.get(id)).toEqual([]);
   });
 });

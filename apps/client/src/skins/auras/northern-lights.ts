@@ -4,6 +4,7 @@ import {
   floorShade,
   glint,
   line,
+  loop,
   passing,
   shape,
   spot,
@@ -171,9 +172,13 @@ const floe = still((g, s) => {
   strip(g, at(1.6, FLOE.thick, ...far), at(0, FLOE.thick, ...far), ICE.ink);
   strip(g, at(0.4, FLOE.thick), at(-2.6, FLOE.thick), ICE.lit);
   strip(g, at(-2.4, FLOE.thick), at(-10, FLOE.thick), ICE.base);
+  // The fighter's own shadow in it: a round one, its edge under the ice.
+  shape(
+    g,
+    loop(s, () => FLOE.r - 25.5, 15, FLOE.thick),
+    ICE.dark,
+  );
   strip(g, at(-9.8, FLOE.thick), at(-31, FLOE.thick), ICE.heart);
-  // The fighter's own shadow in it.
-  shape(g, at(-30.6, FLOE.thick).slice(1), ICE.dark);
 });
 
 export function drawNorthernLights(s: AuraStage) {
