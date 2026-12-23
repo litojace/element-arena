@@ -12,7 +12,7 @@ const LUMIWICK_TIED: ComicActor = {
   who: "lumiwick",
   pose: "idle",
   mood: "happy",
-  noShadow: true,
+  floats: 20,
   spot: { x: 58, bottom: 33, height: 38 },
 };
 const CINDRAKE_TYING: ComicActor = {
@@ -168,7 +168,7 @@ export const CHAPTER_6_LANDING: Comic = {
               pose: "idle",
               mood: "hurt",
               light: 0.18,
-              noShadow: true,
+              floats: 34,
               spot: { x: 62, bottom: 52, height: 24 },
             },
             {
@@ -227,7 +227,7 @@ export const CHAPTER_6_LANDING: Comic = {
               pose: "idle",
               mood: "hurt",
               light: 0.14,
-              noShadow: true,
+              floats: 21,
               spot: { x: 68, bottom: 38, height: 28 },
             },
             {
@@ -289,7 +289,7 @@ export const CHAPTER_6_LANDING: Comic = {
               moods: [{ at: 4300, mood: "normal" }],
               holds: [{ at: 4000, pose: "sit" }],
               light: 0.3,
-              noShadow: true,
+              floats: 8,
               begins: { x: -2, up: 62 },
               legs: [{ at: 200, ms: 4000, to: { x: 0, up: 0 } }],
               spot: { x: 61, bottom: 21, height: 19 },
@@ -440,7 +440,7 @@ export const CHAPTER_6_LANDING: Comic = {
               pose: "idle",
               mood: "normal",
               light: 0.35,
-              noShadow: true,
+              floats: 8,
               moods: [
                 { at: 2600, mood: "hurt" },
                 { at: 5400, mood: "happy" },
@@ -497,7 +497,7 @@ export const CHAPTER_6_LANDING: Comic = {
               pose: "idle",
               mood: "hurt",
               light: 0.35,
-              noShadow: true,
+              floats: 6,
               moods: [{ at: 2100, mood: "happy" }],
               spot: { x: 64, bottom: 20, height: 30 },
             },
@@ -694,7 +694,7 @@ export const CHAPTER_6_LANDING: Comic = {
               who: "lumiwick",
               pose: "idle",
               mood: "focus",
-              noShadow: true,
+              floats: 20,
               spot: { x: 62, bottom: 33, height: 34 },
             },
             {

@@ -77,7 +77,6 @@ export const CHAPTER_6_SQUARE: Comic = {
               who: "zip",
               pose: "idle",
               facing: "right",
-              noShadow: true,
               begins: { x: -20 },
               legs: [{ at: 1500, ms: 1500, to: { x: 120 }, gait: "run" }],
               leaves: { at: 2900, ms: 200 },

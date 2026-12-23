@@ -50,3 +50,24 @@ when its feet are down, or it stands under its line when it lands.
 To stand in front of a thing, stand lower than its foot. Between two phone
 shapes the backdrop slides sideways against the figures, never up or down, so
 check near a thing at 667x375, 852x393 and desktop.
+
+## Light and shadows
+
+- Outdoors, by day, at dusk and at night: the light is low in the west, on the
+  left. Every painted shadow falls to the right, about a fifth of the thing's
+  height past its foot, and lies along the ground.
+- The canyon is the same, with the west wall's long shade over the left third.
+- The Terrace alight has three fires as well (x 25, 50 and 75), and the
+  festival has the hearth's glow (x 17–41). They light the floor; the painted
+  shadows still fall right.
+- The kitchen is lit by the window and the open door behind the counter's right:
+  its shadows are soft and lie straight under things.
+
+Lumiwick over ground that shows `floats` that far above it. No shadow is right
+only here (`noShadow`):
+
+- Lumiwick or Lumoth far off in the sky, over the roofs or over the wall, where
+  the ground under them is out of sight;
+- Granny Maple in the rocking chair, which has its own shadow;
+- "you" in `only-for-you` and `where-you-started`, and Pyranda and Lumiwick in
+  `argument`: the picture ends above the ground they are over.

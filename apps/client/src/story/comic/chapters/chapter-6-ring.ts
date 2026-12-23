@@ -194,7 +194,6 @@ export const CHAPTER_6_RING: Comic = {
               facing: "down",
               mood: "happy",
               echo: true,
-              noShadow: true,
               spot: { x: 45, bottom: 44, height: 34 },
             },
             {
@@ -262,7 +261,6 @@ export const CHAPTER_6_RING: Comic = {
               mood: "happy",
               echo: true,
               beats: [{ at: 1400, pose: "jump" }],
-              noShadow: true,
               spot: { x: 45, bottom: 44, height: 34 },
             },
             {
