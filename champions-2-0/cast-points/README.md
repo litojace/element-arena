@@ -127,5 +127,5 @@ them there, per view, for `partPoint` to read.
 
 In `cast-points.png` a dot over a head or a body marks a limb hidden behind it.
 
-A costume that hands the champion another prop was not measured: these are the bare
-champions, with their own mallet, blade and lantern.
+These are the bare champions, with their own mallet, blade and lantern. The costumes whose prop
+ends more than 6 px from these points are in [props.md](props.md).
