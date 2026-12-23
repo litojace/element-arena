@@ -285,7 +285,7 @@ export function facingAt(a: ComicActor, ms: number): Facing {
 export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
 /** How see-through an Echo is. */
-export const ECHO_ALPHA = 0.58;
+export const ECHO_ALPHA = 0.65;
 /** How dark a silhouette lies on its wall. */
 const SILHOUETTE_ALPHA = 0.66;
 
