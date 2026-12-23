@@ -243,7 +243,7 @@ export const CHAPTER_7_BAND: Comic = {
       ],
     },
     {
-      // And who is on the big screen.
+      // And who is on the big screen: you, watching from the floor.
       id: "big-screen",
       panels: [
         {
@@ -255,8 +255,17 @@ export const CHAPTER_7_BAND: Comic = {
             {
               who: "you",
               pose: "idle",
+              facing: "left",
+              tag: true,
+              layer: "near",
+              spot: { x: 73, bottom: 18, height: 34 },
+            },
+            {
+              who: "you",
+              pose: "idle",
               facing: "down",
               mood: "happy",
+              on: "the big screen",
               spot: { x: 60, bottom: 20, height: 52 },
             },
             {
@@ -265,7 +274,7 @@ export const CHAPTER_7_BAND: Comic = {
               facing: "right",
               mood: "happy",
               layer: "near",
-              spot: { x: 27, bottom: 10.5, height: 38 },
+              spot: { x: 27, bottom: 18, height: 38 },
             },
           ],
           bubbles: [

@@ -148,6 +148,13 @@ export const CHAPTER_7_YARD: Comic = {
           },
           actors: [
             {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 47, bottom: 22, height: 30 },
+            },
+            {
               who: "superpup",
               pose: "idle",
               facing: "left",
