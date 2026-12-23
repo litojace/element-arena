@@ -24,7 +24,11 @@ import {
 } from "../../../packages/shared/src/raid";
 import { fxFor, type Fx } from "./fx-engine";
 import { bossSkillsOf } from "./boss-skills/switch";
-import { drawTideSheet, tideHides } from "./boss-skills/snoozaku/tide-sheet";
+import {
+  drawTideSheet,
+  tideComes,
+  tideHides,
+} from "./boss-skills/snoozaku/tide-sheet";
 import type { BossCast } from "./boss-performance";
 
 type G = Phaser.GameObjects.Graphics;
@@ -158,9 +162,6 @@ function timer(g: G, x: number, y: number, r: number, k: number, c: number) {
 /** How far in from the court's edge the Dream Tide has come (px), by its progress. */
 export const tideBand = (k: number) => 18 + k * 130;
 
-/** How much of the redrawn sheet is there yet, by its progress. */
-export const tideShows = (k: number) => Math.min(1, k * 8);
-
 /** Ascendant Snoozaku's warnings. Returns false for kinds it doesn't draw. */
 export function drawAscendantSnoozeWarning(
   g: G,
@@ -173,9 +174,10 @@ export function drawAscendantSnoozeWarning(
   const pulse = reduced ? 1 : 0.86 + Math.sin(t * 7) * 0.14;
   const k = progressOf(w, t);
   const band = tideBand(k),
-    redrawn = bossSkillsOf("somnara"),
+    // Redrawn, a sheet of cloud comes in instead of the band.
+    sheet = bossSkillsOf("somnara") ? tideComes(k, reduced) : undefined,
     // Under a sheet that is all there the mist would be painted for nothing.
-    hidden = redrawn && tideShows(k) === 1 ? tideHides(band) : 0;
+    hidden = sheet?.alpha === 1 ? tideHides(band) : 0;
   // Sleep floods the deck, closing in from every edge.
   g.fillStyle(MIST, (0.24 + 0.34 * k) * pulse).fillRect(
     hidden,
@@ -183,9 +185,9 @@ export function drawAscendantSnoozeWarning(
     W - hidden * 2,
     H - hidden * 2,
   );
-  if (redrawn) {
+  if (sheet) {
     // Its front and the marks lie over this (boss-skills/snoozaku/tide.ts).
-    drawTideSheet(g, band, tideShows(k), fxFor(g.scene).density < 0.5);
+    drawTideSheet(g, band, sheet, fxFor(g.scene).density < 0.5);
     return true;
   }
   g.fillStyle(MIST, 0.5)

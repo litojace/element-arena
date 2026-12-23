@@ -48,6 +48,9 @@ import {
   type Billow,
   drawTideFront,
   drawTideSheet,
+  thinned,
+  tideComes,
+  tideFold,
   tideFront,
 } from "../../apps/client/src/boss-skills/snoozaku/tide-sheet";
 import { bossSkillsOf } from "../../apps/client/src/boss-skills/switch";
@@ -533,7 +536,7 @@ describe("Dream Tide", () => {
               },
           },
         );
-        drawTideSheet(pen as never, inset, 1, low);
+        drawTideSheet(pen as never, inset, thinned(1), low);
         // Shapes cost a weak phone: a few plain ones, the front is pictures.
         expect(cutUp).toBe(0);
         expect(boxes.length).toBe(4);
@@ -572,7 +575,7 @@ describe("Dream Tide", () => {
       for (const u of [0.2, 0.6, 1]) {
         const front = tideFront(tideBand(u), 3, low),
           drawn = pictured(low, { boss, time: 3 }, (stage) =>
-            drawTideFront(stage, tideBand(u), 1, LYING),
+            drawTideFront(stage, tideBand(u), thinned(1), LYING),
           ).filter((p) => p.alpha === 1);
         expect(drawn.length).toBe(front.length);
         front.forEach(({ from, to, nx, ny, long, out }, i) => {
@@ -591,6 +594,37 @@ describe("Dream Tide", () => {
       }
     },
   );
+  it("swells out of the court's edge, and only fades in under Reduce motion", () => {
+    expect(tideComes(0, false)).toEqual({ alpha: 1, grown: 0 });
+    expect(tideComes(0.06, true).grown).toBe(1);
+    expect(tideComes(0, true).alpha).toBe(0);
+    for (const calm of [true, false])
+      expect(tideComes(0.125, calm)).toEqual({ alpha: 1, grown: 1 });
+    // Nothing half seen lies on anything half seen.
+    for (const { x, y } of tideFront(tideBand(0), 3, false, 0).map(
+      (b) => b.from,
+    ))
+      expect(Math.min(x, 1600 - x, y, 900 - y)).toBeCloseTo(0);
+  });
+  it("keeps the fold behind its front whole, on the sheet", () => {
+    for (const k of [0.55, 0.8, 1])
+      for (let time = 0; time < 4; time += 0.5) {
+        const band = tideBand(k),
+          feet = tideFront(band, time, false);
+        for (const { from, to, nx, ny, out } of tideFold(band, time)) {
+          for (const p of [from, to])
+            expect(Math.min(p.x, 1600 - p.x, p.y, 900 - p.y)).toBeGreaterThan(
+              0,
+            );
+          // Its top is still behind the feet of the front.
+          const top = {
+            x: (from.x + to.x) / 2 + nx * (out + 2),
+            y: (from.y + to.y) / 2 + ny * (out + 2),
+          };
+          expect(inside(feet, top)).toBe(false);
+        }
+      }
+  });
   it("paints each side's billows with the light where that side has it", () => {
     const names = [
       [0, 1],

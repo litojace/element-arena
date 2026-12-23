@@ -8,7 +8,6 @@ import {
   drawTideMarks,
   TIDE_AWAKE_COLOR,
   tideBand,
-  tideShows,
 } from "../../ascendant-snoozaku-art";
 import { stillWarned } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
@@ -17,7 +16,13 @@ import { LYING, ON_FLOOR_DRAWING, type Stage } from "../kit/stage";
 import { drawPuff, shade } from "./clouds";
 import { DREAM } from "./palette";
 import { offRunes } from "./runes";
-import { drawTideFront, drawTideSheet, tideFront } from "./tide-sheet";
+import {
+  drawTideFront,
+  drawTideSheet,
+  thinned,
+  tideComes,
+  tideFront,
+} from "./tide-sheet";
 
 export const TIDE_LIFE = 1.3;
 /** How long the sheet takes to thin out once it has struck (s). */
@@ -55,7 +60,7 @@ function riders(stage: Stage, inset: number, alpha: number, depth: number) {
 export function tideWarning(stage: Stage, w: RaidWarning) {
   const u = stage.progress(w),
     inset = tideBand(u);
-  drawTideFront(stage, inset, tideShows(u), LYING);
+  drawTideFront(stage, inset, tideComes(u, stage.calm), LYING);
   if (!stage.calm) riders(stage, inset, smooth(u * 5), LYING);
   // What it asks of the raiders is never under a cloud.
   drawTideMarks(stage.fx.floorSolid, stage.state, w, stage.calm);
@@ -64,8 +69,8 @@ export function tideWarning(stage: Stage, w: RaidWarning) {
 export function drawTideSpent(stage: Stage, { age }: { age: number }) {
   const left = 1 - smooth(age / SPENT);
   if (left < 0.01) return;
-  drawTideSheet(stage.fx.floorSolid, tideBand(1), left, stage.low);
-  drawTideFront(stage, tideBand(1), left, ON_FLOOR_DRAWING);
+  drawTideSheet(stage.fx.floorSolid, tideBand(1), thinned(left), stage.low);
+  drawTideFront(stage, tideBand(1), thinned(left), ON_FLOOR_DRAWING);
   if (!stage.calm) riders(stage, tideBand(1), left, ON_FLOOR_DRAWING);
 }
 /** The folds of the sea itself, slow curves drifting over the white. */

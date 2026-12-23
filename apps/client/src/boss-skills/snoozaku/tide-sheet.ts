@@ -4,7 +4,7 @@
 // billow. (Drawn as shapes, a thousand small triangles cost a weak phone more
 // than the whole band does.)
 import type Phaser from "phaser";
-import { hash, TAU } from "../kit/motion";
+import { clamp, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { billowPicture, HIGH } from "./billow-form";
 import { DREAM } from "./palette";
@@ -18,13 +18,27 @@ const W = 1600,
   /** The billows stand on the sheet's edge, so far behind the front (px). */
   DIP = 18,
   /**
-   * The rows of billows behind the front (High and Medium): each so far behind
-   * it (px), and how much of it shows: folds, never a second edge.
+   * Another row behind the front (High and Medium): how far (px), over how many
+   * it comes in, and how much of it shows. A fold in the cloud, never a second
+   * edge, and far enough back that the front's own billows never cut it.
    */
-  FOLDS = [
-    { far: 104, shows: 0.3 },
-    { far: 52, shows: 0.45 },
-  ];
+  FOLD = { far: 66, comes: 26, shows: 0.4, turned: 0.37 };
+
+/** How far the sheet has come up: how solid it is, and how full its billows. */
+export interface Coming {
+  alpha: number;
+  grown: number;
+}
+/** What is left of it as it thins out. */
+export const thinned = (alpha: number): Coming => ({ alpha, grown: 1 });
+/**
+ * The sheet as it comes, by the warning's progress: its billows swell out of
+ * the court's edge. Reduce motion fades them in, full as they are.
+ */
+export function tideComes(k: number, calm: boolean): Coming {
+  const u = clamp(k * 8);
+  return calm ? thinned(u) : { alpha: 1, grown: smooth(u) };
+}
 
 /** The billows of a front, one after another. */
 interface Billows {
@@ -44,12 +58,17 @@ function billowsOf(count: number, rise: number): Billows {
 }
 const FRONT = billowsOf(46, 0.36),
   /** On Low fewer and longer ones, as high. */
-  FRONT_LOW = billowsOf(34, 0.28);
+  FRONT_LOW = billowsOf(34, 0.28),
+  FOLDS = billowsOf(46, 0.28);
 
 /** The place `f` of the way round a rounded box `inset` from the court's edge. */
-function round(inset: number, f: number): Point & { nx: number; ny: number } {
-  const r = CORNER,
-    wide = W - 2 * inset - 2 * r,
+function round(
+  inset: number,
+  f: number,
+  /** How round its corners are (px). */
+  r: number,
+): Point & { nx: number; ny: number } {
+  const wide = W - 2 * inset - 2 * r,
     high = H - 2 * inset - 2 * r,
     bend = (TAU / 4) * r;
   let s = (f - Math.floor(f)) * 2 * (wide + high + 2 * bend);
@@ -87,19 +106,19 @@ export interface Billow {
   long: number;
   out: number;
 }
-/** The billows of the front, all the way round, about `inset` px in. */
-export function tideFront(
+/** A row of billows all the way round, about `inset` px in. */
+function rowAt(
   inset: number,
   time: number,
-  low: boolean,
+  { starts, rise }: Billows,
+  grown: number,
   /** Another row starts elsewhere on the way round. */
   turned = 0,
 ): Billow[] {
-  const { starts, rise } = low ? FRONT_LOW : FRONT,
-    way = 2 * (W + H - 4 * inset),
+  const way = 2 * (W + H - 4 * inset),
     feet = starts.slice(0, -1).map((f) => {
-      const { x, y, nx, ny } = round(inset, turned + f);
-      return { x: x - nx * DIP, y: y - ny * DIP };
+      const at = round(inset, turned + f, Math.max(1, CORNER * grown));
+      return { x: at.x - at.nx * DIP, y: at.y - at.ny * DIP };
     });
   return feet.map((from, i) => {
     const to = feet[(i + 1) % feet.length],
@@ -112,16 +131,26 @@ export function tideFront(
       nx: (from.y - to.y) / long,
       ny: (to.x - from.x) / long,
       long,
-      out: (starts[i + 1] - starts[i]) * way * rise * breath,
+      out: (starts[i + 1] - starts[i]) * way * rise * breath * grown,
     };
   });
 }
+/** The billows of the front. */
+export const tideFront = (
+  inset: number,
+  time: number,
+  low: boolean,
+  grown = 1,
+) => rowAt(inset, time, low ? FRONT_LOW : FRONT, grown);
+/** The row behind it. */
+export const tideFold = (inset: number, time: number) =>
+  rowAt(inset - FOLD.far, time, FOLDS, 1, FOLD.turned);
 
 /** The sheet behind its front, flat, on whichever pen the court is drawn with. */
 export function drawTideSheet(
   g: Pen,
   inset: number,
-  alpha: number,
+  { alpha, grown }: Coming,
   low: boolean,
 ) {
   if (alpha <= 0.01) return;
@@ -132,7 +161,7 @@ export function drawTideSheet(
     .fillRect(0, base, base, H - 2 * base)
     .fillRect(W - base, base, base, H - 2 * base);
   // Round a corner of the court, up to the feet of the billows that turn it.
-  for (const { from, to, nx, ny } of tideFront(inset, 0, low))
+  for (const { from, to, nx, ny } of tideFront(inset, 0, low, grown))
     if (Math.min(Math.abs(nx), Math.abs(ny)) > 1e-6)
       g.fillTriangle(
         from.x,
@@ -146,15 +175,15 @@ export function drawTideSheet(
 /** The plain rectangles' edge: from there out the sheet hides the court. */
 export const tideHides = (inset: number) => inset - DIP;
 
-/** Its front, a picture a billow, and the folds behind it. */
+/** Its front, a picture a billow, and the fold behind it. */
 export function drawTideFront(
   stage: Stage,
   inset: number,
-  alpha: number,
+  { alpha, grown }: Coming,
   depth: number,
 ) {
-  if (alpha <= 0.01) return;
   const row = (billows: Billow[], shows: number) => {
+    if (shows <= 0.01) return;
     for (const { from, to, nx, ny, long, out } of billows) {
       const x = (from.x + to.x) / 2,
         y = (from.y + to.y) / 2;
@@ -170,13 +199,9 @@ export function drawTideFront(
       });
     }
   };
-  if (!stage.low)
-    FOLDS.forEach(({ far, shows }, i) => {
-      if (inset > far)
-        row(
-          tideFront(inset - far, stage.sway, false, 0.37 * (i + 1)),
-          alpha * shows,
-        );
-    });
-  row(tideFront(inset, stage.sway, stage.low), alpha);
+  // Only once there is sheet enough for its feet.
+  const folded = clamp((inset - FOLD.far - DIP) / FOLD.comes);
+  if (!stage.low && folded)
+    row(tideFold(inset, stage.sway), alpha * FOLD.shows * folded);
+  row(tideFront(inset, stage.sway, stage.low, grown), alpha);
 }

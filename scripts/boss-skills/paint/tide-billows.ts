@@ -13,10 +13,10 @@ import { color } from "./color";
 import { DREAM, LINE } from "./dream";
 import type { Sculpture } from "./sculptor";
 
-/** Room round it, its line's width, and how far its foot goes under the sheet (px). */
+/** Room round it, its line's width, and how far its foot fades over the sheet (px). */
 const ROOM = 4,
   LINE_WIDTH = 3.5,
-  FOOT = 4,
+  FOOT = 2.5,
   /** How deep its shaded rim is (px). */
   RIM = 17;
 /** Where the sun is: up and to the left. */
@@ -35,7 +35,7 @@ export const tideBillows = LENGTHS.map((length, size): Sculpture => {
   return {
     name: `billow${size}`,
     width: length + ROOM * 2,
-    height: Math.ceil(high) + ROOM * 2 + FOOT,
+    height: Math.ceil(high) + ROOM * 2 + Math.ceil(FOOT),
     ax: length / 2 + ROOM,
     ay: Math.ceil(high) + ROOM,
     ink: LINE,
@@ -49,7 +49,7 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  // How far in from the dome's edge, and the way that edge faces.
  vec2 q=p.xy/R,g=q/R;float e=max(length(q),1e-4),in_=(1.-e)*e/max(length(g),1e-4);
  vec2 face=normalize(g+vec2(0.,-1e-5));
- if(p.y>0.)return vec4(HIGH,step(abs(p.x),R.x-1.)*step(p.y,${FOOT.toFixed(1)}));
+ if(p.y>0.)return vec4(HIGH,step(abs(p.x),R.x-1.)*clamp(1.-p.y/${FOOT.toFixed(1)},0.,1.));
  float l=.5+.5*dot(face,SUNS[int(uT+.5)]);
  vec3 c=l>.5?mix(HIGH,WHITE,smoothstep(0.,1.,l*2.-1.)):mix(MID,HIGH,smoothstep(0.,1.,l*2.));
  // The rim is deepest in the middle and runs out where it goes under the next.
