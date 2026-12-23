@@ -41,8 +41,7 @@ export function lavaFloor(
       y,
       alpha,
       (g, own) => meltedFloor(g, 0, 0, r, hot, plates, own, seed, alpha === 1),
-      grown,
-      grown,
+      { wider: grown, higher: grown },
     );
 }
 /** One pool of the melted floor: its share of the radius, and how deep the
