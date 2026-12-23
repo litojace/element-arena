@@ -1,4 +1,4 @@
-import { t, type MessageKey } from "./i18n";
+import { t, type MessageKey } from "../i18n";
 
 /** The cover's lines, by the element that shows each (index.html). */
 const LINES: readonly [selector: string, key: MessageKey][] = [

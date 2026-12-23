@@ -1,5 +1,5 @@
 import { fullscreenLandscape } from "./orientation";
-import { wordRotateGate } from "./rotate-gate-words";
+import { wordRotateGate } from "./app/rotate-gate-words";
 
 /**
  * Landscape only on touch devices. The cover itself is pure CSS (it shows in

@@ -8,7 +8,7 @@
  * share-preview*.ts), the app's update notes (app-outdated.ts,
  * iphone-app-offer.ts), the Journey's level bar (adventure-ui.ts), the
  * game's news (announcements.ts) and the cover that asks for landscape
- * (rotate-gate-words.ts).
+ * (app/rotate-gate-words.ts).
  * Keys start with "misc.". docs/localization.md: the voice of each language.
  */
 export const misc = {
@@ -233,7 +233,7 @@ export const misc = {
   "misc.photo.small": "That photo couldn't be made small enough. Try another.",
 
   // The cover over the game while a phone or tablet is held upright
-  // (rotate-gate-words.ts; the English is also in index.html).
+  // (app/rotate-gate-words.ts; the English is also in index.html).
   "misc.rotate.title": "Turn your device sideways",
   "misc.rotate.note": "TussleTails plays in landscape.",
   "misc.rotate.turn": "Rotate for me",

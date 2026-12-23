@@ -11,7 +11,7 @@
  */
 import { languageReady } from "./i18n";
 import { readEmailLink } from "./auth/email-link";
-import { wordRotateGate } from "./rotate-gate-words";
+import { wordRotateGate } from "./app/rotate-gate-words";
 
 const emailLink = readEmailLink(location.href);
 
