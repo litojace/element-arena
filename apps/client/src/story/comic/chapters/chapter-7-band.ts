@@ -186,7 +186,7 @@ export const CHAPTER_7_BAND: Comic = {
       ],
     },
     {
-      // Who came to listen.
+      // Who came to listen. (Dense: the stage's stripes run behind them.)
       id: "front-row",
       panels: [
         {
@@ -204,21 +204,21 @@ export const CHAPTER_7_BAND: Comic = {
               who: "coilemur",
               pose: "idle",
               facing: "up",
-              echo: true,
+              echo: "dense",
               spot: { x: 20, bottom: 6, height: 43 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "up",
-              echo: true,
+              echo: "dense",
               spot: { x: 35, bottom: 6, height: 38 },
             },
             {
               who: "auralynx",
               pose: "idle",
               facing: "up",
-              echo: true,
+              echo: "dense",
               spot: { x: 50, bottom: 6, height: 43 },
             },
             {
