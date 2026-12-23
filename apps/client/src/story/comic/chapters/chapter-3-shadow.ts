@@ -5,7 +5,7 @@
  * and the yard gives back its note. Panel 11 is the quiet one: no joke, no
  * lettered sound. Panel 13a has no words: something in the dark hums back.
  */
-import type { Comic, ComicActor, ComicPanel } from "../comic-types";
+import type { Comic, ComicActor, ComicPanel, PanelSpot } from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
@@ -17,12 +17,26 @@ const inkpurr = {
   noShadow: true,
 } satisfies Partial<ComicActor>;
 
+/** Its spot with its body on the line at `bottom`: its box holds the shadow it
+ *  lies in too, which reaches this share of its height below the body. */
+const UNDER_IT = 0.19;
+const onTheLine = (x: number, bottom: number, height: number): PanelSpot => ({
+  x,
+  bottom: bottom - UNDER_IT * height,
+  height,
+});
+
 /** Where that lantern hangs, percent of the panel: everybody else in its
  *  light has one shadow too, away from it. A copy has none. */
 const LANTERN = 32;
 
+/** The two rows of panel 12: the friends round the real one, and the copies
+ *  behind them, before the back post's foot. */
+const FRONT = 15;
+const BACK = 24;
+
 /** One of the three copies: out of its shadow, `at` ms on, or there already. */
-const copy = (x: number, bottom: number, at?: number): ComicActor => ({
+const copy = (x: number, at?: number): ComicActor => ({
   who: "inkpurrCopy",
   pose: "idle",
   facing: "left",
@@ -33,13 +47,13 @@ const copy = (x: number, bottom: number, at?: number): ComicActor => ({
     begins: { up: -6 },
     legs: [{ at, ms: 300, to: { up: 0 } }],
   }),
-  spot: { x, bottom, height: 17 },
+  spot: { x, bottom: BACK, height: 15 },
 });
 
 /** One of them again, going home: into the real one's shadow, `at` ms on. */
-const goesHome = (x: number, bottom: number, at: number): ComicActor => ({
-  ...copy(x, bottom),
-  legs: [{ at, ms: 900, to: { x: 40 - x, up: 17 - bottom } }],
+const goesHome = (x: number, at: number): ComicActor => ({
+  ...copy(x),
+  legs: [{ at, ms: 900, to: { x: 40 - x, up: FRONT - BACK } }],
   leaves: { at: at + 450, ms: 450 },
 });
 
@@ -59,14 +73,14 @@ const FRIENDS: ComicActor[] = [
     facing: "down",
     mood: "normal",
     beats: [{ at: 3000, pose: "blink" }],
-    spot: { x: 40, bottom: 17, height: 21 },
+    spot: onTheLine(40, FRONT, 21),
   },
   {
     who: "shadopus",
     lamp: LANTERN,
     pose: "idle",
     facing: "right",
-    spot: { x: 20, bottom: 13, height: 33 },
+    spot: { x: 20, bottom: FRONT, height: 32 },
   },
   {
     who: "duskveil",
@@ -74,7 +88,7 @@ const FRIENDS: ComicActor[] = [
     pose: "idle",
     facing: "left",
     emptyHands: true,
-    spot: { x: 83, bottom: 15, height: 34 },
+    spot: { x: 83, bottom: FRONT, height: 34 },
   },
 ];
 
@@ -103,7 +117,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               ...inkpurr,
               facing: "down",
               mood: "hurt",
-              spot: { x: 42, bottom: 18, height: 20.5 },
+              spot: onTheLine(42, 18, 20.5),
             },
             {
               who: "duskveil",
@@ -119,7 +133,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 68, bottom: 14, height: 34 },
+              spot: { x: 68, bottom: 18, height: 33 },
             },
             {
               who: "shadopus",
@@ -218,7 +232,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               moods: [{ at: 3200, mood: "normal" }],
               mood: "hurt",
-              spot: { x: 42, bottom: 18, height: 21 },
+              spot: onTheLine(42, 18, 21),
             },
             {
               who: "duskveil",
@@ -226,7 +240,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               pose: "sit",
               facing: "right",
               emptyHands: true,
-              spot: { x: 26, bottom: 16, height: 28 },
+              spot: { x: 26, bottom: 18, height: 28 },
             },
           ],
           cues: [{ at: 0, cue: "flame", volume: 0.6 }],
@@ -260,12 +274,7 @@ export const CHAPTER_3_SHADOW: Comic = {
         {
           ...AT_ITS_FEET,
           ms: 4600,
-          actors: [
-            copy(51, 24, 200),
-            copy(61, 25, 500),
-            copy(71, 24, 800),
-            ...FRIENDS,
-          ],
+          actors: [copy(51, 200), copy(61, 500), copy(71, 800), ...FRIENDS],
           cues: [{ at: 200, cue: "pops" }],
           bubbles: [
             {
@@ -296,7 +305,7 @@ export const CHAPTER_3_SHADOW: Comic = {
         {
           ...AT_ITS_FEET,
           ms: 4000,
-          actors: [copy(51, 24), copy(61, 25), copy(71, 24), ...FRIENDS],
+          actors: [copy(51), copy(61), copy(71), ...FRIENDS],
           bubbles: [
             {
               who: "inkpurrCopy",
@@ -336,7 +345,7 @@ export const CHAPTER_3_SHADOW: Comic = {
         {
           ...AT_ITS_FEET,
           ms: 3000,
-          actors: [copy(51, 24), copy(61, 25), copy(71, 24), ...FRIENDS],
+          actors: [copy(51), copy(61), copy(71), ...FRIENDS],
           bubbles: [
             {
               who: "inkpurrCopy",
@@ -365,15 +374,15 @@ export const CHAPTER_3_SHADOW: Comic = {
             ms: 3600,
           },
           actors: [
-            goesHome(51, 24, 600),
-            goesHome(61, 25, 1000),
-            goesHome(71, 24, 1400),
+            goesHome(51, 600),
+            goesHome(61, 1000),
+            goesHome(71, 1400),
             {
               ...inkpurr,
               facing: "down",
               mood: "normal",
               moods: [{ at: 1900, mood: "happy" }],
-              spot: { x: 40, bottom: 17, height: 21 },
+              spot: onTheLine(40, FRONT, 21),
             },
           ],
           cues: [{ at: 600, cue: "pops", semitones: -4, volume: 0.7 }],

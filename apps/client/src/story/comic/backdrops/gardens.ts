@@ -16,6 +16,31 @@
  * its four posts' light, the copies on its wall, Duskveil's lantern.
  *
  * A close shot shows each out of focus (painted so).
+ *
+ * Where to stand (percent up the panel; every shape shows the same, since a
+ * picture is fitted to the panel's height). One row, one line; where "you"
+ * has its tag, that line is 14 or more. "Eye": the eye line, so a figure
+ * further back is smaller by (eye - its feet) / (eye - the front row's).
+ *
+ *   backdrop            eye  floor   what stands on it, by its foot
+ *   gardens-wide-*       -   none    the quay 21-31; the jetty's boards 0-21
+ *     with gardens-roof  -   0-18    its ridge board 18-24 (foot -14, height 44)
+ *   gardens-path-close   -   0-20    paving to 13, then grass; one row
+ *   gardens-row-*        36  0-25    the houses' kerb 25; the stone lantern 25
+ *   gardens-lane         60  0-45    between the hedges: 20% of the panel
+ *                                    either side of the middle at 14
+ *   gardens-doorway*     -   0-20    the wall 20; the doorstep 16-21, half a
+ *                                    panel's height wide: its top at 18.5
+ *   gardens-workshop     -   0-20    the wall's sill 20-25; a shadow on the
+ *                                    wall stands at 26.5
+ *   gardens-teahouse     56  0-29    the hearth 15-26; the floor lamp 24; the
+ *                                    door's sill 27
+ *   gardens-gate*        42  0-29    the gate's pillars 27; the wall 30. Rows
+ *                                    of squares end at 10, 21 and 28; dark
+ *                                    ones up: at 15, x 25, 46 and 75 are
+ *                                    bright at every panel shape
+ *   gardens-yard-*       42  0-30    the front posts 12, the back posts 26;
+ *                                    the wall 30
  */
 import {
   COPIES,

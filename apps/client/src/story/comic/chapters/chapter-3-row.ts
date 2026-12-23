@@ -7,7 +7,7 @@
 import type { Comic, ComicActor } from "../comic-types";
 
 /** The rock by the path, and where Shadopus gets up out of it. */
-const ROCK = { x: 82, bottom: 6, height: 25 };
+const ROCK = { x: 82, bottom: 15, height: 23 };
 const SPROING = 4000;
 
 export const CHAPTER_3_ROW: Comic = {
@@ -32,14 +32,14 @@ export const CHAPTER_3_ROW: Comic = {
               facing: "down",
               mood: "dizzy",
               moods: [{ at: 1100, mood: "happy" }],
-              spot: { x: 34, bottom: 6, height: 58 },
+              spot: { x: 34, bottom: 14, height: 54 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 74, bottom: 14, height: 56 },
+              spot: { x: 74, bottom: 14, height: 52 },
             },
           ],
           bubbles: [
@@ -66,20 +66,20 @@ export const CHAPTER_3_ROW: Comic = {
           props: [
             {
               picture: "gardens-hedge",
-              spot: { x: 70, bottom: 6, height: 48 },
+              spot: { x: 74, bottom: 16, height: 44 },
             },
             {
               picture: "gardens-hedge-lit",
-              spot: { x: 70, bottom: 6, height: 48 },
+              spot: { x: 74, bottom: 16, height: 44 },
             },
           ],
           actors: [
             ...(
               [
-                [62, 26, "right"],
-                [72, 23, "down"],
-                [82, 27, "down"],
-                [92.5, 24, "left"],
+                [62, 24, "right"],
+                [72, 21, "down"],
+                [82, 25, "down"],
+                [92.5, 22, "left"],
               ] as const
             ).map(([x, height, facing]): ComicActor => ({
               who: "inkpurrCopy",
@@ -87,7 +87,7 @@ export const CHAPTER_3_ROW: Comic = {
               facing,
               mood: "happy",
               noShadow: true,
-              spot: { x, bottom: 49.5, height },
+              spot: { x, bottom: 56, height },
             })),
             {
               who: "duskveil",
@@ -95,14 +95,14 @@ export const CHAPTER_3_ROW: Comic = {
               facing: "right",
               mood: "focus",
               beats: [{ at: 1000, pose: "basic" }],
-              spot: { x: 34, bottom: 4, height: 42 },
+              spot: { x: 34, bottom: 14, height: 38 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 13, bottom: 14, height: 38 },
+              spot: { x: 13, bottom: 14, height: 36 },
             },
           ],
           cues: [
@@ -154,7 +154,7 @@ export const CHAPTER_3_ROW: Comic = {
             { picture: "gardens-rock", spot: ROCK, until: 3150, over: 800 },
           ],
           puffs: [
-            { of: "dust", x: 82, bottom: 8, size: 26, at: SPROING, ms: 700 },
+            { of: "dust", x: 82, bottom: 16, size: 24, at: SPROING, ms: 700 },
           ],
           actors: [
             {
@@ -164,7 +164,7 @@ export const CHAPTER_3_ROW: Comic = {
               emptyHands: true,
               mood: "dizzy",
               moods: [{ at: 300, mood: "happy" }],
-              spot: { x: 12, bottom: 7, height: 42 },
+              spot: { x: 12, bottom: 14, height: 37 },
             },
             {
               // It knocks, politely, on a hedge.
@@ -191,7 +191,7 @@ export const CHAPTER_3_ROW: Comic = {
               facing: "down",
               comes: { at: SPROING - 60, ms: 120 },
               rise: { at: SPROING, ms: 320 },
-              spot: { x: 82, bottom: 4, height: 32 },
+              spot: { x: 82, bottom: 14, height: 30 },
             },
           ],
           sounds: [
@@ -270,7 +270,7 @@ export const CHAPTER_3_ROW: Comic = {
               facing: "down",
               mood: "happy",
               beats: [{ at: 600, pose: "wave" }],
-              spot: { x: 30, bottom: 3, height: 49 },
+              spot: { x: 30, bottom: 14, height: 43 },
             },
             {
               // Behind it, trying your face on for size.
@@ -279,7 +279,7 @@ export const CHAPTER_3_ROW: Comic = {
               facing: "left",
               echo: true,
               comes: { at: 2500, ms: 700 },
-              spot: { x: 89, bottom: 16, height: 46 },
+              spot: { x: 89, bottom: 14, height: 46 },
             },
             {
               who: "you",
@@ -326,7 +326,7 @@ export const CHAPTER_3_ROW: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 14, bottom: 5, height: 45 },
+              spot: { x: 14, bottom: 14, height: 41 },
             },
             {
               who: "you",
@@ -337,9 +337,9 @@ export const CHAPTER_3_ROW: Comic = {
             },
             ...(
               [
-                ["duskveil", 62, 47, 300],
-                ["shadopus", 77, 45, 600],
-                ["mystowl", 91, 46, 900],
+                ["duskveil", 62, 45, 300],
+                ["shadopus", 77, 42, 600],
+                ["mystowl", 91, 43, 900],
               ] as const
             ).map(([who, x, height, at]): ComicActor => ({
               who,
@@ -348,7 +348,7 @@ export const CHAPTER_3_ROW: Comic = {
               mood: "happy",
               echo: true,
               comes: { at, ms: 400 },
-              spot: { x, bottom: 9, height },
+              spot: { x, bottom: 14, height },
             })),
           ],
           cues: [

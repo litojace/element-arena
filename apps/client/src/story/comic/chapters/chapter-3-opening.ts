@@ -24,7 +24,7 @@ const BOW = { x: -19, up: -5 };
 const LANTERN = { x: 47, bottom: -23, height: 82 };
 const PHFF = { at: 1000, ms: 600 };
 
-const HEDGE = { x: 18, bottom: 7, height: 51 };
+const HEDGE = { x: 18, bottom: 14, height: 44 };
 
 /** Panel 3b, Duskveil close up; which of the two you get is your reply's. */
 const close = (
@@ -222,7 +222,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "left",
               mood: "happy",
               noShadow: true,
-              spot: { x: 80, bottom: 4, height: 34 },
+              spot: { x: 80, bottom: -12, height: 42 },
             },
             {
               who: "inkpurrCopy",
@@ -343,7 +343,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 20, bottom: 53, height: 17 },
+              spot: { x: 20, bottom: 49, height: 19 },
             },
             {
               who: "you",

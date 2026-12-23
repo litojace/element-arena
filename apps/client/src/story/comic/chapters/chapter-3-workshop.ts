@@ -44,7 +44,7 @@ export const CHAPTER_3_WORKSHOP: Comic = {
                 { at: 900, facing: "right" },
                 { at: 2000, facing: "left" },
               ],
-              spot: { x: 49, bottom: 8, height: 40 },
+              spot: { x: 49, bottom: 14, height: 39 },
             },
             {
               who: "you",
@@ -105,7 +105,7 @@ export const CHAPTER_3_WORKSHOP: Comic = {
               facing: "left",
               mood: "happy",
               turns: [{ at: 2300, facing: "right" }],
-              spot: { x: 54, bottom: 8, height: 40 },
+              spot: { x: 54, bottom: 17, height: 38 },
             },
             {
               who: "you",
@@ -192,7 +192,7 @@ export const CHAPTER_3_BACK_ON: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 74, bottom: 9, height: 44 },
+              spot: { x: 74, bottom: 16, height: 41 },
             },
           ],
           bubbles: [

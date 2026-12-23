@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import es from "../../apps/client/src/i18n/areas/story/c3-es";
+import vi from "../../apps/client/src/i18n/areas/story/c3-vi";
 import { snap } from "./helpers";
 import { expectNoFontFallback } from "./font-fallback";
 import { expectMarksWhole } from "./marks-cut";
@@ -12,24 +14,21 @@ import { KEEPER_SIZES, openKeeper, reads, run } from "./story-keeper-page";
  * Inkpurr in the light, never beaten.
  */
 const STAGE = { boss: "gloomshade", stage: "c3-t8" };
-const READS = {
-  es: {
-    hiding: "SE ESCONDE",
-    carry: "Lleva la luz. Solo uno tiene sombra.",
-    hang: "¡Ahí! No le pegues. Quédate quieto junto al poste.",
-    stay: "Quédate en la luz y no le pegues al que tiene sombra.",
-    fetch: "¡Recoge el farol antes de que se apague!",
-    ends: "Inkpurr entra en la luz.",
-  },
-  vi: {
-    hiding: "ĐANG TRỐN",
-    carry: "Cầm đèn đi tìm. Chỉ một đứa có bóng.",
-    hang: "Nó kìa! Đừng đánh. Đứng yên cạnh cây cột.",
-    stay: "Đứng trong vùng sáng, đừng đánh đứa có bóng.",
-    fetch: "Nhặt đèn lên trước khi nó tắt!",
-    ends: "Inkpurr bước vào vùng sáng.",
-  },
-} as const;
+const LINES = { es, vi };
+/** What the screen says in `lang`: read from its lines, so a line reworded
+ *  there can't fail this for what the game does right. */
+const read = (lang: keyof typeof LINES) => {
+  const lines = LINES[lang];
+  return {
+    hiding: lines["story.keeper.hiding"].replace("{title} · ", ""),
+    stop: lines["story.line.c3StopHitting"],
+    carry: lines["story.keeper.light.carry"],
+    hang: lines["story.keeper.light.hang"],
+    stay: lines["story.keeper.light.stay"],
+    fetch: lines["story.keeper.light.fetch"],
+    ends: lines["story.line.c3StepsIn"],
+  };
+};
 const MIDDLE = { x: 760, y: 520 };
 
 /** The real one, and where to stand by its post. */
@@ -91,7 +90,7 @@ for (const lang of ["es", "vi"] as const)
       try {
         const page = await context.newPage();
         const errors = await openKeeper(page, size, lang, STAGE);
-        const says = READS[lang];
+        const says = read(lang);
         const name = (step: string) => `lights-on-${step}-${lang}-${size.name}`;
         const cue = async (words: string) => {
           const r = await reads(page);
@@ -174,7 +173,7 @@ for (const reduced of [false, true])
       expect(down.held).toBeUndefined();
       expect(down.outAt).toBeGreaterThan(0);
       await page.waitForTimeout(600);
-      expect((await reads(page)).cue).toBe(READS.vi.fetch);
+      expect((await reads(page)).cue).toBe(read("vi").fetch);
       await expectMarksWhole(page, `lights-on-fallen-${tag}`);
       await snap(page, info, `lights-on-fallen-${tag}`);
       expect(errors).toEqual([]);

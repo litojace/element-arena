@@ -31,14 +31,14 @@ export const CHAPTER_3_WICK: Comic = {
               who: "wick",
               pose: "idle",
               facing: "down",
-              spot: { x: 50, bottom: 16.5, height: 42 },
+              spot: { x: 50, bottom: 18.5, height: 41 },
             },
             {
               // Holding on to its side.
               who: "glim",
               pose: "idle",
               facing: "left",
-              spot: { x: 57, bottom: 14.5, height: 25 },
+              spot: { x: 57, bottom: 18.5, height: 24 },
             },
           ],
           cues: [{ at: 3200, cue: "swallow" }],
@@ -85,7 +85,7 @@ export const CHAPTER_3_WICK: Comic = {
               noShadow: true,
               begins: { x: -14 },
               legs: [{ at: 1200, ms: 3000, to: { x: 0 } }],
-              spot: { x: 53, bottom: 24, height: 22 },
+              spot: { x: 53, bottom: 22, height: 21 },
             },
             {
               who: "shadopus",
@@ -95,7 +95,7 @@ export const CHAPTER_3_WICK: Comic = {
               noShadow: true,
               begins: { x: 12 },
               legs: [{ at: 1500, ms: 3000, to: { x: 0 } }],
-              spot: { x: 74, bottom: 25, height: 21 },
+              spot: { x: 74, bottom: 22, height: 20 },
             },
             {
               who: "mystowl",
@@ -105,7 +105,7 @@ export const CHAPTER_3_WICK: Comic = {
               noShadow: true,
               begins: { x: 9, up: 8 },
               legs: [{ at: 1900, ms: 2900, to: { x: 0, up: 0 } }],
-              spot: { x: 86, bottom: 28, height: 23 },
+              spot: { x: 86, bottom: 22, height: 21 },
             },
             {
               who: "wick",
@@ -117,7 +117,7 @@ export const CHAPTER_3_WICK: Comic = {
               who: "glim",
               pose: "idle",
               facing: "right",
-              spot: { x: 10, bottom: 6, height: 24 },
+              spot: { x: 10, bottom: 7, height: 24 },
             },
           ],
           bubbles: [
@@ -174,7 +174,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
               pose: "idle",
               facing: "down",
               leaves: { at: 900, ms: 700 },
-              spot: { x: 50, bottom: 16.5, height: 42 },
+              spot: { x: 50, bottom: 18.5, height: 41 },
             },
             {
               who: "wickLit",
@@ -182,7 +182,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
               facing: "down",
               mood: "happy",
               comes: { at: 900, ms: 700 },
-              spot: { x: 50, bottom: 16.5, height: 42 },
+              spot: { x: 50, bottom: 18.5, height: 41 },
             },
             {
               who: "glim",
@@ -190,7 +190,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
               facing: "left",
               mood: "happy",
               holds: [{ at: 1900, pose: "victory" }],
-              spot: { x: 57, bottom: 14.5, height: 25 },
+              spot: { x: 57, bottom: 18.5, height: 24 },
             },
             {
               who: "you",

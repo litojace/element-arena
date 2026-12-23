@@ -38,7 +38,7 @@ export const CHAPTER_3_GATE: Comic = {
               facing: "right",
               mood: "focus",
               beats: [{ at: 700, pose: "basic" }],
-              spot: { x: 27, bottom: 6, height: 40 },
+              spot: { x: 27, bottom: 14, height: 37 },
             },
             {
               who: "you",
@@ -54,7 +54,7 @@ export const CHAPTER_3_GATE: Comic = {
               facing: "left",
               mood: "normal",
               moods: [{ at: 2700, mood: "focus" }],
-              spot: { x: 74, bottom: 6, height: 44 },
+              spot: { x: 74, bottom: 14, height: 40 },
             },
           ],
           cues: [{ at: 2700, cue: "lanternCreak", volume: 0.7 }],
@@ -100,20 +100,20 @@ export const CHAPTER_3_GATE: Comic = {
               facing: "right",
               moods: [{ at: 1000, mood: "hurt" }],
               mood: "normal",
-              spot: { x: 26, bottom: 5, height: 33 },
+              spot: { x: 26, bottom: 14, height: 31 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 12, bottom: 16, height: 29 },
+              spot: { x: 12, bottom: 14, height: 30 },
             },
             {
               who: "shadopus",
               pose: "idle",
               facing: "left",
-              spot: { x: 82, bottom: 7, height: 33 },
+              spot: { x: 82, bottom: 14, height: 29 },
             },
           ],
           cues: [{ at: 200, cue: "whoosh", semitones: -7 }],
@@ -145,6 +145,7 @@ export const CHAPTER_3_GATE: Comic = {
             to: { x: 0, y: -3, zoom: 1.12 },
             ms: 3200,
           },
+          // On bright squares: each foot's is one at every panel shape.
           actors: [
             {
               ...scaryOne,
@@ -155,13 +156,13 @@ export const CHAPTER_3_GATE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 14, bottom: 9, height: 34 },
+              spot: { x: 25, bottom: 15, height: 32 },
             },
             {
               who: "shadopus",
               pose: "idle",
               facing: "left",
-              spot: { x: 84, bottom: 9, height: 34 },
+              spot: { x: 75, bottom: 15, height: 31 },
             },
           ],
           cues: [
@@ -198,8 +199,8 @@ export const CHAPTER_3_GATE: Comic = {
           width: 1,
           ms: 3400,
           camera: {
-            from: { x: 14, y: -9, zoom: 1.4 },
-            to: { x: 14, y: -9, zoom: 1.46 },
+            from: { x: 12, y: -11, zoom: 1.27 },
+            to: { x: 12, y: -11, zoom: 1.32 },
             ms: 3000,
           },
           actors: [
@@ -210,14 +211,14 @@ export const CHAPTER_3_GATE: Comic = {
               facing: "right",
               mood: "hurt",
               moods: [{ at: 1100, mood: "focus" }],
-              spot: { x: 33, bottom: 16, height: 41 },
+              spot: { x: 46, bottom: 15, height: 42 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 19, bottom: 21, height: 36 },
+              spot: { x: 25, bottom: 15, height: 39 },
             },
           ],
           cues: [
@@ -269,7 +270,7 @@ export const CHAPTER_3_GATE_HELD: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 38, bottom: 12, height: 46 },
+              spot: { x: 38, bottom: 15, height: 45 },
             },
             {
               who: "shadopus",
@@ -277,7 +278,7 @@ export const CHAPTER_3_GATE_HELD: Comic = {
               facing: "left",
               moods: [{ at: 2300, mood: "happy" }],
               mood: "normal",
-              spot: { x: 63, bottom: 11, height: 44 },
+              spot: { x: 63, bottom: 15, height: 42 },
             },
             {
               who: "you",

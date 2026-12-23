@@ -45,7 +45,7 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...inkpurr,
               facing: "right",
-              spot: { x: 37, bottom: 27, height: 19 },
+              spot: { x: 37, bottom: 27, height: 17 },
             },
             {
               ...inkpurr,
@@ -56,7 +56,7 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...inkpurr,
               facing: "down",
-              spot: { x: 54, bottom: 21, height: 40 },
+              spot: { x: 54, bottom: 20, height: 40 },
             },
             {
               ...fromBehind,
@@ -66,7 +66,7 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...fromBehind,
               who: "duskveil",
-              spot: { x: 40, bottom: -9, height: 34 },
+              spot: { x: 40, bottom: -7, height: 34 },
             },
             {
               ...fromBehind,
@@ -147,7 +147,7 @@ export const CHAPTER_3_YARD: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 35, bottom: 13, height: 42 },
+              spot: { x: 35, bottom: 21.5, height: 35 },
             },
             {
               who: "you",
@@ -155,7 +155,7 @@ export const CHAPTER_3_YARD: Comic = {
               facing: "left",
               tag: true,
               turns: [{ at: 2900, facing: "right" }],
-              spot: { x: 53, bottom: 22, height: 37 },
+              spot: { x: 53, bottom: 21.5, height: 37 },
             },
             {
               who: "duskveil",
@@ -163,7 +163,7 @@ export const CHAPTER_3_YARD: Comic = {
               facing: "right",
               mood: "focus",
               beats: [{ at: 2300, pose: "basic" }],
-              spot: { x: 70, bottom: 13, height: 43 },
+              spot: { x: 70, bottom: 21.5, height: 38 },
             },
           ],
           cues: [{ at: 2300, cue: "lanternCreak", volume: 0.7 }],
@@ -215,12 +215,12 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...inkpurr,
               facing: "left",
-              spot: { x: 64, bottom: 14, height: 34 },
+              spot: { x: 64, bottom: 12, height: 34 },
             },
             {
               ...inkpurr,
               facing: "left",
-              spot: { x: 81, bottom: 18, height: 30 },
+              spot: { x: 81, bottom: 12, height: 31 },
             },
           ],
           cues: [

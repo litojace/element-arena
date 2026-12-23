@@ -174,7 +174,7 @@ export const CHAPTER_3_BOAT: Comic = {
               who: "duskveil",
               pose: "idle",
               facing: "left",
-              spot: { x: 38, bottom: 11, height: 23 },
+              spot: { x: 38, bottom: 12, height: 23 },
             },
             {
               who: "you",
