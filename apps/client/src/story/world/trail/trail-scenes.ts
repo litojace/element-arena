@@ -4,14 +4,16 @@
  * journey through the chapter's places, each stop in its own small scene
  * painted around it, and the Keeper's stop a big set piece at the end.
  *
- * Data only: a scene's painter is in trail/paint/scenes/, and a new chapter
- * adds its stops here and, for a new place, a painter there. Keyed by stop
+ * Data only: a scene's painter is in its place's folder (trail/paint/vale/), and a new
+ * chapter adds its stops here and, for a new place, a folder there. Keyed by stop
  * id (a stage's, or its comic's), so a stage the chapter drops simply
  * leaves its row unused. Kept on the client, not in the shared chapter
  * data: only the trail's painting reads it.
  *
  * Chapter 1's places are Stonewool Vale's (docs/story/03-chapter-1.md on
- * claude/story-design, "The region" and "Main quests").
+ * claude/story-design, "The region" and "Main quests"); chapter 2's are
+ * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
+ * Gardens' (docs/story/chapter-3.md).
  */
 
 /** A place a stop can sit in. */
@@ -35,7 +37,61 @@ export type TrailSceneId =
   /** The Keeper's lair: the Coliseum itself, the road climbing to it. */
   | "coliseum"
   /** Open grass, for a stop with no place of its own. */
-  | "meadow";
+  | "meadow"
+  /** Driftdock: houses on stilts where the ladder comes down. */
+  | "driftdock"
+  /** The lily pans under the boardwalk (Tidefin). */
+  | "lilyPans"
+  /** The Flats at low tide, pearls left out on them. */
+  | "pearlFlats"
+  /** The Pearl Bakery, a rowboat on its roof. */
+  | "bakery"
+  /** The current at the turn of the tide. */
+  | "current"
+  /** The Wreck, and Glacelle's slide frozen beside it. */
+  | "wreck"
+  /** The Reed Marsh (Mossloth, asleep). */
+  | "marsh"
+  /** The frozen pool, the causeway's first ruins. */
+  | "frostPool"
+  /** The Keeper's lair: Tidelotl's idol on its steps, at the Lagoon. */
+  | "idolSteps"
+  /** The jetty Tidefin's boat lands at. */
+  | "jetty"
+  /** The first roofs over the quay (Duskveil). */
+  | "quayRoofs"
+  /** The hedge maze: cats' eyes, topiary cats. */
+  | "maze"
+  /** Teahouse Row: Wick the lamplighter's door, lanterns on their cords. */
+  | "teahouseRow"
+  /** The tall roofs, a copy of Inkpurr up on one. */
+  | "highRoofs"
+  /** The Lantern Workshop, its lanterns out to dry. */
+  | "workshop"
+  /** The teahouse by the lily pond and its bridge. */
+  | "teahouse"
+  /** The way up to the Yard: its wall, copies on it. */
+  | "yardWall"
+  /** The Keeper's lair: the Lantern Yard's gate, Inkpurr on its roof. */
+  | "lanternYard"
+  /** Hearthhollow, its hearths out. */
+  | "hearthhollow"
+  /** Sandstorm Canyon's stacked pillars. */
+  | "redCanyon"
+  /** The same canyon under a rain of embers. */
+  | "emberRain"
+  /** The Wish Wall, hung with paper lanterns. */
+  | "wishWall"
+  /** The village square, its first hearth alight. */
+  | "firstHearth"
+  /** The chestnut grove, the count laid out in rows. */
+  | "chestnutGrove"
+  /** The festival's old fire ring on the High Steps. */
+  | "brazierRing"
+  /** The broad stair under the Terrace. */
+  | "terraceStair"
+  /** The Keeper's lair: the Sky Terrace, its three braziers cold. */
+  | "skyTerrace";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -49,6 +105,33 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c1-t6": "canyon",
   "c1-t7": "gate",
   "c1-t8": "coliseum",
+  "ch2.opening": "driftdock",
+  "c2-t1": "lilyPans",
+  "c2-t2": "pearlFlats",
+  "c2-s2": "bakery",
+  "c2-t3": "current",
+  "c2-t4": "wreck",
+  "c2-s1": "marsh",
+  "c2-t5": "frostPool",
+  "c2-t8": "idolSteps",
+  "ch3.opening": "jetty",
+  "c3-t1": "quayRoofs",
+  "c3-t2": "maze",
+  "c3-s1": "teahouseRow",
+  "c3-t4": "highRoofs",
+  "c3-s2": "workshop",
+  "c3-t5": "teahouse",
+  "c3-t7": "yardWall",
+  "c3-t8": "lanternYard",
+  "ch6.opening": "hearthhollow",
+  "c6-t1": "redCanyon",
+  "c6-t2": "emberRain",
+  "c6-s1": "wishWall",
+  "c6-t4": "firstHearth",
+  "c6-s2": "chestnutGrove",
+  "c6-t5": "brazierRing",
+  "c6-t7": "terraceStair",
+  "c6-t8": "skyTerrace",
 };
 
 /** The scene a stop sits in. */
