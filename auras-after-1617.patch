@@ -1,0 +1,58 @@
+diff --git a/tests/unit/convex.ts b/tests/unit/convex.ts
+new file mode 100644
+index 000000000..e75006462
+--- /dev/null
++++ b/tests/unit/convex.ts
+@@ -0,0 +1,9 @@
++import { convexPath } from "../../apps/client/src/graphics-list/convex-path";
++import { STRIDE } from "../../apps/client/src/graphics-list/path-points";
++
++/** Whether a match fills the shape through `points` as a fan, uncut. */
++export function isConvex(points: readonly { x: number; y: number }[]) {
++  const path = new Float64Array(points.length * STRIDE);
++  points.forEach((p, i) => path.set([p.x, p.y], i * STRIDE));
++  return convexPath(path, 0, points.length);
++}
+diff --git a/tests/unit/fx-cost.ts b/tests/unit/fx-cost.ts
+index 628b5375f..8caead0d6 100644
+--- a/tests/unit/fx-cost.ts
++++ b/tests/unit/fx-cost.ts
+@@ -1,5 +1,6 @@
+ import { TRIANGLES } from "../../apps/client/src/skins/auras/aura-kit";
+-import { arcSegments, convexPath } from "../../apps/client/src/graphics-render";
++import { arcSegments } from "../../apps/client/src/graphics-list/arc-segments";
++import { isConvex } from "./convex";
+ import {
+   canvasGraphics,
+   type CanvasGraphics,
+@@ -70,7 +71,7 @@ export function costMeter() {
+       for (const p of paths) {
+         if (p.length < 3) continue;
+         for (let i = 2; i < p.length; i++) triangle(p[0], p[i - 1], p[i]);
+-        if (!convexPath(p as never, p.length)) cost.cut += p.length;
++        if (!isConvex(p)) cost.cut += p.length;
+       }
+     },
+     stroke: () => {
+diff --git a/tests/unit/shop-auras.test.ts b/tests/unit/shop-auras.test.ts
+index 0ef9c3e1d..70c408af1 100644
+--- a/tests/unit/shop-auras.test.ts
++++ b/tests/unit/shop-auras.test.ts
+@@ -1,7 +1,7 @@
+ import { describe, expect, it, vi } from "vitest";
+ import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+ import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
+-import { convexPath } from "../../apps/client/src/graphics-render";
++import { isConvex } from "./convex";
+ import {
+   CARD_FLAT,
+   drawShopAura,
+@@ -31,7 +31,7 @@ vi.mock("../../apps/client/src/skins/auras/aura-kit", async (original) => {
+     ...kit,
+     shape: (...args: Parameters<typeof kit.shape>) => {
+       const [, pts, color] = args;
+-      if (pts.length > 2 && !convexPath(pts as never, pts.length))
++      if (pts.length > 2 && !isConvex(pts))
+         notConvex.push(`${pts.length} corners, #${color.toString(16)}`);
+       kit.shape(...args);
+     },
