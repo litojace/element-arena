@@ -18,7 +18,8 @@ import {
   finishSounds,
 } from "../../apps/client/src/battle/knockout-finish";
 import { matchSounds } from "../../apps/client/src/battle-music";
-import { DUCKS } from "../../apps/client/src/game-audio/mix-bus";
+import { laneOf } from "../../apps/client/src/audio";
+import { eventSound } from "../../apps/client/src/battle-sounds";
 import type { FinishSoundId } from "../../apps/client/src/sounds/sound-files";
 import { circleRound } from "../../apps/client/src/animation/ink-circle";
 import type { Fx } from "../../apps/client/src/fx-engine";
@@ -450,12 +451,20 @@ it("a finish's sound: quieter while others fight, and from its side", () => {
   expect(small.priority).toBe(1);
   expect(full.pan).toBeGreaterThan(0);
 });
-it("a finish keeps its level under the ultimate that knocked them out", () => {
-  // (Only the small sounds make way for an ultimate; mix-bus.ts.)
-  expect(Object.keys(DUCKS.ultimate)).toEqual(["small", "hold"]);
+it("a finish's sounds are held down with the knockout they follow, never apart", () => {
+  // An ultimate holds the small sounds down (mix-bus.ts) as its knockout
+  // plays: the margin finish-sounds.spec.ts measures holds there too.
+  const spot = { x: 700, y: 450 };
+  const knockouts = ["a", "c"].map((me) =>
+    eventSound(ko({ damage: 20, ...spot }), { me })!,
+  );
+  expect(
+    knockouts.map((call) => call.recorded!.sounds.map((s) => s.part)),
+  ).toEqual([["ko-yours"], ["ko-other"]]);
   for (const sound of Object.keys(FINISH_RECIPES) as FinishSoundId[])
     for (const small of [false, true])
-      expect(finishCall(sound, { x: 0, y: 0 }, {}, small).lane, sound).toBe(
-        "skills",
-      );
+      for (const knockout of knockouts)
+        expect(laneOf(finishCall(sound, spot, {}, small)), sound).toBe(
+          laneOf(knockout),
+        );
 });
