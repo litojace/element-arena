@@ -216,7 +216,7 @@ follow in their own pass.
 
 Each of the seven is a thing of its boss's world the fighter stands in or among,
 drawn like the Shop's auras and held to the same rules and cost:
-[docs/shop-auras.md](shop-auras.md), "The 14 players earn".
+[docs/shop-auras.md](shop-auras.md), "The 15 players earn".
 
 ### The reward victories (remade 26 Nov)
 

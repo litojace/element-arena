@@ -2,7 +2,7 @@
 
 An aura is worn all match, every match, so it is a thing you like having at
 your feet: detailed, calm, and never in anybody's way. The 13 the Shop sells
-and the 14 players earn are a drawing each, in `apps/client/src/skins/auras/`.
+and the 15 players earn are a drawing each, in `apps/client/src/skins/auras/`.
 The Founder pack's keeps its own (`founder-aura-fx.ts`).
 
 ## The 13 the Shop sells
@@ -23,28 +23,29 @@ The Founder pack's keeps its own (`founder-aura-fx.ts`).
 | Nebula          | Mythical | A spiral galaxy with two arms of cloud, star dust, a ringed planet and a blue moon                     | `nebula.ts`          |
 | Northern lights | Mythical | A sheet of ice with a curtain of green and violet light standing round it                              | `northern-lights.ts` |
 
-## The 14 players earn
+## The 15 players earn
 
-From a raid's flawless clear, a level of the Journey or a season
-(`raid.ts`, `journey.ts`). Each belongs to its set without repeating what its
+From a raid's flawless clear, a level of the Journey, a season or the end of
+the story (`raid.ts`, `journey.ts`). Each belongs to its set without repeating what its
 entrance, finale or frame already shows.
 
-| Aura            | From        | Rarity    | What it is                                                                                         | File               |
-| --------------- | ----------- | --------- | -------------------------------------------------------------------------------------------------- | ------------------ |
-| Spark           | Storm Twins | Legendary | A puffy storm cloud to stand on, the twins' gold and blue bolts drifting round it                  | `spark.ts`         |
-| Ember           | Lumiwick    | Legendary | Fat candles melted into one ring of wax, their flames swaying                                      | `ember.ts`         |
-| Halo            | Prismell    | Legendary | A baby snail with a crystal shell, the trail it leaves a rainbow                                   | `halo.ts`          |
-| Mountain        | Cragmuff    | Legendary | A tiny mountain range: snowy peaks behind, mossy hills in front, amber in the clefts, small clouds | `mountain.ts`      |
-| Tidal           | Tidelotl    | Legendary | A stream in a ring, held up by bubbles, two baby axolotls riding it                                | `tidal.ts`         |
-| Nightmote       | Inkpurr     | Legendary | Three ink kittens paddling round a moat of spilled ink                                             | `nightmote.ts`     |
-| Lullaby         | Snoozaku    | Legendary | A plush star cushion, three sheep asleep on it                                                     | `lullaby.ts`       |
-| Trailblazer     | Level 20    | Rare      | A trail with pawprints, between stakes hung with little flags                                      | `trailblazer.ts`   |
-| Astral          | Level 45    | Legendary | A star-gazer's brass sphere: two crossing hoops, a star riding each, over a turning dial           | `astral.ts`        |
-| Solar           | Level 80    | Mythical  | A great sun of beaten gold, three baby suns riding round it                                        | `solar.ts`         |
-| Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars each on a sled, across from each other               | `season-aurora.ts` |
-| Ember Festival  | Season      | Epic      | A paper festival dragon that wiggles as it dances                                                  | `season-ember.ts`  |
-| Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                           | `season-tide.ts`   |
-| Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                        | `season-astral.ts` |
+| Aura            | From        | Rarity    | What it is                                                                                             | File               |
+| --------------- | ----------- | --------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
+| Spark           | Storm Twins | Legendary | A puffy storm cloud to stand on, the twins' gold and blue bolts drifting round it                      | `spark.ts`         |
+| Ember           | Lumiwick    | Legendary | Fat candles melted into one ring of wax, their flames swaying                                          | `ember.ts`         |
+| Halo            | Prismell    | Legendary | A baby snail with a crystal shell, the trail it leaves a rainbow                                       | `halo.ts`          |
+| Mountain        | Cragmuff    | Legendary | A tiny mountain range: snowy peaks behind, mossy hills in front, amber in the clefts, small clouds     | `mountain.ts`      |
+| Tidal           | Tidelotl    | Legendary | A stream in a ring, held up by bubbles, two baby axolotls riding it                                    | `tidal.ts`         |
+| Nightmote       | Inkpurr     | Legendary | Three ink kittens paddling round a moat of spilled ink                                                 | `nightmote.ts`     |
+| Lullaby         | Snoozaku    | Legendary | A plush star cushion, three sheep asleep on it                                                         | `lullaby.ts`       |
+| Trailblazer     | Level 20    | Rare      | A trail with pawprints, between stakes hung with little flags                                          | `trailblazer.ts`   |
+| Astral          | Level 45    | Legendary | A star-gazer's brass sphere: two crossing hoops, a star riding each, over a turning dial               | `astral.ts`        |
+| Solar           | Level 80    | Mythical  | A great sun of beaten gold, three baby suns riding round it                                            | `solar.ts`         |
+| Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars each on a sled, across from each other                   | `season-aurora.ts` |
+| Ember Festival  | Season      | Epic      | A paper festival dragon that wiggles as it dances                                                      | `season-ember.ts`  |
+| Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                               | `season-tide.ts`   |
+| Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                            | `season-astral.ts` |
+| Eighth Note     | The finale  | Mythical  | Two young roots twined in a loose wreath, seven buds singing up the scale, a great leafy note in front | `eighth-note.ts`   |
 
 `auras/index.ts` lists them (`SHOP_AURAS`, `EARNED_AURAS`), and `drawCollectionAura`
 (`collection-fx.ts`) draws them wherever an aura shows: a match, the Plaza, the

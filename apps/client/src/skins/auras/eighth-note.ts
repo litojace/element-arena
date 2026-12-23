@@ -18,7 +18,7 @@ import {
   type Pt,
 } from "./aura-kit";
 import { bar } from "./critter";
-import { bead, corners } from "./round";
+import { bead } from "./round";
 import { still } from "./still-part";
 
 /**
@@ -38,7 +38,7 @@ const ROOT = {
 };
 /** The two roots wind round this line: how far out and up from it, and how
  *  often on the way round. */
-const WREATH = { r: 55, out: 4.4, h: 7, up: 6, winds: 3 };
+const WREATH = { r: 55, out: 4.4, h: 7, up: 5, winds: 3 };
 
 /** Where root `way` (1 or -1) runs at angle `a`. */
 const rootAt = (s: AuraStage, a: number, way: number): Pt => {
@@ -53,63 +53,74 @@ const rootAt = (s: AuraStage, a: number, way: number): Pt => {
 /** Half its thickness there: slimmer in front, where the feet are. */
 const thick = (a: number) => mix(3.4, 2.9, (nearness(a) + 1) / 2);
 
-/** Root `way` between two angles as a cord: its two edges, `to` and `from` of
- *  its half thickness off its middle, seen from the camera. */
+/** Which way root `way` runs on the screen at angle `a`: one unit long. */
+function runs(s: AuraStage, a: number, way: number): Pt {
+  const q = rootAt(s, a + 0.02, way),
+    o = rootAt(s, a - 0.02, way),
+    long = Math.hypot(q.x - o.x, q.y - o.y);
+  return { x: (q.x - o.x) / long, y: (q.y - o.y) / long };
+}
+
+/** Root `way` between two angles as a cord: its two edges, `k` of its half
+ *  thickness and `more` off its middle, all of it `up` the screen. */
 function cord(
   s: AuraStage,
   way: number,
   [from, to]: readonly [number, number],
   n: number,
-  [low, high]: readonly [number, number],
-  more = 0,
+  { k = 1, more = 0, up = 0 },
 ): [Pt[], Pt[]] {
-  const one: Pt[] = [],
-    other: Pt[] = [];
-  for (let i = 0; i <= n; i++) {
-    const a = mix(from, to, i / n),
-      p = rootAt(s, a, way),
-      q = rootAt(s, a + 0.02, way),
-      o = rootAt(s, a - 0.02, way),
-      long = Math.hypot(q.x - o.x, q.y - o.y),
-      // Across it, up the picture.
-      flip = q.x < o.x ? -1 : 1,
-      nx = (flip * (q.y - o.y)) / long,
-      ny = (flip * (o.x - q.x)) / long,
-      at = (k: number): Pt => {
-        const off = thick(a) * k + Math.sign(k) * more;
-        return { x: p.x + nx * off, y: p.y + ny * off };
-      };
-    one.push(at(high));
-    other.push(at(low));
-  }
-  return [one, other];
+  const edge = (side: number) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const a = mix(from, to, i / n),
+        p = rootAt(s, a, way),
+        t = runs(s, a, way),
+        off = side * (thick(a) * k + more);
+      return { x: p.x - t.y * off, y: p.y + t.x * off - up };
+    });
+  return [edge(1), edge(-1)];
 }
 
-/** The twined roots: at every crossing the other one lies on top. */
+/** The angles where the two roots cross on the screen: how flat a floor lies
+ *  moves them. */
+function crossings(s: AuraStage): number[] {
+  const STEPS = 720,
+    /** How far one root is to the left of the other as it runs. */
+    apart = (i: number) => {
+      const a = (i / STEPS) * TAU,
+        [p, q, t] = [rootAt(s, a, 1), rootAt(s, a, -1), runs(s, a, 1)];
+      return (p.x - q.x) * t.y - (p.y - q.y) * t.x;
+    };
+  return Array.from({ length: STEPS }, (_, i) => i)
+    .filter((i) => apart(i) > 0 !== apart(i + 1) > 0)
+    .map((i) => ((i + 0.5) / STEPS) * TAU);
+}
+
+/** The twined roots, cut between the crossings, where they are apart: at each
+ *  the other one lies on top. Light falls from above, so each cord is its
+ *  shade, and its color and its shine a little higher up. */
 const roots = still((g, s) => {
-  const parts = WREATH.winds * 2,
-    long = TAU / parts,
-    n = corners(g, 4);
-  // The farthest crossings first.
-  const crossings = Array.from({ length: parts }, (_, j) => j).sort(
-    (i, j) => nearness(i * long) - nearness(j * long),
-  );
-  for (const j of crossings) {
-    const mid = j * long,
-      span = [mid - long / 2 - 0.02, mid + long / 2 + 0.02] as const;
-    for (const way of j % 2 ? [1, -1] : [-1, 1]) {
-      strip(g, ...cord(s, way, span, n, [-1, 1], 1.2), ROOT.ink);
-      strip(g, ...cord(s, way, span, n, [-1, 1]), ROOT.base);
-      // Behind the fighter a match shows one color: too small to see more.
-      if (drawsTriangles(g) && nearness(mid) < -0.2) continue;
-      strip(g, ...cord(s, way, span, n, [-1, -0.1]), ROOT.deep);
-      strip(
-        g,
-        ...cord(s, way, [mid - long * 0.3, mid + long * 0.3], 1, [0.35, 0.8]),
-        ROOT.lit,
-      );
+  const at = crossings(s),
+    n = drawsTriangles(g) ? 4 : 14,
+    pieces = at.map((mid, j) => ({
+      mid,
+      over: j % 2 ? 1 : -1,
+      from: mix(j ? at[j - 1] : at[at.length - 1] - TAU, mid, 0.5) - 0.02,
+      to: mix(mid, at[j + 1] ?? at[0] + TAU, 0.5) + 0.02,
+    }));
+  // The farthest first.
+  pieces.sort((p, q) => nearness(p.mid) - nearness(q.mid));
+  for (const { mid, over, from, to } of pieces)
+    for (const way of [-over, over]) {
+      const draw = (color: number, how: Parameters<typeof cord>[4]) =>
+        strip(g, ...cord(s, way, [from, to], n, how), color);
+      draw(ROOT.ink, { more: 1.2 });
+      // Behind the fighter a match shows two colors: too small to see more.
+      const far = drawsTriangles(g) && nearness(mid) < -0.2;
+      if (!far) draw(ROOT.deep, {});
+      draw(ROOT.base, far ? {} : { k: 0.72, up: 0.8 });
+      if (!far) draw(ROOT.lit, { k: 0.2, up: 1.6 });
     }
-  }
 });
 
 /** The scale: where each of the seven buds stands, from the front round by
@@ -192,6 +203,7 @@ const LEAVES = [1, -1].flatMap((side) =>
     way: i % 2 ? 1 : -1,
   })),
 );
+const LEAF_LIT = lerpColor(LEAF_NOTE.base, LEAF_NOTE.lit, 0.4);
 const OPENS_MS = 640,
   OPEN_MS = 1300;
 function leaves(s: AuraStage) {
@@ -232,8 +244,8 @@ function leaves(s: AuraStage) {
         }),
       ink = 1.3 * open;
     strip(s.back, edge(half + ink), edge(-half - ink), LEAF_NOTE.ink);
-    strip(s.back, edge(half), edge(0), LEAF_NOTE.base);
-    strip(s.back, edge(0), edge(-half), LEAF_NOTE.lit);
+    strip(s.back, edge(half), edge(0), LEAF_NOTE.deep);
+    strip(s.back, edge(0), edge(-half), LEAF_LIT);
   }
 }
 
