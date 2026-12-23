@@ -4,6 +4,7 @@
  * the panel wants before Auto turns to the next. Pure, from the panel's
  * data, so the screen, the live rigs and the unit test agree.
  */
+import { echoAlpha } from "./echo-mist";
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import { BACKDROPS } from "./backdrops";
@@ -235,15 +236,12 @@ export function facingAt(a: ComicActor, ms: number): Facing {
 /** Which way an actor looks once its panel has played (what its still shows). */
 export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
-/** How see-through an Echo is. */
-export const ECHO_ALPHA = 0.58;
-
 /** How much of an actor shows at `ms`: it comes, it leaves, it is an Echo. */
 export function alphaAt(a: ComicActor, ms: number): number {
   const part = (s: { at: number; ms: number }) =>
     Math.min(1, Math.max(0, (ms - s.at) / s.ms));
   return (
-    (a.echo ? ECHO_ALPHA : 1) *
+    echoAlpha(a) *
     (a.comes ? part(a.comes) : 1) *
     (a.leaves ? 1 - part(a.leaves) : 1)
   );

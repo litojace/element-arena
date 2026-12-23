@@ -7,6 +7,7 @@
  * the comic's game uses (comic-rig-game.ts).
  */
 import type Phaser from "phaser";
+import { mistOver } from "./echo-mist";
 
 type CanvasRenderer = Phaser.Renderer.Canvas.CanvasRenderer;
 
@@ -20,6 +21,8 @@ export class WholeFigure {
   alpha = 1;
   /** Turned over: by how much (radians), about which of the canvas's pixels. */
   turned?: { by: number; x: number; y: number };
+  /** Pale mist fills it (an Echo before a busy wall: echo-mist.ts). */
+  misted = false;
   private readonly sheet = document.createElement("canvas");
   private readonly marks: CanvasMark[];
   private panel?: CanvasRenderingContext2D;
@@ -61,6 +64,7 @@ export class WholeFigure {
     const { panel } = this;
     if (!panel) return;
     this.panel = undefined;
+    if (this.misted) mistOver(renderer.currentContext);
     renderer.currentContext = panel;
     panel.save();
     panel.setTransform(1, 0, 0, 1, 0, 0);

@@ -17,6 +17,11 @@ const WHITE_WINDOW: ScenePiece = {
 
 export const SUN_ATRIUM_BACKDROPS = {
   "sun-atrium": { layers: { mid: [HALL] }, ground: "painted", light: "dim" },
+  /** Inside, all the way up: whoever stands in it is an outline. */
+  "sun-atrium-white": {
+    layers: { mid: [HALL, GLARE], near: [{ picture: "sun-atrium-white" }] },
+    ground: "painted",
+  },
   /** From the bronze doors, everything lost in white. */
   "sun-atrium-doors": {
     layers: {

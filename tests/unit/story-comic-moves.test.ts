@@ -1,5 +1,6 @@
 // What goes about a comic's panel: figures that walk off, leap in, turn or
 // fade, and pictures that come, slide in and go (docs/story-comics.md).
+import { echoAlpha } from "../../apps/client/src/story/comic/echo-mist";
 import { describe, expect, it } from "vitest";
 import {
   facingsOf,
@@ -7,7 +8,6 @@ import {
   uniquePoses,
 } from "../../apps/client/src/story/comic/comic-actors";
 import {
-  ECHO_ALPHA,
   actorFrame,
   alphaAt,
   facingAt,
@@ -118,13 +118,13 @@ describe("how a figure shows and looks", () => {
 
   it("an Echo fades in and is never whole", () => {
     expect(alphaAt(echo, 1400)).toBe(0);
-    expect(alphaAt(echo, 1800)).toBeCloseTo(ECHO_ALPHA / 2);
-    expect(alphaAt(echo, Infinity)).toBe(ECHO_ALPHA);
+    expect(alphaAt(echo, 1800)).toBeCloseTo(echoAlpha(echo) / 2);
+    expect(alphaAt(echo, Infinity)).toBe(echoAlpha({ echo: true }));
   });
 
   it("one that leaves is gone from its still", () => {
     const popped = { ...echo, comes: undefined, leaves: { at: 400, ms: 200 } };
-    expect(alphaAt(popped, 0)).toBe(ECHO_ALPHA);
+    expect(alphaAt(popped, 0)).toBe(echoAlpha({ echo: true }));
     expect(alphaAt(popped, Infinity)).toBe(0);
   });
 

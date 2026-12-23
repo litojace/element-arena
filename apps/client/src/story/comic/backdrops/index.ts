@@ -10,6 +10,7 @@ import { HEIGHTS_BACKDROPS } from "./heights";
 import { GARDENS_BACKDROPS } from "./gardens";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { MIRROR_GARDEN_BACKDROPS } from "./mirror-garden";
+import { ATRIUM_DOORS_BACKDROPS } from "./atrium-doors";
 import { ATRIUM_FRONT_BACKDROPS } from "./atrium-front";
 import { HUM_BACKDROPS } from "./hum";
 import { PLAIN_BACKDROPS } from "./plain";
@@ -67,6 +68,7 @@ const ALL = {
   ...SHADE_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...SUN_ATRIUM_BACKDROPS,
+  ...ATRIUM_DOORS_BACKDROPS,
   ...ATRIUM_FRONT_BACKDROPS,
   ...PLAZA_NIGHT_BACKDROPS,
   ...VALE_BACKDROPS,

@@ -45,6 +45,7 @@ import { CHAPTER_5_OPENING } from "./chapters/chapter-5-opening";
 import { CHAPTER_5_PHOTO } from "./chapters/chapter-5-photo";
 import { CHAPTER_5_PICTURE } from "./chapters/chapter-5-picture";
 import { CHAPTER_5_POND } from "./chapters/chapter-5-pond";
+import { CHAPTER_5_ATRIUM } from "./chapters/chapter-5-atrium";
 import { CHAPTER_5_COURT } from "./chapters/chapter-5-court";
 import { CHAPTER_5_SHADE } from "./chapters/chapter-5-shade";
 
@@ -92,6 +93,7 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_5_SHADE,
   CHAPTER_5_DOORSTEP,
   CHAPTER_5_WINDOW,
+  CHAPTER_5_ATRIUM,
   CHAPTER_5_GRAY,
   CHAPTER_5_DUSK,
   CHAPTER_5_NIGHT,

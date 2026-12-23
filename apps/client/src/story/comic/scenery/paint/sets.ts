@@ -16,6 +16,7 @@ import { SHALLOWS_PRACTICE_SET } from "./shallows-practice";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
 import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { ARENA_SET } from "./arena";
+import { ATRIUM_DOORS_SET } from "./atrium-doors";
 import { ATRIUM_FRONT_SET } from "./atrium-front";
 import { CAMP_SET } from "./camp";
 import { COLUMNS_SET } from "./columns";
@@ -69,6 +70,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   DOJO_SET,
   SHADE_SET,
   SUN_ATRIUM_SET,
+  ATRIUM_DOORS_SET,
   ATRIUM_FRONT_SET,
   PLAZA_NIGHT_SET,
   LANCERS_COURT_SET,

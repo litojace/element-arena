@@ -366,6 +366,41 @@ export function atriumGlare(c: Ctx) {
   c.fillRect(0, 0, FRAME.w, FRAME.h);
 }
 
+/** The three panels down one of the Atrium's bronze doors, a gold sun on each. */
+export function sunPanels(c: Ctx, x: number, w: number) {
+  for (let row = 0; row < 3; row++) {
+    const y = 34 + row * 296;
+    for (const [inset, k] of [
+      [0, -0.24],
+      [15, 0.06],
+    ] as const) {
+      c.beginPath();
+      c.rect(x + inset, y + inset, w - inset * 2, 256 - inset * 2);
+      c.fillStyle = css(tone(PROM.bronze, k - 0.16));
+      c.fill();
+      inkAt(c, 1.5, 2);
+    }
+    const mx = x + w / 2,
+      my = y + 128;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      trace(c, [
+        [mx + Math.cos(a - 0.14) * 28, my + Math.sin(a - 0.14) * 28],
+        [mx + Math.cos(a) * 66, my + Math.sin(a) * 66],
+        [mx + Math.cos(a + 0.14) * 28, my + Math.sin(a + 0.14) * 28],
+      ]);
+      c.fillStyle = css(i % 2 ? PROM.gold : PROM.goldLit);
+      c.fill();
+      inkAt(c, 1.3, 1.7);
+    }
+    c.beginPath();
+    c.arc(mx, my, 26, 0, TAU);
+    c.fillStyle = css(PROM.gold);
+    c.fill();
+    inkAt(c, 1.4, 2);
+  }
+}
+
 /** A bronze door leaf's edge, standing open beside the eye. */
 export function nearDoor(c: Ctx) {
   const { w, h } = ATRIUM_BOXES.door;
@@ -397,37 +432,7 @@ export function nearDoor(c: Ctx) {
   c.fillStyle = edge;
   c.fill();
   inkAt(c, 1.6, 2.6);
-  for (let row = 0; row < 3; row++) {
-    const y = 34 + row * 296;
-    for (const [inset, k] of [
-      [0, -0.24],
-      [15, 0.06],
-    ] as const) {
-      c.beginPath();
-      c.rect(22 + inset, y + inset, w - 140 - inset * 2, 256 - inset * 2);
-      c.fillStyle = css(tone(PROM.bronze, k - 0.16));
-      c.fill();
-      inkAt(c, 1.5, 2);
-    }
-    const mx = 22 + (w - 140) / 2,
-      my = y + 128;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * TAU;
-      trace(c, [
-        [mx + Math.cos(a - 0.14) * 28, my + Math.sin(a - 0.14) * 28],
-        [mx + Math.cos(a) * 66, my + Math.sin(a) * 66],
-        [mx + Math.cos(a + 0.14) * 28, my + Math.sin(a + 0.14) * 28],
-      ]);
-      c.fillStyle = css(i % 2 ? PROM.gold : PROM.goldLit);
-      c.fill();
-      inkAt(c, 1.3, 1.7);
-    }
-    c.beginPath();
-    c.arc(mx, my, 26, 0, TAU);
-    c.fillStyle = css(PROM.gold);
-    c.fill();
-    inkAt(c, 1.4, 2);
-  }
+  sunPanels(c, 22, w - 140);
   // Studs down the edge.
   for (let y = 60; y < h; y += 110) {
     c.beginPath();

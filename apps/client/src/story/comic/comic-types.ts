@@ -220,8 +220,11 @@ export interface ComicActor {
   /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
   comes?: { at: number; ms: number };
   leaves?: { at: number; ms: number };
-  /** An off-key Echo: see-through, as one figure. */
-  echo?: boolean;
+  /**
+   * An off-key Echo: see-through, as one figure. "misted": pale mist in it,
+   * where the wall behind would draw its lines through it (echo-mist.ts).
+   */
+  echo?: true | "misted";
 }
 
 export interface ComicBubble {

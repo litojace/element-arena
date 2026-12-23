@@ -12,11 +12,11 @@ const HALCYRA: ComicActor = {
   facing: "left",
   spot: { x: 63, bottom: 9, height: 42 },
 };
-/** The lens in its wing, as it faces right. */
+/** The lens in its wing, held low: the handle in it, the glass out in front. */
 const LENS = {
   picture: "polish-lens",
-  x: 22,
-  up: 0,
+  x: 6,
+  up: -16,
   width: 23,
   tilt: 192,
 } as const;
@@ -41,10 +41,11 @@ const aDeal: ComicPanel = {
       mood: "happy",
       facing: "right",
       glasses: { pair: "coral" },
-      has: { ...LENS, x: 40, up: 9, until: HANDED_OVER },
+      has: { ...LENS, x: 40, up: 9, width: 23, until: HANDED_OVER },
       spot: { x: 43, bottom: 15.5, height: 29 },
     },
-    { ...HALCYRA, has: { ...LENS, from: HANDED_OVER } },
+    // (A thing in hand is never mirrored: facing left, its handle turns.)
+    { ...HALCYRA, has: { ...LENS, tilt: 12, from: HANDED_OVER } },
     {
       who: "you",
       pose: "idle",
@@ -122,6 +123,8 @@ const obviously: ComicPanel = {
       facing: "right",
       noShadow: true,
       has: LENS,
+      // Head down, to the lens: it has no softer look than its own brow.
+      tilt: 7,
       spot: { x: 45, bottom: 7, height: 56 },
     },
   ],

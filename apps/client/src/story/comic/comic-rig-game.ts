@@ -234,7 +234,9 @@ export class ComicRigGame {
     if (!echo && !comes && !leaves && !turned) return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
-    return new WholeFigure(this.scene, middle - half, middle + half);
+    const whole = new WholeFigure(this.scene, middle - half, middle + half);
+    whole.misted = echo === "misted";
+    return whole;
   }
 
   /** Every pose's still picture, by its key. */

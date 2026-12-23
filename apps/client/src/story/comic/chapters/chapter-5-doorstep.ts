@@ -35,7 +35,8 @@ const dressed = (
 ): ComicActor => ({
   who,
   wears: `${who}-${wears}`,
-  echo: true,
+  // In front of Trinket's window and its marble.
+  echo: "misted",
   pose: "idle",
   facing: "down",
   beats: [{ at, pose: "jump" }],

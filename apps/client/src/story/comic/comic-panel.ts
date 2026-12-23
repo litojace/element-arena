@@ -15,6 +15,7 @@
 import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
 import { alphaAt, cameraOf } from "./comic-timing";
+import { mistOver } from "./echo-mist";
 import { BACKDROPS } from "./backdrops";
 import type { Backdrop } from "./backdrops/backdrop";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
@@ -69,6 +70,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     figure.dataset.pose = a.pose;
     figure.style.opacity = String(alphaAt(a, Infinity));
+    if (a.echo === "misted") mistOver(figure.getContext("2d")!);
     if (a.noShadow) figure.dataset.noShadow = "";
     if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);

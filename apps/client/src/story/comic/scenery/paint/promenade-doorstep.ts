@@ -2,6 +2,7 @@
  * A glasshouse's doorstep on the Promenade: its front filling the frame,
  * the door, the steps, and what stands under its windows.
  */
+import { FRAME } from "../vale-frame";
 import {
   castShade,
   clamp01,
@@ -26,17 +27,15 @@ import { inkAt } from "./promenade-view";
 
 const plain = (col: RGB) => col;
 /** Marble in full light, its veins nearly washed out. */
-const bright = (col: RGB) => mix(col, PROM.marbleLit, 0.42);
+export const bright = (col: RGB) => mix(col, PROM.marbleLit, 0.42);
 
 /** Whose doorstep: Madame Sunny's flowers, or Trinket's shiny things. */
 export type Doorstep = "sunny" | "trinket";
 const DOOR = { x: 1510, y: 118, w: 360, h: 624 } as const;
 
-/** A glasshouse's front filling the frame, its door, step and window box. */
-export const doorstep = (whose: Doorstep) => (c: Ctx) => {
-  const curtain = whose === "sunny" ? PROM.curtains[1] : PROM.curtains[3];
-  const { w, h } = { w: 3600, h: 900 };
-  // The pavement before the house.
+/** The marble pavement along a front that fills the frame, from its foot down. */
+export function pavement(c: Ctx) {
+  const { w, h } = FRAME;
   marbleBlock(c, 1.4, bright, {
     x: w / 2,
     y: h,
@@ -58,6 +57,13 @@ export const doorstep = (whose: Doorstep) => (c: Ctx) => {
     c.strokeStyle = css(PROM.gold);
     goldLine(c);
   }
+}
+
+/** A glasshouse's front filling the frame, its door, step and window box. */
+export const doorstep = (whose: Doorstep) => (c: Ctx) => {
+  const curtain = whose === "sunny" ? PROM.curtains[1] : PROM.curtains[3];
+  const { w } = FRAME;
+  pavement(c);
   front(c, curtain, w, whose === "trinket" ? SHOW_WINDOW : undefined);
   door(c, curtain, whose);
   if (whose === "sunny") {

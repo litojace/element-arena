@@ -273,6 +273,8 @@ const comeOn: ComicPanel = {
         { at: 2700, ms: 420, to: { x: -9, up: 0 }, leap: 5 },
         { at: 3500, ms: 1100, to: { x: 0 }, gait: "walk" },
       ],
+      // Head down: it is sorry, and has no softer look than its own brow.
+      tilt: 7,
       spot: { x: 63, bottom: 11, height: 38 },
     },
     {
