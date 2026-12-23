@@ -6,9 +6,10 @@
 import { overlap } from "../rooms/fits";
 import { onTrackOf, type Slot } from "../rooms/slots";
 import type { RoomMap } from "../rooms/types";
-import { behindFighters, mayRest } from "../sight";
-import { inTheAir, type Choices } from "./choices";
+import { behindFighters, mayRest, WELL_SEEN } from "../sight";
+import { freeFor, hiding, inTheAir, type Choices } from "./choices";
 import type { Life } from "./life";
+import { TOO_HIDDEN } from "./opening";
 import { inTheRow, onTrack, stoodBefore, TURNS_CLEAR } from "./ways";
 
 /** Between two places looked at, units. */
@@ -52,4 +53,20 @@ export function sittingPlace(
     least = Math.min(...open.map(far)),
     near = open.filter((s) => far(s) <= least + ANY_OF);
   return near[Math.floor(asked.random() * near.length)];
+}
+
+/**
+ * Off the track, for someone who has waited long to get by: whichever free
+ * place on the floor hides it least, be it half hidden. They take turns.
+ */
+export function outOfTheWay(asked: Choices, life: Life): Slot | undefined {
+  const { sight } = asked,
+    most = sight.fighters.length > 1 ? TOO_HIDDEN : WELL_SEEN;
+  return freeFor(asked, life, life.at)
+    .filter((s) => s.surface.kind === "floor" && mayRest(sight, s.box))
+    .map((slot) => ({ slot, hides: hiding(sight, slot) }))
+    .reduce<{ slot?: Slot; hides: number }>(
+      (a, b) => (b.hides < a.hides ? b : a),
+      { hides: most },
+    ).slot;
 }

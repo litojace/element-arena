@@ -21,22 +21,8 @@ import MEASURED from "../fixtures/den-sights.json";
 export const BODY_IDS = DEN_KEEPER_IDS.flatMap(bodiesOf);
 export const SIGHTS = MEASURED as unknown as Record<string, Sight>;
 export const STAGES = Object.keys(SIGHTS);
-const DEN = (process.env.DEN ?? "club") as keyof typeof ROOMS;
-export const room = ROOMS[DEN];
-/**
- * Where two fighters with wide heads leave clear floor for two or three of the
- * four who can only be on the floor: how much of the last is behind them.
- */
-const CROWDED: Partial<Record<keyof typeof ROOMS, Record<string, number>>> = {
-  cabin: { "667x375/2": 0.95 },
-  locker: { "667x375/2": 0.81 },
-  space: { "667x375/2": 0.85 },
-  tree: { "667x375/2": 0.78 },
-};
-/** The most of one at rest that a party's fighters may hide on this stage. */
-/** On a 4:3 screen that is so in every den. */
-export const mostHidden = (stage: string) =>
-  CROWDED[DEN]?.[stage] ?? (stage === "1024x768/2" ? 0.92 : 0.67);
+export type Den = keyof typeof ROOMS;
+export const DENS = Object.keys(ROOMS) as Den[];
 
 /** What someone sets out on: a trip, or a call on a friend and back. */
 export const tripOf = (h: Happening) =>
@@ -45,6 +31,18 @@ export const tripOf = (h: Happening) =>
     : h.kind === "meet" && h.call
       ? { id: h.call.id, legs: [h.call.there, h.call.back] }
       : undefined;
+
+/** Who does what in it, now. */
+export const actsIn = (h: Happening): { id: BodyId; does: string }[] =>
+  h.kind === "act"
+    ? [{ id: h.id, does: h.does }]
+    : h.kind === "meet"
+      ? [
+          { id: h.first, does: h.does[0] },
+          { id: h.second, does: h.does[1] },
+          // Whoever is called on answers when its caller is there.
+        ].filter(({ id }) => !h.call || id === h.call.id)
+      : [];
 
 /** Live `seconds` in steps of a quarter, a trip taking as long as its legs. */
 export function live(
@@ -75,12 +73,17 @@ export function live(
     each(now, happened);
   }
 }
-export const worldOn = (stage: string, seed = 7, pace?: Pace) =>
+/** The eight in a den, on one of the stages. */
+export const worldIn = (den: Den, stage: string, seed = 7, pace?: Pace) =>
   createWorld({
-    room,
+    room: ROOMS[den],
     ids: BODY_IDS,
     sight: SIGHTS[stage],
     random: rng(seed),
     now: 0,
     pace,
   });
+/** The den every player has. */
+export const CLUB = ROOMS.club;
+export const worldOn = (stage: string, seed?: number, pace?: Pace) =>
+  worldIn("club", stage, seed, pace);

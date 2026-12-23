@@ -11,7 +11,7 @@ import {
   type Stretch,
 } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { slotsOf } from "../../apps/client/src/story/den-keepers/rooms/slots";
-import { BODY_IDS, room } from "./helpers/den-lives";
+import { BODY_IDS, CLUB as room } from "./helpers/den-lives";
 
 /** From each fifth place to a few others, and one stroll out and back. */
 const trips = BODY_IDS.flatMap((id) => {

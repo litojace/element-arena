@@ -25,6 +25,8 @@ export interface Life {
   /** Where it is, or where it is going. */
   at: Slot;
   going: boolean;
+  /** At rest there since then. */
+  since: number;
   /** All it passes on its way, while it goes (./ways.ts). */
   sweep: readonly Box[];
   /** When it may choose another place; the longest due goes first. */
@@ -44,8 +46,13 @@ export interface Life {
   lately: string[];
   /** Where its tub or its cloud stands, if it has one to come home to. */
   home?: Slot;
-  /** Found more than half hidden as the den opened: it comes out first. */
-  hidden?: boolean;
+  /**
+   * It hasn't been out since the den opened: before those who have. "hidden"
+   * is more than half behind a fighter there, and first of all.
+   */
+  yet?: "out" | "hidden";
+  /** It sits in the way of one who has waited long: off the track with it. */
+  aside?: boolean;
   /** One tap too many: it goes far, and first. */
   upset: boolean;
   /** Drawn to someone, or away from it: where it goes next. */
@@ -80,6 +87,7 @@ export function newLife(id: BodyId, room: RoomMap, random: Random): Life {
     ) as Needs,
     at: slots[0],
     going: false,
+    since: 0,
     sweep: [],
     due: 0,
     waits: 0,

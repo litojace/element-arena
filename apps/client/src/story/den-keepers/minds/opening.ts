@@ -38,7 +38,7 @@ const hidden = (sight: Sight, slot: Slot) => {
   return (
     hides &&
     HIDDEN.atAll +
-      HIDDEN.whole * hides ** 4 +
+      HIDDEN.whole * hides ** 2 +
       HIDDEN.tooMuch * Math.max(0, hides - TOO_HIDDEN)
   );
 };

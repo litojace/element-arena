@@ -10,7 +10,7 @@ import { overlap } from "../rooms/fits";
 import { fromThere, type Slot } from "../rooms/slots";
 import type { RoomMap } from "../rooms/types";
 import { behindFighters, feetShow, mayRest, type Sight } from "../sight";
-import { ALONG, turnsIn } from "../moves/gaits";
+import { ALONG, SPEED, turnsIn } from "../moves/gaits";
 import type { Leg } from "../moves/paths";
 import { rideMs } from "../moves/ride";
 import type { BodyId } from "../who";
@@ -46,7 +46,7 @@ import {
 } from "./natures";
 import { firstPlaces, floorOnly, onTheFloor } from "./opening";
 import { PACES, type Pace } from "./paces";
-import { sittingPlace } from "./stops";
+import { outOfTheWay, sittingPlace } from "./stops";
 import { newBond, passes as passesBetween } from "./twins";
 import { inTheWay, onTrack, passes, strollOf, sweepOf, wayTo } from "./ways";
 import {
@@ -70,9 +70,17 @@ const VISIT = [7, 12] as const;
 /** Someone else is in its way: it looks again after this, ms. */
 const WAITS = 900;
 /** Kept waiting by others' comings and goings this long, it is next, ms. */
-const KEPT_MS = 20_000;
+const KEPT_MS = 12_000;
+/** Not for ever: then someone else has a turn, ms. */
+const GIVES_UP = 70_000;
+/** Who sits on the track lets one by who has waited so long, ms. */
+const SITS_ON = 8000;
 /** How long it waits for the place it is to have, ms. */
 const GOAL_MS = 40_000;
+/** So long one stays on the walkers' track with nowhere else to go, ms. */
+const STRETCHES_MS = 50_000;
+/** Whoever opened hidden does nothing else till it is out, or so long, ms. */
+const COMES_OUT = 3000;
 /** What one does when another does something: this much later, ms. */
 const TAKES_IT_IN = 600;
 /** The same one doesn't light up, or start, again for so long, ms. */
@@ -114,6 +122,13 @@ export interface WorldAsked {
   /** How much goes on at once. */
   pace?: Pace;
 }
+const speedOf = (id: BodyId) => SPEED[id][ALONG[id]] ?? 0;
+/** The slowest keeps the way from everyone for a minute: last of the first. */
+const SLOW = 30;
+const rank = ({ id, yet }: Life) =>
+  !yet ? 3 : yet === "hidden" ? 0 : speedOf(id) < SLOW ? 2 : 1;
+/** Whose turn it is to go: first those who haven't yet, then the longest due. */
+const inTurn = (a: Life, b: Life) => rank(a) - rank(b) || a.due - b.due;
 /** Those the player's fighter turns the heads of. */
 const LOOKERS = 2;
 
@@ -164,17 +179,25 @@ export function createWorld({
     lives.length = 0;
     for (const [life, slot] of at) {
       life.at = slot;
+      life.since = now;
       life.slots = fromThere(life.slots, slot);
       if (HABITS[life.id].seat) life.home = slot;
       stay(life, now);
       // Not all at once: the first sets out after a few seconds.
-      life.hidden = hiddenHalf(slot);
-      life.due = life.hidden
-        ? now + 1000 + random() * 1500
-        : now + 3000 + random() * (life.due - now);
+      life.yet = hiddenHalf(slot) ? "hidden" : "out";
+      life.due = now + 3000 + random() * (life.due - now);
       life.stirs = now + 600 + random() * 3400;
       lives.push(life);
     }
+    // The quickest of the hidden first: the snail would keep them all in.
+    lives
+      .filter((l) => l.yet === "hidden")
+      .sort((a, b) => speedOf(b.id) - speedOf(a.id))
+      .forEach((l, i) => {
+        l.due = now + 1000 + i * 700 + random() * 500;
+        // In the middle of nothing then.
+        l.stirs = l.due + COMES_OUT;
+      });
   }
   settle(now);
 
@@ -197,7 +220,8 @@ export function createWorld({
       going: true,
       sweep,
       upset: false,
-      hidden: false,
+      yet: undefined,
+      aside: false,
     });
     life.pull = undefined;
     if (scoots) life.home = to;
@@ -238,6 +262,8 @@ export function createWorld({
         who = find(r.who);
       if (!who || who.going || Math.abs(who.at.x - by.at.x) > r.within)
         continue;
+      // It is on its way out into view.
+      if (who.yet === "hidden") continue;
       if (fresh(r.who, now))
         who.cues.push({ does: r.answers, at: now + TAKES_IT_IN, x: by.at.x });
     }
@@ -293,9 +319,11 @@ export function createWorld({
     // Every place of its own is taken: it moves along, out of others' way.
     const along = sits && onTrack(life.at) && sittingPlace(asked, room, life);
     if (along) return goes(along);
-    // Up and down there it would only be in everyone's way.
-    if (sits && onTrack(life.at)) {
-      stay(life, now);
+    const aside = life.aside && onTrack(life.at) && outOfTheWay(asked, life);
+    if (aside) return goes(aside);
+    // Up and down there it is in everyone's way: only now and then.
+    if (sits && onTrack(life.at) && now - life.since < STRETCHES_MS) {
+      life.waits = now + WAITS;
       return undefined;
     }
     const out = strollOf(asked, room, life);
@@ -409,17 +437,25 @@ export function createWorld({
 
   /**
    * The one on foot who has waited longest for a free way: nobody else on
-   * foot sets out before it, and whoever sits on the way moves on.
+   * foot sets out before it, be it in the middle of something, and whoever
+   * sits on the way moves on.
    */
   function keptWaiting(now: number) {
     const [first] = lives
-      .filter((l) => ALONG[l.id] !== "fly" && isFree(l, now))
-      .filter((l) => now - l.due > (l.hidden ? 0 : KEPT_MS))
-      .sort((a, b) => a.due - b.due);
-    if (first)
-      for (const l of lives)
-        if (l !== first && onTrack(l.at) && isFree(l, now))
-          l.due = Math.min(l.due, now);
+      .filter((l) => ALONG[l.id] !== "fly" && !l.going)
+      .filter((l) => now - l.due > (l.yet === "hidden" ? 0 : KEPT_MS))
+      .sort(inTurn);
+    if (!first) return undefined;
+    // There is no way for it now: the others needn't wait any longer.
+    if (now - first.due > KEPT_MS + GIVES_UP) {
+      stay(first, now);
+      return undefined;
+    }
+    for (const l of lives)
+      if (l !== first && onTrack(l.at) && isFree(l, now)) {
+        l.due = Math.min(l.due, now);
+        l.aside = now - l.since > SITS_ON && now - first.due > SITS_ON;
+      }
     return first;
   }
 
@@ -461,7 +497,7 @@ export function createWorld({
             now >= Math.max(l.due, l.waits) &&
             !cueSoon(l, now),
         )
-        .sort((a, b) => Number(b.upset) - Number(a.upset) || a.due - b.due);
+        .sort((a, b) => Number(b.upset) - Number(a.upset) || inTurn(a, b));
       for (const life of waiting) {
         if (full(now, life)) break;
         const go = setOut(life, now);
@@ -482,7 +518,7 @@ export function createWorld({
     /** It has arrived: it settles, and turns to what is at hand. */
     arrived(id: BodyId, now: number): Happening | undefined {
       const life = lifeOf(id);
-      Object.assign(life, { going: false, sweep: [], busy: now });
+      Object.assign(life, { going: false, sweep: [], busy: now, since: now });
       life.stirs = now + 500 + random() * 1500;
       stay(life, now);
       const { sits } = NATURES[id];

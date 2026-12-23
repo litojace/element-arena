@@ -1,0 +1,15 @@
+// All that must be so in every den, on every stage the Lobby has shown.
+import type { Den } from "../den-lives";
+import { neverStill } from "./doings";
+import { getAbout } from "./minds";
+import { opensWell } from "./openings";
+import { drawnInOrder } from "./order";
+import { livesAtEveryPace } from "./paces";
+
+export function livesIn(den: Den) {
+  opensWell(den);
+  getAbout(den);
+  neverStill(den);
+  drawnInOrder(den);
+  livesAtEveryPace(den);
+}

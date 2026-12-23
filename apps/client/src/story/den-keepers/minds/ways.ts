@@ -39,6 +39,8 @@ const TURNS_AT = [110, 44] as const;
 const TURNS_APART = 10;
 /** A stroll turns round with at least so much of it in sight. */
 const HALF = 0.5;
+/** So much of it behind a sleeper as it turns, rather than wait for a sitter. */
+export const MOSTLY_CLEAR = 0.35;
 /** At most this much behind a fighter as it turns: a packed party's gaps. */
 export const SEEN_TURNING = 0.6;
 /** So much of it behind whoever rests there as it turns, but in a crowd. */
@@ -118,10 +120,13 @@ export function strollOf(
   const { sight, random } = asked,
     walks = onFoot(life),
     places = walks
-      ? thisSide(asked.lives, life, onItsTrack(room, life))
+      ? onItsTrack(room, life)
       : freeFor(asked, life, life.at, 15, life.turns),
     away = (s: Slot) => Math.abs(s.x - life.at.x),
-    shown = seenAt(sight, places, behindFighters(sight, life.at.box) > HALF),
+    shown =
+      behindFighters(sight, life.at.box) > HALF
+        ? rightOut(sight, places, away)
+        : seenAt(sight, places, SEEN_TURNING),
     turns = within(
       STROLL,
       walks ? wellClear(asked, life, shown, away) : inSight(sight, shown),
@@ -132,23 +137,35 @@ export function strollOf(
   const out = wayTo(asked, room, life, turn);
   return [...out, ...backAgain(out)];
 }
-/** Those it gets to without passing anyone who sits on the track; if any. */
+/** Those it gets to without passing anyone who sits on the track. */
 function thisSide(lives: readonly Life[], life: Life, places: readonly Slot[]) {
-  const sitters = lives.filter((l) => l !== life && !l.going && onTrack(l.at)),
-    clear = places.filter((s) => {
-      const half = (s.box[2] - s.box[0]) / 2 + ROOM,
-        from = Math.min(s.x, life.at.x) - half,
-        to = Math.max(s.x, life.at.x) + half;
-      return sitters.every(({ at }) => at.box[2] < from || at.box[0] > to);
-    });
-  return clear.length ? clear : places;
+  const sitters = lives.filter((l) => l !== life && !l.going && onTrack(l.at));
+  return places.filter((s) => {
+    const half = (s.box[2] - s.box[0]) / 2 + ROOM,
+      from = Math.min(s.x, life.at.x) - half,
+      to = Math.max(s.x, life.at.x) + half;
+    return sitters.every(({ at }) => at.box[2] < from || at.box[0] > to);
+  });
 }
-/** Where it shows as it turns; whoever is hidden comes right out, if it can. */
-function seenAt(sight: Sight, places: readonly Slot[], hides: boolean) {
-  const shows = (most: number) =>
-      places.filter((s) => behindFighters(sight, s.box) <= most),
-    out = hides ? shows(WELL_SEEN) : [];
-  return out.length ? out : shows(SEEN_TURNING);
+/** Where at most so much of it is behind a fighter as it turns. */
+const seenAt = (sight: Sight, places: readonly Slot[], most: number) =>
+  places.filter((s) => behindFighters(sight, s.box) <= most);
+/**
+ * Whoever is hidden comes right out, where that isn't half the room away; the
+ * nearest such places, for it is in the way of others who are hidden too.
+ */
+function rightOut(
+  sight: Sight,
+  places: readonly Slot[],
+  away: (s: Slot) => number,
+) {
+  const near = seenAt(sight, places, WELL_SEEN).filter(
+      (s) => away(s) < STROLL && mayRest(sight, s.box),
+    ),
+    least = Math.min(...near.map(away));
+  return near.length
+    ? near.filter((s) => away(s) <= least + ANY_OF)
+    : seenAt(sight, places, SEEN_TURNING);
 }
 /** How much of a body those at rest on the floor stand before, side to side. */
 export const stoodBefore = (box: Box, resting: readonly Box[]) =>
@@ -162,6 +179,8 @@ export const stoodBefore = (box: Box, resting: readonly Box[]) =>
 /**
  * Where nobody at rest is before it as it turns, if such a place is not too
  * far: a proper walk away, or else nearer; then where they hide least of it.
+ * On this side of whoever sits on the track, if there is one: past it, it
+ * would wait for them to go.
  */
 function wellClear(
   { lives, sight }: Choices,
@@ -180,11 +199,13 @@ function wellClear(
           some.filter((s) => away(s) > least),
         ),
       ).find((some) => some.length) ?? [],
-    open = walked(clear);
-  if (open.length) return open;
-  const any = walked(places),
+    freely = thisSide(lives, life, places),
+    open = [clear.filter((s) => freely.includes(s)), freely, clear]
+      .map(walked)
+      .find((some) => some.some((s) => behind(s) <= MOSTLY_CLEAR)),
+    any = open ?? walked(places),
     least = Math.min(...any.map(behind));
-  return any.filter((s) => behind(s) <= least + 0.1);
+  return any.filter((s) => behind(s) <= Math.max(TURNS_CLEAR, least + 0.1));
 }
 /** So much further than the nearest is as good: not one spot every time. */
 const ANY_OF = 90;

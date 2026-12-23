@@ -141,6 +141,42 @@ export const lumiwick: KeeperHabit = {
         ]),
       ],
     },
+    /** A draught: the flame all but goes out, and stands up again. */
+    flickers: {
+      moves: [
+        flame(2100, [
+          [0.12, 0.7],
+          [0.22, 1.1],
+          [0.4, 0.4],
+          [0.56, 0.5],
+          [0.72, 1.9],
+          [0.86, 1.2],
+        ]),
+        lit(2100, [
+          [0.2, 0.3],
+          [0.45, 0.05],
+          [0.72, 0.95],
+        ]),
+        streams(1500, 12),
+      ],
+    },
+    /** To and fro as if it hung on a hook, slower and slower. */
+    sways: {
+      moves: [
+        move(
+          WHOLE,
+          2600,
+          [
+            [0.16, { turn: -8 }],
+            [0.4, { turn: 7 }],
+            [0.62, { turn: -4 }],
+            [0.82, { turn: 2 }],
+          ],
+          { about: [0, -78] },
+        ),
+        streams(2600, 16, 80),
+      ],
+    },
     /** Up on a breath of air, and down like a leaf. */
     drifts: {
       reach: { side: 14, up: 24 },

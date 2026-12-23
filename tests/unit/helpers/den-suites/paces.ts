@@ -5,23 +5,30 @@ import { describe, expect, it } from "vitest";
 import {
   lasts,
   momentsOf,
-} from "../../apps/client/src/story/den-keepers/habits";
+} from "../../../../apps/client/src/story/den-keepers/habits";
 import {
   PACES,
   type Pace,
-} from "../../apps/client/src/story/den-keepers/minds/paces";
-import { rideMs } from "../../apps/client/src/story/den-keepers/moves/ride";
-import { restingView } from "../../apps/client/src/story/den-keepers/rooms/slots";
-import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
-import { BODY_IDS, live, STAGES, tripOf, worldOn } from "./helpers/den-lives";
+} from "../../../../apps/client/src/story/den-keepers/minds/paces";
+import { rideMs } from "../../../../apps/client/src/story/den-keepers/moves/ride";
+import { restingView } from "../../../../apps/client/src/story/den-keepers/rooms/slots";
+import type { BodyId } from "../../../../apps/client/src/story/den-keepers/who";
+import {
+  BODY_IDS,
+  live,
+  STAGES,
+  tripOf,
+  worldIn,
+  type Den,
+} from "../den-lives";
 
 const MINUTES = 5;
 /** Calm, a trip is a fade out and one in (puppet.ts). */
 const tripMs = (pace: Pace) => (pace === "calm" ? () => 850 : rideMs);
 
 /** How many did something at once, at most, and what each did. */
-function lived(stage: string, pace: Pace) {
-  const world = worldOn(stage, 11, pace),
+function lived(den: Den, stage: string, pace: Pace) {
+  const world = worldIn(den, stage, 11, pace),
     until = new Map<BodyId, number>(),
     did = new Map<BodyId, number>();
   let most = 0;
@@ -48,15 +55,17 @@ function lived(stage: string, pace: Pace) {
   return { most, did };
 }
 
-describe.each(STAGES)("on the stage %s", (stage) => {
-  it.each(["light", "calm"] as const)(
-    "%s: fewer at once, and every one of them still lives",
-    (pace) => {
-      const { most, did } = lived(stage, pace);
-      expect(most).toBeLessThanOrEqual(PACES[pace].acts);
-      // At least once a minute or so, each of them.
-      for (const id of BODY_IDS)
-        expect(did.get(id) ?? 0, id).toBeGreaterThanOrEqual(MINUTES - 1);
-    },
-  );
-});
+export function livesAtEveryPace(den: Den) {
+  describe.each(STAGES)("on the stage %s", (stage) => {
+    it.each(["light", "calm"] as const)(
+      "%s: fewer at once, and every one of them still lives",
+      (pace) => {
+        const { most, did } = lived(den, stage, pace);
+        expect(most).toBeLessThanOrEqual(PACES[pace].acts);
+        // At least once a minute or so, each of them.
+        for (const id of BODY_IDS)
+          expect(did.get(id) ?? 0, id).toBeGreaterThanOrEqual(MINUTES - 1);
+      },
+    );
+  });
+}
