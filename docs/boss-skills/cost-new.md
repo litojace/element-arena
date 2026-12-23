@@ -169,11 +169,24 @@ ceilings. Its dark is one still picture over the court (High and Medium; none at
 Low). A new chapter has nothing to be compared with today. Falling Stars is at
 the 0.15 of the other attacks for the moment it lands.
 
-Dream Tide's numbers are its front: a picture a billow, all the way round the
-court, where shapes stood that no column counted. They put it over the 0.15 and
-0.08 of an ordinary attack, but its flat color is under today's, and it is time
-that decides (`scripts/boss-skills/frame-time.ts`, today's body, one raider, the
-heaviest second): 13.3 → 13.6 ms a frame at Low, 14.1 → 15.3 at High.
+**Dream Tide is an exception to the 0.15 and 0.08 of an ordinary attack** (the
+LEAD, 23 Dec), held to what it measures: 0.26 at High, 0.25 at Medium and 0.14
+at Low. Its cover is its front: a picture a billow, all the way round the court,
+where today's has shapes that no column counted, and its flat color goes down
+(0.94 → 0.89). The condition is its time
+(`scripts/boss-skills/frame-time.ts`, today's body, ms a frame, **today → new**):
+
+| Dream Tide                              | On average  | Heaviest second |
+| --------------------------------------- | ----------- | --------------- |
+| One raider, Low                         | 14.3 → 15.2 | 16.0 → 16.3     |
+| Four raiders, Low, the storm's seconds  | 53.0 → 53.2 | 55.3 → 55.5     |
+| The same, an earlier run                | 54.5 → 55.2 | 57.8 → 60.3     |
+| Four raiders, High, the storm's seconds | 69.5 → 73.8 | 71.5 → 75.8     |
+
+One raider at High: 17 → 19 ms at most in any half second, and 12 → 15 while it
+drains away. Four raiders cast all the time in that recording, far more than in
+a fight: most of those 53 ms are their own skills, today as after. No test holds
+these limits yet: `effect-budget.spec.ts` plays the champions only.
 
 The Lullaby's stave is as wide as what hits: the server hits from 22 px inside
 each ring to 22 px outside of it (`SOMNARA.lullaby.width`, `raid-somnara.ts`),
@@ -228,6 +241,11 @@ these numbers.
 Flame Ring is the signature, and by far the most over today's number. Its flames
 and their light shrink as the ring spreads, or it would cover twice as much when
 wide. At Low it keeps the ring and small flames only.
+
+Its time (ms a frame, one raider, today's body, the heaviest second, **today →
+new**): 13.9 → 15.0 at High, 13.1 → 13.0 at Low. High was a fifth over today
+until 23 Dec: the bands on the floor and its embers were cut into many more
+pieces than show, on screen and off (`kit/band.ts`, `lumiwick/ring-show.ts`).
 
 At Low every attack is at 0.08 or under. Dive Bomb and Bound Wicks sit right at
 it (0.079 and 0.081): the one for a moment as it lands in its crown, before it

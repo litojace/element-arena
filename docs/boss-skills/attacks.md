@@ -149,7 +149,7 @@ Built on Chapter 6's branch: its braziers and new Ember Rain stay as they are.
 
 ## One question for all bosses: judged at the body, drawn on the floor
 
-Not changed in this work; for the owner or the LEAD to decide.
+Not changed in this work.
 
 A raider's place in the rules is the middle of its body. Its feet, and the ring
 under it, are drawn 21 px lower (`WORLD_ART.fighterFeet`), so what a player
@@ -176,7 +176,8 @@ What could be done, the smallest first:
 3. Draw the safe ring where the feet have to be (21 px lower than now). No rule
    changes, but the ring leaves the thing it belongs to (a pool, a brazier).
 
-The first is the one to take, as its own change with its own tests.
+The first is the one taken, as its own change with its own tests: branch
+`claude/raid-safe-rings`, `docs/raid-safe-places.md` there.
 
 ## The pilot: two bosses, two attacks each
 
