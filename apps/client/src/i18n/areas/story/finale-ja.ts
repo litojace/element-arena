@@ -156,7 +156,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.oneEach": "みんなで鳴らそう！ひとり一音！",
   "story.finale.leaveAGap": "…で、ひとつ空けておく。",
   "story.finale.walkItThrough":
-    "おまえだ。われら全員と踊っただろう。一音ずつ、一緒に歩いてやれ。",
+    "おまえだ。われら全員と手合わせしただろう。一音ずつ、一緒に歩いてやれ。",
   "story.finale.itsShy": "…はずかしがってる。",
   "story.finale.nobodyLook": "誰も見るでない！王の命令である！",
   "story.finale.stageFright": "あがってるのよ、ダーリン。誰にでもあることよ。",

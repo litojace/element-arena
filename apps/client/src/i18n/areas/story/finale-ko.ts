@@ -144,7 +144,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.oneEach": "다 같이 하자! 한 음씩!",
   "story.finale.leaveAGap": "…그리고 한 자리 비워 두자.",
   "story.finale.walkItThrough":
-    "너. 우리 모두와 춤춰 봤지. 한 음씩, 같이 걸어 줘라.",
+    "너. 우리 모두와 대련해 봤지. 한 음씩, 같이 걸어 줘라.",
   "story.finale.itsShy": "…부끄러운가 봐.",
   "story.finale.nobodyLook": "아무도 보지 마라! 왕실의 명이다!",
   "story.finale.stageFright": "무대 공포증이에요, 자기. 다들 겪어 봤죠.",

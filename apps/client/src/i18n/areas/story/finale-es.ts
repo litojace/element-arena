@@ -152,7 +152,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.oneEach": "¡TOCAMOS TODOS! ¡UNA NOTA POR CABEZA!",
   "story.finale.leaveAGap": "…Y dejamos un hueco.",
   "story.finale.walkItThrough":
-    "Tú. Ya bailaste con los siete. Acompáñalo nota por nota.",
+    "Tú. Ya te mediste con los siete. Acompáñalo nota por nota.",
   "story.finale.itsShy": "…Le da vergüenza.",
   "story.finale.nobodyLook": "¡QUE NADIE MIRE! ¡Por orden de la Corona!",
   "story.finale.stageFright": "Pánico escénico, cariño. A todos nos ha pasado.",
