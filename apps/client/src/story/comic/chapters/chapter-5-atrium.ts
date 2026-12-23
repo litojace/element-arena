@@ -49,16 +49,16 @@ const atTheDoors = (up: number, x: readonly number[]): ComicActor[] => [
 const sirGleam: ComicPanel = {
   backdrop: "atrium-doors",
   width: 1,
-  ms: 6400,
+  ms: 7200,
   camera: {
-    // The two of them alone, until it says who it means.
-    from: { x: 45, y: -41, zoom: 1.95 },
+    // It halts a palm; then the four of you, where it isn't looking.
+    from: { x: 62, y: -60, zoom: 2.25 },
     to: { x: 0, y: -1, zoom: 1.03 },
-    at: 2300,
-    ms: 1300,
+    at: 1300,
+    ms: 1200,
   },
   actors: [
-    { ...GLEAM, beats: [{ at: 700, pose: "jump" }] },
+    { ...GLEAM, beats: [{ at: 500, pose: "jump" }] },
     ...atTheDoors(12, [50, 63, 77, 91]),
   ],
   bubbles: [
@@ -68,7 +68,7 @@ const sirGleam: ComicPanel = {
       left: 4,
       right: 34,
       top: 4,
-      at: 900,
+      at: 2300,
     },
     {
       who: "lumoth",
@@ -76,7 +76,7 @@ const sirGleam: ComicPanel = {
       left: 68,
       right: 2,
       top: 26,
-      at: 4100,
+      at: 4900,
     },
   ],
 };
