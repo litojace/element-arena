@@ -2,7 +2,7 @@ import type { ArenaId, MutatorId } from "./index.js";
 export const ARCADE_EVENTS = {
   "crown-chase": {
     name: "Crown Chase",
-    text: "Chase the moving hill. Hold it uncontested for 18 seconds, or knock out the other side.",
+    text: "Chase the moving gold circle. Hold it uncontested for 18 seconds, or knock out the other side.",
     tip: "The gold circle moves every 15 seconds. Get there first and protect your space.",
     color: "#ffd991",
     mutators: ["crown", "quick", "orbs"] as MutatorId[],

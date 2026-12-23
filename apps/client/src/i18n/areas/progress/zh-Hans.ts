@@ -23,8 +23,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.swap": "换成单人任务：{mission}",
   "progress.missions.change": "更换这个任务：{mission}",
   "progress.missions.howTo": "完成方法：{mission}",
-  "progress.missions.saveNote":
-    "打完对战或团本才会保存进度哦。单人测试模式不算。",
+  "progress.missions.saveNote": "打完对战或团本才会保存进度哦。单人练习不算。",
   "progress.missions.rowLabel": "{mission}：{n}/{target}。查看完成方法",
   "progress.missions.progress": "{mission}进度",
   "progress.missions.withOthers": "需组队",
@@ -33,23 +32,23 @@ const lines: Lines<typeof progress> = {
   "progress.missions.streakDays.other": "{n}天",
   "progress.missions.streakLabel": "已连续{lit}/{days}天，冲刺+{bonus}连续奖励",
   "progress.missions.sum": "已完成{count} · 全部{total}个：{price}",
-  "progress.missions.sumAll": "已完成{count} · {total}个全部已发放{price}",
+  "progress.missions.sumAll": "已完成{count} · 全部{total}个已到账{price}",
   "progress.missions.changesLeft.one": "还能换{n}次",
   "progress.missions.changesLeft.other": "还能换{n}次",
   "progress.missions.caps":
     "今日金币：团本通关{raids}/{raidCap}次有奖励，玩家对战{pvp}/{pvpCap}场有奖励。人机对战也计入任务；只有快速匹配里人机替补时才给金币（每胜+{win}，每天最多{cap}胜）。",
   "progress.missions.pay":
-    "任务一完成，金币和XP立刻到账。每天做完全部{total}个：第{days}天额外+{bonus}。",
+    "任务一完成，金币和XP立刻到账。每天做完全部{total}个，连续到第{days}天额外+{bonus}。",
   "progress.missions.payAllDone":
-    "今天全部搞定，太强啦！任务一完成，金币和XP立刻到账。每天做完全部{total}个：第{days}天额外+{bonus}。",
+    "今天全部搞定，太强啦！任务一完成，金币和XP立刻到账。每天做完全部{total}个，连续到第{days}天额外+{bonus}。",
   "progress.missions.changes.one": "每天可免费更换{n}个任务；更换后进度清零。",
   "progress.missions.changes.other":
     "每天可免费更换{n}个任务；更换后进度清零。",
   "progress.missions.together":
-    "标着需组队的任务要和朋友一起做：可以换成一个人就能完成的。",
+    "标着「需组队」的任务要和朋友一起做。一个人玩？换成单人就能完成的任务吧。",
   "progress.missions.tapHint": "点一下任务，看看怎么完成～",
   "progress.missions.empty.title": "还没有任务",
-  "progress.missions.empty.text": "服务器第一次回应时，今天的任务就会到啦。",
+  "progress.missions.empty.text": "等服务器一响应，今天的任务就会到啦。",
   "progress.missions.loading.title": "任务加载中",
   "progress.missions.loading.text": "稍等一下哦…",
   "progress.missions.problem.title": "任务暂时打不开",
@@ -108,31 +107,31 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.pvp-wins":
     "在没有人机的房间里，完整赢下与其他玩家的对战。对战至少要持续20秒；赢人机和团本通关都不算。",
   "progress.missionHelp.skill-uses":
-    "在对战或团本中释放1–4号技能。成功释放（包括大招）会跨局累计。普通攻击不算。",
+    "在对战或团本中释放1–4号技能。每次成功释放都算，大招也算，可以跨场累计。普通攻击不算。",
   "progress.missionHelp.ults":
-    "攒满大招能量，然后在对战或团本中释放4号技能。可以跨多局累计，直到达成目标。EX技能不算大招。",
+    "攒满大招能量，然后在对战或团本中释放4号技能。可以跨场累计，直到达成目标。EX技能不算大招。",
   "progress.missionHelp.raid-clear":
     "选择首领团本并击败首领。单人和组队通关都算，失败不算。",
   "progress.missionHelp.raid-clear.as":
     "选择首领团本，用{champions}击败首领。单人和组队通关都算，失败不算。",
   "progress.missionHelp.revives":
-    "和队友一起打团本。站在倒地队友身边，填满他的复活条。每次你参与完成的复活都算，即使其他队友也帮了忙。单人自我复活不算。",
+    "和队友一起打团本。站在倒地队友身边，填满 TA 的复活条。每次你参与完成的复活都算，即使其他队友也帮了忙。单人自我复活不算。",
   "progress.missionHelp.raid-peril3":
     "选择首领团本并击败首领。单人或组队通关都算。",
   "progress.missionHelp.raid-flawless":
-    "整场团本中队伍里没有任何人倒地，并击败首领。单人也能完成。受伤没关系，但倒地后被复活不能恢复完美记录。",
+    "从头到尾没有任何人倒地，并击败首领。单人也能完成。受伤没关系；但只要有人倒过地，就算复活了也不算。",
   "progress.missionHelp.feat":
-    "赢下团本，同时完成该首领的特殊挑战。下面的挑战必须在同一次挑战内完成。",
+    "赢下团本，并完成这个首领的专属壮举。下面的条件要在同一场里达成。",
   "progress.missionHelp.hard-bot-win":
-    "点「开打」，在「单人」页签的「人机」卡片上点「困难」，完整赢下对战。打完的对战不限时长都算。简单和普通人机不算。",
+    "点「开打」，在「单人」页签的「人机」卡片上点「困难」，完整赢下对战。只要打完，打多久都算。简单和普通人机不算。",
   "progress.missionHelp.wins-with":
     "选择{champions}，然后赢下一场与人机或其他玩家的对战。人机对战没有最短时长要求；玩家对战至少要持续20秒。团本通关不算。",
   "progress.missionHelp.teams-unharmed":
-    "完整赢下一场2v2组队对战，且你的英雄在任何回合都没被击倒。队友被击倒没关系。人机对战没有最短时长要求；玩家对战至少要持续20秒。",
+    "完整赢下一场2v2组队对战，且你的英雄在任何一局都没被击倒。队友被击倒没关系。人机对战没有最短时长要求；玩家对战至少要持续20秒。",
   "progress.missionHelp.bot-wins":
-    "点「开打」，在「单人」页签的「人机」卡片上点「简单」「普通」或「困难」，完整赢下对战。打完的对战不限时长都算。赢玩家不计入这个任务。",
+    "点「开打」，在「单人」页签的「人机」卡片上点「简单」「普通」或「困难」，完整赢下对战。只要打完，打多久都算。赢玩家不计入这个任务。",
   "progress.missionHelp.minutes":
-    "打完对战或团本。已完成对局的战斗时间会累计，短局剩下的秒数也算；进度按整分钟显示。菜单里的时间不算。不需要一局内达成目标。",
+    "打完对战或团本。已完成对局的战斗时间会累计，短局剩下的秒数也算；进度按整分钟显示。菜单里的时间不算。不用一场就达成目标。",
   "progress.missionHelp.raid-play":
     "打完一次团本：击败首领，或者打到失败结算。失败的话至少要持续20秒才算。中途退出不算。",
   "progress.missionHelp.raid-solo":
@@ -173,7 +172,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.tier.itemLabel": "第{tier}阶：{name}，{state}",
   "progress.journey.slot.frame": "头像框",
   "progress.journey.slot.aura": "光环",
-  "progress.journey.slot.victory": "终结特效",
+  "progress.journey.slot.victory": "胜利特效",
   "progress.journey.slot.entrance": "登场",
   "progress.journey.goal.paid": "已发放 · +{xp}赛季XP",
   "progress.journey.goal.xp": "+{xp}赛季XP",
@@ -197,7 +196,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.goalXpEach": "每个+{xp} XP",
   "progress.journey.resetsIn": "{time}后重置",
   "progress.journey.seasonNote":
-    "账号获得的所有XP也会推进本赛季。奖励自动到账；获得的外观永久归你。回归主题的重复外观会换成100金币。",
+    "你获得的所有账号XP都会计入本赛季。奖励自动到账；获得的外观永久归你。往期主题回归时，重复的外观会换成100金币。",
   "progress.journey.prize.earned": "✓ 已达成",
   "progress.journey.prize.title": "称号",
   "progress.journey.prize.reward": "奖励",
@@ -205,7 +204,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.levelRewards": "等级奖励",
   "progress.journey.howToEarn": "怎么获得XP",
   "progress.journey.earn.xp":
-    "和玩家对战：赢{win} XP，输{loss} XP（大乱斗赢过一局但输了：{ffa} XP）。AI对战：{bot} XP。团本通关：按Boss星级{one} / {two} / {three} XP，每天前{full}次之后减半。团本挑战每打到一个阶段得{phase} XP。每日任务+50 XP。每日火花：每天最先获得的{spark} XP翻倍。",
+    "和玩家对战：赢{win} XP，输{loss} XP（混战赢过一局但输了：{ffa} XP）。人机对战：{bot} XP。团本通关：按首领星级{one} / {two} / {three} XP，每天前{full}次之后减半。团本挑战每打到一个阶段得{phase} XP。每日任务+50 XP。每日火花：每天最先获得的{spark} XP翻倍。",
   "progress.journey.earn.rules":
     "结算需要至少20秒的游戏时间并实际参与。练习和中途放弃的对战没有XP。奖励自动到账。",
   "progress.journey.levelsNote":
@@ -215,25 +214,25 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "抬头看天",
   "progress.journey.arcade.motto.ultimate-overload": "大招拉满",
   "progress.journey.arcade.crown-chase.text":
-    "追逐会移动的山丘。无人争夺地守住18秒，或者击倒对面。",
+    "金圈会移动，追着它跑！没人来抢时守满18秒，或者击倒对面。",
   "progress.journey.arcade.crown-chase.tip":
     "金圈每15秒移动一次。抢先到位，守好你的地盘。",
   "progress.journey.arcade.meteor-mayhem.text":
-    "在流星雨下开打。每次撞击前都有标记圈提醒你。",
+    "在流星雨下开打。每颗流星砸下来之前，地上都会亮圈提醒你。",
   "progress.journey.arcade.meteor-mayhem.tip":
-    "离开红圈。陨石谁都砸，利用它给对手施压。",
+    "离开红圈。流星谁都砸，利用它给对手施压。",
   "progress.journey.arcade.ultimate-overload.text":
-    "大招充能快四倍。能量球和短回合让节奏一直高能。",
+    "大招充能快四倍。能量球加上短局，节奏一直很紧。",
   "progress.journey.arcade.ultimate-overload.tip":
     "双方大招都会更多。留着冲刺躲大招。",
   "progress.journey.arcade.move": "轮到你出手",
   "progress.journey.arcade.way": "想怎么玩就怎么玩",
   "progress.journey.arcade.wayText":
-    "挑战AI对手、分享私人1v1房间码，或者叫上三个朋友打2v2。街机可获得XP和每周目标进度。PvP积分单独计算。",
+    "挑战人机、分享私人1v1房间码，或者叫上三个朋友打2v2。街机可获得XP和每周目标进度。PvP积分单独计算。",
   "progress.journey.arcade.footNote": "可获得XP和每周目标进度",
   "progress.journey.arcade.duel": "私人1v1",
   "progress.journey.arcade.teams": "私人2v2",
-  "progress.journey.arcade.bot": "对战AI",
+  "progress.journey.arcade.bot": "人机对战",
   "progress.journey.source.season": "赛季第{tier}阶",
   "progress.journey.source.earlier": "往期赛季",
   "progress.journey.preview.yourLevel": "你的等级",
@@ -250,7 +249,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "怎么获得",
   "progress.journey.preview.titleWhat": "显示在你名字下方的称号",
   "progress.journey.preview.titleWhere": "在哪佩戴",
-  "progress.journey.preview.titleWhereText": "获得后在你的个人资料里",
+  "progress.journey.preview.titleWhereText": "获得后显示在玩家名片上",
   "progress.journey.state.wearing": "使用中",
   "progress.journey.state.owned": "已收藏",
   "progress.journey.state.claimable": "已达成 · 即将到账",

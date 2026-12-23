@@ -50,6 +50,12 @@
   padding-top: 0.35em;
   margin-top: -0.35em;
 }
+/* A dialog's heading in its toolbar (dialog.ts): the hook of Ổ in "Tổ đội
+   của bạn" stood 5 px over the cut box at 667 px. */
+:root[data-ui="poster"]:lang(vi) .dialog-toolbar h2.dialog-heading {
+  padding-top: 0.55em;
+  margin-top: -0.55em;
+}
 /* Archivo words at their roomier lines: ~0.15 em. */
 :root[data-ui="poster"]:lang(vi)
   :is(.fit-slot small, .room-banner-line, .pf-mini-row > *) {
@@ -111,6 +117,14 @@
   ) {
   padding-top: 0.35em;
   margin-top: -0.35em;
+}
+/* On a phone a seat's name stands right under its pick's 3 px ring
+   (pick-room.css): most of the room is kept, or the marks lie on the ring.
+   A party of three or four has it beside the pick, and no height to give. */
+@media (max-height: 520px) {
+  :root[data-ui="poster"] .pr-side:not(.is-crowded) .pr-seat-text > b {
+    margin-top: -0.05em;
+  }
 }
 /* And once the room is open: the dot of Ạ in "VÀO LẠI PHÒNG" hung to within
    1 px of the mode under it on a desktop. The word rises by what it gives
