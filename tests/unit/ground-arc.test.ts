@@ -3,10 +3,10 @@ import {
   GROUND_ARC_MIN_SEGMENTS,
   groundHalfRing,
 } from "../../apps/client/src/skins/ground-arc";
+import { BATTLE_SHADOW_FLAT } from "../../apps/client/src/battle/fighter-shadow";
 import {
   MENU_GROUND_FLAT,
   BATTLE_GROUND_FLAT,
-  BATTLE_SHADOW_FLAT,
 } from "../../apps/client/src/ground";
 
 // A ring drawn in two halves (far half behind the fighter, near half in

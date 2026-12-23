@@ -1,10 +1,19 @@
-import { BATTLE_SHADOW_FLAT } from "../ground";
+import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 
 /**
  * The shadow under a fighter on a court: inside the ring round its feet and
- * its aura, on the same plane (owner, 22 Dec 2026, of three sizes shown).
+ * its aura, on the same plane. On 22 Dec 2026 the owner asked why it was
+ * flatter and wider than both, and chose this one of three sizes shown. The
+ * Plaza and the signature scenes keep BATTLE_GROUND_FLAT (ground.ts), as
+ * does a pet's shadow in a fight, which pet-follow.ts makes 1.6 times as
+ * deep: near this plane already.
  */
 
+/**
+ * Height over width of a fighter's shadow, equipped aura and moss in a
+ * fight: the court's plane, as every ring on it.
+ */
+export const BATTLE_SHADOW_FLAT = WORLD_ART.groundY;
 /** Half the standard champion's shadow (world pixels). */
 export const SHADOW_HALF = 18;
 /** How dark it is. */

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { MOSS, PLATES } from "@arena/shared";
 import { groundHeight } from "../../packages/shared/src/world-art";
-import { SHADOW_HALF } from "../../apps/client/src/battle/fighter-shadow";
+import {
+  BATTLE_SHADOW_FLAT,
+  SHADOW_HALF,
+} from "../../apps/client/src/battle/fighter-shadow";
 import {
   MossRing,
   type MossUnder,
@@ -10,10 +13,7 @@ import {
   drawMossCount,
   drawPlates,
 } from "../../apps/client/src/battle/passive-marks";
-import {
-  BATTLE_SHADOW_FLAT,
-  footprintScale,
-} from "../../apps/client/src/ground";
+import { footprintScale } from "../../apps/client/src/ground";
 
 interface Point {
   x: number;

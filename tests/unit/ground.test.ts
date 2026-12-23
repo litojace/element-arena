@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { groundHeight } from "../../packages/shared/src/world-art";
 import {
+  BATTLE_SHADOW_FLAT,
   fighterShadow,
   SHADOW_HALF,
 } from "../../apps/client/src/battle/fighter-shadow";
@@ -20,7 +21,6 @@ import {
 } from "../../apps/client/src/fighter-selection";
 import {
   BATTLE_GROUND_FLAT,
-  BATTLE_SHADOW_FLAT,
   FOOTPRINT,
   MENU_GROUND_FLAT,
   MENU_GROUND_WIDE,

@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { MOSS } from "../../../../packages/shared/src/index";
 import { PresenceFades } from "../animation/presence-fade";
-import { BATTLE_SHADOW_FLAT } from "../ground";
+import { BATTLE_SHADOW_FLAT } from "./fighter-shadow";
 
 /**
  * Mossloth's moss: small soft cushions growing round the rim of its shadow,

@@ -61,7 +61,7 @@ async function instrument(page: Page) {
       body = await response.text(),
       // Served after Vite's transform: the colour may come as decimal.
       marker =
-        /g\.fillStyle\((?:0x081f19|532249), 0\.45 \* shown\)\.fillEllipse\(/;
+        /g\.fillStyle\((?:0x081f19|532249), SHADOW_ALPHA \* shown\)\.fillEllipse\(/;
     expect(body, "arena-scene.ts: the shadow's fill").toMatch(marker);
     const line = GROUND_LINE
       ? "g.lineStyle(1, 0x00ffff, 1).lineBetween(x - 70, feetY, x + 70, feetY);"

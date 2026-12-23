@@ -15,10 +15,8 @@ import {
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
 import { drawCollectionAura } from "../../apps/client/src/skins/collection-fx";
 import { AURA_ART_SCALE } from "../../apps/client/src/aura-size";
-import {
-  BATTLE_SHADOW_FLAT,
-  footprintScale,
-} from "../../apps/client/src/ground";
+import { BATTLE_SHADOW_FLAT } from "../../apps/client/src/battle/fighter-shadow";
+import { footprintScale } from "../../apps/client/src/ground";
 
 const [VX, VY, VW, VH] = CREATURE_VIEWBOX.split(" ").map(Number);
 

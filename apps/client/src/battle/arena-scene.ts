@@ -126,13 +126,13 @@ import {
 import { frameTime } from "../frame-time";
 import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
+import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import {
-  BATTLE_GROUND_FLAT,
   BATTLE_SHADOW_FLAT,
-  footprintScale,
-  groundDrop,
-} from "../ground";
-import { fighterShadow, SHADOW_ALPHA, SHADOW_HALF } from "./fighter-shadow";
+  fighterShadow,
+  SHADOW_ALPHA,
+  SHADOW_HALF,
+} from "./fighter-shadow";
 import { MossRing } from "./moss-ring";
 import { drawMossCount, drawPlates } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
@@ -2995,7 +2995,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 battleAuraScale(view.fighterX * 0.7 * giant) * wide,
                 battleAuraScale(view.fighterY * 0.7 * giant) * wide,
               );
-          // On the shadow's plane (ground.ts): same flatness.
+          // On the shadow's plane (fighter-shadow.ts): same flatness.
           drawCollectionAura(
             g,
             p.raidLook.aura,
