@@ -61,3 +61,13 @@ belongs to someone shown from the waist up).
 - `not-at-the-feet-three-sizes.jpg`: the pages whose picture ended right at
   the feet, mended, from `claude/story-chapter-7` after c4353bea. The first
   five were the lead's; "rang-first", "top" and "stuck" had the same slip.
+
+## Round 10: the Twins hold the ribbon, and shadows
+
+From `claude/story-chapter-7`, the commits after abf72b9cd.
+
+- `arms-taut-three-sizes.jpg`, `arms-slack-three-sizes.jpg`: each twin holds
+  its end of the ribbon in one arm (today's drawing), at 667, 852 and 1440.
+- `shadows-667.jpg`: other pages whose figures got a shadow, or whose shadow
+  now falls away from the sun.
+- `zoom-3x.png`: ribbon ends and shadows, enlarged.
