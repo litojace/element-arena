@@ -275,65 +275,27 @@ four times slower that day (so its differences read larger too): Inkpurr +0.22,
 of 10.9 ms in phase 1 and lighter than today in phase 3. The gill, leg and tail
 fixes after that race add no image.
 
-Inkpurr's is the number of small pieces that move (22 images at rest for
-today's 11). Taking it away means ears that don't move on their own (0.04 ms)
-or a paw without its forearm (0.03 ms).
+**Inkpurr's extra stays (LEAD, 23 December: up to 5% is accepted).** It is not
+slow code: once warm, posing and placing him takes 0.006 ms longer than today
+in phase 1 and 0.016 ms in phase 3. It is the number of small pieces that move:
+22 images at rest for today's 11, 40 for 12 in phase 3, about 0.01 ms each.
+Left out in turn (`race.ts gloomshade "3,3:-^boil"`), against +0.21 ms with all:
+
+| Without               | Phase 1 | Phase 3 |
+| --------------------- | ------- | ------- |
+| The ink that drips    | +0.14   | −0.02   |
+| The tongues that boil | –       | +0.07   |
+| The ears of their own | +0.14   | +0.11   |
+| The beads that rise   | –       | +0.22   |
+
+Each is a part of the approved look, so none can go unseen. Fewer cells for his
+tail, body and eyes would save four images, but the page would outgrow
+today's.
 
 ## Joining it with the other parts of 2.0
 
-Both were tried on throwaway merges (23 Dec), with everything switched on.
-
-**The boss skills** (`claude/boss-skills-2-0`, tried at `a1e7a5e5d`). Four
-files conflict, all easy:
-
-- `raid-emberwing-art.ts`, `raid-prismatail-art.ts`, `boss-snoozaku-rig.ts`:
-  only their imports. Keep both sides.
-- `boss-snoozaku.ts`: keep this branch's side. `trunk` comes from the build
-  (`build.trunkAt`), so an attack finds the trunk of whichever body is drawn.
-
-Rocks, chains, cymbals, the flame ring, the light lance, feathers, the wave
-and the ink arm meet the new bodies with no change. **Snoozaku's grown trunk
-does not:** the new eyes are level with its root, so a muzzle 30 px wide,
-11 px down, covers both. At 20 px (its tip 15), 29 px down, both are clear.
-Those numbers are for the new body only; today's keeps its own.
-
-Tried again at `82cd990d4`, where the trunk takes such numbers from the body.
-At the join, in `boss-snoozaku-rig.ts`, keep their `isLent` and `noteRoot`
-lines (with `faces`) and add `grows: build?.trunkGrows`; give `SnoozakuBuild`
-a `trunkGrows?: Grows`, and `snoozaku/build.ts`
-`trunkGrows: { root: 20, tip: 15, lower: 29, furry: true }`. In
-`boss-snoozaku.ts` the imports `TRUNK_AT` and `TRUNK_TIP` then go. Seen from
-eight sides in three chapters: a crease at the face, no fold, eyes clear.
-
-**Chapter 7** (`claude/story-chapter-7`). Its twins drop in: the ribbon, the
-faces, the droop and the room round them fit as they are.
-
-- `boss-vector-twins-rig.ts` conflicts twice. Keep both fields (`pose`,
-  `shade`), and lay the comic's pose over ours before the temper settles:
-  `const P = { ...twinPose(o), ...o.pose }`, then `build?.temper?.settle(P, …)`.
-- **What holds the ribbon.** Give a twin's pose `holds: 1` (its right on
-  screen) or `-1`, and one front arm reaches out, its curl still at
-  `TWIN_HOLD` (`boss-anchors/twin-hold.ts`) while the body bobs, in either
-  drawing. The ribbon then ends at the curl, not under the bell, with no
-  `LIFT`. Chapter 7 has it (`87e25e527`; its field `grips` reaches the rig as
-  `holds`), and one set of its own ribbon numbers fits both drawings, so none
-  change at the join.
-- Eleven more files conflict, the other bosses' rigs and placements:
-  `boss-cragmuff`, `boss-lumiwick`, `boss-snoozaku` and `boss-tidelotl` with
-  their `-rig`, `boss-inkpurr-rig`, `raid-emberwing-art`, `boss-vector-twins`.
-  Keep both sides' hooks: the comics lay a pose and looks of their own over
-  ours, and need the exports `drawTidelotlStill` and `prewarmCloseAtlas`. Only
-  the twins' two were joined by hand and tried; the rest are not.
-- A comic's scene calls `prewarmAtlas` but never `queueAtlas`, so the page is
-  painted on the spot, with a console warning, instead of loading its picture.
-  Call `queueAtlas(scene)` in its `preload()` (`comic-rig-game.ts`). Not tried
-  yet.
-
-**The Keepers' pictures** (`claude/story-finale`). Its comics load six Keepers
-as pictures painted by `scripts/keeper-paint`, with a small hook in
-`boss-prismell-rig.ts` and `boss-snoozaku-rig.ts` (expect a conflict there).
-Once both are on main, run it again on the new drawings and commit the
-pictures; a unit test stays red until then.
+The order, the shared files and how each conflict is settled:
+[bosses-2-0-merge.md](bosses-2-0-merge.md).
 
 ## Looking at a design
 
