@@ -23,6 +23,7 @@ iPad), whose touch controls are bigger now.
 ## The finale's pack (23 Dec)
 
 `finale/`: `pack.png`, the four at 4x, at 44, 56 and 30 px (a phone's x2), then in a fight, the battle menu and the Plaza's chat at 667x375 (the harness, the drafts standing in for chapter 4's pack). `hug-and-hic-large.png`: the two redrawn, big and small. `drafts.patch`: how they were drawn, over 975fbd437.
+`final.png`: the four as built, the "hic" with one hoof and two bubbles. `secret-both-viewers.png`: the hiding rule in a battle, its menu, the chat and the pack as a prize, for a viewer who hasn't finished the finale and one who has (the bubble over the head had faded when the first was taken).
 
 ## Drafts free for the packs of chapters 5, 6 and 7 (23 Dec)
 
