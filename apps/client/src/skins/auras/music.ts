@@ -13,8 +13,10 @@ import {
   TAU,
   turnAt,
   type AuraStage,
+  type Corner,
   type G,
   type Pt,
+  SHADE,
 } from "./aura-kit";
 import { still } from "./still-part";
 
@@ -34,7 +36,6 @@ const NOTES = [
   { ink: 0x174f76, side: 0x2f93c8, base: 0x6fd6ff, lit: 0xd6f5ff },
   { ink: 0x7a4b0a, side: 0xc98a1c, base: 0xffd65b, lit: 0xfff3bd },
 ];
-const SHADE = 0x17132b;
 const DISC = { r: 56, thick: 3.4, label: 25 };
 /** One beat, and the bar of three the notes share. */
 const BEAT_MS = 620;
@@ -83,7 +84,6 @@ function label(s: AuraStage, turn: number) {
   );
 }
 
-type Corner = readonly [number, number];
 /** A note's head, leaning as printed ones do. */
 const head = (x: number, by = 0): Corner[] =>
   Array.from({ length: 9 }, (_, i) => {

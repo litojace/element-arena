@@ -1,0 +1,184 @@
+import { lerpColor } from "../fx-timing";
+import {
+  glint,
+  laid,
+  layerAt,
+  line,
+  nearness,
+  passing,
+  shape,
+  SHADE,
+  spot,
+  spread,
+  strip,
+  swing,
+  TAU,
+  turnAt,
+  cutAt,
+  type AuraStage,
+  type Pt,
+} from "./aura-kit";
+
+/**
+ * Rune (Epic): eight carved stone tiles bound in gold float just off the
+ * floor in a broken ring round the fighter. Each tile's rune fills with light
+ * as it comes round to the front.
+ */
+const STONE = {
+  ink: 0x25223b,
+  side: 0x4d4a6b,
+  base: 0x8584a6,
+  lit: 0xb3b2cf,
+  carved: 0x3a365a,
+  lavender: 0xb79cf0,
+};
+const GOLD = { shade: 0xb67a1a, base: 0xffd061 };
+const RUNE = 0xfffbe0;
+const TILES = 8;
+/** A tile: from how far in to how far out, how much of the way round it
+ *  takes, its thickness. */
+const TILE = { from: 34, to: 57, wide: 0.3, thick: 5 };
+
+/** Eight runes: strokes on a tile, across it (-1 to 1) and outward (-1 to 1,
+ *  1 the inner edge, so they stand upright for who looks from the front). */
+type Stroke = readonly [number, number, number, number];
+const RUNES: Stroke[][] = [
+  [
+    [0, -0.7, 0, 0.7],
+    [0, -0.7, 0.5, -0.2],
+    [0, -0.05, 0.5, 0.4],
+  ],
+  [
+    [-0.4, -0.7, -0.4, 0.7],
+    [0.4, -0.7, 0.4, 0.7],
+    [-0.4, -0.35, 0.4, 0.35],
+  ],
+  [
+    [0, -0.7, 0, 0.7],
+    [-0.5, -0.1, 0, -0.7],
+    [0.5, -0.1, 0, -0.7],
+  ],
+  [
+    [-0.45, -0.6, 0.45, 0.6],
+    [0.45, -0.6, -0.45, 0.6],
+  ],
+  [
+    [-0.35, -0.7, -0.35, 0.7],
+    [-0.35, -0.7, 0.4, -0.3],
+    [0.4, -0.3, -0.35, 0.1],
+  ],
+  [
+    [0, -0.7, 0.45, 0],
+    [0.45, 0, 0, 0.7],
+    [0, 0.7, -0.45, 0],
+    [-0.45, 0, 0, -0.7],
+  ],
+  [
+    [0.35, -0.7, -0.35, -0.1],
+    [-0.35, -0.1, 0.35, 0.15],
+    [0.35, 0.15, -0.35, 0.7],
+  ],
+  [
+    [-0.05, -0.7, -0.05, 0.7],
+    [-0.5, 0.1, 0.4, -0.3],
+  ],
+];
+/** A stroke as a bar on the flat tile, its middle on the y axis. */
+const bar = ([u0, v0, u1, v1]: Stroke, half: number): Pt[] => {
+  const mid = (TILE.from + TILE.to) / 2 - 0.5,
+    at = (u: number, v: number) => ({ x: -u * 9, y: mid + v * 8.6 }),
+    [p, q] = [at(u0, v0), at(u1, v1)],
+    long = Math.hypot(q.x - p.x, q.y - p.y),
+    [ux, uy] = [((q.x - p.x) / long) * half, ((q.y - p.y) / long) * half];
+  return [
+    { x: p.x - ux - uy, y: p.y - uy + ux },
+    { x: p.x - ux + uy, y: p.y - uy - ux },
+    { x: q.x + ux + uy, y: q.y + uy - ux },
+    { x: q.x + ux - uy, y: q.y + uy + ux },
+  ];
+};
+const CARVED = RUNES.map((r) => r.map((stroke) => bar(stroke, 2.1)));
+const FILLED = RUNES.map((r) => r.map((stroke) => bar(stroke, 1.4)));
+/** An arc of the flat tile, round the y axis. */
+const arc = (r: number, by = 0) =>
+  line(
+    (a) => cutAt(Math.PI / 2 + a, r),
+    -TILE.wide - by / r,
+    TILE.wide + by / r,
+    3,
+  );
+const EDGE = {
+  ink: [arc(TILE.from - 1.4, 1.4), arc(TILE.to + 1.4, 1.4)],
+  middle: arc((TILE.from + TILE.to) / 2, 1.4),
+  inner: arc(TILE.from),
+  outer: arc(TILE.to),
+  gold: [arc(TILE.to - 3.4), arc(TILE.to - 0.4)],
+};
+
+function tile(s: AuraStage, i: number, a: number, light: number, up: number) {
+  // The tile lies on the y axis: turn that to where it stands.
+  const g = s.back,
+    turn = a - Math.PI / 2,
+    top = laid(s, turn, up + TILE.thick),
+    foot = laid(s, turn, up),
+    floor = laid(s, turn, -2.5);
+  // The side turned to the camera: the outer one in front, the inner behind.
+  const near = nearness(a) > 0,
+    side = near ? EDGE.outer : EDGE.inner,
+    [inner, outer] = EDGE.ink,
+    rim = near ? outer : inner;
+  // Only what shows past the tile, of its shadow and of its walls.
+  strip(
+    g,
+    (near ? EDGE.middle : inner).map(floor),
+    (near ? outer : EDGE.middle).map(floor),
+    SHADE,
+    0.3,
+  );
+  strip(g, rim.map(top), rim.map(foot), STONE.ink);
+  for (const end of [0, inner.length - 1]) {
+    const wall = [inner[end], outer[end]];
+    strip(g, wall.map(top), wall.map(foot), STONE.ink);
+  }
+  strip(g, inner.map(top), outer.map(top), STONE.ink);
+  strip(g, side.map(top), side.map(foot), STONE.side);
+  // Lighter on the light's side of the ring.
+  const lit = 0.5 + 0.5 * Math.cos(a - 1.25 * Math.PI);
+  strip(
+    g,
+    EDGE.inner.map(top),
+    EDGE.outer.map(top),
+    // Its own light spills over the stone.
+    lerpColor(lerpColor(STONE.base, STONE.lit, lit), STONE.lavender, light),
+  );
+  strip(
+    g,
+    EDGE.gold[0].map(top),
+    EDGE.gold[1].map(top),
+    lerpColor(GOLD.shade, GOLD.base, Math.max(light, 0.35 + 0.65 * lit)),
+  );
+  for (const stroke of CARVED[i]) shape(g, stroke.map(top), STONE.carved);
+  for (const stroke of FILLED[i]) shape(g, stroke.map(top), RUNE, light);
+}
+
+export function drawRune(s: AuraStage) {
+  const turn = turnAt(s);
+  for (const { i, a } of spread(TILES, turn)) {
+    // Brightest right in front, gone a third of the way round.
+    const light = passing((a - Math.PI / 2) / TAU, 0.34),
+      up = 4 + 2 * swing(s, 3600, (i * 3) / TILES) + 2.5 * light;
+    tile(s, i, a, 0.12 + 0.88 * light, up);
+    if (!s.lavish || s.reduced || light < 0.05) continue;
+    // Sparks lift off it while it shines.
+    for (const [n, x] of [-0.16, 0.05, 0.2].entries()) {
+      const k = (s.t / 1700 + n * 0.37 + i * 0.21) % 1;
+      glint(
+        layerAt(s, a),
+        spot(s, a + x, 42 + n * 5, up + TILE.thick + 11 * k),
+        3.6,
+        light * 4 * k * (1 - k),
+        RUNE,
+      );
+    }
+  }
+}

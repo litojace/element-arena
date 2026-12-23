@@ -10,6 +10,7 @@ import {
   type AuraStage,
   type G,
   type Pt,
+  SHADE,
 } from "./aura-kit";
 
 /**
@@ -30,7 +31,6 @@ const RED = {
   top: 0xff8ba0,
 };
 const CYAN = { ink: 0x0d5a74, base: 0x2fdff0 };
-const SHADE = 0x17132b;
 
 /** Rows of pixels: from column to column, from row to row. The heart is seven
  *  wide and six high, its tip on the floor. */

@@ -14,8 +14,8 @@ import {
  * a doughnut or a dial is the same each time.
  */
 interface Run {
-  color: number;
-  alpha: number;
+  /** Sets its color, or its blend. */
+  paint: (g: G) => void;
   /** Six numbers a triangle, round the middle of the floor. */
   corners: number[];
 }
@@ -24,12 +24,16 @@ interface Run {
 function tape() {
   const runs: Run[] = [];
   let run: Run | undefined;
-  const g = {
+  const start = (paint: Run["paint"]) => {
+    runs.push((run = { paint, corners: [] }));
+    return g;
+  };
+  const g: object = {
     ...TRIANGLES,
-    fillStyle(color: number, alpha = 1) {
-      runs.push((run = { color, alpha, corners: [] }));
-      return g;
-    },
+    fillStyle: (color: number, alpha = 1) =>
+      start((to) => to.fillStyle(color, alpha)),
+    fillGradientStyle: (...tones: Parameters<G["fillGradientStyle"]>) =>
+      start((to) => to.fillGradientStyle(...tones)),
     fillTriangle(...corners: number[]) {
       run!.corners.push(...corners);
       return g;
@@ -75,8 +79,8 @@ export function still(draw: Part): Part {
       return;
     }
     const { x, y } = s;
-    for (const { color, alpha, corners: c } of runsOn(s)) {
-      g.fillStyle(color, alpha);
+    for (const { paint, corners: c } of runsOn(s)) {
+      paint(g);
       for (let i = 0; i < c.length; i += 6)
         g.fillTriangle(
           x + c[i],

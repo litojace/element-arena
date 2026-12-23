@@ -1,4 +1,6 @@
 import {
+  cutAt,
+  laid,
   flatRing,
   floorShade,
   glint,
@@ -84,22 +86,16 @@ const body = still((g, s) => {
   floorShade(s, r + WHEEL.tooth, 0.42);
   strip(g, side(-1), side(thick), BRASS.deep);
 });
-/** A flat thing cut out once, then only turned: round its middle, `x` and `y`
- *  before the floor flattens it. */
-const at = (a: number, r: number): Pt => ({
-  x: Math.cos(a) * r,
-  y: Math.sin(a) * r,
-});
 /** Each of the wheel's teeth: its metal, its ink, and the dark line round the
  *  rim from it to the next. */
 const TEETH = teeth(WHEEL.teeth, WHEEL.r, WHEEL.tooth, 0).map((tooth) => {
   const { r, teeth: n } = WHEEL,
     grown = (by: number) =>
       tooth.map((p, i) =>
-        at(p.a + (i < 2 ? -by : by) / r, p.r + (i % 3 ? by : 0)),
+        cutAt(p.a + (i < 2 ? -by : by) / r, p.r + (i % 3 ? by : 0)),
       ),
     gap = (out: number) =>
-      [tooth[2].a, tooth[1].a + TAU / n].map((a) => at(a, r + out));
+      [tooth[2].a, tooth[1].a + TAU / n].map((a) => cutAt(a, r + out));
   return {
     metal: grown(0),
     ink: grown(1.2),
@@ -110,15 +106,8 @@ const TEETH = teeth(WHEEL.teeth, WHEEL.r, WHEEL.tooth, 0).map((tooth) => {
 function wheel(s: AuraStage, turn: number) {
   const g = s.back,
     [c, n] = [Math.cos(turn), Math.sin(turn)],
-    /** Turned and laid down, `h` over the floor. */
-    laid =
-      (h: number) =>
-      (p: Pt): Pt => ({
-        x: s.x + p.x * c - p.y * n,
-        y: s.y + (p.x * n + p.y * c) * s.flat - h,
-      }),
-    top = laid(WHEEL.thick),
-    foot = laid(-1);
+    top = laid(s, turn, WHEEL.thick),
+    foot = laid(s, turn, -1);
   body(g, s);
   for (const { metal, ink, inner, outer } of TEETH) {
     const end = metal.slice(1, 3),
@@ -194,10 +183,10 @@ const cut = (grow: number) => {
     rim = teeth(n, r, tooth, 0);
   return {
     /** Its round body: a corner under each tooth, so its edge is hidden. */
-    disc: rim.map(([, p, q]) => at((p.a + q.a) / 2, r + grow)),
+    disc: rim.map(([, p, q]) => cutAt((p.a + q.a) / 2, r + grow)),
     teeth: rim.map((t) =>
       t.map((p, i) =>
-        at(p.a + ((i < 2 ? -1 : 1) * grow) / r, p.r + (i % 3 ? grow : 0)),
+        cutAt(p.a + ((i < 2 ? -1 : 1) * grow) / r, p.r + (i % 3 ? grow : 0)),
       ),
     ),
   };
@@ -206,11 +195,11 @@ const METAL = cut(0),
   INK = cut(1.4);
 /** Light on the upper half of a face, shade low down: from `from` round. */
 const crescent = (from: number, k0: number, k1: number) =>
-  [k1, k0].map((k) => line((b) => at(b, COG.r * k), from, from + 2.4, 3));
+  [k1, k0].map((k) => line((b) => cutAt(b, COG.r * k), from, from + 2.4, 3));
 const LIT = crescent(0.9, 0.72, 0.98),
   SHADED = crescent(3.9, 0.66, 0.98);
 const hub = (k: number, n: number) =>
-  Array.from({ length: n }, (_, i) => at((i / n) * TAU, COG.r * k));
+  Array.from({ length: n }, (_, i) => cutAt((i / n) * TAU, COG.r * k));
 // Five holes would be specks: one dark hub with a bright axle.
 const HUB = hub(0.48, 5),
   AXLE = hub(0.28, 4);

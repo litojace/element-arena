@@ -12,6 +12,7 @@ import {
   type AuraStage,
   type G,
   type Pt,
+  SHADE,
 } from "./aura-kit";
 import { still } from "./still-part";
 
@@ -27,7 +28,6 @@ const BLOOM = [
   { ink: 0x9c3463, base: 0xffe3ee, lit: 0xffffff, heart: 0xff8ab4 },
 ];
 const POLLEN = 0xffd75a;
-const SHADE = 0x17132b;
 
 /** How far round each branch goes, from beside the back's middle. */
 const FROM = 0.05 * Math.PI,

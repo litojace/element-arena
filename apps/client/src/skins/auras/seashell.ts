@@ -12,7 +12,9 @@ import {
   TAU,
   turnAt,
   type AuraStage,
+  type Corner,
   type Pt,
+  SHADE,
 } from "./aura-kit";
 import { still, stillThing } from "./still-part";
 
@@ -31,7 +33,6 @@ const SPIRAL = {
   shade: 0xc98a4c,
 };
 const STAR = { ink: 0x8c3a14, base: 0xff9448, lit: 0xffc489, shade: 0xe8702c };
-const SHADE = 0x17132b;
 const PEARL = { ink: 0x7d6f8c, base: 0xf3e9f7 };
 /** How deep the water is. */
 const WET = 1.4;
@@ -124,7 +125,6 @@ function foam(s: AuraStage) {
   }
 }
 
-type Corner = readonly [number, number];
 /** `r` from a thing's middle, `d` degrees round from straight up. */
 const from = (d: number, r: number): Corner => [
   Math.sin((d * Math.PI) / 180) * r,
@@ -165,7 +165,7 @@ const TURNS = [
   [8.2, 12.8, 1.7],
 ] as const;
 const SLANT = -0.42;
-const laid = (x: number, y: number): Corner => [
+const slant = (x: number, y: number): Corner => [
   x * Math.cos(SLANT) - y * Math.sin(SLANT),
   x * Math.sin(SLANT) + y * Math.cos(SLANT) - 7,
 ];
@@ -176,12 +176,12 @@ const spiral = stillThing((g, p) => {
     low: number,
     by = 0,
   ) => [
-    laid(x0 - by, w * top * 0.8 - by),
-    laid((x0 + x1) / 2, w * top - by),
-    laid(x1 + by, w * top * 0.72 - by),
-    laid(x1 + by, w * low * 0.72 + by),
-    laid((x0 + x1) / 2, w * low + by),
-    laid(x0 - by, w * low * 0.8 + by),
+    slant(x0 - by, w * top * 0.8 - by),
+    slant((x0 + x1) / 2, w * top - by),
+    slant(x1 + by, w * top * 0.72 - by),
+    slant(x1 + by, w * low * 0.72 + by),
+    slant((x0 + x1) / 2, w * low + by),
+    slant(x0 - by, w * low * 0.8 + by),
   ];
   for (const t of TURNS) shape(g, put(p, barrel(t, -1, 1, 1.3)), SPIRAL.ink);
   for (const t of TURNS) {
@@ -200,7 +200,7 @@ const spiral = stillThing((g, p) => {
       [-7.4, 5],
       [-11, 5.4],
       [-13, 0.5],
-    ].map(([x, y]) => laid(-9.4 + (x + 9.4) * by, y * by));
+    ].map(([x, y]) => slant(-9.4 + (x + 9.4) * by, y * by));
   shape(g, put(p, mouth(1.12)), SPIRAL.ink);
   shape(g, put(p, mouth(0.94)), 0xffc7a8);
   shape(g, put(p, mouth(0.6)), 0x9a4f33);

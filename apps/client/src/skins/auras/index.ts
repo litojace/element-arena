@@ -1,11 +1,16 @@
 import type { AuraStage, DrawAura } from "./aura-kit";
+import { drawCrystal } from "./crystal";
 import { drawFirefly } from "./firefly";
 import { drawGear } from "./gear";
+import { drawLantern } from "./lantern";
 import { drawMusic } from "./music";
+import { drawNebula } from "./nebula";
 import { drawNorthernLights } from "./northern-lights";
 import { drawPetal } from "./petal";
 import { drawPixelHeart } from "./pixel-heart";
+import { drawRune } from "./rune";
 import { drawSeashell } from "./seashell";
+import { drawSnowflake } from "./snowflake";
 import { drawSprinkle } from "./sprinkle";
 
 /** How far an aura on a card reaches from the floor's middle, in aura units. */
@@ -26,16 +31,21 @@ interface ShopAura {
  */
 export const SHOP_AURAS: Record<string, ShopAura> = {
   "candy-aura": { draw: drawSprinkle, card: { side: 64, up: 42, down: 29 } },
-  "steamworks-aura": { draw: drawGear, card: { side: 58, up: 51, down: 26 } },
-  "borealis-aura": {
-    draw: drawNorthernLights,
-    card: { side: 66, up: 125, down: 27 },
-  },
   "retro-aura": { draw: drawPixelHeart, card: { side: 58, up: 43, down: 24 } },
   "garden-aura": { draw: drawPetal, card: { side: 60, up: 75, down: 27 } },
   "seaside-aura": { draw: drawSeashell, card: { side: 67, up: 43, down: 26 } },
   "firefly-aura": { draw: drawFirefly, card: { side: 67, up: 90, down: 27 } },
   "music-aura": { draw: drawMusic, card: { side: 60, up: 52, down: 26 } },
+  "festival-aura": { draw: drawLantern, card: { side: 68, up: 92, down: 28 } },
+  "winter-aura": { draw: drawSnowflake, card: { side: 61, up: 74, down: 29 } },
+  "steamworks-aura": { draw: drawGear, card: { side: 58, up: 51, down: 26 } },
+  "crystal-aura": { draw: drawCrystal, card: { side: 60, up: 66, down: 27 } },
+  "rune-aura": { draw: drawRune, card: { side: 58, up: 38, down: 27 } },
+  "galaxy-aura": { draw: drawNebula, card: { side: 68, up: 76, down: 27 } },
+  "borealis-aura": {
+    draw: drawNorthernLights,
+    card: { side: 66, up: 125, down: 27 },
+  },
 };
 export const isShopAura = (id: string) => id in SHOP_AURAS;
 /** Draw a Shop aura. False if the id isn't one. */

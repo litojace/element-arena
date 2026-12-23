@@ -87,14 +87,34 @@ export const spread = (n: number, turn: number) =>
   Array.from({ length: n }, (_, i) => ({ i, a: turn + (i / n) * TAU })).sort(
     (p, q) => nearness(p.a) - nearness(q.a),
   );
-/** A little drawing's corners, put down at `p`: `k` times as large, and `kx`
- *  times as wide. */
+/** A corner of a little drawing, from its own middle. */
+export type Corner = readonly [x: number, y: number];
+/** A little drawing's corners, put down at `p`: `k` times as large, `kx`
+ *  times as wide, swung `lean` to the left for every unit down. */
 export const put = (
   p: Pt,
-  corners: readonly (readonly [number, number])[],
+  corners: readonly Corner[],
   k = 1,
   kx = k,
-): Pt[] => corners.map(([x, y]) => ({ x: p.x + x * kx, y: p.y + y * k }));
+  lean = 0,
+): Pt[] =>
+  corners.map(([x, y]) => ({
+    x: p.x + x * kx - y * k * lean,
+    y: p.y + y * k,
+  }));
+/** `r` out at angle `a` on a thing cut flat, before the floor flattens it. */
+export const cutAt = (a: number, r: number): Pt => ({
+  x: Math.cos(a) * r,
+  y: Math.sin(a) * r,
+});
+/** Lays a flat thing's corners on the floor, `turn` round and `h` over it. */
+export function laid(s: AuraStage, turn: number, h: number) {
+  const [c, n] = [Math.cos(turn), Math.sin(turn)];
+  return (p: Pt): Pt => ({
+    x: s.x + p.x * c - p.y * n,
+    y: s.y + (p.x * n + p.y * c) * s.flat - h,
+  });
+}
 
 /** A convex shape as triangles: every other corner cut off, again and again.
  *  Fat triangles draw faster than a fan's long splinters. */
@@ -189,7 +209,7 @@ export type Stop = readonly [edge: Pt[], tone: Tone];
 const STEPS = 4;
 /** Bands that blend from each line's tone to the next's. The first is the
  *  strongest and none is stronger than the one before. */
-export function blend(g: G, stops: readonly Stop[]) {
+export function blend(g: G, stops: readonly Stop[], count = STEPS) {
   if (stops[0][0].length < 2) return;
   const pairs = stops.slice(1).map((to, i) => [stops[i], to] as const);
   if (drawsTriangles(g)) {
@@ -199,12 +219,12 @@ export function blend(g: G, stops: readonly Stop[]) {
   // The faintest first, over everything; each next one over the last but a
   // step shorter. Side by side, they would show a joint at every step.
   const steps = pairs.flatMap(([[one, from], [other, to]]) =>
-    Array.from({ length: STEPS }, (_, i) => ({
+    Array.from({ length: count }, (_, i) => ({
       edge: one.map((p, n) => ({
-        x: p.x + ((other[n].x - p.x) * (i + 1)) / STEPS,
-        y: p.y + ((other[n].y - p.y) * (i + 1)) / STEPS,
+        x: p.x + ((other[n].x - p.x) * (i + 1)) / count,
+        y: p.y + ((other[n].y - p.y) * (i + 1)) / count,
       })),
-      tone: mixTone(from, to, (i + 0.5) / STEPS),
+      tone: mixTone(from, to, (i + 0.5) / count),
     })),
   );
   let under: Tone = [0, 0];
@@ -243,7 +263,7 @@ export const flatRing = (
   );
 
 /** The shade a thing on the floor throws, light falling from above. */
-const SHADE = 0x17132b;
+export const SHADE = 0x17132b;
 /** The shadow on the floor round a thing `r` out: only what shows past
  *  it, the near side. */
 export function floorShade(s: AuraStage, r: number, alpha = 0.3) {
@@ -291,20 +311,37 @@ export const circle = (n: number): Pt[] =>
     x: Math.cos((i / n) * TAU),
     y: Math.sin((i / n) * TAU),
   }));
-const GLOW = circle(10);
-/** Soft light round `p`: strongest in its middle, gone at `r`. */
-export function glow(g: G, p: Pt, r: number, color: number, alpha: number) {
-  const ring = (out: number) =>
-    [...GLOW, GLOW[0]].map((c) => ({ x: p.x + c.x * out, y: p.y + c.y * out }));
+/** A match blends between few corners; a 2D canvas needs a rounder edge, and
+ *  more steps to look as soft. */
+const GLOW = { few: circle(10), round: circle(24), steps: 9 };
+/** Soft light round `p`: strongest in its middle, gone at `r`. `flat` when it
+ *  lies on the floor. */
+export function glow(
+  g: G,
+  p: Pt,
+  r: number,
+  color: number,
+  alpha: number,
+  flat = 1,
+) {
+  const ring = (of: Pt[], out: number) =>
+    [...of, of[0]].map((c) => ({
+      x: p.x + c.x * out,
+      y: p.y + c.y * out * flat,
+    }));
   if (!drawsTriangles(g)) {
-    blend(g, [
-      [ring(0.5), [color, alpha]],
-      [ring(r), [color, 0]],
-    ]);
+    blend(
+      g,
+      [
+        [ring(GLOW.round, 0.1), [color, alpha]],
+        [ring(GLOW.round, r), [color, 0]],
+      ],
+      GLOW.steps,
+    );
     return;
   }
   g.fillGradientStyle(color, color, color, color, alpha, 0, 0, 0);
-  const rim = ring(r);
+  const rim = ring(GLOW.few, r);
   for (let i = 1; i < rim.length; i++)
     g.fillTriangle(p.x, p.y, rim[i - 1].x, rim[i - 1].y, rim[i].x, rim[i].y);
 }

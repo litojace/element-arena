@@ -1,0 +1,177 @@
+import { mix } from "../fx-timing";
+import {
+  glow,
+  layerAt,
+  nearness,
+  put,
+  shape,
+  spot,
+  spread,
+  swing,
+  turnAt,
+  type AuraStage,
+  type Corner,
+  type G,
+  type Pt,
+} from "./aura-kit";
+
+/**
+ * Lantern (Epic): four round silk lanterns with gold caps and long tassels
+ * float round the fighter, each at its own height, swinging a little, and
+ * throw a pool of warm light on the floor below.
+ */
+const SILK = [
+  {
+    ink: 0x5a0f1c,
+    edge: 0xb01c2c,
+    side: 0xdf3434,
+    mid: 0xff7a3c,
+    lit: 0xffd27a,
+  },
+  {
+    ink: 0x6b3208,
+    edge: 0xc97312,
+    side: 0xf09a22,
+    mid: 0xffc545,
+    lit: 0xfff0a8,
+  },
+];
+const GOLD = { ink: 0x5e3a08, shade: 0xc8891e, base: 0xffcf4d, lit: 0xfff2b8 };
+const LIGHT = 0xffc861;
+/** The silk's half width and half height. */
+const BODY = { w: 11.5, h: 9.2 };
+
+/** The silk's edge `k` of the way from its middle (0) to its side (1), from
+ *  the top down: a rib, seen on the round. */
+const rib = (k: number, grow = 0): Corner[] =>
+  [-0.88, -0.5, 0, 0.5, 0.88].map((v) => [
+    k * (BODY.w + grow) * Math.sqrt(1 - v * v * 0.86),
+    v * (BODY.h + grow),
+  ]);
+const gore = (k0: number, k1: number): Corner[] => [
+  ...rib(k0),
+  ...rib(k1).reverse(),
+];
+const INK = [...rib(-1, 1.4), ...rib(1, 1.4).reverse()];
+/** The panels between the ribs, from the left: darker toward the sides, the
+ *  flame bright in the middle. */
+const GORES = [
+  { at: gore(-1, -0.72), tone: "side" },
+  { at: gore(-0.66, -0.3), tone: "mid" },
+  { at: gore(-0.24, 0.24), tone: "lit" },
+  { at: gore(0.3, 0.66), tone: "mid" },
+  { at: gore(0.72, 1), tone: "edge" },
+] as const;
+const box = (w: number, y0: number, y1: number, by = 0): Corner[] => [
+  [-w - by, y0 - by],
+  [w + by, y0 - by],
+  [w + by, y1 + by],
+  [-w - by, y1 + by],
+];
+const CAPS = [box(5.6, -10.6, -7.6), box(5.6, 7.6, 10.4)];
+const CAPS_INK = [box(5.6, -10.6, -7.6, 1.2), box(5.6, 7.6, 10.4, 1.2)];
+/** How far the tassel's end hangs under the lantern's middle. */
+const HANG = 24;
+
+function lantern(g: G, p: Pt, i: number, k: number, lean: number) {
+  const c = SILK[i % 2],
+    at = (corners: readonly Corner[], swung = lean) =>
+      put(p, corners, k, k, swung);
+  // The tassel, a beat behind.
+  const tail = lean * 1.7;
+  shape(
+    g,
+    at(
+      [
+        [-1.2, 10],
+        [1.2, 10],
+        [1.2, 15],
+        [-1.2, 15],
+      ],
+      tail,
+    ),
+    GOLD.ink,
+  );
+  shape(
+    g,
+    at(
+      [
+        [-2.4, 13.6],
+        [2.4, 13.6],
+        [4.1, HANG + 1],
+        [-4.1, HANG + 1],
+      ],
+      tail,
+    ),
+    GOLD.ink,
+  );
+  shape(
+    g,
+    at(
+      [
+        [-1.4, 14.6],
+        [1.4, 14.6],
+        [2.9, HANG],
+        [-2.9, HANG],
+      ],
+      tail,
+    ),
+    GOLD.shade,
+  );
+  shape(
+    g,
+    at(
+      [
+        [-1.4, 14.6],
+        [0, 14.6],
+        [-0.6, HANG],
+        [-2.9, HANG],
+      ],
+      tail,
+    ),
+    GOLD.base,
+  );
+  // The ring it hangs by.
+  shape(
+    g,
+    at([
+      [-1.6, -15],
+      [1.6, -15],
+      [2.2, -10],
+      [-2.2, -10],
+    ]),
+    GOLD.ink,
+  );
+  shape(g, at(INK), c.ink);
+  for (const { at: corners, tone } of GORES) shape(g, at(corners), c[tone]);
+  CAPS.forEach((cap, n) => {
+    shape(g, at(CAPS_INK[n]), GOLD.ink);
+    shape(g, at(cap), GOLD.base);
+    shape(
+      g,
+      at([cap[0], [-1.5, cap[0][1]], [-1.5, cap[2][1]], cap[3]]),
+      GOLD.lit,
+    );
+  });
+}
+
+export function drawLantern(s: AuraStage) {
+  const all = spread(4, turnAt(s) + 0.4).map(({ i, a }) => ({
+    i,
+    a,
+    near: (nearness(a) + 1) / 2,
+    flame: 0.9 + 0.1 * swing(s, 1900, i * 0.37),
+  }));
+  // Each one's light on the floor, under them all.
+  for (const { a, flame } of all)
+    glow(s.back, spot(s, a, 45), 24, LIGHT, 0.95 * flame, s.flat);
+  for (const { i, a, near, flame } of all) {
+    // Over the grass in front, up beside the shoulders behind.
+    const k = mix(1, 0.86, near),
+      up = mix(i % 2 ? 30 : 20, 1.5, near) + 1.5 * swing(s, 3100, i * 0.29),
+      p = spot(s, a, 47, up + HANG * k),
+      g = layerAt(s, a);
+    if (s.lavish) glow(g, p, 20, LIGHT, 0.4 * flame);
+    lantern(g, p, i, k, 0.09 * swing(s, 2700, i * 0.21));
+  }
+}
