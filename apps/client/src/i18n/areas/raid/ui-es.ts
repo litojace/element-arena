@@ -38,7 +38,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.hall.filters": "Filtrar jefes",
   "raid.hall.loading": "Cargando tus récords de raid…",
   "raid.hall.problem":
-    "{problem} Las raids se pueden jugar igual; guardar premios necesita la actualización de la base de datos (migraciones 007–009) y el almacenamiento del servidor configurado.",
+    "{problem} Los raids se pueden jugar igual; guardar premios necesita la actualización de la base de datos (migraciones 007–009) y el almacenamiento del servidor configurado.",
   "raid.hall.login": "Inicia sesión para guardar victorias y premios.",
   "raid.hall.bosses": "Jefes",
   "raid.hall.emptyTitle": "Ya superaste a todos los jefes de aquí",
@@ -49,13 +49,13 @@ const lines: Lines<typeof raidUi> = {
   "raid.start.soon": "{boss} llega muy pronto.",
   "raid.start.locked": "Supera a Cragmuff una vez para desbloquear a {boss}.",
   "raid.start.inRoom": "Primero sal de tu sala actual.",
-  "raid.start.notLeader": "Quien lidera el grupo empieza la raid.",
+  "raid.start.notLeader": "Quien lidera el grupo empieza el raid.",
   "raid.start.soloRevive":
     "Solo tú · una autorreanimación · el jefe tiene algo menos de vida",
   "raid.start.soloNoRevive": "Solo tú · sin reanimar en ★★★",
-  "raid.start.partySeats": "{n} de {seats} plazas · tu grupo entra contigo",
+  "raid.start.partySeats": "{n} de {seats} lugares · tu grupo entra contigo",
   "raid.start.room": "Una sala para hasta {seats} · invita a tus amigos ahí",
-  "raid.play.label": "Cómo jugar la raid",
+  "raid.play.label": "Cómo jugar el raid",
   "raid.play.solo": "Solo",
   "raid.play.soloLocked": "Sal de tu grupo para jugar solo",
   "raid.play.party": "En grupo",
@@ -66,7 +66,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.seat.leader": "Líder",
   "raid.seat.member": "En tu grupo",
   "raid.seat.invite": "Invitar",
-  "raid.seat.open": "Plaza libre",
+  "raid.seat.open": "Lugar libre",
   "raid.party.label": "Grupo de raid",
   "raid.party.invite": "Invitar",
   "raid.party.invited": "Invitado",
@@ -101,9 +101,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.guide.chapters": "Tres capítulos",
   "raid.guide.tricks": "Trucos de luchadores",
   "raid.guide.rules.revive":
-    "Solo: una autorreanimación y el jefe con algo menos de vida. En equipo os reanimáis entre vosotros. Las raids nunca cambian tu ranking PvP.",
+    "Solo: una autorreanimación y el jefe con un poco menos de vida. En equipo se reaniman entre ustedes. Los raids nunca cambian tu puntuación PvP.",
   "raid.guide.rules.noRevive":
-    "Solo: sin reanimar contra un jefe ★★★, y el jefe con algo menos de vida. En equipo os reanimáis entre vosotros. Las raids nunca cambian tu ranking PvP.",
+    "Solo: sin reanimación contra un jefe ★★★, y el jefe con un poco menos de vida. En equipo se reaniman entre ustedes. Los raids nunca cambian tu puntuación PvP.",
 
   "raid.preview.kicker": "Premio de raid · {boss}",
   "raid.preview.everyBoss": "Todos los jefes",
@@ -155,7 +155,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.brief.kicker": "Raid de jefe · cooperativo",
   "raid.brief.name": "{boss} {trait}",
   "raid.brief.ascendant": "{boss} Ascendido",
-  "raid.brief.instructions": "Instrucciones de la raid",
+  "raid.brief.instructions": "Instrucciones del raid",
   "raid.brief.extra": "Tu luchador, equipo y modificadores",
   "raid.brief.signals":
     "Señales de equipo: {signals} (o usa los botones de la pantalla)",
@@ -163,9 +163,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.brief.meta.soloRevive":
     "Tres fases · una pelea compartida · Solo · una autorreanimación",
   "raid.brief.meta.team":
-    "Tres fases · una pelea compartida · Equipo · ponte junto a quien caiga para reanimarle",
+    "Tres fases · una pelea compartida · Equipo · párate junto a quien caiga para reanimarlo",
   "raid.brief.ready": "¡Listo!",
-  "raid.brief.readyLabel": "Listo: empezar la raid",
+  "raid.brief.readyLabel": "Listo: empezar el raid",
   "raid.brief.waiting": "Esperando al equipo…",
   "raid.brief.waitingLabel": "Esperando al equipo",
   "raid.brief.loading": "Cargando la arena · {percent}%",
@@ -189,16 +189,16 @@ const lines: Lines<typeof raidUi> = {
     "Usa tus habilidades más fuertes mientras se vea NÚCLEO ABIERTO.",
   "raid.how.grumblecrag.2.cue": "Guarda tu Definitiva para este momento.",
   "raid.how.grumblecrag.3.solo": "Repite la jugada",
-  "raid.how.grumblecrag.3.team": "Ayudaos a sobrevivir",
+  "raid.how.grumblecrag.3.team": "Ayúdense a sobrevivir",
   "raid.how.grumblecrag.3.action.solo":
     "Cuando vuelva su armadura, lleva la siguiente embestida a otro pilar.",
   "raid.how.grumblecrag.3.action.team":
-    "Ponte junto a un compañero caído para reanimarle. Provoca otro choque cuando vuelva la armadura.",
+    "Ponte junto a quien caiga para reanimarlo. Provoca otro choque cuando vuelva la armadura.",
   "raid.how.grumblecrag.3.cue": "Repite hasta derrotar al jefe.",
   "raid.how.grumblecrag.avoid":
     "Sal de las zonas rojas de ataque. Salta las ondas de choque del suelo.",
   "raid.how.tidewyrm.goal":
-    "Atrae su zambullida a una isla para atacarle fuera del agua.",
+    "Atrae su zambullida a una isla para atacarlo fuera del agua.",
   "raid.how.tidewyrm.1": "Lleva la onda a tierra",
   "raid.how.tidewyrm.1.action":
     "Cuando la onda de la zambullida te siga, sube a una isla. Bájate antes de que caiga.",
@@ -211,13 +211,13 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.tidewyrm.3.action.solo":
     "Sube a una isla cuando empiece la Marea Alta. El suelo inundado hace daño.",
   "raid.how.tidewyrm.3.action.team":
-    "Subid a las islas cuando empiece la Marea Alta. Repartid el espacio.",
+    "Suban a las islas cuando empiece la Marea Alta. Compartan el espacio.",
   "raid.how.tidewyrm.3.cue.solo": "Quédate por encima del agua que sube.",
   "raid.how.tidewyrm.3.cue.team": "Máximo dos personas por isla.",
   "raid.how.tidewyrm.avoid.solo":
-    "Salta las olas. ¿Atrapado en una burbuja? Pulsa ataque básico sin parar para escapar.",
+    "Salta las olas. ¿Te atrapó una burbuja? Toca ataque básico sin parar para escapar.",
   "raid.how.tidewyrm.avoid.team":
-    "Salta las olas. Golpea tres veces la burbuja de un compañero atrapado para liberarle.",
+    "Salta las olas. Si una burbuja atrapa a alguien del equipo, golpéala tres veces para liberarlo.",
   "raid.how.gloomshade.goal":
     "Mantén los faroles encendidos para encontrar y golpear al jefe real.",
   "raid.how.gloomshade.1": "Enciende un farol apagado",
@@ -233,9 +233,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.gloomshade.3.action.solo":
     "Quédate en la luz del farol para quitarte maldiciones. Reaviva los faroles cuando se apaguen.",
   "raid.how.gloomshade.3.action.team":
-    "Quédate en la luz del farol para quitarte maldiciones. Aléjate del equipo mientras estés maldito.",
+    "Quédate en la luz del farol para quitarte las maldiciones. Aléjate del equipo mientras tengas una.",
   "raid.how.gloomshade.3.cue":
-    "Tus iconos de maldición desaparecen al recuperarte.",
+    "Tus íconos de maldición desaparecen al recuperarte.",
   "raid.how.gloomshade.avoid":
     "Sal de las rutas de zarpazo y de las manos de sombra. Tres maldiciones te dejan Embrujado.",
   "raid.how.somnara.goal":
@@ -286,7 +286,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.emberwing.2.action.solo":
     "Corre entre braseros antes de que se apague el primer fuego.",
   "raid.how.emberwing.2.action.team":
-    "Separaos para que los tres braseros ardan a la vez.",
+    "Sepárense para que los tres braseros ardan a la vez.",
   "raid.how.emberwing.2.cue": "Los tres encendidos → Lumiwick cae.",
   "raid.how.emberwing.3": "Ataca el corazón expuesto",
   "raid.how.emberwing.3.action":
@@ -294,9 +294,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.emberwing.3.cue":
     "Cuando despegue, enciende otra vez los braseros.",
   "raid.how.emberwing.avoid.solo":
-    "Esquiva de lado sus picados. Salta los anillos de fuego y evita el suelo en llamas.",
+    "Esquiva de lado sus picadas. Salta los anillos de fuego y evita el suelo en llamas.",
   "raid.how.emberwing.avoid.team":
-    "Esquiva de lado sus picados. Salta los anillos de fuego y aleja las explosiones marcadas del equipo.",
+    "Esquiva de lado sus picadas. Salta los anillos de fuego y aleja las explosiones marcadas del equipo.",
   "raid.how.storm-twins.goal":
     "Baja las dos barras de vida a la par y derrota a ambos antes de que uno reviva.",
   "raid.how.storm-twins.1": "Equilibra las dos barras",
@@ -313,7 +313,7 @@ const lines: Lines<typeof raidUi> = {
     "Los signos contrarios se anulan. Los iguales, no.",
   "raid.how.storm-twins.3": "Remata rápido al que queda",
   "raid.how.storm-twins.3.action":
-    "Cuando caiga uno, ve a por el otro y remátalo antes de que acabe la cuenta para revivir.",
+    "Cuando caiga uno, ve por el otro y remátalo antes de que el primero reviva.",
   "raid.how.storm-twins.3.cue":
     "Si se acaba el tiempo, el gemelo caído vuelve.",
   "raid.how.storm-twins.avoid":
@@ -336,14 +336,14 @@ const lines: Lines<typeof raidUi> = {
   "raid.art.nextPost": "SIGUIENTE POSTE",
   "raid.art.turnMirror": "USA GIRAR ESPEJO",
   "raid.art.glare": "APARTA LA VISTA",
-  "raid.art.standInside": "QUÉDATE DENTRO · 1,5 s",
+  "raid.art.standInside": "QUÉDATE DENTRO · 1.5 s",
   "raid.art.allLit": "LOS TRES → AL SUELO",
-  "raid.art.spread": "SEPARAOS ANTES DEL BOOM",
+  "raid.art.spread": "SEPÁRENSE ANTES DEL BOOM",
   "raid.art.twoBars": "DOS BARRAS DE VIDA",
   "raid.art.signs": "SIGNOS OPUESTOS SE ANULAN",
   "raid.art.finish": "REMATA ANTES DE QUE REVIVA",
 
-  "raid.ping.stack": "Juntaos conmigo",
+  "raid.ping.stack": "Júntense conmigo",
   "raid.ping.revive": "Reanímame",
   "raid.ping.bait": "Atráelo aquí",
   "raid.ping.bait.tidewyrm": "Isla aquí",
@@ -389,7 +389,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.polarity": "¡Polaridad: ponte junto a un signo contrario!",
   "raid.cue.linkBeam":
     "¡Rayo Enlace: salta la cinta brillante; ojo con las curvas de cobre!",
-  "raid.cue.chain": "¡Rayo en Cadena: separaos, a {distance}!",
+  "raid.cue.chain": "¡Rayo en Cadena: sepárense, a {distance}!",
   "raid.cue.twinRush": "¡Carga Gemela: sal de los dos carriles cruzados!",
   "raid.cue.thunderclap": "¡Trueno: salta el círculo marcado o sal de él!",
   "raid.cue.staticField": "¡Campo Estático: sal del círculo o sáltalo!",
@@ -400,12 +400,12 @@ const lines: Lines<typeof raidUi> = {
     "Equilibra las dos barras. Los ritos llegan al 67% y al 33% de vida total.",
   "raid.cue.wingsBroken": "¡Alas rotas: el corazón sigue expuesto!",
   "raid.cue.grounded":
-    "¡En el suelo: suelta las Definitivas! El fuego del suelo ha menguado.",
+    "¡En el suelo: suelta las Definitivas! El fuego del suelo se achicó.",
   "raid.cue.heatMark": "¡Marcas de Calor: aléjate de cada aliado marcado!",
   "raid.cue.diveLocked":
-    "¡Picado fijado: apártate del carril y evita su estela de fuego!",
+    "¡Picada fijada: apártate del carril y evita su estela de fuego!",
   "raid.cue.hotGust":
-    "¡Ráfaga Ardiente: sal del cono o carga contra el viento!",
+    "¡Ráfaga Ardiente: sal del cono o usa el impulso contra el viento!",
   "raid.cue.flameRing": "¡Anillo de Fuego: salta cuando te llegue el borde!",
   "raid.cue.emberRain": "¡Lluvia de Brasas: ponte entre los círculos marcados!",
   "raid.cue.fireSpreading":
@@ -417,9 +417,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.airborneGroundings":
     "En el aire · {lit}/3 braseros encendidos · quédate en los anillos · {n}/{max} derribos",
   "raid.cue.emberwing":
-    "Esquiva los picados, salta los anillos de fuego y no pises el suelo en llamas.",
+    "Esquiva las picadas, salta los anillos de fuego y no pises el suelo en llamas.",
   "raid.cue.heartExposed": "¡Corazón expuesto: suelta las Definitivas!",
-  "raid.cue.dazzled": "Deslumbrado: sigue moviéndote hasta ver bien.",
+  "raid.cue.dazzled": "No ves nada: sigue moviéndote hasta que se te pase.",
   "raid.cue.glare": "¡Destello: apunta lejos del jefe o mantén Apartar vista!",
   "raid.cue.fan":
     "¡Abanico {n} dispara: sal del color y los puntos que coinciden!",
@@ -428,21 +428,20 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.lance": "¡Lanza fijada: apártate del carril fino!",
   "raid.cue.mirrors":
     "¡Los espejos parpadean: van a girar; prepárate para reorientarlos!",
-  "raid.cue.splitLight": "¡Luz Dividida · {n}/2 rutas · juntadlas en {s}s!",
+  "raid.cue.splitLight": "¡Luz Dividida · {n}/2 rutas · júntenlas en {s}s!",
   "raid.cue.holdLight": "Mantén la ruta de luz: {n}/2s",
   "raid.cue.splitLightAll":
     "¡Luz Dividida: conecta las dos rutas en 3 segundos!",
   "raid.cue.relay":
-    "Relevo tragaluz → jugador → espejos → corazón. Pulsa Girar espejo para girarlos.",
-  "raid.cue.chargeLocked": "¡Embestida fijada: despeja el carril!",
-  "raid.cue.chargeYouTeach": "¡Vas tú: lleva la embestida contra un pilar!",
-  "raid.cue.chargeYou": "¡Vas tú: atrae la embestida!",
-  "raid.cue.chargeTeach":
-    "¡Va a por {name}: lleva la embestida contra un pilar!",
-  "raid.cue.charge": "¡Va a por {name}: atrae la embestida!",
+    "Relevo tragaluz → jugador → espejos → corazón. Presiona Girar espejo para girarlos.",
+  "raid.cue.chargeLocked": "¡Embestida fijada: sal del carril!",
+  "raid.cue.chargeYouTeach": "¡Va por ti: lleva la embestida contra un pilar!",
+  "raid.cue.chargeYou": "¡Va por ti: atrae la embestida!",
+  "raid.cue.chargeTeach": "¡Va por {name}: lleva la embestida contra un pilar!",
+  "raid.cue.charge": "¡Va por {name}: atrae la embestida!",
   "raid.cue.avalancheYou":
-    "¡Avalancha a por ti: sal del carril y no vuelvas a pisarlo!",
-  "raid.cue.avalanche": "¡Avalancha: despeja el carril; se abre en magma!",
+    "¡Avalancha sobre ti: sal del carril y no vuelvas a pisarlo!",
+  "raid.cue.avalanche": "¡Avalancha: fuera del carril; se abre en magma!",
   "raid.cue.fissure": "¡El carril estalla: no pises la línea de magma!",
   "raid.cue.secondRing": "¡Segundo anillo: salta otra vez o sal!",
   "raid.cue.twinSlam": "¡Golpe Doble: salta el anillo 1 y luego el 2!",
@@ -452,30 +451,31 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.debrisTeach": "¡Caen rocas: sal de los círculos marcados!",
   "raid.cue.debris": "¡Rocas: no pares de moverte!",
   "raid.cue.volleyTeach":
-    "¡Lluvia de rocas: sal del cono o escóndete tras un pilar!",
-  "raid.cue.volley": "¡Rocas: sal del cono!",
+    "¡Ráfaga de Piedras: sal del cono o escóndete tras un pilar!",
+  "raid.cue.volley": "¡Ráfaga: sal del cono!",
   "raid.cue.eruptionYou":
     "¡Las erupciones te persiguen: sigue corriendo, lejos de tu equipo!",
-  "raid.cue.eruption": "¡Las erupciones persiguen a {name}: dejadle espacio!",
+  "raid.cue.eruption": "¡Las erupciones persiguen a {name}: déjenle espacio!",
   "raid.cue.meteorLocked": "¡Meteorito fijado: sal del círculo!",
   "raid.cue.meteorWait": "¡Meteorito sobre ti: espera a que se fije y sal!",
   "raid.cue.meteorYou":
     "¡Meteorito sobre ti: reúne a tu equipo! ({n} compartiendo)",
   "raid.cue.meteor":
-    "¡Meteorito sobre {name}: juntaos para repartirlo! ({n} compartiendo)",
+    "¡Meteorito sobre {name}: júntense para repartirlo! ({n} compartiendo)",
   "raid.cue.ping": "{name}: ¡{signal}!",
   "raid.cue.revive": "Reanima a {name}: ponte dentro de su anillo verde.",
   "raid.cue.stranded": "¡Varado: golpéalo mientras está en tierra!",
   "raid.cue.found": "¡Encontrado: golpea el núcleo brillante!",
   "raid.cue.armorBroken": "¡Armadura rota: golpea el núcleo brillante!",
   "raid.cue.bubbleTeam":
-    "¡Atrapado en una burbuja: machaca ataque mientras tu equipo la revienta!",
-  "raid.cue.bubbleSolo": "¡Atrapado en una burbuja: machaca ataque para salir!",
+    "¡Te atrapó una burbuja: ataca sin parar mientras tu equipo la revienta!",
+  "raid.cue.bubbleSolo": "¡Te atrapó una burbuja: ataca sin parar para salir!",
   "raid.cue.trapped":
-    "¡{name} está atrapado: revienta la burbuja con tres golpes!",
-  "raid.cue.highTideTeam": "¡Marea Alta: quedaos en una isla, dos por isla!",
+    "¡Una burbuja atrapó a {name}: reviéntala con tres golpes!",
+  "raid.cue.highTideTeam": "¡Marea Alta: quédense en una isla, dos por isla!",
   "raid.cue.highTide": "¡Marea Alta: quédate en una isla!",
-  "raid.cue.undertowNow": "¡Resaca: sal disparado lejos del remolino!",
+  "raid.cue.undertowNow":
+    "¡Resaca: usa el impulso hacia afuera, lejos del remolino!",
   "raid.cue.breakerNow":
     "¡Muro de Olas: quédate en un carril tranquilo o en una isla!",
   "raid.cue.highWaveNow": "¡Ola alta: a una isla!",
@@ -488,7 +488,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.splash": "¡Viene el chapuzón: sal del anillo!",
   "raid.cue.rippleTeach": "¡La onda te sigue: llévala a una isla y bájate!",
   "raid.cue.rippleYou": "¡Onda sobre ti: llévala a una isla!",
-  "raid.cue.ripple": "La onda sigue a {name}: dejadle sitio cerca de una isla.",
+  "raid.cue.ripple":
+    "La onda sigue a {name}: déjenle espacio cerca de una isla.",
   "raid.cue.highWave": "¡Viene una ola alta: sube a una isla!",
   "raid.cue.lowWave": "¡Viene una ola baja: prepárate para saltar!",
   "raid.cue.bubblesTeach": "¡Burbujas: esquívalas o reviéntalas a golpes!",
@@ -501,64 +502,66 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.nightfall":
     "¡Anochecer: métete en un charco de luz de luna o de farol!",
   "raid.cue.pounceYou":
-    "¡Salta a por ti: sal del círculo (el último salto es el real)!",
-  "raid.cue.pounce": "¡Zarpazo Sombrío a por {name}: fuera de los círculos!",
+    "¡Salta hacia ti: sal del círculo (el último salto es el real)!",
+  "raid.cue.pounce": "¡Zarpazo Sombrío hacia {name}: fuera de los círculos!",
   "raid.cue.handsFlip":
     "¡Manos Atrapadoras: las baldosas van a cambiar! Atento al parpadeo.",
   "raid.cue.hands": "¡Manos Atrapadoras: pisa una baldosa sin manos!",
   "raid.cue.pulseTeach":
     "¡Pulso de Pesadilla: salta cuando se llene el anillo (cada copia tiene uno)!",
   "raid.cue.pulse": "¡Pulso de Pesadilla: salta!",
-  "raid.cue.lungeYou": "¡Embestida Sombría a por ti: apártate del carril!",
-  "raid.cue.lunge": "¡Embestida Sombría a por {name}: fuera del carril!",
-  "raid.cue.cursedTeam": "¡Maldito: aléjate de tu equipo y busca luz de farol!",
-  "raid.cue.cursed": "¡Maldito: sigue moviéndote y busca luz de farol!",
+  "raid.cue.lungeYou": "¡Embestida Sombría hacia ti: apártate del carril!",
+  "raid.cue.lunge": "¡Embestida Sombría hacia {name}: fuera del carril!",
+  "raid.cue.cursedTeam":
+    "¡Tienes una maldición: aléjate de tu equipo y busca luz de farol!",
+  "raid.cue.cursed":
+    "¡Tienes una maldición: sigue moviéndote y busca luz de farol!",
   "raid.cue.snuff": "¡Un farol se está apagando!",
-  "raid.cue.curseYou": "¡Una maldición va a por ti: busca luz de farol!",
-  "raid.cue.curse": "¡Una maldición va a por {name}: separaos!",
+  "raid.cue.curseYou": "¡Una maldición viene por ti: busca luz de farol!",
+  "raid.cue.curse": "¡Una maldición va por {name}: sepárense!",
   "raid.cue.split": "¡Se está dividiendo: mira cuál proyecta sombra en la luz!",
   "raid.cue.marked": "¡El real está marcado: golpéalo seis veces seguidas!",
   "raid.cue.findReal":
     "Busca al real: solo él proyecta sombra en la luz del farol. Las copias te maldicen.",
   "raid.cue.lanternOut":
-    "Un farol se ha apagado: golpéalo dos veces para reavivarlo.",
+    "Se apagó un farol: golpéalo dos veces para reavivarlo.",
   "raid.cue.asleep":
-    "¡Dormido! Un compañero puede despertarte con un toque, sin hacerte daño.",
+    "¡Te dormiste! Alguien de tu equipo puede despertarte de un toque, sin hacerte daño.",
   "raid.cue.snore": "¡Ronquido Trueno: sigue la Zona Tranquila turquesa!",
   "raid.cue.tideSeer":
-    "Solo tú lo ves: la plataforma {rune} sigue despierta. Avísala (1–4) ¡y corre!",
+    "Solo tú lo ves: la plataforma {rune} sigue despierta. ¡Anúnciala (1–4) y corre!",
   "raid.cue.tideCalled":
-    "¡{rune} avisada: sube a esa plataforma antes de la Marea Onírica!",
-  "raid.cue.tideListen": "¡Marea Onírica: escucha el aviso de {name}!",
+    "¡Anunciaron {rune}: sube a esa plataforma antes de la Marea Onírica!",
+  "raid.cue.tideListen": "¡Marea Onírica: escucha a {name}!",
   "raid.cue.seer": "el Vidente",
   "raid.cue.stars":
     "¡Lluvia de Estrellas: ponte entre los puntos de la constelación!",
   "raid.cue.twinDream":
-    "Sueño Doble: ves la mitad de las runas (las ? son de tu pareja). Avisa las tuyas por turnos ({step}/{length}).",
+    "Sueño Doble: ves la mitad de las runas (las ? son de tu pareja). Anuncia las tuyas por turnos ({step}/{length}).",
   "raid.cue.dreamer":
-    "Eres el Soñador. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Eres el Soñador. Anuncia 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.dreamerBackwards":
-    "Eres el Soñador: lee DE DERECHA A IZQUIERDA. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Eres el Soñador: lee DE DERECHA A IZQUIERDA. Anuncia 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.dreamerFaded":
-    "Eres el Soñador: el sueño se ha borrado, recuérdalo. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Eres el Soñador: el sueño ya se borró, recuérdalo. Anuncia 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.dreamerBackwardsFaded":
-    "Eres el Soñador: lee DE DERECHA A IZQUIERDA, de memoria. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Eres el Soñador: lee DE DERECHA A IZQUIERDA, de memoria. Anuncia 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.revealed":
-    "Sueño revelado. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Sueño revelado. Anuncia 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.revealedBackwards":
-    "Sueño revelado: lee DE DERECHA A IZQUIERDA. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Sueño revelado: lee DE DERECHA A IZQUIERDA. Anuncia 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.revealedFaded":
-    "Sueño revelado: se ha borrado, recuérdalo. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Sueño revelado: ya se borró, recuérdalo. Anuncia 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.revealedBackwardsFaded":
-    "Sueño revelado: lee DE DERECHA A IZQUIERDA, de memoria. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Sueño revelado: lee DE DERECHA A IZQUIERDA, de memoria. Anuncia 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.runeCalled":
-    "¡{rune} avisada: pisa esa plataforma de runa ({step}/{length})!",
+    "¡Anunciaron {rune}: pisa esa plataforma ({step}/{length})!",
   "raid.cue.listen":
     "Escucha las runas del Soñador y pisa las plataformas en orden.",
   "raid.cue.solved":
     "¡Sueño resuelto: golpea el corazón brillante de Snoozaku!",
   "raid.cue.lullaby":
-    "¡Anillos de Nana: salta! Tres cargas de Modorra te dejan dormido.",
+    "¡Anillos de Nana: salta! Con tres cargas de Modorra te duermes.",
   "raid.cue.trunk": "¡Trompazo: sal del carril marcado!",
   "raid.cue.dreamBubbles": "Revienta las Burbujas de Sueño o déjalas atrás.",
   "raid.cue.eclipse":
@@ -582,7 +585,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.shortHold":
     "¡Cortocircuito: aguanta en el rayo! {on}/{all} compartiendo · {n}s",
   "raid.cue.short":
-    "¡Cortocircuito: poneos juntos en el rayo grueso! {on}/{all} encima · {n}s",
+    "¡Cortocircuito: pónganse juntos en el rayo grueso! {on}/{all} encima · {n}s",
   "raid.cue.mirrorDone":
     "Carga Espejo: tu gemelo está descargado. Apártate · {n}s",
   "raid.cue.mirror":
@@ -606,9 +609,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.full": "Efectos completos de los ritos",
   "raid.rites.growth": "Por capítulo: {growth}",
   "raid.buff.shelter.unit": "daño · 3 s",
-  "raid.buff.shelter.trigger": "Esquiva → protege aliados cerca",
+  "raid.buff.shelter.trigger": "Usa el impulso → protege aliados cerca",
   "raid.buff.sharing.unit": "carga de Definitiva / aliado",
-  "raid.buff.sharing.trigger": "Coge energía → reparte carga",
+  "raid.buff.sharing.trigger": "Recoge energía → reparte carga",
   "raid.buff.core.unit": "daño · 1 vez/s",
   "raid.buff.core.trigger": "Golpea un núcleo expuesto",
   "raid.buff.rescue.unit": "vida al reanimar",
@@ -632,10 +635,10 @@ const lines: Lines<typeof raidUi> = {
   "raid.buff.footing.unit": "velocidad en agua",
   "raid.buff.footing.trigger": "Las burbujas no te inmovilizan",
   "raid.buff.lamplighter.unit": "vida / segundo",
-  "raid.buff.lamplighter.trigger": "1 golpe reaviva · curas en la luz",
+  "raid.buff.lamplighter.trigger": "1 golpe reaviva · la luz te cura",
 
-  "raid.paused.title": "Un compañero se ha desconectado",
-  "raid.paused.text": "La raid está en pausa mientras vuelve.",
+  "raid.paused.title": "Alguien de tu equipo se desconectó",
+  "raid.paused.text": "El raid está en pausa mientras vuelve.",
   "raid.result.won": "¡{boss} derrotado!",
   "raid.result.lost.storm-twins": "La tormenta vuelve a formarse",
   "raid.result.lost.emberwing": "El cielo sigue ardiendo",
@@ -654,7 +657,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.again": "Repetir",
   "raid.result.saved": "✓ Premios guardados en tu cuenta.",
   "raid.result.unsaved":
-    "No se pudo guardar esta victoria. Tu progreso de premios no se ha actualizado.",
+    "No se pudo guardar esta victoria. Tu progreso de premios no se actualizó.",
   "raid.result.saving": "Guardando tus premios…",
   "raid.result.savedStats.grumblecrag":
     "✓ Progreso guardado: tus pilares y reanimaciones cuentan para títulos.",
@@ -674,17 +677,17 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.survived": "Tiempo aguantado",
   "raid.result.revives": "Reanimaciones",
   "raid.result.downs": "Caídas",
-  "raid.result.details": "Detalles de la raid",
+  "raid.result.details": "Detalles del raid",
   "raid.result.disconnected":
-    "Un compañero está desconectado. Vuelve al Lobby para completar el grupo.",
+    "Alguien de tu equipo se desconectó. Vuelve al Lobby para completar el grupo.",
   "raid.tip.storm-twins":
     "Baja las dos barras antes de rematar a ninguno. Junta signos de Polaridad opuestos y remata a los dos durante la cuenta atrás.",
   "raid.tip.emberwing":
-    "Enciende los tres braseros a la vez para derribar a Lumiwick. En solitario las llamas duran más. Separaos con las Marcas de Calor y guarda las Definitivas para el corazón abierto.",
+    "Enciende los tres braseros a la vez para derribar a Lumiwick. En solitario las llamas duran más. Sepárense con las Marcas de Calor y guarda las Definitivas para el corazón abierto.",
   "raid.tip.prismatail":
-    "Ponte en el anillo del tragaluz, conecta con los postes espejo y pulsa Girar espejo para girar sus flechas. Guarda las Definitivas para el corazón abierto.",
+    "Ponte en el anillo del tragaluz, conecta con los postes espejo y presiona Girar espejo para girar sus flechas. Guarda las Definitivas para el corazón abierto.",
   "raid.tip.somnara":
-    "Avisa las runas y pisa sus plataformas en orden. Salta los anillos y revienta las Burbujas de Sueño antes de que tres cargas de Modorra te duerman.",
+    "Anuncia las runas y pisa sus plataformas en orden. Salta los anillos y revienta las Burbujas de Sueño antes de que tres cargas de Modorra te duerman.",
   "raid.tip.gloomshade.later":
     "Busca al que tiene sombra en la luz del farol y golpéalo seis veces seguidas para exponer su núcleo.",
   "raid.tip.gloomshade":
@@ -703,7 +706,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.down.downed": "Caído",
   "raid.down.auto": "Reanimando automáticamente",
   "raid.down.crawl": "Arrástrate hacia un aliado para que te reanime",
-  "raid.down.wait": "Esperando el resultado de la raid",
+  "raid.down.wait": "Esperando el resultado del raid",
   "raid.down.hitBy": "Te dio {attack}",
   "raid.down.ring": "Fuera del anillo que se cierra",
   "raid.down.ringTip": "Quédate dentro del anillo que se encoge.",
@@ -758,7 +761,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.score.damage": "Daño",
   "raid.score.damageTitle": "Daño hecho",
   "raid.score.revives": "Rescates",
-  "raid.playHow.solo.title": "Tú solo contra {boss}",
+  "raid.playHow.solo.title": "Tú contra {boss}",
   "raid.playHow.solo.health": "La vida del jefe se ajusta a una sola persona.",
   "raid.playHow.solo.revive": "Puedes reanimarte una vez si caes.",
   "raid.playHow.solo.pause": "Si pierdes la conexión, la partida te espera.",
