@@ -12,7 +12,7 @@ A patch holds the shared drawing and that chapter's own data. Apply it with `git
 | `chapter-2.patch` | `claude/story-chapter-2-next` at 76ced2cdc  | all pass                        |
 | `chapter-3.patch` | `claude/story-chapter-3` at 08db3e1fb       | 4 fail, the same 4 without it   |
 | `chapter-4.patch` | `claude/story-chapter-4` at 0388c088a       | 4 fail, the same 4 without it   |
-| `chapter-5.patch` | `claude/story-chapter-5-comic` at 31f503595 | 7 fail, the same 7 without it   |
+| `chapter-5.patch` | `claude/story-chapter-5-comic` at b230d58e2 | 7 fail, the same 7 without it   |
 | `chapter-6.patch` | `claude/story-chapter-6` at 71fb62058       | 11 fail, the same 11 without it |
 | `chapter-7.patch` | `claude/story-chapter-7` at 505f95b53       | 9 fail, the same 9 without it   |
 | `finale.patch`    | `claude/story-finale` at f60fb55fc          | 13 fail, the same 13 without it |

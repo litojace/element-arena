@@ -2131,10 +2131,10 @@ index 650aa5455..462612820 100644
     its picture turned over at its feet and pushed away from the lamp. */
  :root[data-ui="poster"] .story-comic .sc-cast {
 diff --git a/docs/story-comics.md b/docs/story-comics.md
-index 6f3cb7de7..1daab3b53 100644
+index 6f3cb7de7..309dd8847 100644
 --- a/docs/story-comics.md
 +++ b/docs/story-comics.md
-@@ -353,6 +353,31 @@ captions cream.
+@@ -353,6 +353,38 @@ captions cream.
  `tests/unit/story-comic-moves.test.ts` holds the figures' side,
  `tests/visual/story-comic-timed.spec.ts` the pictures'.
  
@@ -2154,10 +2154,17 @@ index 6f3cb7de7..1daab3b53 100644
 +  Shadows are cut there, but not those of who stands past it, on the sand. The cut
 +  goes along with a figure that walks, so nobody walks up to such an end.
 +- **What a figure is on,** `on: "the bench"`: only the contact then, so
-+  nothing hangs over the thing's front. `onWide` if its top is narrower than
-+  the figure (a post).
++  nothing hangs over the thing's front. It is as wide as the body near the
++  ground, so set the figure on the thing's top, not in front of it, and give
++  `onWide` where that top ends under the body (a post, a wave's crest).
 +
-+`floats` lifts a figure off its shadow: the higher, the wider and paler.
++The widths are read from the painted figure: a new skin or a new body needs
++nothing here.
++
++`floats` lifts a figure off its shadow: the higher, the wider and paler. A
++hop draws the shadow in, and a figure that falls in brings its shadow as it
++lands: a new motion that leaves the ground adds its height to `aloft`
++(`comic-timing.ts`).
 +
 +`noShadow` always gives its reason (`NoShadow` in `comic-types.ts`): `"cut
 +off"`, `"behind a thing"`, `"in the air"`... `story-comic-shadows.test.ts`
