@@ -11,6 +11,8 @@ import { deep, GLASS, SPECTRUM } from "./palette";
 export const GLARE_LIFE = 1.1;
 /** How wide its shell is, to the facets that catch the light (px). */
 const SHELL = { x: 58, y: 54 };
+/** How far from the shell the first ghost is: past the face, which stays clear. */
+const GHOSTS_FROM = 185;
 
 export function glareWarning(stage: Stage, w: RaidWarning) {
   const u = stage.progress(w),
@@ -70,7 +72,7 @@ export function drawGlare(stage: Stage, { age, cast }: Landing) {
   if (show < 0.01) return;
   const way = Math.PI * 0.8 + (hash(cast.id) - 0.5) * 0.5;
   for (let i = 0; i < count; i++) {
-    const far = 90 + i * 62 + 18 * age,
+    const far = GHOSTS_FROM + i * 62 + 18 * age,
       r = 11 + 26 * hash(cast.id + i * 3),
       x = shell.x + Math.cos(way) * far,
       y = shell.y + Math.sin(way) * far;

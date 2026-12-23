@@ -15,7 +15,11 @@ import {
   lanceWarning,
 } from "../../apps/client/src/boss-skills/prismell/lance";
 import { behind } from "../../apps/client/src/boss-skills/prismell/prism";
-import { Opening } from "../../apps/client/src/boss-skills/prismell/relay";
+import { drawGlare } from "../../apps/client/src/boss-skills/prismell/glare";
+import {
+  fadingEnds,
+  Opening,
+} from "../../apps/client/src/boss-skills/prismell/relay";
 import {
   drawCleared,
   umbralWarning,
@@ -194,6 +198,24 @@ it("the light into the prism passes behind its head, never over its face", () =>
     behind({ x: 10, y: -70 }, { x: -150, y: -60 }, undefined),
   ).toHaveLength(1);
 });
+it("Glare's ghosts of the sun float past its face, never over it", () => {
+  // Its head's far side, from the middle of its shell (px).
+  const FACE = 124;
+  for (let id = 1; id <= 40; id++) {
+    const flat: Required<Pick<Flat, "shapes">> & Flat = {
+      circles: [],
+      boxes: [],
+      shapes: [],
+    };
+    pictured(false, { boss, flat }, (stage) =>
+      drawGlare(stage, landing("glare", 0.25, { id })),
+    );
+    const ghosts = flat.shapes.filter((corners) => corners.length === 6);
+    expect(ghosts).toHaveLength(7);
+    for (const { x, y } of ghosts.flat())
+      expect(Math.hypot(x - 810, y - 405)).toBeGreaterThan(FACE);
+  }
+});
 it("lays fewer, larger panes on Low", () => {
   const count = (low: boolean) =>
     panes(low, (stage) =>
@@ -226,6 +248,23 @@ describe("The Light Relay", () => {
   });
   it("says nothing of a heart that was open when one joined", () => {
     expect(new Opening().follow(at(18), 0)).toBeUndefined();
+  });
+});
+
+describe("The Light Relay's rainbow", () => {
+  it.each([
+    [Math.PI, 2 * Math.PI],
+    [Math.PI, Math.PI + 0.2],
+  ])("melts away at both feet, with no gap or step (%f to %f)", (from, to) => {
+    const pieces = fadingEnds(from, to).sort((a, b) => a.from - b.from);
+    expect(pieces[0].from).toBeCloseTo(from);
+    expect(pieces.at(-1)!.to).toBeCloseTo(to);
+    expect(pieces[0].alpha).toBeLessThan(0.15);
+    expect(pieces.at(-1)!.alpha).toBeLessThan(0.15);
+    for (const [i, piece] of pieces.slice(1).entries()) {
+      expect(piece.from).toBeCloseTo(pieces[i].to);
+      expect(Math.abs(piece.alpha - pieces[i].alpha)).toBeLessThan(0.21);
+    }
   });
 });
 

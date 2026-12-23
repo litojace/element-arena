@@ -135,6 +135,20 @@ function filling(stage: Stage) {
     u,
   );
 }
+/** An arc in pieces, end to end, that melt away toward both of its ends. */
+export function fadingEnds(from: number, to: number) {
+  const steps = 5,
+    fade = Math.min(0.3, (to - from) / 2) / steps,
+    pieces = [{ from: from + fade * steps, to: to - fade * steps, alpha: 1 }];
+  for (let k = 0; k < steps; k++) {
+    const alpha = (k + 0.5) / steps;
+    pieces.push(
+      { from: from + fade * k, to: from + fade * (k + 1), alpha },
+      { from: to - fade * (k + 1), to: to - fade * k, alpha },
+    );
+  }
+  return pieces.filter((p) => p.to - p.from > 1e-3);
+}
 /** A rainbow from the floor on one side of it to the floor on the other. */
 function rainbow(stage: Stage, age: number) {
   const { x, y } = stage.boss,
@@ -149,10 +163,11 @@ function rainbow(stage: Stage, age: number) {
     ground = y - 6;
   if (to - from < 0.02) return;
   stage.stand(ground, (g) => {
-    for (const [i, color] of SPECTRUM.entries()) {
-      g.lineStyle(band + 0.8, deep(color, 0.1), 0.9);
-      bow(g, x, y + FOOT, radius - i * band, from, to);
-    }
+    for (const piece of fadingEnds(from, to))
+      for (const [i, color] of SPECTRUM.entries()) {
+        g.lineStyle(band + 0.8, deep(color, 0.1), 0.9 * piece.alpha);
+        bow(g, x, y + FOOT, radius - i * band, piece.from, piece.to);
+      }
   });
   for (const end of [from, to]) {
     const r = radius - band * 2.5,
