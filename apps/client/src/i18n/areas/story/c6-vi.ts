@@ -264,7 +264,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.whatIsIt": "S-sao vậy? Nó là gì?",
   "story.ch6.festival.argument": "Ở phía bắc, bầu trời bắt đầu cãi nhau.",
   "story.ch6.festival.goOnAhead":
-    "Phía bắc có chuyện rồi! Bạn với Pyranda đi trước đi. Mình theo sau!",
+    "Phía bắc có chuyện rồi! Bạn đi trước đi. Tụi mình theo sau!",
   "story.ch6.festival.whoHolds": "Nhưng ai sẽ giữ dây?",
   "story.ch6.festival.allOfUs":
     "Cả làng giữ. Tất cả luôn. Đi đi con, gan dạ lên.",

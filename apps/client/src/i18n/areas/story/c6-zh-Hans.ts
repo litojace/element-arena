@@ -211,7 +211,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.dontLetThem": "别让他们把它弄灭。",
   "story.ch6.festival.whatIsIt": "为、为什么？它是什么？",
   "story.ch6.festival.argument": "北边，天空吵起架来了。",
-  "story.ch6.festival.goOnAhead": "北边出事了！你们先走。我们随后就到！",
+  "story.ch6.festival.goOnAhead": "北边出事了！你先走。我们随后就到！",
   "story.ch6.festival.whoHolds": "可是谁来拉绳子呢？",
   "story.ch6.festival.allOfUs": "我们来拉。大家一起。去吧，勇敢的小家伙。",
   "story.keeper.flickering": "{title} · 忽明忽暗",
