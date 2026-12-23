@@ -12,7 +12,7 @@ import {
   victoryReach,
   victoryStill,
 } from "./skins/collection-fx";
-import { auraFrame, isShopAura } from "./skins/auras";
+import { auraFrame, CARD_FLAT, isShopAura } from "./skins/auras";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
 import { reducedMotionQuery } from "./reduced-motion";
@@ -170,7 +170,7 @@ function draw(live: Live, now: number, paint = true) {
       still ? 0 : now,
       still,
       gf,
-      MENU_GROUND_FLAT,
+      isShopAura(live.id) ? CARD_FLAT : MENU_GROUND_FLAT,
       3,
     );
   } else if (live.kind === "entrance") {

@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
 import { auraTurn } from "../aura-turn";
-import type { CanvasGraphics } from "../fx-canvas";
+import { lerpColor, mix } from "../fx-timing";
 
 /**
  * Tools the Shop's auras are drawn with (docs/shop-auras.md). Tools only: no
@@ -11,8 +11,9 @@ import type { CanvasGraphics } from "../fx-canvas";
  *
  * What a match pays for is the floor painted (twice where two shapes lie on
  * each other), the triangles and how long their edges are, and shapes that
- * aren't convex, which are cut up anew every frame. So colors lie side by side in bands (`strip`), not as
- * whole shapes stacked up, and what is hidden isn't drawn.
+ * aren't convex, which are cut up anew every frame. So colors lie side by
+ * side in bands (`strip`), not as whole shapes stacked up, and what is hidden
+ * isn't drawn.
  */
 export type G = Phaser.GameObjects.Graphics;
 export type Pt = { x: number; y: number };
@@ -62,6 +63,18 @@ export const turnAt = (s: AuraStage) => auraTurn(s.t);
 export const swing = (s: AuraStage, ms: number, phase = 0) =>
   Math.sin((s.t / ms + phase) * TAU);
 
+/** Phaser.WEBGL: how a match draws. */
+const WEBGL = 2;
+/** What a Graphics that wants triangles shows `drawsTriangles`. */
+export const TRIANGLES = { scene: { sys: { renderer: { type: WEBGL } } } };
+/** Whether `g` is drawn by the GPU, a match's, which takes triangles only. A
+ *  2D canvas (the menus' stages, a card, the Plaza) takes whole shapes: cut up,
+ *  they would show their joints. It has no blend between corners either. */
+export const drawsTriangles = (g: G) =>
+  // A stand-in has no scene, or answers any name with a function that draws
+  // nothing (cosmetic-fx-preview.ts, noGraphics).
+  (g as Partial<G>).scene?.sys?.renderer?.type === WEBGL;
+
 /** A convex shape as triangles: every other corner cut off, again and again.
  *  Fat triangles draw faster than a fan's long splinters. */
 export function cutUp(g: G, pts: Pt[]) {
@@ -82,8 +95,8 @@ export function cutUp(g: G, pts: Pt[]) {
 export function shape(g: G, pts: Pt[], color: number, alpha = 1) {
   if (pts.length < 3 || alpha <= 0) return;
   g.fillStyle(color, alpha);
-  if ((g as CanvasGraphics).fillStrip) g.fillPoints(pts, true);
-  else cutUp(g, pts);
+  if (drawsTriangles(g)) cutUp(g, pts);
+  else g.fillPoints(pts, true);
 }
 /** A closed loop on the floor (or `h` over it), `r` out at each angle. */
 export const loop = (
@@ -122,9 +135,8 @@ export const line = (
 export function strip(g: G, one: Pt[], other: Pt[], color: number, alpha = 1) {
   if (one.length < 2 || alpha <= 0) return;
   g.fillStyle(color, alpha);
-  const canvas = g as CanvasGraphics;
-  if (canvas.fillStrip) {
-    canvas.fillStrip(one, other);
+  if (!drawsTriangles(g)) {
+    g.fillPoints([...one, ...[...other].reverse()], true);
     return;
   }
   for (let i = 1; i < one.length; i++) {
@@ -135,34 +147,53 @@ export function strip(g: G, one: Pt[], other: Pt[], color: number, alpha = 1) {
 }
 /** A color and how strong it is. */
 export type Tone = readonly [color: number, alpha: number];
-const between = ([c0, a0]: Tone, [c1, a1]: Tone, k: number): Tone => {
-  const at = (shift: number) => {
-    const [p, q] = [(c0 >> shift) & 255, (c1 >> shift) & 255];
-    return Math.round(p + (q - p) * k) << shift;
-  };
-  return [at(16) | at(8) | at(0), a0 + (a1 - a0) * k];
-};
-/** How many even bands stand in for a blend on a menu's canvas. */
-const BLEND = 6;
-/** A band that blends from the tone of one edge to that of the other. */
-export function blendStrip(g: G, one: Pt[], other: Pt[], from: Tone, to: Tone) {
-  if (one.length < 2) return;
-  if ((g as CanvasGraphics).fillStrip) {
-    const edge = (k: number) =>
-      one.map((p, i) => ({
-        x: p.x + (other[i].x - p.x) * k,
-        y: p.y + (other[i].y - p.y) * k,
-      }));
-    for (let i = 0; i < BLEND; i++)
-      strip(
-        g,
-        edge(i / BLEND),
-        edge((i + 1) / BLEND),
-        ...between(from, to, (i + 0.5) / BLEND),
-      );
+const mixTone = ([c0, a0]: Tone, [c1, a1]: Tone, k: number): Tone => [
+  lerpColor(c0, c1, k),
+  mix(a0, a1, k),
+];
+/** The tone to lay over `under` to get `wanted`, which is as strong or
+ *  stronger. */
+function toneOver([c1, a1]: Tone, [c0, a0]: Tone): Tone {
+  const a = 1 - (1 - a1) / (1 - a0),
+    part = (shift: number) => {
+      const [wanted, under] = [(c1 >> shift) & 255, (c0 >> shift) & 255],
+        v = (a1 * wanted - (1 - a) * a0 * under) / a;
+      return Math.min(255, Math.max(0, Math.round(v))) << shift;
+    };
+  return a <= 0 ? [c1, 0] : [part(16) | part(8) | part(0), a];
+}
+/** A line of a blend, and its tone there. */
+export type Stop = readonly [edge: Pt[], tone: Tone];
+/** How many steps stand in for a blend between two lines on a 2D canvas. */
+const STEPS = 4;
+/** Bands that blend from each line's tone to the next's. The first is the
+ *  strongest and none is stronger than the one before. */
+export function blend(g: G, stops: readonly Stop[]) {
+  if (stops[0][0].length < 2) return;
+  const pairs = stops.slice(1).map((to, i) => [stops[i], to] as const);
+  if (drawsTriangles(g)) {
+    for (const [from, to] of pairs) blendBand(g, from, to);
     return;
   }
-  // A triangle's three corners take the style's first three tones.
+  // The faintest first, over everything; each next one over the last but a
+  // step shorter. Side by side, they would show a joint at every step.
+  const steps = pairs.flatMap(([[one, from], [other, to]]) =>
+    Array.from({ length: STEPS }, (_, i) => ({
+      edge: one.map((p, n) => ({
+        x: p.x + ((other[n].x - p.x) * (i + 1)) / STEPS,
+        y: p.y + ((other[n].y - p.y) * (i + 1)) / STEPS,
+      })),
+      tone: mixTone(from, to, (i + 0.5) / STEPS),
+    })),
+  );
+  let under: Tone = [0, 0];
+  for (const { edge, tone } of steps.reverse()) {
+    strip(g, stops[0][0], edge, ...toneOver(tone, under));
+    under = tone;
+  }
+}
+/** A triangle's three corners take the style's first three tones. */
+function blendBand(g: G, [one, from]: Stop, [other, to]: Stop) {
   const half = (a: Tone, b: Tone, near: Pt[], far: Pt[], step: 0 | 1) => {
     g.fillGradientStyle(a[0], a[0], b[0], b[0], a[1], a[1], b[1], b[1]);
     for (let i = 1; i < near.length; i++) {

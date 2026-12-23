@@ -1,3 +1,4 @@
+import { TRIANGLES } from "../../apps/client/src/skins/auras/aura-kit";
 import { arcSegments, convexPath } from "../../apps/client/src/graphics-render";
 import {
   canvasGraphics,
@@ -89,8 +90,7 @@ export function costMeter() {
     },
   };
   const g = canvasGraphics(ctx as never) as Partial<CanvasGraphics>;
-  // A match has no strips: they are drawn as triangles.
-  delete g.fillStrip;
+  Object.assign(g, TRIANGLES);
   // And its triangles go straight to the GPU, whatever their shape.
   g.fillTriangle = (x0, y0, x1, y1, x2, y2) => {
     triangle({ x: x0, y: y0 }, { x: x1, y: y1 }, { x: x2, y: y2 });

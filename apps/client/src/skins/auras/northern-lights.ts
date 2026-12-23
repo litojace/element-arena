@@ -1,6 +1,6 @@
 import { hash, mix } from "../fx-timing";
 import {
-  blendStrip,
+  blend,
   floorShade,
   glint,
   line,
@@ -50,8 +50,9 @@ interface Column {
   a: number;
   /** Its foot on the ice. */
   foot: Pt;
-  /** How tall it stands. */
+  /** How tall it stands, and how far out its top leans. */
   tall: number;
+  lean: number;
   /** Which it is along the cloth. */
   i: number;
   /** How edge-on the cloth is here, 0 to 1: light gathers in a fold. */
@@ -69,18 +70,24 @@ function curtain(s: AuraStage): Column[] {
       far = Math.max(0, -Math.sin(a)),
       beside = Math.abs(Math.cos(a)),
       behind = Math.sin(a) < 0 ? 1 : 0,
-      // Low in front; it climbs at the sides to its full height behind.
+      // Low in front; it climbs at the sides, stands tallest behind the
+      // shoulders and dips behind the back, where nobody would see it.
       climb = behind
-        ? 0.45 + 0.55 * Math.min(1, far * 2.2)
+        ? 0.45 +
+          0.55 * Math.min(1, far * 2.4) -
+          0.3 * Math.max(0, (far - 0.6) / 0.4)
         : 0.12 + 0.33 * beside ** 3,
       // Both ends run out to nothing.
       ends = Math.min(1, Math.min(k, 1 - k) * 12),
-      tall = 73 * climb * ends * (1 + 0.1 * sway + 0.09 * wave * behind);
+      tall = 78 * climb * ends * (1 + 0.1 * sway + 0.09 * wave * behind);
+    const foot = spot(s, bend, 52 + 5.5 * wave, FLOE.thick);
     return {
       a,
       i,
-      foot: spot(s, bend, 52 + 5.5 * wave, FLOE.thick),
+      foot,
       tall,
+      // It opens outward as it rises, clear of the fighter's sides.
+      lean: ((foot.x - s.x) * 0.17 * tall) / 78,
       fold: 0.5 + 0.5 * Math.cos(k * TAU * 6 + slow + 0.6),
     };
   });
@@ -90,18 +97,20 @@ function curtain(s: AuraStage): Column[] {
  *  which tone. Between them it blends, and it ends in nothing. */
 const LAYERS: [number, Tone][] = [
   [0, [0x2fe59a, 0.92]],
-  [0.36, [0x25bfd2, 0.74]],
-  [0.68, [0x8a62ff, 0.5]],
-  [1.04, [0xff7fd8, 0]],
+  [0.34, [0x25bfd2, 0.76]],
+  [0.64, [0x8658ff, 0.64]],
+  [1.04, [0xe06cf0, 0.04]],
 ];
 
+/** A place on the cloth, `h` of the way up. */
+const up = (c: Column, h: number, side = 0): Pt => ({
+  x: c.foot.x + c.lean * h + side,
+  y: c.foot.y - c.tall * h,
+});
 /** A line along the cloth, `h` of the way up. The higher, the more it breaks
  *  into streaks, each line its own. */
 const across = (cols: Column[], h: number, seed: number): Pt[] =>
-  cols.map((c) => ({
-    x: c.foot.x,
-    y: c.foot.y - c.tall * h * STREAKS[seed][c.i],
-  }));
+  cols.map((c) => up(c, h * STREAKS[seed][c.i]));
 const STREAKS = LAYERS.map((_, seed) =>
   Array.from({ length: COLUMNS + 1 }, (_, i) => {
     const k = (i / COLUMNS) * TAU;
@@ -118,33 +127,23 @@ const hem = (c: Column) => Math.min(1, c.tall / 24);
 
 function light(g: G, cols: Column[], lavish: boolean) {
   if (cols.length < 2) return;
-  for (let i = 1; i < LAYERS.length; i++) {
-    const [[low, from], [high, to]] = [LAYERS[i - 1], LAYERS[i]];
-    blendStrip(g, across(cols, low, i - 1), across(cols, high, i), from, to);
-  }
+  blend(
+    g,
+    LAYERS.map(([h, tone], i) => [across(cols, h, i), tone]),
+  );
   // Rays stand where the folds turn edge-on, brighter and taller.
   cols.forEach((c, i) => {
     if (c.fold < 0.72 || i === 0 || i === cols.length - 1) return;
     const k = (c.fold - 0.72) / 0.28,
-      w = 2.4,
-      { x, y } = c.foot;
-    g.fillStyle(LIGHT.hem, 0.6 * k).fillTriangle(
-      x - w,
-      y,
-      x + w,
-      y,
-      x,
-      y - c.tall * 0.72,
-    );
-    if (lavish)
-      g.fillStyle(LIGHT.pink, 0.42 * k).fillTriangle(
-        x - w * 0.8,
-        y - c.tall * 0.66,
-        x + w * 0.8,
-        y - c.tall * 0.66,
-        x,
-        y - c.tall * 1.16,
-      );
+      ray = (low: number, high: number, wide: number) =>
+        shape(
+          g,
+          [up(c, low, -wide), up(c, low, wide), up(c, high)],
+          low ? LIGHT.pink : LIGHT.hem,
+          (low ? 0.42 : 0.6) * k,
+        );
+    ray(0, 0.72, 2.4);
+    if (lavish) ray(0.66, 1.16, 1.9);
   });
   // The hem: a bright thread along the ice.
   strip(
@@ -189,13 +188,10 @@ export function drawNorthernLights(s: AuraStage) {
         x: mix(c.foot.x, s.x, k),
         y: mix(c.foot.y, s.y - FLOE.thick, k),
       }));
-  blendStrip(
-    s.back,
-    inside(0),
-    inside(0.3),
-    [LIGHT.green, 0.9 * glow],
-    [LIGHT.teal, 0],
-  );
+  blend(s.back, [
+    [inside(0), [LIGHT.green, 0.9 * glow]],
+    [inside(0.3), [LIGHT.teal, 0]],
+  ]);
   // A streak of light on the ice, and the fighter's shadow on it.
   shape(
     s.back,

@@ -266,7 +266,12 @@ function cog(g: G, s: AuraStage, a: number, spin: number, m: Metal) {
   shape(g, AXLE.map(turned), m.lit);
 }
 
-export function drawGear(s: AuraStage) {
+/** The menus look along the floor, where a clock lying flat would be a line:
+ *  it leans toward them enough to show its face. */
+const LEAST_FLAT = 0.32;
+
+export function drawGear(stage: AuraStage) {
+  const s = { ...stage, flat: Math.max(stage.flat, LEAST_FLAT) };
   const turn = turnAt(s);
   // The cogs go round one way; the wheel they roll on creeps the other.
   const creep = -turn / 4;

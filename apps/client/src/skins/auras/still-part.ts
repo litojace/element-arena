@@ -1,5 +1,11 @@
-import type { CanvasGraphics } from "../fx-canvas";
-import { cutUp, TAU, type AuraStage, type G } from "./aura-kit";
+import {
+  cutUp,
+  drawsTriangles,
+  TAU,
+  TRIANGLES,
+  type AuraStage,
+  type G,
+} from "./aura-kit";
 
 /**
  * An aura's parts that never move, worked out once and then only sent: in a
@@ -18,6 +24,7 @@ function tape() {
   const runs: Run[] = [];
   let run: Run | undefined;
   const g = {
+    ...TRIANGLES,
     fillStyle(color: number, alpha = 1) {
       runs.push((run = { color, alpha, corners: [] }));
       return g;
@@ -61,8 +68,8 @@ export function still(draw: Part): Part {
     return runs;
   };
   return (g, s) => {
-    // A menu's canvas draws one or two auras, and triangles would show joints.
-    if ((g as CanvasGraphics).fillStrip) {
+    // A menu's canvas draws one or two auras, as whole shapes.
+    if (!drawsTriangles(g)) {
       draw(g, s);
       return;
     }
