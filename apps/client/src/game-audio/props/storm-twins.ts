@@ -55,8 +55,8 @@ function twins(look: Look): RaidCue[] {
     const fell = twin.fallenAt !== undefined;
     // The second to fall is the end of them both, which has its own sound.
     const over = raid.twins!.every((t) => t.fallenAt !== undefined);
-    // Crackle falls without a sound of its own.
-    const heard = !(fell && i === 1);
+    // Crackle falls and gets up without a sound of its own.
+    const heard = i === 0;
     if (fell !== (before.fallenAt !== undefined) && !over && heard)
       cues.push(prop(fell ? "twin-falls" : "twin-up", place, { nth: i }));
     const { reviveAt } = twin;
