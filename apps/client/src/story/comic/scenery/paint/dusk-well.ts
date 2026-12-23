@@ -65,12 +65,15 @@ function sun(c: Ctx) {
   c.fill();
 }
 
-/** Where the water runs: from the well's foot, over the road, and west. */
+/**
+ * Where the water runs: from the well's foot along the road's far side, and
+ * west, behind the feet of whoever stands on the road (WELL_BACKDROPS).
+ */
 const streamAt = (x: number) => {
   const t = clamp01((WELL.x + 40 - x) / (W * 0.62));
-  const y = RT + 12 + Math.min(1, t * 5) * (RB - RT) * 0.42;
-  const wave = Math.sin(x / 190) * 11 + (fbm(x / 130, 2, 44, 3) - 0.5) * 26;
-  return { y: y + wave, half: 19 + fbm(x / 90, 5, 45, 3) * 24 - t * 6 };
+  const y = RT + 12 + Math.min(1, t * 5) * (RB - RT) * 0.16;
+  const wave = Math.sin(x / 190) * 7 + (fbm(x / 130, 2, 44, 3) - 0.5) * 16;
+  return { y: y + wave, half: 16 + fbm(x / 90, 5, 45, 3) * 18 - t * 5 };
 };
 
 /** The trail of sea water, holding the evening's sky, foam at its edges. */

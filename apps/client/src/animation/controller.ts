@@ -87,6 +87,11 @@ export interface AnimationPose {
    * shadow on a wall (a story comic).
    */
   noEffects?: boolean;
+  /**
+   * Seen close (a story comic): a puff of smoke or dust has a soft edge. At a
+   * fight's size a flat disc looks the same, and costs a phone less.
+   */
+  softPuffs?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
   /** Asleep where it stands: its eyes stay shut (a story comic). */

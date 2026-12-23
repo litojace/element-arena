@@ -38,8 +38,7 @@ const lines: Lines<typeof storyC1> = {
     "이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰.",
   "story.ch1.planA.ourNote":
     "일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지.",
-  "story.ch1.planA.itNaps":
-    "아까 그 바위? 그게 Terradon이야. 툭하면 낮잠을 자.",
+  "story.ch1.planA.itNaps": "맞아, 아까 그 바위야. 툭하면 낮잠을 자.",
   "story.ch1.planA.theKeeper":
     "Cragmuff가 “도”의 키퍼야. 아침마다 박치기로 산의 음을 맞추고 마을을 깨워.",
   "story.ch1.planA.thisWeek":
@@ -47,16 +46,16 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.wonky":
     "울림은 어긋났는데, Cragmuff는 콜로세움에 틀어박혀서 안 나와.",
   "story.ch1.planA.bulldoze":
-    "가까이 가면 누구든 들이받아. 그래서 플랜 A. 내가 그대로 밀고 들어가.",
+    "가까이 가면 누구든 들이받아. 그래서 플랜\u00a0A. 내가 그대로 밀고 들어가.",
   "story.ch1.planA.everyPlan": "…네 작전은 늘 그거였지…",
   "story.ch1.planA.goal":
     "Cragmuff가 다시 기둥에 박치기를 해야 해. 나랑 같이 갈래?",
   "story.ch1.planA.imIn": "좋아요! 가요!",
-  "story.ch1.planA.isThereB": "그래요. …플랜 B도 있어요?",
+  "story.ch1.planA.isThereB": "그래요. …플랜\u00a0B도 있어요?",
   "story.ch1.shh.softly":
     "조용히 해 주세요. 시끄러우면 바위가 떨어져요. 아, 저는 촌장이에요.",
   "story.ch1.shh.underground":
-    "그럼 플랜 A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지!",
+    "그럼 플랜\u00a0A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지!",
   "story.ch1.shh.isThatMe": "…잠깐, 저거 나야? 멋진데.",
   "story.ch1.shh.echoes":
     "아, 에코구나. 대련을 하면 가끔 남아. 울림이 어긋나면 뛰쳐나와.",
@@ -65,9 +64,9 @@ const lines: Lines<typeof storyC1> = {
   // After stage 2.
   "story.ch1.planB.title": "플랜 B",
   "story.ch1.planB.fell":
-    "플랜 A는 잘되고 있었어. 땅굴이 내 머리 위로 무너지기 전까진.",
+    "플랜\u00a0A는 잘되고 있었어. 땅굴이 내 머리 위로 무너지기 전까진.",
   "story.ch1.planB.quietWay": "…그게 조용히 한 거예요?",
-  "story.ch1.planB.over": "플랜 B. 옛 돌기둥에 올라가서 담을 넘자.",
+  "story.ch1.planB.over": "플랜\u00a0B. 옛 돌기둥에 올라가서 담을 넘자.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "새싹",
@@ -80,10 +79,11 @@ const lines: Lines<typeof storyC1> = {
 
   // After stage 3.
   "story.ch1.planC.title": "4초",
-  "story.ch1.planC.see": "봐! 콜로세움이 바로 저기야! 플랜 B 성공!",
+  "story.ch1.planC.see": "봐! 콜로세움이 바로 저기야! 플랜\u00a0B 성공!",
   "story.ch1.planC.fourSeconds": "올라가는 데 오전 내내. 내려오는 데 4초.",
-  "story.ch1.planC.planC": "…좋아. 플랜 C.",
+  "story.ch1.planC.planC": "…좋아. 플랜\u00a0C.",
   "story.ch1.planC.scout": "내가 먼저 가서 살펴볼게. 캠프에서 만나!",
+  "story.ch1.planC.fillHoles": "전 구멍부터 메울게요. 협곡에서 만나요!",
 
   // Before stage 4.
   "story.ch1.acorn.title": "음 하나",
@@ -127,8 +127,8 @@ const lines: Lines<typeof storyC1> = {
   // Before stage 5.
   "story.ch1.canyon.title": "플랜 C",
   "story.ch1.canyon.planC":
-    "플랜 C. 협곡을 곧장 지나 콜로세움 문까지. 그다음 내가 밀고 들어가.",
-  "story.ch1.canyon.longerWalk": "…더 많이 걷는 플랜 A로구나…",
+    "플랜\u00a0C. 협곡을 곧장 지나 콜로세움 문까지. 그다음 내가 밀고 들어가.",
+  "story.ch1.canyon.longerWalk": "…더 많이 걷는 플랜\u00a0A로구나…",
   "story.ch1.canyon.youAndI":
     "중간에 에코가 있어요. 우리 둘이 맡아요. 떨어지는 바위 조심하고요!",
 
@@ -224,7 +224,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodbye.askWhy": "누군가는 이유를 물어봐야죠.",
   "story.ch1.goodbye.beachTrip": "그러니까… 공짜 바다 여행?",
   "story.ch1.noteBack":
-    "“도”의 키퍼가 자기 음을 찾았어요. 이제 하나. 여섯이 남았어요.",
+    "울림은 아직 어긋나요. 그래도 “도”의 키퍼는 음을 찾았어요. 이제 여섯 남았어요.",
 
   "story.keeper.holding": "{title} · 버티는 중",
   "story.line.notLooking": "Cragmuff가 등을 돌렸어요. 산을 떠받치고 있어요.",

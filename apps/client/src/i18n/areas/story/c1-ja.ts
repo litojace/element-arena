@@ -41,8 +41,7 @@ const lines: Lines<typeof storyC1> = {
     "これが「ひびき」。いつも、どこでも流れてる歌。世界じゅうが、これに合わせて動く。",
   "story.ch1.planA.ourNote":
     "土地は七つ、音も七つ。ここが守るのは最初の音、「ド」じゃ。",
-  "story.ch1.planA.itNaps":
-    "さっきの岩？あれがTerradon。よく居眠りしてるんだ。",
+  "story.ch1.planA.itNaps": "そう、さっきの岩だよ。よく居眠りしてるんだ。",
   "story.ch1.planA.theKeeper":
     "Cragmuffは「ド」を守るキーパー。毎朝の頭突きで山の音が合って、村も目を覚ます。",
   "story.ch1.planA.thisWeek":
@@ -86,6 +85,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.fourSeconds": "登るのに午前中いっぱい。落ちるのに四秒。",
   "story.ch1.planC.planC": "…よし。プランC。",
   "story.ch1.planC.scout": "オレ、先に様子を見てくる。キャンプで会おう！",
+  "story.ch1.planC.fillHoles": "先に、掘った穴を埋めてくるね。峡谷で会おう！",
 
   // Before stage 4.
   "story.ch1.acorn.title": "ひとつの音",
@@ -230,7 +230,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodbye.askWhy": "誰かが、わけを聞きに行かなきゃ。",
   "story.ch1.goodbye.beachTrip": "つまり…タダで海に行ける？",
   "story.ch1.noteBack":
-    "「ド」のキーパーが元の音に戻った。これで一人。残りは六人。",
+    "ひびきはまだずれる。でも「ド」のキーパーは元の音に。これで一人。残り六人。",
 
   "story.keeper.holding": "{title} · 踏ん張り中",
   "story.line.notLooking": "Cragmuffは背を向けて、山を支えている。",

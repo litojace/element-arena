@@ -35,16 +35,13 @@ export const championAssets = (
   return [...own, ...seatedAssets(own)];
 };
 
-/** Of a champion's textures, those the rig draws facing `facings`. (It is
- *  made facing down, whatever way it then turns.) */
+/** Of a champion's textures, those the rig draws facing `facings`. */
 export const facingAssets = (
   assets: readonly RigAsset[],
   champion: CharacterId,
   facings: ReadonlySet<PoseOrder["facing"]>,
 ) => {
-  const seen = [...new Set(["down", ...facings])].map((f) =>
-    facingKey(champion, f),
-  );
+  const seen = [...facings].map((f) => facingKey(champion, f));
   return assets.filter((a) => seen.some((key) => a.key.startsWith(key)));
 };
 /** How its textures' keys start, facing one way (assets.ts, rigKey). */
