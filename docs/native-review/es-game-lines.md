@@ -131,13 +131,13 @@ The reasons are in [es.md](es.md). Made from the files before and after the read
 
 ## quips (5)
 
-| Line                     | English                                  | Before                                  | Now                                               |
-| ------------------------ | ---------------------------------------- | --------------------------------------- | ------------------------------------------------- |
-| `quips.common.clutch`    | Clutch mode: loading. Snacks: loaded.    | Modo clutch: cargando. Botanas: listas. | Modo clutch: cargando. Snacks: listos.            |
-| `quips.common.letsGo`    | Let's go! Okay, you press PLAY first.    | ¡Vamos! Bueno, tú dale a PLAY primero.  | ¡Vamos! Bueno, tú dale a JUGAR primero.           |
-| `quips.poked.notButton`  | I'm a fighter, not a button! Press PLAY. | ¡Soy luchador, no botón! Dale a PLAY.   | ¡Soy luchador, no botón! Dale a JUGAR.            |
-| `quips.voltkit.antennae` | Careful! The antennae bite back. Bzzt.   | ¡Cuidado! Mis antenas dan toques. Bzzt. | ¡Cuidado! Mis antenas dan chispazos. Bzzt.        |
-| `quips.mossloth.wakeMe`  | Wake me for the match… or the one after. | Despiértame para la partida… o la otra. | Despiértame para la partida… o para la que sigue. |
+| Line                     | English                                  | Before                                  | Now                                          |
+| ------------------------ | ---------------------------------------- | --------------------------------------- | -------------------------------------------- |
+| `quips.common.clutch`    | Clutch mode: loading. Snacks: loaded.    | Modo clutch: cargando. Botanas: listas. | Modo clutch: cargando. Snacks: listos.       |
+| `quips.common.letsGo`    | Let's go! Okay, you press PLAY first.    | ¡Vamos! Bueno, tú dale a PLAY primero.  | ¡Vamos! Bueno, tú dale a JUGAR primero.      |
+| `quips.poked.notButton`  | I'm a fighter, not a button! Press PLAY. | ¡Soy luchador, no botón! Dale a PLAY.   | ¡Soy luchador, no botón! Dale a JUGAR.       |
+| `quips.voltkit.antennae` | Careful! The antennae bite back. Bzzt.   | ¡Cuidado! Mis antenas dan toques. Bzzt. | ¡Cuidado! Mis antenas dan chispazos. Bzzt.   |
+| `quips.mossloth.wakeMe`  | Wake me for the match… or the one after. | Despiértame para la partida… o la otra. | Despiértame para la partida… o la siguiente. |
 
 ## raid/ui-es (88)
 
