@@ -8,10 +8,12 @@
  */
 import { GARDENS_SHAPES, type GardensKind } from "./gardens/shapes";
 import { HEIGHTS_SHAPES, type HeightsKind } from "./heights/shapes";
+import { ROOTS_SHAPES, type RootsKind } from "./roots/shapes";
 import { SHALLOWS_SHAPES, type ShallowsKind } from "./shallows/shapes";
 import { VALE_SHAPES, type ValeKind } from "./vale/shapes";
 
-export type PropKind = ValeKind | ShallowsKind | GardensKind | HeightsKind;
+export type PropKind =
+  ValeKind | ShallowsKind | GardensKind | HeightsKind | RootsKind;
 
 export interface PropShape {
   /** Width and height at size 1, in painting units. */
@@ -52,6 +54,7 @@ export const PLACE_SHAPES = [
   SHALLOWS_SHAPES,
   GARDENS_SHAPES,
   HEIGHTS_SHAPES,
+  ROOTS_SHAPES,
 ] as const;
 
 export const PROP_SHAPES: Readonly<Record<PropKind, PropShape>> = Object.assign(
