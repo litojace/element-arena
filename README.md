@@ -45,3 +45,16 @@ and both Listen pages (Coilemur's tail behind Voltkit), the two new
 and three pages split from fuller ones so long languages fit (Auntie Rinse's
 third bubble, the Twins' look, the big screen). `zoom-ampere-4x.jpg` and
 `zoom-voltkit-3x.jpg` are nearest-neighbor crops.
+
+## Round 9: feet on one line, on the open floor, sized by depth
+
+`round-9/`, from `claude/story-chapter-7` at c4353bea, drawn by the game. The
+green line is under each figure's lowest drawn row (a line below the panel
+belongs to someone shown from the waist up).
+
+- `groups-667-lines.jpg`, `groups-852-lines.jpg`, `groups-1440-lines.jpg`:
+  nine group pages at 667x375, 852x393 with the island, and desktop.
+- `every-page-667-lines-01.jpg` to `-10.jpg`: every page of the chapter, in
+  the order it is read.
+- `zoom-3x.jpg`: nearest-neighbor crops of the hunt, the treads, the great
+  stair, Old Ampere on the roof, the laundry basket in front of a tail.
