@@ -21,7 +21,15 @@
 7. Tướng trong Lobby hiện nét hơn
 8. Bản sửa Echo ở Spire
 
-**Chưa quyết, LEAD đang hỏi bạn:** 18 chiêu cuối mới và 72 chiêu vẽ lại có vào 1.1 luôn không.
+**Không có trong 1.1:** 18 chiêu cuối mới và 72 chiêu vẽ lại. Bạn đã quyết định tối 22/12 (khoảng 10:15 PM PT) để cho 2.0.
+
+**LEAD kiểm trước khi chuyển `release/ios-1.1` tới commit mới:** nhánh này lấy từ `main`, nên cái gì đang bật trên `main` ở commit đó sẽ vào 1.1.
+
+- [ ] Đủ 8 mục ở trên đã vào `main`.
+- [ ] 18 chiêu cuối mới: chưa vào `main`, hoặc đã vào nhưng đang tắt với người chơi.
+- [ ] 72 chiêu vẽ lại: chưa vào `main`, hoặc đã vào nhưng đang tắt với người chơi.
+
+Mục nào chưa đạt thì chưa chuyển nhánh. Ghi lại commit đã kiểm.
 
 Rồi mới tới build mới, và build đó phải thử đạt trên iPad. What's New đã duyệt, giữ nguyên; nếu cần sửa hay thêm dòng nào thì sẽ hỏi bạn trước. Ảnh cần xem lại với build mới: 08 (Shop) và mọi ảnh có tướng trong Lobby hoặc khung boss.
 
@@ -53,7 +61,7 @@ iPad, sau khi cài đè
 - Lobby và Plaza: có bài nhạc mới, lặp lại không bị hụt. Ra màn hình chính rồi mở lại app: nhạc vẫn phát tiếp.
 - 2 trận Vs AI: hai trận phát hai bài khác nhau. Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
 - Raid **Prismell**: đủ hai nút Turn mirror và Look away, đúng hình bạn đã duyệt, quanh Dash, không đè nút nào.
-  - Đứng cạnh gương, bấm Turn mirror một cái: gương xoay một nấc; bấm nhanh hai cái: hai nấc. Đánh thường và dùng skill vào gương: gương KHÔNG xoay.
+  - Đứng cạnh gương, chạm Turn mirror một cái: gương xoay một nấc ngay lúc chạm, tướng KHÔNG ra đòn. Chạm thật nhanh 8 cái: gương xoay đủ một vòng, về lại hướng cũ. Vừa giữ joystick vừa chạm nút: vẫn xoay. Đánh thường và dùng skill vào gương: gương KHÔNG xoay.
   - Giữ Look away: nút đổi sang màu kem và tướng quay lưng lại boss; thả ra thì hết.
 - Raid **Lumiwick**: lò than mới, thấy rõ lúc tắt và lúc cháy.
 - Raid **Tidelotl**, chiêu High Tide: nước hiện rõ ngay từ lúc bắt đầu gây sát thương.
