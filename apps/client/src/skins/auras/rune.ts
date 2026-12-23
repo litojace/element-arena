@@ -34,6 +34,8 @@ const STONE = {
 };
 const GOLD = { shade: 0xb67a1a, base: 0xffd061 };
 const RUNE = 0xfffbe0;
+/** How much light a rune keeps on the far side. */
+const FAINT = 0.12;
 const TILES = 8;
 /** A tile: from how far in to how far out, how much of the way round it
  *  takes, its thickness. */
@@ -99,13 +101,13 @@ const bar = ([u0, v0, u1, v1]: Stroke, half: number): Pt[] => {
 };
 const CARVED = RUNES.map((r) => r.map((stroke) => bar(stroke, 2.1)));
 const FILLED = RUNES.map((r) => r.map((stroke) => bar(stroke, 1.4)));
-/** An arc of the flat tile, round the y axis. */
+/** An arc of the flat tile, round the y axis: two straight cuts, as hewn. */
 const arc = (r: number, by = 0) =>
   line(
     (a) => cutAt(Math.PI / 2 + a, r),
     -TILE.wide - by / r,
     TILE.wide + by / r,
-    3,
+    2,
   );
 const EDGE = {
   ink: [arc(TILE.from - 1.4, 1.4), arc(TILE.to + 1.4, 1.4)],
@@ -123,6 +125,7 @@ const turned = (top: Pt[], out: boolean) => {
 };
 
 function tile(s: AuraStage, i: number, a: number, light: number, up: number) {
+  const glow = mix(FAINT, 1, light);
   // The tile lies on the y axis: turn that to where it stands.
   const g = s.back,
     turn = a - Math.PI / 2,
@@ -132,8 +135,9 @@ function tile(s: AuraStage, i: number, a: number, light: number, up: number) {
   const [inner, outer] = EDGE.ink;
   /** The wall under an arc, as much of it as shows. */
   const wall = (rim: Pt[], out: boolean, tone: number) => {
-    const shown = turned(rim.map(top), out);
-    strip(g, rim.map(top).filter(shown), rim.map(foot).filter(shown), tone);
+    const edge = rim.map(top),
+      shown = turned(edge, out);
+    strip(g, edge.filter(shown), rim.map(foot).filter(shown), tone);
   };
   // Of its shadow, less and less of the half the tile stands over.
   const toward = nearness(a),
@@ -152,9 +156,15 @@ function tile(s: AuraStage, i: number, a: number, light: number, up: number) {
   );
   wall(inner, false, STONE.ink);
   wall(outer, true, STONE.ink);
-  for (const end of [0, inner.length - 1]) {
-    const side = [inner[end], outer[end]];
-    strip(g, side.map(top), side.map(foot), STONE.ink);
+  for (const [end, way] of [
+    [0, -1],
+    [inner.length - 1, 1],
+  ]) {
+    const side = [inner[end], outer[end]],
+      rim = side.map(top);
+    // The top hides the end that is turned away.
+    if ((rim[1].x - rim[0].x) * way > 0)
+      strip(g, rim, side.map(foot), STONE.ink);
   }
   strip(g, inner.map(top), outer.map(top), STONE.ink);
   wall(EDGE.inner, false, STONE.side);
@@ -166,16 +176,18 @@ function tile(s: AuraStage, i: number, a: number, light: number, up: number) {
     EDGE.inner.map(top),
     EDGE.outer.map(top),
     // Its own light spills over the stone.
-    lerpColor(lerpColor(STONE.base, STONE.lit, lit), STONE.lavender, light),
+    lerpColor(lerpColor(STONE.base, STONE.lit, lit), STONE.lavender, glow),
   );
   strip(
     g,
     EDGE.gold[0].map(top),
     EDGE.gold[1].map(top),
-    lerpColor(GOLD.shade, GOLD.base, Math.max(light, 0.35 + 0.65 * lit)),
+    lerpColor(GOLD.shade, GOLD.base, Math.max(glow, 0.35 + 0.65 * lit)),
   );
-  for (const stroke of CARVED[i]) shape(g, stroke.map(top), STONE.carved);
-  for (const stroke of FILLED[i]) shape(g, stroke.map(top), RUNE, light);
+  const carved = lerpColor(STONE.carved, RUNE, FAINT * (1 - light));
+  for (const stroke of CARVED[i]) shape(g, stroke.map(top), carved);
+  if (light > 0)
+    for (const stroke of FILLED[i]) shape(g, stroke.map(top), RUNE, light);
 }
 
 export function drawRune(s: AuraStage) {
@@ -184,7 +196,7 @@ export function drawRune(s: AuraStage) {
     // Brightest right in front, gone a third of the way round.
     const light = passing((a - Math.PI / 2) / TAU, 0.34),
       up = 4 + 2 * swing(s, 3600, (i * 3) / TILES) + 2.5 * light;
-    tile(s, i, a, 0.12 + 0.88 * light, up);
+    tile(s, i, a, light, up);
     if (!s.lavish || s.reduced || light < 0.05) continue;
     // Sparks lift off it while it shines.
     for (const [n, x] of [-0.16, 0.05, 0.2].entries()) {

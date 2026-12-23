@@ -73,6 +73,12 @@ isn't convex (a match would cut each one up, every frame).
 
 - Lay colors side by side in bands (`strip`, `blend`). Don't stack whole
   shapes, and don't draw what is hidden.
+- Count triangles and the length of their edges first: over all 13, they said
+  how long a frame took, and floor painted hardly did. Rune came to 8% over the
+  old one. Outlining only a stone's rim cut its painted floor by a quarter and
+  gained nothing; two straight pieces to an arc, not three, and no end wall
+  that faces away took it to 15% under. (Timed on a CPU: on a phone, floor
+  painted counts too, so the test holds it as well.)
 - A part that keeps its shape is worked out once (`still`, `stillThing` in
   `still-part.ts`); its triangles are then only sent.
 - `shape` takes convex shapes only.
