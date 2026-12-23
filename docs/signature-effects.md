@@ -65,6 +65,17 @@ its ability id, and nothing else has to know:
   of the same shapes and materials. A basic fires several times a second, so it
   is small, crisp and cheap.
 
+### Where a move leaves the body
+
+Launch points are one table for all champions, `apps/client/src/fx-bits/landmarks.ts`:
+a part of the rig, a point of the front art, and its own points from the side
+and the back. A move asks `landmark(at, "pyranda", "tail")` and never guesses an
+offset. The points are measured on today's bodies. Those for the redrawn bodies
+of Champions 2.0 are in two comments, to go in on the day those bodies do:
+[the first five champions](https://github.com/litojace/element-arena/issues/320#issuecomment-7968262420),
+[Cindrake, Pyranda and Sunbara](https://github.com/litojace/element-arena/issues/320#issuecomment-7971863069).
+Cindrake's `tail` point was added after the second and still needs measuring there.
+
 ## Checking one
 
 - `npx vitest run tests/unit/signature-effects.test.ts
@@ -132,3 +143,32 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Skyline Lance (Halcyra)                          | ultimate | a feathered lance with a crystal point is thrown, stands shivering, comes apart            |
 | Landslide (Wombolder)                            | ultimate | a wave of earth and boulders grows ahead of the charge, breaks and rolls out               |
 | Whiteout (Glacelle)                              | ultimate | gusts pile snow in drifts along the edge; the first makes ice flowers grow                 |
+
+### Basic attacks and skills
+
+| Move (champion)           | What it is                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| Spark Dart (Voltkit)      | a small cut bolt flicked off the tail, turning over; it snaps on what it meets                     |
+| Static Lance (Voltkit)    | a barbed javelin of lightning that stands in the floor and splits down its length                  |
+| Static Glide (Voltkit)    | bolts standing on end run out in a ring, arcs jumping between them, and topple                     |
+| Lightning Rod (Voltkit)   | a copper rod stands up out of a three-legged foot; a live line runs to it from Voltkit             |
+| Coil Swipe (Coilemur)     | its tail as a live copper spring that whips across the arc and snaps back                          |
+| Live Wire (Coilemur)      | a rubber cable frayed at its copper end, looped round a foe; it pulls taut and reddens, then snaps |
+| Magnet Lash (Coilemur)    | a red horseshoe magnet on a braided copper cable; it clanks on and is reeled in                    |
+| Static Clamp (Coilemur)   | two jumper clips bite a foe; the coil between them glows to its middle, then goes off and jumps    |
+| Cinder Snap (Cindrake)    | a jaw of ember teeth, coal at the root and white at the point, snaps shut on its reach             |
+| Crest Flare (Cindrake)    | its crest's fire fans out over the cone in tongues, forks and curls                                |
+| Magma Leap (Cindrake)     | fire streams off its tail; slabs bend up round a pit of lava where it lands                        |
+| Heat Cracks (Cindrake)    | the floor round it breaks into plates with fire in the gaps                                        |
+| Ember Lob (Pyranda)       | a lump of burning charcoal off her tail; it breaks into chips                                      |
+| Chestnut Mortar (Pyranda) | a spiny chestnut that cracks in two in a ring of fire                                              |
+| Hot Coals (Pyranda)       | a raked bed of coals that go grey one by one as its time runs out                                  |
+| Ember Curtain (Pyranda)   | a shop curtain on a bamboo rod, its hem on fire and eating up the cloth                            |
+| Glint (Lumoth)            | one scale off its wing, flipping green and gold                                                    |
+| Wing Dust (Lumoth)        | five small moths of powder that go up in puffs                                                     |
+| Eyespot Flash (Lumoth)    | great wings swing up and the eyes on them stare out over the floor                                 |
+| Kindle (Lumoth)           | a paper lantern folds in to its body; its wings' veins burn back as the time runs out              |
+| Sunseed (Sunbara)         | a striped seed that splits, a little sunflower between its shells                                  |
+| Yuzu Toss (Sunbara)       | the yuzu off its head bursts into wedges and juice                                                 |
+| Warm Spring (Sunbara)     | a hot bath with a rim of pebbles and yuzu afloat; it ripples with every heal                       |
+| Daybreak (Sunbara)        | the sun comes up out of the floor and its light opens in petals                                    |
