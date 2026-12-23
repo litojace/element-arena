@@ -240,23 +240,14 @@ export const CHAPTER_3_YAWN: Comic = {
     },
     // What comes next: chapter 4's Keeper, only its shape.
     nextChapterPage(4, {
-      backdrop: "close",
       element: "psychic",
-      width: 1,
-      ms: 2500,
       cues: [{ at: 200, cue: "snore", volume: 0.7 }],
-      camera: {
-        from: { x: 0, y: 0, zoom: 1.02 },
-        to: { x: 0, y: 0, zoom: 1.08 },
-        ms: 2500,
-      },
       props: [
         {
           picture: "snoozaku-shape",
           spot: { x: 50, bottom: 6, height: 72 },
         },
       ],
-      actors: [],
     }),
   ],
 };

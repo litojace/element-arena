@@ -179,7 +179,7 @@ export const storyC3 = {
   "story.ch3.roof.oh": "…Oh.",
   "story.ch3.roof.aBit": "A bit?!",
   "story.ch3.roof.lamplighter":
-    "Look. The lamplighter's got a few of them going again.",
+    "Look. The lamplighter's got some lanterns lit again.",
   "story.ch3.roof.lostOnce":
     "I got lost in the maze once. I lit this and waited for somebody.",
   // Panels 8 and 9: the Lantern Yard.
@@ -255,4 +255,7 @@ export const storyC3 = {
   "story.name.c3-t8": "The One With the Shadow",
   "story.name.c3-s1": "The Lamplighter",
   "story.name.c3-s2": "Left Behind",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c3-t8":
+    "When it goes dark, find the one with a shadow. Don't hit it. Stand by it in the light.",
 };

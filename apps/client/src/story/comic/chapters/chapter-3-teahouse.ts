@@ -34,6 +34,25 @@ const oldPlum: ComicActor = {
   spot: { x: 70, bottom: 19, height: 29 },
 };
 
+/** Duskveil, asking, on every page here, so it never leaves unseen. */
+const duskveil: ComicActor = {
+  who: "duskveil",
+  pose: "idle",
+  facing: "right",
+  spot: { x: 24, bottom: 5, height: 45 },
+};
+/** A regular by the window; the singing sends it over to the kettle. */
+const matcha: ComicActor = {
+  who: "matcha",
+  pose: "idle",
+  facing: "right",
+  spot: { x: 88, bottom: 21, height: 25 },
+};
+const matchaHiding: ComicActor = {
+  ...matcha,
+  spot: { x: 9, bottom: 12, height: 25 },
+};
+
 /** One of T5's two Echoes, just inside the door, hopping as it sings from
  *  `first` ms on. (Not its victory: these two's is a vanishing act.) */
 const singer = (
@@ -220,22 +239,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               spot: { x: 4, bottom: -14, height: 44 },
             },
           ],
-          actors: [
-            {
-              who: "matcha",
-              pose: "idle",
-              facing: "right",
-              spot: { x: 88, bottom: 21, height: 25 },
-            },
-            mystowl,
-            { ...oldPlum, mood: "happy" },
-            {
-              who: "duskveil",
-              pose: "idle",
-              facing: "right",
-              spot: { x: 20, bottom: 4, height: 43 },
-            },
-          ],
+          actors: [matcha, mystowl, { ...oldPlum, mood: "happy" }, duskveil],
           cues: [
             { at: 100, cue: "kettle", volume: 0.7 },
             { at: 2100, cue: "cup", volume: 0.6 },
@@ -277,14 +281,10 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           props: tables(300),
           actors: [
             ...singers,
+            matchaHiding,
             { ...mystowl, facing: "right" },
             { ...oldPlum, mood: "hurt" },
-            {
-              who: "duskveil",
-              pose: "idle",
-              facing: "right",
-              spot: { x: 24, bottom: 5, height: 45 },
-            },
+            duskveil,
           ],
           sounds: [
             {
@@ -304,9 +304,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           ],
           bubbles: [
             {
-              // The real one, not the singer.
               who: "duskveil",
-              from: 4,
               line: "story.ch3.teahouse.which",
               left: 8,
               right: 72,
@@ -347,7 +345,13 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             ms: 3000,
           },
           props: tables(200),
-          actors: [...singers, { ...mystowl, mood: "focus" }, oldPlum],
+          actors: [
+            ...singers,
+            matchaHiding,
+            { ...mystowl, mood: "focus" },
+            oldPlum,
+            duskveil,
+          ],
           cues: [{ at: 200, cue: "cup", volume: 0.8 }],
           bubbles: [
             {
@@ -396,18 +400,14 @@ export const CHAPTER_3_HINT: Comic = {
           },
           props: tables(),
           actors: [
+            matcha,
             {
               ...mystowl,
               moods: [{ at: 2600, mood: "focus" }],
               mood: "happy",
             },
             { ...oldPlum, mood: "happy" },
-            {
-              who: "duskveil",
-              pose: "idle",
-              facing: "right",
-              spot: { x: 26, bottom: 6, height: 45 },
-            },
+            duskveil,
           ],
           cues: [
             { at: 500, cue: "cup", volume: 0.6 },
