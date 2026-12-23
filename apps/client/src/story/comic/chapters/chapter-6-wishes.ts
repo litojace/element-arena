@@ -16,7 +16,7 @@ const MAPLE_IN_IT: ComicActor = {
   pose: "idle",
   facing: "left",
   on: "the chair",
-  noShadow: true,
+  noShadow: "behind a thing",
   spot: { x: 42, bottom: 28.8, height: 25.8 },
 };
 const YOU: ComicActor = {

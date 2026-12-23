@@ -106,7 +106,7 @@ export const CHAPTER_6_STEPS: Comic = {
               mood: "happy",
               edged: true,
               on: "the air",
-              noShadow: true,
+              noShadow: "in the air",
               spot: { x: 92, bottom: 70, height: 10 },
             },
             CINDRAKE,

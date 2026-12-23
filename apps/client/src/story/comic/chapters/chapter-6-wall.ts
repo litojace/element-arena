@@ -16,7 +16,7 @@ const LUMIWICK_UP_THERE: ComicActor = {
   mood: "happy",
   edged: true,
   on: "the air",
-  noShadow: true,
+  noShadow: "in the air",
   spot: { x: 87, bottom: 55, height: 14 },
 };
 const CINDRAKE_ON_THE_ROCK: ComicActor = {
@@ -290,7 +290,7 @@ export const CHAPTER_6_WALL: Comic = {
               light: 0.4,
               edged: true,
               on: "the air",
-              noShadow: true,
+              noShadow: "in the air",
               spot: { x: 71, bottom: 74, height: 9 },
             },
             {
@@ -298,7 +298,7 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               facing: "right",
               on: "the air",
-              noShadow: true,
+              noShadow: "in the air",
               begins: { x: -30, up: -44 },
               legs: [{ at: 1500, ms: 2600, to: { x: 0, up: 0 } }],
               spot: { x: 59, bottom: 66, height: 13 },
@@ -470,7 +470,7 @@ export const CHAPTER_6_WALL: Comic = {
               light: 0.4,
               edged: true,
               on: "the air",
-              noShadow: true,
+              noShadow: "in the air",
               spot: { x: 94, bottom: 80, height: 8 },
             },
             {

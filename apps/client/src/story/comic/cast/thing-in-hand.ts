@@ -54,6 +54,9 @@ export const withThing =
             drawAtShare(scene.textures.get(key), full, share),
         },
       ],
+      get lift() {
+        return rig.lift;
+      },
       trigger: (move, now, ms) => rig.trigger(move, now, ms),
       render(frame, x, y, now, scale, alpha) {
         rig.render(frame, x, y, now, scale, alpha);

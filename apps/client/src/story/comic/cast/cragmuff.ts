@@ -7,7 +7,6 @@ export const CRAGMUFF_GUEST = {
     name: "Cragmuff",
     element: "earth",
     keeper: true,
-    girth: 1.9,
     face: {
       front: { left: 0, right: 1, top: 0, bottom: 0.72 },
       // Its head is in front of its long back.
