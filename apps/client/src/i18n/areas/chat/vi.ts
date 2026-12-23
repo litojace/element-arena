@@ -45,7 +45,7 @@ const lines: Lines<typeof chat> = {
   "chat.mode.note.free":
     "Gõ chat với tổ đội, phòng và bạn bè; chat nhanh ở mọi nơi. Chạm vào tin nhắn để tắt tiếng, chặn hoặc báo cáo.",
   "chat.mode.note.quick":
-    "Chỉ câu có sẵn và biểu cảm: không có tin nhắn gõ tay, từ bạn hay tới bạn.",
+    "Chỉ câu có sẵn và biểu cảm: không gửi và cũng không nhận tin gõ tay.",
   "chat.mode.note.off":
     "Tắt hết chat. Tín hiệu raid của đội vẫn hiện trên sân đấu.",
   "chat.push.toggle": "Báo mình khi bạn bè nhắn",
