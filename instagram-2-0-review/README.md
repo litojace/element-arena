@@ -11,3 +11,14 @@ Made 23 Dec in a local merge of `claude/champions-2-0` (f93dce34), `claude/bosse
    for each spotlight, then `POSTS=3,6,14,15 npx tsx scripts/instagram/make-posts.mjs`.
 
 Not posted, not scheduled. Launch posts wait for the owner's yes.
+
+## Set 2 (23 Dec, after the lead's notes)
+
+- `LAUNCH_2_0=1` on make-posts.mjs (`make-posts-launch.patch`, against main): the
+  spotlights' tag "New look · Champion spotlight", the roster's tiles larger
+  (150 px, into the side margins) under "Same squad. New glow-up.", the game's
+  current wordmark (`apps/site/img/wordmark-ribbon.svg`, docs/wordmark.md) in
+  place of the old icon plate, and the spotlight figure clear of its tag.
+- TikTok cover 3 on the 2.0 cast: `npx tsx scripts/instagram/tiktok-covers-2-0.ts`
+  with `COVERS=3-mythical-skin`. Covers 1 and 2 sit on a real fight and wait for
+  the moves' final head, as the battle frames do.
