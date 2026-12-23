@@ -1,3 +1,4 @@
+import { bubbleMarkup } from "../../apps/client/src/bubble-phrases";
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
@@ -567,14 +568,20 @@ for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
           const lineHeight = parseFloat(st.lineHeight);
           const pad = parseFloat(st.paddingTop) + parseFloat(st.paddingBottom);
           const out: string[] = [];
-          for (const line of lines) {
-            b.textContent = line;
+          for (const { line, markup } of lines) {
+            b.innerHTML = markup;
             const n = Math.round((b.offsetHeight - pad) / lineHeight);
             if (n > 2) out.push(`${n} lines: ${line}`);
           }
           return out;
         },
-        { s: bubble, lines: pools.map((q) => words[q.key]) },
+        {
+          s: bubble,
+          lines: pools.map((q) => ({
+            line: words[q.key],
+            markup: bubbleMarkup(words[q.key]),
+          })),
+        },
       );
       expect(tooLong).toEqual([]);
       // A line at the bubble's full size (two lines at its widest), set in
@@ -582,20 +589,26 @@ for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
       await page.evaluate(
         ({ s, lines }) => {
           const b = document.querySelector<HTMLElement>(s)!;
-          let widest = { line: "", area: 0 };
-          for (const line of lines) {
-            b.textContent = line;
+          let widest = { markup: "", area: 0 };
+          for (const { markup } of lines) {
+            b.innerHTML = markup;
             const area = b.offsetWidth * b.offsetHeight;
-            if (area > widest.area) widest = { line, area };
+            if (area > widest.area) widest = { markup, area };
           }
-          b.textContent = widest.line;
+          b.innerHTML = widest.markup;
           b.dataset.held = "1";
           const hold = new MutationObserver(() => {
             if (b.dataset.held) b.hidden = false;
           });
           hold.observe(b, { attributes: true, attributeFilter: ["hidden"] });
         },
-        { s: bubble, lines: pools.map((q) => words[q.key]) },
+        {
+          s: bubble,
+          lines: pools.map((q) => ({
+            line: words[q.key],
+            markup: bubbleMarkup(words[q.key]),
+          })),
+        },
       );
       await settle(page);
       const widest = await bubbleFits(page);
