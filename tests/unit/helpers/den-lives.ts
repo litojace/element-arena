@@ -11,6 +11,7 @@ import {
 } from "../../../apps/client/src/story/den-keepers/minds/world";
 import type { Leg } from "../../../apps/client/src/story/den-keepers/moves/paths";
 import {
+  CLEAR_OF_ENDS,
   rideMs,
   rideOf,
 } from "../../../apps/client/src/story/den-keepers/moves/ride";
@@ -56,7 +57,8 @@ function whereOn(id: BodyId, legs: readonly Leg[], ms: number) {
     begun += s.ms;
     if (t > 1) continue;
     const at = s.samples.find((p) => p.t >= t);
-    if (!at || Math.min(at.gone, s.length - at.gone) < 70) return undefined;
+    if (!at || Math.min(at.gone, s.length - at.gone) < CLEAR_OF_ENDS)
+      return undefined;
     return [at.x, at.y] as const;
   }
   return undefined;
@@ -86,8 +88,8 @@ export function live(
   };
   for (let now = from; now < from + seconds * 1000; now += 250) {
     const happened: Happening[] = [];
-    if (now === comeIn?.at)
-      for (const id of world.sees(comeIn.sight, now)) callBack(id, now);
+    if (now === comeIn?.at) world.sees(comeIn.sight, now);
+    for (const id of world.calledBack()) callBack(id, now);
     for (const e of ends.filter((e) => e.at <= now)) {
       ends.splice(ends.indexOf(e), 1);
       const does = world.arrived(e.id, now);

@@ -5,7 +5,7 @@
  * they keep their order along the wall, so each can get there in turn with
  * nobody stuck behind another. Pure.
  */
-import { ALONG, HASTE, SPEED } from "../moves/gaits";
+import { ALONG, HASTE, SPEED, UP } from "../moves/gaits";
 import type { Leg } from "../moves/paths";
 import type { Slot } from "../rooms/slots";
 import { behindFighters, type Sight } from "../sight";
@@ -68,10 +68,11 @@ export function inTurnThere(at: ReadonlyMap<Life, Slot>) {
   return true;
 }
 
-/** Down on the floor for want of any free place on a wall. */
-const stuckDown = (asked: Choices, life: Life) =>
-  !floorOnly(life) &&
-  livesAt(life).surface.kind === "floor" &&
+/** Down on the floor, or out of sight up there, and no other place is free. */
+const hasNoWall = (asked: Choices, life: Life) =>
+  !!UP[life.id] &&
+  (livesAt(life).surface.kind === "floor" ||
+    behindFighters(asked.sight, livesAt(life).box) > OUT_OF_SIGHT) &&
   !choose(asked, life, life.at);
 
 /** The place each is to have now, for those who aren't there. */
@@ -79,7 +80,7 @@ export function roomForAll(asked: Choices): Map<Life, Slot> {
   const { sight, lives } = asked,
     fromTheLeft = [...lives].sort((a, b) => livesAt(a).x - livesAt(b).x),
     needIt = fromTheLeft.filter(floorOnly),
-    all = fromTheLeft.filter((l) => floorOnly(l) || stuckDown(asked, l));
+    all = fromTheLeft.filter((l) => floorOnly(l) || hasNoWall(asked, l));
   const costs = (life: Life, place: Slot) =>
     place.id === livesAt(life).id
       ? 0

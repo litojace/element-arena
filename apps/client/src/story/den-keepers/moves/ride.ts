@@ -106,6 +106,12 @@ const turnsBack = (way: Way, points: readonly Point[], to: Point) => {
   return (b[0] - a[0]) * (to[0] - b[0]) < 0;
 };
 
+/**
+ * So far from both ends of its way it may turn back: past the hop from its
+ * place, and short of the turn at the other end.
+ */
+export const CLEAR_OF_ENDS = 50;
+
 /** The whole trip. */
 export function rideOf(id: BodyId, legs: readonly Leg[]): Stretch[] {
   const runs: {

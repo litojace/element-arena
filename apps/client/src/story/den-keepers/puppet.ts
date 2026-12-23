@@ -14,7 +14,7 @@ import { AIR_Y, depthOf } from "./moves/depth";
 import { ALONG } from "./moves/gaits";
 import { trackOf, type Point } from "./moves/paths";
 import { sizeAt } from "./rooms/fits";
-import type { Sample, Stretch } from "./moves/ride";
+import { CLEAR_OF_ENDS, type Sample, type Stretch } from "./moves/ride";
 import {
   gathering,
   HORNS_MS,
@@ -36,8 +36,6 @@ const MIDDLE = 44;
 const GETS_UP_EARLY = 100;
 /** On its feet on its cloud before it lies down, ms. */
 const STANDS_MS = 380;
-/** So far from both ends of its way it may stop: past the hop from its place. */
-const CLEAR_OF_ENDS = 70;
 /** Out, and in again, where nothing moves, ms. */
 const FADES_MS = 420;
 
@@ -488,10 +486,12 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     travel,
     /**
      * Where it is on its way along the floor; undefined at its ends, up on
-     * something or in the middle of a turn: it can't just stop there.
+     * something, in the middle of a turn or stopped to talk: it can't just
+     * turn round there.
      */
     halfway(): Point | undefined {
-      if (!on || flies(id) || on.stretch.way === "hide") return undefined;
+      if (!on || holds.size || flies(id) || on.stretch.way === "hide")
+        return undefined;
       const { samples, ms, length } = on.stretch,
         t = Number(on.move.currentTime ?? 0) / ms,
         next = samples.findIndex((s) => s.t >= t);

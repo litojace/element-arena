@@ -10,7 +10,7 @@ const ON_IT = 3;
 
 const same = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
 /** Out, and back along the same line. */
-const isStroll = (legs: readonly Leg[]) =>
+export const isStroll = (legs: readonly Leg[]) =>
   legs.length > 1 && same(legs[0].from, legs[legs.length - 1].to);
 
 /** How far `at` is from the line between two points. */

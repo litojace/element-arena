@@ -67,7 +67,7 @@ import {
   takes,
   type Doing,
 } from "./whims";
-import { backFrom } from "./turning-back";
+import { backFrom, isStroll } from "./turning-back";
 
 /** Taps further apart than this are forgotten, ms. */
 const REMEMBERS = 9000;
@@ -158,7 +158,8 @@ export function createWorld({
   let grewAt = now,
     meetsAt = now + MEETS_APART,
     setsOutAt = now,
-    thinksAt = Infinity;
+    thinksAt = Infinity,
+    calledBack = new Set<BodyId>();
   const lives: Life[] = [];
   const asked: Choices = { sight, lives, random };
   const met = new Map<string, number>(),
@@ -575,6 +576,7 @@ export function createWorld({
     /** It has arrived: it settles, and turns to what is at hand. */
     arrived(id: BodyId, now: number): Happening | undefined {
       const life = lifeOf(id);
+      calledBack.delete(id);
       Object.assign(life, {
         going: false,
         legs: [],
@@ -613,15 +615,15 @@ export function createWorld({
 
     /**
      * The stage shows something else now: whoever is hidden moves first.
-     * Returns those out on the floor whom the others would have to wait for.
+     * Whoever strolls about on the floor, in their way, is called back.
      */
-    sees(next: Sight, now: number): BodyId[] {
+    sees(next: Sight, now: number) {
       asked.sight = next;
       setsOutAt = now + LOOKS_FIRST;
       const badly = lives.filter((l) => illSeen(next, livesAt(l)));
       for (const l of lives) l.goal = undefined;
       // The floor is narrow: they make room for each other as well.
-      if (badly.some(floorOnly)) makeRoom(now);
+      if (badly.some((l) => ALONG[l.id] !== "fly")) makeRoom(now);
       for (const l of lives) {
         if (hiddenHalf(livesAt(l))) l.yet = "hidden";
         if (badly.includes(l)) l.due = Math.min(l.due, now);
@@ -630,15 +632,22 @@ export function createWorld({
       // Whoever would have a head under its feet then moves on too.
       for (const l of lives)
         if (!l.goal && perched(lives, l, l.at)) l.due = Math.min(l.due, now);
-      return lives.some((l) => l.goal)
-        ? lives.filter((l) => l.going && floorOnly(l)).map((l) => l.id)
-        : [];
+      calledBack = new Set(
+        lives.some((l) => l.goal)
+          ? lives
+              .filter((l) => l.going && floorOnly(l) && isStroll(l.legs))
+              .map((l) => l.id)
+          : [],
+      );
     },
+    /** Who is to turn back as soon as it can: not at an end of its way. */
+    calledBack: (): readonly BodyId[] => [...calledBack],
     /** Out on a stroll, now `at` there, it goes back; undefined: it goes on. */
     turnsBack(id: BodyId, at: Point, now: number): Happening | undefined {
       const life = lifeOf(id),
         way = backFrom(life.legs, at);
       if (!way) return undefined;
+      calledBack.delete(id);
       const legs = inHaste(way);
       Object.assign(life, { left: now, legs, sweep: sweepOf(id, legs) });
       return { kind: "go", id, legs, to: life.at };

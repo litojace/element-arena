@@ -136,6 +136,17 @@ export function createLives(
         .catch(failed(`${h.id}'s trip to ${h.to.id}`));
   }
 
+  /** Whoever is called back from a stroll turns round once it is clear. */
+  function callBack(mine: World) {
+    for (const id of mine.calledBack()) {
+      const at = puppetOf(id).halfway(),
+        back = at && mine.turnsBack(id, at, now);
+      if (!back) continue;
+      puppetOf(id).stopsAt(at);
+      happens(back, mine);
+    }
+  }
+
   const covered = "covered";
   const tick = setInterval(() => {
     if (!world) return;
@@ -144,6 +155,7 @@ export function createLives(
     if (unseen) return;
     now += TICK;
     const mine = world;
+    callBack(mine);
     for (const h of mine.next(now)) happens(h, mine);
   }, TICK);
 
@@ -176,15 +188,9 @@ export function createLives(
     clear,
     /** The stage shows something else: whoever is hidden moves, first of all. */
     sees(sight: Sight) {
-      const mine = world;
-      if (!mine) return;
-      for (const id of mine.sees(sight, now)) {
-        const at = puppetOf(id).halfway(),
-          back = at && mine.turnsBack(id, at, now);
-        if (!back) continue;
-        puppetOf(id).stopsAt(at);
-        happens(back, mine);
-      }
+      if (!world) return;
+      world.sees(sight, now);
+      callBack(world);
     },
     /** Someone new to look at, at `x`. */
     noticed(x: number) {

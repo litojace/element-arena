@@ -3,7 +3,12 @@
 import { describe, expect, it } from "vitest";
 import type { Life } from "../../apps/client/src/story/den-keepers/minds/life";
 import { inTurnThere } from "../../apps/client/src/story/den-keepers/minds/making-room";
-import { backFrom } from "../../apps/client/src/story/den-keepers/minds/turning-back";
+import {
+  backFrom,
+  isStroll,
+} from "../../apps/client/src/story/den-keepers/minds/turning-back";
+import { ALONG, UP } from "../../apps/client/src/story/den-keepers/moves/gaits";
+import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
 import type { Leg } from "../../apps/client/src/story/den-keepers/moves/paths";
 import type { Slot } from "../../apps/client/src/story/den-keepers/rooms/slots";
 import { live, SIGHTS, worldIn } from "./helpers/den-lives";
@@ -43,6 +48,41 @@ describe("a stroll is cut short as friends come in", () => {
   it("lets a trip to another place be, and one that isn't where it was", () => {
     expect(backFrom(STROLL.slice(0, 2), [420, 468])).toBeUndefined();
     expect(backFrom(STROLL, [420, 300])).toBeUndefined();
+  });
+});
+
+describe("one that has only just set out on a stroll", () => {
+  it("turns round a few steps on, not at the far end", () => {
+    let called = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const strolls: { id: BodyId; at: number }[] = [];
+      live(worldIn("club", "852x393/1", seed * 7919), 60, (now, happened) => {
+        for (const h of happened)
+          if (h.kind === "go" && !UP[h.id] && ALONG[h.id] !== "fly")
+            if (isStroll(h.legs)) strolls.push({ id: h.id, at: now });
+      });
+      const [first] = strolls;
+      if (!first) continue;
+      // The same life, but friends come in a quarter of a second after.
+      const world = worldIn("club", "852x393/1", seed * 7919),
+        comeIn = { at: first.at + 250, sight: SIGHTS["852x393/4"] };
+      let waits = 0;
+      live(
+        world,
+        60,
+        (now) => {
+          if (now >= comeIn.at && world.calledBack().includes(first.id))
+            waits = now - comeIn.at;
+        },
+        0,
+        undefined,
+        comeIn,
+      );
+      if (!waits) continue;
+      called++;
+      expect(waits, `${first.id}, life ${seed}`).toBeLessThan(6000);
+    }
+    expect(called).toBeGreaterThan(2);
   });
 });
 
