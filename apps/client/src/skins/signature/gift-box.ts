@@ -19,8 +19,8 @@ import {
 /**
  * Gift-box (Candy): a spotted box tied with a blue ribbon lands behind the
  * fighter. The bow comes loose, the lid is tossed off and comes to rest
- * against its side, the front falls open flat on the floor, and curls of
- * tissue paper spring out round the one who was in it.
+ * against its side, the front falls open flat up to the fighter's heels, and
+ * curls of tissue paper spring out round the one who was in it.
  *
  * Seconds: down at 0.2, bow loose 0.3–0.45, lid in the air 0.42–0.86, front
  * down at 0.72, paper out by 0.95; it sinks 1.75–2.3.
@@ -368,7 +368,7 @@ function lidAt(s: Stage, t: number, land: number): At {
       x: mix(0, rest.x, k),
       y:
         mix(LINE - HIGH - 1, rest.y, k * k) -
-        26 * Math.sin(Math.PI * k) * (1 - 0.3 * k) -
+        15 * Math.sin(Math.PI * k) * (1 - 0.3 * k) -
         land,
     },
     cos = Math.cos(turn),
@@ -505,7 +505,8 @@ export const GIFT_BOX: DrawnEntrance = {
       contactShadow(
         under,
         s,
-        { x: 57, y: 2, w: 26 },
+        // Under the rim's corner it stands on, and what leans over it.
+        { x: 63, y: 6, w: 30 },
         1 - smoothstep(1.7, 2.05, t),
       );
     lid(
