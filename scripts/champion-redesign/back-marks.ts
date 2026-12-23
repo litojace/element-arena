@@ -7,7 +7,10 @@ import type { Page } from "playwright";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
-import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  redesignOf,
+  useRedesign,
+} from "../../apps/client/src/champion-redesign/registry";
 import { WORN_PIECES } from "../skins/headwear-measure";
 import { withPage } from "./browser";
 
@@ -27,6 +30,8 @@ export interface SeenMark {
 export function markArt(ids = Object.keys(POLISHED) as CharacterId[]) {
   const art: MarkArt[] = [];
   for (const id of ids) {
+    // The design a caller had on goes back on: specs share one Node process.
+    const before = redesignOf(id) ?? null;
     useRedesign(id, POLISHED[id]!);
     for (const { id: skin } of CHAMPION_SKINS.filter(
       (s) => s.champion === id,
@@ -40,7 +45,7 @@ export function markArt(ids = Object.keys(POLISHED) as CharacterId[]) {
       for (const mark of new Set(marks.map((m) => m[1])))
         art.push({ skin, mark, svg });
     }
-    useRedesign(id, null);
+    useRedesign(id, before);
   }
   return art;
 }

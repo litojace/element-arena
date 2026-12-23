@@ -318,6 +318,7 @@ export const voltkitPolished: Redesign = {
     up: { ...ARMS.armSeat!.up!, rest: [142, 141] },
   },
   lowLid: 3,
+  groundDrop: 5.1,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

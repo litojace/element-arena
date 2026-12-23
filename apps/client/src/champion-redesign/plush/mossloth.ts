@@ -287,6 +287,7 @@ export const mosslothPolished: Redesign = {
     left: { part: "armR", at: [94, 168] },
     up: { part: "armR", at: [135, 168], out: 19 },
   },
+  groundDrop: 5.6,
   draw({ dir, eye, prefix, palette, replaced, skin, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

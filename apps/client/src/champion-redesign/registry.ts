@@ -86,6 +86,12 @@ export interface ArmSeat {
   /** It hangs over the resting arm; otherwise the paw closes over it. */
   over?: true;
 }
+/** The outer top of the right shoulder, and how far the arm slopes there. */
+export interface ShoulderSeat {
+  at: readonly [number, number];
+  /** Degrees from lying level, going down to the viewer's right. */
+  turn: number;
+}
 export type Layers = Partial<Record<CreaturePart, string>>;
 export interface Redesign {
   palette: Palette;
@@ -167,6 +173,10 @@ export interface Redesign {
    * units: the right arm's, which the left one mirrors.
    */
   armSeat?: Partial<Record<RedesignView, ArmSeat>>;
+  /** Where a skin's shoulder pads sit, at rest and on a raised arm. */
+  shoulders?: Partial<
+    Record<RedesignView, Record<"rest" | "raised", ShoulderSeat>>
+  >;
   /** The body's own garment pattern, where the old cut no longer fits it. */
   garmentCut?: Record<RedesignView, string>;
   /** The same for a robe or a gown, down to the feet (skins/long-garments.ts). */

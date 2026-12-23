@@ -2360,6 +2360,8 @@ export function patternSvg(
   color2 = color,
   seed: string = kind,
   stage = 1,
+  /** Plate seams across the body under the runes: today's drawings. */
+  seams = true,
 ) {
   const r = seeded(seed);
   const out: string[] = [];
@@ -2545,8 +2547,9 @@ export function patternSvg(
       break;
     case "runes":
       // Glowing runes etched into black steel: a stave with angled branches,
-      // over faint plate seams.
-      for (let y = 8; y < 200; y += 26)
+      // over faint plate seams. On a redesigned body, whose parts are not
+      // plates, one wallpaper line across them all reads as a cut.
+      for (let y = 8; seams && y < 200; y += 26)
         out.push(
           `<path d="M0 ${y}Q100 ${y + 8} 200 ${y}" stroke="#000000" stroke-width="1.4" opacity=".35" fill="none"/>`,
         );
@@ -3025,16 +3028,21 @@ function newAccessorySvg(
     }
     case "mask": {
       // A jewelled masquerade mask over the ink mask, tied with a ribbon.
-      const y = top + 52;
+      // A redesigned Shadopus has its eyes lower and further apart.
+      const redrawn = !!redesignOf(id);
+      const y = top + (redrawn ? 66 : 52),
+        apart = redrawn ? 21.5 : 18,
+        // In profile, how much nearer the face its eye sits.
+        near = cx + (redrawn ? side * 22 : 0);
       if (back)
         return flame(
           `<path d="M${cx - 4} ${y}q-12 -8 -16 2q8 6 16 -2zM${cx + 4} ${y}q12 -8 16 2q-8 6 -16 -2z" fill="#ffd65b" stroke="${ink}" stroke-width="1.2"/><path d="M${cx - 3} ${y + 2}l-6 16M${cx + 3} ${y + 2}l6 16" stroke="#ffd65b" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${y}" r="3.4" fill="#ff6fa8" stroke="${ink}" stroke-width="1"/>`,
         );
       const lens = (x: number) =>
         `<ellipse cx="${x}" cy="${y}" rx="11" ry="8"/>`;
-      const holes = side ? lens(cx + side * 8) : lens(cx - 18) + lens(cx + 18);
+      const holes = side ? lens(near + side * 8) : lens(cx - apart) + lens(cx + apart);
       const shape = side
-        ? `M${cx - side * 10} ${y - 4}Q${cx + side * 8} ${y - 18} ${cx + side * 26} ${y - 8}Q${cx + side * 28} ${y + 8} ${cx + side * 10} ${y + 12}Q${cx - side * 4} ${y + 10} ${cx - side * 10} ${y - 4}Z`
+        ? `M${near - side * 10} ${y - 4}Q${near + side * 8} ${y - 18} ${near + side * 26} ${y - 8}Q${near + side * 28} ${y + 8} ${near + side * 10} ${y + 12}Q${near - side * 4} ${y + 10} ${near - side * 10} ${y - 4}Z`
         : `M${cx} ${y - 6}Q${cx - 18} ${y - 18} ${cx - 38} ${y - 10}Q${cx - 44} ${y + 8} ${cx - 22} ${y + 13}Q${cx - 8} ${y + 12} ${cx} ${y + 4}Q${cx + 8} ${y + 12} ${cx + 22} ${y + 13}Q${cx + 44} ${y + 8} ${cx + 38} ${y - 10}Q${cx + 18} ${y - 18} ${cx} ${y - 6}Z`;
       const m = `${id}-${dir}-mask`;
       return flame(
@@ -3042,7 +3050,7 @@ function newAccessorySvg(
           `<path d="${shape}" fill="#ffd65b" stroke="${ink}" stroke-width="1.6" mask="url(#${m})"/>` +
           `<g fill="none" stroke="#b8862a" stroke-width="1.2">${holes}</g>` +
           (side
-            ? `<circle cx="${cx + side * 22}" cy="${y - 10}" r="3" fill="#ff6fa8" stroke="${ink}" stroke-width="1"/>`
+            ? `<circle cx="${near + side * 22}" cy="${y - 10}" r="3" fill="#ff6fa8" stroke="${ink}" stroke-width="1"/>`
             : `<circle cx="${cx}" cy="${y - 2}" r="3.4" fill="#ff6fa8" stroke="${ink}" stroke-width="1"/><path d="M${cx - 38} ${y - 10}q-6 -10 -2 -18q4 6 6 16zM${cx + 38} ${y - 10}q6 -10 2 -18q-4 6 -6 16z" fill="#8a5cff" stroke="${ink}" stroke-width="1"/>`),
       );
     }

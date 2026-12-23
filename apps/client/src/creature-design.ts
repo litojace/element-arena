@@ -1,5 +1,6 @@
 import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
+import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { sleeveOf } from "./skins/sleeves";
 import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
@@ -1356,7 +1357,7 @@ function dressLayers(
       // A piece marked UNDER (a pack, hanging sleeves) goes behind the part.
       const under = svg.startsWith(UNDER);
       const piece = under ? svg.slice(UNDER.length) : svg;
-      const g = `<g class="skin-accessory skin-${a}">${raised ? onRaisedArm(id, dir, part, piece) : piece}</g>`;
+      const g = `<g class="skin-accessory skin-${a}">${raised ? (onRaisedShoulder(id, dir, part, piece) ?? onRaisedArm(id, dir, part, piece)) : piece}</g>`;
       layers[part] = under && !raised ? g + layers[part] : layers[part] + g;
     }
   if (art.mythic)
@@ -1474,7 +1475,7 @@ export function creatureSvgRenderer(
       viewBox = profileViewBox(id, dir);
     const content = part
       ? layers[part]
-      : `<ellipse class="fighter-shadow" cx="${ground.cx}" cy="${ground.cy}" rx="${ground.rx}" ry="${ground.ry}" fill="#060d24" opacity=".25"/><g class="fighter-character">${lowerParts
+      : `<ellipse class="fighter-shadow" cx="${ground.cx}" cy="${ground.cy}" rx="${ground.rx}" ry="${ground.ry}" fill="#060d24" opacity=".25"${redesigned ? ' stroke="none"' : ""}/><g class="fighter-character">${lowerParts
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}<g class="fighter-face">${(

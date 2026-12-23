@@ -371,6 +371,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
   }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
+  groundDrop: 5.1,
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),

@@ -92,8 +92,13 @@ function held(k: Kit, item: (x: number, y: number) => string, drips: (x: number,
     k.put("flame", whole(x, y));
   }
 }
-/** How far it leans out, how high the middle of its rim is, how far its shaft runs down the back. */
-const LEAN = { turn: 48, rim: 98, shaft: 72, clear: 19 };
+/**
+ * How far it leans out, how high the middle of its rim is, how far its shaft
+ * runs down the back, how clear of the head it stays, and how far from the
+ * picture's middle at most: a canopy stays inside the frame
+ * (picture-frame.spec.ts), on a wide hood too.
+ */
+const LEAN = { turn: 48, rim: 98, shaft: 72, clear: 19, out: 70 };
 /**
  * A redesigned champion rests it on a shoulder, leaning out: its shaft down
  * the back and what it holds beside the head at one height in every view,
@@ -103,7 +108,8 @@ const LEAN = { turn: 48, rim: 98, shaft: 72, clear: 19 };
 function overShoulderInRain(k: Kit, item: (x: number, y: number) => string) {
   const s = k.side ? -k.side : k.back ? 1 : -1;
   const y = LEAN.rim,
-    x = clearOfHead(k, k.C + s * 40, y, s, LEAN.clear);
+    clear = clearOfHead(k, k.C + s * 40, y, s, LEAN.clear),
+    x = k.C + s * Math.min(s * (clear - k.C), LEAN.out);
   const svg = `<g transform="rotate(${s * LEAN.turn} ${r1(x)} ${r1(y)})">${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, k.ink, 3.8)}${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, "#7a5a3a", 2.2)}${item(r1(x), r1(y))}</g>`;
   if (k.back) k.put("scarf", svg);
   else k.put(k.side ? FAR_SHOULDER : "body", svg, true);
