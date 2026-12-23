@@ -126,7 +126,7 @@ const lines: Lines<typeof quips> = {
   "quips.lumoth.eyespot": "눈무늬 섬광! 날개에 눈 있어요. 비슷한 거요.",
   "quips.lumoth.flare": "찬란한 조명탄! 이리 와요. 더 가까이. 펑!",
   "quips.lumoth.moon": "달님이 전화했어요. 빛 돌려 달래요.",
-  "quips.lumoth.fluffy": "네, 이만큼 복슬복슬해요. 데려가는 건 안 돼요.",
+  "quips.lumoth.fluffy": "네, 이만큼 복슬복슬해요. 데려가면 안 돼요.",
   "quips.lumoth.sweater": "스웨터 안 먹어요! 딱 한 번이었어요.",
   "quips.lumoth.nightLight": "어두운 거 무서워요? 제가 있잖아요.",
   "quips.lumoth.achoo": "에취! 미안해요, 날개 가루가 날려요.",

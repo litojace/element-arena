@@ -159,19 +159,19 @@ const lines: Lines<typeof server> = {
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "El modo historia aún no está abierto.",
-  "server.story.notOut": "Esa etapa de la historia todavía no ha salido.",
-  "server.story.locked": "Primero supera las etapas anteriores.",
+  "server.story.notOut": "Esa fase de la historia todavía no ha salido.",
+  "server.story.locked": "Primero supera las fases anteriores.",
   "server.story.update":
-    "Actualiza la app para jugar esta etapa de la historia.",
+    "Actualiza la app para jugar esta fase de la historia.",
   "server.story.encore": "Consigue las tres estrellas para jugar el Encore.",
-  "server.story.again": "Vuelve a jugar la etapa desde la historia.",
+  "server.story.again": "Vuelve a jugar la fase desde la historia.",
   "server.story.choose":
-    "Elige una etapa de la historia, un luchador y un nombre.",
+    "Elige una fase de la historia, un luchador y un nombre.",
   "server.story.signIn":
     "Inicia sesión para jugar la historia: así se guardan tus estrellas.",
   "server.story.unchecked":
     "Ahora no se pudo comprobar la historia. Inténtalo de nuevo.",
-  "server.story.notReady": "Esta etapa de la historia aún no se puede jugar.",
+  "server.story.notReady": "Esta fase de la historia aún no se puede jugar.",
 
   "server.friends.choose": "Elige a un amigo.",
   "server.friends.chooseInvite": "Elige a un amigo para invitar.",
