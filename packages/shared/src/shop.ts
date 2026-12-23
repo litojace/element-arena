@@ -1884,7 +1884,7 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
     "candy",
     [
       ["Sprinkle aura", "A ring of rainbow sprinkles"],
-      ["Gift-box entrance", "Pop out of a gift box"],
+      ["Gift-box entrance", "The box unwraps itself. The gift? You."],
       ["Cookie frame", "A frosted-cookie border"],
       ["Cake victory", "A confetti cake bursts behind you"],
     ],
