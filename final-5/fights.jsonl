@@ -48,4 +48,7 @@
 {"note":"from here Boss skills at 75d0b1308"}
 {"run":"ascendant-4:dream-tide:high:solo:1-5","frames":120,"drawn":{"today":22.36,"now":24.36,"more":2.19,"second":[23.16,25.16],"slow":[27,29.35]},"code":{"today":3.47,"now":4.26,"more":0.79,"second":[3.61,4.43],"slow":[4.45,5.75]},"memory":[28.3,28.9]}
 {"run":"ascendant-4:dream-tide:low:solo:1-5","frames":120,"drawn":{"today":21.66,"now":22.44,"more":1.28,"second":[23.02,23.78],"slow":[26.9,28.95]},"code":{"today":3.31,"now":3.66,"more":0.34,"second":[3.42,3.84],"slow":[4.5,4.95]},"memory":[28.3,26.8]}
+{"run":"crag-party:slam:low:0-4","frames":120,"drawn":{"today":112.71,"now":112.14,"more":-0.7,"second":[147.84,145.99],"slow":[158.5,160.35]},"code":{"today":36.16,"now":36.5,"more":0,"second":[47.8,48.38],"slow":[56.7,55.55]},"memory":[26.7,27.6]}
+{"run":"tide-party:dive:low","frames":156,"drawn":{"today":114.18,"now":113.51,"more":-0.21,"second":[161.51,161.59],"slow":[172.55,171.3]},"code":{"today":21.06,"now":21.16,"more":0.15,"second":[33.46,33.58],"slow":[38.95,38.05]},"memory":[30.7,34.6]}
+{"run":"ink-crowd:split:low","frames":149,"drawn":{"today":123.46,"now":125.76,"more":1.58,"second":[150.42,151.6],"slow":[161.95,171.57]},"code":{"today":19.59,"now":20.07,"more":0.43,"second":[29.55,30.22],"slow":[32.7,35.35]},"memory":[28,29.5]}
 {"run":"no-shade:snoozaku:whale-song:low:solo:skills","frames":163,"drawn":{"today":26.25,"now":23.44,"more":-3.42,"second":[30.08,30.42],"slow":[38.4,36.55]},"code":{"today":3.42,"now":3.63,"more":0.21,"second":[3.71,3.85],"slow":[4.75,4.9]},"memory":[30.6,39.4]}
