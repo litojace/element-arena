@@ -1,31 +1,44 @@
 /**
- * A closed comic lets its cast go. Each champion is some twenty drawings,
- * and Chromium keeps a small document for each SVG image alive: a comic
- * that held on to them made every later one slower to open (22 Dec 2026:
- * chapter 4's last comic took 30 s after the seven before it, 5 s alone).
+ * A closed comic lets its cast go. Its champions' drawings are SVG images,
+ * and Chromium keeps a small document for each one alive: a comic that held
+ * on to them made every later one slower to open (22 Dec 2026: chapter 4's
+ * last comic took 30 s after the seven before it, 5 s alone).
  */
 import { expect, test } from "@playwright/test";
-import { openComic } from "./comic-reading";
+import { openComic, openOver } from "./comic-reading";
 
 test("a closed comic's drawings leave the page", async ({ browser }) => {
-  const { page, context } = await openComic(browser, "ch1.goodWhile", "en", {
+  // (One before it, for what the first comic of all leaves: the game itself.)
+  const { page, context } = await openComic(browser, "ch1.opening", "en", {
     width: 667,
     height: 375,
     phone: true,
   });
   const cdp = await context.newCDPSession(page);
-  /** The page's documents (an SVG image is one) once garbage is gone. */
+  /** The page's documents (an SVG image is one), once their number holds:
+   *  a drawing let go is gone some collections later. */
   const documents = async () => {
-    await cdp.send("HeapProfiler.collectGarbage");
-    return (await cdp.send("Memory.getDOMCounters")).documents;
+    let seen = Infinity;
+    for (let same = 0; same < 3;) {
+      await page.waitForTimeout(300);
+      await cdp.send("HeapProfiler.collectGarbage");
+      const { documents: now } = await cdp.send("Memory.getDOMCounters");
+      same = now === seen ? same + 1 : 0;
+      seen = now;
+    }
+    return seen;
   };
-  const open = await documents();
-  // Skip is held; from the keyboard it is one press.
-  await page.locator(".story-comic .sc-skip").press("Enter");
-  await expect(page.locator(".story-comic")).toHaveCount(0);
-  // Its cast alone is over forty drawings.
-  await expect
-    .poll(documents, { timeout: 20_000 })
-    .toBeLessThanOrEqual(open - 40);
+  const close = async () => {
+    // Skip is held; from the keyboard it is one press.
+    await page.locator(".story-comic .sc-skip").press("Enter");
+    await expect(page.locator(".story-comic")).toHaveCount(0);
+  };
+  await close();
+  const before = await documents();
+  await openOver(page, "ch1.goodWhile");
+  // Its cast is on several sheets (animation/part-sheet.ts).
+  expect(await documents()).toBeGreaterThan(before + 3);
+  await close();
+  expect(await documents()).toBeLessThanOrEqual(before);
   await context.close();
 });

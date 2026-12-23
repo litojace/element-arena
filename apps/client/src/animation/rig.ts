@@ -218,6 +218,8 @@ export function addParticle<T extends { held?: boolean }>(
 
 /** When a fighter blinks next: every three to seven seconds. */
 const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
+/** When one just come on screen first tilts its head. */
+const firstTilt = (now: number) => now + 4000 + Math.random() * 3000;
 /** A fighter not drawn for this long comes on screen anew. */
 const UNSEEN_MS = 1000;
 
@@ -342,7 +344,7 @@ export class FighterRig {
       this.root.add(image);
     }
     this.blinkAt = nextBlink(scene.time.now);
-    this.tiltAt = scene.time.now + 4000 + Math.random() * 3000;
+    this.tiltAt = firstTilt(scene.time.now);
   }
   /** The layer of a part in a facing, from the set the rig was given. */
   /**
@@ -517,7 +519,10 @@ export class FighterRig {
       : 1;
     // A blink that fell due while it wasn't drawn is not owed as it shows: a
     // comic's page made ahead opened on shut eyes, every time.
-    if (now - this.lastRender > UNSEEN_MS) this.blinkAt = nextBlink(now);
+    if (now - this.lastRender > UNSEEN_MS) {
+      this.blinkAt = nextBlink(now);
+      this.tiltAt = firstTilt(now);
+    }
     this.lastRender = now;
     // The caller sets the scale before each render; keep it as the base.
     if (this.root.scaleX !== this.setX || this.root.scaleY !== this.setY) {

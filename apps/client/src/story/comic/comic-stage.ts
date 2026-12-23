@@ -39,6 +39,7 @@ import {
   opensAt,
 } from "./comic-timing";
 import { settleTouch } from "./comic-touch";
+import { closestIn } from "./painted-size";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
@@ -50,7 +51,12 @@ export interface ComicYou {
 /** Every pose a comic's panels show, for the player `you`. */
 export const ordersOf = (comic: Comic, you: ComicYou) =>
   comic.pages.flatMap((p) =>
-    p.panels.flatMap((panel) => panel.actors.map((a) => orderFor(a, you))),
+    p.panels.flatMap((panel) =>
+      panel.actors.map((a) => ({
+        ...orderFor(a, you),
+        tall: closestIn(panel, a),
+      })),
+    ),
   );
 
 /** Each actor as a pose order: "you" becomes your champion and skin. */
