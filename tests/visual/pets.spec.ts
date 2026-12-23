@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { box, openLobby, settle, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
+import { canvasesInMemory } from "./memory-canvases";
 import { PET_FX_FRAME } from "../../apps/client/src/pets/pet-frame";
 
 // The Shop's Pets tab (docs/pets.md, screens/pets-view.ts): the three pets,
@@ -234,6 +235,8 @@ test("the stage's pet stands still with Reduce motion", async ({ browser }) => {
   });
   try {
     const page = await context.newPage();
+    // Its pixels are held to the bit, which a canvas on the GPU can't be.
+    await canvasesInMemory(page);
     await shopServer(page, {
       pets: { skins: [], active: null },
     });
