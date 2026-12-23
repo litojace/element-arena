@@ -1,5 +1,5 @@
 diff --git a/scripts/instagram/make-posts.mjs b/scripts/instagram/make-posts.mjs
-index 7b1ae2120..c1c1085b7 100644
+index 7b1ae2120..2469bb92f 100644
 --- a/scripts/instagram/make-posts.mjs
 +++ b/scripts/instagram/make-posts.mjs
 @@ -36,12 +36,16 @@ import {
@@ -29,7 +29,7 @@ index 7b1ae2120..c1c1085b7 100644
  
  const SIZES = {
    feed: [1080, 1350],
-@@ -289,11 +295,40 @@ const POSTS = [
+@@ -289,11 +295,41 @@ const POSTS = [
    },
  ];
  
@@ -54,7 +54,8 @@ index 7b1ae2120..c1c1085b7 100644
 +        eyebrow: "Meet the champions · New look",
 +        title: "Same squad.",
 +        accent: "New glow-up.",
-+        line: "All 18 got a glow-up. Who are you picking first?",
++        // glow-up kept on one line (it broke at its hyphen, 23 Dec).
++        line: `All ${Object.keys(CHARACTERS).length} got a <span style="white-space:nowrap">glow-up</span>. Who are you picking first?`,
 +      });
 +  }
 +}
@@ -71,7 +72,7 @@ index 7b1ae2120..c1c1085b7 100644
  /** Where to play: the Lobby's PLAY, an ink block with the red bar under it. */
  const PLAY = `<div class="play"><span>Play free · link in bio</span></div>`;
  
-@@ -310,12 +345,17 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
+@@ -310,12 +346,17 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
  .logo span { display: flex; align-items: center; gap: 16px; transform: skewX(10deg); font: 400 44px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
  .logo img { width: 60px; height: 60px; border: 3px solid #fff; }
  .logo b { font-weight: 400; color: #ffd65b; margin-left: -16px; }
@@ -89,7 +90,7 @@ index 7b1ae2120..c1c1085b7 100644
  /* A word huge and outlined behind the picture, as the Lobby's fighter name. */
  .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-7deg); font: 400 var(--big, 420px)/.8 Anton; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,.42); -webkit-text-stroke: 4px rgba(13,13,15,.55); }
  /* A white clipping: the Lobby's cards. */
-@@ -330,7 +370,7 @@ const SAFE = {
+@@ -330,7 +371,7 @@ const SAFE = {
  };
  /** Smaller type for the square, where the words have less room. */
  const SQUARE = `h1 { font-size: 96px; } p { font-size: 28px; } .chip { font-size: 23px; }
@@ -98,7 +99,7 @@ index 7b1ae2120..c1c1085b7 100644
  
  /**
   * The page as a column inside the safe area: the words on top, the picture
-@@ -409,7 +449,7 @@ const drawing = (id) =>
+@@ -409,7 +450,7 @@ const drawing = (id) =>
  function rosterPost(post, size) {
    const small = size === "square";
    const story = size === "story";
@@ -107,7 +108,7 @@ index 7b1ae2120..c1c1085b7 100644
    // Two per element, in the game's element order (as the Fighters screen).
    const order = Object.keys(EL);
    const cells = Object.keys(CHARACTERS)
-@@ -437,7 +477,8 @@ function rosterPost(post, size) {
+@@ -437,7 +478,8 @@ function rosterPost(post, size) {
  h1 { color: #fff; } h1 em { font-style: normal; color: var(--el); }
  p { color: #d8d8de; }
  .play { background: var(--el); } .play span { color: var(--ink); }
@@ -117,7 +118,7 @@ index 7b1ae2120..c1c1085b7 100644
  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
  .tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
  .tile img { width: 100%; height: 100%; object-fit: contain; }
-@@ -448,6 +489,47 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
+@@ -448,6 +490,47 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
    );
  }
  
@@ -165,16 +166,16 @@ index 7b1ae2120..c1c1085b7 100644
  /** A champion as the Lobby shows one: its name huge behind it, its kit below. */
  function championPost(post, size) {
    const c = champ(post.champion);
-@@ -496,7 +578,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
+@@ -496,7 +579,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
    const hero =
      size === "story"
        ? `.hero { inset: auto; right: 10px; top: 330px; width: 600px; height: 600px; }`
 -      : `.hero { inset: auto; right: 10px; top: 150px; width: 560px; height: 560px; }`;
-+      : `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 200 : 150}px; width: ${LAUNCH ? 510 : 560}px; height: ${LAUNCH ? 510 : 560}px; }`;
++      : `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 226 : 150}px; width: ${LAUNCH ? 510 : 560}px; height: ${LAUNCH ? 510 : 560}px; }`;
    return (
      back +
      flow(size, head, ``, `<ul>${moves}</ul>`, css + hero) +
-@@ -1185,6 +1267,7 @@ const LAYOUTS = {
+@@ -1185,6 +1268,7 @@ const LAYOUTS = {
    art: artPost,
    shot: shotPost,
    roster: rosterPost,
