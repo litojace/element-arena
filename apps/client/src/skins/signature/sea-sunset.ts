@@ -488,7 +488,9 @@ export const SEA_SUNSET: DrawnVictory = {
       g = faded(under, here),
       down = smoothstep(0, 1, span(t, 0.3, 2.25)),
       k = span(t, 0.7, 2.4),
-      deep = 62 * Math.max(0.6, flat / 0.375);
+      // A court tilts far more than a menu's floor; so deep, the sea would
+      // read as a bowl.
+      deep = 62 * Math.min(1.05, Math.max(0.6, flat / BATTLE_GROUND_FLAT));
     sky(g, s, k, plain);
     if (!plain) clouds(g, s, t, k);
     sun(g, s, down, k, plain);

@@ -32,6 +32,8 @@ interface Scene {
   /** How many corners the game cuts into triangles for it at `t`. */
   corners: (t: number, plain?: boolean) => number;
 }
+/** How far a court's floor tilts: what the battle's rig draws them at. */
+const COURT_FLAT = WORLD_ART.groundY;
 const asG = (r: ReturnType<typeof recorder>) => r.g as unknown as Graphics;
 const entrances: Scene[] = Object.entries(SIGNATURE_ENTRANCES).map(
   ([id, d]) => ({
@@ -41,12 +43,12 @@ const entrances: Scene[] = Object.entries(SIGNATURE_ENTRANCES).map(
     at: (t, plain) => {
       const under = recorder(),
         front = recorder();
-      d.draw(asG(under), 0, 0, 1, t, asG(front), 0.375, plain);
+      d.draw(asG(under), 0, 0, 1, t, asG(front), COURT_FLAT, plain);
       return { under, front };
     },
     corners: (t, plain) => {
       const { g, corners } = cornerCounter();
-      d.draw(g as Graphics, 0, 0, 1, t, g as Graphics, 0.375, plain);
+      d.draw(g as Graphics, 0, 0, 1, t, g as Graphics, COURT_FLAT, plain);
       return corners();
     },
   }),
@@ -58,12 +60,12 @@ const victories: Scene[] = Object.entries(SIGNATURE_VICTORIES).map(
     still: d.still,
     at: (t, plain) => {
       const under = recorder();
-      d.draw(asG(under), 0, 0, 1, t, 0.375, plain);
+      d.draw(asG(under), 0, 0, 1, t, COURT_FLAT, plain);
       return { under, front: recorder() };
     },
     corners: (t, plain) => {
       const { g, corners } = cornerCounter();
-      d.draw(g as Graphics, 0, 0, 1, t, 0.375, plain);
+      d.draw(g as Graphics, 0, 0, 1, t, COURT_FLAT, plain);
       return corners();
     },
   }),
