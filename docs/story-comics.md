@@ -225,6 +225,14 @@ the whole page up at once), so nobody answers a line not said yet. Their
 room is kept till then, and it is the same with Reduce motion. On a page
 answered before they are there at once.
 
+**What a line speaks of is seen in every setting.** With Reduce motion a
+picture that goes (`until`) is never there, unless it has `always`. On Low
+graphics the cast are stills of how the panel ends, so a figure that `leaves`
+is never there, unless it has `leaves.inStills`: its still then stays till it
+leaves, and fades. `tests/unit/story-comic-calm.test.ts` lists what each comic
+leaves out, falling stones and the like; a new one goes on its list only if no
+line speaks of it.
+
 **Every comic in the list is read by a test**, in six languages at 667×375
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face

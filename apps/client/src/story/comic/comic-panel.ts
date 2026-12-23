@@ -29,7 +29,13 @@ import type { PaintedPose } from "./comic-actors";
 import { layOver, washOf } from "./figure-wash";
 import { shadeStyle, standOf } from "./figure-shade";
 import { blink, leaveAt } from "./panel-blink";
-import { el, placedFigure, restShade, setAfloat } from "./panel-nodes";
+import {
+  el,
+  fadeStill,
+  placedFigure,
+  restShade,
+  setAfloat,
+} from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
   ComicActor,
@@ -117,6 +123,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     figure.style.opacity = String(alphaAt(a, Infinity));
+    if (a.leaves?.inStills)
+      fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     out.push(figure);
   }

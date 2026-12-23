@@ -274,7 +274,12 @@ export interface ComicActor {
   legs?: ActorLeg[];
   /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
   comes?: { at: number; ms: number };
-  leaves?: { at: number; ms: number };
+  /**
+   * `inStills`: a line speaks of it while it is there, so on Low graphics,
+   * where the cast are stills, its still is there too until it leaves. Only
+   * for one that stands at its spot till then.
+   */
+  leaves?: { at: number; ms: number; inStills?: boolean };
   /**
    * An Echo: see-through, as one figure, in the violet it has in a fight
    * (figure-wash.ts). "dense": less see-through, before a wall whose lines
