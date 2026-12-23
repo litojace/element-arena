@@ -21,3 +21,8 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
 - `clips/`: one whole turn (9 s) of each in a match, today beside new, then
   the same close up; one wearer stands, one walks
   `frames-*.webp`: six moments of each turn
+- `7-one-size/`: all 13 worn by Voltkit, before and after the owner's size rule
+  (23 Dec): the Lobby, the Plaza (whole auras 1.35 times larger there) and a
+  match on #1616's floor (0.65), scaled so the fighter is the same size. Real
+  game pictures; the moments of a turn differ. The match pictures in 2 to 4,
+  the pictures in 5 and 6 and the clips are from before this rule.
