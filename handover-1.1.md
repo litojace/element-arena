@@ -1,13 +1,13 @@
 # Bàn giao 1.1 cho owner
 
-**Build 578 chỉ để thử. ĐỪNG gắn 578 vào trang 1.1, đừng gửi nó cho Apple.** Sẽ có build mới, lấy từ main, gồm nút mới của raid Prismell và những phần khác đã sẵn sàng. LEAD chốt danh sách.
+**Đừng bao giờ gắn build 578 hoặc 579 vào trang 1.1.** 578 chỉ để thử. 579 hỏng trước khi build được gì (máy của Apple không cài được Node), đã sửa trong commit mới dưới đây.
 
 - Nhánh build mới: `release/ios-1.1`
-- Commit mới: `ca940c4d988624bac3b13b8fb42ac589748d9f5b` (đã chốt)
-- Số build mới: **579**
+- Commit mới: `bc4f43641af1328df93327b99f7fc926fe440dca` (game giống hệt `ca940c4d9`, chỉ sửa script build)
+- Số build mới: ____________ (LEAD điền)
 
-**Đang ở đâu:** build 579 đang chạy (bắt đầu 8:04 tối 22/12, giờ PT). Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
-**Còn chờ:** build 579 xong, hiện trong TestFlight và thử đạt trên iPad, rồi mới làm bước 10. Zip ảnh đã duyệt, link ở đầu `steps-7-20.md`.
+**Đang ở đâu:** chờ bạn bấm **Start Build** lại (bước 2). Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
+**Còn chờ:** build mới xong, hiện trong TestFlight và thử đạt trên iPad, rồi mới làm bước 10. Zip ảnh đã duyệt, link ở đầu `steps-7-20.md`.
 
 ## A. Build
 
@@ -33,7 +33,7 @@ Xem `steps-7-20.md`.
 **Thử lại build mới**
 
 iPad, sau khi cài đè
-- TestFlight ghi đúng số build mới, không phải 578.
+- TestFlight ghi đúng số build mới, không phải 578 hay 579.
 - Lobby và Plaza: có bài nhạc mới, lặp lại không bị hụt. Ra màn hình chính rồi mở lại app: nhạc vẫn phát tiếp.
 - 2 trận Vs AI: hai trận phát hai bài khác nhau. Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
 - Raid **Prismell**: đủ hai nút Turn mirror và Look away, đúng hình bạn đã duyệt, quanh Dash, không đè nút nào.
