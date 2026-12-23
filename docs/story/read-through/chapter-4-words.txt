@@ -359,11 +359,11 @@ ko: 아무튼요!
 == After stage T5 · prove me wrong
 = story.ch4.dome.thatWasMe | Mystowl
 en: That was me, seeing everything. Even I find me annoying.
-vi: Đứa hồi nãy là mình đó, cái gì cũng thấy. Chính mình còn thấy mình phiền.
+vi: Echo hồi nãy giống mình thật, cái gì cũng thấy. Đến mình còn thấy mình phiền.
 es: Así me pongo cuando lo veo todo. Hasta yo me caigo mal.
-zh: 刚才那个就是我，什么都看得见。连我自己都嫌烦。
-ja: あれが、何でもお見通しのわたし。自分でもうっとうしい。
-ko: 그게 저예요. 뭐든 다 보는 저요. 제가 봐도 얄밉네요.
+zh: 刚才那个回响跟我一个样，什么都看得见。连我都嫌自己烦。
+ja: あのエコー、わたしにそっくり。何でもお見通し。自分でもうっとうしい。
+ko: 아까 그 에코, 저랑 똑같아요. 뭐든 다 봐요. 제가 봐도 얄밉네요.
 = story.ch4.dome.proveMeWrong | Mystowl
 en: I know what you'll do next, too. Prove me wrong. Please.
 vi: Bạn sắp làm gì mình cũng biết luôn. Chứng minh là mình sai đi. Làm ơn.
@@ -827,7 +827,7 @@ en: Home at the Plaza, where nothing ever goes wrong, the fountain missed a beat
 vi: Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp.
 es: Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió un compás.
 zh: 而在大家的家，那个从不出岔子的广场，喷泉漏了一拍。
-ja: 帰ってきたプラザ。いつもは平和なのに、噴水が一拍だけ止まった。
+ja: そのころ、みんなのプラザ。いつもは平和なのに、噴水が一拍だけ止まった。
 ko: 모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.
 == The Keeper fight (stage T8), read while dodging
 = story.encore.c4-t8 | label
@@ -956,7 +956,7 @@ en: Wear Snoozaku down. When it dreams, step on the runes in order. Your friends
 vi: Làm Snoozaku đuối sức. Khi bạn ấy mơ, giẫm rune đúng thứ tự, cả nhóm sẽ theo sau.
 es: Cansa a Snoozaku. Cuando sueñe, pisa las runas en orden. Tus amigos te seguirán.
 zh: 先耗光Snoozaku的力气。等它做梦时，按顺序踩符文，同伴会跟着你。
-ja: Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番に踏もう。仲間がついてくるよ。
+ja: Snoozakuを弱らせよう。夢を見たら、ルーンを順番に踏もう。仲間がついてくるよ。
 ko: Snoozaku를 지치게 해요. 꿈을 꾸면 룬을 순서대로 밟아요. 친구들이 따라와요.
 == The stages' names, at the end of a briefing's first line
 = story.name.c4-t1 | name

@@ -121,7 +121,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Mystowl | _same_ | あれが、何でもお見通しのわたし。自分でもうっとうしい。 | _same_ | 그게 저예요. 뭐든 다 보는 저요. 제가 봐도 얄밉네요. |
+| Mystowl | あれが、何でもお見通しのわたし。自分でもうっとうしい。 | あのエコー、わたしにそっくり。何でもお見通し。自分でもうっとうしい。 | 그게 저예요. 뭐든 다 보는 저요. 제가 봐도 얄밉네요. | 아까 그 에코, 저랑 똑같아요. 뭐든 다 봐요. 제가 봐도 얄밉네요. |
 | Mystowl | _same_ | 次にきみが何をするかも知ってる。その予想、はずしてみせて。お願い。 | _same_ | 그쪽이 다음에 뭘 할지도 알아요. 제가 틀렸다는 걸 보여 줘요. 제발요. |
 
 ### After stage T6 · Didn't See That Coming
@@ -270,7 +270,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 帰ってきたプラザ。いつもは平和なのに、噴水が一拍だけ止まった。 | _same_ | 모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. |
+| caption | 帰ってきたプラザ。いつもは平和なのに、噴水が一拍だけ止まった。 | そのころ、みんなのプラザ。いつもは平和なのに、噴水が一拍だけ止まった。 | _same_ | 모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. |
 
 ### The Keeper fight (stage T8), read while dodging
 
@@ -303,7 +303,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| goal | Snoozakuを弱らせよう。夢を見たら、ルーンを順番に踏もう。仲間がついてくるよ。 | Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番に踏もう。仲間がついてくるよ。 | _same_ | Snoozaku를 지치게 해요. 꿈을 꾸면 룬을 순서대로 밟아요. 친구들이 따라와요. |
+| goal | _same_ | Snoozakuを弱らせよう。夢を見たら、ルーンを順番に踏もう。仲間がついてくるよ。 | _same_ | Snoozaku를 지치게 해요. 꿈을 꾸면 룬을 순서대로 밟아요. 친구들이 따라와요. |
 
 ### The stages' names, at the end of a briefing's first line
 

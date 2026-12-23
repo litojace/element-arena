@@ -121,7 +121,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Mystowl | _same_ | Đứa hồi nãy là mình đó, cái gì cũng thấy. Chính mình còn thấy mình phiền. |
+| Mystowl | Đứa hồi nãy là mình đó, cái gì cũng thấy. Chính mình còn thấy mình phiền. | Echo hồi nãy giống mình thật, cái gì cũng thấy. Đến mình còn thấy mình phiền. |
 | Mystowl | _same_ | Bạn sắp làm gì mình cũng biết luôn. Chứng minh là mình sai đi. Làm ơn. |
 
 ### After stage T6 · Didn't See That Coming
