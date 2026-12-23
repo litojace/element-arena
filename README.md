@@ -110,3 +110,4 @@ single comic came from an earlier version and are only in the report to the LEAD
 - `three-lines-outside-the-comics-667.png`: a stage's line (vi, briefing and map card), the Encore's (ja), the story so far (zh-Hans).
 - `measurements/comic-memory/`: `read-in-rounds.txt` (three comics read whole, four rounds) and `open-and-skip.txt` (one comic, eight times), each after a low-memory signal.
 - `front-row-dense-2x.png`, `front-row-before-after.png`: the band's front row with dense Echoes (844x390).
+- `wire-clear-844-1440.png`, `wire-clear-3x.png`: the wide town with the tram wire ending at its pole, off the Twins' faces.
