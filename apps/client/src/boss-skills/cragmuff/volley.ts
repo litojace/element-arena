@@ -112,16 +112,20 @@ export function volleyWarning(stage: Stage, w: RaidWarning) {
     });
   }
 }
-/** It lies where it struck, most of it in the floor, and settles there. */
+/** Settled, this share of its height shows: too low for anyone to hide behind. */
+export const SETTLED = 0.5;
+/** It lies where it struck, then sinks and goes dark: no cover like a pillar. */
 function drawSunk(stage: Stage, b: Boulder, age: number, fade: number) {
+  const over = smooth((age - 0.3) / 0.5),
+    shaken = 1 - 0.14 * Math.exp(-age * 14) * Math.cos(age * 34);
   stage.fx.floorSolid
     .fillStyle(0x1c0f08, 0.34 * fade)
     .fillEllipse(b.to.x + 7, b.to.y + 9, 122 * b.scale, 62 * b.scale);
   stage.put(`sunk-${b.seed % 3}`, b.to.x, b.to.y, 0, {
     scale: b.scale,
-    tall: 1 - 0.14 * Math.exp(-age * 14) * Math.cos(age * 34),
+    tall: shaken * mix(1, SETTLED, over),
     alpha: fade,
-    tint: blend(0xffffff, COLD, 0.6 * smooth((age - 0.4) / 0.4)),
+    tint: blend(0xffffff, COLD, 0.85 * over),
   });
 }
 interface Burst {

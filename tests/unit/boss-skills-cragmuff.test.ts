@@ -90,6 +90,25 @@ it("the volley's rocks lie inside its cone", () => {
         }
 });
 
+it("the volley's rocks sink and dull, so none is taken for a pillar's cover", () => {
+  const rocks = (age: number) =>
+    pictured(false, { pillars: DOWN }, (stage) =>
+      drawVolley(stage, {
+        key: "7",
+        cast: cast("volley", { x: 800, tx: 300, radius: 560, spread: 0.45 }),
+        age,
+        kept: {},
+      } as never),
+    ).filter((p) => p.frame!.startsWith("sunk"));
+  const struck = rocks(0.25),
+    settled = rocks(1.2);
+  expect(settled).toHaveLength(struck.length);
+  settled.forEach((rock, i) => {
+    expect(rock.scaleY / struck[i].scaleY).toBeLessThan(0.6);
+    expect(rock.tint).not.toBe(0xffffff);
+  });
+});
+
 it("the volley marks no floor that a pillar shelters", () => {
   const cone = { x: 1000, y: 450, tx: 500, ty: 450, radius: 560, spread: 0.45 };
   let sheltered = 0;
