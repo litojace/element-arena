@@ -40,7 +40,7 @@ export const CHAPTER_3_MAZE: Comic = {
           actors: [
             {
               who: "inkpurrCopy",
-              noShadow: true,
+              noShadow: "a copy",
               pose: "idle",
               facing: "down",
               mood: "happy",

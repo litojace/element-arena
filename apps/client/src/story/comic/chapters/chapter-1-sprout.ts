@@ -54,7 +54,7 @@ export const CHAPTER_1_SPROUT: Comic = {
               mood: "happy" as const,
               echo: true,
               on: "its hole",
-              noShadow: true,
+              noShadow: "behind a thing" as const,
               layer: "mid" as const,
               comes: { at: 900 + i * 160, ms: 700 },
               spot: { x, bottom, height },

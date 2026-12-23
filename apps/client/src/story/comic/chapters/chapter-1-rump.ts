@@ -103,7 +103,7 @@ export const CHAPTER_1_RUMP: Comic = {
               pose: "idle",
               mood: "focus",
               moods: [{ at: 1700, mood: "happy" }],
-              noShadow: true,
+              noShadow: "cut off",
               spot: { x: 36, bottom: -6, height: 60 },
             },
             {

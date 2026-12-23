@@ -115,7 +115,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               // Front on, so that every grin shows.
               facing: "down",
               mood: "happy",
-              noShadow: true,
+              noShadow: "a copy",
               spot: { x, bottom: 18, height },
             })),
             {

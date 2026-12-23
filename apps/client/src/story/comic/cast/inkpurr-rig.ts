@@ -19,6 +19,9 @@ type Pose = Partial<InkPose>;
 
 /** Where the light that gives it a shadow is, from its feet: above, left. */
 const LIGHT = { x: -120, y: -70 };
+/** How dark its shadow falls in a light of 1: never as solid as a body
+ *  (figure-box.ts), or it would be measured with the cat and shrink it. */
+const SHADOW_DEPTH = 0.65;
 /** Its ink spreads a little in front of it: how far up that puts its foot. */
 const PUDDLE = 9;
 /** How long it takes to go from one held pose to the next. */
@@ -133,7 +136,10 @@ export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
           roarAge: 99,
           flicker: false,
           ...(!copy &&
-            order.light && { shadow: LIGHT, shadowAlpha: order.light }),
+            order.light && {
+              shadow: LIGHT,
+              shadowAlpha: order.light * SHADOW_DEPTH,
+            }),
           pose: blinks(clock, {
             ...between(before ?? heldPose(held), heldPose(held), t),
             ...FACES[mood ?? "normal"],

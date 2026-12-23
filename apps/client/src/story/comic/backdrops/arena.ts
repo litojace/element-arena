@@ -6,6 +6,7 @@
  * The cast stands at 9 to 18, a second row nearer the reader at 4.5.
  */
 import type { Backdrop, Floor } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
 
 /** The sand, seen head on; what the fight knocked over (arena.ts, ruins). */
 const FLOOR: Floor = {
@@ -23,28 +24,33 @@ export const ARENA_BACKDROPS = {
   "arena-day": {
     layers: { mid: [{ picture: "arena-day" }] },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "arena-full": {
     layers: { mid: [{ picture: "arena-day" }, { picture: "arena-crowd" }] },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "arena-full-late": {
     layers: { mid: [{ picture: "arena-late" }, { picture: "arena-crowd" }] },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
     light: "late",
   },
   "arena-late": {
     layers: { mid: [{ picture: "arena-late" }] },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
     light: "late",
   },
   "arena-night": {
     layers: { mid: [{ picture: "arena-night" }] },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
     light: "night",
   },

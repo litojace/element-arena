@@ -6,6 +6,7 @@
  * middle at about 24.
  */
 import type { Backdrop } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
 
 export const HEIGHTS_BACKDROPS = {
   heights: {
@@ -17,5 +18,6 @@ export const HEIGHTS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
   },
 } satisfies Record<string, Backdrop>;
