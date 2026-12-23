@@ -1,4 +1,4 @@
-import { TEAMUP, type Fighter } from "@arena/shared";
+import { TEAMUP, type Fighter, type GameEvent, type Vec } from "@arena/shared";
 
 /** Whose screen it is, and who is on their side. */
 export interface Viewer {
@@ -16,6 +16,40 @@ export const hiddenFrom = (viewer: Viewer, p: Fighter) =>
   p.id !== viewer.id &&
   !viewer.allied(p) &&
   p.statuses.some((s) => s.kind === "stealth");
+
+/** Events shown where their owner stands, and nowhere else. */
+const AT_ITS_OWNER: ReadonlySet<GameEvent["kind"]> = new Set([
+  "dash",
+  "jump",
+  "land",
+  "heal",
+  "pet",
+]);
+
+/**
+ * An event that would show where a hidden fighter is: the ring and dust of
+ * its dash, jump and landing, its healing numbers and its pet's word.
+ */
+export const showsHidden = (
+  viewer: Viewer,
+  event: Pick<GameEvent, "kind">,
+  owner: Fighter | undefined,
+) => !!owner && AT_ITS_OWNER.has(event.kind) && hiddenFrom(viewer, owner);
+
+/**
+ * Where a healing ray ends: at the ally it is tied to, or at `from` when its
+ * caster heals itself. Nowhere when this screen does not show that ally.
+ */
+export function rayEnd(
+  viewer: Viewer,
+  caster: Fighter,
+  from: Vec,
+  target: Fighter | undefined,
+  drawnAt: ReadonlyMap<string, Vec>,
+): Vec | undefined {
+  if (!target || hiddenFrom(viewer, target)) return;
+  return target.id === caster.id ? from : drawnAt.get(target.id);
+}
 
 /**
  * The two partners of a 2v2 side a team-up link is drawn between: standing

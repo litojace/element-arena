@@ -178,7 +178,8 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
-import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
+import { hiddenFrom, linkedPair, rayEnd } from "./stealth";
+import { thisScreen } from "./this-screen";
 import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
 import { CalloutBoard } from "./ult-callout-board";
@@ -2490,11 +2491,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         .fillRect(orb.x - 3 * s, orb.y - 10 * s, 6 * s, 20 * s)
         .fillRect(orb.x - 10 * s, orb.y - 3 * s, 20 * s, 6 * s);
     }
-    const viewer: Viewer = {
-      id: myId,
-      allied: (p) =>
-        (isTeams() || !!state!.raid) && !p.echo && teamOf(p) === myTeam,
-    };
+    const viewer = thisScreen();
     // 2v2 team-up: a soft link between partners standing close together.
     if (isTeams() && state.phase === "playing")
       for (const team of [0, 1]) {
@@ -3294,10 +3291,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
       const wire = linked?.yank;
       if (serverPlayer.tether && linked?.ally) {
-        const to =
-          serverPlayer.tether.target === p.id
-            ? { x, y: y - jump }
-            : this.positions.get(serverPlayer.tether.target);
+        const { target } = serverPlayer.tether,
+          to = rayEnd(
+            viewer,
+            serverPlayer,
+            { x, y: y - jump },
+            state.players.find((ally) => ally.id === target),
+            this.positions,
+          );
         if (to)
           kit.drawSunlink(
             this,
