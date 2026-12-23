@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
-import { convexPath } from "../../apps/client/src/graphics-render";
 import { flips } from "./aura-picture";
+import { isConvex } from "./convex";
 import {
   CARD_FLAT,
   drawShopAura,
@@ -39,7 +39,7 @@ vi.mock("../../apps/client/src/skins/auras/aura-kit", async (original) => {
       passers.layer ?? kit.layerAt(...at),
     shape: (...args: Parameters<typeof kit.shape>) => {
       const [, pts, color] = args;
-      if (pts.length > 2 && !convexPath(pts as never, pts.length))
+      if (pts.length > 2 && !isConvex(pts))
         notConvex.push(`${pts.length} corners, #${color.toString(16)}`);
       kit.shape(...args);
     },

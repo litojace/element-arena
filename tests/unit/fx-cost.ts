@@ -1,9 +1,10 @@
 import { TRIANGLES } from "../../apps/client/src/skins/auras/aura-kit";
-import { arcSegments, convexPath } from "../../apps/client/src/graphics-render";
+import { arcSegments } from "../../apps/client/src/graphics-list/arc-segments";
 import {
   canvasGraphics,
   type CanvasGraphics,
 } from "../../apps/client/src/skins/fx-canvas";
+import { isConvex } from "./convex";
 
 /** What a drawing asks of a match's renderer (graphics-render.ts). */
 export interface DrawCost {
@@ -70,7 +71,7 @@ export function costMeter() {
       for (const p of paths) {
         if (p.length < 3) continue;
         for (let i = 2; i < p.length; i++) triangle(p[0], p[i - 1], p[i]);
-        if (!convexPath(p as never, p.length)) cost.cut += p.length;
+        if (!isConvex(p)) cost.cut += p.length;
       }
     },
     stroke: () => {
