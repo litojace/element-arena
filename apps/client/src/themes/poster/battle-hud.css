@@ -73,6 +73,15 @@
   border-radius: 0;
   background: var(--ink);
 }
+/* What the boss is doing, bare over whatever court it fights on: its yellow
+   was under 2:1 on Snoozaku's pale lilac. */
+:root[data-ui="poster"]
+  body.battle-raid
+  #battle
+  #raid-hud#raid-hud
+  .raid-callout {
+  text-shadow: var(--bare-word-halo);
+}
 /* Turn mirror and Look away: bare names on Prismell's pale marble. */
 :root[data-ui="poster"]
   body.battle-active.touch-mode.battle-raid

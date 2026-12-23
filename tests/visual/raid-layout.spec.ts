@@ -39,6 +39,11 @@ async function expectBossFrame(page: Page, boss: string) {
   expect(health.x).toBeGreaterThanOrEqual(hud.x - 1);
   expect(health.x + health.width).toBeLessThanOrEqual(hud.x + hud.width + 1);
   await expect(page.locator(".raid-party-bars")).toHaveCount(0);
+  // Bare words over a court of any color: 2 px of ink all round them.
+  await expect(page.locator(".raid-callout")).toHaveCSS(
+    "text-shadow",
+    /(?=.* 2px 0px 0px)(?=.*-2px 0px 0px)(?=.*0px 2px 0px)(?=.*0px -2px 0px)/,
+  );
 }
 
 async function floorHudGap(page: Page) {
