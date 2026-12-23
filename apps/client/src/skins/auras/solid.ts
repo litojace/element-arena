@@ -1,0 +1,178 @@
+import { lerpColor } from "../fx-timing";
+import { shape, spot, type AuraStage, type G, type Pt } from "./aura-kit";
+
+/**
+ * Solid things that go round the fighter (docs/shop-auras.md, "Solid
+ * things"): a carousel's pony, a snail. Each part is convex and has flat
+ * faces; the ones turned to the camera are drawn, each as bright as it faces
+ * the light, so a thing is right from every side while it goes round.
+ */
+
+/** A corner in a thing's own space: `u` the way it goes, `v` away from the
+ *  fighter, `h` up. */
+export type Corner3 = readonly [u: number, v: number, h: number];
+type Face = { corners: number[]; normal: Corner3 };
+/** A convex part, worked out once. */
+export interface Solid {
+  corners: Corner3[];
+  faces: Face[];
+}
+/** What a part is made of: away from the light, beside it and toward it. */
+export interface Matter {
+  ink: number;
+  shade: number;
+  base: number;
+  lit: number;
+}
+
+/** A thing's place on the floor this frame. */
+export interface Stand {
+  at: (corner: Corner3) => Pt;
+  /** How much a face with this normal faces the light, -1 to 1. */
+  light: (normal: Corner3) => number;
+}
+/** The light: from above, a little left, on the camera's side. */
+const LIGHT = { x: -0.46, y: 0.3, h: 0.84 };
+/** A thing at angle `a`, `r` out and `h` over the floor, `k` times as large. */
+export function standAt(
+  s: AuraStage,
+  a: number,
+  r: number,
+  h: number,
+  k: number,
+): Stand {
+  const o = spot(s, a, r, h),
+    [c, n] = [Math.cos(a), Math.sin(a)],
+    x = (u: number, v: number) => v * c - u * n,
+    y = (u: number, v: number) => v * n + u * c;
+  return {
+    at: ([u, v, up]) => ({
+      x: o.x + x(u, v) * k,
+      y: o.y + (y(u, v) * s.flat - up) * k,
+    }),
+    light: ([u, v, up]) => x(u, v) * LIGHT.x + y(u, v) * LIGHT.y + up * LIGHT.h,
+  };
+}
+
+function solid(corners: Corner3[], faces: number[][]): Solid {
+  const middle = [0, 1, 2].map(
+    (i) => corners.reduce((sum, c) => sum + c[i], 0) / corners.length,
+  );
+  return {
+    corners,
+    faces: faces.map((face) => {
+      const [p, q, r] = face.map((i) => corners[i]),
+        [a, b] = [q, r].map((c) => c.map((x, i) => x - p[i])),
+        way = [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0],
+        ],
+        out = way.reduce((sum, x, i) => sum + x * (p[i] - middle[i]), 0) > 0,
+        long = (Math.hypot(...way) || 1) * (out ? 1 : -1);
+      return {
+        // Every face the same way round, seen from outside.
+        corners: out ? face : [...face].reverse(),
+        normal: way.map((x) => x / long) as unknown as Corner3,
+      };
+    }),
+  };
+}
+/** Cross sections of as many corners each, joined one to the next: a slab, a
+ *  cut stone, a leg. */
+export function loft(...rings: Corner3[][]): Solid {
+  const n = rings[0].length,
+    all = (ring: number) => Array.from({ length: n }, (_, i) => ring * n + i),
+    faces = [all(0), all(rings.length - 1)];
+  for (let ring = 1; ring < rings.length; ring++)
+    for (let i = 0; i < n; i++) {
+      const [p, q] = [i, (i + 1) % n];
+      faces.push([
+        (ring - 1) * n + p,
+        (ring - 1) * n + q,
+        ring * n + q,
+        ring * n + p,
+      ]);
+    }
+  return solid(rings.flat(), faces);
+}
+/** A shape seen from the side, `half` thick to each side. */
+export const slab = (
+  side: readonly (readonly [u: number, h: number])[],
+  half: number,
+  middle = 0,
+) =>
+  loft(
+    ...[-half, half].map((v) =>
+      side.map(([u, h]): Corner3 => [u, middle + v, h]),
+    ),
+  );
+
+const turned = (p: Pt, q: Pt, r: Pt) =>
+  (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+/** The outline round some points. */
+export function hull(points: Pt[]): Pt[] {
+  const by = [...points].sort((p, q) => p.x - q.x || p.y - q.y),
+    half = (of: Pt[]) => {
+      const out: Pt[] = [];
+      for (const p of of) {
+        while (
+          out.length > 1 &&
+          turned(out[out.length - 2], out[out.length - 1], p) <= 1e-6
+        )
+          out.pop();
+        out.push(p);
+      }
+      return out.slice(0, -1);
+    };
+  return [...half(by), ...half(by.reverse())];
+}
+
+/** Its outline, `by` past its edge. Parts that touch share one: draw all
+ *  their inks first. */
+export function solidInk(
+  g: G,
+  { at }: Stand,
+  { corners }: Solid,
+  ink: number,
+  by = 1.3,
+) {
+  const rim = hull(corners.map(at)),
+    x = rim.reduce((sum, p) => sum + p.x, 0) / rim.length,
+    y = rim.reduce((sum, p) => sum + p.y, 0) / rim.length;
+  shape(
+    g,
+    rim.map((p) => {
+      const long = Math.hypot(p.x - x, p.y - y) || 1,
+        k = 1 + (by * 1.2) / long;
+      return { x: x + (p.x - x) * k, y: y + (p.y - y) * k };
+    }),
+    ink,
+  );
+}
+/** The faces of a part that the camera sees. `tint` gives a face its own
+ *  matter, by its place in the part. */
+export function solidFaces(
+  g: G,
+  { at, light }: Stand,
+  { corners, faces }: Solid,
+  matter: Matter | ((face: number) => Matter),
+) {
+  const placed = corners.map(at);
+  faces.forEach((face, i) => {
+    const pts = face.corners.map((c) => placed[c]);
+    let area = 0;
+    for (let n = 2; n < pts.length; n++)
+      area += turned(pts[0], pts[n - 1], pts[n]);
+    if (area >= -0.05) return;
+    const m = typeof matter === "function" ? matter(i) : matter,
+      k = light(face.normal);
+    shape(
+      g,
+      pts,
+      k > 0.3
+        ? lerpColor(m.base, m.lit, Math.min(1, (k - 0.3) / 0.6))
+        : lerpColor(m.shade, m.base, Math.max(0, (k + 0.35) / 0.65)),
+    );
+  });
+}

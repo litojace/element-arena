@@ -4,7 +4,7 @@ import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { convexPath } from "../../apps/client/src/graphics-render";
 import {
   CARD_FLAT,
-  drawShopAura,
+  drawAura,
   SHOP_AURAS,
 } from "../../apps/client/src/skins/auras";
 import { AURA_ROOM } from "../../apps/client/src/skins/auras/aura-kit";
@@ -201,7 +201,7 @@ describe.each(IDS)("%s", (id) => {
     }[cosmeticTier(id) as "rare" | "epic" | "mythic"];
     for (let t = 0; t < 9000; t += 900) {
       const { g, cost } = costMeter();
-      drawShopAura(id, {
+      drawAura(id, {
         back: g as never,
         front: g as never,
         x: 0,

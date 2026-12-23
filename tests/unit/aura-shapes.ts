@@ -10,7 +10,7 @@ import {
   TRIANGLES,
   type AuraStage,
 } from "../../apps/client/src/skins/auras/aura-kit";
-import { drawShopAura } from "../../apps/client/src/skins/auras";
+import { drawAura } from "../../apps/client/src/skins/auras";
 
 /** One triangle an aura sends a match, round the middle of the floor. */
 export interface Drawn {
@@ -55,7 +55,7 @@ function layer(front: boolean, drawn: Drawn[]) {
 /** Everything an aura draws at `t` ms. */
 export function drawnBy(id: string, on: Partial<AuraStage> = {}): Drawn[] {
   const drawn: Drawn[] = [];
-  drawShopAura(id, {
+  drawAura(id, {
     back: layer(false, drawn),
     front: layer(true, drawn),
     x: 0,

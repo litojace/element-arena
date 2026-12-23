@@ -1,5 +1,5 @@
 /**
- * The Shop's auras worn (README.md, "Auras"): in a match on COURT at three
+ * The auras, sold and earned, worn (README.md, "Auras"): in a match on COURT at three
  * moments, in the Lobby, on the Shop's stage and on its card. ONLY picks some;
  * SHOTS=match,lobby,shop,wardrobe,plaza picks where (the Plaza: seven players at
  * once).
@@ -13,12 +13,12 @@ import { join, resolve } from "node:path";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { openLobby, openPlaza } from "../../tests/visual/helpers";
 import { shopServer, taking } from "../../tests/visual/shop-server";
+import { ONLY, SOLD, wornAuras } from "./aura-list";
 import { clearLane, FPS, onPage, openMatch, seat, step } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "aura-sheets");
 const COURT = process.env.COURT ?? "classic";
 const CHAMPION = process.env.CHAMPION ?? "voltkit";
-const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 const SHOTS = (process.env.SHOTS ?? "match").split(",");
 const WEARERS = (process.env.WEARERS ?? "voltkit").split(",");
 const VIEW = {
@@ -32,9 +32,7 @@ const CROP = { left: 62, up: 98, width: 124, height: 134 };
 /** Where a match's three fighters stand from the first. */
 const SPOTS = [0, 125, 250];
 
-const auras = LOOK_ITEMS.filter((i) => i.slot === "aura")
-  .map((i) => i.id)
-  .filter((id) => !ONLY.length || ONLY.includes(id));
+const auras = wornAuras(ONLY).map((i) => i.id);
 
 const seatId = (i: number) => (i ? `f${i}` : "me");
 /** A picture round the `i`th fighter's feet. */
@@ -127,7 +125,7 @@ const MENUS: Record<string, (page: Page, id: string) => Promise<void>> = {
 for (const [where, open] of Object.entries(MENUS).filter(([w]) =>
   SHOTS.includes(w),
 ))
-  for (const id of auras)
+  for (const id of auras.filter((id) => where !== "shop" || SOLD.includes(id)))
     test(`${where}: ${id}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: VIEW,
@@ -138,6 +136,7 @@ for (const [where, open] of Object.entries(MENUS).filter(([w]) =>
       const page = await context.newPage();
       await shopServer(page, {
         owned: [id],
+        raids: { cosmetics: [id] },
         cleared: [CHAMPION],
         loadout: { aura: id },
         ...(process.env.PET ? taking(process.env.PET) : {}),

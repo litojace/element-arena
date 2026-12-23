@@ -12,7 +12,7 @@ import {
   victoryReach,
   victoryStill,
 } from "./skins/collection-fx";
-import { auraFrame, CARD_FLAT, isShopAura } from "./skins/auras";
+import { AURAS, auraFrame, CARD_FLAT } from "./skins/auras";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
 import { reducedMotionQuery } from "./reduced-motion";
@@ -149,7 +149,7 @@ function draw(live: Live, now: number, paint = true) {
     const scale = Math.min(w / reach.w, h / reach.h);
     // An aura that doesn't fill its box's height stays in its middle.
     const feetY =
-      live.kind === "aura" && isShopAura(live.id)
+      live.kind === "aura" && live.id in AURAS
         ? h / 2 + (reach.feet - 0.5) * reach.h * scale
         : h * reach.feet;
     for (const c of [back, front])
@@ -170,7 +170,7 @@ function draw(live: Live, now: number, paint = true) {
       still ? 0 : now,
       still,
       gf,
-      isShopAura(live.id) ? CARD_FLAT : MENU_GROUND_FLAT,
+      live.id in AURAS ? CARD_FLAT : MENU_GROUND_FLAT,
       3,
     );
   } else if (live.kind === "entrance") {
