@@ -13,8 +13,11 @@ const ROSY = 0.72;
 /** How far its line reaches past its fur (px). */
 const LINE = 2.4;
 
-/** It comes out of the face's own shade over so much of its length (px). */
-const COMES_OUT = 20;
+/**
+ * It starts this far back inside the face (shares of its thickness there), and
+ * comes up out of the face's own shade from there to its root.
+ */
+const INSIDE = [1.1, 0.75, 0.4];
 
 /** One place along it, with the way it runs there. */
 interface Rib extends Node {
@@ -25,18 +28,24 @@ interface Rib extends Node {
   seen: number;
 }
 const ribsOf = (line: readonly Node[]): Rib[] => {
-  let along = 0;
-  return line.map((n, i) => {
-    const a = line[Math.max(0, i - 1)],
-      b = line[Math.min(line.length - 1, i + 1)];
-    if (i) along += Math.hypot(n.x - a.x, n.y - a.y);
-    return {
-      ...n,
-      seen: smooth(along / COMES_OUT),
-      way: Math.atan2(b.y - a.y, b.x - a.x),
-      s: i / (line.length - 1),
-    };
-  });
+  const ribs = line.map((n, i) => {
+      const a = line[Math.max(0, i - 1)],
+        b = line[Math.min(line.length - 1, i + 1)];
+      return {
+        ...n,
+        seen: 1,
+        way: Math.atan2(b.y - a.y, b.x - a.x),
+        s: i / (line.length - 1),
+      };
+    }),
+    [root] = ribs,
+    within = INSIDE.map((far) => ({
+      ...root,
+      x: root.x - Math.cos(root.way) * root.r * far,
+      y: root.y - Math.sin(root.way) * root.r * far,
+      seen: smooth(1 - far / INSIDE[0]),
+    }));
+  return [...within, ...ribs];
 };
 /** The place `across` it (-1 one edge, 1 the other), `more` px further out. */
 const on = ({ x, y, r, way }: Rib, across: number, more = 0): Point => {
@@ -174,14 +183,14 @@ export function paintFurryTrunk(
   low: boolean,
   shown = whole.length,
 ) {
-  const ribs = ribsOf(whole).slice(0, shown),
+  const ribs = ribsOf(whole).slice(0, INSIDE.length + shown),
     tipped = shown === whole.length,
     sides = low ? 4 : 8,
     corner = (rib: Rib, across: number, more: number, color: number) => ({
       ...on(rib, across, more),
       color,
-      // Its line only shows once it is clear of the face.
-      alpha: more || color === DREAM.line ? rib.out : rib.seen,
+      // On the face its line isn't seen, and its sides melt into it.
+      alpha: Math.abs(across) === 1 ? Math.min(rib.seen, rib.out) : rib.seen,
     });
   if (tipped) end(g, ribs[ribs.length - 1]);
   tufts(g, ribs, low);
