@@ -28,6 +28,8 @@ export const COMMAND = {
   FILL_ELLIPSE: 101,
   /** Ours: a filled band: how many stations, then each one's two points. */
   FILL_BAND: 102,
+  /** Ours: a stroked ellipse: x, y, half its width and height, its points. */
+  STROKE_ELLIPSE: 103,
 } as const;
 
 /** How many numbers follow each command in a layer's list (a band's: before its stations). */
@@ -53,6 +55,7 @@ const FOLLOWED_BY: Readonly<Record<number, number>> = {
   [COMMAND.GRADIENT_LINE_STYLE]: 6,
   [COMMAND.STILL]: 6,
   [COMMAND.FILL_ELLIPSE]: 5,
+  [COMMAND.STROKE_ELLIPSE]: 5,
   [COMMAND.FILL_BAND]: 1,
 };
 /** Numbers a band takes for each of its stations: two points. */

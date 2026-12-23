@@ -524,6 +524,55 @@ describe("rendering", () => {
     );
   });
 
+  it("strokes an ellipse as a ring that meets itself, as wide as asked", () => {
+    installGraphicsRenderer(Phaser);
+    const g = { commandBuffer: [COMMAND.LINE_STYLE, 6, 0xffffff, 1] };
+    Phaser.GameObjects.Graphics.prototype.strokeEllipse.call(
+      g,
+      10,
+      20,
+      200,
+      120,
+      24,
+    );
+    const drawn = phaserPipeline();
+    commandDrawer(phaserLib)(
+      g.commandBuffer,
+      drawn.p,
+      new TransformMatrix(1, 0, 0, 1, 0, 0),
+      1,
+    );
+    drawn.p.flush();
+    // What was flushed is kept as the buffer's bits.
+    const bits = drawn.flushed.flatMap((f) => [...f.vertices]),
+      f32 = new Float32Array(Uint32Array.from(bits).buffer);
+    // One quad a side, where a stroked path takes two.
+    expect(f32).toHaveLength(24 * 6 * 7);
+    const at = (v: number) => [f32[v * 7], f32[v * 7 + 1]],
+      side = (i: number) => {
+        const a = (i / 24) * Math.PI * 2;
+        return [10 + 100 * Math.cos(a), 20 + 60 * Math.sin(a)];
+      };
+    for (let i = 0; i < 24; i++) {
+      // Vertices 0 and 1 start a quad; 5 and 2 end it, where the next starts.
+      const [outer, inner, innerEnd, outerEnd] = [0, 1, 2, 5].map((v) =>
+          at(i * 6 + v),
+        ),
+        next = ((i + 1) % 24) * 6;
+      expect(outerEnd[0]).toBeCloseTo(at(next)[0], 3);
+      expect(outerEnd[1]).toBeCloseTo(at(next)[1], 3);
+      expect(innerEnd[0]).toBeCloseTo(at(next + 1)[0], 3);
+      expect(innerEnd[1]).toBeCloseTo(at(next + 1)[1], 3);
+      const [x0, y0] = side(i),
+        [x1, y1] = side(i + 1),
+        off = ([x, y]: number[]) =>
+          ((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)) /
+          Math.hypot(x1 - x0, y1 - y0);
+      for (const p of [outer, outerEnd]) expect(off(p)).toBeCloseTo(-3, 3);
+      for (const p of [inner, innerEnd]) expect(off(p)).toBeCloseTo(3, 3);
+    }
+  });
+
   it("gives a small ellipse no more points than its size on this screen shows", () => {
     installGraphicsRenderer(Phaser);
     /** Triangles of a circle asked for with 32 points, `scale` px to a unit. */

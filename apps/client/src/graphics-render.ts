@@ -24,8 +24,9 @@
  * - fills and strokes write Phaser's own vertices, but straight into its
  *   buffer (graphics-list/vertices.ts);
  * - an ellipse reads its points' cos and sin off a table, and a small one
- *   gets fewer of them than Phaser's 32, by the same tolerance; a filled one
- *   is one command and no path;
+ *   gets fewer of them than Phaser's 32, by the same tolerance; it is one
+ *   command and no path, and a stroked one is a ring of single quads
+ *   (graphics-list/ring.ts);
  * - what stands still is cut into triangles once (graphics-list/stills.ts);
  * - fillPoints and strokePoints write their path in one go
  *   (graphics-list/paths.ts).
@@ -42,7 +43,7 @@ import {
   commandDrawer,
   type DrawCommands,
 } from "./graphics-list/draw-commands";
-import { ellipsePath, ellipsePoints, pointsPath } from "./graphics-list/paths";
+import { ellipsePoints, pointsPath } from "./graphics-list/paths";
 import { setStillCutter } from "./graphics-list/stills";
 import type { ShapePipeline } from "./graphics-list/vertices";
 
@@ -87,38 +88,19 @@ type PointsPath =
 type Layer = Phaser.GameObjects.Graphics;
 const listOf = (g: Layer) =>
   (g as unknown as { commandBuffer: number[] }).commandBuffer;
-/** Phaser's ellipse calls. A filled one is a command of its own, no path. */
-function fillEllipse(
-  this: Layer,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  smoothness = ellipsePoints(width, height),
-) {
-  listOf(this).push(
-    COMMAND.FILL_ELLIPSE,
-    x,
-    y,
-    width / 2,
-    height / 2,
-    smoothness,
-  );
-  return this;
-}
-function strokeEllipse(
-  this: Layer,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  smoothness = ellipsePoints(width, height),
-) {
-  const list = listOf(this);
-  ellipsePath(list, x, y, width, height, smoothness);
-  list.push(COMMAND.STROKE_PATH);
-  return this;
-}
+/** Phaser's ellipse calls: each `command` of ours is the ellipse, no path. */
+const ellipseCall = (command: number) =>
+  function (
+    this: Layer,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    smoothness = ellipsePoints(width, height),
+  ) {
+    listOf(this).push(command, x, y, width / 2, height / 2, smoothness);
+    return this;
+  };
 /** Phaser's points calls, ending in `command` (fill or stroke). */
 const pointsCall = (command: number) =>
   function (this: Layer, ...path: PointsPath) {
@@ -129,8 +111,8 @@ const pointsCall = (command: number) =>
   };
 const replacements: Record<string, unknown> = {
   renderWebGL: renderGraphics,
-  fillEllipse,
-  strokeEllipse,
+  fillEllipse: ellipseCall(COMMAND.FILL_ELLIPSE),
+  strokeEllipse: ellipseCall(COMMAND.STROKE_ELLIPSE),
   fillPoints: pointsCall(COMMAND.FILL_PATH),
   strokePoints: pointsCall(COMMAND.STROKE_PATH),
 };

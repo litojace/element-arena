@@ -287,7 +287,7 @@ export function fillBand(
 }
 
 /** A quad: top left, bottom left, bottom right, top right. */
-function quad(
+export function quad(
   pipeline: ShapePipeline,
   tint: Tint,
   x0: number,

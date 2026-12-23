@@ -3,6 +3,7 @@ import { arcSegments } from "./arc-segments";
 import { COMMAND } from "./commands";
 import { convexPath } from "./convex-path";
 import { PathPoints, STRIDE } from "./path-points";
+import { strokeRing } from "./ring";
 import { meshOf, writeMesh } from "./stills";
 import {
   fillBand,
@@ -233,23 +234,30 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
           i += stations * 4;
           break;
         }
-        case COMMAND.FILL_ELLIPSE: {
-          const x = commands[++i],
+        case COMMAND.FILL_ELLIPSE:
+        case COMMAND.STROKE_ELLIPSE: {
+          const filled = commands[i] === COMMAND.FILL_ELLIPSE,
+            x = commands[++i],
             y = commands[++i],
             halfWidth = commands[++i],
             halfHeight = commands[++i],
-            asked = commands[++i],
-            most = Math.max(Math.abs(halfWidth), Math.abs(halfHeight));
-          fillEllipse(
-            pipeline,
-            x,
-            y,
-            halfWidth,
-            halfHeight,
+            most = Math.max(Math.abs(halfWidth), Math.abs(halfHeight)),
             // It asked for the sharpest screen there is: no more than this one shows.
-            Math.min(asked, arcSegments(most * unitScale)),
-            shapeMatrix(),
-          );
+            round = Math.min(commands[++i], arcSegments(most * unitScale)),
+            matrix = shapeMatrix();
+          if (filled)
+            fillEllipse(pipeline, x, y, halfWidth, halfHeight, round, matrix);
+          else
+            strokeRing(
+              pipeline,
+              x,
+              y,
+              halfWidth,
+              halfHeight,
+              round,
+              lineWidth,
+              matrix,
+            );
           break;
         }
         case COMMAND.LINE_TO:
