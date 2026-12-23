@@ -181,6 +181,7 @@ import { skillInSlot } from "./owned-moves";
 import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
 import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
+import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
 import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
@@ -1240,6 +1241,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private allyBearings = new AllyBearings(
     () => document.getElementById("game")?.parentElement ?? null,
   );
+  /** The raiders' signals, over their name plates (raid-ping-badges.ts). */
+  private pingBadges = new RaidPingBadges(
+    () => document.getElementById("game")?.parentElement ?? null,
+  );
   /** A court-wide attack's answer off a phone's screen (answer-bearing.ts). */
   private answerBearing = new AnswerBearing(
     () => document.getElementById("game")?.parentElement ?? null,
@@ -1584,6 +1589,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.enemyBearing.remove();
       this.allyBearings.clear();
       this.answerBearing.clear();
+      this.pingBadges.clear();
       for (const label of this.labels.values()) label.remove();
       this.labels.clear();
       for (const pet of this.pets.values()) pet.destroy();
@@ -2219,6 +2225,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         label.remove();
         this.labels.delete(id);
         this.positions.delete(id);
+        this.plates.delete(id);
       }
     pollPad();
     this.keepTargetLock();
@@ -2239,6 +2246,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.rigs.forEach((rig) => rig.setVisible(false));
       this.pets.forEach((pet) => pet.hide());
       this.labels.forEach((label) => (label.hidden = true));
+      this.pingBadges.clear();
       return;
     }
     prepareBattlePrediction();
@@ -3626,6 +3634,23 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate)),
       );
     }
+    // The raiders' signals over the plates just placed.
+    this.pingBadges.update(
+      {
+        pings: state.raid?.pings ?? [],
+        time: state.time,
+        plates: this.plates,
+        bounds: {
+          top: raidCameraHudBottom * this.scale.zoom,
+          width: this.scale.width * this.scale.zoom,
+        },
+        phone: touch.enabled,
+        still: reducedMotion,
+      },
+      feelNow,
+    );
+    for (const [id, label] of this.labels)
+      label.classList.toggle("has-ping", this.pingBadges.isAbove(id));
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);
     g.lineBetween(aim.x - 15, aim.y, aim.x - 6, aim.y);
