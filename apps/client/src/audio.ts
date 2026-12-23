@@ -119,7 +119,7 @@ const SFX_VOICES = 14;
 const SFX_VOICES_SKILLS = 12;
 const SFX_VOICES_OTHERS = 9;
 /** What must be heard is never held down; a skill says its own lane. */
-const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
+export const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
   call.lane ?? (call.priority === 3 ? "alerts" : "small");
 
 export class AudioManager {

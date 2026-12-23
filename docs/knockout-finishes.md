@@ -78,9 +78,7 @@ it once you own a finish, and to everyone once Story mode is out
 4. Its sounds: a recording in `sounds/` with its row in `CREDITS.md`, its line
    in `sounds/files/knockout.ts` and its levels beside it, and a recipe in
    `knockout-sounds.ts`. `tests/visual/finish-sounds.spec.ts` holds them at
-   their recipe's level and under the knockout's own hit. They play in the
-   skills' lane of the mix, so the ultimate that wins a round never holds
-   them down ([audio/game-sounds.md](audio/game-sounds.md), "Ducking"). A match loads the
+   their recipe's level and under the knockout's own hit. A match loads the
    ones its players wear behind its loading screen (`matchSounds`).
 5. Its place in its chapter's 24-star chest: one line in the chapter's file
    (`packages/shared/src/story/chapters/`; see chapter 1's). Chapters 2 to 7

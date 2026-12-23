@@ -6,8 +6,7 @@
 
 /**
  * `alerts`: a boss's warning, a hit on you, who is down; never held down.
- * `skills`: the champions' skills, at their approved levels (skill-audio/),
- *   and a knockout finish's sounds (sounds/knockout-sounds.ts).
+ * `skills`: the champions' skills, at their approved levels (skill-audio/).
  * `ultimate`: your own ultimate's, one of the skills: it rings on for
  * seconds, so a boss's warning holds it further down than the rest.
  * `small`: everything else (hits, moves, the boss's blows, the menus).
