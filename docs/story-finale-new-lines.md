@@ -5,50 +5,69 @@ English only so far (`apps/client/src/i18n/areas/story/finale-en.ts`), agreed in
 languages need every key here; until then the typecheck and the six-language test
 fail on this branch, on purpose. A row goes when its line is in all six.
 
-| Key                             | English                                                                 |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| `story.finale.saidHello`        | Right here's where I said hello to you. With my whole face.             |
-| `story.finale.hateNoise`        | Echoes. They hate noise. We're eighteen people “sneaking”.              |
-| `story.finale.wasWhispering`    | I WAS WHISPERING!                                                       |
-| `story.finale.nowWhispering`    | …Okay. NOW I'm whispering.                                              |
-| `story.finale.guarding`         | They're guarding something. They've forgotten what.                     |
-| `story.finale.politely`         | They're in the way. Politely.                                           |
-| `story.finale.helpingUp`        | Did you see that? They were helping each other up.                      |
-| `story.finale.firstTussle`      | That was a first tussle. You can always tell.                           |
-| `story.finale.aBaby`            | …It's a baby.                                                           |
-| `story.finale.broughtEverybody` | …I brought everybody.                                                   |
-| `story.finale.scaredOfMe`       | …It's scared of me. I don't like it.                                    |
-| `story.finale.thatsIt`          | That's it. That's the wrong note. That's all it ever was.               |
-| `story.finale.lumiwickTold`     | Lumiwick told me: don't let them snuff it. I didn't know what it meant. |
-| `story.finale.nobodysSnuffing`  | …Nobody's snuffing anything.                                            |
-| `story.finale.wereWrong`        | …We were wrong. Loudly, too.                                            |
-| `story.finale.allOfUs`          | All of us.                                                              |
-| `story.finale.iWasWrong`        | I was wrong.                                                            |
-| `story.finale.halfRight`        | Tidelotl said our tussles shake things loose. …It was half right.       |
-| `story.finale.everyEcho`        | Every Echo we ever shook loose. They hear it too.                       |
-| `story.finale.thisSide`         | Nobody snuffs anybody. I've got this side.                              |
-| `story.finale.satDown`          | …Mine sat down. Mine NEVER sits down.                                   |
-| `story.finale.notAngry`         | They weren't angry. They wanted it to finish the song.                  |
-| `story.finale.upAlready`        | Oh. That. Is it up already?                                             |
-| `story.finale.whatYear`         | What year is it?                                                        |
-| `story.finale.youPlanted`       | YOU planted it?!                                                        |
-| `story.finale.dayWeMet`         | You planted it the day we met. The Hum had a wobble that day, too.      |
-| `story.finale.oneMoreNote`      | It wanted one more note. So I planted one.                              |
-| `story.finale.wobbleStopped`    | And the wobble stopped! I thought you'd fixed it.                       |
-| `story.finale.didFixIt`         | I did fix it. I just didn't say how long it takes.                      |
-| `story.finale.thenISat`         | I was going to water it. …Then I sat down.                              |
-| `story.finale.askGardener`      | I left myself a note: ask the gardener.                                 |
-| `story.finale.forgotWho`        | I forgot to write who.                                                  |
-| `story.finale.rightPastYou`     | We asked every gardener in the world. We walked right PAST you!         |
-| `story.finale.veryPolite`       | I know. You were very polite.                                           |
-| `story.finale.and`              | AND?!                                                                   |
-| `story.finale.wasTheBaby`       | So it WAS the baby?                                                     |
-| `story.finale.wokeUp`           | It slept for a hundred years. This season it woke up, and heard a song. |
-| `story.finale.sangAlong`        | So it sang along.                                                       |
-| `story.finale.oneNoteShort`     | It isn't broken. It's one note short.                                   |
-| `story.finale.justNew`          | So it isn't wrong. It's just new.                                       |
-| `story.finale.scaredToSing`     | So how do you find your note if you're scared to sing?                  |
-| `story.finale.sameAsIDid`       | Same as I did. S-somebody bumps into you, and there it is.              |
-| `story.finale.neverBumped`      | It's never bumped into anybody.                                         |
-| `story.finale.notToday`         | Rule two: not today.                                                    |
-| `story.finale.noWords`          | …                                                                       |
+| Key                                  | English                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| `story.finale.previously.hum`        | Seven Keepers hold the Hum, the song under everything.                    |
+| `story.finale.previously.count`      | All seven are in tune.                                                    |
+| `story.finale.previously.stillWrong` | And it still sounds wrong.                                                |
+| `story.finale.previously.answered`   | Last time: something answered. The wrong note is right where you started. |
+| `story.finale.previously.everybody`  | On the way back, we picked up everybody.                                  |
+| `story.finale.hic`                   | hic                                                                       |
+| `story.finale.hm`                    | hm?                                                                       |
+| `story.finale.ting`                  | ting                                                                      |
+| `story.finale.singingAlong`          | It was singing ALONG! All that time!                                      |
+| `story.finale.newVoice`              | New voice. Wobbly. And seven big ones wobbled with it.                    |
+| `story.finale.triedToHush`           | Then we came, shouting. It tried to hush. You can't, when you're new.     |
+| `story.finale.leanedIn`              | And every time it did hush, everybody leaned in, waiting.                 |
+| `story.finale.standStraight`         | You can't stand up straight when you're waiting for a note.               |
+| `story.finale.holdingItsRoof`        | Under me. All this time. I was holding its roof.                          |
+| `story.finale.wobblyBit`             | So the wobbly bit we all sat on…                                          |
+| `story.finale.wasKicking`            | …Was kicking.                                                             |
+| `story.finale.smallLight`            | A small light, scared of going out. I know one when I see one.            |
+| `story.finale.didntSnuff`            | We didn't snuff it.                                                       |
+| `story.finale.hahGood`               | …HAH. Good.                                                               |
+| `story.finale.whereItGoes`           | It doesn't know where it goes. Show it.                                   |
+| `story.finale.oneEach`               | WE ALL PLAY! ONE EACH!                                                    |
+| `story.finale.leaveAGap`             | …And we leave a gap.                                                      |
+| `story.finale.walkItThrough`         | You. You've danced with all of us. Walk it through.                       |
+| `story.finale.itsShy`                | …It's shy.                                                                |
+| `story.finale.nobodyLook`            | NOBODY LOOK! By royal order!                                              |
+| `story.finale.stageFright`           | Stage fright, darling. We've all had it.                                  |
+| `story.finale.iveHadIt`              | …I've had it.                                                             |
+| `story.finale.sameNoteHigher`        | Same note as mine. Higher.                                                |
+| `story.finale.seedToAMountain`       | That's what a seed does to a mountain.                                    |
+| `story.finale.dirtInMyEye`           | I've got dirt in my eye.                                                  |
+| `story.finale.soHaveI`               | …Hmph. So have I.                                                         |
+| `story.finale.whatDoWeCallIt`        | So what do we call it?                                                    |
+| `story.finale.cindrakeTwo`           | Cindrake Two.                                                             |
+| `story.finale.needsAnEntrance`       | It needs an entrance, darling. A fanfare.                                 |
+| `story.finale.itsAFawn`              | …It's a fawn.                                                             |
+| `story.finale.fanFawnFawnfare`       | FAN! FAWN! FAWNFARE!                                                      |
+| `story.finale.doCarries`             | DO~                                                                       |
+| `story.finale.stoppedWincing`        | Everywhere, all at once, everybody stopped wincing.                       |
+| `story.finale.whoseChair`            | Ohhh. So THAT'S whose chair that is.                                      |
+| `story.finale.nobodyMove`            | Nobody move. It's asleep on my foot. I live here now.                     |
+| `story.finale.whoKeepsAura`          | Eight notes. Nine elements. So who keeps Aura?                            |
+| `story.finale.neverANote`            | No one. Aura was never a note.                                            |
+| `story.finale.twoNotesMeet`          | It's what you hear when two notes meet.                                   |
+| `story.finale.sinceHello`            | You've been making it since your first hello.                             |
+| `story.finale.eightJets`             | That evening. Eight jets, and not one of them missed a beat.              |
+| `story.finale.sortItselfOut`         | Told you it would sort itself out.                                        |
+| `story.finale.hundredYearsAgo`       | You said that a hundred years ago.                                        |
+| `story.finale.wasIWrong`             | And was I wrong?                                                          |
+| `story.finale.howBig`                | HOW BIG DOES IT GET?!                                                     |
+| `story.finale.wakeMeForThat`         | …Wake me up for that one.                                                 |
+| `story.finale.byRoyalOrder`          | By royal order: everybody visits everybody. …I mean, please.              |
+| `story.finale.tuesdays`              | I'll drop by. Tuesdays. HAH.                                              |
+| `story.finale.bestNap`               | mm. Best nap in weeks. Nobody dreamed anything bad.                       |
+| `story.finale.dontKnock`             | …Hmph. You can come up any time. Don't knock. I'll feel it.               |
+| `story.finale.onlyOneOfMe`           | …only one of me is leaving. the right one.                                |
+| `story.finale.iExit`                 | I never say goodbye, darling. I exit.                                     |
+| `story.finale.wereOff`               | We're off.                                                                |
+| `story.finale.notOffKey`             | NOT OFF-KEY! JUST OFF!                                                    |
+| `story.finale.roadsOpen`             | Road's open. The Coliseum's all yours.                                    |
+| `story.finale.stillOneMatch`         | Cragmuff says you still get ONE match.                                    |
+| `story.finale.wholeVillage`          | It was the whole village.                                                 |
+| `story.finale.raceYou`               | Race you there.                                                           |
+| `story.finale.goodAtWaiting`         | Took you long enough. I'll wait. …I'm good at it now.                     |
+| `story.finale.itsManners`            | It's manners.                                                             |
