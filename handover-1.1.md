@@ -7,7 +7,7 @@
 - Số build mới: ____________ (LEAD điền)
 
 **Đang ở đâu:** commit đã chốt, chờ bạn bấm Start Build. Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
-**Còn chờ:** số build mới, và zip ảnh (đang so lại với commit đã chốt, đừng tải ảnh lên trước khi có tin).
+**Còn chờ:** số build mới, và LEAD xem hai ảnh Shop mới (link zip ở đầu `steps-7-20.md`).
 
 ## A. Build
 
