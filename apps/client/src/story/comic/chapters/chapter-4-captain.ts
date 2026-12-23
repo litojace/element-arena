@@ -24,7 +24,7 @@ const itsEcho: ComicActor = {
   echo: true,
   afloat: true,
   noShadow: true,
-  spot: { x: 58, bottom: 33.5, height: 34.5 },
+  spot: { x: 65, bottom: 36, height: 34.5 },
 };
 /** Everyone under the dome; Astrabun may do something of its own. */
 const inTheDome = (astrabun: Partial<ComicActor> = {}) =>
@@ -57,7 +57,7 @@ const inTheDome = (astrabun: Partial<ComicActor> = {}) =>
         picture: "heights-star-chart",
         front: true,
         afloat: true,
-        spot: { x: 58, bottom: 31.5, height: 17.5 },
+        spot: { x: 65, bottom: 34, height: 17.5 },
       },
     ],
   }) satisfies Partial<ComicPanel>;
@@ -163,9 +163,9 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               who: "mystowl",
               from: 0,
               line: "story.ch4.dome.foresee",
-              left: 34,
+              left: 60,
               right: 2,
-              top: 2,
+              top: 4,
               at: 1900,
             },
           ],
