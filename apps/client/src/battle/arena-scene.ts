@@ -179,9 +179,11 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot, skillOfKind } from "./owned-moves";
-import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
+import { hiddenFrom, linkedPair } from "./stealth";
+import { thisScreen } from "./this-screen";
 import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
+import { drawTether } from "./tethers";
 import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
@@ -2510,11 +2512,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         .fillRect(orb.x - 3 * s, orb.y - 10 * s, 6 * s, 20 * s)
         .fillRect(orb.x - 10 * s, orb.y - 3 * s, 20 * s, 6 * s);
     }
-    const viewer: Viewer = {
-      id: myId,
-      allied: (p) =>
-        (isTeams() || !!state!.raid) && !p.echo && teamOf(p) === myTeam,
-    };
+    const viewer = thisScreen();
     // 2v2 team-up: a soft link between partners standing close together.
     if (isTeams() && state.phase === "playing")
       for (const team of [0, 1]) {
@@ -3347,41 +3345,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       }
       if (serverPlayer.clone)
         lasts(skillOfKind(serverPlayer, "clone"), serverPlayer.clone);
-      // Live Wire: the wire; Sunlink: the ribbon to the ally it heals
-      // (held.ts); any other tether draws itself.
-      const linked =
-        serverPlayer.tether &&
-        CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
-      const wire = linked?.yank;
-      if (serverPlayer.tether && linked?.ally) {
-        const to =
-          serverPlayer.tether.target === p.id
-            ? { x, y: y - jump }
-            : this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.holdSunlink(this, p.id, {
-            x,
-            y: y - jump,
-            tx: to.x,
-            ty: to.y,
-          });
-      } else if (serverPlayer.tether && wire) {
-        const to = this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.holdLiveWire(this, {
-            owner: p.id,
-            x,
-            y: y - jump,
-            target: serverPlayer.tether.target,
-            tx: to.x,
-            ty: to.y,
-            color: CHARACTERS[p.character].color,
-            strain: Math.hypot(to.x - x, to.y - y) / wire.at,
-          });
-      } else if (serverPlayer.tether) {
-        const to = this.positions.get(serverPlayer.tether.target);
-        if (to) lasts(skillInSlot(serverPlayer, serverPlayer.tether.skill), to);
-      }
+      drawTether(this, {
+        viewer,
+        caster: serverPlayer,
+        at: { x, y },
+        lift: jump,
+      });
       // Mind Maze: little question marks circling its head while confused.
       if (
         serverPlayer.statuses.some(
