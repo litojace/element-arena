@@ -24,7 +24,8 @@ const PYRANDA_LISTENING: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "hurt",
-  spot: { x: 13, bottom: 13, height: 37 },
+  // Clear of the skull in the sand, which peeped out from behind its tail.
+  spot: { x: 16.8, bottom: 13, height: 37 },
 };
 const YOU_LISTENING: ComicActor = {
   who: "you",
