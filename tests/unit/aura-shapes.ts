@@ -160,6 +160,29 @@ export const HEADS = Object.entries(HEAD_SHAPE).flatMap(([id, views]) => {
   });
 });
 
+/** Beside which champions' faces something behind them, at `x` and `up` over
+ *  the floor's middle, would stick out: past the head's edge, above where the
+ *  jaw ends there. Behind the head it is hidden, and lower it is clear. */
+export function besideFaces(x: number, up: number) {
+  return EDGES.filter(
+    ({ lowest, edges }) =>
+      lowest(x) === Infinity &&
+      edges.some(
+        ({ at, jaw }) => x * at > 0 && Math.abs(x) > Math.abs(at) && up > jaw,
+      ),
+  ).map(({ who }) => who);
+}
+/** Where each head ends to each side, and how high its jaw is there. */
+const EDGES = HEADS.map(({ who, lowest }) => ({
+  who,
+  lowest,
+  edges: [-1, 1].map((side) => {
+    let at = 0;
+    for (let x = 1; x < 90; x++) if (lowest(side * x) < Infinity) at = side * x;
+    return { at, jaw: lowest(at) };
+  }),
+}));
+
 /** How much of two silhouettes is the same: 1 for one and the same. */
 export function likeness(a: Set<number>, b: Set<number>) {
   let both = 0;

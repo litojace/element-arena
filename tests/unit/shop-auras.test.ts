@@ -7,12 +7,14 @@ import {
   AURAS,
   CARD_FLAT,
   drawAura,
+  EARNED_AURAS,
   SHOP_AURAS,
 } from "../../apps/client/src/skins/auras";
 import { AURA_ROOM } from "../../apps/client/src/skins/auras/aura-kit";
 import { drawCollectionAuraBase } from "../../apps/client/src/skins/collection-fx";
 import {
   area,
+  besideFaces,
   drawnBy,
   FLOORS,
   HEADS,
@@ -91,6 +93,23 @@ it("no lantern hangs from a chin: a gap to every champion's head, all round", ()
     }
   expect([...touching]).toEqual([]);
 });
+
+it("nothing of an earned aura stands beside a face, all round", () => {
+  const beside = new Set<string>();
+  for (const id of Object.keys(EARNED_AURAS))
+    for (const on of moments(150))
+      for (const { front, at, alpha } of drawnBy(id, on)) {
+        // In front it stays under the face (below), and a glow is only light.
+        if (front || alpha < 0.6) continue;
+        for (let i = 0; i < 6; i += 2) {
+          const [x, up] = [at[i], -at[i + 1]];
+          if (up < 30) continue; // Under every head.
+          for (const who of besideFaces(x, up))
+            beside.add(`${id}, ${who}: ${up.toFixed(0)} up at ${x.toFixed(0)}`);
+        }
+      }
+  expect([...beside]).toEqual([]);
+}, 60_000);
 
 /** Each aura's shapes that aren't convex. Looked for before any test: a part
  *  that keeps its shape (still-part.ts) shows it only the first time. */

@@ -1,4 +1,4 @@
-import { lerpColor } from "../fx-timing";
+import { lerpColor, mix } from "../fx-timing";
 import {
   drawsTriangles,
   shape,
@@ -39,16 +39,26 @@ export interface Stand {
 }
 /** The light: from above, a little left, on the camera's side. */
 const LIGHT = { x: -0.46, y: 0.3, h: 0.84 };
+/** At the ring's two sides a thing is seen from its end. The floor is seen from
+ *  so high up there that it would stand on its nose: so it is drawn shorter
+ *  and broader there, as a picture of it from its end would be. */
+const END_ON = { short: 0.55, wide: 1.3 };
 /** A thing whose middle is the stage's (posed.ts), that goes by at angle `a`
  *  of the ring, `k` times as large. */
-export function standAt(s: AuraStage, a: number, k: number): Stand {
+export function standAt(
+  s: AuraStage,
+  a: number,
+  k: number,
+  { short, wide } = END_ON,
+): Stand {
   const [c, n] = [Math.cos(a), Math.sin(a)],
     x = (u: number, v: number) => v * c - u * n,
-    y = (u: number, v: number) => v * n + u * c;
+    y = (u: number, v: number) => v * n + u * c,
+    [long, broad] = [mix(1, short, c * c), mix(1, wide, c * c)];
   return {
     at: ([u, v, up]) => ({
-      x: s.x + x(u, v) * k,
-      y: s.y + (y(u, v) * s.flat - up) * k,
+      x: s.x + x(u * long, v * broad) * k,
+      y: s.y + (y(u * long, v * broad) * s.flat - up) * k,
     }),
     light: ([u, v, up]) => x(u, v) * LIGHT.x + y(u, v) * LIGHT.y + up * LIGHT.h,
   };

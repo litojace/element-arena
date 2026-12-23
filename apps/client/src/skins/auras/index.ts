@@ -1,5 +1,6 @@
 import { LEAST_FLAT, type AuraStage, type DrawAura } from "./aura-kit";
 import { drawCrystal } from "./crystal";
+import { drawEmber } from "./ember";
 import { drawFirefly } from "./firefly";
 import { drawGear } from "./gear";
 import { drawHalo } from "./halo";
@@ -12,9 +13,13 @@ import { drawPixelHeart } from "./pixel-heart";
 import { drawRune } from "./rune";
 import { drawSeashell } from "./seashell";
 import { drawSeasonAstral } from "./season-astral";
+import { drawNightmote } from "./nightmote";
 import { drawSnowflake } from "./snowflake";
 import { drawSolar } from "./solar";
+import { drawSpark } from "./spark";
 import { drawSprinkle } from "./sprinkle";
+import { drawTidal } from "./tidal";
+import { drawTrailblazer } from "./trailblazer";
 
 /** How far an aura on a card reaches from the floor's middle, in aura units. */
 interface Reach {
@@ -49,11 +54,19 @@ export const SHOP_AURAS: Record<string, DrawnAura> = {
 };
 /** The auras players earn, in raids, by level and in seasons. */
 export const EARNED_AURAS: Record<string, DrawnAura> = {
-  "halo-aura": { draw: drawHalo, card: { side: 65, up: 51, down: 29 } },
-  "solar-aura": { draw: drawSolar, card: { side: 70, up: 81, down: 29 } },
+  "halo-aura": { draw: drawHalo, card: { side: 67, up: 44, down: 29 } },
+  "ember-aura": { draw: drawEmber, card: { side: 63, up: 60, down: 28 } },
+  "tidal-aura": { draw: drawTidal, card: { side: 63, up: 45, down: 28 } },
+  "trailblazer-aura": {
+    draw: drawTrailblazer,
+    card: { side: 63, up: 52, down: 29 },
+  },
+  "spark-aura": { draw: drawSpark, card: { side: 65, up: 44, down: 28 } },
+  nightmote: { draw: drawNightmote, card: { side: 67, up: 38, down: 29 } },
+  "solar-aura": { draw: drawSolar, card: { side: 69, up: 53, down: 28 } },
   "season-astral-aura": {
     draw: drawSeasonAstral,
-    card: { side: 55, up: 63, down: 25 },
+    card: { side: 55, up: 43, down: 25 },
   },
 };
 /**

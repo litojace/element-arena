@@ -6,6 +6,7 @@ import {
   nearness,
   passerSize,
   SHADE,
+  shape,
   spot,
   strip,
   swing,
@@ -13,8 +14,8 @@ import {
   turnAt,
   type AuraStage,
   type G,
-  type Pt,
 } from "./aura-kit";
+import { bar, mark } from "./critter";
 import { posed } from "./posed";
 import { bead } from "./round";
 import {
@@ -152,71 +153,84 @@ const NECK: Corner3 = [12, 0, 4],
   HEAD = { at: [17.4, 0, 11.6] as Corner3, r: 5.4 },
   EYES = [-1, 1].map((side): Corner3 => [18.8, side * 4.4, 22.5]);
 
-/** A bar from `p` to `q`, `w` to each side of it. */
-function bar(g: G, p: Pt, q: Pt, w: number, color: number) {
-  const long = Math.hypot(q.x - p.x, q.y - p.y) || 1,
-    [x, y] = [(-(q.y - p.y) / long) * w, ((q.x - p.x) / long) * w],
-    edge = (side: number) =>
-      [p, q].map((c) => ({ x: c.x + x * side, y: c.y + y * side }));
-  strip(g, edge(1), edge(-1), color);
-}
-function head(g: G, on: Stand, k: number, facing: number) {
+function head(g: G, on: Stand, k: number, a: number) {
   const [neck, at] = [NECK, HEAD.at].map(on.at),
     r = HEAD.r * k,
-    eyes = EYES.map(on.at);
+    eyes = EYES.map(on.at),
+    // Which way it goes on the screen, and how much of its face is seen.
+    facing = -Math.sin(a),
+    seen = 0.4 + 0.7 * Math.cos(a);
   for (const eye of eyes) {
-    bar(g, at, eye, 2.1 * k, BODY.ink);
+    bar(g, at, eye, [2.1 * k, 2.1 * k], BODY.ink);
     bead(g, eye, 4.3 * k, BODY.ink);
   }
-  bar(g, neck, at, 5.4 * k, BODY.ink);
+  bar(g, neck, at, [5.4 * k, 5.4 * k], BODY.ink);
   bead(g, at, r + 1.3, BODY.ink);
-  bar(g, neck, at, 4 * k, BODY.base);
+  bar(g, neck, at, [4 * k, 4 * k], BODY.base);
   bead(g, at, r, BODY.base);
   // Light on its brow.
   bead(g, { x: at.x - r * 0.28, y: at.y - r * 0.34 }, r * 0.52, BODY.lit);
   for (const eye of eyes) {
-    bar(g, at, eye, 0.9 * k, BODY.base);
-    bead(g, eye, 3.1 * k, 0xffffff);
+    bar(g, at, eye, [0.9 * k, 0.9 * k], BODY.base);
+    bead(g, eye, 3.1 * k, BODY.base);
+    mark(g, eye, 3.1 * k, 0xffffff, seen);
     // It looks where it goes.
-    bead(
-      g,
-      { x: eye.x + facing * 1.1 * k, y: eye.y + 0.3 * k },
-      1.8 * k,
-      BODY.eye,
-    );
+    const pupil = { x: eye.x + facing * 1.1 * k, y: eye.y + 0.4 * k };
+    mark(g, pupil, 1.8 * k, BODY.eye, seen);
   }
-  bead(
-    g,
-    { x: at.x + facing * r * 0.42, y: at.y + r * 0.42 },
-    1.5 * k,
-    BODY.blush,
-  );
+  // A blush on each cheek.
+  for (const cheek of [-1, 1])
+    mark(
+      g,
+      {
+        x: at.x + (facing * 0.42 + cheek * 0.62 * Math.cos(a)) * r,
+        y: at.y + r * 0.42,
+      },
+      1.5 * k,
+      BODY.blush,
+      seen,
+    );
 }
 
+/** From its end its shell is as round as from its side, and its foot short. */
+const END_ON = { short: 0.42, wide: 1.8 };
 /** The snail at angle `a`, its foot's middle on the stage's. */
 const snail = posed((g, s, a, k) => {
-  const on = standAt(s, a, k),
-    // Which way it goes on the screen, and whether away from the camera: its
-    // head is behind its shell then.
-    facing = -Math.sin(a),
+  const on = standAt(s, a, k, END_ON),
+    // Going away from the camera, its head is behind its shell.
     away = Math.cos(a) < 0;
+  // Its shadow, a little to the right: the light comes from the left.
+  shape(
+    g,
+    line(
+      (b) => {
+        const p = on.at([Math.cos(b) * 23 - 1, Math.sin(b) * 6, -0.6]);
+        return { x: p.x + 2 * k, y: p.y };
+      },
+      0,
+      TAU,
+      8,
+    ).slice(1),
+    SHADE,
+    0.3,
+  );
   solidInk(g, on, FOOT, BODY.ink, 1.1 * k);
   solidFaces(g, on, FOOT, BODY);
-  if (away) head(g, on, k, facing);
+  if (away) head(g, on, k, a);
   solidInk(g, on, GEM, SHELL_INK, 1.25 * k);
   solidFaces(g, on, GEM, cutOf);
   // Seen from the end its coil is gone; it comes up softly as it turns.
-  const coil = Math.min(1, (Math.abs(facing) - 0.1) / 0.5);
+  const coil = Math.min(1, (Math.abs(Math.sin(a)) - 0.1) / 0.5);
   if (coil > 0) {
-    const [outer, inner] = COIL[facing < 0 ? 1 : 0];
+    const [outer, inner] = COIL[Math.sin(a) > 0 ? 1 : 0];
     strip(g, outer.map(on.at), inner.map(on.at), SHELL_INK, 0.75 * coil);
   }
-  if (!away) head(g, on, k, facing);
+  if (!away) head(g, on, k, a);
 });
 
 export function drawHalo(s: AuraStage) {
-  const a = turnAt(s) + 0.9,
-    size = mix(1.3, 1.22, (nearness(a) + 1) / 2) * passerSize(s) ** 1.6;
+  const a = turnAt(s) + 1.3,
+    size = mix(1, 1.19, (nearness(a) + 1) / 2) * passerSize(s) ** 1.6;
   trail(s.back, s, a);
   // It draws itself up and lies down again as it slides.
   const at = spot(s, a, TRAIL.r, 1 + 0.4 * swing(s, 1800));

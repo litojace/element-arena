@@ -25,6 +25,7 @@ import {
   type Corner3,
   type Matter,
 } from "./solid";
+import { bar, mark, toward } from "./critter";
 import { posed } from "./posed";
 import { bead, corners } from "./round";
 import { still } from "./still-part";
@@ -104,7 +105,7 @@ const BODY = slab(
       [18.4, 12.2],
       [10.6, 19],
     ],
-    2.7,
+    3.4,
   ),
   SADDLE = slab(
     [
@@ -123,43 +124,54 @@ const LEGS: Limb[] = [
   [[5.6, 2.2, 2.6], [7, 2.2, -7], 1.5],
   [[-5.6, 2.2, 2.6], [-5, 2.2, -7], 1.5],
 ];
-const TAIL: Limb = [[-9.4, 0, 6.6], [-15.6, 0, -0.6], 2.3],
+const TAIL: Limb = [[-11.4, 0, 7.4], [-16.4, 0, -2.6], 2.5],
   MANE: Limb = [[4.6, 0, 10], [8.6, 0, 18.4], 2.6];
 /** Pony `i` at angle `a`, its belly's middle on the stage's. */
 const gallop = ({ coat, hair, saddle }: Pony) =>
   posed((g, s, a, k) => {
     const on = standAt(s, a, k);
     const limb = ([root, end, wide]: Limb, grow: number, color: number) => {
-      const [p, q] = [on.at(root), on.at(end)],
-        long = Math.hypot(q.x - p.x, q.y - p.y) || 1,
-        [ux, uy] = [(q.x - p.x) / long, (q.y - p.y) / long],
-        past = grow * k,
-        edge = (side: number) => {
-          const w = (wide * k + past) * side;
-          return [
-            { x: p.x - uy * w, y: p.y + ux * w },
-            { x: q.x - uy * w + ux * past, y: q.y + ux * w + uy * past },
-          ];
-        };
-      strip(g, edge(1), edge(-1), color);
+      const w = (wide + grow) * k;
+      bar(g, on.at(root), on.at(end), [w, w], color, grow * k);
+    };
+    const ears = (grow: number, color: number) => {
+      for (const side of [-1, 1])
+        bar(
+          g,
+          on.at([10, side * 2.6, 16.4]),
+          on.at([9.4, side * 4.2, 21.8]),
+          [(1.7 + grow) * k, (0.3 + grow * 0.6) * k],
+          color,
+          grow * k,
+        );
     };
     for (const part of [...LEGS, TAIL, MANE]) limb(part, 1.1, INK);
+    ears(1.1, INK);
     for (const part of [BODY, NECK, HEAD]) solidInk(g, on, part, INK, 1.2 * k);
     for (const [n, leg] of LEGS.entries())
       limb(leg, 0, n < 2 ? coat.shade : coat.base);
-    limb(TAIL, 0, hair.base);
+    // Going away from the camera, its tail hangs over its rump.
+    const away = Math.cos(a) < 0;
+    if (!away) limb(TAIL, 0, hair.base);
     solidFaces(g, on, BODY, coat);
     solidFaces(g, on, SADDLE, saddle);
+    if (away) limb(TAIL, 0, hair.base);
     // Its neck stands up out of its back: over it from every side.
     limb(MANE, 0, hair.base);
     solidFaces(g, on, NECK, coat);
+    ears(0, coat.base);
     solidFaces(g, on, HEAD, coat);
-    // An eye on each cheek, that comes and goes softly as it turns.
-    for (const cheek of [-1, 1]) {
-      const seen = cheek * Math.sin(a) + 0.45 * Math.cos(a),
-        r = 1.3 * k * Math.min(1, seen / 0.35);
-      if (r > 0.05) bead(g, on.at([12, cheek * 2.8, 14.4]), r, INK);
-    }
+    // The hair on its brow, between its ears, seen from in front.
+    mark(g, on.at([12, 0, 18]), 2.2 * k, hair.base, toward(a, 1, 0));
+    // An eye on each cheek.
+    for (const cheek of [-1, 1])
+      mark(
+        g,
+        on.at([12, cheek * 3.5, 14.4]),
+        1.3 * k,
+        INK,
+        toward(a, 0.45, cheek),
+      );
   });
 const HERD = PONIES.map(gallop);
 
@@ -178,12 +190,13 @@ function pole(g: G, x: number, from: number, to: number, k: number) {
 function pony(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
-    k = mix(1.14, 0.91, near) * passerSize(s) ** 1.4,
+    k = mix(0.76, 0.91, near) * passerSize(s) ** 1.4,
     foot = spot(s, a, FLOOR.ponies, FLOOR.thick),
     // Each rides up and down in its own time.
-    up = mix(10, 6.5, near) + 3.2 * swing(s, 3000, i / 3),
+    up = 8.6 + 1.8 * swing(s, 3000, i / 3),
     belly = { x: foot.x, y: foot.y - up * k },
-    top = { x: foot.x, y: foot.y - mix(46, 30, near) * k };
+    // No higher than its ears: a knob beside a face reads as a whisker.
+    top = { x: foot.x, y: foot.y - 27.5 * k };
   pole(g, foot.x, foot.y, belly.y, k);
   HERD[i](g, s, belly, a, k);
   pole(g, foot.x, belly.y - 9 * k, top.y, k);

@@ -199,7 +199,7 @@ function sparks(s: AuraStage) {
   for (let i = 0; i < 7; i++) {
     const k = s.reduced ? 0.4 : (s.t / 3400 + i / 7) % 1,
       a = i * 2.4 + 0.5,
-      p = spot(s, a, 50, 6 + (Math.sin(a) > 0 ? 18 : 48) * k),
+      p = spot(s, a, 50, 6 + 18 * k),
       r = 2.6 * Math.sin(k * Math.PI) ** 0.7;
     if (r < 0.05) continue;
     shape(
@@ -223,8 +223,9 @@ export function drawSolar(s: AuraStage) {
   if (s.lavish) sparks(s);
   for (const { i, a } of spread(3, turn)) {
     const near = (nearness(a) + 1) / 2,
-      up = mix(35, 17 * passerSize(s), near) + 2.4 * swing(s, 3600, i / 3),
-      size = mix(13, 11 * passerSize(s) ** 1.5, near);
+      // Low behind the fighter too: no ray sticks out beside its face.
+      up = mix(15, 17 * passerSize(s), near) + 1.6 * swing(s, 3600, i / 3),
+      size = mix(8.6, 11 * passerSize(s) ** 1.5, near);
     baby(layerAt(s, a), s, spot(s, a, 46.5, up), a, size);
   }
   if (s.lavish && !s.reduced)
