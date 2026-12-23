@@ -41,7 +41,7 @@ function ember(
     scale: (size + 1.8) / BEAD,
     alpha,
     // Fire, not wax: warmer than the drop it is painted as.
-    tint: LANTERN.flame[1],
+    tint: LANTERN.paper[3],
     clear: true,
   });
 }
