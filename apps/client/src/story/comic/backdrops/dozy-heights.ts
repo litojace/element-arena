@@ -31,6 +31,7 @@
  * the sea of cloud (the whirl in it is a prop, heights-whirl: it turns).
  */
 import type { Backdrop } from "./backdrop";
+import { HEIGHTS_FLOORS } from "./dozy-heights-floors";
 
 export const DOZY_HEIGHTS_BACKDROPS = {
   "heights-wide": {
@@ -49,6 +50,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-dock" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.dock,
     light: "dusk",
     sun: "left",
   },
@@ -58,6 +60,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-roof" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.roof,
     light: "dusk",
     sun: "left",
   },
@@ -67,6 +70,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-crossing" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.crossing,
     light: "dusk",
     sun: "left",
   },
@@ -81,6 +85,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-field" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.field,
     light: "dusk",
     sun: "left",
   },
@@ -90,6 +95,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-observatory" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.observatory,
     light: "dusk",
     sun: "left",
   },
@@ -99,6 +105,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-bridge" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.bridge,
     light: "moon",
     sun: "right",
   },
@@ -108,6 +115,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-bridge" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.bridge,
     light: "moon",
     sun: "right",
   },
@@ -117,6 +125,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-nest" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.nest,
     light: "moon",
     sun: "right",
   },
@@ -126,6 +135,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-nest-dawn" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.nest,
     sun: "right",
   },
   "heights-balcony": {
@@ -134,6 +144,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-balcony" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.balcony,
     sun: "right",
   },
   "heights-lookout": {
@@ -142,6 +153,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-lookout" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.balcony,
     light: "moon",
     sun: "right",
   },
@@ -160,6 +172,7 @@ export const DOZY_HEIGHTS_BACKDROPS = {
       mid: [{ picture: "heights-deck" }],
     },
     ground: "painted",
+    floor: HEIGHTS_FLOORS.deck,
     light: "dusk",
     sun: "left",
   },

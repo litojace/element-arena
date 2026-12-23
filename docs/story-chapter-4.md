@@ -149,8 +149,11 @@ dawn (`heights-dawn`).
 `backdrops/dozy-heights-ground.ts` holds one line of feet per place, read off
 the pictures' perspective, with what it stands clear of. Everyone in a row
 takes the same line, "you" too; a new page reads its number from there. A
-figure higher up is up on something: the rope coil, the crate, the perch post,
-the stump, the pond (Lotus floats), the ship, the moon-bed, the stand.
+figure higher up is up on something and says what (`on: "the bed"`): the rope
+coil, the crate, the perch post, the log, the ship, the bed, the telescope's
+stand. `backdrops/dozy-heights-floors.ts` says where each floor ends and what
+stands on it. The shared feet check (`tests/visual/comic-feet.ts`, run on every
+page) holds both.
 
 - **The Nest has no railing in front** (the owner, 22 Dec: the group stood on
   top of the balcony). It runs round the back and the sides and ends at a lamp

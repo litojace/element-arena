@@ -78,6 +78,7 @@ const awake: ComicActor = {
   pose: "idle",
   facing: "down",
   mood: "normal",
+  on: "the bed",
   spot: { x: 50, bottom: 36.2, height: 24 },
 };
 /** Fed, and asleep in earnest. */
@@ -85,6 +86,7 @@ const asleep: ComicActor = {
   who: "snoozaku",
   pose: "sit",
   facing: "down",
+  on: "the bed",
   spot: awake.spot,
 };
 
