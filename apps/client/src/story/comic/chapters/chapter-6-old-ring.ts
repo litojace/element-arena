@@ -20,7 +20,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
           width: 1,
           ms: 4400,
           camera: {
-            from: { x: 0, y: -3, zoom: 1.16 },
+            from: { x: 0, y: -4.5, zoom: 1.16 },
             to: { x: 0, y: 2, zoom: 1.04 },
             ms: 4400,
           },

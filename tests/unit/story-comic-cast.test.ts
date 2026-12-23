@@ -2,17 +2,17 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
-import { GUESTS } from "../../apps/client/src/story/comic/cast";
+import { GUESTS, shadowAside } from "../../apps/client/src/story/comic/cast";
 import {
   cragmuffBody,
   hornLight,
 } from "../../apps/client/src/story/comic/cast/cragmuff-rig";
-import { throughCamera } from "../../apps/client/src/story/comic/comic-bubbles";
 import {
   actorFrame,
   cameraOf,
   crestAt,
   motionEnds,
+  throughCamera,
 } from "../../apps/client/src/story/comic/comic-timing";
 import {
   heldMove,
@@ -24,6 +24,8 @@ import { orderFor } from "../../apps/client/src/story/comic/comic-stage";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
+import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
 
 vi.mock("phaser", () => ({ default: {} }));
 
@@ -37,9 +39,45 @@ const panels = COMICS.flatMap((comic) =>
 );
 
 describe("a comic's figures", () => {
+  it("has a side view's shadow under its feet, behind a long neck", () => {
+    expect(shadowAside("plod", "right")).toBeLessThan(0);
+    expect(shadowAside("plod", "left")).toBe(-shadowAside("plod", "right"));
+    expect(shadowAside("plod", "down")).toBe(0);
+    expect(shadowAside("terradon", "right")).toBe(0);
+  });
+
+  // Sir Prickle, 22 Dec: its spear went lower than its feet, so it stood on
+  // the spear, floating over its own shadow. A figure stands on its lowest
+  // solid point (figure-box.ts).
+  it("has nothing in a guest's hand reach lower than its feet", () => {
+    /** The pets' ground, in their art's 100 units (pets/pet-art.ts), and as
+     *  much under it as a picture's clear edge takes. */
+    const GROUND = 92,
+      EDGE = 2.5;
+    const sizes = new Map(
+      SCENERY_SETS.flatMap((set) =>
+        Object.entries<{ w: number; h: number }>(set.pictures),
+      ),
+    );
+    let held = 0;
+    for (const [id, guest] of Object.entries<Guest>(GUESTS))
+      for (const { picture, on, at } of guest.carries ?? []) {
+        if (!on) continue; // round the whole figure: a bubble it floats in
+        const { w, h } = sizes.get(picture)!;
+        for (const [view, place] of Object.entries(at)) {
+          held++;
+          expect(
+            place.y + (place.w * h) / w,
+            `${id}'s ${picture}, ${view}`,
+          ).toBeLessThan(GROUND + EDGE);
+        }
+      }
+    expect(held).toBeGreaterThan(0);
+  });
+
   // The sprout's panel, 22 Dec: the camera tilted up and "YOU" slid off the
-  // panel's foot.
-  it("keeps each name under a fighter inside the panel where the camera rests", () => {
+  // panel's foot. Chapter 2's pearls: cut in half until the camera drew back.
+  it("keeps each name under a fighter inside the panel, first shot to last", () => {
     // story.css, .sc-you: its foot this far under the feet (1.3em of 12 px
     // and 8 px), in percent of the shortest panel (247 px, at 667×375), and
     // never under 4.5% before the camera.
@@ -47,15 +85,20 @@ describe("a comic's figures", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
         if (!a.tag) continue;
-        const foot = throughCamera(
-          {
-            x: a.spot.x,
-            y: 100 - Math.max(4.5, a.spot.bottom - UNDER_FEET),
-          },
-          { width: 100, height: 100 },
-          cameraOf(panel).to,
-        );
-        expect(foot.y, `${at}: ${a.who}'s name`).toBeLessThan(99.5);
+        const { from, to } = cameraOf(panel);
+        for (const [shot, camera] of Object.entries({ from, to })) {
+          const foot = throughCamera(
+            {
+              x: a.spot.x,
+              y: 100 - Math.max(4.5, a.spot.bottom - UNDER_FEET),
+            },
+            { width: 100, height: 100 },
+            camera,
+          );
+          expect
+            .soft(foot.y, `${at}: ${a.who}'s name, ${shot}`)
+            .toBeLessThan(99.5);
+        }
       }
   });
 

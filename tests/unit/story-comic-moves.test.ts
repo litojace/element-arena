@@ -4,11 +4,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   facingsOf,
-  uniquePoses,
-} from "../../apps/client/src/story/comic/comic-actors";
-import {
   heldMove,
   poseKey,
+  uniquePoses,
 } from "../../apps/client/src/story/comic/comic-actors";
 import {
   ECHO_ALPHA,

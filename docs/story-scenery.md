@@ -67,20 +67,36 @@ tall, a den's own 1 px a unit), the rest at 1.
 | `vale-*-soft`  | 1440 × 360 | far and middle out of focus, for close panels                                          |
 
 Chapter 1's other places, a painter each in `paint/` (`arena`, `camp`,
-`columns`, `hollow`, `square`, `well`):
+`canyon`, `columns`, `gate`, `heights`, `hollow`, `spire`, `square`, `well` and
+so on). What two painters must agree on (the Coliseum's wall and seats, the
+square's houses) is in a plan of its own they both read (`arena-plan.ts`,
+`square-plan.ts`): a painter never imports another place's painter.
 
-| Picture                          | Saved at           | What                                                                            |
-| -------------------------------- | ------------------ | ------------------------------------------------------------------------------- |
-| `arena-day`, `-late`, `-night`   | 2880 × 720         | inside the Coliseum against its north wall, one drawing in three lights         |
-| `camp-far`, `camp-mid`           | 2880 × 720         | the canyon's mouth; the Gladiators' Camp and its ring                           |
-| `camp-dummy`, `camp-whistle`     | 336 × 496, 160²    | the practice dummy; Coach Cocoa's whistle                                       |
-| `columns-mid`                    | 2880 × 720, half   | the Old Columns (over `vale-far`)                                               |
-| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half   | the Crystal Hollow: rock, crystals, their light                                 |
-| `square-far`, `square-mid`       | 2880 × 720         | Pillarfoot's square with the Coliseum's gate open behind                        |
-| `square-door`, `square-pillar`   | 416 × 720, 240×608 | the door it is seen from; the Humming Pillar                                    |
-| `well-dry`, `well-full` (`-lip`) | 2880 × 720         | the well from above, dry and brimming; its near rim apart, over who leans on it |
-| `well-bubble`, `well-bucket`     | 512 × 448, 240×496 | the bubble with its blank scroll; the dripping bucket                           |
-| `tidelotl-shape`                 | 552 × 456          | Tidelotl seen through deep water, from the raid's own drawing                   |
+| Picture                          | Saved at               | What                                                                                |
+| -------------------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
+| `arena-day`, `-late`, `-night`   | 2880 × 720             | inside the Coliseum against its north wall, one drawing in three lights             |
+| `camp-far`, `camp-mid`           | 2880 × 720             | the canyon's mouth; the Gladiators' Camp and its ring                               |
+| `camp-dummy`, `camp-whistle`     | 336 × 496, 160²        | the practice dummy; Coach Cocoa's whistle                                           |
+| `columns-mid`                    | 2880 × 720, half       | the Old Columns (over `vale-far`)                                                   |
+| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow: rock, crystals, their light                                     |
+| `square-far`, `square-mid`       | 2880 × 720             | Pillarfoot's square with the Coliseum's gate open behind                            |
+| `square-door`, `square-pillar`   | 416 × 720, 240×608     | the door it is seen from; the Humming Pillar                                        |
+| `well-dry`, `well-full` (`-lip`) | 2880 × 720             | the well from above, dry and brimming; the well apart, over who leans on its rim    |
+| `well-bubble`, `well-bucket`     | 512 × 448, 240×496     | the bubble with its blank scroll; the dripping bucket                               |
+| `arena-crowd`                    | 2880 × 720             | the village in the seats, over `arena-day` or `-late`                               |
+| `camp-board`, `acorn-card`       | 496 × 688, 640 × 520   | the camp's board of champions; the children's get-well card                         |
+| `canyon-deep`                    | 2880 × 720             | inside the canyon, the Coliseum at its end                                          |
+| `columns-holes`                  | 2880 × 720             | Pangrove's twelve holes among the Old Columns                                       |
+| `column-top`, `heights-far`      | 1520 × 512, 2880 × 720 | the top of a tall column (it tips); the Vale from up there                          |
+| `gate-wall`, `-inside`, `-slab`  | 2880 × 720, 496 × 480  | the Coliseum's gate from outside: the wall, the passage behind, the door that rises |
+| `square-gate-shut`, `-shutters`  | 186 × 117, 2880 × 720  | the gate shut and the houses asleep, over `square-mid`: each fades to open          |
+| `spire-view`                     | 2880 × 720             | the Echo Spire from the camp                                                        |
+| `dusk-well`                      | 2880 × 720             | the brimming well at dusk, water running down the road                              |
+| `memory-haze`                    | 720 × 180              | the pale edge round something told                                                  |
+| `rubble-*`, `pebbles-*`          | up to 1360 × 368       | the crack, the fall, the heap and single stones; pebbles left on the road           |
+| `vale-hole`                      | 960 × 304              | the hole Wombolder comes out of                                                     |
+| `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
+| `tidelotl-shape`                 | 552 × 456              | Tidelotl seen through deep water, from the raid's own drawing                       |
 
 Chapter 6's places. `peaks`, `hearthhollow`, `hearthhollow-kitchen`,
 `hearthhollow-woodpile`, `hearthhollow-sky`, `canyon`, `wish-wall`,
@@ -88,7 +104,7 @@ Chapter 6's places. `peaks`, `hearthhollow`, `hearthhollow-kitchen`,
 paint the pictures. They share `peaks-light` (colours and the dusk light,
 low from the left, with the lava's glow from below), `peaks-sky`,
 `peaks-rock`, `peaks-houses`, `peaks-props`, `peaks-wax` and
-`peaks-terrace`, with `hearthhollow-parts`, `canyon-rock`, `canyon-props`,
+`peaks-terrace`, with `hearthhollow-parts`, `sandstorm-rock`, `sandstorm-props`,
 `round-floor`, `teapot` and `sky-terrace-fire`. Houses, hearths and
 braziers are painted cold: a fire is a light picture of its own, laid over
 the place when the story lights it (docs/scenery-style.md, 3).
@@ -105,7 +121,7 @@ the place when the story lights it (docs/scenery-style.md, 3).
 | `hearthhollow-logs`, `-chestnuts`                 | 570 × 200, 700 × 220  | the pile's front row, over who hides in it; the counted chestnuts                                      |
 | `hearthhollow-sky-up`, `-sky-roofs`               | 2880 × 720            | the sky between the chimneys, looked up at                                                             |
 | `hearthhollow-storm`, `-fork-gold`, `-fork-blue`  | 2880 × 720            | the storm on the horizon; its two forks apart, each struck when the panel says                         |
-| `canyon-far`, `-mid`; `canyon-rock`               | 2880 × 720; 620 × 250 | Sandstorm Canyon at dusk; a near rock                                                                  |
+| `sandstorm-far`, `-mid`; `sandstorm-rock`         | 2880 × 720; 620 × 250 | Sandstorm Canyon at dusk; a near rock                                                                  |
 | `wish-wall-dawn`, `-night` (`-far` each)          | 2880 × 720            | the Wish Wall in two lights                                                                            |
 | `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
 | `high-steps-far`, `-ring`, `-stair`; `-bubble`    | 2880 × 720; 360²      | the festival ring; the Terrace stair; the bubble                                                       |

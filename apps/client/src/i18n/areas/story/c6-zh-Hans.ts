@@ -5,6 +5,14 @@ import type { storyC6 } from "./c6-en";
 const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "第6章",
   "story.ch6.title": "下来吧",
+  "story.name.c6-t1": "对不起，对不起",
+  "story.name.c6-t2": "余烬雨",
+  "story.name.c6-t4": "把火带回家",
+  "story.name.c6-t5": "庆典的篝火圈",
+  "story.name.c6-t7": "台阶前的余烬俯冲",
+  "story.name.c6-t8": "下来吧",
+  "story.name.c6-s1": "还没送出的愿望",
+  "story.name.c6-s2": "四十七颗栗子",
   "story.ch6.wishesSafe.title": "一点都没皱",
   "story.ch6.fortySeven.title": "四十七",
   "story.ch6.oldRing.title": "旧火圈",
@@ -197,6 +205,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "拉~",
   "story.ch6.festival.rideHome":
     "然后，Lumiwick带着所有的愿望飞了上去。一直飞到最高处。",
+  "story.ch6.noteBack": "“拉”的守音兽找回了音。这是第六只，还有一只。",
   "story.ch6.festival.goingToFindIt": "Cindrake他们早晚会找到错音的。",
   "story.ch6.festival.dontLetThem": "别让他们把它弄灭。",
   "story.ch6.festival.whatIsIt": "为、为什么？它是什么？",
@@ -204,7 +213,6 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.goOnAhead": "北边出事了！你们先走。我们随后就到！",
   "story.ch6.festival.whoHolds": "可是谁来拉绳子呢？",
   "story.ch6.festival.allOfUs": "我们来拉。大家一起。去吧，勇敢的小家伙。",
-  "story.ch6.festival.next": "第7章 · 两颗心，一场风暴 · 敬请期待",
   "story.keeper.flickering": "{title} · 忽明忽暗",
   "story.line.c6Delivery": "Pyranda：特快专递！对不起！",
   "story.line.c6Lit": "Cindrake：火盆？点着了。还用说。",
@@ -213,5 +221,21 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6IntoTheWind": "Cindrake：顶着风走！信我。",
   "story.line.c6Again": "Cindrake：再来。我还没热身呢。",
   "story.line.c6Lands": "Lumiwick稳稳落地了。",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c6-t1": "和Pyranda切磋一场，打个招呼。它已经在道歉了。",
+  "story.why.c6-t2": "两个回响在余烬雨里玩。请它们离开。",
+  "story.why.c6-t4": "把五颗火星送到冷炉子里。回响也想要。",
+  "story.why.c6-t5": "守住唯一暖和的地方，直到蜡化掉。只站得下一个。",
+  "story.why.c6-t7": "Cindrake自己的回响堵住了台阶。它学会了俯冲。",
+  "story.why.c6-t8": "点亮火盆，让Lumiwick有个暖和的地方落脚。",
+  "story.why.c6-s1": "帮Maple奶奶把愿望取下来。回响最爱亮光。",
+  "story.why.c6-s2": "从三个Pyranda的回响那里，拿回第四十七颗栗子。",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "先耗光Lumiwick的力气。等它飞高了，就守住一个火盆的圈，直到它落下来。",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c6.one":
+    "Lumiwick躲在天上，是怕自己的火会灭。现在，它有地方落脚了。",
+  "story.sofar.c6.two": "错音就藏在你出发的地方，正下方。Lumiwick只告诉了你。",
 };
 export default lines;

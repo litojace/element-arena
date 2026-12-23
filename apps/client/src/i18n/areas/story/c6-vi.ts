@@ -5,6 +5,14 @@ import type { storyC6 } from "./c6-en";
 const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "Chương 6",
   "story.ch6.title": "Xuống Đây Đi",
+  "story.name.c6-t1": "Xin Lỗi, Xin Lỗi",
+  "story.name.c6-t2": "Mưa Than",
+  "story.name.c6-t4": "Mang Lửa Về Nhà",
+  "story.name.c6-t5": "Vòng Lửa Lễ Hội",
+  "story.name.c6-t7": "Bổ Nhào Than Hồng Ở Cầu Thang",
+  "story.name.c6-t8": "Xuống Đây Đi",
+  "story.name.c6-s1": "Điều Ước Chưa Gửi",
+  "story.name.c6-s2": "Bốn Mươi Bảy Hạt Dẻ",
   "story.ch6.wishesSafe.title": "Không Một Nếp Nhăn",
   "story.ch6.fortySeven.title": "Bốn Mươi Bảy",
   "story.ch6.oldRing.title": "Vòng Lửa Cũ",
@@ -248,9 +256,11 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "LA~",
   "story.ch6.festival.rideHome":
     "Rồi Lumiwick mang mọi điều ước lên. Lên tới tận trời.",
+  "story.ch6.noteBack":
+    "Thú Giữ Nốt LA đã đúng nốt trở lại. Được sáu rồi. Còn một.",
   "story.ch6.festival.goingToFindIt":
     "Nhóc biết không, Cindrake với mấy đứa kia sẽ tìm ra nốt sai đó.",
-  "story.ch6.festival.dontLetThem": "Đừng để tụi nó dập tắt nốt đó.",
+  "story.ch6.festival.dontLetThem": "Đừng để ai dập tắt nốt đó.",
   "story.ch6.festival.whatIsIt": "S-sao vậy? Nó là gì?",
   "story.ch6.festival.argument": "Ở phía bắc, bầu trời bắt đầu cãi nhau.",
   "story.ch6.festival.goOnAhead":
@@ -258,8 +268,6 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.whoHolds": "Nhưng ai sẽ giữ dây?",
   "story.ch6.festival.allOfUs":
     "Cả làng giữ. Tất cả luôn. Đi đi con, gan dạ lên.",
-  "story.ch6.festival.next":
-    "Chương 7 · Hai Trái Tim, Một Cơn Bão · Sắp ra mắt",
   "story.keeper.flickering": "{title} · CHẬP CHỜN",
   "story.line.c6Delivery": "Pyranda: Giao hàng tận nơi! Xin lỗi nha!",
   "story.line.c6Lit": "Cindrake: Lư lửa hả? Thắp rồi. Dĩ nhiên.",
@@ -269,5 +277,28 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6IntoTheWind": "Cindrake: Đi NGƯỢC gió! Tin mình đi.",
   "story.line.c6Again": "Cindrake: Nữa đi. Mình còn chưa nóng người mà.",
   "story.line.c6Lands": "Lumiwick đáp xuống.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c6-t1":
+    "Chào Pyranda bằng một trận giao lưu. Bạn ấy xin lỗi sẵn rồi.",
+  "story.why.c6-t2":
+    "Hai Echo đang giỡn trong mưa than. Mời tụi nó đi chỗ khác.",
+  "story.why.c6-t4":
+    "Mang năm tàn lửa về cái bếp lạnh. Tụi Echo cũng muốn lấy.",
+  "story.why.c6-t5":
+    "Giữ chỗ ấm duy nhất cho tới khi sáp tan. Chỉ vừa một người.",
+  "story.why.c6-t7":
+    "Echo của Cindrake chặn cầu thang. Nó học được cú bổ nhào rồi.",
+  "story.why.c6-t8": "Thắp các lư lửa lên, để Lumiwick có chỗ ấm mà đáp xuống.",
+  "story.why.c6-s1":
+    "Gỡ điều ước xuống giúp bà Maple. Tụi Echo mê ánh sáng lắm.",
+  "story.why.c6-s2": "Lấy lại hạt dẻ thứ bốn mươi bảy từ ba Echo của Pyranda.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "Làm Lumiwick đuối sức. Khi bạn ấy bay lên cao, giữ vòng một lư lửa tới khi bạn ấy đáp.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c6.one":
+    "Lumiwick trốn trên trời vì sợ tắt lửa. Giờ thì đã có chỗ để đáp xuống rồi.",
+  "story.sofar.c6.two":
+    "Nốt sai trốn ngay bên dưới nơi bạn bắt đầu chuyến đi. Chỉ mình bạn biết.",
 };
 export default lines;

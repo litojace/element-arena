@@ -42,14 +42,35 @@ export const hornLight = (light: number) => ({
 });
 
 /**
- * Lying down as a sheep does, its legs folded under it: `down` 0 standing
- * to 1 down.
+ * Lying down as a sheep does, its legs folded under it, its belly on the
+ * floor and spread by its weight, so only the tips of its hooves show:
+ * `down` 0 standing to 1 down.
  */
 const lying = (down: number): Partial<CragmuffPose> => ({
-  flop: 0.85 * down,
+  flop: 1.5 * down,
+  tuckF: down,
+  tuckB: down,
+  sx: 1 + 0.06 * down,
+  sy: 1 - 0.05 * down,
   foldF: down,
   foldB: down,
-  head: 0.12 * down,
+  head: 0.2 * down,
+});
+
+/**
+ * Its forehead driven into the ground, holding the mountain still, `down` 0
+ * to 1: its muzzle tucked in (a muzzle on the ground is a sheep grazing), its
+ * front legs folded under its chest, its hind legs braced, all of it shaking.
+ */
+const bearing = (down: number, time: number): Partial<CragmuffPose> => ({
+  head: 1.6 * down,
+  pitch: 0.65 * down,
+  foldF: down,
+  tuckF: 1.8 * down,
+  tuckB: -1.8 * down,
+  leg: { FL: -1.9 * down, FR: -1.8 * down, BL: -0.25 * down, BR: -0.05 * down },
+  brot: 0.007 * down * Math.sin(time * 34),
+  bdy: 0.7 * down * Math.sin(time * 27 + 1),
 });
 
 /** The body of a move played once, `k` through it. */
@@ -81,7 +102,7 @@ export async function prepareCragmuff(): Promise<RigMaker> {
     let last = 0;
     return {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood }, x, y, now, scale, alpha) {
+      render({ order, held, mood, bears }, x, y, now, scale, alpha) {
         const time = now / 1000;
         const doing = move.at(now, held);
         // Down from the start, or lies down and gets up when told to.
@@ -123,7 +144,9 @@ export async function prepareCragmuff(): Promise<RigMaker> {
           deathAge: 0,
           pose: {
             ...lying(down * down * (3 - 2 * down)),
-            ...cragmuffBody(doing.move, doing.k),
+            ...(bears === undefined
+              ? cragmuffBody(doing.move, doing.k)
+              : bearing(bears, time)),
             ...(mood ? FACES[mood] : {}),
             ...hornLight(order.light ?? 0.5),
           },

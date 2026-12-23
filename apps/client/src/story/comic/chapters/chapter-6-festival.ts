@@ -285,7 +285,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           width: 1,
           ms: 4600,
           camera: {
-            from: { x: 0, y: -2, zoom: 1.16 },
+            from: { x: 0, y: -4.5, zoom: 1.16 },
             to: { x: 0, y: 1, zoom: 1.06 },
             ms: 6800,
           },
@@ -349,7 +349,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           width: 1,
           ms: 5200,
           camera: {
-            from: { x: 0, y: -1, zoom: 1.12 },
+            from: { x: 0, y: -3, zoom: 1.12 },
             to: { x: 0, y: 1, zoom: 1.06 },
             ms: 5200,
           },

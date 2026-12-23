@@ -7,7 +7,7 @@ import type { Comic, ComicActor, ComicProp } from "../comic-types";
 
 /** Who stands where in the canyon, on both of its pages. */
 const ROCK: ComicProp = {
-  picture: "canyon-rock",
+  picture: "sandstorm-rock",
   spot: { x: 30, bottom: 12, height: 20 },
 };
 const LUMIWICK_UP_THERE: ComicActor = {
@@ -45,7 +45,7 @@ export const CHAPTER_6_WALL: Comic = {
       id: "nice-dodging",
       panels: [
         {
-          backdrop: "canyon",
+          backdrop: "sandstorm",
           width: 1,
           ms: 3600,
           camera: {
@@ -89,7 +89,7 @@ export const CHAPTER_6_WALL: Comic = {
       id: "say-that",
       panels: [
         {
-          backdrop: "canyon",
+          backdrop: "sandstorm",
           width: 1,
           ms: 3600,
           camera: {
@@ -139,6 +139,7 @@ export const CHAPTER_6_WALL: Comic = {
             {
               who: "cindrake",
               line: "story.ch6.canyon.sayThat",
+              voice: "shout",
               left: 3,
               right: 66,
               top: 4,
@@ -147,6 +148,7 @@ export const CHAPTER_6_WALL: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.canyon.noThankYou",
+              voice: "shout",
               left: 68,
               right: 4,
               top: 2,
@@ -161,7 +163,7 @@ export const CHAPTER_6_WALL: Comic = {
       id: "past-us",
       panels: [
         {
-          backdrop: "canyon",
+          backdrop: "sandstorm",
           width: 1,
           ms: 3600,
           camera: {
@@ -208,7 +210,7 @@ export const CHAPTER_6_WALL: Comic = {
       id: "still-warm",
       panels: [
         {
-          backdrop: "canyon",
+          backdrop: "sandstorm",
           width: 1,
           ms: 4800,
           camera: {

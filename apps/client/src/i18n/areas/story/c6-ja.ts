@@ -5,6 +5,14 @@ import type { storyC6 } from "./c6-en";
 const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "第6章",
   "story.ch6.title": "おりておいで",
+  "story.name.c6-t1": "ごめんね、ごめんね",
+  "story.name.c6-t2": "火の粉の雨",
+  "story.name.c6-t4": "火の粉を家まで",
+  "story.name.c6-t5": "お祭りの火の輪",
+  "story.name.c6-t7": "階段の残り火ダイブ",
+  "story.name.c6-t8": "おりておいで",
+  "story.name.c6-s1": "まだ届かない願い",
+  "story.name.c6-s2": "47この栗",
   "story.ch6.wishesSafe.title": "しわひとつない",
   "story.ch6.fortySeven.title": "47こ",
   "story.ch6.oldRing.title": "古い火の輪",
@@ -249,6 +257,8 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "ラ〜",
   "story.ch6.festival.rideHome":
     "それからLumiwickは、みんなの願いを運んだ。空のてっぺんまで。",
+  "story.ch6.noteBack":
+    "「ラ」のキーパーが元の音に戻った。これで六人。残りは一人。",
   "story.ch6.festival.goingToFindIt":
     "ねえ、Cindrakeたちは、まちがった音を見つけちゃうよ。",
   "story.ch6.festival.dontLetThem": "あれを、消させないで。",
@@ -259,7 +269,6 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.whoHolds": "でも、ひもは誰が持つの？",
   "story.ch6.festival.allOfUs":
     "わたしたちだよ、みんなでね。行っておいで、勇気を出して。",
-  "story.ch6.festival.next": "第7章 · ふたつの心臓、ひとつの嵐 · 近日公開",
   "story.keeper.flickering": "{title} · ゆらめき中",
   "story.line.c6Delivery": "Pyranda：特急便です！ごめんね！",
   "story.line.c6Lit": "Cindrake：かがり火？もう点いてる。当然。",
@@ -268,5 +277,26 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6IntoTheWind": "Cindrake：風に向かって歩いて！信じて。",
   "story.line.c6Again": "Cindrake：もう一回。まだ体も温まってない。",
   "story.line.c6Lands": "Lumiwickが下りてきた。",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c6-t1": "手合わせでPyrandaにごあいさつ。もう、あやまってる。",
+  "story.why.c6-t2":
+    "火の粉の雨の中で、エコーがふたり遊んでる。どいてもらおう。",
+  "story.why.c6-t4": "冷えた炉に、火の粉を五つ運ぼう。エコーもほしがってる。",
+  "story.why.c6-t5":
+    "ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。",
+  "story.why.c6-t7": "Cindrakeのエコーが階段をふさいでる。急降下も覚えた。",
+  "story.why.c6-t8":
+    "かがり火を灯して、Lumiwickが下りられる暖かい場所を作ろう。",
+  "story.why.c6-s1":
+    "Mapleおばあちゃんと願いを下ろそう。光にエコーが寄ってくる。",
+  "story.why.c6-s2": "Pyrandaのエコー三人から、47こ目の栗を取り返そう。",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "Lumiwickを弱らせよう。高く飛んだら、下りてくるまで、かがり火の輪をひとつ守ろう。",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c6.one":
+    "Lumiwickは火が消えないよう、空に隠れていた。もう、下りる場所がある。",
+  "story.sofar.c6.two":
+    "まちがった音は、きみが旅を始めた場所のすぐ下。知っているのは、きみだけ。",
 };
 export default lines;

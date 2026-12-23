@@ -1,280 +1,166 @@
 /**
- * Sandstorm Canyon at dusk (chapter 6, panels 5, 5a and 6): the court's own
- * red sandstone in bands, hoodoos under their cap rocks, rippled sand with
- * pebbles, dry scrub and a cactus or two (courts/sandstorm-canyon.ts), seen
- * from the canyon floor in Candlewax Peaks' last light.
+ * Echo Canyon from inside (chapter 1, before the run through it): red walls
+ * crowding in from both sides, each farther pair paler, a floor of washed
+ * sand and fallen stones, and at the far end, small in the gap, the
+ * Coliseum's gate. One picture, `canyon-deep`.
  */
 import { FRAME, HORIZON } from "../vale-frame";
 import {
-  bloom,
   clamp01,
   fbm,
   grain,
-  hex,
+  hash01,
+  hazed,
   ink,
   mix,
   rng,
+  tone,
   trace,
   valueNoise,
-  veil,
   type Ctx,
   type RGB,
 } from "./brush";
-import { saguaro, skull, tuft } from "./canyon-props";
-import {
-  hoodoo,
-  mass,
-  rock,
-  sandstoneAt,
-  talus,
-  type Mass,
-} from "./canyon-rock";
-import { DUSK, aired, peaksShade, type PeaksLight } from "./peaks-light";
-import { peaksDome, smokeBanks } from "./peaks-sky";
-import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
+import { VALE } from "./palette";
+import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { coliseum } from "./vale-land";
+import { bush, pebble, rock } from "./vale-props";
+import { skyDome, wisps } from "./vale-sky";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
-/** Where the walls meet the sand. */
-const FLOOR = 640;
+const MOUTH = W * 0.505;
 
-/** The court's sand. */
-const SAND: RGB = hex("#c08d64");
-const DRIFT: RGB = hex("#d8bd99");
+/** Water-cut sandstone: long beds that sag and swell, cracked downward. */
+function rockAt(x: number, y: number, seed: number, size: number): RGB {
+  const sag = (fbm(x / (420 * size), seed, seed, 3) - 0.5) * 120 * size;
+  const yy = y + sag;
+  const bed = Math.floor(yy / (30 * size) + fbm(x / 260, yy / 90, seed, 2));
+  let col = mix(
+    VALE.rockMid,
+    VALE.rockLit,
+    clamp01(0.45 + (hash01(bed, seed) - 0.5) * 0.9),
+  );
+  if (hash01(bed, seed + 2) > 0.8) col = mix(col, VALE.rockBand, 0.55);
+  const lip = ((((yy / (30 * size)) % 1) + 1) % 1) - 0.5;
+  col = tone(col, lip * 0.16);
+  // Folds where the water scooped it out, joints straight down.
+  col = tone(
+    col,
+    (fbm(x / (90 * size), y / (300 * size), seed + 4, 3) - 0.5) * 0.7,
+  );
+  const joint =
+    1 - Math.abs(2 * fbm(x / (54 * size), y / 640, seed + 5, 2) - 1);
+  if (joint > 0.95) col = tone(col, -(joint - 0.95) * 6);
+  return tone(col, (valueNoise(x / 2.2, y / 2.2, seed + 7) - 0.5) * 0.16);
+}
 
-function sand(c: Ctx, light: PeaksLight) {
+interface Wall {
+  /** Which side it comes from, and how near the middle its foot gets. */
+  side: -1 | 1;
+  gap: number;
+  foot: number;
+  seed: number;
+  far: number;
+}
+
+/** A wall from the frame's side to `gap` off the middle, over the top. */
+function wall(c: Ctx, { side, gap, foot, seed, far }: Wall) {
+  const r = rng(seed);
+  const size = 1.25 - far;
+  const edge: [number, number][] = [];
+  for (let y = -20; y <= foot; y += 34) {
+    // It leans back as it rises, with ledges.
+    const lean = (1 - y / foot) * (gap * 0.55 + 90 * size);
+    const ledge = (hash01(Math.floor(y / (74 * size)), seed) - 0.5) * 66 * size;
+    edge.push([MOUTH + side * (gap + lean + ledge + r() * 8), y]);
+  }
+  edge.push([MOUTH + side * (gap - 26 * size), foot]);
+  const out = side < 0 ? -20 : W + 20;
+  const shape = (): void =>
+    trace(c, [[out, -20], ...edge, [out, foot + (H - foot) * 0.4]]);
+  shape();
+  grain(c, { x: 0, y: 0, w: W, h: H }, 2, (x, y) => {
+    let col = rockAt(x, y, seed, size);
+    // The low sun reaches only the east walls, and those not to the foot.
+    const lit = side > 0 ? 0.16 - (y / foot) * 0.14 : -0.24;
+    const turn = clamp01(1 - (side * (x - MOUTH) - gap) / (260 * size));
+    col = tone(col, lit - turn * (side > 0 ? 0.1 : 0.02));
+    col = mix(col, VALE.talus, clamp01((y / foot - 0.86) / 0.14) * 0.4);
+    return [...hazed(col, far, VALE.haze), 255];
+  });
   c.beginPath();
-  c.rect(0, FLOOR - 10, W, H - FLOOR + 10);
-  grain(c, { x: 0, y: FLOOR - 10, w: W, h: H - FLOOR + 10 }, 1.7, (x, y) => {
-    // Ripples in the ground's own plane: closer together the farther off.
-    const z = 120 / (y - HY + 1);
-    const gx = (x - W / 2) * z,
-      gy = z * 640;
-    const warp = fbm(gx / 90, gy / 60, 911, 3) * 9;
-    const wave = Math.sin(gy * 0.62 + gx * 0.05 + warp);
-    const fade = clamp01((y - FLOOR) / 90);
-    const drift = clamp01((fbm(gx / 240, gy / 60, 912, 3) - 0.46) * 5);
-    const n = fbm(x / 120, y / 26, 913, 4);
-    const grit = (valueNoise(x / 2.2, y / 1.7, 914) - 0.5) * 0.12;
-    const k =
-      0.02 + wave * 0.16 * fade + (n - 0.5) * 0.36 + grit - (1 - fade) * 0.14;
-    return [
-      ...aired(light, mix(SAND, DRIFT, drift * 0.6), k, 0.12 * (1 - fade)),
-      255,
-    ];
+  edge.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  ink(c, 2.6 - far * 2, 0.8 - far * 0.6);
+}
+
+/** The dry stream bed they stand in, winding off between the walls. */
+function floor(c: Ctx) {
+  const top = HY + 28;
+  c.beginPath();
+  c.rect(0, top, W, H - top);
+  grain(c, { x: 0, y: top, w: W, h: H - top }, 1.5, (x, y) => {
+    const near = (y - top) / (H - top);
+    let col = mix(VALE.road, VALE.rockBand, 0.35);
+    col = tone(
+      col,
+      (fbm(x / (40 + 90 * near), y / (5 + 9 * near), 32, 3) - 0.5) * 0.36,
+    );
+    // Ripples the last flood left.
+    col = tone(
+      col,
+      Math.sin(y / (2 + near * 7) + fbm(x / 170, y / 40, 33, 2) * 9) * 0.06,
+    );
+    col = tone(col, (valueNoise(x / 1.8, y / 1.8, 34) - 0.5) * 0.2);
+    const side = clamp01(Math.abs(x - MOUTH) / (W * 0.3) - 0.55);
+    col = tone(col, -side * 0.3 - (1 - near) * 0.04);
+    return [...hazed(col, (1 - near) ** 3 * 0.45, VALE.haze), 255];
   });
 }
 
-// ── the pictures ──
-
-function far(c: Ctx, light: PeaksLight) {
-  peaksDome(c, light);
-  smokeBanks(
-    c,
-    [
-      [900, 130, 1000, 24],
-      [2100, 230, 860, 20],
-      [2900, 90, 900, 24],
-    ],
-    light,
-    41,
-  );
-  mass(
-    c,
-    {
-      top: [
-        [700, 470],
-        [900, 420],
-        [930, 372],
-        [1240, 366],
-        [1280, 424],
-        [1520, 452],
-        [1740, 456],
-        [1770, 404],
-        [1960, 398],
-        [1996, 452],
-        [2220, 446],
-        [2250, 344],
-        [2560, 338],
-        [2610, 420],
-        [2980, 452],
-      ],
-      foot: FLOOR,
-      band: 17,
-      relief: 130,
-      seed: 921,
-      k: 0,
-      far: 0.52,
-    },
-    light,
-  );
-  bloom(c, W / 2, FLOOR - 40, W * 0.5, 110, light.haze, 0.4);
-}
-
-const WEST: Mass = {
-  top: [
-    [-30, 60],
-    [330, 74],
-    [372, 168],
-    [600, 184],
-    [632, 306],
-    [830, 330],
-    [866, 452],
-    [1010, 480],
-    [1040, 590],
-    [1110, 640],
-  ],
-  foot: FLOOR + 14,
-  band: 34,
-  relief: 180,
-  seed: 922,
-  k: -0.16,
-  far: 0.03,
-};
-const EAST: Mass = {
-  top: [
-    [2480, 640],
-    [2560, 566],
-    [2600, 440],
-    [2790, 420],
-    [2830, 272],
-    [3060, 250],
-    [3096, 120],
-    [3360, 104],
-    [3400, 40],
-    [3630, 34],
-  ],
-  foot: FLOOR + 14,
-  band: 34,
-  relief: 180,
-  seed: 923,
-  k: 0.12,
-  far: 0.03,
-};
-
-function mid(c: Ctx, light: PeaksLight) {
-  sand(c, light);
-  mass(c, WEST, light);
-  mass(c, EAST, light);
-  // The west wall stands between the sand and the sun: its shade lies long.
-  peaksShade(
-    c,
-    (g) => {
-      trace(g, [
-        [-40, FLOOR + 8],
-        [1110, FLOOR + 8],
-        [1500, FLOOR + 40],
-        [900, FLOOR + 110],
-        [-40, FLOOR + 150],
-      ]);
-      g.fill();
-    },
-    0.34,
-    16,
-  );
-  talus(c, 30, 1090, FLOOR + 12, 930, light, 0);
-  talus(c, 2500, 3580, FLOOR + 12, 990, light, 0);
-  hoodoo(c, 1190, 668, 330, 941, light, 0.05);
-  hoodoo(c, 1096, 680, 200, 942, light, 0.03);
-  hoodoo(c, 2440, 674, 380, 943, light, 0.03);
-  hoodoo(c, 2570, 692, 210, 944, light);
-  saguaro(c, 3010, 716, 250, light);
-  saguaro(c, 640, 706, 190, light);
-  skull(c, 860, 772, 44, light);
-  const r = rng(950);
-  for (let i = 0; i < 40; i++)
-    rock(c, r() * W, 690 + r() * 190, 3 + r() * r() * 13, 951 + i, light);
-  for (const [x, y, s] of [
-    [1350, 704, 40],
-    [2230, 716, 46],
-    [540, 780, 64],
-    [2790, 792, 66],
-    [3260, 760, 56],
-    [1690, 690, 30],
-    [980, 842, 74],
-  ])
-    tuft(c, x, y, s, x, light);
-  veil(c, 0, W, 820, H, light.shade, 0, 0.38);
-}
-
-/** A flat-topped slab to stand on (panel 6), its foot on the picture's. */
-const ROCK = { w: 620, h: 250 } as const;
-function standingRock(c: Ctx, light: PeaksLight) {
-  const { w, h } = ROCK;
-  const foot = h - 26;
-  peaksShade(
-    c,
-    (g) => {
-      g.beginPath();
-      g.ellipse(w / 2 + 34, foot, w * 0.42, 17, 0, 0, Math.PI * 2);
-      g.fill();
-    },
-    0.55,
-    8,
-  );
-  const front = () =>
-    trace(c, [
-      [64, 62],
-      [38, 120],
-      [52, foot - 8],
-      [150, foot + 6],
-      [330, foot],
-      [500, foot + 7],
-      [570, foot - 14],
-      [584, 128],
-      [548, 60],
-      [400, 78],
-      [220, 82],
-    ]);
-  front();
-  grain(c, { x: 30, y: 50, w: 570, h }, 1.4, (x, y) => [
-    ...sandstoneAt(
-      x,
+function deep(c: Ctx) {
+  skyDome(c);
+  wisps(c);
+  // The Coliseum's gate, waiting at the end of the gap.
+  coliseum(c, MOUTH, { k: 1.15, far: 0.36, gate: "shut", dust: 0.7 });
+  floor(c);
+  wall(c, { side: 1, gap: 150, foot: HY + 34, seed: 15, far: 0.5 });
+  wall(c, { side: -1, gap: 176, foot: HY + 44, seed: 22, far: 0.4 });
+  wall(c, { side: 1, gap: 420, foot: HY + 74, seed: 36, far: 0.22 });
+  wall(c, { side: -1, gap: 480, foot: HY + 88, seed: 47, far: 0.14 });
+  wall(c, { side: 1, gap: 880, foot: HY + 150, seed: 58, far: 0.04 });
+  wall(c, { side: -1, gap: 930, foot: HY + 164, seed: 63, far: 0 });
+  const r = rng(64);
+  // What has come down already: at the walls' feet, thinning to the middle.
+  for (let i = 0; i < 46; i++) {
+    const side = i % 2 ? 1 : -1,
+      off = 0.13 + r() ** 1.6 * 0.24;
+    const y = HY + 90 + r() * 200;
+    rock(
+      c,
+      MOUTH + side * W * off,
       y,
-      { band: 38, relief: 110, seed: 961, k: 0.06 - (x / w - 0.5) * 0.5 },
-      light,
-      0,
-    ),
-    255,
-  ]);
-  front();
-  ink(c, 3, 0.85);
-  const top = () =>
-    trace(c, [
-      [64, 62],
-      [130, 34],
-      [330, 22],
-      [490, 32],
-      [548, 60],
-      [400, 78],
-      [220, 82],
-    ]);
-  top();
-  grain(c, { x: 60, y: 20, w: 490, h: 66 }, 1.4, (x, y) => [
-    ...aired(
-      light,
-      hex("#cf9466"),
-      0.3 - (x / w - 0.5) * 0.2 + (fbm(x / 34, y / 7, 962, 3) - 0.5) * 0.5,
-    ),
-    255,
-  ]);
-  top();
-  ink(c, 2.6, 0.8);
+      7 + ((y - HY) / 200) * (8 + r() * 26),
+      70 + i,
+    );
+  }
+  for (const [k, y, s, seed] of [
+    [0.27, HY + 170, 26, 5],
+    [0.745, HY + 158, 24, 6],
+  ] as const)
+    bush(c, W * k, y, s, seed, 0.05);
+  for (let i = 0; i < 90; i++)
+    pebble(
+      c,
+      W * (0.16 + r() * 0.68),
+      H * (0.76 + r() * 0.23),
+      2 + r() * 6,
+      160 + i,
+    );
 }
-
-const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
-  w: W,
-  h: H,
-  opaque,
-  scale: DEN_SCALE,
-  paint,
-});
 
 export const CANYON_SET = {
   id: "canyon",
   pictures: {
-    "canyon-far": big((c) => far(c, DUSK), true),
-    "canyon-mid": big((c) => mid(c, DUSK)),
-    "canyon-rock": { ...ROCK, paint: (c) => standingRock(c, DUSK) },
+    "canyon-deep": { w: W, h: H, opaque: true, scale: DEN_SCALE, paint: deep },
   },
 } satisfies ScenerySet;

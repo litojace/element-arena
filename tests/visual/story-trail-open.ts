@@ -3,19 +3,18 @@ import type { StoryState } from "../../packages/shared/src/story/progress";
 import { openHub, openPlayModes, skipTour } from "./helpers";
 import { setInsets, type Insets } from "./ui-measure";
 
-/** A chapter's trail on the world map, still (Reduce motion), as `state` has it. */
-export async function openTrail(
+interface MapOptions {
+  inset?: Insets;
+  /** Before the map draws a word. */
+  ready?: () => Promise<void>;
+}
+
+/** The world map, still (Reduce motion), as `state` has it. */
+export async function openStoryMap(
   page: Page,
   lang: string,
   state: StoryState,
-  {
-    inset,
-    ready = async () => {},
-  }: {
-    inset?: Insets;
-    /** Before the map draws a word. */
-    ready?: () => Promise<void>;
-  } = {},
+  { inset, ready = async () => {} }: MapOptions = {},
 ) {
   await skipTour(page);
   await page.addInitScript(
@@ -26,11 +25,24 @@ export async function openTrail(
     },
     { state, lang },
   );
-  await openHub(page);
+  const errors = await openHub(page);
   await ready();
   if (inset) await setInsets(page, inset);
   await openPlayModes(page);
   await page.locator('.play-modes [data-play="story"]').click();
+  await expect(page.locator(".wm-screen .wm-region").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  return errors;
+}
+
+/** A chapter's trail on the world map, as `state` has it. */
+export async function openTrail(
+  page: Page,
+  lang: string,
+  state: StoryState,
+  options: MapOptions = {},
+) {
+  await openStoryMap(page, lang, state, options);
   await page.click("[data-wm-trail]");
   await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
     timeout: 15_000,

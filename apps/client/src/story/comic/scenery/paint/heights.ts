@@ -1,355 +1,372 @@
 /**
- * Dozy Heights' painted pictures (chapter 4; docs/story-scenery.md). The
- * wide view: the floating town over the sea of cloud, seen from an airship
- * coming in, at dusk (heights-light.ts DUSK).
+ * On top of the tallest of the Old Columns (chapter 1: Plan B). The land as
+ * it is seen from up there (`heights-far`: the morning sky, the Vale spread
+ * out below, the Coliseum's bowl right there, small roads and roofs), and
+ * `column-top`, the capital they stand on, a thing a panel places, and tips.
  */
-import { sleepBubble } from "./heights-bubble";
 import { FRAME, HORIZON } from "../vale-frame";
-import type { Ctx } from "./brush";
-import { shipDeck } from "./heights-deck";
-import { PERCH_BOX, perch, portDock } from "./heights-dock";
-import { observatory, observatoryShade } from "./heights-dome";
-import { fence, sheepCloud } from "./heights-field";
-import { duskShade, groundShade } from "./heights-form";
-import { DUSK, type HeightsLight } from "./heights-light";
-import { nestFromAfar } from "./heights-nest-far";
-import { RAIL_SIZE, shipRail } from "./heights-ship";
 import {
-  cloudSea,
-  cotton,
-  crescentMoon,
-  dome,
-  starField,
-  streaks,
-  wisp,
-} from "./heights-sky";
-import {
-  flagPath,
-  floatingStone,
-  meadow,
-  on,
-  onTop,
-  ropeBridge,
-  step,
-  type Stone,
-} from "./heights-stones";
-import {
-  broom,
-  dock,
-  house,
-  houseShade,
-  puffTree,
-  streetLamp,
-  washing,
-  type House,
-} from "./heights-town";
-import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
+  bloom,
+  castShade,
+  clamp01,
+  css,
+  fbm,
+  grain,
+  hash01,
+  hazed,
+  ink,
+  mix,
+  pen,
+  rng,
+  tone,
+  valueNoise,
+  type Ctx,
+} from "./brush";
+import { VALE } from "./palette";
+import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { masonryAt, roundLight } from "./stonework";
+import { farPlain, farRange, mesa } from "./vale-land";
+import { cottage, pineTree } from "./vale-props";
+import { horizonBank, skyDome, wisps } from "./vale-sky";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
 
-// ── the wide view's plan ──
-//
-// The narrowest panel (a desktop's, about 2.4:1) shows the middle 0.2 to 0.8
-// of the width: every stone the story names lies inside it.
+/** How big a thing on the ground is at height `y` of the frame. */
+const near = (y: number) => 0.3 + ((y - HY) / (H - HY)) * 0.9;
 
-const PORT: Stone = {
-  x: W * 0.35,
-  y: 640,
-  rx: 400,
-  ry: 58,
-  depth: 190,
-  seed: 11,
-  crystals: [
-    { at: 0.7, down: 0.3, shards: 4, size: 1.15, lean: 0.25 },
-    { at: 0.84, down: 0.18, shards: 2, size: 0.7, lean: -0.3 },
-  ],
-  // Under Zest's broom.
-  bare: { at: 0.77, wide: 0.09 },
-};
-const TERRACE: Stone = {
-  x: W * 0.32,
-  y: 566,
-  rx: 245,
-  ry: 22,
-  depth: 90,
-  seed: 14,
-};
-const FIELD: Stone = {
-  x: W * 0.561,
-  y: 668,
-  rx: 262,
-  ry: 46,
-  depth: 150,
-  seed: 23,
-  crystals: [{ at: 0.36, down: 0.45, shards: 5, size: 1.05, lean: -0.18 }],
-};
-const HILL: Stone = {
-  x: W * 0.722,
-  y: 604,
-  rx: 216,
-  ry: 32,
-  depth: 170,
-  seed: 37,
-  crystals: [{ at: 0.63, down: 0.3, shards: 3, size: 1.25, lean: 0.32 }],
-};
-/** The sheep cloud that turns in its sleep, in its picture's own box. */
-const STIRRER = {
-  x: on(FIELD, 0.02, 0.42)[0],
-  y: on(FIELD, 0.02, 0.42)[1],
-  size: 104,
-  seed: 64,
-};
-const STIR_BOX = { w: 160, h: 110 } as const;
-const NEST = { x: W * 0.566, y: 356, w: 430 };
-
-const HOUSES: readonly House[] = [
-  {
-    x: 996,
-    y: 566,
-    s: 74,
-    roof: "sky",
-    pattern: "stripes",
-    seed: 1,
-    far: 0.18,
-  },
-  {
-    x: 1116,
-    y: 562,
-    s: 66,
-    roof: "butter",
-    pattern: "dots",
-    seed: 2,
-    far: 0.2,
-  },
-  {
-    x: 1242,
-    y: 568,
-    s: 78,
-    roof: "lilac",
-    pattern: "quilt",
-    chimney: "bare",
-    seed: 3,
-    far: 0.18,
-  },
-  {
-    x: 1036,
-    y: 640,
-    s: 132,
-    roof: "rose",
-    pattern: "stripes",
-    chimney: "nightcap",
-    seed: 4,
-  },
-  { x: 1246, y: 626, s: 112, roof: "mint", pattern: "dots", seed: 5 },
-  {
-    x: 1446,
-    y: 636,
-    s: 138,
-    roof: "butter",
-    pattern: "quilt",
-    chimney: "bare",
-    seed: 6,
-  },
-];
-
-function far(c: Ctx, light: HeightsLight) {
-  dome(c, light);
-  starField(c, light);
-  streaks(c, light);
-  crescentMoon(c, light);
-  cloudSea(c, light);
-  nestFromAfar(c, NEST.x, NEST.y, NEST.w, light);
-  // Two banks of cloud that hold the Deck up.
-  cotton(c, NEST.x - 190, NEST.y + 150, 44, 61, light, 0.35);
-  cotton(c, NEST.x + 170, NEST.y + 164, 52, 62, light, 0.35);
-}
-
-function port(c: Ctx, light: HeightsLight) {
-  // The terrace behind, then the town's own stone in front of it.
-  floatingStone(c, TERRACE, light);
-  const back = HOUSES.slice(0, 3),
-    front = HOUSES.slice(3);
-  onTop(c, TERRACE, () =>
-    duskShade(c, (s) => back.forEach((h) => houseShade(s, h, light))),
-  );
-  puffTree(c, 931, 566, 84, 2, light, 0.18);
-  back.forEach((h) => house(c, h, light));
-  puffTree(c, 1324, 568, 92, 3, light, 0.18);
-  floatingStone(c, PORT, light);
-  // The street along the front, and the way up from the dock.
-  flagPath(
-    c,
-    [
-      on(PORT, -0.94, 0.3),
-      on(PORT, -0.4, 0.42),
-      on(PORT, 0.2, 0.36),
-      on(PORT, 0.93, 0.18),
-    ],
-    26,
-    light,
-    5,
-  );
-  onTop(c, PORT, () =>
-    duskShade(c, (s) => {
-      front.forEach((h) => houseShade(s, h, light));
-      for (const [x, y, w] of [
-        [1146, 628, 40],
-        [1598, 640, 50],
-        [904, 646, 44],
-      ])
-        groundShade(s, x, y, w, 70, light);
-    }),
-  );
-  puffTree(c, 1146, 628, 118, 5, light);
-  puffTree(c, 1598, 640, 146, 4, light);
-  puffTree(c, 904, 646, 126, 6, light);
-  front.forEach((h) => house(c, h, light));
-  washing(c, [1310, 556], [1370, 560], light, 8);
-  meadow(c, PORT, 330, light, (_x, y) => y > PORT.y + 34);
-  streetLamp(c, 1152, 668, 104, light, 1);
-  streetLamp(c, 1350, 664, 100, light, -1);
-  // Zest's, mid-sweep: planted and leaning back on Zest, who leans on it
-  // (the comic stands Zest in front of it).
-  broom(c, 1552, 662, 112, -34, light);
-  dock(c, [886, 676], [646, 742], 46, light);
-  // Cloud round the feet of its posts.
-  for (const [x, y, s] of [
-    [658, 850, 46],
-    [816, 806, 36],
-    [738, 830, 42],
-  ])
-    cotton(c, x, y, s, x, light, 0.5);
-}
-
-function sheepField(c: Ctx, light: HeightsLight) {
-  floatingStone(c, FIELD, light);
-  const rim = Array.from({ length: 13 }, (_, i) => {
-    const a = Math.PI * (1.06 + (i / 12) * 0.88);
-    return [Math.cos(a) * 0.9, Math.sin(a) * 0.86] as const;
+/** The Vale from above: fields in patches, walls between them. */
+function land(c: Ctx) {
+  c.beginPath();
+  c.rect(0, HY, W, H - HY);
+  grain(c, { x: 0, y: HY, w: W, h: H - HY }, 1.5, (x, y) => {
+    // The ground plane, seen low far off and steeper near.
+    const depth = 150 / (y - HY + 26);
+    const gx = ((x - W / 2) * depth) / 60,
+      gz = depth * 9;
+    const warp = fbm(gx * 0.5, gz * 0.5, 4, 3) * 1.6;
+    const fx = gx * 0.42 + warp,
+      fz = gz * 0.9 + warp * 0.7;
+    const field = hash01(Math.floor(fx), Math.floor(fz) + 50);
+    let col = mix(
+      field > 0.62 ? VALE.grassGreen : field > 0.3 ? VALE.grass : VALE.hillFar,
+      VALE.grassLit,
+      0.3 + field * 0.2,
+    );
+    // Ploughed or combed by the wind, each its own way.
+    col = tone(
+      col,
+      Math.sin((field > 0.5 ? gx * 40 : gz * 26) + warp * 9) * 0.05,
+    );
+    const edge = Math.min(
+      ((fx % 1) + 1) % 1,
+      1 - (((fx % 1) + 1) % 1),
+      ((fz % 1) + 1) % 1,
+      1 - (((fz % 1) + 1) % 1),
+    );
+    if (edge < 0.035) col = tone(col, -0.3);
+    col = tone(col, (fbm(x / 26, y / 8, 5, 3) - 0.5) * 0.3);
+    col = tone(col, (valueNoise(x / 2, y / 2, 6) - 0.5) * 0.12);
+    return [...hazed(col, clamp01(0.62 - (y - HY) / 300), VALE.haze), 255];
   });
-  fence(c, FIELD, rim, 34, light);
-  puffTree(c, ...on(FIELD, 0.62, -0.5), 118, 7, light);
-  meadow(c, FIELD, 300, light);
-  // Spread so that every sleeping face shows.
-  const flock: [number, number, number, -1 | 1][] = [
-    [-0.28, -0.55, 74, 1],
-    [0.42, -0.5, 72, -1],
-    [-0.62, 0.1, 88, -1],
-    [0.62, 0.16, 88, 1],
-  ];
-  // (The nearest one, STIRRER, is a picture of its own: it turns in its
-  // sleep.)
-  onTop(c, FIELD, () =>
-    duskShade(c, (s) =>
-      flock.forEach(([u, v, size]) => {
-        const [x, y] = on(FIELD, u, v);
-        groundShade(s, x, y, size, 34, light);
-      }),
-    ),
-  );
-  onTop(c, FIELD, () =>
-    duskShade(c, (s) =>
-      groundShade(s, STIRRER.x, STIRRER.y, STIRRER.size, 34, light),
-    ),
-  );
-  flock.forEach(([u, v, size, dir], i) =>
-    sheepCloud(c, ...on(FIELD, u, v), size, 60 + i, light, dir),
-  );
 }
 
-function observatoryHill(c: Ctx, light: HeightsLight) {
-  floatingStone(c, HILL, light);
-  flagPath(
-    c,
-    [on(HILL, -0.9, 0.25), on(HILL, -0.3, 0.5), on(HILL, 0.12, 0.25)],
-    22,
-    light,
-    9,
-  );
-  const [x, y] = on(HILL, 0.06, 0.0);
-  onTop(c, HILL, () =>
-    duskShade(c, (s) => observatoryShade(s, x, y, 176, light)),
-  );
-  puffTree(c, ...on(HILL, 0.66, -0.2), 112, 9, light);
-  observatory(c, x, y, 176, light);
-  meadow(
-    c,
-    HILL,
-    220,
-    light,
-    (px, py) => Math.abs(px - x) > 110 || py > y + 14,
-  );
-  streetLamp(c, ...on(HILL, -0.56, 0.3), 92, light, 1);
-}
-
-function mid(c: Ctx, light: HeightsLight) {
-  // Marble steps from the hill's near edge up to the Nest's own balcony:
-  // over our eyes seen from beneath, smaller as they climb away.
-  const steps = 6;
-  for (let i = steps; i >= 0; i--) {
-    const t = i / steps;
-    const x = NEST.x + NEST.w / 2 + 30 + 160 * t ** 1.4,
-      y = NEST.y + 14 + 214 * t;
-    step(c, x, y, 36 + 40 * t, light, {
-      under: y < HY,
-      far: 0.12 + (1 - t) * 0.2,
-    });
+/** The road to the Coliseum's gate, winding away below. */
+function road(c: Ctx) {
+  const at = (t: number): [number, number, number] => {
+    const y = H + 20 - (H + 20 - (HY + 232)) * t;
+    const x = W * (0.36 + 0.22 * t) + Math.sin(t * 5.4) * 130 * (1 - t * 0.6);
+    return [x, y, 62 * near(y) * (1 - t * 0.35)];
+  };
+  c.beginPath();
+  for (let t = 0; t <= 1.001; t += 0.02) {
+    const [x, y, half] = at(t);
+    c.lineTo(x - half, y);
   }
-  observatoryHill(c, light);
-  ropeBridge(c, on(FIELD, 0.93, 0.0), on(HILL, -0.95, 0.15), 26, light, 0.85);
-  port(c, light);
-  sheepField(c, light);
-  ropeBridge(c, on(PORT, 0.95, 0.12), on(FIELD, -0.95, 0.05), 22, light, 1);
-  // Cloud drawn up round the stones' hanging points.
-  for (const [s, w, seed] of [
-    [PORT, 700, 71],
-    [FIELD, 460, 72],
-    [HILL, 360, 73],
-  ] as const)
-    wisp(c, s.x, s.y + s.ry + s.depth + 6, w, seed, light);
+  for (let t = 1; t >= 0; t -= 0.02) {
+    const [x, y, half] = at(t);
+    c.lineTo(x + half, y);
+  }
+  c.closePath();
+  grain(c, { x: 0, y: HY, w: W, h: H - HY }, 1.5, (x, y) => [
+    ...hazed(
+      tone(VALE.roadLit, (fbm(x / 30, y / 9, 8, 3) - 0.5) * 0.3),
+      clamp01(0.5 - (y - HY) / 380),
+      VALE.haze,
+    ),
+    255,
+  ]);
 }
 
-const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
-  w: W,
-  h: H,
-  opaque,
-  scale: DEN_SCALE,
-  paint,
-});
+/** The Coliseum from above: its bowl of seats round the sand, its gate. */
+const BOWL = {
+  x: W * 0.585,
+  y: HY + 118,
+  rx: 460,
+  ry: 108,
+  wall: 112,
+} as const;
+
+function bowl(c: Ctx) {
+  const { x, y, rx, ry, wall } = BOWL;
+  const air = 0.12;
+  castShade(
+    c,
+    (g) => {
+      g.beginPath();
+      g.ellipse(
+        x + 150,
+        y + wall * 0.95,
+        rx * 1.02,
+        ry * 0.86,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      g.fill();
+    },
+    14,
+  );
+  // Its outer wall, below the rim's near half.
+  const outer = () => {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI);
+    c.lineTo(x - rx, y + wall * 0.62);
+    c.ellipse(x, y + wall, rx * 0.985, ry * 0.9, 0, Math.PI, 0, true);
+    c.closePath();
+  };
+  outer();
+  grain(c, { x: x - rx, y, w: rx * 2, h: ry + wall + 4 }, 1.5, (tx, ty) => {
+    const u = (tx - x) / rx;
+    const rim = y + ry * Math.sqrt(Math.max(0, 1 - u * u));
+    const v = (ty - rim) / wall;
+    // Along the curve, so blocks and arches narrow toward the sides.
+    const s = Math.asin(Math.max(-1, Math.min(1, u))) * rx;
+    let col = masonryAt(s, ty - rim, {
+      course: 14,
+      block: 30,
+      seed: 41,
+      base: VALE.stone,
+    });
+    col = tone(col, roundLight(u) * 0.7 + 0.06);
+    for (const [row, tall] of [
+      [0.2, 0.26],
+      [0.6, 0.3],
+    ] as const) {
+      const cell = ((((s / 62) % 1) + 1) % 1) - 0.5,
+        h = (v - row) / tall;
+      const wide = h < 0.35 ? Math.sqrt(Math.max(0, h / 0.35)) : 1;
+      if (h > 0 && h < 1 && Math.abs(cell) < 0.24 * wide)
+        col = mix(VALE.stoneDeep, [44, 30, 26], 0.5);
+    }
+    return [...hazed(col, air, VALE.haze), 255];
+  });
+  outer();
+  ink(c, 2.2, 0.7);
+  // The bowl: rows of seats stepping down to the sand.
+  c.beginPath();
+  c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  grain(c, { x: x - rx, y: y - ry, w: rx * 2, h: ry * 2 }, 1.5, (tx, ty) => {
+    const u = (tx - x) / rx,
+      v = (ty - y) / ry;
+    const d = Math.hypot(u, v);
+    const row = (((d * 11) % 1) + 1) % 1;
+    let col =
+      d < 0.47
+        ? tone(VALE.roadLit, (fbm(tx / 26, ty / 8, 43, 3) - 0.5) * 0.24)
+        : tone(
+            VALE.stone,
+            (row < 0.4 ? 0.2 : -0.2) +
+              (fbm(tx / 12, ty / 6, 44, 2) - 0.5) * 0.2,
+          );
+    // The sun is low: the west inside is in shade, the east lit.
+    col = tone(col, u * 0.22 - 0.06 - (d > 0.47 && d < 0.52 ? 0.4 : 0));
+    if (d > 0.95) col = tone(VALE.stone, 0.3);
+    return [...hazed(col, air, VALE.haze), 255];
+  });
+  for (const k of [1, 0.95, 0.47]) {
+    c.beginPath();
+    c.ellipse(x, y, rx * k, ry * k, 0, 0, Math.PI * 2);
+    ink(c, k === 1 ? 2.2 : 1.5, 0.6);
+  }
+  // Its great gate, at the front, shut.
+  const gw = 44,
+    gy = y + ry + wall * 0.88,
+    gx = x - 30;
+  c.beginPath();
+  c.moveTo(gx - gw, gy);
+  c.lineTo(gx - gw, gy - 38);
+  c.arc(gx, gy - 38, gw, Math.PI, 0);
+  c.lineTo(gx + gw, gy);
+  c.closePath();
+  c.fillStyle = css(hazed(VALE.wood, air, VALE.haze));
+  c.fill();
+  ink(c, 2, 0.8);
+  c.beginPath();
+  c.moveTo(gx, gy - 80);
+  c.lineTo(gx, gy);
+  ink(c, 1.6, 0.7);
+  // Pennants round the rim.
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (0.06 + (i / 6) * 0.88);
+    const px = x + Math.cos(a) * rx,
+      py = y + Math.sin(a) * ry;
+    c.beginPath();
+    c.moveTo(px, py);
+    c.lineTo(px, py - 46);
+    ink(c, 1.7, 0.75);
+    c.beginPath();
+    c.moveTo(px, py - 46);
+    c.quadraticCurveTo(px + 18, py - 44, px + 33, py - 36);
+    c.quadraticCurveTo(px + 18, py - 33, px, py - 27);
+    c.closePath();
+    c.fillStyle = css(i % 2 ? [255, 214, 91] : [78, 95, 136]);
+    c.fill();
+    ink(c, 1.3, 0.6);
+  }
+}
+
+function far(c: Ctx) {
+  skyDome(c);
+  wisps(c);
+  horizonBank(c);
+  farRange(c);
+  mesa(c, -60, W * 0.24, HY - 150, 13, 0.36);
+  mesa(c, W * 0.76, W + 70, HY - 165, 18, 0.34);
+  farPlain(c);
+  land(c);
+  road(c);
+  const r = rng(27);
+  // Pillarfoot's roofs behind it, and pines in stands, small from here.
+  for (const [k, y, seed] of [
+    [0.4, 62, 1],
+    [0.424, 54, 2],
+    [0.449, 66, 3],
+    [0.378, 74, 4],
+    [0.468, 58, 5],
+    [0.415, 82, 6],
+  ] as const)
+    cottage(c, W * k, HY + y, 30 + y * 0.14, seed, 0.3);
+  bowl(c);
+  const stand = (x: number, y: number, n: number, seed: number) => {
+    for (let i = 0; i < n; i++)
+      pineTree(
+        c,
+        x + (i - n / 2) * 34 * near(y) + r() * 12,
+        y + r() * 16,
+        (54 + r() * 30) * near(y) * 1.5,
+        seed + i,
+        clamp01(0.4 - (y - HY) / 700),
+      );
+  };
+  stand(W * 0.2, HY + 96, 7, 10);
+  stand(W * 0.29, HY + 178, 5, 30);
+  stand(W * 0.8, HY + 130, 8, 50);
+  stand(W * 0.74, HY + 236, 5, 70);
+  stand(W * 0.17, HY + 280, 6, 90);
+  bloom(c, 0, HY, W * 0.3, H * 0.3, VALE.sunGlow, 0.3);
+}
+
+const TOP = { w: 1900, h: 640 } as const;
+
+/** The capital: a great round slab seen a little from above, its shaft. */
+function columnTop(c: Ctx) {
+  const x = TOP.w / 2,
+    rx = 860,
+    ry = 92,
+    y = 118,
+    thick = 118;
+  // The fluted shaft below, going down out of the frame.
+  const shaft = 560;
+  c.beginPath();
+  c.moveTo(x - shaft, y + thick);
+  c.lineTo(x + shaft, y + thick);
+  c.lineTo(x + shaft * 1.02, TOP.h);
+  c.lineTo(x - shaft * 1.02, TOP.h);
+  c.closePath();
+  grain(c, { x: x - 600, y: y + thick, w: 1200, h: TOP.h }, 1.5, (tx, ty) => {
+    const u = (tx - x) / (shaft * 1.02);
+    const turn = Math.asin(Math.max(-1, Math.min(1, u)));
+    const flute = Math.cos(turn * 17);
+    let col = tone(VALE.stone, roundLight(u) * 0.95 + flute * 0.2);
+    col = tone(col, (fbm(tx / 28, ty / 40, 52, 3) - 0.5) * 0.36);
+    // The slab's shade across its top.
+    col = tone(col, -0.42 * clamp01(1 - (ty - y - thick - ry * 0.7) / 90));
+    col = mix(
+      col,
+      VALE.moss,
+      clamp01((fbm(tx / 60, ty / 80, 53, 3) - 0.6) * 5) * 0.45,
+    );
+    return [...col, 255];
+  });
+  for (const d of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(x + d * shaft, y + thick + 40);
+    c.lineTo(x + d * shaft * 1.02, TOP.h);
+    ink(c, 3, 0.85);
+  }
+  // The slab's side: carved with one band, chipped, mossed on the shady end.
+  const side = () => {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI);
+    c.lineTo(x - rx * 0.97, y + thick * 0.8);
+    c.ellipse(x, y + thick * 0.8, rx * 0.97, ry, 0, Math.PI, 0, true);
+    c.closePath();
+  };
+  side();
+  grain(c, { x: x - rx, y, w: rx * 2, h: thick + ry }, 1.5, (tx, ty) => {
+    const u = (tx - x) / rx;
+    const v = (ty - y - ry * Math.sqrt(Math.max(0, 1 - u * u))) / (thick * 0.8);
+    let col = tone(VALE.stone, roundLight(u) * 0.8 + 0.04);
+    if (v > 0.34 && v < 0.42) col = tone(col, -0.4);
+    else if (v >= 0.42 && v < 0.47) col = tone(col, 0.24);
+    if (v < 0.07) col = tone(col, 0.2);
+    col = tone(col, (fbm(tx / 34, ty / 22, 54, 4) - 0.5) * 0.42);
+    const damp = clamp01((fbm(tx / 70, ty / 40, 55, 3) - 0.56) * 6);
+    return [...mix(col, VALE.moss, damp * 0.6), 255];
+  });
+  side();
+  ink(c, 3, 0.85);
+  // Its top, worn, grass in the cracks.
+  c.beginPath();
+  c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  grain(c, { x: x - rx, y: y - ry, w: rx * 2, h: ry * 2 }, 1.5, (tx, ty) => {
+    let col = tone(VALE.stone, 0.24 - ((tx - x) / rx) * 0.12);
+    col = tone(col, (fbm(tx / 90, ty / 16, 56, 4) - 0.5) * 0.36);
+    col = tone(col, (valueNoise(tx / 2, ty / 2, 57) - 0.5) * 0.14);
+    const crack = 1 - Math.abs(2 * fbm(tx / 150, ty / 34, 58, 3) - 1);
+    if (crack > 0.975) col = mix(col, tone(VALE.stoneDeep, -0.1), 0.6);
+    return [...col, 255];
+  });
+  c.beginPath();
+  c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ink(c, 2.8, 0.8);
+  const r = rng(59);
+  for (let i = 0; i < 60; i++) {
+    // Tufts at its rim, away from their feet.
+    const a = (i % 2 ? 0 : Math.PI) + (r() - 0.5) * 1.3;
+    const gx = x + Math.cos(a) * rx * 0.96,
+      gy = y + Math.sin(a) * ry * 0.96,
+      len = 16 + r() * 24;
+    c.beginPath();
+    c.moveTo(gx, gy);
+    c.quadraticCurveTo(
+      gx + 2,
+      gy - len * 0.6,
+      gx + (r() - 0.35) * 20,
+      gy - len,
+    );
+    c.lineWidth = pen(5);
+    c.strokeStyle = css(tone(r() < 0.5 ? VALE.grassGreen : VALE.grass, -0.1));
+    c.lineCap = "round";
+    c.stroke();
+  }
+}
 
 export const HEIGHTS_SET = {
   id: "heights",
   pictures: {
-    "heights-far": big((c) => far(c, DUSK), true),
-    "heights-mid": big((c) => mid(c, DUSK)),
-    "heights-rail": {
-      ...RAIL_SIZE,
-      scale: DEN_SCALE,
-      paint: (c) => shipRail(c, DUSK),
-    },
-    "heights-deck": big((c) => shipDeck(c, DUSK)),
-    "heights-dock": big((c) => portDock(c, DUSK)),
-    // Sharper: panel 3 pans in on it.
-    "heights-perch": {
-      ...PERCH_BOX,
-      scale: 1.4,
-      paint: (c) => perch(c, DUSK),
-    },
-    "heights-bubble": { w: 60, h: 60, scale: 2, paint: sleepBubble },
-    "heights-sheep": {
-      ...STIR_BOX,
-      // Sharper: a small picture, seen at the camera's closest.
-      scale: 1.4,
-      paint: (c) =>
-        sheepCloud(
-          c,
-          STIR_BOX.w / 2,
-          STIR_BOX.h - 12,
-          STIRRER.size,
-          STIRRER.seed,
-          DUSK,
-        ),
-    },
+    "heights-far": { w: W, h: H, opaque: true, scale: DEN_SCALE, paint: far },
+    "column-top": { ...TOP, scale: DEN_SCALE, paint: columnTop },
   },
 } satisfies ScenerySet;

@@ -6,13 +6,20 @@
  */
 import { FRAME } from "../vale-frame";
 import {
+  RIM,
+  ROWS,
+  TALL_COLUMN,
+  WALL_FOOT,
+  WALL_TOP,
+  seatTop,
+} from "./arena-plan";
+import {
   blob,
   bloom,
   clamp01,
   css,
   fbm,
   grain,
-  hash01,
   ink,
   mix,
   rng,
@@ -22,20 +29,13 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { NIGHT_WASH, washOver } from "./night-wash";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { column, fallenDrum, masonryAt } from "./stonework";
 import { pebble, rock } from "./vale-props";
 
 const { w: W, h: H } = FRAME;
-/**
- * Heights: the rim of the seats, low enough that a caption stands on clear
- * sky, the wall's top, its foot on the sand.
- */
-const RIM = H * 0.2,
-  WALL_TOP = H * 0.37,
-  WALL_FOOT = H * 0.7;
-
 /** What one time of day does to the place. */
 interface ArenaLight {
   /** The sky, from the top down to the rim. */
@@ -76,17 +76,11 @@ const LIGHT = {
       [18, 26, 58],
       [52, 72, 120],
     ],
-    wash: [
-      [96, 122, 188],
-      [60, 78, 138],
-    ],
+    wash: NIGHT_WASH,
     dust: 0,
     stars: true,
   },
 } satisfies Record<string, ArenaLight>;
-
-/** Two hollows worn in the wall where a pair of horns leaned for weeks. */
-const WORN = [W * 0.468, W * 0.532] as const;
 
 /** The open sky, over the rim only (it has its own light, not the wash's). */
 function sky(c: Ctx, light: ArenaLight) {
@@ -110,13 +104,6 @@ function sky(c: Ctx, light: ArenaLight) {
   }
   c.restore();
 }
-
-const ROWS = 5;
-/** The top of a row of seats, the last one the rim: curving up at the sides. */
-const seatTop = (row: number) => (x: number) => {
-  const up = (WALL_TOP - RIM) * (row / (ROWS - 1));
-  return WALL_TOP - up - ((x / W - 0.5) * 2) ** 2 * (26 + up * 0.32);
-};
 
 /** Rows of stone seats behind the wall. */
 function seats(c: Ctx) {
@@ -180,15 +167,6 @@ function wall(c: Ctx) {
       const drip = valueNoise(x / 13, 3, 25);
       if (drip > 0.74)
         col = tone(col, -(drip - 0.74) * 0.9 * clamp01(1 - v * 1.25));
-      for (const wx of WORN) {
-        const d = Math.hypot((x - wx) / 62, (y - WALL_TOP - 178) / 50);
-        if (d < 1)
-          col = tone(
-            mix(col, tone(VALE.stone, 0.18), 0.5 * (1 - d)),
-            (y - WALL_TOP - 178) / 260 +
-              (hash01(Math.floor((x + y * 0.4) / 5), 3) - 0.5) * 0.22 * (1 - d),
-          );
-      }
       return [...col, 255];
     },
   );
@@ -342,7 +320,7 @@ function floor(c: Ctx) {
 
 /** What the fight knocked over, outside where the cast stands. */
 function ruins(c: Ctx) {
-  column(c, { x: W * 0.2, y: H * 0.8, h: 500, r: 62, seed: 31 });
+  column(c, TALL_COLUMN);
   column(c, {
     x: W * 0.285,
     y: H * 0.77,
@@ -358,24 +336,12 @@ function ruins(c: Ctx) {
   rock(c, W * 0.77, H * 0.9, 30, 37);
 }
 
-/** The time of day, over all of it. */
-function wash(c: Ctx, light: ArenaLight) {
-  c.save();
-  c.globalCompositeOperation = "multiply";
-  const g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, css(light.wash[0]));
-  g.addColorStop(1, css(light.wash[1]));
-  c.fillStyle = g;
-  c.fillRect(0, 0, W, H);
-  c.restore();
-}
-
 const place = (light: ArenaLight) => (c: Ctx) => {
   seats(c);
   wall(c);
   floor(c);
   ruins(c);
-  wash(c, light);
+  washOver(c, light.wash);
   sky(c, light);
   if (light.sun)
     bloom(c, W * 0.06, H * 0.2, W * 0.5, H * 0.75, light.sun.col, light.sun.a);

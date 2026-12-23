@@ -14,10 +14,10 @@
  *
  * The Encores' own numbers (`encore`, `encoreHealth`) hold the human-like
  * bot between 55% and 70% (scripts/balance/story-stages.ts, 22 Dec: before
- * with 72 games, now with 288 or more over four seeds):
+ * with 72 games, now with 216 or more, three or four seeds pooled):
  *
  * | T1  | T2       | T3  | T4       | T5       | T7       | T8  | S2       |
- * | 63% | 17 → 58% | 62% | 14 → 61% | 24 → 62% | 97 → 66% | 57% | 89 → 64% |
+ * | 64% | 17 → 59% | 62% | 14 → 62% | 24 → 62% | 97 → 67% | 58% | 89 → 66% |
  *
  * Its walking rewards (four side quests, the eight collectibles) and its
  * items (the Bestie title, the Stonewool frame, the stamp) come with the

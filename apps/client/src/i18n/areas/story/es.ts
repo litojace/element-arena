@@ -3,11 +3,9 @@ import type { Lines } from "../../define";
 import c1 from "./c1-es";
 import c7 from "./c7-es";
 import c6 from "./c6-es";
-import { storyC6Why } from "./c6-why";
 import c2 from "./c2-es";
 import c3 from "./c3-es";
 import c4 from "./c4-es";
-import { storyC1Why } from "./c1-why";
 import { storyC7Why } from "./c7-why";
 import type { story } from "./en";
 
@@ -15,11 +13,9 @@ const lines: Lines<typeof story> = {
   ...c1,
   ...c7,
   ...c6,
-  ...storyC6Why,
   ...c2,
   ...c3,
   ...c4,
-  ...storyC1Why,
   ...storyC7Why,
 
   "story.comic.label": "Historia",

@@ -46,7 +46,7 @@ export const CHAPTER_6_CANYON: Comic = {
       id: "brave",
       panels: [
         {
-          backdrop: "canyon",
+          backdrop: "sandstorm",
           width: 1,
           ms: 3500,
           camera: {
@@ -56,7 +56,7 @@ export const CHAPTER_6_CANYON: Comic = {
           },
           props: [
             {
-              picture: "canyon-rock",
+              picture: "sandstorm-rock",
               spot: { x: 91, bottom: 6, height: 26 },
             },
           ],
@@ -105,7 +105,7 @@ export const CHAPTER_6_CANYON: Comic = {
       after: "veryBrave",
       panels: [
         {
-          backdrop: "canyon",
+          backdrop: "sandstorm",
           width: 1,
           ms: 2200,
           camera: {
@@ -143,7 +143,7 @@ export const CHAPTER_6_CANYON: Comic = {
       after: "elevenTimes",
       panels: [
         {
-          backdrop: "canyon",
+          backdrop: "sandstorm",
           width: 1,
           ms: 2200,
           camera: {
@@ -164,6 +164,7 @@ export const CHAPTER_6_CANYON: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.canyon.twelve",
+              voice: "small",
               left: 4,
               right: 50,
               top: 7,
@@ -178,7 +179,7 @@ export const CHAPTER_6_CANYON: Comic = {
       id: "ember-rain",
       panels: [
         {
-          backdrop: "canyon",
+          backdrop: "sandstorm",
           width: 1,
           ms: 4600,
           camera: {
@@ -246,7 +247,7 @@ export const CHAPTER_6_CANYON: Comic = {
       id: "two-echoes",
       panels: [
         {
-          backdrop: "canyon",
+          backdrop: "sandstorm",
           width: 1,
           ms: 4600,
           camera: {

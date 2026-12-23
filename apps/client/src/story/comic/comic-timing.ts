@@ -7,6 +7,7 @@
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import { BACKDROPS } from "./backdrops";
+import { panelCaption } from "./comic-caption";
 import type {
   ActorLeg,
   CameraShot,
@@ -37,6 +38,20 @@ export const cameraOf = (panel: ComicPanel) => panel.camera ?? DEFAULT_CAMERA;
 export const shotCovers = (s: CameraShot) =>
   s.zoom >= 1 + (2 * Math.max(Math.abs(s.x), Math.abs(s.y))) / 100 - 1e-9;
 
+/**
+ * Where a point of the picture (px from the panel's top left, before the
+ * camera) shows on a panel of `width` by `height` px at `shot`: the camera
+ * zooms about the panel's middle, then slides (story.css, .sc-shot).
+ */
+export const throughCamera = (
+  point: { x: number; y: number },
+  { width, height }: { width: number; height: number },
+  shot: CameraShot,
+) => ({
+  x: width / 2 + (point.x - width / 2) * shot.zoom + (shot.x / 100) * width,
+  y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
+});
+
 /** Ease out: quick start, gentle landing. */
 export const easeOut = (k: number) =>
   1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
@@ -57,8 +72,8 @@ export function panelMs(panel: ComicPanel, words: (key: string) => string) {
   const ends = [panel.ms];
   for (const b of panel.bubbles ?? [])
     ends.push((b.at ?? 0) + readingMs(words(b.line)));
-  if (panel.caption)
-    ends.push((panel.captionAt ?? 0) + readingMs(words(panel.caption)));
+  const caption = panelCaption(panel, words);
+  if (caption) ends.push((panel.captionAt ?? 0) + readingMs(caption.text));
   for (const { line, at } of panel.captionThen ?? [])
     ends.push(at + readingMs(words(line)));
   return Math.max(...ends);
@@ -91,14 +106,23 @@ export function motionEnds(panel: ComicPanel) {
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
+    for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
-  for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
-  if (panel.caption) ends.push((panel.captionAt ?? 0) + 300);
+  for (const b of panel.bubbles ?? [])
+    ends.push((b.until ?? b.at ?? 0) + BUBBLE_MS);
+  if (panel.caption || panel.nextChapter)
+    ends.push((panel.captionAt ?? 0) + 300);
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
   return Math.max(...ends);
 }
+
+/** How long a bubble takes to come in, ms (story.css; motionEnds). */
+const BUBBLE_MS = 340;
+/** When the last of the panel's bubbles is up, ms. */
+export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
+  Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
 
 /** A figure this high up (percent of the panel) has half its shadow left. */
 const SHADE_HALF_UP = 14;
@@ -127,6 +151,23 @@ export interface ActorFrame {
   asleep: boolean;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
+  /** How far down it is, bearing something up, 0 to 1 (ComicActor.bears). */
+  bears?: number;
+}
+
+/** How long looking up from what it bears, or going back down, takes, ms. */
+const BOW_MS = 420;
+
+/** How far down an actor is under what it bears at `ms`, 0 (up) to 1. */
+export function bearsAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.bears) return undefined;
+  let up = 0;
+  for (const lift of a.bears.lifts ?? []) {
+    const since = (ms - lift.at) / BOW_MS,
+      left = (lift.at + lift.ms + BOW_MS - ms) / BOW_MS;
+    up = Math.max(up, Math.min(1, since, left));
+  }
+  return 1 - up * up * (3 - 2 * up);
 }
 
 /** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
@@ -172,7 +213,7 @@ export function facingAt(a: ComicActor, ms: number): Facing {
 export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
 /** How see-through an Echo is. */
-export const ECHO_ALPHA = 0.58;
+export const ECHO_ALPHA = 0.65;
 /** How dark a silhouette lies on its wall. */
 const SILHOUETTE_ALPHA = 0.66;
 
@@ -257,6 +298,7 @@ export function actorFrame(
     mood: moodAt(a, ms),
     asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
+    bears: bearsAt(a, still ? Infinity : ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =

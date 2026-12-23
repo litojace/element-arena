@@ -28,8 +28,10 @@ import { SHALLOWS_NIGHT_SET } from "./shallows-night";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
 import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { ARENA_SET } from "./arena";
+import { BELONGINGS_SET } from "./belongings";
+import { BOARD_SET } from "./board";
 import { CAMP_SET } from "./camp";
-import { CANYON_SET } from "./canyon";
+import { SANDSTORM_SET } from "./sandstorm";
 import { CLIMB_SET } from "./climb";
 import { COLUMNS_SET } from "./columns";
 import { HEARTHHOLLOW_SET } from "./hearthhollow";
@@ -47,6 +49,16 @@ import { MAP_NIGHT_SET } from "./map-night";
 import { SPLIT_GUTTER_SET } from "./split-gutter";
 import { PEAKS_SET } from "./peaks";
 import { SKY_TERRACE_SET } from "./sky-terrace";
+import { CANYON_SET } from "./canyon";
+import { CARD_SET } from "./card";
+import { CROWD_SET } from "./crowd";
+import { DUSK_WELL_SET } from "./dusk-well";
+import { GATE_SET } from "./gate";
+import { HOLES_SET } from "./holes";
+import { PEBBLES_SET } from "./pebbles";
+import { RUBBLE_SET } from "./rubble";
+import { SHUTTERS_SET } from "./shutters";
+import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
 import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
@@ -99,7 +111,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   HEARTHHOLLOW_SKY_SET,
   HIGH_STEPS_SET,
   CLIMB_SET,
-  CANYON_SET,
+  SANDSTORM_SET,
   SKY_TERRACE_SET,
   WISH_WALL_SET,
   FESTIVAL_THINGS_SET,
@@ -107,5 +119,17 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   KIOSK_SET,
   STORM_TWINS_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
+  BELONGINGS_SET,
+  BOARD_SET,
+  CANYON_SET,
+  CARD_SET,
+  CROWD_SET,
+  DUSK_WELL_SET,
+  GATE_SET,
+  HOLES_SET,
   HUM_SET,
+  PEBBLES_SET,
+  RUBBLE_SET,
+  SHUTTERS_SET,
+  SPIRE_VIEW_SET,
 ];

@@ -11,18 +11,21 @@ import { PLAIN_BACKDROPS } from "./plain";
 import { SWITCHYARD_BACKDROPS } from "./switchyard";
 import { ARENA_BACKDROPS } from "./arena";
 import { CAMP_BACKDROPS } from "./camp";
-import { CANYON_BACKDROPS } from "./canyon";
+import { SANDSTORM_BACKDROPS } from "./sandstorm";
 import { COLUMNS_BACKDROPS } from "./columns";
 import { HEARTHHOLLOW_BACKDROPS } from "./hearthhollow";
 import { HIGH_STEPS_BACKDROPS } from "./high-steps";
 import { GARDENS_BACKDROPS } from "./gardens";
+import { CANYON_BACKDROPS } from "./canyon";
+import { GATE_BACKDROPS } from "./gate";
+import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { HUM_BACKDROPS } from "./hum";
-import { SHALLOWS_BACKDROPS } from "./shallows";
-import { SQUARE_BACKDROPS } from "./square";
-import { HEIGHTS_BACKDROPS } from "./heights";
 import { PEAKS_BACKDROPS } from "./peaks";
 import { SKY_TERRACE_BACKDROPS } from "./sky-terrace";
+import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
+import { SQUARE_BACKDROPS } from "./square";
+import { SHALLOWS_BACKDROPS } from "./shallows";
 import { VALE_BACKDROPS } from "./vale";
 import { WELL_BACKDROPS } from "./well";
 import { WISH_WALL_BACKDROPS } from "./wish-wall";
@@ -40,7 +43,7 @@ export const BACKDROP_FILES = [
   SHALLOWS_BACKDROPS,
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
-  CANYON_BACKDROPS,
+  SANDSTORM_BACKDROPS,
   COLUMNS_BACKDROPS,
   HEARTHHOLLOW_BACKDROPS,
   HIGH_STEPS_BACKDROPS,
@@ -51,23 +54,29 @@ export const BACKDROP_FILES = [
   PEAKS_BACKDROPS,
   SKY_TERRACE_BACKDROPS,
   GARDENS_BACKDROPS,
+  CANYON_BACKDROPS,
+  GATE_BACKDROPS,
+  SPIRE_VIEW_BACKDROPS,
   WISH_WALL_BACKDROPS,
 ] as const;
 
 const ALL = {
   ...ARENA_BACKDROPS,
   ...CAMP_BACKDROPS,
-  ...CANYON_BACKDROPS,
+  ...SANDSTORM_BACKDROPS,
   ...COLUMNS_BACKDROPS,
   ...HEARTHHOLLOW_BACKDROPS,
   ...HIGH_STEPS_BACKDROPS,
   ...GARDENS_BACKDROPS,
+  ...CANYON_BACKDROPS,
+  ...GATE_BACKDROPS,
   ...HEIGHTS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
   ...HUM_BACKDROPS,
   ...PEAKS_BACKDROPS,
   ...PLAIN_BACKDROPS,
   ...SKY_TERRACE_BACKDROPS,
+  ...SPIRE_VIEW_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
   ...COILWORKS_BACKDROPS,

@@ -13,6 +13,7 @@ import type { Mood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 import type { Room } from "../still-sheet";
+import type { Carried } from "./carried";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -27,6 +28,8 @@ export interface RigFrame {
   crest?: number;
   /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
   wide?: number;
+  /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
+  bears?: number;
   /** Its eyes closed in sleep (champions and pets). */
   asleep?: boolean;
 }
@@ -78,6 +81,14 @@ export type RigMaker = (
   order: PoseOrder,
 ) => ComicRig;
 
+/** A box on a figure, in shares of its width and height from its top left. */
+export interface FaceSpot {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 export interface Guest {
   /**
    * Its name on its bubbles: a proper name, the same in every language, or
@@ -86,8 +97,22 @@ export interface Guest {
   name: string | { line: MessageKey };
   /** The element whose colour its name tag takes (lowercase, --el-*). */
   element: string;
+  /**
+   * Where its face is, seen from the front and looking left, when that
+   * isn't at its top: a bubble's tail goes there (bubbles/panel-map.ts).
+   */
+  face?: { front: FaceSpot; side: FaceSpot };
+  /** A thing, with no face to keep clear (the Storm Twins' ribbon). */
+  faceless?: true;
+  /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
+  keeper?: true;
   /** How much wider than a champion it stands, for its shadow on the ground. */
   girth?: number;
+  /**
+   * How far behind the middle of its picture its feet are from the side, as
+   * a share of its shadow's width: a long neck and head reach out ahead.
+   */
+  feetBehind?: number;
   /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
    * a long shadow.
@@ -95,6 +120,8 @@ export interface Guest {
   room?: Partial<Room>;
   /** The painted pictures it always has with it (carried.ts). */
   pictures?: readonly string[];
+  /** What it carries, and where on it (carried.ts). */
+  carries?: readonly Carried[];
   /** Fetch and paint its art, before the comic opens. */
   prepare(): Promise<RigMaker>;
 }

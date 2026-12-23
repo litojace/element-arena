@@ -46,8 +46,18 @@ const LINE_MS = 1800;
  * too); what moves it in its panel, and the "You" tag, go.
  */
 function ended(actor: ComicActor): ComicActor {
-  const { beats, holds, moods, walkIn, rise, fall, tag, crest, ...rest } =
-    actor;
+  const {
+    beats,
+    holds,
+    moods,
+    walkIn,
+    rise,
+    fall,
+    tag,
+    crest,
+    bears,
+    ...rest
+  } = actor;
   const { dashOff, begins, legs, turns, comes, leaves, asleep, ...stays } =
     rest;
   const { x, up } = wayAt(actor, Infinity);
@@ -60,6 +70,7 @@ function ended(actor: ComicActor): ComicActor {
     spot: { ...spot, x: spot.x + x, bottom: spot.bottom + up },
     asleep: asleep && true,
     crest: crest && { lean: crest.lean },
+    bears: bears && {},
   };
 }
 

@@ -22,7 +22,7 @@ export const CHAPTER_6_TERRACE: Comic = {
           width: 1,
           ms: 4500,
           camera: {
-            from: { x: 0, y: 6, zoom: 1.26 },
+            from: { x: 0, y: -9, zoom: 1.26 },
             to: { x: 0, y: 1, zoom: 1.03 },
             ms: 1500,
           },
@@ -356,7 +356,7 @@ export const CHAPTER_6_TERRACE: Comic = {
           width: 1,
           ms: 4600,
           camera: {
-            from: { x: 0, y: 2, zoom: 1.12 },
+            from: { x: 0, y: -3, zoom: 1.12 },
             to: { x: 0, y: 0, zoom: 1.02 },
             ms: 7600,
           },

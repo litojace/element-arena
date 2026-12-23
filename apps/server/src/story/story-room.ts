@@ -123,6 +123,7 @@ export function seatStory(
         selfRevive: true,
         health: 1,
         rites: false,
+        rolls: plan.rolls,
         companions: run.allyIds,
       };
     return run;

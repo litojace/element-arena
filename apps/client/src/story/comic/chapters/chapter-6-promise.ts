@@ -5,7 +5,9 @@
  * sky to the north starts an argument.
  */
 import { KEEPER_NOTES } from "../cues/notes";
+import { nextChapterPage } from "../comic-caption";
 import type { Comic } from "../comic-types";
+import { noteBack } from "../hum-so-far";
 import { looksUp, wish } from "./chapter-6-night";
 
 export const CHAPTER_6_PROMISE: Comic = {
@@ -108,6 +110,7 @@ export const CHAPTER_6_PROMISE: Comic = {
         },
       ],
     },
+    noteBack({ tuned: 6, line: "story.ch6.noteBack" }),
     {
       // Panel 17a · in the dark · 4.5 s: it heard. It doesn't try the note.
       id: "in-the-dark",
@@ -207,6 +210,7 @@ export const CHAPTER_6_PROMISE: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.festival.dontLetThem",
+              voice: "whisper",
               left: 60,
               right: 4,
               top: 26,
@@ -350,7 +354,7 @@ export const CHAPTER_6_PROMISE: Comic = {
           width: 1,
           ms: 6800,
           camera: {
-            from: { x: 0, y: 1, zoom: 1.12 },
+            from: { x: 0, y: -3, zoom: 1.12 },
             to: { x: 0, y: 0, zoom: 1.04 },
             ms: 6800,
           },
@@ -426,32 +430,25 @@ export const CHAPTER_6_PROMISE: Comic = {
         },
       ],
     },
-    {
-      // What comes next: chapter 7's Keepers, only their shape.
-      id: "next",
-      panels: [
+    // What comes next: chapter 7's Keepers, only their shape.
+    nextChapterPage(7, {
+      backdrop: "close",
+      element: "electric",
+      width: 1,
+      ms: 2500,
+      cues: [{ at: 200, cue: "grumble", volume: 0.6 }],
+      camera: {
+        from: { x: 0, y: 0, zoom: 1.02 },
+        to: { x: 0, y: 0, zoom: 1.08 },
+        ms: 2500,
+      },
+      props: [
         {
-          backdrop: "close",
-          element: "electric",
-          width: 1,
-          ms: 2500,
-          cues: [{ at: 200, cue: "grumble", volume: 0.6 }],
-          camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.08 },
-            ms: 2500,
-          },
-          props: [
-            {
-              picture: "storm-twins-shape",
-              spot: { x: 50, bottom: 5, height: 76 },
-            },
-          ],
-          actors: [],
-          caption: "story.ch6.festival.next",
-          captionAt: 500,
+          picture: "storm-twins-shape",
+          spot: { x: 50, bottom: 5, height: 76 },
         },
       ],
-    },
+      actors: [],
+    }),
   ],
 };

@@ -18,6 +18,15 @@ export const storyC6 = {
   // Its name, over every page.
   "story.ch6.kicker": "Chapter 6",
   "story.ch6.title": "Come Down",
+  // Each stage's own, at the end of its briefing's first line (stage-label.ts).
+  "story.name.c6-t1": "Sorry, Sorry",
+  "story.name.c6-t2": "Ember Rain",
+  "story.name.c6-t4": "Embers Home",
+  "story.name.c6-t5": "The Brazier's Ring",
+  "story.name.c6-t7": "Ember Dive at the Stair",
+  "story.name.c6-t8": "Come Down",
+  "story.name.c6-s1": "Unsent Wishes",
+  "story.name.c6-s2": "Forty-Seven Chestnuts",
   // Each later comic's own, in the Notebook and over its pages.
   "story.ch6.wishesSafe.title": "Not One Crease",
   "story.ch6.fortySeven.title": "Forty-Seven",
@@ -264,6 +273,7 @@ export const storyC6 = {
   "story.ch6.festival.note": "LA~",
   "story.ch6.festival.rideHome":
     "Then Lumiwick carried every wish up. All the way up.",
+  "story.ch6.noteBack": "LA's Keeper is back in tune. Six so far. One to go.",
   "story.ch6.festival.goingToFindIt":
     "Cindrake and the others are going to find the wrong note, you know.",
   "story.ch6.festival.dontLetThem": "Don't let them snuff it.",
@@ -273,7 +283,6 @@ export const storyC6 = {
     "Trouble up north! Go on ahead. We'll catch up!",
   "story.ch6.festival.whoHolds": "But who'll hold the string?",
   "story.ch6.festival.allOfUs": "We will. All of us. Go be brave, little one.",
-  "story.ch6.festival.next": "Chapter 7 · Two Hearts, One Storm · Coming soon",
   // The Keeper's phase, "A Place to Land": its bar's title, and the lines the
   // room sends (packages/shared/src/story/lines/c6.ts).
   "story.keeper.flickering": "{title} · FLICKERING",
@@ -285,4 +294,28 @@ export const storyC6 = {
   "story.line.c6IntoTheWind": "Cindrake: Walk INTO the wind! Trust me.",
   "story.line.c6Again": "Cindrake: Again. I'm not even warm yet.",
   "story.line.c6Lands": "Lumiwick lands.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c6-t1": "Say hi to Pyranda with a tussle. It's already sorry.",
+  "story.why.c6-t2":
+    "Two Echoes are playing in the ember rain. Clear them out.",
+  "story.why.c6-t4":
+    "Carry five embers to a cold hearth. Echoes want them too.",
+  "story.why.c6-t5":
+    "Hold the one warm spot till the wax melts. It only fits one.",
+  "story.why.c6-t7":
+    "Cindrake's own Echo blocks the stairs. It learned to dive.",
+  "story.why.c6-t8":
+    "Light the braziers, so Lumiwick has somewhere warm to land.",
+  "story.why.c6-s1":
+    "Take the wishes down for Granny Maple. Echoes love the glow.",
+  "story.why.c6-s2":
+    "Get the forty-seventh chestnut back from three Pyranda Echoes.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "Wear Lumiwick down. When it flies up out of reach, hold one brazier's ring till it lands.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c6.one":
+    "Lumiwick hid in the sky so it wouldn't go out. Now it has somewhere to land.",
+  "story.sofar.c6.two":
+    "The wrong note hides right below where you started. Lumiwick told only you.",
 };

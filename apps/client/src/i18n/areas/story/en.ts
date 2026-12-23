@@ -16,23 +16,19 @@
  */
 import { storyC1 } from "./c1-en";
 import { storyC6 } from "./c6-en";
-import { storyC6Why } from "./c6-why";
 import { storyC2 } from "./c2-en";
 import { storyC3 } from "./c3-en";
 import { storyC7 } from "./c7-en";
 import { storyC4 } from "./c4-en";
-import { storyC1Why } from "./c1-why";
 import { storyC7Why } from "./c7-why";
 
 export const story = {
   ...storyC1,
   ...storyC6,
-  ...storyC6Why,
   ...storyC2,
   ...storyC3,
   ...storyC7,
   ...storyC4,
-  ...storyC1Why,
   ...storyC7Why,
 
   "story.comic.label": "Story",

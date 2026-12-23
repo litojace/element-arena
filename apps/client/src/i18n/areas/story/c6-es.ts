@@ -5,6 +5,14 @@ import type { storyC6 } from "./c6-en";
 const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "Capítulo 6",
   "story.ch6.title": "Ven, baja",
+  "story.name.c6-t1": "Perdón, perdón",
+  "story.name.c6-t2": "Lluvia de brasas",
+  "story.name.c6-t4": "Brasas a casa",
+  "story.name.c6-t5": "El círculo del brasero",
+  "story.name.c6-t7": "Picado de brasas en la escalera",
+  "story.name.c6-t8": "Ven, baja",
+  "story.name.c6-s1": "Deseos sin enviar",
+  "story.name.c6-s2": "Cuarenta y siete castañas",
   "story.ch6.wishesSafe.title": "Ni una arruga",
   "story.ch6.fortySeven.title": "Cuarenta y siete",
   "story.ch6.oldRing.title": "El viejo círculo de fuego",
@@ -249,6 +257,8 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.note": "LA~",
   "story.ch6.festival.rideHome":
     "Y Lumiwick subió todos los deseos. Hasta lo más alto.",
+  "story.ch6.noteBack":
+    "El Guardián del LA volvió a afinar. Van seis. Falta uno.",
   "story.ch6.festival.goingToFindIt":
     "Cindrake y el resto van a encontrar la nota equivocada. Tarde o temprano.",
   "story.ch6.festival.dontLetThem": "No dejes que la apaguen.",
@@ -258,8 +268,6 @@ const lines: Lines<typeof storyC6> = {
     "¡Hay problemas al norte! Adelántense. ¡Yo voy detrás!",
   "story.ch6.festival.whoHolds": "¿Pero quién va a sujetar la cuerda?",
   "story.ch6.festival.allOfUs": "Nosotros. Todos. Ve a ser valiente, mi vida.",
-  "story.ch6.festival.next":
-    "Capítulo 7 · Dos corazones, una tormenta · Muy pronto",
   "story.keeper.flickering": "{title} · PARPADEA",
   "story.line.c6Delivery": "Pyranda: ¡Entrega especial! ¡Perdón!",
   "story.line.c6Lit": "Cindrake: ¿El brasero? Encendido. Obvio.",
@@ -268,5 +276,30 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6IntoTheWind": "Cindrake: ¡Camina CONTRA el viento! Hazme caso.",
   "story.line.c6Again": "Cindrake: Otra vez. Ni he entrado en calor.",
   "story.line.c6Lands": "Lumiwick aterriza.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c6-t1":
+    "Saluda a Pyranda con un amistoso. Ya está pidiendo perdón.",
+  "story.why.c6-t2":
+    "Dos Ecos juegan bajo la lluvia de brasas. Sácalos de ahí.",
+  "story.why.c6-t4":
+    "Lleva cinco brasas al fogón frío. Los Ecos también las quieren.",
+  "story.why.c6-t5":
+    "Aguanta en el lugar tibio y derrite la cera. No cabe nadie más.",
+  "story.why.c6-t7":
+    "El Eco de Cindrake tapa la escalera. Aprendió a caer en picada.",
+  "story.why.c6-t8":
+    "Prende los braseros: un lugar tibio para que Lumiwick aterrice.",
+  "story.why.c6-s1":
+    "Baja los deseos con la abuela Maple. Su brillo atrae a los Ecos.",
+  "story.why.c6-s2":
+    "Recupera la castaña número 47. La tienen tres Ecos de Pyranda.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "Cansa a Lumiwick. Cuando vuele alto, aguanta en el círculo de un brasero hasta que baje.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c6.one":
+    "Lumiwick se escondió en el cielo para no apagarse. Ya tiene dónde aterrizar.",
+  "story.sofar.c6.two":
+    "La nota equivocada está justo debajo de donde empezaste. Solo te lo dijo a ti.",
 };
 export default lines;

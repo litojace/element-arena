@@ -1,10 +1,10 @@
 /**
- * Pillarfoot's dry well, seen from over its rim (chapter 1, panels 8 and
- * 16). `well-dry`: its shaft of old stones going down to a dry bed, where
- * Acorn sits; `well-full`: the same well the next morning, brimming with
- * seawater. In front of the cast, as a picture of its own: the dry well's
- * lip (`well-dry-lip`: Acorn is at the bottom of the shaft), or the whole
- * brimming well (`well-full-lip`: they stand behind it, leaning over). Also
+ * Pillarfoot's well, seen from over its rim (chapter 1, panels 8 and 16),
+ * from the same place both times. `well-dry`: its shaft of old stones going
+ * down into the dark, to a dry bed; `well-full`: the same well the next
+ * morning, brimming with seawater. Who leans over it stands behind it, so
+ * the well is also a picture of its own in front of the cast
+ * (`well-dry-lip`, `well-full-lip`). Also
  * `well-bucket`, dripping on its rope, and `well-bubble`, the royal
  * bubble with a scroll in it. The scroll is blank: its words are lettered
  * over it in the player's language (docs/scenery-style.md, 5).
@@ -30,6 +30,7 @@ import {
   type RGB,
 } from "./brush";
 import { timber } from "./camp-props";
+import { NIGHT_WASH, washOver } from "./night-wash";
 import { VALE } from "./palette";
 import { SEA, bubbleFilm, bubbleShine, royalSeal } from "./royal-letter";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
@@ -53,18 +54,23 @@ interface WellView {
   bed: Oval;
   /** How wide the lip's stones are on screen. */
   lip: number;
+  /** Seawater in it, to the brim. */
+  wet: boolean;
 }
 
+/** Low in the frame: its far rim leaves room for who leans over it. */
+const MOUTH: Oval = { y: H * 0.9, rx: 1010, ry: 340 };
 const DRY: WellView = {
-  mouth: { y: H * 0.5, rx: 930, ry: 452 },
-  bed: { y: H * 0.66, rx: 440, ry: 196 },
-  lip: 150,
+  mouth: MOUTH,
+  bed: { y: H * 0.93, rx: 400, ry: 128 },
+  lip: 130,
+  wet: false,
 };
 const FULL: WellView = {
-  // Low in the frame: its far rim leaves room for who leans over it.
-  mouth: { y: H * 0.9, rx: 1010, ry: 340 },
+  mouth: MOUTH,
   bed: { y: H * 0.925, rx: 985, ry: 325 },
   lip: 130,
+  wet: true,
 };
 
 const oval = (c: Ctx, o: Oval, grow = 0) =>
@@ -74,8 +80,13 @@ const oval = (c: Ctx, o: Oval, grow = 0) =>
 const reach = (o: Oval, x: number, y: number) =>
   Math.hypot((x - CX) / o.rx, (y - o.y) / o.ry);
 
-/** The square's worn ground round the well: cobbles sunk in grass. */
+/**
+ * The square's worn ground round the well: cobbles sunk in grass. Farther
+ * off, up the frame, the light flattens it and its joints fade, so a caption
+ * reads there.
+ */
 function ground(c: Ctx) {
+  const base = mix(VALE.stone, VALE.road, 0.35);
   c.beginPath();
   c.rect(0, 0, W, H);
   grain(c, { x: 0, y: 0, w: W, h: H }, 2, (x, y) => {
@@ -83,12 +94,13 @@ function ground(c: Ctx) {
       course: 74,
       block: 96,
       seed: 61,
-      base: mix(VALE.stone, VALE.road, 0.35),
+      base,
       moss: 0.45,
     });
     const grass = grassAt(x, y, 62, 17, 0);
     const over = clamp01((fbm(x / 210, y / 130, 63, 3) - 0.43) * 6);
-    return [...mix(stones, grass, over), 255];
+    const far = clamp01(1.45 - y / (H * 0.2)) * 0.72;
+    return [...mix(mix(stones, grass, over), tone(base, 0.18), far), 255];
   });
   const r = rng(64);
   for (let i = 0; i < 70; i++)
@@ -96,8 +108,8 @@ function ground(c: Ctx) {
 }
 
 /** The shaft between the mouth and the bed, course under course. */
-function shaft(c: Ctx, view: WellView, wet: boolean) {
-  const { mouth, bed } = view;
+function shaft(c: Ctx, view: WellView) {
+  const { mouth, bed, wet } = view;
   const at = (t: number): Oval => ({
     y: mouth.y + (bed.y - mouth.y) * t,
     rx: mouth.rx + (bed.rx - mouth.rx) * t,
@@ -145,12 +157,10 @@ function shaft(c: Ctx, view: WellView, wet: boolean) {
       );
       const each = (seen * course) / ((mouth.rx / bed.rx - 1) * 620);
       col = mix(tone(base, -0.12), col, clamp01((each - 15) / 15));
-      // The morning sun reaches down its east side; the west is in shade.
-      // So is the far wall, under its own rim (a caption lies on it).
-      const down = Math.sin(a);
-      const far = down < 0 && !wet ? -0.5 * Math.sqrt(-down) : down * 0.1;
-      const lit = Math.cos(a) * 0.2 + far;
-      col = tone(col, lit * (1 - t * 0.6) - t * (wet ? 0.1 : 0.5));
+      // The morning sun reaches down its east side; the west is in shade,
+      // and the dry shaft is lost in the dark on its way down.
+      const lit = Math.cos(a) * 0.2 + Math.sin(a) * 0.1;
+      col = tone(col, lit * (1 - t * 0.6) - t * (wet ? 0.1 : 0.78));
       return [...col, 255];
     },
   );
@@ -182,7 +192,7 @@ function plates(x: number, y: number, seed: number) {
   return { edge: next - near, plate };
 }
 
-/** The dry bed: cracked mud, pebbles, a few leaves, light falling on it. */
+/** The dry bed: cracked mud, pebbles, a few leaves, in the shaft's dark. */
 function dryBed(c: Ctx, o: Oval) {
   c.beginPath();
   oval(c, o, 4);
@@ -201,7 +211,7 @@ function dryBed(c: Ctx, o: Oval) {
       else if (edge < gap + 0.07) col = tone(col, 0.1);
       col = tone(col, (valueNoise(x / 2, y / 2, 70) - 0.5) * 0.16);
       const d = reach(o, x, y);
-      return [...tone(col, 0.08 - clamp01(d - 0.35) * 0.6), 255];
+      return [...tone(col, -0.2 - clamp01(d - 0.3) * 0.5), 255];
     },
   );
   const r = rng(71);
@@ -230,8 +240,11 @@ function dryBed(c: Ctx, o: Oval) {
     c.fill();
     ink(c, 1.2, 0.6);
     c.restore();
-  }
-  bloom(c, CX, o.y, o.rx * 0.9, o.ry * 1.1, VALE.sunCore, 0.34);
+  } // The dark lies on the pebbles and leaves too.
+  c.beginPath();
+  oval(c, o, 4);
+  c.fillStyle = "rgba(38, 24, 24, .4)";
+  c.fill();
 }
 
 /** Seawater to the brim: light in a net on it, foam where it laps stone. */
@@ -281,12 +294,18 @@ function sea(c: Ctx, o: Oval) {
   }
 }
 
+/** What the well holds: its shaft, and the sea or the dry bed in it. */
+function inside(c: Ctx, view: WellView) {
+  shaft(c, view);
+  if (view.wet) sea(c, view.bed);
+  else dryBed(c, view.bed);
+}
+
 /** The whole well, its lip round its brim, in front of who stands behind. */
-const brimming = (view: WellView) => {
+const wellInFront = (view: WellView) => {
   const stones = lip(view);
   return (c: Ctx) => {
-    shaft(c, view, true);
-    sea(c, view.bed);
+    inside(c, view);
     stones(c);
   };
 };
@@ -338,7 +357,7 @@ function lip(view: WellView) {
   };
 }
 
-const wholeWell = (view: WellView, wet: boolean) => (c: Ctx) => {
+const wellInPlace = (view: WellView) => (c: Ctx) => {
   ground(c);
   castShade(c, (g) => {
     g.beginPath();
@@ -353,9 +372,27 @@ const wholeWell = (view: WellView, wet: boolean) => (c: Ctx) => {
     );
     g.fill();
   });
-  shaft(c, view, wet);
-  if (wet) sea(c, view.bed);
-  else dryBed(c, view.bed);
+  inside(c, view);
+};
+
+/** The brimming well by night, the moon lying on its water. */
+const wellByNight = (c: Ctx) => {
+  wellInPlace(FULL)(c);
+  washOver(c, NIGHT_WASH);
+};
+const lipByNight = (c: Ctx) => {
+  wellInFront(FULL)(c);
+  c.save();
+  c.beginPath();
+  oval(c, FULL.mouth, FULL.lip);
+  c.clip();
+  washOver(c, NIGHT_WASH);
+  c.beginPath();
+  oval(c, FULL.bed);
+  c.clip();
+  bloom(c, CX + 210, H * 0.75, 330, 120, [206, 226, 255], 0.5);
+  blob(c, CX + 210, H * 0.75, 74, 26, [244, 248, 255], 0.9);
+  c.restore();
 };
 
 const BUBBLE = { w: 640, h: 560 } as const;
@@ -550,10 +587,12 @@ const big = { w: W, h: H, scale: DEN_SCALE } as const;
 export const WELL_SET = {
   id: "well",
   pictures: {
-    "well-dry": { ...big, opaque: true, paint: wholeWell(DRY, false) },
-    "well-dry-lip": { ...big, paint: lip(DRY) },
-    "well-full": { ...big, opaque: true, paint: wholeWell(FULL, true) },
-    "well-full-lip": { ...big, paint: brimming(FULL) },
+    "well-dry": { ...big, opaque: true, paint: wellInPlace(DRY) },
+    "well-dry-lip": { ...big, paint: wellInFront(DRY) },
+    "well-full": { ...big, opaque: true, paint: wellInPlace(FULL) },
+    "well-full-lip": { ...big, paint: wellInFront(FULL) },
+    "well-night": { ...big, opaque: true, paint: wellByNight },
+    "well-night-lip": { ...big, paint: lipByNight },
     "well-bubble": { ...BUBBLE, scale: DEN_SCALE, paint: bubble },
     "well-bucket": { ...BUCKET, scale: DEN_SCALE, paint: bucket },
   },
