@@ -103,9 +103,10 @@ function stage(entrance: string, flags: Partial<AnimationPose> = {}) {
 
 /** An entrance of particles alone: the drawn scenes burst none. */
 const BURSTS = "candy-entrance";
+const BURSTING = [BURSTS, "rainbow-entrance"];
 
 describe("a replayed entrance bursts again", () => {
-  for (const entrance of [BURSTS, "rainbow-entrance"])
+  for (const entrance of BURSTING)
     it(entrance, () => {
       const s = stage(entrance);
       s.play(32);
@@ -146,7 +147,7 @@ describe("a replayed entrance bursts again", () => {
 // story comic's silhouette (none of the skin's effects). Merged, git saw no
 // conflict, and every fighter at Low lost its entrance (22 Dec 2026).
 describe("an entrance at Low", () => {
-  for (const entrance of ["portal-entrance", "rainbow-entrance"])
+  for (const entrance of BURSTING)
     it(`${entrance} still bursts; a silhouette's doesn't`, () => {
       const low = stage(entrance, { plain: true });
       low.play(32);
