@@ -141,7 +141,7 @@ const lines: Lines<typeof storyC5> = {
     "Mình cũng đi gặp Prismell. Mình muốn biết ai sẽ cùng mình vào đó.",
   "story.ch5.court.duelMe":
     "Vậy đấu với mình đi. Theo kiểu của mình. Từ thật xa.",
-  "story.ch5.shade.title": "Ngày Nào Cũng Đánh Bóng",
+  "story.ch5.shade.title": "Đánh Bóng Mỗi Ngày",
   "story.ch5.shade.letsSayIWon":
     "Coi như mình thắng nha. …Không hả? Thôi được, bạn thắng. Đừng kể Gilt nghe.",
   "story.ch5.shade.polishedDaily":

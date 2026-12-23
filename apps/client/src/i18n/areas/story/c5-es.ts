@@ -158,7 +158,7 @@ const lines: Lines<typeof storyC5> = {
     "…No brilla para presumir. Brilla para que nadie pueda mirar.",
   "story.ch5.shade.allAlone":
     "Y dejé que Prismell cargara con todo sin ayuda. Por semanas. …Vamos.",
-  "story.ch5.doorstep.title": "Quien lo encuentra se lo queda",
+  "story.ch5.doorstep.title": "Yo lo vi primero",
   "story.ch5.doorstep.thatsMine":
     "Esa lente es mía. Con ella me reviso el pico al pulirlo.",
   "story.ch5.doorstep.findersKeepers":
