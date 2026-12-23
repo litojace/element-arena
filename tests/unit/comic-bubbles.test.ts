@@ -5,6 +5,7 @@ import {
   breakInto,
   piecesOf,
 } from "../../apps/client/src/story/comic/bubbles/line-breaks";
+import { WHOLE_WORDS } from "../../apps/client/src/story/comic/bubbles/whole-words";
 import { bodyOf } from "../../apps/client/src/story/comic/bubbles/figure-body";
 import { firstLines } from "../../apps/client/src/story/comic/bubbles/names";
 import {
@@ -33,7 +34,6 @@ import {
   trialsOf,
 } from "../../apps/client/src/story/comic/bubbles/place-costs";
 import { speakerIn } from "../../apps/client/src/story/comic/bubbles/panel-map";
-import type { Point } from "../../apps/client/src/story/comic/bubbles/oval";
 import { placing } from "../../apps/client/src/story/comic/bubbles/placement";
 import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
 import {
@@ -135,6 +135,33 @@ describe("where a bubble's words break", () => {
       "Ồn.\u00a0Sai. ",
       "Rồi",
     ]);
+  });
+
+  // The finale's seed, 23 Dec: 身を乗り / 出して, 听小 / 宝宝.
+  it("never breaks inside a word of the table", () => {
+    const text = {
+      ja: "身を乗り出して、ストーンウール谷の闘技場で追い払った。",
+      "zh-Hans": "听小宝宝唱歌跑调，撼动了岩绒谷。",
+    };
+    const ends = (locale: keyof typeof text) => {
+      let at = 0;
+      return piecesOf(text[locale], locale).map((piece) =>
+        text[locale].slice(0, (at += piece.length)),
+      );
+    };
+    for (const locale of ["ja", "zh-Hans"] as const) {
+      const inside = WHOLE_WORDS[locale].flatMap((word) => {
+        const from = text[locale].indexOf(word);
+        return from < 0
+          ? []
+          : [...word]
+              .slice(1)
+              .map((_, i) => text[locale].slice(0, from + i + 1));
+      });
+      expect(inside.length).toBeGreaterThan(5);
+      expect(ends(locale).at(-1)).toBe(text[locale]);
+      expect(ends(locale).filter((end) => inside.includes(end))).toEqual([]);
+    }
   });
 
   // The finale in Japanese, 23 Dec: 種が / 山を動かすとは、こういうことじゃ。
