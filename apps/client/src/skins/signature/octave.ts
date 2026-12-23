@@ -38,7 +38,7 @@ const COLOURS = [...NOTE_COLOURS, EIGHTH_COLOUR];
 /** Each stump: where it stands, four to each side of the fighter (the inner
  *  ones further back), and how high. */
 const STUMPS = [15, 27, 40, 53, 68, 83, 98, 116].map((h, i) => {
-  const x = [-143, -112, -81, -49, 47, 78, 107, 134][i];
+  const x = [-143, -112, -81, -49, 46, 75, 102, 127][i];
   return {
     x,
     y: -11 - 10 * (1 - (x / 143) ** 2),
@@ -79,7 +79,8 @@ function stump(
   shine: number,
   plain: boolean,
 ) {
-  const a = Math.min(1, up * 5);
+  // Solid until it is all but level with the floor.
+  const a = Math.min(1, up * h * 0.3);
   if (a <= 0) return;
   const top = y - h * up,
     deep = w * TOP;
@@ -233,7 +234,8 @@ export const OCTAVE_ENTRANCE: DrawnEntrance = {
     softPool(
       g,
       s,
-      { x: 0, y: -8, w: 330, flat },
+      // As deep as the row of stumps, no more.
+      { x: 0, y: -8, w: 330, flat: flat * 0.28 },
       LEAF_NOTE.base,
       0.5 * all,
       plain ? 5 : 11,
@@ -256,10 +258,10 @@ export const OCTAVE_ENTRANCE: DrawnEntrance = {
     }
     if (!plain) {
       g.fillStyle(LEAF_NOTE.lit, 0.022 * all);
-      for (let r = 8; r <= 52; r += 4)
-        disc(g, p.x + 4 * s.u, p.y - 16 * s.u, r * s.u);
+      for (let r = 8; r <= 40; r += 4)
+        disc(g, p.x + 4 * s.u, p.y - 14 * s.u, r * s.u);
     }
-    leafNote(g, p.x, p.y - 5 * s.u, 16 * s.u, away, {
+    leafNote(g, p.x, p.y - 5 * s.u, 14 * s.u, away, {
       grown: pop(grown),
       sway: 0.05 * Math.sin((t - LAST) * 6),
     });

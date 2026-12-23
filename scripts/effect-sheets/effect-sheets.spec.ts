@@ -16,9 +16,9 @@ const CHAMPION = process.env.CHAMPION ?? "voltkit";
 const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 /** Seconds into the effect. */
 const MOMENTS = {
-  entrance: [0.1, 0.3, 0.55, 0.9, 1.4],
+  entrance: (process.env.AT?.split(",").map(Number) ?? [0.1, 0.3, 0.55, 0.9, 1.4]),
   victory: [0.2, 0.6, 1.0, 1.7, 2.5],
-} as const;
+};
 const PHASE = { entrance: "countdown", victory: "intermission" } as const;
 /** The crop round the feet, in world units. */
 const CROP = { left: 150, up: 215, width: 300, height: 285 };
@@ -57,7 +57,7 @@ for (const slot of ["entrance", "victory"] as const) {
           champion: CHAMPION,
           dx: SPOTS[i],
           dy: 0,
-          front: true,
+          facing: "front",
           look,
           skin,
         })),

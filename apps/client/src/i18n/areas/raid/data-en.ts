@@ -703,7 +703,7 @@ export const raidData = {
     "Copper corners linked by yellow and blue arcs",
   "raid.reward.spark-aura": "Spark aura",
   "raid.reward.spark-aura.description":
-    "Yellow and blue sparks orbit beneath your fighter",
+    "You stand on a puffy storm cloud, one gold bolt and one blue drifting round it",
   "raid.reward.twin-spark": "Twin Spark",
   "raid.reward.twin-spark.description":
     "Two little thunder-jellies meet in a shower of sparks",
@@ -725,7 +725,7 @@ export const raidData = {
     "A dark bronze frame with burning corners",
   "raid.reward.ember-aura": "Ember aura",
   "raid.reward.ember-aura.description":
-    "Warm embers drift around a glowing ring",
+    "Chubby candles melt into one ring of wax around you, flames swaying",
   "raid.reward.feather-fall": "Feather Fall",
   "raid.reward.feather-fall.description":
     "Fiery feathers fan out and drift gently around you",
@@ -745,7 +745,7 @@ export const raidData = {
   "raid.reward.stained-glass.description": "A rainbow crystal portrait frame",
   "raid.reward.halo-aura": "Halo aura",
   "raid.reward.halo-aura.description":
-    "A golden halo with orbiting prism crystals",
+    "A baby snail with a crystal shell circles you, leaving a rainbow behind",
   "raid.reward.rainbow-fan": "Rainbow Fan",
   "raid.reward.rainbow-fan.description":
     "A fan of rainbow crystal shards blooms behind you",
@@ -766,7 +766,8 @@ export const raidData = {
   "raid.reward.conqueror.description":
     "A carved stone portrait frame with a glowing core",
   "raid.reward.mountain-aura": "Mountain aura",
-  "raid.reward.mountain-aura.description": "A golden ring beneath your fighter",
+  "raid.reward.mountain-aura.description":
+    "A pocket-size mountain range around you: snowy peaks, mossy hills and tiny clouds",
   "raid.reward.rockslide-flex": "Rockslide Flex",
   "raid.reward.rockslide-flex.description":
     "Leap onto a rising pile of rocks and flex as pebbles bounce away",
@@ -792,7 +793,7 @@ export const raidData = {
   "raid.reward.reef.description": "A coral portrait frame with a pearl",
   "raid.reward.tidal-aura": "Tidal aura",
   "raid.reward.tidal-aura.description":
-    "A rolling ring of water beneath your fighter",
+    "Two baby axolotls ride a ring-shaped stream that floats on bubbles",
   "raid.reward.splashdown": "Splashdown",
   "raid.reward.splashdown.description":
     "A wave rises and crashes in a burst of spray behind you",
@@ -813,7 +814,7 @@ export const raidData = {
     "A night-blue portrait frame with a golden moon",
   "raid.reward.nightmote": "Nightmote aura",
   "raid.reward.nightmote.description":
-    "Fireflies of lantern light circle beneath you",
+    "Three ink kittens paddle around you in a moat of spilled ink",
   "raid.reward.crescent-bow": "Crescent Bow",
   "raid.reward.crescent-bow.description":
     "A crescent moon rises behind you as you take a bow",
@@ -836,7 +837,7 @@ export const raidData = {
     "A glassy lavender frame with a silver crescent",
   "raid.reward.lullaby-aura": "Lullaby aura",
   "raid.reward.lullaby-aura.description":
-    "Floating musical notes circle beneath your fighter",
+    "Your own plush star cushion, already taken by three sleeping sheep",
   "raid.reward.sweet-dreams": "Sweet Dreams",
   "raid.reward.sweet-dreams.description":
     "A little dream baku drifts through a starry cloud behind you",

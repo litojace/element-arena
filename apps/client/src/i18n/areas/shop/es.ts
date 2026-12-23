@@ -975,7 +975,8 @@ const lines: Lines<typeof shop> = {
   "shop.reward.comet-arrival.text":
     "Un cometa cae y se deshace en una estela de estrellas doradas",
   "shop.reward.trailblazer-aura": "Aura Pionera",
-  "shop.reward.trailblazer-aura.text": "Chispas de brújula orbitan tus pies",
+  "shop.reward.trailblazer-aura.text":
+    "Un caminito te rodea, con huellas de patitas y banderines en una cuerda",
   "shop.reward.meteor-finale": "Final Meteoro",
   "shop.reward.meteor-finale.text":
     "Tres estrellas fugaces caen al suelo y levantan chispas",
@@ -984,7 +985,7 @@ const lines: Lines<typeof shop> = {
     "Laureles dorados alrededor de un escudo azul real",
   "shop.reward.astral-aura": "Aura Astral",
   "shop.reward.astral-aura.text":
-    "Diamantes violetas recorren dos órbitas cruzadas",
+    "Dos aros de latón se cruzan a tu alrededor, cada uno con su estrella, sobre un disco giratorio",
   "shop.reward.prism-frame": "Marco Prisma",
   "shop.reward.prism-frame.text":
     "Un aro de cristal facetado que divide la luz de estrellas en arcoíris",
@@ -993,7 +994,7 @@ const lines: Lines<typeof shop> = {
     "Una estrella se junta en un punto de luz y estalla en nova",
   "shop.reward.solar-aura": "Aura Solar",
   "shop.reward.solar-aura.text":
-    "Un aro de sol ardiente con rayos de corona que giran y llamaradas en órbita",
+    "Un gran sol dorado gira bajo tus pies y tres solecitos dan vueltas a su alrededor",
   "shop.reward.eclipse-finale": "Final Eclipse",
   "shop.reward.eclipse-finale.text":
     "Una luna oscura cruza el sol y su corona destella en anillo de diamante",
@@ -1007,7 +1008,14 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-frame.text":
     "Un escudo iluminado con los colores de esta temporada",
   "shop.reward.season-aurora-aura": "Aura Senderos Aurora",
-  "shop.reward.season-aura.text": "Diamantes en órbita y un halo de dos tonos",
+  "shop.reward.season-aurora-aura.text":
+    "Dos estrellitas dan vueltas en trineo por un sendero nevado entre pinos",
+  "shop.reward.season-ember-aura.text":
+    "Un dragón de feria hecho de papel baila serpenteando a tu alrededor",
+  "shop.reward.season-tide-aura.text":
+    "Pisas una vieja carta náutica mientras un barquito navega a tu alrededor",
+  "shop.reward.season-astral-aura.text":
+    "Tu propio carrusel: tres ponis suben y bajan a tu alrededor",
   "shop.reward.season-aurora-entrance": "Entrada Senderos Aurora",
   "shop.reward.season-aurora-entrance.text":
     "Unas estrellas ruedan por senderos nevados y se detienen a tus pies",

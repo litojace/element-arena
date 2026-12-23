@@ -940,14 +940,16 @@ const lines: Lines<typeof shop> = {
   "shop.reward.comet-arrival": "彗星の登場",
   "shop.reward.comet-arrival.text": "落ちる彗星が金の星の軌跡にくだける",
   "shop.reward.trailblazer-aura": "開拓者のオーラ",
-  "shop.reward.trailblazer-aura.text": "コンパスの火花が足元を回る",
+  "shop.reward.trailblazer-aura.text":
+    "足元をぐるっと小さな山道。肉球の足あとと、ロープの旗つき",
   "shop.reward.meteor-finale": "流星のフィナーレ",
   "shop.reward.meteor-finale.text":
     "三つの流れ星が床に落ちて、火花が舞いあがる",
   "shop.reward.champion-laurel": "王者の月桂冠",
   "shop.reward.champion-laurel.text": "ロイヤルブルーの紋章を囲む金の月桂樹",
   "shop.reward.astral-aura": "星のオーラ",
-  "shop.reward.astral-aura.text": "紫のダイヤが交差する二つの軌道を進む",
+  "shop.reward.astral-aura.text":
+    "真ちゅうの輪が2本、まわりで交差。それぞれに星が乗り、足元では星の文字盤が回る",
   "shop.reward.prism-frame": "プリズム・フレーム",
   "shop.reward.prism-frame.text": "星明かりを虹に分けるカットクリスタルの輪",
   "shop.reward.nova-entrance": "ノヴァ登場",
@@ -955,7 +957,7 @@ const lines: Lines<typeof shop> = {
     "星が一点の光に集まり、ノヴァとしてはじける",
   "shop.reward.solar-aura": "ソーラーオーラ",
   "shop.reward.solar-aura.text":
-    "回るコロナの光線と周回するフレアの燃える太陽の輪",
+    "足元で大きな金の太陽が回り、赤ちゃん太陽3つがまわりをぐるぐる",
   "shop.reward.eclipse-finale": "日食のフィナーレ",
   "shop.reward.eclipse-finale.text":
     "黒い月が太陽を横切り、コロナがダイヤモンドリングに輝く",
@@ -967,7 +969,14 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-frame": "極光の道・フレーム",
   "shop.reward.season-frame.text": "このシーズンの色で光る紋章",
   "shop.reward.season-aurora-aura": "極光の道オーラ",
-  "shop.reward.season-aura.text": "周回するダイヤと二色の光輪",
+  "shop.reward.season-aurora-aura.text":
+    "松林の雪道を、小さな星ふたつがそりでぐるぐる",
+  "shop.reward.season-ember-aura.text":
+    "お祭りの紙の龍が、体をくねらせてまわりで舞い踊る",
+  "shop.reward.season-tide-aura.text":
+    "古い海図の上に立つと、ちいさな帆船がまわりを航海する",
+  "shop.reward.season-astral-aura.text":
+    "キミ専用のメリーゴーランド。ポニー3頭が上下しながらぐるぐる",
   "shop.reward.season-aurora-entrance": "極光の道・登場",
   "shop.reward.season-aurora-entrance.text":
     "星が雪の小道を転がってきて、足もとで止まる",

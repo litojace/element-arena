@@ -1,16 +1,13 @@
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { entranceFloor, floorShock } from "./entrance-floor";
-import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
 import type Phaser from "phaser";
 import { clamp01, easeOut, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
-import { auraFlourish, entranceFlourish, victoryFlourish } from "./tier-fx";
+import { entranceFlourish, victoryFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
-import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
-import { drawEighthNoteAura, EIGHTH_NOTE_AURA_ID } from "./eighth-note-aura";
-import { auraTurn } from "./aura-turn";
+import { drawAura } from "./auras";
 import { drawRaidVictory, drawRaidVictoryBackdrop } from "./raid-victory-fx";
 import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
 
@@ -29,316 +26,16 @@ const TAU = Math.PI * 2;
  */
 export const AURA_LIFT = 3;
 /**
- * Auras: a ring on the ground plus items circling the fighter. Pass `front`
- * (a layer drawn over the fighter) and the items come round in front of the
- * fighter on the near half of the circle, a little larger, and pass behind
- * it on the far half, a little smaller and fainter, so the ring has depth.
- * Without it everything draws on `g`. Returns false if the id is unknown.
- */
-/**
- * The piece's own ring and items, without its rarity flourish. `lavish`:
- * draw an aura's extra layers (the effects engine's switch, fx-engine.ts:
- * High and Medium); only the Founder aura has any.
+ * An aura: on `g` behind the fighter, on `front` (a layer drawn over it) in
+ * front. Without `front` it all draws on `g`. `lavish`: draw its extra layers
+ * (the effects engine's switch, fx-engine.ts: High and Medium). Returns false
+ * if the id is unknown.
  */
 export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
-  // The raid bosses' auras, in their bosses' looks (raid-aura-fx.ts).
-  if (drawRaidAura(g, id, x, y, now, reduced, front, flat, lift)) return true;
-  // The Founder pack's (founder-aura-fx.ts), before the Journey's generic
-  // look, whose list it shares.
-  if (id === FOUNDER_AURA_ID) return drawFounderAura({ g, front, x, y, t: reduced ? 0 : now, reduced, flat, lift }, now, lavish);
-  // The story finale's (eighth-note-aura.ts).
-  if (id === EIGHTH_NOTE_AURA_ID) return drawEighthNoteAura({ g, front, x, y, t: reduced ? 0 : now, reduced, flat, lift }, now, lavish);
   const t = reduced ? 0 : now;
-  /** Height of a floor ellipse this wide, on the aura's plane. */
-  const groundHeight = (w: number) => w * flat;
-  /** Each item gets its layer, a size factor `d` and an opacity factor `f`. */
-  const ring = (
-    n: number,
-    rx: number,
-    _legacyRy: number,
-    _legacySpeed: number,
-    draw: (gg: G, px: number, py: number, i: number, a: number, d: number, f: number) => void,
-    itemLift = lift,
-  ) => {
-    for (let i = 0; i < n; i++) {
-      // Every aura turns at one speed (aura-turn.ts).
-      const a = auraTurn(t) + (i / n) * TAU;
-      const near = Math.sin(a);
-      draw(
-        front && near > 0 ? front : g,
-        x + Math.cos(a) * rx,
-        y - itemLift + near * rx * flat,
-        i,
-        a,
-        1 + 0.16 * near,
-        0.82 + 0.18 * near,
-      );
-    }
-  };
-  if (id === "solar-aura") {
-    // Lv 80: a sun on the ground. A blazing ring, corona rays turning round
-    // it (long gold and short orange in turn) and three small suns in orbit.
-    const turn = auraTurn(t);
-    const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 420);
-    g.fillStyle(0xffb347, 0.2 + 0.08 * pulse).fillEllipse(x, y, 96, groundHeight(96));
-    // The long rays reach past the Mythical prismatic rings (radius 52–60).
-    for (const long of [true, false]) {
-      g.fillStyle(long ? 0xffd36b : 0xff8a4c, long ? 0.85 : 0.75);
-      for (let i = long ? 0 : 1; i < 12; i += 2) {
-        const a = turn + (i / 12) * TAU,
-          w = long ? 0.12 : 0.1,
-          r0 = 44,
-          r1 = long ? 66 + 4 * pulse : 56;
-        g.fillTriangle(
-          x + Math.cos(a - w) * r0,
-          y + Math.sin(a - w) * r0 * flat,
-          x + Math.cos(a + w) * r0,
-          y + Math.sin(a + w) * r0 * flat,
-          x + Math.cos(a) * r1,
-          y + Math.sin(a) * r1 * flat,
-        );
-      }
-    }
-    g.lineStyle(3, 0xffc85a, 0.9).strokeEllipse(x, y, 92, groundHeight(92));
-    g.lineStyle(1.2, 0xfff1c4, 0.75).strokeEllipse(x, y, 84, groundHeight(84));
-    ring(3, 49, 20, 5200, (gg, px, py, i, _a, d, f) => {
-      const flare = (reduced ? 1 : 0.8 + 0.2 * Math.sin(now / 260 + i * 2)) * d;
-      gg.fillStyle(0xff8a4c, 0.3 * f).fillCircle(px, py - 4 * d, 7.5 * flare);
-      gg.fillStyle(0xfff1c4, 0.95 * f).fillCircle(px, py - 4 * d, 3 * flare);
-    });
-    return true;
-  }
-  const journey=JOURNEY_ITEM_BY_ID[id];
-  if (journey?.slot === 'aura') {
-    const color=parseInt(journey.color.slice(1),16), accent=parseInt(journey.accent.slice(1),16);
-    g.lineStyle(1.6,color,.7).strokeEllipse(x,y,102,groundHeight(102));
-    g.lineStyle(1,accent,.4).strokeEllipse(x,y,114,groundHeight(114));
-    ring(id==='astral-aura'?8:6,49,20,6200,(gg,px,py,i,_a,d,f)=>{
-      const c=i%2?color:accent;
-      gg.fillStyle(c,.9*f).fillTriangle(px,py-5*d,px+3*d,py,px,py+5*d).fillTriangle(px,py-5*d,px-3*d,py,px,py+5*d);
-    });
-    return true;
-  }
-  switch (id) {
-    case "candy-aura": {
-      const colors = [0xff6fa8, 0x6fd6ff, 0xffd65b, 0x8fe06a, 0xc89aff];
-      ring(16, 46, 20, 3000, (gg, px, py, i, a, d, f) =>
-        gg.lineStyle(3 * d, colors[i % colors.length], 0.9 * f).lineBetween(px - Math.cos(a + i) * 3 * d, py - Math.sin(a + i) * 2 * d, px + Math.cos(a + i) * 3 * d, py + Math.sin(a + i) * 2 * d),
-        0,
-      );
-      return true;
-    }
-    case "galaxy-aura": {
-      // A nebula on the ground, its violet and pink clouds turning slowly;
-      // stars circle on it, and two small worlds orbit with them, a ringed
-      // one and a blue one, passing in front of the fighter and behind.
-      const k = reduced ? 0.5 : 0.5 + Math.sin(now / 900) * 0.5;
-      g.fillStyle(0x4a3a9a, 0.2 + k * 0.08).fillEllipse(x, y, 108, groundHeight(108));
-      g.fillStyle(0xc86bff, 0.16).fillEllipse(x + Math.cos(t / 1800) * 12, y, 72, groundHeight(72));
-      g.fillStyle(0xff7fd0, 0.12).fillEllipse(x - Math.cos(t / 2300) * 14, y, 54, groundHeight(54));
-      g.lineStyle(1.4, 0x9fd8ff, 0.45 + 0.2 * k).strokeEllipse(x, y, 100, groundHeight(100));
-      ring(6, 48, 19, 5000, (gg, px, py, _i, _a, d, f) => sparkle(gg, px, py, 2.4 * d, 0xffffff, 0.85 * f));
-      ring(2, 48, 19, 7000, (gg, px, py, i, _a, d, f) => {
-        // On the ring's plane, like the stars: in front on the near half.
-        const cy = py;
-        if (i === 0) {
-          gg.fillStyle(0xffc46b, 0.95 * f).fillCircle(px, cy, 4.6 * d);
-          gg.lineStyle(1.3 * d, 0xffe7a3, 0.9 * f).strokeEllipse(px, cy, 15 * d, 4.4 * d);
-        } else {
-          gg.fillStyle(0x6fb6ff, 0.95 * f).fillCircle(px, cy, 3.8 * d);
-          gg.fillStyle(0xeafcff, 0.7 * f).fillCircle(px - 1.2 * d, cy - 1.2 * d, 1.2 * d);
-        }
-      });
-      return true;
-    }
-    case "retro-aura":
-      ring(8, 46, 19, 3600, (gg, px, py, _i, _a, d, f) => {
-        // A tiny pixel heart.
-        const u = 1.6 * d;
-        gg.fillStyle(0xff3a5a, 0.95 * f);
-        for (const [dx, dy] of [[-2, -1], [-1, -2], [1, -2], [2, -1], [-2, 0], [-1, 0], [0, -1], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]])
-          gg.fillRect(px + dx * u, py + dy * u, u, u);
-      });
-      return true;
-    case "festival-aura":
-      ring(5, 44, 18, 4200, (gg, px, py, i, _a, d, f) => {
-        const bob = reduced ? 0 : Math.sin(now / 400 + i) * 2;
-        gg.fillStyle(0xd8262a, 0.95 * f).fillEllipse(px, py + (-8 + bob) * d, 9 * d, 11 * d);
-        gg.fillStyle(0xffd65b, 0.9 * f).fillRect(px - 3 * d, py + (-14 + bob) * d, 6 * d, 1.6 * d).fillRect(px - 3 * d, py + (-3 + bob) * d, 6 * d, 1.6 * d);
-        gg.fillStyle(0xffd65b, 0.25 * f).fillCircle(px, py + (-8 + bob) * d, 9 * d);
-      });
-      return true;
-    case "garden-aura":
-      ring(10, 46, 19, 4600, (gg, px, py, i, a, d, f) => {
-        const dx = Math.cos(a * 2 + i) * 4 * d,
-          dy = Math.sin(a * 2 + i) * 2 * d;
-        gg.fillStyle(i % 2 ? 0xffb3cf : 0xfff0f5, 0.95 * f).fillTriangle(px - dx, py - dy, px + dx, py + dy, px - dy, py + dx * 0.6);
-      });
-      return true;
-    case "seaside-aura": {
-      // A ring of sea foam on the sand, and shells and starfish circling.
-      g.lineStyle(2.4, 0xffffff, 0.55).strokeEllipse(x, y, 100, groundHeight(100));
-      g.lineStyle(1.2, 0x7fe0d8, 0.6).strokeEllipse(x, y, 110, groundHeight(110));
-      ring(6, 47, 19, 5200, (gg, px, py, i, _a, d, f) => {
-        const cy = py - 6 * d;
-        d *= 1.25;
-        if (i % 2) {
-          // A starfish: five arms, turning a little as it goes.
-          const turn = reduced ? 0 : Math.sin(now / 900 + i) * 0.25;
-          gg.fillStyle(0xff8a6a, 0.95 * f);
-          for (let k = 0; k < 5; k++) {
-            const a = -Math.PI / 2 + (k / 5) * TAU + turn;
-            gg.fillTriangle(px + Math.cos(a) * 6.8 * d, cy + Math.sin(a) * 6.8 * d, px + Math.cos(a + 1.9) * 2.4 * d, cy + Math.sin(a + 1.9) * 2.4 * d, px + Math.cos(a - 1.9) * 2.4 * d, cy + Math.sin(a - 1.9) * 2.4 * d);
-          }
-          gg.fillStyle(0xffd1b8, 0.9 * f).fillCircle(px, cy, 1.5 * d);
-        } else {
-          // A scallop shell: a ribbed fan on a small hinge.
-          gg.fillStyle(0xffb7a0, 0.96 * f).fillTriangle(px - 3.2 * d, cy + 3 * d, px + 3.2 * d, cy + 3 * d, px, cy + 6.4 * d);
-          gg.fillStyle(0xffe6d6, 0.96 * f).fillEllipse(px, cy - 1 * d, 12.5 * d, 10 * d);
-          gg.lineStyle(0.9 * d, 0xe88a78, 0.85 * f);
-          for (const u of [-0.72, -0.26, 0.26, 0.72]) gg.lineBetween(px, cy + 3.6 * d, px + u * 6 * d, cy - (5 - Math.abs(u) * 2.4) * d);
-        }
-      });
-      return true;
-    }
-    case "steamworks-aura": {
-      // A clock face on the ground: a brass rim and twelve ticks, the
-      // quarters longer. Gears turn round it, each against its neighbour.
-      g.lineStyle(2.2, 0xe0a23a, 0.8).strokeEllipse(x, y, 104, groundHeight(104));
-      g.lineStyle(1.1, 0xffe6a6, 0.7);
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * TAU,
-          r0 = i % 3 ? 47 : 43;
-        g.lineBetween(x + Math.cos(a) * r0, y + Math.sin(a) * r0 * flat, x + Math.cos(a) * 51, y + Math.sin(a) * 51 * flat);
-      }
-      ring(5, 47, 19, 6400, (gg, px, py, i, _a, d, f) => {
-        const cy = py - 7 * d,
-          r = (i % 2 ? 6 : 7.6) * d,
-          spin = (reduced ? 0 : now / (i % 2 ? -700 : 900)) + i;
-        gg.fillStyle(i % 2 ? 0xc8862a : 0xe0a23a, 0.96 * f);
-        for (let k = 0; k < 8; k++) {
-          const a = spin + (k / 8) * TAU;
-          gg.fillTriangle(px + Math.cos(a - 0.24) * r, cy + Math.sin(a - 0.24) * r, px + Math.cos(a + 0.24) * r, cy + Math.sin(a + 0.24) * r, px + Math.cos(a) * (r + 2.8 * d), cy + Math.sin(a) * (r + 2.8 * d));
-        }
-        gg.fillCircle(px, cy, r);
-        gg.fillStyle(0x4a2f14, 0.9 * f).fillCircle(px, cy, r * 0.36);
-        gg.lineStyle(0.9 * d, 0xffe6a6, 0.8 * f).strokeCircle(px, cy, r * 0.7);
-      });
-      return true;
-    }
-    case "firefly-aura": {
-      // A summer evening: fireflies drift round you in a loose ring at three
-      // heights, up to your shoulders, each blinking at its own pace over a
-      // faint warm glow on the ground.
-      g.fillStyle(0x3a4a1a, 0.2).fillEllipse(x, y, 104, groundHeight(104));
-      g.lineStyle(1.2, 0xd8ff7a, 0.4).strokeEllipse(x, y, 100, groundHeight(100));
-      ring(8, 66, 20, 7400, (gg, px, py, i, _a, d, f) => {
-        const bob = reduced ? 0 : Math.sin(now / 640 + i * 1.9) * 6;
-        const cy = py - (14 + (i % 3) * 24 + bob) * d;
-        const blink = reduced ? 1 : 0.45 + 0.55 * Math.max(0, Math.sin(now / 380 + i * 2.3)) ** 2;
-        gg.fillStyle(0xe6ff8a, 0.2 * blink * f).fillCircle(px, cy, 10 * d);
-        gg.fillStyle(0xf4ffa8, 0.45 * blink * f).fillCircle(px, cy, 5.6 * d);
-        gg.fillStyle(0xffffe0, blink * f).fillCircle(px, cy, 2.8 * d);
-        // The beetle itself: a small dark head ahead of its lit tail.
-        gg.fillStyle(0x3a2a14, 0.9 * f).fillEllipse(px - 3.8 * d, cy - 1.6 * d, 3.6 * d, 2.6 * d);
-      });
-      return true;
-    }
-    case "crystal-aura": {
-      // A ring of cut-glass light on the ground, and crystals that turn as
-      // they orbit, violet and ice blue, each catching a glint in turn.
-      g.lineStyle(2, 0xb48cff, 0.7).strokeEllipse(x, y, 102, groundHeight(102));
-      g.lineStyle(1, 0xe6dcff, 0.6).strokeEllipse(x, y, 92, groundHeight(92));
-      ring(6, 47, 19, 6000, (gg, px, py, i, _a, d, f) => {
-        const cy = py - (11 + (reduced ? 0 : Math.sin(now / 700 + i) * 3)) * d;
-        const h = (i % 2 ? 9 : 11.5) * d;
-        const turn = reduced ? 1 : Math.cos(now / 520 + i * 1.3);
-        const w = h * 0.5 * (0.35 + 0.65 * Math.abs(turn));
-        gg.fillStyle(i % 2 ? 0x8ff0ff : 0xb48cff, 0.94 * f)
-          .fillTriangle(px - w, cy, px, cy - h, px + w, cy)
-          .fillTriangle(px - w, cy, px, cy + h * 0.55, px + w, cy);
-        // The facet facing the light, on the side the crystal has turned to.
-        const side = turn > 0 ? -w : w;
-        gg.fillStyle(0xffffff, 0.4 * f).fillTriangle(px + side, cy, px, cy - h, px, cy);
-        if (!reduced && Math.sin(now / 900 + i * 1.05) > 0.94) sparkle(gg, px, cy - h * 0.6, 3.2 * d, 0xffffff, 0.95 * f);
-      });
-      return true;
-    }
-    case "music-aura": {
-      // Music notes bob round you to a beat: eighth notes in pink, ice blue
-      // and gold hop on each beat over a ring of staff lines.
-      g.lineStyle(1, 0xffffff, 0.35).strokeEllipse(x, y, 96, groundHeight(96));
-      g.lineStyle(1, 0xffffff, 0.25).strokeEllipse(x, y, 106, groundHeight(106));
-      const beat = reduced ? 0 : Math.abs(Math.sin((now / 500) * Math.PI));
-      const notes = [0xff6fa8, 0x6fd6ff, 0xffd65b];
-      ring(6, 52, 20, 6400, (gg, px, py, i, _a, d, f) => {
-        const hop = (i % 2 ? beat : 1 - beat) * 6 * d,
-          hy = py - hop,
-          c = notes[i % 3];
-        gg.fillStyle(c, 0.95 * f).fillEllipse(px, hy, 6 * d, 4.6 * d);
-        gg.lineStyle(1.4 * d, c, 0.95 * f).lineBetween(px + 2.6 * d, hy, px + 2.6 * d, hy - 12 * d);
-        gg.fillStyle(c, 0.95 * f).fillTriangle(px + 2.6 * d, hy - 12 * d, px + 7 * d, hy - 8 * d, px + 2.6 * d, hy - 8 * d);
-      });
-      return true;
-    }
-    case "rune-aura": {
-      // A magic circle on the ground: two gold rings with runes between
-      // them, turning slowly, and four violet sparks circling above it.
-      const turn = auraTurn(t);
-      const k = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 700);
-      g.fillStyle(0x6a3aff, 0.2 + 0.08 * k).fillEllipse(x, y, 108, groundHeight(108));
-      g.lineStyle(2.4, 0xffd36b, 0.95).strokeEllipse(x, y, 108, groundHeight(108));
-      g.lineStyle(1.6, 0xffd36b, 0.85).strokeEllipse(x, y, 80, groundHeight(80));
-      g.lineStyle(1.8, 0xe6d6ff, 0.75 + 0.25 * k);
-      for (let i = 0; i < 10; i++) {
-        const a = turn * TAU + (i / 10) * TAU,
-          cx = x + Math.cos(a) * 46,
-          cy = y + Math.sin(a) * 46 * flat,
-          u = 4,
-          v = 4 * flat * 2.4;
-        // Each rune: a stroke and one of three marks across it.
-        g.lineBetween(cx, cy - v, cx, cy + v);
-        if (i % 3 === 0) g.lineBetween(cx - u, cy - v * 0.4, cx + u, cy + v * 0.4);
-        else if (i % 3 === 1) g.lineBetween(cx, cy - v, cx + u, cy).lineBetween(cx + u, cy, cx, cy + v * 0.3);
-        else g.lineBetween(cx - u, cy, cx + u, cy).lineBetween(cx - u, cy - v * 0.6, cx - u, cy + v * 0.6);
-      }
-      ring(4, 50, 20, 4200, (gg, px, py, i, _a, d, f) => {
-        const cy = py - (reduced ? 0 : Math.sin(now / 380 + i * 1.6) * 3) * d;
-        gg.fillStyle(0xb48cff, 0.28 * f).fillCircle(px, cy, 7 * d);
-        gg.fillStyle(0xf0e6ff, 0.95 * f).fillCircle(px, cy, 2.4 * d);
-      });
-      return true;
-    }
-    case "borealis-aura": {
-      // Curtains of light: rays stand round a ring of light on the ice,
-      // each swaying and rising at its own pace, green at the foot and
-      // violet at the crest.
-      const k = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 1100);
-      g.fillStyle(0x0f3a4a, 0.22).fillEllipse(x, y, 108, groundHeight(108));
-      g.lineStyle(1.6, 0x4dffb8, 0.55 + 0.2 * k).strokeEllipse(x, y, 100, groundHeight(100));
-      ring(12, 48, 19, 9000, (gg, px, py, i, _a, d, f) => {
-        // Tall behind and beside the fighter; short on the near half, which
-        // draws in front, so the light never veils its body.
-        const h = (34 + 20 * (reduced ? 0.5 : Math.sin(now / 520 + i * 1.7) * 0.5 + 0.5)) * d * (d > 1.04 ? 0.55 : 1),
-          w = 5 * d,
-          lean = reduced ? 0 : Math.sin(now / 800 + i) * 2.6 * d;
-        gg.fillStyle(0x4dffb8, 0.5 * f).fillTriangle(px - w, py, px + w, py, px + lean, py - h);
-        gg.fillStyle(0xb48cff, 0.42 * f).fillTriangle(px - w * 0.6 + lean * 0.5, py - h * 0.5, px + w * 0.6 + lean * 0.5, py - h * 0.5, px + lean * 1.4, py - h * 1.5);
-        gg.fillStyle(0xeafff6, 0.8 * f).fillCircle(px, py, 1.1 * d);
-      }, 0);
-      return true;
-    }
-    case "winter-aura":
-      ring(8, 46, 19, 5200, (gg, px, py, i, _a, d, f) => {
-        const s = 4 * d;
-        gg.lineStyle(1.4 * d, i % 2 ? 0xffffff : 0xbfe8ff, 0.95 * f)
-          .lineBetween(px - s, py, px + s, py)
-          .lineBetween(px - s / 2, py - s * 0.86, px + s / 2, py + s * 0.86)
-          .lineBetween(px - s / 2, py + s * 0.86, px + s / 2, py - s * 0.86);
-      });
-      return true;
-  }
-  return false;
+  // The Founder pack's (founder-aura-fx.ts); the rest are in auras/.
+  if (id === FOUNDER_AURA_ID) return drawFounderAura({ g, front, x, y, t, reduced, flat, lift }, now, lavish);
+  return drawAura(id, { back: g, front: front ?? g, x, y, t, reduced, flat, lavish });
 }
 
 type Emit = (p: FxParticle) => void;
@@ -872,17 +569,11 @@ function baseVictory(
 }
 
 /**
- * Auras whose own layers are their rarity's finish, drawn instead of the
- * generic flourish (the Founder aura: founder-aura-fx.ts).
- */
-const OWN_FINISH = new Set<string>([FOUNDER_AURA_ID, EIGHTH_NOTE_AURA_ID]);
-/**
- * Auras: the piece's own ring and items, then its rarity flourish
- * (tier-fx.ts). Returns false if the id is unknown.
+ * An aura as every screen draws it. Each carries its rarity's richness itself:
+ * nothing goes on top. Returns false if the id is unknown.
  */
 export function drawCollectionAura(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
   if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift, lavish)) return false;
-  if (!OWN_FINISH.has(id)) auraFlourish(g, id, x, y, now, reduced, flat, front);
   return true;
 }
 /**

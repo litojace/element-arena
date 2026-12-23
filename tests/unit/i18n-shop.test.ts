@@ -8,6 +8,7 @@ import {
   LOOK_ITEMS,
 } from "../../packages/shared/src/shop";
 import { REWARD_ITEMS, SEASON_THEMES } from "../../packages/shared/src/journey";
+import { RAID_REWARDS } from "../../packages/shared/src/raid";
 import { PET_SKIN_BY_ID, classicPetSkin } from "../../packages/shared/src/pets";
 import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
 import { TITLE_TIER_ROWS } from "../../packages/shared/src/title-tier";
@@ -72,8 +73,9 @@ describe("shop lines follow the shared data", () => {
       expect(en[`shop.season.${id}`], id).toBe(s.name);
   });
 
-  it("tells each season's entrance and finale apart in every language", () => {
+  it("tells each season's aura, entrance and finale apart in every language", () => {
     const ids = Object.keys(SEASON_THEMES).flatMap((theme) => [
+      `season-${theme}-aura`,
       `season-${theme}-entrance`,
       `season-${theme}-victory`,
     ]);
@@ -170,6 +172,22 @@ describe("shop lines follow the shared data", () => {
         !wanted.has(k) && k !== "shop.title.mastery" && k !== "shop.title.tier",
     );
     expect(stale).toEqual([]);
+  });
+
+  // The Wardrobe lists the sold and the earned auras together.
+  it("gives no two auras one name, in any language", () => {
+    const keys = (items: { id: string; slot: string }[], area: string) =>
+      items.filter((i) => i.slot === "aura").map((i) => `${area}.${i.id}`);
+    const auras = [
+      ...keys(LOOK_ITEMS, "shop.look"),
+      ...keys(REWARD_ITEMS, "shop.reward"),
+      ...keys(RAID_REWARDS, "raid.reward"),
+    ];
+    for (const [lang, lines] of Object.entries(MESSAGES)) {
+      const names = auras.map((k) => (lines as Record<string, string>)[k]);
+      const twice = auras.filter((_, i) => names.indexOf(names[i]) !== i);
+      expect(twice, lang).toEqual([]);
+    }
   });
 
   it("translates each language's every shop line", () => {

@@ -1,6 +1,8 @@
 import {
   COLLECTION_FRAMES,
   CUP_FRAME,
+  FINALE_AURA,
+  FINALE_ENTRANCE,
   FOUNDER_ITEMS,
   JOURNEY_ITEM_BY_ID,
   STORY_ENTRANCE,
@@ -91,9 +93,11 @@ export function cosmeticTier(
   // its shop rows are (migration 20261215120000); bought, so never Mythical.
   if (FOUNDER_ITEMS.some((i) => i.id === id)) return "legendary";
   // Story mode's prizes (journey.ts, STORY_ITEMS): the frame for half a
-  // chapter's stars, the entrance for every star.
+  // chapter's stars, the entrance for every star, the finale's two for the
+  // whole story.
   if (id === STORY_FRAME.id) return "epic";
   if (id === STORY_ENTRANCE.id) return "legendary";
+  if (id === FINALE_AURA.id || id === FINALE_ENTRANCE.id) return "mythic";
   // Collection frames take their set's rarity: Void Knights are Mythical.
   const setFrame = COLLECTION_FRAMES.find((f) => f.id === id);
   if (setFrame) return setFrame.collection === "void" ? "mythic" : "epic";

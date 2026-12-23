@@ -124,6 +124,8 @@ export const SEASON_THEMES = {
     dark: "#25364d",
     entrance: "#9ff3d8",
     entranceCore: "#f2fff9",
+    auraText:
+      "Two little stars sled around you on a snowy trail between the pines",
     entranceText: "Stars roll down snowy trails and stop at your feet",
     victoryText: "Stars turn into a fox with a northern-lights tail",
   },
@@ -137,6 +139,7 @@ export const SEASON_THEMES = {
     // peach, then a plain orange, melted into the wood).
     entrance: "#ff6a1f",
     entranceCore: "#ffd23f",
+    auraText: "A paper festival dragon wiggles and dances around you",
     entranceText: "Falling stars feed a festival bonfire behind you",
     victoryText: "A firebird rises from the coals and spreads its wings",
   },
@@ -147,6 +150,8 @@ export const SEASON_THEMES = {
     dark: "#20354d",
     entrance: "#86deff",
     entranceCore: "#f0fbff",
+    auraText:
+      "You stand on an old sea chart while a tiny ship sails around you",
     entranceText: "A wave lifts a paper boat up behind you",
     victoryText: "A whale made of stars leaps right behind you",
   },
@@ -157,6 +162,7 @@ export const SEASON_THEMES = {
     dark: "#302a50",
     entrance: "#d2b0ff",
     entranceCore: "#fff3fd",
+    auraText: "Your own carousel: three ponies ride up and down around you",
     entranceText: "A popcorn cart pops you a whole tub of stars",
     victoryText: "A Ferris wheel lights up beside you, star by star",
   },
@@ -203,7 +209,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "trailblazer-aura",
     "Trailblazer aura",
     "aura",
-    "Compass sparks orbit your feet",
+    "A little trail loops around you, with pawprints and flags on a rope",
   ),
   rewardItem(
     "meteor-finale",
@@ -223,7 +229,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "astral-aura",
     "Astral aura",
     "aura",
-    "Violet diamonds travel along two crossing orbits",
+    "Two brass hoops cross around you, a star riding each, over a turning dial",
     "#d2b0ff",
     "#ffb5da",
   ),
@@ -249,7 +255,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "solar-aura",
     "Solar aura",
     "aura",
-    "A blazing sun ring with turning corona rays and orbiting flares",
+    "A great golden sun turns under your feet while three baby suns ride around it",
     "#ffc85a",
     "#ff8a4c",
   ),
@@ -296,7 +302,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
     `season-${theme}-aura`,
     `${p.name} aura`,
     "aura",
-    "Orbiting diamonds and a two-tone halo",
+    p.auraText,
     p.color,
     p.accent,
   ),
@@ -419,7 +425,29 @@ export const STORY_ENTRANCE = rewardItem(
   "#f6eedb",
   "#ffb43a",
 );
-export const STORY_ITEMS = [STORY_FRAME, STORY_ENTRANCE];
+/** The finale's two, the story's only Mythical pieces (docs/story-rewards.md). */
+export const FINALE_AURA = rewardItem(
+  "eighth-note-aura",
+  "Eighth Note aura",
+  "aura",
+  "A wreath of root where seven buds sing up the scale, and the eighth note has sprouted a leaf. Finish the story, and it grows round you",
+  "#7fcf6a",
+  "#d9f7c4",
+);
+export const FINALE_ENTRANCE = rewardItem(
+  "octave-entrance",
+  "Octave entrance",
+  "entrance",
+  "Eight tree stumps rise like stairs, a seed hops up them note by note, and the last one sprouts. Finish the story, and it plays you in",
+  "#7fcf6a",
+  "#d9f7c4",
+);
+export const STORY_ITEMS = [
+  STORY_FRAME,
+  STORY_ENTRANCE,
+  FINALE_AURA,
+  FINALE_ENTRANCE,
+];
 /** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's and Story mode's. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,

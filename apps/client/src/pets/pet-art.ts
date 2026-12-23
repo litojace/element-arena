@@ -9,6 +9,7 @@
  * species and sit on its own anchors (the head's top, the neck, the back
  * or the shell).
  */
+import { leafCoat, twigFork } from "./first-note";
 import { outlined, PET_LINE_MAX } from "../art-outline";
 import { dark, hex, light, mix } from "./pet-colour";
 // The battle reads it from here (pet-follow.ts).
@@ -665,6 +666,7 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       front: `<g stroke="${p.line}" stroke-width=".6">${parts.join("")}</g>`,
     };
   },
+  "twig-fork": (p, { head: h }) => ({ front: twigFork(p, h) }),
   "acorn-cap": (p, { head: h }) => ({
     front:
       `<path d="M${h.x - 15} ${h.y + 6} C ${h.x - 15} ${h.y - 8} ${h.x + 15} ${h.y - 8} ${h.x + 15} ${h.y + 6} Q ${h.x} ${h.y + 10} ${h.x - 15} ${h.y + 6} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.6"/>` +
@@ -1127,6 +1129,7 @@ const HELMS: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
   "paladin-helm",
 ]);
 const ACC_KIND: Record<PetAccessory, AccKind> = {
+  "twig-fork": "head",
   "flower-crown": "head",
   "acorn-cap": "head",
   "mushroom-cap": "head",
@@ -2184,7 +2187,10 @@ const ON_TOP: Partial<
     >
   >
 > = {
-  sproutling: { stars: (p, view) => ["top", leafStars(p, view)] },
+  sproutling: {
+    stars: (p, view) => ["top", leafStars(p, view)],
+    "leaf-coat": (p, view) => ["body", leafCoat(p, view)],
+  },
   shellkin: { moss: (p, view) => ["body", mossGarden(p, view)] },
   quillpup: {
     moss: (p, view) => [
