@@ -14,6 +14,7 @@ for (const den of process.env.KEEPER_DENS!.split(",")) for (const w of (process.
     if (n > 1) { await party(page, n, DEN_KEEPER_IDS, den); await page.waitForTimeout(1500); }
     if (process.env.LIVE) await page.waitForTimeout(Number(process.env.LIVE)); else await restAll(page);
     await page.waitForTimeout(500);
+    await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running" && Number.isFinite(a.effect!.getComputedTiming().endTime as number) && ((a.effect as KeyframeEffect).target as Element)?.closest("#lobby-keepers")));
     await page.screenshot({ path: `${OUT}/${den}-${w}-${n}.png` });
     const at = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")].map((e) => {
       const f = e.querySelector<HTMLElement>(".dk-at")!.getBoundingClientRect(), wall = ["wall", "peek"].includes(e.dataset.view!);

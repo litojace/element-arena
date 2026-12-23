@@ -8,6 +8,7 @@
 import { ALONG, HASTE, SPEED } from "../moves/gaits";
 import type { Leg } from "../moves/paths";
 import type { Slot } from "../rooms/slots";
+import { behindFighters, type Sight } from "../sight";
 import { overlap } from "../rooms/fits";
 import { choose, type Choices } from "./choices";
 import { floorOnly, sideBySide } from "./opening";
@@ -17,6 +18,11 @@ import type { Life } from "./life";
 const PER_SECOND = 0.12;
 /** And setting out at all: nobody shuffles a step for next to nothing. */
 const SETS_OUT = 0.4;
+/** With more than this behind the fighters it is as good as gone. */
+const OUT_OF_SIGHT = 0.65;
+/** How much is behind the fighters of the one who is hidden most. */
+const mostHidden = (sight: Sight, at: ReadonlyMap<Life, Slot>) =>
+  Math.max(0, ...[...at.values()].map((s) => behindFighters(sight, s.box)));
 /** Where it lives: its tub's or cloud's place, wherever it is itself. */
 export const livesAt = (life: Life): Slot => life.home ?? life.at;
 
@@ -44,6 +50,24 @@ export const inAGoal = (lives: readonly Life[], life: Life) =>
       [life.at, livesAt(life)].some((s) => overlap(s.takes, goal.takes)),
   );
 
+/**
+ * Whether they can get there one after another: nobody waits for the place
+ * of one who waits, in the end, for its own.
+ */
+export function inTurnThere(at: ReadonlyMap<Life, Slot>) {
+  let waiting = [...at].filter(([life, to]) => to.id !== livesAt(life).id);
+  while (waiting.length) {
+    const still = waiting.filter(([life, to]) =>
+      waiting.some(
+        ([other]) => other !== life && overlap(livesAt(other).takes, to.takes),
+      ),
+    );
+    if (still.length === waiting.length) return false;
+    waiting = still;
+  }
+  return true;
+}
+
 /** Down on the floor for want of any free place on a wall. */
 const stuckDown = (asked: Choices, life: Life) =>
   !floorOnly(life) &&
@@ -62,10 +86,18 @@ export function roomForAll(asked: Choices): Map<Life, Slot> {
       : SETS_OUT + PER_SECOND * secondsTo(life, place);
   // Whoever has walls as well does without before the others do; and only
   // where they don't fit in their order do they change places.
-  const at =
-    [all, needIt]
-      .map((row) => ({ row, at: sideBySide(sight, row, costs, "in order") }))
-      .find(({ row, at }) => at.size === row.length)?.at ??
-    sideBySide(sight, needIt, costs);
+  const ways = [
+      { row: all, as: "in order" },
+      { row: needIt, as: "in order" },
+      { row: needIt, as: "any order" },
+    ] as const,
+    placed = ways
+      .map(({ row, as }) => ({ row, at: sideBySide(sight, row, costs, as) }))
+      .filter(({ row, at }) => at.size === row.length && inTurnThere(at))
+      .map(({ at }) => ({ at, worst: mostHidden(sight, at) })),
+    least = Math.min(...placed.map((p) => p.worst)),
+    at =
+      placed.find((p) => p.worst <= Math.max(OUT_OF_SIGHT, least))?.at ??
+      sideBySide(sight, needIt, costs);
   return new Map([...at].filter(([life, to]) => to.id !== livesAt(life).id));
 }

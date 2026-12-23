@@ -137,7 +137,8 @@ make room (`minds/making-room.ts`):
 
 1. Everyone who can only be on the floor is given a place at once, the best
    for all together and a short way off. They keep their order along the
-   wall, so nobody waits behind another. Inkpurr goes up a wall, or is given
+   wall, and change it only where someone would be out of sight otherwise
+   and they can still get there one after another. Inkpurr goes up a wall, or is given
    a place with them when there is none free.
 2. Whoever is out for a stroll turns round where it is
    (`minds/turning-back.ts`): the others would wait for its way.
@@ -150,8 +151,8 @@ make room (`minds/making-room.ts`):
 
 Replayed on 23 Dec for eight dens, fifteen changes of the stage and six
 lives each (1,721 hidden): half are out in 10 to 13 seconds, nine in ten in
-18 to 31, by den. 3% are still hidden after 90 seconds, nearly all on a few
-stages with too little floor.
+18 to 31, by den. 2% are still hidden after 90 seconds, most of them
+Snoozaku on two stages and Inkpurr on the roof.
 
 `tests/unit/fixtures/den-sights.json` holds twenty measured stages (five
 sizes, one to four fighters) that the tests have them live on. Measure again

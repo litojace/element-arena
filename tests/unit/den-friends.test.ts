@@ -1,8 +1,11 @@
 // How the small Keepers make room (docs/den-keepers.md, "Friends come in"):
 // a stroll cut short, two on one way, and one that stops on it.
 import { describe, expect, it } from "vitest";
+import type { Life } from "../../apps/client/src/story/den-keepers/minds/life";
+import { inTurnThere } from "../../apps/client/src/story/den-keepers/minds/making-room";
 import { backFrom } from "../../apps/client/src/story/den-keepers/minds/turning-back";
 import type { Leg } from "../../apps/client/src/story/den-keepers/moves/paths";
+import type { Slot } from "../../apps/client/src/story/den-keepers/rooms/slots";
 import { live, SIGHTS, worldIn } from "./helpers/den-lives";
 
 const walk = (
@@ -40,6 +43,35 @@ describe("a stroll is cut short as friends come in", () => {
   it("lets a trip to another place be, and one that isn't where it was", () => {
     expect(backFrom(STROLL.slice(0, 2), [420, 468])).toBeUndefined();
     expect(backFrom(STROLL, [420, 300])).toBeUndefined();
+  });
+});
+
+describe("they get to their new places one after another", () => {
+  const place = (x: number) =>
+      ({ id: `lane@${x}`, x, takes: [x - 40, 400, x + 40, 490] }) as Slot,
+    one = (x: number) => ({ at: place(x) }) as Life;
+  it("each into the place the one before has left", () => {
+    const [a, b, c] = [one(300), one(400), one(500)];
+    expect(
+      inTurnThere(
+        new Map([
+          [a, place(400)],
+          [b, place(500)],
+          [c, place(700)],
+        ]),
+      ),
+    ).toBe(true);
+  });
+  it("but not each into the other's", () => {
+    const [a, b] = [one(300), one(500)];
+    expect(
+      inTurnThere(
+        new Map([
+          [a, place(500)],
+          [b, place(300)],
+        ]),
+      ),
+    ).toBe(false);
   });
 });
 

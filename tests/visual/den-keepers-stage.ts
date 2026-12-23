@@ -66,7 +66,12 @@ export async function openAt(
     { keepers, lang, den },
   );
   const errors = await openLobby(page);
-  if (size.island) await setInsets(page, ISLAND);
+  if (size.island) {
+    await setInsets(page, ISLAND);
+    // As the game does when they change (notch-insets.ts): the stage is
+    // looked at again.
+    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+  }
   return { context, page, errors };
 }
 /** All who live there: the Storm Twins are two. */

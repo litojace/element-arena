@@ -515,8 +515,6 @@ export function createWorld({
     /** Where each is now. */
     places: () =>
       lives.map(({ id, at, home, going }) => ({ id, at, home, going })),
-    goals: () =>
-      lives.map((l) => `${l.id.slice(0, 6)}>${l.goal?.id}`).join(" "), //DEBUG
     moving: () => going().length,
 
     /** What happens now, if anything: call it a few times a second. */
