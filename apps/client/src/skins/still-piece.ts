@@ -8,7 +8,7 @@ import {
   victoryStill,
 } from "./collection-fx";
 import { eased } from "../animation/presence-fade";
-import { rigEntrance, rigVictory } from "./rig-piece-fx";
+import { rigEntrance } from "./rig-piece-fx";
 import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
 
 /**
@@ -27,8 +27,6 @@ export interface StillView {
   flat?: number;
   /** Low graphics: the object itself, without its extras. */
   plain?: boolean;
-  /** The caller draws Rockslide Flex's rocks itself (rig.ts). */
-  ownPile?: boolean;
 }
 export interface StillPiece {
   /**
@@ -140,8 +138,7 @@ function stillVictory(id: string): StillPiece {
   const shed = shedUntil(at, (t, emit) => play(NONE, NONE, t, STEP_S, emit));
   return {
     draw(under, front, view) {
-      if (!play(under, front, at, 0, () => {}, view) && !view.ownPile)
-        rigVictory(under, id, 0, WORLD_ART.fighterFeet, 1, at);
+      play(under, front, at, 0, () => {}, view);
       drawShed(shed, under, front);
     },
   };

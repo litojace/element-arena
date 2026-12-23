@@ -411,12 +411,6 @@ export function openFittingRoom(
       if (frame.getAttribute(name) !== nextFrame.getAttribute(name))
         frame.setAttribute(name, nextFrame.getAttribute(name) ?? "");
     frame.dataset.tier = now.dataset.tier;
-    const stars = frame.querySelector(":scope > .frame-stars");
-    const nextStars = nextFrame.querySelector(":scope > .frame-stars");
-    if (!stars?.isEqualNode(nextStars)) {
-      stars?.remove();
-      if (nextStars) frame.append(nextStars.cloneNode(true));
-    }
     old.replaceWith(now.cloneNode(true));
   }
   /**

@@ -145,6 +145,7 @@ import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
+import { turnMirrorTaps } from "./turn-mirror-taps";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
 import {
   RaidCamera,
@@ -954,6 +955,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.actions = { skill: -1, dash: false, jump: false, basic: false };
     const emittedAt = performance.now();
     socket.emit("input", input);
+    if (combatActive)
+      turnMirrorTaps.send(input.seq, (tap) => socket.emit("turn-mirror", tap));
     netMeter.input(input, emittedAt);
     if (combatActive && coach.running) coach.note(input);
     // Show your own cast now (before this step's movement changes the

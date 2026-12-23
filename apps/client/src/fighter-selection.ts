@@ -92,10 +92,6 @@ export function fighterStageArt(
 /** The live rig's `data-preview-look`: the equipped shared looks. */
 export const previewLook = (look: RaidLoadout = wornLook) =>
   encodeURIComponent(JSON.stringify(look ?? {}));
-/** Long range when the basic attack reaches across the arena, else close range. */
-export function attackRange(id: CharacterId): "long" | "close" {
-  return CHARACTERS[id].basic.range >= 400 ? "long" : "close";
-}
 /** Your matches per fighter (from your records), for mastery badges. */
 let mastery: Record<
   string,

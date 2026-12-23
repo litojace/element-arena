@@ -5819,7 +5819,7 @@ body.lobby-active::before {
 /* Post-raid scoreboard: one card per raider, you first and lit gold, each
    column's leader in gold, damage with its share of the team's total. */
 /* You: a warm card with a gold edge, like a "this is you" row. */
-/* Room for boss-frame rings (inset -20%) and their star row below. */
+/* Room for boss-frame rings (inset -20%). */
 .raid-score-avatar,
 .raid-score-avatar > svg {
   display: block;
@@ -6955,6 +6955,13 @@ dialog :is(.help-layout) {
   height: 100% !important;
   object-fit: fill;
   visibility: hidden;
+}
+@supports (width: round(1.5px, 1px)) {
+  /* Whole pixels, as the Lobby's (lobby.css). */
+  .shop-live-stage canvas {
+    width: round(100%, 1px) !important;
+    height: round(100%, 1px) !important;
+  }
 }
 .shop-live-stage.is-ready canvas {
   visibility: visible;
