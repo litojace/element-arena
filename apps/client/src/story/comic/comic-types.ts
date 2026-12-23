@@ -99,6 +99,9 @@ export interface ThingInHand {
    */
   from?: number;
   until?: number;
+  /** It takes the hands of who has it: what a champion's own look holds is
+   *  put away meanwhile, or that would lie over it. Not "you" (your skin). */
+  fillsHands?: true;
 }
 
 /** Why a figure has no shadow on the ground under it. */
