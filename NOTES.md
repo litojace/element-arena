@@ -180,3 +180,5 @@ LEAD approved chapter 6 at `e54cf247e` on claude/story-chapter-6, with `shadows/
 - The pull request comes after chapters 2 to 5, when LEAD calls it. Before it, on the final head: the full comic specs once, the unit suite with the 11 red tests above, the build, the raid specs and the reading check.
 
 After the approval, one fix from claude/story-on-new-cast (14b2d9d91): on festival's forty-eight page the chestnut is in Pyranda's paws (`last-fixes/chestnut-before-after-3x.webp`). That commit's kite string (promise 4 and 5) is not taken: on today's body it would start at the forearm, above the paw. The 2.0 branch keeps its own.
+
+Also after the approval, from claude/story-on-new-cast (f899194b6): on the grove's a-dragon page Puff's "pff" is lower, in front of the mouth (`last-fixes/pff-before-after-vi.webp`). It went under the second bubble in Vietnamese and under the first one's tail in Chinese.
