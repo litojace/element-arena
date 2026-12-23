@@ -178,6 +178,7 @@ decides, merges and coordinates on its own, without waiting to be asked:
   starts its title with "🟣 " and its model and effort in capitals
   ("🟣 FABLE HIGH · <task>"), and keeps that prefix when it renames
   itself, so the owner spots it.
+
 - **Fix security holes without asking** (owner, 4 Dec): a hole in the
   game's own code or database (a function players can call that only the
   server should, a check the client can skip) is fixed like any bug, in
@@ -417,6 +418,32 @@ and check:
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props", "A hat is worn: the side view first").
+
+## Cosmetics show at every graphics level
+
+Players took Low graphics and Reduce motion for a broken game: auras,
+entrances and skin effects were simply missing (owner, 22 Dec: "Làm theo
+luật mới"). Five rules for anything a player can own or see in a fight
+([docs/network-performance.md](docs/network-performance.md), section 31):
+
+1. **What a player owns never disappears.** Aura, entrance, victory, skin
+   effects and pet show at every level; a weak phone gets a lighter version
+   (fewer pieces, or a still one), never none.
+2. **Low cuts in this order:** sharpness and decorative particles, then
+   background scenery, then other players' cosmetics, and your own last.
+3. **Reduce motion is calmer, not off.** What would move is a still moment
+   of its own drawing that fades in and out. Never full motion: some
+   players turn it on because motion makes them dizzy.
+4. **Design for mid-range to high-end phones first.** High and Medium are
+   as beautiful as they can be; Low has to play smoothly and be complete.
+5. **The limits stay.** Attack warnings are clear at every level, and High
+   stays smooth on a mid-range phone.
+
+So a new cosmetic, or a new place that shows one, is looked at on High,
+Medium, Low and with Reduce motion before it is done
+(`scripts/cosmetic-levels/`). Never write `if (lowGraphics()) return` or
+`if (reduced) return` around something a player owns: draw its lighter
+version there.
 
 ## Effects fade in and out, never blink
 

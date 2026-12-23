@@ -2210,6 +2210,54 @@ let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
 (a rig's tiers: a halo's picture over the halo's layer and under the
 pet's, a side's pictures in the order they were placed).
 
+### 31. What each graphics level keeps (22 Dec 2026)
+
+The owner's rules (CLAUDE.md, "Cosmetics show at every graphics level"):
+what a player owns never disappears; Low cuts sharpness and decorative
+particles first, then background scenery, then other players' cosmetics, and
+your own last; Reduce motion is a still moment that fades, not nothing; High
+and Medium are designed first; warnings and High's smoothness keep their
+limits.
+
+**Low in the menus.** The Lobby, its seats, the Fighters page, the Wardrobe
+and the pick room mount no live rig at Low (it is a Phaser game drawing
+every frame), and the rig is what drew the Aura and the skin's effects. So a
+player at Low saw neither anywhere outside a fight. Now the still fighter
+wears them (`art/still-cosmetics.ts`):
+
+- `art/still-cosmetics-paint.ts` runs the game's own drawing
+  (`drawCollectionAura`, `drawSkinFx`) once, at one moment
+  (`STILL_AT_MS`), on two canvases through `canvasGraphics`: what is behind
+  the fighter and what is in front.
+- They become two pictures in the fighter's own `<svg>` box, on its ground
+  point, so every stage places them right with no CSS of its own. The stage
+  picture (`art/stage-picture.ts`) stays between them.
+- One pair per look (champion, skin, stage, Aura), kept for the visit and
+  shared by every screen (`STILL_BOX`). A side with nothing on it makes no
+  picture.
+- What the first screen shows is painted behind the loading curtain
+  (`stillCosmeticsReady` in `startup-curtain.ts`, within its usual cap).
+- Any other look waits until the player has stopped on it
+  (`art/quiet-queue.ts`: 350 ms after the last pick, then one step at a time
+  while the browser is idle), then fades in. A fighter swiped past is never
+  painted, and a swipe during the painting puts the rest off.
+- Going to Low with the Lobby open draws its stills again with them; a rig
+  that comes back hides them (`style.css`, `image.still-fx`).
+
+Cost: nothing per frame. Once per new look, four steps, with the CPU slowed
+6 times: usually 4 to 19 ms each, 44 ms at worst (the first Goldmend III
+painted; three looks, five times each). They used to be up to 133 ms
+together, right after the tap. Ten swipes through the Lobby's fighters at
+that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
+main, which paints none, and no task over 50 ms after stopping
+(`scripts/cosmetic-levels/swipe-cost.spec.ts`). Not measured on a real phone.
+
+`tests/visual/still-cosmetics.spec.ts` checks that you and a friend wear
+them at Low, also when graphics drop while the Lobby is open, that yours are
+there when the curtain lifts, that a swipe paints nothing until it stops, and
+that no skin's effects or Aura reach the picture's edge. Pictures of every screen at
+every level: `scripts/cosmetic-levels/`.
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
