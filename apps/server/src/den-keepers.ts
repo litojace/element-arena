@@ -1,5 +1,5 @@
 /**
- * Keepers in your den (docs/den-keepers.md, migration 20261222150000): the
+ * Keepers in your den (docs/den-keepers.md, migration 20261222200000): the
  * bosses a player befriended in the story, and who of them is in. The
  * party's stage and the player's own Lobby both read it here.
  *

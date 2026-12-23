@@ -32,10 +32,12 @@ Story mode off nobody has one, and the Lobby looks as it did.
 The database keeps only the last choice:
 `arena_preferences.den_keepers_home` (who was in) and `den_keepers_met` (who
 was a friend by then, so a later friend is known as new), written by
-`arena_den_keepers_choose` (migration `20261222150000_den_keepers.sql`).
+`arena_den_keepers_choose` (migration `20261222200000_den_keepers.sql`).
 `GET` and `POST /api/account/den-keepers`
 (`apps/server/src/den-keepers.ts`) read and change it; moving one you
-haven't befriended is refused.
+haven't befriended is refused. Both columns sit in the player's own
+`arena_preferences` row, which goes with a deleted account (its key to the
+profile cascades), and hold only the Keepers' ids, no player's.
 
 ## The room map
 

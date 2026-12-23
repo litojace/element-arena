@@ -4,11 +4,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { storyProgressSchema } from "../../packages/shared/src/story/progress";
 
 /**
- * Keepers in your den in the database (migration 20261222150000): your own
+ * Keepers in your den in the database (migration 20261222200000): your own
  * story progress, and your last choice of who is in. Every migration runs, in
  * order, and this one twice.
  */
-const MIGRATION = "20261222150000_den_keepers.sql";
+const MIGRATION = "20261222200000_den_keepers.sql";
 const ana = "00000000-0000-4000-8000-000000000e01";
 const bo = "00000000-0000-4000-8000-000000000e02";
 let db: PGlite;
@@ -73,8 +73,25 @@ describe("the den's Keepers in the database", () => {
     expect(await mine()).toMatchObject({ home: [], met: [] });
   });
 
+  it("goes with a player who deletes their account, and leaves the others'", async () => {
+    await as(ana);
+    await choose(["grumblecrag"], ["grumblecrag"]);
+    await as(bo);
+    await choose(["tidewyrm"], ["tidewyrm"]);
+    await as(ana);
+    await db.query("select public.arena_delete_my_account()");
+    await db.exec("reset role");
+    expect(
+      (
+        await db.query(
+          "select user_id, den_keepers_home as home from public.arena_preferences",
+        )
+      ).rows,
+    ).toEqual([{ user_id: bo, home: ["tidewyrm"] }]);
+  });
   it("refuses what is no id and a list too long, and needs a login", async () => {
     await as(bo);
+    const before = await mine();
     const many = Array.from(
       { length: 17 },
       (_, i) => `keeper-${String.fromCharCode(97 + i)}`,
@@ -89,7 +106,7 @@ describe("the den's Keepers in the database", () => {
       [[], many],
     ])
       await expect(choose(home, met)).rejects.toThrow(/no such Keeper/);
-    expect(await mine()).toMatchObject({ home: [], met: [] });
+    expect(await mine()).toEqual(before);
     await db.exec("reset role; set role anon");
     await expect(mine()).rejects.toThrow(/permission denied/);
     await expect(choose([], [])).rejects.toThrow(/permission denied/);
