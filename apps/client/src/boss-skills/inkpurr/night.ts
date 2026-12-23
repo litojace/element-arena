@@ -83,16 +83,17 @@ function stars(stage: Stage, alpha: number, lit: readonly Lit[]) {
   }
 }
 /** Falls on the whole yard at once, holds a beat, then lifts. */
-export function drawNight(stage: Stage, { age, warning }: Landing) {
-  const { lanterns = [], trait } = stage.state.raid!,
+export function drawNight(stage: Stage, { age, cast, warning }: Landing) {
+  const { lanterns = [], trait, warnings = [] } = stage.state.raid!,
     radius = lanternRadius(trait),
     lamps = lanterns.filter((l) => l.lit).map(({ x, y }) => ({ x, y, radius })),
     pools = warning?.pools ?? [],
     lit = [...pools, ...lamps],
     dark = smooth(age / 0.07) * (1 - smooth((age - 0.4) / 0.65)),
     { ground, floorSolid } = stage.fx;
-  // The dark takes over from its edge at once: both would cover the yard twice.
-  if (dark < 0.02) return;
+  // The dark takes over from its warning at once: both would cover the yard
+  // twice, and the warning can still stand on the frame of the hit.
+  if (dark < 0.02 || warnings.some((w) => w.id === cast.id)) return;
   // It lies on the paving, wall to wall, under the lanterns' own light: that
   // shines on in it, to the edge the yard draws for it.
   ground.fillStyle(INK.body[0], DARK * dark).fillRect(0, 0, 1600, 900);

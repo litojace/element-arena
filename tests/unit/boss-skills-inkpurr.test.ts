@@ -6,6 +6,7 @@ import {
 } from "../../packages/shared/src/raid";
 import { Bodies } from "../../apps/client/src/boss-skills/inkpurr/bodies";
 import { drawHands } from "../../apps/client/src/boss-skills/inkpurr/hands";
+import { drawAscendantInkWarning } from "../../apps/client/src/ascendant-inkpurr-art";
 import { drawLunge } from "../../apps/client/src/boss-skills/inkpurr/lunge";
 import { drawMoment } from "../../apps/client/src/boss-skills/inkpurr/moments";
 import {
@@ -378,5 +379,55 @@ describe("the night closing in", () => {
       drawNight(stage, landing("nightfall", 0.03, {}, { pools: [] } as never)),
     );
     expect(named(placed, "night")).toHaveLength(0);
+  });
+  it("waits for the warning's own dark to be gone before it falls", () => {
+    const hit = landing("nightfall", 0.03, {}, { pools: [] } as never),
+      boxes = (warnings: unknown[]) => {
+        const flat = nothing();
+        pictured(false, { boss, flat, raid: { trait: "", warnings } }, (s) =>
+          drawNight(s, hit),
+        );
+        return flat.boxes.length;
+      };
+    expect(boxes([{ ...cast("nightfall"), at: 10 }])).toBe(0);
+    expect(boxes([])).toBe(1);
+  });
+  it("warns with one coat of dark, deeper where it has closed in", () => {
+    const coats: { x: number; y: number; w: number; h: number; a: number }[] =
+      [];
+    let alpha = 0;
+    const g: object = new Proxy(
+      {},
+      {
+        get: (_, name) =>
+          name === "fillRect"
+            ? (x: number, y: number, w: number, h: number) => (
+                coats.push({ x, y, w, h, a: alpha }),
+                g
+              )
+            : (_color: number, a: number) => ((alpha = a), g),
+      },
+    );
+    drawAscendantInkWarning(
+      g as never,
+      { time: 9.5, raid: { trait: "" }, players: [] } as never,
+      { ...cast("nightfall"), startedAt: 8, at: 10, pools: [] } as never,
+      true,
+    );
+    const dark = (x: number, y: number) =>
+      coats.filter((c) => x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h);
+    // Three quarters of the way: the band is 132.5 px wide.
+    for (const [x, y] of [
+      [60, 450],
+      [800, 60],
+      [1540, 450],
+      [800, 840],
+      [60, 60],
+    ]) {
+      expect(dark(x, y)).toHaveLength(1);
+      expect(dark(x, y)[0].a).toBeCloseTo(1 - (1 - 0.55) * (1 - 0.55));
+    }
+    expect(dark(800, 450)).toHaveLength(1);
+    expect(dark(800, 450)[0].a).toBeCloseTo(0.55);
   });
 });
