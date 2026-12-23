@@ -468,8 +468,8 @@ but another screen calls the same thing something else.
 - **"Đỉnh nóc kịch trần rồi"** (the top rank) and the fighters' jokes: slang,
   but rare, clear and in the right place.
 - **The Spire page at 667 px** cuts the line beside the zone buttons for zone 7
-  ("Storm Twins Thăn…"). The old, longer name was cut there too; the full name
-  stands in the card below. A layout matter, not the words.
+  ("Storm Twins Thăn…"). The old name is as long; the full name stands in the
+  card below. A layout matter, not the words.
 
 #### Checked on screen
 
@@ -490,7 +490,8 @@ battle hints, the sandstorm tip) and the server's replies.
 ## The website
 
 `apps/site/i18n/vi.json`: 241 lines read, 12 changed, 229 left alone. The
-page (`apps/site/vi/`) is rebuilt with them.
+page (`apps/site/vi/`) is rebuilt with them. Opened at 390×844, 667×375 and
+1440×900: nothing is cut and nothing runs over the edge.
 
 | English line                        | Today                                                | What is wrong                                                 | New line                         | How serious       |
 | ----------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------- | -------------------------------- | ----------------- |
