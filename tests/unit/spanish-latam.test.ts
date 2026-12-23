@@ -14,7 +14,7 @@ import { MESSAGES } from "../../apps/client/src/i18n/all";
  */
 const NOUNS = new Set(
   (
-    "amistad android bajíos buscanúcleos césped ciudad correos deseos " +
+    "amistad android bajíos bombardeos buscanúcleos césped ciudad correos deseos " +
     "dieciséis dificultad edad gravedad " +
     "huésped ipad libertad lealtad majestad mitad pared piedad polaroid " +
     "raid soledad tempestad trofeos usted vacíos verdad voluntad void"
