@@ -123,6 +123,10 @@ are decoded, fading in (never ink before the painting).
 | `trail-<c>-far`    | 2880 × 619              | sky with the low western sun, far range, red mesas (opaque)     |
 | `trail-<c>-ground` | the trail's width × 619 | hills, plain, every stop's scene, the road, grass along the cut |
 
+A window far wider than tall (1920×500, 3840×1080) sees past the far
+picture's end: the view shows the same picture again there, mirrored
+(`.wt-far-pic.is-past`), so its edge meets itself with no seam.
+
 The sky also shows the comic's `vale-clouds` (drifting, 97 s, fading at
 its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 (width × height × 4, not measured in a memory dump): far 7.1 MB, chapter

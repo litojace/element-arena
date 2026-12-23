@@ -11,6 +11,8 @@ import { expectNoFontFallback } from "./font-fallback";
 import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
 import { ALL_READ, comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
+import { decodePng } from "./png";
+import { goToTrail, openWorld } from "./story-trails-open";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 
 // A chapter's wide trail on the story map (apps/client/src/story/world/
@@ -517,6 +519,37 @@ test.describe("the story trail with Reduce motion", () => {
             .filter((a) => a.playState === "running").length,
       );
     expect(running).toBe(0);
+  });
+});
+
+test.describe("every trail in a very wide window", () => {
+  test.use({ viewport: { width: 3840, height: 1080 } });
+  test("its sky reaches the right edge at the far end", async ({
+    page,
+  }, info) => {
+    await openWorld(page);
+    for (const { id, order } of STORY_CHAPTERS) {
+      await goToTrail(page, order);
+      const view = page.locator(".wt-view");
+      await view.focus();
+      // Past the end: each press pans more than half a view.
+      for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
+      await settle(page);
+      await snap(page, info, `story-trail-far-end-${id}`);
+      const box = (await view.boundingBox())!;
+      // The sky's last 600 px, under the masthead's fade and over the land.
+      const clip = {
+        x: box.x + box.width - 600,
+        y: box.y + box.height * 0.25,
+        width: 600,
+        height: box.height * 0.1,
+      };
+      const { data } = decodePng(await page.screenshot({ clip }));
+      let ink = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (Math.max(data[i], data[i + 1], data[i + 2]) < 60) ink++;
+      expect.soft(ink, `${id}: ink pixels in its sky`).toBe(0);
+    }
   });
 });
 
