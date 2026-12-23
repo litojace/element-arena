@@ -26,8 +26,15 @@ speech bubbles 36268bbd): pages-english/ and pages-vietnamese/ hold all 68
 pages at 667x375 and 844x390 with sheets of 12. moved-before-after-1.jpg and
 -2.jpg: the pages that changed since the 65 approved ones, before on the left.
 
-Round of 23 Dec, 04:00 UTC (claude/story-chapter-4 at 0e87c203, with the line
+Round of 23 Dec, 03:20 UTC (claude/story-chapter-4 at 0e87c203, with the line
 breaks of claude/story-line-breaks-2 b204c6d9): reader-changes/ holds only the
 18 pages that changed after account 1's read, English and Vietnamese at 667x375,
 in reading order (sheet-1 to -3), and four pages as frames 0.2 s apart. The
 older pages-english/ and pages-vietnamese/ still show those 18 as they were.
+
+## nest-open-front (23 Dec)
+
+The nest's front without its railing, two trial pages: 53 (night) and 46
+(dawn). `page-*-before-after.jpg` has a line drawn under each figure's feet;
+`page-*-667.jpg` and `-1280.jpg` are the panels alone; `-words-` the pages
+with their bubbles, English and Vietnamese, at 667x375.
