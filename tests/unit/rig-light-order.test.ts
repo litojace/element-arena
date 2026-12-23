@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import MoveAbove from "phaser/src/utils/array/MoveAbove.js";
-import MoveTo from "phaser/src/utils/array/MoveTo.js";
 import type { CharacterId } from "@arena/shared";
 import { FighterRig } from "../../apps/client/src/animation/rig";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
+import { fakeChildren } from "./fake-children";
 
 /**
  * A costume's light lies on the part it lights, under every part drawn over
@@ -37,25 +36,6 @@ function fakeObject(own: Record<string, unknown> = {}) {
   return object;
 }
 
-/** A container that keeps its list with Phaser's own array code. */
-function fakeContainer() {
-  const list: any[] = [];
-  const moves = { count: 0 };
-  const container = fakeObject({
-    list,
-    add: (child: unknown) => void list.push(child),
-    moveTo: (child: unknown, index: number) => {
-      moves.count++;
-      MoveTo(list, child, index);
-    },
-    moveAbove: (child: unknown, base: unknown) => {
-      moves.count++;
-      MoveAbove(list, child, base);
-    },
-  });
-  return { container, list, moves };
-}
-
 const REST: AnimationPose = {
   hp: 100,
   speed: 0,
@@ -71,12 +51,13 @@ const VIEWS = {
 };
 
 function rigOf(id: CharacterId, collection: string) {
-  const { container, list, moves } = fakeContainer();
+  const children = fakeChildren();
+  const { list, moves } = children;
   const scene = {
     time: { now: 0 },
     textures: { exists: () => true },
     add: {
-      container: () => container,
+      container: () => fakeObject({ ...children }),
       graphics: () => fakeObject(),
       image: (_x: number, _y: number, key: string) =>
         fakeObject({ texture: { key } }),
