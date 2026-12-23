@@ -118,7 +118,7 @@ describe("points of the shapes drawn", () => {
     handlers.get("postupdate")!(16, 16);
     expect(fx.stats.glows).toBe(0);
     expect(reads).toBe(0);
-    expect(fx.stats.points).toBeGreaterThanOrEqual(8);
+    expect(fx.countPoints()).toBeGreaterThanOrEqual(8);
     expect(reads).toBeGreaterThan(0);
   });
 });

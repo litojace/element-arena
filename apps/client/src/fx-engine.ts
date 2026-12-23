@@ -172,11 +172,8 @@ export interface FxFrameStats {
   softCover: number;
   /** Radius factor the glow budget applied to decorative glows (1: none). */
   shrink: number;
-  /** Points of the shapes drawn (graphics-list/drawn-points.ts), counted when read. */
-  readonly points: number;
 }
-type FrameWork = Omit<FxFrameStats, "points">;
-const emptyWork = (): FrameWork => ({
+const emptyWork = (): FxFrameStats => ({
   glows: 0,
   softs: 0,
   particles: 0,
@@ -276,7 +273,7 @@ export class Fx {
    */
   glowBudget = Infinity;
   /** The last finished frame's work: what the GPU had to fill (fxStats). */
-  readonly stats: FxFrameStats;
+  readonly stats = emptyWork();
   private work = emptyWork();
   /** Decorative glow area this frame at full size (world px²). */
   private decorArea = 0;
@@ -320,18 +317,19 @@ export class Fx {
       softDepth: 3.55,
     };
     this.current = this.top;
-    const points = () =>
-      this.layers.reduce((sum, layer) => sum + drawnPoints(layer), 0);
-    this.stats = {
-      ...emptyWork(),
-      get points() {
-        return points();
-      },
-    };
     const ev = scene.events;
     ev.on(PRE_UPDATE, this.begin, this);
     ev.on(POST_UPDATE, this.end, this);
     ev.once(SHUTDOWN, this.destroy, this);
+  }
+
+  /**
+   * Points of the shapes drawn this frame. Counting walks every layer's
+   * commands, so it is asked for by name: whoever copies `stats` each frame
+   * (the frame-time tests) must not pay for it, or time it.
+   */
+  countPoints(): number {
+    return this.layers.reduce((sum, layer) => sum + drawnPoints(layer), 0);
   }
 
   /**

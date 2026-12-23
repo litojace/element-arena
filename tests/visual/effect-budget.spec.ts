@@ -185,7 +185,8 @@ for (const [g, group] of GROUPS.entries())
           last = time;
           step(time, delta);
           if (!w.__cast || !w.__arenaPerf) return;
-          const s = w.__arenaPerf.fx();
+          const s = w.__arenaPerf.fx(),
+            points = w.__arenaPerf.points();
           // The champion's heaviest frame (what is judged), and each
           // cast's for the printout (a cast can land a little late).
           for (const key of [w.__cast, w.__skill]) {
@@ -200,7 +201,7 @@ for (const [g, group] of GROUPS.entries())
             p.softCover = Math.max(p.softCover, s.softCover);
             p.particles = Math.max(p.particles, s.particles);
             p.glows = Math.max(p.glows, s.glows);
-            p.points = Math.max(p.points, s.points);
+            p.points = Math.max(p.points, points);
           }
         };
       });
@@ -420,7 +421,8 @@ for (const [name, squad] of Object.entries(SQUADS))
           last = time;
           step(time, delta);
           if (!w.__cast || !w.__arenaPerf) return;
-          const s = w.__arenaPerf.fx();
+          const s = w.__arenaPerf.fx(),
+            points = w.__arenaPerf.points();
           for (const p of [
             w.__peak,
             (w.__peaks[w.__cast] ??= {
@@ -435,7 +437,7 @@ for (const [name, squad] of Object.entries(SQUADS))
             p.softCover = Math.max(p.softCover, s.softCover);
             p.particles = Math.max(p.particles, s.particles);
             p.glows = Math.max(p.glows, s.glows);
-            p.points = Math.max(p.points, s.points);
+            p.points = Math.max(p.points, points);
           }
         };
       });

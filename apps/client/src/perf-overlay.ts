@@ -35,6 +35,8 @@ export class PerfOverlay {
     level: string,
     density: number,
     fx: FxFrameStats,
+    /** Counts the shapes drawn: asked only when the text is written. */
+    countPoints: () => number,
   ) {
     if (now < this.next) return;
     this.next = now + 500;
@@ -46,7 +48,7 @@ export class PerfOverlay {
       `stut ${Math.round(recent.jank * 100)}%\n` +
       `${level} ${density}× gl ${fx.glows}/${fx.glowCover.toFixed(1)}` +
       `${fx.shrink < 1 ? `×${fx.shrink.toFixed(2)}` : ""} ` +
-      `sm ${fx.softs} pt ${fx.particles} sh ${fx.points}`;
+      `sm ${fx.softs} pt ${fx.particles} sh ${countPoints()}`;
     if (this.el.textContent !== text) this.el.textContent = text;
   }
   remove() {

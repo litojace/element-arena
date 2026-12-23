@@ -1411,6 +1411,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       `${battleQuality.current()}${softwareRendering() ? " cpu" : ""}`,
       renderScale(),
       fx.stats,
+      () => fx.countPoints(),
     );
     if (battleStill !== knobs.stillBackground) {
       setBattleStill(knobs.stillBackground);
@@ -1557,6 +1558,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       // The same numbers for the budget tests (tests/visual/effect-budget).
       (window as unknown as Record<string, unknown>).__arenaPerf = {
         fx: () => ({ ...kit.fxFor(this).stats }),
+        points: () => kit.fxFor(this).countPoints(),
         summary: (ms?: number) => battlePerf.summary(ms),
         quality: () => battleQuality.current(),
         density: () => renderScale(),
