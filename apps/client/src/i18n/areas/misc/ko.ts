@@ -191,5 +191,9 @@ const lines: Lines<typeof misc> = {
   "misc.photo.open": "그 사진을 열 수 없어요. 다른 사진을 시도해 보세요.",
   "misc.photo.small":
     "그 사진을 충분히 작게 만들 수 없어요. 다른 사진을 시도해 보세요.",
+
+  "misc.rotate.title": "기기를 가로로 돌려 주세요",
+  "misc.rotate.note": "TussleTails는 가로 화면으로 플레이해요.",
+  "misc.rotate.turn": "가로로 돌리기",
 };
 export default lines;

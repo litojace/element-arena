@@ -197,5 +197,9 @@ const lines: Lines<typeof misc> = {
   "misc.photo.open": "No se pudo abrir esa foto. Prueba con otra.",
   "misc.photo.small":
     "No se pudo reducir lo suficiente esa foto. Prueba con otra.",
+
+  "misc.rotate.title": "Gira tu dispositivo",
+  "misc.rotate.note": "TussleTails se juega en horizontal.",
+  "misc.rotate.turn": "Girar la pantalla",
 };
 export default lines;

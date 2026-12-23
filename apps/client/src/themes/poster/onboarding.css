@@ -570,6 +570,12 @@
   }
 }
 
+/* The cover's heading takes two lines in English and Korean: room between
+   them, so the "y" of "your" clears "sideways". */
+:root[data-ui="poster"] .rotate-gate-card h2 {
+  line-height: 1.25;
+}
+
 /* Accounts can be read upright; the playfield still asks for landscape. */
 :root[data-ui="poster"] body.gate-active #rotate-gate {
   display: none;

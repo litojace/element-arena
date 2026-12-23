@@ -11,11 +11,13 @@
  */
 import { languageReady } from "./i18n";
 import { readEmailLink } from "./auth/email-link";
+import { wordRotateGate } from "./rotate-gate-words";
 
 const emailLink = readEmailLink(location.href);
 
 languageReady()
   .then(async () => {
+    wordRotateGate();
     if (!emailLink) await import("./main");
     else await (await import("./auth/landing")).openEmailLinkPage(emailLink);
   })

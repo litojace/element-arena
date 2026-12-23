@@ -176,5 +176,9 @@ const lines: Lines<typeof misc> = {
   "misc.photo.big": "这张照片超过 10 MB。换一张小点的吧。",
   "misc.photo.open": "这张照片打不开。换一张试试。",
   "misc.photo.small": "这张照片压缩后还是太大。换一张试试。",
+
+  "misc.rotate.title": "把设备横过来",
+  "misc.rotate.note": "TussleTails 需要横屏游玩。",
+  "misc.rotate.turn": "一键横屏",
 };
 export default lines;

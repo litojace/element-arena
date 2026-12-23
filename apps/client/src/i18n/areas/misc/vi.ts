@@ -190,5 +190,9 @@ const lines: Lines<typeof misc> = {
   "misc.photo.big": "Ảnh này hơn 10 MB. Chọn ảnh nhỏ hơn nha.",
   "misc.photo.open": "Không mở được ảnh này. Thử ảnh khác nha.",
   "misc.photo.small": "Không thu nhỏ được ảnh này. Thử ảnh khác nha.",
+
+  "misc.rotate.title": "Xoay ngang máy nha",
+  "misc.rotate.note": "TussleTails chơi trên màn hình ngang.",
+  "misc.rotate.turn": "Xoay màn hình",
 };
 export default lines;
