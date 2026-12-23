@@ -171,15 +171,19 @@ function wristband({ x, y, half, dx, dy }: SpinePoint) {
   return `M${at(-long, wide)}Q${at(bow - long, 0)} ${at(-long, -wide)}L${at(long, -wide)}Q${at(2 * bow + long, 0)} ${at(long, wide)}Z`;
 }
 /** A sleeve on a tentacle: it covers the first bend and leaves the curl bare. */
-export function spineSleeve(k: Kit, sleeve: Sleeve, arm: Spine, name: string) {
+export function spineSleeve(
+  k: Kit,
+  sleeve: Sleeve,
+  arm: Spine,
+  name: string,
+  wrist = SPINE_WRIST / (arm.length - 1),
+) {
   const [snug, hem] = SPINE_EASE[sleeve.cut];
   // Along the whole arm's curve, so the hem lies square across it.
-  const spots = alongSpine(arm, 6, [0, SPINE_WRIST / (arm.length - 1)]).map(
-    (spot, i, { length }) => ({
-      ...spot,
-      half: spot.half + snug + (hem - snug) * (i / (length - 1)),
-    }),
-  );
+  const spots = alongSpine(arm, 6, [0, wrist]).map((spot, i, { length }) => ({
+    ...spot,
+    half: spot.half + snug + (hem - snug) * (i / (length - 1)),
+  }));
   const side = (way: 1 | -1) =>
     spots.map(({ x, y, half, dx, dy }): readonly [number, number] => [
       x - dy * half * way,
@@ -202,7 +206,7 @@ export function spineSleeve(k: Kit, sleeve: Sleeve, arm: Spine, name: string) {
       edge: cloth,
       cuff: wristband(spots[spots.length - 1]),
       folds: "",
-      light: [0, arm[0][1] - 8, 0, arm[SPINE_WRIST][1] + 12],
+      light: [0, arm[0][1] - 8, 0, spots[spots.length - 1].y + 12],
     },
     name,
   );

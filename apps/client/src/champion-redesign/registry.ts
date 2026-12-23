@@ -3,6 +3,7 @@ import type { Facing } from "../animation/controller";
 import type { CreaturePart, Mood } from "../creature-design";
 import type { Palette } from "../creature-palette";
 import { REAR_ARMS_MIRRORED } from "../creature-profile";
+import type { ArmRest } from "./plush/arm-rest";
 
 /**
  * DEMO ONLY: redesigned champions that can stand in for the ones players
@@ -60,6 +61,8 @@ export interface RedesignContext {
   arms: ArmPose;
   /** What the costume worn puts on the arms (skins/sleeves.ts). */
   sleeve: Sleeve | null;
+  /** DEMO (arm-trial.ts): the pose its arms rest in, if not folded. */
+  rest?: ArmRest;
 }
 /**
  * A costume's sleeve: its cloth, its cuff's color (none where the champion's

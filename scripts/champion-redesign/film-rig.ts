@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import type { CharacterId } from "@arena/shared";
+import type { RedesignCast } from "../../tests/visual/harness/redesign";
 import type { FilmLook, FilmStep } from "../../tests/visual/harness/rig-film";
 import { withRigPage } from "./harness";
 
@@ -13,7 +14,7 @@ type Side = "down" | "left" | "up";
  */
 export const filmRig = (
   file: string,
-  cast: "polished" | null,
+  cast: RedesignCast | null,
   id: CharacterId,
   sides: Side[],
   steps: FilmStep[],

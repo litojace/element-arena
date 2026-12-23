@@ -315,7 +315,7 @@ export const voltkitPolished: Redesign = {
   },
   lowLid: 3,
   pivots: jointsOf({ tail: [106, 157] }),
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, rest }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up";
@@ -326,6 +326,7 @@ export const voltkitPolished: Redesign = {
           fur: t.fur,
           belly: t.cream,
           sleeve,
+          rest,
           marks: { up: line("M100 120V166", t.stripe, 9, 0.5) },
         }),
         ...(arms === "raised" &&
