@@ -13674,9 +13674,10 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   font: 800 calc(38px * var(--text-scale, 1)) / 1 var(--font-display);
   text-transform: uppercase;
 }
+/* The cards are one height on one line, whoever's name takes two lines. */
 .match-reveal .briefing-versus {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: clamp(10px, 3cqw, 34px);
   margin: 2px 0 8px;
@@ -13688,6 +13689,7 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
 }
 .match-reveal .vs-mark {
   flex: none;
+  align-self: center;
   font: 800 calc(var(--rv-vs) * var(--text-scale, 1)) / 1 var(--font-display);
   color: #f7d780;
   letter-spacing: 0.02em;
@@ -13704,9 +13706,14 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
 .rv-card.me {
   border-color: #f7d780;
 }
+/* The face fills its card: a shorter one let your card's ring, under it,
+   show as two corners. */
 .rv-face {
   display: grid;
+  align-content: start;
   justify-items: center;
+  box-sizing: border-box;
+  height: 100%;
   padding: 10px 10px 0;
 }
 .rv-art {
@@ -13782,6 +13789,10 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   max-width: 640px;
   margin: 4px auto 0;
   text-wrap: balance;
+}
+/* The room screen's margins (screens/room.css) leave it at the left. */
+.match-reveal .teamup-note {
+  justify-self: center;
 }
 /* The foot: how far the arena has loaded, and "I'm ready". */
 #arena-overlay .match-reveal > .panel-actions {
@@ -13927,15 +13938,21 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
     display: none;
   }
 }
-/* Narrow: four cards and the VS still fit in one row. */
+/* Narrow: four cards and the VS still fit in one row, wide enough for every
+   element and role whole down to 640 px. */
 @container (max-width: 700px) {
   #arena-overlay .overlay-card.match-reveal {
-    --rv-w: 116px;
+    --rv-w: 132px;
     --rv-art: 70px;
     --rv-gap: 6px;
     --rv-name: 16px;
     padding-left: max(12px, var(--safe-left, 0px));
     padding-right: max(12px, var(--safe-right, 0px));
+  }
+}
+@container (max-width: 639px) {
+  #arena-overlay .overlay-card.match-reveal {
+    --rv-w: 116px;
   }
 }
 @container (max-width: 560px) {

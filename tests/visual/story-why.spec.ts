@@ -1,13 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { MessageKey } from "../../apps/client/src/i18n";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { CHARACTERS } from "../../packages/shared/src/characters";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { cardFaults, cutRoles } from "./reveal-cards";
 import { openStageRoom } from "./story-stage-open";
 import { openTrail, pickStop } from "./story-trail-open";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
@@ -81,33 +80,6 @@ const revealCut = (page: Page) =>
         ({ e, r }) =>
           `${e.className || e.tagName}: ${Math.round(r.top - top)} to ${Math.round(r.bottom - bottom)}`,
       );
-  });
-
-/**
- * What is uneven or cut in a Reveal's row of cards: all one height on one
- * line, each filled by its face, every role whole.
- */
-const cardFaults = (page: Page) =>
-  page.evaluate(() => {
-    const cards = [...document.querySelectorAll<HTMLElement>(".rv-card")];
-    const box = (e: Element) => e.getBoundingClientRect();
-    const first = box(cards[0]!);
-    return cards.flatMap((card) => {
-      const at = box(card);
-      const role = card.querySelector<HTMLElement>(".rv-role")!;
-      const who = card.querySelector(".rv-player")!.textContent;
-      const out: string[] = [];
-      if (
-        Math.abs(at.top - first.top) > 0.5 ||
-        Math.abs(at.bottom - first.bottom) > 0.5
-      )
-        out.push(`${who}'s card stands ${at.top} to ${at.bottom}`);
-      if (at.bottom - box(card.querySelector(".rv-face")!).bottom > 0.5)
-        out.push(`${who}'s face ends above its card's foot`);
-      if (role.scrollHeight > role.clientHeight + 1)
-        out.push(`role cut: ${role.textContent}`);
-      return out;
-    });
   });
 
 const CHAPTER = STORY_CHAPTERS[0]!;
@@ -239,19 +211,7 @@ for (const { id: lang } of LOCALES)
       timeout: 20_000,
     });
     await settle(page);
-    const roles = Object.values(CHARACTERS).map(
-      ({ id, element }) =>
-        `${MESSAGES[lang][`fighters.element.${element.toLowerCase()}` as MessageKey]} · ${MESSAGES[lang][`skills.role.${id}` as MessageKey]}`,
-    );
-    expect(roles.join()).not.toContain("undefined");
-    const cut = await page.evaluate((roles) => {
-      const role = document.querySelector<HTMLElement>(".rv-role")!;
-      return roles.filter((words) => {
-        role.textContent = words;
-        return role.scrollHeight > role.clientHeight + 1;
-      });
-    }, roles);
-    expect(cut).toEqual([]);
+    expect(await cutRoles(page, lang)).toEqual([]);
     await page.close();
   });
 
