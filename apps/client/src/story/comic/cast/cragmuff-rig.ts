@@ -58,17 +58,22 @@ const lying = (down: number): Partial<CragmuffPose> => ({
 });
 
 /**
- * Its forehead driven into the ground, holding the mountain still, `down` 0
- * to 1: its muzzle tucked in (a muzzle on the ground is a sheep grazing), its
- * front legs folded under its chest, its hind legs braced, all of it shaking.
+ * Its horns against a pillar's foot, holding the mountain still, `down` 0 to
+ * 1: its head upright on its neck and tipped about 60 degrees (its muzzle on
+ * the ground was a sheep grazing), its front legs bent and spread, its hind
+ * legs straight and braced, all of it shaking.
  */
 const bearing = (down: number, time: number): Partial<CragmuffPose> => ({
-  head: 1.6 * down,
-  pitch: 0.65 * down,
-  foldF: down,
-  tuckF: 1.8 * down,
-  tuckB: -1.8 * down,
-  leg: { FL: -1.9 * down, FR: -1.8 * down, BL: -0.25 * down, BR: -0.05 * down },
+  head: 0.9 * down,
+  pitch: 0.12 * down,
+  flop: 0.4 * down,
+  foldF: 0.4 * down,
+  leg: {
+    FL: 0.42 * down,
+    FR: 0.12 * down,
+    BL: -0.42 * down,
+    BR: -0.34 * down,
+  },
   brot: 0.007 * down * Math.sin(time * 34),
   bdy: 0.7 * down * Math.sin(time * 27 + 1),
 });

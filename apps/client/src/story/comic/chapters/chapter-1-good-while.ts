@@ -412,7 +412,14 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              has: { picture: "acorn-card", x: 54, up: 10, width: 56, tilt: 4 },
+              has: {
+                picture: "acorn-card",
+                x: 16,
+                up: -3,
+                width: 46,
+                tilt: 4,
+                tucked: true,
+              },
               spot: { x: 24, bottom: 14, height: 44 },
             },
           ],
@@ -444,9 +451,8 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
           },
           props: [
             {
-              picture: "acorn-card",
-              spot: { x: 30, bottom: 14, height: 24 },
-              tilt: -6,
+              picture: "acorn-card-propped",
+              spot: { x: 28, bottom: 8, height: 31 },
             },
           ],
           actors: [

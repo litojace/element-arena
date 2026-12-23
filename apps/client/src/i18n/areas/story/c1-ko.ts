@@ -39,7 +39,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.ourNote":
     "일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지.",
   "story.ch1.planA.itNaps":
-    "The rock from before? That's Terradon. It naps a lot.",
+    "아까 그 바위? 그게 Terradon이야. 툭하면 낮잠을 자.",
   "story.ch1.planA.theKeeper":
     "Cragmuff가 “도”의 키퍼야. 아침마다 박치기로 산의 음을 맞추고 마을을 깨워.",
   "story.ch1.planA.thisWeek":
@@ -50,9 +50,9 @@ const lines: Lines<typeof storyC1> = {
     "가까이 가면 누구든 들이받아. 그래서 플랜 A. 내가 그대로 밀고 들어가.",
   "story.ch1.planA.everyPlan": "…네 작전은 늘 그거였지…",
   "story.ch1.planA.goal":
-    "We need Cragmuff to bonk that pillar again. You coming with me?",
-  "story.ch1.planA.imIn": "I'm in. Let's go!",
-  "story.ch1.planA.isThereB": "Sure. …Is there a Plan B?",
+    "Cragmuff가 다시 기둥에 박치기를 해야 해. 나랑 같이 갈래?",
+  "story.ch1.planA.imIn": "좋아요! 가요!",
+  "story.ch1.planA.isThereB": "그래요. …플랜 B도 있어요?",
   "story.ch1.shh.softly":
     "조용히 해 주세요. 시끄러우면 바위가 떨어져요. 아, 저는 촌장이에요.",
   "story.ch1.shh.underground":
@@ -67,7 +67,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planB.fell":
     "플랜 A는 잘되고 있었어. 땅굴이 내 머리 위로 무너지기 전까진.",
   "story.ch1.planB.quietWay": "…그게 조용히 한 거예요?",
-  "story.ch1.planB.over": "플랜 B. 돌기둥에 올라가서 위로 넘어가자.",
+  "story.ch1.planB.over": "플랜 B. 옛 돌기둥에 올라가서 담을 넘자.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "새싹",
@@ -83,7 +83,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.see": "봐! 콜로세움이 바로 저기야! 플랜 B 성공!",
   "story.ch1.planC.fourSeconds": "올라가는 데 오전 내내. 내려오는 데 4초.",
   "story.ch1.planC.planC": "…좋아. 플랜 C.",
-  "story.ch1.planC.scout": "I'll scout ahead. Meet me at the camp!",
+  "story.ch1.planC.scout": "내가 먼저 가서 살펴볼게. 캠프에서 만나!",
 
   // Before stage 4.
   "story.ch1.acorn.title": "음 하나",
@@ -98,11 +98,11 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…깨물어요?",
   "story.ch1.acorn.headbutts": "아뇨, 아뇨. 박치기만 해요.",
   "story.ch1.acorn.forThem":
-    "Take it for them, please. Right into Cragmuff's hooves.",
+    "아이들 대신 부탁해요. Cragmuff의 발굽에 직접 전해 주세요.",
   "story.ch1.rule.stop":
     "멈춰요! 저 협곡은 잘난 척하는 녀석부터 잡아먹어요. 혼자는 못 들어가요.",
   "story.ch1.rule.show":
-    "둘이 손발을 맞춰 싸울 수 있는지 보여 줘요. 그럼 보내 줄게요.",
+    "짝을 찾아서 손발이 잘 맞는지 보여 줘요. 그럼 보내 줄게요.",
   "story.ch1.rule.imHere": "이제 왔단다. 어제 출발했지. …내가 놓친 게 있느냐?",
 
   // After stage 4.
@@ -134,12 +134,12 @@ const lines: Lines<typeof storyC1> = {
 
   // After stage 5.
   "story.ch1.askWhy.title": "이유를 물어보렴",
-  "story.ch1.askWhy.hereIGo": "Here I go!",
-  "story.ch1.askWhy.gateWins": "…Ow. The gate wins.",
+  "story.ch1.askWhy.hereIGo": "간다!",
+  "story.ch1.askWhy.gateWins": "…아야. 문이 이겼어.",
   "story.ch1.askWhy.threePlans":
-    "벌써 세 번째 작전이야! 대체 어떻게 해야 들어가지?",
+    "벌써 세 번째 작전이야! 어떻게 들어가야 Cragmuff를 만나지?",
   "story.ch1.askWhy.ask":
-    "꼬마야, 들어갈 방법만 묻는구나. Cragmuff가 왜 꼼짝 않는지 물어보렴.",
+    "꼬마야, 들어갈 방법만 묻는구나. Cragmuff가 왜 안 나오는지 물어보렴.",
   "story.ch1.askWhy.stubborn": "…고집이 세서?",
   "story.ch1.askWhy.holding": "무언가를 떠받치고 있어서란다.",
   "story.ch1.askWhy.onceBefore":
@@ -161,7 +161,7 @@ const lines: Lines<typeof storyC1> = {
   // Before the Keeper.
   "story.ch1.goAway.title": "저리 가",
   "story.ch1.goAway.holding":
-    "Cragmuff, horns down, holding the mountain still. Alone.",
+    "Cragmuff가 뿔을 기둥에 대고 산을 떠받치고 있어요. 혼자서요.",
   "story.ch1.goAway.goAway": "흥. 저리 가.",
   "story.ch1.goAway.no": "싫어.",
   "story.ch1.hmph": "…흥.",
@@ -184,7 +184,7 @@ const lines: Lines<typeof storyC1> = {
     "한참 동안 아무도 말이 없었어요. 그런데 마음은 참 편했어요.",
   "story.ch1.goodWhile.horns": "…뿔을 너무 작게 그렸군.",
   "story.ch1.goodWhile.bonkedWrong":
-    "I thought I'd bonked it wrong. So I hid in here and told nobody.",
+    "내가 박치기를 잘못한 줄 알았다. 그래서 여기 숨어서 아무한테도 말 안 했다.",
   "story.ch1.goodWhile.stillWrong":
     "떠받치던 산을 놓고 너희와 같이 앉았다. 그런데도 울림은 아직 어긋나 있다.",
   "story.ch1.goodWhile.neverMe":
@@ -203,13 +203,13 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.everybody":
     "한 판만이라더니, 온 마을이 하루 종일 대련했어요.",
   "story.ch1.oneNight.slipped":
-    "By bedtime, the Hum slipped again. The mountain shook.",
+    "잘 시간이 되자 울림이 또 어긋났어요. 산이 흔들렸어요.",
   "story.ch1.oneNight.order": "왕실의 명이다. 대련하러 오는 것을 금하노라.",
   "story.ch1.oneNight.hundredYears":
     "백 년이나 말라 있던 우물인데, 왜 바닷물이 차 있죠?",
   "story.ch1.oneNight.whosRoyal": "…왕실이라니, 어느 왕실?",
   "story.ch1.oneNight.downAgain":
-    "That night, Acorn hummed down the well again.",
+    "그날 밤, Acorn은 또 우물에 대고 흥얼거렸어요.",
   "story.ch1.oneNight.hummedBack": "이번에는 우물이 흥얼거리며 대답했어요.",
   "story.ch1.oneNight.next": "2장 · 썰물 · 곧 공개",
   "story.ch1.goodbye.notOnlyOurs":
@@ -218,7 +218,7 @@ const lines: Lines<typeof storyC1> = {
     "나는 남을게. 누군가는 Cragmuff랑 흔들리는 자리에 앉아야지.",
   "story.ch1.goodbye.popUp": "그래도 불쑥 튀어나올게. 늘 그러잖아.",
   "story.ch1.goodbye.sprout":
-    "I'll stay too. My sprout still points the same way. Probably nothing.",
+    "저도 남을게요. 새싹이 아직도 그쪽만 가리켜요. 별일 아니겠죠.",
   "story.ch1.goodbye.followWater":
     "물을 따라가거라. 나도 곧 뒤따르마. …기다리진 말고.",
   "story.ch1.goodbye.askWhy": "누군가는 이유를 물어봐야죠.",
@@ -227,9 +227,9 @@ const lines: Lines<typeof storyC1> = {
     "“도”의 키퍼가 자기 음을 찾았어요. 이제 하나. 여섯이 남았어요.",
 
   "story.keeper.holding": "{title} · 버티는 중",
-  "story.line.notLooking": "Cragmuff가 이제 이쪽을 노려보지 않아요.",
+  "story.line.notLooking": "Cragmuff가 등을 돌렸어요. 산을 떠받치고 있어요.",
   "story.line.roomForOne": "Terradon: …한 명 더 들어올 자리가 있단다.",
-  "story.line.comingOrWhat": "Wombolder: 올 거야, 말 거야?",
+  "story.line.comingOrWhat": "Wombolder: 원 안으로 와! 같이 떠받쳐 줘!",
   "story.line.meteorShare": "Terradon: 흠. 무겁구나. 같이 받쳐 주겠느냐?",
   "story.line.meteorSquish": "Wombolder: 다들 원 안으로! 꼭 붙어!",
   "story.line.scootOver": "Wombolder: 옆으로 좀 가 봐.",

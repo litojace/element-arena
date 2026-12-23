@@ -1220,7 +1220,7 @@ export function AscendantPrismellRules<B extends PrismClass>(Base: B) {
             return stay(x, y, 12);
         }
       }
-      // Stand-ins repair the same visible arrows a player would, with ordinary attacks.
+      // Stand-ins repair the same visible arrows a player would, as Turn mirror does.
       if (seat >= 0 && seat < (split ? 2 : 1) && !dim.has(bot.id)) {
         const branch = this.branchOf(mine);
         for (const [j, index] of branch.entries()) {

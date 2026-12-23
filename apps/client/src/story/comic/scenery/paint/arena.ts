@@ -29,7 +29,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { NIGHT_WASH, washOver } from "./night-wash";
+import { LATE_WASH, NIGHT_WASH, washOver } from "./light-wash";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { column, fallenDrum, masonryAt } from "./stonework";
@@ -64,10 +64,7 @@ const LIGHT = {
       [126, 128, 170],
       [250, 178, 112],
     ],
-    wash: [
-      [255, 208, 156],
-      [214, 146, 124],
-    ],
+    wash: LATE_WASH,
     sun: { col: [255, 186, 96], a: 0.5 },
     dust: 0.12,
   },

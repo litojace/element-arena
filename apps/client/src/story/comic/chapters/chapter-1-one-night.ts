@@ -421,7 +421,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           ],
           props: [
             {
-              picture: "rubble-fall",
+              picture: "rubble-fall-late",
               spot: { x: 12, bottom: 18, height: 34 },
               at: 1130,
               over: 120,
@@ -429,7 +429,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               slide: { from: { x: 0, y: -80 }, at: 1130, ms: 640, falls: true },
             },
             {
-              picture: "rubble-fall",
+              picture: "rubble-fall-late",
               spot: { x: 88, bottom: 18, height: 34 },
               at: 1210,
               over: 120,

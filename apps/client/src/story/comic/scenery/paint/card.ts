@@ -1,7 +1,8 @@
 /**
  * The get-well card the children of Pillarfoot made (chapter 1): Cragmuff
  * in crayon on a folded sheet, a bandage on one horn, the horns too small.
- * No words on it. A thing someone holds out, and later pins on a wall.
+ * No words on it. A thing someone holds out, stood against a snapped
+ * column (`acorn-card-propped`), and later pinned on a wall.
  */
 import {
   castShade,
@@ -14,7 +15,9 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { LATE_WASH, washThing } from "./light-wash";
 import type { ScenerySet } from "./scene-picture";
+import { column } from "./stonework";
 
 const CARD = { w: 640, h: 520 } as const;
 
@@ -229,7 +232,43 @@ function ram(c: Ctx, x: number, y: number) {
   }
 }
 
+const PROPPED = { w: 1300, h: 640 } as const;
+
+/** The card on the ground, leaning on a snapped column, its foot in the dust. */
+function propped(c: Ctx) {
+  const foot = PROPPED.h - 60;
+  column(c, {
+    x: 560,
+    y: foot - 34,
+    h: 500,
+    r: 150,
+    seed: 23,
+    broken: true,
+  });
+  // It is evening where the card stands (arena-late).
+  washThing(c, LATE_WASH, 0.75);
+  castShade(
+    c,
+    (g) => {
+      g.beginPath();
+      g.ellipse(400, foot + 4, 330, 22, 0, 0, Math.PI * 2);
+      g.fill();
+    },
+    10,
+  );
+  c.save();
+  // Leaning back, it is a little lower than it is tall.
+  c.translate(52, foot - (CARD.h - 44) * 0.92);
+  c.rotate(-0.035);
+  c.scale(1, 0.92);
+  card(c);
+  c.restore();
+}
+
 export const CARD_SET = {
   id: "card",
-  pictures: { "acorn-card": { ...CARD, paint: card } },
+  pictures: {
+    "acorn-card": { ...CARD, paint: card },
+    "acorn-card-propped": { ...PROPPED, paint: propped },
+  },
 } satisfies ScenerySet;

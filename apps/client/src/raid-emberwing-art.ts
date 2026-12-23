@@ -143,7 +143,6 @@ export function drawEmberwingWarning(g: G, state: Snapshot, w: RaidWarning) {
       .arc(w.x, w.y, w.radius, -Math.PI / 2, -Math.PI / 2 + TAU * p, false)
       .strokePath();
     if (heat) flame(g, w.x, w.y - 105, 15);
-    else if (w.kind === "ember-rain") flame(g, w.x, w.y - (1 - p) * 100, 9);
     return true;
   }
   if (w.kind === "snuff-gale" || w.kind === "bound-wicks")

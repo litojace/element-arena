@@ -30,7 +30,7 @@ import {
   type RGB,
 } from "./brush";
 import { timber } from "./camp-props";
-import { NIGHT_WASH, washOver } from "./night-wash";
+import { NIGHT_WASH, washOver } from "./light-wash";
 import { VALE } from "./palette";
 import { SEA, bubbleFilm, bubbleShine, royalSeal } from "./royal-letter";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";

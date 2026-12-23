@@ -420,7 +420,9 @@ export function cragmuffPlacements(
       (k) => Math.abs(P.leg[k]) < 0.02 && P.lift[k] < 0.02,
     ) &&
     P.foldF < 0.02 &&
-    P.foldB < 0.02;
+    P.foldB < 0.02 &&
+    !P.tuckF &&
+    !P.tuckB;
   if (!rearOn && still) {
     out.push(place("legs", `legs4_${v}`, body));
     for (const k of ["FL", "FR", "BL", "BR"] as const)
