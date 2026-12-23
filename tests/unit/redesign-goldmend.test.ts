@@ -179,6 +179,15 @@ describe("the wheel behind a redesigned back", () => {
           haloCentre({ ...at, angle }).x,
       ).toBeCloseTo(side * more);
   });
+
+  it("clears Duskveil's hood, which was as deep before", () => {
+    expect(headBack("duskveil")).toBe(0);
+    useRedesign("duskveil", POLISHED.duskveil!);
+    useRedesign("mystowl", POLISHED.mystowl!);
+    // As much room as the other round heads get, measured the same way.
+    expect(headBack("duskveil")).toBeGreaterThan(headBack("mystowl") - 0.5);
+    expect(headBack("duskveil")).toBeLessThan(headBack("mystowl") + 0.5);
+  });
 });
 
 describe("reading a drawing's shapes", () => {
