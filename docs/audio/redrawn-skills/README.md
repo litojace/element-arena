@@ -271,23 +271,26 @@ Seconds after the press, from those two clips. A frame is 0.033 s.
 
 ## Applying the patches
 
-`git am` on `claude/for-1-1-sounds` (checked at abc5fe87b), in this order:
-`mind-maze/mind-maze-walls.patch`, `redrawn-ultimates/three-ultimates.patch`,
-then in `redrawn-skills/`: `landing-count.patch`, `terradon.patch`,
-`voltkit.patch`, `tidefin.patch`, `wombolder.patch`, `auralynx.patch`,
-`mossloth.patch`, `duskveil.patch`, `cindrake.patch`, `coilemur.patch`,
-`lumoth.patch`, `halcyra.patch`, `pangrove.patch`, `shadopus.patch`,
-`shade-crawl.patch`, `sunbara.patch`.
+Four pull requests, in LEAD's order (22 Dec), once #1595 is on main. Each takes
+its own patches with `git am`, in this order (checked at abc5fe87b):
 
-Each of those in `redrawn-skills/` also goes on alone, except:
+1. **The 18 ultimates:** `mind-maze/mind-maze-walls.patch`, then
+   `redrawn-ultimates/three-ultimates.patch` and
+   `redrawn-ultimates/radiant-flare.patch`. Wraith Hunt's reap is in #1595.
+2. **Skills A:** `landing-count.patch`, `voltkit.patch`, `cindrake.patch`,
+   `coilemur.patch`, `lumoth.patch`, `sunbara.patch`.
+3. **Skills B:** `tidefin.patch`, `auralynx.patch`, `halcyra.patch`.
+4. **Skills C:** `terradon.patch`, `wombolder.patch`, `mossloth.patch`,
+   `duskveil.patch`, `pangrove.patch`, `shadopus.patch`, `shade-crawl.patch`.
 
-- `coilemur.patch` and `halcyra.patch` need `mind-maze-walls.patch` and
-  `three-ultimates.patch` first: a champion's sounds are one file, and that
-  patch makes the same two files. Without it, bake the two again from their
-  sheets.
+What needs what:
+
+- `coilemur.patch` and `halcyra.patch` go on after `three-ultimates.patch`, and
+  `lumoth.patch` after `radiant-flare.patch`: a champion's sounds are one file.
 - `shade-crawl.patch` goes on after `duskveil.patch`: both make Duskveil's file.
 - `duskveil.patch`, `lumoth.patch` and `pangrove.patch` need
   `landing-count.patch` for their unit test: it teaches the test that a skill
   can land several shots.
-- `lumoth.patch` and `radiant-flare/radiant-flare-sound.patch` both make
-  Lumoth's file: whichever goes second is baked again.
+
+`lumoth.patch` was baked again on Radiant Flare's sheet. Before packing, all 15
+of its clips are the approved ones, sample for sample.

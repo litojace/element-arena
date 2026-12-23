@@ -15,3 +15,9 @@ with the new pictures. Seconds after the press:
 
 Every other sound and the loudest moment of each ultimate stay as approved.
 Landslide needs no change.
+
+## Radiant Flare (`radiant-flare.patch`)
+
+Approved by the owner on 22 Dec. The same sound file, byte for byte, as in
+`radiant-flare-sound.patch` (69f436301), which no longer goes on #1595: the
+credits' table and the way numbers are written had changed there. Use this one.
