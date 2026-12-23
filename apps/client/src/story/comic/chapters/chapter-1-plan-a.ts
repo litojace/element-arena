@@ -719,7 +719,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
             },
             {
               who: "wombolder",
-              line: "story.ch1.shh.echoes",
+              line: "story.ch1.shh.anEcho",
               left: 38,
               right: 3,
               top: 8,
@@ -730,43 +730,58 @@ export const CHAPTER_1_PLAN_A: Comic = {
       ],
     },
     {
-      // Nothing to be afraid of. It is looking forward to this.
-      id: "settle",
+      // What an Echo is, without a word: the two side by side on one line,
+      // alike to the last hair, and they swing at the same moment.
+      id: "copy",
       panels: [
         {
           backdrop: "hollow",
           width: 1,
-          ms: 2400,
+          ms: 5200,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.2 },
-            to: { x: 0, y: 0, zoom: 1.26 },
-            ms: 2400,
+            from: { x: 0, y: 0, zoom: 1.1 },
+            to: { x: 0, y: 0, zoom: 1.15 },
+            ms: 5200,
           },
           actors: [
             {
               who: "wombolder",
               pose: "idle",
               mood: "happy",
-              noShadow: true,
-              beats: [{ at: 900, pose: "basic" }],
-              facing: "right",
-              spot: { x: 34, bottom: -22, height: 84 },
+              beats: [
+                { at: 1500, pose: "basic" },
+                { at: 2300, pose: "basic" },
+              ],
+              spot: { x: 38, bottom: 16, height: 46 },
             },
             {
               who: "wombolder",
-              pose: "victory",
+              pose: "idle",
+              mood: "happy",
               echo: true,
-              spot: { x: 70, bottom: 16, height: 40 },
+              beats: [
+                { at: 1500, pose: "basic" },
+                { at: 2300, pose: "basic" },
+              ],
+              spot: { x: 62, bottom: 16, height: 46 },
             },
           ],
           bubbles: [
             {
               who: "wombolder",
-              line: "story.ch1.shh.settle",
-              left: 46,
-              right: 5,
+              line: "story.ch1.shh.onlyACopy",
+              left: 3,
+              right: 52,
               top: 8,
               at: 400,
+            },
+            {
+              who: "wombolder",
+              line: "story.ch1.shh.gotLoose",
+              left: 50,
+              right: 3,
+              top: 8,
+              at: 3000,
             },
           ],
         },
