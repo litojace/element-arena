@@ -9,19 +9,13 @@
  * all four), the fleece, the horns behind, the head, the eyes, the mouth and
  * the horns in front. Phases 2–3 add one picture of cracks and crystals.
  */
+import { BOSS_SCALE, FACING, paintCragmuffPicture } from "./boss-cragmuff-art";
+import { risen } from "./boss-redesign/kit/riser";
 import {
-  ATT,
-  BOSS_SCALE,
-  EYEP,
-  FACING,
-  HEAD_Y,
-  HORNC,
-  LEG_L,
-  LODGEDP,
-  PITCH_SCREEN,
-  REAR_A,
-  paintCragmuffPicture,
-} from "./boss-cragmuff-art";
+  TODAY,
+  type CragmuffAnchor,
+  type CragmuffBuild,
+} from "./boss-redesign/cragmuff/skeleton";
 
 export type Phase = 1 | 2 | 3;
 /** The raid's Cragmuff, or its evolved form (the Spire's Ascendant Cragmuff). */
@@ -63,6 +57,8 @@ export interface CragmuffCue {
   /** Walk/gallop cycle (radians) and ground speed (px/s). */
   stride: number;
   speed: number;
+  /** The quality level draws the extras (High and Medium). */
+  lavish?: boolean;
 }
 
 export type Legs = { FL: number; FR: number; BL: number; BR: number };
@@ -87,6 +83,10 @@ export interface CragmuffPose {
   stars: number;
   expr: string;
   mouth: string;
+  /** Set by a design's temper: how far the new chapter's look has come in, how much comes off the body, and how hard it blows in the roar. */
+  turned?: number;
+  stir?: number;
+  surge?: number;
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -379,15 +379,14 @@ export function cragmuffPlacements(
   clock: number,
   reduced = false,
   look: CragmuffLookId = "raid",
+  build: CragmuffBuild = TODAY,
 ) {
+  const { legLength, rearAngle } = build;
   const ascendant = look === "ascendant";
   const F = FACING[((facing % 8) + 8) % 8],
     v: number = F.v,
-    A = ATT[v] as unknown as Record<
-      string,
-      { x: number; y: number; z: number }
-    >,
-    ps: number = PITCH_SCREEN[v];
+    A: Record<CragmuffAnchor, Pt & { z: number }> = build.anchors[v],
+    ps: number = build.pitch[v];
   const out: Placement[] = [];
   const glows: Placement[] = [];
   const root: M = F.m ? S(-1, 1) : I;
@@ -397,7 +396,7 @@ export function cragmuffPlacements(
     piv = P.sit > 0.01 ? front : hind;
   const legShort = Math.max(P.flop, 0) * 24;
   const ang =
-    (P.pitch - (P.rear - (rearOn ? REAR_A : 0)) * 0.8) * ps -
+    (P.pitch - (P.rear - (rearOn ? rearAngle : 0)) * 0.8) * ps -
     P.sit * 0.3 * ps +
     P.brot;
   let Mb = T(0, P.bdy + legShort + P.sit * 20 * (1 - 0.4 * ps));
@@ -415,7 +414,7 @@ export function cragmuffPlacements(
   if (!rearOn && still) {
     out.push(place("legs", `legs4_${v}`, body));
     for (const k of ["FL", "FR", "BL", "BR"] as const)
-      hooves.push(ap(body, A[k].x, A[k].y + LEG_L));
+      hooves.push(ap(body, A[k].x, A[k].y + legLength));
   } else if (!rearOn) {
     const order = (["FL", "FR", "BL", "BR"] as const)
       .slice()
@@ -445,13 +444,43 @@ export function cragmuffPlacements(
         mul(T(hip.x, hip.y), mul(R(rot), S(1, 1 - 0.62 * fold))),
       );
       out.push(place("leg" + k, `leg_${v}_${farK}`, m));
-      hooves.push(ap(m, 0, LEG_L));
+      hooves.push(ap(m, 0, legLength));
     }
   }
+  // the loose pieces trail behind the pose, each on its own joint
+  const sway = reduced ? 0 : Math.sin(clock * 2.1 + 1.1);
+  const hang = (on: "head" | "body", under: boolean, from: M) =>
+    build.joints.flatMap((j) => {
+      const piece = j.piece(v, phase);
+      if (!piece || j.on !== on || j.behind[v] !== under) return [];
+      const turn =
+        j.sway * sway - j.give * (on === "head" ? P.head : P.brot + ang) * ps;
+      const at = (rearOn && j.atRear ? j.atRear : j.at)[v];
+      const m = mul(from, mul(T(at.x, at.y), R(turn)));
+      return [place(j.key, piece, m)];
+    });
+  // crystals lose their light in defeat: off a dark piece, if there is one
+  const crystals = (
+    key: "over" | "crest",
+    which: string,
+    m: M,
+    fainter: number,
+    hasDark: boolean,
+  ) => {
+    const lit = `${key}_${which}`;
+    if (!build.darkens || !hasDark || P.dim < 0.01)
+      return [place(key, lit, m, 1 - P.dim * fainter)];
+    const dark = place(`${key}d`, `${key}d_${which}`, m);
+    return P.dim > 0.99 ? [dark] : [dark, place(key, lit, m, 1 - P.dim)];
+  };
+  out.push(...hang("body", true, body));
   out.push(place("body", rearOn ? `bodyR_${v}` : `body_${v}`, body));
+  // Its core goes out with its horns, where the body has it painted on.
+  if (build.darkens && phase === 3 && v <= 2 && !rearOn && P.dim > 0.01)
+    out.push(place("cored", `cored_${v}`, body, P.dim));
   if (rearOn)
     for (const k of ["BL", "BR"] as const)
-      hooves.push(ap(body, A[k].x, A[k].y + LEG_L));
+      hooves.push(ap(body, A[k].x, A[k].y + legLength));
   if (phase >= 2 || ascendant) {
     // cracks and crystals in one picture; rearing, it rides up with the chest
     // (Ascendant: magma veins from chapter 1)
@@ -460,16 +489,25 @@ export function cragmuffPlacements(
           body,
           mul(
             T(hind.x, hind.y),
-            mul(R(-REAR_A * ps), T(-hind.x, -hind.y - 26 * (1 - ps))),
+            mul(R(-rearAngle * ps), T(-hind.x, -hind.y - 26 * (1 - ps))),
           ),
         )
       : body;
-    out.push(place("over", `over_${v}_${phase}`, m, 1 - P.dim * 0.5));
+    const turned = P.turned ?? 1,
+      before = phase - 1;
+    // A chapter's look comes in over the last one's.
+    if (turned < 0.99 && (before >= 2 || (ascendant && before >= 1)))
+      out.push(place("over0", `over_${v}_${before}`, m));
+    out.push(
+      ...crystals("over", `${v}_${phase}`, m, 0.5, phase === 3).map((p) => ({
+        ...p,
+        alpha: p.alpha * turned,
+      })),
+    );
   }
+  out.push(...hang("body", false, body));
   if (P.rocks > 0.02)
-    for (const [i, r] of (
-      LODGEDP[v] as unknown as { n: number; q: Pt; c: number }[]
-    ).entries())
+    for (const [i, r] of build.lodged[v].entries())
       if (r.c > 0.1)
         out.push(
           place(
@@ -505,7 +543,11 @@ export function cragmuffPlacements(
     );
   }
   // the head group: horns behind, head, face, horns in front
-  const hp = ap(Mb, rearOn ? A.headR.x : A.head.x, rearOn ? A.headR.y : HEAD_Y);
+  const hp = ap(
+    Mb,
+    rearOn ? A.headR.x : A.head.x,
+    rearOn ? A.headR.y : build.headY,
+  );
   const hdown = P.head * (1 - ps) * 12;
   const head = mul(
     root,
@@ -528,19 +570,20 @@ export function cragmuffPlacements(
     headItems.push(place("mouth", `mouth_${v}_${P.mouth}`, head));
   };
   horns("B");
+  headItems.push(...hang("head", true, head));
   headItems.push(place("head", `head_${v}`, head));
   if (!faceOver) face();
   horns("F");
   // Ascendant: the crest of crystals on its crown (dims with the horns)
-  if (ascendant)
-    headItems.push(place("crest", `crest_${v}`, head, 1 - P.dim * 0.6));
+  if (ascendant) headItems.push(...crystals("crest", `${v}`, head, 0.6, true));
+  headItems.push(...hang("head", false, head));
   if (faceOver) face();
   // from behind the head is behind the body
   if (v >= 3) out.unshift(...headItems);
   else out.push(...headItems);
   // glows: the horns (a wind-up makes them blaze), the open core
   const on = 1 - P.dim;
-  const hornPts = (HORNC[v] as unknown as Pt[][]).map((arr) =>
+  const hornPts = build.hornGlow[v].map((arr) =>
     ap(head, arr[phase].x, arr[phase].y),
   );
   if (on > 0.02)
@@ -579,14 +622,38 @@ export function cragmuffPlacements(
           "star" + i,
           "star",
           mul(
-            T(hc.x + Math.cos(a) * 34, hc.y - 44 + Math.sin(a) * 8),
+            T(
+              hc.x + Math.cos(a) * build.dizzy.wide,
+              hc.y - build.dizzy.up + Math.sin(a) * 8,
+            ),
             mul(R(a), S(0.75, 0.75)),
           ),
         ),
       );
     }
-  const eyes =
-    v <= 2 ? (EYEP[v] as unknown as Pt[]).map((e) => ap(head, e.x, e.y)) : [];
+  // what an angrier chapter sends off him: from its part, then up the screen
+  const stir = P.stir ?? 0;
+  if (build.temper && stir > 0.01)
+    for (const r of build.temper.risers(v, phase, look)) {
+      const now = risen(r, clock);
+      if (!now || (r.glow && rearOn)) continue;
+      const at = ap(r.on === "head" ? head : body, r.from.x, r.from.y),
+        blow = 1 + 0.6 * (P.surge ?? 0),
+        size = now.size * blow;
+      (r.glow ? glows : out).push({
+        ...place(
+          r.key,
+          r.piece,
+          mul(
+            T(at.x + now.x * blow * root[0], at.y + now.y * blow),
+            S(size, size),
+          ),
+          now.alpha * stir,
+        ),
+        glow: r.glow,
+      });
+    }
+  const eyes = v <= 2 ? build.eyes[v].map((e) => ap(head, e.x, e.y)) : [];
   if (!core) core = ap(body, A.body.x, A.body.y);
   return {
     images: out,
@@ -604,7 +671,7 @@ export function cragmuffPlacements(
 let guideUrls: Record<string, string> = {};
 /** The ram's outline in the briefing picture at scale 1 (rig px around the floor point). */
 const GUIDE_BOUNDS = { x0: -105, x1: 126, y0: -190, y1: 13 };
-const GUIDE_GEM = (ATT[1] as unknown as { gem: { x: number; y: number } }).gem;
+const GUIDE_GEM = TODAY.anchors[1].gem;
 /**
  * The boss as an image URL for the briefing diagrams (drawn once per look),
  * with the crop around it and where its core sits. The URL is empty without

@@ -311,6 +311,15 @@ about new builds.
 
 ## TestFlight and the App Store
 
+**Live since 21 Dec 2026:** version 1.0, built from `1957671`, at
+https://apps.apple.com/app/id6834571864 (`APP_STORE_URL` in
+`apps/server/src/app-store.ts`). Players on an iPhone or iPad are sent there
+by the website ([website.md](website.md), "The iPhone and iPad app") and,
+once, by the game in Safari (`apps/client/src/iphone-app-offer.ts`). The
+public TestFlight link is no longer given out; TestFlight is for testing
+the next version. The steps below set up the first release and still hold
+for each upload.
+
 1. In [App Store Connect](https://appstoreconnect.apple.com/), create the
    app with the same bundle ID.
 2. In Xcode, set the version (Marketing Version) and build number, choose

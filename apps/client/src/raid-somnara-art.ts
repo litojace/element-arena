@@ -1,4 +1,4 @@
-import { paintSnoozaku } from "./boss-snoozaku-rig";
+import { paintSnoozaku, snoozakuCastsShade } from "./boss-snoozaku-rig";
 import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
@@ -543,7 +543,14 @@ export function drawSomnara(
     t = m.time;
   const deathAt = m.deathAt;
   const dead = deathAt !== undefined;
-  g.fillStyle(0x08102a, 0.27).fillEllipse(boss.x, boss.y + 26, 184, 44);
+  const shade = { y: 26, w: 184, h: 44, alpha: 0.27 };
+  if (!snoozakuCastsShade())
+    g.fillStyle(0x08102a, shade.alpha).fillEllipse(
+      boss.x,
+      boss.y + shade.y,
+      shade.w,
+      shade.h,
+    );
   // The attack being wound up (its warning) and the last one cast; through a
   // dream it sleeps, its nightcap's pompom aglow.
   const wind = r.warnings.find(
@@ -555,6 +562,7 @@ export function drawSomnara(
   const cast = life.action.casts[life.action.casts.length - 1];
   const dreaming = !wind && !!r.dream;
   paintSnoozaku(g, {
+    shade,
     x: boss.x,
     y: boss.y,
     angle: boss.angle,

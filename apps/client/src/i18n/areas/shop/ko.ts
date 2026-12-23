@@ -1202,7 +1202,7 @@ const lines: Lines<typeof shop> = {
   "shop.founder.nothing": "이 스토어 계정에는 창립 팩이 없어요.",
   "shop.founder.failed":
     "스토어에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
-  "shop.founder.noPrice": "가격 정보 없음",
+  "shop.founder.already": "창립 팩을 이미 샀나요? 여기서 되찾아요.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "창립 멤버가 된 걸 환영해요!",
   "shop.founder.thanks":

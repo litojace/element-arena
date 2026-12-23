@@ -1222,7 +1222,7 @@ const lines: Lines<typeof shop> = {
   "shop.founder.restored": "創設パックが戻ったよ。",
   "shop.founder.nothing": "このストアアカウントに創設パックはありません。",
   "shop.founder.failed": "ストアにつながりませんでした。少ししてからもう一度。",
-  "shop.founder.noPrice": "価格を取得できません",
+  "shop.founder.already": "創設パックはもう買った？ここで戻せるよ。",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "ようこそ、創設メンバー！",
   "shop.founder.thanks":

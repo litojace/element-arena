@@ -1,4 +1,4 @@
-import { paintPrismell } from "./boss-prismell-rig";
+import { paintPrismell, prismellCastsShade } from "./boss-prismell-rig";
 import { notePrismell } from "./prismell-attack-fx";
 import { paintBossAura } from "./boss-spell-art";
 import { bossLife } from "./raid-boss-life";
@@ -238,7 +238,8 @@ export function drawPrismatail(
       (w.startedAt ?? w.at - 1.5) <= state.time,
   );
   const cast = life.action.casts[life.action.casts.length - 1];
-  g.fillStyle(0x101a2d, 0.32).fillEllipse(boss.x, boss.y + 6, 172, 40);
+  if (!prismellCastsShade())
+    g.fillStyle(0x101a2d, 0.32).fillEllipse(boss.x, boss.y + 6, 172, 40);
   const at = paintPrismell(g, {
     x: boss.x,
     y: boss.y,

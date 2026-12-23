@@ -1248,7 +1248,7 @@ const lines: Lines<typeof shop> = {
   "shop.founder.restored": "Gói Sáng Lập đã về lại.",
   "shop.founder.nothing": "Tài khoản cửa hàng này không có Gói Sáng Lập.",
   "shop.founder.failed": "Không kết nối được cửa hàng. Thử lại chút nha.",
-  "shop.founder.noPrice": "Chưa có giá",
+  "shop.founder.already": "Mua Gói Sáng Lập rồi hả? Lấy lại ở đây nha.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "Chào mừng Thành Viên Sáng Lập!",
   "shop.founder.thanks":

@@ -39,6 +39,13 @@ once that PR registers their art in `REWARD_ITEMS`.
    [founder/card-redesign/](founder/card-redesign/). Guests see why they must save
    their account first (a guest login can't be recovered, so a purchase on
    it could be lost).
+   **While the store gives no price** (the product isn't approved yet, no
+   network) nothing can be sold, so there is no card: only a quiet
+   **Restore Purchases** row at the foot of the tab. The app asks the store
+   again each time the Shop opens and every 20 seconds while it is open, and
+   the card comes by itself with the price (`founderOffer`,
+   `watchFounderPrice` in `iap/founder-purchase.ts`). An owner sees "Yours!"
+   either way.
 2. **Buy** asks the server for the player's purchase token (a random UUID
    in `arena_iap_accounts`) and passes it to the store: Apple's
    `appAccountToken`, Google's `obfuscatedAccountId`. The store's receipt
@@ -97,7 +104,8 @@ card), `supabase/migrations/20261215120000_founder_pack.sql` and
 player). Tests:
 `tests/integration/founder-pack.test.ts` (the database),
 `tests/integration/founder-routes.test.ts` (the routes),
-`tests/unit/founder-pack.test.ts`, `tests/visual/founder-pack.spec.ts`.
+`tests/unit/founder-pack.test.ts`, `tests/unit/founder-price.test.ts`
+(no price, one that comes later), `tests/visual/founder-pack.spec.ts`.
 
 ## What the owner must do
 

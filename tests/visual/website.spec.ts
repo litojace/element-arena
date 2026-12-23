@@ -559,14 +559,39 @@ test.describe("website", () => {
     [844, 390],
     [1440, 900],
   ])
-    test(`each store sticker is one line, ${w}x${h}`, async ({ page }) => {
+    test(`each store sticker and name is one line, ${w}x${h}`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: w, height: h });
       // In every language: at 844 px two cards share a row, and the
-      // iPhone beta's sticker ran past its card in Vietnamese and Japanese
+      // iPhone card's sticker ran past its card in Vietnamese and Japanese
       // (21 Dec).
       for (const lang of ["", "es/", "vi/", "ja/", "ko/", "zh-Hans/"]) {
         await openSite(page, lang);
         await page.evaluate(() => document.fonts.ready);
+        // The card's name too: ANDROID ran past its card at 844 px, and
+        // Korean broke both names inside a word (22 Dec).
+        const names = await page.locator(".store-n").evaluateAll((all) =>
+          all.map((n) => {
+            const words = document.createRange();
+            words.selectNodeContents(n);
+            const card = n.closest(".store")!;
+            const pad = parseFloat(getComputedStyle(card).paddingRight);
+            return {
+              text: n.textContent!.trim(),
+              lines: words.getClientRects().length,
+              inside:
+                words.getBoundingClientRect().right <=
+                card.getBoundingClientRect().right - pad + 0.5,
+            };
+          }),
+        );
+        expect(names.length).toBe(2);
+        for (const name of names)
+          expect(name, `${lang || "en"}: ${name.text}`).toMatchObject({
+            lines: 1,
+            inside: true,
+          });
         for (const sticker of await page.locator(".store-k").all()) {
           const fit = await sticker.evaluate((k) => {
             const lineHeight = parseFloat(getComputedStyle(k).lineHeight);
@@ -1448,7 +1473,7 @@ test.describe("website", () => {
   // leaving, titles and cards in and out, the boss faces and the phone.
   // CSS timelines only; none of it where they are missing or motion is
   // paused.
-  // Each phone gets its own way in (site.js): the iPhone beta on an iPhone
+  // Each phone gets its own way in (site.js): the App Store app on an iPhone
   // or iPad, the steps to install from Chrome on Android (owner, 21 Dec
   // 2026), each in place of the hero's Champions; other devices keep the
   // page as it was. Android's card is on every device, and no store is
@@ -1516,7 +1541,7 @@ test.describe("website", () => {
 
   test.describe("on an iPhone", () => {
     test.use({ userAgent: IPHONE_UA });
-    test("the iPhone beta, no Android button", async ({ page }) => {
+    test("Get the app, no Android button", async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openSite(page);
       expect(await wayIn(page)).toEqual({
