@@ -110,9 +110,11 @@ function play(
     if ("relayAt" in arena) arena.relayAt = Infinity;
     // A dream still going holds back the next attack that is one.
     arena.raid.dream = undefined;
-    const from = now();
     wait(LEAD_IN);
-    const cast = now();
+    const cast = now(),
+      before = skills.at(-1);
+    // What is still seen of the attack before counts as that one's.
+    if (before) before.to = cast;
     (BEGIN[kind] ?? ((a) => a.startAttack(kind, raiders[0])))(arena);
     const struck = arena.raid.warnings.map((w: { at: number }) => w.at);
     if (struck.length)
@@ -123,7 +125,7 @@ function play(
       });
     while (busy(arena) && now() - cast < LONGEST) tick();
     wait(AFTER);
-    skills.push({ id: kind, name: kind, from, to: now() });
+    skills.push({ id: kind, name: kind, from: cast, to: now() });
   }
   return { snaps, skills, warnings, meta: { boss } };
 }

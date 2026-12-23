@@ -20,10 +20,11 @@ const STAMPS = 0.16;
 /** How big the seal is: on its way down, stamped, softened, and struck. */
 const SEAL = {
   falls: { full: 1.7, low: 1.3 },
-  stamped: 1.12,
-  warned: 1.23,
-  struck: 1.4,
+  stamped: { full: 1.12, low: 1.06 },
+  struck: { full: 1.4, low: 1.12 },
 };
+/** It softens and spreads by this much before it goes. */
+const SPREADS = { full: 0.1, low: 0.05 };
 /** The flames along the rim: how many, and how big. */
 const RIM = { full: { count: 12, size: 1 }, low: { count: 5, size: 0.8 } };
 /** The candle's top as painted, tall and burnt down (px). */
@@ -36,10 +37,11 @@ export function sealWarning(stage: Stage, w: RaidWarning) {
     down = smooth(since / STAMPS),
     // It softens and spreads a little before it goes.
     soft = smooth((k - 0.85) / 0.15),
-    { stamped, falls } = SEAL,
-    high = stage.calm ? stamped : stage.low ? falls.low : falls.full;
+    size = stage.low ? "low" : "full",
+    stamped = SEAL.stamped[size],
+    high = stage.calm ? stamped : SEAL.falls[size];
   stage.put("seal-0", w.x, w.y, 0, {
-    scale: mix(high, stamped, down) * (1 + 0.1 * soft),
+    scale: mix(high, stamped, down) * (1 + SPREADS[size] * soft),
     alpha: down,
     turn: hash(w.id) - 0.5,
     depth: LEFT_BEHIND,
@@ -107,14 +109,16 @@ function drawMelted(stage: Stage, c: BossCast, set: number, left: number) {
 }
 export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
   const { cast: c, age, kept } = hit,
-    left = leftOf(age, clearsAt(hit, stage.state));
+    left = leftOf(age, clearsAt(hit, stage.state)),
+    grade = stage.low ? "low" : "full";
   const set = smooth((age - 0.35) / 0.4);
   // All of its circle at once; the seal stays in it, its stamp still sharp.
   drawMelted(stage, c, set, left);
   stage.put("seal-0", c.x, c.y, 0, {
     scale: mix(
-      SEAL.warned,
-      stage.low ? SEAL.warned : SEAL.struck,
+      // As wide as its warning left it.
+      SEAL.stamped[grade] * (1 + SPREADS[grade]),
+      SEAL.struck[grade],
       easeOut(age / 0.2),
     ),
     alpha: left,
@@ -122,7 +126,7 @@ export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
     turn: hash(c.id) - 0.5,
     depth: LEFT_BEHIND,
   });
-  const { count: n, size } = stage.low ? RIM.low : RIM.full,
+  const { count: n, size } = RIM[grade],
     high = smooth(age / 0.07) * (1 - smooth((age - 0.28) / 0.34));
   for (let i = 0; i < n; i++) {
     const a = ((i + 0.3 * hash(c.id + i)) / n) * TAU;

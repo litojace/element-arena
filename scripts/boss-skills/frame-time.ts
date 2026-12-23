@@ -59,6 +59,14 @@ await RaidPlayer.open(
     }
   },
 );
+/** How long a frame takes that only one in twenty is slower than. */
+const slow = (all: number[]) =>
+  [...all].sort((a, b) => a - b)[Math.floor(all.length * 0.95)];
+/** The new one beside today's: its median, and where its slowest 5% begin. */
+const beside = (name: string, of: (all: number[]) => number) => {
+  const [before, after] = [of(today), of(drawnAnew)];
+  return `${name} ${before.toFixed(1)} -> ${after.toFixed(1)} (${((after / before - 1) * 100).toFixed(1)}%)`;
+};
 const mean = (all: number[]) => all.reduce((a, b) => a + b, 0) / all.length,
   /** On average, and over its heaviest second (ms a frame). */
   said = (all: number[]) => {
@@ -72,6 +80,9 @@ const mean = (all: number[]) => all.reduce((a, b) => a + b, 0) / all.length,
   };
 console.log(
   `${skill} at ${level}, ms a frame (heaviest second): today ${said(today)}, new ${said(drawnAnew)}`,
+);
+console.log(
+  `  ${beside("median", middle)}, ${beside("slowest 5%", slow)}, ${today.length} frames`,
 );
 /** Where the time goes: each half second's own mean. */
 const halves = (all: number[]) =>

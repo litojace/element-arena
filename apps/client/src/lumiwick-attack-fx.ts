@@ -159,12 +159,14 @@ function drawLanternLight(
   state: Snapshot,
   boss: Fighter,
   low: boolean,
+  /** Its light on the floor under it, as well as its own. */
+  pools = true,
 ) {
   const p = points.get(scene),
     phase = state.raid?.phase ?? 1;
   if (!p || p.lit <= 0.05 || p.flame <= 0.05) return;
   glow(p.hem.x, p.hem.y + 8, (low ? 22 : 28) + phase * 4, WARM, 0.45 * p.lit);
-  glow(boss.x, boss.y + 4, 60 + phase * 6, WARM, 0.22 * p.lit, true);
+  if (pools) glow(boss.x, boss.y + 4, 60 + phase * 6, WARM, 0.22 * p.lit, true);
 }
 /** Ember Rain's fountain: sparks flung up out of the hem. */
 function rainFountain(
@@ -239,7 +241,7 @@ export function drawLumiwickKept(
 ) {
   const p = points.get(scene);
   if (!p) return;
-  drawLanternLight(scene, glow, state, boss, low);
+  drawLanternLight(scene, glow, state, boss, low, !low);
   for (const w of state.raid?.warnings ?? []) {
     const start = w.startedAt ?? w.at - 1.5,
       k = (state.time - start) / Math.max(0.01, w.at - start);

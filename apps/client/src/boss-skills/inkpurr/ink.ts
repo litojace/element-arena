@@ -7,7 +7,7 @@ import { dot } from "../kit/round";
 import { INK } from "./palette";
 
 /** On Low the widest pictures are drawn a little smaller. */
-export const big = (stage: Stage) => (stage.low ? 0.84 : 1);
+export const big = (stage: Stage) => (stage.low ? 0.77 : 1);
 /** How far a painted drop reaches from its middle (scripts/boss-skills/paint/ink-spills.ts). */
 const DROP_PAINTED = 6;
 /** Where its body meets the floor, below its middle; what it sorts by. */

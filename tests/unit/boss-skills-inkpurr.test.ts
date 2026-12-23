@@ -236,6 +236,32 @@ describe("each attack fills the area that hits", () => {
     expect(reach).toBeGreaterThan(95);
     expect(reach).toBeLessThanOrEqual(105);
   });
+  it("nightfall on Low: the moon alone lights each pool, the line where it was", () => {
+    const flat = { ...nothing(), rings: [] as { r: number }[] },
+      pools = [{ x: 400, y: 600, radius: 105 }],
+      drawn = pictured(true, { boss, flat } as never, (stage) =>
+        drawNight(stage, landing("nightfall", 0.2, {}, { pools } as never)),
+      );
+    // Its glow of a picture was most of what the attack cost on an old phone.
+    expect(named(drawn, "glade")).toHaveLength(0);
+    expect(named(drawn, "moon")).toHaveLength(1);
+    expect(flat.rings.map((c) => c.r)).toContain(105);
+    // Its light is flat, and stays inside the line.
+    const light = flat.circles.filter((c) => c.x === 400 && c.y === 600);
+    expect(light).toHaveLength(1);
+    expect(light[0].r).toBeLessThan(105);
+  });
+  it("the pulse's edge is where it hits on Low too, with the wave behind it", () => {
+    const flat = { ...nothing(), rings: [] as { r: number }[] },
+      hit = landing("pulse", 0.42, { radius: 250 });
+    pictured(
+      true,
+      { boss, flat, raid: { revealUntil: 12 } } as never,
+      (stage) => drawPulse(stage, hit as never, [{ id: 0, x: 800, y: 450 }]),
+    );
+    expect(Math.max(...flat.circles.map((c) => c.r))).toBeCloseTo(250, 0);
+    expect(Math.max(...flat.rings.map((c) => c.r))).toBeCloseTo(248.25, 1);
+  });
   it("the pulse ends as one closed ring at its edge", () => {
     const hit = landing("pulse", 0.33, { radius: 250 }),
       arcs = named(

@@ -4,7 +4,7 @@ import type { RaidAttack, RaidBossId } from "../../packages/shared/src/raid";
 
 export type Limit = { high: number; low: number };
 /** Glow, smoke and pictures at their highest. */
-const ORDINARY: Limit = { high: 0.15, low: 0.08 },
+const ORDINARY: Limit = { high: 0.15, low: 0.1 },
   SIGNATURE: Limit = { high: 0.3, low: 0.15 };
 /** Flat color at its highest. */
 export const FLAT = 1.25;
@@ -19,54 +19,32 @@ const SIGNATURES: Record<RaidBossId, RaidAttack> = {
   emberwing: "flame-ring",
   "storm-twins": "link-beam",
 };
+/** In the fullest fight there is, for one whose frames take no longer than today's. */
+const FULL = 0.2;
 /**
- * Over the ceiling in this fight, the fullest there is: held to what they
- * measure and a twentieth more. A level left out keeps its ceiling.
+ * Over the ceiling in this fight, where a last chapter's attacks run into each
+ * other. A level left out keeps its ceiling.
  */
 const HELD: Partial<
   Record<RaidBossId, Partial<Record<RaidAttack, Partial<Limit>>>>
 > = {
-  // Under what the drawing before cost (0.36 to 0.71).
+  // Less than half of what the drawing before cost (0.70 to 0.71).
   grumblecrag: {
     slam: { high: 0.34 },
-    charge: { high: 0.17, low: 0.09 },
-    debris: { low: 0.105 },
-    share: { low: 0.1 },
-    avalanche: { high: 0.16, low: 0.09 },
-    "twin-slam": { high: 0.27, low: 0.11 },
+    "twin-slam": { high: 0.27 },
+    charge: { high: FULL },
+    avalanche: { high: FULL },
   },
-  tidewyrm: {
-    // Under what the drawing before cost.
-    wave: { low: 0.125 },
-    bubbles: { high: 0.17, low: 0.105 },
-    // Walls of water fill the strip that hits; the dive comes up in one.
-    dive: { low: 0.18 },
-    hightide: { low: 0.18 },
-    undertow: { low: 0.125 },
-    breaker: { high: 0.17, low: 0.125 },
-  },
+  tidewyrm: { bubbles: { high: FULL }, breaker: { high: FULL } },
   gloomshade: {
-    // Under what the drawing before cost.
-    pulse: { low: 0.135 },
-    // One cat, or one pair of paws, for each of the four.
-    split: { low: 0.185 },
-    hands: { high: 0.19 },
-    nightfall: { high: 0.165, low: 0.16 },
-    pounce: { high: 0.175, low: 0.12 },
+    hands: { high: FULL },
+    nightfall: { high: FULL },
+    pounce: { high: FULL },
   },
   // Its front is a picture a billow, all the way round the court.
   somnara: { "dream-tide": { high: 0.275, low: 0.15 } },
-  // Everything the last chapter adds to them: marks, wicks, trails.
-  emberwing: {
-    "dive-bomb": { low: 0.095 },
-    "ember-rain": { low: 0.1 },
-    "scorched-earth": { high: 0.215 },
-    "heat-mark": { high: 0.205, low: 0.125 },
-    "snuff-gale": { low: 0.09 },
-    "bound-wicks": { high: 0.2, low: 0.14 },
-  },
-  // Under what the drawing before cost.
-  "storm-twins": { "mirror-charge": { high: 0.18, low: 0.1 } },
+  emberwing: { "heat-mark": { high: FULL }, "bound-wicks": { high: FULL } },
+  "storm-twins": { "mirror-charge": { high: FULL } },
 };
 
 /**

@@ -25,6 +25,8 @@ const ON_TOP = 0.281;
 const GLADE = 100;
 /** The moon's own size in its picture (px across half). */
 const MOON = 31;
+/** Low's glade: how far its light reaches, its moon, and its ripples. */
+const PLAIN = { light: 0.8, moon: 0.41, ripples: [0.6, 0.8] };
 
 /** A round that is safe. */
 type Lit = { x: number; y: number; radius: number };
@@ -80,6 +82,19 @@ function stars(stage: Stage, alpha: number, lit: readonly Lit[]) {
     dot(g, i % 4 ? INK.gloss : INK.moon, alpha * shine, { x, y, r: size });
   }
 }
+/** A pool of moonlight on Low: the moon in it, on light with no soft edge. */
+function plainGlade(stage: Stage, p: Lit, alpha: number) {
+  const g = stage.fx.floorSolid;
+  g.fillStyle(INK.moonlight, 0.2 * alpha).fillCircle(
+    p.x,
+    p.y,
+    p.radius * PLAIN.light,
+  );
+  g.lineStyle(2, INK.moonlight, 0.35 * alpha);
+  for (const reach of PLAIN.ripples) g.strokeCircle(p.x, p.y, p.radius * reach);
+  const scale = (p.radius * PLAIN.moon) / MOON;
+  drawMoon(stage, p.x, p.y, scale, 1, alpha, ON_TOP);
+}
 /** Falls on the whole yard at once, holds a beat, then lifts. */
 export function drawNight(stage: Stage, { age, cast, warning }: Landing) {
   const { lanterns = [], trait } = stage.state.raid!,
@@ -96,11 +111,13 @@ export function drawNight(stage: Stage, { age, cast, warning }: Landing) {
   stars(stage, 0.95 * dark, lit);
   for (const p of pools) {
     if (!stage.sees(p.x, p.y, p.radius)) continue;
-    stage.put("glade-0", p.x, p.y, 0, {
-      scale: p.radius / GLADE,
-      alpha: dark,
-      depth: ON_TOP,
-    });
+    if (stage.low) plainGlade(stage, p, dark);
+    else
+      stage.put("glade-0", p.x, p.y, 0, {
+        scale: p.radius / GLADE,
+        alpha: dark,
+        depth: ON_TOP,
+      });
     // One thin line at the exact reach of what was safe.
     floorSolid
       .lineStyle(2.5, INK.moonlight, 0.9 * dark)

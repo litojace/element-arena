@@ -332,6 +332,21 @@ export class RaidPlayer {
       return bytes / 2 ** 20;
     });
   }
+  /** The attacks' pictures on this frame by name, the widest first (screens). */
+  parts(): Promise<[name: string, cover: number][]> {
+    return this.page.evaluate(() => {
+      const scene = (window as any).__game.scene.getScene("arena"),
+        { zoom } = scene.cameras.main,
+        screen = scene.scale.width * scene.scale.height,
+        by: Record<string, number> = {};
+      for (const o of scene.children.list)
+        if (o.visible && o.texture?.key?.startsWith("boss-skills-"))
+          by[o.frame.name] =
+            (by[o.frame.name] ?? 0) +
+            (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
+      return Object.entries(by).sort((a, b) => b[1] - a[1]);
+    });
+  }
   level(): Promise<string> {
     return this.page.evaluate(() => (window as any).__arenaPerf.quality());
   }

@@ -32,13 +32,15 @@ export function pulseWarning(
 const RING = { radius: 230, arcs: 16 };
 /** How far its lip leans out past where it stands, as a share of `r`. */
 const LEANS = 17 / RING.radius;
+/** Low: the wave rolls this much nearer, behind the band that shows its edge. */
+const BEHIND = 0.91;
 /**
  * The wave, whole, its lip `edge` px out: its left side mirrors its right. Its
  * arcs only meet at the height they were painted: it never squashes one.
  */
 function wave(stage: Stage, x: number, y: number, edge: number, alpha: number) {
   // What it reaches on the floor never passes the pulse's own edge.
-  const r = edge / (1 + LEANS),
+  const r = (edge * (stage.low ? BEHIND : 1)) / (1 + LEANS),
     scale = r / RING.radius;
   for (let i = 0; i < RING.arcs; i++) {
     const a = (i / RING.arcs) * TAU - Math.PI / 2,
@@ -101,6 +103,7 @@ export function drawPulse(
     // A copy's only shivers, and drips back.
     const near = 66 + 30 * Math.sin(v * Math.PI);
     band(stage, c.x, c.y + 6, near, 7, 0.55 * (1 - v));
+    if (stage.low) continue;
     for (let i = 0; i < 5; i++) {
       const a = ((i + 0.4) / 5) * TAU;
       drawLick(

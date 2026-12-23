@@ -5,7 +5,7 @@ import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { clamp, mix, smooth } from "../kit/motion";
 import { type Stage, UNDER_PIECES } from "../kit/stage";
-import { drawDrops, drawPool, drawRound, throwDrops } from "./ink";
+import { big, drawDrops, drawPool, drawRound, throwDrops } from "./ink";
 
 export const POUNCE_LIFE = 1.4;
 /** How far the splash reaches as painted (px), and when each picture shows (s). */
@@ -34,7 +34,8 @@ export function drawPounce(
   while (i > 0 && age < SHOWS[i]) i--;
   drawRound(stage, cast.x, cast.y, cast.radius, age, 0.5);
   stage.put(`splat-${i}`, cast.x, cast.y + 10, 0, {
-    scale: cast.radius / REACH,
+    // Its round shows all that it hits (drawRound).
+    scale: (cast.radius / REACH) * big(stage),
     alpha:
       smooth(age / 0.03) *
       leftOf(age, Math.min(0.75, clearsAt(hit, stage.state))),

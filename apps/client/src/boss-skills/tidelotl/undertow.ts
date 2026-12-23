@@ -8,7 +8,7 @@ import { foamRing, streaks } from "./water";
 
 /** How wide it is painted, and how far past the circle that hits it winds. */
 const PAINTED = 146,
-  WINDS = 2.45;
+  WINDS = { full: 2.45, low: 1.65 };
 /** How fast it turns (radians a second), the way its ridges wind in. */
 const SPIN = 3.1;
 /** Foam is seen running in from this far (px). */
@@ -22,7 +22,8 @@ function whirlpool(
   radius: number,
   strength: number,
 ) {
-  const reach = radius * (stage.low ? 1.9 : WINDS) * mix(0.55, 1, strength);
+  const reach =
+    radius * (stage.low ? WINDS.low : WINDS.full) * mix(0.55, 1, strength);
   stage.put("whirl-0", x, y, 0, {
     scale: reach / PAINTED,
     turn: -stage.sway * SPIN,

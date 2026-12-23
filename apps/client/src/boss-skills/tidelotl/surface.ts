@@ -27,7 +27,7 @@ const FOOT = 92;
 const STANDS = 1.1,
   MOMENTS = [0.06, 0.13, 0.22, 0.32, 0.44, 0.56, 0.7, 0.85];
 /** On Low it is over by this share of its life, before its widest pictures. */
-const FEW = { until: 0.5, tall: 0.94 };
+const FEW = { until: 0.44, tall: 0.9 };
 
 /** Once it stops following: something large comes up under the water. */
 export function surfaceWarning(stage: Stage, w: RaidWarning) {

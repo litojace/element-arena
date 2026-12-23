@@ -215,6 +215,11 @@ export function paintBossAura(
 }
 
 /**
+ * The light an Ascendant's aura pools on the floor. Low leaves it out under the
+ * redrawn attacks, which need the room; its ring and motes still tell who it is.
+ */
+const auraPools = (id: RaidBossId, low: boolean) => !low || !bossSkillsOf(id);
+/**
  * Ascendant Cragmuff's aura, always on while it fights: heat glowing on the
  * floor under it, a slow ring of magma light, and embers rising off its
  * crystals (fewer on Low). It shows which boss this is, so it is drawn as
@@ -236,7 +241,8 @@ export function paintAscendantAura(
       heat = 0.55 + 0.15 * phase,
       pulse = 0.85 + 0.15 * Math.sin(t * 2.6);
     const fy = y + 51;
-    glow(x, fy, 96, 0xff5a1e, 0.16 * heat * pulse, true);
+    if (auraPools("grumblecrag", low))
+      glow(x, fy, 96, 0xff5a1e, 0.16 * heat * pulse, true);
     const ring = 92 + ((t * 26) % 40);
     fx.floor
       .lineStyle(2.2, 0xff7a2e, 0.34 * heat * (1 - (ring - 92) / 40))
@@ -278,7 +284,8 @@ export function paintAscendantTideAura(
       deep = 0.55 + 0.15 * phase,
       pulse = 0.85 + 0.15 * Math.sin(t * 2.1);
     const fy = y + 14;
-    glow(x, fy, 92, 0x1fc8e6, 0.14 * deep * pulse, true);
+    if (auraPools("tidewyrm", low))
+      glow(x, fy, 92, 0x1fc8e6, 0.14 * deep * pulse, true);
     const ring = 84 + ((t * 22) % 40);
     fx.floor
       .lineStyle(2.2, 0x5ff6ff, 0.32 * deep * (1 - (ring - 84) / 40))
