@@ -40,6 +40,9 @@ for (const [frame] of CHOSEN) {
     await expect(page.locator(".fr-row").first()).toBeVisible();
     await settle(page);
     await shot(page, `friends-${frame}`);
+    await page.locator(".fr-row").last().scrollIntoViewIfNeeded();
+    await settle(page);
+    await shot(page, `friends-${frame}-3-to-5`);
     await context.close();
   });
 
