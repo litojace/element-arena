@@ -84,7 +84,7 @@ export interface AnimationPose {
    * Only the champion and what it wears, none of its skin's effects: a
    * shadow on a wall (a story comic).
    */
-  plain?: boolean;
+  noEffects?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
   /** Asleep where it stands: its eyes stay shut (a story comic). */
