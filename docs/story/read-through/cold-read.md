@@ -7,14 +7,14 @@ English, and the finale in Vietnamese. The story holds together from the first
 page to the last. What is left is below. Page numbers count every page of the
 chapter, replies included. Every proposed line is at most 80 characters.
 
-## Where it stands (15:05 UTC, 23 Dec)
+## Where it stands: all five are in (15:55 UTC, 23 Dec)
 
-| What                                       | State                                                                                                                                                  |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Finale p26 with Reduce motion              | In (02475ff8b). Read again in English and Vietnamese: both speakers are there.                                                                         |
-| Ch6 p93, who goes north                    | In (e54cf247e), all three languages. Read again in English and Vietnamese: right.                                                                      |
-| Ch5 p5 and p14                             | In (8852c6344), all languages. Read again in English and Vietnamese: right.                                                                            |
-| "Coming soon" on the last page of ch1, ch7 | Still to take. `claude/story-kit-2` can name the finale since 1cdab4c91: chapter 1 uses `nextChapterPage(2, …)` and chapter 7 `nextChapterPage(8, …)`. |
+| What                                       | State                                                                                                                                                                              |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Finale p26 with Reduce motion              | In (02475ff8b). Read again in English and Vietnamese: both speakers are there.                                                                                                     |
+| Ch6 p93, who goes north                    | In (e54cf247e), all three languages. Read again in English and Vietnamese: right.                                                                                                  |
+| Ch5 p5 and p14                             | In (8852c6344), all languages. Read again in English and Vietnamese: right.                                                                                                        |
+| "Coming soon" on the last page of ch1, ch7 | In (chapter 1 at fb0f5ef0a, chapter 7 at 6f3198375). Read in English and Vietnamese at 667x375, the next part open and not: "Next: …" when it is open, "… · Coming soon" when not. |
 
 ## Must fix
 
@@ -26,9 +26,9 @@ chapter, replies included. Every proposed line is at most 80 characters.
 
 ## Worth fixing
 
-| Where                                             | What a reader thinks                                                                                                                                                     | Suggested fix                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ch5 p5, `story.ch5.opening.sunglasses`, en and ko | "Sunglasses. At midnight. Somebody here saw something." Why would sunglasses mean that? The step in between, that it is bright enough to see, is only in the other four. | en: Sunglasses. At midnight. With this much light, somebody saw something.<br>ko: 한밤중에 선글라스라니. 이렇게 밝으면 누군가는 뭔가 봤을 거예요.                                                                                                                                                                                                 |
+| Where                                             | What a reader thinks                                                                                                                                                     | Suggested fix                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ch5 p5, `story.ch5.opening.sunglasses`, en and ko | "Sunglasses. At midnight. Somebody here saw something." Why would sunglasses mean that? The step in between, that it is bright enough to see, is only in the other four. | en: Sunglasses. At midnight. With this much light, somebody saw something.<br>ko: 한밤중에 선글라스라니. 이렇게 밝으면 누군가는 뭔가 봤을 거예요.                                                                                                                                                                                                    |
 | Ch5 p14, `story.ch5.dojo.wontTurnDown`            | "Nobody's slept in weeks" for the third time (ch4 p64, ch5 p5), just before the joke about the palms.                                                                    | en: It won't turn down. Even the moon gave up.<br>vi: Ánh sáng kia không chịu giảm. Đến cả trăng cũng bỏ cuộc rồi.<br>es: Esa luz no quiere bajar. Hasta la luna se rindió.<br>zh-Hans: 那道光就是不肯变暗。月亮都放弃了。<br>ja: あの光、暗くなってくれないの。お月さまもあきらめちゃった。<br>ko: 저 빛은 도무지 안 어두워져요. 달님도 포기했어요. |
 
 The words in [words.md](words.md) still stand where a chapter hasn't taken them.

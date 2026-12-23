@@ -6,7 +6,7 @@ For LEAD (23 Dec 2026). Real comic pages, still. Nothing here is on a chapter br
 
 A patch holds the shared drawing and that chapter's own data. Apply it with `git apply` on the commit named; each was applied there and gives exactly the files that were checked. Every head below has the shared comic head f690c8d2f (purple Echoes, smiling villagers). Chapter 5 already holds the first cut, so its patch is only what came after.
 
-The shared head's last commit (3f67cdf9d) is in every branch now. Chapters 1 to 7 have merged their patches; for chapters 2 to 7, compared with the checked trees, their shadows are the same. The finale has taken its patch too (02475ff8b). `sitters.patch` is in every one of them but chapter 7 at 323ec35cd (15:05 UTC, 23 Dec).
+The shared head's last commit (3f67cdf9d) is in every branch now. Chapters 1 to 7 have merged their patches; for chapters 2 to 7, compared with the checked trees, their shadows are the same. The finale has taken its patch too (02475ff8b). `sitters.patch` is in every one of them (15:55 UTC, 23 Dec).
 
 | Patch             | On                                          | Story and comic unit tests | Comics read whole                       |
 | ----------------- | ------------------------------------------- | -------------------------- | --------------------------------------- |
