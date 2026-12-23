@@ -1,5 +1,5 @@
 diff --git a/scripts/instagram/make-posts.mjs b/scripts/instagram/make-posts.mjs
-index 7b1ae212..c1c1085b 100644
+index 7b1ae2120..c1c1085b7 100644
 --- a/scripts/instagram/make-posts.mjs
 +++ b/scripts/instagram/make-posts.mjs
 @@ -36,12 +36,16 @@ import {
