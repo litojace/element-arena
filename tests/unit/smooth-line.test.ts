@@ -9,18 +9,18 @@ beforeAll(() => setStillCutter(phaserLib, commandDrawer(phaserLib)));
 afterAll(() => setStillCutter(phaserLib));
 
 /** The band `points` are drawn as: the two edges at each. */
-function bandOf(points: number[][], width: number) {
+function bandOf(points: number[][], width: number, closed = false) {
   const g = {
       commandBuffer: [] as number[],
       scene: { sys: { game: { renderer: { type: 2 } } } },
     } as any,
     line = new SmoothLine();
   for (const [x, y] of points) line.add(x, y);
-  line.fill(g, width);
+  line.fill(g, width, closed);
   const [command, stations, ...at] = g.commandBuffer as number[];
   expect(command).toBe(COMMAND.FILL_BAND);
-  expect(stations).toBe(points.length);
-  return points.map((_, i) => at.slice(i * 4, i * 4 + 4));
+  expect(stations).toBe(points.length + (closed ? 1 : 0));
+  return Array.from({ length: stations }, (_, i) => at.slice(i * 4, i * 4 + 4));
 }
 /** How far (x, y) is from the endless line through `a` and `b`. */
 const offLine = (x: number, y: number, a: number[], b: number[]) =>
@@ -92,4 +92,23 @@ it("starts over, however long the line before", () => {
     5,
     1,
   ]);
+});
+
+it("comes back to its start with no gap, as wide there as anywhere", () => {
+  const square = [
+    [0, 0],
+    [20, 0],
+    [20, 10],
+    [0, 10],
+  ];
+  const edges = bandOf(square, 2, true);
+  expect(edges).toHaveLength(square.length + 1);
+  expect(edges[4]).toEqual(edges[0]);
+  square.forEach((point, i) => {
+    const next = square[(i + 1) % square.length];
+    for (const [x0, y0, x1, y1] of [edges[i], edges[i + 1]]) {
+      expect(offLine(x0, y0, point, next)).toBeCloseTo(1);
+      expect(offLine(x1, y1, point, next)).toBeCloseTo(1);
+    }
+  });
 });
