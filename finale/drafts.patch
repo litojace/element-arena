@@ -1,73 +1,24 @@
-diff --git a/apps/client/src/story/fawnfare/atlas.ts b/apps/client/src/story/fawnfare/atlas.ts
-index 3094c9191..872739347 100644
---- a/apps/client/src/story/fawnfare/atlas.ts
-+++ b/apps/client/src/story/fawnfare/atlas.ts
-@@ -23,6 +23,9 @@ export interface FawnAtlas {
-   cells: Map<string, Cell>;
- }
- 
-+/** A painted stage before a scene has it. */
-+export type PaintedStage = FawnAtlas & { canvas: HTMLCanvasElement };
-+
- /** The atlas's texture key for a stage at a resolution. */
- export const atlasKey = (stage: Stage, q: number) => `fawnfare-${stage}-q${q}`;
- 
-@@ -55,7 +58,7 @@ export function paintFawnAtlas(
-   }
-   const known = pending.get(key);
-   if (known) return known;
--  const job = paint(stage, q).then(({ canvas, cells }) => {
-+  const job = paintStage(stage, q).then(({ canvas, cells }) => {
-     const texture = scene.textures.exists(key)
-       ? scene.textures.get(key)
-       : addCanvasTexture(scene.textures, key, canvas);
-@@ -96,7 +99,10 @@ function measure(defs: string, pieces: { frame: string; svg: string }[]) {
- }
- 
- /** Measure, pack and paint a stage's pieces into one canvas. */
--async function paint(stage: Stage, q: number) {
-+export async function paintStage(
-+  stage: Stage,
-+  q: number,
-+): Promise<PaintedStage> {
-   const art = stageArt(stage);
-   const boxes = measure(art.defs, art.pieces);
-   const { cells, width, height } = packCells(boxes, q);
-@@ -122,7 +128,7 @@ async function paint(stage: Stage, q: number) {
-     if (!ctx)
-       throw Error(`fawnfare atlas: no 2D context for ${width}×${height} px`);
-     ctx.drawImage(image, 0, 0);
--    return { canvas, cells: byFrame };
-+    return { key: atlasKey(stage, q), q, canvas, cells: byFrame };
-   } finally {
-     URL.revokeObjectURL(url);
-   }
 diff --git a/apps/client/src/story/stickers/paint/draft-finale.ts b/apps/client/src/story/stickers/paint/draft-finale.ts
 new file mode 100644
-index 000000000..c7145184b
+index 000000000..306cb308c
 --- /dev/null
 +++ b/apps/client/src/story/stickers/paint/draft-finale.ts
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,113 @@
 +// TEMPORARY: the two directions for the finale's pack.
 +import { drawKeeper } from "./keeper-figure";
-+import { fawnFigure } from "./fawn-figure";
 +import { dieCut, stickerCanvas, STICKER_SIZE, STICKER_MARGIN } from "./die-cut";
 +import * as marks from "./marks";
 +type Ctx = CanvasRenderingContext2D;
 +const INK = "#1b1420", GREEN = "#7fcf6a";
 +
-+function fawn(c: Ctx, f: any, x: number, y: number, k: number, rot = 0) {
-+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(k, k);
-+  c.drawImage(f.picture, f.left, f.top, f.width, f.height); c.restore();
-+}
 +function round(c: Ctx, draw: () => void) {
 +  c.save(); c.beginPath();
 +  c.arc(128, 128, 128 - STICKER_MARGIN - 1, 0, 7); c.clip(); draw(); c.restore();
 +}
-+function bust(c: Ctx, y: number, draw: () => void, w = 113) {
++function bust(c: Ctx, y: number, draw: () => void, w = 113, x = 128) {
 +  c.save(); c.beginPath();
 +  c.rect(15, 0, STICKER_SIZE - 30, y - w * 0.8);
-+  c.ellipse(128, y - w * 0.8, w, w * 0.8, 0, 0, Math.PI); c.clip(); draw(); c.restore();
++  c.ellipse(x, y - w * 0.8, w, w * 0.8, 0, 0, Math.PI); c.clip(); draw(); c.restore();
 +}
 +/** A quaver, its head at (x, y), `s` tall. */
 +export function note(c: Ctx, x: number, y: number, s: number, colour = GREEN, rot = 0) {
@@ -85,6 +36,34 @@ index 000000000..c7145184b
 +  c.fillStyle = colour; c.fill();
 +  c.restore();
 +}
++/** Two leaves on a stem, its foot at (x, y). */
++function sprout(c: Ctx, x: number, y: number, s: number, rot = 0) {
++  c.save(); c.translate(x, y); c.rotate(rot); c.lineJoin = c.lineCap = "round";
++  const stem = () => { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-s * 0.06, -s * 0.3, 0, -s * 0.55); };
++  const leaf = (d: number, k: number) => { c.beginPath(); c.moveTo(0, -s * 0.52); c.bezierCurveTo(d * s * 0.1, -s * (0.95 * k), d * s * 0.5, -s * (1.0 * k), d * s * 0.68, -s * (0.82 * k)); c.bezierCurveTo(d * s * 0.55, -s * 0.5, d * s * 0.25, -s * 0.42, 0, -s * 0.52); c.closePath(); };
++  c.strokeStyle = INK; c.lineWidth = 9; stem(); c.stroke(); leaf(-1, 0.92); c.stroke(); leaf(1, 1.06); c.stroke();
++  c.strokeStyle = "#4e9a45"; c.lineWidth = 4; stem(); c.stroke();
++  c.fillStyle = GREEN; leaf(-1, 0.92); c.fill(); leaf(1, 1.06); c.fill();
++  c.restore();
++}
++/** A quaver whose flag is a leaf, its head at (x, y), `s` tall. */
++function leafNote(c: Ctx, x: number, y: number, s: number, rot = 0) {
++  c.save(); c.translate(x, y); c.rotate(rot); c.lineJoin = c.lineCap = "round";
++  const head = () => { c.beginPath(); c.ellipse(0, 0, s * 0.28, s * 0.21, -0.35, 0, 7); };
++  const stem = () => { c.beginPath(); c.moveTo(s * 0.22, -s * 0.05); c.lineTo(s * 0.22, -s * 0.88); };
++  const leaf = () => { c.beginPath(); c.moveTo(s * 0.22, -s * 0.9); c.bezierCurveTo(s * 0.5, -s * 1.0, s * 0.82, -s * 0.72, s * 0.8, -s * 0.36); c.bezierCurveTo(s * 0.5, -s * 0.36, s * 0.26, -s * 0.55, s * 0.22, -s * 0.9); c.closePath(); };
++  c.strokeStyle = INK; c.lineWidth = 10; head(); c.stroke(); leaf(); c.stroke(); c.lineWidth = s * 0.11 + 10; stem(); c.stroke();
++  c.fillStyle = "#ffd84a"; c.strokeStyle = "#ffd84a"; head(); c.fill(); c.lineWidth = s * 0.11; stem(); c.stroke();
++  c.fillStyle = GREEN; leaf(); c.fill();
++  c.strokeStyle = "#4e9a45"; c.lineWidth = 3; c.beginPath(); c.moveTo(s * 0.34, -s * 0.78); c.quadraticCurveTo(s * 0.55, -s * 0.66, s * 0.68, -s * 0.48); c.stroke();
++  c.restore();
++}
++/** A lightning bolt round (x, y), `s` tall. */
++function bolt(c: Ctx, x: number, y: number, s: number, rot = 0) {
++  c.save(); c.translate(x, y); c.rotate(rot); c.lineJoin = "round"; c.beginPath();
++  for (const [u, v] of [[0.12, -0.5], [-0.3, 0.08], [-0.04, 0.08], [-0.14, 0.5], [0.3, -0.12], [0.04, -0.12]]) c.lineTo(u * s, v * s);
++  c.closePath(); c.strokeStyle = INK; c.lineWidth = 10; c.stroke(); c.fillStyle = "#ffd84a"; c.fill(); c.restore();
++}
 +const D: Record<string, (c: Ctx) => void | Promise<void>> = {
 +  "a1-hah"(c) {
 +    drawKeeper(c, "emberwing", { expr: "closed", mouth: "grin", al: "up", ar: "up" }, 0, 128, 246, 1.0);
@@ -98,10 +77,11 @@ index 000000000..c7145184b
 +    marks.drop(c, 215, 116, 21, 0.2);
 +  },
 +  "a4-eye"(c) {
-+    bust(c, 240, () => drawKeeper(c, "grumblecrag", { expr: "closed", mouth: "pout" } as any, 0, 128, 268, 1.3));
-+    marks.drop(c, 165, 164, 17);
++    bust(c, 240, () => drawKeeper(c, "grumblecrag", { expr: "closed", mouth: "pout" } as any, 0, 128, 280, 1.24));
++    marks.drop(c, 164, 178, 17);
++    sprout(c, 128, 60, 36);
 +  },
-+  "a5-together"(c) {
++  "b1-together"(c) {
 +    drawKeeper(c, "somnara", { expr: "closed", mouth: "smile" } as any, 0, 70, 172, 0.56);
 +    drawKeeper(c, "emberwing", { expr: "closed", mouth: "grin", al: "up", ar: "up" }, 0, 192, 172, 0.56);
 +    drawKeeper(c, "fizz", { look: "idle", mouth: "open" }, 0, 128, 118, 0.62);
@@ -110,38 +90,21 @@ index 000000000..c7145184b
 +    drawKeeper(c, "gloomshade", { look: "closed", mouth: "grin" } as any, 0, 60, 230, 0.56);
 +    drawKeeper(c, "tidewyrm", { expr: "closed", mouth: "grin", legF: "stand", legB: "stand" } as any, 0, 128, 222, 0.45);
 +  },
-+  async "b1-do"(c) {
-+    const f = await fawnFigure({ stage: "tuned", move: "sit", facing: "down", expression: "happy" });
-+    bust(c, 240, () => fawn(c, f, 122, 258, 1.56));
-+    note(c, 200, 80, 54, GREEN, 0.1);
++  "b2-high"(c) {
++    bust(c, 240, () => drawKeeper(c, "prismatail", { look: "closed", mouth: "open", hy: -8, hrot: -0.1, antL: 0.2, antR: -0.1, antLen: 1 }, 0, 106, 252, 1.36), 90, 106);
++    leafNote(c, 189, 110, 52, 0.02);
 +  },
-+  async "b2-hug"(c) {
-+    const f = await fawnFigure({ stage: "tuned", move: "sit", facing: "left", expression: "happy" });
++  "b3-hug"(c) {
++    round(c, () => drawKeeper(c, "grumblecrag", { expr: "closed", mouth: "smile" } as any, 1, 26, 262, 1.12));
++    drawKeeper(c, "gloomshade", { look: "closed", mouth: "grin" } as any, 7, 166, 238, 0.9);
++    marks.heart(c, 196, 52, 24, 0.15);
++  },
++  "b4-bring"(c) {
 +    round(c, () => {
-+      drawKeeper(c, "grumblecrag", { expr: "closed", mouth: "smile" } as any, 1, 22, 262, 1.16);
-+      fawn(c, f, 194, 256, 1.18);
++      drawKeeper(c, "crackle", { look: "glare", mouth: "grit", spread: -0.25, roll: 0.07 }, 7, 178, 250, 1.22);
++      drawKeeper(c, "fizz", { look: "glare", mouth: "open", spread: -0.25, roll: -0.07 }, 1, 78, 250, 1.22);
 +    });
-+    marks.heart(c, 212, 45, 22, 0.15);
-+  },
-+  async "b3-hic"(c) {
-+    const f = await fawnFigure({ stage: "newborn", move: "hum", facing: "down", expression: "scared" });
-+    bust(c, 240, () => fawn(c, f, 128, 262, 1.68));
-+    marks.drop(c, 214, 58, 21, 0.2);
-+  },
-+  async "b4-bring"(c) {
-+    const f = await fawnFigure({ stage: "tuned", move: "headbutt", facing: "down", expression: "determined", t: 0.42 });
-+    bust(c, 240, () => fawn(c, f, 128, 256, 1.68));
-+    marks.steam(c, 176, 190, 20, 0.2);
-+    c.save(); c.translate(256, 0); c.scale(-1, 1); marks.steam(c, 176, 190, 20, 0.2); c.restore();
-+  },
-+  async "b5-together"(c) {
-+    drawKeeper(c, "somnara", { expr: "closed", mouth: "smile" } as any, 0, 70, 172, 0.56);
-+    drawKeeper(c, "emberwing", { expr: "closed", mouth: "grin", al: "up", ar: "up" }, 0, 192, 172, 0.56);
-+    drawKeeper(c, "fizz", { look: "idle", mouth: "open" }, 0, 128, 118, 0.62);
-+    drawKeeper(c, "grumblecrag", { expr: "closed", mouth: "smile" } as any, 0, 128, 216, 0.76);
-+    drawKeeper(c, "prismatail", { look: "closed", mouth: "smile" }, 0, 198, 236, 0.62);
-+    drawKeeper(c, "gloomshade", { look: "closed", mouth: "grin" } as any, 0, 60, 230, 0.56);
-+    fawn(c, await fawnFigure({ stage: "tuned", move: "sit", facing: "down", expression: "happy" }), 128, 236, 0.8);
++    bolt(c, 128, 58, 66, -0.02);
 +  },
 +};
 +export async function drafts() {
@@ -153,135 +116,6 @@ index 000000000..c7145184b
 +    try { out[id] = dieCut(canvas, id).toDataURL(); } catch (e) { out[id + "-UNCUT " + String(e).split("(").pop()] = canvas.toDataURL(); }
 +  }
 +  return out;
-+}
-diff --git a/apps/client/src/story/stickers/paint/draft-looks.ts b/apps/client/src/story/stickers/paint/draft-looks.ts
-new file mode 100644
-index 000000000..943288d35
---- /dev/null
-+++ b/apps/client/src/story/stickers/paint/draft-looks.ts
-@@ -0,0 +1,39 @@
-+// TEMPORARY: raw figures to look at.
-+import { drawKeeper } from "./keeper-figure";
-+import { fawnFigure, type FawnOrder } from "./fawn-figure";
-+export async function looks() {
-+  const canvas = document.createElement("canvas");
-+  canvas.width = 1500; canvas.height = 1350;
-+  const c = canvas.getContext("2d")!;
-+  c.fillStyle = "#777"; c.fillRect(0, 0, 1500, 1350);
-+  const K: any[] = [
-+    ["prismatail", { look: "closed", mouth: "smile" }, 0], ["prismatail", { look: "wide", mouth: "wavy", hx: -20, hy: 13, lift: -4, antLen: 0.6 }, 1],
-+    ["prismatail", { look: "closed", mouth: "smirk" }, 1], ["emberwing", { expr: "closed", mouth: "grin" }, 0], ["emberwing", { expr: "closed", mouth: "grin", al: "up", ar: "up" }, 0],
-+    ["emberwing", { expr: "idle", mouth: "smirk" }, 1],
-+    ["fizz", { look: "idle", mouth: "open", droop: -0.2 }, 0], ["crackle", { look: "idle", mouth: "flat", droop: 0.4 }, 0], ["fizz", { look: "closed", mouth: "open", droop: -0.3 }, 1], ["crackle", { look: "closed", mouth: "smile" }, 7],
-+  ];
-+  K.forEach(([id, pose, f], i) => {
-+    const x = 125 + (i % 6) * 250, y = 260 + Math.floor(i / 6) * 270;
-+    drawKeeper(c, id, pose, f, x, y, 1.1);
-+    c.fillStyle = "#fff"; c.fillText(`${id} ${JSON.stringify(pose)} ${f}`, x - 110, y + 12);
-+  });
-+  const F: FawnOrder[] = [
-+    { stage: "newborn", move: "hum", facing: "down", expression: "scared" },
-+    { stage: "newborn", move: "sit", facing: "down", expression: "happy" },
-+    { stage: "tuned", move: "sit", facing: "down", expression: "happy" },
-+    { stage: "tuned", move: "sit", facing: "down", expression: "curious", eyes: "happy" },
-+    { stage: "tuned", move: "headbutt", facing: "down", expression: "determined", t: 0.42 },
-+    { stage: "tuned", move: "headbutt", facing: "right", expression: "determined", t: 0.42 },
-+    { stage: "tuned", move: "stand", facing: "right", expression: "happy" },
-+    { stage: "newborn", move: "sit", facing: "right", expression: "happy" },
-+    { stage: "tuned", move: "hum", facing: "down", expression: "humming" },
-+    { stage: "tuned", move: "stand", facing: "down", expression: "happy" },
-+  ];
-+  for (const [i, o] of F.entries()) {
-+    const f = await fawnFigure(o);
-+    const x = 125 + (i % 6) * 250, y = 800 + Math.floor(i / 6) * 270, k = 1.25;
-+    c.drawImage(f.picture, x + f.left * k, y + f.top * k, f.width * k, f.height * k);
-+    c.fillText(`${o.stage} ${o.move} ${o.facing} ${o.expression} ${o.eyes ?? ""}`, x - 110, y + 12);
-+  }
-+  return canvas.toDataURL();
-+}
-diff --git a/apps/client/src/story/stickers/paint/fawn-figure.ts b/apps/client/src/story/stickers/paint/fawn-figure.ts
-new file mode 100644
-index 000000000..2c322e176
---- /dev/null
-+++ b/apps/client/src/story/stickers/paint/fawn-figure.ts
-@@ -0,0 +1,78 @@
-+/**
-+ * Fawnfare held still for a sticker: the story's own pieces and poses
-+ * (story/fawnfare/), put together once on a canvas.
-+ */
-+import type { Stage } from "../../fawnfare/anatomy";
-+import { paintStage } from "../../fawnfare/atlas";
-+import type { Expression } from "../../fawnfare/face";
-+import { drawnView, placeFawn, type Facing } from "../../fawnfare/placement";
-+import { fawnPose, type FawnMove, type Pose } from "../../fawnfare/poses";
-+import type { Figure } from "./champion-figure";
-+
-+export interface FawnOrder {
-+  stage: Stage;
-+  move: FawnMove;
-+  facing: Facing;
-+  expression: Expression;
-+  /** Its eyes, where they aren't the expression's. */
-+  eyes?: Expression;
-+  /** Seconds into the move. */
-+  t?: number;
-+  /** Changes to the pose's joints. */
-+  adjust?(pose: Pose): void;
-+}
-+
-+/** Pixels an art unit: more than any sticker draws it at. */
-+const ZOOM = 3;
-+/** The room round the ground's middle, art units: to a side, above, below. */
-+const ROOM = { side: 130, up: 210, down: 30 };
-+
-+/** Its picture; its box is in art units round the ground's middle. */
-+export async function fawnFigure(o: FawnOrder): Promise<Figure> {
-+  const painted = await paintStage(o.stage, ZOOM);
-+  const pose = fawnPose({
-+    move: o.move,
-+    stage: o.stage,
-+    view: drawnView(o.facing),
-+    t: o.t ?? 0,
-+    time: 0,
-+    reduced: true,
-+    expression: o.expression,
-+  });
-+  if (o.eyes) pose.eyes = o.eyes;
-+  o.adjust?.(pose);
-+  const canvas = document.createElement("canvas");
-+  canvas.width = ROOM.side * 2 * ZOOM;
-+  canvas.height = (ROOM.up + ROOM.down) * ZOOM;
-+  const c = canvas.getContext("2d");
-+  if (!c) throw new Error("fawn-figure: no 2D context for Fawnfare");
-+  c.translate(ROOM.side * ZOOM, ROOM.up * ZOOM);
-+  for (const p of placeFawn(o.stage, o.facing, pose).pieces) {
-+    if (p.part === "shadow") continue;
-+    const cell = painted.cells.get(p.frame);
-+    if (!cell) throw new Error(`fawn-figure: no piece "${p.frame}"`);
-+    c.save();
-+    c.translate(p.x * ZOOM, p.y * ZOOM);
-+    c.rotate(p.rot);
-+    c.scale(p.sx, p.sy);
-+    c.drawImage(
-+      painted.canvas,
-+      cell.px,
-+      cell.py,
-+      cell.w,
-+      cell.h,
-+      (cell.box[0] - p.pivot[0]) * ZOOM,
-+      (cell.box[1] - p.pivot[1]) * ZOOM,
-+      cell.w,
-+      cell.h,
-+    );
-+    c.restore();
-+  }
-+  return {
-+    picture: canvas,
-+    left: -ROOM.side,
-+    top: -ROOM.up,
-+    width: ROOM.side * 2,
-+    height: ROOM.up + ROOM.down,
-+  };
 +}
 diff --git a/apps/client/src/story/stickers/paint/keeper-figure.ts b/apps/client/src/story/stickers/paint/keeper-figure.ts
 index 9af860bad..5b5fadd9d 100644
@@ -448,19 +282,14 @@ index 9af860bad..5b5fadd9d 100644
  /** Pieces the fight lays on its floor or in its air, not on the Keeper. */
 diff --git a/scripts/sticker-paint/draft.spec.ts b/scripts/sticker-paint/draft.spec.ts
 new file mode 100644
-index 000000000..b08ffb6eb
+index 000000000..7b42b40d6
 --- /dev/null
 +++ b/scripts/sticker-paint/draft.spec.ts
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,9 @@
 +import { test } from "@playwright/test";
 +import { writeFileSync } from "node:fs";
 +import { STICKERS_DIR } from "./inputs.mjs";
 +const OUT = "/tmp/claude-0/s/878315970677/scratchpad/fs/";
-+test("looks", async ({ page }) => {
-+  await page.goto("/");
-+  const url = await page.evaluate(async (s) => (await import(/* @vite-ignore */ `/@fs${s}paint/draft-looks.ts`)).looks(), STICKERS_DIR) as string;
-+  writeFileSync(OUT + "looks.png", Buffer.from(url.split(",")[1], "base64"));
-+});
 +test("drafts", async ({ page }) => {
 +  await page.goto("/");
 +  const all = await page.evaluate(async (s) => (await import(/* @vite-ignore */ `/@fs${s}paint/draft-finale.ts`)).drafts(), STICKERS_DIR) as Record<string, string>;
@@ -468,10 +297,10 @@ index 000000000..b08ffb6eb
 +});
 diff --git a/tests/visual/tmp-finale.spec.ts b/tests/visual/tmp-finale.spec.ts
 new file mode 100644
-index 000000000..9667b6c5a
+index 000000000..6829dcce2
 --- /dev/null
 +++ b/tests/visual/tmp-finale.spec.ts
-@@ -0,0 +1,223 @@
+@@ -0,0 +1,224 @@
 +import {
 +  expect,
 +  test,
@@ -643,8 +472,8 @@ index 000000000..9667b6c5a
 +const D = "/tmp/claude-0/s/878315970677/scratchpad/fs/";
 +const SLOTS = ["c4-yawn", "c4-mochi", "c4-surprise", "c4-help"];
 +const SETS: Record<string, string[]> = {
-+  A: ["a1-hah", "a2-hype", "a3-shy", "a5-together"],
-+  B: ["b1-do", "b2-hug", "b3-hic", "b4-bring"],
++  1: ["a1-hah", "a2-hype", "a3-shy", "a4-eye"],
++  2: ["b1-together", "b2-high", "b3-hug", "b4-bring"],
 +};
 +void [gapOver, expectTouchSized, sent, buildStoryState, STORY_CHAPTERS, STORY_CONTENT, expectMarksWhole, layoutProblems];
 +for (const [set, files] of Object.entries(SETS))
@@ -657,6 +486,7 @@ index 000000000..9667b6c5a
 +      );
 +    const shot = (n: string) => page.screenshot({ path: `${D}game-${set}-${n}.png` });
 +    await battle(page, SIZES[0]);
++    await page.evaluate(() => { (window as any).__snap.remaining = 90; (window as any).__push(); });
 +    await page.click("#battle-chat");
 +    await settle(page);
 +    await painted(page, "#battle-chat-grid");
