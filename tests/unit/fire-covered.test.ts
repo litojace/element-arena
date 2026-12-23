@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { burntPath } from "../../apps/client/src/ultimate-fx/burnt-path";
 import { fireColumn } from "../../apps/client/src/ultimate-fx/fire-column";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
 import { rounded, thinned } from "../../apps/client/src/ultimate-fx/rounded";
@@ -123,5 +124,23 @@ describe("an outline without the points nobody misses", () => {
       { x: 0, y: 9 },
     ];
     expect(thinned(three, 0.2)).toEqual(three);
+  });
+});
+
+describe("the burns a pillar leaves", () => {
+  it("are torn once and used again, however far it walks", () => {
+    const { g, shapes } = paper(),
+      fx: any = { floorSolid: g, time: 0 },
+      edgesAfter = (spots: number) => {
+        for (let i = 0; i < spots; i++) {
+          fx.time += 370;
+          burntPath(fx, [{ x: i * 45, y: 0, at: fx.time - 50 }], 90, 7);
+        }
+        return new Set(shapes.map((s) => s.points)).size;
+      },
+      // Seven of soot and two that glow, for six tears of each of two sizes.
+      all = (7 + 2) * 6 * 2;
+    expect(edgesAfter(200)).toBe(all);
+    expect(edgesAfter(200)).toBe(all);
   });
 });
