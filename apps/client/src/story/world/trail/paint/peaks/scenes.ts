@@ -16,7 +16,7 @@ export const PEAKS_SCENES = {
   hearthhollow: [
     far("rustHouse", -345, 14, 1.12, "houses"),
     far("slateHouse", -212, 22, 1.06, "houses"),
-    far("honeyHouse", 184, 12, 1),
+    far("honeyHouse", 184, 10, 0.94),
     before("woodpile", -190, 26, 0.95),
     before("candles", 172, 30, 0.8),
   ],
@@ -48,7 +48,7 @@ export const PEAKS_SCENES = {
   ],
   // The village square with its first hearth alight.
   firstHearth: [
-    far("hearthHouse", -184, 12, 1),
+    far("hearthHouse", -184, 8, 0.94),
     far("honeyHouse", 184, 10, 0.94),
     before("candles", 180, 68, 0.75),
   ],
