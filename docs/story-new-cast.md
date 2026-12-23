@@ -32,10 +32,26 @@ chapter 5, doorstep-03 (an Echo); chapter 7, roof-03, listen-05 to 11, band-04,
 yard-05, beat-03 (Echoes on the last three), lastNote-07, 08, 12, 13. The body
 needed no change; one bubble did (chapter 7, listen-06).
 
+## All six languages on the final drawings
+
+Every page of the seven chapters at 667x375 in English, Vietnamese, Spanish,
+Simplified Chinese, Japanese and Korean (562 pages each, champions
+`acf07e69f`), through the comics' own checks: bubbles, sounds, tails, reading
+order, feet and layout. Three pages were flagged, none of them on today's
+cast, and are put right: chapter 2 roof-clear-01 (every language), chapter 3
+gate-03 (Japanese), chapter 7 opening-12 (Spanish). Each was then taken again
+in all six languages at both sizes on both casts (roof-clear-01 in English
+only: its feet are the same in all).
+
+The pages where one of the eight champions changed last turns its back were
+looked at in English: hood tip, sprouts, snow, leaf, knot, pebble and sprig
+are where they should be. The Keepers' new floor shades don't reach the
+comics, which draw their own (`figure-shade.ts`).
+
 ## The heads in it now
 
-Champions `1a7f574ad`, bosses `254c5a700`; chapters 3 `716460f80`, 4
-`fa5364ed9`, 5 `9fe748ebf`, 6 `6e181b69b`. Chapters 1, 2 and 7 have since merged
+Champions `acf07e69f`, bosses `d05bbf05e`; chapters 3 `716460f80`, 4
+`fa5364ed9`, 5 `4a9dfdcfb`, 6 `6e181b69b`. Chapters 1, 2 and 7 have since merged
 newer versions of main or of the story kit, which this trial does not carry:
 their comic commits were taken one by one (`4bc1ec893`, `a72acc528`,
 `8fc676196`, the Vietnamese lines), not their heads (`fb0f5ef0a`, `a72acc528`,
@@ -107,6 +123,7 @@ Champions `751605dde`, bosses `b1452621f`. 71 pages.
 | opening-07                                                             | the order, held up, lay over Tidefin's mouth                                         | its foot is under the arm, its head in front of the scroll (`ORDER_HELD_UP`)                                 | Both |
 | ending-09                                                              | two "mm~" lay on each other                                                          | the first one drifts off to the side                                                                         | Both |
 | marsh-03                                                               | "POP" lay under a bubble in Vietnamese                                               | clear of it                                                                                                  | Both |
+| roof-clear-01                                                          | Captain Barnacle's feet, from the front, a hair higher than yours                    | it stands 0.4 lower                                                                                          | Both |
 | ending-18                                                              | the "Chapter 3" card was the old Inkpurr                                             | drawn from the new design (chapter 1's list)                                                                 | 2.0  |
 
 Not this list's to change:
@@ -125,15 +142,16 @@ Tidelotl's gills are longer and pass behind Glacelle and Tidefin.
 
 Heads: chapter 3 `5906c080d`, champions `751605dde`, bosses `b1452621f`. 68 pages.
 
-| Page                                                                    | What was wrong on the new body                                                                                                           | The change                                                                                                                      | For  |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| shadow-01 to 08                                                         | Inkpurr's shadow in the lantern's light was a solid black cat: the new one is one flat shape, today's fades along its length             | half as deep as today's (`shadowDepth`, `cast/inkpurr-rig.ts`), times the 0.75 chapter 3 gives both                             | 2.0  |
-| shadow-01 to 08                                                         | a shadow that dark was measured as part of the cat, which stood smaller and off its friends' line to make up for it                      | never as solid as a body on either design; Inkpurr stands on the row's line at its own size, with no correction                 | Both |
-| opening-03, maze-03, teahouse-01, yard-01 to 03, the clue with the cats | the far copies on the wall and hedges were the old cat                                                                                   | painted from the new design (`paint/gardens-copies.ts`)                                                                         | 2.0  |
-| opening-05, row-03, roof-05 to 08, shadow-01 to 07                      | the lantern Duskveil holds, sets down and hangs up was the old one                                                                       | the new lantern, in its own palette (`paint/duskveil-lantern.ts`)                                                               | 2.0  |
-| gardener-01 and every page it has given its lantern away                | a glow stayed under the empty crook                                                                                                      | the light goes with the lantern (`cast/empty-hands.ts`)                                                                         | 2.0  |
-| every page with Duskveil, and every other champion that floats          | its picture was measured halfway through its bob, so it sank through its line and hid its own shadow; the new, rounder hem hid all of it | a floating champion's picture is taken at its lowest (`lowestBob`, `animation/rig.ts`): it bobs over its line, never through it | Both |
-| roof-05 to 08                                                           | Duskveil's lantern, set down, hung in the air before its hem                                                                             | it stands on the tiles                                                                                                          | Both |
+| Page                                                                    | What was wrong on the new body                                                                                                                                   | The change                                                                                                                      | For  |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| shadow-01 to 08                                                         | Inkpurr's shadow in the lantern's light was a solid black cat: the new one is one flat shape, today's fades along its length                                     | half as deep as today's (`shadowDepth`, `cast/inkpurr-rig.ts`), times the 0.75 chapter 3 gives both                             | 2.0  |
+| shadow-01 to 08                                                         | a shadow that dark was measured as part of the cat, which stood smaller and off its friends' line to make up for it                                              | never as solid as a body on either design; Inkpurr stands on the row's line at its own size, with no correction                 | Both |
+| opening-03, maze-03, teahouse-01, yard-01 to 03, the clue with the cats | the far copies on the wall and hedges were the old cat                                                                                                           | painted from the new design (`paint/gardens-copies.ts`)                                                                         | 2.0  |
+| opening-05, row-03, roof-05 to 08, shadow-01 to 07                      | the lantern Duskveil holds, sets down and hangs up was the old one                                                                                               | the new lantern, in its own palette (`paint/duskveil-lantern.ts`)                                                               | 2.0  |
+| gardener-01 and every page it has given its lantern away                | a glow stayed under the empty crook                                                                                                                              | the light goes with the lantern (`cast/empty-hands.ts`)                                                                         | 2.0  |
+| every page with Duskveil, and every other champion that floats          | its picture was measured halfway through its bob, so it sank through its line and hid its own shadow; the new, rounder hem hid all of it                         | a floating champion's picture is taken at its lowest (`lowestBob`, `animation/rig.ts`): it bobs over its line, never through it | Both |
+| roof-05 to 08                                                           | Duskveil's lantern, set down, hung in the air before its hem                                                                                                     | it stands on the tiles                                                                                                          | Both |
+| gate-03                                                                 | Japanese: no room for two lines over Shadopus, so both bubbles went to the far side and a tail crossed the whole panel (on today's body they cover its forehead) | Shadopus stands a row nearer and farther right, on a bright square; the bubbles may start farther left                          | Both |
 
 Looked at and right as it is: feet at 3x on every page at 667x375; Shadopus'
 eight lanterns; the shadow on the workshop's wall; the topiary cats; Mystowl at
@@ -203,18 +221,19 @@ since its flame and tassel count in it: left so. The words describe no old body.
 
 Heads: chapter 7 `bbcb05aa3`, champions `751605dde`, bosses `f0273f3c8`. 90 pages.
 
-| Page                                                                         | What was wrong on the new body                                      | The change                                                                                                 | For  |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---- |
-| listen-05                                                                    | Coilemur's head and curled tail covered Voltkit's eye               | the two stand farther apart                                                                                | 2.0  |
-| listen-03, 04, roof-02, beat-02, ring-05                                     | the curl of the tail lay over Voltkit's cheek and mouth             | Voltkit stands farther out                                                                                 | 2.0  |
-| opening-11, 14 to 16, roof-03, listen-10, marks-02, 03, yard-01, 02, beat-01 | Voltkit's longer nose lay on the tail, as if biting it              | Voltkit stands about 1 farther out; the pair still touches at the tail                                     | 2.0  |
-| yard-05, 06                                                                  | your nose lay on Voltkit's tail                                     | Coilemur and Voltkit stand farther from you                                                                | 2.0  |
-| answer-01                                                                    | the two heads lay over each other in the middle strip               | Coilemur stands farther right                                                                              | 2.0  |
-| lastNote-16                                                                  | Voltkit's head was cut by the last panel's left edge                | Voltkit stands 3 farther in                                                                                | 2.0  |
-| listen-06                                                                    | the bubble lay on the tip of Auralynx's ear (English) or brushed it | it starts past the ears                                                                                    | Both |
-| listen-05, roof-02                                                           | the tail lay over Voltkit's nose, its mouth at the tail's edge      | Voltkit is drawn in front, as on every other close page (listen-03, 04, 10, yard-02, 06, ring-05, beat-02) | 2.0  |
+| Page                                                                         | What was wrong on the new body                                                          | The change                                                                                                 | For  |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---- |
+| listen-05                                                                    | Coilemur's head and curled tail covered Voltkit's eye                                   | the two stand farther apart                                                                                | 2.0  |
+| listen-03, 04, roof-02, beat-02, ring-05                                     | the curl of the tail lay over Voltkit's cheek and mouth                                 | Voltkit stands farther out                                                                                 | 2.0  |
+| opening-11, 14 to 16, roof-03, listen-10, marks-02, 03, yard-01, 02, beat-01 | Voltkit's longer nose lay on the tail, as if biting it                                  | Voltkit stands about 1 farther out; the pair still touches at the tail                                     | 2.0  |
+| yard-05, 06                                                                  | your nose lay on Voltkit's tail                                                         | Coilemur and Voltkit stand farther from you                                                                | 2.0  |
+| answer-01                                                                    | the two heads lay over each other in the middle strip                                   | Coilemur stands farther right                                                                              | 2.0  |
+| lastNote-16                                                                  | Voltkit's head was cut by the last panel's left edge                                    | Voltkit stands 3 farther in                                                                                | 2.0  |
+| listen-06                                                                    | the bubble lay on the tip of Auralynx's ear (English) or brushed it                     | it starts past the ears                                                                                    | Both |
+| opening-12                                                                   | Spanish: the bubble lay on Voltkit's paws and its tail ended there, 25 px from the face | a wider panel, both a little farther left, and the bubble beside the paws                                  | Both |
+| listen-05, roof-02                                                           | the tail lay over Voltkit's nose, its mouth at the tail's edge                          | Voltkit is drawn in front, as on every other close page (listen-03, 04, 10, yard-02, 06, ring-05, beat-02) | 2.0  |
 
-Looked at and left: Voltkit upside down on the tail (opening-12, 13) and lying
+Looked at and left: Voltkit upside down on the tail (opening-13) and lying
 by it (roof-01); the ribbon meets the Twins' arms on every page that shows it;
 Auntie Rinse's sock and Mystowl's cup sit as they do today. The tram wire
 crosses the Twins' faces in the far town pictures (opening-04, 05, listen-01,

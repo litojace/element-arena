@@ -162,7 +162,8 @@ export const CHAPTER_3_GATE: Comic = {
               who: "shadopus",
               pose: "idle",
               facing: "left",
-              spot: { x: 75, bottom: 15, height: 31 },
+              // A row nearer than Duskveil: room over its head for two lines.
+              spot: { x: 85, bottom: 5, height: 31 },
             },
           ],
           cues: [
@@ -173,7 +174,7 @@ export const CHAPTER_3_GATE: Comic = {
             {
               who: "shadopus",
               line: "story.ch3.gate.hands",
-              left: 62,
+              left: 55,
               right: 3,
               top: 4,
               at: 1900,
@@ -181,7 +182,7 @@ export const CHAPTER_3_GATE: Comic = {
             {
               who: "shadopus",
               line: "story.ch3.gate.doesntAsk",
-              left: 62,
+              left: 55,
               right: 3,
               top: 23,
               at: 3500,
