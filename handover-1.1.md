@@ -1,6 +1,6 @@
 # Bàn giao 1.1 cho owner
 
-**ĐANG CHỜ BUILD MỚI. Build 581 KHÔNG gửi cho Apple.** Tối 22/12 bạn đã quyết định 1.1 chờ thêm các hiệu ứng mới còn lại trong Shop (#1611) và bản sửa nút Turn mirror của raid Prismell.
+**ĐANG CHỜ BUILD MỚI. Build 581 KHÔNG gửi cho Apple.** Tối 22/12 bạn đã quyết định 1.1 chờ thêm các hiệu ứng mới và vài bản sửa (danh sách ở dưới).
 
 **Đừng bao giờ gắn build 578, 579, 580 hoặc 581 vào trang 1.1.** Thử trên 581: bạn thấy nút Turn mirror bị lỗi, các phần còn lại bạn nói ổn.
 
@@ -9,7 +9,16 @@
 - Số build mới: ____________ (LEAD điền)
 
 **Đang ở đâu:** chờ LEAD báo commit mới. Chưa bấm Start Build. Từ bước 7 đến 20, làm theo `steps-7-20.md`. Trang này giữ lại danh sách thử và phần giải thích.
-**Còn chờ:** #1611, bản sửa nút Turn mirror, rồi build mới thử đạt trên iPad. What's New đã duyệt, giữ nguyên; nếu cần thêm một dòng về hiệu ứng mới thì sẽ hỏi bạn trước.
+**Còn chờ, đủ danh sách:**
+
+- 20 màn ra sân và ăn mừng (#1611)
+- 8 màn ra sân và ăn mừng cũ hơn trong Shop
+- 13 hào quang (aura)
+- Hiệu ứng theo số sao của 7 khung boss
+- Bản sửa nút Turn mirror của raid Prismell (#1614)
+- Tướng trong Lobby hiện nét hơn
+
+Rồi mới tới build mới, và build đó phải thử đạt trên iPad. What's New đã duyệt, giữ nguyên; nếu cần sửa hay thêm dòng nào thì sẽ hỏi bạn trước. Ảnh cần xem lại với build mới: 08 (Shop) và mọi ảnh có tướng trong Lobby hoặc khung boss.
 
 ## A. Build
 

@@ -1,6 +1,6 @@
 # 1.1: bước 7 đến 20
 
-**ĐANG CHỜ BUILD MỚI. Build 581 KHÔNG gửi cho Apple.** Tối 22/12 bạn đã quyết định 1.1 chờ thêm các hiệu ứng mới còn lại trong Shop (#1611) và bản sửa nút Turn mirror của raid Prismell. Bước 10 và bước 14 đến 20 đóng lại cho tới khi có build mới. Những gì đã lưu nháp trên trang 1.1 cứ để nguyên.
+**ĐANG CHỜ BUILD MỚI. Build 581 KHÔNG gửi cho Apple.** Tối 22/12 bạn đã quyết định 1.1 chờ thêm các hiệu ứng mới và vài bản sửa (danh sách ở đầu `handover-1.1.md`). Bước 10 và bước 14 đến 20 đóng lại cho tới khi có build mới. Những gì đã lưu nháp trên trang 1.1 cứ để nguyên.
 
 Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước kế. Có gì khác với chữ ở đây thì dừng, chụp màn hình, báo LEAD.
 
