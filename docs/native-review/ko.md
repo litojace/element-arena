@@ -14,9 +14,9 @@ the game: these are findings. Asked for in the issue #320 (23 Dec).
 | Part                | Lines read | Findings kept | Wrong meaning | Unnatural | Lines touched |
 | ------------------- | ---------- | ------------- | ------------- | --------- | ------------- |
 | 1. The story        | 1,562      | 28            | 5             | 23        | 35            |
-| 2. The game's words | 6,845      | 85            | 25            | 60        | 311           |
+| 2. The game's words | 6,845      | 86            | 26            | 60        | 319           |
 | 3. The website      | 241        | 9             | 1             | 8         | 22            |
-| **Total**           | **8,648**  | **122**       | **31**        | **91**    | **368**       |
+| **Total**           | **8,648**  | **123**       | **32**        | **91**    | **376**       |
 
 ## Part 1: the story
 
@@ -303,8 +303,8 @@ Read on `origin/main` 636c1d02, `apps/client/src/i18n/areas/*/ko.ts`
 | quips                                                                               | 330   |
 | battle, chat, front, lobby, match, misc, plaza, progress, results, server, settings | 1,703 |
 
-**6,845 lines read, 85 findings kept** (25 wrong meaning, 60 unnatural),
-touching 311 lines.
+**6,845 lines read, 86 findings kept** (26 wrong meaning, 60 unnatural),
+touching 319 lines.
 
 **Verdict.** Sentence by sentence the Korean is good: friendly 해요체, short
 buttons, exact warnings, and the Lobby jokes are funny in Korean. What a native
@@ -319,7 +319,9 @@ so one skill, attack or mode often has two or three.
    revives themself, not whoever revives a teammate.
 3. **"장갑" is gloves** (G30, 20 lines): armoured skins sold as "red gloves".
 4. **Combos that read as a penalty** (G29): "you get hit 30% harder".
-5. **Words a store reviewer or a teenager will screenshot**: "떡도 치고" (G40,
+5. **The Shop's unlock button says "해제"** (G86, 8 lines): next to 장착 it reads
+   "take off".
+6. **Words a store reviewer or a teenager will screenshot**: "떡도 치고" (G40,
    vulgar), "기둥에 박게 하기" (G9), "불여우" (G33).
 
 **Patterns**
@@ -1639,6 +1641,34 @@ The new lines keep the raid's names because the raid is where a player learns th
   - today: 먼저 이 펫을 깨워 주세요 (무료 날이나 플랜)
   - new: 먼저 이 펫을 깨워 주세요 (무료 1일이나 플랜)
 - why: "파티 자신의 방" and "무료 날" are "a party's own room" and "free day" word for word.
+
+**G86. WRONG MEANING** · the Shop: unlocking a Mythical
+
+- `fighters.unlock`
+  - today: 해제
+  - new: 해금
+- `fighters.mythic.ready`
+  - today: 신화 해제 가능
+  - new: 신화 해금 가능
+- `fighters.mythic.readyShort`
+  - today: 해제 가능
+  - new: 해금 가능
+- `fighters.mythic.intro`
+  - today: 캐릭터의 공허의 조각 {shards}개로 신화 해제 · {owned}
+  - new: 캐릭터의 공허의 조각 {shards}개로 신화 해금 · {owned}
+- `fighters.foot.unlockWith`
+  - today: {name}의 공허의 조각으로 해제
+  - new: {name}의 공허의 조각으로 해금
+- `fighters.confirm.unlock`
+  - today: 공허의 조각으로 해제
+  - new: 공허의 조각으로 해금
+- `fighters.testingShards`
+  - today: 테스트 중: 해제해도 조각이 안 줄어요
+  - new: 테스트 중: 해금해도 조각이 안 줄어요
+- `fighters.stars.unlockAt`
+  - today: {wins}승에 해제
+  - new: {wins}승에 해금
+- why: On a screen with 장착 (equip), a bare "해제" is the button that takes an item off: 장착 / 해제 is the usual pair in Korean games. Here it spends 750 shards. The Lobby and the shard message say 해금. ("잠금 해제" on the results is fine: it says what is released.)
 
 ## Part 3: the website
 
