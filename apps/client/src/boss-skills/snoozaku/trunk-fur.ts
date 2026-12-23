@@ -10,14 +10,16 @@ import type { Node, Point } from "./trunk-line";
 const LIGHT = { x: -0.4, y: -0.68, z: 0.61 };
 /** From this far along it, the fur turns to the rose of its tip. */
 const ROSY = 0.72;
+/** How much light each tone of its coat takes. */
+const TONES = [0.12, 0.3, 0.52, 0.74, 0.96];
 /** How far its line reaches past its fur (px). */
 const LINE = 2.4;
 
 /**
  * It starts this far back inside the face (shares of its thickness there), and
- * comes up out of the face's own shade from there to its root.
+ * comes up out of the face's own shade from there to the crease at its root.
  */
-const INSIDE = [1.1, 0.75, 0.4];
+const INSIDE = [0.8, 0.55, 0.3];
 
 /** One place along it, with the way it runs there. */
 interface Rib extends Node {
@@ -52,25 +54,32 @@ const on = ({ x, y, r, way }: Rib, across: number, more = 0): Point => {
   const far = r * across + Math.sign(across) * more;
   return { x: x - Math.sin(way) * far, y: y + Math.cos(way) * far };
 };
-/** How much light falls there, 0 to 1. */
+/** How much light falls there, 0 to 1: it turns away from us at its sides. */
 function lightAt({ way }: Rib, across: number) {
   const up = Math.sqrt(Math.max(0, 1 - across ** 2));
   return clamp(
-    0.5 +
+    (0.5 +
       0.5 *
         (-Math.sin(way) * across * LIGHT.x +
           Math.cos(way) * across * LIGHT.y +
-          up * LIGHT.z),
+          up * LIGHT.z)) *
+      mix(0.78, 1, up),
   );
 }
-const [SHADE, FUR, SUNLIT] = DREAM.fur;
 /** The fur's color there: shaded below, lit above, rosy at the tip. */
 function furAt(rib: Rib, across: number) {
   const lit = lightAt(rib, across),
+    above = TONES.findIndex((tone) => tone > lit),
     fur =
-      lit < 0.55
-        ? blend(SHADE, FUR, smooth(lit / 0.55))
-        : blend(FUR, SUNLIT, 0.75 * smooth((lit - 0.55) / 0.45));
+      above === 0
+        ? DREAM.coat[0]
+        : above < 0
+          ? DREAM.coat[TONES.length - 1]
+          : blend(
+              DREAM.coat[above - 1],
+              DREAM.coat[above],
+              (lit - TONES[above - 1]) / (TONES[above] - TONES[above - 1]),
+            );
   return blend(fur, DREAM.rose, 0.7 * smooth((rib.s - ROSY) / (1 - ROSY)));
 }
 /** A four-cornered piece of it, each corner with its own color and strength. */
@@ -135,34 +144,79 @@ function tufts(
           );
         }
 }
-/** Short strokes over it, the way the hair lies. */
-function strokes(
+/** Its fine grain: short hairs all over it, no two in a row. */
+function grain(
   g: Phaser.GameObjects.Graphics,
   ribs: readonly Rib[],
   low: boolean,
 ) {
-  const across = low ? 3 : 6;
+  const across = low ? 3 : 9;
   for (let i = 1; i < ribs.length - 2; i += low ? 2 : 1)
     for (let k = 0; k < across; k++) {
       const seed = i * 13 + k * 5,
-        where = -0.82 + (1.64 * (k + 0.2 + 0.6 * hash(seed))) / across,
-        rib = ribs[i],
+        where = -0.88 + (1.76 * (k + hash(seed))) / across,
+        [rib, next] = [ribs[i], ribs[i + 1]],
         from = on(rib, where),
-        to = on(ribs[i + 1], where * 1.08),
-        long = 0.6 + 0.5 * hash(seed + 2),
-        dark = hash(seed + 1) < 0.5,
+        to = on(next, where + 0.16 * (hash(seed + 3) - 0.5)),
+        start = 0.9 * hash(seed + 4),
+        end = start + 0.3 + 0.35 * hash(seed + 2),
         base = furAt(rib, where);
       g.lineStyle(
-        1.4,
-        dark ? blend(base, DREAM.line, 0.42) : blend(base, 0xffffff, 0.34),
-        0.6 * rib.seen,
+        1,
+        hash(seed + 1) < 0.5
+          ? blend(base, DREAM.coat[0], 0.45)
+          : blend(base, 0xffffff, 0.3),
+        0.42 * rib.seen,
       ).lineBetween(
-        from.x,
-        from.y,
-        mix(from.x, to.x, long),
-        mix(from.y, to.y, long),
+        mix(from.x, to.x, start),
+        mix(from.y, to.y, start),
+        mix(from.x, to.x, end),
+        mix(from.y, to.y, end),
       );
     }
+}
+/** A line across it, bowed by `bow` of its width, fainter over its middle. */
+function across(
+  g: Phaser.GameObjects.Graphics,
+  rib: Rib,
+  bow: number,
+  { wide, color, alpha }: { wide: number; color: number; alpha: number },
+) {
+  const at = (u: number) => {
+    const { x, y } = on(rib, u),
+      far = bow * rib.r * (1 - u ** 2);
+    return { x: x + Math.cos(rib.way) * far, y: y + Math.sin(rib.way) * far };
+  };
+  for (let k = 0; k < 8; k++) {
+    const [u, v] = [k / 4 - 1, (k + 1) / 4 - 1],
+      [a, b] = [at(u * 0.96), at(v * 0.96)];
+    g.lineStyle(
+      wide,
+      color,
+      alpha * mix(0.45, 1, ((u + v) / 2) ** 2),
+    ).lineBetween(a.x, a.y, b.x, b.y);
+  }
+}
+/** The soft folds of its hide, closer together toward its tip. */
+function folds(
+  g: Phaser.GameObjects.Graphics,
+  ribs: readonly Rib[],
+  low: boolean,
+) {
+  for (
+    let i = INSIDE.length + 5;
+    i < ribs.length - 3;
+    i += low || i < ribs.length / 2 ? 4 : 3
+  ) {
+    const deep = 0.3 + 0.25 * ribs[i].s;
+    across(g, ribs[i], 0.28, { wide: 2.4, color: DREAM.coat[0], alpha: deep });
+    if (!low)
+      across(g, { ...ribs[i], ...on(ribs[i + 1], 0) }, 0.28, {
+        wide: 2,
+        color: DREAM.coat[4],
+        alpha: 0.22,
+      });
+  }
 }
 /** Its round end, under the rest of it. */
 function end(g: Phaser.GameObjects.Graphics, tip: Rib) {
@@ -189,8 +243,11 @@ export function paintFurryTrunk(
     corner = (rib: Rib, across: number, more: number, color: number) => ({
       ...on(rib, across, more),
       color,
-      // On the face its line isn't seen, and its sides melt into it.
-      alpha: Math.abs(across) === 1 ? Math.min(rib.seen, rib.out) : rib.seen,
+      // Its line and its edges begin at the crease: on the face they'd be seen.
+      alpha:
+        Math.abs(across) === 1
+          ? Math.min(rib.seen, clamp(rib.out * 5))
+          : rib.seen,
     });
   if (tipped) end(g, ribs[ribs.length - 1]);
   tufts(g, ribs, low);
@@ -201,7 +258,7 @@ export function paintFurryTrunk(
         g,
         [a, b].flatMap((rib) => [
           corner(rib, side, 0, DREAM.line),
-          corner(rib, side, LINE * rib.out, DREAM.line),
+          corner(rib, side, LINE * clamp(rib.out * 5), DREAM.line),
         ]),
       );
     for (let k = 0; k < sides; k++)
@@ -215,6 +272,13 @@ export function paintFurryTrunk(
         ),
       );
   }
-  strokes(g, ribs, low);
+  grain(g, ribs, low);
+  folds(g, ribs, low);
+  // The crease where it leaves the face: its outline begins at its two ends.
+  across(g, ribs[INSIDE.length], -0.42, {
+    wide: 2.4,
+    color: DREAM.line,
+    alpha: 0.62,
+  });
   if (tipped) snout(g, ribs[ribs.length - 1]);
 }
