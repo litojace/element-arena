@@ -1,6 +1,7 @@
 // The one switch for the bosses' new attack effects (Boss skills 2.0). None
 // is on, so the game draws today's; a boss drawn anew is put here by its id
 // (the ids are the old names: packages/shared/src/raid-roster.ts).
+import type { RaidWarning } from "../../../../packages/shared/src/raid";
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
 
 /** The bosses whose attacks have been drawn anew. */
@@ -24,3 +25,12 @@ export function useBossSkills(id: RedrawnBoss, on: boolean) {
 /** Whether a boss's attacks are drawn anew. */
 export const bossSkillsOf = (id: RaidBossId): id is RedrawnBoss =>
   active.has(id);
+
+/** An attack that leaves a part of the body out there after it strikes (s). */
+const PART_OUT: Partial<Record<RaidWarning["kind"], number>> = {
+  // Snoozaku's trunk, until it is back in its face.
+  "tail-splash": 0.5,
+};
+/** How long after a strike the body still faces what it struck (s). */
+export const aimHeldAfter = (kind: RaidWarning["kind"]) =>
+  PART_OUT[kind] ?? 0.35;

@@ -150,6 +150,8 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     if (!seen.has(key)) img.setVisible(false);
   rig.actor.sort("vz");
   noteRoot(scene, SNOOZAKU_TRUNK, {
+    // (0 is toward us, then round by its right-hand side.)
+    faces: Math.PI / 2 - (facing * Math.PI) / 4,
     x: o.x + placed.trunk.x * SC,
     y: fy + placed.trunk.y * SC,
     behind: placed.view > 2,

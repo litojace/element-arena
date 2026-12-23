@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { BossLife } from "../../apps/client/src/raid-boss-life";
+import { useBossSkills } from "../../apps/client/src/boss-skills/switch";
 import type { RaidBossId } from "../../packages/shared/src/raid";
 const setup = (id: RaidBossId = "grumblecrag") => {
   const a = createRaidArena("ART", id);
@@ -24,6 +25,43 @@ describe("cosmetic boss clock", () => {
     state.raid!.result = null;
     expect(life.sample(state, boss, 1000.04, false).time).toBe(0);
   });
+  it.each([false, true])(
+    "keeps facing its lane until its grown trunk is back (reduced: %s)",
+    (reduced) => {
+      const { state, boss } = setup("somnara");
+      useBossSkills("somnara", true);
+      try {
+        const life = new BossLife();
+        state.raid!.warnings = [
+          {
+            id: 1,
+            kind: "tail-splash",
+            startedAt: 0,
+            at: 1,
+            x: boss.x,
+            y: boss.y,
+            tx: boss.x + 340,
+            ty: boss.y,
+            radius: 57.5,
+          },
+        ];
+        let clock = 0;
+        const at = (time: number) => {
+          state.time = time;
+          if (time > 1) state.raid!.warnings = [];
+          boss.angle = time > 1 ? Math.PI : 0;
+          return life.sample(state, boss, (clock += 1 / 30), reduced).angle;
+        };
+        for (let f = 0; f <= 30; f++) at(f / 30);
+        for (let f = 31; f <= 44; f++)
+          expect(Math.cos(at(f / 30)), `frame ${f}`).toBeGreaterThan(0.99);
+        for (let f = 45; f <= 56; f++) at(f / 30);
+        expect(Math.cos(at(57 / 30))).toBeLessThan(-0.99);
+      } finally {
+        useBossSkills("somnara", false);
+      }
+    },
+  );
   it("holds a casting pose through a pause and resumes without a leap", () => {
     const { state, boss } = setup();
     state.time = 0.7;

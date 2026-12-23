@@ -18,6 +18,8 @@ export interface Root {
   y: number;
   /** It grows on the side of the body turned away from us. */
   behind: boolean;
+  /** The way the body faces there (screen radians): the part leaves along it. */
+  faces?: number;
   /** Said by a body that isn't today's. */
   grows?: Grows;
 }

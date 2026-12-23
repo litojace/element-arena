@@ -27,7 +27,11 @@ import {
   SNOOZAKU_TRUNK,
 } from "../../apps/client/src/boss-snoozaku-rig";
 import { paintFurryTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk-fur";
-import { trunkLine } from "../../apps/client/src/boss-skills/snoozaku/trunk-line";
+import {
+  NODES,
+  ON_TODAY,
+  trunkLine,
+} from "../../apps/client/src/boss-skills/snoozaku/trunk-line";
 import {
   drawTide,
   tideWarning,
@@ -129,6 +133,82 @@ describe("Trunk Slam", () => {
     paintFurryTrunk(pen as never, nodes, false);
     expect(alphas[0]).toBe(0);
     expect(Math.max(...alphas)).toBe(1);
+  });
+  describe.each([
+    ["today's", ON_TODAY],
+    ["the redrawn", { root: 20, tip: 15, lower: 29, furry: true }],
+  ])("on %s body, whichever way it faces", (_, grows) => {
+    const middle = { x: 600, y: 390 },
+      /** How far its face is ahead of its head's middle, and half its head (px). */
+      [ahead, head] = [40, 46],
+      ways = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((facing) =>
+        [-0.45, 0, 0.45].map((off) => [facing * 45, off] as const),
+      ),
+      limb = (deg: number, off: number, grown: number, fallen: number) => {
+        const faces = (deg * Math.PI) / 180,
+          to = faces + off,
+          root = {
+            x: middle.x + Math.cos(faces) * ahead,
+            y: middle.y,
+            faces,
+          },
+          aim = {
+            x: 600,
+            y: 450,
+            tx: 600 + Math.cos(to) * 340,
+            ty: 450 + Math.sin(to) * 340,
+            radius: 57.5,
+          };
+        return { aim, nodes: trunkLine(root, aim, grown, fallen, 0, grows) };
+      };
+    it.each(ways)(
+      "bends, and never folds over itself (%i°, %f)",
+      (deg, off) => {
+        for (const grown of [0.12, 0.3, 0.6, 1])
+          for (const fallen of [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1]) {
+            const { nodes } = limb(deg, off, grown, fallen);
+            for (let i = 1; i < nodes.length - 1; i++) {
+              const [a, b, c] = nodes.slice(i - 1),
+                turn = Math.abs(
+                  Math.atan2(
+                    (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x),
+                    (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y),
+                  ),
+                ),
+                round = Math.hypot(c.x - b.x, c.y - b.y) / Math.max(turn, 1e-6);
+              // The inside of a bend tighter than its half width crosses itself.
+              expect(round / b.r, `${grown} ${fallen} ${i}`).toBeGreaterThan(
+                1.15,
+              );
+            }
+          }
+      },
+    );
+    it.each(ways)(
+      "lies to the very end of its lane, in it (%i°, %f)",
+      (deg, off) => {
+        const { aim, nodes } = limb(deg, off, 1, 1),
+          [ux, uy] = [(aim.tx - aim.x) / 340, (aim.ty - aim.y) / 340],
+          place = nodes.map((n) => ({
+            r: n.r,
+            along: (n.x - aim.x) * ux + (n.y - aim.y) * uy,
+            off: Math.abs((n.y - aim.y) * ux - (n.x - aim.x) * uy),
+          }));
+        expect(Math.abs(place[NODES - 1].along - 340)).toBeLessThan(3);
+        for (const n of place.filter((n) => n.along > 170))
+          expect(n.off + n.r).toBeLessThanOrEqual(aim.radius + 2);
+      },
+    );
+    // Its face is seen from the front and the sides (0° right, 90° toward us).
+    it.each(ways.filter(([deg]) => deg <= 180))(
+      "rears up beside its head, not over its eyes (%i°, %f)",
+      (deg, off) => {
+        for (const grown of [0.4, 0.6, 0.8, 1])
+          for (const n of limb(deg, off, grown, 0).nodes)
+            if (n.y < middle.y - 6 && n.y > middle.y - 60)
+              expect(Math.abs(n.x - middle.x) - n.r).toBeGreaterThan(head - 8);
+      },
+    );
   });
   it("is still a trunk, not a wire, when it is as short as the everyday one", () => {
     const nodes = line(0.13, 1);
