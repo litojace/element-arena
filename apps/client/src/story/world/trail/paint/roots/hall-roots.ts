@@ -132,7 +132,6 @@ function trunk(
     look: { seed, moss: 0.4, flare: [0.4, 0.3] },
     grows: { floor: true },
     notes,
-    feeds: true,
   };
 }
 /** Either side of the tunnel's end: where it opens is between the second
