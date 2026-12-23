@@ -38,3 +38,12 @@ The nest's front without its railing, two trial pages: 53 (night) and 46
 (dawn). `page-*-before-after.jpg` has a line drawn under each figure's feet;
 `page-*-667.jpg` and `-1280.jpg` are the panels alone; `-words-` the pages
 with their bubbles, English and Vietnamese, at 667x375.
+
+Round of 23 Dec, 08:00 UTC (claude/story-chapter-4 at 8b2227f87, with chapter
+1's shared comic head fd62cbce5): all 68 pages again in reading order, in six
+languages: pages-english/ and pages-vietnamese/ at 667x375 and 844x390,
+pages-spanish/, pages-chinese/, pages-japanese/ and pages-korean/ at 667x375,
+each with sheets of 12 (sheet-*). These replace every older page here.
+feet/before-after-{667,852,1280}-*.jpg: the 57 pages whose picture changed
+since the feet were lined up, before on the left, with a line under each
+figure and its height on the panel. Page 41 has no "before" picture.
