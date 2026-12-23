@@ -15,7 +15,7 @@ import {
   type Ctx,
 } from "../../../../comic/scenery/paint/brush";
 import { VALE } from "../../../../comic/scenery/paint/palette";
-import type { Stand } from "./built";
+import type { Stand } from "../stand";
 import { BANNERS } from "./coliseum";
 import { stoneFace } from "./materials";
 

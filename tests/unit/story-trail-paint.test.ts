@@ -17,6 +17,16 @@ import {
   placeScenes,
   sceneSpan,
 } from "../../apps/client/src/story/world/trail/paint/trail-placement";
+import { toUnits } from "../../apps/client/src/story/world/trail/paint/trail-frame";
+import {
+  isPainted,
+  wayLayout,
+} from "../../apps/client/src/story/world/trail/trail-way";
+import {
+  freshStoryState,
+  trailStops,
+} from "../../apps/client/src/story/world/world-model";
+import { paintOrder } from "../../apps/client/src/story/world/trail/paint/prop-paint";
 import { PROP_SHAPES } from "../../apps/client/src/story/world/trail/paint/trail-props";
 import { depthScale } from "../../apps/client/src/story/world/trail/paint/trail-camera";
 
@@ -36,6 +46,26 @@ const tsFiles = (dir: string): string[] =>
         ? [`${dir}/${e.name}`]
         : [],
   );
+
+/** Older ones a small comic's ring touches: this list may only shrink. */
+const RING_KNOWN: Record<string, string[]> = {
+  c1: [
+    "stop 2: rock 42",
+    "stop 4: amber 17",
+    "stop 5: rock 27",
+    "stop 7: drum 21",
+    "stop 8: bush 22",
+    "stop 10: fence 15",
+    "stop 11: bush 23",
+    "stop 13: fence 15",
+    "stop 14: rock 16",
+    "stop 14: scree 49",
+    "stop 16: rock 23",
+    "stop 16: scree 51",
+    "stop 17: bush 19",
+    "stop 19: rock 25",
+  ],
+};
 
 describe("the story trails' painted pictures", () => {
   const noted = JSON.parse(readFileSync(PAINTED_DIR + "inputs.json", "utf8"));
@@ -122,7 +152,7 @@ describe("the story trails' painted pictures", () => {
 
       it("keep each scene inside its own span, apart from its neighbours'", () => {
         for (const p of placements) {
-          const span = sceneSpan(frame, p.stop);
+          const span = sceneSpan(frame, p.stop, PROP_SHAPES[p.kind].between);
           expect(
             p.box.x0,
             `${frame.ids[p.stop]} ${p.kind}`,
@@ -176,6 +206,26 @@ describe("the story trails' painted pictures", () => {
         expect(bad).toEqual([]);
       });
 
+      // A selected comic's ring is as big as a stop's (72 units out on a
+      // small phone): two sheep lay half under chapter 4's (22 Dec).
+      it("keep what stands before the road clear of the small comics' rings", () => {
+        const [state] = freshStoryState([chapter]).chapters;
+        const stops = trailStops(chapter, state, new Set());
+        const bad: string[] = [];
+        wayLayout(stops).spots.forEach((at, i) => {
+          if (isPainted(stops, i)) return;
+          const [x, y] = toUnits(at);
+          for (const { kind, box } of placements) {
+            if (box.y1 < y) continue;
+            const dx = Math.max(box.x0 - x, x - box.x1, 0),
+              dy = Math.max(box.y0 - y, 0);
+            const near = Math.hypot(dx, dy);
+            if (near < 66) bad.push(`stop ${i}: ${kind} ${Math.round(near)}`);
+          }
+        });
+        expect(bad).toEqual(RING_KNOWN[chapter.id] ?? []);
+      });
+
       it("size everything by its depth: nearer is bigger", () => {
         for (const p of placements) {
           const own = p.k / depthScale(p.y);
@@ -185,6 +235,15 @@ describe("the story trails' painted pictures", () => {
       });
     },
   );
+
+  // The ice boulder stands on the frozen pool, farther back than its near
+  // bank: painted by distance alone the pool covered the boulder's foot.
+  it("paints what lies flat before what stands on it", () => {
+    const boulder = { kind: "iceBoulder", y: 100 } as const;
+    const pool = { kind: "frostPool", y: 120 } as const;
+    const reeds = { kind: "reeds", y: 60 } as const;
+    expect(paintOrder([boulder, pool, reeds])).toEqual([pool, reeds, boulder]);
+  });
 
   it("the game never paints a trail itself", () => {
     // Only the script loads the painters: nothing the game loads imports them.

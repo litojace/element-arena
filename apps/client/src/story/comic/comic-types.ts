@@ -87,6 +87,9 @@ export interface ThingInHand {
    */
   from?: number;
   until?: number;
+  /** It takes the hands of who has it: what a champion's own look holds is
+   *  put away meanwhile, or that would lie over it. Not "you" (your skin). */
+  fillsHands?: true;
 }
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */
