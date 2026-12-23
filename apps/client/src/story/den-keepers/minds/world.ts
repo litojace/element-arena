@@ -44,7 +44,7 @@ import {
   NEEDS,
   REACTIONS,
 } from "./natures";
-import { inAGoal, livesAt, roomForAll } from "./making-room";
+import { inAGoal, inHaste, livesAt, roomForAll } from "./making-room";
 import { firstPlaces, floorOnly } from "./opening";
 import { PACES, type Pace } from "./paces";
 import { outOfTheWay, sittingPlace } from "./stops";
@@ -311,8 +311,11 @@ export function createWorld({
       life.waits = now + WAITS;
       return undefined;
     }
-    const goes = (to: Slot, scoots?: true) =>
-      send(life, to, wayTo(asked, room, life, to, scoots), now, scoots);
+    const making = lives.some((l) => l.goal);
+    const goes = (to: Slot, scoots?: true) => {
+      const legs = wayTo(asked, room, life, to, scoots);
+      return send(life, to, making ? inHaste(legs) : legs, now, scoots);
+    };
     if (life.goal) {
       const to = life.goal;
       // Back into its tub first, it goes along.
@@ -528,7 +531,7 @@ export function createWorld({
         making = lives.some((l) => l.goal);
       // Whoever is where another is to be has somewhere else to go first.
       for (const l of lives) {
-        l.makesWay = !l.goal && inAGoal(lives, l);
+        l.makesWay = inAGoal(lives, l);
         if (l.makesWay) l.due = Math.min(l.due, now);
       }
       const waiting = lives
@@ -548,7 +551,12 @@ export function createWorld({
             now >= Math.max(l.due, l.waits, setsOutAt) &&
             !cueSoon(l, now),
         )
-        .sort((a, b) => Number(b.upset) - Number(a.upset) || inTurn(a, b));
+        .sort(
+          (a, b) =>
+            Number(b.upset) - Number(a.upset) ||
+            Number(b.makesWay ?? false) - Number(a.makesWay ?? false) ||
+            inTurn(a, b),
+        );
       for (const life of waiting) {
         if (full(now, life)) break;
         const go = setOut(life, now);
@@ -631,8 +639,9 @@ export function createWorld({
     /** Out on a stroll, now `at` there, it goes back; undefined: it goes on. */
     turnsBack(id: BodyId, at: Point, now: number): Happening | undefined {
       const life = lifeOf(id),
-        legs = backFrom(life.legs, at);
-      if (!legs) return undefined;
+        way = backFrom(life.legs, at);
+      if (!way) return undefined;
+      const legs = inHaste(way);
       Object.assign(life, { left: now, legs, sweep: sweepOf(id, legs) });
       return { kind: "go", id, legs, to: life.at };
     },

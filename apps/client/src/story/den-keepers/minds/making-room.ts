@@ -5,7 +5,8 @@
  * they keep their order along the wall, so each can get there in turn with
  * nobody stuck behind another. Pure.
  */
-import { ALONG, SPEED } from "../moves/gaits";
+import { ALONG, HASTE, SPEED } from "../moves/gaits";
+import type { Leg } from "../moves/paths";
 import type { Slot } from "../rooms/slots";
 import { overlap } from "../rooms/fits";
 import { choose, type Choices } from "./choices";
@@ -29,11 +30,16 @@ function secondsTo(life: Life, place: Slot) {
   return Math.hypot(place.x - from.x, place.y - from.y) / speed;
 }
 
+/** On its way there it makes haste: the others wait for its place. */
+export const inHaste = (legs: readonly Leg[]): Leg[] =>
+  legs.map((l) => ({ ...l, haste: HASTE }));
+
 /** Whether one is where another is to be. */
 export const inAGoal = (lives: readonly Life[], life: Life) =>
   !life.going &&
   lives.some(
-    ({ goal }) =>
+    ({ id, goal }) =>
+      id !== life.id &&
       goal &&
       [life.at, livesAt(life)].some((s) => overlap(s.takes, goal.takes)),
   );

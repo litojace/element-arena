@@ -44,7 +44,7 @@ export function friendsComeIn(den: Den) {
               const still = new Set(unseen());
               for (const id of [...waiting])
                 if (!still.has(id)) waiting.delete(id);
-              if (now === COME_IN + 45_000) soon = waiting.size;
+              if (now === COME_IN + 30_000) soon = waiting.size;
             },
             0,
             undefined,
@@ -55,7 +55,7 @@ export function friendsComeIn(den: Den) {
         }
     expect(hidden).toBeGreaterThan(50);
     // Two at a time go, and the snail is slow.
-    expect(late / hidden, "still behind them after 45 s").toBeLessThan(0.16);
+    expect(late / hidden, "still behind them after 30 s").toBeLessThan(0.2);
     // On a tablet two heads leave a little less floor than four need.
     expect(never / hidden, "still behind them after 90 s").toBeLessThan(0.1);
   });
