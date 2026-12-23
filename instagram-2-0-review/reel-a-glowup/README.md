@@ -1,19 +1,23 @@
-# Reel A "Glow-up": storyboard (not filmed yet)
+# Reel A "Glow-up": storyboard v2 (not filmed; waiting for the final 2.0 arms)
 
-About 34 s, 1080x1920, fades only (0.6 s smoothstep), one new thing at a time, no flashes.
+21.5 s, 1080x1920. The champions are alive: the game's own rig on the
+fitting room's stage (idle with breath and blink, then the Victory). Each is
+recorded on today's cast (main) and on the 2.0 cast. Transitions are
+crossfades and a soft light sweep masked to the figure, no flash.
 
 | Time (s) | What shows |
 |---|---|
-| 0–3.5 | Wordmark, then "Same squad." and then "New glow-up.", each fading in on its own |
-| 3.5–26 | 5 champions, 4.5 s each (Pyranda, Tidefin, Glacelle, Sunbara, Mystowl), on their element's colour: name plate and element; the old look fades in at 0.3 s; the new look fades in beside it at 1.8 s; both hold for about 2 s; crossfade to the next |
-| 26–30.5 | "All 18.": the 18 new looks fade in one row at a time, 0.8 s apart |
-| 30.5–34 | "Pick your main." / "Free on the App Store and in your browser." / PLAY FREE · LINK IN BIO |
+| 0–3 | Old Pyranda big in the middle, alive from the first frame, with "Same squad." over it. At 1.0 s the new Pyranda comes in on the same spot (0.6 s crossfade with a light sweep) and "New glow-up." appears. The new one plays its Victory; the old one then shows small and dimmed in the corner. |
+| 3–15 | Mystowl, Sunbara, Halcyra, Duskveil, 3 s each, the same way, with name plate and element. "Old look" / "New look" labels. |
+| 15–19 | "All 18 got a glow-up.": 3 a row, 6 rows, fading in row by row, then "Even Mossloth woke up for this." (stills here; live idles once all the arms are final) |
+| 19–21.5 | "Pick your main." / "Free on the App Store and in your browser." / gold PLAY FREE · LINK IN BIO |
 
-- Both looks of a champion are drawn at one height (the tallest that fits both), on one feet line at y = 1450.
-- Old look: origin/main's selection.svg. New look: the polished cast (export-cast-2-0.ts).
-- Music: MUSIC_SONG=pvp-alt (the next song in the rotation).
-- Fonts are checked on every card (assertNoFontFallback).
+- Figures are about 60% of the width, on one ground line (the shadow's bottom) at y 1380.
+- Words stay clear of Instagram's right-side buttons (right margin 140) and its caption (nothing below about 1520).
+- The stage's camera zooms out when a move starts. glowup-steady.py undoes that, so each figure keeps one size.
+- The 5 champions come only from those whose arms stay.
 
 Re-run:
-1. `npx tsx scripts/instagram/glowup-art-2-0.ts`
-2. `STILLS=1 npx tsx scripts/instagram/glowup-reel-2-0.mjs` for the stills. Without STILLS it writes every frame at 30 fps.
+1. `GLOWUP_LOOK=today npx playwright test --config scripts/instagram/playwright.config.ts scripts/instagram/glowup.spec.ts` (on main)
+2. `VISUAL_CAST=polished VISUAL_PORT=4291 GLOWUP_LOOK=new …` (on the 2.0 branch)
+3. `STILLS=1 npx tsx scripts/instagram/glowup-reel-2-0.mjs`
