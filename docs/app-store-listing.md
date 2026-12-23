@@ -180,18 +180,16 @@ The game's own copies, `https://play.tussletails.com/support.html` and
 same; ios-app.md named those earlier. Either works; the website's are the
 public face.
 
-## 3b. Version 1.1 (texts approved 21 Dec 2026, not submitted)
+## 3b. Version 1.1 (texts approved 22 Dec 2026, not submitted)
 
-**The owner approved both texts on 21 Dec 2026** (PT), with one line to be
-added about the camera push and the taunt fix ("Steadier fights", and the same
-point in the notes' first sentence). A change of meaning in either text goes
-back to the owner first. Drafted 21 Dec 2026
-from what changed for iPhone and iPad players between 1.0's build
-(`1957671`) and `main` at `3637f73`. If more reaches `main` before the 1.1
-build, check this section again against that build's commit. The camera and
-taunt line needs #1542 and #1543 in the build. The rest of the
-version page (promotional text, description, keywords, URLs) stays as in
-section 3.
+**The owner approved both texts on 22 Dec 2026** (PT): the texts of 21 Dec,
+seven more lines in What's New, and one more sentence in the notes. A change
+of meaning in either text goes back to the owner first. They tell iPhone and
+iPad players what changed since 1.0's build (`1957671`). The 1.1 build has
+the game's code of `ca940c4` (#1607), where every line was checked again; its own
+commit on `release/ios-1.1` only adds a fix to the build script. If the game's
+code in the build changes, check this section again. The rest of the version page (promotional text, description,
+keywords, URLs) stays as in section 3.
 
 ### What's New, 1.1
 
@@ -199,6 +197,13 @@ section 3.
 The Plaza got a glow-up! The meadow, the trees, the square and the dock all have a fresh coat of paint. Come take a photo.
 
 Also new:
+- New music: a fresh Lobby song, and a second song for PvP matches. They take turns, so your next match sounds different.
+- New entrances and victory finales: 17 of them are now little scenes of their own.
+- Snow Cabin for everyone: reach level 15 and the den is yours, free.
+- Clearer raid buttons: in Prismell's raid, Turn mirror and Look away have new icons. Only Turn mirror turns a mirror now, so attack all you want.
+- Easier raids to read: boss callouts stand out on every court, and High Tide's water shows as soon as it can hurt you.
+- Lumiwick's braziers are freshly forged, with coals that really glow.
+- Enjoy the KO: after a knockout, you get a second to see it before the next screen comes in.
 - Smoother hits: when you take a hit in a match, your fighter slides back instead of jumping.
 - Steadier fights: hits and skills give the camera one smooth push instead of a shake, and your fighter twitches far less while taunted.
 - Easy to spot: everything you can use in the Plaza, from fishing to the Photo Spot, now has a bright blue button.
@@ -209,17 +214,25 @@ Also new:
 See you on the court!
 ```
 
-Where each line comes from, checked in the code at `3637f73`:
+Where each line comes from, checked in the code (the seven new lines at
+`a3ab275`, the others at `3637f73`):
 
-| Line            | Change                                                                                                                                                                                                                                  |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plaza repaint   | #1525: `plaza/plaza-painted.ts` loads the painted pictures                                                                                                                                                                              |
-| Smoother hits   | #1534: `battle/knockback-shove.ts`, eased over 100 ms; plain knockback on your own fighter in matches (pulls, combos and raids are drawn as before)                                                                                     |
-| Steadier fights | #1542: `battle/camera-push.ts`, for hits, skills, ultimates and boss slams (none with Reduce motion on, as before); #1543: `predict-fighter.ts` `carryTaunt`, 125 corrections down to 34 in its replays, so "far less", not "no longer" |
-| Blue buttons    | #1509: `--pz-act` in `themes/poster/plaza-album.css`                                                                                                                                                                                    |
-| Bigger fighter  | #1524: `themes/poster/roster-stage.css`, phones only; 932 × 430 (Pro Max) goes from 192 to 276 px wide, while 667 × 375 and 852 × 393 with the island barely change                                                                     |
-| Spire and PLAY  | #1510: `menu-icons.ts`, `themes/poster/play-modes.css`                                                                                                                                                                                  |
-| Low graphics    | Plaza: `plaza/plaza-low-pace.ts` (the 30 frames a second cap is gone); menus: #1521 `ui/hub-panel.ts`, #1535 the portraits                                                                                                              |
+| Line                  | Change                                                                                                                                                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plaza repaint         | #1525: `plaza/plaza-painted.ts` loads the painted pictures                                                                                                                                                                              |
+| New music             | #1571: `music/pvp-song.ts`, the two PvP songs take turns, one a match                                                                                                                                                                   |
+| Entrances and finales | #1566 and #1583, in #1597: `skins/signature/index.ts`, 8 entrances and 9 victories                                                                                                                                                      |
+| Snow Cabin            | #1580, in #1597: `lobby-dens.ts`, `cabin` opens at level 15                                                                                                                                                                             |
+| Raid buttons          | #1597: `prismatail-controls.ts`; the server's `raid-prismatail.ts` turns a mirror only for Turn mirror                                                                                                                                  |
+| Easier raids          | #1597: the raid callout's contrast; #1586: High Tide's water is in when it starts to hurt                                                                                                                                               |
+| Braziers              | #1597: `sky-terrace/`                                                                                                                                                                                                                   |
+| Enjoy the KO          | #1558: `battle/knockout-pause.ts`, 1.1 s, in PvP matches                                                                                                                                                                                |
+| Smoother hits         | #1534: `battle/knockback-shove.ts`, eased over 100 ms; plain knockback on your own fighter in matches (pulls, combos and raids are drawn as before)                                                                                     |
+| Steadier fights       | #1542: `battle/camera-push.ts`, for hits, skills, ultimates and boss slams (none with Reduce motion on, as before); #1543: `predict-fighter.ts` `carryTaunt`, 125 corrections down to 34 in its replays, so "far less", not "no longer" |
+| Blue buttons          | #1509: `--pz-act` in `themes/poster/plaza-album.css`                                                                                                                                                                                    |
+| Bigger fighter        | #1524: `themes/poster/roster-stage.css`, phones only; 932 × 430 (Pro Max) goes from 192 to 276 px wide, while 667 × 375 and 852 × 393 with the island barely change                                                                     |
+| Spire and PLAY        | #1510: `menu-icons.ts`, `themes/poster/play-modes.css`                                                                                                                                                                                  |
+| Low graphics          | Plaza: `plaza/plaza-low-pace.ts` (the 30 frames a second cap is gone); menus: #1521 `ui/hub-panel.ts`, #1535 the portraits                                                                                                              |
 
 Left out on purpose: what only Android or Chrome gets (#1512, #1523, the
 still-fighter pictures of #1527, off on iPhone and iPad), the pacing for
@@ -231,7 +244,7 @@ is switched off in the app.
 Paste above the notes in section 6, which still hold.
 
 ```notes
-What changed in version 1.1: new artwork in the Plaza, smoother drawing when a fighter is knocked back or taunted, a gentler camera when hits and skills land, clearer buttons in the Plaza, a larger fighter on the Fighters screen on larger iPhones, new icons, and lighter work at the Low graphics setting. Accounts, chat and moderation work as in version 1.0, and the app collects the same types of data.
+What changed in version 1.1: new artwork in the Plaza, smoother drawing when a fighter is knocked back or taunted, a gentler camera when hits and skills land, clearer buttons in the Plaza, a larger fighter on the Fighters screen on larger iPhones, new icons, and lighter work at the Low graphics setting. It also has new music in the Lobby and in matches, new entrance and victory animations, clearer buttons in one raid, and a short pause after a knockout. Accounts, chat and moderation work as in version 1.0, and the app collects the same types of data.
 
 To see the Plaza: in the Lobby, tap PLAZA at the top.
 
