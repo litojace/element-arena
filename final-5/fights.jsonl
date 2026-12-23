@@ -138,4 +138,6 @@
 {"run":"tide-party:dive:low","frames":156,"drawn":{"today":142.72,"now":143.13,"more":-0.98,"second":[191.31,199.38],"slow":[226.4,228]},"code":{"today":29.64,"now":29.06,"more":-0.16,"second":[44.34,42.22],"slow":[52.3,51.1]},"memory":[30.7,34.6]}
 {"run":"inkpurr:hands:high:solo","frames":84,"drawn":{"today":39.09,"now":31.68,"more":-5.77,"second":[43.38,34.31],"slow":[54.5,44.1]},"code":{"today":7.51,"now":4.2,"more":-3.07,"second":[8.78,4.57],"slow":[11.1,6.3]},"memory":[25.8,31.9]}
 {"run":"ascendant-3:nightfall:low:solo","frames":94,"drawn":{"today":40.13,"now":43.74,"more":3.11,"second":[46.41,47.85],"slow":[57.2,57.6]},"code":{"today":4.79,"now":5.26,"more":0.49,"second":[5.44,5.9],"slow":[7.2,8.2]},"memory":[25.8,27.3]}
+{"note":"SPLIT: only the bodies new, or only the attacks; bosses d05bbf05e + Boss skills 0062724f5"}
+{"run":"ascendant-4:dream-tide:low:solo:bodies:1-5","frames":120,"drawn":{"today":22.58,"now":22.56,"more":-0.1,"second":[23.96,24.21],"slow":[32.6,31.1]},"code":{"today":4.07,"now":4.22,"more":0.14,"second":[4.47,4.73],"slow":[5.8,7.8]},"memory":[28.3,26.1]}
 {"run":"no-shade:snoozaku:whale-song:low:solo:skills","frames":163,"drawn":{"today":26.25,"now":23.44,"more":-3.42,"second":[30.08,30.42],"slow":[38.4,36.55]},"code":{"today":3.42,"now":3.63,"more":0.21,"second":[3.71,3.85],"slow":[4.75,4.9]},"memory":[30.6,39.4]}
