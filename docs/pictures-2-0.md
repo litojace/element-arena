@@ -23,42 +23,42 @@ With it on, about 90 unit tests are red: [the list](#red-unit-tests).
 
 ## Made by a script
 
-"Old" says whether the picture on the branch still shows the old bodies.
+"Old" says whether the picture on the branch still shows the old bodies. The
+champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 
-| Family                                                       | Files                         | Where it is used                                           | Made by                                                                                                 | Old              | State                                                                 |
-| ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
-| Fighter portraits, `public/assets/fighters/*/portrait.svg`   | 18, and 18 `selection.svg`    | Source of the website's creatures, the app icons and posts | `npx tsx scripts/export-fighters.ts`                                                                    | No               | Made                                                                  |
-| Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | No               | Made (portraits)                                                      |
-| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | Yes              | 76 of 97 made; Cindrake, Astrabun, Shadopus, Glacelle on hold         |
-| Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Script ready; waits for the arms                                      |
-| Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Script ready; waits for the arms                                      |
-| Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | Yes              | Script ready; waits for the arms                                      |
-| README, `docs/readme`                                        | 15                            | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Batch 3                                                               |
-| Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | Batch 3, after README                                                 |
-| App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | Yes              | Prepared last: the LEAD decides, an icon is part of the store listing |
-| Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | Yes              | With the icons                                                        |
-| Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session                                           |
+| Family                                                       | Files                         | Where it is used                                           | Made by                                                                                                 | Old              | State                                              |
+| ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------- |
+| Fighter portraits, `public/assets/fighters/*/portrait.svg`   | 18, and 18 `selection.svg`    | Source of the website's creatures, the app icons and posts | `npx tsx scripts/export-fighters.ts`                                                                    | No               | Made, final drawings                               |
+| Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | No               | Made, final drawings                               |
+| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | No               | All 97 made, final drawings                        |
+| Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Script ready; waits for the boss attacks           |
+| Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Script ready; waits for the new moves              |
+| Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | No               | All 8 made, final drawings                         |
+| README, `docs/readme`                                        | 15                            | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Waits for the 2.0 collecting branch                |
+| Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                                       |
+| App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | Yes              | Three proposals made; waits for the owner's choice |
+| Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | Yes              | With the icons                                     |
+| Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session                        |
 
 `img/pets` shows pets alone, `img/skills` icons, `img/cup` a trophy, the
 wordmarks letters, `painted/` in the dens and the story trail scenery: no
 champion or boss in them.
 
-The README and phone pictures also show the game's screens. This branch does
-not have the 208 commits main has gained, so their UI would be older than the
-game's. They are taken last, once the champions' branch has main.
+The README and phone pictures also show the game's screens, so they are taken
+last, on the branch that collects 2.0 with all of main.
 
 ## Painted by hand
 
 A script can't make these again.
 
-| Family                                               | Files                                       | Where it is used                                                           | How it was made                                                                                     | Old         | State                 |
-| ---------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------- | --------------------- |
-| Loading paintings, `src/art/loading-art`             | 13                                          | The startup curtain                                                        | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py`   | Yes         | New package, step 3   |
-| Raid splash, `src/art/raid-splash`                   | 7 paintings in 4 cuts, and `somnara-mobile` | The raid hall, a room, the profile, the website's boss cards               | Paintings; cuts by `docs/ui-remodel/tools/boss-art.py` ([raid-boss-splash.md](raid-boss-splash.md)) | Yes         | Stay: they show 2.0   |
-| **Avatars**, `public/assets/avatars`                 | **77, all of them**                         | Every player's picture                                                     | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                               | Yes         | Counted below         |
-| **Sign-up pictures**, `public/assets/welcome`        | 4                                           | The title screen and sign-up (`themes/poster/onboarding.css`): 6 champions | Painted                                                                                             | Yes         | Stay: they show 2.0   |
-| **Email banner**, `public/email/hero.jpg`            | 1                                           | The four account emails (`supabase/templates`)                             | Cut from the painting `rest-market`                                                                 | Yes         | Follows that painting |
-| **Title backdrop**, `backgrounds/elemental-horizon*` | 2                                           | `welcome-scene.css`, the website's legal pages                             | Painted; a small creature like Voltkit sits with its back to us                                     | Yes, barely | Stays                 |
+| Family                                               | Files                                       | Where it is used                                                           | How it was made                                                                                     | Old         | State                                              |
+| ---------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------- |
+| Loading paintings, `src/art/loading-art`             | 13                                          | The startup curtain                                                        | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py`   | Yes         | Package ready; the owner tries `rest-picnic` first |
+| Raid splash, `src/art/raid-splash`                   | 7 paintings in 4 cuts, and `somnara-mobile` | The raid hall, a room, the profile, the website's boss cards               | Paintings; cuts by `docs/ui-remodel/tools/boss-art.py` ([raid-boss-splash.md](raid-boss-splash.md)) | Yes         | Stay: they show 2.0                                |
+| **Avatars**, `public/assets/avatars`                 | **77, all of them**                         | Every player's picture                                                     | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                               | Yes         | Counted below                                      |
+| **Sign-up pictures**, `public/assets/welcome`        | 4                                           | The title screen and sign-up (`themes/poster/onboarding.css`): 6 champions | Painted                                                                                             | Yes         | Stay: they show 2.0                                |
+| **Email banner**, `public/email/hero.jpg`            | 1                                           | The four account emails (`supabase/templates`)                             | Cut from the painting `rest-market`                                                                 | Yes         | Follows that painting                              |
+| **Title backdrop**, `backgrounds/elemental-horizon*` | 2                                           | `welcome-scene.css`, the website's legal pages                             | Painted; a small creature like Voltkit sits with its back to us                                     | Yes, barely | Stays                                              |
 
 - **Avatars:** in each of the three styles, 18 are champions and 8 are bosses
   (7 in the third style, where the twins share one): 54 and 23. Players chose
@@ -88,9 +88,9 @@ the avatar's own background, mood and props. The other 72 stay.
 - **Sign-up pictures:** looked at beside the 2.0 bodies: the same creatures,
   marks and colors, already round and cute. One small difference: Tidefin's
   headband has a gem, 2.0's a shell.
-- **Waits for the arms:** the raids and modes show Voltkit, Cindrake and
-  others of the ten champions whose resting arms change, and Voltkit stands in
-  every den. Their scripts need no change for 2.0.
+- **Raids and modes wait:** they show the bosses' attacks and the champions'
+  new moves, which other sessions still change. Their scripts need no change
+  for 2.0.
 
 Follow by themselves once the paintings are replaced:
 
@@ -139,7 +139,7 @@ Named only; nothing deleted.
 
 ## The order
 
-1. Website: creatures, skins and their clips. Raids, modes and dens next.
+1. Website: creatures, skins and their clips, dens: done. Raids and modes next.
 2. The package for the 13 loading paintings, and trials by our own means.
 3. README and the website's phone, once the branch has main's screens.
 4. The app icons, as a proposal.
