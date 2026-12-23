@@ -192,11 +192,13 @@ export class RaidPlayer {
     });
   }
   private push(frame: number) {
+    // As text: Playwright packs an object value by value, and a raid with four
+    // raiders took a third of a second a frame that way.
     return this.page.evaluate((snap) => {
       const w = window as any;
-      w.__snap = snap;
+      w.__snap = JSON.parse(snap);
       w.__push();
-    }, this.recording.snaps[frame]);
+    }, JSON.stringify(this.recording.snaps[frame]));
   }
   /** Its attacks drawn anew from the next tick on, or as today. */
   redraw(on: boolean) {
@@ -216,10 +218,23 @@ export class RaidPlayer {
       (window as any).__counting = on;
     }, counting);
   }
-  /** Plays one tick; returns what drawing it cost. */
-  async step(frame: number): Promise<FrameCost> {
+  private async tick(frame: number) {
     await this.push(frame);
     await this.page.clock.runFor(1000 / FPS);
+  }
+  /** Plays one tick; returns only how long drawing it took (ms). */
+  async time(frame: number): Promise<number> {
+    await this.tick(frame);
+    return this.page.evaluate(() =>
+      Math.max(
+        0,
+        ...(window as any).__steps.splice(0).map((x: { ms: number }) => x.ms),
+      ),
+    );
+  }
+  /** Plays one tick; returns what drawing it cost. */
+  async step(frame: number): Promise<FrameCost> {
+    await this.tick(frame);
     const { layers, wide, view, ...cost } = await this.page.evaluate(() => {
       const w = window as any,
         s = w.__arenaPerf.fx(),

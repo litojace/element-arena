@@ -1,7 +1,9 @@
 // How long an attack's frames take, with today's drawing and with the new one,
 // by turns in one page: from one page to the next the machine's own time
 // differs by more than most attacks do.
-//   npx tsx scripts/boss-skills/frame-time.ts <recording.json> <skill> [level]
+//   npx tsx scripts/boss-skills/frame-time.ts <recording.json> <skill> [level] [from-to]
+// `from-to` times only those seconds of the recording; the ones before are
+// played once, so what they leave behind is there.
 // The numbers are this machine's: only the two of a pair can be compared, and
 // only with nothing else running.
 import { readFileSync } from "node:fs";
@@ -12,14 +14,21 @@ const SIZE = { width: 844, height: 390, scale: 1 };
 const TURNS = 2,
   TIMES = 4;
 
-const [file, skill, level = "low"] = process.argv.slice(2);
+const [file, skill, level = "low", seconds] = process.argv.slice(2);
 if (!file || !skill)
-  throw Error("frame-time.ts <recording.json> <skill> [level]");
+  throw Error("frame-time.ts <recording.json> <skill> [level] [from-to]");
 const recording = JSON.parse(readFileSync(file, "utf8")) as Recording,
   part = recording.skills.find((s) => s.id === skill);
 if (!part) throw Error(`${file} has no "${skill}"`);
 const from = Math.round(part.from * FPS),
-  to = Math.min(recording.snaps.length, Math.round(part.to * FPS));
+  to = Math.min(recording.snaps.length, Math.round(part.to * FPS)),
+  [timedFrom, timedTo] = seconds
+    ? seconds.split("-").map((s) => Math.round(+s * FPS))
+    : [from, to];
+if (!(timedFrom >= from && timedTo <= to && timedFrom < timedTo))
+  throw Error(
+    `${seconds}: not seconds of "${skill}" (${part.from}-${part.to})`,
+  );
 
 const middle = (all: number[]) =>
   [...all].sort((a, b) => a - b)[all.length >> 1];
@@ -33,16 +42,17 @@ await RaidPlayer.open(
   true,
   async (raid) => {
     await raid.settle(from);
-    for (let frame = from; frame < to; frame++) {
+    for (let frame = from; frame < timedFrom; frame++) await raid.time(frame);
+    for (let frame = timedFrom; frame < timedTo; frame++) {
       const taken: [number[], number[]] = [[], []];
       for (let turn = 0; turn < TURNS; turn++)
         for (const anew of [0, 1]) {
           await raid.redraw(anew === 1);
           // The first frame after a switch puts everything up again, which no
           // fight does: it is drawn and not counted.
-          await raid.step(frame);
+          await raid.time(frame);
           for (let i = 0; i < TIMES; i++)
-            taken[anew].push((await raid.step(frame)).ms);
+            taken[anew].push(await raid.time(frame));
         }
       today.push(middle(taken[0]));
       drawnAnew.push(middle(taken[1]));
