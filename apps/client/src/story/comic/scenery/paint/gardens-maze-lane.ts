@@ -134,13 +134,16 @@ function farEnd(c: Ctx) {
   leaves(c, 13, spots);
 }
 
-/** Eyes in the leaves: side, how far up, how deep, how big, how tilted. */
+/**
+ * Eyes in the leaves: side, how far up, how deep, how big, how tilted.
+ * Clear of Shadopus and what it says (chapter-3-gardener.ts), on the right.
+ */
 const EYES: readonly [1 | -1, number, number, number, number][] = [
   [-1, 0.42, 1.05, 24, 0.1],
   [-1, 0.6, 1.7, 18, -0.12],
   [-1, 0.28, 2.5, 12, 0],
-  [1, 0.5, 1.2, 25, -0.08],
-  [1, 0.3, 1.75, 17, 0.12],
+  [1, 0.45, 0.64, 17, -0.08],
+  [1, 0.36, 0.94, 14, 0.12],
   [1, 0.52, 2.7, 11, 0.05],
 ];
 
