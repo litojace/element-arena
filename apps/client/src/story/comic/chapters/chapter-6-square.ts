@@ -40,7 +40,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 30, bottom: 21, height: 21 },
+              spot: { x: 30, bottom: 20, height: 21 },
             },
             {
               who: "bellows",
@@ -49,7 +49,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               mood: "happy",
               begins: { x: 12 },
               legs: [{ at: 900, ms: 1800, to: { x: 0 }, gait: "walk" }],
-              spot: { x: 76, bottom: 21, height: 19 },
+              spot: { x: 76, bottom: 20, height: 19 },
             },
             {
               who: "cindrake",
@@ -81,7 +81,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               begins: { x: -20 },
               legs: [{ at: 1500, ms: 1500, to: { x: 120 }, gait: "run" }],
               leaves: { at: 2900, ms: 200 },
-              spot: { x: 0, bottom: 1, height: 22 },
+              spot: { x: 0, bottom: 7, height: 23 },
             },
           ],
           sounds: [

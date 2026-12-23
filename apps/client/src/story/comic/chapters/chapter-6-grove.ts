@@ -231,7 +231,7 @@ export const CHAPTER_6_GROVE: Comic = {
           props: [
             {
               picture: "festival-chestnut",
-              spot: { x: 65, bottom: 46, height: 7 },
+              spot: { x: 69, bottom: 47, height: 7 },
               slide: { from: { x: -14, y: 6 }, at: 400, ms: 1400 },
             },
           ],
@@ -250,7 +250,7 @@ export const CHAPTER_6_GROVE: Comic = {
               mood: "happy",
               echo: true,
               beats: [{ at: 300, pose: "basic" }],
-              spot: { x: 47, bottom: 25, height: 22 },
+              spot: { x: 50, bottom: 20, height: 27 },
             },
             {
               who: "pyranda",
@@ -259,7 +259,7 @@ export const CHAPTER_6_GROVE: Comic = {
               mood: "happy",
               echo: true,
               beats: [{ at: 1700, pose: "basic" }],
-              spot: { x: 59, bottom: 25, height: 22 },
+              spot: { x: 63, bottom: 20, height: 27 },
             },
             {
               who: "pyranda",
@@ -268,7 +268,7 @@ export const CHAPTER_6_GROVE: Comic = {
               mood: "happy",
               echo: true,
               beats: [{ at: 3100, pose: "basic" }],
-              spot: { x: 71, bottom: 25, height: 22 },
+              spot: { x: 76, bottom: 20, height: 27 },
             },
             {
               who: "puff",

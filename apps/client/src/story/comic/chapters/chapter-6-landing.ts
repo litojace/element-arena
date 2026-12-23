@@ -641,8 +641,8 @@ export const CHAPTER_6_LANDING: Comic = {
           width: 1,
           ms: 4000,
           camera: {
-            from: { x: 0, y: 3, zoom: 1.12 },
-            to: { x: -2, y: 9, zoom: 1.18 },
+            from: { x: 0, y: 2, zoom: 1.06 },
+            to: { x: -2, y: 3, zoom: 1.12 },
             ms: 3600,
           },
           props: [STRING_TIED],
@@ -746,8 +746,8 @@ export const CHAPTER_6_LANDING: Comic = {
           width: 1,
           ms: 4800,
           camera: {
-            from: { x: 0, y: 10, zoom: 1.34 },
-            to: { x: 0, y: 13, zoom: 1.46 },
+            from: { x: 0, y: 8, zoom: 1.34 },
+            to: { x: 0, y: 6.5, zoom: 1.46 },
             ms: 4800,
           },
           props: [STRING_BELOW],
@@ -798,8 +798,8 @@ export const CHAPTER_6_LANDING: Comic = {
           width: 1,
           ms: 4200,
           camera: {
-            from: { x: 0, y: 6, zoom: 1.5 },
-            to: { x: 0, y: 9, zoom: 1.66 },
+            from: { x: 0, y: 5, zoom: 1.5 },
+            to: { x: 0, y: 4, zoom: 1.56 },
             ms: 4200,
           },
           props: [STRING_BELOW],

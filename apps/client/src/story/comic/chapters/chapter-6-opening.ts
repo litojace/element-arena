@@ -21,7 +21,7 @@ const CINDRAKE_BY_THE_LOGS: ComicActor = {
   who: "cindrake",
   pose: "idle",
   facing: "right",
-  spot: { x: 19, bottom: 22, height: 33 },
+  spot: { x: 19, bottom: 20, height: 34 },
 };
 const YOU_BY_THE_LOGS: ComicActor = {
   who: "you",

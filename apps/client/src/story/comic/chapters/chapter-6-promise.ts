@@ -152,7 +152,7 @@ export const CHAPTER_6_PROMISE: Comic = {
             {
               // Behind them both, as on the landing: no end hangs in the air.
               picture: "festival-string-slack",
-              spot: { x: 49.5, bottom: 11.5, height: 16.8 },
+              spot: { x: 49.5, bottom: 12.4, height: 16.8 },
               tilt: -16,
             },
           ],
@@ -167,7 +167,7 @@ export const CHAPTER_6_PROMISE: Comic = {
                 { at: 700, pose: "basic" },
                 { at: 2800, pose: "basic" },
               ],
-              spot: { x: 80, bottom: 20.5, height: 30 },
+              spot: { x: 80, bottom: 20, height: 30 },
             },
             {
               who: "puff",
@@ -178,7 +178,7 @@ export const CHAPTER_6_PROMISE: Comic = {
                 { at: 1000, pose: "basic" },
                 { at: 3100, pose: "basic" },
               ],
-              spot: { x: 73, bottom: 20.5, height: 14 },
+              spot: { x: 73, bottom: 20, height: 14 },
             },
             {
               who: "pyranda",
@@ -186,7 +186,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               facing: "right",
               mood: "happy",
 
-              spot: { x: 38, bottom: 12, height: 44 },
+              spot: { x: 38, bottom: 13, height: 44 },
             },
             {
               who: "lumiwick",
@@ -237,7 +237,7 @@ export const CHAPTER_6_PROMISE: Comic = {
             {
               // Behind them both, as on the landing: no end hangs in the air.
               picture: "festival-string-slack",
-              spot: { x: 49.5, bottom: 11.5, height: 16.8 },
+              spot: { x: 49.5, bottom: 12.4, height: 16.8 },
               tilt: -16,
             },
           ],
@@ -252,7 +252,7 @@ export const CHAPTER_6_PROMISE: Comic = {
                 { at: 700, pose: "basic" },
                 { at: 2800, pose: "basic" },
               ],
-              spot: { x: 80, bottom: 20.5, height: 30 },
+              spot: { x: 80, bottom: 20, height: 30 },
             },
             {
               who: "puff",
@@ -263,7 +263,7 @@ export const CHAPTER_6_PROMISE: Comic = {
                 { at: 1000, pose: "basic" },
                 { at: 3100, pose: "basic" },
               ],
-              spot: { x: 73, bottom: 20.5, height: 14 },
+              spot: { x: 73, bottom: 20, height: 14 },
             },
             {
               who: "pyranda",
@@ -271,7 +271,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               facing: "right",
               mood: "hurt",
 
-              spot: { x: 38, bottom: 12, height: 44 },
+              spot: { x: 38, bottom: 13, height: 44 },
             },
             {
               who: "lumiwick",
@@ -316,7 +316,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               mood: "hurt",
               light: 0.42,
               noShadow: true,
-              spot: { x: 60, bottom: 9, height: 26 },
+              spot: { x: 60, bottom: 11, height: 26 },
             },
             {
               who: "pyranda",

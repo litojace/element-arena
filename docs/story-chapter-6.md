@@ -14,8 +14,8 @@ chair's rockers sit about 1.2 above it (at height 40).
 
 The eye line is at 44 in every scene but the old ring's floor, which is seen
 from higher up (72). The front row stands at 13 unless the table says
-otherwise, champions 36 to 42 high. A second row is a plain step back: at
-least 6 higher, and smaller. Under an eye line of 44 a row at 20 is about
+otherwise, champions 36 to 42 high. A second row is a plain step back: 6 or
+7 higher, and smaller. Under an eye line of 44 a row at 20 is about
 three quarters of the front row's size, at 25 about two thirds.
 
 ## Each backdrop
@@ -34,6 +34,18 @@ three quarters of the front row's size, at 25 about two thirds.
 | `sky-terrace`, cold and alight | up to 28         | brazier piers x 23–27 and 73–77 at 15, x 50 at 23, x 14–18 and 81–86 at 29; candles x 4–6 and 93–96 at 25                                                                            |
 | `sky-terrace-edge`             | up to 15         | parapet 16, candles x 11–15 at 13                                                                                                                                                    |
 | `peaks-wide`                   | up to 10         | the first cliff and its posts at 10.5, candles x 19–21 and 81–84 at 5: one row, at 9                                                                                                 |
+
+Nothing painted in front of the open floor may lie under a figure: the stair's
+brazier piers, the woodpile's near logs (a picture of their own, over the legs)
+and the kiosk are nearer than the row, so nobody's tail or paw crosses them.
+
+A picture never ends at somebody's feet: leave at least 4 of floor under the
+lowest foot at the camera's rest (a hovering Lumiwick's flame hangs 1 or 2 below
+its `spot.bottom`), or cut clearly higher, at the waist or the chest.
+
+A figure is measured in the last pose it holds, `at` seconds into the move (0.3
+if the panel doesn't say). A victory can be in mid-jump then: give `at` a moment
+when its feet are down, or it stands under its line when it lands.
 
 To stand in front of a thing, stand lower than its foot. Between two phone
 shapes the backdrop slides sideways against the figures, never up or down, so
