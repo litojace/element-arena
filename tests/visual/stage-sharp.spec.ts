@@ -1,5 +1,11 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { hubMenu, openLobby } from "./helpers";
+import {
+  hubMenu,
+  openLobby,
+  openPlayPanel,
+  pushUntilBattle,
+  startPractice,
+} from "./helpers";
 import { shopServer, taking } from "./shop-server";
 
 /**
@@ -152,6 +158,35 @@ test("a stage that grows paints its parts finer, in place", async ({
   expect(errors).toEqual([]);
   await context.close();
 });
+
+for (const d of [DEVICES[0], DEVICES[3]])
+  test(`back from a match the Lobby is as sharp as before on an ${d.name}`, async ({
+    browser,
+  }) => {
+    test.setTimeout(180_000);
+    const { context, page, errors } = await open(browser, d);
+    await expectSharp(page, LOBBY);
+    await page.evaluate(() => (window as any).__room("practice"));
+    await openPlayPanel(page);
+    await startPractice(page);
+    await pushUntilBattle(page);
+    await page.waitForTimeout(1500);
+    // A Solo test's way out on a touch screen: the gear, then its panel.
+    await page.click("#battle-menu");
+    await page.click("#settings-practice");
+    await page.click("#practice-exit");
+    await expect(page.locator("#lobby-play")).toBeVisible();
+    // The panel the test started from is still over the Lobby.
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".lobby-layer")).not.toHaveClass(/is-covered/);
+    await expectSharp(page, LOBBY);
+    if (process.env.VISUAL_SHOTS)
+      await page.screenshot({
+        path: `${process.env.VISUAL_SHOTS}/after-a-match-${d.width}.png`,
+      });
+    expect(errors).toEqual([]);
+    await context.close();
+  });
 
 for (const d of [DEVICES[0], DEVICES[3]])
   test(`the Shop, the Wardrobe and the Fighters page are as sharp on an ${d.name}`, async ({

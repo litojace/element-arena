@@ -2292,7 +2292,7 @@ Knight and 20% in Goldmend III: the work is in what is drawn, not in the
 empty pixels. Growing it back for each move was not worth that.
 
 Tests: `tests/visual/stage-sharp.spec.ts` (the five devices, a stage that
-grows, the Shop, the Wardrobe and the Fighters page: all eight fail on main),
+grows, the way back from a match, the Shop, the Wardrobe and the Fighters page),
 `tests/unit/rig-raster.test.ts`, `shop-preview.test.ts`,
 `shop-preview-layout.test.ts` and `render-budget.test.ts`. The measuring
 scripts and the pictures: branch `data/lobby-sharp` (never merged).
