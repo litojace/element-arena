@@ -31,13 +31,13 @@ export const CHAPTER_1_KNOCK: Comic = {
               pose: "idle",
               mood: "focus",
               moods: [{ at: 1900, mood: "normal" }],
-              spot: { x: 62, bottom: 16, height: 34 },
+              spot: { x: 62, bottom: 15, height: 34 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              spot: { x: 27, bottom: 13, height: 38 },
+              spot: { x: 27, bottom: 15, height: 38 },
             },
             {
               who: "you",
@@ -86,7 +86,7 @@ export const CHAPTER_1_KNOCK: Comic = {
               who: "prickle",
               pose: "idle",
               facing: "left",
-              spot: { x: 64, bottom: 15, height: 34 },
+              spot: { x: 64, bottom: 16, height: 34 },
             },
             {
               who: "terradon",
@@ -95,7 +95,7 @@ export const CHAPTER_1_KNOCK: Comic = {
               echo: true,
               comes: { at: 300, ms: 800 },
               beats: [{ at: 2300, pose: "basic" }],
-              spot: { x: 24, bottom: 14, height: 36 },
+              spot: { x: 24, bottom: 16, height: 36 },
             },
             {
               who: "wombolder",
@@ -104,7 +104,7 @@ export const CHAPTER_1_KNOCK: Comic = {
               echo: true,
               comes: { at: 600, ms: 800 },
               beats: [{ at: 2900, pose: "basic" }],
-              spot: { x: 50, bottom: 13, height: 36 },
+              spot: { x: 50, bottom: 16, height: 36 },
             },
             {
               who: "you",

@@ -47,8 +47,11 @@ export const ARCH_BOX = {
   w: 620,
   h: WALL_FOOT - H * 0.4 + 330,
 } as const;
-/** The ring the knock is done in. */
-const RING = { x: W * 0.402, y: H * 0.845, rx: 330, ry: 62 } as const;
+/**
+ * The ring the knock is done in. Its middle, the pillar's foot, is behind
+ * the cast's feet (GATE_BACKDROPS).
+ */
+const RING = { x: W * 0.402, y: H * 0.812, rx: 320, ry: 52 } as const;
 
 /** The arch's outline, `out` wider all round. */
 function arch(c: Ctx, out = 0) {

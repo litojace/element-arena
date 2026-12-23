@@ -182,11 +182,11 @@ export async function openComic(
   };
   /**
    * When the page's replies come, ms into its newest panel: once all has been
-   * said, or at once to someone who has answered before, and with Reduce
-   * motion. Till then their room is kept (story.css).
+   * said (with Reduce motion too), or at once to someone who has answered
+   * before. Till then their room is kept (story.css).
    */
   const repliesAt = ({ id, panels }: ComicPage) =>
-    stage.moving && !state.picked[id] ? bubblesUp(panels[state.shown - 1]) : 0;
+    state.picked[id] ? 0 : bubblesUp(panels[state.shown - 1]);
   const draw = () => {
     const page = comic.pages[state.page];
     bubbles.ready(state.page);

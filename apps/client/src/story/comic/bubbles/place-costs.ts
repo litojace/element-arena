@@ -194,6 +194,33 @@ const ROW = 0.6;
 /** How much lower, in the first one's half heights, one to the left of it
  *  must be to be read after it. */
 const ORDER = 0.84;
+/** One this far to the left of the one before it, px, is read first unless
+ *  it starts most of a bubble lower ("Duel me.", chapter 2's opening). */
+const BACK = { from: 24, lower: 0.75 };
+
+/**
+ * How low a body must stand at least to be read after `other`, wherever it
+ * is across (tests/visual/comic-reading-order.ts holds the same). Two that
+ * are joined lead the eye on by themselves, so they may stand closer.
+ */
+function readFrom(body: Oval, other: Oval, joined: boolean, unit: number) {
+  const left = other.x - body.x;
+  /** It starts this much of the other's height below its top. */
+  const lower = (share: number) =>
+    other.y + (2 * share - 1) * other.b + body.b + unit;
+  const under = lower(1) - 2 * unit;
+  const onward = left < -0.3 * other.a;
+  let least = onward
+    ? other.y - other.b
+    : other.y + Math.max(other.b * ORDER, body.b - other.b);
+  if (left > BACK.from * unit) least = Math.max(least, lower(BACK.lower));
+  if (left > 0.7 * (body.a + other.a)) least = Math.max(least, under);
+  if (joined) return least;
+  if (body.x - body.a < other.x - other.a - 3 * unit)
+    return Math.max(least, under);
+  const clear = body.x - body.a >= other.x + other.a;
+  return Math.max(least, lower(clear ? -0.5 : 0.5));
+}
 
 /** What standing among the ones before it costs a body. */
 export function amongCost(
@@ -221,9 +248,7 @@ export function amongCost(
       : other.y + Math.max(other.b, body.b - other.b * 0.5);
     if (body.y < from) cost += ((from - body.y) * 5) / unit;
     // Higher than this it is read first.
-    const least = onward
-      ? other.y - other.b
-      : other.y + Math.max(other.b * ORDER, body.b - other.b);
+    const least = readFrom(body, other, joined, unit);
     if (body.y < least) cost += 80 + ((least - body.y) * 4) / unit;
     // (Back to the left it is best a whole row down.)
     else if (!onward && !joined)

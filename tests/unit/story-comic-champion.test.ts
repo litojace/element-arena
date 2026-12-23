@@ -4,11 +4,11 @@ import {
   uniquePoses,
   type PoseOrder,
 } from "../../apps/client/src/story/comic/comic-actors";
-import { poseAssets } from "../../apps/client/src/story/comic/cast/champion";
+import { championParts } from "../../apps/client/src/story/comic/cast/champion-parts";
 
-/** Which ways a comic loads a champion's art for (cast/champion.ts). */
+/** Which ways a comic loads a champion's art for (cast/champion-parts.ts). */
 const facings = (order: Partial<PoseOrder>) => {
-  const assets = poseAssets("pyranda", {
+  const pose: PoseOrder = {
     who: "pyranda",
     skin: null,
     pose: "idle",
@@ -16,8 +16,9 @@ const facings = (order: Partial<PoseOrder>) => {
     facing: "left",
     shell: false,
     ...order,
-  });
-  return [...new Set(assets.map(({ key }) => key.split("-")[2]))].sort();
+  };
+  const parts = championParts([pose], new Map([["pyranda", 3]]), [], 2);
+  return [...new Set(parts.map((p) => p.asset.key.split("-")[2]))].sort();
 };
 
 describe("the art a comic loads of a champion", () => {
