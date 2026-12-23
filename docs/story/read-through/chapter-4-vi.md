@@ -195,7 +195,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Snoozaku | _same_ | Có một giấc mơ cứ bám lấy ta. Không phải của ai hết. |
-| Snoozaku | _same_ | Rất ồn. Rất sai. |
+| Snoozaku | Rất ồn. Rất sai. | Ồn. Sai. |
 | Snoozaku | _same_ | Ta vừa nhai là nó trốn mất. |
 
 ### After stage T8 · visitors
@@ -228,7 +228,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | _same_ | Bác Cragmuff nói không phải tại ngọn núi. |
 | Tidefin | _same_ | Tidelotl nói không phải tại biển. |
 | Mystowl | _same_ | Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo. |
-| Snoozaku | _same_ | Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất. |
+| Snoozaku | Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất. | Còn ta từng ngậm nó trong miệng. Ồn. Sai. Rồi nó trốn mất. |
 | Wombolder | _same_ | Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác. |
 
 ### The Wrong Note · if it gets worse (its own page)
@@ -253,7 +253,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Tidefin | _same_ | Mystowl? Bạn cũng đi chứ? |
-| Mystowl | _same_ | …Mình sẽ đi. Cũng nên có người đi. |
+| Mystowl | …Mình sẽ đi. Cũng nên có người đi. | …Mình sẽ đi. Phải có ai đó đi chứ. |
 
 ### Where to start
 

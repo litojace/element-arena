@@ -605,7 +605,7 @@ ja: ひとつ、頭から離れない夢がある。誰のものでもない夢�
 ko: 자꾸 맴도는 꿈이 하나 있어요. 누구의 꿈도 아니에요.
 = story.ch4.morning.loudWrong | Snoozaku
 en: Loud. Wrong.
-vi: Rất ồn. Rất sai.
+vi: Ồn. Sai.
 es: Ruidoso. Equivocado.
 zh: 很吵。是错的。
 ja: うるさくて。まちがってる。
@@ -700,7 +700,7 @@ ja: Inkpurrが言うには、それは猫百匹より隠れるのがうまい。
 ko: Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요.
 = story.ch4.evening.inMyMouth | Snoozaku
 en: And I had it in my mouth. Loud. Wrong. Then it hid.
-vi: Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất.
+vi: Còn ta từng ngậm nó trong miệng. Ồn. Sai. Rồi nó trốn mất.
 es: Y yo lo tuve en la boca. Ruidoso. Equivocado. Y se escondió.
 zh: 我还把它含在嘴里过。很吵。是错的。然后它就躲起来了。
 ja: 口の中にあったんだよ。うるさくて、まちがってた。そして、隠れた。
@@ -773,7 +773,7 @@ ja: Mystowl？いっしょに来る？
 ko: Mystowl? 같이 갈 거죠?
 = story.ch4.evening.somebodyShould | Mystowl
 en: …I'll come. Somebody should.
-vi: …Mình sẽ đi. Cũng nên có người đi.
+vi: …Mình sẽ đi. Phải có ai đó đi chứ.
 es: …Voy. Alguien tiene que ir.
 zh: ……我去。总得有人去。
 ja: …行くよ。誰かが行かないと。
