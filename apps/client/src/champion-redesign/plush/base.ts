@@ -161,7 +161,7 @@ export function bodyOf(
     k.form(`${edge}Z`, coat, "", { outline: edge });
   /** One arm with its sleeve: in its own pose, or folded along `edge`. */
   const limb = (edge: string, name: "armL" | "armR") =>
-    rest
+    rest && !(held && name === "armR")
       ? restingArm(k, limbs, armIn(rest, dir, name === "armL"), name, sleeve)
       : folded(edge) + (sleeves[name] ?? "");
   const inHand = held
@@ -173,7 +173,7 @@ export function bodyOf(
     : "";
   const shade = underHead(k, fur.deep);
   const sleeves: Layers =
-    sleeve && !rest ? restingSleeves(k, dir, sleeve, !!held) : {};
+    sleeve && (held || !rest) ? restingSleeves(k, dir, sleeve, !!held) : {};
   if (dir === "left")
     return {
       legL: stub(k, limbs, 100 - foot.out + 5, foot.half),

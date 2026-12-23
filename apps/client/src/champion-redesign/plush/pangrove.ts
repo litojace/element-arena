@@ -10,7 +10,8 @@ import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { IN_PAWS, RAISED_CLAWS, raisedArms } from "./raised-arm";
+import { IN_PAWS, RAISED_CLAWS, RAISED_NAILS, raisedArms } from "./raised-arm";
+import { roundClaws } from "./arm-rest";
 
 /**
  * Pangrove, polished: the pangolin whose coat is living leaves. They lie in
@@ -287,7 +288,7 @@ export const pangrovePolished: Redesign = {
   raisedArms: true,
   armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [116, 152] }),
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, rest }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -300,18 +301,25 @@ export const pangrovePolished: Redesign = {
           sleeve,
           fur: t.fur,
           belly: t.belly,
-          onArm: {
-            left: dig("M91 151l2.6 4.6M86.6 153.6l1.6 5M81.6 154l0 5"),
-            right: dig("M109 151l-2.6 4.6M113.4 153.6l-1.6 5M118.4 154l0 5"),
-            side: dig("M79 149.6l-4.6 2.8M82.6 153l-3.4 4.4M88 154l-1.2 5"),
-          },
+          rest,
+          onArm: rest
+            ? {}
+            : {
+                left: dig("M91 151l2.6 4.6M86.6 153.6l1.6 5M81.6 154l0 5"),
+                right: dig(
+                  "M109 151l-2.6 4.6M113.4 153.6l-1.6 5M118.4 154l0 5",
+                ),
+                side: dig("M79 149.6l-4.6 2.8M82.6 153l-3.4 4.4M88 154l-1.2 5"),
+              },
         }),
         ...(arms === "raised" &&
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.belly,
             sleeve,
-            under: dig(RAISED_CLAWS),
+            under: rest
+              ? roundClaws(RAISED_NAILS, t.fur, "ivory")
+              : dig(RAISED_CLAWS),
           })),
         tail: tail(k, t),
         wings: back ? mantle(t) : side ? mantleSide(t) : mantleFront(t),

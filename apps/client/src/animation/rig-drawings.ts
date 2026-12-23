@@ -74,7 +74,7 @@ export function lookDrawings({ id, look }: RigLook): PartDrawings[] {
       dir === "up"
         ? []
         : MOODS.map((mood) => creatureSvgRenderer(id, dir, mood, look));
-    const lifted: Part[] = raisedArmsOf(id);
+    const lifted: Part[] = raisedArmsOf(id, dir);
     const raised = lifted.length
       ? creatureSvgRenderer(id, dir, "normal", look, false, "raised")
       : null;

@@ -20,7 +20,8 @@ import { matte, metal, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
-import { RAISED_CLAWS, raisedArms, IN_PAWS } from "./raised-arm";
+import { RAISED_CLAWS, RAISED_NAILS, raisedArms, IN_PAWS } from "./raised-arm";
+import { roundClaws } from "./arm-rest";
 
 /**
  * Wombolder, polished: the stubborn wombat with a boulder on its back. The
@@ -319,7 +320,7 @@ export const wombolderPolished: Redesign = {
   raisedArms: true,
   armSeat: IN_PAWS,
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve, rest }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -332,18 +333,25 @@ export const wombolderPolished: Redesign = {
           sleeve,
           fur: t.fur,
           belly: t.belly,
-          onArm: {
-            left: dig("M91 151l2.4 3.6M87 153.4l1.2 4.2M82 154l-.2 4.2"),
-            right: dig("M109 151l-2.4 3.6M113 153.4l-1.2 4.2M118 154l.2 4.2"),
-            side: dig("M79 149.6l-3.8 2.4M82.6 153l-2.8 3.6M88 154l-1 4.2"),
-          },
+          rest,
+          onArm: rest
+            ? {}
+            : {
+                left: dig("M91 151l2.4 3.6M87 153.4l1.2 4.2M82 154l-.2 4.2"),
+                right: dig(
+                  "M109 151l-2.4 3.6M113 153.4l-1.2 4.2M118 154l.2 4.2",
+                ),
+                side: dig("M79 149.6l-3.8 2.4M82.6 153l-2.8 3.6M88 154l-1 4.2"),
+              },
         }),
         ...(arms === "raised" &&
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.belly,
             sleeve,
-            under: dig(RAISED_CLAWS),
+            under: rest
+              ? roundClaws(RAISED_NAILS, t.fur, "horn")
+              : dig(RAISED_CLAWS),
           })),
         wings: boulder(k, t, dir, skin),
         earFar: side

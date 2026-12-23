@@ -300,8 +300,8 @@ describe("a redesigned champion's left arm, raised", () => {
   });
 
   it("has no drawing in profile, where only the near arm is raised", () => {
-    polish("voltkit");
-    expect(raisedDrawingsOf("voltkit", "left")).toEqual(["armR"]);
+    polish("cindrake");
+    expect(raisedDrawingsOf("cindrake", "left")).toEqual(["armR"]);
     polish("astrabun");
     expect(raisedDrawingsOf("astrabun", "down")).toEqual(["armL"]);
     expect(raisedDrawingsOf("astrabun", "left")).toEqual([]);

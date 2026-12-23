@@ -242,7 +242,7 @@ export const astrabunPolished: Redesign = {
     left: { part: "armR", at: [82, 147] },
     up: { part: "armR", at: [60, 148] },
   },
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve, rest }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left";
@@ -256,6 +256,7 @@ export const astrabunPolished: Redesign = {
       layers: {
         ...bodyOf(k, dir, {
           sleeve,
+          rest,
           fur: t.fur,
           belly: t.white,
           held,

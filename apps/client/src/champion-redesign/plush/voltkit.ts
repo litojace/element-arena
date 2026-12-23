@@ -304,7 +304,6 @@ export const voltkitPolished: Redesign = {
     accent: "#27a5c9",
   },
   ...LOW_PAWS,
-  raisedArms: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   // Over its forearm, in front of the pale wing: a string of firecrackers

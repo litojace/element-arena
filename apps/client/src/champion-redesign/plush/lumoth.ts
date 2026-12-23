@@ -179,7 +179,6 @@ export const lumothPolished: Redesign = {
     accent: "#ffffff",
   },
   ...LOW_PAWS,
-  raisedArms: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf(),

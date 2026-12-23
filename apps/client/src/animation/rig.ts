@@ -57,9 +57,10 @@ import {
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import {
-  castingHand,
+  castingHands,
   drawHandLight,
   lightOver,
+  midpoint,
 } from "../champion-redesign/cast-light";
 import { redesignOf } from "../champion-redesign/registry";
 import { closeLids } from "./closed-lids";
@@ -1995,14 +1996,17 @@ export class FighterRig {
     const redesign = redesignOf(this.character);
     if (this.castLit > 0 && redesign) {
       const view = dir === "right" ? "left" : dir,
-        from = castingHand(redesign, view),
-        [hx, hy] = from.at,
-        hand = at(from.part, dir === "right" ? 200 - hx : hx, hy);
+        hands = castingHands(redesign, view),
+        [x0, y0] = midpoint(
+          hands.map(({ part, at: [hx, hy] }) =>
+            at(part, dir === "right" ? 200 - hx : hx, hy),
+          ),
+        );
       drawHandLight(
         g,
         under,
-        [hand.x, hand.y],
-        lightOver(from, view, (hand.x - x) / sc),
+        [x0, y0],
+        lightOver(hands[0], view, (x0 - x) / sc),
         { color, radius: this.castRadius, lit: eased(this.castLit), unit: sc },
       );
     } else if (this.castLit > 0) {

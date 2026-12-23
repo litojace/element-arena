@@ -16,6 +16,8 @@ export type RedesignView = "down" | "left" | "up";
 export interface CastHand {
   part: CreaturePart;
   at: readonly [x: number, y: number];
+  /** Both hands rise, the other mirroring this one: it starts between them. */
+  both?: true;
   /**
    * From behind, the body, shell and tail are in front of the light, and only
    * what reaches past their outline shows. `out`: how far from the midline
@@ -106,8 +108,10 @@ export interface Redesign {
   /**
    * The design draws its arms a second time for when they are raised
    * (RedesignContext.arms); the rig changes over by the arm's angle.
+   * "facing": only seen from the front or behind, since in profile the arm
+   * never turns that far.
    */
-  raisedArms?: true;
+  raisedArms?: true | "facing";
   /**
    * The most a tail turns down toward the floor (radians), for a fat tail that
    * lies low and would sink into it.
@@ -178,6 +182,8 @@ export interface Redesign {
   groundDrop?: number;
 }
 
+export const isLateral = (dir: Facing) => dir === "left" || dir === "right";
+
 const active = new Map<CharacterId, Redesign>();
 
 /** Draw `id` in this design from now on (null: the game's own drawing). */
@@ -186,10 +192,17 @@ export function useRedesign(id: CharacterId, design: Redesign | null) {
   else active.delete(id);
 }
 export const redesignOf = (id: CharacterId) => active.get(id);
-/** The arms a champion has a raised drawing of: one that holds something stays. */
-export function raisedArmsOf(id: CharacterId): ("armL" | "armR")[] {
+/**
+ * The arms a champion has a raised drawing of in a view: one that holds
+ * something stays.
+ */
+export function raisedArmsOf(
+  id: CharacterId,
+  dir: Facing,
+): ("armL" | "armR")[] {
   const design = redesignOf(id);
   if (!design?.raisedArms) return [];
+  if (design.raisedArms === "facing" && isLateral(dir)) return [];
   return design.propArm ? ["armL"] : ["armL", "armR"];
 }
 /**
@@ -197,10 +210,9 @@ export function raisedArmsOf(id: CharacterId): ("armL" | "armR")[] {
  * right one mirrored, and in profile only the near arm, the right, is raised.
  */
 export function raisedDrawingsOf(id: CharacterId, dir: Facing) {
-  const arms = raisedArmsOf(id);
-  const lateral = dir === "left" || dir === "right";
+  const arms = raisedArmsOf(id, dir);
   return arms.filter(
-    (arm) => arm === "armR" || (!lateral && !arms.includes("armR")),
+    (arm) => arm === "armR" || (!isLateral(dir) && !arms.includes("armR")),
   );
 }
 
