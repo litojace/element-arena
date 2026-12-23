@@ -110,7 +110,8 @@ float map(vec3 p){float r=length(p.xy),a=atan(p.y,p.x),R=rimOf(a);gId=1.;
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){float r=length(p.xy);
  vec3 m=normalize(vec3(n.xy*1.9,n.z));
  float far=r+7.*(noise(p*.07)-.5);
- vec3 c=mix(wax(m,v,0.),molten(n,v,1.05-far*.0105),(1.-uT)*smoothstep(86.,83.,far));
+ float a=atan(p.y,p.x),raft=smoothstep(.5,.56,sin(a*3.+r*.05)*sin(r*.075-a*2.+1.)+.14*sin(a*7.+r*.1))*smoothstep(26.,40.,r);
+ vec3 c=mix(wax(m,v,0.),mix(molten(n,v,.98-far*.0095),wax(m,v,0.),raft),(1.-uT)*smoothstep(86.,83.,far));
  // Set, it has a skin: duller, with a few folds in it.
  c=mix(c,c*vec3(.72,.68,.66)+vec3(.02),uT);
  return vec4(c,1.);}`,
@@ -134,8 +135,10 @@ float map(vec3 p){float x=p.x/120.*TURN,y=abs(p.y),R=36.6+1.*sin(x*2.+(p.y>0.?1.
  return max(smin(lip,max(skin,y-R+3.),5.)*.7,-p.z);}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){float x=p.x/120.*TURN;
  vec3 m=normalize(vec3(n.xy*1.9,n.z));
- float far=abs(p.y+2.*sin(x*2.)+1.4*sin(x*5.));
- vec3 c=mix(wax(m,v,0.),molten(n,v,1.-far*.028),(1.-uT)*smoothstep(28.5,26.5,far));return vec4(mix(c,c*vec3(.72,.68,.66)+vec3(.02),uT),1.);}`,
+ float far=abs(p.y+3.4*sin(x)+1.2*sin(x*2.+1.)),
+ // Rafts of skin adrift on it, where it begins to set.
+ raft=smoothstep(.62,.68,sin(x+p.y*.12+.7)*sin(p.y*.19-x+.4)+.2*sin(x*3.+p.y*.24));
+ vec3 c=mix(wax(m,v,0.),mix(molten(n,v,.9-far*.024),wax(m,v,0.),raft),(1.-uT)*smoothstep(29.5,27.5,abs(p.y+1.2*sin(x*3.))));return vec4(mix(c,c*vec3(.72,.68,.66)+vec3(.02),uT),1.);}`,
 };
 
 /** A seal of red wax with a flame pressed into it. */

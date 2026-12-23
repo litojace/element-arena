@@ -9,7 +9,7 @@ const HEADINGS = 9;
 export const dart: Sculpture = {
   name: "dart",
   width: 248,
-  height: 252,
+  height: 268,
   ax: 124,
   ay: 118,
   ink: LINE,

@@ -2,18 +2,17 @@
 // edge that burns down as the time runs out. Then the seal melts and floods
 // all of its circle, and flames stand up round the rim.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import type { BossCast } from "../../boss-performance";
 import { digit } from "../../lumiwick-attack-fx";
 import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
-import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
+import { blend, clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
-import { drawBeads, drawFlame, POOL } from "./lantern";
+import { drawBeads, drawFlame } from "./lantern";
 import { LANTERN } from "./palette";
 
 export const SEAL_LIFE = 1.5;
-/** Cream and orange wax, seen as red. */
-const RED = 0xff7f86;
 /** How long it takes to come down (s). */
 const STAMPS = 0.16;
 /** The candle's top as painted, tall and burnt down (px). */
@@ -52,27 +51,54 @@ export function sealWarning(stage: Stage, w: RaidWarning) {
   if (left > 0 && left <= 3 && grows > 0.5)
     stage.fx.essential(() => digit(stage.fx.g, left, x + 36, y - 24, 28, 1));
 }
+/** A round of wax with a wavering edge, `wave` px in and out of `r`. */
+const puddle = (x: number, y: number, r: number, wave: number, seed: number) =>
+  Array.from({ length: 40 }, (_, i) => {
+    const a = (i / 40) * TAU,
+      R = r + wave * (Math.sin(a * 5 + seed) + 0.6 * Math.sin(a * 9 - seed));
+    return { x: x + Math.cos(a) * R, y: y + Math.sin(a) * R };
+  });
+/** The seal run out over all of its circle, `set` from hot (0) to dull (1). */
+function drawMelted(stage: Stage, c: BossCast, set: number, left: number) {
+  const g = stage.fx.floorSolid,
+    { x, y, radius: R } = c,
+    [deep, body, bright, light] = LANTERN.seal,
+    cool = (color: number) => blend(color, 0x3a2a2e, set * 0.72);
+  g.fillStyle(cool(deep), 0.92 * left).fillCircle(x, y, R);
+  // Its round lip, lit from the upper left; then the wax inside of it.
+  g.fillStyle(cool(bright), left).fillPoints(
+    puddle(x, y, R - 4, 0.8, c.id),
+    true,
+  );
+  g.fillStyle(cool(body), left).fillPoints(
+    puddle(x + 1.5, y + 2, R - 13, 1.6, c.id),
+    true,
+  );
+  g.fillStyle(cool(blend(body, bright, 0.55)), left * (1 - set)).fillPoints(
+    puddle(x, y, R * 0.6, 4, c.id + 2),
+    true,
+  );
+  for (const [r, from, to] of [
+    [R - 8, 0.52, 0.72],
+    [R - 8, 0.75, 0.79],
+    [R * 0.72, 0.55, 0.65],
+  ])
+    g.lineStyle(3.4, cool(light), 0.95 * left)
+      .beginPath()
+      .arc(x, y, r, from * TAU, to * TAU)
+      .strokePath();
+}
 export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
   const { cast: c, age, kept } = hit,
-    left = leftOf(age, clearsAt(hit, stage.state)),
-    set = smooth((age - 0.35) / 0.45),
-    scale = (c.radius / POOL) * mix(0.62, 1, easeOut(age / 0.12));
-  // All of its circle is hot at once.
-  stage.fx.floorSolid
-    .fillStyle(LANTERN.seal[2], 0.55 * (1 - smooth(age / 0.4)))
-    .fillCircle(c.x, c.y, c.radius);
-  for (const [frame, alpha] of [
-    [0, set < 1 ? 1 : 0],
-    [1, set],
-  ])
-    if (alpha > 0.01)
-      stage.put(`pool-${frame}`, c.x, c.y, 0, {
-        scale,
-        tint: RED,
-        turn: c.id,
-        alpha: alpha * left,
-        depth: LYING + 0.003 + frame * 1e-4,
-      });
+    left = leftOf(age, clearsAt(hit, stage.state));
+  // All of its circle at once; what is left of the seal goes under in it.
+  drawMelted(stage, c, smooth((age - 0.35) / 0.4), left);
+  stage.put("seal-0", c.x, c.y, 0, {
+    scale: 1.2 + 0.5 * easeOut(age / 0.25),
+    alpha: 1 - smooth(age / 0.22),
+    turn: hash(c.id) - 0.5,
+    depth: LYING + 0.002,
+  });
   const n = stage.low ? 7 : 12,
     high = smooth(age / 0.07) * (1 - smooth((age - 0.28) / 0.34));
   for (let i = 0; i < n; i++) {
@@ -83,7 +109,7 @@ export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
       c.y + Math.sin(a) * c.radius * 0.93 + 6,
       0,
       {
-        size: (1.15 + 0.5 * hash(c.id + i * 3)) * high,
+        size: (1 + 0.4 * hash(c.id + i * 3)) * high,
         tall: 0.8 + 0.4 * high,
         lean: Math.cos(a) * 0.22,
         seed: i,

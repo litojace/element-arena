@@ -16,7 +16,9 @@ export const RING_LIFE = 0.5;
 /** How long its flames take to gutter once it has run its way (s). */
 export const GUTTERS = 0.4;
 /** How far apart its flames stand (px). */
-const APART = { high: 46, low: 66 };
+const APART = { high: 40, low: 62 };
+/** How tall they are; the signature's, so taller than any other's. */
+const TALL = { high: 1.55, low: 1.2 };
 
 export const ringsNow = (stage: Stage): Thing[] =>
   (stage.state.raid!.flameRings ?? []).map((r) => ({
@@ -56,8 +58,12 @@ function drawWreath(
 ) {
   for (const f of wreath(stage, r))
     drawFlame(stage, f.x, f.y + 6, 0, {
-      size: (0.86 + 0.24 * hash(f.seed)) * f.size * high,
-      lean: Math.cos(f.a) * 0.42,
+      size:
+        (stage.low ? TALL.low : TALL.high) *
+        (0.8 + 0.34 * hash(f.seed)) *
+        f.size *
+        high,
+      lean: Math.cos(f.a) * 0.46,
       seed: f.seed,
     });
 }
@@ -84,6 +90,16 @@ export function drawRingStart(stage: Stage, { cast: c, age }: Landing) {
     .fillStyle(LANTERN.flame[2], 0.6 * show)
     .fillEllipse(c.x, c.y + FOOT, 150 + 160 * age, 90 + 100 * age);
 }
+/** A ring whose line wavers, `wave` px each way, about 130 px at a time. */
+function running(x: number, y: number, r: number, wave: number, at: number) {
+  const waves = Math.max(4, Math.round((TAU * r) / 130)),
+    count = Math.min(240, waves * 8);
+  return Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * TAU,
+      R = r + wave * Math.sin(a * waves + at);
+    return { x: x + Math.cos(a) * R, y: y + Math.sin(a) * R };
+  });
+}
 export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
   const g = stage.fx.floorSolid,
     R = Math.max(1, r.radius),
@@ -104,9 +120,16 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
     const inner = Math.max(0, R - half),
       mid = (inner + R + half) / 2,
       wide = R + half - inner;
-    g.lineStyle(wide, LANTERN.melt[0], 0.72).strokeCircle(r.x, r.y, mid);
-    g.lineStyle(wide * 0.62, LANTERN.melt[1], 0.95).strokeCircle(r.x, r.y, mid);
-    g.lineStyle(wide * 0.24, LANTERN.melt[2], 1).strokeCircle(r.x, r.y, mid);
+    g.lineStyle(wide, LANTERN.paper[0], 0.95).strokeCircle(r.x, r.y, mid);
+    // It runs on in waves inside of its edges, brightest where it is deepest.
+    for (const [part, color] of [
+      [0.6, LANTERN.melt[0]],
+      [0.34, LANTERN.melt[1]],
+    ])
+      g.lineStyle(wide * part, color, 1).strokePoints(
+        running(r.x, r.y, mid, wide * 0.13, stage.calm ? 0 : stage.sway * 2),
+        true,
+      );
     for (const edge of [inner, R + half]) {
       if (!edge) continue;
       g.lineStyle(4.5, LANTERN.line, 0.7).strokeCircle(r.x, r.y, edge);

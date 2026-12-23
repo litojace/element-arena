@@ -70,10 +70,10 @@ const LEANS = [-1, 0, 1];
 /** Filings standing on end in a bunch: they lean left, stand, lean right (two of each). */
 export const tuft: Sculpture = {
   name: "tuft",
-  width: 68,
-  height: 62,
-  ax: 34,
-  ay: 48,
+  width: 84,
+  height: 74,
+  ax: 42,
+  ay: 58,
   ink: LINE,
   inkWidth: 1,
   frames: [1, 2].flatMap((seed) => LEANS.map((t) => ({ t, seed }))),

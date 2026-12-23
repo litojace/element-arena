@@ -8,6 +8,11 @@ highest frame, then the heaviest second.
 The ceilings: a signature attack 0.30 at High and 0.15 at Low, any other 0.15
 and 0.08, or what it costs today where that is more.
 
+A **new chapter** comes at most twice a fight, as the boss starts its attacks
+over, and is held to 0.15 and 0.08 like any other attack, with one exception:
+Inkpurr's opens by casting its signature, Mirror Split, so it is held
+to the signature's 0.30 and 0.15. It can't be lighter than the split it shows.
+
 ## Cragmuff
 
 | Attack                | High                      | Medium                    | Low                       |
