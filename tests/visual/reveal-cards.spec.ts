@@ -9,17 +9,23 @@ import {
   snap,
 } from "./helpers";
 import { cardFaults, cutRoles } from "./reveal-cards";
+import { ISLAND, setInsets, type Insets } from "./ui-measure";
 
 /*
  * The cards of an ordinary match's Reveal, in every mode: one height on one
- * line though one player's name takes two lines, each filled by its face (a
- * shorter one let your card's ring show under it like a bracket), and every
- * champion's element and role whole in every language. The team-up note, on
- * screens tall enough for it, stands in the middle under them.
+ * line though one player's name takes two lines, each filled by its face, and
+ * every champion's element and role whole in every language. The team-up note,
+ * on screens tall enough for it, stands in the middle under them.
  */
-const SIZES = [
+const SIZES: {
+  name: string;
+  width: number;
+  height: number;
+  insets?: Insets;
+}[] = [
   { name: "667x375", width: 667, height: 375 },
   { name: "844x390", width: 844, height: 390 },
+  { name: "852x393-island", width: 852, height: 393, insets: ISLAND },
   { name: "1024x600", width: 1024, height: 600 },
   { name: "1440x900", width: 1440, height: 900 },
 ];
@@ -70,6 +76,7 @@ async function openReveal(
       { timeout: 30_000 },
     )
     .toBe(match.seats);
+  if (size.insets) await setInsets(page, size.insets);
   await settle(page);
   return { page, errors };
 }

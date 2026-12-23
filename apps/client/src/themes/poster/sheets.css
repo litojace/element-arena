@@ -114,17 +114,12 @@
   letter-spacing: 0.16em;
 }
 /* Each fighter: an ink card with a hard shadow in its own element colour;
-   yours is ringed in white. */
+   yours has the red YOU tag. */
 :root[data-ui="poster"] .rv-card {
   border: 0;
   border-radius: 0;
   background: var(--ink-1);
   box-shadow: 6px 6px 0 var(--element);
-}
-:root[data-ui="poster"] .rv-card.me {
-  box-shadow:
-    inset 0 0 0 3px #fff,
-    6px 6px 0 var(--element);
 }
 :root[data-ui="poster"] .rv-face {
   background: linear-gradient(

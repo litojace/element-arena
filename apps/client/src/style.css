@@ -13703,11 +13703,7 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   width: var(--rv-w);
   text-align: center;
 }
-.rv-card.me {
-  border-color: #f7d780;
-}
-/* The face fills its card: a shorter one let your card's ring, under it,
-   show as two corners. */
+/* The face fills its card, however tall its row. */
 .rv-face {
   display: grid;
   align-content: start;
@@ -13983,9 +13979,6 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   backface-visibility: hidden;
   animation: vs-back-out 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: var(--flip-delay, 0ms);
-}
-.rv-card.me .vs-back {
-  border-color: #f7d780;
 }
 .vs-back .vs-q {
   font: 800 calc(var(--rv-art, 90px) * 0.6) / 1 var(--font-display);
