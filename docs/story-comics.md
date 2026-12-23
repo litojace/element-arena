@@ -335,7 +335,8 @@ a chapter gets them for free:
 - **A figure is painted as big as its panels show it** (`painted-size.ts`),
   and a view of it nobody sees at its smallest.
   `story-comic-rig-game.spec.ts` checks that none is blurred.
-- **A figure's box is found a run of pixels at a time** (`figure-box.ts`).
+- **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
+  found on a half-size copy of its cell, and measured only about there.
 
 What is left is mostly the raid bosses' own art, which their rigs paint in
 one go (Cragmuff about 0.8 s, Tidelotl 0.5 s there). `prepareComic` can

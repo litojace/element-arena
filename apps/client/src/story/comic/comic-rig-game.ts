@@ -23,7 +23,6 @@ import {
 import { capGameFrames } from "../../frame-cap";
 import {
   TRIGGER_MS,
-  cutOut,
   heldMove,
   holdStill,
   inOwnLook,
@@ -45,6 +44,7 @@ import { WholeFigure } from "./whole-figure";
 import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 import { paintedSizes } from "./painted-size";
+import { cutOut } from "./cut-out";
 import { layOutStills, splitSheets } from "./still-sheet";
 
 /** What stands in front of a panel's cast. */
