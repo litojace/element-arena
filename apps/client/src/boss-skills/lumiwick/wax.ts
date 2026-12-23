@@ -145,7 +145,10 @@ export function flamesOn(w: Wax, low: boolean) {
     return Array.from({ length: n }, (_, i) => {
       // One at the back, so whoever stands in the middle hides none of them.
       const a = -TAU / 4 + ((i + 0.3 * hash(seed + i)) / n) * TAU,
-        out = w.radius * (0.5 + 0.14 * hash(seed + i * 3));
+        // Out by the rim, clear of whoever stands in it; on a wide one some
+        // come further in.
+        far = i % 2 && w.radius > 100 ? 0.48 : 0.76,
+        out = w.radius * (far + 0.08 * hash(seed + i * 3));
       return {
         x: w.x + Math.cos(a) * out,
         y: w.y + Math.sin(a) * out,

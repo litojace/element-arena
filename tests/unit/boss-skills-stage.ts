@@ -33,6 +33,8 @@ export interface Flat {
   rings?: { x: number; y: number; r: number }[];
   /** The pen each line round was drawn with, if asked for. */
   pens?: { r: number; width: number; color: number }[];
+  /** Lines through points, and how strong, if asked for. */
+  lines?: { points: { x: number; y: number }[]; alpha: number }[];
   /** Curves, if asked for. */
   arcs?: { x: number; y: number; r: number }[];
   triangles?: { x: number; y: number }[][];
@@ -64,17 +66,19 @@ export function pictured(
 ) {
   const placed: PicturePlace[] = [],
     boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450, angle: 0 },
-    pen = { width: 0, color: 0 },
+    pen = { width: 0, color: 0, alpha: 1 },
     marks: Record<string, (...at: never[]) => void> = {
-      lineStyle: (width: number, color: number) =>
-        void Object.assign(pen, { width, color }),
+      lineStyle: (width: number, color: number, alpha = 1) =>
+        void Object.assign(pen, { width, color, alpha }),
+      strokePoints: (points: { x: number; y: number }[]) =>
+        flat.lines?.push({ points, alpha: pen.alpha }),
       fillPoints: (points: { x: number; y: number }[]) =>
         flat.shapes?.push(points),
       fillCircle: (x: number, y: number, r: number) =>
         flat.circles.push({ x, y, r }),
       strokeCircle: (x: number, y: number, r: number) => {
         flat.rings?.push({ x, y, r });
-        flat.pens?.push({ r, ...pen });
+        flat.pens?.push({ r, width: pen.width, color: pen.color });
       },
       arc: (x: number, y: number, r: number) => flat.arcs?.push({ x, y, r }),
       fillRect: (x: number, y: number, w: number, h: number) =>

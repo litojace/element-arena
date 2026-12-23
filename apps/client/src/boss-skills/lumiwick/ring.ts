@@ -128,6 +128,31 @@ function running(x: number, y: number, r: number, wave: number, at: number) {
     return { x: x + Math.cos(a) * R, y: y + Math.sin(a) * R };
   });
 }
+type Line = readonly { x: number; y: number }[];
+/** A closed line that is only as strong as `alphaAt` has it, from 0 to 1. */
+function strokeFading(
+  g: Stage["fx"]["g"],
+  line: Line,
+  width: number,
+  color: number,
+  alphaAt: (y: number) => number,
+) {
+  const STEPS = 5,
+    levels = line.map((p) => Math.round(alphaAt(p.y) * STEPS));
+  // Runs of one strength, each drawn whole.
+  for (let from = 0, i = 1; i <= line.length; i++) {
+    if (i < line.length && levels[i] === levels[from]) continue;
+    const run = line.slice(from, i + 1),
+      whole = run.length === line.length;
+    if (levels[from])
+      g.lineStyle(width, color, levels[from] / STEPS).strokePoints(
+        // The last one runs on into the first.
+        i === line.length && !whole ? [...run, line[0]] : run,
+        whole,
+      );
+    from = i;
+  }
+}
 export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
   const g = stage.fx.floorSolid,
     R = Math.max(1, r.radius),
@@ -154,9 +179,13 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
       [0.6, LANTERN.melt[0]],
       [0.34, LANTERN.melt[1]],
     ])
-      g.lineStyle(wide * part, color, 1).strokePoints(
+      strokeFading(
+        g,
         running(r.x, r.y, mid, wide * 0.13, stage.calm ? 0 : stage.sway * 2),
-        true,
+        wide * part,
+        color,
+        // Dark behind the words that say when to jump; its front never is.
+        (y) => smooth((y - stage.underNotice) / 40),
       );
     if (inner) g.lineStyle(3, LANTERN.line, 0.8).strokeCircle(r.x, r.y, inner);
     // Its front is what a raider jumps: the brightest line there is.

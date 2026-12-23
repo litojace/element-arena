@@ -56,7 +56,7 @@ const draw = (
     view?: { x: number; y: number; width: number; height: number };
   } = {},
 ) => {
-  const flat: Flat = { circles: [], boxes: [], rings: [], pens: [] };
+  const flat: Flat = { circles: [], boxes: [], rings: [], pens: [], lines: [] };
   const { low = false, ...rest } = more;
   const placed = pictured(low, { boss: "emberwing", flat, raid, ...rest }, go);
   return { flat, placed };
@@ -123,7 +123,7 @@ describe("wax that burns", () => {
         expect(flames).toHaveLength(count);
         for (const f of flames)
           expect(Math.hypot(f.x - pool.x, f.y - pool.y)).toBeLessThan(
-            radius * 0.7,
+            radius * 0.9,
           );
       }
       const [w] = waxNow({
@@ -193,6 +193,21 @@ describe("the Flame Ring", () => {
       expect(Math.min(...tips(radius)), `at ${radius}`).toBeGreaterThan(
         words - 7,
       );
+  });
+  it("goes dark behind those words, and nowhere else; its front never does", () => {
+    const view = { x: 0, y: 0, width: 1600, height: 740 },
+      words = 0.13 * view.height,
+      ring = (radius: number) =>
+        draw({}, (s) => drawRing(s, { x: 800, y: 450, radius }), { view }).flat;
+    const wide = ring(400);
+    for (const { points, alpha } of wide.lines!)
+      if (points.some((p) => p.y < words)) expect(alpha).toBeLessThan(0.3);
+    expect(wide.rings!.map((r) => r.r)).toContain(400 + E.ring.width);
+    // Clear of them it is one whole line, at full strength.
+    expect(ring(200).lines!.map((l) => l.alpha)).toEqual([1, 1]);
+    // Every point of it is still drawn over or under, with no gap below them.
+    const seen = wide.lines!.flatMap((l) => l.points).filter((p) => p.y > 300);
+    expect(new Set(seen.map((p) => Math.round(p.x))).size).toBeGreaterThan(60);
   });
   it("stands tall on High and as before on Low, lit all the way round", () => {
     const flames = (low: boolean) => {
