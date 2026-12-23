@@ -30,7 +30,8 @@ const TWINS = [
 const WOBBLES = { at: 2300, each: 220, ms: 420 };
 const LISTENS = { at: 1500, ms: 900, lean: 9 };
 
-const pictured = (all: "wobble" | "lean"): ComicActor[] => {
+/** All as they are in it: tipping as we watch, tipped still, or listening. */
+const pictured = (all: "wobble" | "tipped" | "lean"): ComicActor[] => {
   const one = (
     who: ComicCast,
     i: number,
@@ -45,11 +46,12 @@ const pictured = (all: "wobble" | "lean"): ComicActor[] => {
       facing: "right",
       layer: "mid",
       noShadow: true,
-      lean: all === "wobble" ? wobble : LISTENS.lean,
-      leans:
-        all === "wobble"
-          ? { at: WOBBLES.at + i * WOBBLES.each, ms: WOBBLES.ms }
-          : { at: LISTENS.at, ms: LISTENS.ms },
+      lean: all === "lean" ? LISTENS.lean : wobble,
+      leans: {
+        wobble: { at: WOBBLES.at + i * WOBBLES.each, ms: WOBBLES.ms },
+        tipped: undefined,
+        lean: { at: LISTENS.at, ms: LISTENS.ms },
+      }[all],
       spot: { x: x + aside, bottom, height },
     };
   };
@@ -71,7 +73,7 @@ export const LEANED_IN: readonly ComicPage[] = [
       {
         backdrop: "hum-cards",
         width: 1,
-        ms: 9400,
+        ms: 5200,
         actors: pictured("wobble"),
         bubbles: [
           {
@@ -83,14 +85,28 @@ export const LEANED_IN: readonly ComicPage[] = [
             top: 5,
             at: 600,
           },
+        ],
+      },
+    ],
+  },
+  {
+    // A page of its own: with both, the second lay over Cragmuff's picture.
+    id: "tried-to-hush",
+    panels: [
+      {
+        backdrop: "hum-cards",
+        width: 1,
+        ms: 4800,
+        actors: pictured("tipped"),
+        bubbles: [
           {
             who: "auralynx",
             line: "story.finale.triedToHush",
             offstage: "left",
-            left: 26,
-            right: 34,
+            left: 3,
+            right: 50,
             top: 5,
-            at: 4300,
+            at: 500,
           },
         ],
       },

@@ -171,4 +171,24 @@ export const storyFinale = {
   "story.finale.wasIWrong": "And was I wrong?",
   "story.finale.howBig": "HOW BIG DOES IT GET?!",
   "story.finale.wakeMeForThat": "…Wake me up for that one.",
+  // The morning after: the Keepers go home.
+  "story.finale.byRoyalOrder":
+    "By royal order: everybody visits everybody. …I mean, please.",
+  "story.finale.tuesdays": "I'll drop by. Tuesdays. HAH.",
+  "story.finale.bestNap": "mm. Best nap in weeks. Nobody dreamed anything bad.",
+  "story.finale.dontKnock":
+    "…Hmph. You can come up any time. Don't knock. I'll feel it.",
+  "story.finale.onlyOneOfMe": "…only one of me is leaving. the right one.",
+  "story.finale.iExit": "I never say goodbye, darling. I exit.",
+  "story.finale.wereOff": "We're off.",
+  "story.finale.notOffKey": "NOT OFF-KEY! JUST OFF!",
+  // … and the road is open.
+  "story.finale.roadsOpen": "Road's open. The Coliseum's all yours.",
+  "story.finale.stillOneMatch": "Cragmuff says you still get ONE match.",
+  "story.finale.wholeVillage": "It was the whole village.",
+  "story.finale.raceYou": "Race you there.",
+  "story.finale.goodAtWaiting":
+    "Took you long enough. I'll wait. …I'm good at it now.",
+  // The last page.
+  "story.finale.itsManners": "It's manners.",
 };

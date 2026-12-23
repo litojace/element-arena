@@ -8,6 +8,15 @@ import type { PictureProp } from "../comic-types";
 import { FRAME } from "../scenery/vale-frame";
 import type { Backdrop } from "./backdrop";
 
+/** The Plaza from just inside its gate. */
+const BY_THE_GATE = {
+  far: [{ picture: "fountain-sky" }],
+  mid: [
+    { picture: "fountain-square" },
+    { picture: "plaza-gate", box: { x: 440, y: 212, w: 620, h: 600 } },
+  ],
+} satisfies Backdrop["layers"];
+
 export const PLAZA_BACKDROPS = {
   "plaza-fountain": {
     layers: {
@@ -16,6 +25,21 @@ export const PLAZA_BACKDROPS = {
     },
     ground: "painted",
     light: "dusk",
+    sun: "left",
+  },
+  /** Where the newcomer comes in; and the same, fading to a cream page. */
+  "plaza-gate": {
+    layers: BY_THE_GATE,
+    ground: "painted",
+    light: "dusk",
+    sun: "left",
+  },
+  "plaza-gate-to-cream": {
+    layers: {
+      ...BY_THE_GATE,
+      near: [{ picture: "cream", at: 200, over: 1500 }],
+    },
+    ground: "painted",
     sun: "left",
   },
   /** The evening after the finale: a pond by the houses, and a slide of ice

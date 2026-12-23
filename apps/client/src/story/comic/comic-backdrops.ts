@@ -39,11 +39,16 @@ export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
 const propPicture = (p: ComicProp): string | undefined =>
   "picture" in p ? p.picture : PAINTED_ROCKS[p.rock];
 
-/** The painted props a comic's panels place. */
+/** The painted props a comic's panels place, and what runs over them. */
 export function propPicturesFor(comic: Comic): string[] {
   return comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
-      (panel.props ?? []).flatMap((p) => propPicture(p) ?? []),
+      (panel.props ?? [])
+        .flatMap((p) => [
+          propPicture(p),
+          "runs" in p ? p.runs?.picture : undefined,
+        ])
+        .filter((name) => name !== undefined),
     ),
   );
 }

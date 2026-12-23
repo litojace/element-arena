@@ -42,6 +42,27 @@ export const VALE_BACKDROPS = {
     },
     ground: "painted",
   },
+  /** The morning after the finale, warm and early. */
+  "vale-dawn": {
+    layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
+    ground: "painted",
+    light: "late",
+  },
+  /** … and the Coliseum's gates, far off, open and very bright. */
+  "vale-gates-open": {
+    layers: {
+      far: [
+        ...SKY,
+        {
+          picture: "vale-gates-lit",
+          box: { x: 1816, y: 384, w: 220, h: 170 },
+        },
+      ],
+      mid: [{ picture: "vale-mid" }],
+    },
+    ground: "painted",
+    light: "late",
+  },
   "vale-night": {
     layers: {
       far: [{ picture: "vale-night-far" }],

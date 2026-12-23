@@ -490,6 +490,8 @@ export interface ComicPanel {
    * then (comic-caption.ts, next-chapter.ts).
    */
   nextChapter?: number;
+  /** A title in the panel's middle, large: what the whole story was. */
+  heading?: { line: MessageKey; at: number };
   /** When the caption fades in, ms from the panel's start (0: at once). */
   captionAt?: number;
   /** More lines under it, two at most, and when each fades in. */

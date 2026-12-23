@@ -12,6 +12,8 @@ import type {
   ComicPanel,
   PictureProp,
 } from "../comic-types";
+import { GOING_HOME, RACE_YOU_THERE } from "./finale-home";
+import { LAST_PAGE } from "./finale-last-page";
 import { TUNED } from "./finale-name";
 
 /** The eight jets, DO to TI round the pool; the green out of the top. */
@@ -166,8 +168,8 @@ const eightJets: ComicPanel = {
     { at: 300, cue: "eighthNote", volume: 0.3 },
   ],
   camera: {
-    from: { x: 9, y: 0, zoom: 1.02 },
-    to: { x: -9, y: 0, zoom: 1.02 },
+    from: { x: 7, y: 0, zoom: 1.14 },
+    to: { x: -7, y: 0, zoom: 1.14 },
     ms: 7000,
   },
   caption: "story.finale.eightJets",
@@ -255,5 +257,8 @@ export const FINALE_EVENING: Comic = {
     { id: "eight-jets", panels: [eightJets] },
     { id: "the-bench", panels: [onTheBenchTheySay] },
     { id: "how-big", panels: [howBig] },
+    ...GOING_HOME,
+    ...RACE_YOU_THERE,
+    ...LAST_PAGE,
   ],
 };

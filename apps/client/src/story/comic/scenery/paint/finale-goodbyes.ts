@@ -1,0 +1,316 @@
+/**
+ * What the finale's last pages need beside the places they are in:
+ * `vale-gates-lit`, the far Coliseum's gates open, very bright, laid over
+ * the Vale's own (vale.ts, where they are shut); `plaza-gate`, the way into
+ * the Plaza, its lamps lit; `suitcase-open`, somebody's first day; and
+ * `cream`, what the last page fades to.
+ */
+import { FRAME, HORIZON } from "../vale-frame";
+import {
+  blob,
+  bloom,
+  castShade,
+  css,
+  grain,
+  hex,
+  ink,
+  mix,
+  pen,
+  tone,
+  type Ctx,
+  type RGB,
+} from "./brush";
+import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { masonryAt } from "./stonework";
+
+/** The great gate's part of the frame, its light round it (backdrops/vale.ts
+ *  lays it there). */
+const LIT = { x: 1816, y: 384, w: 220, h: 170 } as const;
+/** Where the Coliseum stands (vale.ts), and how high its gate is. */
+const COLISEUM = { x: 0.535 * FRAME.w, foot: HORIZON * FRAME.h } as const;
+function gatesLit(c: Ctx) {
+  const { x, foot } = COLISEUM;
+  c.save();
+  c.translate(-LIT.x, -LIT.y);
+  c.save();
+  // Its arch (vale-land.ts greatGate), full of the light inside.
+  c.beginPath();
+  c.moveTo(x - 31, foot - 4);
+  c.lineTo(x - 31, foot - 20);
+  c.arc(x, foot - 20, 31, Math.PI, 0);
+  c.lineTo(x + 31, foot - 4);
+  c.closePath();
+  c.fillStyle = css([255, 247, 214]);
+  c.fill();
+  bloom(c, x, foot - 26, 108, 82, [255, 226, 140], 0.95);
+  bloom(c, x, foot - 26, 52, 50, [255, 250, 222], 1);
+  // Its two leaves, folded back on their jambs.
+  c.clip();
+  c.fillStyle = css([140, 96, 60]);
+  c.fillRect(x - 31, foot - 54, 8, 52);
+  c.fillRect(x + 23, foot - 54, 8, 52);
+  c.restore();
+  c.restore();
+}
+
+/** Its arch, and room on the east for the posts' long shadows. */
+const GATE = { w: 620, h: 600, arch: 520 } as const;
+const POST = { half: 34, top: 196, foot: 566, left: 76, right: 444 } as const;
+const STONE: RGB = hex("#b9a6b4"),
+  IRON: RGB = hex("#3d3358"),
+  LAMP: RGB = [255, 214, 138],
+  LEAF: RGB = hex("#5f8f6a");
+
+/** A stone post with its cap and its lamp. */
+function post(c: Ctx, x: number) {
+  const { half, top, foot } = POST;
+  c.beginPath();
+  c.rect(x - half, top, half * 2, foot - top);
+  grain(
+    c,
+    { x: x - half, y: top, w: half * 2, h: foot - top },
+    1.5,
+    (px, py) => [
+      ...tone(
+        masonryAt(px, py, { course: 44, block: 74, seed: x, base: STONE }),
+        (x - px) / 130,
+      ),
+      255,
+    ],
+  );
+  c.beginPath();
+  c.rect(x - half, top, half * 2, foot - top);
+  ink(c, 2.8, 0.8);
+  for (const [w, y, h] of [
+    [half + 11, top - 18, 22],
+    [half + 9, foot - 20, 24],
+  ] as const) {
+    c.beginPath();
+    c.roundRect(x - w, y, w * 2, h, 5);
+    c.fillStyle = css(tone(STONE, y < top ? 0.16 : -0.1));
+    c.fill();
+    ink(c, 2.6, 0.8);
+  }
+  // Its lamp: a globe on a short neck, lit.
+  const ly = top - 52;
+  c.beginPath();
+  c.rect(x - 6, ly + 22, 12, 14);
+  c.fillStyle = css(IRON);
+  c.fill();
+  bloom(c, x, ly, 92, 92, LAMP, 0.55);
+  blob(c, x, ly, 27, 27, LAMP, 1);
+  c.beginPath();
+  c.arc(x, ly, 26, 0, Math.PI * 2);
+  c.fillStyle = css(mix(LAMP, [255, 255, 255], 0.45));
+  c.fill();
+  ink(c, 2.6, 0.75);
+}
+
+/** Its arch's height over the ground there, `x` across. */
+const archAt = (x: number, lift: number) => {
+  const u = (x - GATE.arch / 2) / ((POST.right - POST.left) / 2);
+  return POST.top - lift - 118 * (1 - u * u);
+};
+function plazaGate(c: Ctx) {
+  castShade(c, (s) => {
+    s.beginPath();
+    for (const x of [POST.left, POST.right])
+      s.ellipse(x + 34, POST.foot + 4, 82, 12, 0, 0, Math.PI * 2);
+    s.fill();
+  });
+  // Two hoops of iron, and rungs between them.
+  const xs = Array.from({ length: 41 }, (_, i) => {
+    return POST.left + ((POST.right - POST.left) * i) / 40;
+  });
+  const hoop = (lift: number) => {
+    c.beginPath();
+    xs.forEach((x, i) =>
+      i ? c.lineTo(x, archAt(x, lift)) : c.moveTo(x, archAt(x, lift)),
+    );
+  };
+  c.lineCap = "round";
+  c.strokeStyle = css(IRON);
+  c.lineWidth = pen(9);
+  for (const x of xs.filter((_, i) => i % 4 === 2)) {
+    c.beginPath();
+    c.moveTo(x, archAt(x, -14));
+    c.lineTo(x, archAt(x, 26));
+    c.stroke();
+  }
+  c.lineWidth = pen(15);
+  for (const lift of [-14, 26]) {
+    hoop(lift);
+    c.stroke();
+  }
+  // Leaves grown along it, and small lights among them.
+  for (let i = 0; i < 58; i++) {
+    const x = POST.left + 8 + ((POST.right - POST.left - 16) * i) / 57;
+    const y = archAt(x, 26) + Math.sin(i * 2.4) * 9;
+    c.save();
+    c.translate(x, y);
+    c.rotate(Math.sin(i * 1.7) * 1.2);
+    c.beginPath();
+    c.ellipse(0, 0, 13, 7, 0, 0, Math.PI * 2);
+    c.fillStyle = css(tone(LEAF, ((i % 5) - 2) * 0.09));
+    c.fill();
+    ink(c, 1.6, 0.55);
+    c.restore();
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = POST.left + 40 + ((POST.right - POST.left - 80) * i) / 8;
+    bloom(c, x, archAt(x, 8), 26, 26, LAMP, 0.6);
+    blob(c, x, archAt(x, 8), 7, 8, [255, 244, 206], 1);
+  }
+  for (const x of [POST.left, POST.right]) post(c, x);
+}
+
+const CASE = { w: 300, h: 210 } as const;
+const HIDE: RGB = hex("#a8653f"),
+  LINING: RGB = hex("#f0cfa0");
+
+const STARS = { w: 260, h: 90 } as const;
+/** Six stars going round a bumped head. */
+function dizzyStars(c: Ctx) {
+  for (let i = 0; i < 6; i++) {
+    const turn = (i / 6) * Math.PI * 2 + 0.3;
+    // The far side's are smaller.
+    const size = 15 + Math.sin(turn) * 5;
+    const x = STARS.w / 2 + Math.cos(turn) * 102,
+      y = STARS.h / 2 + Math.sin(turn) * 22;
+    c.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2 - Math.PI / 2 + i,
+        r = k % 2 ? size * 0.5 : size;
+      c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+    c.closePath();
+    c.fillStyle = css(hex("#ffd65b"));
+    c.fill();
+    ink(c, 2.6, 0.85);
+  }
+}
+
+/** Packed for a first day: shut, its two straps done up. */
+function suitcaseShut(c: Ctx) {
+  castShade(c, (s) => {
+    s.beginPath();
+    s.ellipse(120, 158, 112, 11, 0, 0, Math.PI * 2);
+    s.fill();
+  });
+  c.beginPath();
+  c.roundRect(82, 12, 58, 34, 14);
+  c.lineWidth = pen(11);
+  c.strokeStyle = css(tone(HIDE, -0.4));
+  c.stroke();
+  c.beginPath();
+  c.roundRect(12, 34, 198, 124, 14);
+  c.fillStyle = css(HIDE);
+  c.fill();
+  ink(c, 2.8, 0.85);
+  c.beginPath();
+  c.moveTo(12, 92);
+  c.lineTo(210, 92);
+  ink(c, 2, 0.6);
+  for (const x of [48, 158]) {
+    c.beginPath();
+    c.rect(x, 34, 16, 124);
+    c.fillStyle = css(tone(HIDE, -0.3));
+    c.fill();
+    ink(c, 1.8, 0.6);
+    c.beginPath();
+    c.roundRect(x - 3, 82, 22, 18, 4);
+    c.fillStyle = css(LINING);
+    c.fill();
+    ink(c, 1.8, 0.7);
+  }
+}
+
+/** Burst open on the cobbles, half of what it held out of it. */
+function suitcase(c: Ctx) {
+  const box = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    col: RGB,
+    line = 2.8,
+  ) => {
+    c.beginPath();
+    c.roundRect(x, y, w, h, 12);
+    c.fillStyle = css(col);
+    c.fill();
+    ink(c, line, 0.85);
+  };
+  castShade(c, (s) => {
+    s.beginPath();
+    s.ellipse(158, 192, 138, 12, 0, 0, Math.PI * 2);
+    s.fill();
+  });
+  // The lid, leaning back; its lining.
+  c.save();
+  c.translate(60, 116);
+  c.transform(1, 0, -0.16, 1, 0, 0);
+  box(0, -100, 190, 104, HIDE);
+  box(13, -88, 164, 84, LINING, 2);
+  c.restore();
+  // What is in it, over the edge: a scarf, a sock, a small round lamp.
+  const roll = (x: number, y: number, rx: number, ry: number, col: RGB) => {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    c.fillStyle = css(col);
+    c.fill();
+    ink(c, 2.2, 0.75);
+  };
+  roll(98, 116, 36, 22, hex("#79cdb8"));
+  roll(154, 112, 34, 26, hex("#f6bd60"));
+  roll(208, 118, 28, 20, hex("#e88aa6"));
+  // Its body, straps and corners.
+  box(52, 120, 200, 72, HIDE);
+  for (const x of [88, 200]) {
+    c.beginPath();
+    c.rect(x, 120, 16, 72);
+    c.fillStyle = css(tone(HIDE, -0.3));
+    c.fill();
+    ink(c, 1.8, 0.6);
+  }
+  c.beginPath();
+  c.roundRect(134, 146, 36, 12, 6);
+  c.fillStyle = css(tone(HIDE, -0.4));
+  c.fill();
+  ink(c, 2, 0.7);
+  // The scarf, out over the front and along the ground.
+  c.beginPath();
+  c.moveTo(60, 122);
+  c.quadraticCurveTo(38, 150, 44, 184);
+  c.quadraticCurveTo(26, 192, 10, 188);
+  c.lineTo(12, 202);
+  c.quadraticCurveTo(48, 208, 66, 194);
+  c.quadraticCurveTo(62, 156, 86, 126);
+  c.closePath();
+  c.fillStyle = css(hex("#79cdb8"));
+  c.fill();
+  ink(c, 2.4, 0.8);
+}
+
+const cream = (c: Ctx) => {
+  c.fillStyle = "#f7ecd7";
+  c.fillRect(0, 0, FRAME.w, FRAME.h);
+};
+
+export const FINALE_GOODBYES_SET = {
+  id: "finale-goodbyes",
+  pictures: {
+    "vale-gates-lit": { w: LIT.w, h: LIT.h, paint: gatesLit },
+    "plaza-gate": { w: GATE.w, h: GATE.h, scale: 1.2, paint: plazaGate },
+    "dizzy-stars": { ...STARS, paint: dizzyStars },
+    suitcase: { w: 240, h: 176, paint: suitcaseShut },
+    "suitcase-open": { ...CASE, paint: suitcase },
+    cream: {
+      w: FRAME.w,
+      h: FRAME.h,
+      opaque: true,
+      scale: DEN_SCALE / 40,
+      paint: cream,
+    },
+  },
+} satisfies ScenerySet;

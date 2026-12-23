@@ -9,6 +9,7 @@ import {
   fbm,
   ink,
   mix,
+  pen,
   texture,
   type Ctx,
   type RGB,
@@ -57,7 +58,7 @@ function nearWater(c: Ctx) {
       Math.PI - 0.06,
     );
     c.strokeStyle = css(ICE_LIT, alpha);
-    c.lineWidth = 3;
+    c.lineWidth = pen(4);
     c.lineCap = "round";
     c.stroke();
   }
