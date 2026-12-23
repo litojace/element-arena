@@ -164,7 +164,7 @@ const lines: Lines<typeof storyC2> = {
   "story.keeper.atPeace": "{title} · A SALVO",
   "story.encore.c2-t8": "Tidelotl pega un 50% más fuerte.",
   "story.win.c2-t8":
-    "Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y la del rey.",
+    "Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey.",
   "story.keeper.kingsBubble": "¡Burbuja del rey! Denle tres golpes cada quien.",
   "story.line.c2TidefinHoldStill":
     "Tidefin: ¡Sigue machacando ataque! ¡Ya voy!",

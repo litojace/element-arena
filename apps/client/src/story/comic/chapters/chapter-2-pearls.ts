@@ -272,33 +272,32 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             pose: "idle",
             facing: "right",
             turns: [{ at: 3900, facing: "left" }],
-            spot: { x: 48, bottom: 16, height: 35 },
+            spot: { x: 42, bottom: 16, height: 35 },
           },
           {
             // Between you, flapping.
             who: "coral",
             pose: "wave",
             facing: "down",
-            spot: { x: 31, bottom: 13, height: 22 },
+            spot: { x: 28, bottom: 13, height: 22 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "right",
             tag: true,
-            spot: { x: 12, bottom: 15, height: 33 },
+            spot: { x: 11, bottom: 15, height: 33 },
           },
           {
-            // Off the end before anyone else and out over the sand, straight
-            // for the pearls.
+            // Still at the dock's edge, clear of what the others say, and off
+            // it before anyone else, straight for the pearls.
             who: "tidefin",
             pose: "idle",
             facing: "right",
             mood: "focus",
             moods: [{ at: 6500, mood: "happy" }],
-            begins: { x: -47, up: 8 },
+            begins: { x: -14, up: 8 },
             legs: [
-              { at: 5400, ms: 700, to: { x: -14 }, gait: "run" },
               { at: 6100, ms: 320, to: { x: -7, up: 0 }, leap: 5 },
               { at: 6420, ms: 260, to: { x: 0 }, gait: "run" },
             ],
@@ -310,16 +309,16 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
           {
             who: "coral",
             line: "story.ch2.pearls.marbles",
-            left: 12,
-            right: 50,
+            left: 9,
+            right: 53,
             top: 3,
             at: 700,
           },
           {
             who: "glacelle",
             line: "story.ch2.pearls.stillOut",
-            left: 38,
-            right: 32,
+            left: 32,
+            right: 40,
             top: 14,
             at: 4000,
           },
