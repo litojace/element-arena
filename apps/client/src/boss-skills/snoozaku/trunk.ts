@@ -42,8 +42,9 @@ export function drawTrunk(
     // Coming or going under Reduce motion, the fainter of the two gives way.
     lends = long && stage.show >= 0.5;
   // The frame it gives its place back, the everyday one is still put away: it
-  // is drawn that once more, so there is never a frame without a trunk.
-  if (!long && !isLent(scene, SNOOZAKU_TRUNK)) return;
+  // is drawn that once more, so there is never a frame without a trunk. (With
+  // Reduce motion the long one is still fading there: it would be a second.)
+  if (!long && (stage.calm || !isLent(scene, SNOOZAKU_TRUNK))) return;
   const root = rootOf(stage),
     grows = root.grows ?? ON_TODAY,
     paint = grows.furry ? paintFurryTrunk : paintTrunk,

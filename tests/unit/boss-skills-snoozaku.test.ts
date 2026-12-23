@@ -26,6 +26,7 @@ import {
   SNOOZAKU_TIP_LIGHT,
   SNOOZAKU_TRUNK,
 } from "../../apps/client/src/boss-snoozaku-rig";
+import { drawTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk";
 import { paintFurryTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk-fur";
 import {
   NODES,
@@ -260,6 +261,20 @@ describe("Trunk Slam", () => {
     });
     expect(own).toBeGreaterThan(5);
     expect(everyday).toBeGreaterThan(20);
+  });
+  it("is never seen twice while the long one fades with Reduce motion", () => {
+    // What a trunk that is all drawn back puts up, just after a long one did.
+    const stubs = (calm: boolean) => {
+      const flat: Flat = { circles: [], boxes: [], shapes: [], triangles: [] };
+      pictured(false, { boss, flat, calm }, (stage) => {
+        drawTrunk(stage, lane, 1, 1);
+        flat.circles = flat.shapes = flat.triangles = [];
+        drawTrunk(stage, lane, 0, 1);
+      });
+      return flat.circles.length + flat.shapes!.length + flat.triangles!.length;
+    };
+    expect(stubs(false)).toBeGreaterThan(0);
+    expect(stubs(true)).toBe(0);
   });
   it("lights its whole lane, with its cushion of cloud inside it", () => {
     const flat = nothing(),
