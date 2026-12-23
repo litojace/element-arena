@@ -393,8 +393,9 @@ const listening: ComicPanel = {
   width: 1,
   ms: 9600,
   camera: {
-    from: { x: -8, y: -4, zoom: 1.24 },
-    to: { x: -10, y: -6, zoom: 1.32 },
+    // (The moon stays out of the picture's top.)
+    from: { x: -8, y: -11, zoom: 1.22 },
+    to: { x: -10, y: -11, zoom: 1.26 },
     ms: 9000,
   },
   cues: [{ at: 0, cue: "breeze", volume: 0.4 }],

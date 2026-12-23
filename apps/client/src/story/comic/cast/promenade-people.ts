@@ -8,7 +8,16 @@ import { villager } from "./villagers";
 export const PROMENADE_PEOPLE = {
   madameSunny: villager("Madame Sunny", "light", "pet-sproutling-sunflower"),
   waltz: villager("Waltz", "light", "pet-sproutling-rose"),
-  gilt: villager("Gilt", "light", "pet-shellkin-fortress"),
+  gilt: {
+    ...villager("Gilt", "light", "pet-shellkin-fortress"),
+    // The castle on its shell, flag and all, is over a third of its height:
+    // its face is lower in its picture than another shellkin's
+    // (pet-face.ts).
+    face: {
+      front: { left: 0.25, right: 0.75, top: 0.67, bottom: 0.93 },
+      side: { left: 0, right: 0.23, top: 0.46, bottom: 0.77 },
+    },
+  },
   trinket: villager("Trinket", "light", "pet-shellkin-treasure"),
   // Lends out the sunglasses, at the stall under the west arch.
   flash: villager("Flash", "light", "pet-quillpup-party"),

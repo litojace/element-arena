@@ -34,7 +34,7 @@ const GILT: ComicActor = {
   who: "gilt",
   pose: "idle",
   glasses: { pair: "mint" },
-  spot: { x: 55, bottom: 6, height: 31 },
+  spot: { x: 55, bottom: 6, height: 34 },
 };
 /** In its mouth, the nib out in front. */
 const PEN: ComicActor["has"] = {
@@ -120,7 +120,7 @@ const taDaa: ComicPanel = {
         { at: 760, pose: "jump" },
         { at: 2300, pose: "jump" },
       ],
-      spot: { x: 44, bottom: 6, height: 29 },
+      spot: { x: 44, bottom: 6, height: 34 },
     },
   ],
   sounds: [
@@ -140,7 +140,7 @@ const taDaa: ComicPanel = {
       line: "story.ch5.photo.theHalcyra",
       left: 8,
       right: 52,
-      top: 12,
+      top: 22,
       at: 1500,
     },
     {
@@ -192,7 +192,7 @@ const onePhoto: ComicPanel = {
   props: [CAMERA_AT, BULB],
   actors: [
     HALCYRA,
-    { ...GILT, facing: "right", spot: { x: 9, bottom: 7, height: 30 } },
+    { ...GILT, facing: "right", spot: { x: 9.5, bottom: 7, height: 34 } },
     // Its eyes on the bulb.
     {
       ...LUMOTH,
@@ -209,7 +209,7 @@ const onePhoto: ComicPanel = {
       line: "story.ch5.photo.oneLeft",
       left: 4,
       right: 60,
-      top: 10,
+      top: 22,
       at: 700,
     },
     {

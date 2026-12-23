@@ -27,9 +27,11 @@ const dropped = (
 ): PictureProp => ({
   picture: `worn-glasses-${pair}-front`,
   spot: { x: BASKET.x + aside, bottom: 28, height: 6 },
+  // (Seen from the moment it is let go: never hanging over a head.)
+  at: at - 80,
   slide: { from, at, ms: 620, falls: true },
   until: at + 640,
-  over: 160,
+  over: 120,
 });
 
 /** Nobody needs them. The sunflower has only looked one way for weeks. */
