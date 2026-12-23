@@ -118,3 +118,5 @@ single comic came from an earlier version and are only in the report to the LEAD
 - `feet-852-3x.webp`, `perched-852-3x.webp`: feet and their shadows up close, on roofs, rails, stairs, stage, transformer and lamp post.
 - `visitors-curl-clear.webp`: Fizz's bubble raised off his curl (en, es, zh-Hans at 852; en at 844; es, vi at 667).
 - `vietnamese-667-1.webp` to `-5.webp`: all 90 pages in Vietnamese at 667x375, no word or name broken over two lines.
+- `last-page-finale-open.webp`: the last page once the player can open the finale: en, vi, es, zh-Hans, ja, ko at 667x375, en at 852x393.
+- `ear-tufts-clear.webp`: Auralynx's bubble past the ear, in the same six languages at 667x375, 852x393 and 1440x900.
