@@ -71,7 +71,6 @@ const RECORDED_CUES: Partial<Record<CueId, RecordedSound>> = {
   count: { sheet: "fight", part: "count" },
   go: { sheet: "fight", part: "go" },
   "ult-ready": { sheet: "fight", part: "ult-ready" },
-  "ex-armed": { sheet: "fight", part: "ex-armed" },
   ui: { sheet: "menus", part: "tap" },
 };
 /** A skill's later pulses: a short shot of its element, made once per skill. */
