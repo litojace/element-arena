@@ -40,13 +40,19 @@ FPS = 60
 POSTER_AT = {"victory": 1.0, "ultimate": 0.9, "entrance": 2.6}
 # The strip's thumbnail is the figure standing (owner, 4 Dec: a victory's
 # poster can catch it crouched mid-move): the first action's end, where
-# every action settles back into the stance, a few frames before its last.
-THUMB_FROM_END = 6
+# every action settles back into the stance, a few frames before its last. An
+# ultimate's is taken earlier: a Mythical's crystals circle it, and at the very
+# end one passes over its mouth.
+THUMB_FROM_END = {"victory": 6, "ultimate": 55, "entrance": 6}
 # How much of the picture the thumbnail leaves out on each side, and less for a
-# look too big for that: Auralynx's ear crystals and the gem hanging below it,
-# the rainbow under Mossloth's cloud.
+# look too big for that: Auralynx floats high, crystals on its ears; Mossloth's
+# cloud has a rainbow at its side.
 THUMB_MARGIN = 0.17
-BIG_THUMB_MARGIN = {"auralynx-goldmend": 0.15, "mossloth-nova-vanguard": 0.15}
+BIG_THUMB_MARGIN = {
+    "auralynx-goldmend": 0.13,
+    "auralynx-celestial-sage": 0.13,
+    "mossloth-nova-vanguard": 0.15,
+}
 
 
 def poster_at(seg: dict) -> int:
@@ -60,7 +66,7 @@ def thumb_still(name: str) -> Image.Image:
     meta = json.loads((src / "meta.json").read_text())
     seg = meta["segments"][0]
     sells_scene = meta.get("section") == "collections"
-    at = seg["start"] + (poster_at(seg) if sells_scene else seg["length"] - THUMB_FROM_END)
+    at = seg["start"] + (poster_at(seg) if sells_scene else seg["length"] - THUMB_FROM_END[seg["action"]])
     return Image.fromarray(load(src, at, SIZE).astype(np.uint8))
 
 
