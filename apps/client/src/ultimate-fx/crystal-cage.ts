@@ -493,8 +493,8 @@ const lying = new StillDrawings<string>(4 * (POINTS * EACH.lavish + 1));
 /** Closer than this to closed (px), it has closed: a few of the last steps. */
 const NEARLY = 8;
 /**
- * How wide the ring is as it breaks. The last of it that is drawn is a step
- * or so from closed, never quite the same: closed, every break is alike.
+ * How wide the ring is as it breaks. The last of it that is drawn is closed
+ * but for a rounding error, or a step short of it: closed, all breaks are alike.
  */
 function brokenRing({ radius, ability }: Zone) {
   const closed = ability.cage?.shrinkTo ?? radius;
