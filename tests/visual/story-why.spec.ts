@@ -33,9 +33,9 @@ const LONGEST: Partial<Record<Locale, string>> = {
   vi: "Trong hầm toàn Echo thôi đó. Đánh khẽ nha, không là sập trần luôn.",
 };
 /** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper. */
-const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8"];
+const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8", "c4-t4"];
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
-const REVEALS = ["c1-t1", "c1-t2", "c1-t5"];
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c4-t4"];
 
 /** The briefing's first line, and on how many lines it stands. */
 const firstLine = (page: Page) =>
