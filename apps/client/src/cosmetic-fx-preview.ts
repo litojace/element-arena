@@ -22,7 +22,6 @@ import {
   stepParticle,
   type FxParticle,
 } from "./skins/skin-fx";
-import { rigEntrance } from "./skins/rig-piece-fx";
 import { entranceLoopSeconds } from "./skins/entrance-loop";
 
 /**
@@ -178,8 +177,7 @@ function draw(live: Live, now: number, paint = true) {
     if (cycle !== live.cycle || (still && !live.particles.length)) {
       live.cycle = cycle;
       live.particles = [];
-      if (!playCollectionEntrance(emit, live.id, 0, 0, 1))
-        rigEntrance(emit, live.id, 0, 0);
+      playCollectionEntrance(emit, live.id, 0, 0, 1);
       if (still) for (let s = 0; s < 7; s++) step(live, 0.05);
     }
     const drawn = DRAWN_ENTRANCES[live.id];

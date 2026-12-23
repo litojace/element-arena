@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { playCollectionEntrance } from "../../apps/client/src/skins/collection-fx";
-import { rigEntrance } from "../../apps/client/src/skins/rig-piece-fx";
 import type { FxParticle } from "../../apps/client/src/skins/skin-fx";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
@@ -33,7 +32,7 @@ const entrances = [
 function burst(id: string, y: number, sc: number) {
   const ps: FxParticle[] = [];
   const emit = (p: FxParticle) => ps.push(p);
-  if (!playCollectionEntrance(emit, id, 0, y, sc)) rigEntrance(emit, id, 0, y);
+  playCollectionEntrance(emit, id, 0, y, sc);
   return ps;
 }
 
