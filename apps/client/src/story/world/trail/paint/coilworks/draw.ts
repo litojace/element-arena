@@ -157,10 +157,18 @@ const litLamp = (kind: "blueLamp" | "goldLamp") => (c: Ctx, s: Stand) => {
 const raid = (prop: Prop, middle: number, k: number) => (c: Ctx, s: Stand) =>
   machine(c, prop, s.x - middle * k * s.k, s.y, k * s.k);
 
+/** The light on a puddle, high on it and toward its west: each stroke's
+ * place down and across it, half length, half width and strength. */
+const STREAKS = [
+  [-0.36, -0.12, 0.62, 0.12, 1],
+  [-0.06, 0.24, 0.34, 0.09, 0.6],
+  [0.2, -0.2, 0.24, 0.08, 0.4],
+] as const;
+
 /**
  * Rain lying in a low place: flat, so no rim and no shade of its own. It
- * mirrors the storm's sky, paler than the ground, whose joints show through
- * it; the nearest light lies across it in one pale streak and its echo.
+ * wets the ground dark, whose joints show through it; the nearest light lies
+ * across it in one long pale streak, broken by the water's stir.
  */
 const pool = (side: House["side"]) => (c: Ctx, s: Stand) => {
   const { w: wide, h: deep } = COILWORKS_SHAPES[`${GLOW[side]}Puddle`];
@@ -168,7 +176,7 @@ const pool = (side: House["side"]) => (c: Ctx, s: Stand) => {
     d = (deep * s.k) / 2,
     y = s.y - d;
   const sky = mix(COIL.haze, COIL.west, side === "west" ? 0.16 : 0.07),
-    pale = mix(sky, COIL.steelLit, 0.42),
+    water = mix(COIL.night, sky, 0.46),
     light = mix(COIL[side], COIL.steelLit, 0.6);
   texture(c, s.x - w, y - d, w * 2, d * 2, 1, (px, py) => {
     const u = (px - s.x) / w,
@@ -176,17 +184,21 @@ const pool = (side: House["side"]) => (c: Ctx, s: Stand) => {
     const far = Math.hypot(u, v) || 1;
     // The shore bends in and out slowly, as the ground dips.
     const shore =
-      0.52 + 0.62 * fbm((u / far) * 1.3 + s.seed, (v / far) * 1.3, 4, 2);
+      0.42 + 0.86 * fbm((u / far) * 1.9 + s.seed, (v / far) * 1.9, 4, 2);
     const inside = clamp01((Math.min(shore, 0.97) - far) / 0.1);
-    const streak = (at: number, thin: number, reach: number, own: number) =>
-      Math.exp(-(((v - at - u * 0.06) / thin) ** 2)) *
-      clamp01((reach - Math.abs(u + 0.1)) * 3) *
-      clamp01(0.2 + 1.5 * fbm(px / 13, 1, s.seed + own, 2));
     const lit = clamp01(
-      streak(-0.16, 0.1, 0.5, 1) + 0.55 * streak(0.2, 0.07, 0.3, 2),
+      STREAKS.reduce((sum, [at, mid, reach, thin, k], i) => {
+        const bend = 0.06 * Math.sin(px / 9 + i * 2);
+        return (
+          sum +
+          k *
+            Math.exp(-(((v - at - bend) / thin) ** 2)) *
+            clamp01((reach - Math.abs(u - mid)) * 3) *
+            clamp01(0.1 + 1.6 * fbm(px / 11, i, s.seed + i, 2))
+        );
+      }, 0),
     );
-    const water = mix(pale, sky, clamp01(v * 0.8 + 0.7));
-    return [...mix(water, light, lit * 0.9), inside * (128 + 90 * lit)];
+    return [...mix(water, light, lit * 0.9), inside * (140 + 80 * lit)];
   });
 };
 const GLOW = { west: "blue", east: "gold" } as const;
