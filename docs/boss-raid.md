@@ -212,29 +212,11 @@ floor and 65 either side, and hide what settles there on a phone: what stays (a
 cloud, a lantern, a prism) settles below them or beside the fighter. The victories
 follow in their own pass.
 
-### The reward auras (remade 26 Nov)
+### The reward auras (redrawn 23 Dec)
 
-The seven auras had become the same thin dotted ring under the Legendary
-flourish. Each now shows its boss (`apps/client/src/skins/raid-aura-fx.ts`;
-ids unchanged), its items circling in front of and behind the fighter:
-
-![The seven raid auras, before and after, and close up](raid-auras.jpg)
-
-| Boss | Aura | What circles |
-| --- | --- | --- |
-| Storm Twins | Spark | The two thunder-jellies, opposite each other, a crackle flickering between them behind the fighter |
-| Lumiwick | Ember | Three sky lanterns, bobbing, embers rising from a warm ring |
-| Prismell | Halo | Six prism crystals over rainbow rings; the light runs from crystal to crystal |
-| Cragmuff | Mountain | Amber crystals turning and glinting, over a ring of mossy stones |
-| Tidelotl | Tidal | Its pearl, over a ring of rolling water with bubbles rising |
-| Inkpurr | Nightmote | Lantern Yard lanterns and its crescent moon, over a ring of ink rimmed with violet |
-| Snoozaku | Lullaby | Stars and z's, over the Dreamer's runes lighting up in order, as in its raid |
-
-An aura plays all match long, so these stay light: no large glows (the
-Legendary flourish already pools a soft light), and less than half the fill
-the old ones painted (`tests/unit/raid-aura.test.ts`). In a match an aura is
-sized to the fighter's shadow, as everywhere, so on a phone it stays small; its
-items are drawn 1.3 to 1.5 times larger than before so they still read.
+Each of the seven is a thing of its boss's world the fighter stands in or among,
+drawn like the Shop's auras and held to the same rules and cost:
+[docs/shop-auras.md](shop-auras.md), "The 14 players earn".
 
 ### The reward victories (redrawn 22 Dec 2026)
 
@@ -257,11 +239,6 @@ On a phone the winner's name and health bar stand over its head, and nothing of 
 finale settles there (`tests/unit/raid-victory.test.ts`). A phone's Wardrobe has a
 column of buttons over the stage's right side, so a main piece that stands to one
 side stands on the left.
-
-Every Legendary and Mythic victory also had twelve broad wedges of light
-turning behind it (`victoryFlourish` in `tier-fx.ts`), a striped fan that
-looked dated. It is now a ring of light that pulses out once and eight slender
-rays, long and short, painting about a fifth of the old rays' fill.
 
 Results show actual boss damage, revive assists, and pillar baits per player, alongside team totals, plus a role for whoever led each: Heavy Hitter, Medic and Bait Master. Everyone who contributed to a completed rescue receives revive credit; solo self-revives appear only in the team total. Damage excludes overkill and phase-gated damage. Pillars credit the marked player whose charge broke them. Contribution counters reset on retry and are not a competitive leaderboard.
 

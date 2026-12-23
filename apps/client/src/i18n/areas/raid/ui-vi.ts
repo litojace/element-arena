@@ -102,7 +102,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.guide.rules.noRevive":
     "Solo: không hồi sinh khi đánh boss ★★★, boss bớt máu xíu. Đi cùng tổ đội thì hồi sinh cho nhau. Raid không bao giờ ảnh hưởng điểm PvP.",
 
-  "raid.preview.kicker": "Phần thưởng raid · {boss}",
+  "raid.preview.kicker": "Thưởng raid · {boss}",
   "raid.preview.everyBoss": "Mọi boss",
   "raid.preview.title": "Danh hiệu",
   "raid.preview.what": "Là gì",

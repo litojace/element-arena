@@ -884,19 +884,22 @@ const lines: Lines<typeof shop> = {
   "shop.reward.comet-arrival": "彗星登场",
   "shop.reward.comet-arrival.text": "坠落的彗星碎成一串金色星星",
   "shop.reward.trailblazer-aura": "开拓者光环",
-  "shop.reward.trailblazer-aura.text": "罗盘火花绕着你的脚转",
+  "shop.reward.trailblazer-aura.text":
+    "一圈小径环绕着你，路上有爪印，旁边挂着一串小旗",
   "shop.reward.meteor-finale": "流星庆祝",
   "shop.reward.meteor-finale.text": "三颗流星砸在地上，溅起火花",
   "shop.reward.champion-laurel": "冠军月桂",
   "shop.reward.champion-laurel.text": "皇家蓝徽章周围的金色月桂",
   "shop.reward.astral-aura": "星辰光环",
-  "shop.reward.astral-aura.text": "紫钻沿两条交错轨道运行",
+  "shop.reward.astral-aura.text":
+    "两道黄铜环在你身边交错，各有一颗星星在上面跑，脚下星盘缓缓转动",
   "shop.reward.prism-frame": "棱镜头像框",
   "shop.reward.prism-frame.text": "多面水晶环把星光折成彩虹",
   "shop.reward.nova-entrance": "新星登场",
   "shop.reward.nova-entrance.text": "一颗星凝成光点，然后爆发成新星",
   "shop.reward.solar-aura": "太阳光环",
-  "shop.reward.solar-aura.text": "炽烈日环，日冕光芒旋转，耀斑环绕",
+  "shop.reward.solar-aura.text":
+    "巨大的金色太阳在你脚下转动，三个太阳宝宝绕着它跑",
   "shop.reward.eclipse-finale": "日食庆祝",
   "shop.reward.eclipse-finale.text": "暗月掠过太阳，日冕闪成钻石环",
   "shop.reward.prismatic-laurel": "棱彩月桂",
@@ -906,7 +909,13 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-frame": "极光之径头像框",
   "shop.reward.season-frame.text": "本赛季配色的发光徽章",
   "shop.reward.season-aurora-aura": "极光之径光环",
-  "shop.reward.season-aura.text": "环绕的钻石和双色光晕",
+  "shop.reward.season-aurora-aura.text":
+    "两颗小星星坐着雪橇，沿松树间的雪径绕着你滑",
+  "shop.reward.season-ember-aura.text": "节日纸龙扭来扭去，绕着你跳舞",
+  "shop.reward.season-tide-aura.text":
+    "站在古老的航海图上，一艘小帆船绕着你航行",
+  "shop.reward.season-astral-aura.text":
+    "你的专属旋转木马：三匹小马上上下下绕着你转",
   "shop.reward.season-aurora-entrance": "极光之径登场",
   "shop.reward.season-aurora-entrance.text": "星星沿着雪径滚下来，停在你脚边",
   "shop.reward.season-aurora-victory": "极光之径庆祝",

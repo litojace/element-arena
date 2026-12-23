@@ -991,7 +991,8 @@ export const shop = {
   "shop.reward.comet-arrival.text":
     "A falling comet breaks into a trail of golden stars",
   "shop.reward.trailblazer-aura": "Trailblazer aura",
-  "shop.reward.trailblazer-aura.text": "Compass sparks orbit your feet",
+  "shop.reward.trailblazer-aura.text":
+    "A little trail loops around you, with pawprints and flags on a rope",
   "shop.reward.meteor-finale": "Meteor finale",
   "shop.reward.meteor-finale.text":
     "Three falling stars hit the floor and shoot up sparks",
@@ -1000,7 +1001,7 @@ export const shop = {
     "Golden laurels around a royal blue crest",
   "shop.reward.astral-aura": "Astral aura",
   "shop.reward.astral-aura.text":
-    "Violet diamonds travel along two crossing orbits",
+    "Two brass hoops cross around you, a star riding each, over a turning dial",
   "shop.reward.prism-frame": "Prism frame",
   "shop.reward.prism-frame.text":
     "A faceted crystal ring that splits starlight into a rainbow",
@@ -1009,7 +1010,7 @@ export const shop = {
     "A star gathers into a point of light, then bursts into a nova",
   "shop.reward.solar-aura": "Solar aura",
   "shop.reward.solar-aura.text":
-    "A blazing sun ring with turning corona rays and orbiting flares",
+    "A great golden sun turns under your feet while three baby suns ride around it",
   "shop.reward.eclipse-finale": "Eclipse finale",
   "shop.reward.eclipse-finale.text":
     "A dark moon crosses the sun and its corona flares into a diamond ring",
@@ -1023,7 +1024,14 @@ export const shop = {
   "shop.reward.season-frame.text":
     "An illuminated crest in this season’s colors",
   "shop.reward.season-aurora-aura": "Aurora Trails aura",
-  "shop.reward.season-aura.text": "Orbiting diamonds and a two-tone halo",
+  "shop.reward.season-aurora-aura.text":
+    "Two little stars sled around you on a snowy trail between the pines",
+  "shop.reward.season-ember-aura.text":
+    "A paper festival dragon wiggles and dances around you",
+  "shop.reward.season-tide-aura.text":
+    "You stand on an old sea chart while a tiny ship sails around you",
+  "shop.reward.season-astral-aura.text":
+    "Your own carousel: three ponies ride up and down around you",
   "shop.reward.season-aurora-entrance": "Aurora Trails entrance",
   "shop.reward.season-aurora-entrance.text":
     "Stars roll down snowy trails and stop at your feet",
