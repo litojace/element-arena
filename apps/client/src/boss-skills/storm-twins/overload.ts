@@ -105,7 +105,7 @@ function drawArcs(stage: Stage, c: Cast, age: number) {
 function drawScorch(stage: Stage, c: Cast, age: number) {
   const show = smooth(age / 0.2) * (1 - smooth((age - 0.95) / 0.5));
   if (show <= 0.01) return;
-  const g = stage.fx.floor;
+  const g = stage.fx.floorSolid;
   for (const [width, color, alpha] of [
     [30, STORM.line, 0.4],
     [17, STORM.line, 0.45],

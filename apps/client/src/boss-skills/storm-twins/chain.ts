@@ -4,7 +4,7 @@ import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { Landing } from "../kit/landings";
 import { blend, clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
-import { type Throw, thrownRound } from "../kit/thrown";
+import { thrownRound } from "../kit/thrown";
 import { drawSparks, layAlong, type Node, nodesBetween } from "./current";
 import { STORM } from "./palette";
 import { between, chestOf, feetOf, isBlue, type Point } from "./twins";
@@ -84,21 +84,25 @@ function drawReach(stage: Stage, c: Landing["cast"], age: number) {
         .strokeCircle(c.x, c.y, c.radius);
   });
 }
-/** Who it runs through: the twin, then each raider it struck, in turn. */
+/**
+ * Who it runs through: the twin, then each raider it struck, in turn. The hit
+ * is seen a moment before the server's list of them comes, so only that list
+ * is kept.
+ */
 export function struck(stage: Stage, hit: Landing<{ through: Point[] }>) {
-  const { cast: c, kept } = hit,
-    chain = stage.state.raid!.stormChain;
-  return (kept.through ??= [
-    { x: stage.boss.x, y: stage.boss.y + 13 },
-    ...(chain?.points.length ? chain.points : [{ x: c.x, y: c.y }]).map(feetOf),
-  ]);
+  const { cast: c, kept } = hit;
+  if (kept.through) return kept.through;
+  const named = stage.state.raid!.stormChain?.points,
+    through = [
+      { x: stage.boss.x, y: stage.boss.y + 13 },
+      ...(named?.length ? named : [{ x: c.x, y: c.y }]).map(feetOf),
+    ];
+  if (named?.length) kept.through = through;
+  return through;
 }
-export function drawChain(
-  stage: Stage,
-  hit: Landing<{ through: Point[]; sparks: Throw[][] }>,
-) {
+export function drawChain(stage: Stage, hit: Landing<{ through: Point[] }>) {
   const through = struck(stage, hit),
-    { cast: c, age, kept } = hit,
+    { cast: c, age } = hit,
     blue = isBlue(stage),
     longs = through
       .slice(1)
@@ -145,9 +149,10 @@ export function drawChain(
     first += nodes.length - 1;
   }
   // The bite at each it struck.
-  kept.sparks ??= through
-    .slice(1)
-    .map((p, i) =>
+  if (stage.calm) return;
+  for (const [i, p] of through.slice(1).entries())
+    drawSparks(
+      stage,
       thrownRound(
         p.x,
         p.y,
@@ -157,10 +162,11 @@ export function drawChain(
         [110, 260],
         c.id + i * 40,
       ),
+      age - i * JUMPS,
+      0.55,
+      blue,
+      HIGH * 0.5,
     );
-  if (stage.calm) return;
-  for (const [i, sparks] of kept.sparks.entries())
-    drawSparks(stage, sparks, age - i * JUMPS, 0.55, blue, HIGH * 0.5);
   // Its rattle, going out: a last blink here and there along it.
   if (age > DARK && age < 0.8 && !stage.low)
     for (let i = 1; i < through.length; i++) {

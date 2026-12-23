@@ -31,7 +31,9 @@ const SLAP = 0.42,
 const CLOSE = 250,
   OVERHEAD = 190,
   /** Their fingertips under the notice below the boss's bar. */
-  HIGHEST = 165;
+  HIGHEST = 178;
+/** How big a hand is, of its painting. */
+export const HAND = 1;
 /** Where the hands meet: a place on the ground and how high over it. */
 export function meetingPlace(a: Point, b: Point) {
   const near = smooth((CLOSE - Math.abs(a.x - b.x)) / 60),
@@ -40,7 +42,7 @@ export function meetingPlace(a: Point, b: Point) {
   return {
     x: (a.x + b.x) / 2,
     y: middle,
-    up: Math.min(mix(66, overhead, near), Math.max(66, middle - HIGHEST)),
+    up: Math.min(mix(66, overhead, near), Math.max(40, middle - HIGHEST)),
   };
 }
 /** The side Fizz was on when they drew back: they may cross as they float. */
@@ -66,7 +68,7 @@ function chapter(stage: Stage, m: Moment) {
     right = fizzSide.get(m);
   for (const side of [-1, 1])
     stage.put(side === right ? "hand-0" : "hand-1", x + side * apart, y, up, {
-      scale: 1.15,
+      scale: HAND,
       flip: side > 0,
       turn: side * mix(0.5, 0.06, k),
       alpha: show,
@@ -76,7 +78,7 @@ function chapter(stage: Stage, m: Moment) {
   if (spark > 0.01)
     // Behind the hands, all round them: over them it would white them out.
     stage.stand(y - STAND_STEP, (g) =>
-      drawStar(g, x, y - up - 8, mix(40, 96, easeOut(since / 0.14)), spark),
+      drawStar(g, x, y - up - 8, mix(36, 84, easeOut(since / 0.14)), spark),
     );
   drawSparks(
     stage,

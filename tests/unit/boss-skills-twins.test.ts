@@ -30,6 +30,7 @@ import {
 } from "../../apps/client/src/boss-skills/storm-twins/mirror";
 import {
   drawMoment,
+  HAND,
   meetingPlace,
 } from "../../apps/client/src/boss-skills/storm-twins/moments";
 import { drawBurst } from "../../apps/client/src/boss-skills/storm-twins/overload";
@@ -288,6 +289,27 @@ describe("Chain Lightning", () => {
         Math.min(...links.map((l) => Math.hypot(l.x - p.x, l.y - (p.y - 6)))),
       ).toBeLessThan(30);
   });
+  it("goes on to the others when the server names them after the hit is seen", () => {
+    // The hit shows with its warning's end, a moment before the next snapshot.
+    const hit = landed("chain-lightning", 0, { x: 480, y: 300 }),
+      points = [
+        { x: 480, y: 300 },
+        { x: 330, y: 350 },
+        { x: 190, y: 260 },
+      ],
+      farthest = (age: number, raid: object) =>
+        Math.min(
+          ...shown(false, { raid }, (s) =>
+            drawChain(s, { ...hit, age } as never),
+          ).placed.map((p) => p.x),
+        );
+    expect(farthest(0, {})).toBeGreaterThan(400);
+    expect(farthest(0.25, { stormChain: { points, until: 11 } })).toBeLessThan(
+      215,
+    );
+    // And it stays, though the server's list is gone before the chain is.
+    expect(farthest(0.8, {})).toBeLessThan(215);
+  });
   it("is on its way before the hit and there when it lands", () => {
     const w = {
       kind: "chain-lightning",
@@ -383,9 +405,9 @@ describe("A new chapter", () => {
     for (const y of [150, 200, 260, 330, 450]) {
       const at = meetingPlace({ x: 780, y }, { x: 830, y: y + 90 }),
         // They come in 10 px higher than where they meet.
-        tips = at.y - at.up - 10 - (ay / density) * 1.15;
+        tips = at.y - at.up - 10 - (ay / density) * HAND;
       expect(high).toBeGreaterThan(ay);
-      expect(tips, `${y}`).toBeGreaterThan(80);
+      expect(tips, `${y}`).toBeGreaterThan(115);
     }
   });
   it("sparks behind the two hands, never over them", () => {
@@ -515,6 +537,18 @@ describe("Overload", () => {
       } as never),
     );
     expect(glows).toEqual([]);
+    // Drawn on the layer that adds light, its dark ring would glow.
+    shown(false, {}, (s) => {
+      Object.defineProperty(s.fx, "floor", {
+        get: () => {
+          throw new Error("the scorch is on the layer that adds light");
+        },
+      });
+      drawBurst(s, {
+        ...landed("mirror-charge", 0.9, { radius: 170 }),
+        warning: { overload: true },
+      } as never);
+    });
   });
 });
 
