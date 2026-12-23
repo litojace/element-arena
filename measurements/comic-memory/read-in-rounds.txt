@@ -1,0 +1,57 @@
+0-lobby RENDERER PSS 392 (anon 301, file 68, shmem 22)
+0-lobby Browser is_peak_rss_resettable=true peak_resident_set_size=200 private_footprint_bytes=41 :: global 73, malloc 26, site_storage 3
+0-lobby GPU Process is_peak_rss_resettable=true peak_resident_set_size=128 private_footprint_bytes=25 :: malloc 283, shared_memory 36, gpu 36, cc 15
+0-lobby Service: network.mojom.NetworkService is_peak_rss_resettable=true peak_resident_set_size=182 private_footprint_bytes=33 :: malloc 17
+0-lobby Renderer is_peak_rss_resettable=true peak_resident_set_size=77 private_footprint_bytes=20 :: malloc 5
+0-lobby Renderer is_peak_rss_resettable=true peak_resident_set_size=681 private_footprint_bytes=323 :: partition_alloc 125, malloc 92, parkable_strings 83, blink_gc 77, v8 37, shared_memory 35, blink_objects 34, canvas 14, web_cache 12, cc 10
+0-lobby dump ok=true nodes 6368 docs 93 listeners 1233
+0-lobby-again RENDERER PSS 387 (anon 299, file 66, shmem 22)
+0-lobby-again Browser is_peak_rss_resettable=true peak_resident_set_size=269 private_footprint_bytes=43 :: global 132, shared_memory 34, malloc 27, site_storage 3
+0-lobby-again GPU Process is_peak_rss_resettable=true peak_resident_set_size=119 private_footprint_bytes=25 :: malloc 284, shared_memory 40, gpu 35, cc 15
+0-lobby-again Service: network.mojom.NetworkService is_peak_rss_resettable=true peak_resident_set_size=133 private_footprint_bytes=33 :: malloc 18, shared_memory 4
+0-lobby-again Service: storage.mojom.StorageService is_peak_rss_resettable=true peak_resident_set_size=57 private_footprint_bytes=17 :: shared_memory 4
+0-lobby-again Renderer is_peak_rss_resettable=true peak_resident_set_size=78 private_footprint_bytes=20 :: malloc 5, shared_memory 4
+0-lobby-again Renderer is_peak_rss_resettable=true peak_resident_set_size=520 private_footprint_bytes=321 :: partition_alloc 125, malloc 92, parkable_strings 83, blink_gc 74, shared_memory 39, v8 38, blink_objects 35, web_cache 12, cc 9, canvas 8
+0-lobby-again Service: audio.mojom.AudioService is_peak_rss_resettable=true peak_resident_set_size=94 private_footprint_bytes=16 :: shared_memory 4
+0-lobby-again Service: tracing.mojom.TracingService is_peak_rss_resettable=true peak_resident_set_size=177 private_footprint_bytes=18 :: shared_memory 60
+0-lobby-again dump ok=true nodes 6396 docs 93 listeners 1233
+round-1 RENDERER PSS 429 (anon 339, file 68, shmem 22)
+round-1 Browser is_peak_rss_resettable=true peak_resident_set_size=275 private_footprint_bytes=44 :: global 131, shared_memory 34, malloc 29, site_storage 3
+round-1 GPU Process is_peak_rss_resettable=true peak_resident_set_size=257 private_footprint_bytes=27 :: malloc 285, shared_memory 39, gpu 35, cc 15
+round-1 Service: network.mojom.NetworkService is_peak_rss_resettable=true peak_resident_set_size=133 private_footprint_bytes=30 :: malloc 15, shared_memory 4
+round-1 Service: storage.mojom.StorageService is_peak_rss_resettable=true peak_resident_set_size=57 private_footprint_bytes=17 :: shared_memory 4
+round-1 Renderer is_peak_rss_resettable=true peak_resident_set_size=78 private_footprint_bytes=20 :: malloc 5, shared_memory 4
+round-1 Renderer is_peak_rss_resettable=true peak_resident_set_size=1117 private_footprint_bytes=358 :: partition_alloc 141, malloc 109, parkable_strings 83, blink_gc 81, v8 40, shared_memory 38, blink_objects 36, web_cache 15, canvas 11, cc 9
+round-1 Service: audio.mojom.AudioService is_peak_rss_resettable=true peak_resident_set_size=94 private_footprint_bytes=16 :: shared_memory 4
+round-1 Service: tracing.mojom.TracingService is_peak_rss_resettable=true peak_resident_set_size=178 private_footprint_bytes=18 :: shared_memory 60
+round-1 dump ok=true nodes 8571 docs 95 listeners 1236
+round-2 RENDERER PSS 423 (anon 334, file 68, shmem 22)
+round-2 Browser is_peak_rss_resettable=true peak_resident_set_size=220 private_footprint_bytes=44 :: global 131, shared_memory 34, malloc 25, site_storage 3
+round-2 GPU Process is_peak_rss_resettable=true peak_resident_set_size=256 private_footprint_bytes=27 :: malloc 285, shared_memory 39, gpu 35, cc 15
+round-2 Service: network.mojom.NetworkService is_peak_rss_resettable=true peak_resident_set_size=129 private_footprint_bytes=28 :: malloc 13, shared_memory 4
+round-2 Service: storage.mojom.StorageService is_peak_rss_resettable=true peak_resident_set_size=57 private_footprint_bytes=17 :: shared_memory 4
+round-2 Renderer is_peak_rss_resettable=true peak_resident_set_size=78 private_footprint_bytes=20 :: malloc 4, shared_memory 4
+round-2 Renderer is_peak_rss_resettable=true peak_resident_set_size=1140 private_footprint_bytes=364 :: partition_alloc 143, malloc 96, parkable_strings 83, blink_gc 80, v8 41, shared_memory 38, blink_objects 36, canvas 17, web_cache 15, cc 9
+round-2 Service: audio.mojom.AudioService is_peak_rss_resettable=true peak_resident_set_size=94 private_footprint_bytes=16 :: shared_memory 4
+round-2 Service: tracing.mojom.TracingService is_peak_rss_resettable=true peak_resident_set_size=117 private_footprint_bytes=19 :: shared_memory 60, malloc 4
+round-2 dump ok=true nodes 8555 docs 95 listeners 1239
+round-3 RENDERER PSS 437 (anon 348, file 68, shmem 22)
+round-3 Browser is_peak_rss_resettable=true peak_resident_set_size=293 private_footprint_bytes=44 :: global 131, shared_memory 34, malloc 26, site_storage 3
+round-3 GPU Process is_peak_rss_resettable=true peak_resident_set_size=267 private_footprint_bytes=27 :: malloc 285, shared_memory 39, gpu 35, cc 15
+round-3 Service: network.mojom.NetworkService is_peak_rss_resettable=true peak_resident_set_size=129 private_footprint_bytes=28 :: malloc 13, shared_memory 4
+round-3 Service: storage.mojom.StorageService is_peak_rss_resettable=true peak_resident_set_size=57 private_footprint_bytes=17 :: shared_memory 4
+round-3 Renderer is_peak_rss_resettable=true peak_resident_set_size=78 private_footprint_bytes=20 :: malloc 5, shared_memory 4
+round-3 Renderer is_peak_rss_resettable=true peak_resident_set_size=1131 private_footprint_bytes=372 :: partition_alloc 150, malloc 95, blink_gc 89, parkable_strings 83, blink_objects 44, v8 41, shared_memory 38, canvas 17, web_cache 15, cc 9
+round-3 Service: audio.mojom.AudioService is_peak_rss_resettable=true peak_resident_set_size=94 private_footprint_bytes=16 :: shared_memory 4
+round-3 Service: tracing.mojom.TracingService is_peak_rss_resettable=true peak_resident_set_size=185 private_footprint_bytes=18 :: shared_memory 60
+round-3 dump ok=true nodes 8596 docs 95 listeners 1242
+round-4 RENDERER PSS 444 (anon 355, file 68, shmem 21)
+round-4 Browser is_peak_rss_resettable=true peak_resident_set_size=301 private_footprint_bytes=44 :: global 131, shared_memory 34, malloc 26, site_storage 3
+round-4 GPU Process is_peak_rss_resettable=true peak_resident_set_size=255 private_footprint_bytes=27 :: malloc 285, shared_memory 39, gpu 35, cc 15
+round-4 Service: network.mojom.NetworkService is_peak_rss_resettable=true peak_resident_set_size=129 private_footprint_bytes=28 :: malloc 13, shared_memory 4
+round-4 Service: storage.mojom.StorageService is_peak_rss_resettable=true peak_resident_set_size=58 private_footprint_bytes=17 :: shared_memory 4
+round-4 Renderer is_peak_rss_resettable=true peak_resident_set_size=78 private_footprint_bytes=20 :: malloc 5, shared_memory 4
+round-4 Renderer is_peak_rss_resettable=true peak_resident_set_size=1033 private_footprint_bytes=386 :: partition_alloc 154, malloc 95, blink_gc 92, parkable_strings 83, blink_objects 44, v8 41, shared_memory 38, web_cache 15, canvas 11, cc 9
+round-4 Service: audio.mojom.AudioService is_peak_rss_resettable=true peak_resident_set_size=94 private_footprint_bytes=16 :: shared_memory 4
+round-4 Service: tracing.mojom.TracingService is_peak_rss_resettable=true peak_resident_set_size=187 private_footprint_bytes=18 :: shared_memory 60
+round-4 dump ok=true nodes 8596 docs 95 listeners 1245

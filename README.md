@@ -102,3 +102,10 @@ single comic came from an earlier version and are only in the report to the LEAD
 - `villagers-smiles-3x-before-two-fixes.png`: the new smile; Rinse's sock covered one eye on `way-up`, and Superpup
   smiled through a sad line on `catch`. `rinse-sock-fixed-8x.png`: the first one fixed.
 - `native-lines-*-667.png`: the 20 comic lines the native readers changed, on their pages.
+
+## round-12, with the finished Echo head e3d8d5659
+
+- `echoes-final-violet-844.png`, `echoes-up-close.png`: every Echo page, then six of them enlarged.
+- `rinse-sock-all-pages.png`: a sliver of blue between the sock and the smiling eye.
+- `three-lines-outside-the-comics-667.png`: a stage's line (vi, briefing and map card), the Encore's (ja), the story so far (zh-Hans).
+- `measurements/comic-memory/`: `read-in-rounds.txt` (three comics read whole, four rounds) and `open-and-skip.txt` (one comic, eight times), each after a low-memory signal.
