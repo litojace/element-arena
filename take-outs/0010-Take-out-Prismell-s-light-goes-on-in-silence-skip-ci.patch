@@ -1,0 +1,32 @@
+From 3578c429c2fd7dda021542d8e71bac1672675cf9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:00:36 +0000
+Subject: [PATCH 10/11] Take out: Prismell's light goes on in silence [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpgsv1niSZUTthZkmu
+---
+ apps/client/src/game-audio/bosses/prismell.ts | 7 -------
+ 1 file changed, 7 deletions(-)
+
+diff --git a/apps/client/src/game-audio/bosses/prismell.ts b/apps/client/src/game-audio/bosses/prismell.ts
+index d3bf03d1d..9de05946d 100644
+--- a/apps/client/src/game-audio/bosses/prismell.ts
++++ b/apps/client/src/game-audio/bosses/prismell.ts
+@@ -57,13 +57,6 @@ export const PRISMELL_SOUNDS: BossSounds = {
+     beaten: { clips: ["beaten"], db: GAME_LEVEL.moment + 4 },
+   },
+   props: {
+-    // A chain of light flickers as its raiders move.
+-    link: {
+-      clips: ["link-1", "link-2", "link-3", "link-4", "link-5", "link-6"],
+-      db: GAME_LEVEL.moment - 2,
+-      pick: "nth",
+-      gap: 0.4,
+-    },
+     shield: { clips: ["shield"], db: GAME_LEVEL.moment + 1 },
+     turn: { clips: ["turn-1", "turn-2"], db: GAME_LEVEL.moment - 3 },
+     scramble: { clips: ["scramble"], db: GAME_LEVEL.moment - 2 },
+-- 
+2.43.0
+

@@ -1,0 +1,28 @@
+From bc92f655804d77027e337905baa60ea91e8ba291 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:00:35 +0000
+Subject: [PATCH 09/11] Take out: Inkpurr's quick snuff warns with the long
+ one's sound [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpgsv1niSZUTthZkmu
+---
+ apps/client/src/game-audio/bosses/inkpurr.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/apps/client/src/game-audio/bosses/inkpurr.ts b/apps/client/src/game-audio/bosses/inkpurr.ts
+index 4b984530d..5ccd7e105 100644
+--- a/apps/client/src/game-audio/bosses/inkpurr.ts
++++ b/apps/client/src/game-audio/bosses/inkpurr.ts
+@@ -23,7 +23,7 @@ export const INKPURR_SOUNDS: BossSounds = {
+     // Circle: tink-tink on a lantern, and its light sinks.
+     snuff: {
+       warning: {
+-        clips: ["snuff-warn", "snuff-quick-warn"],
++        clips: ["snuff-warn"],
+         db: GAME_LEVEL.warning - 1,
+       },
+       hit: { clips: ["snuff-hit"], db: GAME_LEVEL.moment },
+-- 
+2.43.0
+

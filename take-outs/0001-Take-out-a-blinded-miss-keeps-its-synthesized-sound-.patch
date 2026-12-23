@@ -1,0 +1,28 @@
+From 299c75a355d02b9ef94779c573aeeebcc7d94127 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:00:30 +0000
+Subject: [PATCH 01/11] Take out: a blinded miss keeps its synthesized sound
+ [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpgsv1niSZUTthZkmu
+---
+ apps/client/src/battle-sounds.ts | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/apps/client/src/battle-sounds.ts b/apps/client/src/battle-sounds.ts
+index 126599b5e..37706092a 100644
+--- a/apps/client/src/battle-sounds.ts
++++ b/apps/client/src/battle-sounds.ts
+@@ -297,6 +297,8 @@ function hitCall(
+     priority:
+       role === "taken" && !chip ? 3 : role === "other" && !event.ko ? 1 : 2,
+     vary: true,
++    // A blinded miss keeps its synthesized sound.
++    ...(miss && { recorded: undefined }),
+   };
+ }
+ /** A hit on you: a poke 2.5 dB under the usual, a big one 1 dB over. */
+-- 
+2.43.0
+

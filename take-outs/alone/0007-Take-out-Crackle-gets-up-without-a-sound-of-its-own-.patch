@@ -1,0 +1,30 @@
+From 178c554f4e3b7558dc42845ae43e8f20b69f5d51 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:06:26 +0000
+Subject: [PATCH] Take out: Crackle gets up without a sound of its own [skip
+ ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpgsv1niSZUTthZkmu
+---
+ apps/client/src/game-audio/props/storm-twins.ts | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/apps/client/src/game-audio/props/storm-twins.ts b/apps/client/src/game-audio/props/storm-twins.ts
+index 60332d0b6..daf2c9584 100644
+--- a/apps/client/src/game-audio/props/storm-twins.ts
++++ b/apps/client/src/game-audio/props/storm-twins.ts
+@@ -55,7 +55,9 @@ function twins(look: Look): RaidCue[] {
+     const fell = twin.fallenAt !== undefined;
+     // The second to fall is the end of them both, which has its own sound.
+     const over = raid.twins!.every((t) => t.fallenAt !== undefined);
+-    if (fell !== (before.fallenAt !== undefined) && !over)
++    // Crackle gets up without a sound of its own.
++    const heard = fell || i === 0;
++    if (fell !== (before.fallenAt !== undefined) && !over && heard)
+       cues.push(prop(fell ? "twin-falls" : "twin-up", place, { nth: i }));
+     const { reviveAt } = twin;
+     if (reviveAt === undefined) return;
+-- 
+2.43.0
+

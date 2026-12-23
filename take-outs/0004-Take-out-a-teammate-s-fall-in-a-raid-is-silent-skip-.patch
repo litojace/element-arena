@@ -1,0 +1,35 @@
+From c62406386430e218d832f20a2899f378fd8d0601 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:00:32 +0000
+Subject: [PATCH 04/11] Take out: a teammate's fall in a raid is silent [skip
+ ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpgsv1niSZUTthZkmu
+---
+ apps/client/src/game-audio/raid-audio.ts | 9 +++------
+ 1 file changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/apps/client/src/game-audio/raid-audio.ts b/apps/client/src/game-audio/raid-audio.ts
+index dde2daab5..c3c23f195 100644
+--- a/apps/client/src/game-audio/raid-audio.ts
++++ b/apps/client/src/game-audio/raid-audio.ts
+@@ -78,12 +78,9 @@ export class RaidAudio {
+       case "open":
+         return void this.party("open", cue, ear, 1);
+       case "down":
+-        return void this.party(
+-          cue.who === me ? "down-you" : "down-mate",
+-          cue,
+-          ear,
+-          1,
+-        );
++        // Only your own: a teammate's fall is seen.
++        if (cue.who === me) this.party("down-you", cue, ear, 1);
++        return;
+       case "reviving":
+         // Only for who is being helped up, and who helps.
+         if (cue.who === me || (ear && apart(cue, ear) < BESIDE))
+-- 
+2.43.0
+

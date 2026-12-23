@@ -1,0 +1,28 @@
+From 212e4b4f71d393e5b40e39305f93568bf1557ea2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:00:35 +0000
+Subject: [PATCH 08/11] Take out: Cragmuff's return charge warns with the first
+ one's gallop [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpgsv1niSZUTthZkmu
+---
+ apps/client/src/game-audio/bosses/cragmuff.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/apps/client/src/game-audio/bosses/cragmuff.ts b/apps/client/src/game-audio/bosses/cragmuff.ts
+index 08f9d2f8e..b3d48c9a9 100644
+--- a/apps/client/src/game-audio/bosses/cragmuff.ts
++++ b/apps/client/src/game-audio/bosses/cragmuff.ts
+@@ -9,7 +9,7 @@ export const CRAGMUFF_SOUNDS: BossSounds = {
+     // Lane: a gallop faster and faster, then the run itself.
+     charge: {
+       warning: {
+-        clips: ["charge-warn", "charge-back-warn"],
++        clips: ["charge-warn"],
+         db: GAME_LEVEL.warning,
+       },
+       run: { clips: ["charge-run"], db: -18 },
+-- 
+2.43.0
+

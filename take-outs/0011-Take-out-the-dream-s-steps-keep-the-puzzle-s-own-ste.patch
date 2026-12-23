@@ -1,0 +1,31 @@
+From b8958862886a1b571cb9570e03da25727e14e53c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:00:37 +0000
+Subject: [PATCH 11/11] Take out: the dream's steps keep the puzzle's own step
+ alone [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpgsv1niSZUTthZkmu
+---
+ apps/client/src/game-audio/bosses/snoozaku.ts | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/apps/client/src/game-audio/bosses/snoozaku.ts b/apps/client/src/game-audio/bosses/snoozaku.ts
+index 91ae0f851..09ce92074 100644
+--- a/apps/client/src/game-audio/bosses/snoozaku.ts
++++ b/apps/client/src/game-audio/bosses/snoozaku.ts
+@@ -43,11 +43,6 @@ export const SNOOZAKU_SOUNDS: BossSounds = {
+     ring: { clips: ["ring-1", "ring-2", "ring-3"], db: GAME_LEVEL.moment },
+     pop: { clips: ["pop-1", "pop-2", "pop-3"], db: -22 },
+     dream: { clips: ["dream"], db: GAME_LEVEL.moment - 1 },
+-    "dream-step": {
+-      clips: ["step-1", "step-2", "step-3", "step-4", "step-5", "step-6"],
+-      db: GAME_LEVEL.moment - 1,
+-      pick: "nth",
+-    },
+     nightmare: { clips: ["nightmare"], db: GAME_LEVEL.moment + 1 },
+   },
+ };
+-- 
+2.43.0
+
