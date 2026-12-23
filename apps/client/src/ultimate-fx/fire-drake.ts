@@ -21,6 +21,8 @@ const TAU = Math.PI * 2;
 /** Its length, as a share of the whole climb. */
 const LONG = 0.62;
 const JOINTS = 46;
+/** The most a length may turn (radians) before it is drawn as several. */
+const BEND = 0.25;
 
 interface Joint {
   x: number;
@@ -56,12 +58,39 @@ function joints(path: DrakePath, head: number): Joint[] {
       ...p,
       nx: (p.x - q.x) / l,
       ny: (p.y - q.y) / l,
-      // A neck, a body, a tail drawn out thin.
+      // A neck, a body, a tail drawn out to a point.
       half:
-        13 * (0.72 + 0.28 * smoothstep(0, 0.16, back)) * (1 - back) ** 0.72 + 1,
+        13 * (0.72 + 0.28 * smoothstep(0, 0.16, back)) * (1 - back) ** 0.72 +
+        1 -
+        back,
     });
   }
   return all;
+}
+
+/**
+ * The length from a to b, in as many pieces as its bend asks for: where it
+ * folds back at the column's side its edge and stripes sweep round the turn.
+ */
+function swept(a: Joint, b: Joint): [Joint, Joint][] {
+  const way = Math.atan2(a.ny, a.nx),
+    turn = Math.atan2(a.nx * b.ny - a.ny * b.nx, a.nx * b.nx + a.ny * b.ny),
+    n = Math.max(1, Math.ceil(Math.abs(turn) / BEND)),
+    mix = (from: number, to: number, k: number) => from + (to - from) * k,
+    at = (i: number): Joint => {
+      if (i === 0) return a;
+      if (i === n) return b;
+      const k = i / n;
+      return {
+        x: mix(a.x, b.x, k),
+        y: mix(a.y, b.y, k),
+        front: mix(a.front, b.front, k),
+        half: mix(a.half, b.half, k),
+        nx: Math.cos(way + turn * k),
+        ny: Math.sin(way + turn * k),
+      };
+    };
+  return Array.from({ length: n }, (_, i) => [at(i), at(i + 1)]);
 }
 
 /** One half of it: what is behind the column, or what is before it. */
@@ -77,28 +106,35 @@ export function fireDrake(
   if (alpha <= 0 || head <= 0) return;
   const all = joints(path, head),
     mine = (j: Joint) => (half === "before" ? j.front > -0.12 : j.front <= 0),
+    // A length that crosses from one half to the other is drawn in both, or
+    // its body would be cut through there.
+    lies = (a: Joint, b: Joint) =>
+      half === "before"
+        ? Math.max(a.front, b.front) > 0
+        : Math.min(a.front, b.front) <= 0,
     side = (j: Joint, out: number) => ({
       x: j.x - j.ny * out * size,
       y: j.y + j.nx * out * size,
     });
+  const lengths = all
+    .slice(1)
+    .flatMap((b, i) => (lies(all[i], b) ? swept(all[i], b) : []));
   // It winds one way only, so one side is its back all along: the upper one
   // in front of the column. Behind it only its dark flank shows.
   const strip = (color: number, from: number, to: number, grow = 0) => {
     g.fillStyle(color, alpha);
-    for (let i = 0; i + 1 < all.length; i++) {
-      const a = all[i],
-        b = all[i + 1];
-      if (!mine(a) || !mine(b)) continue;
+    // The outline thins with the tail, or it would end blunt.
+    const edge = (j: Joint) => grow * Math.min(1, j.half / 3);
+    for (const [a, b] of lengths)
       g.fillPoints(
         [
-          side(a, a.half * from + grow),
-          side(b, b.half * from + grow),
-          side(b, b.half * to - grow),
-          side(a, a.half * to - grow),
+          side(a, a.half * from + edge(a)),
+          side(b, b.half * from + edge(b)),
+          side(b, b.half * to - edge(b)),
+          side(a, a.half * to - edge(a)),
         ],
         true,
       );
-    }
   };
   // Its mane: flames along the back, swept toward the tail.
   for (let i = all.length - 2; i > 1 && half === "before"; i -= 2) {
@@ -128,8 +164,9 @@ export function fireDrake(
       tip.y,
     );
   }
+  const flank = half === "before" ? FIRE.deep : 0xa82a14;
   strip(FIRE.ink, 1, -1, 3);
-  strip(half === "before" ? FIRE.deep : 0xa82a14, 1, -1);
+  strip(flank, 1, -1);
   if (half === "before") {
     strip(FIRE.body, 0.82, 0.1);
     strip(FIRE.pale, -0.42, -0.94);

@@ -24,9 +24,9 @@ const lines: Lines<typeof raidData> = {
     "光环会朝标记点收拢。从青色缺口穿过去，或冲刺出去。",
   "raid.attack.light-relay": "光束接力",
   "raid.attack.light-relay.summary":
-    "连接 天窗 → 队员 → 镜子 → 心脏。打镜子就能转动箭头。",
+    "连接 天窗 → 队员 → 镜子 → 心脏。按「转动镜子」转动箭头。",
   "raid.attack.light-relay.tip":
-    "站在天窗和镜子之间。打镜子让它转 45°。把光一路连进心脏。保持连通 1.2 秒（单人 1 秒，最终阶段 2 秒）；最终阶段队伍要在 3 秒内连通两条路线。每次暴露后，传过光的镜子会闪烁并转动。",
+    "站在天窗和镜子之间。在镜子旁按「转动镜子」，让它转 45°。把光一路连进心脏。保持连通 1.2 秒（单人 1 秒，最终阶段 2 秒）；最终阶段队伍要在 3 秒内连通两条路线。每次暴露后，传过光的镜子会闪烁并转动。",
   "raid.attack.dive-bomb": "俯冲轰炸",
   "raid.attack.dive-bomb.summary":
     "锁定的路线标出俯冲。侧移躲开，避开燃烧轨迹。",
@@ -202,7 +202,7 @@ const lines: Lines<typeof raidData> = {
     "鼾声结束前一直待在移动的青色静谧区里。人人都站得下，但地方不大。",
   "raid.attack.dream-sequence": "梦境序列",
   "raid.attack.dream-sequence.summary":
-    "读出你的专属序列，按顺序踩踏板。单人有 14 秒。",
+    "读出你的专属序列，按顺序踩踏板。单人有 13 秒。",
   "raid.attack.dream-sequence.tip":
     "只有梦主能看到符文。用 1–4 或符文按钮喊出来，然后按顺序踩对应踏板。再踩同一个踏板前要先离开它。反向箭头表示从右往左读。",
   "raid.attack.twin-dream": "双梦",
@@ -316,7 +316,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.somnara.2": "沉睡",
   "raid.chapter.somnara.2.objective": "记住星星。跟着静谧区走。",
   "raid.chapter.somnara.2.detail":
-    "序列变长。流星雨落在星座点上，雷鸣鼾声会伤到所有在移动的青色静谧区外的人。单人序列更短，有 14 秒。",
+    "序列变长。流星雨落在星座点上，雷鸣鼾声会伤到所有在移动的青色静谧区外的人。单人序列更短，有 13 秒。",
   "raid.chapter.somnara.3": "清醒梦",
   "raid.chapter.somnara.3.objective": "喊清楚。顶着攻击解开梦。",
   "raid.chapter.somnara.3.detail":
@@ -324,7 +324,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.prismatail.1": "黎明",
   "raid.chapter.prismatail.1.objective": "把天窗的光经过镜子送进有护盾的心脏。",
   "raid.chapter.prismatail.1.detail":
-    "站进天窗光圈接住光束。光在队员和镜柱之间最远传 6 m，到心脏最远 5.2 m。打镜子让箭头转 45°。连通保持 1.2 秒（单人 1 秒）就能打碎护盾 5 秒。携带光每秒烧掉 6 点血量，光枪会追着拿光的人。心脏关闭时，传过光的镜子会闪烁然后转动。",
+    "站进天窗光圈接住光束。光在队员和镜柱之间最远传 6 m，到心脏最远 5.2 m。在镜子旁按「转动镜子」，让箭头转 45°。连通保持 1.2 秒（单人 1 秒）就能打碎护盾 5 秒。携带光每秒烧掉 6 点血量，光枪会追着拿光的人。心脏关闭时，传过光的镜子会闪烁然后转动。",
   "raid.chapter.prismatail.2": "正午",
   "raid.chapter.prismatail.2.objective": "跟着反射路线走。从光环缺口逃出。",
   "raid.chapter.prismatail.2.detail":
