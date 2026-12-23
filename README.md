@@ -28,3 +28,4 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `39-trail-c6-hills-844.jpg`: side stage 2, stages 4, 5 and 6 on the real map: one burning mountain, seen from stage 5 on; the other hills cold, each its own shape.
 - `40-trail-c7-steps-puddles-3x.jpg`: chapter 7's last two stops and its puddles, before and after.
 - `41-trail-steps-whole-3x.jpg`: the two flights of steps whole, chapter 6 on the left, chapter 7 on the right.
+- `42-trail-braziers-puddles-3x.jpg`: the last two touches: chapter 6's braziers without the ovals (3x), and six of chapter 7's puddles (6x).
