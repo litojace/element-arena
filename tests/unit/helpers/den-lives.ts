@@ -21,7 +21,22 @@ import MEASURED from "../fixtures/den-sights.json";
 export const BODY_IDS = DEN_KEEPER_IDS.flatMap(bodiesOf);
 export const SIGHTS = MEASURED as unknown as Record<string, Sight>;
 export const STAGES = Object.keys(SIGHTS);
-export const room = ROOMS[(process.env.DEN ?? "club") as keyof typeof ROOMS];
+const DEN = (process.env.DEN ?? "club") as keyof typeof ROOMS;
+export const room = ROOMS[DEN];
+/**
+ * Where two fighters with wide heads leave clear floor for two or three of the
+ * four who can only be on the floor: how much of the last is behind them.
+ */
+const CROWDED: Partial<Record<keyof typeof ROOMS, Record<string, number>>> = {
+  cabin: { "667x375/2": 0.95 },
+  locker: { "667x375/2": 0.81 },
+  space: { "667x375/2": 0.85 },
+  tree: { "667x375/2": 0.78 },
+};
+/** The most of one at rest that a party's fighters may hide on this stage. */
+/** On a 4:3 screen that is so in every den. */
+export const mostHidden = (stage: string) =>
+  CROWDED[DEN]?.[stage] ?? (stage === "1024x768/2" ? 0.92 : 0.67);
 
 /** What someone sets out on: a trip, or a call on a friend and back. */
 export const tripOf = (h: Happening) =>

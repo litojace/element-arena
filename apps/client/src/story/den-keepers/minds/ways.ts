@@ -6,7 +6,7 @@
 import { ALONG, UP } from "../moves/gaits";
 import { pathTo, type Leg } from "../moves/paths";
 import { rideOf } from "../moves/ride";
-import { bodyBox, overlap } from "../rooms/fits";
+import { boxOf, overlap } from "../rooms/fits";
 import { onTrackOf, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
 import {
@@ -57,19 +57,19 @@ export function wayTo(
 }
 
 /** Where its body is, moment by moment, ms from its start. */
-export function passes(id: BodyId, legs: readonly Leg[], on: Slot) {
+export function passes(id: BodyId, legs: readonly Leg[]) {
   let begun = 0;
-  return rideOf(id, legs).flatMap(({ samples, ms }) => {
+  return rideOf(id, legs).flatMap(({ way, samples, ms }) => {
     const at = begun;
     begun += ms;
     return samples.map((s) => ({
       after: at + s.t * ms,
-      box: bodyBox(id, on.surface, s.x, s.y),
+      box: boxOf(id, way === "seep", s.x, s.y),
     }));
   });
 }
-export const sweepOf = (id: BodyId, legs: readonly Leg[], on: Slot): Box[] =>
-  passes(id, legs, on).map((p) => grown(p.box, ROOM));
+export const sweepOf = (id: BodyId, legs: readonly Leg[]): Box[] =>
+  passes(id, legs).map((p) => grown(p.box, ROOM));
 
 const flies = (life: Life) => life.at.surface.kind === "air";
 /** Down on the floor as it goes, whatever low top it lives on. */
@@ -119,15 +119,9 @@ export function strollOf(
     places = walks ? onItsTrack(room, life) : freeFor(asked, life, life.at, 15),
     away = (s: Slot) => Math.abs(s.x - life.at.x),
     shown = places.filter((s) => behindFighters(sight, s.box) <= SEEN_TURNING),
-    open = !walks
-      ? shown
-      : (TURNS_AT.map((least) => shown.filter((s) => away(s) > least)).find(
-          (some) => inSight(sight, some).length,
-        ) ?? []),
-    seen = inSight(sight, open),
     turns = within(
       STROLL,
-      walks ? inFrontOfNone(asked, life, seen) : seen,
+      walks ? wellClear(asked, life, shown, away) : inSight(sight, shown),
       away,
     ),
     turn = turns[Math.floor(random() * turns.length)];
@@ -144,30 +138,46 @@ export const stoodBefore = (box: Box, resting: readonly Box[]) =>
         (Math.min(b[2], box[2]) - Math.max(b[0], box[0])) / (box[2] - box[0]),
     ),
   );
-/** Where nobody at rest is before it as it turns, if such a place is not too far. */
-function inFrontOfNone(
+/**
+ * Where nobody at rest is before it as it turns, if such a place is not too
+ * far: a proper walk away, or else nearer; then anywhere.
+ */
+function wellClear(
   { lives, sight }: Choices,
   life: Life,
   places: readonly Slot[],
+  away: (s: Slot) => number,
 ) {
-  const reach = sight.fighters.length > 1 ? WORTH_IT.party : WORTH_IT.alone;
-  const resting = inTheRow(lives, life),
+  const reach = sight.fighters.length > 1 ? WORTH_IT.party : WORTH_IT.alone,
+    resting = inTheRow(lives, life),
     clear = places.filter(
-      (s) =>
-        Math.abs(s.x - life.at.x) < reach &&
-        stoodBefore(s.box, resting) <= TURNS_CLEAR,
+      (s) => away(s) < reach && stoodBefore(s.box, resting) <= TURNS_CLEAR,
     );
-  return clear.length ? clear : places;
+  return (
+    [clear, places]
+      .flatMap((some) =>
+        TURNS_AT.map((least) =>
+          inSight(
+            sight,
+            some.filter((s) => away(s) > least),
+          ),
+        ),
+      )
+      .find((some) => some.length) ?? []
+  );
 }
-/** Those no further than `reach`, or else the nearest beyond it. */
+/** So much further than the nearest is as good: not one spot every time. */
+const ANY_OF = 90;
+/** Those no further than `reach`, or else the nearest few beyond it. */
 function within(
   reach: number,
   places: readonly Slot[],
   away: (s: Slot) => number,
 ) {
   const near = places.filter((s) => away(s) < reach);
-  if (near.length || !places.length) return near;
-  return [places.reduce((a, b) => (away(b) < away(a) ? b : a))];
+  if (near.length) return near;
+  const least = Math.min(...places.map(away));
+  return places.filter((s) => away(s) <= least + ANY_OF);
 }
 /** Where one may stop; where there is none, where most of it shows. */
 function inSight(sight: Sight, places: readonly Slot[]) {

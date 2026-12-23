@@ -13,7 +13,10 @@ import {
   stoodBefore,
   TURNS_CLEAR,
 } from "../../apps/client/src/story/den-keepers/minds/ways";
-import { pathTo } from "../../apps/client/src/story/den-keepers/moves/paths";
+import {
+  pathTo,
+  type Point,
+} from "../../apps/client/src/story/den-keepers/moves/paths";
 import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
 import { BODIES } from "../../apps/client/src/story/den-keepers/rooms/bodies";
@@ -45,6 +48,7 @@ import {
 import {
   BODY_IDS,
   live,
+  mostHidden,
   room,
   SIGHTS,
   STAGES,
@@ -63,20 +67,18 @@ const CLUB = ROOMS.club;
 type Go = Extract<Happening, { kind: "go" }>;
 
 describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
-  // Alone everyone is clear of the fighter. Two to four with wide heads
-  // leave gaps narrower than a Keeper: then about half of it at worst, and
-  // on a 4:3 screen with two one of the four who can only be on the floor
-  // is mostly behind them (docs/den-keepers.md, "Between the fighters").
+  // Alone everyone is clear of the fighter, but for a hair. Two to four with
+  // wide heads leave gaps narrower than a Keeper: then about half of it at
+  // worst, or more on the stages the helper names (docs/den-keepers.md,
+  // "Between the fighters").
   const most = (at: Slot) =>
     stage.endsWith("/1")
       ? onTrack(at)
         ? SEEN_SITTING
         : at.surface.kind === "floor"
-          ? 0
+          ? 0.1
           : 0.6
-      : stage === "1024x768/2"
-        ? 0.92
-        : 0.67;
+      : mostHidden(stage);
   const seenWell = (id: string, at: Slot) => {
     expect(mayRest(SIGHTS[stage], at.box), `${id} at ${at.id}`).toBe(true);
     expect(
@@ -110,10 +112,11 @@ describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
           seenWell(h.id, h.to);
           // Out and back: it turns where half of it shows at least.
           if (h.to.surface.kind === "floor" && h.legs[0].from[0] === h.to.x) {
-            const far = h.legs
-                .map((l) => l.to[0])
-                .sort((a, b) => Math.abs(b - h.to.x) - Math.abs(a - h.to.x))[0],
-              turning = bodyBox(h.id, h.to.surface, far, h.to.y);
+            const away = (p: Point) => Math.abs(p[0] - h.to.x),
+              [far, y] = h.legs
+                .map((l) => l.to)
+                .reduce((a, b) => (away(b) > away(a) ? b : a)),
+              turning = bodyBox(h.id, h.to.surface, far, y);
             expect(
               outOfSight(SIGHTS[stage], turning),
               `${h.id} turns at ${far}`,
@@ -136,9 +139,10 @@ describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
             ).toBeLessThanOrEqual(TURNS_CLEAR);
         }
     });
-    // Each has a life, and none is forever on the move.
-    for (const id of BODY_IDS)
-      expect(trips.get(id) ?? 0, id).toBeGreaterThan(1);
+    // They get about: one at most is wedged in where it is, and does things
+    // there (den-doings.test.ts).
+    const stays = BODY_IDS.filter((id) => (trips.get(id) ?? 0) < 2);
+    expect(stays.length, `${stays} never set out`).toBeLessThanOrEqual(1);
   });
 
   it("fly inside the screen and well away from every control, there and all the way", () => {

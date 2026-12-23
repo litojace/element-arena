@@ -48,15 +48,25 @@ export function heightOf(room: RoomMap, s: Surface) {
 
 const onWall = (s: Surface) => s.kind === "wall" || s.kind === "glass";
 
+/** How much larger a body is drawn at the lane's front than at the wall. */
+const NEARER = 0.1;
+export const sizeAt = (y: number) =>
+  1 + NEARER * Math.max(0, Math.min(1, (y - 462) / 38));
+
 /**
  * What it covers in the picture with its feet at (x, y); on a wall, with
  * its middle there.
  */
-export function bodyBox(id: BodyId, s: Surface, x: number, y: number): Box {
-  const { w, h, flat } = BODIES[id];
-  return onWall(s) && flat
-    ? [x - flat.w / 2, y - flat.h / 2, x + flat.w / 2, y + flat.h / 2]
-    : [x - w / 2, y - h, x + w / 2, y];
+export const bodyBox = (id: BodyId, s: Surface, x: number, y: number) =>
+  boxOf(id, onWall(s), x, y);
+/** The same of one spread on a wall, or standing. */
+export function boxOf(id: BodyId, spread: boolean, x: number, y: number): Box {
+  const { flat } = BODIES[id];
+  if (spread && flat)
+    return [x - flat.w / 2, y - flat.h / 2, x + flat.w / 2, y + flat.h / 2];
+  const w = BODIES[id].w * sizeAt(y),
+    h = BODIES[id].h * sizeAt(y);
+  return [x - w / 2, y - h, x + w / 2, y];
 }
 
 /** Why this Keeper can't be on this surface; null when it can. */

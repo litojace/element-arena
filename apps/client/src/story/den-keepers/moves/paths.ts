@@ -22,11 +22,6 @@ export interface Leg {
   bow?: number;
 }
 
-/** How much larger a body is drawn at the lane's front than at the wall. */
-const NEARER = 0.1;
-export const sizeAt = (y: number) =>
-  1 + NEARER * Math.max(0, Math.min(1, (y - 462) / 38));
-
 /** How far under its place a climber comes in. */
 const RISE = 46;
 /** A way between two walls without going down: over the bare panelling. */

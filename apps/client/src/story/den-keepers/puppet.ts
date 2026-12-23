@@ -12,7 +12,8 @@ import { HABITS, lasts } from "./habits";
 import type { KeeperHabit } from "./habits/kit";
 import { AIR_Y, depthOf } from "./moves/depth";
 import { ALONG } from "./moves/gaits";
-import { sizeAt, trackOf } from "./moves/paths";
+import { trackOf } from "./moves/paths";
+import { sizeAt } from "./rooms/fits";
 import type { Sample, Stretch } from "./moves/ride";
 import {
   gathering,

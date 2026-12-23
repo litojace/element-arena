@@ -91,6 +91,18 @@ function nearness(lives: readonly Life[], who: BodyId, slot: Slot) {
   return Math.max(0, 1 - far / 600);
 }
 
+/** Between a head and the feet over it, less than this reads as one on the other. */
+const HEADROOM = 24;
+/** Whether one at `box` would seem to stand on another's back, or bear it. */
+export const stacked = (box: Box, others: readonly Box[]) =>
+  others.some((b) => {
+    const side = Math.min(b[2], box[2]) - Math.max(b[0], box[0]),
+      up = Math.max(b[1] - box[3], box[1] - b[3]);
+    return side > (box[2] - box[0]) * 0.15 && Math.abs(up) < HEADROOM;
+  });
+const STACKED = 1;
+const HIDES = 0.3;
+
 /** How well a place suits it now. */
 export function score(
   asked: Choices,
@@ -112,6 +124,8 @@ export function score(
     random() * 0.12 -
     Math.max(0, crowd - 1) * 0.35 -
     behindFighters(sight, slot.box) * 1.5 -
+    (slot.surface.kind !== "air" && stacked(slot.takes, others) ? STACKED : 0) -
+    (slot.hides ? HIDES : 0) -
     (UP[life.id] && slot.surface.kind === "floor" ? LEAVES_FLOOR : 0) -
     (life.upset ? -away / 700 : away / 2600) +
     (roams * Math.min(away, ROAMS)) / ROAMS -

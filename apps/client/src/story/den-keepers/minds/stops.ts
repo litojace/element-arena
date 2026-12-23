@@ -9,7 +9,7 @@ import type { RoomMap } from "../rooms/types";
 import { behindFighters, mayRest } from "../sight";
 import { inTheAir, type Choices } from "./choices";
 import type { Life } from "./life";
-import { inTheRow, stoodBefore, TURNS_CLEAR } from "./ways";
+import { inTheRow, onTrack, stoodBefore, TURNS_CLEAR } from "./ways";
 
 /** Between two places looked at, units. */
 const STEP = 10;
@@ -17,6 +17,8 @@ const STEP = 10;
 export const SEEN_SITTING = 0.12;
 /** So much further than the nearest is as good, units. */
 const ANY_OF = 160;
+/** Nearer than this it would be where it is. */
+const ELSEWHERE = 110;
 
 /** Where on the walkers' track, behind the others, a whole one is seen. */
 export function openTrack(
@@ -44,7 +46,9 @@ export function sittingPlace(
   life: Life,
 ): Slot | undefined {
   const far = (s: Slot) => Math.abs(s.x - life.at.x),
-    open = openTrack(asked, room, life),
+    open = openTrack(asked, room, life).filter(
+      (s) => !onTrack(life.at) || far(s) > ELSEWHERE,
+    ),
     least = Math.min(...open.map(far)),
     near = open.filter((s) => far(s) <= least + ANY_OF);
   return near[Math.floor(asked.random() * near.length)];

@@ -12,7 +12,7 @@ import {
   TURNS_CLEAR,
 } from "../../apps/client/src/story/den-keepers/minds/ways";
 import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
-import { bodyBox } from "../../apps/client/src/story/den-keepers/rooms/fits";
+import { boxOf } from "../../apps/client/src/story/den-keepers/rooms/fits";
 import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
 import { behindFighters } from "../../apps/client/src/story/den-keepers/sight";
 import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
@@ -31,26 +31,40 @@ interface Seen {
   steps: { at: number; y: number; z: number; box: Box; flies: boolean }[];
 }
 
-/** How much of a box others cover, on a grid of 24 by 16. */
-function covered([l, t, r, b]: Box, by: readonly Box[]) {
-  let under = 0;
+/** Whether a body in this box is at (x, y): it is round, without corners. */
+const isAt = ([l, t, r, b]: Box, x: number, y: number) =>
+  Math.abs((2 * x - l - r) / (r - l)) ** 3 +
+    Math.abs((2 * y - t - b) / (b - t)) ** 3 <
+  1;
+/** How much of a body others cover, on a grid of 24 by 16. */
+function covered(box: Box, by: readonly Box[]) {
+  const [l, t, r, b] = box;
+  let under = 0,
+    all = 0;
   for (let i = 0; i < 24; i++)
     for (let j = 0; j < 16; j++) {
       const x = l + ((i + 0.5) * (r - l)) / 24,
         y = t + ((j + 0.5) * (b - t)) / 16;
-      if (by.some((o) => x > o[0] && x < o[2] && y > o[1] && y < o[3])) under++;
+      if (!isAt(box, x, y)) continue;
+      all++;
+      if (by.some((o) => isAt(o, x, y))) under++;
     }
-  return under / (24 * 16);
+  return under / all;
 }
 /** Hidden so far, only a hair of it shows. */
 const WHOLE = 0.88;
+/**
+ * For so long at most: past one as large, at a walk. The Clubhouse's walks in
+ * the clips the owner approved (22 Dec), with bodies as large as they are drawn.
+ */
+const WHOLE_MS = 1700;
 
-let strolls = 0;
+let strolls = 0,
+  crossings = 0;
 const alone: number[] = [];
 describe.each(STAGES)("on the stage %s", (stage) => {
   it("draws whoever stands lower in front, and never two at one depth", () => {
     const world = worldOn(stage, 11);
-    let crossings = 0;
     const under: Seen[] = [];
     live(world, 300, (now, happened) => {
       for (const h of happened) {
@@ -68,7 +82,7 @@ describe.each(STAGES)("on the stage %s", (stage) => {
             y: s.y,
             z,
             flies,
-            box: bodyBox(trip.id, place.at.surface, s.x, s.y),
+            box: boxOf(trip.id, stretch.way === "seep", s.x, s.y),
           }));
         });
         // Those at rest on the floor, the tub at home among them.
@@ -79,12 +93,16 @@ describe.each(STAGES)("on the stage %s", (stage) => {
             if (across(s.box, rests.box) < HAIR || flies) continue;
             crossings++;
             const what = `${trip.id} past ${p.id} at ${Math.round(s.box[0])}`;
-            expect(s.z, what).toBeLessThan(Math.round(rests.y));
-            expect(rests.y - s.y, what).toBeGreaterThanOrEqual(CLEAR);
+            // Along the front floor it is the nearer of the two.
+            const front = s.y > rests.y;
+            expect(Math.sign(s.z - Math.round(rests.y)), what).toBe(
+              front ? 1 : -1,
+            );
+            expect(Math.abs(rests.y - s.y), what).toBeGreaterThanOrEqual(CLEAR);
           }
         }
-        // Never gone whole behind those at rest for more than a second: it
-        // would read as a pop (LEAD, 22 Dec).
+        // Never gone whole behind those at rest for longer than it takes to
+        // pass one: it would read as a pop (LEAD, 22 Dec).
         const resting = world.places().flatMap((p) => {
           const at = p.home ?? (p.going ? undefined : p.at);
           return p.id !== trip.id && at?.surface.kind === "floor"
@@ -98,8 +116,8 @@ describe.each(STAGES)("on the stage %s", (stage) => {
           stroll = home[0] === end[0] && home[1] === end[1];
         if (h.kind === "go" && stroll && !flies) {
           // The way back is the way out again.
-          const turn = trip.legs[trip.legs.length / 2 - 1].to,
-            box = bodyBox(trip.id, place.at.surface, turn[0], turn[1]);
+          const { way, to: turn } = trip.legs[trip.legs.length / 2 - 1],
+            box = boxOf(trip.id, way === "seep", turn[0], turn[1]);
           strolls++;
           expect(
             behindFighters(SIGHTS[stage], box),
@@ -116,10 +134,10 @@ describe.each(STAGES)("on the stage %s", (stage) => {
             expect(
               s.at - (gone ??= s.at),
               `${trip.id} gone at ${Math.round(s.box[0])}, ms`,
-            ).toBeLessThan(1000);
+            ).toBeLessThan(WHOLE_MS);
         }
         // Another on its way: they never go through each other.
-        for (const other of under)
+        for (const other of under.filter((o) => o.steps.at(-1)!.at > now))
           for (const s of steps)
             for (const o of other.steps)
               if (
@@ -138,12 +156,12 @@ describe.each(STAGES)("on the stage %s", (stage) => {
         while (under[0].steps.at(-1)!.at < now) under.shift();
       }
     });
-    expect(crossings).toBeGreaterThan(0);
   });
 });
 
 it("some took a turn round the room", () => {
   expect(strolls).toBeGreaterThan(0);
+  expect(crossings).toBeGreaterThan(STAGES.length);
   // Nor does it turn behind a sleeper, where the stage has room not to: the
   // snail once took ten seconds over it (22 Dec).
   const hidden = alone.filter((k) => k > TURNS_CLEAR).length;

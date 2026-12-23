@@ -29,6 +29,8 @@ export interface Slot {
   /** What of it nobody else may be in. */
   takes: Box;
   has: readonly AtHand[];
+  /** In the air before a thing on the wall, which it hides some of. */
+  hides?: boolean;
 }
 
 /** Between two places tried on a surface. */
@@ -98,6 +100,14 @@ function atHand(room: RoomMap, s: Surface, box: Box, x: number): AtHand[] {
     );
   return [...own, ...near];
 }
+/** A pane or a view is there to look out of; anything else is seen better bare. */
+const hidesOne = (room: RoomMap, { before }: Surface, box: Box) =>
+  room.objects.some(
+    (o) =>
+      before?.includes(o.id) &&
+      !o.offers?.some((offer) => offer === "glass" || offer === "view") &&
+      overlap(o.box, box),
+  );
 /** Parts of a floor with something of their own: the sun on the floor. */
 const patches = (room: RoomMap, x: number, y: number) =>
   room.surfaces.filter(
@@ -180,6 +190,7 @@ export function slotsOf(id: BodyId, room: RoomMap): Slot[] {
             box,
             takes: takenBy(surface, box),
             has: atHand(room, surface, box, x),
+            hides: hidesOne(room, surface, box),
           };
         }),
     );

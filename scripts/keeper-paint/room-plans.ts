@@ -153,7 +153,7 @@ export const ROOM_PLANS: Partial<Record<DenId, RoomPlan>> = {
       does: "In its tub near the water cooler, its favourite thing here. Splashes at the puddle in its bubble.",
     },
     gloomshade: {
-      home: ["doors", 690, 300],
+      home: ["doors", 780, 300],
       visits: [["wall-right", 1390, 340]],
       does: "Runs over the flat locker doors as a stain, round the handles, and over the brick by the cooler.",
     },
@@ -206,7 +206,7 @@ export const ROOM_PLANS: Partial<Record<DenId, RoomPlan>> = {
   },
   space: {
     somnara: {
-      home: ["lane", 400],
+      home: ["lane", 330],
       does: "Sleeps on its cloud under the porthole, the Earth above it.",
     },
     grumblecrag: {
@@ -222,7 +222,7 @@ export const ROOM_PLANS: Partial<Record<DenId, RoomPlan>> = {
       does: "In its tub under the ringed planet; crosses the deck in its bubble, a small astronaut.",
     },
     gloomshade: {
-      home: ["console-top", 428],
+      home: ["console-top", 445],
       visits: [["glass-2", 1180, 262]],
       does: "Sits whole on the console among the lights. Slides over the round glass as a stain, before the planet.",
     },

@@ -176,7 +176,7 @@ export function createWorld({
     now: number,
     scoots?: true,
   ): Happening | undefined {
-    const sweep = sweepOf(life.id, legs, life.at);
+    const sweep = sweepOf(life.id, legs);
     if (inTheWay(lives, life, sweep)) {
       life.waits = now + WAITS;
       return undefined;
@@ -193,7 +193,7 @@ export function createWorld({
     for (const { who, answers } of LIGHTS_UP) {
       const lamp = find(who);
       if (!lamp || lamp === life || lamp.going) continue;
-      const nearest = passes(life.id, legs, life.at)
+      const nearest = passes(life.id, legs)
         .map(({ after, box }) => ({
           after,
           x: middle(box),
@@ -273,6 +273,9 @@ export function createWorld({
     const stays = homely && !life.upset;
     const to = stays ? undefined : choose(asked, life, life.at);
     if (to) return goes(to, homely);
+    // Every place of its own is taken: it moves along, out of others' way.
+    const along = sits && onTrack(life.at) && sittingPlace(asked, room, life);
+    if (along) return goes(along);
     const out = strollOf(asked, room, life);
     if (out) return send(life, life.at, out, now);
     stay(life, now);
@@ -331,7 +334,7 @@ export function createWorld({
     }
     if (visitor && call) {
       visitor.going = true;
-      visitor.sweep = sweepOf(visitor.id, [call.there], visitor.at);
+      visitor.sweep = sweepOf(visitor.id, [call.there]);
     }
     if (m.scatters) {
       first.upset = true;
@@ -356,8 +359,7 @@ export function createWorld({
       fliers: inTheAir(lives, visitor).filter((box) => box !== friend.at.box),
     });
     const free =
-      call &&
-      !inTheWay(lives, visitor, sweepOf(visitor.id, [call.there], visitor.at));
+      call && !inTheWay(lives, visitor, sweepOf(visitor.id, [call.there]));
     return free ? call : undefined;
   }
 

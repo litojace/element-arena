@@ -190,12 +190,12 @@ export const CABIN: RoomMap = {
       box: [-200, 498, 566, 530],
       free: [[-200, 566]],
       rests: [
-        [-200, 214],
+        [-200, 324],
         [506, 566],
       ],
       depth: 120,
       known: "drawn",
-      why: "The planks in front of the log basket and the hearth stone. A way past the fire: nobody stays before it.",
+      why: "The planks in front of the log basket and the hearth stone. One may warm itself at the left of the fire; the flames stay in sight.",
     },
     {
       id: "hearth-top",
