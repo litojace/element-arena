@@ -21,7 +21,8 @@ export const COMMAND = {
   GRADIENT_LINE_STYLE: 22,
   /**
    * Ours, not Phaser's: a still drawing (stills.ts): its id, x, y, how much
-   * wider and higher, alpha.
+   * wider and higher, alpha, and the one colour it is put in (OWN_COLOURS:
+   * those it was drawn in).
    */
   STILL: 100,
   /** Ours: a filled ellipse: x, y, half its width and height, its points. */
@@ -53,7 +54,7 @@ const FOLLOWED_BY: Readonly<Record<number, number>> = {
   [COMMAND.ROTATE]: 1,
   [COMMAND.GRADIENT_FILL_STYLE]: 8,
   [COMMAND.GRADIENT_LINE_STYLE]: 6,
-  [COMMAND.STILL]: 6,
+  [COMMAND.STILL]: 7,
   [COMMAND.FILL_ELLIPSE]: 5,
   [COMMAND.STROKE_ELLIPSE]: 5,
   [COMMAND.FILL_BAND]: 1,

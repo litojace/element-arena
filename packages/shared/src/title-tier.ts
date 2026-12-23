@@ -40,7 +40,7 @@ import { C1_KEEPER_TITLE } from "./story/chapters/c1.js";
  *    Common, from 1000 Rare, from 1210 Epic, from 1450 Legendary, from 1600
  *    (Legend, the top) Mythical.
  *  - Titles whose goal is not in shared data (achievements, the ranks'
- *    first names, the Farm's, renamed raid titles) are named in
+ *    first names, the Farm's) are named in
  *    NAMED_TITLE_TIERS: one line each.
  *
  * A title this table doesn't know (one an administrator made by hand) has
@@ -154,10 +154,6 @@ export const NAMED_TITLE_TIERS: readonly [
   ["Grandmaster", "epic", "legacy", "Old rank: 1375"],
   ["International Grandmaster", "legendary", "legacy", "Old rank: 1450"],
   ["Legendary Grandmaster", "mythic", "legacy", "Old rank: 1550 and #1"],
-  // Raid titles under their names before the bosses' new identities
-  // (migration 020; 112 added the new names beside them).
-  ["Wingbreaker", "epic", "legacy", "Old name of Wicksnuffer"],
-  ["Lone Phoenix", "legendary", "legacy", "Old name of Lone Wick"],
   // The Farm (migrations 037 and 041; docs/removed-features.md).
   ["Green Thumb", "rare", "legacy", "Farm level 25"],
   ["Master Grower", "epic", "legacy", "Farm level 50"],
@@ -240,6 +236,19 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
   })),
 ];
 
+/**
+ * Titles that got a new name, old name → new. The database renamed them for
+ * everyone (112_lumiwick_names.sql); an old name can still come from a copy
+ * saved before that, and is the same title: same tier, shown by its new name.
+ */
+const RENAMED_TITLES: Readonly<Record<string, string>> = {
+  Wingbreaker: "Wicksnuffer",
+  "Lone Phoenix": "Lone Wick",
+};
+/** A title's name today, by any name it has had. */
+export const currentTitle = (name: string) =>
+  Object.hasOwn(RENAMED_TITLES, name) ? RENAMED_TITLES[name] : name;
+
 const BY_NAME = new Map(TITLE_TIER_ROWS.map((r) => [r.name, r.tier]));
 
 /**
@@ -259,7 +268,7 @@ export function setStoredTitleTiers(tiers: unknown) {
 }
 
 /** Whether the table knows this title (an admin's hand-made one it doesn't). */
-export const titleKnown = (name: string) => BY_NAME.has(name);
+export const titleKnown = (name: string) => BY_NAME.has(currentTitle(name));
 
 /**
  * A title's tier, by its name: the table's for the game's own titles, the
@@ -267,7 +276,9 @@ export const titleKnown = (name: string) => BY_NAME.has(name);
  * nobody gave a tier.
  */
 export function titleTier(name: string | null | undefined): TitleTier {
-  return (name && (BY_NAME.get(name) ?? stored.get(name))) || "common";
+  return (
+    (name && (BY_NAME.get(currentTitle(name)) ?? stored.get(name))) || "common"
+  );
 }
 
 /**

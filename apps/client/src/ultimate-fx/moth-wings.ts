@@ -235,8 +235,7 @@ export function mothWings(
           y,
           alpha,
           (g, alpha) => wingFill(g, shape, look, alpha),
-          side * open * span,
-          span * flat,
+          { wider: side * open * span, higher: span * flat },
         );
       // Light spots along the dark rim, when it is big enough to see them.
       if (span > 80)

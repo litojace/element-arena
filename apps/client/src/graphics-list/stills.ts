@@ -108,13 +108,17 @@ export function cutStill(commands: number[]): Still {
 /** The mesh of still drawing `id`. */
 export const meshOf = (id: number) => known.get(id)?.deref()?.mesh;
 
-/** A tint with `share` of its alpha. */
-const faded = (tint: number, share: number) =>
-  ((((tint >>> 24) * share) << 24) | (tint & 0xffffff)) >>> 0;
+/** In place of a colour: every shape keeps the one it was drawn in. */
+export const OWN_COLOURS = -1;
+/** A tint with `share` of its alpha, in `color` if there is one. */
+const tinted = (tint: number, share: number, color: number) =>
+  ((((tint >>> 24) * share) << 24) |
+    (color === OWN_COLOURS ? tint & 0xffffff : color)) >>>
+  0;
 
 /**
  * Write a mesh at (x, y) of the layer's own space, `wider` and `higher` than
- * it was drawn, with `alpha` of its own.
+ * it was drawn, with `alpha` of its own and all in `color` (or OWN_COLOURS).
  */
 export function writeMesh(
   pipeline: ShapePipeline,
@@ -124,6 +128,7 @@ export function writeMesh(
   wider: number,
   higher: number,
   alpha: number,
+  color: number,
   m: Matrix,
 ) {
   const { xy, uv, tint, vertices } = mesh,
@@ -132,7 +137,8 @@ export function writeMesh(
     a = m.a * wider,
     b = m.b * wider,
     c = m.c * higher,
-    d = m.d * higher;
+    d = m.d * higher,
+    asDrawn = alpha === 1 && color === OWN_COLOURS;
   for (let done = 0; done < vertices;) {
     // Whole triangles, as many as there is room for.
     if (pipeline.vertexCount + 3 > pipeline.vertexCapacity) pipeline.flush();
@@ -154,7 +160,7 @@ export function writeMesh(
       f32[at + 3] = uv[done * 2 + 1];
       f32[at + 4] = unit;
       f32[at + 5] = 2; // Its tint and no texture.
-      u32[at + 6] = alpha === 1 ? tint[done] : faded(tint[done], alpha);
+      u32[at + 6] = asDrawn ? tint[done] : tinted(tint[done], alpha, color);
     }
     const batch = pipeline.currentBatch!;
     batch.count = pipeline.vertexCount - batch.start;
