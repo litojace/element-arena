@@ -313,6 +313,9 @@ describe("Legendary signature effects", () => {
       fillEllipse: [2, 3],
       strokeEllipse: [2, 3],
     };
+    // Some 470,000 numbers: an expect for each took 85% of the test's time,
+    // past its limit on a busy machine. The faults are gathered instead.
+    const faults: string[] = [];
     for (const id of Object.keys(EPIC_SIGNATURES)) {
       const art = { ...SKIN_ART[id], trail: undefined };
       const cast = frame(1000, true, Math.PI / 2, { ultimate: true });
@@ -323,16 +326,18 @@ describe("Legendary signature effects", () => {
           drawSkinFx({ ...cast.ctx, now, ambient, ultimate: false }, art, 1);
           for (const [k, ...args] of cast.commands)
             for (const i of sizes[k as string] ?? [])
-              expect(args[i] as number, `${id} ${k as string} @${now}`).toBeGreaterThanOrEqual(0);
+              if (!((args[i] as number) >= 0))
+                faults.push(`${id} ${k as string} @${now}: size ${args[i]}`);
           // Fading never pushes alpha out of range.
           for (const [k, ...args] of cast.commands)
             if (k === "fillStyle" || k === "lineStyle") {
               const al = args[k === "fillStyle" ? 1 : 2] as number | undefined;
-              if (al !== undefined) expect(al, `${id} ${k as string}`).toBeLessThanOrEqual(1.0001);
-              if (al !== undefined) expect(al, `${id} ${k as string}`).toBeGreaterThanOrEqual(0);
+              if (al !== undefined && !(al >= 0 && al <= 1.0001))
+                faults.push(`${id} ${k as string} @${now}: alpha ${al}`);
             }
         }
     }
+    expect(faults).toEqual([]);
   });
 
   it("lands Stars & Stripes on a Walk-of-Fame star and wins with fireworks, then clears", () => {

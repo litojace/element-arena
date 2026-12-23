@@ -61,10 +61,11 @@ import { prismCourt } from "../prismatail-controls";
 import { showRewardReveal, takeNewRewards } from "../reward-reveal";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
-import { storyNoUltimate } from "../story/story-rules";
+import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
+import { sayReady, syncOpening } from "./say-ready";
 
 /*
  * The battle's HUD (docs/code-health-plan.md, step C5): renderBattle, which
@@ -167,6 +168,7 @@ export function renderBattle() {
     state?.players.find((p) => p.id === myId) ??
     (watching && state?.code === watching ? state.players[0] : undefined);
   if (!state || !me) return;
+  syncOpening();
   syncCoach();
   markMatchStart();
   setHudStyle(
@@ -198,7 +200,7 @@ export function renderBattle() {
       ? [me, ...state.players.filter((p) => p !== me)]
       : state.raid?.spire
         ? // A climb's Echoes come and go: the names are the climbers'.
-          state.players.filter((p) => !p.echo)
+          state.players.filter((p) => !p.echo && !p.body)
         : state.players;
   // One score badge (names, rounds, the clock) for PvP and Practice alike:
   // health is over each fighter, and no one sees an opponent's ultimate
@@ -436,7 +438,7 @@ export function renderBattle() {
           $(`ability-${i}`),
           "title",
           noUlt
-            ? `${hudTitle(a)} · ${t("story.rule.noUltimate")}`
+            ? `${hudTitle(a)} · ${noUltimateLine(state)}`
             : ready
               ? hudTitle(a)
               : `${hudTitle(a)} ${HUD.exTitle}`,
@@ -445,7 +447,7 @@ export function renderBattle() {
           setHudAttribute(
             $(`ability-${i}`),
             "aria-label",
-            `${hudTitle(a)} · ${t("story.rule.noUltimate")}`,
+            `${hudTitle(a)} · ${noUltimateLine(state)}`,
           );
         return;
       }
@@ -548,8 +550,7 @@ export function renderBattle() {
       !arenaLoading(state)
     ) {
       setSoloBriefing("");
-      if (!state.instructionsReady.includes(myId))
-        void request("instructions-ready");
+      if (!state.instructionsReady.includes(myId)) void sayReady();
     } else if (soloBriefing && soloBriefing !== state.code) setSoloBriefing("");
     const raidHud = document.getElementById("raid-hud");
     if (raidHud && raidHud !== measuredRaidHud) {

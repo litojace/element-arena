@@ -1468,6 +1468,13 @@ export interface Fighter extends Vec {
   echo?: boolean;
   /** The Spire's elite captain (an Echo with a boss mechanic and a bar). */
   elite?: boolean;
+  /**
+   * Someone on the court who is no champion (story mode's Fawnfare, or the
+   * mortar it asks you to keep: story/escort.ts): drawn
+   * by its own art, moved by its room alone (`isAnchored`, raid.ts).
+   * `character` only names a kit it never uses.
+   */
+  body?: "fawnfare" | "mortar";
   /** This fighter's dash cooldown when not the usual (Spire blessings); prediction reads it too. */
   dashCd?: number;
   /** Equipped raid appearance (skin, aura, entrance, frame). */
@@ -1917,8 +1924,8 @@ export interface Snapshot {
   /** Party rules switched on for this room. */
   mutators?: MutatorId[];
   /**
-   * A new player's short match against a bot: the round wins it needs (1,
-   * then 2: INTRO_ROUNDS). Absent in every other match.
+   * A short match: the round wins it needs. A new player's against a bot
+   * (1, then 2: INTRO_ROUNDS), or a story stage's. Absent in every other.
    */
   introRounds?: number;
   /** Crown Hill: seconds each side has held the circle this round. */

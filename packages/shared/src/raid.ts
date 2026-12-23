@@ -2620,14 +2620,31 @@ export interface RaidWave {
   gaps?: number[];
   gapWidth?: number;
 }
+/** A story Keeper stage's phase, as the room plays it. */
+export interface RaidStoryState {
+  /** The phase is on. */
+  holding: boolean;
+  /**
+   * The phase's goes so far that didn't win it (the client's cue for the
+   * answer arrow).
+   */
+  tries: number;
+  /**
+   * A phase with a count (pips, runes, seconds held): how far this go has
+   * come, and what wins it. The boss bar shows it.
+   */
+  done?: number;
+  of?: number;
+  /** It plays its easier setting: enough goes were lost. */
+  eased?: true;
+}
 export interface RaidState {
   /**
    * A story Keeper stage's phase (docs/story/04-systems.md, section 3a):
    * the boss holds (can't be hit, doesn't attack) once its health reaches
-   * the phase's line, and `tries` counts the phase's goes (the client's
-   * cue for the answer arrow). Absent in raids.
+   * the phase's line. Absent in raids.
    */
-  story?: { holding: boolean; tries: number };
+  story?: RaidStoryState;
   /** The boss entity's player id. */
   bossId: string;
   /** Which boss this raid is (Grumblecrag, …). */
@@ -2849,11 +2866,21 @@ export interface RaidState {
   contributions?: Record<string, RaidContribution>;
 }
 /**
- * A raider: not the boss and not one of the Spire's Echoes (team-1
- * champions). Raids filter their heroes with it, server and client alike.
+ * A raider: not the boss, not one of the Spire's Echoes (team-1 champions)
+ * and not a body that is no champion (Fawnfare). Raids filter their heroes
+ * with it, server and client alike.
  */
-export const isRaider = (p: { raidBoss?: boolean; echo?: boolean }) =>
-  !p.raidBoss && !p.echo;
+export const isRaider = (p: {
+  raidBoss?: boolean;
+  echo?: boolean;
+  body?: string;
+}) => !p.raidBoss && !p.echo && !p.body;
+/**
+ * Someone a champion's skill can hurt but never hold, carry, swap or take: a
+ * raid boss, or a body its room moves (`Fighter.body`).
+ */
+export const isAnchored = (p: { raidBoss?: boolean; body?: string }) =>
+  !!p.raidBoss || !!p.body;
 export interface RaidReceipt {
   id: string;
   boss: RaidBossId;
