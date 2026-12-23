@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
-import { mergeKits, type FxKit } from "../../apps/client/src/fx-kits";
+import {
+  mergeKits,
+  type Drawn,
+  type FxKit,
+} from "../../apps/client/src/fx-kits";
 import { BESPOKE } from "../../apps/client/src/fx-physics";
 import { effectKit, elementKit } from "../../apps/client/src/skill-effects";
 import {
@@ -27,7 +31,10 @@ describe("moves redrawn one by one", () => {
       Object.keys(CHARACTERS).sort(),
     );
     const strays = Object.entries(CHAMPION_FX).flatMap(([id, fx]) => {
-      const own = movesOf(id as CharacterId).map((a) => a.id);
+      // And what a turret of its own shoots (`zoneShot`, packages/shared).
+      const own = movesOf(id as CharacterId).flatMap((a) =>
+        a.turret ? [a.id, `${a.id}-shot`] : [a.id],
+      );
       return Object.keys(fx).filter((move) => !own.includes(move));
     });
     expect(strays).toEqual([]);
@@ -107,14 +114,18 @@ describe("where an effect leaves its caster", () => {
   it("follows the fighter and the parts of its art, read live", () => {
     const { scene } = fakeScene();
     const fx = fxFor(scene);
-    const drawn = new Map([["me", { x: 10, y: 20 }]]);
+    const drawn = new Map<string, Drawn>([
+      ["me", { x: 10, y: 20, looks: "left" }],
+    ]);
     fx.setFighters(drawn, (id, part, ax, ay) =>
       id === "me" ? { x: ax, y: part === "tail" ? ay : -1 } : undefined,
     );
     const me = fx.follow("me");
-    expect(me()).toEqual({ x: 10, y: 20 });
-    drawn.set("me", { x: 30, y: 40 });
-    expect(me()).toEqual({ x: 30, y: 40 });
+    expect(me()).toMatchObject({ x: 10, y: 20 });
+    expect(me.looks?.()).toBe("left");
+    drawn.set("me", { x: 30, y: 40, looks: "up" });
+    expect(me()).toMatchObject({ x: 30, y: 40 });
+    expect(me.looks?.()).toBe("up");
     expect(me.part?.("tail", 168, 84)).toEqual({ x: 168, y: 84 });
     // Someone who left, or whose art is still loading.
     expect(fx.follow("gone")()).toBeUndefined();
@@ -159,7 +170,7 @@ describe("where an effect leaves its caster", () => {
     const { scene } = fakeScene(),
       fx = fxFor(scene),
       near = { x: 10, y: 20 },
-      hider = { x: 90, y: 20 },
+      hider: Drawn = { x: 90, y: 20, looks: "left" },
       hidden = new Set(["hider"]);
     fx.setFighters(
       new Map([
@@ -181,6 +192,8 @@ describe("where an effect leaves its caster", () => {
     expect(stuck()).toEqual({ x: 90, y: 20 });
     // Nor does a place it was told before move with them.
     expect(told).toEqual({ x: 90, y: 20 });
+    // Nor which way it turns.
+    expect(stuck.looks?.()).toBeUndefined();
     hider.x = 90;
     hidden.delete("hider");
     expect([...fx.fighters()]).toEqual([near, hider]);

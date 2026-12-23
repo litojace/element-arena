@@ -27,9 +27,24 @@ export interface CounterAt {
 }
 const LEAF = 6;
 const DOT = 3;
+/** What a fighter's counter tells: its passive's plates left, or its moss. */
+export type PassiveCount = { plates: number } | { moss: number };
+
+/**
+ * A fighter's counter, on the floor over what moves lay there (the turf
+ * Tunnel throws back, Lazy Swap's leaves) and under every fighter.
+ */
+export function drawPassiveCount(
+  fx: { readonly floorSolid: G },
+  at: CounterAt,
+  count: PassiveCount,
+) {
+  if ("plates" in count) drawPlates(fx.floorSolid, at, count.plates);
+  else drawMossCount(fx.floorSolid, at, count.moss);
+}
 
 /** Pangrove's leaves: lit while the plate holds, an empty outline after. */
-export function drawPlates(g: G, at: CounterAt, plates: number) {
+function drawPlates(g: G, at: CounterAt, plates: number) {
   const y = counterY(at.feetY, LEAF, at.echo);
   for (let i = 0; i < PLATES.max; i++) {
     const px = at.x + (i - (PLATES.max - 1) / 2) * 14,
@@ -45,7 +60,7 @@ export function drawPlates(g: G, at: CounterAt, plates: number) {
 }
 
 /** Mossloth's stacks: a dot each. */
-export function drawMossCount(g: G, at: CounterAt, moss: number) {
+function drawMossCount(g: G, at: CounterAt, moss: number) {
   const y = counterY(at.feetY, DOT, at.echo);
   for (let i = 0; i < MOSS.max; i++)
     g.fillStyle(i < moss ? 0x8fd36a : 0x2f4a2a, i < moss ? 1 : 0.6).fillCircle(

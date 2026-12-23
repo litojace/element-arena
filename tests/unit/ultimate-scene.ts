@@ -34,6 +34,8 @@ export function fakeScene({ held = false } = {}) {
     rings: { wide: number; alpha: number }[] = [],
     /** Every colour filled or stroked with, in order. */
     paints: number[] = [],
+    /** How strong each of those is, 0 to 1. */
+    strengths: number[] = [],
     waiting: Counter[] = [];
   const graphics = () => {
     let line = 1;
@@ -47,6 +49,8 @@ export function fakeScene({ held = false } = {}) {
                 if (key === "lineStyle") line = a[2] ?? 1;
                 if (key === "lineStyle") paints.push(a[1]);
                 if (key === "fillStyle") paints.push(a[0]);
+                if (key === "lineStyle") strengths.push(a[2] ?? 1);
+                if (key === "fillStyle") strengths.push(a[1] ?? 1);
                 if (key === "strokeEllipse") {
                   widths.push(a[2]);
                   rings.push({ wide: a[2], alpha: line });
@@ -102,6 +106,7 @@ export function fakeScene({ held = false } = {}) {
       rings,
     },
     paints,
+    strengths,
     runHeld,
   };
 }

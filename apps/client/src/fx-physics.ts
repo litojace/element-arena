@@ -20,18 +20,12 @@ import { SIGNED } from "./skill-fx-signatures";
 /** Moves drawn by element that throw off their own matter. */
 export const BESPOKE: ReadonlySet<string> = new Set([
   "ember-curtain",
-  "bush-boomerang",
-  "grudge-thump",
-  "ink-jet",
   "eyespot-flash",
   "radiant-flare",
   "wraith-hunt",
   "thunderstorm",
   "kraken-grasp",
   "crystal-cage",
-  // Terradon's rework (30 Nov 2026) draws its own rock and dust.
-  "shell-ricochet",
-  "aftershock",
   "mountain-wake",
   "magma-leap",
   "spark-trail",

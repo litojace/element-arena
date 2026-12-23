@@ -45,6 +45,10 @@ const LANDMARKS = {
     pawR: ["armR", 133, 148, { side: [111, 150], back: [128, 150] }],
   },
   coilemur: { tail: ["tail", 165, 69] },
+  // Its snout is long: seen from the side, the mouth is at the tip of it.
+  pangrove: { mouth: ["head", 100, 112], snout: ["head", 55, 107] },
+  duskveil: { lantern: ["tail", 180, 118] },
+  shadopus: { siphon: ["head", 100, 112], hips: ["body", 100, 150] },
 } as const satisfies Record<string, Record<string, Landmark>>;
 type Landmarks = typeof LANDMARKS;
 

@@ -61,6 +61,7 @@ import {
   type FxShape,
 } from "../skins/skin-fx";
 import { approach, eased } from "./presence-fade";
+import { drawTunnelMound } from "./tunnel-mound";
 import { strokeGroundRing } from "../skins/fx-ground";
 import { riseThenThin } from "./fade-curves";
 import {
@@ -1579,12 +1580,7 @@ export class FighterRig {
     }
   }
 
-  /**
-   * Pangrove underground (Tunnel): a mound of churned soil on the ground,
-   * leaf-plate tips poking out of its crest, with clods turning over as it
-   * moves toward `heading`. Everyone sees it: it is how the opponent knows
-   * where Pangrove is.
-   */
+  /** Pangrove underground (Tunnel), at its feet (tunnel-mound.ts). */
   private drawMound(
     mound: { churn: number; heading: number },
     x: number,
@@ -1592,55 +1588,13 @@ export class FighterRig {
     alpha: number,
     reduced: boolean,
   ) {
-    const g = this.effects,
-      R = 30 * (this.baseX / 0.7),
-      cx = x,
-      cy = y + FEET * this.baseY - R * 0.35,
-      churn = reduced ? 0 : mound.churn;
-    // A soft shadow, then the mound itself (lit from above).
-    g.fillStyle(0x000000, 0.22 * alpha).fillEllipse(
-      cx,
-      cy + R * 0.3,
-      R * 2.5,
-      R * 0.9,
+    const r = 30 * (this.baseX / 0.7);
+    drawTunnelMound(
+      this.effects,
+      reduced ? { ...mound, churn: 0 } : mound,
+      { x, y: y + FEET * this.baseY - r * 0.35, r },
+      alpha,
     );
-    g.fillStyle(0x3d2814, alpha).fillEllipse(cx, cy, R * 2.3, R * 1.15);
-    g.fillStyle(0x7a5532, alpha).fillEllipse(cx, cy - R * 0.12, R * 2, R * 0.9);
-    g.fillStyle(0xa57a4a, alpha).fillEllipse(
-      cx - R * 0.2,
-      cy - R * 0.3,
-      R * 1.1,
-      R * 0.4,
-    );
-    // Clods turning over as it digs along.
-    for (let i = 0; i < 6; i++) {
-      const t = churn + (i * Math.PI * 2) / 6,
-        px = cx + Math.cos(t) * R * 0.75,
-        py = cy - R * 0.1 + Math.sin(t) * R * 0.28;
-      if (Math.sin(t) < -0.2) continue;
-      g.fillStyle(i % 2 ? 0x5a3b1e : 0x8c6338, alpha).fillCircle(
-        px,
-        py,
-        R * 0.13,
-      );
-    }
-    // Leaf-plate tips along the crest: the only part of Pangrove that shows.
-    const hx = Math.cos(mound.heading);
-    for (const k of [-0.45, 0, 0.45]) {
-      const px = cx + k * R * 0.9,
-        py = cy - R * 0.45 - (k === 0 ? 4 : 0),
-        lean = hx * 0.3,
-        w = R * 0.2,
-        h = R * 0.42;
-      g.fillStyle(k === 0 ? 0xc7e88a : 0x7fcf6a, alpha).fillTriangle(
-        px - w,
-        py + h * 0.4,
-        px + w,
-        py + h * 0.4,
-        px + lean * h,
-        py - h * 0.6,
-      );
-    }
   }
   private drawEffects(
     pose: AnimationPose,

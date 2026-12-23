@@ -65,6 +65,14 @@ export function sceneLooks(s: Snapshot): FighterLook[] {
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
 }
+/** The same for a blow, by who dealt it: a hit names them as its source. */
+export function hitSkillColor(
+  hit: Pick<Snapshot["events"][number], "source" | "owner">,
+  fighters: readonly Fighter[] = [],
+) {
+  const by = fighters.find((p) => p.id === (hit.source ?? hit.owner));
+  return by && skillColorOf(by);
+}
 /** What all its moves are drawn in: that colour, or its champion's own. */
 export function moveColorOf(p: Fighter) {
   return skillColorOf(p) ?? CHARACTERS[p.character].color;

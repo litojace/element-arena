@@ -51,6 +51,7 @@ import {
 } from "./answer-bearing";
 import { RIG_TIER, petDepth } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
+import { facing } from "../animation/controller";
 import {
   FighterLoading,
   type FighterLook,
@@ -58,6 +59,7 @@ import {
 } from "../animation/fighter-loading";
 import { fighterPack } from "../animation/pack-config";
 import type { FighterVisual } from "../animation/pipeline";
+import type { Drawn } from "../fx-kits";
 import {
   connected,
   exArmedUntil,
@@ -129,7 +131,7 @@ import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { MossRing, SHADOW_HALF } from "./moss-ring";
-import { drawMossCount, drawPlates } from "./passive-marks";
+import { drawPassiveCount } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
 import { lowHealthNow } from "../low-health";
 import {
@@ -1098,7 +1100,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       )
     );
   }
-  positions = new Map<string, { x: number; y: number }>();
+  positions = new Map<string, Drawn>();
   /** Enemies in stealth, by id: not drawn, and no effect may tell of them. */
   private unseen = new Set<string>();
   labels = new Map<string, HTMLElement>();
@@ -2959,12 +2961,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           rig.controller.state === "basic" ||
           rig.controller.state.startsWith("skill") ||
           pose.charging;
+        const turned =
+          pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle;
+        pos.looks = facing(turned);
         rig.render(
-          {
-            ...pose,
-            angle:
-              pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
-          },
+          { ...pose, angle: turned },
           x,
           y - jump,
           this.feelClock,
@@ -3429,9 +3430,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       }
       // Passives everyone can read (passive-marks.ts), and the moss itself.
       const passive = CHARACTERS[p.character].passive,
-        counter = { x, feetY, echo: !!serverPlayer.echo };
+        counter = { x, feetY, echo: !!serverPlayer.echo },
+        fx = kit.fxFor(this);
       if (passive === "plates" && serverPlayer.hp > 0)
-        drawPlates(g, counter, platesOf(serverPlayer));
+        drawPassiveCount(fx, counter, { plates: platesOf(serverPlayer) });
       else if (passive === "moss" && serverPlayer.hp > 0) {
         const stacks = serverPlayer.moss ?? 0;
         this.mossRing.draw(g, {
@@ -3445,7 +3447,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           alpha: shown,
           now: _time,
         });
-        drawMossCount(g, counter, stacks);
+        drawPassiveCount(fx, counter, { moss: stacks });
       }
       let label = this.labels.get(p.id);
       if (!label) {

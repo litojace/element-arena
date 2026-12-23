@@ -5,6 +5,7 @@ import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { startCharge, stopCharge } from "../fx-bits/charges";
 import { SAND, dust, rocks } from "../fx-bits/earth";
+import { SOIL_TONES, heap } from "../fx-bits/soil";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
 import { clamp01, pop } from "../skins/fx-timing";
@@ -18,10 +19,7 @@ import { SQ, floorRing, footShade, onRing, type Pt } from "./solids";
  * whole blast, lower and lower, and the boulders bowl out of it and come to
  * rest.
  */
-const INK = 0x2b1d12;
-const SOIL = 0x6e4c30;
-const DEEP = 0x432c1b;
-const CLAY = 0xa87a4c;
+const { ink: INK, stone: SOIL, shade: DEEP, pale: CLAY } = SOIL_TONES;
 const STONE = 0xa79a88;
 /** Earth spread thin and dried. */
 const DRY = 0xc2aa8a;
@@ -35,51 +33,6 @@ const HEALS = 1.3;
 const SETTLES = 0.35;
 /** Seconds the break lasts. */
 const BREAKS = 1.25;
-
-/** A heap of earth, its crest thrown forward by `curl`, lit from the left. */
-function heap(
-  g: G,
-  foot: Pt,
-  w: number,
-  h: number,
-  curl: number,
-  seed: number,
-  alpha = 1,
-) {
-  if (h < 1.5 || alpha <= 0) return;
-  const n = 10,
-    line = (high: number, wide: number, from = 0, to = 1) =>
-      Array.from({ length: n + 1 }, (_, i) => {
-        const k = from + ((to - from) * i) / n,
-          up = Math.sin(k * Math.PI) ** 0.6,
-          lump = 1 + 0.07 * (hash(seed + Math.round(k * 10)) - 0.5) * up;
-        return {
-          x: foot.x + (k - 0.5) * w * wide + curl * up * up,
-          y: foot.y - h * high * up * lump,
-        };
-      }),
-    belly = (drop: number, wide = 1) =>
-      Array.from({ length: 7 }, (_, i) => {
-        const a = (i / 6) * Math.PI;
-        return {
-          x: foot.x + (Math.cos(a) * w * wide) / 2,
-          y: foot.y + Math.sin(a) * w * 0.12 + drop,
-        };
-      });
-  g.fillStyle(INK, alpha).fillPoints(
-    [...line(1 + 2.4 / h, 1 + 4 / w), ...belly(1.8, 1 + 4 / w)],
-    true,
-  );
-  g.fillStyle(SOIL, alpha).fillPoints([...line(1, 1), ...belly(0)], true);
-  g.fillStyle(DEEP, 0.55 * alpha).fillPoints(
-    [...line(0.94, 0.96, 0.55, 1), ...belly(0, 0.94).slice(0, 4)],
-    true,
-  );
-  g.fillStyle(CLAY, alpha).fillPoints(
-    [...line(0.93, 0.92, 0.1, 0.58), ...line(0.55, 0.86, 0.12, 0.5).reverse()],
-    true,
-  );
-}
 
 /** A boulder, turned by `turn` as it rolls; the light stays where it is. */
 function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {

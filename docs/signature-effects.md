@@ -125,3 +125,14 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Skyline Lance (Halcyra)                          | ultimate | a feathered lance with a crystal point is thrown, stands shivering, comes apart            |
 | Landslide (Wombolder)                            | ultimate | a wave of earth and boulders grows ahead of the charge, breaks and rolls out               |
 | Whiteout (Glacelle)                              | ultimate | gusts pile snow in drifts along the edge; the first makes ice flowers grow                 |
+
+### Basics and skills
+
+| Champion  | Basic                                                                | Skills                                                                                                                                                                                                            |
+| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Terradon  | Boulder Swipe: a boulder dragged round ploughs the floor, and breaks | Shell Ricochet: the shell scrapes one rough groove. Shell Up: thick stone scutes slam shut round it, then fly out. Aftershock: the court's own plates hop as each jolt runs through, and stay put as it walks     |
+| Wombolder | Rump Bump: a crumbling bank of earth with its turf still on          | Burrow Rush: a mole's ridge of clods along the whole charge. Bush Boomerang: a bent blade of carved wood, bands painted on its arms. Grudge Thump: two stamps, two footprints, clods hop out to the taunt's reach |
+| Duskveil  | Lantern Wisp: a drop of cold fire, curled like a comma               | Shade Crawl: a soft shadow paw slides over and holds the feet. Ghostfire: three round ghosts, each with its own cheeky face. Haunted Lantern: an iron lantern on a crook that shoots paper bats                   |
+| Shadopus  | Tentacle Lash: one arm cracks across like a whip                     | Ink Jet: a slug of ink that splats in long fingers. Ink Strike: eight arms stab at once, over a spill. Ink Cloud: one puff hides it as it goes; the billows lie under everyone's feet                             |
+| Pangrove  | Scale Swipe: three keeled plates rake three cuts                     | Tongue Grapple: a wet tongue with a sticky pad. Scale Shrapnel: its plates roll through the air, drop and wilt. Tunnel: a burrow, and turf thrown back to the burst's edge                                        |
+| Mossloth  | Seed Spit: a mossy nut plops, rolls and leaves a tuft                | Seedling: a mound, a sprout, then a snapper that shuts on the legs. Sloth Time: a bubble of clear sap, honey-slow. Lazy Swap: broad leaves shut on both, and open with the other inside                           |
