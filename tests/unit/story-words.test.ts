@@ -17,9 +17,9 @@ it("holds a chapter in the game to its catalog, unknown stages included", () => 
 });
 
 it("keeps the words of a chapter still to come apart", () => {
-  expect(read("c1-t1", "c7-t1", "finale-t1")).toEqual({
+  expect(read("c1-t1", "finale-t1")).toEqual({
     inGame: ["c1-t1"],
-    early: ["c7-t1", "finale-t1"],
+    early: ["finale-t1"],
   });
 });
 

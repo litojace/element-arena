@@ -242,7 +242,6 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.aYes": "…말이 없으면 맞다는 거죠? 그렇죠?",
   "story.ch7.lastNote.allStarted":
     "돌양털 골짜기로 돌아가요. 모든 게 시작된 곳으로.",
-  "story.ch7.lastNote.next": "최종장 · 여덟 번째 음 · 곧 공개",
   "story.line.c7Together": "둘을 동시에 쳐요. 똑같은 순간에.",
   "story.line.c7YoursIsFizz":
     "Coilemur: Crackle은 제가, Fizz는 그쪽이. 제일 빛날 때 쳐요.",

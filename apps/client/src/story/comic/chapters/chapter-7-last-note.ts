@@ -2,6 +2,7 @@
  * Chapter 7's end, right after its thanks: the clue, the note, what answered
  * it, and the way back, the whole hunt together. It leads into the finale.
  */
+import { nextChapterPage } from "../comic-caption";
 import type { Comic, ComicActor } from "../comic-types";
 import { HUM_BEFORE_THE_ANSWER } from "../cues/notes";
 import { noteBack } from "../hum-so-far";
@@ -925,22 +926,12 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
         },
       ],
     },
-    {
-      // What comes next.
-      id: "next",
-      panels: [
-        {
-          backdrop: "black",
-          width: 1,
-          ms: 2500,
-          actors: [],
-          sounds: [
-            { text: "?", x: 47.5, bottom: 46, tilt: 0, size: "loud", at: 300 },
-          ],
-          caption: "story.ch7.lastNote.next",
-          captionAt: 500,
-        },
+    // What comes next: the finale, in the dark the wrong note came from.
+    nextChapterPage(8, {
+      backdrop: "black",
+      sounds: [
+        { text: "?", x: 47.5, bottom: 46, tilt: 0, size: "loud", at: 300 },
       ],
-    },
+    }),
   ],
 };

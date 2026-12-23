@@ -266,7 +266,6 @@ export const storyC7 = {
   "story.ch7.lastNote.allStarted":
     "Back to Stonewool Vale. Back where it all started.",
   // The card for what comes next: the finale, by its name on the world map.
-  "story.ch7.lastNote.next": "Finale · The Eighth Note · Coming soon",
   // Its Keepers' phase, "One Beat": the lines (story/lines/c7.ts) and the bar.
   "story.line.c7Together": "Strike them together. Same moment.",
   "story.line.c7YoursIsFizz":

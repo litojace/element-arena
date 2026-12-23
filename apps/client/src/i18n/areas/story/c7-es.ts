@@ -253,7 +253,6 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.aYes": "…Quien calla, otorga. ¿Verdad?",
   "story.ch7.lastNote.allStarted":
     "De vuelta al Valle Lanapiedra. De vuelta adonde todo empezó.",
-  "story.ch7.lastNote.next": "Final · La octava nota · Muy pronto",
   "story.line.c7Together": "Golpéalos a la vez. En el mismo instante.",
   "story.line.c7YoursIsFizz":
     "Coilemur: Crackle es para mí. Fizz, para ti. Pega cuando brillen.",

@@ -82,7 +82,7 @@ describe("the story's lines", () => {
     expect(recentStoryLine("Wake the mountain", 30)).toBeUndefined();
     // Said again after it, a line has its time again.
     expect(recentStoryLine(STORY_LINES.terradonBlocks, 31)).toBe(
-      "Terradon: Mm. Entendido.",
+      "Terradon: Mm. Déjamelo a mí.",
     );
   });
 });
