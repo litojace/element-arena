@@ -106,7 +106,7 @@ export function pasture(c: Ctx, light: HeightsLight) {
 }
 
 /** A shepherd's crook stood in the turf at (x, y), its top `lean` across. */
-function crook(
+export function crook(
   c: Ctx,
   x: number,
   y: number,

@@ -38,6 +38,12 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   way (`night.ts`, as the comic does). What burns hands its lamps to the
   `burner` it stands with (`stand.ts`); a comic house carries its own from
   the sheet it is painted on (`gardens/lit-art.ts`).
+- `trail/paint/heights/`: Dozy Heights (chapter 4), at dusk: five floating
+  stones over a sea of cloud (`stones.ts`, which stops each carries, as
+  data), rope bridges and marble steps between them (`ways.ts`), more of
+  the town far off (`afar.ts`), and the Cloud Nest at the end (`nest.ts`).
+  Everything that stands has turf under it
+  (`tests/unit/story-trail-heights.test.ts`).
 - `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
   on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
@@ -45,6 +51,10 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   stages).
 - `trail/trail-way.ts`: every other comic, a small book on the painted road
   between two scenes; where it sits is worked out when the trail shows.
+  Such a comic has no scene of its own. What tells of it is an item of its
+  neighbor's scene, set beside it (chapter 4: the dreamt pond and the crook
+  on its fence by "Wide Awake", the five lost dreams over the bridge by the
+  second "Don't Look Down").
 - `trail/trail-pictures.ts`: loads and decodes them in the game.
 - `trail/trail-view.ts`, `trail-mount.ts`, `trail-pan.ts`,
   `trail-arrival.ts`: the markup, the pan, the win's animation.
@@ -112,6 +122,10 @@ are decoded, fading in (never ink before the painting).
 | ------------------ | ----------------------- | --------------------------------------------------------------- |
 | `trail-<c>-far`    | 2880 × 619              | sky with the low western sun, far range, red mesas (opaque)     |
 | `trail-<c>-ground` | the trail's width × 619 | hills, plain, every stop's scene, the road, grass along the cut |
+
+A window far wider than tall (1920×500, 3840×1080) sees past the far
+picture's end: the view shows the same picture again there, mirrored
+(`.wt-far-pic.is-past`), so its edge meets itself with no seam.
 
 The sky also shows the comic's `vale-clouds` (drifting, 97 s, fading at
 its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
