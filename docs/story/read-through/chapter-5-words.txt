@@ -1410,7 +1410,7 @@ vi: Chuyền tia nắng tới tim Prismell để phá khiên. Rồi giữ ánh s
 es: Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral.
 zh: 把天窗的光引到Prismell的心脏，打破护盾。然后让光一直照着大窗户。
 ja: 天窓の光をPrismellの心臓に届けて、シールドを壊そう。次は、大きな窓を照らし続けよう。
-ko: 천창의 빛을 Prismell의 심장까지 이어 방패를 깨요. 그다음 큰 창문을 계속 비춰요.
+ko: 천창의 빛을 Prismell의 심장까지 이어 보호막을 깨요. 그다음 큰 창문을 계속 비춰요.
 == In the Keeper's fight, and the Notebook
 = story.line.c5WontDim | caption in the fight
 en: It can't stop. Pass its light on, friend to friend, to the big window!

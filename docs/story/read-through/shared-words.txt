@@ -210,7 +210,7 @@ vi: Chuyền tia nắng phá khiên ×{n}
 es: Pasa el rayo que rompe el escudo ×{n}
 zh: 传递能破盾的阳光 ×{n}
 ja: シールドを砕く光を{n}回つなぐ
-ko: 방패를 깨는 빛 {n}번 이어 주기
+ko: 보호막을 깨는 빛 {n}번 이어 주기
 = story.goal.feat.emberwing | shared
 en: Ground Lumiwick within 20s of takeoff, 3 times
 vi: Kéo Lumiwick xuống trong 20 giây sau khi cất cánh, 3 lần
@@ -302,6 +302,13 @@ es: Supera la etapa
 zh: 通关
 ja: ステージをクリア
 ko: 스테이지 클리어
+= story.goal.feat.prismatail | shared
+en: Shatter the shield within 8s, 3 times
+vi: Phá khiên trong 8 giây, 3 lần
+es: Rompe el escudo en menos de 8 s, 3 veces
+zh: 8 秒内打碎护盾，共 3 次
+ja: 8秒以内にシールドを砕くのを3回
+ko: 8초 안에 보호막 깨기 3번
 == Rule cards, the briefing and the result
 = story.rule.noUltimate | shared
 en: No ultimates here.
@@ -697,3 +704,24 @@ es: La misma etapa, mucho más difícil. Sin monedas, pura gloria.
 zh: 同一关，难度拉满。没有金币，只有荣耀。
 ja: 同じステージがずっと手ごわく。コインなし、名誉だけ。
 ko: 같은 스테이지, 훨씬 매운맛. 코인은 없고 영광뿐.
+= storymap.next | shared
+en: Next up
+vi: Tiếp theo
+es: Lo que sigue
+zh: 下一关
+ja: 次はこれ
+ko: 다음
+= storymap.book.chest | shared
+en: {n} stars
+vi: {n} sao
+es: {n} estrellas
+zh: {n} 颗星
+ja: スター{n}個
+ko: 별 {n}개
+= storymap.chest.toGo | shared
+en: Stars to go: {n}
+vi: Còn thiếu: {n} sao
+es: Estrellas que faltan: {n}
+zh: 还差 {n} 颗星
+ja: あとスター{n}個
+ko: 남은 별: {n}개
