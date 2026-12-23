@@ -112,8 +112,10 @@ export const EVERYWHERE: readonly ComicPage[] = [
         ms: 5600,
         cues: chord(0.55),
         camera: {
-          from: { x: -10, y: 0, zoom: 1.2 },
-          to: { x: -13, y: 0, zoom: 1.28 },
+          // (Near: the stage's lamps are over the picture's top, not behind the
+          // words, and the eighth chair stands between the two.)
+          from: { x: -28, y: 0, zoom: 1.57 },
+          to: { x: -31, y: 0, zoom: 1.63 },
           ms: 5600,
         },
         actors: [
@@ -121,13 +123,13 @@ export const EVERYWHERE: readonly ComicPage[] = [
             who: "amp",
             pose: "idle",
             facing: "right",
-            spot: { x: 44, bottom: 13, height: 36 },
+            spot: { x: 54.5, bottom: 22.5, height: 28 },
           },
           {
             who: "spike",
             pose: "idle",
             facing: "left",
-            spot: { x: 87, bottom: 13, height: 36 },
+            spot: { x: 90, bottom: 22.5, height: 28 },
           },
         ],
         sounds: carries(12, 54),
