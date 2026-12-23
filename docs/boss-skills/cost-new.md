@@ -51,7 +51,7 @@ picture (about 2 screens at High), and the bosses' attacks hardly show in it:
 | Attack                       | High                      | Medium                    | Low                       |
 | ---------------------------- | ------------------------- | ------------------------- | ------------------------- |
 | Dive & Surface ★, tail sweep | 0.09 / 0.06 → 0.22 / 0.17 | 0.08 / 0.04 → 0.22 / 0.17 | 0.08 / 0.04 → 0.15 / 0.06 |
-| Tidal Wave, high             | 0.03 / 0.02 → 0.16 / 0.16 | 0.03 / 0.02 → 0.16 / 0.16 | 0.02 / 0.01 → 0.14 / 0.14 |
+| Tidal Wave, high             | 0.03 / 0.02 → 0.16 / 0.16 | 0.03 / 0.02 → 0.16 / 0.16 | 0.02 / 0.01 → 0.10 / 0.10 |
 | Tidal Wave, low              | 0.03 / 0.02 → 0.10 / 0.09 | 0.03 / 0.02 → 0.09 / 0.09 | 0.02 / 0.01 → 0.09 / 0.09 |
 | Bubble Barrage               | 0.14 / 0.09 → 0.02 / 0.01 | 0.14 / 0.07 → 0.01 / 0.01 | 0.14 / 0.07 → 0.01 / 0.01 |
 | High Tide                    | 0.02 / 0.01 → 0.15 / 0.08 | 0.02 / 0.01 → 0.15 / 0.08 | 0.02 / 0.01 → 0.09 / 0.04 |
@@ -64,9 +64,9 @@ picture (about 2 screens at High), and the bosses' attacks hardly show in it:
 | Geyser Line (Ascendant)      | 0.11 / 0.08 → 0.11 / 0.08 | 0.09 / 0.07 → 0.11 / 0.08 | 0.08 / 0.07 → 0.08 / 0.06 |
 
 A wall of water must fill the strip that hits, so these stay over the ordinary
-ceiling: the high wave (0.16, measured again at Low below), and at Low the low
-wave (0.09, of which 0.08 is the strip itself) and the Breaker Wall (0.09, of
-which 0.02 is the boss's own light). High Tide is 0.09 at Low for a moment and
+ceiling: the high wave (0.16), and at Low the high wave (0.10), the low wave
+(0.09, of which 0.08 is the strip itself) and the Breaker Wall (0.09, of which
+0.02 is the boss's own light). High Tide is 0.09 at Low for a moment and
 0.04 over its heaviest second. All of it is painted pictures, with no particles.
 
 With four raiders all casting:
