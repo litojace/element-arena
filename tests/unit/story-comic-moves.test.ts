@@ -122,6 +122,13 @@ describe("how a figure shows and looks", () => {
     expect(alphaAt(echo, Infinity)).toBe(echoAlpha({ echo: true }));
   });
 
+  it("an Echo with mist in it shows more, and is still not whole", () => {
+    const misted = echoAlpha({ echo: "misted" });
+    expect(misted).toBeGreaterThan(echoAlpha({ echo: true }));
+    expect(misted).toBeLessThan(1);
+    expect(echoAlpha({})).toBe(1);
+  });
+
   it("one that leaves is gone from its still", () => {
     const popped = { ...echo, comes: undefined, leaves: { at: 400, ms: 200 } };
     expect(alphaAt(popped, 0)).toBe(echoAlpha({ echo: true }));

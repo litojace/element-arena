@@ -24,6 +24,10 @@ import { singedAssets } from "../../apps/client/src/story/comic/cast/singed-yuzu
 import { orderFor } from "../../apps/client/src/story/comic/comic-stage";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+import {
+  CHAMPION_SKINS,
+  CHAMPION_SKIN_BY_ID,
+} from "../../packages/shared/src/shop";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -252,6 +256,33 @@ describe("a champion with nothing in its hands", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors)
         if (a.emptyHands) expect(a.who, at).not.toBe("you");
+  });
+});
+
+describe("a costume in a panel", () => {
+  const you = { champion: "voltkit", skin: null } as const;
+  const actor: ComicActor = {
+    who: "glacelle",
+    pose: "idle",
+    spot: { x: 50, bottom: 14, height: 54 },
+  };
+
+  it("dresses a champion, and is another picture than its own look", () => {
+    const skin = CHAMPION_SKINS.find((s) => s.champion === "glacelle")!.id;
+    const order = orderFor({ ...actor, wears: skin }, you);
+    expect(order.skin).toEqual({ skin });
+    expect(poseKey(order)).not.toBe(poseKey(orderFor(actor, you)));
+  });
+
+  it("is a skin of the champion who wears it, and never yours", () => {
+    for (const { at, panel } of panels)
+      for (const { who, wears } of panel.actors) {
+        if (!wears) continue;
+        expect(who, at).not.toBe("you");
+        expect(CHAMPION_SKIN_BY_ID[wears]?.champion, `${at}: ${wears}`).toBe(
+          who,
+        );
+      }
   });
 });
 

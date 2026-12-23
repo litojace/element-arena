@@ -145,7 +145,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.shade.grayStripe": "Mình thấy cầu vồng có một sọc xám.",
   "story.ch5.shade.whatKind": "Vết bẩn gì vậy?",
   "story.ch5.shade.aGrayOne":
-    "Vết màu xám! Cái sọc trên hàng rào cây đó! Vết bẩn là NÓ!",
+    "Vết màu xám! Cái sọc trên hàng rào cây đó! Thì ra NÓ mới là vết bẩn!",
   "story.ch5.shade.nobodyCanLook":
     "…Prismell không hề khoe. Sáng chói vậy là để không ai nhìn được.",
   "story.ch5.shade.allAlone":
