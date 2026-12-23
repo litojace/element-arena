@@ -48,9 +48,22 @@ looked at in English: hood tip, sprouts, snow, leaf, knot, pebble and sprig
 are where they should be. The Keepers' new floor shades don't reach the
 comics, which draw their own (`figure-shade.ts`).
 
+After the last champion commits (`e7c09ef4b`: whole flame, ear and tail tips,
+new collars; `24ccf742b`: two of Duskveil's costumes, in no comic) every page
+was taken again in English on `e7c09ef4b`, and the comics with Cindrake,
+Astrabun, Auralynx or Glacelle in Vietnamese: nothing flagged. The new ground
+line (`groundDrop`) moves nobody here: the comics measure the feet themselves.
+Cindrake's flame and Astrabun's ears were watched in motion on five pages each:
+no tip is cut. With the checks' limit for a covered head at 4% instead of 10%,
+no English page is flagged either.
+
+The story dresses three figures itself, the Echoes in doorstep-03: Shadopus in
+Sky Pirates, Glacelle in Rainy Day, Auralynx in Stars & Stripes. "You" wear
+whatever the player wears; `story-comic-skins.spec.ts` holds every costume.
+
 ## The heads in it now
 
-Champions `acf07e69f`, bosses `d05bbf05e`; chapters 3 `716460f80`, 4
+Champions `24ccf742b`, bosses `d05bbf05e`; chapters 3 `716460f80`, 4
 `fa5364ed9`, 5 `4a9dfdcfb`, 6 `6e181b69b`. Chapters 1, 2 and 7 have since merged
 newer versions of main or of the story kit, which this trial does not carry:
 their comic commits were taken one by one (`4bc1ec893`, `a72acc528`,
