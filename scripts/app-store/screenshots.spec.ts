@@ -18,6 +18,7 @@ import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 import { SHOTS, page } from "./compose";
 import { decodePng } from "../../tests/visual/png";
 import { answerPingAtOnce, checkConnectionDot } from "./connection";
+import { parkPointer } from "./pointer";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import {
   DEVICES,
@@ -268,6 +269,7 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
     // scene waited for its moment (the Plaza's pigeons clear of the people).
     const moment = MOMENTS[scene.name] ?? {};
     if (!moment.__ults && !moment.__spireUlts) {
+      await parkPointer(page, `${device.name} ${scene.name}`);
       const still = (await page.screenshot()) as Buffer;
       // No word on the screen in a fallback font (font-fallback.ts).
       await assertNoFontFallback(page, `${device.name} ${scene.name}`);
