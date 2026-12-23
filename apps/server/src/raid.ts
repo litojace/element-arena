@@ -67,6 +67,7 @@ import type {
   RaidStoryHint,
   RaidStoryPhase,
 } from "./raid-story.js";
+import { readCallout, withNews, type CalloutRow } from "./raid-news.js";
 import { inVolleyCone } from "../../../packages/shared/src/raid-volley.js";
 import {
   RAID_CLUSTER_ATTACKS,
@@ -220,6 +221,8 @@ export class RaidArena extends Arena {
   storyHint?: RaidStoryHint;
   /** The story's cues before the phase: targets and lines (raid-story.ts), or none. */
   storyCues?: RaidStoryCues;
+  /** The story line the callout row holds, and since when (raid-news.ts). */
+  private readonly callout: CalloutRow = {};
   /** Threat: recent damage each raider dealt to the boss (fades in seconds). */
   protected threat = new Map<string, number>();
   protected lastTargetId: string | undefined;
@@ -645,20 +648,28 @@ export class RaidArena extends Arena {
       }
     }
   }
+  /** Tell the raiders what one of them just did (raid-news.ts). */
+  protected news(news: string) {
+    this.raid.message = withNews(
+      this.callout,
+      this.raid.message,
+      news,
+      this.time,
+    );
+  }
   /** Astrabun's Mochi Pound, and Wombolder ramming Grumblecrag into a pillar. */
   private crackTricks(boss: Fighter, source: Fighter, ability?: Ability) {
-    const r = this.raid;
     // Only the last pound of the chain (the one that stuns) counts.
     if (ability?.id === "mochi-pound" && ability.status) {
       this.addBossStagger(boss, TRICKS.poundStagger);
-      r.message = `${source.name}'s Mochi Pound rattles Cragmuff!`;
+      this.news(`${source.name}'s Mochi Pound rattles Cragmuff!`);
     } else if (
       ability?.kind === "rush" &&
       ability.wallSlam &&
       this.slammed(source, boss, ability.knockback)
     ) {
       this.addBossStagger(boss, TRICKS.slamStagger);
-      r.message = `${source.name} rams Cragmuff into a pillar!`;
+      this.news(`${source.name} rams Cragmuff into a pillar!`);
     }
   }
   /** The engine's wall-slam check: would the knockback drive it into a wall? */
@@ -718,7 +729,7 @@ export class RaidArena extends Arena {
         Math.hypot(p.x - ally.x, p.y - ally.y) - RULES.radius * 2 - 6,
       );
     move(ally, d.x * room, d.y * room);
-    this.raid.message = `${p.name} lashes ${ally.name} to safety!`;
+    this.news(`${p.name} lashes ${ally.name} to safety!`);
   }
   override cast(p: Fighter, a: Ability, ex = false) {
     super.cast(p, a, ex);
@@ -1914,13 +1925,13 @@ export class RaidArena extends Arena {
             if (p.character === "auralynx" && this.has(p, "counter")) {
               // Auralynx's Facet Guard sends the stones back.
               r.stagger = Math.min(100, r.stagger + 12);
-              r.message = `${p.name}'s guard reflects the volley!`;
+              this.news(`${p.name}'s guard reflects the volley!`);
               this.event("hit", boss, 0xc9f4ff, 0, p.id);
               continue;
             }
             if (this.tunnelled(p)) {
               // Pangrove underground: the stones fly over its mound.
-              r.message = `The volley sails over ${p.name}'s burrow!`;
+              this.news(`The volley sails over ${p.name}'s burrow!`);
               this.event("hit", p, 0x7fcf6a, 0, boss.id);
               continue;
             }
@@ -1948,7 +1959,7 @@ export class RaidArena extends Arena {
               (warded ? 1 - BOSS.share.wardReduction : 1);
         for (const p of inside) this.damage(p, each, boss.id, ability);
         if (inside.length > 1)
-          r.message = `Meteor shared by ${inside.length} raiders!`;
+          this.news(`Meteor shared by ${inside.length} raiders!`);
         // Chapter 3: stack, then scatter. Eruptions chase the stack's middle.
         const target = this.heroes().find((p) => p.id === w.targetId);
         if (this.smart() && r.phase === 3 && inside.length > 1 && target) {
@@ -2081,7 +2092,7 @@ export class RaidArena extends Arena {
               // Terradon's shell stops the charge head-on.
               this.damage(p, BOSS.charge.damage / 2, boss.id);
               r.stagger = Math.min(100, r.stagger + 20);
-              r.message = `${p.name} stops the charge!`;
+              this.news(`${p.name} stops the charge!`);
               this.charging = undefined;
               break;
             }
@@ -2381,6 +2392,7 @@ export class RaidArena extends Arena {
         this.started = true;
         this.nextAttack = this.time + (this.smart() ? 1.2 : 2);
       }
+      readCallout(this.callout, this.raid.message, this.time);
       this.raid.elapsed += dt;
       this.phaseElapsed += dt;
       this.deadline = this.time + RAID.timeLimit - this.raid.elapsed;
