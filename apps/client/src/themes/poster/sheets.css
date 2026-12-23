@@ -583,9 +583,18 @@
 :root[data-ui="poster"] #arena-overlay#arena-overlay .rw-tile.has-burst {
   border-color: var(--ui-line);
 }
+/* On the narrowest phones the news closes its letters up, clear of its
+   label: ¡SUBES! touched TEMPORADA. */
+@media (max-height: 500px) and (max-width: 700px) {
+  :root[data-ui="poster"] #arena-overlay#arena-overlay .rw-burst {
+    letter-spacing: 0.04em;
+  }
+}
 /* Each reward in its resource's colour (docs/ui-themes.md, "Colour that
    means something"; the colour standard's leftover from slice C):
    - Coins are gold, the look's colour for coins: their mark and amount.
+   - XP's mark is the time-and-XP blue, as the XP gained is (screens.css).
+   - Rank is your rank's own colour, as its name is.
    - Mastery is its tier's colour (Bronze, Silver, Gold, Crystal) and the
      Season the season's own (SEASON_THEMES), each on a mark: the tile's
      icon and its news block (BRONZE, TIER UP), with ink words on it. The
@@ -598,6 +607,12 @@
   .rw-tile[data-rw="coins"]
   :is(.rw-icon, .rw-icon svg, .rw-value) {
   color: var(--gold);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay
+  .rw-tile[data-rw="xp"]
+  :is(.rw-icon, .rw-icon svg) {
+  color: var(--tx-time);
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay
@@ -783,11 +798,4 @@
   > .ui-coin {
   width: 30px;
   height: 30px;
-}
-:root[data-ui="poster"] .journey-prize.is-title b {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  white-space: normal;
 }

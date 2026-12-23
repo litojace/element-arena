@@ -130,6 +130,12 @@ export function createStoryService(
         "Clear the stages before this one first.",
         `story stage ${found.stage.id}: not open in the player's progress`,
       );
+    if (encore && found.stage.encore === null)
+      throw new AccountError(
+        409,
+        "This stage has no Encore.",
+        `story stage ${found.stage.id}: an Encore it doesn't have`,
+      );
     if (encore && stageStars(progress, found.stage.id) !== ALL_STARS)
       throw new AccountError(
         409,

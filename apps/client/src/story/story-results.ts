@@ -252,7 +252,7 @@ export function storyResultsMarkup(
     ? `<ul class="story-goals">${found.stage.goals
         .map(
           (goal, i) =>
-            `<li class="${lit(i) ? "is-met" : ""}"${lit(i) ? ` data-goal="${i}" data-rw="story-goal-${i}"` : ""}>${lit(i) ? '<b class="story-goal-glow" aria-hidden="true"></b>' : ""}<i class="story-goal-star" aria-hidden="true">${STAR}${lit(i) ? WON_STAR : ""}</i><span class="story-goal-words">${esc(goalText(goal))}</span>${(added >> i) & 1 ? tag(t("story.result.new"), "new") : ""}</li>`,
+            `<li class="${lit(i) ? "is-met" : ""}"${lit(i) ? ` data-goal="${i}" data-rw="story-goal-${i}"` : ""}>${lit(i) ? '<b class="story-goal-glow" aria-hidden="true"></b>' : ""}<i class="story-goal-star" aria-hidden="true">${STAR}${lit(i) ? WON_STAR : ""}</i><span class="story-goal-words">${esc(goalText(goal, found.stage))}</span>${(added >> i) & 1 ? tag(t("story.result.new"), "new") : ""}</li>`,
         )
         .join("")}</ul>`
     : "";

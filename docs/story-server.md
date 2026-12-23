@@ -65,6 +65,12 @@ Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`
 ([story-trail.md](story-trail.md)). Regions, Keepers and notes on the world
 map are there for every chapter already.
+The trail's pictures are painted by a script
+(`npx playwright test --config scripts/trail-paint/playwright.config.ts`,
+about 12 s); one hash over every chapter's rows guards them
+(`painted/inputs.json`). Two chapters built side by side conflict there:
+after merging main in, run the script again and commit what it writes,
+never pick a side by hand.
 
 What a Keeper's file may use: the raid's own moves (`RaidStoryContext`,
 `apps/server/src/raid-story.ts`) and the allies' walking and speaking
@@ -76,6 +82,127 @@ two chapters share a key or words, or a line isn't used.
 `createStoryKeeperDemo(serial, "c<n>-t8")`
 (`tests/visual/harness/story-keeper-demo.ts`) plays its stage in a visual
 spec.
+
+## Rules and star goals a row can use
+
+A chapter's stages are rows; the rooms and the counting are here already.
+What a row can ask for beyond chapter 1's (chapters 2–7 need them:
+docs/story/08-missing-rules.md on `claude/story-design`):
+
+| In the row                                | What the room does                                                                                                                                 |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allies` on a `waves` or `elite` stage    | The ally fights the Spire's floor beside you. The floor stays a solo player's: its Echoes, clock and strength; the ally stands up again on its own |
+| a `mutator` on a `waves` or `elite` stage | `turbo`, `glass`, `orbs` and `speed` (`SPIRE_ROOM_MUTATORS`). Any other does nothing there, so the plan refuses it                                 |
+| `rush` on a match stage                   | The bots play Orb Rush: they split the loose gems, leave you the ones you are nearer to, and carry home at two (`story/objective-hints.ts`)        |
+| `crown-chase` on `sky-terrace`            | The Conductor Ring's hill path (`RING_HILL_PATH`)                                                                                                  |
+| `encore: null`                            | The stage has no Encore, and asking for one is refused                                                                                             |
+| a foe's `champion: "you"`                 | The champion the player picked, in its default look                                                                                                |
+| a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal    |
+
+The star goals are in `star-goals.ts`, one doc line each. A goal the stage
+could never count (`answer-borrowed` with a captain whose move has no
+answer, `bank-gems` without Orb Rush, a misspelt skill) is refused by the
+catalog's check (`goal-fit.ts`). Things to know when choosing one:
+
+- `hazard-hits` and `hazard-on-enemy` count the court's own hazards
+  (Lily Marsh's ponds, rails, burners) as well as an arcade event's.
+- `inRound` goals are met in a round you **win**; `bank-gems` in any one
+  round.
+- `kos-within` counts foes knocked out by anyone on your side.
+- `pillars`, `keeper-feat` and `answer-borrowed` say themselves in the
+  Keeper's or the move's own words, in all six languages: no line to add.
+- A chapter's no-ultimate stage can have its own line on the hushed
+  button: `story.rule.noUltimate.c<n>` in its language files.
+
+Try a stage before writing its art:
+`npx tsx scripts/balance/story-stages.ts` plays the catalog's rows with a
+bot in the player's seat and prints wins, time and stars
+(`STORY_STAGE_OVERRIDE` to try other numbers). Tests of a rule open a room
+from a row with `openStage` (`tests/helpers/story-room.ts`).
+
+Not built yet: the finale's own rooms.
+
+### A stage's own opening
+
+Whoever skipped a stage's comic, or comes back to the stage another day,
+hears a few of its lines in the room before the clock starts. A row of
+`STAGE_OPENINGS` (`apps/client/src/story/openings/openings.ts`) names the
+comic it stands for, its lines (who speaks, and the comic's own key: no
+second script) and the player's one reply, if any. It is said once each
+time the game is opened, not before every try, and never to a player who
+just read the comic to its end (`opening-heard.ts`). The room's clock waits
+for "ready" already, so the server has no part in it: every briefing's
+button says it through `sayReady` (`battle/say-ready.ts`).
+
+### Someone to keep alive
+
+`rules: [{ kind: "escort", body: "mortar" }]` on a `waves` or `elite` stage
+puts someone on the player's side who is not a champion: chapter 4's mortar
+or the finale's Fawnfare. What each is, its health, whose Echoes go for it
+and how it moves, is a row of `STORY_ESCORTS` (`story/escort.ts`); the room
+is `story-spire.ts` and `StoryEscort` (`apps/server/src/story/escort.ts`).
+
+- It is a `Fighter` with a `body`: no raider (`isRaider`), so the floor
+  stays a solo player's and it is in no party list. Nothing pushes, slows or
+  carries it, and an ally's heal reaches it.
+- `hunted` says which Echoes go for it, in the order they come
+  (`[true, false]`: every other one). The rest go for the player's side, and
+  only those: its bots' eyes are the room's (`botTargetWeight`), no other
+  room's bots change.
+- At no health the stage is lost, with its `lost` line if it has one. Once
+  the floor is won nothing can hurt it any more.
+- `escort-above` is its star: it never drops to that share or below.
+- The snapshot's `story.escort` (`EscortSnapshot`) names it, its whole
+  health, what it is doing (`step`: `stand`, `follow` or `calm`), the room's
+  time that began (`since`) and when it was last hit (`hitAt`); where it
+  stands and its health are its fighter's.
+- An escort with a scene of its own before the first wave has a row in
+  `ESCORT_OPENINGS` (`escort-openings.ts`). The scene moves it and adds to
+  the snapshot; no foe comes until it says `done`.
+
+### A Keeper's phase that can be lost
+
+`phaseInGoes(seats, plan)` (`apps/server/src/story/keepers/phase-goes.ts`)
+is what the phases of chapters 2–7 share. A chapter writes the go: what the
+player does, and what wins or loses it.
+
+```ts
+export const nobodyLeaves = (seats: KeeperSeats) =>
+  phaseInGoes(seats, {
+    at: 0.05, // the boss's health when it starts, and stays
+    of: 9, // what the count on the boss bar goes to
+    opens: STORY_LINES.c2PhaseOpens,
+    again: [STORY_LINES.c2PhaseAgain],
+    go: (ctx) => {
+      // Made fresh each time: a go keeps its own state here.
+      let freed = 0;
+      return {
+        step(ctx, dt) {
+          // ctx.count(++freed); then ctx.lose(), or ctx.finish(true) to win.
+        },
+      };
+    },
+  });
+```
+
+- `ctx.lose()` says the next `again` line (the last one repeats) and the
+  next go starts a second later, from the phase's beginning. Each go starts
+  with no warnings left, everyone standing and out of the walls, its count
+  at 0. The goes lost are the stage's `first-try` goal.
+- `ctx.eased` is true after three lost goes (`easesAfter`, or `"never"`):
+  play the easier numbers. `seats.encore` is the Encore: play the harder.
+- The player's health stops at 1 while the phase holds (`keepsUp`).
+- `ctx.cast(attack, target)` starts one of the boss's own attacks, `land()`
+  lands what is due and `clear()` stops them. The raid's own world (its
+  braziers, mirrors, storm fields) stands still while a phase holds.
+- With bots of its own on the court, a plan may say who they go for
+  (`targetWeight`) and what a hit is worth (`hitWorth`, before the allies'
+  half). Both are asked only while the phase holds.
+- The boss bar fills with the count ("4/9") in place of its health. A phase
+  without a count (chapter 1's) keeps the bar it had.
+
+A Keeper that needs something else on the court (a prison that drifts, a
+lantern to carry) keeps it in its own file.
 
 ## Progress and rewards (migration `20261218120000_story_progress.sql`)
 

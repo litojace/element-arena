@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, FIGHTER_IDS } from "@arena/shared";
+import { setLocale } from "../../apps/client/src/i18n";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   ALL_BUNDLES,
@@ -8,6 +9,7 @@ import {
   LOOK_ITEMS,
 } from "../../packages/shared/src/shop";
 import { REWARD_ITEMS, SEASON_THEMES } from "../../packages/shared/src/journey";
+import { RAID_REWARDS } from "../../packages/shared/src/raid";
 import { PET_SKIN_BY_ID, classicPetSkin } from "../../packages/shared/src/pets";
 import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
 import { TITLE_TIER_ROWS } from "../../packages/shared/src/title-tier";
@@ -72,6 +74,29 @@ describe("shop lines follow the shared data", () => {
       expect(en[`shop.season.${id}`], id).toBe(s.name);
   });
 
+  it("tells each season's aura, entrance and finale apart in every language", () => {
+    const ids = Object.keys(SEASON_THEMES).flatMap((theme) => [
+      `season-${theme}-aura`,
+      `season-${theme}-entrance`,
+      `season-${theme}-victory`,
+    ]);
+    for (const [lang, lines] of Object.entries(MESSAGES)) {
+      const texts = ids.map(
+        (id) => (lines as Record<string, string>)[rewardTextKey(id)],
+      );
+      expect(new Set(texts).size, `${lang}: ${texts}`).toBe(ids.length);
+    }
+  });
+
+  it("gives a season's piece with no line of its own its kind's", () => {
+    expect(rewardTextKey("season-aurora-frame")).toBe(
+      "shop.reward.season-frame.text",
+    );
+    expect(rewardTextKey("season-aurora-entrance")).toBe(
+      "shop.reward.season-aurora-entrance.text",
+    );
+  });
+
   it("names every weekly arcade", () => {
     for (const [id, a] of Object.entries(ARCADE_EVENTS))
       expect(en[`shop.arcade.${id}`], id).toBe(a.name);
@@ -101,6 +126,24 @@ describe("shop lines follow the shared data", () => {
       expect(titleName(`${CHARACTERS[id].name} Master`)).toBe(
         `${CHARACTERS[id].name} Master`,
       );
+  });
+
+  it("shows a renamed raid title by its raid name, in every language", async () => {
+    const names: Record<string, string> = {
+      Wingbreaker: "raid.reward.wingbreaker",
+      "Lone Phoenix": "raid.reward.lone-phoenix",
+    };
+    try {
+      for (const lang of Object.keys(MESSAGES) as (keyof typeof MESSAGES)[]) {
+        await setLocale(lang);
+        for (const [old, key] of Object.entries(names))
+          expect(titleName(old), `${lang} ${old}`).toBe(
+            (MESSAGES[lang] as Record<string, string>)[key],
+          );
+      }
+    } finally {
+      await setLocale("en");
+    }
   });
 
   it("gives every item a name and line by id, and every set a name", () => {
@@ -148,6 +191,22 @@ describe("shop lines follow the shared data", () => {
         !wanted.has(k) && k !== "shop.title.mastery" && k !== "shop.title.tier",
     );
     expect(stale).toEqual([]);
+  });
+
+  // The Wardrobe lists the sold and the earned auras together.
+  it("gives no two auras one name, in any language", () => {
+    const keys = (items: { id: string; slot: string }[], area: string) =>
+      items.filter((i) => i.slot === "aura").map((i) => `${area}.${i.id}`);
+    const auras = [
+      ...keys(LOOK_ITEMS, "shop.look"),
+      ...keys(REWARD_ITEMS, "shop.reward"),
+      ...keys(RAID_REWARDS, "raid.reward"),
+    ];
+    for (const [lang, lines] of Object.entries(MESSAGES)) {
+      const names = auras.map((k) => (lines as Record<string, string>)[k]);
+      const twice = auras.filter((_, i) => names.indexOf(names[i]) !== i);
+      expect(twice, lang).toEqual([]);
+    }
   });
 
   it("translates each language's every shop line", () => {

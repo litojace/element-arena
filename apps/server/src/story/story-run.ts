@@ -11,9 +11,11 @@ import {
   ULT_SLOT,
   maxHealth,
   type Fighter,
+  type GameEvent,
 } from "../../../../packages/shared/src/index.js";
 import { STORY_ALLY } from "../../../../packages/shared/src/story/allies.js";
 import {
+  freshDeeds,
   freshFightFacts,
   judgeStars,
   type StoryFightFacts,
@@ -22,7 +24,10 @@ import {
 import { storyEchoName } from "../../../../packages/shared/src/story/names.js";
 import type { StoryRunStatus } from "../../../../packages/shared/src/story/result.js";
 import type { StoryStageRecorded } from "../../../../packages/shared/src/story/rewards.js";
-import type { StoryRoomPlan } from "../../../../packages/shared/src/story/room-plan.js";
+import type {
+  StoryRoomPlan,
+  StorySnapshot,
+} from "../../../../packages/shared/src/story/room-plan.js";
 import type {
   StoryChapter,
   StoryStage,
@@ -30,6 +35,7 @@ import type {
 import { RaidArena } from "../raid.js";
 import type { Arena } from "../simulation.js";
 import { isSpireArena } from "../spire.js";
+import { DeedCounter } from "./story-deeds.js";
 
 /** Who fights a stage, and in which room. */
 export interface StoryRunStart {
@@ -54,6 +60,12 @@ export class StoryRun {
   readonly allyIds: string[] = [];
   /** The foes seated at the start (a Spire room's Echoes come with its waves). */
   readonly foeIds = new Set<string>();
+  /** The foes who are captains of a match room (story-captain.ts). */
+  readonly captainIds: string[] = [];
+  /** What the player themselves did (the room's own hooks count here too). */
+  readonly deeds = new DeedCounter();
+  /** What the room adds to the story's part of a snapshot (an escort). */
+  view?: () => Partial<StorySnapshot>;
   private lastEvent = 0;
   private lastPhase = "";
   private round: StoryRoundFacts | null = null;
@@ -83,7 +95,7 @@ export class StoryRun {
     const fought = phase === "playing" || this.lastPhase === "playing";
     // Rounds are a match room's; a raid or Spire room is one fight.
     if (phase === "playing" && !this.round && !(arena instanceof RaidArena))
-      this.round = this.newRound();
+      this.round = this.newRound(me);
     this.readEvents(arena, me);
     this.countWaves(arena);
     if (fought && this.round) {
@@ -103,7 +115,7 @@ export class StoryRun {
     if (phase === "finished") this.finish(arena, me);
   }
 
-  private newRound(): StoryRoundFacts {
+  private newRound(me: Fighter): StoryRoundFacts {
     return {
       won: false,
       healthLeft: 1,
@@ -113,6 +125,8 @@ export class StoryRun {
       onCircle: false,
       playerUltimates: 0,
       allyUltimates: this.allyIds.map(() => 0),
+      champion: me.character,
+      deeds: freshDeeds(),
     };
   }
 
@@ -124,18 +138,34 @@ export class StoryRun {
     return maxHealth(p.character, arena.mode, arena.players.length);
   }
 
-  /** Knockouts and landed ultimates, from the room's own events. */
+  /** What the tick's events say: the player's deeds, knockouts, landed ultimates. */
   private readEvents(arena: Arena, me: Fighter) {
     for (const e of arena.events) {
       if (e.id <= this.lastEvent) continue;
       this.lastEvent = e.id;
-      if (e.kind !== "hit" || !e.source) continue;
+      if (e.kind === "dash" && e.owner === me.id) this.deeds.dash();
+      if (e.kind === "burst" && e.abilityId === "gem-bank" && e.owner === me.id)
+        this.deeds.gemsBanked(e.value ?? 0);
+      if (e.kind !== "hit") continue;
+      if (!e.source) {
+        this.countHazard(e, me);
+        continue;
+      }
       const source = arena.players.find((p) => p.id === e.source);
       if (!source) continue;
       const target = arena.players.find((p) => p.id === e.target);
       const onFoe = !!target && arena.teamOf(target) !== arena.teamOf(me);
       if (e.ko && source.id === me.id && onFoe && this.round)
         this.round.kosByPlayer++;
+      if (e.ko && onFoe && arena.teamOf(source) === arena.teamOf(me))
+        this.facts.foeDowns.push(arena.time);
+      if (
+        target?.id === me.id &&
+        arena.teamOf(source) !== arena.teamOf(me) &&
+        e.abilityId &&
+        (e.value ?? 0) > 0
+      )
+        this.deeds.skillHit(e.abilityId);
 
       const ult = arena.kit(source).skills[ULT_SLOT]?.id;
       if (!ult || e.abilityId !== ult) continue;
@@ -151,6 +181,13 @@ export class StoryRun {
         if (i >= 0 && this.round) this.round.allyUltimates[i]++;
       }
     }
+  }
+
+  /** A hit nobody is credited with: the court's own hazard (Arena.stepArena). */
+  private countHazard(e: GameEvent, me: Fighter) {
+    if (!e.abilityId?.startsWith("hazard-") || !e.target) return;
+    if (e.target === me.id) this.facts.hazardHits++;
+    else if (this.foeIds.has(e.target)) this.facts.hazardOnFoes++;
   }
 
   /** A Spire room's waves: each from when it came to when its last Echo fell. */
@@ -210,6 +247,7 @@ export class StoryRun {
     const round = this.round!;
     const side = arena.teamOf(me);
     round.won = arena.roundWinnerTeam === side;
+    round.deeds = this.deeds.endRound();
     round.healthLeft = Math.max(0, me.hp) / this.full(arena, me);
     round.onCircle =
       round.won &&
@@ -232,12 +270,16 @@ export class StoryRun {
           arena.winnerTeam === arena.teamOf(me));
     f.seconds = Math.max(0.001, Math.round(arena.playTime * 1000) / 1000);
     f.ultimatesCast = me.stats.ults ?? 0;
+    f.deeds = this.deeds.stage;
     if (arena instanceof RaidArena) {
       // A Spire elite's only raid attack is the move it borrowed.
       f.borrowedHits = arena.attackHits[me.id] ?? 0;
-      // The Keeper's charges the player baited into a pillar (the allies
-      // bait their own: the star is the player's).
+      f.borrowedAnswers = arena.attackAnswers[me.id] ?? 0;
+      // The Keeper's signature move, as its raid counts it for each raider
+      // (the allies do their own: the star is the player's).
       f.pillars = arena.raid.contributions?.[me.id]?.pillars ?? 0;
+      f.keeperFeat = arena.feat();
+      f.phaseMisses = arena.raid.story?.tries ?? 0;
     }
     this.stars = judgeStars(this.start.stage.goals, f);
     this.status = f.won ? "won" : "lost";

@@ -49,7 +49,7 @@ const lines: Lines<typeof skills> = {
   // Tidefin
   "skills.role.tidefin": "Asesino ágil",
   "skills.bio.tidefin":
-    "Un ajolote duelista con faja de río. El luchador más rápido: pica, se escabulle, se regenera y remata.",
+    "Un ajolote duelista con banda de río. El luchador más rápido: pica, se escabulle, se regenera y remata.",
   "skills.name.tide-needle": "Aguja de Marea",
   "skills.text.tide-needle": "Un chorro de agua rápido.",
   "skills.name.gill-siphon": "Sifón Branquial",
@@ -192,7 +192,7 @@ const lines: Lines<typeof skills> = {
     "Corre 30% más rápido y conecta un cable al enemigo más cercano a donde apuntas por 2.5 segundos. Si se aleja mucho, el cable lo jala de vuelta y lo paraliza.",
   "skills.name.electromagnet": "Electroimán",
   "skills.text.electromagnet":
-    "Por 2 segundos, arrastra a todos los enemigos cercanos hacia ti y dales toques.",
+    "Por 2 segundos, arrastra a todos los enemigos cercanos hacia ti y dales descargas.",
   "skills.combo.coilemur": "Magnetizado",
   "skills.combo.coilemur.text":
     "Látigo Imán magnetiza. Pinza Estática sobre un objetivo Magnetizado estalla al instante, hace 35% más de daño y aturde.",
@@ -248,7 +248,7 @@ const lines: Lines<typeof skills> = {
     "Un martín pescador que concentra aura en un pico de cristal. El mayor alcance de la arena y el cuerpo más frágil.",
   "skills.name.aura-quill": "Pluma de Aura",
   "skills.text.aura-quill":
-    "Una pluma rápida y de largo alcance: hasta 50% más de daño entre más lejos vuela.",
+    "Una pluma rápida y de largo alcance: hasta 50% más de daño cuanto más lejos vuela.",
   "skills.name.pinning-quill": "Pluma Ancla",
   "skills.text.pinning-quill":
     "Una pluma pesada que amarra a su objetivo por 1.4 segundos: no puede alejarse mucho de donde recibió el golpe.",
@@ -347,7 +347,7 @@ const lines: Lines<typeof skills> = {
     "Desaparece por 2.5 segundos con un arranque de velocidad. Usar habilidades o recibir daño te revela; tu primer golpe después hace 30% más.",
   "skills.name.kraken-grasp": "Agarre Kraken",
   "skills.text.kraken-grasp":
-    "Agarra al enemigo de enfrente y aviéntalo hacia donde apuntas. Más daño contra una pared; los enemigos donde cae reciben la mitad.",
+    "Agarra al enemigo de enfrente y lánzalo hacia donde apuntas. Más daño contra una pared; los enemigos donde cae reciben la mitad.",
   "skills.combo.shadopus": "Entintado",
   "skills.combo.shadopus.text":
     "Chorro de Tinta entinta (y ciega) a los enemigos. Golpe de Tinta hace 40% más de daño a objetivos Entintados.",
@@ -382,7 +382,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.seed-spit": "Escupe una semilla dura.",
   "skills.name.seedling": "Brote",
   "skills.text.seedling":
-    "Planta una semilla donde apuntas (hasta 3). El primer enemigo que la pise recibe daño y queda Enraizado, más entre más haya crecido.",
+    "Planta una semilla donde apuntas (hasta 3). El primer enemigo que la pise recibe daño y queda Enraizado, más cuanto más haya crecido.",
   "skills.name.sloth-time": "Hora Perezosa",
   "skills.text.sloth-time":
     "Una burbuja donde apuntas por 3 segundos: los enemigos y sus disparos dentro van a un tercio de su velocidad.",
@@ -451,7 +451,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.tidefin-long-needle.text": "Aguja de Marea vuela 25% más lejos.",
   "skills.rite.tidefin-whitewater": "Aguas Bravas",
   "skills.rite.tidefin-whitewater.text":
-    "Impulso Fluvial avienta a un lado a los enemigos que atraviesa (un empuje fuerte) y hace 26 en vez de 20.",
+    "Impulso Fluvial lanza a un lado a los enemigos que atraviesa (un empuje fuerte) y hace 26 en vez de 20.",
   "skills.rite.tidefin-thirsty-gills": "Branquias Sedientas",
   "skills.rite.tidefin-thirsty-gills.text":
     "Sifón Branquial te devuelve todo el daño que hace en vez de la mitad.",

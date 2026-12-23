@@ -1,3 +1,4 @@
+import { sayReady } from "./battle/say-ready";
 import { setHudHidden, setHudMarkup } from "./hud-dom";
 import { drawBossBattleEffects } from "./boss-spell-art";
 import { resultXp } from "./adventure-ui";
@@ -369,7 +370,7 @@ export function renderRaidUI(
     ?.classList.toggle("is-urgent", state.remaining <= 5);
   bindRaidRiteDetails(overlay);
   const ready = overlay.querySelector<HTMLButtonElement>("#raid-instructions");
-  if (ready) ready.onclick = () => void request("instructions-ready");
+  if (ready) ready.onclick = () => void sayReady();
   for (const b of Array.from(
     overlay.querySelectorAll<HTMLButtonElement>("[data-raid-rite]"),
   ))
@@ -767,36 +768,12 @@ export function drawRaidArena(
     }
   if (r.closingRadius)
     g.lineStyle(6, 0xef6e7e, 0.7).strokeCircle(800, 450, r.closingRadius);
-  // Team signals over raiders' heads.
+  // "Stack on me": a ring on the ground, here. (Each signal's badge is over
+  // the raider's name plate: battle/raid-ping-badges.ts.)
   for (const ping of r.pings ?? []) {
+    if (ping.kind !== "stack" || ping.until <= state.time) continue;
     const p = state.players.find((q) => q.id === ping.playerId);
-    if (!p || ping.until <= state.time) continue;
-    const y = p.y - 112,
-      bob = reduced ? 0 : Math.sin(state.time * 6) * 3;
-    const color =
-      ping.kind === "stack"
-        ? 0xffd65b
-        : ping.kind === "revive"
-          ? 0x7dffb0
-          : 0xffa94d;
-    g.fillStyle(0x0c1b32, 0.92).fillCircle(p.x, y + bob, 18);
-    g.lineStyle(3, color, 1).strokeCircle(p.x, y + bob, 18);
-    if (ping.kind === "stack") {
-      g.lineStyle(3, color, 1)
-        .lineBetween(p.x, y + bob - 9, p.x, y + bob + 4)
-        .lineBetween(p.x - 6, y + bob - 2, p.x, y + bob + 4)
-        .lineBetween(p.x + 6, y + bob - 2, p.x, y + bob + 4)
-        .lineBetween(p.x - 9, y + bob + 9, p.x + 9, y + bob + 9);
-      // A ring on the ground: "here".
-      g.lineStyle(2, color, 0.7).strokeEllipse(p.x, p.y + 14, 90, 34);
-    } else if (ping.kind === "revive")
-      g.lineStyle(4, color, 1)
-        .lineBetween(p.x - 8, y + bob, p.x + 8, y + bob)
-        .lineBetween(p.x, y + bob - 8, p.x, y + bob + 8);
-    else {
-      g.lineStyle(2.5, color, 1).strokeCircle(p.x, y + bob, 8);
-      g.fillStyle(color, 1).fillCircle(p.x, y + bob, 3);
-    }
+    if (p) g.lineStyle(2, 0xffd65b, 0.7).strokeEllipse(p.x, p.y + 14, 90, 34);
   }
   // Single-bodied bosses draw on the boss layer; the twins and Gloomshade's
   // copies each get a layer of their own (their memory stays keyed on g).

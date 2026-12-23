@@ -3,7 +3,10 @@
 // stage played without ultimates (chapter 1's T2); a page reloaded in the
 // room keeps it, since every snapshot says so.
 import { describe, expect, it } from "vitest";
-import { storyNoUltimate } from "../../apps/client/src/story/story-rules";
+import {
+  noUltimateLine,
+  storyNoUltimate,
+} from "../../apps/client/src/story/story-rules";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import {
   storyRoomPlan,
@@ -34,5 +37,17 @@ describe("storyNoUltimate", () => {
     expect(storyNoUltimate(snapshotOf("c1-t1"))).toBe(false);
     expect(storyNoUltimate({})).toBe(false);
     expect(storyNoUltimate(undefined)).toBe(false);
+  });
+});
+
+describe("noUltimateLine", () => {
+  it("is the chapter's own line, or the plain rule where it has none", () => {
+    expect(noUltimateLine(snapshotOf("c1-t2"))).toBe(
+      "No ultimates here. Shh, don't wake the mountain.",
+    );
+    // A chapter this build has no line for: never chapter 1's joke.
+    expect(noUltimateLine({ story: { stageId: "c9-t1", encore: false } })).toBe(
+      "No ultimates here.",
+    );
   });
 });

@@ -460,3 +460,29 @@ it("changes nothing an older app's player card reads", async () => {
   };
   expect(await cardOf(true)).toEqual(await cardOf(false));
 });
+
+it("never opens an Encore of a stage that has none, three stars or not", async () => {
+  const [c1] = STORY_CHAPTERS;
+  const stages = c1.stages.map((stage) =>
+    stage.id === "c1-t1" ? { ...stage, encore: null } : stage,
+  );
+  const s = await start(
+    { enabled: true, released: ["c1"], catalog: [{ ...c1, stages }] },
+    {
+      stages: [
+        { id: "c1-t1", stars: 7, bestSeconds: 60, clears: 3, encore: false },
+      ],
+      claims: ["stage:c1-t1"],
+    },
+  );
+  const { story } = s.server;
+  const { id } = s.account;
+  await expect(story.stageToStart(id, "c1-t1", 1, true)).rejects.toThrow(
+    /has no Encore/,
+  );
+  await expect(
+    story.recordStage({ ...won(id, "c1-t1"), encore: true }),
+  ).rejects.toThrow(/has no Encore/);
+  expect(s.receipts).toEqual([]);
+  expect((await story.stageToStart(id, "c1-t1", 1)).stage.id).toBe("c1-t1");
+});

@@ -4,7 +4,6 @@ import {
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import { entranceLoopSeconds } from "../../apps/client/src/skins/entrance-loop";
-import { rigEntrance } from "../../apps/client/src/skins/rig-piece-fx";
 import type { FxParticle } from "../../apps/client/src/skins/skin-fx";
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
@@ -30,9 +29,7 @@ function longestLife(id: string, bursts = 20) {
   const measure = (p: FxParticle) => {
     longest = Math.max(longest, p.life);
   };
-  for (let i = 0; i < bursts; i++)
-    if (!playCollectionEntrance(measure, id, 0, 0, 1))
-      rigEntrance(measure, id, 0, 0);
+  for (let i = 0; i < bursts; i++) playCollectionEntrance(measure, id, 0, 0, 1);
   return longest;
 }
 

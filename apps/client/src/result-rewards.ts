@@ -38,7 +38,7 @@ import {
 import { esc } from "./ui/components";
 import { menuIcon, type IconName } from "./menu-icons";
 import type { RevealItem } from "./reward-reveal";
-import { unlocksBetween } from "./feature-unlocks";
+import { unlockName, unlocksBetween } from "./feature-unlocks";
 import { xpAward, type XpAward } from "./adventure-ui";
 import { t, translated } from "./i18n";
 import { milestoneWords, rewardName } from "./cosmetic-names";
@@ -93,7 +93,7 @@ interface Tile {
   burst?: string;
   tone?: "up" | "down";
   /** The resource's own colour, for its mark (a CSS colour): the season's,
-   * a mastery tier's. The tile carries it as --rw-mark (has-mark). */
+   * a mastery tier's, your rank's. The tile carries it as --rw-mark (has-mark). */
   mark?: string;
 }
 const tile = (t: Tile, i: number) =>
@@ -198,6 +198,7 @@ export function rankTile(r: Rating): Tile | null {
               ? t("results.rank.burst.up")
               : undefined,
     tone: delta >= 0 ? "up" : "down",
+    mark: r.placementLeft ? undefined : rankColor(r.rank),
   };
 }
 /** The season tile: tiers are 800 XP each (or the season's own rules). */
@@ -333,7 +334,7 @@ export function levelUpLine(a: XpAward) {
   const milestones = LEVEL_MILESTONES.filter(
     (m) => m.level > a.before && m.level <= a.after,
   ).flatMap((m) => milestoneWords(m, false));
-  const opened = unlocksBetween(a.before, a.after).map((u) => u.name);
+  const opened = unlocksBetween(a.before, a.after).map(unlockName);
   const parts = [
     t("results.coins.gain", { n: levelUpCoins(a.before, a.after) }),
     ...milestones,

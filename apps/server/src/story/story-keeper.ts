@@ -14,6 +14,10 @@
  * The ally rule's other half (picked a third as often, half damage, the
  * dizzy spell) is every story room's (story-arena.ts, story-run.ts).
  */
+import type {
+  Ability,
+  Fighter,
+} from "../../../../packages/shared/src/index.js";
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster.js";
 import { STORY_KEEPER } from "../../../../packages/shared/src/story/allies.js";
 import type { StoryRoomPlan } from "../../../../packages/shared/src/story/room-plan.js";
@@ -28,7 +32,29 @@ export const keeperBuilt = (plan: StoryRoomPlan) =>
   !!plan.boss && !!STORY_KEEPERS[plan.boss];
 
 const rooms = new Map<RaidBossId, ReturnType<typeof keeperClass>>();
-const keeperClass = (boss: RaidBossId) => storyRoom(RAID_ROOMS[boss]);
+/** A boss's room, as every one of them is: a raid. */
+const raidRoom = (boss: RaidBossId) => RAID_ROOMS[boss] as typeof RaidArena;
+const keeperClass = (boss: RaidBossId) =>
+  class StoryKeeperArena extends storyRoom(raidRoom(boss)) {
+    /** The Keeper's phase, while it holds the fight. */
+    private get holding() {
+      return this.raid.story?.holding ? this.storyPhase : undefined;
+    }
+    override botTargetWeight(p: Fighter, by?: Fighter) {
+      return (
+        this.holding?.targetWeight?.(p, by) ?? super.botTargetWeight(p, by)
+      );
+    }
+    override damage(
+      target: Fighter,
+      amount: number,
+      owner: string,
+      ability?: Ability,
+    ) {
+      const worth = this.holding?.hitWorth?.(target, amount, owner) ?? amount;
+      super.damage(target, worth, owner, ability);
+    }
+  };
 /** The story room class over a Keeper's raid (one per Keeper, made once). */
 export function storyKeeperRoom(boss: RaidBossId) {
   let room = rooms.get(boss);

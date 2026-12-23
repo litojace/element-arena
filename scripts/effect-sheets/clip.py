@@ -7,8 +7,9 @@
 Each part plays its two films side by side at a phone's own size, with the
 game's sound of the newer one (audio.wav in its folder, from
 scripts/pvp-video/audio.spec.ts). --slow then plays a pair at a third of the
-speed, closer and without sound (once for each time it is given). A part may
-name one film only.
+speed, closer and without sound (once for each time it is given); --close
+plays it closer at full speed. A part may name one film only. --insert 2.5 adds
+that much closer a look, which follows the fighter, in each side's corner.
 """
 import argparse, json, subprocess, tempfile
 from pathlib import Path
@@ -16,6 +17,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 FPS = 30
 PANEL = (844, 700)  # one side, in the film's own pixels (a phone at 2x)
+INSERT = (660, 380)  # the closer look, in the panel's upper left
+EDGE = 3
 BAR = 56
 SLOW = 3
 INK, CREAM, GOLD = (24, 18, 16), (255, 246, 226), (255, 194, 61)
@@ -28,30 +31,44 @@ def font(size):
     return ImageFont.load_default()
 
 
-def panel(film, i, zoom, shift):
-    """Frame i of a film, cropped round its fighter and scaled by zoom."""
+def around(im, at, size, zoom, shift, low, over=False):
+    """The film's picture round its fighter: `size` pixels big, scaled by
+    zoom, the fighter `low` of the way down; `over` keeps them there past the
+    film's top edge too (dark above it)."""
+    w, h = size[0] / zoom, size[1] / zoom
+    x = at["x"] * 2 + shift[0] - w / 2
+    y = at["y"] * 2 + shift[1] - h * low
+    x = max(0, min(im.width - w, x))
+    y = min(im.height - h, y if over else max(0, y))
+    out = im.crop(tuple(round(v) for v in (x, y, x + w, y + h)))
+    return out if zoom == 1 else out.resize(size, Image.LANCZOS)
+
+
+def panel(film, i, zoom, shift, insert):
+    """Frame i of a film round its fighter, and closer in an insert above it."""
     frames = sorted((film / "frames").glob("*.png"))
     i = min(i, len(frames) - 1)
     im = Image.open(frames[i]).convert("RGB")
     at = json.loads((film / "places.json").read_text())[i]
-    w, h = PANEL[0] / zoom, PANEL[1] / zoom
-    x = at["x"] * 2 + shift[0] - w / 2
-    y = at["y"] * 2 + shift[1] - h * 0.6
-    x = max(0, min(im.width - w, x))
-    y = max(0, min(im.height - h, y))
-    box = tuple(round(v) for v in (x, y, x + w, y + h))
-    out = im.crop(box)
-    return out if zoom == 1 else out.resize(PANEL, Image.LANCZOS)
+    if not insert:
+        return around(im, at, PANEL, zoom, shift, 0.6)
+    # Never under the insert, however high on the screen they stand.
+    out = around(im, at, PANEL, zoom, shift, 0.8, over=True)
+    ImageDraw.Draw(out).rectangle(
+        (12 - EDGE, 12 - EDGE, 11 + INSERT[0] + EDGE, 11 + INSERT[1] + EDGE), CREAM
+    )
+    out.paste(around(im, at, INSERT, insert, shift, 0.68), (12, 12))
+    return out
 
 
-def write(out_dir, n, films, i, title, zoom, shift):
+def write(out_dir, n, films, i, title, zoom, shift, insert):
     page = Image.new("RGB", (PANEL[0] * 2 + 8, PANEL[1] + BAR), INK)
     draw = ImageDraw.Draw(page)
     for side, (film, word) in enumerate(zip(films, ("BEFORE", "AFTER"))):
         x = side * (PANEL[0] + 8)
         if film is None:
             continue
-        page.paste(panel(film, i, zoom, shift), (x, BAR))
+        page.paste(panel(film, i, zoom, shift, insert), (x, BAR))
         draw.text((x + 16, 12), word, font=font(28), fill=(CREAM, GOLD)[side])
         draw.text((x + PANEL[0] - 16, 16), title, font=font(22), fill=CREAM, anchor="ra")
     page.save(out_dir / f"{n:05d}.png", compress_level=1)
@@ -66,11 +83,14 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--part", action="append", default=[], help="title=before,after")
     ap.add_argument("--slow", action="append", default=[], help="title=before,after")
-    ap.add_argument("--zoom", type=float, default=1.7, help="of the slow repeat")
+    ap.add_argument("--close", action="append", default=[], help="title=before,after")
+    ap.add_argument("--zoom", type=float, default=1.7, help="of --slow and --close")
+    ap.add_argument("--insert", type=float, default=0, help="how close the parts' insert is; 0 for none")
     ap.add_argument("--shift", default="0,0", help="the crop's move, film pixels")
     a = ap.parse_args()
     shift = [float(v) for v in a.shift.split(",")]
     parts = [(*p.rsplit("=", 1), 1, 1) for p in a.part]
+    parts += [(*p.rsplit("=", 1), 1, a.zoom) for p in a.close]
     parts += [(*p.rsplit("=", 1), SLOW, a.zoom) for p in a.slow]
     n, sounds = 0, []
     with tempfile.TemporaryDirectory(dir=a.out.parent) as tmp:
@@ -79,10 +99,10 @@ def main():
             films = films_of(films)
             newest = [f for f in films if f][-1]
             length = len(list((newest / "frames").glob("*.png")))
-            if slow == 1 and (newest / "audio.wav").exists():
+            if slow == zoom == 1 and (newest / "audio.wav").exists():
                 sounds.append((newest / "audio.wav", n / FPS, length / FPS))
             for i in range(length * slow):
-                write(tmp, n, films, i // slow, title, zoom, shift)
+                write(tmp, n, films, i // slow, title, zoom, shift, a.insert if slow == zoom == 1 else 0)
                 n += 1
         seconds = n / FPS
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(tmp / "%05d.png")]

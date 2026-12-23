@@ -60,6 +60,16 @@
   :is(.spire-held, .spire-held > .ui-kicker) {
   color: var(--ink);
 }
+/* A conquered zone's trophy: ink too, beside its words (it was cream). */
+:root[data-ui="poster"] #arena-overlay .spire-conquered {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root[data-ui="poster"] #arena-overlay .spire-conquered > svg {
+  flex: none;
+  color: var(--ink);
+}
 :root[data-ui="poster"] #arena-overlay .spire-stack {
   border-radius: 0;
   background: var(--ink-3);
