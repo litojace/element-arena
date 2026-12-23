@@ -30,7 +30,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.email.placeholder": "アドレス",
   "welcome.auth.password": "パスワード",
   "welcome.auth.newPassword": "新しいパスワード",
-  "welcome.auth.password.placeholder": "8文字以上",
+  "welcome.auth.password.placeholder": "8字〜",
   "welcome.auth.confirmPassword": "パスワード確認",
   "welcome.auth.confirmPassword.placeholder": "再入力",
   "welcome.auth.showPassword": "パスワードを表示",

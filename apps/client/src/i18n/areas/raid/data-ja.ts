@@ -673,7 +673,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.rainbow-fan.description":
     "虹色クリスタルのかけらの扇が背中に咲く",
   "raid.reward.rainbow-fan.goal":
-    "偉業：1回の挑戦で、光が差してから8秒以内にシールドを3回砕く",
+    "偉業：光が差して8秒以内のシールド破壊を1回の挑戦で3回",
   "raid.reward.sunbeam-sprint": "サンビームスプリント",
   "raid.reward.lone-sun": "孤高の太陽",
   "raid.reward.lightkeeper": "光の番人",

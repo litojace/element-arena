@@ -69,7 +69,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.blocked.party": "{n}人パーティーが必要",
   "hub.modes.blocked.level": "Lv {n}で解放",
   "hub.modes.roulette.search": "ルーレットの相手を探す",
-  "hub.rooms.title": "部屋一覧",
+  "hub.rooms.title": "部屋",
   "hub.rooms.refresh": "更新",
   "hub.rooms.seats": "{size}席中{n}席うまってる",
   "hub.rooms.state.playing": "試合中",
