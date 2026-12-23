@@ -79,13 +79,26 @@ it("finish() cuts short a wait for an idle moment already under way", async () =
   queue.add(job("a", log));
   await vi.advanceTimersByTimeAsync(QUIET_MS + 100);
   expect(log).toEqual([]);
-  expect(queue.hurrying()).toBe(false);
   const done = queue.finish();
-  expect(queue.hurrying()).toBe(true);
   await vi.advanceTimersByTimeAsync(0);
   expect(log).toEqual(["a1", "a2"]);
   await done;
-  expect(queue.hurrying()).toBe(false);
+});
+
+it("onHurry() calls once finish() asks, at once while it does, never after it is taken back", async () => {
+  const log: string[] = [],
+    queue = createQuietQueue();
+  queue.onHurry(() => log.push("waiting"));
+  queue.onHurry(() => log.push("taken back"))();
+  queue.add(job("a", log));
+  expect(log).toEqual([]);
+  const done = queue.finish();
+  queue.onHurry(() => log.push("late"));
+  expect(log.slice(0, 2)).toEqual(["waiting", "late"]);
+  await vi.advanceTimersByTimeAsync(60);
+  await done;
+  queue.onHurry(() => log.push("next time"));
+  expect(log).toEqual(["waiting", "late", "a1", "a2"]);
 });
 
 it("goes on with the next job when one fails, and says which", async () => {

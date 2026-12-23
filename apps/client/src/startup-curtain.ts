@@ -108,6 +108,9 @@ export async function sceneSettled(limit = SCENE_SETTLE_MS) {
   const end = performance.now() + limit;
   const until = (job: Promise<unknown>) =>
     Promise.race([job, sleep(Math.max(0, end - performance.now()))]);
+  // Started now, waited for below: it needs neither the fonts nor the
+  // pictures, and they are mostly waiting.
+  void stillCosmeticsReady();
   await until(document.fonts?.ready ?? Promise.resolve());
   // One layout read, once, at startup (never during a battle).
   const shown = Array.from(

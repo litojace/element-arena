@@ -147,6 +147,23 @@ test("it is on a phone too busy starting to be idle", async ({ page }) => {
   expect(await wornAsCurtainLifts(page)).toEqual({ pictures: 2, painted: 2 });
 });
 
+test("both pictures are made ready at the same time, before the curtain gives up", async ({
+  page,
+}) => {
+  // Decoding is most of a picture's wait on a slow phone. One after the
+  // other, two this slow outlast the curtain (SCENE_SETTLE_MS, 2.5 s).
+  await page.addInitScript(() => {
+    const DECODE_MS = 1_400;
+    const { decode } = HTMLImageElement.prototype;
+    HTMLImageElement.prototype.decode = async function () {
+      if (this.src.startsWith("blob:"))
+        await new Promise((r) => setTimeout(r, DECODE_MS));
+      return decode.call(this);
+    };
+  });
+  expect(await wornAsCurtainLifts(page)).toEqual({ pictures: 2, painted: 2 });
+});
+
 test("swiping through the fighters at Low paints nothing until you stop", async ({
   page,
 }) => {

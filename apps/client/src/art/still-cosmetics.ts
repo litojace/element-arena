@@ -4,6 +4,7 @@ import {
   paintStillCosmetics,
   type StillWearer,
 } from "./still-cosmetics-paint";
+import { canvasPng } from "./canvas-png";
 import { decodedPicture } from "./decoded-picture";
 import { createQuietQueue } from "./quiet-queue";
 
@@ -117,31 +118,21 @@ function* paint(
   if (!behind || !front) return;
   yield* paintStillCosmetics(behind, front, wearer);
   yield;
-  yield encode(behind).then((blob) => show(pictures, "behind", blob));
-  yield encode(front).then((blob) => show(pictures, "front", blob));
+  // The browser decodes both at the same time: one after the other, each
+  // held the loading curtain a quarter of a second on a slow phone.
+  const first = encode(behind).then((blob) => show(pictures, "behind", blob));
+  yield;
+  const second = encode(front).then((blob) => show(pictures, "front", blob));
+  yield Promise.all([first, second]).then(() => {});
 }
 
 /** What `ctx` holds as a picture; null when that is nothing (a trail that
  *  shows only walking), so no empty picture is kept in memory. */
-function encode(ctx: CanvasRenderingContext2D) {
+function encode(ctx: CanvasRenderingContext2D): Promise<Blob | null> {
   const { width, height } = ctx.canvas;
   const { data } = ctx.getImageData(0, 0, width, height);
-  return new Promise<Blob | null>((done) => {
-    if (new Uint32Array(data.buffer).every((pixel) => pixel === 0)) done(null);
-    else if (queue.hurrying()) done(encodedNow(ctx.canvas));
-    else ctx.canvas.toBlob(done);
-  });
-}
-
-/** The canvas as a PNG at once, holding the page up. `toBlob` leaves the
- *  page smooth, but took seconds a picture while the game was starting: only
- *  for behind the loading curtain, where nothing can be seen to stop. */
-function encodedNow(canvas: HTMLCanvasElement) {
-  const url = canvas.toDataURL("image/png");
-  const bytes = atob(url.slice(url.indexOf(",") + 1));
-  return new Blob([Uint8Array.from(bytes, (c) => c.charCodeAt(0))], {
-    type: "image/png",
-  });
+  const empty = new Uint32Array(data.buffer).every((pixel) => pixel === 0);
+  return empty ? Promise.resolve(null) : canvasPng(ctx.canvas, queue.onHurry);
 }
 
 /** A picture is ready: every stage waiting for it shows it, once the browser
