@@ -46,7 +46,7 @@ const lines: Lines<typeof settings> = {
     "Agrega el juego a tu pantalla de inicio para jugar sin las barras del navegador.",
   "settings.fullscreen.how": "Cómo",
   "settings.fullscreen.unavailable":
-    "Ni modo: este navegador no tiene pantalla completa.",
+    "Este navegador no tiene pantalla completa.",
   "settings.install": "Pantalla de inicio",
   "settings.install.note":
     "Agrega el juego: se abre como app, en pantalla completa.",
