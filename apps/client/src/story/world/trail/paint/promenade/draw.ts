@@ -10,7 +10,10 @@ import {
   type Ctx,
   type RGB,
 } from "../../../../comic/scenery/paint/brush";
-import { glasshouse } from "../../../../comic/scenery/paint/promenade-glass";
+import {
+  glasshouse,
+  homeLight,
+} from "../../../../comic/scenery/paint/promenade-glass";
 import {
   ionicColumn,
   marbleBlock,
@@ -41,7 +44,7 @@ import { drawComic } from "../comic-prop";
 import type { Stand } from "../stand";
 import { lancersCourt } from "./court";
 import { westGate } from "./gate";
-import { hallFront } from "./hall";
+import { hallAglow, hallFront } from "./hall";
 import { trailPalm } from "./palm";
 import {
   ART_BOXES,
@@ -72,7 +75,8 @@ const house = (curtain: RGB, seed: number) => (c: Ctx, s: Stand) => {
     c.translate(ART_BOXES.peachGlasshouse.w, 0);
     c.scale(-1, 1);
   }
-  glasshouse(c, v, {
+  // Shut against the Glare; on an evening its curtains are open.
+  const home = glasshouse(c, v, {
     side: 1,
     x,
     deep,
@@ -82,8 +86,9 @@ const house = (curtain: RGB, seed: number) => (c: Ctx, s: Stand) => {
     roof: 190,
     curtain,
     seed,
-    open: false,
+    open: !!s.burner,
   });
+  if (s.burner?.on) homeLight(home, 1).shine(c);
 };
 
 /** A stretch of the long colonnade: columns, the beam and its gilt. */
@@ -173,7 +178,11 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, s: Stand) => void>> = {
   butterGlasshouse: house(PROM.curtains[1], 5),
   lilacGlasshouse: house(PROM.curtains[3], 3),
   giltLamp: (c, s) =>
-    lampPost(c, 1, clear, { side: 1, on: true, seed: s.seed }),
+    lampPost(c, 1, clear, {
+      side: 1,
+      on: s.burner?.on ?? true,
+      seed: s.seed,
+    }),
   palm: (c, s) => trailPalm(c, { side: s.flip ? -1 : 1, seed: s.seed }),
   cypress: pottedCypress,
   sunStall: (c) => stall(c, 1),
@@ -194,7 +203,10 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, s: Stand) => void>> = {
   topiary: (c, s) =>
     topiary(c, 1, clear, { shape: "balls", h: 400, side: 1, seed: s.seed }),
   lancersCourt: (c) => lancersCourt(c),
-  sunAtrium: (c) => hallFront(c),
+  sunAtrium: (c, s) => {
+    hallFront(c);
+    if (s.burner?.on) hallAglow(c);
+  },
 };
 
 /** Lamps whose light reaches past the room comic-prop.ts leaves. */

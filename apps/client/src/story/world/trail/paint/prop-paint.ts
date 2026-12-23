@@ -8,7 +8,7 @@
 import { castShade, type Ctx } from "../../../comic/scenery/paint/brush";
 import { HEIGHTS_DRAW } from "./heights/draw";
 import { PROMENADE_DRAW } from "./promenade/draw";
-import type { Stand } from "./stand";
+import type { Burner, Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
 import type { Placement } from "./trail-placement";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
@@ -20,13 +20,14 @@ const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...PROMENADE_DRAW,
 };
 
-const stand = (p: Placement): Stand => ({
+const stand = (p: Placement, burner?: Burner): Stand => ({
   x: p.x,
   y: p.y,
   k: p.k,
   seed: p.seed,
   haze: hazeAt(p.y),
   flip: p.flip,
+  burner,
 });
 
 /**
@@ -91,8 +92,12 @@ export function contactShadows(
   });
 }
 
-/** Every prop, farthest first. */
-export function paintProps(c: Ctx, placements: readonly Placement[]) {
+/** Every prop, farthest first, its lamps (if any) handed to `burner`. */
+export function paintProps(
+  c: Ctx,
+  placements: readonly Placement[],
+  burner?: Burner,
+) {
   for (const p of [...placements].sort((a, b) => a.y - b.y))
-    DRAW[p.kind](c, stand(p));
+    DRAW[p.kind](c, stand(p, burner));
 }

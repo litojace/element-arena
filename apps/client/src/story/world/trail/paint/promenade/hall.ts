@@ -134,6 +134,9 @@ function niche(c: Ctx, side: number, seed: number) {
   c.restore();
 }
 
+/** Where each wing's two windows stand from its middle. */
+const LANCETS = [-78, 78] as const;
+
 function wing(c: Ctx, way: number) {
   // The doors between the wings light each on its inner side.
   const side = -way;
@@ -145,8 +148,8 @@ function wing(c: Ctx, way: number) {
   block(FOOT - 4, WING.w + 12, FOOT - 6, 4, 91);
   block(0, WING.w, WING.h, 0, 81);
   block(0, WING.w + 8, 14, 3, 93);
-  lancet(c, -78, way > 0 ? 0 : 3);
-  lancet(c, 78, way > 0 ? 3 : 1);
+  lancet(c, LANCETS[0], way > 0 ? 0 : 3);
+  lancet(c, LANCETS[1], way > 0 ? 3 : 1);
   niche(c, side, 84 + way);
   // The hall's cornice: a beam with its row of blocks, gilt, a cap.
   block(-WING.h + 22, WING.w + 8, 22, 0, 101);
@@ -177,6 +180,27 @@ function link(c: Ctx, way: number) {
     outer - inner,
     WING.h + FOOT - 6,
   );
+}
+
+/** The room's lamps, through a door and through colored glass. */
+const INDOORS = { door: "#ffe2a0", glass: "rgba(255,200,104,0.28)" } as const;
+
+/** The hall with its own lamps lit: its glass, and between its doors. */
+export function hallAglow(c: Ctx) {
+  const { h } = ATRIUM.door;
+  c.fillStyle = INDOORS.glass;
+  for (const way of [-1, 1])
+    for (const x of LANCETS) {
+      opening(c, way * WING.x + x, -34, 40, 150);
+      c.fill();
+    }
+  // The round window over the doors (promenade-ends.ts, sunWindow).
+  c.beginPath();
+  c.arc(0, -h - 51, 124, Math.PI, 0);
+  c.closePath();
+  c.fill();
+  c.fillStyle = INDOORS.door;
+  c.fillRect(-20, -h, 40, h + 4);
 }
 
 /** The hall at the context's origin, its lowest step at FOOT. */

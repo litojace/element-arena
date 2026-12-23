@@ -22,6 +22,7 @@ import {
 import { PROM } from "../../../../comic/scenery/paint/promenade-palette";
 import { cypress } from "../../../../comic/scenery/paint/promenade-planting";
 import { HORIZON_Y, nearness } from "../trail-camera";
+import type { Burner } from "../stand";
 import { SHOWN_H, type TrailFrame } from "../trail-frame";
 import { edgesAt, LEAN } from "./way";
 
@@ -50,7 +51,11 @@ export function lawn(c: Ctx, w: number, haze: RGB) {
   });
 }
 
-/** One far glasshouse, its curtained wall and gable, `k` big. */
+/** What a far house's windows show with its lamps lit. */
+const HOME = ["rgba(255,214,130,0.92)", "rgba(240,158,82,0.86)"] as const;
+
+/** One far glasshouse, its curtained wall and gable, `k` big. Its windows
+ *  shine when `burner` lights them; here and there nobody is in. */
 function farHouse(
   c: Ctx,
   x: number,
@@ -58,6 +63,7 @@ function farHouse(
   k: number,
   i: number,
   air: (col: RGB) => RGB,
+  burner?: Burner,
 ) {
   const w = 96 * k,
     h = 26 * k,
@@ -95,13 +101,41 @@ function farHouse(
   ink(c, 1.1, 0.4);
   c.fillStyle = css(air(PROM.gold));
   c.fillRect(x - 3, y - h - 1.6, w + 6, 2.4);
+  if (hash01(i, 12) < 0.22) return;
+  burner?.light({
+    x: x + w / 2,
+    y: y - h / 2,
+    reach: 0,
+    power: 0.3,
+    halo: 60 * k,
+    pool: { x: x + w / 2, y: y + 4, rx: 74 * k, ry: 13 * k },
+    shine: (to) => {
+      const lit = to.createLinearGradient(0, y - h, 0, y);
+      HOME.forEach((col, at) => lit.addColorStop(at, col));
+      to.fillStyle = lit;
+      for (let p = 0; p < panes; p++)
+        to.fillRect(
+          x + (p * w) / panes + 1.8,
+          y - h + 1.6,
+          w / panes - 3.6,
+          h - 7 * k,
+        );
+      to.fillStyle = "rgba(255,206,120,0.4)";
+      trace(to, [
+        [x + 4, y - h - 2],
+        [x + w - 4, y - h - 2],
+        [x + w / 2, y - h - gable + 2.4],
+      ]);
+      to.fill();
+    },
+  });
 }
 
 /**
  * The town's far side: house after house joined by a low glass gallery,
  * cypresses standing behind it, the whole length of the trail.
  */
-export function townRow(c: Ctx, w: number, haze: RGB) {
+export function townRow(c: Ctx, w: number, haze: RGB, burner?: Burner) {
   const air = (col: RGB) => mix(col, haze, 0.46);
   const foot = LAWN_FROM + 3;
   const step = 212;
@@ -139,6 +173,7 @@ export function townRow(c: Ctx, w: number, haze: RGB) {
       1.02 + hash01(i, 10) * 0.2,
       i,
       air,
+      burner,
     );
   // The air thickens low over the far grass.
   const mist = c.createLinearGradient(0, foot - 30, 0, foot + 26);

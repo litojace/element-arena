@@ -4,6 +4,8 @@ import {
   freshStoryState,
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
+import { basketSpot } from "../../apps/client/src/story/world/trail/paint/promenade/basket";
+import { nearPier } from "../../apps/client/src/story/world/trail/paint/promenade/gate";
 import { edgesAt } from "../../apps/client/src/story/world/trail/paint/promenade/way";
 import {
   trailFrame,
@@ -29,6 +31,31 @@ describe("Prism Promenade's trail", () => {
       })
       .map((p) => `${frame.ids[p.stop]}'s ${p.kind} at ${Math.round(p.y)}`);
     expect(off).toEqual([]);
+  });
+
+  // It is the evening's own, not one of the scenes' items: nothing else keeps
+  // it off them.
+  it("stands the basket of sunglasses clear, on the paving", () => {
+    const { placements } = placeScenes(frame);
+    const { x, y, w } = basketSpot({ placements })!;
+    const { far, near } = edgesAt(bends, x);
+    expect(y).toBeGreaterThan(far);
+    expect(y).toBeLessThan(near);
+    const touching = placements
+      // The arch's box holds the road under it: only its near pier counts.
+      .map((p) => {
+        const [x0, x1] =
+          p.kind === "westGate" ? nearPier(p) : [p.box.x0, p.box.x1];
+        return { kind: p.kind, x0, x1, y: p.y };
+      })
+      .filter(
+        (p) => Math.abs(p.y - y) < 40 && x + w / 2 > p.x0 && x - w / 2 < p.x1,
+      );
+    expect(touching).toEqual([]);
+    for (const spot of frame.layout.spots) {
+      const [sx, sy] = toUnits(spot);
+      expect(Math.hypot(sx - x, sy - y)).toBeGreaterThan(70 + w / 2);
+    }
   });
 
   it("runs its paving on under every comic after the Keeper", () => {

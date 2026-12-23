@@ -33,8 +33,8 @@ export interface Lit {
   power: number;
 }
 
-const HY = TRAIL_H * TRAIL_HORIZON;
-const FOOT = HY + 90;
+export const HY = TRAIL_H * TRAIL_HORIZON;
+export const FOOT = HY + 90;
 
 type Light = readonly [number, number, number];
 /** What the night leaves of a color, and what a lamp adds. */
@@ -60,7 +60,7 @@ const glareAt = (x: number, [from, to]: Turn) => {
 };
 
 /** The mountains past the town: each summit's x, height and half width. */
-const RANGE: readonly Summit[] = [
+export const RANGE: readonly Summit[] = [
   [60, 96, 300],
   [390, 138, 330],
   [760, 104, 300],
@@ -105,7 +105,7 @@ function turningSky(c: Ctx) {
     ],
     { col: mix(PROM.nightLow, PROM.duskMid, 0.5), much: 0.3, seed: 23 },
   );
-  stars(c, { n: 330, to: HY * 0.9, seed: 39, a: 0.95 });
+  stars(c, STARS);
   const pw = c.canvas.width,
     ph = c.canvas.height,
     k = pw / FAR_W;
@@ -130,11 +130,14 @@ function turningSky(c: Ctx) {
   c.putImageData(data, 0, 0);
 }
 
+/** The night's stars, by the Glare hidden. */
+export const STARS = { n: 330, to: HY * 0.9, seed: 39, a: 0.95 } as const;
+
 /**
  * The clouds the Glare has washed out: none where it is night, each low in
  * a gap between two mountains, under the map's title.
  */
-const CLOUDS = [
+export const CLOUDS = [
   [1690, 214, 34],
   [2050, 206, 38],
   [2440, 212, 34],

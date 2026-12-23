@@ -45,8 +45,12 @@ export class Lamps<Group extends string> {
     private readonly c: Ctx,
     private readonly shining: ReadonlySet<Group>,
   ) {}
+  /** Whether a group burns now: for a painter that lights a sheet of its own. */
+  burns(group: Group) {
+    return this.shining.has(group);
+  }
   add(group: Group, ...lamps: Lamp[]) {
-    if (!this.shining.has(group)) return;
+    if (!this.burns(group)) return;
     for (const lamp of lamps) lamp.shine(this.c);
     this.lit.push(...lamps);
   }
