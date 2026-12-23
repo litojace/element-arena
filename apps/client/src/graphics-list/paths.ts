@@ -24,8 +24,11 @@ function roundTable(n: number) {
 
 /** Points Phaser gives an ellipse of any size. */
 const ELLIPSE_POINTS = 32;
-/** Screen pixels to a unit of the world at the sharpest: a big 2x monitor. */
-const MOST_SCALE = 3;
+/**
+ * Screen pixels to a unit of the world at the sharpest: 3.8 on a 2x tablet
+ * followed close (follow-camera.ts, focusZoom), 3.2 on a 2560 px 2x monitor.
+ */
+export const MOST_SCALE = 4;
 /** Points for an ellipse nobody chose a number for: fewer for a small one. */
 export const ellipsePoints = (width: number, height: number) =>
   Math.min(
