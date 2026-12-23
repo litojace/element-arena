@@ -1,9 +1,11 @@
 /**
  * The Shop's auras worn (README.md, "Auras"): in a match on COURT at three
  * moments, in the Lobby, on the Shop's stage and on its card. ONLY picks some;
- * SHOTS=match,lobby,shop,plaza picks where (the Plaza: seven players at once).
+ * SHOTS=match,lobby,shop,wardrobe,plaza picks where (the Plaza: seven players at
+ * once).
  * SHOTS=wearers: each of WEARERS (champion or champion:skin) in a match from
- * the front, the side and the back. PET=<pet skin> brings a pet to the Lobby.
+ * the front, the side and the back. CHAMPION and PET=<pet skin> pick
+ * who stands in the menus.
  */
 import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -107,7 +109,24 @@ if (SHOTS.includes("wearers"))
         await page.context().close();
       });
 
-for (const where of ["lobby", "shop"].filter((w) => SHOTS.includes(w)))
+/** How each menu is reached from the Lobby, with the aura `id` on its stage. */
+const MENUS: Record<string, (page: Page, id: string) => Promise<void>> = {
+  lobby: async () => {},
+  wardrobe: async (page) => {
+    await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
+    await page.click('[data-fit-slot="aura"]');
+  },
+  shop: async (page, id) => {
+    await page.click('.lobby-rail [data-lobby-action="shop"]');
+    await page.click("[data-ui-section=collections]");
+    const { collection } = LOOK_ITEMS.find((i) => i.id === id)!;
+    await page.click(`[data-fit-collection=${collection}]`);
+    await page.click(`.fit-room [data-ui-item="${id}"]`);
+  },
+};
+for (const [where, open] of Object.entries(MENUS).filter(([w]) =>
+  SHOTS.includes(w),
+))
   for (const id of auras)
     test(`${where}: ${id}`, async ({ browser }) => {
       const context = await browser.newContext({
@@ -123,14 +142,12 @@ for (const where of ["lobby", "shop"].filter((w) => SHOTS.includes(w)))
         loadout: { aura: id },
         ...(process.env.PET ? taking(process.env.PET) : {}),
       });
+      await page.addInitScript(
+        (id) => localStorage.setItem("arena-featured-fighter", id),
+        CHAMPION,
+      );
       await openLobby(page);
-      if (where === "shop") {
-        await page.click('.lobby-rail [data-lobby-action="shop"]');
-        await page.click("[data-ui-section=collections]");
-        const { collection } = LOOK_ITEMS.find((i) => i.id === id)!;
-        await page.click(`[data-fit-collection=${collection}]`);
-        await page.click(`.fit-room [data-ui-item="${id}"]`);
-      }
+      await open(page, id);
       await page.waitForTimeout(2500);
       await page.screenshot({
         path: join(OUT, `${where}__${id}__${VIEW.width}x${VIEW.height}.png`),
