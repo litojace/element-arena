@@ -29,9 +29,9 @@ const STANDS = 0.66;
 /** Its thickness at the root and at the tip: shares of the lane's half width. */
 const ROOT = 0.56,
   TIP = 0.3;
-/** On its face it is as thin as its everyday trunk, and swells this soon (px). */
-const FACE = 11,
-  SWELLS = 75;
+/** On its face it is as thick as its everyday trunk, and swells this soon (px). */
+const FACE = 15,
+  SWELLS = 55;
 /** From here on (a share of its length) its end curls. */
 const CURLS = 0.7;
 /** Where it leaves the floor for its face: the last of its length (px). */
@@ -101,7 +101,7 @@ export function trunkLine(
           FACE,
           lane.radius * mix(ROOT, TIP, smooth(s * 1.15)) * mix(1, 1.18, fallen),
           smooth(along / SWELLS),
-        ) * smooth(grown * 2),
+        ) * smooth(grown * 5),
     };
   });
 }
@@ -182,8 +182,8 @@ function paint(
     .fillCircle(tip.x - tip.r * 0.22, tip.y, tip.r * 0.13)
     .fillCircle(tip.x + tip.r * 0.22, tip.y, tip.r * 0.13);
 }
-/** Less of it than this, and its everyday trunk is there too. */
-const LENDS = 0.1;
+/** Less of it than this is no longer than its everyday trunk, which it is then. */
+const LENDS = 0.12;
 /** The trunk over its lane: out of its face, `grown` so far and `fallen` so far. */
 export function drawTrunk(
   stage: Stage,
@@ -191,7 +191,7 @@ export function drawTrunk(
   grown: number,
   fallen: number,
 ) {
-  if (grown <= 0.04) return;
+  if (grown <= LENDS) return;
   const { scene } = stage.fx,
     root = rootOf(stage),
     line = trunkLine(
@@ -204,9 +204,8 @@ export function drawTrunk(
     // In front of its face, or behind its head when it looks away.
     ground = stage.boss.y + SNOOZAKU_FEET + (root.behind ? -14 : 6);
   // It is its own trunk that grew: there is only ever one.
-  if (grown > LENDS)
-    for (const part of [SNOOZAKU_TRUNK, SNOOZAKU_TIP_LIGHT])
-      lendPart(scene, part);
+  for (const part of [SNOOZAKU_TRUNK, SNOOZAKU_TIP_LIGHT])
+    lendPart(scene, part);
   if (fallen < 1) return stage.stand(ground, (g) => paint(g, line, stage.low));
   // Fallen, it lies on the floor, under whoever it struck, and comes up over
   // its own face at the root.

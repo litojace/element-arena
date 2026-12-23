@@ -85,7 +85,7 @@ describe("Trunk Slam", () => {
       const nodes = line(1, fallen);
       expect(nodes[0]).toMatchObject(face);
       // No wider than its everyday trunk there: its eyes stay clear.
-      expect(nodes[0].r).toBeLessThanOrEqual(12);
+      expect(nodes[0].r).toBeLessThanOrEqual(15);
       const widest = nodes.reduce((a, b) => (b.r > a.r ? b : a));
       expect(nodes.indexOf(widest)).toBeLessThan(nodes.length / 2);
       nodes.slice(1).forEach((n, i) => {
@@ -98,6 +98,10 @@ describe("Trunk Slam", () => {
       });
       expect(nodes[nodes.length - 1].r).toBeLessThan(widest.r * 0.7);
     }
+  });
+  it("is still a trunk, not a wire, when it is as short as the everyday one", () => {
+    const nodes = line(0.13, 1);
+    expect(Math.max(...nodes.map((n) => n.r))).toBeGreaterThan(6);
   });
   it("stands clear of its lane until it is slapped down along it", () => {
     const top = Math.min(...line(1, 0).map((n) => n.y));
