@@ -575,7 +575,7 @@ gets accounts locked).
   itself. An item set between runs waits for the next one: the story at
   2:40 PM on 11 Dec goes out at 5:52 PM, and anything after 5:52 PM waits
   overnight, until 9:52 AM. A Reel, post or carousel may still go out up to
-  48 hours late and a story up to 20 hours (`publish.mjs`, `LATE`), so it
+  48 hours late and a story up to 20 hours (`late.mjs`), so it
   isn't lost, only late. To post on time, set the item a few minutes before
   a run, or add a one-off run of the same task at that time (10 Dec: a
   7:47 PM PT run for the Showcase set at 7:40 PM).

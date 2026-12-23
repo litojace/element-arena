@@ -30,19 +30,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { lateVerdict, tooLate } from "./late.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLAN = JSON.parse(readFileSync(path.join(HERE, "plan.json"), "utf8"));
 const GRAPH = "https://graph.facebook.com/v23.0";
 const IG = PLAN.account.igUserId;
 const HOUR = 3600_000;
-const LATE = {
-  feed: 48 * HOUR,
-  carousel: 48 * HOUR,
-  reel: 48 * HOUR,
-  story: 20 * HOUR,
-};
-const REPOST_LATE = 7 * 24 * HOUR;
 /** A repost is up once its first line was posted at or after its time (less an hour). */
 const SINCE = 60 * 60_000;
 
@@ -171,6 +165,7 @@ async function due(dry) {
   // Stories due in one slot: those already up since the slot count as posted, in order.
   const storiesUp = (at) => ig.stories.filter((t) => t >= at - 5 * 60_000);
   const slotDone = new Map();
+  const goneStories = [];
   for (const item of PLAN.posts) {
     const at = Date.parse(item.at);
     if (at > now || item.replacedBy) continue;
@@ -192,10 +187,11 @@ async function due(dry) {
       }
       slotDone.set(at, 0);
     }
-    if (now - at > (item.repostOf ? REPOST_LATE : LATE[item.kind])) {
-      // Said for a week, so the owner hears of it, then dropped.
-      if (now - at < 7 * 24 * HOUR)
+    if (tooLate(item, at, now)) {
+      const verdict = lateVerdict(item, at, now);
+      if (verdict === "missed")
         report.push(`LATE, not posted: ${item.id} (was due ${pt(at)} PT)`);
+      if (verdict === "unknown") goneStories.push(item.id);
       continue;
     }
     if (dry) {
@@ -209,6 +205,10 @@ async function due(dry) {
     const { permalink } = await graph("GET", id, { fields: "permalink" });
     report.push(`posted: ${item.id} (${item.kind}) ${permalink ?? id}`);
   }
+  if (goneStories.length)
+    report.push(
+      `can't tell whether these were posted, stories disappear after 24 hours (don't repost them): ${goneStories.join(", ")}`,
+    );
   console.log(report.length ? report.join("\n") : "nothing due");
 }
 
