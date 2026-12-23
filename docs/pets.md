@@ -229,6 +229,10 @@ the Shop's stage:
   jumps; Quillpup curls and Shellkin tucks in place.
 - With Reduce motion a match, the Plaza and the Lobby keep their still
   poses (no tricks), as before.
+- **A Mythical keeps its aura, still** (owner's rules of 22 Dec): with Reduce
+  motion or at Low, in the Lobby, on the Shop's and My Pets stage and in the
+  Plaza, its ring and head sprites are drawn at one moment
+  (`pets/mythic-still.ts`; the stage's canvas: `screens/pet-stage-still.ts`).
 - **Size** (owner, 5 Dec: "giảm kích cỡ pet đi theo tướng xuống 1 tí xíu để
   tiết kiệm space"; option C of four): a following pet is 85% of its old
   size (`PET_FOLLOW_SCALE`): 44 px in the Plaza (was 52) and 37 px in a match
@@ -1026,7 +1030,7 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
     the svg's pet shows as before.
   - It runs while the stage shows, waits while the page is hidden, and
     doesn't run at all with Reduce motion or on Low graphics (the svg's pet
-    stands still, as before). One rAF, about a dozen pictures a frame; the
+    stands still; a Mythical's is one still canvas with its aura). One rAF, about a dozen pictures a frame; the
     canvas is measured once and on a resize.
   - `tests/visual/pets.spec.ts` ("the stage's pet moves part by part") at
     the four sizes: its feet on the floor, what it draws changing, a hop

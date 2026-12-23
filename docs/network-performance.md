@@ -2259,11 +2259,33 @@ that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
 main, which paints none, and no task over 50 ms after stopping
 (`scripts/cosmetic-levels/swipe-cost.spec.ts`). Not measured on a real phone.
 
+**The Wardrobe at Low** plays the Entrance, Victory and Ultimate as a still
+moment: a second pair of pictures under and over the worn one
+(`art/still-piece-paint.ts`). A piece's button shows only while that piece is
+worn; there is nothing else for it to change. Pictures are cut to the part
+painted (`art/painted-part.ts`).
+
+**Reduce motion.** The rig and the Plaza used to stop before their effects.
+Now nothing moves, and everything shows:
+
+- An Entrance or Victory is one picture of its own drawing, at the moment the
+  piece names (`still`) or, for a burst of sparks, a set one
+  (`skins/still-piece.ts`). It is drawn once, then only placed and faded: in
+  over 350 ms, out over 450 ms (`animation/still-moment.ts`,
+  `plaza/plaza-still.ts`).
+- A skin's effects are held at `STILL_AT_MS` (`skins/still-skin.ts`). What a
+  skin sheds is run up once per look and facing, then kept, so Stage I
+  Mythicals, whose effects are only that, show them too.
+- A Mythical pet's aura is held the same way (`pets/mythic-still.ts`), and at
+  Low too, outside a fight.
+
 `tests/visual/still-cosmetics.spec.ts` checks that you and a friend wear
 them at Low, also when graphics drop while the Lobby is open, that yours are
 there when the curtain lifts, also on a phone too busy to be idle or slow
-to decode, that a swipe paints nothing until it stops, and
-that no skin's effects or Aura reach the picture's edge. Pictures of every screen at
+to decode, that a swipe paints nothing until it stops, and that no skin's
+effects, ultimate, Aura, Entrance or Victory reaches the picture's edge.
+Reduce motion: `tests/unit/still-piece.test.ts`, `rig-still.test.ts`,
+`plaza-still.test.ts`, `mythic-still.test.ts`. Pictures of every screen at
 every level: `scripts/cosmetic-levels/`.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)

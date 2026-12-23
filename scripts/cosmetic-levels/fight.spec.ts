@@ -53,7 +53,7 @@ for (const level of wanted("LEVELS", LEVELS))
       await createRoom(page);
       await pushUntilBattle(page);
       await page.evaluate(
-        async ({ champion, skin, look, pet, friend }) => {
+        async ({ champion, skin, look, pet, friend, friendX }) => {
           const w = window as any;
           const m = await import("/rooms.ts" as string);
           const a = new m.Arena("PVP123", "teams");
@@ -76,7 +76,8 @@ for (const level of wanted("LEVELS", LEVELS))
             pet: { species, skin: pet, power: false },
           });
           Object.assign(pal, {
-            x: 930,
+            // (FRIEND_X: further off, to see one piece by itself.)
+            x: friendX,
             y: 500,
             team: 0,
             raidLook: { ...friend.look, victory: "trophy-victory" },
@@ -98,6 +99,7 @@ for (const level of wanted("LEVELS", LEVELS))
           look: LOOK,
           pet: PET,
           friend: FRIEND,
+          friendX: Number(process.env.FRIEND_X ?? 930),
         },
       );
       const step = async (frames: number) => {
@@ -150,7 +152,15 @@ for (const level of wanted("LEVELS", LEVELS))
       const page = await openPlayer(browser, level, size);
       await skipTour(page);
       await openPlaza(page);
-      await page.waitForTimeout(4000);
+      // Their pet comes along (the server reads it: plaza-appearance.ts).
+      await page.evaluate(
+        (skin) =>
+          (window as any).__plazaWorld.updateProfile("local", {
+            pet: { species: skin.split("-")[1], skin },
+          }),
+        PET,
+      );
+      await page.waitForTimeout(6000);
       await page.screenshot({
         path: join(OUT, `plaza__${level}__${size.width}.png`),
         animations: "allow",

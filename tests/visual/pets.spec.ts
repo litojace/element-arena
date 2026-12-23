@@ -252,8 +252,31 @@ test("the stage's pet stands still with Reduce motion", async ({ browser }) => {
           ).length,
     );
     expect(running).toBe(0);
-    // ...and the svg's pet shows, not the moving one (pet-stage-rig.ts).
-    await expect(page.locator(".pet-stage-show .pet-stage-rig")).toHaveCount(0);
+    // ...and the moving pet (pet-stage-rig.ts) isn't there: one picture with
+    // its aura round it (pet-stage-still.ts), never drawn again.
+    const still = page.locator(".pet-stage-show .pet-stage-rig");
+    await expect(still).toHaveCount(1);
+    await expect(page.locator(".pet-stage-show .is-rigged")).toHaveCount(1);
+    const pixels = () =>
+      still.evaluate((c: HTMLCanvasElement) => {
+        const { data } = c
+          .getContext("2d")!
+          .getImageData(0, 0, c.width, c.height);
+        let sum = 0,
+          painted = 0;
+        for (let i = 0; i < data.length; i++) {
+          sum = (sum * 31 + data[i]) >>> 0;
+          if (i % 4 === 3 && data[i]) painted++;
+        }
+        return { sum, painted };
+      });
+    const before = await pixels();
+    expect(before.painted).toBeGreaterThan(1000);
+    await page.waitForTimeout(1200);
+    expect(await pixels()).toEqual(before);
+    // Another rarity shows all it has in the svg: no canvas for it.
+    await page.click('.pet-grid [data-pet-skin="pet-quillpup-classic"]');
+    await expect(still).toHaveCount(0);
     expect((await box(page, ".pet-stage-show .pet-art")).width).toBeGreaterThan(
       80,
     );

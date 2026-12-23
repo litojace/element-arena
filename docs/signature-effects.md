@@ -20,7 +20,9 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 5. **Room by tier,** width × height over the floor, in world units: Rare
    140×130, Epic 240×150, Legendary 260×160, Mythical 340×190.
 6. **Low keeps the object** and drops the extras (`plain`). Reduce motion
-   shows no entrance or victory in a match, as before.
+   shows one still picture of it, the moment its `still` names, fading in and
+   out; so does Low's Wardrobe (docs/network-performance.md, section 31).
+   Nothing to add for a new piece: give it a good `still`.
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.

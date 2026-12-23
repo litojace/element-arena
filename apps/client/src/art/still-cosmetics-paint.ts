@@ -7,6 +7,7 @@ import { MENU_GROUND_FLAT, menuFootprintScale } from "../ground";
 import { drawCollectionAura } from "../skins/collection-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
 import { wornArt } from "../skins/skin-art";
+import { runUp, stillHold } from "../skins/still-skin";
 import {
   drawAnyParticle,
   drawSkinFx,
@@ -29,6 +30,8 @@ export interface StillWearer {
   champion: CharacterId;
   skin?: SkinLook | null;
   aura?: string | null;
+  /** The skin's ultimate is going off (the Wardrobe's Ultimate button). */
+  ultimate?: boolean;
 }
 
 /** The rig's origin in the art; a rig unit is two art units (rig.ts). */
@@ -37,19 +40,25 @@ const RIG_ART = { x: 100, y: 130 },
 /** The head top in the art, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
 /**
- * The moment held (ms of the effects' clock): a scan line is below the face
- * and a pulse half open, and the glint that sweeps across the head is gone,
- * which held still would be a white star stuck on the forehead (skin-fx.ts
- * `detail`).
+ * `to` behind a switch, off at first: the steps before the moment held draw
+ * nothing. One object all through, because an effect remembers when its
+ * moment began by the layer it draws on.
  */
-export const STILL_AT_MS = 600;
-/** What a skin sheds (snow, stars) is run this long first, in these steps,
- *  so some of it is in the air. */
-const RUN_UP_S = 0.8,
-  STEP_S = 0.05;
-
-/** Graphics that draw nothing: the steps before the moment held. */
-const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
+function switched(to: G) {
+  let on = false;
+  const g: G = new Proxy({} as G, {
+    get:
+      (_t, name) =>
+      (...a: unknown[]) => {
+        if (on)
+          (to as unknown as Record<PropertyKey, (...a: unknown[]) => void>)[
+            name
+          ](...a);
+        return g;
+      },
+  });
+  return { g, turnOn: () => (on = true) };
+}
 
 /**
  * The part of the art the canvases cover: the stages' frame (RIG_FRAME) and
@@ -58,6 +67,12 @@ const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
  * stage stands the champion on, so every screen shows the same pictures.
  */
 export const STILL_BOX = { x: -28, y: -48, w: 256, h: 266 } as const;
+
+/** With its ultimate going off, a skin reaches further (measured over every
+ *  Mythical and Legendary: -20 to 247 across, -93 to 215 down). */
+const ULTIMATE_BOX = { x: -60, y: -140, w: 350, h: 400 } as const;
+export const boxOf = (w: StillWearer) =>
+  w.ultimate ? ULTIMATE_BOX : STILL_BOX;
 
 /** Whether this wearer has anything to draw (else no picture is made). */
 export const hasStillCosmetics = (w: StillWearer) =>
@@ -103,23 +118,29 @@ function paintAura(
   for (const c of [behind, front]) c.restore();
 }
 
-/** The skin's own effects at STILL_AT_MS, standing, facing the camera. */
-function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
+/** The skin's own effects held still (still-skin.ts), facing the camera. */
+function paintSkin(
+  { under, g }: Layers,
+  { champion, skin, ultimate }: StillWearer,
+) {
   const art = wornArt(champion, skin);
   if (!art) return;
   const groundY = menuShadow(champion).cy;
+  const hold = stillHold(skin?.skin, ultimate);
   const particles: (FxParticle & { age: number })[] = [];
-  const frame = (now: number, to: Layers): FxContext => ({
-    ...to,
+  const layers = [switched(under), switched(g)] as const;
+  const frame = (now: number, dt: number): FxContext => ({
+    under: layers[0].g,
+    g: layers[1].g,
     emit: (p) => particles.push({ ...p, age: 0 }),
-    chance: (rate, dt) => Math.random() < rate * dt,
+    chance: (rate, d) => Math.random() < rate * d,
     ...RIG_ART,
     headX: RIG_ART.x,
     headY: HEAD_TOP_ART,
     standing: groundY - HEAD_TOP_ART,
     sc: RIG_UNIT,
     now,
-    dt: STEP_S,
+    dt,
     angle: Math.PI / 2,
     moving: false,
     dashing: false,
@@ -128,7 +149,7 @@ function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
     greeting: false,
     celebrating: false,
     knockedOut: false,
-    ultimate: false,
+    ultimate: hold.casts(now, dt),
     // Low's own share: the ornaments, not the extra motes.
     ambient: false,
     mount: (_part, x, y) => ({ x, y }),
@@ -137,17 +158,13 @@ function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
     groundY,
   });
   const stage = skin?.stage ?? 1;
-  for (let left = Math.round(RUN_UP_S / STEP_S); left >= 0; left--) {
-    const last = left === 0;
-    drawSkinFx(
-      frame(STILL_AT_MS - left * STEP_S * 1000, last ? { under, g } : NOTHING),
-      art,
-      stage,
-    );
-    if (!last) for (const p of particles) stepParticle(p, STEP_S);
-  }
+  runUp((now, dt) => {
+    drawSkinFx(frame(now, dt), art, stage);
+    for (const p of particles) stepParticle(p, dt);
+  }, hold.at);
+  for (const layer of layers) layer.turnOn();
+  drawSkinFx(frame(hold.at, 0), art, stage);
   for (const p of particles)
     if (p.age < p.life)
       drawAnyParticle(p.behind ? under : g, p, 1 - p.age / p.life);
 }
-const NOTHING: Layers = { under: NONE, g: NONE };

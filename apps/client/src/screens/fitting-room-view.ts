@@ -721,8 +721,8 @@ function stillFighter(
   skin: SkinLook | null,
   action: string,
   scope: string,
-  /** The Aura on it; none for the champion as it comes. */
-  aura?: string | null,
+  /** Its Look; none for the champion as it comes. */
+  look: Partial<Record<string, string | null>> = {},
 ) {
   const svg = scopeIds(
     creatureSvg(
@@ -743,7 +743,11 @@ function stillFighter(
       `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
       svg,
     ),
-    { champion, skin, aura },
+    { champion, skin, aura: look.aura, ultimate: action === "ultimate" },
+    // The piece whose button is pressed, as one still moment of it.
+    (action === "entrance" || action === "victory") && look[action]
+      ? { slot: action, id: look[action] }
+      : undefined,
   );
 }
 const elVar = (c: CharacterId) =>
@@ -806,7 +810,7 @@ function stageMarkup(view: FitView, d: FitData) {
       look,
       view.action,
       "fit-stage",
-      outfit.look.aura,
+      outfit.look,
     );
     live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback">${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, view.action, "fit-original")}</div>` : ""}</div>`;
   }
@@ -823,10 +827,42 @@ function stageMarkup(view: FitView, d: FitData) {
     worn === "mythical"
       ? t("fighters.play.ultimateTitle")
       : t("fighters.when.ultimate");
-  const animations =
-    !frameView && !d.low
-      ? `${button(t("fighters.slot.entrance"), { size: "s", icon: "enter", attrs: { "data-fit-play": "entrance", "aria-pressed": String(view.action === "entrance"), title: t("fighters.slot.entrance") } })}${button(t("fighters.slot.victory"), { size: "s", icon: "sparkle", attrs: { "data-fit-play": "victory", "aria-pressed": String(view.action === "victory"), title: t("fighters.slot.victory") } })}${ultimateShown ? button(t("fighters.when.ultimate"), { size: "s", icon: "battle", attrs: { "data-fit-play": "ultimate", "aria-pressed": String(view.action === "ultimate"), title: ultimateTitle } }) : ""}`
-      : "";
+  // Low's still fighter plays only a piece it wears: with none, its button
+  // would change nothing.
+  const playable = (slot: "entrance" | "victory") =>
+    !d.low || !!outfit.look[slot];
+  const play = (
+    action: FitView["action"],
+    icon: "enter" | "sparkle" | "battle",
+    label: string,
+    title = label,
+  ) =>
+    button(label, {
+      size: "s",
+      icon,
+      attrs: {
+        "data-fit-play": action,
+        "aria-pressed": String(view.action === action),
+        title,
+      },
+    });
+  const animations = frameView
+    ? ""
+    : [
+        playable("entrance") &&
+          play("entrance", "enter", t("fighters.slot.entrance")),
+        playable("victory") &&
+          play("victory", "sparkle", t("fighters.slot.victory")),
+        ultimateShown &&
+          play(
+            "ultimate",
+            "battle",
+            t("fighters.when.ultimate"),
+            ultimateTitle,
+          ),
+      ]
+        .filter(Boolean)
+        .join("");
   // Back to what you wear, while something you haven't equipped is on.
   const back = trying(view)
     ? button(t("fighters.yourLook"), {

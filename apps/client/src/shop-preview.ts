@@ -873,6 +873,7 @@ export function mountShopPreview(
         ambient: true,
         greet: action === "entrance" && t < 3.5,
         victory: action === "victory" && t < 3.5,
+        oneFrame: paused,
       };
       const view = camera();
       this.cameras.main

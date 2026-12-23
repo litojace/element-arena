@@ -20,7 +20,6 @@
  * painted, it is one still picture, drawn once.
  */
 import { PET_FX_FRAME, petFrameVars } from "./pet-frame";
-import { PET_STILL_BOX } from "./pet-paint";
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import { lobbyPetSkin, type LobbyPetHandle } from "./lobby-pet";
 import {
@@ -43,6 +42,7 @@ import {
 } from "./pet-fx";
 import { mythicSprites, type MythicSprite } from "./mythic-fx";
 import { drawWithMythic, standAt } from "./mythic-fx-canvas";
+import { drawStillPet } from "./mythic-still";
 import { drawRigParts } from "./rig-canvas";
 import { withEntrance, type WholePose } from "./mythic-entrance";
 import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
@@ -228,14 +228,11 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       );
     } else if (still) {
       // Facing straight ahead, as when it moves.
-      // (Its room round it: PET_STILL_BOX.)
-      c.drawImage(
-        still,
-        -50 + PET_STILL_BOX.x,
-        -92 + PET_STILL_BOX.y,
-        PET_STILL_BOX.size,
-        PET_STILL_BOX.size,
-      );
+      c.translate(-50, -92);
+      drawStillPet(c, skin, still, "front", sprites, {
+        ground: standAt(c, 1),
+        lift,
+      });
     }
     c.restore();
     // ...and its particles round it, in front.

@@ -140,9 +140,11 @@ function swapIn(p: Picture) {
       if (a.name !== "data-stage-picture") box.setAttribute(a.name, a.value);
     box.innerHTML = imageMarkup(p);
     const worn = (side: string) =>
-      old.querySelector(`:scope > .still-fx[data-still-fx$="-${side}"]`);
-    box.prepend(...[worn("behind")].filter((n) => n !== null));
-    box.append(...[worn("front")].filter((n) => n !== null));
+      Array.from(
+        old.querySelectorAll(`:scope > .still-fx[data-still-fx$="-${side}"]`),
+      );
+    box.prepend(...worn("behind"));
+    box.append(...worn("front"));
     old.replaceWith(box);
   }
 }

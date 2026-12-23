@@ -473,7 +473,10 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
   page,
 }, info) => {
   await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
-  await shopServer(page);
+  await shopServer(page, {
+    owned: ["borealis-entrance", "meteor-victory"],
+    loadout: { entrance: "borealis-entrance", victory: "meteor-victory" },
+  });
   const errors = await openLobby(page);
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   const stage = page.locator(".fit-stage .shop-live-stage");
@@ -486,7 +489,19 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
   await expect(stage.locator("canvas")).toHaveCount(0);
   // Low graphics draws the same stage light (gradients, no blur).
   await expect(stage.locator(":scope > .stage-light")).toBeVisible();
-  await expect(page.locator("[data-fit-play]")).toHaveCount(0);
+  // Its Entrance and Victory still have their buttons, and show as a picture.
+  // (Off, only what the fighter wears is painted round it.)
+  const painted = stage.locator(
+    ".shop-preview-fallback:not([hidden]) image.still-fx[href]",
+  );
+  const worn = await painted.count();
+  for (const piece of ["entrance", "victory"]) {
+    await page.click(`[data-fit-play="${piece}"]`);
+    await expect(stage).toHaveAttribute("data-preview-action", piece);
+    await expect.poll(() => painted.count()).toBeGreaterThan(worn);
+  }
+  await page.click('[data-fit-play="victory"]');
+  await expect(stage).toHaveAttribute("data-preview-action", "idle");
   const compare = page.locator("[data-preview-compare]");
   const shown = stage.locator(".shop-preview-fallback").first();
   const original = stage.locator(".fit-original");

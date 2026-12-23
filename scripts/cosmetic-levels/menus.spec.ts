@@ -49,6 +49,21 @@ const GO: Record<string, (page: Page) => Promise<void>> = {
     await page.click(`[data-roster-details="${CHAMPION}"]`);
   },
   wardrobe: openWardrobe,
+  async pets(page) {
+    await openWardrobe(page);
+    await page.click('.fit-room [data-ui-mode="pets"]');
+  },
+  // Its Entrance, Victory and Ultimate buttons, where the level has them.
+  ...Object.fromEntries(
+    ["entrance", "victory", "ultimate"].map((piece) => [
+      `wardrobe-${piece}`,
+      async (page: Page) => {
+        await openWardrobe(page);
+        const button = page.locator(`[data-fit-play="${piece}"]`);
+        if (await button.count()) await button.click();
+      },
+    ]),
+  ),
   async pick(page) {
     await page.evaluate(() =>
       (window as any).__room("pvp", { mode: "duel", phase: "lobby" }),

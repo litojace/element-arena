@@ -247,7 +247,7 @@ test("swiping through the fighters at Low paints nothing until you stop", async 
   expect(made.length).toBeLessThanOrEqual(2);
 });
 
-test("no skin's effects or Aura are cut by the picture's edge", async ({
+test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge", async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -260,7 +260,7 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
   const found = await page.evaluate(async (root) => {
     const from = (path: string) => import(`/@fs${root}/${path}`);
     const paint = await from("apps/client/src/art/still-cosmetics-paint.ts");
-    const { x, y, w, h } = paint.STILL_BOX;
+    const piece = await from("apps/client/src/art/still-piece-paint.ts");
     const { SKIN_ART, isMythicArt } = await from(
       "apps/client/src/skins/skin-art.ts",
     );
@@ -269,51 +269,80 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
     const { RAID_COSMETICS } = await from("packages/shared/src/raid.ts");
     const { JOURNEY_ITEMS } = await from("packages/shared/src/journey.ts");
     const champions = Object.keys(CHARACTERS);
-    const auras = [
+    const looks = [
       ...LOOK_ITEMS,
       ...Object.entries(RAID_COSMETICS).map(([id, c]) => ({
         id,
         slot: (c as { slot: string }).slot,
       })),
       ...JOURNEY_ITEMS,
-    ]
-      .filter((i: { slot: string }) => i.slot === "aura")
-      .map((i: { id: string }) => i.id);
-    const wearers = [
+    ] as { slot: string; id: string }[];
+    const auras = looks.filter((i) => i.slot === "aura").map((i) => i.id);
+    // Sparks fly at random: the same way each time here.
+    let seed = 1;
+    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const GROUNDS = ["voltkit", "wombolder", "shadopus"];
+    const worn = [
       ...Object.keys(SKIN_ART).flatMap((skin) =>
-        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).map((stage) => ({
-          champion: champions.find((c) => skin.startsWith(`${c}-`)),
-          skin: { skin, stage },
-        })),
+        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).flatMap((stage) =>
+          // Standing, and with its ultimate going off.
+          [false, true].map((ultimate) => ({
+            champion: champions.find((c) => skin.startsWith(`${c}-`)),
+            skin: { skin, stage },
+            ultimate,
+          })),
+        ),
       ),
       // Every Aura, on the champions with the widest and the lowest ground.
       ...auras.flatMap((aura) =>
-        ["voltkit", "wombolder", "shadopus"].map((champion) => ({
+        GROUNDS.map((champion) => ({
           champion,
           aura,
         })),
       ),
     ].filter((w) => w.champion);
+    type Side = CanvasRenderingContext2D;
+    const drawings = [
+      ...worn.map((wearer) => ({
+        name: JSON.stringify(wearer),
+        must: "aura" in wearer,
+        box: paint.boxOf(wearer),
+        draw(behind: Side, front: Side) {
+          for (const _ of paint.paintStillCosmetics(behind, front, wearer));
+        },
+      })),
+      ...looks
+        .filter((i) => i.slot === "entrance" || i.slot === "victory")
+        .flatMap((look) =>
+          GROUNDS.map((champion) => ({
+            name: `${look.id} on ${champion}`,
+            must: true,
+            box: piece.PIECE_BOX,
+            draw: (behind: Side, front: Side) =>
+              piece.paintStillPiece(behind, front, look, champion),
+          })),
+        ),
+    ];
     // Painted with room all round, one pixel per art unit, and measured.
     const M = 60;
-    const side = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = w + 2 * M;
-      canvas.height = h + 2 * M;
-      return canvas.getContext("2d", { willReadFrequently: true })!;
-    };
-    const both = [side(), side()];
+    const both = [0, 1].map(() =>
+      document
+        .createElement("canvas")
+        .getContext("2d", { willReadFrequently: true })!,
+    );
     let worst = "",
       reach = -Infinity,
       drawn = 0;
-    const blankAuras: string[] = [];
-    for (const wearer of wearers) {
+    const blank: string[] = [];
+    for (const { name, must, box, draw } of drawings) {
+      const { x, y, w, h } = box;
       for (const c of both) {
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.clearRect(0, 0, w + 2 * M, h + 2 * M);
+        // (A new size clears it.)
+        c.canvas.width = w + 2 * M;
+        c.canvas.height = h + 2 * M;
         c.setTransform(1, 0, 0, 1, M - x, M - y);
       }
-      for (const _ of paint.paintStillCosmetics(both[0], both[1], wearer));
+      draw(both[0], both[1]);
       let past = -Infinity;
       for (const c of both) {
         const d = c.getImageData(0, 0, w + 2 * M, h + 2 * M).data;
@@ -325,16 +354,16 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
         }
       }
       if (past > -Infinity) drawn++;
-      else if ("aura" in wearer) blankAuras.push(wearer.aura);
+      else if (must) blank.push(name);
       if (past > reach) {
         reach = past;
-        worst = JSON.stringify(wearer);
+        worst = name;
       }
     }
-    return { reach, worst, drawn, all: wearers.length, blankAuras };
+    return { reach, worst, drawn, all: drawings.length, blank };
   }, ROOT);
   console.log(JSON.stringify(found));
-  expect(found.blankAuras).toEqual([]);
+  expect(found.blank).toEqual([]);
   expect(found.drawn).toBeGreaterThan(found.all / 2);
   expect(found.reach, found.worst).toBeLessThan(0);
 });

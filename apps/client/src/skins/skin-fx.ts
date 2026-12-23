@@ -20,8 +20,8 @@ import { voidMoments } from "./void-moments-fx";
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
  * (Rare and up), a small animated detail (Epic and up) and the Mythicals'
  * Awakening effects. They are cosmetic only: nothing here touches hitboxes,
- * sizes or timing, and none of it draws when motion is reduced (the rig skips
- * its effects then).
+ * sizes or timing. With Reduce motion they are held at one moment
+ * (still-skin.ts).
  */
 export type FxShape =
   | "dot"
