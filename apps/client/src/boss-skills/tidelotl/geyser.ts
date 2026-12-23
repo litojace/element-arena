@@ -13,6 +13,8 @@ const FOOT = 80,
   MOMENTS = [0.1, 0.19, 0.32, 0.48, 0.66, 0.84];
 /** How long the water is in the air (s). */
 const STANDS = 0.95;
+/** How big the jets are on Low: the ring that hits keeps its size. */
+const LOW_JETS = 0.82;
 
 export function geyserWarning(stage: Stage, w: RaidWarning) {
   const start = w.startedAt ?? w.at - 1.5,
@@ -28,7 +30,10 @@ export function drawGeyser(stage: Stage, hit: Landing) {
   if (u < 1) {
     const i = momentOf(MOMENTS, u);
     stage.put(`geyser-${i}`, x, y, 0, {
-      scale: (radius / FOOT) * (1 + (u - MOMENTS[i]) * 0.2),
+      scale:
+        (radius / FOOT) *
+        (1 + (u - MOMENTS[i]) * 0.2) *
+        (stage.low ? LOW_JETS : 1),
       alpha: smooth((1 - u) / 0.2) * left,
       flip: cast.id % 2 === 1,
     });

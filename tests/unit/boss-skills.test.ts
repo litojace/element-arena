@@ -117,6 +117,7 @@ describe("the sheets", () => {
         "wave-far-short": 3,
         "wave-near-breaker": 3,
         "wave-far-breaker": 3,
+        "wave-far-short-breaker": 3,
         "wave-side-breaker": 3,
         geyser: 6,
         whirl: 1,

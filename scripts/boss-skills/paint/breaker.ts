@@ -7,6 +7,11 @@ import { INK, WATER } from "./water";
 /** A stretch of it (its lanes are 420 apart and 170 wide), and how it stands. */
 const LONG = 250,
   HIGH = 106,
+  /**
+   * As a Low phone draws it when it goes up the court: seen from behind it
+   * covers the floor above what it hits, so it stands lower.
+   */
+  SHORT = 60,
   /** What hits: this far each side of its middle. */
   HALF_DEEP = 45,
   /** Seen from its end it leans back, or it would be a ribbon. */
@@ -21,9 +26,9 @@ const LOCAL: Record<Way, string> = {
   far: "vec3(p.x,-p.y,p.z)",
   side: `vec3(p.y,p.x+${SIDE_LEAN}*p.z,p.z)`,
 };
-const form = (way: Way) =>
+const form = (way: Way, high: number) =>
   `${WATER}
-const float HALF=${LONG / 2}.,H0=${HIGH}.,FRONT=${HALF_DEEP}.,CREST=2.;
+const float HALF=${LONG / 2}.,H0=${high}.,FRONT=${HALF_DEEP}.,CREST=2.;
 vec3 local(vec3 p){return ${LOCAL[way]};}
 float moment(){return uT*TURN;}
 /** How much of it stands here: none at its two ends. */
@@ -93,21 +98,24 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
     `${LONG - 50}.`,
   );
 
-const breaker = (way: Way): Sculpture => {
+const breaker = (way: Way, high = HIGH): Sculpture => {
   const side = way === "side",
     deep = HALF_DEEP * 2 + 2 * ROOM,
-    up = Math.round(HIGH * 0.86) + ROOM;
+    up = Math.round(high * 0.86) + ROOM;
   return {
-    name: `wave-${way}-breaker`,
-    width: side ? deep + Math.round(HIGH * SIDE_LEAN) : LONG + 2 * ROOM,
+    name: `wave-${way}-${high === SHORT ? "short-" : ""}breaker`,
+    width: side ? deep + Math.round(high * SIDE_LEAN) : LONG + 2 * ROOM,
     height: side ? LONG + up + ROOM : HALF_DEEP * 2 + up,
-    ax: side ? deep / 2 + Math.round(HIGH * SIDE_LEAN) : LONG / 2 + ROOM,
+    ax: side ? deep / 2 + Math.round(high * SIDE_LEAN) : LONG / 2 + ROOM,
     ay: side ? LONG / 2 + up : HALF_DEEP + up,
     ink: INK,
     inkWidth: 0.9,
     frames: [0, 1 / 3, 2 / 3].map((t) => ({ t, seed: 3 })),
-    form: form(way),
+    form: form(way, high),
   };
 };
 /** Coming down the court, going up it, and going to its right. */
-export const breakers = (["near", "far", "side"] as const).map(breaker);
+export const breakers = [
+  ...(["near", "far", "side"] as const).map((way) => breaker(way)),
+  breaker("far", SHORT),
+];

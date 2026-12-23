@@ -29,7 +29,9 @@ export function drawBreaker(stage: Stage, wave: RaidWave) {
   const across = wave.axis === "x",
     way = across ? "side" : wave.dir > 0 ? "near" : "far",
     walls = stretches(wave),
-    piece = `wave-${way}-breaker-${Math.floor(stage.sway * 9) % 3}`,
+    // (paint/breaker.ts: going up the court it covers most, so Low's is lower.)
+    height = stage.low && way === "far" ? "short-" : "",
+    piece = `wave-${way}-${height}breaker-${Math.floor(stage.sway * 9) % 3}`,
     [first, last] = seen(stage, across),
     deep = wave.width / PAINTED.deep;
   wake(stage, wave, () => walls);
