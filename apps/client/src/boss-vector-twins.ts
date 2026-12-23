@@ -15,7 +15,7 @@
  * twin. Like the floor, depth is drawn at 0.65 (world-art.ts).
  */
 import { nextFacing, turnToward, type Phase } from "./boss-vector-grumble";
-import { holdingArm } from "./boss-redesign/twins/hold";
+import { holdingArm } from "./boss-anchors/twin-hold";
 import type { TwinBuild, TwinStage } from "./boss-redesign/twins/skeleton";
 import {
   makeFace,
@@ -185,7 +185,7 @@ export interface TwinPose {
   alpha: number;
   stars: boolean;
   exposed: number;
-  /** It holds on to something at its right (1) or left (-1): TWIN_HOLD, in boss-redesign/twins/hold.ts. */
+  /** It holds on to something at its right (1) or left (-1): TWIN_HOLD, in boss-anchors/twin-hold.ts. */
   holds?: 1 | -1;
   /** A redesign's temper: its chapter, how far that shows, and whether its extras move. */
   phase?: number;

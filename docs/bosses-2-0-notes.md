@@ -287,6 +287,16 @@ faces, the droop and the room round them fit as they are.
 - `boss-vector-twins-rig.ts` conflicts twice. Keep both fields (`pose`,
   `shade`), and lay the comic's pose over ours before the temper settles:
   `const P = { ...twinPose(o), ...o.pose }`, then `build?.temper?.settle(P, …)`.
+- **What holds the ribbon.** Give a twin's pose `holds: 1` (its right on
+  screen) or `-1`, and one front arm reaches out, its curl still at
+  `TWIN_HOLD` (`boss-anchors/twin-hold.ts`) while the body bobs, in either
+  drawing. The ribbon then ends at the curl, not under the bell, with no
+  `LIFT`. Spots tried in "The Ring", for the new drawing (a comic fits a
+  figure by the box of what is drawn, so today's sits a little differently):
+  visitors `{ x: 52, bottom: 41.6, height: 12, width: 40.4 }`, why-not-let-go
+  `{ x: 57, bottom: 19.8, height: 23, width: 34.1 }`, we-know
+  `{ x: 57, bottom: 23.5, height: 27, width: 38.6 }` (a touch
+  narrower: Crackle's end shows past its curl).
 - A comic's scene calls `prewarmAtlas` but never `queueAtlas`, so the page is
   painted on the spot, with a console warning, instead of loading its picture.
   Call `queueAtlas(scene)` in its `preload()` (`comic-rig-game.ts`).
@@ -297,6 +307,13 @@ faces, the droop and the room round them fit as they are.
   frame), `raid-shot.ts` (in its raid on a phone), `sheets.ts` (the owner's
   sheets), `clip.ts` (a real raid on a stepped clock, today's beside the
   design's; scenes in `clip-scenes.ts`).
+- `shadow-tell.ts` measures how plainly the real Inkpurr's shadow shows
+  beside a copy in lantern light. It must never show less than today's: it is
+  how players solve the fight. Measured 23 Dec from four sides, in every
+  chapter, gilded, Ascendant, on Hollow and at Low: always at least 1.3 times
+  as large and 1.25 times as dark as today's.
+- **A see-through piece is kept `whole`** (`kit/atlas.ts`): cut in cells, it
+  shows a line where they meet (`tests/unit/boss-pictures.test.ts`).
 - **Between attacks a boss turns only as it moves.** A clip's `stays` holds it
   in place, facing the raiders.
 - **What a move needs of the drawing** is tested in

@@ -1,8 +1,13 @@
 // A twin holding on to something: one front arm reaches out to its side and
 // its curl stays in one place, however the body bobs. The same place in
 // today's drawing and the redesign's, so whatever they hold fits both.
-import type { TwinPose } from "../../boss-vector-twins";
-import type { Pt } from "../kit/view";
+import type { TwinPose } from "../boss-vector-twins";
+
+/** x to the right, y down (rig units). */
+interface Pt {
+  x: number;
+  y: number;
+}
 
 /**
  * The middle of the curl that holds on, from the bell's middle at rest (rig

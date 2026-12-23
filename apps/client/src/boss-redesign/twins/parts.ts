@@ -3,7 +3,7 @@ import { headView } from "../../boss-vector-face";
 import type { TwinExpr } from "../../boss-vector-twins";
 import { clamp, lerp, smooth } from "../kit/color";
 import { risen, roundOf, type Riser } from "../kit/riser";
-import { holdingArm } from "./hold";
+import { holdingArm } from "../../boss-anchors/twin-hold";
 import type { TwinBuild, TwinStage } from "./skeleton";
 import { slideOf, type Pre } from "./shape";
 import { CHAPTERS, type Chapter } from "./temper";

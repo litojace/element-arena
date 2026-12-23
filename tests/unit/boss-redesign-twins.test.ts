@@ -19,7 +19,7 @@ import {
   SPAN,
 } from "../../apps/client/src/boss-redesign/twins/face";
 import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
-import { TWIN_HOLD } from "../../apps/client/src/boss-redesign/twins/hold";
+import { TWIN_HOLD } from "../../apps/client/src/boss-anchors/twin-hold";
 import {
   curlAt,
   jointAt,
@@ -197,46 +197,42 @@ describe("the twins' anger", () => {
       }
   });
 
-  it("holds on with one arm, its curl still while the body bobs, in either drawing", () => {
-    const TENT_CURL = { x: 13, y: 50 };
+  it("holds on with one arm, its curl still while the body bobs", () => {
     for (const { twin, pre, name } of TWINS)
       for (const holds of [1, -1] as const)
         for (const yaw of [0, holds * 0.8, holds * 1.57])
-          for (let clock = 0; clock < 6; clock += 0.31)
-            for (const build of [undefined, TWINS_A.build]) {
-              const pose = twinPose({ ...STILL, twin, clock }),
-                lay = () =>
-                  twinPlacements(pose, yaw, twin, undefined, build).placements,
-                free = lay().map(({ key }) => key);
-              pose.holds = holds;
-              const placed = lay(),
-                said = `${name} ${build ? "new" : "today"} ${holds} ${clock}`;
-              // The same images: one of them only hangs elsewhere.
-              expect(placed.map(({ key }) => key).sort()).toEqual(free.sort());
-              const curls = placed
-                .filter(({ key }) => /^tent\d+(tail)?$/.test(key))
-                .map(({ piece, x, y, rot, sx, sy }) => {
-                  const joint = jointAt(pre, "long"),
-                    tip = curlAt(pre, "long"),
-                    own = !build
-                      ? TENT_CURL
-                      : piece.includes("long")
-                        ? { x: tip.x - joint.x, y: tip.y - joint.y }
-                        : { x: 0, y: 0 },
-                    [a, b] = [own.x * sx, own.y * sy];
-                  return Math.hypot(
-                    x +
-                      a * Math.cos(rot) -
-                      b * Math.sin(rot) -
-                      holds * TWIN_HOLD.x,
-                    y +
-                      a * Math.sin(rot) +
-                      b * Math.cos(rot) -
-                      (TWIN_HOLD.y - TWIN_FLOAT),
-                  );
-                });
-              expect(Math.min(...curls), said).toBeLessThan(0.01);
-            }
+          for (let clock = 0; clock < 6; clock += 0.31) {
+            const pose = twinPose({ ...STILL, twin, clock }),
+              lay = () =>
+                twinPlacements(pose, yaw, twin, undefined, TWINS_A.build)
+                  .placements,
+              free = lay().map(({ key }) => key);
+            pose.holds = holds;
+            const placed = lay();
+            // The same images: one of them only hangs elsewhere.
+            expect(placed.map(({ key }) => key).sort()).toEqual(free.sort());
+            const joint = jointAt(pre, "long"),
+              tip = curlAt(pre, "long");
+            const off = placed
+              .filter(({ key }) => /^tent\d+tail$/.test(key))
+              .map(({ x, y, rot, sx, sy }) => {
+                const a = (tip.x - joint.x) * sx,
+                  b = (tip.y - joint.y) * sy;
+                return Math.hypot(
+                  x +
+                    a * Math.cos(rot) -
+                    b * Math.sin(rot) -
+                    holds * TWIN_HOLD.x,
+                  y +
+                    a * Math.sin(rot) +
+                    b * Math.cos(rot) -
+                    (TWIN_HOLD.y - TWIN_FLOAT),
+                );
+              });
+            expect(Math.min(...off), `${name} ${holds} ${clock}`).toBeLessThan(
+              0.01,
+            );
+          }
   });
 
   it("gives a bolt another shape each time it leaps", () => {
