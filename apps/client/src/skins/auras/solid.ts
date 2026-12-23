@@ -2,7 +2,6 @@ import { lerpColor } from "../fx-timing";
 import {
   drawsTriangles,
   shape,
-  spot,
   type AuraStage,
   type G,
   type Pt,
@@ -40,22 +39,16 @@ export interface Stand {
 }
 /** The light: from above, a little left, on the camera's side. */
 const LIGHT = { x: -0.46, y: 0.3, h: 0.84 };
-/** A thing at angle `a`, `r` out and `h` over the floor, `k` times as large. */
-export function standAt(
-  s: AuraStage,
-  a: number,
-  r: number,
-  h: number,
-  k: number,
-): Stand {
-  const o = spot(s, a, r, h),
-    [c, n] = [Math.cos(a), Math.sin(a)],
+/** A thing whose middle is the stage's (posed.ts), that goes by at angle `a`
+ *  of the ring, `k` times as large. */
+export function standAt(s: AuraStage, a: number, k: number): Stand {
+  const [c, n] = [Math.cos(a), Math.sin(a)],
     x = (u: number, v: number) => v * c - u * n,
     y = (u: number, v: number) => v * n + u * c;
   return {
     at: ([u, v, up]) => ({
-      x: o.x + x(u, v) * k,
-      y: o.y + (y(u, v) * s.flat - up) * k,
+      x: s.x + x(u, v) * k,
+      y: s.y + (y(u, v) * s.flat - up) * k,
     }),
     light: ([u, v, up]) => x(u, v) * LIGHT.x + y(u, v) * LIGHT.y + up * LIGHT.h,
   };
@@ -161,6 +154,21 @@ export function hull(points: Pt[]): Pt[] {
   return [...half(by), ...half(by.reverse())];
 }
 
+/** A convex outline pushed out by `by` all round; a sharp corner no farther
+ *  than twice that. */
+function grown(rim: Pt[], by: number): Pt[] {
+  const out = rim.map((p, i) => {
+    const q = rim[(i + 1) % rim.length],
+      long = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+    return { x: (q.y - p.y) / long, y: (p.x - q.x) / long };
+  });
+  return rim.map((p, i) => {
+    const a = out[(i + rim.length - 1) % rim.length],
+      b = out[i],
+      k = by / Math.max(0.5, 1 + a.x * b.x + a.y * b.y);
+    return { x: p.x + (a.x + b.x) * k, y: p.y + (a.y + b.y) * k };
+  });
+}
 /** Its outline, `by` past its edge. Parts that touch share one: draw all
  *  their inks first. */
 export function solidInk(
@@ -170,21 +178,8 @@ export function solidInk(
   ink: number,
   by = 1.3,
 ) {
-  const rim = hull(corners.map(at)),
-    x = rim.reduce((sum, p) => sum + p.x, 0) / rim.length,
-    y = rim.reduce((sum, p) => sum + p.y, 0) / rim.length;
-  shape(
-    g,
-    // Pushed out, a corner may fall inside its neighbors' line.
-    hull(
-      rim.map((p) => {
-        const long = Math.hypot(p.x - x, p.y - y) || 1,
-          k = 1 + (by * 1.2) / long;
-        return { x: x + (p.x - x) * k, y: y + (p.y - y) * k };
-      }),
-    ),
-    ink,
-  );
+  // Once more round it: a corner pushed out may fall inside its neighbors' line.
+  shape(g, hull(grown(hull(corners.map(at)), by)), ink);
 }
 /** The faces of a part that the camera sees. `tint` gives a face its own
  *  matter, by its place in the part. */

@@ -6,7 +6,6 @@ import {
   floorShade,
   flatRing,
   glint,
-  laid,
   layerAt,
   line,
   nearness,
@@ -22,10 +21,11 @@ import {
   turnAt,
   type AuraStage,
   type Corner,
-  type Pt,
 } from "./aura-kit";
+import { posed } from "./posed";
 import { bead, corners } from "./round";
 import { still } from "./still-part";
+import { turning, type Band, type Sheet } from "./turning-part";
 
 /**
  * Solar (Mythical): a great sun of beaten gold lies under the fighter, its
@@ -65,7 +65,7 @@ function tongue(
   far: number,
   half: number,
   grow = 0,
-): [Pt[], Pt[]] {
+): Band {
   const foot = DISC.r - 3,
     long = far + grow - foot,
     edge = (side: number) =>
@@ -81,20 +81,30 @@ function tongue(
   return [edge(-1), edge(1)];
 }
 /** The rays laid flat, the short ones first: the long ones lie over them. */
-const cutRays = (steps: number[]) =>
-  Array.from({ length: RAYS }, (_, i) => {
-    const long = i % 2 === 0,
-      a = (i / RAYS) * TAU,
-      far = long ? LONG : SHORT,
-      half = long ? 10.4 : 9;
-    return {
-      long,
-      ink: tongue(steps, a, far, half, 1.9),
-      flame: tongue(steps, a, far, half),
-      heart: tongue(steps, a, far - (long ? 9 : 7), half * 0.5),
-    };
-  }).sort((p, q) => Number(p.long) - Number(q.long));
-const CUT = { few: cutRays(STEPS.few), fine: cutRays(STEPS.fine) };
+const raySheets = (steps: number[]): Sheet[] =>
+  [false, true].flatMap((long) => {
+    const [far, half] = long ? [LONG, 10.4] : [SHORT, 9],
+      all = (reach: number, wide: number, grow = 0) =>
+        Array.from({ length: RAYS / 2 }, (_, i) =>
+          tongue(
+            steps,
+            ((2 * i + Number(!long)) / RAYS) * TAU,
+            reach,
+            wide,
+            grow,
+          ),
+        );
+    return [
+      { h: 1.2, color: GOLD.ink, bands: all(far, half, 1.9) },
+      { h: 3, color: long ? GOLD.base : FIRE.edge, bands: all(far, half) },
+      {
+        h: 3,
+        color: long ? GOLD.gleam : GOLD.lit,
+        bands: all(far - (long ? 9 : 7), half * 0.5),
+      },
+    ];
+  });
+const rays = turning(raySheets(STEPS.few), raySheets(STEPS.fine));
 
 const body = still((g, s) => {
   const { r, thick } = DISC;
@@ -127,21 +137,6 @@ const face = still((g, s) => {
     [at(r - 8), [GOLD.base, 1]],
   ]);
 });
-function rays(s: AuraStage, turn: number) {
-  const g = s.back,
-    top = laid(s, turn, 3),
-    under = laid(s, turn, 1.2),
-    lay = ([one, other]: [Pt[], Pt[]], at: typeof top, tone: number) =>
-      strip(g, one.map(at), other.map(at), tone);
-  for (const { long, ink, flame, heart } of drawsTriangles(g)
-    ? CUT.few
-    : CUT.fine) {
-    lay(ink, under, GOLD.ink);
-    lay(flame, top, long ? GOLD.base : FIRE.edge);
-    lay(heart, top, long ? GOLD.gleam : GOLD.lit);
-  }
-}
-
 /** A baby sun, 1 to its round edge: its rays stand all round it. */
 const BABY = { rays: 8, long: 1.6, half: 0.35 };
 const babyRays = (grow: number, turn: number): Corner[][] =>
@@ -157,21 +152,13 @@ const babyRays = (grow: number, turn: number): Corner[][] =>
       at(BABY.half + grow, 0.92),
     ];
   });
-/** A baby sun that rides round the big one, bobbing, wide awake. */
-function baby(s: AuraStage, i: number, a: number) {
-  const g = layerAt(s, a),
-    near = (nearness(a) + 1) / 2,
-    r = mix(13, 11 * passerSize(s) ** 1.5, near),
-    p = spot(
-      s,
-      a,
-      46.5,
-      mix(35, 17 * passerSize(s), near) + 2.4 * swing(s, 3600, i / 3),
-    ),
-    sway = 0.16 * swing(s, 5200, i / 3),
-    look = Math.cos(a) * -0.12,
-    part = (corners: readonly Corner[], tone: number, k = r) =>
-      shape(g, put(p, corners, k), tone);
+/** A baby sun at angle `a`, wide awake: it looks where it goes, and rocks. */
+const baby = posed((g, s, a, r) => {
+  const p = { x: s.x, y: s.y },
+    sway = 0.18 * Math.sin(2 * a),
+    look = Math.sin(a) * -0.12,
+    part = (corners: readonly Corner[], tone: number) =>
+      shape(g, put(p, corners, r), tone);
   for (const ray of babyRays(0.16, sway)) part(ray, GOLD.ink);
   bead(g, p, r * 1.14, GOLD.ink, { few: 12 });
   for (const ray of babyRays(0, sway)) part(ray, FIRE.edge);
@@ -187,9 +174,10 @@ function baby(s: AuraStage, i: number, a: number) {
       few,
       high: high * r,
     });
-  mark(0, 0, 1, 1, GOLD.shade, 12);
+  // Its shaded chin: a hair's width in a match.
+  if (!drawsTriangles(g)) mark(0, 0, 1, 1, GOLD.shade, 12);
   // Lit from above: the light sits high on its face.
-  mark(0, -0.09, 0.9, 0.9, LEMON, 12);
+  mark(0, -0.07, 0.94, 0.94, LEMON, 12);
   mark(-0.2, -0.44, 0.46, 0.36, GOLD.gleam, 12);
   for (const side of [-1, 1]) {
     mark(side * 0.58 + look, 0.36, 0.19, 0.14, BLUSH);
@@ -204,7 +192,7 @@ function baby(s: AuraStage, i: number, a: number) {
     ],
     GOLD.dark,
   );
-}
+});
 
 /** Sparks that rise from the sun and are gone before they reach a face. */
 function sparks(s: AuraStage) {
@@ -230,10 +218,15 @@ function sparks(s: AuraStage) {
 export function drawSolar(s: AuraStage) {
   const turn = turnAt(s);
   body(s.back, s);
-  rays(s, turn / 4);
+  rays(s.back, s, turn / 4);
   face(s.back, s);
   if (s.lavish) sparks(s);
-  for (const { i, a } of spread(3, turn)) baby(s, i, a);
+  for (const { i, a } of spread(3, turn)) {
+    const near = (nearness(a) + 1) / 2,
+      up = mix(35, 17 * passerSize(s), near) + 2.4 * swing(s, 3600, i / 3),
+      size = mix(13, 11 * passerSize(s) ** 1.5, near);
+    baby(layerAt(s, a), s, spot(s, a, 46.5, up), a, size);
+  }
   if (s.lavish && !s.reduced)
     for (const [i, a] of [1.12, 0.86, 1.6].entries())
       glint(

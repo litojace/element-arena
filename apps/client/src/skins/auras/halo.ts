@@ -1,6 +1,6 @@
 import { mix } from "../fx-timing";
 import {
-  dot,
+  cutAt,
   layerAt,
   line,
   nearness,
@@ -15,7 +15,8 @@ import {
   type G,
   type Pt,
 } from "./aura-kit";
-import { corners } from "./round";
+import { posed } from "./posed";
+import { bead } from "./round";
 import {
   loft,
   solidFaces,
@@ -25,6 +26,7 @@ import {
   type Matter,
   type Stand,
 } from "./solid";
+import { turning, type Band, type Sheet } from "./turning-part";
 
 /**
  * Halo (Legendary, Prismell's raid): a baby prism snail slides round the
@@ -64,39 +66,42 @@ const TRAIL = {
 
 /** How far along the trail its light reaches, in steps. */
 const WET = 15;
-function trail(s: AuraStage, head: number) {
-  const g = s.back,
-    { r, wide, long } = TRAIL,
-    steps = corners(g, TRAIL.steps),
-    wet = corners(g, WET),
+/** The trail of a snail at angle 0, `finer` times as many steps along it. */
+function trailSheets(finer: number): Sheet[] {
+  const { r, wide, long } = TRAIL,
     // It narrows to nothing behind.
     broad = (k: number) => wide * Math.min(1, (1 - k) * 1.9) ** 0.8,
-    at = (across: number, h: number) =>
+    at = (across: number) =>
       line(
-        (k) => spot(s, head - 0.1 - k * long, r + (across - 0.5) * broad(k), h),
+        (k) => cutAt(-0.1 - k * long, r + (across - 0.5) * broad(k)),
         0,
         0.995,
-        steps,
-      );
-  // Its own thin shade, that starts under the snail, then color on color.
-  const [start] = at(0.5, -1),
-    [outer, inner] = [at(1.16, -1.6), at(-0.12, -0.6)].map((edge) => [
-      start,
-      ...edge.slice(1),
-    ]);
-  strip(g, outer, inner, SHADE, 0.34);
-  BANDS.forEach((color, i) =>
-    strip(
-      g,
-      at(1 - i / BANDS.length, 1),
-      at(1 - (i + 1.06) / BANDS.length, 1),
+        TRAIL.steps * finer,
+      ),
+    // Its own thin shade, that starts under the snail.
+    [start] = at(0.5),
+    under = [1.16, -0.12].map((k) => [start, ...at(k).slice(1)]),
+    // Wet still: a line of light along it, to a point.
+    wet = WET * finer,
+    [upper, lower] = [0.8, 0.7].map((k) => at(k).slice(0, wet));
+  return [
+    { h: -1.2, color: SHADE, alpha: 0.34, bands: [[under[0], under[1]]] },
+    ...BANDS.map((color, i) => ({
+      h: 1,
       color,
-    ),
-  );
-  // Wet still: a line of light along it, to a point.
-  const [upper, lower] = [0.8, 0.7].map((k) => at(k, 1.4).slice(0, wet));
-  strip(g, upper, [...lower.slice(0, -1), upper[wet - 1]], 0xffffff, 0.7);
+      bands: [
+        [at(1 - i / BANDS.length), at(1 - (i + 1.06) / BANDS.length)] as Band,
+      ],
+    })),
+    {
+      h: 1.4,
+      color: 0xffffff,
+      alpha: 0.7,
+      bands: [[upper, [...lower.slice(0, -1), upper[wet - 1]]]],
+    },
+  ];
 }
+const trail = turning(trailSheets(1), trailSheets(2));
 
 /** The shell: a brilliant standing on its edge, `u` along the snail. */
 const SHELL = { u: -2.5, h: 15.5, r: 13.5, cap: 8, half: 6.6, sides: 6 };
@@ -160,26 +165,26 @@ function head(g: G, on: Stand, k: number, facing: number) {
     eyes = EYES.map(on.at);
   for (const eye of eyes) {
     bar(g, at, eye, 2.1 * k, BODY.ink);
-    dot(g, eye, 4.3 * k, BODY.ink);
+    bead(g, eye, 4.3 * k, BODY.ink);
   }
   bar(g, neck, at, 6 * k, BODY.ink);
-  dot(g, at, r + 1.3, BODY.ink);
+  bead(g, at, r + 1.3, BODY.ink);
   bar(g, neck, at, 4.6 * k, BODY.base);
-  dot(g, at, r, BODY.base);
+  bead(g, at, r, BODY.base);
   // Light on its brow.
-  dot(g, { x: at.x - r * 0.28, y: at.y - r * 0.34 }, r * 0.52, BODY.lit);
+  bead(g, { x: at.x - r * 0.28, y: at.y - r * 0.34 }, r * 0.52, BODY.lit);
   for (const eye of eyes) {
     bar(g, at, eye, 0.9 * k, BODY.base);
-    dot(g, eye, 3.1 * k, 0xffffff);
+    bead(g, eye, 3.1 * k, 0xffffff);
     // It looks where it goes.
-    dot(
+    bead(
       g,
       { x: eye.x + facing * 1.1 * k, y: eye.y + 0.3 * k },
       1.8 * k,
       BODY.eye,
     );
   }
-  dot(
+  bead(
     g,
     { x: at.x + facing * r * 0.42, y: at.y + r * 0.42 },
     1.5 * k,
@@ -187,20 +192,17 @@ function head(g: G, on: Stand, k: number, facing: number) {
   );
 }
 
-function snail(s: AuraStage, a: number) {
-  const g = layerAt(s, a),
-    near = (nearness(a) + 1) / 2,
-    k = mix(1.3, 1.22, near) * passerSize(s) ** 1.6,
-    // It draws itself up and lies down again as it slides.
-    on = standAt(s, a, TRAIL.r, 1 + 0.4 * swing(s, 1800), k),
+/** The snail at angle `a`, its foot's middle on the stage's. */
+const snail = posed((g, s, a, k) => {
+  const on = standAt(s, a, k),
     // Which way it goes on the screen, and whether away from the camera: its
     // head is behind its shell then.
     facing = -Math.sin(a),
     away = Math.cos(a) < 0;
-  solidInk(g, on, FOOT, BODY.ink);
+  solidInk(g, on, FOOT, BODY.ink, 1.1 * k);
   solidFaces(g, on, FOOT, BODY);
   if (away) head(g, on, k, facing);
-  solidInk(g, on, GEM, SHELL_INK, 1.5);
+  solidInk(g, on, GEM, SHELL_INK, 1.25 * k);
   solidFaces(g, on, GEM, cutOf);
   // Seen from the end its coil is gone; it comes up softly as it turns.
   const coil = Math.min(1, (Math.abs(facing) - 0.1) / 0.5);
@@ -209,10 +211,13 @@ function snail(s: AuraStage, a: number) {
     strip(g, outer.map(on.at), inner.map(on.at), SHELL_INK, 0.75 * coil);
   }
   if (!away) head(g, on, k, facing);
-}
+});
 
 export function drawHalo(s: AuraStage) {
-  const a = turnAt(s) + 0.9;
-  trail(s, a);
-  snail(s, a);
+  const a = turnAt(s) + 0.9,
+    size = mix(1.3, 1.22, (nearness(a) + 1) / 2) * passerSize(s) ** 1.6;
+  trail(s.back, s, a);
+  // It draws itself up and lies down again as it slides.
+  const at = spot(s, a, TRAIL.r, 1 + 0.4 * swing(s, 1800));
+  snail(layerAt(s, a), s, at, a, size);
 }

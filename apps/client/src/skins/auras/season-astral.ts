@@ -3,7 +3,6 @@ import {
   cutAt,
   flatRing,
   floorShade,
-  laid,
   layerAt,
   line,
   nearness,
@@ -26,8 +25,10 @@ import {
   type Corner3,
   type Matter,
 } from "./solid";
+import { posed } from "./posed";
 import { bead, corners } from "./round";
 import { still } from "./still-part";
+import { turning, type Band } from "./turning-part";
 
 /**
  * Astral Carnival (Epic, a season's): the fighter stands on a carousel. Three
@@ -116,65 +117,73 @@ const LEGS: Limb[] = [
 ];
 const TAIL: Limb = [[-9.4, 0, 6.6], [-15.6, 0, -0.6], 2.3],
   MANE: Limb = [[3.6, 0, 7.6], [8.6, 0, 18.4], 2.6];
+/** Pony `i` at angle `a`, its belly's middle on the stage's. */
+const gallop = ({ coat, hair, saddle }: Pony) =>
+  posed((g, s, a, k) => {
+    const on = standAt(s, a, k);
+    const limb = ([root, end, wide]: Limb, grow: number, color: number) => {
+      const [p, q] = [on.at(root), on.at(end)],
+        long = Math.hypot(q.x - p.x, q.y - p.y) || 1,
+        [ux, uy] = [(q.x - p.x) / long, (q.y - p.y) / long],
+        past = grow * k,
+        edge = (side: number) => {
+          const w = (wide * k + past) * side;
+          return [
+            { x: p.x - uy * w, y: p.y + ux * w },
+            { x: q.x - uy * w + ux * past, y: q.y + ux * w + uy * past },
+          ];
+        };
+      strip(g, edge(1), edge(-1), color);
+    };
+    for (const part of [...LEGS, TAIL, MANE]) limb(part, 1.1, INK);
+    for (const part of [BODY, NECK, HEAD]) solidInk(g, on, part, INK, 1.2 * k);
+    for (const [n, leg] of LEGS.entries())
+      limb(leg, 0, n < 2 ? coat.shade : coat.base);
+    // Its head is nearer the camera than its tail, or farther.
+    const front = () => {
+        limb(MANE, 0, hair.base);
+        solidFaces(g, on, NECK, coat);
+        solidFaces(g, on, HEAD, coat);
+      },
+      back = () => {
+        limb(TAIL, 0, hair.base);
+        solidFaces(g, on, BODY, coat);
+        solidFaces(g, on, SADDLE, saddle);
+      },
+      away = Math.cos(a) < 0;
+    if (away) front();
+    back();
+    if (!away) front();
+    const side = Math.sin(a);
+    if (Math.abs(side) > 0.2 || !away)
+      bead(g, on.at([12, side > 0 ? 2.8 : -2.8, 14.4]), 1.3 * k, INK);
+  });
+const HERD = PONIES.map(gallop);
+
+/** A length of golden pole that stands at `x`. */
+function pole(g: G, x: number, from: number, to: number, k: number) {
+  for (const [half, color] of [
+    [2.4, GOLD.ink],
+    [1.3, GOLD.base],
+  ]) {
+    const [left, right] = [-half, half].map((by) =>
+      [from, to].map((y) => ({ x: x + by * k, y })),
+    );
+    strip(g, left, right, color);
+  }
+}
 function pony(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
     k = mix(1.14, 0.91, near) * passerSize(s) ** 1.4,
+    foot = spot(s, a, 43, FLOOR.thick),
     // Each rides up and down in its own time.
     up = mix(10, 6.5, near) + 3.2 * swing(s, 3000, i / 3),
-    on = standAt(s, a, 43, FLOOR.thick + up * k, k),
-    foot = spot(s, a, 43, FLOOR.thick),
-    top = { x: foot.x, y: foot.y - mix(46, 30, near) * k },
-    { coat, hair, saddle } = PONIES[i];
-  const limb = ([root, end, wide]: Limb, grow: number, color: number) => {
-    const [p, q] = [on.at(root), on.at(end)],
-      long = Math.hypot(q.x - p.x, q.y - p.y) || 1,
-      [ux, uy] = [(q.x - p.x) / long, (q.y - p.y) / long],
-      edge = (side: number) => {
-        const w = (wide * k + grow) * side;
-        return [
-          { x: p.x - uy * w, y: p.y + ux * w },
-          { x: q.x - uy * w + ux * grow, y: q.y + ux * w + uy * grow },
-        ];
-      };
-    strip(g, edge(1), edge(-1), color);
-  };
-  const pole = (from: number, to: number) => {
-    const bar = (x0: number, x1: number, color: number) => {
-      const edge = (x: number) =>
-        [from, to].map((y) => ({ x: foot.x + x * k, y }));
-      strip(g, edge(x0), edge(x1), color);
-    };
-    bar(-2.4, 2.4, GOLD.ink);
-    bar(-1.3, 1.3, GOLD.base);
-  };
-  // Under it.
-  pole(foot.y, on.at([0, 0, 0]).y);
-  for (const leg of LEGS) limb(leg, 1.1, INK);
-  limb(TAIL, 1.1, INK);
-  limb(MANE, 1.1, INK);
-  for (const part of [BODY, NECK, HEAD]) solidInk(g, on, part, INK, 1.2);
-  for (const [n, leg] of LEGS.entries())
-    limb(leg, 0, n < 2 ? coat.shade : coat.base);
-  // Its head is nearer the camera than its tail, or farther.
-  const front = () => {
-      limb(MANE, 0, hair.base);
-      solidFaces(g, on, NECK, coat);
-      solidFaces(g, on, HEAD, coat);
-    },
-    back = () => {
-      limb(TAIL, 0, hair.base);
-      solidFaces(g, on, BODY, coat);
-      solidFaces(g, on, SADDLE, saddle);
-    },
-    away = Math.cos(a) < 0;
-  if (away) front();
-  back();
-  if (!away) front();
-  const side = Math.sin(a);
-  if (Math.abs(side) > 0.2 || !away)
-    bead(g, on.at([12, side > 0 ? 2.8 : -2.8, 14.4]), 1.3 * k, INK);
-  pole(on.at([0, 0, 9]).y, top.y);
+    belly = { x: foot.x, y: foot.y - up * k },
+    top = { x: foot.x, y: foot.y - mix(46, 30, near) * k };
+  pole(g, foot.x, foot.y, belly.y, k);
+  HERD[i](g, s, belly, a, k);
+  pole(g, foot.x, belly.y - 9 * k, top.y, k);
   bead(g, top, 3.6 * k, GOLD.ink);
   bead(g, top, 2.4 * k, GOLD.lit);
 }
@@ -200,16 +209,22 @@ const platform = still((g, s) => {
     STRIPE.dark,
   );
 });
-/** The striped floor, laid flat once. */
-const STRIPES = Array.from({ length: FLOOR.stripes }, (_, i) => {
-  const [a, b] = [i, i + 1].map((k) => (k / FLOOR.stripes) * TAU);
-  return [
-    cutAt(a, FLOOR.hub),
-    cutAt(b, FLOOR.hub),
-    cutAt(b, FLOOR.rim),
-    cutAt(a, FLOOR.rim),
-  ];
-});
+/** The striped floor. */
+const stripes = turning(
+  [STRIPE.cream, STRIPE.pink].map((color, odd) => ({
+    h: FLOOR.thick,
+    color,
+    bands: Array.from({ length: FLOOR.stripes / 2 }, (_, i): Band => {
+      const [a, b] = [0, 1].map(
+        (k) => ((2 * i + odd + k) / FLOOR.stripes) * TAU,
+      );
+      return [
+        [cutAt(a, FLOOR.hub), cutAt(b, FLOOR.hub)],
+        [cutAt(a, FLOOR.rim), cutAt(b, FLOOR.rim)],
+      ];
+    }),
+  })),
+);
 const LAMPS = 14;
 function lamps(g: G, s: AuraStage, turn: number) {
   for (let i = 0; i < LAMPS; i++) {
@@ -224,12 +239,9 @@ function lamps(g: G, s: AuraStage, turn: number) {
 }
 
 export function drawSeasonAstral(s: AuraStage) {
-  const turn = turnAt(s),
-    down = laid(s, turn, FLOOR.thick);
+  const turn = turnAt(s);
   platform(s.back, s);
-  STRIPES.forEach((of, i) =>
-    shape(s.back, of.map(down), i % 2 ? STRIPE.pink : STRIPE.cream),
-  );
+  stripes(s.back, s, turn);
   lamps(s.back, s, turn);
   for (const { i, a } of spread(PONIES.length, turn + 0.9)) pony(s, i, a);
 }
