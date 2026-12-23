@@ -231,6 +231,9 @@ const QUALITY = {
   glow: 0.75,
 };
 
+/** Kept in one cell: the floor shows through it, and a line where two met. */
+const SEE_THROUGH = { whole: true };
+
 export const inkpurrPieces = (d: Measures): PieceSpec[] => [
   ...piecesOf(d),
   ...goldPieces(piecesOf({ ...d, materials: MOLTEN })),
@@ -245,14 +248,14 @@ function piecesOf(d: Measures): PieceSpec[] {
     q: number,
     paint: PieceSpec["paint"],
     lined = true,
-    joint: Pick<PieceSpec, "fades" | "keep" | "hangs" | "under"> = {},
+    more: Pick<PieceSpec, "fades" | "keep" | "hangs" | "under" | "whole"> = {},
   ) =>
     out.push({
       name,
       box,
       q,
       paint,
-      ...joint,
+      ...more,
       outline: lined ? outline : undefined,
     });
   for (const v of [0, 1, 2, 3, 4]) {
@@ -271,6 +274,7 @@ function piecesOf(d: Measures): PieceSpec[] {
       QUALITY.soft,
       (c) => paintDeep(c, v, d),
       false,
+      SEE_THROUGH,
     );
     add(
       `tail_${v}`,
@@ -386,6 +390,7 @@ function piecesOf(d: Measures): PieceSpec[] {
     QUALITY.shadow,
     (c) => paintCastShadow(c, d),
     false,
+    SEE_THROUGH,
   );
   add(
     "glow_gold",

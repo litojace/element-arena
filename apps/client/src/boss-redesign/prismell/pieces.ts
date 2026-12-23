@@ -45,6 +45,8 @@ export function prismellPieces(): PieceSpec[] {
       name: `ground_${v}`,
       box: GROUND_BOX,
       q: QUALITY.ground,
+      // The floor shows through it, and a line where two cells met.
+      whole: true,
       paint: (c) => paintShade(c, v, m),
     });
     for (const dim of [false, true]) {

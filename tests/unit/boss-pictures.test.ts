@@ -33,6 +33,14 @@ describe("the redesigned bosses' pictures", () => {
       );
   });
 
+  // Two cells of a see-through piece darken the floor twice where they meet.
+  it.each(SHIPPED)("$page keeps its shadows in one cell each", ({ page }) => {
+    const cut = Object.keys(shippedPage(page)!.splits);
+    expect(
+      cut.filter((name) => /^(castShadow|deep_|ground_|shade)/.test(name)),
+    ).toEqual([]);
+  });
+
   it.each(SHIPPED)(
     "$page shows no seam where a piece's cells meet",
     ({ page }) => {

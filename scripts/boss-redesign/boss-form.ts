@@ -10,7 +10,12 @@ export interface BossForm {
   twin?: 0 | 1;
   /** Inkpurr's: how many of them are out. */
   copies?: number;
+  /** Where it and its copies stand, if not where its picture has them (arena px). */
+  places?: { boss: Spot; copies: Spot[] };
+  /** The run's trait (Moonlit, Hollow). */
+  trait?: string;
 }
+export type Spot = [number, number];
 const NAME =
   /^([a-z-]+)(?::([01]))?(?:@([123])(gilded|ascendant)?)?(?:\+([1-5]))?$/;
 

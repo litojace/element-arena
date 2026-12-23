@@ -37,7 +37,8 @@ const HEALTH = { 1: 1, 2: 0.55, 3: 0.28 };
 /** Until the camera has arrived, and a new chapter's roar is over. */
 const TICKS = 90;
 
-export async function stageRaid({ boss, phase, form, copies }: BossForm) {
+export async function stageRaid(cast: BossForm) {
+  const { boss, phase, form, copies, places, trait } = cast;
   const page = window as any;
   const arena: any = createRaidArena("RAID42", boss, {
     variant: form === "ascendant" ? form : undefined,
@@ -51,8 +52,11 @@ export async function stageRaid({ boss, phase, form, copies }: BossForm) {
   sameRaid(arena);
   arena.phase = "playing";
   arena.raid.gilded = form === "gilded";
+  if (trait) arena.raid.trait = trait;
   arena.nextAttack = 1e6;
-  const [x, y] = copies ? IN_LIGHT : (SPOTS_OF_THEIR_OWN[boss] ?? BOSS_SPOT);
+  const [x, y] =
+    places?.boss ??
+    (copies ? IN_LIGHT : (SPOTS_OF_THEIR_OWN[boss] ?? BOSS_SPOT));
   for (let t = 0; t < TICKS; t++) {
     arena.deadline = arena.time + 80;
     arena.raid.submerged = false;
@@ -62,13 +66,12 @@ export async function stageRaid({ boss, phase, form, copies }: BossForm) {
     // The boss is held in its place, so its copies are too: left to drift,
     // one could stand in it.
     const out = copies ?? arena.raid.decoys?.length ?? 0,
-      far = copies ? 1 : ASIDE;
-    if (out)
-      arena.raid.decoys = COPIES.slice(0, out).map(([dx, dy], i) => ({
-        id: i + 1,
-        x: x + dx * far,
-        y: y + dy * far,
-      }));
+      far = copies ? 1 : ASIDE,
+      spots =
+        places?.copies ??
+        COPIES.slice(0, out).map(([dx, dy]) => [x + dx * far, y + dy * far]);
+    if (spots.length)
+      arena.raid.decoys = spots.map(([x, y], i) => ({ id: i + 1, x, y }));
     arena.heroes().forEach((hero: any, i: number) => {
       hero.x = x + CLIMBERS[i][0];
       hero.y = y + CLIMBERS[i][1];
