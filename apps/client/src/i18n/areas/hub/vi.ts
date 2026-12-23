@@ -214,7 +214,7 @@ const lines: Lines<typeof hub> = {
   "hub.party.invite.member":
     "Bạn bè sẽ vào tổ đội của {name} ngay trên sân khấu Sảnh và theo trưởng nhóm vào từng phòng.",
   "hub.party.invite.leader":
-    "Bạn bè sẽ đứng cạnh bạn trên sân khấu Sảnh. Bấm CHƠI là cả nhóm vào phòng cùng nhau, đánh xong vẫn chung tổ đội nha.",
+    "Bạn bè sẽ đứng cạnh bạn trên sân khấu Sảnh. Bấm CHƠI là mọi người vào phòng cùng nhau, đánh xong vẫn chung tổ đội nha.",
   "hub.party.invite.loading": "Đang tải danh sách bạn bè…",
   "hub.party.invite.none": "Giờ chưa có bạn nào online hết.",
   "hub.party.invite.openFriends": "Mở Bạn bè",
@@ -237,7 +237,7 @@ const lines: Lines<typeof hub> = {
   "hub.party.privacyFailed": "Không đổi được quyền vào tổ đội.",
   "hub.party.checkFailed": "Không bắt đầu điểm danh được.",
   "hub.party.notReady": "Chưa sẵn sàng: {names}.",
-  "hub.party.allReady": "Cả nhóm sẵn sàng rồi. Bấm CHƠI thôi!",
+  "hub.party.allReady": "Mọi người sẵn sàng rồi. Bấm CHƠI thôi!",
   "hub.party.joined": "{name} đã vào tổ đội của bạn.",
   "hub.party.kickedBy": "{name} đã mời bạn ra khỏi tổ đội.",
   "hub.party.kickedYou": "Bạn đã bị mời ra khỏi tổ đội.",
@@ -360,8 +360,8 @@ const lines: Lines<typeof hub> = {
   "hub.room.seat.optional": "Tướng thứ tư (tuỳ chọn)",
   "hub.room.seat.open": "Ghế trống",
   "hub.room.shuffle": "Xáo đội",
-  "hub.room.title.spire": "Nhóm leo tháp",
-  "hub.room.title.raid": "Nhóm raid",
+  "hub.room.title.spire": "Tổ đội leo Spire",
+  "hub.room.title.raid": "Tổ đội raid",
   "hub.room.title.players": "Người chơi",
   "hub.room.readyCount": "{ready}/{total} sẵn sàng · {room}",
   "hub.room.menu.invite": "Mời bạn bè",
