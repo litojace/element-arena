@@ -57,6 +57,10 @@ export class Landings {
       if (hit.age > (life(hit.cast.kind) ?? 0)) this.all.delete(id);
     return this.all.values();
   }
+  /** What attacks of a kind have left, as of the last `follow`. */
+  left(kind: BossCast["kind"]) {
+    return [...this.all.values()].filter((hit) => hit.cast.kind === kind);
+  }
   /** Whether this warning struck, and what it left is still seen. */
   has(id: number) {
     return this.all.has(id);

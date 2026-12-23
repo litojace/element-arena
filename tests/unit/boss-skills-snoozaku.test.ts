@@ -6,7 +6,10 @@ import {
   somnaraPads,
   type RaidWarning,
 } from "../../packages/shared/src/raid";
-import { TIDE_AWAKE_COLOR } from "../../apps/client/src/ascendant-snoozaku-art";
+import {
+  TIDE_AWAKE_COLOR,
+  tideBand,
+} from "../../apps/client/src/ascendant-snoozaku-art";
 import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
@@ -28,6 +31,7 @@ import {
   drawTide,
   tideWarning,
 } from "../../apps/client/src/boss-skills/snoozaku/tide";
+import { tideFront } from "../../apps/client/src/boss-skills/snoozaku/tide-sheet";
 import { bossSkillsOf } from "../../apps/client/src/boss-skills/switch";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
 import { cast, type Flat, pictured, state } from "./boss-skills-stage";
@@ -69,8 +73,6 @@ it("has every picture its attacks ask for", () => {
     dream: 3,
     sheep: 2,
     down: 2,
-    "bank-along": 1,
-    "bank-down": 1,
   };
   for (const [name, count] of Object.entries(names))
     for (let i = 0; i < count; i++)
@@ -220,26 +222,34 @@ describe("Thunder Snore", () => {
 });
 
 describe("Dream Tide", () => {
-  it("rolls in as one bank: its stretches meet, and none lies on another", () => {
-    for (const time of [8.6, 9.5, 10.9]) {
-      const placed = pictured(false, { boss, time }, (stage) =>
-        tideWarning(
-          stage,
-          warning("dream-tide", { startedAt: 8, at: 11, radius: 0 }),
-        ),
-      );
-      const along = named(placed, "bank-along"),
-        rows = [...new Set(along.map((p) => p.y))];
-      expect(rows).toHaveLength(2);
-      const row = along.filter((p) => p.y === rows[0]);
-      row.slice(1).forEach((p, i) => {
-        const long = 480 * p.scaleX * pictureOf(boss, "bank-along-0").cell[6];
-        // A hair into each other, or the floor shows between them.
-        const joint = long - (p.x - row[i].x);
-        expect(joint).toBeGreaterThan(1);
-        expect(joint).toBeLessThan(2);
-      });
+  it("rolls in as one sheet, its front where today's band has its edge", () => {
+    for (const k of [0.1, 0.5, 1]) {
+      const band = tideBand(k),
+        front = tideFront(band, 3, 10),
+        far = ({ x, y }: { x: number; y: number }) =>
+          Math.min(x, 1600 - x, y, 900 - y);
+      for (const p of front.filter((p) => far(p) < 200))
+        expect(Math.abs(far(p) - band)).toBeLessThan(62);
+      // About it, not short of it: as much in front as behind.
+      const middle = front.map(far).sort((a, b) => a - b)[front.length >> 1];
+      expect(Math.abs(middle - band)).toBeLessThan(16);
+      // Long billows by short ones: equal ones would be beads.
+      const long = new Map<number, number>();
+      for (const p of front) long.set(p.billow, p.long);
+      const all = [...long.values()].sort((a, b) => a - b);
+      expect(all.at(-3)! / all[2]).toBeGreaterThan(2.5);
     }
+  });
+  it("leaves the warning's own sign clear", () => {
+    for (let time = 8; time < 11; time += 0.1)
+      for (const low of [true, false])
+        for (const p of pictured(low, { boss, time }, (stage) =>
+          tideWarning(
+            stage,
+            warning("dream-tide", { startedAt: 8, at: 11, radius: 0 }),
+          ),
+        ))
+          expect(Math.hypot(p.x - 800, p.y - 830)).toBeGreaterThan(70);
   });
   const events = [
     { id: 1, kind: "heal", color: TIDE_AWAKE_COLOR, x: 520, y: 620 },

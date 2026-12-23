@@ -23,12 +23,15 @@ const LONG = 250,
 
 const ENDS = `
 /** How much of it stands here: none at its two ends. */
-float stands(float x){float e=(HALF-abs(x)+5.*sin(x*.06+uT*6.28318))/HALF;return .06+.94*pow(sin(clamp(e*1.5,0.,1.)*1.5708),1.2);}
+float stands(float x){float k=(x/HALF+1.)*.5+.02*sin(x*.06+uT*6.28318);
+ // It breaks from one end: up at once to its peak, then falling away in steps.
+ float up=smoothstep(.0,.30,k),down=1.-.62*smoothstep(.36,.86,k)-.34*smoothstep(.84,1.,k);
+ return .04+.96*pow(up,1.1)*down*(1.+.05*sin(x*.16+uT*6.28318));}
 /** Less than nothing within what hits: its corners are rounded off, and ragged. */
 float ends(vec3 p){vec2 q=max(abs(p.xy)-vec2(HALF,FRONT)+30.,0.);
  return length(q)-30.+7.*noise(vec3(p.xy*.11,uT*2.))*step(1.,q.x);}
 /** Its ends have fallen in: all foam. */
-float spent(vec3 p){return (1.-smoothstep(.16,.62,stands(p.x)+.25*(froth(p.xy)-.5)));}
+float spent(vec3 p){return (1.-smoothstep(.10,.42,stands(p.x)+.25*(froth(p.xy)-.5)));}
 `;
 const breaker = (way: Way, high = HIGH): Sculpture => {
   const side = way === "side",
@@ -55,7 +58,14 @@ const breaker = (way: Way, high = HIGH): Sculpture => {
       spray: short ? 0 : 3,
       thin: 0.62,
       ends: ENDS,
-      curls: { ROUND: 0.27, AHEAD: 11, RAMP: 0, STEEP: 22, FOAMS: 1.6 },
+      curls: {
+        ROUND: 0.27,
+        AHEAD: 11,
+        RAMP: 0,
+        STEEP: 22,
+        FOAMS: 1.6,
+        CRESTED: way === "far" ? 1 : 0,
+      },
     }),
   };
 };

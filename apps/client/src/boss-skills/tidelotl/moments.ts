@@ -3,7 +3,7 @@
 import type { Moment, MomentKind } from "../kit/moments";
 import { clamp, easeOut, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
-import { drawThrownOut } from "./swell";
+import { drawSurge } from "./surge";
 import { drawPearls, drops, foamRing, streaks, throwPearls } from "./water";
 
 export const MOMENT_LIFE: Record<MomentKind, number> = {
@@ -46,10 +46,7 @@ function chapter(stage: Stage, m: Moment, y: number) {
   );
   if (age < held) return;
   const out = age - held;
-  drawThrownOut(stage, { x: m.x, y, seed: m.seed }, out / 1.05, {
-    reach: [70, 330],
-    high: 44,
-  });
+  drawSurge(stage, { x: m.x, y, seed: m.seed }, out / 1.15, 300);
   shed(stage, { ...m, age: out }, stage.low ? 5 : 12, 1.25);
 }
 export function drawMoment(stage: Stage, m: Moment) {

@@ -22,7 +22,7 @@ vec2 finger(float a,float n){float k=a/TURN*n,i=floor(k);return vec2(mod(i,n),k-
 `;
 
 /** One life of a splash: the far half (seed < 0), then the near half. */
-const halves = (times: number[]) =>
+export const halves = (times: number[]) =>
   [-1, 1].flatMap((half) => times.map((t) => ({ t, seed: half })));
 
 /**

@@ -22,7 +22,9 @@ import {
   ASCENDANT_SNOOZAKU as A,
   type RaidWarning,
 } from "../../../packages/shared/src/raid";
-import type { Fx } from "./fx-engine";
+import { fxFor, type Fx } from "./fx-engine";
+import { bossSkillsOf } from "./boss-skills/switch";
+import { drawTideSheet } from "./boss-skills/snoozaku/tide-sheet";
 import type { BossCast } from "./boss-performance";
 
 type G = Phaser.GameObjects.Graphics;
@@ -153,6 +155,9 @@ function timer(g: G, x: number, y: number, r: number, k: number, c: number) {
     .strokePath();
 }
 
+/** How far in from the court's edge the Dream Tide has come (px), by its progress. */
+export const tideBand = (k: number) => 18 + k * 130;
+
 /** Ascendant Snoozaku's warnings. Returns false for kinds it doesn't draw. */
 export function drawAscendantSnoozeWarning(
   g: G,
@@ -166,13 +171,28 @@ export function drawAscendantSnoozeWarning(
   const k = progressOf(w, t);
   // Sleep floods the deck, closing in from every edge.
   g.fillStyle(MIST, (0.24 + 0.34 * k) * pulse).fillRect(0, 0, W, H);
-  const band = 18 + k * 130;
-  g.fillStyle(MIST, 0.5)
-    .fillRect(0, 0, W, band)
-    .fillRect(0, H - band, W, band)
-    .fillRect(0, band, band, H - band * 2)
-    .fillRect(W - band, band, band, H - band * 2);
-  g.lineStyle(3, EDGE, 0.7).strokeRect(band, band, W - band * 2, H - band * 2);
+  const band = tideBand(k);
+  if (bossSkillsOf("somnara"))
+    drawTideSheet(
+      g,
+      band,
+      reduced ? 0 : t,
+      Math.min(1, k * 8),
+      fxFor(g.scene).density < 0.5,
+    );
+  else {
+    g.fillStyle(MIST, 0.5)
+      .fillRect(0, 0, W, band)
+      .fillRect(0, H - band, W, band)
+      .fillRect(0, band, band, H - band * 2)
+      .fillRect(W - band, band, band, H - band * 2);
+    g.lineStyle(3, EDGE, 0.7).strokeRect(
+      band,
+      band,
+      W - band * 2,
+      H - band * 2,
+    );
+  }
   // Every pad may be the awake one: its ring's exact size, dashed.
   const call = tideCall(state, w);
   for (const pad of A.pads) {

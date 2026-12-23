@@ -4,15 +4,18 @@ import {
   ASCENDANT_SNOOZAKU,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
-import { TIDE_AWAKE_COLOR } from "../../ascendant-snoozaku-art";
+import { TIDE_AWAKE_COLOR, tideBand } from "../../ascendant-snoozaku-art";
 import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
 import { drawPuff, shade } from "./clouds";
 import { DREAM } from "./palette";
 import { offRunes } from "./runes";
+import { drawTideSheet, tideFront } from "./tide-sheet";
 
 export const TIDE_LIFE = 1.3;
+/** How long the sheet takes to thin out once it has struck (s). */
+const SPENT = 0.24;
 /** How far round itself a pad keeps the tide off (px). */
 const R = ASCENDANT_SNOOZAKU.tide.radius;
 /** How much of the deck's own color the sea leaves: its runes stay readable. */
@@ -24,67 +27,35 @@ const ROWS = 4,
 /** Whether something `size` across would reach the pad that stays awake. */
 const nearPad = (awake: Awake, x: number, y: number, size: number) =>
   Math.hypot(x - awake.x, y - awake.y) < R + size;
-/** The bank as painted: how long a stretch of it is, and how wide. */
-const STRETCH = { along: 480, down: 400 },
-  BANK = 104,
-  /** The cloud heaped over each corner, beside the bank's own size. */
-  CORNER = 1.75,
-  /** Stretches reach this far into each other, or a hair of floor shows. */
-  JOINT = 1.5;
-/**
- * How big the bank is of its painted size, and how many stretches run along
- * and down the court. It fills its whole box, so a Low phone's is slimmer.
- */
-const FULL = { size: 0.72, along: 4, down: 3 },
-  SLIM = { size: 0.46, along: 6, down: 4 };
-/**
- * The bank that rolls in, its inner side `inset` px from the court's edge: one
- * cloud all the way round, squeezed as the ring of it gets shorter. Its
- * stretches meet and never lie on each other, so it fades as one picture.
- */
-function bank(stage: Stage, inset: number, alpha: number) {
-  const { size, along, down } = stage.low ? SLIM : FULL,
-    lie = { alpha, depth: LYING + 0.02 },
-    middle = inset - (BANK * size) / 2,
-    long = (1600 - 2 * middle) / along,
-    tall = (900 - 2 * middle) / down,
-    wide = (long + JOINT) / STRETCH.along,
-    deep = (tall + JOINT) / STRETCH.down,
-    bob = size * (1 + 0.03 * Math.sin(stage.sway * 2.4));
-  for (const y of [middle, 900 - middle])
-    for (let i = 0; i < along; i++) {
-      const x = middle + i * long;
-      if (stage.sees(x + long / 2, y, long / 2, BANK))
-        stage.put("bank-along-0", x, y, 0, {
-          ...lie,
-          scale: wide,
-          tall: bob / wide,
-        });
-    }
-  for (const x of [middle, 1600 - middle]) {
-    for (let i = 0; i < down; i++) {
-      const y = middle + i * tall;
-      if (stage.sees(x, y + tall / 2, BANK, tall / 2))
-        stage.put("bank-down-0", x, y, 0, {
-          ...lie,
-          scale: size,
-          tall: deep / size,
-        });
-    }
-    // One cloud heaped over each corner, where the two run into each other.
-    for (const y of [middle, 900 - middle])
-      if (stage.sees(x, y, 90, 90))
-        drawPuff(stage, x, y + 44 * size, 0, x + y, {
-          ...lie,
-          depth: LYING + 0.021,
-          scale: CORNER * size,
-        });
+/** Clouds that ride the sheet, so many, and how far behind its front (px). */
+const RIDERS = { full: 13, low: 6, behind: 54 },
+  /** The warning's own sign at the foot of the court: nothing lies on it. */
+  SIGN = { x: 800, y: 830, clear: 70 };
+/** The sheet itself is the warning's own (ascendant-snoozaku-art.ts). */
+function riders(stage: Stage, inset: number, alpha: number) {
+  const front = tideFront(inset, stage.sway, 2),
+    count = stage.low ? RIDERS.low : RIDERS.full;
+  for (let i = 0; i < count; i++) {
+    const s = 60 + i * 11,
+      p = front[Math.floor(((i + 0.7 * hash(s)) / count) * front.length)],
+      size = 0.55 + 0.95 * hash(s + 1) ** 2,
+      x = p.x - p.nx * RIDERS.behind,
+      y = p.y - p.ny * RIDERS.behind + 24 * size;
+    if (Math.hypot(x - SIGN.x, y - SIGN.y) < SIGN.clear + 40 * size) continue;
+    if (stage.sees(x, y, 80, 90))
+      drawPuff(stage, x, y, 0, s, { alpha, scale: size, depth: LYING });
   }
 }
-/** As far in as the warning's own edge has come (ascendant-snoozaku-art.ts). */
 export function tideWarning(stage: Stage, w: RaidWarning) {
   const u = stage.progress(w);
-  bank(stage, 36 + u * 130, smooth(u * 6));
+  riders(stage, tideBand(u), smooth(u * 5));
+}
+/** It has arrived: the sheet thins out where it lies as the sea comes up. */
+export function drawTideSpent(stage: Stage, { age }: { age: number }) {
+  const left = 1 - smooth(age / SPENT);
+  if (left < 0.01) return;
+  drawTideSheet(stage.fx.floorSolid, tideBand(1), stage.sway, left, stage.low);
+  if (!stage.calm) riders(stage, tideBand(1), left);
 }
 /** The folds of the sea itself, slow curves drifting over the white. */
 function swells(stage: Stage, age: number, over: number, awake?: Awake) {
@@ -115,8 +86,6 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
     awake = (kept.awake ??= awakePad(stage)),
     { pads } = ASCENDANT_SNOOZAKU,
     over = smooth(age / 0.24) * (1 - smooth((age - 0.4) / 0.7));
-  // It has arrived: it thins out where it stands as the sea comes up.
-  bank(stage, 166, 1 - smooth(age / 0.24));
   shade(
     stage,
     { ...(awake ?? { x: 800, y: 450 }), radius: awake ? R : 0.5 },

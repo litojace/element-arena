@@ -25,7 +25,7 @@ import { drawMoment, MOMENT_LIFE } from "./moments";
 import { drawSlam, SLAM_LIFE, slamWarning } from "./slam";
 import { CLEARS_LIFE, drawClears, snoreWarning } from "./snore";
 import { drawStar, STARS_LIFE, starWarning } from "./stars";
-import { drawTide, TIDE_LIFE, tideWarning } from "./tide";
+import { drawTide, drawTideSpent, TIDE_LIFE, tideWarning } from "./tide";
 
 /** Its attacks go by the names of the boss it was before (raid-roster.ts). */
 const ATTACKS: Attacks = {
@@ -62,7 +62,8 @@ const ATTACKS: Attacks = {
   // The Ascendant's.
   "dream-tide": {
     life: TIDE_LIFE,
-    still: { warning: 0.95 },
+    // The sheet alone comes in, as far as today's band: it says how long is left.
+    still: { warning: false },
     warning: tideWarning,
     hit: drawTide,
   },
@@ -78,6 +79,7 @@ export function drawSnoozakuSkills(
   drawRings(stage);
   drawDream(stage, dreamsOf(stage.fx).follow(stage, clock));
   drawAttacks(stage, ATTACKS, landings, casts, clock);
+  for (const hit of landings.left("dream-tide")) drawTideSpent(stage, hit);
   drawDreams(stage, now);
   for (const g of vanished.follow(stage.state, now, clock, POP_LIFE))
     play(stage, g, POP_LIFE, 0.15, drawPop);

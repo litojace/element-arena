@@ -70,7 +70,7 @@ float map(vec3 w){vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s)*stands(p.x);
  float d=(z-h*smoothstep(-FRONT-RAMP,b.x+4.-STEEP,u))*.6;
  d=smax(d,u-b.x-2.,8.);d=smax(d,b.z-length(q),5.);
  // The foot of the hollow runs out to the front.
- d=smin(d,max(max(z-3.-10.*(1.-smoothstep(0.,26.,u)),u-FRONT+2.),-u),8.);
+ d=smin(d,max(max(z-(3.+10.*(1.-smoothstep(0.,26.,u)))*min(1.,stands(p.x)*1.5),u-FRONT+2.),-u),8.);
  d=smax(d,abs(u)-FRONT,2.);
  // The lip.
  float a=atan(q.y,q.x),e=reach(s),k=clamp((1.7-a)/(1.7-e),0.,1.);
@@ -120,16 +120,23 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
    float wide=(i==0?1.5:.85)*(.6+.6*r.z)*mix(1.,.65,down/end);
    float drop=length(vec2(p.x-x,max(abs(y)-run,0.)))-wide;
    f=max(f,(1.-smoothstep(-.25,.35,drop))*.85);}
+  // From behind only its foam shows ahead of it, over a low shoulder.
+  f=max(f,CRESTED);
  }else{
   // Its back and the outside of the lip: light comes through near the top.
   float k=clamp(z/h,0.,1.);
   float turn=u>b.x?smoothstep(1.4,-.1,atan(q.y,q.x)):0.;
   col=body(k*(1.-.62*turn)+.05*sway(s,7.));
-  col=mix(col,FOAM,lines(s,u<b.x?u*.7+z*.3:-z*.8,2.)*.8*(1.-smoothstep(0.,.3,over)));
+  col=mix(col,FOAM,lines(s,u<b.x?u*.7+z*.3:-z*.8,2.)*.8*(1.-smoothstep(0.,.3,over))*(1.-CRESTED));
+  // Water drawn up it in long curves, and a crest that has broken all along.
+  float bend=(p.x*(1.-.25*k)+30.*sin(k*1.5)+4.*sin(p.x*.05+k*3.))/13.,own=h31(vec3(floor(bend),4.,2.));
+  float run=fract(k*.8-uT+own),wide=(.1+.2*own)*sin(run*3.14159);
+  float pull=(1.-smoothstep(wide-.05,wide+.05,abs(fract(bend)-.5)*2.))*step(.3,own)*smoothstep(.1,.35,k);
+  f=max(f,CRESTED*max(pull*.75,smoothstep(.88,.95,k+.14*(froth(vec2(p.x*1.2,z*1.4))-.5)+.05*sin(p.x*.13))));
  }
  f=max(f,max(foot(p.x,u)*(1.-smoothstep(9.,16.,z)),torn(p.x,u)));
  f=max(f,spent(p));
- return vec4(mix(col,mix(SHALLOW,FOAM,.55+.45*froth(vec2(p.x+2.,u+2.))),f),thin);}`;
+ return vec4(mix(col,mix(SHALLOW,FOAM,.55+.45*froth(vec2(p.x+2.,u+2.))),f),max(thin,CRESTED*f*.92));}`;
 
 /**
  * Seen from its end a wave would be a ribbon: the high one leans back, so its
@@ -174,6 +181,8 @@ const CURL = {
   STEEP: 0,
   /** How thick the foam on its lip is. */
   FOAMS: 1,
+  /** 1: its whole crest is white, with water drawn up its back. */
+  CRESTED: 0,
 };
 /** A wave that curls over the way it runs, a dark hollow under its lip. */
 export const curl = (
