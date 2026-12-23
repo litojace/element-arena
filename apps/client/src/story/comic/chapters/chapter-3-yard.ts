@@ -135,7 +135,7 @@ export const CHAPTER_3_YARD: Comic = {
         {
           backdrop: "gardens-yard-crowd",
           width: 1,
-          ms: 4000,
+          ms: 6200,
           camera: {
             from: { x: 0, y: 0, zoom: 1.24 },
             to: { x: 0, y: 0, zoom: 1.24 },
@@ -162,11 +162,11 @@ export const CHAPTER_3_YARD: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              beats: [{ at: 2300, pose: "basic" }],
+              beats: [{ at: 3200, pose: "basic" }],
               spot: { x: 70, bottom: 21.5, height: 38 },
             },
           ],
-          cues: [{ at: 2300, cue: "lanternCreak", volume: 0.7 }],
+          cues: [{ at: 3200, cue: "lanternCreak", volume: 0.7 }],
           bubbles: [
             {
               who: "shadopus",
@@ -176,6 +176,16 @@ export const CHAPTER_3_YARD: Comic = {
               right: 48,
               top: 10,
               at: 500,
+            },
+            {
+              // Why the Yard is lit, and what its Keeper's last phase does.
+              who: "duskveil",
+              line: "story.ch3.yard.litWhatICould",
+              voice: "whisper",
+              left: 58,
+              right: 4,
+              top: 10,
+              at: 3100,
             },
           ],
         },

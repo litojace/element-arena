@@ -159,6 +159,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.aww": "…귀여워라.",
   "story.ch3.yard.shineTheLight":
     "대답하지 마요. 불을 비춰요. 그림자가 있는 쪽이 진짜예요.",
+  "story.ch3.yard.litWhatICould":
+    "켤 수 있는 건 다 켰어요. 그런데 자꾸 꺼지네요.",
   "story.ch3.shadow.title": "그림자는 딱 하나",
   "story.ch3.shadow.whichWasI": "…내가 어느 쪽이었지?",
   "story.ch3.shadow.copiesDont": "분신한테는 이게 없어요.",
@@ -208,7 +210,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-s1": "Wick이 등을 켜는 동안 창문을 지켜요.",
   "story.why.c3-t4": "지붕에 에코가 있어요! 이긴 다음 안 웃는 고양이를 찾아요.",
   "story.why.c3-t5": "시끄러운 에코 둘. 조용한 찻집 하나. 궁극기 금지.",
-  "story.why.c3-s2": "그림자가 혼자 가 버렸어요. 가서 데려와요.",
+  "story.why.c3-s2": "그림자를 두고 왔어요. 가서 찾아와요.",
   "story.why.c3-t7": "에코가 등불 마당의 문을 막고 있어요. 밝은 칸에 서요.",
   "story.why.c3-t8": "고양이 수십 마리. 그림자는 하나. 빛을 가져가요.",
   "story.encore.c3-t8": "Inkpurr의 공격이 60% 더 아파요.",

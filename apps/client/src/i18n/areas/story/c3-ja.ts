@@ -165,6 +165,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.aww": "…かわいい〜。",
   "story.ch3.yard.shineTheLight":
     "答えないで。灯りを向けて。影があるのが本物だよ。",
+  "story.ch3.yard.litWhatICould":
+    "つけられるだけ、つけておいたよ。でも、すぐ消えちゃうんだ。",
   "story.ch3.shadow.title": "影はひとつ",
   "story.ch3.shadow.whichWasI": "…ぼくは、どれだっけ？",
   "story.ch3.shadow.copiesDont": "分身には、これがないの。",
@@ -218,7 +220,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-t4": "屋根にエコーが！倒したら、笑っていない猫を探そう。",
   "story.why.c3-t5":
     "うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は禁止。",
-  "story.why.c3-s2": "影が勝手に行っちゃった。取り戻しに行こう。",
+  "story.why.c3-s2": "影を忘れてきちゃった。取り戻しに行こう。",
   "story.why.c3-t7":
     "エコーがランタン広場の門をふさいでる。明るいマスに立とう。",
   "story.why.c3-t8": "猫が何十匹。影はひとつ。灯りを持って行こう。",

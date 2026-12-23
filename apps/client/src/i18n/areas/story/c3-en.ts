@@ -192,6 +192,7 @@ export const storyC3 = {
   "story.ch3.yard.aww": "…Aww.",
   "story.ch3.yard.shineTheLight":
     "Don't answer. Shine the light. The one with a shadow is real.",
+  "story.ch3.yard.litWhatICould": "I lit what I could. They keep going out.",
   // Panels 10 to 12: the one with the shadow.
   "story.ch3.shadow.title": "Exactly One Shadow",
   "story.ch3.shadow.whichWasI": "…which one was i?",

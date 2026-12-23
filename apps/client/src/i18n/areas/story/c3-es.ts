@@ -167,6 +167,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.aww": "…Ay, qué lindo.",
   "story.ch3.yard.shineTheLight":
     "No respondas. Alumbra. El que tenga sombra es el de verdad.",
+  "story.ch3.yard.litWhatICould":
+    "Encendí los faroles que pude. Pero se apagan a cada rato.",
   "story.ch3.shadow.title": "Una sola sombra",
   "story.ch3.shadow.whichWasI": "…¿cuál era yo?",
   "story.ch3.shadow.copiesDont": "Las copias no tienen una de estas.",
@@ -222,7 +224,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "¡Ecos en el techo! Véncelos y busca al gato que no sonríe.",
   "story.why.c3-t5":
     "Dos Ecos ruidosos. Una casa de té tranquila. Sin definitivas.",
-  "story.why.c3-s2": "Tu sombra se fue por su cuenta. Ve por ella.",
+  "story.why.c3-s2": "Olvidaste tu sombra. Ve por ella.",
   "story.why.c3-t7":
     "Un Eco tapa el portón del Patio. Quédate en los cuadros con luz.",
   "story.why.c3-t8": "Decenas de gatos. Una sola sombra. Lleva la luz.",

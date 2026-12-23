@@ -178,6 +178,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.aww": "…Dễ thương ghê.",
   "story.ch3.yard.shineTheLight":
     "Đừng trả lời. Rọi đèn đi. Đứa nào có bóng mới là thật.",
+  "story.ch3.yard.litWhatICould":
+    "Thắp được cây nào mình thắp rồi. Mà chúng cứ tắt hoài.",
   "story.ch3.shadow.title": "Đúng Một Cái Bóng",
   "story.ch3.shadow.whichWasI": "…ta là đứa nào vậy?",
   "story.ch3.shadow.copiesDont": "Bản sao không có cái này đâu.",
@@ -236,7 +238,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-t4": "Trên mái có Echo! Thắng rồi thì tìm con mèo không cười.",
   "story.why.c3-t5":
     "Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu.",
-  "story.why.c3-s2": "Cái bóng của bạn bỏ đi mất rồi. Đi lấy lại thôi.",
+  "story.why.c3-s2": "Bạn để quên cái bóng của mình rồi. Đi lấy lại thôi.",
   "story.why.c3-t7": "Một Echo chắn cổng Sân Đèn Lồng. Đứng ở mấy ô sáng nha.",
   "story.why.c3-t8": "Mấy chục con mèo. Một cái bóng. Nhớ đem đèn.",
   "story.sofar.c3.one":
