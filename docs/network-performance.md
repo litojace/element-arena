@@ -2215,28 +2215,25 @@ pet's, a side's pictures in the order they were placed).
 Skill effects are Phaser Graphics: lists of commands that `graphics-render.ts`
 turns into triangles every frame. With a big ultimate on the court that is most of
 a busy frame: working out points, asking whether a path is convex, cutting it
-into triangles, and writing each triangle through a chain of calls. Four
+into triangles, and writing each triangle through a chain of calls. Three
 things make it cheap without any change to an effect's code:
 
 - **Vertices go straight into the buffer** (`graphics-list/vertices.ts`): the
   same ones Phaser writes, to the byte (`tests/unit/graphics-vertices.test.ts`
   holds the two together).
 - **A filled ellipse or circle is one command**, not a path of points.
-- **A line gets a join only where it shows:** where it turns enough to leave
-  a gap over a quarter of a pixel. Phaser joins every point of a smooth curve,
-  which doubled every thick line.
 - **Convex or not** is answered without angles, and a dot up to 3 pixels of
   radius is an octagon.
 
 An effect's code chooses the other two:
 
-- **What stands still: `StillDrawings`** (`still-drawings.ts`). A thing that
+- **What stands still: `StillDrawings`** (`graphics-list/still-drawings.ts`). A thing that
   looks the same frame after frame (a hedge, a drift, a scorch mark) is cut
   once and then only put in place: `stills.put(g, name, x, y, alpha, draw)`.
   The name must say everything its look depends on but its place and alpha.
   Things that change size are drawn once too, with `wider` and `higher`, if
   they have no lines (a line would grow with them).
-- **What is long between two edges: `BandShape`** (`band-shape.ts`). A
+- **What is long between two edges: `BandShape`** (`graphics-list/band-shape.ts`). A
   ribbon, a tongue of fire, a vine, a band of light: `begin()`, `add()` a
   station at a time, `fill(g)`. As a path it isn't convex, and has to be cut
   into triangles anew each frame.

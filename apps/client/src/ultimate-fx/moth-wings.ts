@@ -1,6 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import type { G } from "../fx-kits";
-import { StillDrawings } from "../still-drawings";
+import { StillDrawings } from "../graphics-list/still-drawings";
 
 /**
  * A pair of moth's wings, drawn in light: a dark rim with gold spots, the

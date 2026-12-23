@@ -4,9 +4,9 @@ import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
-import { BandShape } from "../band-shape";
+import { BandShape } from "../graphics-list/band-shape";
 import { clamp01, pop } from "../skins/fx-timing";
-import { StillDrawings } from "../still-drawings";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import {
   SQ,
   floorArc,

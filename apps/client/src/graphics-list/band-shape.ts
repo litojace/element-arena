@@ -1,6 +1,6 @@
-import { COMMAND } from "./graphics-list/commands";
-import { ownList } from "./graphics-list/stills";
-import type { G } from "./fx-kits";
+import { COMMAND } from "./commands";
+import { ownList } from "./stills";
+import type { G } from "../fx-kits";
 
 /**
  * A long shape between two edges (a ribbon, a drift of snow, a tongue of

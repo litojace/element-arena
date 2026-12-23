@@ -334,14 +334,9 @@ function quad(
   written(pipeline, 6);
 }
 
-/** The widest gap at a corner that nobody sees, in screen pixels. */
-const JOIN_TOLERANCE = 0.25;
-
 /**
- * Stroke a path: a quad for each of its segments, and one between two of
- * them where the line is thick enough (over 2) for the corner to show and it
- * turns enough to leave a gap over `gap` screen pixels. A smooth curve has no
- * such corner: Phaser joins its every point.
+ * Stroke a path as Phaser does: a quad for each of its segments, and one
+ * between two of them where the line is over 2 wide.
  */
 export function strokePath(
   pipeline: ShapePipeline,
@@ -351,13 +346,10 @@ export function strokePath(
   lineWidth: number,
   open: boolean,
   m: Matrix,
-  gap = JOIN_TOLERANCE,
 ) {
   const { a, b, c, d, e, f } = m,
     tint = pipeline.strokeTint,
     joins = lineWidth > 2,
-    seen = (x0: number, y0: number, x1: number, y1: number) =>
-      (x1 - x0) ** 2 + (y1 - y0) ** 2 >= gap * gap,
     last = from + (length - 1) * STRIDE;
   // The first segment's start and the last one's end, to join at.
   let started = false,
@@ -396,8 +388,7 @@ export function strokePath(
     quad(pipeline, tint, tlX, tlY, blX, blY, brX, brY, trX, trY);
     if (!joins) continue;
     if (i > from && ended) {
-      if (seen(tlX, tlY, ex1, ey1))
-        quad(pipeline, tint, tlX, tlY, blX, blY, ex0, ey0, ex1, ey1);
+      quad(pipeline, tint, tlX, tlY, blX, blY, ex0, ey0, ex1, ey1);
     } else {
       sx0 = tlX;
       sy0 = tlY;
@@ -406,8 +397,7 @@ export function strokePath(
       started = true;
     }
     if (!open && i === last - STRIDE && started) {
-      if (seen(trX, trY, sx0, sy0))
-        quad(pipeline, tint, brX, brY, trX, trY, sx0, sy0, sx1, sy1);
+      quad(pipeline, tint, brX, brY, trX, trY, sx0, sy0, sx1, sy1);
     } else {
       ex0 = brX;
       ey0 = brY;
