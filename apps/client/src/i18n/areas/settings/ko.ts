@@ -57,7 +57,7 @@ const lines: Lines<typeof settings> = {
   "settings.match": "이번 매치",
   "settings.match.onlineNote": "이 창을 열어도 온라인 매치는 계속 진행돼요.",
   "settings.practice": "솔로 연습",
-  "settings.practice.note": "캐릭터, 쿨타임, 타깃, 내 수치.",
+  "settings.practice.note": "캐릭터, 쿨타임, 과녁, 내 수치.",
   "settings.practice.button": "도구",
   "settings.skills": "내 스킬",
   "settings.skills.note": "스킬마다 효과와 쿨타임.",

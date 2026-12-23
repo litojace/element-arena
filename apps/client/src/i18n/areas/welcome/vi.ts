@@ -39,7 +39,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.forgot.submit": "Gửi link khôi phục",
   "welcome.auth.reset.submit": "Đổi mật khẩu",
   "welcome.auth.or": "hoặc",
-  "welcome.auth.guest": "Vào làm khách",
+  "welcome.auth.guest": "Dùng vé khách",
   "welcome.auth.guest.placeholder": "Biệt danh",
   "welcome.auth.guest.aria": "Biệt danh khách (không bắt buộc)",
   "welcome.auth.guest.note":
@@ -104,12 +104,12 @@ const lines: Lines<typeof welcome> = {
   "welcome.avatar.pick": "Chọn một avatar trong thư viện nha.",
   "welcome.photoReport.kicker": "Báo cáo ảnh",
   "welcome.photoReport.title": "Báo cáo ảnh của {name}?",
-  "welcome.photoReport.what": "Chuyện gì xảy ra",
+  "welcome.photoReport.what": "Sau khi báo cáo",
   "welcome.photoReport.whatText":
     "Đội ngũ tụi mình sẽ xem. Ảnh vi phạm luật sẽ bị gỡ.",
   "welcome.photoReport.confirm": "Báo cáo",
   "welcome.photoReport.done": "Cảm ơn bạn. Ảnh đã được báo cáo.",
-  "welcome.party.unavailable": "Hiện chưa lập nhóm được.",
+  "welcome.party.unavailable": "Hiện chưa lập tổ đội được.",
   "welcome.invites.unavailable": "Ở đây chưa mời được.",
   "welcome.raids.unavailable":
     "Chưa tải được thành tích raid nên boss có thể trông như đang khoá. Thoát ra rồi vào lại nha.",
@@ -164,16 +164,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.send": "Gửi báo cáo",
   "welcome.report.thanks": "Cảm ơn nha! Báo cáo đã tới tay admin.",
   "welcome.report.failed": "Không gửi được báo cáo.",
-  "welcome.shards.gained": "+{got} Void Shards · {fighter} {have}/{need}",
+  "welcome.shards.gained": "+{got} Mảnh Hư Không · {fighter} {have}/{need}",
   "welcome.shards.ready":
-    "+{got} Void Shards · {fighter} {have}/{need}: sẵn sàng mở khoá Thần thoại",
-  "welcome.rival.beat": "Bạn hạ được đối thủ truyền kiếp! +{coins} xu",
+    "+{got} Mảnh Hư Không · {fighter} {have}/{need}: sẵn sàng mở khoá Thần thoại",
+  "welcome.rival.beat": "Bạn hạ được một kình địch! +{coins} xu",
   "welcome.cup.points": "+{got} điểm Cúp · {points} điểm cuối tuần này",
   "welcome.cup.prize": "Cúp Cuối Tuần: #{place} · +{coins} xu",
   "welcome.cup.prizeShards":
-    "Cúp Cuối Tuần: #{place} · +{coins} xu, +{shards} Void Shards",
+    "Cúp Cuối Tuần: #{place} · +{coins} xu, +{shards} Mảnh Hư Không",
   "welcome.cup.prizeChampion":
-    "Vô địch Cúp Cuối Tuần! +{coins} xu, +{shards} Void Shards, khung Cúp về tay rồi",
+    "Vô địch Cúp Cuối Tuần! +{coins} xu, +{shards} Mảnh Hư Không, khung Cúp về tay rồi",
   "welcome.bounty.claimed": "Nhận tiền treo thưởng: +{coins} xu",
   "welcome.bounty.onYou":
     "Thắng {wins} trận liên tiếp! Bạn bị treo thưởng: {coins} xu",
@@ -189,7 +189,7 @@ const lines: Lines<typeof welcome> = {
     "Boss đầu tiên của bạn. Đi solo cũng được: có một lần tự hồi sinh.",
   "welcome.guide.wear.title": "Trang bị phần thưởng đầu tiên",
   "welcome.guide.wear.hint":
-    "Cragmuff tặng bạn một màn xuất hiện. Mặc vào ở Tủ đồ nha.",
+    "Cragmuff tặng bạn một màn ra sân. Vào Tủ đồ trang bị nha.",
   "welcome.guide.lead":
     "Vài phút để xem game có gì. Làm theo thứ tự nào cũng được, bỏ qua tuỳ bạn.",
   "welcome.guide.leadDone":
@@ -232,13 +232,13 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.guide": "Hướng dẫn tân thủ",
   "welcome.help.basics": "Cơ bản",
   "welcome.help.basics.lead":
-    "Đấu thời gian thực giữa các tướng nguyên tố. Toàn bộ ý tưởng đây nè.",
+    "Đấu thời gian thực giữa các tướng nguyên tố. Luật chơi gói gọn ở đây nè.",
   "welcome.help.win.title": "Thắng trận",
   "welcome.help.win.text":
-    "Solo hay 2v2 đánh BO{bestOf}: bên nào thắng {rounds} hiệp trước là thắng. Hỗn chiến thì ai chạm {rounds} hiệp thắng trước là thắng, đánh bao nhiêu hiệp cũng được. Một hiệp dài tối đa {minutes} phút.",
+    "Solo hay 2v2 đánh BO{bestOf}: bên nào thắng {rounds} hiệp trước là thắng. Hỗn chiến thì ai thắng {rounds} hiệp trước là thắng, dù phải đánh bao nhiêu hiệp. Một hiệp dài tối đa {minutes} phút.",
   "welcome.help.play.title": "Bấm CHƠI",
   "welcome.help.play.text":
-    "CHƠI mở chế độ trên thanh phía trên nó. Đấu nhanh tìm người chơi khác, hoặc mời bạn đấu bot tập nếu chưa có ai.",
+    "Bấm CHƠI để vào chế độ ghi trên thanh phía trên nút. Đấu nhanh tìm người chơi khác, hoặc mời bạn đấu bot tập nếu chưa có ai.",
   "welcome.help.fighter.title": "Chọn tướng",
   "welcome.help.fighter.text":
     "{count} tướng, mỗi tướng có đánh thường, ba chiêu và một tuyệt chiêu. Đổi tướng bằng mũi tên ở Sảnh; mục Tướng có đủ bộ chiêu và combo.",
@@ -271,7 +271,7 @@ const lines: Lines<typeof welcome> = {
     "Trong {seconds} giây cuối mỗi hiệp, vòng an toàn thu nhỏ về giữa. Ra ngoài là mất máu.",
   "welcome.help.time.title": "Khi hết giờ",
   "welcome.help.time.text":
-    "Bên còn nhiều máu hơn thắng hiệp. Hoà thì đá hiệp phụ: ai cũng mất máu cho tới khi có người gục.",
+    "Bên còn nhiều máu hơn thắng hiệp. Hoà thì đánh hiệp phụ: ai cũng mất máu cho tới khi có người gục.",
   "welcome.help.controls": "Điều khiển",
   "welcome.help.controls.lead":
     "Cách điều khiển trên máy này. Đổi tab để xem loại khác.",
@@ -283,13 +283,13 @@ const lines: Lines<typeof welcome> = {
     "1v1 với người chơi khác. Nếu chưa ai tìm trận, bạn được mời đấu bot trong lúc chờ.",
   "welcome.help.bots.title": "Đấu AI",
   "welcome.help.bots.text":
-    "Bot Dễ, Thường hoặc Khó, BO5. Hai trận đầu ngắn hơn: một hiệp, rồi ai thắng hai trước. Đấu bot không bao giờ đổi hạng.",
+    "Bot Dễ, Thường hoặc Khó, BO5. Hai trận đầu ngắn hơn: một hiệp, rồi thắng trước hai hiệp. Đấu bot không bao giờ đổi hạng.",
   "welcome.help.rooms.title": "Phòng riêng",
   "welcome.help.rooms.text":
     "1v1, Đội 2v2 hoặc Hỗn chiến (3–4 người). Chia sẻ mã phòng; bạn bè vào chơi hoặc xem được.",
   "welcome.help.raids.title": "Raid Boss",
   "welcome.help.raids.text":
-    "Lập đội (1–4 người) đánh boss khổng lồ. Trước trận mỗi người chọn {picks} trong {offer} phù chú. Đứng cạnh đồng đội bị hạ để hồi sinh họ. Boss dễ hơn cho người đi solo một lần tự hồi sinh.",
+    "Lập đội (1–4 người) đánh boss khổng lồ. Trước trận mỗi người chọn {picks} trong {offer} phù chú. Đứng cạnh đồng đội bị hạ để hồi sinh họ. Đi solo gặp boss dễ thì được tự hồi sinh một lần.",
   "welcome.help.spire.title": "Spire",
   "welcome.help.spire.text":
     "Leo từng tầng, đánh các đợt Echo và một boss trên đỉnh mỗi khu. Chọn một phước lành sau mỗi tầng; tầng đã qua được lưu ngay.",
@@ -304,7 +304,7 @@ const lines: Lines<typeof welcome> = {
     "Nhiệm vụ mới mỗi ngày, thưởng xu và XP. Chạm vào nhiệm vụ để xem chính xác cái gì được tính.",
   "welcome.help.journey.title": "Lộ trình",
   "welcome.help.journey.text":
-    "Đường đua của mùa: chơi để leo bậc, mở khung và phần thưởng.",
+    "Lộ trình của mùa: chơi để leo bậc, mở khung và phần thưởng.",
   "welcome.help.ranks.title": "Xếp hạng",
   "welcome.help.ranks.text":
     "Đấu với người chơi khác làm đổi điểm hạng. Leo từ Sprout tới Legend: danh hiệu mỗi bậc là của bạn mãi mãi.",
@@ -322,12 +322,12 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.catch.title": "Hứng ngọc",
   "welcome.help.catch.text":
     "Đi qua ngọc quà của người khác. Ngọc xu vàng cho {coins} xu ({daily} mỗi ngày). Hứng đủ {orbs} viên của một Mưa Ngọc để nhận hộp quà miễn phí. Hộp cầu vồng hiếm làm mọi người xung quanh lấp lánh.",
-  "welcome.help.friends.title": "Bạn bè và nhóm",
+  "welcome.help.friends.title": "Bạn bè và tổ đội",
   "welcome.help.friends.text":
-    "Kết bạn, xem ai đang online, và mời họ từ ô trống ở Sảnh. Cả nhóm cùng đấu và cùng raid.",
+    "Kết bạn, xem ai đang online, và mời họ từ ô trống ở Sảnh. Cả tổ đội cùng đấu và cùng raid.",
   "welcome.help.chat.title": "Chat",
   "welcome.help.chat.text":
-    "Nút chat cạnh hồ sơ: nói chuyện với nhóm, đội, phòng hoặc Plaza, và nhắn tin bạn bè.",
+    "Nút chat cạnh hồ sơ: nói chuyện với tổ đội, đồng đội, phòng hoặc Plaza, và nhắn tin bạn bè.",
   "welcome.help.go.mode": "Chọn chế độ",
   "welcome.help.go.fighters": "Xem tướng",
   "welcome.help.go.practice": "Tập solo",

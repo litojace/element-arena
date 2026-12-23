@@ -273,9 +273,9 @@ export const SPIRE_ELITE_MECHANICS = {
   dive: {
     attack: "dive-bomb",
     boss: "Lumiwick",
-    name: "ember dive",
+    name: "Dive Bomb",
     hint: "the captain locks a red lane through you and dives down it: step out of the lane before it goes",
-    cue: "Ember Dive — step out of the red lane!",
+    cue: "Dive Bomb — step out of the red lane!",
   },
   // The captain marks every raider + or − (as the twins' Polarity does,
   // on the raid's warning clock): stand by a teammate of the opposite sign
@@ -1179,7 +1179,7 @@ export const SPIRE_FLOORS: Record<number, SpireFloor> = {
     zone: 6,
     kind: "elite",
     name: "The Diving Ring",
-    description: "Echo Captain Cindrake · reinforcements and an ember dive",
+    description: "Echo Captain Cindrake · reinforcements and a Dive Bomb",
     waves: [],
     elite: {
       captain: e("cindrake", "front"),

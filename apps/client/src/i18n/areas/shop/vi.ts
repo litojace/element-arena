@@ -85,15 +85,15 @@ const lines: Lines<typeof shop> = {
   "shop.collection.sun-dynasty.skinText":
     "Một nhân vật triều đình sa mạc khoác vàng và ngọc lưu ly phát sáng, màn khảm mặt trời ra sân và bình minh dang cánh ăn mừng",
   "shop.collection.wa-no-kokoro.skinText":
-    "Một nhân vật di sản Nhật Bản lên full trang phục kèm đạo cụ kể chuyện, lồng đèn và đồ thêu phát sáng, màn đáp giữa vòng lồng đèn và pháo hoa hanabi ăn mừng",
+    "Một nhân vật di sản Nhật Bản trong trang phục đầy đủ, kèm đạo cụ kể chuyện, lồng đèn và đồ thêu phát sáng, màn đáp giữa vòng lồng đèn và pháo hoa hanabi ăn mừng",
   "shop.collection.arirang.skinText":
     "Một nhân vật di sản Hàn Quốc diện hanbok kèm đạo cụ kể chuyện, norigae hoặc lồng đèn phát sáng, màn đáp trên tấm bojagi và dải ruy băng sangmo ăn mừng",
   "shop.collection.hua-yun.skinText":
-    "Một nhân vật di sản Trung Hoa lên full trang phục kèm đạo cụ kể chuyện, nút thắt Trung Hoa hoặc lồng đèn phát sáng, màn đáp trên hoa văn cắt giấy và rồng lụa ăn mừng",
+    "Một nhân vật di sản Trung Hoa trong trang phục đầy đủ, kèm đạo cụ kể chuyện, nút thắt Trung Hoa hoặc lồng đèn phát sáng, màn đáp trên hoa văn cắt giấy và rồng lụa ăn mừng",
   "shop.collection.alma-mexicana.skinText":
-    "Một nhân vật di sản Mexico lên full trang phục kèm đạo cụ kể chuyện, đồ thêu và papel picado phát sáng, màn đáp giữa hoa vạn thọ và papel picado ăn mừng",
+    "Một nhân vật di sản Mexico trong trang phục đầy đủ, kèm đạo cụ kể chuyện, đồ thêu và papel picado phát sáng, màn đáp giữa hoa vạn thọ và papel picado ăn mừng",
   "shop.collection.goldmend.skinText":
-    "Sứ trắng tráng men viền vàng, xinh hết nấc luôn: đồ riêng làm lại bằng sứ và vàng, chính bộ phận của mình hoá thiên thần ở Thức tỉnh II và vàng phát sáng ở III",
+    "Sứ trắng tráng men viền vàng, xinh hết nấc luôn: đồ riêng làm lại bằng sứ và vàng, những nét riêng của tướng hoá thiên thần ở Thức tỉnh II và vàng phát sáng ở III",
 
   "shop.skin.voltkit-wayfarer": "Lữ Khách Hổ Phách",
   "shop.skin.voltkit-moonlit-tea": "Trà Thanh Yên",
@@ -159,14 +159,14 @@ const lines: Lines<typeof shop> = {
   "shop.skin.shadopus-moonlit-tea": "Trà Chàm",
   "shop.skin.shadopus-astral-court": "Ảo Thuật Tinh Vân",
   "shop.skin.shadopus-abyssal-expedition": "Thuyền Trưởng Ốc Anh Vũ",
-  "shop.skin.pangrove-wayfarer": "Giữ Lối Rừng Dương Xỉ",
+  "shop.skin.pangrove-wayfarer": "Người Giữ Lối Rừng Dương Xỉ",
   "shop.skin.pangrove-moonlit-tea": "Trà Tre",
   "shop.skin.pangrove-astral-court": "Hoàng Đạo Xanh",
   "shop.skin.pangrove-abyssal-expedition": "Thành Lũy Tảo Bẹ",
   "shop.skin.mossloth-wayfarer": "Phượt Thủ Rêu Xanh",
   "shop.skin.mossloth-moonlit-tea": "Trà Hoa Cúc",
   "shop.skin.mossloth-astral-court": "Xuân Phân Mộng Mơ",
-  "shop.skin.mossloth-abyssal-expedition": "Giữ Rạn San Hô",
+  "shop.skin.mossloth-abyssal-expedition": "Người Giữ Rạn San Hô",
   "shop.skin.voltkit-nova-vanguard": "Bưu Tá Xung Điện",
   "shop.skin.cindrake-nova-vanguard": "Thợ Rèn Mặt Trời",
   "shop.skin.tidefin-nova-vanguard": "Kiểm Lâm Sóng Dữ",
@@ -196,10 +196,10 @@ const lines: Lines<typeof shop> = {
   "shop.skin.coilemur-sky-pirates": "Leo Dây Buồm",
   "shop.skin.pyranda-sky-pirates": "Cướp Biển Gia Vị",
   "shop.skin.glacelle-sky-pirates": "Tư Lược Băng Giá",
-  "shop.skin.halcyra-sky-pirates": "Ách Chòi Canh",
+  "shop.skin.halcyra-sky-pirates": "Át Chòi Canh",
   "shop.skin.sunbara-sky-pirates": "Lái Tàu Hoàng Hôn",
   "shop.skin.astrabun-sky-pirates": "Thủy Thủ Buồm Trăng",
-  "shop.skin.wombolder-sky-pirates": "Giữ Mỏ Neo",
+  "shop.skin.wombolder-sky-pirates": "Người Giữ Mỏ Neo",
   "shop.skin.shadopus-sky-pirates": "Thuyền Trưởng Kraken",
   "shop.skin.pangrove-sky-pirates": "Hải Tặc Rừng Rậm",
   "shop.skin.mossloth-sky-pirates": "Hải Tặc Võng Đung Đưa",
@@ -238,7 +238,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.wombolder-hero-squad": "Máy Ủi",
   "shop.skin.shadopus-hero-squad": "Bóng Mực",
   "shop.skin.pangrove-hero-squad": "Kiểm Lâm Lá",
-  "shop.skin.mossloth-hero-squad": "Giữ Thời Gian",
+  "shop.skin.mossloth-hero-squad": "Người Giữ Thời Gian",
   "shop.skin.voltkit-neon-campus": "Át CLB Game",
   "shop.skin.cindrake-neon-campus": "Thần Đồng Phòng Lab",
   "shop.skin.tidefin-neon-campus": "Sao Đội Bơi",
@@ -253,7 +253,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.halcyra-neon-campus": "Át Bắn Cung",
   "shop.skin.sunbara-neon-campus": "Họa Sĩ CLB Vẽ",
   "shop.skin.astrabun-neon-campus": "Ngắm Sao",
-  "shop.skin.wombolder-neon-campus": "Chăm Vườn CLB",
+  "shop.skin.wombolder-neon-campus": "Người Giữ Vườn Trường",
   "shop.skin.shadopus-neon-campus": "Thám Tử CLB Bí Ẩn",
   "shop.skin.pangrove-neon-campus": "Tay Trống Ban Nhạc",
   "shop.skin.mossloth-neon-campus": "Trưởng CLB Ngủ Trưa",
@@ -266,7 +266,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-stars-stripes": "Cảnh Sát Trưởng",
   "shop.skin.duskveil-stars-stripes": "Phim Đen Trắng",
   "shop.skin.coilemur-stars-stripes": "Cao Bồi Rodeo",
-  "shop.skin.pyranda-stars-stripes": "Ách Ném Bóng",
+  "shop.skin.pyranda-stars-stripes": "Át Ném Bóng",
   "shop.skin.glacelle-stars-stripes": "Cực Quang Alaska",
   "shop.skin.halcyra-stars-stripes": "Phi Công Nhào Lộn",
   "shop.skin.sunbara-stars-stripes": "Ngày 4 Tháng 7",
@@ -321,8 +321,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-birthstone.text": "Sắc màu của đá lưu ly",
   "shop.skin.astrabun-birthstone": "Đá Mặt Trăng",
   "shop.skin.astrabun-birthstone.text": "Sắc màu của đá mặt trăng",
-  "shop.skin.wombolder-birthstone": "Lam Khổng Tước",
-  "shop.skin.wombolder-birthstone.text": "Sắc màu của đá lam khổng tước",
+  "shop.skin.wombolder-birthstone": "Khổng Tước Thạch",
+  "shop.skin.wombolder-birthstone.text": "Sắc màu của đá khổng tước",
   "shop.skin.shadopus-birthstone": "Mã Não Đen",
   "shop.skin.shadopus-birthstone.text": "Sắc màu của mã não đen",
   "shop.skin.pangrove-birthstone": "Tanzanite",
@@ -381,7 +381,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.astrabun-sun-dynasty": "Quyền Trượng Hoa Sen",
   "shop.skin.wombolder-sun-dynasty": "Hộ Vệ Nhân Sư",
   "shop.skin.shadopus-sun-dynasty": "Thư Lại Hoàng Gia",
-  "shop.skin.pangrove-sun-dynasty": "Giữ Ốc Đảo",
+  "shop.skin.pangrove-sun-dynasty": "Người Giữ Ốc Đảo",
   "shop.skin.mossloth-sun-dynasty": "Người Che Lọng",
   "shop.skin.voltkit-wa-no-kokoro": "Raiju",
   "shop.skin.cindrake-wa-no-kokoro": "Wadaiko",
@@ -488,7 +488,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.voltkit-neon-arcade": "Arcade Neon",
   "shop.skin.voltkit-neon-arcade.text":
     "Lông lưới synthwave, chiêu hồng tím, tia pixel khi trúng đòn",
-  "shop.skin.voltkit-arc-unit": "Đơn Vị Tia Hồ",
+  "shop.skin.voltkit-arc-unit": "Đơn Vị Hồ Quang",
   "shop.skin.voltkit-arc-unit.text":
     "Sơn vàng trên crôm, tai nghe vây chữ V, cổ lõi hồ quang và ba lô phản lực",
   "shop.skin.voltkit-stormcrown": "Bão Tố Hồi Sinh",
@@ -571,7 +571,7 @@ const lines: Lines<typeof shop> = {
     "Giáp xỉn màu, vương miện lưỡi kiếm giữa hai râu và cổ tự vàng phát sáng",
   "shop.skin.mystowl-snowy": "Cú Tuyết",
   "shop.skin.mystowl-snowy.text": "Lông trắng, mắt vàng",
-  "shop.skin.mystowl-barn": "Cú Lợn",
+  "shop.skin.mystowl-barn": "Cú Mặt Tim",
   "shop.skin.mystowl-barn.text": "Màu nâu cát với mặt hình trái tim",
   "shop.skin.mystowl-midnight": "Nửa Đêm",
   "shop.skin.mystowl-midnight.text": "Xanh đậm, mắt bạc",
@@ -606,9 +606,9 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-tank-mk2": "Xe Tăng Mk II",
   "shop.skin.terradon-tank-mk2.text":
     "Giáp ô liu, chảo radar thay mầm cây và đèn cam",
-  "shop.skin.terradon-world-shell": "Thành Lũy Hắc Diện",
+  "shop.skin.terradon-world-shell": "Thành Lũy Hắc Diện Thạch",
   "shop.skin.terradon-world-shell.text":
-    "Sừng cừu, pha lê hắc diện thay mầm cây và mai gai",
+    "Sừng cừu, tinh thể hắc diện thạch thay mầm cây và mai gai",
   "shop.skin.duskveil-ember": "Than Hồng",
   "shop.skin.duskveil-ember.text": "Lửa cam, mũ trùm than chì",
   "shop.skin.duskveil-ghost-white": "Ma Trắng",
@@ -665,9 +665,9 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-fireside-knit": "Áo Len Bên Lò",
   "shop.skin.pyranda-fireside-knit.text":
     "Áo len vặn thừng, chiêu ca cao vàng và đốm than lập lòe",
-  "shop.skin.pyranda-afterburner": "Đốt Sau",
+  "shop.skin.pyranda-afterburner": "Động Cơ Phản Lực",
   "shop.skin.pyranda-afterburner.text":
-    "Giáp cam gỉ, vây chữ V và động cơ đốt sau xanh ngọc",
+    "Giáp cam gỉ, vây chữ V và luồng phản lực xanh ngọc",
   "shop.skin.pyranda-harvest-moon": "Lãnh Chúa Tro Tàn",
   "shop.skin.pyranda-harvest-moon.text":
     "Vằn xám tro, cổ tự than hồng và vương miện lửa đen",
@@ -698,10 +698,10 @@ const lines: Lines<typeof shop> = {
   "shop.skin.halcyra-pied.text": "Lông đen trắng",
   "shop.skin.halcyra-sunset": "Hoàng Hôn",
   "shop.skin.halcyra-sunset.text": "San hô và vàng",
-  "shop.skin.halcyra-fletcher": "Thợ Tên",
+  "shop.skin.halcyra-fletcher": "Thợ Chuốt Tên",
   "shop.skin.halcyra-fletcher.text":
     "Mũ cung thủ cắm lông và cánh sọc; lướt là để lại bụi vàng",
-  "shop.skin.halcyra-winter-plume": "Lông Đông",
+  "shop.skin.halcyra-winter-plume": "Lông Vũ Mùa Đông",
   "shop.skin.halcyra-winter-plume.text":
     "Lông trắng sương và bịt tai; lướt là để lại bông tuyết",
   "shop.skin.halcyra-paper-crane": "Hạc Giấy",
@@ -833,7 +833,7 @@ const lines: Lines<typeof shop> = {
     "Cây bonsai nhỏ trên đầu, chiêu hoa nở và ánh lung linh",
   "shop.skin.mossloth-treehugger": "Ôm Cây Mk",
   "shop.skin.mossloth-treehugger.text":
-    "Giáp kaki, tai nghe có tai nghe nhét và lõi bạc hà",
+    "Giáp kaki, tai nghe có ốp tai tròn và lõi bạc hà",
   "shop.skin.mossloth-moonbloom": "Lính Gác Úa Tàn",
   "shop.skin.mossloth-moonbloom.text":
     "Giáp gỗ mục, sừng cừu, mào pha lê và cổ tự bạc hà",
@@ -902,7 +902,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.steamworks-frame.text": "Viền đồng răng cưa có chìa lên dây cót",
   "shop.look.steamworks-victory": "Kết màn Tháp Đồng Hồ",
   "shop.look.steamworks-victory.text":
-    "Đồng hồ lớn điểm mười hai giờ sau lưng bạn",
+    "Đồng hồ lớn điểm mười hai giờ bên cạnh bạn",
   "shop.look.borealis-aura": "Hào quang Bắc Cực Quang",
   "shop.look.borealis-aura.text": "Màn ánh sáng dâng lên quanh bạn",
   "shop.look.borealis-entrance": "Ra sân Trời Sa",
@@ -918,7 +918,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.crystal-aura.text":
     "Pha lê tím xoay quanh bạn, bắt ánh sáng lấp lánh",
   "shop.look.bubble-entrance": "Ra sân Bong Bóng",
-  "shop.look.bubble-entrance.text": "Trôi vào trong bong bóng rồi bụp",
+  "shop.look.bubble-entrance.text":
+    "Ngồi trong bong bóng bay vào sân, rồi bụp, nhảy ra",
   "shop.look.portal-entrance": "Ra sân Cổng Không Gian",
   "shop.look.portal-entrance.text": "Bước ra từ cổng xoáy",
   "shop.look.laurel-frame": "Khung Nguyệt Quế",
@@ -938,7 +939,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.rainbow-entrance": "Ra sân Cầu Vồng",
   "shop.look.rainbow-entrance.text": "Đáp xuống chân cầu vồng",
   "shop.look.balloon-victory": "Kết màn Bóng Bay",
-  "shop.look.balloon-victory.text": "Bóng bay bay lên sau lưng bạn",
+  "shop.look.balloon-victory.text": "Bóng bay thả lên hai bên bạn",
   "shop.look.disco-victory": "Kết màn Disco",
   "shop.look.disco-victory.text": "Quả cầu disco xoay và đèn quét sàn",
 
@@ -980,7 +981,7 @@ const lines: Lines<typeof shop> = {
     "Nguyệt quế pha lê đủ màu quanh huy hiệu vàng",
   "shop.reward.element-master-frame": "Khung Trùm Nguyên Tố",
   "shop.reward.element-master-frame.text":
-    "Vương miện lăng kính gắn đủ tám viên ngọc nguyên tố",
+    "Vương miện lăng kính gắn những viên ngọc nguyên tố",
   "shop.reward.season-aurora-frame": "Khung Lối Cực Quang",
   "shop.reward.season-frame.text": "Huy hiệu rực sáng theo màu mùa này",
   "shop.reward.season-aurora-aura": "Hào quang Lối Cực Quang",
@@ -1024,10 +1025,10 @@ const lines: Lines<typeof shop> = {
     "Vòng đu quay sáng lên bên cạnh bạn, từng ngôi sao một",
   "shop.reward.void-frame": "Khung Hiệp Sĩ Hư Không",
   "shop.reward.void-frame.text":
-    "Thép đen, cổ tự tím và song kiếm bắt chéo: sưu tầm đủ mười sáu Hiệp Sĩ Hư Không",
+    "Thép đen, cổ tự tím và song kiếm bắt chéo: sưu tầm đủ bộ Hiệp Sĩ Hư Không",
   "shop.reward.cyber-frame": "Khung Chiến Giáp Cyber",
   "shop.reward.cyber-frame.text":
-    "Tấm crôm, mạch neon và vây chữ V: sưu tầm đủ mười sáu Chiến Giáp Cyber",
+    "Tấm crôm, mạch neon và vây chữ V: sưu tầm đủ bộ Chiến Giáp Cyber",
   "shop.reward.arcade-frame": "Khung Arcade",
   "shop.reward.arcade-frame.text":
     "Ống neon, lưới synthwave và cần điều khiển: sưu tầm đủ tám skin Arcade",
@@ -1117,7 +1118,8 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-quillpup-knight.text":
     "Thề bảo vệ một tướng duy nhất. Là bạn đó.",
   "shop.pet.pet-quillpup-party": "Cún Tiệc Tùng",
-  "shop.pet.pet-quillpup-party.text": "Diện đồ đi tiệc mà chẳng ai mời.",
+  "shop.pet.pet-quillpup-party.text":
+    "Lúc nào cũng diện đồ đi tiệc, được mời hay không cũng vậy.",
   "shop.pet.pet-quillpup-dj": "DJ Gai",
   "shop.pet.pet-quillpup-dj.text": "Thả beat. Thả luôn đồ ăn vặt.",
   "shop.pet.pet-quillpup-super": "Siêu Cún",
@@ -1138,7 +1140,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-quillpup-paladin": "Thánh Kỵ Sĩ Trời",
   "shop.pet.pet-quillpup-paladin.text":
     "Mũ giáp vàng, lông trắng, một lời thề với ánh sáng.",
-  "shop.pet.pet-quillpup-cometking": "Vua Sao Chổi",
+  "shop.pet.pet-quillpup-cometking": "Vua Sao Băng",
   "shop.pet.pet-quillpup-cometking.text":
     "Được sao băng trao vương miện. Chạy tới đâu bụi sao tới đó.",
   "shop.pet.pet-quillpup-voidhowler": "Sói Tru Hư Không",
@@ -1196,14 +1198,14 @@ const lines: Lines<typeof shop> = {
 
   "shop.title.mastery": "Cao thủ {fighter}",
   "shop.title.tier": "Danh hiệu {tier}",
-  "shop.title.echo-breaker": "Phá Vọng Âm",
-  "shop.title.earthshaker-of-the-spire": "Rung Chuyển Tháp",
-  "shop.title.tidecaller-of-the-spire": "Gọi Triều Của Tháp",
-  "shop.title.lanternbane-of-the-spire": "Diệt Đèn Của Tháp",
-  "shop.title.dreambreaker-of-the-spire": "Phá Mộng Của Tháp",
-  "shop.title.sunbreaker-of-the-spire": "Phá Dương Của Tháp",
-  "shop.title.flamebreaker-of-the-spire": "Phá Lửa Của Tháp",
-  "shop.title.stormbreaker-of-the-spire": "Phá Bão Của Tháp",
+  "shop.title.echo-breaker": "Kẻ Phá Echo",
+  "shop.title.earthshaker-of-the-spire": "Kẻ Rung Chuyển Spire",
+  "shop.title.tidecaller-of-the-spire": "Kẻ Gọi Triều Của Spire",
+  "shop.title.lanternbane-of-the-spire": "Kẻ Diệt Đèn Của Spire",
+  "shop.title.dreambreaker-of-the-spire": "Kẻ Phá Mộng Của Spire",
+  "shop.title.sunbreaker-of-the-spire": "Kẻ Phá Dương Của Spire",
+  "shop.title.flamebreaker-of-the-spire": "Kẻ Phá Lửa Của Spire",
+  "shop.title.stormbreaker-of-the-spire": "Kẻ Phá Bão Của Spire",
   "shop.title.rising-spark": "Tia Lửa Mới Nhóm",
   "shop.title.arena-vanguard": "Tiên Phong Đấu Trường",
   "shop.title.elemental-legend": "Huyền Thoại Nguyên Tố",
@@ -1244,7 +1246,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.grandmaster": "Đại Kiện Tướng",
   "shop.title.international-grandmaster": "Đại Kiện Tướng Quốc Tế",
   "shop.title.legendary-grandmaster": "Đại Kiện Tướng Huyền Thoại",
-  "shop.title.green-thumb": "Tay Xanh",
+  "shop.title.green-thumb": "Mát Tay",
   "shop.title.master-grower": "Bậc Thầy Trồng Trọt",
   "shop.title.harvest-legend": "Huyền Thoại Mùa Gặt",
   "shop.title.elemental-farmer": "Nông Dân Nguyên Tố",
