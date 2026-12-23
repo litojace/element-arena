@@ -3,6 +3,7 @@ import { AURORA_FOX } from "./aurora-fox";
 import { ECLIPSE } from "./eclipse";
 import { EMBER_BONFIRE } from "./ember-bonfire";
 import { FIREBIRD } from "./firebird";
+import { HIGH_FIVE } from "./high-five";
 import { METEOR } from "./meteor";
 import { NOVA } from "./nova";
 import { PAPER_BOAT } from "./paper-boat";
@@ -43,4 +44,5 @@ export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "galaxy-victory": SUPERNOVA,
   "meteor-victory": METEOR,
   "borealis-victory": SKY_CURTAIN,
+  "high-five-finale": HIGH_FIVE,
 };
