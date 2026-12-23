@@ -1,0 +1,76 @@
+import { test, type Page, type CDPSession } from "@playwright/test";
+import { appendFileSync, writeFileSync } from "node:fs";
+import { openOver, showWholePage, stepOnce } from "./comic-reading";
+import { createRoom, exposeBattleGame, openHub, openPlayPanel, pushUntilBattle, skipTour } from "./helpers";
+const OUT = process.env.C7_OUT!;
+const MB = 2 ** 20;
+/** What is alive after a garbage collection, and Chromium's own memory dump. */
+async function measure(page: Page, cdp: CDPSession, root: CDPSession, name: string) {
+  await page.waitForTimeout(Number(process.env.C7_SETTLE ?? 4000));
+  await cdp.send("HeapProfiler.collectGarbage");
+  const alive = async (proto: string, body: string) => {
+    const p = await cdp.send("Runtime.evaluate", { expression: proto });
+    const q = await cdp.send("Runtime.queryObjects", { prototypeObjectId: p.result.objectId! });
+    const r = await cdp.send("Runtime.callFunctionOn", { objectId: q.objects.objectId!, functionDeclaration: body, returnByValue: true });
+    await cdp.send("Runtime.releaseObject", { objectId: q.objects.objectId! });
+    return r.result.value;
+  };
+  const img = await alive("HTMLImageElement.prototype", `function(){let n=0,b=0,o=0;for(const i of this){const s=i.src||"";const v=i.naturalWidth*i.naturalHeight*4;if(/comic\\/scenery\\/painted/.test(decodeURIComponent(s))){n++;b+=v}else o+=v}return [n,b,o]}`);
+  const cv = await alive("HTMLCanvasElement.prototype", `function(){let n=0,b=0;for(const c of this){n++;b+=c.width*c.height*4}return [n,b]}`);
+  const events: any[] = [];
+  const got = (e: any) => events.push(...e.value);
+  root.on("Tracing.dataCollected", got);
+  await root.send("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: ["disabled-by-default-memory-infra"], excludedCategories: ["*"], memoryDumpConfig: { triggers: [] } as any } });
+  await root.send("Tracing.requestMemoryDump", { deterministic: true, levelOfDetail: "detailed" });
+  const done = new Promise((r) => root.once("Tracing.tracingComplete", r));
+  await root.send("Tracing.end"); await done; root.off("Tracing.dataCollected", got);
+  const names: any = {}; for (const e of events) if (e.name === "process_name") names[e.pid] = e.args.name;
+  const out: any = {};
+  for (const e of events) if (e.ph === "v" && e.args?.dumps) {
+    const k = names[e.pid] ?? e.pid; const o = (out[k] ??= {});
+    const t = e.args.dumps.process_totals?.private_footprint_bytes; if (t) o.footprint = (o.footprint ?? 0) + Math.round(parseInt(t, 16) / MB);
+    for (const [a, d] of Object.entries<any>(e.args.dumps.allocators ?? {})) {
+      const top = /^(cc\/image_memory|canvas|discardable|gpu|skia|partition_alloc|v8|blink_gc|web_cache|malloc|media|shared_memory)$/.exec(a);
+      const v = d.attrs?.size?.value; if (top && v) o[a] = (o[a] ?? 0) + Math.round(parseInt(v, 16) / MB);
+      if (/image_memory|resource_provider|canvas/.test(a) && v) { const g = "~" + a.split("/").slice(0, 2).join("/").replace(/0x[0-9a-fA-F]+|_?\d+/g, "#"); o[g] = (o[g] ?? 0) + parseInt(v, 16) / MB; }
+    }
+  }
+  for (const o of Object.values<any>(out)) for (const k in o) o[k] = Math.round(o[k]);
+  appendFileSync(`${OUT}/log.txt`, `## ${name}\n  comic pictures alive ${img[0]}, ${(img[1] / MB).toFixed(0)} MB if decoded; other pictures ${(img[2] / MB).toFixed(0)} MB; canvases ${cv[0]}, ${(cv[1] / MB).toFixed(0)} MB\n  ${JSON.stringify(out)}\n`);
+}
+async function read(page: Page, id: string, open?: () => Promise<void>) {
+  const t0 = Date.now(); await openOver(page, id); appendFileSync(`${OUT}/log.txt`, `(${id} opened in ${Date.now() - t0} ms)\n`);
+  let first = true;
+  for (;;) {
+    await showWholePage(page);
+    if (first && open) { await open(); first = false; }
+    const r = page.locator(".story-comic .sc-reply");
+    if (await r.count()) await r.first().click();
+    else await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+    if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
+  }
+  await page.locator(".story-comic").waitFor({ state: "detached" });
+}
+test("memory", async ({ browser }) => {
+  test.setTimeout(900_000);
+  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  await skipTour(page);
+  await exposeBattleGame(page, "__keeperGame");
+  await openHub(page);
+  const cdp = await context.newCDPSession(page); const root = await browser.newBrowserCDPSession();
+  const m = (n: string) => measure(page, cdp, root, n);
+  await m("Lobby, no comic yet");
+  const ids = (process.env.C7_IDS ?? "").split(",").filter(Boolean);
+  for (const id of ids) { await read(page, id); }
+  await page.evaluate((boss) => { const w = window as any; w.__room("raid", { boss }); const reply = w.__reply; w.__reply = (ev: string, d: unknown) => (ev === "browse" ? { ok: true } : reply(ev, d)); }, "storm-twins");
+  await openPlayPanel(page); await createRoom(page); await pushUntilBattle(page);
+  await page.evaluate(async () => { const w = window as any; const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts" as any); w.__keeper = createStoryKeeperDemo((w.__raidArena?.serial ?? 0) + 1000, "c7-t8", false); w.__keeper.snapshot(); });
+  await page.evaluate(() => (window as any).__keeper.step(2, { x: 1000, y: 700 }));
+  await m("stage T8 running");
+  for (const level of ["moderate", "critical"] as const) {
+    await cdp.send("Memory.simulatePressureNotification", { level }).catch(() => root.send("Memory.simulatePressureNotification" as any, { level } as any));
+    await m(`stage T8 after ${level} memory pressure`);
+  }
+  await page.screenshot({ path: `${OUT}/stage-${ids.length}.png` });
+});

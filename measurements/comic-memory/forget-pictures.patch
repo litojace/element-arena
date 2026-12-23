@@ -1,0 +1,51 @@
+diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
+index 0778d28c9..e451c2575 100644
+--- a/apps/client/src/story/comic/comic-stage.ts
++++ b/apps/client/src/story/comic/comic-stage.ts
+@@ -29,6 +29,7 @@ import {
+   paintedProp,
+ } from "./comic-backdrops";
+ import { canvasOf } from "./scenery/picture-canvas";
++import { forgetPictures } from "./scenery/pictures";
+ import {
+   armsAtRest,
+   cameraOf,
+@@ -227,5 +228,6 @@ export class ComicStage {
+     this.stills.clear();
+     for (const c of this.props.values()) c.width = c.height = 0;
+     this.props.clear();
++    forgetPictures();
+   }
+ }
+diff --git a/apps/client/src/story/comic/scenery/pictures.ts b/apps/client/src/story/comic/scenery/pictures.ts
+index a98e7ba3e..4c626ffd9 100644
+--- a/apps/client/src/story/comic/scenery/pictures.ts
++++ b/apps/client/src/story/comic/scenery/pictures.ts
+@@ -3,8 +3,8 @@
+  * WebP pictures made by scripts/story-paint from scenery/paint/, never
+  * painted in the game. `loadPictures` downloads and decodes the ones a
+  * comic needs before it opens (nothing is fetched while it plays: CLAUDE.md,
+- * "Nothing a match needs is made or fetched in the fight"), and keeps them
+- * for the next opening.
++ * "Nothing a match needs is made or fetched in the fight"), and
++ * `forgetPictures` lets them go when it closes.
+  */
+ const URLS = import.meta.glob<string>("./painted/*.webp", {
+   eager: true,
+@@ -27,9 +27,15 @@ export function pictureUrl(name: string): string {
+   return url;
+ }
+ 
+-/** Decoded pictures by name, kept between openings. */
++/** Decoded pictures by name, kept while a comic is open. */
+ const decoded = new Map<string, Promise<HTMLImageElement>>();
+ 
++/**
++ * Let every picture go: decoded, a comic's take up to 145 MB, and a fight
++ * comes next. A comic opening meanwhile holds its own (loadPictures).
++ */
++export const forgetPictures = () => decoded.clear();
++
+ function load(name: string): Promise<HTMLImageElement> {
+   let job = decoded.get(name);
+   if (!job) {

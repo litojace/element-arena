@@ -40,3 +40,11 @@ Every sound at its level in the game against the others, 0.7 s apart, both files
 ```
 
 The timing inside each moment is a sketch; the panels set the final one.
+
+## The three-strum chord that was replaced
+
+The owner approved `story-guitar.m4a` (Amp's chord, three strums) on 22 Dec. On
+23 Dec one strum, `story-strum.m4a`, took its place in both of Amp's moments.
+To bring it back, from claude/story-chapter-7:
+`git show 805d575cd:apps/client/src/sounds/story-guitar.m4a > story-guitar.m4a`.
+Its row in CREDITS.md, its gain and its cue are in the same commit.

@@ -84,3 +84,14 @@ From `claude/story-chapter-7`, the commits after abf72b9cd.
 - `twins-in-the-fight-low-high-6x.png`: the Twins from the first pair, 6x.
 - `comics-on-low-844.png`: chapter 3's waving shadow and two chapter 7 comics on Low.
 - `three-new-lines-*.png`: the Ring, the nine elements and the lever, in six languages at 667x375.
+
+## measurements/comic-memory
+
+Is a comic's decoded picture memory given back? Measured 23 Dec 2026 at
+3ef766c7d in the container's Chromium (844x390, x2): ch7.opening, ch7.lastNote,
+ch1.oneNight, ch7.opening again, then stage T8. `as-it-is.txt`: today's code.
+`with-the-patch.txt`: `forget-pictures.patch`, which lets the pictures go when a
+comic closes (not in any branch's code). Not measured on an iPhone.
+
+`measure.spec.ts.txt` is the last version of the spec. The figures after each
+single comic came from an earlier version and are only in the report to the LEAD.
