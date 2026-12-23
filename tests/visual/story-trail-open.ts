@@ -68,6 +68,7 @@ export async function pickStop(page: Page, stageId: string) {
     e.focus({ preventScroll: true });
     e.blur();
   });
-  await expect(stop).toBeInViewport({ ratio: 1 });
+  // Whole, to a hundredth: a stop whole on screen can measure 0.9999999.
+  await expect(stop).toBeInViewport({ ratio: 0.99 });
   return stop;
 }

@@ -183,7 +183,8 @@ function ground(c: Ctx, frame: TrailFrame) {
   const pool = ids.findIndex((id) => sceneOf(id) === "frostPool");
   const causeway = pool < 0 ? w : spots[pool][0] + 60;
   posts(c, frame, causeway);
-  road(c, layout.bends.slice(0, -1), w, shallowsRoad(causeway));
+  // On past the Keeper: the chapter's last comics stand there (trail-way.ts).
+  road(c, layout.bends, w, shallowsRoad(causeway));
   const steps = placements.find((p) => p.kind === "idolSteps");
   if (steps)
     terrace(
