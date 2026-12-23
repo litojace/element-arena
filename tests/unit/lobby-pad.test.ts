@@ -48,7 +48,8 @@ describe("lobbyPad", () => {
   });
 
   it("keeps the fighter where the selection framing stands it", () => {
-    const f = lobbyFraming({ entrance: "borealis-entrance" }, true);
+    const f = lobbyFraming(true);
+    expect(f.pad).toEqual(lobbyPad({}, true));
     expect(f.x).toBe(SELECTION_PREVIEW.x);
     expect(f.y).toBe(SELECTION_PREVIEW.y);
     expect(f.scale).toBe(SELECTION_PREVIEW.scale);

@@ -4,8 +4,9 @@ import { openLobby } from "./helpers";
 // A fighter on the Lobby's stage is never cut while it moves (owner, 5 Dec:
 // "coi chừng tướng bị lẹm chi tiết khi chuyển động"). Each rig draws on its
 // own canvas, so what a greeting or a move throws past the canvas's edge is
-// sliced off; the canvas makes room for the entrance the fighter wears
-// (lobbyPad in shop-preview-layout.ts). Every entrance in the game, worn by
+// sliced off; the canvas makes room for the entrance the fighter wears while
+// it plays (lobbyPad in shop-preview-layout.ts, stage-room.ts). An edge past
+// the screen's own cuts nothing anyone sees, so it isn't counted. Every entrance in the game, worn by
 // friends who join, greets with no ink on its canvas's edge, and so do your
 // own fighter's moves.
 const ENTRANCES = [
@@ -72,11 +73,20 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
             const { width: cw, height: ch } = c;
             const d = c.getContext("2d")!.getImageData(0, 0, cw, ch).data;
             const at = (x: number, y: number) => d[(y * cw + x) * 4 + 3] > 40;
+            const box = c.getBoundingClientRect();
+            const rows = [
+              ...(box.top > 0 ? [0, 1] : []),
+              ...(box.bottom < innerHeight ? [ch - 2, ch - 1] : []),
+            ];
+            const columns = [
+              ...(box.left > 0 ? [0, 1] : []),
+              ...(box.right < innerWidth ? [cw - 2, cw - 1] : []),
+            ];
             let ink = 0;
             for (let x = 0; x < cw; x++)
-              for (const y of [0, 1, ch - 2, ch - 1]) if (at(x, y)) ink++;
+              for (const y of rows) if (at(x, y)) ink++;
             for (let y = 2; y < ch - 2; y++)
-              for (const x of [0, 1, cw - 2, cw - 1]) if (at(x, y)) ink++;
+              for (const x of columns) if (at(x, y)) ink++;
             const name =
               art.closest(".lobby-member")?.querySelector("figcaption")
                 ?.textContent ?? "you";

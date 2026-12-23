@@ -345,7 +345,9 @@
    shop-preview-layout.ts, in the framing's pixels: the frame is 480 by
    500; the rig writes it on its stage as --pad-x, --pad-top and
    --pad-bottom). The box grows by the same share, so the fighter stays
-   where the art stands. */
+   where the art stands. While a wide scene plays, the canvas has more room
+   on each side, in whole pixels (stage-room.ts writes --room-left and the
+   rest on the canvas): the box grows by exactly that. */
 /* That room reaches past the screen's bottom edge on a tablet or desktop
    (33 px at 1280 by 720), and anything that reaches past the Lobby layer
    gives it that much to scroll: bringing a row of an open panel into view
@@ -361,11 +363,15 @@
 }
 .lobby-fighter-art > canvas,
 .lobby-member-art > canvas {
-  left: calc(-10% - 120% * var(--pad-x, 0) / 480);
-  top: calc(-13.86% - 123.76% * var(--pad-top, 0) / 500);
-  width: calc(120% * (480 + 2 * var(--pad-x, 0)) / 480) !important;
+  left: calc(-10% - 120% * var(--pad-x, 0) / 480 - var(--room-left, 0px));
+  top: calc(-13.86% - 123.76% * var(--pad-top, 0) / 500 - var(--room-top, 0px));
+  width: calc(
+    120% * (480 + 2 * var(--pad-x, 0)) / 480 + var(--room-left, 0px) +
+      var(--room-right, 0px)
+  ) !important;
   height: calc(
-    123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500
+    123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500 +
+      var(--room-top, 0px) + var(--room-bottom, 0px)
   ) !important;
 }
 /* Whole CSS pixels: the browser shows a canvas on whole pixels anyway, and a
@@ -375,13 +381,18 @@
 @supports (width: round(1.5px, 1px)) {
   .lobby-fighter-art > canvas,
   .lobby-member-art > canvas {
-    width: round(
-      calc(120% * (480 + 2 * var(--pad-x, 0)) / 480),
-      1px
+    width: calc(
+      round(calc(120% * (480 + 2 * var(--pad-x, 0)) / 480), 1px) +
+        var(--room-left, 0px) + var(--room-right, 0px)
     ) !important;
-    height: round(
-      calc(123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500),
-      1px
+    height: calc(
+      round(
+          calc(
+            123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500
+          ),
+          1px
+        ) +
+        var(--room-top, 0px) + var(--room-bottom, 0px)
     ) !important;
   }
 }

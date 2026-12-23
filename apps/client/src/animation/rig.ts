@@ -12,6 +12,7 @@ import {
 } from "../creature-profile";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
+import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { expressionFor, squashFor } from "./expression";
 import {
@@ -279,6 +280,9 @@ export class FighterRig {
    * where the court has room.
    */
   fadeBounds?: { x0: number; y0: number; x1: number; y1: number };
+  /** The same for an entrance's own burst (`held`), whose canvas grows while
+   *  it plays (stage-room.ts); `fadeBounds` where unset. */
+  burstBounds?: FighterRig["fadeBounds"];
   /** Rig units from the feet line down to this champion's ground (ground.ts):
    * where its shadow and aura lie, so its floor effects (skin rings, the
    * ultimate-ready ring, entrance and victory floors) lie there too. */
@@ -409,6 +413,21 @@ export class FighterRig {
     this.fxState = "idle";
     this.lastState = "idle";
     this.particles = [];
+  }
+  /**
+   * Of what it wears, what plays now: an entrance until the last of its
+   * burst is gone, a victory while it is held. The Lobby's canvas makes room
+   * for it (stage-room.ts).
+   */
+  playing(look: PlayedLook): PlayedLook {
+    const { state } = this.controller;
+    return {
+      entrance:
+        state === "wave" || this.particles.some((p) => p.held)
+          ? look.entrance
+          : undefined,
+      victory: state === "victory" ? look.victory : undefined,
+    };
   }
   private emit(p: Omit<Particle, "age">) {
     addParticle(this.particles, { ...p, age: 0 }, MAX_PARTICLES);
@@ -1650,6 +1669,7 @@ export class FighterRig {
           size: (2.5 + Math.random() * 2.5) * sc,
           color: [0x8a7a68, 0xa99782, 0x6f6152, 0xffc46b][i % 4],
           shape: "pebble",
+          held: true,
         });
       }
     }
@@ -1862,8 +1882,8 @@ export class FighterRig {
     // ---- Update and draw particles.
     for (const p of this.particles) stepParticle(p, dt);
     this.particles = this.particles.filter((p) => p.age < p.life);
-    const bounds = this.fadeBounds;
     for (const p of this.particles) {
+      const bounds = (p.held ? this.burstBounds : undefined) ?? this.fadeBounds;
       let fade = 1 - p.age / p.life;
       if (bounds) {
         // Room for the particle itself (grown, and its halo), then 28 units
