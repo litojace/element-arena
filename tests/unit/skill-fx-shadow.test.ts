@@ -252,6 +252,64 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
     },
   );
 
+  it.each(["tentacle-lash", "ink-strike"])(
+    "never draws an arm of %s over its face, whichever way it aims",
+    (ability) => {
+      // Its feet are 18 under its middle; what stands as near is over it.
+      const near = AT.y + 18 - 8,
+        // Half its mask's width, and its mouth: 9.5 over its middle on screen.
+        face = { half: 14, mouth: AT.y - 9.5 },
+        over: Pt[] = [];
+      for (let way = 0; way < 16; way++)
+        for (const k of [0.02, 0.2, 0.4, 0.6]) {
+          const { scene, graphics } = stage(),
+            front = stage(),
+            [behind, before] = [graphics(), front.graphics()];
+          vi.spyOn(fxFor(scene), "stand").mockImplementation((depth) =>
+            depth < near ? behind : before,
+          );
+          shadopusFx[ability].cast!(
+            scene,
+            move("shadopus", ability),
+            AT.x,
+            AT.y,
+            (way * Math.PI) / 8,
+            colorOf("shadopus"),
+            shotAt(k),
+            () => AT,
+          );
+          over.push(...front.outlines.flat());
+        }
+      expect(over.length).toBeGreaterThan(100);
+      expect(
+        over.filter(
+          (p) => Math.abs(p.x - AT.x) < face.half && p.y < face.mouth,
+        ),
+      ).toEqual([]);
+    },
+  );
+
+  it("rounds off the end of an arm where it leaves the body", () => {
+    const { scene, outlines } = stage();
+    shadopusFx["tentacle-lash"].cast!(
+      scene,
+      move("shadopus", "tentacle-lash"),
+      AT.x,
+      AT.y,
+      Math.PI / 2,
+      colorOf("shadopus"),
+      shotAt(0.2),
+      () => AT,
+    );
+    // The dark edge of its silhouette comes first, then its body inside it.
+    const [, body] = outlines,
+      across = body.slice(0, body.length / 2).map((p, i) => {
+        const q = body[body.length - 1 - i];
+        return Math.hypot(p.x - q.x, p.y - q.y);
+      });
+    expect(across[0]).toBeLessThan(Math.max(...across) * 0.3);
+  });
+
   it("hides nobody in Ink Cloud but Shadopus, and only as it goes", () => {
     const a = move("shadopus", "ink-cloud"),
       over = (k: number) => {

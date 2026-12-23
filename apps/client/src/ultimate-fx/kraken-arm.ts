@@ -40,15 +40,32 @@ export interface ArmPose {
   suckers?: 1 | -1;
   /** How deep its root is under the floor: it comes up and goes down so. */
   sunk: number;
+  /** It grows from a body, not out of the floor: its root is a round end. */
+  shoulder?: boolean;
 }
 const JOINTS = 15;
+/** How far round its shoulder each joint added there is (radians). */
+const SHOULDER = [1.45, 1, 0.5];
+type Joint = Pt & { half: number };
+
+/** The joints that round its root off, from the very end to the arm. */
+function shoulderOf([root, next]: Joint[]): Joint[] {
+  const l = Math.hypot(root.x - next.x, root.y - next.y) || 1,
+    x = (root.x - next.x) / l,
+    y = (root.y - next.y) / l;
+  return SHOULDER.map((round) => ({
+    x: root.x + x * root.half * Math.sin(round),
+    y: root.y + y * root.half * Math.sin(round),
+    half: root.half * Math.cos(round),
+  }));
+}
 
 /** Its middle line as seen, from the floor to its tip, with widths. */
 function spine(pose: ArmPose) {
   const c = Math.cos(pose.toward),
     s = Math.sin(pose.toward),
     step = pose.long / JOINTS,
-    all: (Pt & { half: number })[] = [];
+    all: Joint[] = [];
   let out = 0,
     up = -pose.sunk,
     side = 0,
@@ -78,12 +95,7 @@ function spine(pose: ArmPose) {
 }
 
 /** A ribbon along the line between two shares of its half width. */
-function ribbon(
-  line: (Pt & { half: number })[],
-  from: number,
-  to: number,
-  grow = 0,
-) {
+function ribbon(line: Joint[], from: number, to: number, grow = 0) {
   const over: Pt[] = [],
     under: Pt[] = [];
   line.forEach((p, i) => {
@@ -107,12 +119,16 @@ export function krakenArm(
   alpha: number,
   rich: boolean,
 ) {
-  const line = spine(pose);
-  if (line.length < 3 || alpha <= 0) return;
-  const tip = line[line.length - 1],
+  const arm = spine(pose);
+  if (arm.length < 3 || alpha <= 0) return;
+  const shoulder = pose.shoulder ? shoulderOf(arm) : [],
+    line = [...shoulder, ...arm],
+    /** Where the arm itself begins along the line. */
+    start = shoulder.length,
+    tip = arm[arm.length - 1],
     // It curls to one side as seen; its suckers are on that side.
-    mid = line[Math.floor(line.length / 2)],
-    root = line[0],
+    mid = arm[Math.floor(arm.length / 2)],
+    root = arm[0],
     turn =
       (mid.x - root.x) * (tip.y - mid.y) - (mid.y - root.y) * (tip.x - mid.x),
     // Round the bend: `ribbon`'s positive side is the inner one when it turns
@@ -138,7 +154,8 @@ export function krakenArm(
   const wet = ribbon(line, -0.72 * inner, -0.52 * inner),
     n = line.length;
   g.fillStyle(ARM.wet, 0.85 * alpha);
-  for (const at of rich ? [2, 5, 9] : [4]) {
+  for (const joint of rich ? [2, 5, 9] : [4]) {
+    const at = start + joint;
     if (at + 2 >= n) continue;
     const quad = [
       wet[at],
@@ -152,7 +169,7 @@ export function krakenArm(
   }
   // Suckers in pairs, smaller toward the tip.
   const cups = ribbon(line, 0.62 * inner, 0.62 * inner);
-  for (let i = 1; i < n - 2; i += rich ? 1 : 2) {
+  for (let i = start + 1; i < n - 2; i += rich ? 1 : 2) {
     const r = line[i].half * 0.27;
     if (r < 1) break;
     g.fillStyle(ARM.ink, 0.8 * alpha).fillEllipse(
