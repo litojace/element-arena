@@ -103,9 +103,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.fit.shopFailed":
     "Cửa Shop bị kẹt rồi. Bấm “Thử lại” để đẩy lại nha.",
   "welcome.journey.unavailable":
-    "Cấp độ và mùa giải của bạn đi lạc rồi. Đóng rồi mở lại nha.",
+    "Cấp độ và mùa giải của bạn đi lạc rồi. Bấm “Thử lại” để gọi về nha.",
   "welcome.missions.unavailable":
-    "Nhiệm vụ của bạn đến trễ rồi. Đóng rồi mở lại nha.",
+    "Nhiệm vụ của bạn đến trễ rồi. Bấm “Thử lại” để giục tụi nó nha.",
   "welcome.accounts.unavailable": "Tài khoản hiện chưa dùng được.",
   "welcome.records.failed": "Giờ chưa tải được thành tích của bạn.",
   "welcome.ranks.failed": "Không tải được bảng xếp hạng.",

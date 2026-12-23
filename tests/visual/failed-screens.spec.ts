@@ -108,9 +108,33 @@ for (const lang of LANGS)
       await expect(page.locator(".rh-room")).toBeVisible();
       await expect(page.locator(".rh-room .is-problem")).toHaveCount(0);
       await leaveRaids(page);
-      await page.click("#lobby-journey");
-      await expect(page.locator(".journey-room")).toBeVisible();
-      await expect(page.locator(".journey-notice")).toHaveCount(0);
+      // Missions and the Journey: a tap while it is still down says so
+      // again; the next one, with the server back, loads them.
+      const tryAgain = m["progress.pets.retry"];
+      for (const screen of [
+        {
+          open: '.lobby-rail [data-lobby-action="missions"]',
+          root: ".missions-sheet",
+          line: m["welcome.missions.unavailable"],
+        },
+        {
+          open: "#lobby-journey",
+          root: ".journey-room",
+          line: m["welcome.journey.unavailable"],
+        },
+      ]) {
+        // A fresh start, with the server down again.
+        await openLobby(page);
+        await page.click(screen.open);
+        const panel = page.locator(screen.root);
+        const retry = panel.getByRole("button", { name: tryAgain });
+        await retry.click();
+        await expect(panel).toContainText(screen.line);
+        await page.evaluate(() => ((window as any).__serverUp = true));
+        await retry.click();
+        await expect(retry).toHaveCount(0);
+        await expect(panel).not.toContainText(screen.line);
+      }
       expect(errors).toEqual([]);
     } finally {
       await context.close();

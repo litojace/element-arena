@@ -105,9 +105,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.fit.shopFailed":
     "상점 셔터가 걸렸어요. “다시 시도”를 눌러 한 번 더 밀어 주세요.",
   "welcome.journey.unavailable":
-    "레벨과 시즌이 오다가 길을 잃었어요. 닫았다가 다시 열어 보세요.",
+    "레벨과 시즌이 오다가 길을 잃었어요. “다시 시도”를 눌러 불러 보세요.",
   "welcome.missions.unavailable":
-    "미션이 조금 늦고 있어요. 닫았다가 다시 열어 보세요.",
+    "미션이 조금 늦고 있어요. “다시 시도”를 눌러 재촉해 보세요.",
   "welcome.accounts.unavailable": "지금은 계정을 이용할 수 없어요.",
   "welcome.records.failed": "지금은 기록을 불러오지 못했어요.",
   "welcome.ranks.failed": "순위를 불러오지 못했어요.",

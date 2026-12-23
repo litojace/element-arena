@@ -53,6 +53,7 @@ import {
   seasonLook,
   titleName,
 } from "../cosmetic-names";
+import { retryButton } from "../ui/retry-button";
 import { nextPacificWeekAt, seasonEndsAt, serverDay } from "../ui/countdown";
 import { serverNow } from "../server-clock";
 import {
@@ -309,7 +310,7 @@ function notice(d: JourneyData) {
     d.problem ||
     (d.economy && !d.economy.journey ? t("welcome.journey.unavailable") : "");
   if (problem)
-    return `<p class="journey-notice" role="status">${esc(problem)}</p>`;
+    return `<div class="journey-notice" role="status"><span>${esc(problem)}</span>${retryButton("data-journey-retry")}</div>`;
   return "";
 }
 

@@ -104,9 +104,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.fit.shopFailed":
     "ショップのシャッターが引っかかったみたい。「再試行」でもう一押ししてね。",
   "welcome.journey.unavailable":
-    "レベルとシーズンが迷子になったみたい。閉じてもう一度開いてみてね。",
+    "レベルとシーズンが迷子になったみたい。「もう一回」で呼んでみてね。",
   "welcome.missions.unavailable":
-    "ミッションがちょっと遅刻してるみたい。閉じてもう一度開いてみてね。",
+    "ミッションがちょっと遅刻してるみたい。「もう一回」で急かしてね。",
   "welcome.accounts.unavailable": "アカウントは今使えないよ。",
   "welcome.records.failed": "今は記録を読み込めなかったよ。",
   "welcome.ranks.failed": "ランキングを読み込めなかったよ。",

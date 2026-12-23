@@ -125,9 +125,9 @@ export const welcome = {
   "welcome.fit.shopFailed":
     "The Shop's shutters got stuck. Tap “Try again” to give them a push.",
   "welcome.journey.unavailable":
-    "Your levels and season got lost on the way. Close this and open it again.",
+    "Your levels and season got lost on the way. Tap “Try again” to call them over.",
   "welcome.missions.unavailable":
-    "Your missions are running late. Close this and open it again.",
+    "Your missions are running late. Tap “Try again” to hurry them up.",
   "welcome.accounts.unavailable": "Accounts aren't available.",
   "welcome.records.failed": "Your records couldn't load right now.",
   "welcome.ranks.failed": "Couldn't load the standings.",

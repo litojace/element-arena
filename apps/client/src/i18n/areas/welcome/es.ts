@@ -105,9 +105,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.fit.shopFailed":
     "La persiana de la Tienda se atascó. Toca “Reintentar” y le damos otro empujón.",
   "welcome.journey.unavailable":
-    "Tus niveles y tu temporada se perdieron en el camino. Cierra y vuelve a abrir.",
+    "Tus niveles y tu temporada se perdieron en el camino. Toca “Reintentar” para traerlos.",
   "welcome.missions.unavailable":
-    "Tus misiones vienen con retraso. Cierra y vuelve a abrir.",
+    "Tus misiones vienen tarde. Toca “Reintentar” para apurarlas.",
   "welcome.accounts.unavailable": "Las cuentas no están disponibles.",
   "welcome.records.failed": "Ahorita no se pudieron cargar tus récords.",
   "welcome.ranks.failed": "No se pudo cargar la clasificación.",

@@ -2235,6 +2235,12 @@ export class AccountUI {
           },
           wardrobe: () => void this.showWardrobe(),
           play: (mode) => this.hooks.startAdventure?.(mode),
+          retry: () => {
+            this.journeyLoading = true;
+            this.journeyProblem = "";
+            this.journeyScreen?.refresh();
+            void this.showJourney();
+          },
           onClose: () => (this.journeyScreen = undefined),
         },
         { tab },
@@ -2316,6 +2322,11 @@ export class AccountUI {
           ).economy;
           this.renderNav();
           this.hooks.onChange();
+        },
+        retry: () => {
+          this.missionsLoading = true;
+          this.missionsScreen?.refresh();
+          void this.showMissions();
         },
         onClose: () => (this.missionsScreen = undefined),
       });
