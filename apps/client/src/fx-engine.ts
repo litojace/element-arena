@@ -202,7 +202,7 @@ type Band = {
 };
 
 /** Things standing this close together (ground px) share one layer. */
-const STAND_STEP = 16;
+export const STAND_STEP = 16;
 /** Most layers of standing things in a frame. Past it they share the last. */
 const MAX_STANDS = 28;
 

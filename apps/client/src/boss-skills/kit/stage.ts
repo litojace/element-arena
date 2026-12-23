@@ -2,7 +2,7 @@
 // sheet of pictures and the fight as it stands. All in the court's px.
 import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
-import type { Fx } from "../../fx-engine";
+import { STAND_STEP, type Fx } from "../../fx-engine";
 import type { RedrawnBoss } from "../switch";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
@@ -36,6 +36,8 @@ export const ON_FLOOR_DRAWING = 0.281;
 export const UNDER_PIECES = -0.002;
 /** A step in front of or behind something, too small to pass anyone. */
 const TICK = 2e-6;
+/** How far over the boss's own paint its body lies (rig.root, boss-*-rig.ts). */
+export const RIG_OVER = 0.001;
 /** Of two pictures at one depth, the later lies on top: this much, each. */
 const LATER = 1e-9;
 /** How much of a picture stays where a raider stands behind it. */
@@ -158,8 +160,17 @@ export class Stage {
   behindBoss() {
     return this.fx.depthAt(this.boss.y) - TICK;
   }
+  /** Over its body, for a picture. */
   beforeBoss() {
-    return this.fx.depthAt(this.boss.y) + TICK;
+    return this.fx.depthAt(this.boss.y) + RIG_OVER + TICK;
+  }
+  /**
+   * Over its body, for `stand`: the nearest ground that is in front of it
+   * however the engine rounds it (things that stand share layers, a step apart).
+   */
+  get beforeBossGround() {
+    const over = RIG_OVER / (this.fx.depthAt(1) - this.fx.depthAt(0));
+    return this.boss.y + over + WORLD_ART.fighterFeet + STAND_STEP / 2 + 1;
   }
   /** Draws something flat that stands up from the floor at `y`, among them all. */
   stand(y: number, draw: (g: Phaser.GameObjects.Graphics) => void) {
@@ -185,7 +196,8 @@ export class Stage {
         o.depth ??
         (y < this.boss.y
           ? Math.min(stands, this.behindBoss())
-          : Math.max(stands, this.beforeBoss()));
+          : // Over what the boss paints on its floor; its body sorts by its feet.
+            Math.max(stands, this.fx.depthAt(this.boss.y) + TICK));
     const seen = o.clear
       ? 1
       : solidity(

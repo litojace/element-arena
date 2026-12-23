@@ -54,7 +54,9 @@ export function drawTrunk(
       grows,
     ),
     // In front of its face, or behind its head when it looks away.
-    ground = stage.boss.y + SNOOZAKU_FEET + (root.behind ? -14 : 6);
+    ground = root.behind
+      ? stage.boss.y + SNOOZAKU_FEET - 14
+      : stage.beforeBossGround;
   // It is its own trunk that grew: there is only ever one.
   if (lends)
     for (const part of [SNOOZAKU_TRUNK, SNOOZAKU_TIP_LIGHT])
