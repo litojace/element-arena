@@ -1,3 +1,5 @@
+> Outdated plan. What each level shows now: docs/portrait-frames.md on `claude/boss-frame-stars`, pictures in `3-all-seven/`.
+
 # Boss frames, star by star: ideas
 
 Room to grow (the player card's, `frame-reach.spec.ts`): 20% of the portrait at the sides, 34% above, 37% below. At the header (32 px on a phone) the star row covers the foot of the ring, so growth must show at the **crown and the upper corners**.
