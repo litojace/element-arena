@@ -11,7 +11,7 @@ const lines: Lines<typeof server> = {
     "Demasiadas solicitudes a tu cuenta. Intenta de nuevo en un ratito.",
   "server.any.wentWrong": "Algo salió mal. Intenta de nuevo.",
   "server.any.busy":
-    "El servidor está ocupado ahorita. Intenta de nuevo en un momento.",
+    "El servidor está ocupado ahora mismo. Intenta de nuevo en un momento.",
   "server.any.arenaBusy": "La arena está llenísima. Intenta más tarde.",
   "server.any.refused": "Solicitud rechazada.",
   "server.any.invalid": "Solicitud no válida.",
@@ -53,8 +53,8 @@ const lines: Lines<typeof server> = {
   "server.account.player": "Jugador no válido.",
   "server.account.matchGone": "Esa partida ya no está disponible.",
   "server.account.raidSave": "No se pudieron guardar las recompensas del raid.",
-  "server.account.spireSave": "No se pudo guardar tu avance en la Torre.",
-  "server.account.spireOff": "Tu avance en la Torre no está disponible.",
+  "server.account.spireSave": "No se pudo guardar tu avance en la Spire.",
+  "server.account.spireOff": "Tu avance en la Spire no está disponible.",
   "server.account.plazaSave":
     "No se pudieron guardar las recompensas de la Plaza.",
   "server.account.coinsSave": "No se pudieron guardar las monedas y misiones.",
@@ -85,7 +85,7 @@ const lines: Lines<typeof server> = {
   "server.rooms.kickGone": "Ese jugador ya se fue.",
   "server.rooms.botsMode":
     "Los bots llenan salas 2v2 o Todos contra todos de la lista.",
-  "server.rooms.botsHost": "Solo el anfitrión puede añadir bots.",
+  "server.rooms.botsHost": "Solo el anfitrión puede agregar bots.",
   "server.rooms.botsReady": "Primero todos en la sala tienen que estar listos.",
   "server.room.full": "Esta sala está llena.",
   "server.room.started": "Esta partida ya empezó.",
@@ -104,7 +104,7 @@ const lines: Lines<typeof server> = {
   "server.room.sessionActive": "Ya tienes una sesión activa.",
   "server.room.sessionOther": "Esta sesión de sala es de otra cuenta.",
   "server.room.sessionExpired":
-    "Tu sesión expiró. Crea o únete a una sala otra vez.",
+    "Tu sesión expiró. Crea una sala o únete a una otra vez.",
   "server.room.connected": "Este jugador ya está conectado.",
   "server.room.name": "Usa un nombre de 1 a 20 caracteres.",
   "server.room.pick": "Elige un luchador y un nombre válidos.",
@@ -152,7 +152,7 @@ const lines: Lines<typeof server> = {
   "server.raid.pings": "Las marcas son para los raids.",
   "server.raid.pingWait": "Espera un momento antes de marcar otra vez.",
   "server.raid.rune":
-    "Solo el Soñador despierto puede pedir una runa. Espera un poco entre llamadas.",
+    "Solo el Soñador despierto puede anunciar una runa. Espera un poco antes de anunciar otra.",
   "server.raid.practice":
     "La práctica de jefes ya no está disponible. Recarga el juego.",
   "server.raid.spireSaved":
@@ -245,7 +245,7 @@ const lines: Lines<typeof server> = {
   "server.chat.report": "No se pudo enviar el reporte.",
   "server.chat.notIn": "No estás en este chat.",
   "server.chat.quick": "Chat rápido desconocido.",
-  "server.chat.callsPlayers": "Los avisos son para quienes juegan.",
+  "server.chat.callsPlayers": "Las señales son para quienes juegan.",
   "server.chat.wait": "Espera un momento.",
   "server.chat.paused":
     "Escribir en el chat está en pausa. Usa el chat rápido.",
@@ -264,7 +264,7 @@ const lines: Lines<typeof server> = {
   "server.chat.quickOnly": "Tu chat está en solo chat rápido.",
   "server.chat.place": "Aquí puedes usar el chat rápido.",
   "server.chat.battle": "En la batalla usa el chat rápido.",
-  "server.chat.callsBattles": "Los avisos son para las batallas.",
+  "server.chat.callsBattles": "Las señales son para las batallas.",
 
   "server.plaza.leaveRoom": "Sal de tu sala antes de visitar la Plaza.",
   "server.plaza.fighter": "Primero elige un luchador.",
@@ -292,10 +292,10 @@ const lines: Lines<typeof server> = {
   "server.plaza.giftWait": "Espera un momento entre cajas de regalo.",
   "server.plaza.giftsGone": "Hoy ya no quedan cajas de regalo.",
   "server.plaza.giftsOff": "Ahorita no se pueden lanzar cajas de regalo.",
-  "server.plaza.photoSpot": "Primero párate en el Punto de Fotos.",
+  "server.plaza.photoSpot": "Primero párate en el Rincón de fotos.",
   "server.plaza.boba": "Primero acércate al camión de Volt Boba.",
-  "server.plaza.bobaOn": "Tu impulso de boba sigue activo.",
-  "server.plaza.bobaClosed": "Volt Boba está cerrado ahorita.",
+  "server.plaza.bobaOn": "Tu turbo de boba sigue activo.",
+  "server.plaza.bobaClosed": "Volt Boba está cerrado ahora mismo.",
 
   "server.db.coins": "No te alcanzan las monedas",
   "server.db.leaves": "No te alcanzan las Hojas Doradas",
@@ -308,7 +308,7 @@ const lines: Lines<typeof server> = {
   "server.db.requestGone": "Esa solicitud de amistad ya no está",
   "server.db.friendsMatches": "Solo los amigos pueden ver sus partidas.",
   "server.db.blocked": "Bloqueaste a este jugador. Desbloquéalo primero.",
-  "server.db.blockSelf": "No puedes bloquearte a ti mismo.",
+  "server.db.blockSelf": "No puedes bloquearte.",
   "server.db.blockMany":
     "Ya bloqueaste a 500 jugadores. Desbloquea a alguien primero.",
   "server.db.owned": "Ya tienes esto",
