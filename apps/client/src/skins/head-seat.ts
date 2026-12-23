@@ -50,21 +50,31 @@ function backEdge(o: HeadOutline) {
     edge = Math.max(edge, outlineSpan(o, y)[1]);
   return edge;
 }
+/**
+ * Where most of today's heads end behind: the distance of what turns behind
+ * the back (SEAL_ACROSS, seal-place.ts) was fitted to these.
+ */
+const COMMON_BACK_EDGE = 136.5;
+/**
+ * Whose hood was already deep enough today to lie over that ring, so its own
+ * old head is no measure of the room the ring needs.
+ */
+const DEEP_HOOD: ReadonlySet<CharacterId> = new Set(["duskveil"]);
+const fittedEdge = (id: CharacterId) =>
+  DEEP_HOOD.has(id) ? COMMON_BACK_EDGE : backEdge(HEAD_SHAPE[id].left);
 const grown = new Map<CharacterId, number>();
 /**
- * How much further back a redesigned head reaches than today's, in rig units
- * (half an art unit): what turns behind the back keeps that much more room,
- * so it covers no more of the head, or of the halo over it (seal-place.ts).
+ * How much further back a redesigned head reaches than the one the ring was
+ * fitted to, in rig units (half an art unit): what turns behind the back
+ * keeps that much more room, so the head covers no more of it, nor it of the
+ * halo over the head (seal-place.ts).
  */
 export function headBack(id: CharacterId) {
   if (!redesignOf(id)) return 0;
   let more = grown.get(id);
   if (more === undefined) {
     more =
-      Math.max(
-        0,
-        backEdge(REDESIGN_HEAD_SHAPE[id].left) - backEdge(HEAD_SHAPE[id].left),
-      ) / 2;
+      Math.max(0, backEdge(REDESIGN_HEAD_SHAPE[id].left) - fittedEdge(id)) / 2;
     grown.set(id, more);
   }
   return more;

@@ -4,6 +4,7 @@ import type { Facing } from "../animation/controller";
 import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import { profileFaceOrder } from "../creature-profile";
+import { UNDER } from "./rare-fashion";
 import { type Mythic, type Palette } from "./skin-art";
 
 /**
@@ -44,6 +45,10 @@ export interface VoidKnight {
   hornAt?: [number, number];
   /** How much higher crown and horns sit on a redesigned head: off its eyes. */
   newLift?: number;
+  /** Its cape hangs behind its own wings, from the front and the side. */
+  newCapeUnderWings?: true;
+  /** Its horns higher still, off the eyes and the lashes. */
+  newHornLift?: number;
   /** The gorget's top edge (final art units). */
   neck?: number;
   /** The cape's hem; false for no cape. */
@@ -87,6 +92,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     champion: "lumoth",
     rune: "#ffd95a",
     hot: "#fff7cc",
+    newCapeUnderWings: true,
     crest: "blades",
     band: [17, 12],
     cape: 156,
@@ -109,6 +115,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     horns: "ram",
     hornAt: [34, 30],
     newLift: 4,
+    newHornLift: 8,
     cape: false,
     extra: "shell-spikes",
   },
@@ -204,6 +211,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     band: [22, 10],
     horns: "ram",
     hornAt: [34, 30],
+    newHornLift: 17,
     cape: 158,
   },
 };
@@ -254,7 +262,11 @@ export function awakeningSvg(
       faceExtra(v, headSeat(champion, dir)),
   );
   add("scarf", gorget(v));
-  if (stage >= 2) add("wings", cape(v) + shellSpikes(v));
+  if (stage >= 2) {
+    // Behind the champion's own wings but from behind.
+    const under = v.lowHead && !v.back && v.k.newCapeUnderWings ? UNDER : "";
+    add("wings", under + cape(v) + shellSpikes(v));
+  }
   // The fan is worn on the back: behind the body and head from the front and
   // the side, the nearest piece from behind, over the back, the shoulders and
   // the head (CLAUDE.md, "Layer each piece by where it really is").
@@ -556,7 +568,7 @@ function horns(v: View, h: { cx: number; top: number }) {
   return [-1, 1]
     .map((s) => {
       const bx = h.cx + side * 4 + s * hx * sx,
-        by = h.top + hy - liftOf(v);
+        by = h.top + hy - liftOf(v) - (v.lowHead ? (k.newHornLift ?? 0) : 0);
       const X = (d: number) => bx + s * d * sx;
       if (k.horns === "ram")
         // Curling back and down beside the head.

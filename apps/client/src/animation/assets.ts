@@ -5,6 +5,7 @@ import {
   BACK_PIECE_LAYER,
   creatureSvgRenderer,
   creatureParts,
+  frontPartOrder,
   proportioned,
   MOODS,
   lookFor,
@@ -33,7 +34,7 @@ export const parts = creatureParts;
  * load no extra textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
-  creatureParts.filter(
+  frontPartOrder(id).filter(
     (p) =>
       (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
       (p !== "backpiece" || BACK_PIECE_LAYER.has(id)),
