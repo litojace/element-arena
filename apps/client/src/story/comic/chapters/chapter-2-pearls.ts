@@ -99,8 +99,8 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         ms: 6000,
         cues: [{ at: 3000, cue: "chime", volume: 0.6 }],
         camera: {
-          from: { x: -10, y: 0, zoom: 1.24 },
-          to: { x: -13, y: 0, zoom: 1.3 },
+          from: { x: -4, y: -2, zoom: 1.1 },
+          to: { x: -7, y: -3, zoom: 1.15 },
           ms: 4000,
         },
         props: [PEARLS],
@@ -122,6 +122,14 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             echo: true,
             mood: "happy",
             spot: { x: 95, bottom: SAND, height: onSandPastDock(33, SAND) },
+          },
+          {
+            // Who it is telling.
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            tag: true,
+            spot: { x: 21, bottom: ROW.dock, height: 33 },
           },
           {
             who: "glacelle",

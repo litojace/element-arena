@@ -6,6 +6,30 @@ import { chapter2 } from "./chapter-2";
 /** The three under the roof (4a), by the huts: the shot looks up from them. */
 const NEAR_THE_ROOF = 21;
 
+/** Bosun, its eye on the bakery wall, and YOU beside the captain: where they
+ *  stay for the whole comic, whichever of them a page is about. */
+const BY_THE_HUTS: ComicActor[] = [
+  {
+    who: "bosun",
+    pose: "idle",
+    facing: "right",
+    beats: [{ at: 2500, pose: "blink" }],
+    spot: { x: 66, bottom: NEAR_THE_ROOF, height: 26 },
+  },
+  {
+    who: "you",
+    pose: "idle",
+    facing: "left",
+    spot: { x: 50, bottom: NEAR_THE_ROOF, height: 34 },
+  },
+  {
+    who: "barnacle",
+    pose: "idle",
+    facing: "down",
+    spot: { x: 34, bottom: NEAR_THE_ROOF, height: 26 },
+  },
+];
+
 /** Two Echoes digging in the boat, wherever a panel's shape puts it: their
  *  spots are the scene's. */
 const STOWAWAYS: ComicActor[] = (
@@ -41,29 +65,7 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
           to: { x: -9, y: 7, zoom: 1.32 },
           ms: 2000,
         },
-        actors: [
-          {
-            // Its eye on the bakery wall.
-            who: "bosun",
-            pose: "idle",
-            facing: "right",
-            beats: [{ at: 2500, pose: "blink" }],
-            spot: { x: 66, bottom: NEAR_THE_ROOF, height: 26 },
-          },
-          {
-            who: "you",
-            pose: "idle",
-            facing: "left",
-            spot: { x: 50, bottom: NEAR_THE_ROOF, height: 34 },
-          },
-          {
-            who: "barnacle",
-            pose: "idle",
-            facing: "down",
-            spot: { x: 34, bottom: NEAR_THE_ROOF, height: 26 },
-          },
-          ...STOWAWAYS,
-        ],
+        actors: [...BY_THE_HUTS, ...STOWAWAYS],
         bubbles: [
           {
             who: "barnacle",
@@ -107,7 +109,7 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
     ],
   },
   {
-    // S2, as its captain puts it.
+    // S2, as its captain puts it to YOU.
     id: "crew-list",
     panels: [
       {
@@ -119,21 +121,13 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
           to: { x: -11, y: 8, zoom: 1.25 },
           ms: 4000,
         },
-        actors: [
-          ...STOWAWAYS,
-          {
-            who: "barnacle",
-            pose: "idle",
-            facing: "down",
-            spot: { x: 42, bottom: NEAR_THE_ROOF, height: 26 },
-          },
-        ],
+        actors: [...STOWAWAYS, ...BY_THE_HUTS],
         bubbles: [
           {
             who: "barnacle",
             line: "story.ch2.roof.notCrew",
             left: 3,
-            right: 39,
+            right: 60,
             top: 5,
             at: 400,
           },
