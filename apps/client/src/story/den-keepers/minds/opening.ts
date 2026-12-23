@@ -11,7 +11,7 @@ import type { Box } from "../rooms/types";
 import { UP } from "../moves/gaits";
 import { APART, choose, hiding, score, stacked, type Choices } from "./choices";
 import type { Life } from "./life";
-import { packed } from "./packing";
+import { packed, type Order } from "./packing";
 
 const TRIES = 30;
 /** Up to so many more while someone has no place at all. */
@@ -44,16 +44,16 @@ const hidden = (sight: Sight, slot: Slot) => {
 };
 
 /**
- * Everyone on the floor, clear of the feet `above`; where there is no room
- * at all, all but the last.
+ * Everyone on the floor where they are hidden least, and what else a place
+ * costs them; where there is no room at all, all but the last.
  */
-export function onTheFloor(
-  asked: Choices,
+export function sideBySide(
+  sight: Sight,
   lives: readonly Life[],
-  above: readonly Box[] = [],
+  costs: (who: Life, place: Slot) => number,
+  as?: Order,
 ): Places {
   if (!lives.length) return new Map();
-  const { sight } = asked;
   const row = lives.map((who) => ({
     who,
     fits: who.slots
@@ -67,14 +67,26 @@ export function onTheFloor(
         place,
         left: place.box[0],
         right: place.box[2],
-        cost:
-          hidden(sight, place) +
-          (stacked(place.takes, above) ? ON_A_HEAD : 0) -
-          0.3 * score(asked, who, place, [], who.at),
+        cost: hidden(sight, place) + costs(who, place),
       })),
   }));
-  return packed(row, APART) ?? onTheFloor(asked, lives.slice(0, -1), above);
+  return (
+    packed(row, APART, as) ?? sideBySide(sight, lives.slice(0, -1), costs, as)
+  );
 }
+/** The same as a den opens: where each likes it, clear of the feet `above`. */
+const onTheFloor = (
+  asked: Choices,
+  lives: readonly Life[],
+  above: readonly Box[] = [],
+) =>
+  sideBySide(
+    asked.sight,
+    lives,
+    (who, place) =>
+      (stacked(place.takes, above) ? ON_A_HEAD : 0) -
+      0.3 * score(asked, who, place, [], who.at),
+  );
 
 export function firstPlaces(
   { sight, random }: Omit<Choices, "lives">,

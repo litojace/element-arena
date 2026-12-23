@@ -9,7 +9,11 @@ import {
   type Happening,
   type World,
 } from "../../../apps/client/src/story/den-keepers/minds/world";
-import { rideMs } from "../../../apps/client/src/story/den-keepers/moves/ride";
+import type { Leg } from "../../../apps/client/src/story/den-keepers/moves/paths";
+import {
+  rideMs,
+  rideOf,
+} from "../../../apps/client/src/story/den-keepers/moves/ride";
 import { ROOMS } from "../../../apps/client/src/story/den-keepers/rooms";
 import type { Sight } from "../../../apps/client/src/story/den-keepers/sight";
 import {
@@ -44,6 +48,20 @@ export const actsIn = (h: Happening): { id: BodyId; does: string }[] =>
         ].filter(({ id }) => !h.call || id === h.call.id)
       : [];
 
+/** Where one is, so long into its trip; undefined: turning, or at an end. */
+function whereOn(id: BodyId, legs: readonly Leg[], ms: number) {
+  let begun = 0;
+  for (const s of rideOf(id, legs)) {
+    const t = (ms - begun) / s.ms;
+    begun += s.ms;
+    if (t > 1) continue;
+    const at = s.samples.find((p) => p.t >= t);
+    if (!at || Math.min(at.gone, s.length - at.gone) < 70) return undefined;
+    return [at.x, at.y] as const;
+  }
+  return undefined;
+}
+
 /** Live `seconds` in steps of a quarter, a trip taking as long as its legs. */
 export function live(
   world: World,
@@ -52,10 +70,24 @@ export function live(
   from = 0,
   /** How long a trip takes. */
   tripMs = rideMs,
+  /** Friends come in then: the stage shows this, and strollers turn back. */
+  comeIn?: { at: number; sight: Sight },
 ) {
-  const ends: { id: BodyId; at: number }[] = [];
+  let ends: { id: BodyId; at: number; left: number; legs: readonly Leg[] }[] =
+    [];
+  const callBack = (id: BodyId, now: number) => {
+    const on = ends.find((e) => e.id === id),
+      at = on && whereOn(id, on.legs, now - on.left),
+      back = at && world.turnsBack(id, at, now),
+      trip = back && tripOf(back);
+    if (!trip) return;
+    ends = ends.filter((e) => e !== on);
+    ends.push({ ...trip, left: now, at: now + tripMs(id, trip.legs) });
+  };
   for (let now = from; now < from + seconds * 1000; now += 250) {
     const happened: Happening[] = [];
+    if (now === comeIn?.at)
+      for (const id of world.sees(comeIn.sight, now)) callBack(id, now);
     for (const e of ends.filter((e) => e.at <= now)) {
       ends.splice(ends.indexOf(e), 1);
       const does = world.arrived(e.id, now);
@@ -66,7 +98,8 @@ export function live(
       const trip = tripOf(h);
       if (trip)
         ends.push({
-          id: trip.id,
+          ...trip,
+          left: now,
           at: now + tripMs(trip.id, trip.legs),
         });
     }

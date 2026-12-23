@@ -12,7 +12,7 @@ import { HABITS, lasts } from "./habits";
 import type { KeeperHabit } from "./habits/kit";
 import { AIR_Y, depthOf } from "./moves/depth";
 import { ALONG } from "./moves/gaits";
-import { trackOf } from "./moves/paths";
+import { trackOf, type Point } from "./moves/paths";
 import { sizeAt } from "./rooms/fits";
 import type { Sample, Stretch } from "./moves/ride";
 import {
@@ -36,6 +36,8 @@ const MIDDLE = 44;
 const GETS_UP_EARLY = 100;
 /** On its feet on its cloud before it lies down, ms. */
 const STANDS_MS = 380;
+/** So far from both ends of its way it may stop: past the hop from its place. */
+const CLEAR_OF_ENDS = 70;
 /** Out, and in again, where nothing moves, ms. */
 const FADES_MS = 420;
 
@@ -82,6 +84,8 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     dir: 1 | -1 = 1;
   /** Its trip's animations: held and let go together. */
   let going: Animation[] = [];
+  /** The stretch it goes along just now. */
+  let on: { stretch: Stretch; move: Animation } | undefined;
   const holds = new Set<string>();
   let trip = 0,
     gone = false;
@@ -297,7 +301,10 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       });
     else if (way !== "hide")
       throw new Error(`den keepers: ${id} goes ${way} unseen`);
-    await move.finished;
+    on = { stretch, move };
+    await move.finished.finally(() => {
+      if (on?.move === move) on = undefined;
+    });
   }
   const facing = (s: Stretch): 1 | -1 => {
     const dx = s.samples[s.samples.length - 1].x - s.samples[0].x;
@@ -479,6 +486,29 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     id,
     rest,
     travel,
+    /**
+     * Where it is on its way along the floor; undefined at its ends, up on
+     * something or in the middle of a turn: it can't just stop there.
+     */
+    halfway(): Point | undefined {
+      if (!on || flies(id) || on.stretch.way === "hide") return undefined;
+      const { samples, ms, length } = on.stretch,
+        t = Number(on.move.currentTime ?? 0) / ms,
+        next = samples.findIndex((s) => s.t >= t);
+      if (next < 1) return undefined;
+      const [a, b] = [samples[next - 1], samples[next]],
+        k = (t - a.t) / (b.t - a.t),
+        gone = a.gone + (b.gone - a.gone) * k;
+      if (Math.min(gone, length - gone) < CLEAR_OF_ENDS) return undefined;
+      return [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k];
+    },
+    /** It goes no further on this trip: another starts from here. */
+    stopsAt([x, y]: Point) {
+      trip++;
+      for (const a of going) a.cancel();
+      going = [];
+      put(x, y);
+    },
     /** Turn to look at something, where it stands. */
     async face(x: number, from: number) {
       if (seat || shown !== "rest" || Math.abs(x - from) < 12) return;

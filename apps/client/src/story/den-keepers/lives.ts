@@ -176,7 +176,15 @@ export function createLives(
     clear,
     /** The stage shows something else: whoever is hidden moves, first of all. */
     sees(sight: Sight) {
-      world?.sees(sight, now);
+      const mine = world;
+      if (!mine) return;
+      for (const id of mine.sees(sight, now)) {
+        const at = puppetOf(id).halfway(),
+          back = at && mine.turnsBack(id, at, now);
+        if (!back) continue;
+        puppetOf(id).stopsAt(at);
+        happens(back, mine);
+      }
     },
     /** Someone new to look at, at `x`. */
     noticed(x: number) {
@@ -185,10 +193,10 @@ export function createLives(
     },
     /** Tapped: it stops on its way for as long as it talks. */
     tapped(id: BodyId, ms: number) {
-      const p = puppetOf(id);
+      const stops = [id, ...world!.heldUp(id, now, ms)].map(puppetOf);
       world!.tapped(id, now, ms);
-      p.hold("talks");
-      setTimeout(() => p.release("talks"), ms);
+      for (const p of stops) p.hold("talks");
+      setTimeout(() => stops.forEach((p) => p.release("talks")), ms);
     },
     moving: () => world?.moving() ?? 0,
     dispose() {

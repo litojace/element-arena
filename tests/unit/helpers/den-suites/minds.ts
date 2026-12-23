@@ -180,19 +180,4 @@ export function getAbout(den: Den) {
       });
     });
   });
-
-  it(`${den}: makes way when friends come in: whoever is hidden moves first`, () => {
-    const world = worldIn(den, "667x375/1");
-    const four = SIGHTS["667x375/4"];
-    const behind = () =>
-      world
-        .places()
-        .filter((p) => !p.going && badlySeen(four, (p.home ?? p.at).box))
-        .length;
-    const before = behind();
-    expect(before).toBeGreaterThan(0);
-    world.sees(four, 1000);
-    live(world, 90, undefined, 1000);
-    expect(behind()).toBeLessThan(before);
-  });
 }

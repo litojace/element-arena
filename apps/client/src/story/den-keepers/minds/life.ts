@@ -5,6 +5,7 @@
  */
 import { isFront, slotsOf, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
+import type { Leg } from "../moves/paths";
 import type { BodyId } from "../who";
 import { ALONG, UP } from "../moves/gaits";
 import { NATURES, NEEDS, type Needs } from "./natures";
@@ -16,6 +17,11 @@ export interface Cue {
   /** What it looks at. */
   x?: number;
 }
+/** Where it is on its way, `after` so many ms. */
+export interface Passing {
+  after: number;
+  box: Box;
+}
 export interface Life {
   id: BodyId;
   slots: readonly Slot[];
@@ -25,10 +31,14 @@ export interface Life {
   /** Where it is, or where it is going. */
   at: Slot;
   going: boolean;
+  /** The trip it is on. */
+  legs: readonly Leg[];
   /** At rest there since then. */
   since: number;
-  /** All it passes on its way, while it goes (./ways.ts). */
-  sweep: readonly Box[];
+  /** It set out then; later, by as long as it stopped to talk on the way. */
+  left: number;
+  /** All it passes on its way, while it goes, and when (./ways.ts). */
+  sweep: readonly Passing[];
   /** When it may choose another place; the longest due goes first. */
   due: number;
   /** Someone was in its way: not before then. */
@@ -53,6 +63,8 @@ export interface Life {
   yet?: "out" | "hidden";
   /** It sits in the way of one who has waited long: off the track with it. */
   aside?: boolean;
+  /** It is where another is to be now that friends came in. */
+  makesWay?: boolean;
   /** One tap too many: it goes far, and first. */
   upset: boolean;
   /** Drawn to someone, or away from it: where it goes next. */
@@ -88,6 +100,8 @@ export function newLife(id: BodyId, room: RoomMap, random: Random): Life {
     at: slots[0],
     going: false,
     since: 0,
+    left: 0,
+    legs: [],
     sweep: [],
     due: 0,
     waits: 0,

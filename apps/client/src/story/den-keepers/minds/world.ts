@@ -11,7 +11,7 @@ import { fromThere, type Slot } from "../rooms/slots";
 import type { RoomMap } from "../rooms/types";
 import { behindFighters, feetShow, mayRest, type Sight } from "../sight";
 import { ALONG, SPEED, turnsIn } from "../moves/gaits";
-import type { Leg } from "../moves/paths";
+import type { Leg, Point } from "../moves/paths";
 import { rideMs } from "../moves/ride";
 import type { BodyId } from "../who";
 import {
@@ -44,11 +44,20 @@ import {
   NEEDS,
   REACTIONS,
 } from "./natures";
-import { firstPlaces, floorOnly, onTheFloor } from "./opening";
+import { inAGoal, livesAt, roomForAll } from "./making-room";
+import { firstPlaces, floorOnly } from "./opening";
 import { PACES, type Pace } from "./paces";
 import { outOfTheWay, sittingPlace } from "./stops";
 import { newBond, passes as passesBetween } from "./twins";
-import { inTheWay, onTrack, passes, strollOf, sweepOf, wayTo } from "./ways";
+import {
+  heldUp,
+  inTheWay,
+  onTrack,
+  passes,
+  strollOf,
+  sweepOf,
+  wayTo,
+} from "./ways";
 import {
   begin,
   can,
@@ -58,6 +67,7 @@ import {
   takes,
   type Doing,
 } from "./whims";
+import { backFrom } from "./turning-back";
 
 /** Taps further apart than this are forgotten, ms. */
 const REMEMBERS = 9000;
@@ -127,6 +137,10 @@ const speedOf = (id: BodyId) => SPEED[id][ALONG[id]] ?? 0;
 const SLOW = 30;
 const rank = ({ id, yet }: Life) =>
   !yet ? 3 : yet === "hidden" ? 0 : speedOf(id) < SLOW ? 2 : 1;
+/** The stage may show yet another thing at once: nobody sets out before, ms. */
+const LOOKS_FIRST = 600;
+/** Someone still can't get there: they think again who stands where, ms. */
+const THINKS_AGAIN = 8000;
 /** Whose turn it is to go: first those who haven't yet, then the longest due. */
 const inTurn = (a: Life, b: Life) => rank(a) - rank(b) || a.due - b.due;
 /** Those the player's fighter turns the heads of. */
@@ -142,7 +156,9 @@ export function createWorld({
 }: WorldAsked) {
   const { moves, acts, strict } = PACES[pace];
   let grewAt = now,
-    meetsAt = now + MEETS_APART;
+    meetsAt = now + MEETS_APART,
+    setsOutAt = now,
+    thinksAt = Infinity;
   const lives: Life[] = [];
   const asked: Choices = { sight, lives, random };
   const met = new Map<string, number>(),
@@ -210,7 +226,7 @@ export function createWorld({
     scoots?: true,
   ): Happening | undefined {
     const sweep = sweepOf(life.id, legs);
-    if (inTheWay(lives, life, sweep)) {
+    if (inTheWay(lives, life, sweep, now)) {
       life.waits = now + WAITS;
       return undefined;
     }
@@ -218,6 +234,8 @@ export function createWorld({
     Object.assign(life, {
       at: to,
       going: true,
+      left: now,
+      legs,
       sweep,
       upset: false,
       yet: undefined,
@@ -275,6 +293,16 @@ export function createWorld({
     behindFighters(asked.sight, to.box) <
       behindFighters(asked.sight, than.box) - 0.1;
 
+  /** Who stands where now, those behind the fighters first of all. */
+  function makeRoom(now: number) {
+    const to = roomForAll(asked);
+    for (const l of lives) {
+      l.goal = to.get(l);
+      if (l.goal) l.due = Math.min(l.due, now);
+    }
+    thinksAt = now + THINKS_AGAIN;
+  }
+
   /** Where this one goes, if anywhere is better than here. */
   function setOut(life: Life, now: number): Happening | undefined {
     const { fond, homely, sits } = NATURES[life.id];
@@ -287,7 +315,11 @@ export function createWorld({
       send(life, to, wayTo(asked, room, life, to, scoots), now, scoots);
     if (life.goal) {
       const to = life.goal;
-      if (!taken(lives, life).some((b) => overlap(b, to.takes))) {
+      // Back into its tub first, it goes along.
+      if (life.home && life.at !== life.home) return goes(life.home);
+      // Its own tub is no hindrance: that goes along.
+      const others = lives.filter((l) => l !== life);
+      if (!taken(others).some((b) => overlap(b, to.takes))) {
         const went = goes(to, life.home && true);
         if (went) life.goal = undefined;
         return went;
@@ -319,7 +351,9 @@ export function createWorld({
     // Every place of its own is taken: it moves along, out of others' way.
     const along = sits && onTrack(life.at) && sittingPlace(asked, room, life);
     if (along) return goes(along);
-    const aside = life.aside && onTrack(life.at) && outOfTheWay(asked, life);
+    const inTheirWay = life.makesWay || (life.aside && onTrack(life.at)),
+      unseen = sits && life.yet === "hidden",
+      aside = (inTheirWay || unseen) && outOfTheWay(asked, life);
     if (aside) return goes(aside);
     // Up and down there it is in everyone's way: only now and then.
     if (sits && onTrack(life.at) && now - life.since < STRETCHES_MS) {
@@ -367,7 +401,7 @@ export function createWorld({
         (l) => ALONG[l.id] === "fly" && !NATURES[l.id].shy,
       ),
       friend = visitor === first ? second : first,
-      call = visitor && visit(visitor, friend);
+      call = visitor && visit(visitor, friend, now);
     const starts = now + (call ? rideMs(call.id, [call.there]) : 0);
     for (const [i, l] of [first, second].entries()) {
       l.needs.company = 0;
@@ -384,6 +418,7 @@ export function createWorld({
     }
     if (visitor && call) {
       visitor.going = true;
+      visitor.left = now;
       visitor.sweep = sweepOf(visitor.id, [call.there]);
     }
     if (m.scatters) {
@@ -400,7 +435,7 @@ export function createWorld({
     };
   }
   /** Up to a friend by air, if there is a way nobody else is on. */
-  function visit(visitor: Life, friend: Life) {
+  function visit(visitor: Life, friend: Life, now: number) {
     const call = callOn(asked.sight, {
       id: visitor.id,
       from: visitor.at,
@@ -409,7 +444,7 @@ export function createWorld({
       fliers: inTheAir(lives, visitor).filter((box) => box !== friend.at.box),
     });
     const free =
-      call && !inTheWay(lives, visitor, sweepOf(visitor.id, [call.there]));
+      call && !inTheWay(lives, visitor, sweepOf(visitor.id, [call.there]), now);
     return free ? call : undefined;
   }
 
@@ -477,6 +512,8 @@ export function createWorld({
     /** Where each is now. */
     places: () =>
       lives.map(({ id, at, home, going }) => ({ id, at, home, going })),
+    goals: () =>
+      lives.map((l) => `${l.id.slice(0, 6)}>${l.goal?.id}`).join(" "), //DEBUG
     moving: () => going().length,
 
     /** What happens now, if anything: call it a few times a second. */
@@ -486,15 +523,29 @@ export function createWorld({
       for (const l of lives) grow(l, minutes);
       const happens: Happening[] = [];
       twins(now);
-      const next = keptWaiting(now);
+      if (now > thinksAt && lives.some((l) => l.goal)) makeRoom(now);
+      const next = keptWaiting(now),
+        making = lives.some((l) => l.goal);
+      // Whoever is where another is to be has somewhere else to go first.
+      for (const l of lives) {
+        l.makesWay = !l.goal && inAGoal(lives, l);
+        if (l.makesWay) l.due = Math.min(l.due, now);
+      }
       const waiting = lives
+        // While they make room, whoever stands well stays out of it.
+        .filter((l) => !making || l.goal || l.yet === "hidden" || l.makesWay)
         .filter(
-          (l) => !next || l === next || ALONG[l.id] === "fly" || onTrack(l.at),
+          (l) =>
+            !next ||
+            l === next ||
+            l.goal ||
+            ALONG[l.id] === "fly" ||
+            onTrack(l.at),
         )
         .filter(
           (l) =>
             isFree(l, now) &&
-            now >= Math.max(l.due, l.waits) &&
+            now >= Math.max(l.due, l.waits, setsOutAt) &&
             !cueSoon(l, now),
         )
         .sort((a, b) => Number(b.upset) - Number(a.upset) || inTurn(a, b));
@@ -518,13 +569,21 @@ export function createWorld({
     /** It has arrived: it settles, and turns to what is at hand. */
     arrived(id: BodyId, now: number): Happening | undefined {
       const life = lifeOf(id);
-      Object.assign(life, { going: false, sweep: [], busy: now, since: now });
+      Object.assign(life, {
+        going: false,
+        legs: [],
+        sweep: [],
+        busy: now,
+        since: now,
+      });
       life.stirs = now + 500 + random() * 1500;
       stay(life, now);
       const { sits } = NATURES[id];
       if (sits && onTrack(life.at))
         life.due = now + between(sits, random) * 1000;
-      if (life.home && life.at !== life.home)
+      // It was out as friends came in: it makes room now.
+      if (life.goal) life.due = now;
+      else if (life.home && life.at !== life.home)
         life.due = now + between(VISIT, random) * 1000;
       // Chased off: it is gone as soon as it is back.
       if (life.upset) life.due = now + 500;
@@ -546,21 +605,36 @@ export function createWorld({
       return act;
     },
 
-    /** The stage shows something else now: whoever is hidden moves first. */
-    sees(next: Sight, now: number) {
+    /**
+     * The stage shows something else now: whoever is hidden moves first.
+     * Returns those out on the floor whom the others would have to wait for.
+     */
+    sees(next: Sight, now: number): BodyId[] {
       asked.sight = next;
-      const badly = lives.filter((l) => illSeen(next, l.home ?? l.at));
-      for (const l of badly) l.due = Math.min(l.due, now);
+      setsOutAt = now + LOOKS_FIRST;
+      const badly = lives.filter((l) => illSeen(next, livesAt(l)));
+      for (const l of lives) l.goal = undefined;
       // The floor is narrow: they make room for each other as well.
-      const floor = lives.filter(floorOnly);
-      if (!badly.some(floorOnly)) return;
-      for (const [l, to] of onTheFloor({ ...asked, lives: [] }, floor)) {
-        l.goal = to.id === (l.home ?? l.at).id ? undefined : to;
-        if (l.goal) l.due = Math.min(l.due, now);
+      if (badly.some(floorOnly)) makeRoom(now);
+      for (const l of lives) {
+        if (hiddenHalf(livesAt(l))) l.yet = "hidden";
+        if (badly.includes(l)) l.due = Math.min(l.due, now);
+        if (l.goal || l.yet === "hidden") l.stirs = setsOutAt + COMES_OUT;
       }
       // Whoever would have a head under its feet then moves on too.
       for (const l of lives)
         if (!l.goal && perched(lives, l, l.at)) l.due = Math.min(l.due, now);
+      return lives.some((l) => l.goal)
+        ? lives.filter((l) => l.going && floorOnly(l)).map((l) => l.id)
+        : [];
+    },
+    /** Out on a stroll, now `at` there, it goes back; undefined: it goes on. */
+    turnsBack(id: BodyId, at: Point, now: number): Happening | undefined {
+      const life = lifeOf(id),
+        legs = backFrom(life.legs, at);
+      if (!legs) return undefined;
+      Object.assign(life, { left: now, legs, sweep: sweepOf(id, legs) });
+      return { kind: "go", id, legs, to: life.at };
     },
 
     /** The player's fighter changed, or a friend came in: the nearest look. */
@@ -572,10 +646,15 @@ export function createWorld({
         .map(({ id }) => ({ kind: "look", id, x }));
     },
 
+    /** Whoever comes after one that stops for `ms` on its way stops too. */
+    heldUp: (id: BodyId, now: number, ms: number) =>
+      heldUp(lives, lifeOf(id), now, ms).map((l) => l.id),
     /** Tapped: it talks for `ms`. One too many, and it goes elsewhere. */
     tapped(id: BodyId, now: number, ms = 0): "answers" | "enough" {
       const life = lifeOf(id);
-      if (!life.going) {
+      if (life.going)
+        for (const l of [life, ...heldUp(lives, life, now, ms)]) l.left += ms;
+      else {
         life.busy = now + ms;
         quiet(life, life.busy, random);
       }

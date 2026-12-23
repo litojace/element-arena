@@ -20,7 +20,7 @@ import {
 import type { BodyId } from "../who";
 import { canGet, freeFor, inTheAir, type Choices } from "./choices";
 import { flightTo } from "./flights";
-import type { Life } from "./life";
+import type { Life, Passing } from "./life";
 
 /** How far a stroll goes, with nowhere better to be, if it can turn there. */
 const STROLL = 320;
@@ -60,7 +60,7 @@ export function wayTo(
 }
 
 /** Where its body is, moment by moment, ms from its start. */
-export function passes(id: BodyId, legs: readonly Leg[]) {
+export function passes(id: BodyId, legs: readonly Leg[]): Passing[] {
   let begun = 0;
   return rideOf(id, legs).flatMap(({ way, samples, ms }) => {
     const at = begun;
@@ -71,36 +71,78 @@ export function passes(id: BodyId, legs: readonly Leg[]) {
     }));
   });
 }
-export const sweepOf = (id: BodyId, legs: readonly Leg[]): Box[] =>
-  passes(id, legs).map((p) => grown(p.box, ROOM));
-
+export const sweepOf = (id: BodyId, legs: readonly Leg[]): Passing[] =>
+  passes(id, legs).map((p) => ({ ...p, box: grown(p.box, ROOM) }));
 const flies = (life: Life) => life.at.surface.kind === "air";
+
+/** One may follow another, or cross its way, this long after it, ms. */
+const BEHIND_BY = 1500;
+/**
+ * Whether two on their way are ever at one place at about one time. In the
+ * air at any time: whoever calls on a friend stays there for a while first.
+ */
+const theyMeet = (a: Life, sweep: readonly Passing[], now: number) =>
+  a.sweep.some((p) =>
+    sweep.some(
+      (q) =>
+        (flies(a) || Math.abs(a.left + p.after - now - q.after) < BEHIND_BY) &&
+        overlap(p.box, q.box),
+    ),
+  );
+/** Where one on its way is just now. */
+const passingNow = ({ sweep, left }: Life, now: number) =>
+  (sweep.find((p) => left + p.after >= now) ?? sweep[sweep.length - 1])?.box;
+/** Those on their way who would walk into `stopped`, held up for `ms`. */
+export function heldUp(
+  lives: readonly Life[],
+  stopped: Life,
+  now: number,
+  ms: number,
+) {
+  const at = passingNow(stopped, now);
+  return lives.filter(
+    (l) =>
+      at &&
+      l !== stopped &&
+      l.going &&
+      flies(l) === flies(stopped) &&
+      l.sweep.some(({ after, box }) => {
+        const then = l.left + after - now;
+        return then > 0 && then < ms + BEHIND_BY && overlap(box, at);
+      }),
+  );
+}
+
 /** Down on the floor as it goes, whatever low top it lives on. */
 const onFoot = ({ id, at }: Life) =>
   ALONG[id] !== "fly" && (at.surface.kind === "floor" || !UP[id]);
 /** On the walkers' track itself, behind the row of those at rest (./stops.ts). */
 export const onTrack = ({ surface, y }: Slot) => y === surface.rows?.track;
-/** The boxes of those at rest in that row, and of the places they keep. */
+/** The boxes of those at rest in that row, of the places they keep and are to have. */
 export const inTheRow = (lives: readonly Life[], but: Life): Box[] =>
   lives
     .filter((l) => l !== but)
-    .flatMap(({ at, home }) => (home && home !== at ? [at, home] : [at]))
+    .flatMap(({ at, home, goal }) => [
+      at,
+      ...(home && home !== at ? [home] : []),
+      ...(goal ? [goal] : []),
+    ])
     .filter((s) => s.surface.kind === "floor" && !onTrack(s))
     .map((s) => s.box);
-/** Whether someone else on the move goes where this one would, or sits there. */
+/** Whether someone else on the move would meet this one, or sits in its way. */
 export const inTheWay = (
   lives: readonly Life[],
   life: Life,
-  sweep: readonly Box[],
+  sweep: readonly Passing[],
+  now: number,
 ) =>
   lives.some(
     (l) =>
       l !== life &&
-      (l.going || onTrack(l.at)) &&
       flies(l) === flies(life) &&
-      (l.going ? l.sweep : [l.at.box]).some((a) =>
-        sweep.some((b) => overlap(a, b)),
-      ),
+      (l.going
+        ? theyMeet(l, sweep, now)
+        : onTrack(l.at) && sweep.some((p) => overlap(l.at.box, p.box))),
   );
 
 const backAgain = (out: readonly Leg[]) =>
