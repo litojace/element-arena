@@ -24,3 +24,7 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `32-trail-c7-667.jpg`, `33-trail-c7-844.jpg`, `37-trail-c7-1440.jpg`: chapter 7's eight stages on the real map, English.
 - `34-trail-c7-stops-3x.jpg`: its nine stops, made as 29.
 - `35-trail-c7-es-667.jpg`, `36-trail-c7-vi-667.jpg`: the same stages in Spanish and Vietnamese.
+- `38-trail-c6-steps-3x.jpg`: chapter 6's last two stops before and after: real steps up to the Sky Terrace, no lava line at the right-hand brazier.
+- `39-trail-c6-hills-844.jpg`: side stage 2, stages 4, 5 and 6 on the real map: one burning mountain, seen from stage 5 on; the other hills cold, each its own shape.
+- `40-trail-c7-steps-puddles-3x.jpg`: chapter 7's last two stops and its puddles, before and after.
+- `41-trail-steps-whole-3x.jpg`: the two flights of steps whole, chapter 6 on the left, chapter 7 on the right.
