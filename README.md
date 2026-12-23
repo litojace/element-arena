@@ -56,3 +56,4 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 - `24-edges-and-echo/the-swing-every-frame.jpg`: the two swinging together on the last page, 30 frames a second (844x390). They swing twice since.
 - `24-edges-and-echo/echo-look.png`: how an Echo looks in the comics, before and now (62f292e34), in the cave and in daylight, Shadopus and Duskveil beside their own Echoes on a test page, and how an Echo looks in a real Spire fight.
 - `24-edges-and-echo/keepers-and-no-ultimates-six-languages.png`: Plan A, page 2 (Terradon says what a Keeper is) and page 9 (Wombolder says why no ultimates), in six languages at 667x375.
+- `24-edges-and-echo/echo-at-60.png`: the Echo at 60% of the wash (claude/story-echo-60): each champion beside its Echo, in the cave and in daylight, on a test page: Mystowl, Lumoth, Astrabun, Auralynx; Shadopus, Duskveil, Wombolder, Pangrove.
