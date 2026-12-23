@@ -19,8 +19,8 @@ const SWELLS = 1.6;
 const BOWL = 34;
 /** How far the wick sags in its middle (px). */
 const SAG = 16;
-/** How many flames the backdraft throws up out of each bowl. */
-const TONGUES = 7;
+/** How many flames the backdraft throws up, out of all the bowls together. */
+const TONGUES = 12;
 interface Point {
   x: number;
   y: number;
@@ -120,22 +120,30 @@ export function wicksWarning(stage: Stage, w: RaidWarning) {
 function drawBackdraft(
   stage: Stage,
   { x, y }: Point,
-  radius: number,
+  { radius, bowls }: { radius: number; bowls: number },
   age: number,
   seed: number,
 ) {
   const high = smooth(age / 0.07) * (1 - smooth((age - 0.14) / 0.36)),
     r = radius * mix(0.2, 0.62, easeOut(clamp(age / 0.3)));
   if (high < 0.02) return;
-  for (let i = 0; i < TONGUES; i++) {
-    const a = ((i + 0.4 * hash(seed + i)) / TONGUES) * TAU;
+  const tongues = Math.round(TONGUES / bowls);
+  for (let i = 0; i < tongues; i++) {
+    const a = ((i + 0.4 * hash(seed + i)) / tongues) * TAU;
     drawFlame(stage, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, 0, {
       size: (1.7 + 0.8 * hash(seed + i * 3)) * high,
       lean: Math.cos(a) * 0.55,
       seed: seed + i,
     });
   }
-  stage.glow(x, y, radius, LANTERN.flame[1], 0.55 * high, true);
+  stage.glow(
+    x,
+    y,
+    radius / Math.sqrt(bowls),
+    LANTERN.flame[1],
+    0.55 * high,
+    true,
+  );
 }
 export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
   const { cast: c, age, warning, kept } = hit,
@@ -162,7 +170,14 @@ export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
         scale: 1 + 0.35 * easeOut(torn),
         alpha: 1 - torn,
       });
-    if (stage.grand) drawBackdraft(stage, b, c.radius, age, c.id + i * 20);
+    if (stage.grand)
+      drawBackdraft(
+        stage,
+        b,
+        { radius: c.radius, bowls: bound.length },
+        age,
+        c.id + i * 20,
+      );
   }
   kept.scraps ??= bound.flatMap((b, i) =>
     thrownRound(

@@ -331,14 +331,14 @@ describe("Bound Wicks", () => {
         { x: 0, y: 0 },
         { x: 1000, y: 500 },
       ],
-      flames = (more: object) =>
+      flames = (more: object, bound = [0, 2]) =>
         named(
           draw(
             { braziers },
             (s) =>
               drawSnap(s, {
                 cast: cast("bound-wicks", { radius: 110 }),
-                warning: { braziers: [0, 2] } as never,
+                warning: { braziers: bound } as never,
                 age: 0.15,
                 landed: 9.9,
                 kept: {},
@@ -355,6 +355,8 @@ describe("Bound Wicks", () => {
             Math.hypot(f.x - braziers[i].x, f.y - braziers[i].y) < 110 + 60,
         ).length,
       ).toBeGreaterThan(4);
+    // Three bowls cost no more than two.
+    expect(flames({}, [0, 1, 2]).length).toBe(high.length);
     expect(flames({ low: true })).toEqual([]);
     expect(flames({ calm: true })).toEqual([]);
   });
