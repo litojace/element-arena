@@ -243,13 +243,15 @@ export const HUA: Record<CharacterId, Design> = {
             "#fff36a",
           ),
       ).join("");
-    if (k.back)
+    const inPaw = (x: number, y: number) => string(x + 2, y - 8, 6);
+    if (k.back) {
       backUnder(
         k,
         coat,
         coins(k, k.B - 6, GOLD) + cloud(k, k.C, k.T + 18, 4, GOLD),
       );
-    else {
+      putInPaw(k, inPaw);
+    } else {
       k.put(
         "body",
         torso(k, coat, mandarin(k, GOLD, GOLD) + coins(k, k.B - 4, GOLD)),
@@ -257,7 +259,7 @@ export const HUA: Record<CharacterId, Design> = {
       // The string hangs from its paw (the arm part, so it swings with it).
       if (k.side && !redesignOf(k.id))
         k.put("body", string(cx(k) - k.side * 10, k.T + 4, 5));
-      else putInPaw(k, (x, y) => string(x + 2, y - 8, 6));
+      else putInPaw(k, inPaw);
     }
     const x = hx(k),
       y = k.ht + 14,
@@ -1081,9 +1083,26 @@ export const HUA: Record<CharacterId, Design> = {
   // leather ball at the hip whose stitches light up.
   wombolder(k) {
     const coat = "#a83a8a";
-    if (k.back)
+    // The ball, held in its paw (front) or at the hip (profile).
+    const ball = (bx: number, by: number) =>
+      k.circle(bx, by, 8, "#c8823a", k.ink, 0.8) +
+      k.lume(
+        "chase",
+        k.line(
+          `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
+          "#fff3a8",
+          0.9,
+        ),
+        1,
+        "#fff3a8",
+      ) +
+      k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4);
+    const inPaw = (x: number, y: number, ahead: number) =>
+      ball(x + ahead * 12, y);
+    if (k.back) {
       backUnder(k, coat, k.line(`M${k.L} ${k.B - 12}H${k.R}`, GOLD, 3));
-    else {
+      putInPaw(k, inPaw);
+    } else {
       k.put(
         "body",
         torso(
@@ -1093,22 +1112,9 @@ export const HUA: Record<CharacterId, Design> = {
             k.line(`M${k.L - 2} ${k.B - 12}H${k.R + 2}`, GOLD, 3),
         ),
       );
-      // The ball, held in its paw (front) or at the hip (profile).
-      const ball = (bx: number, by: number) =>
-        k.circle(bx, by, 8, "#c8823a", k.ink, 0.8) +
-        k.lume(
-          "chase",
-          k.line(
-            `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
-            "#fff3a8",
-            0.9,
-          ),
-          1,
-          "#fff3a8",
-        ) +
-        k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4);
-      if (k.side) k.put("body", ball(cx(k) + k.side * 6, k.B - 6));
-      else putInPaw(k, ball);
+      if (k.side && !redesignOf(k.id))
+        k.put("body", ball(cx(k) + k.side * 6, k.B - 6));
+      else putInPaw(k, inPaw);
     }
     const x = hx(k),
       y = k.ht + 14,

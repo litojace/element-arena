@@ -315,6 +315,7 @@ export const voltkitPolished: Redesign = {
     ...ARMS.armSeat,
     down: { ...ARMS.armSeat!.down!, rest: [142, 141], over: true },
     left: { ...ARMS.armSeat!.left!, rest: [86, 141], over: true },
+    up: { ...ARMS.armSeat!.up!, rest: [142, 141] },
   },
   lowLid: 3,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {

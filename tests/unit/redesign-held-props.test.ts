@@ -2,14 +2,18 @@ import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
-import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import {
+  creatureSvgRenderer,
+  type CreaturePart,
+} from "../../apps/client/src/creature-design";
+import { armSeat } from "../../apps/client/src/skins/arm-seat";
 
 type View = "down" | "left" | "right" | "up";
 const part = (
   id: CharacterId,
   dir: View,
   skin: string,
-  name: "armR" | "body",
+  name: CreaturePart,
   pose?: "raised",
 ) =>
   creatureSvgRenderer(
@@ -46,6 +50,36 @@ describe("a big prop on arms that hang", () => {
       expect(part(id, dir, skin, "body"), dir).not.toContain(own);
     }
     expect(part(id, "down", skin, "armR", "raised"), "raised").toContain(own);
+  });
+
+  it.each(PROPS)(
+    "%s, %s: is in the far paw from behind, under all that is on the back",
+    (id, skin, own) => {
+      expect(part(id, "up", skin, "scarf"), "today").toContain(own);
+      useRedesign(id, POLISHED[id]!);
+      expect(part(id, "up", skin, "armL")).toContain(own);
+      expect(part(id, "up", skin, "scarf")).not.toContain(own);
+      const front = armSeat(id, "down", "armR")!.rest;
+      expect(armSeat(id, "up", "armL")!.rest, "one height").toEqual([
+        200 - front[0],
+        front[1],
+      ]);
+    },
+  );
+
+  it("Wombolder's ball is out past its thick arm in every view", () => {
+    useRedesign("wombolder", POLISHED.wombolder!);
+    for (const [dir, arm, ahead] of [
+      ["down", "armR", 1],
+      ["left", "armR", -1],
+      ["up", "armL", -1],
+    ] as const) {
+      const ball = /cx="([\d.]+)"[^>]*fill="#c8823a"/.exec(
+        part("wombolder", dir, "hua-yun", arm),
+      );
+      const paw = armSeat("wombolder", dir, arm)!.rest[0];
+      expect((Number(ball?.[1]) - paw) * ahead, dir).toBeGreaterThan(10);
+    }
   });
 
   it("Voltkit's firecrackers hang where its sleeve doesn't hide them", () => {

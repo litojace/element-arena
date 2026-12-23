@@ -5,9 +5,11 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, collar, furOf, headOf, napeTicks } from "./base";
 import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
-import { jointsOf } from "./joints";
+import { ARM_POSES } from "./arm-poses";
+import { armIn, wristOf } from "./arm-rest";
+import { ownArms } from "./own-arms";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { LOW_PAWS } from "./limb-motion";
+import { HANGING_LOW } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -165,7 +167,7 @@ const gauntlet = (t: Tones, [x, y]: readonly [number, number], turn: number) =>
   group(
     line("M-8 1Q0 5 8 1", t.p.accent, 4.4),
     `translate(${x} ${y}) rotate(${turn})`,
-  ) + crystal([x, y], [7.6, 12.6], t.gem, turn);
+  ) + crystal([x, y], [5.8, 9.6], t.gem, turn);
 /** The shards that circle it; the rig turns this layer. */
 const ring = (t: Tones) => {
   const orbit = `M168 115A68 38 0 1 1 32 115A68 38 0 1 1 168 115Z`;
@@ -227,31 +229,26 @@ export const auralynxPolished: Redesign = {
     glow: "#c9f4ff",
     accent: "#262d5c",
   },
-  ...LOW_PAWS,
+  ...ownArms(ARM_POSES.auralynx, HANGING_LOW, { tail: [112, 158] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  // Its gauntlets: where a skin's cuffs go round the same wrists.
-  armSeat: {
-    down: { rest: [126.7, 146.2], raised: [113.8, 143.6], turn: 0 },
-    left: { rest: [96.6, 146.2], raised: [97.4, 141.2], turn: 38 },
-    up: { rest: [126.7, 146.2], raised: [113.8, 143.6], turn: 0 },
-  },
-  pivots: jointsOf({ tail: [112, 158] }),
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 9, 10.8);
-    const cuff = gauntlet(t, [131, 142], -14);
+    const wrist = wristOf(armIn(ARM_POSES.auralynx, dir));
+    const cuff = gauntlet(t, [wrist.x, wrist.y], wrist.angle);
     const build = bodyOf(k, dir, {
       fur: t.fur,
       belly: t.white,
       sleeve,
+      rest: ARM_POSES.auralynx,
       onArm: {
         left: mirrored(cuff),
         right: cuff,
-        side: gauntlet(t, [96, 142], 34),
+        side: cuff,
       },
       marks: {
         up:

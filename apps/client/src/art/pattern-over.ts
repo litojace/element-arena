@@ -1,3 +1,5 @@
+import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import { PATTERN_PARTS, patternSvg, type SkinArt } from "../skins/skin-art";
 import { faceCut } from "./face";
@@ -32,24 +34,40 @@ export function overShape(
 }
 
 /**
+ * The parts a pattern covers. On a redesigned champion glowing cracks leave
+ * the arms alone: the body's run on under them, and on a small paw and bracer
+ * they were one smear that hid the hand.
+ */
+function coveredParts(
+  id: CharacterId,
+  { kind, parts }: NonNullable<SkinArt["pattern"]>,
+): CreaturePart[] {
+  const covered =
+    (parts?.includes("ears") && !parts.includes("earFar")
+      ? [...parts, "earFar" as const]
+      : parts) ?? PATTERN_PARTS;
+  return kind === "cracks" && redesignOf(id)
+    ? covered.filter((part) => part !== "armL" && part !== "armR")
+    : covered;
+}
+
+/**
  * A skin's pattern laid over the parts it covers (all the body's by
  * default), each copy masked to its part's shape. A pattern that leaves the
  * face alone (`avoidFace`: a Goldmend's cracks) is cut out of the face on
  * the head (art/face.ts), its eyes, mouth and blush with a margin.
  */
 export function layPattern(
+  id: CharacterId,
   layers: Record<CreaturePart, string>,
   pattern: NonNullable<SkinArt["pattern"]>,
   look: { skin: string; stage?: number },
   prefix: string,
   side: boolean,
 ) {
-  const { kind, color, color2, opacity = 0.6, parts, avoidFace } = pattern;
+  const { kind, color, color2, opacity = 0.6, avoidFace } = pattern;
   const stage = look.stage ?? 1;
-  const covered =
-    (parts?.includes("ears") && !parts.includes("earFar")
-      ? [...parts, "earFar" as const]
-      : parts) ?? PATTERN_PARTS;
+  const covered = coveredParts(id, pattern);
   // A Goldmend's cracks are drawn on each part, in its own units
   // (skins/goldmend-cracks.ts); other patterns are one wallpaper for all.
   const share =

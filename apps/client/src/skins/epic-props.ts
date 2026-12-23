@@ -1,6 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
-import { armSeat } from "./arm-seat";
+import { holdingPaw } from "./arm-seat";
 import { capeHem, capeInProfile } from "./hero-cape";
 import { addDetails, putInMalletPaw, type Details } from "./legend-details";
 import type { Kit } from "./modern-designs";
@@ -46,12 +46,12 @@ interface Grip {
 }
 function held(k: Kit, draw: (x: number, y: number, f: number) => string, grip?: Grip) {
   const at = (x: number, y: number, f: number) => sc(x, y, 1.3, draw(x, y, f));
-  const paw = grip && !k.back && armSeat(k.id, k.side < 0 ? "left" : k.side ? "right" : "down", "armR")?.rest;
+  const paw = grip && holdingPaw(k);
   if (paw) {
-    const ahead = k.side || 1;
+    const { arm, ahead, seat } = paw;
     const [forward, down] = k.side ? grip.side : grip.front;
-    const x = paw[0] + ahead * forward, y = paw[1] + down;
-    k.put("armR", sc(x, y, grip.size ?? 1.3, draw(x, y, ahead)), grip.under);
+    const x = seat.rest[0] + ahead * forward, y = seat.rest[1] + down;
+    k.put(arm, sc(x, y, grip.size ?? 1.3, draw(x, y, ahead)), k.back || grip.under);
     return;
   }
   if (k.back) k.put("scarf", at(k.C - k.W - 15, k.T + 14, -1));
