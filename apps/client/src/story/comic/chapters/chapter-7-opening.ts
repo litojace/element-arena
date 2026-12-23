@@ -430,7 +430,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               mood: "dizzy",
               tilt: 168,
-              noShadow: "cut off",
+              noShadow: "hanging",
               spot: { x: 52, bottom: 8, height: 50 },
             },
             {

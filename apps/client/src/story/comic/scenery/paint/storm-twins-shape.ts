@@ -1,22 +1,41 @@
 /**
  * The Storm Twins' shape, for the card that says what comes next (chapter
- * 6's last page): the game's own drawing of the two (boss-vector-twins.ts)
- * in the gold of a storm's edge, their faces only just there, and the
- * ribbon of charge that holds them together.
+ * 6's last page), in the gold of a storm's edge, with the ribbon of charge
+ * that holds them together.
  */
-import { drawTwinsStill, twinsStill } from "../../../../boss-vector-twins";
-import { css, hex, mix, type Ctx } from "./brush";
-import type { ScenerySet } from "./scene-picture";
+import {
+  twinPlacements,
+  twinPose,
+  type TwinCue,
+  type TwinIndex,
+} from "../../../../boss-vector-twins";
+import { hex, mix, css, type Ctx } from "./brush";
+import { keeperShapeSet } from "./keeper-shape";
 
 /** Their roster gold (#ffd65b) seen through cloud, and the dark under it. */
 const EDGE = hex("#c08f2c");
 const CLOUD = hex("#43306a");
-/** How much of the drawing the cloud hides. */
-const HIDES = 0.84;
 
-const SIZE = { w: 900, h: 560 } as const;
 /** Where the two float, and their size over the rig's. */
-const AT = { xs: [222, 678], cy: 536, k: 3.2 };
+const AT = { xs: [262, 718], cy: 536, k: 3.2 };
+
+/** One of them at rest. */
+const floating = (twin: TwinIndex): TwinCue => ({
+  twin,
+  clock: 0,
+  phase: 1,
+  reduced: true,
+  windup: 0,
+  castAge: 99,
+  stagger: false,
+  exposed: false,
+  hurt: 0,
+  roarAge: 99,
+  down: false,
+  downAge: 0,
+  dead: false,
+  deadAge: 0,
+});
 
 /** The ribbon: from one to the other in a slow S, twisting thin at its middle. */
 function ribbon(c: Ctx) {
@@ -41,22 +60,28 @@ function ribbon(c: Ctx) {
   c.fill();
 }
 
-export const STORM_TWINS_SHAPE_SET: ScenerySet = {
+export const STORM_TWINS_SHAPE_SET = keeperShapeSet({
   id: "storm-twins-shape",
-  pictures: {
-    "storm-twins-shape": {
-      ...SIZE,
-      paint(c) {
-        ribbon(c);
-        drawTwinsStill(c, twinsStill(), AT);
-        c.globalCompositeOperation = "source-atop";
-        c.globalAlpha = HIDES;
-        const cloud = c.createLinearGradient(0, 40, 0, SIZE.h);
-        cloud.addColorStop(0, css(EDGE));
-        cloud.addColorStop(1, css(CLOUD));
-        c.fillStyle = cloud;
-        c.fillRect(0, 0, SIZE.w, SIZE.h);
-      },
-    },
+  boss: "storm-twins",
+  size: { w: 990, h: 560 },
+  // (Each has its own place, laid in `atRest`.)
+  stands: { x: 0, y: AT.cy, k: AT.k },
+  tint: { top: EDGE, foot: CLOUD, hides: 0.84 },
+  behind: ribbon,
+  atRest({ build, pieces }) {
+    const images = ([0, 1] as const).flatMap((twin) => {
+      const cue = floating(twin);
+      const P = twinPose(cue);
+      build.temper?.settle(P, cue);
+      // Turned a little toward each other.
+      return twinPlacements(
+        P,
+        twin ? -0.5 : 0.5,
+        twin,
+        undefined,
+        build,
+      ).placements.map((p) => ({ ...p, x: p.x + AT.xs[twin] / AT.k }));
+    });
+    return { pieces: pieces(), images };
   },
-};
+});

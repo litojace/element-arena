@@ -75,10 +75,10 @@ export const CHAPTER_6_SQUARE: Comic = {
               who: "zip",
               pose: "idle",
               facing: "right",
-              begins: { x: -20 },
-              legs: [{ at: 1500, ms: 1500, to: { x: 120 }, gait: "run" }],
+              begins: { x: -140 },
+              legs: [{ at: 1500, ms: 1500, to: { x: 0 }, gait: "run" }],
               leaves: { at: 2900, ms: 200 },
-              spot: { x: 0, bottom: 7, height: 23 },
+              spot: { x: 120, bottom: 7, height: 23 },
             },
           ],
           sounds: [

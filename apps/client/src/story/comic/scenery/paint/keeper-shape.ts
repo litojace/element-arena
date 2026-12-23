@@ -13,7 +13,7 @@ import {
   bossRedesignOf,
   type BossDesigns,
 } from "../../../../boss-redesign/registry";
-import { css, type RGB } from "./brush";
+import { css, type Ctx, type RGB } from "./brush";
 import type { ScenerySet } from "./scene-picture";
 
 interface KeeperShape<Id extends keyof BossDesigns> {
@@ -24,6 +24,8 @@ interface KeeperShape<Id extends keyof BossDesigns> {
   stands: StillPlace;
   /** The colour over it, from top to foot, and how much of it that hides. */
   tint: { top: RGB; foot: RGB; hides: number };
+  /** What it holds or is tied by, drawn behind it, under the same colour. */
+  behind?(c: Ctx): void;
   /** Its design's pieces, and its images at rest, shade and glows among them. */
   atRest(design: BossDesigns[Id]): {
     pieces: PieceSpec[];
@@ -40,6 +42,7 @@ export function keeperShapeSet<Id extends keyof BossDesigns>({
   size,
   stands,
   tint,
+  behind,
   atRest,
 }: KeeperShape<Id>): ScenerySet {
   return {
@@ -55,6 +58,7 @@ export function keeperShapeSet<Id extends keyof BossDesigns>({
             );
           const { pieces, images } = atRest(design);
           const shape = images.filter((p) => !p.glow && !SHADES.has(p.piece));
+          behind?.(c);
           drawStill(c, pieces, shape, stands);
           // Its big pieces are cut in cells that meet edge to edge: once more
           // underneath, or a hairline of the card shows where they do.

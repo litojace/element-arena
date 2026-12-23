@@ -226,9 +226,10 @@ describe("a panel playing (motion comic)", () => {
         const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
         // (Two in a layer lie on each other, as a town that changes does, so
         // a spot in one is the same spot in the other, unless one is
-        // placed on its own.)
-        const pictures: readonly ScenePiece[] =
+        // placed on its own. One in front of them isn't what they stand in.)
+        const layer: readonly ScenePiece[] =
           BACKDROPS[panel.backdrop].layers[it.layer] ?? [];
+        const pictures = layer.filter((p) => !p.front);
         expect(pictures.length, where).toBeGreaterThan(0);
         if (pictures.length > 1)
           expect(
