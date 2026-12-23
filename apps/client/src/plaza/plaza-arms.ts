@@ -67,10 +67,10 @@ const PLAZA_LIMBS: Partial<Record<CharacterId, PlazaLimbs>> = {
   duskveil: {
     free: beside(0.4),
     held: heldUnder(0.25),
-    armReach: { slide: 7, length: 1.55 },
+    armReach: { slide: 3, length: 1.55 },
   },
   sunbara: { free: beside(0.5) },
-  mystowl: { free: beside(0.3), armReach: { slide: 4, length: 1 } },
+  mystowl: { free: beside(0.3), armReach: { slide: 1.5, length: 1 } },
   astrabun: { held: heldUnder(0.2) },
   tidefin: { held: heldUnder(0.2) },
 };
