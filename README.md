@@ -27,3 +27,19 @@ for byte the same with today's cast and with the 2.0 cast.
 - `wave/mystowl-three-skins.png` (4382994): Nova Vanguard, Sky Pirates and
   Psi-Core at 5x, stage 3, at rest and waving: the pieces drawn on the body
   stay down when the wing lifts.
+
+## On the champions' final commits (claude/plaza-2-0 at 6845740)
+
+Champions: 24ccf742b, which is e7c09ef4b with Duskveil's ring moved. The sheets
+whose heading says e7c09ef4b show nothing that changed between the two. These
+replace the wave, rod and Mythical sheets above.
+
+- `final/ground-18.png`: all 18 on their shadows in the live Plaza, enlarged.
+- `final/duskveil-rings.png`: both of its Mythical rings (Goldmend, Eclipse).
+- `final/mythicals-36.png`: all 36, walking left and up, at the Plaza's size.
+- `final/pads-collars-4x.png`: shoulder pads and Mythic collars, at rest and
+  waving, with Halcyra's wing now beside its cheek.
+- `final/wave-18-three-views.png`, `final/fishing-rod-18.png`.
+
+Not final yet: Arirang, Shadopus Grand Prix, Terradon World Shell (in
+`mythicals-36.png`).
