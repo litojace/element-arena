@@ -227,4 +227,6 @@ From the LEAD (23 Dec): the shared fix bb99f677e on `claude/story-ch1-panels`. O
 - **Reduce motion, a line speaks of it: to fix.** `ch6.canyon/ember-rain`: "Lumiwick's dropping embers in the canyon again. Hot ones!", and with Reduce motion no ember is drawn. Look at it, and keep some of the embers (`always`).
 - **Reduce motion, look before listing:** `ch6.canyon/two-echoes`, `ch6.wall/say-that` and `ch6.square/first-hearth` (`festival-ember`), `ch6.steps/proper-tussle` (`high-steps-bubble`, the last of the Echo Captain). No line there names the picture.
 
+**Two commits, together** (#320, comment 8009444191): bb99f677e works only with b7843d3d5 (from chapter 5's branch: chapter 4's blink class renamed to `is-blinking-off`, one line in `panel-blink.ts` and one in `story-blink.css`). Without it a leaving figure is still not drawn at Low. On the day main comes in, check that both are there.
+
 Then take pictures of these five pages at Low and with Reduce motion before the PR.
