@@ -40,6 +40,11 @@ settled by the session that knows them.
   and the record of a boss's page changed shape here (`canvas`, not `pages`):
   an older record leaves the comics without their whole cast. Done on
   `claude/story-on-new-cast`; again after any change to a boss's rig.
+- **`claude/story-on-new-cast` changes the bosses' kit too**: on Phaser's
+  canvas renderer (the comics) `kit/page.ts` puts a piece's cells back
+  together (`kit/whole-pieces.ts`); a fight, on WebGL, places what it did.
+  Read, not run here. `painted/inputs/` will conflict: take either side, then
+  run `scripts/boss-redesign/pictures.ts` and commit what it writes.
 
 `scripts/merge-lane.mjs` and CI compare a branch with `origin/main`: a PR into
 the collecting branch may be judged on all of 2.0. Check that before the first.
