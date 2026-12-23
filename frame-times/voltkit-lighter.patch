@@ -1,0 +1,165 @@
+diff --git a/apps/client/src/ultimate-fx/floor-edge.ts b/apps/client/src/ultimate-fx/floor-edge.ts
+index 1fead3791..fbeee77b2 100644
+--- a/apps/client/src/ultimate-fx/floor-edge.ts
++++ b/apps/client/src/ultimate-fx/floor-edge.ts
+@@ -2,8 +2,8 @@ import { smoothstep } from "../animation/fade-curves";
+ import type { Fx } from "../fx-engine";
+ import { SQ } from "./solids";
+ 
+-/** Enough that an area this wide has no corners to see. */
+-const CORNERS = 56;
++/** Enough that an area this wide has no corners to see; Low's a third less. */
++const CORNERS = { lavish: 56, low: 38 };
+ /** How long an edge takes to go once its area is over (s). */
+ const GOES = 0.15;
+ 
+@@ -19,12 +19,13 @@ export function floorEdge(
+   { width, color, ink }: { width: number; color: number; ink: number },
+   alpha: number,
+ ) {
++  const corners = fx.lavish ? CORNERS.lavish : CORNERS.low;
+   fx.floorSolid
+     .lineStyle(width + 3, ink, 0.45 * alpha)
+-    .strokeEllipse(x, y + 1.5, r * 2, r * 2 * SQ, CORNERS);
++    .strokeEllipse(x, y + 1.5, r * 2, r * 2 * SQ, corners);
+   fx.floorSolid
+     .lineStyle(width, color, alpha)
+-    .strokeEllipse(x, y, r * 2, r * 2 * SQ, CORNERS);
++    .strokeEllipse(x, y, r * 2, r * 2 * SQ, corners);
+ }
+ 
+ /** How much of an edge is left `t` seconds after its area stopped hitting. */
+diff --git a/apps/client/src/ultimate-fx/lightning.ts b/apps/client/src/ultimate-fx/lightning.ts
+index ddc425d44..bcb6b0864 100644
+--- a/apps/client/src/ultimate-fx/lightning.ts
++++ b/apps/client/src/ultimate-fx/lightning.ts
+@@ -89,9 +89,10 @@ export function forkedBolt(
+ 
+ /**
+  * The burn lightning leaves (a Lichtenberg figure): limbs that fork again and
+- * again out from the strike, round (0, 0), the furthest tips 1 away.
++ * again out from the strike, round (0, 0), the furthest tips 1 away. `forks`:
++ * how many times over a limb forks.
+  */
+-export function burnFigure(seed: number, limbs: number): Piece[] {
++export function burnFigure(seed: number, limbs: number, forks = 2): Piece[] {
+   const out: Piece[] = [];
+   const grow = (
+     from: Pt,
+@@ -115,7 +116,7 @@ export function burnFigure(seed: number, limbs: number): Piece[] {
+       if (reach > 1) return;
+       const w = wide * (1 - (0.7 * i) / steps);
+       out.push({ a: at, b: to, wide: w, far: reach });
+-      if (n < 2 && i < steps - (n ? 1 : 0))
++      if (n < forks && i < steps - (n ? 1 : 0))
+         grow(
+           to,
+           turn + ((i + n) % 2 ? 1 : -1) * (0.5 + 0.45 * hash(s + 9)),
+diff --git a/apps/client/src/ultimate-fx/thundercloud.ts b/apps/client/src/ultimate-fx/thundercloud.ts
+index e207a7722..a0b73d080 100644
+--- a/apps/client/src/ultimate-fx/thundercloud.ts
++++ b/apps/client/src/ultimate-fx/thundercloud.ts
+@@ -42,13 +42,15 @@ export interface CloudLook {
+   charge: number;
+   /** How far it has thinned out: its base first, then billow by billow. */
+   apart: number;
++  /** How many points round each billow. */
++  points: number;
+   alpha: number;
+   time: number;
+ }
+ 
+ /** The cloud with the middle of its flat base at (x, y). */
+ export function thundercloud(g: G, x: number, y: number, look: CloudLook) {
+-  const { wide, heap, charge, apart, alpha, time } = look;
++  const { wide, heap, charge, apart, points, alpha, time } = look;
+   if (alpha <= 0.01 || heap <= 0) return;
+   const spread = 0.55 + 0.45 * heap;
+   // Its flat base goes before the billows it carries.
+@@ -84,7 +86,7 @@ export function thundercloud(g: G, x: number, y: number, look: CloudLook) {
+       p.y + dy * p.r * p.tall,
+       (p.r * size + grow) * 2,
+       (p.r * size * p.tall + grow) * 2,
+-      26,
++      points,
+     );
+   };
+   const slab = (color: number, grow: number) =>
+diff --git a/apps/client/src/ultimate-fx/thunderstorm.ts b/apps/client/src/ultimate-fx/thunderstorm.ts
+index 55b802686..05c76e19d 100644
+--- a/apps/client/src/ultimate-fx/thunderstorm.ts
++++ b/apps/client/src/ultimate-fx/thunderstorm.ts
+@@ -23,6 +23,7 @@ import {
+   type Piece,
+   type Pt,
+ } from "./lightning";
++import { StillDrawings } from "../graphics-list/still-drawings";
+ import { thundercloud } from "./thundercloud";
+ 
+ /**
+@@ -49,6 +50,8 @@ const skyAt = (scene: Phaser.Scene, y: number) => skyOver(scene, y, HIGH, LOW);
+ /** Its half width, and what it has gathered to when it leaves Voltkit. */
+ const CLOUD = 108,
+   GATHERED = 0.55;
++/** Points round a billow: with Low's, its edge is within half a pixel. */
++const roundness = (fx: Fx) => (fx.lavish ? 26 : 18);
+ /** A bolt comes down beside the name over whoever it strikes, not behind it. */
+ const BESIDE = { x: 74, y: 84 };
+ /** One layer behind the cloud over the same spot. */
+@@ -132,6 +135,7 @@ function float(scene: Phaser.Scene, storm: Storm) {
+       heap: GATHERED + (1 - GATHERED) * ease(Math.min(1, age / 420)),
+       charge: storm.charge,
+       apart: 1 - left,
++      points: roundness(fx),
+       alpha: 0.94,
+       time: fx.reduced ? 0 : fx.time,
+     });
+@@ -255,7 +259,7 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
+       id,
+       { x: x + side * BESIDE.x, y: y - BESIDE.y },
+     ),
+-    burn = burnFigure(id, fx.lavish ? 7 : 5).map((p) => ({
++    burn = burnFigure(id, fx.lavish ? 7 : 5, fx.lavish ? 2 : 1).map((p) => ({
+       ...p,
+       a: { x: x + p.a.x * r, y: y + p.a.y * r * SQ },
+       b: { x: x + p.b.x * r, y: y + p.b.y * r * SQ },
+@@ -295,6 +299,9 @@ function boltStands(
+   strokePieces(g, bolt, wide * 0.3, WHITE, 1, show);
+ }
+ 
++/** The burns once they have run out, which then only fade: a few storms' worth. */
++const burnt = new StillDrawings<Piece[]>(16);
++
+ /** The burn: it runs out to the true edge, glows, cools and stays a while. */
+ function lightningFlower(
+   fx: Fx,
+@@ -328,7 +335,11 @@ function lightningFlower(
+         hit,
+       );
+     });
+-  strokePieces(g, burn, 9, INK, 0.5 * stay, show);
++  if (out < 1) strokePieces(g, burn, 9, INK, 0.5 * stay, show);
++  else
++    burnt.put(g, burn, 0, 0, stay, (g, alpha) =>
++      strokePieces(g, burn, 9, INK, 0.5 * alpha),
++    );
+   if (heat <= 0) return;
+   // White hot, gold, then ember before it is only a burn.
+   const glow = mixColour(
+@@ -338,7 +349,7 @@ function lightningFlower(
+   );
+   if (fx.lavish) strokePieces(fx.floor, burn, 15, z.color, 0.2 * heat, show);
+   strokePieces(g, burn, 5.4, glow, Math.min(1, heat * 2.5), show);
+-  if (heat > 0.6)
++  if (heat > 0.6 && fx.lavish)
+     strokePieces(g, burn, 2, WHITE, Math.min(1, (heat - 0.6) * 4), show);
+ }
+ 
+@@ -420,6 +431,7 @@ function windup(
+     heap: GATHERED * ease(k),
+     charge: k * 0.6,
+     apart: 0.5 * (1 - k),
++    points: roundness(fx),
+     alpha: 0.94 * smoothstep(0, 0.5, k),
+     time: fx.reduced ? 0 : now,
+   });
