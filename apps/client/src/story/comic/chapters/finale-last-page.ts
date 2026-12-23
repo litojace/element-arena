@@ -7,7 +7,8 @@
 import type { CharacterId } from "../../../../../../packages/shared/src/index";
 import { fountain } from "../backdrops/plaza-fountain";
 import type { ComicActor, ComicPage, ComicPanel } from "../comic-types";
-import { TUNED } from "./finale-name";
+import { BOW_MS } from "../cast/fawnfare-moves";
+import { BOWED_SHADE, TUNED } from "./finale-name";
 
 /** It trots the whole way, stops, wobbles, aims; and lands. */
 const TROT = { at: 1400, ms: 1600 };
@@ -100,7 +101,9 @@ const itsManners: ComicPanel = {
     },
     {
       who: "fawnfare",
-      pose: "basic",
+      pose: "idle",
+      // It bows once it is there; a bow held from the start sings at once.
+      holds: [{ at: BONK - BOW_MS, pose: "basic" }],
       at: 0,
       stays: true,
       mood: "normal",
@@ -112,6 +115,7 @@ const itsManners: ComicPanel = {
         { ...TROT, to: { x: 5 }, gait: "walk" },
         { at: BONK - 220, ms: 220, to: { x: 0 } },
       ],
+      shade: BOWED_SHADE,
       spot: { x: MEET, bottom: 8, height: 32 },
     },
   ],

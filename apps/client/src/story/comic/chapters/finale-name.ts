@@ -9,6 +9,8 @@ import { HALL_ROW } from "./hall-rows";
 
 /** Its coat is the tuned one from the first moment on. */
 export const TUNED = { changes: { at: -1, ms: 1 } } as const;
+/** Its shadow while it bows, its head far out in front: under its hooves. */
+export const BOWED_SHADE = { aside: 0.16, width: 0.9 } as const;
 
 /** Wombolder's back: its shoulders go up and down, once. */
 const SOB = 5200;
