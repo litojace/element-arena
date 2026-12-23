@@ -70,7 +70,7 @@ export const CHAPTER_6_WISHES_SAFE: Comic = {
       ],
     },
     {
-      // The oldest one, close; and a secret kept.
+      // The oldest one, closer; and a secret kept from you.
       id: "whose-it-is",
       panels: [
         {
@@ -78,8 +78,8 @@ export const CHAPTER_6_WISHES_SAFE: Comic = {
           width: 1,
           ms: 3600,
           camera: {
-            from: { x: 6, y: -4, zoom: 1.2 },
-            to: { x: 8, y: -5, zoom: 1.3 },
+            from: { x: 5, y: -3, zoom: 1.12 },
+            to: { x: 7, y: -6.5, zoom: 1.2 },
             ms: 3600,
           },
           props: [THE_OLDEST],
@@ -89,6 +89,13 @@ export const CHAPTER_6_WISHES_SAFE: Comic = {
               pose: "idle",
               facing: "left",
               spot: { x: 40, bottom: 13, height: 31 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 15, bottom: 13, height: 40 },
             },
           ],
           bubbles: [

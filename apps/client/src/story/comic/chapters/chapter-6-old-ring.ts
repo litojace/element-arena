@@ -79,8 +79,8 @@ export const CHAPTER_6_OLD_RING: Comic = {
           width: 1,
           ms: 3600,
           camera: {
-            from: { x: -3, y: -3, zoom: 1.2 },
-            to: { x: -3, y: -1, zoom: 1.14 },
+            from: { x: -3, y: -4.5, zoom: 1.16 },
+            to: { x: -3, y: -3.5, zoom: 1.14 },
             ms: 3600,
           },
           actors: [
@@ -98,6 +98,13 @@ export const CHAPTER_6_OLD_RING: Comic = {
               mood: "happy",
               beats: [{ at: 700, pose: "victory" }],
               spot: { x: 50, bottom: 13, height: 37 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 80, bottom: 13, height: 37 },
             },
           ],
           bubbles: [
@@ -216,8 +223,8 @@ export const CHAPTER_6_OLD_RING: Comic = {
           width: 1,
           ms: 3800,
           camera: {
-            from: { x: 5, y: -1, zoom: 1.16 },
-            to: { x: 7, y: -2, zoom: 1.22 },
+            from: { x: 1, y: -3, zoom: 1.12 },
+            to: { x: 2, y: -5.5, zoom: 1.18 },
             ms: 3800,
           },
           actors: [
@@ -228,6 +235,20 @@ export const CHAPTER_6_OLD_RING: Comic = {
               mood: "focus",
               beats: [{ at: 1200, pose: "skill1" }],
               spot: { x: 26, bottom: 14, height: 38 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              spot: { x: 83, bottom: 14, height: 36 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 68, bottom: 14, height: 36 },
             },
           ],
           bubbles: [
@@ -253,7 +274,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
           ms: 4400,
           camera: {
             from: { x: 0, y: -1, zoom: 1.08 },
-            to: { x: 3, y: -3, zoom: 1.18 },
+            to: { x: 3, y: -5.5, zoom: 1.18 },
             ms: 4400,
           },
           actors: [
@@ -288,6 +309,13 @@ export const CHAPTER_6_OLD_RING: Comic = {
               facing: "right",
               mood: "focus",
               spot: { x: 18, bottom: 14, height: 38 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              spot: { x: 62, bottom: 14, height: 36 },
             },
           ],
           cues: [
