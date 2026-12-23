@@ -190,6 +190,7 @@ decides, merges and coordinates on its own, without waiting to be asked:
   starts its title with "🟣 " and its model and effort in capitals
   ("🟣 FABLE HIGH · <task>"), and keeps that prefix when it renames
   itself, so the owner spots it.
+
 - **Fix security holes without asking** (owner, 4 Dec): a hole in the
   game's own code or database (a function players can call that only the
   server should, a check the client can skip) is fixed like any bug, in
