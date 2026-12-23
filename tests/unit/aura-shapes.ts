@@ -1,0 +1,126 @@
+import {
+  TRIANGLES,
+  type AuraStage,
+} from "../../apps/client/src/skins/auras/aura-kit";
+import { SHOP_AURAS } from "../../apps/client/src/skins/auras";
+
+/** One triangle an aura sends a match, round the middle of the floor. */
+export interface Drawn {
+  front: boolean;
+  /** Its three corners. */
+  at: number[];
+  /** How strong it is, averaged over its corners. */
+  alpha: number;
+}
+/** The floor's flatness on the menus, on the Plaza, and in a fight. */
+export const FLOORS = [0.2, 18 / 48, 0.65];
+
+/** A Graphics that knows only what an aura may call in a match. Anything else
+ *  is a line or a shape the renderer has to work out itself. */
+function layer(front: boolean, drawn: Drawn[]) {
+  let alpha = 1;
+  const g: Record<string, unknown> = {
+    ...TRIANGLES,
+    fillStyle: (_color: number, a = 1) => ((alpha = a), g),
+    fillGradientStyle: (...tones: number[]) => (
+      (alpha = (tones[4] + tones[5] + tones[6]) / 3),
+      g
+    ),
+    fillTriangle: (...at: number[]) => (drawn.push({ front, at, alpha }), g),
+    fillEllipse(x: number, y: number, w: number, h: number, n = 32) {
+      const corner = (i: number) => {
+        const a = (i / n) * Math.PI * 2;
+        return [x + (Math.cos(a) * w) / 2, y + (Math.sin(a) * h) / 2];
+      };
+      for (let i = 2; i < n; i++)
+        drawn.push({
+          front,
+          at: [...corner(0), ...corner(i - 1), ...corner(i)],
+          alpha,
+        });
+      return g;
+    },
+  };
+  return g as unknown as AuraStage["back"];
+}
+
+/** Everything an aura draws at `t` ms. */
+export function drawnBy(id: string, on: Partial<AuraStage> = {}): Drawn[] {
+  const drawn: Drawn[] = [];
+  SHOP_AURAS[id].draw({
+    back: layer(false, drawn),
+    front: layer(true, drawn),
+    x: 0,
+    y: 0,
+    t: 0,
+    reduced: false,
+    flat: 18 / 48,
+    lavish: true,
+    ...on,
+  });
+  return drawn;
+}
+
+export const area = ({ at: [ax, ay, bx, by, cx, cy] }: Drawn) =>
+  Math.abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2;
+
+/** How far it all reaches from the floor's middle. */
+export function reach(drawn: Drawn[]) {
+  const out = { side: 0, up: 0, down: 0 };
+  for (const { at, alpha } of drawn) {
+    if (alpha < 0.02) continue;
+    for (let i = 0; i < 6; i += 2) {
+      out.side = Math.max(out.side, Math.abs(at[i]));
+      out.up = Math.max(out.up, -at[i + 1]);
+      out.down = Math.max(out.down, at[i + 1]);
+    }
+  }
+  return out;
+}
+
+/** Which cells of a grid a drawing covers: its silhouette, as a player sees
+ *  it from afar. */
+const CELL = 4;
+const COLUMNS = 144 / CELL;
+export function silhouette(drawn: Drawn[]): Set<number> {
+  const cells = new Set<number>();
+  for (const { at, alpha } of drawn) {
+    if (alpha < 0.45) continue;
+    const [ax, ay, bx, by, cx, cy] = at,
+      side = (
+        px: number,
+        py: number,
+        qx: number,
+        qy: number,
+        x: number,
+        y: number,
+      ) => (qx - px) * (y - py) - (qy - py) * (x - px);
+    const cell = (v: number) => Math.floor(v / CELL);
+    for (
+      let i = cell(Math.min(ax, bx, cx));
+      i <= cell(Math.max(ax, bx, cx));
+      i++
+    )
+      for (
+        let j = cell(Math.min(ay, by, cy));
+        j <= cell(Math.max(ay, by, cy));
+        j++
+      ) {
+        const [x, y] = [(i + 0.5) * CELL, (j + 0.5) * CELL],
+          turns = [
+            side(ax, ay, bx, by, x, y),
+            side(bx, by, cx, cy, x, y),
+            side(cx, cy, ax, ay, x, y),
+          ];
+        if (turns.every((v) => v >= 0) || turns.every((v) => v <= 0))
+          cells.add(j * COLUMNS * 2 + i);
+      }
+  }
+  return cells;
+}
+/** How much of two silhouettes is the same: 1 for one and the same. */
+export function likeness(a: Set<number>, b: Set<number>) {
+  let both = 0;
+  for (const cell of a) if (b.has(cell)) both++;
+  return both / (a.size + b.size - both);
+}

@@ -7,6 +7,7 @@ import {
   shape,
   spot,
   spread,
+  strip,
   swing,
   turnAt,
   type AuraStage,
@@ -48,19 +49,15 @@ const rib = (k: number, grow = 0): Corner[] =>
     k * (BODY.w + grow) * Math.sqrt(1 - v * v * 0.86),
     v * (BODY.h + grow),
   ]);
-const gore = (k0: number, k1: number): Corner[] => [
-  ...rib(k0),
-  ...rib(k1).reverse(),
-];
 const INK = [...rib(-1, 1.4), ...rib(1, 1.4).reverse()];
 /** The panels between the ribs, from the left: darker toward the sides, the
  *  flame bright in the middle. */
 const GORES = [
-  { at: gore(-1, -0.72), tone: "side" },
-  { at: gore(-0.66, -0.3), tone: "mid" },
-  { at: gore(-0.24, 0.24), tone: "lit" },
-  { at: gore(0.3, 0.66), tone: "mid" },
-  { at: gore(0.72, 1), tone: "edge" },
+  { ribs: [rib(-1), rib(-0.72)], tone: "side" },
+  { ribs: [rib(-0.66), rib(-0.3)], tone: "mid" },
+  { ribs: [rib(-0.24), rib(0.24)], tone: "lit" },
+  { ribs: [rib(0.3), rib(0.66)], tone: "mid" },
+  { ribs: [rib(0.72), rib(1)], tone: "edge" },
 ] as const;
 const box = (w: number, y0: number, y1: number, by = 0): Corner[] => [
   [-w - by, y0 - by],
@@ -143,7 +140,8 @@ function lantern(g: G, p: Pt, i: number, k: number, lean: number) {
     GOLD.ink,
   );
   shape(g, at(INK), c.ink);
-  for (const { at: corners, tone } of GORES) shape(g, at(corners), c[tone]);
+  for (const { ribs, tone } of GORES)
+    strip(g, at(ribs[0]), at(ribs[1]), c[tone]);
   CAPS.forEach((cap, n) => {
     shape(g, at(CAPS_INK[n]), GOLD.ink);
     shape(g, at(cap), GOLD.base);

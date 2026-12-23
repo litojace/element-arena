@@ -19,14 +19,16 @@ export type G = Phaser.GameObjects.Graphics;
 export type Pt = { x: number; y: number };
 export const TAU = Math.PI * 2;
 
-/** What an aura may take up, so faces, names and warnings stay clear. */
+/** What an aura may take up, so faces, names, health bars and the team's ring
+ *  stay clear (shop-auras.test.ts). */
 export const AURA_ROOM = {
   /** To each side: inside the ring that marks the team. */
-  side: 70,
-  /** Over the floor in front of the fighter, the body's own layer. */
-  front: 21,
-  /** Over the floor behind it. */
-  back: 96,
+  side: 71,
+  /** Over the floor: under the name and the health bar. */
+  up: 140,
+  /** What passes in front of the fighter stays under `up` of it within `side`
+   *  of its middle: that is where its face begins. */
+  face: { side: 36, up: 55 },
 } as const;
 
 /** Where, when and how richly an aura is drawn this frame. */
@@ -284,22 +286,6 @@ export const holeShade = (s: AuraStage, r: number, alpha = 0.6) =>
   void s.back
     .fillStyle(SHADE, alpha)
     .fillEllipse(s.x, s.y, r * 2, r * 2 * s.flat, 18);
-/** A small thing's own shadow on the floor, `w` wide. */
-export function spotShade(g: G, s: AuraStage, p: Pt, w: number, alpha = 0.3) {
-  g.fillStyle(SHADE, alpha).fillEllipse(
-    p.x,
-    p.y,
-    w,
-    w * Math.max(0.3, s.flat),
-    12,
-  );
-}
-/** The fighter's own shadow over what it stands on. */
-export function standingShade(s: AuraStage, w = 58, alpha = 0.3) {
-  s.back
-    .fillStyle(SHADE, alpha * 0.8)
-    .fillEllipse(s.x, s.y, w * 0.86, w * 0.86 * s.flat, 18);
-}
 
 /** A round spot with only the corners its size needs. */
 export const dot = (g: G, p: Pt, r: number, color: number, alpha = 1) =>

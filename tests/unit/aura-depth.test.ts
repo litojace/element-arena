@@ -5,7 +5,7 @@ import {
   drawCollectionAuraBase,
 } from "../../apps/client/src/skins/collection-fx";
 
-/** A Graphics stand-in that records the y of every filled shape. */
+/** A Graphics stand-in that records the y of every filled shape's middle. */
 function layer() {
   const ys: number[] = [];
   const g: any = new Proxy(
@@ -19,7 +19,11 @@ function layer() {
             key.startsWith("fill") &&
             key !== "fillStyle"
           )
-            ys.push(args[1]);
+            ys.push(
+              key === "fillTriangle"
+                ? (args[1] + args[3] + args[5]) / 3
+                : args[1],
+            );
           return g;
         },
     },
@@ -31,9 +35,10 @@ describe("aura items circle in front of and behind the fighter", () => {
   it("near-side items draw on the front layer, far-side ones behind", () => {
     const back = layer(),
       front = layer();
-    // Galaxy: 6 sparkles at 60° apart, at t=1000 none sits exactly on the sides.
+    // Astral: 8 stars at 45° apart, at t=1000 none sits exactly on the sides.
+    // (The Shop's own drawings: shop-auras.test.ts.)
     // The piece's own items (its rarity flourish is tested in tier-fx).
-    drawCollectionAuraBase(back.g, "galaxy-aura", 0, 0, 1000, false, front.g);
+    drawCollectionAuraBase(back.g, "astral-aura", 0, 0, 1000, false, front.g);
     expect(front.ys.length).toBeGreaterThan(0);
     // Items circle at hip height: the ones in front are on the near half of
     // that circle (lower on screen), the ones behind on the far half.
@@ -48,7 +53,7 @@ describe("aura items circle in front of and behind the fighter", () => {
     // Battle shadow 48×18: items stay within the ring's height on that plane.
     drawCollectionAuraBase(
       back.g,
-      "galaxy-aura",
+      "astral-aura",
       0,
       0,
       1000,
@@ -58,17 +63,15 @@ describe("aura items circle in front of and behind the fighter", () => {
       0,
     );
     const items = [...back.ys, ...front.ys].filter((y) => y !== 0);
-    // Six sparkles of four triangles each, and two small worlds (one fill
-    // for the ringed one, two for the blue one and its shine).
-    expect(items.length).toBe(24 + 3);
-    // Ring half-height 18, plus a sparkle's own half-size (2.4 × 1.16 × 0.35).
+    // Eight stars of two triangles each.
+    expect(items.length).toBe(16);
     for (const y of items) expect(Math.abs(y)).toBeLessThanOrEqual(18 + 1);
     expect(front.ys.filter((y) => y !== 0).every((y) => y > 0)).toBe(true);
     expect(back.ys.filter((y) => y !== 0).every((y) => y < 0)).toBe(true);
   });
   it("without a front layer everything still draws (frame fighters)", () => {
     const back = layer();
-    drawCollectionAura(back.g, "galaxy-aura", 0, 0, 1000, false);
+    drawCollectionAura(back.g, "astral-aura", 0, 0, 1000, false);
     expect(back.ys.some((y) => y > -AURA_LIFT)).toBe(true);
   });
 });

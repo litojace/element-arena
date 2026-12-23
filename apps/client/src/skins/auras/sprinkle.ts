@@ -5,7 +5,6 @@ import {
   holeShade,
   line,
   passing,
-  shape,
   spot,
   strip,
   TAU,
@@ -76,14 +75,11 @@ function sprinkle(g: G, s: AuraStage, i: number, a: number) {
       over = Math.sin(lean) * 4.6 * way + Math.cos(lean) * 1.9 * side;
     return skin(s, a + along / RING.r, f + over / RING.wide, 1.4);
   };
-  const quad = [end(-1, -1), end(1, -1), end(1, 1), end(-1, 1)];
-  shape(
-    g,
-    quad.map((p) => ({ x: p.x + 0.7, y: p.y + 1.5 })),
-    GLAZE.ink,
-    0.55,
-  );
-  shape(g, quad, c);
+  // Two edges, not a shape: near the dough's own edge they cross.
+  const sides = [-1, 1].map((side) => [end(-1, side), end(1, side)]),
+    under = sides.map((of) => of.map((p) => ({ x: p.x + 0.7, y: p.y + 1.5 })));
+  strip(g, under[0], under[1], GLAZE.ink, 0.55);
+  strip(g, sides[0], sides[1], c);
 }
 
 /** Where the dough turns from its lit side to its underside. */
