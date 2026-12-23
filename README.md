@@ -39,7 +39,7 @@ The nest's front without its railing, two trial pages: 53 (night) and 46
 `page-*-667.jpg` and `-1280.jpg` are the panels alone; `-words-` the pages
 with their bubbles, English and Vietnamese, at 667x375.
 
-Round of 23 Dec, 08:00 UTC (claude/story-chapter-4 at 8b2227f87, with chapter
+Round of 23 Dec, 08:00 UTC (claude/story-chapter-4 at f395b2439, with chapter
 1's shared comic head fd62cbce5): all 68 pages again in reading order, in six
 languages: pages-english/ and pages-vietnamese/ at 667x375 and 844x390,
 pages-spanish/, pages-chinese/, pages-japanese/ and pages-korean/ at 667x375,
