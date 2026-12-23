@@ -200,3 +200,36 @@ describe("the body's angle", () => {
     expect(angles(false)).toEqual([0.4, 0.4, 0.4]);
   });
 });
+
+it("keeps its face to its own beam while a mirror throws the light on", () => {
+  const boss = {
+      id: "raid-boss",
+      raidBoss: true,
+      hp: 1,
+      x: 800,
+      y: 450,
+      angle: Math.PI,
+    },
+    lane = { kind: "refraction", radius: 28, startedAt: 0 },
+    // To a mirror on its left, and from there on to the right.
+    warnings = [
+      { ...lane, id: 1, x: 800, y: 450, tx: 400, ty: 500, at: 1.2 },
+      { ...lane, id: 2, x: 400, y: 500, tx: 1500, ty: 800, at: 1.45 },
+    ],
+    at = (time: number) =>
+      ({
+        time,
+        phase: "playing",
+        players: [boss],
+        raid: { boss: "prismatail", mirrors: [{ x: 400, y: 500 }], warnings },
+      }) as never,
+    facing = new BossFacing();
+  useBossSkills("prismatail", true);
+  try {
+    facing.reset(boss as never, 0);
+    for (const time of [0.5, 1.1, 1.3, 1.44])
+      expect(facing.sample(at(time), boss as never, true)).toBe("left");
+  } finally {
+    useBossSkills("prismatail", false);
+  }
+});
