@@ -1404,7 +1404,7 @@ zh: Prismell不肯调暗，也不肯说为什么。
 ja: Prismellは光を弱めない。わけも言わない。
 ko: Prismell은 빛을 줄이지도, 이유를 말하지도 않아요.
 == What wins the Keeper's stage, its briefing's goal
-= +story.win.c5-t8 | goal
+= story.win.c5-t8 | goal
 en: Light up Prismell's heart to break its shield. Then hold the light on the big window.
 vi: Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.
 es: Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral.

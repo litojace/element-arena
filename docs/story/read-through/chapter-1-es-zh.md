@@ -329,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | card | _(new)_ | Wombolder te está saludando. Así saluda. | _(new)_ | Wombolder在跟你打招呼。它打招呼就这样。 |
-| card | _(new)_ | Los Ecos son copias transparentes. Sin ruido, o se cae el techo. | _(new)_ | 回响是英雄的透明分身。动静小点，不然地道会塌！ |
+| card | _(new)_ | Los Ecos son copias moradas. Sin ruido, o se cae el techo. | _(new)_ | 回响是英雄的紫色分身。动静小点，不然地道会塌！ |
 | card | _(new)_ | Saca a los Ecos de los hoyos de Pangrove y trepa a la columna. | _(new)_ | 请走Pangrove十二个洞里的回响，然后爬上石柱。 |
 | card | _(new)_ | Muéstrale a Coach Cocoa que sabes pelear en equipo. | _(new)_ | 让Coach Cocoa瞧瞧，你会跟伙伴打配合。 |
 | card | _(new)_ | Quítale el título del campamento al Eco de Wombolder. | _(new)_ | 打败Wombolder的回响，拿下营地冠军。 |

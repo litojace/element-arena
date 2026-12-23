@@ -113,7 +113,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Lumoth | Echoes! Leftovers from old tussles. They love anything that shines. | Echoes! Copies left over from old tussles. They love anything that shines. |
+| Lumoth | _same_ | Echoes! Copies left over from old tussles. They love anything that shines. |
 | Lumoth | _same_ | And somebody's floating in the middle. Should we wake it up? |
 
 ### Dojo · after stage T1 · not-worried
@@ -630,7 +630,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| goal | _(new)_ | Light up Prismell's heart to break its shield. Then hold the light on the big window. |
+| goal | _same_ | Light up Prismell's heart to break its shield. Then hold the light on the big window. |
 
 ### In the Keeper's fight, and the Notebook
 

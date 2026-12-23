@@ -71,7 +71,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Lumoth | Ồ, cái đèn! Hông. Tập trung. …Ồ, cái đèn. | Ồ, cái đèn! Không. Tập trung. …Ồ, cái đèn. |
+| Lumoth | _same_ | Ồ, cái đèn! Không. Tập trung. …Ồ, cái đèn. |
 
 ### Opening · before stage T1 · your-reply
 
@@ -113,7 +113,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Lumoth | Echo kìa! Mấy trận giao lưu cũ để lại đó. Cái gì phát sáng là tụi nó mê. | Echo kìa! Bản sao mấy trận cũ để lại đó. Cái gì phát sáng là tụi nó mê. |
+| Lumoth | _same_ | Echo kìa! Bản sao mấy trận cũ để lại đó. Cái gì phát sáng là tụi nó mê. |
 | Lumoth | _same_ | Mà có ai đang nổi ở giữa ao kìa. Mình gọi dậy không? |
 
 ### Dojo · after stage T1 · not-worried
@@ -127,7 +127,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Sunbara | Chào bạn thân! Giờ là bạn rồi, hổng đổi trả. | Chào bạn thân! Là bạn rồi, không đổi trả. |
+| Sunbara | _same_ | Chào bạn thân! Là bạn rồi, không đổi trả. |
 | Sunbara | _same_ | Mình là Sunbara. Cảm ơn nha. Suýt nữa là mình phải đứng dậy rồi. |
 
 ### Pond · after stage T2 · lonely
@@ -305,7 +305,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Lumoth | Vết màu xám! Cái sọc trên hàng rào cây đó! Vết bẩn là NÓ! | Vết màu xám! Cái sọc trên hàng rào cây đó! Thì ra NÓ mới là vết bẩn! |
+| Lumoth | _same_ | Vết màu xám! Cái sọc trên hàng rào cây đó! Thì ra NÓ mới là vết bẩn! |
 | Halcyra | _same_ | …Prismell không hề khoe. Sáng chói vậy là để không ai nhìn được. |
 
 ### Shade · after stage T6 · come-on
@@ -630,7 +630,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | _(new)_ | Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn. |
+| goal | _same_ | Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn. |
 
 ### In the Keeper's fight, and the Notebook
 

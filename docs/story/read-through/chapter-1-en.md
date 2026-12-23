@@ -329,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | card | _(new)_ | Wombolder is saying hi. This is how it says hi. |
-| card | _(new)_ | Echoes are see-through copies of us. Quiet, or the roof falls! |
+| card | _(new)_ | Echoes are purple copies of us. Quiet, or the roof falls! |
 | card | _(new)_ | Clear the Echoes out of Pangrove's twelve holes, then climb over. |
 | card | _(new)_ | Show Coach Cocoa you can fight beside a friend. |
 | card | _(new)_ | Take the camp title from Wombolder's own Echo. |

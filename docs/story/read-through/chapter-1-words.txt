@@ -1100,12 +1100,12 @@ zh: Wombolder在跟你打招呼。它打招呼就这样。
 ja: Wombolder流のあいさつは、まず手合わせ。
 ko: Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요.
 = +story.why.c1-t2 | card
-en: Echoes are see-through copies of us. Quiet, or the roof falls!
-vi: Echo là bản sao trong suốt của tướng. Đánh khẽ, kẻo sập hầm!
-es: Los Ecos son copias transparentes. Sin ruido, o se cae el techo.
-zh: 回响是英雄的透明分身。动静小点，不然地道会塌！
-ja: エコーは透きとおった分身。静かに戦わないと、天井が落ちる！
-ko: 에코는 투명한 분신이에요. 조용히 싸워요. 천장이 무너져요!
+en: Echoes are purple copies of us. Quiet, or the roof falls!
+vi: Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm!
+es: Los Ecos son copias moradas. Sin ruido, o se cae el techo.
+zh: 回响是英雄的紫色分身。动静小点，不然地道会塌！
+ja: エコーは紫色の分身。静かに戦わないと、天井が落ちる！
+ko: 에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요!
 = +story.why.c1-t3 | card
 en: Clear the Echoes out of Pangrove's twelve holes, then climb over.
 vi: Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá.

@@ -71,7 +71,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Lumoth | _same_ | ¡Una lámpara! No. Enfoque. …¡Una lámpara! | 哇，台灯！不行，专心。…哇，台灯！ | 哇，灯！不行，专心。…哇，灯！ |
+| Lumoth | _same_ | ¡Una lámpara! No. Enfoque. …¡Una lámpara! | _same_ | 哇，灯！不行，专心。…哇，灯！ |
 
 ### Opening · before stage T1 · your-reply
 
@@ -113,7 +113,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Lumoth | ¡Ecos! Son lo que dejan los amistosos. Les encanta todo lo que brilla. | ¡Ecos! Son copias que dejan los amistosos. Les encanta todo lo que brilla. | 是回响！以前切磋留下来的。会发光的它们都喜欢。 | 是回响！以前切磋留下来的分身。会发光的它们都喜欢。 |
+| Lumoth | _same_ | ¡Ecos! Son copias que dejan los amistosos. Les encanta todo lo que brilla. | _same_ | 是回响！以前切磋留下来的分身。会发光的它们都喜欢。 |
 | Lumoth | _same_ | Y hay alguien flotando en medio. ¿Estará durmiendo? | _same_ | 中间还漂着一位。要不要叫醒它？ |
 
 ### Dojo · after stage T1 · not-worried
@@ -630,7 +630,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | _(new)_ | Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral. | _(new)_ | 把天窗的光引到Prismell的心脏，打破护盾。然后让光一直照着大窗户。 |
+| goal | _same_ | Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral. | _same_ | 把天窗的光引到Prismell的心脏，打破护盾。然后让光一直照着大窗户。 |
 
 ### In the Keeper's fight, and the Notebook
 

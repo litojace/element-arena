@@ -329,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | card | _(new)_ | Wombolder流のあいさつは、まず手合わせ。 | _(new)_ | Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요. |
-| card | _(new)_ | エコーは透きとおった分身。静かに戦わないと、天井が落ちる！ | _(new)_ | 에코는 투명한 분신이에요. 조용히 싸워요. 천장이 무너져요! |
+| card | _(new)_ | エコーは紫色の分身。静かに戦わないと、天井が落ちる！ | _(new)_ | 에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요! |
 | card | _(new)_ | Pangroveの十二個の穴からエコーを追い出して、柱に登ろう。 | _(new)_ | Pangrove의 구멍 열두 개에서 에코를 내보내고 기둥에 올라가요. |
 | card | _(new)_ | 仲間と戦えるところを、Coach Cocoaに見せよう。 | _(new)_ | 친구와 손발을 맞춰 싸울 수 있다는 걸 Coach Cocoa에게 보여 줘요. |
 | card | _(new)_ | キャンプの王者はWombolderのエコー。負けなしの相手に、勝ってみせよう。 | _(new)_ | Wombolder의 에코를 이기고 새 캠프 챔피언이 돼요. |

@@ -329,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | card | _(new)_ | Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó. |
-| card | _(new)_ | Echo là bản sao trong suốt của tướng. Đánh khẽ, kẻo sập hầm! |
+| card | _(new)_ | Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm! |
 | card | _(new)_ | Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá. |
 | card | _(new)_ | Cho Coach Cocoa thấy bạn biết đánh cặp. |
 | card | _(new)_ | Hạ Echo của Wombolder để giành ngôi vô địch của trại. |

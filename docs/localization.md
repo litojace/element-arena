@@ -319,7 +319,7 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 
 ### What an Echo is
 
-**An Echo is a see-through copy of a champion that a big tussle leaves
+**An Echo is a purple copy of a champion that a big tussle leaves
 behind. Win one tussle against it and it calms down: it pops, and it's
 fine.** A new player doesn't know the word (owner, 22 Dec 2026), so a chapter's first line
 about an Echo says what it is in half a line, in the same words everywhere:
@@ -328,6 +328,7 @@ about an Echo says what it is in half a line, in the same words everywhere:
 | ---------------- | ---------------------- | -------------------- | ----------------------- | ------------ | -------------------- | ------------------ |
 | a copy           | copy                   | bản sao              | copia                   | 分身         | 分身                 | 분신               |
 | tussles leave it | our tussles leave them | trận giao lưu để lại | los dejan los amistosos | 切磋后留下的 | 手合わせのあとに残る | 대련하고 나면 남는 |
+| purple           | purple                 | màu tím              | morado                  | 紫色         | 紫色                 | 보라색             |
 | it calms down    | they settle down       | tụi nó yên           | se calman               | 就安静了     | おとなしくなる       | 얌전해져요         |
 
 - Vietnamese says once, in chapter 1, that "Echo" means "tiếng vang". Never
