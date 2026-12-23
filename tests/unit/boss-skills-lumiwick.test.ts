@@ -47,7 +47,12 @@ const lane = { x: 300, y: 300, tx: 900, ty: 500, until: 13, width: 38 };
 const draw = (
   raid: object,
   go: (stage: Stage) => void,
-  more: { low?: boolean; calm?: boolean; me?: { x: number; y: number } } = {},
+  more: {
+    low?: boolean;
+    calm?: boolean;
+    me?: { x: number; y: number };
+    glows?: number[];
+  } = {},
 ) => {
   const flat: Flat = { circles: [], boxes: [], rings: [] };
   const { low = false, ...rest } = more;
@@ -131,6 +136,25 @@ describe("the Flame Ring", () => {
       expect(rings).toContain(300 - E.ring.width);
       expect(rings).toContain(300 + E.ring.width);
     }
+  });
+  it("stands tall on High and as before on Low, lit all the way round", () => {
+    const flames = (low: boolean) => {
+      const glows: number[] = [],
+        { placed } = draw(
+          {},
+          (s) => drawRing(s, { x: 800, y: 450, radius: 300 }),
+          { low, glows },
+        ),
+        sizes = named(placed, "flame").map((p) => p.scaleX! * 1.7);
+      return { sizes, glows };
+    };
+    const high = flames(false),
+      low = flames(true);
+    expect(Math.max(...high.sizes)).toBeGreaterThan(2.6);
+    expect(Math.min(...high.sizes)).toBeGreaterThan(1.5);
+    expect(Math.max(...low.sizes)).toBeLessThan(1.4);
+    expect(high.glows.length).toBeGreaterThan(8);
+    expect(low.glows).toEqual([]);
   });
   it("never leaves a gap in its wreath, and none of its flames jump", () => {
     draw({}, (s) => {

@@ -12,14 +12,23 @@ import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
 import { drawFlame, FOOT } from "./lantern";
 import { LANTERN } from "./palette";
+import {
+  CROWN_LIFE,
+  drawBreath,
+  drawCrown,
+  drawWake,
+  lightWreath,
+} from "./ring-show";
 
-export const RING_LIFE = 0.5;
+export const RING_LIFE = CROWN_LIFE;
 /** How long its flames take to gutter once it has run its way (s). */
 export const GUTTERS = 0.4;
 /** How far apart its flames stand (px). */
 const APART = { high: 40, low: 62 };
-/** How tall they are; the signature's, so taller than any other's. */
-const TALL = { high: 1.55, low: 1.2 };
+/** How tall they are, and how much taller some; the signature's, so the tallest. */
+const TALL = { grand: [1.6, 1.5], calm: [1.24, 0.53], low: [0.96, 0.41] };
+/** High and Medium, and not under Reduce motion. */
+const grand = (stage: Stage) => stage.fx.lavish && !stage.calm;
 
 export const ringsNow = (stage: Stage): Thing[] =>
   (stage.state.raid!.flameRings ?? []).map((r) => ({
@@ -57,13 +66,16 @@ function drawWreath(
   r: Pick<Thing, "x" | "y" | "radius">,
   high: number,
 ) {
-  for (const f of wreath(stage, r))
+  const flames = wreath(stage, r),
+    [least, more] = grand(stage)
+      ? TALL.grand
+      : stage.low
+        ? TALL.low
+        : TALL.calm;
+  if (grand(stage)) lightWreath(stage, flames, high);
+  for (const f of flames)
     drawFlame(stage, f.x, f.y + 6, 0, {
-      size:
-        (stage.low ? TALL.low : TALL.high) *
-        (0.8 + 0.34 * hash(f.seed)) *
-        f.size *
-        high,
+      size: (least + more * hash(f.seed)) * f.size * high,
       lean: Math.cos(f.a) * 0.46,
       seed: f.seed,
     });
@@ -73,6 +85,7 @@ export function ringWarning(stage: Stage, w: RaidWarning) {
   const k = stage.progress(w),
     n = stage.low ? 8 : 12,
     r = 60 + k * 25;
+  if (grand(stage)) drawBreath(stage, w.x, w.y, k);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU - Math.PI / 2,
       lit = smooth((k * 1.25 - i / n) / 0.16);
@@ -87,6 +100,7 @@ export function ringWarning(stage: Stage, w: RaidWarning) {
 /** The first of it: a flash of hot wax under the lantern. */
 export function drawRingStart(stage: Stage, { cast: c, age }: Landing) {
   const show = 1 - smooth(age / 0.4);
+  if (grand(stage)) drawCrown(stage, c, age);
   stage.fx.floorSolid
     .fillStyle(LANTERN.flame[2], 0.6 * show)
     .fillEllipse(c.x, c.y + FOOT, 150 + 160 * age, 90 + 100 * age);
@@ -137,6 +151,7 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
       g.lineStyle(2.4, LANTERN.flame[3], 1).strokeCircle(r.x, r.y, edge);
     }
   });
+  if (grand(stage)) drawWake(stage, { x: r.x, y: r.y, radius: R });
   drawWreath(stage, { x: r.x, y: r.y, radius: R }, 0.55 + 0.45 * grown);
 }
 /** It has run its way: the wax goes dark and the flames sink onto it. */
