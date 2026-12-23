@@ -25,13 +25,22 @@ Twelve champions have new resting arms (champions `8e154b73e`), and every page
 where one of them holds, reaches, waves or sits was looked at again at 3x. What
 changed is in each chapter's table; what was left is under it.
 
-Still to come: Auralynx's arms change once more. Its pages are filmed again
-when that body is approved:
+Auralynx's arms came last (champions `92a0d84aa`: low, out at the sides, the
+paws turned up). Its 33 pages were looked at again, at 667x375 and 852x393 in
+English and Vietnamese: chapter 4, opening-07 to 10 and evening-01 to 13;
+chapter 5, doorstep-03 (an Echo); chapter 7, roof-03, listen-05 to 11, band-04,
+yard-05, beat-03 (Echoes on the last three), lastNote-07, 08, 12, 13. The body
+needed no change; one bubble did (chapter 7, listen-06).
 
-- Chapter 4: opening-07 to 10, evening-01 to 13.
-- Chapter 5: doorstep-03 (an Echo).
-- Chapter 7: roof-03, listen-05 to 11, band-04, yard-05, beat-03 (Echoes on the
-  last three), lastNote-07, 08, 12, 13.
+## The heads in it now
+
+Champions `1a7f574ad`, bosses `254c5a700`; chapters 3 `716460f80`, 4
+`0c2d51e70`, 5 `9fe748ebf`, 6 `2f28a018d`. Chapters 1, 2 and 7 have since merged
+newer versions of main or of the story kit, which this trial does not carry:
+their comic commits were taken one by one (`4bc1ec893`, `a72acc528`,
+`8fc676196`, the Vietnamese lines), not their heads (`fb0f5ef0a`, `a72acc528`,
+`6f3198375`). What is left out is not about the cast: the last pages' "Next"
+lines, the kit's words and its tests.
 
 ## Chapter 5: Prism Promenade
 
@@ -51,6 +60,7 @@ Heads: chapter 5 `3c7520838` (its pages looked at on `a39801d65`), champions `75
 | shade-06                                  | your tail against Lumoth (2 px)                                                                   | one step apart                                                                                              | Both |
 | opening-13                                | Lumoth's still stood 9% of the panel lower than the live figure: it would drop as the page turned | it hovers at one height, still and live                                                                     | Both |
 | night-11 (and chapter 4's last)           | the "next chapter" cards showed the old Lumiwick and the old Prismell                             | both are drawn from the active design (`boss-redesign/kit/still.ts`) and painted again                      | 2.0  |
+| dusk-10                                   | the second "mm~" lay on the first                                                                 | it hums clear of it                                                                                         | Both |
 
 Looked at and right as it is: feet on their line and shadows as wide as the
 body on every page; Sunbara afloat and its singed yuzu; Lumoth on the pillar;
@@ -96,6 +106,7 @@ Champions `751605dde`, bosses `b1452621f`. 71 pages.
 | ending-10                                                              | the bottle, the same                                                                 | the same                                                                                                     | Both |
 | opening-07                                                             | the order, held up, lay over Tidefin's mouth                                         | its foot is under the arm, its head in front of the scroll (`ORDER_HELD_UP`)                                 | Both |
 | ending-09                                                              | two "mm~" lay on each other                                                          | the first one drifts off to the side                                                                         | Both |
+| marsh-03                                                               | "POP" lay under a bubble in Vietnamese                                               | clear of it                                                                                                  | Both |
 | ending-18                                                              | the "Chapter 3" card was the old Inkpurr                                             | drawn from the new design (chapter 1's list)                                                                 | 2.0  |
 
 Not this list's to change:
@@ -116,7 +127,7 @@ Heads: chapter 3 `5906c080d`, champions `751605dde`, bosses `b1452621f`. 68 page
 
 | Page                                                                    | What was wrong on the new body                                                                                                           | The change                                                                                                                      | For  |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| shadow-01 to 08                                                         | Inkpurr's shadow in the lantern's light was a solid black cat: the new one is one flat shape, today's fades along its length             | half as deep (`shadowDepth`, `cast/inkpurr-rig.ts`)                                                                             | 2.0  |
+| shadow-01 to 08                                                         | Inkpurr's shadow in the lantern's light was a solid black cat: the new one is one flat shape, today's fades along its length             | half as deep as today's (`shadowDepth`, `cast/inkpurr-rig.ts`), times the 0.75 chapter 3 gives both                             | 2.0  |
 | shadow-01 to 08                                                         | a shadow that dark was measured as part of the cat, which stood smaller and off its friends' line to make up for it                      | never as solid as a body on either design; Inkpurr stands on the row's line at its own size, with no correction                 | Both |
 | opening-03, maze-03, teahouse-01, yard-01 to 03, the clue with the cats | the far copies on the wall and hedges were the old cat                                                                                   | painted from the new design (`paint/gardens-copies.ts`)                                                                         | 2.0  |
 | opening-05, row-03, roof-05 to 08, shadow-01 to 07                      | the lantern Duskveil holds, sets down and hangs up was the old one                                                                       | the new lantern, in its own palette (`paint/duskveil-lantern.ts`)                                                               | 2.0  |
@@ -173,7 +184,11 @@ Heads: chapter 6 `48c2c9985`, champions `751605dde`, bosses `f0273f3c8`. 94 page
 | square-01                                                                       | Zip was already out of the panel, its shadow left behind                                                                                               | it runs in from outside, its shadow with it                                                                                                              | Both |
 | the last page                                                                   | the "Chapter 7" card showed the old twins                                                                                                              | its shape is made from the 2.0 twins, ribbon and all                                                                                                     | 2.0  |
 | festival-04                                                                     | the chestnut stood beyond Pyranda's new paw                                                                                                            | in the paw, the arm over it                                                                                                                              | Both |
-| promise-04, 05                                                                  | the string started beside Pyranda's new paw                                                                                                            | it leaves from the paw (`STRING_HELD`)                                                                                                                   | Both |
+| grove-03                                                                        | "pff" slipped under the second bubble in Vietnamese at 852x393                                                                                         | lower, before Puff's nose                                                                                                                                | Both |
+| promise-04, 05                                                                  | the string started beside Pyranda's new paw                                                                                                            | it leaves from the paw (`STRING_HELD`)                                                                                                                   | 2.0  |
+
+The string (`STRING_HELD`) stays here until 2.0: on today's Pyranda it would start
+above the paw. The chestnut is in chapter 6's own branch already.
 
 Looked at with the new arms and left: the string leaves from behind Cindrake at
 the height of its paw (landing-10 to 12).
@@ -188,15 +203,16 @@ since its flame and tassel count in it: left so. The words describe no old body.
 
 Heads: chapter 7 `bbcb05aa3`, champions `751605dde`, bosses `f0273f3c8`. 90 pages.
 
-| Page                                                                         | What was wrong on the new body                                 | The change                                                                                                 | For |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --- |
-| listen-05                                                                    | Coilemur's head and curled tail covered Voltkit's eye          | the two stand farther apart                                                                                | 2.0 |
-| listen-03, 04, roof-02, beat-02, ring-05                                     | the curl of the tail lay over Voltkit's cheek and mouth        | Voltkit stands farther out                                                                                 | 2.0 |
-| opening-11, 14 to 16, roof-03, listen-10, marks-02, 03, yard-01, 02, beat-01 | Voltkit's longer nose lay on the tail, as if biting it         | Voltkit stands about 1 farther out; the pair still touches at the tail                                     | 2.0 |
-| yard-05, 06                                                                  | your nose lay on Voltkit's tail                                | Coilemur and Voltkit stand farther from you                                                                | 2.0 |
-| answer-01                                                                    | the two heads lay over each other in the middle strip          | Coilemur stands farther right                                                                              | 2.0 |
-| lastNote-16                                                                  | Voltkit's head was cut by the last panel's left edge           | Voltkit stands 3 farther in                                                                                | 2.0 |
-| listen-05, roof-02                                                           | the tail lay over Voltkit's nose, its mouth at the tail's edge | Voltkit is drawn in front, as on every other close page (listen-03, 04, 10, yard-02, 06, ring-05, beat-02) | 2.0 |
+| Page                                                                         | What was wrong on the new body                                 | The change                                                                                                 | For  |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---- |
+| listen-05                                                                    | Coilemur's head and curled tail covered Voltkit's eye          | the two stand farther apart                                                                                | 2.0  |
+| listen-03, 04, roof-02, beat-02, ring-05                                     | the curl of the tail lay over Voltkit's cheek and mouth        | Voltkit stands farther out                                                                                 | 2.0  |
+| opening-11, 14 to 16, roof-03, listen-10, marks-02, 03, yard-01, 02, beat-01 | Voltkit's longer nose lay on the tail, as if biting it         | Voltkit stands about 1 farther out; the pair still touches at the tail                                     | 2.0  |
+| yard-05, 06                                                                  | your nose lay on Voltkit's tail                                | Coilemur and Voltkit stand farther from you                                                                | 2.0  |
+| answer-01                                                                    | the two heads lay over each other in the middle strip          | Coilemur stands farther right                                                                              | 2.0  |
+| lastNote-16                                                                  | Voltkit's head was cut by the last panel's left edge           | Voltkit stands 3 farther in                                                                                | 2.0  |
+| listen-06                                                                    | the bubble brushed the tip of Auralynx's ear in Vietnamese     | a little to the right                                                                                      | Both |
+| listen-05, roof-02                                                           | the tail lay over Voltkit's nose, its mouth at the tail's edge | Voltkit is drawn in front, as on every other close page (listen-03, 04, 10, yard-02, 06, ring-05, beat-02) | 2.0  |
 
 Looked at and left: Voltkit upside down on the tail (opening-12, 13) and lying
 by it (roof-01); the ribbon meets the Twins' arms on every page that shows it;
