@@ -155,9 +155,9 @@ export const CHAPTER_7_ANSWER: Comic = {
             {
               who: "fizz",
               line: "story.ch7.answer.heardYou",
-              left: 3,
-              right: 48,
-              top: 8,
+              left: 0,
+              right: 62,
+              top: 3,
               at: 700,
             },
             {
