@@ -45,10 +45,11 @@ const HEAPS = [
 ] as const;
 /**
  * The Ring in this sky: the middle of its deck's near edge, and its width.
- * It is ahead all the way from the street to the yards; by the time the
- * road reaches its wall (ring-wall.ts) the wall itself stands before it.
+ * It shows from the street to the yards. The far layer moves at 0.4 of
+ * the road's pace, so it has to stand this far west to have left the view
+ * once the road is under the real Ring's wall (ring-wall.ts): never two.
  */
-const RING = { x: 1430, y: HORIZON_Y - 40, w: 220 } as const;
+const RING = { x: 1085, y: HORIZON_Y - 40, w: 220 } as const;
 const BOLTS = [
   { side: "west", seed: 34, from: [560, 30], to: [500, HORIZON_Y - 20] },
   { side: "east", seed: 23, from: [2790, 40], to: [2870, HORIZON_Y - 20] },
