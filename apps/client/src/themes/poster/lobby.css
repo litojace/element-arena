@@ -438,6 +438,28 @@
   position: relative;
   z-index: 2;
 }
+/* Alone, a champion's aura is in sight whole, its front edge too: the
+   lowest (the storm cloud under Wombolder) reaches 8.4% of the fighter's
+   frame past the frame's bottom, and the plate cut it there. So the plate
+   stands 6 px lower, its tags on PLAY's bottom line, and the fighter 6% of
+   its frame higher, in the frame's empty top band (11%); --floor lifts what
+   stands beside it as much. Nothing is smaller. */
+:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-stage {
+  bottom: var(--lobby-bottom);
+}
+:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-nameplate {
+  margin-top: 6px;
+}
+:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-party > * {
+  --lift: calc(var(--fighter-size) * 0.06);
+  --floor: calc(var(--fighter-size) * 0.0693 + var(--lift));
+}
+:root[data-ui="poster"]
+  .lobby-layer:not(.is-folded)
+  .lobby-party
+  > .lobby-fighter {
+  top: calc(-1 * var(--lift));
+}
 /* The shortest windows (320 px): a smaller plate, as the old look's 22 px
    name there, so the stage has the height its fighter needs. At 28 px a
    party's bar covered the top of a 568x320 phone's fighter, which stood at
