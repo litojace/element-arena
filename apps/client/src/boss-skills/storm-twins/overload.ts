@@ -21,7 +21,7 @@ export function drawBurst(stage: Stage, hit: Landing<{ sparks: Throw[] }>) {
   const { cast: c, age, warning, kept } = hit;
   if (!warning?.overload) return;
   const g = stage.fx.floorSolid,
-    grand = stage.fx.lavish && !stage.calm,
+    grand = stage.grand,
     hot = 1 - smooth(age / 0.5),
     out = stage.calm ? 1 : easeOut(age / 0.22);
   if (!stage.low) drawScorch(stage, c, age);

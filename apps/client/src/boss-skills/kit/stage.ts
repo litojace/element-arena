@@ -126,6 +126,10 @@ export class Stage {
   get calm() {
     return this.fx.reduced;
   }
+  /** A big attack's extras: High and Medium, and not under Reduce motion. */
+  get grand() {
+    return this.fx.lavish && !this.calm;
+  }
   /** What only sways, turns or flickers follows this: it stops when calm. */
   get sway() {
     return this.calm ? 0 : this.time;

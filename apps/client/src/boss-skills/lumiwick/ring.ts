@@ -30,8 +30,6 @@ const APART = { high: 40, low: 62 };
 const TALL = { grand: [1.6, 1.5], calm: [1.24, 0.53], low: [0.96, 0.41] };
 /** What is left of their height once the ring is wide, where they are tallest. */
 const THINNED = 0.7;
-/** High and Medium, and not under Reduce motion. */
-const grand = (stage: Stage) => stage.fx.lavish && !stage.calm;
 
 export const ringsNow = (stage: Stage): Thing[] =>
   (stage.state.raid!.flameRings ?? []).map((r) => ({
@@ -70,14 +68,10 @@ function drawWreath(
   high: number,
 ) {
   const flames = wreath(stage, r),
-    [least, more] = grand(stage)
-      ? TALL.grand
-      : stage.low
-        ? TALL.low
-        : TALL.calm,
+    [least, more] = stage.grand ? TALL.grand : stage.low ? TALL.low : TALL.calm,
     spread = spreadOf(r.radius),
-    tall = grand(stage) ? mix(1, THINNED, spread) : 1;
-  if (grand(stage)) lightWreath(stage, flames, high, spread);
+    tall = stage.grand ? mix(1, THINNED, spread) : 1;
+  if (stage.grand) lightWreath(stage, flames, high, spread);
   for (const f of flames)
     drawFlame(stage, f.x, f.y + 6, 0, {
       size: (least + more * hash(f.seed)) * f.size * high * tall,
@@ -90,7 +84,7 @@ export function ringWarning(stage: Stage, w: RaidWarning) {
   const k = stage.progress(w),
     n = stage.low ? 8 : 12,
     r = 60 + k * 25;
-  if (grand(stage)) drawBreath(stage, w.x, w.y, k);
+  if (stage.grand) drawBreath(stage, w.x, w.y, k);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU - Math.PI / 2,
       lit = smooth((k * 1.25 - i / n) / 0.16);
@@ -105,7 +99,7 @@ export function ringWarning(stage: Stage, w: RaidWarning) {
 /** The first of it: a flash of hot wax under the lantern. */
 export function drawRingStart(stage: Stage, { cast: c, age }: Landing) {
   const show = 1 - smooth(age / 0.4);
-  if (grand(stage)) drawCrown(stage, c, age);
+  if (stage.grand) drawCrown(stage, c, age);
   stage.fx.floorSolid
     .fillStyle(LANTERN.flame[2], 0.6 * show)
     .fillEllipse(c.x, c.y + FOOT, 150 + 160 * age, 90 + 100 * age);
@@ -156,7 +150,7 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
       g.lineStyle(2.4, LANTERN.flame[3], 1).strokeCircle(r.x, r.y, edge);
     }
   });
-  if (grand(stage)) drawWake(stage, { x: r.x, y: r.y, radius: R });
+  if (stage.grand) drawWake(stage, { x: r.x, y: r.y, radius: R });
   drawWreath(stage, { x: r.x, y: r.y, radius: R }, 0.55 + 0.45 * grown);
 }
 /** It has run its way: the wax goes dark and the flames sink onto it. */

@@ -145,7 +145,7 @@ export function drawRope(stage: Stage, rope: Rope) {
       SHIN * tight,
       stage.calm ? 0 : stage.time * 26 + 1,
     ),
-    grand = stage.fx.lavish && !stage.calm,
+    grand = stage.grand,
     nodes = grand ? whipped(lies, age) : lies;
   stage.fx.essential(() => band(stage, rope.points, show));
   layRope(stage, nodes, running(stage.sway), show);

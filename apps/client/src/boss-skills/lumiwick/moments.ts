@@ -66,7 +66,7 @@ function skyLanterns(low: boolean, grand: boolean) {
   );
 }
 function beaten(stage: Stage, m: Moment) {
-  const grand = stage.fx.lavish && !stage.calm;
+  const grand = stage.grand;
   for (const [i, { far: ring, after, bright }] of skyLanterns(
     stage.low,
     grand,
