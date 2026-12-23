@@ -117,7 +117,7 @@ title **Tidelotl's Bestie**. A note at a row's end names what it waits for:
   { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c2", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "pearlwater-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
-  { stars: 24, reward: { coins: 200, items: [{ id: "tidelotl-knockout", since: SINCE }] } },
+  { stars: 24, reward: { coins: 200, items: [{ id: "royal-bubble-finish", since: SINCE }] } },
 ], friends: [
   { champion: "tidefin", deed: 1, stage: "c2-t8" },
   { champion: "tidefin", deed: 2, stage: "c2-t5" },
@@ -128,7 +128,7 @@ title **Tidelotl's Bestie**. A note at a row's end names what it waits for:
 ```
 
 **Ids:** `stickers-c2` is the pack on `claude/story-stickers` (22 Dec).
-`tidelotl-knockout` still stands in until its session names it (issue #320). The
+The knockout finish, `royal-bubble-finish`, is on `claude/knockout-finishes`. The
 frame is `STORY_FRAMES.c2` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note RE, whose row is the note session's. The small Tidelotl in your den
 needs no row: it is read from the chapter's `keeper` and `finale`.
@@ -1088,7 +1088,7 @@ and panel 14a is as it is: fades on black.
 | the tea bell                                                                                                                                     | chuông giờ trà                                                                                                                         | item              | the bell that told the tide when to come                                                       |
 | Notebook pages: Notes to Self, Overdue, Things Grow, Tea Time, Pearls                                                                            | (working) Tự Nhắc Mình, Trễ Hẹn, Cây Thì Lớn, Giờ Trà, Ngọc Trai                                                                       | Notebook pages    |                                                                                                |
 | Tidelotl's Bestie                                                                                                                                | Bestie của Tidelotl                                                                                                                    | title             | settled pattern                                                                                |
-| Tidelotl's knockout finish                                                                                                                       | (working) Cú chốt kiểu Tidelotl                                                                                                        | item              | the session that builds the finishes names it; never a word for killing                        |
+| Royal Bubble                                                                                                                                     | Bong Bóng Hoàng Gia                                                                                                                    | item              | the knockout finish, as its session named it; never a word for killing                         |
 | Pearlwater (frame)                                                                                                                               | (working) Ngọc Trai                                                                                                                    | frame             |                                                                                                |
 | "Nobody Leaves" (the phase)                                                                                                                      | (working) Không Ai Bỏ Đi                                                                                                               | phase name        | not "Low Tide", the raid's first chapter's name                                                |
 | the king's bubble · the reef line                                                                                                                | bong bóng của vua · vạch rạn san hô                                                                                                    | terms             |                                                                                                |
@@ -1139,7 +1139,7 @@ From [05-rewards.md](05-rewards.md):
 | Star chest, 6 stars                     | 60        | the chapter's **comic stickers**                                                                                                                                                        |
 | Star chest, 12 stars                    | 100       | the **Pearlwater frame** (Epic)                                                                                                                                                         |
 | Star chest, 18 stars                    | 140       | 10 shards                                                                                                                                                                               |
-| Star chest, 24 stars                    | 200       | **Tidelotl's knockout finish**; the stamp turns gold                                                                                                                                    |
+| Star chest, 24 stars                    | 200       | **Royal Bubble**, Tidelotl's knockout finish; the stamp turns gold                                                                                                                      |
 | **The stage list, everything done**     | **1,000** | 900 XP, 32 shards, a title, a frame, stickers, a note, a small Keeper, a knockout finish                                                                                                |
 | The four side quests (with the region)  | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                        |
 | All eight tide pearls (with the region) | 60        | the page "Pearls"                                                                                                                                                                       |

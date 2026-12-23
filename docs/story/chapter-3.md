@@ -110,7 +110,7 @@ title **Inkpurr's Bestie**. A note at a row's end names what it waits for:
   { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c3", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "inkwell-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
-  { stars: 24, reward: { coins: 200, items: [{ id: "inkpurr-knockout", since: SINCE }] } },
+  { stars: 24, reward: { coins: 200, items: [{ id: "copycat-splat-finish", since: SINCE }] } },
 ], friends: [
   { champion: "duskveil", deed: 1, stage: "c3-t8" },
   { champion: "duskveil", deed: 2, stage: "c3-t1" },
@@ -120,7 +120,7 @@ title **Inkpurr's Bestie**. A note at a row's end names what it waits for:
 ```
 
 **Ids:** `stickers-c3` is the pack on `claude/story-stickers` (22 Dec).
-`inkpurr-knockout` still stands in until its session names it (issue #320). The
+The knockout finish, `copycat-splat-finish`, is on `claude/knockout-finishes-five`. The
 frame is `STORY_FRAMES.c3` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note MI, whose row is the note session's. The small Inkpurr in your den
 needs no row: it is read from the chapter's `keeper` and `finale`.
@@ -1005,7 +1005,7 @@ lettering that fades, and the nods are cross-fades.
 | folded lantern                                                                                                                               | đèn lồng gấp                                                                                                                   | item              |                                                                                        |
 | Notebook pages: Forty Signatures, For the Lost Ones, Topiary, Your Shadow, Lanterns                                                          | (working) Bốn Mươi Chữ Ký, Cho Người Lạc, Cây Tạo Hình, Cái Bóng Của Bạn, Đèn Lồng                                             | Notebook pages    |                                                                                        |
 | Inkpurr's Bestie                                                                                                                             | Bestie của Inkpurr                                                                                                             | title             | settled pattern                                                                        |
-| Inkpurr's knockout finish                                                                                                                    | (working) Cú chốt kiểu Inkpurr                                                                                                 | item              | the session that builds the finishes names it; never a word for killing                |
+| Copycat Splat                                                                                                                                | Mèo Nhái Bẹp Dí                                                                                                                | item              | the knockout finish, as its session named it; never a word for killing                 |
 | Inkwell (frame)                                                                                                                              | (working) Nghiên Mực                                                                                                           | frame             |                                                                                        |
 | "Lights On" (the phase)                                                                                                                      | (working) Bật Đèn                                                                                                              | phase name        |                                                                                        |
 | Hiding (Inkpurr's bar)                                                                                                                       | Đang Trốn                                                                                                                      | status            | one word on the boss bar                                                               |
@@ -1053,7 +1053,7 @@ From [05-rewards.md](05-rewards.md):
 | Star chest, 6 stars                                  | 60        | the chapter's **comic stickers**                                                                                                                                                     |
 | Star chest, 12 stars                                 | 100       | the **Inkwell frame** (Epic)                                                                                                                                                         |
 | Star chest, 18 stars                                 | 140       | 10 shards                                                                                                                                                                            |
-| Star chest, 24 stars                                 | 200       | **Inkpurr's knockout finish**; the stamp turns gold                                                                                                                                  |
+| Star chest, 24 stars                                 | 200       | **Copycat Splat**, Inkpurr's knockout finish; the stamp turns gold                                                                                                                   |
 | **The stage list, everything done**                  | **1,000** | 900 XP, 32 shards, a title, a frame, stickers, a note, a small Keeper, a knockout finish                                                                                             |
 | The four side quests (with the region)               | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                     |
 | All eight folded lanterns (with the region)          | 60        | the page "Lanterns"                                                                                                                                                                  |

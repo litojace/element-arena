@@ -118,7 +118,7 @@ title **The Twins' Bestie**. A note at a row's end names what it waits for:
   { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c7", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "coilworks-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
-  { stars: 24, reward: { coins: 200, items: [{ id: "storm-twins-knockout", since: SINCE }] } },
+  { stars: 24, reward: { coins: 200, items: [{ id: "bad-hair-day-finish", since: SINCE }] } },
 ], friends: [
   { champion: "coilemur", deed: 1, stage: "c7-t8" },
   { champion: "coilemur", deed: 2, stage: "c7-t6" },
@@ -128,7 +128,7 @@ title **The Twins' Bestie**. A note at a row's end names what it waits for:
 ```
 
 **Ids:** `stickers-c7` is the id its session has named (22 Dec); the pack follows on `claude/story-stickers`.
-`storm-twins-knockout` still stands in until its session names it (issue #320). The
+The knockout finish, `bad-hair-day-finish`, is on `claude/knockout-finishes-five`. The
 frame is `STORY_FRAMES.c7` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note TI, whose row is the note session's. The small Storm Twins, tied by their ribbon in your den
 need no row: it is read from the chapter's `keeper` and `finale`.
@@ -1072,7 +1072,7 @@ split layout (04-systems.md, section 4). Nothing else is new.
 | fuse                                                                                                           | cầu chì                                                                                                                                  | item              |                                                                                                       |
 | Notebook pages: Pairs, The Tram, Catch, Night Shift, Fuses                                                     | (working) Từng Cặp, Tàu Điện, Chụp Sét, Ca Đêm, Cầu Chì                                                                                  | Notebook pages    |                                                                                                       |
 | The Twins' Bestie                                                                                              | (working) Bestie của Song Sinh                                                                                                           | title             | the settled pattern; the twins together                                                               |
-| The Twins' knockout finish                                                                                     | (working) Cú chốt kiểu Song Sinh                                                                                                         | item              | the session that builds the finishes names it; never a word for killing                               |
+| Bad Hair Day                                                                                                   | Tóc Tai Bù Xù                                                                                                                            | item              | the knockout finish, as its session named it; never a word for killing                                |
 | Coilworks (frame)                                                                                              | (working) Cuộn Dây                                                                                                                       | frame             |                                                                                                       |
 | One Beat (the phase)                                                                                           | Cùng Một Nhịp                                                                                                                            | phase name        | 02-chapters.md's name since `9f220ac`; not "In Sync", a raid trait                                    |
 | Out of Sync (the Twins' bars)                                                                                  | Lệch Nhịp                                                                                                                                | status            | on both bars                                                                                          |
@@ -1121,7 +1121,7 @@ From [05-rewards.md](05-rewards.md):
 | Star chest, 6 stars                         | 60        | the chapter's **comic stickers**                                                                                                                                                                                            |
 | Star chest, 12 stars                        | 100       | the **Coilworks frame** (Epic)                                                                                                                                                                                              |
 | Star chest, 18 stars                        | 140       | 10 shards                                                                                                                                                                                                                   |
-| Star chest, 24 stars                        | 200       | **the Twins' knockout finish**; the stamp turns gold                                                                                                                                                                        |
+| Star chest, 24 stars                        | 200       | **Bad Hair Day**, the Twins' knockout finish; the stamp turns gold                                                                                                                                                          |
 | **The stage list, everything done**         | **1,000** | 900 XP, 32 shards, a title, a frame, stickers, a note, a small Keeper, a knockout finish                                                                                                                                    |
 | The four side quests (with the region)      | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                                                            |
 | All eight fuses (with the region)           | 60        | the page "Fuses"                                                                                                                                                                                                            |

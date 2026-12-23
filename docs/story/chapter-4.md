@@ -118,7 +118,7 @@ title **Snoozaku's Bestie**. A note at a row's end names what it waits for:
   { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c4", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "dozy-heights-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
-  { stars: 24, reward: { coins: 200, items: [{ id: "snoozaku-knockout", since: SINCE }] } },
+  { stars: 24, reward: { coins: 200, items: [{ id: "nap-time-finish", since: SINCE }] } },
 ], friends: [
   { champion: "astrabun", deed: 1, stage: "c4-t8" },
   { champion: "astrabun", deed: 2, stage: "c4-t1" },
@@ -129,7 +129,7 @@ title **Snoozaku's Bestie**. A note at a row's end names what it waits for:
 ```
 
 **Ids:** `stickers-c4` is the pack on `claude/story-stickers` (22 Dec).
-`snoozaku-knockout` still stands in until its session names it (issue #320). The
+The knockout finish, `nap-time-finish`, is on `claude/knockout-finishes-five`. The
 frame is `STORY_FRAMES.c4` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note FA, whose row is the note session's. The small Snoozaku in your den
 needs no row: it is read from the chapter's `keeper` and `finale`.
@@ -1041,7 +1041,7 @@ still.
 | nightcap star                                                                                                                                         | ngôi sao mũ ngủ                                                                                                                             | item              |                                                                                                      |
 | Notebook pages: Ship's Log, Lost Dreams, The Mallet on the Moon, The Missing Word, Nightcap Stars                                                     | (working) Nhật Ký Tàu, Những Giấc Mơ Lạc, Cây Búa Trên Mặt Trăng, Chữ Còn Thiếu, Sao Mũ Ngủ                                                 | Notebook pages    |                                                                                                      |
 | Snoozaku's Bestie                                                                                                                                     | Bestie của Snoozaku                                                                                                                         | title             | settled pattern                                                                                      |
-| Snoozaku's knockout finish                                                                                                                            | (working) Cú chốt kiểu Snoozaku                                                                                                             | item              | the session that builds the finishes names it; never a word for killing                              |
+| Nap Time                                                                                                                                              | Giờ Đi Ngủ                                                                                                                                  | item              | the knockout finish, as its session named it; never a word for killing                               |
 | Dozy Heights (frame)                                                                                                                                  | (working) Lim Dim                                                                                                                           | frame             |                                                                                                      |
 | "Its Dream" (the phase)                                                                                                                               | (working) Giấc Mơ Của Nó                                                                                                                    | phase name        |                                                                                                      |
 | Dreaming (Snoozaku's bar)                                                                                                                             | Đang Mơ                                                                                                                                     | status            | one word on the boss bar                                                                             |
@@ -1094,7 +1094,7 @@ From [05-rewards.md](05-rewards.md):
 | Star chest, 6 stars                         | 60        | the chapter's **comic stickers**                                                                                                                                                        |
 | Star chest, 12 stars                        | 100       | the **Dozy Heights frame** (Epic)                                                                                                                                                       |
 | Star chest, 18 stars                        | 140       | 10 shards                                                                                                                                                                               |
-| Star chest, 24 stars                        | 200       | **Snoozaku's knockout finish**; the stamp turns gold                                                                                                                                    |
+| Star chest, 24 stars                        | 200       | **Nap Time**, Snoozaku's knockout finish; the stamp turns gold                                                                                                                          |
 | **The stage list, everything done**         | **1,000** | 900 XP, 32 shards, a title, a frame, stickers, a note, a small Keeper, a knockout finish                                                                                                |
 | The four side quests (with the region)      | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                        |
 | All eight nightcap stars (with the region)  | 60        | the page "Nightcap Stars"                                                                                                                                                               |

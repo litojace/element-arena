@@ -110,7 +110,7 @@ title **Lumiwick's Bestie**. A note at a row's end names what it waits for:
   { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c6", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "candlewax-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
-  { stars: 24, reward: { coins: 200, items: [{ id: "lumiwick-knockout", since: SINCE }] } },
+  { stars: 24, reward: { coins: 200, items: [{ id: "lights-out-finish", since: SINCE }] } },
 ], friends: [
   { champion: "pyranda", deed: 1, stage: "c6-t8" },
   { champion: "pyranda", deed: 2, stage: "c6-t4" },
@@ -120,7 +120,7 @@ title **Lumiwick's Bestie**. A note at a row's end names what it waits for:
 ```
 
 **Ids:** `stickers-c6` is the id its session has named (22 Dec); the pack follows on `claude/story-stickers`.
-`lumiwick-knockout` still stands in until its session names it (issue #320). The
+The knockout finish, `lights-out-finish`, is on `claude/knockout-finishes-five`. The
 frame is `STORY_FRAMES.c6` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note LA, whose row is the note session's. The small Lumiwick in your den
 needs no row: it is read from the chapter's `keeper` and `finale`.
@@ -1064,7 +1064,7 @@ air. Nothing else is new.
 | lantern festival                                                                                                                           | hội thả đèn                                                                                                                                           | term              |                                                                                                   |
 | Notebook pages: The Bellows, Wishes, The Festival, Forty-Seven, Wick Charms                                                                | (working) Ống Bễ, Điều Ước, Hội Đèn, Bốn Mươi Bảy, Bùa Bấc                                                                                            | Notebook pages    |                                                                                                   |
 | Lumiwick's Bestie                                                                                                                          | Bestie của Lumiwick                                                                                                                                   | title             | settled pattern                                                                                   |
-| Lumiwick's knockout finish                                                                                                                 | (working) Cú chốt kiểu Lumiwick                                                                                                                       | item              | the session that builds the finishes names it; never a word for killing                           |
+| Lights Out                                                                                                                                 | Tắt Đèn                                                                                                                                               | item              | the knockout finish, as its session named it; never a word for killing                            |
 | Candlewax (frame)                                                                                                                          | (working) Sáp Nến                                                                                                                                     | frame             |                                                                                                   |
 | Flickering (Lumiwick's bar)                                                                                                                | Chập Chờn                                                                                                                                             | status            | one word on the boss bar                                                                          |
 | "Lumiwick lands."                                                                                                                          | "Lumiwick đáp xuống."                                                                                                                                 | stage end         | replaces "defeated!" for this stage                                                               |
@@ -1113,7 +1113,7 @@ From [05-rewards.md](05-rewards.md):
 | Star chest, 6 stars                                  | 60        | the chapter's **comic stickers**                                                                                                                                                        |
 | Star chest, 12 stars                                 | 100       | the **Candlewax frame** (Epic)                                                                                                                                                          |
 | Star chest, 18 stars                                 | 140       | 10 shards                                                                                                                                                                               |
-| Star chest, 24 stars                                 | 200       | **Lumiwick's knockout finish**; the stamp turns gold                                                                                                                                    |
+| Star chest, 24 stars                                 | 200       | **Lights Out**, Lumiwick's knockout finish; the stamp turns gold                                                                                                                        |
 | **The stage list, everything done**                  | **1,000** | 900 XP, 32 shards, a title, a frame, stickers, a note, a small Keeper, a knockout finish                                                                                                |
 | The four side quests (with the region)               | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                        |
 | All eight wick charms (with the region)              | 60        | the page "Wick Charms"                                                                                                                                                                  |

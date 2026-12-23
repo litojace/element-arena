@@ -110,7 +110,7 @@ title **Prismell's Bestie**. A note at a row's end names what it waits for:
   { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c5", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "promenade-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
-  { stars: 24, reward: { coins: 200, items: [{ id: "prismell-knockout", since: SINCE }] } },
+  { stars: 24, reward: { coins: 200, items: [{ id: "curtain-call-finish", since: SINCE }] } },
 ], friends: [
   { champion: "lumoth", deed: 1, stage: "c5-t8" },
   { champion: "lumoth", deed: 2, stage: "c5-t1" },
@@ -122,7 +122,7 @@ title **Prismell's Bestie**. A note at a row's end names what it waits for:
 ```
 
 **Ids:** `stickers-c5` is the id its session has named (22 Dec); the pack follows on `claude/story-stickers`.
-`prismell-knockout` still stands in until its session names it (issue #320). The
+The knockout finish, `curtain-call-finish`, is on `claude/knockout-finishes-five`. The
 frame is `STORY_FRAMES.c5` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note SOL, whose row is the note session's. The small Prismell in your den
 needs no row: it is read from the chapter's `keeper` and `finale`.
@@ -1080,7 +1080,7 @@ Glare wash and the gray rainbow are backdrop layers. Nothing else is new.
 | monocle                                                                                                                      | kính một mắt                                                                                                              | item              | Halcyra's polishing lens                                                                           |
 | Notebook pages: Lights Down, Night-Light, Fan Mail, The Kingfisher Pane, Rainbow Drops                                       | (working) Giờ Tắt Đèn, Đèn Ngủ, Thư Fan, Ô Kính Bói Cá, Giọt Cầu Vồng                                                     | Notebook pages    | "Lights Down" is the old bedtime hour on the Promenade                                             |
 | Prismell's Bestie                                                                                                            | Bestie của Prismell                                                                                                       | title             | settled pattern                                                                                    |
-| Prismell's knockout finish                                                                                                   | (working) Cú chốt kiểu Prismell                                                                                           | item              | the session that builds the finishes names it; never a word for killing                            |
+| Curtain Call                                                                                                                 | Hạ Màn                                                                                                                    | item              | the knockout finish, as its session named it; never a word for killing                             |
 | Promenade (frame)                                                                                                            | (working) Đại Lộ                                                                                                          | frame             |                                                                                                    |
 | Shining (Prismell's bar)                                                                                                     | Đang Chói                                                                                                                 | status            | one word on the boss bar                                                                           |
 | "Prismell dims."                                                                                                             | "Prismell dịu lại."                                                                                                       | stage end         | replaces "defeated!" for this stage                                                                |
@@ -1128,7 +1128,7 @@ From [05-rewards.md](05-rewards.md):
 | Star chest, 6 stars                       | 60        | the chapter's **comic stickers**                                                                                                                                                          |
 | Star chest, 12 stars                      | 100       | the **Promenade frame** (Epic)                                                                                                                                                            |
 | Star chest, 18 stars                      | 140       | 10 shards                                                                                                                                                                                 |
-| Star chest, 24 stars                      | 200       | **Prismell's knockout finish**; the stamp turns gold                                                                                                                                      |
+| Star chest, 24 stars                      | 200       | **Curtain Call**, Prismell's knockout finish; the stamp turns gold                                                                                                                        |
 | **The stage list, everything done**       | **1,000** | 900 XP, 32 shards, a title, a frame, stickers, a note, a small Keeper, a knockout finish                                                                                                  |
 | The four side quests (with the region)    | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                          |
 | All eight rainbow drops (with the region) | 60        | the page "Rainbow Drops"                                                                                                                                                                  |

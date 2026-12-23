@@ -403,8 +403,7 @@ whole of T5's lesson: be still.
   first said 300, and at 300 nobody lost it. The build measured 96 games a
   level: Normal bots win 85% and keep it above half in 40%; Hard ones 97%
   and 51%; the human-like bot 99% and 60%.
-- **It has no name yet.** Its bar reads "?" and the goals say "it", until the
-  Twins name it after First Tussle.
+- **It has no name yet.** Its bar shows no name, the room calls it "?" and the goals say "it", until the Twins name it after First Tussle.
   Two foes in three go for it and one for you or your allies, so a player who
   only looks after themselves loses it.
 - **It follows you**, 90 px behind, on the side away from the nearest foe.
