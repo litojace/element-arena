@@ -492,14 +492,14 @@ export const CHAPTER_7_TRAM: Comic = {
               facing: "left",
               mood: "normal",
               tilt: -7,
-              spot: { x: 57.5, bottom: 17, height: 31 },
+              spot: { x: 57.5, bottom: 18.2, height: 29.4 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 34.5, bottom: 12, height: 36 },
+              spot: { x: 34.5, bottom: 13, height: 35.1 },
             },
           ],
           bubbles: [
@@ -545,13 +545,13 @@ export const CHAPTER_7_TRAM: Comic = {
               facing: "left",
               mood: "focus",
               moods: [{ at: 1300, mood: "happy" }],
-              spot: { x: 57.5, bottom: 17, height: 31 },
+              spot: { x: 57.5, bottom: 18.2, height: 29.4 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "up",
-              spot: { x: 34.5, bottom: 12, height: 36 },
+              spot: { x: 34.5, bottom: 13, height: 35.1 },
             },
           ],
           bubbles: [
