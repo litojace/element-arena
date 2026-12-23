@@ -269,7 +269,7 @@ const lines: Lines<typeof hub> = {
   "hub.drawer.join": "加入",
   "hub.drawer.watch": "改为观战这个房间",
   "hub.drawer.botLevel": "人机难度",
-  "hub.drawer.bot": "人机对战",
+  "hub.drawer.bot": "和人机打一场",
   "hub.drawer.practice": "单人练习模式",
   "hub.drawer.inviteLogIn": "登录后加入房间 {code}，直接进入。",
   "hub.play.picking": "正在挑模式",
