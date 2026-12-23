@@ -325,4 +325,37 @@ describe("Bound Wicks", () => {
         r: 110,
       });
   });
+  it("throws fire up out of each bowl as it pops, inside its reach, but not on Low or still", () => {
+    const braziers = [
+        { x: 400, y: 300 },
+        { x: 0, y: 0 },
+        { x: 1000, y: 500 },
+      ],
+      flames = (more: object) =>
+        named(
+          draw(
+            { braziers },
+            (s) =>
+              drawSnap(s, {
+                cast: cast("bound-wicks", { radius: 110 }),
+                warning: { braziers: [0, 2] } as never,
+                age: 0.15,
+                landed: 9.9,
+                kept: {},
+              }),
+            more,
+          ).placed,
+          "flame",
+        );
+    const high = flames({});
+    for (const i of [0, 2])
+      expect(
+        high.filter(
+          (f) =>
+            Math.hypot(f.x - braziers[i].x, f.y - braziers[i].y) < 110 + 60,
+        ).length,
+      ).toBeGreaterThan(4);
+    expect(flames({ low: true })).toEqual([]);
+    expect(flames({ calm: true })).toEqual([]);
+  });
 });

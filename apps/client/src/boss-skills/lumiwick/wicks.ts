@@ -6,7 +6,7 @@ import {
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
 import type { Landing } from "../kit/landings";
-import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
+import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
 import { drawFlame, drawScraps } from "./lantern";
@@ -19,6 +19,8 @@ const SWELLS = 1.6;
 const BOWL = 34;
 /** How far the wick sags in its middle (px). */
 const SAG = 16;
+/** How many flames the backdraft throws up out of each bowl. */
+const TONGUES = 7;
 interface Point {
   x: number;
   y: number;
@@ -114,12 +116,33 @@ export function wicksWarning(stage: Stage, w: RaidWarning) {
       },
     );
 }
+/** The backdraft: fire thrown up out of the bowl and open, then sucked away. */
+function drawBackdraft(
+  stage: Stage,
+  { x, y }: Point,
+  radius: number,
+  age: number,
+  seed: number,
+) {
+  const high = smooth(age / 0.07) * (1 - smooth((age - 0.14) / 0.36)),
+    r = radius * mix(0.2, 0.62, easeOut(clamp(age / 0.3)));
+  if (high < 0.02) return;
+  for (let i = 0; i < TONGUES; i++) {
+    const a = ((i + 0.4 * hash(seed + i)) / TONGUES) * TAU;
+    drawFlame(stage, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, 0, {
+      size: (1.7 + 0.8 * hash(seed + i * 3)) * high,
+      lean: Math.cos(a) * 0.55,
+      seed: seed + i,
+    });
+  }
+  stage.glow(x, y, radius, LANTERN.flame[1], 0.55 * high, true);
+}
 export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
   const { cast: c, age, warning, kept } = hit,
     bound = boundOf(stage, warning),
     hot = 1 - smooth(age / 0.45),
     g = stage.fx.floorSolid;
-  for (const b of bound) {
+  for (const [i, b] of bound.entries()) {
     // All of its circle, at once.
     g.fillStyle(LANTERN.melt[1], 0.62 * hot).fillCircle(b.x, b.y, c.radius);
     g.fillStyle(LANTERN.melt[2], 0.7 * hot).fillCircle(
@@ -139,6 +162,7 @@ export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
         scale: 1 + 0.35 * easeOut(torn),
         alpha: 1 - torn,
       });
+    if (stage.grand) drawBackdraft(stage, b, c.radius, age, c.id + i * 20);
   }
   kept.scraps ??= bound.flatMap((b, i) =>
     thrownRound(
