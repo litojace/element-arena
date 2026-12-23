@@ -49,7 +49,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "Tuyệt chiêu nạp nhanh gấp bốn.",
 
   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",
-  "story.result.kickerFinale": "Cốt truyện · Phần kết · {stage}",
+  "story.result.kickerFinale": "Cốt truyện · Chương cuối · {stage}",
   "story.stage.main": "Màn {n}",
   "story.stage.side": "Màn phụ {n}",
   "story.stage.encore": "{stage} · Encore",
@@ -122,11 +122,11 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng hiệp bằng {n} hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ nó luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.noNoteMissed": "Không trật nốt nào",
   "story.goal.bumpBack": "Húc chào lại trong nửa giây",
-  "story.goal.landsUnder": "Để nó húc trúng trong {s} giây",
+  "story.goal.landsUnder": "Ăn một cú húc trong vòng {s} giây",
   "story.goal.championOf": "Thắng bằng {names}",
 };
 export default lines;

@@ -5,14 +5,15 @@ import type { storyFinale } from "./finale-en";
 const lines: Lines<typeof storyFinale> = {
   "story.line.finaleNoteDo": "바로 아래에 서요.",
   "story.line.finaleNoteRe": "터뜨려요. 세 번 쳐요.",
-  "story.line.finaleNoteMi": "그림자 있는 등불을 잡아요.",
+  "story.line.finaleNoteMi": "그림자 있는 등불 밑에 서요.",
   "story.line.finaleNoteFa": "아까 본 룬을 밟아요.",
   "story.line.finaleNoteSol": "빛을 받아 Lumoth에게 비춰요.",
   "story.line.finaleNoteLa": "원 안에서 버텨요. 바람을 향해 걸어요.",
   "story.line.finaleNoteTi": "리본이 제일 빛날 때 Fizz를 쳐요.",
   "story.line.finaleHid": "Cindrake: 숨었어요. 괜찮아요. 다시요. 더 살살.",
   "story.line.finaleAim": "Halcyra: 조준, 호흡, 대기… 대기… 지금!",
-  "story.line.finaleHoldStill": "Wombolder: 가만히 있어도 돼. 그게 예의야.",
+  "story.line.finaleHoldStill":
+    "Wombolder: 가만히 좀 있어 주면 안 돼? 그게 예의야.",
   "story.line.finaleTakesTwo": "Auralynx: 둘이 있어야 울려요.",
   "story.line.finaleDraw": "대련: 무승부.",
   "story.note.do": "도",
@@ -32,11 +33,11 @@ const lines: Lines<typeof storyFinale> = {
   "story.octave.bark.crackle": "…지금.",
   "story.notes.label": "여덟 개의 음",
   "story.notes.sound": "마지막 음 울리기: {note}",
-  "story.finale.kicker": "마지막 장",
+  "story.finale.kicker": "최종장",
   "story.finale.title": "여덟 번째 음",
   "story.finale.previously.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
-  "story.finale.previously.count": "키퍼 일곱이 모두 자기 음을 찾았어요.",
+  "story.finale.previously.count": "키퍼 일곱이 모두 자기 음을 되찾았어요.",
   "story.finale.previously.stillWrong": "그런데도 울림은 여전히 이상해요.",
   "story.finale.previously.answered":
     "지난 이야기: 뭔가가 대답했어요. 틀린 음은 내가 처음 출발한 곳에 있어요.",
@@ -48,7 +49,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.saidHello": "바로 여기서 너한테 처음 인사했지. 얼굴로.",
   "story.finale.roadAgain": "Terradon. 또 길 한가운데에 있네.",
   "story.finale.likeThisSpot":
-    "이 자리가 좋네. 따뜻하고, 웅웅 울리는 게 자장가 같거든.",
+    "이 자리가 좋구나. 따뜻하고, 웅웅 울리는 게 자장가 같단다.",
   "story.finale.pointsDown": "제 새싹이 이제 아래를 가리켜요.",
   "story.finale.maybeMind": "신경 쓰지 말라고 했는데… 신경 쓰는 게 좋겠어요.",
   "story.finale.hateNoise":
@@ -150,8 +151,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.iveHadIt": "…저도 겪어 봤고요.",
   "story.finale.sameNoteHigher": "나와 같은 음이구나. 더 높을 뿐.",
   "story.finale.seedToAMountain": "씨앗이 산을 움직인다는 게 이런 거란다.",
-  "story.finale.dirtInMyEye": "눈에 흙이 들어갔어.",
-  "story.finale.soHaveI": "…흥. 나도다.",
+  "story.finale.dirtInMyEye": "눈에 먼지가 들어갔어.",
+  "story.finale.soHaveI": "…흥. 나도 들어갔다.",
   "story.finale.whatDoWeCallIt": "그럼 이름은 뭐라고 할까?",
   "story.finale.cindrakeTwo": "Cindrake 2호요.",
   "story.finale.needsAnEntrance": "등장이 화려해야죠, 자기. 팡파르요. fanfare.",

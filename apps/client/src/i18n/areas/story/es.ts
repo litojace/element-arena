@@ -136,7 +136,7 @@ const lines: Lines<typeof story> = {
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
   "story.goal.noNoteMissed": "No falles ni una nota",
   "story.goal.bumpBack": "Devuelve el topetazo en medio segundo",
-  "story.goal.landsUnder": "Deja que te dé en menos de {s} s",
+  "story.goal.landsUnder": "Recibe su topetazo en menos de {s} s",
   "story.goal.championOf": "Gana con {names}",
 };
 export default lines;

@@ -125,7 +125,7 @@ const lines: Lines<typeof story> = {
   "story.goal.dodgeBorrowed": "エリートの借り技に当たらない",
   "story.goal.noNoteMissed": "音を一つも外さない",
   "story.goal.bumpBack": "0.5秒以内にこつんと返す",
-  "story.goal.landsUnder": "{s}秒以内に当てさせてあげる",
+  "story.goal.landsUnder": "{s}秒以内にその子の頭突きを受けてあげる",
   "story.goal.championOf": "{names}で勝つ",
 };
 export default lines;

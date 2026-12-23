@@ -9,6 +9,7 @@ import type { CalloutBoard } from "../../battle/ult-callout-board";
 import { calloutPlace, type CalloutStage } from "../../battle/ult-callout";
 import type { CameraView } from "../../follow-camera";
 import { setHudStyle } from "../../hud-dom";
+import { letter } from "../lettering";
 import { noteTone } from "../octave/note-colours";
 
 /** How long each shows (ms), its fades included (story-notes.css). */
@@ -91,7 +92,9 @@ export function showStoryWord(
   const lifeMs = word.lifeMs ?? STORY_WORDS[word.look].lifeMs;
   element.style.setProperty("--life", `${lifeMs}ms`);
   const text = document.createElement("b");
-  text.textContent = word.text;
+  // A line to read wraps by itself: its thin edge is a stroke (the CSS).
+  if ("line" in STORY_WORDS[word.look]) text.textContent = word.text;
+  else letter(text, word.text);
   element.append(text);
   host.append(element);
   scene.callouts.show(`story-word-${word.look}-${word.note ?? ""}`, {

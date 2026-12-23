@@ -31,6 +31,7 @@ import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
 import { layOver, washOf } from "./figure-wash";
+import { letter } from "../lettering";
 import { el, placedFigure } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import { lampNode, lampVars } from "./panel-lamp";
@@ -201,7 +202,7 @@ function sound(s: ComicSound) {
     node.classList.add(s.lingers ? "is-lingering" : "is-brief");
     node.style.setProperty("--until", `${s.until}ms`);
   }
-  node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
+  letter(node, typeof s.text === "string" ? s.text : t(s.text.line));
   node.setAttribute("aria-hidden", "true");
   return node;
 }

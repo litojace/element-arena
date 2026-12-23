@@ -5,7 +5,7 @@ import type { storyFinale } from "./finale-en";
 const lines: Lines<typeof storyFinale> = {
   "story.line.finaleNoteDo": "真下に立とう。",
   "story.line.finaleNoteRe": "割ろう。3回当てて。",
-  "story.line.finaleNoteMi": "影のあるランタンをつかまえよう。",
+  "story.line.finaleNoteMi": "影のあるランタンの下に立とう。",
   "story.line.finaleNoteFa": "さっき見たルーンを踏もう。",
   "story.line.finaleNoteSol": "光を受けて、Lumothに向けよう。",
   "story.line.finaleNoteLa": "輪の中で耐えて。風に向かって歩こう。",
@@ -88,7 +88,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.listening": "今は、聞いてくれてる。",
   "story.finale.wereWrong": "…まちがってたのは、オレたちだ。しかも、大声で。",
   "story.finale.allOfUs": "みんな、だよ。",
-  "story.finale.iWasWrong": "まちがってたのは、わたしだ。",
+  "story.finale.iWasWrong": "自分も、まちがってた。",
   "story.finale.halfRight":
     "手合わせのせいで海が揺れるって、Tidelotlが言ってた。…半分は当たりだね。",
   "story.finale.everyEcho":
@@ -113,7 +113,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.askGardener": "自分にメモを残したんじゃ。「庭師に聞け」とな。",
   "story.finale.forgotWho": "誰が庭師かは、書き忘れてしもうた。",
   "story.finale.rightPastYou":
-    "世界中の庭師に聞いて回ったのに！あなたの目の前を通りすぎてた！",
+    "世界中の庭師に聞いて回ったのに！きみの目の前を通りすぎてた！",
   "story.finale.veryPolite": "知ってるよ。みんな、とっても礼儀正しかった。",
   "story.finale.and": "それから？！",
   "story.finale.wasTheBaby": "じゃあ、やっぱりこの子だったの？",
@@ -160,7 +160,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.itsShy": "…はずかしがってる。",
   "story.finale.nobodyLook": "誰も見るでない！王の命令である！",
   "story.finale.stageFright": "あがってるのよ、ダーリン。誰にでもあることよ。",
-  "story.finale.iveHadIt": "…わたしにも、あったわ。",
+  "story.finale.iveHadIt": "…私にも、あったわ。",
   "story.finale.sameNoteHigher": "わしと同じ音じゃ。ずっと高いがの。",
   "story.finale.seedToAMountain": "種が山を動かすとは、こういうことじゃ。",
   "story.finale.dirtInMyEye": "目に土が入っちゃった。",
@@ -184,7 +184,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.sinceHello":
     "きみは、最初のあいさつの時から、ずっと鳴らしてたんだよ。",
   "story.finale.eightJets":
-    "その日の夕方。八本の噴水は、一拍もとばさなかった。",
+    "その日の夕方。八本の噴水は、一拍も止まらなかった。",
   "story.finale.sortItselfOut": "ほらね。ひとりでに直るって、言ったでしょ。",
   "story.finale.hundredYearsAgo": "おまえさんがそう言うたのは、百年前じゃ。",
   "story.finale.wasIWrong": "で、まちがってた？",

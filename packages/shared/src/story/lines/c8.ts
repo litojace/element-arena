@@ -6,7 +6,7 @@
 export const C8_LINES = {
   finaleNoteDo: "Stand under it.",
   finaleNoteRe: "Pop it. Three hits.",
-  finaleNoteMi: "Catch the one with a shadow.",
+  finaleNoteMi: "Stand under the one with a shadow.",
   finaleNoteFa: "Step on the rune you saw.",
   finaleNoteSol: "Take the light. Aim it at Lumoth.",
   finaleNoteLa: "Hold the ring. Walk into the wind.",

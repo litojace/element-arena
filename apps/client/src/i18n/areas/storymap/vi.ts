@@ -54,7 +54,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.kind.elite": "Tinh anh",
   "storymap.kind.keeper": "Thú Giữ Nốt",
   "storymap.kind.medley": "Bảy nốt nhạc",
-  "storymap.kind.first-tussle": "Trận vờn đầu tiên",
+  "storymap.kind.first-tussle": "Trận giao lưu đầu tiên",
   "storymap.play": "Chơi",
   "storymap.locked.stage": "Qua màn trước nó đã",
   "storymap.goals": "Ba ngôi sao",

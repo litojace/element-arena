@@ -5,7 +5,7 @@ import type { storyFinale } from "./finale-en";
 const lines: Lines<typeof storyFinale> = {
   "story.line.finaleNoteDo": "Đứng ngay bên dưới.",
   "story.line.finaleNoteRe": "Chọc vỡ bong bóng. Đánh ba cái.",
-  "story.line.finaleNoteMi": "Bắt cái đèn lồng có bóng đổ.",
+  "story.line.finaleNoteMi": "Đứng dưới cái đèn lồng có bóng đổ.",
   "story.line.finaleNoteFa": "Bước lên rune bạn vừa thấy.",
   "story.line.finaleNoteSol": "Đón lấy ánh sáng. Rọi về phía Lumoth.",
   "story.line.finaleNoteLa": "Đứng vững trong vòng. Đi ngược gió.",
@@ -20,7 +20,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.note.do": "ĐÔ",
   "story.note.re": "RÊ",
   "story.note.mi": "MI",
-  "story.note.fa": "FA",
+  "story.note.fa": "PHA",
   "story.note.sol": "SON",
   "story.note.la": "LA",
   "story.note.ti": "SI",
@@ -151,7 +151,8 @@ const lines: Lines<typeof storyFinale> = {
     "Một đốm sáng nhỏ, sợ bị tắt. Ta nhìn là nhận ra liền.",
   "story.finale.didntSnuff": "Tụi mình không dập tắt nốt đó.",
   "story.finale.hahGood": "…HA. Tốt.",
-  "story.finale.whereItGoes": "Bé chưa biết chỗ của mình ở đâu. Chỉ cho bé đi.",
+  "story.finale.whereItGoes":
+    "Bé chưa biết chỗ của mình ở đâu. Chỉ đường cho bé đi.",
   "story.finale.oneEach": "TẤT CẢ CÙNG CHƠI! MỖI ĐỨA MỘT NỐT!",
   "story.finale.leaveAGap": "…Rồi chừa ra một chỗ trống.",
   "story.finale.walkItThrough":

@@ -314,14 +314,13 @@
   text-align: center;
   white-space: pre;
   color: var(--paper);
-  -webkit-text-stroke: 7px var(--ink);
-  paint-order: stroke fill;
+  --edge: 3.5px;
   filter: drop-shadow(4px 4px 0 color-mix(in oklab, var(--el) 55%, var(--ink)));
   pointer-events: none;
 }
 :root[data-ui="poster"] .story-comic .sc-sound.is-soft {
   font-size: clamp(16px, 2.4vw, 22px);
-  -webkit-text-stroke-width: 5px;
+  --edge: 2.5px;
 }
 
 /* In its element's own colour: a sleeper's lilac Zs. */

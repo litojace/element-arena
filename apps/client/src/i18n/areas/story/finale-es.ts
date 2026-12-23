@@ -5,7 +5,7 @@ import type { storyFinale } from "./finale-en";
 const lines: Lines<typeof storyFinale> = {
   "story.line.finaleNoteDo": "Ponte justo debajo.",
   "story.line.finaleNoteRe": "Reviéntala. Tres golpes.",
-  "story.line.finaleNoteMi": "Atrapa el farol que tiene sombra.",
+  "story.line.finaleNoteMi": "Ponte bajo el farol que tiene sombra.",
   "story.line.finaleNoteFa": "Pisa la runa que viste.",
   "story.line.finaleNoteSol": "Toma la luz. Apúntala a Lumoth.",
   "story.line.finaleNoteLa": "Aguanta en el círculo. Camina contra el viento.",
@@ -170,7 +170,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.fanFawnFawnfare": "¡FAN! ¡FAWN! ¡FAWNFARE!",
   "story.finale.doCarries": "DO~",
   "story.finale.stoppedWincing":
-    "En todas partes, a la vez, se acabaron las muecas.",
+    "En todas partes, a la vez, todo el mundo dejó de hacer muecas.",
   "story.finale.whoseChair": "Ahhh. Conque ESA silla era para el bebé.",
   "story.finale.nobodyMove":
     "Que nadie se mueva. Se durmió en mi pie. Ahora vivo aquí.",

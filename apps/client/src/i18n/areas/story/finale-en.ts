@@ -6,7 +6,7 @@
 export const storyFinale = {
   "story.line.finaleNoteDo": "Stand under it.",
   "story.line.finaleNoteRe": "Pop it. Three hits.",
-  "story.line.finaleNoteMi": "Catch the one with a shadow.",
+  "story.line.finaleNoteMi": "Stand under the one with a shadow.",
   "story.line.finaleNoteFa": "Step on the rune you saw.",
   "story.line.finaleNoteSol": "Take the light. Aim it at Lumoth.",
   "story.line.finaleNoteLa": "Hold the ring. Walk into the wind.",

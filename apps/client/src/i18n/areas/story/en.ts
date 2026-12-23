@@ -147,6 +147,6 @@ export const story = {
   "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
   "story.goal.noNoteMissed": "Miss no note",
   "story.goal.bumpBack": "Bump back within half a second",
-  "story.goal.landsUnder": "Let it land within {s} seconds",
+  "story.goal.landsUnder": "Take its headbutt within {s} seconds",
   "story.goal.championOf": "Win as {names}",
 };
