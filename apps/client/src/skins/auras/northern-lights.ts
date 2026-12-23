@@ -41,7 +41,7 @@ const ICE = {
 const FLOE = { r: 54, thick: 5 };
 
 /** The curtain's folds: columns from one end to the other. */
-const COLUMNS = 34;
+const COLUMNS = 31;
 /** Open in front: where its left end stands, and how far round it goes. */
 const START = 0.66 * Math.PI,
   ROUND = 0.84 * TAU;
@@ -92,7 +92,7 @@ const LAYERS: [number, Tone][] = [
   [0, [0x2fe59a, 0.92]],
   [0.36, [0x25bfd2, 0.74]],
   [0.68, [0x8a62ff, 0.5]],
-  [1.12, [0xff7fd8, 0]],
+  [1.04, [0xff7fd8, 0]],
 ];
 
 /** A line along the cloth, `h` of the way up. The higher, the more it breaks
@@ -156,7 +156,7 @@ function light(g: G, cols: Column[], lavish: boolean) {
   );
 }
 
-function floe(g: G, s: AuraStage) {
+const floe = still((g, s) => {
   const // A broken edge, the same every frame.
     edge = (a: number) =>
       FLOE.r + 3.4 * hash(Math.round((a / TAU) * 15) % 15) + 1;
@@ -175,16 +175,16 @@ function floe(g: G, s: AuraStage) {
   strip(g, at(-9.8, FLOE.thick), at(-31, FLOE.thick), ICE.heart);
   // The fighter's own shadow in it.
   shape(g, at(-30.6, FLOE.thick).slice(1), ICE.dark);
-}
+});
 
 export function drawNorthernLights(s: AuraStage) {
   const cols = curtain(s);
-  still(s.back, s, "northern-lights floe", floe);
+  floe(s.back, s);
   // Its reflection: the cloth again, upside down in the ice, kept inside.
   const glow = 0.5 + 0.08 * swing(s, 4500);
   const inside = (k: number) =>
     cols
-      .filter((_, i) => i % 2 === 0)
+      .filter((_, i) => i % 3 === 0)
       .map((c) => ({
         x: mix(c.foot.x, s.x, k),
         y: mix(c.foot.y, s.y - FLOE.thick, k),

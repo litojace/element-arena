@@ -50,6 +50,16 @@ async function dressable(page: Page, stateUrl: string) {
     };
   }, stateUrl);
 }
+/** Nothing but the scene's own drawing (Graphics) from here on: the court, the
+ *  fighters and the words take most of a frame, and swing more than an aura
+ *  costs. EVERYTHING=1 leaves them in. */
+const drawingOnly = (page: Page) =>
+  page.evaluate(() => {
+    const game = (window as any).__battle;
+    for (const scene of game.scene.getScenes(true))
+      for (const child of scene.children.list)
+        if (child.type !== "Graphics") child.willRender = () => false;
+  });
 /** ms a frame over wearing nothing, each frame finished on the canvas before
  *  the next. The two alternate frame by frame: the machine's own swings, and
  *  what else differs between two pages, are in both. */
@@ -82,13 +92,16 @@ const frameTime = (page: Page, aura: string, frames: number) =>
     },
     { aura, frames },
   );
-/** The median, and how far it could be off (about two standard errors, from
- *  the middle half's width). */
+/** The mean of the middle half, and how far it could be off (about two
+ *  standard errors). A median would do, but the clock only ticks every 0.1. */
 function summary(list: number[]) {
   const by = [...list].sort((a, b) => a - b),
-    at = (k: number) => by[Math.floor(k * (by.length - 1))];
-  const wide = (at(0.75) - at(0.25)) / 1.35;
-  return { mid: at(0.5), spread: (2.5 * wide) / Math.sqrt(by.length) };
+    [from, to] = [0.25, 0.75].map((k) => Math.round(k * (by.length - 1))),
+    half = by.slice(from, to + 1);
+  return {
+    mid: half.reduce((sum, ms) => sum + ms, 0) / half.length,
+    spread: (2.4 * (by[to] - by[from])) / 1.35 / Math.sqrt(by.length),
+  };
 }
 /** The address the page loaded the match's state from: importing it again
  *  gives the same module. */
@@ -108,6 +121,7 @@ test("six fighters in the same aura", async ({ browser }) => {
     const page = await openMatch(browser, url);
     await sixFighters(page);
     await dressable(page, await stateModule(page));
+    if (!process.env.EVERYTHING) await drawingOnly(page);
     return page;
   };
   const [now, old] = await Promise.all([open(), open(OLD_URL)]);

@@ -65,24 +65,18 @@ export const swing = (s: AuraStage, ms: number, phase = 0) =>
 /** A convex shape as triangles: every other corner cut off, again and again.
  *  Fat triangles draw faster than a fan's long splinters. */
 export function cutUp(g: G, pts: Pt[]) {
-  let left = pts;
-  while (left.length > 3) {
-    const n = left.length;
-    for (let i = 0; i + 1 < n; i += 2) {
-      const [p, q, r] = [left[i], left[i + 1], left[(i + 2) % n]];
-      g.fillTriangle(p.x, p.y, q.x, q.y, r.x, r.y);
+  const cut = (p: Pt, q: Pt, r: Pt) =>
+    g.fillTriangle(p.x, p.y, q.x, q.y, r.x, r.y);
+  let n = pts.length;
+  // Most have three or four corners: nothing to thin out.
+  if (n > 4) pts = pts.slice();
+  for (; n > 4; n = Math.ceil(n / 2))
+    for (let i = 0; i < n; i += 2) {
+      if (i + 1 < n) cut(pts[i], pts[i + 1], pts[(i + 2) % n]);
+      pts[i / 2] = pts[i];
     }
-    left = left.filter((_, i) => i % 2 === 0);
-  }
-  if (left.length === 3)
-    g.fillTriangle(
-      left[0].x,
-      left[0].y,
-      left[1].x,
-      left[1].y,
-      left[2].x,
-      left[2].y,
-    );
+  if (n === 4) cut(pts[2], pts[3], pts[0]);
+  if (n > 2) cut(pts[0], pts[1], pts[2]);
 }
 /** A filled shape. It must be convex: a match never asks. */
 export function shape(g: G, pts: Pt[], color: number, alpha = 1) {
@@ -209,9 +203,9 @@ export function floorShade(s: AuraStage, r: number, alpha = 0.3) {
       },
       -0.25,
       Math.PI + 0.25,
-      14,
+      11,
     );
-  strip(s.back, at(r + 3, 2), at(r - 2, 0), SHADE, alpha * 0.85);
+  strip(s.back, at(r + 3, 2), at(r - 6, 0), SHADE, alpha * 0.85);
 }
 /** The dark floor in the hole of a ring, `r` out. */
 export const holeShade = (s: AuraStage, r: number, alpha = 0.6) =>

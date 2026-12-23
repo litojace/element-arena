@@ -40,42 +40,44 @@ function tape() {
   return { g: g as unknown as G, runs };
 }
 
-/** A few floors by a few parts; none is ever dropped. */
-const kept = new Map<string, Run[]>();
+/** Draws a part onto `g`. */
+type Part = (g: G, s: AuraStage) => void;
 
 /**
- * Draw a part that stays the same on this floor onto `g`. `name` must be its
- * own; `draw` may read nothing of the stage but the floor (`flat`).
+ * A part that stays the same: `draw` may read nothing of the stage but how
+ * flat its floor is (`flat`). Make it once, beside the drawing, not in a
+ * frame.
  */
-export function still(
-  g: G,
-  s: AuraStage,
-  name: string,
-  draw: (g: G, s: AuraStage) => void,
-) {
-  // A menu's canvas draws one or two auras, and triangles would show joints.
-  if ((g as CanvasGraphics).fillStrip) {
-    draw(g, s);
-    return;
-  }
-  const key = `${name} ${s.flat}`;
-  let runs = kept.get(key);
-  if (!runs) {
-    const { g: to, runs: made } = tape();
-    draw(to, { ...s, x: 0, y: 0, back: to, front: to });
-    kept.set(key, (runs = made));
-  }
-  const { x, y } = s;
-  for (const { color, alpha, corners: c } of runs) {
-    g.fillStyle(color, alpha);
-    for (let i = 0; i < c.length; i += 6)
-      g.fillTriangle(
-        x + c[i],
-        y + c[i + 1],
-        x + c[i + 2],
-        y + c[i + 3],
-        x + c[i + 4],
-        y + c[i + 5],
-      );
-  }
+export function still(draw: Part): Part {
+  /** By floor: a match's, the Plaza's and the menus'. */
+  const kept = new Map<number, Run[]>();
+  const runsOn = (s: AuraStage) => {
+    let runs = kept.get(s.flat);
+    if (!runs) {
+      const { g, runs: made } = tape();
+      draw(g, { ...s, x: 0, y: 0, back: g, front: g });
+      kept.set(s.flat, (runs = made));
+    }
+    return runs;
+  };
+  return (g, s) => {
+    // A menu's canvas draws one or two auras, and triangles would show joints.
+    if ((g as CanvasGraphics).fillStrip) {
+      draw(g, s);
+      return;
+    }
+    const { x, y } = s;
+    for (const { color, alpha, corners: c } of runsOn(s)) {
+      g.fillStyle(color, alpha);
+      for (let i = 0; i < c.length; i += 6)
+        g.fillTriangle(
+          x + c[i],
+          y + c[i + 1],
+          x + c[i + 2],
+          y + c[i + 3],
+          x + c[i + 4],
+          y + c[i + 5],
+        );
+    }
+  };
 }

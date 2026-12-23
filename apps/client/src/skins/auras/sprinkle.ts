@@ -101,7 +101,7 @@ const along = (
   [from, to]: readonly [number, number],
   f: Line,
   grow = 0,
-  n = 13,
+  n = 12,
 ) =>
   line(
     (a) => skin(s, a, seen(s, a, typeof f === "number" ? f : f(a)), grow),
@@ -112,16 +112,18 @@ const along = (
 
 /** The dough under the glaze. From the outer edge inward, each color beside
  *  the last. */
-function dough(g: G, s: AuraStage, { near, from, to, ink }: Half) {
+function drawDough(g: G, s: AuraStage, { near, from, to, ink }: Half) {
   const at = (f: Line, grow = 0) => along(s, [from, to], f, grow);
   strip(g, along(s, ink, -PAST, 1.7), along(s, ink, -PAST, -0.6), DOUGH.ink);
   // Its underside shows from low down only.
   if (near && s.flat < 0.5) strip(g, at(-PAST), at(UNDER), DOUGH.shade);
-  // As far up as the shortest drip leaves it bare.
-  strip(g, at(near ? UNDER : -PAST), at(27 * deg), DOUGH.base);
+  // As far up as the shortest drip leaves it bare. On the far side only a
+  // sliver of glaze shows.
+  if (near) strip(g, at(UNDER), at(27 * deg), DOUGH.base);
+  else strip(g, at(-PAST, 0.8), at(CURVE * deg, 1), GLAZE.base);
 }
 /** The glaze above its drips, and the hole's wall. */
-function top(g: G, s: AuraStage, { near, from, to, ink }: Half) {
+function drawTop(g: G, s: AuraStage, { near, from, to, ink }: Half) {
   const at = (f: Line, grow = 0) => along(s, [from, to], f, grow);
   // In steps round the dough: one band from side to side would cut straight
   // through its crown and leave a hole where the two halves meet.
@@ -142,7 +144,7 @@ function top(g: G, s: AuraStage, { near, from, to, ink }: Half) {
       (a) => skin(s, a, seen(s, a, PAST), grow * rim(a)),
       ink[0],
       ink[1],
-      13,
+      12,
     );
   strip(g, hole(1.7), hole(-0.4), DOUGH.ink);
   // Light along its crown.
@@ -151,33 +153,42 @@ function top(g: G, s: AuraStage, { near, from, to, ink }: Half) {
     : ([1.04 * Math.PI, 1.62 * Math.PI] as const);
   strip(
     g,
-    along(s, crown, 74 * deg, 1.2, 8),
-    along(s, crown, 98 * deg, 1.2, 8),
+    along(s, crown, 74 * deg, 1.2, 6),
+    along(s, crown, 98 * deg, 1.2, 6),
     GLAZE.lit,
   );
 }
 
+const floor = still((_, s) => {
+  holeShade(s, RING.r - RING.wide * 0.7);
+  floorShade(s, RING.r + RING.wide + 1, 0.4);
+});
+/** The two halves with what stays the same of each. */
+const PARTS = HALVES.map((half) => ({
+  ...half,
+  dough: still((g, s) => drawDough(g, s, half)),
+  top: still((g, s) => drawTop(g, s, half)),
+}));
+
 export function drawSprinkle(s: AuraStage) {
   const turn = turnAt(s);
-  still(s.back, s, "sprinkle floor", (_, s) => {
-    holeShade(s, RING.r - RING.wide * 0.7);
-    floorShade(s, RING.r + RING.wide + 1, 0.4);
-  });
-  for (const half of HALVES) {
-    const { near, from, to } = half,
-      g = near ? s.front : s.back;
-    still(g, s, `sprinkle dough ${near}`, (g, s) => dough(g, s, half));
-    // The drips go round with the doughnut.
-    const drips = (more: number, grow: number) =>
-      along(s, [from, to], (a) => drip(a - turn) + more * deg, grow, 20);
-    strip(g, drips(-9, 0.8), drips(2, 0.8), GLAZE.ink);
-    strip(
-      g,
-      drips(0, 1),
-      along(s, [from, to], CURVE * deg, 1, 20),
-      near ? GLAZE.shade : GLAZE.base,
-    );
-    still(g, s, `sprinkle top ${near}`, (g, s) => top(g, s, half));
+  floor(s.back, s);
+  for (const { near, from, to, dough, top } of PARTS) {
+    const g = near ? s.front : s.back;
+    dough(g, s);
+    if (near) {
+      // The drips go round with the doughnut.
+      const drips = (more: number, grow: number) =>
+        along(s, [from, to], (a) => drip(a - turn) + more * deg, grow, 20);
+      strip(g, drips(-9, 0.8), drips(2, 0.8), GLAZE.ink);
+      strip(
+        g,
+        drips(0, 1),
+        along(s, [from, to], CURVE * deg, 1, 20),
+        GLAZE.shade,
+      );
+    }
+    top(g, s);
     for (let i = 0; i < SPRINKLES; i++) {
       const a = (((i / SPRINKLES) * TAU + turn) % TAU) + (i % 2) * 0.09;
       if (Math.sin(a) > 0 === near) sprinkle(g, s, i, a);
