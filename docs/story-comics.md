@@ -302,15 +302,16 @@ sign), `text: { line: "story.ch1…" }`.
 
 A comic paints its whole cast before its first page shows, so a big crowd
 is what makes one slow. Measured on 23 Dec 2026 in one headless Chromium at
-844 × 390, from `open` to the first page, the finale's evening took 15.8 s
-and chapter 1's opening 1.2 s. Four things keep it short, and
-a chapter gets them for free:
+844 × 390, from `open` to the first page: the finale's evening, everybody and
+all the Keepers, took 15.8 s and takes 2.8 (1.8 when opened again); chapter
+1's plan A 2.8 and 0.9. Four things keep it short, and a chapter gets them
+for free:
 
 - **Parts are drawn many to an SVG** (`animation/part-sheet.ts`). Every SVG
   image a page holds is a small document, and Chromium looks after each of
   them at every task: 6 µs a task with none, 960 µs with 1,000. The finale
   loaded up to 1,000 (a head, an arm, each pair of eyes). This was nearly
-  all of it: the opening went from 9.0 to 1.5 s, the evening to 5 to 6 s.
+  all of it.
   Never load a comic's art as one SVG image a part.
 - **A figure is painted as big as its panels show it** (`painted-size.ts`),
   and a view of it nobody sees at its smallest.
