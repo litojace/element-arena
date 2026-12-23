@@ -42,6 +42,10 @@ POSTER_AT = {"victory": 1.0, "ultimate": 0.9, "entrance": 2.6}
 # poster can catch it crouched mid-move): the first action's end, where
 # every action settles back into the stance, a few frames before its last.
 THUMB_FROM_END = 6
+# How much of the picture the thumbnail leaves out on each side, and less for a
+# look too tall for that: Auralynx's ear crystals and the gem hanging below it.
+THUMB_MARGIN = 0.17
+TALL_THUMB_MARGIN = {"auralynx-goldmend": 0.15}
 
 
 def poster_at(seg: dict) -> int:
@@ -110,16 +114,18 @@ def make(name: str):
     img.mkdir(parents=True, exist_ok=True)
     still = Image.fromarray(np.clip(loop[poster_at(segments[0])], 0, 255).astype(np.uint8))
     still.save(img / f"{name}.webp", "WEBP", quality=80, method=6)
-    thumb(thumb_still(name), img / f"{name}-thumb.webp")
+    thumb(name, img / f"{name}-thumb.webp")
     kb = lambda p: p.stat().st_size // 1024
     print(f"{name}: {length} frames ({length / FPS:.2f} s), {kb(mp4)} KB")
     return mp4.stat().st_size
 
 
-def thumb(still: Image.Image, out: Path):
+def thumb(name: str, out: Path):
     """The strip's thumbnail: the fighter itself, cut closer."""
-    m = round(SIZE * 0.17)
-    still.crop((m, round(m * 0.9), SIZE - m, SIZE - round(m * 1.1))).resize(
+    m = round(SIZE * TALL_THUMB_MARGIN.get(name, THUMB_MARGIN))
+    side = SIZE - 2 * m
+    top = round(m * 0.9)
+    thumb_still(name).crop((m, top, m + side, top + side)).resize(
         (THUMB, THUMB), Image.LANCZOS
     ).save(out, "WEBP", quality=80, method=6)
 
@@ -130,7 +136,7 @@ def main():
         img = SITE / "img/skins"
         posters = [p for p in sorted(img.glob("*.webp")) if not p.stem.endswith("-thumb")]
         for p in posters:
-            thumb(thumb_still(p.stem), img / f"{p.stem}-thumb.webp")
+            thumb(p.stem, img / f"{p.stem}-thumb.webp")
         print(f"{len(posters)} thumbnails at {THUMB} px")
         return
     if not FRAMES.is_dir():
