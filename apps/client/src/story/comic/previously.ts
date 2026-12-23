@@ -34,6 +34,8 @@ export interface Recap {
   panel?: number;
   /** The words written on a thing in it stay (the royal order's). */
   written?: true;
+  /** A picture of the panel that would hang under the caption: left out. */
+  without?: string;
 }
 
 const MS = 3000;
@@ -82,7 +84,10 @@ function atRest(prop: ComicProp, written: boolean): ComicProp {
 }
 
 /** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
-function memoryOf(panel: ComicPanel, written = false): ComicPanel {
+function memoryOf(
+  panel: ComicPanel,
+  { written, without }: Pick<Recap, "written" | "without">,
+): ComicPanel {
   const { backdrop, element } = panel;
   const { to } = cameraOf(panel);
   return {
@@ -92,7 +97,10 @@ function memoryOf(panel: ComicPanel, written = false): ComicPanel {
     width: 1,
     ms: MS,
     camera: { from: to, to, ms: MS },
-    props: panel.props?.filter(lasted).map((prop) => atRest(prop, written)),
+    props: panel.props
+      ?.filter(lasted)
+      .filter((prop) => !("picture" in prop) || prop.picture !== without)
+      .map((prop) => atRest(prop, written === true)),
     actors: panel.actors.filter(stayed).map(ended),
   };
 }
@@ -109,11 +117,19 @@ export function previously(
     throw new Error(
       `previously: ${comic.id} has no panel ${recap.panel ?? 0} on a page "${page}"`,
     );
+  const { without } = recap;
+  if (
+    without &&
+    !panel.props?.some((p) => "picture" in p && p.picture === without)
+  )
+    throw new Error(
+      `previously: ${comic.id}'s page "${page}" has no picture "${without}" to leave out`,
+    );
   return {
     id: "previously",
     panels: [
       {
-        ...memoryOf(panel, recap.written),
+        ...memoryOf(panel, recap),
         caption: recap.caption,
         captionAt: CAPTION_AT,
         captionThen: recap.then?.map((line, i) => ({

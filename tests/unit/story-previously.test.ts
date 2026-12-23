@@ -118,6 +118,22 @@ describe('"Previously"', () => {
     expect(words[0].at).toBe(0);
   });
 
+  it("leaves out the one picture it is told to, and says if there is none", () => {
+    const pictures = (without?: string) =>
+      previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
+        caption,
+        without,
+      }).panels[0].props!.flatMap((p) => ("picture" in p ? [p.picture] : []));
+    const all = pictures();
+    expect(all).toContain("well-bucket");
+    expect(pictures("well-bucket")).toEqual(
+      all.filter((p) => p !== "well-bucket"),
+    );
+    expect(() => pictures("no-such-thing")).toThrow(
+      /ch1\.oneNight.*royal-order.*no-such-thing/,
+    );
+  });
+
   it("says which comic lacks the page it was asked for", () => {
     expect(() =>
       previously(CHAPTER_1_ONE_NIGHT, "nowhere", { caption }),

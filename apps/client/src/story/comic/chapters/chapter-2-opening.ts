@@ -29,6 +29,8 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
     then: ["story.ch2.before.follow"],
     cue: "water",
     written: true,
+    // It hangs from the frame's top, right where the narrator's lines are.
+    without: "well-bucket",
   }),
   {
     // Panel 1 · establishing · eye level, from the ladder's top · 7.5 s.
