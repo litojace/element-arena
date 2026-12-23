@@ -330,8 +330,8 @@ function cracked(fx: Fx, s: Standing, k: number) {
 
 const cages = drawnMemory(
   (z: Zone) => `${z.owner}:${z.id}`,
-  (z) => ({ from: z.radius, shut: false, risen: false }),
-  (scene, z, kept) => burst(scene, z, kept.from),
+  () => ({ shut: false, risen: false }),
+  burst,
 );
 
 function zone(g: G, z: Zone, progress: number, now: number) {
@@ -357,7 +357,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     kept.shut = true;
     fx.shake(110, 0.004);
   }
-  furrows(fx.floorSolid, z, kept.from, r, 1, fx.lavish);
+  furrows(fx.floorSolid, z, z.ability.radius, r, 1, fx.lavish);
   ringEdge(fx, z, r, 0.05, 1);
   crackRound(fx, z.x, z.y, r, z.color, 1, 1 - smoothstep(0.2, 0.7, t));
   const slide = whole ? 1 : now / 1300,
@@ -413,6 +413,8 @@ function chips(fx: Fx, ring: Standing[], color: number) {
 const FALLS = 1500;
 /** One piece of a broken point: one throw, one small bounce, then it lies. */
 interface Piece {
+  /** All its look depends on, for its drawing to be used again. */
+  name: string;
   s: Standing;
   x: number;
   /** The floor it comes down on. */
@@ -439,6 +441,7 @@ function brokenPieces(
         out = 30 + 52 * hash(n),
         v = (j + 0.4) / each;
       return {
+        name: `${p.i} ${j}/${each} ${r} ${z.color}`,
         s,
         x: s.x + s.lean * v,
         // Its own spot on the floor, further out than the ring.
@@ -459,7 +462,7 @@ function brokenPieces(
   }).sort((p, q) => p.floor - q.floor);
 }
 /** Where a piece is `t` seconds after the break. */
-export function pieceAt(q: Omit<Piece, "s" | "size">, t: number) {
+export function pieceAt(q: Omit<Piece, "name" | "s" | "size">, t: number) {
   const lands = (q.up + Math.sqrt(q.up ** 2 + 2 * FALLS * q.high)) / FALLS,
     // It keeps a quarter of its speed in the bounce.
     back = 0.25 * Math.max(0, FALLS * lands - q.up),
@@ -479,19 +482,43 @@ export function pieceAt(q: Omit<Piece, "s" | "size">, t: number) {
   };
 }
 
+/** Pieces of a broken point: on High, and with less drawn. */
+const EACH = { lavish: 5, plain: 2 };
+/**
+ * What lies still after a break, each drawn once and used again by every
+ * later one: room for four cages' colours on High.
+ */
+const lying = new StillDrawings<string>(4 * (POINTS * EACH.lavish + 1));
+
+/** Closer than this to closed (px), it has closed: a few of the last steps. */
+const NEARLY = 8;
+/**
+ * How wide the ring is as it breaks. The last of it that is drawn is closed
+ * but for a rounding error, or a step short of it: closed, all breaks are alike.
+ */
+function brokenRing({ radius, ability }: Zone) {
+  const closed = ability.cage?.shrinkTo ?? radius;
+  return radius - closed < NEARLY ? closed : radius;
+}
+
 /** Over: every point breaks, all at once. */
-function burst(scene: Phaser.Scene, z: Zone, from: number) {
+function burst(scene: Phaser.Scene, z: Zone) {
   const fx = fxFor(scene),
-    { x, y, radius: r, color } = z,
+    { x, y, color } = z,
+    from = z.ability.radius,
+    r = brokenRing(z),
     seconds = fx.reduced ? 0.35 : 1.3,
-    pieces = brokenPieces({ x, y, color }, r, fx.lavish ? 5 : 2),
-    /** What lies still, each drawn once: from then on it only goes. */
-    lying = new StillDrawings<Piece | "furrows">(pieces.length + 1);
+    pieces = brokenPieces(
+      { x, y, color },
+      r,
+      fx.lavish ? EACH.lavish : EACH.plain,
+    ),
+    ploughed = `furrows ${from} ${r} ${fx.lavish}`;
   fx.shake(140, 0.004);
   shotOn(scene)(seconds * 1000, (k) => {
     const t = k * seconds,
       fade = 1 - smoothstep(seconds * 0.72, seconds, t);
-    lying.put(fx.floorSolid, "furrows", x, y, fade, (g, alpha) =>
+    lying.put(fx.floorSolid, ploughed, x, y, fade, (g, alpha) =>
       furrows(g, HERE, from, r, alpha, fx.lavish),
     );
     if (fx.reduced) {
@@ -509,7 +536,7 @@ function burst(scene: Phaser.Scene, z: Zone, from: number) {
       if (t < at.lies)
         crystalShard(g, at.x, middle, q.size, at.turn, q.s.tones, fade);
       else
-        lying.put(g, q, at.x, middle, fade, (g, alpha) =>
+        lying.put(g, q.name, at.x, middle, fade, (g, alpha) =>
           crystalShard(g, 0, 0, q.size, q.rest, q.s.tones, alpha),
         );
     }
