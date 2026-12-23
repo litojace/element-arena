@@ -423,14 +423,8 @@ const thePhoto: ComicPanel = {
     caught("madameSunny", 66.5, 22.8, 31),
     caught("waltz", 75.5, 22.8, 28),
     caught("trinket", 23, 22.8, 25),
-    // Late: still coming in at the edge.
-    caught("halcyra", 93.5, 28.7, 40, {
-      on: "the air",
-      pose: "run",
-      facing: "left",
-      mood: "normal",
-      floats: 5,
-    }),
+    // Late: only just made it in, at the edge.
+    caught("halcyra", 93.5, 22.8, 37, { facing: "left", mood: "normal" }),
     caught("sunbara", 39.5, 18.4, 28, { pose: "sit" }),
     caught("flash", 60, 18.4, 23),
     caught("you", 50, 18.4, 27),
