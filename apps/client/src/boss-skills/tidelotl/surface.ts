@@ -12,6 +12,7 @@ import {
   drawPearls,
   foamRing,
   momentOf,
+  onIsland,
   shadowBelow,
   throwPearls,
 } from "./water";
@@ -43,9 +44,7 @@ export function drawSurfacing(stage: Stage, hit: Landing<Risen>) {
     left = leftOf(age, clearsAt(hit, stage.state)),
     seed = cast.id * 17,
     { fx, low } = stage,
-    dry = (stage.state.raid!.islands ?? []).some(
-      (i) => !i.sunk && !i.gone && Math.hypot(x - i.x, y - i.y) < i.radius,
-    ),
+    dry = onIsland(stage, x, y),
     u = age / STANDS,
     n = MOMENTS.length,
     { until, tall } = low ? FEW : { until: 1, tall: 1 };

@@ -29,6 +29,8 @@ export interface Flat {
   boxes: { x: number; y: number; w: number; h: number }[];
   /** Lines round, if asked for. */
   rings?: { x: number; y: number; r: number }[];
+  /** Curves, if asked for. */
+  arcs?: { x: number; y: number; r: number }[];
   triangles?: { x: number; y: number }[][];
   /** Filled shapes, if asked for. */
   shapes?: { x: number; y: number }[][];
@@ -60,6 +62,7 @@ export function pictured(
         flat.circles.push({ x, y, r }),
       strokeCircle: (x: number, y: number, r: number) =>
         flat.rings?.push({ x, y, r }),
+      arc: (x: number, y: number, r: number) => flat.arcs?.push({ x, y, r }),
       fillRect: (x: number, y: number, w: number, h: number) =>
         flat.boxes.push({ x, y, w, h }),
       fillTriangle: (...[ax, ay, bx, by, cx, cy]: number[]) =>

@@ -9,7 +9,7 @@ import { closeIn } from "../kit/edges";
 import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Landing } from "../kit/landings";
 import { type Stage, UNDER_PIECES } from "../kit/stage";
-import { streaks } from "./water";
+import { onIsland, streaks } from "./water";
 import { COURT } from "./wave";
 
 /** How long the water takes to come in (s). */
@@ -75,31 +75,37 @@ export function drawTide(stage: Stage) {
     },
     1.7,
   );
-  // Little waves between them, no two alike: small ones most, a few big.
-  streaks(
-    stage,
-    stage.low ? 12 : 34,
-    0.9 * smooth((floodUntil - stage.time) / 0.5),
-    (i, life, round) => {
-      const at = anywhere(stage, i + 40, round),
-        s = i * 13 + round * 7,
-        long = LITTLE[Math.floor(hash(s) ** 1.8 * LITTLE.length)],
-        x = at.x + life * 60;
-      return wet(x, at.y)
-        ? {
-            x,
-            y: at.y,
-            way: Math.PI + 0.3 * (hash(s + 1) - 0.5),
-            long,
-            bend: long * 0.17,
-          }
-        : undefined;
-    },
-    2.3,
-  );
+  wavelets(stage, smooth((floodUntil - stage.time) / 0.5));
 }
-/** How long the little waves on it are (px). */
-const LITTLE = [34, 52, 78];
+/** The little waves on it: how wide each may be (px), small ones most. */
+const CRESTS = [9, 9, 13, 13, 19],
+  /** One to a patch of water this big (px), and how many patches have none. */
+  PATCH = 118,
+  CALM = 0.38;
+/** Small crests scattered over the water, that swell, drift and are gone. */
+function wavelets(stage: Stage, show: number) {
+  const g = stage.fx.floorSolid,
+    // It comes in with the water itself.
+    alpha = 0.62 * show * smooth(highTideRise(stage.state.raid!, stage.time));
+  for (let i = 0; i * PATCH < 1600; i++)
+    for (let j = 0; j * PATCH < 900; j++) {
+      const own = i * 31 + j * 57,
+        at = stage.sway / 2.6 + hash(own),
+        life = at % 1,
+        s = own + Math.floor(at) * 13;
+      if (hash(s + 1) < (stage.low ? CALM + 0.25 : CALM)) continue;
+      const r = CRESTS[Math.floor(hash(s + 2) * CRESTS.length)],
+        x = (i + hash(s + 3)) * PATCH + 26 * life,
+        y = (j + hash(s + 4)) * PATCH,
+        lean = 0.35 * (hash(s + 5) - 0.5);
+      if (!wet(x - r, y) || !wet(x + r, y) || !stage.sees(x, y, r, r)) continue;
+      if (onIsland(stage, x, y, r + 14)) continue;
+      g.lineStyle(1.6 + r * 0.07, 0xf2ffff, alpha * Math.sin(life * Math.PI))
+        .beginPath()
+        .arc(x, y, r, Math.PI * (1.17 + lean), Math.PI * (1.83 + lean), false)
+        .strokePath();
+    }
+}
 /** A length of the water's edge as painted (px), and how far it spreads. */
 const SHORE = { long: 320, deep: 68 };
 

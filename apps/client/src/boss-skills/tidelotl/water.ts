@@ -51,6 +51,12 @@ export function foamRing(
         .fillCircle(px, py, size);
   }
 }
+/** Whether a dry island lies within `about` px of a place. */
+export const onIsland = (stage: Stage, x: number, y: number, about = 0) =>
+  (stage.state.raid!.islands ?? []).some(
+    (i) =>
+      !i.sunk && !i.gone && Math.hypot(x - i.x, y - i.y) < i.radius + about,
+  );
 /** How far up the screen a px of height goes, as in the painted pictures. */
 export const RISE = 0.86;
 /** Drops thrown up off something: they fall and are gone. */

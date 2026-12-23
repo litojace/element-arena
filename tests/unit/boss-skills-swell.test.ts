@@ -11,7 +11,10 @@ import {
   drawSweep,
   SWEEP_LIFE,
 } from "../../apps/client/src/boss-skills/tidelotl/sweep";
-import { drawFlood } from "../../apps/client/src/boss-skills/tidelotl/tide";
+import {
+  drawFlood,
+  drawTide,
+} from "../../apps/client/src/boss-skills/tidelotl/tide";
 import { highTideSeconds } from "../../packages/shared/src/raid";
 import { cast, type Flat, pictured } from "./boss-skills-stage";
 
@@ -160,5 +163,40 @@ describe("High Tide's edge of foam", () => {
     // All in when the server says so: it goes no further after.
     expect(edge(undefined, 0.6)).toEqual(edge(undefined, 0.9));
     expect(edge(undefined, 0.3)).not.toEqual(edge(undefined, 0.6));
+  });
+});
+
+describe("the little waves on High Tide", () => {
+  const isle = { x: 500, y: 300, radius: 90 };
+  const crests = (time: number, low = false) => {
+    const flat: Flat = { circles: [], boxes: [], arcs: [] };
+    pictured(
+      low,
+      {
+        boss: "tidewyrm",
+        flat,
+        time,
+        raid: { seed: 1, floodUntil: 13, islands: [isle] },
+      },
+      drawTide,
+    );
+    return flat.arcs!;
+  };
+  it("are scattered, of several sizes, and never a grid", () => {
+    const all = crests(11);
+    expect(all.length).toBeGreaterThan(30);
+    expect(new Set(all.map((c) => c.r)).size).toBeGreaterThanOrEqual(3);
+    // In a grid whole rows share a height.
+    expect(new Set(all.map((c) => Math.round(c.y))).size).toBeGreaterThan(
+      all.length * 0.8,
+    );
+    expect(crests(11, true).length).toBeLessThan(all.length);
+  });
+  it("leave a dry island's sand alone", () => {
+    for (const time of [9, 10, 11, 12])
+      for (const c of crests(time))
+        expect(Math.hypot(c.x - isle.x, c.y - isle.y) - c.r).toBeGreaterThan(
+          isle.radius,
+        );
   });
 });
