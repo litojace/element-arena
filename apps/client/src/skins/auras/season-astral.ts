@@ -129,7 +129,7 @@ const SIX = circle(6);
 function pony(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
-    k = mix(1.12, 0.87, near) * passerSize(s),
+    k = mix(1.24, 0.92, near) * passerSize(s) ** 1.4,
     // Each rides up and down in its own time.
     up = mix(10, 6.5, near) + 3.2 * swing(s, 3000, i / 3),
     on = standAt(s, a, 43, FLOOR.thick + up * k, k),

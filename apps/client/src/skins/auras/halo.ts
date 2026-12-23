@@ -55,8 +55,8 @@ const CUTS: Matter[] = (
 const BANDS = [0xff8f8a, 0xffbe6e, 0xffe983, 0x8ceab2, 0x7ccfff, 0xa9a4ff];
 const TRAIL = {
   /** Its middle line, how wide, and how far it reaches behind the snail. */
-  r: 52,
-  wide: 16,
+  r: 53,
+  wide: 18,
   long: 0.86 * TAU,
   steps: 26,
 };
@@ -187,7 +187,7 @@ function head(g: G, on: Stand, k: number, facing: number) {
 function snail(s: AuraStage, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
-    k = mix(1.14, 0.96, near) * passerSize(s),
+    k = mix(1.3, 1.22, near) * passerSize(s) ** 1.6,
     // It draws itself up and lies down again as it slides.
     on = standAt(s, a, TRAIL.r, 1 + 0.4 * swing(s, 1800), k),
     // Which way it goes on the screen, and whether away from the camera: its

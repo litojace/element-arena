@@ -40,7 +40,9 @@ const GOLD = {
   gleam: 0xfffbe0,
 };
 const FIRE = { core: 0xfffbe2, mid: 0xffd45a, edge: 0xff8a2a };
-const BLUSH = 0xff9a5c;
+const BLUSH = 0xff9a5c,
+  /** The babies are paler than the big one, to stand out on it. */
+  LEMON = 0xffe272;
 const EYE = circle(6).map(({ x, y }): Corner => [x, y]);
 const DISC = { r: 42, thick: 5 };
 /** Its rays: fat tongues of flame, long and short in turn, that all curl the
@@ -146,11 +148,11 @@ const babyRays = (grow: number, turn: number): Corner[][] =>
 function baby(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
-    r = mix(11.5, 9.5 * passerSize(s), near),
+    r = mix(13, 11 * passerSize(s) ** 1.5, near),
     p = spot(
       s,
       a,
-      48.5,
+      46.5,
       mix(35, 17 * passerSize(s), near) + 2.4 * swing(s, 3600, i / 3),
     ),
     sway = 0.16 * swing(s, 5200, i / 3),
@@ -162,7 +164,7 @@ function baby(s: AuraStage, i: number, a: number) {
   for (const ray of babyRays(0, sway)) part(ray, FIRE.edge);
   part(DISK, GOLD.shade);
   // Lit from above: the light sits high on its face.
-  shape(g, put({ x: p.x, y: p.y - r * 0.09 }, DISK, r * 0.9), GOLD.base);
+  shape(g, put({ x: p.x, y: p.y - r * 0.09 }, DISK, r * 0.9), LEMON);
   shape(
     g,
     put({ x: p.x - r * 0.2, y: p.y - r * 0.44 }, DISK, r * 0.36, r * 0.46),
