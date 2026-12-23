@@ -48,7 +48,9 @@ export const SWITCHYARD_BACKDROPS = {
     },
     ground: "painted",
     light: "late",
-    sun: "left",
+    // It stands in the picture, at 42 across: to the right of Superpup, the
+    // only one whose shade isn't painted (chapter-7-yard.ts).
+    sun: "right",
   },
   /** Past the far gate: the Ring's great stair, dark, and the last lever. */
   "yard-gate": {

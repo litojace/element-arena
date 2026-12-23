@@ -14,7 +14,8 @@
  *   coils' feet at 27, the barrier's foot at 32. The Twins float over it.
  * - south stair: the deck is open from 20 to 31 only, x 1.07; below 20 is its
  *   upright front. One row, at 24: nearer, the camera comes closer. Its chair
- *   stands at 25. Tread n of the stair is from 20 - 3.6 n to 32 - 3.6 n.
+ *   stands at 25. Tread n of the stair is from 20 - 3.6 n to 32 - 3.6 n. The sun
+ *   is low on the right (the east): every shade falls to the left.
  */
 import { RING_CAP } from "../scenery/ring-cap";
 import type { Backdrop } from "./backdrop";
@@ -99,7 +100,8 @@ export const CONDUCTOR_RING_BACKDROPS = {
       far: [{ picture: "ring-south-soft" }],
       mid: [{ picture: "ring-deck-close" }],
     },
-    ground: "none",
+    ground: "painted",
+    sun: "right",
   },
   /** The south stair at dawn, the long road beyond it. */
   "ring-stair": {
@@ -109,5 +111,6 @@ export const CONDUCTOR_RING_BACKDROPS = {
       near: [{ picture: "ring-cap", box: RING_CAP }],
     },
     ground: "painted",
+    sun: "right",
   },
 } satisfies Record<string, Backdrop>;

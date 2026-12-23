@@ -192,12 +192,9 @@ export const CHAPTER_7_YARD: Comic = {
             { at: 1900, cue: "static", volume: 0.5 },
           ],
           props: [
+            { picture: "fizz-shade", spot: { x: 51.4, bottom: 0, height: 18 } },
             {
-              picture: "twin-shade-left",
-              spot: { x: 44.5, bottom: 0, height: 18 },
-            },
-            {
-              picture: "twin-shade-right",
+              picture: "crackle-shade",
               spot: { x: 75.5, bottom: 0, height: 18 },
             },
             {
@@ -219,7 +216,7 @@ export const CHAPTER_7_YARD: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              floats: 4,
+              noShadow: true,
               grips: 1,
               spot: { x: 48, bottom: 18, height: 30 },
             },
@@ -228,7 +225,7 @@ export const CHAPTER_7_YARD: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              floats: 4,
+              noShadow: true,
               grips: -1,
               spot: { x: 72, bottom: 18, height: 30 },
             },

@@ -225,19 +225,16 @@ const TWIN_SHADE = { w: 560, h: 260 } as const;
 
 /**
  * A Storm Twin's shade: a dome and its trailing arms, laid down toward the
- * eye and to the side the yard's own fall on, left or right of the sun. It
- * floats, so its shade starts a little away from it, softest at its far end.
+ * eye and away from the sun: `lean` to the right for each step down, more
+ * the farther right of the sun it plays. It floats, so its shade starts a
+ * little away from it, softest at its far end.
  */
-const twinShade = (side: 1 | -1) => (c: Ctx) => {
+const twinShade = (lean: number) => (c: Ctx) => {
   c.save();
-  if (side < 0) {
-    c.translate(TWIN_SHADE.w, 0);
-    c.scale(-1, 1);
-  }
   c.filter = "blur(9px)";
   c.fillStyle = css(SHADE.col);
   // Down the picture is toward the eye; every row slides to the right.
-  c.transform(1, 0, 0.95, 1, 20, 34);
+  c.transform(1, 0, lean, 1, 20, 34);
   c.beginPath();
   c.ellipse(140, 118, 96, 70, 0, 0, Math.PI * 2);
   c.fill();
@@ -264,7 +261,8 @@ export const MAGNET_YARD_EVENING_SET = {
   pictures: {
     "coilworks-evening": layer(eveningSky, { opaque: true }),
     "magnet-yard-evening": layer(eveningYard),
-    "twin-shade-left": piece(TWIN_SHADE.w, TWIN_SHADE.h, twinShade(-1)),
-    "twin-shade-right": piece(TWIN_SHADE.w, TWIN_SHADE.h, twinShade(1)),
+    // Fizz's, almost in front of the sun, and Crackle's, well to its right.
+    "fizz-shade": piece(TWIN_SHADE.w, TWIN_SHADE.h, twinShade(0.25)),
+    "crackle-shade": piece(TWIN_SHADE.w, TWIN_SHADE.h, twinShade(0.95)),
   },
 } satisfies ScenerySet;
