@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _same_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
-| caption | _same_ | 五人は、元の音に戻った。 | _same_ | 키퍼 다섯이 자기 음을 찾았어요. |
+| caption | _same_ | 五人は、元の音に戻った。 | 키퍼 다섯이 자기 음을 찾았어요. | 키퍼 다섯이 자기 음을 되찾았어요. |
 | caption | _same_ | どこかに、まちがった音が隠れている。みんなで追っている。 | _same_ | 어딘가에 틀린 음이 숨어 있어요. 다들 그걸 쫓고 있어요. |
 
 ### Opening · Previously, page 2
@@ -69,7 +69,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Auntie Ladle | _same_ | 上への道はひとつだけ。それがろうでふさがってて。炉が冷たいと溶けないの。 | _same_ | 올라가는 길은 하나뿐인데 촛농에 막혔어요. 화덕이 식어 있으면 안 녹아요. |
+| Auntie Ladle | 上への道はひとつだけ。それがろうでふさがってて。炉が冷たいと溶けないの。 | 上への道はひとつだけ。今はロウでふさがってるの。炉が冷たいと溶けなくてね。 | _same_ | 올라가는 길은 하나뿐인데 촛농에 막혔어요. 화덕이 식어 있으면 안 녹아요. |
 | Cindrake | _same_ | 空とけんかしてくる。 | _same_ | 저 하늘이랑 한판 붙을 거예요. |
 | Cindrake | _same_ | でもその前に、村でいちばん勇気のあるしっぽを紹介するよ。 | _same_ | 그 전에, 마을에서 제일 용감한 꼬리부터 소개할게요. |
 
@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | しかもエコーがふたり遊んでる。ほら、手合わせのあとに残る分身。 | _same_ | 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 분신 있잖아요. |
+| Cindrake | しかもエコーがふたり遊んでる。ほら、手合わせのあとに残る分身。 | しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るコピー。 | 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 분신 있잖아요. | 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 복제본 있잖아요. |
 | Cindrake | _same_ | 追い出すの、手伝って。そのあと空に文句を言ってやる。 | _same_ | 쫓아내는 것 좀 도와줘요. 그다음엔 하늘에 대고 소리칠 거예요. |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -239,7 +239,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | ろうが！溶けてる！道が開いた！ | _same_ | 촛농이 녹아요! 길이 열렸어요! |
+| Cindrake | ろうが！溶けてる！道が開いた！ | ロウが！溶けてる！道が開いた！ | _same_ | 촛농이 녹아요! 길이 열렸어요! |
 
 ### After stage T4 · Tail-Carry · The way up, open; and who goes first
 
@@ -296,7 +296,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | 古い火の輪 | _same_ | 옛 모닥불 터 |
+| title | 古い火の輪 | 古いかがり火の輪 | _same_ | 옛 모닥불 터 |
 | Pyranda | _same_ | お祭りの火は、ここで灯すの。Lumiwickは、いつも下りてきてくれた。 | _same_ | 축제 불은 여기서 피워요. 그때마다 Lumiwick이 꼭 내려왔어요. |
 | Pyranda | _same_ | 小さかったわたしたちの隣に座って、世界の話をしてくれたの。 | _same_ | 꼬마였던 우리 옆에 앉아서 세상 얘기를 들려줬어요. |
 
@@ -322,7 +322,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | そこに長く立ってれば、残りのろうが溶ける。ただし、一人用。 | _same_ | 거기 오래 서 있으면 남은 촛농이 다 녹아요. 그런데 한 명만 돼요. |
+| Cindrake | そこに長く立ってれば、残りのろうが溶ける。ただし、一人用。 | そこに長く立ってれば、残りのロウが溶ける。ただし、一人用。 | _same_ | 거기 오래 서 있으면 남은 촛농이 다 녹아요. 그런데 한 명만 돼요. |
 
 ### Before stage T5 · The Old Fire Ring · Two who like a glow drift in; and one who would rather not
 
@@ -334,7 +334,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | 9秒 | _same_ | 구 초 |
+| title | _same_ | 9秒 | 구 초 | 9초 |
 | Pyranda | _same_ | ここに、ひとりで立ってたの？わ、わたしもやってみる。いち。に… | _same_ | 여기 혼자 서 있었어요? 저, 저도 해 볼게요. 하나. 둘… |
 | Pyranda | _same_ | …きゅう。きゅ、9秒できた。1秒も好きじゃなかった。 | _same_ | …아홉. 아, 아홉까지 했어요. 1초도 안 빼고 다 싫었어요. |
 
@@ -530,7 +530,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Lumiwick | _same_ | きみは一度も「消す」って言わなかった。ちゃんと気づいてたよ。 | _same_ | 끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요. |
+| Lumiwick | _same_ | きみは一度も「消す」って言わなかった。ちゃんと気づいてたよ。 | 끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요. | 그쪽은 끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요. |
 | Lumiwick | _same_ | だから、これはきみにだけ教える。 | _same_ | 그러니까 이건 그쪽한테만 말할게요. |
 | Lumiwick | _same_ | …きみが旅を始めた場所の、すぐ下。 | _same_ | …그쪽이 처음 출발한 곳, 바로 그 아래예요. |
 
@@ -588,7 +588,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 「ラ」のキーパーが元の音に戻った。これで六人。残りは一人。 | _same_ | “라”의 키퍼가 자기 음을 찾았어요. 이제 여섯. 하나가 남았어요. |
+| caption | _same_ | 「ラ」のキーパーが元の音に戻った。これで六人。残りは一人。 | “라”의 키퍼가 자기 음을 찾았어요. 이제 여섯. 하나가 남았어요. | “라”의 키퍼가 자기 음을 되찾았어요. 이제 여섯. 하나가 남았어요. |
 
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 
@@ -637,7 +637,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | ごめんね、ごめんね | _same_ | 미안해요, 미안해요 |
 | name | _same_ | 火の粉の雨 | _same_ | 불씨 비 |
 | name | _same_ | 火の粉を家まで | _same_ | 불씨를 집으로 |
-| name | _same_ | お祭りの火の輪 | _same_ | 축제 모닥불 터 |
+| name | お祭りの火の輪 | かがり火の輪 | _same_ | 축제 모닥불 터 |
 | name | _same_ | 階段の残り火ダイブ | _same_ | 계단 앞 불씨 급강하 |
 | name | _same_ | おりておいで | _same_ | 내려와요 |
 | name | _same_ | まだ届かない願い | _same_ | 보내지 못한 소원 |
@@ -650,7 +650,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | 手合わせでPyrandaにごあいさつ。もう、あやまってる。 | _same_ | Pyranda와 대련으로 인사해요. 벌써 미안하대요. |
 | card | _same_ | 火の粉の雨の中で、エコーがふたり遊んでる。どいてもらおう。 | _same_ | 에코 둘이 불씨 비 속에서 놀고 있어요. 비켜 달라고 해요. |
 | card | _same_ | 冷えた炉に、火の粉を五つ運ぼう。エコーもほしがってる。 | _same_ | 식은 화덕에 불씨 다섯 개를 날라요. 에코도 탐내고 있어요. |
-| card | _same_ | ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。 | _same_ | 촛농이 녹을 때까지 따뜻한 자리를 지켜요. 한 명만 돼요. |
+| card | ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。 | ロウが溶けるまで、あったかい場所を守ろう。ただし、一人用。 | _same_ | 촛농이 녹을 때까지 따뜻한 자리를 지켜요. 한 명만 돼요. |
 | card | _same_ | Cindrakeのエコーが階段をふさいでる。急降下も覚えた。 | _same_ | Cindrake의 에코가 계단을 막고 있어요. 급강하까지 배웠어요. |
 | card | _same_ | かがり火を灯して、Lumiwickが下りられる暖かい場所を作ろう。 | _same_ | 화로에 불을 붙여 Lumiwick이 내려앉을 따뜻한 자리를 만들어요. |
 | card | _same_ | Mapleおばあちゃんと願いを下ろそう。光にエコーが寄ってくる。 | _same_ | Maple 할머니를 도와 소원을 내려요. 에코는 빛을 좋아해요. |

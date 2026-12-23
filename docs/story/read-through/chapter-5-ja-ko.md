@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _same_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
-| caption | _same_ | 四人は、元の音に戻った。 | _same_ | 키퍼 넷이 자기 음을 찾았어요. |
+| caption | _same_ | 四人は、元の音に戻った。 | 키퍼 넷이 자기 음을 찾았어요. | 키퍼 넷이 자기 음을 되찾았어요. |
 | caption | _same_ | でも、どこかに、まちがった音が隠れている。みんなで見つけに行く。 | _same_ | 그런데 어딘가에 틀린 음이 숨어 있어요. 우리가 찾아낼 거예요. |
 
 ### Opening · before stage T1 · previously
@@ -113,7 +113,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Lumoth | _same_ | エコーだ！前の手合わせが残した分身。光るものが大好きなの。 | _same_ | 에코다! 예전 대련이 남긴 분신이에요. 빛나는 건 다 좋아해요. |
+| Lumoth | エコーだ！前の手合わせが残した分身。光るものが大好きなの。 | エコーだ！前の手合わせが残したコピー。光るものが大好きなの。 | 에코다! 예전 대련이 남긴 분신이에요. 빛나는 건 다 좋아해요. | 에코다! 예전 대련이 남긴 복제본이에요. 빛나는 건 다 좋아해요. |
 | Lumoth | _same_ | しかも、まん中に誰か浮いてる。起こしたほうがいい？ | _same_ | 근데 한가운데 누가 떠 있어요. 깨워야 할까요? |
 
 ### Dojo · after stage T1 · not-worried
@@ -172,9 +172,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Madame Sunny | _same_ | しーっ、いい子ね。その話はしないの。 | _same_ | 쉿, 꽃잎아. 그 얘기는 안 하는 거예요. |
+| Madame Sunny | _same_ | しーっ、いい子ね。その話はしないの。 | 쉿, 꽃잎아. 그 얘기는 안 하는 거예요. | 쉿, 우리 꽃잎. 그 얘기는 안 하는 거예요. |
 | Waltz | _same_ | でも、光を弱めないわけは誰も知らないって、言ってたよね。 | _same_ | Prismell이 왜 빛을 안 줄이는지 아무도 모른다면서요. |
-| Madame Sunny | _same_ | …誰も、本人に聞かなかったのよ。 | _same_ | …아무도 Prismell한테 안 물어봤거든요, 꽃잎아. |
+| Madame Sunny | _same_ | …誰も、本人に聞かなかったのよ。 | …아무도 Prismell한테 안 물어봤거든요, 꽃잎아. | …아무도 Prismell한테 안 물어봤거든요, 우리 꽃잎. |
 
 ### Mirrors · after stage T3 · being-kind
 
@@ -530,7 +530,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。 | _same_ | “솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요. |
+| caption | _same_ | 「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。 | “솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요. | “솔”의 키퍼가 자기 음을 되찾았어요. 이제 다섯. 둘이 남았어요. |
 
 ### Night · after stage T8 · didnt-see
 
@@ -608,7 +608,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | まぶしい光 | _same_ | 섬광 |
 | name | _same_ | 鏡の庭 | _same_ | 거울 정원 |
 | name | _same_ | スポットライト | _same_ | 스포트라이트 |
-| name | _same_ | プリズムランス | _same_ | 프리즘 창 |
+| name | _same_ | プリズムランス | 프리즘 창 | 프리즘 빛줄기 |
 | name | _same_ | ずっと遠くから | _same_ | 아주 먼 곳에서 |
 | name | _same_ | 主役オーラ全開 | _same_ | 주인공은 나야 나 |
 | name | _same_ | 衣装チェンジ | _same_ | 의상 체인지 |
@@ -630,7 +630,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| goal | _same_ | 天窓の光をPrismellの心臓に届けて、シールドを壊そう。次は、大きな窓を照らし続けよう。 | _same_ | 천창의 빛을 Prismell의 심장까지 이어 보호막을 깨요. 그다음 큰 창문을 계속 비춰요. |
+| goal | _same_ | 天窓の光をPrismellの心臓に届けて、シールドを壊そう。次は、大きな窓を照らし続けよう。 | 천창의 빛을 Prismell의 심장까지 이어 보호막을 깨요. 그다음 큰 창문을 계속 비춰요. | 천창의 빛을 Prismell의 심장까지 이어 방패를 깨요. 그다음 큰 창문을 계속 비춰요. |
 
 ### In the Keeper's fight, and the Notebook
 

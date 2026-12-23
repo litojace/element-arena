@@ -22,7 +22,7 @@ vi: Giờ nó bị lệch. Hai Thú Giữ Nốt đã đúng nốt trở lại. C
 es: Ahora desafina. Dos Guardianes ya volvieron a afinar. Faltan cinco.
 zh: 如今它跑调了。两只守音兽已经找回了自己的音。还有五只。
 ja: 今は、ずれている。二人は元の音に戻った。残りは五人。
-ko: 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 찾았어요. 다섯이 남았어요.
+ko: 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 되찾았어요. 다섯이 남았어요.
 == Opening · Previously, page 2
 = story.ch3.previously | caption
 en: Last time: the tide came home. An old letter said a gardener once fixed the Hum.
@@ -203,7 +203,7 @@ vi: Tụi bản sao muốn chơi trò tráo mặt mọi người. Đoán xem b�
 es: Las copias quieren jugar. Cambian las caras de todos. Adivina cuál eres.
 zh: 分身们想玩游戏：把大家的脸换来换去，猜猜哪个是你。
 ja: 分身たちが遊びたいって。みんなの顔を入れかえるから、自分を当ててみて。
-ko: 분신들이 놀재요. 모두의 얼굴을 바꿔 놓을 테니 자기를 찾아보래요.
+ko: 분신들이 놀재요. 모두 얼굴을 바꿔 놓을 테니, 각자 자기를 찾아보래요.
 = story.ch3.row.winThemBack | Shadopus
 en: Win, and they give our faces back. Ready?
 vi: Thắng là tụi nó trả mặt lại cho mình. Sẵn sàng chưa?
@@ -484,7 +484,7 @@ vi: Quá đáng ghê. Nó giành luôn góc mặt đẹp nhất của bạn rồ
 es: Qué descaro. Se quedó con tu mejor ángulo.
 zh: 真过分。它把你最好看的角度占了。
 ja: 失礼しちゃうよね。きみより、かっこよく決まってる。
-ko: 너무하네요. 그쪽보다 저쪽이 더 잘 나왔어요.
+ko: 너무하네요. 본인보다 그림자가 더 잘 나왔어요.
 = story.ch3.workshop.wantsATussle | Shadopus
 en: It wants a tussle. Well, of course. It's you.
 vi: Nó muốn giao lưu một trận. Đương nhiên rồi. Nó là bạn mà.
@@ -657,7 +657,7 @@ vi: Mình thấy hết. Bằng tất cả mắt của mình.
 es: Lo vi. Con todos mis ojos.
 zh: 我看见了。用我所有的眼睛。
 ja: 見てたよ。ぜんぶの目で。
-ko: 봤어요. 제 눈 전부로요.
+ko: 봤어요. 눈이란 눈은 다 뜨고요.
 == Before stage T8 · Which One?
 = story.ch3.yard.title | title
 en: Which One?
@@ -851,7 +851,7 @@ vi: Đèn nào cũng sáng. Và ai cũng có đúng một cái bóng.
 es: Todos los faroles encendidos. Y cada quien, con una sola sombra.
 zh: 灯笼全亮了。每个人都正好有一个影子。
 ja: ランタンは全部ともった。影も、ひとりにひとつずつ。
-ko: 등불이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.
+ko: 랜턴이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.
 == The count · its own page, the seven lights
 = story.ch3.noteBack | caption
 en: MI's Keeper is back in tune. Three so far. Four to go.
@@ -859,7 +859,7 @@ vi: Thú Giữ Nốt MI đã đúng nốt trở lại. Được ba rồi. Còn b
 es: El Guardián del MI volvió a afinar. Van tres. Faltan cuatro.
 zh: “咪”的守音兽找回了自己的音。这是第三只，还有四只。
 ja: 「ミ」のキーパーが元の音に戻った。これで三人。残りは四人。
-ko: “미”의 키퍼가 자기 음을 찾았어요. 이제 셋. 넷이 남았어요.
+ko: “미”의 키퍼가 자기 음을 되찾았어요. 이제 셋. 넷이 남았어요.
 == After stage T8 · the boat (new page)
 = story.ch3.boat.waited | Tidefin
 en: I waited. The WHOLE time. Did anybody see?
@@ -960,7 +960,7 @@ en: Carry the light. Only one of them has a shadow.
 vi: Cầm đèn đi tìm. Chỉ một đứa có bóng.
 es: Lleva la luz. Solo uno tiene sombra.
 zh: 提着灯找。只有一个有影子。
-ja: 灯りを持って探そう。影があるのは一つだけ。
+ja: 灯りを持って探そう。影があるのは一匹だけ。
 ko: 빛을 들고 찾아요. 그림자는 하나뿐이에요.
 = story.keeper.light.hang | goal
 en: There! Don't hit it. Stand still by its post.
@@ -1202,7 +1202,7 @@ vi: Đánh Inkpurr nào có bóng. Khi đèn tắt hết, ngừng đánh: đem �
 es: Pégale al que tiene sombra. Si se apaga todo, no pegues: llévale luz y no te alejes.
 zh: 打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。
 ja: 影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。
-ko: 그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 멈추고, 빛을 비추며 곁에 있어요.
+ko: 그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 그만 때리고, 빛을 비추며 곁을 지켜요.
 == The Notebook, "So far"
 = +story.sofar.c3.one | Notebook
 en: Inkpurr hid in its own copies till it lost itself. We found it.
@@ -1267,5 +1267,5 @@ en: Inkpurr hits 60% harder.
 vi: Inkpurr đánh đau hơn 60%.
 es: Inkpurr pega un 60% más fuerte.
 zh: Inkpurr的每一击伤害都多 60%。
-ja: Inkpurrの攻撃が60%増しで痛い。
+ja: Inkpurrの攻撃が60%強くなる。
 ko: Inkpurr의 공격이 60% 더 아파요.

@@ -14,7 +14,7 @@ vi: Năm Thú Giữ Nốt đã đúng nốt trở lại.
 es: Cinco Guardianes ya volvieron a afinar.
 zh: 五只守音兽已经找回了自己的音。
 ja: 五人は、元の音に戻った。
-ko: 키퍼 다섯이 자기 음을 찾았어요.
+ko: 키퍼 다섯이 자기 음을 되찾았어요.
 = story.ch6.before.hunt | caption
 en: Somewhere, a wrong note is hiding. Everyone is hunting it.
 vi: Có một nốt sai đang trốn ở đâu đó. Ai cũng đang đi săn nó.
@@ -134,7 +134,7 @@ en: The only road up is waxed shut. It won't melt while the hearths are cold.
 vi: Đường lên núi bị sáp bịt kín rồi. Bếp còn lạnh thì sáp chưa chảy đâu.
 es: La cera tapó el único camino. No se derrite si los fogones están fríos.
 zh: 上山就一条路，被蜡封死了。炉子不热，蜡就化不开。
-ja: 上への道はひとつだけ。それがろうでふさがってて。炉が冷たいと溶けないの。
+ja: 上への道はひとつだけ。今はロウでふさがってるの。炉が冷たいと溶けなくてね。
 ko: 올라가는 길은 하나뿐인데 촛농에 막혔어요. 화덕이 식어 있으면 안 녹아요.
 = story.ch6.opening.fightTheSky | Cindrake
 en: I'm going to fight the sky.
@@ -246,8 +246,8 @@ en: And two Echoes are playing in it. You know, the copies our tussles leave.
 vi: Có hai Echo đang nghịch trong đó. Mấy bản sao mà trận giao lưu để lại đó.
 es: Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos.
 zh: 里面还有两个回响在玩。就是切磋完会留下来的那种残影。
-ja: しかもエコーがふたり遊んでる。ほら、手合わせのあとに残る分身。
-ko: 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 분신 있잖아요.
+ja: しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るコピー。
+ko: 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 복제본 있잖아요.
 = story.ch6.canyon.clearThemOut | Cindrake
 en: Help me clear them out. Then I'm yelling at the sky.
 vi: Giúp mình đuổi tụi nó đi. Rồi mình sẽ hét vào mặt bầu trời.
@@ -508,7 +508,7 @@ en: The wax! It's melting! The road's open!
 vi: Sáp kìa! Sáp đang chảy! Đường lên mở rồi!
 es: ¡La cera! ¡Se está derritiendo! ¡El camino está abierto!
 zh: 蜡！蜡在化！路开了！
-ja: ろうが！溶けてる！道が開いた！
+ja: ロウが！溶けてる！道が開いた！
 ko: 촛농이 녹아요! 길이 열렸어요!
 == After stage T4 · Tail-Carry · The way up, open; and who goes first
 = story.ch6.square.withMe | Pyranda
@@ -635,7 +635,7 @@ en: The Old Fire Ring
 vi: Vòng Lửa Cũ
 es: El viejo círculo de fuego
 zh: 旧火圈
-ja: 古い火の輪
+ja: 古いかがり火の輪
 ko: 옛 모닥불 터
 = story.ch6.steps.festivalFire | Pyranda
 en: We light the festival fire here. Lumiwick always came down for it.
@@ -681,7 +681,7 @@ en: Hold it long enough and the last of the wax melts. It only fits one.
 vi: Đứng giữ chỗ đó đủ lâu thì sáp tan hết. Mà chỉ vừa một người.
 es: Si alguien aguanta ahí, se derrite el resto de la cera. Pero no cabe nadie más.
 zh: 在那儿站得够久，剩下的蜡就会化掉。可是只站得下一个。
-ja: そこに長く立ってれば、残りのろうが溶ける。ただし、一人用。
+ja: そこに長く立ってれば、残りのロウが溶ける。ただし、一人用。
 ko: 거기 오래 서 있으면 남은 촛농이 다 녹아요. 그런데 한 명만 돼요.
 == Before stage T5 · The Old Fire Ring · Two who like a glow drift in; and one who would rather not
 = story.ch6.steps.notIt | Pyranda
@@ -698,7 +698,7 @@ vi: Chín Giây
 es: Nueve segundos
 zh: 九秒
 ja: 9秒
-ko: 구 초
+ko: 9초
 = story.ch6.steps.letMeTry | Pyranda
 en: You stood here all alone? Let me t-try. One. Two…
 vi: Nãy bạn đứng đây một mình đó hả? Để mình th-thử. Một. Hai…
@@ -1118,7 +1118,7 @@ vi: Ngươi chưa từng nói là sẽ dập tắt nó. Ta để ý rồi.
 es: Tú nunca dijiste que la apagarías. Me di cuenta.
 zh: 你从来没说过要把它弄灭。我都听着呢。
 ja: きみは一度も「消す」って言わなかった。ちゃんと気づいてたよ。
-ko: 끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요.
+ko: 그쪽은 끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요.
 = story.ch6.landing.onlyForYou | Lumiwick
 en: So this is only for you.
 vi: Nên chuyện này ta chỉ nói cho ngươi biết.
@@ -1252,7 +1252,7 @@ vi: Thú Giữ Nốt LA đã đúng nốt trở lại. Được sáu rồi. Còn
 es: El Guardián del LA volvió a afinar. Van seis. Falta uno.
 zh: “拉”的守音兽找回了自己的音。这是第六只，还有一只。
 ja: 「ラ」のキーパーが元の音に戻った。これで六人。残りは一人。
-ko: “라”의 키퍼가 자기 음을 찾았어요. 이제 여섯. 하나가 남았어요.
+ko: “라”의 키퍼가 자기 음을 되찾았어요. 이제 여섯. 하나가 남았어요.
 == After stage T8 · All the Way Up · level with Pyranda, half as loud
 = story.ch6.festival.goingToFindIt | Lumiwick
 en: Cindrake and the others are going to find the wrong note, you know.
@@ -1390,7 +1390,7 @@ en: The Brazier's Ring
 vi: Vòng Lửa Lễ Hội
 es: El círculo del brasero
 zh: 庆典的篝火圈
-ja: お祭りの火の輪
+ja: かがり火の輪
 ko: 축제 모닥불 터
 = story.name.c6-t7 | name
 en: Ember Dive at the Stair
@@ -1447,7 +1447,7 @@ en: Hold the one warm spot till the wax melts. It only fits one.
 vi: Giữ chỗ ấm duy nhất cho tới khi sáp tan. Chỉ vừa một người.
 es: Aguanta en el lugar tibio y derrite la cera. No cabe nadie más.
 zh: 守住唯一暖和的地方，直到蜡化掉。只站得下一个。
-ja: ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。
+ja: ロウが溶けるまで、あったかい場所を守ろう。ただし、一人用。
 ko: 촛농이 녹을 때까지 따뜻한 자리를 지켜요. 한 명만 돼요.
 = story.why.c6-t7 | card
 en: Cindrake's own Echo blocks the stairs. It learned to dive.

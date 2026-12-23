@@ -463,7 +463,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | caption in the fight | _same_ | Đứng ngay bên dưới. |
 | caption in the fight | _same_ | Chọc vỡ bong bóng. Đánh ba cái. |
-| caption in the fight | _same_ | Bắt cái đèn lồng có bóng đổ. |
+| caption in the fight | Bắt cái đèn lồng có bóng đổ. | Đứng dưới cái đèn lồng có bóng đổ. |
 | caption in the fight | _same_ | Bước lên rune bạn vừa thấy. |
 | caption in the fight | _same_ | Đón lấy ánh sáng. Rọi về phía Lumoth. |
 | caption in the fight | _same_ | Đứng vững trong vòng. Đi ngược gió. |

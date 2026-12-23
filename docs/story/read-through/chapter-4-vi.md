@@ -270,7 +270,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Còn ở Plaza, nơi chưa bao giờ có gì trục trặc, đài phun nước lỡ một nhịp. | Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp. |
+| caption | _same_ | Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp. |
 
 ### The Keeper fight (stage T8), read while dodging
 

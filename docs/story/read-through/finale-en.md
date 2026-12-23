@@ -463,7 +463,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | caption in the fight | _same_ | Stand under it. |
 | caption in the fight | _same_ | Pop it. Three hits. |
-| caption in the fight | _same_ | Catch the one with a shadow. |
+| caption in the fight | Catch the one with a shadow. | Stand under the one with a shadow. |
 | caption in the fight | _same_ | Step on the rune you saw. |
 | caption in the fight | _same_ | Take the light. Aim it at Lumoth. |
 | caption in the fight | _same_ | Hold the ring. Walk into the wind. |

@@ -23,7 +23,7 @@ decisions and the Vietnamese before and after.
 | the wrong note                 | nốt sai                          | la nota equivocada     | 错音                | まちがった音               | 틀린 음             |
 | a Keeper                       | Thú Giữ Nốt                      | Guardián               | 守音兽              | キーパー                   | 키퍼                |
 | an Echo                        | Echo                             | Eco                    | 回响                | エコー                     | 에코                |
-| what an Echo is: a purple copy | bản sao màu tím                  | copia morada           | 紫色残影            | 紫色の分身                 | 보라색 분신         |
+| what an Echo is: a purple copy | bản sao màu tím                  | copia morada           | 紫色残影            | 紫色のコピー               | 보라색 복제본       |
 | out of tune                    | lệch, lệch tông                  | desafinar              | 跑调                | ずれる                     | 어긋나다            |
 | (a Keeper is) back in tune     | đúng nốt trở lại                 | volver a afinar        | 找回了自己的音      | 元の音に戻る               | 자기 음을 찾다      |
 | to snuff (the wrong note)      | dập tắt                          | apagar                 | 弄灭                | 消す                       | 끄다                |
@@ -163,6 +163,19 @@ line; say so, and it is looked at again.
   Spanish, Japanese and Korean say "danced"; Vietnamese and Chinese say
   tussled (giao lưu, 切磋), because nobody calls the fights a dance before
   that. Does the dance read as a fight in the first three?
+
+14. **ja, ko: an Echo is a コピー, a 복제본.** 分身 and 분신 are the names of
+    Inkpurr's copies, in the raid and in chapter 3, which tells the two apart.
+    The Spire already calls an Echo コピー in Japanese.
+15. **ja: a star you win is a スター,** as on the map; 星 is one in the sky. A
+    court's hazard is a ギミック, as in a match, never a 罠 (a trap somebody
+    set).
+16. **ko: a Keeper takes its note back, 되찾았어요,** never 찾았어요 (found one):
+    characters in the story do find wrong notes. The finale is 최종장: 마지막 장
+    can also mean "the last page".
+17. **An Echo that borrows a Keeper's move is "the captain",** in every goal and
+    every language, as in the Spire's fights. Never "the elite" in one goal
+    and "the captain" in the next.
 
 ## Limits a new line must keep
 

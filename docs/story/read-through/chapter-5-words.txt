@@ -14,7 +14,7 @@ vi: Bốn Thú Giữ Nốt đã đúng nốt trở lại.
 es: Cuatro Guardianes ya volvieron a afinar.
 zh: 四只守音兽已经找回了自己的音。
 ja: 四人は、元の音に戻った。
-ko: 키퍼 넷이 자기 음을 찾았어요.
+ko: 키퍼 넷이 자기 음을 되찾았어요.
 = story.ch5.before.hunt | caption
 en: But somewhere, a wrong note is hiding. We're going to find it.
 vi: Nhưng có một nốt sai đang trốn ở đâu đó. Cả nhóm sẽ đi tìm nó.
@@ -238,8 +238,8 @@ en: Echoes! Copies left over from old tussles. They love anything that shines.
 vi: Echo kìa! Bản sao mấy trận cũ để lại đó. Cái gì phát sáng là tụi nó mê.
 es: ¡Ecos! Son copias que dejan los amistosos. Les encanta todo lo que brilla.
 zh: 是回响！以前切磋留下来的残影。会发光的它们都喜欢。
-ja: エコーだ！前の手合わせが残した分身。光るものが大好きなの。
-ko: 에코다! 예전 대련이 남긴 분신이에요. 빛나는 건 다 좋아해요.
+ja: エコーだ！前の手合わせが残したコピー。光るものが大好きなの。
+ko: 에코다! 예전 대련이 남긴 복제본이에요. 빛나는 건 다 좋아해요.
 = story.ch5.dojo.wakeItUp | Lumoth
 en: And somebody's floating in the middle. Should we wake it up?
 vi: Mà có ai đang nổi ở giữa ao kìa. Mình gọi dậy không?
@@ -380,7 +380,7 @@ vi: Suỵt, con. Chuyện đó đừng nhắc tới.
 es: Shh, florecita. De eso no se habla.
 zh: 嘘，小花瓣。这事咱们不提。
 ja: しーっ、いい子ね。その話はしないの。
-ko: 쉿, 꽃잎아. 그 얘기는 안 하는 거예요.
+ko: 쉿, 우리 꽃잎. 그 얘기는 안 하는 거예요.
 = story.ch5.mirrors.youSaid | Waltz
 en: You said nobody knows why it won't turn down.
 vi: Khoan. Bà nói không ai biết vì sao Prismell không chịu giảm sáng mà?
@@ -394,7 +394,7 @@ vi: …Vì chưa ai hỏi Prismell cả, con à.
 es: …Es que nadie se lo ha preguntado, florecita.
 zh: ……因为谁也没去问过它，小花瓣。
 ja: …誰も、本人に聞かなかったのよ。
-ko: …아무도 Prismell한테 안 물어봤거든요, 꽃잎아.
+ko: …아무도 Prismell한테 안 물어봤거든요, 우리 꽃잎.
 == Mirrors · after stage T3 · being-kind
 = story.ch5.mirrors.thatNight | Madame Sunny
 en: That night, the rainbow on the wall went gray. All of it. One second.
@@ -1152,7 +1152,7 @@ vi: Thú Giữ Nốt SON đã đúng nốt trở lại. Được năm rồi. Cò
 es: El Guardián del SOL volvió a afinar. Van cinco. Faltan dos.
 zh: “索”的守音兽找回了自己的音。这是第五只，还有两只。
 ja: 「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。
-ko: “솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요.
+ko: “솔”의 키퍼가 자기 음을 되찾았어요. 이제 다섯. 둘이 남았어요.
 == Night · after stage T8 · didnt-see
 = story.ch5.night.inMyEyes | Prismell
 en: I didn't see where it went, darling. The light was in my eyes.
@@ -1324,7 +1324,7 @@ vi: Giáo Lăng Kính
 es: Lanzas de prisma
 zh: 棱镜长枪
 ja: プリズムランス
-ko: 프리즘 창
+ko: 프리즘 빛줄기
 = story.name.c5-t6 | name
 en: From Very Far Away
 vi: Từ Rất Xa
@@ -1410,7 +1410,7 @@ vi: Chuyền tia nắng tới tim Prismell để phá khiên. Rồi giữ ánh s
 es: Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral.
 zh: 把天窗的光引到Prismell的心脏，打破护盾。然后让光一直照着大窗户。
 ja: 天窓の光をPrismellの心臓に届けて、シールドを壊そう。次は、大きな窓を照らし続けよう。
-ko: 천창의 빛을 Prismell의 심장까지 이어 보호막을 깨요. 그다음 큰 창문을 계속 비춰요.
+ko: 천창의 빛을 Prismell의 심장까지 이어 방패를 깨요. 그다음 큰 창문을 계속 비춰요.
 == In the Keeper's fight, and the Notebook
 = story.line.c5WontDim | caption in the fight
 en: It can't stop. Pass its light on, friend to friend, to the big window!

@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _same_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
-| caption | _same_ | 今は、ずれている。一人は元の音に戻った。残りは六人。 | _same_ | 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 찾았어요. 여섯이 남았어요. |
+| caption | _same_ | 今は、ずれている。一人は元の音に戻った。残りは六人。 | 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 찾았어요. 여섯이 남았어요. | 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 되찾았어요. 여섯이 남았어요. |
 
 ### Opening · Previously, page 2
 
@@ -22,7 +22,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | パールウォーター浅瀬、海のそば。ただいま、海は留守。 | _same_ | 진주물 여울, 바닷가예요. 그런데 바다가 지금 자리에 없네요. |
-| Captain Barnacle | _same_ | ごきげんよう。何かにつかまっておくといいぞ。 | _same_ | 좋은 오후예요. 뭐라도 꽉 잡는 게 좋을 거예요. |
+| Captain Barnacle | _same_ | ごきげんよう。何かにつかまっておくといいぞ。 | 좋은 오후예요. 뭐라도 꽉 잡는 게 좋을 거예요. | 안녕하세요. 뭐라도 꽉 잡는 게 좋을 거예요. |
 | Captain Barnacle | _same_ | お茶の鐘を鳴らすと、潮が満ちる。百年間、一度も遅れたことがない。 | _same_ | 제가 티타임 종을 치면 밀물이 들어와요. 백 년 동안 한 번도 안 늦었죠. |
 | Captain Barnacle | _same_ | ところが今週は、機嫌をそこねると満ちてくる。それがまた、しょっちゅうでね。 | _same_ | 그런데 이번 주에는 심통이 나면 들어와요. 심통이 꽤 자주 나고요. |
 | Captain Barnacle | _same_ | おまけに海がずっと揺れていてね。お茶がこぼれてしまう。 | _same_ | 게다가 바다가 자꾸 흔들려요. 차가 다 쏟아지네요. |
@@ -59,17 +59,17 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Tidefin | _same_ | うん。速いね。陸の生き物にしては。 | _same_ | 인정. 빠르네요. 육지 생물치고는요. |
 | Glacelle | _same_ | はじめまして、Glacelleだよ。あっちはTidefin。いつもあんな感じ。 | _same_ | 안녕하세요. 저는 Glacelle이에요. 쟤는 Tidefin. 늘 저래요. |
-| Glacelle | _same_ | あれがエコー。こっちのまねをするの。顔も、言葉まで。 | _same_ | 저게 에코예요. 우리를 따라 해요. 얼굴도, 말까지도요. |
+| Glacelle | あれがエコー。こっちのまねをするの。顔も、言葉まで。 | あれがエコー。こっちのまねをするの。顔だけじゃなくて、言葉まで。 | _same_ | 저게 에코예요. 우리를 따라 해요. 얼굴도, 말까지도요. |
 | Tidefin | _same_ | ちょっと！それ、こっちのセリフ！ | _same_ | 잠깐! 그거 제 대사거든요! |
 | Coral | _same_ | わたしの真珠！干しておいたら、エコーがビー玉遊びしてるの！ | _same_ | 내 진주! 말리려고 널어 뒀더니 에코들이 구슬치기를 하고 있어요! |
-| Glacelle | _same_ | 潮がいつ戻るかわからない。拾うの、手伝ってくれる？ | _same_ | 물이 언제 들어올지 몰라요. 같이 주워 줄래요? |
+| Glacelle | 潮がいつ戻るかわからない。拾うの、手伝ってくれる？ | 潮、今にも戻ってきそう。拾うの、手伝ってくれる？ | _same_ | 물이 언제 들어올지 몰라요. 같이 주워 줄래요? |
 | Tidefin | _same_ | ついてきて！来なくてもいいけど！平気だし！ | _same_ | 따라와요! 아니면 말고요! 전 괜찮아요! |
 
 ### After stage T2 · the pearls are safe
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Coral | _same_ | ひとつ残らずあるわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。 | _same_ | 하나도 빠짐없이 다 있네요! 진짜 보물은 여기 있었네요. 차 마시고 가요, 꼭. |
+| Coral | ひとつ残らずあるわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。 | ひとつ残らずそろったわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。 | 하나도 빠짐없이 다 있네요! 진짜 보물은 여기 있었네요. 차 마시고 가요, 꼭. | 하나도 빠짐없이 다 있네요! 진짜 보물은 그쪽이에요. 차 마시고 가요, 꼭. |
 | Tidefin | _same_ | 真珠は完了。Tidelotlに会いに行ってくる。ひとりで！ | _same_ | 진주는 끝! 이제 Tidelotl 만나러 갈게요. 혼자서요! |
 
 ### After stage T2 · the wreck
@@ -122,7 +122,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | すべり台は葦の原まで続いていた。Tidelotlの神殿のすぐ近くだ。 | _same_ | 미끄럼틀은 갈대밭까지 이어졌어요. Tidelotl의 신전 근처였죠. |
 | Glacelle | _same_ | Tidelotlはね、意地悪なんじゃないんだよ。 | _same_ | Tidelotl은 나쁜 애가 아니에요. |
 | Glacelle | _same_ | いつも浜を水びたしにするから、誰もいられないの。 | _same_ | 그런데 자꾸 해변을 물바다로 만들어서 아무도 못 있어요. |
-| Glacelle | _same_ | それで、みんな行っちゃった。今はTidelotlひとりぼっち。クールじゃないよね。 | _same_ | 그래서 다들 떠났어요. 이제 Tidelotl 혼자예요. 하나도 안 멋져요. |
+| Glacelle | _same_ | それで、みんな行っちゃった。今はTidelotlひとりぼっち。クールじゃないよね。 | 그래서 다들 떠났어요. 이제 Tidelotl 혼자예요. 하나도 안 멋져요. | 그래서 다들 떠났어요. 이제 Tidelotl 혼자예요. 그건 너무 춥잖아요. |
 
 ### Before side stage S1 · the reeds
 
@@ -186,7 +186,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidelotl | _same_ | そなたらの手合わせで、朕の海がまるごと揺れた！よって全員、出ていけ！ | _same_ | 너희 대련 때문에 짐의 바다가 온통 흔들렸다! 그러니 모두 나가라! |
 | Tidelotl | _same_ | …そなた、どこかで見た顔だな。 | _same_ | …어디서 본 얼굴인데. |
 | Tidefin | _same_ | 帰らないよ。何があったのか、聞かせて。 | _same_ | 우린 안 가요. 무슨 일인지 말해 줘요. |
-| Tidelotl | _same_ | 帰らぬと申すか？ならば朕の波に見送らせよう！ | _same_ | 안 가겠다고? 그럼 짐의 파도가 배웅해 주마! |
+| Tidelotl | _same_ | 帰らぬと申すか？ならば朕の波に見送らせよう！ | 안 가겠다고? 그럼 짐의 파도가 배웅해 주마! | 안 가겠다고? 그럼 짐의 파도로 배웅해 주마! |
 
 ### After stage T8 · everybody leaves
 
@@ -225,7 +225,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 「レ」のキーパーが元の音に戻った。これで二人。残りは五人。 | _same_ | “레”의 키퍼가 자기 음을 찾았어요. 이제 둘. 다섯이 남았어요. |
+| caption | _same_ | 「レ」のキーパーが元の音に戻った。これで二人。残りは五人。 | “레”의 키퍼가 자기 음을 찾았어요. 이제 둘. 다섯이 남았어요. | “레”의 키퍼가 자기 음을 되찾았어요. 이제 둘. 다섯이 남았어요. |
 
 ### The bottle
 
@@ -266,15 +266,15 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | label | _same_ | {title} · もう安心 | _same_ | {title} · 이제 안심 |
 | label | _same_ | Tidelotlの攻撃が50%強くなる。 | _same_ | Tidelotl의 공격이 50% 더 아파요. |
 | goal | _same_ | 王さまの泡：ひとり3回ずつ叩いて！ | _same_ | 왕의 거품 터뜨리기: 한 명당 세 번씩! |
-| Tidefin | _same_ | Tidefin：攻撃連打を続けて！今行くよ！ | _same_ | Tidefin: 계속 공격 연타해요! 지금 가요! |
-| Glacelle | _same_ | Glacelle：攻撃連打を続けて。まかせて。 | _same_ | Glacelle: 계속 공격 연타해요. 저한테 맡겨요. |
+| Tidefin | _same_ | Tidefin：攻撃連打を続けて！今行くよ！ | Tidefin: 계속 공격 연타해요! 지금 가요! | Tidefin: 공격을 계속 연타해요! 지금 가요! |
+| Glacelle | _same_ | Glacelle：攻撃連打を続けて。まかせて。 | Glacelle: 계속 공격 연타해요. 저한테 맡겨요. | Glacelle: 공격을 계속 연타해요. 저한테 맡겨요. |
 | Tidefin | _same_ | Tidefin：どっちが本物でしょう。 | _same_ | Tidefin: 누가 진짜 저게요? |
 | Glacelle | _same_ | Glacelle：きれい。さあ、動かないで。 | _same_ | Glacelle: 예쁘네요. 이제 꼼짝 마요. |
 | caption | _same_ | 潮が引いた。ぜんぶ。 | _same_ | 물이 빠졌어요. 전부 다요. |
 | Tidefin | _same_ | Tidefin：出られた！ありがと！ | _same_ | Tidefin: 나왔다! 고마워요! |
 | Glacelle | _same_ | Glacelle：中、寒かった。ありがとう。 | _same_ | Glacelle: 안이 춥네요. 고마워요. |
 | Tidefin | _same_ | Tidefin：もう一回。もっと速く。 | _same_ | Tidefin: 다시요. 더 빠르게. |
-| caption | _same_ | Tidelotlは、潮が戻るのを許した。 | _same_ | Tidelotl이 바닷물을 돌아오게 해 줬어요. |
+| caption | Tidelotlは、潮が戻るのを許した。 | Tidelotlが、潮を戻してくれた。 | _same_ | Tidelotl이 바닷물을 돌아오게 해 줬어요. |
 
 ### The stages' names, at the end of a briefing's first line
 
@@ -306,7 +306,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| goal | _same_ | Tidelotlを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。 | _same_ | Tidelotl을 섬에 좌초시켜요. 그다음 친구들의 거품과 왕의 거품을 터뜨려요. |
+| goal | _same_ | Tidelotlを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。 | Tidelotl을 섬에 좌초시켜요. 그다음 친구들의 거품과 왕의 거품을 터뜨려요. | Tidelotl을 섬으로 유인해 좌초시켜요. 그다음 친구들과 왕이 갇힌 거품을 터뜨려요. |
 
 ### The Notebook, "So far"
 

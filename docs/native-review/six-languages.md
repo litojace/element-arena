@@ -42,3 +42,16 @@ skills, Lobby lines and website card) are the Chinese reader's.
 | `quips.halcyra.patience` | 瞄准，深呼吸，等……等……就是现在。            | 呼吸 alone isn't an instruction                         |
 | `storymap.*` (14 lines)  | in `../story/read-through/shared-words.txt` | 返场, 切磋, 组队, 剧情模式, 哆来咪                      |
 | the Spire in Chinese     | 尖塔                                        | Chapter 1 says 尖塔; the game says Spire, 尖塔 and 高塔 |
+
+## Japanese and Korean lines the story settled that live on main
+
+Same reason. The readers of each language know of them; they go in the same
+pull request.
+
+| Key                             | New line                                    | Why                                                                                        |
+| ------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| ja `quips.auralynx.reflect`     | キミの攻撃、わたしの反射。ありがとね！      | Auralynx says わたし in chapter 7 and the finale; ボク makes it somebody else              |
+| ko, the Spire's line on an Echo | 복제 → 복제본                               | 복제 is the act of copying; the thing is 복제본                                            |
+| ja and ko `storymap.*`          | in `../story/read-through/shared-words.txt` | 決闘, 乱戦, 手合わせ, 八つ目の音 as elsewhere in the game; Korean speaks 해요체 throughout |
+
+`quips.auralynx.earTufts` stays as it is: every Lobby line writes キミ.

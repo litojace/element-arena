@@ -95,8 +95,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _same_ | お静かに。村長のPlodです。大きな音を立てると、岩が落ちてきます。 | _same_ | 조용히 해 주세요. 시끄러우면 바위가 떨어져요. 아, 저는 촌장이에요. |
 | Wombolder | じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなしね。 | じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなし、うるさいから。 | 그럼 플랜\u00a0A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지! | 그럼 플랜 A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지, 시끄러워! |
 | Wombolder | _same_ | …待って、あれオレ？かっこいいじゃん。 | _same_ | …잠깐, 저거 나야? 멋진데. |
-| Wombolder | _same_ | ああ、エコーか。熱い手合わせのあとに残るんだ。谷で叫んだ、こだまみたいに。 | _same_ | 아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에서 소리친 메아리처럼. |
-| Wombolder | _same_ | ただの分身だよ。顔も戦い方もオレそっくり。でも、オレじゃない。 | _same_ | 그냥 분신이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야. |
+| Wombolder | _same_ | ああ、エコーか。熱い手合わせのあとに残るんだ。谷で叫んだ、こだまみたいに。 | 아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에서 소리친 메아리처럼. | 아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에 울리는 메아리처럼. |
+| Wombolder | ただの分身だよ。顔も戦い方もオレそっくり。でも、オレじゃない。 | ただのコピーだよ。顔も戦い方もオレそっくり。でも、オレじゃない。 | 그냥 분신이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야. | 그냥 복제본이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야. |
 | Wombolder | _same_ | ひびきがずれて、あちこちに出てきたんだ。一回勝てば、おとなしくなるよ。 | _same_ | 울림이 어긋나서 다 뛰쳐나왔어. 대련에서 한 번 이기면 얌전해져. |
 
 ### New page after stage T2, Plan A lands (P4)
@@ -135,7 +135,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _same_ | 子どもたちがCragmuffにお見舞いカードを作りました。みんな、頭突きが恋しいのです。 | _same_ | 아이들이 Cragmuff에게 줄 카드를 만들었어요. 그 시끄러운 박치기가 그립네요. |
 | Mayor Plod | _same_ | でも、届ける勇気のある者がいなくて。 | _same_ | 그런데 아무도 전해 줄 엄두를 못 내요. |
 | your reply | _same_ | 届けてくるよ。 | _same_ | 제가 전할게요. |
-| Mayor Plod | _same_ | 子どもたちの代わりに、お願いします。Cragmuffのひづめに、じかにどうぞ。 | _same_ | 아이들 대신 부탁해요. Cragmuff의 발굽에 직접 전해 주세요. |
+| Mayor Plod | 子どもたちの代わりに、お願いします。Cragmuffのひづめに、じかにどうぞ。 | 子どもたちの代わりに、お願いします。Cragmuffのひづめに、直接渡してください。 | _same_ | 아이들 대신 부탁해요. Cragmuff의 발굽에 직접 전해 주세요. |
 | your reply | _same_ | …かまれたりしない？ | _same_ | …깨물어요? |
 | Mayor Plod | _same_ | いえいえ。頭突きだけです。 | _same_ | 아뇨, 아뇨. 박치기만 해요. |
 
@@ -152,7 +152,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Coach Cocoa | _same_ | エコー？モンスターじゃないよ。 | _same_ | 에코요? 괴물이 아니에요. |
-| Coach Cocoa | _same_ | 手合わせのたび、遠くのSpireが鳴る。たまに、その音がいつまでも鳴りやまない。 | _same_ | 대련할 때마다 저 멀리 Spire 탑이 울려요. 가끔은 그 소리가 멈추지 않죠. |
+| Coach Cocoa | 手合わせのたび、遠くのSpireが鳴る。たまに、その音がいつまでも鳴りやまない。 | 手合わせのたび、遠くの塔、Spireが鳴る。たまに、その音がいつまでも鳴りやまない。 | _same_ | 대련할 때마다 저 멀리 Spire 탑이 울려요. 가끔은 그 소리가 멈추지 않죠. |
 | Coach Cocoa | _same_ | それがエコー。誰かのいい手合わせが、今も鳴りつづけてるのさ。 | _same_ | 그게 에코예요. 누군가의 멋진 대련이 아직도 울리고 있는 거죠. |
 
 ### New page before side stage S2, The Undefeated Rump (P8b)
@@ -184,7 +184,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder, a shout | _same_ | いくぞー！ | _same_ | 간다! |
 | Wombolder | _same_ | …いてて。門の勝ち。 | _same_ | …아야. 문이 이겼어. |
-| Wombolder | _same_ | もうプランCだよ！どうやったら、Cragmuffに会いに入れるの？ | _same_ | 벌써 세 번째 작전이야! 어떻게 들어가야 Cragmuff를 만나지? |
+| Wombolder | もうプランCだよ！どうやったら、Cragmuffに会いに入れるの？ | もうプランCだよ！どうやったら中に入って、Cragmuffに会えるの？ | _same_ | 벌써 세 번째 작전이야! 어떻게 들어가야 Cragmuff를 만나지? |
 | Terradon | _same_ | ちびよ、入り方ばかり聞くでない。あやつが出てこんわけを聞くのじゃ。 | _same_ | 꼬마야, 들어갈 방법만 묻는구나. Cragmuff가 왜 안 나오는지 물어보렴. |
 | Wombolder | _same_ | …頑固だから？ | _same_ | …고집이 세서? |
 | Terradon | _same_ | 何かを支えておるからじゃ。 | _same_ | 무언가를 떠받치고 있어서란다. |
@@ -276,7 +276,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Wombolder | _same_ | ここは落石、井戸には海の水。ずれてるのは、この谷の音だけじゃない。 | _same_ | 여긴 바위가 떨어지고, 우물엔 바닷물. 우리 음만 어긋난 게 아닌가 봐. |
 | Wombolder | _same_ | オレは残る。揺れるところに、Cragmuffと一緒に座るやつが必要だからね。 | _same_ | 나는 남을게. 누군가는 Cragmuff랑 흔들리는 자리에 앉아야지. |
 | Wombolder | _same_ | でも、ときどきひょっこり顔を出すよ。オレ、いつもそうなんだ。 | _same_ | 그래도 불쑥 튀어나올게. 늘 그러잖아. |
-| Pangrove | _same_ | ここに残るね。芽は、まだ同じほうを指してる。たぶん、なんでもないよ。 | _same_ | 저도 남을게요. 새싹이 아직도 그쪽만 가리켜요. 별일 아니겠죠. |
+| Pangrove | _same_ | ここに残るね。芽は、まだ同じほうを指してる。たぶん、なんでもないよ。 | 저도 남을게요. 새싹이 아직도 그쪽만 가리켜요. 별일 아니겠죠. | 저도 남을게요. 새싹이 아직도 같은 쪽만 가리켜요. 별일 아니겠죠. |
 | Terradon | _same_ | 水をたどるのじゃ。わしも追いつく。…待たんでよいぞ。 | _same_ | 물을 따라가거라. 나도 곧 뒤따르마. …기다리진 말고. |
 | your reply | _same_ | 誰かが、わけを聞きに行かなきゃ。 | _same_ | 누군가는 이유를 물어봐야죠. |
 | your reply | _same_ | つまり…タダで海に行ける？ | _same_ | 그러니까… 공짜 바다 여행? |
@@ -285,7 +285,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | ひびきはまだずれる。でも「ド」のキーパーは元の音に。これで一人。残り六人。 | _same_ | 울림은 아직 어긋나요. 그래도 “도”의 키퍼는 음을 찾았어요. 이제 여섯 남았어요. |
+| caption | _same_ | ひびきはまだずれる。でも「ド」のキーパーは元の音に。これで一人。残り六人。 | 울림은 아직 어긋나요. 그래도 “도”의 키퍼는 음을 찾았어요. 이제 여섯 남았어요. | 울림은 아직 어긋나 있어요. 그래도 “도”의 키퍼가 음을 되찾았어요. 남은 건 여섯. |
 
 ### For One Day · last pages
 
@@ -293,7 +293,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | caption | _same_ | その夜、Acornはまた井戸に向かって歌った。 | _same_ | 그날 밤, Acorn은 또 우물에 대고 흥얼거렸어요. |
 | caption | _same_ | 今度は、井戸が歌で返事をした。 | _same_ | 이번에는 우물이 흥얼거리며 대답했어요. |
-| caption | _same_ | 第2章 · 潮が引くとき · 近日公開 | _same_ | 2장 · 썰물 · 곧 공개 |
+| caption | _same_ | 第2章 · 潮が引くとき · 近日公開 | 2장 · 썰물 · 곧 공개 | 2장 · 물이 빠지면 · 곧 공개 |
 
 ### The Keeper fight (stage T8) and the stage rule
 
@@ -329,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | card | _(new)_ | Wombolder流のあいさつは、まず手合わせ。 | _(new)_ | Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요. |
-| card | _same_ | エコーは紫色の分身。静かに戦わないと、天井が落ちる！ | _same_ | 에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요! |
+| card | エコーは紫色の分身。静かに戦わないと、天井が落ちる！ | エコーは紫色のコピー。静かに戦わないと、天井が落ちる！ | 에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요! | 에코는 보라색 복제본이에요. 조용히 싸워요. 천장이 무너져요! |
 | card | _(new)_ | Pangroveの十二個の穴からエコーを追い出して、柱に登ろう。 | _(new)_ | Pangrove의 구멍 열두 개에서 에코를 내보내고 기둥에 올라가요. |
 | card | _(new)_ | 仲間と戦えるところを、Coach Cocoaに見せよう。 | _(new)_ | 친구와 손발을 맞춰 싸울 수 있다는 걸 Coach Cocoa에게 보여 줘요. |
 | card | _(new)_ | キャンプの王者はWombolderのエコー。負けなしの相手に、勝ってみせよう。 | _(new)_ | Wombolder의 에코를 이기고 새 캠프 챔피언이 돼요. |

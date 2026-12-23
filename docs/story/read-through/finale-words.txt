@@ -14,7 +14,7 @@ vi: Cả bảy Thú Giữ Nốt đều đã đúng nốt trở lại.
 es: Los siete ya volvieron a afinar.
 zh: 七只守音兽都找回了自己的音。
 ja: 七人とも、元の音に戻った。
-ko: 키퍼 일곱이 모두 자기 음을 찾았어요.
+ko: 키퍼 일곱이 모두 자기 음을 되찾았어요.
 = story.finale.previously.stillWrong | caption
 en: And it still sounds wrong.
 vi: Vậy mà Tiếng Ngân nghe vẫn sai.
@@ -81,7 +81,7 @@ vi: Cụ thích chỗ này. Ấm lắm. Lại có tiếng gì ngân nga ru cụ 
 es: Me gusta este lugar. Está calientito. Y canturrea hasta que me duermo.
 zh: 我喜欢这儿。暖暖的，还会哼着歌哄我睡觉。
 ja: ここが好きでの。あったかくて、子守唄まで聞こえるんじゃ。
-ko: 이 자리가 좋네. 따뜻하고, 웅웅 울리는 게 자장가 같거든.
+ko: 이 자리가 좋구나. 따뜻하고, 웅웅 울리는 게 자장가 같단다.
 = story.finale.pointsDown | Pangrove
 en: My sprout's pointing down now.
 vi: Cái mầm của mình giờ chỉ thẳng xuống đất.
@@ -297,7 +297,7 @@ en: I was wrong.
 vi: Mình sai rồi.
 es: Me equivoqué.
 zh: 我错了。
-ja: まちがってたのは、わたしだ。
+ja: 自分も、まちがってた。
 ko: 제가 틀렸어요.
 == c8.reveal · one-hoof
 = story.finale.hm | lettered sound
@@ -424,7 +424,7 @@ en: We asked every gardener in the world. We walked right PAST you!
 vi: Gặp ai làm vườn tụi mình cũng hỏi. Vậy mà đi NGANG QUA bạn luôn!
 es: Les preguntamos a todos los jardineros del mundo. ¡Y pasamos FRENTE A TI!
 zh: 全世界的园丁我们都问遍了，却偏偏从你面前走了过去！
-ja: 世界中の庭師に聞いて回ったのに！あなたの目の前を通りすぎてた！
+ja: 世界中の庭師に聞いて回ったのに！きみの目の前を通りすぎてた！
 ko: 온 세상 정원사한테 다 물어봤는데! 바로 앞의 Mossloth를 지나쳤다니!
 = story.finale.veryPolite | Mossloth
 en: I know. You were very polite.
@@ -668,7 +668,7 @@ en: …I've had it.
 vi: …Ta cũng từng run.
 es: …A mí también.
 zh: ……我也有过。
-ja: …わたしにも、あったわ。
+ja: …私にも、あったわ。
 ko: …저도 겪어 봤고요.
 == c8.shy · scared-to-sing
 = story.finale.scaredToSing | Voltkit
@@ -766,14 +766,14 @@ vi: Đất bay vô mắt tui rồi.
 es: Se me metió tierra en el ojo.
 zh: 我眼睛里进土了。
 ja: 目に土が入っちゃった。
-ko: 눈에 흙이 들어갔어.
+ko: 눈에 먼지가 들어갔어.
 = story.finale.soHaveI | Cragmuff
 en: …Hmph. So have I.
 vi: …Hừ. Ta cũng vậy.
 es: …Hmpf. A mí también.
 zh: ……哼。我也是。
 ja: …フン。われもだ。
-ko: …흥. 나도다.
+ko: …흥. 나도 들어갔다.
 == c8.bump · what-do-we-call-it
 = story.finale.whatDoWeCallIt | Wombolder
 en: So what do we call it?
@@ -876,7 +876,7 @@ en: That evening. Eight jets, and not one of them missed a beat.
 vi: Tối hôm đó, ở đài phun nước. Tám tia, không tia nào lỡ nhịp.
 es: Esa noche. Ocho chorros de agua, y ninguno perdió el compás.
 zh: 那天傍晚。八道水柱，一拍都没漏。
-ja: その日の夕方。八本の噴水は、一拍もとばさなかった。
+ja: その日の夕方。八本の噴水は、一拍も止まらなかった。
 ko: 그날 저녁. 물줄기 여덟이 한 박자도 놓치지 않았어요.
 == c8.evening · the-bench
 = story.finale.sortItselfOut | Mossloth
@@ -1052,12 +1052,12 @@ zh: 戳破它，打三下。
 ja: 割ろう。3回当てて。
 ko: 터뜨려요. 세 번 쳐요.
 = story.line.finaleNoteMi | caption in the fight
-en: Catch the one with a shadow.
-vi: Bắt cái đèn lồng có bóng đổ.
-es: Atrapa el farol que tiene sombra.
-zh: 接住有影子的那盏灯笼。
-ja: 影のあるランタンをつかまえよう。
-ko: 그림자 있는 등불을 잡아요.
+en: Stand under the one with a shadow.
+vi: Đứng dưới cái đèn lồng có bóng đổ.
+es: Ponte bajo el farol que tiene sombra.
+zh: 站到有影子的那盏灯笼下面。
+ja: 影のあるランタンの下に立とう。
+ko: 그림자 있는 등불 밑에 서요.
 = story.line.finaleNoteFa | caption in the fight
 en: Step on the rune you saw.
 vi: Bước lên rune bạn vừa thấy.
@@ -1106,7 +1106,7 @@ vi: Wombolder: Bạn đứng yên cũng được mà. Phép lịch sự đó.
 es: Wombolder: También puedes no moverte, ¿eh? Es de buena educación.
 zh: Wombolder：你站着别动也行啊。这是礼貌。
 ja: Wombolder：じっとしててもいいんだよ。それが礼儀だから。
-ko: Wombolder: 가만히 있어도 돼. 그게 예의야.
+ko: Wombolder: 가만히 좀 있어 주면 안 돼? 그게 예의야.
 = story.line.finaleTakesTwo | caption in the fight
 en: Auralynx: It takes two.
 vi: Auralynx: Phải có hai người mới được.
@@ -1199,7 +1199,7 @@ vi: Chương cuối
 es: Final
 zh: 终章
 ja: 最終章
-ko: 마지막 장
+ko: 최종장
 == Why this fight, one line on each stage card
 = story.why.finale-t1 | card
 en: You sneaked. Loudly. Seven Echoes would like a word.

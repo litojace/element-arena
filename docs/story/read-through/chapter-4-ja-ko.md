@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _same_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
-| caption | _same_ | 今は、ずれている。三人は元の音に戻ったのに、たいして変わらない。 | _same_ | 지금은 어긋나 있어요. 키퍼 셋이 자기 음을 찾았는데도 별로 나아지지 않아요. |
+| caption | _same_ | 今は、ずれている。三人は元の音に戻ったのに、たいして変わらない。 | 지금은 어긋나 있어요. 키퍼 셋이 자기 음을 찾았는데도 별로 나아지지 않아요. | 지금은 어긋나 있어요. 키퍼 셋이 자기 음을 되찾았는데도 별로 나아지지 않아요. |
 
 ### Opening · Previously, page 2
 
@@ -60,13 +60,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mystowl | _same_ | —この昼寝だけは。ぐう。 | _same_ | —이 낮잠만 빼고요. 쿨쿨. |
 | Zest | _same_ | …最強…空でいちばん… | _same_ | …제일 세다… 온 하늘에서… |
 | Mystowl | _same_ | …Zestの夢だ。もれてきてる。あの中なら、誰でも必殺技がすぐ使える。 | _same_ | …Zest의 꿈이 새어 나왔네요. 저 안에선 다들 궁극기가 준비돼 있어요. |
-| Mystowl | _same_ | しかも、橋の真ん中に居座ってる。だから、中を通っていこう。 | _same_ | 게다가 우리 다리 위에 떡하니 앉았네요. 그러니 뚫고 가요. |
+| Mystowl | _same_ | しかも、橋の真ん中に居座ってる。だから、中を通っていこう。 | 게다가 우리 다리 위에 떡하니 앉았네요. 그러니 뚫고 가요. | 게다가 하필 우리가 건널 다리에 앉았네요. 그러니 뚫고 가요. |
 
 ### After stage T2 · Lost Count
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | またわからない | _same_ | 또 까먹었어요 |
+| title | またわからない | 何匹だっけ？ | _same_ | 또 까먹었어요 |
 | Astrabun | _same_ | ポン！Zestの勝ち。夢の中でね。見て、あの笑顔。 | _same_ | 펑! Zest가 이겼어요. 꿈속에서요. 저 웃는 얼굴 봐요. |
 | Lavender | _same_ | 三百十二匹、三百— | _same_ | 삼백열두 마리, 삼백— |
 | Lavender | _same_ | —ああ、またわからなくなっちゃった。 | _same_ | —어떡해, 또 어디까지 셌는지 까먹었어요. |
@@ -88,7 +88,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | 町のはずれで、Dewはみんなのいい夢の番をしている。 | _same_ | 마을 끝에서는 Dew가 모두의 좋은 꿈을 돌봐요. |
 | Dew | _same_ | いい夢がみんな— | _same_ | 좋은 꿈들이— |
 | Dew | _same_ | —逃げちゃう。ごめんね。いつもは早起きなの。 | _same_ | —도망가요. 미안해요. 원래는 일찍 일어나는데요. |
-| Dew | _same_ | しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。 | _same_ | 게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 분신들이요. |
+| Dew | しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。 | しかもエコーが追いかけてるの。ほら、手合わせのあとに残るコピー。 | 게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 분신들이요. | 게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 복제본들이요. |
 | Dew | _same_ | 夢を連れ戻してきてくれる？ | _same_ | 꿈들을 데려와 줄 수 있어요? |
 | Astrabun | _same_ | 下は見ないで。…って言いながら、いつも見ちゃうんだけど。 | _same_ | 아래 보지 마요. 저는 맨날 보지만요. |
 
@@ -220,7 +220,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。 | _same_ | “파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요. |
+| caption | _same_ | 「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。 | “파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요. | “파”의 키퍼가 자기 음을 되찾았어요. 이제 넷. 셋이 남았어요. |
 
 ### Four Clues · four clues (new first page)
 
@@ -270,7 +270,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | いつもは平和なプラザで、噴水が一拍とばした。 | いつもは平和なわが家、プラザで、噴水が一拍とばした。 | 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. | 모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. |
+| caption | いつもは平和なわが家、プラザで、噴水が一拍とばした。 | 帰ってきたプラザ。いつもは平和なのに、噴水が一拍だけ止まった。 | _same_ | 모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. |
 
 ### The Keeper fight (stage T8), read while dodging
 
@@ -295,7 +295,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | 小さな子が、大きな夢を見てる。道は、その中。 | _same_ | 작은 꼬마가 커다란 꿈을 꿔요. 길은 그 한가운데로 나 있어요. |
 | card | _same_ | いい夢が五つ、落ちちゃった。連れ戻そう。 | _same_ | 좋은 꿈 다섯 개가 떨어졌어요. 데려와요. |
 | card | _same_ | このMystowlは、ぱっちり起きてる。しかも、星を落としてくる。 | _same_ | 이 Mystowl은 말똥말똥 깨어 있어요. 게다가 별까지 떨어뜨려요. |
-| card | _same_ | Mystowlは、きみの次の手を知ってる。なら、別のことをしよう。 | _same_ | Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요. |
+| card | _same_ | Mystowlは、きみの次の手を知ってる。なら、別のことをしよう。 | Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요. | Mystowl은 내가 뭘 할지 다 알아요. 그러니 다른 걸 해요. |
 | card | _same_ | 悪い夢を、おもちに近づけないで。ひと晩じゅう。 | _same_ | 악몽이 떡에 손대지 못하게 해요. 밤새요. |
 | card | _same_ | 夢の中を進もう。仲間を連れて。おやつも守って。 | _same_ | 꿈속을 걸어요. 친구들을 이끌고요. 간식도 잘 챙겨요. |
 

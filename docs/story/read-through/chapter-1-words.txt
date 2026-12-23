@@ -317,14 +317,14 @@ vi: À, Echo đó, tức là tiếng vang. Giao lưu thật hăng là để lạ
 es: Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón.
 zh: 哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。
 ja: ああ、エコーか。熱い手合わせのあとに残るんだ。谷で叫んだ、こだまみたいに。
-ko: 아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에서 소리친 메아리처럼.
+ko: 아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에 울리는 메아리처럼.
 = story.ch1.shh.onlyACopy | Wombolder
 en: It's only a copy. Looks like me, fights like me, isn't me.
 vi: Nó chỉ là bản sao thôi. Mặt y như tui, đánh cũng y như tui, mà không phải tui.
 es: Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo.
 zh: 它只是个残影。长得像我，打起来也像我，可它不是我。
-ja: ただの分身だよ。顔も戦い方もオレそっくり。でも、オレじゃない。
-ko: 그냥 분신이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야.
+ja: ただのコピーだよ。顔も戦い方もオレそっくり。でも、オレじゃない。
+ko: 그냥 복제본이야. 얼굴도 싸우는 것도 나랑 똑같은데, 내가 아니야.
 = story.ch1.shh.gotLoose | Wombolder
 en: The Hum's off, so they got loose. Win one tussle and they settle down.
 vi: Tiếng Ngân lệch nên tụi nó chạy lung tung. Thắng một trận là tụi nó yên ngay.
@@ -460,7 +460,7 @@ en: Take it for them, please. Right into Cragmuff's hooves.
 vi: Nhờ bạn đưa giùm tụi nhỏ. Đưa tận móng bác Cragmuff nha.
 es: Llévasela de parte de ellos, por favor. Directo a las pezuñas de Cragmuff.
 zh: 那就拜托你替孩子们送去，要亲自交到Cragmuff的蹄子里。
-ja: 子どもたちの代わりに、お願いします。Cragmuffのひづめに、じかにどうぞ。
+ja: 子どもたちの代わりに、お願いします。Cragmuffのひづめに、直接渡してください。
 ko: 아이들 대신 부탁해요. Cragmuff의 발굽에 직접 전해 주세요.
 = story.ch1.acorn.bite | your reply
 en: …Does it bite?
@@ -511,7 +511,7 @@ en: Every tussle rings the Spire, that tower over there. Some never stop ringing
 vi: Trận giao lưu nào cũng vang tới ngọn Spire đằng kia. Có trận vang mãi.
 es: Cada amistoso hace sonar la Spire, esa torre. Y a veces el sonido no se apaga.
 zh: 每场切磋，远处那座尖塔都会跟着响。有时候，那声音就一直停不下来。
-ja: 手合わせのたび、遠くのSpireが鳴る。たまに、その音がいつまでも鳴りやまない。
+ja: 手合わせのたび、遠くの塔、Spireが鳴る。たまに、その音がいつまでも鳴りやまない。
 ko: 대련할 때마다 저 멀리 Spire 탑이 울려요. 가끔은 그 소리가 멈추지 않죠.
 = story.ch1.coach.stillGoing | Coach Cocoa
 en: That's an Echo: a great match somebody had once, still ringing.
@@ -599,7 +599,7 @@ en: That's three plans! How do we get in to see Cragmuff?
 vi: Ba kế hoạch rồi đó! Làm sao mới vào gặp được bác Cragmuff đây?
 es: ¡Ya van tres planes! ¿Cómo entramos a ver a Cragmuff?
 zh: 三个计划都试了！到底怎么才能进去见Cragmuff？
-ja: もうプランCだよ！どうやったら、Cragmuffに会いに入れるの？
+ja: もうプランCだよ！どうやったら中に入って、Cragmuffに会えるの？
 ko: 벌써 세 번째 작전이야! 어떻게 들어가야 Cragmuff를 만나지?
 = story.ch1.askWhy.ask | Terradon
 en: Little one, you keep asking how to get in. Ask why it won't come out.
@@ -904,7 +904,7 @@ vi: Mình cũng ở lại. Cái mầm vẫn chỉ về hướng cũ. Chắc khô
 es: Yo también me quedo. Mi brote sigue apuntando al mismo lado. No será nada.
 zh: 我也留下。小芽还是老往那个方向指。应该没什么吧。
 ja: ここに残るね。芽は、まだ同じほうを指してる。たぶん、なんでもないよ。
-ko: 저도 남을게요. 새싹이 아직도 그쪽만 가리켜요. 별일 아니겠죠.
+ko: 저도 남을게요. 새싹이 아직도 같은 쪽만 가리켜요. 별일 아니겠죠.
 = story.ch1.goodbye.followWater | Terradon
 en: Follow the water. I'll catch up. …Don't wait for me.
 vi: Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ.
@@ -933,7 +933,7 @@ vi: Tiếng Ngân vẫn lệch. Nhưng Thú Giữ Nốt ĐÔ đã đúng nốt. 
 es: El Son aún desafina. Pero el Guardián del DO ya no. Va uno. Faltan seis.
 zh: 共鸣还在跑调。不过“哆”的守音兽找回了自己的音。这是第一只，还有六只。
 ja: ひびきはまだずれる。でも「ド」のキーパーは元の音に。これで一人。残り六人。
-ko: 울림은 아직 어긋나요. 그래도 “도”의 키퍼는 음을 찾았어요. 이제 여섯 남았어요.
+ko: 울림은 아직 어긋나 있어요. 그래도 “도”의 키퍼가 음을 되찾았어요. 남은 건 여섯.
 == For One Day · last pages
 = story.ch1.oneNight.downAgain | caption
 en: That night, Acorn hummed down the well again.
@@ -955,7 +955,7 @@ vi: Chương 2 · Lúc Triều Rút · Sắp ra mắt
 es: Capítulo 2 · Cuando baja la marea · Muy pronto
 zh: 第2章 · 退潮的时候 · 敬请期待
 ja: 第2章 · 潮が引くとき · 近日公開
-ko: 2장 · 썰물 · 곧 공개
+ko: 2장 · 물이 빠지면 · 곧 공개
 == The Keeper fight (stage T8) and the stage rule
 = story.keeper.holding | label
 en: {title} · HOLDING
@@ -1104,8 +1104,8 @@ en: Echoes are purple copies of us. Quiet, or the roof falls!
 vi: Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm!
 es: Los Ecos son copias moradas. Sin ruido, o se cae el techo.
 zh: 回响是英雄的紫色残影。动静小点，不然地道会塌！
-ja: エコーは紫色の分身。静かに戦わないと、天井が落ちる！
-ko: 에코는 보라색 분신이에요. 조용히 싸워요. 천장이 무너져요!
+ja: エコーは紫色のコピー。静かに戦わないと、天井が落ちる！
+ko: 에코는 보라색 복제본이에요. 조용히 싸워요. 천장이 무너져요!
 = +story.why.c1-t3 | card
 en: Clear the Echoes out of Pangrove's twelve holes, then climb over.
 vi: Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá.

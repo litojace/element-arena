@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _same_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
-| caption | _same_ | 六人は、元の音に戻った。 | _same_ | 키퍼 여섯이 자기 음을 찾았어요. |
+| caption | _same_ | 六人は、元の音に戻った。 | 키퍼 여섯이 자기 음을 찾았어요. | 키퍼 여섯이 자기 음을 되찾았어요. |
 | caption | _same_ | どこかに、まちがった音が隠れている。みんなで追っている。 | _same_ | 어딘가에 틀린 음이 숨어 있어요. 다들 그걸 쫓고 있어요. |
 
 ### Opening · Previously, page 2
@@ -37,7 +37,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Auntie Rinse | _same_ | キーパーの音を元に戻してくれる子って、あなたね！ああ、助かった。 | _same_ | 키퍼들 음을 되찾아 준다는 게 너구나! 정말 다행이다, 아가. |
 | Auntie Rinse | _same_ | くつ下に気をつけて。プラスとマイナスはくっつくの。もう何週間もそろわないのよ。 | _same_ | 양말 조심하렴. 플러스랑 마이너스는 붙거든. 몇 주째 짝이 안 맞는단다. |
-| your reply | _same_ | 鼻にくつ下がついてるよ。 | _same_ | 아주머니 코에 양말이 붙었어요. |
+| your reply | _same_ | 鼻にくつ下がついてるよ。 | 아주머니 코에 양말이 붙었어요. | 코에 양말이 붙었어요. |
 | your reply | _same_ | 空、どうしちゃったの？ | _same_ | 하늘이 왜 저래요? |
 
 ### Before stage T1 · Two Hearts, One Storm · on-everything
@@ -120,7 +120,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Voltkit | _same_ | 毛が逆立ってる。いやな予感。 | _same_ | 털이 곤두서요. 좋은 징조일 리가 없어요. |
-| Coilemur | _same_ | 電気の波だ！エコーが起きちゃう。手合わせのあとに残る、分身たちだよ。 | _same_ | 전기가 밀려와요! 에코가 깨어나요. 대련하고 나면 남는 분신들이요. |
+| Coilemur | 電気の波だ！エコーが起きちゃう。手合わせのあとに残る、分身たちだよ。 | 電気の波だ！エコーが起きちゃう。手合わせのあとに残る、コピーたちだよ。 | 전기가 밀려와요! 에코가 깨어나요. 대련하고 나면 남는 분신들이요. | 전기가 밀려와요! 에코가 깨어나요. 대련하고 나면 남는 복제본들이요. |
 | Coilemur | _same_ | 全部起きちゃう。しかもフル充電。まわりはみんな敵だよ！ | _same_ | 전부 다 깨어나요. 그것도 완전 충전돼서요. 사방이 적이에요! |
 
 ### After stage T2 · Listen · out
@@ -217,7 +217,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | うちの噴水、ずっと拍をとばしてる。どんどんひどくなってるんだ。 | _same_ | 집 앞 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어. |
+| Wombolder | うちの噴水、ずっと拍をとばしてる。どんどんひどくなってるんだ。 | うちの噴水、しょっちゅう止まるんだ。どんどんひどくなってる。 | 집 앞 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어. | 광장 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어. |
 | Tidefin | _same_ | 会った庭師みんなに聞いたけど、昔ひびきを直した人は、いなかったよ。 | _same_ | 오는 길에 만난 정원사들한테 다 물어봤어요. 울림을 고친 사람은 없었어요. |
 
 ### After stage T4 · The Tram · asleep
@@ -496,7 +496,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 「シ」のキーパーが元の音に戻った。これで七つ。もう残りはない。 | _same_ | “시”의 키퍼가 자기 음을 찾았어요. 이제 일곱. 모두 찾았어요. |
+| caption | _same_ | 「シ」のキーパーが元の音に戻った。これで七つ。もう残りはない。 | “시”의 키퍼가 자기 음을 찾았어요. 이제 일곱. 모두 찾았어요. | “시”의 키퍼가 자기 음을 되찾았어요. 이제 일곱. 모두 되찾았어요. |
 
 ### After stage T8 · The Last Note · wasnt-it
 
@@ -639,4 +639,4 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| card | _same_ | 双子の攻撃が45%増しで痛い。 | _same_ | 쌍둥이의 공격이 45% 더 아파요. |
+| card | 双子の攻撃が45%増しで痛い。 | 双子の攻撃が45%強くなる。 | _same_ | 쌍둥이의 공격이 45% 더 아파요. |

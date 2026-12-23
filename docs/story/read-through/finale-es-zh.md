@@ -463,7 +463,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | caption in the fight | _same_ | Ponte justo debajo. | _same_ | 站到它正下方。 |
 | caption in the fight | _same_ | Reviéntala. Tres golpes. | _same_ | 戳破它，打三下。 |
-| caption in the fight | _same_ | Atrapa el farol que tiene sombra. | _same_ | 接住有影子的那盏灯笼。 |
+| caption in the fight | Atrapa el farol que tiene sombra. | Ponte bajo el farol que tiene sombra. | 接住有影子的那盏灯笼。 | 站到有影子的那盏灯笼下面。 |
 | caption in the fight | _same_ | Pisa la runa que viste. | _same_ | 踩上刚才看到的符文。 |
 | caption in the fight | _same_ | Toma la luz. Apúntala a Lumoth. | _same_ | 接住光，照向Lumoth。 |
 | caption in the fight | _same_ | Aguanta en el círculo. Camina contra el viento. | _same_ | 守在圈里，顶着风走。 |

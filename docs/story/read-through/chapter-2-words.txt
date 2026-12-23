@@ -14,7 +14,7 @@ vi: Giờ nó bị lệch. Một Thú Giữ Nốt đã đúng nốt trở lại.
 es: Ahora desafina. Un Guardián ya volvió a afinar. Faltan seis.
 zh: 如今它跑调了。一只守音兽已经找回了自己的音。还有六只。
 ja: 今は、ずれている。一人は元の音に戻った。残りは六人。
-ko: 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 찾았어요. 여섯이 남았어요.
+ko: 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 되찾았어요. 여섯이 남았어요.
 == Opening · Previously, page 2
 = story.ch2.before.last | caption
 en: Last time: Cragmuff finally sat down. Then a royal order came up the well.
@@ -44,7 +44,7 @@ vi: Chào buổi chiều. Nhóc nên bám chắc vào cái gì đó đi.
 es: Buenas tardes. Te conviene agarrarte de algo.
 zh: 下午好。你最好抓住点什么。
 ja: ごきげんよう。何かにつかまっておくといいぞ。
-ko: 좋은 오후예요. 뭐라도 꽉 잡는 게 좋을 거예요.
+ko: 안녕하세요. 뭐라도 꽉 잡는 게 좋을 거예요.
 = story.ch2.opening.teaTime | Captain Barnacle
 en: I ring the tea bell, and the tide comes in. A hundred years, never late.
 vi: Ta rung chuông giờ trà là nước lên. Cả trăm năm nay chưa trễ lần nào.
@@ -166,7 +166,7 @@ en: Those are Echoes. They copy us. Our faces, even our words.
 vi: Đó là Echo. Tụi nó bắt chước tụi mình, từ khuôn mặt tới lời nói.
 es: Son Ecos. Nos copian la cara y hasta las palabras.
 zh: 那是回响。它们会模仿我们，长相、说话都学。
-ja: あれがエコー。こっちのまねをするの。顔も、言葉まで。
+ja: あれがエコー。こっちのまねをするの。顔だけじゃなくて、言葉まで。
 ko: 저게 에코예요. 우리를 따라 해요. 얼굴도, 말까지도요.
 = story.ch2.pearls.myLine | Tidefin
 en: Hey! That's MY line!
@@ -187,7 +187,7 @@ en: The tide could come back any minute. Will you help me grab them?
 vi: Nước có thể lên bất cứ lúc nào. Bạn giúp tụi mình gom ngọc lại nha?
 es: La marea puede volver en cualquier momento. ¿Me ayudas a recogerlas?
 zh: 潮水随时会涨。能帮Coral把珍珠收回来吗？
-ja: 潮がいつ戻るかわからない。拾うの、手伝ってくれる？
+ja: 潮、今にも戻ってきそう。拾うの、手伝ってくれる？
 ko: 물이 언제 들어올지 몰라요. 같이 주워 줄래요?
 = story.ch2.pearls.keepUp | Tidefin
 en: Keep up! Or don't! I'm fine!
@@ -202,8 +202,8 @@ en: Every single one! You're a treasure. You're staying for tea.
 vi: Đủ hết, không thiếu viên nào! Con giỏi quá. Ở lại uống trà với cô nha.
 es: ¡Están todas! Eres un tesoro. Te quedas a tomar el té.
 zh: 一颗都没少！你真是个宝贝。留下来喝茶，说定了。
-ja: ひとつ残らずあるわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。
-ko: 하나도 빠짐없이 다 있네요! 진짜 보물은 여기 있었네요. 차 마시고 가요, 꼭.
+ja: ひとつ残らずそろったわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。
+ko: 하나도 빠짐없이 다 있네요! 진짜 보물은 그쪽이에요. 차 마시고 가요, 꼭.
 = story.ch2.pearls.offAlone | Tidefin
 en: Pearls: done. I'm off to see Tidelotl. Alone!
 vi: Gom ngọc xong! Giờ mình đi gặp Tidelotl đây. Một mình!
@@ -370,7 +370,7 @@ vi: Thế là ai cũng đi hết. Giờ còn mỗi Tidelotl. Vậy đâu có vui
 es: Y se fueron todos. Ahora Tidelotl no tiene a nadie. No es tan buen plan.
 zh: 结果大家都走了。现在只剩Tidelotl自己。一点都不酷。
 ja: それで、みんな行っちゃった。今はTidelotlひとりぼっち。クールじゃないよね。
-ko: 그래서 다들 떠났어요. 이제 Tidelotl 혼자예요. 하나도 안 멋져요.
+ko: 그래서 다들 떠났어요. 이제 Tidelotl 혼자예요. 그건 너무 춥잖아요.
 == Before side stage S1 · the reeds
 = story.ch2.reeds.snoring | Tidefin
 en: Wait. Is this moss… snoring?
@@ -580,7 +580,7 @@ vi: Không chịu đi? Vậy thì để sóng của trẫm tiễn các ngươi!
 es: ¿No se van? ¡Pues mis olas los acompañarán a la salida!
 zh: 不肯走？那就让朕的浪送你们出去！
 ja: 帰らぬと申すか？ならば朕の波に見送らせよう！
-ko: 안 가겠다고? 그럼 짐의 파도가 배웅해 주마!
+ko: 안 가겠다고? 그럼 짐의 파도로 배웅해 주마!
 == After stage T8 · everybody leaves
 = story.ch2.tide.whenOut | Tidelotl
 en: when the tide's out…
@@ -683,7 +683,7 @@ vi: Thú Giữ Nốt RÊ đã đúng nốt trở lại. Được hai rồi. Còn
 es: El Guardián del RE volvió a afinar. Van dos. Faltan cinco.
 zh: “来”的守音兽找回了自己的音。这是第二只，还有五只。
 ja: 「レ」のキーパーが元の音に戻った。これで二人。残りは五人。
-ko: “레”의 키퍼가 자기 음을 찾았어요. 이제 둘. 다섯이 남았어요.
+ko: “레”의 키퍼가 자기 음을 되찾았어요. 이제 둘. 다섯이 남았어요.
 == The bottle
 = story.ch2.night.washedIn | caption
 en: A bottle washed in. There's a letter inside.
@@ -800,14 +800,14 @@ vi: Tidefin: Bấm đánh liên tục đi! Mình tới đây!
 es: Tidefin: ¡No dejes de atacar! ¡Ya voy!
 zh: Tidefin：继续狂按攻击！我来啦！
 ja: Tidefin：攻撃連打を続けて！今行くよ！
-ko: Tidefin: 계속 공격 연타해요! 지금 가요!
+ko: Tidefin: 공격을 계속 연타해요! 지금 가요!
 = story.line.c2GlacelleHoldStill | Glacelle
 en: Glacelle: Keep mashing. I'm on it.
 vi: Glacelle: Cứ bấm đánh tiếp đi. Để mình lo.
 es: Glacelle: No dejes de atacar. Yo me encargo.
 zh: Glacelle：继续狂按攻击。交给我。
 ja: Glacelle：攻撃連打を続けて。まかせて。
-ko: Glacelle: 계속 공격 연타해요. 저한테 맡겨요.
+ko: Glacelle: 공격을 계속 연타해요. 저한테 맡겨요.
 = story.line.c2WhichOne | Tidefin
 en: Tidefin: Guess which one is me.
 vi: Tidefin: Đoán xem đứa nào là mình.
@@ -855,7 +855,7 @@ en: Tidelotl lets the tide come back.
 vi: Tidelotl cho thủy triều quay về.
 es: Tidelotl deja volver la marea.
 zh: Tidelotl让潮水回来了。
-ja: Tidelotlは、潮が戻るのを許した。
+ja: Tidelotlが、潮を戻してくれた。
 ko: Tidelotl이 바닷물을 돌아오게 해 줬어요.
 == The stages' names, at the end of a briefing's first line
 = story.name.c2-t1 | name
@@ -978,7 +978,7 @@ vi: Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng đ�
 es: Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey.
 zh: 引Tidelotl扑上小岛，让它搁浅。再戳破泡泡，救出朋友和国王。
 ja: Tidelotlを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。
-ko: Tidelotl을 섬에 좌초시켜요. 그다음 친구들의 거품과 왕의 거품을 터뜨려요.
+ko: Tidelotl을 섬으로 유인해 좌초시켜요. 그다음 친구들과 왕이 갇힌 거품을 터뜨려요.
 == The Notebook, "So far"
 = story.sofar.c2.one | Notebook
 en: Tidelotl flooded everyone out, because everyone leaves. We stayed.

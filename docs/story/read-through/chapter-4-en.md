@@ -270,7 +270,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | Back at the Plaza, where nothing ever goes wrong, the fountain missed a beat. | Home at the Plaza, where nothing ever goes wrong, the fountain missed a beat. |
+| caption | _same_ | Home at the Plaza, where nothing ever goes wrong, the fountain missed a beat. |
 
 ### The Keeper fight (stage T8), read while dodging
 

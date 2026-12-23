@@ -14,7 +14,7 @@ vi: Giờ nó bị lệch. Ba Thú Giữ Nốt đã đúng nốt trở lại. M�
 es: Ahora desafina. Tres Guardianes ya volvieron a afinar. No sirve de mucho.
 zh: 如今它跑调了。三只守音兽已经找回了自己的音，可还是没好多少。
 ja: 今は、ずれている。三人は元の音に戻ったのに、たいして変わらない。
-ko: 지금은 어긋나 있어요. 키퍼 셋이 자기 음을 찾았는데도 별로 나아지지 않아요.
+ko: 지금은 어긋나 있어요. 키퍼 셋이 자기 음을 되찾았는데도 별로 나아지지 않아요.
 == Opening · Previously, page 2
 = story.ch4.previously | caption
 en: Last time: the lanterns came back on. Then everyone dozed off.
@@ -174,14 +174,14 @@ vi: Mà nó nằm chắn ngay trên cầu. Nên tụi mình phải đi xuyên qu
 es: Y está justo en nuestro puente. Así que lo cruzamos por dentro.
 zh: 它正好堵在我们的桥上。那就从里面穿过去。
 ja: しかも、橋の真ん中に居座ってる。だから、中を通っていこう。
-ko: 게다가 우리 다리 위에 떡하니 앉았네요. 그러니 뚫고 가요.
+ko: 게다가 하필 우리가 건널 다리에 앉았네요. 그러니 뚫고 가요.
 == After stage T2 · Lost Count
 = story.ch4.field.title | title
 en: Lost Count
 vi: Lại Đếm Lộn
 es: Perdió la cuenta
 zh: 又数乱了
-ja: またわからない
+ja: 何匹だっけ？
 ko: 또 까먹었어요
 = story.ch4.field.popped | Astrabun
 en: Pop! Zest won. In the dream, I mean. Look at that smile.
@@ -267,8 +267,8 @@ en: And Echoes are chasing them. The copies our old tussles leave.
 vi: Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao do trận giao lưu cũ để lại đó.
 es: Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos.
 zh: 而且回响正在追它们，就是以前切磋留下来的残影。
-ja: しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。
-ko: 게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 분신들이요.
+ja: しかもエコーが追いかけてるの。ほら、手合わせのあとに残るコピー。
+ko: 게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 복제본들이요.
 = story.ch4.edge.bringBack | Dew
 en: Can you bring the dreams back?
 vi: Bạn mang mấy giấc mơ về giùm mình nha?
@@ -682,7 +682,7 @@ vi: Thú Giữ Nốt PHA đã đúng nốt trở lại. Được bốn rồi. C�
 es: El Guardián del FA volvió a afinar. Van cuatro. Faltan tres.
 zh: “发”的守音兽找回了自己的音。这是第四只，还有三只。
 ja: 「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。
-ko: “파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요.
+ko: “파”의 키퍼가 자기 음을 되찾았어요. 이제 넷. 셋이 남았어요.
 == Four Clues · four clues (new first page)
 = story.ch4.evening.title | title
 en: Four Clues
@@ -827,7 +827,7 @@ en: Home at the Plaza, where nothing ever goes wrong, the fountain missed a beat
 vi: Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp.
 es: Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió un compás.
 zh: 而在大家的家，那个从不出岔子的广场，喷泉漏了一拍。
-ja: いつもは平和なわが家、プラザで、噴水が一拍とばした。
+ja: 帰ってきたプラザ。いつもは平和なのに、噴水が一拍だけ止まった。
 ko: 모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.
 == The Keeper fight (stage T8), read while dodging
 = story.encore.c4-t8 | label
@@ -935,7 +935,7 @@ vi: Mystowl biết bạn sắp làm gì. Vậy thì làm khác đi.
 es: Mystowl sabe lo que harás. Haz otra cosa.
 zh: Mystowl知道你会怎么做。那就换个做法。
 ja: Mystowlは、きみの次の手を知ってる。なら、別のことをしよう。
-ko: Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요.
+ko: Mystowl은 내가 뭘 할지 다 알아요. 그러니 다른 걸 해요.
 = story.why.c4-t7 | card
 en: Keep the nightmares off the mochi. All night.
 vi: Đừng để ác mộng đụng vào mochi. Suốt cả đêm.

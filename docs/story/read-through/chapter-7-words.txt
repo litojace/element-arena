@@ -14,7 +14,7 @@ vi: Sáu Thú Giữ Nốt đã đúng nốt trở lại.
 es: Seis Guardianes ya volvieron a afinar.
 zh: 六只守音兽已经找回了自己的音。
 ja: 六人は、元の音に戻った。
-ko: 키퍼 여섯이 자기 음을 찾았어요.
+ko: 키퍼 여섯이 자기 음을 되찾았어요.
 = story.ch7.previously.hunting | caption
 en: Somewhere, a wrong note is hiding. Everyone is hunting it.
 vi: Có một nốt sai đang trốn ở đâu đó. Ai cũng đang đi săn nó.
@@ -81,7 +81,7 @@ vi: Trên mũi dì có chiếc vớ kìa.
 es: Tienes un calcetín en la nariz.
 zh: 你鼻子上有只袜子。
 ja: 鼻にくつ下がついてるよ。
-ko: 아주머니 코에 양말이 붙었어요.
+ko: 코에 양말이 붙었어요.
 = story.ch7.opening.theSky | your reply
 en: What's wrong with the sky?
 vi: Bầu trời bị sao vậy dì?
@@ -253,8 +253,8 @@ en: A surge! It wakes the Echoes: the copies our tussles leave behind.
 vi: Sóng điện tới kìa! Nó đánh thức Echo, mấy bản sao còn lại sau trận giao lưu.
 es: ¡Una descarga! Despierta a los Ecos: las copias que dejan los amistosos.
 zh: 电涌来了！它会唤醒回响，就是切磋后留下的那些残影。
-ja: 電気の波だ！エコーが起きちゃう。手合わせのあとに残る、分身たちだよ。
-ko: 전기가 밀려와요! 에코가 깨어나요. 대련하고 나면 남는 분신들이요.
+ja: 電気の波だ！エコーが起きちゃう。手合わせのあとに残る、コピーたちだよ。
+ko: 전기가 밀려와요! 에코가 깨어나요. 대련하고 나면 남는 복제본들이요.
 = story.ch7.roof.everyOne | Coilemur
 en: All of them. Fully charged. Every one for itself!
 vi: Dậy hết luôn. Sạc đầy điện. Mạnh ai nấy đánh!
@@ -456,8 +456,8 @@ en: The fountain at home keeps skipping. It's getting worse.
 vi: Đài phun nước ở nhà cứ lỡ nhịp hoài. Càng ngày càng tệ.
 es: La fuente de casa sigue perdiendo el compás. Y cada vez peor.
 zh: 家那边的喷泉老是漏拍。越来越严重了。
-ja: うちの噴水、ずっと拍をとばしてる。どんどんひどくなってるんだ。
-ko: 집 앞 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어.
+ja: うちの噴水、しょっちゅう止まるんだ。どんどんひどくなってる。
+ko: 광장 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어.
 = story.ch7.tram.everyGardener | Tidefin
 en: And we asked every gardener on the way. Nobody fixed any Hum.
 vi: Dọc đường gặp ai làm vườn, tụi mình cũng hỏi. Chưa ai từng sửa Tiếng Ngân.
@@ -1084,7 +1084,7 @@ vi: Thú Giữ Nốt SI đã đúng nốt trở lại. Vậy là đủ bảy. Kh
 es: Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno.
 zh: “西”的守音兽找回了自己的音。七个音都齐了，一个也不差。
 ja: 「シ」のキーパーが元の音に戻った。これで七つ。もう残りはない。
-ko: “시”의 키퍼가 자기 음을 찾았어요. 이제 일곱. 모두 찾았어요.
+ko: “시”의 키퍼가 자기 음을 되찾았어요. 이제 일곱. 모두 되찾았어요.
 == After stage T8 · The Last Note · wasnt-it
 = story.ch7.lastNote.wasntIt | caption
 en: Everyone was waiting for the next note. This wasn't it.
@@ -1472,5 +1472,5 @@ en: The Twins hit 45% harder.
 vi: Cặp Song Sinh đánh đau hơn 45%.
 es: Los Gemelos pegan un 45% más fuerte.
 zh: 双子的每一击伤害都多 45%。
-ja: 双子の攻撃が45%増しで痛い。
+ja: 双子の攻撃が45%強くなる。
 ko: 쌍둥이의 공격이 45% 더 아파요.

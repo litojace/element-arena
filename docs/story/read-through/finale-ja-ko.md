@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _same_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
-| caption | _same_ | 七人とも、元の音に戻った。 | _same_ | 키퍼 일곱이 모두 자기 음을 찾았어요. |
+| caption | _same_ | 七人とも、元の音に戻った。 | 키퍼 일곱이 모두 자기 음을 찾았어요. | 키퍼 일곱이 모두 자기 음을 되찾았어요. |
 | caption | _same_ | なのに、ひびきはまだおかしい。 | _same_ | 그런데도 울림은 여전히 이상해요. |
 
 ### c8.opening · where-you-started
@@ -37,7 +37,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | Terradon。また道の真ん中にいるね。 | _same_ | Terradon. 또 길 한가운데에 있네. |
-| Terradon | _same_ | ここが好きでの。あったかくて、子守唄まで聞こえるんじゃ。 | _same_ | 이 자리가 좋네. 따뜻하고, 웅웅 울리는 게 자장가 같거든. |
+| Terradon | _same_ | ここが好きでの。あったかくて、子守唄まで聞こえるんじゃ。 | 이 자리가 좋네. 따뜻하고, 웅웅 울리는 게 자장가 같거든. | 이 자리가 좋구나. 따뜻하고, 웅웅 울리는 게 자장가 같단다. |
 | Pangrove | _same_ | 頭の芽が、今は真下を指してる。 | _same_ | 제 새싹이 이제 아래를 가리켜요. |
 | Pangrove | _same_ | 気にしないでって言ったけど…気にしたほうがいいかも。 | _same_ | 신경 쓰지 말라고 했는데… 신경 쓰는 게 좋겠어요. |
 
@@ -136,7 +136,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | …まちがってたのは、オレたちだ。しかも、大声で。 | _same_ | …우리가 틀렸어. 그것도 시끄럽게. |
 | Tidefin | _same_ | みんな、だよ。 | _same_ | 우리 모두요. |
-| the player's reply | _same_ | まちがってたのは、わたしだ。 | _same_ | 제가 틀렸어요. |
+| the player's reply | まちがってたのは、わたしだ。 | 自分も、まちがってた。 | _same_ | 제가 틀렸어요. |
 
 ### c8.reveal · one-hoof
 
@@ -193,7 +193,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | _same_ | 世界中の庭師に聞いて回ったのに！あなたの目の前を通りすぎてた！ | _same_ | 온 세상 정원사한테 다 물어봤는데! 바로 앞의 Mossloth를 지나쳤다니! |
+| Tidefin | 世界中の庭師に聞いて回ったのに！あなたの目の前を通りすぎてた！ | 世界中の庭師に聞いて回ったのに！きみの目の前を通りすぎてた！ | _same_ | 온 세상 정원사한테 다 물어봤는데! 바로 앞의 Mossloth를 지나쳤다니! |
 | Mossloth | _same_ | 知ってるよ。みんな、とっても礼儀正しかった。 | _same_ | 알아요. 다들 참 예의 발랐어요. |
 
 ### c8.seed · seven-names
@@ -291,7 +291,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Prismell | _same_ | あがってるのよ、ダーリン。誰にでもあることよ。 | _same_ | 무대 공포증이에요, 자기. 다들 겪어 봤죠. |
-| Prismell | _same_ | …わたしにも、あったわ。 | _same_ | …저도 겪어 봤고요. |
+| Prismell | …わたしにも、あったわ。 | …私にも、あったわ。 | _same_ | …저도 겪어 봤고요. |
 
 ### c8.shy · scared-to-sing
 
@@ -334,8 +334,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Terradon | _same_ | わしと同じ音じゃ。ずっと高いがの。 | _same_ | 나와 같은 음이구나. 더 높을 뿐. |
 | Terradon | _same_ | 種が山を動かすとは、こういうことじゃ。 | _same_ | 씨앗이 산을 움직인다는 게 이런 거란다. |
-| Wombolder | _same_ | 目に土が入っちゃった。 | _same_ | 눈에 흙이 들어갔어. |
-| Cragmuff | _same_ | …フン。われもだ。 | _same_ | …흥. 나도다. |
+| Wombolder | _same_ | 目に土が入っちゃった。 | 눈에 흙이 들어갔어. | 눈에 먼지가 들어갔어. |
+| Cragmuff | _same_ | …フン。われもだ。 | …흥. 나도다. | …흥. 나도 들어갔다. |
 
 ### c8.bump · what-do-we-call-it
 
@@ -379,7 +379,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | その日の夕方。八本の噴水は、一拍もとばさなかった。 | _same_ | 그날 저녁. 물줄기 여덟이 한 박자도 놓치지 않았어요. |
+| caption | その日の夕方。八本の噴水は、一拍もとばさなかった。 | その日の夕方。八本の噴水は、一拍も止まらなかった。 | _same_ | 그날 저녁. 물줄기 여덟이 한 박자도 놓치지 않았어요. |
 
 ### c8.evening · the-bench
 
@@ -463,14 +463,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | caption in the fight | _same_ | 真下に立とう。 | _same_ | 바로 아래에 서요. |
 | caption in the fight | _same_ | 割ろう。3回当てて。 | _same_ | 터뜨려요. 세 번 쳐요. |
-| caption in the fight | _same_ | 影のあるランタンをつかまえよう。 | _same_ | 그림자 있는 등불을 잡아요. |
+| caption in the fight | 影のあるランタンをつかまえよう。 | 影のあるランタンの下に立とう。 | 그림자 있는 등불을 잡아요. | 그림자 있는 등불 밑에 서요. |
 | caption in the fight | _same_ | さっき見たルーンを踏もう。 | _same_ | 아까 본 룬을 밟아요. |
 | caption in the fight | _same_ | 光を受けて、Lumothに向けよう。 | _same_ | 빛을 받아 Lumoth에게 비춰요. |
 | caption in the fight | _same_ | 輪の中で耐えて。風に向かって歩こう。 | _same_ | 원 안에서 버텨요. 바람을 향해 걸어요. |
 | caption in the fight | _same_ | リボンがいちばん光ったら、Fizzに当てよう。 | _same_ | 리본이 제일 빛날 때 Fizz를 쳐요. |
 | caption in the fight | _same_ | Cindrake：かくれちゃった。だいじょうぶ。もう一回。もっとそっと。 | _same_ | Cindrake: 숨었어요. 괜찮아요. 다시요. 더 살살. |
 | caption in the fight | _same_ | Halcyra：狙って、息して、待って…待って…今！ | _same_ | Halcyra: 조준, 호흡, 대기… 대기… 지금! |
-| caption in the fight | _same_ | Wombolder：じっとしててもいいんだよ。それが礼儀だから。 | _same_ | Wombolder: 가만히 있어도 돼. 그게 예의야. |
+| caption in the fight | _same_ | Wombolder：じっとしててもいいんだよ。それが礼儀だから。 | Wombolder: 가만히 있어도 돼. 그게 예의야. | Wombolder: 가만히 좀 있어 주면 안 돼? 그게 예의야. |
 | caption in the fight | _same_ | Auralynx：ふたりいないと、鳴らないの。 | _same_ | Auralynx: 둘이 있어야 울려요. |
 | caption in the fight | _same_ | 手合わせ：引き分け。 | _same_ | 대련: 무승부. |
 
@@ -493,7 +493,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | label | _same_ | 八つの音 | _same_ | 여덟 개의 음 |
 | label | _same_ | 最後の音を鳴らす：{note} | _same_ | 마지막 음 울리기: {note} |
-| label | _same_ | 最終章 | _same_ | 마지막 장 |
+| label | _same_ | 最終章 | 마지막 장 | 최종장 |
 
 ### Why this fight, one line on each stage card
 
