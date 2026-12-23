@@ -416,7 +416,7 @@ export const CHAPTER_7_OPENING: Comic = {
       panels: [
         {
           backdrop: "neon-roof-close",
-          width: 0.62,
+          width: 0.66,
           ms: 2200,
           cues: [{ at: 200, cue: "buzz", volume: 0.5 }],
           camera: {
@@ -431,7 +431,7 @@ export const CHAPTER_7_OPENING: Comic = {
               mood: "dizzy",
               tilt: 168,
               noShadow: "hanging",
-              spot: { x: 52, bottom: 8, height: 50 },
+              spot: { x: 49, bottom: 6, height: 50 },
             },
             {
               who: "coilemur",
@@ -439,23 +439,24 @@ export const CHAPTER_7_OPENING: Comic = {
               facing: "left",
               mood: "focus",
               noShadow: "cut off",
-              spot: { x: 20, bottom: -14, height: 84 },
+              spot: { x: 17, bottom: -14, height: 84 },
             },
           ],
           bubbles: [
             {
               who: "voltkit",
               line: "story.ch7.opening.letGoBestie",
-              left: 28,
-              right: 3,
-              top: 6,
+              // Beside its paws, so its tail reaches its face.
+              left: 45,
+              right: 1,
+              top: 14,
               at: 400,
             },
           ],
         },
         {
           backdrop: "neon-roof-close",
-          width: 0.5,
+          width: 0.46,
           ms: 2400,
           camera: {
             from: { x: -4, y: 0, zoom: 1.1 },
