@@ -41,7 +41,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.ourNote":
     "Siete regiones, siete notas. La nuestra es la primera: DO.",
   "story.ch1.planA.itNaps":
-    "The rock from before? That's Terradon. It naps a lot.",
+    "¿La roca de hace rato? Es Terradon. Se la pasa durmiendo.",
   "story.ch1.planA.theKeeper":
     "Cragmuff es el Guardián del DO. Con un cabezazo diario lo afina y nos despierta.",
   "story.ch1.planA.thisWeek":
@@ -52,9 +52,9 @@ const lines: Lines<typeof storyC1> = {
     "Embiste a cualquiera que se acerque. Así que plan A: entro con todo.",
   "story.ch1.planA.everyPlan": "…Ese ha sido siempre tu plan…",
   "story.ch1.planA.goal":
-    "We need Cragmuff to bonk that pillar again. You coming with me?",
-  "story.ch1.planA.imIn": "I'm in. Let's go!",
-  "story.ch1.planA.isThereB": "Sure. …Is there a Plan B?",
+    "Cragmuff tiene que volver a darle al pilar. ¿Vienes conmigo?",
+  "story.ch1.planA.imIn": "¡Cuenta conmigo! ¡Vamos!",
+  "story.ch1.planA.isThereB": "Va. …¿Y hay un plan B?",
   "story.ch1.shh.softly":
     "Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas.",
   "story.ch1.shh.underground":
@@ -70,7 +70,7 @@ const lines: Lines<typeof storyC1> = {
     "El plan A iba genial. Hasta que el túnel me cayó en la cabeza.",
   "story.ch1.planB.quietWay": "…¿Y ese era el plan silencioso?",
   "story.ch1.planB.over":
-    "Plan B: trepamos por las columnas y pasamos por arriba.",
+    "Plan B: trepamos por las columnas viejas y saltamos el muro.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "El brote",
@@ -87,7 +87,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.fourSeconds":
     "Subir tomó toda la mañana. Bajar tomó cuatro segundos.",
   "story.ch1.planC.planC": "…Bueno. Plan C.",
-  "story.ch1.planC.scout": "I'll scout ahead. Meet me at the camp!",
+  "story.ch1.planC.scout":
+    "Me adelanto a explorar. ¡Nos vemos en el campamento!",
 
   // Before stage 4.
   "story.ch1.acorn.title": "Una sola nota",
@@ -102,11 +103,11 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…¿Muerde?",
   "story.ch1.acorn.headbutts": "No, no. Solo da cabezazos.",
   "story.ch1.acorn.forThem":
-    "Take it for them, please. Right into Cragmuff's hooves.",
+    "Llévasela de parte de ellos, por favor. Directo a las pezuñas de Cragmuff.",
   "story.ch1.rule.stop":
     "¡Alto! Ese cañón se come a los presumidos. Nadie entra sin compañía.",
   "story.ch1.rule.show":
-    "Demuestren que saben pelear en equipo y los dejo pasar.",
+    "Busca a alguien y muéstrenme que saben pelear en equipo. Así los dejo pasar.",
   "story.ch1.rule.imHere": "Ya llegué. Salí ayer. …¿Me perdí de algo?",
 
   // After stage 4.
@@ -138,12 +139,12 @@ const lines: Lines<typeof storyC1> = {
 
   // After stage 5.
   "story.ch1.askWhy.title": "Pregunta por qué",
-  "story.ch1.askWhy.hereIGo": "Here I go!",
-  "story.ch1.askWhy.gateWins": "…Ow. The gate wins.",
+  "story.ch1.askWhy.hereIGo": "¡Allá voy!",
+  "story.ch1.askWhy.gateWins": "…Ay. Ganó el portón.",
   "story.ch1.askWhy.threePlans":
-    "¡Ya van tres planes! ¿Cómo pasamos a Cragmuff?",
+    "¡Ya van tres planes! ¿Cómo entramos a ver a Cragmuff?",
   "story.ch1.askWhy.ask":
-    "Siempre preguntas cómo pasar. Pregunta por qué no se mueve.",
+    "Siempre preguntas cómo entrar. Pregunta por qué no sale.",
   "story.ch1.askWhy.stubborn": "…¿Por terquedad?",
   "story.ch1.askWhy.holding": "Porque está sosteniendo algo.",
   "story.ch1.askWhy.onceBefore":
@@ -166,7 +167,7 @@ const lines: Lines<typeof storyC1> = {
   // Before the Keeper.
   "story.ch1.goAway.title": "Largo de aquí",
   "story.ch1.goAway.holding":
-    "Cragmuff, horns down, holding the mountain still. Alone.",
+    "Cragmuff, con los cuernos contra el pilar, sostenía la montaña. Sin ayuda.",
   "story.ch1.goAway.goAway": "Hmpf. Largo de aquí.",
   "story.ch1.goAway.no": "No.",
   "story.ch1.hmph": "…Hmpf.",
@@ -190,7 +191,7 @@ const lines: Lines<typeof storyC1> = {
     "Nadie dijo nada por un buen rato. Y fue un rato muy bueno.",
   "story.ch1.goodWhile.horns": "…Me dibujaron los cuernos muy chiquitos.",
   "story.ch1.goodWhile.bonkedWrong":
-    "I thought I'd bonked it wrong. So I hid in here and told nobody.",
+    "Creí que había dado mal el cabezazo. Me escondí aquí y no se lo dije a nadie.",
   "story.ch1.goodWhile.stillWrong":
     "Solté la montaña. Me senté con ustedes. Y el Son sigue desafinado.",
   "story.ch1.goodWhile.neverMe":
@@ -209,14 +210,14 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.everybody":
     "Dijo que solo uno. Jugó toda la aldea, todo el día.",
   "story.ch1.oneNight.slipped":
-    "By bedtime, the Hum slipped again. The mountain shook.",
+    "A la hora de dormir, el Son volvió a desafinar. La montaña tembló.",
   "story.ch1.oneNight.order":
     "Por orden de la Corona: prohibidos los amistosos.",
   "story.ch1.oneNight.hundredYears":
     "Este pozo llevaba cien años seco. ¿Por qué tiene agua de mar?",
   "story.ch1.oneNight.whosRoyal": "…¿Qué corona?",
   "story.ch1.oneNight.downAgain":
-    "That night, Acorn hummed down the well again.",
+    "Esa noche, Acorn volvió a tararearle al pozo.",
   "story.ch1.oneNight.hummedBack": "Esta vez, el pozo respondió tarareando.",
   "story.ch1.oneNight.next": "Capítulo 2 · Marea baja · Muy pronto",
   "story.ch1.goodbye.notOnlyOurs":
@@ -225,7 +226,7 @@ const lines: Lines<typeof storyC1> = {
     "Yo me quedo. Alguien tiene que sentarse con Cragmuff donde tiembla.",
   "story.ch1.goodbye.popUp": "Luego me aparezco por allá. Siempre aparezco.",
   "story.ch1.goodbye.sprout":
-    "I'll stay too. My sprout still points the same way. Probably nothing.",
+    "Yo también me quedo. Mi brote sigue apuntando al mismo lado. No será nada.",
   "story.ch1.goodbye.followWater":
     "Tú sigue el agua. Luego te alcanzo. …No me esperes.",
   "story.ch1.goodbye.askWhy": "Alguien tiene que preguntar por qué.",
@@ -234,9 +235,10 @@ const lines: Lines<typeof storyC1> = {
     "El Guardián del DO volvió a afinar. Va uno. Faltan seis.",
 
   "story.keeper.holding": "{title} · SOSTENIENDO",
-  "story.line.notLooking": "Cragmuff ya no te está mirando.",
+  "story.line.notLooking":
+    "Cragmuff te dio la espalda. Está sosteniendo la montaña.",
   "story.line.roomForOne": "Terradon: …Cabe alguien más.",
-  "story.line.comingOrWhat": "Wombolder: ¿Vienes o qué?",
+  "story.line.comingOrWhat": "Wombolder: ¡Al círculo! ¡Ayúdanos a sostenerla!",
   "story.line.meteorShare": "Terradon: Mm. Cómo pesa. ¿La sostienes conmigo?",
   "story.line.meteorSquish": "Wombolder: ¡Todos al círculo! ¡Bien juntitos!",
   "story.line.scootOver": "Wombolder: Hazme un lugarcito.",

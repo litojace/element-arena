@@ -323,7 +323,7 @@ export class ComicRigGame {
       width: rect.width,
       height: rect.height,
       closest,
-      watch: new ResizeObserver(() => this.fit()),
+      watch: new ResizeObserver(() => this.refit()),
       still,
     };
     this.playing = playing;
@@ -339,6 +339,19 @@ export class ComicRigGame {
       if (this.playing === playing) shown();
     });
     game.loop.wake();
+  }
+
+  /**
+   * The panel's box changed: the canvas follows. An observer also calls once
+   * as it starts to watch, the size unchanged: setting a canvas's size wipes
+   * it, and the panel would show its first frame empty.
+   */
+  private refit() {
+    const p = this.playing;
+    if (!p) return;
+    if (p.host.offsetWidth === p.width && p.host.offsetHeight === p.height)
+      return;
+    this.fit();
   }
 
   /** The canvas at the panel's size, sharp on this screen, its cast's art

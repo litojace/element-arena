@@ -8,8 +8,8 @@ import { ink, rng, type Ctx } from "./brush";
 import type { ScenerySet } from "./scene-picture";
 import { column } from "./stonework";
 
-/** Ten px to a percent of the panel's height, at a spot 65 high. */
-const PILLAR = { w: 1440, h: 650 } as const;
+/** Ten px to a percent of the panel's height, at a spot 59 high. */
+const PILLAR = { w: 1440, h: 590 } as const;
 const SHAFT = { x: PILLAR.w / 2 + 344, foot: PILLAR.h - 30, r: 80 } as const;
 /** Where the horns press, over its foot. */
 const PRESSED = 260;
@@ -31,7 +31,7 @@ function crack(c: Ctx, seed: number, up: number, long: number) {
 }
 
 function pillar(c: Ctx) {
-  column(c, { x: SHAFT.x, y: SHAFT.foot, h: 600, r: SHAFT.r, seed: 41 });
+  column(c, { x: SHAFT.x, y: SHAFT.foot, h: 550, r: SHAFT.r, seed: 41 });
   crack(c, 5, 1.1, 230);
   crack(c, 9, 0.35, 120);
   crack(c, 12, -0.7, 110);
