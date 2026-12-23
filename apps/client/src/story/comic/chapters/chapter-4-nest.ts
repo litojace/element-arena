@@ -189,10 +189,11 @@ export const CHAPTER_4_NEST: Comic = {
             },
           ],
           sounds: [
-            // It stops when your foot comes down.
+            // It stops when your foot comes down. Clear of the wisps that rise
+            // by the pillows.
             {
               text: "mm~",
-              x: 38.4,
+              x: 33.2,
               bottom: 54,
               tilt: -6,
               size: "soft",
