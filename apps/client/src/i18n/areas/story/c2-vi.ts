@@ -89,7 +89,7 @@ const lines: Lines<typeof storyC2> = {
     "Thế là ai cũng đi hết. Giờ còn mỗi Tidelotl. Vậy đâu có vui.",
   "story.ch2.reeds.snoring": "Khoan. Đám rêu này… đang ngáy hả?",
   "story.ch2.reeds.theNote":
-    "Có mẩu giấy ghim trên rêu: “Bạn già nợ mình một trận giao lưu. Terradon.”",
+    "Có mẩu giấy ghim trên rêu: “Bạn già còn nợ tôi một trận giao lưu đó. Terradon.”",
   "story.ch2.reeds.seedlings":
     "Với lại, nước đang nuốt mấy cây con của bạn kìa.",
   "story.ch2.reeds.thingsGrow":
@@ -116,7 +116,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.nowTwo": "…Khoan. Sao giờ thành hai đứa?",
   "story.ch2.marsh.see": "THẤY CHƯA?\nCÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN.",
   "story.ch2.marsh.leftTwo":
-    "Giao lưu xong là có Echo ở lại. Trận này để lại hai đứa. Tidelotl đúng một nửa.",
+    "Giao lưu xong là Echo ở lại. Trận này để lại hai đứa. Tidelotl nói đúng một nửa.",
   "story.ch2.practice.iceRoad":
     "Glacelle đóng băng mặt nước thành con đường tới đền của Tidelotl.",
   "story.ch2.practice.halt":
@@ -174,7 +174,7 @@ const lines: Lines<typeof storyC2> = {
   "story.keeper.atPeace": "{title} · YÊN LÒNG RỒI",
   "story.encore.c2-t8": "Tidelotl đánh đau hơn 50%.",
   "story.win.c2-t8":
-    "Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng của bạn mình, và của nhà vua.",
+    "Dụ Tidelotl lên đảo cho mắc cạn. Rồi chọc vỡ bong bóng để cứu đồng đội và nhà vua.",
   "story.keeper.kingsBubble": "Bong bóng của vua: mỗi bạn đánh ba cái!",
   "story.line.c2TidefinHoldStill":
     "Tidefin: Bấm đánh liên tục đi! Mình tới đây!",

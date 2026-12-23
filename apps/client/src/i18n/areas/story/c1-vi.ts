@@ -257,7 +257,7 @@ const lines: Lines<typeof storyC1> = {
 
   // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1":
-    "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
+    "Màn này không dùng tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1":
     "Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó.",
@@ -271,7 +271,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t8": "Bước vào vòng tròn, cùng nhau đỡ lấy ngọn núi.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
-    "Dụ Cragmuff húc cột đá cho đuối sức. Khi nó ngừng đánh, bước vào vòng tròn của nó.",
+    "Dụ Cragmuff húc vào cột đá cho đuối sức. Khi Cragmuff ngừng đánh, bước vào vòng tròn.",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c1.one":
     "Cragmuff từng đỡ ngọn núi một mình. Giờ đã có bạn đỡ chung.",

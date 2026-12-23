@@ -264,7 +264,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t8": "輪の中に入って、いっしょに山を支えよう。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
-    "Cragmuffを柱にぶつけて弱らせよう。戦うのをやめたら、その輪の中へ。",
+    "柱にぶつけて弱らせよう。Cragmuffが戦いをやめたら、その輪の中へ。",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c1.one": "Cragmuffはひとりで山を支えていた。今は仲間がいる。",
   "story.sofar.c1.two":
