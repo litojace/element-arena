@@ -84,6 +84,13 @@ snail up there was creepy).
 across the panelling (crossing a trim is fine, resting on it isn't), in
 under a curtain's hem. Nobody appears anywhere, except as the Lobby opens.
 
+**A flame and cloth.** Lumiwick rests a hand's width clear of curtains,
+stockings, mittens and paper doors (`cloth` on an object, `paperWalls` on a
+map). Passing is fine.
+
+**Nothing worn by mistake.** Nobody rests under a thing that would look like
+its hat or pack there (`worn`): the treehouse's backpack.
+
 **Neighbours** (the cats, the owl, the robot, the vacuum) were there first:
 no place and no way goes through them.
 
@@ -102,14 +109,49 @@ judges places with it:
   off the screen or behind the menu, nor behind a Keeper at rest where there
   is room not to.
 - Nobody rests under a control. Walking past behind one is fine: the
-  control takes the tap.
+  control takes the tap. The invite sign is bare words with a wider box to
+  press round them that nobody sees: one may stand behind less than half of
+  that box, never behind its plus or word, and never with its own middle
+  there, where a finger aims (`BEHIND_SIGN`).
+- Nobody rests on a raised top (an alcove, a sill, a cap) where a fighter
+  hides its feet: it would read as standing on the fighter (`feetShow`). Nor
+  on one right over another small Keeper's head (`overAHead`).
+- In the air and on a wall there is room: no more than a tenth of one is
+  behind an ear there, if there is any such place.
 - Fliers stay on the screen and 12 px from every control, on their way as
   well, and out of each other's way.
 - What hides them is each fighter's drawn parts, measured
   (`figure-boxes.ts`), not a box round it: some have wide ears or gills.
-- When friends come in, whoever is hidden moves first.
-- A 4:3 screen with a party of two has clear floor for two bodies: there one
-  of the four stands nearly whole behind a fighter. There is no room for it.
+- At an opening a fighter hides at most three fifths of anyone's drawing, on
+  every measured stage (`tests/unit/helpers/den-suites/seen.ts`). Whoever is
+  more than half hidden sets out first, within five seconds.
+
+How much is hidden is reckoned from round shapes, not boxes (`inDrawing` in
+`sight.ts`): a small body and an ear have no corners. It reads up to about
+0.1 more than the drawings' own pixels.
+
+### Friends come in
+
+The stage shows less of the den, and some are behind the fighters now. They
+make room (`minds/making-room.ts`):
+
+1. Everyone who can only be on the floor is given a place at once, the best
+   for all together and a short way off. They keep their order along the
+   wall, so nobody waits behind another. Inkpurr goes up a wall, or is given
+   a place with them when there is none free.
+2. Whoever is out for a stroll turns round where it is
+   (`minds/turning-back.ts`): the others would wait for its way.
+3. Two at a time, the hidden first and whoever stands in another's new place
+   before that one, one and a half times as fast as they walk otherwise
+   (`HASTE` in `moves/gaits.ts`). One may follow another on the same way
+   (`minds/ways.ts`), and stops when that one is tapped.
+4. Where someone is still in the way after a few seconds, all are given
+   places anew.
+
+Replayed on 23 Dec for eight dens, fifteen changes of the stage and six
+lives each (1,721 hidden): half are out in 10 to 13 seconds, nine in ten in
+18 to 31, by den. 3% are still hidden after 90 seconds, nearly all on a few
+stages with too little floor.
 
 `tests/unit/fixtures/den-sights.json` holds twenty measured stages (five
 sizes, one to four fighters) that the tests have them live on. Measure again
@@ -253,7 +295,7 @@ Keeper's.
 | Inkpurr  | melts, swishes its moon tail, pounces; swells and peers as ink   | melts low and pops back        |
 | Snoozaku | snores, snuggles down; gets up and walks in its sleep            | one sleepy look                |
 | Prismell | poses, glistens, admires itself, feels about; hides in its shell | strikes a pose                 |
-| Lumiwick | loops, puffs up its flame, drifts, shows off, beams, dozes low   | bounces up out of reach        |
+| Lumiwick | loops, puffs up, flickers, sways, drifts, shows off, dozes low   | bounces up out of reach        |
 | Fizz     | bounces, twirls, giggles, zips about, calls                      | jumps                          |
 | Crackle  | sighs, grumbles, stretches, checks, looks away                   | sighs                          |
 
@@ -324,16 +366,19 @@ when three are in (`story/den-keepers/prize.ts`).
 
 - `tests/unit/den-rooms.test.ts`: every surface and object in the maps, who
   fits where and why not.
-- `tests/unit/den-order.test.ts`: who is in front of whom, on every trip.
-- `tests/unit/den-doings.test.ts`: nobody still for long, the Twins as two,
-  one's act setting off another's.
-- `tests/unit/den-minds.test.ts`: eight lives on twenty measured stages: in
-  sight, under no control, two at a time, never two in one place, no way
-  through anything, no flight near a control.
+- `tests/unit/den-lives-<den>.test.ts`: one file a den, so they run side by
+  side. Each runs every suite in `tests/unit/helpers/den-suites/` on twenty
+  measured stages: the opening, getting about (in sight, under no control,
+  two at a time, never two in one place, no way through anything), friends
+  coming in, nobody still for long, who is in front of whom, and Low graphics
+  and Reduce motion.
+- `tests/unit/den-friends.test.ts`: a stroll cut short, and who stops behind
+  one that is tapped.
+- `tests/unit/den-sight.test.ts`: what hides whom, signs and feet.
+- `tests/unit/den-order.test.ts`, `den-doings.test.ts`, `den-minds.test.ts`:
+  the rules those suites stand on, one at a time.
 - `tests/unit/den-swaps.test.ts`: two pictures that change places are the
   same size, for every pair, both ways.
-- `tests/unit/den-paces.test.ts`: fewer at once on Low graphics and with
-  Reduce motion, and every one still lives.
 - `tests/visual/den-keeper-swaps.spec.ts`: every trip that changes a picture,
   drawn frame by frame (`stepped-motion.ts`): no jump in height or place, and
   nothing of the bubble beside or under its tub.
