@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Yo me escondo por diversión. Inkpurr no se está divirtiendo. | _same_ | 我躲起来是为了好玩。Inkpurr可不是在玩。 |
 | Shadopus | _same_ | Así que no las perseguimos. Nos escondemos en los techos y vendrán solas. | _same_ | 所以别追它们。我们躲到屋顶上，它们自己会来。 |
 | Shadopus | _same_ | El de verdad no va a estar sonriendo. Fíjate en eso. | _same_ | 真正的那只不会咧着嘴笑。找那只不笑的就对了。 |
-| Shadopus | _same_ | ¡Ecos en el techo! Primero el amistoso. Luego buscamos al que no sonríe. | _same_ | 屋顶上有回响！先切磋一场，再找那只不笑的。 |
+| Shadopus | ¡Ecos en el techo! Primero el amistoso. Luego buscamos al que no sonríe. | Ecos de algún amistoso viejo. Primero ellos. Luego, el que no sonríe. | 屋顶上有回响！先切磋一场，再找那只不笑的。 | 是以前切磋留下的回响。先跟它们打一场，再找那只不笑的。 |
 
 ### Before side stage S1 · The Lamplighter
 
@@ -209,6 +209,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | copy | _same_ | —Patio de Faroles. | _same_ | ——灯笼庭院。 |
 | copy | _same_ | ¿A cuál de nosotros buscabas? | _same_ | 你要找我们当中的哪一个？ |
 | Shadopus, a whisper | _same_ | No respondas. Alumbra. El que tenga sombra es el de verdad. | _same_ | 别回答。用灯照。有影子的那只才是真的。 |
+| Duskveil | _same_ | Encendí los faroles que pude. Pero se apagan a cada rato. | _same_ | 能点的我都点上了。可它们老是灭。 |
 | Duskveil | _same_ | Bu. | _same_ | 哇。 |
 | copies | _same_ | …Ay, qué lindo. | _same_ | ……好可爱哦。 |
 
@@ -301,7 +302,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Inkpurr | _same_ | Inkpurr: ¿Cuál— | _same_ | Inkpurr：哪个—— |
 | Inkpurr | _same_ | Inkpurr: —cuál de todos— | _same_ | Inkpurr：——哪个才是—— |
 | Inkpurr | _same_ | Inkpurr: —soy yo? | _same_ | Inkpurr：——我？ |
-| Shadopus | _(new)_ | Shadopus: Se apagó todo. No pegues más. ¡Trae la luz! | _(new)_ | Shadopus：灯全灭了。停手！把灯拿来！ |
+| Shadopus | _same_ | Shadopus: Se apagó todo. No pegues más. ¡Trae la luz! | _same_ | Shadopus：灯全灭了。停手！把灯拿来！ |
 | Duskveil | _same_ | Duskveil: Llévalo tú. De asustar me encargo yo. | _same_ | Duskveil：灯你来拿。吓人的事交给我。 |
 | Shadopus | _same_ | Shadopus: Shh. Ese es el de verdad. | _same_ | Shadopus：嘘。那个是真身。 |
 | Duskveil | _same_ | Duskveil: Tengo otro. Siempre tengo otro. | _same_ | Duskveil：我还有一盏。我总会多带一盏。 |
@@ -328,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Las copias nos cambiaron la cara. Gana y recupera la tuya. | _same_ | 分身换了大家的脸。赢了，就能拿回你的脸。 |
 | card | _same_ | Cuida la ventana de Wick mientras enciende su lámpara. | _same_ | 守住Wick的窗户，让它把灯点上。 |
 | card | _same_ | ¡Ecos en el techo! Véncelos y busca al gato que no sonríe. | _same_ | 屋顶上有回响！打赢它们，再找那只不笑的猫。 |
-| card | _same_ | Tu sombra se fue por su cuenta. Ve por ella. | _same_ | 你的影子自己跑了。去把它找回来。 |
+| card | _same_ | Olvidaste tu sombra. Ve por ella. | _same_ | 你把影子落下了。去把它找回来。 |
 | card | _same_ | Dos Ecos ruidosos. Una casa de té tranquila. Sin definitivas. | _same_ | 两个吵闹的回响，一间安静的茶馆。不许放大招。 |
 | card | _same_ | Un Eco tapa el portón del Patio. Quédate en los cuadros con luz. | _same_ | 有个回响挡住了灯笼庭院的门。站在亮着的格子上。 |
 | card | _same_ | Decenas de gatos. Una sola sombra. Lleva la luz. | _same_ | 几十只猫，一个影子。带上灯。 |
@@ -337,7 +338,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | Cuando oscurezca, busca al que tiene sombra. No le pegues. Quédate a su lado, en la luz. | Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él. | 天黑下来后，找到有影子的那只。别打它。陪它站在光里。 | 打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。 |
+| goal | _same_ | Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él. | _same_ | 打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。 |
 
 ### The Notebook, "So far"
 

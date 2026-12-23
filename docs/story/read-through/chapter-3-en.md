@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | I hide for fun. Inkpurr isn't having fun. |
 | Shadopus | _same_ | So we don't chase them. We hide, up on the roofs, and they come to us. |
 | Shadopus | _same_ | The real one won't be grinning. Look for that. |
-| Shadopus | _same_ | Echoes on the roof! Tussle first, then we find the one not grinning. |
+| Shadopus | Echoes on the roof! Tussle first, then we find the one not grinning. | Echoes, left by some old tussle. Them first. Then the one not grinning. |
 
 ### Before side stage S1 · The Lamplighter
 
@@ -209,6 +209,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | copy | _same_ | —Lantern Yard. |
 | copy | _same_ | Which one of us did you want? |
 | Shadopus, a whisper | _same_ | Don't answer. Shine the light. The one with a shadow is real. |
+| Duskveil | _same_ | I lit what I could. They keep going out. |
 | Duskveil | _same_ | Boo. |
 | copies | _same_ | …Aww. |
 
@@ -301,7 +302,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Inkpurr | _same_ | Inkpurr: Which one— |
 | Inkpurr | _same_ | Inkpurr: —which one is— |
 | Inkpurr | _same_ | Inkpurr: —me? |
-| Shadopus | _(new)_ | Shadopus: Every lantern's out. Stop hitting. Bring the light! |
+| Shadopus | _same_ | Shadopus: Every lantern's out. Stop hitting. Bring the light! |
 | Duskveil | _same_ | Duskveil: You carry it. I'll do the scary part. |
 | Shadopus | _same_ | Shadopus: Shh. That's the real one. |
 | Duskveil | _same_ | Duskveil: I've got another. I always have another. |
@@ -328,16 +329,16 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | The copies swapped our faces. Win to get yours back. |
 | card | _(new)_ | Guard Wick's window while it lights its lamp. |
 | card | _(new)_ | Echoes on the roof! Beat them, then find the cat not grinning. |
-| card | _(new)_ | Your shadow walked off. Go and get it back. |
+| card | _(new)_ | You left your shadow behind. Go and get it back. |
 | card | _(new)_ | Two loud Echoes. One quiet teahouse. No ultimates. |
-| card | _(new)_ | It blocks the Lantern Yard's gate. Stay on the bright squares. |
+| card | _(new)_ | An Echo blocks the Yard's gate. Stay on the bright squares. |
 | card | _(new)_ | Dozens of cats. One shadow. Bring the light. |
 
 ### What wins the Keeper's stage, its briefing's goal
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| goal | When it goes dark, find the one with a shadow. Don't hit it. Stand by it in the light. | Hit the one with a shadow. When every lantern goes out, stop: light it up and stand by it. |
+| goal | _same_ | Hit the one with a shadow. When every lantern goes out, stop: light it up and stand by it. |
 
 ### The Notebook, "So far"
 

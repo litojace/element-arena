@@ -263,12 +263,19 @@ zh: ——飘走了。对不起。我平时起得很早的。
 ja: —逃げちゃう。ごめんね。いつもは早起きなの。
 ko: —도망가요. 미안해요. 원래는 일찍 일어나는데요.
 = story.ch4.edge.echoesToo | Dew
-en: And the Echoes are chasing them. Could you bring them back?
-vi: Tụi Echo còn đang đuổi theo nữa. Bạn mang mấy giấc mơ đó về giùm nha?
-es: Y los Ecos los persiguen. ¿Podrías traerlos de vuelta?
-zh: 而且回响正在追它们。能帮我把好梦带回来吗？
-ja: しかもエコーが追いかけてるの。連れ戻してきてくれる？
-ko: 게다가 에코들이 쫓고 있어요. 데려와 줄 수 있어요?
+en: And Echoes are chasing them. The copies our old tussles leave.
+vi: Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó.
+es: Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos.
+zh: 而且回响正在追它们，就是以前切磋留下来的那种分身。
+ja: しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。
+ko: 게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 분신들이요.
+= story.ch4.edge.bringBack | Dew
+en: Can you bring the dreams back?
+vi: Bạn mang mấy giấc mơ về giùm mình nha?
+es: ¿Me ayudas a traer los sueños de vuelta?
+zh: 能帮我把好梦带回来吗？
+ja: 夢を連れ戻してきてくれる？
+ko: 꿈들을 데려와 줄 수 있어요?
 = story.ch4.edge.dontLook | Astrabun
 en: Don't look down. I always look down.
 vi: Đừng nhìn xuống. Mình thì lúc nào cũng nhìn.

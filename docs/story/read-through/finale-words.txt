@@ -98,12 +98,12 @@ ja: 気にしないでって言ったけど…気にしたほうがいいかも�
 ko: 신경 쓰지 말라고 했는데… 신경 쓰는 게 좋겠어요.
 == c8.opening · echoes
 = story.finale.hateNoise | Shadopus
-en: Echoes. They hate noise. We're eighteen people “sneaking”.
-vi: Echo kìa. Tụi nó ghét ồn. Mà tụi mình “rón rén” tới mười tám người.
-es: Ecos. Odian el ruido. Y somos dieciocho “de puntitas”.
-zh: 是回响。它们讨厌吵闹。可我们有十八个在“踮着脚”走。
-ja: エコーだ。うるさいのが嫌いなんだよ。こっちは18人で「忍び足」。
-ko: 에코예요. 시끄러운 걸 싫어해요. 근데 우린 열여덟이서 “살금살금” 가죠.
+en: Echoes, left by our old tussles. They hate noise. We're eighteen, “sneaking”.
+vi: Echo từ mấy trận cũ kìa. Tụi nó ghét ồn. Mà mình “rón rén” tới mười tám người.
+es: Ecos de viejos amistosos. Odian el ruido. Y somos dieciocho “de puntitas”.
+zh: 是以前切磋留下的回响，最讨厌吵。可我们有十八个在“踮着脚”走。
+ja: 前の手合わせが残したエコーだ。うるさいのが嫌い。こっちは18人で「忍び足」。
+ko: 옛 대련이 남긴 에코예요. 시끄러운 걸 싫어하는데, 우린 열여덟이서 “살금살금”.
 = story.finale.wasWhispering | Cindrake
 en: I WAS WHISPERING!
 vi: MÌNH NÓI THẦM MÀ!

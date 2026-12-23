@@ -45,7 +45,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Shadopus | _same_ | Echoes. They hate noise. We're eighteen people “sneaking”. |
+| Shadopus | Echoes. They hate noise. We're eighteen people “sneaking”. | Echoes, left by our old tussles. They hate noise. We're eighteen, “sneaking”. |
 | Cindrake | _same_ | I WAS WHISPERING! |
 
 ### c8.tunnel · whispering
@@ -499,15 +499,15 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| card | _(new)_ | You sneaked. Loudly. Seven Echoes would like a word. |
-| card | _(new)_ | Two very old Echoes are guarding the way down. |
-| card | _(new)_ | It's small and it's scared. Stand in front of it. |
-| card | _(new)_ | Seven notes, one gap. Show it where it goes. |
-| card | _(new)_ | It's new. You know what to do. |
+| card | _same_ | You sneaked. Loudly. Seven Echoes would like a word. |
+| card | _same_ | Two very old Echoes are guarding the way down. |
+| card | _same_ | It's small and it's scared. Stand in front of it. |
+| card | _same_ | Seven notes, one gap. Show it where it goes. |
+| card | _same_ | It's new. You know what to do. |
 
 ### The Notebook, "So far"
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Notebook | _(new)_ | We hunted the wrong note. It was a baby, holding its breath. |
-| Notebook | _(new)_ | It wasn't wrong. It was new. New ones get a tussle. |
+| Notebook | _same_ | We hunted the wrong note. It was a baby, holding its breath. |
+| Notebook | _same_ | It wasn't wrong. It was new. New ones get a tussle. |

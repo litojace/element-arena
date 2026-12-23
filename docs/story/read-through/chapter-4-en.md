@@ -88,7 +88,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | At the edge of town, Dew looks after everyone's good dreams. |
 | Dew | _same_ | The good dreams are— |
 | Dew | _same_ | —getting away. So sorry. I'm usually up. |
-| Dew | _same_ | And the Echoes are chasing them. Could you bring them back? |
+| Dew | And the Echoes are chasing them. Could you bring them back? | And Echoes are chasing them. The copies our old tussles leave. |
+| Dew | _(new)_ | Can you bring the dreams back? |
 | Astrabun | _same_ | Don't look down. I always look down. |
 
 ### After side stage S1

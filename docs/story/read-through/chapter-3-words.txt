@@ -312,12 +312,12 @@ zh: 真正的那只不会咧着嘴笑。找那只不笑的就对了。
 ja: 本物は、にやにやしてないはず。それが目印だよ。
 ko: 진짜는 히죽거리지 않을 거예요. 그걸 찾아요.
 = story.ch3.maze.echoesOnRoof | Shadopus
-en: Echoes on the roof! Tussle first, then we find the one not grinning.
-vi: Trên mái có Echo! Giao lưu trước đã, rồi mình tìm đứa không cười.
-es: ¡Ecos en el techo! Primero el amistoso. Luego buscamos al que no sonríe.
-zh: 屋顶上有回响！先切磋一场，再找那只不笑的。
-ja: 屋根にエコーがいる！まず手合わせ。それから、笑ってない子を探そう。
-ko: 지붕에 에코가 있어요! 먼저 대련하고, 안 웃는 쪽을 찾아요.
+en: Echoes, left by some old tussle. Them first. Then the one not grinning.
+vi: Echo do trận cũ nào đó để lại. Giao lưu trước đã, rồi tìm đứa không cười.
+es: Ecos de algún amistoso viejo. Primero ellos. Luego, el que no sonríe.
+zh: 是以前切磋留下的回响。先跟它们打一场，再找那只不笑的。
+ja: 前の手合わせが残したエコーだ。まずはあっち。それから、笑ってない子を探そう。
+ko: 옛 대련이 남긴 에코예요. 먼저 대련하고, 그다음 안 웃는 쪽을 찾아요.
 == Before side stage S1 · The Lamplighter
 = story.ch3.wick.title | title
 en: The Lamplighter
@@ -701,6 +701,13 @@ es: No respondas. Alumbra. El que tenga sombra es el de verdad.
 zh: 别回答。用灯照。有影子的那只才是真的。
 ja: 答えないで。灯りを向けて。影があるのが本物だよ。
 ko: 대답하지 마요. 불을 비춰요. 그림자가 있는 쪽이 진짜예요.
+= story.ch3.yard.litWhatICould | Duskveil
+en: I lit what I could. They keep going out.
+vi: Thắp được cây nào mình thắp rồi. Mà chúng cứ tắt hoài.
+es: Encendí los faroles que pude. Pero se apagan a cada rato.
+zh: 能点的我都点上了。可它们老是灭。
+ja: つけられるだけ、つけておいたよ。でも、すぐ消えちゃうんだ。
+ko: 켤 수 있는 건 다 켰어요. 그런데 자꾸 꺼지네요.
 = story.ch3.yard.boo | Duskveil
 en: Boo.
 vi: Hù.
@@ -1161,12 +1168,12 @@ zh: 屋顶上有回响！打赢它们，再找那只不笑的猫。
 ja: 屋根にエコーが！倒したら、笑っていない猫を探そう。
 ko: 지붕에 에코가 있어요! 이긴 다음 안 웃는 고양이를 찾아요.
 = +story.why.c3-s2 | card
-en: Your shadow walked off. Go and get it back.
-vi: Cái bóng của bạn bỏ đi mất rồi. Đi lấy lại thôi.
-es: Tu sombra se fue por su cuenta. Ve por ella.
-zh: 你的影子自己跑了。去把它找回来。
-ja: 影が勝手に行っちゃった。取り戻しに行こう。
-ko: 그림자가 혼자 가 버렸어요. 가서 데려와요.
+en: You left your shadow behind. Go and get it back.
+vi: Bạn để quên cái bóng của mình rồi. Đi lấy lại thôi.
+es: Olvidaste tu sombra. Ve por ella.
+zh: 你把影子落下了。去把它找回来。
+ja: 影を忘れてきちゃった。取り戻しに行こう。
+ko: 그림자를 두고 왔어요. 가서 찾아와요.
 = +story.why.c3-t5 | card
 en: Two loud Echoes. One quiet teahouse. No ultimates.
 vi: Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu.
@@ -1175,7 +1182,7 @@ zh: 两个吵闹的回响，一间安静的茶馆。不许放大招。
 ja: うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は禁止。
 ko: 시끄러운 에코 둘. 조용한 찻집 하나. 궁극기 금지.
 = +story.why.c3-t7 | card
-en: It blocks the Lantern Yard's gate. Stay on the bright squares.
+en: An Echo blocks the Yard's gate. Stay on the bright squares.
 vi: Một Echo chắn cổng Sân Đèn Lồng. Đứng ở mấy ô sáng nha.
 es: Un Eco tapa el portón del Patio. Quédate en los cuadros con luz.
 zh: 有个回响挡住了灯笼庭院的门。站在亮着的格子上。

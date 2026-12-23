@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Mình trốn cho vui. Còn Inkpurr thì không vui chút nào. |
 | Shadopus | _same_ | Nên đừng rượt theo. Mình trốn trên mái nhà, tụi nó sẽ tự tìm tới. |
 | Shadopus | _same_ | Inkpurr thật sẽ không cười toe toét đâu. Cứ tìm đứa không cười. |
-| Shadopus | _same_ | Trên mái có Echo! Giao lưu trước đã, rồi mình tìm đứa không cười. |
+| Shadopus | Trên mái có Echo! Giao lưu trước đã, rồi mình tìm đứa không cười. | Echo do trận cũ nào đó để lại. Giao lưu trước đã, rồi tìm đứa không cười. |
 
 ### Before side stage S1 · The Lamplighter
 
@@ -209,6 +209,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | copy | _same_ | —Sân Đèn Lồng. |
 | copy | _same_ | Ngươi tìm đứa nào trong bọn ta? |
 | Shadopus, a whisper | _same_ | Đừng trả lời. Rọi đèn đi. Đứa nào có bóng mới là thật. |
+| Duskveil | _same_ | Thắp được cây nào mình thắp rồi. Mà chúng cứ tắt hoài. |
 | Duskveil | _same_ | Hù. |
 | copies | _same_ | …Dễ thương ghê. |
 
@@ -301,7 +302,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Inkpurr | _same_ | Inkpurr: Đứa nào— |
 | Inkpurr | _same_ | Inkpurr: —đứa nào mới— |
 | Inkpurr | _same_ | Inkpurr: —là ta? |
-| Shadopus | _(new)_ | Shadopus: Đèn tắt hết rồi. Ngừng đánh! Đem đèn tới! |
+| Shadopus | _same_ | Shadopus: Đèn tắt hết rồi. Ngừng đánh! Đem đèn tới! |
 | Duskveil | _same_ | Duskveil: Bạn cầm đèn đi. Phần hù dọa để mình. |
 | Shadopus | _same_ | Shadopus: Suỵt. Đứa thật đó. |
 | Duskveil | _same_ | Duskveil: Mình còn cây đèn khác. Lúc nào cũng còn. |
@@ -328,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Tụi bản sao tráo mặt mọi người. Thắng để lấy lại mặt của bạn. |
 | card | _same_ | Canh cửa sổ trong lúc Wick thắp đèn. |
 | card | _same_ | Trên mái có Echo! Thắng rồi thì tìm con mèo không cười. |
-| card | _same_ | Cái bóng của bạn bỏ đi mất rồi. Đi lấy lại thôi. |
+| card | _same_ | Bạn để quên cái bóng của mình rồi. Đi lấy lại thôi. |
 | card | _same_ | Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu. |
 | card | _same_ | Một Echo chắn cổng Sân Đèn Lồng. Đứng ở mấy ô sáng nha. |
 | card | _same_ | Mấy chục con mèo. Một cái bóng. Nhớ đem đèn. |
@@ -337,7 +338,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | Khi tối om, tìm Inkpurr nào có bóng. Đừng đánh, cứ đứng cạnh bạn ấy trong vùng sáng. | Đánh Inkpurr nào có bóng. Khi đèn tắt hết, ngừng đánh: đem đèn tới, đứng cạnh bạn ấy. |
+| goal | _same_ | Đánh Inkpurr nào có bóng. Khi đèn tắt hết, ngừng đánh: đem đèn tới, đứng cạnh bạn ấy. |
 
 ### The Notebook, "So far"
 

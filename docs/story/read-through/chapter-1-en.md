@@ -95,8 +95,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _same_ | Softly, please. I'm the mayor. Loud noises bring the rocks down. |
 | Wombolder | Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates. | Then Plan A goes underground. I dig, you follow, and no ultimates. |
 | Wombolder | _same_ | …Wait, is that me? I look great. |
-| Wombolder | _same_ | Oh. Echoes. Our tussles leave them behind. When the Hum's off, they get loose. |
-| Wombolder | _same_ | One good tussle and they settle down. |
+| Wombolder | Oh. Echoes. Our tussles leave them behind. When the Hum's off, they get loose. | Oh, that's an Echo. A big tussle leaves one behind, like a shout in a canyon. |
+| Wombolder | _(new)_ | It's only a copy. Looks like me, fights like me, isn't me. |
+| Wombolder | One good tussle and they settle down. | The Hum's off, so they got loose. Win one tussle and they settle down. |
 
 ### New page after stage T2, Plan A lands (P4)
 
@@ -328,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | card | _(new)_ | Wombolder is saying hi. This is how it says hi. |
-| card | _(new)_ | There are Echoes in the tunnel. Fight quietly, or the roof comes down. |
+| card | _(new)_ | Echoes are see-through copies of us. Quiet, or the roof falls! |
 | card | _(new)_ | Clear the Echoes out of Pangrove's twelve holes, then climb over. |
 | card | _(new)_ | Show Coach Cocoa you can fight beside a friend. |
 | card | _(new)_ | Take the camp title from Wombolder's own Echo. |

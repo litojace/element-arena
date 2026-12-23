@@ -88,7 +88,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | Ở rìa thị trấn, Dew trông nom giấc mơ đẹp của mọi người. |
 | Dew | _same_ | Mấy giấc mơ đẹp— |
 | Dew | _same_ | —bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên. |
-| Dew | _same_ | Tụi Echo còn đang đuổi theo nữa. Bạn mang mấy giấc mơ đó về giùm nha? |
+| Dew | Tụi Echo còn đang đuổi theo nữa. Bạn mang mấy giấc mơ đó về giùm nha? | Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó. |
+| Dew | _(new)_ | Bạn mang mấy giấc mơ về giùm mình nha? |
 | Astrabun | _same_ | Đừng nhìn xuống. Mình thì lúc nào cũng nhìn. |
 
 ### After side stage S1

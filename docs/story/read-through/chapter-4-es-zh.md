@@ -88,7 +88,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | Al borde del pueblo, Dew cuida los sueños bonitos de todos. | _same_ | 小镇边上，Dew照看着大家的好梦。 |
 | Dew | _same_ | Los sueños bonitos se— | _same_ | 那些好梦都—— |
 | Dew | _same_ | —están escapando. Perdón. Yo siempre madrugo. | _same_ | ——飘走了。对不起。我平时起得很早的。 |
-| Dew | _same_ | Y los Ecos los persiguen. ¿Podrías traerlos de vuelta? | _same_ | 而且回响正在追它们。能帮我把好梦带回来吗？ |
+| Dew | Y los Ecos los persiguen. ¿Podrías traerlos de vuelta? | Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos. | 而且回响正在追它们。能帮我把好梦带回来吗？ | 而且回响正在追它们，就是以前切磋留下来的那种分身。 |
+| Dew | _(new)_ | ¿Me ayudas a traer los sueños de vuelta? | _(new)_ | 能帮我把好梦带回来吗？ |
 | Astrabun | _same_ | No mires abajo. Yo siempre miro abajo. | _same_ | 别往下看。我老是往下看。 |
 
 ### After side stage S1

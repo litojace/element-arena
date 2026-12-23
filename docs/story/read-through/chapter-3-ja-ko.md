@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | わたしが隠れるのは、楽しいから。でも、Inkpurrは楽しそうじゃない。 | _same_ | 저는 재미로 숨어요. Inkpurr는 재미있어서 숨는 게 아니에요. |
 | Shadopus | _same_ | だから追わない。屋根の上に隠れれば、向こうから来るよ。 | _same_ | 그러니 쫓지 마요. 지붕 위에 숨으면 알아서 찾아올 거예요. |
 | Shadopus | _same_ | 本物は、にやにやしてないはず。それが目印だよ。 | _same_ | 진짜는 히죽거리지 않을 거예요. 그걸 찾아요. |
-| Shadopus | _same_ | 屋根にエコーがいる！まず手合わせ。それから、笑ってない子を探そう。 | _same_ | 지붕에 에코가 있어요! 먼저 대련하고, 안 웃는 쪽을 찾아요. |
+| Shadopus | 屋根にエコーがいる！まず手合わせ。それから、笑ってない子を探そう。 | 前の手合わせが残したエコーだ。まずはあっち。それから、笑ってない子を探そう。 | 지붕에 에코가 있어요! 먼저 대련하고, 안 웃는 쪽을 찾아요. | 옛 대련이 남긴 에코예요. 먼저 대련하고, 그다음 안 웃는 쪽을 찾아요. |
 
 ### Before side stage S1 · The Lamplighter
 
@@ -209,6 +209,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | copy | _same_ | —ランタン広場へ。 | _same_ | —등불 마당. |
 | copy | _same_ | ぼくらのどれに用かな？ | _same_ | 우리 중에 누굴 찾아? |
 | Shadopus, a whisper | _same_ | 答えないで。灯りを向けて。影があるのが本物だよ。 | _same_ | 대답하지 마요. 불을 비춰요. 그림자가 있는 쪽이 진짜예요. |
+| Duskveil | _same_ | つけられるだけ、つけておいたよ。でも、すぐ消えちゃうんだ。 | _same_ | 켤 수 있는 건 다 켰어요. 그런데 자꾸 꺼지네요. |
 | Duskveil | _same_ | ばあ。 | _same_ | 왁. |
 | copies | _same_ | …かわいい〜。 | _same_ | …귀여워라. |
 
@@ -301,7 +302,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Inkpurr | _same_ | Inkpurr：どれが— | _same_ | Inkpurr: 어느 게— |
 | Inkpurr | _same_ | Inkpurr：—どれが本物の— | _same_ | Inkpurr: —어느 게 진짜— |
 | Inkpurr | _same_ | Inkpurr：—ぼく？ | _same_ | Inkpurr: —나야? |
-| Shadopus | _(new)_ | Shadopus：ぜんぶ消えた。攻撃はストップ。灯りを持ってきて！ | _(new)_ | Shadopus: 다 꺼졌어요. 그만 때려요. 빛을 가져와요! |
+| Shadopus | _same_ | Shadopus：ぜんぶ消えた。攻撃はストップ。灯りを持ってきて！ | _same_ | Shadopus: 다 꺼졌어요. 그만 때려요. 빛을 가져와요! |
 | Duskveil | _same_ | Duskveil：きみが持って。こわがらせる係は、わたしがやるから。 | _same_ | Duskveil: 이거 들어요. 무서운 역할은 제가 할게요. |
 | Shadopus | _same_ | Shadopus：しーっ。それ、本物だよ。 | _same_ | Shadopus: 쉿. 그쪽이 진짜예요. |
 | Duskveil | _same_ | Duskveil：ランタンなら、もう一つあるよ。いつだって、もう一つある。 | _same_ | Duskveil: 하나 더 있어요. 언제나 하나 더 있어요. |
@@ -328,7 +329,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | 分身に顔を入れかえられた！勝って、自分の顔を取り戻そう。 | _same_ | 분신들이 얼굴을 바꿔 놨어요. 이기고 내 얼굴을 되찾아요. |
 | card | _same_ | Wickが灯りをともす間、窓を守ろう。 | _same_ | Wick이 등을 켜는 동안 창문을 지켜요. |
 | card | _same_ | 屋根にエコーが！倒したら、笑っていない猫を探そう。 | _same_ | 지붕에 에코가 있어요! 이긴 다음 안 웃는 고양이를 찾아요. |
-| card | _same_ | 影が勝手に行っちゃった。取り戻しに行こう。 | _same_ | 그림자가 혼자 가 버렸어요. 가서 데려와요. |
+| card | _same_ | 影を忘れてきちゃった。取り戻しに行こう。 | _same_ | 그림자를 두고 왔어요. 가서 찾아와요. |
 | card | _same_ | うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は禁止。 | _same_ | 시끄러운 에코 둘. 조용한 찻집 하나. 궁극기 금지. |
 | card | _same_ | エコーがランタン広場の門をふさいでる。明るいマスに立とう。 | _same_ | 에코가 등불 마당의 문을 막고 있어요. 밝은 칸에 서요. |
 | card | _same_ | 猫が何十匹。影はひとつ。灯りを持って行こう。 | _same_ | 고양이 수십 마리. 그림자는 하나. 빛을 가져가요. |
@@ -337,7 +338,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| goal | 暗くなったら、影のある子を探そう。たたかないで。灯りの中で、そばにいてあげよう。 | 影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。 | 어두워지면 그림자 있는 쪽을 찾아요. 때리지 말고, 빛 안에서 곁에 있어 줘요. | 그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 멈추고, 빛을 비추며 곁에 있어요. |
+| goal | _same_ | 影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。 | _same_ | 그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 멈추고, 빛을 비추며 곁에 있어요. |
 
 ### The Notebook, "So far"
 
