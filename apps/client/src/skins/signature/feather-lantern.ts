@@ -47,12 +47,12 @@ const OPENS = 0.55;
  * tip points there, seen from above.
  */
 const PETALS = [
-  { u: -0.55, back: 1, to: { x: -24, y: 23 }, turn: 2.75, at: 1.2 },
-  { u: 0.55, back: 1, to: { x: 41, y: 22 }, turn: 0.6, at: 1.08 },
-  { u: -1, back: 0, to: { x: -70, y: 8 }, turn: -2.3, at: 0.92 },
-  { u: 1, back: 0, to: { x: 65, y: 7 }, turn: -0.6, at: 0.96 },
-  { u: -0.34, back: 0, to: { x: -57, y: 23 }, turn: 1.5, at: 1.14 },
-  { u: 0.34, back: 0, to: { x: 9, y: 22 }, turn: -0.25, at: 1.02 },
+  { u: -0.55, back: 1, to: { x: -30, y: 14 }, turn: 2.75, at: 1.2 },
+  { u: 0.55, back: 1, to: { x: 46, y: 22 }, turn: 0.6, at: 1.08 },
+  { u: -1, back: 0, to: { x: -70, y: 5 }, turn: -2.6, at: 0.92 },
+  { u: 1, back: 0, to: { x: 65, y: 6 }, turn: -0.6, at: 0.96 },
+  { u: -0.34, back: 0, to: { x: -56, y: 23.5 }, turn: 1.3, at: 1.14 },
+  { u: 0.34, back: 0, to: { x: 4, y: 25.8 }, turn: -0.2, at: 1.02 },
 ];
 
 function lanternAt(t: number): Pt {
