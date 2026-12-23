@@ -9,7 +9,7 @@ Two readers read the same lines blind: [ja.md](ja.md) (first reader, account 2) 
 
 ## Part 1: the story
 
-**58 lines**: 10 from both, 28 from the second reader, 16 from the first, 2 new, 2 by the lead's rule. "Today" was read again on 23 December on the newest heads: `story-kit-2` for the shared lines, `story-chapter-2-next` (chapters 1 and 2), `story-chapter-3`, `-4`, `-6`, `-7`, and `story-finale`. Goals and cards stay within 64 columns, bubbles within 80 (a Japanese character counts two). They have not been seen on a screen.
+**59 lines**: 10 from both, 28 from the second reader, 16 from the first, 2 new, 3 by the lead's rule. "Today" was read again on 23 December on the newest heads: `story-kit-2` for the shared lines, `story-chapter-2-next` (chapters 1 and 2), `story-chapter-3`, `-4`, `-6`, `-7`, and `story-finale`. Goals and cards stay within 64 columns, bubbles within 80 (a Japanese character counts two). They have not been seen on a screen.
 
 ### Goals, rules and results (every head)
 
@@ -53,15 +53,16 @@ Two readers read the same lines blind: [ja.md](ja.md) (first reader, account 2) 
 
 ### Stage names, cards and Encores
 
-| #   | Key                  | Today                                                              | New                                                              | From        | Why                                                                      |
-| --- | -------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------ |
-| A31 | `story.name.c1-t8`   | 山はたのまない                                                     | 山は、人に頼まない                                               | both        | The finale already has it; the other heads do not.                       |
-| A32 | `story.win.c1-t8`    | Cragmuffを柱にぶつけて弱らせよう。戦うのをやめたら、その輪の中へ。 | 柱にぶつけて弱らせよう。Cragmuffが戦いをやめたら、その輪の中へ。 | first       | Today it reads "when you stop fighting".                                 |
-| A33 | `story.encore.c3-t8` | Inkpurrの攻撃が60%増しで痛い。                                     | Inkpurrの攻撃が60%強くなる。                                     | second      | 増しで痛い is a mix nobody says. Chapter 2's own line has 強くなる.      |
-| A34 | `story.encore.c7-t8` | 双子の攻撃が45%増しで痛い。                                        | 双子の攻撃が45%強くなる。                                        | second      | Same.                                                                    |
-| A35 | `story.name.c4-t5`   | 降ってくる星                                                       | 流れ星                                                           | lead's rule | The stage is named after Snoozaku's attack, which the raid calls 流れ星. |
-| A36 | `story.name.c6-t5`   | お祭りの火の輪                                                     | かがり火の輪                                                     | second      | 火の輪 is a circus hoop; the raid's is かがり火の輪.                     |
-| A37 | `story.why.c6-t5`    | ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。         | ロウが溶けるまで、あったかい場所を守ろう。ただし、一人用。       | first       | ろう in kana drowns in the sentence.                                     |
+| #   | Key                  | Today                                                              | New                                                              | From        | Why                                                                                                           |
+| --- | -------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------- |
+| A31 | `story.name.c1-t8`   | 山はたのまない                                                     | 山は、人に頼まない                                               | both        | The finale already has it; the other heads do not.                                                            |
+| A32 | `story.win.c1-t8`    | Cragmuffを柱にぶつけて弱らせよう。戦うのをやめたら、その輪の中へ。 | 柱にぶつけて弱らせよう。Cragmuffが戦いをやめたら、その輪の中へ。 | first       | Today it reads "when you stop fighting".                                                                      |
+| A33 | `story.encore.c3-t8` | Inkpurrの攻撃が60%増しで痛い。                                     | Inkpurrの攻撃が60%強くなる。                                     | second      | 増しで痛い is a mix nobody says. Chapter 2's own line has 強くなる.                                           |
+| A34 | `story.encore.c7-t8` | 双子の攻撃が45%増しで痛い。                                        | 双子の攻撃が45%強くなる。                                        | second      | Same.                                                                                                         |
+| A35 | `story.name.c4-t5`   | 降ってくる星                                                       | 流れ星                                                           | lead's rule | The stage is named after Snoozaku's attack, which the raid calls 流れ星.                                      |
+| A36 | `story.name.c6-t5`   | お祭りの火の輪                                                     | かがり火の輪                                                     | second      | 火の輪 is a circus hoop; the raid's is かがり火の輪.                                                          |
+| A59 | `story.name.c6-t7`   | 階段の残り火ダイブ                                                 | 階段のダイブボム                                                 | lead's rule | Lumiwick's dive is ダイブボム in the raid, and now in the Spire (`spire.mechanic.dive.*`). Added with part 2. |
+| A37 | `story.why.c6-t5`    | ろうが溶けるまで、あったかい場所を守ろう。ただし、一人用。         | ロウが溶けるまで、あったかい場所を守ろう。ただし、一人用。       | first       | ろう in kana drowns in the sentence.                                                                          |
 
 ### Chapter 1
 
