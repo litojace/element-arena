@@ -180,6 +180,96 @@ describe("battle input deadlines", () => {
     expect(sent, "stopped").toBe(30);
   });
 
+  it("a page that slept and comes back with a frame sends no old steps", () => {
+    const h = timerHarness();
+    let sent = 0;
+    const clock = new BattleInputClock(
+      () => sent++,
+      () => true,
+      30,
+      h.timers,
+    );
+    clock.sync();
+    // Asleep for five seconds (150 steps) with no event to stop the clock.
+    h.stall(5000);
+    clock.frame();
+    expect(sent).toBe(1);
+    // Then 100 ms awake: its own three steps, no more.
+    for (let t = 5000; t <= 5100; t += 10) {
+      h.advance(t);
+      clock.frame();
+    }
+    expect(sent).toBe(4);
+  });
+
+  it("keeps 30 steps a second, a period apart, on 60, 90 and 120 Hz screens", () => {
+    for (const hz of [60, 90, 120]) {
+      const h = timerHarness();
+      const at: number[] = [];
+      const clock = new BattleInputClock(
+        () => at.push(h.timers.now()),
+        () => true,
+        30,
+        h.timers,
+      );
+      clock.sync();
+      for (let frame = 1; frame <= hz * 10; frame++) {
+        h.advance((frame * 1000) / hz);
+        clock.frame();
+      }
+      expect(at.length, `${hz} Hz`).toBeGreaterThanOrEqual(299);
+      expect(at.length, `${hz} Hz`).toBeLessThanOrEqual(300);
+      // Never before its deadline, and at most the timer's rounding after.
+      at.forEach((t, i) => {
+        const late = t - ((i + 1) * 1000) / 30;
+        expect(late, `${hz} Hz, step ${i}`).toBeGreaterThan(-0.001);
+        expect(late, `${hz} Hz, step ${i}`).toBeLessThan(1.001);
+      });
+    }
+  });
+
+  it("whatever the page does, a second never holds more than its steps and the kept debt", () => {
+    // What the timer alone may send too, and under half of the 90 a second
+    // the server takes (server.ts, allowedStream).
+    const most = 30 + 1 + INPUT_CLOCK.maxBehind;
+    const busiest = (frames: boolean) => {
+      let worst = 0;
+      for (let seed = 1; seed <= 40; seed++) {
+        let n = seed;
+        const random = () => (n = (n * 48271) % 2147483647) / 2147483647;
+        const h = timerHarness();
+        const at: number[] = [];
+        const clock = new BattleInputClock(
+          () => at.push(h.timers.now()),
+          () => true,
+          30,
+          h.timers,
+        );
+        clock.sync();
+        while (h.timers.now() < 20_000) {
+          // Mostly quick frames, some long ones, the odd freeze.
+          const r = random();
+          h.stall(
+            r < 0.8 ? 8 + 20 * random() : (r < 0.98 ? 330 : 900) * random(),
+          );
+          const timerFirst = random() < 0.5;
+          if (timerFirst) h.advance(h.timers.now());
+          if (frames) clock.frame();
+          if (!timerFirst && random() < 0.5) h.advance(h.timers.now());
+        }
+        expect(at.length).toBeLessThanOrEqual((h.timers.now() * 30) / 1000);
+        at.forEach((from, i) => {
+          let j = i;
+          while (j < at.length && at[j] - from <= 1000) j++;
+          worst = Math.max(worst, j - i);
+        });
+      }
+      return worst;
+    };
+    expect(busiest(false)).toBeLessThanOrEqual(most);
+    expect(busiest(true)).toBeLessThanOrEqual(most);
+  });
+
   it("revokes an already queued callback across pause and restart", () => {
     const h = timerHarness();
     let ready = true,
