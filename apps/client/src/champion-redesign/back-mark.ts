@@ -56,7 +56,7 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
   mushroom: {
     "hon-viet": [7, -3],
     "rainy-day": [9, 0],
-    "world-shell": [9, 0],
+    "world-shell": null,
   },
   crystal: { "hon-viet": null, "rainy-day": null, "world-shell": [0, -2] },
   // Under a coat or a pack only the last one's foot would peep out.
