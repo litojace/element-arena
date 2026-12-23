@@ -16,7 +16,7 @@ Story mode stays off (`STORY_MODE_ON` is untouched), so players see none of it y
 ## What it touches outside the comics
 
 - **The champions' rig** (`animation/`): the new pose, parts painted many to a sheet, a rig shown late that no longer opens on a blink.
-- **Skins** (`skins/`): the drape of six costume files, and effects that a still picture leaves out.
+- **Skins** (`skins/`): the drape in the costume files, and effects that a still picture leaves out.
 - **Chapter 1's Keeper fight** (`apps/server/src/story/keepers/cragmuff.ts`, `lines/c1.ts`): the agreed words, and an ally who is down says nothing.
 - **The world map and trail:** the comics' stops, and a repainted trail for them.
 
@@ -27,7 +27,7 @@ No migration, no new dependency.
 - **Buttons and colours:** gold is the way on (Next), replies and Back are the dark ink buttons the comic already had. A trail stop's picked ring is gold. No new hex in the UI.
 - **Ink boxes:** none added. Captions, sound words and names are bare words.
 - **Whole marks:** @@STRIPS@@
-- **Looked at:** all 78 pages in Vietnamese at 667×375 and in English at 844×390, with the last page in six languages.
+- **Looked at:** all 78 pages in Vietnamese and English at 667×375, and the last page in six languages. @@OTHER SIZES@@
 - **Reduce motion:** words, faces and shadows stay; the camera and the cast keep still.
 - **Pictures:** `26-whole-chapter/` and `25-last-page/` on `claude/story-ch1-pictures` (never merged).
 
@@ -42,7 +42,7 @@ No change: story mode is off, so nothing here shows in its pictures or words.
 
 ## Lane
 
-FULL: the visual harness, the shared UI, the champions' rig, the server's story fight, and far more than 25 files.
+FULL: the visual harness, the champions' rig, the server's story fight, the shared story lines, and far more than 25 files.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
