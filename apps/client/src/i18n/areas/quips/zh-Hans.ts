@@ -115,7 +115,7 @@ const lines: Lines<typeof quips> = {
   "quips.auralynx.purr": "武僧不会呼噜。…刚才那不是呼噜。",
   "quips.auralynx.sparkle": "阳光照到拳头，整个房间都闪闪的。",
 
-  "quips.lumoth.lamp": "哇，台灯！不行，专心。…哇，台灯！",
+  "quips.lumoth.lamp": "哇，灯！不行，专心。…哇，灯！",
   "quips.lumoth.sparkle": "翅鳞粉！闪粉人人有份，免费。",
   "quips.lumoth.wings": "小心翅膀！几乎全是绒毛。",
   "quips.lumoth.glow": "我开心就发光。现在正在发光。",

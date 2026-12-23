@@ -846,9 +846,10 @@ export const GLOOMSHADE = {
   id: "gloomshade",
   // The internal id stays "gloomshade" (stats, progress, database rows); players see Inkpurr.
   name: "Inkpurr",
-  // Finding the real one costs a solo raider more time than a party, so
-  // more of its health comes with each extra raider than for the others.
-  health: { base: 1050, perExtraPlayer: 1000, gilded: 1.12 },
+  // Finding the real one costs a solo raider more time than a party, so its
+  // base is low. Each extra raider brings as much as keeps a pair's share at
+  // a solo raider's, never above it (tests/unit/raid-party-health.test.ts).
+  health: { base: 1050, perExtraPlayer: 730, gilded: 1.12 },
   perilDamage: [1, 1, 1.25, 1.5],
   cadence: { normal: 4.8, restless: 4.4, finalPhase: 0.85 },
   /** The Lantern Yard's four lanterns and how far their light reaches. */
@@ -2849,6 +2850,8 @@ export interface RaidState {
   permanentGround?: boolean;
   takeoffAt?: number;
   mirrors?: import("./raid-prismatail.js").PrismMirror[];
+  /** Each raider's last Turn mirror tap the mirrors' angles already carry. */
+  mirrorTurns?: Record<string, number>;
   lightLinks?: import("./raid-prismatail.js").LightLink[];
   /** Ascendant Prismell: where the skylights shine now (an Eclipse moves them; none: the raid's). */
   lightSources?: import("./raid-prismatail.js").LightPoint[];
