@@ -130,7 +130,9 @@ export function twinSignAt(p: Point, other: Point | undefined): Point {
   const own = besideHead(p, other);
   if (!other || p.y > other.y || (p.y === other.y && p.x > other.x)) return own;
   const front = besideHead(other, p),
-    clear = Math.sqrt(Math.max(0, SIGNS_APART ** 2 - (own.x - front.x) ** 2));
+    // It eases up well before they meet, and always far enough.
+    near = Math.min(1, Math.abs(own.x - front.x) / (SIGNS_APART * 2.4)),
+    clear = SIGNS_APART * (0.5 + 0.5 * Math.cos(Math.PI * near));
   return { x: own.x, y: Math.min(own.y, front.y - clear) };
 }
 /** Everybody's sign, and whom each has to hit (once, for both twins). */

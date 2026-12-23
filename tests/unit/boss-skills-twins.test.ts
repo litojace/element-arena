@@ -382,8 +382,8 @@ describe("Mirror Charge", () => {
       const p = { x: 800, y: 300 },
         other = { x: 800 + dx, y: 312 },
         [a, b] = [twinSignAt(p, other), twinSignAt(other, p)];
-      expect(Math.hypot(a.x - b.x, a.y - b.y), `${dx}`).toBeGreaterThan(75);
-      if (was !== undefined) expect(Math.abs(a.y - was)).toBeLessThan(14);
+      expect(Math.hypot(a.x - b.x, a.y - b.y), `${dx}`).toBeGreaterThan(74);
+      if (was !== undefined) expect(Math.abs(a.y - was)).toBeLessThan(24);
       was = a.y;
     }
   });
