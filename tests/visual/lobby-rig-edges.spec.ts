@@ -36,13 +36,21 @@ const ENTRANCES = [
   "nova-entrance",
   // Story mode's (journey.ts, STORY_ITEMS).
   "trails-end-entrance",
+  // The seasons'.
+  "season-tide-entrance",
+  "season-aurora-entrance",
+  "season-astral-entrance",
+  "season-ember-entrance",
 ];
 // Three champions of different shapes: wide frills, wings, a tall crest.
 const CHARACTERS = ["tidefin", "lumoth", "cindrake"];
+/** The friend who wears it (a player's name is 20 letters at most). */
+const wearerOf = (entrance: string) => entrance.replace(/-entrance$/, "");
 const ME = "11111111-1111-4111-8111-111111111111";
 
 for (let g = 0; g < ENTRANCES.length; g += 3) {
-  const group = ENTRANCES.slice(g, g + 3);
+  const group = ENTRANCES.slice(g, g + 3),
+    wearers = group.map(wearerOf);
   test(`no fighter is cut at its canvas's edge while greeting: ${group.join(", ")}`, async ({
     browser,
   }) => {
@@ -111,7 +119,7 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
         next();
       });
       await page.evaluate(
-        ([me, group, characters]) =>
+        ([me, group, characters, wearers]) =>
           (window as any).__sock.fire("party", {
             code: "PARTYR",
             leader: me,
@@ -119,13 +127,13 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
               { id: me, name: "tester", character: "voltkit" },
               ...(group as string[]).map((entrance, i) => ({
                 id: `4444444${i}-4444-4444-8444-444444444444`,
-                name: entrance,
+                name: wearers[i],
                 character: (characters as string[])[i],
                 look: { entrance },
               })),
             ],
           }),
-        [ME, group, CHARACTERS] as const,
+        [ME, group, CHARACTERS, wearers] as const,
       );
       // Each friend's rig loads, greets (3.5 s) and settles.
       await expect
@@ -136,7 +144,7 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
                 (names as string[]).every((n) =>
                   ((window as any).__states[n] ?? []).includes("wave"),
                 ),
-              group,
+              wearers,
             ),
           { timeout: 40_000 },
         )
@@ -153,7 +161,7 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
         clearTimeout(w.__edgeTimer);
         return w.__edges as Record<string, number>;
       });
-      expect(Object.keys(edges).sort()).toEqual([...group, "you"].sort());
+      expect(Object.keys(edges).sort()).toEqual([...wearers, "you"].sort());
       expect(edges, "opaque pixels on a canvas's edge").toEqual(
         Object.fromEntries(Object.keys(edges).map((k) => [k, 0])),
       );
