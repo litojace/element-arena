@@ -32,6 +32,12 @@ const lasting = (Object.keys(CHARACTERS) as CharacterId[]).flatMap((id) =>
   ),
 );
 
+const channels = (Object.keys(CHARACTERS) as CharacterId[]).flatMap((id) =>
+  Object.entries(CHAMPION_FX[id]).flatMap(([move, { channel }]) =>
+    channel ? [[move, id, channel] as const] : [],
+  ),
+);
+
 describe("a move drawn every frame for as long as it lasts", () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -43,6 +49,20 @@ describe("a move drawn every frame for as long as it lasts", () => {
     fxFor(scene).time = 5000;
     draw(scene, { id: "me", ...ME, other, color: 0x88aaff, at });
     const cut = outlines.filter(isCut).reduce((n, o) => n + o.length, 0);
+    expect(cut).toBeLessThanOrEqual(MOST);
+  });
+
+  it.each(channels)("%s has next to nothing cut up anew", (move, id, draw) => {
+    vi.spyOn(BandShape.prototype, "fill").mockReturnValue(undefined);
+    const made = fakeScene(),
+      a = CHARACTERS[id].skills.find((s) => s.id === move)!;
+    // Well into it: all it ever draws at once is there.
+    for (const time of [5000, 5900]) {
+      fxFor(made.scene).time = time;
+      made.outlines.length = 0;
+      draw(made.graphics(), a, ME.x, ME.y, 0.4, 0x88aaff, time, at);
+    }
+    const cut = made.outlines.filter(isCut).reduce((n, o) => n + o.length, 0);
     expect(cut).toBeLessThanOrEqual(MOST);
   });
 });
