@@ -19,23 +19,19 @@ turn, step and bubble over) on either cast; its header says how to run it.
 A page asked for too early shows faults that are not there (a Keeper that has
 not turned yet, a tail to where somebody will be): wait for `motionEnds`.
 
-## Look here first when the new resting arms land
+## The new resting arms
 
-About 12 champions get new resting arms (all but Mystowl, Duskveil, Glacelle,
-Halcyra, Shadopus and Mossloth). On these pages one of them holds, reaches,
-waves or sits, so its arms matter most. Read from the comics' data; "you" can
-be any champion, so your pages need a look in several. The list changes with
-the comics.
+Twelve champions have new resting arms (champions `8e154b73e`), and every page
+where one of them holds, reaches, waves or sits was looked at again at 3x. What
+changed is in each chapter's table; what was left is under it.
 
-| Chapter | Holds a thing                                                                                                                                                                                                        | Reaches or waves                                                                 | Sits, arms in its lap                                                                                                                                                                                              |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1       | you: opening-02, acorn-05, goodWhile-07; Wombolder: planB-02                                                                                                                                                         | Pangrove: sprout-01                                                              | Terradon: planA-01 to 03, 07, canyon-01, goodWhile-06, oneNight-02, 05; Wombolder: planA-01 to 03, planC-03, askWhy-01 to 03, goodWhile-06, oneNight-05; Pangrove: planC-03; you: planA-02, planC-03, goodWhile-06 |
-| 2       | you: opening-03 to 07; Tidefin: opening-07 to 09, pearls-01 to 04, wreck-01 to 06, reeds-01 to 04, stuck-01 to 03, marsh-01 to 04, practice-01, ending-01, 03, 04, 10                                                | none                                                                             | Tidefin: pearls-01, ending-03 to 06; you: ice-01 to 04, ending-03, 04, 06                                                                                                                                          |
-| 3       | none                                                                                                                                                                                                                 | you: workshop-01                                                                 | Tidefin: boat-01 to 04; you: roof-05, 06                                                                                                                                                                           |
-| 4       | Astrabun, Auralynx, Tidefin, Wombolder, you: evening-01 to 10                                                                                                                                                        | Astrabun: opening-05, morning-03, 04; all five: evening-11; Auralynx: evening-12 | Auralynx: opening-07 to 10, evening-01 to 10; Astrabun: roof-01, morning-05, 06, evening-01 to 10; Tidefin: evening-01 to 08; Wombolder: evening-01 to 05; you: roof-01, nest-01, evening-01 to 10                 |
-| 5       | none of these champions                                                                                                                                                                                              | Sunbara: photo-05                                                                | Lumoth: dojo-01 to 03; Sunbara: pond-04, shade-01, 02, 06, atrium-04 to 06, gray-04 to 06, 09, dusk-07, night-04                                                                                                   |
-| 6       | Pyranda: festival-04 (the chestnut), promise-04, 05 (the string); Cindrake: landing-10 to 12 (the string)                                                                                                            | none                                                                             | Pyranda: canyon-01, 03, wall-06, 07, grove-01, 02, fortySeven-01, 02, steps-01 to 03, landing-06, 07; Cindrake: steps-01 to 03; Lumoth: wall-06 to 08                                                              |
-| 7       | Voltkit by Coilemur's tail: opening-11 to 16, roof-01 to 03, listen-03 to 06, 10, tram-01, 02, marks-01 to 03, yard-01, 02, 05, 06, beat-01, 02, ring-01, 05, answer-01; Tidefin's blade: tram-03 to 09, lastNote-14 | none                                                                             | Coilemur on the same pages; Wombolder: tram-03 to 06, lastNote-13                                                                                                                                                  |
+Still to come: Auralynx's arms change once more. Its pages are filmed again
+when that body is approved:
+
+- Chapter 4: opening-07 to 10, evening-01 to 13.
+- Chapter 5: doorstep-03 (an Echo).
+- Chapter 7: roof-03, listen-05 to 11, band-04, yard-05, beat-03 (Echoes on the
+  last three), lastNote-07, 08, 12, 13.
 
 ## Chapter 5: Prism Promenade
 
@@ -126,6 +122,7 @@ Heads: chapter 3 `5906c080d`, champions `751605dde`, bosses `b1452621f`. 68 page
 | opening-05, row-03, roof-05 to 08, shadow-01 to 07                      | the lantern Duskveil holds, sets down and hangs up was the old one                                                                       | the new lantern, in its own palette (`paint/duskveil-lantern.ts`)                                                               | 2.0  |
 | gardener-01 and every page it has given its lantern away                | a glow stayed under the empty crook                                                                                                      | the light goes with the lantern (`cast/empty-hands.ts`)                                                                         | 2.0  |
 | every page with Duskveil, and every other champion that floats          | its picture was measured halfway through its bob, so it sank through its line and hid its own shadow; the new, rounder hem hid all of it | a floating champion's picture is taken at its lowest (`lowestBob`, `animation/rig.ts`): it bobs over its line, never through it | Both |
+| roof-05 to 08                                                           | Duskveil's lantern, set down, hung in the air before its hem                                                                             | it stands on the tiles                                                                                                          | Both |
 
 Looked at and right as it is: feet at 3x on every page at 667x375; Shadopus'
 eight lanterns; the shadow on the workshop's wall; the topiary cats; Mystowl at
@@ -139,20 +136,21 @@ only: the pictures wait for 2.0 with them.
 
 Heads: chapter 4 `bcd988222`, champions `751605dde`, bosses `f0273f3c8`. 68 pages.
 
-| Page               | What was wrong on the new body                                                                             | The change                                                                             | For  |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---- |
-| evening-04         | the tail of Snoozaku's bubble ran over its cheek to its eye: its face was marked on the old, narrower head | its face reaches its cheek's edge (`cast/snoozaku.ts`), for every chapter it speaks in | Both |
-| bridge-03          | slivers of Astrabun at the panel's right edge, its ear and its head (today, its mallet)                    | the camera ends a little further left, on Mystowl                                      | Both |
-| dome-01, 03        | Astrabun's rounder head stood away from the telescope's eyepiece                                           | a step nearer                                                                          | 2.0  |
-| opening-04         | Mystowl's "Zzz" was cut by the panel's edge                                                                | under its head, whole                                                                  | Both |
-| bridge-04, nest-04 | a bubble lay on the star over Mystowl's ear                                                                | higher, its tail between the two stars                                                 | 2.0  |
+| Page                            | What was wrong on the new body                                                                             | The change                                                                                        | For  |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
+| evening-04                      | the tail of Snoozaku's bubble ran over its cheek to its eye: its face was marked on the old, narrower head | its face reaches its cheek's edge (`cast/snoozaku.ts`), for every chapter it speaks in            | Both |
+| bridge-03                       | slivers of Astrabun at the panel's right edge, its ear and its head (today, its mallet)                    | the camera ends a little further left, on Mystowl                                                 | Both |
+| dome-01, 03                     | Astrabun's rounder head stood away from the telescope's eyepiece                                           | a step nearer                                                                                     | 2.0  |
+| opening-04                      | Mystowl's "Zzz" was cut by the panel's edge                                                                | under its head, whole                                                                             | Both |
+| bridge-04, nest-04              | a bubble lay on the star over Mystowl's ear                                                                | higher, its tail between the two stars                                                            | 2.0  |
+| evening-01 to 10                | the mochi floated off the new paws, and Tidefin's blade and Astrabun's mallet were in the same hand        | each one's mochi is in its own paw (`MOCHI_AT`), and the hand puts its weapon away (`fillsHands`) | Both |
+| every page a hand is emptied on | Astrabun's mallet lost its handle only: the head hung in the air                                           | the head goes with it (`cast/empty-hands.ts`)                                                     | 2.0  |
+| roof-01                         | the "z" lay under Mystowl's bubble                                                                         | beside Mystowl, clear of it                                                                       | Both |
+| nest-02                         | the end of "ZZZZ…" slipped under the bubble at 852x393                                                     | a little further left                                                                             | Both |
 
-Waiting for the new resting arms:
-
-- evening-01 to 10: Tidefin holds its fin-blade in the hand with the mochi, and
-  Astrabun its mallet. `fillsHands` on the table's `mochi` would put both away.
-- evening-11: the tip of Tidefin's blade lies on Wombolder's shell.
-- opening-07 to 10: Astrabun's mallet is hidden behind you.
+Looked at with the new arms and left: the tip of Tidefin's blade only just
+touches Wombolder's shell (evening-11); Astrabun's mallet is behind you
+(opening-07 to 10).
 
 Looked at and right as it is: feet and shadows at 3x on every page at 667x375
 (235 pairs); Lavender and Dew far off; Mystowl asleep (the mark on its brow is
@@ -174,9 +172,11 @@ Heads: chapter 6 `48c2c9985`, champions `751605dde`, bosses `f0273f3c8`. 94 page
 | square-03                                                                       | your tail and its orb were cut by the panel's edge (today too)                                                                                         | you stand 2 farther in                                                                                                                                   | Both |
 | square-01                                                                       | Zip was already out of the panel, its shadow left behind                                                                                               | it runs in from outside, its shadow with it                                                                                                              | Both |
 | the last page                                                                   | the "Chapter 7" card showed the old twins                                                                                                              | its shape is made from the 2.0 twins, ribbon and all                                                                                                     | 2.0  |
+| festival-04                                                                     | the chestnut stood beyond Pyranda's new paw                                                                                                            | in the paw, the arm over it                                                                                                                              | Both |
+| promise-04, 05                                                                  | the string started beside Pyranda's new paw                                                                                                            | it leaves from the paw (`STRING_HELD`)                                                                                                                   | Both |
 
-Waiting for the new resting arms: festival-04 (Pyranda's chestnut stands beyond its
-paw), and the strings held on landing-10 to 12 and promise-04, 05.
+Looked at with the new arms and left: the string leaves from behind Cindrake at
+the height of its paw (landing-10 to 12).
 
 Looked at and right as it is: feet and shadows at 3x on every page at 667x375
 (256 figures, in the air and on the chair, stairs and rock too); the string
@@ -205,5 +205,19 @@ crosses the Twins' faces in the far town pictures (opening-04, 05, listen-01,
 answer-07, lastNote-04), today too: for the chapter's session. No line describes
 an old body, in English or Vietnamese.
 
-After the new arms: look at the same close pages at 3x again. The tail should
-hold Voltkit by the scarf or the body where the frame shows it, never the face.
+With the new arms: on the close pages the tail's tip ends under Voltkit's chin,
+just short of its scarf at 667x375 and a little farther at 852x393, where the
+same share of a wider panel is more. It is never on the face. Any closer and
+Voltkit's nose is on the tail, so it was left. Tidefin's blade sits right in its
+hand (tram-03 to 09, lastNote-14).
+
+## The bosses' kit in fights
+
+`boss-redesign/kit/page.ts` was changed for chapter 6 (whole pieces on the
+canvas renderer). The bosses' session tried it (23 Dec): a recorded fight on
+WebGL with each of the seven bosses, Low, to its end; the same frames, and not a
+pixel of the still poses changed. The most texture memory in a fight on Low:
+Cragmuff 26.1 MB, Tidelotl 34.4, Inkpurr 28.0, Snoozaku 28.4, Prismell 25.5,
+Lumiwick 26.3, Storm Twins 23.0 (the limit is 40). Prismell and Lumiwick are
+measured again once their attacks are final. Not tried: the Ascendant fights,
+Medium and High, a real phone.
