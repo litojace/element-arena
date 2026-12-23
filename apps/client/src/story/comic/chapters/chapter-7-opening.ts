@@ -597,8 +597,8 @@ export const CHAPTER_7_OPENING: Comic = {
           width: 1,
           ms: 900,
           camera: {
-            from: { x: 0, y: -12, zoom: 1.25 },
-            to: { x: 0, y: -12, zoom: 1.27 },
+            from: { x: 0, y: -12.5, zoom: 1.25 },
+            to: { x: 0, y: -12.5, zoom: 1.27 },
             ms: 900,
           },
           actors: [
@@ -619,7 +619,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "up",
               tag: true,
-              spot: { x: 34, bottom: 11, height: 37.5 },
+              spot: { x: 34, bottom: 12, height: 36.3 },
             },
           ],
         },
@@ -638,8 +638,8 @@ export const CHAPTER_7_OPENING: Comic = {
           width: 1,
           ms: 2400,
           camera: {
-            from: { x: 0, y: -12, zoom: 1.27 },
-            to: { x: -6, y: -12, zoom: 1.42 },
+            from: { x: 0, y: -12.5, zoom: 1.27 },
+            to: { x: -6, y: -12.5, zoom: 1.42 },
             ms: 1200,
           },
           actors: [
@@ -661,7 +661,7 @@ export const CHAPTER_7_OPENING: Comic = {
               who: "you",
               pose: "idle",
               facing: "up",
-              spot: { x: 34, bottom: 11, height: 37.5 },
+              spot: { x: 34, bottom: 12, height: 36.3 },
             },
           ],
           bubbles: [

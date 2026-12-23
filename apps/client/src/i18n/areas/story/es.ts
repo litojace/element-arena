@@ -45,14 +45,14 @@ const lines: Lines<typeof story> = {
     "Quédate a solas en el círculo central para ganar la ronda.",
   "story.rule.random": "¡Sorpresa! Un luchador al azar cada ronda.",
   "story.rule.speed": "Todo el mundo corre mucho más.",
-  "story.rule.giants": "Todos se ven enormes. Los golpes no cambian.",
+  "story.rule.giants": "Todos enormes. Los golpes no cambian.",
   "story.rule.rush": "Recoge gemas y llévalas a casa.",
   "story.rule.crown-chase":
     "Quédate a solas en el círculo móvil para ganar la ronda.",
   "story.rule.meteor-mayhem":
     "Llueven estrellas. ¡Esquiva los círculos marcados!",
   "story.rule.ultimate-overload":
-    "Las definitivas cargan cuatro veces más rápido.",
+    "La definitiva carga 4 veces más rápido.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
   "story.stage.main": "Fase {n}",
