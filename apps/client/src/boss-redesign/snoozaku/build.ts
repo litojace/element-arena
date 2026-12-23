@@ -10,7 +10,7 @@ import { inGold } from "./gilt";
 import { JOINTS } from "./shape";
 import type { SnoozakuBuild, SnoozakuPart } from "./skeleton";
 import { TEMPER } from "./temper";
-import { trunkTip } from "./trunk";
+import { trunkRoot, trunkTip } from "./trunk";
 
 const NONE = scaled(1);
 /** How much of its bristling fur stands up in the second chapter. */
@@ -114,6 +114,7 @@ export const BUILD: SnoozakuBuild = {
       hangs: { piece: "pom", at: { x: tip.x, y: tip.y } },
     };
   }),
+  trunkAt: VIEWS.map((_, view) => trunkRoot(view)),
   tip: (view, trunk) => (view < 3 ? trunkTip(view, trunk) : null),
   eyes: VIEWS.map((_, view) => eyesAt(view)),
   clouds: (i, phase, turned) => TEMPER.clouds(i, phase, turned),

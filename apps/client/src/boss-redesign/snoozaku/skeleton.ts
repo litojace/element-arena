@@ -3,7 +3,14 @@
  * drawn views. boss-snoozaku.ts poses any build; today's comes from the art
  * it was measured with, a redesign brings its own (boss-redesign/).
  */
-import { ATT, CAPP, EYEP, HEAD_Y, TRUNK_TIP } from "../../boss-snoozaku-art";
+import {
+  ATT,
+  CAPP,
+  EYEP,
+  HEAD_Y,
+  TRUNK_AT,
+  TRUNK_TIP,
+} from "../../boss-snoozaku-art";
 import type { Phase, SnoozakuPose, SnoozakuTrunk } from "../../boss-snoozaku";
 import { scaled, type Affine } from "../kit/affine";
 import type { SnoozakuTemper } from "./temper";
@@ -49,6 +56,8 @@ export interface SnoozakuBuild {
   /** What is on the head, back to front, the head itself among it. */
   face(view: number, P: SnoozakuPose): SnoozakuPart[];
   cap: SnoozakuCap[];
+  /** Where the trunk grows out of the face, on the head: an attack draws one. */
+  trunkAt: Pt[];
   /** The trunk's tip and the eyes, on the head (none from behind). */
   tip(view: number, trunk: SnoozakuTrunk): Pt | null;
   eyes: Pt[][];
@@ -100,6 +109,7 @@ export const TODAY: SnoozakuBuild = {
     ];
   },
   cap: CAPP.map((cap, view) => ({ piece: `cap_${view}`, ...cap })),
+  trunkAt: TRUNK_AT,
   tip: (view, trunk) => (view < 4 ? TRUNK_TIP[view][trunk] : null),
   eyes: [0, 1, 2, 3, 4].map((view) => EYEP[view] ?? []),
   sinks: 7,

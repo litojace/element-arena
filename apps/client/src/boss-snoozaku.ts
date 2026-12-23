@@ -743,6 +743,7 @@ export function snoozakuPlacements(
     head: hc,
     eyes,
     tip,
+    trunk: ap(head, build.trunkAt[v].x, build.trunkAt[v].y),
     heart: v <= 2 ? heartPt : ap(body, A.body.x, A.body.y),
     view: v,
     mirrored: F.m,

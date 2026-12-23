@@ -212,3 +212,20 @@ describe("Snoozaku's anger", () => {
     }
   });
 });
+
+describe("the trunk an attack draws in its place", () => {
+  it("grows from its face: below its eyes, above its own trunk's tip", () => {
+    for (let facing = 0; facing < 8; facing++) {
+      const { images, trunk, tip, eyes } = frame({}, facing);
+      if (!images.some((p) => p.key === "trunk")) continue;
+      expect(eyes.length, `facing ${facing}`).toBeGreaterThan(0);
+      for (const eye of eyes)
+        expect(trunk.y, `facing ${facing}`).toBeGreaterThan(eye.y);
+      expect(trunk.y, `facing ${facing}`).toBeLessThan(tip.y);
+      expect(
+        Math.hypot(trunk.x - tip.x, trunk.y - tip.y),
+        `facing ${facing}`,
+      ).toBeLessThan(60);
+    }
+  });
+});
