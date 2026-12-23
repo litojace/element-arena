@@ -3,7 +3,7 @@ import type { Lines } from "../../define";
 import type { front } from "./en";
 
 const lines: Lines<typeof front> = {
-  "front.kicker": "Đại chiến pet nguyên tố",
+  "front.kicker": "Đấu tướng nguyên tố",
   "front.tap": "Chạm để bắt đầu",
   "front.click": "Bấm để bắt đầu",
   "front.connecting": "Đang kết nối…",
@@ -37,7 +37,7 @@ const lines: Lines<typeof front> = {
   "front.guest.kicker": "Vé khách",
   "front.guest.title": "Bạn đang chơi bằng vé khách",
   "front.guest.ok.title": "Chơi được hết",
-  "front.guest.ok.text": "Đấu, raid, bạn bè, Shop: quẩy hết ngay luôn.",
+  "front.guest.ok.text": "Đấu, raid, bạn bè, Shop: chơi hết được ngay.",
   "front.guest.danger.title": "Chỉ lưu trên máy này",
   "front.guest.danger.text":
     "Đăng xuất, xoá app hay dữ liệu của app, hoặc đổi máy là mất luôn. Không ai lấy lại được, kể cả tụi mình.",

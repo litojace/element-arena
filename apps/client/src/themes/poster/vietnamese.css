@@ -50,6 +50,12 @@
   padding-top: 0.35em;
   margin-top: -0.35em;
 }
+/* A dialog's heading in its toolbar (dialog.ts): the hook of Ổ in "Tổ đội
+   của bạn" stood 5 px over the cut box at 667 px. */
+:root[data-ui="poster"]:lang(vi) .dialog-toolbar h2.dialog-heading {
+  padding-top: 0.55em;
+  margin-top: -0.55em;
+}
 /* Archivo words at their roomier lines: ~0.15 em. */
 :root[data-ui="poster"]:lang(vi)
   :is(.fit-slot small, .room-banner-line, .pf-mini-row > *) {

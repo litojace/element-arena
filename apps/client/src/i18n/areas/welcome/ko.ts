@@ -28,9 +28,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.email.placeholder": "내 이메일",
   "welcome.auth.password": "비밀번호",
   "welcome.auth.newPassword": "새 비밀번호",
-  "welcome.auth.password.placeholder": "최소 8",
+  "welcome.auth.password.placeholder": "8자+",
   "welcome.auth.confirmPassword": "비밀번호 확인",
-  "welcome.auth.confirmPassword.placeholder": "다시",
+  "welcome.auth.confirmPassword.placeholder": "재입력",
   "welcome.auth.showPassword": "비밀번호 보기",
   "welcome.auth.hidePassword": "비밀번호 숨기기",
   "welcome.auth.remember": "로그인 유지",
@@ -108,7 +108,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.title": "{name} 님의 사진을 신고할까요?",
   "welcome.photoReport.what": "이후 진행",
   "welcome.photoReport.whatText":
-    "저희 팀이 확인해요. 규칙을 어긴 사진은 삭제돼요.",
+    "운영진이 확인해요. 규칙을 어긴 사진은 삭제돼요.",
   "welcome.photoReport.confirm": "신고",
   "welcome.photoReport.done": "고마워요. 사진을 신고했어요.",
   "welcome.party.unavailable": "지금은 파티를 쓸 수 없어요.",
@@ -152,9 +152,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.intro.player":
     "무슨 일이 있었는지 운영진에게 알려 주세요. 현재 화면과 신고 대상은 자동으로 함께 보내져요.",
   "welcome.report.intro.room":
-    "무슨 일이 있었는지 운영진에게 알려 주세요. 현재 화면과 방 코드 {room}은 자동으로 함께 보내져요.",
+    "무슨 일이 있었는지 운영진에게 알려 주세요. 현재 화면과 방 코드({room})는 자동으로 함께 보내져요.",
   "welcome.report.intro.playerRoom":
-    "무슨 일이 있었는지 운영진에게 알려 주세요. 현재 화면, 신고 대상, 방 코드 {room}은 자동으로 함께 보내져요.",
+    "무슨 일이 있었는지 운영진에게 알려 주세요. 현재 화면, 신고 대상, 방 코드({room})는 자동으로 함께 보내져요.",
   "welcome.report.kind": "어떤 문제인가요?",
   "welcome.report.category.bug": "버그 또는 오류",
   "welcome.report.category.player": "플레이어 행동",
@@ -165,16 +165,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.send": "신고 보내기",
   "welcome.report.thanks": "고마워요! 신고가 운영진에게 전달됐어요.",
   "welcome.report.failed": "신고를 보내지 못했어요.",
-  "welcome.shards.gained": "+{got} Void Shards · {fighter} {have}/{need}",
+  "welcome.shards.gained": "+{got} 공허의 조각 · {fighter} {have}/{need}",
   "welcome.shards.ready":
-    "+{got} Void Shards · {fighter} {have}/{need}: 신화 해금 준비 완료",
+    "+{got} 공허의 조각 · {fighter} {have}/{need}: 신화 해금 준비 완료",
   "welcome.rival.beat": "라이벌을 이겼어요! 코인 +{coins}",
   "welcome.cup.points": "컵 점수 +{got} · 이번 주말 {points}점",
   "welcome.cup.prize": "주말 컵: {place}위 · 코인 +{coins}",
   "welcome.cup.prizeShards":
-    "주말 컵: {place}위 · 코인 +{coins}, Void Shards +{shards}",
+    "주말 컵: {place}위 · 코인 +{coins}, 공허의 조각 +{shards}",
   "welcome.cup.prizeChampion":
-    "주말 컵 우승! 코인 +{coins}, Void Shards +{shards}, 컵 프레임도 내 거",
+    "주말 컵 우승! 코인 +{coins}, 공허의 조각 +{shards}, 컵 프레임도 내 거",
   "welcome.bounty.claimed": "현상금 획득: 코인 +{coins}",
   "welcome.bounty.onYou": "{wins}연승! 현상금이 걸렸어요: 코인 {coins}개",
   "welcome.guide.title": "시작 가이드",
@@ -205,7 +205,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "시작 가이드 · {count}/{total} 완료",
   "welcome.tour.play.title": "시작을 눌러 싸워요",
   "welcome.tour.play.text":
-    "시작에서 모든 모드를 열어요. 솔로든 파티든: 빠른 매치, 봇, 방, 보스 레이드, Spire, 연습.",
+    "“시작” 버튼에서 모든 모드를 열어요. 솔로든 파티든: 빠른 매치, 봇, 방, 보스 레이드, Spire, 연습.",
   "welcome.tour.rail.title": "나머지는 전부 여기",
   "welcome.tour.rail.text":
     "캐릭터(모든 스킬 구성과 스킨), 상점, 일일 미션, 랭크, 친구. 자물쇠는 레벨이 오르면 열려요.",
@@ -237,13 +237,13 @@ const lines: Lines<typeof welcome> = {
     "1대1과 2v2는 {bestOf}판 승부예요: 먼저 {rounds}라운드를 이기는 쪽이 승리. 개인전은 먼저 {rounds}승 하는 사람이 승리, 몇 라운드가 걸리든 상관없어요. 한 라운드는 최대 {minutes}분이에요.",
   "welcome.help.play.title": "시작 누르기",
   "welcome.help.play.text":
-    "시작은 위쪽 바의 모드를 시작해요. 빠른 매치는 다른 플레이어를 찾고, 아무도 없으면 연습 봇을 추천해요.",
+    "“시작” 버튼은 바로 위에 보이는 모드를 시작해요. 빠른 매치는 다른 플레이어를 찾고, 아무도 없으면 연습 봇을 추천해요.",
   "welcome.help.fighter.title": "캐릭터 고르기",
   "welcome.help.fighter.text":
     "캐릭터 {count}명, 모두 기본 공격, 스킬 3개, 궁극기를 가지고 있어요. 로비의 화살표로 바꾸고, 캐릭터 화면에서 모든 스킬과 콤보를 볼 수 있어요.",
   "welcome.help.practise.title": "먼저 연습",
   "welcome.help.practise.text":
-    "솔로 연습에선 훈련용 과녁이 있는 코트에서 모든 스킬을 써 볼 수 있어요. AI 대전 쉬움은 부담 없는 첫 실전이에요.",
+    "솔로 연습에선 훈련용 과녁이 있는 아레나에서 모든 스킬을 써 볼 수 있어요. AI 대전 쉬움은 부담 없는 첫 실전이에요.",
   "welcome.help.battle": "배틀",
   "welcome.help.battle.lead": "이기는 법. 모든 캐릭터가 이 규칙을 따라요.",
   "welcome.help.attack.title": "계속 공격",
@@ -260,10 +260,10 @@ const lines: Lines<typeof welcome> = {
     "대시({seconds}초마다)로 탄을 피해요. 빛나는 바닥은 점프로 넘어가요.",
   "welcome.help.cover.title": "엄폐하기",
   "welcome.help.cover.text":
-    "돌 블록은 탄을 막아요. 내 것도 상대 것도요. 돌아가며 싸워요.",
+    "돌 블록은 탄을 막아요. 내 것도 상대 것도요. 블록을 끼고 싸워요.",
   "welcome.help.orbs.title": "오브 줍기",
   "welcome.help.orbs.text":
-    "오브는 코트 위아래에 나와요. 초록은 체력 {heal}% 회복, 금색은 궁극기 충전 {energy}.",
+    "오브는 아레나 위쪽과 아래쪽에 나와요. 초록은 체력 {heal}% 회복, 금색은 궁극기 충전 {energy}.",
   "welcome.help.ring.title": "링 안에 있기",
   "welcome.help.ring.text":
     "라운드 마지막 {seconds}초에는 안전 구역이 가운데로 줄어요. 밖에 있으면 체력이 깎여요.",
@@ -369,9 +369,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.controls.heading": "내 스타일대로.",
   "welcome.controls.back": "설정으로 돌아가기",
   "welcome.controls.touch": "터치",
-  "welcome.controls.raidCourt": "레이드에서 코트 전체",
+  "welcome.controls.raidCourt": "레이드에서 아레나 전체 보기",
   "welcome.controls.raidCourtHint":
-    "보스전에서 내 캐릭터를 따라가지 않고 코트 전체를 보여 줘요. 캐릭터는 작게 보여요.",
+    "보스전에서 내 캐릭터를 따라가지 않고 아레나 전체를 보여 줘요. 캐릭터는 작게 보여요.",
   "welcome.controls.touchNote":
     "조이스틱과 버튼은 화면에 맞게 알아서 배치돼요. 가장 가까운 상대를 조준하고, 조준 버튼으로 다른 상대를 골라요.",
   "welcome.controls.more": "키보드, 마우스, 컨트롤러",
@@ -397,7 +397,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.controls.action.left": "왼쪽으로 이동",
   "welcome.controls.action.down": "아래로 이동",
   "welcome.controls.action.right": "오른쪽으로 이동",
-  "welcome.controls.action.basic": "기본 공격(누르기)",
+  "welcome.controls.action.basic": "기본 공격(꾹 누르기)",
   "welcome.controls.action.skill1": "스킬 1",
   "welcome.controls.action.skill2": "스킬 2",
   "welcome.controls.action.skill3": "스킬 3",
@@ -413,9 +413,9 @@ const lines: Lines<typeof welcome> = {
     "{key} 키는 브라우저가 쓰고 있어요. 다른 키를 골라 주세요.",
   "welcome.controls.clearedMain": "{action}: 기본 키를 지웠어요.",
   "welcome.controls.clearedBackup": "{action}: 보조 키를 지웠어요.",
-  "welcome.controls.bound": "이제 {key} 키는 {action}이에요.",
+  "welcome.controls.bound": "{action}: 이제 {key} 키예요.",
   "welcome.controls.boundTaken":
-    "이제 {key} 키는 {action}이에요({from}에서 가져왔어요).",
+    "{action}: 이제 {key} 키예요({from}에서 가져왔어요).",
   "welcome.controls.pad": "컨트롤러",
   "welcome.controls.pad.connected": "연결됨",
   "welcome.controls.pad.waiting":

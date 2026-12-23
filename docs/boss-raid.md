@@ -187,25 +187,25 @@ Solo Peril 3 clears from before migration 009 (when a self-revive was still poss
 
 Skin, aura, entrance, frame and **victory** are separate slots, equipped independently on a boss's Rewards tab in the Raid Hub, for all fighters. A Victory replaces your champion's own celebration when you win a round or a raid (Rockslide Flex: a pile of rocks rises under you and you flex on top while pebbles bounce away). Every reward is cosmetic: no stat bonuses, so experienced players never make the raid easier. The Bestiary lists every reward with its exact progress.
 
-### The reward entrances (remade 26 Nov)
+### The reward entrances (remade 26 Nov, redrawn 23 Dec)
 
 The owner found the bosses' reward effects outdated (26 Nov), and they were: the
 seven entrances were small particle bursts over the body, over in half a second,
 and several still showed the bosses from before their 14 Nov remake. Each now
-draws over the greeting, behind the fighter, in its boss's look
-(`apps/client/src/skins/raid-entrance-fx.ts`; ids unchanged):
-
-![The seven raid entrances, before and after](raid-entrances.jpg)
+draws over the greeting, behind the fighter, in its boss's look (ids
+unchanged). On 23 Dec they became scenes of one named object each
+([signature-effects.md](signature-effects.md); `skins/signature/`, and
+`raid-entrance-fx.ts` for Shadowstep):
 
 | Boss | Entrance | What plays |
 | --- | --- | --- |
-| Storm Twins | Lightning-strike | A gold and an ice-blue bolt strike; the two thunder-jellies bob on their crackling ribbon, then pop |
-| Lumiwick | Firefall | A sky lantern drifts down beside the fighter and flares; two little lanterns float back up |
-| Prismell | Sunburst | A sunbeam through a prism over the head fans into six rainbow beams to the floor |
-| Cragmuff | Mountainborn | The floor cracks with amber light and amber crystals thrust up behind the fighter (with the pebbles) |
-| Tidelotl | Riptide | A wave rears up, curls over and crashes into surf; a pearl floats up in a bubble and pops |
-| Inkpurr | Shadowstep | A drop of ink splats into a pool, a little ink cat with a crescent-moon tail peeks out, two lanterns light |
-| Snoozaku | Dreamdrift | Thought bubbles rise into a dream cloud beside the head (moon, stars, Z's), then it pops |
+| Storm Twins | Lightning-strike | The two thunder-jellies turn a skipping rope of lightning behind the fighter, three times |
+| Lumiwick | Firefall | A lantern of phoenix feathers opens beside the fighter; the feathers fall and lie glowing on the floor |
+| Prismell | Sunburst | A glass prism lands; a sunbeam enters it and fans out over the floor, gold, then in all its colours |
+| Cragmuff | Mountainborn | A stone hand breaks out of the floor, opens on its pebbles, waves and goes down |
+| Tidelotl | Riptide | The fighter lands in a pool; the splash stands up round it as a crown, then falls back |
+| Inkpurr | Shadowstep | A drop of ink splats into a pool; two posts of ink hold up lanterns, a little ink cat with a crescent-moon tail peeks out and sinks back |
+| Snoozaku | Dreamdrift | A sleepy cloud in a nightcap carries the fighter in, dreaming, and wakes |
 
 In a match the fighter's name and health bar sit about 100 to 140 units over the
 floor and 65 either side, and hide what settles there on a phone: what stays (a
@@ -240,7 +240,8 @@ items are drawn 1.3 to 1.5 times larger than before so they still read.
 
 Each of the seven is a scene of its own out of its keeper's raid, a file each in
 `apps/client/src/skins/signature/` ([signature-effects.md](signature-effects.md)).
-Ids, names, feats and descriptions are unchanged, as the database seeds the names.
+Ids, names and feats are unchanged, as the database seeds the names; the
+descriptions of Sweet Dreams and Crescent Bow say what the new scenes show.
 
 | Boss | Victory | What it is |
 | --- | --- | --- |
