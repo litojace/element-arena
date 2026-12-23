@@ -185,6 +185,9 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t6": "Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요.",
   "story.why.c4-t7": "악몽이 떡에 손대지 못하게 해요. 밤새요.",
   "story.why.c4-t8": "꿈속을 걸어요. 친구들을 이끌고요. 간식도 잘 챙겨요.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Snoozaku의 힘을 빼요. 꿈을 꾸면 룬을 순서대로 밟아요. 친구들이 따라와요.",
   "story.sofar.c4.one":
     "키퍼 넷이 모두 “나는 아니야”라고 했어요. 그러니 다른 무언가예요.",
   "story.sofar.c4.two":

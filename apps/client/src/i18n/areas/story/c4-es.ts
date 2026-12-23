@@ -197,6 +197,9 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t7": "Que las pesadillas no toquen el mochi. En toda la noche.",
   "story.why.c4-t8":
     "Cruza el sueño de Snoozaku. Guía a tus amigos. Y cuida el mochi.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Desgasta a Snoozaku. Cuando sueñe, pisa las runas en orden. Tus amigos te siguen.",
   "story.sofar.c4.one":
     "Cuatro Guardianes, y los cuatro dijeron “no soy yo”. Entonces es otra cosa.",
   "story.sofar.c4.two":

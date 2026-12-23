@@ -7,6 +7,7 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
+import { pauseClock } from "./paused-clock";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /*
@@ -63,7 +64,7 @@ async function openDuel(page: Page, size: (typeof SIZES)[number]) {
     w.__push();
   }, STAND);
   // Your fighter walks its steps on the input clock, which a held page clock
-  // doesn't run: let it arrive, and the camera with it, before the hold.
+  // doesn't run: let it arrive before the hold.
   await expect
     .poll(
       () =>
@@ -78,8 +79,26 @@ async function openDuel(page: Page, size: (typeof SIZES)[number]) {
       { timeout: 30_000 },
     )
     .toBe(true);
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
-  await run(page, 1500);
+  await pauseClock(page);
+  await cameraStill(page);
+}
+
+/** The camera has caught up with your fighter: how long that takes depends on
+ * how many frames a slow renderer drew on the way there. */
+async function cameraStill(page: Page) {
+  let last = (await shown(page)).camera;
+  await expect
+    .poll(
+      async () => {
+        await run(page, 500);
+        const now = (await shown(page)).camera,
+          moved = Math.max(...now.map((v, i) => Math.abs(v - last[i])));
+        last = now;
+        return moved;
+      },
+      { message: "how far the camera still moves in half a second" },
+    )
+    .toBeLessThan(0.1);
 }
 
 /** Play ends: on a knockout, or (`ko` false) because the time ran out. */
@@ -114,6 +133,28 @@ function end(page: Page, phase: "intermission" | "finished", ko = true) {
     },
     { phase, ko, rites: RITES },
   );
+}
+
+/**
+ * The touch controls have faded out. Their fade is CSS, which runs on real
+ * time and not on the page's held clock: wait for it, while the game stands
+ * still at the moment looked at, and hold the fade itself to `ms`.
+ */
+async function controlsGone(page: Page, ms: number) {
+  const fade = await page.evaluate(() => {
+    const style = getComputedStyle(document.querySelector(".touch-pad")!),
+      list = (value: string) => value.split(",").map(parseFloat),
+      delays = list(style.transitionDelay);
+    return Math.max(
+      ...list(style.transitionDuration).map((s, i) => (s + delays[i]) * 1000),
+    );
+  });
+  expect(fade, "the controls' fade, in ms").toBeLessThanOrEqual(ms);
+  await expect
+    .poll(async () => (await shown(page)).controls, {
+      message: "the touch controls step aside for the fallen",
+    })
+    .toBe("hidden");
 }
 
 /** What a player has in front of them. */
@@ -165,7 +206,7 @@ for (const size of SIZES)
       for (const [i, v] of before.camera.entries())
         expect(Math.abs(held.camera[i] - v)).toBeLessThan(0.5);
       if (size.phone) {
-        expect(held.controls).toBe("hidden");
+        await controlsGone(page, 200);
         // The camera is on your fighter, not merely still.
         expect(Math.abs(held.camera[0] - STAND.x)).toBeLessThan(60);
       }
@@ -178,7 +219,7 @@ for (const size of SIZES)
       await snap(page, info, `knockout-break-${size.name}`);
       if (size.phone) {
         // The controls stay aside; the camera has gone to the break's place.
-        expect(after.controls).toBe("hidden");
+        await controlsGone(page, 200);
         expect(after.camera[2]).toBeGreaterThan(before.camera[2] * 1.1);
       }
       await expect(page.locator(".rite-card")).toHaveCount(2);

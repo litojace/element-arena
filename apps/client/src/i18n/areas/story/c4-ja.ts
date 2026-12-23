@@ -186,6 +186,9 @@ const lines: Lines<typeof storyC4> = {
     "Mystowlは、きみの次の手を知ってる。なら、別のことをしよう。",
   "story.why.c4-t7": "悪い夢を、おもちに近づけないで。ひと晩じゅう。",
   "story.why.c4-t8": "夢の中を進もう。仲間を連れて。おやつも守って。",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番にふもう。仲間がついてくるよ。",
   "story.sofar.c4.one":
     "会ったキーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。",
   "story.sofar.c4.two":

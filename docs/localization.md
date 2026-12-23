@@ -216,8 +216,11 @@ What English lines must stay word for word (owner, 4 Dec 2026):
 
 ### Tiếng Việt (vi)
 
-Xưng "bạn", nói về đội ngũ là "tụi mình". Thân thiện, lầy nhẹ, dễ thương:
-_nè, nha, luôn, xíu, hổng, chill, xịn, full topping, cực cháy_. Nút ngắn:
+Xưng "bạn", nói về đội ngũ là "tụi mình". Rõ ràng, tự nhiên, ấm áp trước
+đã, vui sau: "xài từ ngữ genZ dân giã nhiều quá cũng ko tốt" (owner, 22 Dec).
+Viết _không, gì vậy, thật_, đừng viết _hổng, hông, dị, thiệt_; chỉ Wombolder
+xưng _tui_. Điểm nhẹ _nè, nha, luôn, xíu, chill, xịn_, đừng dồn nhiều từ vào
+một câu; cái vui đến từ tình huống và tính cách nhân vật. Nút ngắn:
 Mở, Thêm, Đăng xuất. Từ game giữ nguyên khi người chơi Việt quen dùng:
 Game, raid, fps. Không viết tắt kiểu chat (k, dc, ko) trong
 giao diện.

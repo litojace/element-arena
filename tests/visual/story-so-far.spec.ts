@@ -71,7 +71,7 @@ const NEXT: {
         "Algo ahí fuera se esconde aún mejor. Y Mystowl sabe más de lo que dice.",
       ],
       vi: [
-        "Cái Đứa Có Cái Bóng",
+        "Đứa Có Cái Bóng",
         "Inkpurr trốn trong bản sao tới mức lạc luôn chính mình. Tụi mình tìm ra rồi.",
         "Ngoài kia có thứ trốn còn giỏi hơn. Mà Mystowl biết nhiều hơn nó nói.",
       ],
@@ -92,8 +92,8 @@ const NEXT: {
       ],
       vi: [
         "Năm Phút Nữa Thôi",
-        "Bốn Thú Giữ Nốt, cả bốn đều nói “không phải tui”. Vậy là thứ khác.",
-        "Tụi mình gọi nó là nốt sai. Phải tìm cho ra. Mystowl tự nhiên im re.",
+        "Bốn Thú Giữ Nốt đều nói “không phải tại ta”. Vậy là do một thứ khác.",
+        "Cả nhóm gọi nó là nốt sai, và sẽ đi tìm nó. Còn Mystowl thì im lặng.",
       ],
     },
   },
@@ -192,6 +192,37 @@ for (const size of SIZES)
             ),
         ).toEqual(["c4", "c3", "c2", "c1"].slice(-done));
         await expect(page.locator("[data-sofar] p")).toHaveCount(done * 2);
+        // One note, one colour: its Keeper's element's, in the row and the list.
+        const elements = await page.evaluate(() =>
+          [
+            "earth",
+            "water",
+            "shadow",
+            "psychic",
+            "light",
+            "fire",
+            "electric",
+          ].map((element) => {
+            const probe = document.createElement("i");
+            probe.style.background = `var(--el-${element})`;
+            document.querySelector(".wm-chips")!.append(probe);
+            const { backgroundColor } = getComputedStyle(probe);
+            probe.remove();
+            return backgroundColor;
+          }),
+        );
+        const fills = (notes: string) =>
+          page
+            .locator(notes)
+            .evaluateAll((all) =>
+              all.map((e) => getComputedStyle(e).backgroundColor),
+            );
+        expect((await fills(".wm-chips [data-wm-region]")).slice(0, 7)).toEqual(
+          elements,
+        );
+        expect(await fills(".wm-sofar .wm-stamp")).toEqual(
+          (await fills(".wm-chips [data-wm-region]")).slice(0, done).reverse(),
+        );
         await expect(page.locator(".wm-sofar")).not.toContainText("undefined");
         await settle(page);
         const name = `sofar-${done}-${lang}-${size.name}`;

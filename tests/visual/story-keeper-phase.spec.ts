@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import { snap } from "./helpers";
@@ -22,30 +23,14 @@ import {
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
 /**
- * What each language's bar and callout read (i18n/areas/story): the
- * allies' nudge after one go without you (Terradon), then after two
- * (Wombolder).
+ * What a language's bar and callout read, from the chapter's own words: the
+ * allies' nudge after one go without you, then after two.
  */
-const READS: Record<
-  string,
-  { holding: string; again: string; againTwice: string }
-> = {
-  es: {
-    holding: "SOSTENIENDO",
-    again: "Terradon: …Cabe alguien más.",
-    againTwice: "Wombolder: ¿Vienes o qué?",
-  },
-  vi: {
-    holding: "ĐANG GẮNG ĐỠ",
-    again: "Terradon: …Còn chỗ cho một đứa nữa đó.",
-    againTwice: "Wombolder: Bạn có vào không đây?",
-  },
-  en: {
-    holding: "HOLDING",
-    again: "Terradon: …Room for one more.",
-    againTwice: "Wombolder: You coming or what?",
-  },
-};
+const reading = (lang: Locale) => ({
+  holding: MESSAGES[lang]["story.keeper.holding"].replace("{title} · ", ""),
+  again: MESSAGES[lang]["story.line.roomForOne"],
+  againTwice: MESSAGES[lang]["story.line.comingOrWhat"],
+});
 
 /** Into the phase, then `goes` landings without you, the next circle up with both allies in it. */
 async function toGoes(page: Page, goes: number) {
@@ -150,8 +135,8 @@ for (const lang of ["es", "vi"] as const)
         // One go without you: no arrow yet (the allies look at you).
         await toGoes(page, 1);
         let r = await reads(page);
-        expect(r.title).toContain(READS[lang].holding);
-        expect(r.cue).toBe(READS[lang].again);
+        expect(r.title).toContain(reading(lang).holding);
+        expect(r.cue).toBe(reading(lang).again);
         expect(r.arrow?.shown ?? false).toBe(false);
         await snap(page, info, `story-keeper-1-${lang}-${size.name}`);
         // Two goes: the green arrow points at the circle, on every screen.
@@ -160,7 +145,7 @@ for (const lang of ["es", "vi"] as const)
           .poll(async () => (await reads(page)).arrow?.opacity ?? 0)
           .toBe(1);
         r = await reads(page);
-        expect(r.cue).toBe(READS[lang].againTwice);
+        expect(r.cue).toBe(reading(lang).againTwice);
         expect(r.arrow).toMatchObject({
           shown: true,
           color: "rgb(62, 224, 122)",

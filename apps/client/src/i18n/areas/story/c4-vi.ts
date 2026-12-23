@@ -197,6 +197,9 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t7": "Đừng để ác mộng đụng vào mochi. Suốt cả đêm.",
   "story.why.c4-t8":
     "Đi xuyên giấc mơ của Snoozaku. Dẫn bạn bè theo. Nhớ giữ đồ ăn.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Đánh cho Snoozaku yếu đi. Khi nó mơ, giẫm rune đúng thứ tự. Bạn bè sẽ theo sau.",
   "story.sofar.c4.one":
     "Bốn Thú Giữ Nốt đều nói “không phải tại ta”. Vậy là do một thứ khác.",
   "story.sofar.c4.two":

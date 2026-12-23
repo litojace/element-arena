@@ -51,15 +51,15 @@ chapters can be built side by side. Two that add their line at the same
 place conflict in git: keep both lines, in the story's order. `<n>` is the
 chapter's number, `<keeper>` its Keeper's name (`cragmuff`).
 
-| Its own file                                             | What it holds                                                    | One line in                                                           |
-| -------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests               | `STORY_CHAPTERS`, `story/catalog.ts`                                  |
-| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`            | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                            |
-| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers    | `STORY_KEEPERS`, `keepers/keepers.ts`                                 |
-| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                             |
-| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)           | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                       |
-| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, `story.line.<key>` for each line, its bar     | a spread in each language's own file (`en.ts`, `vi.ts`…)              |
-| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                       | `COMICS`, `comic/comics.ts`; `COMIC_BEFORE`, `world/world-regions.ts` |
+| Its own file                                             | What it holds                                                                                        | One line in                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests                                                   | `STORY_CHAPTERS`, `story/catalog.ts`                             |
+| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`                                                | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                       |
+| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers                                        | `STORY_KEEPERS`, `keepers/keepers.ts`                            |
+| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips                                     | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                        |
+| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)                                               | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                  |
+| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, its stages' and Keeper's (`story.name`, `why`, `win`, `sofar`), its fights' lines | a spread in each language's own file (`en.ts`, `vi.ts`…)         |
+| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                                                           | `COMICS`, `comic/comics.ts` ([story-comics.md](story-comics.md)) |
 
 Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`
@@ -151,13 +151,17 @@ in Spanish and Vietnamese, the longest.
 One line for a player who skipped the comics: under the stage's name on its
 card, and in its briefing, whatever room it is in (`stageWhy`,
 `apps/client/src/story/stage-why.ts`). A chapter gives it as
-`story.why.<stage id>` for each of its stages, in one file,
-`i18n/areas/story/c<n>-why.ts`, joined in each language's own file as chapter
-1's is (`c1-why.ts`: English everywhere until the owner has approved the other
-languages' voice). At most 80 characters; up to about 70 it takes two lines on
+`story.why.<stage id>` for each of its stages, with its other words
+(`i18n/areas/story/c<n>-<language>.ts`). At most 80 characters; up to about 70 it takes two lines on
 the smallest phone, and past that three, which a card with a rule has no room
 for. A stage without a line shows nothing, and nothing moves;
 `tests/unit/story-why.test.ts` fails when a stage in the catalog has none.
+
+A Keeper's briefing also says what wins it, as its "Your goal":
+`story.win.<stage id>` (`stageWin`, `apps/client/src/story/stage-win.ts`), in
+place of the raid's goal, since a story phase ends the fight its own way. One
+line on the smallest phone is about 85 characters;
+`tests/unit/story-win.test.ts` fails when a Keeper has none.
 
 A match's briefing (the Reveal) also says the stage's own rules, in the words
 its card uses (`stageRuleLines`), in place of a weekly arcade event's tip and
@@ -187,8 +191,7 @@ raid does (`StoryRoomPlan.rolls`; a row says nothing;
 The Notebook opens on "So far" once a chapter is finished: two lines a
 chapter, newest first, for whoever comes back and forgot (`soFar`,
 `apps/client/src/story/world/so-far.ts`). A chapter gives them as
-`story.sofar.<chapter id>.one` and `.two` in `i18n/areas/story/c<n>-sofar.ts`,
-joined in each language's own file as chapter 1's is (`c1-sofar.ts`). At most
+`story.sofar.<chapter id>.one` and `.two`, with its other words. At most
 80 characters each. A chapter that has none, isn't finished or is locked isn't
 there, and with none to tell the Notebook has no such page.
 

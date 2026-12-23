@@ -218,6 +218,9 @@ export const storyC4 = {
   "story.why.c4-t7": "Keep the nightmares off the mochi. All night.",
   "story.why.c4-t8":
     "Walk through its dream. Lead your friends. Mind the snack.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c4-t8":
+    "Wear Snoozaku down. When it dreams, step on the runes in order. Your friends follow.",
 
   // The chapter in two lines, for the Notebook's "So far" (story/world/so-far.ts).
   "story.sofar.c4.one":
