@@ -231,7 +231,7 @@ window.fetch=async(input,init)=>{
       await page.click(`${open} [data-fit-slot=frame]`);
       await expect(art).toHaveAttribute("data-tier", "mythic");
       const tile = page.locator(`${open} .fit-grid [data-ui-item=conqueror]`);
-      await expect(tile.locator(".ui-tile-sub")).toContainText("★★★★★");
+      await expect(tile.locator(".frame-stars")).toHaveText("★★★★★");
       await expect(tile.locator(".ui-rarity")).toHaveText("Mythical");
       await expect(tile.locator(".raid-cosmetic-preview")).toHaveAttribute(
         "data-tier",

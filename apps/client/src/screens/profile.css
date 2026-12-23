@@ -778,11 +778,11 @@
   }
   /* Room for any frame, worn or not, so the avatar is one size either way
      and a frame never runs off the card or over the title: frames reach
-     20% of the portrait beyond each side, at most 34% above it and
+     20% of the portrait beyond each side, at most 34% above it and 37%
      below (measured from every frame: tests/visual/frame-reach.spec.ts,
      which fails if a new one reaches further). */
   .pf-card-avatar > :is(.portrait-frame, .portrait-disc, img, svg) {
-    --pf-portrait: min(100cqw / 1.4, 100cqh / 1.68);
+    --pf-portrait: min(100cqw / 1.4, 100cqh / 1.71);
     width: var(--pf-portrait);
     height: var(--pf-portrait);
   }

@@ -5,13 +5,12 @@ import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { openLobby } from "./helpers";
 
 // How far each portrait frame reaches beyond its portrait (ring, crest,
-// ornaments), as a share of the portrait's width. The player
-// card keeps that much room around your avatar whatever you wear
-// (screens/profile.css, --pf-portrait): 20% at the sides, 34% above and
-// below. A new frame that reaches further fails here: give it less reach,
+// ornaments), as a share of the portrait's width. The player card keeps that much room around your avatar whatever you wear
+// (screens/profile.css, --pf-portrait): 20% at the sides, 34% above,
+// 37% below (the Festival frame's tassel). A new frame that reaches further fails here: give it less reach,
 // or the card more room. The rarity halo (.tier-glow) fades out and is
 // left out.
-const ROOM = { top: 0.34, bottom: 0.34, left: 0.2, right: 0.2 };
+const ROOM = { top: 0.34, bottom: 0.37, left: 0.2, right: 0.2 };
 const FRAMES = [
   ...new Set(
     [
