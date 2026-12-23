@@ -328,7 +328,7 @@ export const tidefinPolished: Redesign = {
   // Under the low gill; in front of the chin; from behind, between the low
   // gill and the tail's fin.
   poleTop: { down: [174, 137], left: [45, 136], up: [20, 128] },
-  polePaw: { left: [84.5, 150.5] },
+  polePaw: { left: [84.5, 150.5], up: [67, 153.5] },
   lowLid: 3,
   pivots: jointsOf(),
   castHand: {

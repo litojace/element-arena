@@ -2,7 +2,7 @@
 // (see harness/). Used only by the visual checks.
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
-import { castGuard, VISUAL_CAST } from "./cast-guard";
+import { castBounds, castGuard, VISUAL_CAST } from "./cast-guard";
 import { standInSongs } from "./song-stand-in";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -41,7 +41,7 @@ export default defineConfig({
   logLevel: "warn",
   plugins: [
     standInSongs(),
-    ...(VISUAL_CAST ? [castGuard(VISUAL_CAST)] : []),
+    ...(VISUAL_CAST ? [castGuard(VISUAL_CAST), castBounds(VISUAL_CAST)] : []),
     {
       // Pictures the game server serves by id (docs/hidden-picks.md,
       // "Avatars"): any player's avatar is the default one here, and a

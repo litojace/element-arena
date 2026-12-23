@@ -21,6 +21,18 @@ export function guardedRegistry(source: string, cast: string) {
 };`,
   );
 }
+/** That cast's measured crops and frames (scripts/rig-bounds) for the game's. */
+export function castBounds(cast: string): Plugin {
+  return {
+    name: "visual-cast-bounds",
+    enforce: "pre",
+    resolveId(source, importer) {
+      return source === "./rig-bounds.data" && importer
+        ? this.resolve(`./rig-bounds.${cast}.data`, importer)
+        : undefined;
+    },
+  };
+}
 /** Vite's half of the guard. */
 export function castGuard(cast: string): Plugin {
   return {
