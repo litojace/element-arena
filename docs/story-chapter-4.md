@@ -227,3 +227,11 @@ is the one out of the top bowl. A new colour is a line in `JETS`
 
 - Snoozaku from the side: its pink ear in a cream ring reads as a second open
   eye beside the closed one. It is the raid's own drawing, so the comic keeps it.
+
+## A reading to know about
+
+The comics' check of a shadow under your feet has twice, in many runs, read it a
+few pixels off once and right every time after. The last was "shadow 3.3 px off
+your feet" on the opening's `deck` page in English (23 Dec 2026); 16 repeats in a
+row passed. The cause isn't known. If it comes back, run the comic again before
+looking for a fault in the page, and don't widen the check's limit.
