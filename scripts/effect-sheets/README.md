@@ -29,6 +29,26 @@ python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
 - Options: `ONLY=<id,id>`, `COURT=<arena id>`, `GRAPHICS=low|medium|high`,
   `MOTION=reduced`, `WORKERS` (default 3).
 
+## Auras
+
+```bash
+# The Shop's auras worn in a match, in the Lobby and in the Shop.
+ONLY=candy-aura,rune-aura COURT=neon-rooftop OUT=/tmp/new $RUN auras.spec
+SHOTS=lobby,shop WIDTH=667 HEIGHT=375 OUT=/tmp/menus $RUN auras.spec
+# On other fighters and their skins, from the front, the side and the back.
+SHOTS=wearers WEARERS=wombolder,glacelle:<collection> OUT=/tmp/worn $RUN auras.spec
+# Three times as large, on every floor, as a silhouette, on Low and still.
+OUT=/tmp/bench $RUN aura-bench.spec
+# ms a frame that six of one add, against main served at OLD_URL.
+OLD_URL=http://localhost:4180 $RUN aura-cost.spec --workers=1
+
+python3 scripts/effect-sheets/compare.py /tmp/auras.webp \
+  --part "Before=/tmp/old" --part "After=/tmp/new" --labels /tmp/labels.json
+```
+
+`aura-cost.spec.ts` needs the machine to itself. `GRAPHICS=low` measures Low.
+What a good aura is: [docs/shop-auras.md](../../docs/shop-auras.md).
+
 ## Clips
 
 `clips.spec.ts` films one effect frame by frame, and `clip.py` puts two films
