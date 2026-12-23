@@ -130,6 +130,15 @@ describe("a comic's figures", () => {
       }
   });
 
+  // The teahouse, 23 Dec: someone new in the cast moved Duskveil's place in
+  // the list, and its words' tail went to Old Plum.
+  it("points each bubble that names its actor at the one who speaks", () => {
+    for (const { at, panel } of panels)
+      for (const b of panel.bubbles ?? [])
+        if (b.from !== undefined)
+          expect(panel.actors[b.from]?.who, `${at}: ${b.line}`).toBe(b.who);
+  });
+
   it("has no guest that no panel draws", () => {
     const drawn = new Set(
       panels.flatMap((p) => p.panel.actors.map((a) => a.who)),
