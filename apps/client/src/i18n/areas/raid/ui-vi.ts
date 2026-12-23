@@ -76,7 +76,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.party.noFriends": "Giờ chưa có bạn bè nào online hết.",
   "raid.party.friends": "Bạn bè",
   "raid.party.inviteFailed": "Không gửi được lời mời này.",
-  "raid.picks.title": "Tướng hợp kèo",
+  "raid.picks.title": "Tướng hợp trận này",
   "raid.picks.note": "Tướng có mẹo riêng để trị {boss}",
   "raid.picks.line": "{skill}: {text}",
   "raid.picks.guideName": "{fighter} · {skill}",
@@ -111,7 +111,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.preview.titleWhat": "Danh hiệu hiện dưới tên bạn",
   "raid.preview.how": "Cách nhận",
   "raid.preview.where": "Mặc ở đâu",
-  "raid.preview.whereTitle": "Hồ sơ của bạn, khi đã nhận",
+  "raid.preview.whereTitle": "Thẻ người chơi, khi đã nhận",
   "raid.preview.whereLook": "Tủ đồ, cho mọi tướng, khi đã nhận",
   "raid.preview.earned": "Đã nhận",
   "raid.preview.notYet": "Chưa nhận",
@@ -193,7 +193,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.tidewyrm.1.cue": "Boss trồi lên đảo thay vì dưới nước.",
   "raid.how.tidewyrm.2": "Đánh khi nó mắc cạn",
   "raid.how.tidewyrm.2.action": "Tung chiêu mạnh nhất khi boss kẹt trên cạn.",
-  "raid.how.tidewyrm.2.cue": "Tránh ra lại khi nó về nước.",
+  "raid.how.tidewyrm.2.cue": "Khi nó xuống nước lại thì tránh ra.",
   "raid.how.tidewyrm.3": "Lên bờ khi Triều Cường",
   "raid.how.tidewyrm.3.action.solo":
     "Chạy lên đảo khi Triều Cường bắt đầu. Sàn ngập nước sẽ gây sát thương.",
@@ -202,9 +202,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.tidewyrm.3.cue.solo": "Ở chỗ cao, tránh nước đang dâng.",
   "raid.how.tidewyrm.3.cue.team": "Mỗi đảo tối đa hai người.",
   "raid.how.tidewyrm.avoid.solo":
-    "Nhảy qua sóng. Bị nhốt trong bong bóng? Bấm đánh thường liên tục để thoát.",
+    "Sóng thấp thì nhảy. Sóng cao thì lên đảo. Bị nhốt trong bong bóng? Bấm đánh thường liên tục để thoát.",
   "raid.how.tidewyrm.avoid.team":
-    "Nhảy qua sóng. Đánh bong bóng nhốt đồng đội ba lần để cứu họ ra.",
+    "Sóng thấp thì nhảy. Sóng cao thì lên đảo. Đánh bong bóng nhốt đồng đội ba lần để cứu họ ra.",
   "raid.how.gloomshade.goal":
     "Giữ đèn lồng sáng để tìm và đánh đúng boss thật.",
   "raid.how.gloomshade.1": "Thắp đèn đã tắt",
@@ -337,7 +337,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.twins.health": "Máu của {twin}",
   "raid.twins.stagger": "Choáng của {twin}",
 
-  "raid.hud.gilded": "✦ HOÀNG KIM {boss}",
+  "raid.hud.gilded": "✦ {boss} HOÀNG KIM",
   "raid.hud.exposed": "{title} · LỘ",
   "raid.hud.furious": "{title} · NỔI ĐIÊN",
   "raid.hud.phase": "Giai đoạn {n}/3",
@@ -409,8 +409,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.chargeYou": "Bạn bị nhắm — dụ cú húc đi!",
   "raid.cue.chargeTeach": "{name} bị nhắm — dụ cú húc vào cột!",
   "raid.cue.charge": "{name} bị nhắm — dụ cú húc đi!",
-  "raid.cue.avalancheYou": "Lở tuyết nhắm bạn — rời làn, rồi đừng bước lại!",
-  "raid.cue.avalanche": "Lở tuyết — tránh khỏi làn; nó nứt ra dung nham!",
+  "raid.cue.avalancheYou": "Lở đá nhắm bạn — rời làn, rồi đừng bước lại!",
+  "raid.cue.avalanche": "Lở đá — tránh khỏi làn; nó nứt ra dung nham!",
   "raid.cue.fissure": "Làn đang phun — tránh xa vệt dung nham!",
   "raid.cue.secondRing": "Vòng thứ hai — nhảy tiếp hoặc bước ra!",
   "raid.cue.twinSlam": "Dậm Đôi — nhảy vòng 1, rồi vòng 2!",

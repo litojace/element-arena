@@ -53,7 +53,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.scorched-earth.summary":
     "Vũng lửa lớn dần theo thời gian. Kéo boss xuống đất để chúng nhỏ lại.",
   "raid.attack.scorched-earth.tip":
-    "Tránh các vũng lửa đang lớn. Kéo Lumiwick xuống làm mọi đám lửa nhỏ lại; Xoáy Ngầm của Tidefin dập lửa dọc dòng nước.",
+    "Tránh các vũng lửa đang lớn. Kéo Lumiwick xuống làm mọi đám lửa nhỏ lại; Lướt Sông của Tidefin dập những vũng lửa nó lướt qua.",
   "raid.attack.heat-mark": "Dấu Nhiệt",
   "raid.attack.heat-mark.summary":
     "Một vụ nổ bám theo bạn 3 giây. Tản ra, rồi tránh xa người khác bị đánh dấu.",
@@ -117,7 +117,7 @@ const lines: Lines<typeof raidData> = {
     "Dung nham đuổi theo bạn ba lần. Chạy tiếp đi.",
   "raid.attack.eruption.tip":
     "Dung nham bám theo một người: cứ chạy một hướng và đừng kéo nó qua chỗ đồng đội.",
-  "raid.attack.avalanche": "Lở Tuyết Lao Tới",
+  "raid.attack.avalanche": "Lở Đá Lao Tới",
   "raid.attack.avalanche.summary":
     "Cú húc đã khóa làm nứt sàn. Rời làn, rồi tránh đường dung nham.",
   "raid.attack.avalanche.tip":
@@ -126,7 +126,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.fissure.summary":
     "Làn của cú húc phun trào. Chờ nó phun xong rồi hãy băng qua.",
   "raid.attack.fissure.tip":
-    "Đường sáng mà Lở Tuyết Lao Tới để lại sẽ phun sau một giây. Đừng băng qua để tới boss cho tới khi nó phun xong.",
+    "Đường sáng mà Lở Đá Lao Tới để lại sẽ phun sau một giây. Đừng băng qua để tới boss cho tới khi nó phun xong.",
   "raid.attack.twin-slam": "Dậm Đôi",
   "raid.attack.twin-slam.summary":
     "Vòng 1 quanh boss, rồi vòng 2 gần bạn. Lần lượt nhảy từng vòng.",
@@ -398,7 +398,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.emberwing.2.detail":
     "Đứng trên lư 2 giây. Lửa đi đội cháy 5 giây; lửa solo cháy 11 giây. Khi hai lư đã cháy, Lumiwick dội lửa xuống lư cuối: thắp từ phía còn trống. Kéo xuống làm Lumiwick lộ 5 giây và thu nhỏ vũng lửa. Cận chiến không đánh được khi nó bay; tầm xa chỉ gây nửa sát thương. Tản ra khi có Dấu Nhiệt.",
   "raid.chapter.emberwing.3": "Trời Rực Lửa",
-  "raid.chapter.emberwing.3.objective": "Kéo nó xuống hai lần để giữ tim mở.",
+  "raid.chapter.emberwing.3.objective": "Kéo nó xuống ba lần để giữ tim mở.",
   "raid.chapter.emberwing.3.detail":
     "Lư của đội chỉ cháy 3,5 giây (4,5 nếu đi hai người), còn solo giữ thời gian dài hơn. Cú bổ nhào quay đầu lao lại. Lửa lan nhanh hơn. Kéo Lumiwick xuống ba lần trong chương này là nó nằm đất và lộ suốt 20 giây. Kháng Lửa giảm nửa thời gian thắp và giảm 50% sát thương lửa trên sàn.",
   "raid.chapter.storm-twins.1": "Tia Lửa",
@@ -420,7 +420,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.grumblecrag.1.objective":
     "Dụ cú húc vào cột. Nhảy qua cả hai vòng Dậm Đôi.",
   "raid.chapter.ascendant.grumblecrag.1.detail":
-    "Nó đọc vị bạn: dung nham phun đúng chỗ bạn hay né, còn đứng yên đánh là ăn ngay một cú dậm. Lở Tuyết Lao Tới làm nứt sàn dọc làn: tránh đường sáng tới khi nó phun.",
+    "Nó đọc vị bạn: dung nham phun đúng chỗ bạn hay né, còn đứng yên đánh là ăn ngay một cú dậm. Lở Đá Lao Tới làm nứt sàn dọc làn: tránh đường sáng tới khi nó phun.",
   "raid.chapter.ascendant.grumblecrag.2": "Mạch Dung Nham",
   "raid.chapter.ascendant.grumblecrag.2.objective":
     "Phá cột thật nhanh. Coi chừng đòn giả.",
@@ -498,7 +498,7 @@ const lines: Lines<typeof raidData> = {
     "Gió Dập Lửa thổi dọc một làn xuyên qua lư: ngọn lửa không có ai trong vòng sẽ tắt, còn người đứng trong vòng được che chắn. Bấc Nối buộc hai lư lại với nhau: chúng chỉ bắt lửa khi cả hai vòng đều có người, trước khi ngòi cháy hết.",
   "raid.chapter.ascendant.emberwing.2": "Ngọn Lửa Buộc Chặt",
   "raid.chapter.ascendant.emberwing.2.objective":
-    "Giữ người giữ lửa đứng yên chỗ. Coi chừng cú bổ nhào đổi hướng.",
+    "Người giữ lửa cứ đứng yên. Coi chừng cú bổ nhào đổi hướng.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "Cú bổ nhào có thể giữa chừng đổi thành Gió Dập Lửa: cảnh báo mới hiện đầy đủ, cứ né theo nó. Nhóm bấc lên là Lumiwick thổi vào một ngọn lửa mới: người giữ lửa phải trụ lại. Than rơi xuống người đã trụ được. Nó săn người đang quỳ hồi sinh.",
   "raid.chapter.ascendant.emberwing.3": "Đèn Trời Thăng Hoa",
@@ -544,7 +544,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.cindrake":
     "Đáp cạnh Ngục Bong Bóng là chọc vỡ nó một phát.",
   "raid.perk.tidewyrm.tidefin":
-    "Khi bản sao của bạn đang ở ngoài, gợn sóng lặn bám theo nó thay vì bạn.",
+    "Khi phân thân của bạn đang ở ngoài, gợn sóng lặn bám theo nó thay vì bạn.",
   "raid.perk.tidewyrm.terradon":
     "Chọc vỡ mọi bong bóng gần đó và giải cứu người trong Ngục Bong Bóng.",
   "raid.perk.tidewyrm.coilemur": "Quất vào Ngục Bong Bóng để giật đồng đội ra.",
@@ -555,7 +555,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.pangrove":
     "Bám vào Tidelotl đang mắc cạn cộng thêm choáng.",
   "raid.perk.tidewyrm.mossloth":
-    "Mầm non nổ cạnh Tidelotl đang mắc cạn giữ nó mắc cạn thêm 1 giây.",
+    "Mầm Cây nổ cạnh Tidelotl đang mắc cạn giữ nó mắc cạn thêm 1 giây.",
   "raid.perk.gloomshade.voltkit":
     "Thắp sáng mặt đất quanh cây cột, lộ ra bóng thật.",
   "raid.perk.gloomshade.lumoth":
@@ -573,7 +573,7 @@ const lines: Lines<typeof raidData> = {
     "Khi bạn đang ẩn, đòn của Inkpurr không bao giờ chọn bạn làm mục tiêu.",
   "raid.perk.somnara.cindrake": "Đánh thức đồng đội đang ngủ trong hình quạt.",
   "raid.perk.somnara.tidefin":
-    "Bản sao của bạn có thể bước lên ô rune và tính là một bước.",
+    "Phân thân của bạn có thể bước lên ô rune và tính là một bước.",
   "raid.perk.somnara.mystowl": "Hé lộ chuỗi giấc mơ hiện tại cho cả đội.",
   "raid.perk.somnara.duskveil": "Để lại vệt bóng chọc vỡ Bong Bóng Mơ.",
   "raid.perk.somnara.sunbara":
@@ -590,7 +590,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.prismatail.mystowl":
     "Áo choàng cánh của bạn che đồng đội gần đó khỏi Chói Lòa.",
   "raid.perk.prismatail.duskveil":
-    "Bóng ma của bạn nuốt đoạn Giáo Lăng Kính nó bay qua.",
+    "Oan hồn của bạn nuốt đoạn Giáo Lăng Kính nó bay qua.",
   "raid.perk.prismatail.glacelle": "Băng của nó chuyền tia nắng trong 4 giây.",
   "raid.perk.prismatail.halcyra": "Cắt đứt mọi làn Giáo Lăng Kính nó băng qua.",
   "raid.perk.prismatail.shadopus":
@@ -616,7 +616,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.storm-twins.terradon":
     "Mai khép kín của bạn chặn sát thương Phân Cực.",
   "raid.perk.storm-twins.duskveil":
-    "Bóng ma chạm vào kéo đứa đó về phía đứa kia, làm ngắn Dải Sét Nối.",
+    "Oan hồn chạm vào kéo đứa đó về phía đứa kia, làm ngắn Dải Sét Nối.",
   "raid.perk.storm-twins.coilemur":
     "Hai đứa trong lực hút trôi về phía bạn, làm ngắn Dải Sét Nối.",
   "raid.perk.storm-twins.halcyra":
@@ -653,7 +653,7 @@ const lines: Lines<typeof raidData> = {
   "raid.skill.ink-cloud": "Mây Mực",
   "raid.skill.crest-flare": "Mào Lửa Bùng",
   "raid.skill.mind-maze": "Mê Cung Tâm Trí",
-  "raid.skill.shade-crawl": "Bóng Bò",
+  "raid.skill.shade-crawl": "Bóng Trườn",
   "raid.skill.moon-hop": "Nhảy Trăng",
   "raid.skill.sloth-time": "Giờ Lười",
   "raid.skill.sunfire-pillar": "Cột Lửa Mặt Trời",
@@ -711,7 +711,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.feather-fall.description":
     "Lông vũ rực lửa xòe ra rồi nhẹ nhàng trôi quanh bạn",
   "raid.reward.feather-fall.goal":
-    "Kỳ tích: kéo Lumiwick xuống trong 20 giây sau khi cất cánh, ba lần",
+    "Kỳ tích: trong một trận, ba lần kéo Lumiwick xuống trong vòng 20 giây sau khi cất cánh",
   "raid.reward.flashfire": "Lửa Chớp",
   "raid.reward.lone-phoenix": "Bấc Cô Độc",
   "raid.reward.torchbearer": "Người Cầm Đuốc",
@@ -721,7 +721,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.prismatic-skin": "Trái Tim Lăng Kính",
   "raid.reward.sunburst": "Màn ra sân Nắng Bừng",
   "raid.reward.sunburst.description": "Xuất hiện giữa chùm tia nắng vàng",
-  "raid.reward.sunshatter": "Kẻ Vỡ Nắng",
+  "raid.reward.sunshatter": "Kẻ Đập Vỡ Nắng",
   "raid.reward.stained-glass": "Khung Kính Màu",
   "raid.reward.stained-glass.description": "Khung avatar pha lê cầu vồng",
   "raid.reward.halo-aura": "Hào quang Vầng Sáng",
@@ -730,7 +730,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.rainbow-fan": "Quạt Cầu Vồng",
   "raid.reward.rainbow-fan.description":
     "Một chiếc quạt mảnh pha lê cầu vồng nở sau lưng bạn",
-  "raid.reward.rainbow-fan.goal": "Kỳ tích: phá khiên trong 8 giây, ba lần",
+  "raid.reward.rainbow-fan.goal":
+    "Kỳ tích: trong một trận, ba lần phá khiên trong vòng 8 giây từ lúc tia nắng chiếu xuống",
   "raid.reward.sunbeam-sprint": "Nước Rút Tia Nắng",
   "raid.reward.lone-sun": "Mặt Trời Cô Độc",
   "raid.reward.lightkeeper": "Người Giữ Sáng",
@@ -752,7 +753,7 @@ const lines: Lines<typeof raidData> = {
     "Nhảy lên đống đá đang trồi và khoe cơ khi sỏi bật tung",
   "raid.reward.rockslide-flex.goal":
     "Kỳ tích: mọi cú húc trong trận đều trúng cột (3+ cú)",
-  "raid.reward.avalanche": "Tuyết Lở",
+  "raid.reward.avalanche": "Lở Đá",
   "raid.reward.lone-mountain": "Ngọn Núi Cô Độc",
   "raid.reward.gilded-cragbreaker": "Kẻ Phá Núi Hoàng Kim",
   "raid.reward.gilded-cragbreaker.goal": "Hạ một Cragmuff Hoàng Kim hiếm",
@@ -824,7 +825,7 @@ const lines: Lines<typeof raidData> = {
     "Một bé baku mộng mơ trôi qua đám mây đầy sao sau lưng bạn",
   "raid.reward.sweet-dreams.goal":
     "Kỳ tích: giải một giấc mơ và hạ boss mà không sai rune hay hết giờ",
-  "raid.reward.daydream-dash": "Mơ Mộng Nước Rút",
+  "raid.reward.daydream-dash": "Nước Rút Mơ Màng",
   "raid.reward.lone-dreamer": "Người Mơ Cô Độc",
   "raid.reward.dream-weaver": "Thợ Dệt Giấc Mơ",
   "raid.reward.dream-weaver.goal":
