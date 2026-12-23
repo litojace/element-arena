@@ -323,7 +323,7 @@ sign), `text: { line: "story.ch1…" }`.
 A comic paints its whole cast before its first page shows, so a big crowd
 is what makes one slow. Measured on 23 Dec 2026 in one headless Chromium at
 844 × 390, from `open` to the first page, the finale's evening took 15.8 s
-and chapter 1's opening 1.2 s. Three things in the player keep it short, and
+and chapter 1's opening 1.2 s. Four things keep it short, and
 a chapter gets them for free:
 
 - **Parts are drawn many to an SVG** (`animation/part-sheet.ts`). Every SVG
@@ -338,9 +338,17 @@ a chapter gets them for free:
 - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
   found on a half-size copy of its cell, and measured only about there.
 
-What is left is mostly the raid bosses' own art, which their rigs paint in
-one go (Cragmuff about 0.8 s, Tidelotl 0.5 s there). `prepareComic` can
-do all of this before the comic is asked for.
+- **The Keepers come painted** (`story/keeper-art/`). Their raids paint them
+  in code behind the loading screen: about 2.5 s for all of them. A script
+  runs that same painting once and saves it, every pixel kept, so the comics
+  only load it; if a picture can't be had, the Keeper is painted as before.
+  After changing a Keeper's drawing or rig (`boss-<keeper>*.ts`), run
+  `npx playwright test --config scripts/keeper-paint/playwright.config.ts`
+  (`KEEPERS=inkpurr` for one) and commit `story/keeper-art/painted/`:
+  `tests/unit/keeper-art.test.ts` fails until then. A Keeper is added in
+  `keeper-art-table.ts` and in its guest's `prepare`.
+
+`prepareComic` can do all of this before the comic is asked for.
 
 A real phone and Safari have not been measured.
 
