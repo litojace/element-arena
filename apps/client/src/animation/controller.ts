@@ -60,6 +60,8 @@ export interface AnimationPose {
   skin?: { skin: string; stage?: number } | null;
   /** Extra Mythical ambient particles allowed (at most two living fighters). */
   ambient?: boolean;
+  /** Low graphics: entrances and finales without their extras. */
+  plain?: boolean;
   hp: number;
   speed: number;
   angle: number;

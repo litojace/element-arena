@@ -6,6 +6,7 @@
  * the last third it pulses pink: look away before it is wide open.
  */
 import type Phaser from "phaser";
+import { GLARE_LATE } from "../../../../packages/shared/src/raid-prismatail";
 import {
   GILT,
   LEAD,
@@ -37,7 +38,7 @@ export function drawGlareEye(
   progress: number,
   time: number,
 ) {
-  const late = progress > 0.66;
+  const late = progress > GLARE_LATE;
   // Under 3 a second, for players sensitive to flashing light.
   const pulse = late ? 0.5 + 0.5 * Math.sin(time * 16) : 0;
   const lids = late ? ROSE : GILT;

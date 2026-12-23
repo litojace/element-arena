@@ -1,4 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { raid as en } from "../../apps/client/src/i18n/areas/raid/en";
+import es from "../../apps/client/src/i18n/areas/raid/es";
+import ja from "../../apps/client/src/i18n/areas/raid/ja";
+import ko from "../../apps/client/src/i18n/areas/raid/ko";
+import vi from "../../apps/client/src/i18n/areas/raid/vi";
+import zhHans from "../../apps/client/src/i18n/areas/raid/zh-Hans";
 import { createRoom, openHub, openPlayPanel, pushUntilBattle } from "./helpers";
 import { decodePng } from "./png";
 import { ISLAND, setInsets } from "./ui-measure";
@@ -7,6 +13,7 @@ import { ISLAND, setInsets } from "./ui-measure";
 // reads on every court, the palest and the darkest: its words were yellow
 // with a soft shadow, 1.8:1 on Prismell's marble (measured 22 Dec). And a
 // raider's name never runs through it: a plate that passes behind it fades.
+// It is one row, cut with "…" where a line is too long: none may be.
 const BOSSES = [
   "grumblecrag",
   "tidewyrm",
@@ -136,6 +143,12 @@ for (const view of [
         }, boss);
         await expect(page.locator(CUE)).not.toBeEmpty();
         await page.waitForTimeout(600); // the court and the camera settle
+        expect(
+          await page
+            .locator(CUE)
+            .evaluate((el) => el.scrollWidth <= el.clientWidth),
+          `${boss}: the whole line fits`,
+        ).toBe(true);
         const c = await calloutContrast(page);
         expect(c.strokes, `${boss}: letters found`).toBeGreaterThan(60);
         if (c.middle < AA || c.worst < 3)
@@ -187,3 +200,91 @@ for (const view of [
       await context.close();
     }
   });
+
+const LANGUAGES: Record<string, Record<string, unknown>> = {
+  en,
+  vi,
+  es,
+  "zh-Hans": zhHans,
+  ja,
+  ko,
+};
+/** What stands in a line's blanks: the longest name a player can have. */
+const FILLED: Record<string, string> = {
+  name: "Wombolder The Twenty",
+  boss: "Ascendant Storm Twins",
+  twin: "Thunder",
+  rune: "Crescent",
+};
+/** Every line a raid can put in the callout, in one language. */
+const calloutLines = (lines: Record<string, unknown>) =>
+  Object.entries(lines)
+    .filter(([key]) => /^raid\.(cue\.|chapter\..*\.objective$)/.test(key))
+    .map(([key, line]) => ({
+      key,
+      text: String(line).replace(
+        /\{(\w+)\}/g,
+        (_, blank) => FILLED[blank] ?? "88",
+      ),
+    }));
+
+for (const [lang, lines] of Object.entries(LANGUAGES))
+  for (const view of [
+    { name: "667x375", width: 667, height: 375, island: false },
+    { name: "852x393-island", width: 852, height: 393, island: true },
+  ])
+    test(`every callout is read whole, clear of the edges and the boss bar (${view.name}, ${lang})`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        viewport: { width: view.width, height: view.height },
+        isMobile: true,
+        hasTouch: true,
+      });
+      try {
+        const page = await context.newPage();
+        await page.addInitScript(
+          (lang) => localStorage.setItem("ea-locale", lang),
+          lang,
+        );
+        await openHub(page);
+        if (view.island) await setInsets(page, ISLAND);
+        await page.evaluate(() =>
+          (window as any).__room("raid", { boss: "prismatail" }),
+        );
+        await openPlayPanel(page);
+        await createRoom(page);
+        await pushUntilBattle(page);
+        await expect(page.locator(CUE)).not.toBeEmpty();
+        const said = calloutLines(lines);
+        expect(said.length, "the raids' callouts").toBeGreaterThan(150);
+        const wrong = await page.locator(CUE).evaluate(
+          (el, { said, side }) => {
+            const bar = document
+              .querySelector("#raid-hud .raid-boss-health")!
+              .getBoundingClientRect();
+            const shown = el.textContent;
+            const found = said.flatMap(({ key, text }) => {
+              el.textContent = text;
+              const b = el.getBoundingClientRect();
+              const wrong = [
+                el.scrollWidth > el.clientWidth &&
+                  `cut: ${el.scrollWidth} px of words in ${el.clientWidth}`,
+                b.left < side && `starts at ${b.left}`,
+                b.right > innerWidth - side && `ends at ${b.right}`,
+                b.top < bar.bottom && `${bar.bottom - b.top} px on the bar`,
+              ].filter(Boolean);
+              return wrong.length
+                ? [`${key}: ${wrong.join(", ")}: ${text}`]
+                : [];
+            });
+            el.textContent = shown;
+            return found;
+          },
+          { said, side: view.island ? ISLAND.left : 0 },
+        );
+        expect(wrong).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });

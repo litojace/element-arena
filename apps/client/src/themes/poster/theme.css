@@ -67,5 +67,10 @@
 @import "./story-opening.css";
 @import "./story-results.css";
 @import "./story-map.css";
+@import "./story-encore.css";
+@import "./story-stars.css";
+@import "./story-reveal.css";
+@import "./story-why.css";
+@import "./story-sofar.css";
 @import "./story-trail.css";
 @import "./vietnamese.css";

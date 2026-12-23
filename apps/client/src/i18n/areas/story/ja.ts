@@ -47,7 +47,7 @@ const lines: Lines<typeof story> = {
   "story.result.kicker": "ストーリー · 第{chapter}章 · {stage}",
   "story.stage.main": "ステージ{n}",
   "story.stage.side": "サブステージ{n}",
-  "story.stage.encore": "{stage} · Encore",
+  "story.stage.encore": "{stage} · アンコール",
   "story.result.cleared": "ステージクリア！",
   "story.result.lost": "今回はダメだった。",
   "story.result.saving": "星を保存中…",
@@ -116,7 +116,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "敵{n}人を{s}秒以内に続けて倒す",
   "story.goal.roundElements": "{n}種類の属性でラウンドに勝つ",
   "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
-  "story.goal.escortAbove.fawnfare": "FawnfareのHPをずっと{pct}%超に保つ",
+  "story.goal.escortAbove.fawnfare": "その子のHPをずっと{pct}%超に保つ",
   "story.goal.dodgeBorrowed": "エリートの借り技に当たらない",
   "story.goal.championOf": "{names}で勝つ",
 };

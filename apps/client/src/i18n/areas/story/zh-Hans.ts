@@ -113,7 +113,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "{s} 秒内接连击倒 {n} 个对手",
   "story.goal.roundElements": "用 {n} 种不同元素赢下一局",
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
-  "story.goal.escortAbove.fawnfare": "让 Fawnfare 的血量始终高于 {pct}%",
+  "story.goal.escortAbove.fawnfare": "让它的血量始终高于 {pct}%",
   "story.goal.dodgeBorrowed": "不被精英借来的招式击中",
   "story.goal.championOf": "用{names}获胜",
 };

@@ -192,6 +192,12 @@ export interface ComicPanel {
   bubbles?: ComicBubble[];
   /** A narrator's line along the panel's foot (Oswald in Vietnamese). */
   caption?: MessageKey;
+  /**
+   * In a caption's place, the chapter that comes next (its number): "Next:
+   * Chapter 3 · …" once the player can open it, "… · Coming soon" until
+   * then (comic-caption.ts, next-chapter.ts).
+   */
+  nextChapter?: number;
   /** When the caption fades in, ms from the panel's start (0: at once). */
   captionAt?: number;
 }

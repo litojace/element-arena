@@ -45,7 +45,8 @@ const lines: Lines<typeof battle> = {
   "battle.picker.note": "Elige uno y la revancha empieza con él.",
 
   "battle.prism.turn": "Girar espejo",
-  "battle.prism.turn.title": "Ataca el espejo cercano para girarlo 45°",
+  "battle.prism.turn.title":
+    "Gira 45° el espejo cercano. Los ataques no lo mueven.",
   "battle.prism.away": "Apartar vista",
   "battle.prism.away.title":
     "Mantén presionado para apuntar lejos de Prismell durante el Deslumbre",

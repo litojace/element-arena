@@ -314,7 +314,9 @@ testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 Xcode Cloud numbers its builds itself, so every upload has a higher build
 number without editing the project. The **version** (1.0, 1.1…) is still
 `MARKETING_VERSION` in the project: raise it for each App Store release,
-since the in-app update notice compares it (below).
+since the in-app update notice compares it (below). It is 1.1 on
+`main` since 1.0 went on sale (21 Dec 2026): App Store Connect takes no new
+build for a version that is already out.
 
 ## The update notice
 

@@ -594,6 +594,11 @@
      recolour it without redrawing it. */
   position: relative;
   isolation: isolate;
+  /* The kit's room round the label (kit.css, 1.1em of the block on each
+     side), over the block's own inset below: "JUGAR OTRA VEZ" had 8 px on
+     its left and 3 on its right, and every label sat right of the middle. */
+  padding-left: calc(4px + 1.1em);
+  padding-right: calc(9px + 1.1em);
   background: none;
   color: var(--sheet-cta-ink, var(--gold));
   box-shadow: none;
@@ -1293,6 +1298,18 @@
 :root[data-ui="poster"] .missions-sheet .ui-panel-head .ui-kicker {
   display: block;
   white-space: nowrap;
+}
+/* On a phone the masthead is 44 px for both lines. The title's line is 1.15
+   in every language: kit.css has English at 1.35, which pushed the kicker
+   past the panel's top edge and MISSIONS onto the head's cream line. It
+   sits a little higher, midway between the two (Vietnamese:
+   vietnamese.css). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .missions-sheet .ui-panel-head .ui-title {
+    position: relative;
+    top: -0.16em;
+    line-height: 1.15;
+  }
 }
 
 /* ==========================================================================

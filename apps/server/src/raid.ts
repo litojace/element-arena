@@ -38,7 +38,7 @@ import {
   RAID_RITE_PICKS,
   RAID_BOSS_RITES,
   RAID_PING_SECONDS,
-  RAID_TRAITS,
+  raidOpeningLine,
   eruptionChain,
   raidPattern,
   pacificDate,
@@ -323,8 +323,9 @@ export class RaidArena extends Arena {
     r.partySize = this.partyRule?.people ?? this.players.length;
     r.day = pacificDate();
     r.seed = randomInt(1 << 30);
-    r.trait = raidTraitFor(r.boss, r.seed);
-    r.gilded = randomInt(20) === 0;
+    const rolls = this.partyRule?.rolls ?? true;
+    r.trait = rolls ? raidTraitFor(r.boss, r.seed) : undefined;
+    r.gilded = rolls && randomInt(20) === 0;
     r.maxHp = this.bossMaxHp();
     this.downCauses = {};
     this.attackHits = {};
@@ -414,7 +415,7 @@ export class RaidArena extends Arena {
       ready: true,
     });
     this.instructionsReady = [boss.id];
-    r.message = `${r.gilded ? "Gilded " : ""}${RAID_TRAITS[r.trait].name} ${RAID_BOSSES[r.boss].name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = `${r.gilded ? "Gilded " : ""}${raidOpeningLine(r.trait, RAID_BOSSES[r.boss].name)}`;
   }
   /** The arena's features at the start of a run (Grumblecrag: four pillars). */
   protected setupArena() {
@@ -531,8 +532,17 @@ export class RaidArena extends Arena {
       this.raid.story?.holding && this.storyPhase?.keepsUp?.includes(raider.id);
     return kept ? Math.max(0, raider.hp - 1) : raider.hp;
   }
+  /** Inside a reflected hit (it is not reflected again). */
+  private reflecting = false;
+  /** A raid's reflection is a hit of its own: armour, chapters and threat count. */
   override reflectDamage(source: Fighter, target: Fighter, amount: number) {
-    this.damage(source, amount * 0.3, target.id);
+    if (this.reflecting) return;
+    this.reflecting = true;
+    try {
+      this.damage(source, amount * 0.3, target.id);
+    } finally {
+      this.reflecting = false;
+    }
   }
   override status(p: Fighter, kind: StatusKind, duration: number, by?: string) {
     if (
@@ -562,7 +572,7 @@ export class RaidArena extends Arena {
       return;
     const r = this.raid;
     if (source?.raidBoss) {
-      amount *= this.bossDamage();
+      amount *= this.bossDamage() * (this.partyRule?.damage ?? 1);
     }
     if (target.raidBoss) {
       const exposed = this.bossExposed(target);

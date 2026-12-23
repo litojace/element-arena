@@ -6,6 +6,7 @@
  */
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
+import { panelCaption } from "./comic-caption";
 import type { CameraShot, ComicActor, ComicPanel } from "./comic-types";
 
 /** A panel with no camera of its own pushes in slowly. */
@@ -48,8 +49,8 @@ export function panelMs(panel: ComicPanel, words: (key: string) => string) {
   const ends = [panel.ms];
   for (const b of panel.bubbles ?? [])
     ends.push((b.at ?? 0) + readingMs(words(b.line)));
-  if (panel.caption)
-    ends.push((panel.captionAt ?? 0) + readingMs(words(panel.caption)));
+  const caption = panelCaption(panel, words);
+  if (caption) ends.push((panel.captionAt ?? 0) + readingMs(caption.text));
   return Math.max(...ends);
 }
 
@@ -64,7 +65,8 @@ export function motionEnds(panel: ComicPanel) {
   }
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
   for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
-  if (panel.caption) ends.push((panel.captionAt ?? 0) + 300);
+  if (panel.caption || panel.nextChapter)
+    ends.push((panel.captionAt ?? 0) + 300);
   return Math.max(...ends);
 }
 
