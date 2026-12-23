@@ -851,7 +851,7 @@ const lines: Lines<typeof shop> = {
 
   "shop.look.candy-aura": "Aura de Chispitas",
   "shop.look.candy-aura.text":
-    "Una dona rosa gigante a tus pies, llena de chispitas",
+    "Una dona rosa gigante a tus pies, cubierta de chispitas",
   "shop.look.candy-entrance": "Entrada Caja de Regalo",
   "shop.look.candy-entrance.text": "La caja se abre sola. ¿El regalo? Tú.",
   "shop.look.candy-frame": "Marco Galleta",
@@ -915,7 +915,7 @@ const lines: Lines<typeof shop> = {
     "El sol se pone sobre las olas detrás de ti",
   "shop.look.steamworks-aura": "Aura de Engranes",
   "shop.look.steamworks-aura.text":
-    "Un reloj en el piso; sus engranes ruedan por el borde",
+    "Un reloj a tus pies, con engranes que ruedan por el borde",
   "shop.look.steamworks-entrance": "Entrada de Cuerda",
   "shop.look.steamworks-entrance.text": "Llega entre vapor y engranes",
   "shop.look.steamworks-frame": "Marco Engrane",
@@ -956,7 +956,7 @@ const lines: Lines<typeof shop> = {
     "Un disco gira bajo tus pies y las notas saltan al ritmo",
   "shop.look.rune-aura": "Aura de Runas",
   "shop.look.rune-aura.text":
-    "Losas de piedra flotantes; sus runas se encienden por turnos",
+    "Losas de piedra flotantes; sus runas se encienden una a una",
   "shop.look.smoke-entrance": "Entrada Bomba de Humo",
   "shop.look.smoke-entrance.text":
     "Aparece en una nube de humo ninja y hojas que giran",

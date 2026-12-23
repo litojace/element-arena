@@ -830,7 +830,7 @@ const lines: Lines<typeof shop> = {
 
   "shop.look.candy-aura": "スプリンクル・オーラ",
   "shop.look.candy-aura.text":
-    "巨大なピンクドーナツの中に立てる、スプリンクルたっぷり",
+    "スプリンクルたっぷりの巨大ピンクドーナツに、すっぽり",
   "shop.look.candy-entrance": "プレゼント箱で登場",
   "shop.look.candy-entrance.text": "箱がひとりでにオープン。中身はあなた！",
   "shop.look.candy-frame": "クッキー・フレーム",

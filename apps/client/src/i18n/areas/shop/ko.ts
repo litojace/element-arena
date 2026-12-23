@@ -889,10 +889,10 @@ const lines: Lines<typeof shop> = {
   "shop.look.borealis-victory": "하늘 커튼 피날레",
   "shop.look.borealis-victory.text": "뒤편 하늘 가득 빛이 일렁여요",
   "shop.look.firefly-aura": "반딧불 오라",
-  "shop.look.firefly-aura.text": "풀과 버섯이 빙 둘러 있고 반딧불이가 둥둥",
+  "shop.look.firefly-aura.text": "빙 둘러 난 풀과 버섯 위로 반딧불이가 둥둥",
   "shop.look.crystal-aura": "크리스탈 오라",
   "shop.look.crystal-aura.text":
-    "보라색과 얼음빛 크리스탈이 발밑에서 왕관이 돼요",
+    "보랏빛과 얼음빛 크리스탈이 발밑에서 왕관이 돼요",
   "shop.look.bubble-entrance": "비눗방울 등장",
   "shop.look.bubble-entrance.text": "비눗방울 타고 둥실 와서 톡",
   "shop.look.portal-entrance": "포털 등장",
