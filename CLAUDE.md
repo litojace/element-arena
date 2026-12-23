@@ -456,6 +456,30 @@ front-gem glint (`frontGlint`, `risingGlint` in
 `apps/client/src/skins/founder-aura-fx.ts`; `tests/unit/founder-aura.test.ts`
 checks its alpha never jumps between frames).
 
+## New entrances and victories: a scene of their own
+
+Every new entrance or victory, in a gift, an event, a season, a reward or
+the Shop, is invented and drawn the way the redrawn ones are (owner, 23 Dec:
+"từ giờ về sau nếu có đợt nào ra mắt quà tặng hiệu ứng victory hoặc entrance
+mới thì phải sáng tạo và design theo hướng đang làm như hiện tại cho đẹp mắt
+và cuốn hút"). This holds for every session on both accounts. Read
+[docs/signature-effects.md](docs/signature-effects.md) before you draw. In
+short:
+
+- **One object or little scene you can name** at phone size, even without
+  its colours, that suits the gift's own theme. Its idea and silhouette are
+  new: check it against that doc's "Done" table. Never an old piece in new
+  colours, nor the old recipe of a floor ring, a burst and drifting bits.
+- **Real form and material:** light from above, a shaded side, a shadow
+  where it stands, on the feet's line and behind the fighter.
+- **It tells a small story:** it arrives, has its best moment, and leaves
+  with a fade or sinks whole into the floor.
+- **A gift is made with the same care as a Shop piece.** It keeps its
+  tier's room and frame budget, and Low keeps the object.
+- **Before it ships:** clips from a real match, on a light and a dark court,
+  go to the owner or to the coordinator approving for them; then add its
+  row to the "Done" table.
+
 ## Painting scenery: the dens' and the comic's look
 
 Every new or redrawn scene (a den, a comic backdrop, the Plaza, a world
