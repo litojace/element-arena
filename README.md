@@ -40,6 +40,7 @@ Chapter 3's trail in the game, in Vietnamese, on `claude/story-chapter-3` at `aa
 - `852-keeper-next.webp`: 852x393 with the Dynamic Island's inset, only the Keeper left.
 - `1440-all-won.webp`: 1440x900, every stage won.
 - `three-things-to-fix.webp`: close up, what the trail's painter is asked about.
+- `dark-then-lit.webp`: the trail with those fixed (account 1, `5a776f86f`), in chapter 3 at `db2692f3c`: dark until Inkpurr is won, then lit. The copies still sit on the lit one.
 
 ## 20-whole-chapter
 
