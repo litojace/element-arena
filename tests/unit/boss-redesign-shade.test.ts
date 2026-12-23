@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  FLOATING,
   falloff,
   overShade,
   type FloorShade,
@@ -66,6 +68,22 @@ describe("The soft shade under a redesigned boss", () => {
       expect(across).toBeGreaterThan(oval.w * 1.1);
       expect(across).toBeLessThan(oval.w * 1.25);
     }
+  });
+
+  it("is darker and further below a boss in the air", () => {
+    const oval: FloorShade = { y: 4, w: 150, h: 40, alpha: 0.3 },
+      [stands] = overShade([], oval),
+      [floats] = overShade([], oval, 1, FLOATING);
+    expect(floats.alpha).toBeGreaterThan(stands.alpha * 1.2);
+    expect(floats.y).toBeGreaterThan(stands.y + 3);
+    for (const { id, rig } of [
+      { id: "lumiwick", rig: "boss-lumiwick-rig.ts" },
+      { id: "twins", rig: "boss-vector-twins-rig.ts" },
+    ])
+      expect(
+        readFileSync(`apps/client/src/${rig}`, "utf8"),
+        `${id} is in the air`,
+      ).toMatch(/overShade\([^)]*FLOATING\)/);
   });
 
   it("is dark to half way out, or the feet on it hide all that shows", () => {

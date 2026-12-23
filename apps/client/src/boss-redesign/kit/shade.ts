@@ -19,13 +19,24 @@ const W = 160,
   H = 40;
 /** How far out it keeps its full dark, as a share of the way to its rim. */
 const HOLD = 0.5;
-/** Soft, it needs a darker middle to weigh what the flat oval does. */
-const DARKER = 1.4;
-/** The new feet are stouter than today's: it reaches this much further out,
- *  and lies this much nearer to us, so it shows round them. */
-const WIDER = 1.1,
-  DEEPER = 1.25,
-  NEARER = 5;
+/** How a boss's shade differs from today's flat oval, so it shows round it. */
+interface Cast {
+  /** Soft, it needs a darker middle to weigh what the flat oval does. */
+  darker: number;
+  wider: number;
+  deeper: number;
+  /** How much nearer to us it lies. */
+  nearer: number;
+}
+/** Under feet stouter than today's. */
+const STANDING: Cast = { darker: 1.4, wider: 1.1, deeper: 1.25, nearer: 5 };
+/** Under a boss in the air: darker and clear below it, so its height reads. */
+export const FLOATING: Cast = {
+  darker: 1.9,
+  wider: 1.1,
+  deeper: 1.25,
+  nearer: 10,
+};
 /** Below everything else in a rig that sorts its images. */
 const LOWEST = -1000;
 
@@ -83,17 +94,18 @@ export function overShade<P extends Laid>(
   placements: P[],
   { y, w, h, alpha }: FloorShade,
   unit = 1,
+  cast = STANDING,
 ): P[] {
   const shade: Laid = {
     key: PIECE,
     piece: PIECE,
     x: 0,
-    y: (y + NEARER) / unit,
+    y: (y + cast.nearer) / unit,
     z: LOWEST,
     rot: 0,
-    sx: (w * WIDER) / W / unit,
-    sy: (h * DEEPER) / H / unit,
-    alpha: alpha * DARKER,
+    sx: (w * cast.wider) / W / unit,
+    sy: (h * cast.deeper) / H / unit,
+    alpha: alpha * cast.darker,
   };
   return [shade as P, ...placements];
 }

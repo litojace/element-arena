@@ -60,11 +60,11 @@ export const paintBody = (ctx: Ctx, view: number, dim: boolean, m: Materials) =>
 export const paintShade = (ctx: Ctx, view: number, m: Materials) =>
   paintGround(ctx, VIEWS[view], m.shade, {
     z: -16,
-    across: 72,
-    along: 122,
-    drop: 8,
+    across: 80,
+    along: 127,
+    drop: 11,
     aside: 5,
-    dark: 0.55,
+    dark: 0.6,
   });
 
 /** The part of the body nearer to us than the shell: the neck from the front, the tail from behind. */
