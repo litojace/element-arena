@@ -121,13 +121,13 @@ export function flour(
   color: number,
   seed: number,
 ) {
-  // It settles: each puff gets smaller, and fades only at the very end.
-  const alpha = 1 - smoothstep(0.7, 1, k);
+  // It settles whole, and goes by fading: never by shrinking to specks.
+  const alpha = 1 - smoothstep(0.45, 1, k);
   if (alpha <= 0.02) return;
   for (let i = 0; i < count; i++) {
     const a = ((i + 0.6 * hash(seed + i)) / count) * TAU,
       out = spread * (0.35 + 0.65 * ease(k)) * (0.8 + 0.3 * hash(seed + i * 3)),
-      r = size * (0.7 + 0.5 * hash(seed + i * 5)) * (1 - 0.75 * k * k),
+      r = size * (0.7 + 0.5 * hash(seed + i * 5)),
       at = {
         x: foot.x + Math.cos(a) * out,
         y: foot.y + Math.sin(a) * out * 0.5,

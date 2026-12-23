@@ -11,7 +11,7 @@ import type { MoveFx } from "../move";
 /**
  * Hush: "Push back nearby enemies and Silence them. Shh." One beat of an
  * owl's wings, and an owl's wings make no sound: a low roll of down runs out
- * over the floor to the very edge of what it hits and lies down there. No
+ * over the floor to the very edge of what it hits and thins out there. No
  * light, no crack, no dust.
  */
 const LASTS = 0.85,
@@ -57,11 +57,9 @@ const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
   shot(LASTS * 1000, (k) => {
     const t = k * LASTS,
       out = fx.reduced ? 1 : ease(Math.min(1, t / ROLLS)),
-      // It lies down once it is there.
-      lies = smoothstep(ROLLS, LASTS, t),
       alpha =
         smoothstep(-0.03, fx.reduced ? 0.12 : 0.03, t) *
-        (1 - smoothstep(0.7, 1, k));
+        (1 - smoothstep(0.5, 1, k));
     fx.essential(() => {
       fx.ground
         .fillStyle(mixColour(color, MIND.violet, 0.4), 0.18 * alpha)
@@ -69,7 +67,8 @@ const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
       floorRing(fx.floorSolid, at, a.radius, 4.5, MIND.ink, 0.55 * alpha);
       floorRing(fx.floorSolid, at, a.radius, 2.2, MIND.pale, alpha);
     });
-    const size = 13 * (0.45 + 0.55 * out) * (1 - 0.75 * lies);
+    // Whole to the end: it goes by fading, never by shrinking to specks.
+    const size = 13 * (0.45 + 0.55 * out);
     for (let i = 0; i < n; i++)
       tuft(
         fx,

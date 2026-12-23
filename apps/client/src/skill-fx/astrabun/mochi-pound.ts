@@ -9,14 +9,16 @@ import { BARREL, flourTrail, grip, mallet } from "./mallet";
 
 /**
  * Mochi Pound: "Three mallet pounds. The third stuns and knocks back." The
- * mallet swings over and down on a lump of dough: it is squashed flat, sticks
- * to the wood in strings as the mallet lifts, and plumps up again. Each
- * pound has more dough under it than the one before.
+ * mallet is down on a lump of dough the moment it hurts, the flour of its swing
+ * still in the air: the dough is squashed flat, sticks to the wood in strings
+ * as the mallet lifts, and plumps up again. Each pound has more dough under
+ * it than the one before.
  */
-const LANDS = 0.07,
-  LIFTS = 0.17,
-  LASTS = 0.62;
-/** How far back over its shoulder it swings from, and lifts to after (rad). */
+const LIFTS = 0.11,
+  LASTS = 0.62,
+  /** Seconds till the flour of the swing has come down after it. */
+  SWEPT = 0.14;
+/** How far back over its shoulder it swung from, and lifts to after (rad). */
 const RAISED = 1.3,
   LIFTED = 0.36;
 /** How far ahead of the rabbit the swing turns about (px). */
@@ -65,19 +67,14 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
     // The dough lies where it was pounded; paws and reach go with the rabbit.
     const now = at?.() ?? here,
       t = k * LASTS,
-      down = fx.reduced ? 1 : smoothstep(0, LANDS, t) ** 2,
-      since = Math.max(0, t - LANDS),
-      up = smoothstep(LIFTS, 0.36, t),
+      up = smoothstep(LIFTS, 0.32, t),
       gone = 1 - smoothstep(0.42, LASTS, t),
       // Flat under the blow, then it plumps up, and past, and settles.
-      flat =
-        t < LANDS
-          ? 0
-          : (1 - smoothstep(LIFTS, 0.32, t)) * smoothstep(0, 0.03, since),
+      flat = (1 - smoothstep(LIFTS, 0.28, t)) * smoothstep(-0.03, 0.02, t),
       high = half * (0.62 - 0.44 * flat),
       wide = half * (1 + 0.3 * flat),
       wood = 1 - smoothstep(0.26, 0.38, t),
-      raised = RAISED * (1 - down) + LIFTED * ease(up),
+      raised = LIFTED * ease(up),
       // Overhead it is behind the rabbit too, wherever the blow is aimed.
       overhead = Math.min(behind, now.y + FEET - 12),
       long = reach - TURNS,
@@ -101,7 +98,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         x: head.x + Math.cos(axis) * BARREL.long,
         y: head.y + Math.sin(axis) * BARREL.long,
       };
-    if (!once.landed && t >= LANDS) {
+    if (!once.landed) {
       once.landed = true;
       fx.shake(110 + 30 * step, 0.003 + 0.001 * step);
     }
@@ -112,7 +109,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       angle,
       spread,
       color,
-      smoothstep(0, LANDS, t) * (1 - smoothstep(0.2, 0.5, t)),
+      smoothstep(-0.03, 0.03, t) * (1 - smoothstep(0.2, 0.5, t)),
     );
     fx.floorSolid
       .fillStyle(0x17132b, 0.26 * gone)
@@ -138,35 +135,34 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
           wood * (1 - smoothstep(0.75, 1, up)),
         );
       }
-    // The way it came down hangs a moment longer: the fall is a quick one.
+    // The way it came down hangs a moment: the blow is as quick as the press.
     if (!fx.reduced)
       flourTrail(
         fx.stand(overhead),
         on,
-        RAISED * (1 - smoothstep(LANDS, LIFTS, t)),
-        RAISED * (1 - down),
+        RAISED * (1 - smoothstep(0, SWEPT, t)),
+        0,
         long,
-        1 - smoothstep(LANDS, LIFTS, t),
+        1 - smoothstep(SWEPT * 0.4, SWEPT, t),
       );
     mallet(
-      fx.stand(raised > 0.5 ? overhead : behind),
+      fx.stand(behind),
       grip(at, now, angle),
       head,
       axis,
       color,
-      wood * smoothstep(-0.03, 0.02, t),
+      wood * smoothstep(-0.04, 0.01, t),
     );
-    if (t >= LANDS)
-      flour(
-        fx,
-        { x: foot.x, y: foot.y + 2 },
-        half * 1.7,
-        4.5 + step,
-        fx.lavish ? 4 + 2 * step : 2 + step,
-        since / (LASTS - LANDS),
-        color,
-        seed,
-      );
+    flour(
+      fx,
+      { x: foot.x, y: foot.y + 2 },
+      half * 1.7,
+      4.5 + step,
+      fx.lavish ? 4 + 2 * step : 2 + step,
+      k,
+      color,
+      seed,
+    );
   });
 };
 /** The dough and its flour are the blow: `cast` has drawn them. */
