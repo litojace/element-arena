@@ -6,6 +6,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { BACK_TO_NOW } from "../backdrops/roots";
+import { arrived } from "./arrived";
 import { LEANED_IN, SEVEN_LAND } from "./finale-seven-land";
 import type {
   Comic,
@@ -14,6 +15,7 @@ import type {
   Facing,
   PanelSpot,
   ThingInHand,
+  ComicPanel,
 } from "../comic-types";
 
 /** The last ring of Echoes, round the back: whom, where, when it sits. */
@@ -142,6 +144,117 @@ const farHalf = (): ComicActor[] =>
     spot: { x, bottom, height: 22 },
   }));
 
+/** Panel 10, first half: it wakes, and has no idea. */
+const itIsUp = {
+  // Panel 10 · medium · eye level.
+  backdrop: "root-cavern",
+  width: 1,
+  ms: 7400,
+  lamp: { from: 0.9 },
+  actors: [
+    {
+      who: "sunbara",
+      pose: "sit",
+      facing: "right",
+      bareHead: true,
+      mood: "happy",
+      spot: { x: 27.5, bottom: 13, height: 38 },
+    },
+    {
+      who: "fawnfare",
+      pose: "idle",
+      facing: "right",
+      asleep: true,
+      has: { picture: "lent-yuzu", x: 8, up: 76, width: 23 },
+      spot: { x: 37, bottom: 11, height: 34 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "right",
+      spot: { x: 45, bottom: 11, height: 48 },
+    },
+    {
+      who: "wombolder",
+      pose: "idle",
+      facing: "right",
+      spot: { x: 14, bottom: 9, height: 50 },
+    },
+    {
+      who: "terradon",
+      pose: "idle",
+      facing: "left",
+      begins: { x: WALKS_IN.from },
+      legs: [{ at: 0, ms: WALKS_IN.ms, to: { x: 0 }, gait: "walk" }],
+      spot: RIDER_STOPS,
+    },
+    {
+      who: "mossloth",
+      pose: "sit",
+      facing: "left",
+      lean: 58,
+      noShadow: true,
+      has: SNAIL_LYING,
+      moods: [
+        { at: 0, mood: "happy" },
+        { at: 4200, mood: "normal" },
+      ],
+      begins: { x: WALKS_IN.from },
+      legs: [{ at: 0, ms: WALKS_IN.ms, to: { x: 0 }, rides: true }],
+      spot: flatOutOn(RIDER_STOPS),
+    },
+  ],
+  bubbles: [
+    {
+      who: "mossloth",
+      line: "story.finale.upAlready",
+      left: 40,
+      right: 30,
+      top: 6,
+      at: 4400,
+    },
+    {
+      who: "mossloth",
+      line: "story.finale.whatYear",
+      left: 64,
+      right: 8,
+      top: 14,
+      at: 5800,
+    },
+  ],
+} satisfies ComicPanel;
+
+/** … and the biggest surprise of the chapter has a page to itself. */
+const youPlantedIt: ComicPanel = {
+  ...itIsUp,
+  ms: 3600,
+  camera: {
+    from: { x: 13, y: 3, zoom: 1.3 },
+    to: { x: 16, y: 2, zoom: 1.42 },
+    ms: 500,
+  },
+  actors: arrived(itIsUp.actors).map((one) =>
+    one.who === "wombolder"
+      ? {
+          ...one,
+          moods: [{ at: 500, mood: "dizzy" }],
+          beats: [{ at: 500, pose: "hurt" }],
+        }
+      : one,
+  ),
+  bubbles: [
+    {
+      who: "wombolder",
+      line: "story.finale.youPlanted",
+      left: 24,
+      right: 30,
+      top: 6,
+      at: 500,
+      voice: "shout",
+    },
+  ],
+};
+
 export const FINALE_SEED: Comic = {
   id: "c8.seed",
   place: { after: "finale-t3" },
@@ -242,100 +355,8 @@ export const FINALE_SEED: Comic = {
         },
       ],
     },
-    {
-      id: "up-already",
-      panels: [
-        {
-          // Panel 10 · medium · eye level · 9 s.
-          backdrop: "root-cavern",
-          width: 1,
-          ms: 9000,
-          lamp: { from: 0.9 },
-          actors: [
-            {
-              who: "sunbara",
-              pose: "sit",
-              facing: "right",
-              bareHead: true,
-              mood: "happy",
-              spot: { x: 27.5, bottom: 13, height: 38 },
-            },
-            {
-              who: "fawnfare",
-              pose: "idle",
-              facing: "right",
-              asleep: true,
-              has: { picture: "lent-yuzu", x: 8, up: 76, width: 23 },
-              spot: { x: 37, bottom: 11, height: 34 },
-            },
-            {
-              who: "you",
-              pose: "idle",
-              facing: "right",
-              spot: { x: 45, bottom: 11, height: 48 },
-            },
-            {
-              who: "wombolder",
-              pose: "idle",
-              facing: "right",
-              moods: [{ at: 7600, mood: "dizzy" }],
-              beats: [{ at: 7600, pose: "hurt" }],
-              spot: { x: 14, bottom: 9, height: 50 },
-            },
-            {
-              who: "terradon",
-              pose: "idle",
-              facing: "left",
-              begins: { x: WALKS_IN.from },
-              legs: [{ at: 0, ms: WALKS_IN.ms, to: { x: 0 }, gait: "walk" }],
-              spot: RIDER_STOPS,
-            },
-            {
-              who: "mossloth",
-              pose: "sit",
-              facing: "left",
-              lean: 58,
-              noShadow: true,
-              has: SNAIL_LYING,
-              moods: [
-                { at: 0, mood: "happy" },
-                { at: 4200, mood: "normal" },
-              ],
-              begins: { x: WALKS_IN.from },
-              legs: [{ at: 0, ms: WALKS_IN.ms, to: { x: 0 }, rides: true }],
-              spot: flatOutOn(RIDER_STOPS),
-            },
-          ],
-          bubbles: [
-            {
-              who: "mossloth",
-              line: "story.finale.upAlready",
-              left: 52,
-              right: 9,
-              top: 6,
-              at: 4400,
-            },
-            {
-              who: "mossloth",
-              line: "story.finale.whatYear",
-              left: 52,
-              right: 9,
-              top: 21,
-              at: 5800,
-            },
-            {
-              who: "wombolder",
-              line: "story.finale.youPlanted",
-              left: 4,
-              right: 60,
-              top: 12,
-              at: 7400,
-              voice: "shout",
-            },
-          ],
-        },
-      ],
-    },
+    { id: "up-already", panels: [itIsUp] },
+    { id: "you-planted-it", panels: [youPlantedIt] },
     {
       id: "day-we-met",
       panels: [
@@ -647,7 +668,7 @@ export const FINALE_SEED: Comic = {
               left: 47,
               right: 9,
               top: 28,
-              at: 6200,
+              at: 5800,
             },
             {
               // From above: they are nearly here (finale-seven-land.ts).
@@ -657,7 +678,7 @@ export const FINALE_SEED: Comic = {
               left: 6,
               right: 58,
               top: 28,
-              at: 8200,
+              at: 7700,
               voice: "shout",
             },
           ],

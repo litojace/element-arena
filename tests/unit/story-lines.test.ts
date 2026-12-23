@@ -58,8 +58,15 @@ describe("the story's lines", () => {
         .filter((file) => file.endsWith(".ts"))
         .map((file) => readFileSync(join(folder, file), "utf8"));
     });
-    // Every message a Keeper, its allies or a floor game sends comes from
-    // STORY_LINES.
+    // What an escort says when it is lost: a row of its shared data.
+    files.push(
+      readFileSync(
+        join(__dirname, "../../packages/shared/src/story/escort.ts"),
+        "utf8",
+      ),
+    );
+    // Every message a Keeper, its allies, a floor game or an escort sends
+    // comes from STORY_LINES.
     for (const server of files) {
       expect(server).not.toMatch(/message = ["`](?!["`])/);
       expect(server).not.toMatch(/say\([^;]*["`][^"`]*: [^"`]*["`]\);/);

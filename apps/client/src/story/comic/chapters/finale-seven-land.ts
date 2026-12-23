@@ -4,9 +4,15 @@
  * hall (docs/story/finale.md on claude/story-design, panel 13, with F6, F7
  * and F13 of docs/story/read-through/finale.md on claude/story-read-through).
  */
+import { arrived } from "./arrived";
 import { CLOUD_COMES } from "../backdrops/roots";
-import type { ComicCast, ComicPage } from "../comic-types";
-import type { ComicActor, PanelSpot } from "../comic-types";
+import type {
+  ComicActor,
+  ComicCast,
+  ComicPage,
+  ComicPanel,
+  PanelSpot,
+} from "../comic-types";
 import { inCard } from "../scenery/seven-cards";
 
 /** Each Keeper in its picture: how tall, and how far it leans, waiting. */
@@ -163,6 +169,102 @@ const kiteComes: Pick<ComicActor, "begins" | "legs"> = {
   legs: [{ at: lands(5) - KITE.comes.ms, ms: KITE.comes.ms, to: { x: 0 } }],
 };
 
+/** A very large nose, an inch from a very small one. */
+const holdingItsRoof = {
+  // Close: a very large nose, an inch from a very small one.
+  backdrop: "root-cavern",
+  width: 1,
+  ms: 6800,
+  lamp: { from: 0.85 },
+  camera: {
+    from: { x: 0, y: -2, zoom: 1.1 },
+    to: { x: 0, y: 0, zoom: 1.02 },
+    ms: 2600,
+  },
+  actors: [
+    {
+      who: "cragmuff",
+      pose: "sit",
+      facing: "right",
+      spot: { x: 24, bottom: 6, height: 66 },
+    },
+    {
+      who: "fawnfare",
+      pose: "idle",
+      facing: "left",
+      mood: "hurt",
+      moods: [{ at: 3400, mood: "normal" }],
+      spot: { x: 54, bottom: 10, height: 32 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "left",
+      spot: { x: 63, bottom: 7, height: 50 },
+    },
+    {
+      who: "wombolder",
+      pose: "idle",
+      facing: "left",
+      spot: { x: 85, bottom: 9, height: 50 },
+    },
+  ],
+  bubbles: [
+    {
+      who: "cragmuff",
+      line: "story.finale.holdingItsRoof",
+      left: 4,
+      right: 56,
+      top: 4,
+      at: 900,
+    },
+    {
+      who: "wombolder",
+      line: "story.finale.wobblyBit",
+      left: 62,
+      right: 3,
+      top: 8,
+      at: 4000,
+    },
+  ],
+} satisfies ComicPanel;
+
+/** … and the ground gives a small kick, to show them. */
+const KICKS = 700;
+const itWasKicking: ComicPanel = {
+  ...holdingItsRoof,
+  ms: 4800,
+  camera: undefined,
+  cues: [
+    { at: KICKS, cue: "rumble", volume: 0.4 },
+    { at: KICKS + 60, cue: "pebbles", volume: 0.6 },
+  ],
+  shake: { at: KICKS, strength: "light" },
+  props: [
+    {
+      picture: "pebbles-a",
+      spot: { x: 45, bottom: 6, height: 9 },
+      motion: { kind: "hop", at: KICKS },
+    },
+    {
+      picture: "pebbles-b",
+      spot: { x: 75, bottom: 5, height: 9 },
+      motion: { kind: "hop", at: KICKS + 90 },
+    },
+  ],
+  actors: arrived(holdingItsRoof.actors),
+  bubbles: [
+    {
+      who: "cragmuff",
+      line: "story.finale.wasKicking",
+      left: 40,
+      right: 34,
+      top: 10,
+      at: 1700,
+    },
+  ],
+};
+
 /** Panel 13, over four pages: they land; the mountain; the candle; the plan. */
 export const SEVEN_LAND: readonly ComicPage[] = [
   {
@@ -307,77 +409,8 @@ export const SEVEN_LAND: readonly ComicPage[] = [
       },
     ],
   },
-  {
-    id: "holding-its-roof",
-    panels: [
-      {
-        // Close: a very large nose, an inch from a very small one.
-        backdrop: "root-cavern",
-        width: 1,
-        ms: 9000,
-        lamp: { from: 0.85 },
-        camera: {
-          from: { x: 0, y: -2, zoom: 1.1 },
-          to: { x: 0, y: 0, zoom: 1.02 },
-          ms: 2600,
-        },
-        actors: [
-          {
-            who: "cragmuff",
-            pose: "sit",
-            facing: "right",
-            spot: { x: 24, bottom: 6, height: 66 },
-          },
-          {
-            who: "fawnfare",
-            pose: "idle",
-            facing: "left",
-            mood: "hurt",
-            moods: [{ at: 3400, mood: "normal" }],
-            spot: { x: 54, bottom: 10, height: 32 },
-          },
-          {
-            who: "you",
-            pose: "idle",
-            facing: "left",
-            spot: { x: 63, bottom: 7, height: 50 },
-          },
-          {
-            who: "wombolder",
-            pose: "idle",
-            facing: "left",
-            spot: { x: 85, bottom: 9, height: 50 },
-          },
-        ],
-        bubbles: [
-          {
-            who: "cragmuff",
-            line: "story.finale.holdingItsRoof",
-            left: 4,
-            right: 56,
-            top: 4,
-            at: 900,
-          },
-          {
-            who: "wombolder",
-            line: "story.finale.wobblyBit",
-            left: 62,
-            right: 3,
-            top: 8,
-            at: 4000,
-          },
-          {
-            who: "cragmuff",
-            line: "story.finale.wasKicking",
-            left: 30,
-            right: 44,
-            top: 22,
-            at: 6500,
-          },
-        ],
-      },
-    ],
-  },
+  { id: "holding-its-roof", panels: [holdingItsRoof] },
+  { id: "was-kicking", panels: [itWasKicking] },
   {
     id: "small-light",
     panels: [

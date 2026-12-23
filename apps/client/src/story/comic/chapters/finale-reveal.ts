@@ -398,8 +398,9 @@ export const FINALE_REVEAL: Comic = {
           sounds: [
             {
               text: { line: "story.finale.comeOutEcho" },
-              x: 74,
-              bottom: 42,
+              // Clear of the shout, and whole on the narrowest phone.
+              x: 80,
+              bottom: 25,
               tilt: -4,
               size: "soft",
               at: 1800,
@@ -410,8 +411,8 @@ export const FINALE_REVEAL: Comic = {
             {
               who: "cindrake",
               line: "story.finale.comeOut",
-              left: 20,
-              right: 8,
+              left: 14,
+              right: 24,
               top: 4,
               at: 400,
               voice: "shout",

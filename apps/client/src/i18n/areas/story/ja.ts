@@ -4,8 +4,6 @@ import c1 from "./c1-ja";
 import c2 from "./c2-ja";
 import { storyC1SoFar } from "./c1-sofar";
 import { storyC1Why } from "./c1-why";
-import { storyFinaleSoFar } from "./finale-sofar";
-import { storyFinaleWhy } from "./finale-why";
 import type { story } from "./en";
 import finale from "./finale-ja";
 
@@ -15,8 +13,6 @@ const lines: Lines<typeof story> = {
   ...storyC1SoFar,
   ...c2,
   ...finale,
-  ...storyFinaleWhy,
-  ...storyFinaleSoFar,
 
   "story.comic.label": "ストーリー",
   "story.comic.skip": "スキップ",

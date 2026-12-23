@@ -3,18 +3,20 @@ import type { Lines } from "../../define";
 import type { storyFinale } from "./finale-en";
 
 const lines: Lines<typeof storyFinale> = {
-  "story.line.finaleNoteDo": "Đứng ngay dưới nó.",
-  "story.line.finaleNoteRe": "Chọc bể nó. Ba cái.",
-  "story.line.finaleNoteMi": "Bắt cái đèn có bóng.",
-  "story.line.finaleNoteFa": "Bước lên ấn vừa thấy.",
-  "story.line.finaleNoteSol": "Nhận ánh sáng. Nhắm qua Lumoth.",
-  "story.line.finaleNoteLa": "Giữ vòng. Đi ngược gió.",
+  "story.line.finaleNoteDo": "Đứng ngay bên dưới.",
+  "story.line.finaleNoteRe": "Chọc vỡ bong bóng. Đánh ba cái.",
+  "story.line.finaleNoteMi": "Bắt cái đèn lồng có bóng đổ.",
+  "story.line.finaleNoteFa": "Bước lên rune bạn vừa thấy.",
+  "story.line.finaleNoteSol": "Đón lấy ánh sáng. Rọi về phía Lumoth.",
+  "story.line.finaleNoteLa": "Đứng vững trong vòng. Đi ngược gió.",
   "story.line.finaleNoteTi": "Đánh Fizz lúc dải sét sáng nhất.",
+  "story.line.finaleHid":
+    "Cindrake: Bé trốn rồi. Không sao. Làm lại nha. Nhẹ hơn chút.",
   "story.line.finaleAim": "Halcyra: Ngắm, thở, chờ… chờ… bây giờ!",
   "story.line.finaleHoldStill":
     "Wombolder: Bạn đứng yên cũng được mà. Phép lịch sự đó.",
-  "story.line.finaleTakesTwo": "Auralynx: Phải có hai người mới kêu.",
-  "story.line.finaleDraw": "Vờn xong: hòa.",
+  "story.line.finaleTakesTwo": "Auralynx: Phải có hai người mới được.",
+  "story.line.finaleDraw": "Giao lưu xong: hòa.",
   "story.note.do": "ĐÔ",
   "story.note.re": "RÊ",
   "story.note.mi": "MI",
@@ -23,17 +25,26 @@ const lines: Lines<typeof storyFinale> = {
   "story.note.la": "LA",
   "story.note.ti": "SI",
   "story.octave.bark.do": "Nặng. Tốt.",
-  "story.octave.bark.re": "Trẫm CỐ TÌNH chui vô đó!",
-  "story.octave.bark.mi": "Cái đó. …Giỏi.",
+  "story.octave.bark.re": "Trẫm CỐ Ý chui vào mà!",
+  "story.octave.bark.mi": "đúng cái đó. …giỏi lắm.",
   "story.octave.bark.fa": "ưm… xong rồi ăn vặt nha…",
-  "story.octave.bark.sol": "Đừng giữ một mình nha cưng.",
-  "story.octave.bark.la": "HA! Bám chắc vô!",
+  "story.octave.bark.sol": "Đừng giữ một mình chứ cưng.",
+  "story.octave.bark.la": "HA! Bám cho chắc!",
   "story.octave.bark.fizz": "BÂY GIỜ!",
   "story.octave.bark.crackle": "…Bây giờ.",
   "story.notes.label": "Tám nốt nhạc",
-  "story.notes.sound": "Gõ nốt cuối cùng: {note}",
-  "story.finale.kicker": "Phần kết",
+  "story.notes.sound": "Ngân nốt cuối cùng: {note}",
+  "story.finale.kicker": "Chương cuối",
   "story.finale.title": "Nốt Thứ Tám",
+  "story.finale.previously.hum":
+    "Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.",
+  "story.finale.previously.count":
+    "Cả bảy Thú Giữ Nốt đều đã đúng nốt trở lại.",
+  "story.finale.previously.stillWrong": "Vậy mà Tiếng Ngân nghe vẫn sai.",
+  "story.finale.previously.answered":
+    "Lần trước: có gì đó đáp lại. Nốt sai ở ngay nơi bạn bắt đầu chuyến đi.",
+  "story.finale.previously.everybody":
+    "Trên đường quay về, tụi mình rủ hết mọi người đi cùng.",
   "story.finale.sung": "ĐÔ!",
   "story.finale.sameRoad":
     "Thung Lũng Len Đá. Vẫn con đường cũ. Chỉ là lần này đông hơn nhiều.",
@@ -59,7 +70,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.politely": "Đứng chắn đường mình. Mà chắn lịch sự ghê.",
   "story.finale.helpingUp": "Thấy không? Hai Echo đó đỡ nhau đứng dậy.",
   "story.finale.firstTussle":
-    "Đó là lần đầu hai người họ giao lưu. Nhìn là biết liền.",
+    "Đó là lần giao lưu đầu tiên của hai người nào đó. Nhìn là biết liền.",
   "story.finale.comeOut": "NỐT SAI! RA ĐÂY! TỤI NÀY KHÔNG SỢ!",
   "story.finale.comeOutEcho": "…SỢ!\n…ợ!\n…ơ!",
   "story.finale.aBaby": "…Là một em bé.",
@@ -91,7 +102,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.whatYear": "Giờ là năm nào rồi?",
   "story.finale.youPlanted": "BẠN trồng bé hả?!",
   "story.finale.dayWeMet":
-    "Bạn già trồng đúng bữa hai ta quen nhau. Bữa đó Tiếng Ngân cũng bị lệch.",
+    "Bạn già trồng bé đúng bữa mình quen nhau. Bữa đó Tiếng Ngân cũng bị lệch.",
   "story.finale.oneMoreNote":
     "Tiếng Ngân muốn có thêm một nốt. Nên mình trồng một nốt.",
   "story.finale.wobbleStopped":
@@ -115,9 +126,98 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.scaredToSing":
     "Mà nếu bé sợ hát thì làm sao tìm ra nốt của bé?",
   "story.finale.sameAsIDid":
-    "Giống mình hồi đó. C-có ai đụng vào một cái là nghe ra nốt liền.",
-  "story.finale.neverBumped": "Bé chưa từng đụng ai hết.",
+    "Giống mình hồi đó. C-có ai va trúng một cái là nghe ra nốt liền.",
+  "story.finale.neverBumped": "Mà bé thì chưa từng được ai va trúng hết.",
   "story.finale.notToday": "Luật số hai: hôm nay bỏ luật số một.",
   "story.finale.noWords": "…",
+  "story.finale.yourTurn": "Câu đầu tiên tui nói với bạn đó. Giờ tới lượt bạn.",
+  "story.finale.hic": "hức",
+  "story.finale.hm": "hửm?",
+  "story.finale.ting": "ting",
+  "story.finale.singingAlong":
+    "Vậy là bé HÁT CHUNG với bọn ta! Suốt từ hồi đó tới giờ!",
+  "story.finale.newVoice":
+    "Giọng mới, còn run lắm. Nên bảy giọng lớn cũng run theo.",
+  "story.finale.triedToHush":
+    "Rồi tụi mình la hét kéo tới. Bé ráng nín. Mà mới biết hát thì đâu nín nổi.",
+  "story.finale.leanedIn":
+    "Mà hễ bé nín được là cả bảy cùng nghiêng tới, chờ nghe tiếp.",
+  "story.finale.standStraight": "Đang chờ một nốt thì đâu ai đứng thẳng được.",
+  "story.finale.holdingItsRoof":
+    "Ở ngay dưới ta. Suốt bấy lâu nay. Thì ra ta đang đỡ mái nhà cho bé.",
+  "story.finale.wobblyBit": "Vậy chỗ bị rung mà cả đám mình ngồi lên…",
+  "story.finale.wasKicking": "…Là bé đang đạp.",
+  "story.finale.smallLight":
+    "Một đốm sáng nhỏ, sợ bị tắt. Ta nhìn là nhận ra liền.",
+  "story.finale.didntSnuff": "Tụi mình không dập tắt nốt đó.",
+  "story.finale.hahGood": "…HA. Tốt.",
+  "story.finale.whereItGoes": "Bé chưa biết chỗ của mình ở đâu. Chỉ cho bé đi.",
+  "story.finale.oneEach": "TẤT CẢ CÙNG CHƠI! MỖI ĐỨA MỘT NỐT!",
+  "story.finale.leaveAGap": "…Rồi chừa ra một chỗ trống.",
+  "story.finale.walkItThrough":
+    "Nhóc. Nhóc giao lưu với cả bọn ta rồi. Dắt bé đi qua từng nốt đi.",
+  "story.finale.itsShy": "…Bé mắc cỡ.",
+  "story.finale.nobodyLook": "CẤM AI NHÌN! Lệnh hoàng gia!",
+  "story.finale.stageFright":
+    "Lên sân khấu ai mà không run, cưng. Bọn ta ai cũng từng run.",
+  "story.finale.iveHadIt": "…Ta cũng từng run.",
+  "story.finale.sameNoteHigher": "Cùng nốt ĐÔ với cụ. Mà cao hơn.",
+  "story.finale.seedToAMountain":
+    "Một hạt giống lay được cả ngọn núi là vậy đó.",
+  "story.finale.dirtInMyEye": "Đất bay vô mắt tui rồi.",
+  "story.finale.soHaveI": "…Hừ. Ta cũng vậy.",
+  "story.finale.whatDoWeCallIt": "Vậy đặt tên cho bé là gì đây?",
+  "story.finale.cindrakeTwo": "Cindrake Hai.",
+  "story.finale.needsAnEntrance":
+    "Bé cần một màn ra mắt chứ cưng. Phải có kèn fanfare đàng hoàng!",
+  "story.finale.itsAFawn": "…Bé là nai con. Là fawn.",
+  "story.finale.fanFawnFawnfare": "FAN! FAWN! TÊN BÉ LÀ FAWNFARE!",
+  "story.finale.doCarries": "ĐÔ~",
+  "story.finale.stoppedWincing":
+    "Cùng một lúc, ở khắp mọi nơi, không còn ai nhăn mặt nữa.",
+  "story.finale.whoseChair": "Ồ. Thì ra cái ghế thứ tám là của BÉ.",
+  "story.finale.nobodyMove":
+    "Đừng ai nhúc nhích. Bé ngủ trên chân mình rồi. Giờ mình ở đây luôn.",
+  "story.finale.whoKeepsAura": "Tám nốt. Chín nguyên tố. Vậy ai giữ Hào Quang?",
+  "story.finale.neverANote": "Không ai hết. Hào Quang chưa bao giờ là một nốt.",
+  "story.finale.twoNotesMeet": "Đó là thứ mình nghe được khi hai nốt gặp nhau.",
+  "story.finale.sinceHello":
+    "Từ lời chào đầu tiên tới giờ, bạn vẫn luôn tạo ra nó đó.",
+  "story.finale.eightJets":
+    "Tối hôm đó, ở đài phun nước. Tám tia, không tia nào lỡ nhịp.",
+  "story.finale.sortItselfOut": "Mình nói rồi mà. Nó tự ổn thôi.",
+  "story.finale.hundredYearsAgo": "Bạn già nói câu đó từ một trăm năm trước.",
+  "story.finale.wasIWrong": "Thì mình có nói sai đâu?",
+  "story.finale.howBig": "BÉ SẼ LỚN TỚI CỠ NÀO?!",
+  "story.finale.wakeMeForThat": "…Tới lúc đó nhớ kêu mình dậy.",
+  "story.finale.byRoyalOrder":
+    "Lệnh hoàng gia: ai cũng phải tới thăm nhau. …Ờ thì, trẫm xin đó.",
+  "story.finale.tuesdays": "Ta sẽ ghé chơi. Mỗi thứ Ba. HA.",
+  "story.finale.bestNap":
+    "ưm. Mấy tuần rồi mới ngủ ngon vậy. Không ai gặp ác mộng hết.",
+  "story.finale.dontKnock":
+    "…Hừ. Muốn lên lúc nào thì lên. Khỏi gõ cửa. Bước chân tới là ta biết.",
+  "story.finale.onlyOneOfMe": "…chỉ có một ta ra về thôi. ta thật đó.",
+  "story.finale.iExit":
+    "Ta không nói tạm biệt đâu cưng. Ta chỉ rời sân khấu thôi.",
+  "story.finale.wereOff": "Bọn ta đi đây.",
+  "story.finale.notOffKey": "ĐI THẲNG VỀ NHÀ! HẾT LỆCH TÔNG RỒI!",
+  "story.finale.roadsOpen": "Đường thông rồi. Đấu Trường giờ là của bạn đó.",
+  "story.finale.stillOneMatch": "Bác Cragmuff nói vẫn chỉ MỘT trận thôi đó.",
+  "story.finale.wholeVillage": "Lần trước là cả làng cùng lên luôn mà.",
+  "story.finale.raceYou": "Đua coi ai tới trước!",
+  "story.finale.goodAtWaiting":
+    "Bạn lâu quá đó. Để mình chờ. …Giờ mình chờ giỏi rồi.",
+  "story.finale.itsManners": "Phép lịch sự mà.",
+  "story.why.finale-t1":
+    "Bạn đi rón rén. Mà ồn quá. Bảy Echo muốn nói chuyện với bạn.",
+  "story.why.finale-t2": "Hai Echo già lắm rồi, đang canh lối đi xuống.",
+  "story.why.finale-t3": "Bé nhỏ xíu, và đang sợ. Đứng ra che cho bé đi.",
+  "story.why.finale-t4": "Bảy nốt, một chỗ trống. Chỉ cho bé biết chỗ của bé.",
+  "story.why.finale-t5": "Bé mới tới. Bạn biết phải làm gì rồi.",
+  "story.sofar.finale.one":
+    "Tụi mình đi săn nốt sai. Hóa ra đó là một em bé đang nín thở.",
+  "story.sofar.finale.two":
+    "Bé không sai. Bé là nốt mới. Mới tới thì phải giao lưu một trận.",
 };
 export default lines;

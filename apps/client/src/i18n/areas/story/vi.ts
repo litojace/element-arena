@@ -4,8 +4,6 @@ import c1 from "./c1-vi";
 import c2 from "./c2-vi";
 import { storyC1SoFar } from "./c1-sofar";
 import { storyC1Why } from "./c1-why";
-import { storyFinaleSoFar } from "./finale-sofar";
-import { storyFinaleWhy } from "./finale-why";
 import type { story } from "./en";
 import finale from "./finale-vi";
 
@@ -15,8 +13,6 @@ const lines: Lines<typeof story> = {
   ...storyC1SoFar,
   ...c2,
   ...finale,
-  ...storyFinaleWhy,
-  ...storyFinaleSoFar,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",

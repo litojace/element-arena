@@ -291,7 +291,9 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const s of panel.sounds ?? []) figure.append(sound(s));
   figure.append(...bubblesLayer(panel.bubbles));
   if (panel.heading) {
-    const heading = el("p", "sc-heading", { "--at": `${panel.heading.at}ms` });
+    const heading = el("p", "sc-finale-title", {
+      "--at": `${panel.heading.at}ms`,
+    });
     heading.textContent = t(panel.heading.line);
     heading.dataset.line = panel.heading.line;
     figure.append(heading);

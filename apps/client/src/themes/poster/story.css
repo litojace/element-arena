@@ -412,7 +412,7 @@
   text-align: center;
 }
 /* The story's title, on the last page (ComicPanel.heading): ink on cream. */
-:root[data-ui="poster"] .story-comic .sc-heading {
+:root[data-ui="poster"] .story-comic .sc-finale-title {
   position: absolute;
   inset: 0 6%;
   display: grid;
@@ -425,7 +425,7 @@
   text-transform: uppercase;
   pointer-events: none;
 }
-:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-heading {
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-finale-title {
   animation: sc-fade 1200ms ease-out var(--at) both;
 }
 :root[data-ui="poster"] .story-comic .sc-caption-then {
@@ -475,6 +475,10 @@
   font: 800 14px / 1.2 var(--font-body);
   letter-spacing: 0;
   --btn-tracking: 0;
+  /* A long one takes a second line sooner than lose its ends. */
+  white-space: normal;
+  text-wrap: balance;
+  text-align: start;
 }
 :root[data-ui="poster"]
   .ui-btn:is([data-comic="reply"], [data-opening="reply"])::before {

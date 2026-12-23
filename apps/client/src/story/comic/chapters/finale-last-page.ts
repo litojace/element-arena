@@ -204,6 +204,12 @@ const hm: ComicPanel = {
 /** … and the page fades to cream, and on it, what this was. */
 const theTitle: ComicPanel = {
   ...hm,
+  // The stars stand in front of everything: they go before the cream is whole.
+  props: hm.props!.map((p) =>
+    "picture" in p && p.picture === "dizzy-stars"
+      ? { ...p, until: 200, over: 700 }
+      : p,
+  ),
   backdrop: "plaza-gate-to-cream",
   ms: 4200,
   cues: [{ at: 1500, cue: "eighthNote", volume: 0.35 }],

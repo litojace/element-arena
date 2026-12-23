@@ -19,8 +19,6 @@ import { storyC2 } from "./c2-en";
 import { storyFinale } from "./finale-en";
 import { storyC1SoFar } from "./c1-sofar";
 import { storyC1Why } from "./c1-why";
-import { storyFinaleSoFar } from "./finale-sofar";
-import { storyFinaleWhy } from "./finale-why";
 
 export const story = {
   ...storyC1,
@@ -28,8 +26,6 @@ export const story = {
   ...storyC1SoFar,
   ...storyC2,
   ...storyFinale,
-  ...storyFinaleWhy,
-  ...storyFinaleSoFar,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",

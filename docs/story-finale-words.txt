@@ -1,16 +1,16 @@
 # The finale's words, one block a line, English only.
 # "== comic · page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
 == c8.opening · hum-so-far
-= +story.finale.previously.hum | caption
+= story.finale.previously.hum | caption
 en: Seven Keepers hold the Hum, the song under everything.
-= +story.finale.previously.count | caption
+= story.finale.previously.count | caption
 en: All seven are in tune.
-= +story.finale.previously.stillWrong | caption
+= story.finale.previously.stillWrong | caption
 en: And it still sounds wrong.
 == c8.opening · where-you-started
-= +story.finale.previously.answered | caption
+= story.finale.previously.answered | caption
 en: Last time: something answered. The wrong note is right where you started.
-= +story.finale.previously.everybody | caption
+= story.finale.previously.everybody | caption
 en: On the way back, we picked up everybody.
 == c8.opening · road
 = story.finale.sameRoad | caption
@@ -27,6 +27,7 @@ en: Right here's where I said hello to you. With my whole face.
 en: Terradon. You're on the road. Again.
 = story.finale.likeThisSpot | Terradon
 en: I like this spot. It's warm. It hums me to sleep.
+== c8.opening · sprout-down
 = story.finale.pointsDown | Pangrove
 en: My sprout's pointing down now.
 = story.finale.maybeMind | Pangrove
@@ -65,7 +66,7 @@ en: …SCARED!\n…ared!\n…red!
 = story.finale.comeOut | Cindrake
 en: WRONG NOTE! COME OUT! WE'RE NOT SCARED!
 == c8.reveal · baby
-= +story.finale.hic | lettered sound
+= story.finale.hic | lettered sound
 en: hic
 == c8.reveal · everybody
 = story.finale.aBaby | Pyranda
@@ -100,7 +101,7 @@ en: All of us.
 = story.finale.iWasWrong | the player's reply
 en: I was wrong.
 == c8.reveal · one-hoof
-= +story.finale.hm | lettered sound
+= story.finale.hm | lettered sound
 en: hm?
 == c8.reveal · this-side
 = story.finale.halfRight | Tidefin
@@ -119,6 +120,7 @@ en: They weren't angry. They wanted it to finish the song.
 en: Oh. That. Is it up already?
 = story.finale.whatYear | Mossloth
 en: What year is it?
+== c8.seed · you-planted-it
 = story.finale.youPlanted | Wombolder
 en: YOU planted it?!
 == c8.seed · day-we-met
@@ -167,18 +169,18 @@ en: So it WAS the baby?
 en: It slept for a hundred years. This season it woke up, and heard a song.
 = story.finale.sangAlong | Auralynx
 en: So it sang along.
-= +story.finale.singingAlong | Fizz
+= story.finale.singingAlong | Fizz
 en: It was singing ALONG! All that time!
 == c8.seed · seven-wobbled
-= +story.finale.newVoice | Auralynx
+= story.finale.newVoice | Auralynx
 en: New voice. Wobbly. And seven big ones wobbled with it.
 == c8.seed · tried-to-hush
-= +story.finale.triedToHush | Auralynx
+= story.finale.triedToHush | Auralynx
 en: Then we came, shouting. It tried to hush. You can't, when you're new.
 == c8.seed · seven-leaned-in
-= +story.finale.leanedIn | Auralynx
+= story.finale.leanedIn | Auralynx
 en: And every time it did hush, everybody leaned in, waiting.
-= +story.finale.standStraight | Coilemur
+= story.finale.standStraight | Coilemur
 en: You can't stand up straight when you're waiting for a note.
 == c8.seed · just-new
 = story.finale.oneNoteShort | Auralynx
@@ -187,39 +189,40 @@ en: The Hum isn't broken. It's one note short.
 en: So it isn't wrong. It's just new.
 == c8.seed · seven-land
 == c8.seed · holding-its-roof
-= +story.finale.holdingItsRoof | Cragmuff
+= story.finale.holdingItsRoof | Cragmuff
 en: Under me. All this time. I was holding its roof.
-= +story.finale.wobblyBit | Wombolder
+= story.finale.wobblyBit | Wombolder
 en: So the wobbly bit we all sat on…
-= +story.finale.wasKicking | Cragmuff
+== c8.seed · was-kicking
+= story.finale.wasKicking | Cragmuff
 en: …Was kicking.
 == c8.seed · small-light
-= +story.finale.smallLight | Lumiwick
+= story.finale.smallLight | Lumiwick
 en: A small light, scared of going out. I know one when I see one.
-= +story.finale.didntSnuff | Pyranda
+= story.finale.didntSnuff | Pyranda
 en: We didn't snuff it.
-= +story.finale.hahGood | Lumiwick
+= story.finale.hahGood | Lumiwick
 en: …HAH. Good.
 == c8.seed · one-each
-= +story.finale.whereItGoes | Cragmuff
+= story.finale.whereItGoes | Cragmuff
 en: It doesn't know where it goes. Show it.
-= +story.finale.oneEach | Fizz
+= story.finale.oneEach | Fizz
 en: WE ALL PLAY! ONE EACH!
-= +story.finale.leaveAGap | Crackle
+= story.finale.leaveAGap | Crackle
 en: …And we leave a gap.
 == c8.seed · walk-it-through
-= +story.finale.walkItThrough | Cragmuff
+= story.finale.walkItThrough | Cragmuff
 en: You. You've danced with all of us. Walk it through.
 == c8.shy · deep-breath
-= +story.finale.itsShy | Crackle
+= story.finale.itsShy | Crackle
 en: …It's shy.
 == c8.shy · nobody-look
-= +story.finale.nobodyLook | Tidelotl
+= story.finale.nobodyLook | Tidelotl
 en: NOBODY LOOK! By royal order!
 == c8.shy · had-it-too
-= +story.finale.stageFright | Prismell
+= story.finale.stageFright | Prismell
 en: Stage fright, darling. We've all had it.
-= +story.finale.iveHadIt | Prismell
+= story.finale.iveHadIt | Prismell
 en: …I've had it.
 == c8.shy · scared-to-sing
 = story.finale.scaredToSing | Voltkit
@@ -234,7 +237,7 @@ en: Sniper rule one: be very, very far away.
 = story.finale.notToday | Halcyra
 en: Rule two: not today.
 == c8.shy · ting
-= +story.finale.ting | lettered sound
+= story.finale.ting | lettered sound
 en: ting
 = quips.halcyra.patience | Halcyra
 en: Aim, breathe, wait… wait… now.
@@ -247,95 +250,97 @@ en: You're new. New ones get a tussle. It's manners.
 = story.finale.sung | lettered sound
 en: DO!
 == c8.bump · dirt-in-my-eye
-= +story.finale.sameNoteHigher | Terradon
+= story.finale.sameNoteHigher | Terradon
 en: Same note as mine. Higher.
-= +story.finale.seedToAMountain | Terradon
+= story.finale.seedToAMountain | Terradon
 en: That's what a seed does to a mountain.
-= +story.finale.dirtInMyEye | Wombolder
+= story.finale.dirtInMyEye | Wombolder
 en: I've got dirt in my eye.
-= +story.finale.soHaveI | Cragmuff
+= story.finale.soHaveI | Cragmuff
 en: …Hmph. So have I.
 == c8.bump · what-do-we-call-it
-= +story.finale.whatDoWeCallIt | Wombolder
+= story.finale.whatDoWeCallIt | Wombolder
 en: So what do we call it?
-= +story.finale.cindrakeTwo | Cindrake
+= story.finale.cindrakeTwo | Cindrake
 en: Cindrake Two.
-= +story.finale.needsAnEntrance | Prismell
+= story.finale.needsAnEntrance | Prismell
 en: It needs an entrance, darling. A fanfare.
 == c8.bump · fan-fawn-fawnfare
-= +story.finale.itsAFawn | Crackle
+= story.finale.itsAFawn | Crackle
 en: …It's a fawn.
-= +story.finale.fanFawnFawnfare | Fizz
+= story.finale.fanFawnFawnfare | Fizz
 en: FAN! FAWN! FAWNFARE!
 == c8.bump · stopped-wincing
-= +story.finale.doCarries | lettered sound
+= story.finale.doCarries | lettered sound
 en: DO~
-= +story.finale.stoppedWincing | caption
+= story.finale.stoppedWincing | caption
 en: Everywhere, all at once, everybody stopped wincing.
-= +story.finale.whoseChair | Spike
+= story.finale.whoseChair | Spike
 en: Ohhh. So THAT'S whose chair that is.
 == c8.bump · a-draw
 == c8.bump · nobody-move
-= +story.finale.nobodyMove | Astrabun
+= story.finale.nobodyMove | Astrabun
 en: Nobody move. It's asleep on my foot. I live here now.
-= +story.finale.whoKeepsAura | Voltkit
+= story.finale.whoKeepsAura | Voltkit
 en: Eight notes. Nine elements. So who keeps Aura?
 == c8.bump · two-notes-meet
-= +story.finale.neverANote | Auralynx
+= story.finale.neverANote | Auralynx
 en: No one. Aura was never a note.
-= +story.finale.twoNotesMeet | Auralynx
+= story.finale.twoNotesMeet | Auralynx
 en: It's what you hear when two notes meet.
-= +story.finale.sinceHello | Auralynx
+= story.finale.sinceHello | Auralynx
 en: You've been making it since your first hello.
 == c8.evening · eight-jets
-= +story.finale.eightJets | caption
+= story.finale.eightJets | caption
 en: That evening. Eight jets, and not one of them missed a beat.
 == c8.evening · the-bench
-= +story.finale.sortItselfOut | Mossloth
+= story.finale.sortItselfOut | Mossloth
 en: Told you it would sort itself out.
-= +story.finale.hundredYearsAgo | Terradon
+= story.finale.hundredYearsAgo | Terradon
 en: You said that a hundred years ago.
-= +story.finale.wasIWrong | Mossloth
+== c8.evening · was-i-wrong
+= story.finale.wasIWrong | Mossloth
 en: And was I wrong?
 == c8.evening · how-big
-= +story.finale.howBig | Fizz
+= story.finale.howBig | Fizz
 en: HOW BIG DOES IT GET?!
-= +story.finale.wakeMeForThat | Mossloth
+== c8.evening · wake-me
+= story.finale.wakeMeForThat | Mossloth
 en: …Wake me up for that one.
 == c8.evening · everybody-visits
-= +story.finale.byRoyalOrder | Tidelotl
+= story.finale.byRoyalOrder | Tidelotl
 en: By royal order: everybody visits everybody. …I mean, please.
-= +story.finale.tuesdays | Lumiwick
+= story.finale.tuesdays | Lumiwick
 en: I'll drop by. Tuesdays. HAH.
 == c8.evening · dont-knock
-= +story.finale.bestNap | Snoozaku
+= story.finale.bestNap | Snoozaku
 en: mm. Best nap in weeks. Nobody dreamed anything bad.
-= +story.finale.dontKnock | Cragmuff
+= story.finale.dontKnock | Cragmuff
 en: …Hmph. You can come up any time. Don't knock. I'll feel it.
 == c8.evening · i-exit
-= +story.finale.onlyOneOfMe | Inkpurr
+= story.finale.onlyOneOfMe | Inkpurr
 en: …only one of me is leaving. the right one.
-= +story.finale.iExit | Prismell
+= story.finale.iExit | Prismell
 en: I never say goodbye, darling. I exit.
 == c8.evening · just-off
-= +story.finale.wereOff | Crackle
+= story.finale.wereOff | Crackle
 en: We're off.
-= +story.finale.notOffKey | Fizz
+= story.finale.notOffKey | Fizz
 en: NOT OFF-KEY! JUST OFF!
 == c8.evening · roads-open
-= +story.finale.roadsOpen | Wombolder
+= story.finale.roadsOpen | Wombolder
 en: Road's open. The Coliseum's all yours.
-= +story.finale.stillOneMatch | Wombolder
+= story.finale.stillOneMatch | Wombolder
 en: Cragmuff says you still get ONE match.
-= +story.finale.wholeVillage | the player's reply
+= story.finale.wholeVillage | the player's reply
 en: It was the whole village.
-= +story.finale.raceYou | the player's reply
+= story.finale.raceYou | the player's reply
 en: Race you there.
 == c8.evening · good-at-waiting
-= +story.finale.goodAtWaiting | Tidefin
+= story.finale.goodAtWaiting | Tidefin
 en: Took you long enough. I'll wait. …I'm good at it now.
 == c8.evening · its-manners
-= +story.finale.itsManners | caption
+= story.finale.itsManners | caption
 en: It's manners.
 == c8.evening · hm
 == c8.evening · the-title

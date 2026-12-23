@@ -3,6 +3,7 @@
 // isn't.
 import { describe, expect, it } from "vitest";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
 import type { StoryChapter } from "../../packages/shared/src/story/types";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { soFar, soFarPage } from "../../apps/client/src/story/world/so-far";
@@ -54,7 +55,8 @@ describe('the Notebook\'s "So far"', () => {
   });
 
   it("has two lines of at most 80 characters for a chapter that has any", () => {
-    const chapters = STORY_CHAPTERS.map((c) => c.id);
+    // The finale's lines are written; its chapter is still a draft.
+    const chapters = [...STORY_CHAPTERS, FINALE_CHAPTER].map((c) => c.id);
     for (const [lang, lines] of Object.entries(MESSAGES)) {
       const keys = Object.keys(lines).filter((k) => k.startsWith(PREFIX));
       const ids = new Set(

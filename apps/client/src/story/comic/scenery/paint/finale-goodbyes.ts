@@ -292,8 +292,9 @@ function suitcase(c: Ctx) {
   ink(c, 2.4, 0.8);
 }
 
+/** This very shade stays one flat colour as a webp; its neighbours blotch. */
 const cream = (c: Ctx) => {
-  c.fillStyle = "#f7ecd7";
+  c.fillStyle = "#f7edd9";
   c.fillRect(0, 0, FRAME.w, FRAME.h);
 };
 

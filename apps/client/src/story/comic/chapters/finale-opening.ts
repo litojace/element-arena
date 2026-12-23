@@ -7,8 +7,15 @@
  * hate noise. "Previously" goes before them (finale-previously.ts).
  */
 import type { CharacterId } from "@arena/shared";
-import type { Comic, ComicActor, Facing, PanelSpot } from "../comic-types";
+import type {
+  Comic,
+  ComicActor,
+  ComicPanel,
+  Facing,
+  PanelSpot,
+} from "../comic-types";
 import { CHAPTER_1_OPENING } from "./chapter-1-opening";
+import { arrived } from "./arrived";
 import { hunt } from "./finale-hunt";
 import { FINALE_PREVIOUSLY } from "./finale-previously";
 
@@ -58,6 +65,120 @@ const wakes = (
   spot: { x, bottom, height },
   rise: { at, ms: 600 },
 });
+
+/** Terradon in the road, again, and what it likes about it. */
+const boulder = {
+  // Panel 2 · close · high angle.
+  backdrop: "vale-night-close",
+  width: 1,
+  ms: 5200,
+  cues: [{ at: 200, cue: "snore", cutAfter: 1700 }],
+  camera: {
+    from: { x: 2, y: 0, zoom: 1.14 },
+    to: { x: 0, y: 1, zoom: 1.17 },
+    ms: 5200,
+  },
+  actors: [
+    asleepOn(ROCK, "down"),
+    {
+      who: "terradon",
+      pose: "sit",
+      spot: ROCK,
+      moods: [
+        { at: 0, mood: "happy" },
+        { at: 1900, mood: "normal" },
+      ],
+    },
+    {
+      who: "wombolder",
+      pose: "idle",
+      facing: "right",
+      noShadow: true,
+      spot: { x: 34, bottom: -4, height: 53 },
+    },
+    {
+      who: "pangrove",
+      pose: "idle",
+      facing: "left",
+      noShadow: true,
+      // Straight down, and it can't look away from it.
+      crest: { lean: 0.1, bent: true },
+      spot: { x: 84, bottom: -10, height: 58 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "right",
+      noShadow: true,
+      spot: { x: 12, bottom: -12, height: 60 },
+      lean: 6,
+    },
+  ],
+  bubbles: [
+    {
+      who: "wombolder",
+      line: "story.finale.roadAgain",
+      left: 34,
+      right: 40,
+      top: 5,
+      at: 500,
+    },
+    {
+      who: "terradon",
+      line: "story.finale.likeThisSpot",
+      left: 43,
+      right: 31,
+      top: 5,
+      at: 2000,
+    },
+  ],
+} satisfies ComicPanel;
+
+/** … and what Pangrove's sprout says about it: a clue, so near and alone. */
+const HUMS = 4300;
+const sproutDown: ComicPanel = {
+  ...boulder,
+  ms: 5600,
+  cues: [{ at: HUMS, cue: "mm" }],
+  camera: {
+    from: { x: -12, y: -7, zoom: 1.28 },
+    to: { x: -15, y: -8, zoom: 1.34 },
+    ms: 5000,
+  },
+  shake: { at: HUMS, strength: "light" },
+  actors: arrived(boulder.actors).map((one) =>
+    one.crest ? { ...one, crest: { ...one.crest, tugs: [500, HUMS] } } : one,
+  ),
+  sounds: [
+    {
+      text: "mm~",
+      x: 44,
+      bottom: 3,
+      tilt: -4,
+      size: "soft",
+      at: HUMS,
+      drift: true,
+    },
+  ],
+  bubbles: [
+    {
+      who: "pangrove",
+      line: "story.finale.pointsDown",
+      left: 36,
+      right: 36,
+      top: 4,
+      at: 800,
+    },
+    {
+      who: "pangrove",
+      line: "story.finale.maybeMind",
+      left: 62,
+      right: 6,
+      top: 12,
+      at: 2600,
+    },
+  ],
+};
 
 export const FINALE_OPENING: Comic = {
   id: "c8.opening",
@@ -192,110 +313,8 @@ export const FINALE_OPENING: Comic = {
         },
       ],
     },
-    {
-      id: "boulder",
-      panels: [
-        {
-          // Panel 2 · close, then medium · high angle · 9 s.
-          backdrop: "vale-night-close",
-          width: 1,
-          ms: 9000,
-          cues: [
-            { at: 200, cue: "snore", cutAfter: 1700 },
-            { at: 7800, cue: "mm" },
-          ],
-          // Holds on Terradon, then over to the sprout and down after it.
-          camera: {
-            from: { x: 2, y: 0, zoom: 1.14 },
-            to: { x: -7, y: 4, zoom: 1.18 },
-            at: 3500,
-            ms: 2000,
-          },
-          shake: { at: 7800, strength: "light" },
-          actors: [
-            asleepOn(ROCK, "down"),
-            {
-              who: "terradon",
-              pose: "sit",
-              spot: ROCK,
-              moods: [
-                { at: 0, mood: "happy" },
-                { at: 1900, mood: "normal" },
-              ],
-            },
-            {
-              who: "wombolder",
-              pose: "idle",
-              facing: "right",
-              noShadow: true,
-              spot: { x: 34, bottom: -4, height: 53 },
-            },
-            {
-              who: "pangrove",
-              pose: "idle",
-              facing: "left",
-              noShadow: true,
-              // Straight down, and it can't look away from it.
-              crest: { lean: 0.1, tugs: [4300, 7800], bent: true },
-              spot: { x: 84, bottom: -10, height: 58 },
-            },
-            {
-              who: "you",
-              pose: "idle",
-              facing: "right",
-              noShadow: true,
-              spot: { x: 12, bottom: -12, height: 60 },
-              lean: 6,
-            },
-          ],
-          sounds: [
-            {
-              text: "mm~",
-              x: 44,
-              bottom: 3,
-              tilt: -4,
-              size: "soft",
-              at: 7800,
-              drift: true,
-            },
-          ],
-          bubbles: [
-            {
-              who: "wombolder",
-              line: "story.finale.roadAgain",
-              left: 34,
-              right: 40,
-              top: 5,
-              at: 500,
-            },
-            {
-              who: "terradon",
-              line: "story.finale.likeThisSpot",
-              left: 43,
-              right: 31,
-              top: 5,
-              at: 2000,
-            },
-            {
-              who: "pangrove",
-              line: "story.finale.pointsDown",
-              left: 71,
-              right: 1,
-              top: 5,
-              at: 4600,
-            },
-            {
-              who: "pangrove",
-              line: "story.finale.maybeMind",
-              left: 71,
-              right: 1,
-              top: 22,
-              at: 6400,
-            },
-          ],
-        },
-      ],
-    },
+    { id: "boulder", panels: [boulder] },
+    { id: "sprout-down", panels: [sproutDown] },
     {
       id: "echoes",
       panels: [

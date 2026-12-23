@@ -5,6 +5,7 @@
  * the bench. The whole square, then the bench.
  */
 import type { CharacterId } from "../../../../../../packages/shared/src/index";
+import type { MessageKey } from "../../../i18n";
 import { fountain } from "../backdrops/plaza-fountain";
 import type {
   Comic,
@@ -179,12 +180,12 @@ const eightJets: ComicPanel = {
 const onTheBenchTheySay: ComicPanel = {
   // … and it rests on the bench.
   ...SCENE,
-  ms: 8000,
+  ms: 6000,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
     from: { x: -31, y: -13, zoom: 1.62 },
     to: { x: -33, y: -14, zoom: 1.68 },
-    ms: 8000,
+    ms: 6000,
   },
   bubbles: [
     {
@@ -203,26 +204,34 @@ const onTheBenchTheySay: ComicPanel = {
       top: 6,
       at: 2100,
     },
-    {
-      who: "mossloth",
-      line: "story.finale.wasIWrong",
-      left: 32,
-      right: 52,
-      top: 36,
-      at: 3900,
-    },
   ],
 };
+
+/** Near the bench, for the one thing Mossloth says there. */
+const mosslothSays = (
+  line: MessageKey,
+  { x, y, zoom }: { x: number; y: number; zoom: number },
+): ComicPanel => ({
+  ...SCENE,
+  ms: 3800,
+  cues: [{ at: 0, cue: "fountain", volume: 0.5 }],
+  camera: {
+    from: { x, y, zoom },
+    to: { x: x - 1, y: y - 1, zoom: zoom + 0.1 },
+    ms: 3800,
+  },
+  bubbles: [{ who: "mossloth", line, left: 26, right: 44, top: 10, at: 700 }],
+});
 
 const howBig: ComicPanel = {
   // Fizz, from over the lamps: and that is a question for another day.
   ...SCENE,
-  ms: 5600,
+  ms: 3600,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
-    from: { x: -17, y: 4, zoom: 1.34 },
-    to: { x: -18.5, y: 3.5, zoom: 1.38 },
-    ms: 5600,
+    from: { x: -10, y: 4, zoom: 1.24 },
+    to: { x: -11.5, y: 3.5, zoom: 1.28 },
+    ms: 3600,
   },
   bubbles: [
     {
@@ -233,16 +242,6 @@ const howBig: ComicPanel = {
       right: 34,
       top: 4,
       at: 500,
-      // Not to be woken: only the answer is left.
-      until: 2600,
-    },
-    {
-      who: "mossloth",
-      line: "story.finale.wakeMeForThat",
-      left: 46,
-      right: 38,
-      top: 48,
-      at: 2700,
     },
   ],
 };
@@ -256,7 +255,24 @@ export const FINALE_EVENING: Comic = {
   pages: [
     { id: "eight-jets", panels: [eightJets] },
     { id: "the-bench", panels: [onTheBenchTheySay] },
+    {
+      // Nearer; and Terradon has no answer to that.
+      id: "was-i-wrong",
+      panels: [
+        mosslothSays("story.finale.wasIWrong", { x: -33, y: -14, zoom: 1.9 }),
+      ],
+    },
     { id: "how-big", panels: [howBig] },
+    {
+      id: "wake-me",
+      panels: [
+        mosslothSays("story.finale.wakeMeForThat", {
+          x: -34,
+          y: -17,
+          zoom: 2.2,
+        }),
+      ],
+    },
     ...GOING_HOME,
     ...RACE_YOU_THERE,
     ...LAST_PAGE,

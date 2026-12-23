@@ -203,4 +203,15 @@ export const storyFinale = {
     "Took you long enough. I'll wait. …I'm good at it now.",
   // The last page.
   "story.finale.itsManners": "It's manners.",
+  // Why each fight happens (story/stage-why.ts).
+  "story.why.finale-t1": "You sneaked. Loudly. Seven Echoes would like a word.",
+  "story.why.finale-t2": "Two very old Echoes are guarding the way down.",
+  "story.why.finale-t3": "It's small and it's scared. Stand in front of it.",
+  "story.why.finale-t4": "Seven notes, one gap. Show it where it goes.",
+  "story.why.finale-t5": "It's new. You know what to do.",
+  // The Notebook's "So far", once the finale is finished.
+  "story.sofar.finale.one":
+    "We hunted the wrong note. It was a baby, holding its breath.",
+  "story.sofar.finale.two":
+    "It wasn't wrong. It was new. New ones get a tussle.",
 };

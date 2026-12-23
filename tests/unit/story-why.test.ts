@@ -2,12 +2,16 @@
 // stage, on its map card and in its room's briefing.
 import { describe, expect, it } from "vitest";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
 import { STORY_ESCORT_NAMES } from "../../packages/shared/src/story/names";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { stageWhy } from "../../apps/client/src/story/stage-why";
 
 const PREFIX = "story.why.";
-const stages = STORY_CHAPTERS.flatMap((c) => c.stages.map((s) => s.id));
+// The finale's lines are written; its chapter is still a draft.
+const stages = [...STORY_CHAPTERS, FINALE_CHAPTER].flatMap((c) =>
+  c.stages.map((s) => s.id),
+);
 
 describe("why a stage's fight happens", () => {
   it("is said for every stage, in a line of at most 80 characters", () => {
