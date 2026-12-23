@@ -11,7 +11,10 @@ import {
   columnsIn,
   drawEruption,
 } from "../../apps/client/src/boss-skills/cragmuff/eruption";
-import { drawMeteor } from "../../apps/client/src/boss-skills/cragmuff/meteor";
+import {
+  brokenUnder,
+  drawMeteor,
+} from "../../apps/client/src/boss-skills/cragmuff/meteor";
 import {
   bouldersOf,
   drawVolley,
@@ -197,4 +200,17 @@ it("its breastplate lies there for as long as its core is open", () => {
   expect(plates(2.5, 12.5)).toHaveLength(2);
   expect(plates(3.9, 13.9)[0].alpha).toBeLessThan(0.5);
   expect(plates(4.1, 14.1)).toHaveLength(0);
+});
+
+it("the split meteor cracks the floor round its halves, not under whoever shared it", () => {
+  for (const seed of [17, 51, 340]) {
+    const { cracks, plates } = brokenUnder(800, 450, 150, false, seed);
+    expect(cracks.length).toBeGreaterThan(8);
+    expect(plates.length).toBeGreaterThan(20);
+    for (const { x, y } of cracks.flatMap((crack) => crack.points)) {
+      const far = Math.hypot(x - 800, y - 450);
+      expect(far).toBeGreaterThan(24);
+      expect(far).toBeLessThan(150);
+    }
+  }
 });

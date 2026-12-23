@@ -17,6 +17,8 @@ const FORMS = 1.05,
   HIGH = 290;
 /** Bits of its crust. */
 const CRUST = 0x9a8583;
+/** The middle of the mark, left whole (px). */
+const CLEAR = 24;
 /** When the melt starts to set, and how long it takes (s). */
 const SETS = 0.25,
   SETTING = 0.35;
@@ -62,6 +64,33 @@ const PARTS = [
   { half: 1, x: 64, y: 20, scale: 1, turn: 0.12, extra: false },
   { half: 1, x: 18, y: -56, scale: 0.6, turn: 0.5, extra: true },
 ] as const;
+/** How far the floor cracks round a half where it came to lie (px). */
+const CRACKS = 74;
+/** Tipped plates over the whole mark, and cracks only round each half: none
+ * run in to the middle, where whoever shared it stands. */
+export function brokenUnder(
+  x: number,
+  y: number,
+  radius: number,
+  low: boolean,
+  seed: number,
+): Fracture {
+  return {
+    plates: fracture(x, y, radius, low ? 7 : 10, 0, seed).plates,
+    cracks: PARTS.filter((part) => !part.extra).flatMap((part, i) =>
+      fracture(
+        x + part.x,
+        y + part.y,
+        CRACKS,
+        low ? 5 : 7,
+        7,
+        seed + i * 97,
+      ).cracks.filter((crack) =>
+        crack.points.every((p) => Math.hypot(p.x - x, p.y - y) > CLEAR),
+      ),
+    ),
+  };
+}
 interface Landed {
   floor: Fracture;
   stones: Throw[];
@@ -71,7 +100,7 @@ export function drawMeteor(stage: Stage, hit: Landing<Landed>) {
     { x, y, radius } = cast,
     { low, fx } = stage,
     seed = cast.id * 17;
-  kept.floor ??= fracture(x, y, radius, low ? 9 : 13, 6, seed);
+  kept.floor ??= brokenUnder(x, y, radius, low, seed);
   kept.stones ??= thrownRound(
     x,
     y,
