@@ -63,11 +63,14 @@ export async function openComic(
     musicOff = false,
     before,
     saved = {},
+    still = false,
   }: {
     musicOff?: boolean;
     before?: () => void;
     /** The phone's saved settings (localStorage) as the game starts. */
     saved?: Readonly<Record<string, string>>;
+    /** Reduce motion: every figure where the page leaves it. */
+    still?: boolean;
   } = {},
 ) {
   const context = await browser.newContext({
@@ -75,6 +78,7 @@ export async function openComic(
     isMobile: size.phone,
     hasTouch: size.phone,
     deviceScaleFactor: size.phone ? 2 : 1,
+    reducedMotion: still ? "reduce" : undefined,
   });
   const page = await context.newPage();
   await skipTour(page);
