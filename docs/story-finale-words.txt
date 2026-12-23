@@ -276,7 +276,7 @@ en: DO~
 = story.finale.stoppedWincing | caption
 en: Everywhere, all at once, everybody stopped wincing.
 = story.finale.whoseChair | Spike
-en: Ohhh. So THAT'S whose chair that is.
+en: Ohhh. So THAT'S who the eighth chair is for.
 == c8.bump · a-draw
 == c8.bump · nobody-move
 = story.finale.nobodyMove | Astrabun

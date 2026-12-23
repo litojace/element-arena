@@ -144,6 +144,8 @@ export const WHAT_AURA_IS: readonly ComicPage[] = [
             at: DREAM.at,
             over: 400,
             until: DREAM.at + DREAM.ms - 200,
+            // Seen, then gone, with Reduce motion too: it is what is eaten.
+            always: true,
             slide: { from: { x: -4, y: 12 }, ...DREAM, asLeg: true },
           },
         ],
