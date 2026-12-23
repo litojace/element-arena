@@ -3,14 +3,14 @@
  * moments, in the Lobby, on the Shop's stage and on its card. ONLY picks some;
  * SHOTS=match,lobby,shop,plaza picks where (the Plaza: seven players at once).
  * SHOTS=wearers: each of WEARERS (champion or champion:skin) in a match from
- * the front, the side and the back.
+ * the front, the side and the back. PET=<pet skin> brings a pet to the Lobby.
  */
 import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { openLobby, openPlaza } from "../../tests/visual/helpers";
-import { shopServer } from "../../tests/visual/shop-server";
+import { shopServer, taking } from "../../tests/visual/shop-server";
 import { clearLane, FPS, onPage, openMatch, seat, step } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "aura-sheets");
@@ -121,6 +121,7 @@ for (const where of ["lobby", "shop"].filter((w) => SHOTS.includes(w)))
         owned: [id],
         cleared: [CHAMPION],
         loadout: { aura: id },
+        ...(process.env.PET ? taking(process.env.PET) : {}),
       });
       await openLobby(page);
       if (where === "shop") {
