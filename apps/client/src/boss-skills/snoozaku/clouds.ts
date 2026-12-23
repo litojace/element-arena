@@ -56,6 +56,42 @@ export interface Round {
   y: number;
   radius: number;
 }
+/** Round a place, `radius` from its middle, clockwise or back. */
+const rimOf = ({ x, y }: Round, radius: number, way: 1 | -1) =>
+  Array.from({ length: RIM + 1 }, (_, i) => {
+    const a = -Math.PI / 2 + way * (i / RIM) * TAU;
+    return { x: x + Math.cos(a) * radius, y: y + Math.sin(a) * radius };
+  });
+const RIM = 48;
+/** On Low, how far out from the clear place the dark is drawn, and how strong. */
+const NEAR = [
+  [0, 60, 1],
+  [60, 110, 0.6],
+  [110, 150, 0.28],
+] as const;
+/**
+ * The dark all round one clear place. On Low only what is next to it, thinning
+ * out: a fill of the whole court is what a weak phone pays for most.
+ */
+export function darkRound(
+  stage: Stage,
+  clear: Round,
+  color: number,
+  alpha: number,
+) {
+  if (!stage.low) return shade(stage, clear, color, alpha);
+  if (alpha <= 0.01) return;
+  for (const [from, to, strong] of NEAR)
+    stage.fx.floorSolid
+      .fillStyle(color, alpha * strong)
+      .fillPoints(
+        [
+          ...rimOf(clear, clear.radius + to, 1),
+          ...rimOf(clear, clear.radius + from, -1),
+        ],
+        true,
+      );
+}
 /** The whole court in one color, all but one round place on it. */
 export function shade(
   { fx }: Stage,
@@ -64,14 +100,6 @@ export function shade(
   alpha: number,
 ) {
   if (alpha <= 0.01) return;
-  const n = 48,
-    rim = Array.from({ length: n + 1 }, (_, i) => {
-      const a = -Math.PI / 2 - (i / n) * TAU;
-      return {
-        x: clear.x + Math.cos(a) * clear.radius,
-        y: clear.y + Math.sin(a) * clear.radius,
-      };
-    });
   // One outline: round the court, in to the clearing, round it, and back out.
   fx.floorSolid
     .fillStyle(color, alpha)
@@ -83,7 +111,7 @@ export function shade(
         { x: 0, y: 900 },
         { x: 0, y: 0 },
         { x: clear.x - 0.01, y: 0 },
-        ...rim,
+        ...rimOf(clear, clear.radius, -1),
       ],
       true,
     );

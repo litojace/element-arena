@@ -10,11 +10,11 @@ import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import {
+  darkRound,
   drawPuff,
   drawRising,
   drawRollOut,
   type Round,
-  shade,
   trunkOf,
 } from "./clouds";
 import { DREAM } from "./palette";
@@ -107,7 +107,7 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
     eye = eyeOf(w, stage.state.time),
     show = smooth(t / 0.3),
     surge = blowing(t);
-  shade(stage, eye, DREAM.night[0], (0.46 + 0.14 * surge) * show);
+  darkRound(stage, eye, DREAM.night[0], (0.46 + 0.14 * surge) * show);
   for (const [i, [x, y]] of HEADS.entries()) {
     if (stage.low && i % 2) continue;
     const parted = clearOf(eye, x, y - 50, 100);
@@ -163,7 +163,7 @@ export function drawClears(stage: Stage, { age, warning }: Landing) {
     u = age / CLEARS_LIFE,
     out = 260 * easeOut(u);
   // The dark draws back from the eye: one wash, its opening growing.
-  shade(
+  darkRound(
     stage,
     { ...eye, radius: eye.radius + out * 0.8 },
     DREAM.night[0],
