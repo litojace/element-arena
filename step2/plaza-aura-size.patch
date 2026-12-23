@@ -1,3 +1,17 @@
+diff --git a/apps/client/src/aura-size.ts b/apps/client/src/aura-size.ts
+index 74231338..6899e5cc 100644
+--- a/apps/client/src/aura-size.ts
++++ b/apps/client/src/aura-size.ts
+@@ -5,8 +5,7 @@
+  * the Shop and the Wardrobe, battles, the Plaza) sizes it from AURA_SIZE
+  * below, through the helpers here. Change AURA_SIZE and every one of them
+  * follows. (Item thumbnails are the exception: there the aura fills its
+- * tile, with no fighter to measure against. The Plaza, whose fighters are
+- * small, draws them a little bigger on top: PLAZA_AURA_BOOST.)
++ * tile, with no fighter to measure against.)
+  *
+  * Units. An aura is drawn in its own "aura units" (collection-fx.ts): its
+  * ring is about 48 of them. A fighter's art (its SVG, creature-design.ts)
 diff --git a/apps/client/src/plaza/plaza-cosmetics.ts b/apps/client/src/plaza/plaza-cosmetics.ts
 index bc652fc9..c801ec89 100644
 --- a/apps/client/src/plaza/plaza-cosmetics.ts
@@ -20,3 +34,141 @@ index bc652fc9..c801ec89 100644
  /**
   * The Plaza's ground is seen from above, as the court is: the battle's
   * flatness (ground.ts), shadow and aura alike.
+diff --git a/apps/client/src/plaza/plaza-ground-marks.ts b/apps/client/src/plaza/plaza-ground-marks.ts
+index eb7e9136..1cfdda05 100644
+--- a/apps/client/src/plaza/plaza-ground-marks.ts
++++ b/apps/client/src/plaza/plaza-ground-marks.ts
+@@ -16,12 +16,18 @@ export interface GroundMarked {
+   /** Height in the air: the shadow shrinks as it rises. */
+   z: number;
+   character?: string | null;
++  /** The Aura worn: your rings lie outside it. */
++  aura?: string | null;
+ }
+ 
+ /** Radii (Plaza px, before the footprint): the shadow, your ring, the buff's. */
+ export const SHADOW_R = 24;
+ export const YOU_RING_R = 29;
+ export const BUFF_RING_R = 36;
++/** With an Aura on, both your rings lie this much further out, clear of its
++ *  edge: at 29 the gold ran over it and hid Halo's rainbow (23 Dec 2026).
++ *  Without one they stay close to the feet. */
++export const AURA_RING_ROOM = 4;
+ /** The rainbow ring round someone a rainbow gift box lit (plaza-gifts.ts). */
+ export const GIFT_RING_R = 30;
+ 
+@@ -49,14 +55,16 @@ export function drawGroundMarks(
+   g.ellipse(shadow.x, shadow.y, shadow.rx, shadow.ry, 0, 0, 7);
+   g.fill();
+   if (!mine.me) return;
+-  const ring = onPlazaGround(b, YOU_RING_R);
++  // Read from the Aura each frame: they change together, in one frame.
++  const room = b.aura ? AURA_RING_ROOM : 0;
++  const ring = onPlazaGround(b, YOU_RING_R + room);
+   g.strokeStyle = mine.buff > 0 ? "#ffd84a" : "#ffd65b";
+   g.lineWidth = 2.5;
+   g.beginPath();
+   g.ellipse(ring.x, ring.y, ring.rx, ring.ry, 0, 0, 7);
+   g.stroke();
+   if (mine.buff > 0) {
+-    const outer = onPlazaGround(b, BUFF_RING_R);
++    const outer = onPlazaGround(b, BUFF_RING_R + room);
+     g.strokeStyle = `rgba(255,216,74,${0.4 + 0.3 * Math.sin(mine.time * 10)})`;
+     g.beginPath();
+     g.ellipse(outer.x, outer.y, outer.rx, outer.ry, 0, 0, 7);
+diff --git a/docs/shop-auras.md b/docs/shop-auras.md
+index 4dc52b0d..3e495e31 100644
+--- a/docs/shop-auras.md
++++ b/docs/shop-auras.md
+@@ -75,8 +75,10 @@ Lobby, the Wardrobe, the Shop and its cards.
+   kích thước nhỏ nhỏ như ở menu", and the same size on every screen):
+   `PASSER`, in `aura-kit.ts`. The floor (`flat`) says only where such a thing
+   is, never its size or its shape. If one is hard to read in a match, make its
+-  shape simpler or its outline clearer, not the thing bigger. (The Plaza draws
+-  a whole aura a little larger, `PLAZA_AURA_BOOST`, as its fighters are small.)
++  shape simpler or its outline clearer, not the thing bigger. The whole aura is
++  the menus' size on the Plaza too (it was 1.35 times that until 23 Dec 2026).
++  There the gold ring that marks you moves out a little while you wear an aura,
++  to lie clear of its edge (`AURA_RING_ROOM`, `plaza-ground-marks.ts`).
+ - **Nothing touches a face.** In profile a head sticks out over the ring, and a
+   match's floor carries whatever stands behind the fighter up to its height: a
+   planet there looks eaten. What flies takes a way drawn in behind the fighter
+diff --git a/tests/unit/plaza-cosmetics.test.ts b/tests/unit/plaza-cosmetics.test.ts
+index 2cdc617a..6cdb2011 100644
+--- a/tests/unit/plaza-cosmetics.test.ts
++++ b/tests/unit/plaza-cosmetics.test.ts
+@@ -86,13 +86,13 @@ describe("one aura size for the whole game", () => {
+   it("the Plaza, battles and the Lobby all size auras from aura-size.ts", async () => {
+     const size = await import("../../apps/client/src/aura-size");
+     const plaza = await import("../../apps/client/src/plaza/plaza-cosmetics");
+-    // Aura units per art unit of the fighter: the same everywhere, but for
+-    // the Plaza's own boost (its fighters are small: owner, 18 Nov 2026).
++    // Aura units per art unit of the fighter: the same everywhere (owner,
++    // 23 Dec 2026; the Plaza's were 1.35 times that before).
+     const perArt = size.AURA_ART_SCALE;
+-    expect(plaza.PLAZA_AURA_BOOST).toBe(1.35);
+-    expect(
+-      plaza.PLAZA_AURA_SCALE / plaza.PLAZA_PX_PER_ART / plaza.PLAZA_AURA_BOOST,
+-    ).toBeCloseTo(perArt, 6);
++    expect(plaza.PLAZA_AURA_SCALE / plaza.PLAZA_PX_PER_ART).toBeCloseTo(
++      perArt,
++      6,
++    );
+     expect(size.battleAuraScale(0.7) / (0.7 / 2)).toBeCloseTo(perArt, 6);
+     // The Lobby (the fighter select, two canvas px per art unit).
+     expect(size.auraScale(2)).toBeCloseTo((32 * 2 * size.AURA_SIZE) / 48, 6);
+diff --git a/tests/unit/plaza-ground-marks.test.ts b/tests/unit/plaza-ground-marks.test.ts
+index 5b6a9c81..60da7e6a 100644
+--- a/tests/unit/plaza-ground-marks.test.ts
++++ b/tests/unit/plaza-ground-marks.test.ts
+@@ -1,15 +1,18 @@
+ import { describe, expect, it } from "vitest";
+ import { CHARACTERS } from "@arena/shared";
+ import {
++  AURA_RING_ROOM,
+   BUFF_RING_R,
+   drawGroundMarks,
+   SHADOW_R,
+   YOU_RING_R,
+ } from "../../apps/client/src/plaza/plaza-ground-marks";
+ import {
++  PLAZA_AURA_SCALE,
+   plazaGround,
+   plazaGroundY,
+ } from "../../apps/client/src/plaza/plaza-cosmetics";
++import { EARNED_AURAS, SHOP_AURAS } from "../../apps/client/src/skins/auras";
+ import { BATTLE_GROUND_FLAT } from "../../apps/client/src/ground";
+ import { PlazaGifts } from "../../apps/client/src/plaza/plaza-gifts";
+ import { GIFT_RING_R } from "../../apps/client/src/plaza/plaza-ground-marks";
+@@ -60,6 +63,31 @@ describe("a Plaza fighter's ground marks", () => {
+     },
+   );
+ 
++  it("your rings lie further out while you wear an aura, and only then", () => {
++    const at = { x: 0, y: 0, z: 0, character: "voltkit" };
++    const rings = (aura: string | null) => {
++      const r = recorder();
++      drawGroundMarks(r.g, { ...at, aura }, { me: true, buff: 1, time: 0 });
++      return r.ellipses.map((e) => e.rx);
++    };
++    const wide = plazaGround("voltkit").wide;
++    const [shadow, ring, buff] = rings(null);
++    expect(ring).toBeCloseTo(YOU_RING_R * wide, 9);
++    expect(buff).toBeCloseTo(BUFF_RING_R * wide, 9);
++    const worn = rings("halo-aura");
++    expect(worn[0]).toBe(shadow);
++    expect(worn[1]).toBeCloseTo((YOU_RING_R + AURA_RING_ROOM) * wide, 9);
++    expect(worn[2]).toBeCloseTo((BUFF_RING_R + AURA_RING_ROOM) * wide, 9);
++  });
++
++  it("your gold ring lies outside every aura's edge", () => {
++    const ring = YOU_RING_R + AURA_RING_ROOM;
++    const over = Object.entries({ ...SHOP_AURAS, ...EARNED_AURAS })
++      .map(([id, { card }]) => [id, card.side * PLAZA_AURA_SCALE] as const)
++      .filter(([, edge]) => edge >= ring);
++    expect(over).toEqual([]);
++  });
++
+   it("draws only the shadow for someone else, or in a photo", () => {
+     const r = recorder();
+     drawGroundMarks(
