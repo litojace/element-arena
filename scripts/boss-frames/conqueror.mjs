@@ -110,7 +110,8 @@ function seamGlow(odd) {
   return b;
 }
 
-/** Wool on the crown, as Cragmuff wears it: a topknot of curled locks. */
+/** Wool on the crown, as Cragmuff wears it: a topknot of curled locks, the
+    core gem set in it (a small portrait's stars cover the one at the foot). */
 const topknot = (k = 1) =>
   fleece(
     [
@@ -123,6 +124,12 @@ const topknot = (k = 1) =>
       [-3, -76, 2.7],
     ].map(([x, y, s]) => [x * k, -58 + (y + 58) * k, s * k]),
     WOOL,
+  ) +
+  at(
+    0,
+    -61,
+    0,
+    `<path d='M0 -8L6.4 0L0 8L-6.4 0Z' fill='${AMBER.mid}' stroke='${AMBER.ink}' stroke-width='1.6' stroke-linejoin='round'/><path d='M0 -8L-6.4 0H-2Z' fill='${AMBER.light}'/><path d='M0 -8L6.4 0H2Z' fill='#ffc95c'/><path d='M6.4 0L0 8L2 0Z' fill='${AMBER.dark}'/>`,
   );
 /** Wool along the ring's foot, thicker with `size`. */
 function mane(from, to, size) {
@@ -283,8 +290,7 @@ export const conqueror = {
     boulders: picture(
       both(rock(63, 5, 1)) + rock(-40, -74, 0.8) + rock(41, -76, 0.7),
     ),
-    "dust-a": picture(dust(5, 9)),
-    "dust-b": picture(dust(17, 9)),
+    dust: picture(dust(5, 12)),
     "amber-glow": picture(both(glow("s", ...pt(68, -42), 15, "#ffc04a", 0.75))),
   },
   ornaments: { gem: coreGem(STONE), "gem-gold": coreGem(GOLD) },
@@ -297,14 +303,14 @@ export const conqueror = {
     {
       still: ["topknot", "stone", "amber"],
       ornament: "gem",
-      parts: [{ art: "amber-glow", move: "frame-breathe 3.6s", rest: 0.6 }],
+      parts: [{ art: "amber-glow", move: "breathe", rest: 0.6 }],
     },
     {
       still: ["topknot", "horns", "bound"],
       ornament: "gem-gold",
       parts: [
-        { art: "seams-a", move: "frame-breathe 3.2s", rest: 0.8 },
-        { art: "seams-b", move: "frame-breathe 3.2s -3.2s", rest: 0.5 },
+        { art: "seams-a", move: "breathe", rest: 0.5 },
+        { art: "seams-b", move: "breathe", rest: 0.5 },
       ],
     },
     {
@@ -319,8 +325,8 @@ export const conqueror = {
       ],
       ornament: "gem-gold",
       parts: [
-        { art: "seams-a", move: "frame-breathe 3.2s", rest: 0.8 },
-        { art: "seams-b", move: "frame-breathe 3.2s -3.2s", rest: 0.5 },
+        { art: "seams-a", move: "breathe", rest: 0.5 },
+        { art: "seams-b", move: "breathe", rest: 0.5 },
       ],
     },
     {
@@ -336,10 +342,9 @@ export const conqueror = {
       ],
       ornament: "gem-gold",
       parts: [
-        { art: "seams-a", move: "frame-breathe 3.2s", rest: 0.8 },
-        { art: "boulders", move: "frame-hover 4.4s", behind: true },
-        { art: "dust-a", move: "frame-rise 5s", loop: true, rest: 0.8 },
-        { art: "dust-b", move: "frame-rise 5s -2.5s", loop: true, rest: 0 },
+        { art: "seams-a", move: "breathe", rest: 0.5 },
+        { art: "boulders", move: "hover", behind: true },
+        { art: "dust", move: "rise", rest: 0.8 },
       ],
     },
   ],

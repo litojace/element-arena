@@ -324,10 +324,10 @@ function clam(pearl) {
 }
 
 /** Its gills sway in the water, each pair in its own time. */
-const HIGH = { art: "gills-high", move: "frame-wave 2.8s", behind: true };
+const HIGH = { art: "gills-high", move: "wave", behind: true };
 const MIDDLE = {
   art: "gills-middle",
-  move: "frame-wave 2.8s -1.2s",
+  move: "wave",
   behind: true,
 };
 
@@ -371,25 +371,21 @@ export const reef = {
     {
       still: ["brow", "nacre", "foot"],
       ornament: "clam-pearl",
-      parts: [HIGH, { art: "shine", move: "frame-breathe 3.4s", rest: 0.6 }],
+      parts: [HIGH, { art: "shine", move: "breathe", rest: 0.6 }],
     },
     {
       still: ["brow", "nacre", "garden", "gills-low"],
       ornament: "clam-pearl",
-      parts: [
-        HIGH,
-        MIDDLE,
-        { art: "bubbles-a", move: "frame-rise 5s", loop: true },
-      ],
+      parts: [HIGH, MIDDLE, { art: "bubbles-a", move: "rise" }],
     },
     {
       still: ["brow", "nacre", "wave", "garden", "gills-low"],
       ornament: "clam-pearl",
       parts: [
         MIDDLE,
-        { art: "bubbles-b", move: "frame-rise 5s", loop: true },
-        { art: "fish", move: "frame-swim 7s", loop: true },
-        { art: "shine", move: "frame-breathe 3.4s", rest: 0.6 },
+        { art: "bubbles-b", move: "rise" },
+        { art: "fish", move: "swim" },
+        { art: "shine", move: "breathe", rest: 0.6 },
       ],
     },
   ],

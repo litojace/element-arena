@@ -45,16 +45,18 @@ export const board = async (
   title: string,
   rows: readonly (readonly [string, string])[],
   sizes: readonly number[],
-  { levels = LEVELS, wrapper = "" } = {},
+  { levels = LEVELS, wrapper = "", light = false } = {},
 ) =>
   page.evaluate(
-    async ([module, avatar, title, rows, sizes, levels, wrapper]) => {
+    async ([module, avatar, title, rows, sizes, levels, wrapper, light]) => {
       const { avatarImage, framePortrait } = await import(module as string);
       document.querySelector("#frame-board")?.remove();
       const el = document.createElement("div");
       el.id = "frame-board";
       el.style.cssText =
         "position:absolute;left:0;top:0;z-index:99999;padding:24px;width:max-content;background:#1b2440;box-shadow:0 0 0 12px #1b2440;color:#fff3dc;font:700 15px Archivo,sans-serif";
+      if (light)
+        el.style.cssText += ";background:#f5ead6;color:#14110d;box-shadow:none";
       const cell = (frame: string, stars: number) =>
         `<td style="padding:0 10px;vertical-align:middle"><div style="display:flex;align-items:center;gap:26px">${(
           sizes as number[]
@@ -86,5 +88,6 @@ export const board = async (
       sizes,
       levels,
       wrapper,
+      light,
     ] as const,
   );

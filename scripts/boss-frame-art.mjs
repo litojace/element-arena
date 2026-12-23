@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { conqueror } from "./boss-frames/conqueror.mjs";
-import { frameCss, quietCss, sharedCss } from "./boss-frames/css.mjs";
+import { frameCss, movesCss, quietCss, sharedCss } from "./boss-frames/css.mjs";
 import { reef } from "./boss-frames/reef.mjs";
 import { frameFiles } from "./frame-files.mjs";
 // Generates apps/client/src/boss-frames.css: the seven raid boss portrait
@@ -524,6 +524,7 @@ ${sel}::after {
 `;
 }
 css += sharedCss(growing.map((x) => x.id));
+css += movesCss(growing);
 for (const x of growing) css += frameCss(x, pictures.url);
 css += quietCss();
 // The gold accent is a design token (ui/tokens.css): write it as one, as

@@ -23,6 +23,20 @@ test("every frame at every star level", async ({ browser }) => {
   await context.close();
 });
 
+test("every frame on a light card", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 1600, height: 900 },
+    deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  await openLobby(page);
+  await board(page, "On a light card", CHOSEN, [112, 32], { light: true });
+  await page
+    .locator("#frame-board")
+    .screenshot({ path: `${OUT}/${NAME}-light.png` });
+  await context.close();
+});
+
 for (const [name, title, attribute, value] of [
   ["low", "Graphics: Low", "uiEffects", "light"],
   ["reduced", "Reduce motion", "motion", "reduced"],
@@ -58,14 +72,21 @@ test("the Lobby header at a phone's size", async ({ browser }) => {
   });
   const page = await context.newPage();
   await openLobby(page);
-  for (const [frame] of CHOSEN)
-    for (const stars of LEVELS) {
-      await wearInHeader(page, frame, stars);
-      await page.waitForTimeout(250);
-      await page.screenshot({
-        path: `${OUT}/header-${frame}-${stars}.png`,
-        clip: { x: 0, y: 0, width: 230, height: 72 },
+  // With the star row, then without it: the frame alone must tell the level.
+  for (const kind of ["header", "bare"]) {
+    if (kind === "bare")
+      await page.addStyleTag({
+        content: ".frame-stars{visibility:hidden!important}",
       });
-    }
+    for (const [frame] of CHOSEN)
+      for (const stars of LEVELS) {
+        await wearInHeader(page, frame, stars);
+        await page.waitForTimeout(250);
+        await page.screenshot({
+          path: `${OUT}/${kind}-${frame}-${stars}.png`,
+          clip: { x: 0, y: 0, width: 230, height: 72 },
+        });
+      }
+  }
   await context.close();
 });

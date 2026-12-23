@@ -349,15 +349,15 @@
    above it (Borealis, Crown: collection-frames.css), a boss frame's stars
    24% below it. So the host takes the stage's whole height above its
    words, and the portrait is sized and placed by the frame's whole art:
-   1.4 portraits wide, 1.6 tall (34% above, 26% below). It stands 11% of
+   1.4 portraits wide, 1.6 tall (34% above, 26% below; a boss frame's stars 32%). It stands 11% of
    itself below the host's middle, so the room left over goes above it and
    the turn button in the corner stays clear of a boss frame's horns,
-   gills and wave (1.76 = 2 × (26% + 1% + 11%) + the portrait). */
+   gills and wave (1.86 = 2 × (32% + 11%) + the portrait). */
 :root[data-ui="poster"] .fit-stage > .shop-live-stage.is-frame {
   top: 0;
 }
 :root[data-ui="poster"] .fit-frame-avatar {
-  width: min(260px, (100cqw - 24px) / 1.4, (100cqh - 16px) / 1.76);
+  width: min(260px, (100cqw - 24px) / 1.4, (100cqh - 16px) / 1.86);
   transform: translateY(11%);
 }
 

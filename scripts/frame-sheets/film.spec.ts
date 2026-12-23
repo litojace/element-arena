@@ -5,8 +5,9 @@ import { openLobby } from "../../tests/visual/helpers";
 import { board, CHOSEN, OUT } from "./stage";
 
 mkdirSync(OUT, { recursive: true });
-const FPS = 20;
-const SECONDS = 7;
+const FPS = 12;
+// One whole round: four turns of 3.6 s (scripts/boss-frames/css.mjs).
+const SECONDS = 14.4;
 
 /** The parts' own clocks, set by hand: every frame is exact, none dropped. */
 test("a film of 3, 4 and 5 stars", async ({ browser }) => {
@@ -23,7 +24,7 @@ test("a film of 3, 4 and 5 stars", async ({ browser }) => {
   const frames = `${OUT}/film`;
   mkdirSync(frames, { recursive: true });
   const el = page.locator("#frame-board");
-  for (let i = 0; i < FPS * SECONDS; i++) {
+  for (let i = 0; i < Math.round(FPS * SECONDS); i++) {
     await page.evaluate(
       (ms) => {
         for (const a of document
