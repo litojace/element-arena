@@ -114,12 +114,13 @@ const KEEPERS: readonly ComicActor[] = [
 ];
 
 const FRIENDS: readonly ComicActor[] = [
-  // The left of the square, far row then near.
-  round("sunbara", 3.6, "far", "right"),
-  round("duskveil", 8.4, "far", "right"),
-  round("pangrove", 14.8, "far", "right"),
-  round("astrabun", 21.2, "far", "right"),
-  round("mystowl", 27.6, "far", "right"),
+  // The left of the square, far row then near: each far one in a gap.
+  round("sunbara", -2.6, "far", "right"),
+  round("duskveil", 2.4, "far", "right"),
+  round("pangrove", 8.5, "far", "right"),
+  round("astrabun", 14.8, "far", "right"),
+  round("mystowl", 21.2, "far", "right"),
+  round("shadopus", 27.6, "far", "right"),
   round("lumoth", 33.7, "far", "right"),
   round("halcyra", 5.4, "near", "right"),
   round("tidefin", 11.6, "near", "right"),
@@ -127,8 +128,7 @@ const FRIENDS: readonly ComicActor[] = [
   round("pyranda", 24.4, "near", "right"),
   round("cindrake", 30.8, "near", "right"),
   round("auralynx", 36.6, "near", "right"),
-  // … and the right.
-  round("shadopus", 73.6, "far", "left"),
+  // … and the right. (Nobody close behind the bench: its bubbles need the air.)
   round("wombolder", 57, "near", "left"),
   round("voltkit", 61.8, "near", "left"),
   round("glacelle", 92, "near", "left"),
@@ -256,8 +256,10 @@ const mosslothSays = (
 const howBig: ComicPanel = {
   // Fizz, from over the lamps: and that is a question for another day.
   ...SCENE,
-  // (Lumiwick has floated on, out of a picture that would cut it in half.)
-  actors: EVERYBODY.filter(({ who }) => who !== "lumiwick"),
+  // (Without the two whom this picture's edges would cut in half.)
+  actors: EVERYBODY.filter(
+    ({ who }) => who !== "lumiwick" && who !== "shadopus",
+  ),
   ms: 3600,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {

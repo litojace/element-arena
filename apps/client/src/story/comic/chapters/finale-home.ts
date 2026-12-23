@@ -277,7 +277,7 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
             pose: "sit",
             facing: "left",
             mood: "happy",
-            spot: { x: 61, bottom: 12, height: 38 },
+            spot: { x: 61, bottom: 8, height: 40 },
           },
         ],
         bubbles: [

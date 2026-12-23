@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CHARACTERS } from "../../packages/shared/src";
 import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
 import { FINALE_COMICS } from "../helpers/finale-comics";
 
@@ -10,5 +11,21 @@ describe("the finale's comics", () => {
     expect(stages).toContain(
       "before" in c.place ? c.place.before : c.place.after,
     );
+  });
+
+  // Mystowl was missing from the crowd till 23 Dec: "I brought everybody".
+  it("shows everybody where the words say so", () => {
+    const shown = (comic: string, page: string) =>
+      FINALE_COMICS.find((c) => c.id === comic)!
+        .pages.find((p) => p.id === page)!
+        .panels.flatMap((panel) => panel.actors.map((a) => a.who));
+    const missing = (who: readonly string[]) =>
+      Object.keys(CHARACTERS).filter((id) => !who.includes(id));
+    // Terradon and Mossloth come down later, asleep.
+    expect(missing(shown("c8.reveal", "everybody")).sort()).toEqual([
+      "mossloth",
+      "terradon",
+    ]);
+    expect(missing(shown("c8.evening", "eight-jets"))).toEqual([]);
   });
 });

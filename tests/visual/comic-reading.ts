@@ -19,7 +19,6 @@ import { bubbleProblems } from "./comic-bubble-problems";
 import { feetProblems } from "./comic-feet";
 import { hiddenOnTheWay } from "./comic-on-the-way";
 import { readingOrderProblems } from "./comic-reading-order";
-import { feetProblems } from "./comic-feet";
 
 export type Size = {
   width: number;

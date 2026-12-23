@@ -86,26 +86,28 @@ const crest = (): ComicActor[] =>
 const SETTLES = { at: 2000, ms: 800 };
 /**
  * All of them but Terradon and Mossloth, who come down in their own time
- * (c8.seed): far row first, spread so that every face is seen, those who
- * have something to say nearest.
+ * (c8.seed). They look at the middle: in a row whoever is farther out is
+ * drawn later, over the back of the next one's head, so that every face is
+ * seen. Those who have something to say are nearest.
  */
 const THE_HUNT: readonly Standing[] = [
+  ["astrabun", 43.8, HALL_ROW.far, 27],
+  ["tidefin", 41.7, HALL_ROW.far, 27],
+  ["lumoth", 32.2, HALL_ROW.far, 27],
+  ["auralynx", 30.4, HALL_ROW.far, 27],
+  ["glacelle", 28.5, HALL_ROW.far, 27],
   ["wombolder", 25.7, HALL_ROW.far, 27],
-  ["glacelle", 28.8, HALL_ROW.far, 27],
-  ["auralynx", 31.4, HALL_ROW.far, 27],
-  ["lumoth", 55, HALL_ROW.far, 27],
-  ["halcyra", 64.6, HALL_ROW.far, 27],
-  ["astrabun", 70.6, HALL_ROW.far, 27],
-  ["sunbara", 78, HALL_ROW.far, 27],
-  ["shadopus", 34, HALL_ROW.back, 33],
-  ["pangrove", 41.5, HALL_ROW.back, 33],
-  ["coilemur", 58, HALL_ROW.back, 33],
-  ["voltkit", 67.6, HALL_ROW.back, 33],
-  ["tidefin", 73.6, HALL_ROW.back, 33],
-  ["duskveil", 37.8, HALL_ROW.mid, 38],
-  ["pyranda", 45, HALL_ROW.mid, 39],
+  ["mystowl", 56.9, HALL_ROW.far, 27],
+  ["halcyra", 58.7, HALL_ROW.far, 27],
+  ["pangrove", 69, HALL_ROW.far, 27],
+  ["voltkit", 76.6, HALL_ROW.far, 27],
+  ["sunbara", 79, HALL_ROW.far, 27],
+  ["duskveil", 39.2, HALL_ROW.back, 33],
+  ["coilemur", 61.2, HALL_ROW.back, 33],
+  ["shadopus", 71.8, HALL_ROW.back, 33],
+  ["pyranda", 36.4, HALL_ROW.mid, 39],
   ["you", 50, HALL_ROW.mid, 40],
-  ["cindrake", 61.5, HALL_ROW.mid, 39],
+  ["cindrake", 64.2, HALL_ROW.mid, 39],
 ];
 const lit = (x: number): ComicActor["facing"] =>
   x < 47 ? "right" : x > 53 ? "left" : "down";

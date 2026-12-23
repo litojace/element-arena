@@ -172,8 +172,9 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.itsAFawn": "…子鹿だよ。fawnだ。",
   "story.finale.fanFawnFawnfare": "FAN！FAWN！FAWNFARE！",
   "story.finale.doCarries": "ド〜",
-  "story.finale.stoppedWincing": "いっせいに、みんなのしかめっ面が消えた。",
-  "story.finale.whoseChair": "ああ。あれ、この子のいすか。",
+  "story.finale.stoppedWincing":
+    "あちこちで、いっせいに、みんなのしかめっ面が消えた。",
+  "story.finale.whoseChair": "ああ。あのいす、この子のだったんだ。",
   "story.finale.nobodyMove":
     "誰も動かないで。足の上で寝ちゃった。もう、ここに住むね。",
   "story.finale.whoKeepsAura":
