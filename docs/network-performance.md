@@ -2495,6 +2495,9 @@ each; "busy" is a page that works that long every frame. Two runs each:
 | Busy 60 ms     | 12, 12 / 12, 12    | 16.2, 15.5             | 30.1, 30.0 | 172, 173 ms                | 86, 86 ms   |
 | Busy 120 ms    | 7, 7 / 7, 7        | 7.1, 6.9               | 30.0, 30.3 | 293, 293 ms                | 142, 143 ms |
 
+`battle-frame-time.spec.ts` holds this: at five frames a second every frame
+sends a step. Without `frame()`, 6 to 10 of its 12 frames send none (8 runs).
+
 Who it helps: of the 116 match reports kept since 1 Dec, 115 ran at 55 fps or
 more, their steps on time (median `sendGapP95` 38 ms). The one slow match
 (25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
