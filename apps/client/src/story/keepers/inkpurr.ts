@@ -4,7 +4,8 @@
  *
  * - the boss bar's title reads "· HIDING", over the seconds in the light;
  * - once the phase's last line has been read, the callout says what to do
- *   with the lantern: fetch it, carry it, hang it, stay in its light;
+ *   with the lantern: carry it, hang it, stay in its light (on the ground,
+ *   fetch it: at once);
  * - an ally's name plate fades out where it would lie on yours, or on the
  *   shadow that tells the real one apart;
  * - after a lost go, the green answer arrow points at the lantern while it
@@ -15,7 +16,10 @@
  * (inkpurr-bodies.ts).
  */
 import type { Snapshot } from "@arena/shared";
-import { GLOOMSHADE } from "../../../../../packages/shared/src/raid";
+import {
+  GLOOMSHADE,
+  type RaidState,
+} from "../../../../../packages/shared/src/raid";
 import { smoothstep } from "../../animation/fade-curves";
 import { t } from "../../i18n";
 import type { KeeperView, PlateSpot } from "./keeper-view";
@@ -36,6 +40,12 @@ const lights = (lantern: Point, p?: Point, inside = 0) =>
   Math.hypot(p.x - lantern.x, p.y - lantern.y) <
     GLOOMSHADE.lightRadius - inside;
 
+/** Its lantern on the ground burns out in seconds: that can't wait. */
+const urgent = ({ story }: RaidState) =>
+  story?.lantern && !story.lantern.hung && story.lantern.held === undefined
+    ? t("story.keeper.light.fetch")
+    : undefined;
+
 function cue({ raid, players }: Snapshot, myId: string) {
   const lantern = raid?.story?.lantern;
   if (!raid || !lantern) return undefined;
@@ -46,7 +56,6 @@ function cue({ raid, players }: Snapshot, myId: string) {
     )
       ? t("story.keeper.light.stay")
       : t("story.keeper.light.back");
-  if (lantern.held === undefined) return t("story.keeper.light.fetch");
   return lights(
     lantern,
     players.find((p) => p.id === raid.bossId),
@@ -132,6 +141,7 @@ function plateBelow(
 export const INKPURR_VIEW: KeeperView = {
   holding: "story.keeper.hiding",
   cue,
+  urgent,
   plate,
   plateBelow,
   ending: ENDING_MS,

@@ -65,10 +65,12 @@ export const sharePipsLit = (raid: RaidState, w: RaidWarning) =>
 export function keeperCue(state: Snapshot, myId: string): string | undefined {
   const { raid } = state;
   if (!raid?.message || !keeperHolding(raid)) return undefined;
-  const cue = viewOf(raid)?.cue;
+  const { cue, urgent } = viewOf(raid) ?? {};
   if (!cue) return storyLine(raid.message);
+  // (Read first, so a line is as old as it is under an urgent cue too.)
+  const line = recentStoryLine(raid.message, state.time);
   // Between its lines and its cues it says nothing: never the raid's own.
-  return recentStoryLine(raid.message, state.time) ?? cue(state, myId) ?? "";
+  return urgent?.(raid) ?? line ?? cue(state, myId) ?? "";
 }
 
 /** What the phase draws over the Keeper for players to read (px over its feet). */

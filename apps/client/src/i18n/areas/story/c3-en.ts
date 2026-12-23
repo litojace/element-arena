@@ -240,6 +240,8 @@ export const storyC3 = {
   "story.line.c3WhichOne": "Inkpurr: Which one—",
   "story.line.c3WhichOneIs": "Inkpurr: —which one is—",
   "story.line.c3Me": "Inkpurr: —me?",
+  "story.line.c3StopHitting":
+    "Shadopus: Every lantern's out. Stop hitting. Bring the light!",
   "story.line.c3YouCarry": "Duskveil: You carry it. I'll do the scary part.",
   "story.line.c3RealOne": "Shadopus: Shh. That's the real one.",
   "story.line.c3Another": "Duskveil: I've got another. I always have another.",
@@ -257,5 +259,5 @@ export const storyC3 = {
   "story.name.c3-s2": "Left Behind",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c3-t8":
-    "When it goes dark, find the one with a shadow. Don't hit it. Stand by it in the light.",
+    "Hit the one with a shadow. When every lantern goes out, stop: light it up and stand by it.",
 };

@@ -30,10 +30,13 @@ import { LightsOnCopies } from "./copies.js";
 import { LIGHTS_ON, lightsOnSetting } from "./numbers.js";
 
 const n = LIGHTS_ON;
-const CHORUS = [
+/** What the first go opens with, each at its time (LIGHTS_ON.says). */
+const OPENING = [
   STORY_LINES.c3WhichOne,
   STORY_LINES.c3WhichOneIs,
   STORY_LINES.c3Me,
+  STORY_LINES.c3StopHitting,
+  STORY_LINES.c3YouCarry,
 ];
 /** "Shh. That's the real one." at most this often (s). */
 const SHH_EVERY = 3;
@@ -135,8 +138,8 @@ class Go implements PhaseGo, LightsOnGo {
     const { arena, lost } = ctx;
     const age = arena.time - this.startedAt;
     if (lost === 0)
-      while (this.said < CHORUS.length && age >= n.chorus[this.said])
-        arena.raid.message = CHORUS[this.said++];
+      while (this.said < OPENING.length && age >= n.says[this.said])
+        arena.raid.message = OPENING[this.said++];
     if (!this.copies) {
       if (age < n.dark) return;
       this.hide(ctx);
@@ -161,7 +164,6 @@ class Go implements PhaseGo, LightsOnGo {
       this.player(ctx);
     if (!by) return;
     this.lantern = new CarriedLantern(arena, by, this.setting.fallen);
-    if (ctx.lost === 0) arena.raid.message = STORY_LINES.c3YouCarry;
   }
 
   /** The lantern's part of the tick. False when the go ended in it. */

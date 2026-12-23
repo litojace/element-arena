@@ -102,10 +102,16 @@ for (const lang of ["es", "vi"] as const)
         await run(page, 0.6, MIDDLE);
         expect((await reads(page)).title).toContain(says.hiding);
         await snap(page, info, name("snuffed"));
+        // What the shadow meant all fight long turns around: it says so.
+        await run(page, 2.6, MIDDLE);
+        await cue(says.stop);
+        await page.waitForTimeout(500);
+        await expectMarksWhole(page, name("stop"));
+        await snap(page, info, name("stop"));
         // Duskveil's lantern is in your hands, and its line has been read.
         await handed(page);
         await calm(page);
-        await run(page, 3.4, MIDDLE);
+        await run(page, 5, MIDDLE);
         await cue(says.carry);
         await page.waitForTimeout(500);
         await expectMarksWhole(page, name("carry"));

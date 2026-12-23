@@ -43,6 +43,8 @@ export interface KeeperView {
    * (then the line stays).
    */
   cue?: (state: Snapshot, myId: string) => string | undefined;
+  /** What can't wait for that line to be read: said at once, over it. */
+  urgent?: (raid: RaidState) => string | undefined;
   /**
    * How far over the Keeper's feet the phase draws what players must read
    * (px): a phone's camera keeps it below the HUD while you still fit.
