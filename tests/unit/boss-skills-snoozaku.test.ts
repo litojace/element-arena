@@ -18,6 +18,11 @@ import { drawRings } from "../../apps/client/src/boss-skills/snoozaku/lullaby";
 import { drawSlam } from "../../apps/client/src/boss-skills/snoozaku/slam";
 import { snoreWarning } from "../../apps/client/src/boss-skills/snoozaku/snore";
 import { drawStar } from "../../apps/client/src/boss-skills/snoozaku/stars";
+import { isLent } from "../../apps/client/src/boss-lent-parts";
+import {
+  SNOOZAKU_TIP_LIGHT,
+  SNOOZAKU_TRUNK,
+} from "../../apps/client/src/boss-snoozaku-rig";
 import { trunkLine } from "../../apps/client/src/boss-skills/snoozaku/trunk";
 import {
   drawTide,
@@ -75,18 +80,23 @@ describe("Trunk Slam", () => {
   const face = { x: 640, y: 380 },
     line = (grown: number, fallen: number) =>
       trunkLine(face, lane, grown, fallen);
-  it("is one trunk out of its face: thick at the root, thin at the tip", () => {
+  it("is one trunk: slim on its face, thick just out of it, thin at the tip", () => {
     for (const fallen of [0, 1]) {
       const nodes = line(1, fallen);
       expect(nodes[0]).toMatchObject(face);
+      // No wider than its everyday trunk there: its eyes stay clear.
+      expect(nodes[0].r).toBeLessThanOrEqual(12);
+      const widest = nodes.reduce((a, b) => (b.r > a.r ? b : a));
+      expect(nodes.indexOf(widest)).toBeLessThan(nodes.length / 2);
       nodes.slice(1).forEach((n, i) => {
-        expect(n.r).toBeLessThanOrEqual(nodes[i].r);
+        if (i >= nodes.indexOf(widest))
+          expect(n.r).toBeLessThanOrEqual(nodes[i].r);
         // No gap in it: each place reaches well into the next.
         expect(Math.hypot(n.x - nodes[i].x, n.y - nodes[i].y)).toBeLessThan(
           n.r * 2,
         );
       });
-      expect(nodes[nodes.length - 1].r).toBeLessThan(nodes[0].r * 0.65);
+      expect(nodes[nodes.length - 1].r).toBeLessThan(widest.r * 0.7);
     }
   });
   it("stands clear of its lane until it is slapped down along it", () => {
@@ -98,6 +108,19 @@ describe("Trunk Slam", () => {
     for (const n of lies.filter((n) => n.x > lane.x + 100))
       expect(Math.abs(n.y - lane.y) + n.r).toBeLessThanOrEqual(lane.radius);
     expect(end.x).toBeCloseTo(lane.tx, 0);
+  });
+  it("takes the place of its everyday trunk, which comes back after", () => {
+    const at = (age: number, frame: number) => {
+      let scene!: Parameters<typeof isLent>[0];
+      pictured(false, { boss }, (stage) => {
+        scene = stage.fx.scene;
+        scene.game.loop.frame = frame;
+        drawSlam(stage, landing("tail-splash", age, lane));
+      });
+      return [SNOOZAKU_TRUNK, SNOOZAKU_TIP_LIGHT].map((p) => isLent(scene, p));
+    };
+    expect(at(0.1, 5)).toEqual([true, true]);
+    expect(at(0.9, 90)).toEqual([false, false]);
   });
   it("lights its whole lane, with its cushion of cloud inside it", () => {
     const flat = nothing(),

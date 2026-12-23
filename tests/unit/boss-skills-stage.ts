@@ -81,7 +81,10 @@ export function pictured(
       },
     ),
     fx = {
-      scene: { cameras: { main: { worldView: undefined } } },
+      scene: {
+        cameras: { main: { worldView: undefined } },
+        game: { loop: { frame: 1 } },
+      },
       lavish: !low && !calm,
       reduced: calm,
       floorSolid: ink,

@@ -22,6 +22,7 @@ import {
   HEAD_Y,
   HR,
   PITCH_SCREEN,
+  TRUNK_AT,
   TRUNK_TIP,
   paintSnoozakuPicture,
 } from "./boss-snoozaku-art";
@@ -673,6 +674,7 @@ export function snoozakuPlacements(
     head: hc,
     eyes,
     tip,
+    trunk: ap(head, TRUNK_AT[v].x, TRUNK_AT[v].y),
     heart: v <= 2 ? heartPt : ap(body, A.body.x, A.body.y),
     view: v,
     mirrored: F.m,

@@ -118,22 +118,23 @@ were last made lighter):
 
 ## Snoozaku
 
-| Attack                 | High                      | Medium                    | Low                       |
-| ---------------------- | ------------------------- | ------------------------- | ------------------------- |
-| Lullaby                | 0.01 / 0.00 → 0.03 / 0.03 | 0.01 / 0.00 → 0.03 / 0.03 | 0.01 / 0.00 → 0.02 / 0.01 |
-| Trunk Slam             | 0.07 / 0.04 → 0.08 / 0.05 | 0.07 / 0.04 → 0.16 / 0.06 | 0.05 / 0.03 → 0.10 / 0.03 |
-| Dream Bubbles          | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 |
-| Falling Stars          | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.08 / 0.05 |
-| Whale Song ★           | 0.10 / 0.01 → 0.30 / 0.23 | 0.10 / 0.01 → 0.30 / 0.23 | 0.10 / 0.01 → 0.15 / 0.11 |
-| Dream solved           | 0.01 / 0.00 → 0.03 / 0.01 | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.03 / 0.01 |
-| Nightmare              | 0.08 / 0.04 → 0.16 / 0.06 | 0.08 / 0.04 → 0.16 / 0.06 | 0.08 / 0.04 → 0.08 / 0.03 |
-| New chapter            | 0.01 / 0.01 → 0.16 / 0.09 | 0.01 / 0.01 → 0.16 / 0.09 | 0.01 / 0.01 → 0.07 / 0.04 |
-| Beaten                 | 0.08 / 0.06 → 0.07 / 0.06 | 0.07 / 0.05 → 0.06 / 0.06 | 0.06 / 0.05 → 0.04 / 0.04 |
-| Dream Tide (Ascendant) | 0.00 / 0.00 → 0.16 / 0.12 | 0.00 / 0.00 → 0.15 / 0.12 | 0.00 / 0.00 → 0.08 / 0.07 |
+| Attack                 | High                      | Medium                    | Low                       | Flat color, High |
+| ---------------------- | ------------------------- | ------------------------- | ------------------------- | ---------------- |
+| Lullaby                | 0.01 / 0.00 → 0.04 / 0.04 | 0.01 / 0.00 → 0.04 / 0.04 | 0.01 / 0.00 → 0.02 / 0.02 | 0.01 → 0.22      |
+| Trunk Slam             | 0.07 / 0.04 → 0.02 / 0.01 | 0.07 / 0.04 → 0.02 / 0.01 | 0.05 / 0.03 → 0.01 / 0.01 | 0.08 → 0.15      |
+| Dream Bubbles          | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.01 → 0.01      |
+| Falling Stars          | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.08 / 0.05 | 0.09 → 0.16      |
+| Whale Song ★           | 0.10 / 0.01 → 0.26 / 0.23 | 0.10 / 0.01 → 0.26 / 0.23 | 0.10 / 0.01 → 0.12 / 0.11 | 0.06 → 2.20      |
+| Dream solved           | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.03 / 0.01 | 0.01 → 0.02      |
+| Nightmare              | 0.08 / 0.04 → 0.11 / 0.04 | 0.08 / 0.04 → 0.11 / 0.04 | 0.08 / 0.04 → 0.07 / 0.02 | 0.01 → 0.04      |
+| New chapter            | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.07 / 0.04 | 0.02 → 0.01      |
+| Beaten                 | 0.08 / 0.06 → 0.07 / 0.06 | 0.07 / 0.05 → 0.07 / 0.06 | 0.06 / 0.05 → 0.04 / 0.04 | 0.02 → 0.02      |
+| Dream Tide (Ascendant) | 0.00 / 0.00 → 0.12 / 0.09 | 0.00 / 0.00 → 0.12 / 0.09 | 0.00 / 0.00 → 0.06 / 0.05 | 0.94 → 1.99      |
 
-Trunk Slam was made lighter after Medium was measured, so Medium's number is
-from before that. Thunder Snore is the signature: 0.30 at High and Medium and
-0.15 at Low are its ceilings. A new chapter and Dream Tide have nothing to be
-compared with today. Falling Stars and Nightmare are at the 0.15 of the other
-attacks, or a hair over, for the moment they land. The dark that Thunder Snore
-and Dream Tide lay over the court isn't in these numbers.
+Thunder Snore is the signature: 0.30 at High and Medium and 0.15 at Low are its
+ceilings. A new chapter and Dream Tide have nothing to be compared with today.
+Falling Stars is at the 0.15 of the other attacks for the moment it lands.
+
+**Flat color** is every plain fill on the court, dark or white, however thin, in
+screens: the dark that Thunder Snore lays and the white of Dream Tide are there
+and in no other column.
