@@ -50,6 +50,8 @@ import { legendCast, legendHit } from "./legend-fx";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
+import { showsHidden } from "./stealth";
+import { thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
 import { ultimateFeel, ultimateRole } from "../ultimate-moment";
@@ -167,6 +169,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       );
   }
   const owner = state?.players.find((p) => p.id === event.owner);
+  if (showsHidden(thisScreen(), event, owner)) return;
   const ability = event.abilityId
     ? eventMove(owner, event.abilityId)
     : undefined;

@@ -98,10 +98,13 @@ describe("where an effect leaves its caster", () => {
     const stuck = fx.follow("hider");
     expect(stuck()).toBeUndefined();
     hidden.clear();
-    expect(stuck()).toBe(hider);
+    const told = stuck();
+    expect(told).toEqual({ x: 90, y: 20 });
     hidden.add("hider");
     hider.x = 200;
     expect(stuck()).toEqual({ x: 90, y: 20 });
+    // Nor does a place it was told before move with them.
+    expect(told).toEqual({ x: 90, y: 20 });
     // Nor which way it turns.
     expect(stuck.looks?.()).toBeUndefined();
     hider.x = 90;

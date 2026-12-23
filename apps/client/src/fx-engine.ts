@@ -3,6 +3,7 @@ import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
+import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
 import { smoothstep } from "./animation/fade-curves";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
@@ -403,20 +404,17 @@ export class Fx {
   }
   /**
    * A fighter for an effect to stay with, by id (a shot's or zone's owner).
-   * One this screen hides is where the effect last saw it: dough stuck to an
-   * enemy who slips into stealth stays behind and tells nobody the way.
+   * One this screen hides is where it was last seen (battle/stealth.ts): dough
+   * stuck to an enemy who slips into stealth stays behind and tells nobody the
+   * way.
    */
   follow(id: string): Follow {
     let follow = this.follows.get(id);
     if (!follow) {
-      let seen: { x: number; y: number } | undefined;
-      const where = () => {
-        if (this.hidden.has(id)) return seen;
-        const at = this.drawnAt.get(id);
-        // Copied: the scene moves the fighter's own place while it hides too.
-        seen = at && { x: at.x, y: at.y };
-        return at;
-      };
+      const where = whereSeen(
+        () => this.hidden.has(id),
+        () => this.drawnAt.get(id),
+      );
       follow = Object.assign(where, {
         part: ((part, ax, ay) =>
           this.hidden.has(id)
