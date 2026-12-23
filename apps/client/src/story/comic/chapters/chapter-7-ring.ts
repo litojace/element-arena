@@ -159,7 +159,7 @@ export const CHAPTER_7_RING: Comic = {
               line: "story.ch7.ring.visitors",
               left: 7,
               right: 43,
-              top: 7,
+              top: 3,
               at: 1800,
             },
             {
@@ -167,7 +167,7 @@ export const CHAPTER_7_RING: Comic = {
               line: "story.ch7.ring.tellFizz",
               left: 59,
               right: 4,
-              top: 7,
+              top: 3,
               at: 3500,
             },
           ],

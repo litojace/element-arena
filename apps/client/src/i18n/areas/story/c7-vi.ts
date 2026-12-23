@@ -35,11 +35,11 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.notWeather":
     "Đâu phải thời tiết đâu con. Là Fizz với Crackle đó.",
   "story.ch7.opening.oneEndEach":
-    "Cặp Song Sinh, Thú Giữ Nốt đó. Hai đứa cùng giữ nốt cuối, mỗi đứa một đầu.",
+    "Cặp Song Sinh, Thú\u00a0Giữ\u00a0Nốt đó. Hai đứa cùng giữ nốt\u00a0cuối, mỗi đứa một đầu.",
   "story.ch7.opening.arguing":
     "Từ lúc Tiếng Ngân lệch tông, hai đứa cãi nhau suốt.",
   "story.ch7.opening.settleThem":
-    "Phải có ai lên Vòng Dẫn Điện, tuốt trên cao kia, giảng hòa cho hai đứa nó.",
+    "Phải có ai lên Vòng\u00a0Dẫn\u00a0Điện, tuốt trên cao kia, giảng\u00a0hòa cho hai đứa nó.",
   "story.ch7.opening.acrossTheRoof":
     "Tàu điện hỏng rồi, con băng qua mái trạm tàu đi. Nhớ giữ chặt đôi vớ nha.",
   "story.ch7.opening.letGoBestie": "Ê! THẢ ra coi, bạn thân!",
@@ -73,19 +73,19 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.bestSeat":
     "Chỗ ngồi đẹp nhất phố mà. Mình tới nghe nốt cuối cùng.",
   "story.ch7.listen.twoClaps":
-    "Nghe tiếng sấm đi. Có hai tiếng. Chưa lần nào vang cùng lúc.",
+    "Nghe tiếng sấm đi. Có hai tiếng. Chưa lần\u00a0nào vang cùng lúc.",
   "story.ch7.listen.lastOfSeven":
     "Đó là nốt cuối trong bảy nốt. Hai đứa cùng ngân thì nốt đó mới vang lên.",
   "story.ch7.listen.twoShort":
     "Bảy nốt, mà tụi mình có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hả?",
   "story.ch7.listen.lastWord":
-    "Mà dù có đủ bảy nốt, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.",
+    "Mà dù có đủ bảy nốt, Tiếng Ngân vẫn như một câu\u00a0nói bị thiếu chữ cuối.",
   "story.ch7.listen.whatWord": "Vậy chữ đó là chữ gì?!",
   "story.ch7.listen.hopedYouKnew": "…Mình đang mong bạn biết đó.",
   "story.ch7.listen.ifItRuns":
     "Đi tàu điện là lên tới gần Vòng Dẫn Điện. Nếu tàu chạy được.",
   "story.ch7.listen.offTheWire":
-    "Cái cần trên nóc tàu tuột khỏi dây điện rồi. Lên mái trạm gắn lại là được.",
+    "Cái cần trên nóc tàu tuột khỏi dây điện rồi. Lên mái\u00a0trạm gắn lại là được.",
   "story.ch7.listen.oneIsMine":
     "Có hai Echo đang ngồi trên đó. Một đứa là của mình. Xin lỗi nha.",
   "story.ch7.tram.title": "Tàu Điện",
@@ -93,12 +93,12 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.weeksLate": "Bác trễ mấy tuần rồi đó!",
   "story.ch7.tram.neverLate":
     "Tôi có trễ bao giờ đâu. Tôi tới sớm cho chuyến kế tiếp đó chứ.",
-  "story.ch7.tram.fastest": "Đời tui chưa bao giờ đi nhanh vậy.",
+  "story.ch7.tram.fastest": "Đời tui chưa bao\u00a0giờ đi nhanh vậy.",
   "story.ch7.tram.aSnail": "Có đúng một trạm. Ốc sên còn qua mặt tụi mình.",
   "story.ch7.tram.gettingWorse":
     "Đài phun nước ở nhà cứ lỡ nhịp hoài. Càng ngày càng tệ.",
   "story.ch7.tram.everyGardener":
-    "Dọc đường gặp ai làm vườn, tụi mình cũng hỏi. Chưa ai từng sửa Tiếng Ngân.",
+    "Dọc đường gặp ai làm\u00a0vườn, tụi mình cũng hỏi. Chưa ai từng sửa Tiếng Ngân.",
   "story.ch7.tram.oneAsleep":
     "Có một người làm vườn đang ngủ. Tụi tui ngại gọi dậy.",
   "story.ch7.tram.lastKeeper":
@@ -109,16 +109,17 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.twinsFirst": "…Giúp Cặp Song Sinh trước đi.",
   "story.ch7.tram.lookATram": "Ủa, tàu điện kìa!",
   "story.ch7.tram.beingWeird":
-    "Bạn lạ lắm nha. …Thôi được. Giúp Cặp Song Sinh trước.",
+    "Bạn lạ lắm nha. …Thôi được. Giúp Cặp\u00a0Song\u00a0Sinh trước.",
   "story.ch7.marks.title": "Dương Và Âm",
   "story.ch7.marks.endOfLine":
-    "Tới trạm cuối! Qua khỏi Bãi Nam Châm là tới Vòng Dẫn Điện.",
+    "Tới trạm cuối! Qua khỏi Bãi\u00a0Nam\u00a0Châm là tới Vòng\u00a0Dẫn\u00a0Điện.",
   "story.ch7.marks.stuckTogether":
-    "Cẩn thận nha. Trong đó cái gì bằng sắt cũng dính vào nhau hết.",
+    "Cẩn thận nha. Trong đó cái\u00a0gì bằng sắt cũng dính vào nhau hết.",
   "story.ch7.marks.knowTheFeeling": "Cảm giác đó mình hiểu.",
   "story.ch7.marks.twinsTrick":
-    "Echo đó có cái đuôi của mình. Và chiêu của Cặp Song Sinh.",
-  "story.ch7.marks.tooLong": "Chắc nó đứng bên dưới Cặp Song Sinh lâu quá.",
+    "Echo đó có cái đuôi của mình. Và chiêu của Cặp\u00a0Song\u00a0Sinh.",
+  "story.ch7.marks.tooLong":
+    "Chắc nó đứng bên\u00a0dưới Cặp\u00a0Song\u00a0Sinh lâu quá.",
   "story.ch7.marks.weMatch":
     "Nó đánh dấu ai cũng thành dương hoặc âm. …Voltkit? Mình với bạn cùng dấu.",
   "story.ch7.marks.free":
@@ -127,12 +128,12 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.band.twice":
     "Hợp âm nào cũng vang lên hai lần! Điện cứ đổi bên hoài!",
   "story.ch7.band.keptTime":
-    "Hồi trước Cặp Song Sinh ở trên kia giữ nhịp cho tụi mình. Giờ chỉ toàn la hét.",
+    "Hồi trước Cặp\u00a0Song\u00a0Sinh ở trên kia giữ nhịp cho tụi mình. Giờ chỉ toàn la hét.",
   "story.ch7.band.soundCheck": "Thử âm thanh! Cả ban nhạc, lên nào!",
   "story.ch7.band.eightChairs": "Bảy nhạc công. Tám cái ghế.",
   "story.ch7.band.alwaysEight": "Xưa giờ vẫn là tám ghế. Đừng hỏi mình.",
   "story.ch7.band.weDustIt":
-    "Có ai ngồi đó đâu. Vậy mà tối nào tụi mình cũng lau bụi.",
+    "Có ai ngồi đó đâu. Vậy mà tối nào tụi\u00a0mình cũng lau bụi.",
   "story.ch7.band.allEchoes": "Ờm. Hàng ghế đầu toàn là Echo.",
   "story.ch7.band.lookHuge":
     "Bạn lên màn hình lớn rồi! Làm cho thật hoành tráng đi! Cho khán giả mê luôn!",
@@ -140,15 +141,15 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.bandAfter.oneChord":
     "Lần này chỉ có MỘT hợp âm! Một thôi! Nghe thấy không?!",
   "story.ch7.bandAfter.onUs":
-    "Giúp Cặp Song Sinh đúng nhịp lại đi, rồi buổi diễn tới tụi mình mời.",
+    "Giúp Cặp\u00a0Song\u00a0Sinh đúng nhịp lại đi, rồi buổi\u00a0diễn tới tụi mình mời.",
   "story.ch7.yard.title": "Nguyên Hai Phút",
   "story.ch7.yard.free":
-    "Xẹt! Mình được tự do nguyên hai phút. Rồi mấy cái dấu biến mất.",
+    "Xẹt! Mình được tự\u00a0do nguyên hai phút. Rồi mấy cái dấu biến mất.",
   "story.ch7.yard.likeIt": "…Bạn có thích không?",
   "story.ch7.yard.shush": "…Đừng hỏi.",
   "story.ch7.yard.guarding": "Em ổn mà. Em đang canh cái đèn này.",
   "story.ch7.yard.theirGame":
-    "Bãi này cái gì cũng dính là tại trò chơi hồi trước của Fizz với Crackle đó.",
+    "Bãi này cái\u00a0gì cũng dính là tại trò\u00a0chơi hồi trước của Fizz với Crackle đó.",
   "story.ch7.yard.playedCatch":
     "Chiều nào hai bạn đó cũng ra đây chơi ném bắt. Bằng một tia sét.",
   "story.ch7.yard.justInCase":
@@ -156,19 +157,19 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.yard.thatLever":
     "Cần gạt kia bật đèn cầu thang lên Vòng Dẫn Điện. Hai Echo mạnh nhất đang giữ.",
   "story.ch7.yard.sameTime":
-    "Mình với bạn lo vụ này. Hạ hai đứa cùng lúc thì càng tốt.",
+    "Mình với bạn lo vụ này. Hạ hai đứa cùng\u00a0lúc thì càng tốt.",
   "story.ch7.yard.rightHere": "Mình ở ngay đây. Chứ còn đi đâu được.",
   "story.ch7.beat.title": "Một Nhịp",
   "story.ch7.beat.movedTogether": "Tụi mình qua được là nhờ làm cùng một lúc.",
-  "story.ch7.beat.twinsNeed": "Cặp Song Sinh đang cần đúng cái đó.",
+  "story.ch7.beat.twinsNeed": "Cặp\u00a0Song\u00a0Sinh đang cần đúng cái đó.",
   "story.ch7.beat.notAWinner": "Không cần ai thắng. Cần chung một nhịp.",
   "story.ch7.beat.sameBeat":
     "Vậy mình giao lưu với cả hai, đánh trúng hai đứa trong cùng một nhịp hả?",
   "story.ch7.beat.iHope": "Rồi hai đứa nó sẽ ngân cùng lúc. Mình mong vậy.",
   "story.ch7.beat.moreFall":
-    "Cứ mỗi lần hai đứa la lên là Echo lại rớt từ Vòng Dẫn Điện xuống.",
+    "Cứ mỗi lần hai đứa la lên là Echo lại rớt từ Vòng\u00a0Dẫn\u00a0Điện xuống.",
   "story.ch7.beat.betweenShouts":
-    "Vậy tranh thủ lúc hai đứa nghỉ la mà leo. Đi, đi, đi!",
+    "Vậy tranh\u00a0thủ lúc hai đứa nghỉ la mà leo. Đi, đi, đi!",
   "story.ch7.ring.title": "Biết Rồi",
   "story.ch7.ring.soManyStairs": "Phù! Nhiều bậc thang quá trời!",
   "story.ch7.ring.wereCarried": "Bạn được mình xách lên mà.",
@@ -190,9 +191,9 @@ const lines: Lines<typeof storyC7> = {
     "Còn mình đếm nhịp! …Dính ở đây thì mình chỉ làm được vậy thôi.",
   "story.ch7.answer.title": "Nốt Kế Tiếp",
   "story.ch7.answer.heardYou":
-    "…Crackle? Ta nghe thấy rồi! Crackle đâu có lệch tông!",
+    "…Crackle? Ta nghe thấy rồi! Crackle đâu\u00a0có lệch tông!",
   "story.ch7.answer.neitherWereYou": "…Fizz cũng đâu có lệch.",
-  "story.ch7.answer.notApart": "Thì ra bọn ta đâu có giằng co với nhau.",
+  "story.ch7.answer.notApart": "Thì ra bọn ta đâu có giằng\u00a0co với nhau.",
   "story.ch7.answer.nextNote": "Cả hai đều đang cố với tới nốt kế tiếp.",
   "story.ch7.answer.rangFirst": "Nhưng mà ta ngân trước!",
   "story.ch7.answer.didNot": "…Làm gì có.",
@@ -212,7 +213,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.nothingAfter":
     "Còn một chuyện. Bọn ta là nốt cuối. Đáng lẽ sau bọn ta đâu còn nốt nào.",
   "story.ch7.lastNote.somethingAnswered":
-    "Vậy mà hễ một trong hai đứa ngân lên là có gì đó đáp lại. Lệch tông.",
+    "Vậy mà hễ một trong hai đứa ngân lên là có gì\u00a0đó đáp lại. Lệch tông.",
   "story.ch7.lastNote.thoughtFizz": "…Ta cứ tưởng đó là Fizz.",
   "story.ch7.lastNote.thoughtCrackle": "Còn ta cứ tưởng là Crackle!",
   "story.ch7.lastNote.showYou": "…Nghe nè. Bọn ta ngân cho mà nghe.",
@@ -221,26 +222,26 @@ const lines: Lines<typeof storyC7> = {
     "Thú Giữ Nốt SI đã đúng nốt trở lại. Vậy là đủ bảy. Không còn thiếu ai.",
   "story.ch7.lastNote.wasntIt":
     "Ai cũng chờ nốt kế tiếp. Nhưng nốt đáp lại thì không phải nốt đó.",
-  "story.ch7.lastNote.whatWasThat": "CÁI GÌ vậy?!",
+  "story.ch7.lastNote.whatWasThat": "CÁI\u00a0GÌ vậy?!",
   "story.ch7.lastNote.thatsIt": "…Là nó đó. Nốt sai.",
   "story.ch7.lastNote.shareASky":
     "Bọn ta ở chung bầu trời với Lumiwick. Lumiwick hay kể chuyện lắm.",
   "story.ch7.lastNote.toldOne":
-    "Lumiwick biết nốt sai trốn ở đâu. Và chỉ nói cho một người.",
+    "Lumiwick biết nốt\u00a0sai trốn ở đâu. Và chỉ nói cho một người.",
   "story.ch7.lastNote.you": "…Là ngươi.",
   "story.ch7.lastNote.whispered":
     "Lumiwick từng thì thầm: “…Ngay bên dưới nơi ngươi bắt đầu chuyến đi.”",
   "story.ch7.lastNote.itDid": "Ừ, Lumiwick có nói với mình.",
   "story.ch7.lastNote.ratherNot": "…Mình không muốn nói.",
   "story.ch7.lastNote.lookedBack":
-    "…Ngươi vừa ngoái lại nhìn. Nhìn con đường ngươi đã đi tới đây.",
+    "…Ngươi vừa ngoái\u00a0lại nhìn. Nhìn con đường ngươi đã đi tới đây.",
   "story.ch7.lastNote.goBack": "…Vậy thì quay lại đó thôi.",
   "story.ch7.lastNote.byDawn":
     "Ai cũng nghe thấy nốt đó. Tới rạng sáng, cả đoàn săn đã lên Vòng Dẫn Điện.",
   "story.ch7.lastNote.whereIsIt": "Vậy nó ở đâu?",
   "story.ch7.lastNote.downThere":
     "Ở dưới kia. Đi ngược lại con đường tụi mình đã tới.",
-  "story.ch7.lastNote.snuffIt": "Vậy thì đi dập tắt nó thôi.",
+  "story.ch7.lastNote.snuffIt": "Vậy thì đi dập\u00a0tắt nó thôi.",
   "story.ch7.lastNote.weAllGo":
     "Nhanh lên! …Khoan. Lần này đừng ai chạy trước. Mình đi cùng nhau.",
   "story.ch7.lastNote.wait":
