@@ -116,7 +116,7 @@ const hit: MoveFx["hit"] = (scene, x, y, color, shot, at) => {
       lands = smoothstep(-0.06, 0.07, t),
       wobble = fx.reduced ? 0 : Math.sin(t * 43) * Math.exp(-t * 4) * 0.14,
       alpha = 1 - smoothstep(HOLDS, HOLDS + GOES, t);
-    splat(fx.ground, foot, 37 * lands, color, alpha, seed);
+    splat(fx.ground, foot, 37, color, alpha, seed, lands);
     // Strings from the splat up to them, thinner as they give.
     for (const side of [-1, 1, 0.2])
       stretch(
