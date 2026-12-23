@@ -19,7 +19,7 @@ A patch holds the shared drawing and that chapter's own data. Apply it with `git
 
 The tests that fail are of the trail, the stage catalog and the painters: work each branch still waits for.
 
-**Comics read whole:** every page in English at 667x375 and Vietnamese at 852x393. The whole cast's check (front, side, back; on the floor and up on a thing) passes on chapter 7's branch, which has everybody but the finale's own.
+**Comics read whole:** every page in English at 667x375 and Vietnamese at 852x393. The whole cast's check (front, side, back; on the floor and up on a thing) passes on the branches of chapters 5 and 7 and the finale, which between them have everybody. It was not run again on the other branches after the last change to how feet are read.
 
 **For chapter 6's session:** Granny Maple's rocking chair has no shadow under it (the wish wall, the festival). It is a picture, so its shadow belongs in the picture, like the patched lantern's.
 
@@ -43,7 +43,7 @@ The tests that fail are of the trail, the stage catalog and the painters: work e
 - **One wing or curl hanging lower no longer pulls the shadow to its side** (Mystowl from the front, Fizz, Crackle): the feet are read from the lowest 8 % of the body, the higher up the less.
 - **The whole cast is measured** (`tests/visual/story-comic-cast-shadows.spec.ts`): every champion, Keeper and villager, front, side and back.
 
-`cast-champions-keepers.webp` and `cast-villagers.webp`: everybody on plain ground, front and side, with the shadow they have now.
+`cast-champions-keepers.webp` and `cast-villagers.webp`: everybody on plain ground, front and side, with the shadow they have now. Crackle's lies too far right from the front, as it would if it stood: in chapter 7 the Twins float and theirs is under the body, but the finale stands them on 4 pages (`one-each`, `deep-breath`, `nobody-look`, `fan-fawn-fawnfare`). That is still to be mended in `finale.patch`.
 
 ## Chapter 3's gate: why the big Echo had hardly any shadow
 
