@@ -241,3 +241,29 @@ that stands under two numbers takes both changes.
 - Jokes that work well and should not be touched:
   `quips.pangrove.leafMeAlone`, `quips.astrabun.mochiPound`,
   `results.coins.note` (お財布にイン！), `progress.pets.yoursAlready`.
+
+## Part 3: the website
+
+Read on `origin/main` at `636c1d02`: `apps/site/i18n/ja.json`, **241 lines**
+(its keys are the English sentences, so the table gives how each begins).
+**10 findings kept: 1 WRONG MEANING, 9 UNNATURAL**, in 14 lines.
+
+| #   | Seriousness   | Line                                                                                    | Where                          | Today                                                                  | What is wrong                                                                                                                                  | New line                                                                           |
+| --- | ------------- | --------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| W1  | WRONG MEANING | "Outplay your friends."                                                                 | Top of the page, the big line  | フレンドを出し抜け。                                                   | 出し抜く is to get ahead of someone behind their back, by a trick: "betray your friends". The English is about playing better.                 | フレンドに差をつけよう。                                                           |
+| W2  | UNNATURAL     | "Duel, team up or take on a giant"                                                      | Ways to play, heading          | タイマンでも、チームでも、巨大ボスにも                                 | タイマン is street-gang slang for a fight one on one (S20 in part 1), and にも at the end leaves the last part hanging: "to a giant boss too". | 1対1でも、チームでも、巨大ボス戦でも                                               |
+| W3  | UNNATURAL     | "Powers work against bots…", "A seedling sprite…", "A prickly pup…", "A tiny tortoise…" | Pets                           | ペットの能力は ／ 能力：いやし。 ／ 能力：トゲ。 ／ 能力：ガード。     | The game calls it パワー everywhere (the pet page, the Shop, the messages). 能力 is a second name.                                             | ペットのパワーは ／ パワー：いやし。 ／ パワー：トゲ。 ／ パワー：ガード。         |
+| W4  | UNNATURAL     | "It all starts from PLAY…", "Stick with your duo…", "Powers work against bots…"         | Ways to play, pets             | AIが入ってくれるよ。 ／ 空きはAIが埋めるよ。 ／ AIも同じ種類のペットを | One name for a bot, as G69 in part 2. AI戦 stays: it is the mode's name.                                                                       | ボットが入ってくれるよ。 ／ 空きはボットが埋めるよ。 ／ ボットも同じ種類のペットを |
+| W5  | UNNATURAL     | "Every boss has 1 trick…"                                                               | Raid bosses                    | コーデやオーラ、勝利ポーズが                                           | The skins further down the same page say 勝利演出, as G67 in part 2.                                                                           | コーデやオーラ、勝利演出が                                                         |
+| W6  | UNNATURAL     | "Storm Corsair in the game…"                                                            | Skins, picture text            | 嵐の私掠船長                                                           | 私掠 is hard to read; goes with G37 in part 2.                                                                                                 | 嵐の海賊船長                                                                       |
+| W7  | UNNATURAL     | "A raid on Cragmuff…"                                                                   | Raid Cragmuff, picture text    | Cragmuffが地面を叩きつけ、                                             | 叩きつける takes the thing that is thrown down, so here Cragmuff picks up the ground and slams it. Hitting the ground is 地面を叩く.           | Cragmuffが地面を叩き、                                                             |
+| W8  | UNNATURAL     | "A raid on Storm Twins…"                                                                | Raid Storm Twins, picture text | 電場を張る                                                             | 電場 is the word from physics lessons. The attack is 静電フィールド in the game.                                                               | 静電フィールドを張る                                                               |
+| W9  | UNNATURAL     | "A Spire floor in the game…"                                                            | Spire, picture text            | Spireのフロア：2人の挑戦者がフロアのエコーに必殺技をぶつける           | A Spire floor is a 階 in the game and in the line right under this one.                                                                        | Spireの階：2人の挑戦者がその階のエコーに必殺技をぶつける                           |
+| W10 | UNNATURAL     | "A polaroid from…"                                                                      | Plaza photo, picture text      | フォトスポットのチェキ：                                               | チェキ is a camera maker's brand name. The Plaza says ポラロイド for the same picture.                                                         | フォトスポットのポラロイド：                                                       |
+
+### Patterns
+
+- The page reads well, and warmer than some of the game's own screens. Its
+  skins, sets, dens, courts, elements and pets have the same names as in the
+  game. What is left is mostly the names of part 2.
+- No legal or store text is in this file, so there is nothing to note there.
