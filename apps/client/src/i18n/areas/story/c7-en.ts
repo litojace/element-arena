@@ -51,7 +51,7 @@ export const storyC7 = {
   "story.ch7.opening.arguing":
     "They've been arguing since the Hum slipped out of tune.",
   "story.ch7.opening.settleThem":
-    "Somebody has to go up to the Ring and settle them.",
+    "Somebody has to go up to the Ring, high over town, and settle them.",
   "story.ch7.opening.acrossTheRoof":
     "The tram's dead, so cut across the depot roof. And hold on to your socks.",
   "story.ch7.opening.letGoBestie": "Hey! Let GO, bestie!",
@@ -95,7 +95,7 @@ export const storyC7 = {
   "story.ch7.listen.lastOfSeven":
     "Theirs is the last of the seven notes. It only rings when they ring together.",
   "story.ch7.listen.twoShort":
-    "Seven notes. Nine elements. That's two short. …Is it just me?",
+    "Seven notes, but we come in nine elements. That's two short. …Is it just me?",
   "story.ch7.listen.lastWord":
     "And even then, the Hum's a sentence missing its last word.",
   "story.ch7.listen.whatWord": "So what's the word?!",
@@ -171,7 +171,7 @@ export const storyC7 = {
   "story.ch7.yard.justInCase":
     "They haven't since the Hum slipped. I keep the light on. Just in case.",
   "story.ch7.yard.thatLever":
-    "That lever lights the stair to the Ring. Two Echo Captains have it.",
+    "That lever lights the stair to the Ring. The two strongest Echoes have it.",
   "story.ch7.yard.sameTime":
     "You and me. If we drop them at the same time, even better.",
   "story.ch7.yard.rightHere": "I'll be right here. Obviously.",

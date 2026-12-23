@@ -32,7 +32,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.oneEndEach":
     "它们是双子，最后一个音的守音兽。同一个音，一只抓一头。",
   "story.ch7.opening.arguing": "共鸣跑调以后，它俩就吵个没完。",
-  "story.ch7.opening.settleThem": "得有人到上面的导电环去，给它们劝劝架。",
+  "story.ch7.opening.settleThem": "得有人到镇子上空的导电环去，给它们劝劝架。",
   "story.ch7.opening.acrossTheRoof":
     "电车停了，你就从电车库的屋顶翻过去。自己的袜子可要抓牢哦。",
   "story.ch7.opening.letGoBestie": "喂！快松开，好朋友！",
@@ -65,7 +65,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.lastOfSeven":
     "那是七个音里的最后一个。要它们俩一起响，这个音才响得起来。",
   "story.ch7.listen.twoShort":
-    "元素有九种，音却只有七个。少了两个。……就我觉得怪吗？",
+    "我们有九种元素，音却只有七个。少了两个。……就我觉得怪吗？",
   "story.ch7.listen.lastWord":
     "就算七个音都响，共鸣还是像一句话少了最后一个词。",
   "story.ch7.listen.whatWord": "那到底是哪个词？！",
@@ -123,7 +123,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.yard.justInCase":
     "共鸣跑调以后就不玩了。我一直亮着灯，万一它们回来呢。",
   "story.ch7.yard.thatLever":
-    "那根拉杆能点亮通往导电环的楼梯。有两个回响队长守着。",
+    "那根拉杆能点亮通往导电环的楼梯。最强的两个回响守着它。",
   "story.ch7.yard.sameTime": "你和我上。要是能同时放倒它们，就更好了。",
   "story.ch7.yard.rightHere": "我就待在这儿。还能去哪儿。",
   "story.ch7.beat.title": "一个节拍",

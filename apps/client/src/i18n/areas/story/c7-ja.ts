@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC7> = {
     "双子で、最後の音のキーパー。ひとつの音を、両はしから持ってるの。",
   "story.ch7.opening.arguing": "ひびきがずれてから、ずっとけんかしてるのよ。",
   "story.ch7.opening.settleThem":
-    "だれかが上のリングまで行って、仲直りさせてあげないとね。",
+    "だれかが町の上のリングまで行って、仲直りさせてあげないとね。",
   "story.ch7.opening.acrossTheRoof":
     "電車は止まってるから、車庫の屋根を通ってね。くつ下、なくさないように。",
   "story.ch7.opening.letGoBestie": "ちょっと！離してよ、親友！",
@@ -77,7 +77,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.lastOfSeven":
     "あれは七つの音の、最後のひとつ。ふたりそろって鳴らないと、響かない。",
   "story.ch7.listen.twoShort":
-    "属性は九つあるのに、音は七つ。ふたつ足りない。…変だよね？",
+    "わたしたちの属性は九つ。なのに音は七つ。ふたつ足りない。…変だよね？",
   "story.ch7.listen.lastWord":
     "七つそろっても、ひびきはまだ、最後のひとことが出てこない感じなんだ。",
   "story.ch7.listen.whatWord": "で、そのひとことって何？！",
@@ -151,7 +151,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.yard.justInCase":
     "ひびきがずれてからは来ない。でも明かりはつけてる。いつ戻ってもいいように。",
   "story.ch7.yard.thatLever":
-    "あのレバーで、リングへの階段に明かりがつく。守ってるのはエコー隊長ふたり。",
+    "あのレバーで、リングへの階段に明かりがつく。守ってるのは最強のエコーふたり。",
   "story.ch7.yard.sameTime":
     "きみとふたりで行こう。同時に倒せたら、もっといい。",
   "story.ch7.yard.rightHere":

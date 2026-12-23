@@ -39,7 +39,7 @@ const lines: Lines<typeof storyC7> = {
     "쌍둥이야. 마지막 음의 키퍼지. 음 하나를 양쪽 끝에서 같이 붙들고 있단다.",
   "story.ch7.opening.arguing": "울림이 어긋난 뒤로 내내 싸우고 있단다.",
   "story.ch7.opening.settleThem":
-    "누가 저 위 링까지 올라가서 둘을 화해시켜야 한단다.",
+    "누가 마을 위 저 링까지 올라가서 둘을 화해시켜야 한단다.",
   "story.ch7.opening.acrossTheRoof":
     "전차가 멈췄으니 차고 지붕을 가로질러 가렴. 양말 꼭 붙들고.",
   "story.ch7.opening.letGoBestie": "저기요! 이거 좀 놔요, 베프!",
@@ -79,7 +79,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.lastOfSeven":
     "저게 일곱 음 중 마지막이에요. 둘이 함께 울려야만 소리가 나요.",
   "story.ch7.listen.twoShort":
-    "음은 일곱. 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요?",
+    "음은 일곱, 우리 속성은 아홉. 두 개가 모자라요. …저만 이상하게 느껴요?",
   "story.ch7.listen.lastWord":
     "일곱이 다 울려도, 울림은 마지막 단어가 빠진 문장 같아요.",
   "story.ch7.listen.whatWord": "그래서 그 단어가 뭔데요?!",
@@ -152,7 +152,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.yard.justInCase":
     "울림이 어긋난 뒤론 안 놀아요. 그래도 불은 켜 둬요. 혹시 모르니까요.",
   "story.ch7.yard.thatLever":
-    "저 레버를 당기면 링으로 가는 계단이 켜져요. 에코 대장 둘이 지키고 있어요.",
+    "저 레버를 당기면 링으로 가는 계단이 켜져요. 제일 센 에코 둘이 지켜요.",
   "story.ch7.yard.sameTime": "저랑 둘이 가요. 동시에 쓰러뜨리면 더 좋고요.",
   "story.ch7.yard.rightHere": "전 바로 여기 있을게요. 어차피 못 떨어지니까요.",
   "story.ch7.beat.title": "박자 하나",

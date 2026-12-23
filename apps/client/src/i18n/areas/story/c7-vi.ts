@@ -39,7 +39,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.arguing":
     "Từ lúc Tiếng Ngân lệch tông, hai đứa cãi nhau suốt.",
   "story.ch7.opening.settleThem":
-    "Phải có ai lên Vòng Dẫn Điện trên kia giảng hòa cho hai đứa nó.",
+    "Phải có ai lên Vòng Dẫn Điện, tuốt trên cao kia, giảng hòa cho hai đứa nó.",
   "story.ch7.opening.acrossTheRoof":
     "Tàu điện hỏng rồi, con băng qua mái trạm tàu đi. Nhớ giữ chặt đôi vớ nha.",
   "story.ch7.opening.letGoBestie": "Ê! THẢ ra coi, bạn thân!",
@@ -77,7 +77,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.lastOfSeven":
     "Đó là nốt cuối trong bảy nốt. Hai đứa cùng ngân thì nốt đó mới vang lên.",
   "story.ch7.listen.twoShort":
-    "Bảy nốt nhạc, mà có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hết hả?",
+    "Bảy nốt, mà tụi mình có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hả?",
   "story.ch7.listen.lastWord":
     "Mà có đủ bảy nốt đi nữa, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.",
   "story.ch7.listen.whatWord": "Vậy chữ đó là chữ gì?!",
@@ -154,7 +154,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.yard.justInCase":
     "Tiếng Ngân lệch rồi thì hết chơi. Em vẫn để đèn sáng. Lỡ hai bạn đó quay lại.",
   "story.ch7.yard.thatLever":
-    "Cần gạt kia bật đèn cầu thang lên Vòng Dẫn Điện. Hai Đội trưởng Echo đang giữ.",
+    "Cần gạt kia bật đèn cầu thang lên Vòng Dẫn Điện. Hai Echo mạnh nhất đang giữ.",
   "story.ch7.yard.sameTime":
     "Mình với bạn lo vụ này. Hạ hai đứa cùng lúc thì càng tốt.",
   "story.ch7.yard.rightHere": "Mình ở ngay đây. Chứ còn đi đâu được.",

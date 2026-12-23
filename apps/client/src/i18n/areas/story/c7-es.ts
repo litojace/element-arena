@@ -40,7 +40,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.arguing":
     "No paran de discutir desde que el Son se desafinó.",
   "story.ch7.opening.settleThem":
-    "Alguien tiene que subir a ese Anillo y poner paz.",
+    "Alguien tiene que subir al Anillo, allá en lo alto, y poner paz.",
   "story.ch7.opening.acrossTheRoof":
     "El tranvía no anda. Ve por el techo de la cochera. Y cuida tus calcetines.",
   "story.ch7.opening.letGoBestie": "¡Oye! Qué linda amistad. ¡Ahora SUÉLTAME!",
@@ -82,7 +82,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.lastOfSeven":
     "Los Gemelos son la última de las siete notas. Solo suena si van a la vez.",
   "story.ch7.listen.twoShort":
-    "Siete notas para nueve elementos. Faltan dos. …¿Nadie más lo nota?",
+    "Siete notas, pero somos de nueve elementos. Faltan dos. …¿Nadie más lo nota?",
   "story.ch7.listen.lastWord":
     "Y aun con las siete, el Son es una frase a la que le falta la última palabra.",
   "story.ch7.listen.whatWord": "¡¿Y cuál es esa palabra?!",
@@ -157,7 +157,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.yard.justInCase":
     "Desde que falla el Son, ya no juegan. Yo dejo la luz prendida. Por si vuelven.",
   "story.ch7.yard.thatLever":
-    "Esa palanca enciende la escalera al Anillo. La tienen dos Capitanes Eco.",
+    "Esa palanca enciende la escalera al Anillo. La tienen los dos Ecos más fuertes.",
   "story.ch7.yard.sameTime":
     "Tú y yo. Y si los tumbamos al mismo tiempo, mejor.",
   "story.ch7.yard.rightHere": "Yo me quedo justo aquí. Obviamente.",
