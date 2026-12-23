@@ -41,7 +41,7 @@ entrance, finale or frame already shows.
 | Trailblazer     | Level 20    | Rare      | A trail with pawprints, between stakes hung with little flags                                      | `trailblazer.ts`   |
 | Astral          | Level 45    | Legendary | A star-gazer's brass sphere: two crossing hoops, a star riding each, over a turning dial           | `astral.ts`        |
 | Solar           | Level 80    | Mythical  | A great sun of beaten gold, three baby suns riding round it                                        | `solar.ts`         |
-| Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars on a sled                                            | `season-aurora.ts` |
+| Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars each on a sled, across from each other               | `season-aurora.ts` |
 | Ember Festival  | Season      | Epic      | A paper festival dragon that wiggles as it dances                                                  | `season-ember.ts`  |
 | Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                           | `season-tide.ts`   |
 | Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                        | `season-astral.ts` |
@@ -84,8 +84,8 @@ Lobby, the Wardrobe, the Shop and its cards.
   piece that passes the fighter's side changes layer, side and shading there:
   let each come from nothing, never all at once. The test follows every change
   down to the moment it happens in (`flips`, `tests/unit/aura-picture.ts`).
-- **Richer with rarity.** An aura carries its own richness: the shared rarity
-  flourish (`tier-fx.ts`) is not laid over it.
+- **Richer with rarity.** An aura carries its own richness: nothing shared is laid
+  over it.
 - **Low** keeps the object and drops the extras (`lavish`). **Reduce motion**
   holds the clock at 0: the whole thing, still.
 

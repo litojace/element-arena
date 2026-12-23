@@ -29,10 +29,10 @@ const PAPER = {
 };
 const EYE = { white: 0xffffff, black: 0x3a1a10 };
 const R = 52;
-/** Its body behind the head: how many balls, and how far apart round the
- *  ring. */
-const LINKS = 11,
-  STEP = 0.27;
+/** Its body behind the head: how many balls, and how far apart round the ring.
+ *  Three fifths of the ring in all, so some of it is always in sight. */
+const LINKS = 14,
+  STEP = 0.255;
 
 interface Link {
   g: G;

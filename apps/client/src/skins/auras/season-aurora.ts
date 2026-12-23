@@ -23,8 +23,9 @@ import { still } from "./still-part";
 import { turning, type Sheet } from "./turning-part";
 
 /**
- * Aurora Trails (Epic, a season's): two little stars ride a sled round a snowy
- * trail between the pines, their scarf in the northern lights' colors flying
+ * Aurora Trails (Epic, a season's): two little stars sled round a snowy trail
+ * between the pines, each on its own sled and across the ring from the other,
+ * so one is always in sight. Their scarves in the northern lights' colors fly
  * out behind.
  */
 const SNOW = {
@@ -35,7 +36,7 @@ const SNOW = {
 };
 const PINE = { ink: 0x17443f, dark: 0x2b7a68, base: 0x43a586, snow: 0xf4fbff };
 const TRUNK = 0x5b2f1c;
-/** The sled's blue paint: the gold stars stand out on it. */
+/** The sleds' blue paint: the gold stars stand out on it. */
 const PAINT = {
   ink: 0x1c3a63,
   shade: 0x2f74b5,
@@ -48,9 +49,9 @@ const FACE = 0x4a2a12;
 /** The trail's middle line. */
 const R = 49;
 
-/** The trail: packed snow with its edges drifted up, and the sled's tracks. */
+/** The trail: packed snow with its edges drifted up, and the sleds' tracks. */
 function snow(finer: number): Sheet[] {
-  const n = 25 * finer,
+  const n = 24 * finer,
     round = (r: number, wave: number, turns = 7): Pt[] =>
       line((a) => cutAt(a, r + wave * Math.sin(turns * a)), 0, TAU, n);
   return [
@@ -119,80 +120,70 @@ const pines = still((g, s) => {
   }
 });
 
-/** The sled, `u` the way it goes, its runners on the snow. */
+/** A sled, `u` the way it goes, its runners on the snow. */
 const SEAT = slab(
     [
-      [-14.4, 3],
-      [12.4, 3],
-      [12.4, 6],
-      [-14.4, 6],
+      [-9.4, 3],
+      [8.4, 3],
+      [8.4, 6],
+      [-9.4, 6],
     ],
     6,
   ),
   /** The runners, curled up in front. */
-  RUNNERS = [-1, 1].map((side): Corner3[] => [
-    [-16, side * 4.2, 1],
-    [12, side * 4.2, 1],
-    [17.4, side * 4.2, 6],
+  RUNNERS = [-1, 1].map((side): [Corner3, Corner3, Corner3] => [
+    [-11, side * 4.2, 1],
+    [8, side * 4.2, 1],
+    [11.4, side * 4.2, 4.6],
   ]),
-  /** Where the two stars sit, the one behind first: far enough apart that
-   *  neither covers the other as they pass by. */
-  RIDERS: Corner3[] = [
-    [-9.4, 0, 12.6],
-    [7.8, 0, 12.6],
-  ];
+  /** Where its star sits. */
+  RIDER: Corner3 = [-1, 0, 13.4];
 const sled = posed((g, s, a, k) => {
   const on = standAt(s, a, k, { short: 0.56, wide: 1.1 });
-  for (const [wide, color] of [
-    [2.6, PAINT.ink],
-    [1.2, STAR.shade],
+  for (const [wide, past, color] of [
+    [3.2, 1.3, PAINT.ink],
+    [1.3, 0.3, STAR.shade],
   ])
-    for (const runner of RUNNERS)
-      for (const n of [1, 2])
-        bar(
-          g,
-          on.at(runner[n - 1]),
-          on.at(runner[n]),
-          [wide * k, wide * k],
-          color,
-          0.8 * k,
-        );
+    for (const [[back, side, low], bend, tip] of RUNNERS) {
+      const w = [wide * k, wide * k] as const;
+      bar(g, on.at([back - past, side, low]), on.at(bend), w, color, past * k);
+      bar(g, on.at(bend), on.at(tip), w, color, past * k);
+    }
   solidInk(g, on, SEAT, PAINT.ink, 1.4 * k);
   solidFaces(g, on, SEAT, PAINT);
-  // Both face the camera a little; the one in front is nearer when they come.
-  const riders = Math.cos(a) < 0 ? [...RIDERS].reverse() : RIDERS;
-  for (const at of riders) {
-    const p = on.at(at),
-      seen = 0.8 + Math.cos(a),
-      way = -Math.sin(a) * 1.4;
-    plumpStar(g, p, 6.9 * k, STAR);
-    for (const side of [-1, 1])
-      mark(
-        g,
-        { x: p.x + (way + side * 1.7) * k, y: p.y + 0.5 * k },
-        0.85 * k,
-        FACE,
-        seen,
-        1.15 * k,
-      );
-  }
+  // It faces the camera a little.
+  const p = on.at(RIDER),
+    seen = 0.8 + Math.cos(a),
+    way = -Math.sin(a) * 1.6;
+  plumpStar(g, p, 8 * k, STAR);
+  for (const side of [-1, 1])
+    mark(
+      g,
+      { x: p.x + (way + side * 2) * k, y: p.y + 0.6 * k },
+      1 * k,
+      FACE,
+      seen,
+      1.35 * k,
+    );
 });
-/** The scarf that flies from the necks of the riders at `from`, `a` where
- *  round the ring that is. */
+/** The scarf that flies from the neck of the rider at `from`, `a` where round
+ *  the ring that is. */
 function scarf(g: G, s: AuraStage, from: Pt, a: number, k: number) {
-  const STEPS = 5,
+  const STEPS = 4,
     at = (n: number, side: number): Pt => {
       const t = n / STEPS,
         wave = swing(s, 1500, -t * 0.9) * 2.4 * t,
-        b = a - 0.12 - t * 0.52,
-        up = (11 + wave + 2.5 * t) * k;
+        b = a - 0.08 - t * 0.42,
+        up = (11 + wave + 2.5 * t) * k,
+        // It lies flat on the air, so its width shows from every side.
+        across = side * 2.7 * k * (1 - 0.35 * t);
       return {
-        x: from.x + (Math.cos(b) - Math.cos(a)) * R,
+        x: from.x + (Math.cos(b) - Math.cos(a)) * R + across * Math.cos(b),
         y:
           from.y +
           (Math.sin(b) - Math.sin(a)) * R * LEAST_FLAT -
           up +
-          side * 2.7 * k * (1 - 0.35 * t),
+          across * Math.sin(b),
       };
     },
     edge = (side: number) =>
@@ -207,8 +198,11 @@ export function drawSeasonAurora(s: AuraStage) {
   pines(s.back, s);
   bank(s.back, s);
   trail(s.back, s, turn);
-  const a = turn + 1.1,
-    { g, p, k } = ride(s, a, R, 1.5, [0.9, 1.12]);
-  scarf(g, s, p, a, k);
-  sled(g, s, p, a, k);
+  // The one farther back first.
+  const riders = [turn + 1.1, turn + 1.1 + Math.PI];
+  for (const a of riders.sort((p, q) => nearness(p) - nearness(q))) {
+    const { g, p, k } = ride(s, a, R, 1.5, [0.9, 1.12]);
+    scarf(g, s, p, a, k);
+    sled(g, s, p, a, k);
+  }
 }

@@ -41,7 +41,7 @@ interface DrawnAura {
 }
 /**
  * The Shop's auras, a drawing each (docs/shop-auras.md). Each carries its
- * rarity's richness itself: no shared flourish goes on top (tier-fx.ts).
+ * rarity's richness itself: nothing shared goes on top.
  */
 export const SHOP_AURAS: Record<string, DrawnAura> = {
   "candy-aura": { draw: drawSprinkle, card: { side: 64, up: 38, down: 29 } },
@@ -98,7 +98,7 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
 };
 /**
  * Every aura with a drawing of its own. Each carries its rarity's richness
- * itself: no shared flourish goes on top (tier-fx.ts).
+ * itself: nothing shared goes on top.
  */
 export const AURAS: Record<string, DrawnAura> = {
   ...SHOP_AURAS,
