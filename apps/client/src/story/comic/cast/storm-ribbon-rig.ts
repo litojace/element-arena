@@ -10,7 +10,8 @@ import type Phaser from "phaser";
 import type { Mood } from "../../../creature-design";
 import { RIBBON_COLORS } from "../../keepers/storm-twins-fx";
 import type { ComicRig, RigMaker } from "./guest";
-import { paintFraying, type RibbonPoint } from "./storm-ribbon-fray";
+import { paintFraying } from "./storm-ribbon-fray";
+import { paintBand, type RibbonPoint } from "./storm-ribbon-stroke";
 
 /** Half its length, rig units: its cell holds it with its light. A panel
  *  draws it as wide as its twins stand apart (PanelSpot.width). */
@@ -19,6 +20,9 @@ const POINTS = 40;
 /** How low a slack ribbon hangs, and how far a taut one trembles. */
 const SLACK = 46;
 const TREMBLE = 1.6;
+/** Half a whole ribbon's thickness, and the dark edge round it. */
+const HELD = 2.5;
+const EDGE = 2;
 
 /**
  * Its line, end to end, at `time` (s): hung by `slack` (0 taut, 1 loose),
@@ -70,11 +74,6 @@ function paintRibbon(
 ) {
   const strained = mood === "focus";
   const line = ribbonLine(mood === "happy" ? 1 : 0, time, wide);
-  const middle = POINTS / 2;
-  const halves = [
-    { part: line.slice(0, middle + 1), color: RIBBON_COLORS.fizz },
-    { part: line.slice(middle), color: RIBBON_COLORS.crackle },
-  ];
   g.clear();
   // Its light: wide and soft first, so it fades out toward its edge.
   if (light > 0)
@@ -87,14 +86,8 @@ function paintRibbon(
           part,
           false,
         );
-  if (strained) {
-    paintFraying(g, line, light, time);
-    return;
-  }
-  g.lineStyle(9, RIBBON_COLORS.ink, 1).strokePoints(line, false);
-  for (const { part, color } of halves)
-    g.lineStyle(5, color, 1).strokePoints(part, false);
-  g.lineStyle(1.8, 0xffffff, 0.35 + 0.65 * light).strokePoints(line, false);
+  if (strained) paintFraying(g, line, light, time);
+  else paintBand(g, line, { half: () => HELD, edge: EDGE, light });
 }
 
 export const makeRibbon: RigMaker = (scene, depth): ComicRig => {

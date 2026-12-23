@@ -7,11 +7,7 @@
  */
 import type Phaser from "phaser";
 import { RIBBON_COLORS } from "../../keepers/storm-twins-fx";
-
-export interface RibbonPoint {
-  x: number;
-  y: number;
-}
+import { paintBand, taper, type RibbonPoint } from "./storm-ribbon-stroke";
 
 /** How long a thread takes to spring loose and settle again, s. */
 const SPRINGS = 1.9;
@@ -96,59 +92,6 @@ export function threadPath(
   return path;
 }
 
-/**
- * A stroke along `path`, `half(s)` thick each side at `s` (0 to 1): short
- * lines with a round joint between them and round ends, so no seam shows.
- */
-function taper(
-  g: Phaser.GameObjects.Graphics,
-  path: readonly RibbonPoint[],
-  half: (s: number) => number,
-  color: number,
-) {
-  const last = path.length - 1;
-  g.fillStyle(color, 1);
-  for (let i = 0; i < last; i++) {
-    const a = path[i],
-      b = path[i + 1];
-    g.lineStyle(2 * half((i + 0.5) / last), color, 1);
-    g.lineBetween(a.x, a.y, b.x, b.y);
-    g.fillCircle(a.x, a.y, half(i / last));
-  }
-  g.fillCircle(path[last].x, path[last].y, half(1));
-}
-
-/** `color` turned toward white by `k`: opaque, so its joints don't show. */
-const whitened = (color: number, k: number) =>
-  [16, 8, 0].reduce((sum, shift) => {
-    const part = (color >> shift) & 255;
-    return sum + (Math.round(part + (255 - part) * k) << shift);
-  }, 0);
-
-/** The narrow ribbon itself: its dark edge, its two halves, its light. */
-function body(
-  g: Phaser.GameObjects.Graphics,
-  line: readonly RibbonPoint[],
-  light: number,
-) {
-  const middle = (line.length - 1) / 2;
-  const halves = [
-    { part: line.slice(0, middle + 1), from: 0, color: RIBBON_COLORS.fizz },
-    { part: line.slice(middle), from: 0.5, color: RIBBON_COLORS.crackle },
-  ];
-  taper(g, line, (s) => strainAt(s) + EDGE, RIBBON_COLORS.ink);
-  for (const { part, from, color } of halves)
-    taper(g, part, (s) => strainAt(from + s / 2), color);
-  // White-hot along its middle.
-  for (const { part, from, color } of halves)
-    taper(
-      g,
-      part,
-      (s) => strainAt(from + s / 2) * 0.36,
-      whitened(color, 0.35 + 0.65 * light),
-    );
-}
-
 /** A loose stroke: its path, half its thickness along it, whose half it is. */
 interface Stroke {
   path: readonly RibbonPoint[];
@@ -204,6 +147,6 @@ export function paintFraying(
       (s) => half(s) + THREAD_EDGE * Math.min(1, half(s) * 2),
       RIBBON_COLORS.ink,
     );
-  body(g, line, light);
+  paintBand(g, line, { half: strainAt, edge: EDGE, light });
   for (const { path, half, color } of strokes) taper(g, path, half, color);
 }

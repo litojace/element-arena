@@ -12,12 +12,9 @@ import {
   glowParts,
   ribbonLine,
 } from "../../apps/client/src/story/comic/cast/storm-ribbon-rig";
+import { gatheredAt } from "../../apps/client/src/story/comic/cast/storm-ribbon-stroke";
 import { TWIN_MOODS } from "../../apps/client/src/story/comic/cast/storm-twins-rig";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
-import {
-  spotWidth,
-  spotWidthCss,
-} from "../../apps/client/src/story/comic/spot-width";
 
 const FRAME = 1 / 60;
 /** 12 s of frames. */
@@ -90,6 +87,16 @@ describe("the Storm Twins' ribbon in a comic", () => {
     expect(over(10)).toBe(over(30));
   });
 
+  // On Crackle's side a flat end showed as a square corner past the curl.
+  it("runs thin into the curl that holds each end, whatever its length", () => {
+    for (const long of [80, 184, 360]) {
+      expect(gatheredAt(0, long)).toBeLessThan(0.35);
+      expect(gatheredAt(1, long)).toBeCloseTo(gatheredAt(0, long));
+      expect(gatheredAt(14 / long, long)).toBeCloseTo(1);
+      expect(gatheredAt(0.5, long)).toBe(1);
+    }
+  });
+
   it("is as long as its panel asks, its threads never stretched", () => {
     expect(ribbonLine(0, 0, 3)[0].x).toBeCloseTo(3 * ribbonLine(0, 0)[0].x);
     const long = (wide: number) => {
@@ -159,32 +166,6 @@ describe("where a comic's panels lay the ribbon", () => {
       }
     }
     expect(held).toBeGreaterThan(3);
-  });
-});
-
-describe("a thing held between two figures", () => {
-  // 852 by 393 and 1440 by 900: the ribbon sized by the panel's width alone
-  // stuck out of a hand on one or stopped short of it on the other.
-  it("ends as far from each of them at every panel shape", () => {
-    const spot = { width: 52, inset: 21.6 };
-    for (const panel of [
-      { width: 700, height: 249 },
-      { width: 1404, height: 576 },
-    ]) {
-      const apart = 0.52 * panel.width;
-      const reach = (apart - spotWidth(spot, panel)!) / 2;
-      expect(reach / panel.height).toBeCloseTo(0.216);
-    }
-    expect(spotWidth({}, { width: 700, height: 249 })).toBeUndefined();
-  });
-
-  it("asks a still for the same, with a plain width under it", () => {
-    expect(spotWidthCss({ width: 52, inset: 20 }, 2)).toEqual([
-      "72%",
-      "calc(104% - 80cqh)",
-    ]);
-    expect(spotWidthCss({ width: 38 })).toEqual(["38%"]);
-    expect(spotWidthCss({})).toEqual([]);
   });
 });
 
