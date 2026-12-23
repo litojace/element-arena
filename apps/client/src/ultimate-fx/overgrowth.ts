@@ -5,6 +5,7 @@ import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
 import { clamp01, pop } from "../skins/fx-timing";
+import { StillDrawings } from "../still-drawings";
 import {
   SQ,
   floorArc,
@@ -32,6 +33,9 @@ const LIT = 0xa8e07a;
 const INK = 0x16301d;
 const CORAL = 0xff7d68;
 const LIME = 0xe2ffa6;
+
+/** The hedge's clumps, two sizes of it, and the flowers' heads. */
+const stills = new StillDrawings<string>(180);
 
 /** Where a plant stands: angle, share of the way out, and its own number. */
 interface Spot {
@@ -82,17 +86,21 @@ function blade(
   color: number,
   alpha: number,
 ) {
-  g.fillStyle(color, alpha).fillPoints(
-    [
-      { x: at.x - w, y: at.y },
-      { x: at.x - w * 0.7 + lean * 0.3, y: at.y - h * 0.55 },
-      { x: at.x + lean, y: at.y - h },
-      { x: at.x + w * 0.7 + lean * 0.3, y: at.y - h * 0.5 },
-      { x: at.x + w, y: at.y },
-    ],
-    true,
-  );
+  const [a, b, c, d, e] = bladePoints;
+  a.x = at.x - w;
+  a.y = at.y;
+  b.x = at.x - w * 0.7 + lean * 0.3;
+  b.y = at.y - h * 0.55;
+  c.x = at.x + lean;
+  c.y = at.y - h;
+  d.x = at.x + w * 0.7 + lean * 0.3;
+  d.y = at.y - h * 0.5;
+  e.x = at.x + w;
+  e.y = at.y;
+  g.fillStyle(color, alpha).fillPoints(bladePoints, true);
 }
+/** Written over by each blade: hundreds are drawn a frame (fillPoints copies). */
+const bladePoints: Pt[] = Array.from({ length: 5 }, () => ({ x: 0, y: 0 }));
 
 function tuft(g: G, at: Pt, n: number, up: number, sway: number, alpha = 1) {
   const h = (11 + hash(n) * 7) * up,
@@ -142,6 +150,22 @@ function bloom(
     r = (3.5 + 8.5 * open) * up;
   g.lineStyle(4, INK, 0.8 * alpha).lineBetween(at.x, at.y, top.x, top.y);
   g.lineStyle(2.2, LEAF, alpha).lineBetween(at.x, at.y, top.x, top.y);
+  // Between buds that open and flowers that wilt it only sways on its stem.
+  if (up === 1 && (open === 0 || open === 1))
+    stills.put(g, `bloom ${n} ${open}`, top.x, top.y, alpha, (g, alpha) =>
+      flowerHead(g, { x: 0, y: 0 }, n, r, open, alpha),
+    );
+  else flowerHead(g, top, n, r, open, alpha);
+}
+/** The flower itself, `r` wide, its middle at `top`. */
+function flowerHead(
+  g: G,
+  top: Pt,
+  n: number,
+  r: number,
+  open: number,
+  alpha: number,
+) {
   const petals = (grow: number, color: number, dy: number) => {
     g.fillStyle(color, alpha);
     for (let i = 0; i < 6; i++) {
@@ -215,10 +239,34 @@ function hedge(g: G, at: Pt, n: number, size: number, up: number, alpha = 1) {
   });
 }
 /** Its ink edge, laid a step behind so it shows round the hedge only. */
-function hedgeEdge(fx: Fx, at: Pt, size: number, up: number, alpha: number) {
-  fx.stand(at.y - 16)
-    .fillStyle(INK, alpha)
-    .fillEllipse(at.x, at.y - size * 0.7 * up, size * 2.5, size * 2.2 * up, 20);
+function hedgeEdge(g: G, at: Pt, size: number, up: number, alpha: number) {
+  g.fillStyle(INK, alpha).fillEllipse(
+    at.x,
+    at.y - size * 0.7 * up,
+    size * 2.5,
+    size * 2.2 * up,
+    20,
+  );
+}
+
+/** A clump and its ink edge as they stand once they are up: still. */
+function grownHedge(fx: Fx, at: Pt, n: number, size: number, alpha: number) {
+  stills.put(
+    fx.stand(at.y - 16),
+    `edge ${size}`,
+    at.x,
+    at.y,
+    alpha,
+    (g, alpha) => hedgeEdge(g, { x: 0, y: 0 }, size, LOW, alpha),
+  );
+  stills.put(
+    fx.stand(at.y),
+    `hedge ${n} ${size}`,
+    at.x,
+    at.y,
+    alpha,
+    (g, alpha) => hedge(g, { x: 0, y: 0 }, n, size, LOW, alpha),
+  );
 }
 
 /** How the garden stands this moment. */
@@ -280,10 +328,18 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
       sway = Math.sin(s.now / 420 + p.n * 1.7 + foot.x / 60) * 2.4;
     if (p.kind === "tuft") tuft(g, foot, p.n, up, sway, alpha);
     else if (p.kind === "fern") fern(g, foot, p.n, up, sway, alpha);
+    else if (p.kind === "hedge" && up === 1)
+      grownHedge(fx, foot, p.n, size, alpha);
     else if (p.kind === "hedge") {
       // Small, a clump is a small bush, not a big one pressed flat.
       const wide = Math.min(1, 0.3 + 0.7 * up);
-      hedgeEdge(fx, foot, size * wide, (up / wide) * LOW, alpha);
+      hedgeEdge(
+        fx.stand(foot.y - 16),
+        foot,
+        size * wide,
+        (up / wide) * LOW,
+        alpha,
+      );
       hedge(g, foot, p.n, size * wide, (up / wide) * LOW, alpha);
     } else {
       const turn = p.n / BLOOMS,

@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
+import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
+import {
+  TransformMatrix,
+  phaserLib,
+  pipeline as phaserPipeline,
+} from "./phaser-pipeline";
 
 /** Just enough of Phaser for the renderer: a 2D affine matrix and tints. */
 class Matrix {
@@ -485,7 +491,7 @@ describe("rendering", () => {
       }
   });
 
-  it("draws ellipses with the same commands as Phaser's fillEllipse", () => {
+  it("fills an ellipse as one command, with the corners of Phaser's path", () => {
     installGraphicsRenderer(Phaser);
     const g = { commandBuffer: [] as number[] };
     Phaser.GameObjects.Graphics.prototype.fillEllipse.call(
@@ -494,17 +500,27 @@ describe("rendering", () => {
       20,
       40,
       20,
-      4,
+      7,
     );
-    // Phaser: getPoints(4) round the ellipse, then fillPoints(points, true).
-    const c = (a: number) => Math.cos(a),
-      s = (a: number) => Math.sin(a);
-    const expected = [1, 5, 30, 20];
-    for (let i = 1; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2;
-      expected.push(4, 10 + 20 * c(a), 20 + 10 * s(a));
-    }
-    expected.push(4, 30, 20, 8);
-    expect(g.commandBuffer).toEqual(expected);
+    expect(g.commandBuffer).toHaveLength(6);
+    const drawn = phaserPipeline(),
+      view = new TransformMatrix(2.5, 0.3, -0.2, 2.4, -40, 12.5);
+    commandDrawer(phaserLib)(g.commandBuffer, drawn.p, view, 1);
+    // Phaser: getPoints(7) round the ellipse, then fillPoints(points, true).
+    const corner = (i: number) => {
+      const a = (i / 7) * Math.PI * 2,
+        x = 10 + 20 * Math.cos(a),
+        y = 20 + 10 * Math.sin(a);
+      return [x * 2.5 - y * 0.2 - 40, x * 0.3 + y * 2.4 + 12.5];
+    };
+    const expected = [1, 2, 3, 4, 5].flatMap((i) =>
+      [0, i, i + 1].flatMap(corner),
+    );
+    const f32 = (drawn.p as any).vertexViewF32,
+      count = (drawn.p as any).vertexCount;
+    expect(count).toBe(15);
+    expected.forEach((v, i) =>
+      expect(f32[Math.floor(i / 2) * 7 + (i % 2)]).toBeCloseTo(v, 3),
+    );
   });
 });

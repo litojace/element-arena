@@ -5,7 +5,9 @@ import { convexPath } from "./convex-path";
 import { PathPoints, STRIDE } from "./path-points";
 import { meshOf, writeMesh } from "./stills";
 import {
+  fillBand,
   fillCut,
+  fillEllipse,
   fillFan,
   fillRect,
   fillTriangle,
@@ -49,8 +51,10 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
     let begun = false;
     let pathOpen = true;
     points.clear();
+    let moved = true;
     const shapeMatrix = () => {
-      calcMatrix.multiply(currentMatrix, pipeline.calcMatrix);
+      if (moved) calcMatrix.multiply(currentMatrix, pipeline.calcMatrix);
+      moved = false;
       return pipeline.calcMatrix;
     };
     for (let i = 0; i < commands.length; i++) {
@@ -207,10 +211,39 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
           const mesh = meshOf(commands[++i]),
             x = commands[++i],
             y = commands[++i],
+            wider = commands[++i],
+            higher = commands[++i],
             share = commands[++i] * alpha;
-          if (mesh) writeMesh(pipeline, mesh, x, y, share, shapeMatrix());
+          if (mesh)
+            writeMesh(
+              pipeline,
+              mesh,
+              x,
+              y,
+              wider,
+              higher,
+              share,
+              shapeMatrix(),
+            );
           break;
         }
+        case COMMAND.FILL_BAND: {
+          const stations = commands[++i];
+          fillBand(pipeline, commands, i + 1, stations, shapeMatrix());
+          i += stations * 4;
+          break;
+        }
+        case COMMAND.FILL_ELLIPSE:
+          fillEllipse(
+            pipeline,
+            commands[++i],
+            commands[++i],
+            commands[++i],
+            commands[++i],
+            commands[++i],
+            shapeMatrix(),
+          );
+          break;
         case COMMAND.LINE_TO:
           if (begun) points.add(commands[++i], commands[++i], lineWidth);
           else {
@@ -227,17 +260,21 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
           break;
         case COMMAND.RESTORE:
           currentMatrix.copyFromArray(matrixStack.pop()!);
+          moved = true;
           unitScale = matrixScale(calcMatrix, currentMatrix);
           break;
         case COMMAND.TRANSLATE:
           currentMatrix.translate(commands[++i], commands[++i]);
+          moved = true;
           break;
         case COMMAND.SCALE:
           currentMatrix.scale(commands[++i], commands[++i]);
+          moved = true;
           unitScale = matrixScale(calcMatrix, currentMatrix);
           break;
         case COMMAND.ROTATE:
           currentMatrix.rotate(commands[++i]);
+          moved = true;
           break;
       }
     }

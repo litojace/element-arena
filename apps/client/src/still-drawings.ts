@@ -1,5 +1,5 @@
 import { COMMAND } from "./graphics-list/commands";
-import { cutStill, stillsDrawn, type Still } from "./graphics-list/stills";
+import { cutStill, ownList, type Still } from "./graphics-list/stills";
 import type { G } from "./fx-kits";
 
 /**
@@ -25,16 +25,20 @@ export class StillDrawings<Name> {
     y: number,
     alpha: number,
     draw: (g: G, alpha: number) => void,
+    /** How much wider and higher than it is drawn (its lines too). */
+    wider = 1,
+    higher = 1,
   ) {
     if (alpha <= 0) return;
-    if (!stillsDrawn() || g.scene.sys.game.renderer.type !== WEBGL) {
+    const list = ownList(g);
+    if (!list) {
       g.save();
       g.translateCanvas(x, y);
+      g.scaleCanvas(wider, higher);
       draw(g, alpha);
       g.restore();
       return;
     }
-    const list = (g as unknown as { commandBuffer: number[] }).commandBuffer;
     let still = this.kept.get(name);
     if (!still) {
       // It draws into the layer; what it wrote there is taken out again.
@@ -45,8 +49,6 @@ export class StillDrawings<Name> {
         this.kept.delete(this.kept.keys().next().value as Name);
       this.kept.set(name, still);
     }
-    list.push(COMMAND.STILL, still.id, x, y, alpha);
+    list.push(COMMAND.STILL, still.id, x, y, wider, higher, alpha);
   }
 }
-/** Phaser.WEBGL: Phaser itself loads later (phaser-runtime.ts). */
-const WEBGL = 2;

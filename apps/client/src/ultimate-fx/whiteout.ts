@@ -3,7 +3,9 @@ import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type G } from "../fx-kits";
+import { BandShape } from "../band-shape";
 import { clamp01, pop } from "../skins/fx-timing";
+import { StillDrawings } from "../still-drawings";
 import { clearOfFighters } from "./fighter-spots";
 import { hold, type Moment } from "./held";
 import { SQ, floorRing, landingOf, leaf, onRing, type Pt } from "./solids";
@@ -28,36 +30,52 @@ const DEEP = 0x35608f;
 /** Seconds it takes to melt. */
 const MELTS = 0.8;
 
+/** Its drifts and flowers once they are up: two storms of them. */
+const stills = new StillDrawings<string>(90);
+const HERE: Pt = { x: 0, y: 0 };
+
+const DRIFT_STEPS = 12;
+const body = new BandShape(DRIFT_STEPS + 1),
+  back = new BandShape(DRIFT_STEPS + 1);
 /** One lump of snow, piled by a wind from the left: long lee, steep front. */
 function drift(g: G, foot: Pt, w: number, h: number, alpha: number) {
   if (h < 1 || alpha <= 0) return;
-  const top = (k: number) => Math.sin(Math.PI * k ** 1.35) ** 0.8,
-    line = (from: number, to: number, high: number, lower = 0) =>
-      Array.from({ length: 13 }, (_, i) => {
-        const k = from + ((to - from) * i) / 12;
-        return {
-          x: foot.x + (k - 0.5) * w,
-          y: foot.y - top(k) * high + lower,
-        };
-      }),
-    belly = Array.from({ length: 9 }, (_, i) => {
-      const a = (i / 8) * Math.PI;
-      return {
-        x: foot.x + (Math.cos(a) * w) / 2,
-        // Flat on the floor until it has piled up.
-        y: foot.y + Math.sin(a) * w * 0.13 * Math.min(1, h / 9),
-      };
-    });
-  g.fillStyle(DEEP, 0.55 * alpha).fillPoints(
-    [...line(0, 1, h + 1.8), ...belly.map((p) => ({ x: p.x, y: p.y + 1.6 }))],
-    true,
-  );
-  g.fillStyle(SHADE, alpha).fillPoints([...line(0, 1, h), ...belly], true);
+  const crest = (k: number) => Math.sin(Math.PI * k ** 1.35) ** 0.8,
+    at = (k: number) => foot.x + (k - 0.5) * w,
+    // Flat on the floor until it has piled up.
+    deep = w * 0.13 * Math.min(1, h / 9),
+    fillBody = (higher: number, lower: number) => {
+      for (let i = 0; i <= DRIFT_STEPS; i++) {
+        const k = i / DRIFT_STEPS,
+          a = k * Math.PI;
+        body.set(
+          i,
+          at(k),
+          foot.y - crest(k) * (h + higher),
+          foot.x - (Math.cos(a) * w) / 2,
+          foot.y + Math.sin(a) * deep + lower,
+        );
+      }
+      body.fill(g);
+    };
+  g.fillStyle(DEEP, 0.55 * alpha);
+  fillBody(1.8, 1.6);
+  g.fillStyle(SHADE, alpha);
+  fillBody(0, 0);
   // Its sunlit back, up to the crest.
-  g.fillStyle(SNOW, alpha).fillPoints(
-    [...line(0.02, 0.8, h), ...line(0.02, 0.72, h * 0.38).reverse()],
-    true,
-  );
+  for (let i = 0; i <= DRIFT_STEPS; i++) {
+    const over = 0.02 + (0.78 * i) / DRIFT_STEPS,
+      under = 0.02 + (0.7 * i) / DRIFT_STEPS;
+    back.set(
+      i,
+      at(over),
+      foot.y - crest(over) * h,
+      at(under),
+      foot.y - crest(under) * h * 0.38,
+    );
+  }
+  g.fillStyle(SNOW, alpha);
+  back.fill(g);
 }
 
 /** An ice flower: a fan of crystal blades, lit left and shaded right. */
@@ -100,6 +118,45 @@ function iceFlower(g: G, foot: Pt, size: number, seed: number, color: number) {
   }
 }
 
+/** An ice flower, `grown` once it stands as it will: still from then on. */
+function flower(
+  g: G,
+  foot: Pt,
+  size: number,
+  seed: number,
+  color: number,
+  grown: boolean,
+) {
+  if (!grown) return iceFlower(g, foot, size, seed, color);
+  stills.put(g, `flower ${size} ${seed} ${color}`, foot.x, foot.y, 1, (g) =>
+    iceFlower(g, HERE, size, seed, color),
+  );
+}
+
+/** How many points its rim has, and how ragged each is for this storm. */
+const RIM = 96;
+const rims = new Map<number, Float64Array>();
+/** Tongues of snow the wind has drawn out, of no even size: how deep each. */
+function rimOf(id: number) {
+  let rim = rims.get(id);
+  if (!rim) {
+    rim = Float64Array.from({ length: RIM + 1 }, (_, i) => {
+      const a = (i / RIM) * TAU;
+      return (
+        0.13 +
+        0.09 * (0.5 + 0.5 * Math.cos(a)) +
+        0.05 * Math.sin(a * 5 + id) +
+        0.04 * Math.sin(a * 11 + id * 2.3)
+      );
+    });
+    // A few storms at once: the oldest goes.
+    if (rims.size >= 8) rims.delete(rims.keys().next().value!);
+    rims.set(id, rim);
+  }
+  return rim;
+}
+const snow = new BandShape(RIM + 1);
+
 /**
  * The snow lying on the floor: blown in from the edge, deepest on the far
  * side, its rim ragged. The middle is swept clear by the wind, so whoever
@@ -109,27 +166,28 @@ function lying(fx: Fx, z: Zone, cover: number) {
   if (cover <= 0.01) return;
   const g = fx.ground,
     r = z.radius * 0.97,
-    n = 96,
-    ring = (share: (a: number) => number, lower = 0) =>
-      Array.from({ length: n + 1 }, (_, i) => {
-        const a = (i / n) * TAU,
-          p = onRing(z.x, z.y, r * share(a), a);
-        return { x: p.x, y: p.y + lower };
-      }),
-    // Tongues the wind has drawn out, of no even size.
-    deep = (a: number) =>
-      0.13 +
-      0.09 * (0.5 + 0.5 * Math.cos(a)) +
-      0.05 * Math.sin(a * 5 + z.id) +
-      0.04 * Math.sin(a * 11 + z.id * 2.3),
-    snow = (more: number, lower: number) => [
-      ...ring(() => 1),
-      ...ring((a) => 1 - (deep(a) + more) * cover, lower).reverse(),
-    ];
+    rim = rimOf(z.id),
+    fillSnow = (more: number, lower: number) => {
+      for (let i = 0; i <= RIM; i++) {
+        const a = (i / RIM) * TAU,
+          out = onRing(z.x, z.y, r, a),
+          in_ = onRing(z.x, z.y, r * (1 - (rim[i] + more) * cover), a);
+        snow.set(i, out.x, out.y, in_.x, in_.y + lower);
+      }
+      snow.fill(g);
+    };
   g.fillStyle(DEEP, 0.34 * cover).fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 64);
-  g.fillStyle(SHADE, 0.8 * cover).fillPoints(snow(0.025, 2), true);
-  g.fillStyle(SNOW, 0.9 * cover).fillPoints(snow(0, 0), true);
+  g.fillStyle(SHADE, 0.8 * cover);
+  fillSnow(0.025, 2);
+  g.fillStyle(SNOW, 0.9 * cover);
+  fillSnow(0, 0);
 }
+
+/** A ribbon's own shape, fine and coarse. */
+const FINE = 18,
+  COARSE = 12;
+const fine = new BandShape(FINE + 1),
+  coarse = new BandShape(COARSE + 1);
 
 /**
  * One ribbon of driven snow from `tail`: slightly slanted, never straight, its
@@ -144,11 +202,10 @@ function ribbon(
   seed: number,
   alpha: number,
 ) {
-  const n = fx.lavish ? 18 : 12,
+  const n = fx.lavish ? FINE : COARSE,
+    shape = fx.lavish ? fine : coarse,
     curl = 2.6 + 1.5 * hash(seed + 1),
-    slant = 0.12 + 0.14 * hash(seed + 2),
-    upper: Pt[] = [],
-    lower: Pt[] = [];
+    slant = 0.12 + 0.14 * hash(seed + 2);
   let { x, y } = tail,
     seen = 0;
   for (let i = 0; i <= n; i++) {
@@ -164,25 +221,22 @@ function ribbon(
         clamp01((0.95 - off) / 0.12) *
         (0.12 + 0.88 * clearOfFighters(fx.fighters(), x, y));
     seen = Math.max(seen, half);
-    upper.push({
-      x: x + Math.sin(heading) * half,
-      y: y - Math.cos(heading) * half,
-    });
-    lower.push({
-      x: x - Math.sin(heading) * half,
-      y: y + Math.cos(heading) * half,
-    });
+    shape.set(
+      i,
+      x + Math.sin(heading) * half,
+      y - Math.cos(heading) * half,
+      x - Math.sin(heading) * half,
+      y + Math.cos(heading) * half,
+    );
     x += Math.cos(heading) * step;
     y += Math.sin(heading) * step * SQ;
   }
   if (seen < 0.6) return;
-  const shape = [...upper, ...lower.reverse()],
-    g = fx.ground;
-  g.fillStyle(SHADE, 0.8 * alpha).fillPoints(
-    shape.map((p) => ({ x: p.x + 1, y: p.y + 2.4 })),
-    true,
-  );
-  g.fillStyle(SNOW, 0.95 * alpha).fillPoints(shape, true);
+  const g = fx.ground;
+  g.fillStyle(SHADE, 0.8 * alpha);
+  shape.fill(g, 1, 2.4);
+  g.fillStyle(SNOW, 0.95 * alpha);
+  shape.fill(g);
 }
 
 /**
@@ -345,7 +399,15 @@ function standing(
       foot = onRing(z.x, z.y, r * (0.93 + 0.04 * hash(i * 3)), a),
       w = ((r * TAU) / 26) * (1.05 + 0.5 * hash(i * 7 + z.id)),
       h = (8 + 15 * lee + 5 * hash(i * 5)) * piled * left;
-    things.push({ foot, draw: (g) => drift(g, foot, w, h, left) });
+    things.push({
+      foot,
+      draw: (g) =>
+        piled === 1 && left === 1
+          ? stills.put(g, `drift ${w} ${h}`, foot.x, foot.y, 1, (g, alpha) =>
+              drift(g, HERE, w, h, alpha),
+            )
+          : drift(g, foot, w, h, left),
+    });
   }
   const flowers = fx.lavish ? 11 : 7;
   for (let i = 0; i < flowers; i++) {
@@ -356,7 +418,8 @@ function standing(
     foot.y += 3;
     things.push({
       foot,
-      draw: (g) => iceFlower(g, foot, size * up * left, i + z.id, z.color),
+      draw: (g) =>
+        flower(g, foot, size * up * left, i + z.id, z.color, up * left === 1),
     });
   }
   // Round the feet of whoever it was aimed at: low, and never over them.
@@ -365,12 +428,13 @@ function standing(
     things.push({
       foot,
       draw: (g) =>
-        iceFlower(
+        flower(
           g,
           foot,
           (15 + 6 * hash(i + z.id)) * pop(frozen) * left,
           i * 3 + z.id,
           z.color,
+          pop(frozen) * left === 1,
         ),
     });
   }

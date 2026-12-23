@@ -1,5 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import type { G } from "../fx-kits";
+import { StillDrawings } from "../still-drawings";
 
 /**
  * A pair of moth's wings, drawn in light: a dark rim with gold spots, the
@@ -59,6 +60,26 @@ export interface WingLook {
   gold: number;
 }
 
+/** The wings' colours, each wing 1 long: a few champions' and the lantern's. */
+const wings = new StillDrawings<string>(24);
+/** One wing inside its rim: dark at the edge, pale at the root. */
+function wingFill(
+  g: G,
+  shape: Pt[],
+  { ink, wing, light }: WingLook,
+  alpha: number,
+) {
+  for (const [color, k] of [
+    [mixColour(wing, ink, 0.35), 1],
+    [wing, 0.86],
+    [mixColour(wing, light, 0.6), 0.5],
+  ])
+    g.fillStyle(color, alpha).fillPoints(
+      shape.map((p) => ({ x: p.x * k, y: p.y * k })),
+      true,
+    );
+}
+
 /**
  * The pair round (x, y), `span` from body to tip. `open`: 0 shut to 1 flat;
  * `flat`: how much the ground's view squashes them (1 in the air).
@@ -75,7 +96,7 @@ export function mothWings(
 ) {
   if (alpha <= 0 || open <= 0) return;
   const deep = mixColour(look.wing, look.ink, 0.35),
-    pale = mixColour(look.wing, look.light, 0.6);
+    own = `${look.wing} ${look.ink} ${look.light}`;
   for (const side of [-1, 1]) {
     const put = (p: Pt, k = 1, from: Pt = { x: 0, y: 0 }): Pt => ({
       x: x + side * open * span * (from.x + (p.x - from.x) * k),
@@ -90,14 +111,15 @@ export function mothWings(
         edge,
         true,
       );
-      g.fillStyle(deep, alpha).fillPoints(edge, true);
-      g.fillStyle(look.wing, alpha).fillPoints(
-        shape.map((p) => put(p, 0.86)),
-        true,
-      );
-      g.fillStyle(pale, alpha).fillPoints(
-        shape.map((p) => put(p, 0.5)),
-        true,
+      wings.put(
+        g,
+        shape === UPPER ? `upper ${own}` : `lower ${own}`,
+        x,
+        y,
+        alpha,
+        (g, alpha) => wingFill(g, shape, look, alpha),
+        side * open * span,
+        span * flat,
       );
       // Light spots along the dark rim, when it is big enough to see them.
       if (span > 80)

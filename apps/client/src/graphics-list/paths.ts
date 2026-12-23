@@ -6,9 +6,9 @@ import { COMMAND } from "./commands";
  * commands with less work: an effect writes thousands of points a frame.
  */
 
-/** cos and sin of each of `n` points round a circle, worked out once per n. */
 const roundTables = new Map<number, Float64Array>();
-function roundTable(n: number) {
+/** cos and sin of each of `n` points round a circle, worked out once per n. */
+export function roundTable(n: number) {
   let table = roundTables.get(n);
   if (!table) {
     table = new Float64Array(n * 2);
@@ -37,7 +37,7 @@ export const ellipsePoints = (width: number, height: number) =>
   );
 
 /**
- * The path of fillEllipse and strokeEllipse: `smoothness` points round the
+ * The path of strokeEllipse: `smoothness` points round the
  * ellipse, closed by a line back to the first, without a new Ellipse and a
  * new point object per point on every call.
  */
