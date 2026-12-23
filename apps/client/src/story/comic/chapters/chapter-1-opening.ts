@@ -232,7 +232,7 @@ export const CHAPTER_1_OPENING: Comic = {
           },
           shake: { at: 300, strength: "strong", fly: true },
           props: [
-            { picture: "vale-hole", spot: { x: 32, bottom: 4, height: 21 } },
+            { picture: "vale-hole", spot: { x: 32, bottom: 5.4, height: 21 } },
           ],
           actors: [
             {
@@ -240,7 +240,7 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "victory",
               at: 0.5,
               on: "its hole's near lip",
-              spot: { x: 32, bottom: 5, height: 52 },
+              spot: { x: 32, bottom: 6.4, height: 52 },
               rise: { at: 300, ms: 300 },
             },
             {

@@ -154,8 +154,8 @@ export const CHAPTER_1_SPROUT: Comic = {
           width: 1,
           ms: 3200,
           camera: {
-            from: { x: 6, y: -2, zoom: 1.3 },
-            to: { x: 5, y: -2, zoom: 1.44 },
+            from: { x: 6, y: -3.2, zoom: 1.3 },
+            to: { x: 5, y: -3.2, zoom: 1.44 },
             ms: 3200,
           },
           actors: [

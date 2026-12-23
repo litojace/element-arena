@@ -3,7 +3,7 @@
  * the fight's dust, in the late sun after it, and at night; and the day it
  * is open again, its seats full (scenery/paint/crowd.ts).
  *
- * The cast stands at 9 to 18, a second row nearer the reader at 2.
+ * The cast stands at 9 to 18, a second row nearer the reader at 4.5.
  */
 import type { Backdrop, Floor } from "./backdrop";
 
