@@ -3,7 +3,9 @@ import {
   standsAt,
   swellOf,
 } from "../../apps/client/src/boss-skills/tidelotl/bubbles";
+import { drawSurfacing } from "../../apps/client/src/boss-skills/tidelotl/surface";
 import { TIDEWYRM } from "../../packages/shared/src/raid";
+import { cast, pictured } from "./boss-skills-stage";
 
 /** A barrage as the server fires it, this far from Tidelotl. */
 function barrage(count: number, far: number) {
@@ -75,4 +77,27 @@ it("each big bubble is whole: the small ones beside it stand behind it", () => {
             expect(standsAt(b, all)).toBeLessThanOrEqual(o.y);
       });
     }
+});
+
+it("the dive's column sinks and thins on Low, and is never cut off at its height", () => {
+  const column = (age: number) =>
+    pictured(true, { boss: "tidewyrm" }, (stage) =>
+      drawSurfacing(stage, {
+        cast: cast("dive", { radius: 110 }),
+        age,
+        landed: 10 - age,
+        kept: {},
+      } as never),
+    ).filter((p) => p.frame.startsWith("column"))[0];
+  const ages = Array.from({ length: 34 }, (_, i) => i / 30),
+    seen = ages.map(column).filter((p) => p && (p.alpha ?? 1) > 0.02),
+    last = seen.at(-1)!;
+  // It stands half a second and more, as it does at High.
+  expect(seen.length / 30).toBeGreaterThan(0.6);
+  expect(last.scaleY! / last.scaleX!).toBeLessThan(0.6);
+  for (let i = 1; i < seen.length; i++)
+    expect(
+      (seen[i - 1].alpha ?? 1) - (seen[i].alpha ?? 1),
+      `frame ${i}`,
+    ).toBeLessThan(0.25);
 });

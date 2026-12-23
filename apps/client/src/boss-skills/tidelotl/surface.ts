@@ -4,7 +4,7 @@
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
-import { clamp, smooth } from "../kit/motion";
+import { clamp, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Throw } from "../kit/thrown";
 import {
@@ -26,8 +26,11 @@ const FOOT = 92;
 /** How long the water stands (s), and the moments its pictures show. */
 const STANDS = 1.1,
   MOMENTS = [0.06, 0.13, 0.22, 0.32, 0.44, 0.56, 0.7, 0.85];
-/** On Low it is over by this share of its life, before its widest pictures. */
-const FEW = { until: 0.44, tall: 0.9 };
+/**
+ * On Low its widest pictures are too much for an old phone: the last one before
+ * them (`opens`) sinks back instead, over the end of its life.
+ */
+const FEW = { opens: 0.43, until: 0.68, over: 0.36, tall: 0.9, sunk: 0.4 };
 
 /** Once it stops following: something large comes up under the water. */
 export function surfaceWarning(stage: Stage, w: RaidWarning) {
@@ -47,15 +50,18 @@ export function drawSurfacing(stage: Stage, hit: Landing<Risen>) {
     dry = onIsland(stage, x, y),
     u = age / STANDS,
     n = MOMENTS.length,
-    { until, tall } = low ? FEW : { until: 1, tall: 1 };
+    until = low ? FEW.until : 1;
   if (u < until) {
-    const i = momentOf(MOMENTS, u),
+    const opened = low ? Math.min(u, FEW.opens) : u,
+      i = momentOf(MOMENTS, opened),
       // Between two pictures it goes on opening, so it never stands still.
-      drift = 1 + (u - MOMENTS[i]) * 0.28,
+      drift = 1 + (opened - MOMENTS[i]) * 0.28,
+      stands = smooth((until - u) / (low ? FEW.over : 0.16)),
       look = {
         scale: (radius / FOOT) * drift,
-        tall,
-        alpha: smooth((until - u) / 0.16) * left,
+        tall: low ? FEW.tall * mix(FEW.sunk, 1, stands) : 1,
+        // It is lower before it is thinner.
+        alpha: (low ? clamp(stands * 1.6) : stands) * left,
       };
     // In two halves: the boss comes up between them.
     stage.put(`column-${i}`, x, y, 0, {
