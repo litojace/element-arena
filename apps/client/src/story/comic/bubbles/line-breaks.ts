@@ -26,7 +26,7 @@ const LEANS_BACK: Record<string, RegExp> = {
 };
 /** and those that lean on the one after (この子, 那个). */
 const LEANS_ON: Record<string, RegExp> = {
-  ja: /[こそあど]の$/u,
+  ja: /(?:[こそあど]の|もう)$/u,
   "zh-Hans": /[这那哪][个只]?$/u,
 };
 
@@ -38,6 +38,22 @@ const COUNTED = /^(?:\p{Script=Han}|[一二三四五六七八九十百千万]+)$
  *  from the words they end (王室有令). */
 const LONE_END = /^\p{Script=Han}[、。，．！？!?…—：；]+$/u;
 const ENDS_IN_MARK = /[\p{P}\s]$/u;
+const cutOffEnd = (piece: string, next: string) =>
+  LONE_END.test(next) && !ENDS_IN_MARK.test(piece);
+/** One Japanese kanji before more of them is the start of their word
+ *  (乗 + 組員名簿). */
+const cutOffStart = (piece: string, next: string) =>
+  /^\p{Script=Han}$/u.test(piece) && /^\p{Script=Han}/u.test(next);
+
+/** Join, from the end, each two pieces that are `one`. */
+function joinWhere(
+  pieces: string[],
+  one: (piece: string, next: string) => boolean,
+) {
+  for (let i = pieces.length - 1; i > 0; i--)
+    if (one(pieces[i - 1], pieces[i]))
+      pieces.splice(i - 1, 2, pieces[i - 1] + pieces[i]);
+}
 
 /** The smallest runs of text a line may start or end with. */
 export function piecesOf(text: string, locale: string): string[] {
@@ -66,10 +82,7 @@ export function piecesOf(text: string, locale: string): string[] {
     if (joins) out[out.length - 1] = last + segment;
     else out.push(segment);
   }
-  if (locale === "zh-Hans")
-    for (let i = out.length - 1; i > 0; i--)
-      if (LONE_END.test(out[i]) && !ENDS_IN_MARK.test(out[i - 1]))
-        out.splice(i - 1, 2, out[i - 1] + out[i]);
+  joinWhere(out, locale === "zh-Hans" ? cutOffEnd : cutOffStart);
   // A pause with nothing after it stays with the words before.
   if (out.length > 1 && ONLY_MARKS.test(out.at(-1)!)) {
     const pause = out.pop()!;

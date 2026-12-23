@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
+import { readBefore, type Paper } from "../visual/comic-reading-order";
 import {
   breakInto,
   piecesOf,
@@ -103,6 +104,13 @@ describe("where a bubble's words break", () => {
     expect(lineStarts("我一敲下午茶的钟，潮水就涨上来。")).not.toContain("|钟");
     // One that is a sentence of its own still may.
     expect(lineStarts("别动！停！")).toContain("|停！");
+  });
+
+  // Chapter 2's roof and tide, 23 Dec: 乗 / 組員名簿, もう / 一回.
+  it("keeps a Japanese word whole that the segmenter cuts", () => {
+    const pieces = (text: string) => piecesOf(text, "ja").join("|");
+    expect(pieces("これは乗組員名簿だ")).toContain("乗組員");
+    expect(pieces("もう一回すべる")).toContain("もう一");
   });
 
   it("starts a line with a new sentence where that costs little", () => {
@@ -511,6 +519,35 @@ describe("where bubbles go", () => {
     expect(outOfOrder(bubbles[0], bubbles[1])).toBe(0);
     // Still joined, as deep as before.
     expect(apart(bubbles[0], bubbles[1])).toBeCloseTo(-5.5, 1);
+  });
+
+  // Tidefin's "Duel me.", chapter 2's opening, 22 Dec, and chapter 5's photo.
+  it("counts one back to the left as read first unless it is well below", () => {
+    const said = speech(map, 0, "First.", { goals: [] });
+    const [fit] = trialsOf(said);
+    const first = { x: 300, y: 60, a: 60, b: 30 };
+    const start = { ways: [{ body: first, fit, cost: 0 }], cost: 0 };
+    const paper = ({ x, y, a, b }: Oval): Paper => ({
+      x: x - a,
+      y: y - b,
+      w: 2 * a,
+      h: 2 * b,
+    });
+    for (const follows of [true, false])
+      for (const x of [120, 230, 270, 300, 330, 400])
+        for (let y = 10; y < 160; y += 5) {
+          const body = { x, y, a: 60, b: 30 };
+          const next = { ...said, follows };
+          const cost = amongCost(body, next, start, [said, next]);
+          // Whatever the page check finds, the placer sees first.
+          if (readBefore(paper(first), paper(body), follows))
+            expect(cost, `${follows} ${x}, ${y}`).toBeGreaterThan(80);
+        }
+    const duel = paper({ x: 260, y: 92, a: 60, b: 30 });
+    expect(readBefore(paper(first), duel, true)).toMatch(/back to the left/);
+    expect(readBefore(paper(first), { ...duel, y: 78 }, true)).toBeUndefined();
+    expect(readBefore(paper(first), { ...duel, y: 78 }, false)).toMatch(/left/);
+    expect(readBefore(paper(first), { ...duel, y: 87 }, false)).toBeUndefined();
   });
 
   // Chapter 4's dreamer, 22 Dec: the tail stopped far above her head.
