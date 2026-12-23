@@ -121,6 +121,14 @@ describe("where a bubble's words break", () => {
     expect(cut("まいごのほう", "ja")).toBe("まいごのほう");
   });
 
+  // Chapter 4 in Vietnamese, 23 Dec: nó trong miệng. Ồn. / Sai.
+  it("keeps the two words of a no-break space together", () => {
+    expect(piecesOf("Ồn.\u00a0Sai. Rồi", "vi")).toEqual([
+      "Ồn.\u00a0Sai. ",
+      "Rồi",
+    ]);
+  });
+
   it("starts a line with a new sentence where that costs little", () => {
     expect(broken("Hmph. Go somewhere else.", 2)[0]).toBe("Hmph.");
   });

@@ -50,7 +50,8 @@ const ENDS_IN_MARK = /[\p{P}\s]$/u;
 /** The smallest runs of text a line may start or end with. */
 export function piecesOf(text: string, locale: string): string[] {
   const back = LEANS_BACK[locale];
-  if (!back) return text.split(/(?<=\s)/u).filter(Boolean);
+  // (A no-break space, \u00a0, keeps its two words on one line.)
+  if (!back) return text.split(/(?<=[^\S\u00a0])/u).filter(Boolean);
   const out: string[] = [];
   const words = new Intl.Segmenter(locale, { granularity: "word" });
   for (const { segment } of words.segment(text)) {
