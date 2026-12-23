@@ -188,4 +188,21 @@ describe("the counters under the feet", () => {
           );
       }
   });
+
+  it("two fighters side by side: whose gems are whose shows", () => {
+    const row = (x: number, gems: number) => {
+      const { g, shapes } = recorder();
+      drawCarriedGems(
+        g,
+        { id: "me", allied: () => true },
+        { id: "me", character: "voltkit", statuses: [], gems } as any,
+        { x, feetY: 420 },
+      );
+      return shapes.map((s) => extent(s.points));
+    };
+    const [a, b] = [row(700, 3), row(744, 5)];
+    const within = a[1].left - a[0].right;
+    expect(within).toBeGreaterThan(0);
+    expect(b[0].left - a[2].right).toBeGreaterThan(5 * within);
+  });
 });

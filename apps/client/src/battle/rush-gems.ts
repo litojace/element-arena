@@ -13,7 +13,7 @@ export const diamond = (x: number, y: number, r: number) => [
 
 /** One carried: half its height, and how far to the next. */
 const CARRIED = 6;
-const APART = 11;
+const APART = 9;
 /** The most drawn in the row. */
 const MOST = 6;
 
@@ -35,6 +35,6 @@ export function drawCarriedGems(
   for (let i = 0; i < n; i++) {
     const gem = diamond(at.x + (i - (n - 1) / 2) * APART, y, CARRIED);
     g.fillStyle(0xb06cff, 1).fillPoints(gem, true);
-    g.lineStyle(1.5, 0xf1e2ff, 0.9).strokePoints(gem, true);
+    g.lineStyle(1, 0xf1e2ff, 0.9).strokePoints(gem, true);
   }
 }
