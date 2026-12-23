@@ -22,13 +22,13 @@ const YOU: ComicActor = {
   facing: "right",
   tag: true,
   glasses: { pair: "coral" },
-  spot: { x: 46, bottom: 17, height: 39 },
+  spot: { x: 46, bottom: 16, height: 39 },
 };
 const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "idle",
   facing: "left",
-  spot: { x: 87, bottom: 13, height: 38 },
+  spot: { x: 87, bottom: 16, height: 38 },
 };
 
 /** A height in the frame, in percent of the panel. */
@@ -42,6 +42,7 @@ const LUMOTH: ComicActor = {
   pose: "idle",
   facing: "left",
   glasses: { pair: "gold" },
+  on: "the column",
   spot: {
     x: 67,
     bottom: 15.5 + tall(COURT_COLUMN.h - COURT_COLUMN.top) - 0.8,
@@ -96,7 +97,7 @@ const twiceNow: ComicPanel = {
   width: 1,
   ms: 5600,
   camera: {
-    from: { x: 14, y: -15, zoom: 1.5 },
+    from: { x: 14, y: -17, zoom: 1.5 },
     to: { x: 0, y: 3, zoom: 1.06 },
     ms: 1500,
   },
@@ -129,7 +130,7 @@ const meABit: ComicPanel = {
   ms: 3800,
   camera: {
     from: { x: 0, y: 3, zoom: 1.06 },
-    to: { x: -10, y: -2, zoom: 1.2 },
+    to: { x: -10, y: -3.5, zoom: 1.2 },
     ms: 900,
   },
   actors: [
@@ -174,8 +175,8 @@ const duelMe: ComicPanel = {
     ms: 5600,
   },
   actors: [
-    { ...YOU, spot: { x: 34, bottom: 13, height: 43 } },
-    { ...HALCYRA, spot: { x: 66, bottom: 9, height: 42 } },
+    { ...YOU, spot: { x: 34, bottom: 13.5, height: 43 } },
+    { ...HALCYRA, spot: { x: 66, bottom: 13.5, height: 42 } },
   ],
   bubbles: [
     {

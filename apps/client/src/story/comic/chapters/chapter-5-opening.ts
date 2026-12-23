@@ -50,7 +50,7 @@ const welcome: ComicPanel = {
         { at: 300, pose: "wave" },
         { at: 1900, pose: "jump" },
       ],
-      spot: { x: 27.5, bottom: 11, height: 27 },
+      spot: { x: 27.5, bottom: 14, height: 27 },
     },
     {
       who: "wombolder",
@@ -133,7 +133,7 @@ const sunglasses: ComicPanel = {
       facing: "right",
       glasses: { pair: "mint" },
       beats: [{ at: 300, pose: "wave" }],
-      spot: { x: 27.5, bottom: 11, height: 27 },
+      spot: { x: 27.5, bottom: 14, height: 27 },
     },
     {
       who: "wombolder",
@@ -200,7 +200,7 @@ const askTheLight: ComicPanel = {
       pose: "idle",
       facing: "up",
       glasses: { pair: "lilac" },
-      spot: { x: 26, bottom: 11, height: 42 },
+      spot: { x: 26, bottom: 14, height: 42 },
     },
     {
       who: "you",
@@ -208,7 +208,7 @@ const askTheLight: ComicPanel = {
       facing: "up",
       tag: true,
       glasses: { pair: "coral" },
-      spot: { x: 49, bottom: 15, height: 43 },
+      spot: { x: 49, bottom: 14, height: 43 },
     },
     {
       // It turns to you: this one is yours to do.
@@ -217,7 +217,7 @@ const askTheLight: ComicPanel = {
       facing: "up",
       turns: [{ at: 2600, facing: "left" }],
       glasses: { pair: "gold" },
-      spot: { x: 72, bottom: 11, height: 44 },
+      spot: { x: 72, bottom: 14, height: 44 },
     },
   ],
   cues: [{ at: 200, cue: "shimmer" }],
@@ -258,7 +258,7 @@ const atYourSpeed: ComicPanel = {
       facing: "left",
       glasses: { pair: "lilac" },
       walkIn: { from: 14, ms: 5400 },
-      spot: { x: 57, bottom: 17, height: 38 },
+      spot: { x: 57, bottom: 14, height: 38 },
     },
     {
       who: "wombolder",
@@ -266,7 +266,7 @@ const atYourSpeed: ComicPanel = {
       facing: "left",
       glasses: { pair: "gold" },
       walkIn: { from: 14, ms: 5400 },
-      spot: { x: 40, bottom: 13, height: 42 },
+      spot: { x: 40, bottom: 14, height: 42 },
     },
     {
       who: "you",
@@ -305,7 +305,8 @@ const MADAME_SUNNY: ComicActor = {
   facing: "right",
   tilt: 7,
   glasses: { pair: "lilac" },
-  spot: { x: 38, bottom: 6, height: 32 },
+  on: "the step",
+  spot: { x: 38, bottom: 15.5, height: 32 },
 };
 const YOU_BY_THE_DOOR: ComicActor = {
   who: "you",
@@ -366,14 +367,18 @@ const nobodyKnowsWhy: ComicPanel = {
     ms: 6200,
   },
   actors: [
-    { ...YOU_BY_THE_DOOR, spot: { x: 86, bottom: 19, height: 38 } },
+    {
+      ...YOU_BY_THE_DOOR,
+      tag: false,
+      spot: { x: 86, bottom: 14, height: 44 },
+    },
     {
       ...MADAME_SUNNY,
       turns: [
         { at: 1900, facing: "down" },
         { at: 3000, facing: "right" },
       ],
-      spot: { x: 34, bottom: 11, height: 30 },
+      spot: { x: 36, bottom: 15.5, height: 31 },
     },
   ],
   cues: [{ at: 1800, cue: "creak", volume: 0.6 }],
@@ -411,6 +416,7 @@ const LUMOTH_IN_THE_AIR: ComicActor = {
   pose: "idle",
   noShadow: true,
   afloat: true,
+  on: "the air",
   spot: { x: 46, bottom: 26, height: 38 },
 };
 
@@ -420,7 +426,7 @@ const aLamp: ComicPanel = {
   width: 1,
   ms: 4200,
   camera: {
-    from: { x: 4, y: 0, zoom: 1.1 },
+    from: { x: 4, y: -2, zoom: 1.1 },
     to: { x: 0, y: 0, zoom: 1.04 },
     ms: 1600,
   },
@@ -446,7 +452,7 @@ const aLamp: ComicPanel = {
       facing: "left",
       tag: true,
       glasses: { pair: "coral" },
-      spot: { x: 82, bottom: 15, height: 44 },
+      spot: { x: 82, bottom: 14, height: 44 },
     },
   ],
   sounds: [
@@ -502,17 +508,18 @@ const shinyToo: ComicPanel = {
   ms: 3600,
   camera: {
     from: { x: 0, y: 0, zoom: 1.08 },
-    to: { x: 2, y: 0, zoom: 1.12 },
+    to: { x: 2, y: -2.5, zoom: 1.12 },
     ms: 3600,
   },
   actors: overYourShoulder.actors.map((a) =>
     a.who === "lumoth"
       ? {
           ...a,
-          legs: [{ at: 100, ms: 700, to: { x: 0, up: -9 } }],
-          spot: { x: 43, bottom: 23, height: 36 },
+          begins: { up: 9 },
+          legs: [{ at: 100, ms: 700, to: { up: 0 } }],
+          spot: { x: 43, bottom: 14, height: 36 },
         }
-      : { ...a, spot: { x: 80, bottom: 17, height: 50 } },
+      : { ...a, spot: { x: 80, bottom: 14, height: 50 } },
   ),
   bubbles: [
     {
@@ -530,8 +537,8 @@ const aTussleFirst: ComicPanel = {
   ...shinyToo,
   ms: 4800,
   camera: {
-    from: { x: 2, y: 0, zoom: 1.12 },
-    to: { x: 3, y: -2, zoom: 1.17 },
+    from: { x: 2, y: -2.5, zoom: 1.12 },
+    to: { x: 3, y: -4.5, zoom: 1.17 },
     ms: 4600,
   },
   actors: shinyToo.actors.map((a) =>

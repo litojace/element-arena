@@ -11,7 +11,7 @@ const LUMOTH: ComicActor = {
   who: "lumoth",
   pose: "sit",
   glasses: { pair: "gold", slipped: 0.3, crooked: -12 },
-  spot: { x: 46, bottom: 7, height: 35 },
+  spot: { x: 46, bottom: 14, height: 35 },
 };
 
 const YOU: ComicActor = {
@@ -172,7 +172,7 @@ const someoneInThePond: ComicPanel = {
       pose: "idle",
       facing: "up",
       glasses: { pair: "gold" },
-      spot: { x: 14, bottom: 5, height: 40 },
+      spot: { x: 14, bottom: 13.5, height: 40 },
     },
     SUNBARA,
     {
@@ -183,6 +183,7 @@ const someoneInThePond: ComicPanel = {
       noShadow: true,
       begins: { x: -5 },
       legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
+      on: "the water",
       spot: { x: 31, bottom: 24, height: 24 },
     },
     {
@@ -193,6 +194,7 @@ const someoneInThePond: ComicPanel = {
       noShadow: true,
       begins: { x: 5 },
       legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
+      on: "the water",
       spot: { x: 69, bottom: 24, height: 24 },
     },
     {
@@ -201,7 +203,7 @@ const someoneInThePond: ComicPanel = {
       facing: "up",
       tag: true,
       glasses: { pair: "coral" },
-      spot: { x: 87, bottom: 14, height: 40 },
+      spot: { x: 87, bottom: 13.5, height: 40 },
     },
   ],
   props: [
@@ -254,6 +256,7 @@ const notWorried: ComicPanel = {
       noShadow: true,
       mood: "hurt",
       glasses: { pair: "gold" },
+      on: "the air",
       spot: { x: 74, bottom: 26, height: 29 },
     },
   ],

@@ -28,66 +28,67 @@ const dontLook: ComicPanel = {
     { at: 700, cue: "breathOut" },
     { at: 3400, cue: "glassChime", volume: 0.5 },
   ],
+  // Prismell on the left, and first to speak: the eye starts there.
   camera: {
-    from: { x: -19, y: -8, zoom: 1.38 },
+    from: { x: 29, y: -10, zoom: 1.6 },
     to: { x: 0, y: 0, zoom: 1.02 },
     at: 2500,
     ms: 2300,
   },
   actors: [
-    prismell,
-    {
-      who: "halcyra",
-      pose: "idle",
-      // Out of the close-up, which is Prismell's alone.
-      begins: { x: -11 },
-      legs: [{ at: 2900, ms: 900, to: { x: 0 }, gait: "walk" }],
-      facing: "right",
-      spot: { x: 33.5, bottom: 25, height: 30 },
-    },
-    {
-      who: "sunbara",
-      pose: "sit",
-      facing: "right",
-      mood: "normal",
-      spot: { x: 23, bottom: 18, height: 30 },
-    },
-    {
-      who: "you",
-      pose: "idle",
-      facing: "right",
-      tag: true,
-      spot: { x: 10.5, bottom: 18, height: 36 },
-    },
+    { ...prismell, spot: { x: 19, bottom: 14, height: 41 } },
     {
       // The first to step up and look.
       who: "lumoth",
       pose: "idle",
-      facing: "right",
-      begins: { x: -29 },
+      facing: "left",
+      // (They all start out of the close-up, which is Prismell's alone.)
+      begins: { x: 32 },
       legs: [{ at: 2250, ms: 1600, to: { x: 0 }, gait: "walk" }],
       mood: "normal",
       // Leaning back, eyes on the arch as it says so; then the smile.
-      tilt: -9,
+      tilt: 9,
       moods: [{ at: 7500, mood: "happy" }],
-      spot: { x: 50, bottom: 11, height: 34 },
+      spot: { x: 44, bottom: 14, height: 33 },
+    },
+    {
+      who: "sunbara",
+      pose: "idle",
+      facing: "left",
+      mood: "normal",
+      begins: { x: 20 },
+      legs: [{ at: 2700, ms: 1200, to: { x: 0 }, gait: "walk" }],
+      spot: { x: 59, bottom: 14, height: 33 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "left",
+      tag: true,
+      spot: { x: 74, bottom: 14, height: 37 },
+    },
+    {
+      who: "halcyra",
+      pose: "idle",
+      facing: "left",
+      spot: { x: 90, bottom: 14, height: 38 },
     },
   ],
   bubbles: [
     {
       who: "prismell",
       line: "story.ch5.gray.dontLook",
-      left: 75,
-      right: 1.5,
-      top: 10,
+      left: 4,
+      right: 70,
+      top: 7,
       at: 900,
     },
     {
       who: "lumoth",
       line: "story.ch5.gray.prettiest",
-      left: 33,
-      right: 33,
-      top: 31,
+      left: 34,
+      right: 30,
+      top: 21,
       at: 6300,
     },
   ],
@@ -104,13 +105,13 @@ const YOU: ComicActor = {
   pose: "idle",
   facing: "left",
   tag: true,
-  spot: { x: 77, bottom: 15, height: 38 },
+  spot: { x: 77, bottom: 14, height: 38 },
 };
 const LUMOTH: ComicActor = {
   who: "lumoth",
   pose: "idle",
   facing: "left",
-  spot: { x: 58, bottom: 12, height: 33 },
+  spot: { x: 58, bottom: 14, height: 33 },
 };
 const HALCYRA: ComicActor = {
   who: "halcyra",
@@ -125,25 +126,25 @@ const ifAnyoneSaw: ComicPanel = {
   width: 1,
   ms: 7800,
   camera: {
-    from: { x: -7, y: -5, zoom: 1.16 },
-    to: { x: -12, y: -9, zoom: 1.26 },
+    from: { x: 7, y: -5, zoom: 1.16 },
+    to: { x: 12, y: -9, zoom: 1.26 },
     ms: 7000,
   },
-  actors: [{ ...prismell, spot: { x: 72, bottom: 12, height: 36 } }],
+  actors: [{ ...prismell, spot: { x: 28, bottom: 14, height: 36 } }],
   bubbles: [
     {
       who: "prismell",
       line: "story.ch5.gray.ifAnyoneSaw",
-      left: 24,
-      right: 4,
+      left: 4,
+      right: 24,
       top: 5,
       at: 900,
     },
     {
       who: "prismell",
       line: "story.ch5.gray.everAgain",
-      left: 24,
-      right: 4,
+      left: 4,
+      right: 24,
       top: 18,
       at: 3900,
     },
@@ -156,7 +157,7 @@ const turnedItUp: ComicPanel = {
   width: 1,
   ms: 7800,
   camera: {
-    from: { x: -9, y: -8, zoom: 1.26 },
+    from: { x: 9, y: -8, zoom: 1.26 },
     to: { x: 0, y: 0, zoom: 1.04 },
     at: 700,
     ms: 5200,
@@ -164,25 +165,26 @@ const turnedItUp: ComicPanel = {
   actors: [
     {
       ...prismell,
+      facing: "right",
       mood: "focus",
-      tilt: 7,
-      spot: { x: 74, bottom: 11, height: 38 },
+      tilt: -7,
+      spot: { x: 26, bottom: 14, height: 38 },
     },
   ],
   bubbles: [
     {
       who: "prismell",
       line: "story.ch5.gray.turnedItUp",
-      left: 34,
-      right: 3,
+      left: 3,
+      right: 34,
       top: 5,
       at: 900,
     },
     {
       who: "prismell",
       line: "story.ch5.gray.oneNeverDid",
-      left: 34,
-      right: 3,
+      left: 3,
+      right: 34,
       top: 18,
       at: 4000,
     },
@@ -211,7 +213,7 @@ const favoriteRock: ComicPanel = {
       mood: "happy",
       // Against the shell.
       tilt: 9,
-      spot: { x: 45.5, bottom: 8, height: 34 },
+      spot: { x: 45.5, bottom: 10, height: 34 },
     },
   ],
   bubbles: [
@@ -246,7 +248,7 @@ const favoriteRock: ComicPanel = {
 const lookingBack: ComicActor = {
   ...prismell,
   facing: "right",
-  spot: { x: 24, bottom: 11, height: 41 },
+  spot: { x: 24, bottom: 14, height: 41 },
 };
 
 const stillHere: ComicPanel = {
@@ -260,7 +262,7 @@ const stillHere: ComicPanel = {
   },
   actors: [
     lookingBack,
-    { ...SUNBARA, facing: "left", spot: { x: 44, bottom: 9, height: 30 } },
+    { ...SUNBARA, facing: "left", spot: { x: 44, bottom: 14, height: 30 } },
     LUMOTH,
     { ...YOU, spot: { ...YOU.spot, x: 75 } },
     HALCYRA,
@@ -306,7 +308,7 @@ const noRefunds: ComicPanel = {
       ...SUNBARA,
       facing: "left",
       moods: [{ at: 4800, mood: "happy" }],
-      spot: { x: 44, bottom: 9, height: 30 },
+      spot: { x: 44, bottom: 14, height: 30 },
     },
     { ...LUMOTH, moods: [{ at: 3200, mood: "happy" }] },
     { ...YOU, spot: { ...YOU.spot, x: 75 } },
@@ -348,9 +350,9 @@ const somethingSang: ComicPanel = {
       pose: "idle",
       facing: "right",
       mood: "focus",
-      spot: { x: 30, bottom: 11, height: 35 },
+      spot: { x: 30, bottom: 14, height: 35 },
     },
-    { ...YOU, spot: { x: 72, bottom: 16, height: 38 } },
+    { ...YOU, spot: { x: 72, bottom: 14, height: 38 } },
   ],
   bubbles: [
     {
@@ -467,9 +469,9 @@ const findIt: ComicPanel = {
     {
       ...HALCYRA,
       facing: "right",
-      spot: { x: 36, bottom: 12, height: 40 },
+      spot: { x: 36, bottom: 14, height: 40 },
     },
-    { ...YOU, spot: { x: 66, bottom: 15, height: 39 } },
+    { ...YOU, spot: { x: 66, bottom: 14, height: 39 } },
   ],
   bubbles: [
     {

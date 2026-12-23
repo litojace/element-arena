@@ -4,7 +4,14 @@
  * wall's rim along the foot.
  */
 import { COURT_BOXES } from "../scenery/lancers-court-places";
-import type { Backdrop } from "./backdrop";
+import type { Backdrop, Floor } from "./backdrop";
+
+/** The court, sunk below its garden; its steps go up at the back. */
+const FLOOR: Floor = {
+  eye: 44,
+  wall: 33.5,
+  things: [{ what: "the steps", from: 1455, to: 2145, foot: 32.5 }],
+};
 
 export const LANCERS_COURT_BACKDROPS = {
   "lancers-court": {
@@ -14,6 +21,7 @@ export const LANCERS_COURT_BACKDROPS = {
       near: [{ picture: "lancers-court-rim", box: COURT_BOXES.rim }],
     },
     ground: "painted",
+    floor: FLOOR,
   },
   "lancers-court-soft": {
     layers: {

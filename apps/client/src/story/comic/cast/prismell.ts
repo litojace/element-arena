@@ -5,6 +5,7 @@ export const PRISMELL_GUEST = {
   prismell: {
     name: "Prismell",
     element: "light",
+    keeper: true,
     girth: 2,
     prepare: async () => (await import("./prismell-rig")).preparePrismell(),
   },

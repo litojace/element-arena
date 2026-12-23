@@ -26,7 +26,7 @@ const LASTS: Partial<Record<AnimationState, number>> = {
 
 type Pose = Partial<PrismellPose>;
 
-const FACES: Record<Mood, Pose> = {
+export const PRISMELL_FACES: Record<Mood, Pose> = {
   // A star at its premiere.
   normal: { look: "idle", mouth: "smirk" },
   happy: { look: "closed", mouth: "smile" },
@@ -108,7 +108,7 @@ export async function preparePrismell(): Promise<RigMaker> {
           gilded: false,
           close: true,
           pose: {
-            ...FACES[mood],
+            ...PRISMELL_FACES[mood],
             ...(hidden > 0 ? prismellHides(hidden) : {}),
             ...prismellBody(doing.move, doing.k),
             // Its light gone out of it: no glints, no gleam.

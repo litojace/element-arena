@@ -79,6 +79,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     figure.dataset.pose = a.pose;
     if (a.echo === "misted") mistOver(figure.getContext("2d")!);
     if (a.noShadow) figure.dataset.noShadow = "";
+    if (a.on) figure.dataset.on = a.on;
+    if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     figure.style.opacity = String(alphaAt(a, Infinity));

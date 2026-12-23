@@ -44,12 +44,14 @@ interface Water {
   jets: readonly JetColour[];
   /** The jet out of the top bowl; plain unless said. */
   top?: { colour: JetColour; height: number };
+  /** How much of their height the ring's jets still reach; all of it unless said. */
+  high?: number;
   /** Every jet dips at once here, ms from the panel's start. */
   dipAt?: number;
 }
 
 /** The fountain, running: its stone, falls and jets, far to near. */
-export function fountain({ jets, top, dipAt }: Water): PictureProp[] {
+export function fountain({ jets, top, high = 1, dipAt }: Water): PictureProp[] {
   const jet = (
     colour: JetColour,
     x: number,
@@ -73,7 +75,7 @@ export function fountain({ jets, top, dipAt }: Water): PictureProp[] {
         colour,
         POOL.x + Math.cos(a) * POOL.rx * 0.86,
         POOL.y + Math.sin(a) * POOL.ry * 0.84 + 3,
-        near ? TALL.near : TALL.far,
+        (near ? TALL.near : TALL.far) * high,
         i,
       ),
     };
@@ -90,7 +92,13 @@ export function fountain({ jets, top, dipAt }: Water): PictureProp[] {
   return [
     ...ring.filter((j) => !j.near).map((j) => j.prop),
     { ...box, picture: "fountain-tiers" },
-    jet(top?.colour ?? "plain", POOL.x, TOP_FOOT, top?.height ?? TALL.top, 7),
+    jet(
+      top?.colour ?? "plain",
+      POOL.x,
+      TOP_FOOT,
+      (top?.height ?? TALL.top) * high,
+      7,
+    ),
     {
       ...box,
       picture: "fountain-falls-a",

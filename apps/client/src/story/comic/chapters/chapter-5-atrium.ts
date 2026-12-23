@@ -10,7 +10,7 @@ const GLEAM: ComicActor = {
   who: "sirGleam",
   pose: "idle",
   facing: "left",
-  spot: { x: 28, bottom: 7, height: 30 },
+  spot: { x: 28, bottom: 7, height: 35 },
 };
 
 /** The four of you, as Sir Gleam sees four of you. */
@@ -34,7 +34,7 @@ const atTheDoors = (up: number, x: readonly number[]): ComicActor[] => [
     facing: "left",
     tag: true,
     glasses: { pair: "coral" },
-    spot: { x: x[2], bottom: up + 1.5, height: 37 },
+    spot: { x: x[2], bottom: up, height: 37 },
   },
   {
     who: "lumoth",
@@ -52,14 +52,14 @@ const sirGleam: ComicPanel = {
   ms: 7200,
   camera: {
     // It halts a palm; then the four of you, where it isn't looking.
-    from: { x: 68, y: -66, zoom: 2.4 },
+    from: { x: 70, y: -62, zoom: 2.4 },
     to: { x: 0, y: -1, zoom: 1.03 },
     at: 1300,
     ms: 1200,
   },
   actors: [
     { ...GLEAM, beats: [{ at: 500, pose: "jump" }] },
-    ...atTheDoors(12, [50, 63, 77, 91]),
+    ...atTheDoors(14, [50, 63, 77, 91]),
   ],
   bubbles: [
     {
@@ -93,7 +93,7 @@ const itSoundedSad: ComicPanel = {
     ms: 5600,
   },
   actors: [
-    ...atTheDoors(16, [54, 63, 73, 84]).map((a, i) => ({
+    ...atTheDoors(18.2, [54, 63, 73, 84]).map((a, i) => ({
       ...a,
       tag: false,
       begins: { x: 22 },
@@ -104,7 +104,7 @@ const itSoundedSad: ComicPanel = {
     })),
     {
       ...GLEAM,
-      spot: { x: 39, bottom: 7, height: 32 },
+      spot: { x: 39, bottom: 7, height: 35 },
     },
   ],
   bubbles: [
@@ -132,7 +132,7 @@ const HALCYRA: ComicActor = {
   pose: "idle",
   facing: "right",
   noShadow: true,
-  spot: { x: 24, bottom: 11, height: 42 },
+  spot: { x: 24, bottom: 14, height: 42 },
 };
 const LUMOTH: ComicActor = {
   who: "lumoth",
@@ -140,14 +140,14 @@ const LUMOTH: ComicActor = {
   facing: "right",
   mood: "happy",
   noShadow: true,
-  spot: { x: 62, bottom: 11, height: 38 },
+  spot: { x: 62, bottom: 14, height: 38 },
 };
 const SUNBARA: ComicActor = {
   who: "sunbara",
   pose: "idle",
   facing: "right",
   noShadow: true,
-  spot: { x: 78, bottom: 11, height: 38 },
+  spot: { x: 78, bottom: 14, height: 38 },
 };
 const YOU: ComicActor = {
   who: "you",
@@ -155,7 +155,7 @@ const YOU: ComicActor = {
   facing: "right",
   tag: true,
   noShadow: true,
-  spot: { x: 43, bottom: 17, height: 40 },
+  spot: { x: 43, bottom: 14, height: 40 },
 };
 
 /** Inside. No shadows, no edges: four outlines. */
@@ -164,7 +164,7 @@ const noShadows: ComicPanel = {
   width: 1,
   ms: 6200,
   camera: {
-    from: { x: 0, y: 0, zoom: 1.16 },
+    from: { x: 0, y: -4, zoom: 1.16 },
     to: { x: 0, y: 0, zoom: 1.02 },
     ms: 5400,
   },
@@ -248,7 +248,6 @@ const PRISMELL: ComicActor = {
   pose: "idle",
   facing: "left",
   mood: "normal",
-  noShadow: true,
   spot: { x: 73, bottom: 12, height: 62 },
 };
 
@@ -270,7 +269,7 @@ const noPhotos: ComicPanel = {
       spot: { x: 74, bottom: 0, height: 106 },
       motion: { kind: "fade", at: 300 },
     },
-    { ...YUZU, spot: { x: 53, bottom: 6, height: 12 } },
+    { ...YUZU, spot: { x: 53, bottom: 12.5, height: 12 } },
   ],
   sounds: [
     {
@@ -292,15 +291,15 @@ const noPhotos: ComicPanel = {
       ...PRISMELL,
       comes: { at: 300, ms: 900 },
       beats: [{ at: 700, pose: "victory" }],
-      spot: { x: 74, bottom: 11, height: 58 },
+      spot: { x: 74, bottom: 13.5, height: 58 },
     },
-    { ...LUMOTH, facing: "right", spot: { x: 8, bottom: 7, height: 31 } },
-    { ...HALCYRA, spot: { x: 19, bottom: 7, height: 34 } },
+    { ...LUMOTH, facing: "right", spot: { x: 8, bottom: 13.5, height: 31 } },
+    { ...HALCYRA, spot: { x: 19, bottom: 13.5, height: 34 } },
     {
       ...SUNBARA,
       pose: "sit",
       facing: "right",
-      spot: { x: 44, bottom: 6, height: 28 },
+      spot: { x: 44, bottom: 13.5, height: 28 },
     },
     {
       ...YOU,
@@ -351,7 +350,7 @@ const turnItDown: ComicPanel = {
     },
     {
       ...PRISMELL,
-      spot: { x: 73, bottom: 9, height: 54 },
+      spot: { x: 73, bottom: 10, height: 54 },
       moods: [{ at: 4300, mood: "focus" }],
     },
   ],
@@ -439,31 +438,31 @@ const focus: ComicPanel = {
     {
       ...PRISMELL,
       facing: "down",
-      spot: { x: 50, bottom: 24, height: 50 },
+      spot: { x: 50, bottom: 18.5, height: 44 },
     },
     {
       ...HALCYRA,
       facing: "up",
       noShadow: false,
-      spot: { x: 18, bottom: 5, height: 38 },
+      spot: { x: 18, bottom: 13.5, height: 38 },
     },
     {
       ...SUNBARA,
       facing: "up",
       noShadow: false,
-      spot: { x: 33.5, bottom: 5, height: 33 },
+      spot: { x: 33.5, bottom: 13.5, height: 33 },
     },
     {
       ...YOU,
       facing: "up",
       noShadow: false,
-      spot: { x: 68, bottom: 14, height: 34 },
+      spot: { x: 68, bottom: 13.5, height: 34 },
     },
     {
       ...LUMOTH,
       facing: "up",
       noShadow: false,
-      spot: { x: 84, bottom: 5, height: 36 },
+      spot: { x: 84, bottom: 13.5, height: 36 },
     },
   ],
   bubbles: [

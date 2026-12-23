@@ -13,14 +13,14 @@ const SUNBARA: ComicActor = {
   pose: "idle",
   facing: "right",
   mood: "happy",
-  spot: { x: 9, bottom: 12, height: 34 },
+  spot: { x: 9, bottom: 14, height: 34 },
 };
 const LUMOTH: ComicActor = {
   who: "lumoth",
   pose: "idle",
   facing: "right",
   glasses: { pair: "gold" },
-  spot: { x: 23, bottom: 9, height: 35 },
+  spot: { x: 23, bottom: 14, height: 35 },
 };
 const YOU: ComicActor = {
   who: "you",
@@ -28,7 +28,7 @@ const YOU: ComicActor = {
   facing: "right",
   tag: true,
   glasses: { pair: "coral" },
-  spot: { x: 37, bottom: 13, height: 38 },
+  spot: { x: 35, bottom: 14, height: 38 },
 };
 const GILT: ComicActor = {
   who: "gilt",
@@ -48,6 +48,7 @@ const PEN: ComicActor["has"] = {
 const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "idle",
+  on: "the stand",
   spot: { x: 57.3, bottom: 21, height: 35 },
 };
 
@@ -92,7 +93,7 @@ const taDaa: ComicPanel = {
   // Low on the empty frame, then out to the crowd.
   camera: {
     from: { x: -7, y: -8, zoom: 1.26 },
-    to: { x: 0, y: 2.4, zoom: 1.05 },
+    to: { x: 0, y: 1.4, zoom: 1.05 },
     at: 900,
     ms: 1500,
   },
@@ -105,11 +106,11 @@ const taDaa: ComicPanel = {
     {
       ...HALCYRA,
       pose: "victory",
-      spot: { x: 57.3, bottom: 20, height: 32 },
+      spot: { x: 57.3, bottom: 21, height: 32 },
       fall: { at: 300, ms: 320 },
     },
-    { ...LUMOTH, spot: { x: 14, bottom: 11, height: 35 } },
-    { ...YOU, spot: { x: 29, bottom: 16, height: 38 } },
+    { ...LUMOTH, spot: { x: 14, bottom: 14, height: 35 } },
+    { ...YOU, spot: { x: 29, bottom: 14, height: 38 } },
     // It has turned its back on you, pen and all.
     {
       ...GILT,
@@ -119,7 +120,7 @@ const taDaa: ComicPanel = {
         { at: 760, pose: "jump" },
         { at: 2300, pose: "jump" },
       ],
-      spot: { x: 44, bottom: 5, height: 29 },
+      spot: { x: 44, bottom: 6, height: 29 },
     },
   ],
   sounds: [
@@ -197,9 +198,9 @@ const onePhoto: ComicPanel = {
       ...LUMOTH,
       facing: "left",
       mood: "happy",
-      spot: { x: 39, bottom: 7, height: 35 },
+      spot: { x: 39, bottom: 7, height: 41 },
     },
-    { ...YOU, facing: "left", spot: { x: 85, bottom: 13, height: 38 } },
+    { ...YOU, facing: "left", spot: { x: 85, bottom: 14, height: 38 } },
   ],
   cues: [{ at: 600, cue: "glassTink", volume: 0.6 }],
   bubbles: [
@@ -239,7 +240,7 @@ const theFlash: ComicPanel = {
       facing: "left",
       mood: "happy",
       beats: [{ at: 600, pose: "jump" }],
-      spot: { x: 37, bottom: 7, height: 35 },
+      spot: { x: 37, bottom: 7, height: 41 },
     },
   ],
   cues: [{ at: 500, cue: "flutter", volume: 0.7 }],
@@ -270,7 +271,7 @@ const lastOneStanding: ComicPanel = {
     {
       ...SUNBARA,
       beats: [{ at: 2200, pose: "wave" }],
-      spot: { x: 16, bottom: 10, height: 36 },
+      spot: { x: 16, bottom: 6, height: 41 },
     },
     {
       who: "sunbara",
@@ -278,7 +279,8 @@ const lastOneStanding: ComicPanel = {
       pose: "idle",
       facing: "right",
       walkIn: { from: -12, ms: 1100 },
-      spot: { x: 50.5, bottom: 20, height: 32 },
+      on: "the stand",
+      spot: { x: 50.5, bottom: 21, height: 32 },
     },
     {
       ...HALCYRA,
@@ -293,9 +295,9 @@ const lastOneStanding: ComicPanel = {
       ...LUMOTH,
       facing: "right",
       mood: "happy",
-      spot: { x: 38, bottom: 6, height: 34 },
+      spot: { x: 38, bottom: 6, height: 41 },
     },
-    { ...YOU, facing: "left", spot: { x: 85, bottom: 13, height: 38 } },
+    { ...YOU, facing: "left", spot: { x: 85, bottom: 14, height: 38 } },
   ],
   cues: [{ at: 200, cue: "shimmer", volume: 0.5 }],
   bubbles: [

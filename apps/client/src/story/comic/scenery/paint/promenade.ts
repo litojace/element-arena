@@ -19,6 +19,9 @@
  * - `promenade-night-far`, `promenade-night`: that night from the Atrium's
  *   terrace: the stars and the peaks, opaque; the glass roof lit from
  *   inside, the balustrade; `promenade-night-light`: one small light;
+ * - `promenade-afterglow-far`: the evening's sky once its sun is gone, opaque;
+ * - `promenade-late-far`, `promenade-late`: the boulevard to the west arch,
+ *   late that night: the moon, opaque; every lamp lit;
  * - `-soft`: out of focus, behind a close shot.
  */
 import { PROMENADE_BOXES } from "../promenade-places";
@@ -30,8 +33,11 @@ import { doorstep } from "./promenade-doorstep";
 import { archAndStall, counterTop } from "./promenade-stall";
 import { NIGHT_SCENE, highLight, nightFar } from "./promenade-terrace";
 import {
+  afterglowFar,
   duskFar,
   duskScene,
+  lateFar,
+  LATE_SCENE,
   promenadeFar,
   promenadeWide,
   roofHaze,
@@ -57,6 +63,7 @@ export const PROMENADE_SET = {
     "promenade-far": { ...whole(promenadeFar), opaque: true },
     "promenade-wide": whole(promenadeWide),
     "promenade-dusk-far": { ...whole(duskFar), opaque: true },
+    "promenade-afterglow-far": { ...whole(afterglowFar), opaque: true },
     "promenade-dusk": whole((c) => paintMoonlit(c, duskScene("out"))),
     "promenade-dusk-near": cropped(PROMENADE_BOXES.duskNear, (c) => {
       paintLamplight(c, duskScene("near"), "near");
@@ -78,9 +85,12 @@ export const PROMENADE_SET = {
     "promenade-night-far": { ...whole(nightFar), opaque: true },
     "promenade-night": whole((c) => paintMoonlit(c, NIGHT_SCENE)),
     "promenade-night-light": inBox(PROMENADE_BOXES.highLight, highLight),
+    "promenade-late-far": { ...whole(lateFar), opaque: true },
+    "promenade-late": whole((c) => paintMoonlit(c, LATE_SCENE)),
   },
   soft: {
     "promenade-far-soft": { from: "promenade-far", blur: 14 },
     "promenade-wide-soft": { from: "promenade-wide", blur: 9 },
+    "promenade-night-soft": { from: "promenade-night", blur: 8 },
   },
 } satisfies ScenerySet;

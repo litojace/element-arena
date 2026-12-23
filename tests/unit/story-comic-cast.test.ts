@@ -93,15 +93,15 @@ describe("a comic's figures", () => {
         if (!a.tag) continue;
         const { from, to } = cameraOf(panel);
         for (const [shot, camera] of Object.entries({ from, to })) {
-          const shown = (y: number) =>
-            throughCamera(
-              { x: a.spot.x, y },
-              { width: 100, height: 100 },
-              camera,
-            );
+          const shown = (y: number, x = a.spot.x) =>
+            throughCamera({ x, y }, { width: 100, height: 100 }, camera);
           // A camera on its way down from the sky hasn't come to them yet:
           // not even their head is in (chapter 3's first panel).
           if (shown(100 - a.spot.bottom - a.spot.height).y >= 100) continue;
+          // Nor has a shot of someone else, with them past its side (chapter
+          // 5's "Don't look at me").
+          const { x } = shown(0);
+          if (x < -10 || x > 110) continue;
           const foot = shown(100 - Math.max(4.5, a.spot.bottom - UNDER_FEET));
           expect
             .soft(foot.y, `${at}: ${a.who}'s name, ${shot}`)

@@ -33,23 +33,28 @@ const FLOOR = 664;
 const POSTS = [330, 1010, 2590, 3270] as const;
 const BEAM = { y: 96, h: 44 } as const;
 
-/** Outside: a pale hedge, a lawn in full light, the Atrium blazing east. */
-export function shadeFar(c: Ctx) {
-  eveningSky(
-    c,
-    FRAME.h,
-    [
-      [0, PROM.glareSky],
-      [0.4, mix(PROM.glareSky, PROM.glareSkyLow, 0.6)],
-      [0.65, PROM.glareSkyLow],
-      [1, PROM.glareSkyLow],
-    ],
-    { col: PROM.white, much: 0.4, seed: 53 },
-  );
-  const haze = (col: RGB) => mix(col, PROM.glareHaze, 0.42);
-  blob(c, 2560, 380, 1100, 520, PROM.white, 0.95);
-  atriumFront(c, 2480, 600, 0.72, haze);
-  blob(c, 2480, 500, 360, 260, PROM.white, 0.75);
+/** What lights the garden outside the Shade. */
+interface Outside {
+  sky: Parameters<typeof eveningSky>[2];
+  cloud: Parameters<typeof eveningSky>[3];
+  /** What the air makes of a colour out there. */
+  haze(col: RGB): RGB;
+  /** The Atrium's middle, and what blazes behind and before it. */
+  atrium: number;
+  blaze?: { behind(c: Ctx): void; before(c: Ctx): void };
+  /** Leaves scorched by the light. */
+  tan: boolean;
+}
+
+/** Outside: a hedge, a lawn, the Atrium to the east. */
+export function gardenOutside(
+  c: Ctx,
+  { sky, cloud, haze, atrium, blaze, tan }: Outside,
+) {
+  eveningSky(c, FRAME.h, sky, cloud);
+  blaze?.behind(c);
+  atriumFront(c, atrium, 600, 0.72, haze);
+  blaze?.before(c);
   [150, 640, 1290, 1640, 2990, 3420].forEach((x, i) => {
     c.save();
     c.translate(x, 600);
@@ -57,7 +62,7 @@ export function shadeFar(c: Ctx) {
       h: 270 + (i % 3) * 40,
       side: 1,
       seed: 500 + i,
-      tan: true,
+      tan,
     });
     c.restore();
   });
@@ -71,7 +76,7 @@ export function shadeFar(c: Ctx) {
     side: 1,
     seed: 101,
     leaf: 9,
-    tan: true,
+    tan,
   });
   const g = c.createLinearGradient(0, 630, 0, FRAME.h);
   g.addColorStop(0, css(haze(PROM.hedgeLit)));
@@ -79,6 +84,25 @@ export function shadeFar(c: Ctx) {
   c.fillStyle = g;
   c.fillRect(0, 630, FRAME.w, FRAME.h - 630);
 }
+
+/** In the Glare: the hedge pale, the Atrium blazing. */
+export const shadeFar = (c: Ctx) =>
+  gardenOutside(c, {
+    sky: [
+      [0, PROM.glareSky],
+      [0.4, mix(PROM.glareSky, PROM.glareSkyLow, 0.6)],
+      [0.65, PROM.glareSkyLow],
+      [1, PROM.glareSkyLow],
+    ],
+    cloud: { col: PROM.white, much: 0.4, seed: 53 },
+    haze: (col) => mix(col, PROM.glareHaze, 0.42),
+    atrium: 2480,
+    blaze: {
+      behind: (g) => blob(g, 2560, 380, 1100, 520, PROM.white, 0.95),
+      before: (g) => blob(g, 2480, 500, 360, 260, PROM.white, 0.75),
+    },
+    tan: true,
+  });
 
 /** Old flagstones, mossed at the joints. */
 function flagstones(c: Ctx) {
@@ -104,10 +128,21 @@ function flagstones(c: Ctx) {
   });
 }
 
-/** Woven cloth hung between two posts, somebody small asleep in it. */
-function hammock(c: Ctx, x0: number, x1: number, y: number, seed: number) {
-  const mid = (x0 + x1) / 2,
-    w = x1 - x0,
+/** A hammock: the posts it hangs between, how high, and its cloth. */
+export interface Hammock {
+  x0: number;
+  x1: number;
+  y: number;
+  seed: number;
+}
+/** The two over the cast's heads at either side. */
+export const HAMMOCKS: readonly [Hammock, Hammock] = [
+  { x0: POSTS[0], x1: POSTS[1], y: 392, seed: 1 },
+  { x0: POSTS[2], x1: POSTS[3], y: 380, seed: 4 },
+];
+/** How a hammock hangs: the cloth, and its two edges from end to end. */
+function hang({ x0, x1, y, seed }: Hammock) {
+  const w = x1 - x0,
     sag = 148;
   const inner = w * 0.17;
   const cloth = PROM.curtains[seed % PROM.curtains.length];
@@ -119,7 +154,17 @@ function hammock(c: Ctx, x0: number, x1: number, y: number, seed: number) {
     x0 + inner + (w - inner * 2) * t,
     y + 26 + (sag + 40) * Math.sin(Math.PI * t) ** 0.86,
   ];
-  // The far edge, the sleeper's blanket, then the near side of the cloth.
+  return { cloth, top, low };
+}
+/** Woven cloth hung between two posts, somebody small asleep in it. */
+function hammock(c: Ctx, h: Hammock) {
+  hammockBack(c, h);
+  blanket(c, (h.x0 + h.x1) / 2 + (h.seed % 2 ? 24 : -24), h.y + 74, h.seed);
+  hammockFront(c, h);
+}
+/** The inside of the cloth's far edge: whoever lies in it is before this. */
+export function hammockBack(c: Ctx, h: Hammock) {
+  const { cloth, top, low } = hang(h);
   c.beginPath();
   for (let i = 0; i <= 30; i++) {
     const [x, yy] = top(i / 30);
@@ -131,7 +176,11 @@ function hammock(c: Ctx, x0: number, x1: number, y: number, seed: number) {
   c.fillStyle = css(tone(cloth, -0.32));
   c.fill();
   inkAt(c, 1, 2.2);
-  blanket(c, mid + (seed % 2 ? 24 : -24), y + 74, seed);
+}
+/** The near side of the cloth, its fringe, and the cords to the posts. */
+export function hammockFront(c: Ctx, h: Hammock) {
+  const { x0, x1, y, seed } = h;
+  const { cloth, top, low } = hang(h);
   const n = 16;
   for (let i = 0; i < n; i++) {
     const a = i / n,
@@ -358,7 +407,16 @@ function vines(c: Ctx) {
   }
 }
 
+/** Under the Glare: the old pergola, and the shade it gives. */
 export function shadeUnder(c: Ctx) {
+  pergola(
+    c,
+    HAMMOCKS.map((h) => (g: Ctx) => hammock(g, h)),
+  );
+  dim(c);
+}
+/** The pergola by plain daylight, with what hangs in it. */
+export function pergola(c: Ctx, hung: readonly ((c: Ctx) => void)[]) {
   flagstones(c);
   // A lattice behind the hammocks, open in the middle.
   for (const [x0, x1] of [
@@ -410,10 +468,8 @@ export function shadeUnder(c: Ctx) {
     seed: 131,
   });
   bench(c);
-  hammock(c, POSTS[0], POSTS[1], 392, 1);
-  hammock(c, POSTS[2], POSTS[3], 380, 4);
+  for (const draw of hung) draw(c);
   vines(c);
-  dim(c);
 }
 /** Crossed laths, their diamonds letting the bright garden through. */
 function lattice(c: Ctx, x0: number, x1: number) {

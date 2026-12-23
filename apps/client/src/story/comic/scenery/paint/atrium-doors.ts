@@ -11,12 +11,21 @@
 import { DOORS_BOX } from "../atrium-doors-places";
 import { FRAME } from "../vale-frame";
 import { brassRail, sunRelief } from "./brass";
-import { bloom, castShade, css, mix, tone, trace, type Ctx } from "./brush";
-import { ionicColumn, marbleBlock } from "./promenade-marble";
-import { bright, pavement } from "./promenade-doorstep";
+import {
+  bloom,
+  castShade,
+  clamp01,
+  css,
+  mix,
+  tone,
+  trace,
+  type Ctx,
+} from "./brush";
+import { ionicColumn, marbleBlock, marbleFloor } from "./promenade-marble";
+import { bright } from "./promenade-doorstep";
 import { PROM } from "./promenade-palette";
 import { pottedPalm } from "./promenade-planting";
-import { inkAt } from "./promenade-view";
+import { inkAt, viewFrom } from "./promenade-view";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { sunPanels } from "./sun-atrium-hall";
 import { rod } from "./gardens-build";
@@ -30,6 +39,21 @@ const COLUMNS = [-1290, -470, 470, 1290] as const;
 const PALMS = [-880, 880] as const;
 const COLUMN = { foot: 806, h: 770, r: 70 } as const;
 
+/**
+ * The whole front, drawn at these sizes, stands this much further back: its
+ * wall meets the marble at 28 percent, its plinths and pots end at 21, and
+ * the open floor before them is the cast's.
+ */
+const BACK = 0.86;
+const furtherBack = (c: Ctx, draw: (c: Ctx) => void) => {
+  c.save();
+  c.translate(MIDDLE * (1 - BACK), 0);
+  c.scale(BACK, BACK);
+  draw(c);
+  c.restore();
+};
+const WALL_FOOT = 748;
+
 const at = (c: Ctx, x: number, y: number, draw: () => void) => {
   c.save();
   c.translate(x, y);
@@ -42,10 +66,10 @@ function wall(c: Ctx) {
   const course = 149,
     long = 430;
   for (let row = 0; row * course < 760; row++)
-    for (let i = -1; i * long < FRAME.w + long; i++)
+    for (let i = -1; i * long < FRAME.w / BACK + long; i++)
       marbleBlock(c, 1, bright, {
         x: i * long + (row % 2 ? long / 2 : 0) + 60,
-        y: 748 - row * course,
+        y: WALL_FOOT - row * course,
         w: long,
         h: course,
         top: 0,
@@ -158,9 +182,24 @@ function shades(c: Ctx) {
   );
 }
 
-function front(c: Ctx) {
+/** The boulevard's marble runs up to them, from the hall's own eye. */
+const OUTSIDE = viewFrom(MIDDLE, {
+  haze: PROM.marbleLit,
+  half: 2600,
+  glare: true,
+});
+const court = (c: Ctx) =>
+  marbleFloor(c, OUTSIDE, {
+    runway: 420,
+    slab: 210,
+    edge: 3600,
+    from: WALL_FOOT * BACK,
+    // Out of the gap, and down the middle of the runway.
+    shine: (x, d) => 0.55 * clamp01(1 - Math.abs(x) / 380) * clamp01(d / 1400),
+  });
+
+function building(c: Ctx) {
   wall(c);
-  pavement(c);
   doorcase(c);
   c.fillStyle = css(PROM.white);
   c.fillRect(MIDDLE - DOOR.gap, DOOR.top, DOOR.gap * 2, DOOR.foot - DOOR.top);
@@ -189,14 +228,21 @@ function front(c: Ctx) {
     });
 }
 
+function front(c: Ctx) {
+  court(c);
+  furtherBack(c, building);
+}
+
 /** The white in the gap, and what it throws over the doors and the step. */
 function shine(c: Ctx) {
   const { x, y } = DOORS_BOX.shine;
   c.translate(-x, -y);
-  const mid = (DOOR.top + DOOR.foot) / 2;
-  bloom(c, MIDDLE, mid, 150, 390, PROM.white, 0.9);
-  bloom(c, MIDDLE, mid, 420, 440, PROM.glareHaze, 0.55);
-  bloom(c, MIDDLE, DOOR.foot + 62, 430, 70, PROM.white, 0.75);
+  furtherBack(c, (g) => {
+    const mid = (DOOR.top + DOOR.foot) / 2;
+    bloom(g, MIDDLE, mid, 150, 390, PROM.white, 0.9);
+    bloom(g, MIDDLE, mid, 420, 440, PROM.glareHaze, 0.55);
+    bloom(g, MIDDLE, DOOR.foot + 62, 430, 70, PROM.white, 0.75);
+  });
 }
 
 export const ATRIUM_DOORS_SET = {

@@ -11,6 +11,7 @@ import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "sit",
+  on: "the bench",
   spot: { x: 50, bottom: 25, height: 35 },
 };
 const YOU: ComicActor = {
@@ -18,7 +19,7 @@ const YOU: ComicActor = {
   pose: "idle",
   facing: "right",
   tag: true,
-  spot: { x: 30, bottom: 15, height: 42 },
+  spot: { x: 30, bottom: 14, height: 42 },
 };
 /** It sat down the moment there was shade. */
 const SUNBARA: ComicActor = {
@@ -26,13 +27,13 @@ const SUNBARA: ComicActor = {
   pose: "sit",
   mood: "happy",
   singed: true,
-  spot: { x: 11, bottom: 12, height: 33 },
+  spot: { x: 11, bottom: 14, height: 33 },
 };
 /** Among the sleepers, wide awake. */
 const WALTZ: ComicActor = {
   who: "waltz",
   pose: "idle",
-  spot: { x: 88, bottom: 17, height: 29 },
+  spot: { x: 88, bottom: 14, height: 29 },
 };
 /** The cloth at its beak, as it faces right. */
 const CLOTH = { picture: "polish-cloth", x: 24, up: 4, width: 21 } as const;
@@ -215,7 +216,7 @@ const aGrayOne: ComicPanel = {
     {
       ...YOU,
       facing: "left",
-      spot: { x: 76, bottom: 13, height: 42 },
+      spot: { x: 76, bottom: 14, height: 42 },
     },
   ],
   bubbles: [
@@ -260,7 +261,7 @@ const comeOn: ComicPanel = {
       who: "lumoth",
       pose: "idle",
       facing: "right",
-      spot: { x: 22, bottom: 11, height: 36 },
+      spot: { x: 22, bottom: 14, height: 36 },
     },
     {
       who: "halcyra",
@@ -268,14 +269,14 @@ const comeOn: ComicPanel = {
       facing: "right",
       has: { ...CLOTH, x: 19, up: -10, until: 1500 },
       holds: [{ at: 2700, pose: "idle" }],
-      begins: { x: -13, up: 14 },
+      begins: { x: -13, up: 11 },
       legs: [
         { at: 2700, ms: 420, to: { x: -9, up: 0 }, leap: 5 },
         { at: 3500, ms: 1100, to: { x: 0 }, gait: "walk" },
       ],
       // Head down: it is sorry, and has no softer look than its own brow.
       tilt: 7,
-      spot: { x: 63, bottom: 11, height: 38 },
+      spot: { x: 63, bottom: 14, height: 38 },
     },
     {
       ...YOU,

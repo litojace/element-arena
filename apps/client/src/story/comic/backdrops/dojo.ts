@@ -18,5 +18,10 @@ export const DOJO_BACKDROPS = {
       near: [{ picture: "mirror-garden-lantern", box: GARDEN_BOXES.lantern }],
     },
     ground: "painted",
+    floor: {
+      eye: 44,
+      wall: 25,
+      things: [{ what: "the screen", from: 1030, to: 1410, foot: 21.5 }],
+    },
   },
 } satisfies Record<string, Backdrop>;

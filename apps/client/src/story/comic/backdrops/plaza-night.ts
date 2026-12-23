@@ -13,6 +13,11 @@ export const PLAZA_NIGHT_BACKDROPS = {
       mid: [{ picture: "plaza-night-square" }],
     },
     ground: "painted",
+    floor: {
+      eye: 44,
+      wall: 17,
+      things: [{ what: "the fountain", from: 1435, to: 2165, foot: 8.7 }],
+    },
     light: "moon",
   },
 } satisfies Record<string, Backdrop>;

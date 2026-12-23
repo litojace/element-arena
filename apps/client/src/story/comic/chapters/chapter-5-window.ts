@@ -10,7 +10,7 @@ const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "idle",
   facing: "left",
-  spot: { x: 63, bottom: 9, height: 42 },
+  spot: { x: 63, bottom: 13.5, height: 42 },
 };
 /** The lens in its wing, held low: the handle in it, the glass out in front. */
 const LENS = {
@@ -42,6 +42,7 @@ const aDeal: ComicPanel = {
       facing: "right",
       glasses: { pair: "coral" },
       has: { ...LENS, x: 40, up: 9, width: 23, until: HANDED_OVER },
+      on: "the step",
       spot: { x: 43, bottom: 15.5, height: 29 },
     },
     // (A thing in hand is never mirrored: facing left, its handle turns.)
@@ -51,7 +52,7 @@ const aDeal: ComicPanel = {
       pose: "idle",
       facing: "left",
       tag: true,
-      spot: { x: 85, bottom: 13, height: 42 },
+      spot: { x: 85, bottom: 13.5, height: 42 },
     },
   ],
   cues: [{ at: HANDED_OVER, cue: "glassTink" }],

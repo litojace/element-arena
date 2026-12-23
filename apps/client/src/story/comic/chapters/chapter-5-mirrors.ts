@@ -13,14 +13,14 @@ const WALTZ: ComicActor = {
   pose: "idle",
   facing: "left",
   glasses: { pair: "mint" },
-  spot: { x: 47, bottom: 12, height: 27 },
+  spot: { x: 47, bottom: 14, height: 27 },
 };
 const MADAME_SUNNY: ComicActor = {
   who: "madameSunny",
   pose: "idle",
   facing: "left",
   glasses: { pair: "lilac" },
-  spot: { x: 67, bottom: 12, height: 29 },
+  spot: { x: 67, bottom: 14, height: 29 },
 };
 const YOU: ComicActor = {
   who: "you",
@@ -168,26 +168,26 @@ const streetIsFull: ComicPanel = {
       who: "honey",
       pose: "idle",
       facing: "up",
-      spot: { x: 47.5, bottom: 12, height: 26 },
+      spot: { x: 47.5, bottom: 9.5, height: 26 },
     },
     {
       who: "pearl",
       pose: "idle",
       facing: "up",
-      spot: { x: 70, bottom: 12, height: 25 },
+      spot: { x: 70, bottom: 9.5, height: 25 },
     },
     {
       who: "basil",
       pose: "idle",
       facing: "up",
       beats: [{ at: 1500, pose: "jump" }],
-      spot: { x: 58.5, bottom: 9, height: 27 },
+      spot: { x: 58.5, bottom: 9.5, height: 27 },
     },
     {
       who: "trinket",
       pose: "idle",
       facing: "up",
-      spot: { x: 81, bottom: 8, height: 28 },
+      spot: { x: 81, bottom: 9.5, height: 28 },
     },
     {
       who: "posy",
@@ -202,7 +202,7 @@ const streetIsFull: ComicPanel = {
       facing: "right",
       mood: "happy",
       walkIn: { from: -16, ms: 1200 },
-      spot: { x: 9, bottom: 11, height: 34 },
+      spot: { x: 9, bottom: 14, height: 34 },
     },
     {
       who: "lumoth",
@@ -210,7 +210,7 @@ const streetIsFull: ComicPanel = {
       facing: "right",
       glasses: { pair: "gold" },
       walkIn: { from: -16, ms: 1200 },
-      spot: { x: 22, bottom: 8, height: 35 },
+      spot: { x: 22, bottom: 14, height: 35 },
     },
     {
       who: "you",
@@ -219,7 +219,7 @@ const streetIsFull: ComicPanel = {
       tag: true,
       glasses: { pair: "coral" },
       walkIn: { from: -16, ms: 1200 },
-      spot: { x: 36, bottom: 13, height: 37 },
+      spot: { x: 35, bottom: 14, height: 37 },
     },
   ],
   cues: [{ at: 1400, cue: "crowdGasp", volume: 0.5 }],

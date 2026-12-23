@@ -116,6 +116,7 @@ const lonely: ComicPanel = {
       facing: "right",
       afloat: true,
       noShadow: true,
+      on: "the air",
       spot: { x: 23, bottom: 30, height: 29 },
     },
     YOU,
@@ -167,16 +168,16 @@ const thePlan: ComicPanel = {
       facing: "right",
       mood: "happy",
       rise: { at: 200, ms: 900 },
-      spot: { x: 37, bottom: 8, height: 38 },
+      spot: { x: 37, bottom: 13.2, height: 38 },
     },
     {
       who: "lumoth",
       pose: "idle",
       facing: "left",
       glasses: { pair: "gold" },
-      spot: { x: 69, bottom: 8, height: 37 },
+      spot: { x: 69, bottom: 13.2, height: 37 },
     },
-    { ...YOU, facing: "left", spot: { x: 88, bottom: 14, height: 42 } },
+    { ...YOU, facing: "left", spot: { x: 88, bottom: 13.2, height: 42 } },
   ],
   props: [
     // The puddle it stands in.
@@ -235,7 +236,7 @@ const wallOfLight: ComicPanel = {
       pose: "sit",
       facing: "right",
       mood: "happy",
-      spot: { x: 11, bottom: 11, height: 31 },
+      spot: { x: 11, bottom: 14, height: 31 },
     },
     {
       who: "lumoth",
@@ -244,7 +245,7 @@ const wallOfLight: ComicPanel = {
       turns: [{ at: 2900, facing: "down" }],
       moods: [{ at: 2900, mood: "hurt" }],
       glasses: { pair: "gold" },
-      spot: { x: 30, bottom: 9, height: 35 },
+      spot: { x: 30, bottom: 14, height: 35 },
     },
     {
       who: "you",
@@ -292,7 +293,7 @@ const canYou: ComicPanel = {
       pose: "idle",
       facing: "down",
       glasses: { pair: "gold", slipped: 0.5 },
-      spot: { x: 46, bottom: 15, height: 40 },
+      spot: { x: 46, bottom: 14, height: 40 },
     },
     {
       who: "you",
@@ -312,7 +313,9 @@ const oohAMirror: ComicPanel = {
       ? {
           ...a,
           turns: [{ at: 500, facing: "right" }],
-          legs: [{ at: 700, ms: 1000, to: { x: 7 }, gait: "walk" }],
+          begins: { x: -7 },
+          legs: [{ at: 700, ms: 1000, to: { x: 0 }, gait: "walk" }],
+          spot: { ...a.spot, x: a.spot.x + 7 },
           mood: "happy",
         }
       : a,

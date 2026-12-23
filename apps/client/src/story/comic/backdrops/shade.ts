@@ -8,6 +8,33 @@ export const SHADE_BACKDROPS = {
   shade: {
     layers: { far: [{ picture: "shade-far" }], mid: [{ picture: "shade" }] },
     ground: "painted",
+    floor: {
+      eye: 44,
+      wall: 25.5,
+      things: [
+        { what: "the left post", from: 985, to: 1035, foot: 21.5 },
+        { what: "the bench", from: 1525, to: 2075, foot: 15 },
+        { what: "the right post", from: 2565, to: 2612, foot: 21.5 },
+      ],
+    },
+  },
+  /** The last light gone: a hammock, and one small lamp of a moth. */
+  "shade-dusk": {
+    layers: {
+      far: [{ picture: "shade-dusk-far" }],
+      mid: [{ picture: "shade-dusk" }],
+    },
+    ground: "painted",
+    floor: {
+      eye: 44,
+      wall: 25.5,
+      things: [
+        { what: "the bench", from: 645, to: 1205, foot: 15 },
+        { what: "a post", from: 1705, to: 1755, foot: 21.5 },
+        { what: "a post", from: 2390, to: 2435, foot: 21.5 },
+      ],
+    },
+    light: "moon",
   },
   "shade-soft": {
     layers: {

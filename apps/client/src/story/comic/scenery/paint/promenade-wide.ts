@@ -17,8 +17,11 @@ import {
   tone,
   valueNoise,
   type Ctx,
+  type RGB,
 } from "./brush";
-import type { Lamp, Lamps, NightScene } from "./night";
+import { NIGHT } from "./heights-light";
+import { crescentMoon } from "./heights-sky";
+import { moonlit, type Lamp, type Lamps, type NightScene } from "./night";
 import {
   ATRIUM,
   atriumFront,
@@ -464,22 +467,44 @@ export function promenadeFar(c: Ctx) {
 }
 export const promenadeWide = (c: Ctx) => boulevard(c, GLARE);
 
-/** The first evening: a real sunset over the west arch. */
-export function duskFar(c: Ctx) {
+/** An evening's sky over the west arch. */
+interface Evening {
+  /** Its colors, from the top down. */
+  sky: Parameters<typeof eveningSky>[2];
+  stars: number;
+  /** The sun, half down behind the hills past the arch. */
+  sun: boolean;
+}
+const SUNSET: Evening = {
+  sky: [
+    [0, PROM.duskHigh],
+    [0.5, PROM.duskMid],
+    [0.82, PROM.duskLow],
+    [1, PROM.duskSun],
+  ],
+  stars: 130,
+  sun: true,
+};
+/** The same a little later: the sun is gone, and its colors are going. */
+const AFTERGLOW: Evening = {
+  sky: [
+    [0, mix(PROM.duskHigh, PROM.nightHigh, 0.6)],
+    [0.5, mix(PROM.duskHigh, PROM.duskMid, 0.45)],
+    [0.84, mix(PROM.duskMid, PROM.duskLow, 0.4)],
+    [1, mix(PROM.duskLow, PROM.duskSun, 0.3)],
+  ],
+  stars: 210,
+  sun: false,
+};
+function evening(c: Ctx, { sky, stars: many, sun }: Evening) {
   const v = DUSK;
   const foot = v.horizon + 60;
-  eveningSky(
-    c,
-    foot,
-    [
-      [0, PROM.duskHigh],
-      [0.5, PROM.duskMid],
-      [0.82, PROM.duskLow],
-      [1, PROM.duskSun],
-    ],
-    { col: mix(PROM.duskLow, PROM.duskSun, 0.5), much: 0.5, seed: 13 },
-  );
-  stars(c, { n: 130, to: foot * 0.55, seed: 15, a: 0.75 });
+  eveningSky(c, foot, sky, {
+    col: mix(PROM.duskLow, PROM.duskSun, 0.5),
+    much: 0.5,
+    seed: 13,
+  });
+  stars(c, { n: many, to: foot * 0.55, seed: 15, a: 0.75 });
   const y = v.horizon + 234 * scaleAt(PLAN.far) + 2;
   clouds(
     c,
@@ -495,15 +520,31 @@ export function duskFar(c: Ctx) {
       belly: mix(PROM.duskHigh, PROM.duskMid, 0.7),
     },
   );
-  // The sun, half down behind the hills past the arch.
-  blob(c, v.vx, y - 60, 620, 300, PROM.duskSun, 0.8);
-  c.beginPath();
-  c.arc(v.vx, y - 66, 46, 0, Math.PI * 2);
-  c.fillStyle = "#fff0c4";
-  c.fill();
+  blob(c, v.vx, y - 60, 620, 300, PROM.duskSun, sun ? 0.8 : 0.3);
+  if (sun) {
+    c.beginPath();
+    c.arc(v.vx, y - 66, 46, 0, Math.PI * 2);
+    c.fillStyle = "#fff0c4";
+    c.fill();
+  }
+  westHills(c, y, [
+    mix(PROM.duskMid, PROM.duskLow, 0.45),
+    mix(PROM.duskMid, PROM.duskHigh, 0.35),
+  ]);
+  // The avenue's lamps are on it: rosy marble, as the columns are, paler
+  // than the sky round it, so it stands there solid.
+  const rosy = mix(PROM.duskMid, PROM.duskLow, 0.34);
+  westArch(c, v.vx, y, 0.62, (col) => mix(tone(col, -0.06), rosy, 0.46));
+}
+/** The first evening: a real sunset over the west arch. */
+export const duskFar = (c: Ctx) => evening(c, SUNSET);
+export const afterglowFar = (c: Ctx) => evening(c, AFTERGLOW);
+
+/** The hills past the arch, over the road's end at `y`: far, then near. */
+function westHills(c: Ctx, y: number, [far, near]: readonly [RGB, RGB]) {
   for (const [dy, amp, col] of [
-    [40, 26, mix(PROM.duskMid, PROM.duskLow, 0.45)],
-    [18, 18, mix(PROM.duskMid, PROM.duskHigh, 0.35)],
+    [40, 26, far],
+    [18, 18, near],
   ] as const) {
     c.beginPath();
     c.moveTo(0, FRAME.h);
@@ -520,11 +561,44 @@ export function duskFar(c: Ctx) {
     c.fillStyle = css(col);
     c.fill();
   }
-  // The avenue's lamps are on it: rosy marble, as the columns are, paler
-  // than the sky round it, so it stands there solid.
-  const rosy = mix(PROM.duskMid, PROM.duskLow, 0.34);
-  westArch(c, v.vx, y, 0.62, (col) => mix(tone(col, -0.06), rosy, 0.46));
 }
+
+/** Late that night, the same way: no sun left, the moon over the arch. */
+export function lateFar(c: Ctx) {
+  const v = DUSK,
+    foot = v.horizon + 60,
+    y = v.horizon + 234 * scaleAt(PLAN.far) + 2;
+  const low = mix(PROM.nightLow, PROM.duskHigh, 0.4);
+  eveningSky(
+    c,
+    foot,
+    [
+      [0, PROM.nightHigh],
+      [0.6, mix(PROM.nightHigh, PROM.nightLow, 0.7)],
+      [1, low],
+    ],
+    { col: PROM.nightLow, much: 0.3, seed: 13 },
+  );
+  stars(c, { n: 260, to: foot * 0.86, seed: 15, a: 0.95 });
+  crescentMoon(c, NIGHT, { x: v.vx + 74, y: y - 214, r: 30 });
+  westHills(c, y, [
+    mix(PROM.nightLow, PROM.nightHigh, 0.35),
+    mix(PROM.nightLow, PROM.nightHigh, 0.7),
+  ]);
+  // By its own lamps: pale, and warm at its foot.
+  westArch(c, v.vx, y, 0.62, (col) =>
+    mix(moonlit(col), mix(PROM.duskMid, PROM.duskLow, 0.2), 0.34),
+  );
+}
+
+/** Late that night on the boulevard: every lamp burns, and nothing else. */
+export const LATE_SCENE: NightScene<DuskLamps> = {
+  w: FRAME.w,
+  h: FRAME.h,
+  always: DUSK_GROUPS,
+  moon: () => 0.6,
+  daylight: (c, lamps) => boulevard(c, DUSK, lamps),
+};
 
 const scenes = new Map<DuskLamps | "out", NightScene<DuskLamps>>();
 /**

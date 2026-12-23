@@ -6,14 +6,25 @@
  * mirror and the rainbow it throws come in as the panel plays.
  */
 import { GARDEN_BOXES } from "../scenery/mirror-garden-places";
-import type { Backdrop, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 
 const FAR: ScenePiece[] = [{ picture: "mirror-garden-far" }];
+
+/** The gravel walk, up to the lawn's curb. */
+const WALK: Floor = {
+  eye: 44,
+  wall: 21.5,
+  things: [
+    { what: "the topiary's pot", from: 1250, to: 1328, foot: 20.5 },
+    { what: "the big mirror", from: 2555, to: 2715, foot: 17.5 },
+  ],
+};
 
 export const MIRROR_GARDEN_BACKDROPS = {
   "mirror-garden": {
     layers: { far: FAR, mid: [{ picture: "mirror-garden" }] },
     ground: "painted",
+    floor: WALK,
   },
   /** The mirror turns, and its rainbow lies on the hedge. */
   "mirror-garden-rainbow": {
@@ -30,6 +41,7 @@ export const MIRROR_GARDEN_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: WALK,
   },
   "mirror-garden-soft": {
     layers: {
@@ -53,10 +65,20 @@ export const MIRROR_GARDEN_BACKDROPS = {
   "mirror-garden-bank": {
     layers: { far: FAR, mid: [{ picture: "mirror-garden-bank" }] },
     ground: "painted",
+    floor: { eye: 44, wall: 14 },
   },
   /** The garden's gate, and the wall of light behind it. */
   "mirror-garden-gate": {
     layers: { far: FAR, mid: [{ picture: "mirror-garden-gate" }] },
     ground: "painted",
+    floor: {
+      eye: 44,
+      wall: 24,
+      things: [
+        { what: "the topiary's pot", from: 1520, to: 1600, foot: 20 },
+        { what: "the left gatepost", from: 1838, to: 1978, foot: 24 },
+        { what: "the right gatepost", from: 2602, to: 2742, foot: 24 },
+      ],
+    },
   },
 } satisfies Record<string, Backdrop>;

@@ -10,13 +10,13 @@ const TRINKET: ComicActor = {
   pose: "idle",
   facing: "left",
   glasses: { pair: "lilac" },
-  spot: { x: 54, bottom: 15.5, height: 29 },
+  spot: { x: 71, bottom: 13.5, height: 29 },
 };
 const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "idle",
   facing: "right",
-  spot: { x: 27, bottom: 9, height: 42 },
+  spot: { x: 26, bottom: 13.5, height: 42 },
 };
 const YOU: ComicActor = {
   who: "you",
@@ -24,7 +24,7 @@ const YOU: ComicActor = {
   facing: "right",
   tag: true,
   glasses: { pair: "coral" },
-  spot: { x: 10, bottom: 13, height: 42 },
+  spot: { x: 10, bottom: 13.5, height: 42 },
 };
 /** An off-key Echo in its costume already: a skin of the Shop's. */
 const dressed = (
@@ -40,7 +40,7 @@ const dressed = (
   pose: "idle",
   facing: "down",
   beats: [{ at, pose: "jump" }],
-  spot: { x, bottom: 8, height: 38 },
+  spot: { x, bottom: 13.5, height: 38 },
 });
 
 const myLens: ComicPanel = {
@@ -68,8 +68,8 @@ const myLens: ComicPanel = {
     {
       who: "trinket",
       line: "story.ch5.doorstep.findersKeepers",
-      left: 49,
-      right: 6,
+      left: 54,
+      right: 3,
       top: 12,
       at: 2100,
     },
@@ -96,7 +96,7 @@ const aShow: ComicPanel = {
         { at: 3000, pose: "jump" },
         { at: 3900, pose: "jump" },
       ],
-      spot: { x: 62, bottom: 12, height: 29 },
+      spot: { x: 66, bottom: 13.5, height: 29 },
     },
   ],
   cues: [
@@ -141,6 +141,7 @@ const howMany: ComicPanel = {
     {
       ...TRINKET,
       beats: [{ at: 3500, pose: "jump" }],
+      on: "the step",
       spot: { x: 43, bottom: 15.5, height: 29 },
     },
     { ...HALCYRA, spot: { ...HALCYRA.spot, x: 24 } },

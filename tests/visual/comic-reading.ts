@@ -15,6 +15,7 @@ import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 import { bubbleProblems } from "./comic-bubble-problems";
+import { feetProblems } from "./comic-feet";
 
 export type Size = {
   width: number;
@@ -439,6 +440,7 @@ export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
   ...(await bubbleProblems(page)),
   ...(await restingShadows(page)),
+  ...(await feetProblems(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];
 

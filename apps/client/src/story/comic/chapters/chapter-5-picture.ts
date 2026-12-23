@@ -10,25 +10,25 @@ const SUNBARA: ComicActor = {
   who: "sunbara",
   pose: "idle",
   mood: "happy",
-  spot: { x: 12, bottom: 10, height: 36 },
+  spot: { x: 12, bottom: 14, height: 36 },
 };
 const LUMOTH: ComicActor = {
   who: "lumoth",
   pose: "idle",
   glasses: { pair: "gold" },
-  spot: { x: 30, bottom: 8, height: 36 },
+  spot: { x: 30, bottom: 14, height: 36 },
 };
 const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "idle",
-  spot: { x: 50, bottom: 11, height: 39 },
+  spot: { x: 50, bottom: 14, height: 39 },
 };
 const YOU: ComicActor = {
   who: "you",
   pose: "idle",
   tag: true,
   glasses: { pair: "coral" },
-  spot: { x: 84, bottom: 13, height: 40 },
+  spot: { x: 84, bottom: 14, height: 40 },
 };
 
 /** Close: four heads over one photo, and nothing on it. */
@@ -46,14 +46,14 @@ const allWhite: ComicPanel = {
       ...SUNBARA,
       facing: "right",
       noShadow: true,
-      spot: { x: 10.5, bottom: 4, height: 50 },
+      spot: { x: 10.5, bottom: 2, height: 50 },
     },
     {
       ...LUMOTH,
       facing: "left",
       noShadow: true,
       tilt: -6,
-      spot: { x: 53, bottom: 1, height: 51 },
+      spot: { x: 53, bottom: 2, height: 51 },
     },
     {
       ...HALCYRA,
@@ -64,8 +64,10 @@ const allWhite: ComicPanel = {
     },
     {
       ...YOU,
+      // Its feet are out of the picture, and its name with them.
+      tag: false,
       facing: "left",
-      spot: { x: 89.5, bottom: 13, height: 47 },
+      spot: { x: 89.5, bottom: 2, height: 47 },
     },
     {
       who: "gilt",
@@ -73,7 +75,7 @@ const allWhite: ComicPanel = {
       facing: "down",
       glasses: { pair: "mint" },
       noShadow: true,
-      spot: { x: 28, bottom: 1, height: 38 },
+      spot: { x: 28, bottom: 2, height: 38 },
     },
   ],
   props: [
@@ -124,7 +126,9 @@ const thatsOnce: ComicPanel = {
       ...HALCYRA,
       facing: "right",
       has: { picture: "photo-print", x: 47, up: 8, width: 24, tilt: 7 },
-      legs: [{ at: 3300, ms: 800, to: { x: 8 }, gait: "walk" }],
+      begins: { x: -8 },
+      legs: [{ at: 3300, ms: 800, to: { x: 0 }, gait: "walk" }],
+      spot: { ...HALCYRA.spot, x: HALCYRA.spot.x + 8 },
     },
     { ...YOU, facing: "left" },
   ],
@@ -164,7 +168,7 @@ const doingYou: ComicPanel = {
     { ...SUNBARA, facing: "right" },
     { ...LUMOTH, facing: "right" },
     { ...HALCYRA, facing: "left" },
-    { ...YOU, facing: "right", spot: { x: 70, bottom: 13, height: 40 } },
+    { ...YOU, facing: "right", spot: { x: 70, bottom: 14, height: 40 } },
   ],
   cues: [
     { at: 500, cue: "glassRise", volume: 0.7 },
@@ -227,23 +231,23 @@ const theyPickThingsUp: ComicPanel = {
     {
       ...HALCYRA,
       facing: "left",
-      spot: { x: 88, bottom: 9, height: 40 },
+      spot: { x: 88, bottom: 14, height: 40 },
     },
     {
       who: "halcyra",
       echo: true,
       pose: "idle",
       facing: "left",
-      spot: { x: 61, bottom: 24, height: 33 },
+      spot: { x: 61, bottom: 24, height: 27 },
     },
     { ...SUNBARA, facing: "right" },
-    { ...YOU, facing: "right", spot: { x: 31, bottom: 13, height: 40 } },
+    { ...YOU, facing: "right", spot: { x: 31, bottom: 14, height: 40 } },
   ],
   props: [
     {
       picture: "prism-lance-spark",
       front: true,
-      spot: { x: 53.4, bottom: 26, height: 30 },
+      spot: { x: 54.6, bottom: 24.5, height: 26 },
       motion: { kind: "brighten", at: 900 },
     },
   ],
