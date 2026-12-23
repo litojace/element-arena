@@ -5,21 +5,21 @@ your feet: detailed, calm, and never in anybody's way. The 13 the Shop sells
 are a drawing each, in `apps/client/src/skins/auras/`. The auras earned in
 raids, seasons and by level, and the Founder pack's, are drawn elsewhere.
 
-| Aura            | Rarity   | What it is                                                                                             | File                 |
-| --------------- | -------- | ------------------------------------------------------------------------------------------------------ | -------------------- |
-| Sprinkle        | Rare     | A giant iced doughnut you stand in, pink glaze dripping, sprinkles hopping                             | `sprinkle.ts`        |
-| Pixel-heart     | Rare     | Chunky pixel hearts that hop round you one after another over pixel shadows                            | `pixel-heart.ts`     |
-| Petal           | Rare     | One long ribbon of blossoms winding up round you                                                       | `petal.ts`           |
-| Seashell        | Rare     | A little tide pool with foam at its rim, shells and a starfish round it                                | `seashell.ts`        |
-| Firefly         | Rare     | A tuft of night grass, fireflies rising out of it                                                      | `firefly.ts`         |
-| Music           | Rare     | A record turning under you, notes dancing on its rim                                                   | `music.ts`           |
-| Lantern         | Epic     | Four silk lanterns with gold caps and tassels, each at its own height, a pool of warm light under each | `lantern.ts`         |
-| Snowflake       | Epic     | One great six-armed ice crystal, cut in facets, small flakes circling over it                          | `snowflake.ts`       |
-| Gear            | Epic     | A brass gear with a dial, small gears running round its teeth                                          | `gear.ts`            |
-| Crystal         | Epic     | A crown of cut prisms, violet and ice blue, leaning outward; each splits the light on the floor        | `crystal.ts`         |
-| Rune            | Epic     | Eight carved stone tiles edged in gold, floating; each rune lights as it comes round to the front      | `rune.ts`            |
-| Nebula          | Mythical | A spiral galaxy with two arms of cloud, star dust, a ringed planet and a blue moon                     | `nebula.ts`          |
-| Northern lights | Mythical | A sheet of ice with a curtain of green and violet light standing round it                              | `northern-lights.ts` |
+| Aura            | Rarity   | What it is                                                                                                   | File                 |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------ | -------------------- |
+| Sprinkle        | Rare     | A giant iced doughnut you stand in, pink glaze running down its sides, rainbow sprinkles on top              | `sprinkle.ts`        |
+| Pixel-heart     | Rare     | Six chunky pixel hearts hopping round you one after another over a dotted line of cyan pixels                | `pixel-heart.ts`     |
+| Petal           | Rare     | Two branches in full bloom curving round you, a wreath open in front, loose petals drifting on the air       | `petal.ts`           |
+| Seashell        | Rare     | The last of a wave, clear and shallow, foam at its edge; a scallop, a spiral shell and a starfish ride on it | `seashell.ts`        |
+| Firefly         | Rare     | A ring of meadow grass and little mushrooms, four big fireflies drifting over it                             | `firefly.ts`         |
+| Music           | Rare     | A record turning under you, three notes hopping round on it, one on each beat                                | `music.ts`           |
+| Lantern         | Epic     | Four silk lanterns with gold caps and tassels, each at its own height, a pool of warm light under each       | `lantern.ts`         |
+| Snowflake       | Epic     | One great six-armed ice crystal, cut in facets, small flakes circling over it                                | `snowflake.ts`       |
+| Gear            | Epic     | A clock lying on the floor in a toothed brass rim, three small cogs rolling round on the rim                 | `gear.ts`            |
+| Crystal         | Epic     | A crown of cut prisms, violet and ice blue, leaning outward; each splits the light on the floor              | `crystal.ts`         |
+| Rune            | Epic     | Eight carved stone tiles edged in gold, floating; each rune lights as it comes round to the front            | `rune.ts`            |
+| Nebula          | Mythical | A spiral galaxy with two arms of cloud, star dust, a ringed planet and a blue moon                           | `nebula.ts`          |
+| Northern lights | Mythical | A floe of clear ice with one unbroken curtain of green and violet light standing round it                    | `northern-lights.ts` |
 
 `auras/index.ts` lists them (`SHOP_AURAS`), and `drawCollectionAura`
 (`collection-fx.ts`) draws them wherever an aura shows: a match, the Plaza, the
