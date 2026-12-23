@@ -6,7 +6,7 @@ import {
   COMMAND,
   FOLLOWED_BY,
 } from "../../apps/client/src/graphics-list/commands";
-import { arcSegments } from "../../apps/client/src/graphics-render";
+import { arcSegments } from "../../apps/client/src/graphics-list/arc-segments";
 
 const layer = (...commands: number[]) => ({ commandBuffer: commands }) as never;
 const { MOVE_TO, LINE_TO, FILL_RECT, FILL_TRIANGLE } = COMMAND;

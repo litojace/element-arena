@@ -19,7 +19,11 @@
  * - path points come from a pool reused every frame;
  * - a convex path (every circle, ellipse, rectangle-ish blob) is filled as a
  *   triangle fan, which covers exactly the same pixels as earcut's
- *   triangles; anything else still goes through Phaser's own earcut fill.
+ *   triangles; anything else still goes through Phaser's own earcut fill;
+ * - an ellipse reads its points' cos and sin off a table, and a small one
+ *   gets fewer of them than Phaser's 32, by the same tolerance;
+ * - fillPoints and strokePoints write their path in one go
+ *   (graphics-list/paths.ts).
  *
  * Everything else (commands, styles, transforms, gradients, the order of
  * drawing) is Phaser's own code, copied from 3.90.0. `installGraphicsRenderer`
@@ -28,29 +32,15 @@
  * another version, on purpose).
  */
 import type Phaser from "phaser";
+import { arcSegments } from "./graphics-list/arc-segments";
 import { COMMAND } from "./graphics-list/commands";
+import { ellipsePath, ellipsePoints, pointsPath } from "./graphics-list/paths";
 
 /** The loaded Phaser library (it loads on demand: phaser-runtime.ts). */
 let P: typeof Phaser;
 
 /** The Phaser version this renderer was copied from. */
 export const GRAPHICS_RENDER_PHASER = "3.90.0";
-/** Most distance (screen pixels) between an arc's segments and the true curve. */
-export const ARC_TOLERANCE = 0.25;
-/** Fewest and most segments for a whole circle (Phaser always used 100). */
-export const ARC_MIN_SEGMENTS = 12;
-export const ARC_MAX_SEGMENTS = 100;
-
-/**
- * Segments for a whole circle of `radius` screen pixels: enough that no
- * point of the curve is more than ARC_TOLERANCE from its chord.
- */
-export function arcSegments(radius: number) {
-  if (!(radius > ARC_TOLERANCE * 2)) return ARC_MIN_SEGMENTS;
-  const n = Math.ceil(Math.PI / Math.acos(1 - ARC_TOLERANCE / radius));
-  return Math.max(ARC_MIN_SEGMENTS, Math.min(ARC_MAX_SEGMENTS, n));
-}
-
 interface PathPoint {
   x: number;
   y: number;
@@ -66,7 +56,9 @@ interface PathPoint {
 export function convexPath(points: ArrayLike<PathPoint>, length: number) {
   if (length < 3) return false;
   let sign = 0;
-  let turn = 0;
+  // How often its edges pass from heading down to heading up or back. Turning
+  // one way all along, they do so twice for each time round: no angles needed.
+  let passes = 0;
   let px = points[length - 1].x,
     py = points[length - 1].y;
   let dx0 = 0,
@@ -89,21 +81,25 @@ export function convexPath(points: ArrayLike<PathPoint>, length: number) {
     edges++;
     const cross = dx0 * dy - dy0 * dx;
     const dot = dx0 * dx + dy0 * dy;
-    // Straight on, give or take rounding.
-    if (Math.abs(cross) > 1e-9 * Math.hypot(dx0, dy0) * Math.hypot(dx, dy)) {
-      const s = cross > 0 ? 1 : -1;
-      if (sign && s !== sign) return false;
-      sign = s;
-    } else if (dot < 0) return false; // Doubles back on itself.
-    turn += Math.atan2(cross, dot);
+    const lengths = (dx0 * dx0 + dy0 * dy0) * (dx * dx + dy * dy);
+    // Straight on, give or take rounding: still heading as it was.
+    if (cross * cross <= 1e-18 * lengths) {
+      if (dot < 0) return false; // Doubles back on itself.
+      continue;
+    }
+    const s = cross > 0 ? 1 : -1;
+    if (sign && s !== sign) return false;
+    sign = s;
+    if (headsDown(dx0, dy0) !== headsDown(dx, dy)) passes++;
     dx0 = dx;
     dy0 = dy;
   }
   // A simple convex polygon turns exactly once round.
-  return (
-    edges >= 3 && sign !== 0 && Math.abs(Math.abs(turn) - Math.PI * 2) < 0.01
-  );
+  return edges >= 3 && sign !== 0 && passes <= 2;
 }
+
+/** Whether an edge points into the lower half of the circle of directions. */
+const headsDown = (dx: number, dy: number) => dy > 0 || (dy === 0 && dx > 0);
 
 type Matrix = Phaser.GameObjects.Components.TransformMatrix;
 type Pipeline = Phaser.Renderer.WebGL.Pipelines.MultiPipeline & {
@@ -422,66 +418,40 @@ function matrixScale(parent: Matrix, current: Matrix) {
   return Math.max(Math.hypot(a, b), Math.hypot(c, d));
 }
 
-/**
- * fillEllipse and strokeEllipse as Phaser 3.90 builds them (the same
- * commands: `smoothness` points round the ellipse, closed by a line back to
- * the first), without a new Ellipse and a new point object per point on
- * every call.
- */
-function ellipsePath(
-  g: Phaser.GameObjects.Graphics,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  smoothness: number,
-) {
-  const buffer = (g as unknown as { commandBuffer: number[] }).commandBuffer;
-  const hw = width / 2,
-    hh = height / 2;
-  buffer.push(COMMAND.BEGIN_PATH, COMMAND.MOVE_TO, x + hw, y);
-  for (let i = 1; i < smoothness; i++) {
-    const angle = (i / smoothness) * Math.PI * 2;
-    buffer.push(
-      COMMAND.LINE_TO,
-      x + hw * Math.cos(angle),
-      y + hh * Math.sin(angle),
-    );
-  }
-  buffer.push(COMMAND.LINE_TO, x + hw, y);
-}
-
 let originals: Record<string, unknown> | undefined;
+type PointsPath =
+  Parameters<typeof pointsPath> extends [unknown, ...infer Rest] ? Rest : never;
+type Layer = Phaser.GameObjects.Graphics;
+const listOf = (g: Layer) =>
+  (g as unknown as { commandBuffer: number[] }).commandBuffer;
+/** Phaser's ellipse and points calls, ending in `command` (fill or stroke). */
+const ellipseCall = (command: number) =>
+  function (
+    this: Layer,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    smoothness = ellipsePoints(width, height),
+  ) {
+    const list = listOf(this);
+    ellipsePath(list, x, y, width, height, smoothness);
+    list.push(command);
+    return this;
+  };
+const pointsCall = (command: number) =>
+  function (this: Layer, ...path: PointsPath) {
+    const list = listOf(this);
+    pointsPath(list, ...path);
+    list.push(command);
+    return this;
+  };
 const replacements: Record<string, unknown> = {
   renderWebGL: renderGraphics,
-  fillEllipse(
-    this: Phaser.GameObjects.Graphics,
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-    smoothness = 32,
-  ) {
-    ellipsePath(this, x, y, width, height, smoothness);
-    (this as unknown as { commandBuffer: number[] }).commandBuffer.push(
-      COMMAND.FILL_PATH,
-    );
-    return this;
-  },
-  strokeEllipse(
-    this: Phaser.GameObjects.Graphics,
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-    smoothness = 32,
-  ) {
-    ellipsePath(this, x, y, width, height, smoothness);
-    (this as unknown as { commandBuffer: number[] }).commandBuffer.push(
-      COMMAND.STROKE_PATH,
-    );
-    return this;
-  },
+  fillEllipse: ellipseCall(COMMAND.FILL_PATH),
+  strokeEllipse: ellipseCall(COMMAND.STROKE_PATH),
+  fillPoints: pointsCall(COMMAND.FILL_PATH),
+  strokePoints: pointsCall(COMMAND.STROKE_PATH),
 };
 
 /**

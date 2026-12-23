@@ -65,13 +65,17 @@ vi.mock("phaser", () => ({
 }));
 
 const {
-  ARC_TOLERANCE,
   GRAPHICS_RENDER_PHASER,
-  arcSegments,
   convexPath,
   installGraphicsRenderer,
   renderGraphics,
 } = await import("../../apps/client/src/graphics-render");
+const { COMMAND } =
+  await import("../../apps/client/src/graphics-list/commands");
+const { ARC_TOLERANCE, arcSegments } =
+  await import("../../apps/client/src/graphics-list/arc-segments");
+const { ellipsePoints } =
+  await import("../../apps/client/src/graphics-list/paths");
 const Phaser = (await import("phaser")).default as any;
 
 const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y, width: 1 }));
@@ -136,6 +140,18 @@ describe("arc segments", () => {
   });
 });
 
+describe("ellipse points", () => {
+  it("gives a drop fewer than Phaser's 32, within the tolerance on a sharp screen", () => {
+    expect(ellipsePoints(4, 2)).toBe(12);
+    expect(ellipsePoints(300, 100)).toBe(32);
+    for (const width of [2, 8, 16, 24]) {
+      const sagitta =
+        ((3 * width) / 2) * (1 - Math.cos(Math.PI / ellipsePoints(width, 4)));
+      expect(sagitta).toBeLessThanOrEqual(ARC_TOLERANCE + 1e-9);
+    }
+  });
+});
+
 describe("convex paths", () => {
   const circle = (n: number) =>
     pts(
@@ -159,6 +175,15 @@ describe("convex paths", () => {
         4,
       ),
     ).toBe(true);
+  });
+  it("tells a ring that goes round twice from one that goes round once", () => {
+    const twice = pts(
+      Array.from({ length: 23 }, (_, i) => [
+        Math.cos((i * 4 * Math.PI) / 23) * 50,
+        Math.sin((i * 4 * Math.PI) / 23) * 50,
+      ]),
+    );
+    expect(convexPath(twice, 23)).toBe(false);
   });
   it("allows a closing point, repeats and straight runs", () => {
     const closed = pts([
@@ -311,6 +336,44 @@ describe("rendering", () => {
         [0, 10],
       ],
     ]);
+  });
+
+  it("writes the same commands as Phaser's fillPoints and strokePoints", () => {
+    installGraphicsRenderer(Phaser);
+    const source = readFileSync(
+        "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
+        "utf8",
+      ),
+      { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
+    const theirs = (name: string) =>
+      new Function(
+        "Commands",
+        `return { ${[
+          ...["beginPath", "closePath", "moveTo", "lineTo"],
+          ...["fillPath", "strokePath", name],
+        ]
+          .map(
+            (n) =>
+              source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
+          )
+          .join(",")} }`,
+      )(COMMAND);
+    const points = [
+      { x: 1, y: 2 },
+      { x: 3, y: 4 },
+      { x: 5, y: 7 },
+    ];
+    for (const [name, ours] of [
+      ["fillPoints", fillPoints],
+      ["strokePoints", strokePoints],
+    ] as const)
+      for (const more of [[], [true], [false, true], [true, true, 2]]) {
+        const a = { commandBuffer: [] as number[], ...theirs(name) },
+          b = { commandBuffer: [] as number[] };
+        a[name](points, ...more);
+        expect(ours.call(b, points, ...more)).toBe(b);
+        expect(b.commandBuffer).toEqual(a.commandBuffer);
+      }
   });
 
   it("draws ellipses with the same commands as Phaser's fillEllipse", () => {
