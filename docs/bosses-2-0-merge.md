@@ -5,22 +5,38 @@ itself must keep: [bosses-2-0-notes.md](bosses-2-0-notes.md).
 
 ## The order
 
-Checked with `git merge-tree` on 23 December (main at `6f1843afe`). Each branch
-first merges main into itself, so its own conflicts with main are settled by
-the session that knows them, and stays off until everything is in.
+They come together on one collecting branch, cut from main once
+`release/ios-1.1` has moved, each by a PR of its own (issue 320, agreed by both
+accounts on 23 December). Conflicts checked that day with `git merge-tree`.
+Each branch first merges main into itself, so its own conflicts with main are
+settled by the session that knows them.
 
-| #   | Branch                   | Conflicts with main           | With those before it                                   |
-| --- | ------------------------ | ----------------------------- | ------------------------------------------------------ |
-| 1   | `claude/champions-2-0`   | 4, all `skins/` Goldmend kits | –                                                      |
-| 2   | `claude/bosses-2-0`      | none                          | none                                                   |
-| 3   | `claude/boss-skills-2-0` | 16, the skill effects'        | Bosses: 4, settled below. Champions: none              |
-| 4   | The story's chapters     | none (chapter 7, the finale)  | Bosses: 12. Champions: 6. Boss skills: 4. Listed below |
+| #   | Branch                                                                                                                                    | Conflicts with main           | With those before it                                                             |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------- |
+| 1   | `claude/champions-2-0`                                                                                                                    | 4, all `skins/` Goldmend kits | –                                                                                |
+| 2   | `claude/bosses-2-0`                                                                                                                       | none                          | none                                                                             |
+| 3   | Account 2's 18 ultimates and 72 moves: `claude/ultimates-lighter` (or the newest of `ultimates-*`), `claude/skills-upgrade-a`, `-b`, `-c` | none (`ultimates-18`: 1)      | Champions: the same 4 Goldmend files, gone once Champions has main. Bosses: none |
+| 4   | `claude/boss-skills-2-0`                                                                                                                  | 16, 15 of them player effects | Bosses: 4, settled below. Step 3: 30, below                                      |
+| 5   | The story's chapters                                                                                                                      | none (chapter 7, the finale)  | Bosses: 12. Champions: 6. Boss skills: 4. Listed below                           |
 
-Bosses go before their skills: the skills read where a mouth, a claw or a trunk
-is from the body that is drawn. The story goes last: its comics lay poses over
-the bodies, and its pictures of the Keepers are painted from them. If a chapter
-reaches main first, nothing changes but who settles its conflicts: this branch,
-as it merges main.
+- **Bosses before their skills:** the skills read where a mouth, a claw or a
+  trunk is from the body that is drawn.
+- **Account 2's effects between them** (LEAD): their moves and ultimates are
+  fitted to the new bodies and filmed again on them. Boss skills carries an
+  older copy of `claude/ultimates-upgrade`, so once the newest one is in, it
+  merges that and **takes account 2's side in every player-effect file**
+  (`ultimate-fx/`, `skins/signature/`, `skins/collection-fx.ts`,
+  `skins/raid-victory-fx.ts`, `shop-preview.ts` and their tests and docs).
+  `fx-engine.ts`, `battle-kit.ts` and `battle/arena-scene.ts` need both sides:
+  the bosses' effects draw through them too. `skills-upgrade-a`, `-b` and `-c`
+  conflict with each other in 17 to 28 files: they join each other first, by
+  their own sessions. Their new sounds follow them.
+- **The story last:** its comics lay poses over the bodies, and its pictures of
+  the Keepers are painted from them. If a chapter reaches main first, nothing
+  changes but who settles its conflicts: this branch, as it merges main.
+
+`scripts/merge-lane.mjs` and CI compare a branch with `origin/main`: a PR into
+the collecting branch may be judged on all of 2.0. Check that before the first.
 
 Only `scripts/ult-video/ult-video.spec.ts` is changed by both Champions and
 Bosses, and it merges by itself.
