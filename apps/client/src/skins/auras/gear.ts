@@ -70,7 +70,22 @@ function wheel(s: AuraStage, turn: number) {
   // Its side, seen under the near edge, then its face.
   shape(g, at(-1, 1.6), BRASS.ink);
   shape(g, at(0.5), BRASS.deep);
-  shape(g, at(WHEEL.thick, 1.6), BRASS.ink);
+  // The near teeth's own ends catch some light: the gaps stay dark.
+  for (let i = 0; i < WHEEL.teeth; i++) {
+    const [p, q] = [rim[i * 4 + 1], rim[i * 4 + 2]];
+    if (nearness((p.a + q.a) / 2) < 0.1) continue;
+    shape(
+      g,
+      [
+        spot(s, p.a, p.r, 0.5),
+        spot(s, q.a, q.r, 0.5),
+        spot(s, q.a, q.r, WHEEL.thick),
+        spot(s, p.a, p.r, WHEEL.thick),
+      ],
+      BRASS.shade,
+    );
+  }
+  shape(g, at(WHEEL.thick - 0.4, 0.8), BRASS.ink);
   shape(g, at(WHEEL.thick), BRASS.base);
   // Light on the far left of the rim, shade on the near right.
   const arc = (r0: number, r1: number, a0: number, a1: number, n = 12) => [

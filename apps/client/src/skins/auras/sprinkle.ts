@@ -24,7 +24,7 @@ const RING = { r: 46, wide: 14.5, high: 10, up: 9 };
 const DOUGH = { ink: 0x6b3413, shade: 0xc07a35, base: 0xeab068, lit: 0xf9d9a0 };
 const GLAZE = { ink: 0xb4306f, shade: 0xe9579a, base: 0xff86ba, lit: 0xffc3de };
 const SUGAR = [0xffe14d, 0x57c8ff, 0xffffff, 0x7be36a, 0xb27bff, 0xff5a5a];
-const SPRINKLES = 18;
+const SPRINKLES = 22;
 const deg = Math.PI / 180;
 
 /** A point on its skin: `a` round the fighter, `f` round the dough (0 the
@@ -56,8 +56,9 @@ const drip = (a: number) =>
   (4 - 13 * Math.sin(a * 7) - 9 * Math.sin(a * 11 + 1)) * deg;
 
 function sprinkle(g: G, s: AuraStage, i: number, a: number) {
-  // Scattered evenly over the top, no two neighbors alike.
-  const f = (52 + ((i * 37) % 90)) * deg,
+  // Scattered over the top and down the outer side, so the menus' low
+  // camera sees them too; no two neighbors alike.
+  const f = (30 + ((i * 37) % 108)) * deg,
     lean = i * 2.4,
     c = SUGAR[i % SUGAR.length];
   if (f < edge(s, a) + 0.12 || f > edge(s, a) + Math.PI - 0.12) return;

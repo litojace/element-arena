@@ -71,7 +71,7 @@ function curtain(s: AuraStage): Column[] {
         : 0.12 + 0.33 * beside ** 3,
       // Both ends run out to nothing.
       ends = Math.min(1, Math.min(k, 1 - k) * 12),
-      tall = 80 * climb * ends * (1 + 0.1 * sway + 0.09 * wave * behind);
+      tall = 73 * climb * ends * (1 + 0.1 * sway + 0.09 * wave * behind);
     return {
       a,
       k,
