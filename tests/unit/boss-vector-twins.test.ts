@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { TWIN_HOLD } from "../../apps/client/src/boss-anchors/twin-hold";
 import {
   TWIN_A,
+  TWIN_FLOAT,
   TWIN_LOOKS,
   TWIN_MOUTHS,
   twinBell,
@@ -188,5 +190,41 @@ describe("vector Storm Twins rig", () => {
         expect(cy).toBeLessThan(y + h);
       }
     }
+  });
+});
+
+describe("a twin that holds on to something", () => {
+  /** The middle of a tentacle's curl, in its own drawing. */
+  const CURL = { x: 13, y: 50 };
+
+  it("reaches out with one arm, its curl still while the body bobs", () => {
+    for (const twin of [0, 1] as const)
+      for (const holds of [1, -1] as const)
+        for (const yaw of [0, 0.8, 1.57, -0.8, -1.57])
+          for (let clock = 0; clock < 6; clock += 0.31) {
+            const pose = twinPose(cue({ twin, clock })),
+              free = twinPlacements(pose, yaw, twin).placements,
+              held = twinPlacements({ ...pose, holds }, yaw, twin).placements,
+              said = `twin ${twin}, holds ${holds}, yaw ${yaw}, ${clock} s`;
+            // The same images, and only one of them somewhere else.
+            expect(held.map(({ key }) => key).sort()).toEqual(
+              free.map(({ key }) => key).sort(),
+            );
+            const moved = held.filter(({ key, x, y }) => {
+              const was = free.find((f) => f.key === key)!;
+              return x !== was.x || y !== was.y;
+            });
+            expect(moved, said).toHaveLength(1);
+            const [{ x, y, rot, sx, sy }] = moved,
+              a = CURL.x * sx,
+              b = CURL.y * sy;
+            // Its side is the screen's, whichever way the twin faces.
+            expect(x + a * Math.cos(rot) - b * Math.sin(rot), said).toBeCloseTo(
+              holds * TWIN_HOLD.x,
+            );
+            expect(y + a * Math.sin(rot) + b * Math.cos(rot), said).toBeCloseTo(
+              TWIN_HOLD.y - TWIN_FLOAT,
+            );
+          }
   });
 });
