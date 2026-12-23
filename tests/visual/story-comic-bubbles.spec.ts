@@ -276,7 +276,7 @@ test("the check of a page finds a face a bubble hides on its way", async ({
     await showWholePage(tab);
     const found = await hiddenOnTheWay(tab, comic.pages[0].panels);
     expect(found).toHaveLength(1);
-    expect(found[0]).toContain(`wombolder's face is under "${FACE}"`);
+    expect(found[0]).toContain(`wombolder's head is under "${FACE}"`);
     await turnTo(tab, "runs-at-0");
     await showWholePage(tab);
     expect(await hiddenOnTheWay(tab, comic.pages[1].panels)).toEqual([]);

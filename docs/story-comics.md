@@ -183,8 +183,8 @@ bubble. Where a page can't, its cast stands in the wrong order, or it says
 too much.
 
 **Bubbles are placed by where everyone ends up.** Somebody who walks in late
-may stand under one till then: `tests/visual/comic-on-the-way.ts` finds a face
-a quarter covered for 0.3 s or more. The cure is in the staging: they wait
+may stand under one till then: `tests/visual/comic-on-the-way.ts` finds a head
+a tenth covered for a second or more. The cure is in the staging: they wait
 somewhere else, or the line comes once they have gone.
 
 A page's replies come once its last bubble is up (or at a tap, which brings

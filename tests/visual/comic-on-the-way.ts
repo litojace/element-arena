@@ -14,6 +14,7 @@ import type {
   ComicPanel,
 } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { holds } from "../../apps/client/src/story/comic/bubbles/oval";
 
 /** A box in the panel, px. */
 interface Box {
@@ -22,18 +23,21 @@ interface Box {
   w: number;
   h: number;
 }
-/** The panel as it stands at rest: its bubbles' words and its faces. */
+interface Point {
+  x: number;
+  y: number;
+}
+/** The panel as it stands at rest: its bubbles and its heads. */
 interface AtRest {
   w: number;
   h: number;
-  words: Box[];
-  faces: { actor: number; who: string; box: Box }[];
+  bubbles: Box[];
+  heads: { actor: number; who: string; head: Point[] }[];
 }
 
-/** A face this much covered for this long, ms, is hidden. */
-const HIDDEN = { share: 0.25, ms: 300 };
-/** The paper round a bubble's words, px. */
-const PAPER = 7;
+/** A head this much covered for this long, ms, is hidden: less is a bubble
+ *  brushing past somebody while the camera settles. */
+const HIDDEN = { share: 0.1, ms: 1000 };
 /** When a bubble that comes in is there to cover anything, ms. */
 const COMING_IN = 300;
 const STEP = 100;
@@ -71,37 +75,28 @@ const atRest = (page: Page, index: number): Promise<AtRest> =>
           h: at.height,
         };
       };
-      /** The painted part of a figure, in shares of its canvas. */
-      const paintedOf = (c: HTMLCanvasElement) => {
-        const px = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
-        let [left, right, top, bottom] = [c.width, 0, c.height, 0];
-        for (let y = 0; y < c.height; y++)
-          for (let x = 0; x < c.width; x++)
-            if (px.data[(y * c.width + x) * 4 + 3] > 90) {
-              left = Math.min(left, x);
-              right = Math.max(right, x);
-              top = Math.min(top, y);
-              bottom = Math.max(bottom, y);
-            }
-        return {
-          x: left / c.width,
-          y: top / c.height,
-          w: Math.max(0, right - left) / c.width,
-          h: Math.max(0, bottom - top) / c.height,
-        };
-      };
-      const faceOf = (c: HTMLCanvasElement) => {
-        const [canvas, painted] = [boxOf(c), paintedOf(c)];
-        const face = c.dataset.face
-          ? JSON.parse(c.dataset.face)
-          : { left: 0.15, right: 0.85, top: 0.1, bottom: 0.65 };
-        const [w, h] = [canvas.w * painted.w, canvas.h * painted.h];
-        return {
-          x: canvas.x + canvas.w * painted.x + w * face.left,
-          y: canvas.y + canvas.h * painted.y + h * face.top,
-          w: w * (face.right - face.left),
-          h: h * (face.bottom - face.top),
-        };
+      /** Spots all over a figure's painted head, from its top to its chin. */
+      const headOf = (c: HTMLCanvasElement) => {
+        const { width, height } = c;
+        const px = c.getContext("2d")!.getImageData(0, 0, width, height).data;
+        const painted = (x: number, y: number) =>
+          px[(y * width + x) * 4 + 3] > 90;
+        const step = Math.max(1, Math.round(height / 60));
+        const spots: { x: number; y: number }[] = [];
+        for (let y = 0; y < height; y += step)
+          for (let x = 0; x < width; x += step)
+            if (painted(x, y)) spots.push({ x, y });
+        if (!spots.length) return [];
+        const top = spots[0].y;
+        const tall = spots.at(-1)!.y - top;
+        const chin = c.dataset.face ? JSON.parse(c.dataset.face).bottom : 0.6;
+        const at = boxOf(c);
+        return spots
+          .filter(({ y }) => y <= top + tall * chin)
+          .map(({ x, y }) => ({
+            x: at.x + (at.w * x) / width,
+            y: at.y + (at.h * y) / height,
+          }));
       };
       const figures = [
         ...panel.querySelectorAll<HTMLCanvasElement>("canvas.sc-actor"),
@@ -109,11 +104,11 @@ const atRest = (page: Page, index: number): Promise<AtRest> =>
       return {
         w: frame.width,
         h: frame.height,
-        words: [...panel.querySelectorAll(".sc-bubble")].map(boxOf),
-        faces: figures.map((c) => ({
+        bubbles: [...panel.querySelectorAll(".sc-bubble")].map(boxOf),
+        heads: figures.map((c) => ({
           actor: Number(c.dataset.actor),
           who: c.dataset.who!,
-          box: faceOf(c),
+          head: headOf(c),
         })),
       };
     });
@@ -131,14 +126,14 @@ function shotAt(panel: ComicPanel, ms: number) {
   };
 }
 
-/** Where a face is at `ms`, from where it is at rest; none if unseen. */
-function faceAt(
+/** Where a spot on somebody is at `ms`, from where it is at rest; none while
+ *  they can't be seen. */
+function wayOf(
   panel: ComicPanel,
   actor: ComicActor,
-  rest: Box,
   size: { w: number; h: number },
   ms: number,
-): Box | undefined {
+): ((rest: Point) => Point) | undefined {
   const way = actorFrame(actor, ms, ms - 1, () => true);
   if (way.alpha < 0.3) return undefined;
   const last = cameraOf(panel).to;
@@ -153,51 +148,38 @@ function faceAt(
     side / 2 +
     ((at - side / 2 - (was / 100) * side) / last.zoom + by) * shot.zoom +
     (now / 100) * side;
-  return {
-    x: moved(rest.x, size.w, last.x, way.dx * size.w, shot.x),
-    y: moved(
-      rest.y,
-      size.h,
-      last.y,
-      (way.dy * actor.spot.height * size.h) / 100,
-      shot.y,
-    ),
-    w: (rest.w * shot.zoom) / last.zoom,
-    h: (rest.h * shot.zoom) / last.zoom,
-  };
-}
-
-/** How much of a face is under a bubble's paper, 0–1. */
-function covered(face: Box, words: Box) {
-  const across =
-    Math.min(face.x + face.w, words.x + words.w + PAPER) -
-    Math.max(face.x, words.x - PAPER);
-  const down =
-    Math.min(face.y + face.h, words.y + words.h + PAPER) -
-    Math.max(face.y, words.y - PAPER);
-  return (Math.max(0, across) * Math.max(0, down)) / (face.w * face.h);
+  const up = (way.dy * actor.spot.height * size.h) / 100;
+  return ({ x, y }) => ({
+    x: moved(x, size.w, last.x, way.dx * size.w, shot.x),
+    y: moved(y, size.h, last.y, up, shot.y),
+  });
 }
 
 function hiddenIn(panel: ComicPanel, rest: AtRest): string[] {
   const out: string[] = [];
   const end = motionEnds(panel);
-  for (const { actor: index, who, box } of rest.faces) {
+  for (const { actor: index, who, head } of rest.heads) {
     const actor = panel.actors[index];
-    if (!actor || actor.silhouette || !box.w || !box.h) continue;
+    if (!actor || actor.silhouette || !head.length) continue;
     (panel.bubbles ?? []).forEach((bubble, i) => {
-      if (!rest.words[i]) return;
+      const box = rest.bubbles[i];
+      if (!box) return;
+      const [a, b] = [box.w / 2, box.h / 2];
+      const paper = { x: box.x + a, y: box.y + b, a, b };
       let hidden = 0;
       let worst = { share: 0, ms: 0 };
       const until = Math.min(end, bubble.until ?? end);
       for (let ms = (bubble.at ?? 0) + COMING_IN; ms <= until; ms += STEP) {
-        const face = faceAt(panel, actor, box, rest, ms);
-        const share = face ? covered(face, rest.words[i]) : 0;
+        const at = wayOf(panel, actor, rest, ms);
+        const share = at
+          ? head.filter((p) => holds(paper, at(p))).length / head.length
+          : 0;
         if (share > HIDDEN.share) hidden += STEP;
         if (share > worst.share) worst = { share, ms };
       }
       if (hidden >= HIDDEN.ms)
         out.push(
-          `${who}'s face is under "${bubble.line}" for ${hidden} ms, ${Math.round(worst.share * 100)}% of it at ${worst.ms} ms`,
+          `${who}'s head is under "${bubble.line}" for ${hidden} ms, ${Math.round(worst.share * 100)}% of it at ${worst.ms} ms`,
         );
     });
   }
