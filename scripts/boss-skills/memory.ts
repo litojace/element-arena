@@ -18,7 +18,7 @@ async function most(recording: Recording, level: Level, redrawn: boolean) {
     for (const { from, to } of recording.skills) {
       await raid.settle(Math.round(from * FPS));
       for (let at = from; at < to; at += GLANCE)
-        await raid.step(Math.round(at * FPS));
+        await raid.step(Math.floor(at * FPS));
       mb = Math.max(mb, await raid.textures());
     }
   });
