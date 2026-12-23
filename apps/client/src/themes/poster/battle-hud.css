@@ -80,6 +80,9 @@
   #battle
   #raid-hud#raid-hud
   .raid-callout {
+  /* Room for the ink in a box that cuts what leaves it; nothing moves. */
+  padding: 0 2px 2px;
+  margin-bottom: -2px;
   text-shadow: var(--bare-word-halo);
 }
 /* Turn mirror and Look away: bare names on Prismell's pale marble. */
