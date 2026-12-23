@@ -10,8 +10,8 @@
 # tolerate there being none.
 #
 # Each try has a time limit, so a dead connection can't hold a job for hours
-# (main's full run of 23 Dec 2026 sat here over an hour and a half). Of 907
-# installs on 22 and 23 Dec half took 25 s or less and 99 in 100 about 4
+# (on 23 Dec 2026 `apt-get update` went silent in main's full run until GitHub
+# cancelled the job after six, which marked main red). Of 907 installs on 22 and 23 Dec half took 25 s or less and 99 in 100 about 4
 # minutes, but a runner with a very slow line to Ubuntu's mirror took 17 and
 # got there. So the limits grow, an hour in all: a short first one leaves a
 # bad line early, and a slow one loses nothing, since apt keeps what it
