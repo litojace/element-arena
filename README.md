@@ -41,3 +41,10 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 - `20-cold-read/raid-cragmuff-now.png`: the raid's Cragmuff on this branch, front, right, back and left: standing, walking, Ground Slam winding up, Ground Slam landing.
 - (`cr-*.png` and `all-vi-*.jpg` still show those three pages as they were before these fixes.)
 - `20-cold-read/cragmuff-sit-all-sides.png`: top row standing, then sitting from the front and the right; bottom row sitting from the left and the back, then standing again.
+
+23 Dec, feet on one line, nobody inside a thing (branch claude/story-ch1-panels, d5af214e7 before, the new head after). From the game at 667x375, a line drawn at each foot height.
+
+- `23-feet-on-one-line/sheet-1.webp` to `sheet-6.webp`: the 53 pages that changed, before and after. The number is the page's place in the chapter (1 to 78), as in the reader's list.
+- `23-feet-on-one-line/pages/`: the same pairs at 3x, one file a page.
+- `23-feet-on-one-line/cold-read-words.webp`: pages 5, 9, 13, 24, 27, 40, 57, 58, 59 and 75 with their words, English beside Vietnamese.
+- `23-feet-on-one-line/42-run-strip-0.2s-before-bonk-moved.jpg`: page 42's run, a frame every 0.2 s. "BONK!" has moved up since, clear of Terradon's leaf.
