@@ -1,0 +1,7 @@
+raid-sim: hard bots, 180 runs per cell, seed 2, bosses gloomshade, sizes 1,2,3,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+gloomshade   2    1  0.35   72%  12%   57   51   45        145/213   88%/80%    0.3       21     35%    5%   lunge 0.2, curse 0.1, hands 0.0, snuff 0.0
+gloomshade   2    2  0.35   95%   1%   42   36   32        113/149   99%/97%    0.1       17     35%   18%   lunge 0.1, curse 0.0, hands 0.0
+gloomshade   2    3  0.35   93%   0%   41   33   29        102/130  100%/96%    0.6       71     48%   21%   lunge 0.3, curse 0.2, snuff 0.0, hands 0.0
+gloomshade   2    4  0.35   96%   0%   37   30   27         94/116  100%/97%    0.4       66     49%   24%   lunge 0.3, curse 0.1, snuff 0.0, hands 0.0
+done in 244 s

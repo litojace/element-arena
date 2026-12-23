@@ -1,0 +1,7 @@
+raid-sim: hard bots, 180 runs per cell, seed 2, bosses somnara:ascendant, sizes 1,2,3,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+somnara:ascendant A    1  0.35   28%   0%   38   40   30        117/192   91%/58%    0.7      180     79%   23%   lullaby 0.4, falling-stars 0.1, tail-splash 0.1, whale-song 0.1
+somnara:ascendant A    2  0.35   44%   0%   50   50   48        161/201  100%/74%    1.8      118     68%   23%   lullaby 1.0, falling-stars 0.3, tail-splash 0.3, nightmare 0.1
+somnara:ascendant A    3  0.35   49%   0%   48   51   47        152/194   99%/74%    4.0      148     67%   26%   tail-splash 1.5, lullaby 1.5, falling-stars 0.5, nightmare 0.2
+somnara:ascendant A    4  0.35   53%   0%   45   48   44        144/180   99%/78%    4.8      140     65%   31%   lullaby 1.9, tail-splash 1.8, falling-stars 0.5, nightmare 0.3
+done in 166 s
