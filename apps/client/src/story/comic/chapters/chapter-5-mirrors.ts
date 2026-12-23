@@ -194,7 +194,7 @@ const streetIsFull: ComicPanel = {
       pose: "idle",
       facing: "up",
       beats: [{ at: 2600, pose: "jump" }],
-      spot: { x: 69, bottom: 2, height: 30 },
+      spot: { x: 69, bottom: 5.3, height: 30 },
     },
     {
       who: "sunbara",

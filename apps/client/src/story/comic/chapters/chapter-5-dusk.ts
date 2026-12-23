@@ -411,13 +411,14 @@ const thePhoto: ComicPanel = {
   ms: 3200,
   cues: [{ at: 0, cue: "shutters", volume: 0.8 }],
   camera: {
-    from: { x: 0, y: 0, zoom: 1.04 },
-    to: { x: 0, y: 0, zoom: 1.04 },
+    // As low as it goes: floor under the front row, over the photo's paper.
+    from: { x: 0, y: -2, zoom: 1.04 },
+    to: { x: 0, y: -2, zoom: 1.04 },
     ms: 1,
   },
   actors: [
     // On the steps behind them all.
-    caught("prismell", 50, 34, 58.5, { on: "the steps" }),
+    caught("prismell", 50, 34, 56, { on: "the steps" }),
     caught("lumoth", 33, 22.8, 35),
     caught("madameSunny", 66.5, 22.8, 31),
     caught("waltz", 75.5, 22.8, 28),

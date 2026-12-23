@@ -45,37 +45,31 @@ const allWhite: ComicPanel = {
     {
       ...SUNBARA,
       facing: "right",
-      noShadow: true,
-      spot: { x: 10.5, bottom: 2, height: 50 },
+      spot: { x: 10.5, bottom: 14, height: 44 },
     },
     {
       ...LUMOTH,
       facing: "left",
-      noShadow: true,
       tilt: -6,
-      spot: { x: 53, bottom: 2, height: 51 },
+      spot: { x: 53, bottom: 14, height: 44 },
     },
     {
       ...HALCYRA,
       facing: "left",
-      noShadow: true,
       tilt: -5,
-      spot: { x: 71, bottom: 2, height: 54 },
+      spot: { x: 71, bottom: 14, height: 47 },
     },
     {
       ...YOU,
-      // Its feet are out of the picture, and its name with them.
-      tag: false,
       facing: "left",
-      spot: { x: 89.5, bottom: 2, height: 47 },
+      spot: { x: 89, bottom: 14, height: 43 },
     },
     {
       who: "gilt",
       pose: "idle",
       facing: "down",
       glasses: { pair: "mint" },
-      noShadow: true,
-      spot: { x: 28, bottom: 2, height: 38 },
+      spot: { x: 28, bottom: 14, height: 34 },
     },
   ],
   props: [
@@ -83,7 +77,7 @@ const allWhite: ComicPanel = {
       picture: "photo-print",
       front: true,
       tilt: -5,
-      spot: { x: 38.5, bottom: 3, height: 27 },
+      spot: { x: 36.3, bottom: 13.4, height: 24 },
       motion: { kind: "wobble", at: 500 },
     },
   ],
@@ -192,8 +186,8 @@ const anEchoOfMe: ComicPanel = {
   width: 1,
   ms: 4200,
   camera: {
-    from: { x: -15, y: 4, zoom: 1.32 },
-    to: { x: -19, y: 2, zoom: 1.4 },
+    from: { x: -9, y: 1, zoom: 1.18 },
+    to: { x: -13, y: -1, zoom: 1.27 },
     ms: 4000,
   },
   actors: [

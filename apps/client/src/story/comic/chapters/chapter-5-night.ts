@@ -235,7 +235,8 @@ const allByItself: ComicPanel = {
       tilt: -8,
       moods: [{ at: 4400, mood: "happy" }],
       noShadow: true,
-      spot: { x: 35, bottom: 5, height: 58 },
+      // (Close: cut off well above its feet.)
+      spot: { x: 35, bottom: -9, height: 68 },
     },
   ],
   bubbles: [
@@ -393,14 +394,17 @@ const listening: ComicPanel = {
   width: 1,
   ms: 9600,
   camera: {
-    // (The moon stays out of the picture's top.)
-    from: { x: -8, y: -11, zoom: 1.22 },
-    to: { x: -10, y: -11, zoom: 1.26 },
+    // (Wide enough for the whole moon over them.)
+    from: { x: -3, y: -3, zoom: 1.08 },
+    to: { x: -5, y: -4, zoom: 1.13 },
     ms: 9000,
   },
   cues: [{ at: 0, cue: "breeze", volume: 0.4 }],
   props: fountainByNight({ jets: TUNED, high: LOW }),
-  actors: [TIDEFIN, WOMBOLDER],
+  actors: [
+    { ...TIDEFIN, spot: { ...TIDEFIN.spot, height: 47 } },
+    { ...WOMBOLDER, spot: { ...WOMBOLDER.spot, height: 44 } },
+  ],
   bubbles: [
     {
       who: "tidefin",
@@ -413,17 +417,19 @@ const listening: ComicPanel = {
     {
       who: "wombolder",
       line: "story.ch5.night.wasListening",
-      left: 50,
-      right: 3,
-      top: 14,
+      // (Clear of the moon.)
+      left: 45,
+      right: 31,
+      top: 8,
       at: 3500,
     },
     {
       who: "tidefin",
       line: "story.ch5.night.toWhat",
-      left: 8,
-      right: 66,
-      top: 30,
+      // Under the line it asks about, so it is read after it.
+      left: 38,
+      right: 40,
+      top: 52,
       at: 6700,
     },
   ],

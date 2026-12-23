@@ -135,8 +135,8 @@ const aSmudge: ComicPanel = {
   width: 1,
   ms: 4600,
   camera: {
-    from: { x: -6, y: 2, zoom: 1.16 },
-    to: { x: -11, y: 3, zoom: 1.26 },
+    from: { x: -6, y: 0, zoom: 1.16 },
+    to: { x: -11, y: -1, zoom: 1.24 },
     ms: 4400,
   },
   actors: [

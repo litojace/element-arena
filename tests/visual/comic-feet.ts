@@ -6,7 +6,9 @@
  *   apart;
  * - whoever's feet are lower is nearer, and is drawn on top;
  * - where the backdrop's floor is noted (backdrops/backdrop.ts Floor), feet
- *   are on it, and in front of what stands there, never on its side.
+ *   are on it, and in front of what stands there, never on its side;
+ * - feet are clear of the panel's edge, or cut off well above them: feet that
+ *   only just touch it, or only just miss it, look like a slip.
  *
  * Measured on the page as it rests, at each figure's own lowest solid pixels,
  * in percent of the panel (its camera's zoom taken out). One that is up on
@@ -24,6 +26,8 @@ import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 /** Feet closer than this are level; this far apart, they are two rows. */
 const LEVEL = 0.6;
 const TWO_ROWS = 4;
+/** Percent of the panel, over its edge and under it, that feet stay out of. */
+const EDGE = 3;
 
 const FLOORS: Readonly<Record<string, Floor | undefined>> = Object.fromEntries(
   Object.entries(BACKDROPS as Readonly<Record<string, Backdrop>>).map(
@@ -45,6 +49,12 @@ export interface Foot {
   width: number;
 }
 
+/** How high over the panel's edge someone's feet are, percent (under it: < 0). */
+export interface Hem {
+  who: string;
+  over: number;
+}
+
 /** Every standing figure's feet, by panel shown. */
 export function standingFeet(page: Page) {
   return page.evaluate((frameWidth) => {
@@ -58,8 +68,9 @@ export function standingFeet(page: Page) {
         let solid = 0;
         for (let x = 0; x < width; x++)
           if (px[(y * width + x) * 4 + 3] >= 200) solid++;
-        // (A spark under its feet is a few pixels wide.)
-        if (solid >= Math.max(3, width * 0.04)) return (y + 1) / height;
+        // (A spark under its feet is a few pixels wide; a foot that ends in a
+        // point, Glacelle's or Prismell's from behind, is not much wider.)
+        if (solid >= Math.max(3, width * 0.02)) return (y + 1) / height;
       }
       return 1;
     };
@@ -77,9 +88,21 @@ export function standingFeet(page: Page) {
           ".sc-actor:not(.is-silhouette)",
         ),
       ];
+      const hems: Hem[] = [];
+      // A photograph ends where its paper begins.
+      const paper = panel.classList.contains("is-photo")
+        ? parseFloat(getComputedStyle(panel).getPropertyValue("--photo-foot"))
+        : 0;
+      const edge = frame.bottom - paper;
       const feet: Foot[] = figures.flatMap((figure, order) => {
         const box = figure.getBoundingClientRect();
         const foot = box.top + box.height * lowest(figure);
+        const seen = box.right > frame.left && box.left < frame.right;
+        if (seen && figure.dataset.lies === undefined)
+          hems.push({
+            who: figure.dataset.who!,
+            over: (100 * (edge - foot)) / frame.height,
+          });
         if (foot > frame.bottom - 2 || figure.dataset.lies !== undefined)
           return [];
         const middle = box.left + box.width / 2;
@@ -94,7 +117,7 @@ export function standingFeet(page: Page) {
           width: (100 * box.width) / shot.width,
         };
       });
-      return { backdrop: panel.dataset.backdrop!, feet };
+      return { backdrop: panel.dataset.backdrop!, feet, hems };
     });
   }, FRAME.w);
 }
@@ -128,13 +151,22 @@ function floorProblems(feet: readonly Foot[], floor: Floor) {
   });
 }
 
+const hemProblems = (hems: readonly Hem[]) =>
+  hems
+    .filter(({ over }) => Math.abs(over) < EDGE)
+    .map(
+      ({ who, over }) =>
+        `${who}'s feet are on the panel's edge (${over.toFixed(1)}% over it): leave ${EDGE}% of floor under them, or cut higher`,
+    );
+
 /** What is wrong with where the page's figures stand. */
 export async function feetProblems(page: Page) {
   const out: string[] = [];
-  for (const { backdrop, feet } of await standingFeet(page)) {
+  for (const { backdrop, feet, hems } of await standingFeet(page)) {
     const standing = feet.filter((f) => !f.on);
     const floor = FLOORS[backdrop];
     out.push(
+      ...hemProblems(hems),
       ...rowProblems(standing),
       ...(floor ? floorProblems(standing, floor) : []),
     );
