@@ -897,10 +897,33 @@ index 69008cb9f..722c25405 100644
    for (const p of props)
      if (isFront(p)) shot.append(...propNodes(p, cast.prop));
 diff --git a/apps/client/src/story/comic/comic-rig-game.ts b/apps/client/src/story/comic/comic-rig-game.ts
-index 2da3529d5..77d3aafe9 100644
+index 2da3529d5..9d6718bde 100644
 --- a/apps/client/src/story/comic/comic-rig-game.ts
 +++ b/apps/client/src/story/comic/comic-rig-game.ts
-@@ -264,8 +264,10 @@ export class ComicRigGame {
+@@ -44,8 +44,8 @@ import { withThing } from "./cast/thing-in-hand";
+ import { canvasOf } from "./scenery/picture-canvas";
+ import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
+ import { WholeFigure } from "./whole-figure";
+-import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
+-import { restShade } from "./panel-nodes";
++import { actorFrame, type ActorFrame } from "./comic-timing";
++import { leaveShade, restShade } from "./panel-nodes";
+ import type { ComicActor } from "./comic-types";
+ import { layOutStills, splitSheets } from "./still-sheet";
+ 
+@@ -114,10 +114,8 @@ async function rigMakers(orders: readonly PoseOrder[]) {
+ 
+ /** Its shadow stays under it, paler and smaller as it leaves the ground. */
+ function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
+-  const near = shadeNear(f.aloft);
+   shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px)`;
+-  shade.style.scale = near.toFixed(3);
+-  shade.style.opacity = (f.alpha * near).toFixed(3);
++  leaveShade(shade, f.aloft, f.alpha);
+ }
+ 
+ /** The pictures of what they have in hand, by name. */
+@@ -264,8 +262,10 @@ export class ComicRigGame {
      const own = this.paint(this.ownLooks, OWN_LOOK_ZOOM);
      const stills = this.paint(this.unique, this.zoom);
      for (const o of this.unique)
@@ -913,6 +936,29 @@ index 2da3529d5..77d3aafe9 100644
      return stills;
    }
  
+diff --git a/apps/client/src/story/comic/comic-timing.ts b/apps/client/src/story/comic/comic-timing.ts
+index fcc43187b..0a8e4c210 100644
+--- a/apps/client/src/story/comic/comic-timing.ts
++++ b/apps/client/src/story/comic/comic-timing.ts
+@@ -130,8 +130,16 @@ export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
+ /** A figure this high up (percent of the panel) has half its shadow left. */
+ const SHADE_HALF_UP = 14;
+ 
+-/** How big and dark its shadow is with it `aloft` over the ground, 0 to 1. */
+-export const shadeNear = (aloft: number) => 1 / (1 + aloft / SHADE_HALF_UP);
++/**
++ * What is left of a figure's shadow with it `aloft` over the ground and
++ * `alpha` of it showing: how big, and how dark. It pales more slowly than it
++ * shrinks and than the figure fades, or a floater's is lost on a dark floor,
++ * and so is that of an Echo, which is always see-through.
++ */
++export function shadeLeft(aloft: number, alpha: number) {
++  const size = 1 / (1 + aloft / SHADE_HALF_UP);
++  return { size, dark: Math.sqrt(size * alpha) };
++}
+ 
+ /** Where a live actor is `ms` into its panel. */
+ export interface ActorFrame {
 diff --git a/apps/client/src/story/comic/figure-box.ts b/apps/client/src/story/comic/figure-box.ts
 index fb316da66..0d46b11b9 100644
 --- a/apps/client/src/story/comic/figure-box.ts
@@ -1126,6 +1172,39 @@ index 000000000..4fe676d2e
 +    "--cast-dark": String(stand.up ? 0 : (light?.dark ?? ROUND_DARK)),
 +  };
 +}
+diff --git a/apps/client/src/story/comic/panel-nodes.ts b/apps/client/src/story/comic/panel-nodes.ts
+index ce34a5830..47454906c 100644
+--- a/apps/client/src/story/comic/panel-nodes.ts
++++ b/apps/client/src/story/comic/panel-nodes.ts
+@@ -1,6 +1,6 @@
+ /** How a comic's panel makes and moves its elements (comic-panel.ts). */
+ import type { PaintedPose } from "./comic-actors";
+-import { alphaAt, shadeNear } from "./comic-timing";
++import { alphaAt, shadeLeft } from "./comic-timing";
+ import type { ComicActor, PanelSpot } from "./comic-types";
+ 
+ /** An element with a class and its style, custom properties included. */
+@@ -45,12 +45,17 @@ export function setAfloat(node: HTMLElement, { height }: PanelSpot) {
+   node.style.setProperty("--rise", `${(-100 * FLOAT) / height}%`);
+ }
+ 
++/** Its shadow's size and darkness, with it `aloft` and `alpha` of it showing. */
++export function leaveShade(shade: HTMLElement, aloft: number, alpha: number) {
++  const { size, dark } = shadeLeft(aloft, alpha);
++  shade.style.scale = size.toFixed(3);
++  shade.style.opacity = dark.toFixed(3);
++}
++
+ /** A figure's shadow as its still has it: where it stands in the end. */
+ export function restShade(shade: HTMLElement, a: ComicActor) {
+-  const near = shadeNear(a.floats ?? 0);
+   shade.style.removeProperty("transform");
+-  shade.style.scale = String(near);
+-  shade.style.opacity = String(alphaAt(a, Infinity) * near);
++  leaveShade(shade, a.floats ?? 0, alphaAt(a, Infinity));
+ }
+ 
+ /**
 diff --git a/apps/client/src/themes/poster/story-scenery.css b/apps/client/src/themes/poster/story-scenery.css
 index 74aa100cf..be5a350a6 100644
 --- a/apps/client/src/themes/poster/story-scenery.css
@@ -1228,10 +1307,10 @@ index d0300598d..1dda0a1ae 100644
  :root[data-ui="poster"] .story-comic .sc-cast {
 diff --git a/tests/unit/figure-shade.test.ts b/tests/unit/figure-shade.test.ts
 new file mode 100644
-index 000000000..b4f30431e
+index 000000000..c406373ff
 --- /dev/null
 +++ b/tests/unit/figure-shade.test.ts
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,164 @@
 +// A figure's shadow on the ground (story/comic/figure-shade.ts). Owner, 22
 +// Dec: the figures' shadows didn't fall the way the scenery's did, and were
 +// a small faint smudge the same width from the front as from the side.
@@ -1242,6 +1321,8 @@ index 000000000..b4f30431e
 +  shadeStyle,
 +  type Stand,
 +} from "../../apps/client/src/story/comic/figure-shade";
++import { shadeLeft } from "../../apps/client/src/story/comic/comic-timing";
++import { ECHO_ALPHA } from "../../apps/client/src/story/comic/echo-mist";
 +import { stanceOf } from "../../apps/client/src/story/comic/figure-box";
 +import type { GroundLight } from "../../apps/client/src/story/comic/backdrops/backdrop";
 +import type { PaintedPose } from "../../apps/client/src/story/comic/comic-actors";
@@ -1377,6 +1458,21 @@ index 000000000..b4f30431e
 +    expect(stance.right).toBeCloseTo(32, 0);
 +    expect(stance.middle).toBeCloseTo((1600 * 30 + 60 * 26) / 1660);
 +    expect(stance.breadth).toBeCloseTo((40 * 40 + 12 * 5) / 45);
++  });
++});
++
++describe("what is left of a shadow", () => {
++  it("is all of it under someone solid, on the ground", () => {
++    expect(shadeLeft(0, 1)).toEqual({ size: 1, dark: 1 });
++    expect(shadeLeft(0, 0).dark).toBe(0);
++  });
++
++  it("is still plain under an Echo, and under someone afloat", () => {
++    expect(shadeLeft(0, ECHO_ALPHA).dark).toBeGreaterThan(0.8);
++    const afloat = shadeLeft(14, 1);
++    expect(afloat.size).toBeCloseTo(0.5);
++    expect(afloat.dark).toBeGreaterThan(0.7);
++    expect(shadeLeft(28, 1).dark).toBeLessThan(afloat.dark);
 +  });
 +});
 diff --git a/tests/unit/story-comic-cast.test.ts b/tests/unit/story-comic-cast.test.ts
