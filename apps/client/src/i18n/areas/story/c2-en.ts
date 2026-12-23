@@ -95,7 +95,7 @@ export const storyC2 = {
     "So everybody left. Now Tidelotl's all alone. Not so cool.",
   "story.ch2.reeds.snoring": "Wait. Is this moss… snoring?",
   "story.ch2.reeds.theNote":
-    "There's a note pinned to the moss. “You owe me a tussle. Terradon.”",
+    "There's a letter pinned to the moss. “You owe me a tussle. Terradon.”",
   "story.ch2.reeds.seedlings": "Also, the tide's eating your seedlings.",
   "story.ch2.reeds.thingsGrow": "It'll sort itself out. Things grow.",
   "story.ch2.reeds.collect":
@@ -153,7 +153,7 @@ export const storyC2 = {
   "story.ch2.tide.rightOnTime":
     "That day the tide was right on time. So was everybody else.",
   // The cliffhanger (panels 15 and 16).
-  "story.ch2.night.washedIn": "A bottle washed in. There's a note inside.",
+  "story.ch2.night.washedIn": "A bottle washed in. There's a letter inside.",
   "story.ch2.night.noteToSelf":
     "Note to self. Last time the Hum slipped, the gardener fixed it. Ask the—",
   "story.ch2.night.likeItNaps":
@@ -211,5 +211,5 @@ export const storyC2 = {
   "story.sofar.c2.one":
     "Tidelotl flooded everyone out, because everyone leaves. We stayed.",
   "story.sofar.c2.two":
-    "The wobble isn't from the sea. An old note says: ask the gardener.",
+    "The wobble isn't from the sea. An old letter says: ask the gardener.",
 };

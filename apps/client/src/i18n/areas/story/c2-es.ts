@@ -86,7 +86,7 @@ const lines: Lines<typeof storyC2> = {
     "Y se fueron todos. Ahora Tidelotl no tiene a nadie. No es tan buen plan.",
   "story.ch2.reeds.snoring": "Espera. ¿Este musgo… está roncando?",
   "story.ch2.reeds.theNote":
-    "Hay una nota en el musgo: “Me debes un amistoso. Terradon”.",
+    "Hay una carta en el musgo: “Me debes un amistoso. Terradon”.",
   "story.ch2.reeds.seedlings":
     "Además, la marea se está comiendo tus plantitas.",
   "story.ch2.reeds.thingsGrow": "Se arreglará solo. Las cosas crecen.",
@@ -143,7 +143,8 @@ const lines: Lines<typeof storyC2> = {
     "El Guardián del RE volvió a afinar. Van dos. Faltan cinco.",
   "story.ch2.tide.rightOnTime":
     "Ese día la marea llegó puntual. Y todos los demás también.",
-  "story.ch2.night.washedIn": "El mar trajo una botella. Adentro hay una nota.",
+  "story.ch2.night.washedIn":
+    "El mar trajo una botella. Adentro hay una carta.",
   "story.ch2.night.noteToSelf":
     "Para no olvidar: la otra vez que falló el Son, lo arregló el jardinero. Ver a—",
   "story.ch2.night.likeItNaps":
