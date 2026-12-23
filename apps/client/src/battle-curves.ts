@@ -1,11 +1,24 @@
 import type Phaser from "phaser";
+import { arcSegments } from "./graphics-list/arc-segments";
+import { MOST_SCALE } from "./graphics-list/paths";
 
+/** Fewest points curveSegments gives. */
+const FEWEST = 16;
 /** Keep curve error below a fraction of a world pixel. Phaser's arc renderer
  * otherwise uses 100 segments even for a 2px spark or each HP-bar corner. */
 export function curveSegments(radius: number) {
-  if (!Number.isFinite(radius) || radius <= 0) return 16;
+  if (!Number.isFinite(radius) || radius <= 0) return FEWEST;
   const count = Math.ceil(Math.PI / Math.acos(Math.max(-1, 1 - 0.18 / radius)));
-  return Math.max(16, Math.min(192, Math.ceil(count / 4) * 4));
+  return Math.max(FEWEST, Math.min(192, Math.ceil(count / 4) * 4));
+}
+
+/**
+ * Points round a circle. Where curveSegments gives its fewest, a dot takes
+ * only what its size on the sharpest screen needs, as an ellipse does.
+ */
+export function circleSegments(radius: number) {
+  const n = curveSegments(radius);
+  return n > FEWEST ? n : Math.min(n, arcSegments(MOST_SCALE * radius));
 }
 
 /** Unit circle cos/sin per point count, computed once. */
@@ -72,13 +85,13 @@ export function battleCurves<T extends Phaser.GameObjects.Graphics>(g: T): T {
   const rounded = g.fillRoundedRect;
   g.fillCircle = function (x, y, radius) {
     return this.fillPoints(
-      circlePoints(x, y, radius, curveSegments(radius)),
+      circlePoints(x, y, radius, circleSegments(radius)),
       true,
     );
   };
   g.strokeCircle = function (x, y, radius) {
     return this.strokePoints(
-      circlePoints(x, y, radius, curveSegments(radius)),
+      circlePoints(x, y, radius, circleSegments(radius)),
       true,
     );
   };

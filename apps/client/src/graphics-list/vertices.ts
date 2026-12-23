@@ -82,7 +82,11 @@ function triangle(
   written(pipeline, 3);
 }
 
-/** Fill a convex path as a fan from its first point. */
+/**
+ * Fill a convex path as a fan from its first point. Where the path comes back
+ * to that point at its end, the triangles there have no area: they are left
+ * out.
+ */
 export function fillFan(
   pipeline: ShapePipeline,
   xyw: Float64Array,
@@ -91,7 +95,7 @@ export function fillFan(
   m: Matrix,
 ) {
   const { a, b, c, d, e, f } = m,
-    end = from + length * STRIDE,
+    end = from + openLength(xyw, from, length) * STRIDE,
     x0 = xyw[from] * a + xyw[from + 1] * c + e,
     y0 = xyw[from] * b + xyw[from + 1] * d + f;
   let i = from + STRIDE,
@@ -104,6 +108,14 @@ export function fillFan(
     x1 = x2;
     y1 = y2;
   }
+}
+
+/** How many points a path has before it comes back to its first. */
+function openLength(xyw: Float64Array, from: number, length: number) {
+  let n = length;
+  for (let i = from + (n - 1) * STRIDE; n > 1; n--, i -= STRIDE)
+    if (xyw[i] !== xyw[from] || xyw[i + 1] !== xyw[from + 1]) break;
+  return n;
 }
 
 /** Fill any path, cut into triangles by `earcut` (Phaser's own). */
