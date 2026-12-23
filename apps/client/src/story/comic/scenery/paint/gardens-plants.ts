@@ -534,7 +534,14 @@ export function petals(
 }
 
 /** Tufts of grass and fern at points, their tips catching the moon. */
-export function tuft(c: Ctx, x: number, y: number, s: number, seed: number) {
+export function tuft(
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  seed: number,
+  light = 1,
+) {
   const r = rng(seed);
   const n = 5 + Math.floor(r() * 4);
   for (let i = 0; i < n; i++) {
@@ -549,7 +556,10 @@ export function tuft(c: Ctx, x: number, y: number, s: number, seed: number) {
     c.quadraticCurveTo(x + (tx - x) * 0.3 + foot, y - len * 0.6, x + foot, y);
     c.closePath();
     c.fillStyle = css(
-      mix(GARDEN.grassDeep, GARDEN.grassLit, 0.25 + r() * 0.75),
+      tone(
+        mix(GARDEN.grassDeep, GARDEN.grassLit, (0.25 + r() * 0.75) * light),
+        (light - 1) * 0.6,
+      ),
     );
     c.fill();
   }

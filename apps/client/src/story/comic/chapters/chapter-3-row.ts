@@ -66,11 +66,11 @@ export const CHAPTER_3_ROW: Comic = {
           props: [
             {
               picture: "gardens-hedge",
-              spot: { x: 74, bottom: 16, height: 44 },
+              spot: { x: 74, bottom: 11.3, height: 48.7 },
             },
             {
               picture: "gardens-hedge-lit",
-              spot: { x: 74, bottom: 16, height: 44 },
+              spot: { x: 74, bottom: 11.3, height: 48.7 },
             },
           ],
           actors: [

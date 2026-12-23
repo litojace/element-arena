@@ -40,7 +40,7 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...inkpurr,
               facing: "right",
-              spot: { x: 24, bottom: 20, height: 25 },
+              spot: { x: 23, bottom: 20, height: 25 },
             },
             {
               ...inkpurr,
@@ -61,12 +61,12 @@ export const CHAPTER_3_YARD: Comic = {
             {
               ...fromBehind,
               who: "you",
-              spot: { x: 31, bottom: -7, height: 34 },
+              spot: { x: 33.5, bottom: -7, height: 34 },
             },
             {
               ...fromBehind,
               who: "duskveil",
-              spot: { x: 42, bottom: -7, height: 34 },
+              spot: { x: 43.5, bottom: -7, height: 34 },
             },
             {
               ...fromBehind,
@@ -200,8 +200,8 @@ export const CHAPTER_3_YARD: Comic = {
           width: 1,
           ms: 3800,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.24 },
-            to: { x: 0, y: 0, zoom: 1.24 },
+            from: { x: 0, y: -9, zoom: 1.24 },
+            to: { x: 0, y: -9, zoom: 1.24 },
             ms: 3000,
           },
           actors: [
