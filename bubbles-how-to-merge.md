@@ -1,14 +1,50 @@
 # How to merge the new speech bubbles (claude/story-bubbles)
 
-Merge `origin/claude/story-bubbles` into your chapter's branch (it holds
-claude/story-ch1-panels up to 77984e6c, chapter 1's new pages and player
-included; the final commit is 70ada95a). Your panels work as they are.
+Merge `origin/claude/story-bubbles` into your chapter's branch. The final
+commit is **36268bbd** (on top of 70ada95a, never rebased). Your panels work
+as they are.
 
-Tried on 22 Dec, 7:45 PM UTC, against each chapter's branch: chapter 1 merges
-clean. The others have 14 to 34 files in conflict, but nearly all of them are
-the shared player's own (merging claude/story-ch1-panels alone gives 11 to 33):
-only those below are the bubbles'. Merging claude/story-ch1-panels first, then
-this branch, keeps the two apart.
+Tried on 23 Dec, 00:50 UTC, against each branch's latest commit: chapter 1
+(9db53b2b), 3 (3fed5a22), 4 (48778bb6), 6 (253a3a80) and the finale (3f3171e6)
+merge clean. Chapter 2: two files, `comic-panel.ts` (the imports) and
+`comic-timing.ts` (`motionEnds`); keep chapter 2's side of both and drop
+`finalFacing` from the first's import. Chapter 7 (70855715) has 24 files in
+conflict; what they are was not looked at.
+
+## New since 70ada95a
+
+- A tail goes to the real speaker, never to an Echo of it, so `from` isn't
+  needed for Echoes. It goes to the head as it is turned when the page is
+  still, and tails never cross.
+- One who spoke and left is pointed at where it stood (the finale's `shownIn`).
+- A page's replies come once its last bubble is up, with Reduce motion too; a
+  tap brings everything up. On a page answered before they are there at once.
+  Their room is kept from the start.
+- A long name stays inside the panel and off the next bubble.
+- Pages ahead are placed in short slices while the current one plays.
+- One Chinese sign and its mark stay with the words they end.
+
+## How much a panel holds (667x375, Spanish and Vietnamese)
+
+- Comfortably: four bubbles of up to 60 characters, or three of up to 80
+  (about 240 in all, counted in your longest language). Three in a row by one
+  speaker is fine.
+- At most: five of 60, which fills the panel with paper.
+- More: split it into two pages. The player doesn't page by itself, and a
+  bubble with `until` keeps its room.
+- Whoever speaks first stands left of who answers.
+
+The table: how many of 3 different texts came out with no fault, by scene.
+
+| Bubbles x characters | 3x80 | 4x60 | 4x80 | 5x60 | 5x80 | 6x40 | 6x60 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Close-up, es / vi | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 1 |
+| One speaker, es / vi | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 2 | 1 / 2 | 3 / 2 | 0 / 0 |
+| Two, es / vi | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 2 / 3 | 3 / 3 | 3 / 3 |
+| Three, es / vi | 3 / 3 | 3 / 3 | 3 / 1 | 3 / 3 | 0 / 1 | 3 / 3 | 3 / 3 |
+
+`sheet-ch2.jpg` shows chapter 2's pages in English, Spanish and Vietnamese;
+`sheet-ch2-zoom-3x.png` is six crops of it, three times as large.
 
 ## Conflicts, and what to keep
 
