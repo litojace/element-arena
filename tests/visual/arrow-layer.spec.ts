@@ -12,7 +12,7 @@ import { pictureDiff } from "./picture-diff";
 /**
  * On Android every arrow over the court, toward the enemy, an ally or an
  * attack's answer, is a layer of its own (docs/network-performance.md,
- * section 31). They move every frame, the enemy's from the fight's first;
+ * section 33). They move every frame, the enemy's from the fight's first;
  * without a layer the browser drew each into a neighbour's and painted that
  * one again each time, about 50 paint tasks in a duel's first second, just
  * where the owner's Moto froze; with it, 16. Counted from Chromium's trace,

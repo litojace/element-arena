@@ -249,7 +249,7 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
    layer of whatever lay over it (the score badge, the menu button), painting
    those again each time: about 50 paint tasks in a duel's first second, 16
    with the layer, just where the owner's Moto froze
-   (docs/network-performance.md, section 31). Each has a transform already,
+   (docs/network-performance.md, section 33). Each has a transform already,
    so nothing is placed differently. */
 .arrow-layers > :is(.enemy-bearing.is-orbit, .ally-bearing, .answer-bearing) {
   will-change: transform;

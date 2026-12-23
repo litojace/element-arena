@@ -500,7 +500,7 @@ what was on screen. Each report now also carries:
   first. `at` is the second of live play each ended at, `ms` its length,
   `work` our own step in it. Where the browser tells (Chrome and the
   Android app, `perf/longest-frames.ts`), `main` is how much of it the browser's
-  long animation frames covered, waiting included (section 31), `blocked`
+  long animation frames covered, waiting included (section 33), `blocked`
   how long the main thread was really held past 50 ms in them, `script` and
   `render` (style, layout, paint) how much was which, and `by` what started
   its longest script (`user-callback` is our drawing loop or a timer,
@@ -2211,7 +2211,7 @@ let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
 (a rig's tiers: a halo's picture over the halo's layer and under the
 pet's, a side's pictures in the order they were placed).
 
-### 31. The owner's Moto: what is known, and where it stopped (22 Dec 2026)
+### 33. The owner's Moto: what is known, and where it stopped (22 Dec 2026)
 
 A Moto G Stylus 2025 (the Android app, 965×434 at 2.81, 60 Hz) felt "giật
 lag": a light jerking when casting and when being hit. After the camera push
