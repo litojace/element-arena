@@ -205,7 +205,7 @@ export const CHAPTER_4_ROOF: Comic = {
       panels: [
         {
           ...inTheWay,
-          ms: 5000,
+          ms: 3400,
           cues: [
             { at: 300, cue: "wobble", volume: 0.6 },
             { at: 100, cue: "breeze", volume: 0.5 },
@@ -213,7 +213,7 @@ export const CHAPTER_4_ROOF: Comic = {
           camera: {
             from: { x: 2, y: 3, zoom: 1.12 },
             to: AT_THE_BRIDGE,
-            ms: 4600,
+            ms: 3200,
           },
           bubbles: [
             {
@@ -225,39 +225,40 @@ export const CHAPTER_4_ROOF: Comic = {
               top: 3,
               at: 500,
             },
-            {
-              who: "mystowl",
-              line: "story.ch4.roof.itLeaked",
-              left: 3,
-              right: 56,
-              top: 27,
-              at: 2000,
-            },
           ],
         },
       ],
     },
     {
-      // No way round it.
+      // Whose it is, and no way round it.
       id: "on-the-bridge",
       panels: [
         {
           ...inTheWay,
-          ms: 4200,
-          cues: [{ at: 1400, cue: "creak", volume: 0.5 }],
+          ms: 5600,
+          cues: [{ at: 3300, cue: "creak", volume: 0.5 }],
           camera: {
             from: AT_THE_BRIDGE,
             to: { x: 6, y: -5, zoom: 1.42 },
-            ms: 3000,
+            at: 2400,
+            ms: 2600,
           },
           bubbles: [
+            {
+              who: "mystowl",
+              line: "story.ch4.roof.itLeaked",
+              left: 3,
+              right: 58,
+              top: 4,
+              at: 500,
+            },
             {
               who: "mystowl",
               line: "story.ch4.roof.onTheBridge",
               left: 3,
               right: 58,
-              top: 10,
-              at: 700,
+              top: 24,
+              at: 2700,
             },
           ],
         },

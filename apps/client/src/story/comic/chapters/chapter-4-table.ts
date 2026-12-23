@@ -313,23 +313,23 @@ export const weFindIt: ComicPanel = {
   ],
 };
 
-/** It gets its name. */
-export const theWrongNote: ComicPanel = {
+/** Where the page on what is out there leaves the camera, its next's start. */
+const NEAR_THE_TEA = { x: -14, y: 11, zoom: 1.6 };
+/** Auralynx says what is out there … */
+export const everySong: ComicPanel = {
   ...NEST,
-  ms: 4800,
-  cues: [{ at: 4100, cue: "cup" }],
+  ms: 3800,
   camera: {
     from: { x: -12, y: 10, zoom: 1.5 },
-    to: { x: -14, y: 11, zoom: 1.6 },
-    ms: 4000,
+    to: NEAR_THE_TEA,
+    ms: 3600,
   },
   actors: [
     asleep,
     ...round({
       wombolder: STANDING,
       tidefin: { pose: "idle", mood: "focus" },
-      // It looks into its tea. There is nothing in the tea.
-      mystowl: { mood: "happy", moods: [{ at: 4000, mood: "normal" }] },
+      mystowl: { mood: "happy" },
     }),
   ],
   props: onTheTable,
@@ -342,14 +342,37 @@ export const theWrongNote: ComicPanel = {
       top: 6,
       at: 500,
     },
+  ],
+};
+/** … and Astrabun gives it its name, under its breath. */
+export const theWrongNote: ComicPanel = {
+  ...NEST,
+  ms: 4200,
+  cues: [{ at: 2900, cue: "cup" }],
+  camera: {
+    from: NEAR_THE_TEA,
+    to: { x: -20, y: -14, zoom: 1.85 },
+    ms: 3800,
+  },
+  actors: [
+    asleep,
+    ...round({
+      wombolder: STANDING,
+      tidefin: { pose: "idle", mood: "focus" },
+      // It looks into its tea. There is nothing in the tea.
+      mystowl: { mood: "happy", moods: [{ at: 2800, mood: "normal" }] },
+    }),
+  ],
+  props: onTheTable,
+  bubbles: [
     {
       who: "astrabun",
       line: "story.ch4.evening.theWrongNote",
       voice: "whisper",
-      left: 43,
-      right: 28,
-      top: 33,
-      at: 3000,
+      left: 36,
+      right: 30,
+      top: 14,
+      at: 900,
     },
   ],
 };

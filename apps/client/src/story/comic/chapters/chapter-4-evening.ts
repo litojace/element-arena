@@ -17,6 +17,7 @@ import {
   notAKeeper,
   notTheMountain,
   notTheSea,
+  everySong,
   theWrongNote,
   weFindIt,
 } from "./chapter-4-table";
@@ -225,6 +226,7 @@ export const CHAPTER_4_EVENING: Comic = {
     { id: "hear-nothing", panels: [hearNothing] },
     { id: "nothing-at-all", panels: [nothingAtAll] },
     { id: "we-find-it", panels: [weFindIt] },
+    { id: "every-song", panels: [everySong] },
     { id: "the-wrong-note", panels: [theWrongNote] },
     { id: "are-you-in", panels: [areYouIn] },
     { id: "nobodys-slept", panels: [nobodysSlept] },

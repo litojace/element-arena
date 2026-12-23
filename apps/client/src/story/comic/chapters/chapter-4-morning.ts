@@ -146,9 +146,9 @@ const gotOut: ComicPanel = {
     {
       who: "snoozaku",
       line: "story.ch4.morning.gotOut",
-      left: 3,
-      right: 58,
-      top: 4,
+      left: 1,
+      right: 62,
+      top: 24,
       at: 700,
     },
   ],
@@ -418,7 +418,7 @@ const smelledMochi: ComicPanel = {
     },
   ],
 };
-/** … who minds the wobbly bit; and who came along. */
+/** … who came along; and who minds the wobbly bit. */
 const inShifts: ComicPanel = {
   backdrop: "heights-balcony",
   width: 1,
@@ -434,8 +434,7 @@ const inShifts: ComicPanel = {
       who: "tidefin",
       pose: "idle",
       facing: "right",
-      mood: "normal",
-      moods: [{ at: 2900, mood: "happy" }],
+      mood: "happy",
       noShadow: true,
       spot: aboard,
     },
@@ -443,26 +442,27 @@ const inShifts: ComicPanel = {
       who: "wombolder",
       pose: "idle",
       facing: "right",
-      mood: "happy",
+      mood: "focus",
+      moods: [{ at: 2200, mood: "happy" }],
       spot: landed.wombolder,
     },
   ],
   bubbles: [
-    {
-      who: "wombolder",
-      line: "story.ch4.morning.inShifts",
-      left: 28,
-      right: 12,
-      top: 3,
-      at: 400,
-    },
     {
       who: "tidefin",
       line: "story.ch4.morning.gotHungry",
       left: 2,
       right: 66,
       top: 26,
-      at: 2900,
+      at: 400,
+    },
+    {
+      who: "wombolder",
+      line: "story.ch4.morning.inShifts",
+      left: 28,
+      right: 12,
+      top: 3,
+      at: 2300,
     },
   ],
 };

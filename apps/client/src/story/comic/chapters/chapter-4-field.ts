@@ -136,7 +136,7 @@ export const CHAPTER_4_FIELD: Comic = {
           // into, over its shoulder.
           backdrop: "heights-field",
           width: 1,
-          ms: 4200,
+          ms: 5400,
           // "A sheep's sleepy bleat."
           cues: [{ at: 250, cue: "bleat" }],
           camera: {
@@ -163,6 +163,16 @@ export const CHAPTER_4_FIELD: Comic = {
               top: 32,
               at: 2000,
             },
+            {
+              who: "lotus",
+              // The big one.
+              from: 2,
+              line: "story.ch4.field.taller",
+              left: 66,
+              right: 1,
+              top: 3,
+              at: 3800,
+            },
           ],
         },
       ],
@@ -174,13 +184,13 @@ export const CHAPTER_4_FIELD: Comic = {
         {
           backdrop: "heights-field",
           width: 1,
-          ms: 6000,
-          cues: [{ at: 4600, cue: "wobble", volume: 0.5 }],
-          engulf: { at: 4600 },
+          ms: 5000,
+          cues: [{ at: 3600, cue: "wobble", volume: 0.5 }],
+          engulf: { at: 3600 },
           camera: {
             from: NEARER,
             to: { x: -10, y: -1, zoom: 1.25 },
-            ms: 4600,
+            ms: 3600,
           },
           actors: [
             ...inTheField,
@@ -204,22 +214,12 @@ export const CHAPTER_4_FIELD: Comic = {
           props: itsDream,
           bubbles: [
             {
-              who: "lotus",
-              // The big one.
-              from: 2,
-              line: "story.ch4.field.taller",
-              left: 66,
-              right: 1,
-              top: 3,
-              at: 500,
-            },
-            {
               who: "astrabun",
               line: "story.ch4.field.beBig",
               left: 16,
               right: 48,
               top: 16,
-              at: 2400,
+              at: 700,
             },
           ],
         },

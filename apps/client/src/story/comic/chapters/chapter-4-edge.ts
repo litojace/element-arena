@@ -117,7 +117,7 @@ export const CHAPTER_4_EDGE: Comic = {
         {
           backdrop: "heights-edge",
           width: 1,
-          ms: 3800,
+          ms: 4800,
           cues: [{ at: 100, cue: "breeze" }],
           camera: {
             from: OVER_THE_EDGE,
@@ -141,20 +141,20 @@ export const CHAPTER_4_EDGE: Comic = {
           ],
           bubbles: [
             {
-              who: "astrabun",
-              line: "story.ch4.edge.dontLook",
-              left: 47,
-              right: 3,
-              top: 4,
-              at: 500,
-            },
-            {
               who: "dew",
               line: "story.ch4.edge.echoesToo",
               left: 3,
               right: 56,
               top: 27,
-              at: 2400,
+              at: 500,
+            },
+            {
+              who: "astrabun",
+              line: "story.ch4.edge.dontLook",
+              left: 47,
+              right: 3,
+              top: 4,
+              at: 2900,
             },
           ],
         },

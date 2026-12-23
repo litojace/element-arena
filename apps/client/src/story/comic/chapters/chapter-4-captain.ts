@@ -140,7 +140,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
       panels: [
         {
           ...inTheDome,
-          ms: 6000,
+          ms: 4400,
           cues: [
             { at: 200, cue: "snore", volume: 0.3 },
             { at: 1500, cue: "chime", volume: 0.4 },
@@ -161,25 +161,17 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               top: 2,
               at: 1900,
             },
-            {
-              who: "astrabun",
-              line: "story.ch4.dome.isThatWhat",
-              left: 4,
-              right: 60,
-              top: 33,
-              at: 3800,
-            },
           ],
         },
       ],
     },
     {
-      // What it is, and what to do about it.
+      // Is that Mystowl? What it is, and what to do about it.
       id: "keep-moving",
       panels: [
         {
           ...inTheDome,
-          ms: 4600,
+          ms: 6000,
           camera: {
             from: { x: 8, y: -8, zoom: 1.24 },
             to: { x: 18.5, y: -15, zoom: 1.38 },
@@ -188,11 +180,19 @@ export const CHAPTER_4_CAPTAIN: Comic = {
           bubbles: [
             {
               who: "astrabun",
-              line: "story.ch4.dome.theStars",
+              line: "story.ch4.dome.isThatWhat",
               left: 3,
               right: 50,
-              top: 12,
+              top: 5,
               at: 500,
+            },
+            {
+              who: "astrabun",
+              line: "story.ch4.dome.theStars",
+              left: 3,
+              right: 44,
+              top: 24,
+              at: 2600,
             },
           ],
         },
