@@ -1,15 +1,11 @@
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
-import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
 import type Phaser from "phaser";
 import { clamp01, easeOut, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
-import { auraFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
-import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
-import { auraTurn } from "./aura-turn";
-import { drawShopAura, SHOP_AURAS } from "./auras";
+import { drawAura } from "./auras";
 import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
 
 /**
@@ -18,7 +14,6 @@ import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
  * elsewhere (CSS portraits and the rig's restyled textures).
  */
 type G = Phaser.GameObjects.Graphics;
-const TAU = Math.PI * 2;
 
 /**
  * How high above the ground the aura's items circle (aura units): just off
@@ -27,97 +22,16 @@ const TAU = Math.PI * 2;
  */
 export const AURA_LIFT = 3;
 /**
- * Auras: a ring on the ground plus items circling the fighter. Pass `front`
- * (a layer drawn over the fighter) and the items come round in front of the
- * fighter on the near half of the circle, a little larger, and pass behind
- * it on the far half, a little smaller and fainter, so the ring has depth.
- * Without it everything draws on `g`. Returns false if the id is unknown.
- */
-/**
- * The piece's own ring and items, without its rarity flourish. `lavish`:
- * draw an aura's extra layers (the effects engine's switch, fx-engine.ts:
- * High and Medium): the Founder aura and the Shop's have some.
+ * An aura: on `g` behind the fighter, on `front` (a layer drawn over it) in
+ * front. Without `front` it all draws on `g`. `lavish`: draw its extra layers
+ * (the effects engine's switch, fx-engine.ts: High and Medium). Returns false
+ * if the id is unknown.
  */
 export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
-  // The raid bosses' auras, in their bosses' looks (raid-aura-fx.ts).
-  if (drawRaidAura(g, id, x, y, now, reduced, front, flat, lift)) return true;
-  // The Founder pack's (founder-aura-fx.ts), before the Journey's generic
-  // look, whose list it shares.
-  if (id === FOUNDER_AURA_ID) return drawFounderAura({ g, front, x, y, t: reduced ? 0 : now, reduced, flat, lift }, now, lavish);
   const t = reduced ? 0 : now;
-  // The Shop's, a drawing each (auras/).
-  if (drawShopAura(id, { back: g, front: front ?? g, x, y, t, reduced, flat, lavish })) return true;
-  /** Height of a floor ellipse this wide, on the aura's plane. */
-  const groundHeight = (w: number) => w * flat;
-  /** Each item gets its layer, a size factor `d` and an opacity factor `f`. */
-  const ring = (
-    n: number,
-    rx: number,
-    _legacyRy: number,
-    _legacySpeed: number,
-    draw: (gg: G, px: number, py: number, i: number, a: number, d: number, f: number) => void,
-    itemLift = lift,
-  ) => {
-    for (let i = 0; i < n; i++) {
-      // Every aura turns at one speed (aura-turn.ts).
-      const a = auraTurn(t) + (i / n) * TAU;
-      const near = Math.sin(a);
-      draw(
-        front && near > 0 ? front : g,
-        x + Math.cos(a) * rx,
-        y - itemLift + near * rx * flat,
-        i,
-        a,
-        1 + 0.16 * near,
-        0.82 + 0.18 * near,
-      );
-    }
-  };
-  if (id === "solar-aura") {
-    // Lv 80: a sun on the ground. A blazing ring, corona rays turning round
-    // it (long gold and short orange in turn) and three small suns in orbit.
-    const turn = auraTurn(t);
-    const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 420);
-    g.fillStyle(0xffb347, 0.2 + 0.08 * pulse).fillEllipse(x, y, 96, groundHeight(96));
-    // The long rays reach past the Mythical prismatic rings (radius 52–60).
-    for (const long of [true, false]) {
-      g.fillStyle(long ? 0xffd36b : 0xff8a4c, long ? 0.85 : 0.75);
-      for (let i = long ? 0 : 1; i < 12; i += 2) {
-        const a = turn + (i / 12) * TAU,
-          w = long ? 0.12 : 0.1,
-          r0 = 44,
-          r1 = long ? 66 + 4 * pulse : 56;
-        g.fillTriangle(
-          x + Math.cos(a - w) * r0,
-          y + Math.sin(a - w) * r0 * flat,
-          x + Math.cos(a + w) * r0,
-          y + Math.sin(a + w) * r0 * flat,
-          x + Math.cos(a) * r1,
-          y + Math.sin(a) * r1 * flat,
-        );
-      }
-    }
-    g.lineStyle(3, 0xffc85a, 0.9).strokeEllipse(x, y, 92, groundHeight(92));
-    g.lineStyle(1.2, 0xfff1c4, 0.75).strokeEllipse(x, y, 84, groundHeight(84));
-    ring(3, 49, 20, 5200, (gg, px, py, i, _a, d, f) => {
-      const flare = (reduced ? 1 : 0.8 + 0.2 * Math.sin(now / 260 + i * 2)) * d;
-      gg.fillStyle(0xff8a4c, 0.3 * f).fillCircle(px, py - 4 * d, 7.5 * flare);
-      gg.fillStyle(0xfff1c4, 0.95 * f).fillCircle(px, py - 4 * d, 3 * flare);
-    });
-    return true;
-  }
-  const journey=JOURNEY_ITEM_BY_ID[id];
-  if (journey?.slot === 'aura') {
-    const color=parseInt(journey.color.slice(1),16), accent=parseInt(journey.accent.slice(1),16);
-    g.lineStyle(1.6,color,.7).strokeEllipse(x,y,102,groundHeight(102));
-    g.lineStyle(1,accent,.4).strokeEllipse(x,y,114,groundHeight(114));
-    ring(id==='astral-aura'?8:6,49,20,6200,(gg,px,py,i,_a,d,f)=>{
-      const c=i%2?color:accent;
-      gg.fillStyle(c,.9*f).fillTriangle(px,py-5*d,px+3*d,py,px,py+5*d).fillTriangle(px,py-5*d,px-3*d,py,px,py+5*d);
-    });
-    return true;
-  }
-  return false;
+  // The Founder pack's (founder-aura-fx.ts); the rest are in auras/.
+  if (id === FOUNDER_AURA_ID) return drawFounderAura({ g, front, x, y, t, reduced, flat, lift }, now, lavish);
+  return drawAura(id, { back: g, front: front ?? g, x, y, t, reduced, flat, lavish });
 }
 
 type Emit = (p: FxParticle) => void;
@@ -143,17 +57,11 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
 }
 
 /**
- * Auras whose own layers are their rarity's finish, drawn instead of the
- * generic flourish (the Founder aura: founder-aura-fx.ts).
- */
-const OWN_FINISH = new Set<string>([FOUNDER_AURA_ID, ...Object.keys(SHOP_AURAS)]);
-/**
- * Auras: the piece's own ring and items, then its rarity flourish
- * (tier-fx.ts). Returns false if the id is unknown.
+ * An aura as every screen draws it. Each carries its rarity's richness itself:
+ * nothing goes on top. Returns false if the id is unknown.
  */
 export function drawCollectionAura(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
   if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift, lavish)) return false;
-  if (!OWN_FINISH.has(id)) auraFlourish(g, id, x, y, now, reduced, flat, front);
   return true;
 }
 /**

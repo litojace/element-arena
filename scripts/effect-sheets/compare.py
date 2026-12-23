@@ -57,7 +57,8 @@ def main():
         x, y = (i % a.pairs) * wide, HEAD + (i // a.pairs) * (high + NAME + GAP)
         title, note = labels.get(item, [item, ""])
         draw.text((x + 8, y + 4), title, font=font, fill="white")
-        tier = " · ".join(note.split(" · ")[1:3])
+        # Its rarity, and its price or where it is earned.
+        tier = " · ".join(note.split(" · ")[1:3]).split(":")[0]
         draw.text((x + 18 + draw.textlength(title, font=font), y + 7), tier, font=small, fill="#aeb6c6")
         for c, (_, folder) in enumerate(parts):
             still = Image.open(Path(folder) / name(item)).convert("RGB")

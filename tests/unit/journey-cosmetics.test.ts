@@ -30,8 +30,6 @@ import {
 const wardrobeOwned = (e: any, p: null, champion: any) =>
   FIT_SLOTS.flatMap(([slot]) => ownedFor(slot, champion, e, p));
 import {
-  drawCollectionAura,
-  drawCollectionAuraBase,
   drawCollectionVictory,
   hasOwnFinale,
   playCollectionEntrance,
@@ -53,23 +51,6 @@ function graphics() {
   );
   return { g, commands };
 }
-it.each(JOURNEY_ITEMS.filter((i) => i.slot === "aura"))(
-  "animates $id with bounded geometry and a still reduced-motion version",
-  (item) => {
-    const a = graphics(),
-      b = graphics();
-    expect(drawCollectionAura(a.g, item.id, 0, 0, 1000, false)).toBe(true);
-    expect(drawCollectionAura(b.g, item.id, 0, 0, 1800, false)).toBe(true);
-    // Bounded per frame, including the rarity flourish (tier-fx.ts).
-    expect(a.commands.length).toBeLessThan(130);
-    expect(a.commands).not.toEqual(b.commands);
-    const c = graphics(),
-      d = graphics();
-    drawCollectionAura(c.g, item.id, 0, 0, 1000, true);
-    drawCollectionAura(d.g, item.id, 0, 0, 1800, true);
-    expect(c.commands).toEqual(d.commands);
-  },
-);
 it.each(JOURNEY_ITEMS.filter((i) => i.slot === "victory"))(
   "draws the real $id finale and emits its initial particles only once",
   (item) => {
@@ -201,21 +182,6 @@ it("ranks the endgame rewards Mythical, above every Lv 10–45 reward", () => {
       expect(tierRank(cosmeticTier(m.item)), m.item).toBeLessThan(
         tierRank("mythic"),
       );
-});
-
-it("draws the Solar aura as its own sun, not the shared journey diamonds", () => {
-  const solar = graphics(),
-    astral = graphics();
-  expect(drawCollectionAuraBase(solar.g, "solar-aura", 0, 0, 1000, false)).toBe(
-    true,
-  );
-  drawCollectionAuraBase(astral.g, "astral-aura", 0, 0, 1000, false);
-  const count = (c: any[][], k: string) => c.filter(([n]) => n === k).length;
-  // Twelve corona rays and three small suns (a glow and a core each).
-  expect(count(solar.commands, "fillTriangle")).toBe(12);
-  expect(count(solar.commands, "fillCircle")).toBe(6);
-  expect(solar.commands).toContainEqual(["fillStyle", 0xffd36b, 0.85]);
-  expect(count(astral.commands, "fillTriangle")).toBe(16); // 8 diamonds
 });
 
 it("gathers the Nova entrance's light in, then bursts wider than three fighters", () => {

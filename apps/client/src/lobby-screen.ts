@@ -751,7 +751,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       if (el.hidden || (!withInvite && el.id === "lobby-invite")) continue;
       const r = el.getBoundingClientRect();
       if (r.width)
-        at.set(el, { x: r.left + r.width / 2, y: r.bottom, h: r.height });
+        // Its middle, which the glide scales about.
+        at.set(el, {
+          x: r.left + r.width / 2,
+          y: r.top + r.height / 2,
+          h: r.height,
+        });
     }
     return at;
   };
@@ -1590,12 +1595,19 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           rig.prepare(neighbours);
         } else mountRig();
       }
-      // The party changed size: everyone glides to their new place.
+      // The party changed size, or the middle's aura came or went (it lifts
+      // the stage clear of the name plate: themes/poster/lobby.css): everyone
+      // glides to their new place.
       const count = 1 + Math.min(3, view.party.length);
+      const resized = count !== stageCount;
+      const row = layer.querySelector<HTMLElement>(".lobby-party")!;
+      const aura = !!centreLook?.aura;
+      const lifts = aura !== row.classList.contains("has-aura");
       const before =
-        stageCount && count !== stageCount && uiMotion() && !options.reduced
-          ? standing()
+        stageCount && (resized || lifts) && uiMotion() && !options.reduced
+          ? standing(!resized)
           : undefined;
+      row.classList.toggle("has-aura", aura);
       // Only a seat whose friend (or look) changed is drawn again.
       for (let i = 0; i < 3; i++) {
         const member = view.party[i];
@@ -1621,7 +1633,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // With friends the row makes room for each pet: a little more of it
       // on the left of everyone who has one (themes/poster/lobby-pet.css).
       const pets = (pet.shown ? 1 : 0) + seatPets.filter(Boolean).length;
-      const row = layer.querySelector<HTMLElement>(".lobby-party")!;
       row.classList.toggle("has-pet", pets > 0);
       row.style.setProperty("--pets", String(pets));
       // Graphics may have changed since (Auto settling on Low elsewhere).
@@ -1640,7 +1651,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // One line (lineup()): you alone in the middle with the invite beside
       // you; with friends, everyone the same size, the invite at the open
       // end until the party is full. Friends can also invite from Friends.
-      if (count !== stageCount) {
+      if (resized) {
         const at = places();
         const order = lineup(count);
         for (const [name, el] of Object.entries(at)) {
@@ -1650,8 +1661,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           el.hidden = i < 0;
           el.style.order = i < 0 ? "" : String(i);
         }
-        layer.querySelector<HTMLElement>(".lobby-party")!.dataset.count =
-          String(count);
+        row.dataset.count = String(count);
         // The rail folds while friends share the stage (and
         // while your party waits in Rooms: below).
         layer.classList.toggle("is-folded", count > 1 || !!view.partyListed);
@@ -1661,8 +1671,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         stageCount = count;
         // The camera dollies with the glide, measured before it starts.
         aimCamera();
-        if (before) glide(before);
       }
+      if (before) glide(before);
       // In a party the nameplate folds away: the crown and name stand under
       // the middle fighter, as each friend's name stands under theirs.
       setInner(
