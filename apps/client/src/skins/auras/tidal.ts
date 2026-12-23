@@ -220,7 +220,7 @@ export function drawTidal(s: AuraStage) {
   run(s.back, s, turn);
   for (const { i, a } of spread(2, turn + 1.2)) {
     const h = STREAM.h - 0.6 + 0.6 * swing(s, 1800, i / 2),
-      { g, p, k } = ride(s, a, (STREAM.in + STREAM.out) / 2, h, [0.86, 1.1]);
+      { g, p, k } = ride(s, a, (STREAM.in + STREAM.out) / 2, h, [0.9, 0.96]);
     axolotl(g, s, p, a, k);
   }
 }

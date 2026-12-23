@@ -663,7 +663,7 @@ const lines: Lines<typeof raidData> = {
     "노랑과 파랑 아크로 이어진 구리 모서리",
   "raid.reward.spark-aura": "스파크 오라",
   "raid.reward.spark-aura.description":
-    "노랑과 파랑 불꽃이 캐릭터 발밑을 돌아요",
+    "몽실몽실 먹구름 위에 서요. 금빛 번개와 푸른 번개가 천천히 돌아요",
   "raid.reward.twin-spark": "쌍둥이 스파크",
   "raid.reward.twin-spark.description":
     "작은 번개 해파리 두 마리가 불꽃 샤워 속에서 만나요",
@@ -683,7 +683,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.brazier-frame.description": "모서리가 불타는 다크 브론즈 프레임",
   "raid.reward.ember-aura": "엠버 오라",
   "raid.reward.ember-aura.description":
-    "빛나는 링 주위로 따뜻한 불씨가 떠다녀요",
+    "통통한 양초들이 녹아 발밑에 촛농 고리를 만들고, 불꽃이 살랑거려요",
   "raid.reward.feather-fall": "깃털 낙하",
   "raid.reward.feather-fall.description":
     "불꽃 깃털이 부채처럼 펼쳐져 내 주위를 살랑 맴돌아요",
@@ -702,7 +702,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass": "스테인드글라스 프레임",
   "raid.reward.stained-glass.description": "무지개 크리스털 아이콘 프레임",
   "raid.reward.halo-aura": "후광 오라",
-  "raid.reward.halo-aura.description": "프리즘 수정이 도는 금빛 후광",
+  "raid.reward.halo-aura.description":
+    "수정 껍데기를 멘 아기 달팽이가 주위를 돌며 무지개 길을 남겨요",
   "raid.reward.rainbow-fan": "무지개 부채",
   "raid.reward.rainbow-fan.description":
     "무지개 크리스털 조각 부채가 등 뒤에 활짝",
@@ -722,7 +723,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.conqueror.description":
     "빛나는 코어가 박힌 조각 돌 아이콘 프레임",
   "raid.reward.mountain-aura": "산의 오라",
-  "raid.reward.mountain-aura.description": "캐릭터 발밑의 금빛 링",
+  "raid.reward.mountain-aura.description":
+    "주머니만 한 산맥이 주위를 둘러요. 눈 덮인 봉우리, 이끼 언덕, 꼬마 구름까지",
   "raid.reward.rockslide-flex": "바위산 근육 자랑",
   "raid.reward.rockslide-flex.description":
     "솟아오르는 바위산에 뛰어올라 조약돌이 튀는 가운데 알통 자랑",
@@ -746,7 +748,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef": "산호초 프레임",
   "raid.reward.reef.description": "진주가 박힌 산호 아이콘 프레임",
   "raid.reward.tidal-aura": "조수 오라",
-  "raid.reward.tidal-aura.description": "캐릭터 발밑에서 일렁이는 물의 링",
+  "raid.reward.tidal-aura.description":
+    "아기 우파루파 두 마리가 방울이 받쳐 주는 동그란 시냇물을 타고 놀아요",
   "raid.reward.splashdown": "첨벙 착수",
   "raid.reward.splashdown.description": "등 뒤로 파도가 솟아 물보라로 부서져요",
   "raid.reward.splashdown.goal":
@@ -764,7 +767,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.crescent": "초승달 프레임",
   "raid.reward.crescent.description": "금빛 달이 뜬 밤하늘 아이콘 프레임",
   "raid.reward.nightmote": "반딧불 오라",
-  "raid.reward.nightmote.description": "랜턴 빛 반딧불이 발밑을 돌아요",
+  "raid.reward.nightmote.description":
+    "쏟아진 잉크 웅덩이에서 잉크 아기 고양이 세 마리가 주위를 헤엄쳐요",
   "raid.reward.crescent-bow": "초승달 인사",
   "raid.reward.crescent-bow.description": "인사하면 등 뒤로 초승달이 떠올라요",
   "raid.reward.crescent-bow.goal": "업적: 도전 중 아무도 분신을 안 치기",
@@ -785,7 +789,7 @@ const lines: Lines<typeof raidData> = {
     "은빛 초승달이 달린 유리 같은 라벤더 프레임",
   "raid.reward.lullaby-aura": "자장가 오라",
   "raid.reward.lullaby-aura.description":
-    "몽글몽글 음표가 캐릭터 발밑을 돌아요",
+    "나만의 폭신한 별 쿠션인데, 잠든 양 세 마리가 먼저 차지했어요",
   "raid.reward.sweet-dreams": "좋은 꿈 꿔",
   "raid.reward.sweet-dreams.description":
     "작은 꿈 맥이 등 뒤 성운을 둥실둥실 떠다녀요",

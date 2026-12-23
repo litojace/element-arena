@@ -1,10 +1,13 @@
 import { LEAST_FLAT, type AuraStage, type DrawAura } from "./aura-kit";
+import { drawAstral } from "./astral";
 import { drawCrystal } from "./crystal";
 import { drawEmber } from "./ember";
 import { drawFirefly } from "./firefly";
 import { drawGear } from "./gear";
 import { drawHalo } from "./halo";
 import { drawLantern } from "./lantern";
+import { drawLullaby } from "./lullaby";
+import { drawMountain } from "./mountain";
 import { drawMusic } from "./music";
 import { drawNebula } from "./nebula";
 import { drawNorthernLights } from "./northern-lights";
@@ -13,6 +16,9 @@ import { drawPixelHeart } from "./pixel-heart";
 import { drawRune } from "./rune";
 import { drawSeashell } from "./seashell";
 import { drawSeasonAstral } from "./season-astral";
+import { drawSeasonAurora } from "./season-aurora";
+import { drawSeasonEmber } from "./season-ember";
+import { drawSeasonTide } from "./season-tide";
 import { drawNightmote } from "./nightmote";
 import { drawSnowflake } from "./snowflake";
 import { drawSolar } from "./solar";
@@ -54,9 +60,15 @@ export const SHOP_AURAS: Record<string, DrawnAura> = {
 };
 /** The auras players earn, in raids, by level and in seasons. */
 export const EARNED_AURAS: Record<string, DrawnAura> = {
+  "mountain-aura": {
+    draw: drawMountain,
+    card: { side: 69, up: 58, down: 28 },
+  },
+  "lullaby-aura": { draw: drawLullaby, card: { side: 63, up: 38, down: 29 } },
+  "astral-aura": { draw: drawAstral, card: { side: 66, up: 55, down: 28 } },
   "halo-aura": { draw: drawHalo, card: { side: 67, up: 44, down: 29 } },
   "ember-aura": { draw: drawEmber, card: { side: 63, up: 60, down: 28 } },
-  "tidal-aura": { draw: drawTidal, card: { side: 63, up: 45, down: 28 } },
+  "tidal-aura": { draw: drawTidal, card: { side: 64, up: 46, down: 28 } },
   "trailblazer-aura": {
     draw: drawTrailblazer,
     card: { side: 63, up: 52, down: 29 },
@@ -64,6 +76,18 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   "spark-aura": { draw: drawSpark, card: { side: 65, up: 44, down: 28 } },
   nightmote: { draw: drawNightmote, card: { side: 67, up: 38, down: 29 } },
   "solar-aura": { draw: drawSolar, card: { side: 69, up: 53, down: 28 } },
+  "season-aurora-aura": {
+    draw: drawSeasonAurora,
+    card: { side: 63, up: 41, down: 28 },
+  },
+  "season-ember-aura": {
+    draw: drawSeasonEmber,
+    card: { side: 60, up: 42, down: 26 },
+  },
+  "season-tide-aura": {
+    draw: drawSeasonTide,
+    card: { side: 56, up: 36, down: 22 },
+  },
   "season-astral-aura": {
     draw: drawSeasonAstral,
     card: { side: 55, up: 43, down: 25 },

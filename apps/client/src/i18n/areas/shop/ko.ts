@@ -922,7 +922,8 @@ const lines: Lines<typeof shop> = {
   "shop.reward.comet-arrival": "혜성 등장",
   "shop.reward.comet-arrival.text": "떨어지는 혜성이 금빛 별 궤적으로 부서져요",
   "shop.reward.trailblazer-aura": "개척자 오라",
-  "shop.reward.trailblazer-aura.text": "나침반 불꽃이 발밑을 돌아요",
+  "shop.reward.trailblazer-aura.text":
+    "작은 오솔길이 주위를 빙 둘러요. 발바닥 자국과 줄에 단 깃발도 있어요",
   "shop.reward.meteor-finale": "유성 피날레",
   "shop.reward.meteor-finale.text":
     "별똥별 세 개가 바닥에 떨어져 불꽃이 튀어요",
@@ -930,14 +931,14 @@ const lines: Lines<typeof shop> = {
   "shop.reward.champion-laurel.text": "로열 블루 문장을 감싼 금빛 월계수",
   "shop.reward.astral-aura": "별의 오라",
   "shop.reward.astral-aura.text":
-    "보라 다이아가 교차하는 두 궤도를 따라 돌아요",
+    "황동 고리 두 개가 주위에서 교차하고, 고리마다 별이 달려요. 발밑엔 도는 별자리판",
   "shop.reward.prism-frame": "프리즘 프레임",
   "shop.reward.prism-frame.text": "별빛을 무지개로 나누는 컷 크리스탈 고리",
   "shop.reward.nova-entrance": "노바 등장",
   "shop.reward.nova-entrance.text": "별들이 한 점으로 모였다가 노바로 터져요",
   "shop.reward.solar-aura": "태양 오라",
   "shop.reward.solar-aura.text":
-    "도는 코로나 광선과 플레어가 감싸는 불타는 태양 고리",
+    "커다란 금빛 태양이 발밑에서 돌고, 아기 태양 셋이 그 둘레를 돌아요",
   "shop.reward.eclipse-finale": "일식 피날레",
   "shop.reward.eclipse-finale.text":
     "검은 달이 태양을 가리고 코로나가 다이아몬드 링으로 빛나요",
@@ -950,7 +951,14 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-frame": "오로라 오솔길 프레임",
   "shop.reward.season-frame.text": "이번 시즌 색으로 빛나는 문장",
   "shop.reward.season-aurora-aura": "오로라 오솔길 오라",
-  "shop.reward.season-aura.text": "도는 다이아와 두 색의 빛 고리",
+  "shop.reward.season-aurora-aura.text":
+    "꼬마 별 둘이 썰매를 타고 소나무 사이 눈길을 빙글빙글 돌아요",
+  "shop.reward.season-ember-aura.text":
+    "축제의 종이 용이 장대를 타고 주위를 돌며 춤춰요",
+  "shop.reward.season-tide-aura.text":
+    "오래된 바다 지도 위에 서면 꼬마 돛단배가 주위를 항해해요",
+  "shop.reward.season-astral-aura.text":
+    "나만의 회전목마예요. 조랑말 세 마리가 오르락내리락 주위를 돌아요",
   "shop.reward.season-aurora-entrance": "오로라 오솔길 등장",
   "shop.reward.season-aurora-entrance.text":
     "별들이 눈 덮인 오솔길을 굴러 내려와 발밑에 멈춰요",

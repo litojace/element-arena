@@ -705,7 +705,7 @@ const lines: Lines<typeof raidData> = {
     "Esquinas de cobre unidas por arcos amarillos y azules",
   "raid.reward.spark-aura": "Aura de Chispas",
   "raid.reward.spark-aura.description":
-    "Chispas amarillas y azules orbitan bajo tu luchador",
+    "Pisas una nube de tormenta esponjosa, con un rayo dorado y otro azul a su alrededor",
   "raid.reward.twin-spark": "Chispa Gemela",
   "raid.reward.twin-spark.description":
     "Dos medusitas de trueno se encuentran en una lluvia de chispas",
@@ -728,7 +728,7 @@ const lines: Lines<typeof raidData> = {
     "Un marco de bronce oscuro con esquinas en llamas",
   "raid.reward.ember-aura": "Aura de Brasas",
   "raid.reward.ember-aura.description":
-    "Brasas cálidas flotan alrededor de un anillo brillante",
+    "Velas regordetas se derriten en un aro de cera a tu alrededor, con las llamas meciéndose",
   "raid.reward.feather-fall": "Caída de Plumas",
   "raid.reward.feather-fall.description":
     "Plumas de fuego se abren en abanico y flotan suaves a tu alrededor",
@@ -749,7 +749,7 @@ const lines: Lines<typeof raidData> = {
     "Un marco de retrato de cristal arcoíris",
   "raid.reward.halo-aura": "Aura de Halo",
   "raid.reward.halo-aura.description":
-    "Un halo dorado con cristales prisma en órbita",
+    "Un caracolito con concha de cristal te rodea y deja un arcoíris a su paso",
   "raid.reward.rainbow-fan": "Abanico Arcoíris",
   "raid.reward.rainbow-fan.description":
     "Un abanico de esquirlas de cristal arcoíris florece tras de ti",
@@ -771,7 +771,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.conqueror.description":
     "Un marco de piedra tallada con un núcleo brillante",
   "raid.reward.mountain-aura": "Aura de Montaña",
-  "raid.reward.mountain-aura.description": "Un anillo dorado bajo tu luchador",
+  "raid.reward.mountain-aura.description":
+    "Una cordillera de bolsillo a tu alrededor: picos nevados, colinas con musgo y nubecitas",
   "raid.reward.rockslide-flex": "Postureo Derrumbe",
   "raid.reward.rockslide-flex.description":
     "Salta sobre un montón de rocas que sube y saca músculo mientras rebotan las piedras",
@@ -797,7 +798,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef.description": "Un marco de coral con una perla",
   "raid.reward.tidal-aura": "Aura de Marea",
   "raid.reward.tidal-aura.description":
-    "Un anillo de agua ondulante bajo tu luchador",
+    "Dos ajolotes bebé recorren un arroyo en forma de aro que flota sobre burbujas",
   "raid.reward.splashdown": "Chapuzón",
   "raid.reward.splashdown.description":
     "Una ola sube y rompe en una explosión de espuma tras de ti",
@@ -819,7 +820,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.crescent.description": "Un marco azul noche con una luna dorada",
   "raid.reward.nightmote": "Aura Luciérnaga",
   "raid.reward.nightmote.description":
-    "Luciérnagas de luz de farol giran bajo tus pies",
+    "Tres gatitos de tinta nadan a tu alrededor en un foso de tinta derramada",
   "raid.reward.crescent-bow": "Reverencia Lunar",
   "raid.reward.crescent-bow.description":
     "Una luna creciente sale tras de ti mientras haces una reverencia",
@@ -845,7 +846,7 @@ const lines: Lines<typeof raidData> = {
     "Un marco lavanda cristalino con una luna creciente plateada",
   "raid.reward.lullaby-aura": "Aura de Nana",
   "raid.reward.lullaby-aura.description":
-    "Notas musicales flotantes giran bajo tu luchador",
+    "Tu propio cojín de estrella, ya ocupado por tres ovejitas dormidas",
   "raid.reward.sweet-dreams": "Dulces Sueños",
   "raid.reward.sweet-dreams.description":
     "Un baku soñador flota en una nube estrellada tras de ti",

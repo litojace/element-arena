@@ -32,12 +32,12 @@ import { turning, type Sheet } from "./turning-part";
 const INK = 0x15142e;
 /** The moat: deep ink with a pale rim, so it shows on a dark floor too. */
 const MOAT = {
-  rim: 0x8f9fe0,
+  rim: 0xa9b7f5,
   deep: 0x272a55,
-  gloss: 0x4d5aa0,
+  gloss: 0x5a69b8,
   shine: 0xcdd8ff,
 };
-const FUR = { base: 0x5b61b8, lit: 0x9aa4f0, muzzle: 0xc9cfff };
+const FUR = { base: 0x828cec, lit: 0xc0c9ff, muzzle: 0xeceeff };
 const EYE = { gold: 0xffd65b, slit: 0x1a1633 };
 const PINK = 0xff9fc0;
 /** The moat's middle line, and where its wavy edges lie. */
@@ -65,8 +65,8 @@ function pool(finer: number): Sheet[] {
       h: 0,
       color: MOAT.rim,
       bands: [
-        [round((a) => outer(a, 1.4)), round((a) => outer(a, -0.3))],
-        [round((a) => inner(a, -0.3)), round((a) => inner(a, 1.2))],
+        [round((a) => outer(a, 1.9)), round((a) => outer(a, -0.3))],
+        [round((a) => inner(a, -0.3)), round((a) => inner(a, 1.7))],
       ],
     },
     {

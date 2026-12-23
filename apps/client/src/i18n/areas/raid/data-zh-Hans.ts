@@ -596,7 +596,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.conductor-frame": "导体头像框",
   "raid.reward.conductor-frame.description": "黄蓝电弧连起的铜角",
   "raid.reward.spark-aura": "火花光环",
-  "raid.reward.spark-aura.description": "黄蓝火花在英雄脚下环绕",
+  "raid.reward.spark-aura.description":
+    "站在蓬松的雷雨云上，一金一蓝两道闪电绕着飘",
   "raid.reward.twin-spark": "双子火花",
   "raid.reward.twin-spark.description": "两只小雷电水母在火花雨中相遇",
   "raid.reward.twin-spark.goal": "壮举：2 秒内先后击败两个双子",
@@ -613,7 +614,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.brazier-frame": "火盆头像框",
   "raid.reward.brazier-frame.description": "四角燃烧的暗铜头像框",
   "raid.reward.ember-aura": "余烬光环",
-  "raid.reward.ember-aura.description": "温暖的余烬绕着发光圆环飘动",
+  "raid.reward.ember-aura.description":
+    "胖乎乎的蜡烛融成一圈蜡围着你，火苗轻轻摇",
   "raid.reward.feather-fall": "落羽",
   "raid.reward.feather-fall.description": "火焰羽毛扇形展开，轻轻飘在你周围",
   "raid.reward.feather-fall.goal":
@@ -631,7 +633,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass": "彩窗头像框",
   "raid.reward.stained-glass.description": "彩虹水晶头像框",
   "raid.reward.halo-aura": "光晕光环",
-  "raid.reward.halo-aura.description": "金色光晕，棱镜水晶环绕旋转",
+  "raid.reward.halo-aura.description":
+    "背着水晶壳的小蜗牛绕着你爬，身后拖出一道彩虹",
   "raid.reward.rainbow-fan": "彩虹扇",
   "raid.reward.rainbow-fan.description": "彩虹水晶碎片在你身后扇形绽放",
   "raid.reward.rainbow-fan.goal": "壮举：三次在 8 秒内打碎护盾",
@@ -648,7 +651,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.conqueror": "征服者头像框",
   "raid.reward.conqueror.description": "雕刻石头像框，中间有发光核心",
   "raid.reward.mountain-aura": "大山光环",
-  "raid.reward.mountain-aura.description": "英雄脚下的金色圆环",
+  "raid.reward.mountain-aura.description":
+    "一圈袖珍山脉围着你：雪峰、苔藓小丘，还有迷你云朵",
   "raid.reward.rockslide-flex": "岩崩秀肌肉",
   "raid.reward.rockslide-flex.description":
     "跳上升起的石堆，碎石弹开时秀一下肌肉",
@@ -671,7 +675,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef": "珊瑚礁头像框",
   "raid.reward.reef.description": "镶着珍珠的珊瑚头像框",
   "raid.reward.tidal-aura": "潮汐光环",
-  "raid.reward.tidal-aura.description": "英雄脚下翻滚的水环",
+  "raid.reward.tidal-aura.description":
+    "两只六角恐龙宝宝在泡泡托起的环形小溪里漂流",
   "raid.reward.splashdown": "浪花飞溅",
   "raid.reward.splashdown.description": "海浪在你身后升起，碎成一片水雾",
   "raid.reward.splashdown.goal": "壮举：一局里让 Tidelotl 搁浅 4 次",
@@ -688,7 +693,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.crescent": "新月头像框",
   "raid.reward.crescent.description": "夜蓝色头像框配金色月亮",
   "raid.reward.nightmote": "夜萤光环",
-  "raid.reward.nightmote.description": "灯笼光的萤火虫在你脚下环绕",
+  "raid.reward.nightmote.description": "三只墨水小猫在打翻的墨水河里绕着你划水",
   "raid.reward.crescent-bow": "新月谢幕",
   "raid.reward.crescent-bow.description": "你鞠躬时，新月在身后升起",
   "raid.reward.crescent-bow.goal": "壮举：整局没有人打到分身",
@@ -707,7 +712,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.moonglass": "月光琉璃头像框",
   "raid.reward.moonglass.description": "玻璃质感的薰衣草头像框配银色新月",
   "raid.reward.lullaby-aura": "摇篮曲光环",
-  "raid.reward.lullaby-aura.description": "飘浮的音符在英雄脚下环绕",
+  "raid.reward.lullaby-aura.description":
+    "你的专属毛绒星星垫，已经被三只睡着的小羊占了",
   "raid.reward.sweet-dreams": "好梦",
   "raid.reward.sweet-dreams.description": "一只小梦貘在你身后的星云里飘过",
   "raid.reward.sweet-dreams.goal":

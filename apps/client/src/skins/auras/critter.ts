@@ -32,7 +32,7 @@ export function ride(
   return {
     g: layerAt(s, a),
     p: spot(s, a, r, h),
-    k: mix(far, near, (nearness(a) + 1) / 2) * passerSize(s) ** 1.6,
+    k: mix(far, near, (nearness(a) + 1) / 2) * passerSize(s),
   };
 }
 

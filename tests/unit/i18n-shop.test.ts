@@ -72,8 +72,9 @@ describe("shop lines follow the shared data", () => {
       expect(en[`shop.season.${id}`], id).toBe(s.name);
   });
 
-  it("tells each season's entrance and finale apart in every language", () => {
+  it("tells each season's aura, entrance and finale apart in every language", () => {
     const ids = Object.keys(SEASON_THEMES).flatMap((theme) => [
+      `season-${theme}-aura`,
       `season-${theme}-entrance`,
       `season-${theme}-victory`,
     ]);
