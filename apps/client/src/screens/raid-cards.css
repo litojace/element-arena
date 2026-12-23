@@ -479,9 +479,10 @@ body.touch-mode.chat-corner #arena-overlay > .rc-card {
   .rc-score td {
     font-size: calc(16px * var(--text-scale, 1));
   }
+  /* Tall enough that a frame's crown clears the star row above it. */
   .rc-portrait {
     width: 42px;
-    height: 40px;
+    height: 44px;
   }
   .rc-roles {
     display: none;

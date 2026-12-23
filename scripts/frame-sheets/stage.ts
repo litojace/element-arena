@@ -16,27 +16,32 @@ export const OUT = process.env.FRAMES_OUT ?? "test-results/frame-sheets/out";
 const only = process.env.FRAMES?.split(",");
 export const CHOSEN = BOSS_FRAMES.filter(([id]) => !only || only.includes(id));
 
-/** The module the page itself loaded, so the markup is the game's own. */
-const portraits = (page: Page) =>
-  page.evaluate(() => {
-    const file = "/apps/client/src/portraits.ts";
+/** A module as the page itself loaded it, so what we draw is the game's own. */
+export const loaded = (page: Page, name: string) =>
+  page.evaluate((file) => {
     const entry = performance
       .getEntriesByType("resource")
       .find((e) => new URL(e.name).pathname.endsWith(file));
     if (!entry) throw new Error(`frame sheets: the page never loaded ${file}`);
     return entry.name;
-  });
+  }, `/apps/client/src/${name}`);
+const portraits = (page: Page) => loaded(page, "portraits.ts");
 const AVATAR = "ea-avatar-001";
 
 /** Put a boss frame at a star level on the Lobby header's own portrait. */
-export const wearInHeader = async (page: Page, frame: string, stars: number) =>
+export const wearInHeader = async (
+  page: Page,
+  frame: string,
+  stars: number,
+  avatar = AVATAR,
+) =>
   page.evaluate(
     async ([module, avatar, frame, stars]) => {
       const { avatarImage, framePortrait } = await import(module as string);
       document.querySelector("#account-profile .account-avatar")!.innerHTML =
         framePortrait(avatarImage(avatar), frame, stars);
     },
-    [await portraits(page), AVATAR, frame, stars] as const,
+    [await portraits(page), avatar, frame, stars] as const,
   );
 
 /** A board over the page: one row for each frame, one cell for each level. */

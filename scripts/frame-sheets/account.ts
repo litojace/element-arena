@@ -1,21 +1,23 @@
 import type { Page } from "@playwright/test";
 import { BOSS_FRAMES } from "./stage";
 
+/** Which boss gives each frame. */
+export const BOSS_OF = {
+  conqueror: "grumblecrag",
+  reef: "tidewyrm",
+  crescent: "gloomshade",
+  moonglass: "somnara",
+  "stained-glass": "prismatail",
+  "brazier-frame": "emberwing",
+  "conductor-frame": "storm-twins",
+} as const;
+
 /**
  * A signed-in player who owns every boss frame, with 50 clears of each boss,
  * and friends who wear them at 0 to 5 stars: the harness's fake server,
  * answering as the real one would.
  */
 export async function ownEveryBossFrame(page: Page, worn: string) {
-  const bosses = {
-    conqueror: "grumblecrag",
-    reef: "tidewyrm",
-    crescent: "gloomshade",
-    moonglass: "somnara",
-    "stained-glass": "prismatail",
-    "brazier-frame": "emberwing",
-    "conductor-frame": "storm-twins",
-  } as const;
   const ids = BOSS_FRAMES.map(([id]) => id);
   const progress = {
     v: 1,
@@ -29,11 +31,11 @@ export async function ownEveryBossFrame(page: Page, worn: string) {
     cosmetics: ids,
     earned: ids,
     bosses: Object.fromEntries(
-      ids.map((id) => [bosses[id], { clears: 50 }] as const),
+      ids.map((id) => [BOSS_OF[id], { clears: 50 }] as const),
     ),
     loadout: { frame: worn },
   };
-  const boss = bosses[worn as keyof typeof bosses];
+  const boss = BOSS_OF[worn as keyof typeof BOSS_OF];
   const friends = [0, 1, 2, 3, 4, 5].map((stars) => ({
     id: `friend-${stars}`,
     name: `Buddy ${stars}`,

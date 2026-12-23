@@ -7,7 +7,7 @@ import {
   pickRoomMode,
   settle,
 } from "../../tests/visual/helpers";
-import { ownEveryBossFrame } from "./account";
+import { BOSS_OF, ownEveryBossFrame } from "./account";
 import { CHOSEN, LEVELS, OUT } from "./stage";
 
 mkdirSync(OUT, { recursive: true });
@@ -68,25 +68,19 @@ for (const [frame] of CHOSEN) {
     const page = await context.newPage();
     await ownEveryBossFrame(page, frame);
     await openHub(page);
-    await page.evaluate((frame) => {
-      const w = window as any;
-      const boss: Record<string, string> = {
-        conqueror: "grumblecrag",
-        reef: "tidewyrm",
-        crescent: "gloomshade",
-        moonglass: "somnara",
-        "stained-glass": "prismatail",
-        "brazier-frame": "emberwing",
-        "conductor-frame": "storm-twins",
-      };
-      w.__room("raid", { mode: "ffa", phase: "lobby", boss: "prismatail" });
-      w.__snap.phase = "lobby";
-      w.__snap.players = w.__snap.players.filter((p: any) => !p.raidBoss);
-      w.__snap.players.forEach((p: any, i: number) => {
-        p.raidLook = { frame };
-        p.raidClears = { [boss[frame]]: 50 - i * 10 };
-      });
-    }, frame);
+    await page.evaluate(
+      ([frame, boss]) => {
+        const w = window as any;
+        w.__room("raid", { mode: "ffa", phase: "lobby", boss: "prismatail" });
+        w.__snap.phase = "lobby";
+        w.__snap.players = w.__snap.players.filter((p: any) => !p.raidBoss);
+        w.__snap.players.forEach((p: any, i: number) => {
+          p.raidLook = { frame };
+          p.raidClears = { [boss]: 50 - i * 10 };
+        });
+      },
+      [frame, BOSS_OF[frame]] as const,
+    );
     await openPlayPanel(page);
     await pickRoomMode(page, "duel");
     await createRoom(page);

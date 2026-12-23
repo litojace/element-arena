@@ -1,6 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
-import { openLobby, askReducedMotion } from "./helpers";
+import {
+  askReducedMotion,
+  createRoom,
+  openHub,
+  openLobby,
+  openPlayPanel,
+  pushUntilBattle,
+  settle,
+  skipTour,
+} from "./helpers";
 
 // The seven boss frames grow with their stars (scripts/boss-frames/): every
 // star shows at the Lobby header's real size, no part is cut flat at its
@@ -202,5 +211,56 @@ test("a boss frame moves only where one portrait stands alone, and never in a fi
   for (const frame of FRAMES) {
     await wear(page, frame, 5);
     expect(await moving(page, HEADER), `${frame}, Reduce motion`).toBe(0);
+  }
+});
+
+// Raid results stack the raiders: a frame's crown stood on the star row of
+// the raider above (22 Dec). Every party wears the tallest look here.
+test("raid results: no frame covers the star row above it at 667x375", async ({
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  const context = await browser.newContext({
+    viewport: PHONE,
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await skipTour(page);
+    await openHub(page);
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__room("raid", { boss: "gloomshade" });
+      w.__snap.phase = "briefing";
+      for (const p of w.__snap.players) {
+        p.raidLook = { frame: "crescent" };
+        p.raidClears = { gloomshade: 50 };
+      }
+    });
+    await openPlayPanel(page);
+    await createRoom(page);
+    await pushUntilBattle(page);
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__snap.phase = "finished";
+      w.__snap.raid.result = "victory";
+      w.__push();
+    });
+    await expect(page.locator(".rc-score-row .frame-stars")).toHaveCount(2);
+    await settle(page);
+    const overlap = await page.evaluate(() => {
+      const box = (row: number, part: string) =>
+        document
+          .querySelectorAll(".rc-score-row")
+          [row].querySelector(part)!
+          .getBoundingClientRect();
+      const below = box(1, ".portrait-frame");
+      // How far a crown reaches above the portrait (frame-reach.spec.ts).
+      return box(0, ".frame-stars").bottom - (below.top - below.height * 0.34);
+    });
+    expect(overlap).toBeLessThanOrEqual(0);
+  } finally {
+    await context.close();
   }
 });
