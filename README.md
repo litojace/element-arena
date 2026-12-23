@@ -49,3 +49,12 @@ All of chapter 3's comics, to read from first page to last: 68 pages, in Vietnam
 - `sheet-vi-1..6.webp`, `sheet-en-1..6.webp`: 12 pages to a sheet, numbered.
 - `vi/`, `en/`: each picture alone, by the same number.
 - A page that only one reply opens says so: 7 and 8, 36 and 37, 40 and 41.
+
+## 21-clips
+
+- `page-11-the-rock.webp`: the rock that was Shadopus, with and without Reduce motion.
+- `page-61-the-oar-reduce-motion.webp`: the oar that was Shadopus, with Reduce motion on, frames 0.2 s apart (chapter 3 at `991abe643`).
+
+## 22-strips
+
+Every comic of chapter 3 as it plays, frames 0.2 s apart, read left to right and top to bottom, 30 to a sheet: `<language>/<reading order>-<comic>-<sheet>.webp`. In Vietnamese and English at 844x390, from the game. The gate, the maze and the teahouse are filmed on `claude/story-chapter-3` at `991abe643`, the others at `b64558f89` (nothing they show with motion on has changed since).
