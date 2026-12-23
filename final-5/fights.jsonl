@@ -141,4 +141,5 @@
 {"note":"SPLIT: only the bodies new, or only the attacks; bosses d05bbf05e + Boss skills 0062724f5"}
 {"run":"ascendant-4:dream-tide:low:solo:bodies:1-5","frames":120,"drawn":{"today":22.58,"now":22.56,"more":-0.1,"second":[23.96,24.21],"slow":[32.6,31.1]},"code":{"today":4.07,"now":4.22,"more":0.14,"second":[4.47,4.73],"slow":[5.8,7.8]},"memory":[28.3,26.1]}
 {"run":"ascendant-4:dream-tide:low:solo:skills:1-5","frames":120,"drawn":{"today":26.28,"now":27.64,"more":1.68,"second":[28.19,29.96],"slow":[35.6,37.3]},"code":{"today":4.45,"now":4.88,"more":0.34,"second":[5.01,5.13],"slow":[8.2,7.9]},"memory":[28.3,29]}
+{"run":"ascendant-3:nightfall:low:solo:bodies","frames":94,"drawn":{"today":39.71,"now":39.71,"more":-0.23,"second":[48.18,47.13],"slow":[61.2,59.5]},"code":{"today":4.48,"now":4.91,"more":0.39,"second":[5.07,5.59],"slow":[6.9,7.4]},"memory":[25.8,25.8]}
 {"run":"no-shade:snoozaku:whale-song:low:solo:skills","frames":163,"drawn":{"today":26.25,"now":23.44,"more":-3.42,"second":[30.08,30.42],"slow":[38.4,36.55]},"code":{"today":3.42,"now":3.63,"more":0.21,"second":[3.71,3.85],"slow":[4.75,4.9]},"memory":[30.6,39.4]}
