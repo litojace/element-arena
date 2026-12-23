@@ -5,7 +5,7 @@ import {
   tierRank,
   type CosmeticTier,
 } from "./cosmetic-tier.js";
-import { LEVEL_MILESTONES } from "./journey.js";
+import { FINALE_TITLE, LEVEL_MILESTONES } from "./journey.js";
 import { PLAZA_FISH_TITLE } from "./plaza.js";
 import { RAID_REWARDS, type RaidRule } from "./raid.js";
 import { TWICE_MYTHIC_TITLE } from "./shop.js";
@@ -223,6 +223,13 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     tier: "rare",
     source: "story",
     goal: "Beat Cragmuff, chapter 1's Keeper, in Story mode",
+  },
+  // The whole story, once: Legendary (docs/story-rewards.md).
+  {
+    name: FINALE_TITLE,
+    tier: "legendary",
+    source: "story",
+    goal: "Finish the story",
   },
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.

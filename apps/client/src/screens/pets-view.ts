@@ -29,6 +29,7 @@ import {
   PET_POWERS,
   PET_SKINS,
   PET_SKIN_BY_ID,
+  STORY_PET_SKINS,
   PET_SPECIES_IDS,
   PET_TRIAL_HOURS,
   classicPetSkin,
@@ -361,11 +362,15 @@ function skinTile(skin: PetSkin, view: PetsView, d: PetsData) {
   });
 }
 
-/** A pet's 21 skins: the free Classic, then rarest first. */
-const skinsOf = (species: PetSpecies) =>
+/** A pet's 21 skins, the free Classic, then rarest first, and those only
+ *  Story mode gives once you have them (never sold, so never offered). */
+const skinsOf = (species: PetSpecies, d: PetsData) =>
   [
     PET_SKIN_BY_ID[classicPetSkin(species)],
-    ...PET_SKINS.filter((s) => s.species === species),
+    ...[
+      ...PET_SKINS,
+      ...STORY_PET_SKINS.filter((s) => ownsPetSkin(s.id, d)),
+    ].filter((s) => s.species === species),
   ].sort(
     (a, b) =>
       (costOf(a) ? 1 : 0) - (costOf(b) ? 1 : 0) ||
@@ -399,7 +404,7 @@ function mineBody(view: PetsView, d: PetsData) {
   const adoptCard = others
     ? `<button type="button" class="pet-card pet-card-more" data-fit-more="pets"><span class="pet-card-art">${menuIcon("shop")}</span><b class="pet-card-name">${t("progress.pets.morePets")}</b><span class="pet-card-line"><span class="pet-card-status">${t("progress.pets.morePetsSub", { n: others })}</span></span></button>`
     : "";
-  const all = skinsOf(species);
+  const all = skinsOf(species, d);
   const owned = all.filter((s) => ownsPetSkin(s.id, d));
   const missing = all.length - owned.length;
   const moreTile = missing
@@ -432,7 +437,7 @@ export function petsBody(
         );
   if (place === "mine") return mineBody(view, d);
   const species = petSpeciesOf(view, d);
-  const skins = skinsOf(species);
+  const skins = skinsOf(species, d);
   const have = skins.filter((s) => ownsPetSkin(s.id, d)).length;
   return `<div class="pet-cards" role="group" aria-label="${t("progress.pets.group")}">${PET_SPECIES_IDS.map((s) => speciesCard(s, view, d)).join("")}</div>${powerPanel(species, d, "shop")}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have, total: skins.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${skins.map((s) => skinTile(s, view, d)).join("")}</div>`;
 }

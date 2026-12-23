@@ -6,6 +6,7 @@ import {
   PET_MAX_DAYS,
   PET_PLANS,
   PET_POWERS,
+  FIRST_NOTE,
   PET_SKINS,
   PET_SKIN_BY_ID,
   PET_SKIN_PRICES,
@@ -266,6 +267,16 @@ describe("the Pets tab", () => {
     );
     expect(petsBody({}, none, "mine")).toContain('data-fit-more="pets"');
     expect(petsFoot({}, none, "mine")).toContain("data-idle");
+  });
+  it("shows a look only Story mode gives once you have it, never for sale", () => {
+    const tile = `data-ui-item="${FIRST_NOTE.id}"`;
+    const sprout = { petSpecies: "sproutling" as const };
+    const d = data(state({ skins: [FIRST_NOTE.id] }));
+    for (const place of ["shop", "mine"] as const)
+      expect(petsBody(sprout, data(), place)).not.toContain(tile);
+    expect(petsBody(sprout, d)).toContain(tile);
+    const foot = petsFoot({ ...sprout, petSkin: FIRST_NOTE.id }, d);
+    expect(foot).not.toContain("data-pet-buy");
   });
   it("draws every state without holes", () => {
     for (const d of [

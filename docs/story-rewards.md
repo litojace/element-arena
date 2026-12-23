@@ -51,6 +51,22 @@ hardest thing Story mode asks. Its tier gives it the room of a Legendary
 scene (docs/signature-effects.md); in the Shop, Epic
 entrances cost 1,600 coins and Mythic ones 2,500.
 
+### Finishing the story
+
+Paid by the finale's last stage (`story/drafts/finale.ts`, `FINALE_T5`),
+once. The rows are in migration `20261223190000_story_finale_prizes.sql`;
+nothing gives them before the finale opens.
+
+| Prize                        | Tier      | What it is                                                                                                                                                                                      |
+| ---------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The title **Eighth Note**    | Legendary | `shop.title.eighth-note`                                                                                                                                                                        |
+| The **Eighth Note aura**     | Mythical  | A wreath of root round the fighter; seven buds in the Keepers' colors sing up the scale, and the eighth note has a leaf for a flag (`skins/auras/eighth-note.ts`)                               |
+| The **Octave entrance**      | Mythical  | Eight stumps rise like stairs behind the fighter, a seed hops up them lighting each in its note's color, and it sprouts on the eighth (`skins/signature/octave.ts`)                             |
+| **First Note**, a pet's look | Epic      | The Sproutling in a coat of new leaves with a fork of twigs (`pets/first-note.ts`, `STORY_PET_SKINS`). In the wardrobe once you have it, never in the Shop; it needs no adopted pet to be given |
+
+`arena_story_pay` keeps a pet's look with the pets' own
+(`arena_pet_skins_owned`), everything else with the worn pieces.
+
 ### Is it worth the time?
 
 Fight time, measured by the Normal bot over 18 tries a stage

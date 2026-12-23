@@ -50,22 +50,23 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 
 ## Done
 
-| Piece                                            | Kind     | What it is                                                         |
-| ------------------------------------------------ | -------- | ------------------------------------------------------------------ |
-| Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you      |
-| Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in        |
-| Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star  |
-| Nova (`nova-entrance`)                           | entrance | gold threads draw to a bead, which opens into an eight-bladed star |
-| Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula             |
-| Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder        |
-| Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it |
-| Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float     |
-| Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                |
-| Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails               |
-| Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                  |
-| Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool       |
-| Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light           |
-| Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                 |
-| Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps        |
-| Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater       |
-| Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor    |
+| Piece                                            | Kind     | What it is                                                                 |
+| ------------------------------------------------ | -------- | -------------------------------------------------------------------------- |
+| Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you              |
+| Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in                |
+| Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star          |
+| Nova (`nova-entrance`)                           | entrance | gold threads draw to a bead, which opens into an eight-bladed star         |
+| Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula                     |
+| Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder                |
+| Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it         |
+| Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float             |
+| Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                        |
+| Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails                       |
+| Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                          |
+| Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool               |
+| Octave (`octave-entrance`)                       | entrance | eight stumps rise like stairs, a seed hops up them and sprouts into a note |
+| Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light                   |
+| Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                         |
+| Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps                |
+| Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater               |
+| Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor            |

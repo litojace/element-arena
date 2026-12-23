@@ -442,6 +442,8 @@ export const FINALE_ENTRANCE = rewardItem(
   "#7fcf6a",
   "#d9f7c4",
 );
+/** The title for finishing the story: a row of arena_titles in the aura's green. */
+export const FINALE_TITLE = "Eighth Note";
 export const STORY_ITEMS = [
   STORY_FRAME,
   STORY_ENTRANCE,
