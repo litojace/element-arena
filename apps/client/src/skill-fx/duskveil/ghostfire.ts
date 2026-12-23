@@ -2,6 +2,7 @@ import type { Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { inFrontOf } from "../../fx-bits/around";
+import { noteFlight, volleyPlace } from "../../fx-bits/flight";
 import { fxFor } from "../../fx-engine";
 import { ease, type G } from "../../fx-kits";
 import { rounded } from "../../ultimate-fx/rounded";
@@ -98,23 +99,33 @@ function ghost(
   if (cheek === "grin") spot(0.17, 0.38, 0.28, 0.16, TONGUE);
 }
 
+/** They leave the lantern one behind the other, this far apart (px)... */
+const APART = 15;
+/** ...until they have fanned out enough to show all three faces (px flown). */
+const FANS = [70, 230] as const;
+
 function flight(g: G, pr: Projectile, now: number) {
+  noteFlight(g.scene, pr);
   const fx = fxFor(g.scene),
+    flown = pr.ability.range - pr.remaining,
+    ahead =
+      (1 - volleyPlace(g.scene, pr)) * APART * (1 - smoothstep(...FANS, flown)),
     r = pr.ability.radius * 0.86,
     dir = Math.atan2(pr.vy, pr.vx),
     tones = coldOf(pr.color),
     seconds = now / 1000 + pr.id * 0.37,
     bob = fx.reduced ? 0 : Math.sin(seconds * 11) * 1.6,
-    y = pr.y - 2 + bob;
+    x = pr.x + Math.cos(dir) * ahead,
+    y = pr.y - 2 + bob + Math.sin(dir) * ahead;
   fx.floorSolid
     .fillStyle(0x17132b, 0.22)
-    .fillEllipse(pr.x, pr.y + 19, r * 2.1, r * 0.8);
-  if (!fx.reduced) fx.glow(pr.x, y, r * 2.4, tones.flame, 0.16);
+    .fillEllipse(x, y + 21, r * 2.1, r * 0.8);
+  if (!fx.reduced) fx.glow(x, y, r * 2.4, tones.flame, 0.16);
   // The fire on its head streams back, low enough to leave the next one's
   // face clear.
   coldFlame(
     fx.solid,
-    pr.x - Math.cos(dir) * r * 0.5,
+    x - Math.cos(dir) * r * 0.5,
     y - r * (0.62 + 0.2 * Math.abs(Math.sin(dir))),
     r * 0.44,
     Math.atan2(-Math.sin(dir) * 0.7 - 0.5, -Math.cos(dir)),
@@ -123,7 +134,7 @@ function flight(g: G, pr: Projectile, now: number) {
   );
   ghost(
     fx.solid,
-    pr.x,
+    x,
     y,
     r,
     pr.vx < 0 ? -1 : 1,
@@ -137,7 +148,7 @@ function flight(g: G, pr: Projectile, now: number) {
   );
   if (fx.lavish)
     fx.trail(`gf${pr.id}`, 0.11, () =>
-      soot(fx, pr.x - Math.cos(dir) * r * 2, pr.y, 1),
+      soot(fx, x - Math.cos(dir) * r * 2, y, 1),
     );
 }
 

@@ -13,16 +13,19 @@ import { INK, INK_ON_FLOOR, inkDrops } from "./ink";
 
 /**
  * Ink Cloud: a sac of ink bursts where Shadopus stood. One soft puff takes it
- * from sight, two eyes shut in it, and low billows roll out over the floor
- * and come apart. They lie under everyone's feet, so nobody else is hidden.
- * It stays where it burst and is the same all round: nothing in it tells
- * where Shadopus went.
+ * from sight, and low billows roll out over the floor and come apart. Two
+ * glowing eyes open in them, blink once and shut before they go. All of that
+ * lies under everyone's feet, so nobody else is hidden. It stays where it
+ * burst and is the same all round, eyes too: nothing in it tells where
+ * Shadopus went.
  */
 const R = 78;
 /** The billows are all the way out by now (ms). */
 const ROLLS = 230;
 /** The puff over Shadopus is gone by now (ms). */
 const HIDES = 340;
+/** The cloud's eyes: how far from its middle to each side, and up. */
+const EYES = { apart: 10, up: 24 };
 
 interface Billow extends Pt {
   r: number;
@@ -138,10 +141,39 @@ function burst(
       }),
       lit,
     );
+    eyes(fx.floorSolid, k, 1);
     hides(ms);
   });
 
-  /** The puff Shadopus goes in, no wider than itself, and its eyes in it. */
+  /** How wide open the cloud's eyes are at `k` of its time, 0 to 1. */
+  function openAt(k: number) {
+    const awake = smoothstep(0, 0.09, k) * (1 - smoothstep(0.5, 0.62, k)),
+      blink = fx.reduced ? 0 : Math.max(0, 1 - Math.abs(k - 0.36) / 0.045);
+    return awake * (1 - 0.9 * blink);
+  }
+  /** Its two eyes, where it burst: a soft glow and the bright of the eye. */
+  function eyes(g: G, k: number, alpha: number) {
+    const open = openAt(k),
+      seen = alpha * smoothstep(0, 0.6, open);
+    if (seen <= 0) return;
+    for (const side of [-1, 1]) {
+      const at = [x + side * EYES.apart, foot - EYES.up] as const;
+      for (const [wide, high, share] of [
+        [21, 17, 0.2],
+        [16, 12.5, 0.32],
+      ])
+        g.fillStyle(lit, share * seen).fillEllipse(
+          ...at,
+          wide,
+          high * (0.5 + 0.5 * open),
+        );
+      g.fillStyle(INK.wet, seen).fillEllipse(...at, 10, 1.5 + 6.5 * open);
+      g.fillStyle(0xffffff, seen).fillEllipse(...at, 6, 0.8 + 4 * open);
+    }
+  }
+
+  /** The puff Shadopus goes in, no wider than itself; the eyes show in it
+   * first. */
   function hides(ms: number) {
     const k = ms / HIDES;
     if (k >= 1) return;
@@ -164,15 +196,7 @@ function burst(
       })),
       lit,
     );
-    const open = 1 - smoothstep(0.3, 0.62, k);
-    if (open > 0)
-      for (const side of [-1, 1])
-        g.fillStyle(INK.wet, fade).fillEllipse(
-          x + side * 8,
-          foot - 27 * grow - 8 * k,
-          8,
-          6.5 * open,
-        );
+    eyes(g, ms / lasts, fade);
   }
 }
 

@@ -35,7 +35,7 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
   });
 
   it("holds the feet as long as Shade Crawl roots, clear of the face", () => {
-    const { scene, ellipses } = stage(),
+    const { scene, ellipses, outlines } = stage(),
       lasts: number[] = [];
     duskveilFx["shade-crawl"].hit!(
       scene,
@@ -54,6 +54,94 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
     // A face ends about 8 px over the middle.
     for (const [, y, , high] of ellipses)
       expect(y - high / 2).toBeGreaterThan(AT.y - 4);
+    // Four fingers and a thumb, each with its edge, coming to a thin tip.
+    expect(outlines).toHaveLength(10);
+    for (const finger of outlines) {
+      const ys = finger.map((p) => p.y);
+      expect(Math.min(...ys)).toBeGreaterThan(AT.y - 4);
+      expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(9);
+    }
+  });
+
+  it("lets the three ghosts go one behind the other, then to where they are", () => {
+    const a = move("duskveil", "ghostfire"),
+      ghosts = (flown: number) => {
+        const { scene, graphics, outlines } = stage(),
+          g = graphics();
+        expect(scene).toBeDefined();
+        return [0, 1, 2].map((i) => {
+          const from = outlines.length,
+            angle = (i - 1) * 0.11,
+            at = {
+              x: AT.x + Math.cos(angle) * (30 + flown),
+              y: AT.y + Math.sin(angle) * (30 + flown),
+            };
+          duskveilFx.ghostfire.projectile!(
+            g,
+            {
+              ...{ id: 20 + i, owner: "me", ...at, ability: a },
+              ...{ remaining: a.range - flown, color: colorOf("duskveil") },
+              ...{ vx: Math.cos(angle) * a.speed },
+              ...{ vy: Math.sin(angle) * a.speed },
+            } as unknown as Projectile,
+            0,
+          );
+          // Its sheet and its shade come last; the sheet is the wider.
+          const xs = outlines
+            .slice(from)
+            .at(-2)!
+            .map((p) => p.x);
+          return { nose: Math.max(...xs) - at.x };
+        });
+      };
+    const early = ghosts(50).map((p) => p.nose),
+      late = ghosts(260).map((p) => p.nose);
+    expect(early[0] - early[1]).toBeGreaterThan(12);
+    expect(early[1] - early[2]).toBeGreaterThan(12);
+    expect(Math.abs(late[0] - late[2])).toBeLessThan(2);
+  });
+
+  it("licks back from the wisp in three tongues round a bright core", () => {
+    const { outlines, a } = shot(duskveilFx, "duskveil", "lantern-wisp"),
+      flame = outlines[1],
+      // Where its edge turns back towards the head, going round it.
+      tips = flame.filter((p, i) => {
+        const before = flame.at(i - 1)!,
+          after = flame[(i + 1) % flame.length];
+        return p.x < before.x && p.x <= after.x && p.x < AT.x - a.radius * 1.2;
+      });
+    expect(tips).toHaveLength(3);
+    expect(outlines).toHaveLength(4);
+  });
+
+  it("keeps Ink Cloud's two eyes where it was cast, on the floor", () => {
+    const a = move("shadopus", "ink-cloud"),
+      eyes = (k: number) => {
+        const { scene, ellipses, paints, strengths } = stage();
+        shadopusFx["ink-cloud"].cast!(
+          scene,
+          a,
+          AT.x,
+          AT.y,
+          0,
+          colorOf("shadopus"),
+          shotAt(k),
+          // The caster has walked off: the eyes must not.
+          () => ({ x: AT.x + 200, y: AT.y }),
+        );
+        // The bright middle of each eye is drawn last.
+        return paints.at(-1) === 0xffffff
+          ? { at: ellipses.slice(-1).concat([ellipses.at(-5)!]), strengths }
+          : undefined;
+      };
+    const open = eyes(0.3)!;
+    const [right, left] = open.at;
+    expect(left[0]).toBeCloseTo(AT.x - (right[0] - AT.x));
+    expect(left[1]).toBe(right[1]);
+    // They fade in and out: faint first and last, shut before the cloud goes.
+    expect(eyes(0.03)!.strengths.at(-1)).toBeLessThan(0.75);
+    expect(eyes(0.6)!.strengths.at(-1)).toBeLessThan(0.5);
+    expect(eyes(0.64)).toBeUndefined();
   });
 
   it.each(["tentacle-lash", "ink-strike"])(

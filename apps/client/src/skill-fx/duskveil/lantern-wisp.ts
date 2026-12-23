@@ -9,13 +9,19 @@ import { drawnByImpact, type MoveFx } from "../move";
 import { coldOf, letOut, soot, type ColdTones } from "./cold-flame";
 
 /**
- * Lantern Wisp: a drop of cold fire let out of the lantern. A round bright
- * head and one tail that curls behind it like a comma; it bursts in curved
- * scraps of its skin.
+ * Lantern Wisp: a will-o'-the-wisp let out of the lantern. A bright core in a
+ * round flame, its three tongues licking back from it as it flies; it bursts
+ * in curved scraps of its fire.
  */
-const JOINTS = 7;
+/** The tongues' tips on a wisp of 1: how far back, how far to the side, and
+ * how much of a lick each has. */
+const TONGUES = [
+  { back: 2.3, side: 0.92, lick: 0.34 },
+  { back: 3.5, side: 0, lick: 0.5 },
+  { back: 2.05, side: -0.98, lick: 0.34 },
+];
 
-/** The wisp at (x, y), heading `dir`. */
+/** The wisp at (x, y), heading `dir`; `swim` is how much its tongues lick. */
 function wisp(
   g: G,
   x: number,
@@ -28,38 +34,39 @@ function wisp(
 ) {
   const cos = Math.cos(dir),
     sin = Math.sin(dir),
-    at = (back: number, side: number): Pt => ({
-      x: x - cos * back - sin * side,
-      y: y - sin * back + cos * side,
+    tips = TONGUES.map((t, i): [number, number] => {
+      const beat = Math.sin(seconds * 15 + i * 2.3) * t.lick * swim;
+      return [t.back * (1 + 0.22 * beat), t.side + beat];
     }),
-    // The tail: narrower and swinging wider the further back.
-    spine = Array.from({ length: JOINTS }, (_, i) => {
-      const s = i / (JOINTS - 1);
-      return {
-        back: r * 0.3 + r * 3.1 * s,
-        off: Math.sin(seconds * 17 - s * 4.4) * r * 0.62 * s * swim,
-        half: r * 0.86 * (1 - s) ** 0.8,
+    /** The whole flame at `share` of its size, `grow` px wider all round. */
+    flame = (share: number, grow: number) => {
+      const at = (back: number, side: number, out: Pt): Pt => {
+        const b = back * r * share + out.x * grow,
+          s = side * r * share + out.y * grow;
+        return { x: x - cos * b - sin * s, y: y - sin * b + cos * s };
       };
-    }),
-    body = (grow: number, share: number) => {
-      const kept = spine.map((j) => ({ ...j, back: j.back * share }));
       return rounded(
         [
-          at(-r * 0.95 * share - grow, 0),
-          at(-r * 0.6 * share, r * 0.72 * share + grow),
-          ...kept.map((j) => at(j.back, j.off + j.half * share + grow)),
-          ...kept
-            .map((j) => at(j.back, j.off - j.half * share - grow))
-            .reverse(),
-          at(-r * 0.6 * share, -r * 0.72 * share - grow),
+          at(-0.96, 0, { x: -1, y: 0 }),
+          at(-0.66, 0.74, { x: -0.7, y: 0.7 }),
+          at(0.1, 1.02, { x: 0, y: 1 }),
+          at(0.95, 0.98, { x: 0, y: 1 }),
+          at(...tips[0], { x: 1.6, y: 0.4 }),
+          at(1.25, 0.42, { x: 0.8, y: 0 }),
+          at(...tips[1], { x: 1.8, y: 0 }),
+          at(1.2, -0.44, { x: 0.8, y: 0 }),
+          at(...tips[2], { x: 1.6, y: -0.4 }),
+          at(0.85, -1, { x: 0, y: -1 }),
+          at(0.1, -1.02, { x: 0, y: -1 }),
+          at(-0.66, -0.74, { x: -0.7, y: -0.7 }),
         ],
-        1,
+        2,
       );
     };
-  g.fillStyle(tones.ink, 1).fillPoints(body(2, 1), true);
-  g.fillStyle(tones.flame, 1).fillPoints(body(0, 1), true);
-  g.fillStyle(tones.light, 1).fillPoints(body(-r * 0.12, 0.72), true);
-  g.fillStyle(tones.bone, 1).fillCircle(x - r * 0.24, y - r * 0.34, r * 0.24);
+  g.fillStyle(tones.ink, 1).fillPoints(flame(1, 2), true);
+  g.fillStyle(tones.flame, 1).fillPoints(flame(1, 0), true);
+  g.fillStyle(tones.light, 1).fillPoints(flame(0.68, 0), true);
+  g.fillStyle(0xffffff, 1).fillPoints(flame(0.36, 0), true);
 }
 
 function flight(g: G, pr: Projectile, now: number) {

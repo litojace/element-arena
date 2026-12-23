@@ -61,3 +61,18 @@ export const flightInto = (
   x: number,
   y: number,
 ) => flightTo(scene, move, x, y)?.angle;
+
+/**
+ * Which of the shots of one cast this is: 0 for the first let go, then 1 and
+ * so on. One cast's shots have numbers in a row; call `noteFlight` first.
+ */
+export function volleyPlace(scene: Phaser.Scene, pr: Projectile): number {
+  const seen = flights.get(scene);
+  let place = 0;
+  for (let id = pr.id - 1; ; id--) {
+    const before = seen?.get(id);
+    if (before?.move !== pr.ability.id || before.owner !== pr.owner)
+      return place;
+    place++;
+  }
+}
