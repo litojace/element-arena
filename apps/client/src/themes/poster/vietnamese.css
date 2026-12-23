@@ -44,6 +44,12 @@
   padding-top: 0.55em;
   margin-top: -0.55em;
 }
+/* The Plaza's button for a spot: a line of 1.2 cut the tilde of "MIỄN PHÍ"
+   on Volt Boba's. */
+:root[data-ui="poster"]:lang(vi) .plaza-layer .pz-interact > span {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+}
 /* Archivo words at their roomier lines: ~0.15 em. */
 :root[data-ui="poster"]:lang(vi)
   :is(.fit-slot small, .room-banner-line, .pf-mini-row > *) {
@@ -75,6 +81,46 @@
   padding-top: var(--vi-room);
   margin-top: calc(-1 * var(--vi-room));
   max-height: clamp(0px, calc((var(--seat) * 0.8 - 51px) * 100), 1.55em);
+}
+/* One-line lines under a name in the Lobby, the room and the queue, Archivo
+   at a line of 1.2: what the leader is doing in PLAY's place ("ĐANG CHỌN
+   CHẾ ĐỘ" lost the acute of Ế at 10 px), a row's note, a seat's fighter,
+   the combo, a listed room's mode and state, a new room's kind. */
+:root[data-ui="poster"]:lang(vi)
+  :is(
+    .lobby-play-status > small,
+    .ui-row-main > small,
+    .pr-seat-fighter,
+    .pr-combo-text,
+    .rooms-line,
+    .play-start .mode-card b,
+    .play-start .mode-card small
+  ) {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+}
+/* A player's name can be Vietnamese in every language's game, so its box
+   has the room in all of them: the leader's in PLAY's place, a listed
+   room's host, a row's in the Party sheet and Friends, a seat's. */
+:root[data-ui="poster"]
+  :is(
+    .lobby-play-status > b,
+    .rooms-host-name,
+    .ui-row-main > b,
+    .pr-seat-text > b
+  ) {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+}
+/* And once the room is open: the dot of Ạ in "VÀO LẠI PHÒNG" hung to within
+   1 px of the mode under it on a desktop. The word rises by what it gives
+   below (rooms.css .lobby-play-label b), so the button keeps its height. */
+:root[data-ui="poster"]:lang(vi)
+  .lobby-layer
+  .lobby-play-button.is-rejoin
+  .lobby-play-label
+  b {
+  margin-block: -0.08em 0.28em;
 }
 
 /* Oswald is a little wider than Anton (fonts.css): two rows that were
