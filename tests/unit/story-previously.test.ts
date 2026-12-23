@@ -46,6 +46,18 @@ describe('"Previously"', () => {
     ]);
   });
 
+  // Chapter 6's three lines lay over the two lamps of the shot chapter 5 ends
+  // on (23 Dec): the same picture a little lower has them clear.
+  it("looks where it is told to, and stays there", () => {
+    const camera = { x: 0, y: 4, zoom: 1.1 };
+    const [still] = previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
+      caption,
+      camera,
+    }).panels;
+    expect(still.camera!.from).toEqual(camera);
+    expect(still.camera!.to).toEqual(camera);
+  });
+
   it("leaves nobody mid-move", () => {
     for (const page of CHAPTER_1_GOOD_WHILE.pages)
       for (const a of previously(CHAPTER_1_GOOD_WHILE, page.id, { caption })
