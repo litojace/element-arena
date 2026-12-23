@@ -156,16 +156,17 @@ With the switch on, after merging the champions' branch on 23 December: 91
 red in 28 files, one of them only slow on a busy machine. Not mended here;
 they go to whoever lands 2.0.
 
+Since then the champions' branch fixed two (`svg-ids`, `vanguard-preview`: each
+gradient is defined once now). The whole suite was not run again after that.
+
 **Worth a look, not only an old expectation:**
 
-| File               | Red | What it says                                                                                                                                                                                                                                         |
-| ------------------ | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `svg-ids`          | 1   | Cindrake's bracer has the same id (`cindrake-down-new-bracer-roster`) twice on the roster page, in the grid and the detail. If the first is hidden, the second can lose its color                                                                    |
-| `sway-clip`        | 2   | 1,392 ear pictures use a clip. Those read (the champions' own looks) are an ear's own shading, which is safe; Cindrake's far ear in profile also has a `tuck` clip, the kind that once cut Pyranda's ears open. The other red pins Pyranda's old ear |
-| `vanguard-preview` | 1   | One id is defined twice in a Nova Vanguard preview picture. Which one: not looked up                                                                                                                                                                 |
-| `plaza-painted`    | 1   | The Plaza's painted pictures must be painted again (account 2)                                                                                                                                                                                       |
-| `rig-bounds-fresh` | 1   | The rig's crop boxes for today's bodies must be measured again, or the test retired with them                                                                                                                                                        |
-| `skin-art`         | 6   | "Fairness" counts parts: 11 skins have 1 or 2 more than their champion's own look. No shared part's pivot or place moved (checked on all skins, stage I). "Three distinct forms" ran out of time on a busy machine. The rest pin old art             |
+| File               | Red | What it says                                                                                                                                                                                                                                                                    |
+| ------------------ | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sway-clip`        | 2   | An old expectation: the 1,392 ear pictures it lists are clipped only by the ear's own shading, which turns with the ear. The cuts it is about (ids with `-tuck`) are gone: `redesign-definitions.test.ts` checks the champions' own looks. The other red pins Pyranda's old ear |
+| `plaza-painted`    | 1   | The Plaza's painted pictures must be painted again (account 2)                                                                                                                                                                                                                  |
+| `rig-bounds-fresh` | 1   | The rig's crop boxes for today's bodies must be measured again, or the test retired with them                                                                                                                                                                                   |
+| `skin-art`         | 6   | "Fairness" counts parts: 11 skins have 1 or 2 more than their champion's own look. No shared part's pivot or place moved (checked on all skins, stage I). "Three distinct forms" ran out of time on a busy machine. The rest pin old art                                        |
 
 **The test's fake Phaser image is too small** (the game itself is fine): no
 `setFlipX` in `auralynx-ring` (6), `rig-head-level` (18), `rig-restart` (4) and
