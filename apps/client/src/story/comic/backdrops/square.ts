@@ -7,6 +7,7 @@
  * foot is given there, a little higher than the feet of whoever is before it.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
 
 /** The paving, up to the nearest houses' feet. */
 const FLOOR: Floor = { eye: 44, wall: 26 };
@@ -39,6 +40,7 @@ export const SQUARE_BACKDROPS = {
   square: {
     layers: { far: FAR, mid: [{ picture: "square-mid" }], near: [DOOR] },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** The week it overslept: nobody is up, and the Coliseum is shut. */
@@ -48,6 +50,7 @@ export const SQUARE_BACKDROPS = {
       mid: [{ picture: "square-mid" }, { picture: "square-shutters" }],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** From a doorway, the morning the pillar rings again. */
@@ -58,6 +61,7 @@ export const SQUARE_BACKDROPS = {
       near: [DOOR],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** Told, not seen: how every morning used to go. */
@@ -71,6 +75,7 @@ export const SQUARE_BACKDROPS = {
       ],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   /** Told, not seen: this week. */
@@ -84,6 +89,7 @@ export const SQUARE_BACKDROPS = {
       ],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
     floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

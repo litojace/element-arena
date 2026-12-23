@@ -43,10 +43,11 @@
 }
 /* Whoever stands in the scenery (ComicActor.layer): their box lies over the
    layer's picture. They keep their still while the panel's rigs play, and
-   breathe, slowly, from the feet; the motion stops with the panel's. */
+   breathe, slowly, from the feet; the motion stops with the panel's, and
+   with Reduce motion they only stand. */
 :root[data-ui="poster"]
-  .story-comic.is-moving
-  .sc-panel.is-playing
+  .story-comic
+  .sc-panel.is-playing.is-rigged
   .sc-figures
   .sc-actor {
   visibility: visible;

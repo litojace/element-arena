@@ -35,7 +35,6 @@ const SQUINTING: ComicActor = {
   facing: "down",
   light: 1,
   mood: "focus",
-  noShadow: true,
   spot: TIDELOTL_AT,
 };
 
@@ -104,7 +103,6 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             comes: { at: 1050, ms: 200 },
             holds: [{ at: 2100, pose: "victory" }],
             moods: [{ at: 1900, mood: "happy" }],
-            noShadow: true,
             spot: TIDELOTL_AT,
           },
           ...TINY,
@@ -237,7 +235,6 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             light: 1,
             mood: "focus",
             holds: [{ at: 2800, pose: "victory" }],
-            noShadow: true,
             spot: TIDELOTL_AT,
           },
           ...TINY,

@@ -312,7 +312,6 @@ export const TIDE_BACK: ComicPage[] = [
             who: "tidefin",
             pose: "sit",
             facing: "right",
-            noShadow: true,
             spot: { x: 24, bottom: 8, height: 46 },
           },
           {
@@ -448,7 +447,7 @@ export const TIDE_BACK: ComicPage[] = [
             // Afloat on its belly, looking back at them.
             holds: [{ at: 2300, pose: "sit" }],
             turns: [{ at: 2700, facing: "left" }],
-            noShadow: true,
+            noShadow: "in the water",
             spot: { x: 90, bottom: 6, height: 28 },
           },
         ],

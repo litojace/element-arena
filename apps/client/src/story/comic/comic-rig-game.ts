@@ -43,12 +43,8 @@ import { spotWidth } from "./spot-width";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
-import {
-  actorFrame,
-  alphaAt,
-  shadeNear,
-  type ActorFrame,
-} from "./comic-timing";
+import { actorFrame, alphaAt, type ActorFrame } from "./comic-timing";
+import { leaveShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
 import { paintedSizes } from "./painted-size";
 import { cutOut } from "./cut-out";
@@ -128,11 +124,14 @@ async function rigMakers(orders: readonly PoseOrder[]) {
 }
 
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
-function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
-  const near = shadeNear(f.aloft);
+function followShade(
+  shade: HTMLElement,
+  f: ActorFrame,
+  width: number,
+  hop: number,
+) {
   shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px)`;
-  shade.style.scale = near.toFixed(3);
-  shade.style.opacity = (f.alpha * near).toFixed(3);
+  leaveShade(shade, f.aloft, f.alpha, hop);
 }
 
 /** The pictures of what they have in hand, by name. */
@@ -266,8 +265,10 @@ export class ComicRigGame {
       ]),
     );
     for (const o of this.unique)
-      if (o.skin)
-        stills.get(poseKey(o))!.figure = own.get(poseKey(inOwnLook(o)))!.figure;
+      if (o.skin) {
+        const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
+        Object.assign(stills.get(poseKey(o))!, { figure, stance });
+      }
     return stills;
   }
 
@@ -484,7 +485,13 @@ export class ComicRigGame {
             y: (y + (scale * (figure.top + figure.bottom)) / 2) * this.density,
           };
       }
-      if (c.shade) followShade(c.shade, f, p.width);
+      if (c.shade)
+        followShade(
+          c.shade,
+          f,
+          p.width,
+          (c.rig.lift ?? 0) / (figure.bottom - figure.top),
+        );
     }
   }
 

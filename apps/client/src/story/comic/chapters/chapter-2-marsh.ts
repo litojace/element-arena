@@ -13,7 +13,7 @@ const FACE_TO_FACE: ComicActor[] = [
     pose: "idle",
     facing: "right",
     mood: "focus",
-    noShadow: true,
+    noShadow: "cut off",
     has: ORDER_ON_CHEST,
     spot: { x: 32, bottom: -38, height: 93 },
   },
@@ -21,7 +21,7 @@ const FACE_TO_FACE: ComicActor[] = [
     who: "you",
     pose: "idle",
     facing: "left",
-    noShadow: true,
+    noShadow: "cut off",
     spot: { x: 82, bottom: -38, height: 86 },
   },
 ];
