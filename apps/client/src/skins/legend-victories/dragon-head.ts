@@ -9,7 +9,6 @@ import {
   type Stage,
 } from "../signature/shapes";
 
-/** A dance dragon's head from its left side: silk, gold, a red mane. */
 const RED = { ink: 0x4a0b16, base: 0xe02f3f, lit: 0xff7f72, shade: 0xa51729 };
 const GOLD = { ink: 0x6a3606, base: 0xffc63a, lit: 0xfff0a8, shade: 0xe08f1e };
 const CREAM = 0xfff6df;

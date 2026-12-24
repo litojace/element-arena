@@ -17,10 +17,11 @@ const GOLD = { ink: 0x6a3606, base: 0xffc23a, lit: 0xffe89a, shade: 0xe28a1c };
 const RED = { ink: 0x4a0b16, base: 0xe02f3f, shade: 0xa51729 };
 const PEARL = { ink: 0x8a5a86, base: 0xfff3f6, shade: 0xe9c3dd };
 
-/** The way it takes, tail end first. */
+/** The way it takes, tail end first: over the winner's own ring, which stays
+ *  seen, and never higher than the bar. */
 const WAY: Pt[] = [
-  { x: -92, y: -78 }, { x: -72, y: -60 }, { x: -90, y: -34 }, { x: -62, y: -13 }, { x: -24, y: -26 },
-  { x: 14, y: -30 }, { x: 52, y: -12 }, { x: 88, y: -26 }, { x: 88, y: -62 }, { x: 74, y: -80 },
+  { x: -92, y: -80 }, { x: -73, y: -64 }, { x: -92, y: -42 }, { x: -66, y: -24 }, { x: -26, y: -37 },
+  { x: 14, y: -40 }, { x: 54, y: -24 }, { x: 89, y: -36 }, { x: 88, y: -66 }, { x: 74, y: -82 },
 ];
 const line = (from: number, to: number, t: number) =>
   Array.from({ length: 24 }, (_, i) => {
@@ -98,7 +99,7 @@ export const SILK_DRAGON: DrawnVictory = {
     softPool(under, s, { x: 0, y: 1, w: 190, flat: flat * 0.7 }, 0x17132b, 0.26 * a, plain ? 3 : 6);
     // The pearl flies ahead, over the top, and waits.
     const ahead = span(t, 0, 0.9),
-      lead = curveAt([{ x: -40, y: -20 }, { x: 20, y: -20 }, { x: 100, y: -30 }, { x: 60, y: -108 }, { x: -20, y: -106 }, { x: -50, y: -94 }], easeOut(ahead));
+      lead = curveAt([{ x: -40, y: -20 }, { x: 20, y: -20 }, { x: 100, y: -30 }, { x: 60, y: -100 }, { x: -20, y: -99 }, { x: -54, y: -92 }], easeOut(ahead));
     const tip = path[path.length - 1], back = path[path.length - 3],
       dir = Math.atan2(tip.y - back.y, tip.x - back.x),
       rears = smoothstep(0.62, 0.92, head),

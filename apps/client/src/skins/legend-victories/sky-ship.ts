@@ -3,9 +3,8 @@ import { easeOut, mix, span } from "../fx-timing";
 import { aboveFloor, faded } from "../signature/pens";
 import {
   billow,
-  curveAt,
   disc,
-  roundOff,
+  softPool,
   solidShape,
   stageAt,
   type G,
@@ -15,11 +14,15 @@ import {
 import type { DrawnVictory } from "../signature/victory";
 
 /**
- * Sky Pirates' victory, the other way: their ship surfaces out of a bank of
- * cloud behind the captain, drops its two sails, and they fill.
+ * Sky Pirates' victory: their ship surfaces out of a bank of cloud behind
+ * the captain, drops its two sails, and they fill.
  *
  * Seconds: cloud from 0, the hull up by 0.5, sails down and full 0.4 to
  * 0.85; it sinks back into the cloud from 1.55, and the cloud goes with it.
+ *
+ * The bank bends round the winner's own ring, behind it and at its sides, so
+ * the ring and the Aura on it stay seen (owner, 22 Dec 2026), and the hull
+ * floats behind that, clear of the feet.
  */
 const LENGTH = 2.1;
 const WOOD = { ink: 0x2c1509, base: 0x9c5a2e, lit: 0xcf8a4c, shade: 0x6a371a };
@@ -27,7 +30,15 @@ const TRIM = { ink: 0x6a3606, base: 0xffc53a, lit: 0xfff0a8 };
 const SAIL = { ink: 0x3a2630, base: 0xf7ead0, shade: 0xd9bf9c, stripe: 0xd8384e };
 const CLOUD = { ink: 0x7f93bd, base: 0xf4f8ff, shade: 0xc3d2ef };
 const LAMP = 0xffd76a;
+/** Shade on a cloud: blue, never black. */
+const SHADOW = 0x4a5f96;
+const MASTS = [-56, 54];
 
+/** The ship's size, and how far behind the feet its keel floats. */
+const SIZE = 0.84,
+  BACK = -27;
+/** Where the bank swallows it. */
+const WATERLINE = BACK + 5;
 /** How far under the cloud the ship waits. */
 const DEEP = 104;
 const shipUp = (t: number) =>
@@ -121,44 +132,74 @@ function pennant(g: G, s: Stage, at: Place, x: number, t: number) {
   solidShape(g, [...row(0), ...row(7).reverse()], SAIL.stripe, SAIL.ink, 1 * s.u);
 }
 
-const PUFFS = [
-  [-84, -7, 26, 12], [-46, -3, 30, 13], [0, -1, 34, 11], [44, -3, 30, 13], [82, -7, 25, 12],
+/** The bank, puff by puff: a horseshoe open to the front, `[x, y, w, h]`. */
+const FAR = [
+  [-70, -28, 24, 12],
+  [-36, -34, 26, 12],
+  [0, -36, 28, 11],
+  [36, -34, 26, 12],
+  [70, -28, 24, 12],
 ];
-/** The cloud it floats in: `back` behind the hull, else in front of its keel. */
-function cloud(g: G, s: Stage, t: number, back: boolean) {
-  const grown = easeOut(span(t, 0, 0.35));
-  const blobs = PUFFS.map(([x, y, w, h], i) =>
-    billow(w * grown * (back ? 0.9 : 1), h * grown, i + (back ? 9 : 2), { roll: t * 1.2 + i, n: 26 }).map((p) =>
-      s.at({ x: x * 1.02 + p.x, y: y + (back ? -9 : 0) + p.y }),
-    ),
-  );
-  for (const b of blobs) g.lineStyle(2.6 * s.u, CLOUD.ink).strokePoints(b, true, true);
-  for (const b of blobs) g.fillStyle(back ? CLOUD.shade : CLOUD.base).fillPoints(b, true);
-  if (back) return;
-  for (const [i, [x, y, w, h]] of PUFFS.entries())
-    g.fillStyle(CLOUD.shade, 0.75).fillPoints(
-      billow(w * 0.74 * grown, h * 0.32 * grown, i + 5, { n: 18 }).map((p) => s.at({ x: x + 2 + p.x, y: y + h * 0.46 + p.y })),
-      true,
-    );
+const NEAR = [
+  [0, -26, 25, 7.5],
+  [-30, -26, 24, 8.5],
+  [31, -26, 24, 8.5],
+  [-62, -19, 23, 10],
+  [63, -19, 23, 10],
+  [-84, -6, 22, 10],
+  [85, -6, 22, 10],
+];
+/** Puffs as one mass: an edge round all of them, then their bodies, each
+ *  round at the top and in its own shade below. */
+function bank(g: G, s: Stage, puffs: number[][], t: number, far: boolean) {
+  const grown = easeOut(span(t, 0, 0.35)),
+    round = (k: number, i: number, dy = 0) => {
+      const [x, y, w, h] = puffs[i];
+      return billow(w * k * grown, h * k * grown, i + (far ? 9 : 2), {
+        roll: t * 0.9 + i,
+        n: 40,
+      }).map((p) => s.at({ x: x + p.x, y: y + dy + p.y }));
+    };
+  for (const i of puffs.keys())
+    g.lineStyle(2.4 * s.u, CLOUD.ink).strokePoints(round(1, i), true, true);
+  for (const i of puffs.keys())
+    g.fillStyle(CLOUD.shade).fillPoints(round(1, i), true);
+  if (far) return;
+  for (const [i, [, , , h]] of puffs.entries())
+    g.fillStyle(CLOUD.base).fillPoints(round(0.86, i, -h * 0.13), true);
 }
 
 export const SKY_SHIP: DrawnVictory = {
   length: LENGTH,
   still: 1.1,
-  reach: { w: 226, h: 122, feet: 0.82 },
-  draw(under, x, y, sc, t, _flat, plain = false) {
+  reach: { w: 214, h: 122, feet: 0.86 },
+  draw(under, x, y, sc, t, flat = 0.42, plain = false) {
     const s = stageAt(x, y, sc),
       a = smoothstep(0, 0.16, t) * (1 - smoothstep(1.78, LENGTH, t)),
       g = faded(under, a),
       up = shipUp(t),
-      at: Place = (dx, dy) => s.at({ x: dx, y: dy + (1 - up) * DEEP + 1.2 * Math.sin(t * 4) - 4 }),
-      pen = aboveFloor(g, s.at({ x: 0, y: -5 }).y),
+      ship: Stage = {
+        ...s,
+        u: s.u * SIZE,
+        at: (p) => s.at({ x: p.x * SIZE, y: p.y * SIZE + BACK }),
+      },
+      bob = 1.4 * Math.sin(t * 4),
+      at: Place = (dx, dy) => ship.at({ x: dx, y: dy + (1 - up) * DEEP + bob }),
+      pen = aboveFloor(g, s.at({ x: 0, y: WATERLINE }).y),
       down = easeOut(span(t, 0.4, 0.82));
-    cloud(g, s, t, true);
-    for (const x of [-56, 54]) rig(pen, s, at, x, down, t, plain);
-    hull(pen, s, at, plain);
-    if (!plain) for (const x of [-56, 54]) pennant(pen, s, at, x, t);
-    cloud(g, s, t, false);
+    bank(g, s, FAR, t, true);
+    for (const mast of MASTS) rig(pen, ship, at, mast, down, t, plain);
+    hull(pen, ship, at, plain);
+    if (!plain) for (const mast of MASTS) pennant(pen, ship, at, mast, t);
+    bank(g, s, NEAR, t, false);
+    // The hull's shade on the cloud it floats in.
+    softPool(
+      g,
+      s,
+      { x: 0, y: WATERLINE + 1, w: 150 * up, flat: flat * 0.16 },
+      SHADOW,
+      0.42 * up,
+      plain ? 3 : 6,
+    );
   },
 };
-void roundOff; void curveAt;
