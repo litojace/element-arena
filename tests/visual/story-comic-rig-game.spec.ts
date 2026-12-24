@@ -7,6 +7,7 @@ import type {
   ComicPanel,
 } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 
 // The comic's rig game (comic-rig-game.ts) on its own, with no comic open.
 const SRC = new URL("../../apps/client/src/story/comic/", import.meta.url)
@@ -59,7 +60,7 @@ async function bootRigs(page: Page, comic: Comic) {
 // picture may reach its cell's edge: neither the one that spills nor the one
 // it lands on. And each is painted from as many pixels as it fills where it
 // stands biggest (painted-size.ts), or it is blurred there.
-for (const comic of COMICS)
+for (const comic of [...COMICS, ...FINALE_COMICS])
   test(`every figure of ${comic.id} fits its cell, sharp`, async ({ page }) => {
     await bootRigs(page, comic);
     const reaching = await page.evaluate(async (src) => {

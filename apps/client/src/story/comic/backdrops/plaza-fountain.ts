@@ -6,8 +6,31 @@
  */
 import type { PictureProp } from "../comic-types";
 import { FRAME } from "../scenery/vale-frame";
-import type { Backdrop } from "./backdrop";
+import type { Backdrop, Floor, FloorThing } from "./backdrop";
 import { LOW_LEFT } from "./ground-lights";
+
+/** The square (scenery/paint/plaza-view.ts): the houses stand at its end. */
+const square = (...things: FloorThing[]): Floor => ({
+  eye: 44,
+  wall: 28,
+  things: [
+    { what: "the fountain", from: 1430, to: 2170, foot: 8.5 },
+    ...things,
+  ],
+});
+const GATE_FLOOR = square(
+  { what: "the gate", from: 470, to: 560, foot: 13 },
+  { what: "the gate", from: 838, to: 928, foot: 13 },
+);
+
+/** The Plaza from just inside its gate. */
+const BY_THE_GATE = {
+  far: [{ picture: "fountain-sky" }],
+  mid: [
+    { picture: "fountain-square" },
+    { picture: "plaza-gate", box: { x: 440, y: 212, w: 620, h: 600 } },
+  ],
+} satisfies Backdrop["layers"];
 
 export const PLAZA_BACKDROPS = {
   "plaza-fountain": {
@@ -16,13 +39,64 @@ export const PLAZA_BACKDROPS = {
       mid: [{ picture: "fountain-square" }],
     },
     ground: "painted",
+    floor: square(),
+    light: "dusk",
+    shadows: LOW_LEFT,
+  },
+  /** Where the newcomer comes in; and the same, fading to a cream page. */
+  "plaza-gate": {
+    layers: BY_THE_GATE,
+    ground: "painted",
+    floor: GATE_FLOOR,
+    light: "dusk",
+    shadows: LOW_LEFT,
+  },
+  "plaza-gate-to-cream": {
+    layers: {
+      ...BY_THE_GATE,
+      near: [{ picture: "cream", at: 200, over: 1500 }],
+    },
+    ground: "painted",
+    floor: GATE_FLOOR,
+    shadows: LOW_LEFT,
+  },
+  /** The evening after the finale: a pond by the houses, and a slide of ice
+   *  from the roofs into it. */
+  "plaza-that-evening": {
+    layers: {
+      far: [{ picture: "fountain-sky" }],
+      mid: [
+        { picture: "fountain-square" },
+        { picture: "plaza-pond", box: { x: 2640, y: 640, w: 520, h: 150 } },
+        {
+          picture: "plaza-ice-slide",
+          box: { x: 2530, y: 318, w: 490, h: 478 },
+        },
+      ],
+    },
+    ground: "painted",
+    // (Round: its far rim is lower at the ends.)
+    floor: square(
+      { what: "the pond", from: 2700, to: 3040, foot: 13, top: 27 },
+      { what: "the pond's end", from: 2600, to: 2700, foot: 15, top: 25.5 },
+      { what: "the pond's end", from: 3040, to: 3140, foot: 15, top: 25.5 },
+    ),
     light: "dusk",
     shadows: LOW_LEFT,
   },
 } satisfies Record<string, Backdrop>;
 
 /** A jet's water: its Keeper's colour (scenery/paint/plaza.ts), or plain. */
-export type JetColour = "amber" | "teal" | "violet" | "lilac" | "plain";
+export type JetColour =
+  | "amber"
+  | "teal"
+  | "violet"
+  | "lilac"
+  | "yellow"
+  | "orange"
+  | "spark"
+  | "green"
+  | "plain";
 
 /** The pool's middle and the box its tiers stand in, in the painting's units. */
 const POOL = { x: 1800, y: 692, rx: 332, ry: 54 } as const;

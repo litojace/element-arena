@@ -353,7 +353,10 @@ export function bubbleProblems(page: Page) {
               tip.y < panel.clientHeight
             )
               problem("has a tail that stops short of the panel's edge");
-            if (!b.name) problem("speaks from outside with no name");
+            // Joined bubbles share the name over the first of them.
+            let first = i;
+            while (first > 0 && drawn[first].follows) first--;
+            if (!drawn[first].name) problem("speaks from outside with no name");
             continue;
           }
           const crossed = drawn.find(

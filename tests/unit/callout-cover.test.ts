@@ -29,5 +29,8 @@ describe("a plate and the raid's callout", () => {
     expect(plateOpacity(false, false)).toBe("0.4");
     expect(plateOpacity(true, true)).toBe("0.25");
     expect(plateOpacity(false, true)).toBe("0.25");
+    // Thinned by a story's words over the court, in hundredths.
+    expect(plateOpacity(true, false, 1 / 3)).toBe("0.33");
+    expect(plateOpacity(false, false, 0.5)).toBe("0.2");
   });
 });

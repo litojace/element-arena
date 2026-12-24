@@ -309,6 +309,50 @@ fade on as the panel plays; `slipped: 0.5` has them halfway down the nose,
 A champion seen from behind shows the ends of its arms at the edges of its
 head; a pet shows none. A Keeper's guest rig that wears a pair answers
 `glassesOn()`.
+## Where the cast stands
+
+Feet in one row share one line; a row behind is at least 4 % higher, and
+smaller. Whoever's feet are lower is nearer, and comes later in `actors`, so
+it is drawn on top. Nobody stands inside a thing.
+`tests/visual/comic-feet.ts` measures it on every page the comics' test reads.
+
+- **`floor`** on a backdrop is its perspective, read off its picture once:
+  the eye line (`eye`), where the floor ends (`wall`) and what stands on it
+  (`things`: from, to, `foot`). A low thing (a nest, a root lying on the
+  floor) also says how high it reaches, `top`: feet above that are behind it.
+- **`on`** says what somebody is up on ("the step", "the air") when their
+  feet are meant to be off their row's line.
+- **A crowd keeps its rows in one file** the pages share
+  (`chapters/hall-rows.ts`), so a cut from one page to the next moves nobody.
+- **`layer: "mid"`** puts somebody in the scenery's own percent: they stay on
+  their stone at every panel shape. Without it a spot is in percent of the
+  panel, and the scenery behind it shifts from a phone to a desktop.
+
+## More of what a figure can do
+
+| Field                | What it does                                                              |
+| -------------------- | ------------------------------------------------------------------------- |
+| `asleep`             | eyes closed on its feet, or nodding off from `at` on                      |
+| `legs`, `begins`     | goes about the panel, in real time; the last leg ends at its `spot`       |
+| `into`               | goes down a hole: nothing of it shows under the near lip                  |
+| `looms`              | a crowd as tall as it looks to someone small, then its own size           |
+| `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does |
+| `leaves.inStills`    | its going shows on Low graphics too, where the cast are stills            |
+| `silhouette`, `haze` | only its shape, with that much night air before it                        |
+
+A backdrop's `lamp` is the one light of a dark place, drawn live over everybody
+(`panel-lamp.ts`); its `glow` is how much of its warmth falls on them (all of it
+turns a dark coat beside it grey). A picture prop with a `layer` belongs to the
+scenery like somebody of a layer, and
+`runs` makes it running water: a second picture fading in and out over it.
+
+A touch out of a fight has two times: `touch.at`, the knock, and `rings.at`,
+where the note, its name and the first ring start on one frame. A comic
+opening out of that fight (`carried`) opens on the second (`opensAt`,
+`comic-timing.ts`).
+
+**`heading`** on a panel letters a title in its middle, large, from `at` on: the
+story's own name on its last page.
 
 ## Things in a panel
 
@@ -538,13 +582,19 @@ before a bubble needs its place, and `tinted` gives it the scene's element
 colour. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
 
+Their ink edge is an SVG outline under each line (`story/lettering.ts`,
+`--edge` for its width), round at every corner: a text stroke's corners are
+mitred, and Chromium has no other join for HTML words, so a Vietnamese mark
+grew spikes. The words over a story's fight (`story-word.ts`) use it too.
+
 ## Quick to open
 
 A comic paints its whole cast before its first page shows, so a big crowd
 is what makes one slow. Measured on 23 Dec 2026 in one headless Chromium at
-844 × 390, from `open` to the first page, the finale's evening took 15.8 s
-and chapter 1's opening 1.2 s. Four things keep it short, and
-a chapter gets them for free:
+844 × 390, from `open` to the first page: the finale's evening, everybody and
+all the Keepers, took 15.8 s and takes 2.8 (1.8 when opened again); chapter
+1's plan A 2.8 and 0.9. Four things keep it short, and a chapter gets them
+for free:
 
 - **Parts are drawn many to an SVG** (`animation/part-sheet.ts`). Every SVG
   image a page holds is a small document, and Chromium looks after each of
@@ -557,7 +607,6 @@ a chapter gets them for free:
   `story-comic-rig-game.spec.ts` checks that none is blurred.
 - **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
   found on a half-size copy of its cell, and measured only about there.
-
 - **The Keepers come painted** (`story/keeper-art/`). Their raids paint them
   in code behind the loading screen: about 2.5 s for all of them. A script
   runs that same painting once and saves it, every pixel kept, so the comics

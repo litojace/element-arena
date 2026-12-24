@@ -36,6 +36,11 @@ export interface PanelSpot {
   /** Height, of the panel's height. */
   height: number;
   /**
+   * Moved right by this share of its own height: two who touch keep
+   * touching in a panel of any shape (`x` is a share of its width).
+   */
+  aside?: number;
+  /**
    * How wide it is drawn, in percent of the panel's width, if not as wide
    * as its picture's shape makes it: a thing held between two figures
    * reaches both at every panel shape (the Storm Twins' ribbon).
@@ -74,6 +79,8 @@ export interface ActorLeg {
   /** Where it gets to, from its spot, in percent of the panel (`up`: off
    *  the ground, its shadow staying on it). */
   to: { x?: number; up?: number };
+  /** On the back of someone who walks: at their pace, in its own pose. */
+  rides?: true;
   /** How it goes; none: in the pose it holds (it floats, it slides). */
   gait?: "walk" | "run";
   /** How high it leaps on the way, in percent of the panel. */
@@ -93,6 +100,12 @@ export interface ThingInHand {
   tilt?: number;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** Grown on it: drawn only where the figure is. For a figure drawn as one
+   *  (an Echo, one that comes or leaves), or it would cling to others too. */
+  clings?: boolean;
+  /** It grows out of its left foot as its figure changes (ComicActor.changes):
+   *  a leaf that opens. */
+  grows?: true;
   /**
    * It is handed over in the panel: in its hands only from, or until, this
    * many ms (none: all along). A still shows whose it is in the end.
@@ -130,7 +143,7 @@ export type NoShadow =
   | "all light";
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */
-export type SceneryLayer = Extract<LayerName, "mid" | "near">;
+export type SceneryLayer = LayerName;
 
 export interface ComicActor {
   who: ComicCast;
@@ -150,6 +163,15 @@ export interface ComicActor {
    * skin may hold anything).
    */
   emptyHands?: true;
+  /** Its yuzu is somebody else's for now: Sunbara's head, bare. */
+  bareHead?: true;
+  /** In an old picture's colours: somebody of a layer, long ago. */
+  faded?: true;
+  /** Only its shape, dark: a shadow on a wall that moves by itself, or with
+   *  `haze` a crowd in the night (somebody of a layer). */
+  silhouette?: boolean;
+  /** How much night air lies before a silhouette: 0 (dark, little) to 1. */
+  haze?: number;
   /**
    * A stripe burned across the yuzu on its head (cast/singed-yuzu.ts):
    * Sunbara in its own look, after a prism lance went by.
@@ -177,7 +199,8 @@ export interface ComicActor {
   spot: PanelSpot;
   /**
    * Asleep on its feet, its eyes closed; nodding off in the panel, from `at`
-   * ms on. Champions and pets (cast/closed-eyes.ts).
+   * ms on. Champions and pets (cast/closed-eyes.ts), and
+   * Fawnfare.
    */
   asleep?: true | { at: number };
   /**
@@ -228,9 +251,10 @@ export interface ComicActor {
   /**
    * What grows on its head leans `lean` radians (over 0: to the viewer's
    * right), and tugs further that way at each of `tugs` ms (Pangrove's
-   * sprout, pointing). Champions only.
+   * sprout, pointing). Champions only. `bent`: over double, pointing
+   * straight down (Pangrove's, seen from the front).
    */
-  crest?: { lean: number; tugs?: number[] };
+  crest?: { lean: number; tugs?: number[]; bent?: true };
   /**
    * It holds out what is in its near paw: that arm swings `by` radians from
    * `at` ms on, and back by `until`; without one it stays out, in the still
@@ -283,6 +307,25 @@ export interface ComicActor {
    */
   dashOff?: { at: number; ms: number; to: number };
   /**
+   * It holds its move all through the panel (a headbutt that landed)
+   * instead of playing it once. Only guests with one to hold.
+   */
+  stays?: boolean;
+  /** Leaning, in degrees (its head to the right: over 0), as it stands. */
+  lean?: number;
+  /**
+   * It stands upright until `at`, then leans over `ms`, giving way round
+   * the height `about` of its own (0 its feet, 1 its top): where another
+   * touches it (comic-touch.ts fills it in).
+   */
+  leans?: { at: number; ms: number; about?: number };
+  /**
+   * It changes into its next look, from `at` on over `ms` (Fawnfare's coat,
+   * newborn to tuned). The still shows it changed. Only guests with one, and
+   * somebody whose thing grows (ThingInHand.grows).
+   */
+  changes?: { at: number; ms: number };
+  /**
    * A lamp behind it, `lamp` percent across the panel: the figure throws its
    * own shape along the ground, away from it (cast-shadow.ts). Only for one
    * that stays where it stands.
@@ -307,18 +350,46 @@ export interface ComicActor {
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
   /**
+   * It goes down into the ground there: from `at` ms on (0), what of it is
+   * lower than `bottom` (percent of the panel, the hole's near lip) isn't
+   * seen. The still is cut there too.
+   */
+  into?: { bottom: number; at?: number };
+  /**
+   * Somebody of a layer, `from` times its size (about a point of the layer's
+   * picture, percent) until `at`, then down to its own over `ms`: how tall a
+   * crowd looks to someone small and scared. Still: at its size.
+   */
+  looms?: {
+    from: number;
+    about: { x: number; y: number };
+    at: number;
+    ms: number;
+  };
+  /**
    * Turned over by this many degrees about its own middle, as one figure,
    * whatever it does: washed up on its head, or (180) its own reflection.
    */
   turned?: number;
-  /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
-  comes?: { at: number; ms: number };
   /**
-   * `inStills`: a line speaks of it while it is there, so on Low graphics,
-   * where the cast are stills, its still is there too until it leaves. Only
-   * for one that stands at its spot till then.
+   * It fades in, or away, at `at` for `ms`. A still has it if it stays: the
+   * page fades out with its stills, where one who had gone would be back.
    */
-  leaves?: { at: number; ms: number; inStills?: boolean };
+  comes?: { at: number; ms: number };
+  leaves?: {
+    at: number;
+    ms: number;
+    /** Of a layer: its going is the story, so it plays with Reduce motion
+     *  too (PictureTiming.always). */
+    always?: true;
+    /**
+     * A line speaks of it while it is there, so on Low graphics, where the
+     * cast are stills, its still is there too until it leaves. For one that
+     * stands at its spot till then; one that runs off first says when its
+     * still goes, before it would be seen standing where it no longer is.
+     */
+    inStills?: true | { at: number; ms: number };
+  };
   /**
    * An Echo: see-through, as one figure, in the violet it has in a fight
    * (figure-wash.ts). "dense": less see-through, before a wall whose lines
@@ -330,8 +401,6 @@ export interface ComicActor {
    * see-through, in its own colours.
    */
   copy?: boolean;
-  /** Only its shape, dark: a shadow on a wall that moves by itself. */
-  silhouette?: boolean;
   /** Without its skin's smoke and sparks: on a white page they read as dirt. */
   noEffects?: boolean;
 }
@@ -387,6 +456,7 @@ export interface ComicBubble {
  * or `{ line }` for the few written in each (a sung note's name, a sign).
  * A long one breaks where its line has a "\n", centred.
  */
+export type SoundSize = "loud" | "soft" | "sung";
 export interface ComicSound {
   text: string | { line: MessageKey };
   /** Left and bottom, percent of the panel. */
@@ -394,8 +464,14 @@ export interface ComicSound {
   bottom: number;
   /** Degrees. */
   tilt: number;
-  /** "soft" for a snore or a hum, "loud" for a crash. */
-  size: "loud" | "soft";
+  /**
+   * "soft" for a snore or a hum, "loud" for a crash. "sung" is the eighth
+   * note's alone: the largest, green, landing slowly and long to fade.
+   */
+  size: SoundSize;
+  /** A sung note's name, by its place on the scale (0 is DO): it takes its
+   *  Keeper's colour (octave/note-colours.ts). */
+  note?: number;
   /** When it lands, ms from the panel's start. */
   at?: number;
   /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
@@ -405,13 +481,15 @@ export interface ComicSound {
   drift?: boolean | "down";
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
+  /** At `until` it only dims, and trembles there: a word that never finishes. */
+  lingers?: boolean;
+  /** The room already lettered it when the comic opens out of a fight. */
+  carried?: boolean;
   /**
    * It belongs to the scenery: placed in percent of this layer's picture
    * (its first one), so it stays by whoever sleeps there at every size.
    */
   layer?: SceneryLayer;
-  /** At `until` it only dims, and trembles there: a word that never finishes. */
-  lingers?: boolean;
 }
 
 interface PropPlace {
@@ -422,6 +500,16 @@ interface PropPlace {
   /** It floats: it rises and sinks slowly by a set part of the panel, so whoever sits on it, afloat too, keeps their seat. */
   afloat?: boolean;
 }
+
+export type PanelCueData = {
+  at: number;
+  cue: ComicCue;
+  volume?: number;
+  /** The sound of something on its way: silent when nothing moves. */
+  ofMotion?: true;
+  /** The room already plays it when the comic opens out of a fight. */
+  carried?: boolean;
+} & CueTuning;
 
 /** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
 export interface RockProp extends PropPlace {
@@ -436,15 +524,20 @@ export interface PictureProp extends PropPlace, PictureTiming {
   /** Part of the scenery, its spot in that layer's picture (ComicActor.layer). */
   layer?: SceneryLayer;
   /**
+   * Water, running: a second picture in the same box that fades in and out
+   * over it. `beat`: where in its rhythm it starts, ms, so no two agree.
+   */
+  runs?: { picture: string; beat: number; breathes?: boolean };
+  /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, pebbles hop on ground that
    * hums, a column tips over to its `tilt`, a sleeper stirs, a sleep bubble
    * at a nose swells and shrinks with its breath, a tram arrives from the
-   * right, a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade
-   * out, a far light brightens and stays, a jet of water dips low and rises again,
-   * falling water thins out and runs again, a pencil writes by itself
-   * (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
+   * right, a whirl lying flat turns, a lost dream sinks (and one pops),
+   * sparks fade out, a far light brightens and stays, a jet of water dips
+   * low and rises again, falling water thins out and runs again, a pencil
+   * writes by itself (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
    * its own widths and heights from where it lies, `via` the trunk (or paw)
    * that takes it.
    */
@@ -474,11 +567,6 @@ export interface PictureProp extends PropPlace, PictureTiming {
     /** For "falter": how much of it is left at its faintest (0.12). */
     low?: number;
   };
-  /**
-   * Water, running: a second picture in the same box that fades in and out
-   * over it. `beat`: where in its rhythm it starts, ms, so no two agree.
-   */
-  runs?: { picture: string; beat: number; breathes?: boolean };
   /**
    * What is struck in it gives way at each of `at` ms, and comes back: this
    * picture, in the same box, lies over the prop and goes for a moment
@@ -533,9 +621,9 @@ export interface ComicPanel {
   element?: string;
   /**
    * The camera's slow move while the panel plays: from one shot to another
-   * over `ms` (a push in, a drift). The farther layers of the backdrop move
-   * less (parallax). It holds its first shot until `at`. Still with Reduce
-   * motion.
+   * over `ms` (a push in, a drift), from `at` ms on (0: at once); it holds
+   * its first shot until then. The farther layers of the backdrop move less
+   * (parallax). Still with Reduce motion.
    */
   camera?: { from: CameraShot; to: CameraShot; ms: number; at?: number };
   /**
@@ -557,18 +645,44 @@ export interface ComicPanel {
    * something on its way (oars), silent when Reduce motion shows it there
    * already. The screen adds a swish as it comes in and a pop per bubble.
    */
-  cues?: ({
-    at: number;
-    cue: ComicCue;
-    volume?: number;
-    ofMotion?: true;
-  } & CueTuning)[];
+  cues?: PanelCueData[];
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of
    * dirt); without it the near layer stays where it is.
    */
   shake?: { at: number; strength: "light" | "strong"; fly?: boolean };
+  /**
+   * Rings going out from a point (percent of the panel, up from its
+   * bottom), one in each Keeper's colour, then coming back as one,
+   * green; the panel's frame turns the same green (story-last-note.css).
+   * The first goes out at `at` ms, as the note sounds: a panel that opens
+   * out of its fight, where the note began, opens there.
+   */
+  rings?: { x: number; bottom: number; at: number };
+  /**
+   * Two of its cast touch: `from`, facing left, reaches `on`, facing right,
+   * `deep` into its outline (percent of the panel's height), with the part
+   * of itself between two heights (`reach`, shares of its own: its brow).
+   * Both name the same `spot.x`: they meet there, measured from how each is
+   * painted (comic-touch.ts), so no champion's shape needs a number here.
+   * They meet at `at` ms: what comes before is the way there, which a panel
+   * that holds still, or opens out of its fight, leaves out
+   * (comic-timing.ts opensAt).
+   */
+  touch?: {
+    at?: number;
+    from: ComicCast;
+    on: ComicCast;
+    deep: number;
+    reach: readonly [number, number];
+  };
+  /**
+   * How brightly the one light of a dark place burns (Backdrop.lamp), from
+   * 0, gone out, to 1; it fades to `to`, from `at` on over `ms`. The still
+   * shows the last.
+   */
+  lamp?: { from: number; to?: number; at?: number; ms?: number };
   /** From `at` ms on a dream closes over the eye: its glass, all round the frame. */
   engulf?: { at: number };
   /** Its share of the page's width (CSS fr). */
@@ -586,6 +700,8 @@ export interface ComicPanel {
    * then (comic-caption.ts, next-chapter.ts).
    */
   nextChapter?: number;
+  /** A title in the panel's middle, large: what the whole story was. */
+  heading?: { line: MessageKey; at: number };
   /**
    * Its words keep to the right of this, percent of the panel: past
    * something they couldn't be read on (a striped balloon).

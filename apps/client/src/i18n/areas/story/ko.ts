@@ -8,6 +8,7 @@ import c5 from "./c5-ko";
 import c6 from "./c6-ko";
 import c7 from "./c7-ko";
 import type { story } from "./en";
+import finale from "./finale-ko";
 
 const lines: Lines<typeof story> = {
   ...c1,
@@ -17,6 +18,7 @@ const lines: Lines<typeof story> = {
   ...c5,
   ...c6,
   ...c7,
+  ...finale,
 
   "story.comic.label": "스토리",
   "story.comic.skip": "건너뛰기",
@@ -53,6 +55,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "궁극기가 네 배 빨리 차요.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
+  "story.result.kickerFinale": "스토리 · {finale} · {stage}",
   "story.stage.main": "스테이지 {n}",
   "story.stage.side": "서브 스테이지 {n}",
   "story.stage.encore": "{stage} · 앙코르",
@@ -127,6 +130,9 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "서로 다른 속성으로 {n}라운드 승리",
   "story.goal.escortAbove.mortar": "절구 체력을 끝까지 {pct}% 넘게 지키기",
   "story.goal.escortAbove.fawnfare": "그 아이 체력을 끝까지 {pct}% 넘게 지키기",
+  "story.goal.noNoteMissed": "음을 하나도 놓치지 않기",
+  "story.goal.bumpBack": "박치기를 받으면 0.5초 안에 되받아 주기",
+  "story.goal.landsUnder": "{s}초 안에 박치기 맞아 주기",
   "story.goal.championOf": "{names}(으)로 승리",
 };
 export default lines;

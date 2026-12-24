@@ -27,10 +27,18 @@ export interface ScenePiece extends PictureTiming {
    */
   anchor?: "centre" | "top" | "left" | "flock";
   /**
+   * Which part of a wide picture a panel narrower than it shows: 0 its left
+   * end, 100 its right, 50 (the default) its middle. One picture serves
+   * several shots of a place.
+   */
+  across?: number;
+  /**
    * Clouds drift, birds glide across, a near tuft sways, crystals' light
    * rises and falls, firelight dips and burns up again (story-scenery.css).
    */
   motion?: "drift" | "glide" | "sway" | "breathe" | "burn";
+  /** What a dark place's light throws: as strong as it burns (story-lamp.css). */
+  lamplit?: true;
   /**
    * It is a bell, rung at `at` ms: it swings from its hook, `hook` in
    * percent of the picture.
@@ -59,10 +67,12 @@ export interface SceneBox {
 /**
  * The light a place stands in, if not plain day: laid thinly over its cast
  * too, so a figure is lit as its scene is (story-scenery.css). "moon": the
- * scene is painted at night already, so only its cast is dimmed. In "dusk",
- * "dim", "night" and "moon" a caption is cream, not ink.
+ * scene is painted at night already, so only its cast is dimmed. "lanterns":
+ * so is this one, with lamps in it at the left, which light its cast from
+ * that side (cast-light.ts). In all but "late" a caption is cream, not ink.
  */
-export type SceneLight = "late" | "dusk" | "dim" | "night" | "moon";
+export type SceneLight =
+  "late" | "dusk" | "dim" | "night" | "moon" | "lanterns";
 
 /**
  * A place's perspective, read off its picture before anyone is placed in it
@@ -90,6 +100,9 @@ export interface FloorThing {
   to: number;
   /** Where it meets the floor: whoever stands before it has its feet lower. */
   foot: number;
+  /** How high it reaches, if it is low: whoever's feet are above that is
+   *  behind it (a nest, a root lying on the floor). */
+  top?: number;
 }
 
 /** A place on the floor: `x` in the frame's units, `up` in percent of the
@@ -145,6 +158,25 @@ export interface Backdrop {
   groundEnds?: GroundEnds;
   /** Its shadows. None: no light has a side, and they lie round the feet. */
   shadows?: GroundLight;
+  /**
+   * A dark place with one light in it, drawn live over everybody (never
+   * painted in; panel-lamp.ts): where it stands, in percent of its middle
+   * picture (4:1, placed as that picture is). How bright it is, each panel
+   * says (ComicPanel.lamp); full when it doesn't. `carried`: somebody's own
+   * flame, so only what it lights is drawn. `behind`: it is behind them all
+   * and in the pictures, so only the dark without it is drawn. `comes`: its
+   * glow is there from the start, the light itself fades in then. `glow`:
+   * how much of its glow falls on the cast (0 to 1), all of it if not said:
+   * less where somebody stands right in it and would be bleached.
+   */
+  lamp?: {
+    x: number;
+    bottom: number;
+    carried?: true;
+    behind?: true;
+    comes?: { at: number; over: number };
+    glow?: number;
+  };
   /** Its sky is too dark for an ink caption: cream, as at night. */
   darkSky?: boolean;
 }

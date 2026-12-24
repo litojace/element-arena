@@ -250,7 +250,7 @@ for (const size of [
               const s = (window as any).__raidLayoutGame.scene.getScene(
                 "arena",
               );
-              return s.raidWorld
+              return s.raidWorld.bands
                 .filter((b: any) => b.visible)
                 .map((b: any) =>
                   [b.x, b.y, b.displayWidth, b.displayHeight]

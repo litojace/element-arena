@@ -9,6 +9,7 @@ import { HEIGHTS_SCENES } from "./heights/scenes";
 import { PROMENADE_SCENES } from "./promenade/scenes";
 import type { SceneItem } from "./scene-item";
 import { PEAKS_SCENES } from "./peaks/scenes";
+import { ROOTS_SCENES } from "./roots/scenes";
 import { SHALLOWS_SCENES } from "./shallows/scenes";
 import { VALE_SCENES } from "./vale/scenes";
 
@@ -21,4 +22,5 @@ export const SCENE_SPECS: Readonly<Record<TrailSceneId, readonly SceneItem[]>> =
     ...PROMENADE_SCENES,
     ...PEAKS_SCENES,
     ...COILWORKS_SCENES,
+    ...ROOTS_SCENES,
   };

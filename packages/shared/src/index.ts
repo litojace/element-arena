@@ -1478,12 +1478,12 @@ export interface Fighter extends Vec {
   /** The Spire's elite captain (an Echo with a boss mechanic and a bar). */
   elite?: boolean;
   /**
-   * Someone on the court who is no champion (story mode's Fawnfare, or the
-   * mortar it asks you to keep: story/escort.ts): drawn
-   * by its own art, moved by its room alone (`isAnchored`, raid.ts).
+   * Someone on the court who is no champion (story mode's Fawnfare, the
+   * mortar it asks you to keep: story/escort.ts; what the Octave has you
+   * hit: story/octave-game.ts): drawn by its own art, moved by its room alone (`isAnchored`, raid.ts).
    * `character` only names a kit it never uses.
    */
-  body?: "fawnfare" | "mortar";
+  body?: "fawnfare" | "mortar" | "octave-bubble" | "octave-fizz";
   /** Its full health, times its champion's own, when not the usual (a story foe's `health`). */
   healthScale?: number;
   /** This fighter's dash cooldown when not the usual (Spire blessings); prediction reads it too. */

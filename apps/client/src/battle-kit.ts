@@ -58,25 +58,32 @@ export { drawSunlink } from "./skill-fx-light";
 export { drawPreview, previewShape } from "./skill-preview";
 export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";
 export { fxFor } from "./fx-engine";
+export { bodiesReady, drawBody, prepareBodies } from "./story/bodies/bodies";
+export { bumpBack } from "./story/floor/bump-back";
+export {
+  drawFloor,
+  floorWaitsFor,
+  prepareFloor,
+} from "./story/floor/floor-drawings";
+export { octaveCameraKeeper, octaveSpan } from "./story/octave/octave-camera";
+export { showStoryWord } from "./story/floor/story-word";
+export { dropStoryCourt, storyCourtLoaded } from "./story/court/court-pictures";
+export { crossFade } from "./story/finale/cross-fade";
+export { lastNote } from "./story/finale/last-note";
+export { touchPoint } from "./story/finale/touch-point";
 export {
   SpireCourtRig,
-  hasSpireSummitArena,
   isSpireFloorId,
   isSpireSummitFloorId,
   nextSpireCourtView,
   paintSpireFloorId,
   prewarmSpireCourt,
   spireCourtView,
-  spireFloorId,
   spireSummitArt,
   spireSummitFloorId,
-  spireSummitFloorOf,
 } from "./spire-court-rig";
 export { spireFloorTint } from "./spire-court-art";
-export {
-  isIllustratedRaidFloor,
-  paintIllustratedRaidFloor,
-} from "./raid-arena-art";
+export { paintIllustratedRaidFloor } from "./raid-arena-art";
 export { RAID_WORLDS, WORLD, WORLD_DENSITY, paintRaidWorld } from "./world-art";
 export {
   courtBlockFrame,
@@ -102,4 +109,11 @@ export {
   GroundTextures,
   release as releasePicture,
 } from "./court-paint/ground-textures";
-export { isPaintedFloor } from "./court-paint/jobs";
+export {
+  isPaintedFloor,
+  paintJobDensity,
+  paintJobKey,
+  worldEdge,
+  floorIdOf,
+  worldRound,
+} from "./court-paint/jobs";

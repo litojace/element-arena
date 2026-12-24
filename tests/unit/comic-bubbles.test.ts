@@ -49,6 +49,7 @@ import {
 } from "../../apps/client/src/story/comic/bubbles/voices";
 import { GUESTS, isKeeper } from "../../apps/client/src/story/comic/cast";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 import type {
   Comic,
   ComicBubble,
@@ -179,6 +180,12 @@ describe("where a bubble's words break", () => {
     }
   });
 
+  // The finale's seed in Chinese, 24 Dec: 从头到 / 尾都是！
+  it("keeps a Chinese set phrase on one line", () => {
+    const line = "原来它是在跟着唱！从头到尾都是！";
+    expect(piecesOf(line, "zh-Hans").join("|")).toContain("|从头到尾");
+  });
+
   // The finale in Japanese, 23 Dec: 種が / 山を動かすとは、こういうことじゃ。
   it("may always break after a comma", () => {
     const pieces = (text: string, locale: string) =>
@@ -229,7 +236,7 @@ describe("where a bubble's words break", () => {
 
   it("never starts a Chinese or Japanese line with a closing mark", () => {
     for (const locale of ["ja", "zh-Hans"] as const)
-      for (const comic of COMICS)
+      for (const comic of [...COMICS, ...FINALE_COMICS])
         for (const b of comic.pages.flatMap((p) =>
           p.panels.flatMap((q) => q.bubbles ?? []),
         )) {
@@ -247,7 +254,7 @@ describe("where a bubble's words break", () => {
   it("keeps every letter of every line, in every language", () => {
     const bare = (s: string) => s.replace(/\s/g, "");
     for (const { id: locale } of LOCALES)
-      for (const b of COMICS.flatMap((c) =>
+      for (const b of [...COMICS, ...FINALE_COMICS].flatMap((c) =>
         c.pages.flatMap((p) => p.panels.flatMap((q) => q.bubbles ?? [])),
       )) {
         const text = MESSAGES[locale][b.line];

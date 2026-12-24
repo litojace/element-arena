@@ -3,6 +3,7 @@ import type { TrailLand } from "./land";
 import { COILWORKS_LAND } from "./coilworks/land";
 import { GARDENS_LAND } from "./gardens/land";
 import { PEAKS_LAND } from "./peaks/land";
+import { ROOTS_LAND } from "./roots/land";
 import { SHALLOWS_LAND } from "./shallows/land";
 import { HEIGHTS_LAND } from "./heights/land";
 import { PROMENADE_EVENING } from "./promenade/evening-land";
@@ -17,6 +18,7 @@ const LANDS: Readonly<Record<string, TrailLand>> = {
   c5: { ...PROMENADE_EVENING, before: PROMENADE_LAND },
   c6: PEAKS_LAND,
   c7: COILWORKS_LAND,
+  finale: ROOTS_LAND,
 };
 
 export function landOf(chapter: string): TrailLand {

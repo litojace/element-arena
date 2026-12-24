@@ -23,6 +23,7 @@ import { storyC4 } from "./c4-en";
 import { storyC5 } from "./c5-en";
 import { storyC6 } from "./c6-en";
 import { storyC7 } from "./c7-en";
+import { storyFinale } from "./finale-en";
 
 export const story = {
   ...storyC1,
@@ -34,6 +35,7 @@ export const story = {
   ...storyC5,
   ...storyC6,
   ...storyC7,
+  ...storyFinale,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",
@@ -76,6 +78,7 @@ export const story = {
 
   // A story stage's results (story/story-results.ts) and its star goals (story/story-goal-words.ts).
   "story.result.kicker": "Story · Chapter {chapter} · {stage}",
+  "story.result.kickerFinale": "Story · {finale} · {stage}",
   "story.stage.main": "Stage {n}",
   "story.stage.side": "Side stage {n}",
   "story.stage.encore": "{stage} · Encore",
@@ -152,5 +155,8 @@ export const story = {
   "story.goal.roundElements": "Win rounds as {n} different elements",
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
   "story.goal.escortAbove.fawnfare": "Keep it above {pct}% health",
+  "story.goal.noNoteMissed": "Miss no note",
+  "story.goal.bumpBack": "Bump back within half a second of its headbutt",
+  "story.goal.landsUnder": "Take its headbutt within {s} seconds",
   "story.goal.championOf": "Win as {names}",
 };

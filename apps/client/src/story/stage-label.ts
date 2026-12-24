@@ -7,6 +7,11 @@ import type {
 import { t, translated } from "../i18n";
 import { esc } from "../ui/components";
 
+/**
+ * What the one chapter without a Keeper, and so without a number, is called
+ * everywhere: on the map, its cards, its prizes, its fights and its comics.
+ */
+export const finaleLabel = () => t("story.finale.kicker");
 /** A stage's number on its trail: the map's stone and every name of it. */
 export const stageNumber = (chapter: StoryChapter, stage: StoryStage) =>
   chapter.stages
@@ -25,13 +30,17 @@ export function stageLabel(stageId: string, encore: boolean) {
   return encore ? t("story.stage.encore", { stage: name }) : name;
 }
 
-/** "Story · Chapter 1 · Stage 2": the small line over a stage's cards. */
-export const stageKicker = (stageId: string, encore: boolean) =>
-  t("story.result.kicker", {
-    chapter: storyStage(stageId)?.chapter.order ?? 1,
-    stage: stageLabel(stageId, encore),
-  });
-
+/**
+ * "Story · Chapter 1 · Stage 2": the small line over a stage's cards. The
+ * finale goes by its name.
+ */
+export function stageKicker(stageId: string, encore: boolean) {
+  const chapter = storyStage(stageId)?.chapter;
+  const stage = stageLabel(stageId, encore);
+  return chapter?.keeper === null
+    ? t("story.result.kickerFinale", { finale: finaleLabel(), stage })
+    : t("story.result.kicker", { chapter: chapter?.order ?? 1, stage });
+}
 /**
  * A briefing's first line, the same in every kind of room: "Story · Chapter
  * 1 · Stage 2 · Don't Wake the Mountain". A chapter names its stages as

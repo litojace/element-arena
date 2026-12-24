@@ -148,7 +148,19 @@ export type TrailSceneId =
   /** The great stair up the Ring, lamps on. */
   | "ringStair"
   /** The Keepers' lair: the Conductor Ring's deck, its coils live. */
-  | "conductorRing";
+  | "conductorRing"
+  /** The road where chapter 1 began, by night. */
+  | "nightRoad"
+  /** The hunt's lamps along it, to Pangrove's hole. */
+  | "hunt"
+  /** The tunnel's end: a bed of moss between roots thick as doors. */
+  | "tunnelEnd"
+  /** The hall's paved floor, four stones standing on it. */
+  | "stones"
+  /** The same floor, open. */
+  | "openFloor"
+  /** The finale's last stop: under the Spire's foot. */
+  | "spireFoot";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -216,6 +228,12 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c7-t6": "yardGate",
   "c7-t7": "ringStair",
   "c7-t8": "conductorRing",
+  "c8.opening": "nightRoad",
+  "finale-t1": "hunt",
+  "finale-t2": "tunnelEnd",
+  "finale-t3": "stones",
+  "finale-t4": "openFloor",
+  "finale-t5": "spireFoot",
 };
 
 /** The scene a stop sits in. */

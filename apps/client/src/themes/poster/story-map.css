@@ -558,7 +558,7 @@
   font-style: normal;
 }
 :root[data-ui="poster"] .wm-chip.is-finale {
-  /* The finale's chip: no Keeper colour, a cream "?" on ink. */
+  /* The finale's chip till it is won: a cream "?" on ink, no colour. */
   color: var(--paper);
 }
 /* Locked: the same hue as its medallion's ring (one thing, one colour),
@@ -630,6 +630,11 @@
   background: var(--gold);
   color: var(--ink);
   box-shadow: 0 0 0 3px var(--k);
+}
+/* The finale's note is DO, as chapter 1's is: its own colour tells them
+   apart (story/world/stamp.ts). */
+:root[data-ui="poster"] .wm-stamp.is-got.is-finale {
+  background: var(--k);
 }
 :root[data-ui="poster"] .wm-chests,
 :root[data-ui="poster"] .wm-comics {
@@ -758,7 +763,7 @@
     flex: none;
   }
 }
-/* A small phone held sideways: seven name plates don't fit round the
+/* A small phone held sideways: eight name plates don't fit round the
    Spire, so each region has one line under its art: the chosen one its
    name (the card beside the map counts its stars), the others their
    stars. */
@@ -770,6 +775,10 @@
   :root[data-ui="poster"] .wm-region.is-picked .wm-name {
     max-width: none;
     white-space: nowrap;
+  }
+  /* The Plaza's name leaves the finale's the room beside it. */
+  :root[data-ui="poster"] .wm-mark.is-start {
+    transform: translate(-73%, -50%);
   }
 }
 /* A desktop: the same map, larger (mobile landscape is the size it is

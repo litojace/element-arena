@@ -3,6 +3,15 @@
  * (`<id>.ts`) and one line here (docs/story-comics.md). Never loaded by the
  * game: it shows the pictures.
  */
+import { ROOTS_SET } from "./roots";
+import { ROOTS_COURT_SET } from "./roots-court";
+import { ROOTS_ABOVE_SET } from "./roots-above";
+import { ROOTS_HOLLOW_SET } from "./roots-hollow";
+import { ROOTS_RIDGE_SET } from "./roots-ridge";
+import { ROOTS_SEVEN_SET } from "./roots-seven";
+import { ROOTS_THEN_SET } from "./roots-then";
+import { ROOTS_THINGS_SET } from "./roots-things";
+import { ROOTS_TUNNEL_SET } from "./roots-tunnel";
 import type { ScenerySet } from "./scene-picture";
 import { COILWORKS_SET } from "./coilworks";
 import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
@@ -62,10 +71,14 @@ import { PRISMELL_SHAPE_SET } from "./prismell-shape";
 import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
+import { FINALE_GOODBYES_SET } from "./finale-goodbyes";
 import { GATE_SET } from "./gate";
 import { HOLES_SET } from "./holes";
+import { LANDING_SET } from "./landing";
 import { PEBBLES_SET } from "./pebbles";
+import { PLAZA_EVENING_SET } from "./plaza-evening";
 import { RUBBLE_SET } from "./rubble";
+import { SEVEN_CARDS_SET } from "./seven-cards";
 import { SHUTTERS_SET } from "./shutters";
 import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
@@ -73,6 +86,7 @@ import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { TRAM_ROOF_SET } from "./tram-roof";
 import { VALE_SET } from "./vale";
+import { VALE_NIGHT_SET } from "./vale-night";
 import { WELL_SET } from "./well";
 import { ATRIUM_DOORS_SET } from "./atrium-doors";
 import { ATRIUM_FRONT_SET } from "./atrium-front";
@@ -113,6 +127,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   RING_CLIMB_SET,
   SPLIT_GUTTER_SET,
   MAP_NIGHT_SET,
+  VALE_NIGHT_SET,
   SHALLOWS_SET,
   SHALLOWS_DOCK_SET,
   SHALLOWS_WRECK_SET,
@@ -127,9 +142,18 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   COLUMNS_SET,
   CAMP_SET,
   HOLLOW_SET,
-  WELL_SET,
   HUM_SET,
+  WELL_SET,
   ARENA_SET,
+  ROOTS_SET,
+  ROOTS_COURT_SET,
+  ROOTS_TUNNEL_SET,
+  ROOTS_RIDGE_SET,
+  ROOTS_ABOVE_SET,
+  ROOTS_HOLLOW_SET,
+  ROOTS_SEVEN_SET,
+  ROOTS_THEN_SET,
+  ROOTS_THINGS_SET,
   SQUARE_SET,
   PLAZA_SET,
   DOZY_HEIGHTS_SET,
@@ -162,9 +186,13 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   CROWD_SET,
   DUSK_WELL_SET,
   GATE_SET,
+  FINALE_GOODBYES_SET,
   HOLES_SET,
+  LANDING_SET,
   PEBBLES_SET,
+  PLAZA_EVENING_SET,
   RUBBLE_SET,
+  SEVEN_CARDS_SET,
   SHUTTERS_SET,
   SPIRE_VIEW_SET,
   ATRIUM_DOORS_SET,

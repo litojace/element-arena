@@ -37,8 +37,11 @@ export function sceneFighters(s: Snapshot) {
 /** A fighter whose rig the battle draws. */
 export type LookedFighter = Pick<
   Fighter,
-  "id" | "character" | "championLooks" | "raidBoss"
+  "id" | "character" | "championLooks" | "raidBoss" | "body"
 >;
+/** A champion's own rig, pet and ground: not a boss, nor a story's body. */
+export const drawnAsChampion = (p: Pick<Fighter, "raidBoss" | "body">) =>
+  !p.raidBoss && !p.body;
 /** The Shop skin a fighter's rig wears (as its pose does), or none. */
 export function lookOf(p: Pick<Fighter, "character" | "championLooks">) {
   return p.championLooks?.[p.character] ?? null;
@@ -47,12 +50,13 @@ export function lookOf(p: Pick<Fighter, "character" | "championLooks">) {
  * The looks a battle draws: sceneFighters, each in its skin. Not a raid
  * boss's seat: the boss is drawn from its own art (a seat on "terradon",
  * apps/server/src/raid.ts), and its rig was 68 textures, 4.2 MB, in every
- * raid that nothing showed (26 Nov 2026).
+ * raid that nothing showed (26 Nov 2026). Nor a story's body that isn't a
+ * champion (story/bodies/).
  */
 export function sceneLooks(s: Snapshot): FighterLook[] {
   return [
     ...s.players
-      .filter((p) => !p.raidBoss)
+      .filter(drawnAsChampion)
       .map((p) => ({ character: p.character, look: lookOf(p) })),
     // A Spire climb's Echoes appear mid-fight, in the champion's own look.
     ...(s.raid?.spire?.roster ?? []).map((character) => ({

@@ -5,10 +5,11 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
+import { FAWNFARE_GUEST } from "./fawnfare";
+import { COILWORKS_RESIDENTS } from "./coilworks-residents";
 import { DRIFTDOCK } from "./driftdock";
 import { GARDENS_PEOPLE } from "./gardens-people";
 import { HEIGHTS_RESIDENTS } from "./heights-residents";
-import { COILWORKS_RESIDENTS } from "./coilworks-residents";
 import { STORM_TWINS } from "./storm-twins";
 import type { FaceSpot, Guest } from "./guest";
 import { INKPURR_GUESTS } from "./inkpurr";
@@ -27,16 +28,17 @@ export const GUESTS = {
   ...CRAGMUFF_GUEST,
   ...COILWORKS_RESIDENTS,
   ...STORM_TWINS,
+  ...FAWNFARE_GUEST,
   ...TIDELOTL_GUEST,
-  ...DRIFTDOCK,
   ...INKPURR_GUESTS,
-  ...GARDENS_PEOPLE,
-  ...HEIGHTS_RESIDENTS,
   ...SNOOZAKU_GUEST,
   ...PRISMELL_GUEST,
+  ...LUMIWICK_GUEST,
+  ...DRIFTDOCK,
+  ...GARDENS_PEOPLE,
+  ...HEIGHTS_RESIDENTS,
   ...PROMENADE_PEOPLE,
   ...VILLAGERS,
-  ...LUMIWICK_GUEST,
   ...HEARTHHOLLOW_PEOPLE,
 };
 export type GuestId = keyof typeof GUESTS;

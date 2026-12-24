@@ -33,10 +33,10 @@ import {
 } from "./world-model";
 import { worldMarkup, type WorldLeave } from "./world-map-view";
 import { comicsRead, markComicRead } from "./comics-read";
+import { chapterLabel } from "./chapter-label";
 import { chestPick } from "./chest-bar";
 import { prizePreview, prizeSource } from "./reward-view";
 import { openItemPreview, openItemPreviewNow } from "../../item-preview";
-import { t, type MessageKey } from "../../i18n";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
 import { loadTrailPictures } from "./trail/trail-pictures";
 import { chapterTurned } from "./trail/trail-turns";
@@ -312,17 +312,11 @@ export function openWorldMap(
       ),
     });
     if (!source) return;
-    const label = t("storymap.chapter", {
-      n: c.chapter.order,
-      element: t(
-        `fighters.element.${c.chapter.element.toLowerCase()}` as MessageKey,
-      ),
-    });
     openItemPreview(
       prizePreview(
         prize,
         source,
-        label,
+        chapterLabel(c.chapter),
         hooks.champion?.() ?? c.chapter.leads[0],
       ),
     );

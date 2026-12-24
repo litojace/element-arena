@@ -93,8 +93,9 @@ function plainAcross(c: Ctx, from: number, width: number) {
   });
 }
 
-function ground(c: Ctx, frame: TrailFrame) {
-  const { layout, w } = frame;
+/** The Vale's open land, `w` wide: hills and pines far off, then its plain.
+ *  The finale walks it again by night (roots/night-road.ts). */
+export function meadow(c: Ctx, w: number) {
   // Hills under the horizon, farthest first, pines on the far rises.
   spanning(c, w, () => {
     const top = hillRow(c, HY + 36, hillsOf(8, 4, 64), TRAIL_H, 4, 0.36, 6);
@@ -107,6 +108,11 @@ function ground(c: Ctx, frame: TrailFrame) {
   });
   plainAcross(c, HY + 120, w);
   spanning(c, w, () => tufts(c, HY + 120, TRAIL_H, 700, 3, 14, 0.06));
+}
+
+function ground(c: Ctx, frame: TrailFrame) {
+  const { layout, w } = frame;
+  meadow(c, w);
   const { placements } = placeScenes(frame);
   // The land darkens toward the last stop, the Keeper's lair: a warm,
   // deep shade over the plain from a stop before it to the trail's end.

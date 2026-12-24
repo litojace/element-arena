@@ -39,7 +39,7 @@ export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
 const propPicture = (p: ComicProp): string | undefined =>
   "picture" in p ? p.picture : PAINTED_ROCKS[p.rock];
 
-/** The painted props a comic's panels place. */
+/** The painted props a comic's panels place, and what runs over them. */
 export function propPicturesFor(comic: Comic): string[] {
   return comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
@@ -112,10 +112,13 @@ export function layerPieces(
       `is-${piece.anchor ?? "centre"}`,
       piece.motion ? `is-${piece.motion}` : "",
       piece.box ? "is-boxed" : "",
+      piece.lamplit ? "is-lamplit" : "",
       piece.rung ? "is-ringing" : "",
     ]
       .filter(Boolean)
       .join(" ");
+    if (piece.across !== undefined)
+      img.style.setProperty("--across", `${piece.across}%`);
     img.dataset.picture = piece.picture;
     if (piece.front) img.dataset.front = "";
     if (piece.box) Object.assign(img.style, boxStyle(piece.box));
@@ -142,6 +145,11 @@ export function fillLayer(slot: HTMLElement | null, pieces: HTMLElement[]) {
   const ground = first instanceof HTMLImageElement ? first : undefined;
   if (figures && ground) {
     figures.style.aspectRatio = `${ground.naturalWidth} / ${ground.naturalHeight}`;
+    // Shown as far across as its picture is.
+    figures.style.setProperty(
+      "--across",
+      ground.style.getPropertyValue("--across"),
+    );
     figures.classList.add(
       "sc-scene",
       ...ground.className

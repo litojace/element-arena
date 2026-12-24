@@ -11,8 +11,10 @@ export const CLIENT_DIR = fileURLToPath(
 );
 export const PAINTED_DIR = `${CLIENT_DIR}story/keeper-art/painted/`;
 
-/** The files Keeper `id` is painted from: its rig's and its own drawings. */
-export const inputFiles = (id, rig) =>
-  paintedFrom([`${SRC}${rig}.ts`], { follow: [`${SRC}boss-${id}`] });
-export const inputsHash = (id, rig) => hashOf(inputFiles(id, rig));
+/** The files a Keeper's `rig` paints with: itself and the Keeper's drawings. */
+export const inputFiles = (rig) =>
+  paintedFrom([`${SRC}${rig}.ts`], {
+    follow: [`${SRC}${rig.replace(/-rig$/, "")}`],
+  });
+export const inputsHash = (rig) => hashOf(inputFiles(rig));
 export const inputsNote = (id) => `${PAINTED_DIR}${id}.inputs.json`;

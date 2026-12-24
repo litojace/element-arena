@@ -33,7 +33,7 @@ async function picture(name: string) {
  * Have `id`'s art ready for its rig to take. If its picture can't be had,
  * the rig paints it in code, as in a raid.
  */
-async function holdKeeperArt(id: KeeperArtId) {
+export async function holdKeeperArt(id: KeeperArtId) {
   const { key } = KEEPER_ART[id];
   if (prepaintedKeys().includes(key)) return;
   try {

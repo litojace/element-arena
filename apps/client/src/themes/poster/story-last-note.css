@@ -1,0 +1,176 @@
+/* The finale's last note: the light that opens where the two touch
+   (story/finale/touch-light.ts), and its panel's rings, green frame and
+   lettering (story/comic/comic-panel.ts). */
+:root[data-ui="poster"] .touch-light {
+  position: fixed;
+  inset: 0;
+  /* Over the comic's page (story.css), which goes up under it. */
+  z-index: 1002;
+  overflow: hidden;
+  will-change: opacity;
+}
+:root[data-ui="poster"] .touch-light > i {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--paper) 0 45%,
+    color-mix(in oklab, var(--el-nature) 30%, var(--paper)) var(--solid),
+    color-mix(in oklab, var(--el-nature) 60%, transparent) 86%,
+    transparent
+  );
+  will-change: transform, opacity;
+}
+
+/* Rays from where the two meet. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-meet {
+  background:
+    radial-gradient(circle, rgba(13, 13, 15, 0.16) 1.4px, transparent 1.9px) 0
+      0 / 8px 8px,
+    repeating-conic-gradient(
+      from -8deg at 40% 72%,
+      color-mix(in oklab, var(--el) 62%, var(--paper)) 0 11deg,
+      color-mix(in oklab, var(--el) 28%, var(--paper)) 11deg 22deg
+    );
+}
+
+/* The rings, sound going out from the touch, behind the two. */
+:root[data-ui="poster"] .story-comic .sc-rings {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+:root[data-ui="poster"] .story-comic .sc-rings > i {
+  position: absolute;
+  left: -60vw;
+  top: -60vw;
+  width: 120vw;
+  height: 120vw;
+  box-sizing: border-box;
+  border: 14px solid var(--ring);
+  border-radius: 50%;
+  opacity: 0;
+}
+:root[data-ui="poster"] .story-comic .sc-rings > i.is-one {
+  --ring: var(--el-nature);
+  border-width: 20px;
+}
+/* Still: the seven stand at their own places, only their light moving. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-rings > i {
+  transform: scale(calc(0.16 + var(--i) * 0.1));
+  animation: sc-ring-light 1500ms ease-out
+    calc(var(--rings-at) + var(--i) * 80ms) both;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-rings > i.is-one {
+  transform: scale(0.3);
+  animation: sc-ring-light 2200ms ease-in-out calc(var(--rings-at) + 1200ms)
+    both;
+}
+@keyframes sc-ring-light {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-rings
+  > i {
+  animation: sc-ring-out 1500ms cubic-bezier(0.2, 0.6, 0.4, 1)
+    calc(var(--rings-at) + var(--i) * 110ms) both;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-rings
+  > i.is-one {
+  animation: sc-ring-back 1500ms cubic-bezier(0.5, 0, 0.4, 1)
+    calc(var(--rings-at) + 1300ms) both;
+}
+@keyframes sc-ring-out {
+  from {
+    opacity: 0;
+    transform: scale(0.05);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes sc-ring-back {
+  from {
+    opacity: 0;
+    transform: scale(1);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.08);
+  }
+}
+
+/* The page's frame fills with the note's green. */
+:root[data-ui="poster"] .story-comic .sc-panel.has-rings.is-shown {
+  border-color: var(--el-nature);
+  animation: sc-frame-green 700ms ease-out var(--rings-at) both;
+}
+@keyframes sc-frame-green {
+  from {
+    border-color: var(--ink);
+  }
+}
+
+/* The eighth note's name: the largest lettering of the story, green. */
+:root[data-ui="poster"] .story-comic .sc-sound.is-sung {
+  translate: -50% 0;
+  padding: 0.12em 0.3em;
+  font-size: clamp(70px, 25vh, 250px);
+  line-height: 1.25;
+  color: var(--el-nature);
+  --edge: clamp(5px, 1.7vh, 15px);
+  filter: drop-shadow(6px 6px 0 rgba(13, 13, 15, 0.35));
+}
+/* It swells in and stays: the word the whole story was looking for. */
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  .sc-sound.is-sung.is-sung {
+  animation: sc-sung-still 400ms linear var(--at) both;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-sound.is-sung.is-sung {
+  animation: sc-sung 400ms cubic-bezier(0.33, 1, 0.68, 1) var(--at) both;
+}
+@keyframes sc-sung {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@keyframes sc-sung-still {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What the fight lettered already isn't said twice (ComicSound.carried). */
+:root[data-ui="poster"] .sc-panel.is-carried .sc-sound.is-in-fight {
+  display: none;
+}

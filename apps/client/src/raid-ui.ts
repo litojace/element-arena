@@ -36,9 +36,11 @@ import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { raidContributions } from "./raid-presentation";
 import { paintRaidHud, raidHudView } from "./raid-hud";
+import { paintFloorHud, showsFloorHud } from "./story/floor/floor-hud";
 import { watchCallout } from "./battle/callout-cover";
 import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
 import { storyLine } from "./story/story-lines";
+import { closeScene } from "./story/story-shot";
 import { storyLineKey } from "../../../packages/shared/src/story/lines";
 import { storyFloorCard } from "./story/story-floor-card";
 import { renderStoryResults } from "./story/story-results";
@@ -119,6 +121,11 @@ const time = (s: number) =>
 export { portraitAvatar } from "./portraits";
 /** The result whose saved progress was already fetched, per overlay. */
 const resultProgress = new WeakMap<HTMLElement, string>();
+/** The raid's own HUD, or a story floor game's in its place. */
+function paintBattleHud(hud: HTMLElement, state: Snapshot, me: Fighter) {
+  if (showsFloorHud(state)) paintFloorHud(hud, state);
+  else if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
+}
 /**
  * The boss's name over its briefing, with the run's trait ("Ancient
  * Cragmuff"). A story stage's Keeper has none, but in an Encore.
@@ -174,7 +181,12 @@ export function renderRaidUI(
   // sealed or down is told in the callout and on the court, so the HUD shows
   // the boss only.
   raidControls(state, me, request);
-  if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
+  // A scene that opens the room ("Shh") has nothing to count yet.
+  document.body.classList.toggle(
+    "story-opens",
+    closeScene(state.story) === "opening",
+  );
+  paintBattleHud(hud, state, me);
   paintRaidParty(state, me);
   const overlay = document.getElementById("arena-overlay")!;
   // Fetch saved progress once per result: the caller refreshes frame stars
@@ -429,7 +441,7 @@ export function renderRaidWatchHud(state: Snapshot) {
     hud.id = "raid-hud";
     document.getElementById("battle")!.prepend(hud);
   }
-  if (paintRaidHud(hud, raidHudView(state, nobody))) watchCallout(hud);
+  paintBattleHud(hud, state, nobody);
   paintRaidParty(state, nobody);
 }
 /**

@@ -16,11 +16,32 @@ import type { CueTuning } from "./cues/cue";
 /** One sound of a panel: when (ms), which cue, its volume, its tuning. */
 type PanelCue = [number, ComicCue, number, CueTuning?];
 
+/** How a panel sounds, besides what it plays. */
+export interface CueHow {
+  /**
+   * It opens out of the fight it belongs to, whose sound goes on, so no page
+   * turns and what already plays there isn't played again.
+   */
+  carried?: boolean;
+  /** Something in it moves (no Reduce motion). */
+  moving?: boolean;
+}
+
 /** Everything a panel plays, in order: less with nothing `moving`. */
-export function panelCues(panel: ComicPanel, moving = true): PanelCue[] {
-  const out: PanelCue[] = [[0, "turn", 1]];
-  for (const { at, cue, volume = 1, ofMotion, ...tuning } of panel.cues ?? []) {
-    if (ofMotion && !moving) continue;
+export function panelCues(
+  panel: ComicPanel,
+  { carried = false, moving = true }: CueHow = {},
+): PanelCue[] {
+  const out: PanelCue[] = carried ? [] : [[0, "turn", 1]];
+  for (const {
+    at,
+    cue,
+    volume = 1,
+    carried: playing,
+    ofMotion,
+    ...tuning
+  } of panel.cues ?? []) {
+    if ((carried && playing) || (ofMotion && !moving)) continue;
     out.push(
       Object.keys(tuning).length
         ? [at, cue, volume, tuning]
@@ -77,18 +98,24 @@ export class ComicCues {
     audio?.holdMusic(true);
   }
 
-  /** Play this panel's sounds from now (what was still to come is dropped). */
-  play(panel: ComicPanel, moving: boolean) {
+  /**
+   * Play this panel's sounds from now (what was still to come is dropped),
+   * the panel opening `from` ms into itself: what belongs before is not heard.
+   */
+  play(
+    panel: ComicPanel,
+    { from = 0, ...how }: CueHow & { from?: number } = {},
+  ) {
     this.stop();
     if (!this.audio) return;
-    for (const [at, cue, volume, tuning] of panelCues(panel, moving)) {
+    for (const [at, cue, volume, tuning] of panelCues(panel, how)) {
       const play = () =>
         this.audio?.sfx(
           comicCall(cue, volume, tuning),
           COMIC_CUES[cue].recording,
         );
-      if (at <= 0) play();
-      else this.timers.push(setTimeout(play, at));
+      if (at <= 0 || at === from) play();
+      else if (at > from) this.timers.push(setTimeout(play, at - from));
     }
   }
 

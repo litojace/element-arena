@@ -12,23 +12,28 @@
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
+import { noteTone } from "../octave/note-colours";
 import { bubblesLayer } from "./bubbles/panel-bubbles";
 import { faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
-import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
+import { timed, type PictureTiming } from "./timed-picture";
+import { alphaAt, arrivesAt, cameraOf, stillAlpha } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
   LAYER_DEPTH,
   type Backdrop,
   type LayerName,
+  type SceneLight,
 } from "./backdrops/backdrop";
+import { lightStill } from "./cast-light";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
 import { layOver, washOf } from "./figure-wash";
-import { shadeStyle, standOf } from "./figure-shade";
+import { letter } from "../lettering";
 import { blink, leaveAt } from "./panel-blink";
+import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";
 import {
   el,
   fadeStill,
@@ -38,6 +43,9 @@ import {
   setAfloat,
 } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
+import { lampNode, lampVars } from "./panel-lamp";
+import { thrownNode } from "./panel-shades";
+import { ringsNode } from "./panel-rings";
 import type {
   ComicActor,
   ComicPanel,
@@ -56,12 +64,10 @@ export interface PanelCast {
   prop?: PropPicture;
 }
 
-/** The wash its live figure has, over an actor's still. */
-function layWash(figure: HTMLCanvasElement, a: ComicActor) {
-  const wash = washOf(a);
-  const sheet = figure.getContext("2d");
-  if (wash && sheet) layOver(sheet, wash);
-}
+/** Lights that fall on the cast alone: their scenes are painted in them. */
+const LIGHTS_CAST = new Set<SceneLight>(["moon", "lanterns"]);
+/** How wide a lamp's shadow leaves the feet, in shares of the body's width. */
+const THROWN_WIDTH = 0.75;
 
 /** Its shadows on the ground: what goes under every figure (figure-shade.ts). */
 function shadows(
@@ -70,7 +76,8 @@ function shadows(
   cast: PanelCast,
   panel: ComicPanel,
 ) {
-  const { ground, shadows, groundEnds }: Backdrop = BACKDROPS[panel.backdrop];
+  const place: Backdrop = BACKDROPS[panel.backdrop];
+  const { ground, shadows, groundEnds } = place;
   const painted = cast.pose(a);
   if (!painted) return [];
   const out: HTMLElement[] = [];
@@ -78,11 +85,23 @@ function shadows(
     // (A lamp's is its own.)
     const falls = a.lamp === undefined ? shadows : undefined;
     const stand = standOf(a, panel.width);
-    const shade = el(
-      "span",
-      "sc-shade",
-      shadeStyle(painted, stand, a.floats ?? 0, { shadows: falls, groundEnds }),
-    );
+    const floats = a.floats ?? 0;
+    const thrown = !!place.lamp && !place.lamp.behind && !stand.up;
+    const shade = el("span", "sc-shade", {
+      ...shadeStyle(painted, stand, floats, { shadows: falls, groundEnds }),
+      ...(thrown && { "--cast-dark": "0" }),
+    });
+    // A dark place's one light throws its cast, as strong as it burns.
+    if (thrown)
+      shade.append(
+        thrownNode({
+          spot: a.spot,
+          feet: feetAside(painted, stand, floats),
+          wide: bodyWide(painted) * THROWN_WIDTH,
+          place,
+          inPicture: !!a.layer,
+        }),
+      );
     shade.dataset.who = a.who;
     if (stand.up) shade.dataset.on = a.on;
     if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
@@ -102,14 +121,29 @@ function shadows(
     out.push(shade);
   }
   if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
-  return out;
+  // (It lies flat, whichever way its figure leans.)
+  return a.layer ? timed({ ...timingOf(a), tilts: undefined }, out) : out;
 }
 
-function actor(a: ComicActor, index: number, cast: PanelCast) {
+/** The wash its live figure has, over an actor's still. */
+function layWash(figure: HTMLCanvasElement, a: ComicActor) {
+  const wash = washOf(a);
+  const sheet = figure.getContext("2d");
+  if (wash && sheet) layOver(sheet, wash);
+}
+
+function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const painted = cast.pose(a);
+  if (!painted) return [];
   const out: HTMLElement[] = [];
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot, a.turned);
+    const figure = placedFigure(painted, "sc-actor", a.spot, {
+      // (Whole, if its still is there only till it goes down.)
+      ground: a.leaves?.inStills ? undefined : a.into?.bottom,
+      turned: a.turned,
+    });
+    if (place.light === "lanterns" && !a.silhouette)
+      lightStill(figure, painted, a.spot);
     figure.dataset.who = a.who;
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     if (a.afloat) setAfloat(figure, a.spot);
@@ -124,15 +158,20 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
     if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
+    figure.classList.toggle("is-silhouette", !!a.silhouette);
+    figure.classList.toggle("is-faded", !!a.faded);
+    if (a.haze !== undefined) {
+      figure.classList.add("is-hazy");
+      figure.style.setProperty("--haze", String(a.haze));
+    }
     if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     // (Its picture's lowest part is its shadow, not its feet.)
     if (a.light && hasOwnShadow(a.who))
       figure.dataset.feet = String(feetShare(painted));
-    figure.style.opacity = String(alphaAt(a, Infinity));
+    figure.style.opacity = String(stillAlpha(a));
     if (a.leaves?.inStills)
       fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
-    figure.classList.toggle("is-silhouette", !!a.silhouette);
     out.push(figure);
   }
   if (a.blinkOff) out.push(blink(a.spot, a.blinkOff.at));
@@ -147,9 +186,46 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     tag.textContent = t("story.comic.you");
     out.push(tag);
   }
-  return out;
+  return a.layer ? timed(timingOf(a), out) : out;
 }
 
+/** Someone of a layer has no rig to fade or shrink it: its picture is timed. */
+const timingOf = ({
+  comes,
+  leaves,
+  looms,
+  lean = 0,
+  leans,
+  spot,
+  begins,
+  legs: [leg] = [],
+}: ComicActor): PictureTiming => ({
+  at: comes?.at,
+  until: leaves?.at,
+  over: (comes ?? leaves)?.ms,
+  always: leaves?.always,
+  grow: looms && {
+    from: { x: looms.from, y: looms.from },
+    about: looms.about,
+    at: looms.at,
+    ms: looms.ms,
+  },
+  // It comes to its spot in one go, in the pose it holds.
+  slide: begins &&
+    leg && {
+      from: { x: begins.x ?? 0, y: -(begins.up ?? 0) },
+      at: leg.at,
+      ms: leg.ms,
+      asLeg: true,
+    },
+  // (Its picture is painted upright: comic-stage.ts.)
+  tilts: leans && {
+    to: lean,
+    about: { x: spot.x, y: 100 - spot.bottom },
+    at: leans.at,
+    ms: leans.ms,
+  },
+});
 /** The scenery layer a prop is part of, if any. */
 const layerOf = (p: ComicProp) => ("picture" in p ? p.layer : undefined);
 
@@ -160,16 +236,18 @@ function sound(s: ComicSound) {
     "--tilt": `${s.tilt}deg`,
     "--at": `${s.at ?? 0}ms`,
   });
+  if (s.note !== undefined) node.style.color = noteTone(s.note);
   // A translated one may take two lines, marks over its capitals.
   if (typeof s.text !== "string") node.style.setProperty("--sound-line", "1.4");
   if (s.drift) node.classList.add("is-drift");
   node.classList.toggle("is-sinking", s.drift === "down");
   if (s.tinted) node.classList.add("is-tinted");
+  if (s.carried) node.classList.add("is-in-fight");
   if (s.until !== undefined) {
     node.classList.add(s.lingers ? "is-lingering" : "is-brief");
     node.style.setProperty("--until", `${s.until}ms`);
   }
-  node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
+  letter(node, typeof s.text === "string" ? s.text : t(s.text.line));
   node.setAttribute("aria-hidden", "true");
   return node;
 }
@@ -181,7 +259,7 @@ function castNodes(panel: ComicPanel, cast: PanelCast, layer?: LayerName) {
   );
   return [
     ...here.flatMap(([a, i]) => shadows(a, i, cast, panel)),
-    ...here.flatMap(([a, i]) => actor(a, i, cast)),
+    ...here.flatMap(([a, i]) => actor(a, i, cast, BACKDROPS[panel.backdrop])),
   ];
 }
 
@@ -213,18 +291,21 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const { ground, light, darkSky }: Backdrop = BACKDROPS[panel.backdrop];
+  const place: Backdrop = BACKDROPS[panel.backdrop];
+  const { ground, light, darkSky } = place;
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--el": panel.element && `var(--el-${panel.element})`,
     "--cam-ms": `${camera.ms}ms`,
     "--cam-at": `${camera.at ?? 0}ms`,
+    "--rings-at": panel.rings && `${panel.rings.at}ms`,
     "--cam-x0": `${camera.from.x}%`,
     "--cam-y0": `${camera.from.y}%`,
     "--cam-z0": String(camera.from.zoom),
     "--cam-x1": `${camera.to.x}%`,
     "--cam-y1": `${camera.to.y}%`,
     "--cam-z1": String(camera.to.zoom),
+    ...(place.lamp && lampVars(panel.lamp)),
   });
   figure.dataset.panel = String(index);
   figure.dataset.backdrop = panel.backdrop;
@@ -248,12 +329,20 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
+  if (panel.rings) {
+    figure.classList.add("has-rings");
+    shot.append(ringsNode(panel.rings));
+  }
   shot.append(...castNodes(panel, cast));
   if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
-  if (light && light !== "moon") shot.append(el("div", "sc-light"));
+  if (light && !LIGHTS_CAST.has(light)) shot.append(el("div", "sc-light"));
+  if (place.lamp) {
+    figure.classList.add("is-dark");
+    shot.append(lampNode(place, place.lamp));
+  }
   shake.append(shot);
   figure.append(shake);
   if (panel.engulf)
@@ -261,6 +350,14 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   // Words never shake: lettered sound, bubbles and caption sit over it.
   for (const s of panel.sounds ?? []) if (!s.layer) figure.append(sound(s));
   figure.append(...bubblesLayer(panel.bubbles));
+  if (panel.heading) {
+    const heading = el("p", "sc-finale-title", {
+      "--at": `${panel.heading.at}ms`,
+    });
+    heading.textContent = t(panel.heading.line);
+    heading.dataset.line = panel.heading.line;
+    figure.append(heading);
+  }
   const words = panelCaption(panel, (line) => t(line as MessageKey));
   if (words) {
     const caption = el("figcaption", "sc-caption", {

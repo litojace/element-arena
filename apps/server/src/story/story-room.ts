@@ -8,8 +8,8 @@
  * Built so far: duels, team fights and free-for-alls, an arcade rule on
  * the stage's court, wave and elite stages (a Spire room playing the
  * stage as its one floor, with someone to keep alive or not:
- * story-spire.ts), and a Keeper whose story phase is built
- * (story-keeper.ts).
+ * story-spire.ts), a Keeper whose story phase is built (story-keeper.ts),
+ * and a floor game (floor/).
  */
 import { BotBrain, botTitle } from "../bot.js";
 import type {
@@ -20,6 +20,7 @@ import { STORY_ALLY_TITLE } from "../../../../packages/shared/src/story/names.js
 import { storySpireFloor } from "../../../../packages/shared/src/story/spire-floor.js";
 import { StoryArcadeArena, StoryArena } from "./story-arena.js";
 import { storySpireRoom } from "./story-spire.js";
+import { FloorRoom } from "./floor/floor-room.js";
 import { RaidArena } from "../raid.js";
 import { isSpireArena } from "../spire.js";
 import { keeperBuilt, keeperRules, storyKeeperRoom } from "./story-keeper.js";
@@ -31,7 +32,7 @@ export const storyRoomBuilt = (plan: StoryRoomPlan) =>
 
 /** A story room of any kind built so far. */
 export type StoryRoom =
-  StoryArena | StoryArcadeArena | StorySpireRoom | StoryKeeperRoom;
+  StoryArena | StoryArcadeArena | StorySpireRoom | StoryKeeperRoom | FloorRoom;
 type StorySpireRoom = InstanceType<ReturnType<typeof storySpireRoom>>;
 type StoryKeeperRoom = InstanceType<ReturnType<typeof storyKeeperRoom>>;
 
@@ -58,6 +59,7 @@ export function createStoryRoom(code: string, plan: StoryRoomPlan): StoryRoom {
     arena.mutators = new Set(plan.mutators);
     return arena;
   }
+  if (plan.room === "floor" && plan.game) return new FloorRoom(code, plan.game);
   if (plan.room === "raid" && plan.boss && storyRoomBuilt(plan))
     return new (storyKeeperRoom(plan.boss))(code, plan.boss);
   throw new Error(
@@ -111,6 +113,8 @@ export function seatStory(
     arena.bots.set(id, new BotBrain(id, level, dice));
     return id;
   };
+  // A floor game seats its own cast (floor/).
+  if (plan.room === "floor") return run;
   plan.allies.forEach((a, i) =>
     run.allyIds.push(seat("ally", i, { ...a, echo: false })),
   );

@@ -27,6 +27,10 @@ export interface RigFrame {
   speed: number;
   /** Its face, or undefined for the one its move brings. */
   mood: Mood | undefined;
+  /** How far it has changed into its next look, 0 to 1. */
+  changed: number;
+  /** How far it leans, degrees (champions). */
+  lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
   /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
@@ -39,7 +43,7 @@ export interface RigFrame {
   worn?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
-  /** Its eyes closed in sleep (champions and pets). */
+  /** Its eyes closed in sleep (champions, pets, Fawnfare). */
   asleep?: boolean;
   /** Nothing flies off it at random (AnimationPose.noSparks, champions). */
   noSparks?: boolean;
@@ -94,6 +98,7 @@ export const ART_PER_RIG_UNIT = 2;
 export const FIGURE_MIDDLE = 45;
 /** An order's tilt in radians. */
 export const tiltOf = (order: PoseOrder) => ((order.tilt ?? 0) * Math.PI) / 180;
+
 export interface RigPart {
   key: string;
   painted: number;

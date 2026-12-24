@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import type { Backdrop } from "../../apps/client/src/story/comic/backdrops/backdrop";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 
-const figures = COMICS.flatMap((comic) =>
+const figures = [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
   comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
       panel.actors.map((actor) => ({

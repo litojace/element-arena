@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 import { shadowLean } from "../../apps/client/src/story/comic/cast-shadow";
 import type { ComicSound } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 
-const panels = COMICS.flatMap((comic) =>
+const panels = [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
   comic.pages.flatMap((page) =>
     page.panels.map((panel) => ({ at: `${comic.id} ${page.id}`, panel })),
   ),

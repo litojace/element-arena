@@ -1,6 +1,6 @@
 # Recorded sounds: sources and licences
 
-Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
+Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here. A struck bar, where a row names one, is the game's own, made by `scripts/sounds/struck_bar.py` with no recording in it.
 
 Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2 to 7, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
@@ -51,6 +51,11 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-tea-bell.m4a` | The harbor office's tea bell | `bell_ding2.wav`, run 1.7 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
 | `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 1 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-seven-held.m4a` | The seven Keepers' notes held while Fawnfare waits: a loop | `ghostly_humming.ogg`, 5.85–7.03 s, stretched, held at C4 and moved to each note, a pure fifth apart (FA DO SOL RE LA MI TI); within 2 cents, measured | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-held-do.m4a`, `story-held-re.m4a`, `story-held-mi.m4a`, `story-held-fa.m4a`, `story-held-sol.m4a`, `story-held-la.m4a`, `story-held-ti.m4a` | The same seven one by one, as the Octave builds the chord: loops | `ghostly_humming.ogg`, 5.85–7.03 s, stretched, held and moved to DO C3, C4 over it; RE D4; MI E5; FA F2, F3 and F4 over it; SOL G3, G4 over it; LA A4; TI B5; within 1 cent, measured | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-fawn-hum.m4a` | Fawnfare trying a Keeper's note | `ghostly_humming.ogg`, the same held voice at C5, 0.95 s; within 3 cents, measured (the game hums it flat) | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-fountain.m4a` | The Plaza's fountain (chapters 4, 5, 7 and the finale) | `sfx100v2_loop_water_02.ogg` (from `sfx_100_v2.zip`), 2.3–5 s | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
+| `story-eighth-note.m4a` | The eighth note, the player's: DO over the seven, FA and TI letting go | A struck bar at C6 and C5, made by the game's own script (`struck_bar.py`), over `ghostly_humming.ogg`, 5.85–7.03 s, the same held voice at C5 and the seven under it; within 1 cent as it is struck, measured | Nocturnal_Vanguard (voice) | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-oars.m4a` | Tidefin's oars | `wood_hit_05.ogg` (from `100-CC0-wood-metal-SFX.zip`), `splash_08.ogg` and `splash_02.ogg` (from `water-splash-slime-sfx.zip`), run at 0.9, 0.7 and 0.6 | rubberduck | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
 | `story-copy-giggle.m4a` | A copy of Inkpurr, giggling | `group_giggling.ogg`, 0.1–1.3 s, 5 semitones up | Nocturnal_Vanguard | <https://opengameart.org/content/group-giggling> | CC0 |
 | `story-puff.m4a` | A lantern blown out | `ghostbreath.flac`, 1–1.45 s | qubodup | <https://opengameart.org/content/ghost-breath> | CC0 |
@@ -164,6 +169,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5), `cut-peaks-sounds.py` (chapter 6), `cut-coilworks-sounds.py` (chapter 7) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5), `cut-peaks-sounds.py` (chapter 6), `cut-coilworks-sounds.py` (chapter 7), `cut-last-note.py` (the finale) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

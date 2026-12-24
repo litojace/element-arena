@@ -1,3 +1,4 @@
+import { holdSound, type HeldSound } from "./sounds/held-sound";
 import {
   MUSIC_TRACKS,
   MusicLibrary,
@@ -811,6 +812,30 @@ export class AudioManager {
   /** Hold the sounds under this one down while it says its piece. */
   duck(why: keyof typeof DUCKS, atMost?: number) {
     if (this.audible()) this.mix?.duck(DUCKS[why], atMost);
+  }
+  /**
+   * Hold a recording that can go round (sounds/held-sound.ts), `volume` of its
+   * level, until its `end`; undefined where it can't play now.
+   */
+  hold(sound: SoundId, volume = 1): HeldSound | undefined {
+    const ctx = this.context,
+      { gain, loop } = SOUND_FILES[sound],
+      recording = this.sounds.ready(sound);
+    if (!ctx || ctx.state !== "running" || !recording || !loop) return;
+    if (this.effects <= 0 || document.hidden) return;
+    // A stage's own voice (the seven notes of the finale): no hit ducks it.
+    const bus = this.effectsBus()?.lane("alerts");
+    if (!bus) return;
+    this.sfxVoices++;
+    return holdSound(
+      ctx,
+      bus,
+      recording,
+      loop,
+      gain * volume,
+      ctx.currentTime + 0.005,
+      () => this.sfxVoices--,
+    );
   }
   /** A sound that is not a skill or a hit (dash, ult ready, a button). */
   cue(id: CueId) {

@@ -45,6 +45,10 @@ import type {
   ComicActor,
   ComicPanel,
 } from "../../apps/client/src/story/comic/comic-types";
+import { FINALE_COMICS } from "../helpers/finale-comics";
+
+/** Every comic, those that wait for their stages included. */
+const READ = [...COMICS, ...FINALE_COMICS];
 
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.
@@ -133,7 +137,7 @@ describe("reading a comic", () => {
 
 describe("the comics' data", () => {
   it("every line is in all six languages and fits three lines of a panel", () => {
-    for (const c of COMICS) {
+    for (const c of READ) {
       const keys = [c.kicker, c.title, ...comicLines(c)];
       for (const { id: lang } of LOCALES)
         for (const key of keys) {
@@ -161,7 +165,7 @@ describe("the comics' data", () => {
     expect(shared).toEqual([]);
   });
   it("is whole: speakers, pages, replies and sizes", () => {
-    for (const c of COMICS) {
+    for (const c of READ) {
       expect(new Set(c.pages.map((p) => p.id)).size, c.id).toBe(c.pages.length);
       const replies = c.pages.flatMap((p) =>
         (p.replies ?? []).map((r) => r.id),
@@ -192,7 +196,7 @@ describe("the comics' data", () => {
   });
   it("a bubble that names its speaker by place in the cast names the right one", () => {
     // One more figure in a panel moves the others along, and the tail with it.
-    const wrong = COMICS.flatMap((c) =>
+    const wrong = READ.flatMap((c) =>
       c.pages.flatMap((p) =>
         p.panels.flatMap((panel) =>
           (panel.bubbles ?? [])
@@ -249,7 +253,7 @@ describe("the comics' data", () => {
 });
 
 describe("a panel playing (motion comic)", () => {
-  const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
+  const panels = READ.flatMap((c) => c.pages.flatMap((p) => p.panels));
   it("whoever stands in the scenery stands in a picture it has, inside it", () => {
     for (const panel of panels)
       for (const it of [...panel.actors, ...(panel.props ?? [])]) {
@@ -512,12 +516,21 @@ describe("a panel playing (motion comic)", () => {
     // open. Shut eyes, in the rig's faces: the happy one (closed arcs).
     const SHUT: (string | undefined)[] = ["happy"];
     let checked = 0;
-    for (const c of COMICS)
+    for (const c of READ)
       for (const page of c.pages)
         for (const panel of page.panels) {
           if (!panel.cues?.some((q) => q.cue === "snore")) continue;
+          // Till it stirs, if it does: its snore is cut short, then it talks.
+          const stirs = panel.bubbles?.some((b) => b.who === "terradon");
+          const till = stirs
+            ? Math.max(
+                ...panel.cues.map((q) =>
+                  q.cue === "snore" ? q.at + (q.cutAfter ?? Infinity) : 0,
+                ),
+              )
+            : Infinity;
           for (const a of panel.actors.filter((x) => x.who === "terradon")) {
-            for (let t = 0; t <= panel.ms + 2000; t += 100)
+            for (let t = 0; t < Math.min(till, panel.ms + 2000); t += 100)
               expect(moodAt(a, t), `${c.id} ${page.id} at ${t} ms`).toBeOneOf(
                 SHUT,
               );
@@ -644,7 +657,7 @@ describe("the comic's sounds", () => {
       (p) => p.id === "gardens",
     )!.panels[0];
     const names = (moving: boolean) =>
-      panelCues(panel, moving).map(([, cue]) => cue);
+      panelCues(panel, { moving }).map(([, cue]) => cue);
     const oars = panel.cues!.filter((c) => c.ofMotion).map((c) => c.cue);
     expect(oars).toHaveLength(1);
     expect(names(true)).toContain(oars[0]);

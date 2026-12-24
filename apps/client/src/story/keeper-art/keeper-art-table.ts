@@ -29,7 +29,7 @@ export const KEEPER_ART = {
     rig: "boss-inkpurr-rig",
     paint: ["prepaintAtlas"],
   },
-  // (Seen close, in a comic; its raid paints a smaller one.)
+  // (Seen close, in a comic; their raids paint a smaller one.)
   snoozaku: {
     key: "somnara:close",
     rig: "boss-snoozaku-rig",
@@ -45,6 +45,22 @@ export const KEEPER_ART = {
     key: "emberwing",
     rig: "boss-lumiwick-rig",
     paint: ["prepaintLumiwick"],
+  },
+  // As in their raids: the Octave has them all in one room.
+  cragmuffRaid: {
+    key: "grumblecrag",
+    rig: "boss-cragmuff-rig",
+    paint: ["prepaintAtlas", "raid"],
+  },
+  snoozakuRaid: {
+    key: "somnara",
+    rig: "boss-snoozaku-rig",
+    paint: ["prepaintAtlas"],
+  },
+  prismellRaid: {
+    key: "prismatail",
+    rig: "boss-prismell-rig",
+    paint: ["prepaintAtlas"],
   },
 } satisfies Record<string, KeeperArt>;
 

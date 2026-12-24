@@ -19,8 +19,8 @@ describe("the Keepers' shipped art", () => {
     const noted = JSON.parse(readFileSync(inputsNote(id), "utf8")).inputs;
     expect(
       noted,
-      `${id}'s drawing or rig changed (boss-${id}*.ts): paint it again with \`KEEPERS=${id} ${RUN}\` and commit story/keeper-art/painted/`,
-    ).toBe(inputsHash(id, KEEPER_ART[id].rig));
+      `${id}'s drawing or rig changed (${KEEPER_ART[id].rig}.ts): paint it again with \`KEEPERS=${id} ${RUN}\` and commit story/keeper-art/painted/`,
+    ).toBe(inputsHash(KEEPER_ART[id].rig));
   });
 
   it.each(KEEPER_ART_IDS)("%s's numbers have every picture they name", (id) => {

@@ -1,13 +1,14 @@
 import { STAR_SOUNDS } from "./files/stars";
 import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
+import { STORY_FINALE_SOUNDS } from "./files/story-finale";
+import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
 import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
 import { STORY_GARDENS_SOUNDS } from "./files/story-gardens";
 import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
 import { STORY_NOTE_SOUNDS } from "./files/story-notes";
 import { STORY_PEAKS_SOUNDS } from "./files/story-peaks";
 import { STORY_COILWORKS_SOUNDS } from "./files/story-coilworks";
-import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
 import { STORY_PROMENADE_SOUNDS } from "./files/story-promenade";
 import type { SoundFile } from "./files/sound-file";
 import { DECODES, type DecodeLine } from "../music/decode-line";
@@ -27,24 +28,23 @@ import type { CueId } from "../sfx-recipes";
  */
 const ALL = {
   ...STORY_COMIC_SOUNDS,
-  ...STORY_CHAPTER_1_SOUNDS,
   ...STAR_SOUNDS,
+  ...STORY_CHAPTER_1_SOUNDS,
   ...STORY_SHALLOWS_SOUNDS,
+  ...STORY_PLAZA_SOUNDS,
   ...STORY_NOTE_SOUNDS,
   ...STORY_GARDENS_SOUNDS,
   ...STORY_HEIGHTS_SOUNDS,
-  ...STORY_PLAZA_SOUNDS,
   ...STORY_PROMENADE_SOUNDS,
   ...STORY_PEAKS_SOUNDS,
   ...STORY_COILWORKS_SOUNDS,
+  ...STORY_FINALE_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
 /** The files, apart, so a test can see no two use one name. */
 export const SOUND_SETS = [
   STORY_COMIC_SOUNDS,
   STAR_SOUNDS,
-  STORY_SHALLOWS_SOUNDS,
-  STORY_NOTE_SOUNDS,
   STORY_GARDENS_SOUNDS,
   STORY_HEIGHTS_SOUNDS,
   STORY_PLAZA_SOUNDS,
@@ -52,6 +52,9 @@ export const SOUND_SETS = [
   STORY_CHAPTER_1_SOUNDS,
   STORY_PEAKS_SOUNDS,
   STORY_COILWORKS_SOUNDS,
+  STORY_SHALLOWS_SOUNDS,
+  STORY_NOTE_SOUNDS,
+  STORY_FINALE_SOUNDS,
 ] as const;
 
 export type SoundId = keyof typeof ALL;

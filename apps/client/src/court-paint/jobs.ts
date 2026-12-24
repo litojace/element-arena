@@ -1,4 +1,10 @@
-import { ARENAS, RULES, type CourtLayout, type Rect } from "@arena/shared";
+import {
+  ARENAS,
+  RULES,
+  type ArenaId,
+  type CourtLayout,
+  type Rect,
+} from "@arena/shared";
 import {
   COURT_APRON,
   COURT_BEYOND,
@@ -22,12 +28,27 @@ import {
   paintIllustratedRaidFloor,
 } from "../raid-arena-art";
 import {
+  hasSpireSummitArena,
   isSpireFloorId,
   isSpireSummitFloorId,
   paintSpireFloorId,
+  spireFloorId,
   spireSummitArt,
+  spireSummitFloorOf,
+  type SpireCourtView,
 } from "../spire-court-rig";
-import { WORLD, WORLD_DENSITY, paintRaidWorld } from "../world-art";
+import { drawCourtPicture } from "../story/court/court-pictures";
+import {
+  STORY_COURTS,
+  storyCourtOfFloor,
+  type StoryCourtId,
+} from "../story/court/story-courts";
+import {
+  RAID_WORLDS,
+  WORLD,
+  WORLD_DENSITY,
+  paintRaidWorld,
+} from "../world-art";
 import type { RaidWorldId } from "../world-art";
 
 /**
@@ -58,7 +79,52 @@ export type PaintJob =
       shifting: boolean;
       bake: number;
     }
-  | { kind: "raid-world"; world: RaidWorldId };
+  | { kind: "raid-world"; world: RaidWorldId }
+  /** Round a story court: a painted picture (story/court/). */
+  | { kind: "story-world"; court: StoryCourtId };
+/** The painted world round a court, out to WORLD's edges. */
+export type WorldJob = Extract<
+  PaintJob,
+  { kind: "raid-world" | "story-world" }
+>;
+/** The ground a match shows (arena-scene.ts showArena). */
+export interface ShownGround {
+  arena: ArenaId;
+  raid: boolean;
+  /** A raid fought on a duel court (the Coliseum). */
+  courtRaid: boolean;
+  /** A duel court's layout key; "" in a raid and where there is no court. */
+  laid: string;
+  /** On the Spire, or in a story room built like it. */
+  spire: boolean;
+  /** The Spire's or the story's own court, where the room has one. */
+  spireCourt?: SpireCourtView;
+}
+/** The floor it stands on (floorTexture's id). */
+export function floorIdOf(on: ShownGround): string {
+  const { arena, courtRaid, laid, spireCourt } = on;
+  if (spireCourt) return spireFloorId(spireCourt);
+  if (on.spire && (courtRaid || hasSpireSummitArena(arena)))
+    return spireSummitFloorOf(arena);
+  if (courtRaid) return "raid-coliseum";
+  return laid ? `court-${laid}` : arena;
+}
+/** The world round it: a story court's own, a raid's, or none (the Spire
+ *  keeps its sky). */
+export function worldRound(on: ShownGround): WorldJob | undefined {
+  const { arena, spireCourt } = on;
+  if (spireCourt?.look) return { kind: "story-world", court: spireCourt.look };
+  if (!on.raid || on.spire) return undefined;
+  if (on.courtRaid) return { kind: "raid-world", world: "raid-coliseum" };
+  return isIllustratedRaidFloor(arena)
+    ? { kind: "raid-world", world: arena }
+    : undefined;
+}
+/** The colour a world ends in: the camera's background past it. */
+export const worldEdge = (job: WorldJob) =>
+  job.kind === "raid-world"
+    ? RAID_WORLDS[job.world].edge
+    : STORY_COURTS[job.court].edge;
 
 /** The texture a job's picture is added as (the keys arena-scene.ts has always used). */
 export function paintJobKey(job: PaintJob) {
@@ -75,6 +141,8 @@ export function paintJobKey(job: PaintJob) {
       return `court-surround-${job.court}`;
     case "raid-world":
       return `raid-world-${job.world}`;
+    case "story-world":
+      return `story-world-${job.court}`;
     case "block":
       return `court-block-${job.layoutKey}-${job.index}`;
   }
@@ -94,6 +162,8 @@ export function paintJobDensity(job: PaintJob) {
       return SURROUND_DENSITY;
     case "raid-world":
       return WORLD_DENSITY;
+    case "story-world":
+      return STORY_COURTS[job.court].worldDensity;
   }
 }
 
@@ -115,6 +185,7 @@ export function paintJobSize(job: PaintJob) {
         height: Math.ceil(SURROUND_RECT.h * d),
       };
     case "raid-world":
+    case "story-world":
       return {
         width: Math.round(WORLD.width * d),
         height: Math.round(WORLD.height * d),
@@ -142,7 +213,8 @@ export function isPaintedFloor(id: string) {
     !!courtOfFloor(id) ||
     isSpireFloorId(id) ||
     isIllustratedRaidFloor(id) ||
-    isSpireSummitFloorId(id)
+    isSpireSummitFloorId(id) ||
+    !!storyCourtOfFloor(id)
   );
 }
 
@@ -168,7 +240,7 @@ export function* paintJobStages(
 ): Generator<void, void, undefined> {
   const draw = yield* prepareJob(job);
   const d = paintJobDensity(job);
-  if (job.kind === "raid-world")
+  if (job.kind === "raid-world" || job.kind === "story-world")
     ctx.setTransform(d, 0, 0, d, -WORLD.x * d, -WORLD.y * d);
   else ctx.scale(d, d);
   draw(ctx);
@@ -179,6 +251,11 @@ function* prepareJob(job: PaintJob): Prepare {
   switch (job.kind) {
     case "raid-world":
       return (c) => paintRaidWorld(c, job.world, "all");
+    case "story-world": {
+      const { world, edge } = STORY_COURTS[job.court];
+      const { x, y, width: w, height: h } = WORLD;
+      return (c) => drawCourtPicture(c, world, { x, y, w, h }, edge);
+    }
     case "stands":
       return (c) => paintCourtStands(c, job.court);
     case "apron":
@@ -202,6 +279,12 @@ function* prepareJob(job: PaintJob): Prepare {
 /** Any floor but a court's (prepareCourtFloor). */
 function paintFloor(ctx: CanvasRenderingContext2D, id: string) {
   if (isSpireFloorId(id)) return paintSpireFloorId(ctx, id);
+  const story = storyCourtOfFloor(id);
+  if (story) {
+    const { floor, ground } = STORY_COURTS[story];
+    const court = { x: 0, y: 0, w: RULES.width, h: RULES.height };
+    return drawCourtPicture(ctx, floor, court, ground);
+  }
   // The Spire's boss floor: its raid's court with the summit grade.
   const summit = isSpireSummitFloorId(id) ? spireSummitArt(id) : null;
   if (summit) {

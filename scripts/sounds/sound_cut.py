@@ -36,7 +36,7 @@ class Cutter:
             raise ValueError(f"{path}: nothing between {start} and {end} s")
         return y
 
-    def save(self, name, y):
+    def save(self, name, y, bitrate="96k"):
         y = y - np.mean(y)
         y = y / (np.max(np.abs(y)) + 1e-9) * PEAK
         r = int(RAMP * SR)
@@ -46,7 +46,7 @@ class Cutter:
         sf.write(wav, y.astype(np.float32), SR)
         subprocess.run(
             ["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "aac",
-             "-b:a", "96k", "-movflags", "+faststart", m4a],
+             "-b:a", bitrate, "-movflags", "+faststart", m4a],
             check=True,
         )
         os.remove(wav)
@@ -72,6 +72,26 @@ def shift(y, semitones):
 def speed(y, factor):
     """Pitch and speed together, as a tape run faster (a bell stays a bell)."""
     return librosa.resample(y, orig_sr=SR * factor, target_sr=SR)
+
+
+def straighten(y, hz):
+    """A hummed note held at exactly `hz`: each moment run at its own speed."""
+    hop = 512
+    pitch, voiced, _ = librosa.pyin(y, fmin=90, fmax=500, sr=SR, hop_length=hop)
+    known = np.flatnonzero(voiced)
+    frames = np.arange(len(y)) / hop
+    own = np.interp(frames, known, pitch[known])
+    turns = np.cumsum(own) / hz
+    return np.interp(np.arange(int(turns[-1])), turns, y)
+
+
+def tuned(y, hz):
+    """A steady note moved the last few cents to `hz`, by its spectrum's peak."""
+    n = 1 << 21
+    spectrum = np.abs(np.fft.rfft(y * np.hanning(len(y)), n))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    near = np.flatnonzero(np.abs(np.log2(np.maximum(f, 1) / hz)) < 1 / 24)
+    return speed(y, hz / f[near[spectrum[near].argmax()]])
 
 
 def mix(*parts):

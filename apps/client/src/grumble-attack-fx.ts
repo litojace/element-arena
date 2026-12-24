@@ -571,7 +571,7 @@ function volleyFlight(
 function meteorFall(
   fx: Fx,
   glow: Glow,
-  w: RaidWarning,
+  w: Pick<RaidWarning, "id" | "x" | "y" | "at">,
   now: number,
   pal: Palette,
 ) {
@@ -612,6 +612,26 @@ function meteorFall(
       r * 0.2,
     );
   }
+}
+/**
+ * The shared meteor outside its raid (the finale's Octave): falling until
+ * `at`, then its landing, `reach` wide.
+ */
+export function sharedMeteor(
+  fx: Fx,
+  mark: { id: number; x: number; y: number; at: number; reach: number },
+  now: number,
+  low: boolean,
+) {
+  const glow: Glow = (...light) => fx.glow(...light);
+  const pal = palette(1);
+  if (now < mark.at) return meteorFall(fx, glow, mark, now, pal);
+  const age = now - mark.at;
+  if (age >= LIFE.share!) return;
+  const { x, y, reach } = mark,
+    seed = mark.id * 13;
+  impact(fx, glow, x, y, reach, 1.4, age, seed, pal, low);
+  shards(fx, glow, x, y, age, seed, low ? 4 : 8, 1.2);
 }
 /** Rocks dropping from the cave roof onto a debris mark: a growing shadow, then the fall. */
 function debrisFall(

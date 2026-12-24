@@ -14,6 +14,9 @@ import type { ComicRig, RigMaker } from "./guest";
 const OVER_FIGURE = 4;
 const BEHIND_FIGURE = -0.5;
 
+/** Phaser.BlendModes.SOURCE_ATOP (Phaser itself is only a type here). */
+const SOURCE_ATOP = 20;
+
 const keyOf = (thing: ThingInHand) => `comic-thing-${thing.picture}`;
 
 function thingTexture(
@@ -38,8 +41,10 @@ export const withThing =
       // Its picture's own size, and its middle by that: the texture may be a
       // smaller copy by now (setShare, when its panel played before).
       .setSize(picture.width, picture.height)
-      .setOrigin(0.5, 0.5)
+      // One that grows does it from its foot, the picture's lower left.
+      .setOrigin(thing.grows ? 0 : 0.5, thing.grows ? 1 : 0.5)
       .setDepth(depth + (thing.tucked ? BEHIND_FIGURE : OVER_FIGURE));
+    if (thing.clings) image.setBlendMode(SOURCE_ATOP);
     const full = {
       image: picture,
       width: picture.width,
@@ -68,7 +73,8 @@ export const withThing =
         const side = frame.order.facing === "left" ? -1 : 1;
         image.setRotation((side * (thing.tilt ?? 0) * Math.PI) / 180);
         image.setVisible(inHand(thing, frame.ms));
-        const size = thing.width / picture.width;
+        const grown = thing.grows ? frame.changed : 1;
+        const size = (thing.width / picture.width) * grown;
         if (thing.tucked && rig.underArm?.(image))
           image.setPosition(side * thing.x, -thing.up).setScale(size);
         else

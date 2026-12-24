@@ -128,8 +128,13 @@ export class StoryEscort {
     return hunts ? 0 : undefined;
   }
 
-  /** An ally who guards it walks back to it; any other moves as it would. */
+  /**
+   * While its opening goes on, the allies stand where they are and watch it.
+   * Then one who guards it walks back to it; any other moves as it would.
+   */
   guardInput(bot: Fighter, input: Input): Input {
+    if (this.opens && this.isAlly(bot))
+      return { ...blankInput(), aimX: this.at.x, aimY: this.at.y };
     const guard = this.row.guard;
     if (bot.character !== guard?.champion || !this.isAlly(bot)) return input;
     if (bot.hp <= 0 || apart(bot, this.at) <= guard.within) return input;

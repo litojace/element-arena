@@ -59,6 +59,6 @@ for (const id of KEEPER_ART_IDS)
     );
     writeFileSync(
       inputsNote(id),
-      JSON.stringify({ inputs: inputsHash(id, rig) }) + "\n",
+      JSON.stringify({ inputs: inputsHash(rig) }) + "\n",
     );
   });

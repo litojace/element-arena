@@ -67,21 +67,30 @@ export async function renderCasts(
   // The same noise for every render, so a sound measures alike in any order.
   const noiseData = seedRandom();
   const { sfxLength } = await import("../../apps/client/src/sfx");
-  const seconds =
-    LEAD + Math.max(...casts.map((c) => c.at + sfxLength(c.recipe))) + 0.15;
+  const seconds = Math.max(...casts.map((c) => c.at + sfxLength(c.recipe)));
+  return renderThrough(bus, channels, seconds, (ctx, out) => {
+    const noise = ctx.createBuffer(1, RATE, RATE);
+    noise.copyToChannel(noiseData, 0);
+    for (const c of casts)
+      playRecipe(ctx, out, noise, c.recipe, LEAD + c.at, {
+        volume: c.volume ?? 1,
+        pan: c.pan ?? 0,
+      });
+  });
+}
+/** `seconds` of what `play` starts at LEAD, bare or through the bus. */
+async function renderThrough(
+  bus: number | null,
+  channels: number,
+  seconds: number,
+  play: (ctx: OfflineAudioContext, out: AudioNode) => void,
+) {
   const ctx = new OfflineAudioContext(
     channels,
-    Math.ceil(RATE * seconds),
+    Math.ceil(RATE * (LEAD + seconds + 0.15)),
     RATE,
   );
-  const noise = ctx.createBuffer(1, RATE, RATE);
-  noise.copyToChannel(noiseData, 0);
-  const out = outputOf(ctx, bus);
-  for (const c of casts)
-    playRecipe(ctx, out, noise, c.recipe, LEAD + c.at, {
-      volume: c.volume ?? 1,
-      pan: c.pan ?? 0,
-    });
+  play(ctx, outputOf(ctx, bus));
   const t0 = performance.now();
   const whole = await ctx.startRendering();
   const ms = performance.now() - t0;

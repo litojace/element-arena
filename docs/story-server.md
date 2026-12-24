@@ -117,7 +117,8 @@ bot in the player's seat and prints wins, time and stars
 (`STORY_STAGE_OVERRIDE` to try other numbers). Tests of a rule open a room
 from a row with `openStage` (`tests/helpers/story-room.ts`).
 
-Not built yet: the finale's own rooms.
+The finale's own rooms (the Octave, First Tussle) are
+`apps/server/src/story/floor/`: [story-finale.md](story-finale.md).
 
 ### What a wave or elite stage says on screen
 

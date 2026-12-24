@@ -9,10 +9,11 @@ import { describe, expect, it } from "vitest";
 import { CHAPTER_4_MORNING } from "../../apps/client/src/story/comic/chapters/chapter-4-morning";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 
 /** What `missing` finds in each panel, as "comic/page: what". */
 const everywhere = (missing: (panel: ComicPanel) => string[]) =>
-  COMICS.flatMap((comic) =>
+  [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
     comic.pages.flatMap((page) =>
       page.panels
         .flatMap(missing)
@@ -57,6 +58,8 @@ describe("a comic in the calmer settings", () => {
       "ch5.dusk/bedtime: worn-glasses-coral-front",
       "ch5.dusk/bedtime: worn-glasses-mint-front",
       "ch5.dusk/bedtime: worn-glasses-lilac-front",
+      // A blow's stars, already seen on the page before.
+      "c8.evening/the-title: dizzy-stars",
     ]);
   });
 
@@ -73,10 +76,13 @@ describe("a comic in the calmer settings", () => {
 
   it("on Low graphics, leaves out no figure that a line speaks of", () => {
     // A figure a line speaks of has `leaves.inStills`; one listed here is
-    // gone from its page before anyone says a word about it.
+    // gone from its page before anyone says a word about it. (One of a layer
+    // goes by its picture's timing.)
     expect(
       everywhere(({ actors }) =>
-        actors.flatMap((a) => (a.leaves && !a.leaves.inStills ? [a.who] : [])),
+        actors.flatMap((a) =>
+          a.leaves && !a.leaves.inStills && !a.layer ? [a.who] : [],
+        ),
       ),
     ).toEqual([
       // Popped before a word: "Got one Echo! …Why are there two now?", and
@@ -90,6 +96,10 @@ describe("a comic in the calmer settings", () => {
       "ch3.shadow/one-inkpurr: inkpurrCopy",
       "ch3.shadow/one-inkpurr: inkpurrCopy",
       "ch3.shadow/one-inkpurr: inkpurrCopy",
+      // Each turned round, or awake, is there in its place.
+      "c8.tunnel/old-ones: terradon",
+      "c8.tunnel/old-ones: mossloth",
+      "c8.bump/stopped-wincing: acorn",
     ]);
   });
 });

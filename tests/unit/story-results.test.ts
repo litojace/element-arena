@@ -9,6 +9,8 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import type { StoryStage } from "../../packages/shared/src/story/types";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 import { ANSWERED_MECHANICS } from "../../packages/shared/src/story/goal-fit";
+import { STORY_ESCORTS } from "../../packages/shared/src/story/escort";
+import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { setLocale, t } from "../../apps/client/src/i18n";
@@ -269,10 +271,11 @@ describe("the server's result", () => {
 });
 
 describe("the sheet", () => {
-  const markup = async (result?: unknown, won = true) => {
+  const markup = async (result?: unknown, won = true, raid?: object) => {
     const { storyResultsMarkup } = await results();
     const state = ROOM({ stageId: "c1-t2", encore: false });
     if (!won) state.winner = "p2";
+    if (raid) state.raid = raid as never;
     const html = storyResultsMarkup(state, ME, result as never, true);
     const count = (re: RegExp) => (html.match(re) ?? []).length;
     return { html, count };
@@ -377,6 +380,25 @@ describe("the sheet", () => {
     expect(html).toContain(esc(t("story.result.lostNote")));
     expect(count(/<i class="is-lit/g)).toBe(0);
     expect(html).not.toContain("story-pay");
+  });
+
+  it("after a loss with somebody to look after: a friend's words, not the note", async () => {
+    const lost = {
+      stageId: "c1-t2",
+      encore: false,
+      status: "lost",
+      stars: 0,
+      seconds: 40,
+    };
+    const said = STORY_ESCORTS.fawnfare.lost!;
+    const { html } = await markup(lost, false, { message: said, elapsed: 40 });
+    expect(html).toContain(esc(said));
+    expect(html).not.toContain(esc(t("story.result.lostNote")));
+    // Any other line the fight ended on isn't one.
+    const other = { message: STORY_LINES.finaleDraw, elapsed: 40 };
+    expect((await markup(lost, false, other)).html).toContain(
+      esc(t("story.result.lostNote")),
+    );
   });
 
   it("keeps Play again gold (the sheet's main action) and Leave red", async () => {

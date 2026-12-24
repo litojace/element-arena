@@ -1,0 +1,256 @@
+/* A story's floor game (story/floor/): the skills rest, so their buttons
+   are gone; the eight notes stand in a row where a raid shows its boss's
+   bar; and the ultimate's button is the eighth note, a cream "?" until the
+   note is yours to sound. Then it alone lights, gold (what to press), and
+   the rest dims. Each note wears its Keeper's colour (--note, set
+   from octave/note-colours.ts). */
+:root[data-ui="poster"]
+  body.battle-raid.story-floor
+  #battle
+  #raid-hud#raid-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: none;
+}
+/* What the note asks: the one line to read, bare over sky or floor. */
+:root[data-ui="poster"]
+  body.battle-raid.story-floor
+  #battle
+  #raid-hud#raid-hud
+  .raid-callout {
+  overflow: visible;
+  color: var(--bare-ink);
+  font: 700 calc(15px * var(--text-scale, 1)) / 18px var(--font-body);
+  /* A whole edge of ink: notes that hold pass under it as the view moves. */
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: none;
+}
+:root[data-ui="poster"] .story-notes {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .story-note {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 24px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  background: var(--note);
+  color: var(--ink);
+  font: 800 calc(12px * var(--text-scale, 1)) / 1 var(--font-body);
+  transition: background-color 0.5s;
+}
+:root[data-ui="poster"] .story-note[data-lit="no"] {
+  background: var(--paper);
+}
+/* Being played: its colour on paper, and it breathes. */
+:root[data-ui="poster"] .story-note[data-lit="now"] {
+  background: linear-gradient(var(--note), var(--note)) center bottom / 100% 40%
+    no-repeat var(--paper);
+}
+
+/* Nobody is hurt here: names only, and not your own over a Keeper's face. */
+:root[data-ui="poster"] body.story-unhurt .battle-nameplate.is-mine {
+  visibility: hidden;
+}
+:root[data-ui="poster"] body.story-unhurt .battle-nameplate .fighter-health {
+  visibility: hidden;
+}
+
+/* The skills rest: only what works stays. */
+:root[data-ui="poster"]
+  body.battle-active.story-floor
+  :is(#ability-0, #ability-1, #ability-2, .touch-buttons button.touch-skill) {
+  display: none;
+}
+/* The eighth: its word over a plain block, in place of the ultimate's art. */
+:root[data-ui="poster"]
+  body.battle-active.story-floor
+  :is(#ability-3, .touch-buttons button.touch-ultimate)
+  :is(svg, small, .skill-icon, .touch-cooldown, .cooldown-fill) {
+  visibility: hidden;
+}
+:root[data-ui="poster"]
+  body.battle-active.story-floor
+  :is(#ability-3, .touch-buttons button.touch-ultimate)::after {
+  content: attr(data-note);
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: none;
+  color: var(--ink);
+  font: 800 calc(20px * var(--text-scale, 1)) / 1 var(--font-body);
+  opacity: 1;
+  transform: none;
+  animation: none;
+  pointer-events: none;
+}
+:root[data-ui="poster"]
+  body.battle-active.story-floor
+  :is(#ability-3, .touch-buttons button.touch-ultimate)::before {
+  display: none;
+}
+:root[data-ui="poster"]
+  body.battle-active.story-floor
+  :is(
+    #ability-3,
+    .touch-buttons button.touch-ultimate
+  )[data-eighth="asks"]::after {
+  background: var(--gold);
+}
+:root[data-ui="poster"]
+  body.battle-active.story-floor
+  :is(
+    #ability-3,
+    .touch-buttons button.touch-ultimate
+  )[data-eighth="sounds"]::after {
+  background: var(--el-nature);
+}
+/* While everything holds, only the eighth is lit. */
+:root[data-ui="poster"]
+  body.battle-active.story-holds
+  :is(.basic-hint, .movement-ability, .touch-buttons button, .joystick) {
+  opacity: 0.4;
+}
+:root[data-ui="poster"]
+  body.battle-active.story-holds
+  :is(#ability-3, .touch-buttons button.touch-ultimate.touch-ultimate) {
+  opacity: 1;
+  filter: none;
+}
+/* It is sung: the hall is yours to look at, and nothing is left to press. */
+:root[data-ui="poster"]
+  body.battle-active.story-sung
+  :is(.basic-hint, .movement-ability, .touch-buttons button, .joystick) {
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+:root[data-ui="poster"]
+  body.battle-active.story-sung
+  :is(#ability-3, .touch-buttons button.touch-ultimate.touch-ultimate) {
+  opacity: 0;
+  transition: opacity 0.4s ease-out 0.35s;
+}
+/* The picture that fades off the next one (story/finale/cross-fade.ts). */
+:root[data-ui="poster"] .story-cross-fade {
+  position: absolute;
+  pointer-events: none;
+}
+/* Nobody hurries you: after four seconds the button only breathes, for
+   half a minute, then stays lit. */
+:root[data-ui="poster"]:where(:not([data-motion="reduced"]))
+  body.battle-active.story-floor
+  :is(#ability-3, .touch-buttons button.touch-ultimate)[data-eighth="asks"] {
+  animation: story-note-breath 1.8s ease-in-out 4s 20;
+}
+@keyframes story-note-breath {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* A lettered word over the fight (story/floor/story-word.ts): bare, its
+   size in world px, scaled by the camera. */
+:root[data-ui="poster"] .story-word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 19;
+  pointer-events: none;
+  white-space: nowrap;
+  will-change: transform;
+}
+:root[data-ui="poster"] .story-word > b {
+  display: block;
+  padding: 3px 0;
+  font: 900 20px / 1.3 var(--font-body);
+  color: var(--bare-ink);
+  --edge: 2.5px;
+  animation: story-word-fade var(--life) linear both;
+}
+:root[data-ui="poster"] .story-word.is-note > b {
+  font-size: 40px;
+  color: var(--el-nature);
+  --edge: 3.5px;
+  animation: story-word-note var(--life) linear both;
+}
+:root[data-ui="poster"] .story-word.is-note.is-still > b {
+  animation-name: story-word-fade;
+}
+/* One of the seven as it sounds: smaller than the eighth, in its colour. */
+:root[data-ui="poster"] .story-word.is-sung > b {
+  font-size: 34px;
+  color: var(--note);
+  --edge: 3px;
+  animation: story-word-fade var(--life) linear both;
+}
+/* What a Keeper says, over its head: a line to read, so it keeps this size
+   on the screen (story-word.ts), on two rows at most. */
+:root[data-ui="poster"] .story-word.is-bark > b {
+  width: max-content;
+  max-width: 144px;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+  /* (A line to read wraps by itself, and its edge is thin: a stroke does.) */
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+  animation: story-word-line var(--life) linear both;
+}
+@keyframes story-word-line {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  6%,
+  88% {
+    opacity: 1;
+  }
+}
+@keyframes story-word-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes story-word-note {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  28% {
+    opacity: 1;
+    transform: none;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}

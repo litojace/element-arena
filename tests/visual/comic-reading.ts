@@ -10,10 +10,11 @@ import {
   type TestInfo,
 } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { motionEnds } from "../../apps/client/src/story/comic/comic-timing";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { openLobby, settle, skipTour, snap } from "./helpers";
-import { layoutProblems, setInsets, type Insets } from "./ui-measure";
+import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 import { bubbleOverProblems } from "./comic-bubble-over";
 import { bubbleProblems } from "./comic-bubble-problems";
@@ -39,6 +40,18 @@ export function comicsByChapter(): Map<string, Comic[]> {
   }
   return chapters;
 }
+const SMALLEST: Size = { width: 667, height: 375, phone: true };
+/** How every comic is read: in all six languages at the smallest phone, then
+ *  in the two longest headings' languages on a phone with an island and a
+ *  desktop. */
+export const COMIC_RUNS: { lang: Locale; size: Size }[] = [
+  ...(["en", "vi", "es", "zh-Hans", "ja", "ko"] as const).map((lang) => ({
+    lang,
+    size: SMALLEST,
+  })),
+  { lang: "vi", size: { width: 852, height: 393, phone: true, inset: ISLAND } },
+  { lang: "es", size: { width: 1440, height: 900, phone: false } },
+];
 
 /** Open a comic over what is on the page: one of the game's by its id, or
  *  one a test wrote. */
@@ -136,6 +149,13 @@ export async function showWholePage(page: Page) {
   await settle(page);
 }
 
+/** The page's last panel as it ends, not halfway: its motion is over. */
+async function waitForLastPanel(page: Page, comic: Comic) {
+  const id = await page.locator(".story-comic").getAttribute("data-page");
+  const last = comic.pages.find((p) => p.id === id)!.panels.at(-1)!;
+  await page.waitForTimeout(motionEnds(last) + 300);
+}
+
 /** What is wrong with the comic as shown, box by box. */
 export function comicProblems(page: Page, inset: Insets | undefined) {
   return page.evaluate((inset) => {
@@ -146,6 +166,11 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       Rt = innerWidth - (inset?.right ?? 0),
       B = innerHeight - (inset?.bottom ?? 0);
     const words = (e: Element) => (e.textContent ?? "").trim().slice(0, 40);
+    // Who has a face to cover: not a crowd's dark shapes (ComicActor.silhouette).
+    const faces = (panel: Element) =>
+      panel.querySelectorAll<HTMLCanvasElement>(
+        ".sc-actor:not(.is-silhouette, .is-faded)",
+      );
     const within = (a: DOMRect, b: DOMRect, room = 0.5) =>
       a.left >= b.left - room &&
       a.right <= b.right + room &&
@@ -262,9 +287,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       // little overlap at the boxes' padded corners is allowed).
       // (A soft snore floats by its sleeper's head on purpose.)
       for (const sfx of panel.querySelectorAll(".sc-sound.is-loud"))
-        for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
-          ".sc-actor",
-        )) {
+        for (const fig of faces(panel)) {
           const a = R(sfx),
             box = R(fig);
           // From its crown down: not the sparkles around it.
@@ -282,10 +305,12 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
-      // A soft one never drifts over a face, from where it starts to where
-      // it is gone (chapter 2's hum went up over Glacelle's, 22 Dec).
+      // A soft one is never over a face, where it stays (the finale's
+      // Japanese "ひっく" ran over Fawnfare's eye, 24 Dec) or from where it
+      // starts to where it is gone (chapter 2's hum went up over Glacelle's,
+      // 22 Dec).
       for (const sfx of panel.querySelectorAll<HTMLElement>(
-        ".sc-sound.is-drift",
+        ".sc-sound:is(.is-soft, .is-drift)",
       )) {
         const path = driftOf(sfx);
         for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
@@ -298,7 +323,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             Math.min(path.bottom, at.bottom) - Math.max(path.top, at.top);
           if (w > 4 && h > 4)
             out.push(
-              `sound drifts over ${fig.dataset.who}'s face: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
+              `sound over ${fig.dataset.who}'s face: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
       }
@@ -354,8 +379,10 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             out.push(`lettering breaks inside a word: ${said} (at ${k})`);
         }
       }
-      // A caption clear of the things pinned up under it. (One that is on its
-      // way out by then is not under it: chapter 3's yawn rolls past first.)
+      // A caption clear of the things pinned up under it. (Not of a part of
+      // the scenery, whose picture is mostly air: the fountain's tiers. One
+      // that is on its way out by then is not under it either: chapter 3's
+      // yawn rolls past first.)
       const ms = (e: HTMLElement, name: string, none: number) =>
         parseFloat(e.style.getPropertyValue(name)) || none;
       for (const c of panel.querySelectorAll<HTMLElement>(".sc-caption")) {
@@ -363,6 +390,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         range.selectNodeContents(c);
         const a = range.getBoundingClientRect();
         for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
+          if (p.closest(".sc-layer")) continue;
           const timed = p.closest<HTMLElement>(".sc-timed") ?? p;
           if (ms(timed, "--go", Infinity) <= ms(c, "--at", 0)) continue;
           const d = R(p);
@@ -545,14 +573,25 @@ export async function checkEveryPage(
   page: Page,
   name: string,
   size: Size,
-  { info, reply }: { info?: TestInfo; reply?: string } = {},
+  {
+    info,
+    reply,
+    ends,
+  }: {
+    info?: TestInfo;
+    reply?: string;
+    /** This comic's pages are looked at once their last panel has played. */
+    ends?: Comic;
+  } = {},
 ) {
   const pages: string[] = [];
   for (;;) {
     await showWholePage(page);
+    if (ends) await waitForLastPanel(page, ends);
     const id = await page.locator(".story-comic").getAttribute("data-page");
     pages.push(id!);
-    expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
+    // Soft: one run tells what is wrong on every page.
+    expect.soft(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
     // Its cast plays live: a panel whose rigs can't start keeps its stills,

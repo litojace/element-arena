@@ -58,20 +58,26 @@ export function paintFawnAtlas(
   }
   const known = pending.get(key);
   if (known) return known;
-  const job = paintStage(stage, q).then(({ canvas, cells }) => {
-    const texture = scene.textures.exists(key)
-      ? scene.textures.get(key)
-      : addCanvasTexture(scene.textures, key, canvas);
-    for (const c of cells.values())
-      texture?.add(c.frame, 0, c.px, c.py, c.w, c.h);
-    const atlas: FawnAtlas = { key, q, cells };
-    let mine = atlases.get(scene);
-    if (!mine) atlases.set(scene, (mine = new Map()));
-    mine.set(key, atlas);
-    return atlas;
-  });
+  const job = paintStage(stage, q).then((painted) => addAtlas(scene, painted));
   pending.set(key, job);
   return job;
+}
+
+/** Put a painted stage in a scene, for its rigs to draw from. */
+export function addAtlas(
+  scene: Phaser.Scene,
+  { key, q, cells, canvas }: PaintedStage,
+): FawnAtlas {
+  const texture = scene.textures.exists(key)
+    ? scene.textures.get(key)
+    : addCanvasTexture(scene.textures, key, canvas);
+  for (const c of cells.values())
+    if (!texture?.has(c.frame)) texture?.add(c.frame, 0, c.px, c.py, c.w, c.h);
+  const atlas: FawnAtlas = { key, q, cells };
+  let mine = atlases.get(scene);
+  if (!mine) atlases.set(scene, (mine = new Map()));
+  mine.set(key, atlas);
+  return atlas;
 }
 
 /** Each piece's drawn box, measured once in a hidden <svg>. */

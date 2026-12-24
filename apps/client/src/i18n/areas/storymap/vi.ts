@@ -39,8 +39,8 @@ const lines: Lines<typeof storymap> = {
   // A comic's last page: the chapter that comes next.
   "storymap.nextChapter": "Tiếp theo: Chương {n} · {title}",
   "storymap.nextChapter.soon": "Chương {n} · {title} · Sắp ra mắt",
-  "storymap.nextFinale": "Tiếp theo: Chương cuối · Nốt Thứ Tám",
-  "storymap.nextFinale.soon": "Chương cuối · Nốt Thứ Tám · Sắp ra mắt",
+  "storymap.nextFinale": "Tiếp theo: Đoạn Kết · Nốt Thứ Tám",
+  "storymap.nextFinale.soon": "Đoạn Kết · Nốt Thứ Tám · Sắp ra mắt",
   "storymap.locked.date": "Ra mắt {date}",
   "storymap.locked.update": "Chương này cần bản mới",
   "storymap.offline":
@@ -56,6 +56,8 @@ const lines: Lines<typeof storymap> = {
   "storymap.kind.waves": "Theo đợt",
   "storymap.kind.elite": "Tinh anh",
   "storymap.kind.keeper": "Thú Giữ Nốt",
+  "storymap.kind.medley": "Bảy nốt nhạc",
+  "storymap.kind.first-tussle": "Trận giao lưu đầu tiên",
   "storymap.play": "Chơi",
   "storymap.locked.stage": "Qua màn trước đã",
   "storymap.goals": "Ba ngôi sao",
@@ -72,6 +74,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp": "Con dấu chương",
   "storymap.book.stamp.got": "Của bạn rồi. Lấp lánh ghê.",
   "storymap.book.stamp.todo": "Hạ Thú Giữ Nốt để đóng dấu trang này",
+  "storymap.book.stamp.todoFinale": "Đi hết cốt truyện để đóng dấu trang này",
   "storymap.book.chests": "Rương sao",
   "storymap.book.chest": "{n} sao",
   "storymap.book.chest.got": "Đã mở",

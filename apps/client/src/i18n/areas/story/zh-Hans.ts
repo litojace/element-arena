@@ -8,6 +8,7 @@ import c5 from "./c5-zh-Hans";
 import c6 from "./c6-zh-Hans";
 import c7 from "./c7-zh-Hans";
 import type { story } from "./en";
+import finale from "./finale-zh-Hans";
 
 const lines: Lines<typeof story> = {
   ...c1,
@@ -17,6 +18,7 @@ const lines: Lines<typeof story> = {
   ...c5,
   ...c6,
   ...c7,
+  ...finale,
 
   "story.comic.label": "剧情",
   "story.comic.skip": "跳过",
@@ -53,6 +55,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "大招充能快四倍。",
 
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",
+  "story.result.kickerFinale": "剧情 · {finale} · {stage}",
   "story.stage.main": "第{n}关",
   "story.stage.side": "支线第{n}关",
   "story.stage.encore": "{stage} · 返场",
@@ -123,6 +126,9 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "用 {n} 种不同元素的英雄各赢一局",
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
   "story.goal.escortAbove.fawnfare": "让它的血量始终高于 {pct}%",
+  "story.goal.noNoteMissed": "一个音都不漏",
+  "story.goal.bumpBack": "被撞后半秒内撞回去",
+  "story.goal.landsUnder": "{s} 秒内让它撞到你",
   "story.goal.championOf": "用{names}获胜",
 };
 export default lines;

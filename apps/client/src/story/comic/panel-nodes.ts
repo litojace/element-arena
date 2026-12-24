@@ -1,6 +1,6 @@
 /** How a comic's panel makes and moves its elements (comic-panel.ts). */
 import type { PaintedPose } from "./comic-actors";
-import { alphaAt, shadeLeft } from "./comic-timing";
+import { alphaAt, shadeLeft, stillAlpha } from "./comic-timing";
 import type { ComicActor, PanelSpot } from "./comic-types";
 import { spotWidthCss } from "./spot-width";
 
@@ -17,6 +17,15 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/**
+ * How far a picture is moved aside of its spot, in percent of its own width
+ * (what CSS moves it by): the spot says it in shares of its height.
+ */
+export const asideShift = (
+  { aside = 0 }: PanelSpot,
+  picture: { width: number; height: number },
+) => (100 * aside * picture.height) / picture.width;
+
 /** A painted picture placed by its spot: centred at x, standing at bottom. */
 export function placed(
   source: HTMLCanvasElement,
@@ -31,6 +40,7 @@ export function placed(
     bottom: `${spot.bottom}%`,
     height: `${spot.height}%`,
     "--tilt": `${tilt}deg`,
+    "--across": `${asideShift(spot, source) - 50}%`,
   });
   for (const width of widths) copy.style.setProperty("width", width);
   copy.width = source.width;
@@ -67,7 +77,8 @@ export function leaveShade(
 /** A figure's shadow as its still has it: where it stands in the end. */
 export function restShade(shade: HTMLElement, a: ComicActor) {
   shade.style.removeProperty("transform");
-  leaveShade(shade, a.floats ?? 0, alphaAt(a, Infinity));
+  // (None once it is down in the ground.)
+  leaveShade(shade, a.floats ?? 0, a.into ? 0 : stillAlpha(a));
   if (!a.leaves?.inStills) return;
   const { dark } = shadeLeft(a.floats ?? 0, alphaAt(a, a.leaves.at));
   fadeStill(shade, a.leaves, dark);
@@ -80,9 +91,11 @@ export function restShade(shade: HTMLElement, a: ComicActor) {
  */
 export function fadeStill(
   node: HTMLElement,
-  { at, ms }: NonNullable<ComicActor["leaves"]>,
+  leaves: NonNullable<ComicActor["leaves"]>,
   there: number,
 ) {
+  const { at, ms } =
+    typeof leaves.inStills === "object" ? leaves.inStills : leaves;
   node.classList.add("is-leaving");
   node.style.setProperty("--there", there.toFixed(3));
   node.style.setProperty("--go", `${at}ms`);
@@ -96,37 +109,37 @@ export const feetShare = ({ picture, figure }: PaintedPose) =>
 /**
  * A painted pose placed by its figure: the body is `spot.height` tall and
  * stands at `spot.bottom`, its sparks and glow round it wherever they fall
- * (the live rigs stand the same way: comic-rig-game.ts).
+ * (the live rigs stand the same way: comic-rig-game.ts). What is lower than
+ * `ground` (percent of the panel) is cut off: it stands in a hole.
  */
 export function placedFigure(
   { canvas, picture, figure }: PaintedPose,
   className: string,
   spot: PanelSpot,
-  /** Degrees, about the figure's own middle. */
-  turned = 0,
+  /** Its hole's near lip; and degrees, about the figure's own middle. */
+  { ground, turned = 0 }: { ground?: number; turned?: number } = {},
 ) {
   const perUnit = spot.height / (figure.bottom - figure.top);
-  const stretch = (picture.right - picture.left) / (figure.right - figure.left);
+  const bottom = spot.bottom - perUnit * (picture.bottom - figure.bottom),
+    height = perUnit * (picture.bottom - picture.top);
+  const wide = picture.right - picture.left;
   const node = placed(
     canvas,
     className,
-    {
-      x: spot.x,
-      bottom: spot.bottom - perUnit * (picture.bottom - figure.bottom),
-      height: perUnit * (picture.bottom - picture.top),
-    },
+    { x: spot.x, bottom, height },
     0,
-    spotWidthCss(spot, stretch),
+    spotWidthCss(spot, wide / (figure.right - figure.left)),
   );
+  if (ground !== undefined && ground > bottom)
+    node.style.clipPath = `inset(0 0 ${(100 * (ground - bottom)) / height}% 0)`;
   const middle = (figure.left + figure.right) / 2 - picture.left;
-  node.style.setProperty(
-    "--across",
-    `${(-100 * middle) / (picture.right - picture.left)}%`,
-  );
+  // How far aside of its spot it stands is in shares of its own height.
+  const aside = (spot.aside ?? 0) * (figure.bottom - figure.top);
+  node.style.setProperty("--across", `${(-100 * (middle - aside)) / wide}%`);
   if (turned) {
     const down = (figure.top + figure.bottom) / 2 - picture.top;
     const share = (part: number, whole: number) => `${(100 * part) / whole}%`;
-    node.style.transformOrigin = `${share(middle, picture.right - picture.left)} ${share(down, picture.bottom - picture.top)}`;
+    node.style.transformOrigin = `${share(middle, wide)} ${share(down, picture.bottom - picture.top)}`;
     node.style.rotate = `${turned}deg`;
   }
   return node;

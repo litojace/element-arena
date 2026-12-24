@@ -12,16 +12,23 @@
  */
 import type { Page } from "@playwright/test";
 
-export const HELD = ["ch2.", "ch4."];
+export const HELD = ["ch2.", "ch4.", "c8."];
+/** Pages whose bubble leans over you on purpose, its tail on its speaker. */
+const LEANS_OVER_YOU: Record<string, string> = {
+  "c8.reveal/this-side": "you sit small in the ring, right by Wombolder",
+  "c8.bump/nobody-move": "any further right it covers Snoozaku's face",
+};
 /** A bubble's middle this near a figure's, in its widths, is over it. */
 const OVER = 0.3;
 
 export function bubbleOverProblems(page: Page) {
   return page.evaluate(
-    ({ held, over }) => {
+    ({ held, over, leans }) => {
       const comic = document.querySelector<HTMLElement>(".story-comic")!;
       if (!held.some((start) => comic.dataset.comic?.startsWith(start)))
         return [];
+      const { comic: id, page } = comic.dataset;
+      const mayLean = leans.includes(`${id}/${page}`);
       const middle = (r: DOMRect) => r.x + r.width / 2;
       const out: string[] = [];
       for (const panel of comic.querySelectorAll(
@@ -49,7 +56,7 @@ export function bubbleOverProblems(page: Page) {
           );
           if (under.some((f) => f.who === who)) continue;
           for (const other of under)
-            if (tailless || other.who === "you")
+            if (tailless || (other.who === "you" && !mayLean))
               out.push(
                 `${who}'s bubble hangs over ${other.who}: ${bubble.querySelector(".sc-words")!.textContent!.slice(0, 40)}`,
               );
@@ -57,6 +64,6 @@ export function bubbleOverProblems(page: Page) {
       }
       return out;
     },
-    { held: HELD, over: OVER },
+    { held: HELD, over: OVER, leans: Object.keys(LEANS_OVER_YOU) },
   );
 }

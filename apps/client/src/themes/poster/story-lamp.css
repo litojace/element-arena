@@ -1,0 +1,132 @@
+/* A dark place's one light in the story comic (story/comic/comic-panel.ts
+   `light`, ComicPanel.light): the picture is painted softly lit, and the
+   dark lies over it and the cast. Layers that only change their opacity:
+   the light's glow, the dark round its edge, the light itself, and the dark
+   over everything when it is out. The box lies as the place's wide picture
+   does (4:1, story-scenery.css), so the light stands at its spot in it. */
+:root[data-ui="poster"] .story-comic .sc-dark {
+  --dark: color-mix(in oklab, var(--ink) 84%, var(--el-shadow));
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 4;
+  left: var(--across);
+  translate: calc(-1 * var(--across)) 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-dark > i {
+  position: absolute;
+  inset: 0;
+  --from: calc(var(--base) + var(--gain) * var(--lamp-from));
+  --to: calc(var(--base) + var(--gain) * var(--lamp-to));
+  opacity: var(--to);
+}
+/* Warm where it falls: on the floor round it, and up on everybody. */
+:root[data-ui="poster"] .story-comic .sc-dark > .is-glow {
+  --base: 0;
+  --gain: var(--glow, 1);
+  background:
+    radial-gradient(
+      ellipse 13% 14% at var(--x) var(--y),
+      color-mix(in oklab, var(--el-light) 46%, transparent),
+      color-mix(in oklab, var(--el-light) 20%, transparent) 50%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 32% 84% at var(--x) var(--y),
+      color-mix(in oklab, var(--el-light) 30%, transparent),
+      color-mix(in oklab, var(--el-fire) 15%, transparent) 48%,
+      transparent
+    );
+}
+:root[data-ui="poster"] .story-comic .sc-dark > .is-edge {
+  --base: 1;
+  --gain: -0.45;
+  background: radial-gradient(
+    ellipse 46% 108% at var(--x) var(--y),
+    transparent 18%,
+    color-mix(in oklab, var(--dark) 52%, transparent) 60%,
+    color-mix(in oklab, var(--dark) 90%, transparent)
+  );
+}
+/* The light: a small round one, just off the floor. */
+:root[data-ui="poster"] .story-comic .sc-dark > .is-lamp {
+  /* Bright to the last: it goes out in the final third. */
+  --base: 0;
+  --gain: 3;
+  inset: auto;
+  left: var(--x);
+  top: calc(var(--y) - 3%);
+  height: 13%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    var(--paper) 0 17%,
+    color-mix(in oklab, var(--el-light) 85%, transparent) 26%,
+    color-mix(in oklab, var(--el-light) 30%, transparent) 52%,
+    transparent
+  );
+}
+:root[data-ui="poster"] .story-comic .sc-dark > .is-out {
+  --base: 0.95;
+  --gain: -0.95;
+  background: var(--dark);
+}
+/* The shadows it throws, the place's own (painted) and the cast's
+   (panel-shades.ts): gone when it is out. */
+:root[data-ui="poster"] .story-comic .sc-scene.is-lamplit,
+:root[data-ui="poster"] .story-comic .sc-thrown {
+  --from: var(--lamp-from);
+  --to: var(--lamp-to);
+  opacity: var(--to);
+}
+:root[data-ui="poster"] .story-comic .sc-thrown {
+  /* It starts under the feet, on their own shade (.sc-shade), darkest
+     there, and thins as it goes: one shape, soft all round. (Two halves of
+     one gradient, short behind the feet and long before them: no blur.) */
+  --cap: calc(var(--thick) / 2);
+  position: absolute;
+  left: calc(50% - var(--cap));
+  top: 50%;
+  width: calc(var(--long) + var(--cap));
+  height: var(--thick);
+  transform-origin: var(--cap) 50%;
+  transform: translateY(-50%) rotate(var(--turn));
+  --soft:
+    rgba(13, 13, 15, 0.66), rgba(13, 13, 15, 0.52) 45%,
+    rgba(13, 13, 15, 0.26) 75%, rgba(13, 13, 15, 0);
+  background:
+    radial-gradient(farthest-side at 100% 50%, var(--soft)) 0 0 / var(--cap)
+      100% no-repeat,
+    radial-gradient(farthest-side at 0 50%, var(--soft)) 100% 0 /
+      calc(100% - var(--cap)) 100% no-repeat;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-dark > i,
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-scene.is-lamplit,
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-thrown {
+  animation: sc-lamp var(--lamp-ms) ease-in-out var(--lamp-at) both;
+}
+/* One that comes in later than its glow. */
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  .sc-dark
+  > .is-lamp.is-coming {
+  --from: 0;
+  --to: 1;
+  animation: sc-lamp var(--comes-over) ease-in-out var(--comes-at) both;
+}
+@keyframes sc-lamp {
+  from {
+    opacity: var(--from);
+  }
+  to {
+    opacity: var(--to);
+  }
+}
+/* A caption in the dark: cream, with ink round it. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-dark .sc-caption {
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+}

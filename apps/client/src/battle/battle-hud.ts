@@ -63,6 +63,7 @@ import { prismCourt } from "../prismatail-controls";
 import { showRewardReveal, takeNewRewards } from "../reward-reveal";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
+import { showEighthButton } from "../story/floor/eighth-button";
 import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
@@ -193,6 +194,8 @@ export function renderBattle() {
   const noUlt = storyNoUltimate(state);
   if (document.body.classList.contains("story-no-ult") !== noUlt)
     document.body.classList.toggle("story-no-ult", noUlt);
+  // A story's floor game: the eighth note's button (story/floor/).
+  const eighth = showEighthButton(state);
   if (!state.raid) document.body.classList.remove("raid-downed");
   document.body.classList.toggle("spectating", !myId && !!watching);
   const knockedOut = !state.raid && !state.practice && (me.hp <= 0 || !!me.out);
@@ -398,7 +401,7 @@ export function renderBattle() {
   );
   // Sound/state feedback is shared by both control layouts. Only the hidden
   // desktop button's decoration is omitted on touch screens.
-  const fullMeter = (me.ult ?? 0) >= RULES.ultMax;
+  const fullMeter = !eighth && (me.ult ?? 0) >= RULES.ultMax;
   if (fullMeter && !ultWasReady && state.phase === "playing" && myId) {
     audio.cue("ult-ready");
     if (!touch.enabled) {
@@ -415,12 +418,14 @@ export function renderBattle() {
       if (i === ULT_SLOT) {
         // The ultimate fills a meter by fighting instead of a cooldown.
         const charge = Math.floor(me.ult ?? 0),
-          ready = skillReady(
-            me,
-            i,
-            state!.time,
-            !!state!.practice?.unlimitedCooldowns,
-          );
+          ready = eighth
+            ? eighth === "asks"
+            : skillReady(
+                me,
+                i,
+                state!.time,
+                !!state!.practice?.unlimitedCooldowns,
+              );
         const armed = exArmedUntil > performance.now();
         const exReady = !ready && charge >= EX.cost;
         setHudText(
@@ -509,7 +514,11 @@ export function renderBattle() {
       left: Math.max(0, me.basicAt - state.time),
       duration: CHARACTERS[me.character].basic.interval ?? 0.3,
     },
-    state.practice?.unlimitedCooldowns ? RULES.ultMax : (me.ult ?? 0),
+    state.practice?.unlimitedCooldowns || eighth === "asks"
+      ? RULES.ultMax
+      : eighth
+        ? 0
+        : (me.ult ?? 0),
     state.practice?.unlimitedCooldowns ? Infinity : EX.cost,
     exArmedUntil > performance.now() || practiceExOn(),
   );

@@ -17,6 +17,8 @@ export const TRAIL_TURNS: Readonly<Record<string, string>> = {
   c3: "c3-t8",
   // The Glare lies on the Promenade until Prismell is won.
   c5: "c5-t8",
+  // The hall under the Coliseum sleeps until First Tussle wakes it.
+  finale: "finale-t5",
 };
 
 /** What the name of a picture from before ends in. */

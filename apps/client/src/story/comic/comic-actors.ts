@@ -31,6 +31,8 @@ export interface PoseOrder {
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
+  /** Without what it carries on its head (ComicActor.bareHead). */
+  bareHead?: boolean;
   /** Only its shape (ComicActor.silhouette). */
   silhouette?: boolean;
   /** Its yuzu has a stripe burned across it (ComicActor.singed). */
@@ -49,6 +51,8 @@ export interface PoseOrder {
   grips?: 1 | -1;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
+  /** Its crest is bent over double (ComicActor.crest). */
+  crestBent?: boolean;
   /** Its arms at the panel's end, if one is held out to the last. */
   arms?: Arms;
   /** It bears something up at the panel's end (ComicActor.bears). */
@@ -57,6 +61,10 @@ export interface PoseOrder {
   glasses?: WornGlasses;
   /** Stars go round over its head (ComicActor.stars). */
   stars?: boolean;
+  /** Leaning, in degrees (ComicActor.lean). */
+  lean?: number;
+  /** Changed into its next look (ComicActor.changes), as the still shows it. */
+  changed?: boolean;
   /** What it has with it (ComicActor.has). */
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
@@ -102,6 +110,7 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
+    p.bareHead ? "bare-headed" : "",
     p.silhouette ? "silhouette" : "",
     p.singed ? "singed" : "",
     p.noEffects ? "no-effects" : "",
@@ -112,12 +121,15 @@ export const poseKey = (p: PoseOrder) =>
     p.edged ? "edged" : "",
     p.mirrored ? "mirrored" : "",
     p.crest ?? "",
+    p.crestBent ? "bent" : "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.bears ? "bears" : "",
     p.glasses
       ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0},${p.glasses.crooked ?? 0}`
       : "",
     p.stars ? "stars" : "",
+    p.lean ?? "",
+    p.changed ? "changed" : "",
     p.mood ?? "",
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");
@@ -312,10 +324,12 @@ export function holdStill(
         held: order.pose,
         speed: 0,
         mood: order.mood,
+        asleep: order.asleep,
+        changed: order.changed ? 1 : 0,
+        lean: order.lean,
         crest: order.crest,
         arms: order.arms,
         bears: order.bears ? 1 : undefined,
-        asleep: order.asleep,
         noSparks: !order.skin,
       },
       x,

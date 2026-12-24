@@ -40,7 +40,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.nextChapter": "Sigue: Capítulo {n} · {title}",
   "storymap.nextChapter.soon": "Capítulo {n} · {title} · Muy pronto",
   "storymap.nextFinale": "Sigue: el final · La octava nota",
-  "storymap.nextFinale.soon": "Final · La octava nota · Muy pronto",
+  "storymap.nextFinale.soon": "El final · La octava nota · Muy pronto",
   "storymap.locked.date": "Llega el {date}",
   "storymap.locked.update": "Este capítulo necesita la nueva versión",
   "storymap.offline":
@@ -56,6 +56,8 @@ const lines: Lines<typeof storymap> = {
   "storymap.kind.waves": "Oleadas",
   "storymap.kind.elite": "Élite",
   "storymap.kind.keeper": "Guardián",
+  "storymap.kind.medley": "Siete notas",
+  "storymap.kind.first-tussle": "Primera ronda",
   "storymap.play": "Jugar",
   "storymap.locked.stage": "Supera antes la etapa anterior",
   "storymap.goals": "Tres estrellas",
@@ -72,6 +74,8 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp": "Sello del capítulo",
   "storymap.book.stamp.got": "Tuyo. Brillante.",
   "storymap.book.stamp.todo": "Vence al Guardián para sellar esta página",
+  "storymap.book.stamp.todoFinale":
+    "Termina la historia para sellar esta página",
   "storymap.book.chests": "Cofres de estrellas",
   "storymap.book.chest": "{n} estrellas",
   "storymap.book.chest.got": "Abierto",

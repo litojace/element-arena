@@ -12,6 +12,7 @@ import {
   createRoom,
   startPractice,
 } from "./helpers";
+import { countMade } from "./made-in-fight";
 import { hearSheets, sheetsAwaited, sheetsHeard } from "./sheets-heard";
 import {
   expectStickersReady,
@@ -520,6 +521,11 @@ for (const [mode, repaired] of [
         await page.evaluate(() => (window as any).__whenFighting());
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
       const heard = await sheetsHeard(page);
+      if (mode === "duel")
+        expect(
+          await page.evaluate(() => (window as any).__sticker),
+          "the sticker's picture, ready as it is shown",
+        ).toBe(256);
       console.log(
         "NOTHING_LOADS",
         mode,

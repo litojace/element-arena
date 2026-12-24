@@ -28,6 +28,8 @@ import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/va
 import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglasses";
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { STORY_COURTS } from "../../apps/client/src/story/court/story-courts";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
@@ -45,6 +47,9 @@ const made = SCENERY_SETS.flatMap((s) => [
   ...Object.keys(s.pictures),
   ...Object.keys(s.soft ?? {}),
 ]);
+
+/** A place that is another one at another hour: it follows its painter. */
+const SAME_ROAD: Partial<Record<string, string>> = { "vale-night": "vale" };
 
 describe("the story comic's painted scenery", () => {
   it.each(SCENERY_SETS.map((s) => s.id))(
@@ -72,7 +77,8 @@ describe("the story comic's painted scenery", () => {
       );
       expect(files.filter((f: string) => f.endsWith("/sets.ts"))).toEqual([]);
       for (const other of SCENERY_SETS)
-        if (other.id !== id) expect(files).not.toContain(painterOf(other.id));
+        if (other.id !== id && other.id !== SAME_ROAD[id])
+          expect(files).not.toContain(painterOf(other.id));
     }
     // The Vale's parts are followed through its imports.
     expect(inputFiles("vale")).toContain(
@@ -111,7 +117,9 @@ describe("the story comic's painted scenery", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
     // picture is in a backdrop, in a panel of some comic, in a hand, or
     // always with someone who is in one (the Captain's teacup).
-    const held = COMICS.flatMap(({ pages }) => pages)
+    const comics = [...COMICS, ...FINALE_COMICS];
+    const held = comics
+      .flatMap(({ pages }) => pages)
       .flatMap(({ panels }) => panels)
       .flatMap(({ actors }) => actors)
       .flatMap(({ who, has }) => [
@@ -124,15 +132,19 @@ describe("the story comic's painted scenery", () => {
           (pieces ?? []).map((piece) => piece.picture),
         ),
       ),
-      ...COMICS.flatMap(propPicturesFor),
+      ...comics.flatMap(propPicturesFor),
       // Sunglasses on a face (ComicActor.glasses).
-      ...COMICS.flatMap(({ pages }) =>
+      ...comics.flatMap(({ pages }) =>
         pages
           .flatMap(({ panels }) => panels.flatMap(({ actors }) => actors))
           .flatMap(({ glasses }) => (glasses ? glassesPictures(glasses) : [])),
       ),
       ...held,
     ]);
+    // A story court's floor, world and what stands on it (story-courts.ts).
+    for (const { floor, world, stones, lights } of Object.values(STORY_COURTS))
+      for (const name of [floor, world, stones.sheet, lights.sheet])
+        shown.add(name);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
   });
 

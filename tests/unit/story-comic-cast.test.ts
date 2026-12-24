@@ -20,6 +20,7 @@ import {
   poseKey,
 } from "../../apps/client/src/story/comic/comic-actors";
 import { championRig } from "../../apps/client/src/story/comic/cast/champion";
+import { bareHeadedAssets } from "../../apps/client/src/story/comic/cast/bare-head";
 import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
 import { singedAssets } from "../../apps/client/src/story/comic/cast/singed-yuzu";
 import { orderFor } from "../../apps/client/src/story/comic/comic-stage";
@@ -30,12 +31,13 @@ import {
   CHAMPION_SKIN_BY_ID,
 } from "../../packages/shared/src/shop";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
 
 vi.mock("phaser", () => ({ default: {} }));
 
-const panels = COMICS.flatMap((comic) =>
+const panels = [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
   comic.pages.flatMap((page) =>
     page.panels.map((panel, i) => ({
       at: `${comic.id}/${page.id}/${i}`,
@@ -198,6 +200,23 @@ describe("Cragmuff in a comic", () => {
     const hit = cragmuffBody("basic", 0.46);
     expect(hit.head).toBeGreaterThan(0.5);
     expect(cragmuffBody("basic", 1).head).toBeCloseTo(0);
+  });
+});
+
+describe("a champion with nothing on its head", () => {
+  const drawing = (url: string) => atob(url.split(",")[1]);
+
+  it("leaves Sunbara's yuzu out of every view, and nothing else", () => {
+    const own = rigAssets("sunbara"),
+      bare = bareHeadedAssets("sunbara");
+    const changed = own.flatMap((a, i) =>
+      drawing(bare[i].url) === drawing(a.url) ? [] : [i],
+    );
+    expect(changed.map((i) => own[i].key).sort()).toEqual(
+      ["down", "left", "right", "up"].map((d) => `rig-sunbara-${d}-flame`),
+    );
+    for (const i of changed)
+      expect(drawing(bare[i].url)).toMatch(/^<svg\b[^>]*><\/svg>$/);
   });
 });
 

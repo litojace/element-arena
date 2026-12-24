@@ -51,6 +51,10 @@
   gap: 10px;
   min-width: 0;
   flex: 1;
+  transition: opacity 400ms ease-out;
+}
+:root[data-ui="poster"] .story-comic.is-title .sc-heading {
+  opacity: 0;
 }
 :root[data-ui="poster"] .story-comic .sc-kicker {
   flex: none;
@@ -322,6 +326,19 @@
   filter: brightness(0);
 }
 
+/* Only its shape, in the violet of night air, paler the more of that lies
+   before it (in any scene's light: story-scenery.css). */
+:root[data-ui="poster"] .story-comic .sc-panel .sc-actor.is-silhouette.is-hazy {
+  filter: brightness(0) invert(calc(0.08 + 0.12 * var(--haze, 0))) sepia(1)
+    hue-rotate(210deg) saturate(2);
+}
+
+/* Somebody in a picture from long ago: its colours gone to sepia and moss. */
+:root[data-ui="poster"] .story-comic .sc-panel .sc-actor.is-faded {
+  filter: grayscale(1) sepia(0.75) hue-rotate(8deg) saturate(1.15)
+    brightness(0.86);
+}
+
 /* ── lettered sound: cream, ink edge, the element as its hard shadow ── */
 :root[data-ui="poster"] .story-comic .sc-sound {
   position: absolute;
@@ -334,14 +351,13 @@
   text-align: center;
   white-space: pre;
   color: var(--paper);
-  -webkit-text-stroke: 7px var(--ink);
-  paint-order: stroke fill;
+  --edge: 3.5px;
   filter: drop-shadow(4px 4px 0 color-mix(in oklab, var(--el) 55%, var(--ink)));
   pointer-events: none;
 }
 :root[data-ui="poster"] .story-comic .sc-sound.is-soft {
   font-size: clamp(16px, 2.4vw, 22px);
-  -webkit-text-stroke-width: 5px;
+  --edge: 2.5px;
 }
 
 /* In its element's own colour: a sleeper's lilac Zs. */
@@ -443,6 +459,23 @@
   text-wrap: balance;
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+/* The story's title, on the last page (ComicPanel.heading): ink on cream. */
+:root[data-ui="poster"] .story-comic .sc-finale-title {
+  position: absolute;
+  inset: 0 6%;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  color: var(--ink);
+  font: 400 52px / 1.3 var(--font-display);
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-finale-title {
+  animation: sc-fade 1200ms ease-out var(--at) both;
 }
 :root[data-ui="poster"] .story-comic .sc-caption-then {
   display: block;

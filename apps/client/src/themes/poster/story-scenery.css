@@ -17,8 +17,8 @@
 }
 :root[data-ui="poster"] .story-comic .sc-scene.is-centre,
 :root[data-ui="poster"] .story-comic .sc-scene.is-top {
-  left: 50%;
-  translate: -50% 0;
+  left: var(--across, 50%);
+  translate: calc(-1 * var(--across, 50%)) 0;
   min-width: 100%;
   object-fit: cover;
   object-position: 50% 100%;
@@ -245,11 +245,17 @@
   --does-grow: sc-grow-in var(--grow-ms) cubic-bezier(0.25, 0.6, 0.35, 1)
     var(--grow-at) both;
 }
+:root[data-ui="poster"] .story-comic .sc-timed.is-tilting {
+  transform-origin: var(--tilt-about);
+  rotate: var(--tilt-to);
+  --does-tilt: sc-tilt-in var(--tilt-ms) cubic-bezier(0.3333, 0, 0.6667, 1)
+    var(--tilt-at) both;
+}
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-timed {
   --fade: var(--over, 600ms);
   animation:
     var(--does-come, none), var(--does-go, none), var(--does-slide, none),
-    var(--does-grow, none);
+    var(--does-grow, none), var(--does-tilt, none);
 }
 :root[data-ui="poster"]
   .story-comic:not(.is-moving)
@@ -279,6 +285,11 @@
 @keyframes sc-grow-in {
   from {
     scale: var(--grow-from);
+  }
+}
+@keyframes sc-tilt-in {
+  from {
+    rotate: 0deg;
   }
 }
 @keyframes sc-slide-in {
@@ -349,6 +360,7 @@
     .is-light-dim,
     .is-light-night,
     .is-light-moon,
+    .is-light-lanterns,
     .is-dark-sky,
     .is-black,
     .is-memory
@@ -923,6 +935,9 @@
 }
 :root[data-ui="poster"] .story-comic .sc-puff.is-dust {
   --puff: rgba(222, 200, 158, 0.72);
+}
+:root[data-ui="poster"] .story-comic .is-light-lanterns .sc-puff.is-dust {
+  --puff: rgba(128, 116, 128, 0.78);
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-puff {
   animation: sc-puff var(--ms) ease-out var(--at) both;

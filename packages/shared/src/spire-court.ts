@@ -14,7 +14,7 @@ import { ORB_SPOTS, type Rect, type Vec } from "./index.js";
 import type { SpireFloorKind, SpireRole } from "./spire.js";
 
 export type SpireCourtLayoutId =
-  "gates" | "walls" | "crystals" | "pylons" | "captain";
+  "gates" | "walls" | "crystals" | "pylons" | "captain" | "open";
 export interface SpireCourtLayout {
   id: SpireCourtLayoutId;
   name: string;
@@ -106,7 +106,16 @@ export const SPIRE_COURT_LAYOUTS: Record<SpireCourtLayoutId, SpireCourtLayout> =
       name: "The Captain's Ring",
       blocks: [block(540, 168, 70, 96), block(540, 636, 70, 96)],
     },
+    // A story stage with no Echoes to hide from (SpireState.open): only
+    // the stairs stand.
+    open: { id: "open", name: "The Open Floor", blocks: [] },
   };
+/** What picks a floor's court: its number, its kind, and whether it is open. */
+export interface SpireCourtFloor {
+  floor: number;
+  kind: SpireFloorKind;
+  open?: boolean;
+}
 /** Wave floors cycle through these, by their place in the zone. */
 export const SPIRE_WAVE_LAYOUTS: readonly SpireCourtLayoutId[] = [
   "gates",
@@ -122,8 +131,10 @@ export const SPIRE_WAVE_LAYOUTS: readonly SpireCourtLayoutId[] = [
 export function spireCourtLayout(
   floor: number,
   kind: SpireFloorKind,
+  open = false,
 ): SpireCourtLayout | undefined {
   if (kind === "boss") return undefined;
+  if (open) return SPIRE_COURT_LAYOUTS.open;
   if (kind === "elite") return SPIRE_COURT_LAYOUTS.captain;
   const inZone = (((Math.max(1, Math.floor(floor)) - 1) % 10) + 10) % 10;
   // The wave floors' order in the zone: 1–4, then 6–9 (5 is the elite).
@@ -139,10 +150,10 @@ const WALLS = new Map<SpireCourtLayoutId, readonly Rect[]>();
  * Undefined on a boss floor: its raid's own walls apply.
  */
 export function spireCourtWalls(
-  spire: { floor: number; kind: SpireFloorKind } | undefined,
+  spire: SpireCourtFloor | undefined,
 ): readonly Rect[] | undefined {
   if (!spire) return undefined;
-  const layout = spireCourtLayout(spire.floor, spire.kind);
+  const layout = spireCourtLayout(spire.floor, spire.kind, spire.open);
   if (!layout) return undefined;
   let list = WALLS.get(layout.id);
   if (!list) {
@@ -156,10 +167,10 @@ export function spireCourtWalls(
  * arena's usual ones). Undefined on a boss floor: its raid's own spots apply.
  */
 export function spireCourtOrbSpots(
-  spire: { floor: number; kind: SpireFloorKind } | undefined,
+  spire: SpireCourtFloor | undefined,
 ): readonly Vec[] | undefined {
   if (!spire) return undefined;
-  const layout = spireCourtLayout(spire.floor, spire.kind);
+  const layout = spireCourtLayout(spire.floor, spire.kind, spire.open);
   if (!layout) return undefined;
   return layout.orbs ?? ORB_SPOTS;
 }

@@ -9,6 +9,8 @@ import {
 import { FighterRig } from "../../../animation/rig";
 import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
+import { bareHeadedAssets } from "./bare-head";
+import { bentSproutAssets } from "./bent-sprout";
 import { facingsOf, poseFor, type PoseOrder } from "../comic-actors";
 import { glassesOnChampion } from "./champion-glasses";
 import { emptyHandedAssets } from "./empty-hands";
@@ -33,13 +35,18 @@ export interface ChampionArt {
   zoom: number;
 }
 
-/** What of a pose its textures depend on. */
-type Look = Pick<PoseOrder, "skin" | "emptyHands" | "singed">;
+/** What of a pose decides which textures its champion is drawn with. */
+type Look = Pick<
+  PoseOrder,
+  "skin" | "emptyHands" | "singed" | "bareHead" | "crestBent"
+>;
 
 /** Its own look, or its skin, with what a comic changes in the drawing. */
 function drawnAssets(champion: CharacterId, look: Look) {
   if (look.emptyHands) return emptyHandedAssets(champion);
   if (look.singed) return singedAssets(champion);
+  if (look.bareHead) return bareHeadedAssets(champion);
+  if (look.crestBent) return bentSproutAssets();
   return rigAssets(champion, look.skin);
 }
 /** The textures a pose's champion is drawn with. */
@@ -74,7 +81,9 @@ export const championRig =
   ): RigMaker =>
   (scene, depth, order): ComicRig => {
     const assets = championAssets(champion, look);
-    const Rig = look.emptyHands || look.singed ? RedrawnRig : FighterRig;
+    const redrawn =
+      look.emptyHands || look.singed || look.bareHead || look.crestBent;
+    const Rig = redrawn ? RedrawnRig : FighterRig;
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
@@ -103,7 +112,7 @@ export const championRig =
         rig.trigger(move, now, ms);
       },
       render(frame, x, y, now, scale, alpha) {
-        const { order, held, speed } = frame;
+        const { order, held, speed, lean } = frame;
         // Seated as the panel opens: it sits already, it doesn't sit down.
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
@@ -111,6 +120,7 @@ export const championRig =
         ({ facing } = order);
         rig.root.setScale(order.mirrored ? -scale : scale, scale);
         rig.render(poseFor(order, held, speed, frame), x, y, now, alpha, false);
+        if (lean) rig.root.rotation += (lean * Math.PI) / 180;
         const tilt = tiltOf(order);
         if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
       },
