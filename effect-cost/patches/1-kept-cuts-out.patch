@@ -1,0 +1,341 @@
+From ffb384d0b5de7b5852f6ba3f0a218ec67db413af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:33:57 +0000
+Subject: [PATCH 1/2] Take back keeping a shape's triangles: 198 lines for 0.05
+ ms a frame
+
+Processor profiles of four champions fighting, 12 runs a side: cutting concave shapes takes 0.11 ms a frame at Low and 0.13 at High without it, 0.07 at both with it. The picture was the same; the gain is too small to carry.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJte5r9cT6HXbg7CyQg
+
+[skip ci]
+---
+ .../client/src/graphics-list/draw-commands.ts | 20 +---
+ apps/client/src/graphics-list/kept-cuts.ts    | 66 -------------
+ apps/client/src/graphics-list/vertices.ts     | 47 +++++----
+ tests/unit/kept-cuts.test.ts                  | 97 -------------------
+ 4 files changed, 32 insertions(+), 198 deletions(-)
+ delete mode 100644 apps/client/src/graphics-list/kept-cuts.ts
+ delete mode 100644 tests/unit/kept-cuts.test.ts
+
+diff --git a/apps/client/src/graphics-list/draw-commands.ts b/apps/client/src/graphics-list/draw-commands.ts
+index 769d4736..9cca4582 100644
+--- a/apps/client/src/graphics-list/draw-commands.ts
++++ b/apps/client/src/graphics-list/draw-commands.ts
+@@ -2,7 +2,6 @@ import type Phaser from "phaser";
+ import { arcSegments } from "./arc-segments";
+ import { COMMAND } from "./commands";
+ import { convexPath } from "./convex-path";
+-import { keptCuts, type Cutter } from "./kept-cuts";
+ import { PathPoints, STRIDE } from "./path-points";
+ import { strokeRing } from "./ring";
+ import { meshOf, writeMesh } from "./stills";
+@@ -34,8 +33,9 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
+   const currentMatrix = new lib.GameObjects.Components.TransformMatrix(),
+     getTint = lib.Renderer.WebGL.Utils.getTintAppendFloatAlpha,
+     // Phaser's own; its typings leave it out.
+-    earcut = (lib.Geom.Polygon as unknown as { Earcut: Cutter }).Earcut,
+-    keptCut = keptCuts(earcut),
++    earcut = (
++      lib.Geom.Polygon as unknown as { Earcut: (flat: number[]) => number[] }
++    ).Earcut,
+     points = new PathPoints(),
+     matrixStack: number[][] = [],
+     /** The corners of a triangle's outline, back to the first. */
+@@ -70,23 +70,13 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
+           if (begun) points.close();
+           break;
+         case COMMAND.FILL_PATH: {
+-          const matrix = shapeMatrix(),
+-            plain = fillTint.TL === fillTint.TR && fillTint.TL === fillTint.BL;
++          const matrix = shapeMatrix();
+           for (let p = 0; p < points.paths; p++) {
+             const from = points.from(p),
+               length = points.length(p);
+             if (convexPath(points.xyw, from, length))
+               fillConvex(pipeline, points.xyw, from, length, matrix);
+-            else
+-              fillCut(
+-                pipeline,
+-                points.xyw,
+-                from,
+-                length,
+-                matrix,
+-                // A gradient shows which corners each triangle has.
+-                plain ? keptCut : earcut,
+-              );
++            else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
+           }
+           break;
+         }
+diff --git a/apps/client/src/graphics-list/kept-cuts.ts b/apps/client/src/graphics-list/kept-cuts.ts
+deleted file mode 100644
+index 87a44a5d..00000000
+--- a/apps/client/src/graphics-list/kept-cuts.ts
++++ /dev/null
+@@ -1,66 +0,0 @@
+-/** Cuts a shape (x and y of each of its points in turn) into triangles: the
+- * numbers of their corners. */
+-export type Cutter = (flat: ArrayLike<number>) => ArrayLike<number>;
+-
+-/** How many cuts are kept for shapes of so many points: a few of each move. */
+-const KEPT = 8;
+-
+-/** How many points a shape has before it comes back to its first. */
+-function openPoints(flat: ArrayLike<number>) {
+-  let n = flat.length / 2;
+-  while (n > 1 && flat[n * 2 - 2] === flat[0] && flat[n * 2 - 1] === flat[1])
+-    n--;
+-  return n;
+-}
+-
+-/**
+- * Whether these triangles cover the shape and nothing twice. They were cut
+- * from a shape of as many points, with all of them for corners, so their
+- * signed areas always add up to this one's too: they lie side by side for as
+- * long as they all turn the same way, and none has gone flat.
+- */
+-function fits(cut: ArrayLike<number>, flat: ArrayLike<number>) {
+-  let way = 0;
+-  for (let i = 0; i < cut.length; i += 3) {
+-    const a = cut[i] * 2,
+-      b = cut[i + 1] * 2,
+-      c = cut[i + 2] * 2,
+-      turn =
+-        (flat[b] - flat[a]) * (flat[c + 1] - flat[a + 1]) -
+-        (flat[b + 1] - flat[a + 1]) * (flat[c] - flat[a]);
+-    if (i === 0) way = turn;
+-    if (!(turn * way > 0)) return false;
+-  }
+-  return true;
+-}
+-
+-/**
+- * `earcut`, asked once for a shape that moves, turns, grows or bends a little
+- * from frame to frame: its cut is kept, and used for as long as it fits. The
+- * shape covered is the same; which corners each triangle has may not be, so
+- * it is for fills of one color.
+- */
+-export function keptCuts(earcut: Cutter): Cutter {
+-  /** By how many points, with and without the ones that close the shape. */
+-  const kept = new Map<string, Uint16Array[]>();
+-  return (flat) => {
+-    const open = openPoints(flat),
+-      name = `${flat.length} ${open}`;
+-    let cuts = kept.get(name);
+-    if (!cuts) kept.set(name, (cuts = []));
+-    for (let k = 0; k < cuts.length; k++) {
+-      const cut = cuts[k];
+-      if (!fits(cut, flat)) continue;
+-      // The last used first.
+-      for (let i = k; i > 0; i--) cuts[i] = cuts[i - 1];
+-      return (cuts[0] = cut);
+-    }
+-    const cut = earcut(flat);
+-    // Fewer triangles: it left points out, which may matter to the next.
+-    if (cut.length === (open - 2) * 3) {
+-      cuts.unshift(Uint16Array.from(cut));
+-      if (cuts.length > KEPT) cuts.pop();
+-    }
+-    return cut;
+-  };
+-}
+diff --git a/apps/client/src/graphics-list/vertices.ts b/apps/client/src/graphics-list/vertices.ts
+index 3e4b7ec1..53c5ee58 100644
+--- a/apps/client/src/graphics-list/vertices.ts
++++ b/apps/client/src/graphics-list/vertices.ts
+@@ -1,5 +1,4 @@
+ import type Phaser from "phaser";
+-import type { Cutter } from "./kept-cuts";
+ import { STRIDE } from "./path-points";
+ import { roundTable } from "./paths";
+ import { roundCut } from "./round-cut";
+@@ -94,10 +93,11 @@ function screenRoom(points: number) {
+   if (onScreen.length < points * 2) onScreen = new Float64Array(points * 4);
+   return onScreen;
+ }
+-/** The triangles of `cut`, whose corners are points on the screen. */
+-function writeCut(pipeline: ShapePipeline, cut: ArrayLike<number>) {
++/** The convex shape round the first `n` points on the screen (round-cut.ts). */
++function writeConvex(pipeline: ShapePipeline, n: number) {
+   const xy = onScreen,
+-    { TL, TR, BL } = pipeline.fillTint;
++    { TL, TR, BL } = pipeline.fillTint,
++    cut = roundCut(n);
+   for (let i = 0; i < cut.length;) {
+     // As many triangles as there is room for.
+     const unit = room(pipeline, 3),
+@@ -154,7 +154,7 @@ export function fillConvex(
+     xy[k * 2] = xyw[i] * a + xyw[i + 1] * c + e;
+     xy[k * 2 + 1] = xyw[i] * b + xyw[i + 1] * d + f;
+   }
+-  writeCut(pipeline, roundCut(n));
++  writeConvex(pipeline, n);
+ }
+ 
+ /** Fill an ellipse of `points` points. */
+@@ -177,7 +177,7 @@ export function fillEllipse(
+     xy[i] = px * a + py * c + left;
+     xy[i + 1] = px * b + py * d + top;
+   }
+-  writeCut(pipeline, roundCut(points));
++  writeConvex(pipeline, points);
+ }
+ 
+ /** How many points a path has before it comes back to its first. */
+@@ -188,27 +188,34 @@ function openLength(xyw: Float64Array, from: number, length: number) {
+   return n;
+ }
+ 
+-/** A path's points in the layer's own space, x and y in turn: as `onScreen`. */
+-let inLayer = new Float64Array(512);
+-/** Fill any path, cut into triangles by `cut` (Phaser's earcut, or kept-cuts.ts). */
++/** Fill any path, cut into triangles by `earcut` (Phaser's own). */
+ export function fillCut(
+   pipeline: ShapePipeline,
+   xyw: Float64Array,
+   from: number,
+   length: number,
+-  { a, b, c, d, e, f }: Matrix,
+-  cut: Cutter,
++  m: Matrix,
++  earcut: (flat: number[]) => number[],
+ ) {
+-  const xy = screenRoom(length);
+-  if (inLayer.length < length * 2) inLayer = new Float64Array(length * 4);
+-  const flat = inLayer.subarray(0, length * 2);
+-  for (let k = 0, i = from; k < length * 2; k += 2, i += STRIDE) {
+-    const x = (flat[k] = xyw[i]),
+-      y = (flat[k + 1] = xyw[i + 1]);
+-    xy[k] = x * a + y * c + e;
+-    xy[k + 1] = x * b + y * d + f;
++  const { a, b, c, d, e, f } = m,
++    flat: number[] = [];
++  for (let n = 0, i = from; n < length; n++, i += STRIDE)
++    flat.push(xyw[i], xyw[i + 1]);
++  const corners = earcut(flat);
++  for (let i = 0; i < corners.length; i += 3) {
++    const p0 = corners[i] * 2,
++      p1 = corners[i + 1] * 2,
++      p2 = corners[i + 2] * 2;
++    triangle(
++      pipeline,
++      flat[p0] * a + flat[p0 + 1] * c + e,
++      flat[p0] * b + flat[p0 + 1] * d + f,
++      flat[p1] * a + flat[p1 + 1] * c + e,
++      flat[p1] * b + flat[p1 + 1] * d + f,
++      flat[p2] * a + flat[p2 + 1] * c + e,
++      flat[p2] * b + flat[p2 + 1] * d + f,
++    );
+   }
+-  writeCut(pipeline, cut(flat));
+ }
+ 
+ /** A triangle with its corners in the layer's own space. */
+diff --git a/tests/unit/kept-cuts.test.ts b/tests/unit/kept-cuts.test.ts
+deleted file mode 100644
+index feda50e3..00000000
+--- a/tests/unit/kept-cuts.test.ts
++++ /dev/null
+@@ -1,97 +0,0 @@
+-import { describe, expect, it, vi } from "vitest";
+-import { keptCuts } from "../../apps/client/src/graphics-list/kept-cuts";
+-import { Earcut } from "./phaser-pipeline";
+-
+-let seed = 20261224;
+-const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+-type Corners = ArrayLike<number>;
+-
+-/** A flame's or a leaf's kind of shape: round a middle, in and out. */
+-function lobes(n: number) {
+-  const reach = Array.from({ length: n }, () => 20 + random() * 60),
+-    phase = random() * 6;
+-  return (t: number) =>
+-    reach.flatMap((r, i) => {
+-      const a = (i / n) * Math.PI * 2 + t * 0.4,
+-        d = r + Math.sin(t * 3 + phase + i * 2.1) * 9;
+-      return [200 + t * 30 + Math.cos(a) * d, 100 + Math.sin(a) * d];
+-    });
+-}
+-/** How many of the triangles have the point inside. */
+-function covers(flat: number[], cut: Corners, x: number, y: number) {
+-  let n = 0;
+-  for (let i = 0; i < cut.length; i += 3) {
+-    const side = [0, 1, 2].map((k) => {
+-      const a = cut[i + k] * 2,
+-        b = cut[i + ((k + 1) % 3)] * 2;
+-      return (
+-        (flat[b] - flat[a]) * (y - flat[a + 1]) -
+-        (flat[b + 1] - flat[a + 1]) * (x - flat[a])
+-      );
+-    });
+-    if (side.every((s) => s > 0) || side.every((s) => s < 0)) n++;
+-  }
+-  return n;
+-}
+-
+-describe("cuts kept from frame to frame", () => {
+-  it("covers a shape that moves, turns and bends as earcut does, asking it seldom", () => {
+-    const earcut = vi.fn(Earcut),
+-      cutOf = keptCuts(earcut);
+-    let drawn = 0;
+-    for (let shape = 0; shape < 25; shape++) {
+-      const at = lobes(6 + Math.floor(random() * 20));
+-      for (let frame = 0; frame < 60; frame++, drawn++) {
+-        const flat = at(frame / 60),
+-          kept = cutOf(flat),
+-          own = Earcut(flat);
+-        expect(kept.length).toBe(own.length);
+-        for (let i = 0; i < 12; i++) {
+-          const x = 100 + random() * 230,
+-            y = random() * 200;
+-          expect(covers(flat, kept, x, y)).toBe(covers(flat, own, x, y));
+-        }
+-      }
+-    }
+-    expect(earcut.mock.calls.length).toBeLessThan(drawn / 5);
+-  });
+-
+-  it("cuts again once a kept cut would reach outside the shape", () => {
+-    // Dented at its first corner, then at its second: no cut fits both.
+-    const earcut = vi.fn(Earcut),
+-      cutOf = keptCuts(earcut),
+-      dented = [0, 0, 3, 7, 10, 10, 0, 10];
+-    cutOf([7, 7, 10, 0, 10, 10, 0, 10]);
+-    expect([...cutOf(dented)]).toEqual([...Earcut(dented)]);
+-    expect(earcut).toHaveBeenCalledTimes(2);
+-  });
+-
+-  it("knows a closed shape from an open one, and never keeps a cut that left points out", () => {
+-    const earcut = vi.fn(Earcut),
+-      cutOf = keptCuts(earcut),
+-      open = [0, 0, 10, 0, 10, 4, 4, 4, 4, 10, 0, 10],
+-      closed = [...open, 0, 0],
+-      twice = [0, 0, 10, 0, 10, 0, 10, 4, 4, 4, 4, 10, 0, 10];
+-    for (const [flat, asked] of [
+-      [open, 1],
+-      [closed, 2],
+-      [twice, 3],
+-      [open, 3],
+-      [closed, 3],
+-      [twice, 4],
+-    ] as const) {
+-      expect([...cutOf(flat)]).toEqual([...Earcut(flat)]);
+-      expect(earcut).toHaveBeenCalledTimes(asked);
+-    }
+-  });
+-
+-  it("leaves a shape that crosses itself to earcut every time it turns over", () => {
+-    const earcut = vi.fn(Earcut),
+-      cutOf = keptCuts(earcut),
+-      square = [0, 0, 10, 0, 10, 10, 0, 10],
+-      bowtie = [0, 0, 10, 10, 10, 0, 0, 10];
+-    cutOf(square);
+-    expect([...cutOf(bowtie)]).toEqual([...Earcut(bowtie)]);
+-    expect(earcut).toHaveBeenCalledTimes(2);
+-  });
+-});
+-- 
+2.43.0
+
