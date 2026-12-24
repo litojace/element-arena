@@ -258,7 +258,7 @@ for (const size of SIZES)
         size,
         lang,
         stageId: "c1-t1",
-        state: stateOf(() => 0),
+        state: stateOf("c1-t1", () => 0),
         name: `why-map-prizes-${lang}-${size.name}`,
         firstClear: FOUR_PRIZES,
       });
