@@ -113,7 +113,8 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   `themes/poster/vietnamese.css` under `:lang(vi)`). The language specs run
   `expectMarksWhole` (`tests/visual/marks-cut.ts`) on each Vietnamese
   screen: it finds a cut mark by its pixels, which `scrollHeight` never
-  sees. Ink on the edge of a neighbour's letters doesn't count: CI's
+  sees. A player's name can be Vietnamese in any language, so its box has
+  the room without `:lang(vi)` (`tests/visual/vietnamese-names.spec.ts`). Ink on the edge of a neighbour's letters doesn't count: CI's
   Chromium can draw a heading's letter one pixel aside while the box under
   it is lifted. A box behind something solid (the Lobby's open seat under
   an open comic or panel) is not judged: its words don't show, and what
@@ -200,6 +201,19 @@ What English lines must stay word for word (owner, 4 Dec 2026):
   mismatches); `tests/unit/i18n-server.test.ts` fails. To make a server
   reply friendlier, give the client a display line of its own, keyed apart
   from the server's sentence; never edit the line in place.
+- **A request that fails** (`net/api-problem.ts`): the player reads a line
+  in their language that says what to do; the raw reason goes to the
+  console, without a player's id. A screen that loads something passes its
+  own line to `problemLine(error, "loading the Shop", t("…"))` and never
+  shows `error.message` of a raw error. Notes for whoever runs the server
+  (its database, its setup) never reach a player
+  (`tests/unit/api-problem.test.ts`).
+- **A refused login step** (`auth/auth-problem.ts`): the login service's
+  error codes each have a line (`welcome.auth.problem.*`), two rows at most
+  on a 667×375 phone; a code without one reads the general line. A line
+  never says more than the service did: a wrong password and an unknown
+  address read the same (`tests/unit/auth-problem.test.ts`,
+  `tests/visual/login-errors.spec.ts`).
 - **Lines that mirror `packages/shared`** (skills, combos, passives, rites,
   roles, bios, skins, sets, collections, raid and Spire data): change the
   data and the line together, word for word, every number as it was
@@ -281,6 +295,7 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
 | The Hum (story)          | Tiếng Ngân                  | el Son                               | 共鸣               | ひびき                         | 울림                 |
 | The wrong note (story)   | Nốt sai                     | la nota equivocada                   | 错音               | まちがった音                   | 틀린 음              |
+| Encore (story)           | Encore                      | Encore                               | Encore             | アンコール                     | 앙코르               |
 | Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
 | Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |
 | Rank                     | Hạng / Xếp hạng             | Rango                                | 段位               | ランク                         | 랭크                 |
@@ -299,10 +314,10 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Outfit (Wardrobe tab)    | Trang phục                  | Atuendo                              | 装扮               | コーデ                         | 코디                 |
 | Equip                    | Trang bị                    | Equipar                              | 装备               | 装備                           | 장착                 |
 | Pets                     | Thú cưng                    | Mascotas                             | 宠物               | ペット                         | 펫                   |
-| Skin                     | skin                        | aspecto                              | 皮肤               | スキン                         | 스킨                 |
+| Skin                     | skin                        | skin                                 | 皮肤               | スキン                         | 스킨                 |
 | Aura                     | Hào quang                   | Aura                                 | 光环               | オーラ                         | 오라                 |
-| Portrait frame           | Khung avatar                | Marco de retrato                     | 头像框             | アイコン枠                     | 프로필 테두리        |
-| Damage                   | Dame                        | Daño                                 | 伤害               | ダメージ                       | 피해 / 딜량          |
+| Portrait frame           | Khung avatar                | Marco de retrato                     | 头像框             | フレーム                       | 프레임               |
+| Damage                   | Sát thương                  | Daño                                 | 伤害               | ダメージ                       | 피해 / 딜량          |
 | Round                    | hiệp                        | ronda                                | 局                 | ラウンド                       | 라운드               |
 | Dash                     | Lướt                        | Impulso                              | 冲刺               | ダッシュ                       | 대시                 |
 | Lobby                    | sảnh                        | Lobby                                | 大厅               | ロビー                         | 로비                 |
@@ -319,6 +334,37 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Revive                   | hồi sinh                    | reanimar                             | 复活               | 復活                           | 부활                 |
 | Ascendant (boss form)    | Thăng Hoa                   | Ascendido                            | 升格               | 覚醒                           | 각성                 |
 
+### Simplified Chinese: names settled by the second read
+
+The line-by-line read of the Chinese (Review, below; 23 Dec 2026) found some things under
+two names. Use these, on every screen:
+
+| English                | zh-Hans  | Not                                        |
+| ---------------------- | -------- | ------------------------------------------ |
+| Spire                  | 尖塔     | Spire, 高塔                                |
+| Climb (the Spire)      | 登塔     | 攀登                                       |
+| Echo                   | 回响     | 回声                                       |
+| Bot                    | 人机     | 机器人, AI                                 |
+| Boss                   | 首领     | Boss                                       |
+| Void Shard             | 虚空碎片 | Void Shards                                |
+| Golden Hour            | 黄金时段 | Golden Hour                                |
+| Entrance (cosmetic)    | 登场特效 | 入场                                       |
+| Victory (cosmetic)     | 胜利特效 | 胜利姿势, 胜利动作, 终结特效               |
+| Stagger (raid)         | 硬直     | 失衡                                       |
+| Ready (party)          | 已准备   | 就绪                                       |
+| Friend or join request | 申请     | 请求                                       |
+| Mochi                  | 麻薯     | 麻糬                                       |
+| Mystowl's Hush         | 噤声     | 嘘声                                       |
+| Ascendant (raid boss)  | 升格     | 觉醒, which is a Mythical skin's Awakening |
+| What an Echo is        | 紫色残影 | 复制体, 分身 (Inkpurr's copies)            |
+| Free-for-all           | 混战     | 大乱斗                                     |
+| Party                  | 队伍     | 小队                                       |
+| Raid calls             | 指令     | 战术呼叫                                   |
+| Self-revive            | 自我复活 | 自救复活                                   |
+| A victory item's name  | …庆祝    | …终结                                      |
+| A player's own picture | 照片     | 图片                                       |
+| A raid run, a match    | 一场     | 一局 (a round)                             |
+
 ## Review
 
 The translations were written by a Claude session, not by native speakers.
@@ -328,3 +374,12 @@ without waiting for a native review (4 Dec 2026); a native speaker of each
 language should still read every translated screen with `?lang=` when one
 can: tone and slang are where a translation goes wrong without being wrong.
 Players' reports of an odd line go to the line in its area file.
+
+For version 1.1 (23 Dec 2026) two more Claude sessions a language read every
+line of the game and the website as a player of that language would, and
+agreed on each change. That is still not a person's read. What it settled is
+held by tests: one skill or boss attack has one name everywhere
+(`tests/unit/i18n-one-name.test.ts`), Spanish stays Latin American
+(`tests/unit/spanish-latam.test.ts`), and the website's build stops when an
+English word has two meanings and its table doesn't choose
+(`apps/site/tools/site-i18n.ts`).

@@ -104,6 +104,8 @@
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: 0.03em;
+  /* Its marks clear the kicker (Spanish "LA REVELACIÓN"). */
+  padding-top: 0.16em;
 }
 :root[data-ui="poster"] #arena-overlay .overlay-card.match-reveal > .eyebrow {
   color: var(--el);

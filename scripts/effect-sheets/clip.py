@@ -7,9 +7,9 @@
 Each part plays its two films side by side at a phone's own size, with the
 game's sound of the newer one (audio.wav in its folder, from
 scripts/pvp-video/audio.spec.ts). --slow then plays a pair at a third of the
-speed, closer and without sound (once for each time it is given). A part may
-name one film only. --insert 2.5 adds that much closer a look, which follows
-the fighter, in each side's corner.
+speed, closer and without sound (once for each time it is given); --close
+plays it closer at full speed. A part may name one film only. --insert 2.5 adds
+that much closer a look, which follows the fighter, in each side's corner.
 """
 import argparse, json, subprocess, tempfile
 from pathlib import Path
@@ -83,12 +83,14 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--part", action="append", default=[], help="title=before,after")
     ap.add_argument("--slow", action="append", default=[], help="title=before,after")
-    ap.add_argument("--zoom", type=float, default=1.7, help="of the slow repeat")
+    ap.add_argument("--close", action="append", default=[], help="title=before,after")
+    ap.add_argument("--zoom", type=float, default=1.7, help="of --slow and --close")
     ap.add_argument("--insert", type=float, default=0, help="how close the parts' insert is; 0 for none")
     ap.add_argument("--shift", default="0,0", help="the crop's move, film pixels")
     a = ap.parse_args()
     shift = [float(v) for v in a.shift.split(",")]
     parts = [(*p.rsplit("=", 1), 1, 1) for p in a.part]
+    parts += [(*p.rsplit("=", 1), 1, a.zoom) for p in a.close]
     parts += [(*p.rsplit("=", 1), SLOW, a.zoom) for p in a.slow]
     n, sounds = 0, []
     with tempfile.TemporaryDirectory(dir=a.out.parent) as tmp:
@@ -97,10 +99,10 @@ def main():
             films = films_of(films)
             newest = [f for f in films if f][-1]
             length = len(list((newest / "frames").glob("*.png")))
-            if slow == 1 and (newest / "audio.wav").exists():
+            if slow == zoom == 1 and (newest / "audio.wav").exists():
                 sounds.append((newest / "audio.wav", n / FPS, length / FPS))
             for i in range(length * slow):
-                write(tmp, n, films, i // slow, title, zoom, shift, a.insert if slow == 1 else 0)
+                write(tmp, n, films, i // slow, title, zoom, shift, a.insert if slow == zoom == 1 else 0)
                 n += 1
         seconds = n / FPS
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(tmp / "%05d.png")]
