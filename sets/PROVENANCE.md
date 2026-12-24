@@ -75,14 +75,17 @@ Before | after: `compare/ios-1.1-build/before-after.jpg`.
 16 pictures changed, on both devices:
 
 - 01, 02, 04, 05, 06: the softer, smaller shadow under each fighter (#1616).
-- 03: only our capture. The mouse pointer rested on a tile and lifted it
+- 03 and 04: Voltkit no longer has dark rings round its eyes (#1627).
+- 03: no lifted tile either. The capture's mouse pointer rested on it
   (`scripts/app-store/pointer.ts` moves it away).
 - 08: a sharper fighter on the stage (#1620), and no lifted tile. On the iPad
   the game's cards are taller, so the last row's prices are out of view.
 - 09: the tick by "Out" is green (#1604), and no lifted tile.
 
-07 and 10 are byte for byte the approved files: taken again, they show the same
-game (07 differs only in passersby, pigeons and the moment caught).
+07 and 10 are byte for byte the approved files. 10 is the same taken again. 07
+differs in passersby, pigeons and the moment caught, and in one thing of the
+game: the Dancer is a Voltkit, so #1627 took faint rings off its eyes. It is
+about 60 pixels wide there and the change does not show at normal size.
 
 Fights: burst frames as in the script, `duel:6` on the iPad. To frame the raid
 like the approved pictures, the page's Math.random was seeded: 5 on the iPhone,
