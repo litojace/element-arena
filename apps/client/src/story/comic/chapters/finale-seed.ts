@@ -552,7 +552,7 @@ export const FINALE_SEED: Comic = {
               facing: "right",
               lean: 10,
               leans: LEANS_IN,
-              legs: [{ at: 5100, ms: 420, to: { up: 7 }, gait: "run" }],
+              legs: [{ at: 5100, ms: 420, to: { up: 0 }, leap: 7 }],
               spot: { x: 10, bottom: HALL_ROW.near, height: 38 },
             },
             {

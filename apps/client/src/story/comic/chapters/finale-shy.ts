@@ -127,7 +127,7 @@ export const FINALE_SHY: Comic = {
           // Panel 15 · two-shot · eye level · it walks the whole way across.
           backdrop: "root-seven",
           width: 1,
-          ms: 7000,
+          ms: 7900,
           lamp: { from: 0.8 },
           camera: {
             from: { x: 9, y: 0, zoom: 1.2 },
@@ -181,7 +181,7 @@ export const FINALE_SHY: Comic = {
               right: 21,
               top: 7,
               // (Said as Halcyra comes under it: its tail points at the speaker.)
-              at: 1700,
+              at: 2600,
             },
             {
               who: "halcyra",
@@ -189,7 +189,7 @@ export const FINALE_SHY: Comic = {
               left: 42,
               right: 10,
               top: 12,
-              at: 4100,
+              at: 5000,
             },
           ],
         },

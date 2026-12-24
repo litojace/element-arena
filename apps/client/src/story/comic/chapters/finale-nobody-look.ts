@@ -120,8 +120,9 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             mood: "focus",
             moods: [{ at: 3700, mood: "hurt" }],
             turns: [{ at: 3800, facing: "right" }],
-            legs: [{ at: 3800, ms: 700, to: { x: 14 }, gait: "run" }],
-            spot: { x: 45, bottom: HALL_ROW.near, height: 27 },
+            begins: { x: -14 },
+            legs: [{ at: 3800, ms: 700, to: { x: 0 }, gait: "run" }],
+            spot: { x: 59, bottom: HALL_ROW.near, height: 27 },
           },
           {
             who: "you",

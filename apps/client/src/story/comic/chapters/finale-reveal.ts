@@ -533,7 +533,7 @@ export const FINALE_REVEAL: Comic = {
           // F4a · medium · it only ever wanted to scare somebody, once.
           backdrop: "root-east",
           width: 1,
-          ms: 3600,
+          ms: 4300,
           lamp: { from: 0.85 },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
@@ -545,13 +545,14 @@ export const FINALE_REVEAL: Comic = {
               who: "duskveil",
               pose: "idle",
               facing: "right",
-              // It gives it room.
+              // It gives it room, and says why.
               turns: [
-                { at: 1900, facing: "left" },
-                { at: 2900, facing: "right" },
+                { at: 400, facing: "left" },
+                { at: 1400, facing: "right" },
               ],
-              legs: [{ at: 1900, ms: 950, to: { x: -8 }, gait: "walk" }],
-              spot: { x: 30, bottom: HALL_ROW.near, height: 50 },
+              begins: { x: 8 },
+              legs: [{ at: 400, ms: 950, to: { x: 0 }, gait: "walk" }],
+              spot: { x: 22, bottom: HALL_ROW.near, height: 50 },
             },
             {
               who: "fawnfare",
@@ -569,7 +570,7 @@ export const FINALE_REVEAL: Comic = {
               left: 8,
               right: 50,
               top: 8,
-              at: 700,
+              at: 1500,
             },
           ],
         },

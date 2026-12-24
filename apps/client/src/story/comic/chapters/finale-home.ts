@@ -42,6 +42,12 @@ const STAYING: readonly ComicActor[] = [
   },
 ];
 
+/** Up they go, and say so from there. */
+const RISES = {
+  begins: { up: -6 },
+  legs: [{ at: 100, ms: 1100, to: { up: 0 } }],
+} satisfies Partial<ComicActor>;
+
 /** Two set off: what they are, and a line each, left then right. */
 const setOff = (
   id: string,
@@ -62,11 +68,12 @@ export const GOING_HOME: readonly ComicPage[] = [
       keeper("tidelotl", { x: 20, bottom: 12, height: 62 }, "right", {
         mood: "happy",
       }),
-      keeper("lumiwick", { x: 80, bottom: 34, height: 38 }, "left", {
+      keeper("lumiwick", { x: 84, bottom: 42, height: 38 }, "left", {
         on: "the air",
         noShadow: "in the air",
-        // Up, and away.
-        legs: [{ at: 6000, ms: 1600, to: { x: 6, up: 14 } }],
+        // It takes off, and calls down.
+        begins: { x: -4, up: -8 },
+        legs: [{ at: 2400, ms: 1600, to: { x: 0, up: 0 } }],
       }),
     ],
     [
@@ -81,7 +88,7 @@ export const GOING_HOME: readonly ComicPage[] = [
       {
         who: "lumiwick",
         line: "story.finale.tuesdays",
-        left: 62,
+        left: 58,
         right: 4,
         top: 8,
         at: 4200,
@@ -127,9 +134,10 @@ export const GOING_HOME: readonly ComicPage[] = [
       keeper("inkpurr", { x: 29, bottom: 12, height: 40 }, "right", {
         mood: "happy",
       }),
-      keeper("prismell", { x: 77, bottom: 12, height: 60 }, "right", {
-        // It slides off as it says so.
-        legs: [{ at: 5600, ms: 2000, to: { x: 2.5 } }],
+      keeper("prismell", { x: 79.5, bottom: 12, height: 60 }, "right", {
+        // It slides off, and says so.
+        begins: { x: -2.5 },
+        legs: [{ at: 2200, ms: 1800, to: { x: 0 } }],
       }),
     ],
     [
@@ -154,19 +162,19 @@ export const GOING_HOME: readonly ComicPage[] = [
   ),
   setOff(
     "just-off",
-    5600,
+    6000,
     [
       ...STAYING,
-      keeper("crackle", { x: 33, bottom: 44, height: 28 }, "right", {
+      keeper("crackle", { x: 33, bottom: 50, height: 28 }, "right", {
         on: "the air",
         noShadow: "in the air",
-        legs: [{ at: 3600, ms: 1800, to: { up: 6 } }],
+        ...RISES,
       }),
-      keeper("fizz", { x: 67, bottom: 44, height: 28 }, "left", {
+      keeper("fizz", { x: 67, bottom: 50, height: 28 }, "left", {
         on: "the air",
         noShadow: "in the air",
         mood: "happy",
-        legs: [{ at: 3600, ms: 1800, to: { up: 6 } }],
+        ...RISES,
       }),
     ],
     [
@@ -176,7 +184,7 @@ export const GOING_HOME: readonly ComicPage[] = [
         left: 6,
         right: 70,
         top: 10,
-        at: 600,
+        at: 1100,
       },
       {
         who: "fizz",
@@ -185,7 +193,7 @@ export const GOING_HOME: readonly ComicPage[] = [
         left: 72,
         right: 2,
         top: 6,
-        at: 1900,
+        at: 2400,
       },
     ],
   ),
