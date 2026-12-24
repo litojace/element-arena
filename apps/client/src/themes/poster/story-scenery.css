@@ -305,6 +305,16 @@
   filter: brightness(0.84) hue-rotate(-215deg) sepia(0.27) hue-rotate(215deg)
     saturate(1.4);
 }
+/* The Plaza at night: its paving is so dark that a shade must be darker
+   still to hold whoever stands there to the ground, a pale Echo too. */
+:root[data-ui="poster"] .story-comic .is-plaza-night .sc-shade {
+  background: radial-gradient(
+    closest-side,
+    rgba(4, 4, 14, 1),
+    rgba(4, 4, 14, 0.8) 55%,
+    rgba(4, 4, 14, 0)
+  );
+}
 /* A still of an earlier panel (previously.ts): cooler, a little darker, and
    it comes up slowly out of the dark. */
 :root[data-ui="poster"] .story-comic .sc-panel.is-memory {
@@ -788,7 +798,7 @@
 @keyframes sc-prop-falter {
   31.6%,
   57.9% {
-    opacity: 0.12;
+    opacity: var(--low, 0.12);
   }
 }
 
@@ -863,6 +873,8 @@
   white-space: pre-line;
   /* Japanese and Chinese too break only after a mark, never in a word. */
   word-break: keep-all;
+  /* A line may say where it breaks ("\n"), as lettered sound may. */
+  white-space: pre-line;
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-lettered {
   animation: sc-fade 500ms ease-out var(--at) both;
@@ -901,5 +913,44 @@
   to {
     opacity: 0;
     transform: translate(var(--blow), -22%) scale(1.3);
+  }
+}
+
+/* A photograph (comic-types.ts ComicPanel.photo): its paper round it, wider
+   at the foot, where its caption is written; the picture comes up out of
+   the white. */
+:root[data-ui="poster"] .story-comic .is-photo {
+  --photo-edge: 8px;
+  --photo-foot: 38px;
+}
+:root[data-ui="poster"] .story-comic .is-photo .sc-shake::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: var(--photo-edge) solid var(--paper);
+  border-bottom-width: var(--photo-foot);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  clip-path: inset(0);
+}
+:root[data-ui="poster"] .story-comic.is-moving .is-photo.is-shown .sc-shot {
+  animation: sc-photo-develops 1500ms ease-out both;
+}
+@keyframes sc-photo-develops {
+  from {
+    filter: saturate(0) contrast(0.5) brightness(3.2);
+  }
+}
+:root[data-ui="poster"] .story-comic .is-photo .sc-caption {
+  inset: auto var(--photo-edge) 0;
+  z-index: 3;
+  color: var(--ink);
+  line-height: var(--photo-foot);
+  text-shadow: none;
+}
+@media (min-height: 520px) {
+  :root[data-ui="poster"] .story-comic .is-photo {
+    --photo-edge: 14px;
+    --photo-foot: 60px;
   }
 }

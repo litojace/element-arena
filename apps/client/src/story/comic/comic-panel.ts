@@ -81,12 +81,12 @@ function shadows(
       shadeStyle(painted, stand, a.floats ?? 0, { shadows: falls, groundEnds }),
     );
     shade.dataset.who = a.who;
-    if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
     if (stand.up) shade.dataset.on = a.on;
     if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
     // (On a thing that bobs, it bobs too: a stone in the sky.)
     if (stand.up && a.afloat)
       setAfloat(shade, { height: parseFloat(shade.style.height) });
+    if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
     // (Its live figure takes it along as it goes: comic-rig-game.ts.)
     shade.dataset.actor = String(index);
     restShade(shade, a);
@@ -113,6 +113,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
+    if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     // (Its picture's lowest part is its shadow, not its feet.)
@@ -219,6 +220,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
+  figure.classList.toggle("is-photo", !!panel.photo);
   if (light) figure.classList.add(`is-light-${light}`);
   if (darkSky) figure.classList.add("is-dark-sky");
   const shake = el("div", "sc-shake");

@@ -15,6 +15,8 @@ import type { PoseOrder } from "../comic-actors";
 import type { Arms } from "../comic-timing";
 import type { Room } from "../still-sheet";
 import type { Carried } from "./carried";
+import type { CrownPlace } from "./seeing-stars";
+import type { GlassesPlace } from "./sunglasses";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -31,6 +33,8 @@ export interface RigFrame {
   arms?: Arms;
   /** How far into its panel, ms; none in a still, which shows the end. */
   ms?: number;
+  /** How far the sunglasses it wears have come into view, 0 to 1 (all). */
+  worn?: number;
   /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
   wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
@@ -63,6 +67,13 @@ export interface ComicRig {
    */
   parts?: readonly RigPart[];
   /**
+   * Where sunglasses lie on it, just rendered: over its eyes, or at each
+   * edge of its head seen from behind.
+   */
+  glassesOn?(): readonly GlassesPlace[];
+  /** The top of its head, just rendered, in the container it draws in. */
+  crownOn?(): CrownPlace | undefined;
+  /**
    * How far its move has it off the ground just now, rig units (a cheer's
    * bounce): its shadow draws in with it. A figure that never hops has none.
    */
@@ -75,6 +86,9 @@ export interface ComicRig {
   underArm?(image: Phaser.GameObjects.Image): boolean;
   destroy(): void;
 }
+
+/** A champion's rig draws its art at half size (rig.ts): art units a rig unit. */
+export const ART_PER_RIG_UNIT = 2;
 
 /** A figure's middle over its feet, in rig units: what it turns about. */
 export const FIGURE_MIDDLE = 45;

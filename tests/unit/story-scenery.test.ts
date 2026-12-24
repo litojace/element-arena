@@ -17,11 +17,16 @@ import {
   BACKDROPS,
   BACKDROP_FILES,
 } from "../../apps/client/src/story/comic/backdrops";
-import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
-import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
+import {
+  GUESTS,
+  isGuest,
+  type GuestId,
+} from "../../apps/client/src/story/comic/cast";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglasses";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
@@ -120,6 +125,12 @@ describe("the story comic's painted scenery", () => {
         ),
       ),
       ...COMICS.flatMap(propPicturesFor),
+      // Sunglasses on a face (ComicActor.glasses).
+      ...COMICS.flatMap(({ pages }) =>
+        pages
+          .flatMap(({ panels }) => panels.flatMap(({ actors }) => actors))
+          .flatMap(({ glasses }) => (glasses ? glassesPictures(glasses) : [])),
+      ),
       ...held,
     ]);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);

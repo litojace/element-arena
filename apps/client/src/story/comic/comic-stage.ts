@@ -97,7 +97,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
   const mine = a.who === "you";
   return {
     who: a.who === "you" ? you.champion : a.who,
-    skin: mine ? you.skin : null,
+    skin: mine ? you.skin : a.wears ? { skin: a.wears } : null,
     pose: finalPose(a),
     at: a.at ?? 0.3,
     facing: finalFacing(a),
@@ -108,6 +108,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     shell: a.shell ?? false,
     emptyHands: a.emptyHands || putsAway(a),
     silhouette: a.silhouette,
+    singed: a.singed,
     noEffects: a.noEffects,
     light: a.light,
     tilt: a.tilt,
@@ -117,6 +118,8 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     crest: a.crest?.lean,
     arms: armsAtRest(a),
     bears: !!a.bears,
+    glasses: a.glasses,
+    stars: a.stars,
     mood: finalMood(a),
     asleep: asleepAt(a, Infinity),
   };
@@ -213,11 +216,11 @@ export class ComicStage {
   /**
    * Play `panel` (its element `node`): its live rigs over its stills.
    * `still` (Reduce motion): poses change, nothing walks or rises. False
-   * if it plays none (Low graphics, a memory): its stills stay.
+   * if it plays none (Low graphics, a memory, a photo): its stills stay.
    */
   play(panel: ComicPanel, node: HTMLElement, still: boolean): boolean {
-    // (A memory is its stills: nobody in it breathes.)
-    if (!this.rigs || panel.memory) return false;
+    // (A memory and a photo are their stills: nobody in them breathes.)
+    if (!this.rigs || panel.memory || panel.photo) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
     const shades = panel.actors.map((_, i) =>

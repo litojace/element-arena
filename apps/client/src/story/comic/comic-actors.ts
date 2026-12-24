@@ -14,7 +14,7 @@ import type { Mood, SkinLook } from "../../creature-design";
 import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Arms } from "./comic-timing";
-import type { Facing, ThingInHand } from "./comic-types";
+import type { Facing, ThingInHand, WornGlasses } from "./comic-types";
 import type { Stance } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
@@ -33,6 +33,8 @@ export interface PoseOrder {
   emptyHands?: boolean;
   /** Only its shape (ComicActor.silhouette). */
   silhouette?: boolean;
+  /** Its yuzu has a stripe burned across it (ComicActor.singed). */
+  singed?: boolean;
   /** Without its skin's effects (ComicActor.noEffects). */
   noEffects?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
@@ -49,6 +51,10 @@ export interface PoseOrder {
   arms?: Arms;
   /** It bears something up at the panel's end (ComicActor.bears). */
   bears?: boolean;
+  /** The sunglasses it wears (ComicActor.glasses). */
+  glasses?: WornGlasses;
+  /** Stars go round over its head (ComicActor.stars). */
+  stars?: boolean;
   /** What it has with it (ComicActor.has). */
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
@@ -62,16 +68,18 @@ const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
 
 /**
  * `order` with nothing but its body: what it is sized by. A champion in its
- * own look, not a skin's; a guest without the light that gives it a shadow.
+ * own look, not a skin's, and no stars; a guest without the light that gives
+ * it a shadow.
  */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
   light: inItsLight(order) ? undefined : order.light,
+  stars: undefined,
 });
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) =>
-  !!order.skin || inItsLight(order);
+  !!order.skin || !!order.stars || inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -91,6 +99,7 @@ export const poseKey = (p: PoseOrder) =>
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
     p.silhouette ? "silhouette" : "",
+    p.singed ? "singed" : "",
     p.noEffects ? "no-effects" : "",
     p.light ?? "",
     p.tilt ?? 0,
@@ -99,6 +108,10 @@ export const poseKey = (p: PoseOrder) =>
     p.crest ?? "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.bears ? "bears" : "",
+    p.glasses
+      ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0},${p.glasses.crooked ?? 0}`
+      : "",
+    p.stars ? "stars" : "",
     p.mood ?? "",
     p.asleep ? "asleep" : "",
     p.has ? JSON.stringify(p.has) : "",

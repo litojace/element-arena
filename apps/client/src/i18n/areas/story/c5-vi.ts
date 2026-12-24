@@ -17,23 +17,23 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.welcome":
     "Chào mừng tới Đại Lộ! Có ba người thôi à? Nè, kính râm. Đeo đi, tin mình.",
   "story.ch5.opening.astrabun":
-    "Astrabun ở lại nấu bữa sáng rồi. Giờ Snoozaku hễ thức dậy là đói.",
+    "Astrabun ở lại nấu bữa\u00a0sáng rồi. Giờ Snoozaku hễ thức dậy là đói.",
   "story.ch5.opening.nobodysSlept":
     "Auralynx dặn tìm nơi mấy tuần nay không ai ngủ được. Vậy đúng chỗ này rồi.",
   "story.ch5.opening.sunglasses":
-    "Nửa đêm mà sáng tới mức đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi.",
+    "Nửa đêm mà sáng tới mức phải đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi.",
   "story.ch5.opening.seesEverything":
     "Ánh sáng lớn cỡ đó chắc thấy hết mọi thứ. Mình tới đó hỏi về nốt sai đi.",
   "story.ch5.opening.tooBright":
     "Bạn đi hỏi giùm nha. Dân đào hầm như tui thấy chói quá, không thấy cả chân.",
   "story.ch5.opening.stillSkipping":
-    "Với lại đài phun nước vẫn còn lỡ nhịp. Phải có ai về canh chừng nó chứ.",
+    "Với lại đài phun\u00a0nước vẫn còn lỡ nhịp. Phải có ai về canh\u00a0chừng nó chứ.",
   "story.ch5.opening.yourSpeed":
     "Wombolder, mình về cùng bạn. …Đi chậm cỡ bạn cũng được.",
   "story.ch5.opening.goodNoon":
     "Chào buổi tối. Hay trưa nhỉ? Bà là Madame Sunny. Bà luôn quay về phía mặt trời.",
   "story.ch5.opening.ourKeeper":
-    "Kia đâu phải mặt trời, con. Đó là Prismell, Thú Giữ Nốt ở đây.",
+    "Kia đâu phải mặt\u00a0trời, con. Đó là Prismell, Thú\u00a0Giữ\u00a0Nốt ở đây.",
   "story.ch5.opening.noteOfLight": "Prismell giữ nốt của ánh sáng.",
   "story.ch5.opening.allTheWayUp":
     "Một đêm nọ, Prismell tự bật sáng hết cỡ. Không ai biết vì sao.",
@@ -49,27 +49,30 @@ const lines: Lines<typeof storyC5> = {
     "Mà mới gặp thì phải giao lưu một trận trước chứ ha? Ừ, đúng rồi.",
   "story.ch5.opening.whoImFlyingWith":
     "Có vậy mình mới nghe ra mình đang bay cùng ai.",
+  "story.ch5.dojo.title": "Cái Đèn Ngủ",
   "story.ch5.dojo.flyWithMe":
-    "Được đó! Bạn tỏa sáng hơn mình tưởng. Cho bạn bay cùng.",
+    "Được đó! Bạn tỏa\u00a0sáng hơn mình tưởng. Cho bạn bay cùng.",
   "story.ch5.dojo.wontTurnDown":
-    "Ánh sáng kia không chịu giảm. Mấy tuần nay không ai ngủ được.",
+    "Ánh sáng kia không chịu giảm. Đến cả trăng cũng bỏ cuộc rồi.",
   "story.ch5.dojo.palms": "Mấy cây cọ còn rám nắng luôn.",
   "story.ch5.dojo.nightLight":
-    "Mình là đèn ngủ mà. “Sợ tối hả? Có mình đây rồi.”",
+    "Mình là đèn\u00a0ngủ mà. “Sợ tối hả? Có mình đây rồi.”",
   "story.ch5.dojo.noDark":
     "…Mà giờ đâu còn bóng tối. Không ai cần mình. Nên mình ngắm đèn.",
-  "story.ch5.dojo.soPretty": "Mà cái ánh sáng kia thì ĐẸP ơi là đẹp.",
+  "story.ch5.dojo.soPretty":
+    "Mà cái ánh\u00a0sáng kia thì ĐẸP\u00a0ơi\u00a0là\u00a0đẹp.",
   "story.ch5.dojo.echoes":
-    "Echo kìa! Mấy trận giao lưu cũ để lại đó. Cái gì phát sáng là tụi nó mê.",
+    "Echo kìa! Bản sao mấy trận cũ để lại đó. Cái gì phát sáng là tụi nó mê.",
   "story.ch5.dojo.wakeItUp":
-    "Mà có ai đang nổi ở giữa ao kìa. Mình gọi dậy không?",
+    "Mà có ai đang nổi ở giữa ao kìa. Mình gọi\u00a0dậy không?",
   "story.ch5.dojo.notWorried": "Mình có ngủ đâu. Chỉ là mình không lo thôi.",
   "story.ch5.dojo.aBitWorried":
     "Mình thì hơi lo. Sáng cỡ này, trúng đòn nào cũng rát hơn.",
+  "story.ch5.pond.title": "Không Đổi Trả",
   "story.ch5.pond.almostGotUp":
     "Mình là Sunbara. Cảm ơn nha. Suýt nữa là mình phải đứng dậy rồi.",
   "story.ch5.pond.whereAreYours": "Sao bạn không đeo kính râm?",
-  "story.ch5.pond.hiding": "Ai cũng trốn ánh sáng đó hết.",
+  "story.ch5.pond.hiding": "Ai cũng trốn ánh\u00a0sáng đó hết.",
   "story.ch5.pond.lonely": "Mình thì nghĩ, chắc ánh sáng đó cô đơn.",
   "story.ch5.pond.sitNextToIt":
     "Cho mình đi cùng. Mình muốn tới ngồi cạnh nó một lát.",
@@ -82,6 +85,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.canYou": "Bạn thì sao?",
   "story.ch5.pond.howMany": "Có mấy đứa?",
   "story.ch5.pond.oohAMirror": "…Ồ, cái gương.",
+  "story.ch5.mirrors.title": "Chưa Ai Hỏi Cả",
   "story.ch5.mirrors.aRainbow": "Cầu vồng kìa! Mấy tuần rồi mới có lại đó!",
   "story.ch5.mirrors.oneGrayStripe": "…Sao có một sọc màu xám vậy?",
   "story.ch5.mirrors.hush": "Suỵt, con. Chuyện đó đừng nhắc tới.",
@@ -95,8 +99,9 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.walkThrough": "Gương xoay rồi. Mình đi qua được rồi.",
   "story.ch5.mirrors.photoBooth":
     "Đi đâu được? Đường chật cứng người. Đó là… chỗ chụp hình hả?",
+  "story.ch5.photo.title": "Còn Một Tấm Hình",
   "story.ch5.photo.autograph":
-    "Bạn là người đánh thức Snoozaku đúng không? Cho mình xin chữ ký nha!",
+    "Bạn là người đánh\u00a0thức Snoozaku đúng không? Cho mình xin chữ ký nha!",
   "story.ch5.photo.theHalcyra":
     "HALCYRA kìa! Đích thân HALCYRA luôn! Thôi khỏi chữ ký nha!",
   "story.ch5.photo.sorryImLate":
@@ -108,6 +113,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "Khoan, đứa đó là Echo. Mình ở đằng này nè.",
   "story.ch5.photo.lastOneStanding":
     "Mọi người chen hết vào hình của mình rồi. Được. Ai trụ lại cuối cùng thì chụp.",
+  "story.ch5.picture.title": "Một Lần Rồi Đó",
   "story.ch5.picture.allWhite": "Hình ra rồi… ra rồi nè… Ủa… trắng tinh.",
   "story.ch5.picture.iLookGreat": "Mình lên hình đẹp ghê.",
   "story.ch5.picture.notOnePhoto":
@@ -122,6 +128,7 @@ const lines: Lines<typeof storyC5> = {
     "Nó đứng trong ánh sáng của Thú Giữ Nốt lâu quá. Echo bắt chước lẹ lắm.",
   "story.ch5.picture.illWatch":
     "Nó chắn đường rồi. Bạn lên đấu đi. Mình đứng đằng kia coi.",
+  "story.ch5.court.title": "Hai Lần Rồi Đó",
   "story.ch5.court.toasted": "Có tia sáng nướng luôn quả yuzu của mình rồi.",
   "story.ch5.court.yuzusFine":
     "Không sao. Nó mọc lại hoài mà. Với lại nướng lên cũng ngon.",
@@ -134,14 +141,15 @@ const lines: Lines<typeof storyC5> = {
     "Mình cũng đi gặp Prismell. Mình muốn biết ai sẽ cùng mình vào đó.",
   "story.ch5.court.duelMe":
     "Vậy đấu với mình đi. Theo kiểu của mình. Từ thật xa.",
+  "story.ch5.shade.title": "Đánh Bóng Mỗi Ngày",
   "story.ch5.shade.letsSayIWon":
     "Coi như mình thắng nha. …Không hả? Thôi được, bạn thắng. Đừng kể Gilt nghe.",
   "story.ch5.shade.polishedDaily":
-    "Mỏ pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không?",
+    "Mỏ mình là pha\u00a0lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không?",
   "story.ch5.shade.wholeShell":
-    "Prismell đó. Prismell đánh bóng nguyên cái vỏ. Không sót ngày nào.",
+    "Prismell đó. Prismell đánh\u00a0bóng nguyên cái vỏ. Không sót ngày nào.",
   "story.ch5.shade.scaredOfASmudge":
-    "Không ai làm tới mức đó, trừ khi sợ người ta thấy một vết bẩn.",
+    "Không ai làm tới mức\u00a0đó, trừ khi sợ người\u00a0ta thấy một vết bẩn.",
   "story.ch5.shade.grayStripe": "Mình thấy cầu vồng có một sọc xám.",
   "story.ch5.shade.whatKind": "Vết bẩn gì vậy?",
   "story.ch5.shade.aGrayOne":
@@ -150,8 +158,9 @@ const lines: Lines<typeof storyC5> = {
     "…Prismell không hề khoe. Sáng chói vậy là để không ai nhìn được.",
   "story.ch5.shade.allAlone":
     "Vậy mà mình để Prismell một mình. Suốt mấy tuần. …Đi thôi.",
+  "story.ch5.doorstep.title": "Ai Nhặt Được Thì Giữ",
   "story.ch5.doorstep.thatsMine":
-    "Khoan, thấu kính đó của mình! Mình hay soi nó để đánh bóng mỏ.",
+    "Khoan, thấu\u00a0kính đó của mình! Mình hay soi nó để đánh bóng mỏ.",
   "story.ch5.doorstep.findersKeepers":
     "Ai nhặt được thì giữ! Mình là Trinket mà, cái gì lấp lánh là mình giữ.",
   "story.ch5.doorstep.unless":
@@ -160,16 +169,18 @@ const lines: Lines<typeof storyC5> = {
     "Diễu hành hóa trang! Mỗi hiệp, ai cũng hóa thành người khác!",
   "story.ch5.doorstep.howMany": "…Bao nhiêu bộ đồ?",
   "story.ch5.doorstep.allOfThem": "TẤT CẢ.",
+  "story.ch5.window.title": "Chim Bói Cá",
   "story.ch5.window.aDeal":
     "Diễn hay nhất mấy tuần nay! Nè, trả thấu kính. Nhưng kính râm mình giữ.",
   "story.ch5.window.theKingfisher":
     "Thấy ô kính kia không? Chim bói cá đó là mình. Tự tay Prismell mài kính đó.",
   "story.ch5.window.shine":
-    "Thấu kính này cũng là Prismell cho. Còn dặn: người ta đã nhìn thì cứ tỏa sáng.",
+    "Thấu kính này cũng là Prismell cho. Còn dặn: người\u00a0ta đã nhìn thì cứ tỏa sáng.",
   "story.ch5.window.obviously":
     "Hôm đó mình không nói cảm ơn. Mình nói “tất nhiên rồi”.",
+  "story.ch5.atrium.title": "Cấm Chụp Hình, Cưng À",
   "story.ch5.atrium.halt":
-    "Đứng lại! Ta canh ánh sáng này mấy tuần rồi. Ta thấy bốn vị… và cả đống đốm.",
+    "Đứng lại! Ta canh ánh\u00a0sáng này mấy tuần rồi. Ta thấy bốn vị… và cả đống đốm.",
   "story.ch5.atrium.overHere": "Tụi mình ở đằng này mà.",
   "story.ch5.atrium.noVisitors":
     "Prismell dặn không tiếp khách. …Giọng nghe buồn lắm.",
@@ -183,7 +194,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.atrium.noPhotos": "Cưng à. Cấm chụp hình.",
   "story.ch5.atrium.inMyLight": "Còn cưng thì… đang đứng trong ánh đèn của TA.",
   "story.ch5.atrium.aLittle":
-    "Ai cũng mệt rồi. Bạn giảm sáng một chút được không?",
+    "Ai cũng mệt rồi. Bạn giảm sáng một\u00a0chút được không?",
   "story.ch5.atrium.letYouSee": "Giảm sáng? Để cho ai cũng THẤY hết à?",
   "story.ch5.atrium.seeWhat": "Thấy gì, Prismell?",
   "story.ch5.atrium.showGoesOn":
@@ -192,7 +203,8 @@ const lines: Lines<typeof storyC5> = {
     "Prismell không chịu nói. Vậy thì giao lưu. Đó là cách để nghe được nhau.",
   "story.ch5.atrium.focus": "Lumoth. Tập trung.",
   "story.ch5.atrium.imFocusing":
-    "Mình ĐANG tập trung mà. Tập trung vào ánh sáng đó, mới khổ.",
+    "Mình ĐANG tập\u00a0trung mà. Tập trung vào ánh\u00a0sáng đó, mới khổ.",
+  "story.ch5.gray.title": "Cục Đá Đẹp Lắm",
   "story.ch5.gray.dontLook": "Cưng ơi… đừng nhìn.",
   "story.ch5.gray.prettiest": "Ồ. Sọc đó là đẹp nhất luôn.",
   "story.ch5.gray.ifAnyoneSaw":
@@ -222,6 +234,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.thatsIt": "Đó chính là nốt sai. Nó làm Prismell hóa xám.",
   "story.ch5.gray.findIt":
     "Vậy thì phải tìm cho ra nó, trước khi nó làm hỏng thêm thứ gì.",
+  "story.ch5.dusk.title": "Bữa Tiệc Vui Nhất",
   "story.ch5.dusk.basket":
     "Bỏ kính râm vô giỏ nha! Tiệc này vui nhất từ trước tới giờ. Giờ thì đi ngủ!",
   "story.ch5.dusk.aLeft":
@@ -244,6 +257,7 @@ const lines: Lines<typeof storyC5> = {
     "Trời tối. Ai cũng nói chưa thấy đêm nào có màu đẹp như vậy.",
   "story.ch5.noteBack":
     "Thú Giữ Nốt SON đã đúng nốt trở lại. Được năm rồi. Còn hai.",
+  "story.ch5.night.title": "Ngủ Một Giấc Đã",
   "story.ch5.night.inMyEyes":
     "Ta không thấy nốt sai đi đâu, cưng à. Đèn của ta làm chính ta chói mắt.",
   "story.ch5.night.askTheOne":
@@ -262,9 +276,9 @@ const lines: Lines<typeof storyC5> = {
     "…Mình đi trước nha. Phải có ai tới ngồi cùng chứ.",
   "story.ch5.night.actualNight": "Về tới nhà. Đêm rồi. Đêm thật sự.",
   "story.ch5.night.walkedIn": "Nó từ rìa phố đi vào. Có một mình.",
-  "story.ch5.night.yourFace": "…Nó có gương mặt y hệt bạn.",
+  "story.ch5.night.yourFace": "…Nó có gương\u00a0mặt y hệt bạn.",
   "story.ch5.night.leavesOne":
-    "Chắc là Echo. Trận giao lưu nào cũng để lại một đứa, mà mình đánh nhiều rồi.",
+    "Chắc là Echo. Trận giao\u00a0lưu nào cũng để lại một\u00a0đứa, mà mình đánh nhiều rồi.",
   "story.ch5.night.wasListening": "Nó không muốn đánh. Nó đang lắng nghe.",
   "story.ch5.night.toWhat": "Nghe gì?",
   "story.ch5.night.lookedSad":
@@ -277,7 +291,8 @@ const lines: Lines<typeof storyC5> = {
   "story.line.c5LanesCut": "Halcyra: Làn? Cắt rồi. Khỏi cảm ơn.",
   "story.line.c5WontDim":
     "Prismell không tự tắt được! Chuyền ánh sáng cho nhau, đưa tới ô kính lớn!",
-  "story.line.c5NotLooking": "Lumoth: Không nhìn. Không nhìn. Giữ đây.",
+  "story.line.c5NotLooking":
+    "Lumoth: Không nhìn. Không nhìn. Mình vẫn giữ đây.",
   "story.line.c5Again": "Halcyra: Trượt rồi. Ngắm, hít thở, lại nào.",
   "story.line.c5Dims": "Prismell dịu lại.",
   "story.why.c5-t1":
@@ -293,7 +308,7 @@ const lines: Lines<typeof storyC5> = {
     "Thắng buổi diễu hành của Trinket, lấy lại thấu kính cho Halcyra.",
   "story.why.c5-t8": "Prismell không chịu giảm sáng, mà cũng không nói vì sao.",
   "story.win.c5-t8":
-    "Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.",
+    "Chuyền tia nắng tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.",
   "story.name.c5-t1": "Ồ, Lấp Lánh",
   "story.name.c5-t2": "Chói Lòa",
   "story.name.c5-t3": "Vườn Gương",

@@ -13,14 +13,19 @@ import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import {
   PRISMELL_SCALE,
   paintPrismellAtlas,
+  paintPrismellClose,
   prismellFacing,
   prismellPlacements,
   prismellPose,
   type PrismellCue,
   type PrismellFrame,
+  type PrismellPose,
 } from "./boss-prismell";
 
 export const PRISMELL_ATLAS = "prismell-atlas";
+/** Seen close, in a comic (boss-prismell.ts, paintPrismellClose). */
+const CLOSE_ATLAS = "prismell-atlas-close";
+type AtlasKey = typeof PRISMELL_ATLAS | typeof CLOSE_ATLAS;
 
 export interface PrismellLook extends PrismellCue {
   /** The boss's position in the graphics layer (its floor point). */
@@ -29,6 +34,10 @@ export interface PrismellLook extends PrismellCue {
   /** Where it faces (screen radians). */
   angle: number;
   gilded: boolean;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<PrismellPose>;
+  /** Drawn from the close atlas (prewarmCloseAtlas), with no fight's marks. */
+  close?: boolean;
 }
 
 type Sorted = Phaser.GameObjects.Image & { vz: number };
@@ -42,26 +51,40 @@ interface Rig {
   facing?: number;
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
-const frames = new Map<string, PrismellFrame>();
+const frames: Record<AtlasKey, Map<string, PrismellFrame>> = {
+  [PRISMELL_ATLAS]: new Map(),
+  [CLOSE_ATLAS]: new Map(),
+};
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Paint the atlas now (while the battle loads), not on the first frame. */
 export const prewarmAtlas = (scene: Phaser.Scene) => {
-  atlas(scene);
+  atlas(scene, PRISMELL_ATLAS);
+};
+/** The same for a comic's close view. */
+export const prewarmCloseAtlas = (scene: Phaser.Scene) => {
+  atlas(scene, CLOSE_ATLAS);
 };
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
 export const prepaintAtlas = () =>
   keepPrepainted("prismatail", paintPrismellAtlas);
-function atlas(scene: Phaser.Scene) {
-  if (scene.textures.exists(PRISMELL_ATLAS)) return PRISMELL_ATLAS;
-  const A = takePrepainted("prismatail", paintPrismellAtlas);
+const CLOSE_KEY = "prismatail:close";
+/** Paint the close view ahead (boss-prepaint.ts). */
+export const prepaintCloseAtlas = () =>
+  keepPrepainted(CLOSE_KEY, paintPrismellClose);
+function atlas(scene: Phaser.Scene, key: AtlasKey) {
+  if (scene.textures.exists(key)) return key;
+  const A =
+    key === CLOSE_ATLAS
+      ? takePrepainted(CLOSE_KEY, paintPrismellClose)
+      : takePrepainted("prismatail", paintPrismellAtlas);
   // A plain image source (canvas-texture.ts): no pixel read-back.
-  const texture = addCanvasTexture(scene.textures, PRISMELL_ATLAS, A.canvas);
+  const texture = addCanvasTexture(scene.textures, key, A.canvas);
   for (const [name, f] of Object.entries(A.frames)) {
     texture?.add(name, 0, f.x, f.y, f.w, f.h);
-    frames.set(name, f);
+    frames[key].set(name, f);
   }
-  return PRISMELL_ATLAS;
+  return key;
 }
 
 /**
@@ -75,9 +98,9 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
   const rig = rigs.get(g) ?? createRig(g);
   const facing = prismellFacing(o.angle, rig.facing);
   rig.facing = facing;
-  const P = prismellPose(o);
+  const P = { ...prismellPose(o), ...o.pose };
   const placed = prismellPlacements(P, facing, o.phase);
-  const sheet = atlas(scene);
+  const sheet = atlas(scene, o.close ? CLOSE_ATLAS : PRISMELL_ATLAS);
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing);
   rig.root.setData("view", placed.view);
@@ -95,7 +118,7 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
     layer: Phaser.GameObjects.Container,
   ) => {
     for (const p of list) {
-      const f = frames.get(p.piece);
+      const f = frames[sheet].get(p.piece);
       if (!f) continue;
       let img = rig.images.get(p.key);
       if (!img) {
@@ -122,7 +145,7 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
     if (!seen.has(key)) img.setVisible(false);
   rig.actor.sort("vz");
   const heart = placed.heart;
-  if (!o.dead) {
+  if (!o.dead && !o.close) {
     if (P.open > 0.5) {
       // the open weak point's ring, as every boss shows it
       rig.front.fillStyle(0xaaffdf, 0.15).fillCircle(heart.x, heart.y, 20);

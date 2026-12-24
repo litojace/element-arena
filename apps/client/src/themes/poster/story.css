@@ -501,6 +501,19 @@
   margin-right: 8px;
   color: var(--gold);
 }
+/* However long what you can say is, it stays inside its own button, on a
+   second line if it must, and Back keeps its size beside it. */
+:root[data-ui="poster"] .story-comic .sc-back {
+  flex: none;
+}
+:root[data-ui="poster"] .story-comic .sc-reply {
+  min-width: 0;
+  height: auto;
+  padding-block: 7px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 /* Cream is what is chosen (going back to a page whose reply was picked). */
 :root[data-ui="poster"] .story-comic .sc-reply[aria-pressed="true"] {
   background: var(--paper);

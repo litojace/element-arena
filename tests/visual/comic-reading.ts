@@ -530,10 +530,11 @@ export async function checkEveryPage(
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
     // Its cast plays live: a panel whose rigs can't start keeps its stills,
-    // and only the page's console says so.
+    // and only the page's console says so. (A memory and a photo are their
+    // stills: comic-stage.ts, play.)
     await expect(
       page.locator(
-        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory):not(.is-live)",
+        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory, .is-photo, .is-live)",
       ),
       `${name} ${id}: stills only`,
     ).toHaveCount(0);

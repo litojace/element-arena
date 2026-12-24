@@ -157,7 +157,8 @@ export function town(c: Ctx) {
   for (const t of TOWN) stand(c, t);
 }
 
-const lantern = (t: { x: number; z: number }) => {
+/** Where a lamp stands, and its lantern's middle over it. */
+export const lantern = (t: { x: number; z: number }) => {
   const at = onSquare(t.x, t.z);
   return { ...at, top: at.y - LANTERN * LAMP_K * at.s * PLAZA_UNIT };
 };

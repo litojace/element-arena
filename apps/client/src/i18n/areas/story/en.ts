@@ -27,9 +27,9 @@ export const story = {
   ...storyC2,
   ...storyC3,
   ...storyC4,
+  ...storyC5,
   ...storyC3Why,
   ...storyC3SoFar,
-  ...storyC5,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",

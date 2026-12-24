@@ -37,15 +37,17 @@ import {
 import { GUESTS, isGuest, roomOf } from "./cast";
 import { championRig } from "./cast/champion";
 import { championParts } from "./cast/champion-parts";
-import { withThing } from "./cast/thing-in-hand";
+import { withStars } from "./cast/seeing-stars";
+import { glassesPictures, withGlasses } from "./cast/sunglasses";
 import { loadPictures } from "./scenery/pictures";
+import { withThing } from "./cast/thing-in-hand";
 import { canvasOf } from "./scenery/picture-canvas";
 import { spotWidth } from "./spot-width";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, alphaAt, type ActorFrame } from "./comic-timing";
-import { leaveShade } from "./panel-nodes";
+import { leaveShade, restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
 import { paintedSizes } from "./painted-size";
 import { cutOut } from "./cut-out";
@@ -168,6 +170,8 @@ export class ComicRigGame {
     /** What the poses that hold more than a body are measured by. */
     private readonly ownLooks: PoseOrder[],
     private readonly makers: ReadonlyMap<string, RigMaker>,
+    /** What they wear, by its picture's name. */
+    private readonly worn: ReadonlyMap<string, HTMLImageElement>,
     private readonly things: ReadonlyMap<string, HTMLCanvasElement>,
     private readonly pixels: RigPixels,
     /** Px a rig unit each figure is painted at (painted-size.ts). */
@@ -220,12 +224,15 @@ export class ComicRigGame {
       callbacks: { postBoot: (booted) => void capGameFrames(booted, cap) },
     });
     const parts = championParts(unique, sizes, ownLooks, OWN_LOOK_ZOOM);
-    const [scene, makers, things] = await Promise.all([
+    const [scene, makers, worn, things] = await Promise.all([
       loaded.then(async (scene) => {
         await paintParts(parts, pixels);
         return scene;
       }),
       rigMakers(unique),
+      loadPictures(
+        unique.flatMap((o) => (o.glasses ? glassesPictures(o.glasses) : [])),
+      ),
       thingsInHand(unique),
     ]);
     phaserGame.loop.sleep();
@@ -237,6 +244,7 @@ export class ComicRigGame {
       unique,
       ownLooks,
       makers,
+      worn,
       things,
       pixels,
       sizes,
@@ -255,7 +263,11 @@ export class ComicRigGame {
         });
     if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
     const thing = order.has && this.things.get(order.has.picture);
-    const whole = thing ? withThing(maker, order.has!, thing) : maker;
+    const holding = thing ? withThing(maker, order.has!, thing) : maker;
+    const dressed = order.glasses
+      ? withGlasses(holding, order.glasses, this.worn)
+      : holding;
+    const whole = order.stars ? withStars(dressed) : dressed;
     return whole(this.scene, index * CAST_DEPTH, order);
   }
 
@@ -486,6 +498,7 @@ export class ComicRigGame {
           crest: f.crest,
           arms: f.arms,
           ms,
+          worn: f.worn,
           wide,
           bears: f.bears,
           asleep: f.asleep,
@@ -528,7 +541,10 @@ export class ComicRigGame {
     for (const c of p.cast) c.last = Infinity;
   }
 
-  /** Stop the playing panel: its rigs go, the loop sleeps. */
+  /**
+   * Stop the playing panel: its rigs go, the loop sleeps. Its stills show
+   * again, standing where they end, and so do their shadows.
+   */
   stop() {
     const p = this.playing;
     if (!p) return;
@@ -536,6 +552,7 @@ export class ComicRigGame {
     p.watch.disconnect();
     for (const c of p.cast) {
       c.rig.destroy();
+      if (c.shade) restShade(c.shade, c.actor);
       c.whole?.destroy();
     }
     this.game.loop.sleep();

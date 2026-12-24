@@ -18,6 +18,7 @@ import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import type { BackgroundTheme } from "../../music-files";
+import type { WornPair } from "./scenery/worn-glasses-places";
 import type { PictureTiming } from "./timed-picture";
 
 /**
@@ -46,6 +47,17 @@ export interface PanelSpot {
    * their arms reach toward each other (spot-width.ts).
    */
   inset?: number;
+}
+
+/** Sunglasses on somebody's face (cast/sunglasses.ts). */
+export interface WornGlasses {
+  pair: WornPair;
+  /** They fade in at this ms of the panel: just put on. Unset: worn already. */
+  at?: number;
+  /** How far they have slid down the nose, of their own height. */
+  slipped?: number;
+  /** How far askew they sit, in degrees clockwise. */
+  crooked?: number;
 }
 
 /** Which way a figure looks (ComicActor.facing). */
@@ -139,10 +151,17 @@ export interface ComicActor {
    */
   emptyHands?: true;
   /**
+   * A stripe burned across the yuzu on its head (cast/singed-yuzu.ts):
+   * Sunbara in its own look, after a prism lance went by.
+   */
+  singed?: true;
+  /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
   light?: number;
+  /** A skin of the Shop's it wears (a costume parade). Never "you". */
+  wears?: string;
   /**
    * One arm holds on to something at its right on screen (1) or its left
    * (-1), whichever way it faces: a Storm Twin its end of their ribbon.
@@ -173,6 +192,10 @@ export interface ComicActor {
   tilt?: number;
   /** Its picture left for right: what it holds is in its other hand. Champions. */
   mirrored?: boolean;
+  /** Sunglasses it wears: champions and pets. */
+  glasses?: WornGlasses;
+  /** It sees stars: they go round over its head (cast/seeing-stars.ts). Champions. */
+  stars?: true;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -425,6 +448,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
     at: number;
     to?: { x: number; y: number };
     via?: { x: number; y: number };
+    /** For "falter": how much of it is left at its faintest (0.12). */
+    low?: number;
   };
   /**
    * Water, running: a second picture in the same box that fades in and out
@@ -495,6 +520,12 @@ export interface ComicPanel {
    * darker than it was, fading in, its figures standing as they ended.
    */
   memory?: boolean;
+  /**
+   * A photograph somebody took: it comes up out of the white in its paper
+   * edge, everyone as the shutter caught them, and its caption is written
+   * along the foot of the paper.
+   */
+  photo?: boolean;
   /** How long its motion plays, ms; then it waits for a tap. */
   ms: number;
   /**

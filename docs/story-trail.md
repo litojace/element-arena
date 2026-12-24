@@ -46,6 +46,16 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   the town far off (`afar.ts`), and the Cloud Nest at the end (`nest.ts`).
   Everything that stands has turf under it
   (`tests/unit/story-trail-heights.test.ts`).
+- `trail/paint/promenade/`: Prism Promenade (chapter 5), from the night into
+  the Glare. `hour.ts` turns the light: true night outside the West Arch and
+  under it, midnight bright as noon by the second stage, faint stars to the
+  end. The sky's high part stays deep enough for the map's title to read at
+  3:1. `gate.ts` is the arch, `hall.ts` the Keeper's hall and its wings,
+  `court.ts` the Lancer's Court, `palm.ts` a palm drawn for the trail's
+  size, `town.ts` the lawn, canal and hedge, `way.ts` where the paving lies.
+  Its shade falls away from the hall's doors (`shades.ts`), not east as
+  elsewhere; `light.ts` is its lamps and the doors' light.
+  `tests/unit/story-trail-promenade.test.ts` keeps everything on the paving.
 - `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
   on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
@@ -72,7 +82,7 @@ of a kind overlapping a little, the nearer in front:
   picture is nearer: things there are bigger (`depthScale`) and clearer.
   Higher up they are smaller and hazier (`hazeAt`). The road narrows as it
   recedes.
-- One light: the low western sun. Every prop has a contact shadow falling
+- One light in a place: the low western sun (chapter 5: the Keeper's doors). Every prop has a contact shadow falling
   east, longer farther off, all cast in one soft layer.
 - Scenery follows the road. Tall things stand on its far shoulder, and the
   near shoulder keeps to low things that never hide the road or a stop, nor

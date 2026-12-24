@@ -11,7 +11,6 @@ import {
   pushUntilBattle,
   createRoom,
   startPractice,
-  exposeBattleGame,
 } from "./helpers";
 import { hearSheets, sheetsAwaited, sheetsHeard } from "./sheets-heard";
 import {
@@ -19,6 +18,14 @@ import {
   ownStickers,
   stickerSentIn,
 } from "./sticker-in-fight";
+import {
+  BETWEEN,
+  type Made,
+  countTextures,
+  instrument,
+  label,
+  ownFile,
+} from "./made-in-fight";
 
 /**
  * Nothing a match needs is made or fetched once its fight has started
@@ -76,48 +83,6 @@ const PETS = [
   skin: id,
   power: false,
 }));
-
-async function instrument(page: Page) {
-  await exposeBattleGame(page, "__perfGame");
-  await page.addInitScript(() => {
-    const w = window as any;
-    w.__made = {
-      textures: [] as string[],
-      reads: [] as string[],
-      fetched: [] as string[],
-      decodes: 0,
-    };
-    const read = CanvasRenderingContext2D.prototype.getImageData;
-    CanvasRenderingContext2D.prototype.getImageData = function (
-      ...args: Parameters<typeof read>
-    ) {
-      // (Not the one pixel Phaser reads from every new canvas texture, a
-      // floating label's own among them: CanvasTexture's constructor.)
-      const [, , width, height] = args;
-      if (w.__live && width * height > 4)
-        w.__made.reads.push(
-          `${width}x${height} ` +
-            (new Error().stack ?? "").split("\n").slice(2, 5).join(" < "),
-        );
-      return read.apply(this, args);
-    };
-    for (const proto of [
-      (window as any).BaseAudioContext?.prototype,
-      (window as any).OfflineAudioContext?.prototype,
-    ]) {
-      if (!proto?.decodeAudioData) continue;
-      const decode = proto.decodeAudioData;
-      proto.decodeAudioData = function (...args: unknown[]) {
-        if (w.__live) w.__made.decodes++;
-        return decode.apply(this, args);
-      };
-    }
-    new PerformanceObserver((list) => {
-      if (!w.__live) return;
-      for (const e of list.getEntries()) w.__made.fetched.push(e.name);
-    }).observe({ type: "resource" });
-  });
-}
 
 type Mode =
   "ffa" | "duel" | "teams" | "bot" | "roulette" | "raid" | "spire" | "practice";
@@ -434,9 +399,8 @@ async function fight(page: Page, mode: Mode) {
 const FIGHTERS = Object.keys(CHARACTERS);
 /** What was made between `fight` taking hold and `ms` later. */
 async function madeDuring(page: Page, ms: number) {
-  await page.evaluate((BETWEEN) => {
+  await page.evaluate(() => {
     const w = window as any;
-    w.__made.from = [] as string[];
     // An ultimate's name is HTML over the plates (battle/ult-callout.ts),
     // no canvas label: counted as shown words too.
     w.__made.callouts = 0;
@@ -447,18 +411,8 @@ async function madeDuring(page: Page, ms: number) {
           if ((n as Element).classList?.contains("ult-callout"))
             w.__made.callouts++;
     }).observe(document.body, { childList: true, subtree: true });
-    w.__perfGame.textures.on("addtexture", (key: string) => {
-      if (!w.__live) return;
-      w.__made.textures.push(key + (w.__between ? BETWEEN : ""));
-      // Where the first few came from, for the failure's message.
-      if (w.__made.from.length < 3)
-        w.__made.from.push(
-          `${key} < ` +
-            (new Error().stack ?? "").split("\n").slice(3, 9).join(" < "),
-        );
-    });
-    w.__live = true;
-  }, BETWEEN);
+  });
+  await countTextures(page);
   await page.waitForTimeout(ms);
   return page.evaluate((fighters) => {
     const w = window as any;
@@ -467,15 +421,9 @@ async function madeDuring(page: Page, ms: number) {
     const game = w.__perfGame,
       keys = Object.keys(game.textures.list) as string[];
     return {
-      made: w.__made as {
-        textures: string[];
-        reads: string[];
-        fetched: string[];
-        decodes: number;
+      made: w.__made as Made & {
         /** Ultimates' names shown (HTML, battle/ult-callout.ts). */
         callouts: number;
-        /** The first few textures made, each with where it was made. */
-        from: string[];
       },
       // What the fight had ready, for the report.
       floor: w.__floor as number | undefined,
@@ -499,10 +447,6 @@ async function madeDuring(page: Page, ms: number) {
     };
   }, FIGHTERS);
 }
-/** A floating label's own canvas (Phaser names it with a UUID). */
-const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
-/** Marks a texture made between two Spire floors (no fight on). */
-const BETWEEN = " (between floors)";
 
 for (const [mode, repaired] of [
   ["ffa"],
@@ -640,7 +584,7 @@ for (const [mode, repaired] of [
       }
       expect(r.made.reads, "canvas read-backs in the fight").toEqual([]);
       expect(
-        r.made.fetched.filter((u) => !/\/@vite\/|\/__/.test(u)),
+        r.made.fetched.filter(ownFile),
         "files fetched in the fight",
       ).toEqual([]);
       expect(r.made.decodes, "audio decoded in the fight").toBe(0);

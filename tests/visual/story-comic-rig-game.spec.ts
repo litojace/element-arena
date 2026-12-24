@@ -6,6 +6,7 @@ import type {
   ComicPanel,
 } from "../../apps/client/src/story/comic/comic-types";
 import type { ComicYou } from "../../apps/client/src/story/comic/comic-stage";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
 // The comic's rig game (comic-rig-game.ts) on its own, with no comic open.

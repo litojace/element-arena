@@ -10,6 +10,8 @@ import { GARDENS_PEOPLE } from "./gardens-people";
 import { HEIGHTS_RESIDENTS } from "./heights-residents";
 import type { FaceSpot, Guest } from "./guest";
 import { INKPURR_GUESTS } from "./inkpurr";
+import { PRISMELL_GUEST } from "./prismell";
+import { PROMENADE_PEOPLE } from "./promenade-people";
 import { SNOOZAKU_GUEST } from "./snoozaku";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
@@ -25,6 +27,8 @@ export const GUESTS = {
   ...GARDENS_PEOPLE,
   ...HEIGHTS_RESIDENTS,
   ...SNOOZAKU_GUEST,
+  ...PRISMELL_GUEST,
+  ...PROMENADE_PEOPLE,
   ...VILLAGERS,
 };
 export type GuestId = keyof typeof GUESTS;

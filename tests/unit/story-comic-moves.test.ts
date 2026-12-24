@@ -5,11 +5,9 @@ import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "@arena/shared";
 import {
   facingsOf,
-  uniquePoses,
-} from "../../apps/client/src/story/comic/comic-actors";
-import {
   heldMove,
   poseKey,
+  uniquePoses,
 } from "../../apps/client/src/story/comic/comic-actors";
 import {
   COPY_ALPHA,

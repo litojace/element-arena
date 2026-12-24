@@ -287,6 +287,15 @@ picture. A pet guest may take other `colors` than its look's
 (Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
 among the panel's actors.
 
+`glasses: { pair: "coral", at: 2600 }` puts painted sunglasses on anyone: a
+champion in any skin, or a pet (`cast/sunglasses.ts`). They sit on the eyes
+that figure's own rig draws, so there is no place to give. With `at` they
+fade on as the panel plays; `slipped: 0.5` has them halfway down the nose,
+`crooked: -12` askew.
+A champion seen from behind shows the ends of its arms at the edges of its
+head; a pet shows none. A Keeper's guest rig that wears a pair answers
+`glassesOn()`.
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any

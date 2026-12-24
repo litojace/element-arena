@@ -248,7 +248,6 @@ export function addParticle<T extends { held?: boolean }>(
 
 /** Where a layer drawn in world coordinates stands. */
 const WORLD: Point = { x: 0, y: 0 };
-
 /** When a fighter blinks next: every three to seven seconds. */
 const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
 /** When one just come on screen first tilts its head. */
@@ -423,6 +422,10 @@ export class FighterRig {
     return this.layers.get(
       rigKey(this.character, dir, part, this.layersSuffix),
     );
+  }
+  /** A part's picture, just rendered: a comic lays sunglasses over the eyes. */
+  picture(part: Part) {
+    return this.images.get(part);
   }
   trigger(
     state: AnimationState,

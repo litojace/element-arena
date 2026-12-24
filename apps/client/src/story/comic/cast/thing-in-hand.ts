@@ -55,6 +55,9 @@ export const withThing =
             drawAtShare(scene.textures.get(key), full, share),
         },
       ],
+      // Its head is where it was: what lies on it still finds it.
+      glassesOn: () => rig.glassesOn?.() ?? [],
+      crownOn: () => rig.crownOn?.(),
       get lift() {
         return rig.lift;
       },

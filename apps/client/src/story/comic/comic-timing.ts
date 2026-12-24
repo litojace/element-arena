@@ -104,6 +104,7 @@ export function motionEnds(panel: ComicPanel) {
     if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const t of a.turns ?? []) ends.push(t.at);
     if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);
+    if (a.glasses?.at) ends.push(a.glasses.at + GLASSES_MS);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
@@ -174,6 +175,8 @@ export interface ActorFrame {
   crest?: number;
   /** How far its arms are held out now, if the data says so. */
   arms?: Arms;
+  /** How far its sunglasses have come into view, 0 to 1, if it wears any. */
+  worn?: number;
   /** How far down it is, bearing something up, 0 to 1 (ComicActor.bears). */
   bears?: number;
 }
@@ -231,6 +234,16 @@ function reachAt(reach: Reach, ms: number): number {
   const back =
     until === undefined ? 0 : easeInOut((ms - until + REACH_MS) / REACH_MS);
   return by * (out - back);
+}
+
+/** How long a pair of sunglasses takes to fade in, ms. */
+const GLASSES_MS = 260;
+
+/** How far an actor's sunglasses have come into view at `ms`. */
+export function wornAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.glasses) return undefined;
+  const { at } = a.glasses;
+  return at === undefined ? 1 : easeInOut((ms - at) / GLASSES_MS);
 }
 
 /** How far an actor's arms are held out at `ms`. */
@@ -406,6 +419,7 @@ export function actorFrame(
     asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
     arms: armsAt(a, ms, still),
+    worn: wornAt(a, ms),
     bears: bearsAt(a, still ? Infinity : ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
@@ -447,7 +461,7 @@ export function actorFrame(
     const high = (100 - a.spot.bottom) * (1 - k * k);
     frame.dy -= high / a.spot.height;
     frame.aloft += high;
-    frame.alpha = ms < a.fall.at ? 0 : 1;
+    if (ms < a.fall.at) frame.alpha = 0;
   }
   if (a.pounds) {
     const { up } = poundAt(a, ms);
@@ -455,7 +469,7 @@ export function actorFrame(
     frame.aloft += up * a.spot.height;
   }
   if (a.blinkOff)
-    frame.alpha = Math.max(
+    frame.alpha *= Math.max(
       0,
       1 - Math.max(0, ms - a.blinkOff.at) / BLINK_FADE_MS,
     );

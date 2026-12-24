@@ -64,6 +64,20 @@ import {
 } from "./chapters/chapter-4-edge";
 import { CHAPTER_4_FIELD } from "./chapters/chapter-4-field";
 import { CHAPTER_4_ROOF } from "./chapters/chapter-4-roof";
+import { CHAPTER_5_DOJO } from "./chapters/chapter-5-dojo";
+import { CHAPTER_5_DOORSTEP } from "./chapters/chapter-5-doorstep";
+import { CHAPTER_5_WINDOW } from "./chapters/chapter-5-window";
+import { CHAPTER_5_DUSK } from "./chapters/chapter-5-dusk";
+import { CHAPTER_5_GRAY } from "./chapters/chapter-5-gray";
+import { CHAPTER_5_NIGHT } from "./chapters/chapter-5-night";
+import { CHAPTER_5_MIRRORS } from "./chapters/chapter-5-mirrors";
+import { CHAPTER_5_OPENING } from "./chapters/chapter-5-opening";
+import { CHAPTER_5_PHOTO } from "./chapters/chapter-5-photo";
+import { CHAPTER_5_PICTURE } from "./chapters/chapter-5-picture";
+import { CHAPTER_5_POND } from "./chapters/chapter-5-pond";
+import { CHAPTER_5_ATRIUM } from "./chapters/chapter-5-atrium";
+import { CHAPTER_5_COURT } from "./chapters/chapter-5-court";
+import { CHAPTER_5_SHADE } from "./chapters/chapter-5-shade";
 
 export const COMICS: readonly Comic[] = [
   CHAPTER_1_OPENING,
@@ -125,6 +139,20 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_4_NEST,
   CHAPTER_4_MORNING,
   CHAPTER_4_EVENING,
+  CHAPTER_5_OPENING,
+  CHAPTER_5_DOJO,
+  CHAPTER_5_POND,
+  CHAPTER_5_MIRRORS,
+  CHAPTER_5_PHOTO,
+  CHAPTER_5_PICTURE,
+  CHAPTER_5_COURT,
+  CHAPTER_5_SHADE,
+  CHAPTER_5_DOORSTEP,
+  CHAPTER_5_WINDOW,
+  CHAPTER_5_ATRIUM,
+  CHAPTER_5_GRAY,
+  CHAPTER_5_DUSK,
+  CHAPTER_5_NIGHT,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);
