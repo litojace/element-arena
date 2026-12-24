@@ -3,11 +3,16 @@ import { CHARACTERS, ULT_SLOT, type Zone } from "@arena/shared";
 import { inView } from "../../apps/client/src/battle/in-view";
 import { breakingWave } from "../../apps/client/src/ultimate-fx/breaking-wave";
 import { laneAt, laneInView } from "../../apps/client/src/ultimate-fx/lane";
-import { RIPTIDE_WAVE } from "../../apps/client/src/ultimate-fx/riptide-wave";
+import {
+  DEEP,
+  RIPTIDE_WAVE,
+  WET,
+} from "../../apps/client/src/ultimate-fx/riptide-wave";
 import { fakeScene } from "./ultimate-scene";
 
 vi.mock("../../apps/client/src/ultimate-fx/breaking-wave", () => ({
   breakingWave: vi.fn(),
+  behindWave: () => false,
 }));
 beforeEach(() => vi.mocked(breakingWave).mockClear());
 
@@ -77,5 +82,10 @@ describe("Riptide Wave", () => {
     wave(made);
     expect(breakingWave).not.toHaveBeenCalled();
     expect(made.lines.length, "the lane's edges").toBeGreaterThan(0);
+  });
+
+  it("leaves the floor dry before the second wave comes over it", () => {
+    const { speed, wave: waves } = ability;
+    expect(DEEP / speed + WET).toBeLessThan(waves!.second);
   });
 });
