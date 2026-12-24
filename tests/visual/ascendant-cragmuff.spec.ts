@@ -7,13 +7,17 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { bossDrawn, piecesOf } from "./boss-pieces";
+import { CLASSIC } from "./cast";
 
 // Ascendant Cragmuff (the Spire's tenth floor) in the real raid scene: its
 // own atlas, painted once (obsidian fleece, magma crystals, a crest of
 // crystals on its crown, magma veins from chapter 1), its aura, and its new
 // attacks (the Avalanche Charge and its fissure, the Twin Slam). The
 // server's own combat runs in the page (boss-combat-demo.ts).
-const ATLAS = "cragmuff-atlas-ascendant";
+const ATLAS = CLASSIC
+  ? "cragmuff-atlas-ascendant"
+  : "cragmuff-atlas-a-ascendant";
 async function raid(page: Page) {
   await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);
@@ -146,6 +150,7 @@ test("Ascendant Cragmuff stands in eight facings from its own atlas, crest and v
     const page = await ctx.newPage();
     const errors = await raid(page);
     await run(page, 0.3);
+    await bossDrawn(page, "__battle", ATLAS);
     const seenFacings: number[] = [];
     for (let i = 0; i < 8; i++) {
       await face(page, Math.PI / 2 - (i * Math.PI) / 4);
@@ -159,7 +164,7 @@ test("Ascendant Cragmuff stands in eight facings from its own atlas, crest and v
       // chapter 1 already has its magma veins
       expect(r.frames).toContain(`over_${r.view}_1`);
       // legs, fleece, veins, horns behind, head, eyes, mouth, horns, crest (+ glows)
-      expect(r.images).toBeLessThanOrEqual(13);
+      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 13 : 14);
       expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(
         r.view <= 2,
       );
@@ -192,6 +197,7 @@ test("Ascendant Cragmuff's aura and new attacks: Avalanche Charge, its fissure, 
     const errors = await raid(page);
     await face(page, Math.PI);
     await run(page, 0.6);
+    await bossDrawn(page, "__battle", ATLAS);
     // the aura: heat on the floor and embers rising, always on
     const glows = () =>
       page.evaluate(

@@ -15,6 +15,8 @@ const CLIENT = fileURLToPath(
   new URL("../../apps/client/src/", import.meta.url),
 );
 export const GUIDE_FOLDER = `${PAINTED}guide/`;
+/** The shapes that stand in for a boss whose picture is missing in a fight. */
+export const OUTLINE_FOLDER = `${PAINTED}outline/`;
 export const GUIDE_NOTED = `${GUIDE_FOLDER}inputs/`;
 
 /** One boss in one design: "grumblecrag-a". */
@@ -52,6 +54,7 @@ export function guideHash({ boss, design }: Guide) {
     `${CLIENT}${PLACED[boss]}.ts`,
     `${CLIENT}${PLACED[boss]}-rig.ts`,
     fileURLToPath(new URL("./page/guide.ts", import.meta.url)),
+    fileURLToPath(new URL("./page/trace.ts", import.meta.url)),
   ])
     hash.update(readFileSync(file, "utf8").replace(/\r\n/g, "\n") + "\0");
   return hash.digest("hex");

@@ -1,6 +1,7 @@
 // In the harness page: a redesigned boss as the raid briefing's diagrams show
 // it, calm and with its weak point open, drawn by the battle's own rig and
-// trimmed to its pixels.
+// trimmed to its pixels; and the shape that stands in for it in a fight while
+// its picture is on its way.
 import Phaser from "phaser";
 import {
   bossAnchors,
@@ -17,10 +18,12 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import type { TidelotlDesign } from "../../../apps/client/src/boss-redesign/tidelotl/design";
+import type { Outline } from "../../../apps/client/src/boss-redesign/stand-in/outline";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { paintVectorTwin } from "../../../apps/client/src/boss-vector-twins-rig";
 import { actorOf } from "./actors";
 import { showDesign } from "./designs";
+import { trace } from "./trace";
 import { AT_REST as TWIN_AT_REST } from "./twins-moves";
 
 /** How a boss holds itself in each look. */
@@ -30,6 +33,8 @@ interface Posed {
   show(g: Phaser.GameObjects.Graphics, time: number, cue: object): void;
   calm?: object;
   exposed: object;
+  /** At rest in the fight, if that isn't how it is calm in a diagram. */
+  fight?: object;
 }
 /** Facing the camera, turned to its left or right (radians on the screen). */
 const turned = (degrees: number) => ((90 - degrees) * Math.PI) / 180;
@@ -61,6 +66,7 @@ const POSED: Record<keyof BossDesigns, Posed> = {
     ...alone("tidewyrm"),
     calm: { wet: () => false },
     exposed: { stranded: true },
+    fight: {},
   },
   gloomshade: {
     ...alone("gloomshade"),
@@ -147,8 +153,8 @@ function poseDesign(design: string) {
 }
 
 /** The boss on an empty board, and where its weak points are on it. */
-async function drawBoss(boss: keyof BossDesigns, look: GuideLook) {
-  const { seats, show, ...cues } = POSED[boss];
+async function drawBoss(boss: keyof BossDesigns, cue: object = {}) {
+  const { seats, show } = POSED[boss];
   let scene!: Phaser.Scene, paint: (() => void) | undefined;
   await new Promise<void>((ready) => {
     class Board extends Phaser.Scene {
@@ -181,7 +187,7 @@ async function drawBoss(boss: keyof BossDesigns, look: GuideLook) {
     const time = CLOCK + (n * FRAME_MS) / 1000;
     game.loop.frame++;
     paint = () => {
-      show(g, time, { reduced: true, ...cues[look] });
+      show(g, time, { reduced: true, ...cue });
       onlyTheBoss(scene);
     };
     game.step(time * 1000, FRAME_MS);
@@ -190,7 +196,7 @@ async function drawBoss(boss: keyof BossDesigns, look: GuideLook) {
   context(board).drawImage(game.canvas, 0, 0);
   const cores = seats.map((seat) => {
     const at = bossAnchors(scene, boss, seat);
-    if (!at) throw Error(`${boss} (${look}): no body "${seat}" drawn`);
+    if (!at) throw Error(`${boss}: no body "${seat}" drawn`);
     return {
       x: BOARD.width / 2 + at.core.x * DRAWN,
       y: BOARD.floor + at.core.y * DRAWN,
@@ -280,7 +286,7 @@ export async function paintGuide(
   const webp = {} as Record<GuideLook, string>,
     map = {} as GuideMap;
   for (const look of ["calm", "exposed"] as const) {
-    const drawn = await drawBoss(boss, look),
+    const drawn = await drawBoss(boss, POSED[boss][look]),
       { canvas, cores } = await picture(drawn.board, drawn.cores),
       start = "data:image/webp;base64,",
       data = canvas.toDataURL("image/webp", quality);
@@ -290,4 +296,31 @@ export async function paintGuide(
     map[look] = { width: canvas.width, height: canvas.height, cores };
   }
   return { webp, map };
+}
+
+/** The shape of each of a boss's bodies as it rests in the fight, turned to its right. */
+export async function traceOutlines(
+  boss: keyof BossDesigns,
+  design: string,
+): Promise<Outline[]> {
+  showDesign(design);
+  const { calm, fight = calm } = POSED[boss],
+    { board, cores } = await drawBoss(boss, fight),
+    wide = BOARD.width / cores.length;
+  return cores.map((core, i) => {
+    const pair = cores.length > 1,
+      // The first twin stands on the left, turned to its right; the other mirrors it.
+      place = BOARD.width / 2 + (pair ? (i ? APART : -APART) * DRAWN : 0),
+      side = i ? -1 : 1,
+      inWorld = ({ x, y }: { x: number; y: number }): GuideSpot => [
+        Math.round((side * (x - place)) / DRAWN),
+        Math.round((y - BOARD.floor) / DRAWN),
+      ];
+    return {
+      points: trace(board, i * wide, (i + 1) * wide).flatMap(([x, y]) =>
+        inWorld({ x, y }),
+      ),
+      core: inWorld(core),
+    };
+  });
 }

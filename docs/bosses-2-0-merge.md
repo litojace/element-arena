@@ -138,10 +138,10 @@ faces, the droop and the room round them fit as they are.
   Keep both sides' hooks: the comics lay a pose and looks of their own over
   ours, and need the exports `drawTidelotlStill` and `prewarmCloseAtlas`. Only
   the twins' two were joined by hand and tried; the rest are not.
-- A comic's scene calls `prewarmAtlas` but never `queueAtlas`, so the page is
-  painted on the spot, with a console warning, instead of loading its picture.
-  Call `queueAtlas(scene)` in its `preload()` (`comic-rig-game.ts`). Not tried
-  yet.
+- A comic's scene calls `prewarmAtlas` but never `queueAtlas`, so its picture is
+  asked for only then, and the comic opens on the boss's plain shape until it
+  lands (`boss-redesign/stand-in/`). Call `queueAtlas(scene)` in its
+  `preload()` (`comic-rig-game.ts`). Not tried yet.
 
 ### The Keepers' pictures
 

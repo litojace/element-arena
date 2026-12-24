@@ -1,7 +1,7 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   AVATAR_VIEWBOX,
-  creatureSvg,
+  creatureSvgRenderer,
   groundEllipse,
   type Flat,
   type SkinLook,
@@ -73,25 +73,43 @@ export function scopeIds(svg: string, scope: string) {
       ids.has(id) ? `${a}#${id}-${scope}"` : all,
     );
 }
-export function fighterArt(
+/** A fighter's drawing, ready to be cut to any frame. */
+type FighterDrawing = (viewBox?: string) => string;
+/**
+ * One fighter drawn once, then cut to each frame asked for: several pictures
+ * of the same look (warmFighterPictures) cost one drawing.
+ */
+export function fighterDrawing(
   id: CharacterId,
-  viewBox?: string,
   look?: SkinLook | null,
   /** Without masked overlays (see creatureLayers). */
   flat: Flat = false,
   /** Which way it faces: the front, or the back and side the battle shows
    * (the Plaza turns fighters with how they walk, plaza-view.ts). */
   dir: Facing = "down",
+): FighterDrawing {
+  const draw = creatureSvgRenderer(id, dir, "normal", look, flat);
+  return (viewBox) => {
+    // The whole fighter (its usual frame) paints all it draws, even past its
+    // box: a crest or a crown above the frame isn't cut (owner, 15 Dec: no
+    // frame limits). The box still sets its size and place on the page. A
+    // crop asked for (an avatar's head and shoulders) stays cut.
+    const whole = viewBox === undefined ? 'overflow="visible" ' : "";
+    return draw(undefined, viewBox).replace(
+      "<svg ",
+      `<svg role="img" data-fighter="${id}" aria-label="${CHARACTERS[id].name}" ${whole}`,
+    );
+  };
+}
+/** One picture of a fighter (fighterDrawing says what each argument does). */
+export function fighterArt(
+  id: CharacterId,
+  viewBox?: string,
+  look?: SkinLook | null,
+  flat: Flat = false,
+  dir: Facing = "down",
 ) {
-  // The whole fighter (its usual frame) paints all it draws, even past its
-  // box: a crest or a crown above the frame isn't cut (owner, 15 Dec: no
-  // frame limits). The box still sets its size and place on the page. A
-  // crop asked for (an avatar's head and shoulders) stays cut.
-  const whole = viewBox === undefined ? 'overflow="visible" ' : "";
-  return creatureSvg(id, dir, undefined, viewBox, "normal", look, flat).replace(
-    "<svg ",
-    `<svg role="img" data-fighter="${id}" aria-label="${CHARACTERS[id].name}" ${whole}`,
-  );
+  return fighterDrawing(id, look, flat, dir)(viewBox);
 }
 /** Centred head-and-shoulders portrait for avatars. */
 export function fighterAvatar(
@@ -189,13 +207,37 @@ export function backdropReady(key: string, then?: () => void) {
   if (then) void kept.ready.then(then);
   return false;
 }
-/** fighterAvatar's portrait as a picture (svgPicture). */
-export function fighterPortrait(id: CharacterId, look?: SkinLook | null) {
+/**
+ * fighterAvatar's portrait as a picture (svgPicture). `draw`: the drawing to
+ * cut it from, when there is one already.
+ */
+export function fighterPortrait(
+  id: CharacterId,
+  look?: SkinLook | null,
+  draw: FighterDrawing = (viewBox) => fighterArt(id, viewBox, look),
+) {
   return svgPicture(
     look ? `${id} ${JSON.stringify(look)}` : id,
-    () => fighterArt(id, AVATAR_VIEWBOX, look),
+    () => draw(AVATAR_VIEWBOX),
     id,
     () => fighterAvatar(id, `portrait-${id}`, look),
+  );
+}
+/**
+ * The whole fighter on its card of the Fighters screen, one picture per
+ * fighter and look, drawn once (svgBackdrop): inline, the grid's 18 fighters
+ * were 3,500 SVG elements (masks, gradients) built, styled and laid out on
+ * every open, three quarters of a second on a 4× slowed CPU (Nov 2026).
+ */
+export function fighterCardPicture(
+  id: CharacterId,
+  look?: SkinLook | null,
+  draw: FighterDrawing = (viewBox) => fighterArt(id, viewBox, look),
+) {
+  return svgBackdrop(
+    `roster-card ${id} ${look ? JSON.stringify(look) : ""}`,
+    () => draw(),
+    id,
   );
 }
 export function fighterTextureData(id: CharacterId) {

@@ -22,6 +22,7 @@ import {
   type FloorShade,
 } from "./boss-redesign/kit/shade";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { fxFor } from "./fx-engine";
 import {
   paintLumiwickAtlas,
@@ -207,6 +208,15 @@ export function paintLumiwick(
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(core.x, core.y, 26);
   }
   const at = (p: { x: number; y: number }) => ({ x: o.x + p.x, y: o.y + p.y });
+  if (build)
+    standIn(rig.root, sheet.key, {
+      boss: "emberwing",
+      x: o.x,
+      y: o.y,
+      core: core,
+      facing: facing,
+      shade: o.shade,
+    });
   noteBossAnchors(scene, "emberwing", {
     head: at(placed.head),
     core,
