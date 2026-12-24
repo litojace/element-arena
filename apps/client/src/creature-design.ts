@@ -1247,6 +1247,7 @@ export function creatureLayers(
     lidded: (open, x, w, h, glow) =>
       fightingLight(open, { x, y: 93, w, h, toNose: toNose(x) }, glow),
     feeling: moodEye,
+    glint: (x, y, w, h, own) => ownGlint(own) + finish(x, y, w, h, "glow"),
     solid: !!art?.solid,
     skin: look?.skin ?? null,
     replaced: [...(art?.replaces ?? []), ...(art?.replacesRedesigned ?? [])],

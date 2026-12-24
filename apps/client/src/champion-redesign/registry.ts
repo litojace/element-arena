@@ -51,6 +51,12 @@ export interface RedesignContext {
   ) => string;
   /** An eye's place in a mood other than those two, for eyes of its own ink. */
   feeling: (x: number, w: number, h: number, ink?: string) => string;
+  /**
+   * The catchlight of an eye of light, `w` by `h` about (x, y): the
+   * champion's own, or what a Legendary or Mythical lights the eye with
+   * (skins/mythic-eyes.ts). `eye` draws its own.
+   */
+  glint: (x: number, y: number, w: number, h: number, own: string) => string;
   /** The skin draws a see-through champion solid (SkinArt.solid). */
   solid: boolean;
   /** The skin worn, for a mark the skin has a version of its own of. */

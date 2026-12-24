@@ -270,7 +270,7 @@ const mirroredPathArt = (art: string) =>
 const slyEye = (
   k: Kit,
   t: Tones,
-  { brow, feeling, mood }: RedesignContext,
+  { brow, feeling, glint, mood }: RedesignContext,
   x: number,
 ) => {
   const halo = lampLight(k, `halo${x}`, t.p.glow, [x, 94, 15], 0.75);
@@ -297,7 +297,7 @@ const slyEye = (
       ),
     ) +
     dot(x, 96, 3.8, 5, t.p.dark, 0.85) +
-    dot(x - 3.2, 93, 2.9, 2.8, "#ffffff") +
+    glint(x, 95, 9, 9.6, dot(x - 3.2, 93, 2.9, 2.8, "#ffffff")) +
     dot(x + 3.4, 99, 1.4, 1.4, "#ffffff", 0.9);
   return (
     halo +

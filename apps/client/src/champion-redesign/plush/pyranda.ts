@@ -382,7 +382,8 @@ const pyrandaIn = (b: Build): Redesign => ({
           (sleeves.armR ?? ""),
         earFar:
           ear(k, t, b, shift(b.ear.far)) + ear(k, t, b, shift(b.ear.near)),
-        head: headSide(k, t, b) + worry(ctx, 119, 78),
+        // Its left temple, so only its left side shows it (owner, 8 Dec).
+        head: headSide(k, t, b) + (ctx.leftNear ? worry(ctx, 119, 78) : ""),
         eyes: look(e.side),
       };
     } else {

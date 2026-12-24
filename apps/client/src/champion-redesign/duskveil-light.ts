@@ -68,21 +68,19 @@ export function lantern(k: Kit, p: Palette, x: number, y: number) {
   );
 }
 
-/** The light of an open eye, its glint inside it. */
-const pupil = (x: number, glow: string) =>
-  dot(x, 93, 8.4, 11, glow) +
-  dot(x, 96, 5, 6, mixHex(glow, "#ffffff", 0.55)) +
-  dot(x - 2.8, 88.6, 2.8, 3.4, "#ffffff");
+/** The light of an open eye, its brighter heart and its glint inside it. */
+const pupil = (x: number, { glint, palette: p }: RedesignContext) => {
+  const heart = dot(x, 96, 5, 6, mixHex(p.glow, "#ffffff", 0.55));
+  const own = heart + dot(x - 2.8, 88.6, 2.8, 3.4, "#ffffff");
+  return dot(x, 93, 8.4, 11, p.glow) + glint(x, 93, 8.4, 11, own);
+};
 
 /** A lit eye in the dark; a mood is a line of the same light. */
-export const litEye = (
-  k: Kit,
-  { feeling, lidded, mood, palette: p }: RedesignContext,
-  x: number,
-) => {
+export const litEye = (k: Kit, ctx: RedesignContext, x: number) => {
+  const { feeling, lidded, mood, palette: p } = ctx;
   const light = () => {
-    if (mood === "normal") return pupil(x, p.glow);
-    if (mood === "focus") return lidded(pupil(x, p.glow), x, 8.4, 11, p.glow);
+    if (mood === "normal") return pupil(x, ctx);
+    if (mood === "focus") return lidded(pupil(x, ctx), x, 8.4, 11, p.glow);
     return feeling(x, 9, 10, p.glow);
   };
   return (
