@@ -1577,6 +1577,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.enemyBearingArrow = this.enemyBearing.querySelector("span")!;
     this.enemyBearingName = this.enemyBearing.querySelector("strong")!;
     $("game").parentElement!.append(this.enemyBearing);
+    // On Android every arrow in it is a layer of its own (match-badge.css).
+    $("game").parentElement!.classList.toggle(
+      "arrow-layers",
+      deviceKind().os === "android",
+    );
     this.cameras.main.setBackgroundColor("#142746");
     // Effect sprites are painted now, not when they first appear mid-fight
     // (the first hit, the first skill, the first pillar to crumble).
