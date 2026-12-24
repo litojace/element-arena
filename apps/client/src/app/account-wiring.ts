@@ -72,6 +72,7 @@ import { refreshFinishedChapters } from "./story-finished-wiring";
 
 // main.ts's part, bound once by bindAccountWiring.
 let announcements!: Deps["announcements"],
+  audio!: Deps["audio"],
   backgroundExit!: Deps["backgroundExit"],
   chat!: Deps["chat"],
   guide!: Deps["guide"],
@@ -82,6 +83,7 @@ let announcements!: Deps["announcements"],
 export function bindAccountWiring(deps: Deps) {
   ({
     announcements,
+    audio,
     backgroundExit,
     chat,
     guide,
@@ -202,6 +204,7 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       void watchRoom(code);
     },
     notify: toast,
+    bought: () => audio.menu("buy"),
     announce: (list) => announcements.receive(list),
     beforeSignOut: async () => {
       roomInvites.clear();

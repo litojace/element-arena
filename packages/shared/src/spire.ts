@@ -50,6 +50,8 @@ export interface SpireEcho {
   role: SpireRole;
   /** Its bot level, when its floor sets one per Echo (a story stage's); else the floor's. */
   level?: "easy" | "normal" | "hard";
+  /** Its full health, times its champion's own (a story stage's); else the champion's. */
+  health?: number;
 }
 export interface SpireZone {
   id: number;
@@ -273,9 +275,9 @@ export const SPIRE_ELITE_MECHANICS = {
   dive: {
     attack: "dive-bomb",
     boss: "Lumiwick",
-    name: "ember dive",
+    name: "Dive Bomb",
     hint: "the captain locks a red lane through you and dives down it: step out of the lane before it goes",
-    cue: "Ember Dive — step out of the red lane!",
+    cue: "Dive Bomb — step out of the red lane!",
   },
   // The captain marks every raider + or − (as the twins' Polarity does,
   // on the raid's warning clock): stand by a teammate of the opposite sign
@@ -1179,7 +1181,7 @@ export const SPIRE_FLOORS: Record<number, SpireFloor> = {
     zone: 6,
     kind: "elite",
     name: "The Diving Ring",
-    description: "Echo Captain Cindrake · reinforcements and an ember dive",
+    description: "Echo Captain Cindrake · reinforcements and a Dive Bomb",
     waves: [],
     elite: {
       captain: e("cindrake", "front"),
@@ -1457,19 +1459,20 @@ export function spireResumeFloor(zone: number, highest: number) {
  */
 export const spireCatchUpPicks = (zone: number, startFloor: number) =>
   Math.max(0, startFloor - spireZoneStart(zone));
+/** Every champion these floors can field: waves, captains and their escorts. */
+export const floorsRoster = (floors: SpireFloor[]): CharacterId[] => [
+  ...new Set(
+    floors
+      .flatMap((f) => [
+        ...f.waves.flat(),
+        ...(f.elite ? [f.elite.captain, ...f.elite.escorts] : []),
+      ])
+      .map((echo) => echo.character),
+  ),
+];
 /** Every champion a zone's floors can field (loaded before the climb starts). */
-export function spireRoster(zone: number): CharacterId[] {
-  const out = new Set<CharacterId>();
-  for (const f of Object.values(SPIRE_FLOORS)) {
-    if (f.zone !== zone) continue;
-    for (const w of f.waves) for (const x of w) out.add(x.character);
-    if (f.elite) {
-      out.add(f.elite.captain.character);
-      for (const x of f.elite.escorts) out.add(x.character);
-    }
-  }
-  return [...out];
-}
+export const spireRoster = (zone: number): CharacterId[] =>
+  floorsRoster(Object.values(SPIRE_FLOORS).filter((f) => f.zone === zone));
 
 /**
  * The one tuning table (floor by floor). Echoes are normal champions driven

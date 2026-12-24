@@ -14,8 +14,7 @@ import { $ } from "./dom";
  * full run, 21 Nov 2026). Only the latest one waits.
  */
 let toastTimer = 0;
-let toastWaiting = "";
-let toastWaitingKind: "ok" | "warn" | "error" | undefined;
+let toastWaiting: Parameters<typeof toast> | undefined;
 let toastWait = 0;
 /**
  * How serious a toast is (owner, 27 Nov 2026: colour by how dangerous or
@@ -24,23 +23,31 @@ let toastWait = 0;
  * (themes/poster/severity.css). None: a plain note.
  */
 type ToastKind = "ok" | "warn" | "error";
-export function toast(message: string, kind?: ToastKind) {
+/**
+ * Where a toast shows. None: the place its screen gives every toast. "top":
+ * under the header, for one that says how the Plaza now looks, which a
+ * phone's usual place would say over the player's own fighter
+ * (themes/poster/plaza.css; a taller screen keeps its usual place).
+ */
+export type ToastPlace = "top";
+export function toast(message: string, kind?: ToastKind, place?: ToastPlace) {
   // Often the server's own words (a reply's error): in the player's language.
   message = serverText(message);
   if (curtainCovers()) {
-    toastWaiting = message;
-    toastWaitingKind = kind;
+    toastWaiting = [message, kind, place];
     if (!toastWait)
       toastWait = window.setInterval(() => {
         if (curtainCovers()) return;
         clearInterval(toastWait);
         toastWait = 0;
-        toast(toastWaiting, toastWaitingKind);
+        if (toastWaiting) toast(...toastWaiting);
       }, 100);
     return;
   }
   if (kind) $("toast").dataset.kind = kind;
   else delete $("toast").dataset.kind;
+  if (place) $("toast").dataset.place = place;
+  else delete $("toast").dataset.place;
   $("toast").textContent = message;
   $("toast").classList.add("show");
   // In a desktop fight the toast sits in the footer row: its notes step
@@ -62,7 +69,7 @@ function hideToast() {
  */
 export function dismissToast(message: string) {
   message = serverText(message);
-  if (toastWait && toastWaiting === message) {
+  if (toastWait && toastWaiting?.[0] === message) {
     clearInterval(toastWait);
     toastWait = 0;
     return;

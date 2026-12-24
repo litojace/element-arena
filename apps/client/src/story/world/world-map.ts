@@ -18,6 +18,7 @@ import type { StoryCatalog } from "../../../../../packages/shared/src/story/type
 import type { CharacterId } from "../../../../../packages/shared/src/index";
 import { reducedMotion } from "../../reduced-motion";
 import { noteStoryState } from "../finished-chapters";
+import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
 import {
@@ -38,12 +39,13 @@ import { openItemPreview, openItemPreviewNow } from "../../item-preview";
 import { t, type MessageKey } from "../../i18n";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
 import { loadTrailPictures } from "./trail/trail-pictures";
+import { mountBookList, type BookList } from "./book-list";
 
 export interface WorldMapHooks {
   /** An authorised GET on the game server (accounts.ts `api`). */
   api: StoryApi;
-  /** Start a stage (the map has closed). */
-  play(stageId: string): void;
+  /** Start a stage, or its Encore (the map has closed). */
+  play(stageId: string, encore: boolean): void;
   /** Read a comic over the map; resolves when it is closed. */
   read(comicId: string): Promise<unknown>;
   /** Back out of the map: to PLAY when it was opened from there. */
@@ -64,6 +66,7 @@ export interface WorldMapHandle {
 const FOCUS_KEYS = [
   "data-wm-tab",
   "data-wm-region",
+  "data-wm-sofar",
   "data-wm-stop",
   "data-wm-chest",
   "data-wm-item",
@@ -71,6 +74,7 @@ const FOCUS_KEYS = [
   "data-wm-trail",
   "data-wm-go",
   "data-wm-play",
+  "data-wm-encore",
   "data-wm-read",
   "data-wm-back",
   "data-wm-leave",
@@ -124,9 +128,11 @@ export function openWorldMap(
     tab: o.tab ?? "map",
     region: 1,
     place: "world",
+    book: "sofar",
     stop: null,
   };
   let state: StoryState | undefined;
+  let list: BookList | undefined;
   let offline = false;
   let isOpen = true;
   let cards: RegionCard[] = [];
@@ -152,8 +158,12 @@ export function openWorldMap(
     if (!repick(markup)) {
       trail?.destroy();
       trail = undefined;
+      const place = list?.place();
+      list?.stop();
       layer.innerHTML = markup;
       mountShownTrail();
+      const page = view.book === "sofar" ? view.book : `${view.region}`;
+      list = mountBookList(layer, page, place);
     }
     (
       (key && layer.querySelector<HTMLElement>(key)) ||
@@ -224,6 +234,7 @@ export function openWorldMap(
     if (!isOpen) return;
     isOpen = false;
     trail?.destroy();
+    list?.stop();
     document.removeEventListener("keydown", onKey, true);
     if (reducedMotion()) layer.remove();
     else {
@@ -236,9 +247,9 @@ export function openWorldMap(
       hooks.onLeave?.(to);
     }
   };
-  const play = (stageId: string) => {
+  const play = (stageId: string, encore = false) => {
     close();
-    hooks.play(stageId);
+    hooks.play(stageId, encore);
   };
   const read = async (comicId: string) => {
     await hooks.read(comicId);
@@ -310,6 +321,10 @@ export function openWorldMap(
       view.tab = tab as WorldTab;
       return render();
     }
+    if (hit("data-wm-sofar") !== null) {
+      view.book = "sofar";
+      return render();
+    }
     const region = hit("data-wm-region");
     if (region) {
       const order = Number(region);
@@ -319,6 +334,7 @@ export function openWorldMap(
         order === view.region &&
         picked()?.status.kind === "open";
       view.region = order;
+      if (view.tab === "notebook") view.book = "region";
       if (again) {
         view.place = "trail";
         view.stop = null;
@@ -352,6 +368,8 @@ export function openWorldMap(
     }
     const stage = hit("data-wm-play");
     if (stage) return play(stage);
+    const encore = hit("data-wm-encore");
+    if (encore) return play(encore, true);
     const comic = hit("data-wm-read");
     if (comic) return void read(comic);
   });
@@ -363,6 +381,9 @@ export function openWorldMap(
     offline = loaded.offline;
     if (!offline) noteStoryState(state);
     cards = regionCards(state, catalog);
+    setOpenChapters(
+      cards.filter((c) => c.status.kind === "open").map((c) => c.region.order),
+    );
     view.region = firstRegion(cards);
     // Each open chapter's trail pictures, decoded while the world shows.
     for (const card of cards)

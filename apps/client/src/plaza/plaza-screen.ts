@@ -8,6 +8,7 @@ import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
+import type { toast } from "../app/toast";
 import { t } from "../i18n";
 
 /**
@@ -39,7 +40,7 @@ export interface PlazaScreenOptions {
   fighterName(character: string): string;
   playerName(): string;
   loadProgress(): Promise<PlazaProgress>;
-  toast(message: string): void;
+  toast: typeof toast;
   /** Take that toast down now, if it is still the one showing. */
   dismissToast(message: string): void;
   /** Whether the Plaza is what the player sees now: not under the

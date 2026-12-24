@@ -9,7 +9,7 @@ export * from "./raid-prismatail.js";
 import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
-import { inMeters } from "./units.js";
+import { inMeters, meters } from "./units.js";
 import {
   ASCENDANT_CRAGMUFF_CHAPTERS,
   ASCENDANT_INKPURR_CHAPTERS,
@@ -368,7 +368,7 @@ export const RAID_ATTACKS: Record<
   },
   "scorched-earth": {
     name: "Scorched Earth",
-    tip: "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's Undertow puts out the patches along its current.",
+    tip: "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's River Dash puts out the patches it crosses.",
     summary: "Fire patches grow over time. Ground the boss to shrink them.",
   },
   "heat-mark": {
@@ -929,7 +929,7 @@ export const GLOOMSHADE = {
   revealMark: 6,
 } as const;
 /** How far lantern light reaches this run (wider on Moonlit). */
-export const lanternRadius = (trait: string) =>
+export const lanternRadius = (trait: string | undefined) =>
   trait === "moonlit" ? GLOOMSHADE.moonlitLightRadius : GLOOMSHADE.lightRadius;
 /** Grasping Hands: is the tile at (x, y) dark for this parity? */
 export function handsTileDark(x: number, y: number, parity: number) {
@@ -1369,7 +1369,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
     },
     {
       name: "Blazing Sky",
-      objective: "Ground it twice to keep the heart open.",
+      objective: "Ground it three times to keep the heart open.",
       detail:
         "Team braziers stay lit for 3.5 seconds (4.5 for a pair), while solo keeps the longer timer. Dives turn and come back. Fire spreads faster. Bring Lumiwick down three times this chapter and it stays grounded and exposed for 20 seconds. Fireproof halves lighting time and reduces floor-fire damage by 50%.",
     },
@@ -1592,7 +1592,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "entrance",
     name: "Lightning-strike entrance",
-    description: "Arrive between twin bolts of yellow and blue light",
+    description: "Fizz and Crackle turn a skipping rope of lightning for you",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1619,7 +1619,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "aura",
     name: "Spark aura",
-    description: "Yellow and blue sparks orbit beneath your fighter",
+    description:
+      "You stand on a puffy storm cloud, one gold bolt and one blue drifting round it",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1719,7 +1720,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "emberwing",
     slot: "aura",
     name: "Ember aura",
-    description: "Warm embers drift around a glowing ring",
+    description:
+      "Chubby candles melt into one ring of wax around you, flames swaying",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1729,7 +1731,7 @@ export const RAID_REWARDS: RaidReward[] = [
     slot: "victory",
     name: "Feather Fall",
     description: "Fiery feathers fan out and drift gently around you",
-    goal: "Feat: ground Lumiwick within 20 seconds of takeoff three times",
+    goal: "Feat: three times in one run, ground Lumiwick within 20 seconds of takeoff",
     rule: { kind: "feat" },
   },
   {
@@ -1794,7 +1796,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "prismatail",
     slot: "entrance",
     name: "Sunburst entrance",
-    description: "Arrive in a burst of golden rays",
+    description: "A prism turns a sunbeam into a rainbow at your feet",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1821,7 +1823,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "prismatail",
     slot: "aura",
     name: "Halo aura",
-    description: "A golden halo with orbiting prism crystals",
+    description:
+      "A baby snail with a crystal shell circles you, leaving a rainbow behind",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1831,7 +1834,7 @@ export const RAID_REWARDS: RaidReward[] = [
     slot: "victory",
     name: "Rainbow Fan",
     description: "A fan of rainbow crystal shards blooms behind you",
-    goal: "Feat: shatter the shield within 8 seconds three times",
+    goal: "Feat: three times in one run, shatter the shield within 8 seconds of the light coming on",
     rule: { kind: "feat" },
   },
   {
@@ -1894,7 +1897,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "grumblecrag",
     slot: "entrance",
     name: "Mountainborn entrance",
-    description: "Arrive in a burst of pebbles each round",
+    description: "A big stone hand pops up and waves each round",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1921,7 +1924,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "grumblecrag",
     slot: "aura",
     name: "Mountain aura",
-    description: "A golden ring beneath your fighter",
+    description:
+      "A pocket-size mountain range around you: snowy peaks, mossy hills and tiny clouds",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2039,7 +2043,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "tidewyrm",
     slot: "aura",
     name: "Tidal aura",
-    description: "A rolling ring of water beneath your fighter",
+    description:
+      "Two baby axolotls ride a ring-shaped stream that floats on bubbles",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2138,7 +2143,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "gloomshade",
     slot: "aura",
     name: "Nightmote aura",
-    description: "Fireflies of lantern light circle beneath you",
+    description: "Three ink kittens paddle around you in a moat of spilled ink",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2147,7 +2152,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "gloomshade",
     slot: "victory",
     name: "Crescent Bow",
-    description: "A crescent moon rises behind you as you take a bow",
+    description: "An inky cat rides in on a crescent moon and takes a bow",
     goal: "Feat: nobody hits a copy all run",
     rule: { kind: "feat" },
   },
@@ -2246,7 +2251,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "somnara",
     slot: "aura",
     name: "Lullaby aura",
-    description: "Floating musical notes circle beneath your fighter",
+    description:
+      "Your own plush star cushion, already taken by three sleeping sheep",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2255,7 +2261,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "somnara",
     slot: "victory",
     name: "Sweet Dreams",
-    description: "A little dream baku drifts through a starry cloud behind you",
+    description: "A little dream baku naps on a starry cloud behind you",
     goal: "Feat: solve a dream and finish with no wrong runes or timeouts",
     rule: { kind: "feat" },
   },
@@ -2403,6 +2409,12 @@ export const raidTraitFor = (boss: RaidBossId, seed: number) => {
   const list = RAID_BOSS_TRAITS[boss] ?? RAID_BOSS_TRAITS.grumblecrag!;
   return list[seed % list.length];
 };
+/** What a raid's room says as its run starts: "Ancient Cragmuff · …". */
+export function raidOpeningLine(trait: RaidTrait | undefined, boss: string) {
+  if (!trait) return boss;
+  const { name, text } = RAID_TRAITS[trait];
+  return `${name} ${boss} · ${text}`;
+}
 export const RAID_RITES = {
   grounded: {
     name: "Grounded",
@@ -2519,7 +2531,7 @@ export function riteGrowth(rite: RaidRite): string | undefined {
     percent
       ? `${Math.round(v * 1000) / 10}%`
       : rite === "polished"
-        ? `${v}px`
+        ? meters(v)
         : String(v);
   return values.map(show).join(" → ");
 }
@@ -2614,14 +2626,31 @@ export interface RaidWave {
   gaps?: number[];
   gapWidth?: number;
 }
+/** A story Keeper stage's phase, as the room plays it. */
+export interface RaidStoryState {
+  /** The phase is on. */
+  holding: boolean;
+  /**
+   * The phase's goes so far that didn't win it (the client's cue for the
+   * answer arrow).
+   */
+  tries: number;
+  /**
+   * A phase with a count (pips, runes, seconds held): how far this go has
+   * come, and what wins it. The boss bar shows it.
+   */
+  done?: number;
+  of?: number;
+  /** It plays its easier setting: enough goes were lost. */
+  eased?: true;
+}
 export interface RaidState {
   /**
    * A story Keeper stage's phase (docs/story/04-systems.md, section 3a):
    * the boss holds (can't be hit, doesn't attack) once its health reaches
-   * the phase's line, and `tries` counts the phase's goes (the client's
-   * cue for the answer arrow). Absent in raids.
+   * the phase's line. Absent in raids.
    */
-  story?: { holding: boolean; tries: number };
+  story?: RaidStoryState;
   /** The boss entity's player id. */
   bossId: string;
   /** Which boss this raid is (Grumblecrag, …). */
@@ -2630,7 +2659,8 @@ export interface RaidState {
   variant?: RaidVariant;
   name: string;
   peril: number;
-  trait: RaidTrait;
+  /** The run's random trait; none in a story Keeper's stage. */
+  trait?: RaidTrait;
   gilded: boolean;
   phase: number;
   maxHp: number;
@@ -2823,6 +2853,8 @@ export interface RaidState {
   permanentGround?: boolean;
   takeoffAt?: number;
   mirrors?: import("./raid-prismatail.js").PrismMirror[];
+  /** Each raider's last Turn mirror tap the mirrors' angles already carry. */
+  mirrorTurns?: Record<string, number>;
   lightLinks?: import("./raid-prismatail.js").LightLink[];
   /** Ascendant Prismell: where the skylights shine now (an Eclipse moves them; none: the raid's). */
   lightSources?: import("./raid-prismatail.js").LightPoint[];
@@ -2841,16 +2873,27 @@ export interface RaidState {
   contributions?: Record<string, RaidContribution>;
 }
 /**
- * A raider: not the boss and not one of the Spire's Echoes (team-1
- * champions). Raids filter their heroes with it, server and client alike.
+ * A raider: not the boss, not one of the Spire's Echoes (team-1 champions)
+ * and not a body that is no champion (Fawnfare). Raids filter their heroes
+ * with it, server and client alike.
  */
-export const isRaider = (p: { raidBoss?: boolean; echo?: boolean }) =>
-  !p.raidBoss && !p.echo;
+export const isRaider = (p: {
+  raidBoss?: boolean;
+  echo?: boolean;
+  body?: string;
+}) => !p.raidBoss && !p.echo && !p.body;
+/**
+ * Someone a champion's skill can hurt but never hold, carry, swap or take: a
+ * raid boss, or a body its room moves (`Fighter.body`).
+ */
+export const isAnchored = (p: { raidBoss?: boolean; body?: string }) =>
+  !!p.raidBoss || !!p.body;
 export interface RaidReceipt {
   id: string;
   boss: RaidBossId;
   peril: number;
-  trait: RaidTrait;
+  /** Every saved run has one (a story stage saves its own way). */
+  trait?: RaidTrait;
   gilded: boolean;
   /**
    * The run's Pacific date, stored on the run. The legacy solo rewards read
