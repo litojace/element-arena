@@ -48,15 +48,18 @@ export function io() {
         },
       };
     },
-    // Like Socket.IO's: true while the socket is connected or retrying. A
-    // test that sets it (and connected) to false stands for a connection the
-    // server refused or closed; window.__connects counts connect() calls.
+    // Like Socket.IO's: true from connect() to disconnect(), while the socket
+    // is connected or retrying. A test that sets it (and connected) to false
+    // stands for a connection the server refused or closed;
+    // window.__connects counts connect() calls.
     active: true,
     connect() {
       w.__connects = (w.__connects ?? 0) + 1;
+      s.active = true;
       return s;
     },
     disconnect() {
+      s.active = false;
       return s;
     },
     io: { on() {}, opts: {} },
