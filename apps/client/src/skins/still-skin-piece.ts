@@ -12,6 +12,7 @@ import {
   kept,
   NONE,
   shedUntil,
+  stillPiece,
   type PieceSlot,
   type Shed,
   type StillPiece,
@@ -40,6 +41,19 @@ export function stillSkinPiece(
     ? kept(`skin-landing:${skin}`, () => stillLanding(skin))
     : undefined;
 }
+
+/**
+ * All a fighter shows as it arrives or wins, back to front: what its skin
+ * brings, then the Entrance or Victory `id` it wears.
+ */
+export const playedPieces = (
+  slot: PieceSlot,
+  skin?: string | null,
+  id?: string | null,
+): StillPiece[] =>
+  [stillSkinPiece(slot, skin), id ? stillPiece(slot, id) : undefined].filter(
+    (piece) => !!piece,
+  );
 
 const stillScene = (id: keyof typeof LEGEND_VICTORIES): StillPiece => ({
   lift: 0,

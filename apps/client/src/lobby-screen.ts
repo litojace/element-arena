@@ -46,7 +46,7 @@ import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import { fadeInByFrames } from "./lobby/frame-fade";
 import { mountStageAside } from "./lobby/stage-aside";
 import { mountStillStage, stageIsStill } from "./lobby/still-stage";
-import { heldMoment } from "./skins/still-piece";
+import { heldMoment, STILL_PIECE_S } from "./skins/still-piece";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -902,11 +902,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   let champion: CharacterId | undefined;
   /** What it wears: your look, or your leader's while they stand there. */
   let centreWears: RaidLoadout | undefined;
+  let centreSkin: string | undefined;
   const stageAside = mountStageAside(layer);
   const stillStage = mountStillStage();
   /** The middle fighter's still scenes, for its look and the settings now. */
   const dressStill = () => {
-    if (champion) stillStage.dress($("lobby-fighter"), champion, centreWears);
+    if (champion)
+      stillStage.dress($("lobby-fighter"), champion, centreWears, centreSkin);
   };
   reducedMotionQuery.addEventListener("change", dressStill);
   let lastQuip: string | undefined;
@@ -920,12 +922,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const showStill = (move: QuipMove, now: number) => {
     const slot = playedSlot(move),
       effect = playedEffect(move, centreWears);
-    if (!slot || !effect || !stageIsStill()) return false;
-    const held = heldMoment(slot, effect);
+    if (!slot || !stageIsStill()) return false;
+    const held = effect ? heldMoment(slot, effect) : undefined;
     const plays = stillStage.play(slot, (at) =>
       stageAside.makeWay(effect, at, held),
     );
-    if (plays) movingUntil = now + held.seconds * 1000;
+    if (plays) movingUntil = now + STILL_PIECE_S[slot] * 1000;
     return plays;
   };
   /** A tap on your fighter: it moves and says something. */
@@ -1146,7 +1148,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    * their skin's flourish (animation/rig.ts), once. Their rig loads after the
    * seat is drawn, so this waits for it (up to 20 s: a slow phone loads three
    * friends at once). Low graphics (still artwork, no rig) and Reduce motion
-   * (a still rig) show the entrance's still version (lobby/still-stage.ts).
+   * (a still rig) show the still version of both (lobby/still-stage.ts).
    * INVITE makes way for either.
    */
   const greetTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -1157,19 +1159,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   ) => {
     const entrance = m.look?.entrance;
     if (stageIsStill()) {
-      if (entrance)
-        stillStage.arrive(
-          inMiddle ? $("lobby-fighter") : $(`lobby-slot-${seat}`),
-          m.character,
-          entrance,
-          gliding,
-          (at) =>
-            stageAside.friendArrives(
-              entrance,
-              at,
-              heldMoment("entrance", entrance),
-            ),
-        );
+      stillStage.arrive(
+        inMiddle ? $("lobby-fighter") : $(`lobby-slot-${seat}`),
+        m.character,
+        { id: entrance, skin: m.skin?.skin },
+        gliding,
+        (at) => {
+          if (!entrance) return;
+          const held = heldMoment("entrance", entrance);
+          stageAside.friendArrives(entrance, at, held);
+        },
+      );
       return;
     }
     const key = JSON.stringify(m),
@@ -1494,6 +1494,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const skin = host ? (host.skin ?? null) : wornSkin(view.character);
       const centreLook = host ? host.look : view.look;
       centreWears = centreLook;
+      centreSkin = skin?.skin;
       const look = lookData(centreLook);
       const key = `${host ? `host:${host.name}` : "me"}|${character}|${skin?.skin ?? ""}|${skin?.stage ?? 1}|${look}`;
       // Only your own fighter steps through the roster from here. The

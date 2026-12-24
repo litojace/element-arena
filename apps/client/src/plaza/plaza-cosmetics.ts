@@ -55,12 +55,8 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
 import { plazaFxAngle, type PlazaView } from "./plaza-view";
 import { STILL_AT_MS } from "../skins/still-skin";
-import {
-  stillPiece,
-  type PieceSlot,
-  type StillWearer,
-} from "../skins/still-piece";
-import { stillSkinPiece } from "../skins/still-skin-piece";
+import { type PieceSlot, type StillWearer } from "../skins/still-piece";
+import { playedPieces } from "../skins/still-skin-piece";
 import {
   drawPlazaMoment,
   heldShed,
@@ -559,12 +555,9 @@ function holdWorn(
 }
 /** The skin's own landing or victory, under the piece worn in the slot. */
 function momentPieces(b: Wearer, slot: PieceSlot, full: boolean) {
-  const own = stillSkinPiece(slot, b.skin?.skin),
-    id = b[slot],
+  const id = b[slot],
     shows = full || (slot === "entrance" && !DRAWN_ENTRANCES[id ?? ""]);
-  return [own, id && shows ? stillPiece(slot, id) : undefined].filter(
-    (piece) => !!piece,
-  );
+  return playedPieces(slot, b.skin?.skin, shows ? id : undefined);
 }
 const momentView = (o: WornOptions, { wearer }: { wearer: StillWearer }) => ({
   flat: PLAZA_AURA_FLAT,
