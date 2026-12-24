@@ -5,9 +5,9 @@
 Việc kế tiếp: mở **TestFlight** trên iPad, chờ bản **1.1** mới hiện ra, cài đè, rồi thử theo danh sách "Thử trên TestFlight" ở dưới. Giữ một máy ở bản 1.0 (bước 5).
 
 - Commit đầy đủ: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
-- Số build mới: ____________ (LEAD điền)
+- Số build mới: **583**, commit phải là **`6d6a51f`**. Mở trang build 583 trong Xcode Cloud, xem đúng commit đó chưa, rồi nhắn LEAD. Khác thì dừng.
 
-**Đừng bao giờ gắn build 578, 579, 580 hoặc 581 vào trang 1.1.**
+**Đừng bao giờ gắn build 578, 579, 580, 581 hoặc 582 vào trang 1.1.**
 
 Các bước trên trang App Store nằm ở `steps-7-20.md`, làm sau khi thử đạt.
 

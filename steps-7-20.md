@@ -7,7 +7,7 @@
 Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước kế. Có gì khác với chữ ở đây thì dừng, chụp màn hình, báo LEAD.
 
 - Commit của build: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
-- Số build: ____________ (chờ LEAD. KHÔNG BAO GIỜ chọn 578, 579, 580 hoặc 581)
+- Số build: **583**, commit phải là **`6d6a51f`**. KHÔNG BAO GIỜ chọn 578, 579, 580, 581 hoặc 582
 - Zip ảnh: ____________ (đang kiểm lại với bản mới. Đừng dùng các zip tải trước đó)
 
 ## Điền trang 1.1 (chỉ lưu nháp)
