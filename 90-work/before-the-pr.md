@@ -1,8 +1,9 @@
 # Before chapter 3's pull request opens
 
-LEAD's word comes once chapter 2 is on main (24 Dec). Then, on `claude/story-chapter-3`:
+LEAD's word comes once chapter 2 is on main (24 Dec). LEAD prefers one merge, after chapter 1's comic (#1656) has landed, over taking chapter 2's head now. Then, on `claude/story-chapter-3`:
 
-1. Merge the newest main and chapter 2's merged head (its checked head on 24 Dec, 13:58 UTC: `330b84e18`, with the stickers and chapter 1's comic `69372118c` in). On 24 Dec, main `470464eae` clashed with `9a6323479` in two files: `apps/client/src/story/world/trail/painted/inputs.json` and `tests/visual/story-keeper-phase.spec.ts`.
+1. Merge the newest main and chapter 2's merged head (its checked head on 24 Dec, 17:21 UTC: `7ac412c3d`, with the stickers and chapter 1's comic `69372118c` in). On 24 Dec, main `470464eae` clashed with `9a6323479` in two files: `apps/client/src/story/world/trail/painted/inputs.json` and `tests/visual/story-keeper-phase.spec.ts`.
+   Chapter 2 packs the Keepers' pictures: pack Inkpurr's too (`python3 scripts/keeper-paint/pack.py inkpurr`; `keeper-art.test.ts` fails on an unpacked one). `startsChapter` is `startsStory` there: only chapter 1's opening says "How it all starts".
 2. In `packages/shared/src/story/chapters/c3.ts`, the 6-star chest gives the chapter's stickers (#1578): `items: [{ id: stickerPackOf("c3").item, since: SINCE }]`, `stickerPackOf` from `../../stickers.js`. No migration, picture or words: they are on main. `tests/unit/stickers.test.ts` fails without it. Look at the chest's card in the six languages.
 3. Only once #1670 (chapters 2 to 7's frames and titles, with their migration) is on main and in this branch, in the same `c3.ts` (the server refuses a reward whose database row is missing):
    - `KEEPER` also gives `titles: [{ id: KEEPER_TITLES.c3.title, since: SINCE }]` ("Inkpurr's Bestie"), from `../keeper-titles.js`;
