@@ -94,7 +94,7 @@ function holdLevel(level: Level) {
   put("ea-battle-ceiling", JSON.stringify({ level: "medium", at: Date.now() }));
 }
 
-/** Has the boss's attacks drawn anew, or as today. */
+/** Has the boss's attacks drawn anew, or as in version 1. */
 const redraw = (page: Page, boss: string, on: boolean) =>
   page.evaluate(
     async ([file, boss, on]) => {
@@ -115,7 +115,7 @@ export class RaidPlayer {
     level: Level,
     size: Size,
     counting: boolean,
-    /** The boss's attacks drawn anew, or today's. */
+    /** The boss's attacks drawn anew, or version 1's. */
     redrawn: boolean,
     work: (player: RaidPlayer) => Promise<void>,
   ) {
@@ -155,7 +155,7 @@ export class RaidPlayer {
       (boss) => (window as any).__room("raid", { boss }),
       recording.meta.boss,
     );
-    if (redrawn) await redraw(page, recording.meta.boss, true);
+    await redraw(page, recording.meta.boss, redrawn);
     await openPlayPanel(page);
     await createRoom(page);
     // The battle loads for the raid it plays: the harness's own rolls its
@@ -218,7 +218,7 @@ export class RaidPlayer {
       w.__push();
     }, JSON.stringify(this.recording.snaps[frame]));
   }
-  /** Its attacks drawn anew from the next tick on, or as today. */
+  /** Its attacks drawn anew from the next tick on, or as in version 1. */
   redraw(on: boolean) {
     return redraw(this.page, this.recording.meta.boss, on);
   }

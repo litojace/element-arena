@@ -41,6 +41,7 @@ import { Vanished } from "../../apps/client/src/boss-skills/kit/vanished";
 import { stretches } from "../../apps/client/src/boss-skills/tidelotl/breaker";
 import { islesNow } from "../../apps/client/src/boss-skills/tidelotl/isle";
 import { flight } from "../../apps/client/src/boss-skills/kit/thrown";
+import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 import {
   bossSkillsOf,
   useBossSkills,
@@ -54,20 +55,20 @@ import {
 import { cast, depthAt, pictured, state } from "./boss-skills-stage";
 
 /*
- * Boss skills 2.0 (apps/client/src/boss-skills): off until its version
- * ships, and when on it draws exactly the area that hits.
+ * Boss skills 2.0 (apps/client/src/boss-skills) draws exactly the area that
+ * hits, and nothing for a boss whose version 1 effects are back.
  */
 afterEach(() => {
-  useBossSkills("grumblecrag", false);
-  useBossSkills("tidewyrm", false);
+  useBossSkills("grumblecrag", true);
+  useBossSkills("tidewyrm", true);
 });
 
 describe("the switch", () => {
-  it("is off for every boss: today's effects draw every hit", () => {
-    expect(bossSkillsOf("grumblecrag")).toBe(false);
-    expect(bossSkillsOf("tidewyrm")).toBe(false);
+  it("is on for every boss of the roster", () => {
+    for (const id of RAID_BOSS_ORDER) expect(bossSkillsOf(id), id).toBe(true);
   });
-  it("draws nothing while off", () => {
+  it("draws nothing for a boss it is off for", () => {
+    useBossSkills("grumblecrag", false);
     const raid = { boss: "grumblecrag", seed: 1, phase: 1, warnings: [] };
     const untouched = new Proxy({} as never, {
       get: (_, name) => {

@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import {
   CHARACTERS,
@@ -66,15 +65,10 @@ const CLIMB_MS = 24_000;
  */
 const LEGEND = process.env.MNL_LEGEND ?? null;
 /**
- * MNL_BOSS_SKILLS=<boss id> (e.g. tidewyrm): the raid is on that boss, its
- * attacks drawn anew (boss-skills/switch.ts), and held to the same rule.
- * Cragmuff with today's effects by default.
+ * MNL_BOSS=<boss id> (e.g. tidewyrm): the raid is on that boss, held to the
+ * same rule. Cragmuff by default.
  */
-const REDRAWN_BOSS = process.env.MNL_BOSS_SKILLS;
-const RAID_BOSS = REDRAWN_BOSS ?? "grumblecrag";
-const BOSS_SKILLS = `/@fs${fileURLToPath(
-  new URL("../../apps/client/src/boss-skills/switch.ts", import.meta.url),
-)}`;
+const RAID_BOSS = process.env.MNL_BOSS ?? "grumblecrag";
 // Two everyday pets and two Mythicals, whose aura and head sprites draw
 // every frame (pets/mythic-fx.ts): nothing of theirs may load mid-fight.
 const PETS = [
@@ -140,11 +134,6 @@ const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
  * fighter with a pet, and no Shop skin.
  */
 async function openMatch(page: Page, mode: Mode, midFight = false) {
-  if (REDRAWN_BOSS)
-    await page.evaluate(
-      async ([file, boss]) => (await import(file)).useBossSkills(boss, true),
-      [BOSS_SKILLS, REDRAWN_BOSS],
-    );
   await page.evaluate(
     async ({ mode, room, midFight, pets, legend, oldColors, boss }) => {
       const w = window as any;

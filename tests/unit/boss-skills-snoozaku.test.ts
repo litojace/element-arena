@@ -80,8 +80,8 @@ const named = (placed: PicturePlace[], name: string) =>
   placed.filter((p) => p.frame.startsWith(`${name}-`));
 const nothing = (): Flat => ({ circles: [], boxes: [] });
 
-it("is off until its version ships", () => {
-  expect(bossSkillsOf(boss)).toBe(false);
+it("is drawn anew in the game", () => {
+  expect(bossSkillsOf(boss)).toBe(true);
 });
 
 it("has every picture its attacks ask for", () => {

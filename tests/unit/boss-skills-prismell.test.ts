@@ -75,8 +75,8 @@ const farthest = (corners: { far: number }[]) =>
 const off = (angle: number, way: number) =>
   Math.abs(Math.atan2(Math.sin(angle - way), Math.cos(angle - way)));
 
-it("is off until its version ships", () => {
-  expect(bossSkillsOf(boss)).toBe(false);
+it("is drawn anew in the game", () => {
+  expect(bossSkillsOf(boss)).toBe(true);
 });
 
 it("has every picture its attacks ask for", () => {

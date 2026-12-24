@@ -1,9 +1,10 @@
 # Raid boss skills 2.0: every attack, and the pilot
 
 The owner asked (22 Dec) for all the raid bosses' skills to be redrawn,
-grander and more beautiful. This is the list of what they are today, what
-each costs, what looks weak, and one line on what it could become. It ships
-with version 2.0 behind a switch that is off. Which designs are
+grander and more beautiful. This is the list of what they were in version 1,
+what each cost, what looked weak, and one line on what it could become. The
+new ones are on for every boss (`apps/client/src/boss-skills/switch.ts`; take
+a boss out of its list to bring version 1's back). Which designs are
 approved: the State column of [one-object.md](one-object.md).
 
 ## How this was looked at and measured

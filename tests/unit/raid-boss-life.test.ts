@@ -61,7 +61,7 @@ describe("cosmetic boss clock", () => {
         for (let f = 45; f <= 56; f++) at(f / 30);
         expect(Math.cos(at(57 / 30))).toBeLessThan(-0.99);
       } finally {
-        useBossSkills("somnara", false);
+        useBossSkills("somnara", true);
       }
     },
   );

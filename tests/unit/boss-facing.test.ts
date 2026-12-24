@@ -187,7 +187,7 @@ describe("the body's angle", () => {
         return life.sample(state, boss, state.time, false).angle;
       });
     } finally {
-      useBossSkills("tidewyrm", false);
+      useBossSkills("tidewyrm", true);
     }
   };
   it("follows the cast's aim with the redrawn attacks, then the server", () => {
@@ -230,6 +230,6 @@ it("keeps its face to its own beam while a mirror throws the light on", () => {
     for (const time of [0.5, 1.1, 1.3, 1.44])
       expect(facing.sample(at(time), boss as never, true)).toBe("left");
   } finally {
-    useBossSkills("prismatail", false);
+    useBossSkills("prismatail", true);
   }
 });
