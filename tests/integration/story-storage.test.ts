@@ -23,11 +23,13 @@ import {
   FINALE_TITLE,
   JOURNEY_ITEM_BY_ID,
   STORY_ENTRANCE,
-  STORY_FRAME,
+  STORY_FRAMES,
   STORY_ITEMS,
 } from "../../packages/shared/src/journey";
 import { FIRST_NOTE } from "../../packages/shared/src/pets";
 import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
+import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
+import { KEEPER_TITLES } from "../../packages/shared/src/story/keeper-titles";
 import { titleKnown } from "../../packages/shared/src/title-tier";
 
 // Story mode's progress (migration 20261218120000_story_progress.sql): a
@@ -387,8 +389,10 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
       [bo],
     )
   ).rows.map((r) => r.item_id);
-  for (const item of [STORY_FRAME, STORY_ENTRANCE])
+  for (const item of [STORY_FRAMES.c1, STORY_ENTRANCE])
     expect(owned).toContain(item.id);
+  for (const [chapter, { id }] of Object.entries(STORY_FRAMES))
+    if (chapter !== "c1") expect(owned).not.toContain(id);
   // Never the finale's: only finishing the story gives those.
   for (const item of [FINALE_AURA, FINALE_ENTRANCE])
     expect(owned).not.toContain(item.id);
@@ -404,8 +408,8 @@ it("has a reward-only row for every story prize, never sold", async () => {
   await db.exec("reset role");
   const things = storyPrizes();
   expect(things.items.length).toBeGreaterThan(0);
-  // The finale's rows are there before it opens: a missing one would stop
-  // the last stage from paying.
+  // A later chapter's and the finale's rows are there before they open: a
+  // missing one would stop its prize from paying.
   for (const id of new Set([
     ...things.items,
     ...STORY_ITEMS.map((i) => i.id),
@@ -426,7 +430,20 @@ it("has a reward-only row for every story prize, never sold", async () => {
     ).rows;
     expect(rows, id).toEqual([{ kind: "look", slot, active: false, price: 0 }]);
   }
-  for (const name of new Set([...things.titles, FINALE_TITLE])) {
+  const keepers = Object.values(KEEPER_TITLES);
+  for (const { title, keeper } of keepers)
+    expect(
+      await one<string>(
+        "select color as v from public.arena_titles where name=$1",
+        [title],
+      ),
+      `${title} is not in its Keeper's color`,
+    ).toBe(RAID_BOSSES[keeper].color);
+  for (const name of new Set([
+    ...things.titles,
+    ...keepers.map((k) => k.title),
+    FINALE_TITLE,
+  ])) {
     expect(titleKnown(name), `${name} has no tier (title-tier.ts)`).toBe(true);
     expect(
       await one<boolean>(

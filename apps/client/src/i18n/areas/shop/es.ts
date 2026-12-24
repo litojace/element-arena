@@ -1273,9 +1273,33 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "Doble Mítico",
   "shop.title.founder": "Miembro Fundador",
   "shop.title.cragmuff-s-bestie": "BFF de Cragmuff",
+  "shop.title.tidelotl-s-bestie": "BFF de Tidelotl",
+  "shop.title.inkpurr-s-bestie": "BFF de Inkpurr",
+  "shop.title.snoozaku-s-bestie": "BFF de Snoozaku",
+  "shop.title.prismell-s-bestie": "BFF de Prismell",
+  "shop.title.lumiwick-s-bestie": "BFF de Lumiwick",
+  "shop.title.the-twins-bestie": "BFF de los Gemelos",
   "shop.reward.stonewool-frame": "Marco Lanapiedra",
   "shop.reward.stonewool-frame.text":
     "Piedras encajadas, rollos de lana y tres cristales de ámbar del Valle Lanapiedra. Solo el modo Historia lo regala",
+  "shop.reward.pearlwater-frame": "Marco Aguaperla",
+  "shop.reward.pearlwater-frame.text":
+    "Piedra de arrecife mojada, tres perlas y una campana del té que manda sobre la marea, de los Bajíos Aguaperla. Solo el modo Historia lo regala",
+  "shop.reward.inkwell-frame": "Marco Tintero",
+  "shop.reward.inkwell-frame.text":
+    "Laca negra, un farolillo encendido y una cola que no es tuya, de los Jardines del Tintero. Solo el modo Historia lo regala",
+  "shop.reward.dozy-heights-frame": "Marco Alturas Modorras",
+  "shop.reward.dozy-heights-frame.text":
+    "Nube de atardecer, ocho estrellas de gorro de dormir y una luna que pospuso la alarma, de las Alturas Modorras. Solo el modo Historia lo regala",
+  "shop.reward.promenade-frame": "Marco Paseo Prisma",
+  "shop.reward.promenade-frame.text":
+    "Cristal tallado, costuras de oro y un arcoíris mini con una banda gris, del Paseo Prisma. Solo el modo Historia lo regala",
+  "shop.reward.candlewax-frame": "Marco Picos de Cera",
+  "shop.reward.candlewax-frame.text":
+    "Basalto negro, cera tibia y una llamita que no se rinde, de los Picos de Cera. Solo el modo Historia lo regala",
+  "shop.reward.coilworks-frame": "Marco Taller de Bobinas",
+  "shop.reward.coilworks-frame.text":
+    "Bobinas de cobre sobre acero remachado, mitad amarilla, mitad azul, trenzadas arriba, del Taller de Bobinas. Solo el modo Historia lo regala",
   "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
   "shop.reward.trails-end-entrance.text":
     "Una roca cae de golpe, se abre llena de lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",

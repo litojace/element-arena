@@ -6,7 +6,7 @@ import {
   FOUNDER_ITEMS,
   JOURNEY_ITEM_BY_ID,
   STORY_ENTRANCE,
-  STORY_FRAME,
+  STORY_FRAMES,
   itemLevel,
 } from "./journey.js";
 import { RAID_REWARDS } from "./raid.js";
@@ -93,10 +93,10 @@ export function cosmeticTier(
   // The Founder pack's frame and aura: the pack's exclusives, Legendary as
   // its shop rows are (migration 20261215120000); bought, so never Mythical.
   if (FOUNDER_ITEMS.some((i) => i.id === id)) return "legendary";
-  // Story mode's prizes (journey.ts, STORY_ITEMS): the frame for half a
-  // chapter's stars, the entrance for every star, the finale's two for the
+  // Story mode's prizes (journey.ts, STORY_ITEMS): a chapter's frame for
+  // half its stars, chapter 1's entrance for every star, the finale's two for the
   // whole story.
-  if (id === STORY_FRAME.id) return "epic";
+  if (Object.values(STORY_FRAMES).some((f) => f.id === id)) return "epic";
   // A chapter's comic stickers come in its first chest.
   if (stickerPack(id)) return "rare";
   if (id === STORY_ENTRANCE.id) return "legendary";

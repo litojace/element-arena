@@ -21,7 +21,13 @@
   [data-cosmetic="crown-frame"],
   [data-cosmetic="weekend-cup-frame"],
   [data-cosmetic="founder-frame"],
-  [data-cosmetic="stonewool-frame"]
+  [data-cosmetic="stonewool-frame"],
+  [data-cosmetic="pearlwater-frame"],
+  [data-cosmetic="inkwell-frame"],
+  [data-cosmetic="dozy-heights-frame"],
+  [data-cosmetic="promenade-frame"],
+  [data-cosmetic="candlewax-frame"],
+  [data-cosmetic="coilworks-frame"]
 ) {
   box-shadow: none;
 }
@@ -40,7 +46,13 @@
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    [data-cosmetic="stonewool-frame"]
+    [data-cosmetic="stonewool-frame"],
+    [data-cosmetic="pearlwater-frame"],
+    [data-cosmetic="inkwell-frame"],
+    [data-cosmetic="dozy-heights-frame"],
+    [data-cosmetic="promenade-frame"],
+    [data-cosmetic="candlewax-frame"],
+    [data-cosmetic="coilworks-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -64,7 +76,13 @@
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    [data-cosmetic="stonewool-frame"]
+    [data-cosmetic="stonewool-frame"],
+    [data-cosmetic="pearlwater-frame"],
+    [data-cosmetic="inkwell-frame"],
+    [data-cosmetic="dozy-heights-frame"],
+    [data-cosmetic="promenade-frame"],
+    [data-cosmetic="candlewax-frame"],
+    [data-cosmetic="coilworks-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -336,6 +354,110 @@
 }
 .raid-cosmetic-preview[data-cosmetic="stonewool-frame"] {
   --frame-glow: #ffb43aaa;
+}
+
+/* Pearlwater (chapter 2, Tidelotl's): wet reef stone, three pearls in
+   their shells, the sea at its foot; a brass tea bell on top. */
+.raid-cosmetic-preview[data-cosmetic="pearlwater-frame"]::before {
+  background-image: url("./frames/collection-pearlwater-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="pearlwater-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-pearlwater-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="pearlwater-frame"] {
+  --frame-glow: #4fd6c8aa;
+}
+
+/* Inkwell (chapter 3, Inkpurr's): black lacquer and gold, a crescent
+   tail along the foot, a copy peeking over the top; a paper lantern lit
+   at the corner. */
+.raid-cosmetic-preview[data-cosmetic="inkwell-frame"]::before {
+  background-image: url("./frames/collection-inkwell-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="inkwell-frame"]::after {
+  top: -9%;
+  left: 92%;
+  width: 31%;
+  height: 31%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-inkwell-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="inkwell-frame"] {
+  --frame-glow: #9c7bffaa;
+}
+
+/* Dozy Heights (chapter 4, Snoozaku's): dusk cloud and eight nightcap
+   stars; a gilded crescent asleep on top. */
+.raid-cosmetic-preview[data-cosmetic="dozy-heights-frame"]::before {
+  background-image: url("./frames/collection-dozy-heights-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="dozy-heights-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-dozy-heights-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="dozy-heights-frame"] {
+  --frame-glow: #c9a3ffaa;
+}
+
+/* Promenade (chapter 5, Prismell's): cut glass with gold seams, a small
+   rainbow with one gray band at the corner; a glass sunburst on top. */
+.raid-cosmetic-preview[data-cosmetic="promenade-frame"]::before {
+  background-image: url("./frames/collection-promenade-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="promenade-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-promenade-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="promenade-frame"] {
+  --frame-glow: #ffe27aaa;
+}
+
+/* Candlewax (chapter 6, Lumiwick's): black basalt, embers in its
+   joints, wax run down it and set; a small leaning flame on top. */
+.raid-cosmetic-preview[data-cosmetic="candlewax-frame"]::before {
+  background-image: url("./frames/collection-candlewax-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="candlewax-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-candlewax-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="candlewax-frame"] {
+  --frame-glow: #ff8a4faa;
+}
+
+/* Coilworks (chapter 7, the Storm Twins'): copper wound round riveted
+   steel, a yellow charge one side and a blue one the other; a plait of
+   the two on top. */
+.raid-cosmetic-preview[data-cosmetic="coilworks-frame"]::before {
+  background-image: url("./frames/collection-coilworks-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="coilworks-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-coilworks-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="coilworks-frame"] {
+  --frame-glow: var(--ui-accent) aa;
 }
 
 /* ---- The Look sets added on 25 Nov 2026 (docs/shop-new-items.md) ----

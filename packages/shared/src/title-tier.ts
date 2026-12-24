@@ -8,10 +8,11 @@ import {
 import { FINALE_TITLE, LEVEL_MILESTONES } from "./journey.js";
 import { PLAZA_FISH_TITLE } from "./plaza.js";
 import { RAID_REWARDS, type RaidRule } from "./raid.js";
+import { RAID_BOSSES } from "./raid-roster.js";
 import { TWICE_MYTHIC_TITLE } from "./shop.js";
 import { FOUNDER_PACK } from "./founder-pack.js";
 import { SPIRE_REWARDS } from "./spire.js";
-import { C1_KEEPER_TITLE } from "./story/chapters/c1.js";
+import { KEEPER_TITLES } from "./story/keeper-titles.js";
 
 /**
  * How special a title is (owner, 27 Nov 2026: "the higher a title's rank,
@@ -167,30 +168,38 @@ export const PLAZA_FISH_TITLE_TIER: TitleTier = "legendary";
 
 /** Every title the game grants, with its tier: the one table. */
 export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
-  ...RAID_REWARDS.filter((r) => r.slot === "title").map((r): TitleTierRow => ({
-    name: r.name,
-    tier: raidTier(r.rule),
-    source: "raid",
-    goal: r.goal,
-  })),
-  ...SPIRE_REWARDS.filter((r) => r.kind === "title").map((r): TitleTierRow => ({
-    name: r.item,
-    tier: spireTier(r.floor),
-    source: "spire",
-    goal: `Spire floor ${r.floor}`,
-  })),
-  ...LEVEL_MILESTONES.filter((m) => m.title).map((m): TitleTierRow => ({
-    name: m.title as string,
-    tier: journeyTier(m.level),
-    source: "journey",
-    goal: `Player level ${m.level}`,
-  })),
-  ...RANK_TIERS.map((t): TitleTierRow => ({
-    name: t.name,
-    tier: ratingTier(t.floors[0]),
-    source: "rank",
-    goal: t.floors[0] ? `Rank road: ${t.floors[0]} rating` : "Rank road",
-  })),
+  ...RAID_REWARDS.filter((r) => r.slot === "title").map(
+    (r): TitleTierRow => ({
+      name: r.name,
+      tier: raidTier(r.rule),
+      source: "raid",
+      goal: r.goal,
+    }),
+  ),
+  ...SPIRE_REWARDS.filter((r) => r.kind === "title").map(
+    (r): TitleTierRow => ({
+      name: r.item,
+      tier: spireTier(r.floor),
+      source: "spire",
+      goal: `Spire floor ${r.floor}`,
+    }),
+  ),
+  ...LEVEL_MILESTONES.filter((m) => m.title).map(
+    (m): TitleTierRow => ({
+      name: m.title as string,
+      tier: journeyTier(m.level),
+      source: "journey",
+      goal: `Player level ${m.level}`,
+    }),
+  ),
+  ...RANK_TIERS.map(
+    (t): TitleTierRow => ({
+      name: t.name,
+      tier: ratingTier(t.floors[0]),
+      source: "rank",
+      goal: t.floors[0] ? `Rank road: ${t.floors[0]} rating` : "Rank road",
+    }),
+  ),
   {
     name: PLAZA_FISH_TITLE.name,
     tier: PLAZA_FISH_TITLE_TIER,
@@ -214,12 +223,14 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     goal: "Support the game with the Founder pack",
   },
   // Story mode (docs/story-rewards.md): beating a chapter's Keeper once.
-  {
-    name: C1_KEEPER_TITLE,
-    tier: "rare",
-    source: "story",
-    goal: "Beat Cragmuff, chapter 1's Keeper, in Story mode",
-  },
+  ...Object.entries(KEEPER_TITLES).map(
+    ([chapter, { title, keeper }]): TitleTierRow => ({
+      name: title,
+      tier: "rare",
+      source: "story",
+      goal: `Beat ${RAID_BOSSES[keeper].name}, chapter ${chapter.slice(1)}'s Keeper, in Story mode`,
+    }),
+  ),
   // The whole story, once: Legendary (docs/story-rewards.md).
   {
     name: FINALE_TITLE,
@@ -229,18 +240,22 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
   },
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.
-  ...FIGHTER_IDS.map((id): TitleTierRow => ({
-    name: `${CHARACTERS[id].name} Master`,
-    tier: "epic",
-    source: "mastery",
-    goal: `Crystal mastery with ${CHARACTERS[id].name} (60 matches)`,
-  })),
-  ...NAMED_TITLE_TIERS.map(([name, tier, source, goal]): TitleTierRow => ({
-    name,
-    tier,
-    source,
-    goal,
-  })),
+  ...FIGHTER_IDS.map(
+    (id): TitleTierRow => ({
+      name: `${CHARACTERS[id].name} Master`,
+      tier: "epic",
+      source: "mastery",
+      goal: `Crystal mastery with ${CHARACTERS[id].name} (60 matches)`,
+    }),
+  ),
+  ...NAMED_TITLE_TIERS.map(
+    ([name, tier, source, goal]): TitleTierRow => ({
+      name,
+      tier,
+      source,
+      goal,
+    }),
+  ),
 ];
 
 /**

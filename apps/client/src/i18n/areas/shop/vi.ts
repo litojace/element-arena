@@ -1240,10 +1240,34 @@ const lines: Lines<typeof shop> = {
   "shop.title.rival-slayer": "Hạ Gục Kình Địch",
   "shop.title.twice-mythic": "Song Thần Thoại",
   "shop.title.founder": "Thành Viên Sáng Lập",
-  "shop.title.cragmuff-s-bestie": "Bạn Thân Của Cragmuff",
+  "shop.title.cragmuff-s-bestie": "Bestie Của Cragmuff",
+  "shop.title.tidelotl-s-bestie": "Bestie Của Tidelotl",
+  "shop.title.inkpurr-s-bestie": "Bestie Của Inkpurr",
+  "shop.title.snoozaku-s-bestie": "Bestie Của Snoozaku",
+  "shop.title.prismell-s-bestie": "Bestie Của Prismell",
+  "shop.title.lumiwick-s-bestie": "Bestie Của Lumiwick",
+  "shop.title.the-twins-bestie": "Bestie Của Cặp Song Sinh",
   "shop.reward.stonewool-frame": "Khung Len Đá",
   "shop.reward.stonewool-frame.text":
     "Đá ghép khít, cuộn len xù và ba viên hổ phách từ Thung Lũng Len Đá. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.pearlwater-frame": "Khung Ngọc Trai",
+  "shop.reward.pearlwater-frame.text":
+    "Đá rạn san hô còn ướt, ba viên ngọc trai và chiếc chuông trà sai được cả thủy triều, từ Đầm Ngọc Trai. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.inkwell-frame": "Khung Nghiên Mực",
+  "shop.reward.inkwell-frame.text":
+    "Sơn mài đen, một chiếc đèn lồng sáng và cái đuôi không phải của bạn, từ Vườn Nghiên Mực. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.dozy-heights-frame": "Khung Lim Dim",
+  "shop.reward.dozy-heights-frame.text":
+    "Mây chiều tà, tám ngôi sao mũ ngủ và ông trăng vừa bấm báo lại, từ Đỉnh Lim Dim. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.promenade-frame": "Khung Đại Lộ",
+  "shop.reward.promenade-frame.text":
+    "Kính cắt, viền vàng và cầu vồng tí hon có một vạch xám, từ Đại Lộ Lăng Kính. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.candlewax-frame": "Khung Sáp Nến",
+  "shop.reward.candlewax-frame.text":
+    "Đá bazan đen, sáp ấm và một ngọn lửa nhỏ lì lợm không chịu tắt, từ Núi Sáp Nến. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.coilworks-frame": "Khung Cuộn Dây",
+  "shop.reward.coilworks-frame.text":
+    "Dây đồng quấn trên thép đinh tán, nửa vàng nửa xanh, tết lại trên đỉnh, từ Xưởng Cuộn Dây. Chỉ Cốt truyện mới tặng thôi nha",
   "shop.reward.trails-end-entrance": "Ra sân Cuối Đường Mòn",
   "shop.reward.trails-end-entrance.text":
     "Một tảng đá rơi bịch xuống, nứt ra đầy len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",

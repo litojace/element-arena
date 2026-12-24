@@ -1,7 +1,11 @@
 import { writeFileSync } from "node:fs";
 import { frameFiles } from "./frame-files.mjs";
 import { founderCrest, founderRing } from "./founder-frame-art.mjs";
-import { stonewoolCrest, stonewoolRing } from "./story-frame-art.mjs";
+import {
+  STORY_FRAMES,
+  storyFrameCss,
+  storyFrameSelectors,
+} from "./story-frames/index.mjs";
 // Generates apps/client/src/collection-frames.css: the Candy, Garden,
 // Festival and Winter portrait frames, drawn as SVG files in
 // apps/client/src/frames/ (frame-files.mjs).
@@ -721,8 +725,6 @@ const out = {
   cupTrophy: pictures.url("cup-trophy", cupTrophy()),
   founderRing: pictures.url("founder-ring", founderRing()),
   founderCrest: pictures.url("founder-crest", founderCrest()),
-  stonewoolRing: pictures.url("stonewool-ring", stonewoolRing()),
-  stonewoolCrest: pictures.url("stonewool-crest", stonewoolCrest()),
 };
 
 const a = out;
@@ -749,7 +751,7 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    [data-cosmetic="stonewool-frame"]
+    ${storyFrameSelectors}
   ) {
   box-shadow: none;
 }
@@ -768,7 +770,7 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    [data-cosmetic="stonewool-frame"]
+    ${storyFrameSelectors}
   )::before {
   content: "";
   position: absolute;
@@ -792,7 +794,7 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    [data-cosmetic="stonewool-frame"]
+    ${storyFrameSelectors}
   )::after {
   content: "";
   position: absolute;
@@ -1046,26 +1048,7 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
   );
 }
 
-/* Stonewool (Story mode, chapter 1's 12-star chest, never sold;
-   docs/story-rewards.md): fitted stones in Cragmuff's colour, rolls of
-   wool over them and amber crystals set in the band; a woolly boulder
-   holding amber on top. Still, like every frame. Epic: its rarity edge is
-   the tier's own. */
-.raid-cosmetic-preview[data-cosmetic="stonewool-frame"]::before {
-  background-image: ${a.stonewoolRing};
-}
-.raid-cosmetic-preview[data-cosmetic="stonewool-frame"]::after {
-  top: -29%;
-  left: 50%;
-  width: 40%;
-  height: 34.7%;
-  transform: translateX(-50%);
-  background-image: ${a.stonewoolCrest};
-}
-.raid-cosmetic-preview[data-cosmetic="stonewool-frame"] {
-  --frame-glow: #ffb43aaa;
-}
-
+${STORY_FRAMES.map((frame) => storyFrameCss(frame, pictures)).join("\n")}
 /* ---- The Look sets added on 25 Nov 2026 (docs/shop-new-items.md) ----
    Their frames, and the small pictures of their other pieces, live here
    rather than in style.css. */
