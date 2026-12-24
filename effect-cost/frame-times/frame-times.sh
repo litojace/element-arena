@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Frame work of four champions fighting at once, one checkout against another.
 #   frame-times.sh BEFORE_TREE AFTER_TREE OUT_DIR [RUNS] [LEVELS] [SQUADS...]
+# A squad is four champions, "duel:" and four (the first two fight), or "raid:" and a boss's id.
 # e.g. frame-times.sh ~/main ~/joined ./out 10 low auralynx,mystowl,glacelle,tidefin
 # THIRD=TREE FOURTH=TREE: these checkouts take their turn too, as the sides "third" and
 # "fourth"; pairs.sh then sets any two sides against each other for the tables.
+# FROM=N: the first run's number, to add rounds to an OUT_DIR.
 # Each tree needs its own node_modules. Trees take turns, one run at a time:
 # keep the machine idle. Then: python3 frame-times.py OUT_DIR
 set -euo pipefail
@@ -14,6 +16,14 @@ squads=("$@"); [ ${#squads[@]} -gt 0 ] || squads=(tidefin,glacelle,halcyra,astra
 export PW_CHROMIUM=${PW_CHROMIUM:-/opt/pw-browsers/chromium-1243/chrome-linux64/chrome}
 export PERF_GPU=1 PERF_SECONDS=${PERF_SECONDS:-12}
 grep -q __deliver "$after/tests/visual/battle-performance.spec.ts" || { echo "$after: its battle-performance.spec.ts has no fight on tape" >&2; exit 1; }
+# What a squad says to play: four champions free for all; "duel:" and four, of whom the first two fight; or "raid:" and a boss.
+play() {
+  scene=pvp4 heroes=$1 boss=emberwing key=${1%%,*}
+  case $1 in
+    duel:*) scene=pvp2 heroes=${1#duel:}; key=duel${heroes%%,*} ;;
+    raid:*) scene=raid4 heroes= boss=${1#raid:}; key=raid${boss//-/} ;;
+  esac
+}
 sides=(before after); trees=("$before" "$after")
 [ -z "${THIRD:-}" ] || { sides+=(third); trees+=("$(realpath "$THIRD")"); }
 [ -z "${FOURTH:-}" ] || { sides+=(fourth); trees+=("$(realpath "$FOURTH")"); }
@@ -30,9 +40,10 @@ for tree in "${trees[@]}"; do
   port=$((port + 1))
 done
 sleep 15
-for run in $(seq "$runs"); do for level in $levels; do for squad in "${squads[@]}"; do for turn in "${!sides[@]}"; do
+for run in $(seq "${FROM:-1}" $(( ${FROM:-1} + runs - 1 ))); do for level in $levels; do for squad in "${squads[@]}"; do for turn in "${!sides[@]}"; do
   # Another side goes first each round.
   at=$(( (turn + run) % ${#sides[@]} )); side=${sides[at]}; tree=${trees[at]}; port=$((4191 + at))
-  code=0; (cd "$tree"; VISUAL_PORT=$port PERF_QUALITY=$level PERF_SQUAD=$squad npx playwright test --config tests/visual/playwright.config.ts $spec -g pvp4 --trace off --workers=1 --reporter=line) > "$out/$side-$level-${squad%%,*}-$run.log" 2>&1 || code=$?
+  play "$squad"
+  code=0; (cd "$tree"; VISUAL_PORT=$port PERF_QUALITY=$level PERF_SQUAD=$heroes PERF_RAID_BOSS=$boss npx playwright test --config tests/visual/playwright.config.ts $spec -g $scene --trace off --workers=1 --reporter=line) > "$out/$side-$level-$key-$run.log" 2>&1 || code=$?
   echo "$side $level $squad run $run exit $code"
 done; done; done; done
