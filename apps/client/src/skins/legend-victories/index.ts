@@ -1,8 +1,13 @@
 import type { DrawnVictory } from "../signature/victory";
 import { PAPER_FLAGS } from "./paper-flags";
+import { LANTERN_DRAGON } from "./lantern-dragon";
+import { SILK_DRAGON } from "./silk-dragon";
+import { SKY_SHIP } from "./sky-ship";
 import { STAR_SHELLS } from "./star-shells";
+import { TREASURE_CHEST } from "./treasure-chest";
 import { WILLOW_RAIN } from "./willow-rain";
 
+const __DIR_B__ = true;
 /**
  * The victories Legendary collections bring with their skins, drawn as
  * scenes (docs/signature-effects.md), by collection. They play with the
@@ -14,6 +19,8 @@ export const LEGEND_VICTORIES = {
   "stars-stripes": STAR_SHELLS,
   "wa-no-kokoro": WILLOW_RAIN,
   "alma-mexicana": PAPER_FLAGS,
+  "sky-pirates": __DIR_B__ ? SKY_SHIP : TREASURE_CHEST,
+  "hua-yun": __DIR_B__ ? LANTERN_DRAGON : SILK_DRAGON,
 } satisfies Record<string, DrawnVictory>;
 export type LegendVictory = keyof typeof LEGEND_VICTORIES;
 /** The scene a skin wins with, if it brings one (`voltkit-stars-stripes`). */

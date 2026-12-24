@@ -1,5 +1,6 @@
+import { collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
-import { TAU, dot, easeOutBack, HUA_RED, HUA_GOLD } from "../legend-shapes";
+import { TAU, easeOutBack, HUA_RED, HUA_GOLD } from "../legend-shapes";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 
 /**
@@ -66,43 +67,5 @@ export const HUA_YUN: LegendMoments = {
         .strokeEllipse(f.x, f.ground, r * 2.1, r * 2.1 * flat);
     },
   },
-  win: {
-    ms: 1900,
-    draw: (f, k) => {
-      // The silk dragon: a chain of gold scales with a red head weaves up
-      // behind the champion in an S, then curls round over its head.
-      const s = f.ctx.sc * 1.35;
-      const a = k < 0.8 ? Math.min(1, k / 0.1) : (1 - k) / 0.2;
-      const n = f.ctx.ambient ? 12 : 8;
-      const head = Math.min(1, k / 0.6);
-      for (let i = n - 1; i >= 0; i--) {
-        const u = Math.max(0, head - i * 0.06);
-        const x = f.x + Math.sin(u * 7 + k * 4) * 26 * s,
-          y = f.body - u * (f.body - (f.headY - 30 * s));
-        dot(
-          f.under,
-          x,
-          y,
-          (i === 0 ? 5.4 : 4.2 - (i / n) * 1.6) * s,
-          i === 0 ? HUA_RED : HUA_GOLD,
-          a,
-        );
-      }
-      if (f.ctx.chance(f.ctx.ambient ? 12 : 5, f.ctx.dt) && k < 0.7)
-        f.ctx.emit({
-          x: f.x + (Math.random() - 0.5) * 60 * s,
-          y: f.headY - 30 * s,
-          vx: (Math.random() - 0.5) * 20,
-          vy: 20,
-          life: 1.2,
-          size: 1.8 * f.ctx.sc,
-          color: Math.random() < 0.5 ? HUA_RED : HUA_GOLD,
-          shape: "spark",
-          glow: true,
-          behind: true,
-          drag: 1,
-          fadeIn: 0.1,
-        });
-    },
-  },
+  win: collectionScene("hua-yun"),
 };

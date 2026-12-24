@@ -1,5 +1,5 @@
+import { collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
-import { easeOutBack } from "../legend-shapes";
 
 /**
  * The Sky Pirates' landing and victory. Landing: an anchor falls (faster as
@@ -8,8 +8,7 @@ import { easeOutBack } from "../legend-shapes";
  * overshoot, glows, and doubloons arc up and fall back. Both stay within a
  * step of the fighter and off the face.
  */
-const LAND_MS = 1100,
-  WIN_MS = 1400;
+const LAND_MS = 1100;
 export const SKY_PIRATES: LegendMoments = {
   land: {
     ms: LAND_MS,
@@ -74,62 +73,5 @@ export const SKY_PIRATES: LegendMoments = {
       }
     },
   },
-  win: {
-    ms: WIN_MS,
-    draw: (f, k) => {
-      const { ctx } = f;
-      const s = ctx.sc * 1.35;
-      const side = f.fx > 0.3 ? -1 : 1;
-      const cx = f.x + side * 26 * s,
-        cy = f.ground - 2 * s;
-      const a = k > 0.8 ? (1 - k) / 0.2 : 1;
-      const raw = Math.min(1, Math.max(0, (k - 0.15) / 0.15));
-      const open = raw > 0 ? Math.min(1.15, easeOutBack(raw)) : 0;
-      const w = 11 * s,
-        hgt = 8 * s;
-      const g = f.under;
-      // Gold glow from inside, the box, its bands and the lid tipping back.
-      if (open > 0)
-        g.fillStyle(
-          0xffe08a,
-          0.35 * Math.min(1, open) * a * (0.8 + 0.2 * Math.sin(ctx.now / 90)),
-        ).fillCircle(cx, cy - hgt, 13 * s);
-      g.fillStyle(0x7a4a24, a).fillRect(cx - w, cy - hgt, w * 2, hgt);
-      g.lineStyle(1.2 * s, 0xe6c46a, a)
-        .strokeRect(cx - w, cy - hgt, w * 2, hgt)
-        .lineBetween(cx - w * 0.5, cy - hgt, cx - w * 0.5, cy)
-        .lineBetween(cx + w * 0.5, cy - hgt, cx + w * 0.5, cy);
-      const lidY = cy - hgt - open * 8 * s;
-      g.fillStyle(0x8a5a2c, a).fillEllipse(
-        cx,
-        lidY,
-        w * 2,
-        Math.max(1, (5 - open * 3) * s + 1),
-      );
-      g.lineStyle(1.2 * s, 0xe6c46a, a).strokeEllipse(
-        cx,
-        lidY,
-        w * 2,
-        Math.max(1, (5 - open * 3) * s + 1),
-      );
-      if (raw >= 1 && k - (ctx.dt * 1000) / WIN_MS < 0.3)
-        for (let i = 0; i < (ctx.ambient ? 12 : 6); i++) {
-          const d = -Math.PI * (0.2 + (0.6 * i) / 11);
-          ctx.emit({
-            x: cx,
-            y: cy - hgt,
-            vx: Math.cos(d) * (60 + Math.random() * 40),
-            vy: Math.sin(d) * (150 + Math.random() * 60),
-            life: 1.1,
-            size: 2.6 * ctx.sc,
-            color: i % 3 ? 0xffd65b : 0xfff3c4,
-            shape: "coin",
-            spin: 8 + Math.random() * 6,
-            behind: true,
-            fadeIn: 0.08,
-            drag: 0.6,
-          });
-        }
-    },
-  },
+  win: collectionScene("sky-pirates"),
 };
