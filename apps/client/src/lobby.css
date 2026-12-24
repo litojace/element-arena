@@ -345,7 +345,9 @@
    shop-preview-layout.ts, in the framing's pixels: the frame is 480 by
    500; the rig writes it on its stage as --pad-x, --pad-top and
    --pad-bottom). The box grows by the same share, so the fighter stays
-   where the art stands. */
+   where the art stands. A worn entrance or victory plays on a second canvas
+   (scene-canvas.ts): the same box with the scene's room on each side, in
+   CSS px (--room-left and the rest, written on it). */
 /* That room reaches past the screen's bottom edge on a tablet or desktop
    (33 px at 1280 by 720), and anything that reaches past the Lobby layer
    gives it that much to scroll: bringing a row of an open panel into view
@@ -361,12 +363,38 @@
 }
 .lobby-fighter-art > canvas,
 .lobby-member-art > canvas {
-  left: calc(-10% - 120% * var(--pad-x, 0) / 480);
-  top: calc(-13.86% - 123.76% * var(--pad-top, 0) / 500);
-  width: calc(120% * (480 + 2 * var(--pad-x, 0)) / 480) !important;
-  height: calc(
-    123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500
+  left: calc(-10% - 120% * var(--pad-x, 0) / 480 - var(--room-left, 0px));
+  top: calc(-13.86% - 123.76% * var(--pad-top, 0) / 500 - var(--room-top, 0px));
+  width: calc(
+    120% * (480 + 2 * var(--pad-x, 0)) / 480 + var(--room-left, 0px) +
+      var(--room-right, 0px)
   ) !important;
+  height: calc(
+    123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500 +
+      var(--room-top, 0px) + var(--room-bottom, 0px)
+  ) !important;
+}
+/* Whole CSS pixels: the browser shows a canvas on whole pixels anyway, and a
+   box of 347.7 by 441.1 shown as 348 by 441 stretched the picture by part of
+   a pixel, which softened every line in its middle (shop-preview.ts draws
+   exactly the box's pixels; docs/network-performance.md, section 32). */
+@supports (width: round(1.5px, 1px)) {
+  .lobby-fighter-art > canvas,
+  .lobby-member-art > canvas {
+    width: calc(
+      round(calc(120% * (480 + 2 * var(--pad-x, 0)) / 480), 1px) +
+        var(--room-left, 0px) + var(--room-right, 0px)
+    ) !important;
+    height: calc(
+      round(
+          calc(
+            123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500
+          ),
+          1px
+        ) +
+        var(--room-top, 0px) + var(--room-bottom, 0px)
+    ) !important;
+  }
 }
 /* The live rig (lobby-screen.ts): a canvas over the artwork, in the same box,
    shown once its first pose is drawn. Then it moves on its own, so the CSS
@@ -394,6 +422,11 @@
 .lobby-member-art.is-ready > canvas {
   opacity: 1;
   z-index: 1;
+}
+/* The scene behind the fighter's canvas, over the still art's shadow. */
+.lobby-fighter-art.is-ready > canvas.stage-scene,
+.lobby-member-art.is-ready > canvas.stage-scene {
+  z-index: 0;
 }
 /* Its own compositing layer: each frame the browser takes the canvas as it
    is, instead of repainting the Lobby around it (the glow, the podium, the
@@ -502,6 +535,10 @@
     0 6px 18px rgba(0, 0, 0, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transform: translateX(-50%);
+}
+/* A clause stays whole on a row where it fits (lobby/bubble-phrases.ts). */
+:is(:lang(zh), :lang(ja), :lang(ko)) .lobby-phrase {
+  display: inline-block;
 }
 /* A small phone's stage: a size smaller, still two lines at most. */
 @container (max-width: 320px) {
@@ -1169,7 +1206,7 @@
 @media (max-height: 500px) {
   .lobby-layer {
     /* 12px under the player card (42px from max(10px, safe area)), clear
-       of a frame's star row hanging below it. */
+       of a frame's foot hanging below it. */
     --lobby-top: calc(var(--hub-card-h) + 22px + var(--hub-drop, 0px));
     /* Wide enough for a small label under each icon ("Missions"): the
        stage beside it had room to spare (owner, 18 Nov). */
@@ -1437,11 +1474,6 @@
 :root body.hub-active #account-profile .account-avatar {
   width: var(--hub-card-art);
   height: var(--hub-card-art);
-}
-/* A boss frame's star row: on the card's bottom edge, under the frame's
-   bottom ornament. */
-body.hub-active #account-profile .portrait-frame .frame-stars {
-  bottom: -20%;
 }
 /* The name has the card's top row to itself (no title under it: owner,
    4 Dec), a size larger than the old card's. */

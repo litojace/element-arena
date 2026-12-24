@@ -1,3 +1,4 @@
+import { colorOf, tokenColors } from "./css-color";
 import { expect, test, type Page } from "@playwright/test";
 import {
   openHub,
@@ -131,6 +132,32 @@ async function saved(page: Page) {
   await expect(page.locator('.rw-tile[data-rw="xp"]')).toBeVisible();
   await page.evaluate(() => (window as any).__push());
 }
+/** The sheet's opening and the celebration, run to their end. */
+async function celebrated(page: Page) {
+  await page.evaluate(() => {
+    for (const a of document.getAnimations())
+      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+  });
+}
+/**
+ * The level-up line reads as the sheet opens, before any scrolling: whole
+ * inside the scrolling middle, and clear of the 40 px that fade at its foot
+ * when more is hidden below (match-sheet.css, `.has-more-below`).
+ */
+async function levelUpReads(page: Page) {
+  const room = await page.evaluate(() => {
+    const middle = document.querySelector("#arena-overlay .panel-scroll")!;
+    const view = middle.getBoundingClientRect();
+    const line = document.querySelector(".rw-levelup")!.getBoundingClientRect();
+    const fade = middle.classList.contains("has-more-below") ? 40 : 0;
+    return {
+      above: Math.round(line.top - view.top),
+      below: Math.round(view.bottom - fade - line.bottom),
+    };
+  });
+  expect(room.above, "the line starts inside the middle").toBeGreaterThan(-1);
+  expect(room.below, "the line ends above the fade").toBeGreaterThan(-1);
+}
 type Box = { x: number; y: number; width: number; height: number };
 const SIZES = [
   { width: 667, height: 375, phone: true },
@@ -187,13 +214,19 @@ for (const size of SIZES) {
         "Unlocked: Boss Raids, Daily Missions",
       );
       await expect(page.locator(".rw-levelup")).toContainText("+60 coins");
+      // XP's mark in the XP blue, the Rank's in the rank's own color.
+      const t = await tokenColors(page, ["--tx-time"]);
+      expect(await colorOf(page, '[data-rw="xp"] .rw-icon svg')).toEqual(
+        t["--tx-time"],
+      );
+      expect(await colorOf(page, '[data-rw="rank"] .rw-icon svg')).toEqual(
+        await colorOf(page, '[data-rw="rank"] .rw-value i'),
+      );
       // The rank is in its tile, not twice.
       await expect(page.locator(".rating-change")).toHaveCount(0);
       // Let the celebration run to its end, then look at it.
-      await page.evaluate(() => {
-        for (const a of document.getAnimations())
-          if (a.effect?.getTiming().iterations !== Infinity) a.finish();
-      });
+      await celebrated(page);
+      await levelUpReads(page);
       // Every tile is whole: nothing cut off, nothing over another.
       const boxes: Box[] = [];
       for (const t of await tiles.all()) {
@@ -401,10 +434,7 @@ test("drawn again, the celebration carries on instead of starting over", async (
       .locator(".panel-scroll")
       .evaluate((el) => el.scrollHeight - el.clientHeight);
   const during = await scrollable();
-  await page.evaluate(() => {
-    for (const a of document.getAnimations())
-      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
-  });
+  await celebrated(page);
   expect(await scrollable()).toBe(during);
   // The page itself never scrolls for it either.
   expect(
@@ -437,10 +467,7 @@ test("a loss against a bot: no confetti, no rank, Play again", async ({
     await expect(page.locator(".result-actions [data-add-friend]")).toHaveCount(
       0,
     );
-    await page.evaluate(() => {
-      for (const a of document.getAnimations())
-        if (a.effect?.getTiming().iterations !== Infinity) a.finish();
-    });
+    await celebrated(page);
     await snap(page, info, "rewards-loss-bot-844x390");
     expect(errors).toEqual([]);
   } finally {
@@ -537,10 +564,7 @@ for (const [won, size] of [
       await finish(page, { won, bot: true });
       await saved(page);
       await expect(page.locator(".rw-gift")).toContainText("Tomorrow's gift");
-      await page.evaluate(() => {
-        for (const a of document.getAnimations())
-          if (a.effect?.getTiming().iterations !== Infinity) a.finish();
-      });
+      await celebrated(page);
       const c = await giftContrast(page);
       // Words 4.5:1 (AA); the star, a graphic, 3:1 (WCAG 1.4.11).
       expect(
@@ -617,10 +641,7 @@ for (const [name, won, rating, burst, note, toast] of [
       await expect(tile.locator(".rw-note")).toHaveText(note);
       await expect(tile.locator(".rw-gain")).toHaveText(won ? "+14" : "−3");
       await expect(page.locator("#toast")).toHaveText(toast);
-      await page.evaluate(() => {
-        for (const a of document.getAnimations())
-          if (a.effect?.getTiming().iterations !== Infinity) a.finish();
-      });
+      await celebrated(page);
       // The tile's words read in full on the smallest phone.
       expect(
         await tile.evaluate((t) =>
@@ -778,6 +799,38 @@ test("a match that reached no cosmetic shows no reward card", async ({
 // An Easy bot doesn't count for mastery (MASTERY_RULE, migration
 // 20261206130000): the tile shows no +1 and says why, in full, on a phone,
 // in the longest languages too.
+// Vietnamese and Spanish take more room on the smallest phone: the foot used
+// to cut the level-up line there.
+for (const lang of ["vi", "es"] as const)
+  test(`a win's level-up line reads without scrolling (${lang} 667x375)`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await prepare(page);
+      await page.addInitScript((lang) => {
+        try {
+          localStorage.setItem("ea-locale", lang);
+        } catch {
+          /* No storage. */
+        }
+      }, lang);
+      const errors = await openHub(page);
+      await finish(page, { won: true, rated: true });
+      await saved(page);
+      await celebrated(page);
+      await levelUpReads(page);
+      await snap(page, info, `rewards-level-up-${lang}-667x375`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 for (const [lang, width, height, words] of [
   ["en", 667, 375, "count for mastery"],
   ["en", 844, 390, "count for mastery"],
@@ -812,10 +865,7 @@ for (const [lang, width, height, words] of [
       await expect(tile).toBeVisible();
       await expect(tile).toContainText(words);
       await expect(tile.locator(".rw-gain")).toHaveCount(0);
-      await page.evaluate(() => {
-        for (const a of document.getAnimations())
-          if (a.effect?.getTiming().iterations !== Infinity) a.finish();
-      });
+      await celebrated(page);
       // The note reads whole: not cut, and inside the tile.
       const note = await tile.evaluate((t) => {
         const n = t.querySelector(".rw-note") as HTMLElement | null;

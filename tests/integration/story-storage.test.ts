@@ -25,6 +25,7 @@ import {
 } from "../../packages/shared/src/journey";
 import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import { KEEPER_TITLES } from "../../packages/shared/src/story/keeper-titles";
+import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
 import { titleKnown } from "../../packages/shared/src/title-tier";
 
 // Story mode's progress (migration 20261218120000_story_progress.sql): a
@@ -403,12 +404,13 @@ it("has a reward-only row for every story prize, never sold", async () => {
     ...things.items,
     ...STORY_ITEMS.map((i) => i.id),
   ])) {
-    const item = JOURNEY_ITEM_BY_ID[id];
-    expect(item, `${id} is not a reward item (journey.ts)`).toBeDefined();
+    // A sticker pack is worn in no slot; any other prize is a reward item.
+    const slot = stickerPack(id) ? null : JOURNEY_ITEM_BY_ID[id]?.slot;
+    expect(slot, `${id} is not a reward item (journey.ts)`).toBeDefined();
     const rows = (
       await db.query<{
         kind: string;
-        slot: string;
+        slot: string | null;
         active: boolean;
         price: number;
       }>(
@@ -416,9 +418,7 @@ it("has a reward-only row for every story prize, never sold", async () => {
         [id],
       )
     ).rows;
-    expect(rows, id).toEqual([
-      { kind: "look", slot: item.slot, active: false, price: 0 },
-    ]);
+    expect(rows, id).toEqual([{ kind: "look", slot, active: false, price: 0 }]);
   }
   const keepers = Object.values(KEEPER_TITLES);
   for (const { title, keeper } of keepers)
@@ -442,6 +442,29 @@ it("has a reward-only row for every story prize, never sold", async () => {
       name,
     ).toBe(true);
   }
+});
+
+it("gives the first chest's sticker pack, told to the game server only", async () => {
+  await db.exec("reset role");
+  const packs = (player: string) =>
+    one<string[]>("select public.arena_sticker_packs($1) as v", [player]);
+  // bo opened chapter 1's every chest above; cy has won nothing.
+  expect(await packs(bo)).toEqual(["stickers-c1"]);
+  expect(await packs(cy)).toEqual([]);
+  // Every pack has its row, sold nowhere and worn in no slot.
+  for (const { item, name } of STICKER_PACKS)
+    expect(
+      (
+        await db.query(
+          "select kind,slot,name,active,price from public.arena_shop_items where id=$1",
+          [item],
+        )
+      ).rows,
+      item,
+    ).toEqual([{ kind: "look", slot: null, name, active: false, price: 0 }]);
+  await as(bo);
+  await expect(packs(bo)).rejects.toThrow(/permission denied/);
+  await db.exec("reset role");
 });
 
 it("refuses a receipt that is not a won stage, saving nothing", async () => {

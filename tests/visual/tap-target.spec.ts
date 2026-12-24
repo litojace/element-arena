@@ -187,8 +187,13 @@ const toScreen = (page: Page, x: number, y: number) =>
     },
     [x, y],
   );
-/** Tap the court at a world point (one finger). */
+/**
+ * Tap the court at a world point (one finger), once the camera has stopped:
+ * a tap reaches 90 units, and after a raid's fighters move the camera can
+ * still travel farther than that before a slow runner's tap lands.
+ */
 async function tapWorld(page: Page, x: number, y: number) {
+  await cameraStill(page);
   const s = await toScreen(page, x, y);
   // On the court, not on a control.
   const on = await page.evaluate(

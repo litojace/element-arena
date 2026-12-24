@@ -22,7 +22,7 @@
   margin-top: -0.35em;
 }
 /* Names of things in the Shop, Pets and Journey (translated, 4 Dec): a
-   tile's, a deal's, a slot's, the stage's and a footer's. At a line of
+   tile's, a deal's, a slot's and a footer's. At a line of
    1.05 to 1.1 Oswald's letters already stand 3 to 4 px above the line, and
    CI's renderer draws the marks higher still (0.35 em cut "Mưa Thiên
    Thạch" in the Pets footer at 1440), so they get more room. */
@@ -32,7 +32,6 @@
     .fit-foot-text .ui-h,
     .fit-deal-name,
     .fit-slot b,
-    .fit-stage-name,
     .journey-foot-text .ui-h
   ) {
   padding-top: 0.55em;
@@ -44,11 +43,40 @@
   padding-top: 0.55em;
   margin-top: -0.55em;
 }
+/* The Plaza's button for a spot: a line of 1.2 cut the tilde of "MIỄN PHÍ"
+   on Volt Boba's. */
+:root[data-ui="poster"]:lang(vi) .plaza-layer .pz-interact > span {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+}
+/* A dialog's heading in its toolbar (dialog.ts): the hook of Ổ in "Tổ đội
+   của bạn" stood 5 px over the cut box at 667 px. */
+:root[data-ui="poster"]:lang(vi) .dialog-toolbar h2.dialog-heading {
+  padding-top: 0.55em;
+  margin-top: -0.55em;
+}
 /* Archivo words at their roomier lines: ~0.15 em. */
 :root[data-ui="poster"]:lang(vi)
   :is(.fit-slot small, .room-banner-line, .pf-mini-row > *) {
   padding-top: 0.2em;
   margin-top: -0.2em;
+}
+/* A level's reward in the Journey: a name of one or two lines, cut after the
+   second. Its line of 1.15 cut the marks of ế and ổ ("Kết màn Sao Băng",
+   "Ra sân Sao Chổi") by up to 1.1 px and left a title's two lines 0.5 px
+   apart; at 1.25 they keep 1.6 (tests/visual/clamped-marks.ts). */
+:root[data-ui="poster"]:lang(vi) .journey-prize b {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+  line-height: 1.25;
+}
+/* A title's letters are filled by a gradient (plaza.css), painted only as
+   high as the font's own box: the second mark of Ấ, Ề and Ố, above it, was
+   never painted and "ĐẤU TRƯỜNG" read "ĐÂU TRƯỜNG"; the dot of Ị ended on
+   its lower edge. Room on inline words takes the paint with it and moves
+   nothing. */
+:root[data-ui="poster"]:lang(vi) .title-tag:is(.is-fit, .is-wrap) > span {
+  padding-block: 0.3em 0.15em;
 }
 /* An open seat's word (INVITE, "Mời"): the room goes as the word does, on
    a seat too small for it (lobby.css: its max-height closes to 0 there, and
@@ -58,6 +86,56 @@
   padding-top: var(--vi-room);
   margin-top: calc(-1 * var(--vi-room));
   max-height: clamp(0px, calc((var(--seat) * 0.8 - 51px) * 100), 1.55em);
+}
+/* One-line lines under a name in the Lobby, the room and the queue, Archivo
+   at a line of 1.2: what the leader is doing in PLAY's place ("ĐANG CHỌN
+   CHẾ ĐỘ" lost the acute of Ế at 10 px), a row's note, a seat's fighter,
+   the combo, a listed room's mode and state, a new room's kind, and the
+   battle's loading line ("đấu trường" lost the top of ấ at 1440). */
+:root[data-ui="poster"]:lang(vi)
+  :is(
+    .lobby-play-status > small,
+    .ui-row-main > small,
+    .pr-seat-fighter,
+    .pr-combo-text,
+    .rooms-line,
+    .rv-load > span,
+    .play-start .mode-card b,
+    .play-start .mode-card small
+  ) {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+}
+/* A player's name can be Vietnamese in every language's game, so its box
+   has the room in all of them: the leader's in PLAY's place, a listed
+   room's host, a row's in the Party sheet and Friends, a seat's. */
+:root[data-ui="poster"]
+  :is(
+    .lobby-play-status > b,
+    .rooms-host-name,
+    .ui-row-main > b,
+    .pr-seat-text > b
+  ) {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+}
+/* On a phone a seat's name stands right under its pick's 3 px ring
+   (pick-room.css): most of the room is kept, or the marks lie on the ring.
+   A party of three or four has it beside the pick, and no height to give. */
+@media (max-height: 520px) {
+  :root[data-ui="poster"] .pr-side:not(.is-crowded) .pr-seat-text > b {
+    margin-top: -0.05em;
+  }
+}
+/* And once the room is open: the dot of Ạ in "VÀO LẠI PHÒNG" hung to within
+   1 px of the mode under it on a desktop. The word rises by what it gives
+   below (rooms.css .lobby-play-label b), so the button keeps its height. */
+:root[data-ui="poster"]:lang(vi)
+  .lobby-layer
+  .lobby-play-button.is-rejoin
+  .lobby-play-label
+  b {
+  margin-block: -0.08em 0.28em;
 }
 
 /* Oswald is a little wider than Anton (fonts.css): two rows that were
@@ -96,11 +174,7 @@
    A footer's name under its rarity too: CI's renderer left "MẦM SƯƠNG"
    in the Pets footer 1.0 px clear at 1440 (6 Dec). */
 :root[data-ui="poster"]:lang(vi)
-  :is(
-    .ui-tile > .ui-tile-name,
-    .fit-stage-info > .fit-stage-name,
-    .fit-foot-text > .ui-h
-  ) {
+  :is(.ui-tile > .ui-tile-name, .fit-foot-text > .ui-h) {
   margin-top: -0.45em;
 }
 /* A panel's title under its kicker: it no longer sits higher (kit.css),
@@ -109,6 +183,22 @@
   top: 0;
   padding-top: 0.3em;
   margin-top: -0.25em;
+}
+/* Missions' on a phone: higher, or the head's cream line covers the dots
+   under NHIỆM VỤ and it reads NHIÊM VU. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]:lang(vi)
+    .missions-sheet
+    .ui-panel-head
+    .ui-heading
+    > .ui-title {
+    top: -0.19em;
+  }
+}
+/* A mission's difficulty: the tilde of DỄ stood 1 px under its tag's top
+   edge, with 5 px free below. The words go down 2 px, the tag stays. */
+:root[data-ui="poster"]:lang(vi) .missions-diff {
+  padding-block: 4px 0;
 }
 /* Under a kicker, with no room taken: a little more. */
 :root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-card > b,
@@ -137,17 +227,4 @@
 :root[data-ui="poster"]:lang(vi)
   :is(.gift-modal .ui-title, .journey-foot-text .ui-h, .pp-title b) {
   margin-bottom: 0.15em;
-}
-/* A raid's boss name over its bar: a one-line cut box at a line of 1 to
-   1.1 (12 px on a phone), whose two-mark capitals were cut ("CRAGMUFF ·
-   ĐANG GỒNG" read "ĐANG GONG" at 844x390; "· NỔI ĐIÊN", "HOÀNG KIM" the
-   same): tests/visual/story-keeper-phase.spec.ts. */
-:root[data-ui="poster"]:lang(vi)
-  body.battle-raid
-  #battle
-  #raid-hud#raid-hud#raid-hud
-  .raid-boss-heading
-  > b {
-  padding-top: 0.55em;
-  margin-top: -0.55em;
 }

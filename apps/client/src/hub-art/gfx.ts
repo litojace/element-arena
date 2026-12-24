@@ -27,6 +27,9 @@ type SpriteMeta = {
   chimney?: [number, number] | null;
   glow?: [number, number];
 };
+/** How a house stands: its side wall runs `depth` to the right and back by
+ * `slant` of that. Its shadow follows the same lines (plaza-still-shadows.ts). */
+export const HOUSE_PLAN = { depth: 30, slant: 0.45 } as const;
 /** A house's look (house()): everything has a default. */
 type HouseOptions = {
   w?: number;
@@ -1350,7 +1353,7 @@ const GFX = (() => {
       sign = null,
       windows = 2,
       shutters = "#5fb3ff",
-      depth = 30,
+      depth = HOUSE_PLAN.depth,
       flowers = true,
       // The door's height cap (the Plaza sizes its doors to its fighters).
       doorH = 52,

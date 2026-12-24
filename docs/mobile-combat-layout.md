@@ -12,8 +12,7 @@ to both its neighbours. The target button sits at the cluster's right
 edge over the basic attack, clear of every button.
 
 Button sizes are unchanged: on an 844×390 viewport skill circles are about
-57 CSS px, Basic 87, Ultimate 60, Dash and Jump 50, and the target button
-44. Small screens keep 44 px targets (48 for Dash and Jump), and very small
+57 CSS px, Basic 87, Ultimate 60, Dash and Jump 50, and the target button 44. Small screens keep 44 px targets (48 for Dash and Jump), and very small
 screens keep the compact fallback.
 
 The previous layout (one even ring round the basic attack, Dash and Jump on
@@ -22,6 +21,97 @@ its right, approved 16 Nov 2026) is one constant away:
 on the same phones, the corner moves the thumb about 60 px farther from the
 basic attack to Dash, Jump and the ultimate (about 140 px instead of 80)
 and covers about the same share of the screen.
+
+## Bigger screens: open folds and iPads (22 Dec 2026)
+
+The owner asked for controls that fit the screen by themselves: phones stay
+as they are; on a fold's inner screen or an iPad the joystick and the skills
+spread out and get a little bigger. `apps/client/src/input/control-growth.ts` says
+how much, from the screen's short side alone: nothing up to 480 CSS px (over
+every phone's), then a straight line to 900 px, where it stops. There is no
+jump at any size and no device name. A narrow Split View has a phone's short
+side and gets a phone's controls. Any other screen with a joystick or round
+buttons should read the same `controlGrowth(width, height)`.
+
+At the top it gives 1.22 times the size, 1.6 times the gaps (so the cluster
+spreads), and stands the pad 64 px higher and 4 px further in, where the
+hands hold a tablet. Icons, words, cooldown digits and rings grow with the
+buttons (`--control-scale`); the stick's travel and dead zone are shares of
+its size.
+
+**The limit is the thumb.** A hand does not grow with the screen, so the
+buttons farthest from it decide how far growth goes. Distances to a button's
+centre, in mm, from the glass's edge level with the basic attack's foot:
+
+| Screen (CSS px, px per inch) | Skill       | Gap       | Jump    | Ultimate | Dash    | Target  |
+| ---------------------------- | ----------- | --------- | ------- | -------- | ------- | ------- |
+| iPhone 844×390 (153)         | 9.4         | 1.9       | 39      | 39       | 35      | 33      |
+| iPhone 932×430 (153)         | 10.4        | 2.1       | 45      | 44       | 39      | 37      |
+| Pixel Fold 841×701 (145)     | 11.2 → 12.5 | 2.3 → 3.0 | 42 → 48 | 42 → 48  | 39 → 44 | 38 → 43 |
+| Galaxy Fold 829×690 (143)    | 11.4 → 12.6 | 2.3 → 3.0 | 43 → 49 | 43 → 48  | 40 → 45 | 38 → 44 |
+| iPad mini 1133×744 (163)     | 10.0 → 11.3 | 2.1 → 2.8 | 38 → 44 | 37 → 43  | 35 → 40 | 34 → 39 |
+| iPad 11 1210×834 (132)       | 12.3 → 14.6 | 2.5 → 3.8 | 46 → 57 | 46 → 56  | 43 → 52 | 41 → 51 |
+| iPad 13 1376×1032 (132)      | 12.3 → 15.0 | 2.5 → 4.1 | 46 → 59 | 46 → 58  | 43 → 54 | 41 → 53 |
+
+The bound is 60 mm, an estimate and not a measured limit: a thumb of about
+100 ± 10 mm from its base (one published study's sample), a small one
+about 83 mm, with its base some 20–25 mm outside the glass. A fold's px per
+inch are its panel's divided by its usual pixel ratio.
+
+**A boss's own two buttons** (Prismell's Turn mirror and Look away) stand
+outside every other, in the same place on every screen (owner, 22 Dec 2026):
+each in a gap outside Dash, Look away, the urgent one, nearer, by the
+ultimate; Turn mirror by the target button (`pairArc` in `mobile-input.ts`).
+Their names are above them, where the court is free. In a fight that has them
+(`touch.setPair`) a bigger screen's pad takes half the growth and they keep a
+phone's size. A squat screen (under 360 px tall) or a compact cluster has no
+room for that, so there they stay in a row left of the target button
+(`pairSlot`). Distances as above, in mm, before → now:
+
+| Screen         | Look away | Turn mirror |
+| -------------- | --------- | ----------- |
+| iPhone 667×375 | 41 → 35   | 45 → 38     |
+| iPhone 844×390 | 43 → 37   | 48 → 40     |
+| iPhone 932×430 | 47 → 41   | 52 → 44     |
+| Pixel Fold     | 51 → 46   | 56 → 50     |
+| iPad mini      | 45 → 42   | 50 → 45     |
+| iPad 11        | 56 → 53   | 62 → 57     |
+| iPad 13        | 56 → 53   | 62 → 58     |
+
+**What they show** (`prismatail-controls.ts`, Poster's `battle-hud.css`): the
+court's crystal with arrows round it, in the blue of a thing you stand next
+to and use (`--pz-act`), and Glare's eye struck out, in a warning's amber
+(`--sev-warn`).
+
+| State                        | Look                                              |
+| ---------------------------- | ------------------------------------------------- |
+| At rest                      | An ink disc, its color on the ring                |
+| By a mirror / Glare winds up | The color fills it; Glare's ring counts down      |
+| Glare's last third           | Look away turns red (`GLARE_LATE`), as Glare does |
+| Held                         | Cream (chosen), a little smaller                  |
+
+Each state also differs in shape or brightness, so it reads without color.
+
+**The Plaza's controls** (Dash, Jump, the stick, Fish, Cast and Reel, Hold)
+grow by the same share of the way (`controlShare`), but between the owner's
+own two picks: a phone's sizes and "size C" on an iPad Pro 13" (24 Nov), which
+is bigger than a fight's 1.22 times. So a fold or an iPad mini gets a size
+between the two (until 22 Dec it got the 13-inch sizes, and Jump took a fifth
+of a fold's height). Sizes: `plaza/plaza.css`, `--pz-grow`. Dash / Jump /
+stick / Cast / Hold in CSS px:
+
+| Screen              | Dash | Jump | Stick | Cast, Reel | Hold |
+| ------------------- | ---- | ---- | ----- | ---------- | ---- |
+| Any phone           | 70   | 88   | 124   | 92         | 112  |
+| Fold 841×701        | 92   | 120  | 138   | 129        | 151  |
+| iPad mini 1133×744  | 96   | 126  | 140   | 136        | 159  |
+| iPad 11 1210×834    | 105  | 139  | 146   | 151        | 174  |
+| iPad Pro 13, 900 up | 112  | 148  | 150   | 162        | 186  |
+
+**The screen can change mid-fight** (a fold opened, an iPad turned, a Split
+View dragged): the controls are laid out again once. A finger the browser
+still has on its control keeps it, and the stick stays under the thumb at its
+new size with the same push; any other is let go, so nothing can stick.
 
 ## Skills cast on the press
 
@@ -68,6 +158,10 @@ button. Now:
 
 ## Checks
 
+`tests/unit/control-growth.test.ts` (every phone's controls against the
+numbers of 22 Dec 2026 in `phone-controls.json`, growth without a jump, even
+gaps and reach on folds and iPads), `tests/visual/adaptive-controls.spec.ts`
+(a fight as its screen changes size),
 `tests/unit/combat-layout.test.ts` (corner geometry at four phones and
 three button sizes), `tests/unit/touch-escape-aim.test.ts` (which skills
 follow the stick, and where), `tests/visual/touch-skill-press.spec.ts` (a
