@@ -73,8 +73,8 @@ export const GOING_HOME: readonly ComicPage[] = [
       {
         who: "tidelotl",
         line: "story.finale.byRoyalOrder",
-        left: 30,
-        right: 36,
+        left: 28,
+        right: 40,
         top: 5,
         at: 600,
       },
@@ -218,7 +218,7 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
             pose: "idle",
             facing: "right",
             mood: "happy",
-            spot: { x: 40, bottom: 8, height: 44 },
+            spot: { x: 48, bottom: 8, height: 44 },
           },
         ],
         bubbles: [
