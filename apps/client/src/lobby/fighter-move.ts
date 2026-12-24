@@ -1,14 +1,16 @@
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import { QUIP_MOVE_MS, type QuipMove } from "../lobby-quips";
 import { sceneSeconds } from "../skins/collection-fx";
+import type { PieceSlot } from "../skins/still-piece";
 
+/** Which of the fighter's pieces a move brings with it. */
+export const playedSlot = (move: QuipMove): PieceSlot | undefined =>
+  move === "wave" ? "entrance" : move === "victory" ? "victory" : undefined;
 /** The entrance or victory a move brings with it, for a fighter in `look`. */
-export const playedEffect = (move: QuipMove, look: RaidLoadout | undefined) =>
-  move === "wave"
-    ? look?.entrance
-    : move === "victory"
-      ? look?.victory
-      : undefined;
+export const playedEffect = (move: QuipMove, look: RaidLoadout | undefined) => {
+  const slot = playedSlot(move);
+  return slot && look?.[slot];
+};
 
 /**
  * How long a tapped fighter's move plays (ms): long enough for the entrance
