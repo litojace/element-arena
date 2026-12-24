@@ -46,9 +46,13 @@ export interface Moment {
   copies?: number;
   /** race.ts: the redesign's pieces left out, to see what they cost. */
   without?: string;
+  /** Tidelotl going under and coming up again, over and over. */
+  diving?: boolean;
   /** At the Low graphics level. */
   low?: boolean;
 }
+/** One dive and coming up, in seconds: about as long as each is drawn. */
+const DIVES = 1;
 /** The attack's warning, always half its time ago and half to go. */
 const halfway = (kind: RaidWarning["kind"], time: number): RaidWarning => ({
   id: 1,
@@ -65,7 +69,7 @@ const halfway = (kind: RaidWarning["kind"], time: number): RaidWarning => ({
 export function dress(
   scene: Phaser.Scene,
   state: ReturnType<typeof atRest>,
-  { variant, gilded, windUp, stranded, copies, low }: Moment,
+  { variant, gilded, windUp, stranded, diving, copies, low }: Moment,
   clock: number,
 ) {
   state.time = clock;
@@ -79,6 +83,7 @@ export function dress(
       y: Math.sin(i * 2.4) * 110,
     }));
   if (windUp) state.raid!.warnings = [halfway(windUp, clock)];
+  if (diving) state.raid!.submerged = clock % DIVES < DIVES / 2;
   if (stranded) {
     const { x, y } = state.players.find((p) => p.raidBoss)!;
     state.raid!.exposedUntil = clock + 5;
