@@ -55,9 +55,11 @@ export const CHAPTER_1_PLAN_C: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.planC.see",
-              left: 19,
-              right: 37,
-              top: 6,
+              // (Between the two: further right its tail starts over
+              // Pangrove's sprout.)
+              left: 28,
+              right: 50,
+              top: 2,
               at: 500,
             },
           ],

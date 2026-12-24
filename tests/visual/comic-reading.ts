@@ -15,6 +15,7 @@ import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 import { bubbleProblems } from "./comic-bubble-problems";
+import { bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
 import { feetProblems } from "./comic-feet";
 import { hiddenOnTheWay } from "./comic-on-the-way";
 import { readingOrderProblems } from "./comic-reading-order";
@@ -506,6 +507,9 @@ export async function checkEveryPage(
     expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
+    expect(await bubbleProblemsAtOtherWidths(page), `${name} ${id}`).toEqual(
+      [],
+    );
     // Its cast plays live: a panel whose rigs can't start keeps its stills,
     // and only the page's console says so.
     await expect(
