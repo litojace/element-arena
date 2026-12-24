@@ -51,6 +51,18 @@ Shared pieces are tools, never the finished look. A new entrance is a
 victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 (a match, the Lobby, the Wardrobe, the Shop, the Plaza) has it.
 
+## Legendary skins' own victories
+
+A Legendary skin brings a victory of its own, which plays with the one its
+winner wears. Three are scenes by the rules above, in
+`apps/client/src/skins/legend-victories/`: Stars & Stripes' star-shaped
+fireworks, Wa no Kokoro's willow hanabi and Alma Mexicana's papel picado. They
+keep close to the fighter and under its name and health bar (`CEILING`), where
+main's drew up to two thirds of a frame behind the bar until 24 Dec 2026
+(`tests/unit/legend-victories.test.ts`). With Reduce motion they show still and
+fade, as worn pieces do. The other collections' are drawn in
+`epic-signature-fx.ts` and don't show with Reduce motion yet.
+
 ## Checking one
 
 - `npx vitest run tests/unit/signature-effects.test.ts

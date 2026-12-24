@@ -3330,8 +3330,8 @@ const HERITAGE: Record<string, Heritage> = {
     },
   },
   // Alma Mexicana: a trail of marigold petals, a ring of marigolds that
-  // blooms round the feet on landing, and strings of papel picado that
-  // unfurl across behind on victory as confetti falls.
+  // blooms round the feet on landing, and papel picado on a line over
+  // the head on victory (legend-victories/paper-flags.ts), as confetti falls.
   "alma-mexicana": {
     mark: { n: 10, inner: 0.75, colors: [MEX_MARIGOLD, MEX_PINK] },
     landMs: 1300,

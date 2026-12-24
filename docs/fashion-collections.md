@@ -371,9 +371,9 @@ in `HERITAGE`, the data-driven table the language sets share):
 
 - Landing: paper chochin pop up one after another in a ring round the feet,
   on a gold ring of light that spreads and fades, with a puff of sakura.
-- Victory: a hanabi: a rocket climbs, then a chrysanthemum of gold and
-  sakura bursts behind the champion, its trails drooping like a willow,
-  and a smaller burst to one side.
+- Victory: a hanabi: a rocket climbs, then a weeping willow of gold opens
+  behind the champion's head and hangs round it, a cherry blossom at the
+  end of its branches (`legend-victories/willow-rain.ts`).
 - Ultimate: the champion's own motif for 1.9 s (a thundercloud and bolt, a
   great taiko pulsing, three carp streamers, koban coins, fireflies, the
   Milky Way, a gold crescent, a lantern parade, meshing gears, swimming
@@ -515,8 +515,9 @@ only the mariachi wears one, and every figure is busy at its craft.
 
 Signature effects (`epic-signature-fx.ts`, table `mex`, and its entry in
 `HERITAGE`): a landing in a ring of marigolds that bloom one after another
-round the feet; a victory of three strings of papel picado unfurling
-across behind as confetti falls; a trail of marigold petals; aura marks as
+round the feet; a victory of papel picado on a line between two ribboned
+poles in pots of marigolds, as confetti falls
+(`legend-victories/paper-flags.ts`); a trail of marigold petals; aura marks as
 marigolds in orange and pink; and a motif per champion on the ultimate (a
 castillo wheel, an alebrije spiral, a trajinera, a serenata of notes,
 monarchs, lotería cards, Talavera plates, a marigold path, the champion's
@@ -584,8 +585,9 @@ is a figure of its own (`modern-designs.ts` for five of them,
 | Mossloth  | Woodstock Folk  | A ring of flowers                      |
 
 Landing: a pink terrazzo star with a gold rim lights up under the feet like
-one on the Walk of Fame while two spotlights sweep behind. Victory: three
-fireworks rise behind and burst into rings of red, white and blue. Moving: a
+one on the Walk of Fame while two spotlights sweep behind. Victory:
+fireworks open as five-pointed stars at the champion's sides, red, blue and
+white, and weep gold (`legend-victories/star-shells.ts`). Moving: a
 trail of red, white and blue star sparks. Migration
 `20261118190000_stars_stripes.sql` adds the skins and their set.
 

@@ -161,7 +161,7 @@ function pot(
 function marigold(g: G, s: Stage, at: Pt, r: number, plain: boolean) {
   const p = s.at(at),
     ruffle = (k: number) =>
-      billow(r * k * s.u, r * k * s.u, 3, { puffs: 7, rough: 0.12, n: 28 }).map(
+      billow(r * k * s.u, r * k * s.u, 3, { puffs: 4, rough: 0.05, n: 40 }).map(
         (q) => ({ x: q.x + p.x, y: q.y + p.y }),
       );
   solidShape(g, ruffle(1), MARIGOLD.base, MARIGOLD.ink, 1.3 * s.u);

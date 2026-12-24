@@ -21,7 +21,7 @@ import type { DrawnVictory } from "../signature/victory";
  * winner's sides, under the name and the health bar, and weep gold: a red one
  * at the left, a blue one at the right, then a small white one under each.
  *
- * Seconds: they open at 0.3, 0.55, 0.85 and 1.05; the last ember is out by 1.9.
+ * Seconds: they open at 0.3, 0.48, 0.64 and 0.86; the last ember is out by 1.9.
  */
 const LENGTH = 1.9;
 
@@ -52,7 +52,7 @@ const SHELLS: Shell[] = [
   },
   {
     at: { x: 56, y: -74 },
-    opens: 0.55,
+    opens: 0.48,
     r: 32,
     tone: BLUE,
     heart: WHITE,
@@ -60,7 +60,7 @@ const SHELLS: Shell[] = [
   },
   {
     at: { x: -60, y: -24 },
-    opens: 0.85,
+    opens: 0.64,
     r: 19,
     tone: WHITE,
     heart: RED,
@@ -68,7 +68,7 @@ const SHELLS: Shell[] = [
   },
   {
     at: { x: 60, y: -22 },
-    opens: 1.05,
+    opens: 0.86,
     r: 19,
     tone: WHITE,
     heart: BLUE,
@@ -77,7 +77,7 @@ const SHELLS: Shell[] = [
 ];
 /** How long a shell climbs, and how long it burns. */
 const CLIMB = 0.28,
-  BURN = 0.85;
+  BURN = 1.02;
 
 /** The corners of a five-pointed star of radius 1, point up. */
 const CORNERS: Pt[] = Array.from({ length: 10 }, (_, i) => {
@@ -193,7 +193,7 @@ function climb(g: G, s: Stage, o: Shell, t: number, plain: boolean) {
 
 export const STAR_SHELLS: DrawnVictory = {
   length: LENGTH,
-  still: 0.98,
+  still: 0.92,
   reach: { w: 202, h: 124, feet: 0.78 },
   draw(under, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc);
