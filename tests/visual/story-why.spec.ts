@@ -2,6 +2,7 @@ import {
   expect,
   test,
   type Browser,
+  type Locator,
   type Page,
   type TestInfo,
 } from "@playwright/test";
