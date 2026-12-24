@@ -2740,6 +2740,89 @@ The match also opens in its countdown now, and waits for the effects'
 rehearsal, so that both builds start the fight as a player's phone does. The
 server's own work is left out of the frames: no player's page does it.
 
+### The redrawn moves against 1.1: the verdict (24 Dec 2026)
+
+Main c05b28971 (what 1.1 players have) against the 18 champions' redrawn moves
+with every saving that changes no picture. Three squads of four dear kits,
+every ultimate cast as soon as it is charged, six rounds of each, all on the
+clock. **These are not a phone's milliseconds**: a cloud container, 4 cores of
+an Intel Xeon at 2.3 GHz, Chromium painting on the CPU. Read the change, not
+the size. Median frame, mean change and its 95% range:
+
+|                              | Low                        | High                      |
+| ---------------------------- | -------------------------- | ------------------------- |
+| Time between frames          | +5.8%, +2.4 ms [−0.2, 5.1] | +3.1%, +2.4 ms [0.5, 4.4] |
+| The browser's work, all told | +2.2 ms [−0.2, 4.5]        | +0.5 ms [−1.7, 2.4]       |
+| Our script                   | +21%, +1.0 ms [0.7, 1.3]   | +17%, +1.0 ms [0.8, 1.2]  |
+| Our script, 95th percentile  | +22%, +1.8 ms [1.2, 2.4]   | +20%, +2.0 ms [1.6, 2.5]  |
+
+The aim was +5% at Low and +10% at High. The time between frames is there
+at High and at the line, within the error, at Low. The script is not, and was
+accepted: players' phones report 3 to 4 ms of it at the median (Android, 8–24
+Dec), so it is about 1 ms of a 16.7 ms frame.
+
+- **What the moves cost** is edges: more, smaller shapes. They cover about
+  the same pixels as before (−9 to +8%), in fewer draws at Low. Painting on a
+  CPU charges for edges; a graphics chip should charge little, but no phone
+  has been measured.
+- **What saved the most** was not in the moves. An ultimate's dim and its wash
+  of colour were two layers over the whole view; `screen-veil.ts` lays them as
+  one, with no pixel more than 2 steps of 255 away. A frame that shows it takes
+  19.5 → 13.7 ms at Low and 49 → 34.5 ms at High here. **Count the layers over
+  the whole view first**: they are the dearest thing a frame paints.
+- **Six kits of 18** are over their share of the limit at Low by themselves
+  (Mossloth, Tidefin, Terradon, Lumoth, Auralynx, Pangrove), one at High
+  (Mossloth). All 18 together paint about as much as before.
+- **Trimming the moves' art** at Low was tried in ten places and turned down:
+  0.04 to 0.25 ms each, and three looked worse. The first thing to switch off
+  if phones fall short at Low is the dim and wash itself (about 2 ms more a
+  frame here): `Fx.drawUltimate`.
+
+Every round, the tools and the pictures: `effect-cost/` on the branch
+`claude/skills-upgrade-a-pictures` (`GAINS.md`, `ART-CUTS.md`).
+
+**The slow frames** (script over 16.7 ms; 7 of 4,847 frames at Low and 15 of
+2,659 at High, nearly all in the squad of Voltkit, Cindrake, Tidefin and
+Lumoth) are the opening rush, not one move. All but one of that squad's came in
+its first 3.6 seconds, when four fighters cast everything they have at once: at its fullest
+second a frame of 2.0 (stepped frame by frame) draws 126 thousand vertices at High (main 73), a second
+later 46. A processor profile shows no build, load or first paint in them, and
+rehearsing every move twice behind the loading screen changed nothing. The
+largest part is Riptide, about 40 of the 126 (its foam lip 17); its discs
+already have as few corners as still look round. So fewer slow frames would
+take less foam, not a cache.
+
+### Checking it on real phones, in a few minutes
+
+One Android and one iPhone, on the version that has the redrawn moves.
+
+1. Turn the read-out on: tap the title **Graphics** in Settings five times
+   within 3 seconds ("Frame rate read-out on"). In a browser, `?perf=1` in the
+   address does it too.
+2. Settings → Graphics: **Auto**. PLAY → **Free-for-all**, as **Voltkit**. Bots
+   fill the empty seats. Stay near the others and cast the ultimate each time
+   it is ready.
+3. Take a screenshot while ultimates are on screen, and one near the end.
+4. The same again with Graphics on **Low**.
+
+The read-out's first line is the last second: `58 fps p95 21ms stut 0%`.
+`p95`: 95 frames of 100 were shorter than this. `stut`: the share of the time
+spent in frames that missed 30 a second. The second line starts with the
+level Auto has picked. A 90 Hz screen that misses frames is held to an even
+45 fps on purpose (`frame-cap.ts`): that is fine.
+
+|      | Fine                              | Too slow                          |
+| ---- | --------------------------------- | --------------------------------- |
+| Auto | 45 fps or more, `stut` under 5%   | Auto falls to Low and stays there |
+| Low  | 45 fps or more, `p95` under 33 ms | `stut` 5% or more in both matches |
+
+Low too slow: look at the match's own report, saved as it ends (section 10),
+before changing anything. `workP95` under 16.7 ms with long frames means the
+graphics chip can't keep up: switch the dim and wash off at Low first.
+`workP95` over 16.7 ms means our script: that switch won't help. Play one
+match on 1.1 on the same phone if there is doubt: what it does there is what
+2.0 is held to.
+
 ## Steps go out on time on a busy page (23 Dec 2026)
 
 Your steps go out on a timer (`battle-input-clock.ts`). When every frame
