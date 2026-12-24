@@ -226,6 +226,16 @@
 .plaza-layer.coarse .pz-feed {
   bottom: var(--hud-y-b);
 }
+/* Fishing: over the Leave button (3em, .pz-fish-exit), which takes the
+   feed's corner. In a hooked fish's close-up the gauge stands there
+   (plaza-fight-view.ts), so the feed fades out until the fish is in. */
+.plaza-layer.fishing .pz-feed {
+  bottom: calc(var(--hud-y-b) + 3em + var(--hud-gap));
+  transition: opacity 0.25s;
+}
+.plaza-layer.fish-fight .pz-feed {
+  opacity: 0;
+}
 .plaza-layer .pz-feed div {
   display: flex;
   gap: 0.5em;
@@ -606,14 +616,6 @@
 :where(:root[data-motion="reduced"]) .plaza-layer :where(.pz) .flash {
   display: none;
 }
-.plaza-layer.phone .pz-act {
-  width: 4.6em;
-  height: 4.6em;
-}
-.plaza-layer.phone .pz-act.big {
-  width: 5.6em;
-  height: 5.6em;
-}
 .plaza-layer.phone .pz-wheel {
   scale: 0.7;
 }
@@ -780,26 +782,11 @@
 .plaza-layer.phone .pz-actions {
   align-items: flex-end;
 }
-/* Dash and Jump, sized for a thumb in a hurry (they were 54 and 68 px).
-   --pz-jump also lifts the round buttons above them (and the toast, below). */
-.plaza-layer.phone {
-  --pz-jump: 88px;
-}
-.plaza-layer.phone .pz-act {
-  width: 64px;
-  height: 64px;
-  font-size: calc(14px * var(--text-scale, 1));
-}
-.plaza-layer.phone .pz-act.big {
-  width: var(--pz-jump);
-  height: var(--pz-jump);
-  font-size: calc(16px * var(--text-scale, 1));
-}
 .plaza-layer.phone .pz-act small {
   font-size: calc(10px * var(--text-scale, 1));
 }
 .plaza-layer.phone .pz-interact {
-  /* Not Dash's and Jump's 64px (.pz-act): as wide as its label. */
+  /* As wide as its label. */
   width: auto;
   max-width: 13em;
   height: 42px;
@@ -851,7 +838,7 @@
 
 /* ---------- below the line: the Plaza inside the game ---------- */
 /* Phones: the game's toast rises over the Dash and Jump row (Jump is 88px,
-   --pz-jump on .plaza-layer.phone, which the toast sits outside of):
+   --pz-jump on .plaza-layer, which the toast sits outside of):
    at the bottom it ran into the action button that grows left of them by
    the Volt Boba, the Photo Spot or the gate. */
 /* Up there it is level with the round buttons (Emote, Gifts, Album: 164px
@@ -1709,8 +1696,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   display: none;
 }
 .plaza-layer.phone .pz-interact[data-id="fish"] {
-  width: 64px;
-  height: 64px;
   padding: 0;
 }
 /* In fishing mode the walking controls step aside for fishing's own. */
@@ -1921,25 +1906,12 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
     transform: scale(1.08);
   }
 }
-.plaza-layer.phone .pz-fish-act {
-  width: var(--pz-cast, 84px);
-  height: var(--pz-cast, 84px);
-  font-size: calc(15px * var(--text-scale, 1));
-}
 /* In a fight Hold is pressed and held for many seconds: a bigger target
    (the close-up's rod leans in from further left to leave it room). */
 .plaza-layer .pz-fish-act[data-kind="fight"] {
   width: 7.4em;
   height: 7.4em;
   font-size: 1.2em;
-}
-.plaza-layer.phone .pz-fish-act[data-kind="fight"] {
-  width: 104px;
-  height: 104px;
-  font-size: calc(17px * var(--text-scale, 1));
-}
-.plaza-layer.phone .pz-fish-side {
-  bottom: calc(var(--hud-y-b) + var(--pz-cast, 84px) + var(--hud-gap));
 }
 .plaza-layer.phone .pz-fish-exit {
   height: 40px;
@@ -2811,38 +2783,52 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   visibility: hidden;
 }
 
-/* The controls you play with, a size up (owner, 24 Nov: "the important
-   ones: fishing, the joystick, Jump, Dash"), most of all on tablets.
-   Phones: Dash 64 -> 70, Jump 80 -> 88, the Fish button as Dash, Cast and
-   Reel 84 -> 92, Hold 104 -> 112, the stick's ring 110 -> 124. */
-.plaza-layer.phone {
-  --pz-dash: 70px;
-  --pz-cast: 92px;
-  --pz-joy: 124px;
+/* The controls you play with on a touch screen, sized for a thumb in a
+   hurry (owner, 24 Nov: "the important ones: fishing, the joystick, Jump,
+   Dash"). Each is a straight line between the owner's two picks: a phone's
+   size, and size C on an iPad Pro 13" (24 Nov). --pz-grow is how far along
+   it a screen is, 0 on every phone to 1 from a short side of 900 px
+   (plaza-screen-size.ts, as in a fight), so a fold or an
+   iPad mini gets a size between the two (22 Dec: it got the 13-inch ones).
+   --pz-jump also lifts a phone's round buttons above Dash and Jump. */
+.plaza-layer:is(.phone, .coarse) {
+  --pz-dash: calc(70px + 42px * var(--pz-grow, 0));
+  --pz-jump: calc(88px + 60px * var(--pz-grow, 0));
+  --pz-joy: calc(124px + 26px * var(--pz-grow, 0));
+  /* Cast and Reel; Hold, pressed for many seconds, is bigger. */
+  --pz-cast: calc(92px + 70px * var(--pz-grow, 0));
+  --pz-hold: calc(112px + 74px * var(--pz-grow, 0));
 }
-.plaza-layer.phone .pz-act:not(.pz-interact):not(.big),
-.plaza-layer.phone .pz-interact[data-id="fish"] {
+.plaza-layer:is(.phone, .coarse) .pz-act:not(.pz-interact):not(.big),
+.plaza-layer:is(.phone, .coarse) .pz-interact[data-id="fish"] {
   width: var(--pz-dash);
   height: var(--pz-dash);
+  font-size: calc((14px + 6.7px * var(--pz-grow, 0)) * var(--text-scale, 1));
 }
-.plaza-layer.phone .pz-fish-act[data-kind="fight"] {
-  width: 112px;
-  height: 112px;
+.plaza-layer:is(.phone, .coarse) .pz-act.big {
+  width: var(--pz-jump);
+  height: var(--pz-jump);
+  font-size: calc((16px + 6.4px * var(--pz-grow, 0)) * var(--text-scale, 1));
 }
-/* Tablets (touch, taller than a phone), size C of the owner's pick on an
-   iPad Pro 13" (24 Nov): the controls you play with big, the round buttons
-   (Map, gift boxes, Album; today and Book) smaller, their words still
-   11 px. Dash 112, Jump 148, the Fish button as Dash, Cast and Reel 162,
-   Hold 186, round buttons 56 (71), the stick's ring 150. */
-.plaza-layer.coarse:not(.phone) {
-  --pz-joy: 150px;
-  --pz-tab-round: 56px;
-  --pz-tab-cast: 162px;
+.plaza-layer:is(.phone, .coarse) .pz-fish-act {
+  width: var(--pz-cast);
+  height: var(--pz-cast);
+  font-size: calc((15px + 7.5px * var(--pz-grow, 0)) * var(--text-scale, 1));
 }
+.plaza-layer:is(.phone, .coarse) .pz-fish-act[data-kind="fight"] {
+  width: var(--pz-hold);
+  height: var(--pz-hold);
+  font-size: calc((17px + 5.7px * var(--pz-grow, 0)) * var(--text-scale, 1));
+}
+.plaza-layer:is(.phone, .coarse) .pz-fish-side {
+  bottom: calc(var(--hud-y-b) + var(--pz-cast) + var(--hud-gap));
+}
+/* Tablets: the round buttons (Map, gift boxes, Album; today and Book) small
+   beside them, 56 (71), their words still 11 px. */
 .plaza-layer.coarse:not(.phone) .pz-left .pz-round,
 .plaza-layer.coarse:not(.phone) .pz-fish-side .pz-round {
-  width: var(--pz-tab-round);
-  height: var(--pz-tab-round);
+  width: 56px;
+  height: 56px;
   font-size: calc(12.7px * var(--text-scale, 1));
 }
 .plaza-layer.coarse:not(.phone) .pz-left .pz-round small,
@@ -2851,30 +2837,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 }
 .plaza-layer.coarse:not(.phone) .pz-fish-side .pz-fish-today b {
   font-size: calc(13.4px * var(--text-scale, 1));
-}
-.plaza-layer.coarse:not(.phone) .pz-act:not(.pz-interact):not(.big),
-.plaza-layer.coarse:not(.phone) .pz-interact[data-id="fish"] {
-  width: 112px;
-  height: 112px;
-  font-size: calc(20.7px * var(--text-scale, 1));
-}
-.plaza-layer.coarse:not(.phone) .pz-act.big {
-  width: 148px;
-  height: 148px;
-  font-size: calc(22.4px * var(--text-scale, 1));
-}
-.plaza-layer.coarse:not(.phone) .pz-fish-act {
-  width: var(--pz-tab-cast);
-  height: var(--pz-tab-cast);
-  font-size: calc(22.5px * var(--text-scale, 1));
-}
-.plaza-layer.coarse:not(.phone) .pz-fish-act[data-kind="fight"] {
-  width: 186px;
-  height: 186px;
-  font-size: calc(22.7px * var(--text-scale, 1));
-}
-.plaza-layer.coarse:not(.phone) .pz-fish-side {
-  bottom: calc(var(--hud-y-b) + var(--pz-tab-cast) + var(--hud-gap));
 }
 /* The stick: its ring and knob scale together; plaza-scene.ts reads the
    ring's size once per press for how far the knob may go. */
