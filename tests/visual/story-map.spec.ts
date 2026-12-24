@@ -5,7 +5,10 @@ import {
   type StoryProgress,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import {
+  STORY_CONTENT,
+  STORY_CONTENT_PARAM,
+} from "../../packages/shared/src/story/releases";
 import {
   openHub,
   openPlaza,
@@ -123,6 +126,23 @@ function shapeProblems(page: Page) {
   });
 }
 
+/** The Notebook's chest rows whose pay leaves the right edge, or whose prize leaves its coins' line. */
+const untidyChests = (page: Page) =>
+  page.locator(".wm-chests li").evaluateAll((rows) =>
+    rows.flatMap((row) => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const parts = [
+        ...row.querySelectorAll(".wm-reward-bits, .wm-prizes"),
+      ].map(box);
+      if (!parts.length) return [];
+      const right = Math.max(...parts.map((r) => r.right));
+      const mid = parts.map((r) => (r.top + r.bottom) / 2);
+      const off = Math.round(box(row).right - right);
+      const apart = Math.round(Math.max(...mid) - Math.min(...mid));
+      return off || apart ? [{ row: row.textContent, off, apart }] : [];
+    }),
+  );
+
 for (const size of SIZES)
   test.describe(`the story's world map at ${size.name}`, () => {
     test.use({
@@ -146,7 +166,7 @@ for (const size of SIZES)
       await openMap(page);
       expect(
         await page.evaluate(() => (window as any).__storyAsks),
-      ).toContainEqual("?content=1");
+      ).toContainEqual(`?${STORY_CONTENT_PARAM}=${STORY_CONTENT}`);
       // Eight regions; chapter 1 open with its stars, the rest locked.
       await expect(page.locator(".wm-region")).toHaveCount(8);
       await expect(page.locator(".wm-region.is-locked")).toHaveCount(7);
@@ -243,6 +263,7 @@ for (const size of SIZES)
       }
       await settle(page);
       await snap(page, info, `story-notebook-${size.name}`);
+      expect(await untidyChests(page)).toEqual([]);
       expect(await shapeProblems(page)).toEqual([]);
       expect(
         await layoutProblems(page, { inset: size.inset, phone: size.phone }),

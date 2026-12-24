@@ -144,6 +144,7 @@ import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
 import { legendCast } from "./legend-fx";
+import { StickerPops } from "./sticker-pops";
 import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
 import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
@@ -1269,6 +1270,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Where each fighter's nameplate was drawn last frame (the arrow keeps
    * off the followed fighter's). */
   private plates = new Map<string, PlateBox>();
+  /** Comic stickers over the fighters' heads. */
+  readonly stickers = new StickerPops(this);
   hydrateNextSnapshot() {
     this.needsHydration = true;
   }
@@ -1850,6 +1853,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.loadReported = true;
       reportBattleLoad(sceneFighters(state).length);
     }
+    this.inputClock.frame();
     const feelNow = performance.now();
     // The time this frame really covers, not Phaser's smoothed delta
     // (frame-time.ts: it reads 16.7 ms for 120 frames after every start,
@@ -2540,7 +2544,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             pair[1].y + 12,
           );
       }
-    // Orb Rush: goals (in each side's colour), gems, and gems being carried.
+    // Orb Rush: goals (in each side's colour) and gems. Those a fighter
+    // carries are drawn with it, below.
     if (state.gems) {
       const goals = state.rushGoals ?? rushGoals(state.mode);
       goals.forEach((goal, side) => {
@@ -2564,7 +2569,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         g.fillStyle(0xb06cff, 1).fillPoints(diamond(gem.x, y, 14), true);
         g.lineStyle(2, 0xf1e2ff, 0.9).strokePoints(diamond(gem.x, y, 14), true);
       }
-      drawCarriedGems(g, viewer, state.players);
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
@@ -3530,6 +3534,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         });
         drawMossCount(g, counter, stacks);
       }
+      if (state.gems && serverPlayer.hp > 0)
+        drawCarriedGems(g, viewer, serverPlayer, counter);
       let label = this.labels.get(p.id);
       if (!label) {
         label = document.createElement("div");
@@ -3673,6 +3679,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     );
     for (const [id, label] of this.labels)
       label.classList.toggle("has-ping", this.pingBadges.isAbove(id));
+    const css = this.scale.zoom;
+    this.stickers.step(
+      this.plates,
+      (px, py) => ({
+        x: (px / css - this.scale.width / 2) / view.zoomX + view.x,
+        y: (py / css - this.scale.height / 2) / view.zoomY + view.y,
+      }),
+      1 / (css * view.zoomX),
+      // Over a signal on the same name, as a chat bubble is.
+      (id) => this.pingBadges.roomOver(id),
+    );
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);
     g.lineBetween(aim.x - 15, aim.y, aim.x - 6, aim.y);

@@ -52,6 +52,7 @@ import {
   ULT_SLOT,
   skillReady,
   basicInterval,
+  fullHealthOf,
   maxHealth,
   pvpHealth,
   advanceMovement,
@@ -799,7 +800,7 @@ export class Arena {
               y: this.mode === "teams" ? (index === 0 ? 330 : 570) : 450,
             });
       Object.assign(p, {
-        hp: p.out ? 0 : maxHealth(p.character, this.mode, this.players.length),
+        hp: p.out ? 0 : fullHealthOf(p, this.mode, this.players.length),
         x: spot.x,
         y: spot.y,
         vx: 0,
@@ -1401,7 +1402,7 @@ export class Arena {
     if (pet === "mend" && target.hp > 0)
       this.heal(
         target,
-        maxHealth(target.character, this.mode, this.players.length) *
+        fullHealthOf(target, this.mode, this.players.length) *
           PET_POWERS.mend.heal,
         "pet-mend",
       );
@@ -1490,11 +1491,16 @@ export class Arena {
       move(target, dir.x * push, dir.y * push);
     }
   }
+  /** Give a fighter its own full health, times its champion's, and fill it. */
+  ownHealth(p: Fighter, scale: number) {
+    p.healthScale = scale;
+    p.hp = fullHealthOf(p, this.mode, this.players.length);
+  }
   /** Restore health (capped at full), counted in stats, shown as a heal event. */
   heal(p: Fighter, amount: number, abilityId?: string) {
     const before = p.hp;
     p.hp = Math.min(
-      maxHealth(p.character, this.mode, this.players.length),
+      fullHealthOf(p, this.mode, this.players.length),
       p.hp + amount,
     );
     const healed = p.hp - before;
@@ -1604,7 +1610,7 @@ export class Arena {
     const power = PETS[target.pet.species]?.power;
     if (!power) return undefined;
     const rule = PET_POWERS[power];
-    const health = maxHealth(target.character, this.mode, this.players.length);
+    const health = fullHealthOf(target, this.mode, this.players.length);
     if (dealt < health * PET_RULES.minHit) return undefined;
     if (power === "guard" && dealt < health * PET_POWERS.guard.heavy)
       return undefined;
@@ -2740,7 +2746,7 @@ export class Arena {
       if (a.heal) {
         const before = p.hp;
         p.hp = Math.min(
-          maxHealth(p.character, this.mode, this.players.length),
+          fullHealthOf(p, this.mode, this.players.length),
           p.hp + a.heal,
         );
         p.stats.healed = (p.stats.healed ?? 0) + (p.hp - before);
@@ -2908,7 +2914,7 @@ export class Arena {
       const amount = a.heal! * (ally === owner ? (a.selfHeal ?? 1) : 1);
       const before = ally.hp;
       ally.hp = Math.min(
-        maxHealth(ally.character, this.mode, this.players.length),
+        fullHealthOf(ally, this.mode, this.players.length),
         ally.hp + amount,
       );
       const healed = ally.hp - before;
@@ -3562,7 +3568,7 @@ export class Arena {
         continue;
       this.damage(enemy, a.damage, owner.id, a);
       // Reaped: a champion this badly hurt is taken (never a raid boss).
-      const full = maxHealth(enemy.character, this.mode, this.players.length);
+      const full = fullHealthOf(enemy, this.mode, this.players.length);
       if (
         enemy.hp > 0 &&
         !isAnchored(enemy) &&
@@ -3768,7 +3774,7 @@ export class Arena {
       if (p.moss && this.phase === "playing") {
         const before = p.hp;
         p.hp = Math.min(
-          maxHealth(p.character, this.mode, this.players.length),
+          fullHealthOf(p, this.mode, this.players.length),
           p.hp + p.moss * MOSS.regen * dt,
         );
         p.stats.healed = (p.stats.healed ?? 0) + (p.hp - before);
@@ -3984,7 +3990,7 @@ export class Arena {
           s.nextTick += STATUS_RULES.restInterval;
           const before = p.hp;
           p.hp = Math.min(
-            maxHealth(p.character, this.mode, this.players.length),
+            fullHealthOf(p, this.mode, this.players.length),
             p.hp + s.amount,
           );
           p.stats.healed = (p.stats.healed ?? 0) + (p.hp - before);
@@ -4491,7 +4497,7 @@ export class Arena {
           if (!heal) continue;
           const before = p.hp;
           p.hp = Math.min(
-            maxHealth(p.character, this.mode, this.players.length),
+            fullHealthOf(p, this.mode, this.players.length),
             p.hp + heal * dt,
           );
           p.stats.healed = (p.stats.healed ?? 0) + (p.hp - before);
@@ -4500,7 +4506,7 @@ export class Arena {
     if (this.practice) {
       for (const [i, p] of this.players.entries())
         if (p.hp <= 0) {
-          p.hp = maxHealth(p.character, this.mode, this.players.length);
+          p.hp = fullHealthOf(p, this.mode, this.players.length);
           p.x = i === 0 ? 650 : 950;
           p.y = 180;
           p.vx = p.vy = 0;
@@ -4573,7 +4579,7 @@ export class Arena {
             (sum, p) =>
               sum +
               Math.max(0, p.hp) /
-                maxHealth(p.character, this.mode, this.players.length),
+                fullHealthOf(p, this.mode, this.players.length),
             0,
           ) / Math.max(1, members.length)
         );
@@ -4683,8 +4689,7 @@ export class Arena {
             // Full health (or a full meter) walks straight through it.
             (orb.kind === "energy"
               ? (p.ult ?? 0) < RULES.ultMax
-              : p.hp <
-                maxHealth(p.character, this.mode, this.players.length)) &&
+              : p.hp < fullHealthOf(p, this.mode, this.players.length)) &&
             Math.hypot(p.x - orb.x, p.y - orb.y) <
               RULES.radius + RULES.orbRadius,
         )
@@ -4708,7 +4713,7 @@ export class Arena {
         );
         return false;
       }
-      const full = maxHealth(taker.character, this.mode, this.players.length);
+      const full = fullHealthOf(taker, this.mode, this.players.length);
       const healed = Math.min(
         full - taker.hp,
         Math.round(full * RULES.orbHeal),

@@ -260,8 +260,9 @@ and the Android app are built with the content, as before.
 
 ## Xcode Cloud
 
-Xcode Cloud builds the app on Apple's Macs on each push to `main` (the
-"App | Default | Build - iOS" check on GitHub). It only clones the repo, so
+Xcode Cloud builds the app on Apple's Macs, each night at about 12:00 AM PT
+from `main` and whenever someone presses **Start Build** (the
+"App | Default | Archive - iOS" check on GitHub). It only clones the repo, so
 `apps/client/ios/App/ci_scripts/ci_post_clone.sh` does what steps 1 and 3
 above do on a Mac: installs Node 22, runs `npm ci` and `npm run ios:build`.
 Until it existed (1 Dec 2026), every build stopped at "Could not resolve
@@ -275,14 +276,15 @@ The settings from step 2 go in App Store Connect instead of a file: the app
 `VITE_APPLE_SIGN_IN` = `on`. Without them the build stops at
 `scripts/check-native-env.mjs`, which names what is missing.
 
-Homebrew can exit with an error after installing everything (22 Dec 2026: a
-parallel download tripped over its own file, and two builds stopped there, with
-the same "Could not resolve package dependencies" after it). So the script
-downloads one file at a time, tries up to three times, and goes by whether
-Node 22 runs, not by Homebrew's exit code
-(`tests/unit/ios-ci-post-clone.test.ts`). When a build fails, read the first
-error in the "Run ci_post_clone.sh script" log: a later one is often only its
-result.
+Node comes from nodejs.org, not from Homebrew: one fixed version, checked
+against its published SHA-256, with up to three tries
+(`tests/unit/ios-ci-post-clone.test.ts`). Homebrew stopped three builds on
+22 Dec 2026: twice a parallel download tripped over its own file, then its
+Node 22 wanted a library Homebrew no longer shipped. To update Node, change the
+version and both checksums in the script together. When a build fails, read the
+first error in the "Run ci_post_clone.sh script" log: a later one ("Could not
+resolve package dependencies", "Failed to catalog app correctly") is often only
+its result.
 
 The script must stay executable in git (`git ls-files -s` shows `100755`):
 Xcode Cloud skips a script it can't run.
@@ -296,9 +298,25 @@ Swift packages' versions are pinned in
 Resolve Package Versions) and commit it. Until then the script tries to
 resolve it on Xcode Cloud itself.
 
+### Nightly builds, and choosing the right one
+
+The nightly schedule is worked out from the runs (10 to 24 Dec 2026: one just
+after midnight PT on every night but one, whatever was merged), not read in App
+Store Connect. To see or change it: the app → **Xcode Cloud** → **Manage
+Workflows** → **Default** → **Start Conditions**
+([Apple's page](https://developer.apple.com/documentation/xcode/configuring-start-conditions)).
+
+- **Choose a build by its commit, never as "the newest".** A nightly build
+  takes a higher number than the release build made a few hours before, from
+  whatever `main` is by then: 1.1 went to review with 584, that night's, and
+  not 583, the one tested. Read the commit on the build's page in Xcode Cloud
+  before you attach it to a version.
+- **Don't press Start Build just before midnight PT.** By default a new build
+  cancels the same workflow's build in progress.
+
 ### TestFlight from Xcode Cloud
 
-The "Default" workflow only builds. To have each push to `main` reach the
+To have the "Default" workflow's builds reach the
 testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 **Manage Workflows** → **Default**:
 
@@ -307,7 +325,7 @@ testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 2. **Post-Actions → +** → **TestFlight Internal Testing**, and pick a group
    of testers (create one under **TestFlight → Internal Testing** first:
    people in the App Store Connect team).
-3. Save. The next push to `main` archives and uploads; the build reaches
+3. Save. The next build archives and uploads; it reaches
    TestFlight after Apple processes it (often 10–30 minutes), and testers
    get a notification from the TestFlight app.
 

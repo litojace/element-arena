@@ -48,7 +48,7 @@ import {
   RULES,
   SPARK_TRAIL,
   blocked,
-  maxHealth,
+  fullHealthOf,
   type Ability,
   type Fighter,
   type Input,
@@ -81,6 +81,7 @@ import {
   spireCatchUpPicks,
   spireCourtCap,
   spireResumeFloor,
+  floorsRoster,
   spireRoster,
   spireScale,
   spireStartCheckpoint,
@@ -197,7 +198,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         wave: 0,
         waves: 0,
         echoesLeft: 0,
-        roster: spireRoster(this.zone),
+        roster: this.echoRoster(),
         spawns: [],
         blessings: {},
         offers: {},
@@ -235,12 +236,22 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         : spireWaves(floor, partySize);
     }
     /**
+     * Every champion whose Echo may come in this room: clients load them
+     * all behind the loading screen (scene-draw.ts, `sceneLooks`).
+     */
+    private echoRoster(): SpireState["roster"] {
+      return this.ownFloor
+        ? floorsRoster([this.ownFloor.def])
+        : spireRoster(this.zone);
+    }
+    /**
      * Play `def` as this room's one floor, at floor `floor`'s tuning (a story
      * stage's waves or elite: docs/story/04-systems.md, section 3). The climb
      * starts and ends on it, so no blessing is dealt and no checkpoint moves.
      */
     playOwnFloor(floor: number, def: SpireFloor) {
       this.ownFloor = { floor, def };
+      this.spire.state.roster = this.echoRoster();
       this.configureSpire({ startFloor: floor, ceiling: floor });
     }
     /** The zone's boss floor (or the top that is built). */
@@ -302,7 +313,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         offers: {},
         saves: [],
         climbSeconds: 0,
-        roster: spireRoster(this.zone),
+        roster: this.echoRoster(),
       });
       s.checkpoint = this.nextStart();
       this.setupFloor(s.startFloor);
@@ -426,7 +437,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       // Everyone stands again, at full health, at the stairs.
       this.heroes().forEach((p, i) => {
         Object.assign(p, {
-          hp: maxHealth(p.character, this.mode),
+          hp: fullHealthOf(p, this.mode),
           ...spireRaiderSpawn(i),
           vx: 0,
           vy: 0,
@@ -599,6 +610,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         angle: Math.atan2(near.y - y, near.x - x),
         ...(echo.elite ? { elite: true } : {}),
       });
+      if (echo.health !== undefined) this.ownHealth(p, echo.health);
       this.bots.set(
         id,
         new BotBrain(
@@ -865,14 +877,14 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         if (leech && source.hp > 0) this.heal(source, dealt * leech);
         const harvest = blessing(this, source, "harvest");
         if (harvest && before > 0 && target.hp <= 0 && source.hp > 0)
-          this.heal(source, maxHealth(source.character, this.mode) * harvest);
+          this.heal(source, fullHealthOf(source, this.mode) * harvest);
       }
       if (isRaider(target) && target.hp > 0 && dealt > 0) {
         const guard = blessing(this, target, "bastion");
         if (
           guard &&
           !this.bastionUsed.has(target.id) &&
-          target.hp < maxHealth(target.character, this.mode) * SPIRE_BASTION_AT
+          target.hp < fullHealthOf(target, this.mode) * SPIRE_BASTION_AT
         ) {
           this.bastionUsed.add(target.id);
           this.status(target, "shield", guard, target.id);

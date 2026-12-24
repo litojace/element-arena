@@ -13,6 +13,7 @@ import {
   snap,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { FOUR_PRIZES } from "./story-four-prizes";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 /*
@@ -291,6 +292,62 @@ for (const lang of ["es", "vi"] as const)
       await expectNoFontFallback(page, `story results ${lang} ${size.name}`);
       await expectMarksWhole(page, `story results ${lang} ${size.name}`);
       await snap(page, info, `story-results-won-${lang}-${size.name}`);
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
+/** The title has a line of its own, the pictures one row together under it. */
+for (const lang of ["en", "es", "vi"] as const)
+  for (const size of SIZES)
+    test(`four prizes on the results (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await browser.newPage({
+        viewport: { width: size.width, height: size.height },
+      });
+      const errors = await openStage(page, size, lang, "c1-t2", "ffa");
+      await push(page, `s.phase = "finished"; s.winner = "me";`);
+      await tell(page, {
+        stageId: "c1-t2",
+        encore: false,
+        status: "saved",
+        stars: 0b111,
+        seconds: 61,
+        recorded: {
+          stars: 0b111,
+          added: 0b111,
+          encore: false,
+          paid: [payoutOf(stageRef("c1-t2"), FOUR_PRIZES)],
+        },
+      });
+      const pay = page.locator("#arena-overlay .story-pay-row");
+      await expect(pay).toBeVisible();
+      await settle(page);
+      const at = await pay.evaluate((row) => {
+        const box = (e: Element) => e.getBoundingClientRect();
+        const pictures = [...row.querySelectorAll("[data-cosmetic]")].map(box);
+        const title = box(row.querySelector(".title-tag")!);
+        return {
+          pictures: pictures.length,
+          rows: new Set(pictures.map((p) => Math.round(p.top + p.height / 2)))
+            .size,
+          underTitle: pictures.every((p) => p.top >= title.bottom),
+          underCoins: title.top >= box(row.querySelector(".ui-price")!).bottom,
+        };
+      });
+      expect(at).toEqual({
+        pictures: 3,
+        rows: 1,
+        underTitle: true,
+        underCoins: true,
+      });
+      expect(
+        await layoutProblems(page, {
+          phone: size.phone,
+          inset: size.island ? ISLAND : undefined,
+        }),
+      ).toEqual([]);
+      await snap(page, info, `story-results-prizes-${lang}-${size.name}`);
       expect(errors).toEqual([]);
       await page.close();
     });

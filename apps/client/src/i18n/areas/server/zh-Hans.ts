@@ -135,7 +135,7 @@ const lines: Lines<typeof server> = {
   "server.story.notOut": "这个剧情关卡还没上线。",
   "server.story.locked": "先通关前面的关卡吧。",
   "server.story.update": "更新应用才能玩这个剧情关卡。",
-  "server.story.noEncore": "这一关没有 Encore。",
+  "server.story.noEncore": "这一关没有返场。",
   "server.story.encore": "先拿满三颗星，才能挑战 Encore。",
   "server.story.again": "从剧情里重新进入这一关吧。",
   "server.story.choose": "请选择剧情关卡、英雄和昵称。",
@@ -199,6 +199,7 @@ const lines: Lines<typeof server> = {
   "server.push.offFailed": "没能关闭通知，请再试一次。",
 
   "server.chat.nobody": "这里没有可以聊天的人。",
+  "server.chat.sticker": "你还没有这张贴纸。",
   "server.chat.mode": "请选择自由、快捷或关闭。",
   "server.chat.gone": "这条消息已经不在了。",
   "server.chat.own": "这是你自己的消息哦。",

@@ -40,6 +40,7 @@ import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
 import { esc, price, shardPrice, tag } from "../ui/components";
 import { lowGraphics } from "../graphics-quality";
+import { noteStageWon } from "./finished-chapters";
 import { keeperHolding } from "./keeper-phase";
 import type { CueId } from "../sfx-recipes";
 import { goalText } from "./story-goal-words";
@@ -49,6 +50,7 @@ import {
   starRevealPlan,
 } from "./star-reveal";
 import { storyLine } from "./story-lines";
+import { stageKicker } from "./stage-label";
 
 /* ------------------------------------------------------------ the result */
 
@@ -68,6 +70,7 @@ export function noteStoryResult(code: string | undefined, data: unknown) {
     return false;
   }
   latest = { code, result: parsed.data };
+  if (parsed.data.recorded) noteStageWon(parsed.data.stageId);
   for (const check of [...saveWaiters]) check();
   return true;
 }
@@ -117,24 +120,6 @@ export const forgetStoryResult = () => (latest = undefined);
 
 /* ------------------------------------------------------------ the words */
 
-/** "Stage 2", "Side stage 1", with " · Encore" for an Encore. */
-export function stageLabel(stageId: string, encore: boolean) {
-  const found = storyStage(stageId);
-  if (!found) return esc(stageId);
-  const { chapter, stage } = found;
-  const n =
-    chapter.stages
-      .filter((s) => s.trail === stage.trail)
-      .findIndex((s) => s.id === stage.id) + 1;
-  const name = t(
-    stage.trail === "main" ? "story.stage.main" : "story.stage.side",
-    {
-      n,
-    },
-  );
-  return encore ? t("story.stage.encore", { stage: name }) : name;
-}
-
 /** m:ss. */
 const clock = (seconds: number) => {
   const s = Math.max(0, Math.round(seconds));
@@ -172,7 +157,10 @@ const STAR =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="story-star-body" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9Z"/><ellipse class="story-star-glint" cx="10" cy="9.4" rx="1.7" ry="0.95" transform="rotate(-32 10 9.4)"/></svg>';
 const WON_STAR = STAR.replace("<svg ", '<svg class="story-star-won" ');
 
-/** What one payout gave: amounts, then its titles and items. */
+/**
+ * What one payout gave: its amounts, each title on a line of its own, then
+ * its items' pictures together (story-results.css).
+ */
 function payParts(p: StoryPayout) {
   return [
     p.coins ? price(p.coins) : "",
@@ -180,8 +168,13 @@ function payParts(p: StoryPayout) {
     p.xp
       ? `<span class="story-xp">${esc(t("story.result.xp", { n: p.xp.toLocaleString("en-US") }))}</span>`
       : "",
-    ...p.titles.map((name) => titleTag(name, titleColorOf(name))),
-    ...p.items.map((id) => cosmeticPicture(id)),
+    ...p.titles.map(
+      (name) =>
+        `<span class="story-pay-title">${titleTag(name, titleColorOf(name))}</span>`,
+    ),
+    p.items.length
+      ? `<span class="story-pay-items">${p.items.map((id) => cosmeticPicture(id)).join("")}</span>`
+      : "",
   ].filter(Boolean);
 }
 
@@ -226,10 +219,7 @@ export function storyResultsMarkup(
     won && raid && keeperHolding(raid) && storyLineKey(raid.message ?? "")
       ? storyLine(raid.message ?? "")
       : esc(t(won ? "story.result.cleared" : "story.result.lost"));
-  const kicker = t("story.result.kicker", {
-    chapter: found?.chapter.order ?? 1,
-    stage: stageLabel(story.stageId, story.encore),
-  });
+  const kicker = stageKicker(story.stageId, story.encore);
   const held = heldStars(won, result);
   const added = result?.recorded?.added ?? 0;
   const lit = (i: number) => ((held >> i) & 1) === 1;
