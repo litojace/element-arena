@@ -767,7 +767,7 @@ const asDrawn = (m: M): M => {
 /** The water's surface in the rig's frame (y, just below the origin). */
 const WATER_LINE = -7;
 /** Going under, how far down it can still be made out in the water. */
-const MURK = 44;
+export const MURK = 44;
 /** How far below the water a gill held out over it may reach. */
 const OVER_WATER = 60;
 const RING_N = 18;
