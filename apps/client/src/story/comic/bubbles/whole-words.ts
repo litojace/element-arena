@@ -22,5 +22,6 @@ export const WHOLE_WORDS: Record<string, readonly string[]> = {
     紧皱 暖暖 颤颤 探过身 坐过
     挪一挪 烤一烤 挤一挤
     认不出 化不开 醒不过来 站不直 站不上去
+    从头到尾
   `),
 };

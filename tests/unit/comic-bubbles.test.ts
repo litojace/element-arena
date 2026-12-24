@@ -167,6 +167,12 @@ describe("where a bubble's words break", () => {
     }
   });
 
+  // The finale's seed in Chinese, 24 Dec: 从头到 / 尾都是！
+  it("keeps a Chinese set phrase on one line", () => {
+    const line = "原来它是在跟着唱！从头到尾都是！";
+    expect(piecesOf(line, "zh-Hans").join("|")).toContain("|从头到尾");
+  });
+
   // The finale in Japanese, 23 Dec: 種が / 山を動かすとは、こういうことじゃ。
   it("may always break after a comma", () => {
     const pieces = (text: string, locale: string) =>
