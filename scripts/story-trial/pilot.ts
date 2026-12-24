@@ -5,7 +5,12 @@
  * run asks for a loss. The room itself decides the win, the stars and the
  * prize, as for any player.
  */
-import { RULES, ULT_SLOT, blankInput, type Input } from "../../packages/shared/src/index";
+import {
+  RULES,
+  ULT_SLOT,
+  blankInput,
+  type Input,
+} from "../../packages/shared/src/index";
 import { BotBrain } from "../../apps/server/src/bot";
 import type { Arena } from "../../apps/server/src/simulation";
 import { storyRunOf } from "../../apps/server/src/story/story-arena";
@@ -45,12 +50,15 @@ export function pilot(arena: Arena, orders: Orders) {
       const story = arena.snapshot().story;
       const floor = story?.octave || story?.tussle;
       let hands: Partial<Input>;
-      if (story?.octave) hands = dance(story.octave, me, arena.players, arena.time);
+      if (story?.octave)
+        hands = dance(story.octave, me, arena.players, arena.time);
       else if (story?.tussle) {
         const fawn = arena.players.find((p) => p.body);
         hands = {
-          aimX: fawn?.x, aimY: fawn?.y,
-          skill: (story.tussle as { step: string }).step === "bonk" ? ULT_SLOT : -1,
+          aimX: fawn?.x,
+          aimY: fawn?.y,
+          skill:
+            (story.tussle as { step: string }).step === "bonk" ? ULT_SLOT : -1,
         };
       } else hands = brain.think(arena, me);
       send(me, { ...blankInput(), ...hands, seq: ++seq });

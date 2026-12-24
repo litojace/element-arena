@@ -23,9 +23,12 @@ process.env.CLIENT_ORIGIN = "http://127.0.0.1:4291";
 const db = await startSupabase(DATA, log);
 const { createArenaServer } = await import("../../apps/server/src/server");
 const server = createArenaServer({
-  story: { releases: STORY_CHAPTERS.map(({ id }) => ({ chapter: id, released: true })) },
+  story: {
+    releases: STORY_CHAPTERS.map(({ id }) => ({ chapter: id, released: true })),
+  },
   connectionLog: (event, details) => {
-    if (/story|error|fail|crash/i.test(event)) log(`${event} ${JSON.stringify(details)}`);
+    if (/story|error|fail|crash/i.test(event))
+      log(`${event} ${JSON.stringify(details)}`);
   },
 });
 server.http.listen(GAME, "127.0.0.1", () => log("up"));
@@ -51,11 +54,13 @@ createServer(async (req, res) => {
       const id = await db.signUp(body.name);
       return { id, session: sessionOf(id) };
     }
-    if (url.pathname === "/sql") return (await db.sql(body.text, body.args)).rows;
+    if (url.pathname === "/sql")
+      return (await db.sql(body.text, body.args)).rows;
     if (url.pathname === "/said") return said.splice(0);
     if (url.pathname === "/rooms")
       return [...server.rooms.values()].map((a) => ({
-        phase: a.phase, time: a.time,
+        phase: a.phase,
+        time: a.time,
         players: a.players.map((p) => [p.id, p.character, Math.round(p.hp)]),
         story: a.snapshot().story,
       }));
@@ -63,7 +68,9 @@ createServer(async (req, res) => {
   };
   try {
     const value = await answer();
-    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(value));
+    res
+      .writeHead(200, { "content-type": "application/json" })
+      .end(JSON.stringify(value));
   } catch (error) {
     res.writeHead(500).end((error as Error).message);
   }
