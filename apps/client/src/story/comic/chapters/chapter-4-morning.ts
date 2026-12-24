@@ -297,7 +297,7 @@ const troubled: Pick<ComicPanel, "backdrop" | "width" | "actors"> = {
       pose: "idle",
       facing: "left",
       mood: "focus",
-      spot: { x: 66, bottom: HEIGHTS_GROUND.nestDeck, height: 25 },
+      spot: { x: 62.8, bottom: HEIGHTS_GROUND.nestDeck, height: 25 },
     },
   ],
 };
