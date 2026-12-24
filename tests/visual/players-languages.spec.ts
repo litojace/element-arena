@@ -214,12 +214,13 @@ for (const lang of LANGS)
             `players-${at}-history-board`,
           );
         }
-        // Mastery at every size, with a fighter's road open.
+        // Mastery at every size, with a road open: Wombolder's, the title
+        // that runs longest.
         await page.locator('[data-ui-profile-tab="mastery"]').click();
         await expect(page.locator(`${card} .ms-tile`)).toHaveCount(18);
         await fits(page, info, card, size, "mastery", `players-${at}-mastery`);
         await page
-          .locator(`${card} .ms-tile[data-mastery-fighter="cindrake"]`)
+          .locator(`${card} .ms-tile[data-mastery-fighter="wombolder"]`)
           .click();
         await expect(page.locator(`${card} .ms-road`)).toBeVisible();
         await fits(

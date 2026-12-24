@@ -308,7 +308,9 @@ test.describe("phone: less scrolling", () => {
         .locator("[data-profile-main]")
         .evaluate((el) => el.scrollHeight / el.clientHeight);
       // Overview holds the name and account rows: a little over a screen.
-      expect(m, t).toBeLessThan(t === "overview" ? 1.4 : 1.05);
+      // Mastery shows its goals and two of the three rows of fighters.
+      const most: Record<string, number> = { overview: 1.4, mastery: 1.5 };
+      expect(m, t).toBeLessThan(most[t] ?? 1.05);
     }
     await snap(page, info, "phone-profile-trophies");
     // A desktop has the same tabs (no long column holding everything).

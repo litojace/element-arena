@@ -393,7 +393,7 @@
     --stand: 52px;
     --badge: 18px;
     gap: 1px;
-    padding: 3px 0;
+    padding: 2px 0;
   }
   :root[data-ui="poster"] .ms-tile > .ms-count {
     gap: 2px;
@@ -406,15 +406,16 @@
   :root[data-ui="poster"] .ms-name {
     font-size: var(--fs-small);
   }
+  /* The road fits under its row, heads and all. */
   :root[data-ui="poster"] .ms-detail {
-    --stand: 96px;
-    margin-top: -4px;
-    grid-template-columns: 92px minmax(0, 1fr);
+    --stand: 88px;
+    margin-top: 0;
+    grid-template-columns: 76px minmax(0, 1fr);
     gap: 6px;
-    padding: 6px 8px 8px;
+    padding: 4px 8px;
   }
   :root[data-ui="poster"] .ms-detail-main {
-    gap: 5px;
+    gap: 2px;
   }
   :root[data-ui="poster"] .ms-detail-name {
     font-size: var(--fs-h4);
@@ -423,7 +424,7 @@
     gap: 2px 10px;
   }
   :root[data-ui="poster"] .ms-road {
-    --badge: 30px;
+    --badge: 26px;
   }
   :root[data-ui="poster"] .ms-step {
     gap: 0;
@@ -447,6 +448,13 @@
   :root[data-ui="poster"] .ms-step .ms-pay {
     flex-flow: row nowrap;
   }
+  :root[data-ui="poster"] .ms-step-need {
+    line-height: 1.2;
+  }
+  :root[data-ui="poster"] .ms-step-title {
+    white-space: nowrap;
+    line-height: 1.15;
+  }
 }
 @media (max-height: 500px) and (max-width: 760px) {
   :root[data-ui="poster"] .ms {
@@ -462,18 +470,7 @@
   :root[data-ui="poster"] .ms-detail-who {
     display: none;
   }
-  /* The road fits under its row, heads and all. */
   :root[data-ui="poster"] .ms-detail {
     grid-template-columns: minmax(0, 1fr);
-    padding: 4px 8px;
-  }
-  :root[data-ui="poster"] .ms-detail-main {
-    gap: 2px;
-  }
-  :root[data-ui="poster"] .ms-road {
-    --badge: 26px;
-  }
-  :root[data-ui="poster"] .ms-step-title {
-    line-height: 1.15;
   }
 }

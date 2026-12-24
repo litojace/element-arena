@@ -488,7 +488,16 @@ for (const size of SIZES)
       // One size each: tiles, title chips' height, mastery tiles, trophies,
       // the two summaries; the tiles share a top edge.
       await tab("mastery");
-      expect(await sizes(page, ".ms-tile"), "mastery tiles").toHaveLength(1);
+      // (A row where nobody has played has no line of wins.)
+      const widths = await panel
+        .locator(".ms-tile")
+        .evaluateAll((tiles) =>
+          tiles.map((e) => Math.round(e.getBoundingClientRect().width)),
+        );
+      expect(
+        Math.max(...widths) - Math.min(...widths),
+        "mastery tiles' width",
+      ).toBeLessThanOrEqual(1);
       await tab("trophies");
       expect(await sizes(page, ".pf-trophy"), "trophies").toHaveLength(1);
       await tab("titles");
