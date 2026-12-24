@@ -193,6 +193,11 @@ export function loadImage(src: string, cors = false) {
   });
 }
 
+/** The YOU tag, tucked into its block's corner under the color band. */
+export const YOU_TAG = { dx: 10, y: 208, h: 30 } as const;
+/** The line every portrait on the card stands on, whatever its size. */
+const STAND = 410;
+
 /** Draw the result card onto a 1200×630 canvas (the usual link-preview size). */
 export async function drawShareCard(
   canvas: HTMLCanvasElement,
@@ -241,16 +246,16 @@ export async function drawShareCard(
       const you = t("misc.share.you").toUpperCase();
       const tw = g.measureText(you).width + 20;
       g.fillStyle = POSTER.el;
-      g.fillRect(x + 16, 220, tw, 30);
+      g.fillRect(x + YOU_TAG.dx, YOU_TAG.y, tw, YOU_TAG.h);
       g.fillStyle = POSTER.ink;
-      g.fillText(you, x + 26, 243);
+      g.fillText(you, x + YOU_TAG.dx + 10, YOU_TAG.y + 23);
       g.restore();
     }
     if (withArt) {
       try {
         const img = await loadImage(fighterTextureData(p.character));
         const size = Math.min(190, bw - 40);
-        g.drawImage(img, cx - 2 - size / 2, 220, size, size);
+        g.drawImage(img, cx - 2 - size / 2, STAND - size, size, size);
       } catch {
         /* the card still works without the picture */
       }

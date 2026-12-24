@@ -346,6 +346,54 @@ test("a refused share sheet points to holding the picture", async ({
 
 /** Cards drawn straight from data: long names, long titles, a framed
  * avatar or none, and the match result card. Each one's code reads. */
+test("no champion's picture touches the YOU tag, with two, four or six on the card", async ({
+  page,
+}) => {
+  await openLobby(page);
+  const touched = await page.evaluate(async (root) => {
+    const { drawShareCard, YOU_TAG } = await import(
+      `/@fs${root}apps/client/src/share-card.ts`
+    );
+    const { CHARACTERS } = await import(
+      `/@fs${root}packages/shared/src/index.ts`
+    );
+    /** The tag's corner of the first block, a little room round it included. */
+    const corner = async (character: string, count: number, art: boolean) => {
+      const players = Array.from({ length: count }, (_, i) => ({
+        id: `p${i}`,
+        name: "Ana",
+        character,
+        team: i % 2,
+        stats: { dealt: 100, kos: 1 },
+      }));
+      const c = document.createElement("canvas");
+      const state = {
+        mode: "teams",
+        players,
+        scores: {},
+        teamScores: [3, 2],
+        winnerTeam: 0,
+        winner: null,
+      };
+      await drawShareCard(c, state, "p0", "https://tussletails.com", art);
+      const room = 3;
+      return c
+        .getContext("2d")!
+        .getImageData(60 + YOU_TAG.dx, YOU_TAG.y, 50 + room, YOU_TAG.h + room)
+        .data.join();
+    };
+    const out: string[] = [];
+    for (const count of [2, 4, 6])
+      for (const id of Object.keys(CHARACTERS))
+        if (
+          (await corner(id, count, true)) !== (await corner(id, count, false))
+        )
+          out.push(`${id} of ${count}`);
+    return out;
+  }, ROOT);
+  expect(touched).toEqual([]);
+});
+
 test("every card variant carries a readable code", async ({
   browser,
 }, info) => {
