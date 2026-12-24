@@ -16,27 +16,51 @@ import {
 const SHEET = "fx-garden";
 
 /** Into a fight that is under way: no briefing, and nothing rehearsed. */
-async function intoAFight(page: Page) {
-  await page.evaluate(async () => {
+async function intoAFight(page: Page, mine = "mossloth") {
+  await page.evaluate(async (mine) => {
     const w = window as any,
       m = await import("/rooms.ts" as string);
     w.__room("pvp", { mode: "duel", phase: "briefing" });
     const a = new m.Arena("PVP123", "duel");
-    a.add("me", "Player 1", "mossloth");
+    a.add("me", "Player 1", mine);
     a.add("p2", "Player 2", "voltkit");
     a.start();
     a.phase = "playing";
     a.deadline = a.time + 1e6;
+    w.__arena = a;
     w.__snap = m.packSnapshot(a.snapshot());
-  });
+  }, mine);
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
-  await page.waitForFunction(
-    (sheet) => (window as any).__battle?.textures?.exists(sheet),
+}
+/** Whether this battle has the garden's pictures. */
+const hasSheet = (page: Page) =>
+  page.evaluate(
+    (sheet) => (window as any).__battle.textures.exists(sheet),
     SHEET,
   );
-}
+const sheetIsIn = (page: Page) => expect.poll(() => hasSheet(page)).toBe(true);
+/** Sends the match on: the next phase, with this champion in this seat. */
+const goOn = (
+  page: Page,
+  next: { phase: string; seat?: string; champion?: string },
+) =>
+  page.evaluate(async ({ phase, seat, champion }) => {
+    const w = window as any,
+      m = await import("/rooms.ts" as string),
+      a = w.__arena;
+    if (champion)
+      a.wear(
+        a.players.find((p: any) => p.id === seat),
+        champion,
+      );
+    if (phase === "briefing") a.start();
+    a.phase = phase;
+    a.deadline = a.time + 1e6;
+    w.__snap = m.packSnapshot(a.snapshot());
+    w.__push();
+  }, next);
 
 /** A clump of the hedge put on the court, as it comes out on the screen. */
 const clump = (page: Page) =>
@@ -97,6 +121,7 @@ test("a garden's pictures are there from the start, in the next match, and after
   await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);
   await intoAFight(page);
+  await sheetIsIn(page);
   const first = await clump(page);
   expect(first.made, "made at the first cast").toEqual([]);
   expect(first.green).toBeGreaterThan(0.15);
@@ -131,6 +156,7 @@ test("a garden's pictures are there from the start, in the next match, and after
   });
   await expect(page.locator("#battle")).toBeHidden();
   await intoAFight(page);
+  await sheetIsIn(page);
   expect(
     await page.evaluate(() => {
       const w = window as any;
@@ -141,5 +167,43 @@ test("a garden's pictures are there from the start, in the next match, and after
   const next = await clump(page);
   expect(next.made, "made in the next match's fight").toEqual([]);
   expect(next.green, "in the next match").toBeCloseTo(first.green, 2);
+  expect(errors).toEqual([]);
+});
+
+test("a garden's pictures come with a Mossloth who takes a seat in mid-fight, and with a rematch on the same renderer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await exposeBattleGame(page, "__battle");
+  const errors = await openHub(page);
+  await intoAFight(page, "tidefin");
+  expect(await hasSheet(page), "a fight without Mossloth").toBe(false);
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__before = w.__battle;
+  });
+
+  // Another fighter in a seat while everyone fights on.
+  await goOn(page, { phase: "playing", seat: "p2", champion: "mossloth" });
+  await sheetIsIn(page);
+  const joined = await clump(page);
+  expect(joined.made, "made at the newcomer's first cast").toEqual([]);
+  expect(joined.green).toBeGreaterThan(0.15);
+
+  // The result, then Rematch: the same renderer from one match to the next.
+  await goOn(page, { phase: "finished" });
+  await goOn(page, { phase: "briefing" });
+  await goOn(page, { phase: "playing" });
+  await pushUntilBattle(page);
+  const again = await clump(page);
+  expect(again.made, "made in the rematch's fight").toEqual([]);
+  expect(again.green, "in the rematch").toBeCloseTo(joined.green, 2);
+  expect(
+    await page.evaluate(() => {
+      const w = window as any;
+      return w.__battle === w.__before;
+    }),
+    "the same renderer throughout",
+  ).toBe(true);
   expect(errors).toEqual([]);
 });
