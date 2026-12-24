@@ -6,6 +6,7 @@ import { STORY_CHAPTERS } from "../../../packages/shared/src/story/catalog";
 import { t } from "../../../apps/client/src/i18n";
 import { openItemPreview } from "../../../apps/client/src/item-preview";
 import { noteStoryState } from "../../../apps/client/src/story/finished-chapters";
+import { stickerPicture } from "../../../apps/client/src/story/stickers/sticker-pictures";
 import { prizePreview } from "../../../apps/client/src/story/world/reward-view";
 
 /** What its chest's card reads: from its chapter's data once this build has
@@ -60,3 +61,15 @@ export const finishFinale = () =>
     needsUpdate: [],
     upcoming: [],
   });
+
+/** The picture a match's loading screen waited for, as it is now. */
+export function keptPicture(id: string) {
+  const kept = stickerPicture(id);
+  return (
+    kept && {
+      complete: kept.complete,
+      width: kept.naturalWidth,
+      src: kept.currentSrc,
+    }
+  );
+}
