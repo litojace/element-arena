@@ -104,7 +104,7 @@ function bay(g: G, s: AuraStage, mid: number, out: boolean) {
   const r = out ? WALL.out : WALL.in,
     back = out ? WALL.in : WALL.out,
     fine = !drawsTriangles(g),
-    n = fine ? 16 : 6,
+    n = fine ? 16 : 5,
     at = (a: number, h: number) => spot(s, a, r, h),
     [from, to] = [mid - BAY / 2, mid + BAY / 2],
     face = stone(mid, out);
@@ -146,7 +146,16 @@ function bay(g: G, s: AuraStage, mid: number, out: boolean) {
   shape(g, [edge[n], at(to, WALL.spring), over[n]], face);
   strip(g, edge, over, face);
   // The arch's own ring of cut stones, in platinum.
-  strip(g, edge, archEdge(s, mid, r, 2.4, n), trim(mid, out));
+  strip(g, edge, archEdge(s, mid, r, fine ? 2.4 : 3.6, n), trim(mid, out));
+  // A dark line round the opening: it stands out on a floor of its own tone.
+  if (!fine) {
+    const round = (by: number) => [
+      at(mid - OPEN - by / r, 0),
+      ...archEdge(s, mid, r, by, n),
+      at(mid + OPEN + by / r, 0),
+    ];
+    strip(g, round(0), round(1.3), INDIGO.ink);
+  }
   // A hair's width in a match: its edge, and the joints between its stones.
   if (fine) {
     // The band each side of it springs from.
@@ -219,10 +228,16 @@ const step = still((g, s) => {
   for (const near of [false, true]) {
     const ring = halfRing(g, s, near);
     ring(WALL.in - 2.4, WALL.out + 4, 0, INDIGO.ink);
-    // Pale, so the arches over it are open to the eye.
-    ring(WALL.in - 1.2, WALL.out + 2.8, 0.8, PLATINUM.shade);
-    if (!drawsTriangles(g))
-      ring(WALL.out + 1.2, WALL.out + 2.8, 0.8, PLATINUM.base);
+    // Pale, so the arches over it are open to the eye: paler in a match, where
+    // they are a few pixels wide, on a floor that may be as dark as the stone.
+    const match = drawsTriangles(g);
+    ring(
+      WALL.in - 1.2,
+      WALL.out + 2.8,
+      0.8,
+      match ? PLATINUM.base : PLATINUM.shade,
+    );
+    if (!match) ring(WALL.out + 1.2, WALL.out + 2.8, 0.8, PLATINUM.base);
   }
 });
 /** Half of the wall, behind the fighter or in front. */

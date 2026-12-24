@@ -19,7 +19,7 @@ import {
 import { seasonTheme } from "../../packages/shared/src/journey";
 import { openLobby, openPlaza, openRaidHall } from "../../tests/visual/helpers";
 import { shopServer, taking } from "../../tests/visual/shop-server";
-import { ONLY, SOLD, wornAuras } from "./aura-list";
+import { EARNED, ONLY, SOLD, wornAuras } from "./aura-list";
 import { clearLane, FPS, onPage, openMatch, seat, step } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "aura-sheets");
@@ -133,10 +133,11 @@ const seasonOf = (id: string) =>
   ["2026-09", "2026-10", "2026-11", "2026-12"].find((month) =>
     id.startsWith(`season-${seasonTheme(month)}-`),
   );
-/** Where only one kind of aura is found. */
+/** Where only one kind of aura is found. (The Founder pack's has its card in
+ *  the pack's: tests/visual/founder-pack.spec.ts.) */
 const FOUND: Record<string, (id: string) => boolean> = {
   shop: (id) => SOLD.includes(id),
-  card: (id) => !SOLD.includes(id),
+  card: (id) => EARNED.includes(id),
 };
 /** How each menu is reached from the Lobby, with the aura `id` on its stage. */
 const MENUS: Record<string, (page: Page, id: string) => Promise<void>> = {
