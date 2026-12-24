@@ -128,6 +128,11 @@ for (const size of SIZES)
         await page.click(card);
         await page.click(titlesTab);
         await check("titles");
+        // The mark takes no room from the row: every tab still fits.
+        const row = page.locator(".profile-panel .ui-tabs");
+        expect(
+          await row.evaluate((e) => e.scrollWidth - e.clientWidth),
+        ).toBeLessThanOrEqual(0);
         await page.click(".profile-panel .ui-close");
         await page.click(den);
         await page

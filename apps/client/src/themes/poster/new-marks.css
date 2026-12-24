@@ -126,6 +126,14 @@
   min-width: 12px;
   height: 12px;
 }
+/* Vietnamese fills this row on a 667 px phone: the mark pushed the last tab
+   8 px out. The letters close up to make its room, as on a fighter's tabs
+   (vietnamese.css). */
+@media (max-height: 500px) and (max-width: 700px) {
+  :root[data-ui="poster"]:lang(vi) .profile-panel .ui-tabs > button {
+    letter-spacing: 0;
+  }
+}
 /* Over the Plaza, the Wardrobe tab's icon carries it, as on the rail. */
 :root[data-ui="poster"] .fit-room .fit-place-icon {
   position: relative;
