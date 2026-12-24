@@ -15,6 +15,9 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 3. **On the floor and behind the fighter.** What stands, stands on the feet's
    line. Only what lies on the floor may be drawn in front. The face, the
    name and the health bar stay clear, the fighter's own and everyone else's.
+   The fighter's own shadow is the court's: a scene draws none, unless it
+   lays a floor that hides it (ice, a pool, a dance floor), and then puts the
+   same one back with `winnerShadow` (`skins/signature/winner-shadow.ts`).
 4. **Three beats:** it arrives (0–0.5 s), has its best moment (0.5–1.5 s; a
    victory's by 0.9 s) and leaves with a fade. The match never waits for it.
    What is solid sinks whole into the floor (`aboveFloor`) or fades
@@ -23,7 +26,9 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 5. **Room by tier,** width × height over the floor, in world units: Rare
    140×130, Epic 240×150, Legendary 260×160, Mythical 340×190.
 6. **Low keeps the object** and drops the extras (`plain`). Reduce motion
-   shows no entrance or victory in a match, as before.
+   shows one still picture of it, the moment its `still` names, fading in and
+   out; so does Low's Wardrobe (docs/network-performance.md, section 31).
+   Nothing to add for a new piece: give it a good `still`.
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.

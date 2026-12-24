@@ -8,7 +8,7 @@ import { auraTurn } from "./aura-turn";
 import { fadeInOut, riseThenThin, smoothstep } from "../animation/fade-curves";
 import { mixColour } from "../animation/colour-cycle";
 import { drawLegendProp } from "./legend-props";
-import { faceBox, faceGuard } from "./face-guard";
+import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -4622,7 +4622,7 @@ const ULT_SUMMONED = new WeakSet<object>();
 /**
  * An ultimate's motif swells to 1.5× (its peak held to 250 ms)
  * so it reads at battle size, then eases back to its size by 650 ms. Only
- * with the ambient budget (not on Low), like every flourish.
+ * with the ambient budget (on Low, only yours), like every flourish.
  */
 export function ultBoost(ms: number) {
   if (ms < 120) return Math.min(1.5, 0.6 + 0.9 * easeOutBack(ms / 120));
@@ -5480,7 +5480,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     });
   }
   const { tall, body, chest } = signatureBody(ctx, ground);
-  const headR = tall * 0.28;
+  const headR = tall * HEAD_RADIUS;
   const frame: Frame = {
     ctx,
     g: ctx.g,

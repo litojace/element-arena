@@ -1532,6 +1532,7 @@ const arenaSceneDeps = {
   renderScale,
   reportBattlePerf,
   reportBattleLoad,
+  toast,
 };
 export type ArenaSceneDeps = typeof arenaSceneDeps;
 bindArenaScene(arenaSceneDeps);

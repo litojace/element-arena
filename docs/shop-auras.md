@@ -75,8 +75,10 @@ Lobby, the Wardrobe, the Shop and its cards.
   kích thước nhỏ nhỏ như ở menu", and the same size on every screen):
   `PASSER`, in `aura-kit.ts`. The floor (`flat`) says only where such a thing
   is, never its size or its shape. If one is hard to read in a match, make its
-  shape simpler or its outline clearer, not the thing bigger. (The Plaza draws
-  a whole aura a little larger, `PLAZA_AURA_BOOST`, as its fighters are small.)
+  shape simpler or its outline clearer, not the thing bigger. The whole aura is
+  the menus' size on the Plaza too (it was 1.35 times that until 23 Dec 2026).
+  There the gold ring that marks you moves out a little while you wear an aura,
+  to lie clear of its edge (`AURA_RING_ROOM`, `plaza-ground-marks.ts`).
 - **Nothing touches a face.** In profile a head sticks out over the ring, and a
   match's floor carries whatever stands behind the fighter up to its height: a
   planet there looks eaten. What flies takes a way drawn in behind the fighter
