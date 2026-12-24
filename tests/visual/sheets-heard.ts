@@ -54,7 +54,10 @@ export async function hearSheets(page: Page) {
       window.BaseAudioContext?.prototype,
       window.OfflineAudioContext?.prototype,
     ] as any[]) {
-      if (!proto?.decodeAudioData || proto.__silent) continue;
+      // (Its own flag: OfflineAudioContext, which the game decodes with,
+      // inherits BaseAudioContext's, and would be skipped although a helper
+      // before this one gave it a decodeAudioData of its own.)
+      if (!proto?.decodeAudioData || Object.hasOwn(proto, "__silent")) continue;
       proto.__silent = true;
       const decode = proto.decodeAudioData;
       proto.decodeAudioData = function (

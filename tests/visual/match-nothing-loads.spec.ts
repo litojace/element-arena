@@ -15,6 +15,11 @@ import {
   exposeBattleGame,
 } from "./helpers";
 import { hearSheets, sheetsAwaited, sheetsHeard } from "./sheets-heard";
+import {
+  expectStickersReady,
+  ownStickers,
+  stickerSentIn,
+} from "./sticker-in-fight";
 
 /**
  * Nothing a match needs is made or fetched once its fight has started
@@ -557,6 +562,7 @@ for (const [mode, repaired] of [
       });
       await instrument(page);
       await hearSheets(page);
+      if (mode === "duel") await ownStickers(page);
       const errors = await openHub(page);
       expect([...finishSounds], "finish recordings before a match").toEqual([]);
       await openMatch(page, mode);
@@ -589,9 +595,13 @@ for (const [mode, repaired] of [
       await artLooksOver(page);
       await sheetsHeard(page);
       if (repaired) await repairBeforeTheFight(page, repairs);
+      // In the fight, someone sends a comic sticker and you open yours.
+      if (mode === "duel") await stickerSentIn(page, 2000);
       await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
+      if (mode === "duel")
+        await page.evaluate(() => (window as any).__whenFighting());
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
       const heard = await sheetsHeard(page);
       console.log(
@@ -609,6 +619,7 @@ for (const [mode, repaired] of [
           sheets: heard,
         }),
       );
+      if (mode === "duel") await expectStickersReady(page);
       expect(heard.missing, "recordings not ready in the fight").toEqual([]);
       expect(heard.ready, "recordings the fight played").toEqual(
         expect.arrayContaining([
@@ -809,3 +820,26 @@ for (const mode of ["duel", "raid"] as const)
       .poll(() => sheetsAwaited(page, names), { timeout: 15_000 })
       .toEqual([]);
   });
+
+test("a browser with no AAC decoder gets silence, whoever wrapped it first", async ({
+  page,
+}) => {
+  // CI's Chromium, on any machine: nothing decodes.
+  await page.addInitScript(() => {
+    BaseAudioContext.prototype.decodeAudioData = () =>
+      Promise.reject(new DOMException("No AAC here", "EncodingError"));
+  });
+  await instrument(page);
+  await hearSheets(page);
+  await openHub(page);
+  const seconds = await page.evaluate(async () => {
+    const live = new AudioContext(),
+      small = new OfflineAudioContext(1, 1, 32000);
+    return Promise.all(
+      [live, small].map(
+        async (c) => (await c.decodeAudioData(new ArrayBuffer(8))).duration,
+      ),
+    );
+  });
+  expect(seconds).toEqual([1, 1]);
+});

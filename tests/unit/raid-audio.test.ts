@@ -130,6 +130,27 @@ it("says at once that a long mark lies on a raider, then counts its end", async 
     "boss:bound-wicks:hit",
   ]);
 });
+it("chimes once for each step a raider turns Prismell's mirror", async () => {
+  // Quick taps: a mirror steps every 0.1 s, with snapshots between the steps.
+  const mirrorAt = (time: number, steps: number) =>
+    raid(time, {
+      raid: {
+        boss: "prismatail",
+        mirrors: [{ x: 400, y: 300, angle: (steps * Math.PI) / 4 }],
+      },
+    });
+  const calls = await heard(
+    mirrorAt(1, 0),
+    mirrorAt(1.1, 1),
+    mirrorAt(1.15, 1),
+    mirrorAt(1.2, 2),
+    mirrorAt(1.3, 3),
+    mirrorAt(1.35, 3),
+  );
+  expect(keys(calls)).toEqual(Array(3).fill("boss:turn"));
+  // Closer together than this, they would count as one moment.
+  for (const call of calls) expect(call.gap).toBeLessThan(0.1);
+});
 it("says which charge is yours, when it flips, and that both twins are safe", async () => {
   const twins = (time: number, stormMirror?: object, warnings: object[] = []) =>
     raid(time, {

@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "@arena/shared";
 import {
+  AURA_RING_ROOM,
   BUFF_RING_R,
   drawGroundMarks,
   SHADOW_R,
   YOU_RING_R,
 } from "../../apps/client/src/plaza/plaza-ground-marks";
 import {
+  PLAZA_AURA_SCALE,
   plazaGround,
   plazaGroundY,
 } from "../../apps/client/src/plaza/plaza-cosmetics";
+import { EARNED_AURAS, SHOP_AURAS } from "../../apps/client/src/skins/auras";
 import { BATTLE_GROUND_FLAT } from "../../apps/client/src/ground";
 import { PlazaGifts } from "../../apps/client/src/plaza/plaza-gifts";
 import { GIFT_RING_R } from "../../apps/client/src/plaza/plaza-ground-marks";
@@ -59,6 +62,31 @@ describe("a Plaza fighter's ground marks", () => {
       }
     },
   );
+
+  it("your rings lie further out while you wear an aura, and only then", () => {
+    const at = { x: 0, y: 0, z: 0, character: "voltkit" };
+    const rings = (aura: string | null) => {
+      const r = recorder();
+      drawGroundMarks(r.g, { ...at, aura }, { me: true, buff: 1, time: 0 });
+      return r.ellipses.map((e) => e.rx);
+    };
+    const wide = plazaGround("voltkit").wide;
+    const [shadow, ring, buff] = rings(null);
+    expect(ring).toBeCloseTo(YOU_RING_R * wide, 9);
+    expect(buff).toBeCloseTo(BUFF_RING_R * wide, 9);
+    const worn = rings("halo-aura");
+    expect(worn[0]).toBe(shadow);
+    expect(worn[1]).toBeCloseTo((YOU_RING_R + AURA_RING_ROOM) * wide, 9);
+    expect(worn[2]).toBeCloseTo((BUFF_RING_R + AURA_RING_ROOM) * wide, 9);
+  });
+
+  it("your gold ring lies outside every aura's edge", () => {
+    const ring = YOU_RING_R + AURA_RING_ROOM;
+    const over = Object.entries({ ...SHOP_AURAS, ...EARNED_AURAS })
+      .map(([id, { card }]) => [id, card.side * PLAZA_AURA_SCALE] as const)
+      .filter(([, edge]) => edge >= ring);
+    expect(over).toEqual([]);
+  });
 
   it("draws only the shadow for someone else, or in a photo", () => {
     const r = recorder();

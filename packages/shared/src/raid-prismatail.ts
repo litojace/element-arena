@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { RaidAttack } from "./raid.js";
 export interface LightPoint {
   x: number;
@@ -39,14 +40,33 @@ export const PRISMATAIL = {
    * chapter, 2 later) flash for `warn` seconds and turn back 2 or 3 steps.
    */
   scramble: { warn: 1.5, mirrors: [1, 2, 2], turns: [2, 3] },
-  /** Turn mirror: how near a mirror it works (px). */
-  turn: { reach: 145 },
+  /**
+   * Turn mirror: how near a mirror it works (px), the least time between two
+   * steps of one mirror (s), so a burst of late taps still reads as steps,
+   * and how many taps can wait.
+   */
+  turn: { reach: 145, step: 0.1, waiting: 12 },
   lance: { delay: 1.1, width: 26, damage: 25 },
   fan: { delay: 1.45, radius: 650, damage: 24 },
   /** Glare's wind-up (×0.88 on ★★★: about 1.6 s) and the blindness after. */
   glare: { delay: 1.8, blind: 1.5 },
   halo: { delay: 1.75, radius: 150, width: 38, gap: 0.65, damage: 28 },
 } as const;
+/**
+ * One tap on Turn mirror (the "turn-mirror" message): the app's count of its
+ * taps, which mirror, and the last input sent before it. An older server
+ * ignores the message; a newer field never makes this one refuse it.
+ */
+export const turnMirrorSchema = z.object({
+  n: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+  mirror: z
+    .number()
+    .int()
+    .min(0)
+    .max(PRISMATAIL.mirrors.length - 1),
+  seq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+});
+export type TurnMirrorTap = z.infer<typeof turnMirrorSchema>;
 /** How long the light relay must stay connected to break the shield. */
 export const prismRelayHold = (phase: number, partySize: number) =>
   partySize > 1

@@ -398,6 +398,7 @@ import { leaveButton } from "./settings/leave-button";
 import {
   bindChat,
   chatHooks,
+  stickersAtHand,
   chatMode,
   onChatConfig,
   onChatLine,
@@ -414,6 +415,7 @@ import { bindIdentity, identity } from "./net/identity";
 import { bindLeave, leave } from "./room/leave";
 // (Last: everything these import is loaded above, so no stylesheet moves.)
 import { bindStoryResults } from "./story/story-results";
+import { onFinishedChapters } from "./story/finished-chapters";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
@@ -626,6 +628,8 @@ navigator.serviceWorker?.addEventListener("message", (event) => {
 });
 const chat = mountChat(chatHooks(socket));
 chat.setMode(chatMode());
+// A finale sticker shows from the moment the finale is finished.
+onFinishedChapters(chat.redraw);
 /** The server learns the setting on every connection. */
 socket.on("connect", () => {
   const mode = chatMode();
@@ -633,7 +637,12 @@ socket.on("connect", () => {
 });
 /** Quick chat in a battle (chat/battle-chat.ts). */
 const battleChat = mountBattleChat({
-  send: (quick) => request("chat-send", { channel: "room", quick }),
+  send: (said) => request("chat-send", { channel: "room", ...said }),
+  stickers: stickersAtHand,
+  overHead: (fighter, sticker) => {
+    if (sticker) scene?.stickers.show(fighter, sticker);
+    else scene?.stickers.drop(fighter);
+  },
   ping: (kind) => void request("raid-ping", { kind }),
   pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });
@@ -1523,6 +1532,7 @@ const arenaSceneDeps = {
   renderScale,
   reportBattlePerf,
   reportBattleLoad,
+  toast,
 };
 export type ArenaSceneDeps = typeof arenaSceneDeps;
 bindArenaScene(arenaSceneDeps);
