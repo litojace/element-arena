@@ -25,6 +25,23 @@ const IN_THE_WAY: ComicActor[] = [
     spot: { x: 91, bottom: ROW.marsh, height: 34 },
   },
 ];
+/** YOU and Glacelle on the path: the ones Tidefin says it all to. */
+const ON_THE_PATH: ComicActor[] = [
+  {
+    who: "you",
+    pose: "idle",
+    facing: "right",
+    tag: true,
+    spot: { x: 11, bottom: ROW.marsh, height: 33 },
+  },
+  {
+    who: "glacelle",
+    pose: "idle",
+    facing: "right",
+    mood: "focus",
+    spot: { x: 25, bottom: ROW.marsh, height: 36 },
+  },
+];
 /** A bubble on its slow way over the path from the one who blew it. */
 const blown = (
   x: number,
@@ -67,20 +84,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
         props: [blown(57, 33, 15, 300), blown(63, 24, 12, 2400)],
         actors: [
           ...IN_THE_WAY,
-          {
-            who: "you",
-            pose: "idle",
-            facing: "right",
-            tag: true,
-            spot: { x: 11, bottom: ROW.marsh, height: 33 },
-          },
-          {
-            who: "glacelle",
-            pose: "idle",
-            facing: "right",
-            mood: "focus",
-            spot: { x: 25, bottom: ROW.marsh, height: 36 },
-          },
+          ...ON_THE_PATH,
           {
             who: "tidefin",
             pose: "idle",
@@ -95,16 +99,16 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             who: "glacelle",
             line: "story.ch2.bubbles.myFace",
             from: 3,
-            left: 4,
+            left: 18,
             right: 40,
-            top: 4,
+            top: 3,
             at: 900,
           },
           {
             who: "glacelle",
             line: "story.ch2.bubbles.learned",
             from: 3,
-            left: 4,
+            left: 24,
             right: 30,
             top: 20,
             at: 3000,
@@ -127,31 +131,33 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.03 },
-          to: { x: -5, y: 0, zoom: 1.12 },
+          to: { x: 0, y: 0, zoom: 1.06 },
           ms: 3600,
         },
         props: [blown(57, 24, 22, 1500)],
         actors: [
           ...IN_THE_WAY,
+          ...ON_THE_PATH,
           {
+            // From where it stood a page ago.
             who: "tidefin",
             pose: "idle",
             facing: "right",
             mood: "happy",
-            begins: { x: -7 },
+            begins: { x: -3 },
             legs: [
-              { at: 2900, ms: 200, to: { x: -10 } },
+              { at: 2900, ms: 200, to: { x: -5 } },
               { at: 3100, ms: 700, to: { x: 0 }, gait: "run" },
             ],
             has: ORDER_ON_CHEST,
-            spot: { x: 41, bottom: ROW.marsh, height: 37 },
+            spot: { x: 45, bottom: ROW.marsh, height: 35 },
           },
         ],
         bubbles: [
           {
             who: "tidefin",
             line: "story.ch2.bubbles.watch",
-            from: 2,
+            from: 4,
             left: 6,
             right: 34,
             top: 10,

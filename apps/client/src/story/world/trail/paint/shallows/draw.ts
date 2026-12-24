@@ -84,20 +84,26 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
 /** Room for a shade that falls well past its prop's box. */
 const ART_PADS: Partial<Record<ArtKind, number>> = { lampPost: 48 };
 
-const borrowed = (kind: ArtKind) => (c: Ctx, s: Stand) =>
-  drawComic(
-    c,
-    {
-      box: ART_BOXES[kind],
-      paint: (own) => ART[kind](own, s.seed),
-      pad: ART_PADS[kind],
-    },
-    s,
-    SHALLOWS_SHAPES[kind].w * s.k,
-    SHALLOWS.haze,
-  );
+/** A borrowed kind at its size on the trail, `paint` painting it in its box. */
+export const borrowedAs =
+  (kind: ArtKind, paint: (c: Ctx, seed: number) => void) =>
+  (c: Ctx, s: Stand) =>
+    drawComic(
+      c,
+      {
+        box: ART_BOXES[kind],
+        paint: (own) => paint(own, s.seed),
+        pad: ART_PADS[kind],
+      },
+      s,
+      SHALLOWS_SHAPES[kind].w * s.k,
+      SHALLOWS.haze,
+    );
 const BORROWED = Object.fromEntries(
-  (Object.keys(ART) as ArtKind[]).map((kind) => [kind, borrowed(kind)]),
+  (Object.keys(ART) as ArtKind[]).map((kind) => [
+    kind,
+    borrowedAs(kind, ART[kind]),
+  ]),
 ) as Record<ArtKind, (c: Ctx, s: Stand) => void>;
 
 export const SHALLOWS_DRAW: Readonly<

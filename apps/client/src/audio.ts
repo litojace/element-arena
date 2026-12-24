@@ -226,7 +226,7 @@ export class AudioManager {
       .then(() => {
         // (A Lobby's song that failed is asked for again by begin.)
         for (const theme of warmOrder())
-          if (theme !== "lobby") void this.tracks.load(ctx, theme);
+          if (theme !== "lobby") void this.tracks.warm(ctx, theme);
       });
   }
   /**

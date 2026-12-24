@@ -24,6 +24,7 @@ const lines: Lines<typeof story> = {
   "story.title.ally": "Aliado",
   "story.escort.mortar": "Mortero",
   "story.echo.name": "Eco de {name}",
+  "story.rule.noUltimate": "Aquí no hay definitivas.",
   "story.keeper.count": "Progreso de la fase",
   "story.hud.wave.one": "Oleada {wave}/{waves} · {n} Eco",
   "story.hud.wave.other": "Oleada {wave}/{waves} · {n} Ecos",
@@ -35,7 +36,6 @@ const lines: Lines<typeof story> = {
     "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
   "story.brief.waves.other":
     "{n} oleadas de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
-  "story.rule.noUltimate": "Aquí no hay definitivas.",
   "story.rule.turbo": "Las habilidades vuelven el doble de rápido.",
   "story.rule.glass": "Cada golpe duele un 50% más.",
   "story.rule.orbs": "Caen el doble de orbes.",
@@ -90,6 +90,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardHits.other": "Que la trampa te dé {n} veces como mucho",
   "story.goal.hazardNone": "Que la trampa no te dé nunca",
   "story.goal.hazardOnEnemy": "Que la trampa le dé al rival ×{n}",
+  "story.goal.dodgeBorrowed": "Que no te dé el golpe prestado del capitán",
   "story.goal.pillars.grumblecrag": "Atrae la embestida a {n} pilares",
   "story.goal.pillars.tidewyrm": "Deja varado a Tidelotl en una isla ×{n}",
   "story.goal.pillars.gloomshade": "Enciende tú los faroles ×{n}",
@@ -132,7 +133,6 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "Gana {n} rondas con elementos distintos",
   "story.goal.escortAbove.mortar": "Que el mortero no baje del {pct}% de vida",
   "story.goal.escortAbove.fawnfare": "Que no baje del {pct}% de vida",
-  "story.goal.dodgeBorrowed": "Que no te dé el golpe prestado del capitán",
   "story.goal.championOf": "Gana con {names}",
 };
 export default lines;

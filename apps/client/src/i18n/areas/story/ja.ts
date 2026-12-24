@@ -24,6 +24,7 @@ const lines: Lines<typeof story> = {
   "story.title.ally": "味方",
   "story.escort.mortar": "臼",
   "story.echo.name": "{name}のエコー",
+  "story.rule.noUltimate": "ここでは必殺技なし。",
   "story.keeper.count": "フェーズの進み具合",
   "story.hud.wave.one": "ウェーブ{wave}/{waves} · エコー{n}体",
   "story.hud.wave.other": "ウェーブ{wave}/{waves} · エコー{n}体",
@@ -35,7 +36,6 @@ const lines: Lines<typeof story> = {
     "エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
   "story.brief.waves.other":
     "エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
-  "story.rule.noUltimate": "ここでは必殺技なし。",
   "story.rule.turbo": "スキルのクールダウンが2倍速く終わる。",
   "story.rule.glass": "どの攻撃もダメージ50%アップ。",
   "story.rule.orbs": "オーブが2倍出る。",
@@ -85,6 +85,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardHits.other": "ステージのギミックに当たるのは{n}回まで",
   "story.goal.hazardNone": "ステージのギミックに一度も当たらない",
   "story.goal.hazardOnEnemy": "ステージのギミックを敵に{n}回当てる",
+  "story.goal.dodgeBorrowed": "隊長が覚えた技に一度も当たらない",
   "story.goal.pillars.grumblecrag": "Cragmuffの突進を{n}回、柱に誘導する",
   "story.goal.pillars.tidewyrm": "Tidelotlを島に{n}回座礁させる",
   "story.goal.pillars.gloomshade": "自分でランタンを{n}回灯し直す",
@@ -123,7 +124,6 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "違う属性のキャラで{n}ラウンド勝つ",
   "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
   "story.goal.escortAbove.fawnfare": "その子のHPをずっと{pct}%超に保つ",
-  "story.goal.dodgeBorrowed": "隊長が覚えた技に一度も当たらない",
   "story.goal.championOf": "{names}で勝つ",
 };
 export default lines;

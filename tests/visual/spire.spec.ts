@@ -1834,7 +1834,7 @@ for (const size of ZONE5_SIZES)
         });
       expect(dive).toBe(true);
       await expect(page.locator("#raid-hud .raid-callout")).toHaveText(
-        "Ember Dive — step out of the red lane!",
+        "Dive Bomb — step out of the red lane!",
       );
       // The captain is its champion: no Lumiwick on the court.
       const elite = await page.evaluate(() => {

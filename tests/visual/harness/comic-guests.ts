@@ -10,14 +10,11 @@ import {
   type PoseOrder,
 } from "../../../apps/client/src/story/comic/comic-actors";
 
-/** Rig units a cell, across and down. */
+/** Rig units a cell, across and down: a guest and its move fit in it. */
 const CELL = 200;
 
 export type GuestCell = Pick<PoseOrder, "pose" | "at"> &
   Partial<PoseOrder> & { who: GuestId };
-
-/** Rig units a cell: a guest and its move fit in it. */
-const CELL = 200;
 
 /** One guest a cell, `cols` across; resolves with its canvas, drawn. */
 export async function comicGuests(cells: GuestCell[], cols: number, zoom = 1) {

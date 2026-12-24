@@ -23,9 +23,9 @@ import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
-import { layOver, washOf } from "./figure-wash";
 import { blink, leaveAt } from "./panel-blink";
 import { shadeStyle, standOf } from "./figure-shade";
+import { layOver, washOf } from "./figure-wash";
 import {
   el,
   fadeStill,

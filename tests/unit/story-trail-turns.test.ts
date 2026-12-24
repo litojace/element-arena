@@ -43,11 +43,14 @@ describe("a trail's place turning with its story", () => {
     }
   });
 
-  it("only the ground is another picture before chapter 3 turns", () => {
-    const before = trailPictureUrls("c3", false)!;
-    const after = trailPictureUrls("c3", true)!;
-    expect(before.ground).toContain("trail-c3-ground-before");
-    expect(after.ground).not.toContain("before");
-    expect(before.far).toBe(after.far);
-  });
+  it.each(["c2", "c3"])(
+    "only the ground is another picture before %s turns",
+    (id) => {
+      const before = trailPictureUrls(id, false)!;
+      const after = trailPictureUrls(id, true)!;
+      expect(before.ground).toContain(`trail-${id}-ground-before`);
+      expect(after.ground).not.toContain("before");
+      expect(before.far).toBe(after.far);
+    },
+  );
 });

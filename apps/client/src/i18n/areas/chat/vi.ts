@@ -22,7 +22,7 @@ const lines: Lines<typeof chat> = {
   "chat.quick.careful": "Cẩn thận!",
   "chat.refusal.off": "Chat đang tắt trong cài đặt của bạn.",
   "chat.refusal.guest": "Tạo tài khoản để gõ chat nha.",
-  "chat.refusal.quick": "Chat của bạn đang để chỉ chat nhanh.",
+  "chat.refusal.quick": "Bạn đang để chế độ chỉ chat nhanh.",
   "chat.refusal.place": "Ở đây bạn dùng chat nhanh nha.",
   "chat.refusal.battle": "Trong trận thì dùng chat nhanh nha.",
   "chat.refusal.calls": "Lệnh gọi chỉ dùng trong trận.",
@@ -35,7 +35,7 @@ const lines: Lines<typeof chat> = {
   "chat.tab.party": "Tổ đội",
   "chat.tab.team": "Đội",
   "chat.tab.room": "Phòng",
-  "chat.tab.place": "Gần đây",
+  "chat.tab.place": "Quanh đây",
   "chat.tab.friend": "Bạn bè",
   "chat.gear": "Cài đặt chat",
   "chat.close": "Đóng chat",
@@ -45,7 +45,7 @@ const lines: Lines<typeof chat> = {
   "chat.mode.note.free":
     "Gõ chat với tổ đội, phòng và bạn bè; chat nhanh ở mọi nơi. Chạm vào tin nhắn để tắt tiếng, chặn hoặc báo cáo.",
   "chat.mode.note.quick":
-    "Chỉ câu có sẵn và biểu cảm: không có tin nhắn gõ tay, từ bạn hay tới bạn.",
+    "Chỉ câu có sẵn và biểu cảm: không gửi và cũng không nhận tin gõ tay.",
   "chat.mode.note.off":
     "Tắt hết chat. Tín hiệu raid của đội vẫn hiện trên sân đấu.",
   "chat.push.toggle": "Báo mình khi bạn bè nhắn",

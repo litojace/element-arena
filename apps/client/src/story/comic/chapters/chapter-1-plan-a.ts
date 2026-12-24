@@ -81,7 +81,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
                 { at: 900, pose: "victory" },
                 { at: 2300, pose: "idle" },
               ],
-              spot: { x: 43, bottom: 17, height: 38 },
+              spot: { x: 46, bottom: 17, height: 38 },
             },
             {
               who: "you",
@@ -89,14 +89,15 @@ export const CHAPTER_1_PLAN_A: Comic = {
               mood: "happy",
               facing: "right",
               tag: true,
-              spot: { x: 27, bottom: 17, height: 32 },
+              spot: { x: 26, bottom: 17, height: 32 },
             },
           ],
           sounds: [
             {
               text: "hmmMMmm~",
+              // Out of the ground, below both their feet.
               x: 50,
-              bottom: 20,
+              bottom: 6,
               tilt: -4,
               size: "soft",
               at: 3700,
@@ -107,8 +108,8 @@ export const CHAPTER_1_PLAN_A: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.planA.thatsYours",
-              left: 3,
-              right: 62,
+              left: 12,
+              right: 54,
               top: 9,
               at: 600,
             },
@@ -185,9 +186,9 @@ export const CHAPTER_1_PLAN_A: Comic = {
           sounds: [
             {
               text: "hmmMMmm~",
-              // Out of the ground, between them.
-              x: 54,
-              bottom: 5,
+              // Out of the ground, between them, clear of both their feet.
+              x: 51,
+              bottom: 3,
               tilt: -4,
               size: "soft",
               at: 300,
@@ -371,24 +372,24 @@ export const CHAPTER_1_PLAN_A: Comic = {
               spot: { x: 61, bottom: 15, height: 50 },
             },
             {
+              // Down past the houses, and into the dust behind its heap.
+              picture: "rubble-fall",
+              spot: { x: 49, bottom: -40, height: 46 },
+              until: 2960,
+              over: 120,
+              slide: {
+                from: { x: 0, y: -150 },
+                at: 2050,
+                ms: 900,
+                falls: true,
+                lands: 10,
+              },
+            },
+            {
               picture: "rubble-heap",
               spot: { x: 48, bottom: 8, height: 17 },
               at: 2850,
               over: 260,
-            },
-            {
-              // Down past the houses, and on the ground in a heap of dust.
-              picture: "rubble-fall",
-              spot: { x: 49, bottom: 16, height: 46 },
-              at: 2300,
-              over: 120,
-              until: 3150,
-              slide: {
-                from: { x: 0, y: -90 },
-                at: 2300,
-                ms: 700,
-                falls: true,
-              },
             },
           ],
           puffs: [
@@ -502,13 +503,14 @@ export const CHAPTER_1_PLAN_A: Comic = {
       id: "bulldoze",
       panels: [
         {
-          // The same moment, closer: the plan, and who has heard it before.
+          // The same moment, all three: the plan, told to you, and who has heard
+          // it before.
           backdrop: "vale-medium",
           width: 1,
           ms: 3600,
           camera: {
-            from: { x: -2, y: 1, zoom: 1.08 },
-            to: { x: -3, y: 1, zoom: 1.12 },
+            from: { x: 1, y: 0, zoom: 1.06 },
+            to: { x: 0, y: 0, zoom: 1.1 },
             ms: 3600,
           },
           actors: [
@@ -516,14 +518,21 @@ export const CHAPTER_1_PLAN_A: Comic = {
               who: "terradon",
               pose: "sit",
               mood: "happy",
-              spot: { x: 69, bottom: 14, height: 46 },
+              spot: { x: 72, bottom: 16, height: 44 },
             },
             {
               who: "wombolder",
               pose: "idle",
               mood: "happy",
               beats: [{ at: 500, pose: "basic" }],
-              spot: { x: 36, bottom: 14, height: 48 },
+              spot: { x: 41, bottom: 16, height: 46 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 18, bottom: 16, height: 38 },
             },
           ],
           bubbles: [
@@ -730,7 +739,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
       ],
     },
     {
-      // What an Echo is, without a word: the two side by side on one line,
+      // What an Echo is, shown to you: the two side by side on one line,
       // alike to the last hair, and they swing at the same moment.
       id: "copy",
       panels: [
@@ -739,8 +748,8 @@ export const CHAPTER_1_PLAN_A: Comic = {
           width: 1,
           ms: 5200,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.1 },
-            to: { x: 0, y: 0, zoom: 1.15 },
+            from: { x: 0, y: 0, zoom: 1.06 },
+            to: { x: 0, y: 0, zoom: 1.1 },
             ms: 5200,
           },
           actors: [
@@ -752,7 +761,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
                 { at: 1500, pose: "basic" },
                 { at: 2300, pose: "basic" },
               ],
-              spot: { x: 38, bottom: 16, height: 46 },
+              spot: { x: 50, bottom: 16, height: 42 },
             },
             {
               who: "wombolder",
@@ -763,23 +772,30 @@ export const CHAPTER_1_PLAN_A: Comic = {
                 { at: 1500, pose: "basic" },
                 { at: 2300, pose: "basic" },
               ],
-              spot: { x: 62, bottom: 16, height: 46 },
+              spot: { x: 79, bottom: 16, height: 42 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 13, bottom: 16, height: 34 },
             },
           ],
           bubbles: [
             {
               who: "wombolder",
               line: "story.ch1.shh.onlyACopy",
-              left: 3,
-              right: 52,
+              left: 22,
+              right: 48,
               top: 8,
               at: 400,
             },
             {
               who: "wombolder",
               line: "story.ch1.shh.gotLoose",
-              left: 50,
-              right: 3,
+              left: 54,
+              right: 16,
               top: 8,
               at: 3000,
             },

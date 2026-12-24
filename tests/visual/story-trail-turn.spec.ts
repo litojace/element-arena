@@ -15,24 +15,32 @@ import { settle, snap } from "./helpers";
 import { ALL_READ, comicsRead } from "./story-comics-read";
 import { openTrail, pickStop } from "./story-trail-open";
 
-// Chapter 3's lanterns are all out on its trail until Inkpurr is won; the
-// first time the player comes back after that the lit garden fades in over
-// the dark one, once (story/world/trail/trail-turns.ts, trail-turning.ts).
+// Some places turn when their Keeper is won (trail-turns.ts): the sea comes
+// back over chapter 2's Flats, chapter 3's lanterns catch. The first time the
+// player comes back after that the new picture fades in over the old one, once
+// (trail-turning.ts). "Dark" here is before, "lit" after.
 
-const KEEPER = TRAIL_TURNS.c3;
-const upTo = STORY_CHAPTERS.filter((c) => c.order <= 3);
-const c3 = upTo.find((c) => c.id === "c3")!;
+const chapterOf = (id: string) => STORY_CHAPTERS.find((c) => c.id === id)!;
 
-/** Every stage up to chapter 3 won, its Keeper with `stars`. */
-const progress = (stars: number) =>
-  buildStoryState(
+/** The catalog; a chapter whose one before isn't in it yet waits for none. */
+const CATALOG = STORY_CHAPTERS.map((c) =>
+  STORY_CHAPTERS.some(({ id }) => id === c.after) ? c : { ...c, after: null },
+);
+
+/** Every stage up to a chapter won, the one that turns it with `stars`. */
+const progress = (chapter: string, stars: number) => {
+  const keeper = TRAIL_TURNS[chapter];
+  const upTo = STORY_CHAPTERS.filter(
+    (c) => c.order <= chapterOf(chapter).order,
+  );
+  return buildStoryState(
     {
       stages: upTo
         .flatMap((c) => c.stages)
-        .filter((s) => s.id !== KEEPER || stars)
+        .filter((s) => s.id !== keeper || stars)
         .map((s) => ({
           id: s.id,
-          stars: s.id === KEEPER ? stars : 3,
+          stars: s.id === keeper ? stars : 3,
           bestSeconds: 90,
           clears: 1,
           encore: false,
@@ -41,10 +49,18 @@ const progress = (stars: number) =>
     },
     upTo.map((c) => ({ chapter: c.id, released: true })),
     STORY_CONTENT,
-    STORY_CHAPTERS,
+    CATALOG,
   );
-const BEFORE = progress(0);
-const WON = progress(3);
+};
+const c3 = chapterOf("c3");
+const BEFORE = progress("c3", 0);
+const WON = progress("c3", 3);
+
+/** The places that turn: what their dark is, and stops that show it. */
+const PLACES = [
+  { chapter: "c2", what: "tide", stops: ["ch2.opening", "c2-t4", "c2-t8"] },
+  { chapter: "c3", what: "lanterns", stops: ["c3-t1", "c3-t4", "c3-t8"] },
+];
 
 const seenBefore = (() => {
   const state = BEFORE.chapters.find((c) => c.id === "c3")!;
@@ -62,12 +78,14 @@ const grounds = (page: Page) =>
     );
 
 /** Which of the trail's two grounds were downloaded. */
-function watchGrounds(page: Page) {
+function watchGrounds(page: Page, chapter = "c3") {
   const asked = new Set<string>();
   page.on("request", (r) => {
     // Not Vite's module that names the address.
     if (r.resourceType() !== "image") return;
-    const name = /trail-c3-ground(-before)?[^/]*\.webp/.exec(r.url());
+    const name = new RegExp(
+      `trail-${chapter}-ground(-before)?[^/]*\\.webp`,
+    ).exec(r.url());
     if (name) asked.add(name[1] ? "dark" : "lit");
   });
   return () => [...asked].sort();
@@ -82,45 +100,39 @@ async function lastSeenBeforeTheWin(page: Page) {
   }, seenBefore);
 }
 
-for (const size of [
-  { name: "667x375", width: 667, height: 375, phone: true },
-  { name: "1440x900", width: 1440, height: 900, phone: false },
-])
-  test.describe(`chapter 3's lanterns at ${size.name}`, () => {
-    test.use({
-      viewport: { width: size.width, height: size.height },
-      isMobile: size.phone,
-      hasTouch: size.phone,
-    });
+for (const { chapter, what, stops } of PLACES)
+  for (const size of [
+    { name: "667x375", width: 667, height: 375, phone: true },
+    { name: "1440x900", width: 1440, height: 900, phone: false },
+  ])
+    test.describe(`chapter ${chapter}'s ${what} at ${size.name}`, () => {
+      test.use({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
 
-    test("are out until Inkpurr is won, and lit after", async ({
-      page,
-    }, info) => {
-      await comicsRead(page);
-      const asked = watchGrounds(page);
-      await openTrail(page, "en", BEFORE, { region: 3 });
-      expect(await grounds(page)).toEqual(["dark"]);
-      expect(asked()).toEqual(["dark"]);
-      for (const stop of ["c3-t1", "c3-t4", KEEPER]) {
-        await pickStop(page, stop);
-        await settle(page);
-        await snap(page, info, `story-trail-dark-${stop}-${size.name}`);
-      }
+      for (const [look, stars] of [
+        ["dark", 0],
+        ["lit", 3],
+      ] as const)
+        test(`are ${look} with ${stars} stars on its Keeper`, async ({
+          page,
+        }, info) => {
+          await comicsRead(page);
+          const asked = watchGrounds(page, chapter);
+          await openTrail(page, "en", progress(chapter, stars), {
+            region: chapterOf(chapter).order,
+          });
+          expect(await grounds(page)).toEqual([look]);
+          expect(asked()).toEqual([look]);
+          for (const stop of stops) {
+            await pickStop(page, stop);
+            await settle(page);
+            await snap(page, info, `story-trail-${look}-${stop}-${size.name}`);
+          }
+        });
     });
-
-    test("stay lit once Inkpurr is won", async ({ page }, info) => {
-      await comicsRead(page);
-      const asked = watchGrounds(page);
-      await openTrail(page, "en", WON, { region: 3 });
-      expect(await grounds(page)).toEqual(["lit"]);
-      expect(asked()).toEqual(["lit"]);
-      for (const stop of ["c3-t1", "c3-t4", KEEPER]) {
-        await pickStop(page, stop);
-        await settle(page);
-        await snap(page, info, `story-trail-lit-${stop}-${size.name}`);
-      }
-    });
-  });
 
 test.describe("the first look after Inkpurr is won", () => {
   test.use({

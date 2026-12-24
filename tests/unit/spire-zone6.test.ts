@@ -523,7 +523,7 @@ describe("the elite (floor 55): Lumiwick's dive", () => {
     });
     expect(elite.raidBoss).toBeFalsy();
     expect(a.raid.bossId).toBe(elite.id);
-    expect(a.raid.message).toMatch(/Lumiwick's ember dive/);
+    expect(a.raid.message).toMatch(/Lumiwick's Dive Bomb/);
     const dives: RaidWarning[] = [];
     const kinds = new Set<string>();
     let cue = "";
@@ -820,7 +820,7 @@ describe("the elite's HUD line, on each zone's real elite floor", () => {
     [25, 3, "Inkpurr's grasping hands"],
     [35, 4, "Snoozaku's falling stars"],
     [45, 5, "Prismell's prism lances"],
-    [55, 6, "Lumiwick's ember dive"],
+    [55, 6, "Lumiwick's Dive Bomb"],
     [65, 7, "the Storm Twins' polarity"],
   ])("floor %i (zone %i) names %s", (floor, zone, borrowed) => {
     seeded(640 + floor);

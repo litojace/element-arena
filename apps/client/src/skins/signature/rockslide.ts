@@ -288,6 +288,7 @@ export const ROCKSLIDE: DrawnVictory = {
   length: LENGTH,
   still: 1,
   reach: { w: 288, h: 150, feet: 0.49 },
+  lift: pileHeight,
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc);

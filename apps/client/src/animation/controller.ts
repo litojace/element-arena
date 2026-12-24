@@ -60,6 +60,9 @@ export interface AnimationPose {
   skin?: { skin: string; stage?: number } | null;
   /** Extra Mythical ambient particles allowed (at most two living fighters). */
   ambient?: boolean;
+  /** A stage that draws one still frame (Reduce motion in the menus): an
+   *  Entrance or Victory shows at full strength, with no frames to fade in. */
+  oneFrame?: boolean;
   /** Low graphics: entrances and finales without their extras. */
   plain?: boolean;
   hp: number;

@@ -33,6 +33,8 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
 - `trail/paint/shallows/`: Pearlwater Shallows (chapter 2): the Flats at
   low tide, Driftdock's boardwalk turning to the Idol Causeway, and
   Tidelotl's idol on its steps, all from the comic's Shallows painters.
+  Once Tidelotl is won the tide is in over them (`high-tide.ts`: how each
+  thing stands, floats or lies under in it; `risen-sea.ts`: the water).
 - `trail/paint/gardens/`: Inkwell Gardens (chapter 3), by night: painted
   once in daylight's colours, then lit by the moon and every lantern on the
   way (`night.ts`, as the comic does). What burns hands its lamps to the
@@ -120,8 +122,9 @@ are decoded, fading in (never ink before the painting).
 ## A place that turns with its story
 
 Some places look otherwise until their story changes them: every lantern of
-the Gardens is out until Inkpurr is won (the leads, 23 Dec). It is data, not
-a branch for one chapter:
+the Gardens is out until Inkpurr is won, and the Flats lie dry until Tidelotl
+gives the tide back (the leads, 23 Dec). It is data, not a branch for one
+chapter:
 
 - `trail-turns.ts` names the stage that turns a chapter's place
   (`TRAIL_TURNS`). Any star on it, and the place has turned for good, also
@@ -136,6 +139,10 @@ a branch for one chapter:
 
 In the Gardens' dark picture the moon lights the houses and the road, and
 the hedges' and the copies' eyes show; every window and lantern is out.
+In the Shallows the picture from before is the low tide. With the tide in
+every prop keeps its place: what stood on the sand wades, what lay on it is
+under, and the boats are down off the roofs
+(`tests/unit/story-trail-high-tide.test.ts`).
 `tests/unit/story-trail-turns.test.ts` and
 `tests/visual/story-trail-turn.spec.ts` hold it.
 
@@ -169,10 +176,6 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
    is listed there.
 
 ## At the next painting
-
-Two of chapter 2's crates (at its opening comic and side stage 2) reach a little up into the line
-the game draws along the road's middle (`LINE_KNOWN` in
-`tests/unit/story-trail-paint.test.ts`): set them farther before the road.
 
 Chapter 1's trail is the oldest. When it is next painted for another
 reason, do these two with it (23 Dec):

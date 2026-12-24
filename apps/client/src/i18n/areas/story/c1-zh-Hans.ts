@@ -33,7 +33,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.feelThat": "切磋得真痛快！先别动。脚底下，感觉到没？",
   "story.ch1.planA.theHum":
     "这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着它打拍子。",
-  "story.ch1.planA.ourNote": "七片土地，七个音。我们这儿守的是第一个：“哆”。",
+  "story.ch1.planA.ourNote":
+    "七片土地，七个音，七只守音兽。我们这儿守的是第一个音：“哆”。",
   "story.ch1.planA.itNaps": "对，就是刚才那块石头。它老爱打盹。",
   "story.ch1.planA.theKeeper":
     "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。",
@@ -47,17 +48,14 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.isThereB": "行。……有B计划吗？",
   "story.ch1.shh.softly": "嘘，小声点！我是村长。这阵子一吵就掉石头。",
   "story.ch1.shh.underground":
-    "那A计划改走地下。我来挖，你跟上，谁都别放大招。",
+    "那A计划改走地下。我来挖，你跟上，谁都别放大招，太吵。",
   "story.ch1.shh.isThatMe": "……等等，那不是我吗？真有型。",
   "story.ch1.shh.anEcho":
     "哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。",
   "story.ch1.shh.onlyACopy":
-    "它只是个分身。长得像我，打起来也像我，可它不是我。",
+    "它只是个残影。长得像我，打起来也像我，可它不是我。",
   "story.ch1.shh.gotLoose":
     "共鸣跑调了，它们就到处乱跑。赢它们一场，就安静了。",
-
-  // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2": "回响是英雄的紫色分身。动静小点，不然地道会塌！",
 
   // After stage 2.
   "story.ch1.planB.title": "B计划",
@@ -103,7 +101,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.coach.title": "回响的故事",
   "story.ch1.coach.notMonsters": "回响？它们可不是怪物。",
   "story.ch1.coach.spire":
-    "每场切磋，远处那座Spire都会跟着响。有时候，那声音就一直停不下来。",
+    "每场切磋，远处那座尖塔都会跟着响。有时候，那声音就一直停不下来。",
   "story.ch1.coach.stillGoing": "那就是回响：有的切磋太精彩，到今天还在响。",
 
   // The side stage's page before, and after.
@@ -136,7 +134,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.askWhy.plantedWhat": "种了什么？！",
 
   // Before stage 7.
-  "story.ch1.knock.title": "老规矩敲门",
+  "story.ch1.knock.title": "按老规矩敲门",
   "story.ch1.knock.halt": "站住！谁都不许进。不过也没人出来过。我有点担心了。",
   "story.ch1.knock.oldKnock": "大门只认老规矩：守住圆圈，直到柱子响起来。",
   "story.ch1.knock.turns": "那两个回响也想进去。它们还插队！",
@@ -185,8 +183,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.hundredYears": "这口井干了一百年，怎么会冒出海水？",
   "story.ch1.oneNight.whosRoyal": "……哪来的王室？",
   "story.ch1.oneNight.downAgain": "那天夜里，小Acorn又对着井哼了起来。",
-  "story.ch1.oneNight.hummedBack": "这一次，井里哼着歌回应了。",
-  "story.ch1.oneNight.next": "第2章 · 退潮 · 敬请期待",
+  "story.ch1.oneNight.hummedBack": "这一次，井里传来了回应的哼唱声。",
   "story.ch1.goodbye.notOnlyOurs":
     "这边掉石头，那边井里冒海水。看来跑调的，不止我们这一个音。",
   "story.ch1.goodbye.staying":
@@ -198,7 +195,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodbye.askWhy": "总得有人去问问为什么。",
   "story.ch1.goodbye.beachTrip": "所以……免费海边游？",
   "story.ch1.noteBack":
-    "共鸣还在跑调。不过“哆”的守音兽找回了音。这是第一只，还有六只。",
+    "共鸣还在跑调。不过“哆”的守音兽找回了自己的音。这是第一只，还有六只。",
 
   "story.keeper.holding": "{title} · 硬撑中",
   "story.line.notLooking": "Cragmuff背过身去，撑着整座山。",
@@ -210,17 +207,17 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuff坐了下来。",
   "story.line.terradonBlocks": "Terradon：嗯。交给我。",
   "story.line.wombolderRams": "Wombolder：那根柱子归我！",
-
   // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1": "本关不能用大招。嘘，别吵醒大山。",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder在跟你打招呼。它打招呼就这样。",
-  "story.why.c1-t3": "请走Pangrove十二个洞里的回响，然后爬上石柱。",
+  "story.why.c1-t2": "回响是英雄的紫色残影。动静小点，不然地道会塌！",
+  "story.why.c1-t3": "把Pangrove十二个洞里的回响都请出去，然后爬上石柱。",
   "story.why.c1-t4": "让Coach Cocoa瞧瞧，你会跟伙伴打配合。",
   "story.why.c1-s2": "打败Wombolder的回响，拿下营地冠军。",
   "story.why.c1-t5": "和Pangrove一起冲过峡谷。小心落石。",
   "story.why.c1-t7": "守住圆圈，直到柱子响起来。这儿就是这么敲门的。",
-  "story.why.c1-t8": "走进圆圈，一起撑住大山。",
+  "story.why.c1-t8": "Cragmuff独自待在里面。去看看吧。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "引Cragmuff撞上石柱，消耗它的体力。等它停手，就走进它的圆圈。",

@@ -518,7 +518,7 @@
   color: #b8b8c0;
   font-family: var(--font-body);
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
 }
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet table.recap tr {
   background: transparent;
@@ -1154,8 +1154,9 @@
    phone it took 68 px or more from every screen beside it, so tab rows ran
    under Close ("GUIDE", "MYTHIC HALL") and the Shop's tabs scrolled. The
    screens beside it make room for 64 px (--lobby-rail); the rail itself
-   reaches 8 px further, into the 12 px gap before them, so the longest
-   small name lit (Japanese ミッション, 59 px) keeps cream past its ends.
+   reaches 10 px further, into the 12 px gap before them, so the longest
+   small names lit (Spanish Luchadores, Japanese ミッション) keep cream past
+   their ends.
    At 64 px it touched the lit block's edge, and 72 px for every screen
    pushed a sheet over PLAY and a fighter's tabs under Close (667 px). It
    grows to the right only: its left edge is the notch's safe area. */
@@ -1164,7 +1165,7 @@
     --lobby-rail: 64px;
   }
   :root[data-ui="poster"] .lobby-layer .lobby-rail {
-    width: calc(var(--lobby-rail) + 8px);
+    width: calc(var(--lobby-rail) + 10px);
   }
   :root[data-ui="poster"] .lobby-layer .lobby-rail button {
     flex-direction: column;
@@ -1309,12 +1310,16 @@
    line is 1.15 in every language: kit.css has English at 1.35, which pushed
    the kicker past the panel's top edge and MISSIONS onto the head's cream
    line. It sits a little higher, midway between the two (Vietnamese:
-   vietnamese.css). */
+   vietnamese.css). Getting started ([data-guide]) has the same two lines:
+   at 44 the head's line cut the feet off 新手指引 and はじめてガイド. */
 @media (max-height: 500px) {
-  :root[data-ui="poster"] .missions-sheet > .ui-panel-head {
+  :root[data-ui="poster"] :is(.missions-sheet, [data-guide]) > .ui-panel-head {
     height: 52px;
   }
-  :root[data-ui="poster"] .missions-sheet .ui-panel-head .ui-title {
+  :root[data-ui="poster"]
+    :is(.missions-sheet, [data-guide])
+    .ui-panel-head
+    .ui-title {
     position: relative;
     top: -0.16em;
     line-height: 1.15;

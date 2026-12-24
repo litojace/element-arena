@@ -42,6 +42,7 @@ function yard({
     selfRevive: true,
     health: 1,
     rites: false,
+    rolls: false,
     companions: seats.allies,
   };
   arena.storyPhase = INKPURR.phase(seats);

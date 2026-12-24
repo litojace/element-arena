@@ -162,7 +162,7 @@ describe("a sealed friend's name", () => {
     const { a } = phase();
     const rescue = a.raid.story!.rescue!;
     a.raid.prisons = [];
-    const plate = (id: string) => keeperPlate(a.snapshot(), id);
+    const plate = (id: string) => keeperPlate(a.snapshot(), id, DRAWN);
     expect(plate("p1")).toBe(1);
     rescue.king = undefined;
     rescue.islandAt = a.time;
