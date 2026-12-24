@@ -62,14 +62,33 @@ PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/new FILM_SECONDS=3.8 $RUN clip
 # main's: the harness of a worktree of main, on another port
 PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/old FILM_SECONDS=3.8 \
   VISUAL_PORT=4180 $RUN clips.spec
-ROUND=/tmp/new/round.json OUT=/tmp/new PLAYER=0 npx playwright test \
-  --config scripts/pvp-video/playwright.config.ts audio.spec.ts
+ROUND=/tmp/new/round.json OUT=/tmp/new PLAYER=0 ONLY=new npx playwright test \
+  --config scripts/skill-sfx/playwright.config.ts play-match.spec.ts
+mv /tmp/new/new.wav /tmp/new/audio.wav
 python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
   --part "Dark court=/tmp/old,/tmp/new" --slow /tmp/old,/tmp/new
 ```
 
-`PIECE` is `entrance:<id>`, `victory:<id>`, `ultimate:<champion>` or
-`aura:<id>` (one wearer stands, one walks; nine seconds are a whole turn). `PRIME=<slot>`
+`PIECE` is `entrance:<id>`, `victory:<id>`, `ultimate:<champion>`,
+`skill:<champion>:<move>`, the move being `basic` (held for the whole film) or a
+skill's slot, `0` to `2`, or `aura:<id>` (one wearer stands, one walks; nine
+seconds are a whole turn). `SKIN=<skin id>` dresses the caster. `PRIME=<slot>`
 casts a skill just before the ultimate (Lumoth's Kindle is 2),
 `BESIDE="300,0;-300,0"` seats others wearing the same piece, and `AT="x,y"`
-puts the first one there, a court's edge for example.
+puts the first one there, a court's edge for example. `SLOW=4` films four
+pictures of each frame's time: slow motion, for what is over in a frame or two. `MORE='[{"id":"b",…}]'`
+seats more fighters in an ultimate's film (the fields of `Seat` in stage.ts),
+to have two cast at once or someone walk through it.
+
+## Aims
+
+`aims.spec.ts` casts basics and skills in all eight directions and keeps ten
+stills of the caster from each move's first two thirds of a second: whether a
+move leaves the paw or the jewel it should, and never lies over a face or the
+back of a head. Judge it before a move is called done; a sheet shot to one
+side can't show it.
+
+```bash
+ONLY=auralynx:basic,tidefin:0 WAYS="up left,down" COURT=frostbite-lake \
+  OUT=/tmp/aims $RUN aims.spec
+```

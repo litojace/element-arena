@@ -3,11 +3,13 @@ import { arcSegments } from "./arc-segments";
 import { COMMAND } from "./commands";
 import { convexPath } from "./convex-path";
 import { PathPoints, STRIDE } from "./path-points";
+import { strokeRing } from "./ring";
 import { meshOf, writeMesh } from "./stills";
 import {
+  fillBand,
   fillCut,
   fillEllipse,
-  fillFan,
+  fillConvex,
   fillRect,
   fillTriangle,
   strokePath,
@@ -73,7 +75,7 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
             const from = points.from(p),
               length = points.length(p);
             if (convexPath(points.xyw, from, length))
-              fillFan(pipeline, points.xyw, from, length, matrix);
+              fillConvex(pipeline, points.xyw, from, length, matrix);
             else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
           }
           break;
@@ -212,7 +214,8 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
             y = commands[++i],
             wider = commands[++i],
             higher = commands[++i],
-            share = commands[++i] * alpha;
+            share = commands[++i] * alpha,
+            color = commands[++i];
           if (mesh)
             writeMesh(
               pipeline,
@@ -222,21 +225,43 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
               wider,
               higher,
               share,
+              color,
               shapeMatrix(),
             );
           break;
         }
-        case COMMAND.FILL_ELLIPSE:
-          fillEllipse(
-            pipeline,
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            shapeMatrix(),
-          );
+        case COMMAND.FILL_BAND: {
+          const stations = commands[++i];
+          fillBand(pipeline, commands, i + 1, stations, shapeMatrix());
+          i += stations * 4;
           break;
+        }
+        case COMMAND.FILL_ELLIPSE:
+        case COMMAND.STROKE_ELLIPSE: {
+          const filled = commands[i] === COMMAND.FILL_ELLIPSE,
+            x = commands[++i],
+            y = commands[++i],
+            halfWidth = commands[++i],
+            halfHeight = commands[++i],
+            most = Math.max(Math.abs(halfWidth), Math.abs(halfHeight)),
+            // It asked for the sharpest screen there is: no more than this one shows.
+            round = Math.min(commands[++i], arcSegments(most * unitScale)),
+            matrix = shapeMatrix();
+          if (filled)
+            fillEllipse(pipeline, x, y, halfWidth, halfHeight, round, matrix);
+          else
+            strokeRing(
+              pipeline,
+              x,
+              y,
+              halfWidth,
+              halfHeight,
+              round,
+              lineWidth,
+              matrix,
+            );
+          break;
+        }
         case COMMAND.LINE_TO:
           if (begun) points.add(commands[++i], commands[++i], lineWidth);
           else {

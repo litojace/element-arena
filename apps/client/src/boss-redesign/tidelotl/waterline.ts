@@ -3,6 +3,7 @@
 // Its picture may lie any way round, so the side to leave out is the one that
 // points down.
 import type Phaser from "phaser";
+import { MURK } from "../../boss-tidelotl";
 
 type Image = Phaser.GameObjects.Image;
 /** What this reads of a placement (boss-tidelotl.ts). */
@@ -35,6 +36,14 @@ export function* throughWater<P extends Dipped>(pieces: Iterable<P>) {
       };
   }
 }
+/**
+ * How much of a light on its body shows (0–1), `y` below the surface: it fades
+ * with the body, and with its depth as the body goes under.
+ */
+export const lightThrough = (
+  { alpha, sunk = 0 }: { alpha: number; sunk?: number },
+  y: number,
+) => alpha * (1 - sunk * Math.min(1, Math.max(0, y / MURK)));
 /** Show an image, already placed and lit, as its placement lies in the water. */
 export function dip(img: Image, { cut, fade, under }: Dipped) {
   if (!under || cut === undefined || !fade) return cropAt(img, cut);

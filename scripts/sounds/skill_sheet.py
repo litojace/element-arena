@@ -13,7 +13,8 @@ from scipy.signal import istft, lfilter, stft
 
 from sound_cut import PEAK, SR
 
-RNG = np.random.default_rng(7)
+SEED = 7
+RNG = np.random.default_rng(SEED)
 # Silence between clips, so a decoder that keeps AAC's start-up samples
 # (up to 48 ms) never plays a neighbour.
 GAP = 0.09
@@ -57,9 +58,19 @@ def bell(hz, n=0.5, bright=0.35):
     return sum(a * tone(hz * r, hz * r, n, 0.002, f) for r, a, f in parts)
 
 
-def noise(low, high, n, rise=0.005, fall=None, to=None):
-    """Noise between `low` and `high` Hz; `to` slides both by that factor."""
-    y = RNG.standard_normal(int(n * SR))
+def dice_after(samples):
+    """The noise dice as they are once `samples` samples of noise are made."""
+    dice = np.random.default_rng(SEED)
+    dice.standard_normal(samples)
+    return dice
+
+
+def noise(low, high, n, rise=0.005, fall=None, to=None, dice=RNG):
+    """Noise between `low` and `high` Hz; `to` slides both by that factor.
+
+    Pass `dice` for noise that must not change with the clips made before it.
+    """
+    y = dice.standard_normal(int(n * SR))
     spectrum = np.fft.rfft(y)
     f = np.fft.rfftfreq(len(y), 1 / SR)
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TIDELOTL_A } from "../../apps/client/src/boss-redesign/tidelotl/design-a";
 import {
   dip,
+  lightThrough,
   throughWater,
 } from "../../apps/client/src/boss-redesign/tidelotl/waterline";
 import {
@@ -119,6 +120,22 @@ describe("Tidelotl going under", () => {
           frame(at(0.5), facing, false).placements.some((p) => p.fade),
         ).toBe(false);
     }
+  });
+});
+
+describe("the light of its pearl", () => {
+  it("fades with the body, and is gone when the body is", () => {
+    for (const seen of [1, 0.5, 0]) {
+      const { pose } = frame({ reduced: true, seen }, 2);
+      expect(lightThrough(pose, -60)).toBeCloseTo(seen);
+    }
+  });
+
+  it("fades with its depth as it goes under, and is whole at rest", () => {
+    expect(lightThrough({ alpha: 1 }, 30)).toBe(1);
+    expect(lightThrough({ alpha: 1, sunk: 1 }, -5)).toBe(1);
+    expect(lightThrough({ alpha: 1, sunk: 1 }, 22)).toBeCloseTo(0.5);
+    expect(lightThrough({ alpha: 1, sunk: 1 }, 80)).toBe(0);
   });
 });
 

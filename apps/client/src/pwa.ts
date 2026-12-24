@@ -23,6 +23,8 @@ interface InstallPrompt extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: string }>;
 }
+/** In a match, how often to look whether a menu is open (ms). */
+const MENU_LOOK_MS = 250;
 /** Opens "Want fullscreen?" once setupPWA has run (never in the native app). */
 let fullscreenHelpOpener: (() => void) | undefined;
 /**
@@ -49,7 +51,7 @@ export function setupPWA(
   notify: (text: string) => void,
 ) {
   // The iPhone app updates through the App Store: no worker, no banner.
-  if (isNativeApp()) return { sync() {}, serverUpdating() {} };
+  if (isNativeApp()) return { sync() {}, snapshot() {}, serverUpdating() {} };
   let install: InstallPrompt | undefined;
   let registration: ServiceWorkerRegistration | undefined;
   let lastCheck = 0;
@@ -186,10 +188,12 @@ export function setupPWA(
     }
   });
   let lastBeat = 0,
+    lastLook = 0,
     lastMenuOpen = false,
     lastPhase: string | undefined;
   const heartbeat = () => {
     const now = Date.now();
+    lastLook = now;
     const open = menuOpen();
     if (
       lastPhase === getPhase() &&
@@ -212,6 +216,15 @@ export function setupPWA(
       /* Storage is optional. */
     }
     paint();
+  };
+  /**
+   * `sync` for each snapshot of a match, 30 a second: looking for an open menu
+   * goes through the whole page, and one that opens or closes says so itself.
+   */
+  const snapshot = () => {
+    if (getPhase() === lastPhase && Date.now() - lastLook < MENU_LOOK_MS)
+      return;
+    heartbeat();
   };
   const apply = registerSW({
     immediate: true,
@@ -325,6 +338,7 @@ export function setupPWA(
   onOffline(() => notify(t("misc.pwa.offline")));
   return {
     sync: heartbeat,
+    snapshot,
     /**
      * The server said a deploy is replacing it (docs/server-updates.md): the
      * new client is probably out already, so look for it now, and the prompt
