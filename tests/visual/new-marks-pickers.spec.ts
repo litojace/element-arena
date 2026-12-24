@@ -12,8 +12,8 @@ import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 const id = (n: number) => `22222222-2222-4222-8222-22222222222${n}`;
 const TITLES = [
-  { id: id(2), name: "Mountainborn", color: "#d9b98a" },
-  { id: id(3), name: "Season 10 Champion", color: "#ffd166" },
+  { id: id(2), name: "Mountain Conqueror", color: "#ffcf66" },
+  { id: id(3), name: "Lightkeeper", color: "#ffe27a" },
   { id: id(4), name: "Lantern Keeper", color: "#b39bff" },
 ];
 const WON = [`title-${id(3)}`, `title-${id(4)}`];
