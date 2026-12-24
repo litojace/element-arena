@@ -1,6 +1,6 @@
 # App Store Connect: everything to fill in
 
-**Version 1.1 live since [LIVE DATE]**; 1.0 since 21 Dec 2026:
+**Version 1.1 live since 24 Dec 2026**; 1.0 since 21 Dec 2026:
 https://apps.apple.com/app/id6834571864
 
 The listing for the first App Store release of TussleTails (iPhone and
@@ -182,7 +182,7 @@ The game's own copies, `https://play.tussletails.com/support.html` and
 same; ios-app.md named those earlier. Either works; the website's are the
 public face.
 
-## 3b. Version 1.1 (texts approved 23 Dec 2026, live [LIVE DATE])
+## 3b. Version 1.1 (texts approved 23 Dec 2026, live 24 Dec)
 
 **The owner approved both texts** on 22 Dec 2026 (PT), and on 23 Dec the
 changes for the final build: in What's New, the number of entrances and
@@ -191,8 +191,7 @@ frames); in the notes, the new sound effects, auras and avatar frames. A
 change of meaning in either text goes back to the owner first. They tell
 iPhone and iPad players what changed since 1.0's build (`1957671`).
 
-**Live since [LIVE DATE].** Submitted on 24 Dec 2026, 1:25 AM PT, and approved
-the same day, with the Founder Pack in the same
+**Live since 24 Dec 2026, 12:15 PM PT.** Submitted the same day at 1:25 AM PT, with the Founder Pack in the same
 submission: build 584, which is main at `cfb6c90` (worked out from the build's
 time: GitHub doesn't show build numbers). A fix for 1.1 starts from that
 commit. The texts were checked at `6d6a51f` (build 583, `release/ios-1.1`); in

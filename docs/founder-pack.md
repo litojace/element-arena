@@ -1,9 +1,9 @@
 # The Founder pack
 
 A real-money supporter pack (owner, 15 Dec 2026). **On sale in the
-iPhone and iPad app since version 1.1** ([LIVE DATE]): Apple approved the pack
-and the version together on 24 Dec 2026, and `FOUNDER_PACK_ENABLED` is `on` on
-Render since 1:31 AM PT that day. The website, the browser game and the
+iPhone and iPad app since version 1.1** (24 Dec 2026): Apple approved the pack
+and the version together that day, and `FOUNDER_PACK_ENABLED` is `on` on
+Render since 1:31 AM PT. The website, the browser game and the
 Android app sell none.
 
 | What         | Value                                                                  |
@@ -124,6 +124,8 @@ outside the repo. Nothing here was done by a session.
    https://developer.apple.com/app-store/small-business-program/ for the 15%
    commission (instead of 30%). It applies from the fiscal month after
    approval, so apply **before** the pack goes on sale.
+   The owner says they have enrolled (24 Dec 2026); whether Apple has approved
+   it is not known.
 3. **Create the product**: your app › Monetization › In-App Purchases › (+):
    - Type: **Non-Consumable**;
    - Reference Name: `Founder Pack`;
@@ -314,8 +316,8 @@ Founder frame, the Founder aura and the Founder title. One per account.`
 
 ## Not checked (chưa kiểm)
 
-- A real purchase (Production): only sandbox receipts have reached the server
-  so far. `APPLE_APP_APPLE_ID` is used for real ones alone; the owner
+- A real purchase (Production): not seen by a session as of 24 Dec 2026, only
+  sandbox receipts. `APPLE_APP_APPLE_ID` is used for real ones alone; the owner
   confirmed it on Render on 24 Dec 2026.
 - The plugin `@capgo/native-purchases` 8.11.2 on a real Android device.
 - Google's purchases.products.get / acknowledge / voidedpurchases calls
