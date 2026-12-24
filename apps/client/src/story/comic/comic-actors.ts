@@ -222,7 +222,12 @@ export function poseFor(
   order: PoseOrder,
   move: AnimationState,
   speed: number,
-  { mood, crest, asleep }: Pick<RigFrame, "mood" | "crest" | "asleep">,
+  {
+    mood,
+    crest,
+    asleep,
+    noSparks,
+  }: Pick<RigFrame, "mood" | "crest" | "asleep" | "noSparks">,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -242,6 +247,7 @@ export function poseFor(
     // too wide on the ground (owner, 18 Dec).
     skinGround: false,
     noEffects: order.silhouette || order.noEffects,
+    noSparks,
     softPuffs: true,
   };
 }
@@ -254,7 +260,12 @@ function heldFor({ who, at, pose }: PoseOrder) {
   return { start: end - at * 1000, end };
 }
 
-/** Hold each rig still `at` seconds into its pose, as its own frames would. */
+/**
+ * Hold each rig still `at` seconds into its pose, as its own frames would. In
+ * its own look, the one a figure is measured by (inOwnLook), nothing flies
+ * off it: a spark that touched the tail counted as body, and that champion
+ * was painted small and off its shadow, now and then (Voltkit, 23 Dec).
+ */
 export function holdStill(
   rig: ComicRig,
   order: PoseOrder,
@@ -273,6 +284,7 @@ export function holdStill(
         crest: order.crest,
         bears: order.bears ? 1 : undefined,
         asleep: order.asleep,
+        noSparks: !order.skin,
       },
       x,
       y,

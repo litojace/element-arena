@@ -70,7 +70,7 @@ export const CHAPTER_1_RUMP: Comic = {
               left: 25,
               right: 40,
               top: 6,
-              at: 500,
+              at: 900,
             },
             {
               who: "wombolder",

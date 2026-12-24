@@ -45,9 +45,9 @@ const PASSIVES = {
   moss: "Moss garden",
 } as const;
 
-/** The game's line for each range ("Ranged", "Close"). site-i18n.ts looks the
- *  translation up by this key: by its English, "Close" is a × button's word. */
-export const RANGE_LINE = {
+/** The game's line for each range ("Ranged", "Close"). site-i18n.ts finds the
+ *  translation among the same keys: elsewhere "Close" is a × button's word. */
+const RANGE_LINE = {
   long: "fighters.range.long",
   close: "fighters.range.close",
 } as const;

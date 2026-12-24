@@ -86,6 +86,15 @@ export class BattleInputClock {
     if (epoch === this.epoch) this.schedule();
   }
   /**
+   * A frame begins: send what is overdue now. On a busy page the browser
+   * draws first and runs timers late, a wake every second frame or so.
+   */
+  frame() {
+    if (!this.running || this.due > this.timers.now()) return;
+    if (this.handle !== undefined) this.timers.clearTimeout(this.handle);
+    this.run();
+  }
+  /**
    * The deadline (the timers' clock, performance.now in the browser) of the
    * step being sent, read inside `send`: steps a wake sends late or together
    * keep their even times (battle/predicted-draw.ts draws your fighter by them).

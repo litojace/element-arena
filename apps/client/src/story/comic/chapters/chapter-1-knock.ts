@@ -121,7 +121,7 @@ export const CHAPTER_1_KNOCK: Comic = {
               left: 50,
               right: 4,
               top: 7,
-              at: 700,
+              at: 1100,
             },
           ],
         },

@@ -57,7 +57,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 26, bottom: 17, height: 34 },
+              spot: { x: 18, bottom: 17, height: 34 },
             },
             {
               who: "wombolder",
@@ -253,8 +253,9 @@ export const CHAPTER_1_ASK_WHY: Comic = {
             {
               who: "terradon",
               line: "story.ch1.askWhy.holding",
-              left: 40,
-              right: 6,
+              // Clear of the flower on its head.
+              left: 50,
+              right: 3,
               top: 8,
               at: 400,
             },
@@ -298,17 +299,18 @@ export const CHAPTER_1_ASK_WHY: Comic = {
             {
               who: "terradon",
               line: "story.ch1.askWhy.onceBefore",
-              left: 3,
-              right: 52,
-              top: 7,
+              // Both clear of the flower on its head.
+              left: 0,
+              right: 72,
+              top: 2,
               at: 400,
             },
             {
               who: "terradon",
               line: "story.ch1.askWhy.planted",
-              left: 54,
-              right: 3,
-              top: 7,
+              left: 48,
+              right: 14,
+              top: 3,
               at: 3000,
             },
           ],

@@ -310,6 +310,47 @@ describe("a thing handed over in a panel", () => {
   });
 });
 
+describe("what falls and then goes", () => {
+  /** Every falling thing of every comic that fades out again. */
+  const gone = COMICS.flatMap((comic) =>
+    comic.pages.flatMap((page) =>
+      page.panels.flatMap((panel) =>
+        (panel.props ?? []).flatMap((p) =>
+          "picture" in p && p.slide?.falls && p.until !== undefined
+            ? [{ where: `${comic.id} ${page.id} ${p.picture}`, p }]
+            : [],
+        ),
+      ),
+    ),
+  );
+
+  /** Those that came down from above: a splash shoots up in sight first, and
+   *  thins out as the last of it drops (story-c2-splash.test.ts). */
+  const fallenIn = gone.filter(({ p }) => !p.grow);
+
+  it("is out of sight first, under the ground or the frame, never in the air", () => {
+    expect(gone.length).toBeGreaterThan(0);
+    for (const { where, p } of gone) {
+      const top = p.spot.bottom + p.spot.height;
+      expect(top, `${where} ends in sight`).toBeLessThanOrEqual(
+        p.slide!.lands ?? 0,
+      );
+    }
+    for (const { where, p } of fallenIn)
+      expect(p.until, `${where} goes before it is down`).toBeGreaterThanOrEqual(
+        p.slide!.at + p.slide!.ms,
+      );
+  });
+
+  it("begins over the frame, so it never appears in the air either", () => {
+    expect(fallenIn.length).toBeGreaterThan(0);
+    for (const { where, p } of fallenIn)
+      expect(p.spot.bottom - p.slide!.from.y, where).toBeGreaterThanOrEqual(
+        100,
+      );
+  });
+});
+
 describe("the poses a comic paints", () => {
   const facingUs = {
     who: "pyranda",

@@ -137,6 +137,14 @@
   visibility: hidden;
   transition: visibility 0s linear 260ms;
 }
+/* A page whose first panel is only part of its width leaves the page under
+   it in plain sight beside it: that one fades out with the turn. */
+:root[data-ui="poster"] .is-part-shown .sc-page:not(.is-current) .sc-panel {
+  opacity: 0;
+  transition:
+    opacity 260ms ease-out,
+    visibility 0s linear 260ms;
+}
 :root[data-ui="poster"]:where([data-motion="reduced"])
   .story-comic
   .sc-page:not(.is-current),

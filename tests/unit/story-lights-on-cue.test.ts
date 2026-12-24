@@ -7,10 +7,7 @@ import type { StoryLantern } from "../../packages/shared/src/story/lantern";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { t } from "../../apps/client/src/i18n";
 import { keeperCue } from "../../apps/client/src/story/keeper-phase";
-import {
-  STORY_LINE_SECONDS,
-  resetStoryLines,
-} from "../../apps/client/src/story/story-lines";
+import { resetStoryLines } from "../../apps/client/src/story/story-lines";
 
 const AT = { x: 700, y: 500 };
 /** The room at `time`, Inkpurr far from the lantern. */

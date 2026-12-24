@@ -47,7 +47,9 @@ body.battle-raid
 }
 .spire-waves li {
   display: grid;
-  grid-template-columns: 7.5em minmax(0, 1fr);
+  /* Room for a move's name in every language: narrower, CORTOCIRCUITO met
+     its description and ミラーチャージ broke before its last letters. */
+  grid-template-columns: 8em minmax(0, 1fr);
   gap: 8px;
   padding: 6px 10px;
   border-radius: 10px;
@@ -160,7 +162,6 @@ body.battle-raid
   }
   .spire-waves li {
     padding: 3px 8px;
-    grid-template-columns: 5.5em minmax(0, 1fr);
   }
   .spire-summary .rc-stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
