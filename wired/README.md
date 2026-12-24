@@ -6,3 +6,4 @@ as-auralynx-and-mossloth-before: the hall and the fountain with the player as
 Auralynx (above) and Mossloth (below), before the label; fountain-*-now: with
 it. chapter-7-stage-2-two-rules: Vietnamese, 667x375, the test harness.
 evening-caption-clear: vi 667x375, en 844x390, es 1440x900; the pan's start and end.
+letter-widths-before-after: Spanish, 667x375; left before, right now: the road, this side.
