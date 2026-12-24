@@ -18,3 +18,5 @@ export const inputFiles = (rig) =>
   });
 export const inputsHash = (rig) => hashOf(inputFiles(rig));
 export const inputsNote = (id) => `${PAINTED_DIR}${id}.inputs.json`;
+/** Packs the painted files smaller, every pixel kept, and notes their sizes. */
+export const PACK = fileURLToPath(new URL("./pack.py", import.meta.url));
