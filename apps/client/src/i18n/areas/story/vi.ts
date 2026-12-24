@@ -20,6 +20,7 @@ const lines: Lines<typeof story> = {
   "story.title.ally": "Đồng minh",
   "story.escort.mortar": "Cối",
   "story.echo.name": "Echo {name}",
+  "story.rule.noUltimate": "Màn này không dùng tuyệt chiêu.",
   "story.keeper.count": "Tiến độ giai đoạn",
   "story.hud.wave.one": "Đợt {wave}/{waves} · {n} Echo",
   "story.hud.wave.other": "Đợt {wave}/{waves} · {n} Echo",
@@ -31,7 +32,6 @@ const lines: Lines<typeof story> = {
     "Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
   "story.brief.waves.other":
     "{n} đợt Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
-  "story.rule.noUltimate": "Màn này không dùng tuyệt chiêu.",
   "story.rule.turbo": "Chiêu hồi nhanh gấp đôi.",
   "story.rule.glass": "Đòn nào cũng đau hơn 50%.",
   "story.rule.orbs": "Ngọc rơi nhiều gấp đôi.",
@@ -82,6 +82,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardHits.other": "Dính bẫy sân tối đa {n} lần",
   "story.goal.hazardNone": "Không dính bẫy sân lần nào",
   "story.goal.hazardOnEnemy": "Cho đối thủ dính bẫy sân ×{n}",
+  "story.goal.dodgeBorrowed": "Không dính chiêu mượn của đội trưởng",
   "story.goal.pillars.grumblecrag": "Dụ Cragmuff húc vào {n} cột",
   "story.goal.pillars.tidewyrm": "Cho Tidelotl mắc cạn trên đảo ×{n}",
   "story.goal.pillars.gloomshade": "Tự thắp lại đèn ×{n}",
@@ -119,7 +120,6 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "Thắng {n} hiệp, mỗi hiệp một hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
   "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
-  "story.goal.dodgeBorrowed": "Không dính chiêu mượn của đội trưởng",
   "story.goal.championOf": "Thắng bằng {names}",
 };
 export default lines;

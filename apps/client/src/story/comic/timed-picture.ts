@@ -19,7 +19,10 @@ export interface PictureTiming {
    * `at` ms on for `ms` (a wave rolls in). Still: it's in its place. With
    * `asLeg` it starts and stops as gently as an actor's leg without a gait
    * (comic-timing.ts), so a boat and who sits in it glide as one. One that
-   * `falls` goes faster and faster, as a dropped thing does.
+   * `falls` goes faster and faster, as a dropped thing does; one that
+   * `lands` is gone below that line (percent of the panel from the bottom),
+   * so its place can lie under the ground: each stone of a fall goes into
+   * the dust as it hits the ground, and none stops in the air.
    */
   slide?: {
     from: { x: number; y: number };
@@ -27,6 +30,7 @@ export interface PictureTiming {
     ms: number;
     asLeg?: boolean;
     falls?: boolean;
+    lands?: number;
   };
   /**
    * It grows to its size from `x` by `y` of it, about a point of its layer
@@ -81,7 +85,10 @@ export function timed(
     "--grow-about": grow && `${grow.about.x}% ${grow.about.y}%`,
   });
   wrapper.append(...nodes);
-  return [wrapper];
+  if (slide?.lands === undefined) return [wrapper];
+  const ground = el("div", "sc-lands", { "--ground": `${slide.lands}%` });
+  ground.append(wrapper);
+  return [ground];
 }
 
 /** When the last of it has come, gone or arrived, ms from the panel's start. */

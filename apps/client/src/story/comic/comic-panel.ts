@@ -14,8 +14,8 @@
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
 import { faceOf, isFaceless } from "./cast";
-import { panelCaption } from "./comic-caption";
 import { t, type MessageKey } from "../../i18n";
+import { panelCaption } from "./comic-caption";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {

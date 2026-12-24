@@ -39,6 +39,8 @@ const lines: Lines<typeof storymap> = {
   // A comic's last page: the chapter that comes next.
   "storymap.nextChapter": "Tiếp theo: Chương {n} · {title}",
   "storymap.nextChapter.soon": "Chương {n} · {title} · Sắp ra mắt",
+  "storymap.nextFinale": "Tiếp theo: Chương cuối · Nốt Thứ Tám",
+  "storymap.nextFinale.soon": "Chương cuối · Nốt Thứ Tám · Sắp ra mắt",
   "storymap.locked.date": "Ra mắt {date}",
   "storymap.locked.update": "Chương này cần bản mới",
   "storymap.offline":

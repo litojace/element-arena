@@ -27,6 +27,7 @@ import {
   watching,
 } from "../app/app-state";
 import { battleMusic } from "../battle-music";
+import { fighterName } from "./fighter-name";
 import {
   arenaLoading,
   arenaProgress,
@@ -280,7 +281,7 @@ export function renderBattle() {
       '<div class="timer-wrap"><span id="round-label"></span><strong id="timer">03:00</strong><span id="phase-label"></span></div>';
     // Each fighter's name and score (empty where the mode keeps none).
     const fighter = (p: Fighter, i: number) =>
-      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}${p.id === myId ? " me" : ""}` : isFfa() && p.id === myId ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16)}"><b>${escape(p.name)}</b><strong id="score-${i}"></strong></div>`;
+      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}${p.id === myId ? " me" : ""}` : isFfa() && p.id === myId ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16)}"><b>${escape(fighterName(p))}</b><strong id="score-${i}"></strong></div>`;
     const fighters = hudOrder.map(fighter);
     // The badge holds each side in a group of the same width, so the clock
     // sits in the middle whatever the names' lengths.

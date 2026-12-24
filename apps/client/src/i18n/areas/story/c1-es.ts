@@ -10,10 +10,10 @@ const lines: Lines<typeof storyC1> = {
   "story.name.c1-t1": "Hola.",
   "story.name.c1-t2": "No despiertes a la montaña",
   "story.name.c1-t3": "Ecos entre las columnas",
-  "story.name.c1-t4": "Viejos conocidos",
-  "story.name.c1-t5": "Carrera de rocas",
+  "story.name.c1-t4": "Manos expertas",
+  "story.name.c1-t5": "Carrera entre rocas",
   "story.name.c1-t7": "Toc, toc",
-  "story.name.c1-t8": "Una montaña no pregunta",
+  "story.name.c1-t8": "Una montaña no pide ayuda",
   "story.name.c1-s2": "El trasero invicto",
   "story.ch1.opening.place": "Valle Lanapiedra.",
   "story.ch1.opening.came":
@@ -39,7 +39,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.theHum":
     "Es el Son, la canción de fondo del mundo. Todo sigue su ritmo.",
   "story.ch1.planA.ourNote":
-    "Siete regiones, siete notas. La nuestra es la primera: DO.",
+    "Siete regiones, siete notas, siete Guardianes. Nuestra nota es la primera: DO.",
   "story.ch1.planA.itNaps":
     "Sí, es la roca de hace rato. Se la pasa durmiendo.",
   "story.ch1.planA.theKeeper":
@@ -58,18 +58,14 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.softly":
     "Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas.",
   "story.ch1.shh.underground":
-    "Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas.",
+    "El plan\u00a0A va por abajo. Yo cavo, tú me sigues. Sin definitivas: hacen ruido.",
   "story.ch1.shh.isThatMe": "…Espera, ¿soy yo? Me veo genial.",
   "story.ch1.shh.anEcho":
     "Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón.",
   "story.ch1.shh.onlyACopy":
     "Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo.",
   "story.ch1.shh.gotLoose":
-    "El Son desafina y andan sueltos. Gánales un amistoso y se calman.",
-
-  // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2":
-    "Los Ecos son copias moradas. Sin ruido, o se cae el techo.",
+    "El Son desafina y los Ecos andan sueltos. Gánales un amistoso y se calman.",
 
   // After stage 2.
   "story.ch1.planB.title": "Plan B",
@@ -124,7 +120,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.coach.title": "Sobre los Ecos",
   "story.ch1.coach.notMonsters": "¿Los Ecos? No son monstruos.",
   "story.ch1.coach.spire":
-    "Cada amistoso hace sonar La Spire, esa torre. Y a veces el sonido no se apaga.",
+    "Cada amistoso hace sonar la Spire, esa torre. Y a veces el sonido no se apaga.",
   "story.ch1.coach.stillGoing":
     "Eso es un Eco: un amistoso tan bueno que todavía sigue sonando.",
 
@@ -134,7 +130,7 @@ const lines: Lines<typeof storyC1> = {
     "El Eco de Wombolder tiene el título del campamento. Nunca ha perdido.",
   "story.ch1.rump.charm": "Esa cosa tiene mi trasero, pero nada de mi encanto.",
   "story.ch1.rump.beatMe": "Vamos, gáname. …A mi otro yo, digo.",
-  "story.ch1.rumpWon.title": "Hay nuevo título",
+  "story.ch1.rumpWon.title": "Cambio de trono",
   "story.ch1.rump.newChampion":
     "¡El título cambia de manos! ¿Unas palabras para el Eco?",
   "story.ch1.rump.nearlyWon": "Peleó como yo. Por eso casi gana.",
@@ -229,7 +225,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.downAgain":
     "Esa noche, Acorn volvió a tararearle al pozo.",
   "story.ch1.oneNight.hummedBack": "Esta vez, el pozo respondió tarareando.",
-  "story.ch1.oneNight.next": "Capítulo 2 · Marea baja · Muy pronto",
   "story.ch1.goodbye.notOnlyOurs":
     "Aquí caen rocas y del pozo sale agua de mar. No es solo nuestra nota.",
   "story.ch1.goodbye.staying":
@@ -255,12 +250,13 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuff se sienta.",
   "story.line.terradonBlocks": "Terradon: Mm. Déjamelo a mí.",
   "story.line.wombolderRams": "Wombolder: ¡Ese pilar es mío!",
-
   // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1":
     "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder te está saludando. Así saluda.",
+  "story.why.c1-t2":
+    "Los Ecos son copias moradas. Sin ruido, o se cae el techo.",
   "story.why.c1-t3":
     "Saca a los Ecos de los hoyos de Pangrove y trepa a la columna.",
   "story.why.c1-t4": "Muéstrale a Coach Cocoa que sabes pelear en equipo.",
@@ -268,7 +264,8 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t5": "Cruza el cañón con Pangrove. Cuidado con las rocas.",
   "story.why.c1-t7":
     "Defiende el círculo hasta que el pilar cante. Aquí se toca así.",
-  "story.why.c1-t8": "Entra al círculo y ayuda a sostener la montaña.",
+  "story.why.c1-t8":
+    "Cragmuff está ahí adentro, sin compañía. Ve a ver cómo está.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "Haz que Cragmuff choque con los pilares. Cuando deje de pelear, entra al círculo.",

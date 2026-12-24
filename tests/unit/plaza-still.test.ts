@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import {
+  cheerWearer,
+  drawWornBehind,
+  drawWornFront,
+  greetWearer,
+  type Wearer,
+} from "../../apps/client/src/plaza/plaza-cosmetics";
+import { recorder } from "./fx-recorder";
+
+/**
+ * Reduce motion on the Plaza: a skin's effects, entrances and victories used
+ * to be missing. Now each is a still picture, and an entrance or a victory
+ * fades in and out (plaza/plaza-still.ts).
+ */
+const wearer = (extra: Partial<Wearer>): Wearer => ({
+  x: 500,
+  y: 600,
+  z: 0,
+  character: "voltkit",
+  ...extra,
+});
+/** What one frame paints, and the strength the canvas was set to. */
+function frame(b: Wearer, now: number, low = false) {
+  const r = recorder();
+  const strengths: number[] = [];
+  const ctx = new Proxy(r.ctx, {
+    set(target, key, v) {
+      if (key === "globalAlpha") strengths.push(v as number);
+      return Reflect.set(target, key, v);
+    },
+    get: (target, key) =>
+      key === "globalAlpha" ? 1 : Reflect.get(target, key),
+  });
+  const o = { now, reduced: true, low, full: true };
+  drawWornBehind(ctx, b, o);
+  drawWornFront(ctx, b, o);
+  return { calls: r.calls, strength: Math.max(0, ...strengths) };
+}
+const frames = (b: Wearer, ms: number) =>
+  Array.from({ length: Math.ceil(ms / 16) }, (_, i) => frame(b, 1000 + i * 16));
+
+describe("Plaza with Reduce motion", () => {
+  it("shows a skin's effects, the same every frame", () => {
+    for (const skin of [
+      { skin: "voltkit-goldmend", stage: 3 },
+      { skin: "voltkit-stormcrown", stage: 1 },
+    ]) {
+      const all = frames(wearer({ skin }), 400);
+      expect(all[0].calls.length, skin.skin).toBeGreaterThan(0);
+      expect(all.at(-1)!.calls, skin.skin).toEqual(all[0].calls);
+    }
+  });
+
+  it.each(["entrance", "victory"] as const)(
+    "an %s fades in, holds and fades out",
+    (slot) => {
+      const b = wearer({
+        entrance: "galaxy-entrance",
+        victory: "meteor-finale",
+      });
+      if (slot === "entrance") greetWearer(b);
+      else cheerWearer(b, 1000);
+      const strength = frames(b, 4000).map((f) => f.strength);
+      expect(Math.max(...strength)).toBe(1);
+      expect(strength[0]).toBeLessThan(0.1);
+      expect(strength.at(-1)).toBe(0);
+      for (let i = 1; i < strength.length; i++)
+        expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
+    },
+  );
+});

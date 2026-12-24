@@ -20,6 +20,7 @@ const lines: Lines<typeof story> = {
   "story.title.ally": "아군",
   "story.escort.mortar": "절구",
   "story.echo.name": "{name} 에코",
+  "story.rule.noUltimate": "이 스테이지는 궁극기 금지.",
   "story.keeper.count": "페이즈 진행도",
   "story.hud.wave.one": "{wave}/{waves}웨이브 · 에코 {n}",
   "story.hud.wave.other": "{wave}/{waves}웨이브 · 에코 {n}",
@@ -31,7 +32,6 @@ const lines: Lines<typeof story> = {
     "에코 한 무리: 캐릭터의 복제본이라 스킬도 전부 써요. 모두 돌려보내요.",
   "story.brief.waves.other":
     "에코 {n}웨이브: 캐릭터의 복제본이라 스킬도 전부 써요. 모두 돌려보내요.",
-  "story.rule.noUltimate": "이 스테이지는 궁극기 금지.",
   "story.rule.turbo": "스킬이 두 배 빨리 돌아와요.",
   "story.rule.glass": "모든 공격이 50% 더 아파요.",
   "story.rule.orbs": "오브가 두 배 자주 나와요.",
@@ -81,6 +81,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardHits.other": "필드 함정에 {n}번 넘게 안 맞기",
   "story.goal.hazardNone": "필드 함정에 한 번도 안 맞기",
   "story.goal.hazardOnEnemy": "필드 함정으로 적 {n}회 맞히기",
+  "story.goal.dodgeBorrowed": "대장이 빌려 쓰는 기술에 한 번도 안 맞기",
   "story.goal.pillars.grumblecrag": "Cragmuff의 돌진을 기둥으로 {n}번 유도하기",
   "story.goal.pillars.tidewyrm": "Tidelotl을 섬에 {n}번 좌초시키기",
   "story.goal.pillars.gloomshade": "랜턴 직접 {n}번 다시 켜기",
@@ -118,7 +119,6 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "서로 다른 속성으로 {n}라운드 승리",
   "story.goal.escortAbove.mortar": "절구 체력을 끝까지 {pct}% 넘게 지키기",
   "story.goal.escortAbove.fawnfare": "그 아이 체력을 끝까지 {pct}% 넘게 지키기",
-  "story.goal.dodgeBorrowed": "대장이 빌려 쓰는 기술에 한 번도 안 맞기",
   "story.goal.championOf": "{names}(으)로 승리",
 };
 export default lines;

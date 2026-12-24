@@ -20,6 +20,7 @@ const lines: Lines<typeof story> = {
   "story.title.ally": "盟友",
   "story.escort.mortar": "石臼",
   "story.echo.name": "{name}的回响",
+  "story.rule.noUltimate": "本关不能用大招。",
   "story.keeper.count": "阶段进度",
   "story.hud.wave.one": "第 {wave}/{waves} 波 · {n} 个回响",
   "story.hud.wave.other": "第 {wave}/{waves} 波 · {n} 个回响",
@@ -31,7 +32,6 @@ const lines: Lines<typeof story> = {
     "一波回响：英雄的紫色残影，技能一个不少。把它们全请走。",
   "story.brief.waves.other":
     "{n} 波回响：英雄的紫色残影，技能一个不少。把它们全请走。",
-  "story.rule.noUltimate": "本关不能用大招。",
   "story.rule.turbo": "技能恢复速度翻倍。",
   "story.rule.glass": "每一击伤害都多 50%。",
   "story.rule.orbs": "能量球出现得多一倍。",
@@ -80,6 +80,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardHits.other": "最多被场地陷阱击中 {n} 次",
   "story.goal.hazardNone": "一次都不被场地陷阱击中",
   "story.goal.hazardOnEnemy": "让对手被场地陷阱击中 ×{n}",
+  "story.goal.dodgeBorrowed": "不被回响队长借来的招式击中",
   "story.goal.pillars.grumblecrag": "引 Cragmuff 冲锋撞上 {n} 根石柱",
   "story.goal.pillars.tidewyrm": "让 Tidelotl 搁浅在岛上 ×{n}",
   "story.goal.pillars.gloomshade": "亲手重新点亮灯笼 ×{n}",
@@ -114,7 +115,6 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "用 {n} 种不同元素的英雄各赢一局",
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
   "story.goal.escortAbove.fawnfare": "让它的血量始终高于 {pct}%",
-  "story.goal.dodgeBorrowed": "不被回响队长借来的招式击中",
   "story.goal.championOf": "用{names}获胜",
 };
 export default lines;

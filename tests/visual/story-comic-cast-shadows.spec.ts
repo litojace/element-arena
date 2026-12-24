@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { CHARACTERS } from "@arena/shared";
 import type {
   Comic,
@@ -133,3 +133,79 @@ for (const [place, on] of Object.entries(PLACES))
     expect(narrow).toEqual([]);
     await context.close();
   });
+
+/** Every champion, a page each, in the poses its sparks fly in. */
+const SPARKING: Pick<ComicActor, "pose" | "facing">[] = [
+  { pose: "idle", facing: "down" },
+  { pose: "idle", facing: "left" },
+  { pose: "sit", facing: "left" },
+  { pose: "hurt", facing: "left" },
+];
+const sparking = (): Comic => {
+  const comic = lineUp(CHAMPIONS, undefined);
+  for (const page of comic.pages)
+    page.panels[0].actors = SPARKING.map((pose, i) => ({
+      ...page.panels[0].actors[0],
+      ...pose,
+      spot: { x: 14 + 24 * i, bottom: 14, height: 48 },
+    }));
+  return comic;
+};
+
+/** Where every champion's shadows lie with luck `before` pins: each one's
+ *  place and size come from its measured body (figure-shade.ts). */
+async function shadowsWith(browser: Browser, before: () => void) {
+  const { page, context } = await openComic(browser, sparking(), "en", PHONE, {
+    before,
+  });
+  const out: string[] = [];
+  for (const { id } of CHAMPIONS) {
+    await showWholePage(page);
+    const shades = page.locator(".sc-page.is-current .sc-shade");
+    await expect(shades, `${id}, painted`).toHaveCount(SPARKING.length);
+    // (Not how high it floats just then: its scale and opacity.)
+    const styles = await shades.evaluateAll((all) =>
+      (all as HTMLElement[]).map(({ style }) =>
+        [
+          "left",
+          "bottom",
+          "height",
+          "--aside",
+          "--down",
+          "--cast-size",
+          "--cast",
+        ]
+          .map((name) => `${name} ${style.getPropertyValue(name)}`)
+          .join("; "),
+      ),
+    );
+    out.push(
+      ...styles.map((s, i) => {
+        const { pose, facing } = SPARKING[i];
+        return `${id}, ${pose} ${facing}: ${s}`;
+      }),
+    );
+    await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+  }
+  await context.close();
+  return out;
+}
+
+// Voltkit, 23 Dec: a random spark that touched its tail counted as its body,
+// and it stood small and 3 to 5 px off its shadow until the comic closed.
+test("a champion is as big and stands as firm whatever sparks fly off it", async ({
+  browser,
+}) => {
+  test.setTimeout(400_000);
+  const none = await shadowsWith(browser, () => {
+    const luck = [0.9, 0.5, 0.99];
+    let i = 0;
+    Math.random = () => luck[i++ % luck.length];
+  });
+  const many = await shadowsWith(browser, () => {
+    const luck = [0.01, 0.9, 0.5];
+    let i = 0;
+    Math.random = () => luck[i++ % luck.length];
+  });
+  expect(many).toEqual(none);
+});

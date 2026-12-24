@@ -180,6 +180,15 @@
   gap: 8px 14px;
   margin: 0;
 }
+/* A title has a line of its own; the pictures stay together, under it. */
+:root[data-ui="poster"] .story-sheet .story-pay-title {
+  flex-basis: 100%;
+}
+:root[data-ui="poster"] .story-sheet .story-pay-items {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px 14px;
+}
 :root[data-ui="poster"] .story-sheet .story-xp {
   color: var(--tx-time);
   font-weight: 800;
