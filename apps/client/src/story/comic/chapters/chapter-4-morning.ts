@@ -437,7 +437,7 @@ const smelledMochi: ComicPanel = {
   sounds: [
     {
       text: "bonk",
-      x: 45,
+      x: 48.5,
       bottom: 40,
       tilt: -8,
       size: "soft",
