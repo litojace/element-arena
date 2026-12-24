@@ -17,6 +17,7 @@
  * are in the game: a row never names a reward an app can't give.
  */
 import { STORY_FRAMES } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 import { inEncore } from "./in-encore.js";
@@ -222,7 +223,13 @@ export const CHAPTER_4: StoryChapter = {
   ],
   // A chest every 6 of the 24 stars, as every chapter's (c1.ts).
   chests: [
-    { stars: 6, reward: { coins: 60 } },
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c4").item, since: SINCE }],
+      },
+    },
     {
       stars: 12,
       reward: { coins: 100, items: [{ id: STORY_FRAMES.c4.id, since: SINCE }] },
