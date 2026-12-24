@@ -14,19 +14,32 @@ import { expect, it } from "vitest";
  * fine.
  */
 const SRC = join(__dirname, "../../apps/client/src");
-const FILES = readdirSync(SRC).filter(
-  (f) =>
-    /^skill-fx-.*\.ts$/.test(f) ||
-    f === "fx-physics.ts" ||
-    // the bosses' attack effects keep to the same rule
-    /-attack-fx\.ts$/.test(f),
-);
+const FILES = [
+  ...readdirSync(SRC).filter(
+    (f) =>
+      /^skill-fx-.*\.ts$/.test(f) ||
+      f === "fx-physics.ts" ||
+      // the bosses' attack effects keep to the same rule
+      /-attack-fx\.ts$/.test(f),
+  ),
+  // the ultimates redrawn as scenes of their own, a file each
+  ...readdirSync(join(SRC, "ultimate-fx")).map((f) => `ultimate-fx/${f}`),
+  // the pieces skills and ultimates share
+  ...readdirSync(join(SRC, "fx-bits")).map((f) => `fx-bits/${f}`),
+  // the basics and skills redrawn, a folder for each champion
+  ...readdirSync(join(SRC, "skill-fx"), { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith(".ts"))
+    .map((f) => `skill-fx/${f}`),
+];
 const OWN_OBJECTS =
   /\.add\.(graphics|image|sprite|text|circle|rectangle|ellipse|particles|container|line|polygon|arc|star|triangle|zone)\s*\(|new\s+Phaser\./;
 
 it("finds the skill effect files", () => {
   expect(FILES.length).toBeGreaterThanOrEqual(11);
   expect(FILES).toContain("prismell-attack-fx.ts");
+  expect(FILES).toContain("ultimate-fx/radiant-flare.ts");
+  expect(FILES).toContain("fx-bits/light.ts");
+  expect(FILES).toContain("skill-fx/voltkit/index.ts");
 });
 
 it("draws skill effects through the effects engine, not with their own scene objects", () => {

@@ -6,7 +6,7 @@ import numpy as np
 from skill_sheet import Sheet, even, loop, tone
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
-from .recordings import BREAKING, BUZZ, ELECTRICITY, POPS, SPARKS, SWISHES, WOOD_METAL
+from .recordings import BREAKING, BUZZ, ELECTRICITY, POPS, SFX, SPARKS, SWISHES, WOOD_METAL
 
 HIGH, LOW = 880.0, 659.3
 
@@ -90,6 +90,9 @@ def make(cut):
         (tone(760, 130, 0.22, 0.002, 0.2, "square"), 0, 0.5),
         (fade(speed(zaps, 0.8), 0, 0.15), 0.02, 0.5),
         (buzz(HIGH, 0.1), 0.02, 0.2),
+        # The two clips are thrown wide, and land.
+        (speed(clank, 1.8), 0.26, 1.5),
+        (speed(clank, 2.1), 0.31, 1.1),
     ))
 
     # A hook of current is thrown.
@@ -144,11 +147,18 @@ def make(cut):
             (zhoop(620 * rate, 190 * rate, 0.24), 0, 0.7),
             (speed(sheet_metal, 1.1 * rate), 0.02, 0.45),
         ))
-    # The power goes.
+    # The power goes: the scrap lets go and lands together 0.25 s later, with
+    # one small hop, and the magnet sinks into the floor.
+    nuts = [cut.load(BREAKING + f"bfh1_metal_falling_0{i}.ogg", 0.01) for i in (2, 4, 3)]
+    sinking = fade(lowpass(speed(cut.load(SFX + "door_02.ogg", 0.5, 0.77), 0.8), 2200), 0.06, 0.12)
     down = cut.load(ELECTRICITY + "powerdown.wav", 0.35, 1.5)
     sheet.once("magnet-off", mix(
         (fade(lowpass(speed(down, 1.4), 4000), 0.02, 0.4), 0, 0.5),
         (tone(330, 90, 0.6, 0.01, 0.55, "reed"), 0, 0.5),
-        (speed(clank, 0.8), 0.32, 0.3),
+        (speed(nuts[0], 1.15)[: int(0.5 * SR)], 0.24, 0.75),
+        (nuts[1], 0.27, 0.45),
+        (speed(nuts[2], 1.1), 0.38, 0.3),
+        (sinking, 0.33, 0.35),
+        (speed(clank, 0.8), 0.6, 0.15),
     ))
     return sheet

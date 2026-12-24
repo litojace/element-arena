@@ -1,5 +1,8 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
+import type { Part } from "./animation/assets";
+import type { PartViews } from "./animation/part-point";
+import type { Facing } from "./animation/controller";
 /**
  * Per-fighter effect kits. Each element module fills in the moves it draws;
  * skill-effects.ts looks a move up here first and falls back to its classic
@@ -9,8 +12,71 @@ import type { Ability, Projectile, Zone } from "@arena/shared";
 export type G = Phaser.GameObjects.Graphics;
 /** Run `draw(k)` every frame for `ms`, with k going 0 → 1. */
 export type Shot = (ms: number, draw: (k: number) => void) => void;
+/**
+ * Calls `draw(k)` now and on every frame after for `ms`, with k going 0 → 1,
+ * then `done`. A tween's first frame only starts it (Phaser calls `onStart`,
+ * not `onUpdate`), and the engine wipes its layers each frame, so that frame
+ * is drawn here too: without it every effect blinks off for a frame.
+ *
+ * Begun from inside another tween (what an effect leaves when it ends), its
+ * own tween starts in this very frame, and that draws it: drawing it now as
+ * well would show it twice as dark for one frame.
+ */
+export function drawEachFrame(
+  scene: Phaser.Scene,
+  ms: number,
+  draw: (k: number) => void,
+  done: () => void = () => undefined,
+) {
+  if (scene.tweens.processing !== true) draw(0);
+  scene.tweens.addCounter({
+    from: 0,
+    to: 1,
+    duration: ms,
+    onStart: () => draw(0),
+    onUpdate: (tween) => draw(tween.getValue() ?? 1),
+    onComplete: done,
+  });
+}
+/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
+export const shotOn =
+  (scene: Phaser.Scene): Shot =>
+  (ms, draw) =>
+    drawEachFrame(scene, ms, draw);
+type Point = { x: number; y: number };
+/** Where a fighter is drawn now, and which way its art faces (once drawn). */
+export interface Drawn extends Point {
+  looks?: Facing;
+}
+/** Where a landmark of a fighter's art is drawn now (FighterRig.partPoint). */
+export type PartPoint = (
+  id: string,
+  part: Part,
+  ax: number,
+  ay: number,
+  views?: PartViews,
+) => Point | undefined;
 /** Where a caster is drawn right now (smoothed, and predicted for your own fighter). */
-export type Follow = () => { x: number; y: number } | undefined;
+export interface Follow {
+  (): Point | undefined;
+  /** Whom it follows: what a drawing held over frames is kept under. */
+  id?: string;
+  /**
+   * Where a landmark of its art is drawn now: (ax, ay) on the front art's
+   * 200×190 canvas, turned and posed with it. An effect that leaves a paw or
+   * a tail starts here, never at a guessed offset. Undefined while the art
+   * loads: fall back to the body. Read it through fx-bits/landmarks.ts, which
+   * also knows where it is from the side and the back.
+   */
+  part?: (
+    part: Part,
+    ax: number,
+    ay: number,
+    views?: PartViews,
+  ) => Point | undefined;
+  /** Which way its art faces now: a caster may turn while its move plays. */
+  looks?: () => Facing | undefined;
+}
 export interface FxKit {
   projectile?: Record<string, (g: G, pr: Projectile, now: number) => void>;
   zone?: Record<string, (g: G, z: Zone, progress: number, now: number) => void>;
@@ -27,6 +93,7 @@ export interface FxKit {
       color: number,
       k: number,
       now: number,
+      at?: Follow,
     ) => void
   >;
   channel?: Record<
@@ -39,6 +106,7 @@ export interface FxKit {
       angle: number,
       color: number,
       now: number,
+      at?: Follow,
     ) => void
   >;
   cast?: Record<
@@ -64,6 +132,8 @@ export interface FxKit {
       y: number,
       color: number,
       shot: Shot,
+      /** Where the caster is drawn now, for a landing of its own (a blink). */
+      at?: Follow,
     ) => void
   >;
   beam?: Record<
@@ -77,6 +147,8 @@ export interface FxKit {
       ty: number,
       color: number,
       shot: Shot,
+      /** Where the caster is drawn now. */
+      at?: Follow,
     ) => void
   >;
   /** Keyed by lower-case element name. */
@@ -113,6 +185,19 @@ export const hash = (n: number) => {
   return x - Math.floor(x);
 };
 export const TAU = Math.PI * 2;
+/**
+ * How far through its life a zone is (0 → 1), from what the server sent: the
+ * drawn progress is measured against the ability's duration, which a zone's
+ * own life (until − born) may not match (Thunderstorm's bolts).
+ */
+export function lifeOf(z: Zone, progress: number) {
+  const life = Math.max(
+    0.01,
+    z.until - (z.born ?? z.until - z.ability.duration),
+  );
+  const left = Math.max(0, (1 - progress) * z.ability.duration);
+  return Math.max(0, Math.min(1, 1 - left / life));
+}
 /**
  * A height in the sky over ground `y` that stays on screen: `high` px up,
  * but no higher than below the top of the view's HUD row (84 CSS px: the

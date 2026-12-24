@@ -35,17 +35,20 @@ export class PerfOverlay {
     level: string,
     density: number,
     fx: FxFrameStats,
+    /** Counts the shapes drawn: asked only when the text is written. */
+    countPoints: () => number,
   ) {
     if (now < this.next) return;
     this.next = now + 500;
     // Short labels: fps, slowest frames (p95), stutter share; level and
-    // density; glows (screens covered, budget shrink), smoke, particles.
+    // density; glows (screens covered, budget shrink), smoke, particles,
+    // and the points of the shapes drawn.
     const text =
       `${Math.round(recent.fps)} fps p95 ${Math.round(recent.frameP95)}ms ` +
       `stut ${Math.round(recent.jank * 100)}%\n` +
       `${level} ${density}× gl ${fx.glows}/${fx.glowCover.toFixed(1)}` +
       `${fx.shrink < 1 ? `×${fx.shrink.toFixed(2)}` : ""} ` +
-      `sm ${fx.softs} pt ${fx.particles}`;
+      `sm ${fx.softs} pt ${fx.particles} sh ${countPoints()}`;
     if (this.el.textContent !== text) this.el.textContent = text;
   }
   remove() {

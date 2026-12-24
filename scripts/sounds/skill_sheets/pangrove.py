@@ -55,6 +55,14 @@ def make(cut):
         ),
     ))
 
+    # A plate rustles down and sticks in the floor at 0.09 s: a dry knock.
+    for i, (chip, take, start, rate) in enumerate(((0, "09", 0.05, 1.5), (1, "10", 0.09, 1.7), (2, "17", 0.1, 1.35))):
+        sheet.once(f"plate-stick-{i + 1}", mix(
+            (fade(speed(chips[chip], rate), 0, 0.12), 0.08, 0.6),
+            (fade(speed(chips[(chip + 1) % 3], 1.15 * rate), 0, 0.1), 0.125, 0.35),
+            (fade(leaves(take, start, start + 0.2), 0.005, 0.1), 0, 0.6),
+        ))
+
     # Nose first into the dirt.
     sheet.once("tunnel-dive", mix(
         (cut.load(SPELLS + "stones_01.ogg"), 0, 0.5),

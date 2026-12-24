@@ -10,6 +10,7 @@ import {
   PROFILE_FACE_PARTS,
   REAR_ARMS_MIRRORED,
 } from "../creature-profile";
+import { seenPoint, type PartViews } from "./part-point";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
 import type { SceneLayers } from "../stage-scene/scene-canvas";
@@ -93,6 +94,7 @@ import {
   type FxShape,
 } from "../skins/skin-fx";
 import { approach, eased } from "./presence-fade";
+import { drawTunnelMound } from "./tunnel-mound";
 import { StillMoment, type MomentAsked } from "./still-moment";
 import { stillPiece } from "../skins/still-piece";
 import { restOffFace, runUp, stillHold } from "../skins/still-skin";
@@ -1541,6 +1543,35 @@ export class FighterRig {
   private groundPointY(y: number) {
     return y + (FEET + this.drop) * this.baseX;
   }
+  /** A point in rig pixels on a part, where that part is posed now. */
+  private screenPoint(part: Part, p: { x: number; y: number }) {
+    const asset = this.layer(this.dir, part)!;
+    const image = this.images.get(part)!;
+    const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
+      dy = ((p.y - asset.y) * image.scaleY) / 0.5;
+    const cos = Math.cos(image.rotation),
+      sin = Math.sin(image.rotation);
+    return {
+      x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
+      y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
+    };
+  }
+  /** A landmark of the front art (200×190 canvas), as it faces and stands now. */
+  private artPoint(part: Part, ax: number, ay: number) {
+    if (this.dir !== "down")
+      [ax, ay] = profileEmissionPoint(this.character, this.dir, part, ax, ay);
+    return this.screenPoint(part, rigPoint(part, ax, ay));
+  }
+  /**
+   * Where a landmark of the champion's art is drawn right now, for effects
+   * that leave a paw, a tail or a crest (skill-fx/). Undefined for a part
+   * this champion doesn't have.
+   */
+  partPoint(part: Part, ax: number, ay: number, views?: PartViews) {
+    if (!this.images.has(part) || !this.layer(this.dir, part)) return undefined;
+    const [x, y] = seenPoint(this.character, this.dir, part, [ax, ay], views);
+    return this.screenPoint(part, rigPoint(part, x, y));
+  }
   /** A burst of bouncing pebbles from the top of the victory rock pile,
    * which stands on the ground at `ground`. */
   private pebbles(x: number, ground: number, count: number) {
@@ -1666,12 +1697,7 @@ export class FighterRig {
     }
   }
 
-  /**
-   * Pangrove underground (Tunnel): a mound of churned soil on the ground,
-   * leaf-plate tips poking out of its crest, with clods turning over as it
-   * moves toward `heading`. Everyone sees it: it is how the opponent knows
-   * where Pangrove is.
-   */
+  /** Pangrove underground (Tunnel), at its feet (tunnel-mound.ts). */
   private drawMound(
     mound: { churn: number; heading: number },
     x: number,
@@ -1679,55 +1705,13 @@ export class FighterRig {
     alpha: number,
     reduced: boolean,
   ) {
-    const g = this.effects,
-      R = 30 * (this.baseX / 0.7),
-      cx = x,
-      cy = y + FEET * this.baseY - R * 0.35,
-      churn = reduced ? 0 : mound.churn;
-    // A soft shadow, then the mound itself (lit from above).
-    g.fillStyle(0x000000, 0.22 * alpha).fillEllipse(
-      cx,
-      cy + R * 0.3,
-      R * 2.5,
-      R * 0.9,
+    const r = 30 * (this.baseX / 0.7);
+    drawTunnelMound(
+      this.effects,
+      reduced ? { ...mound, churn: 0 } : mound,
+      { x, y: y + FEET * this.baseY - r * 0.35, r },
+      alpha,
     );
-    g.fillStyle(0x3d2814, alpha).fillEllipse(cx, cy, R * 2.3, R * 1.15);
-    g.fillStyle(0x7a5532, alpha).fillEllipse(cx, cy - R * 0.12, R * 2, R * 0.9);
-    g.fillStyle(0xa57a4a, alpha).fillEllipse(
-      cx - R * 0.2,
-      cy - R * 0.3,
-      R * 1.1,
-      R * 0.4,
-    );
-    // Clods turning over as it digs along.
-    for (let i = 0; i < 6; i++) {
-      const t = churn + (i * Math.PI * 2) / 6,
-        px = cx + Math.cos(t) * R * 0.75,
-        py = cy - R * 0.1 + Math.sin(t) * R * 0.28;
-      if (Math.sin(t) < -0.2) continue;
-      g.fillStyle(i % 2 ? 0x5a3b1e : 0x8c6338, alpha).fillCircle(
-        px,
-        py,
-        R * 0.13,
-      );
-    }
-    // Leaf-plate tips along the crest: the only part of Pangrove that shows.
-    const hx = Math.cos(mound.heading);
-    for (const k of [-0.45, 0, 0.45]) {
-      const px = cx + k * R * 0.9,
-        py = cy - R * 0.45 - (k === 0 ? 4 : 0),
-        lean = hx * 0.3,
-        w = R * 0.2,
-        h = R * 0.42;
-      g.fillStyle(k === 0 ? 0xc7e88a : 0x7fcf6a, alpha).fillTriangle(
-        px - w,
-        py + h * 0.4,
-        px + w,
-        py + h * 0.4,
-        px + lean * h,
-        py - h * 0.6,
-      );
-    }
   }
   private drawEffects(
     pose: AnimationPose,
@@ -1755,23 +1739,10 @@ export class FighterRig {
       ? hexToNumber(paletteFor(this.character, pose.skin).glow)
       : undefined;
     const sc = this.baseX;
-    const screenPoint = (part: Part, p: { x: number; y: number }) => {
-      const asset = this.layer(dir, part)!;
-      const image = this.images.get(part)!;
-      const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
-        dy = ((p.y - asset.y) * image.scaleY) / 0.5;
-      const cos = Math.cos(image.rotation),
-        sin = Math.sin(image.rotation);
-      return {
-        x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
-        y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
-      };
-    };
-    const at = (part: Part, ax: number, ay: number) => {
-      if (dir !== "down")
-        [ax, ay] = profileEmissionPoint(this.character, dir, part, ax, ay);
-      return screenPoint(part, rigPoint(part, ax, ay));
-    };
+    const screenPoint = (part: Part, p: { x: number; y: number }) =>
+      this.screenPoint(part, p);
+    const at = (part: Part, ax: number, ay: number) =>
+      this.artPoint(part, ax, ay);
     const mount = (part: Part, ax: number, ay: number) => {
       if (
         (dir === "left" || dir === "right") &&
@@ -2073,7 +2044,9 @@ export class FighterRig {
     if (!this.still) this.drawUltReady(pose, state, x, ground, now, dt, false);
     // ---- Cast glyph: the element sigil where the move leaves. It eases in
     // over about 80 ms and out over 120 ms (keeping its size as it goes).
-    const casting = attack || !!pose.charging;
+    // Not while the hand it is in is out of sight (a shell, a tunnel).
+    const tucked = !!pose.shell || !!pose.mound,
+      casting = !tucked && (attack || !!pose.charging);
     if (casting) this.castRadius = skill === 3 ? 12 : skill === 1 ? 9 : 6;
     this.castLit = approach(this.castLit, casting, dt * 1000, 80, 120);
     const redesign = redesignOf(this.character);

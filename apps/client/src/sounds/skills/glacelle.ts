@@ -32,5 +32,6 @@ export const GLACELLE_SHEET = {
     "white-sting-2": { at: 16.1266, length: 0.2722, db: -13.6 },
     "white-sting-3": { at: 16.4888, length: 0.2859, db: -13.8 },
     "white-settle": { at: 16.8647, length: 0.8986, db: -6.7 },
+    "white-freeze": { at: 17.8533, length: 0.4107, db: -12.0 },
   },
 } satisfies SoundSheet;

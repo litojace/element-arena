@@ -1,0 +1,276 @@
+import { BandShape } from "../graphics-list/band-shape";
+import type { G } from "../fx-kits";
+import { smoothstep } from "../animation/fade-curves";
+import { FIRE } from "./flames";
+
+/**
+ * The drake of fire that winds up round Sunfire Pillar as it lands: a long
+ * scaled body with a lit back, a gold belly and flames for a mane, seen
+ * behind the column on one half of each turn and before it on the other.
+ */
+export interface DrakePath {
+  x: number;
+  foot: number;
+  top: number;
+  /** How far from the column's middle it winds. */
+  round: number;
+  turns: number;
+  /** Which way round it starts (radians; 0 is the right side). */
+  start: number;
+}
+const TAU = Math.PI * 2;
+/** Its length, as a share of the whole climb. */
+const LONG = 0.62;
+const JOINTS = 46;
+/** The most a length may turn (radians) before it is drawn as several. */
+const BEND = 0.25;
+
+interface Joint {
+  x: number;
+  y: number;
+  /** Above 0 in front of the column. */
+  front: number;
+  half: number;
+  /** Its way along the climb. */
+  nx: number;
+  ny: number;
+}
+
+function along(path: DrakePath, k: number) {
+  const a = path.start + k * path.turns * TAU;
+  return {
+    x: path.x + Math.cos(a) * path.round,
+    // Seen a little from above: the near half of each turn hangs lower.
+    y: path.foot - (path.foot - path.top) * k + Math.sin(a) * path.round * 0.34,
+    front: Math.sin(a),
+  };
+}
+
+function joints(path: DrakePath, head: number): Joint[] {
+  const all: Joint[] = [];
+  for (let i = 0; i <= JOINTS; i++) {
+    const back = i / JOINTS,
+      k = head - back * LONG;
+    if (k < 0) break;
+    const p = along(path, k),
+      q = along(path, k - 0.004),
+      l = Math.hypot(p.x - q.x, p.y - q.y) || 1;
+    all.push({
+      ...p,
+      nx: (p.x - q.x) / l,
+      ny: (p.y - q.y) / l,
+      // A neck, a body, a tail drawn out to a point.
+      half:
+        13 * (0.72 + 0.28 * smoothstep(0, 0.16, back)) * (1 - back) ** 0.72 +
+        1 -
+        back,
+    });
+  }
+  return all;
+}
+
+/**
+ * The way from a to b, in as many joints as its bend asks for, b the last:
+ * where it folds back at the column's side its edge and stripes sweep round
+ * the turn.
+ */
+function swept(a: Joint, b: Joint): Joint[] {
+  const way = Math.atan2(a.ny, a.nx),
+    turn = Math.atan2(a.nx * b.ny - a.ny * b.nx, a.nx * b.nx + a.ny * b.ny),
+    n = Math.max(1, Math.ceil(Math.abs(turn) / BEND)),
+    mix = (from: number, to: number, k: number) => from + (to - from) * k,
+    at = (i: number): Joint => {
+      if (i === n) return b;
+      const k = i / n;
+      return {
+        x: mix(a.x, b.x, k),
+        y: mix(a.y, b.y, k),
+        front: mix(a.front, b.front, k),
+        half: mix(a.half, b.half, k),
+        nx: Math.cos(way + turn * k),
+        ny: Math.sin(way + turn * k),
+      };
+    };
+  return Array.from({ length: n }, (_, i) => at(i + 1));
+}
+
+const stripe = new BandShape();
+
+/** One half of it: what is behind the column, or what is before it. */
+export function fireDrake(
+  g: G,
+  path: DrakePath,
+  /** How far up its head is: 0 the floor, 1 the sky. */
+  head: number,
+  half: "behind" | "before",
+  size: number,
+  alpha: number,
+) {
+  if (alpha <= 0 || head <= 0) return;
+  const all = joints(path, head),
+    mine = (j: Joint) => (half === "before" ? j.front > -0.12 : j.front <= 0),
+    // A length that crosses from one half to the other is drawn in both, or
+    // its body would be cut through there.
+    lies = (a: Joint, b: Joint) =>
+      half === "before"
+        ? Math.max(a.front, b.front) > 0
+        : Math.min(a.front, b.front) <= 0,
+    side = (j: Joint, out: number) => ({
+      x: j.x - j.ny * out * size,
+      y: j.y + j.nx * out * size,
+    });
+  // Each piece of it that shows in this half, end to end.
+  const pieces: Joint[][] = [];
+  for (let i = 1, going = false; i < all.length; i++) {
+    const a = all[i - 1],
+      b = all[i];
+    if (!lies(a, b)) {
+      going = false;
+      continue;
+    }
+    if (!going) pieces.push([a]);
+    going = true;
+    pieces[pieces.length - 1].push(...swept(a, b));
+  }
+  // It winds one way only, so one side is its back all along: the upper one
+  // in front of the column. Behind it only its dark flank shows.
+  const strip = (color: number, from: number, to: number, grow = 0) => {
+    g.fillStyle(color, alpha);
+    // The outline thins with the tail, or it would end blunt.
+    const edge = (j: Joint) => grow * Math.min(1, j.half / 3);
+    for (const piece of pieces) {
+      stripe.begin();
+      for (const j of piece) {
+        const p = side(j, j.half * from + edge(j)),
+          q = side(j, j.half * to - edge(j));
+        stripe.add(p.x, p.y, q.x, q.y);
+      }
+      stripe.fill(g);
+    }
+  };
+  // Its mane: flames along the back, swept toward the tail.
+  for (let i = all.length - 2; i > 1 && half === "before"; i -= 2) {
+    const j = all[i];
+    if (!mine(j) || j.half < 3) continue;
+    const root = side(j, j.half * 0.8),
+      fore = side(all[i - 1], j.half * 0.8),
+      rise = j.half * 1.15 * size,
+      tip = {
+        x: root.x - j.nx * rise * 1.1 - j.ny * rise,
+        y: root.y - j.ny * rise * 1.1 + j.nx * rise,
+      };
+    g.fillStyle(FIRE.ink, alpha).fillTriangle(
+      root.x - j.nx * 3,
+      root.y - j.ny * 3,
+      fore.x + j.nx * 3,
+      fore.y + j.ny * 3,
+      tip.x - j.nx * 3,
+      tip.y - j.ny * 3 - 2,
+    );
+    g.fillStyle(FIRE.gold, alpha).fillTriangle(
+      root.x,
+      root.y,
+      fore.x,
+      fore.y,
+      tip.x,
+      tip.y,
+    );
+  }
+  const flank = half === "before" ? FIRE.deep : 0xa82a14;
+  strip(FIRE.ink, 1, -1, 3);
+  strip(flank, 1, -1);
+  if (half === "before") {
+    strip(FIRE.body, 0.82, 0.1);
+    strip(FIRE.pale, -0.42, -0.94);
+    // Plates across its belly and back.
+    g.lineStyle(1.4 * size, FIRE.ink, 0.5 * alpha);
+    for (let i = 2; i < all.length; i += 2) {
+      const j = all[i];
+      if (!mine(j) || j.half < 3) continue;
+      const a = side(j, j.half),
+        b = side(j, -j.half);
+      g.lineBetween(a.x, a.y, b.x, b.y);
+    }
+  }
+  if (all.length > 2 && mine(all[0])) drakeHead(g, all[0], size, alpha);
+}
+
+/** Its head along the way it flies: jaws, a brow, swept horns, an eye. */
+function drakeHead(g: G, j: Joint, size: number, alpha: number) {
+  const s = (j.nx >= 0 ? 1 : -1) * size * 1.25,
+    // Nose along the flight, `up` always the sky's side.
+    at = (u: number, v: number) => ({
+      x: j.x + j.nx * u * size * 1.25 + j.ny * v * s,
+      y: j.y + j.ny * u * size * 1.25 - j.nx * v * s,
+    }),
+    shape = (pts: [number, number][]) => pts.map(([u, v]) => at(u, v)),
+    solid = (pts: [number, number][], color: number) => {
+      const out = shape(pts);
+      g.lineStyle(5, FIRE.ink, alpha).strokePoints(out, true, true);
+      g.fillStyle(color, alpha).fillPoints(out, true);
+    };
+  // Horns, swept back.
+  solid(
+    [
+      [2, 9],
+      [-9, 14],
+      [-25, 20],
+      [-12, 8],
+      [-3, 5],
+    ],
+    FIRE.pale,
+  );
+  // Lower jaw, open.
+  solid(
+    [
+      [-4, -7],
+      [8, -10],
+      [21, -13],
+      [14, -5],
+      [2, -2],
+    ],
+    FIRE.body,
+  );
+  // Skull and snout.
+  solid(
+    [
+      [-10, -8],
+      [-12, 3],
+      [-6, 11],
+      [4, 12],
+      [12, 7],
+      [24, 6],
+      [29, 1],
+      [25, -3],
+      [10, -3],
+      [0, -8],
+    ],
+    FIRE.deep,
+  );
+  g.fillStyle(FIRE.body, alpha).fillPoints(
+    shape([
+      [-9, 3],
+      [-5, 9],
+      [4, 10],
+      [12, 5],
+      [23, 4],
+      [10, 2],
+    ]),
+    true,
+  );
+  const eye = at(7, 4);
+  g.fillStyle(FIRE.ink, alpha).fillEllipse(
+    eye.x,
+    eye.y,
+    9 * size,
+    8 * size,
+    12,
+  );
+  g.fillStyle(FIRE.pale, alpha).fillEllipse(
+    eye.x,
+    eye.y,
+    6 * size,
+    5 * size,
+    12,
+  );
+}

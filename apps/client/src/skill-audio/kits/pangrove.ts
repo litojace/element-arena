@@ -15,9 +15,15 @@ export const PANGROVE_SOUNDS: ChampionSounds = {
     "tongue-grapple": {
       cast: { clips: ["tongue-thwip"], db: LEVEL.skill },
     },
-    // The motif, then every scale at once.
+    // The motif, then every scale at once; they stick where they land.
     "scale-shrapnel": {
       cast: { clips: ["shrapnel"], db: LEVEL.skill },
+      shots: {
+        land: {
+          clips: ["plate-stick-1", "plate-stick-2", "plate-stick-3"],
+          db: LEVEL.landing - 9,
+        },
+      },
     },
     // Nose first into the dirt; a muffled shuffle under the floor; up it
     // bursts.

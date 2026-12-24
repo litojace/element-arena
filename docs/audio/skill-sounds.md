@@ -185,7 +185,7 @@ skill. Clips are scheduled at most 6 ms after their snapshot.
 | Skill         | Sounds, seconds after the press                                                                       | Bed: starts, ends against its skill |
 | ------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | Spark Dart    | dart 0.00                                                                                             | –                                   |
-| Static Lance  | lance 0.00; lance-hit 0.13                                                                            | –                                   |
+| Static Lance  | lance 0.00; lance-hit 0.13; lance-stand 0.13 (wherever it lands)                                      | –                                   |
 | Lightning Rod | rod-plant 0.00; rod-zap 0.00, 0.50, 1.00, 1.50, 2.00, 2.50, 3.00; rod-hum (bed) 0.00; rod-out 3.03    | +12 ms, -27 ms                      |
 | Static Glide  | glide-pop 0.00; glide-air (bed) 0.00; glide-fold 1.43                                                 | +10 ms, -28 ms                      |
 | Thunderstorm  | storm-call 0.00; storm-open 0.43; storm-roll (bed) 0.43; bolt 1.00, 1.67, 2.33, 2.97; storm-away 3.03 | +15 ms, -45 ms                      |
@@ -270,13 +270,13 @@ see-through for everybody.
 
 #### Glacelle
 
-| Skill        | Sounds, seconds after the press                                                                                              | Bed: starts, ends against its skill |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Rime Shard   | shard 0.00                                                                                                                   | –                                   |
-| Black Ice    | ice-creak 0.00; ice-spread 0.17; ice-groan (bed) 0.17; ice-nip 0.53, 1.03, 1.53, 2.03; ice-break 2.20                        | +13 ms, -25 ms                      |
-| Frost Bloom  | bloom-seed 0.00; bloom-open 0.23; bloom-freeze 0.77                                                                          | –                                   |
-| Frost Breath | breath-out 0.00; breath-blow (bed) 0.00; breath-chill 0.10, 0.30, 0.50, 0.70, 0.90; breath-end 1.03                          | +7 ms, -27 ms                       |
-| Whiteout     | white-inhale 0.00; white-gust 0.37; white-howl (bed) 0.37; white-sting 0.70, 1.13, 1.60, 2.03, 2.50, 2.93; white-settle 3.00 | +13 ms, -30 ms                      |
+| Skill        | Sounds, seconds after the press                                                                                                           | Bed: starts, ends against its skill |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Rime Shard   | shard 0.00                                                                                                                                | –                                   |
+| Black Ice    | ice-creak 0.00; ice-spread 0.17; ice-groan (bed) 0.17; ice-nip 0.53, 1.03, 1.53, 2.03; ice-break 2.20                                     | +13 ms, -25 ms                      |
+| Frost Bloom  | bloom-seed 0.00; bloom-open 0.23; bloom-freeze 0.77                                                                                       | –                                   |
+| Frost Breath | breath-out 0.00; breath-blow (bed) 0.00; breath-chill 0.10, 0.30, 0.50, 0.70, 0.90; breath-end 1.03                                       | +7 ms, -27 ms                       |
+| Whiteout     | white-inhale 0.00; white-gust 0.37; white-howl (bed) 0.37; white-freeze 0.70; white-sting 1.13, 1.60, 2.03, 2.50, 2.93; white-settle 3.00 | +13 ms, -30 ms                      |
 
 In crowded rounds of Expert bots (phone range, the match's song off), before
 the skills made room for one another:
@@ -335,7 +335,7 @@ to 15 ms after their skill and end between 70 ms before it and 68 ms after it
 | Skill         | Sounds, seconds after the press                                                  | Bed: starts, ends against its skill |
 | ------------- | -------------------------------------------------------------------------------- | ----------------------------------- |
 | Tentacle Lash | lash 0.00                                                                        | –                                   |
-| Ink Jet       | ink-squirt 0.00                                                                  | –                                   |
+| Ink Jet       | ink-squirt 0.00; ink-splat 0.23                                                  | –                                   |
 | Ink Strike    | strike 0.00                                                                      | –                                   |
 | Ink Cloud     | cloud-poof 0.00; cloud-hush (bed) 0.00; cloud-drip 2.53                          | +15 ms, -28 ms                      |
 | Kraken Grasp  | kraken-coil 0.00; kraken-reach 0.27; kraken-stretch (bed) 0.27; kraken-slam 0.77 | +7 ms, +7 ms                        |
@@ -358,20 +358,20 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
 | Skill        | Sounds, seconds after the press                                                | Bed: starts, ends against its skill |
 | ------------ | ------------------------------------------------------------------------------ | ----------------------------------- |
 | Prism Jab    | jab 0.00                                                                       | –                                   |
-| Prism Shot   | shard-fling 0.00                                                               | –                                   |
+| Prism Shot   | shard-fling 0.00; shard-break 0.23                                             | –                                   |
 | Shatter Paw  | paw-smash 0.00                                                                 | –                                   |
 | Facet Guard  | guard-shing 0.00; guard-hum (bed) 0.00; guard-ring 0.50, 1.13; guard-fold 1.63 | +10 ms, -28 ms                      |
 | Crystal Cage | cage-rise 0.00; cage-gong 0.40; cage-ring (bed) 0.40; cage-break 2.93          | +12 ms, -27 ms                      |
 
 #### Lumoth
 
-| Skill         | Sounds, seconds after the press                                             | Bed: starts, ends against its skill |
-| ------------- | --------------------------------------------------------------------------- | ----------------------------------- |
-| Glint         | glint 0.00                                                                  | –                                   |
-| Wing Dust     | dust-flap 0.00                                                              | –                                   |
-| Eyespot Flash | eye-pwing 0.00                                                              | –                                   |
-| Kindle        | kindle-light 0.00; kindle-flutter (bed) 0.00; kindle-dim 5.03               | +13 ms, -30 ms                      |
-| Radiant Flare | flare-flutter 0.00; flare-open 0.37; flare-hum (bed) 0.37; flare-bloom 2.40 | +10 ms, -28 ms                      |
+| Skill         | Sounds, seconds after the press                                                | Bed: starts, ends against its skill |
+| ------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
+| Glint         | glint 0.00                                                                     | –                                   |
+| Wing Dust     | dust-flap 0.00; dust-puff 0.27                                                 | –                                   |
+| Eyespot Flash | eye-pwing 0.00                                                                 | –                                   |
+| Kindle        | kindle-light 0.00; kindle-flutter (bed) 0.00; kindle-dim 5.03                  | +13 ms, -30 ms                      |
+| Radiant Flare | flare-flutter 0.00; flare-open 0.37; flare-lantern (bed) 0.37; flare-tear 2.40 | +15 ms, -28 ms                      |
 
 #### Mystowl
 
@@ -381,7 +381,7 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
 | Third-Eye Ray | ray-stare 0.00                                                                     | –                                   |
 | Hush          | hush-shh 0.00                                                                      | –                                   |
 | Wing Cloak    | cloak-fold 0.00; cloak-hum (bed) 0.00; cloak-tap 0.73, 1.40, 1.97; cloak-open 3.03 | +13 ms, -25 ms                      |
-| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57                                  | –                                   |
+| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57; maze-walls 0.93                 | –                                   |
 
 #### Terradon
 
@@ -398,20 +398,20 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
 | Skill           | Sounds, seconds after the press                                                                                   | Bed: starts, ends against its skill |
 | --------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | Lantern Wisp    | wisp 0.00                                                                                                         | –                                   |
-| Shade Crawl     | crawl-whisper 0.00                                                                                                | –                                   |
-| Ghostfire       | ghostfire 0.00                                                                                                    | –                                   |
+| Shade Crawl     | crawl-whisper 0.00; crawl-grab 0.23                                                                               | –                                   |
+| Ghostfire       | ghostfire 0.00; ghost-poof 0.43                                                                                   | –                                   |
 | Haunted Lantern | lantern-hang 0.00; lantern-flame (bed) 0.00; lantern-wisp 0.43, 1.73, 3.03; lantern-out 4.03                      | +13 ms, -30 ms                      |
 | Wraith Hunt     | wraith-cold 0.00; wraith-wail 0.33; wraith-moan (bed) 0.33; wraith-swipe 1.67, 2.17, 2.67, 3.17; wraith-sigh 3.37 | +18 ms, -30 ms                      |
 
 #### Halcyra
 
-| Skill          | Sounds, seconds after the press    | Bed: starts, ends against its skill |
-| -------------- | ---------------------------------- | ----------------------------------- |
-| Aura Quill     | quill 0.00                         | –                                   |
-| Pinning Quill  | pin-thwip 0.00; pin-thwack 0.20    | –                                   |
-| Focus Shot     | focus-aim 0.00; focus-crack 0.43   | –                                   |
-| Halcyon Rewind | rewind 0.00                        | –                                   |
-| Skyline Lance  | lance-draw 0.00; lance-pierce 0.63 | –                                   |
+| Skill          | Sounds, seconds after the press                | Bed: starts, ends against its skill |
+| -------------- | ---------------------------------------------- | ----------------------------------- |
+| Aura Quill     | quill 0.00                                     | –                                   |
+| Pinning Quill  | pin-thwip 0.00; pin-chip 0.20; pin-thwack 0.20 | –                                   |
+| Focus Shot     | focus-aim 0.00; focus-crack 0.43               | –                                   |
+| Halcyon Rewind | rewind 0.00                                    | –                                   |
+| Skyline Lance  | lance-draw 0.00; lance-pierce 0.63             | –                                   |
 
 #### Pangrove
 
@@ -419,7 +419,7 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
 | -------------- | ------------------------------------------------------------------------------------ | ----------------------------------- |
 | Scale Swipe    | scale 0.00                                                                           | –                                   |
 | Tongue Grapple | tongue-thwip 0.00                                                                    | –                                   |
-| Scale Shrapnel | shrapnel 0.00                                                                        | –                                   |
+| Scale Shrapnel | shrapnel 0.00; plate-stick 0.30                                                      | –                                   |
 | Tunnel         | tunnel-dive 0.00; tunnel-shuffle (bed) 0.00; tunnel-burst 1.03                       | +7 ms, -27 ms                       |
 | Leaf Storm     | storm-go 0.00; storm-slice 0.00, 0.37, 0.77; storm-whirl (bed) 0.00; storm-gust 2.53 | +15 ms, -28 ms                      |
 

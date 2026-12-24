@@ -25,6 +25,12 @@ def narrowing(start, end, n):
     )
 
 
+def shiver(n=0.34):
+    """A thrown shaft stuck fast: it shakes, and stills."""
+    t = np.arange(int(n * SR)) / SR
+    return tone(330, 300, n, 0.004, n, "reed") * (0.5 + 0.5 * np.cos(2 * np.pi * 21 * t))
+
+
 def make(cut):
     sheet = Sheet("halcyra")
 
@@ -48,6 +54,14 @@ def make(cut):
         (tone(1568, 1480, 0.32, 0.003, 0.28, "soft", (24, 0.03)), 0.03, 0.4),
     ))
 
+    # Its nib chips and a feather comes loose, wherever it lands.
+    nib = cut.load(BREAKING + "bfh1_glass_hit_01.ogg")
+    for i, rate in enumerate((0.85, 0.96)):
+        sheet.once(f"pin-chip-{i + 1}", mix(
+            (fade(speed(cut.load(WOOD_METAL + "wood_hit_08.ogg"), 1.2 * rate), 0, 0.1), 0, 0.6),
+            (lowpass(speed(nib, rate), 6500), 0.01, 0.35),
+        ))
+
     # She aims: a line, narrowing.
     sheet.once("focus-aim", narrowing(620, 2350, 0.39))
     # A crack, and a zing.
@@ -56,6 +70,9 @@ def make(cut):
         (tone(620, 230, 0.1, 0.002, 0.09, "reed"), 0, 0.5),
         (tone(2900, 1300, 0.26, 0.002, 0.22, "soft"), 0.005, 0.5),
         (bell(2093, 0.3, 0.2), 0.02, 0.2),
+        # The needle of glass splits at 0.1 s, and its pieces drop.
+        (fade(cut.load(BREAKING + "bfh1_glass_breaking_01.ogg"), 0, 0.3), 0.1, 0.9),
+        (speed(cut.load(BREAKING + "bfh1_glass_falling_01.ogg"), 1.1), 0.31, 0.6),
     ))
 
     # A shimmer played backwards, then "kee-kee" where she lands.
@@ -75,7 +92,8 @@ def make(cut):
         (kee(1.03), 0.1, 0.7),
         (narrowing(440, 2600, 0.55), 0, 0.8),
     ))
-    # It pierces the court, and rolls away over it.
+    # It pierces the court, and rolls away over it; 0.07 s on it is in the
+    # floor, crystal in stone, and its tail shivers.
     roll = noise(420, 1800, 1.1, 0.03, 0.85, to=0.4)
     t = np.arange(len(roll)) / SR
     sheet.once("lance-pierce", mix(
@@ -85,5 +103,8 @@ def make(cut):
         (tone(3000, 900, 0.5, 0.002, 0.42, "soft"), 0, 0.5),
         (roll * (0.7 + 0.3 * np.sin(2 * np.pi * 6 * t)), 0.05, 0.4),
         (bell(1568, 0.7, 0.2), 0.05, 0.2),
+        (cut.load(BREAKING + "bfh1_rock_hit_01.ogg", 0.01), 0.07, 1.1),
+        (cut.load(BREAKING + "bfh1_glass_hit_01.ogg", 0.01), 0.07, 0.4),
+        (shiver(), 0.08, 0.9),
     ))
     return sheet
