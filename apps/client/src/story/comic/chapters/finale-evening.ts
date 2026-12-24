@@ -155,6 +155,7 @@ const onTheBench = (who: CharacterId, aside: number): ComicActor => ({
 const AT_THE_EDGE: readonly ComicActor[] = [
   {
     who: "you",
+    tag: true,
     pose: "sit",
     facing: "right",
     mood: "happy",
