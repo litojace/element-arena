@@ -65,11 +65,12 @@ few pixels lower in the build. The seam test passes on both devices.
 iPhone 01 was taken with the page's Math.random seeded (12), so Lumiwick aims
 at Frost and faces the camera as in the approved picture.
 
-## Proposal for the 1.1 build: `sets/ios-1.1-build/` (waiting for approval)
+## The approved set for the 1.1 build: `sets/ios-1.1-build/`
 
 Taken on 24 Dec 2026 from release/ios-1.1 6d6a51f8f (game code: main
 c05b28971), with the capture scripts of claude/app-store-road ae932724c. The
-approved set and its zip above are untouched. There is no zip of this set yet.
+approved set and its zip above are untouched. The owner approved this set on
+23 Dec 2026 (PT), relayed by the coordinating session.
 Before | after: `compare/ios-1.1-build/before-after.jpg`.
 
 16 pictures changed, on both devices:
@@ -93,3 +94,7 @@ like the approved pictures, the page's Math.random was seeded: 5 on the iPhone,
 
 Checked: font fallback (in every capture), the seam test on both devices, size,
 RGB, sRGB profile, and the changed parts at 3 to 4x.
+
+Zip: `app-store-screenshots-1.1-build.zip`, the 20 files as `iphone/01-raid.jpg`
+to `ipad/10-roulette.jpg`: upload each folder in that order.
+sha256 965e0a536c739c3d3ddc89318bfd44d4b6ab396173e5e8ba7f739f3b99658c96
