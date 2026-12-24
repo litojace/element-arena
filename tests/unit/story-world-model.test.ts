@@ -13,6 +13,7 @@ import {
   nextStop,
   regionCards,
   restingStop,
+  startsStory,
   stopId,
   trailStops,
   viewAfterComic,
@@ -438,5 +439,15 @@ describe("a chapter with everything done", () => {
     expect(say(7)).toContain(t("storymap.doneAll"));
     expect(say(7)).not.toContain(t("storymap.done"));
     expect(say(1)).toContain(t("storymap.done"));
+  });
+});
+
+// "How it all starts. Grab a snack." is said once: every later chapter's
+// opening said it too (24 Dec 2026).
+describe("the story's first comic", () => {
+  it("is chapter 1's opening, and no other", () => {
+    expect(COMICS.filter(startsStory).map((c) => c.id)).toEqual([
+      "ch1.opening",
+    ]);
   });
 });

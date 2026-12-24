@@ -46,7 +46,7 @@ import {
   type RegionCard,
   type TrailStop,
   type WorldView,
-  startsChapter,
+  startsStory,
 } from "./world-model";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
 import {
@@ -298,7 +298,7 @@ function stopCard(stop: TrailStop, chapter: StoryChapter) {
   if (stop.kind === "comic") {
     const comic = comicById(stop.id);
     const act = stop.open ? readButton(stop.id) : locked;
-    return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t(comic && startsChapter(comic) ? "storymap.comic.line" : "storymap.comic.next"))}</p>${act}</aside>`;
+    return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t(comic && startsStory(comic) ? "storymap.comic.line" : "storymap.comic.next"))}</p>${act}</aside>`;
   }
   const { stage, state } = stop;
   const bits = state?.stars ?? 0;
