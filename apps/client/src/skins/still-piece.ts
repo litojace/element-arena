@@ -8,8 +8,6 @@ import {
   victoryStill,
 } from "./collection-fx";
 import type { HeldMoment } from "./effect-spread";
-import { LEGEND_VICTORIES, type LegendVictory } from "./legend-victories";
-import type { DrawnVictory } from "./signature/victory";
 import { eased } from "../animation/presence-fade";
 import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
 
@@ -29,6 +27,16 @@ export interface StillView {
   flat?: number;
   /** Low graphics: the object itself, without its extras. */
   plain?: boolean;
+  /** Who wears it, for a piece that hangs round its head (a Nova's motif). */
+  wearer?: StillWearer;
+}
+/** A fighter in rig units from the piece's origin, its feet line. */
+export interface StillWearer {
+  /** Its ground to its head top, standing. */
+  standing: number;
+  headX: number;
+  /** The way it faces. */
+  angle: number;
 }
 export interface StillPiece {
   /**
@@ -74,7 +82,7 @@ export function stillPieceAlpha(slot: PieceSlot, t: number) {
 }
 
 /** Graphics that draw nothing: the steps before the moment held. */
-const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
+export const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
 
 const pieces = new Map<string, StillPiece>();
 
@@ -83,28 +91,21 @@ export const stillPiece = (slot: PieceSlot, id: string): StillPiece =>
   kept(`${slot}:${id}`, () =>
     slot === "entrance" ? stillEntrance(id) : stillVictory(id),
   );
-/** The still version of the victory a skin brings (legend-victories/). */
-export const stillSkinVictory = (id: LegendVictory): StillPiece =>
-  kept(`skin:${id}`, () => stillScene(LEGEND_VICTORIES[id]));
-function kept(key: string, make: () => StillPiece) {
+/** The piece made for `key`, made once. */
+export function kept(key: string, make: () => StillPiece) {
   let piece = pieces.get(key);
   if (!piece) pieces.set(key, (piece = make()));
   return piece;
 }
-const stillScene = (scene: DrawnVictory): StillPiece => ({
-  lift: 0,
-  draw: (under, _front, { flat, plain }) =>
-    scene.draw(under, 0, 0, 1, scene.still, flat, plain),
-});
 
-type Shed = (FxParticle & { age: number })[];
-function drawShed(shed: Shed, under: G, front: G) {
+export type Shed = (FxParticle & { age: number })[];
+export function drawShed(shed: Shed, under: G, front: G) {
   for (const p of shed)
     if (p.age < p.life)
       drawAnyParticle(p.behind ? under : front, p, 1 - p.age / p.life);
 }
 /** Runs what `emitAt` sheds up to `end`, in steps. */
-function shedUntil(
+export function shedUntil(
   end: number,
   emitAt: (t: number, emit: (p: FxParticle) => void) => void,
 ): Shed {

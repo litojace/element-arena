@@ -66,10 +66,10 @@ import { approach, eased } from "./presence-fade";
 import { StillMoment, type MomentAsked } from "./still-moment";
 import {
   stillPiece,
-  stillSkinVictory,
   type PieceSlot,
+  type StillWearer,
 } from "../skins/still-piece";
-import { skinVictory } from "../skins/legend-victories";
+import { stillSkinPiece } from "../skins/still-skin-piece";
 import { restOffFace, runUp, stillHold } from "../skins/still-skin";
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
@@ -289,6 +289,8 @@ export class FighterRig {
   private holding = "";
   /** Its face at the moment held, which they keep off (restOffFace). */
   private heldFace?: Box;
+  /** Where its head is as it holds still, for a piece round it. */
+  private heldWearer?: StillWearer;
   private castRadius = 6;
   private ultLit = 0;
   /** Height/width of the ground plane skin rings lie on. The fitting room's
@@ -1287,7 +1289,11 @@ export class FighterRig {
       this.castLit = 0;
       this.holdEffects(pose, state, x, y, ground, dir);
       const floor = ground - FEET * this.baseX,
-        view = { flat: this.groundFlat, plain: pose.plain };
+        view = {
+          flat: this.groundFlat,
+          plain: pose.plain,
+          wearer: this.heldWearer,
+        };
       this.skinMoment.show(x, floor, this.baseX, !!askedSkin, view);
       this.moment.show(x, floor, this.baseX, !!asked, view);
       // The ultimate being ready is a signal in play: it shows with less
@@ -1854,7 +1860,14 @@ export class FighterRig {
         groundY: ground,
         noGround: pose.skinGround === false,
       };
-      if (held) this.heldFace = faceOf(fx);
+      if (held) {
+        this.heldFace = faceOf(fx);
+        this.heldWearer = {
+          standing: fx.standing! / sc,
+          headX: (top.x - x) / sc,
+          angle: pose.angle,
+        };
+      }
       // A stage places a Mythical's still rings as pictures (rig-rings.ts).
       fx.rings = this.rings?.sink(
         fx,
@@ -2049,14 +2062,15 @@ function momentAsked(
     id = slot && look?.[slot];
   if (id) return { slot, id, piece: stillPiece(slot, id), t };
 }
-/** The same for the victory a Legendary skin brings (legend-victories/). */
+/** The same for the landing or the victory a Legendary skin brings. */
 function skinMomentAsked(
   state: AnimationState,
   { skin }: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
-  const id = state === "victory" ? skinVictory(skin?.skin) : undefined;
-  if (id) return { slot: "victory", id, piece: stillSkinVictory(id), t };
+  const slot = MOMENT_OF[state],
+    piece = slot && stillSkinPiece(slot, skin?.skin);
+  if (piece) return { slot, id: skin!.skin, piece, t };
 }
 
 /** How strongly a light layer shines at time `t` (seconds), 0..1. */

@@ -6,7 +6,7 @@ import {
   type LegendVictory,
 } from "../../apps/client/src/skins/legend-victories";
 import { PLATE_OVER_FIGHTER } from "../../apps/client/src/player-nameplate";
-import { stillSkinVictory } from "../../apps/client/src/skins/still-piece";
+import { stillSkinPiece } from "../../apps/client/src/skins/still-skin-piece";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { outlineRecorder } from "../../scripts/effect-spread/outline";
@@ -77,7 +77,11 @@ describe("Legendary skins' victories", () => {
     (id) => {
       const picture = () => {
         const r = recorder();
-        stillSkinVictory(id).draw(r.g as never, r.g as never, {});
+        stillSkinPiece("victory", `voltkit-${id}`)!.draw(
+          r.g as never,
+          r.g as never,
+          {},
+        );
         return r;
       };
       expect(picture().strongest()).toBeGreaterThan(0.9);

@@ -69,4 +69,32 @@ describe("Plaza with Reduce motion", () => {
         expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
     },
   );
+
+  it("shows a skin's own landing and victory too, under the piece worn", () => {
+    for (const [slot, skin, worn] of [
+      ["entrance", "voltkit-hua-yun", undefined],
+      ["entrance", "voltkit-hua-yun", "galaxy-entrance"],
+      ["victory", "voltkit-alma-mexicana", undefined],
+      ["victory", "voltkit-alma-mexicana", "meteor-finale"],
+    ] as const) {
+      const at = (skin: string | null, ms: number) => {
+        const b = wearer({ skin: skin ? { skin, stage: 1 } : null });
+        b[slot] = worn;
+        if (slot === "entrance") greetWearer(b);
+        else cheerWearer(b, 1000);
+        frame(b, 1000);
+        return frame(b, 1000 + ms);
+      };
+      const label = `${skin} with ${worn}`,
+        during = at(skin, 900),
+        after = at(skin, 4000),
+        alone = worn ? at(null, 900).calls.length : 0;
+      expect(during.strength, label).toBe(1);
+      // Its own moment, the piece worn, and its standing effects.
+      expect(during.calls.length, label).toBeGreaterThan(
+        after.calls.length + alone,
+      );
+      expect(after.strength, label).toBe(0);
+    }
+  });
 });

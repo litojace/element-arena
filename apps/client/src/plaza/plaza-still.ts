@@ -1,21 +1,23 @@
 /*
  * What a fighter wears on the Plaza with Reduce motion: its skin's effects at
- * one moment (skins/still-skin.ts), and its Entrance or Victory as a still
+ * one moment (skins/still-skin.ts), and its Entrance or Victory, with the
+ * skin's own landing or victory (skins/still-skin-piece.ts), as a still
  * picture that fades in and out (skins/still-piece.ts), as in a match
  * (animation/rig.ts). Drawn by plaza-cosmetics.ts.
  */
 import {
   STILL_PIECE_S,
-  stillPiece,
   stillPieceAlpha,
   type PieceSlot,
+  type StillPiece,
+  type StillView,
 } from "../skins/still-piece";
 import type { Box } from "../skins/face-guard";
 import { restOffFace, runUp } from "../skins/still-skin";
 import { stepParticle, type FxParticle } from "../skins/skin-fx";
 
 type Ctx = CanvasRenderingContext2D;
-type Layer = Parameters<ReturnType<typeof stillPiece>["draw"]>[0];
+type Layer = Parameters<StillPiece["draw"]>[0];
 type Shed = (FxParticle & { age: number })[];
 
 /** What each look sheds, held, round the fighter's origin. */
@@ -50,34 +52,35 @@ export function heldShed(
   return held.map((p) => ({ ...p, x: p.x + x, y: p.y + y }));
 }
 
-/** An Entrance or Victory under way: `t` seconds since it began. */
-export interface PlazaPiece {
+/** An entrance or a victory under way: what shows, from the back, where it
+ *  began and `t` seconds since. */
+export interface PlazaMoment {
   slot: PieceSlot;
-  id: string;
+  pieces: StillPiece[];
+  at: { x: number; y: number; sc: number };
   t: number;
 }
 export const stillPieceOver = (slot: PieceSlot, t: number) =>
   t > STILL_PIECE_S[slot];
 
-/** Draws one side of a still piece at its strength now, `at` its origin. */
-export function drawPlazaPiece(
+/** Draws one side of a still moment at its strength now. */
+export function drawPlazaMoment(
   g: Ctx,
   to: Layer,
-  { slot, id, t }: PlazaPiece,
-  at: { x: number; y: number; sc: number },
+  { slot, pieces, at, t }: PlazaMoment,
   side: "behind" | "front",
-  view: { flat: number; plain: boolean },
+  view: StillView,
 ) {
   g.save();
   g.globalAlpha *= stillPieceAlpha(slot, t);
   g.translate(at.x, at.y);
   g.scale(at.sc, at.sc);
-
-  stillPiece(slot, id).draw(
-    side === "behind" ? to : NONE,
-    side === "front" ? to : NONE,
-    view,
-  );
+  for (const piece of pieces)
+    piece.draw(
+      side === "behind" ? to : NONE,
+      side === "front" ? to : NONE,
+      view,
+    );
   g.restore();
 }
 /** Graphics that draw nothing: the side drawn at the other time. */

@@ -8,6 +8,7 @@ export const NOVA_VANGUARD: LegendMoments = {
   summonsMotif: true,
   land: {
     ms: 0,
+    still: 0.3,
     burst: (ctx, ground, sig) => {
       const { sc } = ctx;
       // Nova hero landing: a column of the suit's light behind it, a ring

@@ -8,6 +8,8 @@ import type { FxContext } from "../skin-fx";
 export interface Moment {
   /** How long it is drawn (ms). */
   ms: number;
+  /** The moment Reduce motion holds (s), if not halfway (still-skin-piece.ts). */
+  still?: number;
   /** Thrown at its first frame. `sig`: the champion's own colours. */
   burst?: (
     ctx: FxContext,

@@ -3094,6 +3094,36 @@ export function signatureBody(ctx: FxContext, ground: number) {
   return { tall, body: ctx.headY + tall * 0.7, chest: ctx.headY + tall * 0.64 };
 }
 
+/** Where everything of a signature hangs this frame, in its colours. */
+export function signatureFrame(ctx: FxContext, sig: Signature, ground = fxGroundY(ctx)): Frame {
+  const { tall, body, chest } = signatureBody(ctx, ground);
+  const headR = tall * HEAD_RADIUS;
+  return {
+    ctx,
+    g: ctx.g,
+    under: ctx.under,
+    x: ctx.x,
+    y: ctx.y,
+    body,
+    chest,
+    ground,
+    headX: ctx.headX,
+    headY: ctx.headY,
+    headCY: ctx.headY + headR,
+    headR,
+    // Motifs are drawn in units a little larger than the rig's, so they read
+    // beside a fighter rather than as specks on it.
+    s: ctx.sc * 1.35,
+    t: ctx.now,
+    fx: Math.cos(ctx.angle),
+    fy: Math.sin(ctx.angle),
+    full: ctx.ambient,
+    boost: 1,
+    c: sig.c,
+    h: sig.h,
+  };
+}
+
 export function drawEpicSignature(ctx: FxContext, skin: string) {
   const sig = EPIC_SIGNATURES[skin];
   if (!sig || ctx.defeated) return;
@@ -3137,32 +3167,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     }
     ctx.emit({ x: ctx.x, y: ground, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: sig.c, shape: "shock" });
   }
-  const { tall, body, chest } = signatureBody(ctx, ground);
-  const headR = tall * HEAD_RADIUS;
-  const frame: Frame = {
-    ctx,
-    g: ctx.g,
-    under: ctx.under,
-    x: ctx.x,
-    y: ctx.y,
-    body,
-    chest,
-    ground,
-    headX: ctx.headX,
-    headY: ctx.headY,
-    headCY: ctx.headY + headR,
-    headR,
-    // Motifs are drawn in units a little larger than the rig's, so they read
-    // beside a fighter rather than as specks on it.
-    s: sc * 1.35,
-    t: ctx.now,
-    fx: Math.cos(ctx.angle),
-    fy: Math.sin(ctx.angle),
-    full: ctx.ambient,
-    boost: 1,
-    c: sig.c,
-    h: sig.h,
-  };
+  const frame = signatureFrame(ctx, sig, ground);
   const since = ctx.now - (FLOURISHES.get(ctx.g) ?? -Infinity);
   const summoned = since >= 0 && since < FLOURISH_MS;
   // While the motif is out the aura steps back to its pool and rim, so the
