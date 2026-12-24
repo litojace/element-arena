@@ -1,11 +1,14 @@
 /**
  * Story progress in the database (migration
  * 20261218120000_story_progress.sql), through the service role: a
- * player's progress, read to check a stage is open, and a won stage,
- * saved and paid once. Players read their own through their login
- * (arena_story_state, in service.ts), never through this.
+ * player's progress, read to check a stage is open, a won stage, saved
+ * and paid once, and the claims a player card's stamps are read from
+ * (migration 20261223230000_story_stamps.sql). Players read their own
+ * through their login (arena_story_state, in service.ts), never through
+ * this.
  */
 import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import {
   storyProgressSchema,
   type StoryProgress,
@@ -20,6 +23,8 @@ import { rpcError } from "../accounts.js";
 export interface StoryStore {
   progressOf(accountId: string): Promise<StoryProgress>;
   recordStage(receipt: StoryStageReceipt): Promise<StoryStageRecorded>;
+  /** Which of `refs` the player has claimed; refused unless `viewer` is them or a friend. */
+  claimed(viewer: string, player: string, refs: string[]): Promise<string[]>;
 }
 
 /** The store on Supabase, or undefined without the service role's settings. */
@@ -44,6 +49,15 @@ export function supabaseStoryStore(): StoryStore | undefined {
     async recordStage(receipt) {
       return storyStageRecordedSchema.parse(
         await call("arena_story_record_stage", { p: receipt }),
+      );
+    },
+    async claimed(viewer, player, refs) {
+      return z.array(z.string()).parse(
+        await call("arena_story_claimed", {
+          p_viewer: viewer,
+          p_player: player,
+          p_refs: refs,
+        }),
       );
     },
   };

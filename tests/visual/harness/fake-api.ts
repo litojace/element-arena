@@ -271,6 +271,16 @@ window.fetch = async (input, init) => {
         ? Response.json(s.__story)
         : Response.json({ error: "Not found" }, { status: 404 });
     }
+    // The chapter stamps on a card (GET /api/story/stamps?player=<id>):
+    // window.__stamps, by player ("me": your own). Missing (404) without it.
+    if (url.pathname === "/api/story/stamps") {
+      const all = (window as { __stamps?: Record<string, unknown[]> }).__stamps;
+      return all
+        ? Response.json({
+            stamps: all[url.searchParams.get("player") ?? "me"] ?? [],
+          })
+        : Response.json({ error: "Not found" }, { status: 404 });
+    }
     // The fighter kept with the account (migration 108): window.__savedFighter
     // is what the account has; each save is pushed to window.__fighterSaves.
     if (url.pathname === "/api/account/fighter") {
