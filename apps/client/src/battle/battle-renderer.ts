@@ -181,8 +181,10 @@ export function arenaProgress(s: Snapshot) {
   if (!scene) return 0.05;
   const { ready, total } = scene.fighterProgress(s);
   // The ground still being painted counts as one more piece.
-  const floor = scene.groundReady(s) ? 0 : 1;
-  return 0.2 + (0.75 * ready) / Math.max(1, total + floor);
+  const floor = scene.groundReady(s) ? 0 : 1,
+    // And the effects still being rehearsed as another.
+    effects = scene.effectsReady(s) ? 0 : 1;
+  return 0.2 + (0.75 * ready) / Math.max(1, total + floor + effects);
 }
 /**
  * The battle renderer is still loading these fighters (or Phaser itself,
@@ -236,7 +238,7 @@ function matchWarm(s: Snapshot) {
   if (!tuned) audio.prepare(music);
   // Then every recorded sound it plays.
   const recorded = matchRecordings(audio, s);
-  if (!scene.petsReady()) return false;
+  if (!scene.petsReady() || !scene.effectsReady(s)) return false;
   // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
   if (storyScreensAllowed() && !scene.stickers.warm()) return false;
   // The match's songs are decoded before it starts, so a fight never opens

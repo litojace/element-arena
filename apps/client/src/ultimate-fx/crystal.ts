@@ -1,5 +1,7 @@
 import { mixColour } from "../animation/colour-cycle";
 import { hash, type G } from "../fx-kits";
+import { BandShape } from "../graphics-list/band-shape";
+import { fillRim } from "../graphics-list/outline-rim";
 
 /**
  * Cut crystal for Auralynx's ultimate: six-sided points with a lit, a middle
@@ -16,6 +18,9 @@ export interface CrystalTones {
   core: number;
 }
 const WHITE = 0xffffff;
+const facet = new BandShape();
+/** The three colours her crystal splits light into. */
+export const PRISM = [0xff9ed8, 0x8fe9ff, 0xffe08a] as const;
 /** One crystal's tones, tinged by `hue` as a prism's side is. */
 export const crystalTones = (color: number, hue: number): CrystalTones => {
   const body = mixColour(color, hue, 0.42);
@@ -50,18 +55,24 @@ export function crystalPoint(
     left = [at(-1, 0), at(-0.92, neck)],
     ridge1 = [at(-0.36, 0), at(-0.32, neck - 0.05)],
     ridge2 = [at(0.5, 0), at(0.46, neck - 0.04)],
-    right = [at(1, 0), at(0.92, neck)],
-    whole = [left[0], ridge1[0], ridge2[0], right[0], right[1], tip, left[1]];
-  g.lineStyle(4.4, tones.ink, alpha).strokePoints(whole, true, true);
-  g.fillStyle(tones.mid, alpha).fillPoints(whole, true);
-  g.fillStyle(tones.lit, alpha).fillPoints(
-    [left[0], ridge1[0], ridge1[1], tip, left[1]],
-    true,
+    right = [at(1, 0), at(0.92, neck)];
+  fillRim(
+    g.fillStyle(tones.ink, alpha),
+    [left[0], ridge1[0], ridge2[0], right[0], right[1], tip, left[1]],
+    4.4,
   );
-  g.fillStyle(tones.shade, alpha).fillPoints(
-    [ridge2[0], right[0], right[1], tip, ridge2[1]],
-    true,
-  );
+  // Each facet only where it shows: two edges up to the tip.
+  for (const [tone, one, other] of [
+    [tones.mid, ridge1, ridge2],
+    [tones.lit, left, ridge1],
+    [tones.shade, ridge2, right],
+  ] as const) {
+    facet.begin();
+    for (const i of [0, 1])
+      facet.add(one[i].x, one[i].y, other[i].x, other[i].y);
+    facet.add(tip.x, tip.y, tip.x, tip.y);
+    facet.fill(g.fillStyle(tone, alpha));
+  }
   // Light held in it: a pale slip up the middle facet, bright edges.
   g.fillStyle(tones.core, 0.65 * alpha).fillPoints(
     [
@@ -136,7 +147,7 @@ export function crystalShard(
     foot = at(0.1, 1.1),
     l = at(-0.55, 0.2),
     r = at(0.6, -0.1);
-  g.lineStyle(3, tones.ink, alpha).strokePoints([tip, r, foot, l], true, true);
+  fillRim(g.fillStyle(tones.ink, alpha), [tip, r, foot, l], 3);
   g.fillStyle(tones.lit, alpha).fillTriangle(
     tip.x,
     tip.y,

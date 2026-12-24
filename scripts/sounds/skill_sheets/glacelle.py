@@ -5,7 +5,7 @@ import numpy as np
 from skill_sheet import Sheet, bell, even, loop, noise, tone
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
-from .recordings import FREEZE, ICE, SFX_2, WIND
+from .recordings import BREAKING, FREEZE, ICE, SFX_2, WIND
 
 HIGH, LOW = 1975.5, 1661.2
 
@@ -146,5 +146,13 @@ def make(cut):
     sheet.once("white-settle", mix(
         (fade(lowpass(gust[int(0.6 * SR): int(1.6 * SR)], 3000), 0.05, 0.85), 0, 0.5),
         (tings(), 0.18, 0.3),
+    ))
+    # The first gust freezes: flowers of thin ice spring up.
+    sheet.once("white-freeze", mix(
+        (noise(900, 3200, 0.26, 0.04, 0.2, to=1.3), 0, 0.4),
+        (fade(speed(shatter[3], 1.25)[int(0.12 * SR): int(0.42 * SR)], 0.01, 0.15), 0.01, 0.6),
+        (fade(lowpass(cut.load(BREAKING + "bfh1_glass_falling_01.ogg", 0.01), 7000), 0, 0.2), 0.02, 0.4),
+        (bell(LOW * 2, 0.4, 0.3), 0.02, 0.25),
+        (bell(LOW * 3, 0.35, 0.2), 0.07, 0.18),
     ))
     return sheet

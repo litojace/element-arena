@@ -13,6 +13,7 @@ import {
   type G,
 } from "../fx-kits";
 import {
+  PRISM,
   crystalCluster,
   crystalShard,
   crystalTones,
@@ -21,6 +22,7 @@ import {
 } from "./crystal";
 import { drawnMemory } from "./drawn-memory";
 import { floorEdge } from "./floor-edge";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { SQ, footShade, onRing } from "./solids";
 
 /**
@@ -36,7 +38,6 @@ import { SQ, footShade, onRing } from "./solids";
 const INK = 0x2c2358,
   WHITE = 0xffffff,
   GLASS = 0xe6f4ff;
-const PRISM = [0xff9ed8, 0x8fe9ff, 0xffe08a];
 const POINTS = 16;
 /** The back, where it starts, and the front, where it shuts. */
 const BACK = -Math.PI / 2;
@@ -154,16 +155,43 @@ function windup(
 /** One cluster with its shade on the floor. */
 function grow(fx: Fx, s: Standing, alpha: number) {
   footShade(fx, s.x + 3, s.y + 2, s.wide * 3.4, alpha);
-  crystalCluster(
-    fx.stand(s.y),
+  const g = fx.stand(s.y);
+  if (!fx.lavish) return stretched(g, s, alpha);
+  cluster(g, s, s, s.wide, s.high, s.lean, alpha);
+}
+function cluster(
+  g: G,
+  s: Standing,
+  { x, y }: Pt,
+  wide: number,
+  high: number,
+  lean: number,
+  alpha: number,
+) {
+  crystalCluster(g, x, y, wide, high, lean, s.tones, alpha, s.p.i * 5.3);
+}
+
+/** The clusters of a ring or two, for Low. */
+const stills = new StillDrawings<string>(POINTS * 3);
+const HERE: Pt = { x: 0, y: 0 };
+/** A cluster's size on Low, before it is stretched to its own. */
+const DRAWN = { wide: 13, high: 60 };
+/**
+ * On Low each cluster is drawn once, at one size, and stretched to the size it
+ * has now: a cage's sixteen change size on every frame.
+ */
+function stretched(g: G, s: Standing, alpha: number) {
+  if (s.high < 2) return;
+  const wider = s.wide / DRAWN.wide,
+    lean = Math.cos(s.p.a) * 13;
+  stills.put(
+    g,
+    `${s.p.i} ${s.tones.mid}`,
     s.x,
     s.y,
-    s.wide,
-    s.high,
-    s.lean,
-    s.tones,
     alpha,
-    s.p.i * 5.3,
+    (g, alpha) => cluster(g, s, HERE, DRAWN.wide, DRAWN.high, lean, alpha),
+    { wider, higher: s.high / DRAWN.high },
   );
 }
 
@@ -199,14 +227,15 @@ function pane(fx: Fx, a: Standing, b: Standing, slide: number, alpha: number) {
 
 /** The floor it has ploughed: a furrow behind each point, earth before it. */
 function furrows(
-  fx: Fx,
+  g: G,
   z: { x: number; y: number },
   start: number,
   r: number,
   alpha: number,
+  /** Whether with all the earth it has turned over. */
+  lavish: boolean,
 ) {
   if (start - r < 3 || alpha <= 0) return;
-  const g = fx.floorSolid;
   for (const p of RING) {
     // The far end of each fills in again, one sooner than the next.
     const from = r + (start - r) * (0.55 + 0.45 * hash(p.i * 9.7)),
@@ -225,8 +254,8 @@ function furrows(
       true,
     );
     // A roll of broken floor pushed along in front of it.
-    for (let i = 0; i < 3; i++) {
-      const s = side(r - 9 - 5 * hash(p.i + i), (i - 1) * w * 0.9),
+    for (let i = 0; i < (lavish ? 3 : 1); i++) {
+      const s = side(r - 9 - 5 * hash(p.i + i), (lavish ? i - 1 : 0) * w * 0.9),
         size = 3 + 2.5 * hash(p.i * 3 + i);
       g.fillStyle(INK, 0.75 * alpha).fillEllipse(
         s.x,
@@ -301,8 +330,8 @@ function cracked(fx: Fx, s: Standing, k: number) {
 
 const cages = drawnMemory(
   (z: Zone) => `${z.owner}:${z.id}`,
-  (z) => ({ from: z.radius, shut: false, risen: false }),
-  (scene, z, kept) => burst(scene, z, kept.from),
+  () => ({ shut: false, risen: false }),
+  burst,
 );
 
 function zone(g: G, z: Zone, progress: number, now: number) {
@@ -328,7 +357,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     kept.shut = true;
     fx.shake(110, 0.004);
   }
-  furrows(fx, z, kept.from, r, 1);
+  furrows(fx.floorSolid, z, z.ability.radius, r, 1, fx.lavish);
   ringEdge(fx, z, r, 0.05, 1);
   crackRound(fx, z.x, z.y, r, z.color, 1, 1 - smoothstep(0.2, 0.7, t));
   const slide = whole ? 1 : now / 1300,
@@ -384,6 +413,8 @@ function chips(fx: Fx, ring: Standing[], color: number) {
 const FALLS = 1500;
 /** One piece of a broken point: one throw, one small bounce, then it lies. */
 interface Piece {
+  /** All its look depends on, for its drawing to be used again. */
+  name: string;
   s: Standing;
   x: number;
   /** The floor it comes down on. */
@@ -410,6 +441,7 @@ function brokenPieces(
         out = 30 + 52 * hash(n),
         v = (j + 0.4) / each;
       return {
+        name: `${p.i} ${j}/${each} ${r} ${z.color}`,
         s,
         x: s.x + s.lean * v,
         // Its own spot on the floor, further out than the ring.
@@ -430,7 +462,7 @@ function brokenPieces(
   }).sort((p, q) => p.floor - q.floor);
 }
 /** Where a piece is `t` seconds after the break. */
-export function pieceAt(q: Omit<Piece, "s" | "size">, t: number) {
+export function pieceAt(q: Omit<Piece, "name" | "s" | "size">, t: number) {
   const lands = (q.up + Math.sqrt(q.up ** 2 + 2 * FALLS * q.high)) / FALLS,
     // It keeps a quarter of its speed in the bounce.
     back = 0.25 * Math.max(0, FALLS * lands - q.up),
@@ -450,17 +482,45 @@ export function pieceAt(q: Omit<Piece, "s" | "size">, t: number) {
   };
 }
 
+/** Pieces of a broken point: on High, and with less drawn. */
+const EACH = { lavish: 5, plain: 2 };
+/**
+ * What lies still after a break, each drawn once and used again by every
+ * later one: room for four cages' colours on High.
+ */
+const lying = new StillDrawings<string>(4 * (POINTS * EACH.lavish + 1));
+
+/** Closer than this to closed (px), it has closed: a few of the last steps. */
+const NEARLY = 8;
+/**
+ * How wide the ring is as it breaks. The last of it that is drawn is closed
+ * but for a rounding error, or a step short of it: closed, all breaks are alike.
+ */
+function brokenRing({ radius, ability }: Zone) {
+  const closed = ability.cage?.shrinkTo ?? radius;
+  return radius - closed < NEARLY ? closed : radius;
+}
+
 /** Over: every point breaks, all at once. */
-function burst(scene: Phaser.Scene, z: Zone, from: number) {
+function burst(scene: Phaser.Scene, z: Zone) {
   const fx = fxFor(scene),
-    { x, y, radius: r, color } = z,
+    { x, y, color } = z,
+    from = z.ability.radius,
+    r = brokenRing(z),
     seconds = fx.reduced ? 0.35 : 1.3,
-    pieces = brokenPieces({ x, y, color }, r, fx.lavish ? 5 : 2);
+    pieces = brokenPieces(
+      { x, y, color },
+      r,
+      fx.lavish ? EACH.lavish : EACH.plain,
+    ),
+    ploughed = `furrows ${from} ${r} ${fx.lavish}`;
   fx.shake(140, 0.004);
   shotOn(scene)(seconds * 1000, (k) => {
     const t = k * seconds,
       fade = 1 - smoothstep(seconds * 0.72, seconds, t);
-    furrows(fx, { x, y }, from, r, fade);
+    lying.put(fx.floorSolid, ploughed, x, y, fade, (g, alpha) =>
+      furrows(g, HERE, from, r, alpha, fx.lavish),
+    );
     if (fx.reduced) {
       for (const p of RING) grow(fx, standing({ x, y, color }, r, p, 1), fade);
       return;
@@ -471,15 +531,14 @@ function burst(scene: Phaser.Scene, z: Zone, from: number) {
       fx.floorSolid
         .fillStyle(INK, 0.3 * low * fade)
         .fillEllipse(at.x + 2, q.floor + 2, q.size * 2.4, q.size * 1.1, 10);
-      crystalShard(
-        fx.stand(q.floor),
-        at.x,
-        q.floor - at.high - q.size * 0.4,
-        q.size,
-        at.turn,
-        q.s.tones,
-        fade,
-      );
+      const g = fx.stand(q.floor),
+        middle = q.floor - at.high - q.size * 0.4;
+      if (t < at.lies)
+        crystalShard(g, at.x, middle, q.size, at.turn, q.s.tones, fade);
+      else
+        lying.put(g, q.name, at.x, middle, fade, (g, alpha) =>
+          crystalShard(g, 0, 0, q.size, q.rest, q.s.tones, alpha),
+        );
     }
     if (t < 0.12) fx.glow(x, y - 20, 26, WHITE, 0.5 * (1 - t / 0.12));
   });

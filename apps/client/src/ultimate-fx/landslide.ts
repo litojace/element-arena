@@ -3,8 +3,10 @@ import type { Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
-import { startCharge, stopCharge } from "../fx-bits/charges";
+import { chargeRun, startCharge, stopCharge } from "../fx-bits/charges";
 import { SAND, dust, rocks } from "../fx-bits/earth";
+import { RUN_LATE } from "../fx-bits/run";
+import { SOIL_TONES, heap } from "../fx-bits/soil";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
 import { clamp01, pop } from "../skins/fx-timing";
@@ -18,10 +20,7 @@ import { SQ, floorRing, footShade, onRing, type Pt } from "./solids";
  * whole blast, lower and lower, and the boulders bowl out of it and come to
  * rest.
  */
-const INK = 0x2b1d12;
-const SOIL = 0x6e4c30;
-const DEEP = 0x432c1b;
-const CLAY = 0xa87a4c;
+const { ink: INK, stone: SOIL, shade: DEEP, pale: CLAY } = SOIL_TONES;
 const STONE = 0xa79a88;
 /** Earth spread thin and dried. */
 const DRY = 0xc2aa8a;
@@ -33,53 +32,18 @@ const FURROW = 21;
 /** Seconds the furrow lies open, and the wave takes to settle unbroken. */
 const HEALS = 1.3;
 const SETTLES = 0.35;
+/** Seconds the wave takes to sink from the blow, once it has broken on someone. */
+const BROKEN = 0.1;
+/** How far the break reaches, unless the move says. */
+const BLAST = 130;
 /** Seconds the break lasts. */
 const BREAKS = 1.25;
 
-/** A heap of earth, its crest thrown forward by `curl`, lit from the left. */
-function heap(
-  g: G,
-  foot: Pt,
-  w: number,
-  h: number,
-  curl: number,
-  seed: number,
-  alpha = 1,
-) {
-  if (h < 1.5 || alpha <= 0) return;
-  const n = 10,
-    line = (high: number, wide: number, from = 0, to = 1) =>
-      Array.from({ length: n + 1 }, (_, i) => {
-        const k = from + ((to - from) * i) / n,
-          up = Math.sin(k * Math.PI) ** 0.6,
-          lump = 1 + 0.07 * (hash(seed + Math.round(k * 10)) - 0.5) * up;
-        return {
-          x: foot.x + (k - 0.5) * w * wide + curl * up * up,
-          y: foot.y - h * high * up * lump,
-        };
-      }),
-    belly = (drop: number, wide = 1) =>
-      Array.from({ length: 7 }, (_, i) => {
-        const a = (i / 6) * Math.PI;
-        return {
-          x: foot.x + (Math.cos(a) * w * wide) / 2,
-          y: foot.y + Math.sin(a) * w * 0.12 + drop,
-        };
-      });
-  g.fillStyle(INK, alpha).fillPoints(
-    [...line(1 + 2.4 / h, 1 + 4 / w), ...belly(1.8, 1 + 4 / w)],
-    true,
-  );
-  g.fillStyle(SOIL, alpha).fillPoints([...line(1, 1), ...belly(0)], true);
-  g.fillStyle(DEEP, 0.55 * alpha).fillPoints(
-    [...line(0.94, 0.96, 0.55, 1), ...belly(0, 0.94).slice(0, 4)],
-    true,
-  );
-  g.fillStyle(CLAY, alpha).fillPoints(
-    [...line(0.93, 0.92, 0.1, 0.58), ...line(0.55, 0.86, 0.12, 0.5).reverse()],
-    true,
-  );
-}
+/** How far the crest has rolled `t` seconds after it broke, 0 to 1. */
+const rolledBy = (fx: Fx, t: number) =>
+  fx.reduced ? 1 : ease(clamp01(t / 0.42));
+/** How far out that is, over a blast of `r`. */
+const crestAt = (r: number, rolled: number) => r * (0.2 + 0.74 * rolled);
 
 /** A boulder, turned by `turn` as it rolls; the light stays where it is. */
 function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {
@@ -334,31 +298,30 @@ export function landslideRuns(
     cos = Math.cos(angle),
     sin = Math.sin(angle),
     charge = startCharge(scene, a, x, y, angle),
-    runs = a.range / Math.max(1, a.speed || 1300),
-    lasts = runs + HEALS,
+    run = chargeRun(charge, a, follow),
+    lasts = a.range / Math.max(1, a.speed) + RUN_LATE + HEALS,
     back = { angle: angle + Math.PI, spread: 0.9 };
   fx.ultimate(color, 800);
   fx.shake(240, 0.006);
   rocks(fx, x, y, 12, [100, 280], [160, 420], { ...back, size: [2.5, 6] });
   dust(fx, x, y, 5, [90, 230], { ...back, size: [11, 19] });
-  let head = 0,
-    ended: number | undefined;
+  let brokeAt: number | undefined;
   shot(lasts * 1000, (k) => {
-    const t = k * lasts;
-    if (ended === undefined) {
-      // As far as Wombolder is drawn, so the wave never leaves it.
-      const p = follow?.(),
-        ran = p ? (p.x - x) * cos + (p.y - y) * sin : (t / runs) * a.range;
-      head = Math.max(head, Math.min(charge.stop, ran));
-      if (charge.hit || t >= runs || head >= charge.stop) ended = t;
-    }
-    const since = ended === undefined ? 0 : t - ended,
+    const t = k * lasts,
+      { head, after: since } = run(t),
       at = { x: x + cos * head, y: y + sin * head + FEET };
+    if (charge.hit) brokeAt ??= t;
+    const broken = brokeAt === undefined ? 0 : t - brokeAt,
+      // The crest rolls back over the end of the furrow.
+      buried =
+        charge.metAt === undefined
+          ? Infinity
+          : charge.metAt - crestAt(a.explosion ?? BLAST, rolledBy(fx, broken));
     furrow(
       fx,
       { x, y: y + FEET - 3 },
       angle,
-      head + 14,
+      Math.min(head + 14, buried),
       1 - smoothstep(HEALS * 0.55, HEALS, since),
       smoothstep(0, 0.5, since),
     );
@@ -369,7 +332,9 @@ export function landslideRuns(
       angle,
       0.5 + 0.5 * smoothstep(0, 0.6, head / a.range),
       fx.reduced ? 0 : t * 1000,
-      charge.hit ? 0 : 1 - smoothstep(0, SETTLES, since),
+      brokeAt === undefined
+        ? 1 - smoothstep(0, SETTLES, since)
+        : 1 - smoothstep(0, BROKEN, broken),
     );
     if (since > 0 || fx.reduced) return;
     fx.trail(`ls${charge.born}`, 0.03, () => {
@@ -399,7 +364,7 @@ export function landslideBreaks(
 ) {
   const way = stopCharge(scene, a, x, y),
     fx = fxFor(scene),
-    r = a.explosion ?? 130,
+    r = a.explosion ?? BLAST,
     at = { x, y },
     // It keeps going the way it came: higher and further ahead.
     ahead = (angle: number) =>
@@ -441,9 +406,9 @@ export function landslideBreaks(
   const lasts = fx.reduced ? 0.6 : BREAKS;
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
-      rolled = fx.reduced ? 1 : ease(clamp01(t / 0.42)),
+      rolled = rolledBy(fx, t),
       left = 1 - smoothstep(0.55, 1, k),
-      spread = r * (0.2 + 0.74 * rolled);
+      spread = crestAt(r, rolled);
     // The floor it buries: dark and torn at its rim, and dry and pale in the
     // middle, where it is spread thin, so Wombolder stands out on it.
     for (const [size, c, alpha] of [

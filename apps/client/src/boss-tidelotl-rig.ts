@@ -47,7 +47,11 @@ import {
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
-import { dip, throughWater } from "./boss-redesign/tidelotl/waterline";
+import {
+  dip,
+  lightThrough,
+  throughWater,
+} from "./boss-redesign/tidelotl/waterline";
 
 const MAIN = "lotl-main",
   SKIN = "lotl-skin";
@@ -654,6 +658,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     if (!seen.has(key)) img.setVisible(false);
   if (!inOrder(rig.actor.list as Sorted[])) rig.actor.sort("vz");
   const pearl = { x: o.x + layout.pearl.x, y: o.y + layout.pearl.y };
+  const lit = (at: { y: number }) => (build ? lightThrough(P, at.y) : 1);
   // the pearl's glow and, in the last phase, the top gills' (the effects engine's light)
   if (!o.dead && P.h > -40 && (layout.pearlVisible || P.exposed > 0.05))
     fx.glow(
@@ -662,10 +667,17 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
       (16 + P.exposed * 12) * LOTL_SCALE,
       0xc8fffa,
       (0.25 + 0.35 * P.pearl + 0.1 * (phase - 1)) *
-        (layout.pearlVisible ? 1 : 0.5),
+        (layout.pearlVisible ? 1 : 0.5) *
+        lit(layout.pearl),
     );
   if (phase >= 3 && !o.dead && P.h > -30)
-    fx.glow(o.x + layout.gillTip.x, o.y + layout.gillTip.y, 14, 0xff78b8, 0.45);
+    fx.glow(
+      o.x + layout.gillTip.x,
+      o.y + layout.gillTip.y,
+      14,
+      0xff78b8,
+      0.45 * lit(layout.gillTip),
+    );
   // the open weak point's ring, as every boss shows it
   rig.front.clear();
   if (P.exposed > 0.02 && !o.dead) {

@@ -308,10 +308,11 @@ Three checks run in CI with the visual suite, and two numbers come back
 from players' phones:
 
 - **Effect budget** (`tests/visual/effect-budget.spec.ts`): every champion
-  casts its four skills and its ultimate at a still training dummy, with
-  `Math.random` seeded, and its heaviest frame is judged by the effects
-  engine's own counts (`FxFrameStats`): glow cover, smoke cover and live
-  particles. The limits are about twice the heaviest kit seen (glow 0.30
+  casts its three skills, holds its basic attack and casts its ultimate at a
+  still training dummy, with `Math.random` seeded, and its heaviest frame is
+  judged by the effects engine's own counts (`FxFrameStats`): glow cover,
+  smoke cover, live particles and the points of the shapes drawn (next item).
+  A cast whose effects were never seen fails too. The limits are about twice the heaviest kit seen (glow 0.30
   screens, smoke 0.52, particles 218), because which frame a run catches
   moves a peak by up to about 40%. `EFFECT_BUDGET_MEASURE=1` prints every
   champion's numbers. A second check, for free-for-all, has the four
@@ -321,6 +322,17 @@ from players' phones:
   limits: glow 2.6 screens and smoke 2.9 (about twice the 1.23 and 1.15
   seen), particles 700, the engine's hard cap (583 seen at most). When a
   kit measures heavier than one of the four, it takes its place.
+- **Drawn shapes** (same spec): effects drawn as solid shapes add no glow,
+  so the counts above don't see them. `FxFrameStats.points` adds up the
+  points of every shape on the effect layers, with a circle's or arc's steps
+  as the game's own renderer cuts them (`graphics-list/drawn-points.ts`); it
+  is counted only when a test or the perf overlay reads it. Limits: 40,000
+  for one kit (about twice the heaviest, Mossloth's ultimate, 19,514),
+  11,000 for one basic attack or skill (Pyranda's heaviest, 5,299) and
+  100,000 for four kits at once. The four most drawn kits (Mossloth,
+  Tidefin, Pyranda, Glacelle) have a free-for-all check of their own. To
+  lighten a move, give small shapes fewer points first: Wing Dust's
+  moths, under 30 px wide, went from 7,067 to 3,778 with no change to see.
 - **A real match** (`tests/visual/match-flow-budget.spec.ts`, at High and at
   Low): dressed fighters from the first snapshot, the briefing, then the
   fight. No fighter art may load mid-fight (512 textures before and after),
@@ -2484,16 +2496,39 @@ things make it cheap without any change to an effect's code:
 - **Convex or not** is answered without angles, and a dot up to 3 pixels of
   radius is an octagon.
 
-An effect's code can choose one more: **`StillDrawings`**
-(`graphics-list/still-drawings.ts`), for what stands still. A thing that looks
-the same frame after frame (a hedge, a drift, a scorch mark) is cut once and
-then only put in place: `stills.put(g, name, x, y, alpha, draw)`. The name must
-say everything its look depends on but its place and alpha. Things that change
-size are drawn once too, with `wider` and `higher`, if they have no lines (a
-line would grow with them).
+An effect's code can choose three more:
 
-It draws the plain way where Phaser's own renderer reads the list (its
+- **What stands still: `StillDrawings`** (`graphics-list/still-drawings.ts`). A thing that
+  looks the same frame after frame (a hedge, a drift, a scorch mark) is cut
+  once and then only put in place: `stills.put(g, name, x, y, alpha, draw)`.
+  The name must say everything its look depends on but its place and alpha.
+  Things that change size are drawn once too, with `wider` and `higher`, if
+  they have no lines (a line would grow with them).
+- **What is long between two edges: `BandShape`** (`graphics-list/band-shape.ts`). A
+  ribbon, a tongue of fire, a vine, a band of light: `begin()`, `add()` a
+  station at a time, `fill(g)`. As a path it isn't convex, and has to be cut
+  into triangles anew each frame.
+
+- **What is many small shapes: `PictureSheet`**
+  (`graphics-list/picture-sheet.ts`, 24 Dec 2026). A still drawing saves the
+  cutting, but the graphics card still paints every triangle: its edges, and
+  what lies hidden under another. A picture sheet paints such drawings on one
+  texture, once, and puts each as one flat shape close round it. It pays for
+  a thing of many overlapping pieces that doesn't change, fade or take
+  another colour; for a few large shapes a still drawing is the lighter.
+
+All three draw the plain way where Phaser's own renderer reads the list (its
 Canvas renderer, or another version of Phaser).
+
+Mossloth's garden (`ultimate-fx/garden-pictures.ts`: bed, hedge, flower heads)
+is the first on a sheet. Milliseconds a frame takes with the garden in full
+growth, painted by the processor in the cloud container (no graphics card,
+so only the share saved carries over to a phone), two runs each:
+
+| Level | Court alone | With the garden, before | After | Triangles' corners, before → after |
+| ----- | ----------- | ----------------------- | ----- | ---------------------------------- |
+| Low   | 9           | 21.3                    | 15.9  | 15,200 → 7,100                     |
+| High  | 22          | 47.4                    | 37.6  | 20,300 → 10,600                    |
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
@@ -2670,6 +2705,127 @@ frame time), and account 1's finding that the 2× sprites'
 `imageSmoothingQuality = "high"` draws are about 70% of Plaza script time;
 the script cost is roughly 0.2 ms a visitor unthrottled, and that is the
 first place to look to go past 50.
+
+## A fight on tape: comparing two builds' frames (24 Dec 2026)
+
+`PERF_GPU=1` of `tests/visual/battle-performance.spec.ts` plays one fight in
+real time to compare two checkouts: `PERF_QUALITY=low|high`, `PERF_SECONDS=12`,
+and `PERF_SQUAD` with four champions' ids (`mossloth,terradon,tidefin,auralynx`;
+`heavy` as before). CI doesn't set it: its profiles are unchanged.
+
+Since 24 Dec the fight is worked out before its clock starts, and each frame
+first takes the snapshots due by then, as a page takes what a server of its
+own has sent. Before, a timer in the page worked the fight out as it went.
+Painting on the CPU keeps that page busy all the time, so the timer waited:
+in 27 to 45% of the frames the fight was more than 0.2 s behind the clock, at
+worst 2.5 s, and then it rushed. Two builds froze at different moments, so
+they never drew the same fight. The check that the sample follows the
+server's clock compares only the sample's two ends, and mostly passed; a
+second one now asks it of every frame (`worstBehindMs`). The first check and
+its limit are as they were.
+
+It was found by a contradiction: main 7f3184f59 against the redrawn moves
+(c33b068ae), Auralynx, Mystowl, Glacelle and Tidefin at High. Live, 17 to 23%
+more time between frames; the same fight stepped frame by frame on both
+sides, 6% less paint. With each frame taking what is due, the live fight and
+one stepped at the live frames' own times draw the same vertices, second by
+second. The rounds of every way of playing it, the discarded ones too, are in
+`effect-cost/raw/` on the branch `claude/skills-upgrade-a-pictures`.
+
+A build can weigh less than another at 30 frames a second and more at 12:
+effects made of many short strokes and glows thin out when frames get long,
+and drawn shapes do not. So compare at the frame rate the fight really has.
+
+The match also opens in its countdown now, and waits for the effects'
+rehearsal, so that both builds start the fight as a player's phone does. The
+server's own work is left out of the frames: no player's page does it.
+
+### The redrawn moves against 1.1: the verdict (24 Dec 2026)
+
+Main c05b28971 (what 1.1 players have) against the 18 champions' redrawn moves
+with every saving that changes no picture. Three squads of four dear kits,
+every ultimate cast as soon as it is charged, six rounds of each, all on the
+clock. **These are not a phone's milliseconds**: a cloud container, 4 cores of
+an Intel Xeon at 2.3 GHz, Chromium painting on the CPU. Read the change, not
+the size. Median frame, mean change and its 95% range:
+
+|                              | Low                        | High                      |
+| ---------------------------- | -------------------------- | ------------------------- |
+| Time between frames          | +5.8%, +2.4 ms [−0.2, 5.1] | +3.1%, +2.4 ms [0.5, 4.4] |
+| The browser's work, all told | +2.2 ms [−0.2, 4.5]        | +0.5 ms [−1.7, 2.4]       |
+| Our script                   | +21%, +1.0 ms [0.7, 1.3]   | +17%, +1.0 ms [0.8, 1.2]  |
+| Our script, 95th percentile  | +22%, +1.8 ms [1.2, 2.4]   | +20%, +2.0 ms [1.6, 2.5]  |
+
+The aim was +5% at Low and +10% at High. The time between frames is there
+at High and at the line, within the error, at Low. The script is not, and was
+accepted: players' phones report 3 to 4 ms of it at the median (Android, 8–24
+Dec), so it is about 1 ms of a 16.7 ms frame.
+
+- **What the moves cost** is edges: more, smaller shapes. They cover about
+  the same pixels as before (−9 to +8%), in fewer draws at Low. Painting on a
+  CPU charges for edges; a graphics chip should charge little, but no phone
+  has been measured.
+- **What saved the most** was not in the moves. An ultimate's dim and its wash
+  of colour were two layers over the whole view; `screen-veil.ts` lays them as
+  one, with no pixel more than 2 steps of 255 away. A frame that shows it takes
+  19.5 → 13.7 ms at Low and 49 → 34.5 ms at High here. **Count the layers over
+  the whole view first**: they are the dearest thing a frame paints.
+- **Six kits of 18** are over their share of the limit at Low by themselves
+  (Mossloth, Tidefin, Terradon, Lumoth, Auralynx, Pangrove), one at High
+  (Mossloth). All 18 together paint about as much as before.
+- **Trimming the moves' art** at Low was tried in ten places and turned down:
+  0.04 to 0.25 ms each, and three looked worse. The first thing to switch off
+  if phones fall short at Low is the dim and wash itself (about 2 ms more a
+  frame here): `Fx.drawUltimate`.
+
+The table was measured before Overgrowth's garden stood as pictures
+(section 35). That takes about half of what the garden adds to a frame, 5 of
+12 ms at Low and 10 of 25 at High here, and no squad has been timed with it.
+
+Every round, the tools and the pictures: `effect-cost/` on the branch
+`claude/skills-upgrade-a-pictures` (`GAINS.md`, `ART-CUTS.md`).
+
+**The slow frames** (script over 16.7 ms; 7 of 4,847 frames at Low and 15 of
+2,659 at High, nearly all in the squad of Voltkit, Cindrake, Tidefin and
+Lumoth) are the opening rush, not one move. All but one of that squad's came in
+its first 3.6 seconds, when four fighters cast everything they have at once: at its fullest
+second a frame of 2.0 (stepped frame by frame) draws 126 thousand vertices at High (main 73), a second
+later 46. A processor profile shows no build, load or first paint in them, and
+rehearsing every move twice behind the loading screen changed nothing. The
+largest part is Riptide, about 40 of the 126 (its foam lip 17); its discs
+already have as few corners as still look round. So fewer slow frames would
+take less foam, not a cache.
+
+### Checking it on real phones, in a few minutes
+
+One Android and one iPhone, on the version that has the redrawn moves.
+
+1. Turn the read-out on: tap the title **Graphics** in Settings five times
+   within 3 seconds ("Frame rate read-out on"). In a browser, `?perf=1` in the
+   address does it too.
+2. Settings → Graphics: **Auto**. PLAY → **Free-for-all**, as **Voltkit**. Bots
+   fill the empty seats. Stay near the others and cast the ultimate each time
+   it is ready.
+3. Take a screenshot while ultimates are on screen, and one near the end.
+4. The same again with Graphics on **Low**.
+
+The read-out's first line is the last second: `58 fps p95 21ms stut 0%`.
+`p95`: 95 frames of 100 were shorter than this. `stut`: the share of the time
+spent in frames that missed 30 a second. The second line starts with the
+level Auto has picked. A 90 Hz screen that misses frames is held to an even
+45 fps on purpose (`frame-cap.ts`): that is fine.
+
+|      | Fine                              | Too slow                          |
+| ---- | --------------------------------- | --------------------------------- |
+| Auto | 45 fps or more, `stut` under 5%   | Auto falls to Low and stays there |
+| Low  | 45 fps or more, `p95` under 33 ms | `stut` 5% or more in both matches |
+
+Low too slow: look at the match's own report, saved as it ends (section 10),
+before changing anything. `workP95` under 16.7 ms with long frames means the
+graphics chip can't keep up: switch the dim and wash off at Low first.
+`workP95` over 16.7 ms means our script: that switch won't help. Play one
+match on 1.1 on the same phone if there is doubt: what it does there is what
+2.0 is held to.
 
 ## Steps go out on time on a busy page (23 Dec 2026)
 

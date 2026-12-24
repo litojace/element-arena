@@ -1,3 +1,8 @@
+import {
+  COMMAND,
+  numbersAfter,
+} from "../../apps/client/src/graphics-list/commands";
+
 /** A stand-in for the battle's scene, for tests of what an ultimate draws. */
 
 /** Anything callable, chainable and readable: a stand-in for Phaser objects. */
@@ -9,53 +14,93 @@ export function deep(overrides: Record<string | symbol, unknown> = {}): any {
   });
 }
 interface Counter {
+  duration: number;
   onUpdate: (t: { getValue(): number }) => void;
   onComplete: () => void;
 }
-function runThrough(cfg: Counter) {
-  for (const v of [0, 0.5, 1]) cfg.onUpdate({ getValue: () => v });
+/** The moments of a tween that are drawn: its start, middle and end. */
+const THROUGH = [0, 0.5, 1];
+function runThrough(cfg: Counter, moments = THROUGH) {
+  for (const v of moments) cfg.onUpdate({ getValue: () => v });
   cfg.onComplete();
 }
 /**
  * A scene that notes how wide each ellipse is stroked, how far each arc
- * reaches, each line's ends, each filled ellipse and each filled outline. Its
+ * reaches, each line's ends, each filled ellipse, outline and triangle. Its
  * tweens run through at once, at three moments, or never where they are
  * `held`: only what a frame draws is noted, until `runHeld` runs them through.
+ * `moments` picks others: [0] is what the first frame shows. With `webgl` its
+ * layers keep a command list as Phaser's do, so still drawings are cut once
+ * and placed; `written` says how many shapes and points went into the lists
+ * since it was last asked.
  */
-export function fakeScene({ held = false } = {}) {
+export function fakeScene({
+  held = false,
+  moments = THROUGH,
+  webgl = false,
+} = {}) {
   const widths: number[] = [],
     arcs: number[] = [],
     lines: number[][] = [],
     ellipses: number[][] = [],
+    /** Each filled circle, noted as an ellipse is. */
+    circles: number[][] = [],
     outlines: { x: number; y: number }[][] = [],
+    /** Each filled triangle's corners: x and y in turn. */
+    triangles: number[][] = [],
     /** Each ellipse stroked: how wide, and how strong its line. */
     rings: { wide: number; alpha: number }[] = [],
-    waiting: Counter[] = [];
+    /** Every colour filled or stroked with, in order. */
+    paints: number[] = [],
+    /** How strong each of those is, 0 to 1. */
+    strengths: number[] = [],
+    waiting: Counter[] = [],
+    lists: number[][] = [];
   const graphics = () => {
     let line = 1;
+    const list: number[] = [];
+    lists.push(list);
     const g: any = new Proxy(
       {},
       {
         get: (_t, key) =>
           key === "scene"
             ? scene
-            : (...a: any[]) => {
-                if (key === "lineStyle") line = a[2] ?? 1;
-                if (key === "strokeEllipse") {
-                  widths.push(a[2]);
-                  rings.push({ wide: a[2], alpha: line });
-                }
-                if (key === "fillEllipse") ellipses.push(a);
-                if (key === "fillPoints") outlines.push(a[0]);
-                if (key === "arc") arcs.push(a[2]);
-                if (key === "lineBetween") lines.push(a);
-                return g;
-              },
+            : key === "commandBuffer"
+              ? list
+              : (...a: any[]) => {
+                  if (webgl && /^(fill|stroke|line)(?!Style)/.test(String(key)))
+                    // One small square for each shape or point it draws.
+                    for (let n = a[0]?.length ?? 1; n > 0; n--)
+                      list.push(COMMAND.FILL_RECT, 0, 0, 1, 1);
+                  if (key === "lineStyle") line = a[2] ?? 1;
+                  if (key === "lineStyle") paints.push(a[1]);
+                  if (key === "fillStyle") paints.push(a[0]);
+                  if (key === "lineStyle") strengths.push(a[2] ?? 1);
+                  if (key === "fillStyle") strengths.push(a[1] ?? 1);
+                  if (key === "strokeEllipse") {
+                    widths.push(a[2]);
+                    rings.push({ wide: a[2], alpha: line });
+                  }
+                  if (key === "fillEllipse") ellipses.push(a);
+                  if (key === "fillCircle")
+                    circles.push([a[0], a[1], a[2] * 2, a[2] * 2]);
+                  // A copy: a shape may write its next points over these.
+                  if (key === "fillPoints")
+                    outlines.push(
+                      a[0].map((p: { x: number; y: number }) => ({ ...p })),
+                    );
+                  if (key === "arc") arcs.push(a[2]);
+                  if (key === "lineBetween") lines.push(a);
+                  if (key === "fillTriangle") triangles.push(a);
+                  return g;
+                },
       },
     );
     return g;
   };
   const scene: any = deep({
+    sys: { game: { renderer: { type: webgl ? 2 : 1 } } },
     events: {
       on: () => undefined,
       once: () => undefined,
@@ -68,7 +113,7 @@ export function fakeScene({ held = false } = {}) {
     tweens: {
       addCounter: (cfg: Counter) => {
         if (held) waiting.push(cfg);
-        else runThrough(cfg);
+        else runThrough(cfg, moments);
       },
     },
   });
@@ -77,8 +122,41 @@ export function fakeScene({ held = false } = {}) {
     for (let next = waiting.shift(); next; next = waiting.shift())
       runThrough(next);
   };
+  /** The next frame, `ms` on: everything held is drawn once, or is over. */
+  const spent = new Map<Counter, number>();
+  const runFrame = (ms: number) => {
+    for (const cfg of waiting.splice(0)) {
+      const k = Math.min(1, (spent.get(cfg) ?? 0) + ms / cfg.duration);
+      spent.set(cfg, k);
+      cfg.onUpdate({ getValue: () => k });
+      if (k < 1) waiting.push(cfg);
+      else cfg.onComplete();
+    }
+  };
+  const written = () =>
+    lists.reduce((sum, list) => {
+      let shapes = 0;
+      for (let i = 0; i < list.length; i += 1 + numbersAfter(list, i)) shapes++;
+      list.length = 0;
+      return sum + shapes;
+    }, 0);
   return {
-    ...{ scene, graphics, widths, arcs, lines, ellipses, outlines, rings },
+    written,
+    ...{
+      scene,
+      graphics,
+      widths,
+      arcs,
+      lines,
+      ellipses,
+      circles,
+      outlines,
+      triangles,
+      rings,
+    },
+    paints,
+    strengths,
     runHeld,
+    runFrame,
   };
 }

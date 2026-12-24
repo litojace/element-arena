@@ -3,9 +3,9 @@
 import numpy as np
 
 from skill_sheet import Sheet, loop, noise, tone
-from sound_cut import SR, fade, lowpass, mix, speed
+from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
-from .recordings import CREATURES, GHOST, SFX, SWISHES, WOOD_METAL
+from .recordings import CREATURES, EARTH, GHOST, SFX, SPELLS, SWISHES, WOOD_METAL
 
 LOW, HIGH = 466.2, 523.3
 
@@ -109,5 +109,19 @@ def make(cut):
         (tone(520, 200, 0.14, 0.002, 0.12, "reed"), 0, 0.7),
         (tone(988, 622, 0.55, 0.004, 0.48, "soft", (7, 0.09)), 0.02, 0.5),
         (tone(622, 740, 0.5, 0.004, 0.42, "soft", (6, 0.08)), 0.02, 0.4),
+    ))
+    # The walls slide back into the floor, stone on stone, and shut flush with
+    # it 0.32 s after the maze ends, as they do in the picture (FLUSH in
+    # ultimate-fx/mind-maze.ts).
+    slide = 0.32
+    n = slide + 0.02
+    rub = speed(cut.load(SFX + "door_01.ogg", 1.08, 1.4), 0.8)
+    earth = speed(cut.load(EARTH, 0.57, 1.0), 0.9)
+    sheet.once("maze-walls", mix(
+        (fade(lowpass(rub, 2600)[: int(n * SR)], 0.025, 0.06), 0, 1),
+        (fade(highpass(earth, 200)[: int(n * SR)], 0.025, 0.06), 0, 0.6),
+        (fade(cut.load(SPELLS + "stones_03.ogg", 0.09, 0.4), 0.06, 0.12), 0.02, 0.16),
+        (tone(290, 130, 0.16, 0.004, 0.13, "soft"), slide, 0.5),
+        (noise(250, 800, 0.05, 0.003, 0.04), slide, 0.12),
     ))
     return sheet

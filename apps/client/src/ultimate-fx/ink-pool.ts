@@ -1,5 +1,6 @@
 import type { Fx } from "../fx-engine";
-import { hash } from "../fx-kits";
+import { hash, type G } from "../fx-kits";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { ARM } from "./kraken-arm";
 import type { Pt } from "./lightning";
 
@@ -95,10 +96,27 @@ export function inkOutline(
   return [...outer, ...inner];
 }
 
+/** Pools that have run all the way out, by their shape. */
+const pools = new StillDrawings<string>(8);
 export function inkPool(fx: Fx, s: InkSpill, alpha: number) {
   if (s.reach <= 0.02 || alpha <= 0) return;
   const g = fx.floorSolid,
-    steps = fx.lavish ? 44 : 26;
+    steps = fx.lavish ? 44 : 26,
+    { x, y, ...shape } = s;
+  if (s.reach < 1) spilt(g, s, steps, alpha);
+  else
+    pools.put(
+      g,
+      `${steps} ${Object.values(shape).join(" ")}`,
+      x,
+      y,
+      alpha,
+      (g, alpha) => spilt(g, { ...s, x: 0, y: 0 }, steps, alpha),
+    );
+  if (fx.lavish) skyOnIt(fx, s, alpha);
+}
+/** The ink itself: its shore, the sheen along it and the deep. */
+function spilt(g: G, s: InkSpill, steps: number, alpha: number) {
   for (const [color, share, lobes, show] of [
     [ARM.ink, 0.98, 0.1, 0.9],
     [SHEEN, 0.945, 0.1, 0.8],
@@ -108,7 +126,6 @@ export function inkPool(fx: Fx, s: InkSpill, alpha: number) {
       inkOutline(s, share, lobes, steps),
       true,
     );
-  if (fx.lavish) skyOnIt(fx, s, alpha);
 }
 
 /** Sky on it: long pale licks that slide as it moves. */

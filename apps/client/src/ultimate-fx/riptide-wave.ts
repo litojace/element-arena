@@ -2,18 +2,15 @@ import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
-import {
-  TAU,
-  ease,
-  hash,
-  lifeOf,
-  shotOn,
-  type FxKit,
-  type G,
-} from "../fx-kits";
-import { WATER, breakingWave, onLane, type Lane } from "./breaking-wave";
+import { ease, hash, lifeOf, shotOn, type FxKit, type G } from "../fx-kits";
+import { WATER, crown } from "../fx-bits/water";
+import { SmoothLine } from "../graphics-list/smooth-line";
+import { behindWave, breakingWave } from "./breaking-wave";
 import { drawnMemory } from "./drawn-memory";
+import { foamLace, type Lace } from "./foam-lace";
+import { fillLane, laneAt, laneInView, onLane, type Lane } from "./lane";
 import { SQ } from "./solids";
+import { wetAt, wetHalf, wetSheet, wetSides } from "./wet-sheet";
 
 /**
  * Tidefin · Riptide Wave: "Two walls of water roll across the court." The
@@ -28,8 +25,8 @@ const HIGH = 82;
 /** Seconds: up out of the floor, then its lip comes over. */
 const REAR = 0.2,
   OVER = 0.34;
-/** How long the floor stays wet behind it. */
-const WET = 0.95;
+/** How long the floor stays wet behind it: dry when the second wave comes. */
+export const WET = 0.65;
 /**
  * The server strikes from this far behind the front up to the front itself:
  * a surge of white water on the floor, with whoever it carries in it. The
@@ -37,14 +34,9 @@ const WET = 0.95;
  */
 const SURGE = 60;
 /** The water's own depth: the sheet starts behind it. */
-const DEEP = SURGE + 74;
+export const DEEP = SURGE + 74;
 
-const laneOf = (z: Zone): Lane => ({
-  x: z.x,
-  y: z.y,
-  angle: z.angle ?? 0,
-  half: z.radius,
-});
+const laneOf = (z: Zone) => laneAt(z.x, z.y, z.angle ?? 0, z.radius);
 
 /** The lane from `from` to `to` along it, filled, with its two true edges. */
 function laneMark(
@@ -57,13 +49,11 @@ function laneMark(
   edge: number,
 ) {
   if (to - from < 2) return;
-  const [a, b, c, d] = [
-    onLane(l, from, -l.half),
-    onLane(l, to, -l.half),
-    onLane(l, to, l.half),
-    onLane(l, from, l.half),
-  ];
-  fx.floorSolid.fillStyle(color, fill).fillPoints([a, b, c, d], true);
+  fillLane(fx.floorSolid.fillStyle(color, fill), l, from, to);
+  const a = onLane(l, from, -l.half),
+    b = onLane(l, to, -l.half),
+    c = onLane(l, to, l.half),
+    d = onLane(l, from, l.half);
   for (const [width, tone, share] of [
     [5.5, WATER.ink, 0.45],
     [2.6, mixColour(color, WATER.white, 0.35), 1],
@@ -74,6 +64,7 @@ function laneMark(
       .lineBetween(d.x, d.y, c.x, c.y);
 }
 
+const ripple = new SmoothLine();
 /** A foam edge of water on the floor, right across the lane. */
 function tideLine(
   fx: Fx,
@@ -84,19 +75,19 @@ function tideLine(
   alpha: number,
 ) {
   const n = 22,
-    pts = Array.from({ length: n + 1 }, (_, i) => {
-      const s = (i / n) * 2 - 1;
-      return onLane(
+    g = fx.floorSolid;
+  ripple.begin();
+  for (let i = 0; i <= n; i++) {
+    const s = (i / n) * 2 - 1,
+      p = onLane(
         l,
         along + bow * (1 - s * s) + 3.5 * Math.sin(i * 1.9 + time * 6),
         s * l.half,
       );
-    });
-  fx.floorSolid
-    .lineStyle(8, WATER.deep, 0.4 * alpha)
-    .strokePoints(pts, false)
-    .lineStyle(4.5, WATER.foam, 0.95 * alpha)
-    .strokePoints(pts, false);
+    ripple.add(p.x, p.y);
+  }
+  ripple.fill(g.fillStyle(WATER.deep, 0.4 * alpha), 8);
+  ripple.fill(g.fillStyle(WATER.foam, 0.95 * alpha), 4.5);
 }
 
 function windup(
@@ -112,7 +103,7 @@ function windup(
   now: number,
 ) {
   const fx = fxFor(g.scene),
-    l: Lane = { x, y, angle, half: a.radius },
+    l = laneAt(x, y, angle, a.radius),
     long = Math.min(a.range, 520) * (0.4 + k * 0.6),
     time = now / 1000;
   fx.essential(() => {
@@ -144,76 +135,40 @@ function windup(
   fx.glow(x, y - 12, 22 + k * 20, color, 0.3 + k * 0.3);
 }
 
-/**
- * One line of foam across the lane. Each bends against the next, so together
- * they are the net that a wave leaves on sand. It is broken where it has
- * run dry.
- */
-function lace(
-  fx: Fx,
-  l: Lane,
-  i: number,
-  step: number,
-  half: number,
-  alpha: number,
-  width: number,
-  seed: number,
-) {
-  const cells = fx.lavish ? 5 : 3,
-    each = 8,
-    n = cells * each;
-  fx.floorSolid.lineStyle(width, WATER.foam, alpha);
-  for (let c = 0; c < cells; c++) {
-    if (hash(i * 7.3 + c * 3.1 + seed) < 0.25) continue;
-    const pts = Array.from({ length: each + 1 }, (_, m) => {
-      const s = (c * each + m) / n,
-        bend =
-          Math.cos(s * cells * TAU + (i % 2) * Math.PI) *
-          step *
-          (0.3 + 0.24 * hash(i * 3.7 + c));
-      return onLane(
-        l,
-        (i + 0.5) * step +
-          bend +
-          4 * Math.sin(m * 1.3 + i * 2.7) +
-          9 * Math.sin(s * 9 + i),
-        (s * 2 - 1) * half,
-      );
-    });
-    fx.floorSolid.strokePoints(pts, false);
-  }
-}
+/** Each fleck of the surge: how far behind its edge, how far aside, how big. */
+const FLECKS = Array.from({ length: 96 }, (_, i) => ({
+  deep: hash(i * 4.1) ** 1.7,
+  aside: hash(i * 2.9),
+  big: 0.75 + 0.5 * hash(i * 1.7),
+}));
 
 /** White water rushing ahead of the wall: all of the band that strikes. */
 function surge(fx: Fx, l: Lane, z: Zone, front: number, time: number) {
   const back = Math.max(0, front - SURGE - 10);
   if (front - back < 4) return;
   const g = fx.floorSolid,
-    band = (from: number, to: number) => [
-      onLane(l, from, -l.half),
-      onLane(l, to, -l.half),
-      onLane(l, to, l.half),
-      onLane(l, from, l.half),
-    ];
-  g.fillStyle(mixColour(z.color, WATER.deep, 0.15), 0.75).fillPoints(
-    band(back, front),
-    true,
-  );
+    n = fx.lavish ? FLECKS.length : 40,
+    // Fewer of them are bigger, so that they still fill it.
+    size = (FLECKS.length / n) ** 0.4;
+  g.fillStyle(mixColour(z.color, WATER.deep, 0.15), 0.75);
+  fillLane(g, l, back, front);
   // Foam: packed along its edge, broken into flecks further back.
-  const n = fx.lavish ? 96 : 40;
   for (let i = 0; i < n; i++) {
-    const deep = hash(i * 4.1) ** 1.7,
+    const { deep, aside, big } = FLECKS[i],
       sway = 4 * Math.sin(time * 9 + i * 2.2),
-      p = onLane(
-        l,
-        Math.max(back, front - 5 - deep * (SURGE - 8) + sway * deep),
-        (((i + hash(i * 2.9)) / n) * 2 - 1) * (l.half - 5),
-      ),
-      r = (9 - 6 * deep) * (0.75 + 0.5 * hash(i * 1.7)) * (96 / n) ** 0.4;
+      along = Math.max(back, front - 5 - deep * (SURGE - 8) + sway * deep),
+      across = (((i + aside) / n) * 2 - 1) * (l.half - 5),
+      r = (9 - 6 * deep) * big * size;
     g.fillStyle(
       i % 4 ? WATER.foam : WATER.white,
       0.95 - 0.35 * deep,
-    ).fillEllipse(p.x, p.y, r * 2.2, r * 1.5, 10);
+    ).fillEllipse(
+      l.x + l.dx * along - l.dy * across,
+      l.y + l.dy * along + l.dx * across,
+      r * 2.2,
+      r * 1.5,
+      10,
+    );
   }
 }
 
@@ -222,33 +177,30 @@ function surge(fx: Fx, l: Lane, z: Zone, front: number, time: number) {
  * the wall left it, draining. `front` runs on past the lane's end while it
  * dries.
  */
-function wake(fx: Fx, l: Lane, z: Zone, front: number, alpha: number) {
-  const speed = z.ability.speed,
+function wake(fx: Fx, l: Lane, z: Zone, front: number) {
+  const g = fx.floorSolid,
+    speed = z.ability.speed,
     step = 46,
+    sheet = mixColour(z.color, WATER.deep, 0.35),
     end = Math.min(front - DEEP, z.ability.range),
     // Wet floor older than this has dried.
     from = Math.max(0, front - DEEP - speed * WET),
     dry = (d: number) => (front - DEEP - d) / (speed * WET);
   if (end <= from) return;
+  wetSheet(fx, l, sheet, from, end, dry);
   for (let i = Math.floor(from / step); i * step < end; i++) {
     const d0 = Math.max(from, i * step),
       d1 = Math.min(end, (i + 1) * step),
       age = dry((d0 + d1) / 2),
-      wet = (1 - age) ** 1.4 * alpha;
-    if (wet <= 0.02) continue;
-    // It drains to the middle, and leaves islands of dry floor.
-    const half = l.half * (1 - 0.1 * age - 0.05 * hash(i * 1.3 + z.id)),
-      quad = [
-        onLane(l, d0, -half),
-        onLane(l, d1, -half),
-        onLane(l, d1, half),
-        onLane(l, d0, half),
-      ];
-    fx.floorSolid
-      .fillStyle(mixColour(z.color, WATER.deep, 0.35), 0.34 * wet)
-      .fillPoints(quad, true);
+      wet = wetAt(age);
+    if (wet <= 0.02 || !laneInView(fx.scene, l, d0, d1)) continue;
+    const half = wetHalf(l, age, hash(i * 1.3 + z.id));
+    wetSides(g, l, sheet, d0, d1, half, dry);
     if (fx.reduced) continue;
-    lace(fx, l, i, step, half, 0.7 * wet, 3 * (1 - 0.6 * age), z.id);
+    const lace: Lace = fx.lavish
+      ? { cells: 5, step, width: 3 * (1 - 0.6 * age), seed: z.id }
+      : { cells: 3, step, width: 2.2, seed: z.id };
+    foamLace(g, lace, l, i, fx.lavish ? half : l.half * 0.92, 0.7 * wet);
   }
 }
 
@@ -259,7 +211,7 @@ const waves = drawnMemory(
     const fx = fxFor(scene),
       l = laneOf(z);
     shotOn(scene)(WET * 1000, (k) =>
-      wake(fx, l, z, z.ability.range + z.ability.speed * WET * k, 1),
+      wake(fx, l, z, z.ability.range + z.ability.speed * WET * k),
     );
   },
 );
@@ -285,7 +237,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     kept.reared = true;
     rearUp(fx, l, z.color);
   }
-  wake(fx, l, z, front, 1);
+  wake(fx, l, z, front);
   fx.essential(() => {
     // The lane still ahead of it (it crosses the whole court): jump it.
     laneMark(fx, l, front, Math.min(a.range, front + 360), z.color, 0.13, 0.9);
@@ -294,6 +246,8 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   const high = HIGH * (0.2 + 0.8 * rear + swell) * (1 - 0.62 * away),
     // Where the wall stands: it drops back behind the surge as it rears.
     wall = front - SURGE * rear;
+  // It crosses the whole court: rolled off the screen, it is only its lane.
+  if (!laneInView(scene, l, wall - DEEP, front + high, high * 2)) return;
   if (!fx.reduced) surge(fx, l, z, front, time);
   shade(fx, l, wall, high);
   breakingWave(
@@ -314,24 +268,14 @@ function zone(g: G, z: Zone, progress: number, now: number) {
 
 /** Its shadow on the floor in front: it leans over, and light is above. */
 function shade(fx: Fx, l: Lane, front: number, high: number) {
-  for (const [reach, share] of [
-    [high * 0.42, 0.16],
-    [high * 0.22, 0.2],
-  ])
-    fx.floorSolid
-      .fillStyle(WATER.ink, share)
-      .fillPoints(
-        [
-          onLane(l, front - 20, -l.half),
-          onLane(l, front + reach, -l.half * 0.96),
-          onLane(l, front + reach, l.half * 0.96),
-          onLane(l, front - 20, l.half),
-        ],
-        true,
-      );
+  const g = fx.floorSolid,
+    near = front + high * 0.22,
+    side = l.half * 0.96;
+  fillLane(g.fillStyle(WATER.ink, 0.33), l, front - 20, near, l.half, side);
+  fillLane(g.fillStyle(WATER.ink, 0.16), l, near, front + high * 0.42, side);
 }
 
-/** Foam boiling at its foot, and spray torn off the lip. */
+/** Foam boiling at the foot of the wall just drawn, and spray torn off the lip. */
 function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
   const g = fx.floorSolid,
     n = fx.lavish ? 24 : 12,
@@ -345,7 +289,8 @@ function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
         ),
         r: (8 + 7 * hash(i * 3.3) + 2 * beat) * (24 / n) ** 0.5,
       };
-    });
+      // Rolling across the screen, the wall stands before most of it.
+    }).filter((p) => !behindWave(p.x, p.y + 1.5, p.r * 1.1, p.r * 0.8 + 1.5));
   // One bank of foam: its shade first, then its white tops.
   for (const [tone, drop, share] of [
     [mixColour(z.color, WATER.deep, 0.45), 3, 1],
@@ -429,38 +374,6 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     }
   });
 };
-
-/** One splash of water standing up from the floor: fingers off a crown. */
-function crown(
-  g: G,
-  x: number,
-  y: number,
-  wide: number,
-  high: number,
-  color: number,
-  alpha: number,
-) {
-  const n = 48,
-    fingers = 4.5,
-    edge = Array.from({ length: n + 1 }, (_, i) => {
-      const u = (i / n) * 2 - 1,
-        // Round heads of water with thin webs between them.
-        head = Math.abs(Math.cos(u * fingers * Math.PI * 0.5)) ** 0.7,
-        own = 0.8 + 0.3 * hash(Math.round((u * fingers) / 2) + 9);
-      return {
-        x: x + u * wide * (0.72 + 0.42 * head),
-        y: y - high * (1 - 0.5 * u * u) * own * (0.4 + 0.6 * head),
-      };
-    }),
-    pts = [{ x: x - wide * 0.6, y }, ...edge, { x: x + wide * 0.6, y }];
-  g.lineStyle(4.5, WATER.ink, alpha).strokePoints(pts, true, true);
-  g.fillStyle(mixColour(color, WATER.deep, 0.2), alpha).fillPoints(pts, true);
-  g.fillStyle(mixColour(color, WATER.foam, 0.55), alpha).fillPoints(
-    pts.map((p) => ({ x: x + (p.x - x) * 0.66, y: y - (y - p.y) * 0.62 })),
-    true,
-  );
-  g.lineStyle(3, WATER.foam, alpha).strokePoints(edge, false);
-}
 
 /** Carried into a wall: the water bursts up it round them. */
 const impact: NonNullable<FxKit["impact"]>[string] = (

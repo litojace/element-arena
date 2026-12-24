@@ -11,15 +11,23 @@ export const LUMOTH_SOUNDS: ChampionSounds = {
     glint: {
       cast: { clips: ["glint-1", "glint-2", "glint-3"], db: LEVEL.basic },
     },
-    // A flap, and a sparkle for each of the five motes.
+    // A flap, and a sparkle for each of the five motes; each goes up in a
+    // puff where it lands.
     "wing-dust": {
       cast: { clips: ["dust-flap"], db: LEVEL.skill },
+      shots: {
+        land: {
+          clips: ["dust-puff-1", "dust-puff-2", "dust-puff-3"],
+          db: LEVEL.landing - 11,
+        },
+      },
     },
     // "Pwing!"
     "eyespot-flash": {
       cast: { clips: ["eye-pwing"], db: LEVEL.skill },
     },
-    // The motif lights; a warm flutter while it is lit; it dims.
+    // A paper lantern unfolds and the motif lights it; a warm flutter while
+    // it is lit; it dims.
     kindle: {
       cast: { clips: ["kindle-light"], db: LEVEL.skill },
       bed: {
@@ -36,13 +44,13 @@ export const LUMOTH_SOUNDS: ChampionSounds = {
       windUp: { clips: ["flare-flutter"], db: LEVEL.windUp },
       cast: { clips: ["flare-open"], db: LEVEL.ultimate },
       bed: {
-        clip: "flare-hum",
+        clip: "flare-lantern",
         db: LEVEL.ultimateBed,
         while: "zone",
         rise: 0.3,
         fall: 0.06,
       },
-      shots: { burst: { clips: ["flare-bloom"], db: LEVEL.ultimate } },
+      shots: { burst: { clips: ["flare-tear"], db: LEVEL.ultimate + 2 } },
     },
   },
 };

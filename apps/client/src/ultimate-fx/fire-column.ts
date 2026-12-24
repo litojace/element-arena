@@ -1,3 +1,4 @@
+import { BandShape } from "../graphics-list/band-shape";
 import { hash, type G } from "../fx-kits";
 import { FIRE, flameTongue } from "./flames";
 
@@ -35,42 +36,80 @@ function lick(h: number, time: number, seed: number) {
   );
 }
 
-/** The whole shape at `share` of its width, foot to top. */
-function silhouette(
-  look: ColumnLook,
-  share: number,
-  seed: number,
-  grow = 0,
-): Pt[] {
-  const high = look.foot - look.top,
-    n = Math.max(2, Math.ceil(high / (look.rich ? SLICE : SLICE * 2))),
-    left: Pt[] = [],
-    right: Pt[] = [];
-  for (let i = 0; i <= n; i++) {
-    const h = (high * i) / n,
-      // It spreads where it stands on the floor and opens toward the sky.
-      skirt = 0.3 * Math.exp(-h / 30),
-      w = look.wide * share * (0.8 + skirt + 0.22 * (i / n)),
-      sway = look.wide * 0.09 * Math.sin(h / 78 - look.time / 170),
-      y = look.foot - h;
-    left.push({
-      x: look.x + sway - w * (1 + lick(h, look.time, seed)) - grow,
-      y,
-    });
-    right.push({
-      x: look.x + sway + w * (1 + lick(h, look.time, seed + 0.47)) + grow,
-      y,
-    });
-  }
-  // A round foot, so it stands in the floor and not on a line.
-  const foot = { ...right[0] },
-    round: Pt[] = [0.25, 0.5, 0.75].map((k) => ({
-      x: foot.x + (left[0].x - foot.x) * k,
-      y: look.foot + look.wide * share * 0.3 * Math.sin(k * Math.PI) - grow,
-    }));
-  return [...left, ...right.reverse(), ...round];
+/** One tone of the column: its colour, its share of the width, its licks. */
+interface Tone {
+  color: number;
+  share: number;
+  seed: number;
+  /** How far it stands out past its own sides. */
+  grow: number;
+}
+const TONES: readonly Tone[] = [
+  { color: FIRE.ink, share: 1, seed: 0.13, grow: 3.5 },
+  { color: FIRE.deep, share: 1, seed: 0.13, grow: 0 },
+  { color: FIRE.body, share: 0.76, seed: 0.34, grow: 0 },
+  { color: FIRE.gold, share: 0.48, seed: 0.71, grow: 0 },
+  { color: FIRE.pale, share: 0.2, seed: 0.05, grow: 0 },
+];
+/** How far a tone runs on under the next one, so no floor shows between. */
+const UNDER = 1.5;
+
+/** Where a tone's two sides are, at height `h` of `high`. */
+function sidesAt(look: ColumnLook, tone: Tone, h: number, high: number) {
+  // It spreads where it stands on the floor and opens toward the sky.
+  const skirt = 0.3 * Math.exp(-h / 30),
+    w = look.wide * tone.share * (0.8 + skirt + 0.22 * (h / high)),
+    mid = look.x + look.wide * 0.09 * Math.sin(h / 78 - look.time / 170);
+  return {
+    left: mid - w * (1 + lick(h, look.time, tone.seed)) - tone.grow,
+    right: mid + w * (1 + lick(h, look.time, tone.seed + 0.47)) + tone.grow,
+  };
 }
 
+const whole = new BandShape(),
+  leftSide = new BandShape(),
+  rightSide = new BandShape();
+/**
+ * Fill a tone, foot to top. Where it is solid and `over` is laid on it, only
+ * its two sides are drawn: what `over` hides is never painted.
+ */
+function fillTone(g: G, look: ColumnLook, tone: Tone, over?: Tone) {
+  const high = look.foot - look.top,
+    n = Math.max(2, Math.ceil(high / (look.rich ? SLICE : SLICE * 2)));
+  whole.begin();
+  leftSide.begin();
+  rightSide.begin();
+  for (let i = 0; i <= n; i++) {
+    const h = (high * i) / n,
+      y = look.foot - h,
+      { left, right } = sidesAt(look, tone, h, high);
+    // A round foot, so it stands in the floor and not on a line.
+    if (i === 0) {
+      for (const k of [0.5, 0.25]) {
+        const down =
+          y + look.wide * tone.share * 0.3 * Math.sin(k * Math.PI) - tone.grow;
+        whole.add(
+          left + (right - left) * k,
+          down,
+          right - (right - left) * k,
+          down,
+        );
+      }
+      whole.add(left, y, right, y);
+    }
+    if (over) {
+      const hides = sidesAt(look, over, h, high);
+      leftSide.add(left, y, Math.max(left, hides.left + UNDER), y);
+      rightSide.add(Math.min(right, hides.right - UNDER), y, right, y);
+    } else if (i > 0) whole.add(left, y, right, y);
+  }
+  whole.fill(g);
+  if (!over) return;
+  leftSide.fill(g);
+  rightSide.fill(g);
+}
+
+const flick = new BandShape();
 /** One braid winding up the front of the column, thick in its middle. */
 function braid(
   g: G,
@@ -89,8 +128,7 @@ function braid(
     base < high;
     base += lap
   ) {
-    const over: Pt[] = [],
-      under: Pt[] = [];
+    flick.begin();
     for (let i = 0; i <= 10; i++) {
       const k = i / 10,
         h = base + k * lap * 0.62,
@@ -99,25 +137,20 @@ function braid(
         half = thick * 2.1 * Math.sqrt(k) * (1 - k) ** 1.1,
         x = look.x - Math.cos(k * Math.PI) * w;
       if (h < -4 || h > high) continue;
-      over.push({ x, y: look.foot - h - half });
-      under.push({ x, y: look.foot - h + half * 0.7 });
+      flick.add(x, look.foot - h - half, x, look.foot - h + half * 0.7);
     }
-    if (over.length > 1)
-      g.fillStyle(color, alpha).fillPoints([...over, ...under.reverse()], true);
+    g.fillStyle(color, alpha);
+    flick.fill(g);
   }
 }
 
 export function fireColumn(g: G, look: ColumnLook, alpha = 1) {
   if (look.foot - look.top < 4 || look.wide < 1 || alpha <= 0) return;
-  const layer = (color: number, share: number, seed: number, grow = 0) =>
-    g
-      .fillStyle(color, alpha)
-      .fillPoints(silhouette(look, share, seed, grow), true);
-  layer(FIRE.ink, 1, 0.13, 3.5);
-  layer(FIRE.deep, 1, 0.13);
-  layer(FIRE.body, 0.76, 0.34);
-  layer(FIRE.gold, 0.48, 0.71);
-  layer(FIRE.pale, 0.2, 0.05);
+  TONES.forEach((tone, i) => {
+    g.fillStyle(tone.color, alpha);
+    // Seen through, every tone counts, all the way across.
+    fillTone(g, look, tone, alpha === 1 ? TONES[i + 1] : undefined);
+  });
   const braids = look.rich ? 4 : 1;
   for (let i = 0; i < braids; i++) {
     const phase = i / braids + 0.06 * hash(i),

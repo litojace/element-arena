@@ -42,6 +42,7 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 | Shared tools (stage, solid shapes, cut stars) | `skins/signature/shapes.ts`        |
 | Timing curves (fades, pops, eases)            | `skins/fx-timing.ts`               |
 | Ultimates redrawn as scenes, a file each      | `apps/client/src/ultimate-fx/`     |
+| Basics and skills redrawn, a folder each      | `apps/client/src/skill-fx/`        |
 
 Rockslide Flex is the one scene that moves the fighter: the rig lifts the body
 by the pile's own height (`pileHeight` in `signature/rockslide.ts`), so the feet
@@ -51,6 +52,53 @@ Shared pieces are tools, never the finished look. A new entrance is a
 `DrawnEntrance` (`length`, `still` for its thumbnail, `reach`, `draw`), a new
 victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 (a match, the Lobby, the Wardrobe, the Shop, the Plaza) has it.
+
+## A move of its own
+
+Every basic attack and skill has a file in `apps/client/src/skill-fx/<champion>/`
+that exports a `MoveFx` (`skill-fx/move.ts`): what it draws at each moment
+(`cast`, `windup`, `channel`, `projectile`, `zone`, `impact`, `beam`, and `hit`,
+what its blow throws off whoever it hits). The champion's `index.ts` lists it by
+its ability id, and nothing else has to know:
+
+- it is drawn by its file alone: the shared element physics leave it be, and
+  its old drawing (`skill-fx-<element>.ts`,
+  `BESPOKE` in `fx-physics.ts`) is deleted in the same change
+  (`tests/unit/skill-fx.test.ts`);
+- without a `hit` of its own it shows its element's;
+- it starts where the champion's art is: `landmark(at, "tidefin", "blade")`
+  (`fx-bits/landmarks.ts`) is that point of the art, posed as it is drawn now.
+  Every such point is in that one table, with its own place from the side and
+  from behind where the art there isn't the front mirrored. A shot or a zone
+  asks `fx.follow(pr.owner)`;
+- it takes its tones from the colour it is given: Epic and Mythical skins
+  recolour their wearer's moves (`tests/unit/skill-fx-colour.test.ts`);
+- what lies on the floor goes on `fx.ground`, under fighters' shadows, rings
+  and warnings; what is in the air stays above its own shadow; what sticks to
+  whoever is hit follows them (`at` in `hit`). Never read where a fighter is
+  some other way: `fx.follow(id)` and `fx.fighters()` leave out whoever this
+  screen hides, so no effect shows the way to a fighter in stealth;
+- a beam ends at the edge of whoever stops it: `hit: drawnByBeam` and
+  `reachInto` (`skill-fx/struck.ts`) draw it on into them;
+- a move the server keeps on its caster (a tether, a double, a guard) draws
+  itself in `lasting`, called every frame it lasts. The server says nothing at
+  its end, so the drawing holds itself with `hold()`
+  (`ultimate-fx/held.ts`) and lets go gently: the hose parts, the double falls
+  back to water (`skill-fx/tidefin/`);
+- a skill stays below its champion's ultimate: smaller, shorter, quieter, made
+  of the same shapes and materials. A basic fires several times a second, so it
+  is small, crisp and cheap.
+
+### Where a move leaves the body
+
+Launch points are one table for all champions, `apps/client/src/fx-bits/landmarks.ts`:
+a part of the rig, a point of the front art, and its own points from the side
+and the back. A move asks `landmark(at, "pyranda", "tail")` and never guesses an
+offset. The points are measured on today's bodies. Those for the redrawn bodies
+of Champions 2.0 are in two comments, to go in on the day those bodies do:
+[the first five champions](https://github.com/litojace/element-arena/issues/320#issuecomment-7968262420),
+[Cindrake, Pyranda and Sunbara](https://github.com/litojace/element-arena/issues/320#issuecomment-7971863069).
+Cindrake's `tail` point was added after the second and still needs measuring there.
 
 ## Checking one
 

@@ -1,5 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
+import { BandShape } from "../graphics-list/band-shape";
+import { SmoothLine } from "../graphics-list/smooth-line";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,
@@ -12,7 +14,7 @@ import {
   type Shot,
 } from "../fx-kits";
 import { floorEdge } from "./floor-edge";
-import { SQ } from "./solids";
+import { SQ, onRing } from "./solids";
 import { mothWings, type WingLook } from "./moth-wings";
 
 /**
@@ -58,6 +60,7 @@ function aimSpot(
   return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
 }
 
+const line = new SmoothLine();
 /** The outer edge, where the pull begins: short dashes turning inward. */
 function pullEdge(
   fx: Fx,
@@ -75,14 +78,17 @@ function pullEdge(
         x: x + Math.cos(a + k) * r * d,
         y: y + Math.sin(a + k) * r * d * SQ,
       });
-    const dash = [0, 0.25, 0.5, 0.75, 1].map((q) =>
-      p(0.19 * q, 1 - 0.04 * q * q),
+    line.through(
+      [0, 0.25, 0.5, 0.75, 1].map((q) => p(0.19 * q, 1 - 0.04 * q * q)),
     );
-    fx.floorSolid.lineStyle(6, INK, 0.35 * alpha).strokePoints(dash);
-    fx.floorSolid.lineStyle(3.2, color, alpha).strokePoints(dash);
+    line.fill(fx.floorSolid.fillStyle(INK, 0.35 * alpha), 6);
+    line.fill(fx.floorSolid.fillStyle(color, alpha), 3.2);
   }
 }
 
+const LIGHT_STEPS = 12;
+const wide = new BandShape(),
+  bright = new BandShape();
 /** Ribbons of light on the floor, curling in to the middle, thin to broad. */
 function lightBands(
   fx: Fx,
@@ -94,27 +100,26 @@ function lightBands(
   alpha: number,
 ) {
   const arms = fx.lavish ? 5 : 3,
-    steps = 12;
+    g = fx.floorSolid;
   for (let arm = 0; arm < arms; arm++) {
-    const line = (side: number) =>
-      Array.from({ length: steps + 1 }, (_, i) => {
-        const k = i / steps,
-          d = r * (0.97 - 0.82 * k),
-          a =
-            (arm / arms) * TAU +
-            turn +
-            k * 1.9 +
-            side * 0.15 * Math.sin(k * Math.PI) ** 0.8;
-        return { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * SQ };
-      });
-    const near = line(1),
-      far = line(-1);
-    fx.floorSolid
-      .fillStyle(color, 0.3 * alpha)
-      .fillPoints([...near, ...[...far].reverse()], true);
-    fx.floorSolid
-      .fillStyle(SUN, 0.5 * alpha)
-      .fillPoints([...near, ...line(0.35).reverse()], true);
+    wide.begin();
+    bright.begin();
+    for (let i = 0; i <= LIGHT_STEPS; i++) {
+      const k = i / LIGHT_STEPS,
+        d = r * (0.97 - 0.82 * k),
+        mid = (arm / arms) * TAU + turn + k * 1.9,
+        // It ends in points: sin's own is a hair under 0, which has no power.
+        aside = 0.15 * Math.max(0, Math.sin(k * Math.PI)) ** 0.8,
+        near = onRing(x, y, d, mid + aside),
+        far = onRing(x, y, d, mid - aside),
+        lit = onRing(x, y, d, mid + 0.35 * aside);
+      wide.add(near.x, near.y, far.x, far.y);
+      bright.add(near.x, near.y, lit.x, lit.y);
+    }
+    g.fillStyle(color, 0.3 * alpha);
+    wide.fill(g);
+    g.fillStyle(SUN, 0.5 * alpha);
+    bright.fill(g);
   }
 }
 
@@ -370,7 +375,7 @@ function lure(g: G, z: Zone, progress: number, now: number) {
           p(-0.04, 5),
           p(-0.034, -3),
         ];
-      fx.floorSolid.lineStyle(3.4, INK, 0.7).strokePoints(scale, true);
+      line.through(scale).fill(fx.floorSolid.fillStyle(INK, 0.7), 3.4, true);
       fx.floorSolid.fillStyle(SUN, 0.6 + k * 0.4).fillPoints(scale, true);
     }
   });

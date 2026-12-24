@@ -37,32 +37,6 @@ export const ellipsePoints = (width: number, height: number) =>
   );
 
 /**
- * The path of strokeEllipse: `smoothness` points round the
- * ellipse, closed by a line back to the first, without a new Ellipse and a
- * new point object per point on every call.
- */
-export function ellipsePath(
-  buffer: number[],
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  smoothness: number,
-) {
-  const hw = width / 2,
-    hh = height / 2;
-  buffer.push(COMMAND.BEGIN_PATH, COMMAND.MOVE_TO, x + hw, y);
-  const round = roundTable(smoothness);
-  for (let i = 1; i < smoothness; i++)
-    buffer.push(
-      COMMAND.LINE_TO,
-      x + hw * round[i * 2],
-      y + hh * round[i * 2 + 1],
-    );
-  buffer.push(COMMAND.LINE_TO, x + hw, y);
-}
-
-/**
  * The path of fillPoints and strokePoints, written straight into the list
  * instead of through one call for each point.
  */

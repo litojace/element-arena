@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import { kitOf, type Ability, type Fighter } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,
@@ -14,6 +15,7 @@ import {
 } from "../fx-kits";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { DARK, dust, rocks } from "../fx-bits/earth";
+import { MOUNTAIN_STONE } from "../fx-bits/stone";
 import { clamp01, pop } from "../skins/fx-timing";
 import { SQ, footShade, type Pt } from "./solids";
 
@@ -27,10 +29,7 @@ import { SQ, footShade, type Pt } from "./solids";
  * `mountainRises` is the moment of the cast; `drawMountain` is drawn each
  * frame while the server says Terradon is a giant (battle/arena-scene.ts).
  */
-const INK = 0x2f2620;
-const STONE = 0x9a8c7b;
-const SHADE = 0x62564e;
-const PALE = 0xcfc2ae;
+const { ink: INK, stone: STONE, shade: SHADE, pale: PALE } = MOUNTAIN_STONE;
 const SNOW = 0xf6fbff;
 const SNOW_SHADE = 0xa9c0dc;
 
@@ -274,7 +273,9 @@ function footfall(fx: Fx, foot: Pt, size: number) {
 
 /** The slabs go over outward, lie a moment and are gone with the dust. */
 function slabsFall(scene: Phaser.Scene, foot: Pt, size: number) {
-  const fx = fxFor(scene);
+  const fx = fxFor(scene),
+    /** Each slab once it is down: from then on it only goes. */
+    lying = new StillDrawings<(typeof SLABS)[number]>(SLABS.length);
   dust(fx, foot.x, foot.y, 9, [70, 190], { size: [11, 19] });
   shotOn(scene)(fx.reduced ? 500 : 1300, (k) => {
     for (const s of SLABS) {
@@ -282,8 +283,13 @@ function slabsFall(scene: Phaser.Scene, foot: Pt, size: number) {
         at = {
           x: foot.x + Math.cos(s.a) * s.out * size,
           y: foot.y + Math.sin(s.a) * s.out * 0.5 * size,
-        };
-      slab(fx.floorSolid, at, s, size, 1, t * t, 1 - smoothstep(0.62, 1, k));
+        },
+        gone = 1 - smoothstep(0.62, 1, k);
+      if (t < 1) slab(fx.floorSolid, at, s, size, 1, t * t, gone);
+      else
+        lying.put(fx.floorSolid, s, at.x, at.y, gone, (g, alpha) =>
+          slab(g, { x: 0, y: 0 }, s, size, 1, 1, alpha),
+        );
     }
   });
 }

@@ -15,9 +15,11 @@ import {
 } from "../fx-kits";
 import { fireColumn } from "./fire-column";
 import { fireDrake } from "./fire-drake";
+import { standHidingNoOne } from "./fighter-spots";
 import { FIRE, flameTongue } from "./flames";
 import { edgeLeft, floorEdge } from "./floor-edge";
-import { rounded } from "./rounded";
+import { burntPath, walked, type BurntSpot } from "./burnt-path";
+import { lavaFloor } from "./lava-floor";
 import { SQ, onRing } from "./solids";
 import { drawnMemory } from "./drawn-memory";
 
@@ -33,7 +35,6 @@ import { drawnMemory } from "./drawn-memory";
 const GOLD = 0xffc65a,
   WHITE = 0xffffff,
   INK = 0x3a1408,
-  CRUST = 0x4a2016,
   LAVA = 0xff6a1c;
 const RAYS = 12;
 /** The pillar's half width, and how far behind the middle it stands, as
@@ -101,62 +102,6 @@ function carvedSun(
   });
 }
 
-/** The floor it stands on: melted inside, crusting toward the edge. */
-function lavaFloor(
-  fx: Fx,
-  x: number,
-  y: number,
-  r: number,
-  hot: number,
-  alpha: number,
-  seed: number,
-) {
-  const g = fx.floorSolid,
-    n = 26,
-    // A shore with bays in it, never out past the edge that burns.
-    pool = (share: number, bay: number) =>
-      Array.from({ length: n }, (_, i) =>
-        onRing(
-          x,
-          y,
-          r * share * (1 - bay * hash(seed + (i % n) * 3.1)),
-          (i / n) * TAU,
-        ),
-      );
-  g.fillStyle(CRUST, 0.88 * alpha).fillPoints(pool(0.98, 0.05), true);
-  g.fillStyle(mixColour(0x7a2410, FIRE.deep, hot), alpha).fillPoints(
-    pool(0.86, 0.16),
-    true,
-  );
-  g.fillStyle(mixColour(0x8a2c10, LAVA, hot), alpha).fillPoints(
-    pool(0.66, 0.24),
-    true,
-  );
-  if (hot > 0.3)
-    g.fillStyle(FIRE.gold, (alpha * (hot - 0.3)) / 0.7).fillPoints(
-      pool(0.42, 0.34),
-      true,
-    );
-  // Plates of crust adrift on it; as it cools they grow and close.
-  for (let i = 0; i < (fx.lavish ? 9 : 5); i++) {
-    const a = (i / 9) * TAU + hash(seed + i) * 0.8,
-      d = r * (0.46 + 0.36 * hash(seed + i * 5)),
-      p = onRing(x, y, d, a),
-      s = r * (0.1 + 0.07 * hash(seed + i * 7)) * (1 + 0.9 * (1 - hot));
-    const plate = (grow: number, down: number) =>
-      Array.from({ length: 6 }, (_, c) => {
-        const b = (c / 6) * TAU + hash(seed + i * 11),
-          w = (s + grow) * (0.75 + 0.5 * hash(seed + i * 13 + c));
-        return {
-          x: p.x + Math.cos(b) * w,
-          y: p.y + down + Math.sin(b) * w * SQ,
-        };
-      });
-    g.fillStyle(INK, 0.8 * alpha).fillPoints(plate(1.5, 2), true);
-    g.fillStyle(CRUST, alpha).fillPoints(plate(0, 0), true);
-  }
-}
-
 /** Low flames round the edge, far ones or near ones: they mark what burns. */
 function flameLip(
   fx: Fx,
@@ -182,88 +127,6 @@ function flameLip(
       tall,
       time / 95 + i * 1.9,
     );
-  }
-}
-
-/** Where the pillar has stood, and when (ms). */
-interface BurntSpot {
-  x: number;
-  y: number;
-  at: number;
-}
-/** How long a burnt spot stays (ms), and how long it glows. */
-const BURNT = 2400,
-  GLOWS = 900;
-/** How many thin layers a burn is laid in. */
-const SOOT = 7;
-
-function walked(path: BurntSpot[], z: Zone, now: number) {
-  const last = path[path.length - 1];
-  if (!last || Math.hypot(z.x - last.x, z.y - last.y) > z.radius * 0.5)
-    path.push({ x: z.x, y: z.y, at: now });
-  while (path.length && now - path[0].at > BURNT) path.shift();
-}
-
-/** One burn in the floor: soot with a torn edge, darker toward its middle. */
-function soot(
-  fx: Fx,
-  at: { x: number; y: number },
-  wide: number,
-  seed: number,
-  alpha: number,
-  hot: number,
-) {
-  const g = fx.floorSolid,
-    // Every layer is torn its own way, so no two edges run side by side.
-    torn = (share: number, layer: number, n = 11) =>
-      rounded(
-        Array.from({ length: n }, (_, i) =>
-          onRing(
-            at.x,
-            at.y,
-            wide * share * (0.55 + 0.75 * hash(seed + layer * 31 + i * 3.7)),
-            ((i + 0.5 * hash(seed + layer * 7)) / n) * TAU,
-          ),
-        ),
-      );
-  // Thin at its edge, so it is part of the floor and not a plate on it.
-  for (let layer = 0; layer < SOOT; layer++)
-    g.fillStyle(INK, (0.1 + 0.022 * layer) * alpha).fillPoints(
-      torn(1.2 - (0.85 * layer) / (SOOT - 1), layer),
-      true,
-    );
-  if (hot <= 0) return;
-  g.fillStyle(FIRE.deep, 0.85 * hot * alpha).fillPoints(torn(0.62, 9), true);
-  g.fillStyle(FIRE.gold, 0.8 * hot * alpha).fillPoints(
-    torn(0.3 * hot, 10),
-    true,
-  );
-}
-
-/** The way it came: burns of their own sizes, each going out in its place. */
-function burntPath(fx: Fx, path: BurntSpot[], r: number, seed: number) {
-  for (const p of path) {
-    const old = fx.time - p.at,
-      own = hash(seed + p.at * 0.37);
-    // A great one where it stood, and a small one thrown off beside it.
-    for (const [n, size] of [
-      [0, 0.38 + 0.12 * own],
-      [1, 0.15 + 0.1 * own],
-    ]) {
-      const off = hash(seed + p.at * 0.11 + n * 5) - 0.5,
-        leaves = BURNT * (0.55 + 0.45 * hash(p.at * 0.7 + n * 3));
-      soot(
-        fx,
-        {
-          x: p.x + (n ? 0.5 : 0.12) * off * r,
-          y: p.y + (n ? Math.sign(off) * 0.5 : 0.3 * off) * r * SQ,
-        },
-        r * size,
-        seed + p.at + n * 17,
-        1 - smoothstep(leaves - 700, leaves, old),
-        1 - smoothstep(0, GLOWS, old),
-      );
-    }
   }
 }
 
@@ -366,11 +229,21 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   burntPath(fx, kept.path, r, z.id);
   burning(fx, scene, z, t - waits, life - t, now);
 }
+/** Where the pillar stands: whoever is behind it is seen in front of it. */
+const standsAt = (fx: Fx, z: Zone, top: number, half: number) => {
+  const foot = z.y - z.radius * BACK;
+  return standHidingNoOne(fx.fighters(), foot, {
+    left: z.x - half,
+    right: z.x + half,
+    top,
+    bottom: foot,
+  });
+};
 /** Sunlight narrows onto the carved sun before the fire comes down it. */
 function sunbeam(fx: Fx, scene: Phaser.Scene, z: Zone, k: number) {
   const top = viewTop(scene, z.y),
     foot = z.y - z.radius * BACK,
-    g = fx.stand(foot);
+    g = fx.stand(standsAt(fx, z, top, z.radius * 1.1));
   for (const [share, a] of [
     [1, 0.16],
     [0.6, 0.22],
@@ -411,13 +284,15 @@ function burning(
   fx.essential(() => goldRim(fx, z.x, z.y, r, 1));
   fx.glow(z.x, z.y, r * 1.25, z.color, 0.4 * (1 - go), true);
   flameLip(fx, z, r, "far", grown * lip, time);
-  const g = fx.stand(foot),
+  const round = r * 0.62,
     size = (1.12 * r) / 90,
+    // As wide as the drake's coils.
+    g = fx.stand(standsAt(fx, z, top, round + 14 * size)),
     path = {
       x: z.x,
       foot: foot + 6,
       top: Math.max(top, skyOver(scene, z.y, 420, 200) - 60),
-      round: r * 0.62,
+      round,
       turns: 2.4,
       start: Math.PI,
     },

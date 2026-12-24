@@ -75,8 +75,19 @@ export const GLACELLE_SOUNDS: ChampionSounds = {
       },
       shots: {
         tick: {
-          clips: ["white-sting-1", "white-sting-2", "white-sting-3"],
+          // The first freezes: ice grows. Permafrost's last is the eighth.
+          clips: [
+            "white-freeze",
+            "white-sting-2",
+            "white-sting-3",
+            "white-sting-1",
+            "white-sting-2",
+            "white-sting-3",
+            "white-sting-1",
+            "white-sting-2",
+          ],
           db: LEVEL.pulse + 2,
+          pick: "nth",
         },
       },
       end: { clips: ["white-settle"], db: LEVEL.end },

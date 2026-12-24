@@ -1178,21 +1178,19 @@ export const MEX: Record<CharacterId, Design> = {
       })
       .join("");
     k.put("flame", cones + k.circle(x, y, 7, GOLD, k.ink, 0.7));
-    // Ribbons tied below the mallet's head.
+    // Ribbons tied below the mallet's head: they go where it goes.
     const { x: mx, y: my } = malletHead(k);
-    k.put(
-      "armR",
-      [0, 1, 2]
-        .map((i) =>
-          k.path(
-            `M${mx} ${my + 14}q${(i - 1) * 6} 6 ${(i - 1) * 4} 14`,
-            "none",
-            FIESTA[i],
-            1.4,
-          ),
-        )
-        .join(""),
-    );
+    const ribbons = [0, 1, 2]
+      .map((i) =>
+        k.path(
+          `M${mx} ${my + 14}q${(i - 1) * 6} 6 ${(i - 1) * 4} 14`,
+          "none",
+          FIESTA[i],
+          1.4,
+        ),
+      )
+      .join("");
+    k.put("armR", `<g data-held="1">${ribbons}</g>`);
   },
   // Olmeca, the colossal head of the Olmec: a basalt helmet carved with
   // its bands and ear spools, a stone collar, and old jade inlay that

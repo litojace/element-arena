@@ -5,6 +5,7 @@ import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, lifeOf, shotOn, type FxKit, type G } from "../fx-kits";
 import { cutAtFloor, type Pen } from "./cut-at-floor";
 import { drawnMemory } from "./drawn-memory";
+import { standHidingNoOne } from "./fighter-spots";
 import { edgeLeft, floorEdge } from "./floor-edge";
 import { SQ, onRing, type Pt } from "./solids";
 import {
@@ -33,6 +34,8 @@ import { WRAITH, scythe, wraithFigure, type WraithPose } from "./wraith-figure";
  */
 const TALL = 134,
   LONG = 90;
+/** Half the width of its cloak, with its arms. */
+const CLOAK = 46;
 /** Seconds to climb out, to go down again, for a sweep of the scythe. */
 const CLIMB = 0.5,
   GOES = 0.66,
@@ -122,8 +125,9 @@ function windup(
     open = ease(Math.min(1, k * 1.3)),
     floor = y - 12;
   slit(fx, x, floor, 24 + 22 * open, open);
-  // Cold light stands out of it, and the hood's tip comes up behind.
-  fx.glow(x, floor - 12, 16 + 26 * k, WRAITH.cold, 0.25 + 0.3 * k);
+  // Cold light lies round it, off Duskveil's face, and the hood's tip comes
+  // up behind.
+  fx.glow(x, floor, 24 + 34 * k, WRAITH.cold, 0.25 + 0.3 * k, true);
   const up = smoothstep(0.35, 1, k);
   if (up > 0)
     wraithFigure(
@@ -139,7 +143,8 @@ function windup(
   if (fx.lavish)
     fx.trail("wraith-call", 0.05, () =>
       fx.burst({
-        x: x + (Math.random() * 2 - 1) * 40,
+        // Up either side of its head.
+        x: x + (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 18),
         y: floor,
         z: 2,
         count: 1,
@@ -195,6 +200,15 @@ function pose(
   };
 }
 
+/** Where it stands: behind the spot, and whoever its cloak would hide. */
+const standsAt = (fx: Fx, z: Zone, p: WraithPose) =>
+  standHidingNoOne(fx.fighters(), z.y - 17, {
+    left: p.x - CLOAK + Math.min(0, p.drag.x),
+    right: p.x + CLOAK + Math.max(0, p.drag.x),
+    top: p.y - 20,
+    bottom: z.y,
+  });
+
 /** How far through a sweep it is, 0 to 1; undefined between two. */
 function sweeping(z: Zone, serverTime: number) {
   const next = serverTime - z.nextTick + BEFORE,
@@ -230,9 +244,12 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     p = pose(z, up, fly, kept.face, time, z.id % 9, bow.down),
     // No blow at someone who is down already.
     s = fx.reduced || bow.down > 0.2 ? undefined : sweeping(z, born + t);
-  if (s === undefined) carried(fx.stand(z.y - 17), p, bow.light);
-  else sweep(fx, z, p, s, bow.light);
-  hoodLight(fx, z.y - 17, p, bow);
+  const rear = standsAt(fx, z, p);
+  if (s === undefined) carried(fx.stand(rear), p, bow.light);
+  else sweep(fx, z, p, s, bow.light, rear);
+  // Its light comes on once the hood has climbed clear of Duskveil's head.
+  const clear = smoothstep(0.65, 1, up);
+  hoodLight(fx, rear, p, { ...bow, light: bow.light * clear });
   if (fx.lavish)
     fx.trail(`wr${z.id}`, 0.09, () =>
       fx.burst({
@@ -284,7 +301,15 @@ function carried(g: Pen, p: WraithPose, light: number, alpha = 1) {
 }
 
 /** The scythe goes right round whoever is in its circle. */
-function sweep(fx: Fx, z: Zone, p: WraithPose, s: number, light: number) {
+function sweep(
+  fx: Fx,
+  z: Zone,
+  p: WraithPose,
+  s: number,
+  light: number,
+  /** Where the figure stands. */
+  rear: number,
+) {
   const r = z.radius - 4,
     f = p.face,
     go = s * s * (3 - 2 * s),
@@ -298,7 +323,7 @@ function sweep(fx: Fx, z: Zone, p: WraithPose, s: number, light: number) {
     },
     now = angle(go),
     front = Math.sin(now) > 0,
-    g = fx.stand(front ? z.y + 40 : z.y - 17),
+    g = fx.stand(front ? z.y + 40 : rear),
     grip = { x: p.x + Math.cos(now) * 15, y: p.y + 62 },
     head = on(go, r * 0.86, 18),
     rest = shoulder(p),
@@ -311,7 +336,7 @@ function sweep(fx: Fx, z: Zone, p: WraithPose, s: number, light: number) {
         down,
       ),
     ) as [Pt, Pt];
-  wraithFigure(fx.stand(z.y - 17), p, grips, light, 1);
+  wraithFigure(fx.stand(rear), p, grips, light, 1);
   // The cut left in the air: thin where it began, broad at the blade.
   const n = 16,
     back = Math.max(0, go - 0.62),
@@ -329,7 +354,7 @@ function sweep(fx: Fx, z: Zone, p: WraithPose, s: number, light: number) {
     }
     // Only its near half is in front of them, and low.
     for (let i = 0; i < n; i++)
-      fx.stand(out[i].y + 16 > z.y ? z.y + 40 : z.y - 17)
+      fx.stand(out[i].y + 16 > z.y ? z.y + 40 : rear)
         .fillStyle(tone, strong * fade)
         .fillPoints([out[i], out[i + 1], inner[i + 1], inner[i]], true);
   }
@@ -363,13 +388,13 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
     began = fx.time / 1000,
     floor = z.y - 12;
   shotOn(scene)(seconds * 1000, (k) => {
-    const g = fx.stand(z.y - 17),
-      calm = 1 - smoothstep(0, 0.2, k),
+    const calm = 1 - smoothstep(0, 0.2, k),
       fly = fx.reduced
         ? { x: 0, y: 0 }
         : { x: kept.fly.x * calm, y: kept.fly.y * calm },
       bow = bowing(kept, fx.time),
-      p = pose(z, 1, fly, kept.face, began + k * seconds, z.id % 9, bow.down);
+      p = pose(z, 1, fly, kept.face, began + k * seconds, z.id % 9, bow.down),
+      g = fx.stand(standsAt(fx, z, p));
     reach(fx, z, edgeLeft(k * seconds));
     if (fx.reduced) {
       carried(g, p, bow.light, 1 - k);
@@ -402,21 +427,25 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   const fx = fxFor(scene);
   fx.ultimate(color, 900, true);
   fx.shake(200, 0.004);
-  fx.burst({
-    x,
-    y: y - 12,
-    z: 6,
-    count: 14,
-    kind: "mote",
-    color: [WRAITH.cold, WRAITH.rim],
-    speed: [20, 90],
-    up: [140, 300],
-    life: [0.6, 1],
-    size: [1.4, 2.4],
-    drag: 1.8,
-  });
+  // Out of the slit's two ends, clear of Duskveil's face between them.
+  for (const side of [-1, 1])
+    fx.burst({
+      x: x + 34 * side,
+      y: y - 12,
+      z: 6,
+      count: 7,
+      kind: "mote",
+      color: [WRAITH.cold, WRAITH.rim],
+      angle: side > 0 ? 0 : Math.PI,
+      spread: 1.2,
+      speed: [20, 90],
+      up: [140, 300],
+      life: [0.6, 1],
+      size: [1.4, 2.4],
+      drag: 1.8,
+    });
   shot(fx.reduced ? 200 : 480, (k) => {
-    fx.glow(x, y - 24, 34, WRAITH.cold, 0.4 * (1 - k));
+    fx.glow(x, y - 12, 44, WRAITH.cold, 0.4 * (1 - k), true);
     if (fx.reduced) return;
     // Cold air rolls out of the slit over the floor.
     const r = 40 + 62 * ease(k);

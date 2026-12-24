@@ -2,6 +2,7 @@ import type { Ability } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import type { Fx } from "../fx-engine";
 import type { G } from "../fx-kits";
+import { BandShape } from "../graphics-list/band-shape";
 
 /**
  * Solid things for the ultimates redrawn as scenes (docs/signature-effects.md,
@@ -139,9 +140,11 @@ export function floorArc(
   width: number,
   color: number,
   alpha: number,
+  /** How far apart its points are: closer for a small arc seen near. */
+  every = 16,
 ) {
   if (alpha <= 0 || a1 - a0 < 0.01) return;
-  const n = Math.max(2, Math.ceil(((a1 - a0) * r) / 16));
+  const n = Math.max(2, Math.ceil(((a1 - a0) * r) / every));
   g.lineStyle(width, color, alpha).strokePoints(
     Array.from({ length: n + 1 }, (_, i) =>
       onRing(x, y, r, a0 + ((a1 - a0) * i) / n),
@@ -162,6 +165,21 @@ export const landingOf = (
   return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
 };
 
+/** How wide a leaf is at its foot, against its middle, unless told. */
+const STEM = 0.7;
+/**
+ * Where a leaf turns after its foot: how far along it, and how wide there. The
+ * first lies straight between the foot and the next one if that is `STEM` wide.
+ */
+const LEAF_TURNS = [
+  [0.18, 0.82],
+  [0.45, 1],
+  [0.8, 0.6],
+  [1, 0],
+] as const;
+/** Written over by each leaf: hundreds are drawn a frame. */
+const blade = new BandShape();
+
 /** A leaf, a feather: broad in the middle, from its foot to its tip. */
 export function leaf(
   g: G,
@@ -171,27 +189,23 @@ export function leaf(
   color: number,
   alpha: number,
   /** Its width where it grows from, against `half`: 0 is a point. */
-  stem = 0.7,
+  stem = STEM,
 ) {
   const dx = tip.x - base.x,
     dy = tip.y - base.y,
     long = Math.max(1, Math.hypot(dx, dy)),
-    at = (along: number, side: number) => ({
-      x: base.x + dx * along - (dy / long) * side * half,
-      y: base.y + dy * along + (dx / long) * side * half,
-    });
-  g.fillStyle(color, alpha).fillPoints(
-    [
-      at(0, -stem),
-      at(0.18, -0.82),
-      at(0.45, -1),
-      at(0.8, -0.6),
-      tip,
-      at(0.8, 0.6),
-      at(0.45, 1),
-      at(0.18, 0.82),
-      at(0, stem),
-    ],
-    true,
-  );
+    across = (along: number, wide: number) => {
+      const x = base.x + dx * along,
+        y = base.y + dy * along,
+        sx = (dy / long) * wide * half,
+        sy = (dx / long) * wide * half;
+      blade.add(x + sx, y - sy, x - sx, y + sy);
+    };
+  blade.begin();
+  across(0, stem);
+  for (let i = stem === STEM ? 1 : 0; i < LEAF_TURNS.length; i++) {
+    const [along, wide] = LEAF_TURNS[i];
+    across(along, wide);
+  }
+  blade.fill(g.fillStyle(color, alpha));
 }

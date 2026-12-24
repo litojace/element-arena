@@ -4,6 +4,7 @@ import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, skyOver, type G } from "../fx-kits";
 import { clamp01 } from "../skins/fx-timing";
+import { standHidingNoOne } from "./fighter-spots";
 import { hold, type Moment } from "./held";
 import {
   SQ,
@@ -30,10 +31,13 @@ import {
  * What players must read is in `fx.essential`, at the zone's own radius: the
  * edge, the floor inside it, and the light that closes on the hit.
  */
-const INK = 0x24123f;
-const PALE = 0xfdf0ff;
-/** The walls are violet, whatever the skin; its own colour tints them. */
-const VIOLET = 0x7a4fe0;
+/** Mystowl's own tones, whatever the skin: its colour only tints them. */
+export const MIND = {
+  ink: 0x24123f,
+  pale: 0xfdf0ff,
+  violet: 0x7a4fe0,
+} as const;
+const { ink: INK, pale: PALE, violet: VIOLET } = MIND;
 
 /** A ring of the maze, sizes as shares of the zone's radius. */
 interface Ring {
@@ -302,9 +306,16 @@ function greatEye(
   alpha: number,
 ) {
   if (alpha <= 0) return;
-  const g = fx.solid,
-    w = 84,
+  const w = 84,
     h = 40 * open,
+    // Over the court, but behind whoever it opens on.
+    behind = standHidingNoOne(fx.fighters(), Infinity, {
+      left: x - w,
+      right: x + w,
+      top: y - h - 30,
+      bottom: y + h,
+    }),
+    g = behind < Infinity ? fx.stand(behind) : fx.solid,
     lid = (dir: number, grow = 0) =>
       Array.from({ length: 13 }, (_, i) => {
         const t = i / 12 - 0.5;

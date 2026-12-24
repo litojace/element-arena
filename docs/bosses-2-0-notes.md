@@ -194,7 +194,7 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
 - Tidelotl dives and comes up whole: what is under the water fades out with its
   depth, never cut off flat (`tidelotl/waterline.ts`, `goUnder` in its
   `temper.ts`; `tests/unit/boss-redesign-dive.test.ts`). With Reduce motion it
-  stays still and fades. Version 1 dives as it did.
+  stays still and fades, its pearl's light with it. Version 1 dives as it did.
 - Its pearl is a true ball in every view, and only the shell under it turns
   with the brow (`tests/unit/boss-redesign-pearl.test.ts`).
 - Prismell's feelers move as a mirrored pair: swaying the same way they looked
@@ -308,6 +308,13 @@ Raced on 24 December, after the fixes to Tidelotl, Lumiwick and Cragmuff
 −0.22, −0.85 and −0.66; Cragmuff −0.08, −0.07 and +0.02. Tidelotl on the sand,
 where its larger shadow shows (`1:stranded`): +0.05, −0.04 and −0.04 of about
 3.5 ms; the same design raced against itself read between −0.03 and +0.07.
+
+Tidelotl going under and coming up, over and over (`1:diving`, `3:diving:low`),
+raced on 24 December: +0.10 and +0.08 of about 9.7 ms in phases 1 and 3, +0.07
+and +0.01 at Low. With the page's processor slowed four times
+(`CPU_SLOWDOWN=4`): +0.97 and +0.74 of about 27 ms, +0.68 at Low, and +0.53 and
++0.35 (phase 3, High and Low) in a second run. So for the half second of a dive
+it costs 1 to 4% more than today's; at rest it is about 0.5 ms lighter.
 
 **Inkpurr's extra stays (LEAD, 23 December: up to 5% is accepted).** It is not
 slow code: once warm, posing and placing him takes 0.006 ms longer than today

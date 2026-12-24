@@ -2,6 +2,8 @@ import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../animation/fade-curves";
+import { inBackOf } from "../fx-bits/around";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,
@@ -14,8 +16,10 @@ import {
   type G,
 } from "../fx-kits";
 import { floorEdge } from "./floor-edge";
+import { laidOver } from "./laid-over";
 import { SQ } from "./solids";
 import {
+  SOLID,
   burnFigure,
   forkedBolt,
   strokePieces,
@@ -117,7 +121,9 @@ function float(scene: Phaser.Scene, storm: Storm) {
     const over = fx.time - storm.seen > GONE;
     if (over) {
       left -= dt / THINS;
-      storms.get(scene)?.delete(storm.owner);
+      // Only itself: its owner may have called the next one by now.
+      const mine = storms.get(scene);
+      if (mine?.get(storm.owner) === storm) mine.delete(storm.owner);
     }
     if (left <= 0) return;
     // It runs after its mark and is over it well before the bolt falls.
@@ -173,11 +179,13 @@ function warning(fx: Fx, z: Zone, k: number) {
   const r = z.radius,
     c = z.color;
   fx.essential(() => {
+    // Its colour over dusk, so it reads on a light court and a dark one.
+    const lit = laidOver(
+      { color: c, alpha: 0.08 + k * 0.12 },
+      { color: DUSK, alpha: 0.16 + k * 0.16 },
+    );
     fx.floorSolid
-      .fillStyle(DUSK, 0.16 + k * 0.16)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-    fx.floorSolid
-      .fillStyle(c, 0.08 + k * 0.12)
+      .fillStyle(lit.color, lit.alpha)
       .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ);
     const line = { width: 3 + k * 1.5, color: c, ink: INK };
     floorEdge(fx, z.x, z.y, r, line, 0.7 + k * 0.3);
@@ -237,6 +245,41 @@ function feelers(fx: Fx, z: Zone, sky: number, k: number) {
   }
 }
 
+/** A strike's burn where it lies, and round (0, 0) to be cut once. */
+interface Burn {
+  here: Piece[];
+  still: Piece[];
+  /** Its strokes once it has run out, by how wide and whether solid. */
+  cut: StillDrawings<string>;
+}
+const laidAt = (figure: Piece[], x: number, y: number, r: number): Piece[] =>
+  figure.map((p) => ({
+    ...p,
+    a: { x: x + p.a.x * r, y: y + p.a.y * r * SQ },
+    b: { x: x + p.b.x * r, y: y + p.b.y * r * SQ },
+  }));
+/** All of a burn that has run out, `wide` across: only its colour changes. */
+function putBurn(
+  g: G,
+  z: Zone,
+  burn: Burn,
+  wide: number,
+  color: number,
+  alpha: number,
+) {
+  const solid = alpha > SOLID;
+  burn.cut.put(
+    g,
+    `${wide} ${solid}`,
+    z.x,
+    z.y,
+    alpha,
+    (g, alpha, color) =>
+      strokePieces(g, burn.still, wide, color, alpha, undefined, solid),
+    { color },
+  );
+}
+
 /** One strike: the bolt stands and cools, the flower burns into the floor. */
 function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
   const fx = fxFor(scene),
@@ -254,11 +297,12 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
       id,
       { x: x + side * BESIDE.x, y: y - BESIDE.y },
     ),
-    burn = burnFigure(id, fx.lavish ? 7 : 5).map((p) => ({
-      ...p,
-      a: { x: x + p.a.x * r, y: y + p.a.y * r * SQ },
-      b: { x: x + p.b.x * r, y: y + p.b.y * r * SQ },
-    }));
+    figure = burnFigure(id, fx.lavish ? 7 : 5),
+    burn: Burn = {
+      here: laidAt(figure, x, y, r),
+      still: laidAt(figure, 0, 0, r),
+      cut: new StillDrawings(6),
+    };
   storm.charge = 1;
   fx.shake(last ? 190 : 120, last ? 0.006 : 0.004);
   chips(fx, x, y, c, last);
@@ -298,13 +342,18 @@ function boltStands(
 function lightningFlower(
   fx: Fx,
   z: Zone,
-  burn: Piece[],
+  burn: Burn,
   t: number,
   seconds: number,
 ) {
   const g = fx.floorSolid,
     out = ease(Math.min(1, t / 0.14)),
-    show = (p: Piece) => (p.far <= out ? 1 : 0),
+    stroke = (g: G, wide: number, color: number, alpha: number) =>
+      out < 1
+        ? strokePieces(g, burn.here, wide, color, alpha, (p) =>
+            p.far <= out ? 1 : 0,
+          )
+        : putBurn(g, z, burn, wide, color, alpha),
     stay = 1 - smoothstep(seconds * 0.72, seconds, t),
     heat = 1 - smoothstep(0.12, BURNS, t),
     white = 1 - smoothstep(0.06, 0.2, t);
@@ -327,7 +376,7 @@ function lightningFlower(
         hit,
       );
     });
-  strokePieces(g, burn, 9, INK, 0.5 * stay, show);
+  stroke(g, 9, INK, 0.5 * stay);
   if (heat <= 0) return;
   // White hot, gold, then ember before it is only a burn.
   const glow = mixColour(
@@ -335,10 +384,9 @@ function lightningFlower(
     mixColour(GOLD, WHITE, white),
     smoothstep(0.35, 0.8, heat),
   );
-  if (fx.lavish) strokePieces(fx.floor, burn, 15, z.color, 0.2 * heat, show);
-  strokePieces(g, burn, 5.4, glow, Math.min(1, heat * 2.5), show);
-  if (heat > 0.6)
-    strokePieces(g, burn, 2, WHITE, Math.min(1, (heat - 0.6) * 4), show);
+  if (fx.lavish) stroke(fx.floor, 15, z.color, 0.2 * heat);
+  stroke(g, 5.4, glow, Math.min(1, heat * 2.5));
+  if (heat > 0.6) stroke(g, 2, WHITE, Math.min(1, (heat - 0.6) * 4));
 }
 
 /** Bits of floor thrown up, and sparks that skip away. */
@@ -441,7 +489,8 @@ function windup(
         0,
         n,
       ),
-      lay = fx.stand(py);
+      // Behind Voltkit, all of them: never across its face.
+      lay = fx.stand(Math.min(py, inBackOf(y)));
     strokePieces(lay, line, 5, INK, 0.4 * show);
     strokePieces(lay, line, 2.4, mixColour(color, WHITE, 0.35), show);
   }

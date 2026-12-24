@@ -1,6 +1,8 @@
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { smoothstep } from "../animation/fade-curves";
+import { inBackOf } from "../fx-bits/around";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,
@@ -13,6 +15,7 @@ import {
 } from "../fx-kits";
 import { burr, huskQuarter, roastedNut } from "./burr";
 import { drawnMemory } from "./drawn-memory";
+import { standHidingNoOne } from "./fighter-spots";
 import { FIRE, flameTongue } from "./flames";
 import { floorEdge } from "./floor-edge";
 import { SQ, onRing, type Pt } from "./solids";
@@ -28,13 +31,21 @@ import { SQ, onRing, type Pt } from "./solids";
  * server's radius, and a ring that closes as its burr comes down.
  */
 const RADIUS = 25,
-  HIGH = 430;
+  HIGH = 430,
+  /** The fire over a falling burr. */
+  FIRE_TAIL = 86;
 /**
  * After it lands (seconds): the fire is out and the husks are dark, so floor
  * that is over never looks as if it still burns; and all of it is gone.
  */
 const FLAMES = 0.5,
   ASHES = 1.5;
+/** When the husks begin to come to rest, and lie still (seconds). */
+const SLOWS = 0.35,
+  RESTS = 0.6;
+/** How small a husk crumbles, and at how many sizes on the way it is drawn. */
+const CRUMBLED = 0.45,
+  CUTS = 8;
 
 const creepOf = (a: Ability) => a.creep ?? { start: 160, step: 150, gap: 0.2 };
 
@@ -167,15 +178,25 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   falling(fx, z, k, now / 1000);
 }
 
-/** The burr on its way down, fire and smoke drawn out above it. */
+/**
+ * The burr on its way down, fire and smoke drawn out above it. It falls
+ * behind whoever it falls on or past, so it never hides them.
+ */
 function falling(fx: Fx, z: Zone, k: number, time: number) {
-  const g = fx.stand(z.y + 21),
-    drift = (kk: number): Pt => ({
+  const drift = (kk: number): Pt => ({
       x: z.x + 58 * (1 - kk),
       y: z.y - 12 - HIGH * (1 - kk ** 2.1),
     }),
     p = drift(k),
     from = drift(Math.max(0, k - 0.1)),
+    g = fx.stand(
+      standHidingNoOne(fx.fighters(), inBackOf(z.y), {
+        left: p.x - RADIUS,
+        right: p.x + RADIUS,
+        top: p.y - FIRE_TAIL,
+        bottom: p.y + RADIUS,
+      }),
+    ),
     fast = Math.min(1, k * 2.2);
   if (!fx.reduced) {
     // Smoke: round heads of it hanging where the burr has been.
@@ -225,7 +246,9 @@ function land(scene: Phaser.Scene, z: Zone) {
           x: Math.cos(call.angle) * (last ? 44 : c.step),
           y: Math.sin(call.angle) * (last ? 44 : c.step),
         },
-    seconds = fx.reduced ? 0.45 : ASHES;
+    seconds = fx.reduced ? 0.45 : ASHES,
+    quarters = quartersOf(z.id),
+    lying: Lying = new StillDrawings(quarters.length * 2 + 1);
   fx.shake(150, 0.005);
   fx.decal({ kind: "scorch", x, y, r: r * 0.62, color, life: ASHES });
   fx.decal({ kind: "molten", x, y, r: r * 0.4, color, life: FLAMES });
@@ -257,8 +280,8 @@ function land(scene: Phaser.Scene, z: Zone) {
     );
     if (t < 0.1) fx.glow(x, y - 8, 30, FIRE.pale, 0.9 * (1 - t / 0.1));
     if (t < FLAMES) fireRing(fx, x, y, r, t, z.id);
-    husks(fx, x, y, t, z.id, gone);
-    if (!fx.reduced) nut(fx, x, y, hop, last, t, seconds);
+    husks(fx, x, y, t, quarters, lying, gone);
+    if (!fx.reduced) nut(fx, x, y, hop, last, t, seconds, lying);
   });
 }
 
@@ -301,52 +324,92 @@ function fireRing(
   }
 }
 
-/** The four quarters fall open, rock, and burn down to ash. */
+/** One quarter of a husk: which, and the way it falls. */
+interface Quarter {
+  i: number;
+  angle: number;
+}
+/** A burr's four, the far ones first. */
+const quartersOf = (seed: number): Quarter[] =>
+  Array.from({ length: 4 }, (_, i) => ({
+    i,
+    angle: Math.PI / 4 + (i * TAU) / 4 + 0.35 * (hash(seed + i) - 0.5),
+  })).sort((p, q) => Math.sin(p.angle) - Math.sin(q.angle));
+/** What a burst burr leaves lying still, by what it is and its size. */
+type Lying = StillDrawings<string>;
+
+/** A quarter with its shadow, its foot at (x, y), `size` of its whole self. */
+function lyingQuarter(
+  floor: G,
+  husk: G,
+  x: number,
+  y: number,
+  angle: number,
+  tilt: number,
+  ash: number,
+  /** How far it has fallen open. */
+  open: number,
+  size: number,
+  alpha: number,
+) {
+  floor
+    .fillStyle(0x140803, 0.34 * alpha * open)
+    .fillEllipse(
+      x + Math.cos(angle) * 18 + 3,
+      y + Math.sin(angle) * 15 + 5,
+      44 * size,
+      24 * size,
+      16,
+    );
+  huskQuarter(husk, x, y, 40 * size, angle, Math.max(0.05, tilt), ash, alpha);
+}
+
+/** The four quarters fall open, rock, come to rest and burn down to ash. */
 function husks(
   fx: Fx,
   x: number,
   y: number,
   t: number,
-  seed: number,
+  quarters: Quarter[],
+  lying: Lying,
   gone: number,
 ) {
   const open = fx.reduced ? 1 : smoothstep(0, 0.17, t),
     ash = smoothstep(0.2, FLAMES, t),
-    crumble = 1 - 0.55 * smoothstep(1.1, ASHES, t);
-  const quarters = Array.from({ length: 4 }, (_, i) => {
-    const angle = Math.PI / 4 + (i * TAU) / 4 + 0.35 * (hash(seed + i) - 0.5);
-    return { i, angle, ...onRing(x, y, 9 + 17 * open, angle) };
-  }).sort((p, q) => p.y - q.y);
+    crumble = 1 - (1 - CRUMBLED) * smoothstep(1.1, ASHES, t),
+    // Its lines keep their width as it shrinks: drawn anew at a few sizes,
+    // and no more than a twentieth wider or narrower than drawn in between.
+    cut = Math.round((Math.log(crumble) / Math.log(CRUMBLED)) * CUTS),
+    size = CRUMBLED ** (cut / CUTS),
+    near = crumble / size,
+    flat = 0.2,
+    floor = fx.floorSolid;
   for (const q of quarters) {
-    const rock =
-        0.34 * Math.exp(-t * 3.2) * Math.sin(t * 15 + q.i) * (t > 0.17 ? 1 : 0),
-      tilt = 1.45 + (0.2 - 1.45) * open + rock,
-      long = 40 * crumble;
-    fx.floorSolid
-      .fillStyle(0x140803, 0.34 * gone * open)
-      .fillEllipse(
-        q.x + Math.cos(q.angle) * 18 + 3,
-        q.y + Math.sin(q.angle) * 15 + 5,
-        44 * crumble,
-        24 * crumble,
-        16,
+    const at = onRing(x, y, 9 + 17 * open, q.angle);
+    if (t >= RESTS) {
+      lying.put(
+        floor,
+        `${q.i} ${cut}`,
+        at.x,
+        at.y,
+        gone,
+        (g, alpha) =>
+          lyingQuarter(g, g, 0, 0, q.angle, flat, 1, 1, size, alpha),
+        { wider: near, higher: near },
       );
-    huskQuarter(
+      continue;
+    }
+    const swing = t > 0.17 ? 1 - smoothstep(SLOWS, RESTS, t) : 0,
+      rock = 0.34 * Math.exp(-t * 3.2) * Math.sin(t * 15 + q.i) * swing,
       // They lie on the floor, under whoever stands there.
-      open < 1 ? fx.stand(q.y) : fx.floorSolid,
-      q.x,
-      q.y,
-      long,
-      q.angle,
-      Math.max(0.05, tilt),
-      ash,
-      gone,
-    );
+      husk = open < 1 ? fx.stand(at.y) : floor,
+      tilt = 1.45 + (flat - 1.45) * open + rock;
+    lyingQuarter(floor, husk, at.x, at.y, q.angle, tilt, ash, open, 1, gone);
     if (fx.lavish && t > 0.2 && t < FLAMES)
       flameTongue(
-        fx.stand(q.y),
-        q.x + Math.cos(q.angle) * 24,
-        q.y + Math.sin(q.angle) * 20,
+        fx.stand(at.y),
+        at.x + Math.cos(q.angle) * 24,
+        at.y + Math.sin(q.angle) * 20,
         5,
         16 * Math.sin((Math.PI * (t - 0.2)) / (FLAMES - 0.2)),
         t * 18 + q.i * 2,
@@ -363,6 +426,7 @@ function nut(
   last: boolean,
   t: number,
   seconds: number,
+  lying: Lying,
 ) {
   const hops = [
       { from: 0, to: 1, secs: 0.42, high: last ? 64 : 82 },
@@ -396,7 +460,13 @@ function nut(
     g.fillStyle(FIRE.gold, 0.35)
       .fillCircle(px - way * 12, py - high - size + 3, 6)
       .fillCircle(px - way * 20, py - high - size + 7, 3.6);
-  roastedNut(g, px, py - high - size * 0.7, size, way * at * 8.2, alpha);
+  const turn = way * at * 8.2;
+  if (at < hops[hops.length - 1].to)
+    roastedNut(g, px, py - high - size * 0.7, size, turn, alpha);
+  else
+    lying.put(g, "nut", px, py - size * 0.7, alpha, (g, alpha) =>
+      roastedNut(g, 0, 0, size, turn, alpha),
+    );
 }
 
 /**
@@ -405,10 +475,12 @@ function nut(
  */
 const LAUNCH = 0.055,
   UP = 0.31;
+/** How far over her middle the burrs leave her tail. */
+const TAIL = 22;
 
-/** One burr on its way up, `up` 0 → 1, on a streak of fire. */
+/** One burr on its way up behind her head, `up` 0 → 1, on a streak of fire. */
 function launched(fx: Fx, from: Pt, angle: number, nth: number, up: number) {
-  const g = fx.stand(from.y + 56),
+  const g = fx.stand(inBackOf(from.y + TAIL)),
     rise = up * 1.35,
     way = angle + nth * 0.3,
     x = from.x + Math.cos(way) * rise * 90,
@@ -447,7 +519,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     /** Its tail, wherever Pyranda has walked to. */
     tail = () => {
       const p = at?.() ?? { x, y };
-      return { x: p.x - Math.cos(angle) * 18, y: p.y - 22 };
+      return { x: p.x - Math.cos(angle) * 18, y: p.y - TAIL };
     },
     /** Where each burr left it from. */
     left: Pt[] = [];
