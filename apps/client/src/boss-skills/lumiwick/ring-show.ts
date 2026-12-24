@@ -94,7 +94,7 @@ export function drawCrown(
         },
       );
     }
-    stage.glow(x, y + FOOT, 190, LANTERN.flame[1], 0.75 * high, true);
+    stage.glow(x, y + FOOT, 165, LANTERN.flame[1], 0.78 * high, true);
   }
   drawScraps(
     stage,
@@ -116,7 +116,7 @@ export function lightWreath(
   high: number,
   spread: number,
 ) {
-  const r = mix(78, 46, spread);
+  const r = mix(66, 42, spread);
   // The same ones as long as it runs, so its light never jumps.
   for (const f of flames)
     if (hash(f.seed * 3) < 0.3)

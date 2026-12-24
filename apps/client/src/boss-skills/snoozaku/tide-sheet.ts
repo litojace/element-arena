@@ -19,12 +19,6 @@ const W = 1600,
   END = 0.62,
   /** The billows stand on the sheet's edge, so far behind the front (px). */
   DIP = 18,
-  /**
-   * Another row behind the front (High and Medium): how far (px), over how many
-   * it comes in, and how much of it shows. A fold in the cloud, never a second
-   * edge, and far enough back that the front's own billows never cut it.
-   */
-  FOLD = { far: 66, comes: 26, shows: 0.4 },
   /** A picture's foot goes this far under the sheet, so no seam shows (px). */
   TUCK = 1.5;
 
@@ -64,19 +58,13 @@ function startsOf(count: number, seed: number): number[] {
   let at = 0;
   return [0, ...long.map((w) => (at += w / whole))];
 }
-const billowsOf = (
-  wide: number,
-  high: number,
-  rise: number,
-  seed = 0,
-): Billows => ({
-  sides: [wide, high, wide, high].map((n, i) => startsOf(n, seed + i * 40)),
+const billowsOf = (wide: number, high: number, rise: number): Billows => ({
+  sides: [wide, high, wide, high].map((n, i) => startsOf(n, i * 40)),
   rise,
 });
 const FRONT = billowsOf(15, 8, 0.36),
   /** On Low fewer and longer ones, as high. */
-  FRONT_LOW = billowsOf(11, 6, 0.28),
-  FOLDS = billowsOf(15, 8, 0.28, 200);
+  FRONT_LOW = billowsOf(11, 6, 0.28);
 
 /** The sides of the court clockwise: the corner each starts in, and its way. */
 const SIDES = [
@@ -146,9 +134,6 @@ export const tideFront = (
   low: boolean,
   grown = 1,
 ) => rowAt(inset, time, low ? FRONT_LOW : FRONT, grown);
-/** The row behind it. */
-export const tideFold = (inset: number, time: number) =>
-  rowAt(inset - FOLD.far, time, FOLDS, 1);
 
 /** The sheet behind its front, flat, on whichever pen the court is drawn with. */
 export function drawTideSheet(
@@ -180,34 +165,33 @@ export function drawTideSheet(
 /** The plain rectangles' edge: from there out the sheet hides the court. */
 export const tideHides = (inset: number) => inset - DIP;
 
-/** Its front, a picture a billow, and the fold behind it. */
+/** Its front, a picture a billow. */
 export function drawTideFront(
   stage: Stage,
   inset: number,
   { alpha, grown }: Coming,
   depth: number,
 ) {
-  const row = (billows: Billow[], shows: number) => {
-    if (shows <= 0.01) return;
-    for (const { from, to, nx, ny, long, out } of billows) {
-      const x = (from.x + to.x) / 2 - nx * TUCK,
-        y = (from.y + to.y) / 2 - ny * TUCK;
-      if (!stage.sees(x, y, long, long)) continue;
-      const { name, length, turn } = billowPicture(long, nx, ny);
-      stage.put(name, x, y, 0, {
-        scale: long / length,
-        tall: out / (HIGH * long),
-        turn,
-        alpha: shows,
-        clear: true,
-        depth,
-      });
-    }
-  };
-  // Only once there is sheet enough for its feet.
-  const folded = clamp((inset - FOLD.far - DIP) / FOLD.comes);
-  if (!stage.low && folded)
-    row(tideFold(inset, stage.sway), alpha * FOLD.shows * folded);
   // While they are still flat their lines are too thin to draw whole.
-  row(tideFront(inset, stage.sway, stage.low, grown), alpha * clamp(grown * 2));
+  const shows = alpha * clamp(grown * 2);
+  if (shows <= 0.01) return;
+  for (const { from, to, nx, ny, long, out } of tideFront(
+    inset,
+    stage.sway,
+    stage.low,
+    grown,
+  )) {
+    const x = (from.x + to.x) / 2 - nx * TUCK,
+      y = (from.y + to.y) / 2 - ny * TUCK;
+    if (!stage.sees(x, y, long, long)) continue;
+    const { name, length, turn } = billowPicture(long, nx, ny);
+    stage.put(name, x, y, 0, {
+      scale: long / length,
+      tall: out / (HIGH * long),
+      turn,
+      alpha: shows,
+      clear: true,
+      depth,
+    });
+  }
 }

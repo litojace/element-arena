@@ -28,13 +28,20 @@ import {
   flamesOn,
   waxNow,
 } from "../../apps/client/src/boss-skills/lumiwick/wax";
+import { LANTERN } from "../../apps/client/src/boss-skills/lumiwick/palette";
 import cells from "../../apps/client/src/boss-skills/sheets/lumiwick.json";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
 import {
   LEFT_BEHIND,
   type Stage,
 } from "../../apps/client/src/boss-skills/kit/stage";
-import { cast, type Flat, pictured } from "./boss-skills-stage";
+import {
+  bandsAbout,
+  cast,
+  type Flat,
+  type Pane,
+  pictured,
+} from "./boss-skills-stage";
 
 const patch = (more: object = {}) => ({
   id: 4,
@@ -64,6 +71,7 @@ const draw = (
     pens: [],
     lines: [],
     triangles: [],
+    panes: [],
     ovals: [],
   };
   const { low = false, ...rest } = more;
@@ -174,6 +182,8 @@ describe("wax that burns", () => {
     expect(at(0.9).every((p) => (p.alpha ?? 1) < 0.01)).toBe(true);
   });
 });
+/** A phone's view of the court, cut off at the bottom. */
+const SCREEN = { x: 0, y: 0, width: 1600, height: 740 };
 describe("the Flame Ring", () => {
   it("lays hot wax under its crown only, never a bare oval on the floor", () => {
     const start = (more: { low?: boolean; calm?: boolean }) =>
@@ -193,38 +203,55 @@ describe("the Flame Ring", () => {
     for (const more of [{ low: true }, { calm: true }])
       expect(start(more).flat.ovals).toEqual([]);
   });
-  it("draws both of its edges where it hits", () => {
+  /** What the ring on the floor is painted with, from first to last. */
+  const painted = (
+    radius: number,
+    more: { low?: boolean; view?: typeof SCREEN } = {},
+  ) => {
+    const { panes } = draw(
+      {},
+      (s) => drawRing(s, { x: 800, y: 450, radius }),
+      more,
+    ).flat;
+    return { panes: panes!, bands: bandsAbout(panes!, 800, 450) };
+  };
+  it("covers exactly what hits, with a line along each of its edges", () => {
     for (const low of [false, true]) {
-      const { flat } = draw(
-        {},
-        (s) => drawRing(s, { x: 800, y: 450, radius: 300 }),
-        { low },
-      );
-      const rings = flat.rings!.map((r) => r.r);
-      expect(rings).toContain(300 - E.ring.width);
-      expect(rings).toContain(300 + E.ring.width);
+      const { bands } = painted(300, { low }),
+        wax = bands.find((b) => b.color === LANTERN.paper[0])!,
+        middles = bands.map((b) => (b.from + b.to) / 2);
+      expect(wax.alpha).toBe(1);
+      expect(wax.from).toBeCloseTo(300 - E.ring.width);
+      expect(wax.to).toBeCloseTo(300 + E.ring.width);
+      expect(middles).toContainEqual(expect.closeTo(300 - E.ring.width));
+      expect(middles).toContainEqual(expect.closeTo(300 + E.ring.width));
     }
   });
   it("is brightest along its front, the edge a raider jumps", () => {
     const light = (color: number) =>
       0.3 * (color >> 16) + 0.59 * ((color >> 8) & 255) + 0.11 * (color & 255);
     for (const low of [false, true]) {
-      const { pens } = draw(
-          {},
-          (s) => drawRing(s, { x: 800, y: 450, radius: 300 }),
-          { low },
-        ).flat,
-        best = pens!.reduce((a, b) =>
+      const { bands } = painted(300, { low }),
+        best = bands.reduce((a, b) =>
           light(b.color) > light(a.color) ? b : a,
-        );
-      expect(best.r).toBe(300 + E.ring.width);
-      expect(best.width).toBeGreaterThan(4);
-      const inner = pens!.filter((p) => p.r === 300 - E.ring.width);
-      for (const p of inner) expect(light(p.color)).toBeLessThan(60);
+        ),
+        behind = bands.filter((b) => b.to < 300 - E.ring.width + 2);
+      // Over all the others, and nothing over it.
+      expect(best).toBe(bands.at(-1));
+      expect((best.from + best.to) / 2).toBeCloseTo(300 + E.ring.width);
+      expect(best.to - best.from).toBeGreaterThan(4);
+      expect(behind.length).toBeGreaterThan(0);
+      for (const b of behind) expect(light(b.color)).toBeLessThan(60);
     }
   });
+  it("takes few pieces: on a weak phone they cost more than what they cover", () => {
+    // Side by side, with no patch of floor painted twice, it took 1,700.
+    for (const radius of [150, 300, 600])
+      expect(painted(radius).panes.length).toBeLessThan(1500);
+    expect(painted(300).panes.length).toBeLessThan(850);
+  });
   it("keeps its flames out from behind the words under the boss's bar", () => {
-    const view = { x: 0, y: 0, width: 1600, height: 740 },
+    const view = SCREEN,
       words = 0.13 * view.height,
       tips = (radius: number) =>
         named(
@@ -238,27 +265,30 @@ describe("the Flame Ring", () => {
       );
   });
   it("goes dark behind those words, and nowhere else; its front never does", () => {
-    const view = { x: 0, y: 0, width: 1600, height: 740 },
-      words = 0.13 * view.height,
-      ring = (radius: number) =>
-        draw({}, (s) => drawRing(s, { x: 800, y: 450, radius }), { view }).flat;
-    const wide = ring(400);
-    for (const { points, alpha } of wide.lines!)
-      if (points.some((p) => p.y < words)) expect(alpha).toBeLessThan(0.3);
-    expect(wide.rings!.map((r) => r.r)).toContain(400 + E.ring.width);
-    // Clear of them it is one whole line, at full strength.
-    expect(ring(200).lines!.map((l) => l.alpha)).toEqual([1, 1]);
+    const words = 0.13 * SCREEN.height,
+      melt: number[] = [...LANTERN.melt],
+      { panes } = painted(400, { view: SCREEN }),
+      about = (p: Pane) => p.corners.reduce((sum, c) => sum + c.y, 0) / 3,
+      waves = panes.filter((p) => melt.includes(p.color));
+    for (const p of waves)
+      if (about(p) < words - 5) expect(p.alpha).toBeLessThan(0.3);
+    const front = panes.filter((p) => p.color === LANTERN.flame[3]);
+    expect(Math.min(...front.map(about))).toBeLessThan(words);
+    for (const p of front) expect(p.alpha).toBe(1);
+    // Clear of them it is whole, at full strength.
+    for (const p of painted(200, { view: SCREEN }).panes)
+      if (melt.includes(p.color)) expect(p.alpha).toBe(1);
     // No gap in it anywhere else on screen, and nothing drawn far off screen.
-    const drawn = wide.lines!.flatMap((l) => l.points);
+    const drawn = waves.flatMap((p) => p.corners);
     for (let a = 0; a < 2 * Math.PI; a += 0.05) {
       const at = { x: 800 + 400 * Math.cos(a), y: 450 + 400 * Math.sin(a) };
-      if (at.y > 300 && at.y < view.height)
+      if (at.y > 300 && at.y < SCREEN.height)
         expect(
           Math.min(...drawn.map((p) => Math.hypot(p.x - at.x, p.y - at.y))),
           `at ${a.toFixed(2)}`,
         ).toBeLessThan(28);
     }
-    expect(Math.max(...drawn.map((p) => p.y))).toBeLessThan(view.height + 70);
+    expect(Math.max(...drawn.map((p) => p.y))).toBeLessThan(SCREEN.height + 70);
   });
   it("stands tall on High and as before on Low, lit all the way round", () => {
     const flames = (low: boolean) => {

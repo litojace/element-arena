@@ -5,7 +5,7 @@ import {
   EMBERWING as E,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
-import { drawBand } from "../kit/band";
+import { drawBand, drawFade, drawWavy } from "../kit/band";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -121,80 +121,49 @@ export function drawRingStart(stage: Stage, { cast: c, age }: Landing) {
     .fillStyle(LANTERN.flame[1], 0.6 * (1 - smooth(age / 0.4)))
     .fillEllipse(c.x, c.y + FOOT, 150 + 160 * age, 90 + 100 * age);
 }
-/** A ring whose line wavers, `wave` px each way, about 130 px at a time. */
-function running(x: number, y: number, r: number, wave: number, at: number) {
-  const waves = Math.max(4, Math.round((TAU * r) / 130)),
-    count = waves * 6;
-  return Array.from({ length: count }, (_, i) => {
-    const a = (i / count) * TAU,
-      R = r + wave * Math.sin(a * waves + at);
-    return { x: x + Math.cos(a) * R, y: y + Math.sin(a) * R };
-  });
-}
-type Line = readonly { x: number; y: number }[];
-/** A closed line that is only as strong as `alphaAt` has it, from 0 to 1. */
-function strokeFading(
-  g: Stage["fx"]["g"],
-  line: Line,
-  width: number,
-  color: number,
-  alphaAt: (at: Line[number]) => number,
-) {
-  const STEPS = 5,
-    levels = line.map((p) => Math.round(alphaAt(p) * STEPS));
-  // Runs of one strength, each drawn whole.
-  for (let from = 0, i = 1; i <= line.length; i++) {
-    if (i < line.length && levels[i] === levels[from]) continue;
-    const run = line.slice(from, i + 1),
-      whole = run.length === line.length;
-    if (levels[from])
-      g.lineStyle(width, color, levels[from] / STEPS).strokePoints(
-        // The last one runs on into the first.
-        i === line.length && !whole ? [...run, line[0]] : run,
-        whole,
-      );
-    from = i;
-  }
+/** The soot behind it: how far behind its middle it is gone (px), how dark. */
+const SOOT = { behind: 85, alpha: 0.36, low: { behind: 63, alpha: 0.4 } };
+/** The lines along its edges, and how wide they are (px). */
+const LINE = { inner: 3, light: 11, bright: 5 };
+/** The waves in it: how much of its width each fills, and how far they waver. */
+const WAVES = { wide: 0.6, bright: 0.34, waver: 0.13 },
+  /** About how long one is (px), and in how many pieces it is drawn. */
+  WAVE = { long: 130, pieces: 5 };
+/** The ring on the floor: soot behind it, and wax exactly as wide as what hits. */
+function drawWax(stage: Stage, x: number, y: number, R: number) {
+  const half = E.ring.width,
+    inner = Math.max(0, R - half),
+    front = R + half,
+    wide = front - inner,
+    middle = inner + wide / 2,
+    { behind, alpha } = stage.low ? SOOT.low : SOOT,
+    band = (middle: number, wide: number, color: number, alpha = 1) =>
+      drawBand(stage, x, y, middle, wide, color, alpha);
+  // Where it has been, thinning out.
+  drawFade(stage, x, y, R - behind, inner, LANTERN.soot, alpha);
+  band(middle, wide, LANTERN.paper[0]);
+  // It runs on in waves inside of its edges, brightest where it is deepest.
+  const waves = Math.max(4, Math.round((TAU * middle) / WAVE.long)),
+    at = stage.calm ? 0 : stage.sway * 2,
+    edge = (a: number) =>
+      middle + wide * WAVES.waver * Math.sin(a * waves + at),
+    /** Dark behind the words that say when to jump; its front never is. */
+    lit = (_x: number, y: number) =>
+      Math.round(5 * smooth((y - stage.underNotice) / 40)) / 5;
+  for (const [part, color] of [
+    [WAVES.wide, LANTERN.melt[0]],
+    [WAVES.bright, LANTERN.melt[1]],
+  ])
+    drawWavy(stage, x, y, edge, wide * part, waves * WAVE.pieces, color, lit);
+  if (inner) band(inner, LINE.inner, LANTERN.line, 0.8);
+  // Its front is what a raider jumps: the brightest line there is.
+  band(front, LINE.light, LANTERN.flame[1], 0.55);
+  band(front, LINE.bright, LANTERN.flame[3]);
 }
 export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
-  const g = stage.fx.floorSolid,
-    R = Math.max(1, r.radius),
-    half = E.ring.width,
+  const R = Math.max(1, r.radius),
     grown = clamp(R / 90);
-  // Where it has been: soot, thinning out.
-  for (const [behind, wide, alpha] of stage.low
-    ? [[46, 34, 0.26]]
-    : [
-        [40, 30, 0.32],
-        [70, 30, 0.14],
-      ])
-    if (R > behind + wide / 2)
-      drawBand(stage, r.x, r.y, R - behind, wide, LANTERN.soot, alpha);
-  // The wax it stands in: exactly what hits, from edge to edge.
-  stage.fx.essential(() => {
-    const inner = Math.max(0, R - half),
-      mid = (inner + R + half) / 2,
-      wide = R + half - inner;
-    drawBand(stage, r.x, r.y, mid, wide, LANTERN.paper[0], 0.95);
-    // It runs on in waves inside of its edges, brightest where it is deepest.
-    for (const [part, color] of [
-      [0.6, LANTERN.melt[0]],
-      [0.34, LANTERN.melt[1]],
-    ])
-      strokeFading(
-        g,
-        running(r.x, r.y, mid, wide * 0.13, stage.calm ? 0 : stage.sway * 2),
-        wide * part,
-        color,
-        // Dark behind the words that say when to jump; its front never is.
-        ({ x, y }) =>
-          stage.sees(x, y, 40) ? smooth((y - stage.underNotice) / 40) : 0,
-      );
-    if (inner) g.lineStyle(3, LANTERN.line, 0.8).strokeCircle(r.x, r.y, inner);
-    // Its front is what a raider jumps: the brightest line there is.
-    g.lineStyle(11, LANTERN.flame[1], 0.55).strokeCircle(r.x, r.y, R + half);
-    g.lineStyle(5, LANTERN.flame[3], 1).strokeCircle(r.x, r.y, R + half);
-  });
+  stage.fx.essential(() => drawWax(stage, r.x, r.y, R));
   if (stage.grand) drawWake(stage, { x: r.x, y: r.y, radius: R });
   drawWreath(stage, { x: r.x, y: r.y, radius: R }, 0.55 + 0.45 * grown);
 }

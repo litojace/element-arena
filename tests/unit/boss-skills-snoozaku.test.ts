@@ -50,7 +50,6 @@ import {
   drawTideSheet,
   thinned,
   tideComes,
-  tideFold,
   tideHides,
   tideFront,
 } from "../../apps/client/src/boss-skills/snoozaku/tide-sheet";
@@ -653,25 +652,6 @@ describe("Dream Tide", () => {
           },
         );
         drawTideSheet(pen as never, tideBand(k), thinned(1), low);
-      }
-  });
-  it("keeps the fold behind its front whole, on the sheet", () => {
-    for (const k of [0.55, 0.8, 1])
-      for (let time = 0; time < 4; time += 0.5) {
-        const band = tideBand(k),
-          feet = tideFront(band, time, false);
-        for (const { from, to, nx, ny, out } of tideFold(band, time)) {
-          for (const p of [from, to])
-            expect(Math.min(p.x, 1600 - p.x, p.y, 900 - p.y)).toBeGreaterThan(
-              0,
-            );
-          // Its top is still behind the feet of the front.
-          const top = {
-            x: (from.x + to.x) / 2 + nx * (out + 2),
-            y: (from.y + to.y) / 2 + ny * (out + 2),
-          };
-          expect(inside(feet, top)).toBe(false);
-        }
       }
   });
   it("paints each side's billows with the light where that side has it", () => {

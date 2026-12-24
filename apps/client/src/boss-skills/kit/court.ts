@@ -2,12 +2,9 @@
 // with whatever glows under the floor showing through.
 import type Phaser from "phaser";
 import { clamp, hash, TAU } from "./motion";
+import { fillConvex, fillRun, type Point } from "./plain";
 
 type G = Phaser.GameObjects.Graphics;
-export interface Point {
-  x: number;
-  y: number;
-}
 /** A crack: where it runs, how wide it is at its root, and when it opens. */
 export interface Crack {
   points: Point[];
@@ -88,6 +85,8 @@ export function fracture(
   }
   return { cracks, plates };
 }
+/** A plate that shows less than this lies as the floor did: not drawn. */
+const FAINT = 0.05;
 /** The plates, each tipped into or out of the light. */
 export function drawPlates(
   solid: G,
@@ -96,23 +95,20 @@ export function drawPlates(
   alpha: number,
 ) {
   for (const plate of plates) {
-    if (reach < plate.from) continue;
-    solid
-      .fillStyle(
-        plate.tone > 0 ? 0xffe2ae : 0x2e1a10,
-        Math.abs(plate.tone) * (plate.tone > 0 ? 0.26 : 0.34) * alpha,
-      )
-      .fillPoints(plate.corners, true);
+    const shows = Math.abs(plate.tone) * (plate.tone > 0 ? 0.26 : 0.34) * alpha;
+    if (reach < plate.from || shows < FAINT) continue;
+    solid.fillStyle(plate.tone > 0 ? 0xffe2ae : 0x2e1a10, shows);
+    fillConvex(solid, plate.corners);
   }
 }
 
-/** A tapering shape along the first `reach` (0 to 1) of a run. */
-function tapered(points: Point[], width: number, reach: number): Point[] {
+/** The two edges of a tapering shape along the first `reach` (0 to 1) of a run. */
+function tapered(points: Point[], width: number, reach: number) {
   const end = clamp(reach) * (points.length - 1),
     n = Math.ceil(end),
     left: Point[] = [],
     right: Point[] = [];
-  if (n < 1) return [];
+  if (n < 1) return { left, right };
   for (let i = 0; i <= n; i++) {
     const b = points[i],
       a = points[Math.max(0, i - 1)],
@@ -125,9 +121,9 @@ function tapered(points: Point[], width: number, reach: number): Point[] {
       y = i ? a.y + (b.y - a.y) * part : b.y,
       w = (width / 2) * (1 - Math.min(i, end) / end) ** 0.7;
     left.push({ x: x + nx * w, y: y + ny * w });
-    right.unshift({ x: x - nx * w, y: y - ny * w });
+    right.push({ x: x - nx * w, y: y - ny * w });
   }
-  return [...left, ...right];
+  return { left, right };
 }
 export interface CrackLook {
   /** Its depth, its lit lower lip, and the light under the floor. */
@@ -152,18 +148,24 @@ export function drawCracks(
     alpha: number,
     down: number,
     short = 1,
+    only: readonly Crack[] = cracks,
   ) => {
     solid.fillStyle(color, alpha);
-    for (const crack of cracks) {
+    for (const crack of only) {
       const open = (reach - crack.from) / (1 - crack.from),
-        shape = tapered(crack.points, crack.width * width, open * short);
-      if (shape.length < 4) continue;
-      if (down) for (const p of shape) p.y += down;
-      solid.fillPoints(shape, true);
+        { left, right } = tapered(
+          crack.points,
+          crack.width * width,
+          open * short,
+        );
+      if (down) for (const p of [...left, ...right]) p.y += down;
+      fillRun(solid, left, right);
     }
   };
-  // Its lower lip catches the light from the upper left.
-  each(1.15, look.lip, 0.75 * look.alpha, 2);
+  // Its lower lip catches the light from the upper left; on a small one across
+  // it would be thinner than a screen's own point.
+  const wide = cracks.filter((c) => c.from === 0);
+  each(1.15, look.lip, 0.75 * look.alpha, 2, 1, wide);
   each(1, look.dark, 0.95 * look.alpha, 0);
   if (look.heat > 0.02)
     each(0.52, look.heart, look.heat * look.alpha, 0.5, 0.86);

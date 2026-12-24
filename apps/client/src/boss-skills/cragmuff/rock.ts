@@ -17,6 +17,7 @@ import {
   TAU,
 } from "../kit/motion";
 import type { Put, Stage } from "../kit/stage";
+import { fillConvex, fillOval } from "../kit/plain";
 import { flight, REST, type Throw } from "../kit/thrown";
 
 /** Which of eight pictures leans this way. */
@@ -117,6 +118,8 @@ export const clearOfMarks = (
   );
 /** The tint of rock whose heat has gone: dull, so it reads as harmless. */
 export const COLD = 0xa39a98;
+/** A shadow under rock is soft to the eye with as many sides as this. */
+const SHADOW_SIDES = 12;
 /** The slab that leans as this piece does. */
 export const slabOf = (h: Heaved) => `slab-${leaning(h.angle)}`;
 /** One piece of heaved rock, up out of the floor and back into it. */
@@ -131,9 +134,17 @@ export function drawHeaved(
     down = (age - h.sinks) / 0.42;
   if (up <= 0 || down >= 1) return;
   // Its shadow, away from the light.
-  stage.fx.floorSolid
-    .fillStyle(0x1c0f08, 0.34 * clamp(up) * (1 - smooth(down)))
-    .fillEllipse(h.x + 9 * h.scale, h.y + 5, 104 * h.scale, 46 * h.scale);
+  fillOval(
+    stage.fx.floorSolid.fillStyle(
+      0x1c0f08,
+      0.34 * clamp(up) * (1 - smooth(down)),
+    ),
+    h.x + 9 * h.scale,
+    h.y + 5,
+    104 * h.scale,
+    46 * h.scale,
+    SHADOW_SIDES,
+  );
   // It shivers before it gives way.
   const shake =
     down > -0.35 && down < 0.5 ? Math.sin(age * 70 + h.seed) * 1.6 : 0;
@@ -160,14 +171,14 @@ export function drawStones(
   for (const s of stones) {
     const at = flight(s, stage.calm ? REST : age),
       scale = size * (0.6 + 0.6 * hash(s.seed + 5));
-    stage.fx.floorSolid
-      .fillStyle(0x2a1a10, 0.3 * fade)
-      .fillEllipse(
-        at.x + at.up * 0.25,
-        at.y + 3 + at.up * 0.12,
-        30 * scale,
-        17 * scale,
-      );
+    fillOval(
+      stage.fx.floorSolid.fillStyle(0x2a1a10, 0.3 * fade),
+      at.x + at.up * 0.25,
+      at.y + 3 + at.up * 0.12,
+      30 * scale,
+      17 * scale,
+      SHADOW_SIDES,
+    );
     stage.put(`chunk-${s.seed % 6}`, at.x, at.y, at.up, {
       scale,
       turn: at.turn,
@@ -284,7 +295,7 @@ export function drawRim(
 ) {
   const seen = smooth(age / 0.04) * smooth((0.9 - age) / 0.6);
   if (seen <= 0.01) return;
-  const g = stage.fx.floorSolid;
+  const g = stage.fx.floorSolid.fillStyle(0x4a2f1c, 0.8 * seen);
   for (let i = 0; i < pieces; i++) {
     const a = ((i + 0.6 * hash(i)) / pieces) * TAU,
       span = (TAU / pieces) * (0.5 + 0.45 * hash(i + 9)) * (1 - 0.4 * age),
@@ -299,6 +310,6 @@ export function drawRim(
       at(radius - wide, 0.8),
       at(radius - wide * 0.7, 0.15),
     ];
-    g.fillStyle(0x4a2f1c, 0.8 * seen).fillPoints(shard, true);
+    fillConvex(g, shard);
   }
 }

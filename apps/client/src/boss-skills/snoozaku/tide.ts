@@ -13,7 +13,8 @@ import { stillWarned } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
 import { LYING, ON_FLOOR_DRAWING, type Stage } from "../kit/stage";
-import { bow } from "../kit/round";
+import { drawBand } from "../kit/band";
+import { fillBow, fillOval } from "../kit/plain";
 import { drawPuff } from "./clouds";
 import { DREAM } from "./palette";
 import { offRunes } from "./runes";
@@ -26,6 +27,8 @@ import {
 } from "./tide-sheet";
 
 export const TIDE_LIFE = 1.3;
+/** When the sea starts to go down, and how long that takes (s): sooner on Low. */
+const EBBS = { full: { at: 0.4, takes: 0.7 }, low: { at: 0.32, takes: 0.5 } };
 /** How long the sheet takes to thin out once it has struck (s). */
 const SPENT = 0.24;
 /** How far round itself a pad keeps the tide off (px). */
@@ -37,19 +40,21 @@ const ROWS = 4,
 /** Whether something `size` across would reach the pad that stays awake. */
 const nearPad = (awake: Awake, x: number, y: number, size: number) =>
   Math.hypot(x - awake.x, y - awake.y) < R + size;
-/** Clouds that ride the sheet, so many, and how far behind its front (px). */
-const RIDERS = { full: 13, low: 6, behind: 36 },
+/** Clouds that ride the sheet, so many, and how far behind its front (px); an
+ * extra, so High and Medium only. */
+const RIDERS = { count: 13, behind: 36 },
   /** The warning's own sign at the foot of the court: nothing lies on it. */
   SIGN = { x: 800, y: 830, clear: 70 };
 function riders(stage: Stage, inset: number, alpha: number, depth: number) {
+  if (!stage.grand) return;
   const front = tideFront(inset, stage.sway, stage.low),
-    count = stage.low ? RIDERS.low : RIDERS.full;
+    { count, behind } = RIDERS;
   for (let i = 0; i < count; i++) {
     const s = 60 + i * 11,
       p = front[Math.floor(((i + 0.7 * hash(s)) / count) * front.length)],
       size = 0.55 + 0.95 * hash(s + 1) ** 2,
-      x = (p.from.x + p.to.x) / 2 - p.nx * RIDERS.behind,
-      y = (p.from.y + p.to.y) / 2 - p.ny * RIDERS.behind + 24 * size;
+      x = (p.from.x + p.to.x) / 2 - p.nx * behind,
+      y = (p.from.y + p.to.y) / 2 - p.ny * behind + 24 * size;
     if (Math.hypot(x - SIGN.x, y - SIGN.y) < SIGN.clear + 40 * size) continue;
     if (stage.sees(x, y, 80, 90))
       drawPuff(stage, x, y, 0, s, { alpha, scale: size, depth });
@@ -60,7 +65,7 @@ export function tideWarning(stage: Stage, w: RaidWarning) {
   const u = stage.progress(w),
     inset = tideBand(u);
   drawTideFront(stage, inset, tideComes(u, stage.calm), LYING);
-  if (!stage.calm) riders(stage, inset, smooth(u * 5), LYING);
+  riders(stage, inset, smooth(u * 5), LYING);
   // What it asks of the raiders is never under a cloud.
   drawTideMarks(stage.fx.floorSolid, stage.state, w, stage.calm);
 }
@@ -70,19 +75,28 @@ export function drawTideSpent(stage: Stage, { age }: { age: number }) {
   if (left < 0.01) return;
   drawTideSheet(stage.fx.floorSolid, tideBand(1), thinned(left), stage.low);
   drawTideFront(stage, tideBand(1), thinned(left), ON_FLOOR_DRAWING);
-  if (!stage.calm) riders(stage, tideBand(1), left, ON_FLOOR_DRAWING);
+  riders(stage, tideBand(1), left, ON_FLOOR_DRAWING);
 }
 /** The folds of the sea itself, slow curves drifting over the white. */
 function swells(stage: Stage, age: number, over: number, awake?: Awake) {
-  const g = stage.fx.floorSolid;
+  const g = stage.fx.floorSolid.fillStyle(DREAM.cloud[1], 0.75 * over);
   for (let i = 0; i < (stage.low ? 14 : 34); i++) {
     const s = 300 + i * 5,
       x = hash(s) * 1600 + 40 * age,
       y = hash(s + 1) * 900,
       r = 26 + 46 * hash(s + 2);
     if (awake && nearPad(awake, x, y, r + 20)) continue;
-    g.lineStyle(5, DREAM.cloud[1], 0.75 * over);
-    bow(g, x, y, r, Math.PI * 1.08, Math.PI * (1.6 + 0.3 * hash(s + 3)));
+    if (!stage.sees(x, y, r)) continue;
+    fillBow(
+      g,
+      x,
+      y,
+      r,
+      Math.PI * 1.08,
+      Math.PI * (1.6 + 0.3 * hash(s + 3)),
+      6.5,
+      6,
+    );
   }
 }
 interface Awake {
@@ -98,7 +112,8 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
   const { age, kept } = hit,
     awake = (kept.awake ??= awakePad(stage)),
     { pads } = ASCENDANT_SNOOZAKU,
-    over = smooth(age / 0.24) * (1 - smooth((age - 0.4) / 0.7));
+    ebbs = stage.low ? EBBS.low : EBBS.full,
+    over = smooth(age / 0.24) * (1 - smooth((age - ebbs.at) / ebbs.takes));
   // (Which pad it was is only told as it lands: noted above, before it waits.)
   if (stillWarned(stage.state, hit.cast)) return;
   // The foam alone says it: a wash of the whole court is most of what a weak
@@ -141,9 +156,13 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
     );
   }
   // Lamplight on the only place that was safe.
-  const g = stage.fx.floorSolid;
-  g.fillStyle(DREAM.gold[3], 0.4 * over)
-    .fillCircle(awake.x, awake.y, R)
-    .lineStyle(5, DREAM.gold[2], over)
-    .strokeCircle(awake.x, awake.y, R);
+  fillOval(
+    stage.fx.floorSolid.fillStyle(DREAM.gold[3], 0.4 * over),
+    awake.x,
+    awake.y,
+    2 * R,
+    2 * R,
+    32,
+  );
+  drawBand(stage, awake.x, awake.y, R, 5, DREAM.gold[2], over);
 }

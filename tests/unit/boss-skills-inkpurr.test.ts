@@ -35,7 +35,13 @@ import { bossSkillsOf } from "../../apps/client/src/boss-skills/switch";
 import { lanternRadius } from "../../packages/shared/src/raid";
 import { splitPaths } from "../../apps/client/src/raid-inkpurr-fx";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
-import { cast, type Flat, pictured, state } from "./boss-skills-stage";
+import {
+  bandsAbout,
+  cast,
+  type Flat,
+  pictured,
+  state,
+} from "./boss-skills-stage";
 
 /*
  * Inkpurr's redrawn attacks (apps/client/src/boss-skills/inkpurr): each fills
@@ -253,7 +259,7 @@ describe("each attack fills the area that hits", () => {
     expect(starred(1270)).toBeGreaterThan(0);
   });
   it("nightfall leaves each pool its moonlight, with a line at its very edge", () => {
-    const flat = { ...nothing(), rings: [] },
+    const flat = { ...nothing(), panes: [] },
       pools = [{ x: 400, y: 600, radius: 105 }],
       light = named(
         pictured(false, { boss, flat }, (stage) =>
@@ -262,7 +268,10 @@ describe("each attack fills the area that hits", () => {
         "glade",
       ),
       { cell } = pictureOf(boss, "glade-0");
-    expect(flat.rings).toEqual([{ x: 400, y: 600, r: 105 }]);
+    const [line, ...more] = bandsAbout(flat.panes, 400, 600);
+    expect(more).toEqual([]);
+    expect(line.to).toBeCloseTo(106.25);
+    expect(line.from).toBeCloseTo(103.75);
     expect(light).toHaveLength(1);
     // It has thinned to nothing before the line.
     const reach = (light[0].scaleX * cell[2]) / 2;
@@ -270,7 +279,7 @@ describe("each attack fills the area that hits", () => {
     expect(reach).toBeLessThanOrEqual(105);
   });
   it("nightfall on Low: the moon alone lights each pool, the line where it was", () => {
-    const flat = { ...nothing(), rings: [] as { r: number }[] },
+    const flat = { ...nothing(), panes: [] },
       pools = [{ x: 400, y: 600, radius: 105 }],
       drawn = pictured(true, { boss, flat } as never, (stage) =>
         drawNight(stage, landing("nightfall", 0.2, {}, { pools } as never)),
@@ -278,11 +287,27 @@ describe("each attack fills the area that hits", () => {
     // Its glow of a picture was most of what the attack cost on an old phone.
     expect(named(drawn, "glade")).toHaveLength(0);
     expect(named(drawn, "moon")).toHaveLength(1);
-    expect(flat.rings.map((c) => c.r)).toContain(105);
     // Its light is flat, and stays inside the line.
-    const light = flat.circles.filter((c) => c.x === 400 && c.y === 600);
-    expect(light).toHaveLength(1);
-    expect(light[0].r).toBeLessThan(105);
+    const [light, ripple, line] = bandsAbout(flat.panes, 400, 600);
+    expect(light.to).toBeCloseTo(84);
+    expect(ripple.to).toBeCloseTo(85);
+    expect((line.from + line.to) / 2).toBeCloseTo(105);
+  });
+  it("nightfall lifts sooner on Low, where it is a layer over the whole screen", () => {
+    const lies = (low: boolean, age: number) => {
+      const flat = nothing();
+      pictured(low, { boss, flat }, (stage) =>
+        drawNight(stage, landing("nightfall", age, {}, { pools: [] } as never)),
+      );
+      return flat.boxes.length > 0;
+    };
+    // The same blow at every level.
+    for (const age of [0.05, 0.2, 0.5]) {
+      expect(lies(true, age)).toBe(true);
+      expect(lies(false, age)).toBe(true);
+    }
+    expect(lies(true, 0.72)).toBe(false);
+    expect(lies(false, 0.9)).toBe(true);
   });
   it("the pulse's edge is where it hits on Low too, with the wave behind it", () => {
     const flat = { ...nothing(), rings: [] as { r: number }[] },

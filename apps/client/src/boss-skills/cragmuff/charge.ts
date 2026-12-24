@@ -2,7 +2,8 @@
 // dust aside; a pillar stops it, all is still for a beat, then the court
 // bursts up round the crash.
 import { CRAGMUFF_FEET } from "../../boss-cragmuff";
-import { fracture, type Fracture, type Point } from "../kit/court";
+import { fracture, type Fracture } from "../kit/court";
+import type { Point } from "../kit/plain";
 import { AFTERMATH, leftOf, clearsAt } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { hash, smooth } from "../kit/motion";

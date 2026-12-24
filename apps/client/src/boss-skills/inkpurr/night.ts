@@ -10,6 +10,8 @@ import { closeIn } from "../kit/edges";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
+import { drawBand } from "../kit/band";
+import { fillOval } from "../kit/plain";
 import { dot } from "../kit/round";
 import { drawMoon } from "./ink";
 import { INK } from "./palette";
@@ -28,8 +30,13 @@ const ON_TOP = 0.281;
 const GLADE = 103;
 /** The moon's own size in its picture (px across half). */
 const MOON = 31;
-/** Low's glade: how far its light reaches, its moon, and its ripple. */
-const PLAIN = { light: 0.8, moon: 0.41, ripple: 0.8 };
+/** Low's glade: how far its light reaches, and its moon. */
+const PLAIN = { light: 0.8, moon: 0.41 };
+/**
+ * When the night starts to lift, and how long that takes (s). It is a layer
+ * over the whole screen, so on Low it is up sooner.
+ */
+const LIFTS = { full: { at: 0.4, takes: 0.65 }, low: { at: 0.3, takes: 0.4 } };
 
 /** A round that is safe. */
 type Lit = { x: number; y: number; radius: number };
@@ -87,17 +94,17 @@ function stars(stage: Stage, alpha: number, lit: readonly Lit[]) {
 }
 /** A pool of moonlight on Low: the moon in it, on light with no soft edge. */
 function plainGlade(stage: Stage, p: Lit, alpha: number) {
-  const g = stage.fx.floorSolid;
-  g.fillStyle(INK.moonlight, 0.2 * alpha).fillCircle(
+  const wide = 2 * p.radius * PLAIN.light;
+  fillOval(
+    stage.fx.floorSolid.fillStyle(INK.moonlight, 0.2 * alpha),
     p.x,
     p.y,
-    p.radius * PLAIN.light,
+    wide,
+    wide,
+    28,
   );
-  g.lineStyle(2, INK.moonlight, 0.35 * alpha).strokeCircle(
-    p.x,
-    p.y,
-    p.radius * PLAIN.ripple,
-  );
+  // Its ripple is the light's own edge.
+  drawBand(stage, p.x, p.y, wide / 2, 2, INK.moonlight, 0.35 * alpha);
   const scale = (p.radius * PLAIN.moon) / MOON;
   drawMoon(stage, p.x, p.y, scale, 1, alpha, ON_TOP);
 }
@@ -108,12 +115,12 @@ export function drawNight(stage: Stage, { age, cast, warning }: Landing) {
     lamps = lanterns.filter((l) => l.lit).map(({ x, y }) => ({ x, y, radius })),
     pools = warning?.pools ?? [],
     lit = [...pools, ...lamps],
-    dark = smooth(age / 0.07) * (1 - smooth((age - 0.4) / 0.65)),
-    { ground, floorSolid } = stage.fx;
+    lifts = stage.low ? LIFTS.low : LIFTS.full,
+    dark = smooth(age / 0.07) * (1 - smooth((age - lifts.at) / lifts.takes));
   if (dark < 0.02 || stillWarned(stage.state, cast)) return;
   // It lies on the paving, wall to wall, under the lanterns' own light: that
   // shines on in it, to the edge the yard draws for it.
-  ground.fillStyle(INK.body[0], DARK * dark).fillRect(0, 0, 1600, 900);
+  stage.fx.ground.fillStyle(INK.body[0], DARK * dark).fillRect(0, 0, 1600, 900);
   stars(stage, 0.95 * dark, lit);
   for (const p of pools) {
     if (!stage.sees(p.x, p.y, p.radius)) continue;
@@ -125,8 +132,6 @@ export function drawNight(stage: Stage, { age, cast, warning }: Landing) {
         depth: ON_TOP,
       });
     // One thin line at the exact reach of what was safe.
-    floorSolid
-      .lineStyle(2.5, INK.moonlight, 0.9 * dark)
-      .strokeCircle(p.x, p.y, p.radius);
+    drawBand(stage, p.x, p.y, p.radius, 2.5, INK.moonlight, 0.9 * dark);
   }
 }

@@ -1,5 +1,5 @@
 // Things thrown up by a blow: where each is after a time, falling as it would.
-import type { Point } from "./court";
+import type { Point } from "./plain";
 import { hash, TAU } from "./motion";
 
 export interface Throw {

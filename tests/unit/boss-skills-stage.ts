@@ -40,10 +40,33 @@ export interface Flat {
   /** Pieces of circles, if asked for. */
   arcs?: { x: number; y: number; r: number }[];
   triangles?: { x: number; y: number }[][];
+  /** Those triangles with their paint, if asked for. */
+  panes?: Pane[];
   /** Filled shapes, if asked for. */
   shapes?: { x: number; y: number }[][];
 }
+export interface Pane {
+  corners: Place[];
+  color: number;
+  /** Where it is strongest, if it fades. */
+  alpha: number;
+}
 type Place = { x: number; y: number };
+/** The bands and rounds of triangles laid about (x, y), as they were painted. */
+export function bandsAbout(panes: readonly Pane[], x: number, y: number) {
+  const bands: { color: number; alpha: number; from: number; to: number }[] =
+    [];
+  for (const { corners, color, alpha } of panes) {
+    const far = corners.map((p) => Math.hypot(p.x - x, p.y - y)),
+      last = bands.at(-1);
+    if (last?.color !== color || last.alpha !== alpha)
+      bands.push({ color, alpha, from: Infinity, to: 0 });
+    const band = bands.at(-1)!;
+    band.from = Math.min(band.from, ...far);
+    band.to = Math.max(band.to, ...far);
+  }
+  return bands;
+}
 /** The circle that three places on it make. */
 function circleThrough(a: Place, b: Place, c: Place) {
   const bx = b.x - a.x,
@@ -83,6 +106,7 @@ export function pictured(
   const placed: PicturePlace[] = [],
     boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450, angle: 0 },
     pen = { width: 0, color: 0, alpha: 1 },
+    fill = { color: 0, alpha: 1 },
     strokeCircle = (x: number, y: number, r: number) => {
       flat.rings?.push({ x, y, r });
       flat.pens?.push({ r, width: pen.width, color: pen.color });
@@ -90,6 +114,10 @@ export function pictured(
     marks: Record<string, (...at: never[]) => void> = {
       lineStyle: (width: number, color: number, alpha = 1) =>
         void Object.assign(pen, { width, color, alpha }),
+      fillStyle: (color: number, alpha = 1) =>
+        void Object.assign(fill, { color, alpha }),
+      fillGradientStyle: (color: number, ...more: number[]) =>
+        void Object.assign(fill, { color, alpha: Math.max(...more.slice(3)) }),
       strokePoints: (points: { x: number; y: number }[]) =>
         flat.lines?.push({ points, alpha: pen.alpha }),
       fillPoints: (points: { x: number; y: number }[]) =>
@@ -115,12 +143,15 @@ export function pictured(
       },
       fillRect: (x: number, y: number, w: number, h: number) =>
         flat.boxes.push({ x, y, w, h }),
-      fillTriangle: (...[ax, ay, bx, by, cx, cy]: number[]) =>
-        flat.triangles?.push([
+      fillTriangle: (...[ax, ay, bx, by, cx, cy]: number[]) => {
+        const corners = [
           { x: ax, y: ay },
           { x: bx, y: by },
           { x: cx, y: cy },
-        ]),
+        ];
+        flat.triangles?.push(corners);
+        flat.panes?.push({ corners, ...fill });
+      },
     },
     penOf = (does: typeof marks) => {
       const pens: object = new Proxy(

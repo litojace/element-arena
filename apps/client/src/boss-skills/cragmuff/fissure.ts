@@ -3,7 +3,8 @@
 // it, from one end to the other.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
-import { drawCracks, type Crack, type Point } from "../kit/court";
+import { drawCracks, type Crack } from "../kit/court";
+import type { Point } from "../kit/plain";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";

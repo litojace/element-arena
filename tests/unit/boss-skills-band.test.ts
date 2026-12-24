@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { drawBand } from "../../apps/client/src/boss-skills/kit/band";
+import {
+  drawBand,
+  drawFade,
+  drawWavy,
+} from "../../apps/client/src/boss-skills/kit/band";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 
 type Corners = [number, number, number, number, number, number];
@@ -78,5 +82,83 @@ describe("a see-through ring on the floor", () => {
   });
   it("is a full disc while it is too small to have a hole", () => {
     expect(total(pieces(10, 60)) / (Math.PI * 40 ** 2)).toBeGreaterThan(0.98);
+  });
+});
+describe("a band that thins out behind a ring", () => {
+  /** Its triangles, each corner with how strong it is there. */
+  function faded(inner: number, outer: number, alpha: number) {
+    const corners: { far: number; alpha: number }[] = [];
+    let strong = [0, 0, 0];
+    const g = {
+      fillGradientStyle: (...[, , , , a, b, c]: number[]) => {
+        strong = [a, b, c];
+        return g;
+      },
+      fillTriangle: (...at: Corners) => {
+        for (const i of [0, 1, 2])
+          corners.push({
+            far: Math.hypot(at[2 * i], at[2 * i + 1]),
+            alpha: strong[i],
+          });
+      },
+    };
+    drawFade(
+      { fx: { floorSolid: g }, sees: () => true } as never,
+      0,
+      0,
+      inner,
+      outer,
+      0,
+      alpha,
+    );
+    return corners;
+  }
+  it("is strongest at its outer edge and gone at its inner one", () => {
+    const corners = faded(200, 280, 0.4);
+    expect(corners.length).toBeGreaterThan(60);
+    for (const c of corners)
+      if (c.far > 240) {
+        expect(c.far).toBeCloseTo(280);
+        expect(c.alpha).toBeCloseTo(0.4);
+      } else {
+        expect(c.far).toBeCloseTo(200);
+        expect(c.alpha).toBe(0);
+      }
+  });
+  it("starts at the middle while the ring is small, weaker there, and never past it", () => {
+    for (const c of faded(-40, 40, 0.4))
+      if (c.far < 1) expect(c.alpha).toBeCloseTo(0.2);
+      else expect(c.far).toBeCloseTo(40);
+    expect(faded(-85, 0, 0.4)).toEqual([]);
+  });
+});
+describe("a band whose middle wavers", () => {
+  it("keeps its width, and is as strong as it is told", () => {
+    const drawn: { far: number[]; alpha: number }[] = [];
+    let alpha = 0;
+    const g = {
+      fillStyle: (_: number, a: number) => void (alpha = a),
+      fillTriangle: (...v: Corners) =>
+        void drawn.push({
+          far: [0, 2, 4].map((i) => Math.hypot(v[i], v[i + 1])),
+          alpha,
+        }),
+    };
+    drawWavy(
+      { fx: { floorSolid: g }, sees: () => true } as never,
+      0,
+      0,
+      (a) => 300 + 6 * Math.sin(8 * a),
+      20,
+      64,
+      0,
+      // Not at all above the middle.
+      (_x, y) => (y < 0 ? 0 : 0.6),
+    );
+    const far = drawn.flatMap((d) => d.far);
+    expect(Math.max(...far)).toBeCloseTo(316, 0);
+    expect(Math.min(...far)).toBeCloseTo(284, 0);
+    expect(new Set(drawn.map((d) => d.alpha))).toEqual(new Set([0.6]));
+    expect(drawn.length).toBe(64);
   });
 });
