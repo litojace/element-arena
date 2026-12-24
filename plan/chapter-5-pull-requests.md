@@ -54,7 +54,13 @@ PROMENADE_LAND }` and `trail-turns.ts` `c5: "c5-t8"`; a `c5` row in
      them, 3 of those half under a small comic's ring (15 to 19 units from
      its middle, 66 wanted). Move them in `promenade/scenes.ts`; no entry in
      RING_KNOWN.
-   - Then paint again, and look at the lamps and the far houses.
+   - The third far house on each side of the rainbow looks partly cut: the
+     gray band hides its middle. Fix it here (LEAD, 24 December).
+   - The lamps a touch closer to the accepted pink-warm tone, only if it
+     doesn't fight chapter 3's shared lamplight (`paint/night.ts` stays as it
+     is). Before: `trail/turn-trial/lamps-accepted-then-chapter-3-light.png`.
+   - Then paint again, and send the LEAD the lamps before and after, the far
+     houses, and the one-second change as a clip.
 4. The comic, once chapter 2's is on main.
 
 Not picked: the two 120 Hz commits. Main is merged only after #1656.
