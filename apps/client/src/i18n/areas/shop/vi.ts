@@ -1252,7 +1252,7 @@ const lines: Lines<typeof shop> = {
     "Đá ghép khít, cuộn len xù và ba viên hổ phách từ Thung Lũng Len Đá. Chỉ Cốt truyện mới tặng thôi nha",
   "shop.reward.pearlwater-frame": "Khung Ngọc Trai",
   "shop.reward.pearlwater-frame.text":
-    "Đá rạn san hô còn ướt, ba viên ngọc trai và chiếc chuông trà sai được cả thủy triều, từ Đầm Ngọc Trai. Chỉ Cốt truyện mới tặng thôi nha",
+    "Quán trà ven biển: mái hiên kẻ sọc, bến gỗ trước cửa, thuyền đậu hẳn trên nóc (đừng hỏi), từ Đầm Ngọc Trai. Chỉ Cốt truyện mới tặng thôi nha",
   "shop.reward.inkwell-frame": "Khung Nghiên Mực",
   "shop.reward.inkwell-frame.text":
     "Sơn mài đen, một chiếc đèn lồng sáng và cái đuôi không phải của bạn, từ Vườn Nghiên Mực. Chỉ Cốt truyện mới tặng thôi nha",
@@ -1261,13 +1261,13 @@ const lines: Lines<typeof shop> = {
     "Mây chiều tà, tám ngôi sao mũ ngủ và ông trăng vừa bấm báo lại, từ Đỉnh Lim Dim. Chỉ Cốt truyện mới tặng thôi nha",
   "shop.reward.promenade-frame": "Khung Đại Lộ",
   "shop.reward.promenade-frame.text":
-    "Kính cắt, viền vàng và cầu vồng tí hon có một vạch xám, từ Đại Lộ Lăng Kính. Chỉ Cốt truyện mới tặng thôi nha",
+    "Cẩm thạch trắng, bóng đèn vàng và Prismell đeo kính râm dạo chơi trên đỉnh, từ Đại Lộ Lăng Kính. Chỉ Cốt truyện mới tặng thôi nha",
   "shop.reward.candlewax-frame": "Khung Sáp Nến",
   "shop.reward.candlewax-frame.text":
-    "Đá bazan đen, sáp ấm và một ngọn lửa nhỏ lì lợm không chịu tắt, từ Núi Sáp Nến. Chỉ Cốt truyện mới tặng thôi nha",
+    "Đá bazan đen, sáp ấm nhỏ tràn cả ra ngoài viền và một ngọn lửa nhỏ lì lợm không chịu tắt, từ Núi Sáp Nến. Chỉ Cốt truyện mới tặng thôi nha",
   "shop.reward.coilworks-frame": "Khung Cuộn Dây",
   "shop.reward.coilworks-frame.text":
-    "Dây đồng quấn trên thép đinh tán, nửa vàng nửa xanh, tết lại trên đỉnh, từ Xưởng Cuộn Dây. Chỉ Cốt truyện mới tặng thôi nha",
+    "Đường ray chạy trọn một vòng, xe điện đỏ trên đỉnh, đèn xanh đèn vàng chẳng bao giờ chịu nhau, từ Xưởng Cuộn Dây. Chỉ Cốt truyện mới tặng thôi nha",
   "shop.reward.trails-end-entrance": "Ra sân Cuối Đường Mòn",
   "shop.reward.trails-end-entrance.text":
     "Một tảng đá rơi bịch xuống, nứt ra đầy len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",

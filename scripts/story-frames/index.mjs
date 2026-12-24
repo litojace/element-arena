@@ -31,10 +31,10 @@ export const STORY_FRAMES = [
   {
     name: "pearlwater",
     ring: pearlwaterRing,
-    crest: { draw: pearlwaterCrest, x: 50, top: -29, width: 40, height: 34.7 },
-    glow: "#4fd6c8aa",
-    note: `Pearlwater (chapter 2, Tidelotl's): wet reef stone, three pearls in
-   their shells, the sea at its foot; a brass tea bell on top.`,
+    crest: { draw: pearlwaterCrest, x: 50, top: -30, width: 132, height: 64 },
+    glow: "#f0a08aaa",
+    note: `Pearlwater (chapter 2, Tidelotl's): the tea house on the dock, its
+   striped awning over the top, the rowboat resting on its roof.`,
   },
   {
     name: "inkwell",
@@ -56,27 +56,26 @@ export const STORY_FRAMES = [
   {
     name: "promenade",
     ring: promenadeRing,
-    crest: { draw: promenadeCrest, x: 50, top: -29, width: 40, height: 34.7 },
-    glow: "#ffe27aaa",
-    note: `Promenade (chapter 5, Prismell's): cut glass with gold seams, a small
-   rainbow with one gray band at the corner; a glass sunburst on top.`,
+    crest: { draw: promenadeCrest, x: 50, top: -30, width: 64, height: 34 },
+    glow: "#c6a5ffaa",
+    note: `Promenade (chapter 5, Prismell's): marble edged in gold, bulbs set in
+   it; Prismell out for a stroll on top, in sunglasses.`,
   },
   {
     name: "candlewax",
     ring: candlewaxRing,
     crest: { draw: candlewaxCrest, x: 50, top: -29, width: 40, height: 34.7 },
     glow: "#ff8a4faa",
-    note: `Candlewax (chapter 6, Lumiwick's): black basalt, embers in its
-   joints, wax run down it and set; a small leaning flame on top.`,
+    note: `Candlewax (chapter 6, Lumiwick's): black basalt split by embers, wax
+   run down it and hanging past the rim; a small leaning flame on top.`,
   },
   {
     name: "coilworks",
     ring: coilworksRing,
-    crest: { draw: coilworksCrest, x: 50, top: -29, width: 40, height: 34.7 },
-    glow: "#ffd65baa",
-    note: `Coilworks (chapter 7, the Storm Twins'): copper wound round riveted
-   steel, a yellow charge one side and a blue one the other; a plait of
-   the two on top.`,
+    crest: { draw: coilworksCrest, x: 50, top: -30, width: 56, height: 30 },
+    glow: "#ffc75aaa",
+    note: `Coilworks (chapter 7, the Storm Twins'): a loop of track with the red
+   tram on it, a blue and a yellow street lamp each side.`,
   },
 ];
 

@@ -1,7 +1,18 @@
 // The Candlewax frame (chapter 6, Lumiwick's: docs/story/chapter-6.md):
 // black basalt with embers in its joints, warm wax run down it from the top
-// and set, and one small flame that leans.
-import { INK, P, arc, bandBase, f, inked, line, pt, svg } from "./kit.mjs";
+// and set, three runs hanging past the rim, and one small flame that leans.
+import {
+  INK,
+  P,
+  arc,
+  bandBase,
+  bandShade,
+  f,
+  inked,
+  line,
+  pt,
+  svg,
+} from "./kit.mjs";
 
 /** Basalt, ember, wax, and flame in Lumiwick's orange (emberwing.color). */
 const C = {
@@ -44,28 +55,87 @@ const RUNS = [
   [54.2, -90, -62, 3.4],
   [54.4, -90, -112, 3.4],
 ];
+/**
+ * Runs that go over the rim and hang free: each leaves its lane at angle
+ * `from`, falls at `x` and ends in a drop at `y`. They thin as they fall.
+ */
+const HANGING = [
+  { from: -152, x: -61.8, y: 15 },
+  { from: -34, x: 56.4, y: 36 },
+  { from: -26, x: 62.6, y: -3 },
+];
+const DROP = 3.3;
+/** The outline of one hanging run, `grow` wider all round. */
+function hangingRun({ from, x, y }, grow) {
+  const side = Math.sign(x);
+  const [x0, y0] = pt(57.5, from);
+  const [top, neck, drop] = [3 + grow, 1.5 + grow, DROP + grow];
+  const [outer, inner] = [
+    pt(57.5 + top, from + side * 3),
+    pt(57.5 - top * 0.4, from - side * 3),
+  ];
+  const at = (across, down) => `${f(x + side * across)} ${f(down)}`;
+  const shoulder = y0 + 15;
+  return (
+    `M${P(outer)}Q${at(top, y0 + 5)} ${at(top * 0.9, shoulder)}` +
+    `Q${at(neck, (shoulder + y) / 2)} ${at(neck, y - 5)}` +
+    `Q${at(drop, y - 2.4)} ${at(drop, y)}` +
+    `A${drop} ${drop} 0 0 ${side > 0 ? 1 : 0} ${at(-drop, y)}` +
+    `Q${at(-drop, y - 2.4)} ${at(-neck, y - 5)}` +
+    `Q${at(-neck, (shoulder + y) / 2)} ${at(-top * 0.9, shoulder)}` +
+    `Q${at(-top * 0.9, y0 + 8)} ${P(inner)}L${x0} ${y0}Z`
+  );
+}
 function wax() {
-  const run = ([r, from, to, w], colour, grow, dy = 0) => {
-    const [a, b] = from < to ? [from, to] : [to, from];
-    const [x, y] = pt(r, to);
-    return (
-      `<g transform='translate(0 ${dy})'>` +
-      line(arc(a, b, r), colour, f(2 * (w + grow))) +
-      // The set drop at the end is a little fatter than its run.
-      `<circle cx='${x}' cy='${y}' r='${f(w * 1.22 + grow)}' fill='${colour}'/></g>`
-    );
-  };
-  let b = RUNS.map((r) => run(r, INK, 1.2)).join("");
-  b += RUNS.map((r) => run(r, C.waxShade, 0)).join("");
-  b += RUNS.map((r) => run(r, C.wax, -0.7, -0.7)).join("");
+  const runs = RUNS.map(([r, from, to, w]) => ({
+    d: arc(Math.min(from, to), Math.max(from, to), r),
+    end: pt(r, to),
+    w,
+  }));
+  const layer = (colour, grow, dy = 0) =>
+    `<g transform='translate(0 ${dy})'>` +
+    HANGING.map((h) => `<path d='${hangingRun(h, grow)}' fill='${colour}'/>`)
+      .concat(
+        runs.map(
+          ({ d, end: [x, y], w }) =>
+            line(d, colour, f(2 * (w + grow))) +
+            // The set drop at the end is a little fatter than its run.
+            `<circle cx='${x}' cy='${y}' r='${f(w * 1.22 + grow)}' fill='${colour}'/>`,
+        ),
+      )
+      .join("") +
+    "</g>";
+  let b = layer(INK, 1.2) + layer(C.waxShade, 0) + layer(C.wax, -0.7, -0.7);
   // Shine on the longest runs and on each drop.
-  b += line(arc(-76, -30, 59.2), C.waxLit, 1.3);
-  b += line(arc(-156, -106, 59.2), C.waxLit, 1.3);
-  for (const [r, , to] of RUNS.slice(0, 6)) {
-    const [x, y] = pt(r, to);
+  b += line(arc(-76, -36, 59.2), C.waxLit, 1.3);
+  b += line(arc(-150, -106, 59.2), C.waxLit, 1.3);
+  const drops = runs.slice(2, 6).map(({ end }) => end);
+  for (const [x, y] of [...drops, ...HANGING.map(({ x, y }) => [x, y])])
     b += `<circle cx='${f(x - 0.9)}' cy='${f(y - 1)}' r='.9' fill='#fff'/>`;
-  }
   return b;
+}
+
+/**
+ * A split in the rock from the rim inward, molten inside: wide at the rim,
+ * closing to a point.
+ */
+function split(a) {
+  const edge = (side, r, wide) => pt(r, a + side * wide);
+  const shape = (k) =>
+    `M${P(
+      edge(-1, 59.8 - (1 - k) * 2, 3.4 * k),
+      edge(-1, 57.4, 1.2 * k),
+      edge(-1, 55.6, 2.6 * k),
+      pt(51.4 + (1 - k) * 3, a + 0.8),
+      edge(1, 55, 1.9 * k),
+      edge(1, 57, 2.8 * k),
+      edge(1, 59.8 - (1 - k) * 2, 2.4 * k),
+    )}Z`;
+  return (
+    inked(shape(1), C.emberDeep, 1) +
+    `<path d='${shape(0.72)}' fill='${C.flame}'/>` +
+    `<path d='${shape(0.34)}' fill='${C.flameMid}'/>`
+  );
 }
 
 export function candlewaxRing() {
@@ -77,11 +147,8 @@ export function candlewaxRing() {
   ];
   for (let i = 0; i < cuts.length - 1; i++)
     b += column(cuts[i], cuts[i + 1], 60 + (i % 3) * 0.8, C.rock[i % 3]);
-  // Embers glowing through three cracks.
-  for (const a of [36, 90, 146]) {
-    const d = `M${P(pt(51.4, a - 1.2), pt(54.4, a + 0.7), pt(56.8, a - 0.5), pt(59.6, a + 0.9))}M${P(pt(54.4, a + 0.7), pt(56.2, a + 3))}`;
-    b += line(d, C.emberDeep, 2.6) + line(d, C.flameMid, 1.1);
-  }
+  b += bandShade(0.5);
+  for (const a of [35, 91, 146]) b += split(a);
   return svg(b + wax());
 }
 

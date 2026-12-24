@@ -170,38 +170,30 @@ export const PLAZA_FISH_TITLE_TIER: TitleTier = "legendary";
 
 /** Every title the game grants, with its tier: the one table. */
 export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
-  ...RAID_REWARDS.filter((r) => r.slot === "title").map(
-    (r): TitleTierRow => ({
-      name: r.name,
-      tier: raidTier(r.rule),
-      source: "raid",
-      goal: r.goal,
-    }),
-  ),
-  ...SPIRE_REWARDS.filter((r) => r.kind === "title").map(
-    (r): TitleTierRow => ({
-      name: r.item,
-      tier: spireTier(r.floor),
-      source: "spire",
-      goal: `Spire floor ${r.floor}`,
-    }),
-  ),
-  ...LEVEL_MILESTONES.filter((m) => m.title).map(
-    (m): TitleTierRow => ({
-      name: m.title as string,
-      tier: journeyTier(m.level),
-      source: "journey",
-      goal: `Player level ${m.level}`,
-    }),
-  ),
-  ...RANK_TIERS.map(
-    (t): TitleTierRow => ({
-      name: t.name,
-      tier: ratingTier(t.floors[0]),
-      source: "rank",
-      goal: t.floors[0] ? `Rank road: ${t.floors[0]} rating` : "Rank road",
-    }),
-  ),
+  ...RAID_REWARDS.filter((r) => r.slot === "title").map((r): TitleTierRow => ({
+    name: r.name,
+    tier: raidTier(r.rule),
+    source: "raid",
+    goal: r.goal,
+  })),
+  ...SPIRE_REWARDS.filter((r) => r.kind === "title").map((r): TitleTierRow => ({
+    name: r.item,
+    tier: spireTier(r.floor),
+    source: "spire",
+    goal: `Spire floor ${r.floor}`,
+  })),
+  ...LEVEL_MILESTONES.filter((m) => m.title).map((m): TitleTierRow => ({
+    name: m.title as string,
+    tier: journeyTier(m.level),
+    source: "journey",
+    goal: `Player level ${m.level}`,
+  })),
+  ...RANK_TIERS.map((t): TitleTierRow => ({
+    name: t.name,
+    tier: ratingTier(t.floors[0]),
+    source: "rank",
+    goal: t.floors[0] ? `Rank road: ${t.floors[0]} rating` : "Rank road",
+  })),
   {
     name: PLAZA_FISH_TITLE.name,
     tier: PLAZA_FISH_TITLE_TIER,
@@ -249,22 +241,18 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
   ),
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.
-  ...FIGHTER_IDS.map(
-    (id): TitleTierRow => ({
-      name: `${CHARACTERS[id].name} Master`,
-      tier: "epic",
-      source: "mastery",
-      goal: `Crystal mastery with ${CHARACTERS[id].name} (60 matches)`,
-    }),
-  ),
-  ...NAMED_TITLE_TIERS.map(
-    ([name, tier, source, goal]): TitleTierRow => ({
-      name,
-      tier,
-      source,
-      goal,
-    }),
-  ),
+  ...FIGHTER_IDS.map((id): TitleTierRow => ({
+    name: `${CHARACTERS[id].name} Master`,
+    tier: "epic",
+    source: "mastery",
+    goal: `Crystal mastery with ${CHARACTERS[id].name} (60 matches)`,
+  })),
+  ...NAMED_TITLE_TIERS.map(([name, tier, source, goal]): TitleTierRow => ({
+    name,
+    tier,
+    source,
+    goal,
+  })),
 ];
 
 /**

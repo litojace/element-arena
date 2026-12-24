@@ -7,29 +7,29 @@
    the ring (viewBox -70…70 around a radius-50 portrait, hence inset -20%),
    ::after the frame's own ornament. Generated from scripts/frame-art.mjs. */
 .raid-cosmetic-preview:is(
-    [data-cosmetic="candy-frame"],
-    [data-cosmetic="garden-frame"],
-    [data-cosmetic="festival-frame"],
-    [data-cosmetic="winter-frame"],
-    [data-cosmetic="void-frame"],
-    [data-cosmetic="cyber-frame"],
-    [data-cosmetic="arcade-frame"],
-    [data-cosmetic="seaside-frame"],
-    [data-cosmetic="steamworks-frame"],
-    [data-cosmetic="borealis-frame"],
-    [data-cosmetic="laurel-frame"],
-    [data-cosmetic="crown-frame"],
-    [data-cosmetic="weekend-cup-frame"],
-    [data-cosmetic="founder-frame"],
-    [data-cosmetic="stonewool-frame"],
-    [data-cosmetic="pearlwater-frame"],
-    [data-cosmetic="inkwell-frame"],
-    [data-cosmetic="dozy-heights-frame"],
-    [data-cosmetic="promenade-frame"],
-    [data-cosmetic="candlewax-frame"],
-    [data-cosmetic="coilworks-frame"],
-    [data-cosmetic="besties-frame"]
-  ) {
+  [data-cosmetic="candy-frame"],
+  [data-cosmetic="garden-frame"],
+  [data-cosmetic="festival-frame"],
+  [data-cosmetic="winter-frame"],
+  [data-cosmetic="void-frame"],
+  [data-cosmetic="cyber-frame"],
+  [data-cosmetic="arcade-frame"],
+  [data-cosmetic="seaside-frame"],
+  [data-cosmetic="steamworks-frame"],
+  [data-cosmetic="borealis-frame"],
+  [data-cosmetic="laurel-frame"],
+  [data-cosmetic="crown-frame"],
+  [data-cosmetic="weekend-cup-frame"],
+  [data-cosmetic="founder-frame"],
+  [data-cosmetic="stonewool-frame"],
+  [data-cosmetic="pearlwater-frame"],
+  [data-cosmetic="inkwell-frame"],
+  [data-cosmetic="dozy-heights-frame"],
+  [data-cosmetic="promenade-frame"],
+  [data-cosmetic="candlewax-frame"],
+  [data-cosmetic="coilworks-frame"],
+  [data-cosmetic="besties-frame"]
+) {
   box-shadow: none;
 }
 .raid-cosmetic-preview:is(
@@ -294,7 +294,7 @@
   background-image: url("./frames/collection-cup-trophy.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"] {
-  --frame-glow: var(--ui-accent)aa;
+  --frame-glow: var(--ui-accent) aa;
 }
 .raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"][data-tier="legendary"]
   > .tier-fx {
@@ -359,21 +359,21 @@
   --frame-glow: #ffb43aaa;
 }
 
-/* Pearlwater (chapter 2, Tidelotl's): wet reef stone, three pearls in
-   their shells, the sea at its foot; a brass tea bell on top. */
+/* Pearlwater (chapter 2, Tidelotl's): the tea house on the dock, its
+   striped awning over the top, the rowboat resting on its roof. */
 .raid-cosmetic-preview[data-cosmetic="pearlwater-frame"]::before {
   background-image: url("./frames/collection-pearlwater-ring.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="pearlwater-frame"]::after {
-  top: -29%;
+  top: -30%;
   left: 50%;
-  width: 40%;
-  height: 34.7%;
+  width: 132%;
+  height: 64%;
   transform: translateX(-50%);
   background-image: url("./frames/collection-pearlwater-crest.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="pearlwater-frame"] {
-  --frame-glow: #4fd6c8aa;
+  --frame-glow: #f0a08aaa;
 }
 
 /* Inkwell (chapter 3, Inkpurr's): black lacquer and gold, a crescent
@@ -411,25 +411,25 @@
   --frame-glow: #c9a3ffaa;
 }
 
-/* Promenade (chapter 5, Prismell's): cut glass with gold seams, a small
-   rainbow with one gray band at the corner; a glass sunburst on top. */
+/* Promenade (chapter 5, Prismell's): marble edged in gold, bulbs set in
+   it; Prismell out for a stroll on top, in sunglasses. */
 .raid-cosmetic-preview[data-cosmetic="promenade-frame"]::before {
   background-image: url("./frames/collection-promenade-ring.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="promenade-frame"]::after {
-  top: -29%;
+  top: -30%;
   left: 50%;
-  width: 40%;
-  height: 34.7%;
+  width: 64%;
+  height: 34%;
   transform: translateX(-50%);
   background-image: url("./frames/collection-promenade-crest.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="promenade-frame"] {
-  --frame-glow: #ffe27aaa;
+  --frame-glow: #c6a5ffaa;
 }
 
-/* Candlewax (chapter 6, Lumiwick's): black basalt, embers in its
-   joints, wax run down it and set; a small leaning flame on top. */
+/* Candlewax (chapter 6, Lumiwick's): black basalt split by embers, wax
+   run down it and hanging past the rim; a small leaning flame on top. */
 .raid-cosmetic-preview[data-cosmetic="candlewax-frame"]::before {
   background-image: url("./frames/collection-candlewax-ring.svg");
 }
@@ -445,24 +445,22 @@
   --frame-glow: #ff8a4faa;
 }
 
-/* Coilworks (chapter 7, the Storm Twins'): copper wound round riveted
-   steel, a yellow charge one side and a blue one the other; a plait of
-   the two on top. */
+/* Coilworks (chapter 7, the Storm Twins'): a loop of track with the red
+   tram on it, a blue and a yellow street lamp each side. */
 .raid-cosmetic-preview[data-cosmetic="coilworks-frame"]::before {
   background-image: url("./frames/collection-coilworks-ring.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="coilworks-frame"]::after {
-  top: -29%;
+  top: -30%;
   left: 50%;
-  width: 40%;
-  height: 34.7%;
+  width: 56%;
+  height: 30%;
   transform: translateX(-50%);
   background-image: url("./frames/collection-coilworks-crest.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="coilworks-frame"] {
-  --frame-glow: var(--ui-accent)aa;
+  --frame-glow: #ffc75aaa;
 }
-
 
 /* Besties (wins with a friend on 7 days, never sold; docs/party-wins.md): a
    woven friendship bracelet with gold beads, two charms cheek to cheek on
@@ -778,15 +776,24 @@
 }
 .raid-cosmetic-preview[data-cosmetic="bubble-entrance"] {
   background:
-    radial-gradient(circle at 50% 46%, transparent 0 38%, #cff6ffcc 40% 42%, #ffc8f055 44%, transparent 47%),
-    radial-gradient(circle at 34% 30%, #ffffffaa 0 4%, transparent 6%),
-    #14213a;
+    radial-gradient(
+      circle at 50% 46%,
+      transparent 0 38%,
+      #cff6ffcc 40% 42%,
+      #ffc8f055 44%,
+      transparent 47%
+    ),
+    radial-gradient(circle at 34% 30%, #ffffffaa 0 4%, transparent 6%), #14213a;
 }
 .raid-cosmetic-preview[data-cosmetic="portal-entrance"] {
   background:
-    radial-gradient(ellipse 60% 18% at 50% 82%, #4de8d8 0 30%, #9a5cff 50%, transparent 72%),
-    linear-gradient(transparent 30%, #9a5cff44 80%),
-    #14213a;
+    radial-gradient(
+      ellipse 60% 18% at 50% 82%,
+      #4de8d8 0 30%,
+      #9a5cff 50%,
+      transparent 72%
+    ),
+    linear-gradient(transparent 30%, #9a5cff44 80%), #14213a;
 }
 .raid-cosmetic-preview[data-cosmetic="trophy-victory"] {
   background:
@@ -820,25 +827,43 @@
   background:
     radial-gradient(circle at 22% 78%, #b7bfcc88 0 12%, transparent 20%),
     radial-gradient(circle at 78% 78%, #8a93a688 0 12%, transparent 20%),
-    radial-gradient(circle at 30% 26%, #9be07a 0 2.6%, transparent 4%),
-    #14213a;
+    radial-gradient(circle at 30% 26%, #9be07a 0 2.6%, transparent 4%), #14213a;
 }
 .raid-cosmetic-preview[data-cosmetic="rainbow-entrance"] {
   background:
-    radial-gradient(circle at 50% 96%, transparent 0 40%, #a77bff99 41% 44%, #4fb6ff99 44% 47%, #5fdc7a99 47% 50%, #ffe06699 50% 53%, #ff9f4399 53% 56%, #ff4f5a99 56% 59%, transparent 60%),
+    radial-gradient(
+      circle at 50% 96%,
+      transparent 0 40%,
+      #a77bff99 41% 44%,
+      #4fb6ff99 44% 47%,
+      #5fdc7a99 47% 50%,
+      #ffe06699 50% 53%,
+      #ff9f4399 53% 56%,
+      #ff4f5a99 56% 59%,
+      transparent 60%
+    ),
     #14213a;
 }
 .raid-cosmetic-preview[data-cosmetic="balloon-victory"] {
   background:
     radial-gradient(ellipse 9% 11% at 22% 30%, #ff4f6a 0 90%, transparent 100%),
     radial-gradient(ellipse 9% 11% at 78% 24%, #4fb6ff 0 90%, transparent 100%),
-    radial-gradient(ellipse 8% 10% at 66% 62%, var(--ui-accent) 0 90%, transparent 100%),
+    radial-gradient(
+      ellipse 8% 10% at 66% 62%,
+      var(--ui-accent) 0 90%,
+      transparent 100%
+    ),
     #14213a;
 }
 .raid-cosmetic-preview[data-cosmetic="disco-victory"] {
   background:
     linear-gradient(200deg, transparent 30%, #ff4fd844 34%, transparent 46%),
     linear-gradient(160deg, transparent 30%, #4fb6ff44 34%, transparent 46%),
-    radial-gradient(circle at 50% 18%, #e6ebf7 0 9%, #9aa3b8 10%, transparent 12%),
+    radial-gradient(
+      circle at 50% 18%,
+      #e6ebf7 0 9%,
+      #9aa3b8 10%,
+      transparent 12%
+    ),
     #14213a;
 }

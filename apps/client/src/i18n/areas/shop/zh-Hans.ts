@@ -1134,7 +1134,7 @@ const lines: Lines<typeof shop> = {
     "严丝合缝的石块、蓬松的羊毛卷和三颗琥珀晶石，来自岩绒谷。只有剧情模式才送",
   "shop.reward.pearlwater-frame": "珍珠浅滩头像框",
   "shop.reward.pearlwater-frame.text":
-    "湿漉漉的礁石、三颗珍珠，还有能指挥潮水的茶铃，来自珍珠浅滩。只有剧情模式才送",
+    "海边小茶馆：条纹雨棚、门前木码头，小船停在屋顶上（别问），来自珍珠浅滩。只有剧情模式才送",
   "shop.reward.inkwell-frame": "墨池头像框",
   "shop.reward.inkwell-frame.text":
     "黑漆、一盏亮着的灯笼，和一条不属于你的尾巴，来自墨池花园。只有剧情模式才送",
@@ -1143,13 +1143,13 @@ const lines: Lines<typeof shop> = {
     "黄昏的云、八颗睡帽星星，和一弯按了贪睡键的月亮，来自瞌睡高地。只有剧情模式才送",
   "shop.reward.promenade-frame": "棱镜大道头像框",
   "shop.reward.promenade-frame.text":
-    "切面玻璃、金色接缝，和一道带灰色条的迷你彩虹，来自棱镜大道。只有剧情模式才送",
+    "白色大理石、金色灯泡，还有戴着墨镜在顶上散步的 Prismell，来自棱镜大道。只有剧情模式才送",
   "shop.reward.candlewax-frame": "烛蜡头像框",
   "shop.reward.candlewax-frame.text":
-    "黑色玄武岩、温热的蜡，和一朵死活不肯灭的小火苗，来自烛蜡峰。只有剧情模式才送",
+    "黑色玄武岩、滴到框外的温热蜡油，和一朵死活不肯灭的小火苗，来自烛蜡峰。只有剧情模式才送",
   "shop.reward.coilworks-frame": "线圈头像框",
   "shop.reward.coilworks-frame.text":
-    "铜线绕在铆钉钢上，一半黄一半蓝，在顶上编成辫子，来自线圈工坊。只有剧情模式才送",
+    "铁轨绕满一圈，红色电车停在顶上，一盏蓝灯一盏黄灯，永远谈不拢，来自线圈工坊。只有剧情模式才送",
   "shop.reward.trails-end-entrance": "小径尽头登场",
   "shop.reward.trails-end-entrance.text":
     "一块巨石“咚”地落下，裂开露出一堆蓬松羊毛，溅出琥珀火花。岩绒谷的星星全拿满，一看就懂",

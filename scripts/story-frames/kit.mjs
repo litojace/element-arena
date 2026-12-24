@@ -64,3 +64,16 @@ export function star(x, y, r, turn, fill, lit) {
     `<circle cx='${f(x - r * 0.18)}' cy='${f(y - r * 0.2)}' r='${f(r * 0.24)}' fill='${lit}'/>`
   );
 }
+
+/** `body` moved to (x, y); `more` is any further transform. */
+export const placed = (x, y, body, more = "") =>
+  `<g transform='translate(${f(x)} ${f(y)}) ${more}'>${body}</g>`;
+
+/** `body` cut to the outline `d`. Every id is the picture's own. */
+export const clipped = (id, d, body) =>
+  `<clipPath id='${id}'><path d='${d}'/></clipPath><g clip-path='url(#${id})'>${body}</g>`;
+
+/** Light from above left: the band's lower right in shade, `depth` deep. */
+export const bandShade = (depth) =>
+  `<defs><linearGradient id='shade' x1='.25' y1='0' x2='.7' y2='1'><stop offset='.45' stop-color='#120a2c' stop-opacity='0'/><stop offset='1' stop-color='#120a2c' stop-opacity='${depth}'/></linearGradient></defs>` +
+  `<circle r='55' fill='none' stroke='url(#shade)' stroke-width='9'/>`;
