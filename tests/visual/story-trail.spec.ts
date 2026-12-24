@@ -545,10 +545,20 @@ test.describe("every trail in a very wide window", () => {
         height: box.height * 0.1,
       };
       const { data } = decodePng(await page.screenshot({ clip }));
-      let ink = 0;
-      for (let i = 0; i < data.length; i += 4)
-        if (Math.max(data[i], data[i + 1], data[i + 2]) < 60) ink++;
-      expect.soft(ink, `${id}: ink pixels in its sky`).toBe(0);
+      // Where no picture reaches, the screen's own ground is one flat colour
+      // (over half of the strip, 24 Dec); a painting, by day or under the
+      // Coliseum, has none that is more than a tenth of it.
+      const colours = new Map<number, number>();
+      for (let i = 0; i < data.length; i += 4) {
+        const colour = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+        colours.set(colour, (colours.get(colour) ?? 0) + 1);
+      }
+      expect
+        .soft(
+          Math.max(...colours.values()) / (data.length / 4),
+          `${id}: the share of its sky that is one flat colour`,
+        )
+        .toBeLessThan(0.25);
     }
   });
 });

@@ -282,6 +282,50 @@ for (const lang of ["es", "vi"] as const)
     });
 
 /** The title has a line of its own, the pictures one row together under it. */
+/** Where a phone's sheet starts to fade at its foot, and each goal's own foot. */
+const goalsInSight = (page: Page) =>
+  page.evaluate(() => {
+    const foot = (e: Element) => e.getBoundingClientRect().bottom;
+    const sheet = document.querySelector(".story-sheet .panel-scroll")!;
+    return [...sheet.querySelectorAll(".story-goals li")].map(
+      (goal) => foot(goal) <= foot(sheet) - 24,
+    );
+  });
+
+for (const lang of ["es", "vi"] as const)
+  for (const size of SIZES)
+    test(`the goals stay in sight beside four prizes and two chests (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await browser.newPage({
+        viewport: { width: size.width, height: size.height },
+      });
+      await openStage(page, size, lang, "c1-t2", "ffa");
+      await push(page, `s.phase = "finished"; s.winner = "me";`);
+      await tell(page, {
+        stageId: "c1-t2",
+        encore: false,
+        status: "saved",
+        stars: 0b011,
+        seconds: 61,
+        recorded: {
+          stars: 0b011,
+          added: 0b011,
+          encore: false,
+          paid: [
+            payoutOf(stageRef("c1-t2"), FOUR_PRIZES),
+            payoutOf("chest:c1:6", { coins: 60 }),
+            payoutOf("chest:c1:12", { coins: 120 }),
+          ],
+        },
+      });
+      await expect(page.locator(".story-pay.is-chest")).toHaveCount(2);
+      await settle(page);
+      await snap(page, info, `story-results-chests-${lang}-${size.name}`);
+      expect(await goalsInSight(page)).toEqual([true, true, true]);
+      await page.close();
+    });
+
 for (const lang of ["en", "es", "vi"] as const)
   for (const size of SIZES)
     test(`four prizes on the results (${lang} at ${size.name})`, async ({

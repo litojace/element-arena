@@ -15,7 +15,10 @@ import {
 } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import { storyWordIds } from "../helpers/story-words";
-import type { StoryReward } from "../../packages/shared/src/story/types";
+import {
+  floorGameOf,
+  type StoryReward,
+} from "../../packages/shared/src/story/types";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -416,8 +419,16 @@ for (const { id: lang } of LOCALES)
     await page.close();
   });
 
-/** The stages that say what wins them: a Keeper's, in each chapter the game has (stage-win.ts). */
+/**
+ * The stages that say what wins them (stage-win.ts): a Keeper's, in each
+ * chapter the game has, on its goal; a floor game's, as its card's heading
+ * (story-floor-card.ts).
+ */
 const WINS = storyWordIds(MESSAGES.en, "story.win.").inGame;
+const isFloorGame = (stageId: string) =>
+  STORY_CHAPTERS.some((c) =>
+    c.stages.some((s) => s.id === stageId && floorGameOf(s.kind)),
+  );
 
 for (const stageId of WINS)
   for (const size of SIZES)
@@ -433,7 +444,9 @@ for (const stageId of WINS)
         });
         await openStageRoom(page, stageId, lang);
         if (size.inset) await setInsets(page, size.inset);
-        const goal = page.locator(".rc-goal p");
+        const goal = page.locator(
+          isFloorGame(stageId) ? "#arena-overlay h2" : ".rc-goal p",
+        );
         await expect(goal).toHaveText(
           MESSAGES[lang][`story.win.${stageId}` as "story.win.c1-t8"],
         );
