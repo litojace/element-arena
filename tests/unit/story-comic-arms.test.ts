@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
-import { FINALE_COMICS } from "../helpers/finale-comics";
 import {
   heldMove,
   poseKey,
@@ -109,9 +108,7 @@ describe("a mallet brought down", () => {
   });
 
   it("sounds, and dents what it strikes, on the beat in every comic", () => {
-    const panels = [...COMICS, ...FINALE_COMICS].flatMap((c) =>
-      c.pages.flatMap((p) => p.panels),
-    );
+    const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
     const pounded = panels.filter((p) => p.actors.some((a) => a.pounds));
     expect(pounded.length).toBeGreaterThan(0);
     for (const panel of pounded) {

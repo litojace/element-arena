@@ -16,7 +16,8 @@
  * Gardens' (docs/story/chapter-3.md), chapter 4's Dozy Heights'
  * (docs/story/chapter-4.md), chapter 5's Prism Promenade's
  * (docs/story/chapter-5.md there), chapter 6's Candlewax Peaks' and chapter
- * 7's Coilworks'.
+ * 7's Coilworks', and the finale's the hall under the Coliseum
+ * (docs/story/finale.md).
  */
 
 /** A place a stop can sit in. */

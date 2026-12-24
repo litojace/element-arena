@@ -13,14 +13,11 @@ import {
   type CharacterId,
   type Input,
 } from "../../../packages/shared/src/index";
-import { STORY_CHAPTERS } from "../../../packages/shared/src/story/catalog";
 import {
-  FINALE_CHAPTER,
   FINALE_T3,
   FINALE_T4,
   FINALE_T5,
-} from "../../../packages/shared/src/story/drafts/finale";
-import type { StoryChapter } from "../../../packages/shared/src/story/types";
+} from "../../../packages/shared/src/story/chapters/finale";
 import { storyRoomPlan } from "../../../packages/shared/src/story/room-plan";
 import {
   createStoryRoom,
@@ -40,9 +37,6 @@ import { lastNote } from "../../../apps/client/src/story/finale/last-note";
 export { barkAt } from "../../../apps/client/src/story/octave/keeper-barks";
 export { KEEPER_ROWS } from "../../../apps/client/src/story/octave/keeper-table";
 
-/** The game reads a stage by its id: here the draft chapter is one it knows. */
-(STORY_CHAPTERS as StoryChapter[]).push(FINALE_CHAPTER);
-
 /** What the player does in a tick; "dance": what the Octave asks. */
 type Hands = Partial<Input> | "dance";
 
@@ -53,7 +47,6 @@ const STAGES = { shy: FINALE_T3, octave: FINALE_T4, tussle: FINALE_T5 };
 export const prepareLastPage = (champion: CharacterId) =>
   lastNote.preparePage(FINALE_BUMP, { champion, skin: null }, audio);
 
-/** The finale's comics being built, not yet on a trail (comics.ts). */
 /** The Roots with nobody in it, in its three shots and as its light dims. */
 const HALL: Comic = {
   ...FINALE_REVEAL,

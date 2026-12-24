@@ -45,10 +45,9 @@ import type {
   ComicActor,
   ComicPanel,
 } from "../../apps/client/src/story/comic/comic-types";
-import { FINALE_COMICS } from "../helpers/finale-comics";
 
 /** Every comic, those that wait for their stages included. */
-const READ = [...COMICS, ...FINALE_COMICS];
+const READ = COMICS;
 
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.

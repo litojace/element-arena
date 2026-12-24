@@ -10,7 +10,7 @@ import {
   type CharacterId,
   type Input,
 } from "../../packages/shared/src/index";
-import { FINALE_T4 } from "../../packages/shared/src/story/drafts/finale";
+import { FINALE_T4 } from "../../packages/shared/src/story/chapters/finale";
 import { goalMet } from "../../packages/shared/src/story/fight-facts";
 import { goalProblems } from "../../packages/shared/src/story/goal-fit";
 import { noteSpot } from "../../packages/shared/src/story/octave";

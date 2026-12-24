@@ -54,7 +54,7 @@ entrances cost 1,600 coins and Mythic ones 2,500.
 
 ### Finishing the story
 
-Paid by the finale's last stage (`story/drafts/finale.ts`, `FINALE_T5`),
+Paid by the finale's last stage (`story/chapters/finale.ts`, `FINALE_T5`),
 once. The rows are in migration `20261223220000_story_finale_prizes.sql`;
 nothing gives them before the finale opens.
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { LIMITS } from "./effect-limits";
-import { countMade } from "./made-in-fight";
+import { countTextures, instrument, label, type Made } from "./made-in-fight";
 import { onceQuiet, openFloorRoom, type FloorRoom } from "./story-floor-room";
 
 /*
@@ -35,9 +35,10 @@ for (const { scene, until, seconds } of ROOMS)
       localStorage.setItem("ea-perf", "1");
       localStorage.setItem("ea-graphics", "high");
     });
-    await countMade(page);
+    await instrument(page, "__floorGame");
     const errors = await openFloorRoom(page, { lang: "en" }, { scene });
     await onceQuiet(page);
+    await countTextures(page, "__floorGame");
     const { peak, steps, made } = await page.evaluate(
       async ({ scene, until, seconds }) => {
         const w = window as any,
@@ -52,12 +53,6 @@ for (const { scene, until, seconds } of ROOMS)
           for (const key of Object.keys(peak) as (keyof typeof peak)[])
             peak[key] = Math.max(peak[key], now[key]);
         };
-        const textures: string[] = [];
-        game.textures.on("addtexture", (key: string) => {
-          // A floating number ("-1") is a label's own canvas.
-          if (!/^[0-9a-f-]{36}$/.test(key)) textures.push(key);
-        });
-        w.__live = true;
         const told = () => {
           const { octave, tussle } = floor.arena.snapshot().story ?? {};
           return (octave ?? tussle)?.step as string | undefined;
@@ -86,7 +81,7 @@ for (const { scene, until, seconds } of ROOMS)
         return {
           peak,
           steps: [...seen],
-          made: { ...w.__made, textures },
+          made: w.__made as Made,
         };
       },
       { scene, until, seconds },
@@ -96,7 +91,15 @@ for (const { scene, until, seconds } of ROOMS)
     expect(peak.glowCover, "it drew some light").toBeGreaterThan(0);
     for (const key of Object.keys(LIMITS) as (keyof typeof LIMITS)[])
       expect(peak[key], key).toBeLessThanOrEqual(LIMITS[key]);
-    expect(made).toEqual({ textures: [], reads: [], fetched: [], decodes: 0 });
+    // (A floating number, "-1", is a label's own canvas.)
+    const textures = made.textures.filter((key) => !label(key));
+    const { reads, fetched, decodes, from } = made;
+    expect({ textures, reads, fetched, decodes }, from.join("\n")).toEqual({
+      textures: [],
+      reads: [],
+      fetched: [],
+      decodes: 0,
+    });
     expect(errors).toEqual([]);
     await context.close();
   });

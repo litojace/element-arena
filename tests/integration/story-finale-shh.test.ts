@@ -9,7 +9,7 @@ import {
   type Input,
 } from "../../packages/shared/src/index";
 import { STORY_ESCORTS } from "../../packages/shared/src/story/escort";
-import { FINALE_T3 } from "../../packages/shared/src/story/drafts/finale";
+import { FINALE_T3 } from "../../packages/shared/src/story/chapters/finale";
 import { SHY_START as S } from "../../packages/shared/src/story/shy-start";
 import { careStep } from "../../apps/client/src/story/fawnfare/escort-look";
 import { fullHealth } from "../../apps/client/src/battle/full-health";

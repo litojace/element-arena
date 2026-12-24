@@ -3,7 +3,7 @@
 // screen reads the snapshot (plates, the party list, results, a screen
 // reader).
 import { describe, expect, it } from "vitest";
-import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
 import { openStage } from "../helpers/story-room";
 
 describe("the finale's rooms", () => {

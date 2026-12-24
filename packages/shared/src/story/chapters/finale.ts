@@ -1,10 +1,9 @@
 /**
  * The finale, "The Eighth Note" (docs/story/finale.md on
- * claude/story-design), stage by stage as each is built. It isn't in the
- * catalog yet (catalog.ts): it comes after chapter 7, and the catalog holds
- * the chapters in order with none missing. It moves to `chapters/` with
- * that row: the files there are what the painted trails are made from
- * (scripts/trail-paint/inputs.mjs).
+ * claude/story-design): five trail stages, no Keeper and no side stage.
+ *
+ * A draft until the finale ships (types.ts: a row an app already draws
+ * changes only under a new id).
  */
 import { FINALE_AURA, FINALE_ENTRANCE, FINALE_TITLE } from "../../journey.js";
 import { FIRST_NOTE } from "../../pets.js";
@@ -12,8 +11,8 @@ import { stickerPackOf } from "../../stickers.js";
 import { STORY_YOU } from "../types.js";
 import type { StoryChapter, StoryReward, StoryStage } from "../types.js";
 
-/** The story content that will carry the finale: raised with its chapter. */
-const SINCE = 1;
+/** The story content that first carries the finale (releases.ts). */
+const SINCE = 8;
 
 /** A trail stage's first clear (docs/story/finale.md, section 13). */
 const STAGE: StoryReward = { coins: 60, xp: 100, shards: 2 };
@@ -160,9 +159,8 @@ export const FINALE_T5: StoryStage = {
 };
 
 /**
- * The chapter these make. Its 5-star chest also gets the finale's stickers
- * with the migration that makes them, and its friends their second deeds
- * (docs/story/finale.md, "Build list").
+ * The chapter these make. Its friends' second deeds (docs/story/finale.md,
+ * "Build list") come with story friendship (#1552).
  */
 export const FINALE_CHAPTER: StoryChapter = {
   id: "finale",

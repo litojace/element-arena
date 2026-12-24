@@ -29,7 +29,6 @@ import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglass
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { STORY_COURTS } from "../../apps/client/src/story/court/story-courts";
-import { FINALE_COMICS } from "../helpers/finale-comics";
 import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
@@ -117,7 +116,7 @@ describe("the story comic's painted scenery", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
     // picture is in a backdrop, in a panel of some comic, in a hand, or
     // always with someone who is in one (the Captain's teacup).
-    const comics = [...COMICS, ...FINALE_COMICS];
+    const comics = COMICS;
     const held = comics
       .flatMap(({ pages }) => pages)
       .flatMap(({ panels }) => panels)

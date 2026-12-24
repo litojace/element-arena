@@ -30,8 +30,6 @@
 import { FIGHTER_IDS, fullHealthOf } from "../../packages/shared/src/index.ts";
 import { rng } from "../../apps/client/src/world-art/kit.ts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog.ts";
-import type { StoryChapter } from "../../packages/shared/src/story/types.ts";
-import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale.ts";
 import {
   STORY_ALLY,
   STORY_KEEPER,
@@ -48,8 +46,6 @@ import {
   type StoryRoom,
 } from "../../apps/server/src/story/story-room.ts";
 import { erringDreamer, type DreamErrors } from "./dream-errors.ts";
-
-(STORY_CHAPTERS as StoryChapter[]).push(FINALE_CHAPTER);
 
 const level = process.argv[2] as BotLevel;
 const games = +(process.argv[3] ?? 40);
@@ -107,7 +103,7 @@ function countHitsWhole(room: StoryRoom) {
 
 for (const chapter of STORY_CHAPTERS)
   for (const stage of chapter.stages) {
-    if (only ? !only.includes(stage.id) : chapter === FINALE_CHAPTER) continue;
+    if (only && !only.includes(stage.id)) continue;
     const probe = storyRoomPlan(stage, encore, 0, FIGHTER_IDS[0]);
     if (!storyRoomBuilt(probe)) continue;
     let wins = 0,

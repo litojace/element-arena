@@ -16,13 +16,6 @@ it("holds a chapter in the game to its catalog, unknown stages included", () => 
   });
 });
 
-it("keeps the words of a chapter still to come apart", () => {
-  expect(read("c1-t1", "finale-t1")).toEqual({
-    inGame: ["c1-t1"],
-    early: ["finale-t1"],
-  });
-});
-
 it("fails on a chapter the story doesn't have", () => {
   expect(() => read("c11-t1")).toThrow('the story has no chapter "c11"');
 });

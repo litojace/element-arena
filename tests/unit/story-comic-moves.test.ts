@@ -29,7 +29,6 @@ import type {
   ComicPanel,
 } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
-import { FINALE_COMICS } from "../helpers/finale-comics";
 import { timingEnds } from "../../apps/client/src/story/comic/timed-picture";
 
 const SPOT = { x: 40, bottom: 14, height: 40 };
@@ -53,7 +52,7 @@ describe("a figure's legs", () => {
   // slid down a wave were back on its crest for a moment (23 Dec). It starts
   // off its spot with `begins`, and its legs bring it there.
   it("end at its spot, in every comic", () => {
-    const astray = [...COMICS, ...FINALE_COMICS].flatMap((c) =>
+    const astray = COMICS.flatMap((c) =>
       c.pages.flatMap((p) =>
         p.panels.flatMap((panel) =>
           panel.actors
@@ -128,7 +127,7 @@ describe("a figure's legs", () => {
   });
 
   it("begin after the leg before them has ended, in every comic", () => {
-    for (const comic of [...COMICS, ...FINALE_COMICS])
+    for (const comic of COMICS)
       for (const page of comic.pages)
         for (const panel of page.panels)
           for (const a of panel.actors)

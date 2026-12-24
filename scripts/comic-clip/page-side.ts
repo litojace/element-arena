@@ -6,17 +6,13 @@
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { setSelected } from "../../apps/client/src/app/app-state";
-import {
-  readAsYou,
-  readComic,
-} from "../../apps/client/src/story/comic/read-comic";
+import { readComic } from "../../apps/client/src/story/comic/read-comic";
 import { callPitch } from "../../apps/client/src/audio";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SOUND_FILES,
   type SoundId,
 } from "../../apps/client/src/sounds/sound-files";
-import { FINALE_COMICS } from "../../tests/helpers/finale-comics";
 import {
   RATE,
   renderRecordings,
@@ -70,11 +66,7 @@ export function openFilmed({ id, you }: { id: string; you?: string }) {
       throw new Error(`comic-clip: YOU=${you} is no champion's id`);
     setSelected(you as CharacterId);
   }
-  // The finale's aren't in the catalog yet.
-  const draft = FINALE_COMICS.find((c) => c.id === id);
-  (draft ? readAsYou(draft, recorder) : readComic(id, recorder)).catch(
-    (error: unknown) => console.error(error),
-  );
+  readComic(id, recorder).catch((error: unknown) => console.error(error));
 }
 
 const seen = new WeakMap<Animation, number>();

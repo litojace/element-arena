@@ -15,7 +15,7 @@ import {
   type Input,
 } from "../../packages/shared/src/index";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { FINALE_T5 } from "../../packages/shared/src/story/drafts/finale";
+import { FINALE_T5 } from "../../packages/shared/src/story/chapters/finale";
 import {
   FAWNFARE_ID,
   FIRST_TUSSLE as T,

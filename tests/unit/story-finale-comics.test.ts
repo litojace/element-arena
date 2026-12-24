@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { CHARACTERS } from "../../packages/shared/src";
-import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
 import { FINALE_COMICS } from "../helpers/finale-comics";
 
 describe("the finale's comics", () => {
