@@ -59,6 +59,8 @@ export const LIMB: Mass[] = [
   { at: vec(0, -23, 0), size: vec(23.5, 20, 23.5) },
   { at: vec(0, -35, 2.5), size: vec(23, 12, 24) },
 ];
+/** A far leg, without the top its body always covers. */
+export const FAR_LIMB: Mass[] = LIMB.slice(1);
 
 export const EYE = { x: 29, y: 10 };
 export const BROW = { x: 29, y: 31 };
