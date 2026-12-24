@@ -64,10 +64,11 @@ export function boxShadow(
   y: number,
   w: number,
   c: Cast,
+  color = "#000",
 ) {
   const len = w * 1.5 * c.length;
   const dx = c.lean * len;
-  return `<defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity="${c.dark}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><filter id="${id}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${(w * 0.03).toFixed(1)}"/></filter></defs><polygon points="${(x - w / 2).toFixed(0)},${y.toFixed(0)} ${(x + w / 2).toFixed(0)},${y.toFixed(0)} ${(x + w / 2 + dx).toFixed(0)},${(y - len).toFixed(0)} ${(x - w / 2 + dx).toFixed(0)},${(y - len).toFixed(0)}" fill="url(#${id})" filter="url(#${id}b)"/>`;
+  return `<defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${color}" stop-opacity="${c.dark}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient><filter id="${id}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${(w * 0.03).toFixed(1)}"/></filter></defs><polygon points="${(x - w / 2).toFixed(0)},${y.toFixed(0)} ${(x + w / 2).toFixed(0)},${y.toFixed(0)} ${(x + w / 2 + dx).toFixed(0)},${(y - len).toFixed(0)} ${(x - w / 2 + dx).toFixed(0)},${(y - len).toFixed(0)}" fill="url(#${id})" filter="url(#${id}b)"/>`;
 }
 
 /**
@@ -81,8 +82,9 @@ export function figureShadows(
   casts: Cast[],
   z: number,
   soles = 0.05,
+  throwShadows = castShadows,
 ) {
-  return castShadows(
+  return throwShadows(
     (x, y) =>
       fig(id, {
         ...o,

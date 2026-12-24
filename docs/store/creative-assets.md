@@ -49,6 +49,9 @@ light, played by the 2.0 champions. **v8 stays what the store shows for
   on the side away from its cable; two music notes and the sparks moved
   clear of the new ears; the soft light round the glow sticks and lamps
   no longer ends in a straight line.
+- **The shadows** on the stage (`v9/soft-shadows.ts`): one soft shape per
+  lamp in the floor's violet, rounded so fins and spikes don't smear across
+  the floor, darkest at the feet. v8 keeps its own (`v8/shadows.ts`).
 - `tests/unit/store-art-open-mic.test.ts` checks that every picture in both
   is a whole SVG, the mouths and grips are there, and the stand's foot is in
   Apple's safe area. The generator also stops on a picture that doesn't draw.

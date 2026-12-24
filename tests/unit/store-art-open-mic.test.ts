@@ -102,6 +102,19 @@ describe("the open-mic night store art", () => {
     }
   });
 
+  // v8's black silhouettes stretched the 2.0 fins and spikes into streaks
+  // that read as smoke.
+  it("throws v9's shadows softly, in the floor's violet, never in black", () => {
+    const BLACK = "filter:brightness(0) blur";
+    for (const format of PLACEMENTS) {
+      const html = openMicNight("v9", format);
+      expect(html, format.name).not.toContain(BLACK);
+      // Three singers and the Quillpup at the front.
+      expect(html.match(/<filter id="soft-shadow-/g)).toHaveLength(4);
+    }
+    expect(openMicNight("v8", PLACEMENTS[0])).toContain(BLACK);
+  });
+
   it("keeps the foot of Cindrake's stand in Apple's safe area", () => {
     for (const format of PLACEMENTS) {
       const [{ svg, top, height }] = singer(

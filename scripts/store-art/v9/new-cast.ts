@@ -10,11 +10,12 @@ import {
   groundEllipse,
 } from "../../../apps/client/src/creature-design";
 import { armLayer, canRaise, pawOf, type Bend, type Raise } from "../bent-arms";
-import { GOLD, PAPER } from "../v7/kit";
+import { EL, GOLD, INK, PAPER, mix } from "../v7/kit";
 import type { Cast, Point, Singer, Spot } from "../v8/cast";
 import { both, noGroundShadow, reach } from "../v8/perform";
 import { gripping } from "./grip";
 import { heldMicrophone, tippedStand } from "./microphone";
+import { softShadows } from "./soft-shadows";
 import { lipOf, singing } from "./song";
 
 /** A microphone held up from the chest: the elbow out, the paw before the collar. */
@@ -132,12 +133,16 @@ const [, boxTop, , boxHeight] = CREATURE_VIEWBOX.split(" ").map(Number);
 /** The line of the art's box fig() places a champion by. */
 const PLACED_BY = boxTop + 0.97 * boxHeight;
 
+/** The stage floor's violet (spotlight.ts), in the dark. */
+const SHADE = mix(EL("shadow"), 18, INK);
+
 export const NEW_CAST: Cast = {
   singers: ({ left, middle, right }) => [
     tidefin(left),
     voltkit(right),
     cindrake(middle),
   ],
+  shadows: { throw: softShadows(SHADE), color: SHADE },
   // The brass cap under the glass bead on its tail.
   plug: { x: 154, y: 111 },
   zaps: [

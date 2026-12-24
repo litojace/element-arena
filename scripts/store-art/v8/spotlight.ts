@@ -31,12 +31,7 @@ import {
   truss,
   washLight,
 } from "./scenery";
-import {
-  boxShadow,
-  castShadows,
-  figureShadows,
-  type Cast as Shadow,
-} from "./shadows";
+import { boxShadow, figureShadows, type Cast as Shadow } from "./shadows";
 
 const HERO: CharacterId = "cindrake";
 const NIGHT = mix(EL("shadow"), 22, INK);
@@ -208,7 +203,14 @@ export function spotlight(f: Format, cast: Cast) {
       shadow: false,
     };
     parts.push(
-      figureShadows(id, look, casts(o.x), 3, cast.soles(id)),
+      figureShadows(
+        id,
+        look,
+        casts(o.x),
+        3,
+        cast.soles(id),
+        cast.shadows.throw,
+      ),
       fig(id, { ...look, z }),
     );
     return look;
@@ -220,16 +222,30 @@ export function spotlight(f: Format, cast: Cast) {
   if (amps) {
     const far = 2 * cx - amp.x;
     stage.push(
-      boxShadow("sl", far, amp.y, ampW, {
-        lean: (far - cx) / S / LAMP_HEIGHT / REACH / 2,
-        length: REACH,
-        dark: 0.5,
-      }),
-      boxShadow("sr", amp.x, amp.y, ampW, {
-        lean: (amp.x - cx) / S / LAMP_HEIGHT / REACH / 2,
-        length: REACH,
-        dark: 0.5,
-      }),
+      boxShadow(
+        "sl",
+        far,
+        amp.y,
+        ampW,
+        {
+          lean: (far - cx) / S / LAMP_HEIGHT / REACH / 2,
+          length: REACH,
+          dark: 0.5,
+        },
+        cast.shadows.color,
+      ),
+      boxShadow(
+        "sr",
+        amp.x,
+        amp.y,
+        ampW,
+        {
+          lean: (amp.x - cx) / S / LAMP_HEIGHT / REACH / 2,
+          length: REACH,
+          dark: 0.5,
+        },
+        cast.shadows.color,
+      ),
       speaker(far, amp.y, ampW),
       speaker(amp.x, amp.y, ampW),
     );
@@ -307,7 +323,7 @@ export function spotlight(f: Format, cast: Cast) {
   const thief = at(fr, 0.44, 0.03);
   const thiefH = pupH;
   parts.push(
-    castShadows(
+    cast.shadows.throw(
       (x, y) => pet("pet-quillpup-rockstar", { x, y, h: thiefH, z: 0 }),
       thief,
       thiefH,

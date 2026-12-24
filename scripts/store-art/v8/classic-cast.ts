@@ -5,6 +5,7 @@
  */
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { GOLD, PAPER } from "../v7/kit";
+import { castShadows } from "./shadows";
 import type { Cast, Singer, Spot } from "./cast";
 import { both, inPaw, raised, reach, singing } from "./perform";
 import { handMic, micStand } from "./props";
@@ -96,6 +97,7 @@ export const CLASSIC_CAST: Cast = {
     voltkit(right),
     cindrake(middle),
   ],
+  shadows: { throw: castShadows, color: "#000" },
   plug: { x: 168, y: 92 },
   zaps: [
     [0.04, -0.13, 0.045, 15],
