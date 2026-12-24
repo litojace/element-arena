@@ -241,8 +241,9 @@ forward; the admiral's bicorne shows its end. Things worn on one side keep
 their side from behind, and things on the face never show from behind.
 
 Each captain has its own motif, summoned by its ultimate, and all of them land with an
-anchor that drops beside them and bites the ground, and win with a treasure
-chest that springs open behind them, doubloons flying up off the face.
+anchor that drops beside them and bites the ground, and win with their
+ship: it surfaces out of a bank of cloud behind them and its two sails fill
+(`legend-victories/sky-ship.ts`).
 
 | Champion  | Captain             | Signature                       |
 | --------- | ------------------- | ------------------------------- |
@@ -469,8 +470,8 @@ clasp is a red Chinese knot round a jade disc.
 
 Signature effects (`epic-signature-fx.ts`, table `hua`, and its entry in
 `HERITAGE`): a landing on a red paper-cut window flower opening under the
-feet; a victory of a golden silk dragon weaving up behind in an S as red
-and gold sparks fall; a red-and-gold spark trail; aura marks as eight-point
+feet; a victory of a silk dance dragon that chases its pearl round the
+winner and rears up to face it (`legend-victories/silk-dragon.ts`); a red-and-gold spark trail; aura marks as eight-point
 stars in red and gold; and a motif per champion on the ultimate (a string
 of firecrackers, a golden dragon, a dragon boat, the taiji, lanterns, water
 sleeves, a clay army, a shadow screen, an embroidered ball, tanghulu, ice

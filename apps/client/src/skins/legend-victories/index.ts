@@ -1,5 +1,7 @@
 import type { DrawnVictory } from "../signature/victory";
 import { PAPER_FLAGS } from "./paper-flags";
+import { SILK_DRAGON } from "./silk-dragon";
+import { SKY_SHIP } from "./sky-ship";
 import { STAR_SHELLS } from "./star-shells";
 import { WILLOW_RAIN } from "./willow-rain";
 
@@ -14,6 +16,8 @@ export const LEGEND_VICTORIES = {
   "stars-stripes": STAR_SHELLS,
   "wa-no-kokoro": WILLOW_RAIN,
   "alma-mexicana": PAPER_FLAGS,
+  "sky-pirates": SKY_SHIP,
+  "hua-yun": SILK_DRAGON,
 } satisfies Record<string, DrawnVictory>;
 export type LegendVictory = keyof typeof LEGEND_VICTORIES;
 /** The scene a skin wins with, if it brings one (`voltkit-stars-stripes`). */

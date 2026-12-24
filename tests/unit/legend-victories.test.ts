@@ -45,6 +45,23 @@ describe("Legendary skins' victories", () => {
     },
   );
 
+  it.each(["sky-pirates", "hua-yun"] as const)(
+    "%s leaves the front of the winner's own ring and Aura uncovered",
+    (id) => {
+      // What a player owns never disappears (owner, 22 Dec 2026).
+      const { draw, length } = LEGEND_VICTORIES[id];
+      for (const plain of [false, true]) {
+        const { g, reach } = outlineRecorder(0.3);
+        for (let t = 0; t <= length; t += 1 / 60)
+          draw(g as never, 0, 0, 1, t, WORLD_ART.groundY, plain);
+        const floor = WORLD_ART.fighterFeet;
+        expect(reach(floor + 2, floor + 60)).toEqual({ left: 0, right: 0 });
+        // It does come down behind the ring, so the line above is a real one.
+        expect(reach(floor - 30, floor).right).toBeGreaterThan(40);
+      }
+    },
+  );
+
   it("take Alma Mexicana's poles, pots and line away together", () => {
     // They sank until 24 Dec 2026, so the poles hung over the floor once
     // their pots had gone under it.
