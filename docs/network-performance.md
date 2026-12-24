@@ -2436,6 +2436,10 @@ it (`stage-scene/scene-canvas.ts`), only while it plays:
 - The scene's canvas covers what the scene reaches (`lobbyPad`) and the
   screen shows (`stage-room.ts`), and is let go when the last ink is gone.
 - A scene is drawn as finely as it was (`sceneDensityFor`).
+- The scene's canvas stands in a box of its own beside the fighter's
+  (`.stage-scene-place`), under every fighter in a party's row. Inside the
+  fighter's box it lay as high as the fighter, so a friend who joined in a
+  wide entrance hid whoever stood before them (found and mended 24 Dec).
 
 One thing looks different: an Aura, and a Mythical's rings, now lie over the
 part of the scene behind the fighter, where that part used to cover them.

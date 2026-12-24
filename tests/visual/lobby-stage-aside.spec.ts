@@ -310,11 +310,7 @@ const inkOver = (page: Page) =>
     };
     /** Over the stage: the fighter's canvas and its scene's (scene-canvas.ts). */
     const inkIn = (...area: [number, (y: number) => number, number, number]) =>
-      [
-        ...document.querySelectorAll<HTMLCanvasElement>(
-          "#lobby-fighter-art > canvas",
-        ),
-      ]
+      [...document.querySelectorAll<HTMLCanvasElement>("#lobby-fighter canvas")]
         .filter((canvas) => canvas.width > 0)
         .map((canvas) => inkOf(canvas, ...area))
         .reduce(
