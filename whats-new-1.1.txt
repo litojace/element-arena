@@ -2,7 +2,10 @@ The Plaza got a glow-up! The meadow, the trees, the square and the dock all have
 
 Also new:
 - New music: a fresh Lobby song, and a second song for PvP matches. They take turns, so your next match sounds different.
-- New entrances and victory finales: 17 of them are now little scenes of their own.
+- New sounds all over: every champion's skills, hits, raid bosses, even a button tap. Turn it up!
+- New entrances and victory finales: over 50 of them are now little scenes of their own.
+- Fresh auras: 27 of them are redrawn. Yes, one is a giant doughnut.
+- Raid boss frames grow with you: every star adds something new.
 - Snow Cabin for everyone: reach level 15 and the den is yours, free.
 - Clearer raid buttons: in Prismell's raid, Turn mirror and Look away have new icons. Only Turn mirror turns a mirror now, so attack all you want.
 - Easier raids to read: boss callouts stand out on every court, and High Tide's water shows as soon as it can hurt you.

@@ -1,6 +1,7 @@
-# What's New 1.1: the seven added lines
+# What's New 1.1: the added lines
 
-Approved by the owner on 22 Dec 2026 (PT). The full texts are
+The seven lines below were approved by the owner on 22 Dec 2026 (PT); line 2's
+number was then replaced, see the last part. The full texts are
 `whats-new-1.1.txt` and `reviewer-notes-1.1.txt`; this table keeps the
 Vietnamese meaning and the piece each line depends on. If a piece leaves the
 build, its line goes too.
@@ -18,9 +19,9 @@ build, its line goes too.
 Left out on purpose, too small for a line: match history rows, Missions' top
 line, the level strip's contrast.
 
-## Đề xuất cho bản cuối, CHƯA duyệt (23 Dec, giờ PT)
+## Sửa cho bản cuối, ĐÃ DUYỆT (chủ game duyệt tối 23 Dec 2026, giờ PT)
 
-Kiểm với `6d6a51f8f`. Không nằm trong `whats-new-1.1.txt`; chỉ thay khi bạn duyệt.
+Kiểm với `6d6a51f8f`. Đã nằm trong `whats-new-1.1.txt` và `reviewer-notes-1.1.txt`.
 
 | Dòng | Nghĩa | Vì sao |
 | --- | --- | --- |

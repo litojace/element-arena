@@ -1,6 +1,8 @@
 # 1.1: bước 7 đến 20
 
-**Chưa làm bước nào ở đây cho tới khi build mới thử đạt trên iPad và LEAD nói "được".** Trong lúc đó session kiểm lại ảnh (bước 8) và chữ What's New (bước 9, 11) với bản mới. Những gì đã lưu nháp trên trang 1.1 cứ để nguyên.
+**Chưa làm bước nào ở đây cho tới khi build mới thử đạt trên iPad và LEAD nói "được".** Trong lúc đó session kiểm lại ảnh (bước 8) với bản mới.
+
+**Chữ đã đổi tối 23/12:** What's New (bước 9) và ghi chú Apple (bước 11). Nếu trang 1.1 đang lưu nháp chữ cũ, xóa đi rồi dán lại từ hai file mới.
 
 Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước kế. Có gì khác với chữ ở đây thì dừng, chụp màn hình, báo LEAD.
 
@@ -16,7 +18,7 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 - 10 ảnh `iphone` (2622 × 1206) vào ô iPhone cỡ vừa.
 - 10 ảnh `ipad` (2752 × 2064) vào ô iPad 13 inch.
 
-**Bước 9.** Ô **What's New in This Version**: dán nguyên file `whats-new-1.1.txt`.
+**Bước 9.** Ô **What's New in This Version**: xóa chữ cũ nếu có, dán nguyên file `whats-new-1.1.txt`.
 
 **Bước 10. (ĐANG ĐÓNG)** Chỉ làm khi build mới (số ở đầu trang) đã hiện trong TestFlight và đã thử đạt trên iPad. Mục **Build** → **(+)** → chọn đúng số đó → **Done** → **Save**.
 

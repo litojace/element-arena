@@ -1,10 +1,8 @@
 # Bàn giao 1.1 cho owner
 
-**ĐÃ SẴN SÀNG: bấm Start Build.**
+**ĐANG BUILD. Đừng bấm Start Build nữa**, vì bấm nữa là Xcode Cloud hủy build đang chạy.
 
-1. Xcode Cloud → **Start Build** → nhánh `release/ios-1.1`.
-2. Mở build vừa chạy, commit phải là **`6d6a51f`**. Khác thì dừng, báo LEAD.
-3. Gửi LEAD số build. Chỉ bấm một lần: bấm nữa là Xcode Cloud hủy build đang chạy.
+Archive chạy từ 9:33 PM PT ngày 23/12, đúng commit `6d6a51f`. Việc kế tiếp: chờ Archive xanh (bước 4).
 
 - Commit đầy đủ: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
 - Số build mới: ____________ (LEAD điền)
@@ -17,12 +15,12 @@ Build xong: cài từ TestFlight vào iPad, thử theo danh sách "Thử trên T
 
 ## A. Build
 
-Bước 1 đã xong. Giờ làm bước 2 đến 6.
+Bước 1, 2 và 3 đã xong. Giờ làm bước 4 đến 6.
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
-2. **Start Build** → chọn nhánh `release/ios-1.1`. (2)
+2. (Đã xong, đừng bấm lại) **Start Build** → chọn nhánh `release/ios-1.1`. (2)
    - Không thấy nhánh `release/ios-1.1` để chọn: kiểm lại bước 1 đã **Save** chưa. Vẫn không có thì chạy build từ Xcode trên máy Mac (cách làm ở mục (2) cuối trang), hoặc báo LEAD. Đừng chọn nhánh khác.
-3. Mở build vừa chạy, mã commit phải khớp commit mới ở đầu trang. Khác thì dừng, báo LEAD.
+3. (Đã xong) Mở build vừa chạy, mã commit phải khớp commit mới ở đầu trang. Khác thì dừng, báo LEAD.
 4. Chờ **Archive** xanh (581 mất khoảng 3 phút, 578 mất 78 phút, nên lâu chưa chắc là kẹt). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
 5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPad. **Giữ một máy ở bản 1.0 của App Store** cho bước 18:
    - Tốt nhất là một máy thứ ba (của người nhà cũng được) còn bản 1.0. Khi đó cài 1.1 lên cả iPhone luôn.
