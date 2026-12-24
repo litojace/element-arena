@@ -15,6 +15,7 @@ import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 import { bubbleProblems } from "./comic-bubble-problems";
+import { bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
 import { feetProblems } from "./comic-feet";
 import { hiddenOnTheWay } from "./comic-on-the-way";
 import { readingOrderProblems } from "./comic-reading-order";
@@ -477,14 +478,21 @@ async function restingShadows(page: Page) {
 }
 
 /** All that is wrong with the page as shown, its words' marks apart. */
+const T: Record<string, number> = {};
+const timed = async <X,>(what: string, work: Promise<X>) => {
+  const t = Date.now();
+  const x = await work;
+  T[what] = (T[what] ?? 0) + Date.now() - t;
+  return x;
+};
 export const pageProblems = async (page: Page, size: Size) => [
-  ...(await comicProblems(page, size.inset)),
-  ...(await bubbleProblems(page)),
-  ...(await readingOrderProblems(page)),
-  ...(await hiddenOnTheWay(page)),
-  ...(await restingShadows(page)),
-  ...(await feetProblems(page)),
-  ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
+  ...(await timed("comic", comicProblems(page, size.inset))),
+  ...(await timed("bubble", bubbleProblems(page))),
+  ...(await timed("order", readingOrderProblems(page))),
+  ...(await timed("hidden", hiddenOnTheWay(page))),
+  ...(await timed("shadows", restingShadows(page))),
+  ...(await timed("feet", feetProblems(page))),
+  ...(await timed("layout", layoutProblems(page, { inset: size.inset, phone: size.phone }))),
 ];
 
 /**
@@ -500,12 +508,18 @@ export async function checkEveryPage(
 ) {
   const pages: string[] = [];
   for (;;) {
-    await showWholePage(page);
+    for (const k of Object.keys(T)) delete T[k];
+    const begun = Date.now();
+    await timed("whole", showWholePage(page));
+    const frames = await timed("frames", page.evaluate(() => new Promise<number>((r) => { let n = 0; const s = performance.now(); const f = () => { n++; if (performance.now() - s > 500) r((n * 1000) / (performance.now() - s)); else requestAnimationFrame(f); }; requestAnimationFrame(f); })));
     const id = await page.locator(".story-comic").getAttribute("data-page");
     pages.push(id!);
     expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
-    await expectMarksWhole(page, `${name}-${id}`);
-    if (info) await snap(page, info, `${name}-${id}`);
+    await timed("marks", expectMarksWhole(page, `${name}-${id}`));
+    if (info) await timed("snap", snap(page, info, `${name}-${id}`));
+    expect(await timed("widths", bubbleProblemsAtOtherWidths(page)), `${name} ${id}`).toEqual(
+      [],
+    );
     // Its cast plays live: a panel whose rigs can't start keeps its stills,
     // and only the page's console says so.
     await expect(
@@ -521,6 +535,7 @@ export async function checkEveryPage(
     else if (await page.locator(".story-comic .sc-next").isVisible())
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
     else throw new Error(`${name}: page ${id} has no way on`);
+    console.log("STEP", name, id, Date.now() - begun, "fps", frames.toFixed(1), JSON.stringify(T));
     if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
   }
   return pages;

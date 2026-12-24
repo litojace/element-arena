@@ -170,6 +170,7 @@ for (const size of SIZES)
     test(`every kind of bubble in ${lang} at ${label(size)}`, async ({
       browser,
     }, info) => {
+      test.setTimeout(900_000);
       const { context, page } = await openComic(browser, BUBBLES, lang, size);
       try {
         const name = `bubbles-${lang}-${label(size)}`;

@@ -88,7 +88,7 @@ for (const { name, ids } of TESTS)
     test(`${name} read whole in ${lang} at ${label(size)}`, async ({
       browser,
     }, info) => {
-      test.setTimeout(300_000);
+      test.setTimeout(1_500_000);
       const { context, page, errors } = await openComic(
         browser,
         ids[0],
