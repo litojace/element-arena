@@ -27,8 +27,8 @@ No migration, no new dependency.
 - **Buttons and colours:** gold is the way on (Next), replies and Back are the dark ink buttons the comic already had. A trail stop's picked ring is gold. No new hex in the UI.
 - **Ink boxes:** none added. Captions, sound words and names are bare words.
 - **Whole marks:** every clip was gone through as strips of frames 0.2 s apart (`28-strips/`), and what they showed was mended: stones that stopped in the air, words that brushed a face, a page that left with a jump, two bubbles that came before the camera did.
-- **Looked at:** all 78 pages in Vietnamese and English at 667×375, and the last page in six languages. All of them in Vietnamese at 1440×900 too, and the clips at 844×390. @@ISLAND@@
-- **Reduce motion:** words, faces and shadows stay; the camera and the cast keep still. Every page was looked at with it on, beside the same page without it (`29-reduce-motion/`): nothing a line speaks of is missing.
+- **Looked at:** all 78 pages in Vietnamese and English at 667×375, and the last page in six languages. All of them in Vietnamese at 1440×900 too, and the clips at 844×390. With main merged in: all of them in Vietnamese at 852×393 with the Dynamic Island (`31-island/`), and at 667×375 against the approved pictures, where only breathing, clouds and glints differ. The Notebook with its sixteen comics at 667×375 and 852×393.
+- **Reduce motion:** words, faces and shadows stay; the camera and the cast keep still. Every page was looked at with it on, beside the same page without it (`29-reduce-motion/`): nothing a line speaks of is missing. The nine pictures changed since were looked at again, with it on and at Low.
 - **Low graphics:** the cast are stills there; a figure a line speaks of stays until it leaves (`leaves.inStills`), and `story-comic-calm.test.ts` holds every comic to both.
 - **Pictures:** `26-whole-chapter/`, `25-last-page/` and the clips in `27-clips/`, on `claude/story-ch1-pictures` (never merged).
 
@@ -38,8 +38,16 @@ No change: story mode is off, so nothing here shows in its pictures or words.
 
 ## Tests
 
-- @@TESTS@@
+- At `8c7028ff2`, with main `5e3ba5b07` (#1596) in: typecheck clean and all unit tests green (9,580 passed, 1 skipped).
+- At `e8bb2db21`, one commit before (a test's change only): all 862 integration tests, the build, and 713 visual tests (every `story-*` spec, the sit, the rigs, the costumes, still cosmetics). 698 passed; the other 15 were the Notebook's, whose test filled chapter 1 up as if it had one comic. That test now fills it up to 17 and all 15 pass.
+- On one worker: `effect-budget`, `match-nothing-loads`, `battle-style-budget` and `cosmetic-displays`, 20 passed.
+- The Spanish word test learns the noun "terquedad".
+- **CI has not run yet** (see below).
 - **Not checked:** a real iPhone. The whole chapter and its Keeper's stage are played on one before the story is turned on.
+
+## When it merges
+
+A draft on purpose: it waits for the 1.1 build to be cut and for #1578 (stickers). Its last commit says `[skip ci]`, so that it takes no runners from the PRs ahead of it. Once #1578 is on main I take main in, repaint the stickers' pictures with this comic's kit, and start the whole run.
 
 ## Lane
 

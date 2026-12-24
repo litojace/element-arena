@@ -112,6 +112,10 @@ approved one from `26-whole-chapter` on the left, the same page with Reduce
 motion on at the right. There the falling stones aren't drawn, but the crack,
 the heap and the people they fell on are, and the hums stay on the page.
 
+`mended-pages.webp` and `mended-pages-low.webp`: the nine pictures changed
+after those sheets (`aa16b3476`), taken again with main in (`8c7028ff2`), with
+Reduce motion on and at Low graphics.
+
 ## 30-you-are-there
 
 The two pages of Plan A that had no YOU in them, with YOU back (`648d3ab79`),
@@ -125,3 +129,8 @@ Vietnamese, English, Spanish, Japanese, Korean, Chinese. First sheet: Plan A's
 tunnel and first page, the gate, About Echoes. Second: the well at dusk, the
 opening's question, the canyon coach, Cragmuff. They replace the tunnel page
 in `six-languages.webp`.
+
+## 31-island
+
+Every page in Vietnamese at 852x393 with the Dynamic Island's inset, with main
+5e3ba5b07 merged in (`8c7028ff2`): `sheet-vi-1.webp` to `sheet-vi-7.webp`.
