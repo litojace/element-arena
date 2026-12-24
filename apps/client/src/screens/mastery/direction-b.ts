@@ -38,7 +38,7 @@ function shelf(tier: MasteryTier | null, d: MasteryData, chosen: string) {
   const row = on.length
     ? `<ul class="ms-shelf-row">${on.map((e) => figure(e, d, e.id === chosen)).join("")}</ul>`
     : `<p class="ms-shelf-empty ui-note">${esc(t("players.mastery.shelfEmpty", { n: tier!.matches }))}</p>`;
-  return `<section class="ms-shelf${tier ? "" : " is-waiting"}"${tierStyle(tier)}><h3 class="ms-shelf-head">${tier ? badgeImage(tier.name, on.length > 0) : ""}<b class="ui-num">${on.length}</b><span>${esc(name)}</span></h3>${row}</section>`;
+  return `<section class="ms-shelf${tier ? "" : " is-waiting"}${on.length ? "" : " is-empty"}"${tierStyle(tier)}><h3 class="ms-shelf-head">${tier ? badgeImage(tier.name, on.length > 0) : ""}<b class="ui-num">${on.length}</b><span>${esc(name)}</span></h3>${row}</section>`;
 }
 
 /** The fighter on the stage: the one tapped, or the closest to a tier. */
@@ -55,8 +55,11 @@ export function stageB(d: MasteryData) {
 
 export function directionB(d: MasteryData) {
   const on = chosen(d).id;
-  return `<div class="ms-b">${[...MASTERY_TIERS]
+  const shelves = [...MASTERY_TIERS]
     .reverse()
-    .map((tier) => shelf(tier, d, on))
-    .join("")}${shelf(null, d, on)}</div>`;
+    .map((tier) => shelf(tier, d, on));
+  const waiting = shelf(null, d, on);
+  // Before the first badge the fighters come first, the empty shelves after.
+  const fresh = d.entries.every((e) => !e.tier);
+  return `<div class="ms-b">${(fresh ? [waiting, ...shelves] : [...shelves, waiting]).join("")}</div>`;
 }

@@ -120,7 +120,7 @@
   color: var(--ui-dim);
 }
 :root[data-ui="poster"] .ms-step .ms-pay {
-  justify-content: center;
+  flex-direction: column;
 }
 :root[data-ui="poster"] .ms-step-title {
   font-size: var(--fs-small);
@@ -132,15 +132,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 5px;
-  margin: 0;
+  gap: 0 14px;
   font-size: var(--fs-body);
 }
-:root[data-ui="poster"] .ms-record > b {
-  font-size: var(--fs-lead);
+:root[data-ui="poster"] .ms-fact {
+  white-space: nowrap;
 }
-:root[data-ui="poster"] .ms-record > span:not(:last-child) {
-  margin-right: 8px;
+:root[data-ui="poster"] .ms-fact > b {
+  font-size: var(--fs-lead);
 }
 :root[data-ui="poster"] .ms-detail-name {
   font-family: var(--font-display);
@@ -283,7 +282,8 @@
 /* ============================================ B: the trophy shelves */
 :root[data-ui="poster"] .ms-stage {
   --tier: var(--paper);
-  --stand: clamp(150px, 32dvh, 330px);
+  /* What the words and the road under it leave of the screen. */
+  --stand: clamp(140px, 100dvh - 610px, 330px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -326,8 +326,10 @@
 }
 :root[data-ui="poster"] .ms-shelf-head {
   --badge: 48px;
-  align-self: center;
+  /* Level with the shelf's first board, however many it has. */
+  align-self: start;
   margin: 0;
+  padding-top: var(--head-drop, 24px);
   display: grid;
   grid-template-columns: auto auto;
   justify-content: center;
@@ -348,9 +350,8 @@
   line-height: 1.3;
   text-transform: uppercase;
 }
-:root[data-ui="poster"] .ms-shelf.is-waiting .ms-shelf-head {
-  align-self: start;
-  padding-top: calc(var(--badge) / 2);
+:root[data-ui="poster"] .ms-shelf.is-empty {
+  --head-drop: 0px;
 }
 :root[data-ui="poster"] .ms-shelf.is-waiting .ms-shelf-head > b {
   grid-column: 1 / -1;
@@ -484,12 +485,15 @@
   }
   :root[data-ui="poster"] .ms-pay {
     font-size: var(--fs-small);
-    gap: 0 3px;
+    gap: 0 6px;
+  }
+  :root[data-ui="poster"] .ms-record {
+    gap: 0 8px;
   }
   :root[data-ui="poster"] .ms-stage {
-    --stand: 84px;
+    --stand: 74px;
     display: grid;
-    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-columns: 74px minmax(0, 1fr);
     align-content: start;
     justify-items: start;
     gap: 2px 6px;
@@ -501,7 +505,10 @@
   }
   :root[data-ui="poster"] .ms-stage > :is(.ms-road, .ui-btn) {
     grid-column: 1 / -1;
-    justify-self: center;
+  }
+  /* In the room Crystal's title leaves under the first three tiers. */
+  :root[data-ui="poster"] .ms-stage > .ui-btn {
+    margin-top: -36px;
   }
   :root[data-ui="poster"] .ms-stage .ms-step-need {
     line-height: 1.1;
@@ -519,6 +526,7 @@
     gap: 6px;
   }
   :root[data-ui="poster"] .ms-shelf {
+    --head-drop: 12px;
     grid-template-columns: 54px minmax(0, 1fr);
     gap: 6px;
   }
@@ -543,9 +551,32 @@
     font-size: var(--fs-small);
   }
 }
-/* The narrowest phones: two goals, and the road without the fighter
-   beside it (its tile is right above). */
-@media (max-width: 760px) {
+/* An upright-ish tablet: the tab is as narrow as a phone's. */
+@media (max-width: 1100px) and (min-height: 501px) {
+  :root[data-ui="poster"] .ms-tally {
+    gap: 12px;
+  }
+  :root[data-ui="poster"] .ms-tally small {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  :root[data-ui="poster"] .ms-tile {
+    --stand: 74px;
+    padding-inline: 1px;
+  }
+  :root[data-ui="poster"] .ms-name {
+    font-size: var(--fs-lead);
+  }
+  :root[data-ui="poster"] .ms-detail {
+    padding: 12px;
+  }
+}
+/* A narrow tab: two goals, and the road without the fighter beside it (its
+   tile is right above). */
+@media (max-width: 760px), (max-width: 1100px) and (min-height: 501px) {
   :root[data-ui="poster"] .ms-goals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

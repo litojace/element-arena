@@ -65,7 +65,7 @@ const lines: Lines<typeof players> = {
   "players.mastery.start": "Huy hiệu đầu tiên",
   "players.mastery.tally": "Số tướng ở mỗi bậc",
   "players.mastery.road": "Đường thông thạo",
-  "players.mastery.reached": "Đã nhận",
+  "players.mastery.reached": "Xong",
   "players.mastery.toward": "Tiến độ lên {tier}",
   "players.mastery.top": "Lên đỉnh rồi",
   "players.mastery.counted": "{n} trận được tính. Máy Dễ không tính nha.",

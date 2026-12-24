@@ -119,13 +119,19 @@ export function roadMarkup(e: MasteryEntry, mine: boolean) {
   return `<ol class="ms-road" aria-label="${t("players.mastery.road")}">${steps}</ol>`;
 }
 
-/** Matches and wins, and why the badge counts fewer when Easy bots don't. */
+/** "14 matches": the number large, never parted from its word. */
+const fact = (n: number, word: "match" | "win") =>
+  `<span class="ms-fact"><b class="ui-num">${n}</b> ${t(n === 1 ? `players.mastery.unit.${word}` : word === "match" ? "players.mastery.unit.matches" : "players.mastery.unit.wins")}</span>`;
+
+/** Matches and wins (nothing before the first match), and why the badge
+ * counts fewer when Easy bots don't. */
 export function recordMarkup(e: MasteryEntry) {
+  if (!e.matches) return "";
   const note =
     e.counted < e.matches
       ? `<small class="ui-note">${t("players.mastery.counted", { n: e.counted })}</small>`
       : "";
-  return `<p class="ms-record"><b class="ui-num">${e.matches}</b> <span>${t(e.matches === 1 ? "players.mastery.unit.match" : "players.mastery.unit.matches")}</span><b class="ui-num">${e.wins}</b> <span>${t(e.wins === 1 ? "players.mastery.unit.win" : "players.mastery.unit.wins")}</span></p>${note}`;
+  return `<div class="ms-record">${fact(e.matches, "match")}${fact(e.wins, "win")}${note}</div>`;
 }
 
 export const fighterPageButton = (id: CharacterId) =>

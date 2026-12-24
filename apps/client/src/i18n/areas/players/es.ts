@@ -65,7 +65,7 @@ const lines: Lines<typeof players> = {
   "players.mastery.start": "Tu primera insignia",
   "players.mastery.tally": "Luchadores por nivel",
   "players.mastery.road": "Camino de maestría",
-  "players.mastery.reached": "Lograda",
+  "players.mastery.reached": "Lista",
   "players.mastery.toward": "Progreso hacia {tier}",
   "players.mastery.top": "Al máximo",
   "players.mastery.counted": "Aquí cuentan {n}. Los bots fáciles no.",
