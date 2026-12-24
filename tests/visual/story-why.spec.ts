@@ -379,7 +379,10 @@ for (const { chapter, ids } of RULED)
         const card = page.locator(".wm-card");
         for (const id of ids) {
           await pickStop(page, id);
-          await expect(card.locator(".wm-line")).toHaveCount(1);
+          // (Not its reason, nor its Encore's line, which stands in a box.)
+          await expect(card.locator("> .wm-line:not(.story-why)")).toHaveCount(
+            1,
+          );
           await settle(page);
           expect(
             await card.evaluate((e) => e.scrollHeight - e.clientHeight),
