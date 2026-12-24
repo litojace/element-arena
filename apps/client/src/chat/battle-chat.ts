@@ -39,11 +39,7 @@ import type {
   QuickSaid,
   Sticker,
 } from "../../../../packages/shared/src/stickers";
-import {
-  stickerElement,
-  stickerMarkup,
-  stickerName,
-} from "../story/stickers/sticker-view";
+import { stickerElement, stickerName } from "../story/stickers/sticker-view";
 import { quickLine } from "./quick-line";
 import type { RaidPingKind } from "../../../../packages/shared/src/raid";
 import { menuIcon } from "../menu-icons";
@@ -117,6 +113,9 @@ const BUBBLE_MS = 2600;
 const FEED_LINES = 3;
 /** The feed's row gap (chat.css, .battle-chat-feed gap). */
 const FEED_GAP = 2;
+/** A sticker's width in the menu and in a line (px; stickers.css). */
+const MENU_STICKER = 42,
+  FEED_STICKER = 30;
 
 /** A chip's words, in the player's language (an emote: its emoji). */
 const label = (q: ChatQuick) => quickLine(q);
@@ -170,7 +169,7 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
     // The player's own stickers first, one row of their own.
     const stickers = picks.map(
       ({ id, standIn }) =>
-        `<button type="button" class="is-sticker" data-battle-quick="${standIn}" data-battle-sticker="${id}" aria-label="${esc(stickerName(id))}">${stickerMarkup(id)}</button>`,
+        `<button type="button" class="is-sticker" data-battle-quick="${standIn}" data-battle-sticker="${id}" aria-label="${esc(stickerName(id))}"></button>`,
     );
     const pings =
       raid && !watching
@@ -203,6 +202,13 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
             )}</button>`,
           ]),
     ].join("");
+    grid
+      .querySelectorAll<HTMLElement>("[data-battle-sticker]")
+      .forEach((pick) =>
+        pick.append(
+          stickerElement(pick.dataset.battleSticker!, MENU_STICKER) ?? "",
+        ),
+      );
   }
 
   let open = false;
@@ -329,7 +335,7 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
       if (button.hidden) return;
       // A watcher's cheer reaches everyone; a rival's only as an emote.
       if (!team && (muted || (!emote && !watcher))) return;
-      const picture = sticker ? stickerElement(sticker) : null;
+      const picture = sticker ? stickerElement(sticker, FEED_STICKER) : null;
       if (plate) overHead(plate, text, picture ? sticker! : null);
       const li = document.createElement("li");
       const who = document.createElement("b");
@@ -351,7 +357,7 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
       tag.className = "battle-chat-to";
       tag.textContent = to === "all" ? "ALL" : "TEAM";
       const said = document.createElement("span");
-      if (picture) said.append(picture.cloneNode());
+      if (picture) said.append(picture);
       else said.textContent = text;
       // The name and the words share one cell (the tags make a column).
       const body = document.createElement("span");

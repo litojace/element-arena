@@ -129,6 +129,8 @@ const LABEL: Record<ChatChannel, string> = {
 // A 2v2 room's Team comes before Room: it opens first (docs/hidden-picks.md).
 const CHANNELS: ChatChannel[] = ["party", "team", "room", "place", "friend"];
 /** The quick chips under the lines: emotes, then phrases. */
+/** A comic sticker's width in a line (px; stickers.css). */
+const LINE_STICKER = 56;
 const CHIPS: ChatQuick[] = [
   ...(Object.keys(CHAT_EMOTES) as ChatQuick[]),
   ...(Object.keys(CHAT_PHRASES) as ChatQuick[]),
@@ -289,7 +291,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
       eye.setAttribute("aria-label", t("chat.watching"));
     }
     const what = document.createElement("span");
-    const sticker = l.sticker ? stickerElement(l.sticker) : null;
+    const sticker = l.sticker ? stickerElement(l.sticker, LINE_STICKER) : null;
     if (sticker) what.append(sticker);
     else what.textContent = l.quick ? quickLine(l.quick) : (l.text ?? "");
     body.append(who, what);

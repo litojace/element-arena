@@ -14,6 +14,7 @@ import type Phaser from "phaser";
 import { reducedMotion } from "../app/app-state";
 import { fadeInOut } from "../animation/fade-curves";
 import { addCanvasTexture } from "../canvas-texture";
+import { stickerCanvas } from "../story/stickers/sticker-canvas";
 import {
   stickerIds,
   stickerPicture,
@@ -72,12 +73,7 @@ export class StickerPops {
     if (textures.exists(key)) return key;
     const picture = stickerPicture(id);
     if (!picture?.complete || !picture.naturalWidth) return null;
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = TEXTURE;
-    const c = canvas.getContext("2d")!;
-    c.imageSmoothingQuality = "high";
-    c.drawImage(picture, 0, 0, TEXTURE, TEXTURE);
-    addCanvasTexture(textures, key, canvas);
+    addCanvasTexture(textures, key, stickerCanvas(picture, TEXTURE));
     return key;
   }
 

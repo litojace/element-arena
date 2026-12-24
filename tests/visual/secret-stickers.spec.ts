@@ -103,7 +103,7 @@ for (const viewer of VIEWERS) {
         await expect
           .poll(() => overHead(page))
           .toEqual({ shown: 1, under: true });
-        await expect(line.locator("img.sticker")).toHaveCount(1);
+        await expect(line.locator(".sticker")).toHaveCount(1);
         await expect(bubble).toHaveCount(0);
       } else {
         // The heart an older game shows, in the feed and over their head
@@ -166,7 +166,7 @@ for (const viewer of VIEWERS) {
       });
       const line = page.locator('[data-line="91"]');
       await expect(line).toBeVisible();
-      await expect(line.locator("img.sticker")).toHaveCount(sees ? 1 : 0);
+      await expect(line.locator(".sticker")).toHaveCount(sees ? 1 : 0);
       if (!sees) await expect(line).toContainText("🔥");
       await snap(page, info, `secret-chat-${viewer}`);
       expect(await holdsIt(page)).toBe(sees);
@@ -179,7 +179,7 @@ for (const viewer of VIEWERS) {
           // @ts-expect-error served by the visual harness
           (await import("/sticker-packs.ts")).finishFinale();
         });
-        await expect(line.locator("img.sticker")).toHaveCount(1);
+        await expect(line.locator(".sticker")).toHaveCount(1);
         const tray = page.locator(".chat-stickers");
         await expect(tray.locator("[data-sticker]")).toHaveCount(8);
         // The pack they already own shows as new; the one they knew doesn't.
@@ -244,7 +244,7 @@ for (const viewer of VIEWERS) {
       await page.locator('[data-chat-friend="acct-pal"]').click();
       const line = page.locator("#chat-drawer .chat-line");
       await expect(line).toHaveCount(1);
-      await expect(line.locator("img.sticker")).toHaveCount(sees ? 1 : 0);
+      await expect(line.locator(".sticker")).toHaveCount(sees ? 1 : 0);
       if (!sees) await expect(line).toContainText("😂");
       expect(await holdsIt(page)).toBe(sees);
     } finally {

@@ -106,10 +106,11 @@ never from `STICKER_PACKS` or `painted/`, and gets its case in
 - **As a prize**: the pack shows its four faces on the chest's card, the
   results and the preview.
 
-A line of chat shows a copy loaded beforehand (`stickerCopy`), since some
-browsers load even a copy of a loaded picture later. The pictures and their textures are made behind a match's loading screen
+The pictures and their textures are made behind a match's loading screen
 (`StickerPops.warm`, in `matchWarm`): a rival's sticker may be one you don't
-own.
+own. A line of chat and the battle menu's buttons draw theirs from those
+pictures (`stickerElement`, a canvas), since a new `<img>` of one asks the
+network again on some browsers.
 
 ## Drawing one
 

@@ -54,7 +54,6 @@ vi.stubGlobal(
     naturalWidth = 256;
     src = "";
     decode = async () => {};
-    cloneNode = () => ({ ...this });
   },
 );
 

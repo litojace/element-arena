@@ -101,14 +101,17 @@ export const overHead = (page: Page) =>
 export const painted = (page: Page, selector: string) =>
   expect
     .poll(() =>
-      page
-        .locator(`${selector} img.sticker`)
-        .evaluateAll(
-          (all) =>
-            all.length > 0 &&
-            (all as HTMLImageElement[]).every(
-              (i) => i.complete && i.naturalWidth > 0,
-            ),
-        ),
+      page.locator(`${selector} .sticker`).evaluateAll(
+        (all) =>
+          all.length > 0 &&
+          (all as (HTMLImageElement | HTMLCanvasElement)[]).every((e) =>
+            e instanceof HTMLCanvasElement
+              ? e
+                  .getContext("2d")!
+                  .getImageData(0, 0, e.width, e.height)
+                  .data.some((v) => v > 0)
+              : e.complete && e.naturalWidth > 0,
+          ),
+      ),
     )
     .toBe(true);

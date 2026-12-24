@@ -547,7 +547,7 @@ test("without a pack, quick chat and the wheel are as they were", async ({
         quick: "laugh",
         sticker,
       });
-    await expect(page.locator('[data-line="91"] img.sticker')).toBeVisible();
+    await expect(page.locator('[data-line="91"] .sticker')).toBeVisible();
     await expect(page.locator('[data-line="92"]')).toContainText("😂");
     expect(errors).toEqual([]);
   } finally {

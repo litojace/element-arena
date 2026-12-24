@@ -579,10 +579,16 @@ for (const [mode, repaired] of [
               quick: "wave",
               sticker: "c3-boo",
             });
-            const shown = document.querySelector<HTMLImageElement>(
-              ".battle-chat-feed img.sticker",
-            );
-            w.__sticker = shown?.naturalWidth;
+            // Drawn from that picture there and then: an <img> of it may
+            // ask the network again (Chromium 141 does, newer ones don't).
+            const feed = document.querySelector(".battle-chat-feed")!,
+              shown = feed.querySelector<HTMLCanvasElement>("canvas.sticker"),
+              middle = (shown?.width ?? 0) / 2;
+            w.__sticker = {
+              ink: shown?.getContext("2d")!.getImageData(middle, middle, 1, 1)
+                .data[3],
+              images: feed.querySelectorAll("img").length,
+            };
           }, 2000);
         });
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
@@ -606,7 +612,7 @@ for (const [mode, repaired] of [
         expect(
           await page.evaluate(() => (window as any).__sticker),
           "the sticker's picture, ready as it is shown",
-        ).toBe(256);
+        ).toEqual({ ink: 255, images: 0 });
       expect(heard.missing, "recordings not ready in the fight").toEqual([]);
       expect(heard.ready, "recordings the fight played").toEqual(
         expect.arrayContaining([

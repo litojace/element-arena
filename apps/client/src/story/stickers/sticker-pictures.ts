@@ -28,19 +28,6 @@ export const stickerIds = (): string[] =>
 /** Pictures by id, asked for once and kept: decoded, or failed. */
 const pictures = new Map<string, HTMLImageElement>();
 const settled = new Set<string>();
-/**
- * A copy of each, loaded too, for the next line of chat that shows it. A
- * copy made then may not be ready as it shows: some browsers load even a
- * copy of a loaded picture later (Chromium 141 on CI, 24 Dec).
- */
-const spares = new Map<string, HTMLImageElement>();
-
-/** Put a new spare by; done once it is in. */
-function layBy(id: string, picture: HTMLImageElement): Promise<void> {
-  const spare = picture.cloneNode() as HTMLImageElement;
-  spares.set(id, spare);
-  return spare.decode();
-}
 
 /**
  * A sticker's picture, loading if it wasn't asked for before (draw it once
@@ -57,24 +44,9 @@ export function stickerPicture(id: string): HTMLImageElement | null {
   pictures.set(id, image);
   void image
     .decode()
-    .then(() => layBy(id, image))
     .catch(() => {})
     .finally(() => settled.add(id));
   return image;
-}
-
-/**
- * An element of its own to put in the page: the spare, loaded already when
- * the picture is. Null when there is none to show this player.
- */
-export function stickerCopy(id: string): HTMLImageElement | null {
-  const picture = stickerPicture(id);
-  if (!picture) return null;
-  const spare = spares.get(id);
-  // None yet: its picture is still loading, and a copy loads with it.
-  if (!spare) return picture.cloneNode() as HTMLImageElement;
-  void layBy(id, picture).catch(() => {});
-  return spare;
 }
 
 /**
