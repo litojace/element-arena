@@ -41,37 +41,19 @@ describe("the wet floor behind the wave", () => {
     expect(wetAt(0)).toBe(1);
   });
 
-  it("covers the lane from end to end once, in pieces that fade into each other", () => {
+  it("covers the lane from end to end once, in one piece", () => {
     const { g, shapes } = recorder();
     wetSheet({ scene: {}, floorSolid: g } as any, lane, 0x123456, 0, 600, age);
+    expect(shapes, "two triangles").toHaveLength(2);
     expect(Math.min(...shapes.flatMap((s) => s.x))).toBeCloseTo(0);
     expect(Math.max(...shapes.flatMap((s) => s.x))).toBeCloseTo(600);
-    // Two triangles a piece: the near end of one is as strong as the next's far end.
-    for (let i = 2; i < shapes.length; i += 2)
-      expect(shapes[i].alpha[0]).toBeCloseTo(shapes[i - 1].alpha[2]);
-    // The strength is within 3 of 255 of the curve it stands for, all along:
-    // under two of 255 in the colour seen, on the lightest floor.
-    for (let i = 0; i < shapes.length; i += 2) {
-      const [d0, d1] = [
-          Math.min(...shapes[i].x),
-          Math.max(...shapes[i + 1].x, ...shapes[i].x),
-        ],
-        [far, , near] = shapes[i].alpha;
-      for (const k of [0.25, 0.5, 0.75])
-        expect(
-          Math.abs(
-            far + (near - far) * k - 0.34 * wetAt(age(d0 + (d1 - d0) * k)),
-          ),
-        ).toBeLessThan(3 / 255);
-    }
   });
 
   it("is as wet at each corner as the floor is there", () => {
     const { g, corners } = drawnLayer();
     wetSheet({ scene: {}, floorSolid: g } as any, lane, 0x123456, 0, 600, age);
     const drawn = corners();
-    // Three pieces of two triangles.
-    expect(drawn).toHaveLength(18);
+    expect(drawn).toHaveLength(6);
     for (const { x: along, alpha } of drawn)
       expect(Math.abs(alpha - 0.34 * wetAt(age(along)))).toBeLessThan(1 / 255);
   });

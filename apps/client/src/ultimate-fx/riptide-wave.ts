@@ -5,7 +5,7 @@ import { fxFor, type Fx } from "../fx-engine";
 import { ease, hash, lifeOf, shotOn, type FxKit, type G } from "../fx-kits";
 import { WATER, crown } from "../fx-bits/water";
 import { SmoothLine } from "../graphics-list/smooth-line";
-import { breakingWave } from "./breaking-wave";
+import { behindWave, breakingWave } from "./breaking-wave";
 import { drawnMemory } from "./drawn-memory";
 import { foamLace, type Lace } from "./foam-lace";
 import { fillLane, laneAt, laneInView, onLane, type Lane } from "./lane";
@@ -25,8 +25,8 @@ const HIGH = 82;
 /** Seconds: up out of the floor, then its lip comes over. */
 const REAR = 0.2,
   OVER = 0.34;
-/** How long the floor stays wet behind it. */
-const WET = 0.95;
+/** How long the floor stays wet behind it: dry when the second wave comes. */
+export const WET = 0.65;
 /**
  * The server strikes from this far behind the front up to the front itself:
  * a surge of white water on the floor, with whoever it carries in it. The
@@ -34,7 +34,7 @@ const WET = 0.95;
  */
 const SURGE = 60;
 /** The water's own depth: the sheet starts behind it. */
-const DEEP = SURGE + 74;
+export const DEEP = SURGE + 74;
 
 const laneOf = (z: Zone) => laneAt(z.x, z.y, z.angle ?? 0, z.radius);
 
@@ -275,7 +275,7 @@ function shade(fx: Fx, l: Lane, front: number, high: number) {
   fillLane(g.fillStyle(WATER.ink, 0.16), l, near, front + high * 0.42, side);
 }
 
-/** Foam boiling at its foot, and spray torn off the lip. */
+/** Foam boiling at the foot of the wall just drawn, and spray torn off the lip. */
 function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
   const g = fx.floorSolid,
     n = fx.lavish ? 24 : 12,
@@ -289,7 +289,8 @@ function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
         ),
         r: (8 + 7 * hash(i * 3.3) + 2 * beat) * (24 / n) ** 0.5,
       };
-    });
+      // Rolling across the screen, the wall stands before most of it.
+    }).filter((p) => !behindWave(p.x, p.y + 1.5, p.r * 1.1, p.r * 0.8 + 1.5));
   // One bank of foam: its shade first, then its white tops.
   for (const [tone, drop, share] of [
     [mixColour(z.color, WATER.deep, 0.45), 3, 1],

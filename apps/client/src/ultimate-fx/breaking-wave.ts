@@ -1,10 +1,11 @@
 import { mixColour } from "../animation/colour-cycle";
 import type { Fx } from "../fx-engine";
-import { hash, type G } from "../fx-kits";
+import { TAU, hash, type G } from "../fx-kits";
 import { WATER } from "../fx-bits/water";
 import { BandShape, fillQuad } from "../graphics-list/band-shape";
 import type { Lane } from "./lane";
-import { LAST, POINTS, TIP, WaveSlices, type WavePose } from "./wave-slices";
+import { LipFoam } from "./lip-foam";
+import { CREST, LAST, POINTS, WaveSlices, type WavePose } from "./wave-slices";
 
 /**
  * A breaking wave for Tidefin's ultimate: a wall of water with a dark back, a
@@ -53,7 +54,8 @@ function litOf(color: number) {
 const LAVISH = 20,
   PLAIN = 11;
 /** The wave being drawn: cut and drawn before the next. */
-const slices = new WaveSlices(LAVISH);
+const slices = new WaveSlices(LAVISH),
+  foam = new LipFoam(LAVISH);
 
 /**
  * The wall of water, its foot at `pose.front` along the lane. Whoever it
@@ -74,16 +76,17 @@ export function breakingWave(
     toward = lane.dy,
     { ground } = slices;
   slices.cut(lane, pose, n);
+  foam.cut(slices, pose, n, toward <= -0.5);
   // From the far end to the near one.
   for (let k = 0; k < n; k++) {
     const i = leftward ? n - 1 - k : k,
       a = i * POINTS,
       b = a + POINTS,
       g = fx.stand((ground[a + LAST] + ground[b + LAST]) / 2 - pose.high);
-    water(g, i, pose, color, alpha, toward < -0.05);
+    water(g, i, n, pose, color, alpha, toward < -0.05);
     if (fx.lavish) laces(g, i, pose, alpha);
     rims(g, a, b, toward, alpha);
-    if (toward > -0.5) lipFoam(g, i, pose, alpha);
+    foam.draw(g, i, alpha);
   }
   // The near end, cut across: the hollow under its lip.
   const near = (leftward ? 0 : n) * POINTS;
@@ -91,10 +94,11 @@ export function breakingWave(
     endCap(fx.stand(ground[near + LAST] - pose.high + 1), near, color, alpha);
 }
 
-/** The water from slice `i` to the next: under the lip first, then over it. */
+/** The water from slice `i` of `n` to the next: under the lip first, then over it. */
 function water(
   g: G,
   i: number,
+  n: number,
   pose: WavePose,
   color: number,
   alpha: number,
@@ -105,9 +109,11 @@ function water(
   for (let k = 0; k < LAST; k++) {
     const s = backFirst ? LAST - 1 - k : k,
       a = i * POINTS + s,
-      b = a + POINTS,
-      // Broad lights that slide along it, never a facet of its own.
-      light = Math.sin(i * 0.8 + s * 0.35 + pose.time * 4 + pose.seed);
+      b = a + POINTS;
+    // The rest of it stands before its back, except at the two ends.
+    if (s < CREST && i > 0 && i < n - 1 && slices.turnedAway(i, s)) continue;
+    // Broad lights that slide along it, never a facet of its own.
+    const light = Math.sin(i * 0.8 + s * 0.35 + pose.time * 4 + pose.seed);
     g.fillStyle(
       lit[s * (STEPS * 2 + 1) + STEPS + Math.round(light * STEPS)],
       alpha,
@@ -143,38 +149,21 @@ function laces(g: G, i: number, pose: WavePose, alpha: number) {
   }
 }
 
-/** The lip's heads of foam: where along each slice they start. */
-const HEADS = [0.15, 0.65];
-const FOAM_SHADE = mixColour(WATER.foam, WATER.glass, 0.45);
-/** The heads being drawn: x, y and radius of each. */
-const heads = new Float64Array(HEADS.length * 3);
-/** The lip breaks into foam: round heads of it, tumbling over the edge. */
-function lipFoam(g: G, i: number, pose: WavePose, alpha: number) {
-  const size = pose.high * (0.45 + 0.55 * pose.curl);
-  if (size < 14) return;
-  const { x, y } = slices,
-    tip = i * POINTS + TIP,
-    p = tip - 1,
-    q = p + POINTS;
-  HEADS.forEach((f, j) => {
-    const k = (pose.time * 2.2 + hash(i * 5.1 + j)) % 1;
-    heads[j * 3] = x[p] + (x[q] - x[p]) * f + (x[tip] - x[p]) * k;
-    heads[j * 3 + 1] = y[p] + (y[q] - y[p]) * f + (y[tip] - y[p]) * k;
-    heads[j * 3 + 2] =
-      size * (0.095 + 0.07 * hash(i * 2.3 + j)) * (1.1 - 0.35 * k);
+/** The points round an ellipse that are looked at. */
+const RIM = Array.from({ length: 8 }, (_, i) => ({
+  x: Math.cos((i * TAU) / 8),
+  y: Math.sin((i * TAU) / 8),
+}));
+/**
+ * Whether an ellipse on the floor is behind the wave drawn last: all round
+ * its rim there is the wave, or the foam on its lip.
+ */
+export const behindWave = (x: number, y: number, wide: number, high: number) =>
+  RIM.every((r) => {
+    const px = x + r.x * wide,
+      py = y + r.y * high;
+    return slices.covers(px, py) || foam.covers(px, py);
   });
-  g.fillStyle(WATER.ink, alpha);
-  for (let h = 0; h < heads.length; h += 3)
-    g.fillCircle(heads[h], heads[h + 1], heads[h + 2] + 1.8);
-  g.fillStyle(FOAM_SHADE, alpha);
-  for (let h = 0; h < heads.length; h += 3)
-    g.fillCircle(heads[h], heads[h + 1], heads[h + 2]);
-  g.fillStyle(WATER.white, alpha);
-  for (let h = 0; h < heads.length; h += 3) {
-    const r = heads[h + 2];
-    g.fillCircle(heads[h] - r * 0.2, heads[h + 1] - r * 0.25, r * 0.72);
-  }
-}
 
 /** Ink where it meets the air and the floor, from slice `a` to slice `b`. */
 function rims(g: G, a: number, b: number, toward: number, alpha: number) {
