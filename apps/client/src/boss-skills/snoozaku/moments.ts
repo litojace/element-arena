@@ -122,15 +122,20 @@ function beaten(stage: Stage, m: Moment) {
         },
       );
   }
-  drawRising(stage, { x: m.x + 30, ground, up: 90 }, m.age - 0.6, {
-    picture: (i) => `zee-${i % 2}`,
-    count: 3,
-    high: 110,
-    out: 60,
-    life: 1.6,
-    scale: 0.6,
-    way: 0,
-  });
+  drawRising(
+    stage,
+    { x: m.x + 30, ground, up: 90, body: "over" },
+    m.age - 0.6,
+    {
+      picture: (i) => `zee-${i % 2}`,
+      count: 3,
+      high: 110,
+      out: 60,
+      life: 1.6,
+      scale: 0.6,
+      way: 0,
+    },
+  );
 }
 export function drawMoment(stage: Stage, m: Moment) {
   if (m.kind === "chapter") return chapter(stage, m);

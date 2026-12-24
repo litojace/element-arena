@@ -1,6 +1,7 @@
 // Inkpurr's bodies, the real one and its copies, from frame to frame: when it
 // splits and where the ink goes, and which copies burst. They are all drawn
 // alike: nothing here tells the real one apart before the fight does.
+import { bossAnchors } from "../../boss-anchors/boss-anchors";
 import type { Fx } from "../../fx-engine";
 import { splitPaths } from "../../raid-inkpurr-fx";
 import { clamp } from "../kit/motion";
@@ -89,6 +90,12 @@ export function bodiesOf(fx: Fx) {
   let mine = all.get(fx);
   if (!mine) all.set(fx, (mine = new Bodies()));
   return mine;
+}
+/** The gem on a body's brow, where a curse floats out of it, the copies' as the real one's. */
+export function gemOf({ fx }: Stage, { id, x, y }: Body) {
+  return (
+    bossAnchors(fx.scene, "gloomshade", `shade-${id}`)?.gem ?? { x, y: y - 25 }
+  );
 }
 /** Just behind or before a body standing at `y`, whichever body it is. */
 export const behind = (stage: Stage, y: number) =>

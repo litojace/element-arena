@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import type Phaser from "phaser";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   ASCENDANT_PRISMELL,
   type RaidWarning,
 } from "../../packages/shared/src/raid";
 import { PRISMATAIL } from "../../packages/shared/src/raid-prismatail";
+import { notePrismell } from "../../apps/client/src/prismell-attack-fx";
 import { drawEclipse } from "../../apps/client/src/boss-skills/prismell/eclipse";
 import { drawFan } from "../../apps/client/src/boss-skills/prismell/fan";
 import {
@@ -253,7 +255,12 @@ describe("The Light Relay", () => {
     ({
       state: state(10, { raid: { seed, exposedUntil } }),
       boss: { x: 800, y: 450 },
+      fx: { scene },
     }) as unknown as Stage;
+  let scene: Phaser.Scene;
+  beforeEach(() => {
+    scene = {} as Phaser.Scene;
+  });
   it("tells once that the heart is open, and lets it go", () => {
     const opening = new Opening();
     expect(opening.follow(at(0), 0)).toBeUndefined();
@@ -262,6 +269,28 @@ describe("The Light Relay", () => {
     let clock = 0.1;
     while (clock < 3) opening.follow(at(18), (clock += 0.05));
     expect(opening.follow(at(18), clock + 0.05)).toBeUndefined();
+  });
+  it("throws its glass from round the shell, which hangs beside its middle when it is seen side on", () => {
+    const thrownFrom = () => {
+      const opening = new Opening();
+      opening.follow(at(0), 0);
+      const { panes, glass } = opening.follow(at(18), 0.05)!;
+      return [panes, glass].map(
+        (all) => all.reduce((sum, t) => sum + t.from.x, 0) / all.length,
+      );
+    };
+    const middle = thrownFrom(),
+      shell = { x: 771, y: 353 };
+    notePrismell(scene, {
+      heart: shell,
+      shell,
+      shellTop: shell,
+      open: 0,
+      dim: 0,
+      shine: 0,
+    });
+    for (const [i, x] of thrownFrom().entries())
+      expect(x - middle[i]).toBeCloseTo(shell.x - 810);
   });
   it("says nothing of a heart that was open when one joined", () => {
     expect(new Opening().follow(at(18), 0)).toBeUndefined();

@@ -12,6 +12,7 @@ import {
   TAU,
 } from "../kit/motion";
 import type { Stage } from "../kit/stage";
+import type { Breast } from "./body";
 
 /** The Ascendant's stone is the night's. */
 const tintOf = (stage: Stage) =>
@@ -111,26 +112,26 @@ export function drawCairn(
   }
 }
 
-/** Its breastplate, broken on a pillar: two pieces drop open at its feet. */
+/** Its breastplate, broken on a pillar: two pieces drop off its breast and open on the floor. */
 export function drawBreastplate(
   stage: Stage,
-  { x, y }: Spot,
+  { x, y, up, hidden }: Breast,
   since: number,
   alpha: number,
 ) {
   const u = clamp(since / FALLS),
     settled = overshoot(clamp((since - FALLS) / 0.2));
   for (const side of [-1, 1]) {
-    const px = x + side * mix(16, 62, easeOut(u)),
-      py = y + CRAGMUFF_FEET + 16;
+    const px = x + side * mix(16, 62, easeOut(u));
     stage.fx.floorSolid
       .fillStyle(0x1c0f08, 0.34 * alpha * u)
-      .fillEllipse(px + 4, py + 6, 78, 34);
-    stage.put(`laid-${side < 0 ? 0 : 2}`, px, py, 62 * (1 - u * u), {
+      .fillEllipse(px + 4, y + 6, 78, 34);
+    stage.put(`laid-${side < 0 ? 0 : 2}`, px, y, up * (1 - u * u), {
       scale: 0.95,
       turn: side * mix(1.1, 0.12, u) * (u < 1 ? 1 : settled),
       alpha: alpha * smooth(since / 0.06),
       tint: tintOf(stage),
+      body: hidden ? "behind" : undefined,
     });
   }
 }

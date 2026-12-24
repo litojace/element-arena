@@ -49,7 +49,7 @@ export class Opening {
     }
     if (this.broken) this.broken.age += step;
     if (exposedUntil > this.until && exposedUntil > state.time) {
-      const at = [boss.x, boss.y + FOOT] as const,
+      const at = [shellOf(stage).shell.x, boss.y + FOOT] as const,
         few = stage.low;
       this.broken = {
         age: 0,

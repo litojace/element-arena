@@ -9,7 +9,7 @@ import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
-import { drawPoof, trunkOf } from "./clouds";
+import { drawPoof, type OnBody, trunkOf } from "./clouds";
 import { DREAM } from "./palette";
 
 export const BLOW_LIFE = 0.6,
@@ -21,9 +21,7 @@ const FLOATS = 14;
 
 function bubble(
   stage: Stage,
-  x: number,
-  ground: number,
-  up: number,
+  { x, ground, up, body }: Omit<OnBody, "body"> & { body?: OnBody["body"] },
   radius: number,
   alpha: number,
   seed: number,
@@ -40,6 +38,7 @@ function bubble(
       tall: 1 - 0.05 * Math.sin(swing),
       alpha,
       clear: true,
+      body,
     },
   );
   // It leaps from one side of its bubble to the other, and back.
@@ -51,18 +50,18 @@ function bubble(
     x + (back ? -1 : 1) * (easeOut(Math.min(1, u / 0.7)) - 0.5) * 13 * size,
     ground + 0.4,
     up - 6 * size + 12 * size * Math.sin(Math.min(1, u / 0.7) * Math.PI),
-    { scale: 0.86 * size, flip: back, alpha, clear: true },
+    { scale: 0.86 * size, flip: back, alpha, clear: true, body },
   );
 }
 /** One swells at the end of its trunk. */
 export function blowWarning(stage: Stage, w: RaidWarning) {
-  const u = stage.progress(w),
-    { x, ground, up } = trunkOf(stage);
-  bubble(stage, x, ground, up, 5 + 21 * smooth(u), smooth(u * 5), w.id);
+  const u = stage.progress(w);
+  bubble(stage, trunkOf(stage), 5 + 21 * smooth(u), smooth(u * 5), w.id);
 }
+/** It is blown off: a burst of cloud where it hung. */
 export function drawBlow(stage: Stage, { age }: Landing) {
-  const { x, ground } = trunkOf(stage);
-  drawPoof(stage, x, ground, 46, age / BLOW_LIFE, { alpha: 0.9 });
+  const { x, ground, up, body } = trunkOf(stage);
+  drawPoof(stage, x, ground, 46, age / BLOW_LIFE, { alpha: 0.9, up, body });
 }
 export const dreamsNow = (stage: Stage): Thing[] =>
   (stage.state.raid!.dreamBubbles ?? []).map((b) => ({
@@ -83,7 +82,13 @@ export function drawDreams(stage: Stage, now: readonly Thing[]) {
         b.radius * 1.4,
         b.radius * 0.5,
       );
-    bubble(stage, b.x, b.y, 0, b.radius + 1, 1, Number(b.key.slice(6)));
+    bubble(
+      stage,
+      { x: b.x, ground: b.y, up: 0 },
+      b.radius + 1,
+      1,
+      Number(b.key.slice(6)),
+    );
   }
 }
 /** The skin tears, a wisp of cloud is left, and the sheep bounds off. */

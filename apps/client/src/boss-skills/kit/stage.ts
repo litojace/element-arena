@@ -23,6 +23,11 @@ export interface Put {
    * the boss included.
    */
   depth?: number;
+  /**
+   * Something on the boss's own body: over it, or behind it on the side that is
+   * turned away. (The body lies a little over its own ground.)
+   */
+  body?: "over" | "behind";
   /** Just under what else stands at the same place. */
   under?: boolean;
   /** Seen through as it is (a bubble): no fading over a raider. */
@@ -227,10 +232,12 @@ export class Stage {
     const stands = this.fx.standDepth(y) - (o.under ? TICK : 0),
       depth =
         o.depth ??
-        (y < this.boss.y
-          ? Math.min(stands, this.behindBoss())
-          : // Over what the boss paints on its floor; its body sorts by its feet.
-            Math.max(stands, this.fx.depthAt(this.bodyGround) + TICK));
+        (o.body === "over"
+          ? Math.max(stands, this.beforeBoss())
+          : o.body === "behind" || y < this.boss.y
+            ? Math.min(stands, this.behindBoss())
+            : // Over what the boss paints on its floor; its body sorts by its feet.
+              Math.max(stands, this.fx.depthAt(this.bodyGround) + TICK));
     const seen = o.clear
       ? 1
       : solidity(

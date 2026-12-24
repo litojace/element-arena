@@ -5,8 +5,8 @@ import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { clamp, mix, overshoot, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
-import type { Body } from "./bodies";
-import { drawDrops, drawLick, drawRound, throwDrops } from "./ink";
+import { type Body, gemOf } from "./bodies";
+import { drawDrops, FOOT, drawLick, drawRound, throwDrops } from "./ink";
 
 export const CURSE_LIFE = 1.4;
 /** Where the ghosts meet: beside the raider's head, clear of its name (px). */
@@ -31,14 +31,15 @@ export function curseWarning(
     k = smooth(u / FLIES);
   if (k < 1)
     for (const [i, b] of bodies.entries()) {
-      const x = mix(b.x, to.x + BESIDE, k),
-        y = mix(b.y, to.y, k) + 21;
+      const gem = gemOf(stage, b),
+        x = mix(gem.x, to.x + BESIDE, k),
+        y = mix(b.y, to.y, k) + FOOT;
       if (stage.sees(x, y, 60, 160))
         stage.put(
           ghost(stage.sway, i),
           x,
           y,
-          mix(46, OVER, k) + 34 * Math.sin(k * Math.PI),
+          mix(b.y + FOOT - gem.y, OVER, k) + 34 * Math.sin(k * Math.PI),
           {
             scale: mix(0.5, 0.95, k),
             alpha: smooth(u / 0.1) * 0.95,

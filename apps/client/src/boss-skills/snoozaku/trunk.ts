@@ -22,12 +22,12 @@ import { paintTrunk } from "./trunk-paint";
 function rootOf(stage: Stage): Root {
   const root = rootOfPart(stage.fx.scene, SNOOZAKU_TRUNK);
   if (root) return root;
-  const { x, ground, up } = trunkOf(stage),
+  const { x, ground, up, body } = trunkOf(stage),
     { boss } = stage;
   return {
     x: mix(boss.x, x, 0.72),
     y: ground - up - 9,
-    behind: Math.sin(boss.angle ?? 0) < -0.35,
+    behind: body === "behind",
   };
 }
 /** The trunk over its lane: out of its face, `grown` so far and `fallen` so far. */

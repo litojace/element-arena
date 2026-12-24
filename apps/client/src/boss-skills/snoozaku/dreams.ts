@@ -5,12 +5,11 @@ import { somnaraPads } from "../../../../../packages/shared/src/raid";
 import type { Fx } from "../../fx-engine";
 import { CONSTELLATION } from "../../raid-cloud-deck-pieces";
 import { correctStepPad } from "../../raid-somnara-art";
-import { SNOOZAKU_FEET } from "../../boss-snoozaku";
 import { play } from "../kit/calm";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
-import { drawRollOut, drawSparks, turning } from "./clouds";
+import { drawRollOut, drawSparks, heartOf, turning } from "./clouds";
 import { DREAM } from "./palette";
 import { offRunes } from "./runes";
 
@@ -189,8 +188,9 @@ function solved(
   stage: Stage,
   { age, stars, length }: NonNullable<Dreams["ending"]>,
 ) {
-  const { x, y } = stage.boss,
-    ground = y + SNOOZAKU_FEET,
+  const { x } = stage.boss,
+    heart = heartOf(stage),
+    { ground } = heart,
     first = FLIES,
     out = age - first - 0.12;
   thread(stage, stars, length, 0.9 * (1 - smooth(age / first)));
@@ -202,10 +202,14 @@ function solved(
     if (u >= 1) continue;
     stage.put(
       turning(stage.sway, s.place),
-      mix(from.x, x, u),
+      mix(from.x, heart.x, u),
       mix(from.y, ground, u),
-      mix(at.up, 46, u) + 60 * Math.sin(u * Math.PI),
-      { scale: 0.72 * (1 - 0.4 * u), clear: true },
+      mix(at.up, heart.up, u) + 60 * Math.sin(u * Math.PI),
+      {
+        scale: 0.72 * (1 - 0.4 * u),
+        clear: true,
+        body: heart.body,
+      },
     );
   }
   if (out < 0) return;
@@ -217,7 +221,7 @@ function solved(
   drawSparks(
     stage,
     thrownRound(
-      x,
+      heart.x,
       ground - 20,
       40,
       stage.low ? 8 : 20,

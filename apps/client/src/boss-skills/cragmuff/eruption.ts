@@ -2,13 +2,13 @@
 // floor there domes and strains, and a clump of basalt columns is pushed up
 // through it, no higher than a raider's feet, then sinks back the way it came.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
-import { CRAGMUFF_FEET } from "../../boss-cragmuff";
 import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import { drawCracks, fracture, type Crack, type Fracture } from "../kit/court";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound, type Throw } from "../kit/thrown";
+import { stampOf } from "./body";
 import {
   breakLight,
   breakLook,
@@ -63,18 +63,9 @@ export function drawRunning(
 
 export function eruptionWarning(stage: Stage, w: RaidWarning) {
   const start = w.startedAt ?? w.at - 1.25,
-    u = clamp((stage.time - start) / Math.max(0.1, w.at - start)),
-    { boss } = stage;
+    u = clamp((stage.time - start) / Math.max(0.1, w.at - start));
   if (stage.time >= w.at) return;
-  drawRunning(
-    stage,
-    { x: boss.x, y: boss.y + CRAGMUFF_FEET * 0.6 },
-    w,
-    u * 1.35,
-    1,
-    11,
-    w.id,
-  );
+  drawRunning(stage, stampOf(stage), w, u * 1.35, 1, 11, w.id);
   // It has arrived: the floor over it swells and starts to give.
   const strain = smooth((u - 0.7) / 0.3);
   if (strain > 0)

@@ -4,16 +4,46 @@ import { SNOOZAKU_FEET } from "../../boss-snoozaku";
 import { bossAnchors } from "../../boss-anchors/boss-anchors";
 import { trunkTip } from "../../snoozaku-attack-fx";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
+import { seenFromBehind } from "../kit/facing";
+import type { Point } from "../kit/plain";
 import { LYING, type Put, type Stage } from "../kit/stage";
 import { flight, type Throw } from "../kit/thrown";
 import { DREAM } from "./palette";
 
-/** Where its trunk ends on the body as it is drawn, and the ground under it. */
-export function trunkOf(stage: Stage) {
-  const tip =
-      bossAnchors(stage.fx.scene, "somnara")?.mouth ?? trunkTip(stage.boss),
-    ground = stage.boss.y + SNOOZAKU_FEET;
-  return { x: tip.x, ground, up: ground - tip.y };
+/** A place on its body: over the body, or behind it on the side turned away. */
+export interface OnBody {
+  x: number;
+  /** The floor under it, and how far over that floor it is (px). */
+  ground: number;
+  up: number;
+  body: "over" | "behind";
+}
+function onBody(stage: Stage, at: Point, away: boolean): OnBody {
+  const ground = stage.boss.y + SNOOZAKU_FEET;
+  return {
+    x: at.x,
+    ground,
+    up: ground - at.y,
+    body: away ? "behind" : "over",
+  };
+}
+/** Its trunk's tip. */
+export function trunkOf(stage: Stage): OnBody {
+  const { boss, fx } = stage,
+    parts = bossAnchors(fx.scene, "somnara");
+  return onBody(
+    stage,
+    parts?.mouth ?? trunkTip(boss),
+    parts ? seenFromBehind(parts) : Math.sin(boss.angle ?? 0) < -0.35,
+  );
+}
+/** Its star-heart, where a solved dream's stars go. */
+export function heartOf(stage: Stage): OnBody {
+  const { boss, fx } = stage,
+    parts = bossAnchors(fx.scene, "somnara");
+  return parts
+    ? onBody(stage, parts.core, seenFromBehind(parts))
+    : onBody(stage, { x: boss.x, y: boss.y + SNOOZAKU_FEET - 46 }, false);
 }
 /** One round puff of cloud (at scale 1 it is about 75 px wide). */
 export const drawPuff = (
@@ -33,19 +63,19 @@ export const drawPuff = (
 /** How far the burst reaches as painted (px), and when each picture shows (0 to 1). */
 const REACH = 100,
   SHOWS = [0, 0.14, 0.32, 0.54, 0.76];
-/** Cloud knocked flat, out to `radius`, over its life `u` (0 to 1). */
+/** Cloud knocked flat, out to `radius`, over its life `u` (0 to 1), `up` px off the floor. */
 export function drawPoof(
   stage: Stage,
   x: number,
   y: number,
   radius: number,
   u: number,
-  o: Put = {},
+  { up = 0, ...o }: Put & { up?: number } = {},
 ) {
   if (u < 0 || u >= 1) return;
   let i = SHOWS.length - 1;
   while (i > 0 && u < SHOWS[i]) i--;
-  stage.put(`poof-${i}`, x, y, 0, {
+  stage.put(`poof-${i}`, x, y, up, {
     scale: (radius / REACH) * (1 + (u - SHOWS[i]) * 0.25),
     ...o,
     alpha: (o.alpha ?? 1) * smooth(u / 0.06) * smooth((1 - u) / 0.35),
@@ -114,7 +144,7 @@ export function drawRollOut(
 /** Things that leave a place and rise, one after another: Zs and notes. */
 export function drawRising(
   stage: Stage,
-  from: { x: number; ground: number; up: number },
+  from: OnBody,
   age: number,
   o: {
     picture: (i: number) => string;
@@ -142,6 +172,7 @@ export function drawRising(
         turn: 0.18 * Math.sin(u * 7 + s),
         alpha: smooth(u / 0.15) * smooth((1 - u) / 0.35),
         clear: true,
+        body: from.body,
       },
     );
   }

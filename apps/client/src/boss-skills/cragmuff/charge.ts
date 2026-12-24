@@ -10,6 +10,7 @@ import { hash, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Throw } from "../kit/thrown";
 import { drawBreastplate } from "./armor";
+import { type Breast, breastOf } from "./body";
 import {
   breakLight,
   drawBillow,
@@ -35,7 +36,7 @@ interface Run {
   stop: Step;
   crashed: boolean;
   /** Where and when its armor broke open. */
-  opened: Step;
+  opened: Breast & { at: number };
   floor: Fracture;
   rock: Heaved[];
   stones: Throw[];
@@ -228,6 +229,6 @@ function openCore(stage: Stage, { age, kept }: Landing<Run>) {
   const { exposedUntil } = stage.state.raid!,
     left = exposedUntil - stage.state.time;
   if (left <= 0) return;
-  const at = (kept.opened ??= { x: stage.boss.x, y: stage.boss.y, at: age });
+  const at = (kept.opened ??= { ...breastOf(stage), at: age });
   drawBreastplate(stage, at, age - at.at, smooth(left / 0.35));
 }
