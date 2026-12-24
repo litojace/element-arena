@@ -6,6 +6,8 @@ import {
 } from "./epic-signature-fx";
 import { legendMoments } from "./legend-moments";
 import { LEGEND_VICTORIES, skinVictory } from "./legend-victories";
+import { mythicScene } from "./mythic-moments";
+import { SKIN_ART } from "./skin-art";
 import type { FxContext } from "./skin-fx";
 import {
   drawShed,
@@ -21,9 +23,10 @@ import {
 } from "./still-piece";
 
 /**
- * The landing or the victory a Legendary skin brings (legend-moments/), as
- * one still moment of its own drawing, for Reduce motion. Shown beside the
- * Entrance or Victory the fighter wears (still-piece.ts), as when they move.
+ * The landing or the victory a Legendary skin (legend-moments/) or a
+ * Mythical (mythic-moments/) brings, as one still moment of its own drawing,
+ * for Reduce motion. Shown beside the Entrance or Victory the fighter wears
+ * (still-piece.ts), as when they move.
  *
  * Victories: the ones that are a scene (legend-victories/). The others get
  * theirs with their new drawings.
@@ -33,6 +36,13 @@ export function stillSkinPiece(
   skin?: string | null,
 ): StillPiece | undefined {
   if (!skin) return undefined;
+  const mythic = mythicScene(slot, SKIN_ART[skin]);
+  if (mythic)
+    return kept(`skin-${slot}:${skin}`, () => ({
+      lift: 0,
+      draw: (under, front, { flat = WORLD_ART.groundY, plain = false }) =>
+        mythic.draw(mythic.front ? front : under, mythic.still, flat, plain),
+    }));
   if (slot === "victory") {
     const id = skinVictory(skin);
     return id && kept(`skin-victory:${id}`, () => stillScene(id));

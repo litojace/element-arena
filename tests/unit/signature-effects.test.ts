@@ -4,6 +4,8 @@ import {
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import { LEGEND_VICTORIES } from "../../apps/client/src/skins/legend-victories";
+import { mythicScene } from "../../apps/client/src/skins/mythic-moments";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
   SIGNATURE_ENTRANCES,
   SIGNATURE_VICTORIES,
@@ -71,10 +73,43 @@ const victories: Scene[] = Object.entries(VICTORIES).map(([id, d]) => ({
     return corners();
   },
 }));
-const KINDS = { entrances, victories };
-const ALL = [...entrances, ...victories];
+/** The Mythicals' own, one champion of each: the rest differ in colour (and
+ *  the Void Knights in their crest). */
+const MYTHICALS = {
+  "void-knight": "voltkit-stormcrown",
+  goldmend: "voltkit-goldmend",
+};
+const mythic = (slot: "entrance" | "victory"): Scene[] =>
+  Object.entries(MYTHICALS).map(([id, skin]) => {
+    const d = mythicScene(slot, SKIN_ART[skin])!;
+    return {
+      id: `${id}-${slot}`,
+      length: d.length,
+      still: d.still,
+      // The moon jar closes over its own fighter: judged as one drawing.
+      at: (t, plain = false) => {
+        const under = recorder();
+        d.draw(asG(under), t, COURT_FLAT, plain);
+        return { under, front: recorder() };
+      },
+      corners: (t, plain = false) => {
+        const { g, corners } = cornerCounter();
+        d.draw(g as Graphics, t, COURT_FLAT, plain);
+        return corners();
+      },
+    };
+  });
+const KINDS = {
+  entrances: [...entrances, ...mythic("entrance")],
+  victories: [...victories, ...mythic("victory")],
+};
+const ALL = Object.values(KINDS).flat();
 const tierOf = (id: string) =>
-  id in LEGEND_VICTORIES ? "legendary" : cosmeticTier(id);
+  id in LEGEND_VICTORIES
+    ? "legendary"
+    : Object.keys(MYTHICALS).some((m) => id.startsWith(m))
+      ? "mythic"
+      : cosmeticTier(id);
 
 /** The most room each tier may take, so eight at once stay apart. */
 const ROOM = {
