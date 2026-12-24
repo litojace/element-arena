@@ -32,6 +32,7 @@ import {
 import { timber } from "./camp-props";
 import { NIGHT_WASH, washOver } from "./light-wash";
 import { VALE } from "./palette";
+import { SEA, bubbleFilm, bubbleShine, royalSeal } from "./royal-letter";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { masonryAt } from "./stonework";
 import { grassAt } from "./vale-ground";
@@ -246,13 +247,6 @@ function dryBed(c: Ctx, o: Oval) {
   c.fill();
 }
 
-const SEA = {
-  deep: [22, 92, 116] as RGB,
-  mid: [48, 150, 162] as RGB,
-  lit: [142, 220, 208] as RGB,
-  foam: [240, 252, 246] as RGB,
-};
-
 /** Seawater to the brim: light in a net on it, foam where it laps stone. */
 function sea(c: Ctx, o: Oval) {
   c.beginPath();
@@ -407,20 +401,8 @@ const BUBBLE = { w: 640, h: 560 } as const;
 function bubble(c: Ctx) {
   const x = BUBBLE.w / 2,
     y = BUBBLE.h / 2;
-  const rx = 304,
-    ry = 266;
-  const film = (k = 1) => {
-    c.beginPath();
-    c.ellipse(x, y, rx * k, ry * k, 0, 0, Math.PI * 2);
-  };
-  film();
-  const g = c.createRadialGradient(x - 60, y - 70, 60, x, y, rx);
-  g.addColorStop(0, "rgba(255,255,255,.10)");
-  g.addColorStop(0.72, "rgba(176,236,236,.26)");
-  g.addColorStop(0.93, "rgba(214,190,246,.46)");
-  g.addColorStop(1, "rgba(255,246,214,.75)");
-  c.fillStyle = g;
-  c.fill();
+  const film = { x, y, rx: 304, ry: 266 };
+  bubbleFilm(c, film);
   // The scroll, unrolled: a sheet between two curls.
   const top = y - 118,
     foot = y + 104,
@@ -466,57 +448,8 @@ function bubble(c: Ctx) {
     c.fill();
     ink(c, 2.6, 0.85);
   }
-  // The seal: teal wax, a little crown of coral pressed in it.
-  const sy = foot + 34;
-  c.beginPath();
-  for (let k = 0; k <= 40; k++) {
-    const a = (k / 40) * Math.PI * 2;
-    const rr = 45 + Math.sin(a * 7) * 3.4 + Math.sin(a * 3 + 1) * 2;
-    c.lineTo(x + Math.cos(a) * rr, sy + Math.sin(a) * rr);
-  }
-  c.closePath();
-  const wax = c.createRadialGradient(x - 14, sy - 16, 4, x, sy, 48);
-  wax.addColorStop(0, css(SEA.lit));
-  wax.addColorStop(0.5, css(SEA.mid));
-  wax.addColorStop(1, css(SEA.deep));
-  c.fillStyle = wax;
-  c.fill();
-  ink(c, 2.8, 0.85);
-  trace(c, [
-    [x - 24, sy + 15],
-    [x - 27, sy - 13],
-    [x - 12, sy + 1],
-    [x, sy - 21],
-    [x + 12, sy + 1],
-    [x + 27, sy - 13],
-    [x + 24, sy + 15],
-  ]);
-  c.fillStyle = css([255, 206, 178]);
-  c.fill();
-  ink(c, 2.2, 0.85);
-  // The film's shine, over all of it.
-  film();
-  c.lineWidth = pen(3.4);
-  c.strokeStyle = css([72, 118, 142], 0.85);
-  c.stroke();
-  film(0.965);
-  c.lineWidth = pen(5);
-  c.strokeStyle = "rgba(255,255,255,.4)";
-  c.stroke();
-  c.lineCap = "round";
-  c.beginPath();
-  c.ellipse(x, y, rx * 0.87, ry * 0.87, 0, Math.PI * 1.12, Math.PI * 1.36);
-  c.lineWidth = pen(25.3);
-  c.strokeStyle = "rgba(255,255,255,.82)";
-  c.stroke();
-  c.beginPath();
-  c.ellipse(x, y, rx * 0.87, ry * 0.87, 0, Math.PI * 1.41, Math.PI * 1.44);
-  c.stroke();
-  c.beginPath();
-  c.ellipse(x, y, rx * 0.89, ry * 0.89, 0, Math.PI * 0.2, Math.PI * 0.36);
-  c.lineWidth = pen(12);
-  c.strokeStyle = "rgba(255,255,255,.5)";
-  c.stroke();
+  royalSeal(c, x, foot + 34);
+  bubbleShine(c, film);
 }
 
 const BUCKET = { w: 300, h: 620 } as const;

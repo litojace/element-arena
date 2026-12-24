@@ -12,6 +12,7 @@ import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { HUM_BACKDROPS } from "./hum";
 import { PLAIN_BACKDROPS } from "./plain";
+import { SHALLOWS_BACKDROPS } from "./shallows";
 import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
 import { SQUARE_BACKDROPS } from "./square";
 import { VALE_BACKDROPS } from "./vale";
@@ -31,6 +32,7 @@ export const BACKDROP_FILES = [
   SPIRE_VIEW_BACKDROPS,
   SQUARE_BACKDROPS,
   VALE_BACKDROPS,
+  SHALLOWS_BACKDROPS,
   WELL_BACKDROPS,
 ] as const;
 
@@ -47,6 +49,7 @@ const ALL = {
   ...SPIRE_VIEW_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
+  ...SHALLOWS_BACKDROPS,
   ...WELL_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 

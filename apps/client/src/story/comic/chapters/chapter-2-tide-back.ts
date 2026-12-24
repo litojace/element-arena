@@ -1,0 +1,552 @@
+/**
+ * Chapter 2 after its Keeper (T8), its first pages: panels 11 to 13, the
+ * tide out, nobody leaving, and one more go (chapter-2-ending.ts).
+ */
+import { fartherBack, ROW } from "../backdrops/shallows-ground";
+import type { ComicPage } from "../comic-types";
+import { ORDER_ON_CHEST } from "./chapter-2";
+import { rideDown, type RidePoint } from "./chapter-2-ride";
+import { fallingSplash } from "./chapter-2-splash";
+
+/** Where the friends wait on the dry court (11), well behind the two. */
+const APART = 21;
+/** Where the four of them sit on the island (12). */
+const SIT = {
+  tidefin: { x: 31, bottom: ROW.island, height: 33 },
+  tidelotl: { x: 50, bottom: ROW.island, height: 32 },
+  glacelle: { x: 65, bottom: ROW.island, height: 34 },
+  you: { x: 77, bottom: ROW.island, height: 30 },
+} as const;
+
+/** Where Tidelotl ends its ride (13), and the ridge of the small slide on the
+ *  way there, from the crest on. On its belly it lies lower than it stands. */
+const IN_THE_WATER = { x: 90, bottom: 6 };
+const RAMP: RidePoint[] = [
+  { x: 73.5, bottom: 23 },
+  { x: 75.5, bottom: 21.3 },
+  { x: 77.6, bottom: 19.3 },
+  { x: 79, bottom: 17.8 },
+  { x: 81, bottom: 15.2 },
+  { x: 83, bottom: 12.3 },
+  { x: 85, bottom: 9.5 },
+  { x: 87, bottom: 7.4 },
+  IN_THE_WATER,
+];
+
+export const TIDE_BACK: ComicPage[] = [
+  {
+    // Panel 11 · wide · high angle · 4.5 s: the court, dry.
+    id: "everybody-leaves",
+    panels: [
+      {
+        backdrop: "shallows-court",
+        width: 1,
+        ms: 4800,
+        cues: [{ at: 200, cue: "trickle", volume: 0.7 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.08 },
+          to: { x: 0, y: -3, zoom: 1.14 },
+          ms: 4000,
+        },
+        actors: [
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "left",
+            spot: {
+              x: 80,
+              bottom: APART,
+              height: fartherBack(32, ROW.court, APART),
+            },
+          },
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "normal",
+            has: ORDER_ON_CHEST,
+            spot: {
+              x: 22,
+              bottom: APART,
+              height: fartherBack(30, ROW.court, APART),
+            },
+          },
+          {
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "hurt",
+            light: 0.05,
+            spot: { x: 50, bottom: ROW.court, height: 30 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "left",
+            tag: true,
+            spot: { x: 73, bottom: ROW.court, height: 28 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.whenOut",
+            voice: "whisper",
+            left: 28,
+            right: 28,
+            top: 14,
+            at: 1200,
+          },
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.everybodyLeaves",
+            voice: "whisper",
+            left: 28,
+            right: 28,
+            top: 28,
+            at: 2900,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Nearer: why it chased everybody off. The heart of the chapter.
+    id: "send-them-away",
+    panels: [
+      {
+        backdrop: "shallows-court",
+        width: 1,
+        ms: 4800,
+        cues: [{ at: 300, cue: "drip", volume: 0.5 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.14 },
+          to: { x: 0, y: 0, zoom: 1.22 },
+          ms: 4600,
+        },
+        actors: [
+          {
+            // It can't look at anybody.
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "hurt",
+            light: 0.05,
+            turns: [
+              { at: 700, facing: "left" },
+              { at: 3300, facing: "down" },
+            ],
+            spot: { x: 50, bottom: 16, height: 38 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.sendAway",
+            voice: "whisper",
+            left: 26,
+            right: 26,
+            top: 8,
+            at: 1000,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Panel 12 · wide · eye level · 7 s: the quiet panel. No joke here, and
+    // no lettered sound.
+    id: "nobody-left",
+    panels: [
+      {
+        backdrop: "shallows-island-rising",
+        width: 1,
+        ms: 7200,
+        cues: [
+          { at: 2600, cue: "lap", volume: 0.7 },
+          { at: 5000, cue: "lap" },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.02 },
+          to: { x: 0, y: 0, zoom: 1.02 },
+          ms: 1000,
+        },
+        actors: [
+          {
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "hurt",
+            moods: [{ at: 4900, mood: "normal" }],
+            light: 0.15,
+            spot: SIT.tidelotl,
+          },
+          {
+            // Off, as if to go; it stops, comes back, and sits.
+            who: "tidefin",
+            pose: "idle",
+            facing: "left",
+            legs: [
+              { at: 500, ms: 1100, to: { x: -11 }, gait: "walk" },
+              { at: 2400, ms: 1000, to: { x: 0 }, gait: "walk" },
+            ],
+            turns: [{ at: 2300, facing: "right" }],
+            holds: [{ at: 3500, pose: "sit" }],
+            has: ORDER_ON_CHEST,
+            spot: SIT.tidefin,
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "left",
+            holds: [{ at: 4300, pose: "sit" }],
+            spot: SIT.glacelle,
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "left",
+            tag: true,
+            holds: [{ at: 5000, pose: "sit" }],
+            spot: SIT.you,
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidefin",
+            line: "story.ch2.tide.soDoWe",
+            left: 8,
+            right: 46,
+            top: 24,
+            at: 3700,
+          },
+        ],
+        caption: "story.ch2.tide.nobodyLeft",
+        captionAt: 5700,
+      },
+    ],
+  },
+  {
+    // Not everybody's fault after all: a king says sorry, in his own way,
+    // and the order Tidefin carried all this way is only paper.
+    id: "sorry",
+    panels: [
+      {
+        backdrop: "shallows-island-tide",
+        width: 1,
+        ms: 5600,
+        cues: [
+          { at: 200, cue: "lap", volume: 0.8 },
+          { at: 1000, cue: "wobble", volume: 0.6 },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.02 },
+          to: { x: 0, y: 1, zoom: 1.06 },
+          ms: 5000,
+        },
+        actors: [
+          {
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "normal",
+            moods: [
+              { at: 900, mood: "focus" },
+              { at: 3300, mood: "hurt" },
+            ],
+            light: 0.4,
+            spot: SIT.tidelotl,
+          },
+          {
+            who: "tidefin",
+            pose: "sit",
+            facing: "right",
+            mood: "normal",
+            moods: [{ at: 4600, mood: "happy" }],
+            has: ORDER_ON_CHEST,
+            spot: SIT.tidefin,
+          },
+          {
+            who: "glacelle",
+            pose: "sit",
+            facing: "left",
+            spot: SIT.glacelle,
+          },
+          {
+            who: "you",
+            pose: "sit",
+            facing: "left",
+            tag: true,
+            spot: SIT.you,
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.stillWobbling",
+            left: 38,
+            right: 30,
+            top: 4,
+            at: 700,
+          },
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.sorry",
+            left: 49,
+            right: 14,
+            top: 20,
+            at: 3200,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // And one of them asks what nobody has, of a page of its own: three
+    // long bubbles in one picture hang over the wrong heads.
+    id: "what-is-it",
+    panels: [
+      {
+        backdrop: "shallows-island-tide",
+        width: 1,
+        ms: 3400,
+        cues: [{ at: 200, cue: "lap", volume: 0.8 }],
+        camera: {
+          from: { x: 0, y: 1, zoom: 1.06 },
+          to: { x: -2, y: 1, zoom: 1.08 },
+          ms: 3000,
+        },
+        actors: [
+          {
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "hurt",
+            light: 0.4,
+            spot: SIT.tidelotl,
+          },
+          {
+            who: "tidefin",
+            pose: "sit",
+            facing: "right",
+            mood: "happy",
+            moods: [{ at: 1700, mood: "normal" }],
+            has: ORDER_ON_CHEST,
+            spot: SIT.tidefin,
+          },
+          {
+            who: "glacelle",
+            pose: "sit",
+            facing: "left",
+            beats: [{ at: 300, pose: "blink" }],
+            spot: SIT.glacelle,
+          },
+          {
+            who: "you",
+            pose: "sit",
+            facing: "left",
+            tag: true,
+            spot: SIT.you,
+          },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.tide.whatIsIt",
+            left: 46,
+            right: 26,
+            top: 12,
+            at: 900,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Panel 13, close: it means what it says, for once.
+    id: "not-the-sea",
+    panels: [
+      {
+        backdrop: "shallows-island-tide",
+        width: 1,
+        ms: 4200,
+        cues: [{ at: 100, cue: "lap", volume: 0.8 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.5 },
+          to: { x: 0, y: 0, zoom: 1.54 },
+          ms: 4000,
+        },
+        actors: [
+          {
+            who: "tidefin",
+            pose: "sit",
+            facing: "right",
+            spot: { x: 24, bottom: 8, height: 46 },
+          },
+          {
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            // Still sorry, and worried now.
+            mood: "hurt",
+            light: 0.8,
+            spot: { x: 50, bottom: 8, height: 45 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.notTheSea",
+            left: 14,
+            right: 14,
+            top: 4,
+            at: 500,
+          },
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.everyWave",
+            left: 14,
+            right: 14,
+            top: 18,
+            at: 2300,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Panel 13, wide: Glacelle's slide, and one more go.
+    id: "one-more-go",
+    panels: [
+      {
+        backdrop: "shallows-island-tide",
+        width: 1,
+        ms: 4600,
+        cues: [
+          { at: 500, cue: "iceCrack", volume: 0.6 },
+          { at: 1700, cue: "slide" },
+          { at: 2350, cue: "splash" },
+          { at: 2600, cue: "cheer" },
+        ],
+        camera: {
+          from: { x: 0, y: -3, zoom: 1.14 },
+          to: { x: 0, y: 0, zoom: 1.02 },
+          ms: 1200,
+        },
+        shake: { at: 2350, strength: "light" },
+        props: [
+          {
+            picture: "shallows-ramp",
+            spot: { x: 79, bottom: 4, height: 28 },
+            at: 550,
+            over: 700,
+          },
+          {
+            // It floats on its belly: the water comes up its front, there
+            // when the splash falls.
+            picture: "shallows-afloat",
+            front: true,
+            spot: { x: 90, bottom: 0.5, height: 13.3 },
+            at: 2450,
+            over: 200,
+          },
+          // Still up when the king turns round in the water.
+          fallingSplash({
+            spot: { x: 91, bottom: 7, height: 34 },
+            at: 2280,
+            rises: 420,
+            dropsAt: 2700,
+            falls: 480,
+            narrow: 0.6,
+            over: 200,
+          }),
+        ],
+        actors: [
+          {
+            who: "puddle",
+            pose: "victory",
+            facing: "right",
+            spot: { x: 23.5, bottom: ROW.island, height: 17 },
+          },
+          {
+            who: "flurry",
+            pose: "victory",
+            facing: "right",
+            mood: "happy",
+            spot: { x: 30.3, bottom: ROW.island, height: 19 },
+          },
+          {
+            who: "tidefin",
+            pose: "sit",
+            facing: "right",
+            mood: "happy",
+            spot: { x: 41, bottom: ROW.island, height: 31 },
+          },
+          {
+            who: "you",
+            pose: "sit",
+            facing: "right",
+            tag: true,
+            spot: { x: 51, bottom: ROW.island, height: 28 },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "right",
+            beats: [{ at: 400, pose: "skill1" }],
+            spot: { x: 60, bottom: ROW.island, height: 34 },
+          },
+          {
+            who: "tidelotl",
+            pose: "idle",
+            facing: "right",
+            mood: "happy",
+            light: 0.9,
+            begins: { x: -20, up: 13 },
+            // Up onto the crest, then down.
+            legs: [
+              { at: 1300, ms: 350, to: { x: -16.5, up: 17 }, leap: 5 },
+              ...rideDown(RAMP, { at: 1650, ms: 700, pace: "faster" }),
+            ],
+            beats: [{ at: 1650, pose: "dash" }],
+            // Afloat on its belly, looking back at them.
+            holds: [{ at: 2300, pose: "sit" }],
+            turns: [{ at: 2700, facing: "left" }],
+            noShadow: "in the water",
+            spot: { ...IN_THE_WATER, height: 28 },
+          },
+        ],
+        sounds: [
+          {
+            // Over the slide's far end: clear of the king hopping up it.
+            text: "krik",
+            x: 83,
+            bottom: 58,
+            tilt: -6,
+            size: "soft",
+            at: 520,
+            until: 2000,
+          },
+          {
+            text: "SPLOOSH",
+            x: 71,
+            bottom: 76,
+            tilt: 5,
+            size: "loud",
+            at: 2350,
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.oneMoreGo",
+            left: 50,
+            right: 3,
+            top: 35,
+            at: 3100,
+          },
+        ],
+      },
+    ],
+  },
+];

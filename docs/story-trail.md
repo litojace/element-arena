@@ -14,20 +14,29 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
 - `trail/paint/`: the painters, build-time only.
   - `trail-frame.ts`: the chapter's stops and layout in painting units.
   - `trail-camera.ts`: the one camera (see "Perspective").
-  - `scene-specs.ts`: each place's items as data: kind, side of the road,
-    offset along it, setback, size, overlap group.
+  - `scene-item.ts`: how an item is laid along the road, as data: kind,
+    side of the road, offset along it, setback, size, overlap group.
   - `trail-placement.ts`: sets the items on the road's own curve, sized by
     depth, out of every stop's clear zone and inside each scene's span.
     Pure, so the test checks the same places the painter draws.
-  - `trail-props.ts`: each kind's footprint; `prop-paint.ts` paints each
-    kind, farthest first, with its contact shadow; `props/` holds the
-    built things, rock and materials.
-  - `trail-land.ts`: the far layer and the ground; `trail-road.ts` the
-    road and the Keeper's apron; `props/coliseum.ts` the Keeper's
-    Coliseum.
+  - `prop-paint.ts` paints each placed thing, farthest first, with its
+    contact shadow; `trail-road.ts` the road, in its place's material.
+  - `lands.ts`: which place each chapter's trail is painted in. A place is
+    a folder (`vale/`): `land.ts` the far layer and the ground,
+    `road-look.ts` what the road is made of, `shapes.ts` its kinds'
+    footprints, `draw.ts` how each kind is drawn, `scenes.ts` each scene's
+    items, and the built things of its own (`vale/coliseum.ts`, the
+    Keeper's Coliseum, `vale/apron.ts`, its paved walk).
   - All of it borrows the comic's painters and palette
     (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
     like the comic's Stonewool Vale: the same light, pen and materials.
+- `trail/paint/shallows/`: Pearlwater Shallows (chapter 2): the Flats at
+  low tide, Driftdock's boardwalk turning to the Idol Causeway, and
+  Tidelotl's idol on its steps, all from the comic's Shallows painters.
+  Once Tidelotl is won the tide is in over them (`high-tide.ts`: how each
+  thing stands, floats or lies under in it; `risen-sea.ts`: the water).
+- `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
+  on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
   hash and the stops each trail was painted for (its opening comic and its
   stages).
@@ -51,7 +60,8 @@ of a kind overlapping a little, the nearer in front:
 - One light: the low western sun. Every prop has a contact shadow falling
   east, longer farther off, all cast in one soft layer.
 - Scenery follows the road. Tall things stand on its far shoulder, and the
-  near shoulder keeps to low things that never hide the road or a stop.
+  near shoulder keeps to low things that never hide the road or a stop, nor
+  reach up into the line the game draws along the road's middle.
 - Each stop has a clear zone (its disc with its picked ring, its stars and
   its token) that no prop enters. Each scene keeps to its span, halfway to
   its neighbours less a gap of plain land. A landmark (a tent, a column, the
@@ -94,6 +104,30 @@ The game never paints a trail: the world map starts decoding each open
 chapter's pictures as it opens, and a trail shows only once its pictures
 are decoded, fading in (never ink before the painting).
 
+## A place that turns with its story
+
+Some places look otherwise until their story changes them: the Flats lie dry
+until Tidelotl gives the tide back (the leads, 23 Dec). It is data, not a branch for one
+chapter:
+
+- `trail-turns.ts` names the stage that turns a chapter's place
+  (`TRAIL_TURNS`). Any star on it, and the place has turned for good, also
+  while earlier stages are played again.
+- The chapter's land gives a `before` (`paint/land.ts`): the painters of the
+  layers that look otherwise until then. The script saves each as
+  `trail-<c>-<layer>-before`; a layer without one is the same all along.
+- The game loads only the pictures it shows. The first time the player
+  comes back after the win it loads both, and the new ones fade in over a
+  second once the stars are in (`trail-turning.ts`). With Reduce motion they
+  are simply there.
+
+In the Shallows the picture from before is the low tide. With the tide in
+every prop keeps its place: what stood on the sand wades, what lay on it is
+under, and the boats are down off the roofs
+(`tests/unit/story-trail-high-tide.test.ts`).
+`tests/unit/story-trail-turns.test.ts` and
+`tests/visual/story-trail-turn.spec.ts` hold it.
+
 ## The pictures
 
 | Picture            | Saved at (619 px tall)  | What                                                            |
@@ -108,7 +142,24 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 
 ## Adding a chapter
 
-Give its opening comic and each of its stages a place in `TRAIL_SCENES`. For a new place, add
-its items in `scene-specs.ts`, and any new kind of thing in
-`trail-props.ts` and `prop-paint.ts`. Then paint, and run the test: an item
-that finds no room clear of the stops is listed there.
+1. Give each of its stops a place in `TRAIL_SCENES`.
+2. Make its place's folder in `trail/paint/` (as `vale/`), and name it in
+   `lands.ts`. Its kinds join `trail-props.ts` and `prop-paint.ts`, its
+   scenes `scene-specs.ts`, one line each; no kind may share a name
+   with another place's. A comic prop is painted at its
+   own size and drawn down (`comic-prop.ts`).
+3. Name what moves over its sky in `trail-pictures.ts` (`OVERHEAD`): its
+   comic's clouds, birds by day.
+4. Paint, and run the test: an item that finds no room clear of the stops
+   is listed there.
+
+## At the next painting
+
+Chapter 1's trail is the oldest. When it is next painted for another
+reason, do these two with it (23 Dec):
+
+- Carry its road on past the Keeper, as the later chapters' (`road` with all
+  of `layout.bends`): its last comic stands on the grass.
+- Soften two straight edges across its grass, seen in a very wide window
+  (`vale/land.ts`, `ground`): the dusk by the Keeper starts on a level line
+  at the horizon, and the near plain has a level top edge.

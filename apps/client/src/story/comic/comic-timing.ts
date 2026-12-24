@@ -6,14 +6,15 @@
  */
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
-import { panelCaption } from "./comic-caption";
 import { BACKDROPS } from "./backdrops";
+import { panelCaption } from "./comic-caption";
 import type {
   ActorLeg,
   CameraShot,
   ComicActor,
   ComicPanel,
   Facing,
+  ThingInHand,
 } from "./comic-types";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
@@ -92,6 +93,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const s of [a.rise, a.comes, a.leaves, ...(a.legs ?? [])])
       if (s) ends.push(s.at + s.ms);
     for (const t of a.turns ?? []) ends.push(t.at);
+    if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
@@ -99,7 +101,8 @@ export function motionEnds(panel: ComicPanel) {
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
-  for (const b of panel.bubbles ?? []) ends.push((b.until ?? b.at ?? 0) + 340);
+  for (const b of panel.bubbles ?? [])
+    ends.push((b.until ?? b.at ?? 0) + BUBBLE_MS);
   if (panel.caption || panel.nextChapter)
     ends.push((panel.captionAt ?? 0) + 300);
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
@@ -208,6 +211,10 @@ export function heldAt(a: ComicActor, ms: number): AnimationState {
   for (const h of a.holds ?? []) if (h.at <= ms) pose = h.pose;
   return pose;
 }
+
+/** Whether a thing is in its hands `ms` into the panel (it may be handed on). */
+export const inHand = ({ from = 0, until }: ThingInHand, ms = Infinity) =>
+  ms >= from && (until === undefined || ms < until);
 
 /** Which way an actor looks at `ms`: its last turn by then, or its first way. */
 export function facingAt(a: ComicActor, ms: number): Facing {

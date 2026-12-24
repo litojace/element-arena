@@ -33,4 +33,13 @@ export const STAGE_OPENINGS: Readonly<
     lines: [{ who: "wombolder", line: "story.ch1.opening.newOnes" }],
     reply: "story.ch1.opening.bringIt",
   },
+  "c2-t1": {
+    standsFor: "ch2.opening",
+    lines: [
+      { who: "tidefin", line: "story.ch2.opening.sameSeal" },
+      { who: "tidefin", line: "story.ch2.opening.alone" },
+      { who: "tidefin", line: "quips.tidefin.duel" },
+    ],
+    reply: "story.ch2.opening.fast",
+  },
 };

@@ -280,6 +280,8 @@ same for a champion whose own look holds something, which would lie over it.
   ground's dust with `lands` (a fall that then goes never stops in the air); `words` letters a line on it
   in the player's language, never in the picture.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
+- **`front`** on a piece of a layer puts it before who stands in that layer
+  (`layer: "mid"`): the side of the boat they sit in.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
 - **`light: "dim"`** on a backdrop makes the caption cream.
@@ -299,6 +301,50 @@ same for a champion whose own look holds something, which would lie over it.
   yourself.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
+
+## Things that come and go
+
+All times are ms from the panel's start. With Reduce motion everything is
+where it ends up, at once.
+
+**A picture**, a prop or a backdrop's piece alike (`timed-picture.ts`):
+
+| Field            | What it does                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`, `until`    | It fades in, and out, over `over` ms (600 if not given).                                                                                                          |
+| `slide`          | It comes to its place from `from`. `asLeg: true` gives it the pace of an actor's leg, so a boat and who sits in it move as one: the same `at`, `ms` and distance. |
+| `grow`           | It grows to its size from a point (`about`), or runs out over the ground from one: `from: { x: 0.2, y: 1 }` changes only its width.                               |
+| `always`         | Its fades are the story itself (lanterns going out): they play with Reduce motion too.                                                                            |
+| `front` (a prop) | Over the cast. It may be timed as well.                                                                                                                           |
+| `rung` (a piece) | A bell: it swings from its `hook` and settles.                                                                                                                    |
+
+**A figure** (`ComicActor`):
+
+- `legs` take it off its spot, each to a place counted from the spot:
+  `walk`, `run`, or no gait (it slides, it floats); `up` and `leap` lift it
+  while its shadow stays on the ground. `begins` is where it starts.
+- `turns` change the way it looks. Every way it looks is painted before the
+  comic opens (`facingsOf`), so a new way to change it goes through there.
+- `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
+- `floats` lifts it off its shadow for the whole panel.
+- `has` puts a painted thing in its hand or under its arm (`tucked`). Two
+  figures hand it over with the same time: `until` on one, `from` on the
+  other.
+- `turned` turns it over about its own middle, as one figure: washed up on
+  its head, or (180, with `echo`) its own picture in the water.
+- `layer: "mid"` or `"near"` stands it in that layer's picture, so it keeps
+  its place in the scene at every panel shape. It keeps its still pose.
+- A name tag doesn't walk with its figure: tag "you" only where it stands.
+
+**Words and sounds.** A sound's `until` fades it out, for one that must be
+gone before the words. A `\n` breaks its line, in every language's own
+place. A bubble that would cover words said earlier moves down clear of
+them, but never onto its speaker's head: if two lines and a head don't fit,
+move the figure or split the page. `darkSky` on a backdrop makes its
+captions cream.
+
+`tests/unit/story-comic-moves.test.ts` holds the figures' side,
+`tests/visual/story-comic-timed.spec.ts` the pictures'.
 
 ## Shadows
 

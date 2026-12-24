@@ -5,7 +5,9 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
+import { DRIFTDOCK } from "./driftdock";
 import type { FaceSpot, Guest } from "./guest";
+import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 import { finalFacing } from "../comic-timing";
 import type { ComicActor } from "../comic-types";
@@ -13,6 +15,8 @@ import { ROOM, type Room } from "../still-sheet";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
+  ...TIDELOTL_GUEST,
+  ...DRIFTDOCK,
   ...VILLAGERS,
 };
 export type GuestId = keyof typeof GUESTS;

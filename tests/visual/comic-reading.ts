@@ -409,10 +409,11 @@ export function shadowProblems(page: Page) {
     );
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
+      // (Not a shadow of you on a wall.)
       const you = panel.querySelector<HTMLCanvasElement>(
-        '.sc-actor[data-who="you"]',
+        '.sc-actor[data-who="you"]:not(.is-silhouette)',
       );
-      if (!you) return;
+      if (!you || you.dataset.noShadow !== undefined) return;
       const body = bodyOf(you);
       if (body.foot > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(

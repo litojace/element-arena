@@ -62,6 +62,9 @@ const TRICKS: Partial<Record<AnimationState, PetTrick>> = {
   jump: "hop",
 };
 
+/** A pet with its feet on the ground, no hop, lean or squash. */
+const STANDING = { lift: 0, tilt: 0, sx: 1, sy: 1 };
+
 /** A pet's part, or something it carries: `loose`, on no part of it. */
 type GuestPart = PetPart & { loose?: boolean; turn?: number };
 type GuestParts = Record<PetView, GuestPart[]>;
@@ -148,6 +151,7 @@ class PetGuest implements ComicRig {
       held,
       speed,
       mood,
+      ms,
       asleep = false,
     }: Parameters<ComicRig["render"]>[0],
     x: number,
@@ -193,9 +197,11 @@ class PetGuest implements ComicRig {
       });
     for (const { on, held } of this.carries)
       if (on && held) Object.assign(this.anim.pose[on], held);
-    const pose = trick
-      ? trickPose(trick, p, now / 1000)
-      : { lift: 0, tilt: 0, sx: 1, sy: 1 };
+    // A still stands on the ground as it does the trick: the panel stands
+    // the figure by it, and one measured in the air would come down as far
+    // under its spot when it lands (23 Dec: Coral waved off the boardwalk).
+    const pose =
+      trick && ms !== undefined ? trickPose(trick, p, now / 1000) : STANDING;
     this.place(pose, closed);
     this.lift = pose.lift;
     const adrift = this.floats

@@ -39,6 +39,7 @@ import { openItemPreview, openItemPreviewNow } from "../../item-preview";
 import { t, type MessageKey } from "../../i18n";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
 import { loadTrailPictures } from "./trail/trail-pictures";
+import { chapterTurned } from "./trail/trail-turns";
 import { mountBookList, type BookList } from "./book-list";
 
 export interface WorldMapHooks {
@@ -415,7 +416,10 @@ export function openWorldMap(
     // Each open chapter's trail pictures, decoded while the world shows.
     for (const card of cards)
       if (card.status.kind === "open")
-        void loadTrailPictures(card.status.chapter.id);
+        void loadTrailPictures(
+          card.status.chapter.id,
+          chapterTurned(card.status.state),
+        );
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
     render();
   });

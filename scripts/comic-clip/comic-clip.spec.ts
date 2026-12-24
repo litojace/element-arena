@@ -177,8 +177,12 @@ for (const id of COMICS)
         `${id}-${lang}-${WIDTH}x${HEIGHT}${REPLY > 1 ? `-reply${REPLY}` : ""}`,
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
-      else
-        encodeClip(frames, `${name}.mp4`, await call(page, "soundtrack", from));
+      else {
+        const sound = await call(page, "soundtrack", from);
+        encodeClip(frames, `${name}.mp4`, sound);
+        // What plays when, to check against the frames.
+        writeFileSync(`${name}-sounds.json`, JSON.stringify(sound.heard));
+      }
       console.log(`${name}: ${(frame / FPS).toFixed(1)} s, ${shots} frames`);
       await context.close();
     });

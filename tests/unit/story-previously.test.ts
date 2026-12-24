@@ -79,6 +79,61 @@ describe('"Previously"', () => {
     expect(memory.crest).toEqual({ lean: 1 });
   });
 
+  it("a thing handed over in it is in the hands it ended in", () => {
+    const [page] = CHAPTER_1_GOOD_WHILE.pages;
+    const [panel] = page.panels;
+    const has = { picture: "shallows-order", x: 0, up: 20, width: 20 } as const;
+    const [actor] = panel.actors;
+    const comic: Comic = {
+      ...CHAPTER_1_GOOD_WHILE,
+      pages: [
+        {
+          ...page,
+          panels: [
+            {
+              ...panel,
+              actors: [
+                { ...actor, has: { ...has, until: 900 } },
+                { ...actor, has: { ...has, from: 900 } },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const [gave, took] = previously(comic, page.id, { caption }).panels[0]
+      .actors;
+    expect(gave.has).toBeUndefined();
+    // It is there from the still's first moment, not handed over again.
+    expect(took.has).toEqual({ ...has, from: undefined });
+  });
+
+  it("keeps the words written in it when asked, there from the start", () => {
+    const recap = { caption, written: true } as const;
+    const page = previously(CHAPTER_1_ONE_NIGHT, "royal-order", recap);
+    const words = page.panels[0].props!.flatMap((p) =>
+      "picture" in p && p.words ? [p.words] : [],
+    );
+    expect(words).toHaveLength(1);
+    expect(words[0].at).toBe(0);
+  });
+
+  it("leaves out the one picture it is told to, and says if there is none", () => {
+    const pictures = (without?: string) =>
+      previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
+        caption,
+        without,
+      }).panels[0].props!.flatMap((p) => ("picture" in p ? [p.picture] : []));
+    const all = pictures();
+    expect(all).toContain("well-bucket");
+    expect(pictures("well-bucket")).toEqual(
+      all.filter((p) => p !== "well-bucket"),
+    );
+    expect(() => pictures("no-such-thing")).toThrow(
+      /ch1\.oneNight.*royal-order.*no-such-thing/,
+    );
+  });
+
   it("says which comic lacks the page it was asked for", () => {
     expect(() =>
       previously(CHAPTER_1_ONE_NIGHT, "nowhere", { caption }),

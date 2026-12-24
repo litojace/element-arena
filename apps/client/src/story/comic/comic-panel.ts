@@ -86,7 +86,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot, a.turned);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
     const face = faceOf(a);
