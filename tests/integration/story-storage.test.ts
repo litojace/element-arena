@@ -18,10 +18,16 @@ import type {
 } from "../../packages/shared/src/story/types";
 import { C1_KEEPER_TITLE } from "../../packages/shared/src/story/chapters/c1";
 import {
+  FINALE_AURA,
+  FINALE_ENTRANCE,
+  FINALE_TITLE,
   JOURNEY_ITEM_BY_ID,
+  STORY_ENTRANCE,
+  STORY_FRAME,
   STORY_ITEMS,
 } from "../../packages/shared/src/journey";
 import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
+import { FIRST_NOTE } from "../../packages/shared/src/pets";
 import { titleKnown } from "../../packages/shared/src/title-tier";
 
 // Story mode's progress (migration 20261218120000_story_progress.sql): a
@@ -30,6 +36,8 @@ import { titleKnown } from "../../packages/shared/src/title-tier";
 // is won again, with whichever champion. Only the game server writes; a
 // player reads only their own progress.
 const MIGRATION = "20261218120000_story_progress.sql";
+/** The last that writes arena_story_pay: it runs again after the first. */
+const FINALE_PRIZES = "20261223220000_story_finale_prizes.sql";
 let db: PGlite;
 let mythic: CharacterId;
 let other: CharacterId;
@@ -109,7 +117,8 @@ beforeAll(async () => {
     .sort())
     await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
   // Safe to run again.
-  await db.exec(await readFile("supabase/migrations/" + MIGRATION, "utf8"));
+  for (const f of [MIGRATION, FINALE_PRIZES])
+    await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
   await db.exec(
     `reset role;insert into auth.users values('${ana}','{"display_name":"Ana"}'),('${bo}','{"display_name":"Bo"}'),('${cy}','{"display_name":"Cy"}')`,
   );
@@ -378,7 +387,11 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
       [bo],
     )
   ).rows.map((r) => r.item_id);
-  for (const item of STORY_ITEMS) expect(owned).toContain(item.id);
+  for (const item of [STORY_FRAME, STORY_ENTRANCE])
+    expect(owned).toContain(item.id);
+  // Never the finale's: only finishing the story gives those.
+  for (const item of [FINALE_AURA, FINALE_ENTRANCE])
+    expect(owned).not.toContain(item.id);
   expect(
     await one<number>(
       `select count(*)::int as v from public.arena_player_titles pt join public.arena_titles t on t.id=pt.title_id where pt.player_id=$1 and t.name=$2`,
@@ -391,7 +404,12 @@ it("has a reward-only row for every story prize, never sold", async () => {
   await db.exec("reset role");
   const things = storyPrizes();
   expect(things.items.length).toBeGreaterThan(0);
-  for (const id of things.items) {
+  // The finale's rows are there before it opens: a missing one would stop
+  // the last stage from paying.
+  for (const id of new Set([
+    ...things.items,
+    ...STORY_ITEMS.map((i) => i.id),
+  ])) {
     // A sticker pack is worn in no slot; any other prize is a reward item.
     const slot = stickerPack(id) ? null : JOURNEY_ITEM_BY_ID[id]?.slot;
     expect(slot, `${id} is not a reward item (journey.ts)`).toBeDefined();
@@ -408,7 +426,7 @@ it("has a reward-only row for every story prize, never sold", async () => {
     ).rows;
     expect(rows, id).toEqual([{ kind: "look", slot, active: false, price: 0 }]);
   }
-  for (const name of things.titles) {
+  for (const name of new Set([...things.titles, FINALE_TITLE])) {
     expect(titleKnown(name), `${name} has no tier (title-tier.ts)`).toBe(true);
     expect(
       await one<boolean>(
@@ -501,6 +519,85 @@ it("pays a title or an item once, and saves nothing when one is missing", async 
     "select public.arena_me() as v",
   );
   expect(me.ownedTitles.map((t) => t.name)).toContain("Story Test Title");
+});
+
+it("gives the finale's prizes: worn pieces, the title and a pet's look", async () => {
+  const last = {
+    ...won(cy, "c1-t2"),
+    firstClear: {
+      ...won(cy, "c1-t2").firstClear,
+      titles: [FINALE_TITLE],
+      items: [FINALE_AURA.id, FINALE_ENTRANCE.id, FIRST_NOTE.id],
+    },
+  };
+  expect((await record(last)).paid[0]).toMatchObject({
+    ref: "stage:c1-t2",
+    items: last.firstClear.items,
+  });
+  expect((await record(last)).paid).toEqual([]);
+  await db.exec("reset role");
+  const has = async (table: string, column: string) =>
+    (
+      await db.query<{ v: string }>(
+        `select ${column} as v from public.${table} where player_id=$1 order by 1`,
+        [cy],
+      )
+    ).rows.map((r) => r.v);
+  expect(await has("arena_owned_items", "item_id")).toEqual(
+    [FINALE_AURA.id, FINALE_ENTRANCE.id].sort(),
+  );
+  // The Sproutling's look goes with the pets' looks, not the worn pieces.
+  expect(await has("arena_pet_skins_owned", "skin_id")).toEqual([
+    FIRST_NOTE.id,
+  ]);
+});
+
+it("lets only those who finished the story wear its prizes, and sells them to nobody", async () => {
+  const title = await one<string>(
+    "select id as v from public.arena_titles where name=$1",
+    [FINALE_TITLE],
+  );
+  /** Every way to put a prize on, as the player's own app asks for it. */
+  const wear: [what: string, sql: string, args: string[]][] = [
+    ...[FINALE_AURA, FINALE_ENTRANCE].map((i): [string, string, string[]] => [
+      i.id,
+      "select public.arena_equip_raid_slot($1,$2)",
+      [i.slot, i.id],
+    ]),
+    [
+      FIRST_NOTE.id,
+      "select public.arena_pet_choose($1,$2)",
+      [FIRST_NOTE.species, FIRST_NOTE.id],
+    ],
+    [FINALE_TITLE, "select public.arena_equip_title($1::uuid)", [title]],
+  ];
+  for (const id of [bo, cy]) {
+    await as(id);
+    await db.query("select public.arena_pet_try($1)", [FIRST_NOTE.species]);
+  }
+  // Bo hasn't finished the story, and has coins enough for anything.
+  await db.exec("reset role");
+  await db.query("select public.arena_grant($1,100000,'test','test',$2)", [
+    bo,
+    "2026-12-23",
+  ]);
+  await as(bo);
+  for (const [what, sql, args] of wear)
+    await expect(db.query(sql, args), what).rejects.toThrow(
+      /not earned|don't own|do not own/,
+    );
+  for (const item of [FINALE_AURA, FINALE_ENTRANCE])
+    await expect(
+      db.query("select public.arena_buy_item($1)", [item.id]),
+      item.id,
+    ).rejects.toThrow(/not for sale/);
+  await expect(
+    db.query("select public.arena_pet_buy_skin($1)", [FIRST_NOTE.id]),
+  ).rejects.toThrow(/not for sale/);
+  // Cy has (the test above).
+  await as(cy);
+  for (const [, sql, args] of wear) await db.query(sql, args);
+  await db.exec("reset role");
 });
 
 it("shows each player only their own progress", async () => {

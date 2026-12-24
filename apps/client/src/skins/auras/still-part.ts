@@ -13,9 +13,12 @@ import {
  * match an aura is drawn anew every frame for every fighter, and the shape of
  * a doughnut or a dial is the same each time.
  */
+/** What a color becomes: a part that lights up keeps its shape. */
+export type Tint = (color: number) => number;
+const AS_IT_IS: Tint = (color) => color;
 interface Run {
-  /** Sets its color, or its blend. */
-  paint: (g: G) => void;
+  /** Sets its color as `tint` has it, or its blend. */
+  paint: (g: G, tint: Tint) => void;
   /** Six numbers a triangle, round the middle of the floor. */
   corners: number[];
 }
@@ -31,7 +34,7 @@ function tape() {
   const g: object = {
     ...TRIANGLES,
     fillStyle: (color: number, alpha = 1) =>
-      start((to) => to.fillStyle(color, alpha)),
+      start((to, tint) => to.fillStyle(tint(color), alpha)),
     fillGradientStyle: (...tones: Parameters<G["fillGradientStyle"]>) =>
       start((to) => to.fillGradientStyle(...tones)),
     fillTriangle(...corners: number[]) {
@@ -52,15 +55,26 @@ function tape() {
   return { g: g as unknown as G, runs };
 }
 
+/** `g`, with every plain color on it changed. */
+function tinted(g: G, tint: Tint): G {
+  const own = Object.create(g) as G;
+  own.fillStyle = (color, alpha) => {
+    g.fillStyle(tint(color), alpha);
+    return own;
+  };
+  return own;
+}
+
 /** Draws a part onto `g`. */
 type Part = (g: G, s: AuraStage) => void;
+type StillPart = (g: G, s: AuraStage, tint?: Tint) => void;
 
 /**
  * A part that stays the same: `draw` may read nothing of the stage but how
  * flat its floor is (`flat`). Make it once, beside the drawing, not in a
- * frame.
+ * frame. Only its colors may change with time, through `tint`.
  */
-export function still(draw: Part): Part {
+export function still(draw: Part): StillPart {
   /** By floor: a match's, the Plaza's and the menus'. */
   const kept = new Map<number, Run[]>();
   const runsOn = (s: AuraStage) => {
@@ -72,15 +86,15 @@ export function still(draw: Part): Part {
     }
     return runs;
   };
-  return (g, s) => {
+  return (g, s, tint) => {
     // A menu's canvas draws one or two auras, as whole shapes.
     if (!drawsTriangles(g)) {
-      draw(g, s);
+      draw(tint ? tinted(g, tint) : g, s);
       return;
     }
     const { x, y } = s;
     for (const { paint, corners: c } of runsOn(s)) {
-      paint(g);
+      paint(g, tint ?? AS_IT_IS);
       for (let i = 0; i < c.length; i += 6)
         g.fillTriangle(
           x + c[i],

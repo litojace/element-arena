@@ -16,11 +16,11 @@ import type {
   StoryChapter,
   StoryReward,
 } from "../../../../../packages/shared/src/story/types";
-import { cosmeticPicture } from "../../cosmetic-picture";
 import { titleName } from "../../cosmetic-names";
 import { t } from "../../i18n";
 import { itemFacts, type ItemPreview } from "../../item-preview";
 import { titleColorOf } from "../../title-colors";
+import { itemPicture } from "../../shop-ui";
 import { titleTag } from "../../title-tag";
 import { esc, price, shardPrice } from "../../ui/components";
 import { stageLabel } from "../stage-label";
@@ -39,7 +39,7 @@ export function rewardBits(reward: StoryReward) {
       `<button type="button" class="wm-prize is-title" data-wm-title="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: titleName(id) }))}">${titleTag(id, titleColorOf(id), { still: true, wrap: true })}</button>`,
   );
   const items = (reward.items ?? []).map(({ id }) => {
-    const picture = cosmeticPicture(id);
+    const picture = itemPicture(id, "story-prize");
     return picture
       ? `<button type="button" class="wm-prize is-item" data-wm-item="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: itemFacts(id).name }))}">${picture}</button>`
       : "";

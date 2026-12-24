@@ -27,7 +27,7 @@ import {
   CLEAR_STAR,
   starCount,
 } from "../../../../packages/shared/src/story/star-goals";
-import { cosmeticPicture } from "../cosmetic-picture";
+import { itemPicture } from "../shop-ui";
 import { chestArt } from "./chest-art";
 import { animateChestReveal, chestRevealStart } from "./chest-reveal";
 import { t } from "../i18n";
@@ -174,7 +174,7 @@ function payParts(p: StoryPayout) {
         `<span class="story-pay-title">${titleTag(name, titleColorOf(name))}</span>`,
     ),
     p.items.length
-      ? `<span class="story-pay-items">${p.items.map((id) => cosmeticPicture(id)).join("")}</span>`
+      ? `<span class="story-pay-items">${p.items.map((id) => itemPicture(id, "story-paid")).join("")}</span>`
       : "",
   ].filter(Boolean);
 }

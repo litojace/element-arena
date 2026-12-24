@@ -80,6 +80,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails                          |
 | Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                             |
 | Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool                  |
+| Octave (`octave-entrance`)                       | entrance | eight stumps rise like stairs, a seed hops up them and sprouts into a note    |
 | Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light                      |
 | Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                            |
 | Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps                   |

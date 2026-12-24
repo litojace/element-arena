@@ -925,6 +925,12 @@
   width: 34px;
   height: 34px;
 }
+/* A pet fills its button more than an effect does: its picture has its own
+   room round it (a pet skin won in the story). */
+:root[data-ui="poster"] .wm-prize .item-pet {
+  width: 44px;
+  height: 44px;
+}
 /* A frame reaches past its portrait: its ring 20% round it, its crest 29%
    above (collection-frames.css). Drawn smaller and set 1 px low, so the
    crest's tips and the ring keep about 3 px clear of the button's edge
