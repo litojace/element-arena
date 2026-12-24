@@ -218,7 +218,7 @@ const CAR = 0.94;
 /** From one wagon's middle to the next's. */
 const APART = 0.58;
 /** How near the camera a wagon is once it has come out of the arch. */
-const OUT = 0.12;
+const OUT = 0.05;
 
 const railway = still((g, s) => {
   const { r, gauge, sleepers } = RAIL,
@@ -300,13 +300,10 @@ const archway = still((g, s) => {
     block(p - side * 1.2, q + side * 1.3, -1.3, spring, INDIGO.ink);
     block(p, q, 0, spring, INDIGO.base);
     block(p, q, 0, 2, PLATINUM.shade);
-    // The wall over it, up to the cornice.
-    shape(
-      g,
-      [at(q + side * 1.3, spring), at(p, spring), at(q + side * 1.3, top)],
-      INDIGO.ink,
-    );
-    shape(g, [at(q, spring), at(p, spring), at(q, top)], INDIGO.base);
+    // The wall beside the arch, whole up to the cornice: no floor shows
+    // where it meets the wall over it.
+    block(p, q + side * 1.3, spring, top, INDIGO.ink);
+    block(p, q, spring, top, INDIGO.base);
   }
   strip(
     g,
