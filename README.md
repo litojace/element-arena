@@ -68,3 +68,7 @@ and first answers, 844x390 at double size, 30 fps, one gain over all.
 changed/: the pages changed since strips/, 844x390, in reading order.
 strips/ and pages-<language>/ are older than this film. The chapter has 69
 pages now: "home" on the bridge became two, "home" and "sit-still".
+
+Round of 24 Dec, 03:30 UTC (c4f3ef751f): pages-<language>/ hold all 69 pages in
+six languages at 667x375, English and Vietnamese at 844x390 too, in reading
+order. They replace every older page here.
