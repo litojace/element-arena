@@ -1,0 +1,228 @@
+import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { smoothstep } from "../../animation/fade-curves";
+import { easeOut, hash, mix, pop, span } from "../fx-timing";
+import { faded } from "../signature/pens";
+import {
+  curveAt,
+  softPool,
+  solidShape,
+  stageAt,
+  TAU,
+  type G,
+  type Pt,
+  type Stage,
+} from "../signature/shapes";
+import type { DrawnVictory } from "../signature/victory";
+
+/**
+ * Nova Vanguard's victory: armour plates of light fly in and lock together
+ * behind the hero into a winged crest, and its star core comes on.
+ *
+ * Seconds: the plates lock from the middle out by 0.7, the core lights at
+ * 0.75 and its light runs out along the wings to 1.15; it fades from 1.6.
+ */
+const LENGTH = 2;
+const STEEL = { ink: 0x14203c, lit: 0xf4f9ff, base: 0xb9c9e4, shade: 0x6f86b4 };
+const LIGHT = { base: 0x35c8ff, lit: 0xd6f6ff };
+const GOLD = { ink: 0x6a3606, base: 0xffc23a, lit: 0xfff0a4, shade: 0xd98a1c };
+
+/** The right wing's plates from the core out: inner edge, and tip. */
+const BLADES: { root: [Pt, Pt]; tip: [Pt, Pt] }[] = [
+  {
+    root: [
+      { x: 12, y: -96 },
+      { x: 14, y: -84 },
+    ],
+    tip: [
+      { x: 84, y: -110 },
+      { x: 72, y: -92 },
+    ],
+  },
+  {
+    root: [
+      { x: 15, y: -82 },
+      { x: 18, y: -70 },
+    ],
+    tip: [
+      { x: 88, y: -88 },
+      { x: 74, y: -72 },
+    ],
+  },
+  {
+    root: [
+      { x: 18, y: -68 },
+      { x: 20, y: -56 },
+    ],
+    tip: [
+      { x: 80, y: -66 },
+      { x: 65, y: -52 },
+    ],
+  },
+  {
+    root: [
+      { x: 19, y: -54 },
+      { x: 19, y: -43 },
+    ],
+    tip: [
+      { x: 66, y: -45 },
+      { x: 52, y: -34 },
+    ],
+  },
+  {
+    root: [
+      { x: 18, y: -41 },
+      { x: 15, y: -31 },
+    ],
+    tip: [
+      { x: 50, y: -27 },
+      { x: 38, y: -18 },
+    ],
+  },
+];
+
+function blade(
+  g: G,
+  s: Stage,
+  way: number,
+  i: number,
+  t: number,
+  plain: boolean,
+) {
+  const k = pop(span(t, 0.08 + i * 0.09, 0.36 + i * 0.09));
+  if (k <= 0) return;
+  const { root, tip } = BLADES[i],
+    off = { x: (1 - k) * 34, y: (1 - k) * (i - 1) * 14 },
+    at = (p: Pt) => s.at({ x: way * (p.x + off.x), y: p.y + off.y }),
+    on = (u: number, v: number): Pt => {
+      const a = {
+          x: mix(root[0].x, tip[0].x, u),
+          y: mix(root[0].y, tip[0].y, u),
+        },
+        b = { x: mix(root[1].x, tip[1].x, u), y: mix(root[1].y, tip[1].y, u) };
+      return at({ x: mix(a.x, b.x, v), y: mix(a.y, b.y, v) });
+    },
+    pen = faded(g, Math.min(1, k * 1.6));
+  // Hard light round the plate, then the plate: three facets of steel.
+  pen
+    .lineStyle(6 * s.u, LIGHT.base, 0.22)
+    .strokePoints([on(0, 0), on(1, 0), on(1, 1), on(0, 1)], true, true);
+  solidShape(
+    pen,
+    [on(0, 0), on(1, 0), on(0.93, 0.55), on(1, 1), on(0, 1)],
+    STEEL.base,
+    STEEL.ink,
+    1.6 * s.u,
+  );
+  pen
+    .fillStyle(STEEL.lit)
+    .fillPoints([on(0, 0), on(1, 0), on(0.95, 0.34), on(0, 0.4)], true);
+  pen
+    .fillStyle(STEEL.shade)
+    .fillPoints([on(0, 0.72), on(0.94, 0.68), on(1, 1), on(0, 1)], true);
+  // A seam of energy down its length, filling from the core.
+  const run = span(t, 0.75 + i * 0.03, 1.1 + i * 0.03),
+    seam = (to: number) => [on(0.06, 0.55), on(mix(0.06, 0.86, to), 0.5)];
+  pen.lineStyle(3 * s.u, STEEL.ink).strokePoints(seam(1));
+  if (run > 0) pen.lineStyle(2 * s.u, LIGHT.lit).strokePoints(seam(run));
+  if (plain) return;
+  // Rivets at the root, a cut across near the tip.
+  pen
+    .lineStyle(1 * s.u, STEEL.ink, 0.7)
+    .strokePoints([on(0.72, 0), on(0.66, 1)]);
+  for (const v of [0.2, 0.85]) {
+    const p = on(0.12, v);
+    pen.fillStyle(STEEL.ink).fillEllipse(p.x, p.y, 2.4 * s.u, 2.4 * s.u, 8);
+  }
+  const gleam = span(t, 1 + i * 0.04, 1.3 + i * 0.04);
+  if (gleam > 0 && gleam < 1)
+    pen
+      .fillStyle(0xffffff, 0.8 * Math.sin(Math.PI * gleam))
+      .fillPoints(
+        [
+          on(gleam, 0),
+          on(Math.min(1, gleam + 0.1), 0),
+          on(Math.min(1, gleam + 0.04), 0.7),
+          on(Math.max(0, gleam - 0.06), 0.7),
+        ],
+        true,
+      );
+}
+/** The core: a gold star on a six-sided shield. */
+function core(g: G, s: Stage, t: number) {
+  const k = pop(span(t, 0, 0.28));
+  if (k <= 0) return;
+  const c = { x: 0, y: -92 },
+    ring = (r: number, n: number, turn = 0, dent = 1): Pt[] =>
+      Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * TAU - Math.PI / 2 + turn,
+          d = r * k * (i % 2 ? dent : 1);
+        return s.at({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d });
+      }),
+    on = smoothstep(0.68, 0.8, t),
+    o = s.at(c);
+  g.fillStyle(LIGHT.base, 0.2 * on);
+  for (const r of [34, 28])
+    g.fillEllipse(o.x, o.y, r * 2 * s.u, Math.min(23, r) * 2 * s.u, 28);
+  solidShape(g, ring(21, 6), STEEL.base, STEEL.ink, 1.8 * s.u);
+  g.fillStyle(STEEL.ink).fillPoints(ring(16.5, 6), true);
+  g.fillStyle(LIGHT.base, 0.25 + 0.6 * on).fillPoints(ring(15, 6), true);
+  const star = ring(14, 10, 0, 0.45);
+  solidShape(g, star, GOLD.base, GOLD.ink, 1.3 * s.u);
+  star.forEach((p, i) => {
+    const q = star[(i + 1) % 10];
+    g.fillStyle(i % 2 ? GOLD.lit : GOLD.shade).fillTriangle(
+      o.x,
+      o.y,
+      p.x,
+      p.y,
+      q.x,
+      q.y,
+    );
+  });
+}
+/** Small six-sided plates spin in from round about before they lock. */
+function chips(g: G, s: Stage, t: number) {
+  for (let i = 0; i < 12; i++) {
+    const k = span(t, 0.02 + 0.3 * hash(i), 0.34 + 0.4 * hash(i));
+    if (k <= 0 || k >= 1) continue;
+    const way = i % 2 ? 1 : -1,
+      p = curveAt(
+        [
+          { x: way * 88, y: -10 - 60 * hash(i + 3) },
+          { x: way * 66, y: -84 },
+          { x: way * 24, y: -76 },
+        ],
+        easeOut(k),
+      ),
+      o = s.at(p),
+      r = (3.4 + 2 * hash(i + 5)) * s.u;
+    g.fillStyle(LIGHT.lit, Math.sin(Math.PI * k)).fillPoints(
+      Array.from({ length: 6 }, (_, j) => ({
+        x: o.x + Math.cos((j / 6) * TAU + k * 4) * r,
+        y: o.y + Math.sin((j / 6) * TAU + k * 4) * r * 0.8,
+      })),
+      true,
+    );
+  }
+}
+export const HERO_CREST: DrawnVictory = {
+  length: LENGTH,
+  still: 1.2,
+  reach: { w: 190, h: 116, feet: 8 },
+  draw(under, x, y, sc, t, flat = WORLD_ART.groundY, plain = false) {
+    const s = stageAt(x, y, sc),
+      g = faded(under, 1 - smoothstep(1.6, LENGTH, t));
+    softPool(
+      g,
+      s,
+      { x: 0, y: 0, w: 130, flat },
+      LIGHT.base,
+      0.4 * smoothstep(0.65, 0.95, t),
+      plain ? 4 : 8,
+    );
+    if (!plain) chips(g, s, t);
+    for (let i = BLADES.length - 1; i >= 0; i--)
+      for (const way of [-1, 1]) blade(g, s, way, i, t, plain);
+    core(g, s, t);
+  },
+};

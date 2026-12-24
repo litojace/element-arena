@@ -1,3 +1,4 @@
+import { collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
 import { faded, easeOutBack, lanternAt, drumSun } from "../legend-shapes";
 
@@ -51,40 +52,5 @@ export const HON_VIET: LegendMoments = {
       drumSun(f.under, f.x, f.ground, r * 0.45, 0xffd84a, a, 0.32);
     },
   },
-  win: {
-    ms: WIN_MS,
-    draw: (f, k) => {
-      const { ctx } = f;
-      const s = ctx.sc * 1.35;
-      for (let i = 0; i < 3; i++) {
-        const u = Math.max(0, Math.min(1, (k - i * 0.15) / 0.7));
-        if (u <= 0) continue;
-        const a = u < 0.15 ? u / 0.15 : u > 0.85 ? (1 - u) / 0.15 : 1;
-        const x = f.x + (i - 1) * 22 * s + Math.sin(u * 6 + i) * 3 * s;
-        // They fade out under the winner's health bar.
-        const y = f.body - u * u * 58 * s;
-        const g = faded(f.under, a);
-        lanternAt(g, x, y, 0.9 * s, i === 1 ? 0xffb347 : 0xe8322a, 0xffd27a);
-      }
-      if (
-        k - (ctx.dt * 1000) / WIN_MS < 0.3 &&
-        ctx.chance(ctx.ambient ? 12 : 5, ctx.dt)
-      )
-        ctx.emit({
-          x: f.x + (Math.random() - 0.5) * 50 * s,
-          y: f.headY - 20 * s,
-          vx: (Math.random() - 0.5) * 20,
-          vy: 20,
-          life: 1.3,
-          size: 2 * ctx.sc,
-          color: Math.random() < 0.5 ? 0xffd84a : 0xff7a8a,
-          shape: "leaf",
-          spin: 6,
-          behind: true,
-          drag: 1,
-          fadeIn: 0.1,
-          sway: 3,
-        });
-    },
-  },
+  win: collectionScene("hon-viet"),
 };

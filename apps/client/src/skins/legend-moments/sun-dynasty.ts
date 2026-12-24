@@ -1,3 +1,4 @@
+import { collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
 import {
   TAU,
@@ -73,53 +74,5 @@ export const SUN_DYNASTY: LegendMoments = {
         .strokeEllipse(f.x, f.ground, r * 1.2, r * 1.2 * flat);
     },
   },
-  win: {
-    ms: 1900,
-    draw: (f, k) => {
-      const { ctx } = f;
-      const s = ctx.sc * 1.35;
-      const a = k < 0.8 ? Math.min(1, k / 0.1) : (1 - k) / 0.2;
-      const g = faded(f.under, a);
-      const rise = easeOutBack(Math.min(1, k / 0.4));
-      const x = f.x,
-        y = f.body - rise * (f.body - (f.headY - 18 * s));
-      // The rays fan out round it.
-      const n = ctx.ambient ? 12 : 8,
-        reach = (14 + 14 * Math.min(1, k / 0.5)) * s;
-      g.fillStyle(0xffd84a, 0.5);
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * TAU + k * 0.6;
-        g.fillTriangle(
-          x + Math.cos(ang - 0.1) * 10 * s,
-          y + Math.sin(ang - 0.1) * 10 * s,
-          x + Math.cos(ang + 0.1) * 10 * s,
-          y + Math.sin(ang + 0.1) * 10 * s,
-          x + Math.cos(ang) * reach,
-          y + Math.sin(ang) * reach,
-        );
-      }
-      // Gold falcon wings unfold either side.
-      const open = Math.min(1, Math.max(0, (k - 0.25) / 0.35));
-      for (const side of [-1, 1]) {
-        g.fillStyle(SUN_GOLD, 1).fillTriangle(
-          x + side * 9 * s,
-          y - 2 * s,
-          x + side * (10 + 30 * open) * s,
-          y - (4 + 8 * open) * s,
-          x + side * (10 + 22 * open) * s,
-          y + 5 * s,
-        );
-        g.fillStyle(SUN_LAPIS, 1).fillTriangle(
-          x + side * 9 * s,
-          y + 2 * s,
-          x + side * (10 + 18 * open) * s,
-          y - 2 * open * s,
-          x + side * (10 + 12 * open) * s,
-          y + 7 * s,
-        );
-      }
-      g.fillStyle(0xff8a1f, 1).fillCircle(x, y, 10 * s);
-      g.fillStyle(0xfff3a8, 0.9).fillCircle(x - 3 * s, y - 3 * s, 3 * s);
-    },
-  },
+  win: collectionScene("sun-dynasty"),
 };
