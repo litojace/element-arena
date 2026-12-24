@@ -1,8 +1,8 @@
 # 1.1: bước 7 đến 20
 
-**Đang mở: bước 7, 8, 9, 11, 12, 13** (ảnh, chữ, chỉ lưu nháp). Bấm **Save** không gửi gì cho Apple.
+**Build 583 đã thử đạt trên iPad (24/12). Đang mở: bước 7 đến 16.** Chưa bước nào trong số này gửi gì cho Apple. ĐỪNG bấm **Submit for Review**.
 
-**Đang đóng: bước 10 và bước 14 đến 20.** Chờ build 583 thử đạt trên iPad và LEAD nói "được".
+**Đang đóng: bước 17 đến 20.** Chờ LEAD xác nhận bước 16 thấy đủ hai mục.
 
 **Chữ đã đổi tối 23/12:** What's New (bước 9) và ghi chú Apple (bước 11). Nếu trang 1.1 đang lưu nháp chữ cũ, xóa đi rồi dán lại từ hai file mới.
 
@@ -24,7 +24,7 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 
 **Bước 9.** Ô **What's New in This Version**: xóa chữ cũ nếu có, dán nguyên file `whats-new-1.1.txt`.
 
-**Bước 10. (ĐANG ĐÓNG)** Chỉ làm khi build mới (số ở đầu trang) đã hiện trong TestFlight và đã thử đạt trên iPad. Mục **Build** → **(+)** → chọn đúng số đó → **Done** → **Save**.
+**Bước 10.** Mục **Build** → **(+)** → chọn đúng build **583** (commit `6d6a51f`), không chọn số nào khác → **Done** → **Save**.
 
 **Bước 11.** Mục **App Review Information**:
 - Bật **Sign-in required**, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder).
@@ -34,7 +34,7 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 
 **Bước 13.** Bấm **Save** (góc trên bên phải).
 
-## Gộp 1.1 và gói Founder (ĐANG ĐÓNG)
+## Gộp 1.1 và gói Founder (chưa gửi)
 
 **Bước 14.** Trang 1.1 → **Add for Review** → **Create New Submission**.
 
@@ -48,7 +48,7 @@ Xem luôn bốn chỗ này, session không xem được:
 - Render → game server → **Environment**: có đủ TÊN `FOUNDER_PACK_ENABLED`, `APPLE_APP_BUNDLE_ID`, `APPLE_APP_APPLE_ID`, `APPLE_ROOT_CAS`, `SUPABASE_SERVICE_ROLE_KEY`. Đừng gửi giá trị cho ai.
 - **Small Business Program** (phí 15% thay vì 30%): đã nộp đơn chưa? Nên nộp trước khi gói bán thật.
 
-## Bật gói, thử, gửi (ĐANG ĐÓNG; làm liền trong một buổi)
+## Bật gói, thử, gửi (ĐANG ĐÓNG tới khi LEAD xác nhận bước 16 đủ hai mục; làm liền trong một buổi)
 
 **Bước 17. BẬT GÓI FOUNDER.** Chỉ làm khi bước 16 đủ hai mục, và build mới đã thử đạt trên TestFlight.
 Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` → lưu → chờ deploy xong.

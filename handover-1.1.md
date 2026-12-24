@@ -1,21 +1,21 @@
 # Bàn giao 1.1 cho owner
 
-**BUILD XONG, xanh lúc 9:39 PM PT ngày 23/12** (commit `6d6a51f`). Không cần bấm Start Build nữa.
+**BUILD 583 ĐÃ THỬ ĐẠT TRÊN IPAD** (24/12, giờ PT).
 
-Việc kế tiếp: mở **TestFlight** trên iPad, chờ bản **1.1** mới hiện ra, cài đè, rồi thử theo danh sách "Thử trên TestFlight" ở dưới. Giữ một máy ở bản 1.0 (bước 5).
+Việc kế tiếp: bước 7 đến 16 trong `steps-7-20.md`. ĐỪNG bấm **Submit for Review**. Vẫn giữ một máy ở bản 1.0 cho bước 18.
 
 - Commit đầy đủ: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
 - Số build mới: **583**, commit phải là **`6d6a51f`**. Mở trang build 583 trong Xcode Cloud, xem đúng commit đó chưa, rồi nhắn LEAD. Khác thì dừng.
 
 **Đừng bao giờ gắn build 578, 579, 580, 581 hoặc 582 vào trang 1.1.**
 
-Các bước trên trang App Store nằm ở `steps-7-20.md`. Bước 7, 8, 9, 11, 12, 13 làm được ngay (chỉ lưu nháp). Bước 10 và 14 đến 20 chờ thử đạt và LEAD nói "được".
+Các bước trên trang App Store nằm ở `steps-7-20.md`. Bước 7 đến 16 đang mở. Bước 17 đến 20 chờ LEAD xác nhận bước 16 thấy đủ hai mục.
 
 **Không có trong 1.1:** 18 chiêu cuối mới và 72 chiêu vẽ lại, để cho 2.0.
 
 ## A. Build
 
-Bước 1 đến 4 đã xong. Giờ làm bước 5 và 6.
+Bước 1 đến 6 đã xong trên iPad. Phần iPhone làm ở bước 18, hoặc ngay nếu có máy thứ ba còn bản 1.0.
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. (Đã xong, đừng bấm lại) **Start Build** → chọn nhánh `release/ios-1.1`. (2)
