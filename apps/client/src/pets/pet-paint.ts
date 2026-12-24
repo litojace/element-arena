@@ -9,6 +9,7 @@ import {
   PET_SKIN_BY_ID,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
+import { finishDrawing } from "../finish-drawing";
 import {
   PET_VIEWS,
   petLayers,
@@ -277,6 +278,8 @@ async function paintView(
         h: box.h / res,
       });
     });
+    // A part nobody shows would keep the whole sheet (finish-drawing.ts).
+    finishDrawing(out.map((p) => p.image));
     sheet.width = sheet.height = 0;
     return true;
   } catch {
