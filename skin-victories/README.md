@@ -15,3 +15,14 @@ winner's own name and health bar. The same on both branches.
 | Sky Pirates, Hua Yun | none | none |
 
 The higher numbers are the champions that float. Picture: `behind-the-bar.webp`, Voltkit, 1.00 s in.
+
+## Redrawn (`claude/skin-victories`, 34ed420df)
+
+Measured the same way, all 18 champions: nothing of the three is behind the bar any more (0%), nor
+of Hồn Việt's last lantern. Nova Vanguard (3 to 7%), Sun Dynasty and Arirang (0 to 2%) are as they were.
+
+- `before-after.mp4`, `before-after.webp`: main over the branch, in a match, Classic, High. The third
+  winner is drawn in the lighter version, as the game does for some others in a fight.
+- `moments.webp`: 0.2, 0.43, 0.7, 1.0 and 1.7 s.
+- `low-still-dark.webp`: Low, Reduce motion, and Neon Rooftop.
+- `paper-flags-zoom.webp`: the full version of the paper flags, enlarged.
