@@ -271,6 +271,43 @@ for (const lang of ["en", "vi", "es"] as const)
       }
     });
 
+test("a turn to a page that opens on part of its width fades the page beside it", async ({
+  browser,
+}) => {
+  const { context, page, errors } = await openComic(
+    browser,
+    "ch1.oneNight",
+    "en",
+    { ...PHONE, phone: true },
+  );
+  try {
+    const comic = page.locator(".story-comic");
+    const tapPage = () => page.locator(".sc-pages").click();
+    const left = page.locator('.sc-page[data-page="everybody"] .sc-panel');
+    // A whole page over a whole page: the one left stays till it is covered.
+    for (let turns = 0; turns < 3; turns++) await stepOnce(page, tapPage);
+    await expect(comic).toHaveAttribute("data-page", "everybody");
+    await expect(comic).not.toHaveClass(/is-part-shown/);
+    // The next page's first panel is half of it: beside it the page it left
+    // would stand whole, then go in one frame (seen in its clip, 23 Dec).
+    await stepOnce(page, tapPage);
+    await expect(comic).toHaveAttribute("data-page", "all-day-long");
+    await expect(comic).toHaveClass(/is-part-shown/);
+    expect(
+      await left.evaluate((e) => getComputedStyle(e).transitionProperty),
+    ).toBe("opacity, visibility");
+    await expect(left).toHaveCSS("opacity", "0");
+    // Its second half fills the page, and the page left stays away.
+    await stepOnce(page, tapPage);
+    await expect(shownPanels(page)).toHaveCount(2);
+    await expect(comic).not.toHaveClass(/is-part-shown/);
+    await expect(left).toBeHidden();
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce motion holds stills", async ({
   browser,
 }) => {

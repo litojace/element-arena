@@ -247,6 +247,8 @@ function showComic(
           panel.classList.toggle("is-shown", p < state.shown);
         });
     });
+    // The page left shows beside a panel narrower than it: it fades there.
+    layer.classList.toggle("is-part-shown", state.shown < page.panels.length);
     back.disabled = !canStepBack(state);
     const asking = showsReplies(comic, state);
     next.hidden = asking;
