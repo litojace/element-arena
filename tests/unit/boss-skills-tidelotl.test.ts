@@ -4,6 +4,10 @@ import {
   standsAt,
   swellOf,
 } from "../../apps/client/src/boss-skills/tidelotl/bubbles";
+import { drawTidelotlSkills } from "../../apps/client/src/boss-skills/tidelotl";
+import { Landings } from "../../apps/client/src/boss-skills/kit/landings";
+import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
+import { Vanished } from "../../apps/client/src/boss-skills/kit/vanished";
 import { drawSurfacing } from "../../apps/client/src/boss-skills/tidelotl/surface";
 import { noteTidelotl } from "../../apps/client/src/tidelotl-attack-fx";
 import { TIDEWYRM } from "../../packages/shared/src/raid";
@@ -137,4 +141,40 @@ it("swells its bubble over its face, and behind its head when it looks away", ()
     expect(depth).toBeLessThan(away.over - 0.0009);
   // And there they come from over its head, where they are seen.
   expect(away.lowest).toBeLessThanOrEqual(420);
+});
+
+/** The pictures put up as it comes up, a tenth of a second on. */
+function comesUp(strikes: boolean) {
+  const follow = {
+      landings: new Landings(),
+      moments: new Moments(),
+      vanished: new Vanished(),
+    },
+    // Not the casts it had before: they are kept a moment too.
+    frame = (time: number, submerged: boolean) =>
+      pictured(
+        false,
+        { boss: "tidewyrm", time, raid: { submerged } },
+        (stage) =>
+          drawTidelotlSkills(
+            stage,
+            follow,
+            strikes && !submerged
+              ? [cast("dive", { radius: 110, age: time - 10 })]
+              : [],
+            time,
+          ),
+      ).map((p) => p.frame.replace(/-\d+$/, ""));
+  frame(9.97, true);
+  frame(10, false);
+  frame(10.05, false);
+  return frame(10.1, false);
+}
+it("comes up through a round ring of water, its far side and its near one", () => {
+  expect(comesUp(false)).toEqual(["surge", "surge"]);
+});
+it("comes up through its column alone where its dive strikes", () => {
+  const seen = new Set(comesUp(true));
+  expect(seen).toContain("column");
+  expect(seen).not.toContain("surge");
 });

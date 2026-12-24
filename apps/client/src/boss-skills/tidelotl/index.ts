@@ -19,6 +19,7 @@ import {
 import { drawGeyser, GEYSER_LIFE, geyserWarning } from "./geyser";
 import { drawIsleGone, islesNow } from "./isle";
 import { drawMoment, MOMENT_LIFE } from "./moments";
+import { drawRise, roseInColumn, underNow } from "./rise";
 import { drawSurfacing, SURFACE_LIFE, surfaceWarning } from "./surface";
 import { drawSweep, SWEEP_LIFE, sweepWarning } from "./sweep";
 import { drawFlood, drawTide, FLOOD_LIFE, tideWarning } from "./tide";
@@ -74,6 +75,7 @@ const ATTACKS: Attacks = {
 const WENT: Record<string, typeof drawPop | undefined> = {
   whirl: drawStill,
   isle: drawIsleGone,
+  under: drawRise,
 };
 
 export function drawTidelotlSkills(
@@ -92,11 +94,12 @@ export function drawTidelotlSkills(
   drawBubbles(stage, now);
   for (const g of vanished.follow(
     stage.state,
-    [...now, ...islesNow(stage)],
+    [...now, ...islesNow(stage), ...underNow(stage)],
     clock,
     POP_LIFE,
   ))
-    play(stage, g, POP_LIFE, 0.2, WENT[g.kind] ?? drawPop);
+    if (g.kind !== "under" || !roseInColumn(landings, g))
+      play(stage, g, POP_LIFE, 0.2, WENT[g.kind] ?? drawPop);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
     // Still, its ring of water is at its height.
     playMoment(stage, m, MOMENT_LIFE, drawMoment, { beaten: 0.4 });

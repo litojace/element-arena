@@ -59,12 +59,12 @@ float map(vec3 p){
  float s=length(vec2(r-F-3.,(p.z-1.)*1.3))-(4.+8.*puff)*mix(.7,1.1,near)*(1.-.45*uT);
  s-=5.*bubbles(p)-1.5;
  if(s*.7<d){d=s*.7;gId=2.;}
- return max(max(d,-p.z),uSeed>0.?-p.y:p.y);}
+ return halved(max(d,-p.z),p);}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- if(id>1.5)return vec4(foam(n,p),1.-.35*smoothstep(.6,1.,uT));
+ if(id>1.5)return lapped(vec4(foam(n,p),1.-.35*smoothstep(.6,1.,uT)),p);
  float a=atan(p.y,p.x),h=high()*mix(.42,1.1,toward(a)),k=clamp(p.z/h,0.,1.);
  float streak=noise(vec3(cos(a)*11.,sin(a)*11.,p.z*.02-uT*5.))-.5;
  vec3 c=water(n,v,k*.85+.08,streak*1.5);
  c=mix(c,FOAM,smoothstep(.16,.24,streak)*.6*smoothstep(.1,.4,k)+smoothstep(.82,1.,k)*.55);
- return vec4(c,mix(1.,.86,k));}`,
+ return lapped(vec4(c,mix(1.,.86,k)),p);}`,
 };

@@ -6,6 +6,8 @@ import { flight, thrownRound, type Throw } from "../kit/thrown";
 import { dot, ring } from "../kit/round";
 
 export const FOAM = 0xf2ffff;
+/** Where the water meets its body, below its middle (px). */
+export const WATERLINE = 24;
 const DEEP = 0x0b4a63,
   PEARL = 0xffe9f4,
   SHEEN = 0xffb3d4;

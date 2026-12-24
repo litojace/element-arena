@@ -17,10 +17,12 @@ export function drawSurge(
   u: number,
   /** How far its foam runs (px). */
   reach: number,
+  /** How big it is next to the one it throws as it grows angrier. */
+  share = 1,
 ) {
   if (u <= 0 || u >= 1) return;
   const { x, y, seed } = from,
-    size = stage.low ? SIZE.low : SIZE.full,
+    size = share * (stage.low ? SIZE.low : SIZE.full),
     wall = u / WALL,
     n = SURGE_MOMENTS.length;
   if (wall < 1) {

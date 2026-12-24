@@ -4,7 +4,14 @@ import type { Moment, MomentKind } from "../kit/moments";
 import { clamp, easeOut, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { drawSurge } from "./surge";
-import { drawPearls, drops, foamRing, streaks, throwPearls } from "./water";
+import {
+  drawPearls,
+  drops,
+  foamRing,
+  streaks,
+  throwPearls,
+  WATERLINE,
+} from "./water";
 
 export const MOMENT_LIFE: Record<MomentKind, number> = {
   chapter: 1.8,
@@ -19,9 +26,6 @@ const shed = (stage: Stage, m: Moment, count: number, power: number) =>
     { ...m, y: m.y + WATERLINE },
     { count, power, round: 46, up: 34 },
   );
-/** Where the water meets its body, below its middle. */
-const WATERLINE = 24;
-
 /** The whole lagoon runs to it, stands for a beat, then rolls out. */
 function chapter(stage: Stage, m: Moment, y: number) {
   const held = 0.55,

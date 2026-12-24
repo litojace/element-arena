@@ -19,6 +19,20 @@ float bubbles(vec3 p){return smoothstep(0.,.55,cells(p*.085+uT*2.).x)*.65+smooth
 vec3 foam(vec3 n,vec3 p){float l=clamp(dot(n,LIGHT)*.45+.62,0.,1.)*mix(.55,1.08,bubbles(p));return mix(SEA*1.12,FOAM,smoothstep(.1,.72,l));}
 /** Which finger of a ring of \`n\` this turn is in, and how far from its middle. */
 vec2 finger(float a,float n){float k=a/TURN*n,i=floor(k);return vec2(mod(i,n),k-i-.5);}
+/**
+ * A splash's two halves overlap by this much: the far one melts away over it,
+ * and the near one starts behind it. The near one goes thin over a raider, and
+ * a far one that stopped dead at the middle showed a straight cut there.
+ */
+const float LAP=26.;
+bool nearHalf(){return uSeed>0.;}
+/** Keeps one half of the form \`d\`. */
+float halved(float d,vec3 p){return max(d,nearHalf()?-p.y-LAP:p.y);}
+/** A half's paint, melted where the other goes on. */
+vec4 lapped(vec4 c,vec3 p){
+ float into=clamp(1.+p.y/LAP,0.,1.),shows=nearHalf()?smoothstep(0.,.25,into):1.-smoothstep(0.,.92,into);
+ gLine=shows;
+ return shows<.02?vec4(0.,0.,0.,-1.):vec4(c.rgb,c.a*shows);}
 `;
 
 /** One life of a splash: the far half (seed < 0), then the near half. */
@@ -71,12 +85,12 @@ float map(vec3 p){
  float s=length(vec2(r-66.-20.*uT,(p.z-2.)*1.1))-(9.+13.*puff+7.*uT)*(1.-.3*uT);
  s-=7.*bubbles(p)-2.;
  if(s*.7<d){d=s*.7;gId=2.;}
- return max(max(d,-p.z),uSeed>0.?-p.y:p.y);}
+ return halved(max(d,-p.z),p);}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- if(id>1.5)return vec4(foam(n,p),1.);
+ if(id>1.5)return lapped(vec4(foam(n,p),1.),p);
  float a=atan(p.y,p.x)+3.14159,k=clamp(p.z/H(),0.,1.);
  float streak=noise(vec3(cos(a)*9.,sin(a)*9.,p.z*.013-uT*5.))-.5;
  vec3 c=water(n,v,k*.9,streak*1.6);
  c=mix(c,FOAM,smoothstep(.15,.23,streak)*.6+smoothstep(.8,1.,k)*.35);
- return vec4(c,mix(1.,.84,k));}`,
+ return lapped(vec4(c,mix(1.,.84,k)),p);}`,
 };
