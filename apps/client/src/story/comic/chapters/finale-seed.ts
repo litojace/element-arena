@@ -553,7 +553,7 @@ export const FINALE_SEED: Comic = {
               lean: 10,
               leans: LEANS_IN,
               legs: [{ at: 5100, ms: 420, to: { up: 0 }, leap: 7 }],
-              spot: { x: 10, bottom: HALL_ROW.near, height: 38 },
+              spot: { x: 13, bottom: HALL_ROW.near, height: 38 },
             },
             {
               who: "wombolder",
