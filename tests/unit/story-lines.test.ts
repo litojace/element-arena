@@ -8,7 +8,6 @@ import { join } from "node:path";
 import {
   recentStoryLine,
   resetStoryLines,
-  STORY_LINE_SECONDS,
   storyLine,
 } from "../../apps/client/src/story/story-lines";
 import { localizeStoryNames } from "../../apps/client/src/story/story-names";
@@ -17,6 +16,7 @@ import { LOCALES } from "../../apps/client/src/i18n/all";
 import {
   STORY_LINES,
   STORY_LINES_BY_CHAPTER,
+  STORY_LINE_SECONDS,
 } from "../../packages/shared/src/story/lines";
 import {
   STORY_ALLY_TITLE,
@@ -80,6 +80,10 @@ describe("the story's lines", () => {
     );
     // A raid's own message is never held there.
     expect(recentStoryLine("Wake the mountain", 30)).toBeUndefined();
+    // Said again after it, a line has its time again.
+    expect(recentStoryLine(STORY_LINES.terradonBlocks, 31)).toBe(
+      "Terradon: Mm. Entendido.",
+    );
   });
 });
 
@@ -121,5 +125,14 @@ describe("a story room's names", () => {
     localizeStoryNames(e);
     expect(e.players[1].title).toBe("Aliado");
     expect(e.players[2].name).toBe("Eco de Pangrove");
+  });
+
+  it("knows an Echo that fights as another champion", async () => {
+    await setLocale("vi");
+    const s = snapshot();
+    // Random fighters: the seat keeps its name, and plays someone else.
+    s.players[2].character = "mystowl";
+    localizeStoryNames(s);
+    expect(s.players[2].name).toBe("Echo Pangrove");
   });
 });

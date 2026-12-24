@@ -27,7 +27,7 @@ export function recorder() {
     maxY = -Infinity,
     line = 0,
     strongest = 0;
-  const points: [number, number][] = [];
+  const points: [number, number, number][] = [];
   // The current path's shapes, counted once it is filled (as drawn) or
   // stroked (half the line's width further out).
   let path: [number, number, number, number][] = [];
@@ -36,7 +36,7 @@ export function recorder() {
     strongest = Math.max(strongest, alpha);
     if (alpha > 0.02)
       for (const [x0, y0, x1, y1] of path)
-        points.push([(x0 + x1) / 2, (y0 + y1) / 2]);
+        points.push([(x0 + x1) / 2, (y0 + y1) / 2, alpha]);
     for (const [x0, y0, x1, y1] of path) {
       minX = Math.min(minX, x0 - pad);
       maxX = Math.max(maxX, x1 + pad);
@@ -68,6 +68,10 @@ export function recorder() {
         } else if (key === "ellipse") {
           const [x, y, rx, ry] = a;
           path.push([x - rx, y - ry, x + rx, y + ry]);
+        } else if (key === "fillRect") {
+          const [x, y, w, h] = a;
+          path = [[x, y, x + w, y + h]];
+          paint(0, target.fillStyle);
         } else if (key === "moveTo" || key === "lineTo") {
           const [x, y] = a;
           path.push([x, y, x, y]);
@@ -87,7 +91,8 @@ export function recorder() {
     ),
     calls,
     bounds: () => ({ minX, maxX, minY, maxY }),
-    /** Points of every shape that can be seen (an ellipse: its middle). */
+    /** Points of every shape that can be seen (an ellipse: its middle), and
+     * how strongly it was painted. */
     points: () => points,
     /** The strongest alpha anything was painted at. */
     strongest: () => strongest,
