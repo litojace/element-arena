@@ -196,6 +196,14 @@ export class StormTwinsArena extends RaidArena {
   }
   override damageLimit(p: Fighter) {
     if (!p.raidBoss) return super.damageLimit(p);
+    return Math.min(
+      this.chapterLimit(p),
+      // A story phase waits for both: each twin stops at its own line.
+      this.storyLimit(p, this.raid.maxHp / 2),
+    );
+  }
+  /** What a twin may lose in this chapter: neither falls before the last. */
+  private chapterLimit(p: Fighter) {
     if (this.raid.phase >= 3) return p.hp;
     const floor = this.raid.maxHp * (this.raid.phase === 1 ? 0.67 : 0.33);
     return Math.max(0, Math.min(p.hp - 1, this.bossHealth() - floor));

@@ -15,13 +15,14 @@ import { drawGoldmendFx } from "./goldmend-fx";
 import type { RingSink } from "./ring-bake";
 import { sealAcross, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import { voidMoments } from "./void-moments-fx";
+import { lerpColor } from "./fx-timing";
 
 /**
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
  * (Rare and up), a small animated detail (Epic and up) and the Mythicals'
  * Awakening effects. They are cosmetic only: nothing here touches hitboxes,
- * sizes or timing, and none of it draws when motion is reduced (the rig skips
- * its effects then).
+ * sizes or timing. With Reduce motion they are held at one moment
+ * (still-skin.ts).
  */
 export type FxShape =
   | "dot"
@@ -84,11 +85,6 @@ export function stepParticle(p: FxParticle & { age: number }, dt: number) {
   p.y += p.vy * dt;
   p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
 }
-const lerpColor = (a: number, b: number, k: number) => {
-  const ch = (c: number, s: number) => (c >> s) & 255;
-  const mix = (s: number) => Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * k);
-  return (mix(16) << 16) | (mix(8) << 8) | mix(0);
-};
 export interface FxContext {
   /** Exact animated joint position of final accessory art coordinates. */
   mount?: (
@@ -171,7 +167,18 @@ export interface FxContext {
    * fights, stages and the Plaza.
    */
   noGround?: boolean;
+  /** One moment is held (still-skin.ts): what sweeps past the face rests off
+   *  it. */
+  held?: boolean;
 }
+
+/**
+ * The scan line, rig units: half its width at the middle of its sweep and
+ * how much narrower it is at the ends; and how far below the neck a still
+ * fighter wears it, across the chest. The sweep goes from the head's top to
+ * the chin, so held at any moment it would cross the face.
+ */
+const SCAN = { mid: 18, taper: 8, chest: 10 };
 
 const TRAIL_SHAPE: Record<Trail, FxShape> = {
   snow: "flake",
@@ -245,6 +252,24 @@ export function sparkle(
     .fillTriangle(x - s * 0.35, y, x + s * 0.35, y, x, y + s * 1.3)
     .fillTriangle(x, y - s * 0.35, x, y + s * 0.35, x - s * 1.3, y)
     .fillTriangle(x, y - s * 0.35, x, y + s * 0.35, x + s * 1.3, y);
+}
+
+/** The scan line at `sy`, as wide as it is `t` of its way down (0–1), and as
+ *  bright: a held one is its brightest. */
+function scanLine(ctx: FxContext, color: number, sy: number, t: number) {
+  const { g, x, sc } = ctx;
+  const w = (SCAN.mid - Math.abs(t - 0.5) * SCAN.taper) * sc;
+  const lit = ctx.held ? 1 : Math.sin(t * Math.PI);
+  for (const [width, alpha] of [
+    [4, 0.18],
+    [1.2, 0.85],
+  ])
+    g.lineStyle(width * sc, color, alpha * lit).lineBetween(
+      x - w,
+      sy,
+      x + w,
+      sy,
+    );
 }
 
 /** Epic and Mythical: a small looping detail in the skin's colour. */
@@ -326,21 +351,14 @@ function detail(ctx: FxContext, art: SkinArt) {
     case "scan": {
       // A neon scan line sweeps down the body every 1.8 s.
       const k = (now / 1800) % 1;
-      if (k < 0.45) {
+      if (ctx.held) scanLine(ctx, color, y + SCAN.chest * sc, 1);
+      else if (k < 0.45) {
         const t = k / 0.45;
-        const sy = ctx.headY - 6 * sc + t * (y - ctx.headY + 4 * sc);
-        const w = (18 - Math.abs(t - 0.5) * 8) * sc;
-        g.lineStyle(4 * sc, color, 0.18 * Math.sin(t * Math.PI)).lineBetween(
-          x - w,
-          sy,
-          x + w,
-          sy,
-        );
-        g.lineStyle(1.2 * sc, color, 0.85 * Math.sin(t * Math.PI)).lineBetween(
-          x - w,
-          sy,
-          x + w,
-          sy,
+        scanLine(
+          ctx,
+          color,
+          ctx.headY - 6 * sc + t * (y - ctx.headY + 4 * sc),
+          t,
         );
       }
       break;

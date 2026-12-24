@@ -84,7 +84,7 @@ function edges(u: number, r: number): [Pt, Pt] {
 const reachOf = (t: number) =>
   t < 1.45 ? 1 - easeOut(span(t, 0.06, 0.42)) : easeIn(span(t, 1.45, 1.98));
 
-/** The gate's light on the floor, and the shadow where it stands. */
+/** The gate's light on the floor. The fighter's own shadow shows through it. */
 function floorLight(g: G, s: Stage, light: number, flat: number) {
   if (light <= 0) return;
   for (let i = 0; i < 8; i++) {
@@ -92,12 +92,6 @@ function floorLight(g: G, s: Stage, light: number, flat: number) {
     g.fillStyle(WALL_LIT, 0.05 * light);
     g.fillEllipse(s.x - 4 * s.u, s.floor + 2 * s.u, w, w * flat);
   }
-  g.fillStyle(INK, 0.4 * light).fillEllipse(
-    s.x + GATE.x * s.u,
-    s.floor + 1 * s.u,
-    92 * s.u,
-    16 * s.u,
-  );
 }
 
 /** The outside of the tunnel: round, lit along its top, dark underneath. */

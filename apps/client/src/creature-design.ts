@@ -655,7 +655,7 @@ export function creatureLayers(
       return `<ellipse cx="${x(40)}" cy="58" rx="19" ry="20" fill="${body}" transform="rotate(${dir * 18} ${x(40)} 58)"/><ellipse cx="${x(40)}" cy="60" rx="11" ry="12" fill="${p.light}" stroke="none" transform="rotate(${dir * 18} ${x(40)} 60)"/><ellipse cx="${x(40)}" cy="62" rx="5" ry="6" fill="${p.glow}" stroke="none" opacity=".45"/>`;
     };
     layers.ears = ear(-1) + ear(1);
-    layers.head = `${e(100, 88, 41, 33, face)}${e(79, 93, 17, 17, p.dark).replace("/>", ' opacity=".22" stroke="none"/>')}${e(121, 93, 17, 17, p.dark).replace("/>", ' opacity=".22" stroke="none"/>')}${path("M64 98Q100 128 136 98Q128 119 100 121Q72 119 64 98Z", p.light, ' stroke="none"')}${path("M96 70Q100 66 104 70L102 86Q100 88 98 86Z", p.dark, ' stroke="none" opacity=".75"')}${highlight(68, 76, 18)}${mouth}`;
+    layers.head = `${e(100, 88, 41, 33, face)}${path("M64 98Q100 128 136 98Q128 119 100 121Q72 119 64 98Z", p.light, ' stroke="none"')}${path("M96 70Q100 66 104 70L102 86Q100 88 98 86Z", p.dark, ' stroke="none" opacity=".75"')}${highlight(68, 76, 18)}${mouth}`;
     // Goggles pushed up on the forehead.
     layers.flame = `${path("M60 72Q100 54 140 72L138 79Q100 62 62 79Z", p.accent)}${e(84, 66, 11, 9, p.accent)}${e(116, 66, 11, 9, p.accent)}${e(84, 66, 7.5, 6, jewel)}${e(116, 66, 7.5, 6, jewel)}${line("M80 63Q83 61 86 62M112 63Q115 61 118 62", "#ffffff", 2, 0.9)}`;
     layers.eyes = frontEyes(p.accent);
