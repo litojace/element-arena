@@ -8,6 +8,8 @@ import {
   victoryStill,
 } from "./collection-fx";
 import type { HeldMoment } from "./effect-spread";
+import { LEGEND_VICTORIES, type LegendVictory } from "./legend-victories";
+import type { DrawnVictory } from "./signature/victory";
 import { eased } from "../animation/presence-fade";
 import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
 
@@ -77,15 +79,23 @@ const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
 const pieces = new Map<string, StillPiece>();
 
 /** The still version of a piece; the same one each time it is asked for. */
-export function stillPiece(slot: PieceSlot, id: string): StillPiece {
-  const key = `${slot}:${id}`;
+export const stillPiece = (slot: PieceSlot, id: string): StillPiece =>
+  kept(`${slot}:${id}`, () =>
+    slot === "entrance" ? stillEntrance(id) : stillVictory(id),
+  );
+/** The still version of the victory a skin brings (legend-victories/). */
+export const stillSkinVictory = (id: LegendVictory): StillPiece =>
+  kept(`skin:${id}`, () => stillScene(LEGEND_VICTORIES[id]));
+function kept(key: string, make: () => StillPiece) {
   let piece = pieces.get(key);
-  if (!piece) {
-    piece = slot === "entrance" ? stillEntrance(id) : stillVictory(id);
-    pieces.set(key, piece);
-  }
+  if (!piece) pieces.set(key, (piece = make()));
   return piece;
 }
+const stillScene = (scene: DrawnVictory): StillPiece => ({
+  lift: 0,
+  draw: (under, _front, { flat, plain }) =>
+    scene.draw(under, 0, 0, 1, scene.still, flat, plain),
+});
 
 type Shed = (FxParticle & { age: number })[];
 function drawShed(shed: Shed, under: G, front: G) {

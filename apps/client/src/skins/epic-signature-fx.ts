@@ -8,6 +8,7 @@ import { auraTurn } from "./aura-turn";
 import { fadeInOut, riseThenThin, smoothstep } from "../animation/fade-curves";
 import { mixColour } from "../animation/colour-cycle";
 import { drawLegendProp } from "./legend-props";
+import { LEGEND_VICTORIES, type LegendVictory } from "./legend-victories";
 import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
 
 /**
@@ -3096,7 +3097,7 @@ const SUN_LAND_MS = 1300,
 /** Stars & Stripes' Walk-of-Fame landing and fireworks victory, drawn over time. */
 const STARS_MOMENTS = new WeakMap<object, { land?: number; win?: number }>();
 const STARS_LAND_MS = 1300,
-  STARS_WIN_MS = 1900;
+  STARS_WIN_MS = LEGEND_VICTORIES["stars-stripes"].length * 1000;
 /** Hồn Việt's drum landing and lantern victory, drawn over time. */
 const VIET_MOMENTS = new WeakMap<object, { land?: number; win?: number }>();
 const VIET_LAND_MS = 1200,
@@ -3152,14 +3153,19 @@ interface Heritage {
   land: (f: Frame, k: number) => void;
   win: (f: Frame, k: number) => void;
 }
+/** A collection's victory that is a scene of its own, `k` of the way through. */
+const legendVictory = (collection: LegendVictory) => (f: Frame, k: number) => {
+  const scene = LEGEND_VICTORIES[collection];
+  scene.draw(f.under, f.x, f.ground - WORLD_ART.fighterFeet * f.ctx.sc, f.ctx.sc, k * scene.length, f.ctx.flat, f.ctx.plain || !f.ctx.ambient);
+};
 const HERITAGE: Record<string, Heritage> = {
   // Wa no Kokoro: sakura petals on the move, a ring of paper lanterns that
-  // pops up round the feet on landing, and a hanabi (a chrysanthemum
-  // firework with drooping willow trails) bursting behind on victory.
+  // pops up round the feet on landing, and a hanabi on victory
+  // (legend-victories/willow-rain.ts).
   "wa-no-kokoro": {
     mark: { n: 5, inner: 0.55, colors: [WA_SAKURA, WA_GOLD] },
     landMs: 1300,
-    winMs: 1900,
+    winMs: LEGEND_VICTORIES["wa-no-kokoro"].length * 1000,
     suit: (f) => {
       const { ctx, s } = f;
       f.g.fillStyle(0xffe0c4, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
@@ -3198,40 +3204,7 @@ const HERITAGE: Record<string, Heritage> = {
         chochinAt(faded(on(f, front), a), x, y, s * 0.8 * Math.min(1.1, easeOutBack(pop)));
       }
     },
-    win: (f, k) => {
-      // A hanabi: the rocket climbs, then a chrysanthemum of gold and sakura
-      // bursts behind the champion, its trails drooping like a willow.
-      const s = f.ctx.sc * 1.35;
-      const x = f.x,
-        top = f.headY - 34 * s;
-      if (k < 0.22) {
-        const y = f.body + (top - f.body) * (k / 0.22);
-        f.under.lineStyle(1.6 * s, 0xfff3a8, 0.9).lineBetween(x, y, x, y + 12 * s);
-        return;
-      }
-      const b = (k - 0.22) / 0.78;
-      const a = b < 0.7 ? 1 : (1 - b) / 0.3;
-      const r = 34 * s * Math.sqrt(Math.min(1, b / 0.6));
-      const n = f.ctx.ambient ? 14 : 9;
-      if (b < 0.2) f.under.fillStyle(0xfff3c4, 0.5 * (1 - b / 0.2)).fillCircle(x, top, 12 * s);
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * TAU;
-        const droop = b * b * 22 * s;
-        const pts = curve(4, (u) => ({ x: x + Math.cos(ang) * r * u, y: top + Math.sin(ang) * r * u + droop * u * u }));
-        f.under.lineStyle(1.4 * s, i % 2 ? WA_GOLD : WA_SAKURA, 0.85 * a).strokePoints(pts);
-      }
-      // A second, smaller burst to one side.
-      if (b > 0.25) {
-        const b2 = Math.min(1, (b - 0.25) / 0.6);
-        const r2 = 16 * s * Math.sqrt(b2),
-          x2 = x + (f.fx > 0.3 ? -30 : 30) * s,
-          y2 = top + 14 * s;
-        for (let i = 0; i < 8; i++) {
-          const ang = (i / 8) * TAU;
-          dot(f.under, x2 + Math.cos(ang) * r2, y2 + Math.sin(ang) * r2 + b2 * b2 * 6 * s, 1.4 * s, i % 2 ? 0xffffff : WA_SAKURA, (1 - b2) * a);
-        }
-      }
-    },
+    win: legendVictory("wa-no-kokoro"),
   },
   // Arirang: a trail in the five colours, a bojagi (patchwork wrapping
   // cloth) unfolding on the ground on landing, and white sangmo ribbons
@@ -3362,7 +3335,7 @@ const HERITAGE: Record<string, Heritage> = {
   "alma-mexicana": {
     mark: { n: 10, inner: 0.75, colors: [MEX_MARIGOLD, MEX_PINK] },
     landMs: 1300,
-    winMs: 1900,
+    winMs: LEGEND_VICTORIES["alma-mexicana"].length * 1000,
     suit: (f) => {
       const { ctx, s } = f;
       f.g.fillStyle(0xffd27a, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
@@ -3393,25 +3366,10 @@ const HERITAGE: Record<string, Heritage> = {
       }
     },
     win: (f, k) => {
-      // Three strings of papel picado unfurl across behind, fluttering.
+      legendVictory("alma-mexicana")(f, k);
       const s = f.ctx.sc * 1.35;
-      const a = k < 0.8 ? Math.min(1, k / 0.1) : (1 - k) / 0.2;
-      const span = Math.min(1, k / 0.4);
-      for (let row = 0; row < 3; row++) {
-        const y0 = f.headY - (22 + row * 13) * s,
-          w = (70 - row * 8) * s * span,
-          n = f.ctx.ambient ? 7 : 5;
-        f.under.lineStyle(0.8 * s, 0xe8e0d0, a).strokePoints(curve(6, (u) => ({ x: f.x - w / 2 + u * w, y: y0 + Math.sin(u * Math.PI) * 6 * s })));
-        for (let i = 0; i < n; i++) {
-          const u = (i + 0.5) / n,
-            fx = f.x - w / 2 + u * w,
-            fy = y0 + Math.sin(u * Math.PI) * 6 * s,
-            flut = Math.sin(f.ctx.now / 120 + i + row) * 1.4 * s;
-          f.under.fillStyle(MEX_FIESTA[(i + row) % 6], a).fillRect(fx - 3.4 * s, fy, 6.8 * s, 8 * s + flut);
-        }
-      }
       if (f.ctx.chance(f.ctx.ambient ? 12 : 5, f.ctx.dt) && k < 0.7)
-        f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 60 * s, y: f.headY - 36 * s, vx: (Math.random() - 0.5) * 20, vy: 20, life: 1.3, size: 2 * f.ctx.sc, color: MEX_FIESTA[Math.floor(Math.random() * 6)], shape: "confetti", spin: 6, behind: true, drag: 1, fadeIn: 0.1 });
+        f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 60 * s, y: f.headY - 24 * s, vx: (Math.random() - 0.5) * 20, vy: 20, life: 1.3, size: 2 * f.ctx.sc, color: MEX_FIESTA[Math.floor(Math.random() * 6)], shape: "confetti", spin: 6, behind: true, drag: 1, fadeIn: 0.1 });
     },
   },
 };
@@ -3952,7 +3910,8 @@ function vietMoments(f: Frame) {
         if (u <= 0) continue;
         const a = u < 0.15 ? u / 0.15 : u > 0.85 ? (1 - u) / 0.15 : 1;
         const x = f.x + (i - 1) * 22 * s + Math.sin(u * 6 + i) * 3 * s;
-        const y = f.body - u * u * 80 * s;
+        // They fade out under the winner's health bar.
+        const y = f.body - u * u * 58 * s;
         const g = faded(f.under, a);
         lanternAt(g, x, y, 0.9 * s, i === 1 ? 0xffb347 : 0xe8322a, 0xffd27a);
       }
@@ -4010,30 +3969,7 @@ function starsMoments(f: Frame) {
   if (m.win !== undefined) {
     const k = (ctx.now - m.win) / STARS_WIN_MS;
     if (k < 0 || k > 1) m.win = undefined;
-    else {
-      const colors = [RED, 0xffffff, 0x3a6ad0];
-      for (let i = 0; i < 3; i++) {
-        const u = (k - i * 0.18) / 0.55;
-        if (u <= 0 || u >= 1) continue;
-        const x = f.x + (i - 1) * 30 * s,
-          top = f.headY - (30 + (i % 2) * 14) * s;
-        if (u < 0.35) {
-          // The rocket climbs, trailing sparks.
-          const y = f.body + (top - f.body) * (u / 0.35);
-          f.under.lineStyle(1.6 * s, 0xfff3a8, 0.9).lineBetween(x, y, x, y + 10 * s);
-        } else {
-          // The burst: a ring of sparks spreading and fading.
-          const b = (u - 0.35) / 0.65;
-          const r = 24 * s * Math.sqrt(b);
-          const a = 1 - b;
-          const n = ctx.ambient ? 12 : 8;
-          for (let j = 0; j < n; j++) {
-            const ang = (j / n) * TAU;
-            f.under.fillStyle(colors[(i + j) % 3], a).fillCircle(x + Math.cos(ang) * r, top + Math.sin(ang) * r + b * b * 8 * s, 1.6 * s);
-          }
-        }
-      }
-    }
+    else legendVictory("stars-stripes")(f, k);
   }
 }
 

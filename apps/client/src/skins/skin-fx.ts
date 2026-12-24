@@ -137,6 +137,8 @@ export interface FxContext {
   ultimate: boolean;
   /** Extra ambient particles are within the on-screen budget; ornaments always draw. */
   ambient: boolean;
+  /** Low graphics: a scene's objects themselves, without their extras. */
+  plain?: boolean;
   /** Height/width of the ground plane (the fighter's shadow and auras). */
   flat?: number;
   /**

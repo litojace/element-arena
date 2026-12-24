@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import {
+  CEILING,
+  LEGEND_VICTORIES,
+  skinVictory,
+  type LegendVictory,
+} from "../../apps/client/src/skins/legend-victories";
+import { PLATE_OVER_FIGHTER } from "../../apps/client/src/player-nameplate";
+import { stillSkinVictory } from "../../apps/client/src/skins/still-piece";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { WORLD_ART } from "../../packages/shared/src/world-art";
+import { outlineRecorder } from "../../scripts/effect-spread/outline";
+import { recorder } from "./fx-recorder";
+
+/**
+ * A Legendary skin's own victory stays under its winner's name and health
+ * bar. Three of them burst behind it until 24 Dec 2026: up to two thirds of
+ * what was drawn couldn't be seen, for 54 skins.
+ */
+/** A champion's scale in a battle. */
+const SCALE = 0.7;
+/** Fainter than this it is light in the air, not a shape. */
+const FAINTEST = 0.05;
+
+describe("Legendary skins' victories", () => {
+  it("know where the winner's bar is", () => {
+    // A champion's floor is at least the shared feet line under its place.
+    expect(CEILING * SCALE).toBeLessThanOrEqual(
+      PLATE_OVER_FIGHTER.layered + WORLD_ART.fighterFeet * SCALE,
+    );
+  });
+
+  it.each(Object.entries(LEGEND_VICTORIES))(
+    "%s stays under the winner's bar at every moment",
+    (_id, { length, draw }) => {
+      for (const plain of [false, true]) {
+        const { g, reach } = outlineRecorder(FAINTEST);
+        for (let t = 0; t <= length; t += 1 / 60)
+          draw(g as never, 0, 0, 1, t, WORLD_ART.groundY, plain);
+        const over = WORLD_ART.fighterFeet - CEILING;
+        expect(reach(-1000, over)).toEqual({ left: 0, right: 0 });
+        // It does paint just under it, so the line above is a real one.
+        expect(reach(over, over + 20).right).toBeGreaterThan(5);
+      }
+    },
+  );
+
+  it("belong to every skin of their collection, and to no other", () => {
+    for (const { id, collection } of CHAMPION_SKINS) {
+      const own = Object.keys(LEGEND_VICTORIES).find((c) => id.endsWith(c));
+      expect(skinVictory(id), `${id} (${collection})`).toBe(own);
+    }
+    expect(skinVictory(undefined)).toBeUndefined();
+  });
+
+  it.each(Object.keys(LEGEND_VICTORIES) as LegendVictory[])(
+    "%s has a still version for Reduce motion, the same picture each time",
+    (id) => {
+      const picture = () => {
+        const r = recorder();
+        stillSkinVictory(id).draw(r.g as never, r.g as never, {});
+        return r;
+      };
+      expect(picture().strongest()).toBeGreaterThan(0.9);
+      expect(picture().calls).toEqual(picture().calls);
+    },
+  );
+});
