@@ -25,7 +25,7 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Migration
 
-`20261224180000_knockout_finishes.sql`, run twice on an empty database without harm. It sorts after main's newest (20261223140000) and after those ahead of it (#1623, #1552, #1554, the finale's prizes); none of them redefines what it changes. It adds one nullable column, one allowed slot name and two inactive, free rows, and replaces two functions (`arena_equip_raid_slot`, `arena_raid_progress`) with the new slot in.
+`20261224180000_knockout_finishes.sql`, run twice on an empty database without harm. It sorts after main's newest (20261223150000, #1623); the names of those still ahead of it (#1552, #1554, #1670) are checked again just before the merge. #1623 redefines nothing it changes. It adds one nullable column, one allowed slot name and two inactive, free rows, and replaces two functions (`arena_equip_raid_slot`, `arena_raid_progress`) with the new slot in.
 
 ## Design check
 
@@ -38,10 +38,8 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Checks
 
-On main 7843e678, merged in (head 3da755c5):
-
-- **Unit and integration:** 10,310 passed, 1 skipped.
-- **Visual, locally:** 30 spec files, 680 tests passed. On this head: the finishes, `effect-budget`, `match-nothing-loads`, the map, the Notebook, Shop previews and the Lobby. On main 470464ea, one merge earlier: the Wardrobe, Reveal, stickers, round ends and the other story screens.
+- **Unit and integration,** on main 03c08c7c with #1623 merged in (head bd1787f4): 10,369 passed, 1 skipped.
+- **Visual, locally, before #1623 came in** (not run again since): 30 spec files, 680 tests passed. On main 7843e678: the finishes, `effect-budget`, `match-nothing-loads`, the map, the Notebook, Shop previews and the Lobby. On main 470464ea, one merge earlier: the Wardrobe, Reveal, stickers, round ends and the other story screens.
 - **Volumes:** at least 4 dB under every new knockout sound from #1595; `finish-sounds` holds at least 3 dB.
 - **On the new fight shadow (#1616):** filmed again and looked at up close, full show and small version.
 - **The story trail** was painted again: the pictures are identical, only the fingerprint moved.

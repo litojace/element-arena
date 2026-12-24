@@ -42,8 +42,8 @@ When the bosses' new look is approved, three small drawings that live in the fin
 
 ## Checks
 
-- **Unit and integration,** on main 7843e678 with the first two merged in (head 3ec3c9cd): 10,370 passed, 1 skipped.
-- **Visual, locally,** one merge earlier (head 90f53155, main 470464ea): 14 spec files, 144 passed, none failed. They cover the finishes and their sounds, `match-nothing-loads`, `effect-budget`, round ends, the Wardrobe, prize cards, the Reveal, Low graphics.
+- **Unit and integration,** on main 03c08c7c with the first two merged in (head 6a9a5567): 10,429 passed, 1 skipped.
+- **Visual, locally,** before the last two merges (head 90f53155, main 470464ea): 14 spec files, 144 passed, none failed. They cover the finishes and their sounds, `match-nothing-loads`, `effect-budget`, round ends, the Wardrobe, prize cards, the Reveal, Low graphics.
 - **On the new fight shadow (#1616):** all seven filmed again and looked at up close, full show and small version.
 
 **Lane: FULL** (a migration, the battle, shared rules, more than 25 files): merges on a green whole run with no main-red issue open. Then watch main and the migration's run.
