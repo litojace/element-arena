@@ -224,6 +224,8 @@ const lines: Lines<typeof storyFinale> = {
     "Es chiquito y tiene miedo. Ponte delante para protegerlo.",
   "story.why.finale-t4": "Siete notas y un hueco. Muéstrale cuál es su lugar.",
   "story.why.finale-t5": "Es una cara nueva. Ya sabes qué hacer.",
+  "story.win.finale-t4": "¡Toca las siete notas!",
+  "story.win.finale-t5": "¡Saluda!",
   "story.sofar.finale.one":
     "Buscábamos la nota equivocada. Era un bebé que aguantaba la respiración.",
   "story.sofar.finale.two":

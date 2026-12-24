@@ -274,9 +274,14 @@ describe("the server's result", () => {
 });
 
 describe("the sheet", () => {
-  const markup = async (result?: unknown, won = true, raid?: object) => {
+  const markup = async (
+    result?: unknown,
+    won = true,
+    raid?: object,
+    stageId = "c1-t2",
+  ) => {
     const { storyResultsMarkup } = await results();
-    const state = ROOM({ stageId: "c1-t2", encore: false });
+    const state = ROOM({ stageId, encore: false });
     if (!won) state.winner = "p2";
     if (raid) state.raid = raid as never;
     const html = storyResultsMarkup(state, ME, result as never, true);
@@ -402,6 +407,22 @@ describe("the sheet", () => {
     expect((await markup(lost, false, other)).html).toContain(
       esc(t("story.result.lostNote")),
     );
+  });
+
+  it("ends First Tussle on its own line: nobody won it", async () => {
+    const tussle = { ...SAVED, stageId: "finale-t5" };
+    const drawn = { message: STORY_LINES.finaleDraw, elapsed: 4 };
+    const { html } = await markup(tussle, true, drawn, "finale-t5");
+    expect(html).toContain(`<h2>${t("story.line.finaleDraw")}</h2>`);
+    expect(html).not.toContain(t("story.result.cleared"));
+    // The Octave has no line of its own; a bark in a fight is no ending.
+    for (const [stageId, message] of [
+      ["finale-t4", ""],
+      ["finale-t3", STORY_LINES.finaleHid],
+    ] as const)
+      expect(
+        (await markup({ ...SAVED, stageId }, true, { message }, stageId)).html,
+      ).toContain(`<h2>${t("story.result.cleared")}</h2>`);
   });
 
   it("keeps Play again gold (the sheet's main action) and Leave red", async () => {

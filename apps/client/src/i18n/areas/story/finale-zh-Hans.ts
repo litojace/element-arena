@@ -189,6 +189,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.why.finale-t3": "它小小的，还很害怕。站到它前面护着它。",
   "story.why.finale-t4": "七个音，一个空位。告诉它，它的位置在哪儿。",
   "story.why.finale-t5": "它是新来的。你知道该怎么做。",
+  "story.win.finale-t4": "奏响七个音！",
+  "story.win.finale-t5": "去打个招呼！",
   "story.sofar.finale.one": "我们一路追着错音跑。原来是个屏着呼吸的小宝宝。",
   "story.sofar.finale.two": "它不是错的，只是新来的。新来的都要先切磋一场。",
 };

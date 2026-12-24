@@ -138,7 +138,12 @@ With Reduce motion the view cross-fades to the whole hall at 0.6 s
 `story-shot.test.ts` holds the two together. Opened out of the fight, the page
 opens on the note, not on the touch (`opensAt`): it leaves out "bonk.", which
 the fight has lettered (`ComicSound.carried`), and the note's sound, which is
-still ringing. Opened from the map it has both, in order: at the touch only
+still ringing. The page is made behind the stage's loading screen
+(`story/finale/last-page.ts`, asked by `matchWarm`) and goes with its room if
+it is never opened. Read to its end, that evening follows, and the results
+wait for both; skipped, the results come at once and the evening opens on the
+map. Like every comic it opens by itself only once: played again, the note
+goes to the results. Opened from the map it has both, in order: at the touch only
 "bonk." and its knock; 0.65 s held; then the note, DO!, the first ring and the
 coat on the same frame.
 

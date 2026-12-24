@@ -26,6 +26,7 @@ not hold a match for good), and for a minute at most
 | Effect sprites, the additive blend, surface marks | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                   |
 | **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`             |
 | **A story floor game's own art**                  | `prepareFloor` (the Octave: a Keeper a frame)            | `matchWarm`: `scene.floorWaitsFor`         |
+| **First Tussle's last page**                      | `lastPage.readyFor` (`story/finale/last-page.ts`)        | `matchWarm`: until it is made or failed    |
 | **The match's music, decoded**                    | `audio.prepare(matchMusic(state))`                       | `matchWarm`: `audio.prepared`, 4 s at most |
 
 The pets and the music were added on 8 Dec 2026, with a third, all-fighter Skins,

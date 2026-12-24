@@ -228,6 +228,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.why.finale-t3": "Bé nhỏ xíu, và đang sợ. Đứng ra che cho bé đi.",
   "story.why.finale-t4": "Bảy nốt, một chỗ trống. Chỉ cho bé biết chỗ của bé.",
   "story.why.finale-t5": "Bé mới tới. Bạn biết phải làm gì rồi.",
+  "story.win.finale-t4": "Ngân đủ bảy nốt!",
+  "story.win.finale-t5": "Chào bé đi!",
   "story.sofar.finale.one":
     "Tụi mình đi săn nốt sai. Hóa ra đó là một em bé đang nín thở.",
   "story.sofar.finale.two":

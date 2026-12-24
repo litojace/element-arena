@@ -227,6 +227,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.why.finale-t4":
     "七つの音と、ひとつのすき間。この子に、居場所を教えてあげよう。",
   "story.why.finale-t5": "新顔だよ。どうすればいいか、もう知ってるよね。",
+  "story.win.finale-t4": "七つの音を鳴らそう！",
+  "story.win.finale-t5": "あいさつしよう！",
   "story.sofar.finale.one":
     "まちがった音を追いかけた。正体は、息を止めている赤ちゃんだった。",
   "story.sofar.finale.two":

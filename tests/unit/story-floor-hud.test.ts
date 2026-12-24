@@ -112,6 +112,19 @@ describe("a story stage's briefing in a Spire room", () => {
     expect(body).toContain(why);
     expect(body.replace(why, "")).not.toMatch(/floor|bless|climb/i);
   });
+  it("asks a floor game's own thing, and counts no Echoes it hasn't", () => {
+    for (const [id, goal] of [
+      ["finale-t4", "Play all seven notes!"],
+      ["finale-t5", "Say hello!"],
+    ]) {
+      const { briefing } = room(stage(id));
+      const { title, body } = card(briefing);
+      expect(title, id).toBe(goal);
+      expect(body, id).not.toMatch(/Echo/);
+      const counting = card({ ...briefing, phase: "countdown" });
+      expect(counting.body, id).toContain(goal);
+    }
+  });
   it("says the stage's rule too", () => {
     const { body } = card(room(stage("c1-t3")).briefing);
     expect(body.match(/spire-lead/g)).toHaveLength(1);

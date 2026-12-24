@@ -1,9 +1,7 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { buildStoryState } from "../../packages/shared/src/story/progress";
-import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import { FINALE_COMICS } from "../helpers/finale-comics";
+import { storyWonBut } from "../helpers/story-won";
 import { settle, snap } from "./helpers";
 import { openStoryMap, pickStop } from "./story-trail-open";
 import { layoutProblems } from "./ui-measure";
@@ -14,27 +12,6 @@ import { layoutProblems } from "./ui-measure";
  * titles.
  */
 const LAST = "finale-t5";
-/** Every stage won, but for `left`. */
-function wonBut(left?: string) {
-  const won = STORY_CHAPTERS.flatMap((c) =>
-    c.stages.map(({ id }) => id).filter((id) => id !== left),
-  );
-  return buildStoryState(
-    {
-      stages: won.map((id) => ({
-        id,
-        stars: 3,
-        encore: false,
-        bestSeconds: 90,
-        clears: 1,
-      })),
-      claims: won.map((id) => `stage:${id}`),
-    },
-    STORY_CHAPTERS.map((c) => ({ chapter: c.id, released: true })),
-    STORY_CONTENT,
-    STORY_CHAPTERS,
-  );
-}
 
 async function openMap(browser: Browser, lang: Locale, left?: string) {
   const page = await browser.newPage({
@@ -42,7 +19,7 @@ async function openMap(browser: Browser, lang: Locale, left?: string) {
     isMobile: true,
     hasTouch: true,
   });
-  const errors = await openStoryMap(page, lang, wonBut(left));
+  const errors = await openStoryMap(page, lang, storyWonBut(left));
   return { page, errors };
 }
 

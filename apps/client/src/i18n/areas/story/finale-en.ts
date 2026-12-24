@@ -223,6 +223,9 @@ export const storyFinale = {
   "story.why.finale-t3": "It's small and it's scared. Stand in front of it.",
   "story.why.finale-t4": "Seven notes, one gap. Show it where it goes.",
   "story.why.finale-t5": "It's new. You know what to do.",
+  // What to do there, in place of "Beat every Echo!" (stage-win.ts).
+  "story.win.finale-t4": "Play all seven notes!",
+  "story.win.finale-t5": "Say hello!",
   // The Notebook's "So far", once the finale is finished.
   "story.sofar.finale.one":
     "We hunted the wrong note. It was a baby, holding its breath.",
