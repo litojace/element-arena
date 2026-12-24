@@ -45,6 +45,8 @@ interface Frame {
   fx: string[];
   piece: number;
   y: number;
+  /** How much of the body shows. */
+  body: number;
   /** The depths of the layer behind the fighter, where its halo is, and of
    *  the still piece's rearmost one. */
   under: number;
@@ -53,6 +55,7 @@ interface Frame {
 function fight(
   pose: Partial<AnimationPose>,
   champion: CharacterId = "voltkit",
+  reduced = true,
 ) {
   const layers: ReturnType<typeof layer>[] = [];
   const bodies: RigImage[] = [];
@@ -93,7 +96,7 @@ function fight(
           ...pose,
           ...change,
         };
-        rig.render(full, at, 200, now, 1, true);
+        rig.render(full, at, 200, now, 1, reduced);
         const piece = layers
           .slice(own)
           .filter((l) => l.state.visible && l.state.drawn.length);
@@ -101,6 +104,7 @@ function fight(
           fx: layers.slice(0, own).flatMap((l) => l.state.drawn),
           piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
           y: body.y,
+          body: body.alpha,
           under: layers[1].state.depth,
           pieceBack: Math.min(...piece.map((l) => l.state.depth)),
         });
@@ -167,6 +171,25 @@ describe("Reduce motion in a fight", () => {
       expect(piece).toBe(1);
       expect(pieceBack).toBeLessThan(under);
     }
+  });
+
+  // The closed jar had Tidefin's gills and Lumoth's feelers beside it.
+  it("hides a Goldmend inside its shut jar, and never with Reduce motion", () => {
+    const greet = { skin: { skin: "tidefin-goldmend", stage: 1 }, greet: true },
+      seen = (reduced: boolean) =>
+        fight(greet, "tidefin", reduced)
+          .play(1600)
+          .map((f) => f.body);
+    const moving = seen(false);
+    expect(Math.min(...moving)).toBe(0);
+    expect(moving[0]).toBe(1);
+    // Never gone for long, and it fades: no jump from frame to frame.
+    expect(moving.filter((a) => a < 1).length * 16).toBeLessThan(400);
+    moving.forEach((a, i) =>
+      expect(Math.abs(a - (moving[i - 1] ?? a))).toBeLessThan(0.45),
+    );
+    expect(moving.at(-1)).toBe(1);
+    expect(Math.min(...seen(true))).toBe(1);
   });
 
   it("rests a scan line on the chest, not across the face", () => {

@@ -167,6 +167,12 @@ export interface FxContext {
    * fights, stages and the Plaza.
    */
   noGround?: boolean;
+  /**
+   * How much of the wearer itself shows this frame, 0 to 1, for a moment
+   * that closes round it (Goldmend's moon jar). Its rings, Aura, name and
+   * bar are not part of it. Not called: the wearer shows whole.
+   */
+  showWearer?: (seen: number) => void;
   /** One moment is held (still-skin.ts): what sweeps past the face rests off
    *  it. */
   held?: boolean;

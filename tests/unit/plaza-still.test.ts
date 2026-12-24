@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   cheerWearer,
   drawWornBehind,
+  wearerSeen,
   drawWornFront,
   greetWearer,
   type Wearer,
@@ -97,6 +98,22 @@ describe("Plaza with Reduce motion", () => {
       );
       expect(after.strength, label).toBe(0);
     }
+  });
+
+  it("hides a Goldmend in its jar when moving, never when still", () => {
+    const least = (reduced: boolean) => {
+      const b = wearer({ skin: { skin: "voltkit-goldmend", stage: 1 } });
+      greetWearer(b);
+      return Math.min(
+        ...Array.from({ length: 100 }, (_, i) => {
+          const now = 1000 + i * 16;
+          drawWornBehind(recorder().ctx, b, { now, reduced, full: true });
+          return wearerSeen(b);
+        }),
+      );
+    };
+    expect(least(false)).toBe(0);
+    expect(least(true)).toBe(1);
   });
 
   it("draws a Mythical's halo over its own still scene", () => {

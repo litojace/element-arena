@@ -271,6 +271,8 @@ export interface SkinFxState {
   /** When the victory started (ms), and whether its first frame is next. */
   cheerAt: number | null;
   cheerFirst: boolean;
+  /** How much of the wearer its skin's moment lets show (showWearer). */
+  seen?: number;
   /** Reduce motion: the still moment showing, and who it hangs round. */
   moment?: PlazaMoment & { wearer: StillWearer };
 }
@@ -353,6 +355,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   if (o.reduced) s.particles.length = 0;
   const dt = Math.min(0.05, Math.max(0, (o.now - s.at) / 1000));
   s.at = o.now;
+  s.seen = 1;
   const sc = PLAZA_RIG_SCALE;
   const origin = artPoint(b, RIG_ART.x, RIG_ART.y),
     head = artPoint(b, 100, HEAD_TOP_ART),
@@ -420,6 +423,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         facing: b.shown ?? b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
         groundY: ground,
+        showWearer: (seen) => (s.seen = seen),
       },
       art,
       b.skin?.stage ?? 1,
@@ -590,6 +594,9 @@ function skinFxFront(g: Ctx, b: Wearer, o: WornOptions) {
 
 /** Whether the wearer drew a halo last frame (halo-mask.ts). */
 export const wearsHalo = (b: Wearer) => !!b.sfx?.halo;
+/** How much of the fighter shows this frame, 0 to 1: less while its skin's
+ *  entrance closes round it. Call after drawWornBehind. */
+export const wearerSeen = (b: Wearer) => b.sfx?.seen ?? 1;
 /** What goes behind the fighter: call before drawing its sprite. */
 export function drawWornBehind(g: Ctx, b: Wearer, o: WornOptions) {
   aura(g, b, o, false);

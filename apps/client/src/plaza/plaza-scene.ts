@@ -201,6 +201,7 @@ import {
   cheerWearer,
   drawWornBehind,
   drawWornFront,
+  wearerSeen,
   wearsHalo,
   greetWearer,
 } from "./plaza-cosmetics";
@@ -4469,8 +4470,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       face: b.face,
       rot,
       sq,
+      seen: wearerSeen(b),
     };
-    drawFigure(g, b.look);
+    if (b.look.seen < 1) partWay.stamp(g, b.look, 1);
+    else drawFigure(g, b.look);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
@@ -5024,8 +5027,9 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (let i = SMOKE.length - 1; i >= 0; i--)
       if (SMOKE[i].t > SMOKE[i].life) SMOKE.splice(i, 1);
   }
-  /** The night relight's stamp: each star put together whole, then lit. */
-  const relight = figureStamp();
+  /** Draws a figure part way, put together whole first: the night relight's
+   *  stars, and a fighter its entrance closes round. */
+  const partWay = figureStamp();
   /** Where the runway's spotlights hang and what they follow: whoever is
    *  on the runway, or two slow idle sweeps of the stage. */
   function spotRig(time: number) {
@@ -5100,7 +5104,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (const b of [...stars].sort((a, c) => a.y - c.y)) {
       // (Not drawn this frame: nothing to light.) One picture, put
       // together whole, so the parts of a body on its rig stay solid.
-      if (b.look?.time === time) relight.stamp(g, b.look, 0.6 * n);
+      if (b.look?.time === time) partWay.stamp(g, b.look, 0.6 * n);
     }
     g.restore();
   }
