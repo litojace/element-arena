@@ -2469,6 +2469,32 @@ and an iPhone; friends joining and leaving while three play; what crosses the
 fighter's canvas edge), `lobby-rig-edges.spec.ts` (every entrance, none cut),
 `tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
 
+### 35. What a drawn shape costs the processor (22 Dec 2026)
+
+Skill effects are Phaser Graphics: lists of commands that `graphics-render.ts`
+turns into triangles every frame. With a big ultimate on the court that is most of
+a busy frame: working out points, asking whether a path is convex, cutting it
+into triangles, and writing each triangle through a chain of calls. Three
+things make it cheap without any change to an effect's code:
+
+- **Vertices go straight into the buffer** (`graphics-list/vertices.ts`): the
+  same ones Phaser writes, to the byte (`tests/unit/graphics-vertices.test.ts`
+  holds the two together).
+- **A filled ellipse or circle is one command**, not a path of points.
+- **Convex or not** is answered without angles, and a dot up to 3 pixels of
+  radius is an octagon.
+
+An effect's code can choose one more: **`StillDrawings`**
+(`graphics-list/still-drawings.ts`), for what stands still. A thing that looks
+the same frame after frame (a hedge, a drift, a scorch mark) is cut once and
+then only put in place: `stills.put(g, name, x, y, alpha, draw)`. The name must
+say everything its look depends on but its place and alpha. Things that change
+size are drawn once too, with `wider` and `higher`, if they have no lines (a
+line would grow with them).
+
+It draws the plain way where Phaser's own renderer reads the list (its
+Canvas renderer, or another version of Phaser).
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
