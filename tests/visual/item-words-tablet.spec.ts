@@ -103,6 +103,53 @@ const twoButtons = (page: Page) =>
     };
   });
 
+// The Wardrobe's last tile, "ショップでもっと": Chrome's phrases split もっと
+// ("more") into も and っと, and Safari breaks between any two letters.
+test("the more-in-the-Shop tile keeps もっと whole (ja)", async ({
+  browser,
+}, info) => {
+  const context = await browser.newContext({
+    viewport: SIZES[0],
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => localStorage.setItem("ea-locale", "ja"));
+    const errors = await openLobby(page);
+    await openWardrobe(page);
+    const name = page.locator(".fit-room .fit-more .ui-tile-name");
+    for (const breaking of ["", "normal"])
+      for (const size of [
+        ...SIZES,
+        { width: 844, height: 390 },
+        { width: 667, height: 375 },
+      ]) {
+        await page.setViewportSize(size);
+        await settle(page);
+        const rows = await name.evaluate((e, breaking) => {
+          e.style.wordBreak = breaking;
+          const text = e.firstChild as Text,
+            range = document.createRange(),
+            start = text.data.search(/も\u2060?っ\u2060?と/);
+          if (start < 0) throw new Error(`No もっと in "${text.data}"`);
+          range.setStart(text, start);
+          range.setEnd(text, text.length);
+          return new Set(
+            [...range.getClientRects()].map((r) => Math.round(r.top)),
+          ).size;
+        }, breaking);
+        expect.soft(rows, `${size.width}, word-break "${breaking}"`).toBe(1);
+        await name.scrollIntoViewIfNeeded();
+        if (!breaking)
+          await snap(page, info, `item-words-more-ja-${size.width}`);
+      }
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 for (const { id: lang } of LOCALES)
   test(`the Wardrobe's and the Shop's names read in full on a tablet and a desktop (${lang})`, async ({
     browser,

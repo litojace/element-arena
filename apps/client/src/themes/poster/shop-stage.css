@@ -234,16 +234,30 @@
    word here, as on phones, which pays for that room and keeps the five
    tabs clear of Close in Vietnamese too (at 1024 px "Điện Thần thoại"
    pushed the row 20 px past it). All five share the one rule, each word
-   centred in its tab. */
-@media (max-width: 1200px) and (min-height: 501px) {
+   centred in its tab. The room is every tablet's and desktop's: Korean's
+   one-letter Pets was 41 px on the largest iPad. */
+@media (min-height: 501px) {
   :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
     min-width: 48px;
     /* A word narrower than that sits in the middle of its tab, so the
        gaps between the five words stay even ("SET" sat at the left). */
     justify-content: center;
   }
+}
+@media (max-width: 1200px) and (min-height: 501px) {
   :root[data-ui="poster"] .fit-room .fit-head .fit-tab-more {
     display: none;
+  }
+}
+/* Japanese's words are the longest: at 1024 px Pets stood 29 px past the
+   row, faded out. */
+@media (max-width: 1100px) and (min-height: 501px) {
+  :root[data-ui="poster"]:lang(ja)
+    .fit-room
+    .fit-head
+    .ui-tabs
+    > button[role="tab"] {
+    font-size: calc(14px * var(--text-scale, 1));
   }
 }
 

@@ -2721,3 +2721,33 @@ and drawn shapes do not. So compare at the frame rate the fight really has.
 The match also opens in its countdown now, and waits for the effects'
 rehearsal, so that both builds start the fight as a player's phone does. The
 server's own work is left out of the frames: no player's page does it.
+
+## Steps go out on time on a busy page (23 Dec 2026)
+
+Your steps go out on a timer (`battle-input-clock.ts`). When every frame
+fills the page, Chromium draws first and runs the timer late, about once in
+two frames, and a wake sends three steps at most. So steps came in bunches,
+and under about 15 fps some were never sent: the server holds your fighter
+still on a tick with no input, so it ran slower than its speed. Now each
+frame of a fight also asks the clock (`frame()`), before it draws. The
+deadlines are the same, so nobody gets a step early or an extra one, and the
+server's queue and limits don't change.
+
+A duel on Low, 852×393, in the cloud container's Chromium (CPU renderer), 8 s
+each; "busy" is a page that works that long every frame. Two runs each:
+
+|                | fps before / after | steps a second, before | after      | longest 5% of gaps, before | after       |
+| -------------- | ------------------ | ---------------------- | ---------- | -------------------------- | ----------- |
+| CPU 4× slower  | 28, 27 / 28, 27    | 29.9, 30.0             | 29.9, 29.9 | 86, 90 ms                  | 50, 48 ms   |
+| CPU 8× slower  | 20, 16 / 22, 21    | 30.6, 25.8             | 29.9, 30.1 | 109, 150 ms                | 63, 62 ms   |
+| CPU 12× slower | 14, 9 / 11, 15     | 21.2, 13.0             | 29.7, 30.0 | 145, 282 ms                | 117, 79 ms  |
+| Busy 60 ms     | 12, 12 / 12, 12    | 16.2, 15.5             | 30.1, 30.0 | 172, 173 ms                | 86, 86 ms   |
+| Busy 120 ms    | 7, 7 / 7, 7        | 7.1, 6.9               | 30.0, 30.3 | 293, 293 ms                | 142, 143 ms |
+
+`battle-frame-time.spec.ts` holds this: at five frames a second every frame
+sends a step. Without `frame()`, 6 to 10 of its 12 frames send none (8 runs).
+
+Who it helps: of the 116 match reports kept since 1 Dec, 115 ran at 55 fps or
+more, their steps on time (median `sendGapP95` 38 ms). The one slow match
+(25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
+timers may wait differently.
