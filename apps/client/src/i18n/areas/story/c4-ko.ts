@@ -61,7 +61,7 @@ const lines: Lines<typeof storyC4> = {
     "—도망가요. 미안해요. 원래는 일찍 일어나는데요.",
   "story.ch4.edge.echoesToo":
     "게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 복제본들이요.",
-  "story.ch4.edge.bringBack": "꿈들을 데려와\u00a0줄\u00a0수\u00a0있어요?",
+  "story.ch4.edge.bringBack": "꿈들을 데려와 줄\u00a0수\u00a0있어요?",
   "story.ch4.edge.dontLook": "아래 보지 마요. 저는 맨날 보지만요.",
   "story.ch4.edge.allFive":
     "다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠.",
