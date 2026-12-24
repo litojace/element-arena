@@ -173,6 +173,23 @@ Why no loop changes:
 them with these files before the switch. Only if they differ are the other 95
 filmed again. Raids, modes, the README and the phone are made there too.
 
+### Duskveil's and Shadopus's eyes
+
+The collecting branch is `claude/game-2-0`. Its switch gives these two the
+Legendary and Mythical eye finish back (an arc of light and one white star), on
+11 skins each, front and side. What was made here before that shows them
+without it, so it is made again from that branch:
+
+| Picture                                  | Which                                                                                                                               | Files |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Skin loops: poster, thumbnail and mp4    | `duskveil-` `eclipse`, `goldmend`, `nova-vanguard`, `sky-pirates`; `shadopus-` `nebula`, `goldmend`, `nova-vanguard`, `sky-pirates` | 24    |
+| `docs/loading-art-references`, png, webp | `duskveil-eclipse`, `shadopus-sky-pirates`, `shadopus-stars-stripes`                                                                | 6     |
+| The paintings' package, on the sheets    | `duskveil-eclipse` in `ffa-ember-forge` and `rest-moonlit-ruins`; `shadopus-sky-pirates` in `ffa-tide-pools`                        | 3     |
+
+The eight loops take about 8 minutes to film. Their bare bodies stay: both
+Classic loops, the portraits and the website's champion cards. `rest-picnic`,
+the painting the owner tries first, shows neither of them.
+
 ## The order
 
 1. Website: creatures, skins and their clips, dens: done. Raids and modes next.
