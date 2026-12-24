@@ -7,6 +7,8 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { piecesOf } from "./boss-pieces";
+import { CLASSIC } from "./cast";
 
 // Cragmuff, the crystal-horned mountain ram (the "grumblecrag" raid), in the
 // real raid scene: its atlas is painted once when the scene starts, and
@@ -55,9 +57,10 @@ const hold = (page: Page) =>
     for (let i = 0; i < 4; i++)
       await new Promise((r) => requestAnimationFrame(r));
   });
+const ATLAS = CLASSIC ? "cragmuff-atlas" : "cragmuff-atlas-a";
 /** The ram's rig this frame: facing, view, expression, visible images, atlas size. */
 const rig = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((atlas) => {
     const scenes = (window as any).__battle.scene.getScenes(true);
     const list = scenes.flatMap((s: any) => s.children.list);
     const root = list.find((o: any) => o.name === "cragmuff-boss");
@@ -65,8 +68,8 @@ const rig = (page: Page) =>
       .flatMap((c: any) => c.list ?? [])
       .filter((o: any) => o.visible && o.alpha > 0.01);
     const tex = scenes
-      .map((s: any) => s.textures.get("cragmuff-atlas"))
-      .find((t: any) => t && t.key === "cragmuff-atlas");
+      .map((s: any) => s.textures.get(atlas))
+      .find((t: any) => t && t.key === atlas);
     const src = tex?.getSourceImage();
     return {
       visible: !!root?.visible,
@@ -78,7 +81,7 @@ const rig = (page: Page) =>
       atlasBytes: src ? src.width * src.height * 4 : 0,
       root: root ? { x: root.x, y: root.y, s: root.scaleX } : null,
     };
-  });
+  }, ATLAS);
 /** Turn the boss to face a raider placed at `angle` (screen radians). */
 const face = (page: Page, angle: number) =>
   page.evaluate((angle) => {
@@ -138,7 +141,9 @@ test("Cragmuff stands in eight facings from one atlas, a few images each", async
       seen.push(r.facing);
       expect(r.visible).toBe(true);
       // standing still: legs, fleece, horns behind, head, eyes, mouth, horns in front (+ glows)
-      expect(r.images).toBeLessThanOrEqual(11);
+      // (2.0: its shadow, its forelock and its tail are pieces of their own)
+      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 11 : 12);
+      expect(r.images).toBeLessThanOrEqual(CLASSIC ? 11 : 22);
       if (r.view <= 2)
         expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(true);
       else
