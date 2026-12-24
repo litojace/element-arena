@@ -1187,7 +1187,7 @@ dialog input[type="range"] {
     0 3px 8px #0004;
 }
 .touch-buttons button[data-action] .touch-key {
-  font-size: calc(8px * var(--text-scale, 1));
+  font-size: calc(8px * var(--text-scale, 1) * var(--control-scale, 1));
   letter-spacing: 0.08em;
   font-weight: 700;
 }
@@ -2317,7 +2317,9 @@ body.battle-still .spectator {
   }
   .battle-active.touch-mode .touch-pad,
   .battle-active.touch-mode.compact-landscape .touch-pad {
-    bottom: calc(var(--safe-bottom) + 14px);
+    /* Higher, and further in below, on a screen bigger than a phone's
+       (control-growth.ts); 0 px on a phone. */
+    bottom: calc(var(--safe-bottom) + 14px + var(--control-lift, 0px));
     left: calc(var(--safe-left) + 16px);
     right: calc(var(--safe-right) + 16px);
   }
@@ -5817,7 +5819,7 @@ body.lobby-active::before {
 /* Post-raid scoreboard: one card per raider, you first and lit gold, each
    column's leader in gold, damage with its share of the team's total. */
 /* You: a warm card with a gold edge, like a "this is you" row. */
-/* Room for boss-frame rings (inset -20%) and their star row below. */
+/* Room for boss-frame rings (inset -20%). */
 .raid-score-avatar,
 .raid-score-avatar > svg {
   display: block;
@@ -6953,6 +6955,13 @@ dialog :is(.help-layout) {
   height: 100% !important;
   object-fit: fill;
   visibility: hidden;
+}
+@supports (width: round(1.5px, 1px)) {
+  /* Whole pixels, as the Lobby's (lobby.css). */
+  .shop-live-stage canvas {
+    width: round(100%, 1px) !important;
+    height: round(100%, 1px) !important;
+  }
 }
 .shop-live-stage.is-ready canvas {
   visibility: visible;
@@ -9190,8 +9199,17 @@ body.lobby-active #menu {
 /* A still drawn as one picture (art/stage-picture.ts, at Low, where no rig
    draws over it) steps aside whole if a rig comes after all (graphics
    raised during a visit): never a fighter twice. */
-.fighter-rig-stage.is-ready:not(.is-swapping) image.stage-picture {
+.fighter-rig-stage.is-ready:not(.is-swapping)
+  image:is(.stage-picture, .still-fx) {
   visibility: hidden;
+}
+/* What it wears (art/still-cosmetics.ts), painted just after the fighter:
+   it fades in when ready. */
+image.still-fx {
+  transition: opacity 0.35s ease-out;
+}
+image.still-fx:not([href]) {
+  opacity: 0;
 }
 .fighter-rig-stage.is-ready :is(.fighter-character, .fighter-scarf),
 .fighter-rig-stage.is-ready :is(.fighter-character, .fighter-scarf) * {
@@ -9330,10 +9348,11 @@ body.battle-active:not(.touch-mode) .ability .cooldown-fill {
     #ffffff18 var(--cooldown, 0%),
     var(--element, var(--accent)) 0
   );
+  /* A bigger screen's touch buttons (--control-scale) wear a wider ring. */
   mask: radial-gradient(
     farthest-side,
-    transparent calc(100% - 3px),
-    #000 calc(100% - 2px)
+    transparent calc(100% - 3px * var(--control-scale, 1)),
+    #000 calc(100% - 3px * var(--control-scale, 1) + 1px)
   );
 }
 .ability.ult-ready::before,
@@ -9381,7 +9400,8 @@ body.battle-active:not(.touch-mode) .ability .cooldown-fill {
   background: radial-gradient(circle, #121a33eb, #0b1020dd);
 }
 .touch-buttons .touch-cooldown {
-  font: 800 calc(18px * var(--text-scale, 1))/1 var(--display);
+  font: 800 calc(18px * var(--text-scale, 1) * var(--control-scale, 1))/1
+    var(--display);
   color: var(--text);
 }
 .touch-buttons .touch-key {
@@ -13375,7 +13395,7 @@ body.battle-active:not(.touch-mode)
 }
 .touch-buttons button .skill-icon.skill-art {
   position: absolute;
-  inset: 5px;
+  inset: calc(5px * var(--control-scale, 1));
   width: auto;
   height: auto;
   margin: 0;
@@ -13414,7 +13434,8 @@ body.battle-active:not(.touch-mode)
   padding: 1px 6px;
   border-radius: 999px;
   background: #060a16cc;
-  font: 800 calc(10px * var(--text-scale, 1))/12px var(--display);
+  font: 800 calc(10px * var(--text-scale, 1) * var(--control-scale, 1)) /
+    calc(12px * var(--control-scale, 1)) var(--display);
   letter-spacing: 0.4px;
   white-space: nowrap;
   transform: translateX(-50%);
@@ -13436,13 +13457,19 @@ body.battle-active:not(.touch-mode)
 @media (orientation: landscape) {
   body.battle-active.touch-mode .touch-pad,
   body.battle-active.touch-mode.compact-landscape .touch-pad {
-    left: max(
-      calc(max(10px, var(--safe-left) * 0.4) + 6px),
-      calc(var(--safe-left) - 9px)
+    left: calc(
+      max(
+          calc(max(10px, var(--safe-left) * 0.4) + 6px),
+          calc(var(--safe-left) - 9px)
+        ) +
+        var(--control-inset, 0px)
     );
-    right: max(
-      calc(max(10px, var(--safe-right) * 0.4) + 6px),
-      calc(var(--safe-right) - 9px)
+    right: calc(
+      max(
+          calc(max(10px, var(--safe-right) * 0.4) + 6px),
+          calc(var(--safe-right) - 9px)
+        ) +
+        var(--control-inset, 0px)
     );
   }
 }
@@ -13639,7 +13666,8 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
 /* The cards in the middle of the screen, the foot at its bottom. */
 #arena-overlay .overlay-card.match-reveal > .panel-scroll {
   display: grid;
-  align-content: center;
+  /* safe: too much to fit is cut at the foot, never over the cards. */
+  align-content: safe center;
 }
 :root
   body.battle-active
@@ -13767,7 +13795,9 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   margin: 4px auto 0;
 }
 .match-reveal .brief-arena {
+  max-width: 640px;
   margin: 4px auto 0;
+  text-wrap: balance;
 }
 /* The foot: how far the arena has loaded, and "I'm ready". */
 #arena-overlay .match-reveal > .panel-actions {
@@ -14110,15 +14140,29 @@ body.battle-active #arena-overlay#arena-overlay.is-countdown:not(:empty) {
 }
 #raid-prism-controls .prism-icon svg {
   display: block;
-  width: 1.15em;
-  height: 1.15em;
+  width: 1.6em;
+  height: 1.6em;
+}
+/* Each shape's ink edge, and the marks cut into its light shapes. */
+#raid-prism-controls .prism-edge {
+  fill: none;
+  stroke: var(--prism-ink, #14223b);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#raid-prism-controls .prism-pupil {
+  fill: var(--prism-ink, #14223b);
+}
+#raid-prism-controls .prism-tint {
+  fill: var(--prism-act, #14223b);
+  opacity: 0.55;
 }
 
 /* ── Contextual boss actions on phones (owner, 20 Nov 2026; moved and
-   both shown, 24 Nov 2026) ──
-   Prismatail's Turn mirror and Look away sit side by side in the court's
-   free top-right corner, left of the target button (mobile-input.ts
-   contextPair), both always showing. Turn mirror dims while no mirror is in
+   both shown, 24 Nov 2026; round Dash, 22 Dec 2026) ──
+   Prismatail's Turn mirror and Look away stand round Dash (mobile-input.ts
+   pairArc), or in a row left of the target button on a squat screen
+   (contextPair), both always showing. Turn mirror dims while no mirror is in
    reach; Look away lights up while Glare winds up, with the wind-up as a
    gold ring. Each icon is centred on its circle exactly (a drawn icon in a
    box over the whole button). */
@@ -14164,10 +14208,31 @@ body.battle-active.touch-mode.battle-raid
   background: #14223bf0;
   color: #ffebaf;
   font-size: 0;
+  /* Never see-through as the skills are: lit, it has to stand out. */
+  opacity: 1;
   pointer-events: auto;
   transition:
-    opacity 0.15s ease-out,
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
     box-shadow 0.15s ease-out;
+}
+/* Round Dash (mobile-input.ts pairArc): Look away in the box's bottom-left
+   corner and Turn mirror in its top-right one. */
+body.battle-active.touch-mode.battle-raid
+  .touch-context.is-arc
+  #raid-prism-controls.is-context
+  [data-prism-away] {
+  order: -1;
+  align-self: flex-end;
+}
+/* Their names on top, clear of Dash in every language: below, they would run
+   over Dash and the ultimate. */
+body.battle-active.touch-mode.battle-raid
+  .touch-context.is-arc
+  #raid-prism-controls.is-context
+  button::after {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 /* Not a skill: no cooldown ring (.touch-buttons button::before). */
 body.battle-active.touch-mode.battle-raid
@@ -14176,18 +14241,29 @@ body.battle-active.touch-mode.battle-raid
   button::before {
   content: none;
 }
-/* Turn mirror with no mirror in reach: still there, dimmed. */
+/* Turn mirror with no mirror in reach: still there, dimmed. The disc, rim and
+   icon dim (--shown), not the name, which has to read on a pale floor. */
 body.battle-active.touch-mode.battle-raid
   .touch-context
   #raid-prism-controls.is-context
   button:not([data-ready]) {
-  opacity: 0.5;
+  --shown: 50%;
+  border-color: color-mix(in srgb, #e5cc89 var(--shown), transparent);
+  background: color-mix(in srgb, #14223bf0 var(--shown), transparent)
+    padding-box;
 }
 body.battle-active.touch-mode.battle-raid
   .touch-context
   #raid-prism-controls.is-context
   [data-prism-away]:not([data-ready]) {
-  opacity: 0.8;
+  --shown: 80%;
+}
+body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  button:not([data-ready])
+  .prism-icon {
+  opacity: var(--shown);
 }
 body.battle-active.touch-mode.battle-raid
   .touch-context
@@ -14203,8 +14279,8 @@ body.battle-active.touch-mode.battle-raid
   #raid-prism-controls.is-context
   .prism-icon
   svg {
-  width: 48%;
-  height: 48%;
+  width: 68%;
+  height: 68%;
 }
 body.battle-active.touch-mode.battle-raid
   .touch-context
@@ -14216,7 +14292,8 @@ body.battle-active.touch-mode.battle-raid
   left: 50%;
   transform: translateX(-50%);
   color: #fff4cf;
-  font: 700 calc(9px * var(--text-scale, 1)) / 1 var(--font-body);
+  font: 700 calc(9px * var(--text-scale, 1) * var(--control-scale, 1)) / 1
+    var(--font-body);
   white-space: nowrap;
   text-shadow: 0 1px 2px #000;
 }

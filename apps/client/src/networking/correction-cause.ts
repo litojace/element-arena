@@ -9,7 +9,8 @@ import { abilityMoves } from "./expected-push";
  * - hit: a hit on you that pushes or pulls (or one from an ability the
  *   client does not know, such as a raid boss's);
  * - status: a status that changes how you move landed or ended (stun,
- *   freeze, root, slow, taunt, a current...);
+ *   freeze, root, slow, taunt, a current...), or a taunt holds you: you walk
+ *   at someone else, whose next turn the phone cannot know (carryTaunt);
  * - move: your own dash or movement skill ran (the server placed it);
  * - other: none of these. Common "other" corrections mean the prediction
  *   is wrong somewhere: reproduce with scripts/perf/correction-sim.ts.
@@ -87,5 +88,7 @@ export function correctionCause(
       (e) => e.owner === me.id && (e.kind === "dash" || e.kind === "cast"),
     );
   if (moving) return { cause: "move", detail: "" };
+  if (me.statuses.some((s) => s.kind === "taunt" && s.until > time))
+    return { cause: "status", detail: "taunted" };
   return { cause: "other", detail: hits.map((e) => e.abilityId).join(",") };
 }

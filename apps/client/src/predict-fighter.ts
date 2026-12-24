@@ -120,6 +120,46 @@ export function carryCurrent(p: Fighter, snapshotTime: number) {
     )
       s.until = snapshotTime + 1;
 }
+/** A taunt on your own copy of the fighter, with how its taunter moves. */
+type CarriedTaunt = Fighter["statuses"][number] & {
+  taunter?: { x: number; y: number; vx: number; vy: number; at: number };
+};
+/**
+ * Taunted (Grudge Thump), you walk at the taunter, and the server points you
+ * at where it is on every tick. The snapshot's place for it is a round trip
+ * old by the end of the replay, so with a taunter on the move each snapshot
+ * turned you a little and moved you about 8 px, up to 27 times a minute
+ * against a Wombolder (22 Dec 2026). The replay carries the taunter on at
+ * the pace the snapshot shows; a turn it makes meanwhile is the next
+ * snapshot's to tell.
+ */
+export function carryTaunt(
+  p: Fighter,
+  players: readonly Fighter[],
+  snapshotTime: number,
+) {
+  for (const s of p.statuses as CarriedTaunt[]) {
+    if (s.kind !== "taunt") continue;
+    const seat = players.findIndex((q) => q.id === s.by);
+    if (seat < 0) continue;
+    const { x, y, vx, vy } = players[seat];
+    // The server steps the fighters in their order: one after you has not
+    // taken this tick's step yet when you are pointed at it.
+    const after = seat > players.findIndex((q) => q.id === p.id);
+    const at = snapshotTime + (after ? 1 / RULES.tick : 0);
+    s.taunter = { x, y, vx, vy, at };
+  }
+}
+/** Point a carried taunt at where its taunter is at `time`. */
+function aimTaunt(p: Fighter, time: number) {
+  for (const s of p.statuses as CarriedTaunt[]) {
+    if (!s.taunter) continue;
+    const { x, y, vx, vy, at } = s.taunter,
+      ahead = Math.max(0, time - at);
+    s.tx = x + vx * ahead;
+    s.ty = y + vy * ahead;
+  }
+}
 /**
  * Your unanswered inputs as the server will step them: one step each, in
  * order. The first `held` of them pay ticks the server held for them (Wi-Fi
@@ -286,6 +326,7 @@ export function predictFighter(
     p.dashUntil = time + RULES.dashDuration;
     p.dashAt = time + dashCooldownOf(p);
   }
+  aimTaunt(p, time);
   advanceMovement(p, input, 1 / RULES.tick, time);
   const kit = kitOf(p.character, p.rites);
   // A wind-up that ends now (Full Moon, Landslide).

@@ -861,15 +861,17 @@ export const shop = {
 
   // Look pieces (shop.ts LOOK_ITEMS): auras, entrances, frames, finales.
   "shop.look.candy-aura": "Sprinkle aura",
-  "shop.look.candy-aura.text": "A ring of rainbow sprinkles",
+  "shop.look.candy-aura.text":
+    "A giant pink donut to stand in, sprinkles and all",
   "shop.look.candy-entrance": "Gift-box entrance",
-  "shop.look.candy-entrance.text": "Pop out of a gift box",
+  "shop.look.candy-entrance.text": "The box unwraps itself. The gift? You.",
   "shop.look.candy-frame": "Cookie frame",
   "shop.look.candy-frame.text": "A frosted-cookie border",
   "shop.look.candy-victory": "Cake victory",
   "shop.look.candy-victory.text": "A confetti cake bursts behind you",
   "shop.look.galaxy-aura": "Nebula aura",
-  "shop.look.galaxy-aura.text": "A slow, glowing nebula ring",
+  "shop.look.galaxy-aura.text":
+    "Your own spiral galaxy, planet and moon included",
   "shop.look.galaxy-entrance": "Star-tunnel entrance",
   "shop.look.galaxy-entrance.text": "Warp in through a tunnel of stars",
   "shop.look.galaxy-frame": "Planet-ring frame",
@@ -877,7 +879,7 @@ export const shop = {
   "shop.look.galaxy-victory": "Supernova victory",
   "shop.look.galaxy-victory.text": "A supernova blooms behind you",
   "shop.look.retro-aura": "Pixel-heart aura",
-  "shop.look.retro-aura.text": "A ring of pixel hearts",
+  "shop.look.retro-aura.text": "Chunky pixel hearts hop around you, one by one",
   "shop.look.retro-entrance": "Player One entrance",
   "shop.look.retro-entrance.text": "A blocky pixel spawn",
   "shop.look.retro-frame": "Cartridge frame",
@@ -885,7 +887,8 @@ export const shop = {
   "shop.look.retro-victory": "Level Up victory",
   "shop.look.retro-victory.text": "LEVEL UP! in big pixels",
   "shop.look.festival-aura": "Lantern aura",
-  "shop.look.festival-aura.text": "Floating paper lanterns",
+  "shop.look.festival-aura.text":
+    "Four silk lanterns float around you, glowing warm",
   "shop.look.festival-entrance": "Firecracker entrance",
   "shop.look.festival-entrance.text": "Arrive with a firecracker pop",
   "shop.look.festival-frame": "Tassel frame",
@@ -893,7 +896,7 @@ export const shop = {
   "shop.look.festival-victory": "Fireworks victory",
   "shop.look.festival-victory.text": "A fireworks finale",
   "shop.look.garden-aura": "Petal aura",
-  "shop.look.garden-aura.text": "A ring of drifting petals",
+  "shop.look.garden-aura.text": "Two blossoming branches curl around your feet",
   "shop.look.garden-entrance": "Bloom entrance",
   "shop.look.garden-entrance.text": "Bloom out of a flower",
   "shop.look.garden-frame": "Vine frame",
@@ -901,7 +904,8 @@ export const shop = {
   "shop.look.garden-victory": "Flower-shower victory",
   "shop.look.garden-victory.text": "Flowers rain down around you",
   "shop.look.winter-aura": "Snowflake aura",
-  "shop.look.winter-aura.text": "A ring of snowflakes",
+  "shop.look.winter-aura.text":
+    "One giant ice crystal, little snowflakes circling above",
   "shop.look.winter-entrance": "Flurry entrance",
   "shop.look.winter-entrance.text": "Arrive in a snow flurry",
   "shop.look.winter-frame": "Icicle frame",
@@ -909,7 +913,8 @@ export const shop = {
   "shop.look.winter-victory": "Snow-globe victory",
   "shop.look.winter-victory.text": "A snow globe shakes around you",
   "shop.look.seaside-aura": "Seashell aura",
-  "shop.look.seaside-aura.text": "Shells and starfish circle on a ring of foam",
+  "shop.look.seaside-aura.text":
+    "A little wave at your feet, shells and starfish aboard",
   "shop.look.seaside-entrance": "Sandcastle entrance",
   "shop.look.seaside-entrance.text": "Burst out of a sandcastle",
   "shop.look.seaside-frame": "Shell frame",
@@ -917,7 +922,8 @@ export const shop = {
   "shop.look.seaside-victory": "Sunset victory",
   "shop.look.seaside-victory.text": "The sun sets over the waves behind you",
   "shop.look.steamworks-aura": "Gear aura",
-  "shop.look.steamworks-aura.text": "Brass gears turn around a clock face",
+  "shop.look.steamworks-aura.text":
+    "A brass clock on the floor, cogs rolling around its rim",
   "shop.look.steamworks-entrance": "Wind-up entrance",
   "shop.look.steamworks-entrance.text": "Arrive in a puff of steam and cogs",
   "shop.look.steamworks-frame": "Cog frame",
@@ -925,9 +931,10 @@ export const shop = {
     "A toothed brass border with a wind-up key",
   "shop.look.steamworks-victory": "Clock-tower victory",
   "shop.look.steamworks-victory.text":
-    "A great clock strikes twelve behind you",
+    "A great clock strikes twelve beside you",
   "shop.look.borealis-aura": "Northern-lights aura",
-  "shop.look.borealis-aura.text": "Curtains of light rise around you",
+  "shop.look.borealis-aura.text":
+    "An ice floe wrapped in a curtain of northern lights",
   "shop.look.borealis-entrance": "Skyfall entrance",
   "shop.look.borealis-entrance.text": "Ribbons of light fall from the sky",
   "shop.look.borealis-frame": "Polar-star frame",
@@ -936,10 +943,11 @@ export const shop = {
   "shop.look.borealis-victory.text":
     "The whole sky ripples with light behind you",
   "shop.look.firefly-aura": "Firefly aura",
-  "shop.look.firefly-aura.text": "Fireflies drift around you, blinking gold",
+  "shop.look.firefly-aura.text":
+    "A ring of meadow grass, mushrooms and fireflies",
   "shop.look.crystal-aura": "Crystal aura",
   "shop.look.crystal-aura.text":
-    "Violet crystals orbit you and catch the light",
+    "A crown of violet and ice-blue crystals at your feet",
   "shop.look.bubble-entrance": "Bubble entrance",
   "shop.look.bubble-entrance.text": "Float in inside a bubble, then pop out",
   "shop.look.portal-entrance": "Portal entrance",
@@ -954,16 +962,18 @@ export const shop = {
   "shop.look.meteor-victory": "Meteor victory",
   "shop.look.meteor-victory.text": "Meteors streak across the sky behind you",
   "shop.look.music-aura": "Music aura",
-  "shop.look.music-aura.text": "Music notes bop around you to the beat",
+  "shop.look.music-aura.text":
+    "A record spins under you, notes hopping to the beat",
   "shop.look.rune-aura": "Rune aura",
-  "shop.look.rune-aura.text": "A circle of glowing runes turns beneath you",
+  "shop.look.rune-aura.text":
+    "Floating stone tiles, their runes lighting up in turn",
   "shop.look.smoke-entrance": "Smoke-bomb entrance",
   "shop.look.smoke-entrance.text":
     "Appear in a puff of ninja smoke and whirling leaves",
   "shop.look.rainbow-entrance": "Rainbow entrance",
   "shop.look.rainbow-entrance.text": "Land at the foot of a rainbow",
   "shop.look.balloon-victory": "Balloon victory",
-  "shop.look.balloon-victory.text": "Balloons float up behind you",
+  "shop.look.balloon-victory.text": "Balloons float up beside you",
   "shop.look.disco-victory": "Disco victory",
   "shop.look.disco-victory.text":
     "A disco ball spins and lights sweep the floor",
@@ -981,16 +991,17 @@ export const shop = {
   "shop.reward.comet-arrival.text":
     "A falling comet breaks into a trail of golden stars",
   "shop.reward.trailblazer-aura": "Trailblazer aura",
-  "shop.reward.trailblazer-aura.text": "Compass sparks orbit your feet",
+  "shop.reward.trailblazer-aura.text":
+    "A little trail loops around you, with pawprints and flags on a rope",
   "shop.reward.meteor-finale": "Meteor finale",
   "shop.reward.meteor-finale.text":
-    "Three falling stars burst around your celebration",
+    "Three falling stars hit the floor and shoot up sparks",
   "shop.reward.champion-laurel": "Champion laurel",
   "shop.reward.champion-laurel.text":
     "Golden laurels around a royal blue crest",
   "shop.reward.astral-aura": "Astral aura",
   "shop.reward.astral-aura.text":
-    "Violet diamonds travel along two crossing orbits",
+    "Two brass hoops cross around you, a star riding each, over a turning dial",
   "shop.reward.prism-frame": "Prism frame",
   "shop.reward.prism-frame.text":
     "A faceted crystal ring that splits starlight into a rainbow",
@@ -999,7 +1010,7 @@ export const shop = {
     "A star gathers into a point of light, then bursts into a nova",
   "shop.reward.solar-aura": "Solar aura",
   "shop.reward.solar-aura.text":
-    "A blazing sun ring with turning corona rays and orbiting flares",
+    "A great golden sun turns under your feet while three baby suns ride around it",
   "shop.reward.eclipse-finale": "Eclipse finale",
   "shop.reward.eclipse-finale.text":
     "A dark moon crosses the sun and its corona flares into a diamond ring",
@@ -1008,34 +1019,55 @@ export const shop = {
     "Crystal laurels in every color around a golden crest",
   "shop.reward.element-master-frame": "Element Master frame",
   "shop.reward.element-master-frame.text":
-    "A prismatic crown set with all eight element gems",
+    "A prismatic crown set with element gems",
   "shop.reward.season-aurora-frame": "Aurora Trails frame",
   "shop.reward.season-frame.text":
     "An illuminated crest in this season’s colors",
   "shop.reward.season-aurora-aura": "Aurora Trails aura",
-  "shop.reward.season-aura.text": "Orbiting diamonds and a two-tone halo",
+  "shop.reward.season-aurora-aura.text":
+    "Two little stars sled around you on a snowy trail between the pines",
+  "shop.reward.season-ember-aura.text":
+    "A paper festival dragon wiggles and dances around you",
+  "shop.reward.season-tide-aura.text":
+    "You stand on an old sea chart while a tiny ship sails around you",
+  "shop.reward.season-astral-aura.text":
+    "Your own carousel: three ponies ride up and down around you",
   "shop.reward.season-aurora-entrance": "Aurora Trails entrance",
-  "shop.reward.season-entrance.text": "Arrive in a fall of this season’s stars",
+  "shop.reward.season-aurora-entrance.text":
+    "Stars roll down snowy trails and stop at your feet",
   "shop.reward.season-aurora-victory": "Aurora Trails finale",
-  "shop.reward.season-victory.text": "A constellation of falling stars",
+  "shop.reward.season-aurora-victory.text":
+    "Stars turn into a fox with a northern-lights tail",
   "shop.reward.season-ember-frame": "Ember Festival frame",
   "shop.reward.season-ember-aura": "Ember Festival aura",
   "shop.reward.season-ember-entrance": "Ember Festival entrance",
+  "shop.reward.season-ember-entrance.text":
+    "Falling stars feed a festival bonfire behind you",
   "shop.reward.season-ember-victory": "Ember Festival finale",
+  "shop.reward.season-ember-victory.text":
+    "A firebird rises from the coals and spreads its wings",
   "shop.reward.season-tide-frame": "Tidal Voyage frame",
   "shop.reward.season-tide-aura": "Tidal Voyage aura",
   "shop.reward.season-tide-entrance": "Tidal Voyage entrance",
+  "shop.reward.season-tide-entrance.text":
+    "A wave lifts a paper boat up behind you",
   "shop.reward.season-tide-victory": "Tidal Voyage finale",
+  "shop.reward.season-tide-victory.text":
+    "A whale made of stars leaps right behind you",
   "shop.reward.season-astral-frame": "Astral Carnival frame",
   "shop.reward.season-astral-aura": "Astral Carnival aura",
   "shop.reward.season-astral-entrance": "Astral Carnival entrance",
+  "shop.reward.season-astral-entrance.text":
+    "A popcorn cart pops you a whole tub of stars",
   "shop.reward.season-astral-victory": "Astral Carnival finale",
+  "shop.reward.season-astral-victory.text":
+    "A Ferris wheel lights up beside you, star by star",
   "shop.reward.void-frame": "Void Knight frame",
   "shop.reward.void-frame.text":
-    "Black steel, violet runes and crossed swords: collect all sixteen Void Knights",
+    "Black steel, violet runes and crossed swords: collect every Void Knight",
   "shop.reward.cyber-frame": "Cyber Mecha frame",
   "shop.reward.cyber-frame.text":
-    "Chrome plates, neon circuits and a V-fin: collect all sixteen Cyber Mechas",
+    "Chrome plates, neon circuits and a V-fin: collect every Cyber Mecha",
   "shop.reward.arcade-frame": "Arcade frame",
   "shop.reward.arcade-frame.text":
     "Neon tubes, a synthwave grid and a joystick: collect all eight Arcade skins",
@@ -1244,7 +1276,7 @@ export const shop = {
     "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale. Only Story mode hands these out",
   "shop.reward.trails-end-entrance": "Trail's End entrance",
   "shop.reward.trails-end-entrance.text":
-    "A boulder thuds down, bursts into fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
+    "A boulder thuds down, cracks open on a heap of fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
   "shop.title.weekend-champion": "Weekend Champion",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",
@@ -1256,8 +1288,6 @@ export const shop = {
   "shop.title.grandmaster": "Grandmaster",
   "shop.title.international-grandmaster": "International Grandmaster",
   "shop.title.legendary-grandmaster": "Legendary Grandmaster",
-  "shop.title.wingbreaker": "Wingbreaker",
-  "shop.title.lone-phoenix": "Lone Phoenix",
   "shop.title.green-thumb": "Green Thumb",
   "shop.title.master-grower": "Master Grower",
   "shop.title.harvest-legend": "Harvest Legend",
@@ -1283,7 +1313,8 @@ export const shop = {
   "shop.founder.restored": "Your Founder pack is back.",
   "shop.founder.nothing": "No Founder pack on this store account.",
   "shop.founder.failed": "Couldn't reach the store. Try again in a moment.",
-  "shop.founder.noPrice": "Price unavailable",
+  "shop.founder.already":
+    "Already bought the Founder pack? Bring it back here.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "Welcome, Founder!",
   "shop.founder.thanks":

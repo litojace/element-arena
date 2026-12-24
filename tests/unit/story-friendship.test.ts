@@ -141,6 +141,9 @@ const C2: StoryChapter = {
       after: [],
       allies: ["tidefin"],
       foes: [{ champion: "pangrove", level: "easy" }],
+      goals: CHAPTER_1.stages[3].goals.map((g) =>
+        g.kind === "ally-no-down" ? { ...g, allies: ["tidefin"] } : g,
+      ),
       since: 2,
     },
     {

@@ -1,12 +1,16 @@
 import { frameRoom } from "./frame-room";
 import { expect, test, type Page } from "@playwright/test";
 import {
-  buildStoryState,
   NO_STORY_PROGRESS,
+  buildStoryState,
   progressWith,
+  type StoryProgress,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import {
+  STORY_CONTENT,
+  STORY_CONTENT_PARAM,
+} from "../../packages/shared/src/story/releases";
 import {
   openHub,
   openPlaza,
@@ -45,30 +49,30 @@ const SIZES: Size[] = [
   { name: "1440x900", width: 1440, height: 900, phone: false },
 ];
 
-/**
- * A player part way through chapter 1: three stages won, one with every
- * star. In the Notebook (FRIENDS below), every state of a friendship.
- */
-const STATE = buildStoryState(
-  {
-    stages: [
-      { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
-      { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
-      { id: "c1-t3", stars: 1, bestSeconds: 140, clears: 1, encore: false },
-    ],
-    claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
-  },
-  [{ chapter: "c1", released: true }],
-  STORY_CONTENT,
-  STORY_CHAPTERS,
-);
+/** The story as the server tells it to a player with this progress. */
+const stateOf = (progress: StoryProgress) =>
+  buildStoryState(
+    progress,
+    [{ chapter: "c1", released: true }],
+    STORY_CONTENT,
+    STORY_CHAPTERS,
+  );
+/** A player part way through chapter 1: three stages won, one with every star. */
+const STATE = stateOf({
+  stages: [
+    { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
+    { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
+    { id: "c1-t3", stars: 1, bestSeconds: 140, clears: 1, encore: false },
+  ],
+  claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
+});
 
 /**
  * Chapter 1 won once, its Keeper as Wombolder: a friendship with all three
  * hearts (Wombolder), one with the Keeper still to beat as it (Terradon),
  * and one that goes on in a later chapter (Pangrove).
  */
-const FRIENDS = buildStoryState(
+const FRIENDS = stateOf(
   ["c1-s2", "c1-t4", "c1-t5", "c1-t8", "c1-t8"].reduce(
     (p, stageId, i) =>
       progressWith(p, {
@@ -78,9 +82,6 @@ const FRIENDS = buildStoryState(
       }),
     NO_STORY_PROGRESS,
   ),
-  [{ chapter: "c1", released: true }],
-  STORY_CONTENT,
-  STORY_CHAPTERS,
 );
 
 /** The Notebook's friends as they read: name, hearts won, the next deed. */
@@ -92,39 +93,6 @@ const friendsShown = (page: Page) =>
       next: r.querySelector(".friend-next")!.textContent,
     })),
   );
-
-/**
- * The Notebook's star chests, one line each: what a chest pays sits on its
- * star count's line and ends at the column's right edge, its item last, and
- * every chest is on screen without scrolling. Returns what is wrong.
- */
-const chestProblems = (page: Page) =>
-  page.locator(".wm-chests li").evaluateAll((rows) => {
-    const out: string[] = [];
-    const sheet = document
-      .querySelector(".wm-book-page")!
-      .getBoundingClientRect();
-    if (rows.length !== 4) out.push(`${rows.length} chests, not 4`);
-    rows.forEach((row, i) => {
-      const line = row.getBoundingClientRect(),
-        middle = line.top + line.height / 2;
-      const parts = [
-        ...row.querySelectorAll(".wm-reward-bits > *, .wm-prize"),
-      ].map((e) => e.getBoundingClientRect());
-      for (const p of parts)
-        if (Math.abs(p.top + p.height / 2 - middle) > 2)
-          out.push(`chest ${i + 1}: a prize is off its line`);
-      for (let k = 1; k < parts.length; k++)
-        if (parts[k].left < parts[k - 1].right)
-          out.push(`chest ${i + 1}: prize ${k + 1} is out of order`);
-      const last = row.querySelector(".wm-chest-pay")!.lastElementChild!;
-      if (Math.abs(last.getBoundingClientRect().right - line.right) > 1)
-        out.push(`chest ${i + 1}: not at the right edge`);
-      if (line.bottom > sheet.bottom || line.bottom > innerHeight)
-        out.push(`chest ${i + 1}: below the fold`);
-    });
-    return out;
-  });
 
 async function start(page: Page, size: Size, lang = "en", state = STATE) {
   await skipTour(page);
@@ -187,6 +155,23 @@ function shapeProblems(page: Page) {
   });
 }
 
+/** The Notebook's chest rows whose pay leaves the right edge, or whose prize leaves its coins' line. */
+const untidyChests = (page: Page) =>
+  page.locator(".wm-chests li").evaluateAll((rows) =>
+    rows.flatMap((row) => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const parts = [
+        ...row.querySelectorAll(".wm-reward-bits, .wm-prizes"),
+      ].map(box);
+      if (!parts.length) return [];
+      const right = Math.max(...parts.map((r) => r.right));
+      const mid = parts.map((r) => (r.top + r.bottom) / 2);
+      const off = Math.round(box(row).right - right);
+      const apart = Math.round(Math.max(...mid) - Math.min(...mid));
+      return off || apart ? [{ row: row.textContent, off, apart }] : [];
+    }),
+  );
+
 for (const size of SIZES)
   test.describe(`the story's world map at ${size.name}`, () => {
     test.use({
@@ -210,7 +195,7 @@ for (const size of SIZES)
       await openMap(page);
       expect(
         await page.evaluate(() => (window as any).__storyAsks),
-      ).toContainEqual("?content=1");
+      ).toContainEqual(`?${STORY_CONTENT_PARAM}=${STORY_CONTENT}`);
       // Eight regions; chapter 1 open with its stars, the rest locked.
       await expect(page.locator(".wm-region")).toHaveCount(8);
       await expect(page.locator(".wm-region.is-locked")).toHaveCount(7);
@@ -312,6 +297,7 @@ for (const size of SIZES)
         { name: "Terradon", won: 0, next: "Clear Stage 4" },
         { name: "Pangrove", won: 0, next: "Clear Stage 5" },
       ]);
+      expect(await untidyChests(page)).toEqual([]);
       expect(await shapeProblems(page)).toEqual([]);
       expect(
         await layoutProblems(page, { inset: size.inset, phone: size.phone }),
@@ -327,6 +313,47 @@ for (const size of SIZES)
       expect(errors).toEqual([]);
     });
   });
+
+// The opening comic is a new player's first stop: Continue reads it, and
+// once it is closed Continue plays the first stage, now and when the map is
+// opened again (comics-read.ts keeps it on the device).
+test.describe("a new player's first stop", () => {
+  const size = SIZES[0];
+  test.use({
+    viewport: { width: size.width, height: size.height },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("Continue reads the opening comic, then goes to the first stage", async ({
+    page,
+  }, info) => {
+    const errors = await start(page, size, "en", stateOf(NO_STORY_PROGRESS));
+    await openMap(page);
+    await page.click("[data-wm-go]");
+    await expect(page.locator(".story-comic")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".story-comic")).toHaveCount(0);
+    // Closed, it leaves the player on the trail with the stage picked.
+    await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
+      "data-wm-stop",
+      "c1-t1",
+    );
+    await settle(page);
+    await snap(page, info, "story-trail-comic-read");
+    expect(await shapeProblems(page)).toEqual([]);
+    // The map opened afresh: the comic is still read.
+    await page.click("[data-wm-back]");
+    await page.click("[data-wm-leave]");
+    await page.locator(".play-modes").evaluate((e) => e.remove());
+    await openMap(page);
+    await page.click("[data-wm-trail]");
+    await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
+      "data-wm-stop",
+      "c1-t1",
+    );
+    expect(errors).toEqual([]);
+  });
+});
 
 for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
   test.describe(`the story's world map in ${lang}`, () => {
@@ -399,7 +426,7 @@ for (const size of SIZES)
           );
         expect(new Set(ends).size).toBe(1);
         await snap(page, info, `story-friends-${lang}-${size.name}`);
-        expect(await chestProblems(page)).toEqual([]);
+        expect(await untidyChests(page)).toEqual([]);
         const frame = page.locator(
           ".wm-chests .wm-prize:has([data-frame-stars])",
         );

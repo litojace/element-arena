@@ -20,7 +20,7 @@ import type {
 import { t } from "../../i18n";
 import { esc } from "../../ui/components";
 import { friendColor, friendFace, friendHeartsMarkup } from "../friend-hearts";
-import { stageLabel } from "../story-results";
+import { stageLabel } from "../stage-label";
 import { chapterFriends, heartsOf, nextHeart, type NextHeart } from "./friends";
 import { rewardBits } from "./reward-view";
 

@@ -1,3 +1,4 @@
+import { sayReady } from "./battle/say-ready";
 import { setHudHidden, setHudMarkup } from "./hud-dom";
 import { drawBossBattleEffects } from "./boss-spell-art";
 import { resultXp } from "./adventure-ui";
@@ -34,10 +35,15 @@ import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { raidContributions } from "./raid-presentation";
 import { paintRaidHud, raidHudView } from "./raid-hud";
+import { watchCallout } from "./battle/callout-cover";
 import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
 import { storyLine } from "./story/story-lines";
 import { storyLineKey } from "../../../packages/shared/src/story/lines";
+import { storyFloorCard } from "./story/story-floor-card";
 import { renderStoryResults } from "./story/story-results";
+import { briefingKicker } from "./story/stage-label";
+import { stageWhy } from "./story/stage-why";
+import { stageWin } from "./story/stage-win";
 import type Phaser from "phaser";
 import type { LayerAt } from "./raid-layers";
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
@@ -47,6 +53,7 @@ import {
   isRaider,
   type RaidAttack,
   type RaidPingKind,
+  type RaidState,
   type RaidProgress,
 } from "../../../packages/shared/src/raid";
 import { t } from "./i18n";
@@ -111,6 +118,34 @@ const time = (s: number) =>
 export { portraitAvatar } from "./portraits";
 /** The result whose saved progress was already fetched, per overlay. */
 const resultProgress = new WeakMap<HTMLElement, string>();
+/**
+ * The boss's name over its briefing, with the run's trait ("Ancient
+ * Cragmuff"). A story stage's Keeper has none, but in an Encore.
+ */
+const briefingTitle = (r: RaidState) =>
+  r.trait
+    ? t("raid.brief.name", {
+        trait: traitName(r.trait),
+        boss: raidBossTitle(r),
+      })
+    : raidBossTitle(r);
+/** The briefing's closed notes: the trait, each fighter's trick, the signals. */
+function briefingExtra(s: Snapshot, myId: string, signals: string) {
+  const { trait, partySize } = s.raid!;
+  const notes =
+    (trait
+      ? `<p><b>${escape(traitName(trait))}</b> · ${escape(traitText(trait))}</p>`
+      : "") +
+    perkLines(s, myId) +
+    (partySize > 1
+      ? `<p class="raid-signals">${t("raid.brief.signals", { signals })}</p>`
+      : "");
+  return (
+    notes &&
+    `<details class="rc-extra" id="raid-briefing-extra"><summary>${escape(t("raid.brief.extra"))}</summary>${notes}</details>`
+  );
+}
+
 export function renderRaidUI(
   state: Snapshot,
   me: Fighter,
@@ -138,7 +173,7 @@ export function renderRaidUI(
   // sealed or down is told in the callout and on the court, so the HUD shows
   // the boss only.
   raidControls(state, me, request);
-  paintRaidHud(hud, raidHudView(state, me));
+  if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
   paintRaidParty(state, me);
   const overlay = document.getElementById("arena-overlay")!;
   // Fetch saved progress once per result: the caller refreshes frame stars
@@ -170,18 +205,20 @@ export function renderRaidUI(
   let title = "",
     body = "",
     actions = "";
-  // A Spire climb: its own briefing, blessing cards and results.
-  const spire = r.spire ? spireOverlay(state, me) : undefined;
-  const kicker = spire?.kicker ?? t("raid.brief.kicker");
+  // A Spire climb: its own briefing, blessing cards and results (a story
+  // stage in a Spire room: its own briefing).
+  const spire = r.spire
+    ? (storyFloorCard(state, me) ?? spireOverlay(state, me))
+    : undefined;
+  const kicker =
+    spire?.kicker ??
+    (state.story
+      ? briefingKicker(state.story.stageId, state.story.encore)
+      : t("raid.brief.kicker"));
   if (state.phase === "briefing" && arena?.auto) {
     // A solo start, its tips already read in the start's confirm: only the
     // arena loading, then straight into the fight.
-    title = spire
-      ? spire.title
-      : t("raid.brief.name", {
-          trait: traitName(r.trait),
-          boss: raidBossTitle(r),
-        });
+    title = spire ? spire.title : briefingTitle(r);
     body = `<p class="rc-solo-start">${escape(t("raid.brief.soloStart"))}</p>`;
     actions = uiActions(
       uiButton(
@@ -195,14 +232,11 @@ export function renderRaidUI(
     );
   } else if (spire) ({ title, body, actions } = spire);
   else if (state.phase === "briefing") {
-    title = t("raid.brief.name", {
-      trait: traitName(r.trait),
-      boss: raidBossTitle(r),
-    });
+    title = briefingTitle(r);
     const signals = (Object.keys(RAID_PINGS) as RaidPingKind[])
       .map((k) => `<b>${RAID_PINGS[k].key}</b> ${escape(raidPing(k, r.boss))}`)
       .join(" · ");
-    body = `<div class="rc-body" tabindex="0" role="region" aria-label="${escape(t("raid.brief.instructions"))}">${raidBriefingGuide(r.boss, me.character, r.partySize === 1)}<details class="rc-extra" id="raid-briefing-extra"><summary>${escape(t("raid.brief.extra"))}</summary><p><b>${escape(traitName(r.trait))}</b> · ${escape(traitText(r.trait))}</p>${perkLines(state, me.id)}${r.partySize > 1 ? `<p class="raid-signals">${t("raid.brief.signals", { signals })}</p>` : ""}</details></div>`;
+    body = `<div class="rc-body" tabindex="0" role="region" aria-label="${escape(t("raid.brief.instructions"))}">${stageWhy(state.story?.stageId)}${raidBriefingGuide(r.boss, me.character, r.partySize === 1, stageWin(state.story?.stageId))}${briefingExtra(state, me.id, signals)}</div>`;
     actions = `<p class="ui-note rc-meta">${escape(t(r.partySize === 1 ? (soloRevives(r.boss, r.variant) ? "raid.brief.meta.soloRevive" : "raid.brief.meta.solo") : "raid.brief.meta.team"))}</p>${r.partySize === 1 && !soloRevives(r.boss, r.variant) ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}${uiActions(readyButton(t("raid.brief.ready"), t("raid.brief.readyLabel")))}`;
   } else if (state.phase === "countdown") {
     title = LIVE_COUNTDOWN;
@@ -318,7 +352,7 @@ export function renderRaidUI(
     rites
       ? (spire?.screen ?? ritesScreen(state, me, kicker))
       : shared
-        ? `<div class="ui rc-card ${state.phase === "finished" ? `is-results ${r.result === "victory" ? "is-victory" : "is-defeat"}` : "is-briefing"}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${state.phase === "finished" ? `<div class="rc-body panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div>` : body}<footer class="rc-foot">${actions}</footer></div>`
+        ? `<div class="ui rc-card ${state.phase === "finished" ? `is-results ${r.result === "victory" ? "is-victory" : "is-defeat"}` : `is-briefing${state.story ? " is-story" : ""}`}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${state.phase === "finished" ? `<div class="rc-body panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div>` : body}<footer class="rc-foot">${actions}</footer></div>`
         : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${escape(kicker)}</span><h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
     undefined,
     // Picking a rite redraws the same panel: it doesn't pop in again.
@@ -368,7 +402,7 @@ export function renderRaidUI(
     ?.classList.toggle("is-urgent", state.remaining <= 5);
   bindRaidRiteDetails(overlay);
   const ready = overlay.querySelector<HTMLButtonElement>("#raid-instructions");
-  if (ready) ready.onclick = () => void request("instructions-ready");
+  if (ready) ready.onclick = () => void sayReady();
   for (const b of Array.from(
     overlay.querySelectorAll<HTMLButtonElement>("[data-raid-rite]"),
   ))
@@ -392,7 +426,7 @@ export function renderRaidWatchHud(state: Snapshot) {
     hud.id = "raid-hud";
     document.getElementById("battle")!.prepend(hud);
   }
-  paintRaidHud(hud, raidHudView(state, nobody));
+  if (paintRaidHud(hud, raidHudView(state, nobody))) watchCallout(hud);
   paintRaidParty(state, nobody);
 }
 /**
@@ -766,36 +800,12 @@ export function drawRaidArena(
     }
   if (r.closingRadius)
     g.lineStyle(6, 0xef6e7e, 0.7).strokeCircle(800, 450, r.closingRadius);
-  // Team signals over raiders' heads.
+  // "Stack on me": a ring on the ground, here. (Each signal's badge is over
+  // the raider's name plate: battle/raid-ping-badges.ts.)
   for (const ping of r.pings ?? []) {
+    if (ping.kind !== "stack" || ping.until <= state.time) continue;
     const p = state.players.find((q) => q.id === ping.playerId);
-    if (!p || ping.until <= state.time) continue;
-    const y = p.y - 112,
-      bob = reduced ? 0 : Math.sin(state.time * 6) * 3;
-    const color =
-      ping.kind === "stack"
-        ? 0xffd65b
-        : ping.kind === "revive"
-          ? 0x7dffb0
-          : 0xffa94d;
-    g.fillStyle(0x0c1b32, 0.92).fillCircle(p.x, y + bob, 18);
-    g.lineStyle(3, color, 1).strokeCircle(p.x, y + bob, 18);
-    if (ping.kind === "stack") {
-      g.lineStyle(3, color, 1)
-        .lineBetween(p.x, y + bob - 9, p.x, y + bob + 4)
-        .lineBetween(p.x - 6, y + bob - 2, p.x, y + bob + 4)
-        .lineBetween(p.x + 6, y + bob - 2, p.x, y + bob + 4)
-        .lineBetween(p.x - 9, y + bob + 9, p.x + 9, y + bob + 9);
-      // A ring on the ground: "here".
-      g.lineStyle(2, color, 0.7).strokeEllipse(p.x, p.y + 14, 90, 34);
-    } else if (ping.kind === "revive")
-      g.lineStyle(4, color, 1)
-        .lineBetween(p.x - 8, y + bob, p.x + 8, y + bob)
-        .lineBetween(p.x, y + bob - 8, p.x, y + bob + 8);
-    else {
-      g.lineStyle(2.5, color, 1).strokeCircle(p.x, y + bob, 8);
-      g.fillStyle(color, 1).fillCircle(p.x, y + bob, 3);
-    }
+    if (p) g.lineStyle(2, 0xffd65b, 0.7).strokeEllipse(p.x, p.y + 14, 90, 34);
   }
   // Single-bodied bosses draw on the boss layer; the twins and Gloomshade's
   // copies each get a layer of their own (their memory stays keyed on g).

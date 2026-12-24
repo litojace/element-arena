@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { bodyOnly } from "./body-only";
 import { openHub, snap } from "./helpers";
 import { exposeAccount, shopServer } from "./shop-server";
 
@@ -135,6 +136,8 @@ for (const graphics of ["high", "low"] as const) {
     });
     try {
       const page = await context.newPage();
+      // Bodies are compared: a skin's ring on the floor is not one.
+      await bodyOnly(page);
       await page.addInitScript((level) => {
         localStorage.setItem("ea-graphics", level);
       }, graphics);
