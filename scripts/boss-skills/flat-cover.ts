@@ -1,33 +1,14 @@
 // How much of the screen flat color covers in one frame: every shape a
 // Graphics layer fills or strokes, from the commands it holds. Glow, smoke and
 // pictures are counted by the effects engine; a wash over the whole court
-// costs a weak phone a layer of its own all the same.
+// costs a weak phone a layer of its own all the same. A still drawing (STILL)
+// is passed over: only the raiders' own moves use one, whichever attacks run.
 
-import { COMMAND } from "../../apps/client/src/graphics-list/commands";
+import {
+  COMMAND,
+  numbersAfter,
+} from "../../apps/client/src/graphics-list/commands";
 
-/** How many numbers follow each command in a layer's list. */
-const ARGUMENTS: Record<number, number> = {
-  [COMMAND.ARC]: 7,
-  [COMMAND.BEGIN_PATH]: 0,
-  [COMMAND.CLOSE_PATH]: 0,
-  [COMMAND.FILL_RECT]: 4,
-  [COMMAND.LINE_TO]: 2,
-  [COMMAND.MOVE_TO]: 2,
-  [COMMAND.LINE_STYLE]: 3,
-  [COMMAND.FILL_STYLE]: 2,
-  [COMMAND.FILL_PATH]: 0,
-  [COMMAND.STROKE_PATH]: 0,
-  [COMMAND.FILL_TRIANGLE]: 6,
-  [COMMAND.STROKE_TRIANGLE]: 6,
-  [COMMAND.SAVE]: 0,
-  [COMMAND.RESTORE]: 0,
-  [COMMAND.TRANSLATE]: 2,
-  [COMMAND.SCALE]: 2,
-  [COMMAND.ROTATE]: 1,
-  [COMMAND.GRADIENT_FILL_STYLE]: 8,
-  [COMMAND.GRADIENT_LINE_STYLE]: 6,
-  [COMMAND.FILL_ELLIPSE]: 5,
-};
 /** Fainter than this, a shape is as good as not there. */
 const SEEN = 0.02;
 
@@ -89,6 +70,13 @@ function lengthIn(line: Point[], v: View) {
   return long;
 }
 
+/** An ellipse's outline: its middle, half its width and height, its points. */
+const ellipse = ([x, y, halfWide, halfHigh, points]: number[]): Point[] =>
+  Array.from({ length: points }, (_, k) => {
+    const angle = (k / points) * Math.PI * 2;
+    return [x + Math.cos(angle) * halfWide, y + Math.sin(angle) * halfHigh];
+  });
+
 /** What one layer's shapes cover, in screens; shapes over each other add up. */
 export function flatCover(commands: readonly number[], view: View): number {
   let m: Matrix = [1, 0, 0, 1, 0, 0],
@@ -113,7 +101,7 @@ export function flatCover(commands: readonly number[], view: View): number {
     };
   for (let i = 0; i < commands.length;) {
     const what = commands[i],
-      count = ARGUMENTS[what];
+      count = numbersAfter(commands, i);
     if (count === undefined)
       throw new Error(`flat-cover: no such command ${what} at ${i}`);
     const a = commands.slice(i + 1, i + 1 + count);
@@ -128,17 +116,16 @@ export function flatCover(commands: readonly number[], view: View): number {
         const angle = from + ((to - from) * k) / n;
         lineTo(at(x + Math.cos(angle) * r, y + Math.sin(angle) * r));
       }
-    } else if (what === COMMAND.FILL_ELLIPSE) {
-      const [x, y, halfWide, halfHigh, points] = a;
-      fills(
-        Array.from({ length: points }, (_, k) => {
-          const angle = (k / points) * Math.PI * 2;
-          return at(
-            x + Math.cos(angle) * halfWide,
-            y + Math.sin(angle) * halfHigh,
-          );
-        }),
-      );
+    } else if (what === COMMAND.FILL_ELLIPSE)
+      fills(ellipse(a).map((p) => at(...p)));
+    else if (what === COMMAND.STROKE_ELLIPSE) {
+      const line = ellipse(a).map((p) => at(...p));
+      strokes([...line, line[0]]);
+    } else if (what === COMMAND.FILL_BAND) {
+      // Station by station: a point on the one edge and one on the other.
+      const corner = (k: number) => at(a[1 + k * 2], a[2 + k * 2]);
+      for (let k = 0; k + 3 < a[0] * 2; k += 2)
+        fills([corner(k), corner(k + 1), corner(k + 3), corner(k + 2)]);
     } else if (what === COMMAND.CLOSE_PATH) {
       const last = path[path.length - 1];
       if (last?.length) last.push(last[0]);

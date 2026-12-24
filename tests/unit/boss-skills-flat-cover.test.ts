@@ -1,6 +1,9 @@
 // The boss films' own measure of flat color (scripts/boss-skills/flat-cover.ts).
 import { describe, expect, it } from "vitest";
-import { COMMAND } from "../../apps/client/src/graphics-list/commands";
+import {
+  COMMAND,
+  numbersAfter,
+} from "../../apps/client/src/graphics-list/commands";
 import { flatCover } from "../../scripts/boss-skills/flat-cover";
 
 const view = { x: 100, y: 0, width: 200, height: 100 },
@@ -43,6 +46,32 @@ describe("how much of the screen flat color covers", () => {
       (Math.PI * 60 * 20) / 20000,
       2,
     );
+  });
+  it("counts the outline of an ellipse, and a band by its stations", () => {
+    const line = [COMMAND.LINE_STYLE, 4, 0xffffff, 1],
+      ring = [COMMAND.STROKE_ELLIPSE, 200, 50, 20, 20, 64];
+    expect(flatCover([...line, ...ring], view)).toBeCloseTo(
+      (Math.PI * 40 * 4) / 20000,
+      2,
+    );
+    // Two stretches of a ribbon 20 px high, 50 px long each.
+    const band = [
+      [COMMAND.FILL_BAND, 3],
+      [120, 40, 120, 60],
+      [170, 40, 170, 60],
+      [220, 40, 220, 60],
+    ].flat();
+    expect(flatCover([...color, ...band], view)).toBeCloseTo(2000 / 20000);
+  });
+  it("knows the length of every command the game has", () => {
+    // One of each, with as many zeros as it takes: none may throw.
+    for (const what of Object.values(COMMAND)) {
+      const numbers = numbersAfter([what, 0], 0);
+      expect(numbers, `command ${what}`).toBeDefined();
+      expect(() =>
+        flatCover([what, ...Array<number>(numbers!).fill(0)], view),
+      ).not.toThrow();
+    }
   });
   it("follows a layer that is moved, turned and scaled", () => {
     const turned = [14, 16, 200, 50, 18, Math.PI / 2, 17, 2, 2],
