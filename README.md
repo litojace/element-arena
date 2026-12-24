@@ -85,8 +85,8 @@ All of chapter 1 as it plays with Auto on, at 844x390 (2x, 30 frames a
 second), from the game. The opening, Plan A, Acorn, coach, ask why, a good
 while and one night are at `aa16b3476`; rump and knock at `d68eb8833`; Go away
 at `f7af5e965`; the rest at `1dc01bb04`, since nothing they show has changed
-after it. The English ones of the first seven, the English whole film and the
-second answers are being filmed again; until then they are the ones before.
+after it. The second answers are being filmed again; until then they
+are the ones before.
 
 - `chapter-1-vi.mp4` (7:02), `chapter-1-en.mp4` (6:54): the sixteen comics in
   story order, 0.7 s of dark between them. The fights in between are not in it.
