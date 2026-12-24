@@ -254,3 +254,26 @@ Left without YOU, and why:
 The check that a bubble names the right speaker (ff5c3757d's test) is in; no chapter 6 bubble uses `from`.
 
 `story-comic-cast.test.ts`, "keeps each name under a fighter inside the panel", is one of the known reds (chapter 3's opening). It can hide a new miss of ours: read its list, not only its color. It named four of these pages on the first try; now only chapter 3's page is on it.
+
+## Prizes: only once #1669 and #1670 are on main
+
+From the LEAD (24 Dec; #320, comments 8034548666 and 8034767924). Checked that morning: both PRs still open. **Never add a line before its PR is on main** (or merged into the branch): the server refuses a prize whose row is missing, and `stickerPackOf` throws for a chapter without a pack. In `packages/shared/src/story/chapters/c6.ts`, with `SINCE` as it stands there:
+
+| Where                 | What to add                                                    | Needs |
+| --------------------- | -------------------------------------------------------------- | ----- |
+| `KEEPER` (c6-t8)      | `titles: [{ id: KEEPER_TITLES.c6.title, since: SINCE }]`       | #1670 |
+| The chest at 6 stars  | `items: [{ id: stickerPackOf("c6").item, since: SINCE }]`      | #1669 |
+| The chest at 12 stars | `items: [{ id: STORY_FRAMES.c6.id, since: SINCE }]`            | #1670 |
+
+Imports: `stickerPackOf` from `../../stickers.js`, `STORY_FRAMES` from `../../journey.js`, `KEEPER_TITLES` from `../keeper-titles.js`. The chests keep their coins. Then change the comment at the top of `c6.ts` that says the prizes come later.
+
+## What a merge of chapter 6 loses without a conflict
+
+From account 2's joined trial of the whole story (`docs/story-all-trial.md` on `claude/story-all-trial`), which joined e3e391934. When main comes in:
+
+- **`facingsOf`** (`comic-actors.ts`): chapter 6 wrote it anew and in another place, so git dropped main's copy with no conflict. Keep one copy, chapter 6's (each way once), beside `inOwnLook` and `hasMoreOn`, and keep in those two what the other chapters added (stars, light). The side branch `claude/story-ch6-before` has it right for chapters 5 and 6. Tests: `story-comic-champion.test.ts` and `story-comic-moves.test.ts`.
+- **By hand there too:** `arena-scene.ts` (`keeperStage` beside `stageGems`), `cast/champion.ts` (chapter 6's `facingAssets` with chapter 5's glasses), `raid.ts` (the glass and the landing), `keeper-art-table.ts` (Lumiwick's rows came in a merge commit).
+- **Lists** (sets, backdrops, cast, comics, cues, sound files, keepers, catalog, lines): keep both sides, chapters in number order; `STORY_CONTENT` 6.
+- **A clean merge can leave a line twice** where a commit was cherry-picked, or delete another chapter's files: run the typecheck, read `git diff --name-status main...` for deletions, and look at docs and tests by eye.
+- **For chapter 7, after us:** its trail calls the wish wall's `chair` without the `leans` chapter 6 gave it; there it is `chair(c, DUSK, 1)`.
+- Repaint what `story-scenery.test.ts` and `story-trail-paint.test.ts` name after the merge, never before.
