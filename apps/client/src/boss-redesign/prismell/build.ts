@@ -30,6 +30,7 @@ export const BUILD: PrismellBuild = {
     };
   }),
   headR: 39,
+  headHidden: (view) => view === 4,
   feeler: FEELER.long,
   eyes: FACES.map(eyesAt),
   mouth: FACES.map((view) => {

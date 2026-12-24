@@ -2,15 +2,18 @@
 // and the joints its temper moves: ears, tail and pompom.
 import { moved, mul, scaled, turned } from "../kit/affine";
 import { lerp } from "../kit/color";
-import { VIEWS } from "../kit/view";
-import { POM, capPivot, capTip } from "./cap";
+import { circleOf, comesOut } from "../kit/edge";
+import { rim } from "../kit/mass";
+import { VIEWS, type Pt } from "../kit/view";
+import type { SnoozakuTrunk } from "../../boss-snoozaku";
+import { POM, capBalls, capPivot, capTip } from "./cap";
 import { earAt, type Side } from "./ears";
 import { eyesAt } from "./eyes";
 import { inGold } from "./gilt";
-import { JOINTS } from "./shape";
+import { HEAD, HEAD_VIEWS, JOINTS } from "./shape";
 import type { SnoozakuBuild, SnoozakuPart } from "./skeleton";
 import { TEMPER } from "./temper";
-import { trunkRoot, trunkTip } from "./trunk";
+import { TRUNK_POSES, trunkRoot, trunkTip } from "./trunk";
 
 const NONE = scaled(1);
 /** How much of its bristling fur stands up in the second chapter. */
@@ -38,6 +41,21 @@ const parts = VIEWS.map((V) => {
 });
 const tails = VIEWS.map((V) => V.at(JOINTS.tail));
 
+/** Its trunk's tip; from behind, where its breath comes out past head and cap. */
+const breathesFrom = (view: number, trunk: SnoozakuTrunk): Pt => {
+  const tip = trunkTip(view, trunk);
+  if (view < 3) return tip;
+  return capBalls(view).reduce(
+    (from, { at, r }) => comesOut(circleOf(at, r), from, view),
+    comesOut(rim(HEAD, HEAD_VIEWS[view]), tip, view),
+  );
+};
+const TIPS = VIEWS.map(
+  (_, view) =>
+    Object.fromEntries(
+      TRUNK_POSES.map((pose) => [pose, breathesFrom(view, pose)]),
+    ) as Record<SnoozakuTrunk, Pt>,
+);
 /** The ears before or behind the head, laid back as it bristles. */
 const ears = (view: number, back: number, front: boolean) =>
   ([1, -1] as Side[]).flatMap((side): SnoozakuPart[] => {
@@ -115,7 +133,8 @@ export const BUILD: SnoozakuBuild = {
     };
   }),
   trunkAt: VIEWS.map((_, view) => trunkRoot(view)),
-  tip: (view, trunk) => (view < 3 ? trunkTip(view, trunk) : null),
+  tip: (view, trunk) => TIPS[view][trunk],
+  breathBehind: true,
   eyes: VIEWS.map((_, view) => eyesAt(view)),
   clouds: (i, phase, turned) => TEMPER.clouds(i, phase, turned),
   temper: TEMPER,

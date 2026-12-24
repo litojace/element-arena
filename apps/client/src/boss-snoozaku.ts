@@ -654,10 +654,11 @@ export function snoozakuPlacements(
       layer.push(place("charge" + i, charge.piece, at, strong * charge.alpha));
   }
   // notes from the trunk, bubbles, snores
+  const blown = build.breathBehind && v > 2 ? back : out;
   if (P.notes > 0.02)
     for (let i = 0; i < 3; i++) {
       const u = (t * 0.8 + i / 3) % 1;
-      out.push(
+      blown.push(
         place(
           "note" + i,
           "note",
@@ -679,7 +680,7 @@ export function snoozakuPlacements(
     for (let i = 0; i < 3; i++) {
       const u = (t * 0.9 + i / 3) % 1;
       const s = (0.45 + u * 0.55) * (0.8 + 0.2 * P.bubbles);
-      out.push(
+      blown.push(
         place(
           "bub" + i,
           "bubble",

@@ -59,6 +59,9 @@ const caps = HEAD_VIEWS.map((V, view) => {
 /** What the cap turns about, and where its pompom hangs, on the head. */
 export const capPivot = (view: number): Pt => caps[view].V.at(MIDDLE);
 export const capTip = (view: number): Pt => caps[view].tip;
+/** The balls its cone is made of, as a view shows them. */
+export const capBalls = (view: number) =>
+  caps[view].cone.map(({ at, r }) => ({ at: caps[view].V.at(at), r }));
 
 const TWISTS = 7;
 const ring: Ball[] = curveOf(

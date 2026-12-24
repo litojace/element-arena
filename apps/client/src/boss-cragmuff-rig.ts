@@ -284,12 +284,15 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
     head,
     core: weak,
     feet: placed.hooves.map(at),
+    horns: placed.horns.map(at),
+    fists: placed.fists?.map(at),
     facing,
   });
   return {
     ...weak,
     head,
     eyes: placed.eyes.map(at),
+    shine: placed.shine && at(placed.shine),
   };
 }
 

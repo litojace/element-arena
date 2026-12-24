@@ -530,6 +530,8 @@ export function inkPlacements(
     moon: { x: number; y: number };
     gem?: { x: number; y: number };
     mouth?: { x: number; y: number };
+    /** From behind: where what leaves its gem and mouth comes out past it. */
+    past?: { gem: { x: number; y: number }; mouth: { x: number; y: number } };
     eyes: { x: number; y: number }[];
     moonGlow: number;
     paw: { x: number; y: number };
@@ -693,6 +695,12 @@ export function inkPlacements(
     out.gem = pt(m, build.gem[v].x, build.gem[v].y + dy);
     out.mouth = pt(m, build.mouth[v].x, build.mouth[v].y + 4 + dy);
   }
+  const past = build.past?.[v];
+  if (past)
+    out.past = {
+      gem: pt(bm, past.gem.x, past.gem.y),
+      mouth: pt(bm, past.mouth.x, past.mouth.y),
+    };
   // the core, found or staggered: a gleam low on the belly
   const cc = sq(A.core);
   out.core = pt(m, cc.x, cc.y);

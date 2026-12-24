@@ -130,7 +130,10 @@ export function drawRaidBoss(
   if (ascendant && core && !pose.dead)
     paintAscendantAura(g, boss.x, boss.y, core, pose.time, r.phase, reduced);
   // The cast aura every boss gathers around its core.
-  if (core && !pose.dead) paintBossAura(g, "grumblecrag", core.x, core.y, life);
+  if (core && !pose.dead) {
+    const { x, y } = core.shine ?? core;
+    paintBossAura(g, "grumblecrag", x, y, life, 1, false, !!core.shine);
+  }
   for (const f of pose.fragments) {
     const fx = f.x + f.vx * f.age,
       fy = f.y + f.vy * f.age + 160 * f.age * f.age;

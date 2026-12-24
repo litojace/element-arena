@@ -212,6 +212,7 @@ export function paintLumiwick(
     core,
     // Its ribbons hang from its hem: what it has for a tail.
     tail: at(placed.hem),
+    gaze: placed.gaze && at(placed.gaze),
     back: at(placed.crest),
     facing,
   });

@@ -313,6 +313,30 @@ Each is a part of the approved look, so none can go unseen. Fewer cells for his
 tail, body and eyes would save four images, but the page would outgrow
 today's.
 
+## Where an effect leaves a boss
+
+`bossAnchors(scene, id, seat)` (`apps/client/src/boss-anchors/`) gives these
+points live, in all eight facings. Hang an effect on one by its name; never
+measure from a boss's middle.
+
+| Boss (id)                     | Points                                                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cragmuff (`grumblecrag`)      | `core` its gem, `horns` (2), `fists` its front hooves, left then right, also held up, `feet`                                                  |
+| Tidelotl (`tidewyrm`)         | `core` its pearl, `mouth`                                                                                                                     |
+| Inkpurr (`gloomshade`)        | seats `"shade-0"` (the real one), `"shade-1"`…: `gem` on its brow, `gaze` between its eyes, `mouth`, `tail` its moon, `feet` its paws, `core` |
+| Snoozaku (`somnara`)          | `mouth` its trunk's tip, `core` its star-heart                                                                                                |
+| Prismell (`prismatail`)       | `core` its heart, `back` the top of its shell, `mouth` (left out from behind; nothing uses it). Its mirrors are the arena's: `raid.mirrors`   |
+| Lumiwick (`emberwing`)        | `gaze` between its eyes, `core` its heart, `back` the tip of its crown's flame, `tail` its open hem                                           |
+| Fizz, Crackle (`storm-twins`) | seats 0 and 1: `core` in the frill under the bell, clear of the mouth, `head`                                                                 |
+
+**From behind, nothing in front shines through.** `mouth`, `gaze` and `gem`
+are then where what leaves them comes out past the boss's outline
+(`comesOut`, `boss-redesign/kit/edge.ts`). `core` stays the true place of the
+weak point, for aiming: a light on it goes under the boss from behind, as
+Cragmuff's does (`shine`). Version 1's drawings give no `gem`, `gaze` or
+`mouth` from behind. `tests/unit/boss-redesign-points.test.ts` and
+`boss-redesign-breath.test.ts` hold all this.
+
 ## Joining it with the other parts of 2.0
 
 The order, the shared files and how each conflict is settled:

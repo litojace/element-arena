@@ -21,6 +21,7 @@ import {
   yS,
   type P2,
 } from "./boss-lumiwick-shape";
+import { amid } from "./boss-anchors/boss-anchors";
 import { nextFacing } from "./boss-vector-grumble";
 import {
   SIDES,
@@ -825,6 +826,8 @@ export interface LumiFrame {
   hem: P2;
   heart: P2 & { open: number };
   eyes: P2[];
+  /** Where its look leaves from; none from behind for today's. */
+  gaze?: P2;
   flame: number;
   /** 1 lit from inside, 0 the flame out (dim or crumpled). */
   lit: number;
@@ -943,6 +946,14 @@ export function lumiwickPlacements(
         }
       }
       res.eyes = v <= 2 ? build.eyes[v].map((e) => pt(body, e.x, e.y)) : [];
+      const past = build.gaze?.[v];
+      // From straight behind, the flame on its crown stands in the way too:
+      // drawn before the paper there, so its tip is known by now.
+      res.gaze = past
+        ? v === 4
+          ? { ...res.crest }
+          : pt(body, past.x, past.y)
+        : amid(res.eyes);
       res.head = pt(body, 0, yS(30));
       if (P.crumple > 0.01)
         place(
