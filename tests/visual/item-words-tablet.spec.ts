@@ -4,9 +4,10 @@ import { openLobby, openWardrobe, settle, snap } from "./helpers";
 import {
   fighterWords,
   FOOT,
+  fullestOutfit,
   itemWords,
   type ItemWords,
-  SLOT,
+  slotOf,
   smallPrint,
   STAGE,
   TILE,
@@ -163,7 +164,14 @@ for (const { id: lang } of LOCALES)
         "wardrobe",
         {
           tile: [TILE, words],
-          slot: [SLOT, words],
+          ...Object.fromEntries(
+            ["champion", "aura", "entrance", "victory", "frame"].map(
+              (slot): [string, [WordPlace, ItemWords[]]] => [
+                `${slot} slot`,
+                [slotOf(slot), words.filter((w) => w.slot === slot)],
+              ],
+            ),
+          ),
           stage: [STAGE, words],
           bar: [FOOT, fighterWords()],
         },
@@ -181,6 +189,19 @@ for (const { id: lang } of LOCALES)
           };
         },
       );
+
+      // The longest word in every slot at once: still one row.
+      for (const size of SIZES) {
+        await page.setViewportSize(size);
+        await settle(page);
+        const at = `five long names, ${size.width}x${size.height}`,
+          { rows, outside, room } = await fullestOutfit(page, words);
+        expect.soft({ rows, outside }, at).toEqual({ rows: 1, outside: [] });
+        expect
+          .soft(room, `${at}: the skin's name to its frame`)
+          .toBeGreaterThanOrEqual(3.9);
+      }
+      await page.setViewportSize(SIZES[0]);
 
       await page.click('.lobby-rail [data-lobby-action="shop"]');
       const shop = page.locator(".fit-room[data-fit-mode='shop']");
