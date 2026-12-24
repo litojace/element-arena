@@ -132,6 +132,7 @@ import type { FriendsData, FriendsRoom } from "./screens/friends-view";
 import { authLine } from "./auth/auth-problem";
 import { ApiProblem, problemLine } from "./net/api-problem";
 import { askApi } from "./net/api-request";
+import type { NewItems } from "./wardrobe/new-items";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
@@ -278,6 +279,8 @@ type Hooks = {
   notify: (message: string, kind?: "ok" | "warn" | "error") => void;
   /** Something was bought in the Shop, the Den or the pets' plans. */
   bought?: () => void;
+  /** The Wardrobe's NEW marks (app/wardrobe-new-wiring.ts); none in tests. */
+  newItems?: Pick<NewItems, "ids" | "looked" | "reload">;
   /** Running announcements from the admins, fetched at sign-in (announcements.ts). */
   announce?: (list: unknown) => void;
   onChange: () => void;
@@ -955,9 +958,14 @@ export class AccountUI {
     }
   }
   async api(path: string, body?: unknown): Promise<unknown> {
-    await this.syncSharedSession();
     // Something changes on the server: every copy may be old now.
-    if (body !== undefined) this.forgetCopies();
+    return this.ask(path, body, body !== undefined);
+  }
+  /** Ask the server as this player. `changes`: what the screens keep may be
+   * old after it (api()); without it their copies stay. */
+  async ask(path: string, body?: unknown, changes = false): Promise<unknown> {
+    await this.syncSharedSession();
+    if (changes) this.forgetCopies();
     return askApi(path, this.session?.access_token, body);
   }
   /**
@@ -1884,6 +1892,7 @@ export class AccountUI {
     const ask = ++this.economyAsk;
     // A match, a raid or a purchase changed records, ranks and raids too.
     this.forgetCopies();
+    void this.hooks.newItems?.reload();
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
       if (version !== this.generation || ask !== this.economyAsk) return;
@@ -1940,6 +1949,7 @@ export class AccountUI {
       progress?: RaidProgress;
     };
     if (this.account?.id !== account) return;
+    this.hooks.newItems?.looked([item], true);
     this.raidLook = result.progress
       ? raidLookOf(result.progress)
       : ({ ...(this.raidLook ?? {}), [slot]: item } as RaidLoadout);
@@ -1957,6 +1967,10 @@ export class AccountUI {
   /** The Shop: Today, Skins, the Mythic Hall and Collections. */
   async showShop(section?: ShopSection, champion?: CharacterId) {
     return this.showFittingRoom("shop", section, champion);
+  }
+  /** The NEW marks changed: an open Shop or Wardrobe shows them. */
+  refreshFittingRoom() {
+    this.fittingRoom?.refresh();
   }
   /** Close the fitting room (another screen is opening). */
   closeFittingRoom() {
@@ -2018,6 +2032,7 @@ export class AccountUI {
     const request = ++this.fitRequest;
     const accountId = this.account?.id;
     const shown = [this.economy, this.fitProgress, this.fitLoading];
+    void this.hooks.newItems?.reload();
     const [economy, raids, pets] = await Promise.allSettled([
       this.fetchCopy("/api/economy"),
       this.fetchCopy("/api/raids"),
@@ -2104,7 +2119,10 @@ export class AccountUI {
         petsAt: this.petsAt,
         petsLoading: !this.pets && !this.petsProblem,
         petsProblem: this.petsProblem,
+        fresh: this.hooks.newItems?.ids(),
       }),
+      looked: (items: string[], sure?: boolean) =>
+        this.hooks.newItems?.looked(items, sure),
       pets: async (
         action: "try" | "rent" | "skin" | "choose",
         body: Record<string, string | null>,
@@ -2117,6 +2135,8 @@ export class AccountUI {
         same();
         this.pets = petStateOf(result.pets);
         this.petsAt = Date.now();
+        // A pet adopted, or a skin bought: in the Wardrobe now.
+        if (action !== "choose") void this.hooks.newItems?.reload();
         // Coins spent on a plan or a skin.
         if (this.economy)
           this.economy = { ...this.economy, balance: this.pets.balance };
@@ -2134,6 +2154,7 @@ export class AccountUI {
         same();
         this.economy = result.economy;
         this.hooks.bought?.();
+        void this.hooks.newItems?.reload();
         changed();
       },
       equipSkin: async (
@@ -2257,6 +2278,7 @@ export class AccountUI {
               slot: item.slot,
               item: item.id,
             })) as { progress: RaidProgress };
+            this.hooks.newItems?.looked([item.id], true);
             this.raidLook = raidLookOf(result.progress);
             this.raidClears = bossClears(result.progress);
             this.syncAvatar();

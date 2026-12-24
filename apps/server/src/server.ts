@@ -139,6 +139,7 @@ import {
   type FounderOptions,
 } from "./iap/routes.js";
 import { installMailRoutes } from "./mail/routes.js";
+import { installWardrobeRoutes } from "./wardrobe/routes.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
@@ -1416,6 +1417,8 @@ export function createArenaServer(
     onPlayerChanged: playerChanged,
     log: connectionLog,
   });
+  // The Wardrobe's NEW marks (wardrobe/routes.ts).
+  installWardrobeRoutes(app, accounts);
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
     storyConfig(options.story),

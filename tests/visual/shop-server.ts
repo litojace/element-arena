@@ -33,6 +33,9 @@ export interface ShopServer {
   season?: string;
   unlimitedCoins?: boolean;
   mythicTesting?: boolean;
+  /** Owned items not looked at yet (/api/wardrobe/new, docs/wardrobe-new-marks.md).
+   * window.__shop.seenFails refuses the next POST /api/wardrobe/seen. */
+  fresh?: string[];
   /** The player's pets (as /api/pets sends them, without coins or time). */
   pets?: {
     pets?: Record<
@@ -70,7 +73,7 @@ export async function shopServer(page: Page, o: ShopServer = {}) {
     await route.fulfill({
       response,
       body: `${await response.text()}
-window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, calls: [], refuse: null, delay: false }, ${JSON.stringify(o)});
+window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, fresh: [], seenFails: false, calls: [], refuse: null, delay: false }, ${JSON.stringify(o)});
 {
   const p = window.__shop.pets ?? {};
   const none = { adopted: false, trialUsed: false, powerUntil: null };
@@ -131,6 +134,13 @@ window.fetch = async (input, init) => {
     return Response.json({ progress: shopRaids() });
   }
   if (path === "/api/raids") return Response.json(shopRaids());
+  if (path === "/api/wardrobe/new") return Response.json(s.fresh);
+  if (path === "/api/wardrobe/seen") {
+    s.calls.push(["seen", body.items]);
+    if (s.seenFails) { s.seenFails = false; return Response.json({ error: "Offline" }, { status: 503 }); }
+    s.fresh = s.fresh.filter((id) => !body.items.includes(id));
+    return Response.json(s.fresh);
+  }
   if (path.startsWith("/api/pets")) {
     const pets = s.pets;
     const action = path.slice("/api/pets/".length);

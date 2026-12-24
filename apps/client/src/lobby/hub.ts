@@ -136,6 +136,7 @@ import {
 } from "../title-screen";
 import { askConfirm, openHubPanelNow, PARKED } from "../ui/hub-panel";
 import { syncUiEffects } from "../ui/ui-effects";
+import { wardrobeNew } from "../app/wardrobe-new-wiring";
 import type { AccountUI } from "../accounts";
 import type { HubDeps as Deps } from "../main";
 
@@ -849,6 +850,7 @@ function lobbyView() {
     economy: accountsUI().economy ?? undefined,
     giftWaiting: giftState()?.claimed === false,
     friendRequests: lobbyFriends.requests,
+    wardrobeNew: wardrobeNew().ids().size > 0,
     guide: guide.view(),
     level: levelNow(),
     introRounds: introRounds(matchesFinished),
@@ -997,7 +999,11 @@ function loadGift() {
 /** The gift's state changed: Missions' card and its rail dot follow. */
 function giftChanged() {
   accountsUI()?.refreshMissions();
-  if (lobby) lobby.update(lobbyView());
+  refreshLobby();
+}
+/** Draw the open Lobby again from what is known now. */
+export function refreshLobby() {
+  lobby?.update(lobbyView());
 }
 /** This account's calendar, once loaded (Missions' card). */
 export function giftState() {

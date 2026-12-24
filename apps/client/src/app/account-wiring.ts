@@ -60,6 +60,7 @@ import { turnPushOff } from "../chat/push-setup";
 import { waitForServer } from "../server-connection";
 import type { AccountWiringDeps as Deps } from "../main";
 import { refreshMail } from "./mail-wiring";
+import { syncWardrobeNew, wardrobeNew } from "./wardrobe-new-wiring";
 import { refreshFinishedChapters } from "./story-finished-wiring";
 
 /*
@@ -103,6 +104,7 @@ let densShown = "";
 export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
   return {
     selectedCharacter: () => selected,
+    newItems: wardrobeNew(),
     giftState,
     openGift: () => showGift(true),
     reportPhoto: (photo, name) => reportPhoto(photo, name),
@@ -263,6 +265,8 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       loadMastery();
       // System mail: loaded once per signed-in account (mail-wiring.ts).
       refreshMail();
+      // The Wardrobe's NEW marks, likewise (wardrobe-new-wiring.ts).
+      syncWardrobeNew();
       // The Story chapters they finished, likewise (story-finished-wiring.ts).
       void refreshFinishedChapters();
       rosterScreen?.refresh();
