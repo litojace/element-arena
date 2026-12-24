@@ -8,6 +8,7 @@ import {
   PARTY_ITEMS,
   STORY_ENTRANCE,
   STORY_FRAMES,
+  STORY_KNOCKOUTS,
   itemLevel,
 } from "./journey.js";
 import { RAID_REWARDS } from "./raid.js";
@@ -95,13 +96,14 @@ export function cosmeticTier(
   // its shop rows are (migration 20261215120000); bought, so never Mythical.
   if (FOUNDER_ITEMS.some((i) => i.id === id)) return "legendary";
   // Story mode's prizes (journey.ts, STORY_ITEMS): a chapter's frame for
-  // half its stars, chapter 1's entrance for every star, the finale's two for the
-  // whole story.
+  // half its stars, chapter 1's entrance and the knockout finishes for every
+  // star, the finale's two for the whole story.
   if (Object.values(STORY_FRAMES).some((f) => f.id === id)) return "epic";
   // A chapter's comic stickers come in its first chest.
   if (stickerPack(id)) return "rare";
   if (id === STORY_ENTRANCE.id) return "legendary";
   if (id === FINALE_AURA.id || id === FINALE_ENTRANCE.id) return "mythic";
+  if (STORY_KNOCKOUTS.some((i) => i.id === id)) return "legendary";
   // Won with friends (journey.ts, PARTY_ITEMS).
   if (PARTY_ITEMS.some((i) => i.id === id)) return "epic";
   // Collection frames take their set's rarity: Void Knights are Mythical.

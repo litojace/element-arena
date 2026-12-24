@@ -27,6 +27,7 @@ import {
   CUE_SOUNDS,
   SoundLibrary,
   SOUND_FILES,
+  type FinishSoundId,
   type SoundId,
 } from "./sounds/sound-files";
 import type { CueId } from "./sfx-recipes";
@@ -50,6 +51,7 @@ import {
   type SoundCall,
   type SoundView,
 } from "./battle-sounds";
+import { finishCall } from "./sounds/knockout-sounds";
 // The soundtrack's recordings (music-files.ts), quiet until one is decoded,
 // and synthesized combat effects (sfx-recipes.ts).
 /**
@@ -131,7 +133,7 @@ const SFX_VOICES = 14;
 const SFX_VOICES_SKILLS = 12;
 const SFX_VOICES_OTHERS = 9;
 /** What must be heard is never held down; a skill says its own lane. */
-const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
+export const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
   call.lane ?? (call.priority === 3 ? "alerts" : "small");
 
 export class AudioManager {
@@ -879,6 +881,15 @@ export class AudioManager {
     this.skills.observe(snapshot, me);
     this.raid.observe(snapshot, me);
     for (const heard of this.moments) heard.observe(snapshot, me);
+  }
+  /** A knockout finish's sound, where it plays (battle/knockout-finish.ts). */
+  finish(
+    sound: FinishSoundId,
+    spot: { x: number; y: number },
+    view: SoundView,
+    small: boolean,
+  ) {
+    this.sfx(finishCall(sound, spot, view, small), sound);
   }
   private countdownSecond = 0;
   /** A tick on each second of the countdown, and "Fight" when it ends. */

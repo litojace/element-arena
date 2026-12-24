@@ -1492,17 +1492,26 @@ export const raidChapters = (
  * skin already changes the colours). Saved loadouts and older apps may
  * still name it, so it stays accepted, but nothing is worn or drawn in it.
  */
-export type RaidSlot = "skin" | "aura" | "entrance" | "frame" | "victory";
+export type RaidSlot =
+  "skin" | "aura" | "entrance" | "frame" | "victory" | "knockout";
 export const RAID_SLOTS: RaidSlot[] = [
   "skin",
   "aura",
   "entrance",
   "frame",
   "victory",
+  "knockout",
 ];
 /** The slots players wear and see: every appearance slot but retired Colors. */
 export type WornSlot = Exclude<RaidSlot, "skin">;
-export const WORN_SLOTS: WornSlot[] = ["aura", "entrance", "frame", "victory"];
+export const WORN_SLOTS: WornSlot[] = [
+  "aura",
+  "entrance",
+  "frame",
+  "victory",
+  // What plays over an opponent you knock out (docs/knockout-finishes.md).
+  "knockout",
+];
 export const isWornSlot = (slot: string): slot is WornSlot =>
   (WORN_SLOTS as string[]).includes(slot);
 export type RaidCosmetic =

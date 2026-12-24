@@ -36,10 +36,11 @@ never sells, so players see it on others and want it:
 | The **Stonewool Stickers**      | 6-star chest  | Rare      | Four faces from the chapter's comic to send in a battle, in chat and in the Plaza ([story-stickers.md](story-stickers.md))                        |
 | The **Stonewool frame**         | 12-star chest | Epic      | Fitted stones, rolls of fleece and three amber crystals round your portrait, a woolly boulder holding amber on top                                |
 | The **Trail's End entrance**    | 24-star chest | Legendary | A mossy boulder thuds down behind you, cracks along a line of amber light and falls open round a heap of Cragmuff's wool; tufts and amber scatter |
+| The **Woolly Boulder** finish   | 24-star chest | Legendary | A knockout finish: a woolly boulder drops on the opponent you knock out ([knockout-finishes.md](knockout-finishes.md))                            |
 
 They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
-`arena_shop_items` at price 0, inactive and in no collection (migration
-`20261221120000_story_items.sql`), so the Shop never lists them and only
+`arena_shop_items` at price 0, inactive and in no collection (migrations
+`20261221120000_story_items.sql` and `20261224180000_knockout_finishes.sql`), so the Shop never lists them and only
 `arena_story_pay` hands them out. The title is a row in `arena_titles`
 (tier rare, source "story" in `title-tier.ts`). The frame's art is drawn by
 `scripts/story-frames/stonewool.mjs` through `scripts/frame-art.mjs`; the
@@ -87,6 +88,7 @@ nothing gives them before the finale opens.
 
 `arena_story_pay` keeps a pet's look with the pets' own
 (`arena_pet_skins_owned`), everything else with the worn pieces.
+
 ### The chapter stamp
 
 Beating a chapter's Keeper stamps your player card with the Keeper's note

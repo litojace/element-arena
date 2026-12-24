@@ -608,7 +608,11 @@ export function openFittingRoom(
     view.tryOn[item.slot] = id;
     view.selected = id;
     view.action =
-      item.slot === "entrance" || item.slot === "victory" ? item.slot : "idle";
+      item.slot === "entrance" ||
+      item.slot === "victory" ||
+      item.slot === "knockout"
+        ? item.slot
+        : "idle";
   };
   /** The Frame slot shows a frame on the stage: the one worn, else a boss frame. */
   const pickFrame = () => {

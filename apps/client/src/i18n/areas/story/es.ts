@@ -142,5 +142,34 @@ const lines: Lines<typeof story> = {
   "story.goal.bumpBack": "Devuelve el topetazo antes de medio segundo",
   "story.goal.landsUnder": "Recibe su topetazo en menos de {s}\u00a0s",
   "story.goal.championOf": "Gana con {names}",
+
+  // Knockout finishes.
+  "shop.preview.kind.knockout": "Remate KO",
+  "shop.reward.woolly-boulder-finish": "Roca Lanuda",
+  "shop.reward.woolly-boulder-finish.text":
+    "Deja KO a alguien y le cae una roca lanuda. Es casi todo pelusa, pero Cragmuff jura que es una montaña",
+  "shop.reward.royal-bubble-finish": "Burbuja Real",
+  "shop.reward.royal-bubble-finish.text":
+    "Deja KO a alguien y una burbuja lo eleva por orden real, y luego hace pop. Tidelotl lo llama desfile",
+  "shop.reward.copycat-splat-finish": "Copias al Splat",
+  "shop.reward.copycat-splat-finish.text":
+    "Deja KO a alguien y salen tres gatitos de tinta a posar. Inkpurr jura que ninguno es el de verdad",
+  "shop.reward.nap-time-finish": "Hora de la Siesta",
+  "shop.reward.nap-time-finish.text":
+    "Deja KO a alguien y le tocan un cojín, una mantita y un ronquidito. Snoozaku lo llama autocuidado",
+  "shop.reward.curtain-call-finish": "Baja el Telón",
+  "shop.reward.curtain-call-finish.text":
+    "Deja KO a alguien y recibe un arcoíris, un foco y rosas. Prismell dice que toda salida merece aplausos",
+  "shop.reward.lights-out-finish": "Luces Fuera",
+  "shop.reward.lights-out-finish.text":
+    "Deja KO a alguien y un farolito lo apaga como una vela. Lumiwick dice que pidas un deseo",
+  "shop.reward.bad-hair-day-finish": "Pelos de Punta",
+  "shop.reward.bad-hair-day-finish.text":
+    "Deja KO a alguien y los gemelos le hacen un peinado nuevo. Es gratis, solo da un poquito de corriente",
+  "fighters.slot.knockout": "Remate",
+  "fighters.slot.none.knockout": "Sin remate",
+  "fighters.wardrobe.emptyStory":
+    "Gánalo en el modo Historia: con todas las estrellas de un capítulo llega el remate de su Guardián.",
+  "results.slot.knockout": "Remate KO",
 };
 export default lines;

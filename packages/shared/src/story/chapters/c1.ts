@@ -23,7 +23,7 @@
  * items (the Bestie title, the Stonewool frame, the stamp) come with the
  * region and the items (04-systems.md, Order: steps 6 and 9).
  */
-import { STORY_ENTRANCE, STORY_FRAME } from "../../journey.js";
+import { KEEPER_KNOCKOUT, STORY_ENTRANCE, STORY_FRAME } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 
@@ -259,8 +259,8 @@ export const CHAPTER_1: StoryChapter = {
     // two stages away (docs/story-rewards.md; LEAD's go, 21 Dec): the
     // first comes on a plain first pass, with the chapter's comic stickers
     // (stickers.ts), the last at every star. Half the stars bring the
-    // chapter's frame, every star its entrance (journey.ts, STORY_ITEMS):
-    // prizes only Story mode gives.
+    // chapter's frame, every star its entrance and its Keeper's knockout
+    // finish (journey.ts, STORY_ITEMS): prizes only Story mode gives.
     {
       stars: 6,
       reward: {
@@ -275,7 +275,13 @@ export const CHAPTER_1: StoryChapter = {
     { stars: 18, reward: { coins: 140, shards: 10 } },
     {
       stars: 24,
-      reward: { coins: 200, items: [{ id: STORY_ENTRANCE.id, since: 1 }] },
+      reward: {
+        coins: 200,
+        items: [
+          { id: STORY_ENTRANCE.id, since: 1 },
+          { id: KEEPER_KNOCKOUT.cragmuff.id, since: 1 },
+        ],
+      },
     },
   ],
 };

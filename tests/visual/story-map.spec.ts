@@ -67,6 +67,19 @@ const STATE = stateOf({
   claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
 });
 
+/** One star short of the whole chapter, no chest paid out yet: the widest
+ *  rows the Notebook's star chests have. */
+const NEARLY_ALL = stateOf({
+  stages: STORY_CHAPTERS[0].stages.map((s, i) => ({
+    id: s.id,
+    stars: i ? 7 : 3,
+    bestSeconds: 60,
+    clears: 1,
+    encore: false,
+  })),
+  claims: [],
+});
+
 /** The game at `size`, every comic read but those in `unread`. */
 async function start(
   page: Page,
@@ -304,6 +317,35 @@ for (const size of SIZES)
       await page.click("[data-wm-leave]");
       await expect(page.locator(".wm-screen")).toHaveCount(0);
       await expect(page.locator(".play-modes")).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  });
+
+for (const size of SIZES.filter((s) => s.phone))
+  test.describe(`the Notebook at 23 of 24 stars, ${size.name}`, () => {
+    test.use({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    test("every star chest stays on one line, its prizes beside its coins", async ({
+      page,
+    }, info) => {
+      const errors = await start(page, size, "en", NEARLY_ALL);
+      await openMap(page);
+      await page.click("[data-wm-tab='notebook']");
+      // A finished chapter opens "So far" first: go to the chapter's own page.
+      await page.click("[data-wm-region='1']");
+      const last = page.locator(".wm-chests li").last();
+      await expect(last).toContainText("23 / 24");
+      await expect(last.locator(".wm-prize")).toHaveCount(2);
+      await settle(page);
+      await snap(page, info, `story-notebook-23-${size.name}`);
+      expect(await untidyChests(page)).toEqual([]);
+      expect(await shapeProblems(page)).toEqual([]);
+      expect(
+        await layoutProblems(page, { inset: size.inset, phone: true }),
+      ).toEqual([]);
       expect(errors).toEqual([]);
     });
   });

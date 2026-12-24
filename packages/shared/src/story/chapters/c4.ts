@@ -16,7 +16,7 @@
  * items (the Bestie title, the stickers, the frame) join its rows once they
  * are in the game: a row never names a reward an app can't give.
  */
-import { STORY_FRAMES } from "../../journey.js";
+import { KEEPER_KNOCKOUT, STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
@@ -235,6 +235,12 @@ export const CHAPTER_4: StoryChapter = {
       reward: { coins: 100, items: [{ id: STORY_FRAMES.c4.id, since: SINCE }] },
     },
     { stars: 18, reward: { coins: 140, shards: 10 } },
-    { stars: 24, reward: { coins: 200 } },
+    {
+      stars: 24,
+      reward: {
+        coins: 200,
+        items: [{ id: KEEPER_KNOCKOUT.snoozaku.id, since: SINCE }],
+      },
+    },
   ],
 };

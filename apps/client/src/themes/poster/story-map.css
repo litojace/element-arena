@@ -722,6 +722,11 @@
 /* Phones held sideways: the Notebook's four chests whole, with room under
    them. */
 @media (max-height: 420px) {
+  /* The last chest holds two prizes beside its coins, and its count grows to
+     "23 / 24": it takes the room the stamp's column doesn't need. */
+  :root[data-ui="poster"] .wm-spread {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) minmax(0, 1fr);
+  }
   :root[data-ui="poster"] .wm-chests {
     gap: 4px;
   }

@@ -24,7 +24,6 @@
  * sound under the clip (scripts/skill-sfx/clips.ts).
  */
 import { test } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
@@ -33,6 +32,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "../../tests/visual/helpers";
+import { captureFrame, holdClock, joinFrames, stepFrame } from "./stepped-clip";
 
 const CHAMPIONS = (process.env.CHAMPIONS ?? "voltkit,cindrake").split(",");
 const OUT = resolve(process.env.OUT ?? "ult-video");
@@ -51,7 +51,6 @@ const VIEW = {
   width: Number(process.env.WIDTH) || 844,
   height: Number(process.env.HEIGHT) || 390,
 };
-const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 
 test("ultimate clips", async ({ browser }) => {
   // About two minutes a champion on the container's CPU renderer.
@@ -153,30 +152,10 @@ test("ultimate clips", async ({ browser }) => {
       await page.clock.runFor(1000 / FPS);
     }
     await page.waitForTimeout(1500);
-    // From here time moves only in frame steps.
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await holdClock(page);
     const dir = join(OUT, `${champion}-frames`);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    await page.evaluate(() => {
-      // The page's CSS animations follow the stepped clock too.
-      const w = window as any;
-      w.__animClock = 0;
-      w.__animStart = new WeakMap();
-      w.__stepAnimations = (ms: number) => {
-        w.__animClock += ms;
-        for (const a of document.getAnimations()) {
-          if (!w.__animStart.has(a)) {
-            w.__animStart.set(
-              a,
-              w.__animClock - ms - (Number(a.currentTime) || 0),
-            );
-            a.pause();
-          }
-          a.currentTime = w.__animClock - w.__animStart.get(a);
-        }
-      };
-    });
     await page.evaluate(() => ((window as any).__casts = []));
     for (let f = 0; f < FRAMES; f++) {
       await page.evaluate((f) => ((window as any).__frame = f), f);
@@ -198,16 +177,8 @@ test("ultimate clips", async ({ browser }) => {
         if (f === Math.round(2.6 * FPS))
           await page.evaluate(() => ((window as any).__cast.dummy = -1));
       }
-      await page.evaluate(() => (window as any).__tick());
-      await page.clock.runFor(1000 / FPS);
-      await page.evaluate(
-        (ms) => (window as any).__stepAnimations(ms),
-        1000 / FPS,
-      );
-      writeFileSync(
-        join(dir, `${String(f).padStart(4, "0")}.png`),
-        await page.screenshot({ animations: "allow" }),
-      );
+      await stepFrame(page, FPS);
+      await captureFrame(page, dir, f);
     }
     if (SEQUENCE.length)
       writeFileSync(
@@ -222,26 +193,7 @@ test("ultimate clips", async ({ browser }) => {
           2,
         ),
       );
-    const clip = join(OUT, `${champion}.mp4`);
-    execFileSync(FFMPEG, [
-      "-y",
-      "-loglevel",
-      "error",
-      "-framerate",
-      String(FPS),
-      "-i",
-      join(dir, "%04d.png"),
-      // H.264 in MP4 plays on any phone.
-      "-c:v",
-      "libx264",
-      "-pix_fmt",
-      "yuv420p",
-      "-crf",
-      "18",
-      "-movflags",
-      "+faststart",
-      clip,
-    ]);
+    joinFrames(dir, join(OUT, `${champion}.mp4`), FPS);
     if (!process.env.SHOTS) rmSync(dir, { recursive: true, force: true });
   }
   await context.close();

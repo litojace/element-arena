@@ -26,6 +26,7 @@ import {
   FINALE_ENTRANCE,
   FINALE_TITLE,
   JOURNEY_ITEM_BY_ID,
+  KEEPER_KNOCKOUT,
   STORY_ENTRANCE,
   STORY_FRAMES,
   STORY_ITEMS,
@@ -384,8 +385,8 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
   expect((await wealth(bo)).coins - start.coins).toBe(1000);
   const claims = (await state(bo)).claims;
   expect(claims).toHaveLength(ids.length + 4);
-  // The chapter's own prizes came with them: its frame and entrance, and
-  // the Keeper's title.
+  // The chapter's own prizes came with them: its stickers, frame, entrance
+  // and knockout finish, and the Keeper's title.
   await db.exec("reset role");
   const owned = (
     await db.query<{ item_id: string }>(
@@ -393,13 +394,36 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
       [bo],
     )
   ).rows.map((r) => r.item_id);
-  for (const item of [STORY_FRAMES.c1, STORY_ENTRANCE])
-    expect(owned).toContain(item.id);
+  const prizes = c1.chests.flatMap((c) => c.reward.items ?? []);
+  expect(prizes.length).toBe(4);
+  for (const { id } of prizes) expect(owned).toContain(id);
   for (const [chapter, { id }] of Object.entries(STORY_FRAMES))
     if (chapter !== "c1") expect(owned).not.toContain(id);
   // Never the finale's: only finishing the story gives those.
   for (const item of [FINALE_AURA, FINALE_ENTRANCE])
     expect(owned).not.toContain(item.id);
+  // Its finish can be worn, in its own slot only; the next Keeper's can't.
+  await as(bo);
+  const equip = (slot: string, item: string | null) =>
+    db.query("select public.arena_equip_raid_slot($1,$2)", [slot, item]);
+  const loadout = () =>
+    one<Record<string, unknown>>(
+      "select public.arena_raid_progress()->'loadout' as v",
+    );
+  const { cragmuff, tidelotl } = KEEPER_KNOCKOUT;
+  await equip("entrance", STORY_ENTRANCE.id);
+  expect(await loadout()).toMatchObject({ knockout: null });
+  await equip("knockout", cragmuff.id);
+  // The rest of the loadout, as older apps read it, is untouched.
+  expect(await loadout()).toMatchObject({
+    entrance: STORY_ENTRANCE.id,
+    knockout: cragmuff.id,
+  });
+  await expect(equip("victory", cragmuff.id)).rejects.toThrow("another slot");
+  await expect(equip("knockout", tidelotl.id)).rejects.toThrow("not earned");
+  await equip("knockout", null);
+  expect(await loadout()).toMatchObject({ knockout: null });
+  await db.exec("reset role");
   expect(
     await one<number>(
       `select count(*)::int as v from public.arena_player_titles pt join public.arena_titles t on t.id=pt.title_id where pt.player_id=$1 and t.name=$2`,

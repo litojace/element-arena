@@ -1,5 +1,6 @@
 import type { Snapshot } from "@arena/shared";
 import type { BackgroundTheme, MusicTheme } from "./music-files";
+import { finishSounds } from "./battle/knockout-finish";
 import { CUE_SOUNDS, type SoundId } from "./sounds/sound-files";
 import { pvpSong } from "./music/pvp-song";
 import { floorSounds } from "./story/floor/floor-sounds";
@@ -17,12 +18,15 @@ export function matchMusic(state: Snapshot): MusicTheme[] {
 }
 /**
  * The recorded sounds a match can play, decoded before it starts: a story
- * stage's stars, on its results, and what its floor game sounds.
+ * stage's stars, on its results, what its floor game sounds, and the knockout
+ * finishes its players wear.
  */
 export function matchSounds(state: Snapshot): SoundId[] {
-  return state.story
-    ? [...Object.values(CUE_SOUNDS), ...floorSounds(state)]
-    : [];
+  return [
+    ...(state.story ? Object.values(CUE_SOUNDS) : []),
+    ...(state.story ? floorSounds(state) : []),
+    ...finishSounds(state),
+  ];
 }
 /** The local player's final outcome; rounds and training keep their battle track. */
 export function battleMusic(state: Snapshot, playerId: string): MusicTheme {

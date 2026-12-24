@@ -496,8 +496,9 @@ it("loads no recorded sound at launch: a player who never opens the story pays n
   await flush();
   expect(fetched).toEqual([]);
   // A match that isn't the story's has none to wait for; a stage, its stars.
-  expect(matchSounds({} as Snapshot)).toEqual([]);
-  expect(matchSounds({ story: {} } as Snapshot).sort()).toEqual([
+  const match = { players: [] as Snapshot["players"] } as Snapshot;
+  expect(matchSounds(match)).toEqual([]);
+  expect(matchSounds({ ...match, story: {} } as Snapshot).sort()).toEqual([
     "star-1",
     "star-2",
     "star-3",

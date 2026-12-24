@@ -51,6 +51,7 @@ const scene = {
   ultimateMoment: () => undefined,
   effectShown: () => false,
   surfaceEffect: () => undefined,
+  finishes: { note: () => undefined },
 } as never;
 /** What `character` with `rites` shows of `id` as each kind of event. */
 function shown(character: CharacterId, rites: string[], id: string) {

@@ -166,7 +166,7 @@ export function lobbyBounds(pad: LobbyPad) {
 
 export function previewZoom(action: string) {
   // Room for what plays around the fighter (an ultimate's sword or sun).
-  return action === "entrance" || action === "victory" || action === "ultimate"
+  return ["entrance", "victory", "ultimate", "knockout"].includes(action)
     ? 0.78
     : 1;
 }

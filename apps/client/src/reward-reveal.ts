@@ -66,6 +66,7 @@ const SLOT_LABEL: Record<string, MessageKey> = {
   aura: "results.slot.aura",
   entrance: "results.slot.entrance",
   victory: "results.slot.victory",
+  knockout: "results.slot.knockout",
   coins: "results.slot.coins",
   shards: "results.slot.shards",
 };

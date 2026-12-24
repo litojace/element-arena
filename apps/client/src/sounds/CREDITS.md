@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here. A struck bar, where a row names one, is the game's own, made by `scripts/sounds/struck_bar.py` with no recording in it.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2 to 7, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2 to 7, the shared notes and the `story-finish-` files). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -151,6 +151,16 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-two-throats.m4a` | The twins' one note, together | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to B5, over `ghostly_humming.ogg`, 5.85–7.03 s and 35.05–36.2 s, stretched and held at B4 | StarNinjas (bell); Nocturnal_Vanguard (voices) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-answer.m4a` | The answer to the Keepers' TI: the small hum's voice, a little flat | `ghostly_humming.ogg`, 1.1–2.9 s (as `story-mm.m4a`), stretched, led up from A4 to 35 cents under C5 | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-answer-far.m4a` | The answer's end, heard from far off | The last 0.9 s of the same, without its lows | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-finish-boulder.m4a` | Cragmuff's knockout finish: the woolly boulder landing | `bfh1_hit_02.ogg` (from `sfx_breaking_and_falling.zip`), 0.02–0.55 s (the thump), with `OGG/dropLeather.ogg` (the flop) and `OGG/cloth4.ogg` (the settling), both from `RPGsounds_Kenney.zip`, over it | rubberduck (thump); Kenney (flop, cloth) | <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx>, <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-finish-bubble.m4a` | Tidelotl's knockout finish: the bubble closing | `bubble_01.ogg` (from `water-splash-slime-sfx.zip`), 0.03–0.6 s | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-finish-pop.m4a` | It pops | `pop1.ogg`, with `splash_10.ogg` (from `water-splash-slime-sfx.zip`) after it, quieter | cogitollc (pop); rubberduck (drop) | <https://opengameart.org/content/pop-sounds>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-finish-curtain.m4a` | Prismell's knockout finish: the lamp comes on, her rainbow grows | `bell_ding3.wav`, 0.03–1.2 s, four times at 8, 12, 15 and 20 semitones up, 0.085 s apart, each fading | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
+| `story-finish-roses.m4a` | Roses land | `OGG/cloth3.ogg` (from `RPGsounds_Kenney.zip`), 0.04–0.2 s, three times at slightly different pitches, 0.07 s apart | Kenney | <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-finish-splat.m4a` | Inkpurr's knockout finish: the copies come out of the ink | `slime_05.ogg` (from `water-splash-slime-sfx.zip`), 0–0.44 s | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-finish-mew.m4a` | They blame each other | `kitten_mew-1.wav`, 0.05–0.42 s, twice: a little lower, then a little higher and quieter 0.2 s later | AntumDeluge | <https://opengameart.org/content/kitten-mew> | CC0 |
+| `story-finish-blow.m4a` | Lumiwick's knockout finish: her breath | `whoosh2_0.wav`, 0.2–0.66 s | pyranostudios | <https://opengameart.org/content/air-whoosh> | CC0 |
+| `story-finish-snore.m4a` | Snoozaku's knockout finish: one small snore | `Actions/Sleep Snorf.wav` (from `actions.7z`), 0.25–0.72 s | pauliuw | <https://opengameart.org/content/action-sounds> | CC0 |
+| `story-finish-zap.m4a` | The Storm Twins' knockout finish: the spark crosses | `spark.wav`, 0.08–0.33 s | BMacZero | <https://opengameart.org/content/electricity-sound-effects-0> | CC0 |
 
 ## How they were made
 
@@ -169,6 +179,8 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5), `cut-peaks-sounds.py` (chapter 6), `cut-coilworks-sounds.py` (chapter 7), `cut-last-note.py` (the finale) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
+The knockout finishes are fitted the same way, to the recipes in `knockout-sounds.ts`, before the bus; `tests/visual/finish-sounds.spec.ts` measures them and keeps them under the knockout's own hit.
+
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5), `cut-peaks-sounds.py` (chapter 6), `cut-coilworks-sounds.py` (chapter 7), `cut-last-note.py` (the finale), `cut-finish-sounds.py` (the knockout finishes, with `sound_kit.py`) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

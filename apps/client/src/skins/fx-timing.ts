@@ -1,8 +1,8 @@
 /**
  * The curves the Look effects time themselves with (entrances, victories,
- * auras): each takes a moment and gives back 0 to 1. Pure, so an effect
- * drawn at the same moment is the same picture in a match, on a stage, in a
- * thumbnail and in the Plaza.
+ * auras, knockout finishes): each takes a moment and gives back 0 to 1.
+ * Pure, so an effect drawn at the same moment is the same picture in a match,
+ * on a stage, in a thumbnail and in the Plaza.
  */
 export const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
 /** 0 → 1 as `t` goes from `a` to `b`. */
@@ -18,6 +18,8 @@ export const lerpColor = (a: number, b: number, k: number) => {
 };
 export const easeOut = (k: number) => 1 - (1 - k) ** 3;
 export const easeIn = (k: number) => k * k;
+/** Level at both ends. */
+export const smooth = (k: number) => k * k * (3 - 2 * k);
 /** A pop with a little overshoot (0 → 1). */
 export const pop = (k: number) =>
   k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;

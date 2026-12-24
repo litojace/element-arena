@@ -135,5 +135,34 @@ const lines: Lines<typeof story> = {
   "story.goal.bumpBack": "頭突きされたら0.5秒以内にこつんと返す",
   "story.goal.landsUnder": "{s}秒以内にその子の頭突きを受けてあげる",
   "story.goal.championOf": "{names}で勝つ",
+
+  // Knockout finishes.
+  "shop.preview.kind.knockout": "KO演出",
+  "shop.reward.woolly-boulder-finish": "もふもふ岩",
+  "shop.reward.woolly-boulder-finish.text":
+    "KOすると、もふもふの岩が降ってくる。ほとんど毛なのに、Cragmuffは山だと言い張る",
+  "shop.reward.royal-bubble-finish": "ロイヤルバブル",
+  "shop.reward.royal-bubble-finish.text":
+    "KOすると、王の命令で泡が相手を持ち上げて、ぽんっと割れる。Tidelotlいわくパレード",
+  "shop.reward.copycat-splat-finish": "ニセネコべちゃっ",
+  "shop.reward.copycat-splat-finish.text":
+    "KOすると、インクのニセネコが3匹出てきてキメポーズ。Inkpurrいわく、本物はいないらしい",
+  "shop.reward.nap-time-finish": "おひるねタイム",
+  "shop.reward.nap-time-finish.text":
+    "KOすると、クッションとおふとんと小さないびき付き。Snoozakuいわく、自分へのごほうび",
+  "shop.reward.curtain-call-finish": "カーテンコール",
+  "shop.reward.curtain-call-finish.text":
+    "KOすると、虹とスポットライトとバラが届く。Prismellいわく、退場にも拍手を",
+  "shop.reward.lights-out-finish": "消灯です",
+  "shop.reward.lights-out-finish.text":
+    "KOすると、小さなランタンがろうそくみたいにフーッと消す。Lumiwickいわく、願いごとをどうぞ",
+  "shop.reward.bad-hair-day-finish": "爆発ヘア",
+  "shop.reward.bad-hair-day-finish.text":
+    "KOすると、双子が新しい髪型にしてくれる。お代は無料、ちょっとビリビリするだけ",
+  "fighters.slot.knockout": "KO",
+  "fighters.slot.none.knockout": "KO演出なし",
+  "fighters.wardrobe.emptyStory":
+    "ストーリーモードで手に入る。章の星を全部集めると、その章のキーパーのKO演出がもらえる。",
+  "results.slot.knockout": "KO演出",
 };
 export default lines;

@@ -53,6 +53,18 @@ export const RUN_THROUGH_AFTER: Partial<Record<AnimationState, number>> = {
   skill2: 240,
   skill3: 380,
 };
+/** How a knockout finish holds the fallen fighter, each 0..1 (a finish's
+ * `hold`, skins/knockout/finish.ts). Looks only. */
+export interface HeldFallen {
+  /** Drawn solid; at 0 as faded as a fallen fighter usually is. */
+  solid?: number;
+  /** Shown at all: below 1 they fade away with the finish. */
+  shown?: number;
+  /** Set: they never fall over, but sit facing you, their eyes this shut. */
+  asleep?: number;
+  /** Sitting: how far the head has drooped (below 0: tipped back). */
+  nod?: number;
+}
 export interface AnimationPose {
   /** Equipped raid appearance (skin and entrance affect the rig). */
   look?: RaidLoadout;
@@ -122,6 +134,8 @@ export interface AnimationPose {
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */
   mound?: { churn: number; heading: number };
+  /** Knocked out under a finish that holds the fighter its own way. */
+  fallen?: HeldFallen;
   /** A tint over the whole fighter (Spire Echoes), and the one it flashes when hit. */
   tint?: number;
   hurtTint?: number;

@@ -135,5 +135,34 @@ const lines: Lines<typeof story> = {
   "story.goal.bumpBack": "Húc chào lại trong vòng nửa giây sau cú húc của bé",
   "story.goal.landsUnder": "Ăn một cú húc trong vòng {s} giây",
   "story.goal.championOf": "Thắng bằng {names}",
+
+  // Knockout finishes.
+  "shop.preview.kind.knockout": "Chiêu tiễn KO",
+  "shop.reward.woolly-boulder-finish": "Tảng Đá Len Xù",
+  "shop.reward.woolly-boulder-finish.text":
+    "Hạ gục ai là có tảng đá len xù rơi xuống người đó. Toàn bông thôi, mà Cragmuff cứ khăng khăng là núi",
+  "shop.reward.royal-bubble-finish": "Bong Bóng Hoàng Gia",
+  "shop.reward.royal-bubble-finish.text":
+    "Hạ gục ai là bong bóng nhấc bổng người đó lên theo lệnh vua, rồi nổ cái bóc. Tidelotl gọi đó là diễu hành",
+  "shop.reward.copycat-splat-finish": "Mèo Nhái Bẹp Dí",
+  "shop.reward.copycat-splat-finish.text":
+    "Hạ gục ai là ba bé mèo mực nhảy ra tạo dáng. Inkpurr thề không bé nào là bản chính",
+  "shop.reward.nap-time-finish": "Giờ Đi Ngủ",
+  "shop.reward.nap-time-finish.text":
+    "Hạ gục ai là người đó có ngay nệm, chăn và một tiếng ngáy bé xíu. Snoozaku gọi đó là chăm sóc bản thân",
+  "shop.reward.curtain-call-finish": "Hạ Màn",
+  "shop.reward.curtain-call-finish.text":
+    "Hạ gục ai là người đó có cầu vồng, đèn sân khấu và hoa hồng. Prismell bảo ra về cũng phải có vỗ tay",
+  "shop.reward.lights-out-finish": "Tắt Đèn",
+  "shop.reward.lights-out-finish.text":
+    "Hạ gục ai là có chiếc đèn lồng nhỏ thổi tắt người đó như thổi nến. Lumiwick bảo ước đi nào",
+  "shop.reward.bad-hair-day-finish": "Tóc Tai Bù Xù",
+  "shop.reward.bad-hair-day-finish.text":
+    "Hạ gục ai là cặp sinh đôi tặng ngay kiểu tóc mới. Miễn phí, chỉ tốn chút điện",
+  "fighters.slot.knockout": "Hạ gục",
+  "fighters.slot.none.knockout": "Không chiêu tiễn",
+  "fighters.wardrobe.emptyStory":
+    "Kiếm trong chế độ Cốt truyện: đủ sao một chương là có chiêu tiễn của Người Giữ chương đó.",
+  "results.slot.knockout": "Chiêu tiễn KO",
 };
 export default lines;

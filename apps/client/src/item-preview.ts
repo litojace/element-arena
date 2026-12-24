@@ -126,6 +126,7 @@ const SLOT_KIND: Record<string, string> = {
   aura: "aura",
   entrance: "entrance",
   victory: "victory",
+  knockout: "knockout",
   title: "title",
 };
 

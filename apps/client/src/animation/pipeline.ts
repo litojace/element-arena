@@ -10,10 +10,22 @@ import {
   type AnimationState,
 } from "./controller";
 import type { RigAsset } from "./assets";
+import {
+  circleRound,
+  reachRound,
+  type InkCircle,
+  type PosedHead,
+  type RotatedBox,
+} from "./ink-circle";
 export interface FighterVisual {
   readonly character: CharacterId;
   readonly controller: AnimationController;
   readonly root: Phaser.GameObjects.Container;
+  /** The circle round what it draws in this pose, from its root. */
+  inkCircle(): InkCircle;
+  inkReach(from: { x: number; y: number }, steps: number): number[];
+  /** Its head in this pose, from its root. */
+  inkHead(): PosedHead;
   trigger(
     state: AnimationState,
     now: number,
@@ -139,6 +151,38 @@ class FrameFighterVisual implements FighterVisual {
     this.sprite.setScale(
       Math.min(92 / this.sprite.width, 92 / this.sprite.height),
     );
+  }
+  inkCircle() {
+    return circleRound(this.inkBoxes());
+  }
+  inkReach(from: { x: number; y: number }, steps: number) {
+    return reachRound(this.inkBoxes(), from, steps);
+  }
+  /** A picture frame has no head part: about where one is. */
+  inkHead() {
+    const { x, y, r } = this.inkCircle();
+    return {
+      x,
+      y: y - r * 0.4,
+      r: r * 0.5,
+      mouth: { x, y: y - r * 0.2 },
+      turn: this.sprite.rotation,
+    };
+  }
+  private inkBoxes(): RotatedBox[] {
+    const { x, y, displayWidth, displayHeight, originX, originY, rotation } =
+      this.sprite;
+    return [
+      {
+        x,
+        y,
+        left: -originX * displayWidth,
+        top: -originY * displayHeight,
+        width: displayWidth,
+        height: displayHeight,
+        turn: rotation,
+      },
+    ];
   }
   trigger(
     state: AnimationState,

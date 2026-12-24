@@ -148,6 +148,7 @@ import {
 import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
+import { KnockoutFinishes } from "./knockout-finish";
 import { legendCast } from "./legend-fx";
 import { StickerPops } from "./sticker-pops";
 import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
@@ -771,6 +772,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Your own ultimate's camera punch: when it went off, and its feel. */
   ultPunch?: { at: number; feel: UltimateFeel };
   koUntil = 0;
+  /** Knockout finishes playing over the fallen (knockout-finish.ts). */
+  finishes = new KnockoutFinishes((sound, spot, small) => {
+    const me = state?.players.find((p) => p.id === myId);
+    audio.finish(sound, spot, { me: myId, x: me?.x, y: me?.y }, small);
+  });
   private inputClock = new BattleInputClock(
     () => this.sendInput(),
     () =>
@@ -1529,6 +1535,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     leadSeen.sum = leadSeen.frames = 0;
     setMatchErrors(0);
     drawnSelf.length = 0;
+    this.finishes.clear();
     // Read at each match: Settings → Graphics can turn it on or off.
     if (perfMode()) {
       this.perfOverlay = new PerfOverlay($("game").parentElement!);
@@ -2969,10 +2976,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const rig = shown > 0 ? this.readyRig(p) : undefined;
       if (rig) {
         // The rig keeps this as its base scale (squash and stretch multiply it).
-        rig.root.setScale(
-          view.fighterX * 0.7 * giant,
-          view.fighterY * 0.7 * giant,
-        );
+        const rigScale = view.fighterY * 0.7 * giant;
+        rig.root.setScale(view.fighterX * 0.7 * giant, rigScale);
         rig.setVisible(true);
         // On the coliseum court fighters sort with the blocks by where they stand.
         rig.setDepth(this.activeCourt || state?.raid ? fighterDepth(y) : 2);
@@ -2987,9 +2992,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ...pose,
             angle:
               pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
+            fallen: this.finishes.hold(p.id, this.feelClock, reducedMotion),
           },
           x + (lean?.x ?? 0),
-          y - jump + (lean?.y ?? 0),
+          y -
+            jump -
+            this.finishes.lift(p.id, this.feelClock, reducedMotion) * rigScale +
+            (lean?.y ?? 0),
           this.feelClock,
           veil * shown,
           reducedMotion,
@@ -2998,6 +3007,21 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           feetY,
         );
         if (lean) rig.root.rotation += lean.turn;
+        this.finishes.draw(
+          kit.fxFor(this),
+          p.id,
+          {
+            x,
+            y,
+            feetY,
+            scale: rigScale,
+            depth: rig.root.depth,
+            hp: p.hp,
+            rig,
+            skin: p.championLooks?.[p.character] ?? null,
+          },
+          this.feelClock,
+        );
         if ((this.flashUntil.get(p.id) ?? 0) > feelNow) flashWhite(rig.root);
         // The captain: a crown of violet crystals over its head (in front
         // of the rig) and a small halo through the effects engine.

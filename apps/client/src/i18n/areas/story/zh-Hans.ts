@@ -130,5 +130,34 @@ const lines: Lines<typeof story> = {
   "story.goal.bumpBack": "被撞后半秒内撞回去",
   "story.goal.landsUnder": "{s} 秒内让它撞到你",
   "story.goal.championOf": "用{names}获胜",
+
+  // Knockout finishes.
+  "shop.preview.kind.knockout": "击倒特效",
+  "shop.reward.woolly-boulder-finish": "毛绒巨石",
+  "shop.reward.woolly-boulder-finish.text":
+    "击倒对手，就有一块毛绒巨石掉下来。其实全是绒毛，但 Cragmuff 坚称那是一座山",
+  "shop.reward.royal-bubble-finish": "皇家泡泡",
+  "shop.reward.royal-bubble-finish.text":
+    "击倒对手，泡泡就奉旨把 TA 托起来，然后啵地破掉。Tidelotl 管这叫游行",
+  "shop.reward.copycat-splat-finish": "山寨喵啪叽",
+  "shop.reward.copycat-splat-finish.text":
+    "击倒对手，就有三只墨水小猫蹦出来摆造型。Inkpurr 发誓它们都不是本尊",
+  "shop.reward.nap-time-finish": "午睡时间",
+  "shop.reward.nap-time-finish.text":
+    "击倒对手，就送上坐垫、被子和一声小呼噜。Snoozaku 说这叫爱自己",
+  "shop.reward.curtain-call-finish": "谢幕时刻",
+  "shop.reward.curtain-call-finish.text":
+    "击倒对手，就送上彩虹、聚光灯和玫瑰。Prismell 说每次退场都值得掌声",
+  "shop.reward.lights-out-finish": "熄灯啦",
+  "shop.reward.lights-out-finish.text":
+    "击倒对手，就有一盏小灯笼像吹蜡烛一样把 TA 吹灭。Lumiwick 说快许愿",
+  "shop.reward.bad-hair-day-finish": "炸毛日",
+  "shop.reward.bad-hair-day-finish.text":
+    "击倒对手，双胞胎就送 TA 一个新发型。不收钱，只是有点费电",
+  "fighters.slot.knockout": "击倒",
+  "fighters.slot.none.knockout": "无击倒特效",
+  "fighters.wardrobe.emptyStory":
+    "在故事模式里赢取：集齐一章的全部星星，就能拿到那位守护者的击倒特效。",
+  "results.slot.knockout": "击倒特效",
 };
 export default lines;

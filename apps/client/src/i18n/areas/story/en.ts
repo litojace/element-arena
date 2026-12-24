@@ -159,4 +159,35 @@ export const story = {
   "story.goal.bumpBack": "Bump back within half a second of its headbutt",
   "story.goal.landsUnder": "Take its headbutt within {s} seconds",
   "story.goal.championOf": "Win as {names}",
+
+  // Knockout finishes (docs/knockout-finishes.md): only the story gives them,
+  // so the words other screens say about them live here too, and leave the
+  // iPhone app with the story's while it is off.
+  "shop.preview.kind.knockout": "Knockout finish",
+  "shop.reward.woolly-boulder-finish": "Woolly Boulder",
+  "shop.reward.woolly-boulder-finish.text":
+    "Knock someone out and a woolly boulder drops in. It's mostly fluff. Cragmuff insists it's a mountain",
+  "shop.reward.royal-bubble-finish": "Royal Bubble",
+  "shop.reward.royal-bubble-finish.text":
+    "Knock someone out and a bubble lifts them up by royal order, then pops. Tidelotl calls it a parade",
+  "shop.reward.copycat-splat-finish": "Copycat Splat",
+  "shop.reward.copycat-splat-finish.text":
+    "Knock someone out and three ink copycats pop up to strike a pose. Inkpurr swears none of them is the real one",
+  "shop.reward.nap-time-finish": "Nap Time",
+  "shop.reward.nap-time-finish.text":
+    "Knock someone out and they get a cushion, a quilt and one tiny snore. Snoozaku says it's self-care",
+  "shop.reward.curtain-call-finish": "Curtain Call",
+  "shop.reward.curtain-call-finish.text":
+    "Knock someone out and they get a rainbow, a spotlight and roses. Prismell says every exit deserves applause",
+  "shop.reward.lights-out-finish": "Lights Out",
+  "shop.reward.lights-out-finish.text":
+    "Knock someone out and a little lantern blows them out like a candle. Lumiwick says make a wish",
+  "shop.reward.bad-hair-day-finish": "Bad Hair Day",
+  "shop.reward.bad-hair-day-finish.text":
+    "Knock someone out and the twins give them a brand-new hairdo. Free of charge. Well, one big charge",
+  "fighters.slot.knockout": "Knockout",
+  "fighters.slot.none.knockout": "No finish",
+  "fighters.wardrobe.emptyStory":
+    "Win one in Story mode: every star of a chapter brings its Keeper's finish.",
+  "results.slot.knockout": "Knockout finish",
 };

@@ -4,6 +4,7 @@ import {
   FIGHTER_IDS,
   RULES,
 } from "../../packages/shared/src/index";
+import { STORY_KNOCKOUTS } from "../../packages/shared/src/journey";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import {
   openHub,
@@ -95,7 +96,7 @@ const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
  */
 async function openMatch(page: Page, mode: Mode, midFight = false) {
   await page.evaluate(
-    async ({ mode, room, midFight, pets, legend, oldColors }) => {
+    async ({ mode, room, midFight, pets, legend, oldColors, finishes }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -134,7 +135,10 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
         p.championLooks = legend
           ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
           : {};
-        p.raidLook = { skin: oldColors[i % oldColors.length] };
+        p.raidLook = {
+          skin: oldColors[i % oldColors.length],
+          knockout: finishes[i % finishes.length],
+        };
         p.pet = pets[i % pets.length];
       });
       if (mode === "bot") a.bots.set("p2", new m.BotBrain("p2", "hard", 1234));
@@ -160,6 +164,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
       pets: PETS,
       legend: LEGEND,
       oldColors: OLD_COLORS,
+      finishes: STORY_KNOCKOUTS.map((i) => i.id),
     },
   );
   await openPlayPanel(page);
@@ -360,6 +365,14 @@ async function fight(page: Page, mode: Mode) {
           for (const h of a.heroes())
             if (spire.offers[h.id]?.[0])
               a.pickRite(h.id, spire.offers[h.id][0]);
+        // Knockout finishes (docs/knockout-finishes.md): one fighter, then
+        // another, falls to the next one, and is up again a tick later.
+        if (mode === "ffa" && tick % 60 === 30) {
+          const n = ((tick / 60) | 0) % a.players.length,
+            by = a.players[(n + 1) % a.players.length];
+          a.players[n].hp = 1;
+          a.damage(a.players[n], 100, by.id);
+        }
         const cleared = spire?.clearedAt;
         a.tick();
         if (spire) {
@@ -483,10 +496,19 @@ for (const [mode, repaired] of [
         )
           colorNoise.push(m.text());
       });
+      // The recordings of the knockout finishes worn (battle-music.ts,
+      // matchSounds), asked for behind the loading screen.
+      const finishSounds = new Set<string>();
+      page.on("request", (r) => {
+        const name = /story-finish-\w+(?=\.m4a)/.exec(r.url())?.[0];
+        // (Vite serves each file's address as a module: a script.)
+        if (name && r.resourceType() === "fetch") finishSounds.add(name);
+      });
       await instrument(page);
       await hearSheets(page);
       if (mode === "duel") await ownStickers(page);
       const errors = await openHub(page);
+      expect([...finishSounds], "finish recordings before a match").toEqual([]);
       await openMatch(page, mode);
       // From launch to the room, every tap had its recording.
       const before = await sheetsHeard(page);
@@ -494,6 +516,12 @@ for (const [mode, repaired] of [
         [],
       );
       await loaded(page, mode);
+      if (mode === "raid" || mode === "spire")
+        expect([...finishSounds], "none plays here").toEqual([]);
+      else
+        expect(finishSounds.size, "finish recordings loaded").toBeGreaterThan(
+          0,
+        );
       // The loading screen has let go: all a match of this kind can play is
       // decoded, whether or not it comes up in the fight below (a court's
       // hazards, the round's end).
