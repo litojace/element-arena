@@ -1,5 +1,6 @@
-import { expect, test, type Browser } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openPlaza, settle, snap } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
 import { shopServer } from "./shop-server";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 
@@ -85,13 +86,18 @@ const overlap = (a: Box, b: Box) =>
     a.y + a.height / 2 - b.y - b.height / 2,
   );
 
-async function open(browser: Browser, size: Size, shop = false) {
+async function open(
+  browser: Browser,
+  size: Size,
+  { shop = false, lang = "en" } = {},
+) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
     isMobile: size.touch,
     hasTouch: size.touch,
   });
   const page = await context.newPage();
+  await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
   if (shop) await shopServer(page, { balance: 2340, cost: 1200 });
   const errors = await openPlaza(page);
   if (size.inset)
@@ -272,7 +278,7 @@ for (const size of SIZES.filter((s) => !isTablet(s)))
   test(`the Shop opens over the Plaza (${size.name})`, async ({
     browser,
   }, info) => {
-    const { context, page, errors } = await open(browser, size, true);
+    const { context, page, errors } = await open(browser, size, { shop: true });
     await page.click("#account-coins");
     const shop = page.locator(
       ".plaza-layer > .ui-panel-host > .fit-room:not([data-ui-leaving])",
@@ -327,6 +333,54 @@ for (const size of SIZES.filter((s) => !isTablet(s)))
     expect(errors).toEqual([]);
     await context.close();
   });
+
+/** How far a round button's words stay inside its edge (px), at their
+ * furthest corner; negative: they stick out. */
+const wordsInside = (page: Page, id: string) =>
+  page.locator(id).evaluate((el) => {
+    const words = document.createRange();
+    words.selectNodeContents(el.querySelector("span") ?? el);
+    const b = el.getBoundingClientRect(),
+      w = words.getBoundingClientRect(),
+      x = b.left + b.width / 2,
+      y = b.top + b.height / 2;
+    return (
+      b.width / 2 -
+      Math.hypot(
+        Math.max(x - w.left, w.right - x),
+        Math.max(y - w.top, w.bottom - y),
+      )
+    );
+  });
+
+// The words grow with the buttons: the longest languages' stay inside them,
+// their marks whole, at every tablet size (phones: plaza-interact-blue).
+for (const size of SIZES.filter(isTablet))
+  for (const lang of ["vi", "es"])
+    test(`the controls' words fit in ${lang} (${size.name})`, async ({
+      browser,
+    }, info) => {
+      const { context, page, errors } = await open(browser, size, { lang });
+      const spot = PLAZA_SPOTS.find((s) => s.id === "fish")!;
+      await page.evaluate(
+        ([x, y]) => (window as any).__plazaPosition(x, y),
+        [spot.x, spot.y],
+      );
+      await expect(page.locator("#pz-interact")).toBeVisible({
+        timeout: 15_000,
+      });
+      await settle(page);
+      for (const id of ["#pz-dash", "#pz-jump", "#pz-interact"])
+        expect(
+          await wordsInside(page, id),
+          `${id}: its words inside it`,
+        ).toBeGreaterThanOrEqual(4);
+      const name = `plaza-words-${size.name}-${lang}`;
+      await snap(page, info, name);
+      await expectMarksWhole(page, name);
+      expect(errors).toEqual([]);
+      await context.close();
+    });
 
 // Fishing on a tablet: the Fish button as big as Dash, then Cast and Reel
 // (and the "!" over your head when it bites) a size up from a phone's.
