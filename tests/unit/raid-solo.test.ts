@@ -1,9 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../../apps/client/src/i18n";
-import { foughtAlone, knockoutNote } from "../../apps/client/src/raid-solo";
+import {
+  foughtAlone,
+  knockoutNote,
+  soloRevives,
+} from "../../apps/client/src/raid-solo";
 import { downedCard } from "../../apps/client/src/raid-ui";
 import type { Snapshot } from "../../packages/shared/src";
-import type { RaidBossId } from "../../packages/shared/src/raid";
+import {
+  RAID_BOSSES,
+  raidSoloRevive,
+  type RaidBossId,
+} from "../../packages/shared/src/raid";
+
+describe("the solo ★★★ warning", () => {
+  it("follows the server's solo-revive rule for every boss", () => {
+    for (const boss of Object.keys(RAID_BOSSES) as RaidBossId[]) {
+      expect(soloRevives(boss)).toBe(!!raidSoloRevive(boss));
+      // ★★★ bosses give no self-revive; the others do.
+      expect(soloRevives(boss)).toBe(RAID_BOSSES[boss].stars < 3);
+    }
+  });
+});
 
 /** A briefing against `boss`: you, and who else is in the room. */
 const briefing = (
