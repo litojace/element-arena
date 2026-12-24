@@ -47,3 +47,10 @@ In those two, only the costumes that changed were taken again.
 
 - `final/last-costumes-4x.png`: at rest and at the top of the wave.
 - `final/last-costumes-plaza.png`: in the live Plaza, front, side and back.
+
+With main merged in (claude/plaza-2-0 at b74ac6af, main dc355259b):
+
+- `final/aura-and-rings-844x390.png`: the Plaza at 844x390 (2x) with the candy
+  aura and both rings on; below it, the halo and candy auras enlarged. The
+  outer (boba) ring pulses, and is near its faintest in the halo picture. Aura
+  and drink are set by the script.
