@@ -10,6 +10,12 @@ export const span = (t: number, a: number, b: number) =>
   clamp01((t - a) / (b - a));
 /** From `a` to `b`, `k` of the way (0 to 1). */
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+/** The color from `a` to `b`, `k` of the way (0 to 1). */
+export const lerpColor = (a: number, b: number, k: number) => {
+  const part = (shift: number) =>
+    Math.round(mix((a >> shift) & 255, (b >> shift) & 255, k)) << shift;
+  return part(16) | part(8) | part(0);
+};
 export const easeOut = (k: number) => 1 - (1 - k) ** 3;
 export const easeIn = (k: number) => k * k;
 /** Level at both ends. */

@@ -4,7 +4,6 @@ import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
 import {
   DRAWN_ENTRANCES,
-  ENTRANCE_FRAME,
   drawCollectionAura,
   drawCollectionEntrance,
   drawCollectionVictory,
@@ -13,6 +12,7 @@ import {
   victoryReach,
   victoryStill,
 } from "./skins/collection-fx";
+import { AURAS, auraFrame, CARD_FLAT } from "./skins/auras";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
 import { KNOCKOUT_FINISHES, finishLoop } from "./skins/knockout-fx";
@@ -23,7 +23,6 @@ import {
   stepParticle,
   type FxParticle,
 } from "./skins/skin-fx";
-import { rigEntrance } from "./skins/rig-piece-fx";
 import { entranceLoopSeconds } from "./skins/entrance-loop";
 
 /**
@@ -154,12 +153,15 @@ function draw(live: Live, now: number, paint = true) {
         ? entranceReach(live.id)
         : live.kind === "victory"
           ? victoryReach(live.id)
-          : (KNOCKOUT_FINISHES[live.id]?.reach ?? ENTRANCE_FRAME);
-    const scale =
-      live.kind === "aura"
-        ? Math.min((w * 0.86) / 128, h / 110)
-        : Math.min(w / reach.w, h / reach.h);
-    const feetY = h * (live.kind === "aura" ? 0.65 : reach.feet);
+          : live.kind === "knockout"
+            ? KNOCKOUT_FINISHES[live.id].reach
+            : auraFrame(live.id);
+    const scale = Math.min(w / reach.w, h / reach.h);
+    // An aura that doesn't fill its box's height stays in its middle.
+    const feetY =
+      live.kind === "aura" && live.id in AURAS
+        ? h / 2 + (reach.feet - 0.5) * reach.h * scale
+        : h * reach.feet;
     for (const c of [back, front])
       c.setTransform(scale, 0, 0, scale, w / 2, feetY);
     gb = canvasGraphics(back);
@@ -178,7 +180,7 @@ function draw(live: Live, now: number, paint = true) {
       still ? 0 : now,
       still,
       gf,
-      MENU_GROUND_FLAT,
+      live.id in AURAS ? CARD_FLAT : MENU_GROUND_FLAT,
       3,
     );
   } else if (live.kind === "entrance") {
@@ -187,8 +189,7 @@ function draw(live: Live, now: number, paint = true) {
     if (cycle !== live.cycle || (still && !live.particles.length)) {
       live.cycle = cycle;
       live.particles = [];
-      if (!playCollectionEntrance(emit, live.id, 0, 0, 1))
-        rigEntrance(emit, live.id, 0, 0);
+      playCollectionEntrance(emit, live.id, 0, 0, 1);
       if (still) for (let s = 0; s < 7; s++) step(live, 0.05);
     }
     const drawn = DRAWN_ENTRANCES[live.id];

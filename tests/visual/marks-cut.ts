@@ -194,9 +194,8 @@ export async function marksCut(
       const [cut, inked, inkedAgain, cleared, cutAgain] = await Promise.all(
         shots.map(pixels),
       );
-      // Pixels apart by more than a quarter of the scale in some channel
-      // (smoothing alone moves a pixel by less).
-      const apart = (
+      // How far apart two pixels are, in their furthest channel.
+      const gap = (
         p: Uint8ClampedArray,
         q: Uint8ClampedArray,
         i: number,
@@ -206,7 +205,19 @@ export async function marksCut(
           Math.abs(p[i] - q[j]),
           Math.abs(p[i + 1] - q[j + 1]),
           Math.abs(p[i + 2] - q[j + 2]),
-        ) > 64;
+        );
+      // Pixels apart by more than a quarter of the scale in some channel
+      // (smoothing alone moves a pixel by less).
+      const apart = (
+        p: Uint8ClampedArray,
+        q: Uint8ClampedArray,
+        i: number,
+        j = i,
+      ) => gap(p, q, i, j) > 64;
+      // Apart by half the scale: solid ink, not an edge's smoothing. It
+      // weighs two: at 10 px on a plain screen the whole acute of Ế is one
+      // solid pixel ("CHẾ" read "CHÊ" in the Lobby's status card, 23 Dec).
+      const SOLID = 128;
       const k = cut.scale;
       // Screen pixels (at its scale) to the clipped pictures' index, or -1
       // outside them.
@@ -242,6 +253,18 @@ export async function marksCut(
           }
         return false;
       };
+      // The box's own words are no neighbour's: Ế's acute, cut off, stands
+      // on the circumflex that still shows just under the cut.
+      const ownWords = (x: number, y: number, own: number) => {
+        const [left, top, right, bottom] = strips[own].box;
+        return (
+          x >= Math.floor(left * k) &&
+          x < right * k &&
+          y >= Math.floor(top * k) &&
+          y < bottom * k &&
+          shown(at(x, y))
+        );
+      };
       // On the edge of ink that is there with the cut on: a pixel whose
       // neighbour, one screen pixel away, is another colour. The strip is
       // outside the box, so with the cut on none of the box's own words
@@ -249,14 +272,15 @@ export async function marksCut(
       // letter of a neighbour one screen pixel aside once the box below it
       // is lifted (the Á of the missions card's heading, over its note:
       // #1050), which changes only pixels on that letter's edge. A mark
-      // the cut took shows over what was flat.
-      const onEdge = (x: number, y: number) => {
+      // the cut took shows over what was flat, or on its own letter
+      // (ownWords).
+      const onEdge = (x: number, y: number, own: number) => {
         const i = at(x, y);
         for (let dy = -1; dy <= 1; dy++)
           for (let dx = -1; dx <= 1; dx++) {
             const [nx, ny] = [x + dx, y + dy];
             const j = at(nx, ny);
-            if (j < 0) continue;
+            if (j < 0 || ownWords(nx, ny, own)) continue;
             if (apart(cut.data, cut.data.subarray(j, j + 4), i, 0)) return true;
           }
         return false;
@@ -287,12 +311,12 @@ export async function marksCut(
               apart(cut.data, inked.data, i) &&
               !apart(cut.data, cleared.data, i) &&
               !nearOthersInk(x, y, own) &&
-              !onEdge(x, y)
+              !onEdge(x, y, own)
             )
-              ink++;
+              ink += gap(cut.data, inked.data, i) > SOLID ? 2 : 1;
           }
         if (moving || ink < 2 * k * k) continue;
-        found.push(`${s.words} (${ink} px of ink over ${s.w}x${strip})`);
+        found.push(`${s.words} (ink ${ink} over ${s.w}x${strip})`);
         seen.push(
           [cut, inked, cleared]
             .map(({ canvas }) => {

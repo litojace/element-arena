@@ -159,6 +159,76 @@ test("a stage that grows paints its parts finer, in place", async ({
   await context.close();
 });
 
+for (const d of [DEVICES[0], DEVICES[2]])
+  test(`friends come and go, and everyone in the Lobby stays as sharp on an ${d.name}`, async ({
+    browser,
+  }) => {
+    test.setTimeout(150_000);
+    const { context, page, errors } = await open(browser, d);
+    await expectSharp(page, LOBBY);
+    // The row makes room by sliding each stage from its old size to its new
+    // one. A canvas measured on the way kept a size it no longer had, 10 to
+    // 40% too large, for as long as the party stood (23 Dec 2026).
+    for (const friends of [1, 2, 3, 2, 1, 0]) {
+      await page.evaluate(
+        ([me, friends]) =>
+          (window as any).__sock.fire("party", {
+            code: "PARTYS",
+            leader: me,
+            members: [
+              { id: me, name: "tester", character: "voltkit" },
+              ...["tidefin", "lumoth", "cindrake"]
+                .slice(0, friends as number)
+                .map((character, i) => ({
+                  id: `4444444${i}-4444-4444-8444-444444444444`,
+                  name: `Friend ${i}`,
+                  character,
+                })),
+            ],
+          }),
+        ["11111111-1111-4111-8111-111111111111", friends] as const,
+      );
+      const seats = page.locator(".lobby-party .lobby-member-art");
+      await expect(seats).toHaveCount(friends);
+      for (let i = 0; i < friends; i++)
+        await expect(seats.nth(i)).toHaveClass(/is-ready/, { timeout: 60_000 });
+      // Every slide is over: nothing in the row is on its way any more.
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              document
+                .querySelector(".lobby-party")!
+                .getAnimations({ subtree: true })
+                .filter((a) => a.effect?.getTiming().iterations === 1).length,
+          ),
+        )
+        .toBe(0);
+      const sizes = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            ".lobby-party :is(.lobby-member-art, .lobby-fighter-art)",
+          ),
+        ].map((art) => {
+          const c = art.querySelector<HTMLCanvasElement>(":scope > canvas")!;
+          return {
+            who: art.dataset.previewChampion,
+            sharp:
+              c.width / (c.getBoundingClientRect().width * devicePixelRatio),
+          };
+        }),
+      );
+      expect(sizes).toHaveLength(friends + 1);
+      for (const { who, sharp } of sizes)
+        expect(
+          sharp,
+          `${who} with ${friends} friends: ${JSON.stringify(sizes)}`,
+        ).toBeCloseTo(1, 2);
+    }
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
 for (const d of [DEVICES[0], DEVICES[3]])
   test(`back from a match the Lobby is as sharp as before on an ${d.name}`, async ({
     browser,

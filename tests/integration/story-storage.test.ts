@@ -22,6 +22,7 @@ import {
   KEEPER_KNOCKOUT,
   STORY_ENTRANCE,
 } from "../../packages/shared/src/journey";
+import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
 import { titleKnown } from "../../packages/shared/src/title-tier";
 
 // Story mode's progress (migration 20261218120000_story_progress.sql): a
@@ -369,8 +370,8 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
   expect((await wealth(bo)).coins - start.coins).toBe(1000);
   const claims = (await state(bo)).claims;
   expect(claims).toHaveLength(ids.length + 4);
-  // The chapter's own prizes came with them: its frame, entrance and
-  // knockout finish, and the Keeper's title.
+  // The chapter's own prizes came with them: its stickers, frame, entrance
+  // and knockout finish, and the Keeper's title.
   await db.exec("reset role");
   const owned = (
     await db.query<{ item_id: string }>(
@@ -379,7 +380,7 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
     )
   ).rows.map((r) => r.item_id);
   const prizes = c1.chests.flatMap((c) => c.reward.items ?? []);
-  expect(prizes.length).toBe(3);
+  expect(prizes.length).toBe(4);
   for (const { id } of prizes) expect(owned).toContain(id);
   // Its finish can be worn, in its own slot only; the next Keeper's can't.
   await as(bo);
@@ -416,12 +417,13 @@ it("has a reward-only row for every story prize, never sold", async () => {
   const things = storyPrizes();
   expect(things.items.length).toBeGreaterThan(0);
   for (const id of things.items) {
-    const item = JOURNEY_ITEM_BY_ID[id];
-    expect(item, `${id} is not a reward item (journey.ts)`).toBeDefined();
+    // A sticker pack is worn in no slot; any other prize is a reward item.
+    const slot = stickerPack(id) ? null : JOURNEY_ITEM_BY_ID[id]?.slot;
+    expect(slot, `${id} is not a reward item (journey.ts)`).toBeDefined();
     const rows = (
       await db.query<{
         kind: string;
-        slot: string;
+        slot: string | null;
         active: boolean;
         price: number;
       }>(
@@ -429,9 +431,7 @@ it("has a reward-only row for every story prize, never sold", async () => {
         [id],
       )
     ).rows;
-    expect(rows, id).toEqual([
-      { kind: "look", slot: item.slot, active: false, price: 0 },
-    ]);
+    expect(rows, id).toEqual([{ kind: "look", slot, active: false, price: 0 }]);
   }
   for (const name of things.titles) {
     expect(titleKnown(name), `${name} has no tier (title-tier.ts)`).toBe(true);
@@ -443,6 +443,29 @@ it("has a reward-only row for every story prize, never sold", async () => {
       name,
     ).toBe(true);
   }
+});
+
+it("gives the first chest's sticker pack, told to the game server only", async () => {
+  await db.exec("reset role");
+  const packs = (player: string) =>
+    one<string[]>("select public.arena_sticker_packs($1) as v", [player]);
+  // bo opened chapter 1's every chest above; cy has won nothing.
+  expect(await packs(bo)).toEqual(["stickers-c1"]);
+  expect(await packs(cy)).toEqual([]);
+  // Every pack has its row, sold nowhere and worn in no slot.
+  for (const { item, name } of STICKER_PACKS)
+    expect(
+      (
+        await db.query(
+          "select kind,slot,name,active,price from public.arena_shop_items where id=$1",
+          [item],
+        )
+      ).rows,
+      item,
+    ).toEqual([{ kind: "look", slot: null, name, active: false, price: 0 }]);
+  await as(bo);
+  await expect(packs(bo)).rejects.toThrow(/permission denied/);
+  await db.exec("reset role");
 });
 
 it("refuses a receipt that is not a won stage, saving nothing", async () => {

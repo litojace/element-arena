@@ -12,11 +12,19 @@
  * reports `since` 1 has shipped, a row an app already draws changes only
  * under a new id (types.ts).
  *
+ * The Encores' own numbers (`encore`, `encoreHealth`) hold the human-like
+ * bot between 55% and 70% (scripts/balance/story-stages.ts, 22 Dec: before
+ * with 72 games, now with 216 or more, three or four seeds pooled):
+ *
+ * | T1  | T2       | T3  | T4       | T5       | T7       | T8  | S2       |
+ * | 64% | 17 → 59% | 62% | 14 → 62% | 24 → 62% | 97 → 67% | 58% | 89 → 66% |
+ *
  * Its walking rewards (four side quests, the eight collectibles) and its
  * items (the Bestie title, the Stonewool frame, the stamp) come with the
  * region and the items (04-systems.md, Order: steps 6 and 9).
  */
 import { KEEPER_KNOCKOUT, STORY_ENTRANCE, STORY_FRAME } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 
 /** A trail stage's first clear (05-rewards.md). */
@@ -69,9 +77,9 @@ export const CHAPTER_1: StoryChapter = {
       kind: "ffa",
       place: { court: "crystal-hollow" },
       foes: [
-        { champion: "pangrove", level: "easy", echo: true },
-        { champion: "terradon", level: "easy", echo: true },
-        { champion: "wombolder", level: "easy", echo: true },
+        { champion: "pangrove", level: "easy", echo: true, encoreHealth: 0.8 },
+        { champion: "terradon", level: "easy", echo: true, encoreHealth: 0.8 },
+        { champion: "wombolder", level: "easy", echo: true, encoreHealth: 0.8 },
       ],
       rounds: 2,
       rules: [{ kind: "no-ultimate" }],
@@ -121,8 +129,14 @@ export const CHAPTER_1: StoryChapter = {
       // Role Echoes, not Wombolder again (the trim: Wombolder is a named
       // foe in 4 of the 8 stages).
       foes: [
-        { role: "front", level: "easy", echo: true },
-        { role: "skirmisher", level: "easy", echo: true },
+        { role: "front", level: "easy", echo: true, encoreHealth: 0.9 },
+        {
+          role: "skirmisher",
+          level: "easy",
+          echo: true,
+          encore: "normal",
+          encoreHealth: 0.9,
+        },
       ],
       allies: ["terradon"],
       rounds: 2,
@@ -143,8 +157,18 @@ export const CHAPTER_1: StoryChapter = {
       kind: "teams",
       place: { court: "sandstorm-canyon" },
       foes: [
-        { champion: "terradon", level: "normal", echo: true },
-        { champion: "wombolder", level: "normal", echo: true },
+        {
+          champion: "terradon",
+          level: "normal",
+          echo: true,
+          encoreHealth: 0.75,
+        },
+        {
+          champion: "wombolder",
+          level: "normal",
+          echo: true,
+          encoreHealth: 0.75,
+        },
       ],
       allies: ["pangrove"],
       rounds: 2,
@@ -166,8 +190,8 @@ export const CHAPTER_1: StoryChapter = {
       kind: "ffa",
       place: { spireZone: 1 },
       foes: [
-        { role: "front", level: "normal", echo: true },
-        { role: "skirmisher", level: "normal", echo: true },
+        { role: "front", level: "normal", echo: true, encoreHealth: 1.5 },
+        { role: "skirmisher", level: "normal", echo: true, encoreHealth: 1.5 },
       ],
       rules: [{ kind: "mutator", id: "crown" }],
       goals: [
@@ -210,8 +234,14 @@ export const CHAPTER_1: StoryChapter = {
           level: "normal",
           echo: true,
           borrows: "eruption",
+          encoreHealth: 1.3,
         },
-        { champion: "pangrove", level: "normal", echo: true },
+        {
+          champion: "pangrove",
+          level: "normal",
+          echo: true,
+          encoreHealth: 1.3,
+        },
       ],
       goals: [
         { kind: "clear" },
@@ -227,11 +257,17 @@ export const CHAPTER_1: StoryChapter = {
   chests: [
     // A chest every 6 of the 24 stars, so a prize is never more than about
     // two stages away (docs/story-rewards.md; LEAD's go, 21 Dec): the
-    // first comes on a plain first pass, the last at every star. Half the
-    // stars bring the chapter's frame, every star its entrance and its
-    // Keeper's knockout finish (journey.ts, STORY_ITEMS): prizes only Story
-    // mode gives.
-    { stars: 6, reward: { coins: 60 } },
+    // first comes on a plain first pass, with the chapter's comic stickers
+    // (stickers.ts), the last at every star. Half the stars bring the
+    // chapter's frame, every star its entrance and its Keeper's knockout
+    // finish (journey.ts, STORY_ITEMS): prizes only Story mode gives.
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c1").item, since: 1 }],
+      },
+    },
     {
       stars: 12,
       reward: { coins: 100, items: [{ id: STORY_FRAME.id, since: 1 }] },

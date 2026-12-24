@@ -71,7 +71,8 @@ import {
   petsManageView,
 } from "./pets-view";
 import { createPetFidget } from "./pet-stage-motion";
-import { createPetStageRig } from "./pet-stage-rig";
+import { createPetStageRig, type StageEnv } from "./pet-stage-rig";
+import { createPetStageStill } from "./pet-stage-still";
 import { reducedMotion } from "../reduced-motion";
 import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
@@ -467,8 +468,9 @@ export function openFittingRoom(
     clearTimeout: (handle) => window.clearTimeout(handle as number),
     frame: (run) => requestAnimationFrame(() => run()),
   });
-  // ...and moves part by part, as in the Plaza (pet-stage-rig.ts).
-  const petRig = createPetStageRig({
+  // ...and moves part by part, as in the Plaza (pet-stage-rig.ts); where
+  // nothing moves, a Mythical shows its aura still (pet-stage-still.ts).
+  const petStage: StageEnv = {
     pet: () =>
       closed
         ? null
@@ -476,10 +478,13 @@ export function openFittingRoom(
             ".pet-stage-show .pet-art.is-live",
           ) ?? null),
     still: () => reducedMotion() || low,
-  });
+  };
+  const petRig = createPetStageRig(petStage);
+  const petStill = createPetStageStill(petStage);
   function afterRender() {
     fidget.sync();
     petRig.sync();
+    petStill.sync();
     markSeen();
     syncRail();
     frameStage();
@@ -1394,6 +1399,7 @@ export function openFittingRoom(
       clearInterval(clock);
       fidget.stop();
       petRig.stop();
+      petStill.stop();
       // (Its screen may be taken over by the next Shop: let go of it.)
       for (const [type, fn] of listeners)
         root().removeEventListener(type, fn as EventListener);
