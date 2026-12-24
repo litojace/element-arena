@@ -367,7 +367,7 @@ written words: every mark is a pattern (lightning fret, seigaiha waves,
 hemp leaf, snow rings, sakura, plum blossom).
 
 The signature effects (`epic-signature-fx.ts`, table `wa`, and its moments
-in `HERITAGE`, the data-driven table the language sets share):
+in `legend-moments/wa-no-kokoro.ts`):
 
 - Landing: paper chochin pop up one after another in a ring round the feet,
   on a gold ring of light that spreads and fades, with a puff of sakura.

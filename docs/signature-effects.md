@@ -59,9 +59,11 @@ winner wears. Three are scenes by the rules above, in
 fireworks, Wa no Kokoro's willow hanabi and Alma Mexicana's papel picado. They
 keep close to the fighter and under its name and health bar (`CEILING`), where
 main's drew up to two thirds of a frame behind the bar until 24 Dec 2026
-(`tests/unit/legend-victories.test.ts`). With Reduce motion they show still and
-fade, as worn pieces do. The other collections' are drawn in
-`epic-signature-fx.ts` and don't show with Reduce motion yet.
+(`tests/unit/legend-victories.test.ts`). The other collections' are in
+`skins/legend-moments/`, a file a collection, with every collection's landing.
+With Reduce motion each landing and the three victories show still and fade, as
+worn pieces do, in a fight and on the Plaza (`skins/still-skin-piece.ts`); the
+other victories don't yet: theirs come with their new drawings.
 
 ## Checking one
 
