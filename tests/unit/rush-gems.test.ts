@@ -50,6 +50,41 @@ describe("Orb Rush's gems", () => {
     expect(calls.filter((c) => c === "fillCircle")).toHaveLength(1 + 3 * 5);
   });
 
+  it.each(["gem", "pearl"] as const)(
+    "a carried %s stands clear of the next one",
+    (look) => {
+      const spans: { left: number; right: number }[] = [];
+      const g: any = {
+        fillStyle: () => g,
+        lineStyle: () => g,
+        strokePoints: () => g,
+        fillCircle: (x: number, _y: number, r: number) => (
+          spans.push({ left: x - r, right: x + r }),
+          g
+        ),
+        fillPoints: (points: { x: number }[]) => {
+          const xs = points.map((p) => p.x);
+          spans.push({ left: Math.min(...xs), right: Math.max(...xs) });
+          return g;
+        },
+      };
+      const holder: any = { id: "a", character: "voltkit", statuses: [] };
+      const at = { x: 100, feetY: 100 };
+      drawCarriedGems(g, ANYONE, { ...holder, gems: 1 }, at, look);
+      const shapes = spans.length;
+      spans.length = 0;
+      drawCarriedGems(g, ANYONE, { ...holder, gems: 6 }, at, look);
+      const each = [0, 1, 2, 3, 4, 5].map((i) =>
+        spans.slice(i * shapes, (i + 1) * shapes),
+      );
+      for (let i = 1; i < 6; i++)
+        expect(
+          Math.min(...each[i].map((s) => s.left)) -
+            Math.max(...each[i - 1].map((s) => s.right)),
+        ).toBeGreaterThan(0.4);
+    },
+  );
+
   it("look another way only in stages that have them", () => {
     for (const { stages } of STORY_CHAPTERS)
       for (const stage of stages)

@@ -51,7 +51,12 @@ const GEM_LOOKS: Record<
   { glow: number; lying: DrawGem; carried: DrawGem }
 > = {
   gem: { glow: 0xc58cff, lying: gem(2), carried: gem(1) },
-  pearl: { glow: 0xfdf6ee, lying: pearl, carried: pearl },
+  pearl: {
+    glow: 0xfdf6ee,
+    lying: pearl,
+    // Round, so wider than a gem as tall: smaller, or the row runs together.
+    carried: (g, x, y, r) => pearl(g, x, y, r * 0.78),
+  },
 };
 
 /** The gems on the court at `time` ms, bobbing unless motion is reduced. */
