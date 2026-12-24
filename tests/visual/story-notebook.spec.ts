@@ -71,9 +71,9 @@ for (const size of SIZES)
         ...size,
         ready: () =>
           page.evaluate(
-            async ([path, count]) =>
-              (await import(/* @vite-ignore */ path)).addComics(count),
-            ["/story-comics.ts", COMICS_IN_ALL - 1] as const,
+            async ([path, total]) =>
+              (await import(/* @vite-ignore */ path)).listComics(total),
+            ["/story-comics.ts", COMICS_IN_ALL] as const,
           ),
       });
       await page.click("[data-wm-tab='notebook']");

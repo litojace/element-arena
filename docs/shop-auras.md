@@ -60,8 +60,10 @@ Lobby, the Wardrobe, the Shop and its cards.
 - **In nobody's way.** Inside the ring that marks the team (71 units to a
   side), under the name and the health bar (140 up), and what passes in front
   of the fighter stays below its face (`AURA_ROOM`, `aura-kit.ts`).
-- **Never a warning.** No red or violet light lies on the floor, no ring
-  pulses, nothing closes in. All turn at one slow speed (`aura-turn.ts`).
+- **Never a warning.** No red light lies on the floor, and violet only as part
+  of a thing you can name (Nebula's clouds), never as a ring or a patch of its
+  own. No ring pulses, nothing closes in. All turn at one slow speed
+  (`aura-turn.ts`).
 - **On the floor, round the body.** What lies on the floor follows how flat the
   floor is drawn (`flat`: 0.2 in the menus, 18/48 on the Plaza, 0.42 on a card,
   0.65 in a match), and must look right on all of them. What goes round is
