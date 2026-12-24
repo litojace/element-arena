@@ -2262,14 +2262,16 @@ main, which paints none, and no task over 50 ms after stopping
 
 **The Wardrobe at Low** plays the Entrance, Victory and Ultimate as a still
 moment: a second pair of pictures under and over the worn one
-(`art/still-piece-paint.ts`). A piece's button shows only while that piece is
-worn; there is nothing else for it to change. Pictures are cut to the part
+(`art/still-piece-paint.ts`). An Entrance's or a Victory's button shows only
+while one is worn or the skin brings its own (a Legendary's landing or scene,
+`skins/still-skin-piece.ts`): there is nothing else for it to change. Pictures are cut to the part
 painted (`art/painted-part.ts`).
 
 **A tap in the Lobby, at Low and with Reduce motion** (24 Dec) plays the
 fighter's Entrance or Victory as the same still picture, behind it and in
 front (`lobby/still-stage.ts`, `stillScene`): in over 350 ms, out over
-450 ms, the times of a fight's. No live rig starts and nothing is drawn per
+450 ms, the times of a fight's. What a Legendary skin brings itself is in the same
+picture, under the worn piece, or alone. No live rig starts and nothing is drawn per
 frame. A friend who joins shows theirs, one after another when several join.
 Your own two are painted ahead in a queue of their own: the loading curtain
 doesn't wait for them, which held it 1.0 to 1.7 s longer. With the CPU slowed
