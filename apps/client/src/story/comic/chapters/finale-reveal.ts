@@ -921,7 +921,8 @@ export const FINALE_REVEAL: Comic = {
             {
               who: "cindrake",
               line: "story.finale.thisSide",
-              left: 69,
+              // (Its tail on Cindrake's side of Halcyra in every language.)
+              left: 72,
               right: 2,
               top: 12,
               at: 6500,
