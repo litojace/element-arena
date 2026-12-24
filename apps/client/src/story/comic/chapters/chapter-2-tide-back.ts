@@ -292,8 +292,8 @@ export const TIDE_BACK: ComicPage[] = [
           {
             who: "tidelotl",
             line: "story.ch2.tide.sorry",
-            left: 45,
-            right: 22,
+            left: 49,
+            right: 14,
             top: 20,
             at: 3200,
           },
