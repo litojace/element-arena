@@ -19,6 +19,7 @@ import {
   type Corner,
   type Plate,
 } from "../../fx-bits/broken-floor";
+import { levelness, twoToneLine } from "../../fx-bits/two-tone";
 import { stoneOf, type StoneTones } from "../../fx-bits/stone";
 import type { MoveFx } from "../move";
 import { stoneHit } from "../stone-hit";
@@ -64,17 +65,19 @@ function gaps(
     // Some stay shut, so it is a broken floor and not a honeycomb.
     if ((q.cut && s.cut) || hash(p.seed * 5 + i) < 0.16) continue;
     if (Math.hypot(s.x - q.x, s.y - q.y) < STUB) continue;
-    g.lineStyle(2.2 + 2 * jolted, tones.ink, strong).lineBetween(
-      q.x,
-      q.y,
-      s.x,
-      s.y,
-    );
-    g.lineStyle(1.1, tones.pale, strong).lineBetween(
-      q.x,
-      q.y + 1.8 + jolted,
-      s.x,
-      s.y + 1.8 + jolted,
+    // The crack, and its lit lip below it: less of a lip the steeper it runs.
+    const level = levelness(q, s),
+      half = 1.1 + jolted;
+    twoToneLine(
+      g,
+      q,
+      s,
+      { out: half, color: tones.ink, alpha: strong * 1.5 },
+      {
+        out: Math.max(half, (1.8 + jolted) * level + 0.55),
+        color: mixColour(tones.ink, tones.pale, level),
+        alpha: strong,
+      },
     );
   }
 }
@@ -114,7 +117,16 @@ function thrown(
   for (let i = 0; i < c.length; i++) {
     const j = (i + 1) % c.length,
       [a, b, up, across] = [c[i], c[j], top[i], top[j]];
-    if (a.x <= b.x + 2) continue;
+    if (a.x <= b.x + 2) {
+      // Turned away: its rim is all there is to see.
+      g.lineStyle(1.6, tones.ink, 0.6 * shown).lineBetween(
+        up.x,
+        up.y,
+        across.x,
+        across.y,
+      );
+      continue;
+    }
     const deep = Math.max(a.y - up.y, b.y - across.y),
       thick = Math.min(4.5, a.y - up.y, b.y - across.y),
       band = (color: number, strong: number, from: number, to: number) =>
@@ -128,15 +140,20 @@ function thrown(
           true,
         );
     band(stone, solid, 0, thick);
-    band(tones.ink, dark, thick, deep);
-    g.lineStyle(1.8, tones.pale, 0.9 * shown).lineBetween(
-      up.x,
-      up.y - 1.4,
-      across.x,
-      across.y - 1.4,
+    if (deep > thick) band(tones.ink, dark, thick, deep);
+    // Its lit rim, and the ink under that.
+    twoToneLine(
+      g,
+      up,
+      across,
+      {
+        out: 1.4 * levelness(up, across) + 0.9,
+        color: tones.pale,
+        alpha: 0.95 * shown,
+      },
+      { out: 0.8, color: tones.ink, alpha: 0.8 * shown },
     );
   }
-  g.lineStyle(1.6, tones.ink, 0.6 * shown).strokePoints(top, true);
 }
 
 /** The broken floor `age` seconds in; `beat` is the time since the last jolt. */
