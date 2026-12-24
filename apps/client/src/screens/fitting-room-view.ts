@@ -974,18 +974,20 @@ export function awakeningNote(id: string, e: Economy | null) {
 /**
  * Mythic Hall's tab: the short word ("Mythic") always, the rest only where
  * there is room. In a language whose short word ends the name ("Salón
- * Mítico"), the start is the part that hides.
+ * Mítico"), the start is the part that hides. One run of text: as two
+ * pieces of the tab, its gap parted names with no space ("신화 의 전당").
  */
 const MYTHIC_HALL = t("fighters.section.mythic");
 const MYTHIC_TAB = (() => {
   const short = t("fighters.section.mythicShort");
+  const name = (words: string) => `<span>${words}</span>`;
   const more = (words: string) =>
     words ? `<span class="fit-tab-more">${esc(words)}</span>` : "";
   if (MYTHIC_HALL.startsWith(short))
-    return `${esc(short)}${more(MYTHIC_HALL.slice(short.length))}`;
+    return name(`${esc(short)}${more(MYTHIC_HALL.slice(short.length))}`);
   if (MYTHIC_HALL.endsWith(short))
-    return `${more(MYTHIC_HALL.slice(0, -short.length))}${esc(short)}`;
-  return esc(MYTHIC_HALL);
+    return name(`${more(MYTHIC_HALL.slice(0, -short.length))}${esc(short)}`);
+  return name(esc(MYTHIC_HALL));
 })();
 /** A cosmetic tier's word (TIER_NAMES), as the rarity tags say it. */
 const tierWord = (tier: keyof typeof TIER_NAMES) =>
