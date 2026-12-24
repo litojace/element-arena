@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountStageAside } from "../../apps/client/src/lobby/stage-aside";
 import { spreadPast } from "../../apps/client/src/skins/effect-spread";
+import { heldAt, STILL_PIECE_S } from "../../apps/client/src/skins/still-piece";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { fakeClassList } from "../helpers/class-list";
 
@@ -83,6 +84,14 @@ function mount(seat: Seat | null = ALONE) {
       stage.tapped();
       stage.makeWay(id, at);
     },
+    /** The same where nothing moves: its still version. */
+    playStill: (id: string) => {
+      stage.tapped();
+      stage.makeWay(id, AT, {
+        at: heldAt("entrance", id),
+        seconds: STILL_PIECE_S.entrance,
+      });
+    },
     aside: (what: "menu" | "invite") =>
       layer.classList.contains(`is-${what}-aside`),
   };
@@ -109,6 +118,20 @@ describe.each(["menu", "invite"] as const)(
       vi.advanceTimersByTime(from * 1000 + 1);
       expect(aside(what)).toBe(true);
       vi.advanceTimersByTime((to - from) * 1000 - 10);
+      expect(aside(what)).toBe(true);
+      vi.advanceTimersByTime(20);
+      expect(aside(what)).toBe(false);
+    });
+
+    it("from first to last for a still version that reaches it", () => {
+      const { playStill, aside } = mount();
+      playStill(SMALL);
+      vi.advanceTimersByTime(500);
+      expect(aside(what)).toBe(false);
+      playStill(WIDE);
+      vi.advanceTimersByTime(1);
+      expect(aside(what)).toBe(true);
+      vi.advanceTimersByTime(STILL_PIECE_S.entrance * 1000 - 10);
       expect(aside(what)).toBe(true);
       vi.advanceTimersByTime(20);
       expect(aside(what)).toBe(false);

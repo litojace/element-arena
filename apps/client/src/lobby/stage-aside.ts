@@ -1,5 +1,10 @@
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
-import { spreadPast, type Beside } from "../skins/effect-spread";
+import {
+  heldPast,
+  spreadPast,
+  type Beside,
+  type HeldMoment,
+} from "../skins/effect-spread";
 
 /**
  * What stands beside the Lobby's fighter makes way for its entrance or
@@ -26,8 +31,13 @@ export interface StagePoint {
 export interface StageAside {
   /** The fighter in the middle was tapped (it may only talk). */
   tapped(): void;
-  /** After that tap, it plays this entrance or victory, at `at`. */
-  makeWay(id: string | null | undefined, at: StagePoint): void;
+  /** After that tap, it plays this entrance or victory, at `at`; `held`: its
+   *  still version, which shows one moment of it. */
+  makeWay(
+    id: string | null | undefined,
+    at: StagePoint,
+    held?: HeldMoment,
+  ): void;
   /** Bring everything back, and leave it for the rest of this effect. */
   back(): void;
   destroy(): void;
@@ -84,11 +94,12 @@ function mountNeighbour(
   addEventListener("resize", back);
 
   return {
-    makeWay(id: string | null | undefined, at: StagePoint) {
+    makeWay(id: string | null | undefined, at: StagePoint, held?: HeldMoment) {
       // Someone going through it by keyboard keeps it.
       if (el.querySelector(":focus-visible")) return;
       const place = beside(at),
-        past = place && spreadPast(id, place);
+        past =
+          place && (held ? heldPast(id, place, held) : spreadPast(id, place));
       if (!past || isBrief(past)) return;
       clearTimeout(leaving);
       clearTimeout(returning);
@@ -167,7 +178,7 @@ export function mountStageAside(layer: HTMLElement): StageAside {
   );
   return {
     tapped: () => void (lastTap = performance.now()),
-    makeWay: (id, at) => all.forEach((one) => one.makeWay(id, at)),
+    makeWay: (id, at, held) => all.forEach((one) => one.makeWay(id, at, held)),
     back: () => all.forEach((one) => one.back()),
     destroy: () => all.forEach((one) => one.destroy()),
   };

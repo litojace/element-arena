@@ -437,6 +437,31 @@
 .lobby-member-art > canvas {
   will-change: transform;
 }
+/* An entrance or victory where nothing moves (lobby/still-stage.ts): one
+   picture behind the fighter and one before it, each in the art's own box
+   (above), unseen until it plays. Over the floor's shadow, under every name
+   and bubble. */
+.lobby-still-scene {
+  position: absolute;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.lobby-still-scene.is-front {
+  z-index: 1;
+}
+.lobby-fighter > .lobby-still-scene {
+  left: -10%;
+  top: -13.86%;
+  width: 120%;
+  height: 123.76%;
+}
+.lobby-member > .lobby-still-scene {
+  left: calc(50% - var(--seat) * 0.6);
+  bottom: calc(var(--floor) - var(--seat) * 0.1683);
+  width: calc(var(--seat) * 1.2);
+  height: calc(var(--seat) * 1.2376);
+}
 /* Podiums: a lit disc under your fighter and under every seat, all on the
    same floor line, tinted by the fighter's element (as in the hub redesign
    proposal). An open seat's podium is fainter. */

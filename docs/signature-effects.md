@@ -125,6 +125,9 @@ only, so it still takes taps and is still read out (owner, 22 Dec;
 `lobby/stage-aside.ts`, `themes/poster/lobby-stage-aside.css`). A touch, the
 pointer or the keyboard on it brings it back at once. Only a move your own
 tap started does this, never a friend's arrival.
+At Low and with Reduce motion the scene is its still version
+(`lobby/still-stage.ts`), and they make way all the while it shows, if the
+one moment it holds reaches them.
 A brush against INVITE's word, light on the floor under it, or a touch no
 longer than the fade out is no reason to go: it would only blink.
 

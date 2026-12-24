@@ -41,6 +41,10 @@ export interface StillPiece {
  *  yet thinned; a finale at its best, by 0.9 s (docs/signature-effects.md,
  *  "Three beats": at 1.2 Splashdown's wave had already gone). */
 const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 0.9 };
+/** The moment of its drawing a still piece holds (s). */
+export const heldAt = (slot: PieceSlot, id: string) =>
+  (slot === "entrance" ? DRAWN_ENTRANCES[id]?.still : victoryStill(id)) ??
+  HELD_AT[slot];
 /** The steps a burst is run in up to its moment. */
 const STEP_S = 0.05;
 
@@ -97,7 +101,7 @@ function shedUntil(
 }
 
 function stillEntrance(id: string): StillPiece {
-  const at = DRAWN_ENTRANCES[id]?.still ?? HELD_AT.entrance;
+  const at = heldAt("entrance", id);
   const shed = shedUntil(at, (t, emit) => {
     if (t === 0) playCollectionEntrance(emit, id, 0, 0, 1);
   });
@@ -111,7 +115,7 @@ function stillEntrance(id: string): StillPiece {
 }
 
 function stillVictory(id: string): StillPiece {
-  const at = victoryStill(id) ?? HELD_AT.victory;
+  const at = heldAt("victory", id);
   const play = (
     under: G,
     front: G,

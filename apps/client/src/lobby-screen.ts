@@ -12,15 +12,15 @@ import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
 import { fighterStageArt, wornSkin } from "./fighter-selection";
 import { LOBBY_FLOOR_Y } from "./ground";
 import { lowGraphics } from "./graphics-quality";
-import { reducedMotion } from "./reduced-motion";
+import { reducedMotion, reducedMotionQuery } from "./reduced-motion";
 import { wakeGlint, watchGlint } from "./glint";
 import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
 import { rosterStep } from "./lobby-selection";
 import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
 import { landing } from "./animation/move-rise";
-import { fighterMoveMs, playedEffect } from "./lobby/fighter-move";
+import { fighterMoveMs, playedEffect, playedSlot } from "./lobby/fighter-move";
 import { mountSpeechBubble } from "./lobby/speech-bubble";
-import { pickQuip } from "./lobby-quips";
+import { pickQuip, type QuipMove } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import {
   GOLDEN_HOUR,
@@ -45,6 +45,8 @@ import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import { fadeInByFrames } from "./lobby/frame-fade";
 import { mountStageAside } from "./lobby/stage-aside";
+import { mountStillStage, stageIsStill } from "./lobby/still-stage";
+import { heldAt, STILL_PIECE_S } from "./skins/still-piece";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -893,12 +895,32 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** What it wears: your look, or your leader's while they stand there. */
   let centreWears: RaidLoadout | undefined;
   const stageAside = mountStageAside(layer);
+  const stillStage = mountStillStage();
+  /** The middle fighter's still scenes, for its look and the settings now. */
+  const dressStill = () => {
+    if (champion) stillStage.dress($("lobby-fighter"), champion, centreWears);
+  };
+  reducedMotionQuery.addEventListener("change", dressStill);
   let lastQuip: string | undefined;
   /** Recent taps on the fighter: four within three seconds is a poke. */
   let taps: number[] = [];
   /** When the move a tap started ends; a tap before then only talks. */
   let movingUntil = 0;
   let hopTimer: ReturnType<typeof setTimeout> | undefined;
+  /** A tapped fighter's entrance or victory where nothing moves: its still
+   *  version. False when this move brings none. */
+  const showStill = (move: QuipMove, now: number) => {
+    const slot = playedSlot(move),
+      effect = playedEffect(move, centreWears);
+    if (!slot || !effect || !stageIsStill()) return false;
+    const seconds = STILL_PIECE_S[slot],
+      held = { at: heldAt(slot, effect), seconds };
+    const plays = stillStage.play(slot, (at) =>
+      stageAside.makeWay(effect, at, held),
+    );
+    if (plays) movingUntil = now + seconds * 1000;
+    return plays;
+  };
   /** A tap on your fighter: it moves and says something. */
   const poke = () => {
     if (!champion) return;
@@ -912,10 +934,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         quip.text,
         Math.min(4200, Math.max(2600, 1600 + quip.text.length * 50)),
       );
-    if (now < movingUntil || options.reduced) return say();
+    if (now < movingUntil) return say();
+    const still = showStill(quip.move, now);
+    if (options.reduced || reducedMotion()) return say();
     const effect = playedEffect(quip.move, centreWears),
       ms = fighterMoveMs(quip.move, effect);
-    movingUntil = now + ms;
+    if (!still) movingUntil = now + ms;
     // Its pet joins in: a hop, a cheer once you keep poking.
     pet.play(taps.length >= 4 ? "cheer" : "hop");
     // The live rig plays the move; the still artwork (Low graphics, or
@@ -1083,6 +1107,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (cardsColumn.hasAttribute("data-ui-covered"))
       layer.classList.remove("lobby-arriving");
     rig?.suspend(covered);
+    stillStage.suspend(covered);
     pet.suspend(covered);
     for (const seatPet of seatPets) seatPet?.suspend(covered);
     for (const seat of seatRigs) seat?.suspend(covered);
@@ -1113,9 +1138,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    * ("wave"), which bursts their equipped entrance and their skin's
    * flourish (animation/rig.ts), once. Their rig loads after the seat is
    * drawn, so this waits for it (up to 20 s: a slow phone loads three
-   * friends at once). Low graphics
-   * (still artwork, no rig) and Reduce motion (a still rig) skip it, as
-   * they keep every other Lobby effect still.
+   * friends at once). Low graphics (still artwork, no rig) and Reduce motion
+   * (a still rig) show the entrance's still version (lobby/still-stage.ts).
    */
   const greetTimers = new Set<ReturnType<typeof setTimeout>>();
   const greetArrival = (handle: () => ShopPreviewHandle | undefined) => {
@@ -1270,6 +1294,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    */
   const syncGraphics = () => {
     if (closed) return;
+    dressStill();
     if (lowGraphics()) {
       rig?.();
       rig = undefined;
@@ -1592,9 +1617,16 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // Who just joined greets with their entrance: a friend in a seat, or
       // the leader in the middle when you join their party.
       for (const m of arrivals([host, ...view.party.slice(0, 3)])) {
-        if (m === host) greetArrival(() => rig);
+        const seat = view.party.indexOf(m);
+        if (stageIsStill()) {
+          if (m.look?.entrance)
+            stillStage.arrive(
+              m === host ? $("lobby-fighter") : $(`lobby-slot-${seat}`),
+              m.character,
+              m.look.entrance,
+            );
+        } else if (m === host) greetArrival(() => rig);
         else {
-          const seat = view.party.indexOf(m);
           greetArrival(() =>
             seatKeys[seat] === JSON.stringify(m) ? seatRigs[seat] : undefined,
           );
@@ -1757,6 +1789,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       speech.destroy();
       clearTimeout(hopTimer);
       stageAside.destroy();
+      stillStage.destroy();
+      reducedMotionQuery.removeEventListener("change", dressStill);
       clearTimeout(armTimer);
       coverWatch.disconnect();
       watchStar?.disconnect();

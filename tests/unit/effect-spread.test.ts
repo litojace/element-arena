@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   SPREAD_ROWS,
   SPREAD_STEP,
+  heldPast,
   spreadPast,
 } from "../../apps/client/src/skins/effect-spread";
 import { EFFECT_SPREADS } from "../../apps/client/src/skins/effect-spreads";
@@ -84,6 +85,26 @@ describe("spreadPast", () => {
       spreadPast(id, { side: "right", room, low, tall: Infinity });
     expect(past(floor)).toBeUndefined();
     expect(past(0)).toBeDefined();
+  });
+
+  it("counts only the moment a still version holds, all the while it shows", () => {
+    const beside = {
+        side: "right",
+        low: -Infinity,
+        tall: Infinity,
+      } as const,
+      steps = Array.from(
+        { length: Math.max(...right.map((row) => row.length)) },
+        (_, step) => Math.max(...right.map((row) => row[step] ?? 0)),
+      ),
+      top = steps.indexOf(Math.max(...steps)),
+      small = steps.indexOf(Math.min(...steps)),
+      // Between its smallest and its widest moment.
+      room = (steps[top] + steps[small]) / 2;
+    const held = (step: number) =>
+      heldPast(id, { ...beside, room }, { at: step * SPREAD_STEP, seconds: 2 });
+    expect(held(top)).toEqual({ from: 0, to: 2 });
+    expect(held(small)).toBeUndefined();
   });
 
   it("gives nothing for an effect that stays clear, or none", () => {
