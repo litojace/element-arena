@@ -20,6 +20,7 @@ import { toUnits, type TrailFrame } from "../trail-frame";
 import { placeScenes, roadHalf, type Placement } from "../trail-placement";
 import { road } from "../trail-road";
 import { GATE } from "./gate";
+import { underRainbow } from "./hall-rainbow";
 import { pavingAt, runwayTo } from "./road-look";
 import { promenadeShades } from "./shades";
 import { PROMENADE_SHAPES } from "./shapes";
@@ -84,11 +85,12 @@ function paving(c: Ctx, frame: TrailFrame, from: number) {
 export function lawnAndTown(
   c: Ctx,
   { w }: TrailFrame,
+  { hall }: Pick<Setting, "hall">,
   haze: RGB,
   burner?: Burner,
 ) {
   lawn(c, w, haze);
-  townRow(c, w, haze, burner);
+  townRow(c, w, haze, { burner, behind: hall && underRainbow(hall) });
 }
 
 /** The canal, holding the sky: `above` overhead, `below` low down. */

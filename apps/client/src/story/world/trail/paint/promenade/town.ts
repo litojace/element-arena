@@ -51,6 +51,8 @@ export function lawn(c: Ctx, w: number, haze: RGB) {
   });
 }
 
+/** A far house's width, before its own size. */
+const HOUSE_W = 96;
 /** What a far house's windows show with its lamps lit. */
 const HOME = ["rgba(255,214,130,0.92)", "rgba(240,158,82,0.86)"] as const;
 
@@ -65,7 +67,7 @@ function farHouse(
   air: (col: RGB) => RGB,
   burner?: Burner,
 ) {
-  const w = 96 * k,
+  const w = HOUSE_W * k,
     h = 26 * k,
     gable = 17 * k;
   const cloth = PROM.curtains[i % PROM.curtains.length];
@@ -133,9 +135,15 @@ function farHouse(
 
 /**
  * The town's far side: house after house joined by a low glass gallery,
- * cypresses standing behind it, the whole length of the trail.
+ * cypresses standing behind it, the whole length of the trail. No house
+ * stands `behind` the hall and its rainbow, which would show half of it.
  */
-export function townRow(c: Ctx, w: number, haze: RGB, burner?: Burner) {
+export function townRow(
+  c: Ctx,
+  w: number,
+  haze: RGB,
+  { burner, behind }: { burner?: Burner; behind?: { x0: number; x1: number } },
+) {
   const air = (col: RGB) => mix(col, haze, 0.46);
   const foot = LAWN_FROM + 3;
   const step = 212;
@@ -165,16 +173,12 @@ export function townRow(c: Ctx, w: number, haze: RGB, burner?: Burner) {
   c.moveTo(0, foot - 24);
   c.lineTo(w, foot - 24);
   ink(c, 1.1, 0.36);
-  for (let i = 0; i * step < w + step; i++)
-    farHouse(
-      c,
-      i * step - 60 + (hash01(i, 9) - 0.5) * 50,
-      foot,
-      1.02 + hash01(i, 10) * 0.2,
-      i,
-      air,
-      burner,
-    );
+  for (let i = 0; i * step < w + step; i++) {
+    const x = i * step - 60 + (hash01(i, 9) - 0.5) * 50,
+      k = 1.02 + hash01(i, 10) * 0.2;
+    if (behind && x < behind.x1 && x + HOUSE_W * k > behind.x0) continue;
+    farHouse(c, x, foot, k, i, air, burner);
+  }
   // The air thickens low over the far grass.
   const mist = c.createLinearGradient(0, foot - 30, 0, foot + 26);
   mist.addColorStop(0, css(haze, 0));

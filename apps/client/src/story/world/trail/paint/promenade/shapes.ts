@@ -66,7 +66,7 @@ export const PROMENADE_SHAPES: Readonly<Record<PromenadeKind, PropShape>> = {
   lancersCourt: art("lancersCourt", 106, { landmark: true }),
   // Its near pier's foot is its own; the road runs through it.
   westGate: { w: 190, h: 374, landmark: true, flat: true },
-  planter: { w: 62, h: 34 },
+  planter: { w: 54, h: 30 },
   // Its low wings reach past the last gap, over nobody's ground.
   sunAtrium: art("sunAtrium", 518, {
     landmark: true,
