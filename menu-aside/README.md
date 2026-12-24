@@ -20,3 +20,10 @@ The player taps the fighter once in each scene, 0.5 s in.
 
 - INVITE fades out and back by the menu's rule, only for a scene that reaches it: right of the fighter alone (scene 1), left in a party (scene 6).
 - The fighter's line waits until a jump has landed (scene 1, about 0.8 s after the tap). A fighter that stays low talks at once, over its head (scene 6).
+
+## On main with all 36 new scenes (`on-main/`)
+
+Branch `claude/lobby-menu-steps-aside` at d82884a6a, 23 December. The real Lobby, tapped once; six moments a scene (0, 0.5, 1, 1.7, 2.4 and 4.6 s).
+
+- `667-*`, `844-*`: Skyfall (wide entrance), Riptide (the menu stays, INVITE goes), Eclipse finale (wide victory); then in a party, with Reduce motion, and at Low graphics (both: nothing plays, nothing fades).
+- `852-*` (with the Dynamic Island's 59 px) and `desktop-*`: Skyfall alone and in a party.
