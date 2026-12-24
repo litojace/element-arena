@@ -317,3 +317,5 @@ The LEAD's list from account 2's trial (`docs/story-all-trial-faults.md` on `cla
 **Checked:** the reading check on the mended pages in six languages at 667, 852 and 1440, clean; typecheck; story and comic unit tests, the same 11 reds as before, all from chapters not on the branch; rig and shadow specs of the four comics, 12 passed. In the trial's tree the comic, Spanish and scenery tests went from 9 reds to 6: those six were red without us, and the pages they name are chapter 5's and 7's.
 
 **Not run:** the full comic specs. They run once on the PR's final head.
+
+**Approved by the LEAD (24 Dec, 9:54 AM PT):** 540cf2b25, the new ember included. The LEAD passes the calm-list patch to account 2. Don't merge main in before #1656 (chapter 1) is on it; the "Previously" page waits for chapter 5.
