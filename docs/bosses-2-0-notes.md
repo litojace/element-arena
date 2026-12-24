@@ -216,7 +216,14 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   copies clear of him.
 - Lumiwick's anger goes into the flame's width and light, never its height: a
   taller one ran into the raid's hint line on a phone. In the air it also hangs
-  28 units lower than today's (`LOWER` in `lumiwick/temper.ts`).
+  28 units lower than today's (`LOWER` in `lumiwick/temper.ts`), and 18 lower
+  before it has flown up (`LOWER_DOWN`), so the two heights tell apart. A hit
+  never changes its height.
+- What sits on Tidelotl's head (the pearl, the open core's ring, the face) goes
+  with the head's image as drawn (`asDrawn` in `boss-tidelotl.ts`): an image
+  can't slant, so a squashed and turned head let the pearl slide.
+- `VISUAL_CAST=classic` runs the boss specs on version 1's bosses
+  (`tests/visual/cast.ts`).
 - Snoozaku's storm clouds are gray and white and stand clear of its body; in
   its own violet they looked like paws.
 - Snoozaku's images keep the keys `trunk` and `tipglow`: the redrawn Trunk Slam
