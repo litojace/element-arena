@@ -46,6 +46,7 @@ export function drawnPoints(
         drawn += 3;
         break;
       case COMMAND.FILL_ELLIPSE:
+      case COMMAND.STROKE_ELLIPSE:
         // Its points are the fifth number after it.
         drawn += commands[i + 5];
         break;
