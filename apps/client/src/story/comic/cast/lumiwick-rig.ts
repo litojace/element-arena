@@ -15,41 +15,15 @@ import {
   paintLumiwick,
   prepaintLumiwick,
 } from "../../../boss-lumiwick-rig";
-import { ANGLE } from "../comic-actors";
+import type { PoseOrder } from "../comic-actors";
 import type { ComicRig, RigMaker, RigPart } from "./guest";
-import { lumiwickAt } from "./lumiwick-pose";
+import { EVERYDAY_LIGHT, lumiwickLook, placedSizes } from "./lumiwick-look";
 import { TriggeredMove } from "./triggered-move";
 
 /** Of its size in the raid: all of it, curl to flame, in one cell. */
 const SIZE = 0.6;
 /** How long it takes to go from one held pose to the next. */
 const SETTLE_MS = 700;
-
-/** Nothing of a fight: calm, whole, in the air. */
-const AT_PEACE = {
-  phase: 1,
-  gilded: false,
-  reduced: false,
-  flight: 1,
-  windup: 0,
-  castAge: 99,
-  exposed: false,
-  groundAge: 99,
-  takeoffAge: 99,
-  stagger: false,
-  hurt: 0,
-  dead: false,
-  deadAge: 0,
-  roarAge: 99,
-} as const;
-
-/** Its page's pieces, by how finely each was painted (atlas px a raid unit). */
-const byDetail = (pieces: readonly { name: string; q: number }[]) => {
-  const names = new Map<number, string[]>();
-  for (const { name, q } of pieces)
-    names.set(q, [...(names.get(q) ?? []), name]);
-  return names;
-};
 
 /** What has an edge when it is far off: its shape, not its face or its light. */
 const HAS_EDGE = /^(body|arm|curl)_/;
@@ -59,28 +33,28 @@ const edgeAt = (q: number): FrameEdge => ({
   width: (CHAMPION_OUTLINE / SIZE) * q,
 });
 
-/** What it is drawn from: its page, in one part a level of detail. */
-const partsIn = (scene: Phaser.Scene, isEdged = false): RigPart[] => {
+/** What it is drawn from: each piece of its page, from as many pixels as it
+ *  fills at the size `order` places it. */
+const partsIn = (scene: Phaser.Scene, order: PoseOrder): RigPart[] => {
   const { key, pieces } = lumiwickPage(scene);
-  return [...byDetail(pieces)].map(([q, names]) => {
-    const edge = isEdged ? names.filter((n) => HAS_EDGE.test(n)) : [];
-    const plain = names.filter((n) => !edge.includes(n));
-    return {
-      key: `${key}@${q}`,
-      painted: q / SIZE,
-      setShare(share) {
-        const atlas = scene.textures.get(key);
-        drawFramesAtShare(atlas, plain, share);
-        drawFramesAtShare(atlas, edge, share, edgeAt(q));
-      },
-    };
-  });
+  const sizeOf = placedSizes(order);
+  return pieces.map(({ name, q }) => ({
+    key: `${key}/${name}`,
+    painted: q / (SIZE * sizeOf(name)),
+    setShare: (share) =>
+      drawFramesAtShare(
+        scene.textures.get(key),
+        [name],
+        share,
+        order.edged && HAS_EDGE.test(name) ? edgeAt(q) : undefined,
+      ),
+  }));
 };
 
 /** Have its page ready, then make rigs of it. */
 export async function prepareLumiwick(): Promise<RigMaker> {
   await prepaintLumiwick();
-  return (scene, depth, { edged }): ComicRig => {
+  return (scene, depth, made): ComicRig => {
     const layer = scene.add.graphics().setDepth(depth);
     const moves = new TriggeredMove();
     /** The pose it holds, the one before, and since when. */
@@ -88,7 +62,7 @@ export async function prepareLumiwick(): Promise<RigMaker> {
       before: AnimationState = "idle",
       since = 0;
     return {
-      parts: partsIn(scene, edged),
+      parts: partsIn(scene, made),
       trigger: (move, now, ms) => moves.play(move, now, ms),
       render({ order, held, mood }, x, y, now, scale, alpha) {
         if (held !== holds) {
@@ -101,22 +75,21 @@ export async function prepareLumiwick(): Promise<RigMaker> {
           .setPosition(x, y)
           .setScale(scale * SIZE)
           .setAlpha(alpha);
-        paintLumiwick(layer, {
-          ...AT_PEACE,
-          x: 0,
-          y: 0,
-          angle: ANGLE[order.facing],
-          clock,
-          pose: lumiwickAt({
-            clock,
-            held,
-            from: before,
-            settled: Math.min(1, (now - since) / SETTLE_MS),
-            ...moves.at(now, held),
-            mood,
-            light: order.light ?? 0.5,
-          }),
-        });
+        paintLumiwick(
+          layer,
+          lumiwickLook(
+            {
+              clock,
+              held,
+              from: before,
+              settled: Math.min(1, (now - since) / SETTLE_MS),
+              ...moves.at(now, held),
+              mood,
+              light: order.light ?? EVERYDAY_LIGHT,
+            },
+            order.facing,
+          ),
+        );
       },
       destroy: () => layer.destroy(),
     };

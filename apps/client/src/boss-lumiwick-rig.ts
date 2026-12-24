@@ -152,6 +152,15 @@ function atlas(scene: Phaser.Scene) {
   return painted.frames;
 }
 
+/** Its pose for this frame, and where each piece of it goes, on the spot. */
+export function layLumiwick(o: LumiwickLook, facing: number, lavish: boolean) {
+  const build = design()?.build;
+  const P = { ...lumiwickPose(o), ...o.pose };
+  const dir = { x: Math.cos(o.angle), y: Math.sin(o.angle) };
+  build?.temper?.settle(P, { ...o, lavish });
+  return { P, placed: lumiwickPlacements(P, facing, dir, build) };
+}
+
 /**
  * Show Lumiwick for this frame in the graphics layer `g`. Returns where its
  * head, heart, hem and eyes are in that layer, or false when the layer is
@@ -168,10 +177,7 @@ export function paintLumiwick(
   const rig = rigs.get(g) ?? createRig(g);
   const facing = lumiwickFacing(o.angle, rig.facing);
   rig.facing = facing;
-  const P = { ...lumiwickPose(o), ...o.pose };
-  const dir = { x: Math.cos(o.angle), y: Math.sin(o.angle) };
-  build?.temper?.settle(P, { ...o, lavish: fxFor(scene).lavish });
-  const placed = lumiwickPlacements(P, facing, dir, build);
+  const { P, placed } = layLumiwick(o, facing, fxFor(scene).lavish);
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing).setData("action", P.action);
   rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha * (o.alpha ?? 1));

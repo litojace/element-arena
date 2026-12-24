@@ -4,6 +4,7 @@ import { ECHO_ALPHA } from "../../apps/client/src/story/comic/comic-timing";
 import { previously } from "../../apps/client/src/story/comic/previously";
 import { MAX_SHEET_PIXELS } from "../../apps/client/src/story/comic/still-sheet";
 import { openComic } from "./comic-reading";
+import { widthAcross } from "./edge-width";
 import type { FigureAsk } from "./harness/comic-figures";
 
 // The figures of a panel that plays, on a phone: smooth outlines (LEAD,
@@ -263,29 +264,26 @@ test("Cragmuff has no glow round it in a comic", async ({ browser }) => {
     height: 375,
     phone: true,
   });
-  const soft = await page
+  const map = await page
     .locator('.sc-actor[data-who="cragmuff"]')
     .evaluate((figure) => {
       const { width, height } = figure as HTMLCanvasElement;
       const px = (figure as HTMLCanvasElement)
         .getContext("2d")!
         .getImageData(0, 0, width, height).data;
-      const alpha = (x: number, y: number) => px[(y * width + x) * 4 + 3];
-      // How far in from each side its body turns solid, of its width, down
-      // the middle of its fleece.
-      const edges: number[] = [];
-      for (let share = 0.45; share <= 0.7; share += 0.05) {
-        const y = Math.round(height * share);
-        for (const step of [1, -1]) {
-          let x = step > 0 ? 0 : width - 1;
-          while (alpha(x, y) < 8) x += step;
-          const from = x;
-          while (alpha(x, y) < 245) x += step;
-          edges.push(Math.abs(x - from) / width);
-        }
-      }
-      return Math.max(...edges);
+      const alpha = Array.from(
+        { length: width * height },
+        (_, i) => px[i * 4 + 3],
+      );
+      return { alpha, width, height };
     });
+  // How wide its edge is at each side, of its width, down the middle of its
+  // fleece: straight across, for its curls slant.
+  const edges = [0.45, 0.5, 0.55, 0.6, 0.65, 0.7].flatMap((share) => {
+    const y = Math.round(map.height * share);
+    return [widthAcross(map, y, 1), widthAcross(map, y, -1)];
+  });
+  const soft = Math.max(...edges) / map.width;
   expect(soft).toBeLessThan(0.012);
   await context.close();
 });
