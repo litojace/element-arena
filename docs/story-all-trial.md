@@ -20,6 +20,8 @@ base main 7843e678f
 - chapter 5's new head: 1 conflict, scripts/balance/story-stages.ts (ours). None of the 6 old trail files came back.
 - chapter 2's newest head: 3 conflicts. trail painted/inputs.json (ours, repaint), chapters/c2.ts (stickers, frame and title together; the unused StoryFoe import dropped), story-keeper-phase.spec.ts (ours).
 - finale-wired c542b8603: 1 conflict, story-storage.test.ts (both sides: petLooks, the Keepers' title colours, the pet skin rows, the longer title list).
+- shared-faults 65dd61ecb: 2 conflicts. storymap/ko.ts (the trial's 가요 line, plus doneAll), world-map-view.ts (the trial's card, with `c.stars < c.most ? done : doneAll`).
+- Ahead, not joined here: main b6a42b5c9 (Besties, #1623) meets frames-2-7 in 8 files: collection-frames.css, shop/zh-Hans.ts, docs/story-rewards.md, cosmetic-tier.ts, journey.ts, title-tier.ts, scripts/frame-art.mjs, story-storage.test.ts. In collection-frames.css both lists are kept (the six Keepers' frames and besties-frame); the others were not settled here.
 
 ## For every merge
 
