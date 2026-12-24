@@ -10,6 +10,7 @@ import {
 } from "./journey.js";
 import { RAID_REWARDS } from "./raid.js";
 import { LOOK_ITEM_BY_ID, type Rarity } from "./shop.js";
+import { stickerPack } from "./stickers.js";
 
 /**
  * How grand a cosmetic's effects are. Higher tiers add more on top of the
@@ -94,6 +95,8 @@ export function cosmeticTier(
   // Story mode's prizes (journey.ts, STORY_ITEMS): the frame for half a
   // chapter's stars, the entrance for every star.
   if (id === STORY_FRAME.id) return "epic";
+  // A chapter's comic stickers come in its first chest.
+  if (stickerPack(id)) return "rare";
   if (id === STORY_ENTRANCE.id) return "legendary";
   // Won with friends (journey.ts, PARTY_ITEMS).
   if (PARTY_ITEMS.some((i) => i.id === id)) return "epic";

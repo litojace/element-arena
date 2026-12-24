@@ -141,10 +141,19 @@ describe("Today's New in the Shop", () => {
       /New in the Shop<\/h3><small class="ui-note">(Galaxy · Stars &amp; Stripes|Stars &amp; Stripes · Galaxy)<\/small>/,
     );
     expect(newTiles(body)).toEqual(newInShop(shop(), data()));
-    // The tiles carry the New tag (shopTile reads the same arrivals).
-    expect(body).toMatch(
-      /data-ui-item="voltkit-stars-stripes"[^>]*>\s*<span class="ui-tag is-new">New<\/span>/,
-    );
+  });
+
+  // On a small phone the tag covered the fighter's ear and brow (23 Dec),
+  // and the row's heading says it already.
+  it("leaves the New tag to its heading; the Skins tab keeps it", () => {
+    fresh.collections.add("stars-stripes");
+    const tagged =
+      /data-ui-item="voltkit-stars-stripes"[^>]*>\s*<span class="ui-tag is-new">New<\/span>/;
+    const today = fittingRoomParts(shop(), data()).body;
+    expect(newTiles(today)).toContain("voltkit-stars-stripes");
+    expect(today).not.toMatch(tagged);
+    const skins = fittingRoomParts(shop({ section: "skins" }), data()).body;
+    expect(skins).toMatch(tagged);
   });
 });
 

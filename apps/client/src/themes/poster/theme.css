@@ -6,6 +6,7 @@
 @import "./kit.css";
 @import "./lobby.css";
 @import "./lobby-dens.css";
+@import "./lobby-stage-aside.css";
 @import "./screens.css";
 @import "./lobby-party.css";
 @import "./lobby-pet.css";
@@ -75,4 +76,5 @@
 @import "./story-why.css";
 @import "./story-sofar.css";
 @import "./story-trail.css";
+@import "./stickers.css";
 @import "./vietnamese.css";

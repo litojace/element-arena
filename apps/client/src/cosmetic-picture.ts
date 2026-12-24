@@ -1,6 +1,8 @@
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
+import { stickerPack } from "../../../packages/shared/src/stickers";
+import { packPicture } from "./story/stickers/pack-view";
 import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
 
 /**
@@ -8,9 +10,11 @@ import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
  * the picture (cosmetic-fx-preview.ts): the Shop's
  * tiles drew a dim figure of the fighter inside it, and the owner asked for
  * the effect on its own (25 Nov 2026); the try-on stage shows it on your
- * fighter.
+ * fighter. A comic sticker pack shows its four stickers.
  */
 export function cosmeticPicture(id: string, stars = 0) {
+  const pack = stickerPack(id);
+  if (pack) return packPicture(pack);
   const item =
     LOOK_ITEM_BY_ID[id] ??
     RAID_COSMETICS[id as keyof typeof RAID_COSMETICS] ??
