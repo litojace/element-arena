@@ -46,7 +46,7 @@ from the raid's own drawing): paint it again if Prismell's drawing changes.
 
 ## Where its comics stop
 
-Eleven stops, 68 pages: the opening; after T1 (roof), T2 (field), T4 (`ch4.captain`),
+Eleven stops, 69 pages: the opening; after T1 (roof), T2 (field), T4 (`ch4.captain`),
 T5 (dome), T6 (bridge) and T7 (Nest); before and after S1 (edge); after T8
 the morning and the evening. The evening's hunt, the pages round the mortar,
 is in `chapter-4-table.ts`; the opening's dock is in `chapter-4-dock.ts`, and

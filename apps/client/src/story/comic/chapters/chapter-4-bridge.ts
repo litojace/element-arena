@@ -64,11 +64,6 @@ const youByIt: ComicActor = {
   ...you,
   spot: { x: 73.4, bottom: HEIGHTS_GROUND.bridgeFar, height: 24 },
 };
-/** Just over the bridge, a step off it: its words pass clear of you. */
-const youAStepOff: ComicActor = {
-  ...youByIt,
-  spot: { ...youByIt.spot, x: 71 },
-};
 /** Nightmares up out of the clouds, one after another, and they stay. */
 const nightmare = (
   x: number,
@@ -218,20 +213,21 @@ export const CHAPTER_4_BRIDGE: Comic = {
       ],
     },
     {
-      // Over to Astrabun, its eyes on the moon. No joke here.
+      // Over to Astrabun, its eyes on the moon. No joke here. The two lines
+      // have a page each: in one, the first bubble's tail would cross you.
       id: "home",
       panels: [
         {
           ...atThePost,
-          ms: 6200,
+          ms: 4000,
           cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
           camera: {
             from: { x: -18, y: 6, zoom: 1.36 },
             to: UNDER_THE_MOON,
-            ms: 4200,
+            ms: 4000,
           },
           actors: [
-            { ...youAStepOff, walkIn: { from: -1.8, ms: 1000 } },
+            { ...youByIt, walkIn: { from: -1.8, ms: 1000 } },
             alone,
             mystowl,
           ],
@@ -239,18 +235,31 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.bridge.home",
-              left: 36,
-              right: 40,
-              top: 4,
+              left: 58,
+              right: 23,
+              top: 14,
               at: 1200,
             },
+          ],
+        },
+      ],
+    },
+    {
+      id: "sit-still",
+      panels: [
+        {
+          ...atThePost,
+          ms: 3200,
+          camera: { from: UNDER_THE_MOON, to: UNDER_THE_MOON, ms: 1 },
+          actors: [youByIt, alone, mystowl],
+          bubbles: [
             {
               who: "astrabun",
               line: "story.ch4.bridge.sitStill",
-              left: 58,
-              right: 23,
-              top: 28,
-              at: 3400,
+              left: 63,
+              right: 18,
+              top: 14,
+              at: 500,
             },
           ],
         },
@@ -269,26 +278,21 @@ export const CHAPTER_4_BRIDGE: Comic = {
             at: 200,
             ms: 2400,
           },
-          // You step closer to hear it.
-          actors: [
-            mystowl,
-            { ...youByIt, walkIn: { from: -2.4, ms: 800 } },
-            { ...alone, facing: "down" },
-          ],
+          actors: [mystowl, youByIt, { ...alone, facing: "down" }],
           bubbles: [
             {
               who: "astrabun",
               line: "story.ch4.bridge.anythingNice",
-              left: 26,
-              right: 42,
+              left: 18,
+              right: 52,
               top: 3,
               at: 700,
             },
             {
               who: "astrabun",
               line: "story.ch4.bridge.toMakeMochi",
-              left: 62,
-              right: 6,
+              left: 64,
+              right: 8,
               top: 8,
               at: 2300,
             },
