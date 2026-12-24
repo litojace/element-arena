@@ -99,43 +99,84 @@ function backing(g: G, s: AuraStage, a: number, out: boolean) {
   strip(g, side(-1), side(1), stone(a, out));
 }
 
-/** One arch of the wall, its face at `r`; `out` when that is its outside. */
-function bay(g: G, s: AuraStage, mid: number, out: boolean) {
-  const r = out ? WALL.out : WALL.in,
-    back = out ? WALL.in : WALL.out,
-    fine = !drawsTriangles(g),
-    n = fine ? 16 : 5,
-    at = (a: number, h: number) => spot(s, a, r, h),
-    [from, to] = [mid - BAY / 2, mid + BAY / 2],
-    face = stone(mid, out);
-  // Through the opening: how thick the wall is, on the side turned here.
-  if (fine) {
-    const [near, far] = [r, back].map((to) => {
-        const arch = archEdge(s, mid, to, 0, n);
-        return [
-          spot(s, mid - OPEN, to, 0),
-          ...arch,
-          spot(s, mid + OPEN, to, 0),
-        ];
-      }),
-      half = near.length / 2,
-      // The side whose stone faces the middle of the picture.
-      [a, b] =
-        Math.cos(mid) * (out ? 1 : -1) > 0 ? [half, 2 * half] : [0, half];
-    if (Math.abs(Math.cos(mid)) > 0.01)
-      strip(g, near.slice(a, b), far.slice(a, b), INDIGO.deep);
-  }
-  // The piers, up to where the arch springs.
+/** An opening's whole edge, from the floor round to the floor. */
+const openingEdge = (
+  s: AuraStage,
+  mid: number,
+  r: number,
+  by: number,
+  n: number,
+): Pt[] => [
+  spot(s, mid - OPEN - by / r, r, 0),
+  ...archEdge(s, mid, r, by, n),
+  spot(s, mid + OPEN + by / r, r, 0),
+];
+/** The piers of one arch, up to where it springs. */
+function piers(g: G, s: AuraStage, mid: number, out: boolean) {
+  const at = (a: number, h: number) => spot(s, a, out ? WALL.out : WALL.in, h);
   for (const [a, b] of [
-    [from, mid - OPEN],
-    [mid + OPEN, to],
+    [mid - BAY / 2, mid - OPEN],
+    [mid + OPEN, mid + BAY / 2],
   ])
     strip(
       g,
       [at(a, 0), at(b, 0)],
       [at(a, WALL.spring), at(b, WALL.spring)],
-      face,
+      stone(mid, out),
     );
+}
+
+/** One arch of the wall in a match, a few pixels wide: only what shows there,
+ *  laid side by side. `out` when it is seen from outside. */
+function plainBay(g: G, s: AuraStage, mid: number, out: boolean) {
+  const r = out ? WALL.out : WALL.in,
+    n = 4,
+    at = (a: number, h: number) => spot(s, a, r, h),
+    face = stone(mid, out);
+  piers(g, s, mid, out);
+  // The stone in the two corners over the arch, up to its platinum ring.
+  const edge = archEdge(s, mid, r, 3, n);
+  for (const way of [-1, 1]) {
+    const side = mid + (way * BAY) / 2,
+      [low, high, crown] = way < 0 ? edge : [...edge].reverse();
+    strip(g, [at(side, WALL.spring), at(side, WALL.top)], [low, high], face);
+    shape(g, [at(side, WALL.top), high, crown], face);
+  }
+  strip(
+    g,
+    archEdge(s, mid, r, 1, n),
+    archEdge(s, mid, r, 3.6, n),
+    trim(mid, out),
+  );
+  // A dark line round the opening: it stands out on a floor of its own tone.
+  strip(
+    g,
+    openingEdge(s, mid, r, 0, n),
+    openingEdge(s, mid, r, 1.3, n),
+    INDIGO.ink,
+  );
+  const band = (h: number) =>
+    line((a) => at(a, h), mid - BAY / 2, mid + BAY / 2, 2);
+  strip(g, band(WALL.top - 0.9), band(WALL.cap), face);
+}
+
+/** One arch of the wall in the menus, cut stone by stone; `out` when it is
+ *  seen from outside. */
+function fineBay(g: G, s: AuraStage, mid: number, out: boolean) {
+  const r = out ? WALL.out : WALL.in,
+    back = out ? WALL.in : WALL.out,
+    n = 16,
+    at = (a: number, h: number) => spot(s, a, r, h),
+    [from, to] = [mid - BAY / 2, mid + BAY / 2],
+    face = stone(mid, out);
+  // Through the opening: how thick the wall is, on the side turned here.
+  const [near, far] = [r, back].map((to) => openingEdge(s, mid, to, 0, n)),
+    half = near.length / 2,
+    // The side whose stone faces the middle of the picture.
+    [a, b] = Math.cos(mid) * (out ? 1 : -1) > 0 ? [half, 2 * half] : [0, half];
+  if (Math.abs(Math.cos(mid)) > 0.01)
+    strip(g, near.slice(a, b), far.slice(a, b), INDIGO.deep);
+  piers(g, s, mid, out);
   // The wall over the arch: from the arch's edge out to the bay's.
   const edge = archEdge(s, mid, r, 0, n),
     over = edge.map((_, i) => {
@@ -146,42 +187,31 @@ function bay(g: G, s: AuraStage, mid: number, out: boolean) {
   shape(g, [edge[n], at(to, WALL.spring), over[n]], face);
   strip(g, edge, over, face);
   // The arch's own ring of cut stones, in platinum.
-  strip(g, edge, archEdge(s, mid, r, fine ? 2.4 : 3.6, n), trim(mid, out));
-  // A dark line round the opening: it stands out on a floor of its own tone.
-  if (!fine) {
-    const round = (by: number) => [
-      at(mid - OPEN - by / r, 0),
-      ...archEdge(s, mid, r, by, n),
-      at(mid + OPEN + by / r, 0),
-    ];
-    strip(g, round(0), round(1.3), INDIGO.ink);
-  }
-  // A hair's width in a match: its edge, and the joints between its stones.
-  if (fine) {
-    // The band each side of it springs from.
-    for (const [a, b] of [
-      [from, mid - OPEN + 0.012],
-      [mid + OPEN - 0.012, to],
-    ])
-      strip(
-        g,
-        [at(a, WALL.spring - 1.2), at(b, WALL.spring - 1.2)],
-        [at(a, WALL.spring + 0.3), at(b, WALL.spring + 0.3)],
-        trim(mid, out),
-      );
-    strip(g, edge, archEdge(s, mid, r, 0.5, n), INDIGO.ink);
-    const [inner, outer] = [0.4, 2.4].map((by) => archEdge(s, mid, r, by, 40));
-    for (const joint of [5, 11, 28, 34])
-      strip(
-        g,
-        inner.slice(joint, joint + 2),
-        outer.slice(joint, joint + 2),
-        INDIGO.shade,
-      );
-  }
+  strip(g, edge, archEdge(s, mid, r, 2.4, n), trim(mid, out));
+  // The band each side of it springs from.
+  for (const [a, b] of [
+    [from, mid - OPEN + 0.012],
+    [mid + OPEN - 0.012, to],
+  ])
+    strip(
+      g,
+      [at(a, WALL.spring - 1.2), at(b, WALL.spring - 1.2)],
+      [at(a, WALL.spring + 0.3), at(b, WALL.spring + 0.3)],
+      trim(mid, out),
+    );
+  // Its edge, and the joints between its stones.
+  strip(g, edge, archEdge(s, mid, r, 0.5, n), INDIGO.ink);
+  const [inner, outer] = [0.4, 2.4].map((by) => archEdge(s, mid, r, by, 40));
+  for (const joint of [5, 11, 28, 34])
+    strip(
+      g,
+      inner.slice(joint, joint + 2),
+      outer.slice(joint, joint + 2),
+      INDIGO.shade,
+    );
   // The band over it, laid a little over the wall: no floor shows between.
-  const band = (h: number) => line((a) => at(a, h), from, to, fine ? n : 2);
-  strip(g, band(WALL.top - 0.9), band(WALL.cap), fine ? trim(mid, out) : face);
+  const band = (h: number) => line((a) => at(a, h), from, to, n);
+  strip(g, band(WALL.top - 0.9), band(WALL.cap), trim(mid, out));
 }
 
 /** An arch's keystone, wide at the top, standing out of the wall. */
@@ -246,7 +276,8 @@ const halfWall = (near: boolean) =>
     const bays = BAY_LIST.filter((a) => Math.sin(a) > 0 === near).sort(
         (a, b) => nearness(a) - nearness(b),
       ),
-      ring = halfRing(g, s, near);
+      ring = halfRing(g, s, near),
+      bay = drawsTriangles(g) ? plainBay : fineBay;
     if (!drawsTriangles(g))
       for (const mid of bays)
         for (const way of [-1, 1]) backing(g, s, mid + (way * BAY) / 2, near);
@@ -284,7 +315,7 @@ function lamplight(s: AuraStage, mid: number, k: number) {
     g,
     [
       foot(mid - OPEN - under / r),
-      ...archEdge(s, mid, r, under, drawsTriangles(g) ? 5 : 16),
+      ...archEdge(s, mid, r, under, drawsTriangles(g) ? 4 : 16),
       foot(mid + OPEN + under / r),
     ],
     lerpColor(LAMP.deep, LAMP.base, k),
@@ -297,7 +328,7 @@ function lamplight(s: AuraStage, mid: number, k: number) {
     // The front arch's is smaller, clear of its large keystone.
     [high, size] = isFront(mid) ? [3, 0.72] : [4.3, 1],
     at = spot(s, mid, r, high);
-  heart(g, at, 4.3 * size * glows, LAMP.ink, wide);
+  if (s.lavish) heart(g, at, 4.3 * size * glows, LAMP.ink, wide);
   heart(g, at, 3.3 * size * glows, LAMP.core, wide);
 }
 
