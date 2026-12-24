@@ -63,13 +63,43 @@ whatever the player wears; `story-comic-skins.spec.ts` holds every costume.
 
 ## The heads in it now
 
-Champions `24ccf742b`, bosses `d05bbf05e`; chapters 3 `716460f80`, 4
-`fa5364ed9`, 5 `4a9dfdcfb`, 6 `6e181b69b`. Chapters 1, 2 and 7 have since merged
-newer versions of main or of the story kit, which this trial does not carry:
-their comic commits were taken one by one (`4bc1ec893`, `a72acc528`,
-`8fc676196`, the Vietnamese lines), not their heads (`fb0f5ef0a`, `a72acc528`,
-`6f3198375`). What is left out is not about the cast: the last pages' "Next"
-lines, the kit's words and its tests.
+Champions `0d4bd37fa`, bosses `d05bbf05e`; chapters 5 `9c852a629`, 6
+`e3e391934` and 7 `0585c27b7`, final; chapters 3 `716460f80` and 4 `fa5364ed9`,
+which still move. Chapters 1 and 2 merged newer versions of main or of the story
+kit: their comic commits were taken one by one (`4bc1ec893`, `a72acc528`, the
+Vietnamese lines), not their heads. Chapter 7's head has since brought the story
+kit, main and the map's painted trails along. Two things to know for the merge:
+
+- **Words the chapters share.** Chapters 1 to 4 have newer lines than the kit,
+  main and chapters 5 to 7 (Spanish "etapa", Vietnamese "đội trưởng", and a few
+  in Chinese, Japanese and Korean). This branch keeps chapters 1 to 4's.
+- **Chapter 4's trail is not here.** Its painters need chapter 4's newer
+  scenery, so they come with its next head. Chapter 5 has no trail yet. Until
+  then `story-trail-paint.test.ts` fails for those two chapters.
+
+## The last pages of chapters 5 to 7
+
+The 43 pages those heads changed were looked at on the new cast: six languages
+at 667x375, English at 852x393, and what stands close at three times the size.
+The page check found nothing, and nothing had to move for the new bodies.
+
+- **Chapter 2, slide-02:** Glacelle's bubble starts past its ears instead of
+  over them (both casts). At the top of its bob the tip can still graze the
+  bubble in Spanish and Japanese.
+- **Chapter 7, the-marks and sproing:** the plus and minus marks stand clear of
+  every new ear.
+- **Chapter 5, gray-02, in Japanese:** the bubble's tail comes down on
+  Prismell's shell, not at its head. Left as it is.
+
+**Three visual tests to settle before the new cast goes on.** They pass on
+today's cast and fail on the new one, on this head and on `199285082`, all in
+`tests/visual/story-comic-figures.spec.ts`. Nothing shows in the pictures; the
+limits were measured on the old bodies.
+
+- "drawn from art near their size" (both phone sizes): Lumiwick's flame is drawn
+  at 0.38 of its art and its tassel at 0.4394; the limit is 0.44.
+- "Cragmuff has no glow round it": its edge takes 0.0141 of its width, the limit
+  is 0.012. It is a clean pen line, crossed at a slant by the curlier fleece.
 
 ## Chapter 5: Prism Promenade
 
