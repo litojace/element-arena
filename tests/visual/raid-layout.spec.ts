@@ -12,9 +12,31 @@ import {
   exposeBattleGame,
 } from "./helpers";
 
+/**
+ * An element's line, without its padding: the boss's name keeps room over
+ * its capitals' accents there (themes/poster/screens.css).
+ */
+async function lineBox(page: Page, selector: string) {
+  const { x, y, width, height } = await box(page, selector);
+  const [top, right, bottom, left] = await page
+    .locator(selector)
+    .evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(
+        parseFloat,
+      );
+    });
+  return {
+    x: x + left!,
+    y: y + top!,
+    width: width - left! - right!,
+    height: height - top! - bottom!,
+  };
+}
+
 /** Peril · NAME · Phase in one centred row, the bar below, the callout under it. */
 async function expectBossFrame(page: Page, boss: string) {
-  const name = await box(page, ".raid-boss-heading > b"),
+  const name = await lineBox(page, ".raid-boss-heading > b"),
     phase = await box(page, ".raid-boss-phase"),
     health = await box(
       page,

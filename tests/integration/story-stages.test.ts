@@ -736,21 +736,52 @@ it("has the allies nudge the player in their own words when the circle lands wit
   );
 });
 
+/**
+ * Every line the room says from here on, in order. Two can come in one step
+ * (Wombolder's ram lands as the meteor is marked, 22 Dec), and then only the
+ * last is still up to read after it.
+ */
+function linesSaid(raid: { message: string }) {
+  const said: string[] = [];
+  let message = raid.message;
+  Object.defineProperty(raid, "message", {
+    configurable: true,
+    enumerable: true,
+    get: () => message,
+    set: (line: string) => {
+      message = line;
+      said.push(line);
+    },
+  });
+  return said;
+}
+
 it("drops the stage's first Shared Meteor on Terradon, with its line", async () => {
   const s = await start(TO_T8);
   const { a, allies, boss } = await keeper(s);
   const terradon = allies.find((p) => p.character === "terradon")!;
+  const said = linesSaid(a.raid);
   // Cragmuff's first chapter has no meteor: on to its second.
   boss.hp = a.raid.maxHp * 0.6;
   until(() => a.raid.warnings.some((w) => w.kind === "share"), 90);
   const first = a.raid.warnings.find((w) => w.kind === "share")!;
   expect(first.targetId).toBe(terradon.id);
-  expect(a.raid.message).toBe(STORY_LINES.meteorShare);
+  expect(said).toContain(STORY_LINES.meteorShare);
+});
+
+it("hears a line another replaces in the same step", () => {
+  const raid = { message: "before" };
+  const said = linesSaid(raid);
+  raid.message = "first";
+  raid.message = "second";
+  expect(said).toEqual(["first", "second"]);
+  expect({ ...raid }).toEqual({ message: "second" });
 });
 
 it("says each raid chapter's line on its first Shared Meteor", async () => {
   const s = await start(TO_T8);
   const { a, boss } = await keeper(s);
+  const said = linesSaid(a.raid);
   // The player stands idle here: kept at full health so the fight goes on.
   const full = CHARACTERS[me(a).character].health;
   /**
@@ -773,7 +804,8 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   // Cragmuff's first chapter has no meteor: its first is chapter 2's.
   until(newMeteor(0.6), 90);
   expect(a.raid.phase).toBe(2);
-  expect(a.raid.message).toBe(STORY_LINES.meteorShare);
+  expect(said).toContain(STORY_LINES.meteorShare);
+  expect(said).not.toContain(STORY_LINES.meteorSquish);
   // The next chapter's first one has the next line (a second meteor in the
   // same chapter is quiet: tests/unit/story-cues.test.ts).
   boss.hp = a.raid.maxHp * 0.3;
@@ -787,7 +819,7 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   until(wait, 90);
   expect(a.raid.phase).toBe(3);
   expect(boss.hp / a.raid.maxHp).toBeGreaterThan(HOLD_THE_MOUNTAIN.at);
-  expect(a.raid.message).toBe(STORY_LINES.meteorSquish);
+  expect(said).toContain(STORY_LINES.meteorSquish);
 });
 
 it("stands a downed player up when the phase begins", async () => {

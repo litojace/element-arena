@@ -68,7 +68,7 @@ describe("the stamps on a card", () => {
     const earned = cardStamps([{ order: 1, gold: false }]);
     const gold = cardStamps([{ order: 1, gold: true }]);
     expect(earned).toContain('aria-label="Stonewool Vale: Keeper beaten"');
-    expect(earned).toContain("--k:#d9a35b");
+    expect(earned).toContain("--k:var(--el-earth)");
     expect(earned).not.toContain("story-stamp-star");
     expect(gold).toContain('aria-label="Stonewool Vale: every star"');
     expect(gold).toContain("story-stamp-star");

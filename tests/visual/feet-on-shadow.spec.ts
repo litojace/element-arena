@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { footprint, groundDrop } from "../../apps/client/src/ground";
+import { bodyOnly } from "./body-only";
 import { openLobby, openWardrobe, snap } from "./helpers";
 
 /**
@@ -17,7 +18,8 @@ import { openLobby, openWardrobe, snap } from "./helpers";
  *   stage light's rings.
  * A new champion that fails prints the `groundDrop` to set in ground.ts.
  *
- * The rig is found by photographing its canvas alone, on a flat colour.
+ * The rig is found by photographing its canvas alone, on a flat colour, its
+ * body only: a skin's ring on the floor would pass for its feet.
  */
 /** How far (art units) the lowest point may sit from the centre line: idle
  * wiggles (Shadopus's tentacles) move it by about this much. The Lobby's
@@ -129,6 +131,7 @@ test("in the Lobby every shadow lies on the INVITE's line, and every champion's 
   });
   try {
     const page = await context.newPage();
+    await bodyOnly(page);
     // At rest: the rig holds one pose (Settings → Reduce motion).
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openLobby(page);
@@ -218,6 +221,7 @@ test("on the Shop's stage every champion's feet stand on the rings' centre", asy
   });
   try {
     const page = await context.newPage();
+    await bodyOnly(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openLobby(page);
     await openWardrobe(page);
@@ -308,6 +312,7 @@ for (const [w, h] of [
     });
     try {
       const page = await context.newPage();
+      await bodyOnly(page);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await openLobby(page);
       await page.evaluate(

@@ -1,21 +1,21 @@
 /**
- * How a story region is named and coloured wherever it shows (the world
- * map, its Notebook, the player card's stamps): its name, its note
- * (DO … TI) and its Keeper's roster colour, by the chapter's place in the
- * story's order.
+ * A story region's colour wherever it shows (the world map, its Notebook,
+ * the player card's stamps): its Keeper's element's, as everywhere else in
+ * the game. Its words: region-words.ts.
  */
-import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
-import { t, type MessageKey } from "../../i18n";
+import {
+  RAID_BOSSES,
+  type RaidBossId,
+} from "../../../../../packages/shared/src/raid-roster";
 import { WORLD_REGIONS } from "./world-regions";
 
-/** The finale's region has no name, note or Keeper to give away. */
-const named = (order: number) => order <= 7;
+export const elementToken = (element: string) =>
+  `var(--el-${element.toLowerCase()})`;
+export const keeperToken = (keeper: RaidBossId) =>
+  elementToken(RAID_BOSSES[keeper].element);
 
-export const regionName = (order: number) =>
-  named(order) ? t(`storymap.region.${order}` as MessageKey) : "???";
-export const regionNote = (order: number) =>
-  named(order) ? t(`storymap.note.${order}` as MessageKey) : "?";
+/** By the chapter's place in the story's order; the finale has no Keeper. */
 export function regionColor(order: number) {
   const keeper = WORLD_REGIONS.find((r) => r.order === order)?.keeper;
-  return keeper ? RAID_BOSSES[keeper].color : "var(--ink-3)";
+  return keeper ? keeperToken(keeper) : "var(--ink-3)";
 }

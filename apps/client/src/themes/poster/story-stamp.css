@@ -1,6 +1,6 @@
 /* A chapter's stamp (story/chapter-stamp.ts): its Keeper's note in a ring,
    the same on the World Notebook and the player card. Not earned: a dashed
-   ring. Earned: its Keeper's roster colour (--k). Gold: the reward state,
+   ring. Earned: its Keeper's element's colour (--k). Gold: the reward state,
    with the Keeper's colour round it. Full: gold with a star, a second sign
    beside the colour (two Keepers are yellow). Sized by --stamp. */
 :root[data-ui="poster"] .story-stamp {

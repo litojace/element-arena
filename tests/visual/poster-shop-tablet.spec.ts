@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LOCALES } from "../../apps/client/src/i18n/all";
-import { dealWordProblems, dealWords } from "./deal-words";
 import { openLobby, settle, snap } from "./helpers";
+import { DEAL, itemWords, wordProblems } from "./item-words";
 
 // The Shop on Poster on a tablet held sideways (an iPad: a touch screen
 // taller than a phone, so the phone hit areas of ui/phone-fit.css don't
@@ -227,7 +227,7 @@ for (const { id: lang } of LOCALES)
         lang,
       );
       const errors = await openShop(page);
-      const words = dealWords(lang);
+      const words = itemWords(lang);
       for (const size of [
         { width: 667, height: 375 },
         { width: 844, height: 390 },
@@ -240,7 +240,7 @@ for (const { id: lang } of LOCALES)
         await settle(page);
         expect
           .soft(
-            await dealWordProblems(page, words),
+            await wordProblems(page, DEAL, words),
             `${size.width}x${size.height}`,
           )
           .toEqual([]);

@@ -6,7 +6,8 @@
 import type { ChapterStamp } from "../../../../packages/shared/src/story/stamps";
 import { t } from "../i18n";
 import { esc } from "../ui/components";
-import { regionColor, regionName, regionNote } from "./world/region-look";
+import { regionColor } from "./world/region-look";
+import { noteOf, regionName } from "./world/region-words";
 
 /**
  * Not earned (a dashed ring), earned (the Keeper's colour), gold, or full:
@@ -27,7 +28,7 @@ const STAR =
 const WIDE = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]{2}/;
 
 export function stampMark(order: number, look: StampLook, className = "") {
-  const note = regionNote(order);
+  const note = noteOf(order);
   const classes = [
     "story-stamp",
     LOOK[look],

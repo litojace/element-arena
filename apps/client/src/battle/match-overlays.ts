@@ -1,4 +1,3 @@
-import { ARCADE_EVENTS } from "../../../../packages/shared/src/arcade";
 import {
   arenaInfo,
   CHARACTERS,
@@ -7,6 +6,7 @@ import {
   roundsNeeded,
   TEAMUP,
 } from "../../../../packages/shared/src/index";
+import { storyStage } from "../../../../packages/shared/src/story/catalog";
 import {
   friendIds,
   masteryCounts,
@@ -21,7 +21,7 @@ import {
   LOSS_STREAK_HINT,
   recordBotOutcome,
 } from "../bot-ladder";
-import { arcadeName } from "../cosmetic-names";
+import { arcadeName, arcadeTip } from "../cosmetic-names";
 import { arenaName, arenaTip } from "../court-names";
 import {
   backdropReady,
@@ -56,6 +56,10 @@ import { shareResult } from "../share-card";
 import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
 import { renderStoryResults } from "../story/story-results";
+import { stageRuleLines } from "../story/story-rules";
+import { briefingKicker } from "../story/stage-label";
+import { stageStars } from "../story/stage-stars";
+import { stageWhy } from "../story/stage-why";
 import { fighterName } from "./fighter-name";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { knockoutPaused } from "./knockout-pause";
@@ -301,7 +305,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       // panels hold the rest.
       const arena = arenaInfo(state.arena),
         hazards = layoutOf(state).hazards;
-      const event = state.arcade ? ARCADE_EVENTS[state.arcade.id] : undefined;
+      const event = state.arcade?.id;
       const rounds = roundsNeeded(state.mutators, state.introRounds);
       const goal = isTeams()
         ? t("match.goal.teams", {
@@ -313,29 +317,39 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
           : rounds === 1
             ? t("match.goal.one")
             : t("match.goal.duel", { n: rounds });
-      eyebrow = t("match.eyebrow", {
-        mode: isTeams()
-          ? t("hub.mode.teams")
-          : isFfa()
-            ? t("match.mode.ffaPlayers", { n: state.players.length })
-            : state.vsBot
-              ? t("match.mode.bot")
-              : t("hub.mode.duel"),
-        place: escape(event?.name ?? arena.name),
-      });
-      const place = event
-        ? `<p class="brief-arena">${t("match.brief.arcade", { tip: escape(event.tip) })}</p>`
-        : hazards.length
-          ? `<p class="brief-arena">${escape(arenaTip(arena.id))}</p>`
-          : "";
+      eyebrow = state.story
+        ? escape(briefingKicker(state.story.stageId, state.story.encore))
+        : t("match.eyebrow", {
+            mode: isTeams()
+              ? t("hub.mode.teams")
+              : isFfa()
+                ? t("match.mode.ffaPlayers", { n: state.players.length })
+                : state.vsBot
+                  ? t("match.mode.bot")
+                  : t("hub.mode.duel"),
+            place: escape(event ? arcadeName(event) : arenaName(arena.id)),
+          });
+      const line = (words: string) => `<p class="brief-arena">${words}</p>`;
+      // A story stage says its own rules, as on its card, and has no rating.
+      const stage = storyStage(state.story?.stageId ?? "")?.stage;
+      const rules = stage
+        ? stageRuleLines(stage).map((words) => line(escape(words)))
+        : event
+          ? [line(t("match.brief.arcade", { tip: escape(arcadeTip(event)) }))]
+          : [];
+      const place =
+        rules.join("") +
+        (!event && hazards.length ? line(escape(arenaTip(arena.id))) : "");
       details =
         versus +
+        stageWhy(state.story?.stageId) +
+        (stage ? stageStars(stage, "story-stars") : "") +
         `<p class="brief-goal">${menuIcon("leaderboard")}<span>${goal}</span></p>` +
         teamUpNote(me) +
         place +
         briefKeys() +
         `<p class="mobile-howto">${t("match.brief.touch")}</p>` +
-        partyRulesNote();
+        (stage ? "" : partyRulesNote());
       // Ready only once this device has the arena: the countdown starts when
       // everyone is ready, so a slow phone would otherwise miss the start.
       // …and only once every card has turned over (owner, 22 Nov 2026):
@@ -527,7 +541,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       : state.phase === "intermission"
         ? ` round-break${actions ? " has-rites" : ""}`
         : "";
-    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? " match-reveal" : ""}${sheet}">${flourish}${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ""}<h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
+    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? ` match-reveal${state.story ? " is-story" : ""}` : ""}${sheet}">${flourish}${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ""}<h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
     // Preserve the pressed button and native scrolling between snapshots.
     // The arena finishing loading starts the Reveal's scroll afresh, but it
     // is the same panel: it must not pop in again (it blinked out, the whole

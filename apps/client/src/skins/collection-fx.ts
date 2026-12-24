@@ -191,6 +191,8 @@ export const victoryReach = (id: string): EntranceReach =>
   SIGNATURE_VICTORIES[id]?.reach ?? { w: 165, h: 118, feet: 0.82 };
 /** The moment a finale's catalogue tile shows, if it names its own. */
 export const victoryStill = (id: string): number | undefined => SIGNATURE_VICTORIES[id]?.still;
+/** How high a finale raises the winner's feet at `t`, in effect units. */
+export const victoryLift = (id: string, t: number): number => SIGNATURE_VICTORIES[id]?.lift?.(t) ?? 0;
 /**
  * The room the scene a look plays as `action` takes round the fighter, in
  * entrance units: `half` its width to either side, `top` over the rig's
