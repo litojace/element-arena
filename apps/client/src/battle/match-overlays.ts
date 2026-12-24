@@ -56,9 +56,11 @@ import { shareResult } from "../share-card";
 import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
 import { renderStoryResults } from "../story/story-results";
+import { fighterName } from "./fighter-name";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { knockoutPaused } from "./knockout-pause";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
+import { sayReady } from "./say-ready";
 import { resultSerial } from "./battle-state";
 import type { BattleHudDeps as Deps } from "../main";
 
@@ -271,7 +273,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
         const waiting = delay === "wait";
         const c = CHARACTERS[p.character];
         const you = p.id === myId;
-        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(elementName(c.element))} · ${escape(fighterRole(c))}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
+        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(elementName(c.element))} · ${escape(fighterRole(c))}</span><small class="rv-player" title="${escape(fighterName(p))}">${escape(fighterName(p))}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(fighterName(p))}</small></div>` : ""}</div>`;
       };
       const mine = (p: Fighter) => teamOf(p) === teamOf(me);
       const youFirst = (list: Fighter[]) =>
@@ -557,7 +559,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       $("instructions-ready").onclick = () => {
         // Phones: go fullscreen and turn sideways where the browser allows it.
         if (touch.enabled) void fullscreenLandscape();
-        void request("instructions-ready");
+        void sayReady();
       };
     if (state.phase === "finished") {
       $("rematch").onclick = () => void request("rematch");

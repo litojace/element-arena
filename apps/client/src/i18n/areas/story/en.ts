@@ -15,9 +15,11 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
+import { storyC5 } from "./c5-en";
 
 export const story = {
   ...storyC1,
+  ...storyC5,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",
@@ -28,9 +30,13 @@ export const story = {
 
   // A story room's seats (story/story-names.ts).
   "story.title.ally": "Ally",
+  // What the stage asks you to keep alive (Fawnfare keeps its name).
+  "story.escort.mortar": "Mortar",
   "story.echo.name": "{name} Echo",
+  // A Keeper's phase that counts, read aloud with its "4/9" (raid-hud.ts).
+  "story.keeper.count": "Phase progress",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
-  "story.rule.noUltimate": "No ultimates here. Shh, don't wake the mountain.",
+  "story.rule.noUltimate": "No ultimates here.",
 
   // A story stage's results (story/story-results.ts) and its star goals (story/story-goal-words.ts).
   "story.result.kicker": "Story · Chapter {chapter} · {stage}",
@@ -71,7 +77,44 @@ export const story = {
   "story.goal.hazardHits.other": "Get hit by the hazard {n} times at most",
   "story.goal.hazardNone": "Never get hit by the hazard",
   "story.goal.hazardOnEnemy": "Hit foes with the hazard ×{n}",
-  "story.goal.pillars": "Bait the charge into {n} pillars",
+  "story.goal.pillars.grumblecrag": "Bait the charge into {n} pillars",
+  "story.goal.pillars.tidewyrm": "Strand Tidelotl on an island ×{n}",
+  "story.goal.pillars.gloomshade": "Relight lanterns yourself ×{n}",
+  "story.goal.pillars.somnara": "Step the right runes yourself ×{n}",
+  "story.goal.pillars.prismatail":
+    "Pass on the sunbeam that breaks the shield ×{n}",
+  "story.goal.pillars.emberwing": "Light braziers yourself ×{n}",
+  "story.goal.pillars.storm-twins": "Cancel your polarity mark ×{n}",
+  "story.goal.feat.grumblecrag": "Every charge hits a pillar (3+ charges)",
+  "story.goal.feat.tidewyrm": "Strand Tidelotl 4 times",
+  "story.goal.feat.gloomshade": "Nobody hits a copy",
+  "story.goal.feat.somnara": "Solve a dream with no wrong runes or timeouts",
+  "story.goal.feat.prismatail": "Shatter the shield within 8s, 3 times",
+  "story.goal.feat.emberwing": "Ground Lumiwick within 20s of takeoff, 3 times",
+  "story.goal.feat.storm-twins": "Beat both twins within 2s of each other",
+  "story.goal.firstTry": "Beat the Keeper's last trick first try",
+  "story.goal.answer.bubbles": "Pop the captain's bubbles ×{n}",
+  "story.goal.answer.polarity": "Cancel polarity beside an ally ×{n}",
+  "story.goal.answer.dive": "Hit the captain right after its dive ×{n}",
+  "story.goal.skillHits.none": "Never get hit by {skill}",
+  "story.goal.skillHits.one": "Get hit by {skill} once at most",
+  "story.goal.skillHits.other": "Get hit by {skill} {n} times at most",
+  "story.goal.skillHitsRound.none":
+    "Win a round without getting hit by {skill}",
+  "story.goal.skillHitsRound.one": "Win a round hit by {skill} once at most",
+  "story.goal.skillHitsRound.other":
+    "Win a round hit by {skill} {n} times at most",
+  "story.goal.bankGems": "Bank {n} gems yourself in one round",
+  "story.goal.bankGemsKept":
+    "Bank {n} gems yourself in one round and drop none",
+  "story.goal.orbs": "Pick up {n} orbs",
+  "story.goal.orbsRound": "Pick up {n} orbs in one round",
+  "story.goal.noDash": "Win without dashing",
+  "story.goal.noDashRound": "Win a round without dashing",
+  "story.goal.kosWithin": "KO {n} foes within {s}s of each other",
+  "story.goal.roundElements": "Win rounds as {n} different elements",
+  "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
+  "story.goal.escortAbove.fawnfare": "Keep Fawnfare above {pct}% health",
   "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
   "story.goal.championOf": "Win as {names}",
 };

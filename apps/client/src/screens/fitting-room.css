@@ -328,6 +328,15 @@
   width: 100%;
   height: 100%;
 }
+/* An aura is wider than it is high: it takes the picture box's whole width,
+   and its drawing fits itself in (skins/auras, auraFrame). */
+.fit-room
+  :is(.ui-tile-art, .fit-deal-art, .fit-slot-art, .fit-foot-art)
+  > .raid-cosmetic-preview[data-cosmetic$="-aura"] {
+  width: 100cqw;
+  height: 100cqh;
+  aspect-ratio: auto;
+}
 /* A frame keeps room for its ring, ornaments and sparks (a tassel, a
    sweet, a planet hang outside the ring), on every side. */
 .fit-room .ui-tile[data-slot="frame"] .ui-tile-art > .raid-cosmetic-preview,
@@ -354,9 +363,6 @@
 .fit-hint {
   flex: 1;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .fit-room[data-fit-mode="wardrobe"] .fit-head {
   border-bottom: 1px solid var(--ui-line);

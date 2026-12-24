@@ -1,10 +1,12 @@
 /** Simplified Chinese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
+import c5 from "./c5-zh-Hans";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...c5,
 
   "story.comic.label": "剧情",
   "story.comic.skip": "跳过",
@@ -14,8 +16,10 @@ const lines: Lines<typeof story> = {
   "story.comic.you": "你",
 
   "story.title.ally": "盟友",
+  "story.escort.mortar": "石臼",
   "story.echo.name": "{name}的回响",
-  "story.rule.noUltimate": "本关不能用大招。嘘，别吵醒大山。",
+  "story.keeper.count": "阶段进度",
+  "story.rule.noUltimate": "本关不能用大招。",
 
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",
   "story.stage.main": "第{n}关",
@@ -53,7 +57,40 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardHits.other": "被场地陷阱击中最多 {n} 次",
   "story.goal.hazardNone": "一次都不被场地陷阱击中",
   "story.goal.hazardOnEnemy": "让对手被场地陷阱击中 ×{n}",
-  "story.goal.pillars": "引冲撞撞上 {n} 根柱子",
+  "story.goal.pillars.grumblecrag": "引冲撞撞上 {n} 根柱子",
+  "story.goal.pillars.tidewyrm": "让 Tidelotl 搁浅在岛上 ×{n}",
+  "story.goal.pillars.gloomshade": "亲手重新点亮灯笼 ×{n}",
+  "story.goal.pillars.somnara": "亲自踩对符文 ×{n}",
+  "story.goal.pillars.prismatail": "接力打碎护盾的阳光 ×{n}",
+  "story.goal.pillars.emberwing": "亲手点燃火盆 ×{n}",
+  "story.goal.pillars.storm-twins": "抵消你的极性标记 ×{n}",
+  "story.goal.feat.grumblecrag": "每次冲撞都撞上石柱（至少 3 次）",
+  "story.goal.feat.tidewyrm": "让 Tidelotl 搁浅 4 次",
+  "story.goal.feat.gloomshade": "没有人打到分身",
+  "story.goal.feat.somnara": "解开一个梦，不踩错符文也不超时",
+  "story.goal.feat.prismatail": "8 秒内打碎护盾，共 3 次",
+  "story.goal.feat.emberwing": "起飞 20 秒内击落 Lumiwick，共 3 次",
+  "story.goal.feat.storm-twins": "2 秒内先后击败两个双子",
+  "story.goal.firstTry": "一次就破解守音兽的最后一招",
+  "story.goal.answer.bubbles": "戳破队长的泡泡 ×{n}",
+  "story.goal.answer.polarity": "在队友身边抵消极性 ×{n}",
+  "story.goal.answer.dive": "队长俯冲落地后立刻击中它 ×{n}",
+  "story.goal.skillHits.none": "一次都不被{skill}击中",
+  "story.goal.skillHits.one": "被{skill}击中最多 1 次",
+  "story.goal.skillHits.other": "被{skill}击中最多 {n} 次",
+  "story.goal.skillHitsRound.none": "赢下一局且不被{skill}击中",
+  "story.goal.skillHitsRound.one": "赢下一局，被{skill}击中最多 1 次",
+  "story.goal.skillHitsRound.other": "赢下一局，被{skill}击中最多 {n} 次",
+  "story.goal.bankGems": "一局内亲手存入 {n} 颗宝石",
+  "story.goal.bankGemsKept": "一局内亲手存入 {n} 颗宝石，一颗不掉",
+  "story.goal.orbs": "捡起 {n} 个能量球",
+  "story.goal.orbsRound": "一局内捡起 {n} 个能量球",
+  "story.goal.noDash": "不冲刺获胜",
+  "story.goal.noDashRound": "不冲刺赢下一局",
+  "story.goal.kosWithin": "{s} 秒内接连击倒 {n} 个对手",
+  "story.goal.roundElements": "用 {n} 种不同元素赢下一局",
+  "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
+  "story.goal.escortAbove.fawnfare": "让 Fawnfare 的血量始终高于 {pct}%",
   "story.goal.dodgeBorrowed": "不被精英借来的招式击中",
   "story.goal.championOf": "用{names}获胜",
 };

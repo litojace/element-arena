@@ -50,8 +50,8 @@ const lines: Lines<typeof server> = {
   "server.account.player": "잘못된 플레이어예요.",
   "server.account.matchGone": "그 매치는 더 이상 볼 수 없어요.",
   "server.account.raidSave": "레이드 보상을 저장하지 못했어요.",
-  "server.account.spireSave": "탑 진행 상황을 저장하지 못했어요.",
-  "server.account.spireOff": "지금은 탑 진행 상황을 불러올 수 없어요.",
+  "server.account.spireSave": "Spire 진행 상황을 저장하지 못했어요.",
+  "server.account.spireOff": "지금은 Spire 진행 상황을 불러올 수 없어요.",
   "server.account.plazaSave": "광장 보상을 저장하지 못했어요.",
   "server.account.coinsSave": "코인과 미션을 저장하지 못했어요.",
 
@@ -140,7 +140,7 @@ const lines: Lines<typeof server> = {
   "server.raid.pings": "핑은 레이드에서만 쓸 수 있어요.",
   "server.raid.pingWait": "잠시 후에 다시 핑해 주세요.",
   "server.raid.rune":
-    "룬은 깨어 있는 드리머만 부를 수 있어요. 부를 때 잠깐씩 쉬어 주세요.",
+    "룬은 깨어 있는 꿈꾸는 자만 불러 줄 수 있어요. 한 번 부른 뒤엔 잠깐 쉬어 주세요.",
   "server.raid.practice":
     "보스 연습은 더 이상 할 수 없어요. 게임을 새로고침해 주세요.",
   "server.raid.spireSaved":
@@ -152,6 +152,7 @@ const lines: Lines<typeof server> = {
   "server.story.locked": "먼저 앞의 스테이지를 클리어해 주세요.",
   "server.story.update":
     "이 스토리 스테이지를 플레이하려면 앱을 업데이트해 주세요.",
+  "server.story.noEncore": "이 스테이지엔 앙코르가 없어요.",
   "server.story.encore": "별 세 개를 모두 따야 앙코르를 플레이할 수 있어요.",
   "server.story.again": "다시 하려면 스토리에서 스테이지를 골라 주세요.",
   "server.story.choose": "스토리 스테이지, 캐릭터, 닉네임을 골라 주세요.",
@@ -206,7 +207,7 @@ const lines: Lines<typeof server> = {
   "server.party.notOpen": "이 파티는 더 이상 공개 중이 아니에요.",
   "server.party.removed": "파티장이 이 파티에서 내보냈어요.",
   "server.party.botsFillRoom":
-    "봇은 파티 자신의 2v2나 개인전 방에서만 자리를 채워요.",
+    "봇은 파티가 연 2v2나 개인전 방에서만 자리를 채워요.",
 
   "server.push.off": "지금은 알림을 쓸 수 없어요.",
   "server.push.browser": "이 브라우저는 알림을 받을 수 없어요.",
@@ -248,7 +249,7 @@ const lines: Lines<typeof server> = {
   "server.plaza.leaveRoom": "광장에 가기 전에 방에서 나가 주세요.",
   "server.plaza.fighter": "먼저 캐릭터를 골라 주세요.",
   "server.plaza.notIn": "광장에 있지 않아요.",
-  "server.plaza.pairEmote": "커플 이모트를 골라 주세요.",
+  "server.plaza.pairEmote": "둘이 하는 이모트를 골라 주세요.",
   "server.plaza.askElse": "그건 다른 사람에게 부탁해 보세요.",
   "server.plaza.busyMatch": "상대가 매치 중이라 바빠요.",
   "server.plaza.cantAsk": "지금은 상대에게 요청할 수 없어요.",
@@ -273,7 +274,7 @@ const lines: Lines<typeof server> = {
   "server.plaza.giftsOff": "지금은 선물 상자를 던질 수 없어요.",
   "server.plaza.photoSpot": "먼저 포토 스팟에 서 주세요.",
   "server.plaza.boba": "먼저 Volt Boba 트럭까지 걸어가 주세요.",
-  "server.plaza.bobaOn": "버블티 부스트가 아직 켜져 있어요.",
+  "server.plaza.bobaOn": "보바 부스트가 아직 켜져 있어요.",
   "server.plaza.bobaClosed": "Volt Boba는 지금 문을 닫았어요.",
 
   "server.db.coins": "코인이 부족해요",
@@ -326,8 +327,8 @@ const lines: Lines<typeof server> = {
   "server.db.rerolled": "오늘은 이미 미션을 바꿨어요",
   "server.db.missionDone": "그 미션은 이미 끝났어요",
   "server.db.noMission": "오늘은 다른 미션이 없어요",
-  "server.db.petWake": "먼저 이 펫을 깨워 주세요 (무료 날이나 플랜)",
-  "server.db.petFreeDay": "이 무료 날은 이미 썼어요",
+  "server.db.petWake": "먼저 이 펫을 깨워 주세요 (무료 1일 또는 플랜)",
+  "server.db.petFreeDay": "이 펫의 무료 1일은 이미 썼어요",
   "server.db.petAhead": "{days}일 넘게 미리 채울 수는 없어요",
   "server.db.petSkin": "이 펫의 그 스킨이 없어요",
   "server.founder.deleteWarn":

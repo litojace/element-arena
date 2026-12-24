@@ -11,6 +11,7 @@
  * layout read, per CLAUDE.md "Keeping battles smooth").
  */
 import { maxHealth, type Fighter, type Snapshot } from "@arena/shared";
+import { isRaider } from "../../../packages/shared/src/raid";
 import "./screens/raid-party.css";
 import { t } from "./i18n";
 
@@ -37,7 +38,7 @@ export function paintRaidParty(state: Snapshot, me: Fighter) {
   let box = document.getElementById("raid-party");
   const r = state.raid!;
   const allies = state.players.filter(
-    (p) => p.id !== me.id && !p.raidBoss && !p.echo && !p.out,
+    (p) => p.id !== me.id && isRaider(p) && !p.out,
   );
   const show = state.phase === "playing" && allies.length > 0;
   if (!box) {
