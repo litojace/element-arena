@@ -12,7 +12,8 @@ import { spreadPast, type Beside } from "../skins/effect-spread";
 const FADE_OUT = 200;
 /** Tapped again and again: how long after the last tap it waits, in ms. */
 const TAP_REST = 700;
-/** How far into INVITE's word a scene must come (rig units): not a brush. */
+/** How far into INVITE's word a scene must come, from its side or from under
+ *  it (rig units): not a brush, nor light on the floor at its foot. */
 const BRUSH = 4;
 
 /** Where the fighter stands on the screen, and a rig unit's size there (px). */
@@ -43,6 +44,10 @@ interface Neighbour {
   /** Whether a touch is on it, wherever it stood at the last effect. */
   touched(event: PointerEvent): boolean;
 }
+
+/** A touch over before it could fade out: going would only be a blink. */
+const isBrief = ({ from, to }: { from: number; to: number }) =>
+  Math.round((to - from) * 1000) <= FADE_OUT;
 
 /** One neighbour's comings and goings. */
 function mountNeighbour(
@@ -84,7 +89,7 @@ function mountNeighbour(
       if (el.querySelector(":focus-visible")) return;
       const place = beside(at),
         past = place && spreadPast(id, place);
-      if (!past) return;
+      if (!past || isBrief(past)) return;
       clearTimeout(leaving);
       clearTimeout(returning);
       started = performance.now();
@@ -147,7 +152,7 @@ function inviteSeat(layer: HTMLElement): Neighbour {
       return {
         side: left > right ? "left" : "right",
         room: Math.max(left, right) + BRUSH,
-        low: height(word.bottom),
+        low: height(word.bottom) + BRUSH,
         tall: height(top),
       };
     },

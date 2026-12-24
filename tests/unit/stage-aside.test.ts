@@ -23,7 +23,7 @@ const wayFor = {
   invite: spreadPast(WIDE, {
     side: "right",
     room: (ALONE.left - AT.x) / AT.unit + 4,
-    low: 10 / AT.unit,
+    low: 10 / AT.unit + 4,
     tall: 72 / AT.unit,
   })!,
 };
@@ -48,7 +48,8 @@ const buttons = (parts: Record<string, unknown> = {}) => {
   return el;
 };
 
-function mount(seat: typeof ALONE | null = ALONE) {
+type Seat = typeof ALONE;
+function mount(seat: Seat | null = ALONE) {
   const word = seat ? { ...seat, width: seat.right - seat.left } : { width: 0 },
     rail = buttons(),
     invite = buttons({
@@ -78,9 +79,9 @@ function mount(seat: typeof ALONE | null = ALONE) {
     stage,
     el: { menu: rail, invite },
     /** A tap that starts an effect. */
-    play: (id: string) => {
+    play: (id: string, at = AT) => {
       stage.tapped();
-      stage.makeWay(id, AT);
+      stage.makeWay(id, at);
     },
     aside: (what: "menu" | "invite") =>
       layer.classList.contains(`is-${what}-aside`),
@@ -183,6 +184,26 @@ describe.each(["menu", "invite"] as const)(
   },
 );
 
+describe("the menu", () => {
+  // Nova's longest blade is out for a tenth of a second.
+  it("stays for a touch that is over before it could fade out", () => {
+    const room = 172,
+      past = spreadPast("nova-entrance", {
+        side: "left",
+        room,
+        low: -Infinity,
+        tall: Infinity,
+      })!;
+    expect(past.to - past.from).toBeCloseTo(0.1);
+    const { play, aside } = mount();
+    play("nova-entrance", { ...AT, unit: (AT.x - EDGE) / room });
+    for (let ms = 0; ms < 3000; ms += 50) {
+      vi.advanceTimersByTime(50);
+      expect(aside("menu")).toBe(false);
+    }
+  });
+});
+
 describe("INVITE", () => {
   it("makes way on the left too, where it stands in a party", () => {
     const { play, aside } = mount(PARTY);
@@ -196,6 +217,16 @@ describe("INVITE", () => {
     play("sunburst");
     vi.advanceTimersByTime(700);
     expect(aside("invite")).toBe(false);
+  });
+
+  // Sunburst's rays run along the floor, past its word but under it.
+  it("stays for light on the floor at its foot", () => {
+    const { play, aside } = mount({ ...ALONE, bottom: FLOOR - 6 });
+    play("sunburst");
+    for (let ms = 0; ms < 3000; ms += 50) {
+      vi.advanceTimersByTime(50);
+      expect(aside("invite")).toBe(false);
+    }
   });
 
   it("is left alone in a full party, which has none", () => {

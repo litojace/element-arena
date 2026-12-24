@@ -221,8 +221,8 @@ test("in a party, the menu and INVITE make way for the leader's effect your tap 
   await expect(middle).toHaveClass(/is-ready/, { timeout: 40_000 });
   await poke(page, "wave");
   await expect.poll(() => menuOpacity(page)).toBe(0);
-  // INVITE stands on the fighter's left here.
-  expect(await inviteOpacity(page)).toBe(0);
+  // INVITE stands on the fighter's left here, and goes on its own time.
+  await expect.poll(() => inviteOpacity(page)).toBe(0);
   await snap(page, info, "lobby-stage-aside-party");
   await expect.poll(() => menuOpacity(page), { timeout: 10_000 }).toBe(1);
   await expect.poll(() => inviteOpacity(page), { timeout: 10_000 }).toBe(1);
@@ -247,9 +247,12 @@ test("a friend's entrance as they join leaves the menu and INVITE", async ({
   await page.context().close();
 });
 
+/** How far into INVITE's word a scene may brush, in px on this phone
+ *  (lobby/stage-aside.ts, 4 rig units). */
+const BRUSH = 8;
 interface Ink {
   ms: number;
-  /** Ink over it (px²); `faint` with the softest edges. */
+  /** Ink over it (px²), past a brush; `faint` with the softest edges. */
   ink: number;
   faint: number;
   /** How solid it is. */
@@ -260,52 +263,63 @@ interface Ink {
  * the menu and over INVITE, and how solid each is.
  */
 const inkOver = (page: Page) =>
-  page.evaluate(async () => {
-    const canvas = document.querySelector<HTMLCanvasElement>(
-        "#lobby-fighter-art > canvas",
-      )!,
-      ctx = canvas.getContext("2d")!,
-      box = canvas.getBoundingClientRect(),
-      edge = document
-        .querySelector(".lobby-menu-edge")!
-        .getBoundingClientRect(),
-      slot = document
-        .querySelector("#lobby-invite .lobby-slot")!
-        .getBoundingClientRect(),
-      word = document
-        .querySelector("#lobby-invite small")!
-        .getBoundingClientRect(),
-      px = canvas.width / box.width,
-      across = (x: number) =>
-        Math.min(canvas.width, Math.max(0, Math.floor((x - box.left) * px))),
-      down = (y: number) =>
-        Math.min(canvas.height, Math.max(0, Math.floor((y - box.top) * px)));
-    /** Ink from `left` to `right(y)`, in the canvas's pixels. */
-    const inkIn = (
+  page.evaluate(async (brush) => {
+    const rect = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect(),
+      edge = rect(".lobby-menu-edge"),
+      slot = rect("#lobby-invite .lobby-slot"),
+      word = rect("#lobby-invite small");
+    /** One canvas's ink from `left` to `right(y)`, down to `bottom` (px). */
+    const inkOf = (
+      canvas: HTMLCanvasElement,
       left: number,
       right: (y: number) => number,
-      top = 0,
-      bottom = canvas.height,
+      top: number,
+      bottom: number,
     ) => {
-      const width =
-        Math.max(...[top, bottom - 1].map((y) => Math.floor(right(y)))) - left;
+      const box = canvas.getBoundingClientRect(),
+        px = canvas.width / box.width,
+        across = (x: number) =>
+          Math.min(canvas.width, Math.max(0, Math.floor((x - box.left) * px))),
+        down = (y: number) =>
+          Math.min(canvas.height, Math.max(0, Math.floor((y - box.top) * px))),
+        x0 = across(left),
+        y0 = down(top),
+        width = Math.max(across(right(top)), across(right(bottom))) - x0,
+        height = down(bottom) - y0;
       let ink = 0,
         faint = 0;
-      if (width > 0 && bottom > top) {
-        const { data } = ctx.getImageData(left, top, width, bottom - top);
-        for (let i = 0; i * 4 < data.length; i++) {
-          const alpha = data[i * 4 + 3];
-          if (
-            alpha <= 20 ||
-            left + (i % width) > right(top + Math.floor(i / width))
-          )
-            continue;
-          faint++;
-          if (alpha > 60) ink++;
+      if (width > 0 && height > 0) {
+        const { data } = canvas
+          .getContext("2d")!
+          .getImageData(x0, y0, width, height);
+        for (let row = 0; row < height; row++) {
+          const end = across(right(box.top + (y0 + row) / px)) - x0;
+          for (let x = 0; x < end; x++) {
+            const alpha = data[(row * width + x) * 4 + 3];
+            if (alpha > 20) faint++;
+            if (alpha > 60) ink++;
+          }
         }
       }
       return { ink: ink / px / px, faint: faint / px / px };
     };
+    /** Over the stage: the fighter's canvas and its scene's (scene-canvas.ts). */
+    const inkIn = (...area: [number, (y: number) => number, number, number]) =>
+      [
+        ...document.querySelectorAll<HTMLCanvasElement>(
+          "#lobby-fighter-art > canvas",
+        ),
+      ]
+        .filter((canvas) => canvas.width > 0)
+        .map((canvas) => inkOf(canvas, ...area))
+        .reduce(
+          (sum, one) => ({
+            ink: sum.ink + one.ink,
+            faint: sum.faint + one.faint,
+          }),
+          { ink: 0, faint: 0 },
+        );
     const shown = (selector: string) =>
         Number(getComputedStyle(document.querySelector(selector)!).opacity),
       seen: { menu: Ink[]; invite: Ink[] } = { menu: [], invite: [] },
@@ -314,28 +328,31 @@ const inkOver = (page: Page) =>
       const ms = performance.now() - start;
       seen.menu.push({
         ms,
-        // The menu's edge slants: how far right it is in each row of pixels.
-        ...inkIn(0, (y) => {
-          const part = (box.top + y / px - edge.top) / edge.height;
-          return (edge.right - edge.width * part - box.left) * px;
-        }),
+        // The menu's edge slants: how far right it is at each height.
+        ...inkIn(
+          0,
+          (y) => edge.right - (edge.width * (y - edge.top)) / edge.height,
+          0,
+          innerHeight,
+        ),
         shown: shown(".lobby-rail"),
       });
       seen.invite.push({
         ms,
-        ...inkIn(
-          // Its plus and its word.
-          across(word.left),
-          () => across(word.right),
-          down(slot.top),
-          down(word.bottom),
-        ),
+        // Its plus and its word.
+        ink: inkIn(
+          word.left + brush,
+          () => word.right,
+          slot.top,
+          word.bottom - brush,
+        ).ink,
+        faint: inkIn(word.left, () => word.right, slot.top, word.bottom).faint,
         shown: shown("#lobby-invite"),
       });
       await new Promise((done) => setTimeout(done, 100));
     }
     return seen;
-  });
+  }, BRUSH);
 
 // The table and the stage agree on the real page: no effect plays over the
 // menu or INVITE while they show, and neither goes for one that stays clear.
