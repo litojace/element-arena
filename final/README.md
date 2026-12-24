@@ -4,6 +4,7 @@ Taken from the game in the visual harness (story on there only), code `claude/ke
 
 - `00-sheet.png`: every screen: the Plaza by day and night, High and Low, the Keeper's card, the results, the card with four prizes and a note (a stand-in for the finale's last stage), the praise, a fold and an iPad.
 - `01-crops-4x.png`: the tray (four won, all won), the marks on the rim and over the jet, the note on the card and on the results, the button, each at 4x.
+- `02-name-beside-a-plate-667-en.png` (04090621a): the high Do rings; its name has faded out beside the plate "Nova", its note stays.
 - 21 (day), 22 (night): the jets every 0.1 s, 3x: a note grows and fades in over the foam, rides at the top, shrinks and fades out.
 - 23: the same on Low graphics, by day (top row) and night.
 - 24: the ring at the feet, 3x: Do, Mi, Son; 0.3 s after the press by day and by night, then 0.6 s by day and by night. The yellow ring under the fighter is the usual "you" ring.
