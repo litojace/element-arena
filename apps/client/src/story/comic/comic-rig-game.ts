@@ -142,6 +142,17 @@ async function thingsInHand(orders: readonly PoseOrder[]) {
   return new Map([...pictures].map(([name, p]) => [name, canvasOf(p)]));
 }
 
+/** A pose whose still didn't come out, by its key (poseKey). */
+export class PoseUnpainted extends Error {
+  constructor(
+    readonly pose: string,
+    cause: unknown,
+  ) {
+    const why = cause instanceof Error ? cause.message : String(cause);
+    super(`comic-rig-game: ${pose}: ${why}`, { cause });
+  }
+}
+
 export class ComicRigGame {
   private playing?: Playing;
   private density = 1;
@@ -255,7 +266,7 @@ export class ComicRigGame {
     return new WholeFigure(this.scene, middle - half, middle + half, washOf(a));
   }
 
-  /** Every pose's still picture, by its key. */
+  /** Every pose's still picture, by its key; throws PoseUnpainted. */
   paintStills(): Map<string, PaintedPose> {
     const own = this.paint(this.ownLooks, OWN_LOOK_ZOOM);
     // Those painted the same size, together.
@@ -303,17 +314,17 @@ export class ComicRigGame {
     // page's: on a fast screen it skipped the frame, and no figure showed.
     this.cap.reset();
     game.step(last, 0);
-    const out = unique.map((o, i): [string, PaintedPose] => {
-      try {
-        return [poseKey(o), cutOut(game.canvas, cells[i], zoom)];
-      } catch (error) {
-        throw new Error(
-          `comic-rig-game: ${poseKey(o)}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-    });
-    for (const rig of rigs) rig.destroy();
-    return out;
+    try {
+      return unique.map((o, i): [string, PaintedPose] => {
+        try {
+          return [poseKey(o), cutOut(game.canvas, cells[i], zoom)];
+        } catch (error) {
+          throw new PoseUnpainted(poseKey(o), error);
+        }
+      });
+    } finally {
+      for (const rig of rigs) rig.destroy();
+    }
   }
 
   /**
