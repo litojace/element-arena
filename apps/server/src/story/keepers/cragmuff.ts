@@ -212,55 +212,74 @@ export const nudgeLine = (tries: number) =>
 /**
  * The line on the first Shared Meteor of each raid chapter that has one,
  * in order (03-chapter-1.md, "T8": the meteor comes back, and the allies
- * make room a little more each time). Cragmuff's first chapter has none
- * (`raidPattern`), so the first line is chapter 2's, on Terradon.
+ * make room a little more each time), and whose it is: an ally who is down
+ * says nothing (the issue #1673, 24 Dec).
+ *
+ * - `marked`: the line is about the meteor on its speaker, so the cue aims
+ *   the meteor at them and the line waits for the one that marks them. A
+ *   meteor that comes while they are down marks whoever the raid picks and
+ *   passes without it.
+ * - otherwise it is the chapter's first meteor's: with its speaker down the
+ *   line is skipped, and the lines after it still come.
+ *
+ * Cragmuff's first chapter has none (`raidPattern`), so the first is
+ * chapter 2's, Terradon's: the stage's first Shared Meteor lands on
+ * Terradon while you watch (the mechanic is a story beat before a rule).
  */
-export const METEOR_LINES: readonly string[] = [
-  STORY_LINES.meteorShare,
-  STORY_LINES.meteorSquish,
+interface MeteorLine {
+  chapter: number;
+  by: Fighter["character"];
+  line: string;
+  marked?: boolean;
+}
+export const METEOR_LINES: readonly MeteorLine[] = [
+  {
+    chapter: 2,
+    by: "terradon",
+    line: STORY_LINES.meteorShare,
+    marked: true,
+  },
+  { chapter: 3, by: "wombolder", line: STORY_LINES.meteorSquish },
 ];
-/** Who the stage's first Shared Meteor marks, while you watch. */
-const FIRST_METEOR_ON = "terradon";
 
 /**
- * Cragmuff's story cues before its phase: the stage's first Shared Meteor
- * lands on Terradon (the mechanic is a story beat before it is a rule),
- * and each raid chapter's first one has its line (METEOR_LINES, in order).
- *
- * The first line is Terradon's own, about the meteor on it, so it waits for
- * that meteor: one that comes while Terradon is down marks whoever the raid
- * picks and passes without a line, and the first that does mark Terradon
- * has it (the issue #1673, 24 Dec: Terradon, down, "said" it of a meteor on
- * somebody else).
+ * Cragmuff's story cues before its phase: who a Shared Meteor marks and
+ * what is said when one forms (METEOR_LINES). One line a meteor, the
+ * earliest that is due.
  */
 export function cragmuffCues(
   _playerId: string,
   allies: readonly string[],
 ): RaidStoryCues {
-  /** A Shared Meteor has marked Terradon, and its line is said. */
-  let marked = false;
-  const lined = new Set<number>();
-  /** Terradon, if it is an ally here and on its feet. */
-  const terradon = (among: readonly Fighter[]) =>
+  /** The lines said or skipped. */
+  const done = new Set<MeteorLine>();
+  /** A line's speaker, if they are an ally here and on their feet. */
+  const speaker = (m: MeteorLine, among: readonly Fighter[]) =>
     among.find(
-      (p) =>
-        allies.includes(p.id) && p.character === FIRST_METEOR_ON && p.hp > 0,
+      (p) => allies.includes(p.id) && p.character === m.by && p.hp > 0,
     );
+  const due = (chapter: number) =>
+    METEOR_LINES.filter((m) => !done.has(m) && m.chapter <= chapter);
   return {
-    target(_ctx, kind, alive) {
-      if (kind !== "share" || marked) return undefined;
-      return terradon(alive);
+    target(ctx, kind, alive) {
+      if (kind !== "share") return undefined;
+      for (const m of due(ctx.arena.raid.phase)) {
+        const on = m.marked && speaker(m, alive);
+        if (on) return on;
+      }
+      return undefined;
     },
     shared(ctx, w) {
-      const chapter = ctx.arena.raid.phase;
-      if (!marked) {
-        const on = terradon(ctx.arena.players);
-        if (!on || on.id !== w.targetId) return;
-        marked = true;
-      } else if (lined.has(chapter)) return;
-      const line = METEOR_LINES[lined.size];
-      lined.add(chapter);
-      if (line) ctx.arena.raid.message = line;
+      const { raid, players } = ctx.arena;
+      for (const m of due(raid.phase)) {
+        const by = speaker(m, players);
+        // A marked line waits for its meteor; a chapter's has this one.
+        if (m.marked && (!by || by.id !== w.targetId)) continue;
+        done.add(m);
+        if (!by) continue;
+        raid.message = m.line;
+        return;
+      }
     },
   };
 }

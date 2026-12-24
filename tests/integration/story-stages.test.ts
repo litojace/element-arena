@@ -830,9 +830,10 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   const s = await start(TO_T8);
   const { a, allies, boss } = await keeper(s);
   const said = linesSaid(a.raid);
-  // The first line is Terradon's, of a meteor on Terradon: kept up for it.
-  const terradon = allies.find((p) => p.character === "terradon")!;
-  const up = () => (terradon.hp = CHARACTERS.terradon.health);
+  // Each line is an ally's own, said only on its feet: both kept up.
+  const up = () => {
+    for (const p of allies) p.hp = CHARACTERS[p.character].health;
+  };
   // Cragmuff's first chapter has no meteor: its first is chapter 2's.
   until(newMeteor(a, 0.6, up).came, 90);
   expect(a.raid.phase).toBe(2);
@@ -846,12 +847,35 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   // (HOLD_THE_MOUNTAIN.at) before the chapter's first meteor, and the
   // phase's line is up instead (main's verify, 21 Dec): here, at once. The
   // hold keeps it in the chapter.
-  const wait = newMeteor(a, 0.3);
+  const wait = newMeteor(a, 0.3, up);
   boss.hp = a.raid.maxHp * HOLD_THE_MOUNTAIN.at;
   until(wait.came, 90);
   expect(a.raid.phase).toBe(3);
   expect(boss.hp / a.raid.maxHp).toBeGreaterThan(HOLD_THE_MOUNTAIN.at);
   expect(said).toContain(STORY_LINES.meteorSquish);
+});
+
+it("skips a chapter's meteor line while its speaker is down", async () => {
+  const s = await start(TO_T8);
+  const { a, allies, boss } = await keeper(s);
+  const said = linesSaid(a.raid);
+  const terradon = allies.find((p) => p.character === "terradon")!;
+  const wombolder = allies.find((p) => p.character === "wombolder")!;
+  // Terradon up, Wombolder down and kept down, through both chapters.
+  const hold = () => {
+    terradon.hp = CHARACTERS.terradon.health;
+    if (wombolder.hp > 0) a.damage(wombolder, 99999, a.raid.bossId);
+  };
+  until(newMeteor(a, 0.6, hold).came, 90);
+  expect(said).toContain(STORY_LINES.meteorShare);
+  boss.hp = a.raid.maxHp * 0.3;
+  until(() => a.raid.phase === 3, 5);
+  const wait = newMeteor(a, 0.3, hold);
+  boss.hp = a.raid.maxHp * HOLD_THE_MOUNTAIN.at;
+  until(wait.came, 90);
+  expect(a.raid.phase).toBe(3);
+  expect(wombolder.hp).toBe(0);
+  expect(said).not.toContain(STORY_LINES.meteorSquish);
 });
 
 it("stands a downed player up when the phase begins", async () => {

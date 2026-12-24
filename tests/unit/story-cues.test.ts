@@ -101,6 +101,47 @@ describe("Cragmuff's story cues", () => {
     expect(raid.message).toBe(STORY_LINES.meteorSquish);
   });
 
+  it("skips a chapter's line when its speaker is down, for good", () => {
+    const cues = cragmuffCues(you.id, allies);
+    const down = fighter(wombolder.id, "wombolder", 0);
+    const { raid, ctx } = room(2, [you, down, terradon]);
+    cues.shared!(ctx, meteorOn(terradon));
+    expect(raid.message).toBe(STORY_LINES.meteorShare);
+    raid.message = "";
+    // Chapter 3's first meteor, Wombolder down: nothing, then or after.
+    raid.phase = 3;
+    cues.shared!(ctx, meteorOn(you));
+    expect(raid.message).toBe("");
+    down.hp = 60;
+    cues.shared!(ctx, meteorOn(you));
+    expect(raid.message).toBe("");
+  });
+
+  it("still says the later line when Terradon's was never said", () => {
+    const cues = cragmuffCues(you.id, allies);
+    const down = fighter(terradon.id, "terradon", 0);
+    const { raid, ctx } = room(2, [you, wombolder, down]);
+    cues.shared!(ctx, meteorOn(you));
+    raid.phase = 3;
+    cues.shared!(ctx, meteorOn(you));
+    expect(raid.message).toBe(STORY_LINES.meteorSquish);
+  });
+
+  it("says one line a meteor: Terradon's late one first, then the chapter's", () => {
+    const cues = cragmuffCues(you.id, allies);
+    const late = fighter(terradon.id, "terradon", 0);
+    const all = [you, wombolder, late];
+    const { raid, ctx } = room(2, all);
+    cues.shared!(ctx, meteorOn(you));
+    raid.phase = 3;
+    late.hp = 60;
+    expect(cues.target!(ctx, "share", all)).toBe(late);
+    cues.shared!(ctx, meteorOn(late));
+    expect(raid.message).toBe(STORY_LINES.meteorShare);
+    cues.shared!(ctx, meteorOn(you));
+    expect(raid.message).toBe(STORY_LINES.meteorSquish);
+  });
+
   it("says nothing of a meteor on somebody else while Terradon is up", () => {
     const cues = cragmuffCues(you.id, allies);
     const { raid, ctx } = room(2, [you, wombolder, terradon]);
