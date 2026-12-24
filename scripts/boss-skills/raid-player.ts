@@ -1,7 +1,6 @@
 // A recorded raid played in the running client, a server tick at a time, on a
 // clock that stands still between frames: the same fight, frame for frame, for
 // today's effects and the new ones.
-import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
 import {
   createRoom,
@@ -10,16 +9,13 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "../../tests/visual/helpers";
+import { drawAttacksAnew } from "../../tests/visual/boss-attacks";
 import { launchBrowser } from "./browser";
 import { flatCover, type View } from "./flat-cover";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 
 /** The visual harness (tests/visual/vite.config.ts) this draws in. */
 const HARNESS = `http://localhost:${process.env.VISUAL_PORT ?? 4292}`;
-/** The game's own copy of the switch, as the harness serves it. */
-const SWITCH = `/@fs${fileURLToPath(
-  new URL("../../apps/client/src/boss-skills/switch.ts", import.meta.url),
-)}`;
 /**
  * Pictures that are a flat dark over the court, not an effect in it: Thunder
  * Snore's is as wide as its Quiet Zone allows, which shrinks by the chapter.
@@ -41,6 +37,8 @@ export interface Recording {
   warnings: { attack: string; from: number; at: number }[];
   meta: { boss: RaidBossId };
 }
+/** More inputs than the client sends between two snapshots. */
+const INPUTS_A_PUSH = 100;
 /** What one drawn frame cost. */
 export interface FrameCost {
   glow: number;
@@ -94,17 +92,13 @@ function holdLevel(level: Level) {
   put("ea-battle-ceiling", JSON.stringify({ level: "medium", at: Date.now() }));
 }
 
-/** Has the boss's attacks drawn anew, or as in version 1. */
-const redraw = (page: Page, boss: string, on: boolean) =>
-  page.evaluate(
-    async ([file, boss, on]) => {
-      const { useBossSkills } = await import(file as string);
-      useBossSkills(boss, on);
-    },
-    [SWITCH, boss, on] as const,
-  );
-
 export class RaidPlayer {
+  /**
+   * The last input the server has answered. The client moves its own fighter
+   * ahead by every one it hasn't: resting on a frame would blow it out of a
+   * gust more than a second before the gust.
+   */
+  private answered = 0;
   private constructor(
     private page: Page,
     private recording: Recording,
@@ -155,7 +149,7 @@ export class RaidPlayer {
       (boss) => (window as any).__room("raid", { boss }),
       recording.meta.boss,
     );
-    await redraw(page, recording.meta.boss, redrawn);
+    await drawAttacksAnew(page, recording.meta.boss, redrawn);
     await openPlayPanel(page);
     await createRoom(page);
     // The battle loads for the raid it plays: the harness's own rolls its
@@ -210,17 +204,22 @@ export class RaidPlayer {
     });
   }
   private push(frame: number) {
+    this.answered += INPUTS_A_PUSH;
     // As text: Playwright packs an object value by value, and a raid with four
     // raiders took a third of a second a frame that way.
-    return this.page.evaluate((snap) => {
-      const w = window as any;
-      w.__snap = JSON.parse(snap);
-      w.__push();
-    }, JSON.stringify(this.recording.snaps[frame]));
+    return this.page.evaluate(
+      ([snap, ack]) => {
+        const w = window as any;
+        w.__snap = JSON.parse(snap);
+        for (const player of w.__snap.players) player.ack = ack;
+        w.__push();
+      },
+      [JSON.stringify(this.recording.snaps[frame]), this.answered] as const,
+    );
   }
   /** Its attacks drawn anew from the next tick on, or as in version 1. */
   redraw(on: boolean) {
-    return redraw(this.page, this.recording.meta.boss, on);
+    return drawAttacksAnew(this.page, this.recording.meta.boss, on);
   }
   /** Rests on `frame` until the camera has arrived and its art has loaded. */
   async settle(frame: number) {
