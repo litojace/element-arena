@@ -71,9 +71,9 @@ for (const size of SIZES)
         ...size,
         ready: () =>
           page.evaluate(
-            async ([path, count]) =>
-              (await import(/* @vite-ignore */ path)).addComics(count),
-            ["/story-comics.ts", COMICS_IN_ALL - 1] as const,
+            async ([path, total]) =>
+              (await import(/* @vite-ignore */ path)).fillComics(total),
+            ["/story-comics.ts", COMICS_IN_ALL] as const,
           ),
       });
       await page.click("[data-wm-tab='notebook']");
@@ -140,7 +140,7 @@ for (const size of SIZES)
           below: true,
         });
       await snap(page, info, `${name}-middle`);
-      await page.locator("[data-wm-read='more-8']").click();
+      await page.locator("[data-wm-read]").nth(8).click();
       await expect(page.locator(".story-comic")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page.locator(".story-comic")).toHaveCount(0);
