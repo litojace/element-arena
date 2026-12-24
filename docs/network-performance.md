@@ -2778,6 +2778,10 @@ Dec), so it is about 1 ms of a 16.7 ms frame.
   if phones fall short at Low is the dim and wash itself (about 2 ms more a
   frame here): `Fx.drawUltimate`.
 
+The table was measured before Overgrowth's garden stood as pictures
+(section 35). That takes about half of what the garden adds to a frame, 5 of
+12 ms at Low and 10 of 25 at High here, and no squad has been timed with it.
+
 Every round, the tools and the pictures: `effect-cost/` on the branch
 `claude/skills-upgrade-a-pictures` (`GAINS.md`, `ART-CUTS.md`).
 
