@@ -29,15 +29,14 @@ test("the far half of a splash melts away where the near one goes on", async ({
       canvas.height = image.height;
       const pen = canvas.getContext("2d")!;
       pen.drawImage(image, 0, 0);
-      return halves.map(([x, y, w, , , ay, density]) => {
+      return halves.map(([x, y, w, h, , ay, density]) => {
         /** The most solid px of a few rows, this far behind its middle line. */
         const at = (behind: number) => {
-          const { data } = pen.getImageData(
-            x,
-            y + Math.round(ay - behind * density) - 3,
-            w,
-            3,
-          );
+          const top = Math.round(ay - behind * density) - 3,
+            rows = Math.min(3, h - top);
+          // It is cut to what is drawn: nothing of it reaches this far.
+          if (rows <= 0) return 0;
+          const { data } = pen.getImageData(x, y + top, w, rows);
           return Math.max(...data.filter((_, i) => i % 4 === 3)) / 255;
         };
         return { cut: at(0), whole: at(40) };
