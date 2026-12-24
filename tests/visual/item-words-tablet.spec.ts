@@ -7,7 +7,7 @@ import {
   fullestOutfit,
   itemWords,
   type ItemWords,
-  SLOT,
+  slotOf,
   smallPrint,
   STAGE,
   TILE,
@@ -164,7 +164,14 @@ for (const { id: lang } of LOCALES)
         "wardrobe",
         {
           tile: [TILE, words],
-          slot: [SLOT, words],
+          ...Object.fromEntries(
+            ["champion", "aura", "entrance", "victory", "frame"].map(
+              (slot): [string, [WordPlace, ItemWords[]]] => [
+                `${slot} slot`,
+                [slotOf(slot), words.filter((w) => w.slot === slot)],
+              ],
+            ),
+          ),
           stage: [STAGE, words],
           bar: [FOOT, fighterWords()],
         },

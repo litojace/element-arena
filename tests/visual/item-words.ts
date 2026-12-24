@@ -94,13 +94,14 @@ export const TILE: WordPlace = {
   whole: ".ui-rarity, .ui-tile-foot",
   picture: ".ui-tile-art",
 };
-/** A slot of the Wardrobe: what you wear there. */
-export const SLOT: WordPlace = {
-  card: ".fit-slot[aria-selected='true']",
+/** One of the Wardrobe's five slots: what you wear there. */
+export const slotOf = (slot: string): WordPlace => ({
+  card: `.fit-slot[data-fit-slot='${slot}']`,
   name: "b",
   above: "small",
+  whole: "small",
   picture: ".fit-slot-art",
-};
+});
 /** The words under the fighter on the stage. */
 export const STAGE: WordPlace = {
   card: ".fit-stage-info",
@@ -193,20 +194,28 @@ export const wordProblems = (
 
       // A word goes on one row. (Chinese, Japanese and Korean may break
       // between any two letters.)
-      for (const { id, name } of cards) {
-        const text = name.firstChild as Text,
-          range = document.createRange();
-        for (const { 0: word, index } of text.data.matchAll(
-          /[\p{Script=Latin}\p{M}'’]+/gu,
-        )) {
-          range.setStart(text, index);
-          range.setEnd(text, index + word.length);
-          const rows = [...range.getClientRects()].map((r) =>
-            Math.round(r.top),
-          );
-          if (new Set(rows).size > 1) problems.push(`${id}: "${word}" split`);
+      for (const { id, copy, name } of cards)
+        for (const e of [
+          name,
+          ...(place.whole ? copy.querySelectorAll(place.whole) : []),
+        ]) {
+          const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT),
+            range = document.createRange();
+          while (texts.nextNode()) {
+            const text = texts.currentNode as Text;
+            for (const { 0: word, index } of text.data.matchAll(
+              /[\p{Script=Latin}\p{M}'’]+/gu,
+            )) {
+              range.setStart(text, index);
+              range.setEnd(text, index + word.length);
+              const tops = [...range.getClientRects()].map((box) =>
+                Math.round(box.top),
+              );
+              if (new Set(tops).size > 1)
+                problems.push(`${id}: "${word}" split`);
+            }
+          }
         }
-      }
 
       // An empty inline-block's foot stands on the first row's baseline; the
       // word joiner keeps the first word beside it. Only after the cuts are
