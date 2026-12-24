@@ -6,9 +6,13 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { useLanguage } from "../../apps/client/src/i18n";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { stageRuleLines } from "../../apps/client/src/story/story-rules";
-import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import {
+  STORY_CHAPTERS,
+  storyStage,
+} from "../../packages/shared/src/story/catalog";
 import {
   buildStoryState,
   type StoryState,
@@ -361,6 +365,8 @@ for (const { chapter, ids } of RULED)
         browser,
       }, info) => {
         expect(ids.length).toBeGreaterThan(0);
+        // The rules' lines below are in the card's language.
+        useLanguage(MESSAGES[lang]);
         const phone = size.width < 1000;
         const page = await browser.newPage({
           viewport: { width: size.width, height: size.height },
@@ -379,9 +385,11 @@ for (const { chapter, ids } of RULED)
         const card = page.locator(".wm-card");
         for (const id of ids) {
           await pickStop(page, id);
-          // (Not its reason, nor its Encore's line, which stands in a box.)
-          await expect(card.locator("> .wm-line:not(.story-why)")).toHaveCount(
-            1,
+          // Every rule, a line each: chapter 7's T2 has two. (Not its
+          // reason, nor its Encore's line, which stands in a box.)
+          const { stage } = storyStage(id)!;
+          await expect(card.locator("> .wm-line:not(.story-why)")).toHaveText(
+            stageRuleLines(stage),
           );
           await settle(page);
           expect(
