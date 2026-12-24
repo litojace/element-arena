@@ -4,7 +4,8 @@ import { hash, type G } from "../fx-kits";
 import { WATER } from "../fx-bits/water";
 import { BandShape, fillQuad } from "../graphics-list/band-shape";
 import type { Lane } from "./lane";
-import { LAST, POINTS, TIP, WaveSlices, type WavePose } from "./wave-slices";
+import { LipFoam } from "./lip-foam";
+import { LAST, POINTS, WaveSlices, type WavePose } from "./wave-slices";
 
 /**
  * A breaking wave for Tidefin's ultimate: a wall of water with a dark back, a
@@ -53,7 +54,8 @@ function litOf(color: number) {
 const LAVISH = 20,
   PLAIN = 11;
 /** The wave being drawn: cut and drawn before the next. */
-const slices = new WaveSlices(LAVISH);
+const slices = new WaveSlices(LAVISH),
+  foam = new LipFoam(LAVISH);
 
 /**
  * The wall of water, its foot at `pose.front` along the lane. Whoever it
@@ -74,6 +76,7 @@ export function breakingWave(
     toward = lane.dy,
     { ground } = slices;
   slices.cut(lane, pose, n);
+  foam.cut(slices, pose, n, toward <= -0.5);
   // From the far end to the near one.
   for (let k = 0; k < n; k++) {
     const i = leftward ? n - 1 - k : k,
@@ -83,7 +86,7 @@ export function breakingWave(
     water(g, i, pose, color, alpha, toward < -0.05);
     if (fx.lavish) laces(g, i, pose, alpha);
     rims(g, a, b, toward, alpha);
-    if (toward > -0.5) lipFoam(g, i, pose, alpha);
+    foam.draw(g, i, alpha);
   }
   // The near end, cut across: the hollow under its lip.
   const near = (leftward ? 0 : n) * POINTS;
@@ -140,39 +143,6 @@ function laces(g: G, i: number, pose: WavePose, alpha: number) {
       x[r] + (x[r + 1] - x[r]) * f,
       y[r] + (y[r + 1] - y[r]) * f,
     );
-  }
-}
-
-/** The lip's heads of foam: where along each slice they start. */
-const HEADS = [0.15, 0.65];
-const FOAM_SHADE = mixColour(WATER.foam, WATER.glass, 0.45);
-/** The heads being drawn: x, y and radius of each. */
-const heads = new Float64Array(HEADS.length * 3);
-/** The lip breaks into foam: round heads of it, tumbling over the edge. */
-function lipFoam(g: G, i: number, pose: WavePose, alpha: number) {
-  const size = pose.high * (0.45 + 0.55 * pose.curl);
-  if (size < 14) return;
-  const { x, y } = slices,
-    tip = i * POINTS + TIP,
-    p = tip - 1,
-    q = p + POINTS;
-  HEADS.forEach((f, j) => {
-    const k = (pose.time * 2.2 + hash(i * 5.1 + j)) % 1;
-    heads[j * 3] = x[p] + (x[q] - x[p]) * f + (x[tip] - x[p]) * k;
-    heads[j * 3 + 1] = y[p] + (y[q] - y[p]) * f + (y[tip] - y[p]) * k;
-    heads[j * 3 + 2] =
-      size * (0.095 + 0.07 * hash(i * 2.3 + j)) * (1.1 - 0.35 * k);
-  });
-  g.fillStyle(WATER.ink, alpha);
-  for (let h = 0; h < heads.length; h += 3)
-    g.fillCircle(heads[h], heads[h + 1], heads[h + 2] + 1.8);
-  g.fillStyle(FOAM_SHADE, alpha);
-  for (let h = 0; h < heads.length; h += 3)
-    g.fillCircle(heads[h], heads[h + 1], heads[h + 2]);
-  g.fillStyle(WATER.white, alpha);
-  for (let h = 0; h < heads.length; h += 3) {
-    const r = heads[h + 2];
-    g.fillCircle(heads[h] - r * 0.2, heads[h + 1] - r * 0.25, r * 0.72);
   }
 }
 
