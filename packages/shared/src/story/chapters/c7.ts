@@ -20,6 +20,8 @@
  * the comic stickers (6 stars), the Coilworks frame (12) and the Twins'
  * knockout finish (24).
  */
+import { STORY_FRAMES } from "../../journey.js";
+import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 
 /** The story content that first carries chapter 7 (releases.ts). */
@@ -27,7 +29,12 @@ const SINCE = 7;
 /** A trail stage's first clear (05-rewards.md). */
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The Keepers (T8). */
-const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
+const KEEPER: StoryReward = {
+  coins: 150,
+  xp: 200,
+  shards: 8,
+  titles: [{ id: KEEPER_TITLES.c7.title, since: SINCE }],
+};
 
 export const CHAPTER_7: StoryChapter = {
   id: "c7",
@@ -287,7 +294,10 @@ export const CHAPTER_7: StoryChapter = {
   // A chest every 6 of the 24 stars, as every chapter's (c1.ts).
   chests: [
     { stars: 6, reward: { coins: 60 } },
-    { stars: 12, reward: { coins: 100 } },
+    {
+      stars: 12,
+      reward: { coins: 100, items: [{ id: STORY_FRAMES.c7.id, since: SINCE }] },
+    },
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],

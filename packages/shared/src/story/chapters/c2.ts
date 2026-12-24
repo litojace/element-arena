@@ -12,6 +12,8 @@
  * title, the Pearlwater frame (12 stars), the comic stickers (6) and the
  * knockout finish (24).
  */
+import { STORY_FRAMES } from "../../journey.js";
+import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 import { inEncore } from "./in-encore.js";
 
@@ -20,7 +22,12 @@ const SINCE = 2;
 /** A trail stage's first clear (05-rewards.md). */
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The Keeper (T8). */
-const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
+const KEEPER: StoryReward = {
+  coins: 150,
+  xp: 200,
+  shards: 8,
+  titles: [{ id: KEEPER_TITLES.c2.title, since: SINCE }],
+};
 
 export const CHAPTER_2: StoryChapter = {
   id: "c2",
@@ -214,7 +221,10 @@ export const CHAPTER_2: StoryChapter = {
   ],
   chests: [
     { stars: 6, reward: { coins: 60 } },
-    { stars: 12, reward: { coins: 100 } },
+    {
+      stars: 12,
+      reward: { coins: 100, items: [{ id: STORY_FRAMES.c2.id, since: SINCE }] },
+    },
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],
