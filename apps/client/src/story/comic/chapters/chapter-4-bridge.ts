@@ -64,6 +64,11 @@ const youByIt: ComicActor = {
   ...you,
   spot: { x: 73.4, bottom: HEIGHTS_GROUND.bridgeFar, height: 24 },
 };
+/** Just over the bridge, a step off it: its words pass clear of you. */
+const youAStepOff: ComicActor = {
+  ...youByIt,
+  spot: { ...youByIt.spot, x: 71 },
+};
 /** Nightmares up out of the clouds, one after another, and they stay. */
 const nightmare = (
   x: number,
@@ -226,7 +231,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
             ms: 4200,
           },
           actors: [
-            { ...youByIt, walkIn: { from: -1.8, ms: 1000 } },
+            { ...youAStepOff, walkIn: { from: -1.8, ms: 1000 } },
             alone,
             mystowl,
           ],
@@ -234,17 +239,17 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.bridge.home",
-              left: 26,
-              right: 46,
-              top: 5,
+              left: 36,
+              right: 40,
+              top: 4,
               at: 1200,
             },
             {
               who: "astrabun",
               line: "story.ch4.bridge.sitStill",
-              left: 60,
-              right: 21,
-              top: 30,
+              left: 58,
+              right: 23,
+              top: 28,
               at: 3400,
             },
           ],
@@ -264,7 +269,12 @@ export const CHAPTER_4_BRIDGE: Comic = {
             at: 200,
             ms: 2400,
           },
-          actors: [mystowl, youByIt, { ...alone, facing: "down" }],
+          // You step closer to hear it.
+          actors: [
+            mystowl,
+            { ...youByIt, walkIn: { from: -2.4, ms: 800 } },
+            { ...alone, facing: "down" },
+          ],
           bubbles: [
             {
               who: "astrabun",

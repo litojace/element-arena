@@ -52,7 +52,7 @@ export const CHAPTER_4_DOME: Comic = {
           // "The telescope creaking."
           cues: [{ at: 1900, cue: "creak", volume: 0.7 }],
           camera: {
-            from: { x: 36, y: -44, zoom: 2 },
+            from: { x: 38, y: -44, zoom: 2 },
             to: AT_THE_STAND,
             at: 1700,
             ms: 1500,
