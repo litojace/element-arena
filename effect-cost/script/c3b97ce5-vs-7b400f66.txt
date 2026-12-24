@@ -1,0 +1,319 @@
+low voltkit cpu frames [223, 223, 228] [239, 236, 225]
+BY PART
+   43.932 ->  42.015   -1.917  (program)
+    4.575 ->   4.666   +0.091  frame: the rest
+    2.409 ->   2.396   -0.013  frame: writing to the GPU
+    1.678 ->   1.643   -0.034  outside the frame
+    1.573 ->   1.477   -0.096  frame: effects' code, old and new
+    0.294 ->   0.281   -0.013  (idle)
+    0.112 ->   0.159   +0.046  garbage collector
+BY MOVE
+    0.078 ->   0.062   -0.016  skill-fx/voltkit/spark-dart.ts
+    0.229 ->   0.214   -0.016  ultimate-fx/riptide-wave.ts
+    0.079 ->   0.065   -0.013  skill-fx/tidefin/tide-needle.ts
+    0.036 ->   0.047   +0.011  skill-fx/lumoth/glint.ts
+    0.119 ->   0.108   -0.011  ultimate-fx/radiant-flare.ts
+    0.104 ->   0.094   -0.009  skill-fx/cindrake/cinder-snap.ts
+    0.028 ->   0.034   +0.006  skill-fx/index.ts
+    0.031 ->   0.026   -0.005  skill-fx/cindrake/heat-cracks.ts
+    0.013 ->   0.008   -0.005  skill-fx/voltkit/lightning-rod.ts
+    0.074 ->   0.078   +0.005  ultimate-fx/thunderstorm.ts
+    0.140 ->   0.135   -0.004  ultimate-fx/sunfire-pillar.ts
+    0.028 ->   0.025   -0.003  skill-fx/voltkit/rod-line.ts
+    0.013 ->   0.016   +0.003  skill-fx/lumoth/wing-dust.ts
+    0.009 ->   0.005   -0.003  skill-fx/voltkit/paralysed.ts
+    0.044 ->   0.040   -0.003  skill-fx/tidefin/splat.ts
+    0.014 ->   0.016   +0.002  ultimate-fx/held.ts
+    0.010 ->   0.009   -0.002  skill-fx/cindrake/magma-leap.ts
+    0.010 ->   0.008   -0.001  skill-fx/tidefin/river-dash.ts
+    0.012 ->   0.013   +0.001  skill-fx/voltkit/static-glide.ts
+    0.009 ->   0.011   +0.001  skill-fx/voltkit/static-lance.ts
+    0.003 ->   0.002   -0.001  skill-fx/cindrake/crest-flare.ts
+    0.002 ->   0.001   -0.001  skill-fx/lumoth/eyespot-flash.ts
+    0.007 ->   0.006   -0.001  skill-fx/scorched.ts
+    0.020 ->   0.019   -0.001  skill-fx/lumoth/kindle.ts
+    0.008 ->   0.008   +0.001  ultimate-fx/drawn-memory.ts
+    0.000 ->   0.000   -0.000  skill-fx/tidefin/gill-siphon.ts
+    0.000 ->   0.000   -0.000  ultimate-fx/lightning.ts
+    0.000 ->   0.000   +0.000  ultimate-fx/flames.ts
+    0.002 ->   0.003   +0.000  skill-fx/tidefin/tide-double.ts
+    0.001 ->   0.001   +0.000  skill-fx/voltkit/bolt.ts
+BY FILE (its own)
+    0.000 ->   0.149   +0.149  skins/auras/aura-kit.ts
+    2.731 ->   2.588   -0.143  phaser.js
+    0.615 ->   0.694   +0.078  graphics-list/vertices.ts
+    0.000 ->   0.057   +0.057  skins/auras/sprinkle.ts
+    0.000 ->   0.055   +0.055  skins/auras/still-part.ts
+    0.354 ->   0.308   -0.046  animation/rig.ts
+    0.209 ->   0.242   +0.034  graphics-list/draw-commands.ts
+    0.000 ->   0.033   +0.033  skins/auras/pixel-heart.ts
+    0.000 ->   0.031   +0.031  skins/auras/lantern.ts
+    0.122 ->   0.094   -0.028  hud-dom.ts
+    0.549 ->   0.522   -0.027  battle/arena-scene.ts
+    0.087 ->   0.067   -0.020  skill-audio/skill-tracker.ts
+    0.066 ->   0.048   -0.019  graphics-render.ts
+    0.082 ->   0.065   -0.017  touch-controls.ts
+    0.059 ->   0.076   +0.016  zod.js
+    0.000 ->   0.016   +0.016  skins/auras/nebula.ts
+    0.047 ->   0.032   -0.014  graphics-list/ring.ts
+    0.130 ->   0.116   -0.014  packages/shared/src/index.ts
+    0.014 ->   0.000   -0.014  skins/tier-fx.ts
+    0.009 ->   0.022   +0.014  skins/fx-ground.ts
+    0.045 ->   0.032   -0.014  ultimate-fx/breaking-wave.ts
+    0.064 ->   0.051   -0.013  networking/interpolation.ts
+    0.067 ->   0.055   -0.012  skins/ground-arc.ts
+    0.142 ->   0.130   -0.012  fx-engine.ts
+    0.148 ->   0.136   -0.011  net/snapshot-intake.ts
+    0.028 ->   0.017   -0.011  skins/collection-fx.ts
+    0.018 ->   0.028   +0.010  skill-fx/lumoth/glint.ts
+    0.103 ->   0.113   +0.010  pwa.ts
+    0.116 ->   0.106   -0.010  audio.ts
+    0.064 ->   0.054   -0.010  render-budget.ts
+    0.022 ->   0.031   +0.010  skill-audio/bed-voices.ts
+    0.033 ->   0.024   -0.009  fx-kits.ts
+    0.046 ->   0.037   -0.009  graphics-list/paths.ts
+    0.037 ->   0.046   +0.009  battle-numbers.ts
+    0.045 ->   0.036   -0.008  skill-audio/skill-audio.ts
+    0.032 ->   0.023   -0.008  ultimate-fx/flames.ts
+    0.058 ->   0.050   -0.008  graphics-list/path-points.ts
+    0.067 ->   0.059   -0.008  skill-fx/cindrake/cinder-snap.ts
+    0.071 ->   0.064   -0.007  skill-effects.ts
+    0.039 ->   0.032   -0.007  graphics-list/arc-segments.ts
+    0.006 ->   0.013   +0.007  battle/stealth.ts
+    0.038 ->   0.031   -0.007  skins/epic-signature-fx.ts
+    0.015 ->   0.008   -0.007  animation/fighter-loading.ts
+    0.025 ->   0.031   +0.007  animation/presence-fade.ts
+    0.051 ->   0.044   -0.007  ultimate-fx/radiant-flare.ts
+    0.010 ->   0.016   +0.007  networking/timeline-lead.ts
+    0.006 ->   0.000   -0.006  http://localhost:4191/rooms.ts
+    0.006 ->   0.000   -0.006  http://localhost:4191/gpu-check-fake.ts
+    0.000 ->   0.006   +0.006  http://localhost:4192/gpu-check-fake.ts
+    0.021 ->   0.015   -0.006  app/dom.ts
+    0.018 ->   0.012   -0.006  skill-fx/voltkit/bolt.ts
+    0.000 ->   0.006   +0.006  battle/fighter-shadow-layer.ts
+    0.036 ->   0.030   -0.006  graphics-quality.ts
+    0.026 ->   0.020   -0.006  fx-bits/water.ts
+    0.008 ->   0.013   +0.006  game-feel.ts
+    0.000 ->   0.006   +0.006  http://localhost:4192/rooms.ts
+    0.017 ->   0.022   +0.006  skill-fx/tidefin/tide-double.ts
+    0.030 ->   0.024   -0.006  ultimate-fx/moth-wings.ts
+    0.013 ->   0.008   -0.005  graphics-list/convex-path.ts
+    0.023 ->   0.018   -0.005  skins/skin-art.ts
+BY FUNCTION (its own)
+    0.005 ->   0.062   +0.057  fillTriangle graphics-list/vertices.ts
+    0.000 ->   0.055   +0.055  (anonymous) skins/auras/still-part.ts
+    0.000 ->   0.054   +0.054  (anonymous) skins/auras/aura-kit.ts
+    0.112 ->   0.159   +0.046  (garbage collector)
+    0.211 ->   0.173   -0.039  bufferSubData 
+    0.222 ->   0.188   -0.033  update phaser.js
+    0.000 ->   0.033   +0.033  cut skins/auras/aura-kit.ts
+    0.198 ->   0.228   +0.030  (anonymous) graphics-list/draw-commands.ts
+    0.205 ->   0.176   -0.029  getBoundingClientRect 
+    0.017 ->   0.046   +0.029  triangle graphics-list/vertices.ts
+    0.180 ->   0.156   -0.024  render animation/rig.ts
+    0.058 ->   0.034   -0.024  update touch-controls.ts
+    0.000 ->   0.023   +0.023  strip skins/auras/aura-kit.ts
+    0.002 ->   0.025   +0.022  fillTriangle phaser.js
+    0.066 ->   0.044   -0.021  layer animation/rig.ts
+    0.015 ->   0.033   +0.019  fill graphics-list/band-shape.ts
+    0.000 ->   0.018   +0.018  block skins/auras/pixel-heart.ts
+    0.000 ->   0.018   +0.018  drawSprinkle skins/auras/sprinkle.ts
+    0.201 ->   0.183   -0.017  quad graphics-list/vertices.ts
+    0.046 ->   0.030   -0.016  (anonymous) graphics-render.ts
+    0.054 ->   0.070   +0.016  render phaser.js
+    0.006 ->   0.022   +0.015  strokeGroundRing skins/fx-ground.ts
+    0.076 ->   0.062   -0.015  bindTexture 
+    0.000 ->   0.014   +0.014  half skins/auras/aura-kit.ts
+    0.169 ->   0.155   -0.014  scene.sys.sceneUpdate 
+    0.067 ->   0.055   -0.012  groundHalfRing skins/ground-arc.ts
+    0.096 ->   0.107   +0.012  querySelector 
+    0.011 ->   0.000   -0.011  auraFlourish skins/tier-fx.ts
+    0.072 ->   0.061   -0.011  (anonymous) phaser.js
+    0.045 ->   0.034   -0.011  getPropertyValue 
+    0.107 ->   0.096   -0.010  writeConvex graphics-list/vertices.ts
+    0.112 ->   0.102   -0.010  batchSprite phaser.js
+    0.018 ->   0.028   +0.010  written graphics-list/vertices.ts
+    0.025 ->   0.015   -0.010  observe skill-audio/skill-tracker.ts
+    0.014 ->   0.024   +0.010  toggle 
+    0.099 ->   0.089   -0.010  sortByDepth phaser.js
+    0.036 ->   0.027   -0.010  setHudText hud-dom.ts
+    0.000 ->   0.010   +0.010  lantern skins/auras/lantern.ts
+    0.000 ->   0.010   +0.010  skin skins/auras/sprinkle.ts
+    0.000 ->   0.010   +0.010  drawNebula skins/auras/nebula.ts
+    0.046 ->   0.036   -0.009  add graphics-list/band-shape.ts
+    0.026 ->   0.017   -0.009  strokeRing graphics-list/ring.ts
+    0.044 ->   0.053   +0.009  room graphics-list/vertices.ts
+    0.009 ->   0.000   -0.009  ring skins/collection-fx.ts
+    0.015 ->   0.006   -0.009  breakingWave ultimate-fx/breaking-wave.ts
+    0.013 ->   0.005   -0.009  neededLooks animation/fighter-loading.ts
+    0.037 ->   0.046   +0.009  battleNumber battle-numbers.ts
+    0.006 ->   0.015   +0.009  drawUltReady animation/rig.ts
+    0.013 ->   0.005   -0.008  setPosition phaser.js
+    0.032 ->   0.040   +0.008  earcutLinked phaser.js
+    0.000 ->   0.008   +0.008  (anonymous) skins/auras/lantern.ts
+    0.131 ->   0.123   -0.008  (anonymous) net/snapshot-intake.ts
+    0.014 ->   0.006   -0.008  onUpdate fx-kits.ts
+    0.017 ->   0.025   +0.008  inst._zod.parse zod.js
+    0.000 ->   0.008   +0.008  drawLantern skins/auras/lantern.ts
+    0.019 ->   0.011   -0.008  flame ultimate-fx/flames.ts
+    0.000 ->   0.008   +0.008  along skins/auras/sprinkle.ts
+    0.008 ->   0.000   -0.008  (anonymous) skins/collection-fx.ts
+    0.000 ->   0.008   +0.008  spot skins/auras/aura-kit.ts
+    0.044 ->   0.036   -0.008  drawEffects animation/rig.ts
+low auralynx cpu frames [264, 270, 265] [255, 244, 246]
+BY PART
+   37.777 ->  40.015   +2.237  (program)
+    3.578 ->   4.267   +0.689  frame: the rest
+    1.878 ->   2.151   +0.272  frame: writing to the GPU
+    1.143 ->   1.336   +0.193  outside the frame
+    1.202 ->   1.286   +0.084  frame: effects' code, old and new
+    0.240 ->   0.240   -0.000  (idle)
+    0.123 ->   0.110   -0.013  garbage collector
+BY MOVE
+    0.115 ->   0.129   +0.014  ultimate-fx/whiteout.ts
+    0.079 ->   0.088   +0.009  ultimate-fx/held.ts
+    0.231 ->   0.239   +0.008  ultimate-fx/riptide-wave.ts
+    0.041 ->   0.049   +0.008  skill-fx/tidefin/tide-needle.ts
+    0.065 ->   0.072   +0.008  skill-fx/mystowl/mind-dart.ts
+    0.031 ->   0.037   +0.006  skill-fx/tidefin/splat.ts
+    0.052 ->   0.047   -0.005  skill-fx/glacelle/rime-shard.ts
+    0.069 ->   0.065   -0.004  ultimate-fx/crystal-cage.ts
+    0.050 ->   0.054   +0.004  skill-fx/auralynx/prism-jab.ts
+    0.007 ->   0.012   +0.004  skill-fx/glacelle/frost-bloom.ts
+    0.022 ->   0.024   +0.003  skill-fx/tidefin/river-dash.ts
+    0.006 ->   0.009   +0.003  skill-fx/glacelle/black-ice.ts
+    0.003 ->   0.005   +0.002  ultimate-fx/drawn-memory.ts
+    0.014 ->   0.012   -0.002  skill-fx/glacelle/frost-breath.ts
+    0.058 ->   0.056   -0.002  ultimate-fx/mind-maze.ts
+    0.008 ->   0.009   +0.002  skill-fx/mystowl/hush.ts
+    0.009 ->   0.010   +0.001  skill-fx/auralynx/shatter-paw.ts
+    0.001 ->   0.002   +0.000  skill-fx/tidefin/gill-siphon.ts
+    0.000 ->   0.000   +0.000  ultimate-fx/solids.ts
+    0.001 ->   0.000   -0.000  skill-fx/glacelle/rimed.ts
+    0.000 ->   0.000   -0.000  skill-fx/mystowl/owlet.ts
+    0.036 ->   0.036   -0.000  skill-fx/index.ts
+    0.003 ->   0.003   +0.000  skill-fx/tidefin/tide-double.ts
+    0.005 ->   0.005   -0.000  skill-fx/mystowl/third-eye-ray.ts
+    0.000 ->   0.000   +0.000  ultimate-fx/breaking-wave.ts
+BY FILE (its own)
+    1.847 ->   2.051   +0.204  phaser.js
+    0.000 ->   0.149   +0.149  skins/auras/aura-kit.ts
+    0.480 ->   0.616   +0.136  graphics-list/vertices.ts
+    0.000 ->   0.066   +0.066  skins/auras/sprinkle.ts
+    0.000 ->   0.056   +0.056  skins/auras/still-part.ts
+    0.241 ->   0.282   +0.041  viewport-size.ts
+    0.328 ->   0.365   +0.038  animation/rig.ts
+    0.192 ->   0.228   +0.036  graphics-list/draw-commands.ts
+    0.000 ->   0.033   +0.033  skins/auras/lantern.ts
+    0.076 ->   0.109   +0.032  player-nameplate.ts
+    0.000 ->   0.029   +0.029  skins/auras/pixel-heart.ts
+    0.000 ->   0.026   +0.026  skins/auras/nebula.ts
+    0.033 ->   0.012   -0.021  skins/collection-fx.ts
+    0.020 ->   0.000   -0.020  skins/tier-fx.ts
+    0.026 ->   0.043   +0.017  graphics-list/band-shape.ts
+    0.073 ->   0.088   +0.014  audio.ts
+    0.048 ->   0.062   +0.014  skill-audio/skill-tracker.ts
+    0.045 ->   0.057   +0.012  graphics-list/path-points.ts
+    0.051 ->   0.063   +0.012  ultimate-fx/solids.ts
+    0.055 ->   0.066   +0.012  skins/ground-arc.ts
+    0.111 ->   0.122   +0.011  fx-engine.ts
+    0.012 ->   0.023   +0.011  battle/scene-draw.ts
+    0.107 ->   0.118   +0.011  hud-dom.ts
+    0.000 ->   0.011   +0.011  http://localhost:4192/rooms.ts
+    0.073 ->   0.062   -0.011  graphics-render.ts
+    0.106 ->   0.117   +0.010  graphics-list/stills.ts
+    0.059 ->   0.069   +0.010  zod.js
+    0.013 ->   0.023   +0.010  battle/ult-callout.ts
+    0.005 ->   0.014   +0.010  app/app-state.ts
+    0.062 ->   0.071   +0.009  touch-controls.ts
+    0.029 ->   0.020   -0.008  animation/presence-fade.ts
+    0.028 ->   0.036   +0.008  battle-curves.ts
+    0.034 ->   0.026   -0.008  graphics-quality.ts
+    0.085 ->   0.078   -0.007  graphics-list/paths.ts
+    0.020 ->   0.028   +0.007  skill-fx/tidefin/splat.ts
+    0.010 ->   0.018   +0.007  skill-fx/tidefin/gill-siphon.ts
+    0.092 ->   0.100   +0.007  pwa.ts
+    0.064 ->   0.071   +0.007  battle/battle-hud.ts
+    0.051 ->   0.058   +0.007  skins/epic-signature-fx.ts
+    0.044 ->   0.051   +0.007  ultimate-fx/riptide-wave.ts
+    0.003 ->   0.010   +0.007  battle/stealth.ts
+    0.014 ->   0.008   -0.007  ultimate-fx/wet-sheet.ts
+    0.004 ->   0.011   +0.006  animation/pack-config.ts
+    0.000 ->   0.006   +0.006  battle/fighter-shadow-layer.ts
+    0.026 ->   0.032   +0.006  networking/expected-push.ts
+    0.006 ->   0.000   -0.006  http://localhost:4191/rooms.ts
+    0.040 ->   0.046   +0.006  skill-effects.ts
+    0.493 ->   0.499   +0.006  battle/arena-scene.ts
+    0.030 ->   0.024   -0.006  ultimate-fx/wave-slices.ts
+    0.012 ->   0.018   +0.006  ultimate-fx/held.ts
+    0.022 ->   0.027   +0.005  graphics-list/arc-segments.ts
+    0.018 ->   0.023   +0.005  battle/scene-events.ts
+    0.002 ->   0.007   +0.005  court-surface-fx.ts
+    0.046 ->   0.041   -0.005  render-budget.ts
+    0.008 ->   0.013   +0.005  skill-fx/glacelle/frost-bloom.ts
+    0.001 ->   0.006   +0.005  battle/spectator.ts
+    0.017 ->   0.022   +0.005  battle-numbers.ts
+    0.000 ->   0.005   +0.005  http://localhost:4192/stubs.ts
+    0.000 ->   0.005   +0.005  animation/still-moment.ts
+    0.123 ->   0.128   +0.005  packages/shared/src/index.ts
+BY FUNCTION (its own)
+    0.264 ->   0.342   +0.078  room graphics-list/vertices.ts
+    0.000 ->   0.056   +0.056  (anonymous) skins/auras/still-part.ts
+    0.000 ->   0.052   +0.052  (anonymous) skins/auras/aura-kit.ts
+    0.144 ->   0.188   +0.044  bufferSubData 
+    0.240 ->   0.280   +0.040  read viewport-size.ts
+    0.130 ->   0.169   +0.040  scene.sys.sceneUpdate 
+    0.183 ->   0.216   +0.033  (anonymous) graphics-list/draw-commands.ts
+    0.000 ->   0.031   +0.031  cut skins/auras/aura-kit.ts
+    0.000 ->   0.028   +0.028  writeConvex graphics-list/vertices.ts
+    0.031 ->   0.055   +0.024  updateNameplateHealth player-nameplate.ts
+    0.000 ->   0.023   +0.023  strip skins/auras/aura-kit.ts
+    0.168 ->   0.190   +0.022  render animation/rig.ts
+    0.020 ->   0.000   -0.020  auraFlourish skins/tier-fx.ts
+    0.129 ->   0.148   +0.019  getBoundingClientRect 
+    0.002 ->   0.019   +0.018  fillTriangle phaser.js
+    0.084 ->   0.102   +0.017  strokePath graphics-list/vertices.ts
+    0.027 ->   0.044   +0.017  quad graphics-list/vertices.ts
+    0.012 ->   0.029   +0.016  fill graphics-list/band-shape.ts
+    0.000 ->   0.016   +0.016  lantern skins/auras/lantern.ts
+    0.000 ->   0.015   +0.015  drawSprinkle skins/auras/sprinkle.ts
+    0.000 ->   0.015   +0.015  drawNebula skins/auras/nebula.ts
+    0.070 ->   0.086   +0.015  batchSprite phaser.js
+    0.000 ->   0.015   +0.015  block skins/auras/pixel-heart.ts
+    0.015 ->   0.000   -0.015  (anonymous) skins/collection-fx.ts
+    0.080 ->   0.095   +0.015  querySelector 
+    0.039 ->   0.054   +0.014  add graphics-list/path-points.ts
+    0.000 ->   0.014   +0.014  sprinkle skins/auras/sprinkle.ts
+    0.123 ->   0.110   -0.013  (garbage collector)
+    0.000 ->   0.013   +0.013  half skins/auras/aura-kit.ts
+    0.062 ->   0.074   +0.012  bindTexture 
+    0.021 ->   0.009   -0.012  gl.bindTexture 
+    0.055 ->   0.066   +0.012  groundHalfRing skins/ground-arc.ts
+    0.039 ->   0.050   +0.011  step phaser.js
+    0.000 ->   0.011   +0.011  galaxy skins/auras/nebula.ts
+    0.024 ->   0.014   -0.010  step animation/presence-fade.ts
+    0.038 ->   0.048   +0.010  drawEffects animation/rig.ts
+    0.001 ->   0.011   +0.010  (anonymous) battle/scene-draw.ts
+    0.043 ->   0.053   +0.010  sortByDepth phaser.js
+    0.000 ->   0.010   +0.010  end skins/auras/sprinkle.ts
+    0.008 ->   0.018   +0.009  contains 
+    0.000 ->   0.009   +0.009  drawLantern skins/auras/lantern.ts
+    0.049 ->   0.058   +0.009  (anonymous) packages/shared/src/index.ts
+    0.010 ->   0.019   +0.009  leaf ultimate-fx/solids.ts
+    0.111 ->   0.119   +0.009  (anonymous) net/snapshot-intake.ts
+    0.023 ->   0.032   +0.009  updateNameplate player-nameplate.ts
+    0.050 ->   0.042   -0.009  roundTable graphics-list/paths.ts
+    0.000 ->   0.009   +0.009  spot skins/auras/aura-kit.ts
+    0.000 ->   0.008   +0.008  (anonymous) skins/auras/sprinkle.ts
+    0.000 ->   0.008   +0.008  send http://localhost:4192/rooms.ts
+    0.006 ->   0.014   +0.008  meshOf graphics-list/stills.ts
+    0.022 ->   0.030   +0.008  withoutPush networking/expected-push.ts
+    0.046 ->   0.054   +0.008  render phaser.js
+    0.008 ->   0.000   -0.008  ring skins/collection-fx.ts
+    0.017 ->   0.010   -0.007  drawArrays 
+    0.009 ->   0.016   +0.007  effect battle/scene-events.ts
+    0.016 ->   0.023   +0.007  (anonymous) skill-effects.ts
+    0.015 ->   0.022   +0.007  texImage2D 
+    0.000 ->   0.007   +0.007  edge skins/auras/sprinkle.ts
+    0.044 ->   0.051   +0.007  emit phaser.js
+    0.024 ->   0.017   -0.007  graphicsSetting graphics-quality.ts
