@@ -18,6 +18,8 @@ import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
  */
 export interface ItemWords {
   id: string;
+  /** The Wardrobe's slot it goes in. */
+  slot?: string;
   name: string;
   /** Where it belongs: its fighter, or its collection. */
   source: string;
@@ -31,12 +33,14 @@ export function itemWords(lang: Locale): ItemWords[] {
   return [
     ...CHAMPION_SKINS.map((s) => ({
       id: s.id,
+      slot: "champion",
       name: skinName(s),
       source: t("fighters.item.skinOf", { name: CHARACTERS[s.champion].name }),
       text: skinText(s),
     })),
     ...LOOK_ITEMS.map((i) => ({
       id: i.id,
+      slot: i.slot,
       name: lookName(i),
       source: t("fighters.item.forEveryone", {
         collection: collectionName(i.collection),
@@ -114,9 +118,10 @@ export const FOOT: WordPlace = {
 
 /**
  * Lays out a place of the open Shop or Wardrobe once more for each item, with
- * that item's words, and reads what goes wrong: words cut short, a name past
- * its card, two rows of a name touching, or a name's marks touching what
- * stands above it (the letters' real height, from the font). All the copies
+ * that item's words, and reads what goes wrong: words cut short, a word split
+ * over two rows, a name past its card, two rows of a name touching, or a
+ * name's marks touching what stands above it (the letters' real height, from
+ * the font). All the copies
  * are laid out at once: one at a time took a layout of the whole Shop for
  * each, too slow on CI.
  */
@@ -186,6 +191,23 @@ export const wordProblems = (
             if (cut(e)) problems.push(`${id}: "${e.textContent}" cut`);
       }
 
+      // A word goes on one row. (Chinese, Japanese and Korean may break
+      // between any two letters.)
+      for (const { id, name } of cards) {
+        const text = name.firstChild as Text,
+          range = document.createRange();
+        for (const { 0: word, index } of text.data.matchAll(
+          /[\p{Script=Latin}\p{M}'’]+/gu,
+        )) {
+          range.setStart(text, index);
+          range.setEnd(text, index + word.length);
+          const rows = [...range.getClientRects()].map((r) =>
+            Math.round(r.top),
+          );
+          if (new Set(rows).size > 1) problems.push(`${id}: "${word}" split`);
+        }
+      }
+
       // An empty inline-block's foot stands on the first row's baseline; the
       // word joiner keeps the first word beside it. Only after the cuts are
       // read: it can move where a cut name breaks.
@@ -249,6 +271,47 @@ export const wordProblems = (
     },
     { place, words },
   );
+
+/**
+ * The Wardrobe's slots holding, all at once, the item of theirs with the
+ * widest word: how many rows they take, and which leave their row's box.
+ */
+export const fullestOutfit = (page: Page, words: ItemWords[]) =>
+  page.evaluate((words) => {
+    const row = document.querySelector<HTMLElement>(
+        ".ui-panel-host:not([data-ui-parked]) > .fit-room:not([data-ui-leaving]) .fit-slots",
+      )!,
+      slots = [...row.querySelectorAll<HTMLElement>(".fit-slot")],
+      before = slots.map((slot) => slot.querySelector("b")!.textContent);
+    for (const slot of slots) {
+      const name = slot.querySelector("b")!,
+        ruler = document.createElement("b");
+      ruler.style.cssText =
+        "position:absolute;width:min-content;max-width:none";
+      slot.append(ruler);
+      let widest = 0;
+      for (const w of words.filter((w) => w.slot === slot.dataset.fitSlot)) {
+        ruler.textContent = w.name;
+        const { width } = ruler.getBoundingClientRect();
+        if (width <= widest) continue;
+        widest = width;
+        name.textContent = w.name;
+      }
+      ruler.remove();
+    }
+    const boxes = slots.map((slot) => slot.getBoundingClientRect()),
+      { right } = row.getBoundingClientRect(),
+      result = {
+        rows: new Set(boxes.map(({ top }) => Math.round(top))).size,
+        outside: slots
+          .filter((_, i) => boxes[i].right > right + 1)
+          .map((slot) => slot.textContent),
+      };
+    slots.forEach(
+      (slot, i) => (slot.querySelector("b")!.textContent = before[i]),
+    );
+    return result;
+  }, words);
 
 /**
  * Small print that may be whole or hidden, never cut: which of these lines

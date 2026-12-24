@@ -428,9 +428,23 @@
   }
   /* Their box's own width: a long word (Japanese) breaks in it, not past
      its edge. */
-  :root[data-ui="poster"] :is(.fit-stage-info, .fit-slot) {
+  :root[data-ui="poster"] .fit-stage-info {
     grid-template-columns: minmax(0, 1fr);
     overflow-wrap: anywhere;
+  }
+  /* The five slots share their row by need: the one with a long word
+     ("CHRYSANTHEMUM") is as wide as that word. (Korean's "anywhere",
+     fonts.css, would let a slot be one letter wide; "break-word" drops a last
+     letter for a hundredth of a pixel.) */
+  :root[data-ui="poster"] .fit-room .fit-slots {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  :root[data-ui="poster"] .fit-slot {
+    flex: 1 1 60px;
+    min-width: min-content;
+    grid-template-columns: minmax(min-content, 1fr);
+    overflow-wrap: normal;
   }
   :root[data-ui="poster"] .fit-grid .ui-tile-sub {
     overflow: visible;
@@ -572,6 +586,25 @@
   :root[data-ui="poster"] .fit-grid[style*="--cols:5"],
   :root[data-ui="poster"] .fit-grid[style*="--cols:4"] {
     --cols: 3 !important;
+  }
+  /* Five long Japanese phrases don't fit the slots' one row: here they may
+     break between letters. */
+  :root[data-ui="poster"]:lang(ja) .fit-slot b {
+    word-break: normal;
+    line-break: strict;
+  }
+}
+/* On the smallest, a tile's longest word fits its 109 px at 15 px, not 17,
+   and the longest word in each slot at once still fits their one row. */
+@media (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"] .fit-room .fit-slots {
+    gap: 4px;
+  }
+  :root[data-ui="poster"] .fit-slot {
+    padding-inline: 2px;
+  }
+  :root[data-ui="poster"] .fit-room .fit-grid .ui-tile > .ui-tile-name {
+    font-size: calc(15px * var(--text-scale, 1));
   }
 }
 

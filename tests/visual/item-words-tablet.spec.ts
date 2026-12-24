@@ -4,6 +4,7 @@ import { openLobby, openWardrobe, settle, snap } from "./helpers";
 import {
   fighterWords,
   FOOT,
+  fullestOutfit,
   itemWords,
   type ItemWords,
   SLOT,
@@ -181,6 +182,19 @@ for (const { id: lang } of LOCALES)
           };
         },
       );
+
+      // The longest word in every slot at once: still one row.
+      for (const size of SIZES) {
+        await page.setViewportSize(size);
+        await settle(page);
+        expect
+          .soft(
+            await fullestOutfit(page, words),
+            `five long names, ${size.width}x${size.height}`,
+          )
+          .toEqual({ rows: 1, outside: [] });
+      }
+      await page.setViewportSize(SIZES[0]);
 
       await page.click('.lobby-rail [data-lobby-action="shop"]');
       const shop = page.locator(".fit-room[data-fit-mode='shop']");
