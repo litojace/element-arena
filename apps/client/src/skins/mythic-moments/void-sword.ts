@@ -446,7 +446,7 @@ const DROP = 0.13,
 export const VOID_SWORD: MythicScene<VoidTone> = {
   length: LENGTH,
   still: 1.05,
-  draw(under, x, y, sc, t, flat, plain, tone) {
+  draw(under, _front, x, y, sc, t, flat, plain, tone) {
     const s = stageAt(x, y, sc),
       a = 1 - smoothstep(1.6, LENGTH, t),
       g = faded(under, a),

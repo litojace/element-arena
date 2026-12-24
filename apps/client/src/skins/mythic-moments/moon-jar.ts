@@ -2,6 +2,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { easeOut, hash, mix, span } from "../fx-timing";
 import { faded } from "../signature/pens";
 import {
+  contactShadow,
   softPool,
   stageAt,
   type G,
@@ -22,58 +23,71 @@ import type { MythicScene } from "./scene";
 /** The jar, tall enough for every champion: a round belly, a short neck and
  *  a lip. `halfAt`: its half width at height `v`. */
 const TALL = 102,
-  BELLY = 88;
+  BELLY = 88,
+  WIDE = 52;
 const halfAt = (v: number) =>
   v < BELLY
-    ? 45 * Math.sqrt(1 - ((v - 44) / 49) ** 2)
+    ? WIDE * Math.sqrt(1 - ((v - 45) / 49) ** 2)
     : 19 + 4 * smoothstep(BELLY + 4, TALL, v);
-/** Heights of the breaks. */
-const LEVELS = [0, 20, 42, 65, BELLY, TALL];
-const ROWS = LEVELS.length - 1,
-  COLS = 4;
-/** How much shade lies on each column: the light comes from the left. */
-const SHADE = [0, 0.15, 0.4, 0.95];
 
-/** A corner of the breaks, `x` -1 to 1 round it, `y` up it. */
-const corner = (r: number, c: number): Pt => ({
-  x: (c / COLS) * 2 - 1 + (c % COLS ? 0.3 * (hash(r * 9 + c) - 0.5) : 0),
-  y: LEVELS[r] + (r % ROWS && r < 4 ? 10 * (hash(r * 4 + c + 3) - 0.5) : 0),
+/** Where it is broken: each row's height at its foot, and its upright breaks
+ *  round the jar, -1 to 1. No break runs on into the next row. */
+const ROWS = [
+  { v: 0, cuts: [-0.2, 0.45] },
+  { v: 21, cuts: [-0.55, 0.12, 0.7] },
+  { v: 45, cuts: [-0.25, 0.4] },
+  { v: 68, cuts: [-0.5, 0.05, 0.62] },
+  { v: BELLY, cuts: [0.2] },
+  { v: TALL, cuts: [] },
+];
+/** How far row `r`'s lower break strays at `u` round the jar. */
+const stray = (r: number, u: number) =>
+  r > 0 && r < 4
+    ? 6 * Math.sin(u * 4.1 + r * 2.3) + 3 * Math.sin(u * 9 + r)
+    : 0;
+const seat = (u: number, v: number): Pt => ({
+  x: Math.sin((u * Math.PI) / 2) * halfAt(v),
+  y: -v,
 });
-/** A break between two corners, bent round the jar's belly. */
-const along = (a: Pt, b: Pt): Pt[] =>
-  [0, 0.25, 0.5, 0.75, 1].map((k) => {
-    const v = mix(a.y, b.y, k);
-    return { x: Math.sin((mix(a.x, b.x, k) * Math.PI) / 2) * halfAt(v), y: -v };
+/** The break below row `r`, from `a` to `b` round the jar. */
+const level = (r: number, a: number, b: number): Pt[] =>
+  Array.from({ length: 7 }, (_, i) => {
+    const u = mix(a, b, i / 6);
+    return seat(u, ROWS[r].v + stray(r, u));
   });
-const PIECES = Array.from({ length: ROWS * COLS }, (_, n) => {
-  const r = Math.floor(n / COLS),
-    c = n % COLS,
-    [a, b, d, e] = [
-      corner(r, c),
-      corner(r, c + 1),
-      corner(r + 1, c + 1),
-      corner(r + 1, c),
-    ];
-  return shardOf(
-    [
-      ...along(a, b),
-      ...along(b, d).slice(1),
-      ...along(d, e).slice(1),
-      ...along(e, a).slice(1, -1),
-    ],
-    SHADE[c],
+/** An upright break of row `r` at `u`, leaning a little. */
+const upright = (r: number, u: number): Pt[] => {
+  const lean = Math.abs(u) < 1 ? 0.14 * (hash(r * 5 + u) - 0.5) : 0,
+    foot = ROWS[r].v + stray(r, u),
+    head = ROWS[r + 1].v + stray(r + 1, u);
+  return [0, 0.25, 0.5, 0.75, 1].map((k) =>
+    seat(u + lean * Math.sin(Math.PI * k), mix(foot, head, k)),
   );
+};
+const PIECES = ROWS.slice(0, -1).flatMap(({ cuts }, r) => {
+  const ends = [-1, ...cuts, 1];
+  return cuts.concat(1).map((b, c) => {
+    const a = ends[c];
+    return shardOf(
+      [
+        ...level(r, a, b),
+        ...upright(r, b).slice(1, -1),
+        ...level(r + 1, b, a),
+        ...upright(r, a).slice(1, -1).reverse(),
+      ],
+      // The light comes from the left.
+      0.95 * smoothstep(-0.7, 0.9, (a + b) / 2),
+    );
+  });
 });
 const SEAMS = [
-  ...[1, 2, 3, 4].map((r) =>
-    [0, 1, 2, 3].flatMap((c) => along(corner(r, c), corner(r, c + 1))),
-  ),
-  ...[1, 2, 3].flatMap((c) =>
-    [0, 1, 2, 3, 4].map((r) => along(corner(r, c), corner(r + 1, c))),
-  ),
+  ...[1, 2, 3, 4].map((r) => [...level(r, -1, 0), ...level(r, 0, 1).slice(1)]),
+  ...ROWS.slice(0, -1).flatMap(({ cuts }, r) => cuts.map((u) => upright(r, u))),
 ];
 
-const LENGTH = 1.5;
+const FOOT = level(0, -1, 1);
+
+const LENGTH = 1.6;
 /** Its last piece is in at `SHUT` and it breaks open at `OPENS`: the champion
  *  is out of sight for less than 0.4 s. */
 const SHUT = 0.46,
@@ -90,12 +104,12 @@ function pieces(g: G, s: Stage, t: number, plain: boolean) {
     if (k <= 0) continue;
     // Out to the sides, the middle ones furthest, so the face is clear at
     // once and none reaches the next fighter.
-    const away = 42 - 0.7 * Math.abs(p.mid.x) + 12 * hash(i),
+    const away = 41 - 0.7 * Math.abs(p.mid.x) + 10 * hash(i),
       off =
         t < OPENS
           ? {
-              x: (way * (54 + 14 * hash(i + 2)) - p.mid.x) * out,
-              y: (-6 - 8 * hash(i + 4) - p.mid.y) * out,
+              x: (way * (52 + 12 * hash(i + 2)) - p.mid.x) * out,
+              y: (-16 - 8 * hash(i + 4) - p.mid.y) * out,
             }
           : {
               x: way * apart * away,
@@ -115,8 +129,10 @@ function pieces(g: G, s: Stage, t: number, plain: boolean) {
     );
   }
 }
-/** Its open mouth: a gilded lip, and the light inside. */
-function mouth(g: G, s: Stage, tone: GoldTone) {
+/** Its open mouth, a gilded lip with the light inside, and its gilt foot. */
+function lipAndFoot(g: G, s: Stage, tone: GoldTone) {
+  g.lineStyle(5 * s.u, PORCELAIN.giltDark).strokePoints(FOOT.map(s.at));
+  g.lineStyle(3 * s.u, PORCELAIN.gilt).strokePoints(FOOT.map(s.at));
   const c = s.at({ x: 0, y: -TALL }),
     oval = (color: number, w: number, h: number, dy = 0, a = 1) =>
       g
@@ -143,14 +159,14 @@ function bands(g: G, s: Stage, a: number, tone: GoldTone) {
 
 /**
  * Goldmend's entrance: the pieces of a moon jar rise off the floor at both
- * sides and close round the champion, gold mends them, and it breaks open again on them. It stands inside the
- * champion's own ring, and is the one moment drawn over its own fighter.
+ * sides and close round the champion, gold mends them, and it breaks open on
+ * them. It stands inside the champion's own ring, and is the one moment drawn
+ * over its own fighter.
  */
 export const MOON_JAR: MythicScene<GoldTone> = {
   length: LENGTH,
   still: 0.95,
-  front: true,
-  draw(g, x, y, sc, t, flat, plain, tone) {
+  draw(under, front, x, y, sc, t, flat, plain, tone) {
     const s = stageAt(x, y, sc),
       glow = Math.sin(Math.PI * span(t, 0.36, 0.86)),
       // Its gold and paint go as the pieces part.
@@ -158,18 +174,24 @@ export const MOON_JAR: MythicScene<GoldTone> = {
         smoothstep(0.36, 0.5, t) *
         (1 - smoothstep(OPENS - 0.02, OPENS + 0.05, t));
     softPool(
-      g,
+      under,
       s,
       { x: 0, y: 2, w: 100, flat },
       tone.light,
       0.3 * glow,
       plain ? 3 : 6,
     );
-    pieces(g, s, t, plain);
+    contactShadow(
+      under,
+      s,
+      { x: 0, y: 1, w: 52 },
+      0.9 * span(t, 0.25, SHUT) * (1 - smoothstep(OPENS, OPENS + 0.2, t)),
+    );
+    pieces(front, s, t, plain);
     if (whole <= 0) return;
-    const gold = faded(g, whole);
-    mouth(gold, s, tone);
-    goldSeams(gold, s, SEAMS, easeOut(span(t, 0.36, 0.62)), glow, tone);
+    const gold = faded(front, whole);
+    lipAndFoot(gold, s, tone);
+    goldSeams(gold, s, SEAMS, easeOut(span(t, 0.36, 0.62)), glow, tone, 0.72);
     if (!plain) bands(gold, s, span(t, 0.45, 0.6), tone);
   },
 };

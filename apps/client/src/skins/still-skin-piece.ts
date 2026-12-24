@@ -41,7 +41,7 @@ export function stillSkinPiece(
     return kept(`skin-${slot}:${skin}`, () => ({
       lift: 0,
       draw: (under, front, { flat = WORLD_ART.groundY, plain = false }) =>
-        mythic.draw(mythic.front ? front : under, mythic.still, flat, plain),
+        mythic.draw(under, front, mythic.still, flat, plain),
     }));
   if (slot === "victory") {
     const id = skinVictory(skin);

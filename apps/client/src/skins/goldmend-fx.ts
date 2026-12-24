@@ -3,7 +3,6 @@ import type { CharacterId } from "@arena/shared";
 import { BLADE_LENGTH, crescentBlade } from "./crescent-blade";
 import { fxGroundY, groundFlat, groundRing } from "./fx-ground";
 import {
-  ELEMENT_LIGHT,
   GLAZE,
   GOLDMEND_LOOK,
   STRIKE_OF,
@@ -13,6 +12,7 @@ import { ringSize, type RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
 import { span } from "./fx-timing";
+import { goldTone } from "./mythic-moments";
 import { MENDED_PLATE } from "./mythic-moments/mended-plate";
 import { MOON_JAR } from "./mythic-moments/moon-jar";
 import type { GoldTone } from "./mythic-moments/porcelain";
@@ -750,9 +750,8 @@ function ultimate(
 export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   const look = GOLDMEND_LOOK[id];
   if (!look) return;
-  const { light, hot: hotHex } = ELEMENT_LIGHT[look.element];
-  const color = hex(light),
-    hot = hex(hotHex);
+  const tone = goldTone(look),
+    { light: color, hot } = tone;
   let m = MOMENTS.get(ctx.g);
   if (!m) MOMENTS.set(ctx.g, (m = {}));
   if (ctx.greeting) m.entrance = ctx.now;
@@ -772,7 +771,7 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   // The halo behind the back: always at Stage III, unless a moment is
   // drawing it its own way this frame.
   if (stage >= 3 && !playing(e) && !playing(v)) backHalo(ctx, color, hot, 1);
-  if (playing(e)) entrance(ctx, e, { light: color, hot }, stage);
-  if (playing(v)) victory(ctx, v, { light: color, hot }, stage);
+  if (playing(e)) entrance(ctx, e, tone, stage);
+  if (playing(v)) victory(ctx, v, tone, stage);
   if (playing(u)) ultimate(ctx, u, STRIKE_OF[look.element], color, hot);
 }

@@ -88,7 +88,7 @@ const BACK = -9,
 export const VOID_GATE: MythicScene<VoidTone> = {
   length: LENGTH,
   still: 0.8,
-  draw(under, x, y, sc, t, flat, plain, tone) {
+  draw(under, _front, x, y, sc, t, flat, plain, tone) {
     const floor = stageAt(x, y, sc),
       s: Stage = {
         ...floor,

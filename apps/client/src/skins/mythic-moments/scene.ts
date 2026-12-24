@@ -12,11 +12,11 @@ export interface MythicScene<Tone> {
   length: number;
   /** The moment Reduce motion holds. */
   still: number;
-  /** Drawn over its own fighter, not behind it. */
-  front?: true;
-  /** `plain`: lighter, for Low and for a crowd. */
+  /** `under`: behind its fighter, with all that lies on the floor; `front`:
+   *  over it. `plain`: lighter, for Low and for a crowd. */
   draw(
-    g: G,
+    under: G,
+    front: G,
     x: number,
     y: number,
     sc: number,
@@ -35,7 +35,8 @@ export function playScene<Tone>(
   tone: Tone,
 ) {
   scene.draw(
-    scene.front ? ctx.g : ctx.under,
+    ctx.under,
+    ctx.g,
     ctx.x,
     // A scene stands on the floor, whatever the champion's own feet do.
     fxGroundY(ctx) - WORLD_ART.fighterFeet * ctx.sc,

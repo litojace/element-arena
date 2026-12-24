@@ -89,12 +89,12 @@ const mythic = (slot: "entrance" | "victory"): Scene[] =>
       // The moon jar closes over its own fighter: judged as one drawing.
       at: (t, plain = false) => {
         const under = recorder();
-        d.draw(asG(under), t, COURT_FLAT, plain);
+        d.draw(asG(under), asG(under), t, COURT_FLAT, plain);
         return { under, front: recorder() };
       },
       corners: (t, plain = false) => {
         const { g, corners } = cornerCounter();
-        d.draw(g as Graphics, t, COURT_FLAT, plain);
+        d.draw(g as Graphics, g as Graphics, t, COURT_FLAT, plain);
         return corners();
       },
     };

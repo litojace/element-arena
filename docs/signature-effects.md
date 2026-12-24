@@ -67,6 +67,25 @@ With Reduce motion each landing and these five victories show still and fade, as
 worn pieces do, in a fight and on the Plaza (`skins/still-skin-piece.ts`); the
 other victories don't yet: theirs come with their new drawings.
 
+## The Mythicals' own
+
+Each Mythical arrives and wins its own way, at every stage, in its champion's
+colours (`skins/mythic-moments/`; the owner's pick, 24 Dec 2026: "Duyệt cả
+bốn"):
+
+| Set         | Entrance                                                                                | Victory                                                                 |
+| ----------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Void Knight | a gate of black stone rises behind the knight, its runes light and the void turns in it | a greatsword drops out of a rift beside the knight and splits a slab    |
+| Goldmend    | the pieces of a moon jar close round the champion, gold mends them, and it breaks open  | the pieces of a great plate fly in behind the halo, and gold mends them |
+
+The sword's guard has a shape for each knight's crest. The jar is the one
+scene drawn over its own fighter: closed for less than 0.4 s, inside the
+fighter's own ring. A scene is a `MythicScene` (`scene.ts`): `length`,
+`still`, `draw` with its colours; `mythicScene(slot, art)` gives a
+skin's. `tests/unit/mythic-moments.test.ts` holds them under the name and the
+health bar, off the front of the winner's own ring, and still with Reduce
+motion.
+
 ## Checking one
 
 - `npx vitest run tests/unit/signature-effects.test.ts
