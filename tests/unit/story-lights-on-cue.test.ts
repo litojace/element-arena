@@ -4,7 +4,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Snapshot } from "../../packages/shared/src/index";
 import type { StoryLantern } from "../../packages/shared/src/story/lantern";
-import { STORY_LINES } from "../../packages/shared/src/story/lines";
+import {
+  STORY_LINE_SECONDS,
+  STORY_LINES,
+} from "../../packages/shared/src/story/lines";
 import { t } from "../../apps/client/src/i18n";
 import { keeperCue } from "../../apps/client/src/story/keeper-phase";
 import { resetStoryLines } from "../../apps/client/src/story/story-lines";

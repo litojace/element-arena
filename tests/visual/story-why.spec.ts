@@ -7,6 +7,7 @@ import {
   type TestInfo,
 } from "@playwright/test";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { stageRuleLines } from "../../apps/client/src/story/story-rules";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import {
   buildStoryState,
@@ -347,6 +348,50 @@ for (const size of SIZES)
           await page.close();
         });
   }
+
+/** The stages with a rule to say, by chapter. Chapter 1's own: story-trail.spec.ts. */
+const RULED = STORY_CHAPTERS.slice(1).map(({ id, stages }) => ({
+  chapter: id,
+  ids: stages.filter((s) => stageRuleLines(s).length).map((s) => s.id),
+}));
+for (const { chapter, ids } of RULED)
+  for (const size of SIZES)
+    for (const lang of ["en", "es", "vi"] as const)
+      test(`${chapter}'s cards say their stage's rule (${lang} at ${size.name})`, async ({
+        browser,
+      }, info) => {
+        expect(ids.length).toBeGreaterThan(0);
+        const phone = size.width < 1000;
+        const page = await browser.newPage({
+          viewport: { width: size.width, height: size.height },
+          isMobile: phone,
+          hasTouch: phone,
+        });
+        await openTrail(
+          page,
+          lang,
+          stateOf(ids[0]!, () => 7),
+          {
+            ...size,
+            region: chapterOf(ids[0]!).order,
+          },
+        );
+        const card = page.locator(".wm-card");
+        for (const id of ids) {
+          await pickStop(page, id);
+          await expect(card.locator(".wm-line")).toHaveCount(1);
+          await settle(page);
+          expect(
+            await card.evaluate((e) => e.scrollHeight - e.clientHeight),
+            `${id}: hidden under the card's foot`,
+          ).toBeLessThanOrEqual(1);
+          const name = `why-rule-${id}-${lang}-${size.name}`;
+          await expectNoFontFallback(page, name);
+          await expectMarksWhole(page, name);
+          await snap(page, info, name);
+        }
+        await page.close();
+      });
 
 for (const { id: lang } of LOCALES)
   test(`every champion's role fits a Reveal's card (${lang})`, async ({
