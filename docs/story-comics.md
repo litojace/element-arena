@@ -450,7 +450,9 @@ a chapter gets them for free:
   After changing a Keeper's drawing or rig (`boss-<keeper>*.ts`), run
   `npx playwright test --config scripts/keeper-paint/playwright.config.ts`
   (`KEEPERS=inkpurr` for one) and commit `story/keeper-art/painted/`:
-  `tests/unit/keeper-art.test.ts` fails until then. A Keeper is added in
+  `tests/unit/keeper-art.test.ts` fails until then. The script also packs the
+  pictures smaller (`pack.py`: 8.5 MB instead of 9.6 for all of them), no
+  pixel changed. A Keeper is added in
   `keeper-art-table.ts` and in its guest's `prepare`.
 
 `prepareComic` can do all of this before the comic is asked for.
@@ -459,14 +461,27 @@ A real phone and Safari have not been measured.
 
 ## What stays in memory
 
-Measured on 23 Dec 2026 in Chromium at 844 × 390 and 3×: the page's own
-private memory after a low-memory signal, with 50 of the 53 comics of
-chapters 1 to 4 read to their ends.
+Measured on 24 Dec 2026 in Chromium at 844 × 390 and 3×, on the game's own
+build: the page's own private memory after a low-memory signal and a garbage
+collection, playing chapters 1 to 3 to their ends (48 comics, 24 stages)
+without a reload.
 
-| Lobby  | read once | read twice |
-| ------ | --------- | ---------- |
-| 307 MB | 427 MB    | 445 MB     |
+| Lobby  | after chapter 1 | after chapter 2 | after chapter 3 |
+| ------ | --------------- | --------------- | --------------- |
+| 290 MB | 374 MB          | 420 MB          | 466 MB          |
 
+Back in the Lobby it stayed at 471 MB. What stays is mostly the comics'
+decoded pictures (`scenery/pictures.ts` keeps every one) and the songs.
+
+- **Turn the browser's experiments off** (`--disable-field-trial-config`).
+  Chromium started by hand runs Google's trial experiments, and one of them
+  kept every canvas's sheet: the same playthrough then read 335, 476, 792 and
+  1,010 MB. A player's browser may run it too, so the pets let go of theirs
+  (docs/network-performance.md, "A part kept its whole sheet").
+- **An older reading** (23 Dec: 307 MB in the Lobby, 427 after chapters 1 to
+  4's comics, 445 after reading them twice) is another measurement: comics
+  only, and it didn't note whether the experiments were off. The three points
+  below come from it.
 - **Don't measure it with Playwright alone.** It turns on the browser's
   network recorder, which keeps a copy of every file the page loads: the
   same readings then came to 317, 496 and 534 MB, and memory seemed to climb
