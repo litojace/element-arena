@@ -10,30 +10,30 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 
 ## Where it stands
 
-| Part                                                                                            | State      |
-| ----------------------------------------------------------------------------------------------- | ---------- |
-| Languages, `t()`, the choice kept, `<html lang>`, CJK fonts                                     | done       |
-| Settings (all four tabs, Skills, Language list)                                                 | translated |
-| Title screen, sign-in, guest pass, How to play, Controls, tour, Getting started                 | translated |
-| The email-link page (`auth/landing.ts`) and the "Check your email" popup (`auth/email-sent.ts`) | translated |
-| Connecting and loading screens (the server waking up, the startup steps)                        | translated |
-| Lobby, top bar, mode menu, Play drawer, rooms, Rooms list, Quick Match, party                   | translated |
-| Lobby fighter lines (quips), unlocks by level, Solo test's panel                                | translated |
-| Results, rewards, level-up, daily gift, match recap, coach                                      | translated |
-| Roster, Shop, Wardrobe, skills window chrome, elements and rarities                             | translated |
-| Missions, Journey, pets, player card, friends, ranks, match history                             | translated |
-| Shop items: skins, Looks, sets, pet skins, rewards, titles (not raid ones)                      | translated |
-| Battle HUD words cast in the fight (floating combat words)                                      | translated |
-| Plaza (signs, LED wall, Plaza today, map, fishing, album), chat, quick chat                     | translated |
-| Raids: Raid Hall, briefing, fight callouts and HUD, rites, results, raid data                   | translated |
-| Fighter and skill names and descriptions (packages/shared)                                      | translated |
-| Server messages (errors, toasts the server words)                                               | translated |
-| Updates, full screen help, invitations, sharing, Credits (`misc`)                               | translated |
-| Spire (climb, floors, blessings, briefings, battle HUD line, results)                           | translated |
-| PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)                   | translated |
-| Story mode (behind its flag): chapters 1 and 5 (`story.*`), the map and Notebook (`storymap.*`) | translated |
-| The age gate's statements, account deletion messages                                            | English    |
-| Privacy policy, terms, store listings                                                           | English    |
+| Part                                                                                                                          | State      |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Languages, `t()`, the choice kept, `<html lang>`, CJK fonts                                                                   | done       |
+| Settings (all four tabs, Skills, Language list)                                                                               | translated |
+| Title screen, sign-in, guest pass, How to play, Controls, tour, Getting started                                               | translated |
+| The email-link page (`auth/landing.ts`) and the "Check your email" popup (`auth/email-sent.ts`)                               | translated |
+| Connecting and loading screens (the server waking up, the startup steps)                                                      | translated |
+| Lobby, top bar, mode menu, Play drawer, rooms, Rooms list, Quick Match, party                                                 | translated |
+| Lobby fighter lines (quips), unlocks by level, Solo test's panel                                                              | translated |
+| Results, rewards, level-up, daily gift, match recap, coach                                                                    | translated |
+| Roster, Shop, Wardrobe, skills window chrome, elements and rarities                                                           | translated |
+| Missions, Journey, pets, player card, friends, ranks, match history                                                           | translated |
+| Shop items: skins, Looks, sets, pet skins, rewards, titles (not raid ones)                                                    | translated |
+| Battle HUD words cast in the fight (floating combat words)                                                                    | translated |
+| Plaza (signs, LED wall, Plaza today, map, fishing, album), chat, quick chat                                                   | translated |
+| Raids: Raid Hall, briefing, fight callouts and HUD, rites, results, raid data                                                 | translated |
+| Fighter and skill names and descriptions (packages/shared)                                                                    | translated |
+| Server messages (errors, toasts the server words)                                                                             | translated |
+| Updates, full screen help, invitations, sharing, Credits (`misc`)                                                             | translated |
+| Spire (climb, floors, blessings, briefings, battle HUD line, results)                                                         | translated |
+| PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)                                                 | translated |
+| Story mode (behind its flag): chapters 1 and 5 (`story.*`), the map and Notebook (`storymap.*`), stickers (`storystickers.*`) | translated |
+| The age gate's statements, account deletion messages                                                                          | English    |
+| Privacy policy, terms, store listings                                                                                         | English    |
 
 The last two rows are legal wording and store listings. **They stay in
 English in every language** (owner, 4 Dec 2026: "cứ để tiếng anh phần pháp
