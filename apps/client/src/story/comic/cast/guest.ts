@@ -29,14 +29,14 @@ export interface RigFrame {
   mood: Mood | undefined;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
+  wide?: number;
   /** How far its arms are held out (champions). */
   arms?: Arms;
   /** How far into its panel, ms; none in a still, which shows the end. */
   ms?: number;
   /** How far the sunglasses it wears have come into view, 0 to 1 (all). */
   worn?: number;
-  /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
-  wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
   /** Its eyes closed in sleep (champions and pets). */
@@ -132,6 +132,11 @@ export interface Guest {
   faceless?: true;
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
   keeper?: true;
+  /**
+   * How tall it is drawn at its flattest, in rig units, where that is under
+   * a figure's least (painted-size.ts): a ribbon stretched tight.
+   */
+  shortest?: number;
   /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
    * a long shadow.

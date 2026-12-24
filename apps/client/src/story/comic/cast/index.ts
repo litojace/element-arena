@@ -8,6 +8,8 @@ import { CRAGMUFF_GUEST } from "./cragmuff";
 import { DRIFTDOCK } from "./driftdock";
 import { GARDENS_PEOPLE } from "./gardens-people";
 import { HEIGHTS_RESIDENTS } from "./heights-residents";
+import { COILWORKS_RESIDENTS } from "./coilworks-residents";
+import { STORM_TWINS } from "./storm-twins";
 import type { FaceSpot, Guest } from "./guest";
 import { INKPURR_GUESTS } from "./inkpurr";
 import { PRISMELL_GUEST } from "./prismell";
@@ -23,6 +25,8 @@ import { ROOM, type Room } from "../still-sheet";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
+  ...COILWORKS_RESIDENTS,
+  ...STORM_TWINS,
   ...TIDELOTL_GUEST,
   ...DRIFTDOCK,
   ...INKPURR_GUESTS,
@@ -47,6 +51,13 @@ export const roomOf = ({ who }: { who: ComicSpeaker }): Room => ({
   ...ROOM,
   ...(isGuest(who) ? (GUESTS[who] as Guest).room : undefined),
 });
+
+/** The shortest someone is drawn, in rig units, if they say (cast/guest.ts). */
+export function shortestOf(who: string): number | undefined {
+  if (!isGuest(who)) return undefined;
+  const { shortest }: Guest = GUESTS[who];
+  return shortest;
+}
 
 /** Whether someone is a Keeper (cast/guest.ts). */
 export function isKeeper(who: string): boolean {

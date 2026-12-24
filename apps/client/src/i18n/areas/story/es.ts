@@ -1,20 +1,22 @@
 /** Spanish: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-es";
-import c6 from "./c6-es";
 import c2 from "./c2-es";
 import c3 from "./c3-es";
 import c4 from "./c4-es";
 import c5 from "./c5-es";
+import c6 from "./c6-es";
+import c7 from "./c7-es";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
-  ...c6,
   ...c2,
   ...c3,
   ...c4,
   ...c5,
+  ...c6,
+  ...c7,
 
   "story.comic.label": "Historia",
   "story.comic.skip": "Saltar",
@@ -45,14 +47,12 @@ const lines: Lines<typeof story> = {
     "Quédate a solas en el círculo central para ganar la ronda.",
   "story.rule.random": "Luchador sorpresa cada ronda.",
   "story.rule.speed": "Todo el mundo corre mucho más.",
-  "story.rule.giants": "Todos se ven enormes. Los golpes no cambian.",
+  "story.rule.giants": "Todos enormes, pero pegan igual.",
   "story.rule.rush": "Recoge gemas y llévalas a casa.",
-  "story.rule.crown-chase":
-    "Quédate a solas en el círculo móvil para ganar la ronda.",
+  "story.rule.crown-chase": "Solo tú en el círculo móvil, y ganas.",
   "story.rule.meteor-mayhem":
     "Llueven estrellas. ¡Esquiva los círculos marcados!",
-  "story.rule.ultimate-overload":
-    "Las definitivas cargan cuatro veces más rápido.",
+  "story.rule.ultimate-overload": "La definitiva carga 4 veces más rápido.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
   "story.stage.main": "Etapa {n}",

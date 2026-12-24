@@ -68,7 +68,7 @@ const firstInFront = (host: HTMLElement) =>
       (n.matches(".sc-timed") && n.querySelector(IN_FRONT)),
   ) ?? null;
 
-/** An actor of the playing panel, with its pose's still picture box. */
+/** An actor of the playing panel, with its pose's still picture. */
 export interface LiveActor {
   actor: ComicActor;
   order: PoseOrder;

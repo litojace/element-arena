@@ -14,8 +14,9 @@
  * claude/story-design, "The region" and "Main quests"); chapter 2's are
  * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
  * Gardens' (docs/story/chapter-3.md), chapter 4's Dozy Heights'
- * (docs/story/chapter-4.md) and chapter 5's Prism Promenade's
- * (docs/story/chapter-5.md there).
+ * (docs/story/chapter-4.md), chapter 5's Prism Promenade's
+ * (docs/story/chapter-5.md there), chapter 6's Candlewax Peaks' and chapter
+ * 7's Coilworks'.
  */
 
 /** A place a stop can sit in. */
@@ -111,7 +112,43 @@ export type TrailSceneId =
   /** Trinket's glasshouse, with a light on. */
   | "trinkets"
   /** The Keeper's lair: the Sun Atrium, its bronze doors ajar. */
-  | "sunAtrium";
+  | "sunAtrium"
+  /** Hearthhollow, its hearths out. */
+  | "hearthhollow"
+  /** Sandstorm Canyon's stacked pillars. */
+  | "redCanyon"
+  /** The same canyon under a rain of embers. */
+  | "emberRain"
+  /** The Wish Wall, hung with paper lanterns. */
+  | "wishWall"
+  /** The village square, its first hearth alight. */
+  | "firstHearth"
+  /** The chestnut grove, the count laid out in rows. */
+  | "chestnutGrove"
+  /** The festival's old fire ring on the High Steps. */
+  | "brazierRing"
+  /** The broad stair under the Terrace. */
+  | "terraceStair"
+  /** The Keeper's lair: the Sky Terrace, its three braziers cold. */
+  | "skyTerrace"
+  /** Coilworks' street: the washhouse, socks on their line. */
+  | "coilworksStreet"
+  /** The depot's roof, neon signs along its parapet. */
+  | "neonRoof"
+  /** The street after the surge, every light out. */
+  | "darkStreet"
+  /** The tram depot, its one tram back on the wire. */
+  | "tramDepot"
+  /** The works' floor: the band's stage, eight chairs. */
+  | "worksFloor"
+  /** The Magnet Yard's two horseshoes. */
+  | "magnetYard"
+  /** The yard's far gate under the Ring's wall, its lever. */
+  | "yardGate"
+  /** The great stair up the Ring, lamps on. */
+  | "ringStair"
+  /** The Keepers' lair: the Conductor Ring's deck, its coils live. */
+  | "conductorRing";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -161,6 +198,24 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c5-t6": "longColonnade",
   "c5-s2": "trinkets",
   "c5-t8": "sunAtrium",
+  "ch6.opening": "hearthhollow",
+  "c6-t1": "redCanyon",
+  "c6-t2": "emberRain",
+  "c6-s1": "wishWall",
+  "c6-t4": "firstHearth",
+  "c6-s2": "chestnutGrove",
+  "c6-t5": "brazierRing",
+  "c6-t7": "terraceStair",
+  "c6-t8": "skyTerrace",
+  "ch7.opening": "coilworksStreet",
+  "c7-t1": "neonRoof",
+  "c7-t2": "darkStreet",
+  "c7-t4": "tramDepot",
+  "c7-s2": "worksFloor",
+  "c7-t5": "magnetYard",
+  "c7-t6": "yardGate",
+  "c7-t7": "ringStair",
+  "c7-t8": "conductorRing",
 };
 
 /** The scene a stop sits in. */

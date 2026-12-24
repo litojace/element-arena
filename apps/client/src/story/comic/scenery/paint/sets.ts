@@ -4,6 +4,19 @@
  * game: it shows the pictures.
  */
 import type { ScenerySet } from "./scene-picture";
+import { COILWORKS_SET } from "./coilworks";
+import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
+import { COILWORKS_SCREEN_SET } from "./coilworks-screen";
+import { COILWORKS_STOP_SET } from "./coilworks-stop";
+import { COILWORKS_STREET_SET } from "./coilworks-street";
+import { COILWORKS_THINGS_SET } from "./coilworks-things";
+import { CONDUCTOR_RING_SET } from "./conductor-ring";
+import { MAGNET_YARD_EVENING_SET } from "./magnet-yard-evening";
+import { NEON_ROOF_SET } from "./neon-roof";
+import { POLARITY_MARKS_SET } from "./polarity-marks";
+import { RAIL_CLOSE_SET } from "./rail-close";
+import { RING_CLIMB_SET } from "./ring-climb";
+import { SWITCHYARD_SET } from "./switchyard";
 import { HUM_SET } from "./hum-lights";
 import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { SHALLOWS_SET } from "./shallows";
@@ -32,6 +45,9 @@ import { HIGH_STEPS_SET } from "./high-steps";
 import { FESTIVAL_GIFTS_SET } from "./festival-gifts";
 import { KIOSK_SET } from "./festival-kiosk";
 import { FESTIVAL_THINGS_SET } from "./festival-things";
+import { HEIGHTS_SET } from "./heights";
+import { MAP_NIGHT_SET } from "./map-night";
+import { SPLIT_GUTTER_SET } from "./split-gutter";
 import { PEAKS_SET } from "./peaks";
 import { SKY_TERRACE_SET } from "./sky-terrace";
 import { CANYON_SET } from "./canyon";
@@ -47,7 +63,6 @@ import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
 import { GATE_SET } from "./gate";
-import { HEIGHTS_SET } from "./heights";
 import { HOLES_SET } from "./holes";
 import { PEBBLES_SET } from "./pebbles";
 import { RUBBLE_SET } from "./rubble";
@@ -56,6 +71,7 @@ import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
 import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
+import { TRAM_ROOF_SET } from "./tram-roof";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 import { ATRIUM_DOORS_SET } from "./atrium-doors";
@@ -75,10 +91,28 @@ import { SHADE_SET } from "./shade";
 import { SHADE_DUSK_SET } from "./shade-dusk";
 import { SUN_ATRIUM_SET } from "./sun-atrium";
 import { WORN_GLASSES_SET } from "./worn-glasses";
+import { YARD_GATE_SET } from "./yard-gate";
 import { WISH_WALL_SET } from "./wish-wall";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
+  COILWORKS_SET,
+  COILWORKS_STREET_SET,
+  COILWORKS_SCREEN_SET,
+  COILWORKS_STOP_SET,
+  COILWORKS_THINGS_SET,
+  TRAM_ROOF_SET,
+  POLARITY_MARKS_SET,
+  RAIL_CLOSE_SET,
+  COILWORKS_FLOOR_SET,
+  NEON_ROOF_SET,
+  SWITCHYARD_SET,
+  MAGNET_YARD_EVENING_SET,
+  YARD_GATE_SET,
+  CONDUCTOR_RING_SET,
+  RING_CLIMB_SET,
+  SPLIT_GUTTER_SET,
+  MAP_NIGHT_SET,
   SHALLOWS_SET,
   SHALLOWS_DOCK_SET,
   SHALLOWS_WRECK_SET,
@@ -100,6 +134,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   PLAZA_SET,
   DOZY_HEIGHTS_SET,
   CLUES_SET,
+  HEIGHTS_SET,
   PEAKS_SET,
   HEARTHHOLLOW_SET,
   HEARTHHOLLOW_KITCHEN_SET,
@@ -114,9 +149,9 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   FESTIVAL_GIFTS_SET,
   KIOSK_SET,
   STORM_TWINS_SHAPE_SET,
+  INKPURR_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
   SNOOZAKU_SHAPE_SET,
-  INKPURR_SHAPE_SET,
   LUMIWICK_SHAPE_SET,
   PRISMELL_SHAPE_SET,
   ARENA_PILLAR_SET,
@@ -127,7 +162,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   CROWD_SET,
   DUSK_WELL_SET,
   GATE_SET,
-  HEIGHTS_SET,
   HOLES_SET,
   PEBBLES_SET,
   RUBBLE_SET,

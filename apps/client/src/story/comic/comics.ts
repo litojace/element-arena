@@ -21,6 +21,7 @@ import { CHAPTER_3_ROOF } from "./chapters/chapter-3-roof";
 import { CHAPTER_3_YARD } from "./chapters/chapter-3-yard";
 import { CHAPTER_3_SHADOW } from "./chapters/chapter-3-shadow";
 import { CHAPTER_3_YAWN } from "./chapters/chapter-3-yawn";
+import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
 import { CHAPTER_6_OPENING } from "./chapters/chapter-6-opening";
 import { CHAPTER_6_CANYON } from "./chapters/chapter-6-canyon";
 import { CHAPTER_6_WALL } from "./chapters/chapter-6-wall";
@@ -51,7 +52,19 @@ import { CHAPTER_1_KNOCK_WON } from "./chapters/chapter-1-knock-won";
 import { CHAPTER_1_GO_AWAY } from "./chapters/chapter-1-go-away";
 import { CHAPTER_1_GOOD_WHILE } from "./chapters/chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "./chapters/chapter-1-one-night";
-import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
+import { CHAPTER_4_OPENING } from "./chapters/chapter-4-opening";
+import { CHAPTER_7_OPENING } from "./chapters/chapter-7-opening";
+import { CHAPTER_7_ROOF } from "./chapters/chapter-7-roof";
+import { CHAPTER_7_LAST_NOTE } from "./chapters/chapter-7-last-note";
+import { CHAPTER_7_LISTEN } from "./chapters/chapter-7-listen";
+import { CHAPTER_7_TRAM } from "./chapters/chapter-7-tram";
+import { CHAPTER_7_MARKS } from "./chapters/chapter-7-marks";
+import { CHAPTER_7_BAND } from "./chapters/chapter-7-band";
+import { CHAPTER_7_BAND_AFTER } from "./chapters/chapter-7-band-after";
+import { CHAPTER_7_YARD } from "./chapters/chapter-7-yard";
+import { CHAPTER_7_BEAT } from "./chapters/chapter-7-beat";
+import { CHAPTER_7_RING } from "./chapters/chapter-7-ring";
+import { CHAPTER_7_ANSWER } from "./chapters/chapter-7-answer";
 import { CHAPTER_2_PEARLS } from "./chapters/chapter-2-pearls";
 import { CHAPTER_2_WRECK } from "./chapters/chapter-2-wreck";
 import {
@@ -69,7 +82,6 @@ import { CHAPTER_2_ENDING } from "./chapters/chapter-2-ending";
 import { CHAPTER_4_MORNING } from "./chapters/chapter-4-morning";
 import { CHAPTER_4_EVENING } from "./chapters/chapter-4-evening";
 import { CHAPTER_4_NEST } from "./chapters/chapter-4-nest";
-import { CHAPTER_4_OPENING } from "./chapters/chapter-4-opening";
 import { CHAPTER_4_BRIDGE } from "./chapters/chapter-4-bridge";
 import { CHAPTER_4_DOME } from "./chapters/chapter-4-dome";
 import { CHAPTER_4_CAPTAIN } from "./chapters/chapter-4-captain";
@@ -112,6 +124,35 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_1_GOOD_WHILE,
   CHAPTER_1_ONE_NIGHT,
   CHAPTER_2_OPENING,
+  CHAPTER_4_OPENING,
+  CHAPTER_7_OPENING,
+  CHAPTER_7_ROOF,
+  CHAPTER_7_LISTEN,
+  CHAPTER_7_TRAM,
+  CHAPTER_7_MARKS,
+  CHAPTER_7_BAND,
+  CHAPTER_7_BAND_AFTER,
+  CHAPTER_7_YARD,
+  CHAPTER_7_BEAT,
+  CHAPTER_7_RING,
+  CHAPTER_7_ANSWER,
+  CHAPTER_7_LAST_NOTE,
+  CHAPTER_3_OPENING,
+  CHAPTER_6_OPENING,
+  CHAPTER_6_CANYON,
+  CHAPTER_6_WALL,
+  CHAPTER_6_WISHES,
+  CHAPTER_6_WISHES_SAFE,
+  CHAPTER_6_SQUARE,
+  CHAPTER_6_GROVE,
+  CHAPTER_6_FORTY_SEVEN,
+  CHAPTER_6_OLD_RING,
+  CHAPTER_6_RING,
+  CHAPTER_6_STEPS,
+  CHAPTER_6_TERRACE,
+  CHAPTER_6_LANDING,
+  CHAPTER_6_FESTIVAL,
+  CHAPTER_6_PROMISE,
   CHAPTER_2_PEARLS,
   CHAPTER_2_WRECK,
   CHAPTER_2_ROOF,
@@ -126,7 +167,6 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_2_PRACTICE,
   CHAPTER_2_IDOL,
   CHAPTER_2_ENDING,
-  CHAPTER_3_OPENING,
   CHAPTER_3_ROW,
   CHAPTER_3_GARDENER,
   CHAPTER_3_MAZE,
@@ -143,7 +183,6 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_3_SHADOW,
   CHAPTER_3_BOAT,
   CHAPTER_3_YAWN,
-  CHAPTER_4_OPENING,
   CHAPTER_4_ROOF,
   CHAPTER_4_FIELD,
   CHAPTER_4_CAPTAIN,
@@ -168,21 +207,6 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_5_GRAY,
   CHAPTER_5_DUSK,
   CHAPTER_5_NIGHT,
-  CHAPTER_6_OPENING,
-  CHAPTER_6_CANYON,
-  CHAPTER_6_WALL,
-  CHAPTER_6_WISHES,
-  CHAPTER_6_WISHES_SAFE,
-  CHAPTER_6_SQUARE,
-  CHAPTER_6_GROVE,
-  CHAPTER_6_FORTY_SEVEN,
-  CHAPTER_6_OLD_RING,
-  CHAPTER_6_RING,
-  CHAPTER_6_STEPS,
-  CHAPTER_6_TERRACE,
-  CHAPTER_6_LANDING,
-  CHAPTER_6_FESTIVAL,
-  CHAPTER_6_PROMISE,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

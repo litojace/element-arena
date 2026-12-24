@@ -3,6 +3,12 @@
  * own beside this one and one line here (docs/story-comics.md).
  */
 import type { Backdrop } from "./backdrop";
+import { COILWORKS_BACKDROPS } from "./coilworks";
+import { CONDUCTOR_RING_BACKDROPS } from "./conductor-ring";
+import { MAP_BACKDROPS } from "./map";
+import { NEON_ROOF_BACKDROPS } from "./neon-roof";
+import { PLAIN_BACKDROPS } from "./plain";
+import { SWITCHYARD_BACKDROPS } from "./switchyard";
 import { ARENA_BACKDROPS } from "./arena";
 import { CAMP_BACKDROPS } from "./camp";
 import { SANDSTORM_BACKDROPS } from "./sandstorm";
@@ -17,7 +23,6 @@ import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { HUM_BACKDROPS } from "./hum";
 import { PEAKS_BACKDROPS } from "./peaks";
-import { PLAIN_BACKDROPS } from "./plain";
 import { PLAZA_BACKDROPS } from "./plaza-fountain";
 import { SHALLOWS_BACKDROPS } from "./shallows";
 import { SKY_TERRACE_BACKDROPS } from "./sky-terrace";
@@ -40,6 +45,11 @@ import { WISH_WALL_BACKDROPS } from "./wish-wall";
 export const BACKDROP_FILES = [
   HUM_BACKDROPS,
   PLAZA_BACKDROPS,
+  COILWORKS_BACKDROPS,
+  NEON_ROOF_BACKDROPS,
+  SWITCHYARD_BACKDROPS,
+  CONDUCTOR_RING_BACKDROPS,
+  MAP_BACKDROPS,
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
   SANDSTORM_BACKDROPS,
@@ -93,6 +103,11 @@ const ALL = {
   ...SPIRE_VIEW_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
+  ...COILWORKS_BACKDROPS,
+  ...NEON_ROOF_BACKDROPS,
+  ...SWITCHYARD_BACKDROPS,
+  ...CONDUCTOR_RING_BACKDROPS,
+  ...MAP_BACKDROPS,
   ...SHALLOWS_BACKDROPS,
   ...WELL_BACKDROPS,
   ...ATRIUM_DOORS_BACKDROPS,

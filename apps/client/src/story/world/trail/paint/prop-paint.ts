@@ -10,16 +10,20 @@ import { GARDENS_DRAW } from "./gardens/draw";
 import { HEIGHTS_DRAW } from "./heights/draw";
 import { PROMENADE_DRAW } from "./promenade/draw";
 import { SHALLOWS_DRAW } from "./shallows/draw";
+import { COILWORKS_DRAW } from "./coilworks/draw";
 import type { Burner, Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
 import type { Placement } from "./trail-placement";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
+import { PEAKS_DRAW } from "./peaks/draw";
 import { VALE_DRAW } from "./vale/draw";
 
 const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...VALE_DRAW,
   ...SHALLOWS_DRAW,
   ...GARDENS_DRAW,
+  ...PEAKS_DRAW,
+  ...COILWORKS_DRAW,
   ...HEIGHTS_DRAW,
   ...PROMENADE_DRAW,
 };

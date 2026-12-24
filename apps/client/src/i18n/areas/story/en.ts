@@ -15,23 +15,25 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
-import { storyC6 } from "./c6-en";
 import { storyC2 } from "./c2-en";
 import { storyC3 } from "./c3-en";
-import { storyC4 } from "./c4-en";
-import { storyC3SoFar } from "./c3-sofar";
 import { storyC3Why } from "./c3-why";
+import { storyC3SoFar } from "./c3-sofar";
+import { storyC4 } from "./c4-en";
 import { storyC5 } from "./c5-en";
+import { storyC6 } from "./c6-en";
+import { storyC7 } from "./c7-en";
 
 export const story = {
   ...storyC1,
-  ...storyC6,
   ...storyC2,
   ...storyC3,
-  ...storyC4,
-  ...storyC5,
   ...storyC3Why,
   ...storyC3SoFar,
+  ...storyC4,
+  ...storyC5,
+  ...storyC6,
+  ...storyC7,
 
   "story.comic.label": "Story",
   "story.comic.skip": "Skip",

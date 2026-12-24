@@ -221,20 +221,8 @@ test("a far Lumiwick's still has a dark edge if it asks for one", async ({
   await context.close();
 });
 
-// A canvas past 4096 × 4096 px draws nothing on an iPhone with an older iOS:
-// the chapter's biggest cast (nine poses) would open with nobody in it.
-const biggestCanvas = () => {
-  let biggest = 0;
-  const draw = CanvasRenderingContext2D.prototype.drawImage;
-  CanvasRenderingContext2D.prototype.drawImage = function (
-    this: CanvasRenderingContext2D,
-    ...a: any[]
-  ) {
-    biggest = Math.max(biggest, this.canvas.width * this.canvas.height);
-    return (draw as (...a: any[]) => void).apply(this, a);
-  } as typeof draw;
-  Object.assign(window, { __biggestCanvas: () => biggest });
-};
+// "Any words for the old one?" was asked of nobody there: on Low graphics the
+// cast are stills of how the panel ends, and by then the old champion has left.
 test("no canvas a comic paints is bigger than an iPhone's may be", async ({
   browser,
 }) => {

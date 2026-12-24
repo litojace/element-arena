@@ -18,14 +18,17 @@ import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
-import type { Backdrop } from "./backdrops/backdrop";
-import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
+import {
+  LAYER_DEPTH,
+  type Backdrop,
+  type LayerName,
+} from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
-import { blink, leaveAt } from "./panel-blink";
-import { shadeStyle, standOf } from "./figure-shade";
 import { layOver, washOf } from "./figure-wash";
+import { shadeStyle, standOf } from "./figure-shade";
+import { blink, leaveAt } from "./panel-blink";
 import {
   el,
   fadeStill,
@@ -87,6 +90,12 @@ function shadows(
     if (stand.up && a.afloat)
       setAfloat(shade, { height: parseFloat(shade.style.height) });
     if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
+    if (a.dashOff) leaveAt(shade, a.dashOff.at);
+    if (stand.up) shade.dataset.on = a.on;
+    if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
+    // (On a thing that bobs, it bobs too.)
+    if (stand.up && a.afloat)
+      setAfloat(shade, { height: parseFloat(shade.style.height) });
     // (Its live figure takes it along as it goes: comic-rig-game.ts.)
     shade.dataset.actor = String(index);
     restShade(shade, a);
@@ -102,8 +111,9 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot, a.turned);
     figure.dataset.who = a.who;
-    figure.dataset.actor = String(index);
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
+    if (a.afloat) setAfloat(figure, a.spot);
+    figure.dataset.actor = String(index);
     const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
     if (isFaceless(a.who)) figure.dataset.faceless = "";

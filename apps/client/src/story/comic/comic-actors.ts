@@ -107,9 +107,10 @@ export const poseKey = (p: PoseOrder) =>
     p.noEffects ? "no-effects" : "",
     p.light ?? "",
     p.tilt ?? 0,
-    p.mirrored ? "mirrored" : "",
-    p.edged ? "edged" : "",
     p.grips ?? "",
+    p.asleep ? "asleep" : "",
+    p.edged ? "edged" : "",
+    p.mirrored ? "mirrored" : "",
     p.crest ?? "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.bears ? "bears" : "",
@@ -118,7 +119,6 @@ export const poseKey = (p: PoseOrder) =>
       : "",
     p.stars ? "stars" : "",
     p.mood ?? "",
-    p.asleep ? "asleep" : "",
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 

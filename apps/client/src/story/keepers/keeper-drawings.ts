@@ -9,6 +9,7 @@ import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster"
 import type { Fx } from "../../fx-engine";
 import { drawKeeperDust } from "./cragmuff-dust-fx";
 import { drawGrayIsAColor } from "./prismell-fx";
+import { drawOneBeat } from "./storm-twins-fx";
 import { drawPlaceToLand } from "./lumiwick-fx";
 import { drawRescue } from "./tidelotl-fx";
 
@@ -26,6 +27,7 @@ export type KeeperDrawing = (
 
 const KEEPER_DRAWINGS: Partial<Record<RaidBossId, KeeperDrawing>> = {
   grumblecrag: drawKeeperDust,
+  "storm-twins": drawOneBeat,
   emberwing: drawPlaceToLand,
   tidewyrm: drawRescue,
   prismatail: drawGrayIsAColor,

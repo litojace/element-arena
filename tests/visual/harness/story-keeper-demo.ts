@@ -62,10 +62,13 @@ export function createStoryKeeperDemo(
     /** Down to the phase's line in the last chapter: the boss holds. */
     hold() {
       if (arena.raid.story?.holding) return emit();
-      const boss = arena.boss()!;
+      // The Storm Twins are two, each with half the raid's health.
+      const bosses = arena.players.filter((p) => p.raidBoss);
       arena.raid.phase = 3;
-      boss.hp = arena.raid.maxHp * 0.06;
-      arena.damage(boss, 99999, me.id);
+      for (const boss of bosses) {
+        boss.hp = (arena.raid.maxHp * 0.06) / bosses.length;
+        arena.damage(boss, 99999, me.id);
+      }
       arena.tick(1 / 30);
       emit();
     },
