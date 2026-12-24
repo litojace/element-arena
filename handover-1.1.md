@@ -5,7 +5,7 @@
 Việc kế tiếp: bước 7 đến 16 trong `steps-7-20.md`. ĐỪNG bấm **Submit for Review**. Vẫn giữ một máy ở bản 1.0 cho bước 18.
 
 - Commit đầy đủ: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
-- Số build mới: **583**, commit phải là **`6d6a51f`**. Mở trang build 583 trong Xcode Cloud, xem đúng commit đó chưa, rồi nhắn LEAD. Khác thì dừng.
+- Số build mới: **583**, đã xác nhận đúng commit `6d6a51f`.
 
 **Đừng bao giờ gắn build 578, 579, 580, 581 hoặc 582 vào trang 1.1.**
 
