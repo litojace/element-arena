@@ -18,8 +18,7 @@ import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
 import {
   raisedArmsOf,
-  redesignBox,
-  redesignOf,
+  sketchBox,
   redesignPivot,
 } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
@@ -114,9 +113,8 @@ function box(
   joint: readonly number[],
 ) {
   const key = id + skinSuffix(id, look);
-  let drawn = redesignOf(id)
-    ? redesignBox(key, dir, part)
-    : measuredBox(key, dir, part);
+  let drawn = sketchBox(id, key, dir, part);
+  if (drawn === undefined) drawn = measuredBox(key, dir, part);
   if (drawn === undefined) {
     if (!unmeasured.has(key)) {
       unmeasured.add(key);
@@ -502,7 +500,7 @@ export const risingArms = (id: CharacterId, dir: Facing) =>
     (arm) => (dir !== "left" && dir !== "right") || arm === NEAR_ARM,
   );
 /**
- * Demo: a redesigned champion's arms as they look raised. What a
+ * A redesigned champion's arms as they look raised. What a
  * skin puts on an arm goes up with it (skins/arm-seat.ts); a champion that
  * doesn't say where keeps the resting drawing that piece was fitted to. From the front and
  * the back the left arm is the right one mirrored, so they share a texture; in

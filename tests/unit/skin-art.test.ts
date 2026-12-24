@@ -1,6 +1,6 @@
 import { svgMarkup } from "./svg-markup";
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import {
@@ -28,10 +28,16 @@ import {
 } from "../../apps/client/src/skins/collection-fx";
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { recorder } from "./fx-recorder";
+import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
+import { drawClassic, drawInUse } from "./classic-cast";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const DIRS = ["down", "up", "left", "right"] as const;
 
+/** The raised drawings Voltkit's arms have beside their resting ones. */
+const RAISED = DIRS.flatMap((dir) =>
+  raisedDrawingsOf("voltkit", dir).map((part) => `${dir}-${part}`),
+);
 it("loads a complete front preview with the same textures used in battle", () => {
   const looks = [
     null,
@@ -40,8 +46,10 @@ it("loads a complete front preview with the same textures used in battle", () =>
   for (const look of looks) {
     const all = rigAssets("voltkit", look);
     const front = rigAssets("voltkit", look, ["down"]);
-    expect(all).toHaveLength(64);
-    expect(front).toHaveLength(17);
+    expect(all).toHaveLength(64 + RAISED.length);
+    expect(front).toHaveLength(
+      17 + RAISED.filter((key) => key.startsWith("down")).length,
+    );
     expect(front).toEqual(
       all.filter((asset) => asset.key.startsWith("rig-voltkit-down-")),
     );
@@ -55,6 +63,8 @@ const graphics = (): any =>
   );
 
 describe("champion skin art", () => {
+  afterEach(drawInUse);
+
   it("has art for exactly the skins in the catalog", () => {
     expect(Object.keys(SKIN_ART).sort()).toEqual(
       CHAMPION_SKINS.map((s) => s.id).sort(),
@@ -128,7 +138,7 @@ describe("champion skin art", () => {
           expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
             /NaN|undefined|Infinity/,
           );
-          expect(svg).toContain(`${s.champion}-${dir}-${s.id}-body`);
+          expect(svg).toContain(`="${s.champion}-${dir}-${s.id}-`);
           expect(svg).toContain(
             `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
           );
@@ -138,9 +148,11 @@ describe("champion skin art", () => {
           for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
             expect(defined, `${s.id} ${dir}`).toContain(ref);
         }
-  });
+    // Every skin in three facings: about 5 s alone, 11 s beside other runs.
+  }, 30_000);
 
-  it("recolours Pyranda's markings with a skin and keeps them without one", () => {
+  it("recolours version 1's Pyranda's markings with a skin and keeps them without one", () => {
+    drawClassic(["pyranda"]);
     expect(PYRANDA_BASE).toEqual({
       mid: creaturePalette.pyranda.mid,
       dark: creaturePalette.pyranda.dark,
@@ -296,7 +308,6 @@ describe("champion skin art", () => {
         a.y,
       ];
       const own = rigAssets(s.champion);
-      const base = own.map(shape);
       for (const stage of [1, 2, 3]) {
         // Light layers ride over their parts with the same crops (checked
         // in lume-layers.test.ts); the parts themselves must not change.
@@ -312,21 +323,27 @@ describe("champion skin art", () => {
         // draws (animation/rig-bounds.ts), so a costume's box can be wider
         // or narrower than the champion's own; the joint stays the same
         // point of the art, and the part the same place on the fighter.
-        expect(skinned.length, `${s.id} stage ${stage}`).toBe(base.length);
-        skinned.forEach((a, i) => {
-          const k = shape(a),
-            b = base[i];
+        // A costume that differs from arm to arm has the left arm's raised
+        // drawing too, where the bare one shares the right arm's.
+        const drawn = (a: { key: string }) => a.key.split("~")[0];
+        const bare = new Set(own.map(drawn));
+        const parts = skinned.filter((a) => bare.has(drawn(a)));
+        for (const a of skinned.filter((a) => !parts.includes(a)))
+          expect(drawn(a), a.key).toMatch(/-(down|up)-armL-raised$/);
+        expect(parts.length, `${s.id} stage ${stage}`).toBe(own.length);
+        parts.forEach((a, i) => {
           const where = `${a.key} stage ${stage}`;
-          expect([k[4], k[5]], where).toEqual([b[4], b[5]]);
+          expect(drawn(a), where).toBe(drawn(own[i]));
+          expect([a.x, a.y], where).toEqual([own[i].x, own[i].y]);
           expect(jointInArt(a), where).toEqual(jointInArt(own[i]));
         });
         expect(new Set(skinned.map((a) => a.key)).size).toBe(skinned.length);
         expect(skinned.every((a) => a.key.includes(`~${s.id}`))).toBe(true);
       }
     }
-    // Every skin's every layer: about 6 s alone, past the default 10 s when
-    // CI runs the whole suite at once.
-  }, 30_000);
+    // Every skin's every layer: about 14 s alone with the 2.0 drawings, twice
+    // that when CI runs the whole suite at once.
+  }, 60_000);
 });
 
 describe("collection pieces", () => {
@@ -443,7 +460,7 @@ describe("see-through champions under dark skins", () => {
     DIRS.flatMap((dir) =>
       parts
         .filter((part) =>
-          /fill-opacity="\.\d+"/.test(
+          /fill-opacity="0?\.\d+"/.test(
             creatureSvg(
               "glacelle",
               dir,

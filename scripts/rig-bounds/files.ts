@@ -4,9 +4,8 @@ import { fileURLToPath } from "node:url";
 import { VISUAL_CAST } from "../../tests/visual/cast-guard";
 
 /**
- * DEMO ONLY: a cast that isn't the game's yet (VISUAL_CAST=polished) keeps
- * its boxes in files of its own beside the game's, which its visual run reads
- * in their place (tests/visual/cast-guard.ts).
+ * Version 1's champions (VISUAL_CAST=classic) keep their boxes in files of
+ * their own, for one that is brought back (champion-redesign/in-use.ts).
  */
 const CAST = VISUAL_CAST && `.${VISUAL_CAST}`;
 

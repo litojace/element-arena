@@ -2,12 +2,11 @@
 // four views (headwear-measure.ts): prints the hats that show scalp above
 // their brim, and writes the whole table as JSON.
 //   npx tsx scripts/skins/headwear-audit.ts [out.json] [champion,champion]
-// REDESIGN=1 measures them on the polished champions (champion-redesign/plush).
+// CLASSIC=1 measures them on version 1's champions.
 import { writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
-import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
@@ -21,8 +20,7 @@ const [, , out = "", only = ""] = process.argv;
 const ids = (Object.keys(CHARACTERS) as CharacterId[]).filter(
   (id) => !only || only.split(",").includes(id),
 );
-if (process.env.REDESIGN)
-  for (const id of ids) useRedesign(id, POLISHED[id] ?? null);
+if (process.env.CLASSIC) for (const id of ids) useRedesign(id, null);
 const browser = await chromium.launch({
   executablePath:
     process.env.PW_CHROMIUM ??

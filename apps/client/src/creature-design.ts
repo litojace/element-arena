@@ -1237,7 +1237,7 @@ export function creatureLayers(
     Object.assign(layers, painted.layers);
     defs += painted.defs;
   }
-  // Demo: a redesigned body in place of the champion's own (none by default).
+  // The 2.0 body in place of version 1's (champion-redesign/in-use.ts).
   defs += layRedesign(layers, id, dir, {
     palette: p,
     prefix,

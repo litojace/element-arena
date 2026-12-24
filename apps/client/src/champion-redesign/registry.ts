@@ -3,12 +3,14 @@ import type { Facing } from "../animation/controller";
 import type { CreaturePart, Mood } from "../creature-design";
 import type { Palette } from "../creature-palette";
 import { REAR_ARMS_MIRRORED } from "../creature-profile";
+import { designInUse } from "./in-use";
+import { POLISHED } from "./plush";
 
 /**
- * DEMO ONLY: redesigned champions that can stand in for the ones players
- * see. Nothing is registered by default, so the game draws exactly what it
- * drew before; the review scripts (scripts/champion-redesign/) and the
- * harness (tests/visual/harness/redesign.ts) switch a design on with `useRedesign`.
+ * What a champion's design is, and which one is drawn: the one in-use.ts
+ * names, unless a page asks for another with `useRedesign` (the review
+ * scripts, scripts/champion-redesign/, and the visual harness,
+ * tests/visual/harness/redesign.ts).
  */
 export type RedesignView = "down" | "left" | "up";
 /** A point a cast's light starts from (art units), on the part that carries it. */
@@ -198,14 +200,15 @@ export interface Redesign {
 
 export const isLateral = (dir: Facing) => dir === "left" || dir === "right";
 
-const active = new Map<CharacterId, Redesign>();
+const asked = new Map<CharacterId, Redesign | null>();
 
-/** Draw `id` in this design from now on (null: the game's own drawing). */
+/** Draw `id` in this design from now on (null: the classic drawing). */
 export function useRedesign(id: CharacterId, design: Redesign | null) {
-  if (design) active.set(id, design);
-  else active.delete(id);
+  asked.set(id, design);
 }
-export const redesignOf = (id: CharacterId) => active.get(id);
+/** The design a champion is drawn in, if not the classic drawing. */
+export const redesignOf = (id: CharacterId): Redesign | undefined =>
+  asked.has(id) ? (asked.get(id) ?? undefined) : designInUse(id);
 /**
  * The arms a champion has a raised drawing of in a view: one that holds
  * something stays.
@@ -232,9 +235,8 @@ export function raisedDrawingsOf(id: CharacterId, dir: Facing) {
 
 type Box = readonly [x: number, y: number, w: number, h: number];
 /**
- * Every part of a redesigned champion is cropped to the whole canvas. A
- * design that is adopted gets measured crops like every other champion
- * (scripts/rig-bounds); a demo needs none, except to compare its frame cost.
+ * Every part of a design that isn't the game's is cropped to the whole canvas:
+ * a sketch needs no measured crops, except to compare its frame cost.
  */
 const REDESIGN_BOX: Box = [-14, -30, 228, 236];
 /** View → part → where its drawings reach, or null where it draws nothing. */
@@ -242,18 +244,24 @@ export type Crops = Partial<
   Record<Facing, Partial<Record<CreaturePart, Box | null>>>
 >;
 const measured = new Map<string, Crops>();
-/** Crop a redesigned champion's look (its key: animation/rig-drawings.ts) to these measured boxes. */
+/** Crop a sketch's look (its key: animation/rig-drawings.ts) to these measured boxes. */
 export function useRedesignCrops(look: string, crops: Crops) {
   measured.set(look, crops);
 }
-/** A redesigned champion's crop for a part, in the look with that key. */
-export function redesignBox(
+/**
+ * A sketch's crop for a part, in the look with that key; undefined for the
+ * game's own drawings, whose crops are measured (animation/rig-bounds.ts).
+ */
+export function sketchBox(
+  id: CharacterId,
   look: string,
   dir: Facing,
   part: CreaturePart,
-): Box | null {
+): Box | null | undefined {
   const own = measured.get(look)?.[dir]?.[part];
-  return own === undefined ? REDESIGN_BOX : own;
+  if (own !== undefined) return own;
+  const design = redesignOf(id);
+  return design && design !== POLISHED[id] ? REDESIGN_BOX : undefined;
 }
 
 const OTHER_ARM: Partial<Record<CreaturePart, CreaturePart>> = {

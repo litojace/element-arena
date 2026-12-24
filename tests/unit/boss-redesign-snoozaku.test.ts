@@ -48,9 +48,7 @@ const sizeOf = ({ images }: ReturnType<typeof frame>) =>
 describe("Snoozaku's redesign", () => {
   afterEach(() => useBossRedesign("somnara", null));
 
-  it("is off until it is chosen", () => {
-    expect(bossRedesignOf("somnara")).toBeUndefined();
-    useBossRedesign("somnara", SNOOZAKU_A);
+  it("is what the game draws Snoozaku in", () => {
     expect(bossRedesignOf("somnara")).toBe(SNOOZAKU_A);
   });
 

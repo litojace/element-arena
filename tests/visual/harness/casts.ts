@@ -1,50 +1,30 @@
-// DEMO ONLY: the redesigned casts a visual run can ask for by name.
-import type { CharacterId } from "@arena/shared";
+// The casts a visual run or a review script can ask for by name.
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { REDESIGNS } from "../../../apps/client/src/champion-redesign/index";
 import { POLISHED } from "../../../apps/client/src/champion-redesign/plush/index";
 import {
   useRedesign,
-  useRedesignCrops,
-  type Crops,
+  type Redesign,
 } from "../../../apps/client/src/champion-redesign/registry";
-import { RIG_BOUNDS as POLISHED_BOUNDS } from "../../../apps/client/src/animation/rig-bounds.polished.data";
-import type { RigBoundsData } from "../../../apps/client/src/animation/rig-bounds";
 
-/** The first sketches, and direction A ("polished"). */
+/**
+ * Version 1's champions, the first sketches, and direction A ("polished"), the
+ * game's own. A champion a cast has no design of is drawn as in version 1.
+ */
 const CASTS = {
+  classic: {},
   sketch: REDESIGNS,
   polished: POLISHED,
-};
+} satisfies Record<string, Partial<Record<CharacterId, Redesign>>>;
 export type RedesignCast = keyof typeof CASTS;
-/** Their measured crops (scripts/rig-bounds), where a cast has been measured. */
-const BOUNDS: Partial<Record<RedesignCast, RigBoundsData>> = {
-  polished: POLISHED_BOUNDS,
-};
 
-/** Crop every look as it was measured: a skin's box, else its champion's own. */
-function useBounds({ looks }: RigBoundsData) {
-  for (const [key, views] of Object.entries(looks)) {
-    const own = looks[key.split("~")[0]];
-    useRedesignCrops(
-      key,
-      Object.fromEntries(
-        Object.entries(own).map(([dir, parts]) => [
-          dir,
-          { ...parts, ...views[dir] },
-        ]),
-      ) as Crops,
-    );
-  }
-}
-
-/** Draw every champion of `cast` in its design, cropped as measured, from now on. */
+/** Draw every champion as in `cast` from now on. */
 export function showCast(cast: RedesignCast) {
-  if (!CASTS[cast])
+  const designs: Partial<Record<CharacterId, Redesign>> = CASTS[cast];
+  if (!designs)
     throw new Error(
       `harness/casts.ts: no cast "${cast}" (${Object.keys(CASTS).join(", ")})`,
     );
-  for (const [id, design] of Object.entries(CASTS[cast]))
-    useRedesign(id as CharacterId, design);
-  const bounds = BOUNDS[cast];
-  if (bounds) useBounds(bounds);
+  for (const id of Object.keys(CHARACTERS) as CharacterId[])
+    useRedesign(id, designs[id] ?? null);
 }

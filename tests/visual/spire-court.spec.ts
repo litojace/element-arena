@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { VISUAL_CAST } from "./cast";
+import { CLASSIC } from "./cast";
 import {
   createRoom,
   openHub,
@@ -1530,7 +1530,7 @@ for (const size of [
         // It reads by hue, gold on lavender: 0.96 of it by colour, today's
         // 0.98.)
         for (const f of summary.filter((f) => !f.id.startsWith("echo"))) {
-          expect(f.seen).toBeGreaterThan(VISUAL_CAST ? 0.55 : 0.65);
+          expect(f.seen).toBeGreaterThan(CLASSIC ? 0.65 : 0.55);
           expect(f.apart).toBeGreaterThan(0.9);
         }
         await snap(
@@ -3627,7 +3627,7 @@ for (const size of [
         // with the wash the zone was drawn for. (The 2.0 Coilemur is caught
         // winding up, its glow over a rounder belly: 0.65–0.66 with the
         // wash, 0.58 with it gone faint.)
-        expectEchoesRead(summary, VISUAL_CAST ? 0.62 : 0.68);
+        expectEchoesRead(summary, CLASSIC ? 0.68 : 0.62);
         for (const f of summary)
           if (!f.id.startsWith("echo")) expect(f.seen).toBeGreaterThan(0.65);
         await snap(
