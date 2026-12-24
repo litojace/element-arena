@@ -1,5 +1,12 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
+import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
+import {
+  TransformMatrix,
+  phaserLib,
+  pipeline as phaserPipeline,
+} from "./phaser-pipeline";
 
 /** Just enough of Phaser for the renderer: a 2D affine matrix and tints. */
 class Matrix {
@@ -50,6 +57,8 @@ class Matrix {
   }
 }
 let calc = new Matrix();
+const require = createRequire(import.meta.url);
+const Earcut = require("phaser/src/geom/polygon/Earcut");
 vi.mock("phaser", () => ({
   default: {
     VERSION: "3.90.0",
@@ -58,24 +67,25 @@ vi.mock("phaser", () => ({
       GetCalcMatrix: () => ({ calc }),
       Graphics: { prototype: {} },
     },
+    Geom: { Polygon: { Earcut } },
     Renderer: {
       WebGL: { Utils: { getTintAppendFloatAlpha: (c: number) => c } },
     },
   },
 }));
 
-const {
-  ARC_TOLERANCE,
-  GRAPHICS_RENDER_PHASER,
-  arcSegments,
-  convexPath,
-  installGraphicsRenderer,
-  renderGraphics,
-} = await import("../../apps/client/src/graphics-render");
+const { GRAPHICS_RENDER_PHASER, installGraphicsRenderer, renderGraphics } =
+  await import("../../apps/client/src/graphics-render");
+const { COMMAND } =
+  await import("../../apps/client/src/graphics-list/commands");
+const { ARC_TOLERANCE, arcSegments } =
+  await import("../../apps/client/src/graphics-list/arc-segments");
+const { convexPoints: convexPath } = await import("./convex-points");
+const { ellipsePoints, MOST_SCALE } =
+  await import("../../apps/client/src/graphics-list/paths");
 const Phaser = (await import("phaser")).default as any;
 
-const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y, width: 1 }));
-
+const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y }));
 describe("the Graphics renderer copied from Phaser", () => {
   it("is installed only on the Phaser version it was copied from", () => {
     // Upgrading Phaser? Compare its GraphicsWebGLRenderer.js with
@@ -127,12 +137,26 @@ describe("arc segments", () => {
       const n = arcSegments(r);
       const sagitta = r * (1 - Math.cos(Math.PI / n));
       if (n < 100) expect(sagitta).toBeLessThanOrEqual(ARC_TOLERANCE + 1e-9);
-      expect(n).toBeGreaterThanOrEqual(12);
+      expect(n).toBeGreaterThanOrEqual(8);
       expect(n).toBeLessThanOrEqual(100);
     }
-    // A spark is a dozen segments, not Phaser's hundred.
-    expect(arcSegments(3)).toBe(12);
+    // A spark is eight segments, not Phaser's hundred.
+    expect(arcSegments(3)).toBe(8);
     expect(arcSegments(100)).toBeLessThan(50);
+  });
+});
+
+describe("ellipse points", () => {
+  it("gives a drop fewer than Phaser's 32, within the tolerance on a sharp screen", () => {
+    expect(ellipsePoints(1, 1)).toBe(8);
+    expect(ellipsePoints(3, 2)).toBe(11);
+    expect(ellipsePoints(300, 100)).toBe(32);
+    for (let width = 0.5; ellipsePoints(width, 4) < 32; width += 0.5) {
+      const away = 1 - Math.cos(Math.PI / ellipsePoints(width, 4));
+      expect(((MOST_SCALE * width) / 2) * away).toBeLessThanOrEqual(
+        ARC_TOLERANCE + 1e-9,
+      );
+    }
   });
 });
 
@@ -159,6 +183,93 @@ describe("convex paths", () => {
         4,
       ),
     ).toBe(true);
+  });
+  /** The same question answered by adding up the angle turned at each corner. */
+  const turnsOnce = (points: { x: number; y: number }[]) => {
+    const edges = points
+      .map((p, i) => {
+        const q = points[(i + 1) % points.length];
+        return { x: q.x - p.x, y: q.y - p.y };
+      })
+      .filter((e) => Math.abs(e.x) + Math.abs(e.y) >= 1e-6);
+    let sign = 0,
+      turn = 0;
+    for (const [i, b] of edges.entries()) {
+      const a = edges.at(i - 1)!,
+        cross = a.x * b.y - a.y * b.x,
+        dot = a.x * b.x + a.y * b.y;
+      if (
+        Math.abs(cross) >
+        1e-9 * Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y)
+      ) {
+        if (sign && Math.sign(cross) !== sign) return false;
+        sign = Math.sign(cross);
+      } else if (dot < 0) return false;
+      turn += Math.atan2(cross, dot);
+    }
+    return (
+      edges.length >= 3 &&
+      sign !== 0 &&
+      Math.abs(Math.abs(turn) - Math.PI * 2) < 0.01
+    );
+  };
+  it("answers as the angles do on random paths of every kind", () => {
+    let seed = 20261222;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+      ring = (n: number, rounds = 1, rough = 0) => {
+        const from = random() * 7,
+          [w, h] = [1 + random() * 80, 1 + random() * 80];
+        return Array.from({ length: n }, (_, i) => {
+          const a = from + (i / n) * Math.PI * 2 * rounds,
+            r = 1 + rough * (random() - 0.5);
+          return [400 + Math.cos(a) * w * r, 300 + Math.sin(a) * h * r];
+        });
+      },
+      kinds: Record<string, (n: number) => number[][]> = {
+        round: (n) => ring(n),
+        "round twice": (n) => ring(n, 2),
+        rough: (n) => ring(n, 1, 0.5),
+        // Corners on a small grid: many repeat, line up or cross.
+        "on a grid": (n) =>
+          Array.from({ length: n }, () => [
+            Math.floor(random() * 5),
+            Math.floor(random() * 5),
+          ]),
+        "points along its sides": (n) => {
+          const corners = ring(n);
+          return corners.flatMap((p, i) => {
+            const q = corners[(i + 1) % n];
+            return [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]];
+          });
+        },
+        "every point twice": (n) => ring(n).flatMap((p) => [p, p]),
+      };
+    for (const [kind, make] of Object.entries(kinds)) {
+      const seen = { convex: 0, not: 0 };
+      for (let i = 0; i < 1500; i++) {
+        const xy = make(3 + Math.floor(random() * 14));
+        if (random() < 0.5) xy.push(xy[0]);
+        if (random() < 0.5) xy.reverse();
+        const path = pts(xy),
+          convex = convexPath(path, path.length);
+        expect(convex, `${kind}: ${JSON.stringify(xy)}`).toBe(turnsOnce(path));
+        seen[convex ? "convex" : "not"]++;
+      }
+      expect(seen.convex + seen.not, kind).toBe(1500);
+      if (kind === "on a grid" || kind === "rough") {
+        expect(seen.convex, kind).toBeGreaterThan(0);
+        expect(seen.not, kind).toBeGreaterThan(0);
+      }
+    }
+  });
+  it("tells a ring that goes round twice from one that goes round once", () => {
+    const twice = pts(
+      Array.from({ length: 23 }, (_, i) => [
+        Math.cos((i * 4 * Math.PI) / 23) * 50,
+        Math.sin((i * 4 * Math.PI) / 23) * 50,
+      ]),
+    );
+    expect(convexPath(twice, 23)).toBe(false);
   });
   it("allows a closing point, repeats and straight runs", () => {
     const closed = pts([
@@ -220,30 +331,52 @@ describe("convex paths", () => {
 });
 
 describe("rendering", () => {
-  /** A pipeline that records what it was asked to draw. */
+  const BYTES = 28,
+    ROOM = 6000;
+  /** A pipeline whose vertices can be read back: three to a triangle. */
   function pipeline() {
-    const tris: number[][] = [];
-    const filled: number[][][] = [];
-    const stroked: number[][][] = [];
-    const tints: number[] = [];
+    const buffer = new ArrayBuffer(ROOM * BYTES),
+      batch = { start: 0, count: 0 },
+      f32 = new Float32Array(buffer);
     return {
-      tris,
-      tints,
-      filled,
-      stroked,
-      renderer: { pipelines: { set() {} } },
+      vertexCount: 0,
+      vertexCapacity: ROOM,
+      vertexViewF32: f32,
+      vertexViewU32: new Uint32Array(buffer),
+      currentBatch: batch,
+      currentUnit: 0,
       fillTint: { TL: 0, TR: 0, BL: 0, BR: 0 },
       strokeTint: { TL: 0, TR: 0, BL: 0, BR: 0 },
       calcMatrix: new Matrix(),
-      batchTri(_: unknown, ...v: number[]) {
-        tris.push(v.slice(0, 6));
-        tints.push(v[10]);
+      /** x0, y0, x1, y1, x2, y2 of each triangle. */
+      get tris() {
+        return Array.from({ length: this.vertexCount / 3 }, (_, i) =>
+          [0, 7, 14].flatMap((v) => [f32[i * 21 + v], f32[i * 21 + v + 1]]),
+        );
       },
-      batchFillPath(path: { x: number; y: number }[]) {
-        filled.push(path.map((p) => [p.x, p.y]));
+      /** Each triangle's colour, at its first corner. */
+      get tints() {
+        return Array.from(
+          { length: this.vertexCount / 3 },
+          (_, i) => this.vertexViewU32[i * 21 + 6],
+        );
       },
-      batchStrokePath(path: { x: number; y: number }[]) {
-        stroked.push(path.map((p) => [p.x, p.y]));
+      /** The middle of a thin line, from its first point to its last. */
+      get line() {
+        const middle = (a: number[], b: number[], from: number) => [
+          (a[from] + b[from]) / 2,
+          (a[from + 1] + b[from + 1]) / 2,
+        ];
+        const { tris } = this,
+          path: number[][] = [];
+        for (let i = 0; i < tris.length; i += 2) {
+          // Top left, bottom left, bottom right; top left, bottom right, top right.
+          const [first, second] = [tris[i], tris[i + 1]];
+          if (!i)
+            path.push([(first[0] + first[2]) / 2, (first[1] + first[3]) / 2]);
+          path.push(middle(first, second, 4));
+        }
+        return path;
       },
     };
   }
@@ -273,7 +406,6 @@ describe("rendering", () => {
     // fillCircle(100, 100, 40): BEGIN_PATH, ARC, FILL_PATH.
     const circle = [1, 0, 100, 100, 40, 0, Math.PI * 2, 0, 0, 8];
     const small = draw(circle);
-    expect(small.filled).toHaveLength(0);
     const n = arcSegments(40);
     expect(small.tris).toHaveLength(n - 1);
     expect(area(small.tris)).toBeCloseTo(Math.PI * 40 * 40, -2);
@@ -286,34 +418,75 @@ describe("rendering", () => {
     expect(draw(circle, 100).tris.length).toBeLessThanOrEqual(100);
   });
 
+  it("writes no triangle where a filled path comes back to its first point", () => {
+    // A square, closed by a line to its first corner as fillPoints writes it.
+    const square = [1, 5, 0, 0, 4, 10, 0, 4, 10, 10, 4, 0, 10, 4, 0, 0, 8];
+    expect(draw(square).tris).toEqual([
+      [0, 0, 10, 0, 10, 10],
+      [0, 0, 10, 10, 0, 10],
+    ]);
+  });
+
   it("keeps a slice's centre and an arc's start and end exactly", () => {
     // slice(0, 0, 10, 0, PI/2): MOVE_TO centre, ARC, CLOSE_PATH, then stroke.
     const p = draw([1, 5, 0, 0, 0, 0, 0, 10, 0, Math.PI / 2, 0, 0, 2, 9]);
-    const path = p.stroked[0];
+    const path = p.line;
     expect(path[0]).toEqual([0, 0]);
     expect(path[1][0]).toBeCloseTo(10);
     expect(path[1][1]).toBeCloseTo(0);
     expect(path.at(-2)![0]).toBeCloseTo(0);
     expect(path.at(-2)![1]).toBeCloseTo(10);
-    expect(path.at(-1)).toEqual([0, 0]);
+    expect(path.at(-1)![0]).toBeCloseTo(0);
+    expect(path.at(-1)![1]).toBeCloseTo(0);
     for (const [x, y] of path.slice(1, -1))
-      expect(Math.hypot(x, y)).toBeCloseTo(10, 6);
+      expect(Math.hypot(x, y)).toBeCloseTo(10, 5);
   });
 
-  it("still fills a concave shape with Phaser's earcut", () => {
-    const l = [1, 5, 0, 0, 4, 10, 0, 4, 10, 4, 4, 4, 4, 4, 4, 10, 4, 0, 10, 8];
-    const p = draw(l);
-    expect(p.tris).toHaveLength(0);
-    expect(p.filled).toEqual([
-      [
-        [0, 0],
-        [10, 0],
-        [10, 4],
-        [4, 4],
-        [4, 10],
-        [0, 10],
-      ],
-    ]);
+  it("still cuts a concave shape with Phaser's earcut", () => {
+    const l = [0, 0, 10, 0, 10, 4, 4, 4, 4, 10, 0, 10],
+      cut: number[] = Earcut(l);
+    const list = [1, 5, 0, 0, 4, 10, 0, 4, 10, 4, 4, 4, 4, 4, 4, 10, 4, 0, 10];
+    const { tris } = draw([...list, 8]);
+    expect(tris.flat()).toEqual(cut.flatMap((p) => [l[p * 2], l[p * 2 + 1]]));
+    expect(area(tris)).toBe(64);
+  });
+
+  it("writes the same commands as Phaser's fillPoints and strokePoints", () => {
+    installGraphicsRenderer(Phaser);
+    const source = readFileSync(
+        "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
+        "utf8",
+      ),
+      { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
+    const theirs = (name: string) =>
+      new Function(
+        "Commands",
+        `return { ${[
+          ...["beginPath", "closePath", "moveTo", "lineTo"],
+          ...["fillPath", "strokePath", name],
+        ]
+          .map(
+            (n) =>
+              source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
+          )
+          .join(",")} }`,
+      )(COMMAND);
+    const points = [
+      { x: 1, y: 2 },
+      { x: 3, y: 4 },
+      { x: 5, y: 7 },
+    ];
+    for (const [name, ours] of [
+      ["fillPoints", fillPoints],
+      ["strokePoints", strokePoints],
+    ] as const)
+      for (const more of [[], [true], [false, true], [true, true, 2]]) {
+        const a = { commandBuffer: [] as number[], ...theirs(name) },
+          b = { commandBuffer: [] as number[] };
+        a[name](points, ...more);
+        expect(ours.call(b, points, ...more)).toBe(b);
+        expect(b.commandBuffer).toEqual(a.commandBuffer);
+      }
   });
 
   it("fills each triangle of a row where it belongs, in its own color", () => {
@@ -340,7 +513,7 @@ describe("rendering", () => {
     expect(p.tints[2]).not.toBe(p.tints[1]);
   });
 
-  it("draws ellipses with the same commands as Phaser's fillEllipse", () => {
+  it("fills an ellipse as one command, with the corners of Phaser's path", () => {
     installGraphicsRenderer(Phaser);
     const g = { commandBuffer: [] as number[] };
     Phaser.GameObjects.Graphics.prototype.fillEllipse.call(
@@ -349,17 +522,27 @@ describe("rendering", () => {
       20,
       40,
       20,
-      4,
+      7,
     );
-    // Phaser: getPoints(4) round the ellipse, then fillPoints(points, true).
-    const c = (a: number) => Math.cos(a),
-      s = (a: number) => Math.sin(a);
-    const expected = [1, 5, 30, 20];
-    for (let i = 1; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2;
-      expected.push(4, 10 + 20 * c(a), 20 + 10 * s(a));
-    }
-    expected.push(4, 30, 20, 8);
-    expect(g.commandBuffer).toEqual(expected);
+    expect(g.commandBuffer).toHaveLength(6);
+    const drawn = phaserPipeline(),
+      view = new TransformMatrix(2.5, 0.3, -0.2, 2.4, -40, 12.5);
+    commandDrawer(phaserLib)(g.commandBuffer, drawn.p, view, 1);
+    // Phaser: getPoints(7) round the ellipse, then fillPoints(points, true).
+    const corner = (i: number) => {
+      const a = (i / 7) * Math.PI * 2,
+        x = 10 + 20 * Math.cos(a),
+        y = 20 + 10 * Math.sin(a);
+      return [x * 2.5 - y * 0.2 - 40, x * 0.3 + y * 2.4 + 12.5];
+    };
+    const expected = [1, 2, 3, 4, 5].flatMap((i) =>
+      [0, i, i + 1].flatMap(corner),
+    );
+    const f32 = (drawn.p as any).vertexViewF32,
+      count = (drawn.p as any).vertexCount;
+    expect(count).toBe(15);
+    expected.forEach((v, i) =>
+      expect(f32[Math.floor(i / 2) * 7 + (i % 2)]).toBeCloseTo(v, 3),
+    );
   });
 });

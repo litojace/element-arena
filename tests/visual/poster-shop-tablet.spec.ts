@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LOCALES } from "../../apps/client/src/i18n/all";
-import { dealWordProblems, dealWords } from "./deal-words";
 import { openLobby, settle, snap } from "./helpers";
+import { DEAL, itemWords, wordProblems } from "./item-words";
 
 // The Shop on Poster on a tablet held sideways (an iPad: a touch screen
 // taller than a phone, so the phone hit areas of ui/phone-fit.css don't
@@ -116,8 +116,11 @@ for (const size of SIZES)
 // (Vietnamese's "Điện Thần thoại" pushed it 20 px past Close at 1024 px).
 // Mythic Hall says its short word on a tablet, as on a phone, and each
 // word sits in the middle of its tab, so the gaps between them are even.
-for (const size of SIZES)
-  for (const lang of ["en", "es", "vi"])
+// Japanese pushed Pets 29 px past the row at 1024 px, and Korean's one-letter
+// Pets was 41 px on the largest iPad, where Mythic Hall has room for its long
+// words (24 Dec).
+for (const size of [...SIZES, { width: 1366, height: 1024 }])
+  for (const { id: lang } of LOCALES)
     test(`the tablet Shop's tabs each keep 48 px and fit beside Close (${lang}, ${size.width}x${size.height})`, async ({
       browser,
     }, info) => {
@@ -185,6 +188,25 @@ for (const size of SIZES)
                 };
               })
               .filter((b) => Math.abs(b.off) > 1),
+            // Mythic Hall is two parts (one hides on a tablet): where both
+            // show, the tab's own gap must not part a name with no space.
+            parted: buttons
+              .filter(
+                (b) =>
+                  b.querySelector(".fit-tab-more")?.getClientRects().length,
+              )
+              .map((b) => {
+                const range = document.createRange();
+                range.selectNodeContents(b);
+                const shown = range.getBoundingClientRect().width,
+                  plain = document.createElement("span");
+                plain.style.whiteSpace = "nowrap";
+                plain.textContent = b.textContent;
+                b.append(plain);
+                const whole = plain.getBoundingClientRect().width;
+                plain.remove();
+                return shown - whole;
+              }),
             more: [...tabs.querySelectorAll<HTMLElement>(".fit-tab-more")].some(
               (m) => m.getBoundingClientRect().width > 0,
             ),
@@ -199,7 +221,11 @@ for (const size of SIZES)
           row.pastClose,
           "a tab reaches past Close's left",
         ).toBeLessThanOrEqual(0.5);
-        expect(row.more, "Mythic Hall's long words shown").toBe(false);
+        for (const extra of row.parted)
+          expect(extra, "a gap inside Mythic Hall's name").toBeLessThan(1);
+        expect(row.more, "Mythic Hall's long words shown").toBe(
+          size.width > 1200,
+        );
         await snap(page, info, `poster-shop-tablet-tabs-${lang}-${size.width}`);
         expect(errors).toEqual([]);
       } finally {
@@ -227,7 +253,7 @@ for (const { id: lang } of LOCALES)
         lang,
       );
       const errors = await openShop(page);
-      const words = dealWords(lang);
+      const words = itemWords(lang);
       for (const size of [
         { width: 667, height: 375 },
         { width: 844, height: 390 },
@@ -240,7 +266,7 @@ for (const { id: lang } of LOCALES)
         await settle(page);
         expect
           .soft(
-            await dealWordProblems(page, words),
+            await wordProblems(page, DEAL, words),
             `${size.width}x${size.height}`,
           )
           .toEqual([]);

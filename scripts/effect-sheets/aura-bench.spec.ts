@@ -1,12 +1,11 @@
-/** The Shop's auras on every floor at once, in seconds (README.md, "Auras").
+/** The auras, sold and earned, on every floor at once, in seconds (README.md, "Auras").
  * ONLY picks some; one picture an aura in OUT. */
 import { test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { ONLY, wornAuras } from "./aura-list";
 
 const OUT = resolve(process.env.OUT ?? "aura-bench");
-const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 const CSS = `body{margin:0;padding:10px;background:#17191f;color:#f4ecd8;font:13px sans-serif;width:max-content}
 h2{margin:4px 0;font-size:16px}.row{display:flex;gap:6px;margin-bottom:6px;align-items:end}
 figure{margin:0;text-align:center}.cell{position:relative;overflow:hidden}
@@ -23,10 +22,7 @@ test("every aura on every floor", async ({ browser }) => {
     url: `/@fs${process.cwd()}/scripts/effect-sheets/aura-bench-page.ts`,
   });
   await page.waitForFunction(() => (window as any).benchReady);
-  const auras = LOOK_ITEMS.filter((i) => i.slot === "aura")
-    .map((i) => i.id)
-    .filter((id) => !ONLY.length || ONLY.includes(id));
-  for (const id of auras) {
+  for (const { id } of wornAuras(ONLY)) {
     await page.evaluate((id) => (window as any).renderBench([id]), id);
     await page.waitForFunction(() =>
       [...document.images].every((i) => i.complete && i.naturalWidth > 0),

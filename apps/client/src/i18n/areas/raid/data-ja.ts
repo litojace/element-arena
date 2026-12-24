@@ -631,7 +631,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.conductor-frame": "コンダクターフレーム",
   "raid.reward.conductor-frame.description": "黄色と青のアークで結ばれた銅の角",
   "raid.reward.spark-aura": "スパークオーラ",
-  "raid.reward.spark-aura.description": "黄色と青の火花がキャラの足元を回る",
+  "raid.reward.spark-aura.description":
+    "もこもこの雷雲の上に立つ。金と青のいなずまがゆっくり回る",
   "raid.reward.twin-spark": "ツインスパーク",
   "raid.reward.twin-spark.description":
     "小さなカミナリクラゲ2匹が火花のシャワーの中で出会う",
@@ -650,7 +651,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.brazier-frame": "かがり火フレーム",
   "raid.reward.brazier-frame.description": "角が燃えるダークブロンズのフレーム",
   "raid.reward.ember-aura": "エンバーオーラ",
-  "raid.reward.ember-aura.description": "光る輪のまわりを温かい火の粉が漂う",
+  "raid.reward.ember-aura.description":
+    "ぽってりキャンドルが溶けて、足元にロウの輪。炎がゆらゆら",
   "raid.reward.feather-fall": "フェザーフォール",
   "raid.reward.feather-fall.description":
     "炎の羽が扇のように広がって、ふわりとあなたのまわりを舞う",
@@ -669,7 +671,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass": "ステンドグラスフレーム",
   "raid.reward.stained-glass.description": "虹色クリスタルのフレーム",
   "raid.reward.halo-aura": "ヘイローオーラ",
-  "raid.reward.halo-aura.description": "プリズム水晶が回る金色の光輪",
+  "raid.reward.halo-aura.description":
+    "水晶の殻のちびカタツムリが足元をぐるり。通ったあとは虹",
   "raid.reward.rainbow-fan": "レインボーファン",
   "raid.reward.rainbow-fan.description":
     "虹色クリスタルのかけらの扇が背中に咲く",
@@ -689,7 +692,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.conqueror": "征服者フレーム",
   "raid.reward.conqueror.description": "光るコアのある彫刻石のフレーム",
   "raid.reward.mountain-aura": "マウンテンオーラ",
-  "raid.reward.mountain-aura.description": "キャラの足元に金色の輪",
+  "raid.reward.mountain-aura.description":
+    "足元にポケットサイズの山脈。雪の峰に苔の丘、ちいさな雲つき",
   "raid.reward.rockslide-flex": "岩山マッスル",
   "raid.reward.rockslide-flex.description":
     "せり上がる岩山に飛び乗って、小石がはねる中で力こぶ",
@@ -713,7 +717,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef": "リーフフレーム",
   "raid.reward.reef.description": "真珠付きのサンゴのフレーム",
   "raid.reward.tidal-aura": "タイダルオーラ",
-  "raid.reward.tidal-aura.description": "キャラの足元でうねる水の輪",
+  "raid.reward.tidal-aura.description":
+    "泡が支える輪っかの小川を、赤ちゃんウーパールーパー2匹がすいすい",
   "raid.reward.splashdown": "スプラッシュダウン",
   "raid.reward.splashdown.description":
     "背中で波が立ち上がり、しぶきとなって砕ける",
@@ -730,8 +735,9 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.nights-end": "夜の終わり",
   "raid.reward.crescent": "三日月フレーム",
   "raid.reward.crescent.description": "金色の月がある夜空色のフレーム",
-  "raid.reward.nightmote": "ホタルオーラ",
-  "raid.reward.nightmote.description": "ランタンの光のホタルが足元を回る",
+  "raid.reward.nightmote": "夜のしずくオーラ",
+  "raid.reward.nightmote.description":
+    "こぼれたインクのお堀を、インクの子猫3匹がぱちゃぱちゃ泳ぐ",
   "raid.reward.crescent-bow": "三日月のおじぎ",
   "raid.reward.crescent-bow.description":
     "インクの猫が三日月に乗って登場、ぺこりとおじぎ",
@@ -753,7 +759,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.moonglass.description":
     "銀の三日月が付いたガラスのようなラベンダーフレーム",
   "raid.reward.lullaby-aura": "子守唄オーラ",
-  "raid.reward.lullaby-aura.description": "ふわふわの音符がキャラの足元を回る",
+  "raid.reward.lullaby-aura.description":
+    "キミ専用のふかふか星クッション。先客は眠るひつじ3匹",
   "raid.reward.sweet-dreams": "いい夢見てね",
   "raid.reward.sweet-dreams.description":
     "小さな夢のバクが、後ろで星の雲に乗ってすやすや",

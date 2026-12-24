@@ -1,7 +1,7 @@
 import {
   RULES,
   blankInput,
-  maxHealth,
+  fullHealthOf,
   skillReady,
   ULT_SLOT,
   type Fighter,
@@ -132,8 +132,8 @@ function playOut(
   copy.zones = copy.zones.filter((z) => !unseen(z));
   const me = copy.players.find((p) => p.id === meId)!,
     enemy = copy.players.find((p) => p.id === enemyId)!;
-  const myMax = maxHealth(me.character, copy.mode, copy.players.length),
-    enemyMax = maxHealth(enemy.character, copy.mode, copy.players.length);
+  const myMax = fullHealthOf(me, copy.mode, copy.players.length),
+    enemyMax = fullHealthOf(enemy, copy.mode, copy.players.length);
   const myHp = me.hp,
     enemyHp = enemy.hp;
   const theirs = enemy.lastInput;

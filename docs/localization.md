@@ -113,8 +113,12 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   `themes/poster/vietnamese.css` under `:lang(vi)`). The language specs run
   `expectMarksWhole` (`tests/visual/marks-cut.ts`) on each Vietnamese
   screen: it finds a cut mark by its pixels, which `scrollHeight` never
-  sees. A player's name can be Vietnamese in any language, so its box has
-  the room without `:lang(vi)` (`tests/visual/vietnamese-names.spec.ts`). Ink on the edge of a neighbour's letters doesn't count: CI's
+  sees. A 10 px line can lose a whole acute as one pixel (the Lobby's
+  "ĐANG CHỌN CHẾ ĐỘ" read "CHÊ"), so a solid pixel counts double, and the
+  rest of the letter under the cut is not taken for a neighbour. It only
+  sees the states a spec opens: call it in each one that has its own words.
+  A player's name can be Vietnamese in any language, so its box has the room
+  without `:lang(vi)` (`tests/visual/vietnamese-names.spec.ts`). Ink on the edge of a neighbour's letters doesn't count: CI's
   Chromium can draw a heading's letter one pixel aside while the box under
   it is lifted. A box behind something solid (the Lobby's open seat under
   an open comic or panel) is not judged: its words don't show, and what
@@ -295,6 +299,7 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
 | The Hum (story)          | Tiếng Ngân                  | el Son                               | 共鸣               | ひびき                         | 울림                 |
 | The wrong note (story)   | Nốt sai                     | la nota equivocada                   | 错音               | まちがった音                   | 틀린 음              |
+| Encore (story)           | Encore                      | Encore                               | Encore             | アンコール                     | 앙코르               |
 | Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
 | Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |
 | Rank                     | Hạng / Xếp hạng             | Rango                                | 段位               | ランク                         | 랭크                 |

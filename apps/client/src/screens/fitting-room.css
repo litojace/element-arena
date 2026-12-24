@@ -363,9 +363,6 @@
 .fit-hint {
   flex: 1;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .fit-room[data-fit-mode="wardrobe"] .fit-head {
   border-bottom: 1px solid var(--ui-line);

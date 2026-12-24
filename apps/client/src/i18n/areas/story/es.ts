@@ -16,9 +16,35 @@ const lines: Lines<typeof story> = {
   "story.comic.you": "Tú",
 
   "story.title.ally": "Aliado",
+  "story.escort.mortar": "Mortero",
   "story.echo.name": "Eco de {name}",
-  "story.rule.noUltimate":
-    "Aquí no hay definitivas. Shh, no despiertes a la montaña.",
+  "story.keeper.count": "Progreso de la fase",
+  "story.hud.wave.one": "Oleada {wave}/{waves} · {n} Eco",
+  "story.hud.wave.other": "Oleada {wave}/{waves} · {n} Ecos",
+  "story.hud.echoes.one": "Queda {n} Eco",
+  "story.hud.echoes.other": "Quedan {n} Ecos",
+  "story.hud.beat": "¡Vence a todos los Ecos!",
+  "story.brief.label": "Info de la etapa",
+  "story.brief.waves.one":
+    "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
+  "story.brief.waves.other":
+    "{n} oleadas de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
+  "story.rule.noUltimate": "Aquí no hay definitivas.",
+  "story.rule.turbo": "Las habilidades vuelven el doble de rápido.",
+  "story.rule.glass": "Cada golpe duele un 50% más.",
+  "story.rule.orbs": "Caen el doble de orbes.",
+  "story.rule.crown":
+    "Quédate a solas en el círculo central para ganar la ronda.",
+  "story.rule.random": "¡Sorpresa! Un luchador al azar cada ronda.",
+  "story.rule.speed": "Todo el mundo corre mucho más.",
+  "story.rule.giants": "Todos se ven enormes. Los golpes no cambian.",
+  "story.rule.rush": "Recoge gemas y llévalas a casa.",
+  "story.rule.crown-chase":
+    "Quédate a solas en el círculo móvil para ganar la ronda.",
+  "story.rule.meteor-mayhem":
+    "Llueven estrellas. ¡Esquiva los círculos marcados!",
+  "story.rule.ultimate-overload":
+    "Las definitivas cargan cuatro veces más rápido.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
   "story.stage.main": "Fase {n}",
@@ -58,7 +84,48 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardHits.other": "Que la trampa te dé {n} veces como mucho",
   "story.goal.hazardNone": "Que la trampa no te dé nunca",
   "story.goal.hazardOnEnemy": "Que la trampa le dé al rival ×{n}",
-  "story.goal.pillars": "Atrae la embestida a {n} pilares",
+  "story.goal.pillars.grumblecrag": "Atrae la embestida a {n} pilares",
+  "story.goal.pillars.tidewyrm": "Deja varado a Tidelotl en una isla ×{n}",
+  "story.goal.pillars.gloomshade": "Enciende tú los faroles ×{n}",
+  "story.goal.pillars.somnara": "Pisa tú las runas correctas ×{n}",
+  "story.goal.pillars.prismatail": "Pasa el rayo que rompe el escudo ×{n}",
+  "story.goal.pillars.emberwing": "Enciende tú los braseros ×{n}",
+  "story.goal.pillars.storm-twins": "Anula tu marca de polaridad ×{n}",
+  "story.goal.feat.grumblecrag":
+    "Todas las embestidas chocan con un pilar (3 o más)",
+  "story.goal.feat.tidewyrm": "Deja varado a Tidelotl 4 veces",
+  "story.goal.feat.gloomshade": "Que nadie golpee una copia",
+  "story.goal.feat.somnara":
+    "Resuelve un sueño sin runas equivocadas ni tiempos agotados",
+  "story.goal.feat.prismatail": "Rompe el escudo en menos de 8 s, 3 veces",
+  "story.goal.feat.emberwing":
+    "Derriba a Lumiwick a menos de 20 s de despegar, 3 veces",
+  "story.goal.feat.storm-twins":
+    "Vence a los dos gemelos con 2 s de diferencia como mucho",
+  "story.goal.firstTry": "Supera el último truco del Guardián a la primera",
+  "story.goal.answer.bubbles": "Revienta burbujas del capitán ×{n}",
+  "story.goal.answer.polarity": "Anula la polaridad junto a un aliado ×{n}",
+  "story.goal.answer.dive": "Dale al capitán justo tras su picada ×{n}",
+  "story.goal.skillHits.none": "Que {skill} no te dé nunca",
+  "story.goal.skillHits.one": "Que {skill} te dé una vez como mucho",
+  "story.goal.skillHits.other": "Que {skill} te dé {n} veces como mucho",
+  "story.goal.skillHitsRound.none": "Gana una ronda sin que te dé {skill}",
+  "story.goal.skillHitsRound.one":
+    "Gana una ronda sin que {skill} te dé más de una vez",
+  "story.goal.skillHitsRound.other":
+    "Gana una ronda sin que {skill} te dé más de {n} veces",
+  "story.goal.bankGems": "Guarda tú {n} gemas en una ronda",
+  "story.goal.bankGemsKept":
+    "Guarda tú {n} gemas en una ronda sin perder ninguna",
+  "story.goal.orbs": "Recoge {n} orbes",
+  "story.goal.orbsRound": "Recoge {n} orbes en una ronda",
+  "story.goal.noDash": "Gana sin usar el impulso",
+  "story.goal.noDashRound": "Gana una ronda sin usar el impulso",
+  "story.goal.kosWithin":
+    "Noquea a {n} rivales con {s} s de diferencia como mucho",
+  "story.goal.roundElements": "Gana {n} rondas con elementos distintos",
+  "story.goal.escortAbove.mortar": "Que el mortero no baje del {pct}% de vida",
+  "story.goal.escortAbove.fawnfare": "Que no baje del {pct}% de vida",
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
   "story.goal.championOf": "Gana con {names}",
 };

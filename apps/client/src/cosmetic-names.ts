@@ -126,6 +126,9 @@ export const seasonLook = (theme: SeasonTheme) => ({
 /** A weekly arcade's name ("Crown Chase"). */
 export const arcadeName = (id: ArcadeId) =>
   translated(`shop.arcade.${id}`, ARCADE_EVENTS[id].name);
+/** A weekly arcade event's tip: what to watch for. */
+export const arcadeTip = (id: ArcadeId) =>
+  translated(`progress.journey.arcade.${id}.tip`, ARCADE_EVENTS[id].tip);
 
 /** A set's name: "Candy set", "Sky Pirates skins". */
 export const bundleName = (b: ShopBundle) =>
