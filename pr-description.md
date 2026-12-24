@@ -53,14 +53,14 @@ No change: story mode is off, so nothing here shows in its pictures or words.
 - **Local round:** all 724 story, keeper-art, share-card, Plaza controls and Lobby stage visual tests at `ef7695b73`; then, with main `c135b47b7` (#1664, #1677) in, typecheck, lint, the build and 10,730 unit and integration tests (1 skipped).
 - **At the head, `e00f3b105`,** with main `b1c43616a` (the chapter stamp, #1554) in: typecheck, lint on the story files that merge brought, the build, 10,743 unit and integration tests (1 skipped), and the stamp, map, trail and "so far" visual specs (101 passed).
 - **A name beside a caption:** measured on 76 of the 78 pages (the other two follow a second reply), in vi, es and en at 667×375 and vi at 852×393 with the Dynamic Island: none stands against one.
-- **Apps 1.0 and 1.1 (584) while Apple reviews:** no migration, no route or message changes. On the server only Cragmuff's story fight changes (which ally says its line, and the lines' words), and a story stage can't be opened while `STORY_ENABLED` is off. Read in the code; the old apps were not run against this server.
+- **Apps 1.0 and 1.1 (584), both in players' hands, keep working:** no migration, no route or message changes. On the server only Cragmuff's story fight changes (which ally says its line, and the lines' words), and a story stage can't be opened while `STORY_ENABLED` is off. Read in the code; the old apps were not run against this server.
 - On one worker: `effect-budget`, `match-nothing-loads`, `battle-style-budget` and `cosmetic-displays`, 20 passed.
 - The Spanish word test learns the noun "terquedad".
 - **Not checked:** a real iPhone. The whole chapter and its Keeper's stage are played on one before the story is turned on.
 
 ## When it merges
 
-Its full run is 51646523415, on `e00f3b105`. Please merge it with a merge commit, not a squash: some commits say `[skip ci]`, and chapters 2 to 4 are built on this branch.
+Its full run 51646523415 on `e00f3b105` is green: `verify` and all 30 visual shards. Please merge it with a merge commit, not a squash: some commits say `[skip ci]`, and chapters 2 to 4 are built on this branch.
 
 ## Lane
 
