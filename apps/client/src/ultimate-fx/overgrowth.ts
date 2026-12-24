@@ -207,19 +207,17 @@ function flowerHead(
 
 /** A clump's leaves: which way each points, how far out, and its tone. */
 const LEAVES = [
-  [2.9, 0.62, 0],
-  [0.25, 0.62, 0],
-  [1.5, 0.5, 0],
-  [-2.8, 0.7, 1],
-  [-0.35, 0.7, 1],
-  [0.75, 0.42, 1],
-  [2.3, 0.42, 1],
-  [-1.1, 0.72, 2],
-  [-1.9, 0.76, 3],
-  [-2.6, 0.36, 2],
+  [-2.8, 0.7, 0],
+  [-0.35, 0.7, 0],
+  [0.75, 0.42, 0],
+  [2.3, 0.42, 0],
+  [-1.1, 0.72, 1],
+  [-1.9, 0.76, 2],
+  [-2.6, 0.36, 1],
 ] as const;
+/** What shows between them: the leaves underneath, in one piece. */
+const HEDGE_SHADE = mixColour(TURF, INK, 0.24);
 const HEDGE_TONES = [
-  mixColour(TURF, INK, 0.12),
   mixColour(TURF, LEAF, 0.4),
   LEAF,
   mixColour(LEAF, LIT, 0.55),
@@ -229,7 +227,7 @@ const HEDGE_TONES = [
 function hedge(g: G, at: Pt, n: number, size: number, up: number, alpha = 1) {
   const r = size * (0.92 + hash(n) * 0.24),
     y = at.y - r * 0.7 * up;
-  g.fillStyle(mixColour(TURF, INK, 0.32), alpha).fillEllipse(
+  g.fillStyle(HEDGE_SHADE, alpha).fillEllipse(
     at.x,
     y,
     r * 2.05,
@@ -237,7 +235,7 @@ function hedge(g: G, at: Pt, n: number, size: number, up: number, alpha = 1) {
     20,
   );
   LEAVES.forEach(([turn, far, tone], i) => {
-    const a = turn + (hash(n * 7 + i) - 0.5) * 0.8,
+    const a = turn + (hash(n * 7 + i + 3) - 0.5) * 0.8,
       along = (d: number): Pt => ({
         x: at.x + Math.cos(a) * r * d,
         y: y + Math.sin(a) * r * 0.9 * d * up,
@@ -333,7 +331,7 @@ function bedOfTurf(g: G, at: Pt, r: number, spread: number, alpha: number) {
     out * 1.93 * SQ,
     64,
   );
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 10; i++) {
     const p = onRing(at.x, at.y, out * (0.2 + 0.6 * hash(i * 7)), i * 2.4),
       w = r * (0.2 + 0.2 * hash(i + 4)) * spread;
     g.fillStyle(
