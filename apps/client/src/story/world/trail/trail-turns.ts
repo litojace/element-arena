@@ -15,6 +15,8 @@ export const TRAIL_TURNS: Readonly<Record<string, string>> = {
   c2: "c2-t8",
   // Every lantern of the Gardens is out until Inkpurr gives the light back.
   c3: "c3-t8",
+  // The Glare lies on the Promenade until Prismell is won.
+  c5: "c5-t8",
 };
 
 /** What the name of a picture from before ends in. */

@@ -14,7 +14,8 @@
  * claude/story-design, "The region" and "Main quests"); chapter 2's are
  * Pearlwater Shallows' (docs/story/chapter-2.md there), chapter 3's Inkwell
  * Gardens' (docs/story/chapter-3.md), chapter 4's Dozy Heights'
- * (docs/story/chapter-4.md there).
+ * (docs/story/chapter-4.md) and chapter 5's Prism Promenade's
+ * (docs/story/chapter-5.md there).
  */
 
 /** A place a stop can sit in. */
@@ -92,7 +93,25 @@ export type TrailSceneId =
   /** The Nest's foot: the marble steps, Astrabun's mortar. */
   | "nestFoot"
   /** The Keeper's lair: Snoozaku's nest on the Cloud Deck. */
-  | "cloudNest";
+  | "cloudNest"
+  /** The West Arch, over the road into the Promenade. */
+  | "westArch"
+  /** The free sunglasses, and the lamp Lumoth can't pass. */
+  | "sunStall"
+  /** Glasshouse Row, every curtain shut. */
+  | "glasshouseRow"
+  /** The Mirror Garden: clipped hedges, mirrors on posts. */
+  | "mirrorGarden"
+  /** The Promenade itself: fountains, crystal statues, the photo spot. */
+  | "runway"
+  /** The Lancer's Court, sunk in the marble. */
+  | "lancersCourt"
+  /** The long colonnade before the doors. */
+  | "longColonnade"
+  /** Trinket's glasshouse, with a light on. */
+  | "trinkets"
+  /** The Keeper's lair: the Sun Atrium, its bronze doors ajar. */
+  | "sunAtrium";
 
 export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "ch1.opening": "trailhead",
@@ -133,6 +152,15 @@ export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
   "c4-t6": "starGarden",
   "c4-t7": "nestFoot",
   "c4-t8": "cloudNest",
+  "ch5.opening": "westArch",
+  "c5-t1": "sunStall",
+  "c5-t2": "glasshouseRow",
+  "c5-t3": "mirrorGarden",
+  "c5-t4": "runway",
+  "c5-t5": "lancersCourt",
+  "c5-t6": "longColonnade",
+  "c5-s2": "trinkets",
+  "c5-t8": "sunAtrium",
 };
 
 /** The scene a stop sits in. */
