@@ -405,6 +405,8 @@ for (const size of SIZES)
         const errors = await start(page, size, lang, FRIENDS);
         await openMap(page);
         await page.click("[data-wm-tab='notebook']");
+        // A chapter finished opens the Notebook on "So far" (so-far.ts).
+        await page.click("[data-wm-region='1']");
         await settle(page);
         const shown = await friendsShown(page);
         expect(shown.map((f) => [f.name, f.won])).toEqual([

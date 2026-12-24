@@ -121,6 +121,20 @@
   }
 }
 
+/* A phone's Notebook: three friends whole beside the chests, two lines each
+   in the longest languages. */
+@media (max-height: 420px) {
+  :root[data-ui="poster"] .wm-friends .friend-list {
+    gap: 5px;
+  }
+  :root[data-ui="poster"] .wm-friends .friend-words {
+    gap: 0;
+  }
+  :root[data-ui="poster"] .wm-friends :is(.friend-next, .friend-pays) {
+    line-height: 1.25;
+  }
+}
+
 @media (min-width: 1100px) and (min-height: 640px) {
   :root[data-ui="poster"] .wm-friends .friend-face {
     width: 48px;
