@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
   "settings.vibration": "Rung",
   "settings.vibration.note": "Rung rung mỗi lần ra đòn trúng nè.",
   "settings.motion": "Giảm chuyển động",
-  "settings.motion.note": "Tướng, hiệu ứng và menu chill hơn hẳn.",
+  "settings.motion.note":
+    "Dịu hơn chứ không mất: hào quang, màn ra sân và hiệu ứng đứng yên, hiện rồi mờ dần.",
 
   "settings.display": "Hiển thị",
   "settings.graphics": "Đồ hoạ",
@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.note.high":
     "Plaza sống động nhất: thú nhỏ dạo chơi, đèn đêm lung linh, nét căng trên màn hình xịn.",
   "settings.graphics.note.low":
-    "Plaza nhẹ tênh cho máy đời cũ: tạm vắng thú nhỏ và đèn đêm, mượt hết mức máy chạy được. Vào trận vẫn đủ mọi đòn, cảnh báo và chiêu, chỉ bớt mấy tia lấp lánh trang trí thôi.",
+    "Vẫn đủ đòn, cảnh báo, đồ bạn mặc. Bớt độ nét, tia sáng, cảnh Plaza.",
   "settings.graphics.note.auto":
-    "Mở màn ở mức Cao. Plaza tự hạ xuống Thấp nếu bị giật; trong trận chỉ bớt tia lấp lánh khi khung hình còn chậm.",
+    "Tự chọn cho bạn. Plaza xuống Thấp nếu bị giật, trận đấu tự điều chỉnh, và có hạ gì thì game sẽ báo bạn.",
   "settings.graphics.note.autoLow":
     "Tự động đã chọn {level} cho Plaza trên máy này ({why}). Trận đấu tự điều chỉnh. Chọn Cao để thử lại nha.",
+  "settings.graphics.lowered.battle":
+    "Tự động hạ đồ hoạ trận cho mượt nha. Đồ bạn mặc vẫn đủ hết.",
+  "settings.graphics.lowered.plaza":
+    "Plaza hơi chậm nên Tự động đã chuyển sang Thấp. Đổi lại trong Cài đặt nhé.",
   "settings.graphics.why.gpu": "máy đang vẽ mà không có card đồ hoạ",
   "settings.graphics.why.fps": "Plaza chỉ chạy {fps} fps",
   "settings.graphics.why.slow": "máy chạy hơi đuối",

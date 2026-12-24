@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
   "settings.vibration": "Vibración",
   "settings.vibration.note": "Bzz bzz cada vez que conectas un golpe.",
   "settings.motion": "Reducir movimiento",
-  "settings.motion.note": "Luchadores, efectos y menús en modo zen.",
+  "settings.motion.note":
+    "Modo zen, no apagado: tu aura, entradas y efectos se quedan quietos y se desvanecen.",
 
   "settings.display": "Pantalla",
   "settings.graphics": "Gráficos",
@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.note.high":
     "La Plaza a todo lo que da: animalitos, brillo nocturno y todas las luces, nítida en pantallas de alta resolución.",
   "settings.graphics.note.low":
-    "Una Plaza ligerita para celulares viejitos: sin animalitos ni brillo nocturno, tan fluida como aguante tu cel. En combate siguen todos los ataques, avisos y habilidades, solo con menos chispitas decorativas.",
+    "Siguen los ataques, los avisos y todo tu look. Bajan la nitidez, las chispas y parte de la Plaza.",
   "settings.graphics.note.auto":
-    "Empieza en Alto. La Plaza baja a Bajo si va lenta; en combate solo se quitan chispitas mientras los fotogramas vayan lentos.",
+    "Elige por ti. La Plaza baja a Bajo si va lenta, los combates se ajustan solos y te avisamos cuando Auto baje algo.",
   "settings.graphics.note.autoLow":
     "Auto eligió {level} para la Plaza en este dispositivo ({why}). Los combates se ajustan solos. Elige Alto para intentarlo otra vez.",
+  "settings.graphics.lowered.battle":
+    "Auto bajó los gráficos para ir más fluido. Tu look sigue completo.",
+  "settings.graphics.lowered.plaza":
+    "La Plaza iba lenta, así que Auto la pasó a Bajo. Puedes cambiarla en Ajustes.",
   "settings.graphics.why.gpu": "dibuja sin tarjeta gráfica",
   "settings.graphics.why.fps": "la Plaza iba a {fps} fps",
   "settings.graphics.why.slow": "iba lento",

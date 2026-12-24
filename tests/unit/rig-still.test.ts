@@ -1,0 +1,188 @@
+import { describe, expect, it, vi } from "vitest";
+import type { CharacterId } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { WORLD_ART } from "../../packages/shared/src/world-art";
+import { FighterRig } from "../../apps/client/src/animation/rig";
+import { rigAssets } from "../../apps/client/src/animation/assets";
+import type { AnimationPose } from "../../apps/client/src/animation/controller";
+import { RigImage } from "./rig-stage";
+
+const LEGENDARY = CHAMPION_SKINS.find((s) => s.rarity === "legendary")!;
+const championOf = (id: string) =>
+  CHAMPION_SKINS.find((s) => s.id === id)!.champion;
+
+vi.mock("phaser", () => ({ default: {} }));
+
+/**
+ * Reduce motion in a fight (animation/rig.ts): the rig used to stop before
+ * its effects, so an Entrance, a Victory and a skin's own effects were
+ * missing. Now each shows still, and only fades.
+ */
+
+/** A layer that keeps what is drawn on it, and how strong it shows. */
+function layer() {
+  const state = { drawn: [] as string[], alpha: 1, visible: true };
+  const g: any = new Proxy(
+    {},
+    {
+      get:
+        (_t, name: string) =>
+        (...a: number[]) => {
+          if (name === "clear") state.drawn = [];
+          else if (name === "setAlpha") state.alpha = a[0];
+          else if (name === "setVisible") state.visible = !!a[0];
+          else if (/^(fill|stroke|line)/.test(name))
+            state.drawn.push(`${name} ${JSON.stringify(a)}`);
+          return g;
+        },
+    },
+  );
+  return { g, state };
+}
+
+function fight(
+  pose: Partial<AnimationPose>,
+  champion: CharacterId = "voltkit",
+) {
+  const layers: ReturnType<typeof layer>[] = [];
+  const bodies: RigImage[] = [];
+  const scene = {
+    time: { now: 0 },
+    textures: { exists: () => true },
+    add: {
+      container: () => {
+        bodies.push(new RigImage());
+        return bodies.at(-1)!;
+      },
+      graphics: () => {
+        layers.push(layer());
+        return layers.at(-1)!.g;
+      },
+      image: (x: number, y: number, key: string) =>
+        new RigImage().setPosition(x, y).setTexture(key),
+    },
+  };
+  const rig = new FighterRig(scene as any, champion, rigAssets(champion));
+  const own = layers.length;
+  const body = bodies[0];
+  let now = 16;
+  return {
+    /** Its ultimate goes off now. */
+    trigger: () => rig.trigger("skill3", now, 1300),
+    /** Plays `ms`; what each frame showed: its own layers, the still
+     *  piece's strength, and where the body was. */
+    play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
+      const frames: { fx: string[]; piece: number; y: number }[] = [];
+      for (const end = now + ms; now < end; now += 16) {
+        const full: AnimationPose = {
+          hp: 100,
+          speed: 0,
+          angle: Math.PI / 2,
+          dash: false,
+          jump: false,
+          ...pose,
+          ...change,
+        };
+        rig.render(full, at, 200, now, 1, true);
+        const piece = layers
+          .slice(own)
+          .filter((l) => l.state.visible && l.state.drawn.length);
+        frames.push({
+          fx: layers.slice(0, own).flatMap((l) => l.state.drawn),
+          piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
+          y: body.y,
+        });
+      }
+      return frames;
+    },
+  };
+}
+
+describe("Reduce motion in a fight", () => {
+  it.each([
+    ["entrance", "galaxy-entrance", { greet: true }],
+    ["entrance", "festival-entrance", { greet: true }],
+    ["victory", "trophy-victory", { victory: true }],
+    ["victory", "meteor-finale", { victory: true }],
+  ] as const)("shows a still %s (%s) that fades in and out", (slot, id, on) => {
+    const { play } = fight({ look: { [slot]: id }, ...on });
+    const strength = play(4000).map((f) => f.piece);
+    expect(Math.max(...strength)).toBe(1);
+    expect(strength[0]).toBeLessThan(0.2);
+    expect(strength.at(-1)).toBe(0);
+    for (let i = 1; i < strength.length; i++)
+      expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
+  });
+
+  it("stands the winner on Rockslide's pile, and sets it down as it fades", () => {
+    const on = fight({ look: { victory: "rockslide-flex" }, victory: true });
+    const plain = fight({ look: { victory: "trophy-victory" }, victory: true });
+    const ys = on.play(4000).map((f) => f.y),
+      floor = plain.play(4000)[0].y;
+    expect(floor - Math.min(...ys)).toBeGreaterThan(10);
+    expect(ys.at(-1)).toBeCloseTo(floor, 5);
+    for (let i = 1; i < ys.length; i++)
+      expect(Math.abs(ys[i] - ys[i - 1])).toBeLessThan(2);
+  });
+
+  it("fades out from where it was when the fighter walks off", () => {
+    const { play } = fight({ look: { entrance: "galaxy-entrance" } });
+    expect(play(800, { greet: true }).at(-1)!.piece).toBe(1);
+    const after = play(1000, { greet: false, speed: 200 }).map((f) => f.piece);
+    expect(after[0]).toBeGreaterThan(0.8);
+    expect(after.at(-1)).toBe(0);
+  });
+
+  it("holds the skin's own effects still, a Stage I Mythical's too", () => {
+    for (const skin of [
+      { skin: "voltkit-goldmend", stage: 3 },
+      { skin: "voltkit-stormcrown", stage: 1 },
+    ]) {
+      const frames = fight({ skin }).play(1000);
+      expect(frames[0].fx.length, skin.skin).toBeGreaterThan(0);
+      expect(frames.at(-1)!.fx, skin.skin).toEqual(frames[0].fx);
+    }
+  });
+
+  it("rests a scan line on the chest, not across the face", () => {
+    // The body pivot, at the neck, stands at y 200 (`play`), the feet below.
+    const { fx, y: neck } = fight({
+      skin: { skin: "voltkit-arc-unit", stage: 1 },
+    }).play(16)[0];
+    const lines = fx
+      .filter((call) => call.startsWith("lineBetween"))
+      .map((call) => JSON.parse(call.slice("lineBetween ".length)))
+      .filter(([x0, y0, x1, y1]) => y0 === y1 && x1 - x0 > 20);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const [, y] of lines) {
+      expect(y).toBeGreaterThan(neck + 2);
+      expect(y).toBeLessThan(neck + WORLD_ART.fighterFeet);
+    }
+  });
+
+  it("shows a stage's Ultimate still, and lets it go when the fighter stands", () => {
+    // (Lightning zigzags at random each time it is drawn.)
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    // A Mythical's strike, and a Legendary's motif.
+    for (const skin of [
+      { skin: "voltkit-goldmend", stage: 3 },
+      { skin: "voltkit-stormcrown", stage: 3 },
+      { skin: LEGENDARY.id, stage: 1 },
+    ]) {
+      const stage = fight({ skin, oneFrame: true }, championOf(skin.skin));
+      const stands = stage.play(16)[0].fx;
+      stage.trigger();
+      const strikes = stage.play(200).at(-1)!.fx;
+      expect(strikes, skin.skin).not.toEqual(stands);
+      expect(stage.play(2500).at(-1)!.fx, skin.skin).toEqual(stands);
+      stage.trigger();
+      expect(stage.play(200).at(-1)!.fx, skin.skin).toEqual(strikes);
+    }
+    vi.restoreAllMocks();
+  });
+
+  it("draws nothing for a fighter who wears nothing", () => {
+    for (const f of fight({ greet: true }).play(500))
+      expect(f).toMatchObject({ fx: [], piece: 0 });
+  });
+});
