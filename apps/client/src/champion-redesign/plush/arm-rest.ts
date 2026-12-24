@@ -1,5 +1,5 @@
 import { mixHex } from "../../champion-markings";
-import { alongSpine, flat, line, ribbon, ribbonEdge } from "../kit";
+import { alongSpine, flat, line, type Pt } from "../kit";
 import type {
   ArmSeat,
   CastHand,
@@ -8,9 +8,10 @@ import type {
   ShoulderSeat,
   Sleeve,
 } from "../registry";
+import { armShape } from "./arm-shape";
 import type { Spine } from "./materials";
 import { spineSleeve } from "./sleeve";
-import type { Fur, Kit } from "./soft";
+import { bodyCoat, underHead, type Fur, type Kit } from "./soft";
 
 /**
  * How a champion's arms rest: a spine from the shoulder down to the paw, on
@@ -33,6 +34,8 @@ export interface ArmRest {
   left?: RestingArm;
   /** The near arm in profile; none where it holds something. */
   side?: RestingArm;
+  /** From the front, the arm that holds something, on the viewer's right. */
+  hold?: RestingArm;
   /** The far arm in profile, where it shows past the body. */
   far?: RestingArm;
 }
@@ -55,25 +58,6 @@ export function armIn(
 }
 
 const f = (n: number) => +n.toFixed(1);
-/** How far past its last point a paw runs, and how it narrows: a round end. */
-const TIP = { out: 0.42, narrow: 0.62 };
-/**
- * The spine with a round tip on it, and a place halfway to the first bend,
- * where its line starts.
- */
-function rounded([root, bend, ...rest]: Spine): Spine {
-  const spine = [root, bend, ...rest];
-  const [{ x, y, half, dx, dy }] = alongSpine(spine, 1, [1, 1]);
-  const out = half * TIP.out;
-  const halfway = (i: 0 | 1 | 2) => (root[i] + bend[i]) / 2;
-  return [
-    root,
-    [halfway(0), halfway(1), halfway(2)],
-    bend,
-    ...rest,
-    [x + dx * out, y + dy * out, half * TIP.narrow],
-  ];
-}
 /** Short strokes from near the paw's end on: the creases between its toes. */
 const toes = (
   spine: Spine,
@@ -101,57 +85,72 @@ export const roundClaws = (
   tone: keyof typeof CLAW_TONES,
 ) => line(d, fur.ink, 6.6) + line(d, CLAW_TONES[tone](fur), 4);
 
-/** How far toward the first bend an arm is whole. */
-const GROWN = 0.42;
+/**
+ * The light on an arm, from below its shoulder to its paw. Above it the arm has
+ * the body's own coat and shade (bodyCoat, underHead), so nothing shows where
+ * it grows out of the body.
+ */
+export const armLight = (
+  k: Kit,
+  name: string,
+  fur: Fur,
+  [from, to]: readonly [Pt, Pt],
+  paw = fur.lit,
+) =>
+  flat(
+    "M0 0H200V200H0Z",
+    k.linear(
+      `${name}Light`,
+      [...from, ...to],
+      [
+        [0, fur.coat, 0],
+        [0.5, fur.coat, 1],
+        [1, paw, 1],
+      ],
+    ),
+  );
+/** Where an arm's light runs: straight down, or along one that rises. */
+const lightOn = (spine: Spine): [Pt, Pt] => {
+  const [rootX, rootY, half] = spine[0],
+    [tipX, tipY] = spine[spine.length - 1];
+  return tipY > rootY + half * 1.5
+    ? [
+        [0, rootY + half],
+        [0, tipY + 4],
+      ]
+    : [
+        [rootX, rootY],
+        [tipX, tipY],
+      ];
+};
+
 /** One arm, its paw closed, with a costume's sleeve on it. */
 export function restingArm(
   k: Kit,
+  dir: RedesignView,
   fur: Fur,
   { spine, wrist, cuff = wrist, claws }: RestingArm,
   name: string,
   sleeve?: Sleeve | null,
 ) {
-  // It grows out of the body with no edge: clear at the root, whole before the
-  // first bend. Below the shoulder the light lands on it.
-  const [[x, y, shoulder], [bendX, bendY]] = spine,
-    end = spine[spine.length - 1][1];
-  // The head throws its shade on the shoulder, as on the body beside it.
-  const shade = mixHex(fur.mid, fur.deep, 0.22);
-  const coat = k.linear(
-    name,
-    [x, y, x + (bendX - x) * GROWN, y + (bendY - y) * GROWN],
-    [
-      [0, shade, 0],
-      [1, shade, 1],
-    ],
-  );
-  const light = flat(
-    `M0 ${y}H200V200H0Z`,
-    k.linear(
-      `${name}Light`,
-      [0, y + shoulder, 0, end + 4],
-      [
-        [0, fur.coat, 0],
-        [0.5, fur.coat, 1],
-        [1, fur.lit, 1],
-      ],
-    ),
-  );
-  const shape = rounded(spine);
+  const { fill, edge, crease } = armShape(spine, dir === "left");
   return (
     (claws
       ? roundClaws(
-          toes(spine, [-0.68, 0, 0.68], [0, claws.long]),
+          toes(spine, [-0.68, 0, 0.68], [2, claws.long]),
           fur,
           claws.tone,
         )
       : "") +
     k.form(
-      ribbon(shape),
-      coat,
-      light + line(toes(spine, [-0.42, 0.42], [-1.8, 6]), fur.ink, 1.7, 0.55),
-      { outline: ribbonEdge(shape, [1, 1]) },
+      fill,
+      bodyCoat(k, fur, dir),
+      underHead(k, fur.deep) +
+        armLight(k, name, fur, lightOn(spine)) +
+        line(toes(spine, [-0.42, 0.42], [-0.6, 8]), fur.ink, 1.7, 0.55),
+      { outline: edge },
     ) +
+    crease.map(([d, width]) => line(d, fur.ink, width)).join("") +
     (sleeve ? spineSleeve(k, sleeve, spine, `${name}Sleeve`, cuff) : "")
   );
 }

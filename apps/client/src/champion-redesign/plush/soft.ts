@@ -1,4 +1,5 @@
 import { dot, flat, line, type definitions } from "../kit";
+import type { RedesignView } from "../registry";
 
 /**
  * What the soft designs share, taken from Sunbara: one big smooth shape lit
@@ -53,6 +54,9 @@ export const ball = (
       [1, fur.deep],
     ],
   );
+/** The coat of the shared body, and of the arms that grow out of it. */
+export const bodyCoat = (k: Kit, fur: Fur, dir: RedesignView) =>
+  ball(k, "body", fur, [100, 152, dir === "left" ? 36 : 38]);
 
 /**
  * The same body with a short, thick neck up behind the head: hardly seen at

@@ -182,11 +182,18 @@ const sash = (k: Kit, t: Tones, dir: RedesignView) => {
     )
   );
 };
-/** The coral fin-blade: a ribbed fin set in a shell-gold guard. */
-const blade = (k: Kit, t: Tones) => {
+/** The coral fin-blade: a ribbed fin set in a shell-gold guard, on a grip. */
+const blade = (k: Kit, t: Tones, side: boolean) => {
   const d =
     "M137 149Q133 124 146 104Q152 95 162 90Q163 102 160 108Q168 112 164 119Q168 126 160 130Q158 142 149 151Z";
+  // In profile the arm lies over the grip, whole.
+  const grip =
+    line("M142 153V170", t.p.dark, 7.6) +
+    line("M142 153V169", t.p.accent, 4.4) +
+    dot(142, 171, 3.4, 3.2, t.p.dark) +
+    dot(142, 171, 2.2, 2, "#f3c15a");
   return (
+    (side ? "" : grip) +
     path(
       d,
       k.linear(
@@ -346,8 +353,10 @@ export const tidefinPolished: Redesign = {
       side = dir === "left",
       back = dir === "up";
     const held = {
-      art: blade(k, t),
-      transform: side ? "rotate(-74 82 147) translate(-61 -3)" : undefined,
+      art: blade(k, t, side),
+      transform: side
+        ? "rotate(-74 82 147) translate(-61 -3)"
+        : "translate(0 -11)",
     };
     const pair = (gills: typeof topGill) =>
       gills(k, t, 138, "r") + mirrored(gills(k, t, 138, "l"));

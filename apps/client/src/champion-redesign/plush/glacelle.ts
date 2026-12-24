@@ -178,22 +178,28 @@ const body = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   );
 };
 const FIN =
-  "M121 128Q138 106 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q129 149 121 141";
-/** A fin on the viewer's right: warm at its edge, clear at its root. */
+  "M127.6 120.4Q141 106.6 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q134 149.6 127 145.6";
+/** Its line thins out where the fin melts into the body: [path, width]. */
+const FIN_ROOT = [
+  ["M124.4 124Q126 122 127.6 120.4M124 143.8Q125.6 144.9 127 145.6", 1.5],
+  ["M121.4 128Q123 125.8 124.4 124M121.4 141.8Q122.8 143 124 143.8", 0.8],
+] as const;
+/** A fin on the viewer's right: warm at its edge, gone at its root. */
 const fin = (k: Kit, t: Tones, name: string) =>
   k.form(
-    `${FIN}Z`,
+    `${FIN}L119 141V128Z`,
     k.linear(
       name,
       [122, 136, 170, 118],
       [
-        [0, t.fur.coat],
-        [0.4, mixHex(t.warm, t.p.light, 0.55)],
+        [0, t.fur.coat, 0],
+        [0.24, t.fur.coat, 0.9],
+        [0.46, mixHex(t.warm, t.p.light, 0.55)],
         [1, t.warm],
       ],
     ),
     line(
-      "M125 133Q144 118 163 117M126 136Q146 130 164 132M126 139Q142 141 155 144",
+      "M131 128.4Q146 118.4 163 117M132 134Q147 130.6 164 132M132 139.7Q144 141.4 155 144",
       "#ffffff",
       2.2,
       0.75,
@@ -203,7 +209,7 @@ const fin = (k: Kit, t: Tones, name: string) =>
       // Open at the root, where it grows out of the body.
       outline: FIN,
     },
-  );
+  ) + FIN_ROOT.map(([d, width]) => line(d, t.p.dark, width)).join("");
 
 export const glacellePolished: Redesign = {
   palette: {

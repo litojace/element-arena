@@ -78,14 +78,15 @@ const tentacle = (
 const flip = (spine: Spine): Spine => spine.map(([x, y, r]) => [200 - x, y, r]);
 const moved = (spine: Spine, by: number): Spine =>
   spine.map(([x, y, r]) => [x + by, y, r]);
-/** The viewer's right of each pair. */
+/** The viewer's right of each pair; the arms grow from under the head. */
 const REACH: Spine = [
-  [115, 124, 7.6],
-  [126, 136, 8],
-  [139, 142, 7.4],
-  [150, 137, 6.6],
-  [154, 127, 5.8],
-  [149, 120, 5],
+  [113, 109, 7.4],
+  [120.6, 124, 7.9],
+  [130, 136.4, 8],
+  [141.6, 139.6, 7.2],
+  [151, 134, 6.4],
+  [153.6, 125, 5.7],
+  [148.6, 119, 5],
 ];
 /** In profile both reach forward, the far one higher and further out. */
 const NEAR_REACH: Spine = [
