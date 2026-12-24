@@ -2496,7 +2496,7 @@ things make it cheap without any change to an effect's code:
 - **Convex or not** is answered without angles, and a dot up to 3 pixels of
   radius is an octagon.
 
-An effect's code can choose two more:
+An effect's code can choose three more:
 
 - **What stands still: `StillDrawings`** (`graphics-list/still-drawings.ts`). A thing that
   looks the same frame after frame (a hedge, a drift, a scorch mark) is cut
@@ -2509,8 +2509,26 @@ An effect's code can choose two more:
   station at a time, `fill(g)`. As a path it isn't convex, and has to be cut
   into triangles anew each frame.
 
-Both draw the plain way where Phaser's own renderer reads the list (its
+- **What is many small shapes: `PictureSheet`**
+  (`graphics-list/picture-sheet.ts`, 24 Dec 2026). A still drawing saves the
+  cutting, but the graphics card still paints every triangle: its edges, and
+  what lies hidden under another. A picture sheet paints such drawings on one
+  texture, once, and puts each as one flat shape close round it. It pays for
+  a thing of many overlapping pieces that doesn't change, fade or take
+  another colour; for a few large shapes a still drawing is the lighter.
+
+All three draw the plain way where Phaser's own renderer reads the list (its
 Canvas renderer, or another version of Phaser).
+
+Mossloth's garden (`ultimate-fx/garden-pictures.ts`: bed, hedge, flower heads)
+is the first on a sheet. Milliseconds a frame takes with the garden in full
+growth, painted by the processor in the cloud container (no graphics card,
+so only the share saved carries over to a phone), two runs each:
+
+| Level | Court alone | With the garden, before | After | Triangles' corners, before → after |
+| ----- | ----------- | ----------------------- | ----- | ---------------------------------- |
+| Low   | 9           | 21.3                    | 15.9  | 15,200 → 7,100                     |
+| High  | 22          | 47.4                    | 37.6  | 20,300 → 10,600                    |
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 

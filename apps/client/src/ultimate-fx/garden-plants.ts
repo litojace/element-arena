@@ -76,6 +76,8 @@ export function fern(
   }
 }
 
+/** Half a flower's width, `open` 0 a bud to 1 in full bloom. */
+export const flowerWidth = (open: number) => 3.5 + 8.5 * open;
 /** The flower itself, `r` wide, its middle at `top`. */
 export function flowerHead(
   g: G,

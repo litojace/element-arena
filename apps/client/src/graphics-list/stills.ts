@@ -20,6 +20,8 @@ interface Mesh {
   uv: Float32Array;
   /** Colour and alpha of every vertex, as the vertex buffer holds them. */
   tint: Uint32Array;
+  /** The picture its u and v are on; without one it is all solid colours. */
+  texture?: Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper;
 }
 export interface Still {
   readonly id: number;
@@ -47,7 +49,7 @@ const WEBGL = 2;
  * another version's).
  */
 export function ownList(g: Phaser.GameObjects.Graphics): number[] | undefined {
-  if (!cutter || g.scene.sys.game.renderer.type !== WEBGL) return undefined;
+  if (!cutter || g.scene?.sys.game.renderer.type !== WEBGL) return undefined;
   return (g as unknown as { commandBuffer: number[] }).commandBuffer;
 }
 
@@ -99,6 +101,10 @@ export function cutStill(commands: number[]): Still {
     mesh.uv[i * 2 + 1] = into.vertexViewF32[at + 3];
     mesh.tint[i] = into.vertexViewU32[at + 6];
   }
+  return keepStill(mesh);
+}
+/** A still drawing of a mesh, in use for as long as it is kept. */
+export function keepStill(mesh: Mesh): Still {
   const still = { id: ++made, mesh };
   known.set(still.id, new WeakRef(still));
   forgotten.register(still, still.id);
@@ -138,13 +144,16 @@ export function writeMesh(
     b = m.b * wider,
     c = m.c * higher,
     d = m.d * higher,
+    // Its tint and no texture, or its texture in its tint.
+    effect = mesh.texture ? 0 : 2,
     asDrawn = alpha === 1 && color === OWN_COLOURS;
   for (let done = 0; done < vertices;) {
     // Whole triangles, as many as there is room for.
     if (pipeline.vertexCount + 3 > pipeline.vertexCapacity) pipeline.flush();
-    const unit = pipeline.currentBatch
-        ? pipeline.currentUnit
-        : pipeline.setTexture2D(),
+    const unit =
+        mesh.texture || !pipeline.currentBatch
+          ? pipeline.setTexture2D(mesh.texture)
+          : pipeline.currentUnit,
       space = pipeline.vertexCapacity - pipeline.vertexCount,
       until = Math.min(vertices, done + space - (space % 3)),
       f32 = pipeline.vertexViewF32,
@@ -159,7 +168,7 @@ export function writeMesh(
       f32[at + 2] = uv[done * 2];
       f32[at + 3] = uv[done * 2 + 1];
       f32[at + 4] = unit;
-      f32[at + 5] = 2; // Its tint and no texture.
+      f32[at + 5] = effect;
       u32[at + 6] = asDrawn ? tint[done] : tinted(tint[done], alpha, color);
     }
     const batch = pipeline.currentBatch!;

@@ -8,9 +8,9 @@ import { BandShape } from "../graphics-list/band-shape";
 import { clamp01, pop } from "../skins/fx-timing";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import { bedOfTurf } from "./garden-bed";
-import { fern, flowerHead, tuft } from "./garden-plants";
+import { fern, flowerHead, flowerWidth, tuft } from "./garden-plants";
 import { GARDEN } from "./garden-tones";
-import { LOW, hedge, hedgeEdge, stillHedge } from "./garden-hedge";
+import { BLOOMS, HEDGE, putBed, putFlower, putHedge } from "./garden-pictures";
 import { SQ, floorRing, landingOf, onRing, type Pt } from "./solids";
 
 /**
@@ -33,8 +33,8 @@ const {
 } = GARDEN;
 const LIME = 0xe2ffa6;
 
-/** The flowers' heads, a bed, Low's grass. */
-const stills = new StillDrawings<string>(120);
+/** Low's grass. */
+const stills = new StillDrawings<string>(60);
 const HERE: Pt = { x: 0, y: 0 };
 
 /** Where a plant stands: angle, share of the way out, and its own number. */
@@ -55,9 +55,6 @@ const hedgeOf = (n: number): Spot[] =>
     (p, q) => Math.sin(p.a) - Math.sin(q.a),
   );
 
-/** How many flowers open, one after another. */
-const BLOOMS = 11;
-
 type Plant = Spot & { kind: "tuft" | "fern" | "bloom" | "hedge" };
 /** The whole garden, back to front: the same every time it is grown. */
 const planted = (tufts: number, ferns: number, hedge: number): Plant[] => {
@@ -70,9 +67,9 @@ const planted = (tufts: number, ferns: number, hedge: number): Plant[] => {
     ...as("hedge", hedgeOf(hedge)),
   ].sort((p, q) => Math.sin(p.a) * p.d - Math.sin(q.a) * q.d);
 };
-const LUSH = planted(64, 9, 54);
+const LUSH = planted(64, 9, HEDGE.lush);
 /** Low and Reduce motion: the edge and the flowers, less grass. */
-const SPARSE = planted(22, 0, 40);
+const SPARSE = planted(22, 0, HEDGE.sparse);
 
 /** On Low a tuft is drawn once and grows by stretching: it doesn't sway. */
 function stillTuft(g: G, at: Pt, n: number, up: number, alpha = 1) {
@@ -101,14 +98,11 @@ function bloom(
   if (up <= 0.05) return;
   const h = (15 + hash(n * 5) * 9) * up,
     top = { x: at.x + sway, y: at.y - h },
-    r = (3.5 + 8.5 * open) * up;
+    r = flowerWidth(open) * up;
   g.lineStyle(4, INK, 0.8 * alpha).lineBetween(at.x, at.y, top.x, top.y);
   g.lineStyle(2.2, LEAF, alpha).lineBetween(at.x, at.y, top.x, top.y);
   // Between buds that open and flowers that wilt it only sways on its stem.
-  if (up === 1 && (open === 0 || open === 1))
-    stills.put(g, `bloom ${n} ${open}`, top.x, top.y, alpha, (g, alpha) =>
-      flowerHead(g, { x: 0, y: 0 }, n, r, open, alpha),
-    );
+  if (up === 1 && (open === 0 || open === 1)) putFlower(g, top, n, open);
   else flowerHead(g, top, n, r, open, alpha);
 }
 /** How the garden stands this moment. */
@@ -126,11 +120,9 @@ interface Growth {
 function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
   const alive = 1 - s.wilt,
     alpha = 1 - smoothstep(0.55, 1, s.wilt);
-  if (s.spread === 1 && alpha === 1)
-    stills.put(fx.ground, `bed ${r}`, at.x, at.y, 1, (g) =>
-      bedOfTurf(g, HERE, r, 1, 1),
-    );
-  else bedOfTurf(fx.ground, at, r, s.spread, alpha);
+  // Its turf comes out to its rim a little ahead of what grows on it.
+  if (alpha === 1) putBed(fx, at, r * Math.min(1, s.spread * 1.1));
+  else bedOfTurf(fx.ground, at, r, alpha);
   // The hedge's shade on the floor, to the lower right.
   floorRing(
     fx.floorSolid,
@@ -141,7 +133,7 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     0.24 * (1 - s.hedgeDown) * clamp01((s.spread - 0.8) / 0.2),
   );
   const plants = fx.lavish ? LUSH : SPARSE,
-    size = ((r * TAU) / (fx.lavish ? 54 : 40)) * 0.66;
+    size = ((r * TAU) / (fx.lavish ? HEDGE.lush : HEDGE.sparse)) * 0.66;
   for (const p of plants) {
     // The hedge is up from its shoots as the turf comes out to it.
     const grown =
@@ -157,24 +149,10 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     if (p.kind === "tuft" && !fx.lavish) stillTuft(g, foot, p.n, up, alpha);
     else if (p.kind === "tuft") tuft(g, foot, p.n, up, sway, alpha);
     else if (p.kind === "fern") fern(g, foot, p.n, up, sway, alpha);
-    else if (p.kind === "hedge" && up === 1)
-      stillHedge(fx, foot, p.n, size, alpha);
-    else if (p.kind === "hedge") {
-      // Small, a clump is a small bush, not a big one pressed flat.
-      const wide = Math.min(1, 0.3 + 0.7 * up);
-      if (!fx.lavish) {
-        stillHedge(fx, foot, p.n, size, alpha, wide, up);
-        continue;
-      }
-      hedgeEdge(
-        fx.stand(foot.y - 16),
-        foot,
-        size * wide,
-        (up / wide) * LOW,
-        alpha,
-      );
-      hedge(g, foot, p.n, size * wide, (up / wide) * LOW, alpha);
-    } else {
+    // Small, a clump is a small bush, not a big one pressed flat.
+    else if (p.kind === "hedge")
+      putHedge(fx, foot, p.n, size, Math.min(1, 0.3 + 0.7 * up), up);
+    else {
       const turn = p.n / BLOOMS,
         open = pop(clamp01((s.bloom - turn * 0.85) / 0.15));
       bloom(g, foot, p.n, up, open, sway * 0.7, alpha);

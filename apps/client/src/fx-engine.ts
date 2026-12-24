@@ -2,6 +2,7 @@ import { drawnPoints } from "./graphics-list/drawn-points";
 import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
+import { addPaintedSheets } from "./graphics-list/picture-sheet";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
@@ -153,6 +154,7 @@ function makeTextures(scene: Phaser.Scene) {
   vc.fillStyle = vg;
   vc.fillRect(0, 0, 256, 256);
   addCanvasTexture(scene.textures, "fx-vignette", v);
+  addPaintedSheets(scene.textures);
 }
 
 /**
